@@ -34,10 +34,20 @@
  *    verouderde bouw groen meten is ongemeten als groen. `bundel-controle.mjs` draagt
  *    sinds QS8-767 dezelfde leeftijdscheck (via `bouwIsOuderDanBron`).
  *
- * ⚠️ **Twee pagina's meten niets.** `+not-found.html` en `_sitemap.html` worden
- *    zonder `RootLayout` geprerenderd (alleen `<div id="root"><div></div></div>`):
- *    ze zijn altijd groen. 📏 Gemeten: een tekst in `Shell` maakt **34 van de 36**
- *    pagina's rood, niet 36. Wie "36 pagina's bewaakt" leest, leest te veel.
+ * ⚠️⚠️ **Wat hij toetst, sinds QS8-834, in twee delen:**
+ *    1. **Geen tekst in de body**, op elke pagina (de belofte van QS8-740).
+ *    2. **`+not-found.html` heeft dezelfde body als `index.html`** (`nietGevondenWijktAf()`,
+ *       de belofte van QS8-825). Een onbekend adres krijgt van de `.htaccess` de
+ *       `index.html`, en de eerste clientronde is wat `+not-found.html` toont. Dit deel
+ *       vergelijkt structuur en geen tekst, dus het vangt ook de vorm van #418 die
+ *       deel 1 niet ziet: een ontbrekende Suspense-grens.
+ *
+ * ⚠️ **Wat hij niet toetst.** Of de client werkelijk hydrateert zonder fout: dat meet
+ *    `tests/browser/onbekende-route.test.ts` in een echte Chromium. Een verschil in
+ *    structuur tussen andere paren dan deze twee (een pagina tegen haar eigen eerste
+ *    clientronde) ziet hij ook niet; die zijn gelijk zolang ze uit dezelfde prerender
+ *    komen. 📏 `_sitemap.html` tekende tot QS8-833 zonder `RootLayout`; dat was geen
+ *    #418, want de server stuurde voor `/_sitemap` die pagina zelf.
  *
  * ⚠️ **"Geen tekst" is de goede maatstaf maar geen volledige.** #418 ontstaat in
  *    React 19 ook door een verschil in structuur zonder tekst (`{taal === 'en' &&
@@ -69,6 +79,11 @@
  *   E  een `dist/` ouder dan de bron → OVERGESLAGEN met de leeftijd (en niet
  *      groen); zonder die check was dit een groene uitslag
  *
+ * IJKING van deel 2 — met de hand, 06-12-2026 (QS8-834):
+ *   J  de export van `origin/main` `a607bd4a` (vóór QS8-825) → rood met
+ *      "+not-found.html heeft een andere body dan index.html", met beide bodies in de
+ *      melding (de `<!--$-->` ontbreekt); de export mét QS8-825 → geen bezwaar.
+ *
  * Gebruik:
  *   npm run build          # of: npx expo export --platform web (dummy EXPO_PUBLIC_*)
  *   npm run prerender:controle [-- <map met de export>]
@@ -83,8 +98,60 @@ const WORTEL = fileURLToPath(new URL('..', import.meta.url));
 const DIST = join(WORTEL, 'dist');
 const BRONNEN = [join(WORTEL, 'app'), join(WORTEL, 'src')];
 
-/** Pagina's die er altijd moeten zijn; ontbreken ze, dan is de bouw niet compleet. */
-export const VERPLICHT = ['index.html', 'aanmelden.html'];
+/**
+ * Pagina's die er altijd moeten zijn; ontbreken ze, dan is de bouw niet compleet.
+ *
+ * ⚠️ `+not-found.html` sinds QS8-834: zonder die pagina is de vergelijking van
+ *    `nietGevondenWijktAf()` niet te maken, en dan is "geen verschil" een lege uitspraak.
+ */
+export const VERPLICHT = ['index.html', 'aanmelden.html', '+not-found.html'];
+
+/**
+ * De structuur van de `<body>` zoals React hem bij de hydratie naast de eerste
+ * clientronde legt: alle elementen, attributen en commentaren, zonder `<script>`.
+ *
+ * ⚠️ **Commentaar blijft staan.** `<!--$-->` en `<!--/$-->` zijn de Suspense-grenzen
+ *    van `RootLayout`; precies hun ontbreken was het verschil van QS8-825.
+ *
+ * @param {string} html
+ * @returns {string | null}
+ */
+export function bodystructuur(html) {
+  const begin = html.search(/<body[\s>]/i);
+  if (begin === -1) return null;
+  return html
+    .slice(begin)
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/>\s+</g, '><')
+    .trim();
+}
+
+/**
+ * Wijkt de body van `+not-found.html` af van die van `index.html`? — QS8-825, QS8-834.
+ *
+ * ⚠️⚠️ **Waarom juist deze twee.** De `.htaccess` stuurt elk onbekend adres naar
+ *    `index.html` (`htaccessInhoud()`, "Alles wat overblijft"). De client tekent daar
+ *    de route `+not-found`, en zijn eerste ronde is wat `+not-found.html` toont.
+ *    Verschillen die twee, dan is dat React-fout #418 op elk onbekend adres. 📏 Zo was
+ *    het tot QS8-825: de systeemroute van expo-router tekende buiten `RootLayout`, en
+ *    `+not-found.html` miste de Suspense-grens en de achtergrond van `Shell`.
+ *
+ * @param {ReadonlyArray<{pad: string, html: string}>} paginas
+ * @returns {string | null} het bezwaar, of `null`
+ */
+export function nietGevondenWijktAf(paginas) {
+  const index = paginas.find((p) => p.pad === 'index.html');
+  const nietGevonden = paginas.find((p) => p.pad === '+not-found.html');
+  if (index === undefined || nietGevonden === undefined) return null; // dat meldt VERPLICHT al
+  const a = bodystructuur(index.html);
+  const b = bodystructuur(nietGevonden.html);
+  if (a === null || b === null || a === b) return null; // een ontbrekende body meldt bezwaren() al
+  return (
+    '+not-found.html heeft een andere body dan index.html. Een onbekend adres krijgt index.html van de ' +
+    'server en tekent eerst wat +not-found.html toont: dat is React-fout #418 (QS8-825). ' +
+    `index: "${[...a].slice(0, 80).join('')}" · +not-found: "${[...b].slice(0, 80).join('')}"`
+  );
+}
 
 /**
  * De tekst die een bezoeker in de `<body>` leest, of `null` zonder `<body`.
@@ -153,6 +220,9 @@ export function bezwaren(paginas, lees = zichtbareTekst) {
     if (tekst === null) uit.push(`${pad} heeft geen <body>: niet te meten, en dus geen geslaagde meting.`);
     else if (tekst !== '') uit.push(`${pad} bevat tekst in de body: "${[...tekst].slice(0, 80).join('')}".`);
   }
+
+  const afwijking = nietGevondenWijktAf(paginas);
+  if (afwijking !== null) uit.push(afwijking);
 
   return uit;
 }

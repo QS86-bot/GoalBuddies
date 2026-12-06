@@ -7,9 +7,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   VERPLICHT,
   bezwaren,
+  bodystructuur,
   bouwIsOuderDanBron,
   hoofd,
   kanarieFaalt,
+  nietGevondenWijktAf,
   zichtbareTekst,
 } from '../../scripts/prerender-controle.mjs';
 
@@ -45,6 +47,14 @@ import {
  *      -> rood: 'tekst met een emoji wordt op codepunten afgekapt'
  *   I  de `catch` weer alles laten verzwelgen
  *      -> rood: 'een andere fout dan "bestaat niet" gooit'
+ *
+ * IJKING van de body-vergelijking — met de hand, 06-12-2026 (QS8-834):
+ *   K  `nietGevondenWijktAf()` geeft altijd `null`
+ *      -> rood: 'een +not-found zonder de Suspense-grens van index.html is een bezwaar'
+ *   L  `bodystructuur()` laat het commentaar weg
+ *      -> rood: dezelfde toets (`<!--$-->` is precies het verschil)
+ *   M  `bodystructuur()` laat de scripts staan
+ *      -> rood: 'een verschil in scripts of witruimte is geen bezwaar'
  */
 
 const pagina = (body: string, kop = '<title>GoalBuddies</title>') =>
@@ -150,6 +160,48 @@ describe('bezwaren', () => {
   });
 });
 
+describe('nietGevondenWijktAf — een onbekend adres krijgt index.html (QS8-825)', () => {
+  const MET_GRENS = '<div id="root"><div class="r"><!--$--><div style="flex:1"></div><!--/$--></div></div>';
+  const ZONDER_GRENS = '<div id="root"><div class="r"></div></div>';
+  const met = (nietGevonden: string, index = MET_GRENS) => [
+    { pad: 'index.html', html: pagina(index) },
+    { pad: '+not-found.html', html: pagina(nietGevonden) },
+  ];
+
+  it('dezelfde body is geen bezwaar', () => {
+    expect(nietGevondenWijktAf(met(MET_GRENS))).toBeNull();
+  });
+
+  it('een +not-found zonder de Suspense-grens van index.html is een bezwaar, met beide bodies', () => {
+    const uit = nietGevondenWijktAf(met(ZONDER_GRENS));
+    expect(uit).toContain('+not-found.html heeft een andere body dan index.html');
+    expect(uit).toContain('<!--$-->');
+    expect(uit).toContain('QS8-825');
+  });
+
+  it('een verschil in scripts of witruimte is geen bezwaar', () => {
+    const metScript = MET_GRENS.replace('<div style', '\n  <script>var x = 1;</script>\n  <div style');
+    expect(nietGevondenWijktAf(met(metScript))).toBeNull();
+  });
+
+  it('komt in bezwaren() terecht', () => {
+    const uit = bezwaren([...met(ZONDER_GRENS), { pad: 'aanmelden.html', html: pagina(MET_GRENS) }]);
+    expect(uit.some((r: string) => r.includes('+not-found.html heeft een andere body'))).toBe(true);
+  });
+
+  it('zonder +not-found.html is de bouw niet compleet (en geen stille "geen verschil")', () => {
+    const uit = bezwaren([
+      { pad: 'index.html', html: pagina(MET_GRENS) },
+      { pad: 'aanmelden.html', html: pagina(MET_GRENS) },
+    ]);
+    expect(uit.some((r: string) => r.includes('+not-found.html ontbreekt'))).toBe(true);
+  });
+
+  it('bodystructuur zonder body is null, niet leeg', () => {
+    expect(bodystructuur('<html></html>')).toBeNull();
+  });
+});
+
 describe('hoofd — de eindtoets op een echte map', () => {
   let map: string;
 
@@ -184,7 +236,7 @@ describe('hoofd — de eindtoets op een echte map', () => {
     for (const p of VERPLICHT) schrijf(p, pagina('<div></div>'));
     schrijf('doel/[id].html', pagina('<div></div>'));
     expect(hoofd(map)).toBe(0);
-    expect(vi.mocked(console.log).mock.calls.flat().join('\n')).toContain('3 pagina');
+    expect(vi.mocked(console.log).mock.calls.flat().join('\n')).toContain(`${VERPLICHT.length + 1} pagina`);
   });
 
   it('tekst in één pagina in een submap maakt de controle rood, en noemt het pad', () => {
