@@ -2049,6 +2049,10 @@ export const nl = {
   //    "je mag dit niet zien" staan, dan verraadt de melding dát het bestaat.
   'doelscherm.leeg_titel': 'Dit doel bestaat niet',
   'doelscherm.leeg_body': 'Of het is verwijderd, of het is niet van jou. Controleer de link.',
+  'doelscherm.buddyzoek_geen': 'Je zoekt nog geen buddy\u2019s voor dit doel.',
+  'doelscherm.buddyzoek_wachtend': 'We zoeken buddy\u2019s voor dit doel.',
+  'doelscherm.buddyzoek_verlopen': 'We zijn gestopt met zoeken. Bekijk wat je nu kunt doen.',
+  'doelscherm.buddyzoek_knop': 'Bekijk',
   'doelscherm.streefdatum': 'Streefdatum {datum}',
   'doelscherm.weekdoelen_afgerond': '{gedaan} van {totaal} weekdoelen afgerond',
 

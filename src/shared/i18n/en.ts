@@ -1554,6 +1554,10 @@ export const en: Record<Sleutel, string> = {
   'doelscherm.titel': 'Goal',
   'doelscherm.leeg_titel': 'This goal does not exist',
   'doelscherm.leeg_body': 'Either it was deleted, or it is not yours. Check the link.',
+  'doelscherm.buddyzoek_geen': 'You are not looking for buddies for this goal yet.',
+  'doelscherm.buddyzoek_wachtend': 'We are looking for buddies for this goal.',
+  'doelscherm.buddyzoek_verlopen': 'We stopped looking. See what you can do now.',
+  'doelscherm.buddyzoek_knop': 'Open',
   'doelscherm.streefdatum': 'Target date {datum}',
   'doelscherm.weekdoelen_afgerond': '{gedaan} of {totaal} weekly goals completed',
 
