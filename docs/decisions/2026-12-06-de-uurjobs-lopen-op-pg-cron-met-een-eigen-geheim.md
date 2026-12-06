@@ -50,7 +50,7 @@ Dit draait het besluit van 19-08-2026 om (de functie vanuit GitHub aanroepen), m
 
    ⚠️ **Het slot faalt dicht (QS8-842).** Bestaat `neem_uurjob_slot()` niet (PostgREST `PGRST202`, Postgres `42883`), dan draait de functie zonder slot en meldt `…_slot_onbekend`: dat is vóór de uitrol van 0345, of na een rollback. Elke andere fout betekent dat de RPC er is en hapert. Dan draait de functie níet: een 503 `slot_fout` en een melding `…_slot_fout` in Sentry. De overgang hangt zo aan de toestand van de database, niet aan een datum of een instelling. De beoordeling staat één keer in `slotUit()` (`src/shared/aanroeper`), met een termijn van 10 s op de RPC (`metTermijn()`).
 
-   ⚠️⚠️ **Wat het slot níet doet** (security-review QS8-842, K1). Het is een huur van 300 s die niet wordt vrijgegeven, en geen uurvenster. Het houdt twee runs uit elkaar die *tegelijk* lopen, niet een tweede run *ná* de eerste. Valt het reservenet een paar minuten na `pg_cron`, of start iemand met het geheim elke 301 s een run, dan draait de job meer dan eens in hetzelfde uur. **Of systeemberichten, weekplanstappen en seizoensrecaps dat verdragen, is niet nagelopen**, en dat blijft een open vraag tot een vervolgissue het slot per uurvenster maakt of de stappen naloopt.
+   ⚠️⚠️ **Wat het slot níet doet** (security-review QS8-842, K1). Het is een huur van 300 s die niet wordt vrijgegeven, en geen uurvenster. Het houdt twee runs uit elkaar die *tegelijk* lopen, niet een tweede run *ná* de eerste. Valt het reservenet een paar minuten na `pg_cron`, of start iemand met het geheim elke 301 s een run, dan draait de job meer dan eens in hetzelfde uur. **Of systeemberichten, weekplanstappen en seizoensrecaps dat verdragen, is niet nagelopen**, en dat blijft een open vraag tot een vervolgissue het slot per uurvenster maakt of de stappen naloopt. ✅ **Dat vervolg is QS8-846 (0349): het slot is nu ook een uurvenster. Zie §9.**
 
    ⚠️ **De ruil van dicht falen.** Faalt het slot bij `notificaties`, dan mist dat uur: de herinnering gaat alleen in het exacte lokale uur (`src/modules/notifications/regels.ts`), dus wie in dat uur zijn herinnering had, krijgt hem die dag niet. Dat is gekozen boven twee runs die tegelijk berichten sturen (security-review QS8-842, L3).
 5. **`oogst_uurjob_antwoorden()`** neemt de antwoorden over uit `net._http_response`. Die tabel bewaart ze 6 uur en is unlogged. Geslaagd betekent hetzelfde als een groene GitHub-run: 200, `"ok":true` en geen `"volledig":false`.
@@ -59,7 +59,7 @@ Dit draait het besluit van 19-08-2026 om (de functie vanuit GitHub aanroepen), m
 
 ### Wat het cron-geheim wel en niet opent
 
-- **Wel:** een run starten van `rollover` of `notificaties`. Het slot maakt een tweede run gelijktijdig een no-op. ⚠️ Hier stond *"beide zijn idempotent"*, en in beide workflows *"dubbel draaien is veilig"*. Dat is niet nagelopen voor systeemberichten, weekplanstappen en seizoensrecaps (kop van 0345, §5b). Het slot draagt die vraag maar half: het is een huur van 300 s, geen uurvenster, dus een run elke 301 s gaat erdoor (QS8-842, security-review K1).
+- **Wel:** een run starten van `rollover` of `notificaties`. Het slot maakt een tweede run gelijktijdig een no-op. ⚠️ Hier stond *"beide zijn idempotent"*, en in beide workflows *"dubbel draaien is veilig"*. Dat is niet nagelopen voor systeemberichten, weekplanstappen en seizoensrecaps (kop van 0345, §5b). Het slot draagt die vraag maar half: het is een huur van 300 s, geen uurvenster, dus een run elke 301 s gaat erdoor (QS8-842, security-review K1). Sinds 0349 (QS8-846) houdt het slot ook een tweede run tegen in een uur dat al volledig gedraaid heeft; zie §9.
 - **Niet:** lezen of schrijven buiten wat die job zelf doet, of een andere functie. `koppelen` accepteert het geheim bewust niet; zie §6.
 - **Lekt het:** dan kan iemand de jobs vaak laten draaien. Dat kost functietijd op de gratis tier, maar geen gegevens. Roteren gaat via Vault en de Edge-secret, zonder migratie.
 
@@ -110,3 +110,50 @@ Dit draait het besluit van 19-08-2026 om (de functie vanuit GitHub aanroepen), m
 Orchestrator B besloot conservatief: de workflows gaan terug op elk uur, op de minuten van vóór #858, en `*/6` wordt een eigen stap na de uitrol (stap 11 van §2.10, in een eigen PR). `uurjobs:controle` accepteert beide standen: elk uur als uurjob (12 u), `*/6` als reservejob (72 u).
 
 **De les:** een wijziging die twee helften heeft, waarvan de ene pas bij een uitrol werkt (de migratie) en de andere direct bij de merge (een workflow), mag de tweede helft niet laten landen vóór de eerste. Hier had dat in de PR moeten staan.
+
+## 9. Het slot is ook een uurvenster — QS8-846, migratie 0349
+
+**De vraag.** Het slot van §3.4 was een huur van 300 s die nooit werd vrijgegeven (security-review QS8-842, K1). Het hield runs uit elkaar die tegelijk liepen, niet een tweede run kort daarna in hetzelfde uur: het reservenet na `pg_cron`, of wie het geheim heeft, elke 301 s. Of de stappen dat verdragen, was niet nagelopen.
+
+**Twee opties, en de keuze.**
+
+| | Optie 1: een slot per uurvenster | Optie 2: elke stap idempotent |
+|---|---|---|
+| Waar de grendel zit | één plek: `neem_uurjob_slot()` | in elke stap van twee jobs |
+| Een stap die later bijkomt | valt er vanzelf onder | moet er zelf aan denken; niets dwingt het af |
+| Wat het kost | een migratie, twee kolommen, één RPC en een aanroep aan het eind van elke job | een audit van ~15 stappen, unieke sleutels waar ze ontbreken, en per stap een test die hem twee keer draait |
+| Wat het niet dekt | de herkansing na een afgekapte run (hieronder) | niets, als de audit compleet is, en dat is niet te toetsen |
+
+**Gekozen: optie 1.** Het is de conservatiefste vorm die het gat echt dichtzet: één grendel die een eigenschap van het geheel bewaakt, in plaats van een belofte die elke stap afzonderlijk moet houden. Dat is precies de klasse waar regel 18 over gaat: elk onderdeel kan kloppen terwijl het geheel lekt.
+
+**Hoe het werkt.**
+
+1. `neem_uurjob_slot()` neemt het slot alleen als de huur om is **én** het venster van dit UTC-uur nog open is. Hij zet `venster_lopend` op `date_trunc('hour', now(), 'UTC')`. Signatuur en returntype zijn gelijk aan 0345, dus `slotUit()` van QS8-842 leest het ongewijzigd.
+2. Aan het eind van een **volledige** run (`volledig: true`, geen fout) roept de functie `sluit_uurjob_venster()` aan. Die zet `venster_af = venster_lopend`. De beoordeling staat één keer in `sluitVenster()` (`src/shared/uurvenster`), met een termijn van 10 s.
+3. Een **afgekapte** run sluit het venster niet. Na de huur mag een volgende aanroep in hetzelfde uur het werk alsnog doen. Zou het venster al bij het nemen sluiten, dan miste dat uur zijn werk (de eis uit QS8-846).
+4. Een **fout bij het sluiten** breekt de run niet: het werk is gedaan. Het gevolg is de toestand van vóór 0349, en een melding `…_venster_fout` of `…_venster_onbekend`.
+
+**Het reservenet blijft werken.** Heeft `pg_cron` het uur volledig gedraaid, dan is de run van GitHub een no-op (`overgeslagen: 'loopt_al'`, 200, de workflow groen). Is de cron-run uitgevallen of afgekapt, dan doet het reservenet het werk. Dat is precies zijn taak.
+
+**Wat het niet dichtzet, en waarom dat aanvaardbaar is.**
+
+- **De herkansing doet de stappen ná de profiellus opnieuw.** Stille groepen, seizoensrecaps, vastgelopen goedkeuringen en bijlagen lopen in de rollover ook in een afgekapte run. Een herkansing in hetzelfde uur draait ze dus een tweede keer. Vóór 0349 gebeurde dat na elke run van 300 s; nu alleen na een afgekapte run. De seizoensrecap is er zelf tegen bestand (`on conflict do nothing` op `season_recaps`, 0158, nagelezen). De andere drie zijn **niet nagelopen**. Dat zou een eigen issue zijn als afgekapte runs vaak blijven voorkomen.
+- **Een run die langer duurt dan de huur** kan het venster van een latere run sluiten. Dat blokkeert hooguit een herkansing in dat uur, en laat nooit een run dubbel lopen. 📏 De langste gemeten wandklok is 192 s, de huur 300 s.
+- **Met het cron-geheim** kan iemand nog elk uur één run starten, en na een afgekapte run elke 300 s een herkansing. Zie de ER-rij over het cron-geheim.
+
+**Getoetst.**
+
+- `tests/rls/uurjob-hartslag.test.ts`: een volledig gedraaid uur laat geen tweede run toe, ook niet na de huur; een afgekapte run krijgt een herkansing; het volgende uur is weer vrij; sluiten zonder slot doet niets; de grants.
+- `src/shared/uurvenster/uurvenster.test.ts`: geen RPC bij een onvolledige run, de foutcodes, de termijn.
+- `tests/beloftes/rollover-werk-na-de-lus.test.ts` en `notificaties-binnen-de-wandklok.test.ts`: de naad. De échte handler sluit het venster na een volledige run, en niet na een afgekapte.
+- **Met de hand gebroken, per grendel** (06-12-2026):
+  1. `neem_uurjob_slot()` met alleen de huur (de venstertoets weg) → alleen *laat in een uur dat volledig gedraaid heeft geen tweede run toe* rood, op `na_sluiten=false`.
+  2. Het lichaam van 0345 teruggezet → dezelfde plus de twee andere venstertoetsen (3 rood): het oude lichaam zet geen `venster_lopend`, dus `sluit` geeft `false`.
+  3. Het venster al bij het nemen sluiten → *herkansing* rood, en de drie andere slottoetsen (4 rood).
+  4. De aanroep in de rollover weg → *sluit het venster na het werk na de lus* rood.
+  5. De aanroep in de notificaties weg → beide venstertoetsen van de notificaties rood.
+  6. De `volledig`-toets in `sluitVenster()` weg → *laat het venster open na een afgekapte run* (rollover) rood.
+  7. De rollover geeft altijd `true` mee → idem.
+  8. De notificaties geven altijd `true` mee → *laat het venster open na een afgekapte run* (notificaties) rood.
+
+**Uitrol.** 0349 gaat **vóór** de deploy van de Edge Functions met `sluitVenster()`. Andersom werkt het ook (`PGRST202` geeft `zonder_venster`, de run gaat door), maar dan meldt elke volledige run `…_venster_onbekend` tot 0349 er staat. Zie `docs/DEPLOY.md` §2.10.
