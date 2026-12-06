@@ -190,6 +190,19 @@ const GEEN_BROWSER =
 const FOUTREGEL = /^\w*Error: /;
 
 /**
+ * Haalt de ANSI-kleurcodes uit de uitvoer.
+ *
+ * ⚠️ **In CI kleurt vitest zijn uitvoer, ook zonder terminal.** Daar staat de
+ *    foutregel als `\x1b[31m\x1b[1mError\x1b[22m: …`, en dan begint hij niet
+ *    met `Error:`. 📏 Zo viel de naadtest op 06-12-2026 in CI om, terwijl hij
+ *    lokaal groen was: de stap zonder browser heette daar rood.
+ */
+const KLEURCODE = /\x1b\[[0-9;]*m/g;
+function zonderKleur(tekst) {
+  return tekst.replace(KLEURCODE, '');
+}
+
+/**
  * Zegt waarom de browserstap niets gemeten heeft, of `null` als hij wél iets mat.
  *
  * ⚠️⚠️ **Elke foutregel moet een geen-browserregel zijn, niet één ervan.** Een
@@ -202,7 +215,9 @@ const FOUTREGEL = /^\w*Error: /;
  *    waarom, heeft niet bewezen dat er geen browser was.
  */
 export function geenBrowser(uitvoer) {
-  const fouten = uitvoer.split('\n').filter((regel) => FOUTREGEL.test(regel));
+  const fouten = zonderKleur(uitvoer)
+    .split('\n')
+    .filter((regel) => FOUTREGEL.test(regel));
   if (fouten.length === 0 || !fouten.every((regel) => GEEN_BROWSER.test(regel))) return null;
   return fouten.some((regel) => regel.includes('playwright'))
     ? '`playwright` is hier niet te laden'

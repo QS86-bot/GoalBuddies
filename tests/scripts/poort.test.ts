@@ -437,6 +437,18 @@ describe('de browserstap', () => {
     expect(geenBrowser(geenPlaywright)).toContain('niet te laden');
   });
 
+  it('herkent de melding ook in gekleurde uitvoer, zoals in CI', () => {
+    // 📏 Zo stond het in de CI-log van 06-12-2026: vitest kleurt daar ook
+    //    zonder terminal, en de regel begint dan niet met `Error:`.
+    const gekleurd = [
+      '\x1b[41m\x1b[1m FAIL \x1b[22m\x1b[49m browser tests/browser/rook.test.ts > de browserbaan',
+      "\x1b[31m\x1b[1mError\x1b[22m: browserType.launch: Executable doesn't exist at /tmp/x/chrome-headless-shell",
+    ].join('\n');
+    expect(browserstap(1, gekleurd)).toBe('ongemeten');
+    const rood = '\x1b[31m\x1b[1mAssertionError\x1b[22m: expected +0 to be 1';
+    expect(browserstap(1, `${gekleurd}\n${rood}`)).toBe('rood');
+  });
+
   it('is rood als een test faalt', () => {
     expect(browserstap(1, rodeTest)).toBe('rood');
     expect(geenBrowser(rodeTest)).toBeNull();

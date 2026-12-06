@@ -48,6 +48,15 @@ dan bleven alle tests van `beoordeel()` groen terwijl de poort zonder Chromium r
 werd. De naadtest draait de echte stap uit `STAPPEN` met `PLAYWRIGHT_BROWSERS_PATH`
 naar een lege map, en deelt de echte uitvoer in.
 
+### Waarom de kleurcodes eruit gaan
+
+📏 De eerste CI-run van deze PR was rood op de naadtest, terwijl hij lokaal groen
+was, ook met `CI` en `GITHUB_ACTIONS` gezet. In CI kleurt vitest zijn uitvoer ook
+zonder terminal: de foutregel stond er als `\x1b[31m\x1b[1mError\x1b[22m: …`, en
+begon dus niet met `Error:`. De stap zonder browser heette daar rood. `geenBrowser()`
+haalt de ANSI-kleurcodes nu weg vóór het indelen. De naadtest toont bij een fout
+voortaan de echte uitvoer; zonder die uitvoer was dit niet te vinden.
+
 ### Wat dit níet verandert
 
 * CI. `scripts/ci-controles.mjs` leest alleen de `*:controle`-scripts, niet `STAPPEN`.
@@ -73,6 +82,7 @@ Met de hand, 06-12-2026, één mutatie tegelijk in `scripts/poort.mjs`, telkens
 | de stap weg uit `STAPPEN` | de stap draait mee | 📏 *draait de suites én de basis*, *staat in de poort*, de naadtest |
 | `heeftBrowserNodig` niet doorgegeven in `beoordeelStap()` | de naad stap → oordeel | 📏 alleen de naadtest |
 | de redenregel niet geprint | de reden staat in de uitslag | 📏 alleen *noemt de reden in de uitslag* |
+| `zonderKleur()` laat de kleurcodes staan | gekleurde uitvoer, zoals in CI | 📏 alleen *herkent de melding ook in gekleurde uitvoer* |
 | `FOUTREGEL` niet aan het regelbegin | een citaat in een regel telt niet | 📏 alleen *ongemeten als playwright niet te laden is* (de regel `Caused by: Error: ...` telt dan mee) |
 
 De drie echte uitvoeren waar de voorbeelden in de test uit komen, zijn op dezelfde dag
