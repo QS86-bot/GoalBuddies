@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { argumentNa } from '../../scripts/kolomrechten-controle.mjs';
+import { metSchuineStrepen } from '../../scripts/paden.mjs';
 
 import { zonderCommentaar } from './roept-aan';
 
@@ -94,13 +95,19 @@ export function stilleEerste(inhoud: string): readonly string[] {
   );
 }
 
-/** Elk `.ts`/`.tsx`-bronbestand onder `map`, zonder tests, relatief aan de wortel. */
+/**
+ * Elk `.ts`/`.tsx`-bronbestand onder `map`, zonder tests, relatief aan de wortel.
+ *
+ * ⚠️ Met `/`, ook op Windows (QS8-823). `GEREGISTREERD` is met `/` geschreven; een kaal
+ *    `relative()` gaf daar `src\modules\buddies\samen.ts`, dan faalde `pad in GEREGISTREERD`
+ *    en werd de ene geregistreerde plek tóch gemeld.
+ */
 function bronbestanden(map: string): readonly string[] {
   const uit: string[] = [];
   for (const naam of readdirSync(map)) {
     const pad = join(map, naam);
     if (statSync(pad).isDirectory()) uit.push(...bronbestanden(pad));
-    else if (/\.tsx?$/.test(naam) && !/\.test\.tsx?$/.test(naam)) uit.push(relative(WORTEL, pad));
+    else if (/\.tsx?$/.test(naam) && !/\.test\.tsx?$/.test(naam)) uit.push(metSchuineStrepen(relative(WORTEL, pad)));
   }
   return uit;
 }
