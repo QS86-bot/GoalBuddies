@@ -1439,6 +1439,24 @@ lezen.
 Verander je die vorm op één van beide plekken, dan matcht er niets terwijl alles
 lijkt te werken. `tests/scripts/release-naam.test.ts` bewaakt dat.
 
+### `verify_jwt` staat in `supabase/config.toml` — QS8-831
+
+Elke Edge Function in dit project wordt gedeployd met `verify_jwt = true`. Dat
+staat sinds QS8-831 in `supabase/config.toml`, en `npx supabase functions
+deploy` leest het daar.
+
+⚠️⚠️ **Deploy nooit met `--no-verify-jwt`.** `rollover`, `notificaties` en
+`koppelen` lezen de rol uit het token met `rolUit()` en controleren de
+handtekening niet zelf: dat doet het platform, alleen als `verify_jwt` aan
+staat. Staat hij uit, dan draait een zelfgemaakt, ongetekend token met
+`"role":"service_role"` de rollover (minpunten en straffen) of de koppelpas
+(vreemden in één groep).
+
+`npm run edge:gedeployd:controle` meet per functie of `verify_jwt` in
+`config.toml` én op productie `true` is, en wordt rood als een van beide dat niet
+is. Zonder `SUPABASE_ACCESS_TOKEN` meet hij niets: dan is dat ongemeten, niet
+groen.
+
 ### Foutrapportage vanuit de Edge Functions — QS8-24
 
 De drie functies vangen hun fouten af en geven daarna een 200 terug. Dat is
