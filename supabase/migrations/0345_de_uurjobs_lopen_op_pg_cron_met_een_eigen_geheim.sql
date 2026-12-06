@@ -161,7 +161,7 @@ create or replace function public.oogst_uurjob_antwoorden()
 returns integer
 language plpgsql
 security definer
-set search_path = ''
+set search_path = public, pg_temp
 as $$
 declare
   v_aantal integer := 0;
@@ -217,7 +217,7 @@ create or replace function public.roep_uurjob_aan(p_job text)
 returns bigint
 language plpgsql
 security definer
-set search_path = ''
+set search_path = public, pg_temp
 as $$
 declare
   v_url    text;
@@ -284,7 +284,7 @@ returns table (
 )
 language plpgsql
 security definer
-set search_path = ''
+set search_path = public, pg_temp
 as $$
 begin
   if p_uren is null or p_uren < 1 or p_uren > 720 then
@@ -362,7 +362,7 @@ create or replace function public.neem_uurjob_slot(p_job text)
 returns boolean
 language plpgsql
 security definer
-set search_path = ''
+set search_path = public, pg_temp
 as $$
 declare
   v_genomen boolean;
