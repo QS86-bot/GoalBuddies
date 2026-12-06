@@ -122,9 +122,18 @@ export const ALLOWLIST = [
   },
   {
     regel: 'authenticated_security_definer_function_executable',
-    hoogstens: 107,
+    hoogstens: 109,
     reden:
-      'Bekend en open — QS8-181. 📏 Gemeten op 06-12-2026 (get_advisors op ' +
+      'Bekend en open — QS8-181. ⚠️ 109 is afgeleid uit 0346, nog niet gemeten op ' +
+      'productie (QS8-756; besluit Quinten 06-12-2026, 19:55 UTC). 0346 geeft ' +
+      '`grant execute ... to authenticated` op twee nieuwe definer-functies: ' +
+      '0346 `zet_weekpas_achteraf_in(p_goal_id uuid, p_cycle_start_date date)`; ' +
+      '0346 `open_weekpasvensters()`. Op een lokaal uit 0001-0347 opgebouwd schema ' +
+      'zijn het er 109, en per naam naast de 107 van 06-12 gelegd precies deze twee ' +
+      'erbij en geen weg; zie ' +
+      'docs/decisions/2026-12-06-het-plafond-van-de-definer-ratel-staat-op-109.md. ' +
+      'Vóór de merge vervangt de productiemeting deze zin. ' +
+      'Daarvóór: 📏 gemeten op 06-12-2026 (get_advisors op ' +
       'productie, alleen lezen, productie op 0343): de adviseur meldt er **107**, ' +
       'per naam vergeleken met de lijst van 22-11: precies twee erbij en geen weg. ' +
       '0338 `mijn_klassementen(p_limit integer, p_offset integer)`; ' +

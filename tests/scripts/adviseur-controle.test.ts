@@ -54,11 +54,18 @@ const BEKENDE_SLEUTELS = [
 ];
 
 /**
- * De gemeten stand van 06-12-2026: alles verklaard, niets te ruim.
+ * De verwachte stand na de uitrol van 0346: alles verklaard, niets te ruim.
+ *
+ * ⚠️ **109 is afgeleid uit 0346, nog niet gemeten op productie.** 0346 geeft
+ *    `zet_weekpas_achteraf_in(uuid, date)` en `open_weekpasvensters()` aan
+ *    `authenticated`; lokaal (0001-0347) zijn het er 109, per naam precies die
+ *    twee bovenop de 107, zie
+ *    `docs/decisions/2026-12-06-het-plafond-van-de-definer-ratel-staat-op-109.md`.
+ *    Vóór de merge vervangt de productiemeting deze alinea.
  *
  * 📏 Zes bevindingen met een eigen sleutel, één oningelogde definer-functie
  *    (`invite_preview`) en **107** die `authenticated` mag aanroepen — gemeten met
- *    `get_advisors` op productie (op 0343). Op 22-11-2026 waren het er 105 (op
+ *    `get_advisors` op productie (op 0343) op 06-12-2026. Op 22-11-2026 waren het er 105 (op
  *    0337); per naam vergeleken kwamen er precies twee bij, uit 0338 en 0343, zie
  *    `docs/decisions/2026-12-06-het-plafond-van-de-definer-ratel-staat-op-107.md`.
  *    Op 18-11-2026 waren het er 81; de 24 daarna komen uit 0309 t/m 0336, zie
@@ -80,7 +87,7 @@ function gemetenStand() {
       cache_key: 'anon_security_definer_function_executable_public_invite_preview_code text',
     }),
   );
-  for (let i = 0; i < 107; i += 1) {
+  for (let i = 0; i < 109; i += 1) {
     rijen.push(
       bevinding({
         name: 'authenticated_security_definer_function_executable',
@@ -120,7 +127,7 @@ describe('normaliseer', () => {
 });
 
 describe('beoordeel — wat er met rust gelaten moet worden', () => {
-  it('meldt niets bij de gemeten stand van 06-12-2026', () => {
+  it('meldt niets bij de verwachte stand na 0346', () => {
     const { onverwacht, verouderd } = beoordeel(gemetenStand(), ALLOWLIST);
     expect(onverwacht).toEqual([]);
     expect(verouderd).toEqual([]);
@@ -176,7 +183,7 @@ describe('beoordeel — wat er gevonden moet worden', () => {
     expect(onverwacht.at(0)?.detail).toContain('hoogstens 1');
   });
 
-  it('meldt een 108e definer-functie — het plafond staat op 107', () => {
+  it('meldt een 110e definer-functie — het plafond staat op 109', () => {
     const rijen = [
       ...gemetenStand(),
       bevinding({
@@ -187,8 +194,8 @@ describe('beoordeel — wat er gevonden moet worden', () => {
     const { onverwacht } = beoordeel(rijen, ALLOWLIST);
     expect(onverwacht).toHaveLength(1);
     expect(onverwacht.at(0)?.niveau).toBe('RATEL');
-    expect(onverwacht.at(0)?.detail).toContain('hoogstens 107');
-    expect(onverwacht.at(0)?.detail).toContain('108 keer');
+    expect(onverwacht.at(0)?.detail).toContain('hoogstens 109');
+    expect(onverwacht.at(0)?.detail).toContain('110 keer');
   });
 });
 
@@ -196,7 +203,8 @@ describe('de reden van het definer-plafond — elke functie bij naam', () => {
   /**
    * De 24 die er tussen 18-11-2026 (81) en 22-11-2026 (105) bij kwamen, met de
    * handtekening zoals `get_advisors` hem op 22-11 meldde, en de 2 die er tussen
-   * 22-11-2026 en 06-12-2026 (107) bij kwamen — die per naam vergeleken.
+   * 22-11-2026 en 06-12-2026 (107) bij kwamen — die per naam vergeleken — en de 2
+   * uit 0346 (109, afgeleid en lokaal per naam vergeleken, niet op productie).
    *
    * ⚠️ De ratel telt aantallen en geen namen (ER-rij van PR #742). Deze toets
    *    maakt dat niet goed — hij leest de reden, niet productie — maar hij houdt
@@ -235,17 +243,33 @@ describe('de reden van het definer-plafond — elke functie bij naam', () => {
     'straf_groepsband_klopt_voor_mij(p_goal_id uuid, p_group_id uuid)',
   ];
 
+  /**
+   * ⚠️ Afgeleid uit 0346, nog niet gemeten op productie. Lokaal (0001-0347) per
+   *    naam vergeleken met de 107 van 06-12: precies deze twee erbij.
+   */
+  const ERBIJ_SINDS_06_12 = [
+    'zet_weekpas_achteraf_in(p_goal_id uuid, p_cycle_start_date date)',
+    'open_weekpasvensters()',
+  ];
+
   const rij = ALLOWLIST.find(
     (r) => r.regel === 'authenticated_security_definer_function_executable',
   );
 
-  it('telt 24 + 2 functies, het verschil tussen 81 en 107', () => {
+  it('telt 24 + 2 + 2 functies, het verschil tussen 81 en 109', () => {
     expect(new Set(ERBIJ_SINDS_18_11).size).toBe(24);
     expect(new Set(ERBIJ_SINDS_22_11).size).toBe(2);
-    expect(rij?.hoogstens).toBe(81 + ERBIJ_SINDS_18_11.length + ERBIJ_SINDS_22_11.length);
+    expect(new Set(ERBIJ_SINDS_06_12).size).toBe(2);
+    expect(rij?.hoogstens).toBe(
+      81 + ERBIJ_SINDS_18_11.length + ERBIJ_SINDS_22_11.length + ERBIJ_SINDS_06_12.length,
+    );
   });
 
-  it.each([...ERBIJ_SINDS_18_11, ...ERBIJ_SINDS_22_11])('noemt %s in de reden', (handtekening) => {
+  it('zegt met zoveel woorden dat 109 nog niet op productie gemeten is', () => {
+    expect(rij?.reden).toContain('afgeleid uit 0346, nog niet gemeten op productie');
+  });
+
+  it.each([...ERBIJ_SINDS_18_11, ...ERBIJ_SINDS_22_11, ...ERBIJ_SINDS_06_12])('noemt %s in de reden', (handtekening) => {
     expect(rij?.reden).toContain(handtekening);
   });
 });
@@ -262,8 +286,8 @@ describe('beoordeel — de lijst rot ook de andere kant op', () => {
     ]);
   });
 
-  it('meldt een daling van 107 naar 106 — het plafond moet mee omlaag', () => {
-    // ⚠️ De ratel slaat twee kanten op: 107 mag, 108 niet (hierboven), en 106 is
+  it('meldt een daling van 109 naar 108 — het plafond moet mee omlaag', () => {
+    // ⚠️ De ratel slaat twee kanten op: 109 mag, 110 niet (hierboven), en 108 is
     //    "te ruim" zodat de vrijgekomen plek niet stil door de volgende
     //    definer-functie wordt opgevuld.
     const rijen = gemetenStand().slice(0, -1);
@@ -273,7 +297,7 @@ describe('beoordeel — de lijst rot ook de andere kant op', () => {
       expect.objectContaining({
         soort: 'te-ruim',
         sleutel: 'authenticated_security_definer_function_executable',
-        reden: expect.stringContaining('hoogstens 107 en komt nog 106 keer voor'),
+        reden: expect.stringContaining('hoogstens 109 en komt nog 108 keer voor'),
       }),
     ]);
   });
