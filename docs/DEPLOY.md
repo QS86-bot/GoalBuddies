@@ -1115,6 +1115,22 @@ met een eigen mutatie rood gemaakt, plus de vormen die de scan met **rust** moet
 laten — `TZ=UTC` zit in elke bundel, en een controle die altijd afgaat wordt
 uitgezet.
 
+### ⚠️ De deploy bouwt altijd met `--clear` — QS8-837
+
+Metro haalt zonder `--clear` getransformeerde modules uit een cache die over de hele
+machine gedeeld wordt. Die cache kijkt niet naar `app.json` en niet naar `EXPO_PUBLIC_*`.
+📏 Gemeten op 06-12-2026: een bouw zonder `--clear` droeg het Supabase-adres van een
+bouw een uur eerder, in een andere map. In de workflow draaien de droge run (met
+`https://droog.invalid`) en de echte deploy in dezelfde job, en `rm -rf dist` leegt die
+cache niet.
+
+`npm run deploy` bouwt daarom met `--clear` (`BOUW_ARGUMENTEN` in
+`scripts/deploy-web.mjs`, ~25 s extra). Na de bouw eist hij dat de bundel de
+`EXPO_PUBLIC_SUPABASE_URL` en `EXPO_PUBLIC_SUPABASE_ANON_KEY` van deze run letterlijk
+bevat. Dat geldt ook bij `--geen-build`. Bouw je zelf met `npm run build` om iets te
+bekijken, gebruik dan ook `--clear` zodra je `app.json` of een `EXPO_PUBLIC_*` veranderd
+hebt.
+
 ### Diepe links: de `.htaccess` wordt gegenereerd
 
 ⚠️ `expo export` met `output: "static"` schrijft een dynamische route weg als een
