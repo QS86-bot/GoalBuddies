@@ -112,7 +112,9 @@ describe.skipIf(!beschikbaar)('QS8-830 — het AI-kostenlog overleeft een accoun
   it('is voor geen enkele gebruiker leesbaar, en telt niet in een ander zijn quotum', () => {
     const uit = rijen(`
       ${VERWIJDER}
-      select 'R:' || count(*) from ai_jobs where user_id is null;
+      select 'R:' || count(*) from ai_jobs
+       where user_id is null
+         and id in (current_setting('t.klaar')::uuid, current_setting('t.loopt')::uuid);
       ${ALS('blijft')}
       select 'R:' || count(*) from ai_jobs where user_id is null;
       select 'R:' || count(*) from ai_jobs;
@@ -120,7 +122,8 @@ describe.skipIf(!beschikbaar)('QS8-830 — het AI-kostenlog overleeft een accoun
     `);
     // Niets zonder persoon; alleen zijn eigen job; en alleen zijn eigen kosten
     // (1.25, met het voorschot van 3 cent als bodem uit 0182).
-    // Eerst als eigenaar van de tabel: de twee rijen zonder persoon bestaan.
+    // Eerst als eigenaar van de tabel: onze twee rijen zonder persoon bestaan.
+    // (Andere suites laten ook rijen zonder persoon achter; vandaar het filter.)
     expect(uit.slice(1)).toEqual(['R:2', 'R:0', 'R:1', 'R:3']);
   });
 
@@ -141,9 +144,12 @@ describe.skipIf(!beschikbaar)('QS8-830 — het AI-kostenlog overleeft een accoun
 
   it('weigert een rij zonder persoon met tekst, ook als de trigger uit staat', () => {
     // De CHECK is de grendel; de trigger is maar een schrijver.
+    // ⚠️ `session_replication_role` en geen `disable trigger`: die laatste geldt
+    //    voor élke verbinding en houdt een tabelslot vast (QS8-481). Dit geldt
+    //    alleen in deze transactie. Een CHECK blijft ook in `replica` gelden.
     expect(() =>
       psql(`begin; ${OPZET}
-        alter table ai_jobs disable trigger ai_jobs_zonder_persoon;
+        set local session_replication_role = replica;
         update ai_jobs set user_id = null where id = current_setting('t.ander')::uuid;
         rollback;`),
     ).toThrow(/ai_jobs_zonder_persoon_zonder_tekst/);
