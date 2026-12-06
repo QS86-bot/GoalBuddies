@@ -309,7 +309,7 @@ export default function DoelDetail() {
               </Button>
             </Card>
 
-            {/* Aangekomen via "Adempauze achteraf instellen": het formulier eerst, zodat je niet hoeft te zoeken. */}
+            {/* Aangekomen via het weekpasaanbod (QS8-849): het formulier eerst, zodat je niet hoeft te zoeken. */}
             {adempauzeWeek === null ? null : <Adempauzes doel={d} {...adempauze} />}
 
             <GedeeldMet
