@@ -129,11 +129,72 @@ grootboek krijgt geen rij. De test telt de rijen in `points_ledger` vóór en na
 Grants: `revoke … from public, anon, authenticated` en `grant execute … to authenticated`
 (onwrikbare regel 4).
 
+## Het scherm (QS8-827)
+
+Gebouwd op een eigen tak, na de database van QS8-756.
+
+- **Waar:** het weekpasblok op Vandaag (`Weekpas` via `DoelStandKaart`, gevoed door `StandBlok`). Het aanbod verschijnt
+  alleen als `open_weekpasvensters()` voor dat doel een venster geeft, de voorraad minstens 1 is, `laatstVerbruikt`
+  niet de week van het venster is, en de **reeks groter dan 0** is (`weekpasAanbod()` in `shared/ui/metrics.ts`): bij
+  reeks 0 beschermt een pas niets, dus er is geen aanbod en ook geen aparte zin zonder getal. Is `venster_tot` bij het
+  renderen al voorbij, dan verdwijnt het aanbod ook (vergeleken met `now()` uit `shared/time`). Het is de knop en niet
+  de grens: de RPC toetst alles opnieuw.
+- **De leesfunctie.** De vensters komen via `.rpc('open_weekpasvensters')` en niet uit de tabel: de database geeft
+  alleen eigen vensters waar de inzet nu zou lukken (niet na een adempauze, weekbelofte of keuring, niet als al
+  beschermd, niet zonder voorraad) en begrenst zelf, dus de client filtert en limiteert niets. Bij een fout: lege lijst
+  en `reportError`.
+- **Definitieve weigering.** Bij `buiten_venster`, `weekbelofte_op_deze_week`, `keuring_loopt`, `al_beschermd`,
+  `niet_gemist`, `geen_weekpas` en `not_owner` is een tweede poging zinloos: bevestiging en knop verdwijnen, op de plek
+  van het aanbod staat de neutrale tekst (Caption, niet rood) en `onKlaar()` laat het scherm herladen. Alleen een
+  netwerk- of serverfout (`mislukt`) en `not_signed_in` laten de bevestiging staan, met de fout, om opnieuw te proberen.
+- **Knoppen en volgorde (besluit Quinten, 06-12-2026 19:00 UTC, keuze a).** Twee gelijkwaardige routes, de adempauze
+  eerst: beide knoppen zijn `secundair`, geen is primair. Bovenaan het aanbod staat letterlijk: "Twee manieren om die
+  week te beschermen. Adempauze achteraf: kost geen weekpas en je krijgt het punt terug. Weekpas: je reeks loopt door,
+  maar het punt blijft eraf." (`weekpas.achteraf_twee_routes`). De bevestiging van de weekpas houdt "Het punt voor die
+  week blijft eraf."
+- **Bevestiging als dialoog, in het scherm:** `shared/ui/Bevestiging.tsx` (geen `Modal`, zoals elders in de app), met
+  uitleg dat de reeks doorloopt, het punt eraf blijft en hoeveel passen er daarna zijn (aparte sleutels voor nul en
+  voor "nog n"), en de zin "Je groep ziet hier niets van" (binnen het bevestigingskader, vóór de knoppen). Na een geslaagde inzet laadt Vandaag opnieuw; de bestaande
+  melding "Een weekpas heeft je reeks gered" verschijnt dan vanzelf. Geen push, geen systeembericht.
+- **Knop naar de adempauze achteraf** (besluit ⚑1): naar `/doel/<id>`; de uitleg staat in de tweeroutes-tekst.
+- **Aanname: `toonMoment()` in plaats van weekdag plus tijd.** De mock-up zegt "Kan tot zondag 23:59". Het venster is
+  48 uur vanaf het sluitmoment en valt dus niet op een weekdaggrens; een weekdagnaam zou een afronding zijn die de
+  database niet kent. Het scherm toont daarom het werkelijke einde, in de tijdzone en notatie van de gebruiker.
+  Niet getoetst door Quinten; visueel te controleren.
+- **De typebrug.** `src/lib/database.types.ts` kent `open_weekpasvensters` en `zet_weekpas_achteraf_in` nog niet (0346 staat
+  niet op productie), en een gegenereerd bestand werk je niet met de hand bij. Daarom staat de brug in
+  `src/modules/goals/weekpas-achteraf.tijdelijk.ts` (één `as unknown as` op de client, verder alles getypeerd) en in
+  `BRUGGEN` van `tests/beloftes/typebrug-register.ts`. **Vervolgstap na de uitrol van 0346:** `npm run types:db`, de
+  brug weg, `achterafDb()` vervangen door `supabase()` de ingang uit `BRUGGEN` en de rij in `ZONDER_TOETS` van `tests/beloftes/typecorrecties.test.ts` (die zeef eist dat een
+  client op de correctielaag zelf staat, en de brug is die laag plus twee namen); de wekker wordt zelf rood zodra
+  de typen de functie kennen. Tot dan lezen en schrijven beide aanroepen tegen een tabel en functie die op productie
+  nog niet bestaan: de lezing geeft dan een lege lijst (en een `reportError`), dus Vandaag blijft werken en er is
+  geen aanbod. Dat is gemeten tegen een mock, niet tegen een database.
+- **"Je groep ziet hier niets van" klopt voor de beschermde groep.** De vensters zijn alleen voor de eigenaar
+  leesbaar, de RPC boekt niets in `points_ledger` en plaatst geen bericht. In een **open** groep zijn weekdoelen met hun
+  status al zichtbaar, dus een gemiste week met een doorlopende reeks verraadde ook vóór dit venster al een pas (L2
+  uit de security-review van QS8-756). Dat is geen nieuw lek; de zin gaat over wat dit scherm en deze handeling
+  de groep laten zien, namelijk niets.
+
+### Waarom geen aparte laad- en foutstand voor het aanbod (regel 16)
+
+Het aanbod is geen eigen scherm en geen eigen blok. Het is een regel binnen het
+weekpasblok op Vandaag, en dat blok heeft zijn eigen laad-, fout- en lege staat al.
+`useVandaag` leest de vensters met `useAsyncMetTerugval` en een lege terugval
+(`GEEN_VENSTERS`). Zolang de lezing loopt, of als hij faalt (bijvoorbeeld vóór de uitrol
+van 0346, als de functie nog niet bestaat), is er dus geen aanbod en rendert de rest van
+het blok gewoon. Een eigen spinner of foutmelding zou een storing in een extraatje
+zwaarder laten wegen dan het blok eromheen. Wie het aanbod mist, verliest niets: de
+rollover zet een pas automatisch in, en de adempauze achteraf staat ook op het
+doelscherm. Een fout bij de **handeling** heeft wél een eigen staat: de bevestiging
+toont hem, en bij een definitieve weigering staat er een neutrale tekst.
+📏 Getoetst in `tests/render/weekpas-achteraf.test.ts` ("tijdens het laden geen aanbod"),
+met de echte hook en de echte terugval. Een venster in `GEEN_VENSTERS` maakt precies die
+test rood.
+
 ## Wat nog moet
 
-- **De UI**, als vervolgissue QS8-827 op een eigen tak: het aanbod in `Weekpas.tsx` op Vandaag, de
-  bevestigingsdialoog, de verwijzing naar de adempauze achteraf, en de teksten in nl en en
-  (AC 7). Mock-ups: `docs/research/qs8-756-mockups/`.
+- **De typebrug weghalen** na de uitrol van 0346 (zie het scherm hierboven).
 - **De meting herhalen** zodra er tientallen gebruikers een volle week gespeeld hebben.
 
 ## Aannames

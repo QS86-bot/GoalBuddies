@@ -10,6 +10,7 @@ import {
   rangeState,
   besteReeksLabel,
   streakLabel,
+  weekpasAanbod,
   weekpasLabel,
   weekpasReddeDezeCyclus,
   weekpasVoortgang,
@@ -464,5 +465,33 @@ describe('de bevestigingsstand onder een weekdoel', () => {
 
     expect(state.label.length).toBeGreaterThan(0);
     expect(state.awaitingApproval).toBe(true);
+  });
+});
+
+describe('weekpasAanbod', () => {
+  it('geeft niets bij reeks 0: een pas beschermt dan niets', () => {
+    const v = { cycleStart: '2026-11-30', tot: '2026-12-08T10:00:00.000Z' };
+    expect(weekpasAanbod(stand({ voorraad: 1 }), v, 0)).toBeNull();
+    expect(weekpasAanbod(stand({ voorraad: 1 }), v, 1)).toBe(v);
+  });
+
+  const venster = { cycleStart: '2026-11-30', tot: '2026-12-08T10:00:00.000Z' };
+
+  it('geeft het venster bij een pas in voorraad en een week die nog niet gered is', () => {
+    expect(weekpasAanbod(stand({ voorraad: 1 }), venster, 5)).toBe(venster);
+  });
+
+  it('geeft niets zonder venster of zonder stand', () => {
+    expect(weekpasAanbod(stand({ voorraad: 1 }), undefined, 5)).toBeNull();
+    expect(weekpasAanbod(null, venster, 5)).toBeNull();
+  });
+
+  it('geeft niets zonder pas in voorraad', () => {
+    expect(weekpasAanbod(stand({ voorraad: 0 }), venster, 5)).toBeNull();
+  });
+
+  it('geeft niets als precies die week al door een pas gered is, maar wel bij een andere week-start', () => {
+    expect(weekpasAanbod(stand({ voorraad: 1, laatstVerbruikt: '2026-11-30' }), venster, 5)).toBeNull();
+    expect(weekpasAanbod(stand({ voorraad: 1, laatstVerbruikt: '2026-11-23' }), venster, 5)).toBe(venster);
   });
 });
