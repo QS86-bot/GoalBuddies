@@ -38,15 +38,22 @@ import { metCors } from '../_shared/cors.ts';
  */
 
 /**
- * Hoeveel bakken één ronde maximaal verwerkt.
+ * Hoeveel groepen één ronde maximaal vormt.
  *
  * ⚠️ Onwrikbare regel 10 in de vorm die hier telt: een job zonder scherm die
- *    ongelimiteerd doorwerkt, valt om op de dag dat het uitmaakt. Twintig bakken
- *    per uur is 480 groepen per dag — ruim boven wat deze gebruikersbasis kan
- *    produceren. Raakt hij de grens, dan blijven de rijen `wachtend` en pakt de
- *    volgende ronde ze op; er gaat niets verloren.
+ *    ongelimiteerd doorwerkt, valt om op de dag dat het uitmaakt. Twintig
+ *    groepen per uur is 480 groepen per dag — ruim boven wat deze
+ *    gebruikersbasis kan produceren. Raakt hij de grens, dan blijven de rijen
+ *    `wachtend` en pakt de volgende ronde ze op; er gaat niets verloren.
+ *
+ * ⚠️⚠️ **Gevormde groepen, niet bekeken bakken** — QS8-832, migratie 0344. Tot
+ *    daar telde de grens bakken, en een bak die drie mensen telt maar niets
+ *    vormt (een blokkade, iemand met tien groepen) hield een plek bezet.
+ *    Eenentwintig van zulke bakken lieten een vormbare bak verhongeren. Het
+ *    aantal bakken dat een ronde bekijkt is nu begrensd door de sleutelruimte
+ *    (336), niet door dit getal.
  */
-const BAKKEN_PER_RONDE = 20;
+const GROEPEN_PER_RONDE = 20;
 
 /**
  * De peildatum waartegen de periodeband gemeten wordt.
@@ -152,7 +159,7 @@ async function draaiKoppelpas(auth: string): Promise<Response> {
 
   const gevormd = await db.rpc('vorm_buddygroepen', {
     p_vandaag: vandaag,
-    p_max_groepen: BAKKEN_PER_RONDE,
+    p_max_groepen: GROEPEN_PER_RONDE,
   });
 
   if (gevormd.error) {
