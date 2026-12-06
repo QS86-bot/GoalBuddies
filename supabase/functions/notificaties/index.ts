@@ -10,6 +10,7 @@ import { GRACE_HOURS, type Weekday } from '../_shared/time/types.ts';
 import { inStilteVenster, verschovenUur } from '../_shared/time/stilte.ts';
 import { meld } from '../_shared/melden.ts';
 import { metCors } from '../_shared/cors.ts';
+import { toegangVan } from '../_shared/aanroeper/index.ts';
 import { verwerkBinnenBudget } from '../_shared/bladeren/index.ts';
 import { nudgeBesluit } from '../_shared/notificaties/nudge-besluit.ts';
 // ⚠️ De heldenstem — QS8-475. `kiesStem()` draagt de prioriteitsregel en
@@ -212,20 +213,6 @@ interface Token {
 
 const EXPO_ENDPOINT = 'https://exp.host/--/api/v2/push/send';
 
-function rolUit(authHeader: string): string {
-  const token = authHeader.replace(/^Bearer\s+/i, '');
-  const stukken = token.split('.');
-  if (stukken.length !== 3) return '';
-
-  try {
-    const payload = stukken[1].replace(/-/g, '+').replace(/_/g, '/');
-    const json = atob(payload.padEnd(payload.length + ((4 - (payload.length % 4)) % 4), '='));
-    const claims = JSON.parse(json) as { role?: string };
-    return claims.role ?? '';
-  } catch {
-    return '';
-  }
-}
 
 /**
  * De taal van de ontvanger — QS8-115.
@@ -250,11 +237,27 @@ function taalVan(profiel: Profiel): Taalcode | null {
 //    dezelfde twee minuten die de Doelcoach gekost heeft. Zonder `Origin` doet
 //    `metCors` niets.
 Deno.serve(metCors(async (req: Request) => {
-  const auth = req.headers.get('Authorization') ?? '';
+  const toegang = toegangVan(req.headers, {
+    cronGeheim: Deno.env.get('CRON_SECRET'),
+    serviceRoleKey: Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'),
+  });
+  // ⚠️ Twee wegen naar binnen sinds QS8-835: de service-role-JWT (GitHub, het
+  //    reservenet) en het cron-geheim van `pg_cron`. Zie `_shared/aanroeper`.
+  if (!toegang.toegang) {
+    return new Response(JSON.stringify({ error: toegang.code }), {
+      status: toegang.status,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
 
-  if (rolUit(auth) !== 'service_role') {
-    return new Response(JSON.stringify({ error: 'Alleen aanroepbaar als service_role' }), {
-      status: 403,
+  // ⚠️⚠️ **Eén run tegelijk** (QS8-835, migratie 0344). `pg_cron` en het reservenet
+  //    van GitHub vuren los van elkaar, en `concurrency:` in de workflow ziet de
+  //    cron-runs niet. Loopt er al een run, dan antwoordt deze met `ok: true` en
+  //    doet niets: de lopende run doet het werk. Geeft het slot een fout (de
+  //    migratie staat er nog niet), dan draait hij zoals vóór QS8-835 en meldt dat.
+  if (!(await slotVrij(toegang.sleutel))) {
+    return new Response(JSON.stringify({ ok: true, overgeslagen: 'loopt_al' }), {
+      status: 200,
       headers: { 'Content-Type': 'application/json' },
     });
   }
@@ -269,7 +272,7 @@ Deno.serve(metCors(async (req: Request) => {
   //    zodra het antwoord verstuurd is; een niet-afgewachte `fetch` wordt dan
   //    afgekapt en de melding komt nooit aan. Eerst melden, dan antwoorden.
   try {
-    return await draaiNotificaties(auth);
+    return await draaiNotificaties(toegang.sleutel);
   } catch (fout) {
     await meld(fout, 'notificaties', { code: 'notificaties_onverwacht_gestopt' });
     return new Response(JSON.stringify({ error: 'notificaties_onverwacht_gestopt' }), {
@@ -279,10 +282,9 @@ Deno.serve(metCors(async (req: Request) => {
   }
 }));
 
-async function draaiNotificaties(auth: string): Promise<Response> {
-  const db = maakClient(
-    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? auth.replace(/^Bearer\s+/i, ''),
-  );
+async function draaiNotificaties(sleutel: string): Promise<Response> {
+  // De sleutel komt uit `toegangVan()` (QS8-835); zie `_shared/aanroeper`.
+  const db = maakClient(sleutel);
 
   const nu = new Date();
   const { telling, profielFout } = await meldAlleProfielen(db, nu, nu.getTime() + PROFIELBUDGET_MS);
@@ -1135,6 +1137,16 @@ async function stuurTeruggedraaideStraffen(ronde: Meldronde): Promise<void> {
     });
     tel(stand);
   }
+}
+
+/** Neemt het slot van deze job (`neem_uurjob_slot`, 0344); `true` als deze run mag. */
+async function slotVrij(sleutel: string): Promise<boolean> {
+  const { data, error } = await maakClient(sleutel).rpc('neem_uurjob_slot', { p_job: 'notificaties' });
+  if (error) {
+    await meld(error, 'notificaties', { code: 'notificaties_slot_onbekend' });
+    return true;
+  }
+  return data === true;
 }
 
 /**

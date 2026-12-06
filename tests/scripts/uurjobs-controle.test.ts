@@ -5,7 +5,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   BEWAKER,
   BEWUST_NIET_GEPLAND,
+  GEEN_HARTSLAG,
   GEEN_TOKEN,
+  GETOLEREERDE_VERTRAGING_RESERVE_UUR,
+  MAX_LEEFTIJD_PG_CRON_UUR,
+  MIN_GESLAAGD_PER_24U,
+  PG_CRON_JOBS,
+  beoordeelHartslag,
+  haalHartslag,
+  reservejobsUit,
   GETOLEREERDE_VERTRAGING_NACHTJOB_UUR,
   GETOLEREERDE_VERTRAGING_UUR,
   beoordeelRuns,
@@ -42,13 +50,29 @@ function echteWorkflows(): Record<string, string> {
   return uit;
 }
 
+/** Een hartslag van `uurjob_hartslag(24)` zoals PostgREST hem teruggeeft. */
+function hartslagRij(job: string, geslaagd: number, laatsteUur: number | null, extra: Partial<Record<string, number>> = {}) {
+  return {
+    job,
+    aangevraagd: geslaagd + (extra.mislukt ?? 0) + (extra.open ?? 0),
+    geslaagd,
+    mislukt: extra.mislukt ?? 0,
+    open: extra.open ?? 0,
+    laatste_geslaagd: laatsteUur === null ? null : uurGeleden(laatsteUur),
+  };
+}
+const gezondeHartslag = () => PG_CRON_JOBS.map((job) => hartslagRij(job, 24, 0.5));
+
 describe('uurjobsUit', () => {
-  it('vindt precies de drie uurjobs in de echte map', () => {
+  it('vindt precies de uurjobs in de echte map', () => {
     // ⚠️ `advisories.yml` is er sinds het vervolg van QS8-707 een: de dagelijkse
     //    cron vuurde niet (GitHub throttelt), dus hij draait elk uur en wordt hier
     //    bewaakt met dezelfde grens als `hoofdrun:stand` gebruikt. Haal je hem uit
     //    deze lijst, dan leest niemand zijn runlijst meer.
-    expect(uurjobsUit(echteWorkflows())).toEqual(['advisories.yml', 'notificaties.yml', 'rollover.yml']);
+    //
+    // ⚠️ `rollover.yml` en `notificaties.yml` zijn er sinds QS8-835 geen meer: daar
+    //    draait `pg_cron` elk uur, en GitHub is het reservenet (elke zes uur).
+    expect(uurjobsUit(echteWorkflows())).toEqual(['advisories.yml']);
   });
 
   // De naad: `koppelen.yml` is af, maar de Edge Function staat niet op productie
@@ -122,13 +146,16 @@ describe('nachtjobsUit — QS8-810', () => {
 });
 
 describe('bewaakteJobsUit — elke job zijn eigen grens', () => {
-  it('geeft de uurjobs twaalf uur en de browsertest drie dagen, alleen op main', () => {
+  it('geeft de uurjobs twaalf uur, het reservenet en de browsertest drie dagen', () => {
     const jobs = bewaakteJobsUit(echteWorkflows());
     const browser = jobs.find((j) => j.naam === 'browsertest.yml');
     const rollover = jobs.find((j) => j.naam === 'rollover.yml');
     expect(GETOLEREERDE_VERTRAGING_NACHTJOB_UUR).toBe(72);
     expect(browser).toMatchObject({ drempelUur: 72, alleenMain: true, verwacht7d: 7 });
-    expect(rollover).toMatchObject({ drempelUur: GETOLEREERDE_VERTRAGING_UUR, alleenMain: false });
+    const advisories = jobs.find((j) => j.naam === 'advisories.yml');
+    expect(advisories).toMatchObject({ drempelUur: GETOLEREERDE_VERTRAGING_UUR, alleenMain: false });
+    expect(GETOLEREERDE_VERTRAGING_RESERVE_UUR).toBe(72);
+    expect(rollover).toMatchObject({ soort: 'reservejob', drempelUur: 72, alleenMain: false, verwacht7d: 28 });
     expect(jobs.map((j) => j.naam).sort()).toEqual(
       ['advisories.yml', 'browsertest.yml', 'notificaties.yml', 'rollover.yml'],
     );
@@ -345,25 +372,45 @@ describe('hoofd — de uitslag voor de echte workflows', () => {
 
   const vers = async () => [succes(2)];
 
+  // ⚠️ Sinds QS8-835 meet `hoofd()` ook de hartslag van `pg_cron`. Hier is die
+  //    gezond, zodat deze toetsen blijven gaan over de GitHub-runlijst; de
+  //    hartslag zelf heeft een eigen blok hieronder.
+  const meetHoofd = (
+    lees: Parameters<typeof hoofd>[0],
+    haal: Parameters<typeof hoofd>[1],
+    nu: number,
+    hartslag: Parameters<typeof hoofd>[3] = async () => gezondeHartslag(),
+  ) => hoofd(lees, haal, nu, hartslag);
+
   it('is groen als elke uurjob recent gelopen heeft', async () => {
-    const code = await hoofd(echteWorkflows, vers, NU);
+    const code = await meetHoofd(echteWorkflows, vers, NU);
     expect(code).toBe(0);
     expect(uit.join('\n')).toContain('4 geplande job(s) hebben binnen hun grens');
     expect(uit.join('\n')).toContain('browsertest.yml (72 u)');
     expect(fout).toEqual([]);
   });
 
-  it('wordt rood als alleen de rollover uitblijft, en noemt die bij naam', async () => {
-    const haal = async (naam: string) => (naam === 'rollover.yml' ? [succes(30)] : [succes(2)]);
-    const code = await hoofd(echteWorkflows, haal, NU);
+  it('wordt rood als alleen advisories uitblijft, en noemt die bij naam', async () => {
+    // ⚠️ Sinds QS8-835 is advisories de enige uurjob op GitHub; rollover en
+    //    notificaties zijn daar het reservenet (72 u), zie hieronder.
+    const haal = async (naam: string) => (naam === 'advisories.yml' ? [succes(30)] : [succes(2)]);
+    const code = await meetHoofd(echteWorkflows, haal, NU);
     expect(code).toBe(1);
-    expect(fout.join('\n')).toContain('rollover.yml');
+    expect(fout.join('\n')).toContain('advisories.yml');
     expect(fout.join('\n')).not.toContain('notificaties.yml');
+  });
+
+  it('QS8-835: laat het reservenet van de rollover twee dagen met rust, en wordt na drie dagen rood', async () => {
+    const tweeDagen = async (naam: string) => (naam === 'rollover.yml' ? [succes(48)] : [succes(2)]);
+    expect(await meetHoofd(echteWorkflows, tweeDagen, NU)).toBe(0);
+    const drieDagen = async (naam: string) => (naam === 'rollover.yml' ? [succes(73)] : [succes(2)]);
+    expect(await meetHoofd(echteWorkflows, drieDagen, NU)).toBe(1);
+    expect(fout.join('\n')).toContain('rollover.yml: laatste geslaagde run is 73.0 u geleden, getolereerd is 72 u');
   });
 
   it('wordt rood als alleen notificaties uitblijft', async () => {
     const haal = async (naam: string) => (naam === 'notificaties.yml' ? [] : [succes(2)]);
-    const code = await hoofd(echteWorkflows, haal, NU);
+    const code = await meetHoofd(echteWorkflows, haal, NU);
     expect(code).toBe(1);
     expect(fout.join('\n')).toContain('notificaties.yml');
   });
@@ -376,15 +423,15 @@ describe('hoofd — de uitslag voor de echte workflows', () => {
       if (naam !== 'rollover.yml') return [succes(2)];
       return variant === 'status=success' ? [oude] : [verse, oude];
     };
-    const code = await hoofd(echteWorkflows, haal, NU);
+    const code = await meetHoofd(echteWorkflows, haal, NU);
     expect(code).toBe(0);
     expect(fout.join('\n')).toContain("'status=success' mist 1");
     expect(uit.join('\n')).toContain('rollover.yml: laatste geslaagde run 1.0 u geleden');
   });
 
   it('wordt wel rood als alle drie de lijsten achterlopen — dat valt niet van echt te onderscheiden', async () => {
-    const haal = async (naam: string) => (naam === 'rollover.yml' ? [succes(34)] : [succes(2)]);
-    const code = await hoofd(echteWorkflows, haal, NU);
+    const haal = async (naam: string) => (naam === 'advisories.yml' ? [succes(34)] : [succes(2)]);
+    const code = await meetHoofd(echteWorkflows, haal, NU);
     expect(code).toBe(1);
     expect(fout.join('\n')).toContain('34.0 u');
   });
@@ -394,7 +441,7 @@ describe('hoofd — de uitslag voor de echte workflows', () => {
       if (variant === 'status=success') throw new Error('HTTP 403: API rate limit exceeded');
       return [succes(2)];
     };
-    const code = await hoofd(echteWorkflows, haal, NU);
+    const code = await meetHoofd(echteWorkflows, haal, NU);
     expect(code).toBe(0);
     expect(fout.join('\n')).toContain('niet op te halen');
     expect(fout.join('\n')).not.toContain('OVERGESLAGEN');
@@ -403,7 +450,7 @@ describe('hoofd — de uitslag voor de echte workflows', () => {
   // QS8-810: de nachtelijke browsertest, met zijn eigen grens.
   it('wordt rood als de browsertest langer dan drie dagen niet geslaagd is, en noemt hem', async () => {
     const haal = async (naam: string) => (naam === 'browsertest.yml' ? [succes(73)] : [succes(2)]);
-    const code = await hoofd(echteWorkflows, haal, NU);
+    const code = await meetHoofd(echteWorkflows, haal, NU);
     expect(code).toBe(1);
     expect(fout.join('\n')).toContain('browsertest.yml');
     expect(fout.join('\n')).toContain('getolereerd is 72 u');
@@ -412,14 +459,14 @@ describe('hoofd — de uitslag voor de echte workflows', () => {
 
   it('blijft groen bij een browsertest van twee dagen oud: de uurgrens geldt niet voor hem', async () => {
     const haal = async (naam: string) => (naam === 'browsertest.yml' ? [succes(48)] : [succes(2)]);
-    expect(await hoofd(echteWorkflows, haal, NU)).toBe(0);
+    expect(await meetHoofd(echteWorkflows, haal, NU)).toBe(0);
     expect(fout).toEqual([]);
   });
 
   it('telt een geslaagde browsertest op een featuretak niet als hartslag van main', async () => {
     const haal = async (naam: string) =>
       naam === 'browsertest.yml' ? [succes(1, 'workflow_dispatch', 'qs8-1-tak'), succes(80)] : [succes(2)];
-    const code = await hoofd(echteWorkflows, haal, NU);
+    const code = await meetHoofd(echteWorkflows, haal, NU);
     expect(code).toBe(1);
     expect(fout.join('\n')).toContain('browsertest.yml: laatste geslaagde run is 80.0 u');
   });
@@ -427,17 +474,17 @@ describe('hoofd — de uitslag voor de echte workflows', () => {
   it('telt een handmatige run op main wel mee voor de browsertest', async () => {
     const haal = async (naam: string) =>
       naam === 'browsertest.yml' ? [succes(1, 'workflow_dispatch'), succes(80)] : [succes(2)];
-    expect(await hoofd(echteWorkflows, haal, NU)).toBe(0);
+    expect(await meetHoofd(echteWorkflows, haal, NU)).toBe(0);
   });
 
   it('rood weegt zwaarder dan ongemeten: een te oude job blijft rood als een andere niet te meten is', async () => {
     const haal = async (naam: string) => {
       if (naam === 'browsertest.yml') throw new Error('HTTP 503');
-      return naam === 'rollover.yml' ? [succes(30)] : [succes(2)];
+      return naam === 'advisories.yml' ? [succes(30)] : [succes(2)];
     };
-    const code = await hoofd(echteWorkflows, haal, NU);
+    const code = await meetHoofd(echteWorkflows, haal, NU);
     expect(code).toBe(1);
-    expect(fout.join('\n')).toContain('✗ rollover.yml');
+    expect(fout.join('\n')).toContain('✗ advisories.yml');
     expect(fout.join('\n')).toContain('browsertest.yml: HTTP 503');
   });
 
@@ -446,7 +493,7 @@ describe('hoofd — de uitslag voor de echte workflows', () => {
       if (naam === 'browsertest.yml') throw new Error('HTTP 503');
       return [succes(2)];
     };
-    const code = await hoofd(echteWorkflows, haal, NU);
+    const code = await meetHoofd(echteWorkflows, haal, NU);
     expect(code).toBe(0);
     expect(fout.join('\n')).toMatch(/uurjobs-controle: OVERGESLAGEN/);
     expect(uit.join('\n')).not.toContain('hebben binnen');
@@ -454,7 +501,7 @@ describe('hoofd — de uitslag voor de echte workflows', () => {
 
   it('zegt OVERGESLAGEN met de reden als er geen token is', async () => {
     const haal = (naam: string, variant: string) => haalRuns(naam, variant, {}, vi.fn());
-    const code = await hoofd(echteWorkflows, haal, NU);
+    const code = await meetHoofd(echteWorkflows, haal, NU);
     expect(code).toBe(0);
     expect(fout.join('\n')).toMatch(/uurjobs-controle: OVERGESLAGEN/);
     expect(fout.join('\n')).toContain(`browsertest.yml: ${GEEN_TOKEN}`);
@@ -465,7 +512,7 @@ describe('hoofd — de uitslag voor de echte workflows', () => {
     const haal = async () => {
       throw new Error('HTTP 403: API rate limit exceeded');
     };
-    const code = await hoofd(echteWorkflows, haal, NU);
+    const code = await meetHoofd(echteWorkflows, haal, NU);
     expect(code).toBe(0);
     expect(fout.join('\n')).toContain('OVERGESLAGEN');
     expect(fout.join('\n')).toContain('rate limit');
@@ -473,7 +520,7 @@ describe('hoofd — de uitslag voor de echte workflows', () => {
   });
 
   it('wordt rood als er geen enkele uurjob meer te vinden is', async () => {
-    const code = await hoofd(() => ({ 'ci.yml': 'on:\n  push:\n' }), vers, NU);
+    const code = await meetHoofd(() => ({ 'ci.yml': 'on:\n  push:\n' }), vers, NU);
     expect(code).toBe(1);
     expect(fout.join('\n')).toContain('geen enkele uurjob');
   });
@@ -486,6 +533,171 @@ describe('de bewaker zelf', () => {
     expect(tekst).toMatch(/cron: '\d+ \* \* \* \*'/);
     expect(tekst).toMatch(/actions: read/);
     expect(tekst).toMatch(/node scripts\/uurjobs-controle\.mjs/);
-    expect(tekst).not.toMatch(/secrets\.(?!GITHUB_TOKEN)/);
+    // ⚠️ QS8-835: de service-role-key mag erin, maar alleen in de curl-stap die
+    //    de hartslag ophaalt. De stap die repocode draait, ziet geen geheim.
+    const stappen = tekst!.split(/\n      - /);
+    const metGeheim = stappen.filter((st) => /secrets\.(?!GITHUB_TOKEN)/.test(st));
+    expect(metGeheim).toHaveLength(1);
+    expect(metGeheim[0]).toMatch(/^name: Hartslag van pg_cron ophalen/);
+    expect(metGeheim[0]).toMatch(/secrets\.SUPABASE_SERVICE_ROLE_KEY/);
+    expect(metGeheim[0]).not.toMatch(/node |npm |npx |scripts\//);
+    const controleStap = stappen.find((st) => /node scripts\/uurjobs-controle\.mjs/.test(st));
+    expect(controleStap).toBeDefined();
+    expect(controleStap).not.toMatch(/SERVICE_ROLE|secrets\.(?!GITHUB_TOKEN)/);
+    expect(controleStap).toMatch(/HARTSLAG_BESTAND/);
+  });
+});
+
+describe('reservejobsUit — QS8-835', () => {
+  it('vindt precies de rollover en de notificaties, elke zes uur', () => {
+    const alle = echteWorkflows();
+    expect(reservejobsUit(alle)).toEqual(['notificaties.yml', 'rollover.yml']);
+    expect(alle['rollover.yml']).toMatch(/^\s*- cron: '0 \*\/6 \* \* \*'$/m);
+    expect(alle['notificaties.yml']).toMatch(/^\s*- cron: '30 \*\/6 \* \* \*'$/m);
+  });
+
+  it('laat een uurjob, een nachtjob en een uitgecommentarieerde cron met rust', () => {
+    const bestanden = {
+      'uur.yml': "on:\n  schedule:\n    - cron: '5 * * * *'\n",
+      'nacht.yml': "on:\n  schedule:\n    - cron: '17 3 * * *'\n",
+      'uit.yml': "on:\n  workflow_dispatch:\n  # - cron: '0 */6 * * *'\n",
+    };
+    expect(reservejobsUit(bestanden)).toEqual([]);
+  });
+});
+
+describe('beoordeelHartslag — runs per venster, QS8-835', () => {
+  it('is groen bij 24 geslaagde runs en een verse laatste', () => {
+    const h = beoordeelHartslag(gezondeHartslag(), NU);
+    expect(h.rood).toBe(false);
+    expect(h.regels.join('\n')).toContain('pg_cron/rollover: 24 geslaagd');
+  });
+
+  it('houdt de frequentiegrens vast: twintig is genoeg, negentien niet, ook met een verse laatste run', () => {
+    expect(MIN_GESLAAGD_PER_24U).toBe(20);
+    const op = beoordeelHartslag([hartslagRij('notificaties', 20, 0.5), hartslagRij('rollover', 24, 0.5)], NU);
+    expect(op.rood).toBe(false);
+    const onder = beoordeelHartslag([hartslagRij('notificaties', 24, 0.5), hartslagRij('rollover', 19, 0.5, { mislukt: 5 })], NU);
+    expect(onder.rood).toBe(true);
+    expect(onder.regels.join('\n')).toContain('✗ pg_cron/rollover: minder dan 20 geslaagde runs');
+    expect(onder.regels.join('\n')).not.toContain('✗ pg_cron/notificaties');
+  });
+
+  it('is rood bij het patroon van QS8-835: twee runs per etmaal, de laatste net gedraaid', () => {
+    // 📏 GitHub haalde ~2 per etmaal. De oude controle (alleen de leeftijd) was hier groen.
+    const h = beoordeelHartslag([hartslagRij('notificaties', 2, 0.2), hartslagRij('rollover', 2, 0.2)], NU);
+    expect(h.rood).toBe(true);
+  });
+
+  it('houdt de leeftijdsgrens vast, ook met genoeg runs', () => {
+    expect(MAX_LEEFTIJD_PG_CRON_UUR).toBe(3);
+    expect(beoordeelHartslag(PG_CRON_JOBS.map((j) => hartslagRij(j, 22, 3)), NU).rood).toBe(false);
+    const oud = beoordeelHartslag(PG_CRON_JOBS.map((j) => hartslagRij(j, 22, 3.1)), NU);
+    expect(oud.rood).toBe(true);
+    expect(oud.regels.join('\n')).toContain('laatste geslaagde run 3.1 u geleden (grens 3 u)');
+  });
+
+  it('is rood als een job geen enkele geslaagde run heeft of in de hartslag ontbreekt', () => {
+    const nooit = beoordeelHartslag([hartslagRij('notificaties', 24, 0.5), hartslagRij('rollover', 0, null, { mislukt: 24 })], NU);
+    expect(nooit.rood).toBe(true);
+    expect(nooit.regels.join('\n')).toContain('geen enkele geslaagde run');
+    const weg = beoordeelHartslag([hartslagRij('notificaties', 24, 0.5)], NU);
+    expect(weg.rood).toBe(true);
+    expect(weg.regels.join('\n')).toContain('pg_cron/rollover: de hartslag kent deze job niet');
+  });
+});
+
+describe('haalHartslag — QS8-835', () => {
+  it('zegt GEEN_HARTSLAG zonder bestand en zonder sleutel, en vraagt niets', async () => {
+    const haalOp = vi.fn();
+    await expect(haalHartslag({}, haalOp)).rejects.toThrow(GEEN_HARTSLAG);
+    await expect(haalHartslag({ SUPABASE_URL: 'https://x.supabase.co' }, haalOp)).rejects.toThrow(GEEN_HARTSLAG);
+    expect(haalOp).not.toHaveBeenCalled();
+  });
+
+  it('leest het bestand dat de curl-stap schreef, zonder de API aan te roepen', async () => {
+    const haalOp = vi.fn();
+    const lees = vi.fn(() => JSON.stringify(gezondeHartslag()));
+    const rijen = await haalHartslag({ HARTSLAG_BESTAND: '/tmp/h.json', SUPABASE_SERVICE_ROLE_KEY: 'k' }, haalOp, lees);
+    expect(rijen).toHaveLength(2);
+    expect(haalOp).not.toHaveBeenCalled();
+  });
+
+  it('maakt van een bestand zonder lijst een fout en geen lege hartslag', async () => {
+    await expect(haalHartslag({ HARTSLAG_BESTAND: 'x' }, vi.fn(), () => '{"message":"permission denied"}')).rejects.toThrow(
+      /geen lijst/,
+    );
+    await expect(haalHartslag({ HARTSLAG_BESTAND: 'x' }, vi.fn(), () => '<html>')).rejects.toThrow(/geen JSON/);
+  });
+
+  it('vraagt lokaal uurjob_hartslag(24) als service_role', async () => {
+    const haalOp = vi.fn(async () => new Response(JSON.stringify(gezondeHartslag()), { status: 200 }));
+    await haalHartslag({ SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'sleutel' }, haalOp);
+    const [url, init] = haalOp.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('https://x.supabase.co/rest/v1/rpc/uurjob_hartslag');
+    expect(JSON.parse(String(init.body))).toEqual({ p_uren: 24 });
+    expect((init.headers as Record<string, string>).Authorization).toBe('Bearer sleutel');
+  });
+});
+
+describe('hoofd — de hartslag van pg_cron, QS8-835', () => {
+  let fout: string[];
+  let uit: string[];
+  beforeEach(() => {
+    uit = [];
+    fout = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => void uit.push(a.join(' ')));
+    vi.spyOn(console, 'error').mockImplementation((...a) => void fout.push(a.join(' ')));
+  });
+  afterEach(() => vi.restoreAllMocks());
+  const vers = async () => [succes(2)];
+
+  it('is groen met een gezonde hartslag en noemt de frequentiegrens', async () => {
+    expect(await hoofd(echteWorkflows, vers, NU, async () => gezondeHartslag())).toBe(0);
+    expect(uit.join('\n')).toContain('pg_cron: notificaties, rollover (≥ 20 per 24 u)');
+  });
+
+  it('wordt rood bij te weinig runs, ook als elke GitHub-run vers is', async () => {
+    const dun = async () => PG_CRON_JOBS.map((j) => hartslagRij(j, 2, 0.2));
+    expect(await hoofd(echteWorkflows, vers, NU, dun)).toBe(1);
+    expect(fout.join('\n')).toContain('✗ pg_cron/rollover');
+  });
+
+  it('is ongemeten en niet groen als de hartslag niet op te halen is', async () => {
+    const weg = async () => {
+      throw new Error(GEEN_HARTSLAG);
+    };
+    expect(await hoofd(echteWorkflows, vers, NU, weg)).toBe(0);
+    expect(fout.join('\n')).toMatch(/OVERGESLAGEN/);
+    expect(fout.join('\n')).toContain(`pg_cron: ${GEEN_HARTSLAG}`);
+    expect(uit.join('\n')).not.toContain('hebben binnen');
+  });
+});
+
+describe('de naad tussen het register en migratie 0344', () => {
+  // ⚠️ Drie plekken dragen dezelfde lijst jobs: `PG_CRON_JOBS` hier, de
+  //    `cron.schedule('uurjob-…')`-regels en de CHECK in de migratie. Loopt er één
+  //    uiteen, dan telt de controle een job die niet gepland is of plant de
+  //    database een job die niemand telt.
+  const MIGRATIES = join(__dirname, '..', '..', 'supabase', 'migrations');
+  const sql = readdirSync(MIGRATIES)
+    .filter((n) => n.endsWith('.sql'))
+    .sort()
+    .map((n) => readFileSync(join(MIGRATIES, n), 'utf8'))
+    .join('\n');
+
+  it('plant precies de jobs die de controle telt', () => {
+    const gepland = [...sql.matchAll(/cron\.schedule\('uurjob-([a-z]+)'/g)].map((m) => m[1]);
+    expect([...new Set(gepland)].sort()).toEqual([...PG_CRON_JOBS].sort());
+  });
+
+  it('kent in de CHECK precies dezelfde jobs', () => {
+    const check = /uurjob_aanroepen_job_bekend check \(job in \(([^)]*)\)\)/.exec(sql)?.[1] ?? '';
+    const jobs = [...check.matchAll(/'([a-z]+)'/g)].map((m) => m[1]).sort();
+    expect(jobs).toEqual([...PG_CRON_JOBS].sort());
+  });
+
+  it('heeft voor elke pg_cron-job een reservenet op GitHub met dezelfde naam', () => {
+    expect(reservejobsUit(echteWorkflows())).toEqual(PG_CRON_JOBS.map((j) => `${j}.yml`).sort());
   });
 });

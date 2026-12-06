@@ -66,6 +66,14 @@ const SETS = [
     doel: join('supabase', 'functions', '_shared', 'bladeren'),
     alleen: ['index.ts'],
   },
+  // ⚠️ Sinds QS8-835. Wie een geplande job mag starten (service-role-JWT of het
+  //    cron-geheim van `pg_cron`), in constante tijd vergeleken. Eén bron voor de
+  //    drie jobs, en hier omdat vitest hem in `src/` toetst.
+  {
+    bron: join('src', 'shared', 'aanroeper'),
+    doel: join('supabase', 'functions', '_shared', 'aanroeper'),
+    alleen: ['index.ts'],
+  },
   {
     bron: join('src', 'modules', 'notifications'),
     doel: join('supabase', 'functions', '_shared', 'notificaties'),

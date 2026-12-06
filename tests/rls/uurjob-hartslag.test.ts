@@ -1,0 +1,197 @@
+import { describe, expect, it } from 'vitest';
+
+import { psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
+
+/**
+ * De uurjobs op `pg_cron`: wat er de deur uitgaat, en wat de hartslag telt — QS8-835,
+ * migratie 0344.
+ *
+ * ⚠️⚠️ **De naad is tussen `roep_uurjob_aan()` en de Edge Function.** Die functie
+ *    stuurt een verzoek dat `toegangVan()` in `src/shared/aanroeper` moet
+ *    doorlaten: de anon-key als Bearer en het cron-geheim in `x-cron-geheim`. Elk
+ *    onderdeel kan apart kloppen terwijl de header een andere naam draagt dan de
+ *    functie leest. Deze test leest daarom de headernaam uit dezelfde constante
+ *    (`CRON_HEADER`) en niet uit een letterlijke tekst.
+ *
+ * ⚠️ **`pg_net` en Vault worden nagespeeld.** CI bouwt op een kale Postgres 16, en
+ *    daar bestaan ze niet. De nabootsing heeft dezelfde namen en kolommen als het
+ *    platform (`net.http_post` met benoemde argumenten, `net._http_response`,
+ *    `vault.decrypted_secrets`). Draait de suite tegen een Supabase-stack waar ze
+ *    wél bestaan, dan slaat dit bestand zichzelf over: de echte extensies vervangen
+ *    is geen test meer.
+ *
+ * ⚠️ Alles in één transactie met een `rollback`: de nabootsing blijft nooit staan.
+ */
+
+const beschikbaar = stackBeschikbaarOfFaal(
+  `select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public' and p.proname = 'roep_uurjob_aan'`,
+  import.meta.url,
+);
+
+const zonderEchtePlatform =
+  beschikbaar &&
+  psqlMetInvoer(`select (to_regnamespace('net') is null and to_regnamespace('vault') is null)::int;`).trim() === '1';
+
+const URL = 'https://wehgocadxehottiiyvsc.supabase.co';
+const GEHEIM = 'g'.repeat(64);
+
+/** De nabootsing van `pg_net` en Vault, met het verzoek in een tabel. */
+const NABOOTSING = `
+create schema net;
+create table net.verzoeken (id bigserial primary key, url text, headers jsonb, body jsonb, timeout_milliseconds integer);
+create table net._http_response (id bigint, status_code integer, content text, timed_out boolean, error_msg text,
+                                 created timestamptz not null default now());
+create function net.http_post(url text, body jsonb default '{}', params jsonb default '{}',
+                              headers jsonb default '{}', timeout_milliseconds integer default 2000)
+returns bigint language sql as $f$
+  insert into net.verzoeken (url, headers, body, timeout_milliseconds)
+  values (url, headers, body, timeout_milliseconds) returning id
+$f$;
+create schema vault;
+create table vault.decrypted_secrets (name text, decrypted_secret text);
+`;
+
+function geheimen(url = URL): string {
+  return `insert into vault.decrypted_secrets values
+    ('uurjobs_project_url', '${url}'), ('uurjobs_anon_key', 'anon.jwt.sleutel'), ('uurjobs_cron_geheim', '${GEHEIM}');`;
+}
+
+/** Een opstelling in één transactie; geeft stdout of de foutmelding terug. */
+function meet(sql: string): string {
+  try {
+    return psqlMetInvoer(`begin;\n${NABOOTSING}\n${sql}\nrollback;`);
+  } catch (fout) {
+    return fout instanceof Error ? fout.message : String(fout);
+  }
+}
+
+describe.skipIf(!zonderEchtePlatform)('de uurjobs op pg_cron (0344)', () => {
+  const TIMEOUT = 30_000;
+
+  it(
+    'stuurt de anon-key als Bearer en het cron-geheim in de header die de functie leest',
+    async () => {
+      const { CRON_HEADER } = await import('../../src/shared/aanroeper');
+      const uit = meet(`${geheimen()}
+        select public.roep_uurjob_aan('rollover');
+        select url || '|' || (headers->>'Authorization') || '|' || coalesce(headers->>'${CRON_HEADER}', 'GEEN') || '|' ||
+               timeout_milliseconds from net.verzoeken;`);
+      expect(uit).toContain(`${URL}/functions/v1/rollover|Bearer anon.jwt.sleutel|${GEHEIM}|240000`);
+    },
+    TIMEOUT,
+  );
+
+  it(
+    'zet de timeout boven de wandklok van de functie, nooit op de standaard van twee seconden',
+    () => {
+      const uit = meet(`${geheimen()}
+        select public.roep_uurjob_aan('notificaties');
+        select 'timeout=' || timeout_milliseconds from net.verzoeken;`);
+      expect(uit).toMatch(/timeout=(\d+)/);
+      expect(Number(/timeout=(\d+)/.exec(uit)?.[1])).toBeGreaterThanOrEqual(240_000);
+    },
+    TIMEOUT,
+  );
+
+  it(
+    'faalt luid zonder geheim, bij een vreemde host en bij een onbekende job, en noemt het geheim nooit',
+    () => {
+      const zonder = meet(`select public.roep_uurjob_aan('rollover');`);
+      expect(zonder).toMatch(/Vault-geheim ontbreekt/);
+
+      // Een vreemde host en een ánder Supabase-project (security-review, punt 6).
+      for (const host of ['https://aanvaller.example.com', 'https://anderproject.supabase.co', `${URL}.evil`]) {
+        const vreemd = meet(`${geheimen(host)} select public.roep_uurjob_aan('rollover');`);
+        expect(vreemd).toMatch(/uurjobs_project_url is niet/);
+        expect(vreemd).not.toContain(GEHEIM);
+      }
+
+      const onbekend = meet(`${geheimen()} select public.roep_uurjob_aan('doelcoach');`);
+      expect(onbekend).toMatch(/onbekende uurjob/);
+    },
+    TIMEOUT,
+  );
+
+  it(
+    'telt alleen een 200 met ok:true en zonder volledig:false als geslaagd, ook als timed_out leeg blijft',
+    () => {
+      const uit = meet(`${geheimen()}
+        select public.roep_uurjob_aan('rollover') from generate_series(1, 5);
+        insert into net._http_response (id, status_code, content, timed_out, error_msg) values
+          (1, 200, '{"ok":true,"volledig":true}', null, null),
+          (2, 200, '{"ok":true,"volledig":false}', null, null),
+          (3, 500, '{"error":"x"}', null, null),
+          (4, null, null, null, 'Timeout of 240000 ms reached');
+        select job || ':' || aangevraagd || '/' || geslaagd || '/' || mislukt || '/' || open
+          from public.uurjob_hartslag(24);`);
+      expect(uit).toContain('rollover:5/1/3/1');
+      expect(uit).toContain('notificaties:0/0/0/0');
+    },
+    TIMEOUT,
+  );
+
+  it(
+    'telt per venster: een run van gisteren telt niet mee in 24 uur, en wat zes uur open bleef is mislukt',
+    () => {
+      const uit = meet(`${geheimen()}
+        select public.roep_uurjob_aan('notificaties') from generate_series(1, 3);
+        update public.uurjob_aanroepen set aangevraagd_op = now() - interval '25 hours' where request_id = 1;
+        update public.uurjob_aanroepen set aangevraagd_op = now() - interval '7 hours'  where request_id = 2;
+        insert into net._http_response (id, status_code, content) values (1, 200, '{"ok":true}'), (3, 200, '{"ok":true}');
+        select job || ':' || aangevraagd || '/' || geslaagd || '/' || mislukt || '/' || open
+          from public.uurjob_hartslag(24) where job = 'notificaties';
+        select 'tweede=' || coalesce(fout, '-') from public.uurjob_aanroepen where request_id = 2;`);
+      expect(uit).toContain('notificaties:2/1/1/0');
+      expect(uit).toContain('tweede=geen antwoord binnen 6 uur');
+    },
+    TIMEOUT,
+  );
+
+  it(
+    'is voor authenticated en anon niet aan te roepen en niet te lezen',
+    () => {
+      const uit = meet(`
+        select 'roep_auth=' || has_function_privilege('authenticated', 'public.roep_uurjob_aan(text)', 'execute');
+        select 'roep_service=' || has_function_privilege('service_role', 'public.roep_uurjob_aan(text)', 'execute');
+        select 'hartslag_auth=' || has_function_privilege('authenticated', 'public.uurjob_hartslag(integer)', 'execute');
+        select 'hartslag_anon=' || has_function_privilege('anon', 'public.uurjob_hartslag(integer)', 'execute');
+        select 'hartslag_service=' || has_function_privilege('service_role', 'public.uurjob_hartslag(integer)', 'execute');
+        select 'oogst_auth=' || has_function_privilege('authenticated', 'public.oogst_uurjob_antwoorden()', 'execute');
+        select 'oogst_service=' || has_function_privilege('service_role', 'public.oogst_uurjob_antwoorden()', 'execute');
+        select 'slot_auth=' || has_function_privilege('authenticated', 'public.neem_uurjob_slot(text)', 'execute');
+        select 'slot_service=' || has_function_privilege('service_role', 'public.neem_uurjob_slot(text)', 'execute');
+        select 'slottabel_auth=' || has_table_privilege('authenticated', 'public.uurjob_slot', 'select');
+        select 'tabel_auth=' || has_table_privilege('authenticated', 'public.uurjob_aanroepen', 'select');`);
+      expect(uit).toContain('roep_auth=false');
+      expect(uit).toContain('roep_service=false');
+      expect(uit).toContain('hartslag_auth=false');
+      expect(uit).toContain('hartslag_anon=false');
+      expect(uit).toContain('hartslag_service=true');
+      expect(uit).toContain('oogst_auth=false');
+      expect(uit).toContain('oogst_service=false');
+      expect(uit).toContain('slot_auth=false');
+      expect(uit).toContain('slot_service=true');
+      expect(uit).toContain('slottabel_auth=false');
+      expect(uit).toContain('tabel_auth=false');
+    },
+    TIMEOUT,
+  );
+
+  it(
+    'geeft het slot van een job maar aan één run tegelijk, en weer vrij na de huurtermijn',
+    () => {
+      const uit = meet(`
+        select 'een=' || public.neem_uurjob_slot('rollover');
+        select 'twee=' || public.neem_uurjob_slot('rollover');
+        select 'ander=' || public.neem_uurjob_slot('notificaties');
+        update public.uurjob_slot set bezet_tot = now() - interval '1 second' where job = 'rollover';
+        select 'drie=' || public.neem_uurjob_slot('rollover');`);
+      expect(uit).toContain('een=true');
+      expect(uit).toContain('twee=false');
+      expect(uit).toContain('ander=true');
+      expect(uit).toContain('drie=true');
+    },
+    TIMEOUT,
+  );
+});
