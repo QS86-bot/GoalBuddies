@@ -3863,6 +3863,11 @@ export const nl = {
     'Je hebt al een aandeel in dit teamdoel.',
   'teamdoel.streefdatum_verstreken':
     'De streefdatum van dit teamdoel is voorbij, dus je kunt er geen aandeel meer in nemen.',
+  // QS8-825: het scherm voor een adres dat niet bestaat (app/+not-found.tsx).
+  'nietgevonden.titel': 'Niet gevonden',
+  'nietgevonden.kop': 'Deze pagina bestaat niet',
+  'nietgevonden.tekst': 'Het adres klopt niet, of de pagina is er niet meer.',
+  'nietgevonden.naar_begin': 'Naar het begin',
 } as const;
 
 export type Sleutel = keyof typeof nl;
