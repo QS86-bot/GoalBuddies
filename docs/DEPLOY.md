@@ -949,7 +949,7 @@ lokaal aan en plakt het alleen in het dashboard of de CLI.
 | --- | --- | --- |
 | 1 | Lokaal een geheim maken: `openssl rand -hex 32` | 64 hextekens. Bewaar ze alleen tot stap 2 en 4. |
 | 2 | Edge-secret zetten: `supabase secrets set CRON_SECRET=<geheim> --project-ref wehgocadxehottiiyvsc` | `supabase secrets list` toont `CRON_SECRET`. |
-| 3 | `rollover` en `notificaties` deployen, **zonder** `--no-verify-jwt` (`koppelen` niet, zie QS8-790) | `list_edge_functions`: beide een nieuwe versie, `verify_jwt: true`. Een handmatige GitHub-run van `rollover.yml` blijft groen. Tot stap 5 meldt de functie in Sentry `rollover_slot_onbekend`: het slot bestaat dan nog niet. Hij draait gewoon door. |
+| 3 | `rollover` en `notificaties` deployen, **zonder** `--no-verify-jwt` (`koppelen` niet, zie QS8-790). `verify_jwt = true` komt sinds QS8-831 uit `supabase/config.toml`; zie §"`verify_jwt` staat in `supabase/config.toml`". De `pg_cron`-route stuurt de anon-key mee als JWT en heeft die controle dus ook nodig | `list_edge_functions`: beide een nieuwe versie, `verify_jwt: true`. Een handmatige GitHub-run van `rollover.yml` blijft groen. Tot stap 5 meldt de functie in Sentry `rollover_slot_onbekend`: het slot bestaat dan nog niet. Hij draait gewoon door. |
 | 4 | In de SQL-editor van het dashboard (niet via de MCP, dan blijft het geheim uit elk transcript): `select vault.create_secret('https://wehgocadxehottiiyvsc.supabase.co', 'uurjobs_project_url');` `select vault.create_secret('<anon-key, de legacy JWT>', 'uurjobs_anon_key');` `select vault.create_secret('<geheim uit stap 1>', 'uurjobs_cron_geheim');` | `select name from vault.secrets where name like 'uurjobs_%' order by 1;` geeft 3 rijen. |
 | 5 | Dump, dan 0345 toepassen via de route van §2.2b | `select jobname, schedule from cron.job order by 1;` geeft `uurjob-notificaties \| 30 * * * *` en `uurjob-rollover \| 0 * * * *`. |
 | 6 | **Rechten op `pg_net` meten** (aanname 2 van het beslisdocument): `select has_schema_privilege('authenticated','net','usage'), has_function_privilege('authenticated','net.http_post(text,jsonb,jsonb,jsonb,integer)','execute'), has_table_privilege('authenticated','net.http_request_queue','select');` en hetzelfde voor `anon` | Zes keer `false`. Is één `true`, dan heeft de event-trigger na 0345 opnieuw rechten uitgedeeld. Dat is een bevinding: niet doorgaan, melden. |
@@ -1499,6 +1499,24 @@ lezen.
 `app.json`), en de app stuurt precies diezelfde naam mee bij elke gebeurtenis.
 Verander je die vorm op één van beide plekken, dan matcht er niets terwijl alles
 lijkt te werken. `tests/scripts/release-naam.test.ts` bewaakt dat.
+
+### `verify_jwt` staat in `supabase/config.toml` — QS8-831
+
+Elke Edge Function in dit project wordt gedeployd met `verify_jwt = true`. Dat
+staat sinds QS8-831 in `supabase/config.toml`, en `npx supabase functions
+deploy` leest het daar.
+
+⚠️⚠️ **Deploy nooit met `--no-verify-jwt`.** `rollover`, `notificaties` en
+`koppelen` lezen de rol uit het token met `rolUit()` en controleren de
+handtekening niet zelf: dat doet het platform, alleen als `verify_jwt` aan
+staat. Staat hij uit, dan draait een zelfgemaakt, ongetekend token met
+`"role":"service_role"` de rollover (minpunten en straffen) of de koppelpas
+(vreemden in één groep).
+
+`npm run edge:gedeployd:controle` meet per functie of `verify_jwt` in
+`config.toml` én op productie `true` is, en wordt rood als een van beide dat niet
+is. Zonder `SUPABASE_ACCESS_TOKEN` meet hij niets: dan is dat ongemeten, niet
+groen.
 
 ### Foutrapportage vanuit de Edge Functions — QS8-24
 
