@@ -1,5 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
+import type { Database } from '../../lib/database.types.correcties';
+
 /**
  * De uitnodigingskaart van het klassement wegklikken, per beheerder — QS8-784 (A57, P3 c).
  *
@@ -12,13 +14,9 @@ import type { SupabaseClient } from '@supabase/supabase-js';
  * ⚠️ **De database beslist alles wat ertoe doet.** Alleen de eigen rij is leesbaar, alleen een actieve beheerder mag
  *    wegklikken en alleen als het klassement uit staat, en een wissel van `groups.klassement_aan` wist de rijen van de
  *    hele groep: de kaart komt na aan → uit voor iedereen terug (besluit Quinten 22-11-2026). Dit is de knop, niet de grens.
- *
- * ⚠️ Typebrug: de tabel `klassement_uitnodiging_weg` staat nog niet in `src/lib/database.types.ts`; hij komt erin met
- *    `npm run types:db` na de uitrol van de migratie van QS8-784. Tot dan neemt deze module een ongetypeerde client,
- *    en de wekker staat in `BRUGGEN` in `tests/beloftes/typebrug-register.ts`.
  */
 
-export type UitnodigingDb = Pick<SupabaseClient, 'from'>;
+export type UitnodigingDb = SupabaseClient<Database>;
 
 const AL_AANWEZIG = '23505';
 
