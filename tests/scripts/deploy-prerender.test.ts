@@ -22,6 +22,9 @@ import { zonderCommentaar } from '../../scripts/zonder-commentaar.mjs';
  *    commentaarknip). Dat het in een echte deploy werkt, is **niet** gemeten:
  *    `npm run deploy:droog` draait de stap, maar die vraagt de bouw en `.env`.
  *
+ * IJKING QS8-829 — met de hand, 06-12-2026: de aanroep `kopBezwaren()` uit `bezwaren()`
+ *   in `prerender-controle.mjs` halen -> rood: alleen 'een lege titel laat de stap falen'.
+ *
  * IJKING QS8-767 — met de hand, 20-11-2026: `kanarieFaalt(lees)` uit
  *   `eisEenNeutralePrerender` halen -> rood: 'een kapotte zoekfunctie laat de stap
  *   falen' en 'de kanarie gaat af vóór …'.
@@ -71,7 +74,10 @@ describe('de deploy en de prerender-controle', () => {
 
 describe('de stap zelf, tegen een echte map', () => {
   let map: string;
-  const pagina = (body: string) => `<html><head></head><body>${body}</body></html>`;
+  // ⚠️ Een head zoals de export hem sinds QS8-829 hoort te hebben: `bezwaren()` neemt hem mee.
+  const pagina = (body: string) =>
+    '<html><head><title>GoalBuddies</title><meta property="og:url" content="https://goalbuddies.q-projects.tech/"/></head>' +
+    `<body>${body}</body></html>`;
 
   beforeEach(() => {
     map = mkdtempSync(join(tmpdir(), 'deploy-prerender-'));
@@ -93,16 +99,40 @@ describe('de stap zelf, tegen een echte map', () => {
   it('een export zonder tekst laat de deploy door', () => {
     schrijf('index.html', pagina('<div id="root"></div>'));
     schrijf('aanmelden.html', pagina('<div id="root"></div>'));
+    schrijf('+not-found.html', pagina('<div id="root"></div>'));
     expect(() => eisEenNeutralePrerender(map)).not.toThrow();
+  });
+
+  it('een +not-found.html met een andere body dan index.html laat de stap falen (QS8-825, QS8-834)', () => {
+    // Een onbekend adres krijgt index.html van de server en tekent eerst wat
+    // +not-found.html toont: een verschil is #418 op elk onbekend adres.
+    schrijf('index.html', pagina('<div id="root"><!--$--><div></div><!--/$--></div>'));
+    schrijf('aanmelden.html', pagina('<div id="root"></div>'));
+    schrijf('+not-found.html', pagina('<div id="root"></div>'));
+    expect(() => eisEenNeutralePrerender(map)).toThrow(/prerender/i);
+    const uit = vi.mocked(console.error).mock.calls.flat().join('\n');
+    expect(uit).toContain('+not-found.html heeft een andere body dan index.html');
+    expect(uit).toContain('Er is niets geüpload');
   });
 
   it('tekst in een pagina laat de stap falen, met de pagina en de tekst in de melding', () => {
     schrijf('index.html', pagina('<div id="root"></div>'));
     schrijf('aanmelden.html', pagina('<p>Welcome back</p>'));
+    schrijf('+not-found.html', pagina('<div id="root"></div>'));
     expect(() => eisEenNeutralePrerender(map)).toThrow(/prerender/i);
     const uit = vi.mocked(console.error).mock.calls.flat().join('\n');
     expect(uit).toContain('aanmelden.html');
     expect(uit).toContain('Welcome back');
+    expect(uit).toContain('Er is niets geüpload');
+  });
+
+  it('een lege titel laat de stap falen, want een crawler cachet wat live staat (QS8-829)', () => {
+    // De vorm van main vóór QS8-829: helmet zet een lege `<title>` vóór de head.
+    schrijf('index.html', '<html><head><title data-rh="true"></title></head><body><div id="root"></div></body></html>');
+    schrijf('aanmelden.html', pagina('<div id="root"></div>'));
+    expect(() => eisEenNeutralePrerender(map)).toThrow(/prerender/i);
+    const uit = vi.mocked(console.error).mock.calls.flat().join('\n');
+    expect(uit).toContain('index.html heeft een lege <title>');
     expect(uit).toContain('Er is niets geüpload');
   });
 
@@ -111,6 +141,7 @@ describe('de stap zelf, tegen een echte map', () => {
     //    "geen tekst": groen op precies het pad dat in productie meet.
     schrijf('index.html', pagina('<div id="root"></div>'));
     schrijf('aanmelden.html', pagina('<div id="root"></div>'));
+    schrijf('+not-found.html', pagina('<div id="root"></div>'));
     expect(() => eisEenNeutralePrerender(map, () => '')).toThrow(/prerender/i);
     expect(vi.mocked(console.error).mock.calls.flat().join('\n')).toContain('Er is niets geüpload');
   });

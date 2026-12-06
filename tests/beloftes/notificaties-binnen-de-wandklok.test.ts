@@ -301,9 +301,14 @@ function verzondenQuery() {
  * *een tweede run tegelijk doet niets* zet het dicht.
  */
 let slotVrij = true;
+/** Een fout van de slot-RPC (QS8-842); `null` is geen fout. */
+let slotFout: { code: string; message: string } | null = null;
+/** De slot-RPC antwoordt nooit (QS8-842, L1). */
+let slotHangt = false;
 
 async function rpc(naam: string, args: Record<string, unknown>) {
-  if (naam === 'neem_uurjob_slot') return { data: slotVrij, error: null };
+  if (naam === 'neem_uurjob_slot' && slotHangt) return new Promise<never>(() => {});
+  if (naam === 'neem_uurjob_slot') return slotFout ? { data: null, error: slotFout } : { data: slotVrij, error: null };
   await werkt(VERZOEK_MS);
   const wie = String(args.p_user_id ?? '');
   if (naam === 'te_beoordelen_voor' && wereld.metWerk.has(wie)) {
@@ -419,6 +424,8 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
   vi.setSystemTime(new Date('2026-11-17T04:02:00Z'));
   slotVrij = true;
+  slotFout = null;
+  slotHangt = false;
   vi.stubGlobal('fetch', expo);
   Object.assign(wereld, {
     profielen: [], metToken: new Set(), metWerk: new Set(), verhuisd: new Set(), wisNaLezen: false, verzonden: [], pushes: [], gezien: [], tegelijk: 0, hoogste: 0,
@@ -830,5 +837,38 @@ describe('het slot van QS8-835: een tweede run tegelijk doet niets', () => {
     expect(statussen).toEqual([200]);
     expect(bodies[0]).toEqual({ ok: true, overgeslagen: 'loopt_al' });
     expect(wereld.gezien).toEqual([]);
+  });
+
+  // ⚠️ QS8-842: een hapering van de slot-RPC is geen vrij slot. Na de uitrol van
+  //    0345 bestaat de RPC, en dan is elke fout dicht: geen run, een 503, een melding.
+  it('draait niet bij een fout van de slot-RPC, en antwoordt 503 met een melding (QS8-842)', async () => {
+    zetKlaar(40, 1, 1);
+    slotFout = { code: '57014', message: 'canceling statement due to statement timeout' };
+    const { statussen, bodies } = await draai();
+    expect(statussen).toEqual([503]);
+    expect(bodies[0]).toEqual({ ok: false, error: 'slot_fout' });
+    expect(wereld.gezien).toEqual([]);
+    expect(wereld.pushes).toEqual([]);
+    expect(wereld.alarmen).toEqual(['notificaties_slot_fout']);
+  });
+
+  it('draait niet als de slot-RPC niet antwoordt, en geeft na de termijn een 503 (QS8-842, L1)', async () => {
+    slotHangt = true;
+    zetKlaar(40, 1, 1);
+    const { statussen, bodies } = await draai();
+    expect(statussen).toEqual([503]);
+    expect(bodies[0]).toEqual({ ok: false, error: 'slot_fout' });
+    expect(wereld.gezien).toEqual([]);
+    expect(wereld.alarmen).toEqual(['notificaties_slot_fout']);
+  });
+
+  it('draait zonder slot als de RPC nog niet bestaat (vóór 0345), en meldt dat', async () => {
+    zetKlaar(40, 1, 1);
+    slotFout = { code: 'PGRST202', message: 'Could not find the function public.neem_uurjob_slot(p_job) in the schema cache' };
+    const { statussen, bodies } = await draai();
+    expect(statussen).toEqual([200]);
+    expect(bodies[0]?.ok).toBe(true);
+    expect(wereld.gezien.length).toBeGreaterThan(0);
+    expect(wereld.alarmen).toContain('notificaties_slot_onbekend');
   });
 });

@@ -801,9 +801,19 @@ export const BOUW_ARGUMENTEN = Object.freeze([
 ]);
 
 /**
- * Breekt de deploy af als een geëxporteerde pagina zichtbare tekst in de body
- * draagt (QS8-742): die tekst hangt van de taal van de bouwmachine af en is de
- * oorzaak van React #418. Draait na de geheimenscan en vóór het uploaden.
+ * Breekt de deploy af als de prerender niet neutraal is. Draait na de geheimenscan
+ * en vóór het uploaden. Twee vormen, allebei React #418:
+ *   1. een geëxporteerde pagina draagt zichtbare tekst in de body (QS8-742): die
+ *      tekst hangt van de taal van de bouwmachine af;
+ *   2. `+not-found.html` heeft een andere body dan `index.html` (QS8-834): een
+ *      onbekend adres krijgt `index.html` van de `.htaccess` en tekent eerst wat
+ *      `+not-found.html` toont (QS8-825).
+ * Beide komen uit `bezwaren()` in `scripts/prerender-controle.mjs`.
+ *
+ * ⚠️ Sinds QS8-829 neemt `bezwaren()` ook de head mee: een lege `<title>`, een
+ *    ontbrekend of specifiek `og:url`, of een code in de head breekt de deploy
+ *    ook af. Een linkvoorbeeld wordt door een crawler gecachet; wat er live staat,
+ *    is niet meer terug te halen.
  */
 export function eisEenNeutralePrerender(map = DIST, lees = zichtbareTekst) {
   // ⚠️ QS8-767: de kanarie eerst. Een `zichtbareTekst()` die altijd `''` geeft,
@@ -821,13 +831,13 @@ export function eisEenNeutralePrerender(map = DIST, lees = zichtbareTekst) {
   const afwijkend = prerenderBezwaren(leesPaginas(map), lees);
 
   if (afwijkend.length === 0) {
-    console.log("    geen zichtbare tekst in de body van de geëxporteerde pagina's.");
+    console.log("    geen zichtbare tekst in de body, +not-found.html gelijk aan index.html, en elke head met titel en algemeen og:url.");
     return;
   }
 
   fail(
-    'De prerender bevat tekst die van de taal van deze machine afhangt (React #418). Er is niets geüpload.',
-    `${afwijkend.slice(0, 5).join('\n    ')}\n    Zie docs/decisions/2026-11-19-de-prerender-is-neutraal-en-de-app-start-na-de-hydratie.md.`,
+    'De prerender klopt niet: tekst in een body of een +not-found.html die afwijkt van index.html (React #418), of een head zonder titel of algemeen og:url (QS8-829). Er is niets geüpload.',
+    `${afwijkend.slice(0, 5).join('\n    ')}\n    Zie docs/decisions/2026-11-19-de-prerender-is-neutraal-en-de-app-start-na-de-hydratie.md\n    en docs/decisions/2026-12-06-de-paginatitel-komt-uit-de-rootlayout.md.`,
   );
 }
 
