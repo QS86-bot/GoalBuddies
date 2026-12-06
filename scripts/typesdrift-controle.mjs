@@ -106,6 +106,8 @@ import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import process from 'node:process';
 
+import { cliArgumenten, nabewerk } from './db-types.mjs';
+
 const TYPESBESTAND = 'src/lib/database.types.ts';
 const PROJECT_REF = 'wehgocadxehottiiyvsc';
 
@@ -346,12 +348,14 @@ export function kiesBron(omgeving = process.env) {
   }
 
   if (typeof omgeving.SUPABASE_ACCESS_TOKEN === 'string' && omgeving.SUPABASE_ACCESS_TOKEN !== '') {
-    const uit = spawnSync(
-      'npx',
-      ['supabase', 'gen', 'types', 'typescript', '--project-id', PROJECT_REF],
-      { encoding: 'utf8', shell: true, maxBuffer: 32 * 1024 * 1024 },
-    );
-    const tekst = uit.stdout ?? '';
+    // ⚠️ Dezelfde gepinde CLI en dezelfde nabewerking als `types:db` (QS8-824):
+    //    anders vergelijkt deze controle het bestand met een generator die meeschuift.
+    const uit = spawnSync('npx', cliArgumenten(), {
+      encoding: 'utf8',
+      shell: true,
+      maxBuffer: 32 * 1024 * 1024,
+    });
+    const tekst = nabewerk(uit.stdout ?? '');
     if (uit.status !== 0 || !tekst.includes('export type Database')) {
       return {
         soort: 'geen',

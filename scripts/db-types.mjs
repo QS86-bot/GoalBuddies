@@ -41,6 +41,34 @@ import { pathToFileURL } from 'node:url';
 const DOEL = 'src/lib/database.types.ts';
 const PROJECT_REF = 'wehgocadxehottiiyvsc';
 
+/**
+ * De Supabase CLI waarmee de CLI-route genereert: één exacte versie, op één plek.
+ *
+ * ⚠️ Zonder pin pakt `npx` wat er die dag op npm staat, en een nieuwere CLI kan de
+ *    opmaak van het bestand veranderen. 📏 Zo kwam `ComputedFields: never` op
+ *    06-12-2026 binnen (QS8-824). Die vorm vangt `nabewerk()` op; de pin is er voor
+ *    de **volgende** opmaakwijziging, die de nabewerking nog niet kent.
+ *
+ *    Ophogen doe je bewust: opnieuw genereren, de diff lezen, de nabewerking of de
+ *    guard bijwerken als de opmaak verandert. Zie
+ *    `docs/decisions/2026-12-06-de-cli-van-types-db-staat-vast.md`.
+ *    `npm run cliversie:controle` wordt rood zonder pin of bij een kale aanroep.
+ */
+export const SUPABASE_CLI_VERSIE = '3.2.0';
+
+/** De argumenten voor `npx`: altijd de gepinde CLI, nooit een kale `supabase`. */
+export function cliArgumenten() {
+  return [
+    '--yes',
+    `supabase@${SUPABASE_CLI_VERSIE}`,
+    'gen',
+    'types',
+    'typescript',
+    '--project-id',
+    PROJECT_REF,
+  ];
+}
+
 /** Onder deze grens is het geen schema maar een foutmelding. */
 const MINIMAAL_AANTAL_BYTES = 5000;
 
@@ -98,16 +126,16 @@ function fail(bericht, hint) {
 
 /** De CLI-route: de ruwe uitvoer van `supabase gen types`, of een `fail()`. */
 function genereer() {
-  const uitvoer = spawnSync(
-    'npx',
-    ['supabase', 'gen', 'types', 'typescript', '--project-id', PROJECT_REF],
-    { encoding: 'utf8', shell: true, maxBuffer: 32 * 1024 * 1024 },
-  );
+  const uitvoer = spawnSync('npx', cliArgumenten(), {
+    encoding: 'utf8',
+    shell: true,
+    maxBuffer: 32 * 1024 * 1024,
+  });
 
   if (uitvoer.error) {
     fail(
       `De Supabase CLI kon niet gestart worden: ${uitvoer.error.message}`,
-      'Probeer `npx supabase --version`, of gebruik de MCP-tool generate_typescript_types.',
+      `Probeer \`npx supabase@${SUPABASE_CLI_VERSIE} --version\`, of gebruik de MCP-tool generate_typescript_types.`,
     );
   }
 
