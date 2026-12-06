@@ -76,6 +76,7 @@ export { Paginakop, Streep as Voortgangsstreep, type Paginameldingen } from './P
 export { alsVoortgang, type Voortgang } from './paginakop-vorm';
 export { StreakCounter } from './StreakCounter';
 export { Weekpas } from './Weekpas';
+export type { WeekpasAanbod } from './WeekpasAchteraf';
 export { Weekplanblok, type WeekplanRegel } from './Weekplanblok';
 export { Viering } from './Viering';
 export { TaalKeuze } from './TaalKeuze';
@@ -147,9 +148,11 @@ export {
   puntenUitleg,
   weekpasUitleg,
   weekpasLabel,
+  weekpasAanbod,
   weekpasReddeDezeCyclus,
   weekpasVoortgang,
   type Achieved,
+  type AchterafVenster,
   type RangeState,
   type Tone,
   type Viewer,

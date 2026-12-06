@@ -1,0 +1,108 @@
+# De uurjobs lopen op `pg_cron`, met een eigen geheim, en GitHub is het reservenet — QS8-835
+
+**Datum:** 06-12-2026 · **Issue:** QS8-835 · **Migratie:** 0345 · **Status:** gebouwd, nog niet uitgerold
+**Besluit:** Quinten, 06-12-2026 18:25 UTC, via Orchestrator B (optie B2 + D)
+**Vervangt:** de planner uit `docs/decisions/2026-10-05-schedule-is-best-effort-en-de-hartslag-is-de-runlijst.md` §3. De hartslag van die keuze blijft, en krijgt er een frequentiegrens bij.
+
+## 1. Wat er gemeten is
+
+📏 Met de runlijst van GitHub (`gh api …/actions/workflows/<wf>/runs?event=schedule`), 06-12-2026, venster 29-11 19:00 tot 06-12 19:00 UTC. Verwacht zijn ~168 runs per workflow.
+
+| workflow | cron | runs | mediaan gat | grootste gat |
+| --- | --- | --- | --- | --- |
+| `rollover.yml` | `0 * * * *` | 14 | 9,3 u | 26,5 u |
+| `notificaties.yml` | `30 * * * *` | 14 | 9,5 u | 26,6 u |
+| `advisories.yml` | `31 * * * *` | 15 | 9,0 u | 26,1 u |
+| `uurjobs.yml` | `47 * * * *` | 14 | 8,6 u | 23,7 u |
+
+- **De minuut maakt niet uit.** Vier minuten, hetzelfde ritme.
+- **Het wordt erger.** De rollover kreeg 101 runs in week 34, 42 in week 36, 31 in week 40, 20 in week 48 en 13 in week 49 (die week was nog niet om).
+- **Elke run die start, slaagt.** Runs vallen weg; er mislukt niets.
+- **De oude hartslag bleef groen.** Hij keek alleen naar de leeftijd van de laatste run (≤ 12 u). Gaten van 26,5 uur zag hij niet, tenzij de meting toevallig in zo'n gat viel.
+
+## 2. Wat er besloten is
+
+| optie | uitkomst |
+| --- | --- |
+| A. een andere minuut | afgewezen: gemeten, helpt niet |
+| B1. `pg_cron` + `pg_net` met de service-role-key in Vault | afgewezen: de volledige sleutel komt in de database |
+| **B2. `pg_cron` + `pg_net` met een eigen, smal cron-geheim** | **gekozen** |
+| C. een externe pinger | afgewezen: een geheim bij een derde partij |
+| **D. GitHub blijft als reservenet, elke zes uur** | **gekozen**, samen met B2. ⚠️ Pas na de uitrol: tot stap 11 van `docs/DEPLOY.md` §2.10 blijven de workflows elk uur draaien (zie §8) |
+
+Dit draait het besluit van 19-08-2026 om (de functie vanuit GitHub aanroepen), maar niet de reden ervan. Die reden was CLAUDE.md beveiligingsregel 4: de service-role-key hoort niet in de database. Die blijft eruit.
+
+## 3. Hoe het werkt
+
+1. **`pg_cron`** draait `select public.roep_uurjob_aan('rollover')` op :00 en `…('notificaties')` op :30.
+2. **`roep_uurjob_aan()`** (definer, alleen voor de eigenaar `postgres`) leest drie geheimen uit Vault: de project-URL, de anon-key en het cron-geheim. Hij roept `net.http_post` aan met:
+   - `Authorization: Bearer <anon-key>`. Die is openbaar, maar wel een geldig JWT, zodat `verify_jwt` aan kan blijven.
+   - `x-cron-geheim: <geheim>`.
+   - `timeout_milliseconds := 240000`.
+
+   Elke aanroep komt als rij in `uurjob_aanroepen`.
+3. **De Edge Function** (`toegangVan()` in `src/shared/aanroeper`, gekopieerd naar `_shared/aanroeper`) laat twee aanroepers toe:
+   - een service-role-JWT: GitHub, het reservenet;
+   - het cron-geheim, **in constante tijd vergeleken** en minstens 32 bytes lang.
+
+   De functie praat met de database met **haar eigen** `SUPABASE_SERVICE_ROLE_KEY` uit de omgeving. Een cron-aanroep valt nooit terug op zijn Bearer, want dat is de anon-key. Zonder sleutel in de omgeving antwoordt hij `500 geen_systeemsleutel`.
+4. **Eén run tegelijk.** De functie neemt eerst `neem_uurjob_slot()`, een huurtermijn van 300 s. Loopt er al een run, dan antwoordt ze `{"ok":true,"overgeslagen":"loopt_al"}`.
+5. **`oogst_uurjob_antwoorden()`** neemt de antwoorden over uit `net._http_response`. Die tabel bewaart ze 6 uur en is unlogged. Geslaagd betekent hetzelfde als een groene GitHub-run: 200, `"ok":true` en geen `"volledig":false`.
+6. **`uurjob_hartslag(24)`** (alleen `service_role`) telt per job: aangevraagd, geslaagd, mislukt en open, plus de laatste geslaagde run.
+7. **`npm run uurjobs:controle`** wordt rood bij minder dan **20 geslaagde runs per 24 uur** of een laatste geslaagde run van meer dan **3 uur** oud. De GitHub-workflows worden bewaakt als reservejob (72 u) en `advisories.yml` als uurjob (12 u), zoals voorheen.
+
+   ⚠️ **Een onleesbare hartslag is in `uurjobs.yml` rood zodra 0345 uitgerold is (QS8-841).** In de poort is ongemeten een eigen uitslag. In een workflow is exitcode 0 groen, en groen mailt niemand. Een verlopen sleutel of een verdwenen RPC bleef zo stil, tot de reservedrempel van 72 uur. `hartslagVerplicht()` vraagt twee dingen: `HARTSLAG_VERPLICHT=1` (dat zet alleen `uurjobs.yml`) en `hoogste` in `supabase/uitgerold.json` ≥ 0345. De overgang gaat dus mee met de PR die de uitrol vastlegt (`docs/DEPLOY.md` §2.2b), zonder instelling die iemand moet onthouden. Is de uitrolstand met de vlag aan niet te lezen, dan is het rood.
+
+### Wat het cron-geheim wel en niet opent
+
+- **Wel:** een run starten van `rollover` of `notificaties`. Beide zijn idempotent, en het slot maakt een tweede run gelijktijdig een no-op.
+- **Niet:** lezen of schrijven buiten wat die job zelf doet, of een andere functie. `koppelen` accepteert het geheim bewust niet; zie §6.
+- **Lekt het:** dan kan iemand de jobs vaak laten draaien. Dat kost functietijd op de gratis tier, maar geen gegevens. Roteren gaat via Vault en de Edge-secret, zonder migratie.
+
+### Waarom de hartslag niet langs `anon` gaat
+
+`tests/rls/anonleesrecht.test.ts` en `functiegrants.test.ts` houden `anon` dicht, en terecht. Daarom haalt `uurjobs.yml` de hartslag op in een **eigen curl-stap** met de service-role-key. De stap die repocode draait (`node scripts/uurjobs-controle.mjs`) krijgt alleen het bestand (`HARTSLAG_BESTAND`). Code uit de repo ziet de sleutel dus nooit. `tests/scripts/uurjobs-controle.test.ts` (*de bewaker zelf*) toetst dat per stap.
+
+## 4. Wat getoetst is en hoe
+
+- `src/shared/aanroeper/aanroeper.test.ts`: de vergelijking, de lengtebodem, geen terugval op de anon-key, en 403 zonder een van de twee.
+- `tests/rls/uurjob-hartslag.test.ts`. `pg_net` en Vault worden daar nagespeeld, omdat CI op een kale Postgres 16 bouwt. De test toetst:
+  - dat het verzoek de header draagt die de functie leest (de naad, via `CRON_HEADER`);
+  - de timeout;
+  - luid falen zonder geheim, bij een vreemde host of een ander project, en bij een onbekende job;
+  - de telling per venster;
+  - de grants;
+  - het slot.
+- `tests/scripts/uurjobs-controle.test.ts`:
+  - de frequentie- en leeftijdsgrens;
+  - ongemeten in plaats van groen;
+  - de naad tussen `PG_CRON_JOBS`, `cron.schedule('uurjob-…')`, de CHECK en de reserveworkflows;
+  - de stap met het geheim.
+- **Elke grendel is met de hand gebroken** en werd rood (16 mutaties). Eén voorbeeld: de timeout op 2000 gezet → 2 rood.
+
+## 5. Aannames (niet gemeten)
+
+1. **Of een Edge Function doorloopt als de client afhaakt.** Dat is niet gedocumenteerd: Supabase noemt alleen `EdgeRuntime.waitUntil`. We leunen er niet op, want de timeout (240 s) ligt boven de wandklok van het platform (📏 afgekapt na 162 en 192 s). **Eerste meting na de uitrol:** `net._http_response` (status en body) naast `function_edge_logs` (geen `shutdown` vóór het antwoord), voor de eerste cron-run van elke job.
+2. **`pg_net` deelt bij het aanzetten mogelijk rechten uit aan `anon` en `authenticated`**, via de event-trigger `extensions.grant_pg_net_access` (security-review, punt 1 en 2). 0345 trekt ze in, maar of ze er waren is niet gemeten. Of een latere `alter extension pg_net update` ze opnieuw uitdeelt, ook niet. De meting staat in de stappenlijst (`docs/DEPLOY.md` §2.10).
+3. **Dat `SUPABASE_SERVICE_ROLE_KEY` in de functie-omgeving staat.** De kop van `rollover/index.ts` zei in 2026 dat de vergelijking met die variabele "altijd 401" gaf. Dat ging over vergelijken, niet over gebruiken. Ontbreekt hij, dan geeft de cron-aanroep `500 geen_systeemsleutel` en wordt de hartslag rood. Dat is zichtbaar, niet stil.
+4. **Dat `pg_cron` het project niet uit de pauze houdt.** Een gratis project pauzeert na inactiviteit, en dan stopt alles. Dat was al zo.
+5. **Dat de legacy anon-JWT blijft werken.** Schakelt het project de legacy-keys uit, dan weigert `verify_jwt` de Bearer en valt `pg_cron` stil. De hartslag wordt dan rood.
+
+## 6. Wat bewust niet in deze migratie zit
+
+- **`koppelen`** staat niet in de planning (besluit QS8-641). Hem inplannen vraagt een eigen migratie: de CHECK's op `uurjob_aanroepen` en `uurjob_slot`, de lijst in `roep_uurjob_aan()` en `neem_uurjob_slot()`, `PG_CRON_JOBS`, en pas dan `CRON_SECRET` in `koppelen/index.ts`. PR #841 zet `koppelen.yml` elk uur aan op GitHub. Dat krijgt hetzelfde ritme als in §1, dus ~14 per week.
+- **`advisories.yml`** blijft op GitHub: hij draait `npm audit` op de repo, en dat kan de database niet. Hij haalt hetzelfde ritme als in §1. Zijn bewaker (12 u) is daar af en toe rood op, en dat is terecht.
+
+## 7. Wanneer dit opnieuw gewogen wordt
+
+- De hartslag van `pg_cron` wordt rood terwijl het geheim en de sleutel er staan. Dan klopt aanname 1, 3 of 5 niet.
+- De repo wordt privé (QS8-126). Het reservenet kost dan 4 × 30 × 2 = 240 runs per maand per workflow, tegen 1.440 bij elk uur.
+- `koppelen` gaat op de planning (§6).
+
+## 8. Correctie: het reservenet gaat pas na de uitrol naar zes uur
+
+📏 **B19 mat op 06-12-2026, na de merge van #858**, dat de workflows op `*/6` stonden terwijl 0345 nog niet op productie stond. `pg_cron` draaide dus niet. De herinnering gaat alleen in het exacte lokale uur van de gebruiker (`regels.ts`), dus in dat venster kreeg bijna niemand er een, en de rollover liep hooguit vier keer per dag.
+
+Orchestrator B besloot conservatief: de workflows gaan terug op elk uur, op de minuten van vóór #858, en `*/6` wordt een eigen stap na de uitrol (stap 11 van §2.10, in een eigen PR). `uurjobs:controle` accepteert beide standen: elk uur als uurjob (12 u), `*/6` als reservejob (72 u).
+
+**De les:** een wijziging die twee helften heeft, waarvan de ene pas bij een uitrol werkt (de migratie) en de andere direct bij de merge (een workflow), mag de tweede helft niet laten landen vóór de eerste. Hier had dat in de PR moeten staan.

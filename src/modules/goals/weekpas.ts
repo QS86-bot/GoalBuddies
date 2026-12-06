@@ -8,11 +8,17 @@ import type { WeekpasStand } from '../../shared/standen';
 /**
  * Weekpassen — QS8-81.
  *
- * ⚠️ Alleen lezen. Verdienen gebeurt in de goedkeuringstrigger en verbruiken in
+ * ⚠️ Dit bestand is alleen lezen. Verdienen gebeurt in de goedkeuringstrigger en verbruiken in
  *    de rollover-job; beide functies zijn `service_role`-only en niet vanuit de
  *    app aanroepbaar. Dat is opzet: een gebruiker die zijn eigen pas mag
  *    inzetten, zet hem in op een week die nog loopt — en dan beschermt hij
  *    niets.
+ *
+ * ⚠️ **Eén uitzondering, en die staat in `weekpas-achteraf.ts` (QS8-827, migratie
+ *    0346).** Op een week die al gesloten is en nog een open venster heeft, mag de
+ *    eigenaar zelf een pas inzetten via `zet_weekpas_achteraf_in()`. Dat is precies
+ *    de week die er wél iets te beschermen valt; de redenering hierboven blijft
+ *    gelden voor een lopende week.
  *
  * ⚠️ Er wordt hier niets uitgerekend. Het maximum komt uit de database
  *    (`weekpas_maximum()`) en niet uit een constante in dit bestand. Twee
