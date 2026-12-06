@@ -959,6 +959,14 @@ lokaal aan en plakt het alleen in het dashboard of de CLI.
 | 10 | De volgende run van `uurjobs.yml` (of `workflow_dispatch`) | Groen, met de regels `pg_cron/notificaties` en `pg_cron/rollover`. ⚠️ De frequentiegrens (≥ 20 per 24 u) haalt hij pas 20 uur na stap 5. Tot dan is hij **terecht rood**. |
 | 11 | **Pas als stap 10 groen is**, in een eigen PR: de reservenetten op `*/6` zetten. In `.github/workflows/rollover.yml` wordt de cron `'0 */6 * * *'` en in `notificaties.yml` `'30 */6 * * *'`, met de tijdelijke kop weg. In `tests/scripts/uurjobs-controle.test.ts` komen ze dan onder `reservejobsUit` (72 u) in plaats van `uurjobsUit`. | `uurjobs:controle` groen: `pg_cron` ≥ 20 per 24 u, de twee workflows als reservejob. ⚠️ Niet eerder: zonder `pg_cron` kreeg op `*/6` bijna niemand zijn herinnering, want die gaat alleen in het exacte lokale uur (`regels.ts`). |
 
+**Het slot vóór en na stap 5 (QS8-842).** Tot stap 5 bestaat `neem_uurjob_slot()`
+niet. De functie draait dan zonder slot en meldt `rollover_slot_onbekend` of
+`notificaties_slot_onbekend`, zoals stap 3 zegt. Vanaf stap 5 faalt het slot
+**dicht**: een andere fout dan "functie bestaat niet" geeft geen run, een 503
+`slot_fout` en een melding `…_slot_fout`. De workflow wordt dan rood en de
+hartslag telt een mislukte run. Er is niets om om te zetten; de functie leest het
+verschil uit de fout.
+
 **Rollback:** de `ROLLBACK-PAD`-kop van 0345. In het kort: `cron.unschedule` voor
 beide jobs, en de drie functies, `uurjob_aanroepen` en `uurjob_slot` laten vallen.
 De extensies blijven staan. Daarna de drie Vault-geheimen en `CRON_SECRET`

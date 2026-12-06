@@ -127,3 +127,77 @@ export function toegangVan(headers: Kopteksten, omgeving: Omgeving): Toegang {
   }
   return { toegang: false, status: 500, code: 'geen_systeemsleutel' };
 }
+
+/**
+ * Wat een run doet met het antwoord van `neem_uurjob_slot()` — QS8-842.
+ *
+ * ⚠️⚠️ **Dicht bij een fout, open alleen als de RPC er niet is.** Tot QS8-842
+ *    gaf elke fout `true`: "de migratie staat er nog niet". Dat was nodig tussen
+ *    de deploy en 0345, maar er stond geen einddatum bij. Na de uitrol vuren
+ *    `pg_cron` en het reservenet los van elkaar, soms op dezelfde minuut. Bij een
+ *    databasehapering faalde het slot dan open, en draaiden er twee tegelijk:
+ *    precies het geval waar het slot voor bestaat. Systeemberichten, weekplanstappen
+ *    en seizoensrecaps zijn niet nagelopen op dubbel draaien (kop van 0345, §5b).
+ *
+ *    De overgang hangt nu aan de fout zelf en niet aan een datum of een
+ *    instelling. PostgREST zegt `PGRST202` als een functie niet in zijn
+ *    schemacache staat. Dat is de toestand vóór de uitrol, of na een rollback van 0345: dan draait de job
+ *    zonder slot, zoals vóór QS8-835. Elke andere fout betekent dat de RPC er is
+ *    en hapert. Dan geen run.
+ *
+ * - `vrij`: deze run heeft het slot.
+ * - `bezet`: een andere run heeft het; deze doet niets.
+ * - `zonder_slot`: de RPC bestaat niet; draaien en melden.
+ * - `fout`: de RPC bestaat en faalde; niet draaien, een 503 en melden.
+ */
+export type Slot = 'vrij' | 'bezet' | 'zonder_slot' | 'fout';
+
+/**
+ * "Deze functie staat niet in de schemacache": de code van PostgREST.
+ *
+ * ⚠️ **Alleen `PGRST202`, en alleen als de melding het slot noemt** (security-review
+ *    QS8-842, M2). Postgres' `42883` is breder dan een ontbrekende functie: het
+ *    geldt ook voor een operator die niet bestaat of een functie die binnen het
+ *    lichaam of een trigger ontbreekt. Dan faalde het slot stil open na een
+ *    tikfout in een latere migratie. Vóór 0345 antwoordt PostgREST altijd
+ *    `PGRST202`, want de functie staat dan niet in zijn cache.
+ */
+export const FUNCTIE_BESTAAT_NIET = 'PGRST202';
+export const SLOTFUNCTIE = 'neem_uurjob_slot';
+
+interface SlotAntwoord {
+  readonly data: unknown;
+  readonly error: { readonly code?: string | undefined; readonly message?: string | undefined } | null;
+}
+
+export function slotUit(antwoord: SlotAntwoord): Slot {
+  const fout = antwoord.error;
+  if (fout) {
+    const ontbreekt = fout.code === FUNCTIE_BESTAAT_NIET && (fout.message ?? '').includes(SLOTFUNCTIE);
+    return ontbreekt ? 'zonder_slot' : 'fout';
+  }
+  return antwoord.data === true ? 'vrij' : 'bezet';
+}
+
+/** Hoe lang een run op het slot wacht (onwrikbare regel 14: elke externe call een timeout). */
+export const SLOT_TERMIJN_MS = 10_000;
+
+/**
+ * Wacht op het antwoord van de slot-RPC, maar niet langer dan `ms`. Daarna een
+ * fout, en dus `fout` in `slotUit()`: dicht (security-review QS8-842, L1). Zonder
+ * termijn wachtte een hangend verzoek tot de wandklok, en die geeft geen melding.
+ */
+export async function metTermijn(antwoord: PromiseLike<SlotAntwoord>, ms = SLOT_TERMIJN_MS): Promise<SlotAntwoord> {
+  let klok: ReturnType<typeof setTimeout> | undefined;
+  const verlopen = new Promise<SlotAntwoord>((klaar) => {
+    klok = setTimeout(() => klaar({ data: null, error: { code: 'slot_termijn', message: `geen antwoord binnen ${ms} ms` } }), ms);
+  });
+  try {
+    return await Promise.race([antwoord, verlopen]);
+  } finally {
+    clearTimeout(klok);
+  }
+}
+
+/** Het antwoord van een run die het slot niet kon nemen omdat de RPC faalde. */
+export const SLOT_FOUT_STATUS = 503;
