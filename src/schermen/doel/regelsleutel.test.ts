@@ -17,7 +17,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@/lib/supabase', () => ({ supabase: () => ({ rpc: vi.fn() }) }));
 vi.mock('@/lib/observability', () => ({ reportError: vi.fn() }));
 
-const { buddyzoekregelSleutel } = await import('./buddyzoekregel');
+const { buddyzoekregelSleutel } = await import('./regelsleutel');
 const { freezeNow, unfreezeNow } = await import('@/shared/time');
 
 const NU = new Date('2026-12-06T12:00:00Z');

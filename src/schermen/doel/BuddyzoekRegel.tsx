@@ -9,7 +9,7 @@ import { space } from '@/shared/theme';
 import { localDateIn, now } from '@/shared/time';
 import { AsyncView, Body, Button, Card, Subheading, useAsync } from '@/shared/ui';
 
-import { buddyzoekregelSleutel } from './buddyzoekregel';
+import { buddyzoekregelSleutel } from './regelsleutel';
 
 /**
  * De ingang naar je buddyzoekopdracht, op het doeldetail — QS8-233.
