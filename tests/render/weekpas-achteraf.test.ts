@@ -297,3 +297,40 @@ describe('de lezing van de vensters', () => {
     expect(vensters.get('g-1')?.cycleStart).toBe('2026-11-30');
   });
 });
+
+/**
+ * QS8-853 — vóór de uitrol van 0346 bestaat `open_weekpasvensters` niet, en dan hoort Vandaag géén Sentry-event per
+ * laadbeurt neer te zetten. Elke andere fout wel: die betekent dat de functie er is en hapert.
+ *
+ * IJKING (06-12-2026): `rpcOntbreekt()` met de hand op `return false` gezet → precies "meldt een ontbrekende
+ * open_weekpasvensters niet" valt om; de twee "meldt wél"-gevallen blijven groen. Met `return fout.code === 'PGRST202'`
+ * (zonder de naamtoets) valt precies "meldt een PGRST202 over een andere functie wél" om.
+ */
+describe('de ontbrekende RPC is geen Sentry-event (QS8-853)', () => {
+  const ontbreekt = {
+    code: 'PGRST202',
+    message: 'Could not find the function public.open_weekpasvensters without parameters in the schema cache',
+  };
+
+  async function meldingenNa(fout: { code: string; message: string }) {
+    const { reportError } = await import('@/lib/observability');
+    vi.mocked(reportError).mockClear();
+    mocks.vensterLezing.mockResolvedValue({ data: null, error: fout });
+    const { fetchWeekpasVensters } = await import('@/modules/goals');
+    const vensters = await fetchWeekpasVensters();
+    expect(vensters.size).toBe(0);
+    return vi.mocked(reportError).mock.calls.length;
+  }
+
+  it('meldt een ontbrekende open_weekpasvensters niet', async () => {
+    expect(await meldingenNa(ontbreekt)).toBe(0);
+  });
+
+  it('meldt een PGRST202 over een andere functie wél', async () => {
+    expect(await meldingenNa({ code: 'PGRST202', message: 'Could not find the function public.iets_anders' })).toBe(1);
+  });
+
+  it('meldt een andere fout op open_weekpasvensters wél', async () => {
+    expect(await meldingenNa({ code: '42501', message: 'permission denied for function open_weekpasvensters' })).toBe(1);
+  });
+});

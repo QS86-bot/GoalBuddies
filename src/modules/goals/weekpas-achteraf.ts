@@ -29,6 +29,21 @@ export interface WeekpasVenster {
 /** De open vensters per doel-id. Bij meer dan één per doel wint het eerst verlopende. */
 export type WeekpasVensters = ReadonlyMap<string, WeekpasVenster>;
 
+/** De RPC achter het aanbod; vóór 0346 bestaat hij niet. */
+export const VENSTERFUNCTIE = 'open_weekpasvensters';
+
+/**
+ * Is dit de fout "deze functie bestaat (nog) niet" voor `open_weekpasvensters`? — QS8-853.
+ *
+ * ⚠️ **Alleen `PGRST202` én de functienaam in de melding**, dezelfde smalle vorm als `slotUit()` in
+ *    `src/shared/aanroeper/index.ts` (QS8-842, M2). Vóór de uitrol van 0346 gaf elke Vandaag-load anders een
+ *    Sentry-event, en op de gratis tier verdringt die ruis echte fouten. Elke andere fout (een hapering, `42501`)
+ *    blijft gemeld: die betekent dat de functie er is en faalt.
+ */
+export function rpcOntbreekt(fout: { readonly code?: string; readonly message?: string }): boolean {
+  return fout.code === 'PGRST202' && (fout.message ?? '').includes(VENSTERFUNCTIE);
+}
+
 /**
  * De open vensters van deze gebruiker, in één verzoek via `open_weekpasvensters()`.
  *
@@ -38,13 +53,13 @@ export type WeekpasVensters = ReadonlyMap<string, WeekpasVenster>;
  *
  * ⚠️ **Faalt stil en geeft een lege Map.** Dit is een aanbod bovenop het weekpasblok; een storing hier hoort Vandaag
  *    niet mee te slepen. Vóór de uitrol van 0346 bestaat de tabel niet, en dan is "geen aanbod" precies goed.
- *    De fout gaat wel naar `reportError`.
+ *    Elke andere fout gaat naar `reportError`; de ontbrekende functie niet (QS8-853, zie `rpcOntbreekt()`).
  */
 export async function fetchWeekpasVensters(): Promise<WeekpasVensters> {
-  const { data, error } = await achterafDb().rpc('open_weekpasvensters');
+  const { data, error } = await achterafDb().rpc(VENSTERFUNCTIE);
 
   if (error) {
-    reportError(error, 'weekpas.vensters', { sqlstate: error.code });
+    if (!rpcOntbreekt(error)) reportError(error, 'weekpas.vensters', { sqlstate: error.code });
     return new Map();
   }
 
