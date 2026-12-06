@@ -14,9 +14,12 @@
  *    is een eigen grendel met een eigen ijking (zie het commit-bericht).
  */
 import { readdirSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
+import { metSchuineStrepen } from '../../scripts/paden.mjs';
 import { zonderCommentaar } from '../../scripts/zonder-commentaar.mjs';
 import { en } from '../../src/shared/i18n/en';
 import { nl } from '../../src/shared/i18n/nl';
@@ -24,14 +27,29 @@ import {
   LOGO_PAD,
   linkvoorbeeldBeschrijving,
   linkvoorbeeldTags,
+  paginatitel,
 } from '../../src/shared/web/linkvoorbeeld';
 import { deelbaarBericht, uitnodigingsBericht } from '../../src/modules/buddies/samen';
 
 const APP = 'https://goalbuddies.q-projects.tech';
+const WORTEL = fileURLToPath(new URL('../..', import.meta.url));
+/**
+ * ⚠️ **Een pad met `/`, ook op Windows (QS8-822).** Hier stond
+ *    `parentPath.indexOf(`/${map}`)`: op Windows draagt `parentPath` backslashes, dan is die
+ *    index `-1` en wordt het pad absoluut — en matcht geen enkele `endsWith('src/…')` hieronder
+ *    nog, zodat de bestanden die uitgezonderd horen te zijn tóch gescand worden.
+ */
 function bronBestanden(map: string): string[] {
-  return readdirSync(new URL(`../../${map}`, import.meta.url), { recursive: true, withFileTypes: true })
+  return readdirSync(join(WORTEL, map), { recursive: true, withFileTypes: true })
     .filter((e) => e.isFile() && /\.(ts|tsx)$/.test(e.name))
-    .map((e) => `${e.parentPath.slice(e.parentPath.indexOf(`/${map}`) + 1)}/${e.name}`);
+    .map((e) => metSchuineStrepen(relative(WORTEL, join(e.parentPath, e.name))));
+}
+
+/** De broncode van app/ en src/ zonder tests en zonder linkvoorbeeld.ts zelf. */
+function bronnenZonderTests(): string[] {
+  return [...bronBestanden('app'), ...bronBestanden('src')].filter(
+    (f) => !f.endsWith('.test.ts') && !f.endsWith('.test.tsx') && !f.endsWith('src/shared/web/linkvoorbeeld.ts'),
+  );
 }
 
 const lees = (pad: string) => readFileSync(new URL(`../../${pad}`, import.meta.url), 'utf8');
@@ -52,6 +70,7 @@ describe('linkvoorbeeldTags', () => {
   it('draagt alleen logo, titel en algemene beschrijving (grendel 2)', () => {
     const toegestaan = new Set<string>([
       'website',
+      `${APP}/`,
       nl['linkvoorbeeld.titel'],
       linkvoorbeeldBeschrijving(),
       `${APP}${LOGO_PAD}`,
@@ -85,16 +104,116 @@ describe('linkvoorbeeldTags', () => {
 });
 
 describe('de naad tussen de tags en de webexport', () => {
-  it('bouwt nergens in app/ of src/ een eigen og- of twitter-tag, en gebruikt geen expo-router/head (grendel 4)', () => {
-    const bronnen = [...bronBestanden('app'), ...bronBestanden('src')].filter(
-      (f) => !f.endsWith('.test.ts') && !f.endsWith('.test.tsx') && !f.endsWith('src/shared/web/linkvoorbeeld.ts'),
-    );
-    const schuldig = bronnen.filter((f) => {
+  it('bouwt nergens in app/ of src/ een eigen og- of twitter-tag (grendel 4)', () => {
+    const schuldig = bronnenZonderTests().filter((f) => {
       const bron = zonderCommentaar(lees(f));
-      return /(?<![a-z])og:[a-z]|(?<![a-z])twitter:[a-z]|expo-router\/head/.test(bron);
+      return /(?<![a-z])og:[a-z]|(?<![a-z])twitter:[a-z]/.test(bron);
     });
     expect(schuldig).toEqual([]);
     expect(zonderCommentaar(lees('app/+html.tsx'))).toContain('linkvoorbeeldTags(');
+  });
+
+  /**
+   * ⚠️ **QS8-829 verruimt grendel 4 op één plek, en zo smal mogelijk.** Tot dan
+   *    mocht `expo-router/head` nergens: een `<Head>` op een scherm is de weg
+   *    waarlangs een groepsnaam in de head belandt, en dus in de cache van een
+   *    crawler. Maar de prerender zet de titel van react-helmet altijd vóór de rest
+   *    van de head, ook leeg, en alleen `Head` vult hem. Daarom mag hij in precies
+   *    één bestand (`app/_layout.tsx`), één keer, met precies één kind:
+   *    `<title>{paginatitel()}</title>`, een functie zonder parameter.
+   *
+   * IJKING — met de hand, 06-12-2026, opnieuw gedraaid na de aanscherping uit de
+   * security-review (diepe import, kale <title>, document.title, alias, iOS):
+   *   G4a `import Head from 'expo-router/head'` in `app/groep/[id].tsx` -> rood: 'ook niet via een omweg'
+   *   G4b iets anders dan `paginatitel()` in de `<title>` van `_layout` -> rood: 'precies de vaste titel'
+   *   G4c een `<meta property="og:url" …/>` in die `Head`               -> rood: grendel 4 (og-tag) én 'precies de vaste titel'
+   *   G4d een tweede `<Head>`-blok in `_layout`                         -> rood: 'zet nergens zelf een <title>' én 'precies de vaste titel'
+   *   G4e `paginatitel(_naam = '')` met een parameter                   -> rood: 'paginatitel kent niets'
+   *   G4f `import { Head } from 'expo-router/build/head'` op een scherm  -> rood: 'ook niet via een omweg'
+   *   G4g `<title>{x}</title>` los in een scherm                         -> rood: 'zet nergens zelf een <title>'
+   *   G4h `document.title = x` in een scherm                            -> rood: idem
+   *   G4i `import Kop from 'expo-router/head'` erbij in `_layout`        -> rood: 'onder één naam' (en na de tweede review ook 'omweg')
+   *   G4j de `Platform.OS === 'web'`-poort weg                          -> rood: 'alleen op web'
+   *   Na de tweede security-review (06-12-2026), elk op een scherm tenzij anders vermeld:
+   *   G4k `createElement('title', null, x)` in een `.ts`-hook            -> rood: 'zet nergens zelf een <title>'
+   *   G4l `const T = 'title'` plus `<T>`                                 -> rood: idem
+   *   G4m `document['title'] = x`                                       -> rood: idem
+   *   G4n `document.querySelector('title')`                             -> rood: idem
+   *   G4o `import { Helmet } from 'react-helmet-async'` in `_layout`     -> rood: 'ook niet via een omweg'
+   *   OG  `og:url` op `${basis}/uitnodiging`                              -> rood: grendel 2 en 'og:url is het algemene adres'
+   *   Elke mutatie liet precies de genoemde test(s) omvallen en verder niets.
+   */
+  it('gebruikt expo-router/head alleen in app/_layout.tsx, ook niet via een omweg (grendel 4, QS8-829)', () => {
+    // ⚠️ Ook de diepe import (`expo-router/build/head`, er is geen `exports`-map die hem
+    //    tegenhoudt) en react-helmet zelf: allebei vullen dezelfde head (security-reviewer).
+    // ⚠️ Ook `_layout` zelf (tweede security-review): daar mag precies de ene import van
+    //    `Head` staan, en die wordt eerst weggeknipt. Een `Helmet` of een `require()` erbij
+    //    valt anders buiten elke toets.
+    const omweg = /expo-router\/(build\/|vendor\/)?(head|react-helmet)|react-helmet|\bHelmet\b/;
+    const schuldig = bronnenZonderTests().filter((f) => {
+      let bron = zonderCommentaar(lees(f));
+      if (f === 'app/_layout.tsx') bron = bron.replace("import Head from 'expo-router/head';", '');
+      return omweg.test(bron);
+    });
+    expect(schuldig).toEqual([]);
+  });
+
+  /**
+   * Elke vorm waarin code een `<title>`, `<meta>` of `<link>` maakt of de head aanraakt.
+   * ⚠️ Niet alleen JSX (tweede security-review): `createElement('title')` is de enige vorm
+   *    in een `.ts`-bestand, en `const T = 'title'` maakt van `<T>` een title. Een kale
+   *    string `'title'` staat er níet in: die is ook een kolomnaam in een type-union.
+   */
+  const HEADTAG = new RegExp(
+    [
+      String.raw`<(title|meta|link)[\s>/]`,
+      String.raw`\b(createElement|jsxs?|jsxDEV)\(\s*['"](title|meta|link)['"]`,
+      // Een variabele die een tagnaam draagt; niet elk `="link"`, want `accessibilityRole="link"` is geen tag.
+      String.raw`\b(const|let|var)\s+\w+\s*(:[^=]*)?=\s*['"](title|meta|link)['"]`,
+      String.raw`\bdocument\s*(\.\s*(title|head)\b|\[)`,
+      String.raw`\b(querySelector(All)?|getElementsByTagName)\(\s*['"](title|meta|link|head)`,
+    ].join('|'),
+  );
+
+  it('zet nergens zelf een <title>, <meta> of <link>, en raakt document.title niet (grendel 4, QS8-829)', () => {
+    // ⚠️ React 19 tilt een kale `<title>`, `<meta>` of `<link>` uit elk component naar de
+    //    head. Een `<title>{groep.naam}</title>` op een scherm zet de groepsnaam dus na de
+    //    hydratie in de head, zonder `Head` en zonder dat de export het ziet. Alleen de
+    //    schil (`app/+html.tsx`) en het ene `Head`-blok in `_layout` mogen het.
+    const schuldig = bronnenZonderTests()
+      .filter((f) => f !== 'app/+html.tsx')
+      .filter((f) => {
+        let bron = zonderCommentaar(lees(f));
+        if (f === 'app/_layout.tsx') bron = bron.replace(/<Head>[\s\S]*?<\/Head>/, '');
+        return HEADTAG.test(bron);
+      });
+    expect(schuldig).toEqual([]);
+  });
+
+  it('en daar met precies de vaste titel, alleen op web, onder één naam (grendel 4, QS8-829)', () => {
+    const bron = zonderCommentaar(lees('app/_layout.tsx'));
+    const blokken = [...bron.matchAll(/<Head>([\s\S]*?)<\/Head>/g)].map((m) => (m[1] ?? '').replace(/\s+/g, ''));
+    expect(blokken).toEqual(['<title>{paginatitel()}</title>']);
+    expect(bron.match(/<Head\b/g)).toHaveLength(1);
+    // Eén import, als `Head`: een alias (`import Kop from 'expo-router/head'`) ontsnapt
+    // anders aan de twee regels hierboven.
+    expect([...bron.matchAll(/^import[^;]*?from '[^']*head[^']*';/gm)].map((m) => m[0])).toEqual([
+      "import Head from 'expo-router/head';",
+    ]);
+    // Alleen op web: zie het commentaar in `_layout` over iOS.
+    expect(bron.replace(/\s+/g, ' ')).toContain("{Platform.OS === 'web' ? ( <Head>");
+  });
+
+  it('paginatitel kent niets: geen parameter, en de merknaam uit de catalogus (QS8-829)', () => {
+    expect(paginatitel.length).toBe(0);
+    expect(lees('src/shared/web/linkvoorbeeld.ts')).toMatch(/export function paginatitel\(\): string/);
+    expect(paginatitel()).toBe(nl['linkvoorbeeld.titel']);
+    expect(paginatitel().trim()).not.toBe('');
+  });
+
+  it('og:url is het algemene adres, ook met een schuine streep achter het adres (QS8-829)', () => {
+    expect(linkvoorbeeldTags(APP).filter((t) => t.sleutel === 'og:url').map((t) => t.inhoud)).toEqual([`${APP}/`]);
+    expect(linkvoorbeeldTags(`${APP}/`).find((t) => t.sleutel === 'og:url')?.inhoud).toBe(`${APP}/`);
   });
 
   it('importeert linkvoorbeeld.ts niets dat een groep kan kennen (grendel 5)', () => {

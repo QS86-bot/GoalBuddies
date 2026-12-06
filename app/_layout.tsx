@@ -1,5 +1,6 @@
 import Constants from 'expo-constants';
 import { Stack, usePathname, useRouter, useSegments, type Href } from 'expo-router';
+import Head from 'expo-router/head';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, type ReactNode } from 'react';
 import { ActivityIndicator, Platform, View } from 'react-native';
@@ -33,6 +34,7 @@ import { useTheme } from '@/shared/theme';
 import { RootVangnet, useGehydrateerd, zetMeldingWacht } from '@/shared/ui';
 import { useInstapwacht } from '@/schermen/onboarding';
 import { useVolgTaal } from '@/shared/i18n/react';
+import { paginatitel } from '@/shared/web/linkvoorbeeld';
 
 /**
  * De wortel van de app. Alles wat elk scherm nodig heeft, hangt hier.
@@ -49,6 +51,18 @@ export default function RootLayout() {
   //    geen van die dingen gebruikt (`RootVangnet`).
   return (
     <PadVangnet>
+      {/* ⚠️ QS8-829: de `<title>` van elke webpagina, ook in de prerender. Een vaste
+          tekst en verder niets: `Head` tekent niets in de body, dus de hydratie
+          (QS8-740) ziet hetzelfde. Dit is de énige `expo-router/head` in de app;
+          `tests/beloftes/een-linkvoorbeeld-draagt-geen-groep.test.ts` houdt dat zo.
+          ⚠️ Alleen op web: op iOS vraagt `Head` bij elke render de `origin` uit de
+          Expo-config, en zonder die waarde gooit hij (dev) of toont hij een
+          `alert()` (productie). Gelezen in expo-router 57.0.13, `head/url.js`. */}
+      {Platform.OS === 'web' ? (
+        <Head>
+          <title>{paginatitel()}</title>
+        </Head>
+      ) : null}
       <SafeAreaProvider>
         <UiterlijkProvider>
           <SessionProvider>

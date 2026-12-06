@@ -48,7 +48,9 @@
  * Zonder token, zonder netwerk, of met een afgewezen token meet hij niets: dan
  * gaat er een `OVERGESLAGEN` naar stderr en is de exitcode 0. De poort telt hem
  * dan als *ongemeten*, niet als groen. Is een andere job wél gemeten en te oud,
- * dan is de uitslag rood.
+ * dan is de uitslag rood. ⚠️ Eén uitzondering (QS8-841): in `uurjobs.yml` is een
+ * onleesbare hartslag van `pg_cron` ná de uitrol van 0345 rood, zie
+ * `hartslagVerplicht()`.
  *
  * Gebruik: `npm run uurjobs:controle` (`GITHUB_TOKEN` of `GH_TOKEN` nodig; in een
  * cloudsessie `NODE_USE_ENV_PROXY=1`, anders gaat Node niet langs de proxy).
@@ -148,6 +150,186 @@ export function nachtjobsUit(bestanden) {
 }
 
 /**
+ * Hoe oud de laatste geslaagde run van een reservejob mag zijn — QS8-835.
+ *
+ * ⚠️ **Een reservejob is de GitHub-planning die sinds QS8-835 achter `pg_cron`
+ *    staat**: `rollover.yml` en `notificaties.yml` vragen elke zes uur een run.
+ *    📏 Bij het ritme dat GitHub deze repo geeft (~1 op 8, gemeten 06-12-2026) is
+ *    dat gemiddeld één run per twee dagen. Drie dagen is de grens waarop het
+ *    reservenet zelf als weg geldt; de echte hartslag is die van `pg_cron`
+ *    hieronder.
+ */
+export const GETOLEREERDE_VERTRAGING_RESERVE_UUR = 72;
+
+/**
+ * De reservejobs in een map: elke workflow met een `cron:`-regel die elke N uur
+ * vuurt: een vaste minuut en een stap in het uurveld (`*` gevolgd door `/6`) — QS8-835.
+ * Afgeleid en niet opgesomd. (De cron zelf staat hier niet letterlijk: `*` en `/`
+ * achter elkaar sluiten dit commentaar.)
+ */
+export function reservejobsUit(bestanden) {
+  const gevonden = [];
+  for (const [naam, tekst] of Object.entries(bestanden)) {
+    if (naam === BEWAKER) continue;
+    const elkeNUur = tekst
+      .split('\n')
+      .some((r) => /^\s*-?\s*cron:\s*['"]?\d+\s+[*][/]\d+\s+[*]\s+[*]\s+[*]['"]?\s*(#.*)?$/.test(r));
+    if (elkeNUur) gevonden.push(naam);
+  }
+  return gevonden.sort();
+}
+
+/**
+ * De jobs die `pg_cron` elk uur aanroept — QS8-835, migratie 0345.
+ *
+ * ⚠️ Een register, en de naad ernaast staat onder test: dezelfde namen staan in
+ *    `cron.schedule('uurjob-<naam>', …)` en in de CHECK `uurjob_aanroepen_job_bekend`
+ *    van de migratie. Komt er een job bij in de database en niet hier, dan wordt
+ *    hij niet geteld; `tests/scripts/uurjobs-controle.test.ts` legt ze naast elkaar.
+ */
+export const PG_CRON_JOBS = ['notificaties', 'rollover'];
+
+/**
+ * Hoeveel geslaagde runs een `pg_cron`-job in 24 uur minstens moet hebben.
+ *
+ * ⚠️⚠️ **Dit is de frequentiegrens die QS8-835 vroeg, en niet alleen een leeftijd.**
+ *    De oude controle keek alleen of de laatste run hooguit 12 uur oud was en bleef
+ *    📏 groen bij gaten van 26,5 uur. Gevraagd zijn 24 runs per etmaal; twintig
+ *    laat vier mislukte of trage uren toe zonder vals rood, en een planner die
+ *    een kwart van de runs laat vallen is hier rood. GitHub haalde er 📏 twee.
+ */
+export const MIN_GESLAAGD_PER_24U = 20;
+
+/** En de laatste geslaagde run mag niet ouder zijn dan dit: een gat van nu telt ook. */
+export const MAX_LEEFTIJD_PG_CRON_UUR = 3;
+
+/**
+ * Wat de hartslag van `pg_cron` zegt, per job.
+ *
+ * @param {{ job: string, aangevraagd: number, geslaagd: number, mislukt: number, open: number, laatste_geslaagd: string | null }[]} rijen
+ * @param {number} nu  milliseconden
+ */
+export function beoordeelHartslag(rijen, nu) {
+  const regels = [];
+  let rood = false;
+  for (const job of PG_CRON_JOBS) {
+    const r = rijen.find((x) => x.job === job);
+    if (!r) {
+      rood = true;
+      regels.push(`✗ pg_cron/${job}: de hartslag kent deze job niet — staat hij in uurjob_hartslag()?`);
+      continue;
+    }
+    const leeftijd = r.laatste_geslaagd === null ? null : (nu - Date.parse(r.laatste_geslaagd)) / UUR;
+    const telling = `${r.geslaagd} geslaagd, ${r.mislukt} mislukt, ${r.open} open van ${r.aangevraagd} in 24 u`;
+    const teWeinig = r.geslaagd < MIN_GESLAAGD_PER_24U;
+    const teOud = leeftijd === null || leeftijd > MAX_LEEFTIJD_PG_CRON_UUR;
+    if (teWeinig || teOud) {
+      rood = true;
+      const waarom = [
+        teWeinig ? `minder dan ${MIN_GESLAAGD_PER_24U} geslaagde runs` : null,
+        teOud
+          ? leeftijd === null
+            ? 'geen enkele geslaagde run'
+            : `laatste geslaagde run ${leeftijd.toFixed(1)} u geleden (grens ${MAX_LEEFTIJD_PG_CRON_UUR} u)`
+          : null,
+      ].filter(Boolean);
+      regels.push(`✗ pg_cron/${job}: ${waarom.join(' en ')} — ${telling}.`);
+    } else {
+      regels.push(`  pg_cron/${job}: ${telling}, laatste geslaagde run ${leeftijd.toFixed(1)} u geleden.`);
+    }
+  }
+  return { rood, regels };
+}
+
+export const GEEN_HARTSLAG =
+  'geen HARTSLAG_BESTAND en geen SUPABASE_URL met SUPABASE_SERVICE_ROLE_KEY in de omgeving';
+
+/**
+ * De hartslag van `pg_cron` ophalen: `uurjob_hartslag(24)`, alleen voor `service_role`.
+ *
+ * ⚠️⚠️ **In CI leest dit script de sleutel nooit.** `uurjobs.yml` haalt de hartslag
+ *    op in een eigen curl-stap en zet het antwoord in `HARTSLAG_BESTAND`; de stap
+ *    die repocode draait, krijgt alleen dat bestand. Zo blijft de belofte van de
+ *    bewaker staan: de code uit de repo ziet geen geheim. Lokaal mag het ook met
+ *    `SUPABASE_URL` en `SUPABASE_SERVICE_ROLE_KEY` in de omgeving.
+ *
+ * @param {Record<string, string | undefined>} omgeving
+ * @param {typeof fetch} haalOp
+ * @param {(pad: string, codering: 'utf8') => string} lees
+ */
+export async function haalHartslag(omgeving = process.env, haalOp = fetch, lees = (pad, codering) => readFileSync(pad, codering)) {
+  let json;
+  if (omgeving.HARTSLAG_BESTAND) {
+    const tekst = lees(omgeving.HARTSLAG_BESTAND, 'utf8');
+    try {
+      json = JSON.parse(tekst);
+    } catch {
+      throw new Error(`HARTSLAG_BESTAND is geen JSON: ${tekst.slice(0, 200)}`);
+    }
+  } else if (omgeving.SUPABASE_URL && omgeving.SUPABASE_SERVICE_ROLE_KEY) {
+    const antwoord = await haalOp(`${omgeving.SUPABASE_URL}/rest/v1/rpc/uurjob_hartslag`, {
+      method: 'POST',
+      headers: {
+        apikey: omgeving.SUPABASE_SERVICE_ROLE_KEY,
+        Authorization: `Bearer ${omgeving.SUPABASE_SERVICE_ROLE_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ p_uren: 24 }),
+      signal: AbortSignal.timeout(30_000),
+    });
+    json = await antwoord.json().catch(() => ({}));
+    if (!antwoord.ok) throw new Error(`HTTP ${antwoord.status}: ${json?.message ?? 'geen hartslag in het antwoord'}`);
+  } else {
+    throw new Error(GEEN_HARTSLAG);
+  }
+  if (!Array.isArray(json)) throw new Error(`de hartslag is geen lijst: ${JSON.stringify(json).slice(0, 200)}`);
+  return json;
+}
+
+/** De migratie die `uurjob_hartslag()` neerzet; vóór haar uitrol bestaat de RPC niet. */
+export const HARTSLAG_MIGRATIE = '0345';
+
+/** De uitrolstand van productie, als gegeven: `hoogste` uit `supabase/uitgerold.json`. */
+function leesUitrolstand() {
+  const ruw = JSON.parse(readFileSync(join(WORTEL, 'supabase', 'uitgerold.json'), 'utf8'));
+  if (typeof ruw?.hoogste !== 'string') throw new Error('supabase/uitgerold.json mist `hoogste`');
+  return ruw.hoogste;
+}
+
+/**
+ * Is een onleesbare hartslag rood in plaats van ongemeten? — QS8-841.
+ *
+ * ⚠️⚠️ **In de poort is ongemeten een eigen uitslag; in een workflow niet.** Daar
+ *    is exitcode 0 groen, en groen mailt niemand. Tot QS8-841 gaf `uurjobs.yml`
+ *    daarom groen bij een verlopen sleutel of een verdwenen RPC, en dan ving
+ *    alleen de reservedrempel van 72 uur een stilgevallen `pg_cron` op.
+ *
+ * Twee voorwaarden, en ze dragen elk een andere helft:
+ * - **`HARTSLAG_VERPLICHT=1`**, en die zet alleen `uurjobs.yml`. Lokaal en in de
+ *   poort ontbreekt de sleutel per ontwerp; daar blijft het ongemeten.
+ * - **`hoogste` in `supabase/uitgerold.json` is minstens `HARTSLAG_MIGRATIE`.**
+ *   Vóór de uitrol bestaat de RPC niet en is rood onterecht. Het bestand is de
+ *   uitrolstand als gegeven (§2.2b van `docs/DEPLOY.md` commit hem mee), dus de
+ *   overgang gebeurt vanzelf met de PR die de uitrol vastlegt, zonder een
+ *   instelling in het dashboard die iemand moet onthouden.
+ *
+ * ⚠️ Is het bestand met de vlag aan niet te lezen, dan is het antwoord ja: wie de
+ *    vlag zet, beweert te meten, en zwijgen mag alleen als niemand dat beweerde
+ *    (zelfde vorm als `stackBeschikbaarOfFaal()`, QS8-270).
+ *
+ * @param {Record<string, string | undefined>} omgeving
+ * @param {() => string} leesStand  geeft `hoogste` terug
+ */
+export function hartslagVerplicht(omgeving = process.env, leesStand = leesUitrolstand) {
+  if (omgeving.HARTSLAG_VERPLICHT !== '1') return false;
+  try {
+    return Number(leesStand()) >= Number(HARTSLAG_MIGRATIE);
+  } catch {
+    return true;
+  }
+}
+
+/**
  * Wat er bewaakt wordt, met de grens en het verwachte ritme per job.
  *
  * ⚠️ **`alleenMain` geldt voor de nachtjob en niet voor de uurjob.** Een uurjob
@@ -164,6 +346,13 @@ export function bewaakteJobsUit(bestanden) {
       soort: 'uurjob',
       drempelUur: GETOLEREERDE_VERTRAGING_UUR,
       verwacht7d: 168,
+      alleenMain: false,
+    })),
+    ...reservejobsUit(bestanden).map((naam) => ({
+      naam,
+      soort: 'reservejob',
+      drempelUur: GETOLEREERDE_VERTRAGING_RESERVE_UUR,
+      verwacht7d: 28,
       alleenMain: false,
     })),
     ...nachtjobsUit(bestanden).map((naam) => ({
@@ -355,7 +544,7 @@ async function haalAlle(naam, haal) {
 
 function meldOverslag(ongemeten) {
   console.error(
-    '⚠ uurjobs-controle: OVERGESLAGEN — de runlijst van GitHub was niet op te halen.\n' +
+    '⚠ uurjobs-controle: OVERGESLAGEN — de runlijst van GitHub of de hartslag van pg_cron was niet op te halen.\n' +
       ongemeten.map(({ naam, reden }) => `  ${naam}: ${reden}\n`).join('') +
       '  Zonder die lijst valt er niets te zeggen over de hartslag van die job(s). Dat is\n' +
       '  geen groene uitslag maar een ongemeten. Zet `GITHUB_TOKEN` of `GH_TOKEN` (een\n' +
@@ -380,6 +569,29 @@ async function meetJob(job, haal, nu) {
 }
 
 /**
+ * De hartslag van `pg_cron` meten. Te weinig runs is rood. Niet op te halen is
+ * ongemeten, en in `uurjobs.yml` ná de uitrol van 0345 rood (QS8-841,
+ * `hartslagVerplicht()`).
+ *
+ * @returns {Promise<{ rood: boolean, regels: string[], ongemeten?: string }>}
+ */
+async function meetHartslag(hartslag, nu, verplicht) {
+  try {
+    return beoordeelHartslag(await hartslag(), nu);
+  } catch (fout) {
+    const reden = fout instanceof Error ? fout.message : String(fout);
+    if (!verplicht()) return { rood: false, regels: [], ongemeten: reden };
+    return {
+      rood: true,
+      regels: [
+        `✗ pg_cron: de hartslag is niet te lezen (${reden}). ${HARTSLAG_MIGRATIE} staat in ` +
+          'supabase/uitgerold.json en HARTSLAG_VERPLICHT=1, dus dit is rood en geen ongemeten.',
+      ],
+    };
+  }
+}
+
+/**
  * Drie uitkomsten, en rood weegt zwaarder dan ongemeten — QS8-810.
  *
  * ⚠️ Tot QS8-810 gaf de eerste job waarvan geen lijst op te halen was meteen
@@ -391,13 +603,19 @@ async function meetJob(job, haal, nu) {
  * @param {() => Record<string, string>} leesBestanden  de workflows, naam → tekst
  * @param {(naam: string, variant: string) => Promise<object[]>} haal  de runs van één workflow in één variant
  */
-export async function hoofd(leesBestanden = leesWorkflows, haal = haalRuns, nu = Date.now()) {
+export async function hoofd(
+  leesBestanden = leesWorkflows,
+  haal = haalRuns,
+  nu = Date.now(),
+  hartslag = haalHartslag,
+  verplicht = hartslagVerplicht,
+) {
   const bestanden = leesBestanden();
-  if (uurjobsUit(bestanden).length === 0) {
+  const jobs = bewaakteJobsUit(bestanden);
+  if (jobs.length === 0) {
     console.error('✗ uurjobs-controle: er is geen enkele uurjob gevonden in .github/workflows/.');
     return 1;
   }
-  const jobs = bewaakteJobsUit(bestanden);
 
   const regels = [];
   const waarschuwingen = [];
@@ -414,13 +632,22 @@ export async function hoofd(leesBestanden = leesWorkflows, haal = haalRuns, nu =
     regels.push(m.regel);
   }
 
+  // ⚠️ De hartslag van `pg_cron` (QS8-835): de bron die er sinds 0345 toe doet.
+  const h = await meetHartslag(hartslag, nu, verplicht);
+  rood ||= h.rood;
+  regels.push(...h.regels);
+  if (h.ongemeten !== undefined) ongemeten.push({ naam: 'pg_cron', reden: h.ongemeten });
+
   for (const r of regels) (r.startsWith('✗') ? console.error : console.log)(r);
   for (const w of waarschuwingen) console.error(w);
   if (ongemeten.length > 0) meldOverslag(ongemeten);
   if (rood) return 1;
   if (ongemeten.length === 0) {
     const soorten = jobs.map((j) => `${j.naam} (${j.drempelUur} u)`).join(', ');
-    console.log(`uurjobs-controle: ${jobs.length} geplande job(s) hebben binnen hun grens gelopen: ${soorten}.`);
+    console.log(
+      `uurjobs-controle: ${jobs.length} geplande job(s) hebben binnen hun grens gelopen: ${soorten}; ` +
+        `pg_cron: ${PG_CRON_JOBS.join(', ')} (≥ ${MIN_GESLAAGD_PER_24U} per 24 u).`,
+    );
   }
   return 0;
 }
