@@ -52,8 +52,10 @@ interface Props {
   readonly voorraad: number;
 }
 
-function aanbodTekst(reeks: number): string {
-  return reeks === 1 ? t('weekpas.achteraf_reeks_een') : t('weekpas.achteraf_reeks_meer', { n: reeks });
+/** Noemt de voorraad zoals hij is (QS8-850): "nog 3 weekpassen" en niet "een weekpas over" bij drie. */
+function aanbodTekst(reeks: number, voorraad: number): string {
+  const wat = voorraad === 1 ? t('weekpas.een') : t('weekpas.meer', { n: voorraad });
+  return reeks === 1 ? t('weekpas.achteraf_reeks_een', { wat }) : t('weekpas.achteraf_reeks_meer', { n: reeks, wat });
 }
 
 function bevestigTekst(voorraad: number) {
@@ -106,13 +108,23 @@ function useInzetten(aanbod: WeekpasAanbod) {
   return { bezig, fout, ingezet, geweigerd, zetIn, wisFout: () => setFout(null) };
 }
 
-function Aanbod({ aanbod, onZetIn }: { readonly aanbod: WeekpasAanbod; readonly onZetIn: () => void }) {
+function Aanbod({
+  aanbod,
+  voorraad,
+  onZetIn,
+}: {
+  readonly aanbod: WeekpasAanbod;
+  readonly voorraad: number;
+  readonly onZetIn: () => void;
+}) {
   const theme = useTheme();
 
   return (
     <View style={[styles.blok, styles.aanbod, { borderColor: theme.roles.brand }]}>
-      <Body>{aanbodTekst(aanbod.reeks)}</Body>
+      <Body>{aanbodTekst(aanbod.reeks, voorraad)}</Body>
       <Caption>{t('weekpas.achteraf_twee_routes')}</Caption>
+      {/* ⚠️ De termijn noemt de weekpas (QS8-850): alleen die zit aan het venster vast. Een adempauze achteraf kan tot
+             het einde van de lopende week (0330), en die termijn gold er onder beide knoppen voor. */}
       <Caption>{t('weekpas.achteraf_tot', { moment: toonMoment(aanbod.tot, aanbod.tz, opmaaktaal()) })}</Caption>
       <View style={styles.knoppen}>
         <Button variant="secundair" onPress={aanbod.onOpenDoel}>
@@ -135,7 +147,7 @@ export function WeekpasAchteraf({ aanbod, voorraad }: Props) {
   // Een venster dat al voorbij is, is geen aanbod meer; de database zou `buiten_venster` zeggen.
   if (ouderDan(0, aanbod.tot)) return null;
 
-  if (!bevestigen) return <Aanbod aanbod={aanbod} onZetIn={() => setBevestigen(true)} />;
+  if (!bevestigen) return <Aanbod aanbod={aanbod} voorraad={voorraad} onZetIn={() => setBevestigen(true)} />;
 
   return (
     <View style={styles.blok}>
