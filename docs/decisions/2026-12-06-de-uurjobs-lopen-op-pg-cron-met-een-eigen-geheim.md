@@ -51,6 +51,8 @@ Dit draait het besluit van 19-08-2026 om (de functie vanuit GitHub aanroepen), m
 6. **`uurjob_hartslag(24)`** (alleen `service_role`) telt per job: aangevraagd, geslaagd, mislukt en open, plus de laatste geslaagde run.
 7. **`npm run uurjobs:controle`** wordt rood bij minder dan **20 geslaagde runs per 24 uur** of een laatste geslaagde run van meer dan **3 uur** oud. De GitHub-workflows worden bewaakt als reservejob (72 u) en `advisories.yml` als uurjob (12 u), zoals voorheen.
 
+   ⚠️ **Een onleesbare hartslag is in `uurjobs.yml` rood zodra 0345 uitgerold is (QS8-841).** In de poort is ongemeten een eigen uitslag. In een workflow is exitcode 0 groen, en groen mailt niemand. Een verlopen sleutel of een verdwenen RPC bleef zo stil, tot de reservedrempel van 72 uur. `hartslagVerplicht()` vraagt twee dingen: `HARTSLAG_VERPLICHT=1` (dat zet alleen `uurjobs.yml`) en `hoogste` in `supabase/uitgerold.json` ≥ 0345. De overgang gaat dus mee met de PR die de uitrol vastlegt (`docs/DEPLOY.md` §2.2b), zonder instelling die iemand moet onthouden. Is de uitrolstand met de vlag aan niet te lezen, dan is het rood.
+
 ### Wat het cron-geheim wel en niet opent
 
 - **Wel:** een run starten van `rollover` of `notificaties`. Beide zijn idempotent, en het slot maakt een tweede run gelijktijdig een no-op.
