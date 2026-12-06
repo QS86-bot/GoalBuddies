@@ -9,6 +9,7 @@ import { previousCycle, userCycle } from '../_shared/time/cycle.ts';
 import { GRACE_HOURS, type Weekday } from '../_shared/time/types.ts';
 import { inStilteVenster, verschovenUur } from '../_shared/time/stilte.ts';
 import { meld } from '../_shared/melden.ts';
+import { sluitVenster } from '../_shared/uurvenster/index.ts';
 import { metCors } from '../_shared/cors.ts';
 import { toegangVan } from '../_shared/aanroeper/index.ts';
 import { verwerkBinnenBudget } from '../_shared/bladeren/index.ts';
@@ -321,6 +322,13 @@ async function draaiNotificaties(sleutel: string): Promise<Response> {
     //    statuscontrole, en dat runlog staat publiek.
     return new Response(JSON.stringify({ error: 'profielen_ophalen_mislukt' }), { status: 500 });
   }
+
+  // ⚠️⚠️ **Het uurvenster sluiten** (QS8-846, migratie 0349): een tweede run in dit
+  //    UTC-uur stuurt anders dezelfde meldingen van het exacte lokale uur nog een
+  //    keer. Alleen bij `volledig`; zie de rollover en `_shared/uurvenster`.
+  await sluitVenster(db, 'notificaties', volledig, async (fout, code) => {
+    await meld(fout, 'notificaties', { code });
+  });
 
   return new Response(
     JSON.stringify({

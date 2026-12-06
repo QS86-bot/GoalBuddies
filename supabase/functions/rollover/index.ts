@@ -7,6 +7,7 @@ import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { closableUserCycle, userCycle } from '../_shared/time/cycle.ts';
 import type { Weekday } from '../_shared/time/types.ts';
 import { meld } from '../_shared/melden.ts';
+import { sluitVenster } from '../_shared/uurvenster/index.ts';
 import { rijen, verwerkBinnenBudget } from '../_shared/bladeren/index.ts';
 import { metCors } from '../_shared/cors.ts';
 import { toegangVan } from '../_shared/aanroeper/index.ts';
@@ -332,6 +333,15 @@ async function draaiRollover(sleutel: string): Promise<Response> {
   const alsnogGoedgekeurd = await handelVastgelopenGoedkeuringenAf(db);
 
   const bijlagen = await ruimVerlopenBijlagenOp(db);
+
+  // ⚠️⚠️ **Het uurvenster sluiten, en pas hier** (QS8-846, migratie 0349). Het
+  //    slot van 0345 hield alleen gelijktijdige runs tegen; dit houdt ook een
+  //    tweede run in een uur tegen dat al volledig gedraaid heeft. Alleen bij
+  //    `volledig`: een afgekapte run laat het uur open voor een herkansing. Een
+  //    fout bij het sluiten breekt de run niet, want het werk is gedaan.
+  await sluitVenster(db, 'rollover', volledig, async (fout, code) => {
+    await meld(fout, 'rollover', { code });
+  });
 
   return new Response(
     JSON.stringify({

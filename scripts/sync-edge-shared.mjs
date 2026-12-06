@@ -74,6 +74,13 @@ const SETS = [
     doel: join('supabase', 'functions', '_shared', 'aanroeper'),
     alleen: ['index.ts'],
   },
+  // ⚠️ Sinds QS8-846 (0349). Het uurvenster sluiten na een volledige run; los van
+  //    `aanroeper` zodat het naast QS8-842 kan landen zonder dat bestand te raken.
+  {
+    bron: join('src', 'shared', 'uurvenster'),
+    doel: join('supabase', 'functions', '_shared', 'uurvenster'),
+    alleen: ['index.ts'],
+  },
   {
     bron: join('src', 'modules', 'notifications'),
     doel: join('supabase', 'functions', '_shared', 'notificaties'),
