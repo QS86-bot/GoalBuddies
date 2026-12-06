@@ -31,7 +31,7 @@ QS8-832 (migratie 0347, PR #852) zet de bakken op volgorde van hun oudste wachte
 
 Vormt een bak vanaf een latere startrij, dan blijft zijn oudste rij hangen en houdt hij zijn plaats vooraan. Dat duurt hoogstens tot die rij verloopt, veertien dagen; daarna geldt de bovengrens weer. Het eerlijkere alternatief, de bak sorteren op de oudste rij die nog te vormen is, kan de bakquery niet weten zonder voor elke bak alle pogingen te doen. Dat weegt niet op tegen een uitzondering van hoogstens veertien dagen.
 
-⚠️ Komen QS8-832 en QS8-836 allebei op `main`, dan is de Middel-rij uit #852 in `docs/ENGINEER-REVIEW.md` hiermee gerepareerd. Die rij hoort dan bijgewerkt te worden.
+✅ De Middel-rij uit #852 in `docs/ENGINEER-REVIEW.md` staat op opgelost, en het argument in `docs/decisions/2026-12-06-een-onvormbare-bak-houdt-een-vormbare-niet-tegen.md` is herschreven: alleen de eerste poging neemt de oudste rij mee.
 
 ## Getoetst
 
