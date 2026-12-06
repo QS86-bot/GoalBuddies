@@ -2395,8 +2395,11 @@ export const en: Record<Sleutel, string> = {
   'klassementen.jij': 'you',
   'klassementen.rij_label_jij': 'Place {positie}: {naam} (you), {punten}',
   'klassementen.alle_leden': 'All {n} members',
-  'klassementen.leeg_titel': 'No leaderboards yet',
-  'klassementen.leeg_tekst': 'Once one of your groups has a leaderboard, it shows up here.',
+  // ⚠️ QS8-851: the empty state promises nothing. A team group and an automatically formed group never get a leaderboard (CHECKs
+  //    `groups_team_geen_klassement` and `groups_automatisch_geen_klassement`); for the rest it says who turns it on and where.
+  'klassementen.leeg_titel': 'No leaderboards to show',
+  'klassementen.leeg_tekst':
+    'An admin of a group can turn the leaderboard on from that group’s page. A group that belongs to an organisation or was put together automatically never has a leaderboard.',
   'klassementen.naar_groepen': 'Go to your groups',
   'klassementen.laden_mislukt': 'The leaderboards could not be loaded.',
   'klassementen.meer_groepen': 'Load more groups',

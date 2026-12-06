@@ -2950,8 +2950,11 @@ export const nl = {
   'klassementen.jij': 'jij',
   'klassementen.rij_label_jij': 'Plek {positie}: {naam} (jij), {punten}',
   'klassementen.alle_leden': 'Alle {n} leden',
-  'klassementen.leeg_titel': 'Nog geen klassement',
-  'klassementen.leeg_tekst': 'Zodra een van je groepen een klassement heeft, staat het hier.',
+  // ⚠️ QS8-851: de lege staat belooft niets. Een teamgroep en een automatisch samengestelde groep krijgen nooit een klassement (CHECK's
+  //    `groups_team_geen_klassement` en `groups_automatisch_geen_klassement`); voor de rest zegt hij wie het aanzet en waar.
+  'klassementen.leeg_titel': 'Geen klassement om te tonen',
+  'klassementen.leeg_tekst':
+    'Een beheerder van een groep kan het klassement aanzetten op de pagina van die groep. Een groep van een organisatie en een groep die automatisch is samengesteld hebben nooit een klassement.',
   'klassementen.naar_groepen': 'Naar je groepen',
   'klassementen.laden_mislukt': 'De klassementen konden niet geladen worden.',
   'klassementen.meer_groepen': 'Meer groepen laden',
