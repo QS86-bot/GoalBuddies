@@ -1,10 +1,20 @@
 import { View } from 'react-native';
 
-import type { DoelStand } from '@/modules/goals';
+import { zetWeekpasAchterafIn, type DoelStand, type WeekpasVensters } from '@/modules/goals';
 import { t, vergelijkTekst } from '@/shared/i18n';
-import { Body, Caption, Card, DoelStandKaart, Subheading, weekpasUitleg } from '@/shared/ui';
+import {
+  Body,
+  Caption,
+  Card,
+  DoelStandKaart,
+  Subheading,
+  weekpasAanbod,
+  weekpasUitleg,
+  type WeekpasAanbod,
+} from '@/shared/ui';
 
 import { styles } from './stijlen';
+import type { useVandaag } from './useVandaag';
 
 type Rij = { readonly stand: DoelStand; readonly titel: string };
 
@@ -26,12 +36,13 @@ export function StandBlok({
   titels,
   afgeslotenCyclus,
   loading,
+  ...aanbod
 }: {
   readonly standen: ReadonlyMap<string, DoelStand>;
   readonly titels: ReadonlyMap<string, string>;
   readonly afgeslotenCyclus: string | null;
   readonly loading: boolean;
-}) {
+} & AanbodHulp) {
   const rijen = rijenMetTitel(standen, titels);
 
   if (loading || rijen.length === 0) return null;
@@ -45,7 +56,39 @@ export function StandBlok({
     );
   }
 
-  return <StandKaarten rijen={rijen} afgeslotenCyclus={afgeslotenCyclus} />;
+  return <StandKaarten rijen={rijen} afgeslotenCyclus={afgeslotenCyclus} {...aanbod} />;
+}
+
+/** Wat het aanbod "weekpas achteraf" van buiten nodig heeft. */
+interface AanbodHulp {
+  readonly vensters: WeekpasVensters;
+  /** De tijdzone van de gebruiker; `null` zolang het profiel er niet is, en dan is er geen aanbod. */
+  readonly tz: string | null;
+  readonly onKlaar: () => void;
+  readonly onOpenDoel: (goalId: string) => void;
+}
+
+/**
+ * Het aanbod om een weekpas achteraf in te zetten voor één doel — QS8-827.
+ *
+ * ⚠️ De drie voorwaarden staan in `weekpasAanbod()`; hier komt alleen bij wat het component nodig heeft. Geen
+ *    aanbod zonder tijdzone: het moment waarop het venster sluit zonder zone is een verkeerd uur.
+ */
+function aanbodVoor(stand: DoelStand, hulp: AanbodHulp): WeekpasAanbod | null {
+  const venster = weekpasAanbod(stand.weekpas, hulp.vensters.get(stand.goalId));
+  if (venster === null || hulp.tz === null) return null;
+
+  return {
+    tot: venster.tot,
+    tz: hulp.tz,
+    reeks: stand.huidigeReeks,
+    zetIn: async () => {
+      const uitkomst = await zetWeekpasAchterafIn(stand.goalId, venster.cycleStart);
+      return uitkomst.ok ? null : uitkomst.melding;
+    },
+    onKlaar: hulp.onKlaar,
+    onOpenDoel: () => hulp.onOpenDoel(stand.goalId),
+  };
 }
 
 function rijenMetTitel(
@@ -79,10 +122,11 @@ function nogNietsTeTellen(rijen: readonly Rij[]): boolean {
 function StandKaarten({
   rijen,
   afgeslotenCyclus,
+  ...aanbod
 }: {
   readonly rijen: readonly Rij[];
   readonly afgeslotenCyclus: string | null;
-}) {
+} & AanbodHulp) {
   return (
     <Card nested>
       <Subheading>{t('vandaag.stand')}</Subheading>
@@ -103,6 +147,7 @@ function StandKaarten({
             punten={stand.punten}
             weekpas={stand.weekpas}
             afgeslotenCyclus={afgeslotenCyclus}
+            aanbod={aanbodVoor(stand, aanbod)}
           />
         ))}
       </View>
@@ -116,5 +161,30 @@ function StandKaarten({
         <Caption>{weekpasUitleg()}</Caption>
       ) : null}
     </Card>
+  );
+}
+
+/**
+ * `StandBlok` met wat `useVandaag()` levert — QS8-827. Eén regel op het scherm in plaats van acht, want
+ * `app/(tabs)/index.tsx` zit tegen de ratel van `regel15:controle` aan.
+ */
+export function VandaagStandBlok({
+  v,
+  onOpenDoel,
+}: {
+  readonly v: ReturnType<typeof useVandaag>;
+  readonly onOpenDoel: (goalId: string) => void;
+}) {
+  return (
+    <StandBlok
+      standen={v.standen}
+      titels={v.doeltitels}
+      afgeslotenCyclus={v.geslotenStart}
+      loading={v.loading}
+      vensters={v.vensters}
+      tz={v.klok?.tz ?? null}
+      onKlaar={v.herlaad}
+      onOpenDoel={onOpenDoel}
+    />
   );
 }

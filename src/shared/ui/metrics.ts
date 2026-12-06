@@ -356,10 +356,11 @@ export function puntenUitleg(): string {
  *    1. **Het minpunt blijft.** Domeinregel 10. Wie dat niet weet, ziet zijn
  *       puntentotaal dalen terwijl zijn reeks doorloopt en concludeert dat de
  *       app niet kan rekenen.
- *    2. **Je hoeft niets te doen.** "1 weekpas klaar" leest als een knop die je
- *       moet indrukken. Er ís geen knop — inzetten kan alleen de rollover, want
- *       een pas die je zelf mag inzetten kun je op een lopende week zetten en
- *       dan beschermt hij niets.
+ *    2. **Je hoeft meestal niets te doen.** "1 weekpas klaar" leest als een knop
+ *       die je moet indrukken. Die knop is er alleen in het ene geval waar hij
+ *       iets beschermt: een gemiste week met een open achteraf-venster (QS8-827,
+ *       `weekpasAanbod()`). In elk ander geval zet de rollover de pas in — een
+ *       pas die je zelf op een lopende week mag zetten, beschermt niets.
  *    3. **Per doel.** `week_pass_events` hangt aan (user_id, goal_id), dus bij
  *       drie doelen zie je drie verschillende standen naast elkaar. Zonder deze
  *       zin ziet dat eruit als een fout.
@@ -407,4 +408,35 @@ export function weekpasReddeDezeCyclus(
 ): boolean {
   if (stand.laatstVerbruikt === null || cyclusStart === null) return false;
   return stand.laatstVerbruikt === cyclusStart;
+}
+
+/**
+ * Het open achteraf-venster van één doel, zoals het scherm het kent — QS8-827.
+ *
+ * ⚠️ Een kopie van de vorm van `WeekpasVenster` uit `modules/goals`: `shared/ui` importeert niets uit modules.
+ */
+export interface AchterafVenster {
+  /** De week die nog beschermd kan worden. */
+  readonly cycleStart: string;
+  /** `venster_tot` als tijdstempel. */
+  readonly tot: string;
+}
+
+/**
+ * Hoort het weekpasblok van dit doel het aanbod "achteraf inzetten" te tonen?
+ *
+ * Drie voorwaarden, alle drie nodig: er is een open venster, er is een pas om in te zetten, en die week is nog niet
+ * door een pas gered. Het laatste voorkomt dat het aanbod na het inzetten nog even blijft staan tot het venster
+ * verlopen is. Dit is de knop en niet de grens: de database toetst alles opnieuw.
+ *
+ * ⚠️ Vergelijkt kale datumstrings en rekent niets uit (correctheidsregel 7).
+ */
+export function weekpasAanbod(
+  stand: WeekpasStand | null,
+  venster: AchterafVenster | undefined,
+): AchterafVenster | null {
+  if (stand === null || venster === undefined) return null;
+  if (stand.voorraad < 1) return null;
+  if (stand.laatstVerbruikt === venster.cycleStart) return null;
+  return venster;
 }

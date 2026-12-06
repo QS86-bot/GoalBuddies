@@ -124,11 +124,42 @@ grootboek krijgt geen rij. De test telt de rijen in `points_ledger` vóór en na
 Grants: `revoke … from public, anon, authenticated` en `grant execute … to authenticated`
 (onwrikbare regel 4).
 
+## Het scherm (QS8-827)
+
+Gebouwd op een eigen tak, na de database van QS8-756.
+
+- **Waar:** het weekpasblok op Vandaag (`Weekpas` via `DoelStandKaart`, gevoed door `StandBlok`). Het aanbod verschijnt
+  alleen als er voor dat doel een open rij in `weekpas_vensters` is, de voorraad minstens 1 is en `laatstVerbruikt`
+  niet de week van het venster is (`weekpasAanbod()` in `shared/ui/metrics.ts`). Het is de knop en niet de grens: de
+  RPC toetst alles opnieuw en elke weigerreden heeft een eigen, rustige tekst.
+- **Bevestiging als dialoog, in het scherm:** `shared/ui/Bevestiging.tsx` (geen `Modal`, zoals elders in de app), met
+  uitleg dat de reeks doorloopt, het punt eraf blijft en hoeveel passen er daarna zijn (aparte sleutels voor nul en
+  voor "nog n"), en de zin "Je groep ziet hier niets van." Na een geslaagde inzet laadt Vandaag opnieuw; de bestaande
+  melding "Een weekpas heeft je reeks gered" verschijnt dan vanzelf. Geen push, geen systeembericht.
+- **Tweede knop naar de adempauze achteraf** (besluit ⚑1): een lichte knop naar `/doel/<id>`, met een zin dat de
+  adempauze het punt wél terugzet.
+- **Aanname: `toonMoment()` in plaats van weekdag plus tijd.** De mock-up zegt "Kan tot zondag 23:59". Het venster is
+  48 uur vanaf het sluitmoment en valt dus niet op een weekdaggrens; een weekdagnaam zou een afronding zijn die de
+  database niet kent. Het scherm toont daarom het werkelijke einde, in de tijdzone en notatie van de gebruiker.
+  Niet getoetst door Quinten; visueel te controleren.
+- **De typebrug.** `src/lib/database.types.ts` kent `weekpas_vensters` en `zet_weekpas_achteraf_in` nog niet (0346 staat
+  niet op productie), en een gegenereerd bestand werk je niet met de hand bij. Daarom staat de brug in
+  `src/modules/goals/weekpas-achteraf.tijdelijk.ts` (één `as unknown as` op de client, verder alles getypeerd) en in
+  `BRUGGEN` van `tests/beloftes/typebrug-register.ts`. **Vervolgstap na de uitrol van 0346:** `npm run types:db`, de
+  brug weg, `achterafDb()` vervangen door `supabase()` de ingang uit `BRUGGEN` en de rij in `ZONDER_TOETS` van `tests/beloftes/typecorrecties.test.ts` (die zeef eist dat een
+  client op de correctielaag zelf staat, en de brug is die laag plus twee namen); de wekker wordt zelf rood zodra
+  de typen de functie kennen. Tot dan lezen en schrijven beide aanroepen tegen een tabel en functie die op productie
+  nog niet bestaan: de lezing geeft dan een lege lijst (en een `reportError`), dus Vandaag blijft werken en er is
+  geen aanbod. Dat is gemeten tegen een mock, niet tegen een database.
+- **"Je groep ziet hier niets van" klopt voor de beschermde groep.** `weekpas_vensters` is alleen voor de eigenaar
+  leesbaar, de RPC boekt niets in `points_ledger` en plaatst geen bericht. In een **open** groep zijn weekdoelen met hun
+  status al zichtbaar, dus een gemiste week met een doorlopende reeks verraadde ook vóór dit venster al een pas (L2
+  uit de security-review van QS8-756). Dat is geen nieuw lek; de zin gaat over wat dit scherm en deze handeling
+  de groep laten zien, namelijk niets.
+
 ## Wat nog moet
 
-- **De UI**, als vervolgissue QS8-827 op een eigen tak: het aanbod in `Weekpas.tsx` op Vandaag, de
-  bevestigingsdialoog, de verwijzing naar de adempauze achteraf, en de teksten in nl en en
-  (AC 7). Mock-ups: `docs/research/qs8-756-mockups/`.
+- **De typebrug weghalen** na de uitrol van 0346 (zie het scherm hierboven).
 - **De meting herhalen** zodra er tientallen gebruikers een volle week gespeeld hebben.
 
 ## Aannames
