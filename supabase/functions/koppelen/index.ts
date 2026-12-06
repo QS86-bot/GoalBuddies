@@ -155,10 +155,10 @@ Deno.serve(metCors(async (req: Request) => {
  * `pauzebesluit()`: voor de cron-weg is alles behalve `vrij` dicht.
  */
 async function neemSlot(sleutel: string): Promise<Slot> {
-  const antwoord = await metTermijn(maakClient(sleutel).rpc('neem_uurjob_slot', { p_job: 'koppelen' }));
-  const slot = slotUit(antwoord);
-  if (slot === 'zonder_slot') await meld(antwoord.error, 'koppelen', { code: 'koppelen_slot_onbekend' });
-  if (slot === 'fout') await meld(antwoord.error, 'koppelen', { code: 'koppelen_slot_fout' });
+  const slotAntwoord = await metTermijn(maakClient(sleutel).rpc('neem_uurjob_slot', { p_job: 'koppelen' }));
+  const slot = slotUit(slotAntwoord);
+  if (slot === 'zonder_slot') await meld(slotAntwoord.error, 'koppelen', { code: 'koppelen_slot_onbekend' });
+  if (slot === 'fout') await meld(slotAntwoord.error, 'koppelen', { code: 'koppelen_slot_fout' });
   return slot;
 }
 

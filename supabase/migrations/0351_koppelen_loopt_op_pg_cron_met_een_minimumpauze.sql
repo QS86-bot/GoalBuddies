@@ -3,6 +3,11 @@
 -- van `koppelen` is een minimumpauze van 50 minuten in plaats van 300 s (QS8-839).
 --
 -- ROLLBACK-PAD (geen gebruikersgegevens; logboek en slot zijn alleen een hartslag):
+--   ⚠️⚠️ EERST de vorige versie van `koppelen` opnieuw deployen (zonder slot en
+--   zonder `CRON_SECRET`), pas DAN de SQL hieronder. Na de SQL kent het slot van
+--   0349 'koppelen' niet meer (22023), en de functie van 0351 ziet dat als een
+--   fout: elke run, ook die van het reservenet, krijgt dan 503 en de wachtrij
+--   loopt niet meer leeg (security-review QS8-839 na de herschrijving, M1).
 --   select cron.unschedule('uurjob-koppelen');
 --   delete from public.uurjob_aanroepen where job = 'koppelen';
 --   delete from public.uurjob_slot where job = 'koppelen';
@@ -11,9 +16,8 @@
 --   `sluit_uurjob_venster()` uit 0349; `uurjob_hartslag()` uit 0350 (allemaal
 --   `create or replace`; de handtekeningen en returntypes zijn gelijk gebleven,
 --   dus er hoeft niets gedropt te worden).
---   `CRON_SECRET` uit `koppelen/index.ts` halen gaat met de functiecode mee: de
---   deur is pas dicht als die versie gedeployd is. Het reservenet (`koppelen.yml`,
---   elke zes uur) draait daarna door.
+--   Met de vorige functieversie gedeployd draait het reservenet (`koppelen.yml`)
+--   daarna door.
 --
 --   ⚠️ Terugdraaien zet de koppelpas op het ritme dat QS8-835 voor GitHub mat:
 --      ~14 runs per week, met gaten tot 26,5 uur — of, met alleen het reservenet,
