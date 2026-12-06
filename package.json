@@ -22,6 +22,7 @@
     "tellers": "node scripts/tellers.mjs",
     "test:watch": "vitest",
     "types:db": "node scripts/db-types.mjs",
+    "cliversie:controle": "node scripts/cliversie-controle.mjs",
     "db:dump": "node scripts/db-dump.mjs",
     "edge:sync": "node scripts/sync-edge-shared.mjs",
     "edge:sync:controle": "node scripts/sync-edge-shared.mjs --check",

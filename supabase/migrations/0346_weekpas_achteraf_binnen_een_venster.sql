@@ -1,7 +1,9 @@
 -- 0346_weekpas_achteraf_binnen_een_venster.sql — QS8-756: een weekpas achteraf inzetten, binnen 48 uur na het sluiten van de week
 --
 -- ROLLBACK-PAD:
+--   drop function if exists public.open_weekpasvensters();
 --   drop function if exists public.zet_weekpas_achteraf_in(uuid, date);
+--   drop function if exists public.weekpas_achteraf_belet(uuid, uuid, date);
 --   -- `herbereken_reeks()` terug naar het lichaam van 0074 (zonder de vensterbranch),
 --   -- `sluit_verstreken_weken_af()` terug naar het lichaam van 0335 (zonder de twee
 --   -- vensterblokken) en `verbruik_weekpas()` terug naar 0042 (zonder `for no key update`):
@@ -71,6 +73,12 @@
 --    `not_signed_in`, `not_owner`, `buiten_venster`, `weekbelofte_op_deze_week` (besluit
 --    ⚑3a: een pas mag een gebroken belofte nooit stil op gehouden zetten, domeinregel 5),
 --    `keuring_loopt`, `niet_gemist`, `al_beschermd` en `geen_weekpas`.
+--
+-- 6. **`open_weekpasvensters()`**: wat het scherm (QS8-827) mag aanbieden. Alleen de eigen
+--    vensters waar de inzet nu zou lukken. De toetsen staan één keer, in
+--    `weekpas_achteraf_belet()`, die ook de RPC leest: een aanbod dat na een adempauze
+--    achteraf of een late goedkeuring blijft staan, of dat bij een weekbelofte bij voorbaat
+--    geweigerd wordt, zei iets anders dan de database doet (critical-user-ronde op QS8-827).
 --
 -- ⚠️ **Geen punt.** Een weekpas beschermt de reeks, niet het punt (domeinregel 10). Het
 --    correctie-record van AC 4 is de append-only `spent`-rij in `week_pass_events`; het
@@ -452,31 +460,24 @@ comment on function public.sluit_verstreken_weken_af(uuid, date) is
 -- 5. zet_weekpas_achteraf_in(): de enige weg voor de gebruiker
 -- ---------------------------------------------------------------------------
 
-create or replace function public.zet_weekpas_achteraf_in(
+-- ⚠️ **Eén toets, twee aanroepers** (critical-user-ronde op QS8-827). Het scherm toont het
+--    aanbod alleen als de inzet ook zou lukken: na een adempauze achteraf of een late
+--    goedkeuring hoort het aanbod te verdwijnen, en bij een weekbelofte of een lopende keuring
+--    hoort het er niet te staan. Twee kopieën van dezelfde toetsen lopen uit elkaar; daarom
+--    staan ze hier één keer en lezen `zet_weekpas_achteraf_in()` en `open_weekpasvensters()`
+--    allebei deze functie.
+create or replace function public.weekpas_achteraf_belet(
+  p_uid              uuid,
   p_goal_id          uuid,
   p_cycle_start_date date
 )
-  returns jsonb
+  returns text
   language plpgsql
+  stable
   security definer
   set search_path to 'public', 'pg_temp'
 as $$
-declare
-  v_uid uuid := auth.uid();
 begin
-  if v_uid is null then
-    return jsonb_build_object('ok', false, 'reason', 'not_signed_in');
-  end if;
-
-  -- ⚠️ Het slot vóór elke toets: de rollover zet in dezelfde week misschien net een
-  --    pas, en dan moeten de toetsen hieronder dat al zien.
-  perform 1 from goals g
-   where g.id = p_goal_id and g.owner_id = v_uid
-   for no key update;
-  if not found then
-    return jsonb_build_object('ok', false, 'reason', 'not_owner');
-  end if;
-
   -- ⚠️ Het venster is van deze eigenaar en dit doel; een rij van een ander doel of
   --    een verlopen rij telt niet. `now()` tegen een tijdstip dat de database zelf
   --    vastlegde: geen moment van de client (de vorm die 0294 weghaalde).
@@ -484,14 +485,14 @@ begin
     select 1 from weekpas_vensters v
      where v.goal_id = p_goal_id
        and v.cycle_start_date = p_cycle_start_date
-       and v.user_id = v_uid
+       and v.user_id = p_uid
        and v.venster_tot > now()
   ) then
-    return jsonb_build_object('ok', false, 'reason', 'buiten_venster');
+    return 'buiten_venster';
   end if;
 
   -- ⚠️⚠️ Besluit ⚑3a van Quinten (06-12-2026): een weekbelofte op deze week leest
-  --    precies de `spent`-rij die deze functie zou schrijven (0313), en zou dan van
+  --    precies de `spent`-rij die de inzet zou schrijven (0313), en zou dan van
   --    gebroken naar gehouden gaan. Een commitment gaat nooit stilzwijgend losser
   --    (domeinregel 5). Hetzelfde predicaat als `beslis_weekbeloftes()`, en in elke
   --    status: ook een al beslist of ingetrokken belofte laat deze week met rust.
@@ -503,7 +504,7 @@ begin
        and p_cycle_start_date >= c.periode_start
        and p_cycle_start_date <  c.periode_einde
   ) then
-    return jsonb_build_object('ok', false, 'reason', 'weekbelofte_op_deze_week');
+    return 'weekbelofte_op_deze_week';
   end if;
 
   -- Een weekdoel dat nog op goedkeuring wacht kan de week alsnog redden; dan is er
@@ -514,17 +515,17 @@ begin
        and w.cycle_start_date = p_cycle_start_date
        and w.status = 'pending'
   ) then
-    return jsonb_build_object('ok', false, 'reason', 'keuring_loopt');
+    return 'keuring_loopt';
   end if;
 
   if exists (
     select 1 from week_pass_events e
      where e.goal_id = p_goal_id
-       and e.user_id = v_uid
+       and e.user_id = p_uid
        and e.event = 'spent'
        and e.cycle_start_date = p_cycle_start_date
   ) then
-    return jsonb_build_object('ok', false, 'reason', 'al_beschermd');
+    return 'al_beschermd';
   end if;
 
   if not exists (
@@ -539,7 +540,53 @@ begin
        and w.status = 'approved'
   ) then
     -- Bijvoorbeeld een adempauze achteraf (0330) die de week op `excused` zette.
-    return jsonb_build_object('ok', false, 'reason', 'niet_gemist');
+    return 'niet_gemist';
+  end if;
+
+  if (select coalesce(sum(case when e.event = 'spent' then -1 else 1 end), 0)
+        from week_pass_events e
+       where e.user_id = p_uid
+         and e.goal_id = p_goal_id) < 1 then
+    return 'geen_weekpas';
+  end if;
+
+  return null;
+end;
+$$;
+
+-- ⚠️ Geen recht voor `authenticated`: de functie neemt een willekeurige `p_uid` en zou
+--    anders de toestand van andermans week verraden. Alleen de twee definers hieronder.
+revoke all on function public.weekpas_achteraf_belet(uuid, uuid, date) from public, anon, authenticated;
+
+create or replace function public.zet_weekpas_achteraf_in(
+  p_goal_id          uuid,
+  p_cycle_start_date date
+)
+  returns jsonb
+  language plpgsql
+  security definer
+  set search_path to 'public', 'pg_temp'
+as $$
+declare
+  v_uid   uuid := auth.uid();
+  v_reden text;
+begin
+  if v_uid is null then
+    return jsonb_build_object('ok', false, 'reason', 'not_signed_in');
+  end if;
+
+  -- ⚠️ Het slot vóór elke toets: de rollover zet in dezelfde week misschien net een
+  --    pas, en dan moeten de toetsen hieronder dat al zien.
+  perform 1 from goals g
+   where g.id = p_goal_id and g.owner_id = v_uid
+   for no key update;
+  if not found then
+    return jsonb_build_object('ok', false, 'reason', 'not_owner');
+  end if;
+
+  v_reden := weekpas_achteraf_belet(v_uid, p_goal_id, p_cycle_start_date);
+  if v_reden is not null then
+    return jsonb_build_object('ok', false, 'reason', v_reden);
   end if;
 
   -- ⚠️ Dezelfde functie als de rollover: één regel voor wat een pas mag, en de unieke
@@ -560,4 +607,37 @@ grant execute on function public.zet_weekpas_achteraf_in(uuid, date) to authenti
 comment on function public.zet_weekpas_achteraf_in(uuid, date) is
   'Zet een weekpas achteraf in op een gemiste week, binnen het venster van '
   'weekpas_vensters (QS8-756). Alleen de eigenaar; faalt dicht met {ok, reason}. '
-  'Boekt geen punt: een pas beschermt de reeks, niet het punt.';
+  'De redenen komen uit weekpas_achteraf_belet(). Boekt geen punt: een pas '
+  'beschermt de reeks, niet het punt.';
+
+-- ---------------------------------------------------------------------------
+-- 6. open_weekpasvensters(): wat het scherm mag aanbieden
+-- ---------------------------------------------------------------------------
+--
+-- ⚠️ Alleen de eigen vensters (`auth.uid()`), en alleen die waar de inzet nu zou lukken.
+--    Hoogstens één open venster per doel (48 uur is korter dan een cyclus), dus de
+--    bovengrens is het aantal doelen van één persoon; de `limit` maakt dat expliciet.
+create or replace function public.open_weekpasvensters()
+  returns table (goal_id uuid, cycle_start_date date, venster_tot timestamptz)
+  language sql
+  stable
+  security definer
+  set search_path to 'public', 'pg_temp'
+as $$
+  select v.goal_id, v.cycle_start_date, v.venster_tot
+    from weekpas_vensters v
+    join goals g on g.id = v.goal_id and g.owner_id = v.user_id
+   where v.user_id = auth.uid()
+     and v.herberekend_op is null
+     and v.venster_tot > now()
+     and weekpas_achteraf_belet(v.user_id, v.goal_id, v.cycle_start_date) is null
+   order by v.venster_tot, v.goal_id
+   limit 200;
+$$;
+
+revoke all on function public.open_weekpasvensters() from public, anon, authenticated;
+grant execute on function public.open_weekpasvensters() to authenticated;
+
+comment on function public.open_weekpasvensters() is
+  'De achteraf-vensters van de ingelogde gebruiker waar een weekpas nu ingezet kan '
+  'worden (QS8-756/827): dezelfde toets als zet_weekpas_achteraf_in(). Alleen eigen rijen.';

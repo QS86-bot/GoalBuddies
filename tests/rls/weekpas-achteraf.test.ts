@@ -364,6 +364,38 @@ describe.skipIf(!beschikbaar)('QS8-756 — een weekpas achteraf, binnen het vens
     expect(uit).toEqual(['true', '0', 'ok']);
   });
 
+  it('open_weekpasvensters() toont het venster alleen zolang de inzet zou lukken (QS8-827)', () => {
+    // Breek: haal `weekpas_achteraf_belet(...) is null` uit `open_weekpasvensters()` en
+    // "na de adempauze", "bij een weekbelofte" en "bij een keuring" worden 1.
+    const OPEN = `${ALS_EIGENAAR} select '»' || count(*)::text from open_weekpasvensters(); ${TERUG}`;
+    const uit = uitkomsten(`
+      ${opzet(klok, grens, 50)}
+      ${rollover(grens)}
+      ${OPEN}
+      ${EEN_PAS}
+      ${OPEN}
+      ${ALS_BUDDY} select '»' || count(*)::text from open_weekpasvensters(); ${TERUG}
+      savepoint s;
+      update weekly_goals set status = 'excused' where goal_id = (select goal from v) and cycle_start_date = date '${gemist}';
+      ${OPEN}
+      rollback to savepoint s;
+      insert into commitments (goal_id, type, status, body, confirmed_at, beneficiary_group_id, periode_start, periode_einde, tz)
+        select goal, 'penalty', 'set', 'Trakteren', now(), grp, date '${gemist}', date '${grens}', '${klok.tz}' from v;
+      ${OPEN}
+      rollback to savepoint s;
+      insert into weekly_goals (goal_id, title, cycle_start_date, status)
+        select goal, 'w3b', date '${gemist}', 'pending' from v;
+      ${OPEN}
+      rollback to savepoint s;
+      ${meetSql(rpc(gemist))}
+      ${OPEN}
+      ${meet("has_function_privilege('authenticated', 'public.weekpas_achteraf_belet(uuid, uuid, date)', 'execute')::text")}
+    `);
+    // Zonder pas: niets. Met pas: één. De buddy: niets. Na een adempauze, een weekbelofte of
+    // een keuring: niets. Na de inzet: niets. En de toets zelf is niet voor een client.
+    expect(uit).toEqual(['0', '1', '0', '0', '0', '0', 'ok', '0', 'false']);
+  });
+
   it('het moment in deze suite ligt in het verleden, zodat de cycli echt gesloten zijn', () => {
     for (const moment of Object.values(MOMENTEN)) {
       expect(moment.getTime()).toBeLessThan(now().getTime());
