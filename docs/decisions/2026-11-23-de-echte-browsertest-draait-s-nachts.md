@@ -205,9 +205,9 @@ workflow noemt geen `npm run …:controle` als stap, en hij draait niet op `main
 1. ~~Na de merge één `workflow_dispatch` op `main`.~~ Gedaan: run 45179652334. De
    installatie kost 4 s en de shell start zonder `--with-deps`. De stijltoets van 804 is
    op de runner rood; zie hierboven en V6.
-2. QS8-809: krijgt `npm run poort` een browserstap die ongemeten en groen uit elkaar
-   houdt? Tot dan wordt de spatiebalktest van QS8-804 in een cloudsessie niet meer
-   vanzelf meegemeten.
+2. ~~QS8-809: krijgt `npm run poort` een browserstap die ongemeten en groen uit elkaar
+   houdt?~~ Gebouwd: zie
+   `docs/decisions/2026-12-06-de-poort-meet-de-browser-of-zegt-dat-hij-het-niet-deed.md`.
 3. QS8-810: een hartslag voor deze workflow in `uurjobs:controle`.
 4. Kandidaten voor de groep `browser` uit 808: de hydratatie (#418,
    `src/shared/ui/useGehydrateerd.ts`) en de focus- en toetsenbordpaden van

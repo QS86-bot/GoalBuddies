@@ -30,7 +30,7 @@ import { BEGIN, EINDE, blokUit, poortstandRegels, vervangBlok } from '../../scri
  *    letterlijk `poort.mjs` importeert in plaats van zelf te filteren.
  */
 describe('poortstandRegels', () => {
-  it('telt elke `*:controle` en telt de vier vaste stappen erbij op', () => {
+  it('telt elke `*:controle` en telt de vijf vaste stappen erbij op', () => {
     const regels = poortstandRegels({
       dev: 'expo start',
       typecheck: 'tsc',
@@ -39,8 +39,8 @@ describe('poortstandRegels', () => {
     });
 
     expect(regels).toContain('alle 2 controlescripts groen');
-    expect(regels, 'twee controles plus typecheck, lint, tests en RLS-suite').toContain(
-      'meldt 6 stappen',
+    expect(regels, 'twee controles plus typecheck, lint, tests, browser en RLS-suite').toContain(
+      'meldt 7 stappen',
     );
   });
 
@@ -73,7 +73,7 @@ describe('poortstandRegels', () => {
     expect(regels, 'geen van deze namen eindigt op `:controle`').toContain(
       'alle 0 controlescripts groen',
     );
-    expect(regels, 'alleen de vier vaste stappen blijven over').toContain('meldt 4 stappen');
+    expect(regels, 'alleen de vijf vaste stappen blijven over').toContain('meldt 5 stappen');
   });
 
   it('geeft twee regels en geen datum', () => {
