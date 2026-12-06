@@ -936,7 +936,9 @@ zodat wie de trigger ooit verzacht, ziet wát hij verzacht.
 ## 2.10 De uurjobs op `pg_cron` (QS8-835, migratie 0345) — stappenlijst voor Quinten
 
 Vanaf 0345 roept `pg_cron` elk uur `rollover` (:00) en `notificaties` (:30) aan,
-met een eigen cron-geheim. GitHub blijft als reservenet en draait elke zes uur.
+met een eigen cron-geheim. GitHub blijft als reservenet. ⚠️ **Tot en met stap 11
+draaien de GitHub-workflows nog elk uur**: zolang 0345 niet op productie staat, is
+GitHub de enige planner. Pas in stap 11 gaan ze naar elke zes uur.
 Het waarom staat in
 `docs/decisions/2026-12-06-de-uurjobs-lopen-op-pg-cron-met-een-eigen-geheim.md`.
 
@@ -955,6 +957,7 @@ lokaal aan en plakt het alleen in het dashboard of de CLI.
 | 8 | **De eerste meting van aanname 1:** `select id, status_code, left(content, 120), error_msg from net._http_response order by created desc limit 4;` naast `function_edge_logs` voor dezelfde minuut | Status 200 met `"ok":true`, en in de logs geen `shutdown` vóór het antwoord. Een rollover van ~120 s past ruim in de timeout van 240 s. |
 | 9 | `select status, return_message from cron.job_run_details order by start_time desc limit 4;` | `succeeded`. Een `failed` met "Vault-geheim ontbreekt" betekent dat stap 4 niet klopt. |
 | 10 | De volgende run van `uurjobs.yml` (of `workflow_dispatch`) | Groen, met de regels `pg_cron/notificaties` en `pg_cron/rollover`. ⚠️ De frequentiegrens (≥ 20 per 24 u) haalt hij pas 20 uur na stap 5. Tot dan is hij **terecht rood**. |
+| 11 | **Pas als stap 10 groen is**, in een eigen PR: de reservenetten op `*/6` zetten. In `.github/workflows/rollover.yml` wordt de cron `'0 */6 * * *'` en in `notificaties.yml` `'30 */6 * * *'`, met de tijdelijke kop weg. In `tests/scripts/uurjobs-controle.test.ts` komen ze dan onder `reservejobsUit` (72 u) in plaats van `uurjobsUit`. | `uurjobs:controle` groen: `pg_cron` ≥ 20 per 24 u, de twee workflows als reservejob. ⚠️ Niet eerder: zonder `pg_cron` kreeg op `*/6` bijna niemand zijn herinnering, want die gaat alleen in het exacte lokale uur (`regels.ts`). |
 
 **Rollback:** de `ROLLBACK-PAD`-kop van 0345. In het kort: `cron.unschedule` voor
 beide jobs, en de drie functies, `uurjob_aanroepen` en `uurjob_slot` laten vallen.
