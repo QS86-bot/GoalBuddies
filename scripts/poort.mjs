@@ -20,7 +20,7 @@
  *    "alles groen" zonder stack niet als bewijs telt. Start hem met
  *    `npm run rls:stack`.
  *
- * Draaien: `npm run poort`. Met `--snel` blijven de twee testsuites achterwege
+ * Draaien: `npm run poort`. Met `--snel` blijven de testsuites achterwege
  * — bedoeld om tussendoor te kijken, niet om op te pushen.
  */
 import { spawnSync } from 'node:child_process';
@@ -45,6 +45,11 @@ export const STAPPEN = [
   { naam: 'typecheck', commando: 'typecheck', soort: 'basis' },
   { naam: 'lint', commando: 'lint', soort: 'basis' },
   { naam: 'tests', commando: 'test', soort: 'suite' },
+  // ⚠️ **De browsergroep (QS8-809).** Sinds QS8-808 staat `tests/browser/` niet
+  //    meer in `unit`, en draaide de poort de spatiebalktest van QS8-804 dus niet
+  //    meer mee. Zonder Chromium is deze stap *ongemeten*, niet groen en niet
+  //    rood: zie `geenBrowser()`.
+  { naam: 'browser', commando: 'test:browser', soort: 'suite', browser: true },
   { naam: 'RLS-suite', commando: 'rls:lokaal', soort: 'suite', database: true },
 ];
 
@@ -110,7 +115,13 @@ export const HEEFT_DATABASE_NODIG = new Set([
  *    hem als groen telt, en dan meldt de poort "alles groen" over een schema dat
  *    niemand heeft aangeraakt.
  */
-export function beoordeel({ code, uitvoer, heeftDatabaseNodig, soort = 'controle' }) {
+export function beoordeel({
+  code,
+  uitvoer,
+  heeftDatabaseNodig,
+  heeftBrowserNodig = false,
+  soort = 'controle',
+}) {
   // ⚠️ **Eerst de overslag, en die staat bewust vóór de exitcode.**
   //    `functies:controle` en `register:controle` printen "OVERGESLAGEN" en
   //    geven daarna **exitcode 0**. Voor elke poort die alleen naar de exitcode
@@ -156,7 +167,61 @@ export function beoordeel({ code, uitvoer, heeftDatabaseNodig, soort = 'controle
 
   if (heeftDatabaseNodig && GEEN_DATABASE.test(uitvoer)) return 'ongemeten';
 
+  if (heeftBrowserNodig && geenBrowser(uitvoer) !== null) return 'ongemeten';
+
   return 'rood';
+}
+
+/**
+ * De twee foutregels die zeggen dat er hier geen browser te starten valt.
+ *
+ * ⚠️ **`Executable doesn't exist` en niet elke fout bij het starten.** Dat is de
+ *    melding van Playwright als de browserrevisie niet op schijf staat: de
+ *    push-CI, een laptop zonder `npx playwright install`, of een cloudimage met
+ *    een andere revisie. Valt `chromium.launch()` om een andere reden om — een
+ *    ontbrekende bibliotheek, een crash — dan ís er een browser en is dat rood.
+ *    De tweede regel is de eigen melding van de tests in `tests/browser/` als
+ *    `playwright` zelf niet te laden is.
+ */
+const GEEN_BROWSER =
+  /^Error: (?:browserType\.launch: Executable doesn't exist|BROWSER_TEST=1 maar `playwright` is niet te laden)/;
+
+/** Een foutregel zoals vitest hem schrijft: aan het begin van de regel. */
+const FOUTREGEL = /^\w*Error: /;
+
+/**
+ * Haalt de ANSI-kleurcodes uit de uitvoer.
+ *
+ * ⚠️ **In CI kleurt vitest zijn uitvoer, ook zonder terminal.** Daar staat de
+ *    foutregel als `\x1b[31m\x1b[1mError\x1b[22m: …`, en dan begint hij niet
+ *    met `Error:`. 📏 Zo viel de naadtest op 06-12-2026 in CI om, terwijl hij
+ *    lokaal groen was: de stap zonder browser heette daar rood.
+ */
+const KLEURCODE = /\x1b\[[0-9;]*m/g;
+function zonderKleur(tekst) {
+  return tekst.replace(KLEURCODE, '');
+}
+
+/**
+ * Zegt waarom de browserstap niets gemeten heeft, of `null` als hij wél iets mat.
+ *
+ * ⚠️⚠️ **Elke foutregel moet een geen-browserregel zijn, niet één ervan.** Een
+ *    test die faalt en in zijn diff de melding citeert, heeft óók een
+ *    `AssertionError:` aan het begin van een regel, en is dus rood. Dat is de les
+ *    van `OVERGESLAGEN` hierboven: een patroon dat de echte melding vindt, vindt
+ *    ook een citaat ervan, tenzij je eist dat er niets anders mis is.
+ *
+ * ⚠️ **Zonder foutregel is het rood.** Een run die faalt zonder te zeggen
+ *    waarom, heeft niet bewezen dat er geen browser was.
+ */
+export function geenBrowser(uitvoer) {
+  const fouten = zonderKleur(uitvoer)
+    .split('\n')
+    .filter((regel) => FOUTREGEL.test(regel));
+  if (fouten.length === 0 || !fouten.every((regel) => GEEN_BROWSER.test(regel))) return null;
+  return fouten.some((regel) => regel.includes('playwright'))
+    ? '`playwright` is hier niet te laden'
+    : 'geen Chromium op deze machine (`Executable doesn\'t exist`)';
 }
 
 /**
@@ -286,6 +351,9 @@ export function meldUitslag(uitkomsten, aantalStappen) {
         '  `npm run rls:stack`, en één advies voor alle gevallen stuurt de lezer\n' +
         '  naar de verkeerde oorzaak.\n\n',
     );
+    for (const u of ongemeten.filter((x) => x.reden)) {
+      process.stdout.write(`  ${u.naam}: ${u.reden}.\n`);
+    }
   }
 
   if (rood.length > 0) {
@@ -303,6 +371,27 @@ export function meldUitslag(uitkomsten, aantalStappen) {
 
   process.stdout.write(`poort: ${aantalStappen} stappen, allemaal groen en allemaal gemeten.\n`);
   return 0;
+}
+
+/**
+ * Het oordeel over één stap uit de lijst, met de reden als hij niets mat.
+ *
+ * ⚠️ **Losgetrokken uit `hoofd()` voor QS8-809, en om de naad.** `beoordeel()`
+ *    kent de browserregel alleen als iemand hem `heeftBrowserNodig` meegeeft;
+ *    die vlag komt van de stap. Stond deze koppeling alleen in `hoofd()`, dan
+ *    kon geen test zien dat hij ontbrak, en was de stap zonder Chromium rood
+ *    terwijl elke test van `beoordeel()` groen bleef.
+ */
+export function beoordeelStap(stap, { code, uitvoer }) {
+  const oordeel = beoordeel({
+    code,
+    uitvoer,
+    heeftDatabaseNodig: stap.database === true,
+    heeftBrowserNodig: stap.browser === true,
+    soort: stap.soort,
+  });
+  const reden = oordeel === 'ongemeten' && stap.browser ? geenBrowser(uitvoer) : null;
+  return { oordeel, reden };
 }
 
 async function hoofd() {
@@ -325,13 +414,8 @@ async function hoofd() {
   const uitkomsten = [];
   for (const stap of stappen) {
     const { code, uitvoer } = draai(stap.commando);
-    const oordeel = beoordeel({
-      code,
-      uitvoer,
-      heeftDatabaseNodig: stap.database === true,
-      soort: stap.soort,
-    });
-    uitkomsten.push({ ...stap, oordeel, uitvoer });
+    const { oordeel, reden } = beoordeelStap(stap, { code, uitvoer });
+    uitkomsten.push({ ...stap, oordeel, uitvoer, reden });
     const teken = oordeel === 'groen' ? '✓' : oordeel === 'ongemeten' ? '·' : '✗';
     process.stdout.write(`${teken} ${stap.naam}\n`);
   }
