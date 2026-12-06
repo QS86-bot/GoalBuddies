@@ -506,8 +506,10 @@ describe('de browserstap', () => {
       const stap = STAPPEN.find((s: { naam: string }) => s.naam === 'browser');
       if (!stap) throw new Error('de browserstap staat niet in STAPPEN');
       const { code, uitvoer } = draai(stap.commando);
-      expect(code).not.toBe(0);
-      expect(beoordeelStap(stap, { code, uitvoer })).toEqual({
+      // De uitvoer gaat mee als melding: valt deze test om, dan is de vraag
+      // altijd wélke regel de indeling deed omslaan, en die staat alleen hier.
+      expect(code, uitvoer).not.toBe(0);
+      expect(beoordeelStap(stap, { code, uitvoer }), uitvoer).toEqual({
         oordeel: 'ongemeten',
         reden: "geen Chromium op deze machine (`Executable doesn't exist`)",
       });
