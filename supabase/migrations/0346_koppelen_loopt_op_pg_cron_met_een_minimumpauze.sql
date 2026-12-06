@@ -18,6 +18,14 @@
 --      ~14 runs per week, met gaten tot 26,5 uur — of, met alleen het reservenet,
 --      vier per dag.
 --
+-- ⚠️ Vier regels van 0345 vallen bewust weg; ze zijn vervangen, niet verloren.
+--    De jobfilter krijgt 'koppelen' erbij, de hartslag een derde rij, en de vaste
+--    termijn van 300 s wordt een termijn per job (`case`, met 300 s voor rollover
+--    en notificaties zoals voorheen):
+-- laat bewust vallen: if p_job is null or p_job not in ('rollover', 'notificaties') then
+-- laat bewust vallen: from (values ('notificaties'), ('rollover')) as j(job)
+-- laat bewust vallen: values (p_job, now() + interval '300 seconds')
+--
 -- ---------------------------------------------------------------------------
 -- Waar dit vandaan komt
 -- ---------------------------------------------------------------------------
