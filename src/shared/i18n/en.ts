@@ -958,7 +958,7 @@ export const en: Record<Sleutel, string> = {
   'samen.eyebrow': 'Your goal is set',
   'samen.uitleg': 'A goal someone else knows about is a goal you keep. Link it to a group, or skip. You can always do it later.',
   'samen.leeg_titel': 'You do not have a group yet',
-  'samen.leeg_tekst': 'Create one and send the link to whoever you want along. Or skip: the app works fine on your own.',
+  'samen.leeg_tekst': 'Create one and send the link to anyone you\u2019d like to join. Or skip: the app works fine solo.',
   'samen.nieuwe_groep': 'Create a group',
   'samen.overslaan': 'Not right now',
   'samen.klaar': 'Done',
