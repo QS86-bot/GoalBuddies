@@ -129,7 +129,7 @@ describe('prestaties blijven voor jezelf', () => {
       const bestanden = bestandenIn(map);
       expect(bestanden.length).toBeGreaterThan(0);
       const fouten = bestanden
-        .map((pad) => ({ pad: relative(WORTEL, pad), gevonden: verbodenVerwijzingen(readFileSync(pad, 'utf8')) }))
+        .map((pad) => ({ pad: metSchuineStrepen(relative(WORTEL, pad)), gevonden: verbodenVerwijzingen(readFileSync(pad, 'utf8')) }))
         .filter((r) => r.gevonden.length > 0);
       expect(fouten).toEqual([]);
     });
