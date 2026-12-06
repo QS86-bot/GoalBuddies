@@ -5,7 +5,7 @@ name: Koppelen
 # aan — zonder deze planning staat er een wachtrij die nooit leegloopt, en dat is
 # erger dan geen knop: de gebruiker heeft zich aangemeld en er gebeurt niets.
 #
-# ⚠️⚠️ **Sinds QS8-839 is dit het reservenet en niet meer de planner.** Elk uur
+# ⚠️⚠️ **Na de uitrol van 0346 wordt dit het reservenet en niet meer de planner.** Elk uur
 #    roept `pg_cron` de koppelpas aan (migratie 0346, `uurjob-koppelen`, op :45),
 #    met het cron-geheim van 0345 en níet met de service-role-key: die blijft hier,
 #    in GitHub Secrets (CLAUDE.md beveiligingsregel 4). 📏 GitHub haalde in deze
@@ -23,23 +23,24 @@ on:
   #    Weer uitzetten = `schedule:` en de `cron:` hieronder in commentaar, en
   #    `koppelen.yml` met een reden terug in `BEWUST_NIET_GEPLAND` in
   #    `scripts/uurjobs-controle.mjs`. Anders meldt `uurjobs:controle` hem na
-  #    72 uur als te oud (de reservegrens, sinds QS8-839). Het uitzetten van de
+  #    twaalf uur als te oud (na stap 6 van DEPLOY §2.11: 72 uur). Het uitzetten van de
   #    koppelpas zelf gaat sinds QS8-839 via `cron.unschedule('uurjob-koppelen')`.
   schedule:
-    # ⚠️⚠️ **Elke zes uur, als reservenet** (QS8-839, besluit Orchestrator B
-    #    06-12-2026). Zelfde vorm als `rollover.yml` (`0 */6`) en
-    #    `notificaties.yml` (`30 */6`): genoeg om een stille `pg_cron` op te
-    #    vangen, en een zesde van de Actions-minuten zodra de repo privé is
-    #    (QS8-126). Op :45, de minuut van de koppelpas: rollover staat op :00 en
-    #    notificaties op :30, op dezelfde `max_connections`.
+    # ⚠️ Op minuut 45: `rollover` staat op :00 en `notificaties` op :30, op
+    #    dezelfde `max_connections` (60 voor de hele database).
     #
-    # ⚠️ **Valt deze run binnen 50 minuten na een start van `pg_cron`, dan
-    #    antwoordt de functie `{"ok":true,"overgeslagen":"te_vroeg"}`** — het slot
-    #    van `koppelen` is ook een minimumpauze (0346). Dat is groen en terecht:
-    #    de pas die al liep deed het werk. Een handmatige run valt er ook onder.
+    # ⚠️⚠️ **Tot 0346 op productie staat, blijft dit elk uur** (QS8-839, zelfde
+    #    besluit als bij `rollover.yml` in QS8-835: Orchestrator B, 06-12-2026).
+    #    Zolang `pg_cron` de koppelpas nog niet aanroept, is GitHub de enige
+    #    planner. Pas als de hartslag van `pg_cron/koppelen` groen is, gaat deze
+    #    regel in een eigen PR naar `'45 */6 * * *'`: stap 6 van `docs/DEPLOY.md`
+    #    §2.11. Daarna antwoordt een run binnen 50 minuten na een start van
+    #    `pg_cron` `{"ok":true,"overgeslagen":"te_vroeg"}`: het slot van koppelen is
+    #    ook een minimumpauze (0346). Dat geldt nu al voor elke run zodra 0346 er
+    #    staat.
     #
     # `tests/scripts/uurjobs-controle.test.ts` legt deze cron vast.
-    - cron: '45 */6 * * *'
+    - cron: '45 * * * *'
   # Handmatig starten, om te testen en om een gemiste run in te halen.
   workflow_dispatch:
 

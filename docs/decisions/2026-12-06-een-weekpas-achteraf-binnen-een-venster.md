@@ -1,0 +1,144 @@
+# Een weekpas achteraf, binnen een venster van 48 uur
+
+**Issue:** QS8-756 (Fase 6.1, optie B uit het voorstel over bescherming bij een gemiste week).
+**Migratie:** `supabase/migrations/0346_weekpas_achteraf_binnen_een_venster.sql`.
+**Datum:** 06-12-2026. **Status:** gebouwd, de migratie wacht op Quintens backup en gaat via Orchestrator B en U.
+
+## Waarom dit gebouwd is zonder aangetoond gat
+
+Het issue was voorwaardelijk: alleen bouwen als de meting van QS8-745 een gat aantoont.
+Die meting (`docs/research/meetverslag-gat-bij-een-gemiste-week.md`, herhaald op 22-11)
+kon niets vaststellen: productie heeft 2 profielen en 0 weekpas-gebeurtenissen.
+
+**Quinten besloot op 06-12-2026 toch te bouwen.** AC 1 is daarmee vervallen; AC 2 tot en
+met 7 gelden onverkort. Het gat waar dit voor bestaat is een **aanname**: een weekpas die
+pas na het rolloveruur binnenkomt (bijvoorbeeld door een late goedkeuring van een eerdere
+week en `verdien_weekpassen()`) redde de gemiste week tot nu toe niet meer.
+
+Het voorstel zelf staat niet op `main`. Het staat op de tak
+`claude/habithuddle-app-ontleding`, als `voorstel-bescherming-bij-een-gemiste-week.md` in `docs/research/`.
+
+## Besluiten (06-12-2026)
+
+Voorgelegd met mock-ups door bouwsessie B6, via Orchestrator B.
+
+| # | Keuze | Besluit | Door |
+|---|---|---|---|
+| ⚑1 | Bouwen naast de adempauze achteraf (0330), die het minpunt terugboekt? | **Bouwen.** Het scherm wijst bij een gesloten week ook op de adempauze. | Quinten |
+| ⚑2 | Wat ziet de groep tijdens het venster? | **De week telt neutraal.** De reeks blijft vlak en valt pas na het venster. | Quinten |
+| ⚑3 | Een weekbelofte (0313) op die week? | **De RPC weigert** (`weekbelofte_op_deze_week`). | Quinten |
+| ⚑2-H1 | De lopende week binnen het venster afgerond: wanneer loopt de reeks op? | **Pas als het venster dicht is**, of zodra er een pas is ingezet. Zo komt er geen opgeblazen beste reeks (06-12, 18:35 UTC). | Quinten |
+| ⚑6/7 | Waar, en een melding? | **Alleen het weekpasblok op Vandaag, met een bevestigingsdialoog.** Geen push, geen systeembericht. | Quinten |
+| 4 | Lengte van het venster | **48 uur vanaf het sluitmoment.** | Orchestrator B |
+| 5 | Vensters met terugwerkende kracht? | **Nee.** | Orchestrator B |
+| 8 | Een doel in een teamgroep? | **Mag**, met een test dat de teamgroep niets ziet. | Orchestrator B |
+| 9 | Een weekdoel dat nog op goedkeuring wacht? | **Weigeren** (`keuring_loopt`). | Orchestrator B |
+| — | Splitsing | **Twee issues en twee PR's**: QS8-756 is de database, de UI is QS8-827. | Orchestrator B |
+
+## De vorm, en waarom
+
+### Het venster is een duur vanaf een gebeurtenis, geen weekberekening
+
+Correctheidsregel 7 zegt dat geen enkele weekberekening buiten `shared/time` gebeurt, en de
+rollover rekent de weekgrens in TypeScript uit (`closableUserCycle()`). Een SQL-functie die
+"binnen het venster" moet toetsen, mocht die berekening dus niet nog een keer doen.
+
+Daarom legt `sluit_verstreken_weken_af()` het venster vast **op het moment dat hij de week
+sluit**: `venster_tot = now() + 48 uur`, in `weekpas_vensters`. De RPC vergelijkt `now()`
+met een tijdstip dat de database zelf schreef. Er komt nergens een moment van de client
+binnen (de vorm die 0294 weghaalde).
+
+Een gevolg dat telt: een rollover die te laat draait, kost de gebruiker geen venstertijd,
+want het venster begint bij het werkelijke sluitmoment. Dat beantwoordt ook keuze 5 ("geldt
+het venster ook als de rollover te laat draaide?").
+
+Afgewezen: het venster laten lopen tot het einde van de nieuwe week van de gebruiker. Dat had
+een weekgrens in de database nodig, door de rollover uit `shared/time` meegegeven, en een
+tweede kolom die per tijdzone moet kloppen.
+
+### Een open venster is neutraal in de reeks (⚑2b)
+
+Een groepslid ziet `current_streak` (A15, rij 2 van 002). Zonder ingreep zette het
+rolloveruur de reeks op 0 en een pas achteraf zette hem terug op N. Een groepslid dat
+kijkt, ziet dan "gemist en daarna gered". Dat is een gemiste week die met één verzoek af te
+leiden is (domeinregel 7, vraag 1 en 2).
+
+`herbereken_reeks()` laat de reeks bij een gemiste week met een open venster nu
+**bevriezen** op de stand van vóór die week: niet breken, en ook geen latere week
+optellen tot het venster dicht is.
+
+⚠️ **Bevriezen, en niet alleen "niet breken": dat kwam uit de security-review (H1,
+gemeten).** De eerste vorm sloeg de week alleen over en liet de lus doorlopen. Werd de
+volgende week binnen de 48 uur goedgekeurd, dan telde de reeks door de gemiste week heen:
+📏 3 → 4 en `best_streak` 4, met de badge `streak_4`. Na het venster viel de huidige reeks
+terug op 1, maar `best_streak` bleef 4 (`greatest()`), en de badge en de XP bleven ook. Een
+gemiste week zonder pas werkte zo als een gratis pas voor de beste reeks, en dat botst met
+domeinregel 10. Na de fix blijft het 3/3 zonder badge, en ná het venster 1/3.
+
+De prijs van bevriezen: wie de lopende week binnen het venster afrondt, ziet zijn reeks pas
+oplopen als het venster dicht is (hoogstens 48 uur later), of meteen nadat hij een pas
+inzet. **Quinten heeft dat op 06-12-2026 om 18:35 UTC zo besloten (keuze a, via Orchestrator B):
+de reeks blijft vlak tot het venster dicht is.** Afgewezen: een beste reeks die blijvend
+te hoog staat, en een reeks die eerst oploopt en daarna weer daalt.
+
+De rollover neemt een verlopen venster op in `geraakte_doelen`
+en zet `herberekend_op`, zodat dezelfde run de reeks dan opnieuw rekent.
+
+📏 `tests/rls/weekpas-achteraf.test.ts` legt het naast de rollover die zelf een pas inzet:
+met twee week-starts en twee tijdzones ziet een groepslid tijdens het venster, na de pas
+achteraf en na het verlopen van het venster de reeks **2**. Dat is precies wat hij ziet bij
+een week die de rollover zelf redde. Zonder pas valt de reeks pas na het venster naar **0**.
+Dat geldt voor `current_streak`, de enige kolom die een beschermde groep ziet.
+`last_cycle_start` (alleen zichtbaar in een open groep, waar tegenslag mag) staat tijdens het
+venster een week vroeger dan bij een pas van de rollover (security-review L2).
+
+⚠️ **De prijs:** `herbereken_reeks()` leest `now()` en is niet meer puur (rij in
+`docs/ENGINEER-REVIEW.md`). Valt de rollover uren stil, dan blijft de reeks zo lang te hoog
+staan. Dat is een fout in het voordeel van de gebruiker en geen lek.
+
+### De weekbelofte (⚑3a)
+
+`beslis_weekbeloftes()` (0313) leest precies de `spent`-rij die deze RPC zou schrijven, en
+beslist in de eerstvolgende run nadat de week gesloten is, dus binnen elk zinnig venster.
+Een pas achteraf kon een gebroken belofte zo stil op gehouden zetten. Domeinregel 5 zegt
+dat een commitment nooit stilzwijgend losser gaat. De RPC weigert daarom zodra er op die
+week een weekbelofte ligt, in elke status, met hetzelfde predicaat als 0313
+(`periode_start <= cyclus < periode_einde`).
+
+### Een slot op het doel
+
+Er zijn nu twee paden die een pas inzetten: de rollover en de RPC. `week_pass_events_uniek`
+dekt alleen dezelfde week; twee paden op twee verschillende weken konden samen een voorraad
+van één twee keer uitgeven. `verbruik_weekpas()` neemt daarom een rijslot op het doel
+(`for no key update`) vóór het tellen. De RPC neemt hetzelfde slot vóór zijn eigen toetsen.
+`no key` en niet `for update` (security-review L1): het sluit de twee paden net zo goed
+uit, en het houdt een foreign-key-insert in een kindtabel van `goals` niet tegen.
+
+### Punten: niets
+
+Een weekpas beschermt de reeks en niet het punt (domeinregel 10). Het correctie-record van
+AC 4 is de append-only `spent`-rij in `week_pass_events`. Het minpunt blijft staan en het
+grootboek krijgt geen rij. De test telt de rijen in `points_ledger` vóór en na de RPC.
+
+## Wat de RPC teruggeeft
+
+`zet_weekpas_achteraf_in(goal, cyclus) → {ok}` of `{ok: false, reason}`, zoals
+`plan_adempauze()`. Redenen, in deze volgorde: `not_signed_in`, `not_owner`,
+`buiten_venster`, `weekbelofte_op_deze_week`, `keuring_loopt`, `al_beschermd`,
+`niet_gemist` (bijvoorbeeld na een adempauze achteraf), `geen_weekpas`.
+Grants: `revoke … from public, anon, authenticated` en `grant execute … to authenticated`
+(onwrikbare regel 4).
+
+## Wat nog moet
+
+- **De UI**, als vervolgissue QS8-827 op een eigen tak: het aanbod in `Weekpas.tsx` op Vandaag, de
+  bevestigingsdialoog, de verwijzing naar de adempauze achteraf, en de teksten in nl en en
+  (AC 7). Mock-ups: `docs/research/qs8-756-mockups/`.
+- **De meting herhalen** zodra er tientallen gebruikers een volle week gespeeld hebben.
+
+## Aannames
+
+1. Het gat bestaat. Dat is niet gemeten.
+2. 48 uur is lang genoeg om een pas te verdienen en in te zetten. Dat is niet gemeten.
+3. De rollover gaat elk uur elk profiel langs. Dat volgt uit `verwerkProfiel()` en is
+   niet tegen de productieplanning gemeten.

@@ -19,7 +19,7 @@
 | ↳ een eigen `KOPPEL_SECRET` | afgewezen | Meer beheer (Vault, Edge-secret, rotatie) en het lost de frequentie niet op. |
 | ↳ geen pauze, net als 0345 | afgewezen | Dat aanvaardt stil een productgevolg voor groepen van onbekenden. |
 | **2. De minuut** | **:45** (`uurjob-koppelen`) | Sluit aan op #841. Rollover staat op :00 en notificaties op :30, op dezelfde `max_connections` (60). Bij `pg_cron` maakt de minuut wél uit. |
-| **3. `koppelen.yml`** | reservenet, `'45 */6 * * *'` | Dezelfde vorm als `rollover.yml` en `notificaties.yml` in 0345 (besluit D). |
+| **3. `koppelen.yml`** | reservenet, `'45 */6 * * *'`, **maar pas na de uitrol** | Dezelfde vorm als `rollover.yml` en `notificaties.yml` in 0345 (besluit D). Net als daar blijft de workflow elk uur draaien tot de hartslag van `pg_cron/koppelen` groen is (`docs/DEPLOY.md` §2.11, stap 6). Op main is voor 0345 na een nameting zo besloten (#860): zolang `pg_cron` nog niet draait, is GitHub de enige planner. |
 
 Dit draait de punt-4-keuze van de security-review van QS8-835 om. Die liet koppelen bewust alleen via `service_role` lopen, **omdat hij niet gepland stond**. De reden vervalt, en de vorm die die review voorschreef is gevolgd: het geheim komt erbij in dezelfde wijziging als de planning. De beloftetest (§4) houdt die twee aan elkaar.
 

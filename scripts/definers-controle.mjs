@@ -630,6 +630,19 @@ const LEESREGISTER = new Map([
   ['dagafvinkingen_over', 'Ratelimiet-teller. Telt uitsluitend `g.owner_id = auth.uid()` en geeft 0 zonder sessie.'],
   ['weekdoelen_over', 'Ratelimiet-teller. Idem: alleen eigen rijen, 0 zonder sessie.'],
   ['weekplanstappen_over', 'Ratelimiet-teller. Idem.'],
+  [
+    'zet_weekpas_achteraf_in',
+    'Eigenaarspoort: `g.owner_id = auth.uid()` (met `for no key update`) vóór elke lezing (QS8-756, 0346). Leest daarna ' +
+      'alleen rijen van dat ene doel: het venster (met `user_id = auth.uid()`), weekbeloftes, weekdoelen en eigen ' +
+      'weekpasrijen, en geeft alleen `{ok, reason}` terug. Een groepsgenoot krijgt `not_owner`. ' +
+      'Gemeten: poort weg → `tests/rls/weekpas-achteraf.test.ts` (alleen de eigenaar) wordt rood.',
+  ],
+  [
+    'open_weekpasvensters',
+    'Scoping in de `where`: `v.user_id = auth.uid()` en de join op `g.owner_id = v.user_id` (QS8-756/827, 0346). ' +
+      'Geeft alleen eigen vensters terug (doel, cyclus, eindtijd); een ander krijgt nul rijen. ' +
+      'Gemeten: `tests/rls/weekpas-achteraf.test.ts` (de buddy ziet 0).',
+  ],
   ['weekpas_standen', 'Scoping in de `where`: `auth.uid() is not null and g.owner_id = auth.uid()`.'],
   ['mijn_bevestigingsstanden', 'Scoping in de `where`: `g.owner_id = auth.uid()`. Geeft per weekdoel alleen `gedaan`/`nodig`, geen namen.'],
   ['verwijder_mijn_account', 'Alles hangt aan `mij := auth.uid()`; leest `group_members` alleen om de laatste-beheerder-toets te doen.'],
