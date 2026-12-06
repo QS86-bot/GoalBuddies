@@ -16,8 +16,10 @@ name: Uurjobs
 #    `docs/decisions/2026-10-05-schedule-is-best-effort-en-de-hartslag-is-de-runlijst.md`.
 #    Op een niet-hele minuut, omdat GitHub op het hele uur het drukst is.
 #
-# Geen secrets: de runlijst van een publieke repo is openbaar, en voor een
-# private repo (QS8-126) is het `GITHUB_TOKEN` met `actions: read` genoeg.
+# De runlijst van een publieke repo is openbaar, en voor een private repo
+# (QS8-126) is het `GITHUB_TOKEN` met `actions: read` genoeg. Sinds QS8-835 leest
+# hij ook de hartslag van `pg_cron`, en dáár is de service-role-key voor nodig:
+# alleen in de curl-stap, nooit in de stap die repocode draait.
 
 on:
   schedule:
@@ -43,7 +45,40 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      # ⚠️⚠️ **De hartslag van `pg_cron` in een eigen stap, zonder repocode** (QS8-835).
+      #    `uurjob_hartslag()` is alleen voor `service_role`. De sleutel staat
+      #    daarom in déze stap, die alleen `curl` draait, en niet in de stap die
+      #    `scripts/` uitvoert: die krijgt het antwoord als bestand. Zo ziet code
+      #    uit de repo nooit de service-role-key, net als in `rollover.yml`.
+      #
+      #    Mislukt het ophalen, dan schrijft deze stap niets en zegt het script
+      #    OVERGESLAGEN voor pg_cron. Dat is ongemeten, niet groen.
+      - name: Hartslag van pg_cron ophalen
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          set -uo pipefail
+          if [ -z "${SUPABASE_URL:-}" ] || [ -z "${SERVICE_ROLE_KEY:-}" ]; then
+            echo "::warning::SUPABASE_URL of SUPABASE_SERVICE_ROLE_KEY ontbreekt; de hartslag van pg_cron blijft ongemeten."
+            exit 0
+          fi
+          status=$(curl -s -S -o /tmp/hartslag-ruw.json -w '%{http_code}' --max-time 30 \
+            -X POST "${SUPABASE_URL}/rest/v1/rpc/uurjob_hartslag" \
+            -H "apikey: ${SERVICE_ROLE_KEY}" \
+            -H "Authorization: Bearer ${SERVICE_ROLE_KEY}" \
+            -H 'Content-Type: application/json' \
+            -d '{"p_uren":24}') || status=000
+          echo "HTTP ${status}"
+          if [ "${status}" = "200" ]; then
+            mv /tmp/hartslag-ruw.json "${RUNNER_TEMP}/hartslag.json"
+          else
+            echo "::warning::De hartslag van pg_cron gaf HTTP ${status}; ongemeten."
+          fi
+
       - name: Hebben de uurjobs gelopen?
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node scripts/uurjobs-controle.mjs
+        run: |
+          if [ -f "${RUNNER_TEMP}/hartslag.json" ]; then export HARTSLAG_BESTAND="${RUNNER_TEMP}/hartslag.json"; fi
+          node scripts/uurjobs-controle.mjs
