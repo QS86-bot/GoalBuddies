@@ -22,7 +22,7 @@ export type Database = {
           finished_at: string | null
           goal_id: string | null
           id: string
-          input: Json
+          input: NonNullable<Json>
           input_hash: string
           input_tokens: number | null
           kind: string
@@ -39,7 +39,7 @@ export type Database = {
           finished_at?: string | null
           goal_id?: string | null
           id?: string
-          input: Json
+          input: NonNullable<Json>
           input_hash: string
           input_tokens?: number | null
           kind: string
@@ -56,7 +56,7 @@ export type Database = {
           finished_at?: string | null
           goal_id?: string | null
           id?: string
-          input?: Json
+          input?: NonNullable<Json>
           input_hash?: string
           input_tokens?: number | null
           kind?: string
@@ -1093,19 +1093,19 @@ export type Database = {
       }
       goal_interviews: {
         Row: {
-          answers: Json
+          answers: NonNullable<Json>
           created_at: string
           goal_id: string
           id: string
         }
         Insert: {
-          answers: Json
+          answers: NonNullable<Json>
           created_at?: string
           goal_id: string
           id?: string
         }
         Update: {
-          answers?: Json
+          answers?: NonNullable<Json>
           created_at?: string
           goal_id?: string
           id?: string
@@ -1773,6 +1773,32 @@ export type Database = {
             isOneToOne: true
             referencedRelation: "groups"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      klassement_uitnodiging_weg: {
+        Row: {
+          group_id: string
+          user_id: string
+          weggeklikt_op: string
+        }
+        Insert: {
+          group_id: string
+          user_id: string
+          weggeklikt_op?: string
+        }
+        Update: {
+          group_id?: string
+          user_id?: string
+          weggeklikt_op?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "klassement_uitnodiging_weg_lid_van_groep"
+            columns: ["group_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "group_members"
+            referencedColumns: ["group_id", "user_id"]
           },
         ]
       }
@@ -4059,6 +4085,19 @@ export type Database = {
         }[]
       }
       mijn_datum: { Args: never; Returns: string }
+      mijn_klassementen: {
+        Args: { p_limit?: number; p_offset?: number }
+        Returns: {
+          display_name: string
+          group_id: string
+          group_name: string
+          positie: number
+          punten: number
+          total_groups: number
+          total_members: number
+          user_id: string
+        }[]
+      }
       mijn_xp: {
         Args: never
         Returns: {
@@ -4321,6 +4360,14 @@ export type Database = {
       start_weekplanstap: {
         Args: { p_cycle_start_date: string; p_step_id: string }
         Returns: Json
+      }
+      straf_groepsband_klopt: {
+        Args: { p_goal_id: string; p_group_id: string }
+        Returns: boolean
+      }
+      straf_groepsband_klopt_voor_mij: {
+        Args: { p_goal_id: string; p_group_id: string }
+        Returns: boolean
       }
       straf_teamband_klopt: {
         Args: { p_goal_id: string; p_lezer: string }

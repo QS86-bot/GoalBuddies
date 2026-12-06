@@ -74,7 +74,8 @@ export const ZONDER_CI = {
     'productiesleutel. CI heeft geen van beide, dus hij zou daar altijd ' +
     'OVERGESLAGEN printen — en een stap die nooit meet, hoort niet in de baan.',
   'uurjobs:controle':
-    'Vraagt de runlijst van GitHub naar de laatste geslaagde run van elke uurjob. ' +
+    'Vraagt de runlijst van GitHub naar de laatste geslaagde run van elke uurjob ' +
+    'en nachtjob (de browsertest, QS8-810). ' +
     'Een netwerkaanroep maakt de uitslag afhankelijk van bereikbaarheid, en een ' +
     'push zegt niets over of een geplande job gelopen heeft. Hij draait in een ' +
     'eigen geplande workflow, `uurjobs.yml`, die door GitHub gemaild wordt als hij rood is.',
