@@ -220,6 +220,31 @@ describe.skipIf(!beschikbaar)('QS8-756 — een weekpas achteraf, binnen het vens
   const grens = grensVoor(klok);
   const gemist = addDays(grens, -7);
 
+  it('een week die binnen het venster wordt goedgekeurd blaast de beste reeks niet op (security-review H1)', () => {
+    // Breek: vervang `exit` in de vensterbranch van `herbereken_reeks()` door `null`. Dan telt
+    // de goedgekeurde lopende week door de gemiste heen: 4/4 tijdens het venster, en na het
+    // venster 1/4 met een beste reeks die nooit gehaald is, plus `streak_4` (en `greatest()` houdt hem vast).
+    const lopend = grens; // de week die nu loopt, vlak na de gemiste
+    const uit = uitkomsten(`
+      ${opzet(klok, grens, 49)}
+      insert into weekly_goals (goal_id, title, cycle_start_date, status)
+        select goal, 'w0', date '${addDays(gemist, -21)}', 'approved' from v;
+      ${rollover(grens)}
+      ${meet("(select current_streak || '/' || best_streak from user_streaks where goal_id = (select goal from v))")}
+      insert into weekly_goals (goal_id, title, cycle_start_date, status)
+        select goal, 'w4', date '${lopend}', 'approved' from v;
+      select herbereken_reeks((select uid from v), (select goal from v));
+      ${meet("(select current_streak || '/' || best_streak from user_streaks where goal_id = (select goal from v))")}
+      ${VERLOOP}
+      ${rollover(grens)}
+      ${meet("(select current_streak || '/' || best_streak from user_streaks where goal_id = (select goal from v))")}
+      ${meet("(select count(*) from badges where user_id = (select uid from v) and badge = 'streak_4')::text")}
+    `);
+    // Drie gehaalde weken, een gemiste, en de lopende week goedgekeurd binnen het venster.
+    // Een vierde week is nooit gehaald, dus nooit 4/4 en nooit `streak_4`.
+    expect(uit).toEqual(['3/3', '3/3', '1/3', '0']);
+  });
+
   it('een week wordt hoogstens één keer achteraf beschermd (AC 3)', () => {
     // Twee passen in voorraad: de tweede poging mag er geen tweede uitgeven.
     const uit = uitkomsten(`

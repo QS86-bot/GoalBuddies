@@ -632,7 +632,7 @@ const LEESREGISTER = new Map([
   ['weekplanstappen_over', 'Ratelimiet-teller. Idem.'],
   [
     'zet_weekpas_achteraf_in',
-    'Eigenaarspoort: `g.owner_id = auth.uid()` (met `for update`) vóór elke lezing (QS8-756, 0344). Leest daarna ' +
+    'Eigenaarspoort: `g.owner_id = auth.uid()` (met `for no key update`) vóór elke lezing (QS8-756, 0344). Leest daarna ' +
       'alleen rijen van dat ene doel: het venster (met `user_id = auth.uid()`), weekbeloftes, weekdoelen en eigen ' +
       'weekpasrijen, en geeft alleen `{ok, reason}` terug. Een groepsgenoot krijgt `not_owner`. ' +
       'Gemeten: poort weg → `tests/rls/weekpas-achteraf.test.ts` (alleen de eigenaar) wordt rood.',

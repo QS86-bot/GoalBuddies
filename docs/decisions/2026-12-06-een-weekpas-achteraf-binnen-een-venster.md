@@ -62,14 +62,30 @@ rolloveruur de reeks op 0 en een pas achteraf zette hem terug op N. Een groepsli
 kijkt, ziet dan "gemist en daarna gered". Dat is een gemiste week die met één verzoek af te
 leiden is (domeinregel 7, vraag 1 en 2).
 
-`herbereken_reeks()` telt een gemiste week met een open venster nu als een lopende week:
-niet breken en niet optellen. De rollover neemt een verlopen venster op in `geraakte_doelen`
+`herbereken_reeks()` laat de reeks bij een gemiste week met een open venster nu
+**bevriezen** op de stand van vóór die week: niet breken, en ook geen latere week
+optellen tot het venster dicht is.
+
+⚠️ **Bevriezen, en niet alleen "niet breken": dat kwam uit de security-review (H1,
+gemeten).** De eerste vorm sloeg de week alleen over en liet de lus doorlopen. Werd de
+volgende week binnen de 48 uur goedgekeurd, dan telde de reeks door de gemiste week heen:
+📏 3 → 4 en `best_streak` 4, met de badge `streak_4`. Na het venster viel de huidige reeks
+terug op 1, maar `best_streak` bleef 4 (`greatest()`), en de badge en de XP bleven ook. Een
+gemiste week zonder pas werkte zo als een gratis pas voor de beste reeks, en dat botst met
+domeinregel 10. Na de fix blijft het 3/3 zonder badge, en ná het venster 1/3.
+
+De prijs van bevriezen: wie de lopende week binnen het venster afrondt, ziet zijn reeks pas
+oplopen als het venster dicht is (hoogstens 48 uur later), of meteen nadat hij een pas
+inzet. De rollover neemt een verlopen venster op in `geraakte_doelen`
 en zet `herberekend_op`, zodat dezelfde run de reeks dan opnieuw rekent.
 
 📏 `tests/rls/weekpas-achteraf.test.ts` legt het naast de rollover die zelf een pas inzet:
 met twee week-starts en twee tijdzones ziet een groepslid tijdens het venster, na de pas
 achteraf en na het verlopen van het venster de reeks **2**. Dat is precies wat hij ziet bij
 een week die de rollover zelf redde. Zonder pas valt de reeks pas na het venster naar **0**.
+Dat geldt voor `current_streak`, de enige kolom die een beschermde groep ziet.
+`last_cycle_start` (alleen zichtbaar in een open groep, waar tegenslag mag) staat tijdens het
+venster een week vroeger dan bij een pas van de rollover (security-review L2).
 
 ⚠️ **De prijs:** `herbereken_reeks()` leest `now()` en is niet meer puur (rij in
 `docs/ENGINEER-REVIEW.md`). Valt de rollover uren stil, dan blijft de reeks zo lang te hoog
@@ -89,7 +105,9 @@ week een weekbelofte ligt, in elke status, met hetzelfde predicaat als 0313
 Er zijn nu twee paden die een pas inzetten: de rollover en de RPC. `week_pass_events_uniek`
 dekt alleen dezelfde week; twee paden op twee verschillende weken konden samen een voorraad
 van één twee keer uitgeven. `verbruik_weekpas()` neemt daarom een rijslot op het doel
-(`for update`) vóór het tellen. De RPC neemt hetzelfde slot vóór zijn eigen toetsen.
+(`for no key update`) vóór het tellen. De RPC neemt hetzelfde slot vóór zijn eigen toetsen.
+`no key` en niet `for update` (security-review L1): het sluit de twee paden net zo goed
+uit, en het houdt een foreign-key-insert in een kindtabel van `goals` niet tegen.
 
 ### Punten: niets
 

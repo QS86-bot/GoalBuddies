@@ -4,7 +4,7 @@
 --   drop function if exists public.zet_weekpas_achteraf_in(uuid, date);
 --   -- `herbereken_reeks()` terug naar het lichaam van 0074 (zonder de vensterbranch),
 --   -- `sluit_verstreken_weken_af()` terug naar het lichaam van 0335 (zonder de twee
---   -- vensterblokken) en `verbruik_weekpas()` terug naar 0042 (zonder `for update`):
+--   -- vensterblokken) en `verbruik_weekpas()` terug naar 0042 (zonder `for no key update`):
 --   -- alle drie `create or replace`, dus grants en comments blijven staan.
 --   -- Daarna de reeksen opnieuw rekenen, want een week met een open venster telde neutraal:
 --   --   do $$ declare s record; begin
@@ -45,8 +45,10 @@
 --    krijgt er geen (besluit Orchestrator B, 06-12).
 --
 -- 2. **`herbereken_reeks()`** telt een gemiste week met een open venster als **neutraal**:
---    de reeks breekt niet en loopt niet op, zoals bij een lopende week (besluit ⚑2b van
---    Quinten). ⚠️ **De functie leest daarmee `now()` en is niet meer puur.** Dat is de
+--    de reeks bevriest op de stand van vóór die week, en ook een week erna telt pas mee als
+--    het venster dicht is (besluit ⚑2b van Quinten; de bevriezing en niet alleen "niet
+--    breken" komt uit de security-review, H1: anders kreeg `best_streak` blijvend een week
+--    die nooit gehaald is, met badge en XP). ⚠️ **De functie leest daarmee `now()` en is niet meer puur.** Dat is de
 --    prijs van AC 6: een groepslid ziet de reeks (A15, `group_visible_streaks`), en zonder
 --    deze branch zou hij op het rolloveruur naar 0 vallen en na een pas achteraf terug naar
 --    N springen. Dat patroon — "gemist en daarna gered" — bestond niet en is precies een
@@ -59,7 +61,7 @@
 --    roept deze functie elk uur voor elk profiel aan; de edge function hoeft niet opnieuw
 --    gedeployd te worden, want de signatuur verandert niet.
 --
--- 4. **`verbruik_weekpas()`** neemt een rijslot op het doel (`for update`). Twee paden zetten
+-- 4. **`verbruik_weekpas()`** neemt een rijslot op het doel (`for no key update`). Twee paden zetten
 --    nu een pas in — de rollover en de RPC — en zonder slot konden ze samen een voorraad
 --    van één twee keer uitgeven op twee verschillende weken. De unieke index dekt alleen
 --    dezelfde week.
@@ -78,11 +80,12 @@
 --    alleen voor de eigenaar leesbaar en staat niet in de realtime-publicatie.
 --
 -- laat bewust vallen: select 1 from goals g where g.id = p_goal_id and g.owner_id = p_user_id
---   (in `verbruik_weekpas()`: dezelfde eigenaarstoets staat er nog, nu als `perform … for update`
+--   (in `verbruik_weekpas()`: dezelfde eigenaarstoets staat er nog, nu als `perform … for no key update`
 --   met `if not found`, zodat de toets ook het slot neemt.)
 --
 -- Idempotent: `create table if not exists`, `create or replace`, `drop policy if exists`.
--- De herberekening onderaan is een pure functie van wat er staat.
+-- Geen herberekening van bestaande reeksen: bij de uitrol bestaat er nog geen venster, dus
+-- elke reeks komt met de nieuwe functie op hetzelfde uit.
 
 -- ---------------------------------------------------------------------------
 -- 1. De tabel
@@ -129,7 +132,7 @@ create policy weekpas_vensters_delete on public.weekpas_vensters
 -- 2. verbruik_weekpas(): een slot op het doel
 -- ---------------------------------------------------------------------------
 --
--- ⚠️ Het lichaam is dat van 0042 (de laatste definitie); alleen `for update` is nieuw.
+-- ⚠️ Het lichaam is dat van 0042 (de laatste definitie); alleen `for no key update` is nieuw.
 
 create or replace function public.verbruik_weekpas(
   p_user_id uuid,
@@ -145,12 +148,14 @@ declare
   voorraad  integer;
   gezet     integer;
 begin
-  -- ⚠️ `for update` (QS8-756): de rollover en `zet_weekpas_achteraf_in()` zetten allebei
+  -- ⚠️ `for no key update` (QS8-756): de rollover en `zet_weekpas_achteraf_in()` zetten allebei
   --    een pas in. Het slot op het doel maakt het tellen van de voorraad en de insert
-  --    ondeelbaar, zodat één pas nooit op twee weken landt.
+  --    ondeelbaar, zodat één pas nooit op twee weken landt. `no key` (security-review L1):
+  --    het sluit de twee paden net zo goed uit, en blokkeert geen foreign-key-insert in een
+  --    kindtabel van `goals`, die alleen `for key share` neemt.
   perform 1 from goals g
    where g.id = p_goal_id and g.owner_id = p_user_id
-   for update;
+   for no key update;
   if not found then
     return false;
   end if;
@@ -249,10 +254,20 @@ begin
           and v.cycle_start_date = r.cycle_start_date
           and v.venster_tot > now()
       ) then
-        -- ⚠️ QS8-756, besluit ⚑2b: zolang het achteraf-venster open is, is de week
-        --    neutraal, net als een lopende week. Niet breken en niet optellen. De
-        --    rollover rekent opnieuw zodra het venster verlopen is.
-        null;
+        -- ⚠️ QS8-756, besluit ⚑2b: zolang het achteraf-venster open is, **bevriest**
+        --    de reeks op de stand van vóór deze week: niet breken, en ook niets wat
+        --    erna komt optellen. De rollover rekent opnieuw zodra het venster verlopen
+        --    is; dan pas tellen de latere weken mee.
+        --
+        -- ⚠️⚠️ **`exit` en niet `null`** (security-review op QS8-756, H1, gemeten). Met
+        --    `null` liep de lus door: werd de volgende week binnen de 48 uur
+        --    goedgekeurd, dan telde de reeks er doorheen, kreeg `best_streak` een week
+        --    die nooit gehaald is, en hield `greatest()` hieronder die vast, mét de
+        --    badge en de XP die eraan hangen. Een gemiste week zonder pas was zo een
+        --    gratis pas voor de beste reeks (domeinregel 10). Een open venster is
+        --    altijd de laatst gesloten week (48 uur is korter dan een cyclus), dus wat
+        --    erna komt is hoogstens de lopende week.
+        exit;
       else
         loopt := 0;
       end if;
@@ -457,7 +472,7 @@ begin
   --    pas, en dan moeten de toetsen hieronder dat al zien.
   perform 1 from goals g
    where g.id = p_goal_id and g.owner_id = v_uid
-   for update;
+   for no key update;
   if not found then
     return jsonb_build_object('ok', false, 'reason', 'not_owner');
   end if;
