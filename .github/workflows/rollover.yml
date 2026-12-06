@@ -22,7 +22,7 @@ on:
     #    (acceptatiecriterium van QS8-49), dus vaker draaien kost niets behalve
     #    een paar seconden rekentijd.
     #
-    # ⚠️⚠️ **Sinds QS8-835 is dit het reservenet en niet meer de planner.** Elk uur
+    # ⚠️⚠️ **Na de uitrol van 0345 wordt dit het reservenet en niet meer de planner.** Elk uur
     #    roept `pg_cron` deze functie aan (migratie 0345, `uurjob-rollover`), met een
     #    eigen cron-geheim. 📏 GitHub haalde op 06-12-2026 nog ~14 runs per week
     #    van de ~168, met gaten tot 26,5 uur, en de minuut maakte niet uit. Elke
@@ -30,7 +30,14 @@ on:
     #    privérepo (QS8-126) een zesde van de minuten. De functie is idempotent,
     #    dus dubbel draaien is veilig. Besluit van Quinten, 06-12-2026 (B2 + D);
     #    uitleg in `docs/decisions/2026-12-06-de-uurjobs-lopen-op-pg-cron-met-een-eigen-geheim.md`.
-    - cron: '0 */6 * * *'
+    #
+    # ⚠️⚠️ **Tot 0345 op productie staat, blijft dit elk uur** (besluit Orchestrator B,
+    #    06-12-2026, na een nameting van B19). Zolang `pg_cron` nog niet draait, is
+    #    GitHub de enige planner. Op */6 kreeg bijna niemand zijn herinnering: die
+    #    gaat alleen in het exacte lokale uur (`regels.ts`). Pas als de hartslag
+    #    van `pg_cron` groen is, gaat deze regel in een eigen PR naar */6: stap 11
+    #    van `docs/DEPLOY.md` §2.10.
+    - cron: '0 * * * *'
     #
     # ⚠️ **Elk uur is wat hij vraagt en niet wat GitHub levert.** `schedule:` is
     #    best-effort. 📏 Gemeten op 05-10-2026 over zeven dagen: 31 runs in

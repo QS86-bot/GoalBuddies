@@ -208,6 +208,12 @@ plekken afgedwongen. Niets was kapot, dus niets werd rood.
 Lees dit eerst; de rest is naslag. **Tien regels, en dat is de bedoeling** —
 staat er iets bij dat uitleg nodig heeft, dan hoort die uitleg in §2, §3b of §7.
 
+⚠️ **06-12-2026 avond: 0344 en 0345 staan op `main` maar nog niet op productie**
+(`supabase/uitgerold.json`: hoogste `0343`); 0346 en verder volgen. De uitrol is
+gepland op 07-12-2026 om 07:00. Voor 0345 (QS8-835, de uurjobs op `pg_cron`) is
+dat `docs/DEPLOY.md` §2.10. Tot en met stap 11 daarvan draaien `rollover.yml` en
+`notificaties.yml` op GitHub nog elk uur.
+
 1. **⚠️ Op 30-08 is de app voor het eerst door een mens doorlopen, en dát
    verandert de stand.** Tot die dag zeiden deze documenten dat Fase 1 af was en
    op Quintens hand wachtte — een stand die uit de code kwam en uit de
@@ -347,7 +353,7 @@ schemaname = 'public'` gaf `41|41`. Vraag het aan de database en niet aan deze
 regel — net als bij het aantal migraties in §0.
 
 <!-- STAND:BEGIN — gegenereerd door `npm run stand` -->
-Migraties `0001` t/m `0346` staan in de map: **349 bestanden**,
+Migraties `0001` t/m `0347` staan in de map: **350 bestanden**,
 waarvan 3 met een letter-achtervoegsel (`0039a`, `0041a`, `0052a`).
 De nummering is aaneengesloten.
 <!-- STAND:EINDE -->
