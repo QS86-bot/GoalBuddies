@@ -935,8 +935,10 @@ zodat wie de trigger ooit verzacht, ziet wát hij verzacht.
 
 ## 2.10 De uurjobs op `pg_cron` (QS8-835, migratie 0345) — stappenlijst voor Quinten
 
-Vanaf 0344 roept `pg_cron` elk uur `rollover` (:00) en `notificaties` (:30) aan,
-met een eigen cron-geheim. GitHub blijft als reservenet en draait elke zes uur.
+Vanaf 0345 roept `pg_cron` elk uur `rollover` (:00) en `notificaties` (:30) aan,
+met een eigen cron-geheim. GitHub blijft als reservenet. ⚠️ **Tot en met stap 11
+draaien de GitHub-workflows nog elk uur**: zolang 0345 niet op productie staat, is
+GitHub de enige planner. Pas in stap 11 gaan ze naar elke zes uur.
 Het waarom staat in
 `docs/decisions/2026-12-06-de-uurjobs-lopen-op-pg-cron-met-een-eigen-geheim.md`.
 
@@ -950,13 +952,14 @@ lokaal aan en plakt het alleen in het dashboard of de CLI.
 | 3 | `rollover` en `notificaties` deployen, **zonder** `--no-verify-jwt` (`koppelen` niet, zie QS8-790) | `list_edge_functions`: beide een nieuwe versie, `verify_jwt: true`. Een handmatige GitHub-run van `rollover.yml` blijft groen. Tot stap 5 meldt de functie in Sentry `rollover_slot_onbekend`: het slot bestaat dan nog niet. Hij draait gewoon door. |
 | 4 | In de SQL-editor van het dashboard (niet via de MCP, dan blijft het geheim uit elk transcript): `select vault.create_secret('https://wehgocadxehottiiyvsc.supabase.co', 'uurjobs_project_url');` `select vault.create_secret('<anon-key, de legacy JWT>', 'uurjobs_anon_key');` `select vault.create_secret('<geheim uit stap 1>', 'uurjobs_cron_geheim');` | `select name from vault.secrets where name like 'uurjobs_%' order by 1;` geeft 3 rijen. |
 | 5 | Dump, dan 0345 toepassen via de route van §2.2b | `select jobname, schedule from cron.job order by 1;` geeft `uurjob-notificaties \| 30 * * * *` en `uurjob-rollover \| 0 * * * *`. |
-| 6 | **Rechten op `pg_net` meten** (aanname 2 van het beslisdocument): `select has_schema_privilege('authenticated','net','usage'), has_function_privilege('authenticated','net.http_post(text,jsonb,jsonb,jsonb,integer)','execute'), has_table_privilege('authenticated','net.http_request_queue','select');` en hetzelfde voor `anon` | Zes keer `false`. Is één `true`, dan heeft de event-trigger na 0344 opnieuw rechten uitgedeeld. Dat is een bevinding: niet doorgaan, melden. |
-| 7 | Na de eerste :00 en :30: `select * from public.uurjob_hartslag(1);` | Per job `geslaagd = 1`. |
+| 6 | **Rechten op `pg_net` meten** (aanname 2 van het beslisdocument): `select has_schema_privilege('authenticated','net','usage'), has_function_privilege('authenticated','net.http_post(text,jsonb,jsonb,jsonb,integer)','execute'), has_table_privilege('authenticated','net.http_request_queue','select');` en hetzelfde voor `anon` | Zes keer `false`. Is één `true`, dan heeft de event-trigger na 0345 opnieuw rechten uitgedeeld. Dat is een bevinding: niet doorgaan, melden. |
+| 7 | Na de eerste :00 en :30, **alleen lezend**: `select job, request_id, aangevraagd_op, status_code, geslaagd, fout from public.uurjob_aanroepen order by aangevraagd_op desc limit 4;` | Per job een rij. `geslaagd = true` zodra het antwoord is overgenomen. Staat hij nog op `null`, dan is het antwoord er nog niet uit `net._http_response` uit gehaald: dat gebeurt bij de volgende aanroep of in stap 10. ⚠️ **Gebruik hier niet `uurjob_hartslag()`.** Die roept `oogst_uurjob_antwoorden()` aan, en die doet een `update` (antwoorden overnemen, en wat na 6 u nog open staat op mislukt zetten) en een `delete` (rijen ouder dan 30 dagen). Dat is onschadelijk, maar het is geen meting. De hartslag zelf leest `uurjobs.yml` in stap 10. |
 | 8 | **De eerste meting van aanname 1:** `select id, status_code, left(content, 120), error_msg from net._http_response order by created desc limit 4;` naast `function_edge_logs` voor dezelfde minuut | Status 200 met `"ok":true`, en in de logs geen `shutdown` vóór het antwoord. Een rollover van ~120 s past ruim in de timeout van 240 s. |
 | 9 | `select status, return_message from cron.job_run_details order by start_time desc limit 4;` | `succeeded`. Een `failed` met "Vault-geheim ontbreekt" betekent dat stap 4 niet klopt. |
 | 10 | De volgende run van `uurjobs.yml` (of `workflow_dispatch`) | Groen, met de regels `pg_cron/notificaties` en `pg_cron/rollover`. ⚠️ De frequentiegrens (≥ 20 per 24 u) haalt hij pas 20 uur na stap 5. Tot dan is hij **terecht rood**. |
+| 11 | **Pas als stap 10 groen is**, in een eigen PR: de reservenetten op `*/6` zetten. In `.github/workflows/rollover.yml` wordt de cron `'0 */6 * * *'` en in `notificaties.yml` `'30 */6 * * *'`, met de tijdelijke kop weg. In `tests/scripts/uurjobs-controle.test.ts` komen ze dan onder `reservejobsUit` (72 u) in plaats van `uurjobsUit`. | `uurjobs:controle` groen: `pg_cron` ≥ 20 per 24 u, de twee workflows als reservejob. ⚠️ Niet eerder: zonder `pg_cron` kreeg op `*/6` bijna niemand zijn herinnering, want die gaat alleen in het exacte lokale uur (`regels.ts`). |
 
-**Rollback:** de `ROLLBACK-PAD`-kop van 0344. In het kort: `cron.unschedule` voor
+**Rollback:** de `ROLLBACK-PAD`-kop van 0345. In het kort: `cron.unschedule` voor
 beide jobs, en de drie functies, `uurjob_aanroepen` en `uurjob_slot` laten vallen.
 De extensies blijven staan. Daarna de drie Vault-geheimen en `CRON_SECRET`
 weghalen. Het reservenet van GitHub draait door, maar haalt dan weer het ritme

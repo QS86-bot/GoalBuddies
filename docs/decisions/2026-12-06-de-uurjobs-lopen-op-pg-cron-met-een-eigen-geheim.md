@@ -28,7 +28,7 @@
 | B1. `pg_cron` + `pg_net` met de service-role-key in Vault | afgewezen: de volledige sleutel komt in de database |
 | **B2. `pg_cron` + `pg_net` met een eigen, smal cron-geheim** | **gekozen** |
 | C. een externe pinger | afgewezen: een geheim bij een derde partij |
-| **D. GitHub blijft als reservenet, elke zes uur** | **gekozen**, samen met B2 |
+| **D. GitHub blijft als reservenet, elke zes uur** | **gekozen**, samen met B2. ⚠️ Pas na de uitrol: tot stap 11 van `docs/DEPLOY.md` §2.10 blijven de workflows elk uur draaien (zie §8) |
 
 Dit draait het besluit van 19-08-2026 om (de functie vanuit GitHub aanroepen), maar niet de reden ervan. Die reden was CLAUDE.md beveiligingsregel 4: de service-role-key hoort niet in de database. Die blijft eruit.
 
@@ -96,3 +96,11 @@ Dit draait het besluit van 19-08-2026 om (de functie vanuit GitHub aanroepen), m
 - De hartslag van `pg_cron` wordt rood terwijl het geheim en de sleutel er staan. Dan klopt aanname 1, 3 of 5 niet.
 - De repo wordt privé (QS8-126). Het reservenet kost dan 4 × 30 × 2 = 240 runs per maand per workflow, tegen 1.440 bij elk uur.
 - `koppelen` gaat op de planning (§6).
+
+## 8. Correctie: het reservenet gaat pas na de uitrol naar zes uur
+
+📏 **B19 mat op 06-12-2026, na de merge van #858**, dat de workflows op `*/6` stonden terwijl 0345 nog niet op productie stond. `pg_cron` draaide dus niet. De herinnering gaat alleen in het exacte lokale uur van de gebruiker (`regels.ts`), dus in dat venster kreeg bijna niemand er een, en de rollover liep hooguit vier keer per dag.
+
+Orchestrator B besloot conservatief: de workflows gaan terug op elk uur, op de minuten van vóór #858, en `*/6` wordt een eigen stap na de uitrol (stap 11 van §2.10, in een eigen PR). `uurjobs:controle` accepteert beide standen: elk uur als uurjob (12 u), `*/6` als reservejob (72 u).
+
+**De les:** een wijziging die twee helften heeft, waarvan de ene pas bij een uitrol werkt (de migratie) en de andere direct bij de merge (een workflow), mag de tweede helft niet laten landen vóór de eerste. Hier had dat in de PR moeten staan.
