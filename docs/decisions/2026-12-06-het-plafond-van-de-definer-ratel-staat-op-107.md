@@ -2,7 +2,7 @@
 
 **Datum:** 06-12-2026
 **Issue:** QS8-181 (vervolg op PR #794, opdracht van Orchestrator B)
-**Status:** gebouwd; wacht op bevestiging van het plafond door Quinten. `adviseur:controle` zelf is niet gedraaid (vraagt een token)
+**Status:** gebouwd; plafond 107 besloten door Quinten op 06-12-2026 (reactie op QS8-181, via Orchestrator B). `adviseur:controle` zelf is niet gedraaid (vraagt een token)
 **Raakt:** `scripts/adviseur-controle.mjs`, `tests/scripts/adviseur-controle.test.ts`
 **Vorige stand:** `docs/decisions/2026-11-22-het-plafond-van-de-definer-ratel-staat-op-105.md`
 
