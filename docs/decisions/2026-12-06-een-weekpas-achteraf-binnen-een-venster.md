@@ -32,7 +32,7 @@ Voorgelegd met mock-ups door bouwsessie B6, via Orchestrator B.
 | 5 | Vensters met terugwerkende kracht? | **Nee.** | Orchestrator B |
 | 8 | Een doel in een teamgroep? | **Mag**, met een test dat de teamgroep niets ziet. | Orchestrator B |
 | 9 | Een weekdoel dat nog op goedkeuring wacht? | **Weigeren** (`keuring_loopt`). | Orchestrator B |
-| — | Splitsing | **Twee issues en twee PR's**: QS8-756 is de database, de UI is een vervolgissue. | Orchestrator B |
+| — | Splitsing | **Twee issues en twee PR's**: QS8-756 is de database, de UI is QS8-827. | Orchestrator B |
 
 ## De vorm, en waarom
 
@@ -108,7 +108,7 @@ Grants: `revoke … from public, anon, authenticated` en `grant execute … to a
 
 ## Wat nog moet
 
-- **De UI**, als vervolgissue op een eigen tak: het aanbod in `Weekpas.tsx` op Vandaag, de
+- **De UI**, als vervolgissue QS8-827 op een eigen tak: het aanbod in `Weekpas.tsx` op Vandaag, de
   bevestigingsdialoog, de verwijzing naar de adempauze achteraf, en de teksten in nl en en
   (AC 7). Mock-ups: `docs/research/qs8-756-mockups/`.
 - **De meting herhalen** zodra er tientallen gebruikers een volle week gespeeld hebben.

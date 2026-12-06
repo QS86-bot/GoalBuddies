@@ -346,9 +346,9 @@ export const WACHT_OP_EEN_BESLUIT = {
     '**Vraag:** krijgt hij daar een aanroeper? Zo ja, dan gaat deze rij weg zodra die er is; ' +
     'zo nee, dan hoort de RPC weg.',
   // ⚠️ `zet_weekpas_achteraf_in()` (0344, QS8-756) landt vóór zijn scherm: Orchestrator B knipte het issue
-  //    in een databasedeel en een UI-vervolgissue (06-12-2026). Het weekpasblok op Vandaag roept hem aan.
+  //    in een databasedeel en een UI-vervolgissue, QS8-827 (06-12-2026). Het weekpasblok op Vandaag roept hem aan.
   zet_weekpas_achteraf_in:
-    'Schrijfpad van de weekpas achteraf (0344, QS8-756). Het scherm is het UI-vervolgissue van QS8-756 (weekpasblok op Vandaag). ' +
+    'Schrijfpad van de weekpas achteraf (0344, QS8-756). Het scherm is QS8-827 (weekpasblok op Vandaag). ' +
     '**Vraag:** krijgt hij daar een aanroeper? Zo ja, dan gaat deze rij weg zodra die er is; ' +
     'zo nee, dan hoort de RPC weg.',
 };
