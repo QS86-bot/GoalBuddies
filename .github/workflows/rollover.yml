@@ -21,7 +21,16 @@ on:
     #    een rollover die al had moeten draaien. De functie is idempotent
     #    (acceptatiecriterium van QS8-49), dus vaker draaien kost niets behalve
     #    een paar seconden rekentijd.
-    - cron: '0 * * * *'
+    #
+    # ⚠️⚠️ **Sinds QS8-835 is dit het reservenet en niet meer de planner.** Elk uur
+    #    roept `pg_cron` deze functie aan (migratie 0345, `uurjob-rollover`), met een
+    #    eigen cron-geheim. 📏 GitHub haalde op 06-12-2026 nog ~14 runs per week
+    #    van de ~168, met gaten tot 26,5 uur, en de minuut maakte niet uit. Elke
+    #    zes uur is genoeg om een stille `pg_cron` op te vangen, en kost bij een
+    #    privérepo (QS8-126) een zesde van de minuten. De functie is idempotent,
+    #    dus dubbel draaien is veilig. Besluit van Quinten, 06-12-2026 (B2 + D);
+    #    uitleg in `docs/decisions/2026-12-06-de-uurjobs-lopen-op-pg-cron-met-een-eigen-geheim.md`.
+    - cron: '0 */6 * * *'
     #
     # ⚠️ **Elk uur is wat hij vraagt en niet wat GitHub levert.** `schedule:` is
     #    best-effort. 📏 Gemeten op 05-10-2026 over zeven dagen: 31 runs in
