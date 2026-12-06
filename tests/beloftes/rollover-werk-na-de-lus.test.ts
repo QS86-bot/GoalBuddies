@@ -127,8 +127,20 @@ function legeQuery(tabel: string) {
   return q;
 }
 
+/**
+ * Het slot van QS8-835 (`neem_uurjob_slot`, 0345). Standaard vrij; de toets
+ * *een tweede run tegelijk doet niets* zet het dicht.
+ */
+let slotVrij = true;
+/** Een fout van de slot-RPC (QS8-842); `null` is geen fout. */
+let slotFout: { code: string; message: string } | null = null;
+/** De slot-RPC antwoordt nooit (QS8-842, L1). */
+let slotHangt = false;
+
 async function rpc(naam: string, args: Record<string, unknown>) {
   db.rpcs.push(naam);
+  if (naam === 'neem_uurjob_slot' && slotHangt) return new Promise<never>(() => {});
+  if (naam === 'neem_uurjob_slot') return slotFout ? { data: null, error: slotFout } : { data: slotVrij, error: null };
   if (naam === 'maak_straffen_verschuldigd') {
     db.verwerkteProfielen.push(String(args.p_owner_id));
     db.tegelijk += 1;
@@ -200,6 +212,9 @@ beforeEach(() => {
   vi.resetModules();
   vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
   vi.setSystemTime(new Date('2026-11-17T04:00:00Z'));
+  slotVrij = true;
+  slotFout = null;
+  slotHangt = false;
   Object.assign(db, {
     profielen: [], rpcs: [], verwerkteProfielen: [], tegelijk: 0, hoogste: 0,
     klokNaDeLus: Number.NaN, start: 0, verzoekMs: 150,
@@ -263,5 +278,42 @@ describe('de rollover op de naad tussen de profielenlus en het werk erna', () =>
     //    snelheid van de runner (daar gaf een CI-run 4 in plaats van 8, 17-11-2026).
     expect(db.hoogste).toBeLessThanOrEqual(8);
     expect(db.hoogste).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('het slot van QS8-835: een tweede run tegelijk doet niets', () => {
+  it('antwoordt ok zonder één profiel of één stap na de lus te raken als het slot bezet is', async () => {
+    slotVrij = false;
+    const { status, body } = await draai(50);
+    expect(status).toBe(200);
+    expect(body).toEqual({ ok: true, overgeslagen: 'loopt_al' });
+    expect(db.rpcs).toEqual(['neem_uurjob_slot']);
+    expect(db.verwerkteProfielen).toEqual([]);
+  });
+
+  // ⚠️ QS8-842: een hapering van de slot-RPC is geen vrij slot.
+  it('draait niet bij een fout van de slot-RPC, en antwoordt 503 (QS8-842)', async () => {
+    slotFout = { code: '57014', message: 'canceling statement due to statement timeout' };
+    const { status, body } = await draai(50);
+    expect(status).toBe(503);
+    expect(body).toEqual({ ok: false, error: 'slot_fout' });
+    expect(db.rpcs).toEqual(['neem_uurjob_slot']);
+    expect(db.verwerkteProfielen).toEqual([]);
+  });
+
+  it('draait niet als de slot-RPC niet antwoordt, en geeft na de termijn een 503 (QS8-842, L1)', async () => {
+    slotHangt = true;
+    const { status, body } = await draai(50);
+    expect(status).toBe(503);
+    expect(body).toEqual({ ok: false, error: 'slot_fout' });
+    expect(db.verwerkteProfielen).toEqual([]);
+  });
+
+  it('draait zonder slot als de RPC nog niet bestaat (vóór 0345)', async () => {
+    slotFout = { code: 'PGRST202', message: 'Could not find the function public.neem_uurjob_slot(p_job) in the schema cache' };
+    const { status, body } = await draai(50);
+    expect(status).toBe(200);
+    expect(body.ok).toBe(true);
+    for (const stap of NA_DE_LUS) expect(db.rpcs).toContain(stap);
   });
 });
