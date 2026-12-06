@@ -762,3 +762,51 @@ describe('de alarmen van de opruiming — QS8-690, tweede batch-review', () => {
     expect(wereld.alarmen).not.toContain('[weggelaten]');
   });
 });
+
+/**
+ * QS8-124 — de run zegt elke keer of web push kán, ook zonder één abonnement.
+ *
+ * ⚠️ **De belofte: met nul `push_tokens` is de stand van de VAPID-secrets toch
+ *    af te lezen.** Tot dit issue kwam er pas een logregel als een echt
+ *    abonnement een melding kreeg, en dan was een fout in de secrets het eerste
+ *    dat de gebruiker merkte. Het veld staat in het publieke runlog van
+ *    `notificaties.yml`, dus: een stand, nooit een waarde.
+ *
+ * ⚠️ IJking (06-12-2026, één mutatie per grendel): `webpush` uit het antwoord
+ *    gehaald → de eerste drie rood, "meldt niets" groen (die gaat over de log);
+ *    `vapidUitOmgeving()` vervangen door `null` → "aan" en "onbruikbaar" rood.
+ */
+describe('de stand van web push in het antwoord — QS8-124', () => {
+  it('zegt ontbreekt zonder secrets, ook zonder één token', async () => {
+    zetKlaar(3, 1);
+    const { bodies } = await draai();
+    expect(bodies[0]?.webpush).toBe('ontbreekt');
+  });
+
+  it('zegt aan met een paar dat bij elkaar hoort, zonder web-abonnement', async () => {
+    zetKlaar(3, 1);
+    const paar = await genereerVapidSleutelpaar();
+    wereld.omgeving = {
+      EXPO_PUBLIC_VAPID_PUBLIC_KEY: paar.publiek,
+      VAPID_PRIVATE_KEY: paar.prive,
+      VAPID_SUBJECT: 'mailto:test@example.com',
+    };
+    const { bodies } = await draai();
+    expect(bodies[0]?.webpush).toBe('aan');
+  });
+
+  it('zegt onbruikbaar bij een kapotte privésleutel, en geeft geen waarde terug', async () => {
+    await zetWebKlaar([P256DH]);
+    wereld.omgeving.VAPID_PRIVATE_KEY = 'onzin';
+    const { bodies } = await draai();
+    expect(bodies[0]?.webpush).toBe('onbruikbaar');
+    expect(JSON.stringify(bodies[0])).not.toContain(wereld.omgeving.EXPO_PUBLIC_VAPID_PUBLIC_KEY ?? '');
+  });
+
+  it('meldt niets als er geen sleutels staan: dat is de stand, geen storing', async () => {
+    zetKlaar(1, 1);
+    const fout = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    await draai();
+    expect(fout.mock.calls.flat().join(' ')).not.toContain('VAPID-sleutels onbruikbaar');
+  });
+});

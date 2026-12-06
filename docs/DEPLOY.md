@@ -1292,6 +1292,22 @@ Zet ze met `npx supabase secrets set` op het project, niet in de repo. Ontbreken
 ze, dan gaan native meldingen gewoon door en worden web-abonnementen overgeslagen
 met een regel in het log — geen storing, wel stilte.
 
+**Of ze goed staan, zegt elke run zelf, ook zonder één abonnement** (QS8-124).
+Het antwoord van `notificaties` (in het runlog van `notificaties.yml`) draagt
+`webpush`:
+
+| waarde | betekent |
+|---|---|
+| `aan` | het paar ondertekent wat de publieke sleutel belooft |
+| `ontbreekt` | een van de drie secrets is leeg |
+| `onbruikbaar` | ze staan er, maar een pushdienst zou de handtekening weigeren; ook een regel `VAPID-sleutels onbruikbaar` in de functielogs |
+
+⚠️ **Dit vangt wat `npm run vapid:controle` in de secrets niet kan zien.** 📏 In
+Deno 2.1.4, de runtime van productie, wordt een `VAPID_PRIVATE_KEY` die niet bij
+de publieke sleutel hoort **niet** geweigerd (gemeten 06-12-2026, QS8-690). Node
+weigert hem wel, en `vapid:controle` draait in Node op `.env`. Zonder deze stand
+blijkt een half omgezet paar pas als 403 van de pushdienst, bij een echte gebruiker.
+
 **Het paar maak je met `npm run vapid:genereer`** (`scripts/vapid-genereer.mjs`).
 
 ⚠️ **Tot 26-08-2026 stond hier een instructie die je niet kon uitvoeren:** "eenmalig
