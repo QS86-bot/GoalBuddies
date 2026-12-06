@@ -115,7 +115,7 @@ Orchestrator B besloot conservatief: de workflows gaan terug op elk uur, op de m
 
 ## 9. Het slot is ook een uurvenster — QS8-846, migratie 0349
 
-**De vraag.** Het slot van §3.4 was een huur van 300 s die nooit werd vrijgegeven (security-review QS8-842, K1). Het hield runs uit elkaar die tegelijk liepen, niet een tweede run kort daarna in hetzelfde uur: het reservenet na `pg_cron`, of wie het geheim heeft, elke 301 s. Of de stappen dat verdragen, was niet nagelopen.
+**De vraag.** Het slot van §3.4 was een huur van 300 s die nooit werd vrijgegeven (security-review QS8-842, K1). ⚠️ **De kop van 0345 (§5b) zegt *"Dit slot maakt de vraag overbodig"*, en dat is achterhaald.** Het slot van 0345 hield alleen gelijktijdige runs tegen. Het gat dat die zin wegredeneert, dicht 0349. 0345 blijft ongewijzigd: hij is af en gaat zo uit. Het hield runs uit elkaar die tegelijk liepen, niet een tweede run kort daarna in hetzelfde uur: het reservenet na `pg_cron`, of wie het geheim heeft, elke 301 s. Of de stappen dat verdragen, was niet nagelopen.
 
 **Twee opties, en de keuze.**
 

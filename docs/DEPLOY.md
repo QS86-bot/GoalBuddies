@@ -967,7 +967,7 @@ niet. De functie draait dan zonder slot en meldt `rollover_slot_onbekend` of
 hartslag telt een mislukte run. Er is niets om om te zetten; de functie leest het
 verschil uit de fout.
 
-**Het uurvenster (QS8-846, migratie 0349).** Na 0345, en **vóór** de deploy van
+**Het uurvenster (QS8-846, migratie 0349).** ⚠️ De kop van 0345 (§5b) zegt dat zijn slot de vraag naar dubbel draaien "overbodig" maakt. Dat is achterhaald: dat slot hield alleen gelijktijdige runs tegen, en 0349 dicht het gat van een tweede run in hetzelfde uur. 0345 gaat ongewijzigd uit. Na 0345, en **vóór** de deploy van
 `rollover` en `notificaties` met `sluitVenster()`:
 
 1. `pg_dump` vooraf, zoals bij elke migratie.
