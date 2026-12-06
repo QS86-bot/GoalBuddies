@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
+import { metSchuineStrepen } from '../../scripts/paden.mjs';
+
 import { zonderCommentaar } from './roept-aan';
 
 /**
@@ -113,7 +115,8 @@ describe('xpVerwijzingen', () => {
 describe('XP en niveau staan alleen op hun eigen plek', () => {
   it('geen enkel ander bestand in app/ en src/ verwijst ernaar', () => {
     const fouten = [...bronbestanden('app'), ...bronbestanden('src')]
-      .map((pad) => relative(WORTEL, pad))
+      // ⚠️ `relative()` geeft op Windows backslashes; MAG_XP_LEZEN is met `/` geschreven (QS8-822).
+      .map((pad) => metSchuineStrepen(relative(WORTEL, pad)))
       .filter((pad) => !MAG_XP_LEZEN.some((ok) => pad === ok || pad.startsWith(ok)))
       .filter((pad) => xpVerwijzingen(readFileSync(join(WORTEL, pad), 'utf8')).length > 0);
     expect(fouten).toEqual([]);
