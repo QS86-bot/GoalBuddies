@@ -275,7 +275,7 @@ function useLosseBlokken(userId: string | null, tijd: Tijd, ronde: number) {
    *    dan verdwijnt alleen het aanbod. Het herlaadt met `ronde`, dus na het inzetten is het aanbod weg.
    */
   const vensters = useAsyncMetTerugval(
-    userId ? () => fetchWeekpasVensters(userId) : null,
+    userId ? () => fetchWeekpasVensters() : null,
     GEEN_VENSTERS,
     [userId, ronde],
   );

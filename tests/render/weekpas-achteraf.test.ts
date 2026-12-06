@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { createElement } from 'react';
+import { freezeNow, unfreezeNow } from '@/shared/time';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
 import { t } from '@/shared/i18n';
@@ -24,17 +25,11 @@ const mocks = vi.hoisted(() => ({
   vensterLezing: undefined as unknown as Mock<() => unknown>,
 }));
 
-vi.mock('@/lib/supabase', () => {
-  const keten = {
-    select: () => keten,
-    eq: () => keten,
-    is: () => keten,
-    gt: () => keten,
-    order: () => keten,
-    limit: () => mocks.vensterLezing(),
-  };
-  return { supabase: () => ({ rpc: (...a: unknown[]) => mocks.rpc(...a), from: () => keten }) };
-});
+vi.mock('@/lib/supabase', () => ({
+  supabase: () => ({
+    rpc: (naam: string, ...a: unknown[]) => (naam === 'open_weekpasvensters' ? mocks.vensterLezing() : mocks.rpc(naam, ...a)),
+  }),
+}));
 vi.mock('@/lib/observability', () => ({ reportError: vi.fn() }));
 
 const STAND = { voorraad: 1, maximum: 2, voltooideCycli: 6, totVolgende: 4, laatstVerbruikt: null as string | null };
@@ -75,6 +70,7 @@ async function toon(opties: {
 }
 
 beforeEach(() => {
+  freezeNow(new Date('2026-12-06T12:00:00Z'));
   mocks.rpc = vi.fn().mockResolvedValue({ data: { ok: true }, error: null });
   mocks.vensterLezing = vi.fn().mockResolvedValue({ data: [], error: null });
   acties.onKlaar.mockReset();
@@ -82,6 +78,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  unfreezeNow();
   ruimAllesOp();
 });
 
@@ -91,8 +88,12 @@ describe('het aanbod in het weekpasblok', () => {
 
     expect(scherm.knoppen()).toContain(t('weekpas.achteraf_knop'));
     expect(scherm.tekst()).toContain(t('weekpas.achteraf_reeks_meer', { n: 5 }));
-    expect(scherm.tekst()).toContain(t('weekpas.achteraf_punt_eraf'));
-    expect(scherm.tekst()).toMatch(/Kan tot .*2026/);
+    expect(scherm.tekst()).toContain(t('weekpas.achteraf_twee_routes'));
+    expect(scherm.knoppen().indexOf(t('weekpas.achteraf_adempauze_knop'))).toBeGreaterThanOrEqual(0);
+    expect(scherm.knoppen().indexOf(t('weekpas.achteraf_adempauze_knop'))).toBeLessThan(
+      scherm.knoppen().indexOf(t('weekpas.achteraf_knop')),
+    );
+    expect(scherm.tekst()).toMatch(/Dit kan nog tot .*2026/);
   });
 
   it('verschijnt niet zonder venster, zonder pas, of als die week al door een pas gered is', async () => {
@@ -148,15 +149,66 @@ describe('het aanbod in het weekpasblok', () => {
     });
   });
 
-  it('toont de eigen tekst van de weigering en laadt niet opnieuw', async () => {
-    mocks.rpc.mockResolvedValue({ data: { ok: false, reason: 'geen_weekpas' }, error: null });
+  it.each([
+    ['geen_weekpas', 'weekpas.achteraf_geen_weekpas'],
+    ['buiten_venster', 'weekpas.achteraf_buiten_venster'],
+    ['weekbelofte_op_deze_week', 'weekpas.achteraf_weekbelofte'],
+    ['keuring_loopt', 'weekpas.achteraf_keuring_loopt'],
+    ['al_beschermd', 'weekpas.achteraf_week_al_gedekt'],
+    ['niet_gemist', 'weekpas.achteraf_niet_gemist'],
+    ['not_owner', 'doel.niet_van_jou'],
+  ] as const)('definitieve weigering %s: knop en bevestiging weg, neutrale tekst, en het scherm laadt opnieuw', async (reden, sleutel) => {
+    mocks.rpc.mockResolvedValue({ data: { ok: false, reason: reden }, error: null });
     const scherm = await toon({ standen: new Map([['g-1', doelStand('g-1')]]) });
 
     await scherm.klik(t('weekpas.achteraf_knop'));
     await scherm.klik(t('weekpas.achteraf_bevestig_knop'));
 
-    expect(scherm.tekst()).toContain(t('weekpas.achteraf_geen_weekpas'));
+    expect(scherm.tekst()).toContain(t(sleutel));
+    expect(scherm.knoppen()).not.toContain(t('weekpas.achteraf_knop'));
+    expect(scherm.knoppen()).not.toContain(t('weekpas.achteraf_bevestig_knop'));
+    expect(scherm.tekst()).not.toContain(t('weekpas.achteraf_bevestig_titel'));
+    expect(acties.onKlaar).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['een serverfout', { data: null, error: { code: '57014', message: 'timeout' } }],
+    ['niet ingelogd', { data: { ok: false, reason: 'not_signed_in' }, error: null }],
+  ])('bij %s blijft de bevestiging staan, met de fout, en laadt het scherm niet opnieuw', async (_naam, antwoord) => {
+    mocks.rpc.mockResolvedValue(antwoord);
+    const scherm = await toon({ standen: new Map([['g-1', doelStand('g-1')]]) });
+
+    await scherm.klik(t('weekpas.achteraf_knop'));
+    await scherm.klik(t('weekpas.achteraf_bevestig_knop'));
+
+    expect(scherm.tekst()).toContain(t('weekpas.achteraf_bevestig_titel'));
+    expect(scherm.knoppen()).toContain(t('weekpas.achteraf_bevestig_knop'));
     expect(acties.onKlaar).not.toHaveBeenCalled();
+  });
+
+  it('zet "je groep ziet hier niets van" in de bevestiging zelf', async () => {
+    const scherm = await toon({ standen: new Map([['g-1', doelStand('g-1')]]) });
+
+    expect(scherm.tekst()).not.toContain(t('weekpas.achteraf_groep_ziet_niets'));
+    await scherm.klik(t('weekpas.achteraf_knop'));
+    expect(scherm.tekst()).toContain(t('weekpas.achteraf_groep_ziet_niets'));
+  });
+
+  it('toont geen aanbod bij reeks 0', async () => {
+    const scherm = await toon({ standen: new Map([['g-1', doelStand('g-1', {}, 0)]]) });
+
+    expect(scherm.knoppen()).not.toContain(t('weekpas.achteraf_knop'));
+    expect(scherm.tekst()).not.toContain(t('weekpas.achteraf_adempauze_knop'));
+  });
+
+  it('toont geen aanbod als het venster al voorbij is', async () => {
+    const scherm = await toon({
+      standen: new Map([['g-1', doelStand('g-1')]]),
+      vensters: new Map([['g-1', { cycleStart: '2026-11-30', tot: '2026-12-06T11:59:59.000Z' }]]),
+    });
+
+    expect(scherm.knoppen()).not.toContain(t('weekpas.achteraf_knop'));
+    expect(scherm.tekst()).toContain('Hardlopen');
   });
 
   it('annuleren roept geen RPC aan en brengt het aanbod terug', async () => {
@@ -181,10 +233,10 @@ describe('het aanbod in het weekpasblok', () => {
 
 describe('de lezing van de vensters', () => {
   it('geeft bij een storing een lege lijst, en de rest van het blok rendert gewoon', async () => {
-    mocks.vensterLezing.mockResolvedValue({ data: null, error: { code: '42P01', message: 'relation does not exist' } });
+    mocks.vensterLezing.mockResolvedValue({ data: null, error: { code: '42883', message: 'function does not exist' } });
     const { fetchWeekpasVensters } = await import('@/modules/goals');
 
-    const vensters = await fetchWeekpasVensters('u-1');
+    const vensters = await fetchWeekpasVensters();
     expect(vensters.size).toBe(0);
 
     const scherm = await toon({ standen: new Map([['g-1', doelStand('g-1')]]), vensters });
@@ -202,7 +254,7 @@ describe('de lezing van de vensters', () => {
     });
     const { fetchWeekpasVensters } = await import('@/modules/goals');
 
-    const vensters = await fetchWeekpasVensters('u-1');
+    const vensters = await fetchWeekpasVensters();
     expect(vensters.get('g-1')?.cycleStart).toBe('2026-11-30');
   });
 });

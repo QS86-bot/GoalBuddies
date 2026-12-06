@@ -23,12 +23,14 @@ vi.mock('../../src/lib/observability', () => ({ reportError: vi.fn() }));
  *
  * IJKING (met de hand, 06-12-2026): de regel van `geen_weekpas` uit `weekpasAchterafMeldingen()` halen liet 'kent elke
  * reden' én de schermtoets `tests/render/weekpas-achteraf.test.ts` ('toont de eigen tekst van de weigering') omvallen.
- * De taalcontrole en een reden toevoegen aan de SQL zijn niet met de hand gebroken.
+ * 
  */
 const MIGRATIES = fileURLToPath(new URL('../../supabase/migrations/', import.meta.url));
 
 export function redenenIn(sql: string): readonly string[] {
-  return [...new Set([...sql.matchAll(/'reason',\s*'([a-z_]+)'/g)].map((m) => m[1] ?? ''))].sort();
+  const alsReason = [...sql.matchAll(/'reason',\s*'([a-z_]+)'/g)].map((m) => m[1] ?? '');
+  const alsReturn = [...sql.matchAll(/\breturn\s+'([a-z_]+)'\s*;/g)].map((m) => m[1] ?? '');
+  return [...new Set([...alsReason, ...alsReturn])].sort();
 }
 
 /** Het lichaam van de laatste definitie van een functie, tot de afsluiter van die migratie. */
@@ -48,6 +50,12 @@ export function laatsteDefinitie(
   return null;
 }
 
+describe('redenenIn', () => {
+  it('leest zowel `reason` als `return` en dubbelen één keer', () => {
+    expect(redenenIn("jsonb_build_object('ok', false, 'reason', 'a'); return 'b'; return 'b';")).toEqual(['a', 'b']);
+  });
+});
+
 describe('laatsteDefinitie', () => {
   it('neemt de hoogste migratie, en knipt bij `$$;` én `$function$;`', () => {
     const uit = laatsteDefinitie(
@@ -62,19 +70,26 @@ describe('laatsteDefinitie', () => {
   });
 });
 
-describe('de weigerredenen van zet_weekpas_achteraf_in', () => {
+describe('de weigerredenen van zet_weekpas_achteraf_in en weekpas_achteraf_belet', () => {
   const bestanden = readdirSync(MIGRATIES)
     .filter((n) => n.endsWith('.sql'))
     .map((naam) => ({ naam, sql: readFileSync(join(MIGRATIES, naam), 'utf8') }));
-  const lichaam = laatsteDefinitie(bestanden, 'zet_weekpas_achteraf_in');
+  const zet = laatsteDefinitie(bestanden, 'zet_weekpas_achteraf_in');
+  const belet = laatsteDefinitie(bestanden, 'weekpas_achteraf_belet');
+  const redenen = [...new Set([...redenenIn(zet ?? ''), ...redenenIn(belet ?? '')])].sort();
 
-  it('vindt de functie in de migraties', () => {
-    expect(lichaam).not.toBeNull();
-    expect(redenenIn(lichaam ?? '')).toContain('geen_weekpas');
+  it('vindt beide functies in de migraties, en de toetsen staan in `weekpas_achteraf_belet`', () => {
+    expect(zet).not.toBeNull();
+    expect(belet).not.toBeNull();
+    expect(redenenIn(zet ?? '')).toContain('geen_weekpas');
+    expect(redenenIn(belet ?? '')).toEqual(
+      expect.arrayContaining(['buiten_venster', 'weekbelofte_op_deze_week', 'keuring_loopt', 'al_beschermd', 'niet_gemist']),
+    );
   });
 
   it('kent elke reden als tekst, en niets wat de database nooit geeft', () => {
-    expect(Object.keys(weekpasAchterafMeldingen()).sort()).toEqual(redenenIn(lichaam ?? ''));
+    // `weekpas.achteraf_niet_ingelogd` hoort bij `not_signed_in`, dat de RPC zelf geeft.
+    expect(Object.keys(weekpasAchterafMeldingen()).sort()).toEqual(redenen);
   });
 
   it('heeft elke tekst in beide talen, en geen tekst valt terug op zijn sleutel', () => {

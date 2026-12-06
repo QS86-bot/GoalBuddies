@@ -71,11 +71,11 @@ interface AanbodHulp {
 /**
  * Het aanbod om een weekpas achteraf in te zetten voor één doel — QS8-827.
  *
- * ⚠️ De drie voorwaarden staan in `weekpasAanbod()`; hier komt alleen bij wat het component nodig heeft. Geen
+ * ⚠️ De vier voorwaarden staan in `weekpasAanbod()`; hier komt alleen bij wat het component nodig heeft. Geen
  *    aanbod zonder tijdzone: het moment waarop het venster sluit zonder zone is een verkeerd uur.
  */
 function aanbodVoor(stand: DoelStand, hulp: AanbodHulp): WeekpasAanbod | null {
-  const venster = weekpasAanbod(stand.weekpas, hulp.vensters.get(stand.goalId));
+  const venster = weekpasAanbod(stand.weekpas, hulp.vensters.get(stand.goalId), stand.huidigeReeks);
   if (venster === null || hulp.tz === null) return null;
 
   return {
@@ -84,7 +84,7 @@ function aanbodVoor(stand: DoelStand, hulp: AanbodHulp): WeekpasAanbod | null {
     reeks: stand.huidigeReeks,
     zetIn: async () => {
       const uitkomst = await zetWeekpasAchterafIn(stand.goalId, venster.cycleStart);
-      return uitkomst.ok ? null : uitkomst.melding;
+      return uitkomst.ok ? null : { tekst: uitkomst.melding, definitief: uitkomst.definitief };
     },
     onKlaar: hulp.onKlaar,
     onOpenDoel: () => hulp.onOpenDoel(stand.goalId),

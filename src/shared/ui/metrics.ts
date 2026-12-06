@@ -425,8 +425,9 @@ export interface AchterafVenster {
 /**
  * Hoort het weekpasblok van dit doel het aanbod "achteraf inzetten" te tonen?
  *
- * Drie voorwaarden, alle drie nodig: er is een open venster, er is een pas om in te zetten, en die week is nog niet
- * door een pas gered. Het laatste voorkomt dat het aanbod na het inzetten nog even blijft staan tot het venster
+ * Vier voorwaarden, alle vier nodig: er is een open venster, er is een pas om in te zetten, die week is nog niet
+ * door een pas gered, en er is een reeks die de pas kan beschermen (bij reeks 0 beschermt een pas niets, dus geen
+ * aanbod). Het laatste voorkomt dat het aanbod na het inzetten nog even blijft staan tot het venster
  * verlopen is. Dit is de knop en niet de grens: de database toetst alles opnieuw.
  *
  * ⚠️ Vergelijkt kale datumstrings en rekent niets uit (correctheidsregel 7).
@@ -434,8 +435,10 @@ export interface AchterafVenster {
 export function weekpasAanbod(
   stand: WeekpasStand | null,
   venster: AchterafVenster | undefined,
+  reeks: number,
 ): AchterafVenster | null {
   if (stand === null || venster === undefined) return null;
+  if (reeks <= 0) return null;
   if (stand.voorraad < 1) return null;
   if (stand.laatstVerbruikt === venster.cycleStart) return null;
   return venster;
