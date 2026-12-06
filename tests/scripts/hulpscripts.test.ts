@@ -3,6 +3,8 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { metSchuineStrepen } from '../../scripts/paden.mjs';
+
 import { importsluiting, kopieeracties, lokaleImports } from './hulpscripts.js';
 
 /**
@@ -223,7 +225,8 @@ describe('geen enkel harnas kopieert zijn scripts nog zelf', () => {
   it('vindt geen kopieeractie uit scripts/ in de testboom', () => {
     const bevindingen = [];
     for (const pad of testbestanden(join(process.cwd(), 'tests'))) {
-      const kort = pad.slice(process.cwd().length + 1);
+      // ⚠️ `join()` geeft op Windows backslashes; ZONDER_SLUITING is met `/` geschreven (QS8-822).
+      const kort = metSchuineStrepen(pad.slice(process.cwd().length + 1));
       if (kort in ZONDER_SLUITING) continue;
       for (const aanroep of kopieeracties(readFileSync(pad, 'utf8'))) {
         bevindingen.push(`${kort}: ${aanroep}`);
@@ -244,7 +247,7 @@ describe('geen enkel harnas kopieert zijn scripts nog zelf', () => {
     const gevonden = new Set(
       testbestanden(join(process.cwd(), 'tests'))
         .filter((pad) => kopieeracties(readFileSync(pad, 'utf8')).length > 0)
-        .map((pad) => pad.slice(process.cwd().length + 1)),
+        .map((pad) => metSchuineStrepen(pad.slice(process.cwd().length + 1))),
     );
     const verweesd = Object.keys(ZONDER_SLUITING).filter((rij) => !gevonden.has(rij));
     expect(verweesd, 'haal de rij weg, of de scan ziet het bestand niet meer').toEqual([]);
