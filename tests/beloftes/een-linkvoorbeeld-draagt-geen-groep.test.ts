@@ -14,9 +14,12 @@
  *    is een eigen grendel met een eigen ijking (zie het commit-bericht).
  */
 import { readdirSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
+import { metSchuineStrepen } from '../../scripts/paden.mjs';
 import { zonderCommentaar } from '../../scripts/zonder-commentaar.mjs';
 import { en } from '../../src/shared/i18n/en';
 import { nl } from '../../src/shared/i18n/nl';
@@ -28,10 +31,17 @@ import {
 import { deelbaarBericht, uitnodigingsBericht } from '../../src/modules/buddies/samen';
 
 const APP = 'https://goalbuddies.q-projects.tech';
+const WORTEL = fileURLToPath(new URL('../..', import.meta.url));
+/**
+ * ⚠️ **Een pad met `/`, ook op Windows (QS8-822).** Hier stond
+ *    `parentPath.indexOf(`/${map}`)`: op Windows draagt `parentPath` backslashes, dan is die
+ *    index `-1` en wordt het pad absoluut — en matcht geen enkele `endsWith('src/…')` hieronder
+ *    nog, zodat de bestanden die uitgezonderd horen te zijn tóch gescand worden.
+ */
 function bronBestanden(map: string): string[] {
-  return readdirSync(new URL(`../../${map}`, import.meta.url), { recursive: true, withFileTypes: true })
+  return readdirSync(join(WORTEL, map), { recursive: true, withFileTypes: true })
     .filter((e) => e.isFile() && /\.(ts|tsx)$/.test(e.name))
-    .map((e) => `${e.parentPath.slice(e.parentPath.indexOf(`/${map}`) + 1)}/${e.name}`);
+    .map((e) => metSchuineStrepen(relative(WORTEL, join(e.parentPath, e.name))));
 }
 
 const lees = (pad: string) => readFileSync(new URL(`../../${pad}`, import.meta.url), 'utf8');

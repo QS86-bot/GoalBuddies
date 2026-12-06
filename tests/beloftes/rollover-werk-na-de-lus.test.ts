@@ -127,8 +127,15 @@ function legeQuery(tabel: string) {
   return q;
 }
 
+/**
+ * Het slot van QS8-835 (`neem_uurjob_slot`, 0345). Standaard vrij; de toets
+ * *een tweede run tegelijk doet niets* zet het dicht.
+ */
+let slotVrij = true;
+
 async function rpc(naam: string, args: Record<string, unknown>) {
   db.rpcs.push(naam);
+  if (naam === 'neem_uurjob_slot') return { data: slotVrij, error: null };
   if (naam === 'maak_straffen_verschuldigd') {
     db.verwerkteProfielen.push(String(args.p_owner_id));
     db.tegelijk += 1;
@@ -200,6 +207,7 @@ beforeEach(() => {
   vi.resetModules();
   vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
   vi.setSystemTime(new Date('2026-11-17T04:00:00Z'));
+  slotVrij = true;
   Object.assign(db, {
     profielen: [], rpcs: [], verwerkteProfielen: [], tegelijk: 0, hoogste: 0,
     klokNaDeLus: Number.NaN, start: 0, verzoekMs: 150,
@@ -263,5 +271,16 @@ describe('de rollover op de naad tussen de profielenlus en het werk erna', () =>
     //    snelheid van de runner (daar gaf een CI-run 4 in plaats van 8, 17-11-2026).
     expect(db.hoogste).toBeLessThanOrEqual(8);
     expect(db.hoogste).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('het slot van QS8-835: een tweede run tegelijk doet niets', () => {
+  it('antwoordt ok zonder één profiel of één stap na de lus te raken als het slot bezet is', async () => {
+    slotVrij = false;
+    const { status, body } = await draai(50);
+    expect(status).toBe(200);
+    expect(body).toEqual({ ok: true, overgeslagen: 'loopt_al' });
+    expect(db.rpcs).toEqual(['neem_uurjob_slot']);
+    expect(db.verwerkteProfielen).toEqual([]);
   });
 });
