@@ -5,9 +5,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   BEWAKER,
   BEWUST_NIET_GEPLAND,
+  GEEN_TOKEN,
+  GETOLEREERDE_VERTRAGING_NACHTJOB_UUR,
   GETOLEREERDE_VERTRAGING_UUR,
   beoordeelRuns,
+  bewaakteJobsUit,
+  haalRuns,
   hoofd,
+  nachtjobsUit,
   afwijkingsRegels,
   regelVoor,
   samenvoegen,
@@ -91,6 +96,72 @@ describe('uurjobsUit', () => {
   });
 });
 
+describe('nachtjobsUit — QS8-810', () => {
+  it('vindt precies de browsertest in de echte map', () => {
+    expect(nachtjobsUit(echteWorkflows())).toEqual(['browsertest.yml']);
+  });
+
+  it('laat een uurjob, een wekelijkse job en een uitgecommentarieerde cron met rust', () => {
+    const bestanden = {
+      'uur.yml': "on:\n  schedule:\n    - cron: '5 * * * *'\n",
+      'week.yml': "on:\n  schedule:\n    - cron: '17 3 * * 1'\n",
+      'maand.yml': "on:\n  schedule:\n    - cron: '17 3 1 * *'\n",
+      'uit.yml': "on:\n  workflow_dispatch:\n  # - cron: '17 3 * * *'\n",
+    };
+    expect(nachtjobsUit(bestanden)).toEqual([]);
+  });
+
+  it('vindt een tweede nachtjob vanzelf, ook met dubbele aanhalingstekens en een commentaar erachter', () => {
+    const bestanden = { 'nacht.yml': 'on:\n  schedule:\n    - cron: "23 5 * * *" # elke nacht\n' };
+    expect(nachtjobsUit(bestanden)).toEqual(['nacht.yml']);
+  });
+
+  it('bewaakt de bewaker niet, ook niet als hij dagelijks zou draaien', () => {
+    expect(nachtjobsUit({ [BEWAKER]: "on:\n  schedule:\n    - cron: '47 3 * * *'\n" })).toEqual([]);
+  });
+});
+
+describe('bewaakteJobsUit — elke job zijn eigen grens', () => {
+  it('geeft de uurjobs twaalf uur en de browsertest drie dagen, alleen op main', () => {
+    const jobs = bewaakteJobsUit(echteWorkflows());
+    const browser = jobs.find((j) => j.naam === 'browsertest.yml');
+    const rollover = jobs.find((j) => j.naam === 'rollover.yml');
+    expect(GETOLEREERDE_VERTRAGING_NACHTJOB_UUR).toBe(72);
+    expect(browser).toMatchObject({ drempelUur: 72, alleenMain: true, verwacht7d: 7 });
+    expect(rollover).toMatchObject({ drempelUur: GETOLEREERDE_VERTRAGING_UUR, alleenMain: false });
+    expect(jobs.map((j) => j.naam).sort()).toEqual(
+      ['advisories.yml', 'browsertest.yml', 'notificaties.yml', 'rollover.yml'],
+    );
+  });
+});
+
+describe('haalRuns — zonder token wordt er niet gevraagd', () => {
+  const runsAntwoord = (status: number, body: unknown) =>
+    vi.fn(async () => new Response(JSON.stringify(body), { status }));
+
+  it('werpt GEEN_TOKEN en roept de API niet aan als er geen token is', async () => {
+    const haalOp = runsAntwoord(200, { workflow_runs: [] });
+    await expect(haalRuns('browsertest.yml', 'zonder filter', {}, haalOp)).rejects.toThrow(GEEN_TOKEN);
+    expect(haalOp).not.toHaveBeenCalled();
+  });
+
+  it('stuurt GH_TOKEN mee als Bearer en geeft de runlijst terug', async () => {
+    const haalOp = runsAntwoord(200, { workflow_runs: [{ id: 1 }] });
+    const runs = await haalRuns('browsertest.yml', 'event=schedule', { GH_TOKEN: 'x' }, haalOp);
+    expect(runs).toEqual([{ id: 1 }]);
+    const [url, opties] = haalOp.mock.calls[0] as unknown as [string, { headers: Record<string, string> }];
+    expect(url).toContain('/workflows/browsertest.yml/runs?per_page=100&event=schedule');
+    expect(opties.headers.Authorization).toBe('Bearer x');
+  });
+
+  it('maakt van een afgewezen token een fout en geen lege lijst', async () => {
+    const haalOp = runsAntwoord(401, { message: 'Bad credentials' });
+    await expect(haalRuns('rollover.yml', 'zonder filter', { GITHUB_TOKEN: 'oud' }, haalOp)).rejects.toThrow(
+      'HTTP 401: Bad credentials',
+    );
+  });
+});
+
 describe('beoordeelRuns', () => {
   it('is ok bij een recente geslaagde run', () => {
     const b = beoordeelRuns([{ event: 'schedule', created_at: uurGeleden(3) }], NU);
@@ -159,17 +230,25 @@ describe('regelVoor', () => {
     expect(regel).toContain(`${GETOLEREERDE_VERTRAGING_UUR} u`);
   });
 
+  it('noemt het ritme van een nachtjob met zijn eigen verwachting', () => {
+    const b = beoordeelRuns([{ event: 'schedule', created_at: uurGeleden(80) }], NU, 72);
+    const regel = regelVoor('browsertest.yml', b, 72, 7);
+    expect(regel).toContain('getolereerd is 72 u');
+    expect(regel).toContain('~7 verwacht');
+  });
+
   it('zegt dat de job nooit gelopen heeft bij een lege lijst', () => {
     expect(regelVoor('x.yml', { oordeel: 'geen', leeftijdUur: null })).toContain('nooit gelopen');
   });
 });
 
 // ⚠️ Het id hangt van de argumenten af: dezelfde run in drie varianten is dezelfde run.
-const succes = (uren: number, event = 'schedule') => ({
+const succes = (uren: number, event = 'schedule', head_branch = 'main') => ({
   id: Math.round(uren * 100) * 10 + (event === 'schedule' ? 1 : 2),
   event,
   conclusion: 'success',
   created_at: uurGeleden(uren),
+  head_branch,
 });
 
 describe('samenvoegen — een run die bestaat is bewijs', () => {
@@ -269,7 +348,8 @@ describe('hoofd — de uitslag voor de echte workflows', () => {
   it('is groen als elke uurjob recent gelopen heeft', async () => {
     const code = await hoofd(echteWorkflows, vers, NU);
     expect(code).toBe(0);
-    expect(uit.join('\n')).toContain('3 uurjob(s) hebben binnen');
+    expect(uit.join('\n')).toContain('4 geplande job(s) hebben binnen hun grens');
+    expect(uit.join('\n')).toContain('browsertest.yml (72 u)');
     expect(fout).toEqual([]);
   });
 
@@ -318,6 +398,67 @@ describe('hoofd — de uitslag voor de echte workflows', () => {
     expect(code).toBe(0);
     expect(fout.join('\n')).toContain('niet op te halen');
     expect(fout.join('\n')).not.toContain('OVERGESLAGEN');
+  });
+
+  // QS8-810: de nachtelijke browsertest, met zijn eigen grens.
+  it('wordt rood als de browsertest langer dan drie dagen niet geslaagd is, en noemt hem', async () => {
+    const haal = async (naam: string) => (naam === 'browsertest.yml' ? [succes(73)] : [succes(2)]);
+    const code = await hoofd(echteWorkflows, haal, NU);
+    expect(code).toBe(1);
+    expect(fout.join('\n')).toContain('browsertest.yml');
+    expect(fout.join('\n')).toContain('getolereerd is 72 u');
+    expect(fout.join('\n')).not.toContain('rollover.yml');
+  });
+
+  it('blijft groen bij een browsertest van twee dagen oud: de uurgrens geldt niet voor hem', async () => {
+    const haal = async (naam: string) => (naam === 'browsertest.yml' ? [succes(48)] : [succes(2)]);
+    expect(await hoofd(echteWorkflows, haal, NU)).toBe(0);
+    expect(fout).toEqual([]);
+  });
+
+  it('telt een geslaagde browsertest op een featuretak niet als hartslag van main', async () => {
+    const haal = async (naam: string) =>
+      naam === 'browsertest.yml' ? [succes(1, 'workflow_dispatch', 'qs8-1-tak'), succes(80)] : [succes(2)];
+    const code = await hoofd(echteWorkflows, haal, NU);
+    expect(code).toBe(1);
+    expect(fout.join('\n')).toContain('browsertest.yml: laatste geslaagde run is 80.0 u');
+  });
+
+  it('telt een handmatige run op main wel mee voor de browsertest', async () => {
+    const haal = async (naam: string) =>
+      naam === 'browsertest.yml' ? [succes(1, 'workflow_dispatch'), succes(80)] : [succes(2)];
+    expect(await hoofd(echteWorkflows, haal, NU)).toBe(0);
+  });
+
+  it('rood weegt zwaarder dan ongemeten: een te oude job blijft rood als een andere niet te meten is', async () => {
+    const haal = async (naam: string) => {
+      if (naam === 'browsertest.yml') throw new Error('HTTP 503');
+      return naam === 'rollover.yml' ? [succes(30)] : [succes(2)];
+    };
+    const code = await hoofd(echteWorkflows, haal, NU);
+    expect(code).toBe(1);
+    expect(fout.join('\n')).toContain('✗ rollover.yml');
+    expect(fout.join('\n')).toContain('browsertest.yml: HTTP 503');
+  });
+
+  it('is ongemeten en niet groen als alleen de browsertest niet te meten is', async () => {
+    const haal = async (naam: string) => {
+      if (naam === 'browsertest.yml') throw new Error('HTTP 503');
+      return [succes(2)];
+    };
+    const code = await hoofd(echteWorkflows, haal, NU);
+    expect(code).toBe(0);
+    expect(fout.join('\n')).toMatch(/uurjobs-controle: OVERGESLAGEN/);
+    expect(uit.join('\n')).not.toContain('hebben binnen');
+  });
+
+  it('zegt OVERGESLAGEN met de reden als er geen token is', async () => {
+    const haal = (naam: string, variant: string) => haalRuns(naam, variant, {}, vi.fn());
+    const code = await hoofd(echteWorkflows, haal, NU);
+    expect(code).toBe(0);
+    expect(fout.join('\n')).toMatch(/uurjobs-controle: OVERGESLAGEN/);
+    expect(fout.join('\n')).toContain(`browsertest.yml: ${GEEN_TOKEN}`);
+    expect(uit.join('\n')).not.toContain('hebben binnen');
   });
 
   it('zegt OVERGESLAGEN en geen groen als geen enkele runlijst op te halen is', async () => {
