@@ -96,7 +96,7 @@ interface Vormuitkomst {
 //    web probeert twee minuten zoeken.
 Deno.serve(metCors(async (req: Request) => {
   const toegang = toegangVan(req.headers, {
-    // ⚠️⚠️ **Sinds QS8-839 opent het cron-geheim ook deze deur** (migratie 0346).
+    // ⚠️⚠️ **Sinds QS8-839 opent het cron-geheim ook deze deur** (migratie 0347).
     //    De security-review van QS8-835 (punt 4) hield hem dicht zolang de pas
     //    niet op `pg_cron` stond; nu wel, en dus komt het geheim er in dezelfde
     //    wijziging bij als de planning. Wat het hier extra opent ten opzichte van
@@ -114,7 +114,7 @@ Deno.serve(metCors(async (req: Request) => {
     });
   }
 
-  // ⚠️⚠️ **Eén run per 50 minuten, wie er ook aanroept** (QS8-839, 0346). Het slot
+  // ⚠️⚠️ **Eén run per 50 minuten, wie er ook aanroept** (QS8-839, 0347). Het slot
   //    van `koppelen` is bezet tot 50 minuten na de vorige start: `pg_cron` op
   //    :45, het reservenet van GitHub en een handmatige run delen het. Een
   //    overgeslagen run antwoordt `ok: true`, want de pas die al liep deed het werk.
@@ -142,7 +142,7 @@ Deno.serve(metCors(async (req: Request) => {
 }));
 
 /**
- * Neemt het slot van de koppelpas (`neem_uurjob_slot`, 0345 en 0346).
+ * Neemt het slot van de koppelpas (`neem_uurjob_slot`, 0345 en 0347).
  *
  * ⚠️ Een fout wordt gemeld en als `fout` teruggegeven, niet als `true`: wat
  *    daarmee gebeurt beslist `naSlot()`, en voor de cron-weg is dat dicht.

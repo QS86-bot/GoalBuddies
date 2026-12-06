@@ -186,7 +186,7 @@ export function reservejobsUit(bestanden) {
  *    van de migratie. Komt er een job bij in de database en niet hier, dan wordt
  *    hij niet geteld; `tests/scripts/uurjobs-controle.test.ts` legt ze naast elkaar.
  *
- * ⚠️ `koppelen` staat erin sinds QS8-839 (migratie 0346), op :45 en met een
+ * ⚠️ `koppelen` staat erin sinds QS8-839 (migratie 0347), op :45 en met een
  *    minimumpauze van 50 minuten in het slot. Een overgeslagen run (`te_vroeg`)
  *    antwoordt `ok: true` en telt hier als geslaagd: de pas die al liep deed het werk.
  */

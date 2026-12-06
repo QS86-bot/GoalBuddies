@@ -136,7 +136,7 @@ export type Slotbesluit =
  * ⚠️⚠️ **Een slot dat niet te nemen is, sluit de cron-weg en niet de GitHub-weg.**
  *    Bij rollover en notificaties draait een run zonder slot gewoon door
  *    (`slotVrij()` geeft dan `true`): het slot beschermt daar alleen tegen
- *    gelijktijdigheid. Bij `koppelen` is het slot óók de minimumpauze (0346, 50
+ *    gelijktijdigheid. Bij `koppelen` is het slot óók de minimumpauze (0347, 50
  *    minuten), en die is er juist voor de cron-weg: wie het cron-geheim uit Vault
  *    haalt, mag de groepen niet naar drie duwen door de pas elke minuut te
  *    starten. Een fout van het slot (de migratie staat er nog niet, een

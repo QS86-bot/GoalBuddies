@@ -4,7 +4,7 @@ import { psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
  * De uurjobs op `pg_cron`: wat er de deur uitgaat, en wat de hartslag telt — QS8-835,
- * migratie 0345, en de koppelpas met zijn minimumpauze — QS8-839, migratie 0346.
+ * migratie 0345, en de koppelpas met zijn minimumpauze — QS8-839, migratie 0347.
  *
  * ⚠️⚠️ **De naad is tussen `roep_uurjob_aan()` en de Edge Function.** Die functie
  *    stuurt een verzoek dat `toegangVan()` in `src/shared/aanroeper` moet
@@ -194,7 +194,7 @@ describe.skipIf(!zonderEchtePlatform)('de uurjobs op pg_cron (0345)', () => {
     },
     TIMEOUT,
   );
-  // ⚠️⚠️ QS8-839, migratie 0346: de koppelpas op `pg_cron`, en zijn slot is ook een
+  // ⚠️⚠️ QS8-839, migratie 0347: de koppelpas op `pg_cron`, en zijn slot is ook een
   //    minimumpauze. `vorm_buddygroepen()` vormt bij drie mensen; vaker draaien
   //    maakt kleinere groepen. De pauze is de rem tegen een gelekt cron-geheim.
   it(

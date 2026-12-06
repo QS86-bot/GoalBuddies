@@ -1,4 +1,4 @@
--- 0346_koppelen_loopt_op_pg_cron_met_een_minimumpauze.sql — `pg_cron` roept ook de
+-- 0347_koppelen_loopt_op_pg_cron_met_een_minimumpauze.sql — `pg_cron` roept ook de
 -- koppelpas elk uur aan (op :45), met hetzelfde cron-geheim als 0345, en het slot
 -- van `koppelen` is een minimumpauze van 50 minuten in plaats van 300 s (QS8-839).
 --

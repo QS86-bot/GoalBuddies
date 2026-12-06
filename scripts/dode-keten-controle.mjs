@@ -746,7 +746,7 @@ export const GEDEELDE_WAARDEN = {
   // QS8-835 (0345): de jobnamen van `pg_cron`. `uurjob_aanroepen` en `uurjob_slot`
   // dragen dezelfde CHECK-lijst; `roep_uurjob_aan()` en `neem_uurjob_slot()` schrijven
   // ze, en `tests/scripts/uurjobs-controle.test.ts` legt ze naast `PG_CRON_JOBS`.
-  // QS8-839 (0346): `koppelen` erbij, met dezelfde schrijvers.
+  // QS8-839 (0347): `koppelen` erbij, met dezelfde schrijvers.
   koppelen: ['uurjob_aanroepen', 'uurjob_slot'],
   notificaties: ['uurjob_aanroepen', 'uurjob_slot'],
   rollover: ['uurjob_aanroepen', 'uurjob_slot'],

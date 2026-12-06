@@ -1,6 +1,6 @@
 # De koppelpas loopt op `pg_cron`, met hetzelfde geheim en een minimumpauze van 50 minuten — QS8-839
 
-**Datum:** 06-12-2026 · **Issue:** QS8-839 · **Migratie:** 0346 · **Status:** gebouwd, nog niet uitgerold
+**Datum:** 06-12-2026 · **Issue:** QS8-839 · **Migratie:** 0347 · **Status:** gebouwd, nog niet uitgerold
 **Besluit:** Orchestrator B, 06-12-2026, op een keuzelijst van de bouwsessie. Het is een conservatieve keuze en gaat niet over wat een gebruiker beloofd of in rekening gebracht wordt (*Beslisbevoegdheid*).
 **Bouwt voort op:** `docs/decisions/2026-12-06-de-uurjobs-lopen-op-pg-cron-met-een-eigen-geheim.md` (QS8-835, 0345). §6 daarvan noemde precies deze stap. Bouwt ook voort op PR #841 (QS8-790, `koppelen.yml` elk uur) en landt pas ná die PR.
 
@@ -31,7 +31,7 @@ Dit draait de punt-4-keuze van de security-review van QS8-835 om. Die liet koppe
 
    Dat geldt voor elke aanroeper: `pg_cron`, het reservenet, een handmatige run, en iemand met een gelekt geheim. Er komt geen kolom en geen tweede functie bij. Eén getal draagt zowel de gelijktijdigheid van 0345 als de frequentie.
 4. **Het slot komt vóór het werk.** De volgorde van rpc's is `neem_uurjob_slot` → `verloop_buddyzoekopdrachten` → `vorm_buddygroepen`. Is het slot bezet, dan volgt er niets.
-5. **Een slot dat niet te nemen is, sluit de cron-weg** (`naSlot()` in `src/shared/aanroeper`). Dat gebeurt bijvoorbeeld tussen de deploy en 0346, of bij een hapering. De cron-aanroep krijgt dan `503 slot_onbekend` en de pas vormt niets.
+5. **Een slot dat niet te nemen is, sluit de cron-weg** (`naSlot()` in `src/shared/aanroeper`). Dat gebeurt bijvoorbeeld tussen de deploy en 0347, of bij een hapering. De cron-aanroep krijgt dan `503 slot_onbekend` en de pas vormt niets.
 
    Een service-role-aanroep draait wel door en meldt het (`koppelen_slot_onbekend`). Wie de service-role-key heeft, kan toch al alles. Dit wijkt bewust af van rollover en notificaties, die bij een slotfout openvallen (ER-rij van 06-12 over 0345): daar beschermt het slot alleen tegen gelijktijdigheid, hier ook tegen het risico waarvoor de pauze bestaat.
 6. **De hartslag** (`uurjob_hartslag()`) geeft een derde rij, `koppelen`. `uurjobs:controle` legt dezelfde grens op als bij de andere twee: ≥ 20 geslaagde runs per 24 uur, en de laatste ≤ 3 uur oud. Een `te_vroeg` telt als geslaagd: de pas die al liep, deed het werk.
@@ -60,7 +60,7 @@ Dit draait de punt-4-keuze van de security-review van QS8-835 om. Die liet koppe
   - koppelen is reservejob en geen uurjob meer;
   - de cron `45 */6`;
   - de hartslagregel;
-  - de CHECK-naadtest leest nu de **laatste** definitie. Tot deze wijziging las hij met `exec` de eerste, dus die van 0345. Dan wordt hij rood zodra `PG_CRON_JOBS` groeit, ook als de verruiming in 0346 klopt. (Een eerdere versie van deze zin zei dat hij groen bleef als 0346 'koppelen' vergat. 📏 Bij de ijking bleek dat niet waar.)
+  - de CHECK-naadtest leest nu de **laatste** definitie. Tot deze wijziging las hij met `exec` de eerste, dus die van 0345. Dan wordt hij rood zodra `PG_CRON_JOBS` groeit, ook als de verruiming in 0347 klopt. (Een eerdere versie van deze zin zei dat hij groen bleef als 0347 'koppelen' vergat. 📏 Bij de ijking bleek dat niet waar.)
 - De ijkingen staan in de PR-tekst, per grendel apart.
 
 ## 5. Aannames (niet gemeten)

@@ -8,7 +8,7 @@ import { PG_CRON_JOBS } from '../../scripts/uurjobs-controle.mjs';
 
 /**
  * De belofte: **het cron-geheim start de koppelpas hooguit één keer per 50
- * minuten, en nooit zonder slot** — QS8-839, migratie 0346.
+ * minuten, en nooit zonder slot** — QS8-839, migratie 0347.
  *
  * ⚠️⚠️ **Waarom de koppelpas een rem nodig heeft die rollover niet heeft.**
  *    `vorm_buddygroepen()` (0302) vormt een groep zodra er drie mensen in een bak
@@ -70,7 +70,7 @@ async function handler(): Promise<Afhandelaar> {
   return gevangen;
 }
 
-/** Zoals `roep_uurjob_aan()` (0345/0346) hem stuurt: de anon-key als Bearer, het geheim in de header. */
+/** Zoals `roep_uurjob_aan()` (0345/0347) hem stuurt: de anon-key als Bearer, het geheim in de header. */
 function cronVerzoek(geheim = GEHEIM): Request {
   return new Request('https://proef.supabase.co/functions/v1/koppelen', {
     method: 'POST',

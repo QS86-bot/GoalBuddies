@@ -73,12 +73,12 @@ describe('uurjobsUit', () => {
     // ⚠️ `rollover.yml` en `notificaties.yml` staan tot de uitrol van 0345 nog
     //    elk uur (QS8-835): `pg_cron` draait op productie pas daarna. Stap 11 van
     //    `docs/DEPLOY.md` §2.10 zet ze op */6; dan verhuizen ze naar `reservejobsUit`.
-    // ⚠️ `koppelen.yml` idem tot de uitrol van 0346 (QS8-839): stap 6 van §2.11.
+    // ⚠️ `koppelen.yml` idem tot de uitrol van 0347 (QS8-839): stap 6 van §2.11.
     expect(uurjobsUit(echteWorkflows())).toEqual(['advisories.yml', 'koppelen.yml', 'notificaties.yml', 'rollover.yml']);
   });
 
   // ⚠️ De minuten van Actions (QS8-126): de koppelpas vuurt op minuut 45, en
-  //    niet vaker dan elk uur (QS8-790, AC 2). Tot de uitrol van 0346 is dat elk
+  //    niet vaker dan elk uur (QS8-790, AC 2). Tot de uitrol van 0347 is dat elk
   //    uur; stap 6 van `docs/DEPLOY.md` §2.11 zet hem daarna op */6 (QS8-839).
   //    Een andere minuut botst met `rollover` (:00) of `notificaties` (:30) op
   //    dezelfde `max_connections`.
@@ -196,7 +196,7 @@ describe('bewaakteJobsUit — elke job zijn eigen grens', () => {
     expect(advisories).toMatchObject({ drempelUur: GETOLEREERDE_VERTRAGING_UUR, alleenMain: false });
     expect(GETOLEREERDE_VERTRAGING_RESERVE_UUR).toBe(72);
     expect(rollover).toMatchObject({ soort: 'uurjob', drempelUur: GETOLEREERDE_VERTRAGING_UUR, alleenMain: false });
-    // QS8-790/839: de koppelpas staat tot de uitrol van 0346 elk uur op GitHub.
+    // QS8-790/839: de koppelpas staat tot de uitrol van 0347 elk uur op GitHub.
     expect(jobs.find((j) => j.naam === 'koppelen.yml')).toMatchObject({
       soort: 'uurjob',
       drempelUur: GETOLEREERDE_VERTRAGING_UUR,
@@ -607,7 +607,7 @@ describe('de bewaker zelf', () => {
 });
 
 describe('reservejobsUit — QS8-835', () => {
-  it('vindt vandaag niets in de echte map: tot de uitrol van 0345 en 0346 draaien de jobs elk uur', () => {
+  it('vindt vandaag niets in de echte map: tot de uitrol van 0345 en 0347 draaien de jobs elk uur', () => {
     const alle = echteWorkflows();
     expect(reservejobsUit(alle)).toEqual([]);
     expect(alle['koppelen.yml']).toMatch(/^\s*- cron: '45 \* \* \* \*'$/m);
@@ -765,10 +765,10 @@ describe('de naad tussen het register en migratie 0345', () => {
   });
 
   it('kent in de CHECK precies dezelfde jobs', () => {
-    // ⚠️ De láátste definitie, niet de eerste (QS8-839): 0346 verruimt de CHECK
+    // ⚠️ De láátste definitie, niet de eerste (QS8-839): 0347 verruimt de CHECK
     //    van 0345, en een `exec` op alle migraties samen las 0345 — die toets werd
     //    rood zodra `PG_CRON_JOBS` groeide, ook met een correcte verruiming. 📏 Met
-    //    'koppelen' uit de CHECK van 0346 wordt deze vorm rood (geijkt 06-12-2026).
+    //    'koppelen' uit de CHECK van 0347 wordt deze vorm rood (geijkt 06-12-2026).
     const checks = [...sql.matchAll(/uurjob_aanroepen_job_bekend check \(job in \(([^)]*)\)\)/g)];
     const check = checks.at(-1)?.[1] ?? '';
     const jobs = [...check.matchAll(/'([a-z]+)'/g)].map((m) => m[1]).sort();
