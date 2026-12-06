@@ -47,13 +47,19 @@ Dit draait het besluit van 19-08-2026 om (de functie vanuit GitHub aanroepen), m
 
    De functie praat met de database met **haar eigen** `SUPABASE_SERVICE_ROLE_KEY` uit de omgeving. Een cron-aanroep valt nooit terug op zijn Bearer, want dat is de anon-key. Zonder sleutel in de omgeving antwoordt hij `500 geen_systeemsleutel`.
 4. **Eén run tegelijk.** De functie neemt eerst `neem_uurjob_slot()`, een huurtermijn van 300 s. Loopt er al een run, dan antwoordt ze `{"ok":true,"overgeslagen":"loopt_al"}`.
+
+   ⚠️ **Het slot faalt dicht (QS8-842).** Bestaat `neem_uurjob_slot()` niet (PostgREST `PGRST202`, Postgres `42883`), dan draait de functie zonder slot en meldt `…_slot_onbekend`: dat is vóór de uitrol van 0345, of na een rollback. Elke andere fout betekent dat de RPC er is en hapert. Dan draait de functie níet: een 503 `slot_fout` en een melding `…_slot_fout` in Sentry. De overgang hangt zo aan de toestand van de database, niet aan een datum of een instelling. De beoordeling staat één keer in `slotUit()` (`src/shared/aanroeper`), met een termijn van 10 s op de RPC (`metTermijn()`).
+
+   ⚠️⚠️ **Wat het slot níet doet** (security-review QS8-842, K1). Het is een huur van 300 s die niet wordt vrijgegeven, en geen uurvenster. Het houdt twee runs uit elkaar die *tegelijk* lopen, niet een tweede run *ná* de eerste. Valt het reservenet een paar minuten na `pg_cron`, of start iemand met het geheim elke 301 s een run, dan draait de job meer dan eens in hetzelfde uur. **Of systeemberichten, weekplanstappen en seizoensrecaps dat verdragen, is niet nagelopen**, en dat blijft een open vraag tot een vervolgissue het slot per uurvenster maakt of de stappen naloopt.
+
+   ⚠️ **De ruil van dicht falen.** Faalt het slot bij `notificaties`, dan mist dat uur: de herinnering gaat alleen in het exacte lokale uur (`src/modules/notifications/regels.ts`), dus wie in dat uur zijn herinnering had, krijgt hem die dag niet. Dat is gekozen boven twee runs die tegelijk berichten sturen (security-review QS8-842, L3).
 5. **`oogst_uurjob_antwoorden()`** neemt de antwoorden over uit `net._http_response`. Die tabel bewaart ze 6 uur en is unlogged. Geslaagd betekent hetzelfde als een groene GitHub-run: 200, `"ok":true` en geen `"volledig":false`.
 6. **`uurjob_hartslag(24)`** (alleen `service_role`) telt per job: aangevraagd, geslaagd, mislukt en open, plus de laatste geslaagde run.
 7. **`npm run uurjobs:controle`** wordt rood bij minder dan **20 geslaagde runs per 24 uur** of een laatste geslaagde run van meer dan **3 uur** oud. De GitHub-workflows worden bewaakt als reservejob (72 u) en `advisories.yml` als uurjob (12 u), zoals voorheen.
 
 ### Wat het cron-geheim wel en niet opent
 
-- **Wel:** een run starten van `rollover` of `notificaties`. Beide zijn idempotent, en het slot maakt een tweede run gelijktijdig een no-op.
+- **Wel:** een run starten van `rollover` of `notificaties`. Het slot maakt een tweede run gelijktijdig een no-op. ⚠️ Hier stond *"beide zijn idempotent"*, en in beide workflows *"dubbel draaien is veilig"*. Dat is niet nagelopen voor systeemberichten, weekplanstappen en seizoensrecaps (kop van 0345, §5b). Het slot draagt die vraag maar half: het is een huur van 300 s, geen uurvenster, dus een run elke 301 s gaat erdoor (QS8-842, security-review K1).
 - **Niet:** lezen of schrijven buiten wat die job zelf doet, of een andere functie. `koppelen` accepteert het geheim bewust niet; zie §6.
 - **Lekt het:** dan kan iemand de jobs vaak laten draaien. Dat kost functietijd op de gratis tier, maar geen gegevens. Roteren gaat via Vault en de Edge-secret, zonder migratie.
 

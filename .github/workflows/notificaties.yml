@@ -33,8 +33,13 @@ on:
     #    eigen cron-geheim. 📏 GitHub haalde op 06-12-2026 nog ~14 runs per week
     #    van de ~168, met gaten tot 26,5 uur, en de minuut maakte niet uit. Elke
     #    zes uur is genoeg om een stille `pg_cron` op te vangen, en kost bij een
-    #    privérepo (QS8-126) een zesde van de minuten. De functie is idempotent,
-    #    dus dubbel draaien is veilig. Besluit van Quinten, 06-12-2026 (B2 + D);
+    #    privérepo (QS8-126) een zesde van de minuten. Besluit van Quinten, 06-12-2026 (B2 + D);
+    #    ⚠️ Dubbel draaien is níet nagelopen op veiligheid (kop van 0345, §5b). Het
+    #    slot in de functie houdt twee runs uit elkaar die *tegelijk* lopen, en faalt
+    #    dicht bij een fout (QS8-842): dan een 503, en deze workflow wordt rood. Een
+    #    tweede run *ná* de eerste houdt het niet tegen: het slot is een huur van
+    #    300 s, geen uurvenster. Valt dit reservenet een paar minuten na `pg_cron`,
+    #    dan draait de job twee keer in hetzelfde uur, en of dat veilig is, is open.
     #    uitleg in `docs/decisions/2026-12-06-de-uurjobs-lopen-op-pg-cron-met-een-eigen-geheim.md`.
     #
     # ⚠️⚠️ **Tot 0345 op productie staat, blijft dit elk uur** (besluit Orchestrator B,
