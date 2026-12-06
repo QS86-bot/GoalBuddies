@@ -13,6 +13,12 @@
 --   ⚠️ Een Edge Function die al `sluit_uurjob_venster` aanroept, krijgt na de
 --      rollback `PGRST202` en meldt dat; de run zelf is dan al klaar.
 --
+-- REGISTERDRIFT: `neem_uurjob_slot()` krijgt het venster erbij; drie regels van
+-- 0345 veranderen van vorm en staan hieronder in hun nieuwe vorm.
+--   -- laat bewust vallen: insert into uurjob_slot as s (job, bezet_tot)
+--   -- laat bewust vallen: values (p_job, now() + interval '300 seconds')
+--   -- laat bewust vallen: set bezet_tot = excluded.bezet_tot
+--
 -- ---------------------------------------------------------------------------
 -- Waar dit vandaan komt
 -- ---------------------------------------------------------------------------

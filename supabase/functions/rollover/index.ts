@@ -273,22 +273,20 @@ function maakClient(sleutel: string) {
 
 type Db = ReturnType<typeof maakClient>;
 
+/** Sluit het uurvenster na een volledige run (QS8-846, 0349); zie `_shared/uurvenster`. */
+function sluitHetUur(db: Db, volledig: boolean): Promise<unknown> {
+  return sluitVenster(db, 'rollover', volledig, async (fout, code) => {
+    await meld(fout, 'rollover', { code });
+  });
+}
+
 async function draaiRollover(sleutel: string): Promise<Response> {
   const db = maakClient(sleutel);
 
   const nu = new Date();
   const { telling, profielFout } = await verwerkAlleProfielen(db, nu, nu.getTime() + PROFIELBUDGET_MS);
-  const {
-    gemist,
-    vrijgesteld,
-    risicoBijgewerkt,
-    ingeschoven,
-    verschuldigd,
-    gered,
-    overgeslagen,
-    profielenGezien,
-    volledig,
-  } = telling;
+  const { gemist, vrijgesteld, risicoBijgewerkt, ingeschoven, verschuldigd, gered, overgeslagen } = telling;
+  const { profielenGezien, volledig } = telling;
 
   // ⚠️ **Pas hier, en niet in `haalProfielen`.** Een 500 midden in de lus zou de
   //    profielen die al afgehandeld zijn onvermeld laten; nu is het werk gedaan
@@ -350,9 +348,7 @@ async function draaiRollover(sleutel: string): Promise<Response> {
   //    tweede run in een uur tegen dat al volledig gedraaid heeft. Alleen bij
   //    `volledig`: een afgekapte run laat het uur open voor een herkansing. Een
   //    fout bij het sluiten breekt de run niet, want het werk is gedaan.
-  await sluitVenster(db, 'rollover', volledig, async (fout, code) => {
-    await meld(fout, 'rollover', { code });
-  });
+  await sluitHetUur(db, volledig);
 
   return new Response(
     JSON.stringify({

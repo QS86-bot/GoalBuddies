@@ -86,7 +86,9 @@ export async function sluitVenster(
   ms = VENSTER_TERMIJN_MS,
 ): Promise<Venster> {
   if (volledig !== true) return 'niet_volledig';
-  const antwoord = await binnenTermijn(klant.rpc(VENSTERFUNCTIE, { p_job: job }), ms);
+  // ⚠️ De naam letterlijk en niet via `VENSTERFUNCTIE`: `keten:controle` zoekt een
+  //    letterlijke `.rpc('…')` om te weten dat de functie een aanroeper heeft.
+  const antwoord = await binnenTermijn(klant.rpc('sluit_uurjob_venster', { p_job: job }), ms);
   const venster = vensterUit(antwoord);
   if (venster === 'fout') await melden(antwoord.error, `${job}_venster_fout`);
   if (venster === 'zonder_venster') await melden(antwoord.error, `${job}_venster_onbekend`);

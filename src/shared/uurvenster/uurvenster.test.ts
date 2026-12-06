@@ -4,7 +4,7 @@ import { VENSTERFUNCTIE, sluitVenster, vensterUit, type VensterKlant } from './i
 
 /** Een klant die het antwoord geeft dat de test hem voorschrijft, en telt. */
 function klant(antwoord: Promise<{ data: unknown; error: { code?: string; message?: string } | null }>) {
-  const aanroepen: Array<{ naam: string; job: string }> = [];
+  const aanroepen: { naam: string; job: string }[] = [];
   const k: VensterKlant = {
     rpc: (naam, args) => {
       aanroepen.push({ naam, job: args.p_job });

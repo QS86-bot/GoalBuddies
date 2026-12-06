@@ -130,7 +130,7 @@ Orchestrator B besloot conservatief: de workflows gaan terug op elk uur, op de m
 
 1. `neem_uurjob_slot()` neemt het slot alleen als de huur om is **én** het venster van dit UTC-uur nog open is. Hij zet `venster_lopend` op `date_trunc('hour', now(), 'UTC')`. Signatuur en returntype zijn gelijk aan 0345, dus `slotUit()` van QS8-842 leest het ongewijzigd.
 2. Aan het eind van een **volledige** run (`volledig: true`, geen fout) roept de functie `sluit_uurjob_venster()` aan. Die zet `venster_af = venster_lopend`. De beoordeling staat één keer in `sluitVenster()` (`src/shared/uurvenster`), met een termijn van 10 s.
-3. Een **afgekapte** run sluit het venster niet. Na de huur mag een volgende aanroep in hetzelfde uur het werk alsnog doen. Zou het venster al bij het nemen sluiten, dan miste dat uur zijn werk (de eis uit QS8-846).
+3. Een **afgekapte** run sluit het venster niet. Na de huur mag een volgende aanroep in hetzelfde uur het werk alsnog doen. Zou het venster al bij het nemen sluiten, dan miste dat uur zijn werk (de eis uit QS8-846). ⚠️ **Het slot laat de herkansing toe; niemand plant hem.** `pg_cron` roept elke job één keer per uur aan, dus de herkansing komt alleen van het reservenet, en alleen als dat meer dan 300 s later valt (security-review L2, ER-rij van 06-12-2026). Een tweede cron-aanroep per uur zou dat oplossen; dat is een eigen besluit, want het verandert de planning en de hartslag.
 4. Een **fout bij het sluiten** breekt de run niet: het werk is gedaan. Het gevolg is de toestand van vóór 0349, en een melding `…_venster_fout` of `…_venster_onbekend`.
 
 **Het reservenet blijft werken.** Heeft `pg_cron` het uur volledig gedraaid, dan is de run van GitHub een no-op (`overgeslagen: 'loopt_al'`, 200, de workflow groen). Is de cron-run uitgevallen of afgekapt, dan doet het reservenet het werk. Dat is precies zijn taak.
@@ -138,7 +138,8 @@ Orchestrator B besloot conservatief: de workflows gaan terug op elk uur, op de m
 **Wat het niet dichtzet, en waarom dat aanvaardbaar is.**
 
 - **De herkansing doet de stappen ná de profiellus opnieuw.** Stille groepen, seizoensrecaps, vastgelopen goedkeuringen en bijlagen lopen in de rollover ook in een afgekapte run. Een herkansing in hetzelfde uur draait ze dus een tweede keer. Vóór 0349 gebeurde dat na elke run van 300 s; nu alleen na een afgekapte run. De seizoensrecap is er zelf tegen bestand (`on conflict do nothing` op `season_recaps`, 0158, nagelezen). De andere drie zijn **niet nagelopen**. Dat zou een eigen issue zijn als afgekapte runs vaak blijven voorkomen.
-- **Een run die langer duurt dan de huur** kan het venster van een latere run sluiten. Dat blokkeert hooguit een herkansing in dat uur, en laat nooit een run dubbel lopen. 📏 De langste gemeten wandklok is 192 s, de huur 300 s.
+- **Een run die langer duurt dan de huur** kan het venster van een latere run sluiten (security-review L1, ER-rij van 06-12-2026). Dat blokkeert hooguit een herkansing in dat uur, en laat nooit een run dubbel lopen. 📏 De langste gemeten wandklok is 192 s, de huur 300 s.
+- **Een afgewezen run in een afgerond uur antwoordt `overgeslagen: 'loopt_al'`** (security-review L3). Dat is onjuist in de tekst, maar onschadelijk: 200, `ok:true`, het reservenet blijft groen. Een eigen antwoord vraagt een ander returntype van `neem_uurjob_slot()`, en dat raakt `slotUit()` van QS8-842.
 - **Met het cron-geheim** kan iemand nog elk uur één run starten, en na een afgekapte run elke 300 s een herkansing. Zie de ER-rij over het cron-geheim.
 
 **Getoetst.**

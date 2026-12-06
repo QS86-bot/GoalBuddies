@@ -446,7 +446,7 @@ afterEach(() => {
  * aangeroepen. `vi.hoisted`, want `vi.resetModules()` maakt per test een nieuwe
  * module en dus een nieuwe nabootsing.
  */
-const vensters = vi.hoisted(() => [] as Array<{ job: string; volledig: boolean }>);
+const vensters = vi.hoisted(() => [] as { job: string; volledig: boolean }[]);
 vi.mock('../../supabase/functions/_shared/uurvenster/index.ts', async (echt) => {
   const mod = await echt<typeof import('../../supabase/functions/_shared/uurvenster/index.ts')>();
   return {
