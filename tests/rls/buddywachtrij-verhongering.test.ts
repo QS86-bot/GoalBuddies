@@ -4,7 +4,7 @@ import { createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } fr
 import { psql } from './psql-stack';
 
 /**
- * Een onvormbare bak houdt een vormbare niet meer tegen — QS8-832, migratie 0344.
+ * Een onvormbare bak houdt een vormbare niet meer tegen — QS8-832, migratie 0347.
  *
  * ⚠️⚠️ **De belofte: elke vormbare bak komt binnen een begrensd aantal runs aan
  *    de beurt, hoeveel onvormbare bakken er ook voor staan.** Op 0302 telde de

@@ -46,7 +46,7 @@ import { metCors } from '../_shared/cors.ts';
  *    gebruikersbasis kan produceren. Raakt hij de grens, dan blijven de rijen
  *    `wachtend` en pakt de volgende ronde ze op; er gaat niets verloren.
  *
- * ⚠️⚠️ **Gevormde groepen, niet bekeken bakken** — QS8-832, migratie 0344. Tot
+ * ⚠️⚠️ **Gevormde groepen, niet bekeken bakken** — QS8-832, migratie 0347. Tot
  *    daar telde de grens bakken, en een bak die drie mensen telt maar niets
  *    vormt (een blokkade, iemand met tien groepen) hield een plek bezet.
  *    Eenentwintig van zulke bakken lieten een vormbare bak verhongeren. Het

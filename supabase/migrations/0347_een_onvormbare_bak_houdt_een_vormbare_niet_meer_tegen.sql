@@ -1,4 +1,4 @@
--- 0344_een_onvormbare_bak_houdt_een_vormbare_niet_meer_tegen.sql — de grens van
+-- 0347_een_onvormbare_bak_houdt_een_vormbare_niet_meer_tegen.sql — de grens van
 -- `vorm_buddygroepen()` telt gevormde groepen en niet bekeken bakken, en de bakken
 -- komen op volgorde van wie het langst wacht (QS8-832).
 --
@@ -95,7 +95,7 @@ begin
   --    botsing die je nooit terugvindt.
   perform pg_advisory_xact_lock(hashtextextended('vorm_buddygroepen', 0));
 
-  -- ⚠️ Null of kleiner dan één vormt niets (0344 punt 4): een run zonder grens
+  -- ⚠️ Null of kleiner dan één vormt niets (0347 punt 4): een run zonder grens
   --    is wat regel 10 uitsluit.
   if coalesce(p_max_groepen, 0) < 1 then
     return jsonb_build_object('bakken', 0, 'gevormd', 0, 'leden', 0);
@@ -117,7 +117,7 @@ begin
       and q.expires_at > now()
       and g.status = 'active'
       and g.target_date >= p_vandaag
-      -- ⚠️ Dezelfde tien-groepengrens als de binnenquery (0344 punt 3): wie vol
+      -- ⚠️ Dezelfde tien-groepengrens als de binnenquery (0347 punt 3): wie vol
       --    zit, telt niet mee om een bak op drie te krijgen.
       and (
         select count(*) from group_members m
@@ -125,7 +125,7 @@ begin
       ) < 10
     group by g.category, public.doelperiode(g.target_date, p_vandaag), p.week_start_day
     having count(distinct q.user_id) >= 3
-    -- ⚠️⚠️ **Wie het langst wacht eerst, en géén `limit`** (0344 punt 1 en 2).
+    -- ⚠️⚠️ **Wie het langst wacht eerst, en géén `limit`** (0347 punt 1 en 2).
     --    De grens zit in de `exit` hieronder en telt gevormde groepen; een
     --    `limit` hier telde bekeken bakken, en daar verhongerde een vormbare bak
     --    achter twintig onvormbare. De sleutels erachter maken de volgorde
