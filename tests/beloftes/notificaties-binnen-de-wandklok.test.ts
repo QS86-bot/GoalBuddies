@@ -296,7 +296,14 @@ function verzondenQuery() {
   return q;
 }
 
+/**
+ * Het slot van QS8-835 (`neem_uurjob_slot`, 0345). Standaard vrij; de toets
+ * *een tweede run tegelijk doet niets* zet het dicht.
+ */
+let slotVrij = true;
+
 async function rpc(naam: string, args: Record<string, unknown>) {
+  if (naam === 'neem_uurjob_slot') return { data: slotVrij, error: null };
   await werkt(VERZOEK_MS);
   const wie = String(args.p_user_id ?? '');
   if (naam === 'te_beoordelen_voor' && wereld.metWerk.has(wie)) {
@@ -411,6 +418,7 @@ beforeEach(() => {
   dezeTest = undefined;
   vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
   vi.setSystemTime(new Date('2026-11-17T04:02:00Z'));
+  slotVrij = true;
   vi.stubGlobal('fetch', expo);
   Object.assign(wereld, {
     profielen: [], metToken: new Set(), metWerk: new Set(), verhuisd: new Set(), wisNaLezen: false, verzonden: [], pushes: [], gezien: [], tegelijk: 0, hoogste: 0,
@@ -811,5 +819,16 @@ describe('de stand van web push in het antwoord — QS8-124', () => {
     await draai();
     expect(fout.mock.calls.flat().join(' ')).not.toContain('VAPID-sleutels onbruikbaar');
     expect(wereld.alarmen).not.toContain('webpush_vapid_onbruikbaar');
+  });
+});
+
+describe('het slot van QS8-835: een tweede run tegelijk doet niets', () => {
+  it('antwoordt ok zonder één profiel te zien als het slot bezet is', async () => {
+    zetKlaar(40, 1, 1);
+    slotVrij = false;
+    const { statussen, bodies } = await draai();
+    expect(statussen).toEqual([200]);
+    expect(bodies[0]).toEqual({ ok: true, overgeslagen: 'loopt_al' });
+    expect(wereld.gezien).toEqual([]);
   });
 });
