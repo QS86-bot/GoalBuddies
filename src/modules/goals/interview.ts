@@ -97,7 +97,7 @@ export async function bewaarInterview(
 
   const { data, error } = await supabase()
     .from('goal_interviews')
-    .insert({ goal_id: goalId, answers: antwoorden as unknown as Json })
+    .insert({ goal_id: goalId, answers: antwoorden as unknown as NonNullable<Json> })
     .select('created_at')
     .single();
 
