@@ -127,3 +127,36 @@ export function toegangVan(headers: Kopteksten, omgeving: Omgeving): Toegang {
   }
   return { toegang: false, status: 500, code: 'geen_systeemsleutel' };
 }
+
+/** Wat `neem_uurjob_slot()` teruggaf: het slot, of een fout van de rpc. */
+export type Slotuitkomst = { readonly genomen: boolean } | { readonly fout: true };
+
+export type Slotbesluit =
+  | { readonly draai: true; readonly meldFout: boolean }
+  | { readonly draai: false; readonly status: 200; readonly overgeslagen: 'te_vroeg' | 'loopt_al' }
+  | { readonly draai: false; readonly status: 503; readonly code: 'slot_onbekend' };
+
+/**
+ * Mag deze run doorgaan, gegeven het slot? — QS8-839.
+ *
+ * ⚠️⚠️ **Een slot dat niet te nemen is, sluit de cron-weg en niet de GitHub-weg.**
+ *    Bij rollover en notificaties draait een run zonder slot gewoon door
+ *    (`slotVrij()` geeft dan `true`): het slot beschermt daar alleen tegen
+ *    gelijktijdigheid. Bij `koppelen` is het slot óók de minimumpauze (0346, 50
+ *    minuten), en die is er juist voor de cron-weg: wie het cron-geheim uit Vault
+ *    haalt, mag de groepen niet naar drie duwen door de pas elke minuut te
+ *    starten. Een fout van het slot (de migratie staat er nog niet, een
+ *    hapering) mag die rem niet stil weghalen. Een service-role-aanroep kan alles
+ *    al; die draait door en meldt het.
+ *
+ * `metPauze` is waar voor een job waarvan het slot ook een pauze is; dan heet een
+ * bezet slot `te_vroeg`, anders `loopt_al`.
+ */
+export function naSlot(aanroeper: Aanroeper, slot: Slotuitkomst, metPauze: boolean): Slotbesluit {
+  if ('fout' in slot) {
+    if (metPauze && aanroeper === 'cron') return { draai: false, status: 503, code: 'slot_onbekend' };
+    return { draai: true, meldFout: true };
+  }
+  if (slot.genomen) return { draai: true, meldFout: false };
+  return { draai: false, status: 200, overgeslagen: metPauze ? 'te_vroeg' : 'loopt_al' };
+}

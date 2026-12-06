@@ -4,7 +4,7 @@ import { psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
  * De uurjobs op `pg_cron`: wat er de deur uitgaat, en wat de hartslag telt — QS8-835,
- * migratie 0345.
+ * migratie 0345, en de koppelpas met zijn minimumpauze — QS8-839, migratie 0346.
  *
  * ⚠️⚠️ **De naad is tussen `roep_uurjob_aan()` en de Edge Function.** Die functie
  *    stuurt een verzoek dat `toegangVan()` in `src/shared/aanroeper` moet
@@ -191,6 +191,54 @@ describe.skipIf(!zonderEchtePlatform)('de uurjobs op pg_cron (0345)', () => {
       expect(uit).toContain('twee=false');
       expect(uit).toContain('ander=true');
       expect(uit).toContain('drie=true');
+    },
+    TIMEOUT,
+  );
+  // ⚠️⚠️ QS8-839, migratie 0346: de koppelpas op `pg_cron`, en zijn slot is ook een
+  //    minimumpauze. `vorm_buddygroepen()` vormt bij drie mensen; vaker draaien
+  //    maakt kleinere groepen. De pauze is de rem tegen een gelekt cron-geheim.
+  it(
+    'roept ook de koppelpas aan, met hetzelfde geheim en dezelfde timeout, en telt hem in de hartslag',
+    async () => {
+      const { CRON_HEADER } = await import('../../src/shared/aanroeper');
+      const uit = meet(`${geheimen()}
+        select public.roep_uurjob_aan('koppelen');
+        select url || '|' || coalesce(headers->>'${CRON_HEADER}', 'GEEN') || '|' || timeout_milliseconds from net.verzoeken;
+        select 'rij=' || job || ':' || aangevraagd from public.uurjob_hartslag(24) where job = 'koppelen';`);
+      expect(uit).toContain(`${URL}/functions/v1/koppelen|${GEHEIM}|240000`);
+      expect(uit).toContain('rij=koppelen:1');
+    },
+    TIMEOUT,
+  );
+
+  it(
+    'houdt het slot van de koppelpas 50 minuten bezet, en dat van rollover en notificaties niet langer dan 300 s',
+    () => {
+      const uit = meet(`
+        select 'een=' || public.neem_uurjob_slot('koppelen');
+        select 'twee=' || public.neem_uurjob_slot('koppelen');
+        select 'rollover=' || public.neem_uurjob_slot('rollover');
+        select 'notificaties=' || public.neem_uurjob_slot('notificaties');
+        select 'termijn_' || job || '=' || round(extract(epoch from bezet_tot - now()))::int from public.uurjob_slot order by job;
+        update public.uurjob_slot set bezet_tot = now() - interval '1 second' where job = 'koppelen';
+        select 'drie=' || public.neem_uurjob_slot('koppelen');`);
+      expect(uit).toContain('een=true');
+      expect(uit).toContain('twee=false');
+      expect(uit).toContain('rollover=true');
+      expect(uit).toContain('notificaties=true');
+      expect(uit).toContain('termijn_koppelen=3000');
+      expect(uit).toContain('termijn_rollover=300');
+      expect(uit).toContain('termijn_notificaties=300');
+      expect(uit).toContain('drie=true');
+    },
+    TIMEOUT,
+  );
+
+  it(
+    'weigert een onbekende job in het slot, ook na de termijn per job',
+    () => {
+      expect(meet(`select public.neem_uurjob_slot('doelcoach');`)).toMatch(/onbekende uurjob/);
+      expect(meet(`select public.neem_uurjob_slot(null);`)).toMatch(/onbekende uurjob/);
     },
     TIMEOUT,
   );

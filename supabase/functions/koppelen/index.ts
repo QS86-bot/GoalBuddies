@@ -7,7 +7,7 @@ import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { localDateIn } from '../_shared/time/zoned.ts';
 import { meld } from '../_shared/melden.ts';
 import { metCors } from '../_shared/cors.ts';
-import { toegangVan } from '../_shared/aanroeper/index.ts';
+import { naSlot, toegangVan, type Slotuitkomst } from '../_shared/aanroeper/index.ts';
 
 /**
  * De koppelpas — QS8-233, migraties 0299 en 0300.
@@ -96,16 +96,33 @@ interface Vormuitkomst {
 //    web probeert twee minuten zoeken.
 Deno.serve(metCors(async (req: Request) => {
   const toegang = toegangVan(req.headers, {
-    // ⚠️ Bewust geen cron-geheim (security-review QS8-835, punt 4): de koppelpas
-    //    staat niet in de planning van `pg_cron`, dus het geheim hoeft hier de
-    //    deur niet te openen. Komt hij erin, dan in dezelfde migratie als de
-    //    planning, en dan pas `Deno.env.get('CRON_SECRET')` hier.
-    cronGeheim: undefined,
+    // ⚠️⚠️ **Sinds QS8-839 opent het cron-geheim ook deze deur** (migratie 0346).
+    //    De security-review van QS8-835 (punt 4) hield hem dicht zolang de pas
+    //    niet op `pg_cron` stond; nu wel, en dus komt het geheim er in dezelfde
+    //    wijziging bij als de planning. Wat het hier extra opent ten opzichte van
+    //    rollover: vaker draaien maakt kleinere groepen (`vorm_buddygroepen()`
+    //    vormt bij drie). Daarom is het slot van deze job een minimumpauze van
+    //    50 minuten, en sluit een slot dat niet te nemen is de cron-weg (`naSlot`).
+    //    Uitleg in `docs/decisions/2026-12-06-koppelen-loopt-op-pg-cron-met-een-minimumpauze.md`.
+    cronGeheim: Deno.env.get('CRON_SECRET'),
     serviceRoleKey: Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'),
   });
   if (!toegang.toegang) {
     return new Response(JSON.stringify({ error: toegang.code }), {
       status: toegang.status,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  // ⚠️⚠️ **Eén run per 50 minuten, wie er ook aanroept** (QS8-839, 0346). Het slot
+  //    van `koppelen` is bezet tot 50 minuten na de vorige start: `pg_cron` op
+  //    :45, het reservenet van GitHub en een handmatige run delen het. Een
+  //    overgeslagen run antwoordt `ok: true`, want de pas die al liep deed het werk.
+  const besluit = naSlot(toegang.aanroeper, await neemSlot(toegang.sleutel), true);
+  if (!besluit.draai) {
+    const body = besluit.status === 200 ? { ok: true, overgeslagen: besluit.overgeslagen } : { error: besluit.code };
+    return new Response(JSON.stringify(body), {
+      status: besluit.status,
       headers: { 'Content-Type': 'application/json' },
     });
   }
@@ -123,6 +140,21 @@ Deno.serve(metCors(async (req: Request) => {
     });
   }
 }));
+
+/**
+ * Neemt het slot van de koppelpas (`neem_uurjob_slot`, 0345 en 0346).
+ *
+ * ⚠️ Een fout wordt gemeld en als `fout` teruggegeven, niet als `true`: wat
+ *    daarmee gebeurt beslist `naSlot()`, en voor de cron-weg is dat dicht.
+ */
+async function neemSlot(sleutel: string): Promise<Slotuitkomst> {
+  const { data, error } = await maakClient(sleutel).rpc('neem_uurjob_slot', { p_job: 'koppelen' });
+  if (error) {
+    await meld(error, 'koppelen', { code: 'koppelen_slot_onbekend' });
+    return { fout: true };
+  }
+  return { genomen: data === true };
+}
 
 async function draaiKoppelpas(sleutel: string): Promise<Response> {
   const db = maakClient(sleutel);

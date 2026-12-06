@@ -967,6 +967,31 @@ dan terug op elk uur.
 `vault.update_secret()` voor `uurjobs_cron_geheim` binnen hetzelfde uur. Daartussen
 mislukt hooguit één run, en die zie je in de hartslag.
 
+## 2.11 De koppelpas op `pg_cron` (QS8-839, migratie 0346) — stappenlijst voor Quinten
+
+Vanaf 0346 roept `pg_cron` ook `koppelen` elk uur aan, op :45, met hetzelfde
+cron-geheim als §2.10. `koppelen.yml` wordt een reservenet dat elke zes uur draait.
+Het slot van `koppelen` is ook een **minimumpauze van 50 minuten**: een tweede
+start daarbinnen antwoordt `{"ok":true,"overgeslagen":"te_vroeg"}`, ook bij een
+handmatige run. Het waarom staat in
+`docs/decisions/2026-12-06-koppelen-loopt-op-pg-cron-met-een-minimumpauze.md`.
+
+**Voorwaarden:** §2.10 is helemaal doorlopen (0345 op productie, de drie
+Vault-geheimen en `CRON_SECRET` staan er), en `koppelen` is gedeployd en PR #841
+gemerged (QS8-790). Er komt geen nieuw geheim bij.
+
+| # | Stap | Verwachte uitkomst |
+| --- | --- | --- |
+| 1 | `koppelen` deployen, **zonder** `--no-verify-jwt`, met de versie die `CRON_SECRET` leest | `list_edge_functions`: nieuwe versie, `verify_jwt: true`. Tot stap 2 meldt hij in Sentry `koppelen_slot_onbekend` bij elke run, en een cron-aanroep krijgt `503 slot_onbekend`: zonder 0346 kent het slot `koppelen` niet. Een GitHub-run draait wel door. |
+| 2 | Dump, dan 0346 toepassen via de route van §2.2b | `select jobname, schedule from cron.job order by 1;` geeft er drie, waaronder `uurjob-koppelen \| 45 * * * *`. |
+| 3 | De pauze meten: `select public.neem_uurjob_slot('koppelen');` twee keer achter elkaar, en daarna `select bezet_tot - now() from public.uurjob_slot where job = 'koppelen';` | `true`, dan `false`, en een termijn van ~50 minuten. ⚠️ Daarmee is de pas de komende 50 minuten bezet; doe het niet vlak voor :45, of reken op één `te_vroeg`. |
+| 4 | Na de eerste :45: `select * from public.uurjob_hartslag(1) where job = 'koppelen';` en `select status_code, left(content, 160) from net._http_response order by created desc limit 1;` | `geslaagd = 1`, status 200 met `"ok":true`. Het antwoord bevat alleen tellingen. |
+| 5 | De volgende run van `uurjobs.yml` | De regel `pg_cron/koppelen`. ⚠️ De frequentiegrens (≥ 20 per 24 u) haalt hij pas 20 uur na stap 2. Tot dan is hij **terecht rood**. |
+
+**Rollback:** de `ROLLBACK-PAD`-kop van 0346: `cron.unschedule('uurjob-koppelen')`,
+en de vier objecten terug naar hun vorm uit 0345. Zet de cron in `koppelen.yml`
+dan terug op elk uur (`45 * * * *`). Die haalt dan het ritme van QS8-835.
+
 ---
 
 

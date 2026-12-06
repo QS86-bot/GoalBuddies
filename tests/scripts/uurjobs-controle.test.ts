@@ -72,22 +72,22 @@ describe('uurjobsUit', () => {
     //
     // ⚠️ `rollover.yml` en `notificaties.yml` zijn er sinds QS8-835 geen meer: daar
     //    draait `pg_cron` elk uur, en GitHub is het reservenet (elke zes uur).
-    // ⚠️ `koppelen.yml` is er sinds QS8-790 een: de Edge Function staat op
-    //    productie en de planning staat aan.
-    expect(uurjobsUit(echteWorkflows())).toEqual(['advisories.yml', 'koppelen.yml']);
+    // ⚠️ `koppelen.yml` was er een van QS8-790 tot QS8-839; sinds dan roept
+    //    `pg_cron` hem elk uur aan (0346) en is GitHub ook hier het reservenet.
+    expect(uurjobsUit(echteWorkflows())).toEqual(['advisories.yml']);
   });
 
-  // ⚠️ De minuten van Actions (QS8-126): de koppelpas vuurt elk uur op minuut 45
-  //    en niet vaker, zoals besloten in QS8-790 (AC 2). Een tweede cron-regel of
-  //    een `*/15` erbij is meer runs en dus meer minuten zodra de repo privé is,
-  //    en een andere minuut botst met `rollover` (:00) of `notificaties` (:30) op
-  //    dezelfde `max_connections`.
-  it('plant de koppelpas precies één keer per uur, op minuut 45', () => {
+  // ⚠️ De minuten van Actions (QS8-126): sinds QS8-839 vuurt het reservenet van
+  //    de koppelpas elke zes uur op minuut 45, en niet vaker. Een tweede
+  //    cron-regel of een terugval naar elk uur is meer runs en dus meer minuten
+  //    zodra de repo privé is, en een andere minuut botst met `rollover` (:00) of
+  //    `notificaties` (:30) op dezelfde `max_connections`.
+  it('plant het reservenet van de koppelpas precies één keer per zes uur, op minuut 45', () => {
     const crons = echteWorkflows()['koppelen.yml']!
       .split('\n')
       .map((r) => /^\s*-?\s*cron:\s*['"]?([^'"#]+?)['"]?\s*(#.*)?$/.exec(r)?.[1])
       .filter((c): c is string => c !== undefined);
-    expect(crons).toEqual(['45 * * * *']);
+    expect(crons).toEqual(['45 */6 * * *']);
   });
 
   // De naad tussen register en bestand: staat een workflow in
@@ -196,10 +196,11 @@ describe('bewaakteJobsUit — elke job zijn eigen grens', () => {
     expect(advisories).toMatchObject({ drempelUur: GETOLEREERDE_VERTRAGING_UUR, alleenMain: false });
     expect(GETOLEREERDE_VERTRAGING_RESERVE_UUR).toBe(72);
     expect(rollover).toMatchObject({ soort: 'reservejob', drempelUur: 72, alleenMain: false, verwacht7d: 28 });
+    // QS8-839: de koppelpas loopt op `pg_cron`; zijn workflow is reservenet.
     expect(jobs.find((j) => j.naam === 'koppelen.yml')).toMatchObject({
-      soort: 'uurjob',
-      drempelUur: GETOLEREERDE_VERTRAGING_UUR,
-      verwacht7d: 168,
+      soort: 'reservejob',
+      drempelUur: 72,
+      verwacht7d: 28,
       alleenMain: false,
     });
     expect(jobs.map((j) => j.naam).sort()).toEqual(
@@ -433,7 +434,7 @@ describe('hoofd — de uitslag voor de echte workflows', () => {
     expect(code).toBe(0);
     expect(uit.join('\n')).toContain('5 geplande job(s) hebben binnen hun grens');
     expect(uit.join('\n')).toContain('browsertest.yml (72 u)');
-    expect(uit.join('\n')).toContain('koppelen.yml (12 u)');
+    expect(uit.join('\n')).toContain('koppelen.yml (72 u)');
     expect(fout).toEqual([]);
   });
 
@@ -596,9 +597,10 @@ describe('de bewaker zelf', () => {
 });
 
 describe('reservejobsUit — QS8-835', () => {
-  it('vindt precies de rollover en de notificaties, elke zes uur', () => {
+  it('vindt precies de koppelpas, de rollover en de notificaties, elke zes uur', () => {
     const alle = echteWorkflows();
-    expect(reservejobsUit(alle)).toEqual(['notificaties.yml', 'rollover.yml']);
+    expect(reservejobsUit(alle)).toEqual(['koppelen.yml', 'notificaties.yml', 'rollover.yml']);
+    expect(alle['koppelen.yml']).toMatch(/^\s*- cron: '45 \*\/6 \* \* \*'$/m);
     expect(alle['rollover.yml']).toMatch(/^\s*- cron: '0 \*\/6 \* \* \*'$/m);
     expect(alle['notificaties.yml']).toMatch(/^\s*- cron: '30 \*\/6 \* \* \*'$/m);
   });
@@ -622,9 +624,15 @@ describe('beoordeelHartslag — runs per venster, QS8-835', () => {
 
   it('houdt de frequentiegrens vast: twintig is genoeg, negentien niet, ook met een verse laatste run', () => {
     expect(MIN_GESLAAGD_PER_24U).toBe(20);
-    const op = beoordeelHartslag([hartslagRij('notificaties', 20, 0.5), hartslagRij('rollover', 24, 0.5)], NU);
+    const op = beoordeelHartslag(
+      [hartslagRij('koppelen', 24, 0.5), hartslagRij('notificaties', 20, 0.5), hartslagRij('rollover', 24, 0.5)],
+      NU,
+    );
     expect(op.rood).toBe(false);
-    const onder = beoordeelHartslag([hartslagRij('notificaties', 24, 0.5), hartslagRij('rollover', 19, 0.5, { mislukt: 5 })], NU);
+    const onder = beoordeelHartslag(
+      [hartslagRij('koppelen', 24, 0.5), hartslagRij('notificaties', 24, 0.5), hartslagRij('rollover', 19, 0.5, { mislukt: 5 })],
+      NU,
+    );
     expect(onder.rood).toBe(true);
     expect(onder.regels.join('\n')).toContain('✗ pg_cron/rollover: minder dan 20 geslaagde runs');
     expect(onder.regels.join('\n')).not.toContain('✗ pg_cron/notificaties');
@@ -666,7 +674,7 @@ describe('haalHartslag — QS8-835', () => {
     const haalOp = vi.fn();
     const lees = vi.fn(() => JSON.stringify(gezondeHartslag()));
     const rijen = await haalHartslag({ HARTSLAG_BESTAND: '/tmp/h.json', SUPABASE_SERVICE_ROLE_KEY: 'k' }, haalOp, lees);
-    expect(rijen).toHaveLength(2);
+    expect(rijen).toHaveLength(PG_CRON_JOBS.length);
     expect(haalOp).not.toHaveBeenCalled();
   });
 
@@ -701,7 +709,7 @@ describe('hoofd — de hartslag van pg_cron, QS8-835', () => {
 
   it('is groen met een gezonde hartslag en noemt de frequentiegrens', async () => {
     expect(await hoofd(echteWorkflows, vers, NU, async () => gezondeHartslag())).toBe(0);
-    expect(uit.join('\n')).toContain('pg_cron: notificaties, rollover (≥ 20 per 24 u)');
+    expect(uit.join('\n')).toContain('pg_cron: koppelen, notificaties, rollover (≥ 20 per 24 u)');
   });
 
   it('wordt rood bij te weinig runs, ook als elke GitHub-run vers is', async () => {
@@ -739,7 +747,11 @@ describe('de naad tussen het register en migratie 0345', () => {
   });
 
   it('kent in de CHECK precies dezelfde jobs', () => {
-    const check = /uurjob_aanroepen_job_bekend check \(job in \(([^)]*)\)\)/.exec(sql)?.[1] ?? '';
+    // ⚠️ De láátste definitie, niet de eerste (QS8-839): 0346 verruimt de CHECK
+    //    van 0345, en een `exec` op alle migraties samen las tot dan 0345 — een
+    //    toets die groen bleef als de verruiming 'koppelen' vergat.
+    const checks = [...sql.matchAll(/uurjob_aanroepen_job_bekend check \(job in \(([^)]*)\)\)/g)];
+    const check = checks.at(-1)?.[1] ?? '';
     const jobs = [...check.matchAll(/'([a-z]+)'/g)].map((m) => m[1]).sort();
     expect(jobs).toEqual([...PG_CRON_JOBS].sort());
   });

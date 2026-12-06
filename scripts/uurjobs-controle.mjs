@@ -81,9 +81,9 @@ const UUR = 3_600_000;
  * ⚠️ **Vandaag leeg, en dat is de stand en geen vergeten opruiming.** Tot QS8-790
  *    stond hier `koppelen.yml`: de Edge Function `koppelen` stond niet op
  *    productie en werd pas gedeployd ná de meldingstest van QS8-634 (besluit van
- *    Quinten, 17-11-2026, QS8-641). Sinds QS8-790 staat hij gedeployd en gepland,
- *    en vindt `uurjobsUit()` hem vanzelf, met de uurjobgrens van
- *    `GETOLEREERDE_VERTRAGING_UUR`. Zet je een uurjob bewust uit, zet hem dan hier
+ *    Quinten, 17-11-2026, QS8-641). Sinds QS8-790 staat hij gedeployd en gepland;
+ *    sinds QS8-839 roept `pg_cron` hem elk uur aan en vindt `reservejobsUit()`
+ *    `koppelen.yml` als reservenet (elke zes uur). Zet je een uurjob bewust uit, zet hem dan hier
  *    terug mét reden — en met "planning staat UIT" in het workflowbestand zelf.
  *
  * @type {Record<string, string>}
@@ -151,7 +151,8 @@ export function nachtjobsUit(bestanden) {
  * Hoe oud de laatste geslaagde run van een reservejob mag zijn — QS8-835.
  *
  * ⚠️ **Een reservejob is de GitHub-planning die sinds QS8-835 achter `pg_cron`
- *    staat**: `rollover.yml` en `notificaties.yml` vragen elke zes uur een run.
+ *    staat**: `rollover.yml`, `notificaties.yml` en sinds QS8-839 `koppelen.yml` vragen elke
+ *    zes uur een run.
  *    📏 Bij het ritme dat GitHub deze repo geeft (~1 op 8, gemeten 06-12-2026) is
  *    dat gemiddeld één run per twee dagen. Drie dagen is de grens waarop het
  *    reservenet zelf als weg geldt; de echte hartslag is die van `pg_cron`
@@ -184,8 +185,12 @@ export function reservejobsUit(bestanden) {
  *    `cron.schedule('uurjob-<naam>', …)` en in de CHECK `uurjob_aanroepen_job_bekend`
  *    van de migratie. Komt er een job bij in de database en niet hier, dan wordt
  *    hij niet geteld; `tests/scripts/uurjobs-controle.test.ts` legt ze naast elkaar.
+ *
+ * ⚠️ `koppelen` staat erin sinds QS8-839 (migratie 0346), op :45 en met een
+ *    minimumpauze van 50 minuten in het slot. Een overgeslagen run (`te_vroeg`)
+ *    antwoordt `ok: true` en telt hier als geslaagd: de pas die al liep deed het werk.
  */
-export const PG_CRON_JOBS = ['notificaties', 'rollover'];
+export const PG_CRON_JOBS = ['koppelen', 'notificaties', 'rollover'];
 
 /**
  * Hoeveel geslaagde runs een `pg_cron`-job in 24 uur minstens moet hebben.

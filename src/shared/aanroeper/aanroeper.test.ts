@@ -5,6 +5,7 @@ import {
   MINIMALE_GEHEIMLENGTE,
   aanroeperVan,
   gelijkInConstanteTijd,
+  naSlot,
   rolUit,
   toegangVan,
 } from './index';
@@ -124,5 +125,29 @@ describe('toegangVan', () => {
       status: 403,
       code: 'geen_toegang',
     });
+  });
+});
+
+describe('naSlot — QS8-839', () => {
+  it('laat een run met slot door, zonder melding', () => {
+    expect(naSlot('cron', { genomen: true }, true)).toEqual({ draai: true, meldFout: false });
+    expect(naSlot('service_role', { genomen: true }, false)).toEqual({ draai: true, meldFout: false });
+  });
+
+  it('noemt een bezet slot te_vroeg bij een pauze, en loopt_al zonder', () => {
+    expect(naSlot('cron', { genomen: false }, true)).toEqual({ draai: false, status: 200, overgeslagen: 'te_vroeg' });
+    expect(naSlot('service_role', { genomen: false }, true)).toMatchObject({ draai: false, overgeslagen: 'te_vroeg' });
+    expect(naSlot('cron', { genomen: false }, false)).toMatchObject({ draai: false, overgeslagen: 'loopt_al' });
+  });
+
+  // ⚠️⚠️ De grendel: een slot dat niet te nemen is, haalt de pauze niet stil weg
+  //    voor wie alleen het cron-geheim heeft.
+  it('sluit de cron-weg bij een slotfout als het slot een pauze is', () => {
+    expect(naSlot('cron', { fout: true }, true)).toEqual({ draai: false, status: 503, code: 'slot_onbekend' });
+  });
+
+  it('laat de service-role-weg en een job zonder pauze doorlopen bij een slotfout, met melding', () => {
+    expect(naSlot('service_role', { fout: true }, true)).toEqual({ draai: true, meldFout: true });
+    expect(naSlot('cron', { fout: true }, false)).toEqual({ draai: true, meldFout: true });
   });
 });

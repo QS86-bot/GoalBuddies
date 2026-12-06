@@ -5,13 +5,13 @@ name: Koppelen
 # aan — zonder deze planning staat er een wachtrij die nooit leegloopt, en dat is
 # erger dan geen knop: de gebruiker heeft zich aangemeld en er gebeurt niets.
 #
-# ⚠️ Waarom hier en niet via Supabase Cron. Supabase Cron ís pg_cron, en een Edge
-#    Function aanroepen vanuit de database vraagt `pg_net` plus een
-#    Authorization-header met de service-role-key. Die sleutel zou daarmee in de
-#    database komen te staan — precies wat een service-role-key hoort te
-#    vermijden, en in strijd met CLAUDE.md beveiligingsregel 4. Hier staat hij in
-#    GitHub Secrets en dus in een env var. Zelfde besluit en zelfde reden als bij
-#    `rollover.yml` (Quinten, 19-08-2026).
+# ⚠️⚠️ **Sinds QS8-839 is dit het reservenet en niet meer de planner.** Elk uur
+#    roept `pg_cron` de koppelpas aan (migratie 0346, `uurjob-koppelen`, op :45),
+#    met het cron-geheim van 0345 en níet met de service-role-key: die blijft hier,
+#    in GitHub Secrets (CLAUDE.md beveiligingsregel 4). 📏 GitHub haalde in deze
+#    repo ~1 op de 8 geplande runs (QS8-835, 06-12-2026), op elke minuut even
+#    slecht; elk uur hier gaf de koppelpas dus ~14 runs per week.
+#    Uitleg in `docs/decisions/2026-12-06-koppelen-loopt-op-pg-cron-met-een-minimumpauze.md`.
 
 on:
   # ⚠️⚠️ **De planning staat AAN sinds QS8-790 (besluit van Quinten, 22-11-2026).**
@@ -23,19 +23,23 @@ on:
   #    Weer uitzetten = `schedule:` en de `cron:` hieronder in commentaar, en
   #    `koppelen.yml` met een reden terug in `BEWUST_NIET_GEPLAND` in
   #    `scripts/uurjobs-controle.mjs`. Anders meldt `uurjobs:controle` hem na
-  #    twaalf uur als te oud.
+  #    72 uur als te oud (de reservegrens, sinds QS8-839). Het uitzetten van de
+  #    koppelpas zelf gaat sinds QS8-839 via `cron.unschedule('uurjob-koppelen')`.
   schedule:
-    # ⚠️ Op minuut 45, en dat is geen willekeur: `rollover` staat op :00 en
-    #    `notificaties` op :30. Drie jobs op hetzelfde moment delen dezelfde
-    #    gratis-tier-verbindingslimiet (`max_connections` is 60 voor de héle
-    #    database, zie CLAUDE.md), en een koppelpas die daarop stukloopt is een
-    #    wachtrij die stil blijft staan.
+    # ⚠️⚠️ **Elke zes uur, als reservenet** (QS8-839, besluit Orchestrator B
+    #    06-12-2026). Zelfde vorm als `rollover.yml` (`0 */6`) en
+    #    `notificaties.yml` (`30 */6`): genoeg om een stille `pg_cron` op te
+    #    vangen, en een zesde van de Actions-minuten zodra de repo privé is
+    #    (QS8-126). Op :45, de minuut van de koppelpas: rollover staat op :00 en
+    #    notificaties op :30, op dezelfde `max_connections`.
     #
-    # ⚠️ Elk uur en niet vaker: dat is het besluit in QS8-790 (AC 2). Wie zich
-    #    aanmeldt terwijl de bak al vol is, hoort niet tot morgen te wachten, en
-    #    de functie is idempotent. Vaker kost Actions-minuten zodra de repo privé
-    #    is (QS8-126); `tests/scripts/uurjobs-controle.test.ts` legt de cron vast.
-    - cron: '45 * * * *'
+    # ⚠️ **Valt deze run binnen 50 minuten na een start van `pg_cron`, dan
+    #    antwoordt de functie `{"ok":true,"overgeslagen":"te_vroeg"}`** — het slot
+    #    van `koppelen` is ook een minimumpauze (0346). Dat is groen en terecht:
+    #    de pas die al liep deed het werk. Een handmatige run valt er ook onder.
+    #
+    # `tests/scripts/uurjobs-controle.test.ts` legt deze cron vast.
+    - cron: '45 */6 * * *'
   # Handmatig starten, om te testen en om een gemiste run in te halen.
   workflow_dispatch:
 
