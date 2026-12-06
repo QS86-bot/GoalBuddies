@@ -319,6 +319,7 @@ export {
   KLASSEMENT_BOVENSTE,
   groepeerKlassementen,
   naarKlassementenRij,
+  ontdubbelRijen,
   toonAlleLeden,
   uniekeKaarten,
   type Klassementkaart,

@@ -20,6 +20,7 @@ import { nl } from '../../src/shared/i18n/nl';
 const lees = (pad: string): string => zonderCommentaar(readFileSync(join(__dirname, '../..', pad), 'utf8'));
 const regel = lees('src/schermen/klassementen/KlassementRegel.tsx');
 const kaartBron = lees('src/schermen/klassementen/KlassementKaart.tsx');
+const hook = lees('src/schermen/klassementen/useKlassementen.ts');
 const SCHERMSLEUTELS = Object.keys(nl).filter((s) => s.startsWith('klassementen.'));
 
 describe('de klassementsregel', () => {
@@ -43,5 +44,11 @@ describe('de klassementsregel', () => {
       expect(alles, sleutel).not.toMatch(/laatste|achterstand|gemist|verloren|verlies|last place|behind|lost|missed/i);
       expect(/\p{Extended_Pictographic}/u.test(alles), sleutel).toBe(false);
     }
+  });
+});
+
+describe('samengevoegde bladzijden', () => {
+  it('de toestand ontdubbelt de rijen vóór het groeperen, anders wordt een groep op twee bladzijden één kaart met dubbele regels', () => {
+    expect(hook).toMatch(/groepeerKlassementen\(ontdubbelRijen\(/);
   });
 });

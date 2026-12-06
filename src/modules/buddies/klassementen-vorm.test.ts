@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   groepeerKlassementen,
   naarKlassementenRij,
+  ontdubbelRijen,
   toonAlleLeden,
   uniekeKaarten,
   type KlassementenRij,
@@ -106,5 +107,23 @@ describe('toonAlleLeden', () => {
     expect(kaart && toonAlleLeden(kaart)).toBe(true);
     const klein = groepeerKlassementen(['a', 'b', 'c', 'd', 'e'].map((u, i) => rij('g', u, 9 - i, i + 1, 6)).concat(rij('g', 'ik', 1, 6, 6)), 'ik')[0];
     expect(klein && toonAlleLeden(klein)).toBe(false);
+  });
+});
+
+describe('ontdubbelRijen', () => {
+  it('een groep die op twee bladzijden staat wordt één kaart zonder dubbele regels, de eerste bladzijde wint', () => {
+    const pagina1 = [rij('g', 'a', 9, 1, 3), rij('g', 'ik', 5, 2, 3)];
+    // Dezelfde groep op bladzijde twee (de offset verschoof), met een andere puntenstand voor Anna en het derde lid erbij.
+    const pagina2 = [rij('g', 'a', 8, 1, 3), rij('g', 'ik', 5, 2, 3), rij('g', 'c', 1, 3, 3), rij('h', 'ik', 2, 1, 1)];
+    const kaarten = groepeerKlassementen(ontdubbelRijen([...pagina1, ...pagina2]), 'ik');
+    expect(kaarten.map((k) => k.groupId)).toEqual(['g', 'h']);
+    expect(kaarten[0]?.bovenste.map((r) => r.userId)).toEqual(['a', 'ik', 'c']);
+    expect(kaarten[0]?.bovenste[0]?.punten).toBe(9);
+  });
+
+  it('zonder ontdubbelen zou dezelfde invoer dubbele regels geven (de fout die dit voorkomt)', () => {
+    const rijen = [rij('g', 'a', 9, 1, 2), rij('g', 'ik', 5, 2, 2), rij('g', 'a', 8, 1, 2)];
+    expect(groepeerKlassementen(rijen, 'ik')[0]?.bovenste.filter((r) => r.userId === 'a')).toHaveLength(2);
+    expect(groepeerKlassementen(ontdubbelRijen(rijen), 'ik')[0]?.bovenste.filter((r) => r.userId === 'a')).toHaveLength(1);
   });
 });

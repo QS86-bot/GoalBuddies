@@ -1,6 +1,7 @@
 import { fetchMijnKlassementen } from '@/modules/buddies';
 import { Klassementenscherm } from '@/schermen/klassementen';
 import { t } from '@/shared/i18n';
+import { useVolgTaal } from '@/shared/i18n/react';
 import { Screen } from '@/shared/ui';
 
 /**
@@ -8,6 +9,7 @@ import { Screen } from '@/shared/ui';
  * de RPC `mijn_klassementen()` (0338). Dit scherm verbergt niets op eigen gezag.
  */
 export default function Klassementen() {
+  useVolgTaal();
   return (
     <Screen title={t('klassementen.titel')} terug={{ naar: '/groep' }}>
       <Klassementenscherm laad={fetchMijnKlassementen} />

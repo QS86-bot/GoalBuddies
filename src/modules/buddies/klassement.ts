@@ -135,7 +135,8 @@ export const KLASSEMENTEN_GROEPEN_PER_PAGINA = 10;
 export async function fetchMijnKlassementen(
   na: string | null,
 ): Promise<{ readonly rijen: readonly KlassementenRij[]; readonly volgende: string | null }> {
-  const offset = Math.max(0, Number(na ?? 0) || 0);
+  const gevraagd = Number(na ?? 0);
+  const offset = Number.isSafeInteger(gevraagd) ? Math.max(0, gevraagd) : 0;
 
   const { data, error } = await supabase().rpc('mijn_klassementen', {
     p_limit: KLASSEMENTEN_GROEPEN_PER_PAGINA,

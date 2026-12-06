@@ -120,6 +120,22 @@ export function groepeerKlassementen(rijen: readonly KlassementenRij[], mijnId: 
 }
 
 /**
+ * Haalt dubbele rijen weg uit samengevoegde bladzijden: dezelfde groep en hetzelfde lid, de eerste wint.
+ *
+ * ⚠️ **Dit moet vóór het groeperen**, want `groepeerKlassementen()` groepeert alle rijen in één keer op groep. Iemand die tussen twee bladzijden ergens lid
+ *    wordt, verschuift de offset, en dan staat een groep op beide bladzijden; zonder deze stap wordt dat één kaart met dubbele regels.
+ */
+export function ontdubbelRijen(rijen: readonly KlassementenRij[]): readonly KlassementenRij[] {
+  const gezien = new Set<string>();
+  return rijen.filter((rij) => {
+    const sleutel = `${rij.groupId}|${rij.userId}`;
+    if (gezien.has(sleutel)) return false;
+    gezien.add(sleutel);
+    return true;
+  });
+}
+
+/**
  * Voegt bladzijden samen zonder dubbele groepen: wie tussen twee bladzijden ergens lid wordt, verschuift de offset, en dan komt
  * een groep op twee bladzijden voor. De eerste wint.
  */

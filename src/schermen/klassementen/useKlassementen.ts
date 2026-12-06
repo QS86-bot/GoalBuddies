@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { groepeerKlassementen, uniekeKaarten, type Klassementkaart, type KlassementenRij } from '@/modules/buddies';
+import { groepeerKlassementen, ontdubbelRijen, uniekeKaarten, type Klassementkaart, type KlassementenRij } from '@/modules/buddies';
 import { useBladerlijst, type Bladzijde } from '@/shared/ui';
 
 import { FILTER_ALLE, geldigFilter, zichtbareKaarten } from './weergave';
@@ -21,7 +21,7 @@ export function useKlassementen(mijnId: string, laad: (na: string | null) => Pro
   const [filter, kies] = useState<string>(FILTER_ALLE);
   const lijst = useBladerlijst<KlassementenRij>(laad, [mijnId]);
 
-  const kaarten: readonly Klassementkaart[] = uniekeKaarten(groepeerKlassementen(lijst.rijen ?? [], mijnId));
+  const kaarten: readonly Klassementkaart[] = uniekeKaarten(groepeerKlassementen(ontdubbelRijen(lijst.rijen ?? []), mijnId));
   const gekozen = geldigFilter(filter, kaarten);
 
   return {
