@@ -291,6 +291,11 @@ export const CENSUS = {
     groepszichtbaar: false,
     kolommen: 'user_id, group_id, gedempt_op',
   },
+  // QS8-756: het achteraf-venster van de weekpas. Alleen de eigen rij; een open venster is een gemiste week.
+  weekpas_vensters: {
+    groepszichtbaar: false,
+    kolommen: 'goal_id, cycle_start_date, user_id, venster_tot, herberekend_op, created_at',
+  },
   // QS8-784: wie de uitnodigingskaart van het klassement wegklikte. Alleen de eigen rij (domeinregel 7, P3 c).
   klassement_uitnodiging_weg: {
     groepszichtbaar: false,
