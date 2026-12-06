@@ -77,14 +77,39 @@ describe('uurjobsUit', () => {
   // `BEWUST_NIET_GEPLAND`, dan mag hij niet op de planning staan en moet hij
   // zelf zeggen dat dat zo is. Vandaag is het register leeg (QS8-790); de toets
   // geldt voor wie er weer een in zet.
-  it('houdt een bewust niet geplande workflow uit de uurjobs, met de reden in het bestand', () => {
-    const alle = echteWorkflows();
-    for (const [naam, reden] of Object.entries(BEWUST_NIET_GEPLAND)) {
-      expect(alle[naam], `${naam} moet bestaan`).toBeDefined();
-      expect(uurjobsUit(alle), `${naam} staat bewust niet op de planning`).not.toContain(naam);
-      expect(alle[naam]).toMatch(/planning staat UIT/);
-      expect(reden.length).toBeGreaterThan(10);
+  // ⚠️ Het echte register is sinds QS8-790 leeg, en een lus over een leeg object
+  //    is altijd groen. Daarom krijgt de toets hieronder ook een register mét
+  //    inhoud: de goede vorm en elke foute vorm apart.
+  function registerFouten(register: Record<string, string>, alle: Record<string, string>): string[] {
+    const fouten: string[] = [];
+    for (const [naam, reden] of Object.entries(register)) {
+      if (alle[naam] === undefined) fouten.push(`${naam} bestaat niet`);
+      else {
+        if (uurjobsUit(alle).includes(naam)) fouten.push(`${naam} staat toch op de planning`);
+        if (!/planning staat UIT/.test(alle[naam])) fouten.push(`${naam} zegt niet dat hij uit staat`);
+      }
+      if (reden.length <= 10) fouten.push(`${naam} heeft geen reden`);
     }
+    return fouten;
+  }
+
+  it('houdt een bewust niet geplande workflow uit de uurjobs, met de reden in het bestand', () => {
+    expect(registerFouten(BEWUST_NIET_GEPLAND, echteWorkflows())).toEqual([]);
+  });
+
+  it('ijkt de registertoets met een gevuld register', () => {
+    const uit = "# De planning staat UIT.\non:\n  workflow_dispatch:\n  # schedule:\n  #   - cron: '45 * * * *'\n";
+    const aan = "on:\n  schedule:\n    - cron: '45 * * * *'\n";
+    const reden = 'de functie staat niet op productie';
+    expect(registerFouten({ 'a.yml': reden }, { 'a.yml': uit })).toEqual([]);
+    expect(registerFouten({ 'a.yml': reden }, {})).toEqual(['a.yml bestaat niet']);
+    expect(registerFouten({ 'a.yml': reden }, { 'a.yml': aan + '# planning staat UIT\n' })).toEqual([
+      'a.yml staat toch op de planning',
+    ]);
+    expect(registerFouten({ 'a.yml': reden }, { 'a.yml': 'on:\n  workflow_dispatch:\n' })).toEqual([
+      'a.yml zegt niet dat hij uit staat',
+    ]);
+    expect(registerFouten({ 'a.yml': 'kort' }, { 'a.yml': uit })).toEqual(['a.yml heeft geen reden']);
   });
 
   it('vindt een derde uurjob vanzelf, ook met dubbele aanhalingstekens', () => {

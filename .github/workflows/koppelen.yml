@@ -73,8 +73,15 @@ jobs:
           #    letten, dan telt een 500 met een keurige JSON-fout als succes —
           #    en een stil falende koppelpas is erger dan geen koppelpas, want
           #    niemand merkt het tot iemand klaagt dat hij weken wacht.
+          #
+          # ⚠️ `--max-time` ligt bóven de wandklok van de functie (150 s op de
+          #    gratis tier), om dezelfde reden als in `rollover.yml` (QS8-685):
+          #    daar stond ook 120, en rood betekende toen "het antwoord kwam
+          #    laat" in plaats van "er is iets mis". Gelijkgetrokken in QS8-790,
+          #    toen de planning aan ging. `timeout-minutes: 5` ligt er weer boven.
+          #    TODO(paid-tier): de limiet wordt daar 400 s; dan ook dit getal.
           status=$(curl -s -S -o /tmp/koppelen.json -w '%{http_code}' \
-            --max-time 120 \
+            --max-time 240 \
             -X POST "${SUPABASE_URL}/functions/v1/koppelen" \
             -H "Authorization: Bearer ${SERVICE_ROLE_KEY}" \
             -H 'Content-Type: application/json')
