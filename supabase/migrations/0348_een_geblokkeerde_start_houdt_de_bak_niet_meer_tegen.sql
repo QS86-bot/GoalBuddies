@@ -25,8 +25,7 @@
 -- Wat er verandert
 -- ---------------------------------------------------------------------------
 --
--- **Optie A uit het voorstel aan Orchestrator B — gekozen door de orchestrator,
--- ter bevestiging bij Quinten.** Lukt de groep vanaf rij 1 niet, dan wordt rij 2
+-- **Optie A uit het voorstel aan Orchestrator B — besluit Quinten 06-12 18:42.** Lukt de groep vanaf rij 1 niet, dan wordt rij 2
 -- de startrij, dan rij 3, enzovoort. Bij elke poging gaan de overige rijen mee in
 -- volgorde van aanmelding. De eerste poging die drie leden haalt, wint.
 --

@@ -1,6 +1,6 @@
 # Een geblokkeerde start houdt de bak niet meer tegen — 06-12-2026 (QS8-836)
 
-**Gekozen door orchestrator, ter bevestiging bij Quinten.** Dit verandert wie met wie gekoppeld wordt. Daarom zijn er drie opties aan Orchestrator B voorgelegd voordat er gebouwd werd. Die koos A en legt de keuze via de hoofdorchestrator aan Quinten voor. De PR wordt pas gemerged na zijn antwoord.
+**Besluit Quinten 06-12 18:42 (optie a).** Dit verandert wie met wie gekoppeld wordt. Daarom zijn er drie opties aan Orchestrator B voorgelegd voordat er gebouwd werd. Die koos A, en Quinten heeft dat via de hoofdorchestrator bevestigd.
 
 Het is geen commitment device en kost geen geld. Het is ook niet onomkeerbaar: migratie 0348 is één `create or replace` met dezelfde handtekening, met het rollback-pad in de kop. Het raakt groepsvorming in groepen van onbekenden, dus de `security-reviewer` draait direct.
 
@@ -14,7 +14,7 @@ De `security-reviewer` vond het bij QS8-832; het bestaat sinds 0300. `vorm_een_b
 
 | Optie | Wat | Oordeel |
 |---|---|---|
-| **A** | Lukt het vanaf rij 1 niet, dan wordt rij 2 de startrij, dan rij 3, enzovoort. De rest gaat mee in volgorde van aanmelding, en de eerste poging met drie leden wint. | **Gekozen.** |
+| **A** | Lukt het vanaf rij 1 niet, dan wordt rij 2 de startrij, dan rij 3, enzovoort. De rest gaat mee in volgorde van aanmelding, en de eerste poging met drie leden wint. | **Gekozen; besluit Quinten 06-12 18:42.** |
 | B | Wie in de lijst iemand blokkeert, valt uit die ronde. | Afgewezen: dat is een nieuwe straf op blokkeren. Wie één persoon blokkeerde, zou ook niet met de rest gekoppeld worden. |
 | C | Zoek de grootst mogelijke groep. | Afgewezen: te duur en te complex voor een groep van 3 tot 5. |
 
