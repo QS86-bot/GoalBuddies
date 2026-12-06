@@ -9,8 +9,8 @@ import { psql } from './psql-stack';
  * ⚠️⚠️ **De belofte: elke vormbare bak komt binnen een begrensd aantal runs aan
  *    de beurt, hoeveel onvormbare bakken er ook voor staan.** Op 0302 telde de
  *    grens van `vorm_buddygroepen()` bekeken bakken in plaats van gevormde
- *    groepen. Een bak die drie mensen telt maar niets vormt (hier: één persoon
- *    die alle anderen geblokkeerd heeft) hield een plek in de twintig bezet, en
+ *    groepen. Een bak die drie mensen telt maar niets vormt (hier: blokkades
+ *    die in elk drietal zitten) hield een plek in de twintig bezet, en
  *    niets aan zo'n bak verandert tussen twee runs. 📏 Dit bestand was op 0302
  *    rood: `gevormd: 0`.
  *
@@ -129,12 +129,23 @@ describe.skipIf(!rlsTestsConfigured)('de matcher verhongert niet — QS8-832', (
     psql(`update profiles set week_start_day = 3 where id in (${lijst(vormbaar)})`);
     psql(`update profiles set week_start_day = 5 where id in (${lijst([...klein, ...groot])})`);
 
-    // ⚠️ De aanvoerder blokkeert de andere drie. Hij is in elke bak de oudste
-    //    rij, dus `vorm_een_buddygroep()` kiest hem eerst en slaat daarna
-    //    iedereen over: vier mensen in de bak, geen groep eruit.
+    // ⚠️ De aanvoerder blokkeert de andere drie, en de eerste van die drie
+    //    blokkeert de tweede. Dan zit er in élk drietal uit de bak een
+    //    blokkade: vier mensen, en geen groep eruit, welke startrij
+    //    `vorm_een_buddygroep()` ook probeert.
+    //
+    // ⚠️⚠️ **Die tweede blokkade kwam erbij met QS8-836 (0348).** Tot daar
+    //    begon de functie altijd bij de oudste rij, en was één blokkerende
+    //    aanvoerder genoeg. Sinds 0348 probeert hij de volgende startrij, en
+    //    dan vormden de andere drie samen wél een groep: 📏 `gevormd: 11` in
+    //    plaats van 1. De test toetste toen niet meer wat zijn titel belooft.
     psql(
       `insert into user_blocks (blocker_id, blocked_id)
        select '${aanvoerder.id}'::uuid, b from unnest(array[${lijst(geblokkeerd)}]) as b`,
+    );
+    psql(
+      `insert into user_blocks (blocker_id, blocked_id)
+       values ('${geblokkeerd[0]?.id}', '${geblokkeerd[1]?.id}')`,
     );
   }, SETUP_TIMEOUT);
 
