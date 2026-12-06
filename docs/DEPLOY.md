@@ -979,6 +979,19 @@ verschil uit de fout.
 Andersom (eerst de functies) werkt ook: `PGRST202` geeft `zonder_venster` en de run gaat door, maar elke
 volledige run meldt dan `…_venster_onbekend`. Rollback: de `ROLLBACK-PAD`-kop van 0349.
 
+**De herkansing (QS8-847, migratie 0350).** Na 0349; er hoort geen Edge-deploy bij.
+
+1. `pg_dump` vooraf.
+2. 0350 afspelen. Meting: `select jobname, schedule, command from cron.job order by jobname;` geeft
+   vier jobs: `uurjob-notificaties` (`30 * * * *`), `uurjob-notificaties-herkansing` (`45 * * * *`),
+   `uurjob-rollover` (`0 * * * *`) en `uurjob-rollover-herkansing` (`15 * * * *`).
+3. Na een uur: `select status, count(*) from cron.job_run_details where command like '%herkans_uurjob%' group by 1;`
+   geeft `succeeded`, en `select count(*) from public.uurjob_aanroepen where herkansing;` blijft 0 zolang
+   de hoofdruns volledig zijn. Een herkansing in een dicht uur schrijft geen rij.
+4. `uurjobs:controle` toont per job `… herkansing(en)` in plaats van `herkansingen onbekend (vóór 0350)`.
+
+Rollback: de `ROLLBACK-PAD`-kop van 0350.
+
 **Rollback:** de `ROLLBACK-PAD`-kop van 0345. In het kort: `cron.unschedule` voor
 beide jobs, en de drie functies, `uurjob_aanroepen` en `uurjob_slot` laten vallen.
 De extensies blijven staan. Daarna de drie Vault-geheimen en `CRON_SECRET`

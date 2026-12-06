@@ -8,6 +8,7 @@ import {
   GEEN_HARTSLAG,
   GEEN_TOKEN,
   GETOLEREERDE_VERTRAGING_RESERVE_UUR,
+  MAX_HERKANSINGEN_PER_24U,
   MAX_LEEFTIJD_PG_CRON_UUR,
   MIN_GESLAAGD_PER_24U,
   PG_CRON_JOBS,
@@ -59,6 +60,7 @@ function hartslagRij(job: string, geslaagd: number, laatsteUur: number | null, e
     mislukt: extra.mislukt ?? 0,
     open: extra.open ?? 0,
     laatste_geslaagd: laatsteUur === null ? null : uurGeleden(laatsteUur),
+    ...(extra.herkansingen === undefined ? {} : { herkansingen: extra.herkansingen }),
   };
 }
 const gezondeHartslag = () => PG_CRON_JOBS.map((job) => hartslagRij(job, 24, 0.5));
@@ -626,6 +628,35 @@ describe('beoordeelHartslag — runs per venster, QS8-835', () => {
   });
 });
 
+describe('beoordeelHartslag — herkansingen, QS8-847', () => {
+  // ⚠️ Een geslaagde herkansing kan een kapotte hoofdrun verbergen: 24 afgekapte
+  //    hoofdruns plus 24 geslaagde herkansingen haalt de frequentiegrens.
+  it('is rood als de herkansingen een kapotte hoofdrun verbergen, ook met 24 geslaagd', () => {
+    const h = beoordeelHartslag(
+      [hartslagRij('notificaties', 24, 0.5, { herkansingen: 0 }), hartslagRij('rollover', 24, 0.2, { mislukt: 24, herkansingen: 24 })],
+      NU,
+    );
+    expect(h.rood).toBe(true);
+    expect(h.regels.join('\n')).toContain('✗ pg_cron/rollover: meer dan 3 herkansingen');
+    expect(h.regels.join('\n')).not.toContain('✗ pg_cron/notificaties');
+  });
+
+  it('houdt de grens vast: drie is genoeg, vier niet', () => {
+    expect(MAX_HERKANSINGEN_PER_24U).toBe(3);
+    const op = beoordeelHartslag(PG_CRON_JOBS.map((j) => hartslagRij(j, 24, 0.5, { mislukt: 3, herkansingen: 3 })), NU);
+    expect(op.rood).toBe(false);
+    expect(op.regels.join('\n')).toContain('3 herkansing(en)');
+    const boven = beoordeelHartslag(PG_CRON_JOBS.map((j) => hartslagRij(j, 24, 0.5, { mislukt: 4, herkansingen: 4 })), NU);
+    expect(boven.rood).toBe(true);
+  });
+
+  it('zegt onbekend, niet nul, als de hartslag de kolom nog niet kent (vóór 0350)', () => {
+    const h = beoordeelHartslag(gezondeHartslag(), NU);
+    expect(h.rood).toBe(false);
+    expect(h.regels.join('\n')).toContain('herkansingen onbekend (vóór 0350)');
+  });
+});
+
 describe('haalHartslag — QS8-835', () => {
   it('zegt GEEN_HARTSLAG zonder bestand en zonder sleutel, en vraagt niets', async () => {
     const haalOp = vi.fn();
@@ -708,6 +739,16 @@ describe('de naad tussen het register en migratie 0345', () => {
   it('plant precies de jobs die de controle telt', () => {
     const gepland = [...sql.matchAll(/cron\.schedule\('uurjob-([a-z]+)'/g)].map((m) => m[1]);
     expect([...new Set(gepland)].sort()).toEqual([...PG_CRON_JOBS].sort());
+  });
+
+  it('plant voor elke job een herkansing een kwartier na de hoofdrun, via herkans_uurjob (QS8-847)', () => {
+    const hoofd = new Map([...sql.matchAll(/cron\.schedule\('uurjob-([a-z]+)', '(\d+) \* \* \* \*'/g)].map((m) => [m[1], Number(m[2])]));
+    const herk = [...sql.matchAll(/cron\.schedule\('uurjob-([a-z]+)-herkansing', '(\d+) \* \* \* \*', \$c\$select public\.herkans_uurjob\('([a-z]+)'\)/g)];
+    expect(herk.map((m) => m[1]).sort()).toEqual([...PG_CRON_JOBS].sort());
+    for (const [, job, minuut, aangeroepen] of herk) {
+      expect(aangeroepen).toBe(job);
+      expect(Number(minuut)).toBe(((hoofd.get(job!) ?? -99) + 15) % 60);
+    }
   });
 
   it('kent in de CHECK precies dezelfde jobs', () => {

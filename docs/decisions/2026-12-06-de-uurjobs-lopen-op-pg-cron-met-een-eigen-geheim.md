@@ -130,7 +130,7 @@ Orchestrator B besloot conservatief: de workflows gaan terug op elk uur, op de m
 
 1. `neem_uurjob_slot()` neemt het slot alleen als de huur om is **én** het venster van dit UTC-uur nog open is. Hij zet `venster_lopend` op `date_trunc('hour', now(), 'UTC')`. Signatuur en returntype zijn gelijk aan 0345, dus `slotUit()` van QS8-842 leest het ongewijzigd.
 2. Aan het eind van een **volledige** run (`volledig: true`, geen fout) roept de functie `sluit_uurjob_venster()` aan. Die zet `venster_af = venster_lopend`. De beoordeling staat één keer in `sluitVenster()` (`src/shared/uurvenster`), met een termijn van 10 s.
-3. Een **afgekapte** run sluit het venster niet. Na de huur mag een volgende aanroep in hetzelfde uur het werk alsnog doen. Zou het venster al bij het nemen sluiten, dan miste dat uur zijn werk (de eis uit QS8-846). ⚠️ **Het slot laat de herkansing toe; niemand plant hem.** `pg_cron` roept elke job één keer per uur aan, dus de herkansing komt alleen van het reservenet, en alleen als dat meer dan 300 s later valt (security-review L2, ER-rij van 06-12-2026). Een tweede cron-aanroep per uur zou dat oplossen; dat is een eigen besluit, want het verandert de planning en de hartslag.
+3. Een **afgekapte** run sluit het venster niet. Na de huur mag een volgende aanroep in hetzelfde uur het werk alsnog doen. Zou het venster al bij het nemen sluiten, dan miste dat uur zijn werk (de eis uit QS8-846). ⚠️ **Het slot laat de herkansing toe; niemand plant hem.** `pg_cron` roept elke job één keer per uur aan, dus de herkansing komt alleen van het reservenet, en alleen als dat meer dan 300 s later valt (security-review L2, ER-rij van 06-12-2026). Een tweede cron-aanroep per uur zou dat oplossen; dat is een eigen besluit, want het verandert de planning en de hartslag. ✅ **Gebouwd in QS8-847 (0350); zie §9b.**
 4. Een **fout bij het sluiten** breekt de run niet: het werk is gedaan. Het gevolg is de toestand van vóór 0349, en een melding `…_venster_fout` of `…_venster_onbekend`.
 
 **Het reservenet blijft werken.** Heeft `pg_cron` het uur volledig gedraaid, dan is de run van GitHub een no-op (`overgeslagen: 'loopt_al'`, 200, de workflow groen). Is de cron-run uitgevallen of afgekapt, dan doet het reservenet het werk. Dat is precies zijn taak.
@@ -158,3 +158,67 @@ Orchestrator B besloot conservatief: de workflows gaan terug op elk uur, op de m
   8. De notificaties geven altijd `true` mee → *laat het venster open na een afgekapte run* (notificaties) rood.
 
 **Uitrol.** 0349 gaat **vóór** de deploy van de Edge Functions met `sluitVenster()`. Andersom werkt het ook (`PGRST202` geeft `zonder_venster`, de run gaat door), maar dan meldt elke volledige run `…_venster_onbekend` tot 0349 er staat. Zie `docs/DEPLOY.md` §2.10.
+
+### 9b. De herkansing wordt gepland — QS8-847, migratie 0350
+
+**Besluit Orchestrator B (06-12-2026): bouwen.** Na 0349 liet het slot een herkansing toe, maar niets plantte hem: `pg_cron` riep elke job één keer per uur aan, en het reservenet loopt na stap 11 van `docs/DEPLOY.md` §2.10 elke zes uur (security-review QS8-846, L2).
+
+| | Wel een tweede schema | Geen tweede schema |
+|---|---|---|
+| Een afgekapte run | krijgt een kwartier later een herkansing in hetzelfde uur | wacht op het volgende uur; voor de notificaties is dat uur van een melding in het exacte lokale uur dan voorbij |
+| Wat het kost | 48 extra `cron`-runs per etmaal, die zonder aanroep eindigen als het uur dicht is | niets |
+| De hartslag | moet herkansingen apart tellen, anders verbergt een geslaagde herkansing een kapotte hoofdrun | ongewijzigd |
+| Dubbel werk | alleen na een afgekapte run, en elke stap is nagelopen (hieronder) | geen |
+
+**Gekozen: wel.** Doorslaggevend is de notificatiejob: een herinnering gaat alleen in het exacte lokale uur (`src/modules/notifications/regels.ts`), dus wat een afgekapte run niet haalde, haalt het volgende uur nooit meer in. De rollover haalt een gemist uur wel in (`closableUserCycle`), maar voor hem kost de herkansing ook niets.
+
+**Hoe het werkt.**
+
+1. `pg_cron` roept om :15 `herkans_uurjob('rollover')` en om :45 `herkans_uurjob('notificaties')` aan, een kwartier na de hoofdrun.
+2. **`herkans_uurjob()` beslist in SQL.** Is het venster van dit UTC-uur dicht, of loopt er nog een huur, dan geeft hij `null` en gaat er niets uit. Anders roept hij `roep_uurjob_aan()` aan en zet hij `herkansing = true` op de logboekrij.
+3. De Edge Function ziet een gewone aanroep, neemt het slot (het uur is open) en doet het werk. Een volledige herkansing sluit het venster.
+
+⚠️ **Waarom de beslissing niet bij de Edge Function ligt.** Daar zou een herkansing in een dicht uur `ok:true, overgeslagen:'loopt_al'` antwoorden, en de oogst telt dat als geslaagd. Dan halen tien echte uren plus tien lege herkansingen de grens van 20. Nu schrijft een lege herkansing geen rij.
+
+⚠️ **Waarom `uurjobs:controle` een tweede grens kreeg.** Raakt elke hoofdrun afgekapt en haalt elke herkansing het wel, dan telt de hartslag 24 geslaagd. Vóór 0350 was die dag rood. `uurjob_hartslag()` geeft nu `herkansingen` per job, en de controle is rood boven **3 per 24 uur** (`MAX_HERKANSINGEN_PER_24U`). Vóór 0350 kent de hartslag die kolom niet, en dan zegt de controle "onbekend" en niet "nul".
+
+**Nagelopen op een tweede run in hetzelfde uur** (op de definities in de database, `pg_get_functiondef`, niet op een migratiebestand). De herkansing begint de profiellus op een willekeurige plek, dus ook bij profielen die de afgekapte run al deed:
+
+| Stap | Waarom een tweede run niets dubbel doet |
+|---|---|
+| `sluit_verstreken_weken_af` | alleen weken op `todo`/`cancelled`; punten en weekpasvensters met `on conflict do nothing` |
+| `maak_straffen_verschuldigd` | alleen commitments op `set` |
+| `activeer_weekplanstap` | `weekplanstap_naar_weekdoel` weigert met `al_geactiveerd` als het doel deze cyclus al een stap heeft |
+| `herbereken_reeks`, `herbereken_risico` | herberekenen uit de bron |
+| `slaap_stille_groepen` | alleen groepen op `active`, die naar `sleeping` gaan |
+| `keur_vastgelopen_goedkeuringen_goed` | alleen weken op `pending`; de punten met `on conflict do nothing` |
+| `maak_seizoensrecaps` | `on conflict do nothing` op `season_recaps` (0158) |
+| bijlagen (`verlopen_*`) | alleen wat nog in `storage.objects` staat; een tweede pas ruimt hooguit meer op |
+| meldingen | de rem op dubbel versturen (`tests/beloftes/notificaties-binnen-de-wandklok.test.ts`) |
+
+Gelijktijdig draaien kan niet: de huur van 0345 sluit dat uit, en `herkans_uurjob()` roept niet aan zolang hij loopt. Er is dus geen stap die idempotent gemaakt hoefde te worden.
+
+**Getoetst.**
+
+- `tests/rls/uurjob-hartslag.test.ts`:
+  - een afgekapte run, gevolgd door een herkansing: één aanroep, gelogd als herkansing, de functie krijgt het slot en de hartslag telt hem;
+  - geen herkansing in een dicht uur of tijdens de huur, en dan ook geen rij;
+  - wel een herkansing als de hoofdrun het slot nooit nam;
+  - de grants.
+- `tests/scripts/uurjobs-controle.test.ts`:
+  - de grens van 3;
+  - "onbekend" vóór 0350;
+  - de naad: elke job heeft een herkansing, een kwartier na zijn hoofdrun, via `herkans_uurjob`.
+- **Met de hand gebroken** (06-12-2026). Elke mutatie werd rood op zijn eigen test:
+  1. de venstertoets weg → *herkanst niet als het uur al volledig gedraaid heeft*;
+  2. de huurtoets weg → *herkanst niet zolang de hoofdrun nog loopt*;
+  3. de vlag `herkansing` niet gezet → *herkanst een afgekapte run …*;
+  4. altijd aanroepen → *herkanst niet als het uur al volledig gedraaid heeft*;
+  5. de herkansingsgrens in de controle weg → beide grenstoetsen;
+  6. de herkansing van de rollover op :20 → de naadtoets.
+
+**Koppelen (#864, QS8-839).** Dat is hier bewust niet meegenomen. #864 voegt `koppelen` toe aan de CHECK's, `neem_uurjob_slot()` en `uurjob_hartslag()`, met het lichaam van 0345. Als #864 na #868 en deze PR landt, moet hij drie dingen meenemen:
+
+- het venster van 0349 in `neem_uurjob_slot()`. `registerdrift:controle` wordt rood als hij regels laat vallen.
+- de kolom `herkansingen` in `uurjob_hartslag()`. Een `create or replace` met het oude returntype faalt daar luid.
+- `koppelen` in de lijst van `herkans_uurjob()` en `sluit_uurjob_venster()`, en een eigen `uurjob-koppelen-herkansing`, als koppelen een herkansing wil. De naadtoets in `tests/scripts/uurjobs-controle.test.ts` eist dat elke job in `PG_CRON_JOBS` er een heeft.

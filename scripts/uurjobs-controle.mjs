@@ -200,9 +200,26 @@ export const MIN_GESLAAGD_PER_24U = 20;
 export const MAX_LEEFTIJD_PG_CRON_UUR = 3;
 
 /**
+ * Hoeveel herkansingen een `pg_cron`-job in 24 uur mag hebben — QS8-847, migratie 0350.
+ *
+ * ⚠️⚠️ **Een geslaagde herkansing kan een kapotte hoofdrun verbergen.** Raakt elke
+ *    hoofdrun afgekapt (`volledig: false`) en haalt de herkansing een kwartier later
+ *    het werk wel, dan telt de hartslag 24 geslaagd en blijft de grens hierboven
+ *    groen. Vóór 0350 was die dag rood. Een herkansing gaat alleen uit als het uur
+ *    nog open is (`herkans_uurjob()`), dus elke herkansing is een uur waarin de
+ *    hoofdrun het niet haalde. Meer dan drie per etmaal betekent dat de job zijn
+ *    uur structureel niet haalt, en dat is werk, zoals `volledig: false` in de
+ *    workflow rood is (QS8-688).
+ *
+ * ⚠️ Vóór 0350 kent de hartslag de kolom niet. Dan is het aantal onbekend en niet
+ *    nul, en is deze grens niet gemeten.
+ */
+export const MAX_HERKANSINGEN_PER_24U = 3;
+
+/**
  * Wat de hartslag van `pg_cron` zegt, per job.
  *
- * @param {{ job: string, aangevraagd: number, geslaagd: number, mislukt: number, open: number, laatste_geslaagd: string | null }[]} rijen
+ * @param {{ job: string, aangevraagd: number, geslaagd: number, mislukt: number, open: number, laatste_geslaagd: string | null, herkansingen?: number }[]} rijen
  * @param {number} nu  milliseconden
  */
 export function beoordeelHartslag(rijen, nu) {
@@ -216,13 +233,17 @@ export function beoordeelHartslag(rijen, nu) {
       continue;
     }
     const leeftijd = r.laatste_geslaagd === null ? null : (nu - Date.parse(r.laatste_geslaagd)) / UUR;
-    const telling = `${r.geslaagd} geslaagd, ${r.mislukt} mislukt, ${r.open} open van ${r.aangevraagd} in 24 u`;
+    const herkansingen = typeof r.herkansingen === 'number' ? r.herkansingen : null;
+    const herkTekst = herkansingen === null ? 'herkansingen onbekend (vóór 0350)' : `${herkansingen} herkansing(en)`;
+    const telling = `${r.geslaagd} geslaagd, ${r.mislukt} mislukt, ${r.open} open van ${r.aangevraagd} in 24 u, ${herkTekst}`;
     const teWeinig = r.geslaagd < MIN_GESLAAGD_PER_24U;
     const teOud = leeftijd === null || leeftijd > MAX_LEEFTIJD_PG_CRON_UUR;
-    if (teWeinig || teOud) {
+    const teVaakHerkanst = herkansingen !== null && herkansingen > MAX_HERKANSINGEN_PER_24U;
+    if (teWeinig || teOud || teVaakHerkanst) {
       rood = true;
       const waarom = [
         teWeinig ? `minder dan ${MIN_GESLAAGD_PER_24U} geslaagde runs` : null,
+        teVaakHerkanst ? `meer dan ${MAX_HERKANSINGEN_PER_24U} herkansingen: de hoofdrun haalt zijn uur niet` : null,
         teOud
           ? leeftijd === null
             ? 'geen enkele geslaagde run'

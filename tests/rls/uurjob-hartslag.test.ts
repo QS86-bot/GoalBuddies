@@ -164,6 +164,8 @@ describe.skipIf(!zonderEchtePlatform)('de uurjobs op pg_cron (0345)', () => {
         select 'venster_auth=' || has_function_privilege('authenticated', 'public.sluit_uurjob_venster(text)', 'execute');
         select 'venster_anon=' || has_function_privilege('anon', 'public.sluit_uurjob_venster(text)', 'execute');
         select 'venster_service=' || has_function_privilege('service_role', 'public.sluit_uurjob_venster(text)', 'execute');
+        select 'herkans_auth=' || has_function_privilege('authenticated', 'public.herkans_uurjob(text)', 'execute');
+        select 'herkans_service=' || has_function_privilege('service_role', 'public.herkans_uurjob(text)', 'execute');
         select 'slottabel_auth=' || has_table_privilege('authenticated', 'public.uurjob_slot', 'select');
         select 'tabel_auth=' || has_table_privilege('authenticated', 'public.uurjob_aanroepen', 'select');`);
       expect(uit).toContain('roep_auth=false');
@@ -178,6 +180,8 @@ describe.skipIf(!zonderEchtePlatform)('de uurjobs op pg_cron (0345)', () => {
       expect(uit).toContain('venster_auth=false');
       expect(uit).toContain('venster_anon=false');
       expect(uit).toContain('venster_service=true');
+      expect(uit).toContain('herkans_auth=false');
+      expect(uit).toContain('herkans_service=false');
       expect(uit).toContain('slottabel_auth=false');
       expect(uit).toContain('tabel_auth=false');
     },
@@ -258,6 +262,78 @@ describe.skipIf(!zonderEchtePlatform)('de uurjobs op pg_cron (0345)', () => {
       expect(uit).toContain('tweede=false');
 
       expect(meet(`select public.sluit_uurjob_venster('doelcoach');`)).toMatch(/onbekende uurjob/);
+    },
+    TIMEOUT,
+  );
+
+  // ⚠️⚠️ QS8-847 (0350): de herkansing. De hoofdrun nam het slot en werd afgekapt
+  //    (geen `sluit`); na de huur gaat er om :15 een aanroep uit, en de Edge Function
+  //    krijgt dan het slot. Is het uur al dicht, dan gaat er niets uit en komt er geen
+  //    rij in het logboek: een lege herkansing mag de hartslag niet vullen.
+  it(
+    'herkanst een afgekapte run: één aanroep, als herkansing gelogd, en de functie krijgt het slot',
+    () => {
+      const uit = meet(`${geheimen()}
+        select public.neem_uurjob_slot('rollover');
+        update public.uurjob_slot set bezet_tot = now() - interval '1 second' where job = 'rollover';
+        select 'herkans=' || (public.herkans_uurjob('rollover') is not null);
+        select 'verzoeken=' || count(*) || '|' || coalesce(max(url), '-') from net.verzoeken;
+        select 'gelogd=' || job || '/' || herkansing from public.uurjob_aanroepen;
+        select 'slot=' || public.neem_uurjob_slot('rollover');
+        select 'telt=' || herkansingen from public.uurjob_hartslag(24) where job = 'rollover';`);
+      expect(uit).toContain('herkans=true');
+      expect(uit).toContain(`verzoeken=1|${URL}/functions/v1/rollover`);
+      expect(uit).toContain('gelogd=rollover/true');
+      expect(uit).toContain('slot=true');
+      expect(uit).toContain('telt=1');
+    },
+    TIMEOUT,
+  );
+
+  it(
+    'herkanst niet als het uur al volledig gedraaid heeft, en logt dan niets',
+    () => {
+      const dicht = meet(`${geheimen()}
+        select public.neem_uurjob_slot('notificaties');
+        select public.sluit_uurjob_venster('notificaties');
+        update public.uurjob_slot set bezet_tot = now() - interval '1 second' where job = 'notificaties';
+        select 'herkans=' || coalesce(public.herkans_uurjob('notificaties')::text, 'null');
+        select 'verzoeken=' || count(*) from net.verzoeken;
+        select 'rijen=' || count(*) from public.uurjob_aanroepen;`);
+      expect(dicht).toContain('herkans=null');
+      expect(dicht).toContain('verzoeken=0');
+      expect(dicht).toContain('rijen=0');
+    },
+    TIMEOUT,
+  );
+
+  it(
+    'herkanst niet zolang de hoofdrun nog loopt (de huur)',
+    () => {
+      const loopt = meet(`${geheimen()}
+        select public.neem_uurjob_slot('rollover');
+        select 'herkans=' || coalesce(public.herkans_uurjob('rollover')::text, 'null');
+        select 'verzoeken=' || count(*) from net.verzoeken;`);
+      expect(loopt).toContain('herkans=null');
+      expect(loopt).toContain('verzoeken=0');
+    },
+    TIMEOUT,
+  );
+
+  it(
+    'herkanst ook als de hoofdrun het slot nooit nam, en het venster van een vorig uur houdt hem niet tegen',
+    () => {
+      const uit = meet(`${geheimen()}
+        select 'nooit=' || (public.herkans_uurjob('notificaties') is not null);
+        select public.neem_uurjob_slot('rollover');
+        select public.sluit_uurjob_venster('rollover');
+        update public.uurjob_slot set bezet_tot = now() - interval '1 second',
+                                      venster_af = venster_af - interval '1 hour'
+         where job = 'rollover';
+        select 'vorig_uur=' || (public.herkans_uurjob('rollover') is not null);`);
+      expect(uit).toContain('nooit=true');
+      expect(uit).toContain('vorig_uur=true');
+      expect(meet(`${geheimen()} select public.herkans_uurjob('doelcoach');`)).toMatch(/onbekende uurjob/);
     },
     TIMEOUT,
   );
