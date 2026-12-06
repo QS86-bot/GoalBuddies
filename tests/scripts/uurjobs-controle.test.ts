@@ -43,18 +43,40 @@ function echteWorkflows(): Record<string, string> {
 }
 
 describe('uurjobsUit', () => {
-  it('vindt precies de drie uurjobs in de echte map', () => {
+  it('vindt precies de vier uurjobs in de echte map', () => {
     // ⚠️ `advisories.yml` is er sinds het vervolg van QS8-707 een: de dagelijkse
     //    cron vuurde niet (GitHub throttelt), dus hij draait elk uur en wordt hier
     //    bewaakt met dezelfde grens als `hoofdrun:stand` gebruikt. Haal je hem uit
     //    deze lijst, dan leest niemand zijn runlijst meer.
-    expect(uurjobsUit(echteWorkflows())).toEqual(['advisories.yml', 'notificaties.yml', 'rollover.yml']);
+    //
+    // ⚠️ `koppelen.yml` is er sinds QS8-790 een: de Edge Function staat op
+    //    productie en de planning staat aan. Valt hij hier weg, dan staat de
+    //    wachtrij stil zonder dat de bewaker het ziet.
+    expect(uurjobsUit(echteWorkflows())).toEqual([
+      'advisories.yml',
+      'koppelen.yml',
+      'notificaties.yml',
+      'rollover.yml',
+    ]);
   });
 
-  // De naad: `koppelen.yml` is af, maar de Edge Function staat niet op productie
-  // (QS8-641, besluit van Quinten 17-11-2026). Zet iemand de planning aan zonder
-  // het register leeg te maken, dan is dit rood; maakt iemand het register leeg
-  // zonder de planning aan te zetten, dan ook.
+  // ⚠️ De minuten van Actions (QS8-126): de koppelpas vuurt elk uur op minuut 45
+  //    en niet vaker, zoals besloten in QS8-790 (AC 2). Een tweede cron-regel of
+  //    een `*/15` erbij is meer runs en dus meer minuten zodra de repo privé is,
+  //    en een andere minuut botst met `rollover` (:00) of `notificaties` (:30) op
+  //    dezelfde `max_connections`.
+  it('plant de koppelpas precies één keer per uur, op minuut 45', () => {
+    const crons = echteWorkflows()['koppelen.yml']!
+      .split('\n')
+      .map((r) => /^\s*-?\s*cron:\s*['"]?([^'"#]+?)['"]?\s*(#.*)?$/.exec(r)?.[1])
+      .filter((c): c is string => c !== undefined);
+    expect(crons).toEqual(['45 * * * *']);
+  });
+
+  // De naad tussen register en bestand: staat een workflow in
+  // `BEWUST_NIET_GEPLAND`, dan mag hij niet op de planning staan en moet hij
+  // zelf zeggen dat dat zo is. Vandaag is het register leeg (QS8-790); de toets
+  // geldt voor wie er weer een in zet.
   it('houdt een bewust niet geplande workflow uit de uurjobs, met de reden in het bestand', () => {
     const alle = echteWorkflows();
     for (const [naam, reden] of Object.entries(BEWUST_NIET_GEPLAND)) {
@@ -129,8 +151,16 @@ describe('bewaakteJobsUit — elke job zijn eigen grens', () => {
     expect(GETOLEREERDE_VERTRAGING_NACHTJOB_UUR).toBe(72);
     expect(browser).toMatchObject({ drempelUur: 72, alleenMain: true, verwacht7d: 7 });
     expect(rollover).toMatchObject({ drempelUur: GETOLEREERDE_VERTRAGING_UUR, alleenMain: false });
+    // QS8-790: de koppelpas vuurt elk uur, dus hij krijgt de uurjobgrens en
+    // telt ook een handmatige run op een tak mee (hij roept productie aan).
+    expect(jobs.find((j) => j.naam === 'koppelen.yml')).toMatchObject({
+      soort: 'uurjob',
+      drempelUur: GETOLEREERDE_VERTRAGING_UUR,
+      verwacht7d: 168,
+      alleenMain: false,
+    });
     expect(jobs.map((j) => j.naam).sort()).toEqual(
-      ['advisories.yml', 'browsertest.yml', 'notificaties.yml', 'rollover.yml'],
+      ['advisories.yml', 'browsertest.yml', 'koppelen.yml', 'notificaties.yml', 'rollover.yml'],
     );
   });
 });
@@ -348,8 +378,9 @@ describe('hoofd — de uitslag voor de echte workflows', () => {
   it('is groen als elke uurjob recent gelopen heeft', async () => {
     const code = await hoofd(echteWorkflows, vers, NU);
     expect(code).toBe(0);
-    expect(uit.join('\n')).toContain('4 geplande job(s) hebben binnen hun grens');
+    expect(uit.join('\n')).toContain('5 geplande job(s) hebben binnen hun grens');
     expect(uit.join('\n')).toContain('browsertest.yml (72 u)');
+    expect(uit.join('\n')).toContain('koppelen.yml (12 u)');
     expect(fout).toEqual([]);
   });
 
