@@ -7,6 +7,12 @@
 --   -- één `create or replace` met dezelfde handtekening; er verandert geen
 --   -- tabel, kolom, grant of index. Daarna zit de verhongering er weer in.
 --
+-- laat bewust vallen: order by count(distinct q.user_id) desc
+-- laat bewust vallen: limit p_max_groepen
+--   -- Allebei uit 0302 §B5, en allebei de reparatie zelf: de limiet telde
+--   -- bekeken bakken (punt 1), de sortering op grootte gaf geen begrensde beurt
+--   -- (punt 2).
+--
 -- ---------------------------------------------------------------------------
 -- Waar dit vandaan komt
 -- ---------------------------------------------------------------------------
