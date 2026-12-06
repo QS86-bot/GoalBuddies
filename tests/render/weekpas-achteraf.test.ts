@@ -244,6 +244,45 @@ describe('de lezing van de vensters', () => {
     expect(scherm.knoppen()).not.toContain(t('weekpas.achteraf_knop'));
   });
 
+  it('tijdens het laden geen aanbod, en de rest van het blok rendert; daarna verschijnt het aanbod', async () => {
+    // ⚠️ AC 4 (regel 16): het aanbod is een deel van het bestaande weekpasblok en heeft geen eigen laad- of
+    //    foutstand. `useVandaag` leest de vensters met `useAsyncMetTerugval` en een lege terugval; dit is die
+    //    keten met de echte hook en de echte terugval `GEEN_VENSTERS`, tot de lezing antwoordt. Breek: zet in
+    //    `constanten.ts` een venster voor 'g-1' in `GEEN_VENSTERS`, en "tijdens het laden" toont een knop.
+    let antwoord: (w: unknown) => void = () => {};
+    mocks.vensterLezing.mockReturnValue(new Promise((r) => (antwoord = r)));
+    const { fetchWeekpasVensters } = await import('@/modules/goals');
+    const { useAsyncMetTerugval } = await import('@/shared/ui');
+    const { StandBlok } = await import('@/schermen/vandaag/StandBlok');
+    // De terugval van het scherm zelf, en geen kopie: verandert `useVandaag` hem, dan ziet deze test dat.
+    const { GEEN_VENSTERS } = await import('@/schermen/vandaag/constanten');
+    const standen = new Map([['g-1', doelStand('g-1')]]);
+
+    function MetLezing() {
+      const vensters = useAsyncMetTerugval(() => fetchWeekpasVensters(), GEEN_VENSTERS, []);
+      return createElement(StandBlok, {
+        standen,
+        titels: TITELS,
+        afgeslotenCyclus: '2026-11-30',
+        loading: false,
+        vensters,
+        tz: 'Europe/Amsterdam',
+        ...acties,
+      });
+    }
+    const scherm = await renderScherm(MetLezing);
+
+    expect(scherm.tekst()).toContain('Hardlopen');
+    expect(scherm.knoppen()).not.toContain(t('weekpas.achteraf_knop'));
+
+    antwoord({
+      data: [{ goal_id: 'g-1', cycle_start_date: '2026-11-30', venster_tot: '2026-12-08T10:00:00Z' }],
+      error: null,
+    });
+    await scherm.wacht();
+    expect(scherm.knoppen()).toContain(t('weekpas.achteraf_knop'));
+  });
+
   it('houdt per doel één venster, het eerst verlopende', async () => {
     mocks.vensterLezing.mockResolvedValue({
       data: [

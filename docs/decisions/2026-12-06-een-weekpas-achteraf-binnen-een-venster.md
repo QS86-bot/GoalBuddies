@@ -176,6 +176,22 @@ Gebouwd op een eigen tak, na de database van QS8-756.
   uit de security-review van QS8-756). Dat is geen nieuw lek; de zin gaat over wat dit scherm en deze handeling
   de groep laten zien, namelijk niets.
 
+### Waarom geen aparte laad- en foutstand voor het aanbod (regel 16)
+
+Het aanbod is geen eigen scherm en geen eigen blok. Het is een regel binnen het
+weekpasblok op Vandaag, en dat blok heeft zijn eigen laad-, fout- en lege staat al.
+`useVandaag` leest de vensters met `useAsyncMetTerugval` en een lege terugval
+(`GEEN_VENSTERS`). Zolang de lezing loopt, of als hij faalt (bijvoorbeeld vóór de uitrol
+van 0346, als de functie nog niet bestaat), is er dus geen aanbod en rendert de rest van
+het blok gewoon. Een eigen spinner of foutmelding zou een storing in een extraatje
+zwaarder laten wegen dan het blok eromheen. Wie het aanbod mist, verliest niets: de
+rollover zet een pas automatisch in, en de adempauze achteraf staat ook op het
+doelscherm. Een fout bij de **handeling** heeft wél een eigen staat: de bevestiging
+toont hem, en bij een definitieve weigering staat er een neutrale tekst.
+📏 Getoetst in `tests/render/weekpas-achteraf.test.ts` ("tijdens het laden geen aanbod"),
+met de echte hook en de echte terugval. Een venster in `GEEN_VENSTERS` maakt precies die
+test rood.
+
 ## Wat nog moet
 
 - **De typebrug weghalen** na de uitrol van 0346 (zie het scherm hierboven).
