@@ -718,9 +718,102 @@ export function achtergeblevenMaps(bestanden) {
 }
 
 /**
- * Breekt de deploy af als een geëxporteerde pagina zichtbare tekst in de body
- * draagt (QS8-742): die tekst hangt van de taal van de bouwmachine af en is de
- * oorzaak van React #418. Draait na de geheimenscan en vóór het uploaden.
+ * Welke van deze omgevingswaarden staan níet letterlijk in de JavaScript van de bundel?
+ * — QS8-837, de tweede grendel naast `--clear`.
+ *
+ * ⚠️ **Alleen waarden zonder standaard in de code.** `EXPO_PUBLIC_SUPABASE_URL` en
+ *    `EXPO_PUBLIC_SUPABASE_ANON_KEY` worden door Expo letterlijk ingeplakt en hebben in
+ *    `src/lib/env.ts` geen terugvalwaarde: staat de waarde van déze run er niet in, dan
+ *    komt de bundel uit een andere bouw. `EXPO_PUBLIC_APP_URL` staat er niet bij — die
+ *    valt terug op het productieadres, dus dat adres staat er altijd in en de toets zou
+ *    niets bewijzen.
+ *
+ * ⚠️ Dit is precies het geval van de workflow: de droge run bouwt met
+ *    `https://droog.invalid`, de echte deploy daarna in dezelfde job. Zonder `--clear`
+ *    kon de productiebundel het adres van de droge run dragen.
+ *
+ * @param {string} map
+ * @param {Record<string, string | undefined>} omgeving
+ * @param {readonly string[]} namen
+ * @returns {string[]} de namen waarvan de waarde ontbreekt
+ */
+export function ontbrekendInBundel(map, omgeving, namen = BUNDEL_DRAAGT) {
+  const js = alleBestanden(map)
+    .filter((pad) => pad.endsWith('.js'))
+    .map((pad) => readFileSync(pad, 'utf8'));
+  return namen.filter((naam) => {
+    const waarde = (omgeving[naam] ?? '').trim();
+    return waarde !== '' && !js.some((inhoud) => inhoud.includes(waarde));
+  });
+}
+
+export const BUNDEL_DRAAGT = Object.freeze(['EXPO_PUBLIC_SUPABASE_URL', 'EXPO_PUBLIC_SUPABASE_ANON_KEY']);
+
+/**
+ * Breekt de deploy af als de bundel niet met de omgeving van deze run gebouwd is.
+ *
+ * @param {string} [map]
+ * @param {Record<string, string | undefined>} [omgeving]
+ */
+export function eisDatDeBundelDeOmgevingDraagt(map = DIST, omgeving = process.env) {
+  const mist = ontbrekendInBundel(map, omgeving);
+  if (mist.length === 0) {
+    console.log(`    de bundel draagt ${BUNDEL_DRAAGT.join(' en ')} van deze run.`);
+    return;
+  }
+  fail(
+    `De bundel draagt de waarde van ${mist.join(', ')} niet: hij komt uit een andere bouw. Er is niets geüpload.`,
+    'Waarschijnlijk de Metro-cache (QS8-837). Bouw opnieuw met `npx expo export --clear`, of draai de deploy zonder `--geen-build`.',
+  );
+}
+
+/**
+ * De aanroep van `expo export` voor de deploy — QS8-837.
+ *
+ * ⚠️⚠️ **`--clear` is geen versnelling die je kunt weglaten.** Metro haalt zonder die
+ *    vlag getransformeerde modules uit zijn cache, en die cache kijkt naar de inhoud
+ *    van bronbestanden maar niet naar `app.json` en niet naar `EXPO_PUBLIC_*`.
+ *    📏 Gemeten op 06-12-2026 (expo-router 57.0.13), met een herkenbare waarde die na
+ *    de wijziging wel of niet in de bundel stond:
+ *
+ *    | wijziging                     | zonder `--clear` | met `--clear` |
+ *    |-------------------------------|------------------|---------------|
+ *    | `version` in `app.json`       | oude bundel      | nieuw (25 s)  |
+ *    | `EXPO_PUBLIC_APP_URL`         | oude bundel      | nieuw (25 s)  |
+ *    | een tekst in `src/`           | nieuw (3 s)      | —             |
+ *
+ *    Erger nog: na een bouw met een afwijkende `EXPO_PUBLIC_APP_URL` stond die
+ *    afwijkende waarde óók in de volgende bouw met de goede waarde. Een testbouw met
+ *    nepwaarden op dezelfde machine kan zo in een deploy belanden, en niets wordt rood.
+ *
+ * ⚠️ Waarom `--clear` en geen bundelhash: een hash vergelijken vraagt een verse
+ *    bouw om mee te vergelijken, en dat ís `--clear`. De prijs is ~25 s per deploy.
+ *    `tests/scripts/deploy-bouw.test.ts` wordt rood als de vlag verdwijnt.
+ */
+export const BOUW_ARGUMENTEN = Object.freeze([
+  'expo',
+  'export',
+  '--platform',
+  'web',
+  '--source-maps',
+  'external',
+  '--clear',
+]);
+
+/**
+ * Breekt de deploy af als de prerender niet neutraal is. Draait na de geheimenscan
+ * en vóór het uploaden. Twee vormen, allebei React #418:
+ *   1. een geëxporteerde pagina draagt zichtbare tekst in de body (QS8-742): die
+ *      tekst hangt van de taal van de bouwmachine af;
+ *   2. `+not-found.html` heeft een andere body dan `index.html` (QS8-834): een
+ *      onbekend adres krijgt `index.html` van de `.htaccess` en tekent eerst wat
+ *      `+not-found.html` toont (QS8-825).
+ * Beide komen uit `bezwaren()` in `scripts/prerender-controle.mjs`.
+ *
+ * ⚠️ Sinds QS8-829 neemt `bezwaren()` ook de head mee: een lege `<title>`, een
+ *    ontbrekend of specifiek `og:url`, of een code in de head breekt de deploy
+ *    ook af. Een linkvoorbeeld wordt door een crawler gecachet; wat er live staat,
+ *    is niet meer terug te halen.
  */
 export function eisEenNeutralePrerender(map = DIST, lees = zichtbareTekst) {
   // ⚠️ QS8-767: de kanarie eerst. Een `zichtbareTekst()` die altijd `''` geeft,
@@ -738,13 +831,13 @@ export function eisEenNeutralePrerender(map = DIST, lees = zichtbareTekst) {
   const afwijkend = prerenderBezwaren(leesPaginas(map), lees);
 
   if (afwijkend.length === 0) {
-    console.log("    geen zichtbare tekst in de body van de geëxporteerde pagina's.");
+    console.log("    geen zichtbare tekst in de body, +not-found.html gelijk aan index.html, en elke head met titel en algemeen og:url.");
     return;
   }
 
   fail(
-    'De prerender bevat tekst die van de taal van deze machine afhangt (React #418). Er is niets geüpload.',
-    `${afwijkend.slice(0, 5).join('\n    ')}\n    Zie docs/decisions/2026-11-19-de-prerender-is-neutraal-en-de-app-start-na-de-hydratie.md.`,
+    'De prerender klopt niet: tekst in een body of een +not-found.html die afwijkt van index.html (React #418), of een head zonder titel of algemeen og:url (QS8-829). Er is niets geüpload.',
+    `${afwijkend.slice(0, 5).join('\n    ')}\n    Zie docs/decisions/2026-11-19-de-prerender-is-neutraal-en-de-app-start-na-de-hydratie.md\n    en docs/decisions/2026-12-06-de-paginatitel-komt-uit-de-rootlayout.md.`,
   );
 }
 
@@ -905,15 +998,16 @@ async function main() {
     //    zonder uitzondering uit de bundel gehaald. Altijd hetzelfde bouwen
     //    scheelt een deploy die zich anders gedraagt naargelang je `.env`.
     stap('Bouwen (met source maps)');
-    const bouw = spawnSync(
-      'npx',
-      ['expo', 'export', '--platform', 'web', '--source-maps', 'external'],
-      { stdio: 'inherit', shell: true },
-    );
+    const bouw = spawnSync('npx', BOUW_ARGUMENTEN, { stdio: 'inherit', shell: true });
     if (bouw.status !== 0) fail('De build faalde. Er is niets geüpload.');
   }
 
   if (!existsSync(DIST)) fail(`\`${DIST}\` bestaat niet na de build.`);
+
+  // ⚠️ QS8-837: ook na `--clear`, en ook bij `--geen-build`. Een `dist/` die met andere
+  //    omgevingswaarden gebouwd is, hoort hier te stranden en niet live te gaan.
+  stap('Bundel controleren op de omgeving van deze run');
+  eisDatDeBundelDeOmgevingDraagt();
 
   stap('SPA-routing schrijven');
   schrijfHtaccess();
