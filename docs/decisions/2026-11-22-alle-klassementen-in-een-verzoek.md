@@ -59,3 +59,14 @@ met eigen toetsen en mutaties is gebouwd en nagelopen voordat het scherm erbij k
 - "Jij" is een tekst en geen kleur; er komen geen nieuwe kleuren (huisstijlregel van 19-11-2026).
 - Eén lege staat voor "geen groepen" en "geen klassementen", omdat de RPC die twee niet onderscheidt.
 - De schermafdrukken (390 en 1280, navy en navy licht) gaan vóór de merge naar Quinten, via de orchestrator.
+
+### Gebouwd en bevestigd (06-12-2026)
+Het scherm is gebouwd na de uitrol van 0338 (productie op 0343) en de types-PR #836: `fetchMijnKlassementen()`, de route `app/groep/klassementen.tsx` en beide ingangen.
+De rij `mijn_klassementen` is uit `WACHT_OP_EEN_BESLUIT` en het plafond van `dode-exports-controle.mjs` staat weer op drie (er is niets verhoogd).
+
+Door Quinten bevestigd op 25-11-2026 (meerkeuze, elk mijn advies; tot dan keuzes van de bouwer):
+- **De bovenste vijf is vast** en een aanroep geeft hoogstens 20 groepen (standaard 10).
+- **Een slapende groep krijgt de uitnodigingskaart:** de database weigert alleen `archived`, en de client voegt geen eigen regel toe.
+- **De rol van de beheerder komt uit het lidmaatschap op het scherm; de database toetst met `is_group_admin()`.** Een inactieve oud-beheerder haalt dit scherm vermoedelijk niet en zou
+  hooguit een knop zien die "actie mislukt" geeft; dat is niet gemeten en staat als Laag-rij in `docs/ENGINEER-REVIEW.md`.
+

@@ -4,6 +4,7 @@ import { type Pagina, type Resultaat, type RpcRij } from '../../shared/api';
 import { t } from '../../shared/i18n';
 
 import { klikUitnodigingWeg, leesUitnodigingWeg } from './klassement-weg';
+import { naarKlassementenRij, type KlassementenRij } from './klassementen-vorm';
 
 /**
  * Het klassement en de optelteller van een groep — QS8-254 (A54), sinds QS8-666 (A57) met een schakelaar.
@@ -116,6 +117,43 @@ export async function fetchKlassement(
   const totaal = Math.max(0, (ruw[0]?.total_members ?? rijen.length) - overgeslagen);
 
   return { rijen, totaal, meer: van + rijen.length < totaal };
+}
+
+/** Zoveel groepen per bladzijde van "Alle klassementen": de standaard van `mijn_klassementen()` (0338), dat er hoogstens twintig geeft. */
+export const KLASSEMENTEN_GROEPEN_PER_PAGINA = 10;
+
+/**
+ * Alle klassementen van de aanroeper in één verzoek, per bladzijde van groepen — QS8-666 (A57b), 3c-ui.
+ *
+ * ⚠️ **De autorisatie zit volledig in de RPC.** Deze functie verbergt niets: een groep zonder klassement, een teamgroep en een groep waar je geen lid van
+ *    bent komen niet voor omdat `mijn_klassementen()` ze niet geeft. Nul rijen is dus een lege bladzijde en geen fout, en "geen groepen" is niet te
+ *    onderscheiden van "geen klassementen" (dat onderscheid zou uitlezen of een groep een klassement heeft).
+ *
+ * ⚠️ **De cursor is de offset in groepen** (de RPC pagineert op groepen, niet op leden). `volgende` is `null` zodra `offset + aantal groepen op deze
+ *    bladzijde` het totaal `total_groups` haalt.
+ */
+export async function fetchMijnKlassementen(
+  na: string | null,
+): Promise<{ readonly rijen: readonly KlassementenRij[]; readonly volgende: string | null }> {
+  const offset = Math.max(0, Number(na ?? 0) || 0);
+
+  const { data, error } = await supabase().rpc('mijn_klassementen', {
+    p_limit: KLASSEMENTEN_GROEPEN_PER_PAGINA,
+    p_offset: offset,
+  });
+
+  if (error) {
+    reportError(error, 'groups.leaderboards');
+    throw new Error(t('klassementen.laden_mislukt'));
+  }
+
+  const rijen = (data ?? []).map(naarKlassementenRij).filter((rij): rij is KlassementenRij => rij !== null);
+
+  const groepen = new Set(rijen.map((r) => r.groupId)).size;
+  const totaal = rijen[0]?.totaalGroepen ?? 0;
+  const volgende = groepen > 0 && offset + groepen < totaal ? String(offset + groepen) : null;
+
+  return { rijen, volgende };
 }
 
 /** De ruwe vorm van `groep_teller()`. */

@@ -171,6 +171,8 @@ export {
   fetchGroepsteller,
   fetchKlassement,
   fetchUitnodigingWeg,
+  fetchMijnKlassementen,
+  KLASSEMENTEN_GROEPEN_PER_PAGINA,
   kanKlassementZetten,
   klikKlassementUitnodigingWeg,
   toonKlassementUitnodiging,
