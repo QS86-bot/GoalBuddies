@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
@@ -6,12 +6,17 @@ import { describe, expect, it } from 'vitest';
 // ⚠️ Een `.mjs` zonder eigen typings; TypeScript leest de JSDoc ernaast. Zelfde
 //    vorm als `migratieregister-plan.test.ts`, met opzet.
 import {
+  FUNCTIES,
   TOKEN_ONTBREEKT,
   inhoudsafwijkingen,
   leesbaar,
+  meetVerifyJwt,
   modulesInBundel,
   modulesVoor,
+  teMetenOpJwt,
   tokenMelding,
+  verifyJwtAfwijking,
+  verifyJwtUitConfig,
   vergelijk,
   waardeImports,
   werkboomWaarschuwing,
@@ -43,6 +48,113 @@ import { beoordeel, controlesUit } from '../../scripts/poort.mjs';
 function uitMap(map: Readonly<Record<string, string>>): (pad: string) => string | null {
   return (pad) => map[pad] ?? null;
 }
+
+describe('verify_jwt — QS8-831', () => {
+  const WORTEL = join(__dirname, '..', '..', 'supabase');
+  const mappen = readdirSync(join(WORTEL, 'functions'), { withFileTypes: true })
+    .filter((d) => d.isDirectory() && d.name !== '_shared')
+    .map((d) => d.name)
+    .sort();
+
+  // ⚠️ De naad die het issue beschrijft: `rolUit()` leunt op een
+  //    platforminstelling. Een functie in de repo zonder `verify_jwt = true` in
+  //    `config.toml` wordt door de CLI gedeployd met wat het platform als
+  //    standaard kiest, en dat is precies de stand die niemand besloot.
+  it('zet in config.toml verify_jwt op true voor elke functie in de repo', () => {
+    const config = verifyJwtUitConfig(readFileSync(join(WORTEL, 'config.toml'), 'utf8'));
+    for (const slug of mappen) expect(config[slug], slug).toBe(true);
+    for (const slug of FUNCTIES) expect(verifyJwtAfwijking(slug, config[slug], true), slug).toBeNull();
+  });
+
+  // ⚠️ De naad die de security-review van QS8-831 vond: de meting liep over
+  //    `FUNCTIES`, en `koppelen` stond daar niet in. Nu loopt hij over de
+  //    vereniging; deze toets eist bovendien dat config.toml en de mappen
+  //    dezelfde functies noemen, zodat een vijfde functie niet tussen wal en
+  //    schip valt.
+  it('noemt in config.toml precies de functies in de repo', () => {
+    const config = verifyJwtUitConfig(readFileSync(join(WORTEL, 'config.toml'), 'utf8'));
+    expect(Object.keys(config).sort()).toEqual(mappen);
+  });
+
+  it('meet de vereniging van FUNCTIES, de mappen en config.toml', () => {
+    expect(teMetenOpJwt(['a', 'b'], ['b', 'c'], ['d', 'a'])).toEqual(['a', 'b', 'c', 'd']);
+    expect(teMetenOpJwt(FUNCTIES, mappen, [])).toContain('koppelen');
+    for (const slug of mappen) expect(teMetenOpJwt(FUNCTIES, mappen, []), slug).toContain(slug);
+  });
+
+  describe('meetVerifyJwt — de lus, met een nagebootste API', () => {
+    const config = { rollover: true, koppelen: true } as const;
+    const api =
+      (stand: Record<string, unknown>) =>
+      async (slug: string) =>
+        stand[slug] === 404
+          ? ({ gedeployd: false } as const)
+          : ({ gedeployd: true, verifyJwt: slug in stand ? stand[slug] : true } as const);
+
+    // K1 van de review: `koppelen` stond niet in FUNCTIES en werd daarom nooit
+    // gemeten. Hier staat hij alleen in de mappen en in config.toml.
+    it('meet een functie die alleen in de repo en config.toml staat', async () => {
+      const uit = await meetVerifyJwt({
+        functies: ['rollover'],
+        mappen: ['rollover', 'koppelen'],
+        config: { ...config },
+        haal: api({ koppelen: false }),
+      });
+      expect(uit.rood).toEqual(['koppelen']);
+      expect(uit.regels.join('\n')).toContain('koppelen — gedeployd met verify_jwt false');
+    });
+
+    it('is rood voor een functie uit FUNCTIES die niet gedeployd is, en niet voor een andere', async () => {
+      const uit = await meetVerifyJwt({
+        functies: ['rollover'],
+        mappen: ['rollover', 'koppelen'],
+        config: { ...config },
+        haal: api({ rollover: 404, koppelen: 404 }),
+      });
+      expect(uit.rood).toEqual(['rollover']);
+    });
+
+    it('is groen als alles true is', async () => {
+      const uit = await meetVerifyJwt({
+        functies: ['rollover'],
+        mappen: ['rollover', 'koppelen'],
+        config: { ...config },
+        haal: api({}),
+      });
+      expect(uit.rood).toEqual([]);
+    });
+  });
+
+  it('leest true, false en alles daarbuiten als null', () => {
+    const tekst = [
+      'project_id = "x"',
+      '# [functions.commentaar]',
+      '[functions.aan]',
+      'verify_jwt = true # met commentaar erachter',
+      '',
+      '[functions.uit]',
+      'verify_jwt = false',
+      '[functions.tekst]',
+      'verify_jwt = "true"',
+      '[functions.zonder]',
+      'entrypoint = "index.ts"',
+      '[api]',
+      'verify_jwt = true',
+    ].join('\n');
+    expect(verifyJwtUitConfig(tekst)).toEqual({ aan: true, uit: false, tekst: null, zonder: null });
+  });
+
+  it('keurt alleen true aan beide kanten goed', () => {
+    expect(verifyJwtAfwijking('f', true, true)).toBeNull();
+    expect(verifyJwtAfwijking('f', true, false)).toContain('gedeployd met verify_jwt false');
+    expect(verifyJwtAfwijking('f', true, undefined)).toContain('gedeployd met verify_jwt undefined');
+    expect(verifyJwtAfwijking('f', true, 'true')).toContain('gedeployd met verify_jwt "true"');
+    // Repo en productie allebei uit is gelijk, en toch fout.
+    expect(verifyJwtAfwijking('f', false, false)).toContain('config.toml');
+    expect(verifyJwtAfwijking('f', undefined, true)).toContain('config.toml');
+    expect(verifyJwtAfwijking('f', null, true)).toContain('config.toml');
+  });
+});
 
 describe('waardeImports — wat het bundelen overleeft', () => {
   /**

@@ -301,9 +301,14 @@ function verzondenQuery() {
  * *een tweede run tegelijk doet niets* zet het dicht.
  */
 let slotVrij = true;
+/** Een fout van de slot-RPC (QS8-842); `null` is geen fout. */
+let slotFout: { code: string; message: string } | null = null;
+/** De slot-RPC antwoordt nooit (QS8-842, L1). */
+let slotHangt = false;
 
 async function rpc(naam: string, args: Record<string, unknown>) {
-  if (naam === 'neem_uurjob_slot') return { data: slotVrij, error: null };
+  if (naam === 'neem_uurjob_slot' && slotHangt) return new Promise<never>(() => {});
+  if (naam === 'neem_uurjob_slot') return slotFout ? { data: null, error: slotFout } : { data: slotVrij, error: null };
   await werkt(VERZOEK_MS);
   const wie = String(args.p_user_id ?? '');
   if (naam === 'te_beoordelen_voor' && wereld.metWerk.has(wie)) {
@@ -419,6 +424,8 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
   vi.setSystemTime(new Date('2026-11-17T04:02:00Z'));
   slotVrij = true;
+  slotFout = null;
+  slotHangt = false;
   vi.stubGlobal('fetch', expo);
   Object.assign(wereld, {
     profielen: [], metToken: new Set(), metWerk: new Set(), verhuisd: new Set(), wisNaLezen: false, verzonden: [], pushes: [], gezien: [], tegelijk: 0, hoogste: 0,
@@ -771,6 +778,57 @@ describe('de alarmen van de opruiming — QS8-690, tweede batch-review', () => {
   });
 });
 
+/**
+ * QS8-124 — de run zegt elke keer of web push kán, ook zonder één abonnement.
+ *
+ * ⚠️ **De belofte: met nul `push_tokens` is de stand van de VAPID-secrets toch
+ *    af te lezen.** Tot dit issue kwam er pas een logregel als een echt
+ *    abonnement een melding kreeg, en dan was een fout in de secrets het eerste
+ *    dat de gebruiker merkte. Het veld staat in het publieke runlog van
+ *    `notificaties.yml`, dus: een stand, nooit een waarde.
+ *
+ * ⚠️ IJking (06-12-2026, één mutatie per grendel): `webpush` uit het antwoord
+ *    gehaald → de eerste drie rood, "meldt niets" groen (die gaat over de log);
+ *    de `meld()` bij `onbruikbaar` weg → alleen "zegt onbruikbaar…" rood;
+ *    `vapidUitOmgeving()` vervangen door `null` → "aan" en "onbruikbaar" rood.
+ */
+describe('de stand van web push in het antwoord — QS8-124', () => {
+  it('zegt ontbreekt zonder secrets, ook zonder één token', async () => {
+    zetKlaar(3, 1);
+    const { bodies } = await draai();
+    expect(bodies[0]?.webpush).toBe('ontbreekt');
+  });
+
+  it('zegt aan met een paar dat bij elkaar hoort, zonder web-abonnement', async () => {
+    zetKlaar(3, 1);
+    const paar = await genereerVapidSleutelpaar();
+    wereld.omgeving = {
+      EXPO_PUBLIC_VAPID_PUBLIC_KEY: paar.publiek,
+      VAPID_PRIVATE_KEY: paar.prive,
+      VAPID_SUBJECT: 'mailto:test@example.com',
+    };
+    const { bodies } = await draai();
+    expect(bodies[0]?.webpush).toBe('aan');
+  });
+
+  it('zegt onbruikbaar bij een kapotte privésleutel, en geeft geen waarde terug', async () => {
+    await zetWebKlaar([P256DH]);
+    wereld.omgeving.VAPID_PRIVATE_KEY = 'onzin';
+    const { bodies } = await draai();
+    expect(bodies[0]?.webpush).toBe('onbruikbaar');
+    expect(wereld.alarmen).toContain('webpush_vapid_onbruikbaar');
+    expect(JSON.stringify(bodies[0])).not.toContain(wereld.omgeving.EXPO_PUBLIC_VAPID_PUBLIC_KEY ?? '');
+  });
+
+  it('meldt niets als er geen sleutels staan: dat is de stand, geen storing', async () => {
+    zetKlaar(1, 1);
+    const fout = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    await draai();
+    expect(fout.mock.calls.flat().join(' ')).not.toContain('VAPID-sleutels onbruikbaar');
+    expect(wereld.alarmen).not.toContain('webpush_vapid_onbruikbaar');
+  });
+});
+
 describe('het slot van QS8-835: een tweede run tegelijk doet niets', () => {
   it('antwoordt ok zonder één profiel te zien als het slot bezet is', async () => {
     zetKlaar(40, 1, 1);
@@ -779,5 +837,38 @@ describe('het slot van QS8-835: een tweede run tegelijk doet niets', () => {
     expect(statussen).toEqual([200]);
     expect(bodies[0]).toEqual({ ok: true, overgeslagen: 'loopt_al' });
     expect(wereld.gezien).toEqual([]);
+  });
+
+  // ⚠️ QS8-842: een hapering van de slot-RPC is geen vrij slot. Na de uitrol van
+  //    0345 bestaat de RPC, en dan is elke fout dicht: geen run, een 503, een melding.
+  it('draait niet bij een fout van de slot-RPC, en antwoordt 503 met een melding (QS8-842)', async () => {
+    zetKlaar(40, 1, 1);
+    slotFout = { code: '57014', message: 'canceling statement due to statement timeout' };
+    const { statussen, bodies } = await draai();
+    expect(statussen).toEqual([503]);
+    expect(bodies[0]).toEqual({ ok: false, error: 'slot_fout' });
+    expect(wereld.gezien).toEqual([]);
+    expect(wereld.pushes).toEqual([]);
+    expect(wereld.alarmen).toEqual(['notificaties_slot_fout']);
+  });
+
+  it('draait niet als de slot-RPC niet antwoordt, en geeft na de termijn een 503 (QS8-842, L1)', async () => {
+    slotHangt = true;
+    zetKlaar(40, 1, 1);
+    const { statussen, bodies } = await draai();
+    expect(statussen).toEqual([503]);
+    expect(bodies[0]).toEqual({ ok: false, error: 'slot_fout' });
+    expect(wereld.gezien).toEqual([]);
+    expect(wereld.alarmen).toEqual(['notificaties_slot_fout']);
+  });
+
+  it('draait zonder slot als de RPC nog niet bestaat (vóór 0345), en meldt dat', async () => {
+    zetKlaar(40, 1, 1);
+    slotFout = { code: 'PGRST202', message: 'Could not find the function public.neem_uurjob_slot(p_job) in the schema cache' };
+    const { statussen, bodies } = await draai();
+    expect(statussen).toEqual([200]);
+    expect(bodies[0]?.ok).toBe(true);
+    expect(wereld.gezien.length).toBeGreaterThan(0);
+    expect(wereld.alarmen).toContain('notificaties_slot_onbekend');
   });
 });

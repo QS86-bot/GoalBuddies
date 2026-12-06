@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   abonnementNaarToken,
   meldingenstand,
+  standMetAbonnement,
+  zetMeldingenAan,
   zetMeldingenUit,
   type Pushomgeving,
   type Webabonnement,
@@ -221,5 +223,133 @@ describe('zetMeldingenUit', () => {
     });
 
     expect(await zetMeldingenUit(() => Promise.resolve())).toEqual({ ok: true });
+  });
+});
+
+/**
+ * QS8-117 — de toestemming wordt gevraagd vóórdat er iets anders gewacht wordt.
+ *
+ * ⚠️ **De belofte: `requestPermission()` is de eerste `await` na de klik.** Safari
+ *    op iOS en Firefox vragen dat de aanroep binnen de gebruikersklik valt, en
+ *    het registreren van de worker haalt eerst `/sw.js` op. Daarom hangt het
+ *    registreren hier eeuwig: als de toestemming toch gevraagd wordt, wachtte
+ *    hij er niet op.
+ *
+ * ⚠️ IJking (06-12-2026): de oude volgorde teruggezet (eerst registreren) →
+ *    alle drie de toetsen die over de volgorde gaan rood ("vraagt toestemming
+ *    vóór", "registreert niets na een weigering", "abonneert na toestemming").
+ */
+describe('zetMeldingenAan — de volgorde binnen de klik (QS8-117)', () => {
+  const SLEUTEL = 'BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4';
+
+  function nepBrowser(antwoord: NotificationPermission, registratie: Promise<unknown>) {
+    const volgorde: string[] = [];
+    vi.stubGlobal('navigator', {
+      serviceWorker: {
+        register: () => {
+          volgorde.push('registreren');
+          return registratie;
+        },
+      },
+    });
+    vi.stubGlobal('window', { PushManager: {}, Notification: {} });
+    vi.stubGlobal('Notification', {
+      permission: 'default',
+      requestPermission: () => {
+        volgorde.push('toestemming');
+        return Promise.resolve(antwoord);
+      },
+    });
+    return volgorde;
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('vraagt toestemming vóór het registreren van de worker', async () => {
+    const volgorde = nepBrowser('denied', new Promise(() => undefined));
+    // Geen `await` ertussen: de vraag hoort synchroon in de klik te vallen, en
+    // ook een `await` op een al opgeloste waarde ervoor moet hier rood worden.
+    void zetMeldingenAan(SLEUTEL);
+
+    expect(volgorde).toEqual(['toestemming']);
+  });
+
+  it('registreert niets na een weigering', async () => {
+    const volgorde = nepBrowser('denied', new Promise(() => undefined));
+
+    expect(await zetMeldingenAan(SLEUTEL)).toEqual({ ok: false, reden: 'geweigerd' });
+    expect(volgorde).toEqual(['toestemming']);
+  });
+
+  it('abonneert na toestemming, met de sleutel als applicationServerKey', async () => {
+    const abonneer = vi.fn((opties: PushSubscriptionOptionsInit) => Promise.resolve(opties));
+    const volgorde = nepBrowser('granted', Promise.resolve({ pushManager: { subscribe: abonneer } }));
+
+    expect(await zetMeldingenAan(SLEUTEL)).toEqual({ ok: true });
+    expect(volgorde).toEqual(['toestemming', 'registreren']);
+    const opties = abonneer.mock.calls[0]?.[0];
+    expect(opties?.userVisibleOnly).toBe(true);
+    expect(Buffer.from(opties?.applicationServerKey as Uint8Array).toString('base64url')).toBe(SLEUTEL);
+  });
+
+  it('zegt mislukt als de toestemmingsvraag zelf werpt, in plaats van te blijven laden', async () => {
+    nepBrowser('granted', Promise.resolve({}));
+    vi.stubGlobal('Notification', { permission: 'default', requestPermission: () => Promise.reject(new Error('stuk')) });
+
+    expect(await zetMeldingenAan(SLEUTEL)).toEqual({ ok: false, reden: 'mislukt' });
+  });
+
+  it('zegt mislukt als de worker niet te registreren is, ook na toestemming', async () => {
+    nepBrowser('granted', Promise.reject(new Error('sw.js als HTML')));
+
+    expect(await zetMeldingenAan(SLEUTEL)).toEqual({ ok: false, reden: 'mislukt' });
+  });
+});
+
+/**
+ * QS8-117, security-review — toestemming zonder abonnement is niet "aan".
+ *
+ * ⚠️ **De belofte: het scherm zegt alleen "aan" als er een abonnement is.** Sinds
+ *    de toestemming vóór het registreren komt, kan ze `granted` zijn terwijl
+ *    `/sw.js` nooit registreerde. Na een herlaad toonde het scherm dan "aan" en
+ *    geen knop om het opnieuw te proberen.
+ *
+ * ⚠️ IJking (06-12-2026): `standMetAbonnement()` geeft `stand` ongewijzigd terug →
+ *    "valt terug op uit…" en "valt terug op uit als het niet te lezen is" rood.
+ */
+describe('standMetAbonnement — QS8-117', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  function metAbonnement(abonnement: unknown) {
+    vi.stubGlobal('navigator', {
+      serviceWorker: {
+        getRegistration: () => Promise.resolve({ pushManager: { getSubscription: () => Promise.resolve(abonnement) } }),
+      },
+    });
+  }
+
+  it('laat aan staan als er een abonnement is', async () => {
+    metAbonnement({ endpoint: 'https://fcm.googleapis.com/x' });
+    expect(await standMetAbonnement('aan')).toBe('aan');
+  });
+
+  it('valt terug op uit bij toestemming zonder abonnement', async () => {
+    metAbonnement(null);
+    expect(await standMetAbonnement('aan')).toBe('uit');
+  });
+
+  it('valt terug op uit als het niet te lezen is', async () => {
+    vi.stubGlobal('navigator', { serviceWorker: { getRegistration: () => Promise.reject(new Error('stuk')) } });
+    expect(await standMetAbonnement('aan')).toBe('uit');
+  });
+
+  it('laat elke andere stand ongemoeid', async () => {
+    metAbonnement(null);
+    expect(await standMetAbonnement('geweigerd')).toBe('geweigerd');
+    expect(await standMetAbonnement('geen-sleutel')).toBe('geen-sleutel');
   });
 });
