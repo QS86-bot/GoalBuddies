@@ -119,3 +119,21 @@ rijen. Zes toetsen.
 ⚠️ In de eerste versie bleven bij de cascade-mutatie twee toetsen groen: "geen
 woord achtergelaten" en "voor niemand leesbaar" zijn ook waar als de rijen weg
 zijn. Beide toetsen eisen nu eerst dat de twee rijen er nog zijn.
+
+## 7. Security-review
+
+Oordeel: akkoord, met niets op Kritiek of Middel. De reviewer toetste op de
+lokale stack: geen lezer van een rij zonder persoon (policy, grants, realtime,
+views, functies), geen invloed op een ander zijn quotum, geen tekst die
+achterblijft (ook niet via `service_role`: de trigger wist bij elke schrijfactie),
+en een verwijdering die lukt met jobs in alle vier de statussen.
+
+Drie bevindingen op Laag. Twee staan in `docs/ENGINEER-REVIEW.md`: een tip-job
+die tijdens de verwijdering loopt verliest zijn bedrag, en een `queued` job
+blijft op `queued` staan. De `queued` job zet ik bewust níet op `failed`, omdat
+het besluit zegt dat de status blijft. De derde is niet nieuw: gewiste tekst
+staat tot een VACUUM nog fysiek in oude rijversies en in eerdere dumps, net als
+bij de oude cascade.
+
+Dat een nieuw account een nieuw dagquotum krijgt is ook niet nieuw. De rem
+daarop is de limiet op registraties in Supabase Auth.
