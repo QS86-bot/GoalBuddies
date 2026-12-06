@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 
 import { updateProfiel, type Profiel as ProfielRij } from '@/modules/auth';
@@ -10,6 +10,7 @@ import {
   standMetAbonnement,
   tijdVoorInvoer,
   laatstePushWeigering,
+  pushTokenOpServer,
   verwijderPushToken,
   zetMeldingenAan,
   zetMeldingenUit,
@@ -522,22 +523,29 @@ function StilteVenster({
 }
 
 /**
- * Corrigeert de stand bij het openen: toestemming zonder abonnement is `uit` en
- * niet `aan` (QS8-117, zie `standMetAbonnement()`). Alleen lezen, één keer.
+ * Corrigeert de stand bij het openen: toestemming zonder abonnement, of zonder rij
+ * op de server, is `uit` en niet `aan` (QS8-117 en QS8-857, zie
+ * `standMetAbonnement()`). Alleen lezen, één keer.
+ *
+ * ⚠️ **Een klik wint van deze lezing** (QS8-857). Drukte de gebruiker al op een
+ *    knop voordat de lezing terug was, dan is wat die klik zette nieuwer dan wat
+ *    hier binnenkomt. Zonder `gehandeld` zag wie snel op "uitzetten" drukte daarna
+ *    weer "aan", terwijl rij en abonnement weg waren.
  */
 function useStandMetAbonnement(
   sleutel: ReturnType<typeof clientEnv>['vapidPublicKey'],
   setStand: (stand: Meldingenstand) => void,
+  gehandeld: { readonly current: boolean },
 ): void {
   useEffect(() => {
     let actief = true;
-    void standMetAbonnement(huidigeMeldingenstand(sleutel)).then((echt) => {
-      if (actief) setStand(echt);
+    void standMetAbonnement(huidigeMeldingenstand(sleutel), pushTokenOpServer).then((echt) => {
+      if (actief && !gehandeld.current) setStand(echt);
     });
     return () => {
       actief = false;
     };
-  }, [sleutel, setStand]);
+  }, [sleutel, setStand, gehandeld]);
 }
 
 /** De stand van de pushmeldingen en de twee handelingen die hem veranderen. */
@@ -547,7 +555,8 @@ function useMeldingenstand(
 ) {
   const [stand, setStand] = useState<Meldingenstand>(() => huidigeMeldingenstand(sleutel));
   const [bezig, setBezig] = useState(false);
-  useStandMetAbonnement(sleutel, setStand);
+  const gehandeld = useRef(false);
+  useStandMetAbonnement(sleutel, setStand, gehandeld);
   // ⚠️ **De stille kant van QS8-377.** `Pushwacht` registreert bij elke start
   //    opnieuw en heeft geen scherm om iets op te tonen; een melding bij elke
   //    start zou erger zijn dan geen. Mislukte die registratie, dan onthoudt de
@@ -558,6 +567,7 @@ function useMeldingenstand(
   const [melding, setMelding] = useState<string | null>(null);
 
   async function zetAan() {
+    gehandeld.current = true;
     setBezig(true);
     setFout(null);
 
@@ -595,6 +605,7 @@ function useMeldingenstand(
    *    abonnement meer is. Het scherm zou dan liegen over wat de knop net deed.
    */
   async function zetUit() {
+    gehandeld.current = true;
     setBezig(true);
     setFout(null);
     setMelding(null);
