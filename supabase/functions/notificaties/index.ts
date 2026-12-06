@@ -328,6 +328,9 @@ async function draaiNotificaties(auth: string): Promise<Response> {
   const webpush = await vapidStaat(vapidUitOmgeving(), nu);
   if (webpush === 'onbruikbaar') {
     console.error('VAPID-sleutels onbruikbaar: het paar ondertekent niet wat de publieke sleutel belooft');
+    // Het runlog wordt groen op `ok`; zonder melding ziet niemand dit tot er
+    // klachten komen (security-review QS8-124).
+    await meld(new Error('VAPID-sleutels onbruikbaar'), 'notificaties.vapid', { code: 'webpush_vapid_onbruikbaar' });
   }
 
   return new Response(

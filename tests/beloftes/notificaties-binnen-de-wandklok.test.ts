@@ -774,6 +774,7 @@ describe('de alarmen van de opruiming — QS8-690, tweede batch-review', () => {
  *
  * ⚠️ IJking (06-12-2026, één mutatie per grendel): `webpush` uit het antwoord
  *    gehaald → de eerste drie rood, "meldt niets" groen (die gaat over de log);
+ *    de `meld()` bij `onbruikbaar` weg → alleen "zegt onbruikbaar…" rood;
  *    `vapidUitOmgeving()` vervangen door `null` → "aan" en "onbruikbaar" rood.
  */
 describe('de stand van web push in het antwoord — QS8-124', () => {
@@ -800,6 +801,7 @@ describe('de stand van web push in het antwoord — QS8-124', () => {
     wereld.omgeving.VAPID_PRIVATE_KEY = 'onzin';
     const { bodies } = await draai();
     expect(bodies[0]?.webpush).toBe('onbruikbaar');
+    expect(wereld.alarmen).toContain('webpush_vapid_onbruikbaar');
     expect(JSON.stringify(bodies[0])).not.toContain(wereld.omgeving.EXPO_PUBLIC_VAPID_PUBLIC_KEY ?? '');
   });
 
@@ -808,5 +810,6 @@ describe('de stand van web push in het antwoord — QS8-124', () => {
     const fout = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     await draai();
     expect(fout.mock.calls.flat().join(' ')).not.toContain('VAPID-sleutels onbruikbaar');
+    expect(wereld.alarmen).not.toContain('webpush_vapid_onbruikbaar');
   });
 });

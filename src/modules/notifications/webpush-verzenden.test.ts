@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { genereerVapidSleutelpaar } from './webpush-crypto';
 import {
@@ -479,6 +479,10 @@ describe('de rem na de security-review op het herstel — 17-11-2026', () => {
  */
 describe('vapidStaat — QS8-124', () => {
   const NU = new Date('2026-12-06T18:00:00Z');
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
 
   async function paar(subject = 'mailto:test@example.com'): Promise<VapidSleutels> {
     const p = await genereerVapidSleutelpaar();

@@ -539,6 +539,11 @@ export function opruimbesluit(lijst: Opruimlijst): {
  * - `ontbreekt`: een van de drie waarden is leeg. Web push staat dan uit.
  * - `onbruikbaar`: ze staan er, maar een melding zou er niet mee aankomen.
  * - `aan`: de handtekening die de verzendkant zet, klopt met de publieke sleutel.
+ *
+ * ⚠️ **`aan` gaat alleen over de functiekant** (security-review, 06-12-2026). De
+ *    browser abonneert met de publieke sleutel uit de wébbundel, en die komt uit
+ *    de GitHub-secret `EXPO_PUBLIC_VAPID_PUBLIC_KEY` en niet uit Supabase. Wijkt
+ *    die af, dan zegt de run `aan` en weigert elke pushdienst met 403.
  */
 export type Vapidstaat = 'aan' | 'ontbreekt' | 'onbruikbaar';
 

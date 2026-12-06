@@ -1308,6 +1308,13 @@ de publieke sleutel hoort **niet** geweigerd (gemeten 06-12-2026, QS8-690). Node
 weigert hem wel, en `vapid:controle` draait in Node op `.env`. Zonder deze stand
 blijkt een half omgezet paar pas als 403 van de pushdienst, bij een echte gebruiker.
 
+⚠️⚠️ **`aan` gaat alleen over de functiekant.** De browser abonneert met de
+publieke sleutel uit de webbundel, en die komt bij een deploy via
+`deploy-web.yml` uit de **GitHub**-secret `EXPO_PUBLIC_VAPID_PUBLIC_KEY`, niet uit
+Supabase. Zet je het paar (opnieuw), zet de publieke sleutel dan op **drie**
+plekken gelijk: `.env`, de Supabase-secrets en de GitHub-omgeving `productie`.
+Wijkt de bundel af, dan zegt de run `aan` en weigert elke pushdienst met 403.
+
 **Het paar maak je met `npm run vapid:genereer`** (`scripts/vapid-genereer.mjs`).
 
 ⚠️ **Tot 26-08-2026 stond hier een instructie die je niet kon uitvoeren:** "eenmalig
