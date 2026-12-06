@@ -92,6 +92,9 @@ export default function Samen() {
   // ⚠️ `replace` en geen `push`: terugtikken naar het scherm dat net een doel
   //    heeft aangemaakt, levert bij een tweede druk een tweede doel op.
   const klaar = () => router.replace('/');
+  // ⚠️ Eén pad voor beide knoppen (de lege staat en `KiesGroep`), zodat ze niet uit
+  //    de pas lopen. Het doel gaat mee: `/groep/nieuw` keert dan hierheen terug.
+  const nieuweGroep = () => router.push(`/groep/nieuw?doel=${encodeURIComponent(doelId)}`);
 
   // ⚠️ Een `Set` die bij elke render nieuw is, start de `useAsync` eronder
   //    elke render opnieuw. Vast zolang de geladen groepen dezelfde zijn.
@@ -104,7 +107,14 @@ export default function Samen() {
         error={error}
         onRetry={herlaad}
         data={data}
-        empty={{ title: t('samen.leeg_titel'), body: t('samen.leeg_tekst') }}
+        // ⚠️ QS8-838: de lege staat zegt "Maak er een aan", dus hij draagt de knop
+        //    zelf. `KiesGroep` heeft hem ook, maar rendert pas als er al een groep
+        //    is, en wie hier leeg uitkomt is precies wie er nog geen heeft.
+        empty={{
+          title: t('samen.leeg_titel'),
+          body: t('samen.leeg_tekst'),
+          action: { label: t('samen.nieuwe_groep'), onPress: nieuweGroep },
+        }}
         isEmpty={(d) => d.mijne.length === 0 && d.gekoppeld.length === 0}
       >
         {(geladen) => (
@@ -113,9 +123,7 @@ export default function Samen() {
             geladen={geladen}
             gevraagd={gevraagd ?? null}
             onKlaar={klaar}
-            onNieuweGroep={() =>
-              router.push(`/groep/nieuw?doel=${encodeURIComponent(doelId)}`)
-            }
+            onNieuweGroep={nieuweGroep}
           />
         )}
       </AsyncView>
