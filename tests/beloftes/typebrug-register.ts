@@ -32,11 +32,20 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { metSchuineStrepen } from '../../scripts/paden.mjs';
+
 const WORTEL = fileURLToPath(new URL('../..', import.meta.url));
 const MAPPEN = ['src', 'app', 'tests', 'scripts', 'supabase/functions'];
 const TYPES = 'src/lib/database.types.ts';
 /** Bestanden die de afspraak zelf beschrijven en dus de zin mogen noemen. */
 const ZELF = new Set(['tests/beloftes/typebrug-register.ts', 'tests/beloftes/geen-verouderde-typebrug.test.ts']);
+
+/**
+ * ⚠️ **Elk pad gaat door `metSchuineStrepen()` vóór het vergeleken wordt (QS8-822).** `join()`
+ *    geeft op Windows backslashes, en `ZELF`, `TYPES` en de paden in `BRUGGEN` zijn letterlijk
+ *    met `/` geschreven. Zonder die stap meldden de twee bestanden hierboven zichzelf op Windows,
+ *    terwijl CI op Linux groen bleef — deze tests draaien niet op de Windows-runner.
+ */
 
 export interface Brug {
   readonly pad: string;
@@ -73,8 +82,9 @@ export function vindBruggen(invoer: {
 }): Vondst[] {
   const { bronnen, types, register = BRUGGEN } = invoer;
   const vondsten: Vondst[] = [];
-  const geregistreerd = new Map(register.map((r) => [r.pad, r]));
-  for (const { pad, bron } of bronnen) {
+  const geregistreerd = new Map(register.map((r) => [metSchuineStrepen(r.pad), r]));
+  for (const { pad: ruw, bron } of bronnen) {
+    const pad = metSchuineStrepen(ruw);
     if (ZELF.has(pad)) continue;
     const draagt = bevatBewering(bron);
     const ingang = geregistreerd.get(pad);
@@ -105,7 +115,7 @@ function bestanden(map: string): string[] {
     return [];
   }
   return readdirSync(pad, { withFileTypes: true }).flatMap((e) => {
-    const rel = join(map, e.name);
+    const rel = metSchuineStrepen(join(map, e.name));
     if (e.isDirectory()) return e.name === 'node_modules' ? [] : bestanden(rel);
     return /\.(ts|tsx|mjs)$/.test(e.name) ? [rel] : [];
   });

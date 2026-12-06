@@ -73,3 +73,44 @@ describe('G3 — een ingang zonder bewering', () => {
     expect(v.map((x: { soort: string }) => x.soort)).toEqual(['verouderd-register']);
   });
 });
+
+describe('paden met backslashes — QS8-822', () => {
+  // `join()` geeft op Windows backslashes; ZELF, TYPES en BRUGGEN zijn met `/` geschreven.
+  // IJKING met de hand, 06-12-2026, per grendel:
+  //   - `const pad = ruw;` in plaats van `metSchuineStrepen(ruw)` in `vindBruggen()` → precies de vier
+  //     tests hieronder die een bronpad met backslashes voeden vallen om (beide ZELF-gevallen,
+  //     de BRUGGEN-ingang en het gemelde pad); de overige twaalf blijven groen.
+  //   - `r.pad` in plaats van `metSchuineStrepen(r.pad)` bij `geregistreerd` → alleen
+  //     `een ingang met backslashes in het register` valt om.
+  const BEWERING = '// staat nog niet in `src/lib/database.types.ts`';
+
+  it.each(['tests\\beloftes\\typebrug-register.ts', 'tests\\beloftes\\geen-verouderde-typebrug.test.ts'])(
+    'ZELF herkent een pad met backslashes: %s',
+    (pad) => {
+      expect(vindBruggen({ bronnen: [{ pad, bron: BEWERING }], types: TYPEN_ZONDER, register: [] })).toEqual([]);
+    },
+  );
+
+  it('een ingang in BRUGGEN herkent een pad met backslashes', () => {
+    const v = vindBruggen({
+      bronnen: [{ pad: 'src\\x.ts', bron: BEWERING }],
+      types: TYPEN_ZONDER,
+      register: [INGANG],
+    });
+    expect(v).toEqual([]);
+  });
+
+  it('een ingang met backslashes in het register', () => {
+    const v = vindBruggen({
+      bronnen: [{ pad: 'src/x.ts', bron: BEWERING }],
+      types: TYPEN_ZONDER,
+      register: [{ ...INGANG, pad: 'src\\x.ts' }],
+    });
+    expect(v).toEqual([]);
+  });
+
+  it('een ander pad met backslashes wordt nog steeds gemeld', () => {
+    const v = vindBruggen({ bronnen: [{ pad: 'src\\a.ts', bron: BEWERING }], types: TYPEN_ZONDER, register: [] });
+    expect(v).toEqual([{ pad: 'src/a.ts', soort: 'zonder-wekker', tekst: expect.any(String) }]);
+  });
+});
