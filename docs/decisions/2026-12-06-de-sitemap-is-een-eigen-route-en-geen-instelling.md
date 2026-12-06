@@ -9,7 +9,7 @@
 
 ## Wat er gekozen is
 
-**Een eigen `app/_sitemap.tsx` die het niet-gevonden-scherm van QS8-825 teruggeeft.** expo-router voegt zijn
+**Een eigen `app/_sitemap.tsx` met hetzelfde scherm als het niet-gevonden-scherm van QS8-825** (dezelfde vier catalogusteksten). Geen herexport van `./+not-found`: `uitgang:controle` en `route-volgt-de-taal.test.ts` lezen elk routebestand zelf op `<Screen>` en `useVolgTaal()`. expo-router voegt zijn
 systeemroute alleen toe als er geen bestand met die naam is. De eigen route valt onder `RootLayout` en de
 hydratiepoort van `Shell`, dus `_sitemap.html` is gelijk aan `index.html` en er is geen #418. Uitgelogd stuurt
 de `Routewacht` door naar `/aanmelden`; ingelogd staat er "Niet gevonden".
@@ -33,7 +33,7 @@ de `Routewacht` door naar `/aanmelden`; ingelogd staat er "Niet gevonden".
 ## Wat het bewaakt
 
 * `tests/beloftes/sitemap-dicht.test.ts` (unit): `getRoutes()` van expo-router ziet `./_sitemap.tsx` en niet
-  de systeemroute; het bestand doet alleen de herexport; de boom heeft geen gegenereerde knoop; geen scherm
+  de systeemroute; het bestand toont precies de teksten van `+not-found`; de boom heeft geen gegenereerde knoop; geen scherm
   haalt `useSitemap` op. Vier mutaties met de hand, telkens rood op de bedoelde toets.
 * `tests/browser/onbekende-route.test.ts` (browsergroep): `/_sitemap` geeft geen tekst met `.tsx`, status 200
   en geen #418. Met de hand gebroken op een export zonder `app/_sitemap.tsx` (gebouwd met `--clear`): 2 rood op

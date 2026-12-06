@@ -25,8 +25,9 @@ import { zonderCommentaar } from '../../scripts/zonder-commentaar.mjs';
  *   M1 `app/_sitemap.tsx` weggehaald → toets 1 rood op
  *      `Received: "expo-router/build/views/Sitemap.js"` (toets 2 ook: het bestand
  *      staat er niet).
- *   M2 `app/_sitemap.tsx` exporteert een eigen component in plaats van het
- *      niet-gevonden-scherm → toets 2 rood.
+ *   M2 `app/_sitemap.tsx` toont een eigen tekst in plaats van die van het
+ *      niet-gevonden-scherm (een extra `t('…')`) → toets 2 rood; zonder enige
+ *      `t('…')` ook rood (een lege lijst is geen gelijkheid).
  *   M3 een scherm in `app/` importeert `useSitemap` uit expo-router → toets 3 rood.
  *   M4 `app/+not-found.tsx` weggehaald (de systeemroute `Unmatched` komt terug) →
  *      toets 4 rood met de gegenereerde knoop erin.
@@ -92,9 +93,14 @@ describe('/_sitemap', () => {
     expect(sitemap?.internal).not.toBe(true);
   });
 
-  it('toont het niet-gevonden-scherm en verder niets', () => {
-    const bron = zonderCommentaar(readFileSync(join(APP, '_sitemap.tsx'), 'utf8')).trim();
-    expect(bron).toBe("export { default } from './+not-found';");
+  it('toont dezelfde teksten als het niet-gevonden-scherm en verder geen', () => {
+    const sleutels = (bestand: string) =>
+      [...zonderCommentaar(readFileSync(join(APP, bestand), 'utf8')).matchAll(/\bt\('([^']+)'\)/g)]
+        .map((m) => m[1])
+        .sort();
+    const vanSitemap = sleutels('_sitemap.tsx');
+    expect(vanSitemap.length).toBeGreaterThan(0);
+    expect(vanSitemap).toEqual(sleutels('+not-found.tsx'));
   });
 
   it('expo-router voegt geen enkele eigen route toe aan de boom', () => {

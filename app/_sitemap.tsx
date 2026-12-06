@@ -1,5 +1,11 @@
+import { useRouter } from 'expo-router';
+
+import { t } from '@/shared/i18n';
+import { useVolgTaal } from '@/shared/i18n/react';
+import { EmptyState, Screen } from '@/shared/ui';
+
 /**
- * `/_sitemap` is dicht: hij toont het niet-gevonden-scherm — QS8-833.
+ * `/_sitemap` is dicht: hij toont hetzelfde als het niet-gevonden-scherm — QS8-833.
  *
  * ⚠️⚠️ **Dat dit bestand bestaat, is de reparatie.** Zonder eigen `_sitemap` voegt
  *    expo-router een systeemroute toe (`expo-router/build/views/Sitemap.js`) die
@@ -17,7 +23,26 @@
  *    `+not-found` (QS8-825): `_sitemap.html` is gelijk aan `index.html`. Uitgelogd
  *    stuurt de `Routewacht` door naar `/aanmelden`.
  *
+ * ⚠️ **Een eigen scherm en geen herexport van `./+not-found`.** Een herexport was
+ *    korter, maar `uitgang:controle` en `route-volgt-de-taal.test.ts` lezen elk
+ *    routebestand zelf op `<Screen>` en `useVolgTaal()`, en zagen er een scherm
+ *    zonder uitgang in. Daarom dezelfde vier catalogusteksten als `+not-found`,
+ *    en `sitemap-dicht.test.ts` eist dat het er precies die zijn.
+ *
  * Bewaakt door `tests/beloftes/sitemap-dicht.test.ts` en
  * `tests/browser/onbekende-route.test.ts`.
  */
-export { default } from './+not-found';
+export default function SitemapDicht() {
+  useVolgTaal();
+  const router = useRouter();
+
+  return (
+    <Screen title={t('nietgevonden.titel')} terug={{ naar: '/' }}>
+      <EmptyState
+        title={t('nietgevonden.kop')}
+        body={t('nietgevonden.tekst')}
+        action={{ label: t('nietgevonden.naar_begin'), onPress: () => router.replace('/') }}
+      />
+    </Screen>
+  );
+}
