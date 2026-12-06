@@ -27,6 +27,12 @@ Op leeftijd sorteren geeft die bovengrens wel. `vorm_een_buddygroep()` neemt de 
 
 ⚠️ **Wat dit verandert voor een gebruiker:** alleen wie het eerst gekoppeld wordt als er meer dan twintig vormbare bakken tegelijk zijn. Niemand wordt een volgorde beloofd. De wachtrij belooft "binnen veertien dagen, of verlopen", en "wie het langst wacht eerst" past daar beter bij dan "de grootste bak eerst". Daarom valt dit niet onder grens 1.
 
+## Wat "vormbaar" hier betekent, en het gat dat overblijft
+
+Vormbaar betekent in dit document: `vorm_een_buddygroep()` maakt een groep vanaf de lijst die de bak hem geeft. Dat is smaller dan "er bestaat een geldige groep van drie in de bak".
+
+⚠️ De `security-reviewer` vond het verschil, en het bestond al vóór 0344. De functie begint bij de oudste rij. Heeft die persoon de anderen geblokkeerd, dan vormt de bak niets, ook als de anderen samen een groep zouden zijn. Ze wachten dan tot zijn rij verloopt, hoogstens veertien dagen. Dat lekt niets, maar het laat wel anderen wachten. Het staat als vervolg in QS8-836 en als rij in `docs/ENGINEER-REVIEW.md`. Wie het repareert, schrijft het argument hierboven opnieuw: dat leunt erop dat de oudste rij altijd meegaat.
+
 ## Wat dit niet verandert
 
 - Geen tabel, kolom, grant, policy of index. Dezelfde handtekening, en de `revoke` staat er weer.
