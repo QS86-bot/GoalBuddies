@@ -40,11 +40,17 @@ Vormt een bak vanaf een latere startrij, dan blijft zijn oudste rij hangen en ho
 1. De oudste blokkeert twee anderen: de andere drie worden gekoppeld, en hij wacht.
 2. De oudste blokkeert iedereen en B blokkeert C: er bestaat geen groep, en er komt er geen.
 3. Zonder blokkade vormen de oudste vier de groep, zoals op 0302.
+4. Zes wachtenden zonder blokkade: de oudste vijf vormen de groep en de zesde wacht.
+5. Een directe aanroep met een gemengde lijst. De oudste blokkeert twee anderen, er is een andere dag, een andere categorie, een verlopen rij, een blokkade in de andere richting en een blokkade tussen twee latere rijen. Precies de drie die mogen, vormen de groep.
+
+Test 4 en 5 kwamen er na de security-review. Met alleen de eerste drie bleef alles groen als de pogingen in omgekeerde volgorde liepen. En via de matcher komen een andere dag, categorie of verlopen rij nooit in één lijst, dus geen test raakte die toetsen in een latere poging.
 
 | Mutatie | Wat werd rood |
 |---|---|
 | de functie van 0302 terug | test 1, met `gevormd: 0` |
 | de blokkadetoets weg uit de nieuwe lus | test 1 (A kwam in de groep) en test 2 (er werd een groep gevormd) |
+| de pogingen in omgekeerde volgorde | test 4 |
+| de toetsen op dag en categorie alleen bij de eerste poging | test 5 |
 
 ## Wordt zwaarder als
 
