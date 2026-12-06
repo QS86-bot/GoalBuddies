@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<style>
+:root{--bg:#0e1730;--panel:#17224a;--panelDark:#121b3b;--border:rgba(255,255,255,.09);--brand:#e8b648;--text:#fff;--sec:rgba(255,255,255,.68);--knop:#e8b648;--knopT:#141e3c}
+body.licht{--bg:#f4f5f8;--panel:#fff;--panelDark:#eef0f5;--border:#d8dde8;--brand:#a87a22;--text:#141e3c;--sec:#55607a;--knop:#8a6620;--knopT:#fff}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Lato,system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+h1{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--sec);margin:0 0 8px}
+.kaart{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px;display:grid;gap:8px}
+.sub{font-weight:700;font-size:16px}.cap{font-size:13px;color:var(--sec)}.body{font-size:15px;line-height:1.4}
+.passen{display:flex;gap:6px}.pas{width:26px;height:12px;border-radius:99px;border:1px solid var(--border);background:var(--panelDark)}.pas.vol{background:var(--brand)}
+.melding{border-left:3px solid var(--brand);padding-left:10px;display:grid;gap:6px}
+.knop{justify-self:start;background:var(--knop);color:var(--knopT);border:0;border-radius:99px;padding:10px 18px;font-weight:700;font-size:15px}
+.label{font-size:11px;color:var(--sec);border:1px dashed var(--border);padding:2px 6px;border-radius:6px;justify-self:start}
+</style></head><body class="THEMA"><div class="wrap">
+<section><h1>Optie 1 · aanbod (binnen venster)</h1><div class="kaart">
+ <div class="sub">Weekpassen</div><div class="cap">1 van 2</div>
+ <div class="passen"><div class="pas vol"></div><div class="pas"></div></div>
+ <div class="melding">
+  <div class="body">Vorige week is niet afgerond. Je hebt nu een weekpas: zet je die in, dan loopt je reeks van 5 weken gewoon door.</div>
+  <div class="cap">Het punt voor die week blijft eraf. Kan tot zondag 23:59.</div>
+  <button class="knop">Weekpas inzetten</button>
+ </div>
+ <div class="cap">Nog 4 voltooide weken tot de volgende.</div>
+ <div class="label">privé · alleen op jouw doel en Vandaag</div>
+</div></section>
+<section><h1>Na inzetten</h1><div class="kaart">
+ <div class="sub">Weekpassen</div><div class="cap">Nog geen weekpas</div>
+ <div class="passen"><div class="pas"></div><div class="pas"></div></div>
+ <div class="melding">
+  <div class="body">Een weekpas heeft je reeks gered.</div>
+  <div class="cap">Vorige week is niet afgerond, maar je reeks loopt gewoon door. Voor die week is er wel één punt afgegaan.</div>
+ </div>
+ <div class="cap">Nog 4 voltooide weken tot de volgende.</div>
+</div></section>
+<section><h1>Optie 2 · bevestiging (dialoog)</h1><div class="kaart">
+ <div class="sub">Weekpas inzetten voor vorige week?</div>
+ <div class="body">Je reeks van 5 weken loopt dan door. Het punt voor die week blijft eraf, en je hebt daarna geen weekpas meer over.</div>
+ <div class="cap">Je groep ziet hier niets van.</div>
+ <div style="display:flex;gap:8px"><button class="knop">Inzetten</button><button class="knop" style="background:transparent;color:var(--text);border:1px solid var(--border)">Niet nu</button></div>
+</div></section>
+</div></body></html>
