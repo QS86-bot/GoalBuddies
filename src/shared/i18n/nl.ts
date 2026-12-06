@@ -3234,7 +3234,9 @@ export const nl = {
   'buddyzoek.wachtend': 'We zoeken buddy\u2019s voor je.',
   'buddyzoek.nog_nodig_een': 'Er is nog \u00e9\u00e9n iemand nodig.',
   'buddyzoek.nog_nodig_meer': 'Er zijn nog {aantal} mensen nodig.',
-  'buddyzoek.nog_nodig_genoeg': 'Er zijn genoeg mensen. Je groep wordt binnenkort gemaakt.',
+  // ⚠️ QS8-852: geen tijdsbelofte. `nog_nodig` telt blokkades niet mee (0306), en dat mag hij ook niet: anders verraadt een getal wie wie
+  //    geblokkeerd heeft. Dus kan "genoeg" waar zijn zonder dat er ooit een groep met jou komt.
+  'buddyzoek.nog_nodig_genoeg': 'Er zijn mogelijk genoeg mensen. We maken een groep zodra het past.',
   'buddyzoek.zoeken_tot': 'We zoeken tot {datum}.',
   'buddyzoek.stop_knop': 'Stop met zoeken',
   'buddyzoek.gekoppeld': 'Je hebt buddy\u2019s. Je doel staat nu in een groep.',

@@ -2638,7 +2638,9 @@ export const en: Record<Sleutel, string> = {
   'buddyzoek.wachtend': 'We are looking for buddies for you.',
   'buddyzoek.nog_nodig_een': 'One more person is needed.',
   'buddyzoek.nog_nodig_meer': '{aantal} more people are needed.',
-  'buddyzoek.nog_nodig_genoeg': 'There are enough people. Your group will be created shortly.',
+  // ⚠️ QS8-852: no promise about time. `nog_nodig` does not count blocks (0306), and must not: a number would then reveal who blocked whom.
+  //    So "enough" can be true while a group with you never forms.
+  'buddyzoek.nog_nodig_genoeg': 'There may be enough people. We’ll form a group once it works out.',
   'buddyzoek.zoeken_tot': 'We will keep looking until {datum}.',
   'buddyzoek.stop_knop': 'Stop looking',
   'buddyzoek.gekoppeld': 'You have buddies. Your goal is now in a group.',
