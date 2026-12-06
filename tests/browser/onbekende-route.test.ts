@@ -50,6 +50,13 @@ import { CHROMIUM_VLAGGEN } from './lettertype';
  *   zonder `app/+not-found.tsx`       → 4 rood (de onbekende adressen, beide talen), elk op
  *                                       `expected [ Array(1) ] to deeply equal []` met
  *                                       "Minified React error #418"; `/` blijft groen
+ *   QS8-833, `/_sitemap`, met de systeemroute terug (verse export zonder `app/_sitemap.tsx`,
+ *                                       gebouwd met `--clear`) → 2 rood (beide talen) op
+ *                                       `not to match /\.tsx\b/` met de routelijst erin;
+ *                                       met `app/_sitemap.tsx` groen. ⚠️ Zonder `--clear` gaf
+ *                                       de mutant 8 groen: Metro leverde een bundel uit de
+ *                                       cache van een eerdere proef met `sitemap: false` in
+ *                                       `app.json`. De cachesleutel kijkt niet naar `app.json`.
  *   een eerste versie wachtte op `/aanmelden` → rood op een time-out van 5 s, niet op de
  *                                       #418: de verkeerde grendel. Vervangen, zie boven.
  */
@@ -78,6 +85,7 @@ interface Pagina {
   goto: (url: string, o?: { waitUntil?: string }) => Promise<Antwoord | null>;
   waitForFunction: (f: () => boolean, arg?: unknown, o?: { timeout?: number }) => Promise<unknown>;
   waitForTimeout: (ms: number) => Promise<void>;
+  evaluate: <T>(f: () => T) => Promise<T>;
 }
 interface Context {
   route: (patroon: string, f: (r: { request: () => { url: () => string }; abort: () => Promise<void>; continue: () => Promise<void> }) => Promise<void>) => Promise<void>;
@@ -194,8 +202,10 @@ describe.skipIf(!meetbaar || pw === null)('een onbekend adres op de webexport', 
       timeout: 20_000,
     });
     await pagina.waitForTimeout(500);
+    const tekst = await pagina.evaluate(() => document.body.innerText);
     await context.close();
     return {
+      tekst,
       status: antwoord?.status(),
       bestand: antwoord?.headers()['x-bestand'],
       hydratiefouten: fouten.filter((f) => /#418|#419|#423|hydrat/i.test(f)),
@@ -211,6 +221,16 @@ describe.skipIf(!meetbaar || pw === null)('een onbekend adres op de webexport', 
         expect(uitkomst.hydratiefouten).toEqual([]);
       });
     }
+
+    // QS8-833: de systeemroute van expo-router somde hier elk bestand in app/ op, met
+    // de bestandsnamen erbij ("aanmelden.tsx"). Een routelijst is dus te herkennen aan
+    // een bestandsnaam van een route.
+    it(`/_sitemap in ${taal}: geen routelijst, status 200, geen #418`, { timeout: 30_000 }, async () => {
+      const uitkomst = await laad('/_sitemap', taal);
+      expect(uitkomst.status).toBe(200);
+      expect(uitkomst.tekst).not.toMatch(/\.tsx\b/);
+      expect(uitkomst.hydratiefouten).toEqual([]);
+    });
 
     it(`/ in ${taal} (controle): geen #418`, { timeout: 30_000 }, async () => {
       const uitkomst = await laad('/', taal);
