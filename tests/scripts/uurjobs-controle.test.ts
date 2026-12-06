@@ -7,6 +7,7 @@ import {
   BEWUST_NIET_GEPLAND,
   GEEN_HARTSLAG,
   GEEN_TOKEN,
+  HARTSLAG_MIGRATIE,
   GETOLEREERDE_VERTRAGING_RESERVE_UUR,
   MAX_HERKANSINGEN_PER_24U,
   MAX_LEEFTIJD_PG_CRON_UUR,
@@ -14,6 +15,7 @@ import {
   PG_CRON_JOBS,
   beoordeelHartslag,
   haalHartslag,
+  hartslagVerplicht,
   reservejobsUit,
   GETOLEREERDE_VERTRAGING_NACHTJOB_UUR,
   GETOLEREERDE_VERTRAGING_UUR,
@@ -558,6 +560,9 @@ describe('de bewaker zelf', () => {
     expect(controleStap).toBeDefined();
     expect(controleStap).not.toMatch(/SERVICE_ROLE|secrets\.(?!GITHUB_TOKEN)/);
     expect(controleStap).toMatch(/HARTSLAG_BESTAND/);
+    // ⚠️ QS8-841: alleen de workflow zet de vlag, en dan in de stap die beslist.
+    expect(controleStap).toMatch(/HARTSLAG_VERPLICHT: '1'/);
+    expect(metGeheim[0]).not.toMatch(/HARTSLAG_VERPLICHT/);
   });
 });
 
@@ -713,14 +718,66 @@ describe('hoofd — de hartslag van pg_cron, QS8-835', () => {
     expect(fout.join('\n')).toContain('✗ pg_cron/rollover');
   });
 
-  it('is ongemeten en niet groen als de hartslag niet op te halen is', async () => {
-    const weg = async () => {
-      throw new Error(GEEN_HARTSLAG);
-    };
-    expect(await hoofd(echteWorkflows, vers, NU, weg)).toBe(0);
+  const weg = async () => {
+    throw new Error(GEEN_HARTSLAG);
+  };
+
+  // QS8-841: deze test heette "is ongemeten en niet groen", en verwachtte exitcode 0.
+  // Dat is in de poort ongemeten, maar in een workflow groen. Hij heet nu naar wat
+  // hij toetst: exitcode 0 met OVERGESLAGEN, en alleen zolang de hartslag niet
+  // verplicht is.
+  it('geeft exitcode 0 met OVERGESLAGEN als de hartslag onleesbaar is en niet verplicht', async () => {
+    expect(await hoofd(echteWorkflows, vers, NU, weg, () => false)).toBe(0);
     expect(fout.join('\n')).toMatch(/OVERGESLAGEN/);
     expect(fout.join('\n')).toContain(`pg_cron: ${GEEN_HARTSLAG}`);
     expect(uit.join('\n')).not.toContain('hebben binnen');
+  });
+
+  it('wordt rood als de hartslag onleesbaar is en verplicht, ook als elke GitHub-run vers is (QS8-841)', async () => {
+    expect(await hoofd(echteWorkflows, vers, NU, weg, () => true)).toBe(1);
+    const tekst = fout.join('\n');
+    expect(tekst).toContain('✗ pg_cron: de hartslag is niet te lezen');
+    expect(tekst).toContain(GEEN_HARTSLAG);
+    expect(tekst).not.toMatch(/OVERGESLAGEN/);
+    expect(uit.join('\n')).not.toContain('hebben binnen');
+  });
+
+  it('vraagt de vlag niet als de hartslag te lezen is', async () => {
+    const verplicht = vi.fn(() => true);
+    expect(await hoofd(echteWorkflows, vers, NU, async () => gezondeHartslag(), verplicht)).toBe(0);
+    expect(verplicht).not.toHaveBeenCalled();
+  });
+});
+
+describe('hartslagVerplicht — de overgang rond de uitrol van 0345, QS8-841', () => {
+  const stand = (hoogste: string) => () => hoogste;
+
+  it('is nooit verplicht zonder HARTSLAG_VERPLICHT=1, ook na de uitrol', () => {
+    expect(hartslagVerplicht({}, stand('0400'))).toBe(false);
+    expect(hartslagVerplicht({ HARTSLAG_VERPLICHT: '0' }, stand('0400'))).toBe(false);
+    expect(hartslagVerplicht({ HARTSLAG_VERPLICHT: 'true' }, stand('0400'))).toBe(false);
+  });
+
+  it('is met de vlag pas verplicht vanaf de migratie die de RPC neerzet', () => {
+    const vlag = { HARTSLAG_VERPLICHT: '1' };
+    expect(hartslagVerplicht(vlag, stand('0343'))).toBe(false);
+    expect(hartslagVerplicht(vlag, stand('0344'))).toBe(false);
+    expect(hartslagVerplicht(vlag, stand(HARTSLAG_MIGRATIE))).toBe(true);
+    expect(hartslagVerplicht(vlag, stand('0346'))).toBe(true);
+    expect(hartslagVerplicht(vlag, stand('1000'))).toBe(true);
+  });
+
+  it('faalt dicht met de vlag aan als de uitrolstand niet te lezen is', () => {
+    const kapot = () => {
+      throw new Error('geen bestand');
+    };
+    expect(hartslagVerplicht({ HARTSLAG_VERPLICHT: '1' }, kapot)).toBe(true);
+  });
+
+  it('leest zonder injectie de echte supabase/uitgerold.json', () => {
+    const pad = join(__dirname, '..', '..', 'supabase', 'uitgerold.json');
+    const hoogste = JSON.parse(readFileSync(pad, 'utf8')).hoogste as string;
+    expect(hartslagVerplicht({ HARTSLAG_VERPLICHT: '1' })).toBe(Number(hoogste) >= Number(HARTSLAG_MIGRATIE));
   });
 });
 
@@ -751,10 +808,33 @@ describe('de naad tussen het register en migratie 0345', () => {
     }
   });
 
+  // ⚠️⚠️ QS8-846 (0349): het uurvenster leeft in het lichaam van `neem_uurjob_slot()`.
+  //    Een latere migratie die dat lichaam opnieuw schrijft vanaf de stand van 0345
+  //    (📏 de koppelen-PR #864 deed dat), zet het venster stil terug: elk uur draait
+  //    dan weer na de huur een tweede volledige run. `registerdrift:controle` ziet dat
+  //    niet (📏 gemeten 06-12-2026: hij meldde alleen de hartslag). Daarom hier:
+  //    de laatste definitie moet het venster nemen en toetsen.
+  it('houdt het uurvenster in de laatste definitie van neem_uurjob_slot (QS8-846)', () => {
+    const lichamen = [...sql.matchAll(/create or replace function public\.neem_uurjob_slot\(p_job text\)[\s\S]*?\n\$\$;/g)].map((m) => m[0]);
+    const laatste = lichamen.at(-1) ?? '';
+    expect(lichamen.length).toBeGreaterThan(1);
+    expect(laatste).toMatch(/venster_lopend\s*=\s*excluded\.venster_lopend/);
+    expect(laatste).toMatch(/s\.venster_af is null or s\.venster_af < v_venster/);
+    expect(laatste).toMatch(/date_trunc\('hour', now\(\), 'UTC'\)/);
+  });
+
   it('kent in de CHECK precies dezelfde jobs', () => {
     const check = /uurjob_aanroepen_job_bekend check \(job in \(([^)]*)\)\)/.exec(sql)?.[1] ?? '';
     const jobs = [...check.matchAll(/'([a-z]+)'/g)].map((m) => m[1]).sort();
     expect(jobs).toEqual([...PG_CRON_JOBS].sort());
+  });
+
+  it('noemt als HARTSLAG_MIGRATIE de migratie die uurjob_hartslag() neerzet (QS8-841)', () => {
+    const eerste = readdirSync(MIGRATIES)
+      .filter((n) => n.endsWith('.sql'))
+      .sort()
+      .find((n) => /function public\.uurjob_hartslag\(/.test(readFileSync(join(MIGRATIES, n), 'utf8')));
+    expect(eerste?.slice(0, 4)).toBe(HARTSLAG_MIGRATIE);
   });
 
   it('heeft voor elke pg_cron-job een workflow op GitHub met dezelfde naam, elk uur of als reservenet', () => {
