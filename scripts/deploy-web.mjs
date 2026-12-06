@@ -718,9 +718,14 @@ export function achtergeblevenMaps(bestanden) {
 }
 
 /**
- * Breekt de deploy af als een geëxporteerde pagina zichtbare tekst in de body
- * draagt (QS8-742): die tekst hangt van de taal van de bouwmachine af en is de
- * oorzaak van React #418. Draait na de geheimenscan en vóór het uploaden.
+ * Breekt de deploy af als de prerender niet neutraal is. Draait na de geheimenscan
+ * en vóór het uploaden. Twee vormen, allebei React #418:
+ *   1. een geëxporteerde pagina draagt zichtbare tekst in de body (QS8-742): die
+ *      tekst hangt van de taal van de bouwmachine af;
+ *   2. `+not-found.html` heeft een andere body dan `index.html` (QS8-834): een
+ *      onbekend adres krijgt `index.html` van de `.htaccess` en tekent eerst wat
+ *      `+not-found.html` toont (QS8-825).
+ * Beide komen uit `bezwaren()` in `scripts/prerender-controle.mjs`.
  */
 export function eisEenNeutralePrerender(map = DIST, lees = zichtbareTekst) {
   // ⚠️ QS8-767: de kanarie eerst. Een `zichtbareTekst()` die altijd `''` geeft,
@@ -738,12 +743,12 @@ export function eisEenNeutralePrerender(map = DIST, lees = zichtbareTekst) {
   const afwijkend = prerenderBezwaren(leesPaginas(map), lees);
 
   if (afwijkend.length === 0) {
-    console.log("    geen zichtbare tekst in de body van de geëxporteerde pagina's.");
+    console.log("    geen zichtbare tekst in de body van de geëxporteerde pagina's, en +not-found.html gelijk aan index.html.");
     return;
   }
 
   fail(
-    'De prerender bevat tekst die van de taal van deze machine afhangt (React #418). Er is niets geüpload.',
+    'De prerender is niet neutraal en geeft React #418 (tekst in een body, of een +not-found.html die afwijkt van index.html). Er is niets geüpload.',
     `${afwijkend.slice(0, 5).join('\n    ')}\n    Zie docs/decisions/2026-11-19-de-prerender-is-neutraal-en-de-app-start-na-de-hydratie.md.`,
   );
 }

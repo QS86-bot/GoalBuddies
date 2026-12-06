@@ -93,12 +93,26 @@ describe('de stap zelf, tegen een echte map', () => {
   it('een export zonder tekst laat de deploy door', () => {
     schrijf('index.html', pagina('<div id="root"></div>'));
     schrijf('aanmelden.html', pagina('<div id="root"></div>'));
+    schrijf('+not-found.html', pagina('<div id="root"></div>'));
     expect(() => eisEenNeutralePrerender(map)).not.toThrow();
+  });
+
+  it('een +not-found.html met een andere body dan index.html laat de stap falen (QS8-825, QS8-834)', () => {
+    // Een onbekend adres krijgt index.html van de server en tekent eerst wat
+    // +not-found.html toont: een verschil is #418 op elk onbekend adres.
+    schrijf('index.html', pagina('<div id="root"><!--$--><div></div><!--/$--></div>'));
+    schrijf('aanmelden.html', pagina('<div id="root"></div>'));
+    schrijf('+not-found.html', pagina('<div id="root"></div>'));
+    expect(() => eisEenNeutralePrerender(map)).toThrow(/prerender/i);
+    const uit = vi.mocked(console.error).mock.calls.flat().join('\n');
+    expect(uit).toContain('+not-found.html heeft een andere body dan index.html');
+    expect(uit).toContain('Er is niets geüpload');
   });
 
   it('tekst in een pagina laat de stap falen, met de pagina en de tekst in de melding', () => {
     schrijf('index.html', pagina('<div id="root"></div>'));
     schrijf('aanmelden.html', pagina('<p>Welcome back</p>'));
+    schrijf('+not-found.html', pagina('<div id="root"></div>'));
     expect(() => eisEenNeutralePrerender(map)).toThrow(/prerender/i);
     const uit = vi.mocked(console.error).mock.calls.flat().join('\n');
     expect(uit).toContain('aanmelden.html');
@@ -111,6 +125,7 @@ describe('de stap zelf, tegen een echte map', () => {
     //    "geen tekst": groen op precies het pad dat in productie meet.
     schrijf('index.html', pagina('<div id="root"></div>'));
     schrijf('aanmelden.html', pagina('<div id="root"></div>'));
+    schrijf('+not-found.html', pagina('<div id="root"></div>'));
     expect(() => eisEenNeutralePrerender(map, () => '')).toThrow(/prerender/i);
     expect(vi.mocked(console.error).mock.calls.flat().join('\n')).toContain('Er is niets geüpload');
   });
