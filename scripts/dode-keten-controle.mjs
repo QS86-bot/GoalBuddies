@@ -349,16 +349,6 @@ export const WACHT_OP_EEN_BESLUIT = {
     'Leesfunctie voor het scherm "Alle klassementen" (0338, QS8-666 deel 3c-db). Het scherm is 3c-ui en volgt na de uitrol. ' +
     '**Vraag:** krijgt hij daar een aanroeper? Zo ja, dan gaat deze rij weg zodra die er is; ' +
     'zo nee, dan hoort de RPC weg.',
-  // ⚠️ `zet_weekpas_achteraf_in()` (0346, QS8-756) landt vóór zijn scherm: Orchestrator B knipte het issue
-  //    in een databasedeel en een UI-vervolgissue, QS8-827 (06-12-2026). Het weekpasblok op Vandaag roept hem aan.
-  open_weekpasvensters:
-    'Leesfunctie voor het aanbod op Vandaag (0346, QS8-756/827). Het scherm is QS8-827. ' +
-    '**Vraag:** krijgt hij daar een aanroeper? Zo ja, dan gaat deze rij weg zodra die er is; ' +
-    'zo nee, dan hoort de RPC weg.',
-  zet_weekpas_achteraf_in:
-    'Schrijfpad van de weekpas achteraf (0346, QS8-756). Het scherm is QS8-827 (weekpasblok op Vandaag). ' +
-    '**Vraag:** krijgt hij daar een aanroeper? Zo ja, dan gaat deze rij weg zodra die er is; ' +
-    'zo nee, dan hoort de RPC weg.',
 };
 
 /** Bestanden waarin een aanroep als "productie" telt. Tests en scripts niet. */
@@ -746,7 +736,7 @@ export const GEDEELDE_WAARDEN = {
   // QS8-835 (0345): de jobnamen van `pg_cron`. `uurjob_aanroepen` en `uurjob_slot`
   // dragen dezelfde CHECK-lijst; `roep_uurjob_aan()` en `neem_uurjob_slot()` schrijven
   // ze, en `tests/scripts/uurjobs-controle.test.ts` legt ze naast `PG_CRON_JOBS`.
-  // QS8-839 (0347): `koppelen` erbij, met dezelfde schrijvers.
+  // QS8-839 (0351): `koppelen` erbij, met dezelfde schrijvers.
   koppelen: ['uurjob_aanroepen', 'uurjob_slot'],
   notificaties: ['uurjob_aanroepen', 'uurjob_slot'],
   rollover: ['uurjob_aanroepen', 'uurjob_slot'],

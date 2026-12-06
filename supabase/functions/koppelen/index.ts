@@ -7,7 +7,8 @@ import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { localDateIn } from '../_shared/time/zoned.ts';
 import { meld } from '../_shared/melden.ts';
 import { metCors } from '../_shared/cors.ts';
-import { naSlot, toegangVan, type Slotuitkomst } from '../_shared/aanroeper/index.ts';
+import { metTermijn, pauzebesluit, slotUit, toegangVan, type Slot } from '../_shared/aanroeper/index.ts';
+import { sluitVenster } from '../_shared/uurvenster/index.ts';
 
 /**
  * De koppelpas — QS8-233, migraties 0299 en 0300.
@@ -39,15 +40,22 @@ import { naSlot, toegangVan, type Slotuitkomst } from '../_shared/aanroeper/inde
  */
 
 /**
- * Hoeveel bakken één ronde maximaal verwerkt.
+ * Hoeveel groepen één ronde maximaal vormt.
  *
  * ⚠️ Onwrikbare regel 10 in de vorm die hier telt: een job zonder scherm die
- *    ongelimiteerd doorwerkt, valt om op de dag dat het uitmaakt. Twintig bakken
- *    per uur is 480 groepen per dag — ruim boven wat deze gebruikersbasis kan
- *    produceren. Raakt hij de grens, dan blijven de rijen `wachtend` en pakt de
- *    volgende ronde ze op; er gaat niets verloren.
+ *    ongelimiteerd doorwerkt, valt om op de dag dat het uitmaakt. Twintig
+ *    groepen per uur is 480 groepen per dag — ruim boven wat deze
+ *    gebruikersbasis kan produceren. Raakt hij de grens, dan blijven de rijen
+ *    `wachtend` en pakt de volgende ronde ze op; er gaat niets verloren.
+ *
+ * ⚠️⚠️ **Gevormde groepen, niet bekeken bakken** — QS8-832, migratie 0347. Tot
+ *    daar telde de grens bakken, en een bak die drie mensen telt maar niets
+ *    vormt (een blokkade, iemand met tien groepen) hield een plek bezet.
+ *    Eenentwintig van zulke bakken lieten een vormbare bak verhongeren. Het
+ *    aantal bakken dat een ronde bekijkt is nu begrensd door de sleutelruimte
+ *    (336), niet door dit getal.
  */
-const BAKKEN_PER_RONDE = 20;
+const GROEPEN_PER_RONDE = 20;
 
 /**
  * De peildatum waartegen de periodeband gemeten wordt.
@@ -96,13 +104,13 @@ interface Vormuitkomst {
 //    web probeert twee minuten zoeken.
 Deno.serve(metCors(async (req: Request) => {
   const toegang = toegangVan(req.headers, {
-    // ⚠️⚠️ **Sinds QS8-839 opent het cron-geheim ook deze deur** (migratie 0347).
+    // ⚠️⚠️ **Sinds QS8-839 opent het cron-geheim ook deze deur** (migratie 0351).
     //    De security-review van QS8-835 (punt 4) hield hem dicht zolang de pas
     //    niet op `pg_cron` stond; nu wel, en dus komt het geheim er in dezelfde
     //    wijziging bij als de planning. Wat het hier extra opent ten opzichte van
     //    rollover: vaker draaien maakt kleinere groepen (`vorm_buddygroepen()`
     //    vormt bij drie). Daarom is het slot van deze job een minimumpauze van
-    //    50 minuten, en sluit een slot dat niet te nemen is de cron-weg (`naSlot`).
+    //    50 minuten, en sluit een slot dat niet te nemen is de cron-weg (`pauzebesluit()`).
     //    Uitleg in `docs/decisions/2026-12-06-koppelen-loopt-op-pg-cron-met-een-minimumpauze.md`.
     cronGeheim: Deno.env.get('CRON_SECRET'),
     serviceRoleKey: Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'),
@@ -114,11 +122,11 @@ Deno.serve(metCors(async (req: Request) => {
     });
   }
 
-  // ⚠️⚠️ **Eén run per 50 minuten, wie er ook aanroept** (QS8-839, 0347). Het slot
-  //    van `koppelen` is bezet tot 50 minuten na de vorige start: `pg_cron` op
-  //    :45, het reservenet van GitHub en een handmatige run delen het. Een
-  //    overgeslagen run antwoordt `ok: true`, want de pas die al liep deed het werk.
-  const besluit = naSlot(toegang.aanroeper, await neemSlot(toegang.sleutel), true);
+  // ⚠️⚠️ **Eén run per 50 minuten en per UTC-uur, wie er ook aanroept** (QS8-839,
+  //    0351, bovenop het uurvenster van 0349). `pg_cron` op :45, het reservenet van
+  //    GitHub en een handmatige run delen het slot. Een overgeslagen run antwoordt
+  //    `ok: true`, want de pas die al liep deed het werk.
+  const besluit = pauzebesluit(toegang.aanroeper, await neemSlot(toegang.sleutel));
   if (!besluit.draai) {
     const body = besluit.status === 200 ? { ok: true, overgeslagen: besluit.overgeslagen } : { error: besluit.code };
     return new Response(JSON.stringify(body), {
@@ -142,18 +150,16 @@ Deno.serve(metCors(async (req: Request) => {
 }));
 
 /**
- * Neemt het slot van de koppelpas (`neem_uurjob_slot`, 0345 en 0347).
- *
- * ⚠️ Een fout wordt gemeld en als `fout` teruggegeven, niet als `true`: wat
- *    daarmee gebeurt beslist `naSlot()`, en voor de cron-weg is dat dicht.
+ * Neemt het slot van de koppelpas (`neem_uurjob_slot`, 0349 en 0351), met de
+ * termijn en de indeling van `slotUit()` (QS8-842). Wat ermee gebeurt, beslist
+ * `pauzebesluit()`: voor de cron-weg is alles behalve `vrij` dicht.
  */
-async function neemSlot(sleutel: string): Promise<Slotuitkomst> {
-  const { data, error } = await maakClient(sleutel).rpc('neem_uurjob_slot', { p_job: 'koppelen' });
-  if (error) {
-    await meld(error, 'koppelen', { code: 'koppelen_slot_onbekend' });
-    return { fout: true };
-  }
-  return { genomen: data === true };
+async function neemSlot(sleutel: string): Promise<Slot> {
+  const antwoord = await metTermijn(maakClient(sleutel).rpc('neem_uurjob_slot', { p_job: 'koppelen' }));
+  const slot = slotUit(antwoord);
+  if (slot === 'zonder_slot') await meld(antwoord.error, 'koppelen', { code: 'koppelen_slot_onbekend' });
+  if (slot === 'fout') await meld(antwoord.error, 'koppelen', { code: 'koppelen_slot_fout' });
+  return slot;
 }
 
 async function draaiKoppelpas(sleutel: string): Promise<Response> {
@@ -174,7 +180,7 @@ async function draaiKoppelpas(sleutel: string): Promise<Response> {
 
   const gevormd = await db.rpc('vorm_buddygroepen', {
     p_vandaag: vandaag,
-    p_max_groepen: BAKKEN_PER_RONDE,
+    p_max_groepen: GROEPEN_PER_RONDE,
   });
 
   if (gevormd.error) {
@@ -183,6 +189,15 @@ async function draaiKoppelpas(sleutel: string): Promise<Response> {
   }
 
   const uit = (gevormd.data ?? {}) as Vormuitkomst;
+
+  // ⚠️⚠️ **Het uurvenster sluiten, en pas hier** (QS8-839, 0349 en 0351). Een
+  //    koppelpas die beide stappen haalde, is volledig: er is geen tijdbudget
+  //    waarop hij halverwege stopt (`BAKKEN_PER_RONDE` begrenst hem, en wat
+  //    blijft liggen pakt het volgende uur op). Een stap die faalde, laat het
+  //    uur open. Een fout bij het sluiten breekt de run niet; zie `_shared/uurvenster`.
+  await sluitVenster(db, 'koppelen', true, async (fout, code) => {
+    await meld(fout, 'koppelen', { code });
+  });
 
   return antwoord({
     ok: true,

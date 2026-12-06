@@ -1,8 +1,8 @@
 # De koppelpas loopt op `pg_cron`, met hetzelfde geheim en een minimumpauze van 50 minuten — QS8-839
 
-**Datum:** 06-12-2026 · **Issue:** QS8-839 · **Migratie:** 0347 · **Status:** gebouwd, nog niet uitgerold
+**Datum:** 06-12-2026 · **Issue:** QS8-839 · **Migratie:** 0351 · **Status:** gebouwd, nog niet uitgerold
 **Besluit:** Orchestrator B, 06-12-2026, op een keuzelijst van de bouwsessie. Het is een conservatieve keuze en gaat niet over wat een gebruiker beloofd of in rekening gebracht wordt (*Beslisbevoegdheid*).
-**Bouwt voort op:** `docs/decisions/2026-12-06-de-uurjobs-lopen-op-pg-cron-met-een-eigen-geheim.md` (QS8-835, 0345). §6 daarvan noemde precies deze stap. Bouwt ook voort op PR #841 (QS8-790, `koppelen.yml` elk uur) en landt pas ná die PR.
+**Bouwt voort op:** `docs/decisions/2026-12-06-de-uurjobs-lopen-op-pg-cron-met-een-eigen-geheim.md` (QS8-835, 0345). §6 daarvan noemde precies deze stap. Bouwt ook voort op PR #841 (QS8-790, `koppelen.yml` elk uur), en sinds de herschrijving op 06-12-2026 op #868 (QS8-846, het uurvenster, 0349) en #869 (QS8-847, de herkansing, 0350). Landt ná alle drie.
 
 ## 1. Wat er gemeten is
 
@@ -19,28 +19,39 @@
 | ↳ een eigen `KOPPEL_SECRET` | afgewezen | Meer beheer (Vault, Edge-secret, rotatie) en het lost de frequentie niet op. |
 | ↳ geen pauze, net als 0345 | afgewezen | Dat aanvaardt stil een productgevolg voor groepen van onbekenden. |
 | **2. De minuut** | **:45** (`uurjob-koppelen`) | Sluit aan op #841. Rollover staat op :00 en notificaties op :30, op dezelfde `max_connections` (60). Bij `pg_cron` maakt de minuut wél uit. |
+| **4. Een herkansing om :15 of :00?** | **nee** (`ZONDER_HERKANSING` in `scripts/uurjobs-controle.mjs`) | Zie §3a. Conservatiefst: geen extra schema, geen tweede deur, en geen job naast de hoofdrun van rollover. |
+| **5. Het uurvenster van 0349** | **ja, plus de pauze** | Het venster laat één volledige run per UTC-uur toe. De pauze houdt twee starts ook over een uurgrens heen 50 minuten uit elkaar; zonder pauze kon een run om :59 en één om :00 allebei. |
 | **3. `koppelen.yml`** | reservenet, `'45 */6 * * *'`, **maar pas na de uitrol** | Dezelfde vorm als `rollover.yml` en `notificaties.yml` in 0345 (besluit D). Net als daar blijft de workflow elk uur draaien tot de hartslag van `pg_cron/koppelen` groen is (`docs/DEPLOY.md` §2.11, stap 6). Op main is voor 0345 na een nameting zo besloten (#860): zolang `pg_cron` nog niet draait, is GitHub de enige planner. |
 
 Dit draait de punt-4-keuze van de security-review van QS8-835 om. Die liet koppelen bewust alleen via `service_role` lopen, **omdat hij niet gepland stond**. De reden vervalt, en de vorm die die review voorschreef is gevolgd: het geheim komt erbij in dezelfde wijziging als de planning. De beloftetest (§4) houdt die twee aan elkaar.
 
 ## 3. Hoe het werkt
 
-1. **`pg_cron`** draait `select public.roep_uurjob_aan('koppelen')` op :45. Het is hetzelfde lichaam als 0345, met 'koppelen' in de lijst: dezelfde drie Vault-geheimen, dezelfde vaste projecthost en dezelfde timeout van 240 s.
+1. **`pg_cron`** draait `select public.roep_uurjob_aan('koppelen')` op :45. Het is het lichaam van 0345, met 'koppelen' in de lijst: dezelfde drie Vault-geheimen, dezelfde vaste projecthost en dezelfde timeout van 240 s.
 2. **De Edge Function** (`supabase/functions/koppelen/index.ts`) leest sinds deze wijziging `CRON_SECRET`. `toegangVan()` vergelijkt het geheim in constante tijd, net als bij de andere twee.
-3. **Het slot is de pauze.** `neem_uurjob_slot('koppelen')` zet een huurtermijn van **50 minuten**. Voor rollover en notificaties blijft dat 300 s. Een tweede start binnen 50 minuten na de vorige krijgt `false`, en de functie antwoordt `200 {"ok":true,"overgeslagen":"te_vroeg"}`.
+3. **Het slot is de pauze, bovenop het uurvenster.** `neem_uurjob_slot('koppelen')` is het lichaam van 0349 (het uurvenster), met een huurtermijn van **50 minuten** in plaats van 300 s. Een start binnen 50 minuten na de vorige, of in een UTC-uur dat al volledig gedraaid heeft, krijgt `false`, en de functie antwoordt `200 {"ok":true,"overgeslagen":"te_vroeg"}`.
 
-   Dat geldt voor elke aanroeper: `pg_cron`, het reservenet, een handmatige run, en iemand met een gelekt geheim. Er komt geen kolom en geen tweede functie bij. Eén getal draagt zowel de gelijktijdigheid van 0345 als de frequentie.
+   Dat geldt voor elke aanroeper: `pg_cron`, het reservenet, een handmatige run, en iemand met een gelekt geheim. Er komt geen kolom en geen tweede functie bij.
+3b. **Na een geslaagde pas sluit de functie het uur** (`sluit_uurjob_venster('koppelen')`, via `sluitVenster()` uit `src/shared/uurvenster`). Een koppelpas heeft geen tijdbudget waarop hij halverwege stopt; slaagden beide stappen, dan is hij volledig. Een stap die faalde, laat het uur open.
 4. **Het slot komt vóór het werk.** De volgorde van rpc's is `neem_uurjob_slot` → `verloop_buddyzoekopdrachten` → `vorm_buddygroepen`. Is het slot bezet, dan volgt er niets.
-5. **Een slot dat niet te nemen is, sluit de cron-weg** (`naSlot()` in `src/shared/aanroeper`). Dat gebeurt bijvoorbeeld tussen de deploy en 0347, of bij een hapering. De cron-aanroep krijgt dan `503 slot_onbekend` en de pas vormt niets.
+5. **Een slot dat niet te nemen is, sluit de cron-weg** (`pauzebesluit()` in `src/shared/aanroeper`, bovenop `slotUit()` van QS8-842). Een `fout` is sinds QS8-842 voor iedereen dicht (503). Voor koppelen is ook `zonder_slot` (`PGRST202`, de RPC bestaat niet) dicht voor de cron-weg: zonder slot is er geen rem op de frequentie. Alleen een service-role-aanroep draait dan door, zoals bij de andere jobs. Wie de service-role-key heeft, kan toch al alles.
+6. **De hartslag** (`uurjob_hartslag()`, het lichaam van 0350 met `herkansingen`) geeft een derde rij, `koppelen`, met `herkansingen = 0`. `uurjobs:controle` legt dezelfde grens op als bij de andere twee: ≥ 20 geslaagde runs per 24 uur, en de laatste ≤ 3 uur oud. Een `te_vroeg` telt als geslaagd: de pas die al liep, deed het werk.
 
-   Een service-role-aanroep draait wel door en meldt het (`koppelen_slot_onbekend`). Wie de service-role-key heeft, kan toch al alles. Dit wijkt bewust af van rollover en notificaties, die bij een slotfout openvallen (ER-rij van 06-12 over 0345): daar beschermt het slot alleen tegen gelijktijdigheid, hier ook tegen het risico waarvoor de pauze bestaat.
-6. **De hartslag** (`uurjob_hartslag()`) geeft een derde rij, `koppelen`. `uurjobs:controle` legt dezelfde grens op als bij de andere twee: ≥ 20 geslaagde runs per 24 uur, en de laatste ≤ 3 uur oud. Een `te_vroeg` telt als geslaagd: de pas die al liep, deed het werk.
+### 3a. Waarom koppelen geen herkansing krijgt
+
+QS8-847 (0350) plant per job een herkansing een kwartier na de hoofdrun, en de naadtoets eiste dat voor elke job in `PG_CRON_JOBS`. Voor koppelen is dat bewust niet gedaan:
+
+- **Hij zou bijna altijd niets doen.** `herkans_uurjob()` roept niet aan zolang de huur loopt. De huur van koppelen is 50 minuten, dus een herkansing om :00 valt altijd binnen de huur van een hoofdrun die het slot nam. Alleen als de hoofdrun het slot nooit nam (`pg_net` faalde, de functie was onbereikbaar), zou hij iets doen.
+- **De wachtrij haalt een gemist uur zelf in.** `vorm_buddygroepen()` leest wat er wacht, niet wat er in dit uur bijkwam. Een uitgevallen uur betekent een uur langer wachten, niet een gemiste groep. Dat is anders dan bij de notificaties, waar een melding alleen in het exacte lokale uur gaat (de reden voor §9b van QS8-835).
+- **Minder deuren en minder gelijktijdigheid.** Geen tweede schema, en geen job om :00 naast de hoofdrun van rollover (security-review QS8-847, L4 ging al over twee jobs om :45).
+
+Het is vastgelegd als register `ZONDER_HERKANSING` met een reden. De naadtoets laat koppelen daarom uit de herkansingen. Een tweede toets eist dat koppelen ook niet in de lijst van `herkans_uurjob()` staat, zodat het register niets belooft wat de database niet afdwingt.
 
 ### Wat de pauze kost
 
 - Valt het reservenet (elke zes uur op :45, met de vertraging die GitHub geeft) binnen 50 minuten na een `pg_cron`-run, dan doet een van beide niets. Dat is groen en terecht.
 - Een handmatige run binnen 50 minuten na de vorige doet niets. Inhalen wacht dan tot de pauze om is. Dat staat in `docs/DEPLOY.md` §2.11.
-- Een afgekapte run houdt het slot 50 minuten vast. De volgende geplande run komt pas na 60 minuten, dus er valt niets weg.
+- Een afgekapte of mislukte run houdt het slot 50 minuten vast en laat het uur open. De volgende geplande run komt pas na 60 minuten, dus er valt niets weg.
 
 ## 4. Wat getoetst is en hoe
 
@@ -48,25 +59,28 @@ Dit draait de punt-4-keuze van de security-review van QS8-835 om. Die liet koppe
   - `roep_uurjob_aan('koppelen')` stuurt het geheim met 240 s naar `/functions/v1/koppelen`;
   - de hartslag telt koppelen;
   - het slot van koppelen staat 3000 s, dat van de andere twee 300 s;
+  - het venster van 0349 werkt ook voor koppelen: na `sluit_uurjob_venster('koppelen')` geen tweede run in dat uur, ook na de huur;
+  - `herkans_uurjob('koppelen')` wordt geweigerd;
   - een onbekende job wordt geweigerd.
 - `tests/beloftes/koppelen-op-pg-cron.test.ts` draait de **échte** handler. Hij toetst:
-  - dat het slot vóór het werk komt;
+  - dat het slot vóór het werk komt, en het uur na het werk gesloten wordt;
   - dat een bezet slot `te_vroeg` geeft, voor cron én GitHub;
-  - dat een slotfout bij cron 503 geeft zonder werk, en bij service_role doorloopt;
+  - dat een slotfout of een ontbrekende RPC bij cron 503 geeft zonder werk; dat service_role alleen bij een ontbrekende RPC doorloopt;
   - dat een verkeerd geheim 403 geeft zonder database;
   - dat `CRON_SECRET` gelezen wordt door **precies** de functies in `PG_CRON_JOBS`.
-- `src/shared/aanroeper/aanroeper.test.ts`: `naSlot()` in alle zes de combinaties.
+- `src/shared/aanroeper/aanroeper.test.ts`: `pauzebesluit()` in alle combinaties.
 - `tests/scripts/uurjobs-controle.test.ts`:
-  - koppelen is reservejob en geen uurjob meer;
+  - koppelen blijft tot stap 6 van §2.11 een uurjob op GitHub (12 u), daarna reservejob;
+  - `ZONDER_HERKANSING`: koppelen heeft geen herkansing en staat niet in `herkans_uurjob()`;
   - de cron `45 */6`;
   - de hartslagregel;
-  - de CHECK-naadtest leest nu de **laatste** definitie. Tot deze wijziging las hij met `exec` de eerste, dus die van 0345. Dan wordt hij rood zodra `PG_CRON_JOBS` groeit, ook als de verruiming in 0347 klopt. (Een eerdere versie van deze zin zei dat hij groen bleef als 0347 'koppelen' vergat. 📏 Bij de ijking bleek dat niet waar.)
+  - de CHECK-naadtest leest nu de **laatste** definitie. Tot deze wijziging las hij met `exec` de eerste, dus die van 0345. Dan wordt hij rood zodra `PG_CRON_JOBS` groeit, ook als de verruiming in 0351 klopt. (Een eerdere versie van deze zin zei dat hij groen bleef als 0351 'koppelen' vergat. 📏 Bij de ijking bleek dat niet waar.)
 - De ijkingen staan in de PR-tekst, per grendel apart.
 
 ## 5. Aannames (niet gemeten)
 
 1. **Alle aannames van 0345 gelden hier ook**: de client die afhaakt, de rechten van `pg_net`, `SUPABASE_SERVICE_ROLE_KEY` in de omgeving, en de legacy anon-JWT.
-2. **Dat de koppelpas binnen 240 s klaar is.** Dat is niet gemeten, want hij heeft op productie nooit gelopen. `BAKKEN_PER_RONDE = 20` begrenst hem.
+2. **Dat de koppelpas binnen 240 s klaar is.** Dat is niet gemeten, want hij heeft op productie nooit gelopen. `BAKKEN_PER_RONDE = 20` begrenst de groepen per ronde, maar sinds QS8-832 (0347) bekijkt `vorm_buddygroepen()` hoogstens 336 bakken per run (ER-rij van 06-12-2026). Duurt hij langer dan 240 s, dan telt de hartslag hem als mislukt en blijft het uur open.
 3. **Dat 50 minuten de juiste ondergrens is.** Dat is een keuze en geen meting. Hij ligt onder het uur van de planning en ruim boven de wandklok (192 s).
 4. **Wat vaker draaien met de groepsgrootte doet, is niet gemeten.** Ook van elk uur tegen ~14 per week niet. Dat elk uur meer groepen van drie geeft dan het GitHub-ritme, volgt uit regel 426. Het is een productgevolg van QS8-790 (elk uur), niet van deze wijziging.
 

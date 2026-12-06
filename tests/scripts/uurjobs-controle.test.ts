@@ -7,12 +7,18 @@ import {
   BEWUST_NIET_GEPLAND,
   GEEN_HARTSLAG,
   GEEN_TOKEN,
+  HARTSLAG_MIGRATIE,
+  HERKANSING_MIGRATIE,
+  herkansingenVerplicht,
   GETOLEREERDE_VERTRAGING_RESERVE_UUR,
+  MAX_HERKANSINGEN_PER_24U,
   MAX_LEEFTIJD_PG_CRON_UUR,
   MIN_GESLAAGD_PER_24U,
   PG_CRON_JOBS,
+  ZONDER_HERKANSING,
   beoordeelHartslag,
   haalHartslag,
+  hartslagVerplicht,
   reservejobsUit,
   GETOLEREERDE_VERTRAGING_NACHTJOB_UUR,
   GETOLEREERDE_VERTRAGING_UUR,
@@ -59,6 +65,7 @@ function hartslagRij(job: string, geslaagd: number, laatsteUur: number | null, e
     mislukt: extra.mislukt ?? 0,
     open: extra.open ?? 0,
     laatste_geslaagd: laatsteUur === null ? null : uurGeleden(laatsteUur),
+    ...(extra.herkansingen === undefined ? {} : { herkansingen: extra.herkansingen }),
   };
 }
 const gezondeHartslag = () => PG_CRON_JOBS.map((job) => hartslagRij(job, 24, 0.5));
@@ -73,12 +80,12 @@ describe('uurjobsUit', () => {
     // ⚠️ `rollover.yml` en `notificaties.yml` staan tot de uitrol van 0345 nog
     //    elk uur (QS8-835): `pg_cron` draait op productie pas daarna. Stap 11 van
     //    `docs/DEPLOY.md` §2.10 zet ze op */6; dan verhuizen ze naar `reservejobsUit`.
-    // ⚠️ `koppelen.yml` idem tot de uitrol van 0347 (QS8-839): stap 6 van §2.11.
+    // ⚠️ `koppelen.yml` idem tot de uitrol van 0351 (QS8-839): stap 6 van §2.11.
     expect(uurjobsUit(echteWorkflows())).toEqual(['advisories.yml', 'koppelen.yml', 'notificaties.yml', 'rollover.yml']);
   });
 
   // ⚠️ De minuten van Actions (QS8-126): de koppelpas vuurt op minuut 45, en
-  //    niet vaker dan elk uur (QS8-790, AC 2). Tot de uitrol van 0347 is dat elk
+  //    niet vaker dan elk uur (QS8-790, AC 2). Tot de uitrol van 0351 is dat elk
   //    uur; stap 6 van `docs/DEPLOY.md` §2.11 zet hem daarna op */6 (QS8-839).
   //    Een andere minuut botst met `rollover` (:00) of `notificaties` (:30) op
   //    dezelfde `max_connections`.
@@ -196,7 +203,7 @@ describe('bewaakteJobsUit — elke job zijn eigen grens', () => {
     expect(advisories).toMatchObject({ drempelUur: GETOLEREERDE_VERTRAGING_UUR, alleenMain: false });
     expect(GETOLEREERDE_VERTRAGING_RESERVE_UUR).toBe(72);
     expect(rollover).toMatchObject({ soort: 'uurjob', drempelUur: GETOLEREERDE_VERTRAGING_UUR, alleenMain: false });
-    // QS8-790/839: de koppelpas staat tot de uitrol van 0347 elk uur op GitHub.
+    // QS8-790/839: de koppelpas staat tot de uitrol van 0351 elk uur op GitHub.
     expect(jobs.find((j) => j.naam === 'koppelen.yml')).toMatchObject({
       soort: 'uurjob',
       drempelUur: GETOLEREERDE_VERTRAGING_UUR,
@@ -603,11 +610,14 @@ describe('de bewaker zelf', () => {
     expect(controleStap).toBeDefined();
     expect(controleStap).not.toMatch(/SERVICE_ROLE|secrets\.(?!GITHUB_TOKEN)/);
     expect(controleStap).toMatch(/HARTSLAG_BESTAND/);
+    // ⚠️ QS8-841: alleen de workflow zet de vlag, en dan in de stap die beslist.
+    expect(controleStap).toMatch(/HARTSLAG_VERPLICHT: '1'/);
+    expect(metGeheim[0]).not.toMatch(/HARTSLAG_VERPLICHT/);
   });
 });
 
 describe('reservejobsUit — QS8-835', () => {
-  it('vindt vandaag niets in de echte map: tot de uitrol van 0345 en 0347 draaien de jobs elk uur', () => {
+  it('vindt vandaag niets in de echte map: tot de uitrol van 0345 en 0351 draaien de jobs elk uur', () => {
     const alle = echteWorkflows();
     expect(reservejobsUit(alle)).toEqual([]);
     expect(alle['koppelen.yml']).toMatch(/^\s*- cron: '45 \* \* \* \*'$/m);
@@ -680,6 +690,65 @@ describe('beoordeelHartslag — runs per venster, QS8-835', () => {
   });
 });
 
+describe('beoordeelHartslag — herkansingen, QS8-847', () => {
+  // ⚠️ Een geslaagde herkansing kan een kapotte hoofdrun verbergen: 24 afgekapte
+  //    hoofdruns plus 24 geslaagde herkansingen haalt de frequentiegrens.
+  it('is rood als de herkansingen een kapotte hoofdrun verbergen, ook met 24 geslaagd', () => {
+    const h = beoordeelHartslag(
+      [hartslagRij('notificaties', 24, 0.5, { herkansingen: 0 }), hartslagRij('rollover', 24, 0.2, { mislukt: 24, herkansingen: 24 })],
+      NU,
+    );
+    expect(h.rood).toBe(true);
+    expect(h.regels.join('\n')).toContain('✗ pg_cron/rollover: meer dan 3 herkansingen');
+    expect(h.regels.join('\n')).not.toContain('✗ pg_cron/notificaties');
+  });
+
+  it('houdt de grens vast: drie is genoeg, vier niet', () => {
+    expect(MAX_HERKANSINGEN_PER_24U).toBe(3);
+    const op = beoordeelHartslag(PG_CRON_JOBS.map((j) => hartslagRij(j, 24, 0.5, { mislukt: 3, herkansingen: 3 })), NU);
+    expect(op.rood).toBe(false);
+    expect(op.regels.join('\n')).toContain('3 herkansing(en)');
+    const boven = beoordeelHartslag(PG_CRON_JOBS.map((j) => hartslagRij(j, 24, 0.5, { mislukt: 4, herkansingen: 4 })), NU);
+    expect(boven.rood).toBe(true);
+  });
+
+  it('zegt onbekend, niet nul, als de hartslag de kolom nog niet kent (vóór 0350)', () => {
+    const h = beoordeelHartslag(gezondeHartslag(), NU);
+    expect(h.rood).toBe(false);
+    expect(h.regels.join('\n')).toContain('herkansingen onbekend (vóór 0350)');
+  });
+
+  it('is rood als de kolom ontbreekt terwijl 0350 uitgerold is (security-review L1)', () => {
+    const h = beoordeelHartslag(gezondeHartslag(), NU, true);
+    expect(h.rood).toBe(true);
+    expect(h.regels.join('\n')).toContain(`de hartslag mist de kolom herkansingen terwijl ${HERKANSING_MIGRATIE} uitgerold is`);
+    // Met de kolom erbij is dezelfde dag groen.
+    const met = beoordeelHartslag(PG_CRON_JOBS.map((j) => hartslagRij(j, 24, 0.5, { herkansingen: 0 })), NU, true);
+    expect(met.rood).toBe(false);
+  });
+
+  it('maakt hoofd() rood als de kolom na de uitrol van 0350 ontbreekt (de naad van L1)', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const fout: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...a) => void fout.push(a.join(' ')));
+    const vers = async () => [{ conclusion: 'success', status: 'completed', created_at: uurGeleden(2), event: 'schedule', head_branch: 'main' }];
+    const lees = () => Object.fromEntries(readdirSync(join(__dirname, '..', '..', '.github', 'workflows')).map((n) => [n, readFileSync(join(__dirname, '..', '..', '.github', 'workflows', n), 'utf8')]));
+    const zonder = async () => gezondeHartslag();
+    expect(await hoofd(lees, vers, NU, zonder, () => false, () => false)).toBe(0);
+    expect(await hoofd(lees, vers, NU, zonder, () => false, () => true)).toBe(1);
+    expect(fout.join('\n')).toContain('mist de kolom herkansingen');
+    vi.restoreAllMocks();
+  });
+
+  it('leest de uitrolstand: vanaf 0350 verplicht, daarvoor en bij een onleesbaar bestand niet', () => {
+    expect(HERKANSING_MIGRATIE).toBe('0350');
+    expect(herkansingenVerplicht(() => '0349')).toBe(false);
+    expect(herkansingenVerplicht(() => '0350')).toBe(true);
+    expect(herkansingenVerplicht(() => '0351')).toBe(true);
+    expect(herkansingenVerplicht(() => { throw new Error('weg'); })).toBe(false);
+  });
+});
+
 describe('haalHartslag — QS8-835', () => {
   it('zegt GEEN_HARTSLAG zonder bestand en zonder sleutel, en vraagt niets', async () => {
     const haalOp = vi.fn();
@@ -736,14 +805,66 @@ describe('hoofd — de hartslag van pg_cron, QS8-835', () => {
     expect(fout.join('\n')).toContain('✗ pg_cron/rollover');
   });
 
-  it('is ongemeten en niet groen als de hartslag niet op te halen is', async () => {
-    const weg = async () => {
-      throw new Error(GEEN_HARTSLAG);
-    };
-    expect(await hoofd(echteWorkflows, vers, NU, weg)).toBe(0);
+  const weg = async () => {
+    throw new Error(GEEN_HARTSLAG);
+  };
+
+  // QS8-841: deze test heette "is ongemeten en niet groen", en verwachtte exitcode 0.
+  // Dat is in de poort ongemeten, maar in een workflow groen. Hij heet nu naar wat
+  // hij toetst: exitcode 0 met OVERGESLAGEN, en alleen zolang de hartslag niet
+  // verplicht is.
+  it('geeft exitcode 0 met OVERGESLAGEN als de hartslag onleesbaar is en niet verplicht', async () => {
+    expect(await hoofd(echteWorkflows, vers, NU, weg, () => false)).toBe(0);
     expect(fout.join('\n')).toMatch(/OVERGESLAGEN/);
     expect(fout.join('\n')).toContain(`pg_cron: ${GEEN_HARTSLAG}`);
     expect(uit.join('\n')).not.toContain('hebben binnen');
+  });
+
+  it('wordt rood als de hartslag onleesbaar is en verplicht, ook als elke GitHub-run vers is (QS8-841)', async () => {
+    expect(await hoofd(echteWorkflows, vers, NU, weg, () => true)).toBe(1);
+    const tekst = fout.join('\n');
+    expect(tekst).toContain('✗ pg_cron: de hartslag is niet te lezen');
+    expect(tekst).toContain(GEEN_HARTSLAG);
+    expect(tekst).not.toMatch(/OVERGESLAGEN/);
+    expect(uit.join('\n')).not.toContain('hebben binnen');
+  });
+
+  it('vraagt de vlag niet als de hartslag te lezen is', async () => {
+    const verplicht = vi.fn(() => true);
+    expect(await hoofd(echteWorkflows, vers, NU, async () => gezondeHartslag(), verplicht)).toBe(0);
+    expect(verplicht).not.toHaveBeenCalled();
+  });
+});
+
+describe('hartslagVerplicht — de overgang rond de uitrol van 0345, QS8-841', () => {
+  const stand = (hoogste: string) => () => hoogste;
+
+  it('is nooit verplicht zonder HARTSLAG_VERPLICHT=1, ook na de uitrol', () => {
+    expect(hartslagVerplicht({}, stand('0400'))).toBe(false);
+    expect(hartslagVerplicht({ HARTSLAG_VERPLICHT: '0' }, stand('0400'))).toBe(false);
+    expect(hartslagVerplicht({ HARTSLAG_VERPLICHT: 'true' }, stand('0400'))).toBe(false);
+  });
+
+  it('is met de vlag pas verplicht vanaf de migratie die de RPC neerzet', () => {
+    const vlag = { HARTSLAG_VERPLICHT: '1' };
+    expect(hartslagVerplicht(vlag, stand('0343'))).toBe(false);
+    expect(hartslagVerplicht(vlag, stand('0344'))).toBe(false);
+    expect(hartslagVerplicht(vlag, stand(HARTSLAG_MIGRATIE))).toBe(true);
+    expect(hartslagVerplicht(vlag, stand('0346'))).toBe(true);
+    expect(hartslagVerplicht(vlag, stand('1000'))).toBe(true);
+  });
+
+  it('faalt dicht met de vlag aan als de uitrolstand niet te lezen is', () => {
+    const kapot = () => {
+      throw new Error('geen bestand');
+    };
+    expect(hartslagVerplicht({ HARTSLAG_VERPLICHT: '1' }, kapot)).toBe(true);
+  });
+
+  it('leest zonder injectie de echte supabase/uitgerold.json', () => {
+    const pad = join(__dirname, '..', '..', 'supabase', 'uitgerold.json');
+    const hoogste = JSON.parse(readFileSync(pad, 'utf8')).hoogste as string;
+    expect(hartslagVerplicht({ HARTSLAG_VERPLICHT: '1' })).toBe(Number(hoogste) >= Number(HARTSLAG_MIGRATIE));
   });
 });
 
@@ -764,15 +885,66 @@ describe('de naad tussen het register en migratie 0345', () => {
     expect([...new Set(gepland)].sort()).toEqual([...PG_CRON_JOBS].sort());
   });
 
+  it('plant voor elke job een herkansing een kwartier na de hoofdrun, via herkans_uurjob (QS8-847)', () => {
+    const hoofd = new Map([...sql.matchAll(/cron\.schedule\('uurjob-([a-z]+)', '(\d+) \* \* \* \*'/g)].map((m) => [m[1], Number(m[2])]));
+    const herk = [...sql.matchAll(/cron\.schedule\('uurjob-([a-z]+)-herkansing', '(\d+) \* \* \* \*', \$c\$select public\.herkans_uurjob\('([a-z]+)'\)/g)];
+    // ⚠️ QS8-839: wie in `ZONDER_HERKANSING` staat, heeft er bewust geen; zie hieronder.
+    const metHerkansing = PG_CRON_JOBS.filter((j) => !(j in ZONDER_HERKANSING));
+    expect(herk.map((m) => m[1]).sort()).toEqual([...metHerkansing].sort());
+    for (const [, job, minuut, aangeroepen] of herk) {
+      expect(aangeroepen).toBe(job);
+      expect(Number(minuut)).toBe(((hoofd.get(job!) ?? -99) + 15) % 60);
+    }
+  });
+
+  // ⚠️⚠️ QS8-839 (0351): een job zonder herkansing staat ook niet in de lijst van
+  //    `herkans_uurjob()`. Anders kon een tweede schema hem later stil toch
+  //    herkansen, en zou het register iets beloven wat de database niet afdwingt.
+  it('houdt een job zonder herkansing uit herkans_uurjob(), met een reden en als pg_cron-job', () => {
+    const lichamen = [...sql.matchAll(/create or replace function public\.herkans_uurjob\(p_job text\)[\s\S]*?\n\$\$;/g)].map((m) => m[0]);
+    const lijst = /p_job not in \(([^)]*)\)/.exec(lichamen.at(-1) ?? '')?.[1] ?? '';
+    const herkansbaar = [...lijst.matchAll(/'([a-z]+)'/g)].map((m) => m[1]);
+    expect(herkansbaar.length).toBeGreaterThan(0);
+    for (const [job, reden] of Object.entries(ZONDER_HERKANSING)) {
+      expect(PG_CRON_JOBS, job).toContain(job);
+      expect(herkansbaar, job).not.toContain(job);
+      expect(reden.length, job).toBeGreaterThan(40);
+    }
+    expect(herkansbaar.sort()).toEqual(PG_CRON_JOBS.filter((j) => !(j in ZONDER_HERKANSING)).sort());
+  });
+
+  // ⚠️⚠️ QS8-846 (0349): het uurvenster leeft in het lichaam van `neem_uurjob_slot()`.
+  //    Een latere migratie die dat lichaam opnieuw schrijft vanaf de stand van 0345
+  //    (📏 de koppelen-PR #864 deed dat), zet het venster stil terug: elk uur draait
+  //    dan weer na de huur een tweede volledige run. `registerdrift:controle` ziet dat
+  //    niet (📏 gemeten 06-12-2026: hij meldde alleen de hartslag). Daarom hier:
+  //    de laatste definitie moet het venster nemen en toetsen.
+  it('houdt het uurvenster in de laatste definitie van neem_uurjob_slot (QS8-846)', () => {
+    const lichamen = [...sql.matchAll(/create or replace function public\.neem_uurjob_slot\(p_job text\)[\s\S]*?\n\$\$;/g)].map((m) => m[0]);
+    const laatste = lichamen.at(-1) ?? '';
+    expect(lichamen.length).toBeGreaterThan(1);
+    expect(laatste).toMatch(/venster_lopend\s*=\s*excluded\.venster_lopend/);
+    expect(laatste).toMatch(/s\.venster_af is null or s\.venster_af < v_venster/);
+    expect(laatste).toMatch(/date_trunc\('hour', now\(\), 'UTC'\)/);
+  });
+
   it('kent in de CHECK precies dezelfde jobs', () => {
-    // ⚠️ De láátste definitie, niet de eerste (QS8-839): 0347 verruimt de CHECK
+    // ⚠️ De láátste definitie, niet de eerste (QS8-839): 0351 verruimt de CHECK
     //    van 0345, en een `exec` op alle migraties samen las 0345 — die toets werd
     //    rood zodra `PG_CRON_JOBS` groeide, ook met een correcte verruiming. 📏 Met
-    //    'koppelen' uit de CHECK van 0347 wordt deze vorm rood (geijkt 06-12-2026).
+    //    'koppelen' uit de CHECK van 0351 wordt deze vorm rood (geijkt 06-12-2026).
     const checks = [...sql.matchAll(/uurjob_aanroepen_job_bekend check \(job in \(([^)]*)\)\)/g)];
     const check = checks.at(-1)?.[1] ?? '';
     const jobs = [...check.matchAll(/'([a-z]+)'/g)].map((m) => m[1]).sort();
     expect(jobs).toEqual([...PG_CRON_JOBS].sort());
+  });
+
+  it('noemt als HARTSLAG_MIGRATIE de migratie die uurjob_hartslag() neerzet (QS8-841)', () => {
+    const eerste = readdirSync(MIGRATIES)
+      .filter((n) => n.endsWith('.sql'))
+      .sort()
+      .find((n) => /function public\.uurjob_hartslag\(/.test(readFileSync(join(MIGRATIES, n), 'utf8')));
+    expect(eerste?.slice(0, 4)).toBe(HARTSLAG_MIGRATIE);
   });
 
   it('heeft voor elke pg_cron-job een workflow op GitHub met dezelfde naam, elk uur of als reservenet', () => {

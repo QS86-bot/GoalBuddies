@@ -7,6 +7,7 @@ import { radius, useTheme } from '../theme';
 
 import { weekpasLabel, weekpasVoortgang } from './metrics';
 import { Body, Caption, Subheading } from './Text';
+import { WeekpasAchteraf, type WeekpasAanbod } from './WeekpasAchteraf';
 
 /**
  * De weekpasteller — QS8-81. De vertaling van Habit Huddle's streak freezes.
@@ -42,6 +43,11 @@ interface Props {
    *    rekent geen cyclus uit (correctheidsregel 7).
    */
   readonly reddeVorigeWeek?: boolean;
+  /**
+   * Het aanbod om een weekpas achteraf in te zetten — QS8-827. Het scherm geeft het alleen mee als
+   * `weekpasAanbod()` het toestaat; zonder is dit blok zoals het was.
+   */
+  readonly aanbod?: WeekpasAanbod | null;
 }
 
 /**
@@ -51,7 +57,7 @@ interface Props {
  */
 const MAX_BOLLETJES = 6;
 
-export function Weekpas({ stand, reddeVorigeWeek = false }: Props) {
+export function Weekpas({ stand, reddeVorigeWeek = false, aanbod = null }: Props) {
   const theme = useTheme();
 
   const kleur = stand.voorraad > 0 ? theme.roles.brand : theme.colors.grey;
@@ -105,6 +111,8 @@ export function Weekpas({ stand, reddeVorigeWeek = false }: Props) {
           <Caption>{t('weekpas.punt_toch_af')}</Caption>
         </View>
       ) : null}
+
+      {aanbod === null ? null : <WeekpasAchteraf aanbod={aanbod} voorraad={stand.voorraad} />}
 
       <Caption>{weekpasVoortgang(stand)}</Caption>
     </View>

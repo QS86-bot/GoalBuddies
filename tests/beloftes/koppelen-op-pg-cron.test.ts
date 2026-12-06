@@ -8,7 +8,7 @@ import { PG_CRON_JOBS } from '../../scripts/uurjobs-controle.mjs';
 
 /**
  * De belofte: **het cron-geheim start de koppelpas hooguit één keer per 50
- * minuten, en nooit zonder slot** — QS8-839, migratie 0347.
+ * minuten, en nooit zonder slot** — QS8-839, migratie 0351.
  *
  * ⚠️⚠️ **Waarom de koppelpas een rem nodig heeft die rollover niet heeft.**
  *    `vorm_buddygroepen()` (0302) vormt een groep zodra er drie mensen in een bak
@@ -25,7 +25,7 @@ import { PG_CRON_JOBS } from '../../scripts/uurjobs-controle.mjs';
  */
 
 type Afhandelaar = (req: Request) => Response | Promise<Response>;
-type Slot = 'genomen' | 'bezet' | 'fout';
+type Slot = 'genomen' | 'bezet' | 'fout' | 'ontbreekt';
 
 const GEHEIM = 'c'.repeat(64);
 const db = { rpcs: [] as string[], slot: 'genomen' as Slot };
@@ -33,10 +33,14 @@ const db = { rpcs: [] as string[], slot: 'genomen' as Slot };
 async function rpc(naam: string): Promise<{ data: unknown; error: unknown }> {
   db.rpcs.push(naam);
   if (naam === 'neem_uurjob_slot') {
-    if (db.slot === 'fout') return { data: null, error: { message: 'onbekende uurjob: koppelen' } };
+    if (db.slot === 'fout') return { data: null, error: { code: '22023', message: 'onbekende uurjob: koppelen' } };
+    if (db.slot === 'ontbreekt') {
+      return { data: null, error: { code: 'PGRST202', message: 'Could not find the function public.neem_uurjob_slot' } };
+    }
     return { data: db.slot === 'genomen', error: null };
   }
   if (naam === 'verloop_buddyzoekopdrachten') return { data: 0, error: null };
+  if (naam === 'sluit_uurjob_venster') return { data: true, error: null };
   return { data: { bakken: 0, gevormd: 0, leden: 0 }, error: null };
 }
 
@@ -54,6 +58,8 @@ const OMGEVING: Record<string, string> = {
 };
 
 async function handler(): Promise<Afhandelaar> {
+  // Een verse module per verzoek: `Deno.serve()` draait op moduleniveau.
+  vi.resetModules();
   let gevangen: Afhandelaar | undefined;
   (globalThis as unknown as { Deno: unknown }).Deno = {
     env: { get: (k: string) => OMGEVING[k] },
@@ -70,7 +76,7 @@ async function handler(): Promise<Afhandelaar> {
   return gevangen;
 }
 
-/** Zoals `roep_uurjob_aan()` (0345/0347) hem stuurt: de anon-key als Bearer, het geheim in de header. */
+/** Zoals `roep_uurjob_aan()` (0345/0351) hem stuurt: de anon-key als Bearer, het geheim in de header. */
 function cronVerzoek(geheim = GEHEIM): Request {
   return new Request('https://proef.supabase.co/functions/v1/koppelen', {
     method: 'POST',
@@ -101,11 +107,16 @@ afterEach(() => {
 });
 
 describe('de koppelpas op pg_cron (QS8-839)', () => {
-  it('laat het cron-geheim binnen, en neemt het slot vóór het werk', async () => {
+  it('laat het cron-geheim binnen, neemt het slot vóór het werk en sluit het uur erna', async () => {
     const { status, body } = await stuur(cronVerzoek());
     expect(status).toBe(200);
     expect(body).toMatchObject({ ok: true, gevormd: 0 });
-    expect(db.rpcs).toEqual(['neem_uurjob_slot', 'verloop_buddyzoekopdrachten', 'vorm_buddygroepen']);
+    expect(db.rpcs).toEqual([
+      'neem_uurjob_slot',
+      'verloop_buddyzoekopdrachten',
+      'vorm_buddygroepen',
+      'sluit_uurjob_venster',
+    ]);
   });
 
   it('doet niets binnen de pauze, en noemt dat te_vroeg met ok:true', async () => {
@@ -123,19 +134,25 @@ describe('de koppelpas op pg_cron (QS8-839)', () => {
     expect(db.rpcs).toEqual(['neem_uurjob_slot']);
   });
 
-  it('sluit de cron-weg als het slot niet te nemen is, en vormt dan niets', async () => {
-    db.slot = 'fout';
-    const { status, body } = await stuur(cronVerzoek());
-    expect(status).toBe(503);
-    expect(body).toEqual({ error: 'slot_onbekend' });
-    expect(db.rpcs).toEqual(['neem_uurjob_slot']);
+  it('sluit de cron-weg als het slot niet te nemen is, ook als de RPC nog niet bestaat', async () => {
+    for (const slot of ['fout', 'ontbreekt'] as const) {
+      db.rpcs = [];
+      db.slot = slot;
+      const { status, body } = await stuur(cronVerzoek());
+      expect(status, slot).toBe(503);
+      expect(body).toEqual({ error: 'slot_onbekend' });
+      expect(db.rpcs).toEqual(['neem_uurjob_slot']);
+    }
   });
 
-  it('laat een service-role-aanroep doorlopen als het slot niet te nemen is', async () => {
-    db.slot = 'fout';
-    const { status } = await stuur(githubVerzoek());
-    expect(status).toBe(200);
+  it('laat service_role alleen doorlopen als de RPC nog niet bestaat, niet bij een fout (QS8-842)', async () => {
+    db.slot = 'ontbreekt';
+    expect((await stuur(githubVerzoek())).status).toBe(200);
     expect(db.rpcs).toContain('vorm_buddygroepen');
+    db.rpcs = [];
+    db.slot = 'fout';
+    expect((await stuur(githubVerzoek())).status).toBe(503);
+    expect(db.rpcs).toEqual(['neem_uurjob_slot']);
   });
 
   it('weigert een verkeerd geheim, en raakt dan de database niet', async () => {

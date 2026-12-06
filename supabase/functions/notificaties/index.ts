@@ -9,8 +9,9 @@ import { previousCycle, userCycle } from '../_shared/time/cycle.ts';
 import { GRACE_HOURS, type Weekday } from '../_shared/time/types.ts';
 import { inStilteVenster, verschovenUur } from '../_shared/time/stilte.ts';
 import { meld } from '../_shared/melden.ts';
+import { sluitVenster } from '../_shared/uurvenster/index.ts';
 import { metCors } from '../_shared/cors.ts';
-import { toegangVan } from '../_shared/aanroeper/index.ts';
+import { SLOT_FOUT_STATUS, metTermijn, slotUit, toegangVan, type Slot } from '../_shared/aanroeper/index.ts';
 import { verwerkBinnenBudget } from '../_shared/bladeren/index.ts';
 import { nudgeBesluit } from '../_shared/notificaties/nudge-besluit.ts';
 // ⚠️ De heldenstem — QS8-475. `kiesStem()` draagt de prioriteitsregel en
@@ -253,11 +254,19 @@ Deno.serve(metCors(async (req: Request) => {
   // ⚠️⚠️ **Eén run tegelijk** (QS8-835, migratie 0345). `pg_cron` en het reservenet
   //    van GitHub vuren los van elkaar, en `concurrency:` in de workflow ziet de
   //    cron-runs niet. Loopt er al een run, dan antwoordt deze met `ok: true` en
-  //    doet niets: de lopende run doet het werk. Geeft het slot een fout (de
-  //    migratie staat er nog niet), dan draait hij zoals vóór QS8-835 en meldt dat.
-  if (!(await slotVrij(toegang.sleutel))) {
+  //    doet niets: de lopende run doet het werk. Bestaat de RPC niet (vóór 0345),
+  //    dan draait hij zoals vóór QS8-835 en meldt dat. Faalt de RPC, dan draait hij
+  //    níet: een 503 en een melding (QS8-842, `slotUit()`).
+  const slot = await neemSlot(toegang.sleutel);
+  if (slot === 'bezet') {
     return new Response(JSON.stringify({ ok: true, overgeslagen: 'loopt_al' }), {
       status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+  if (slot === 'fout') {
+    return new Response(JSON.stringify({ ok: false, error: 'slot_fout' }), {
+      status: SLOT_FOUT_STATUS,
       headers: { 'Content-Type': 'application/json' },
     });
   }
@@ -321,6 +330,13 @@ async function draaiNotificaties(sleutel: string): Promise<Response> {
     //    statuscontrole, en dat runlog staat publiek.
     return new Response(JSON.stringify({ error: 'profielen_ophalen_mislukt' }), { status: 500 });
   }
+
+  // ⚠️⚠️ **Het uurvenster sluiten** (QS8-846, migratie 0349): een tweede run in dit
+  //    UTC-uur stuurt anders dezelfde meldingen van het exacte lokale uur nog een
+  //    keer. Alleen bij `volledig`; zie de rollover en `_shared/uurvenster`.
+  await sluitVenster(db, 'notificaties', volledig, async (fout, code) => {
+    await meld(fout, 'notificaties', { code });
+  });
 
   return new Response(
     JSON.stringify({
@@ -1139,14 +1155,17 @@ async function stuurTeruggedraaideStraffen(ronde: Meldronde): Promise<void> {
   }
 }
 
-/** Neemt het slot van deze job (`neem_uurjob_slot`, 0345); `true` als deze run mag. */
-async function slotVrij(sleutel: string): Promise<boolean> {
-  const { data, error } = await maakClient(sleutel).rpc('neem_uurjob_slot', { p_job: 'notificaties' });
-  if (error) {
-    await meld(error, 'notificaties', { code: 'notificaties_slot_onbekend' });
-    return true;
-  }
-  return data === true;
+/**
+ * Neemt het slot van deze job (`neem_uurjob_slot`, 0345). De beoordeling staat in
+ * `slotUit()` (`_shared/aanroeper`), één keer voor beide jobs: dicht bij een fout,
+ * open alleen als de RPC niet bestaat (QS8-842).
+ */
+async function neemSlot(sleutel: string): Promise<Slot> {
+  const antwoord = await metTermijn(maakClient(sleutel).rpc('neem_uurjob_slot', { p_job: 'notificaties' }));
+  const slot = slotUit(antwoord);
+  if (slot === 'zonder_slot') await meld(antwoord.error, 'notificaties', { code: 'notificaties_slot_onbekend' });
+  if (slot === 'fout') await meld(antwoord.error, 'notificaties', { code: 'notificaties_slot_fout' });
+  return slot;
 }
 
 /**

@@ -151,6 +151,14 @@ export { fetchPuntenDezeWeek } from './punten-week';
 export { fetchDoelStanden, type DoelStand, type Reeks } from './stand';
 export { doelIdsInBeeld } from './doelen-in-beeld';
 
+export {
+  fetchWeekpasVensters,
+  weekpasAchterafMeldingen,
+  zetWeekpasAchterafIn,
+  type WeekpasVenster,
+  type WeekpasVensters,
+} from './weekpas-achteraf';
+
 export { fetchRisico, fetchRisicos, type Risico } from './risico';
 
 export {

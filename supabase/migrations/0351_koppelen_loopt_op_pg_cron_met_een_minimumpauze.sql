@@ -1,4 +1,4 @@
--- 0347_koppelen_loopt_op_pg_cron_met_een_minimumpauze.sql — `pg_cron` roept ook de
+-- 0351_koppelen_loopt_op_pg_cron_met_een_minimumpauze.sql — `pg_cron` roept ook de
 -- koppelpas elk uur aan (op :45), met hetzelfde cron-geheim als 0345, en het slot
 -- van `koppelen` is een minimumpauze van 50 minuten in plaats van 300 s (QS8-839).
 --
@@ -6,10 +6,11 @@
 --   select cron.unschedule('uurjob-koppelen');
 --   delete from public.uurjob_aanroepen where job = 'koppelen';
 --   delete from public.uurjob_slot where job = 'koppelen';
---   en daarna de vier objecten hieronder terug naar hun vorm uit 0345: de twee
---   CHECK's zonder 'koppelen', en `roep_uurjob_aan()`, `uurjob_hartslag()` en
---   `neem_uurjob_slot()` opnieuw uit dat bestand (`create or replace`; de
---   handtekeningen zijn gelijk gebleven, dus er hoeft niets gedropt te worden).
+--   en daarna de objecten hieronder terug naar hun vorige vorm: de twee CHECK's
+--   zonder 'koppelen'; `roep_uurjob_aan()` uit 0345; `neem_uurjob_slot()` en
+--   `sluit_uurjob_venster()` uit 0349; `uurjob_hartslag()` uit 0350 (allemaal
+--   `create or replace`; de handtekeningen en returntypes zijn gelijk gebleven,
+--   dus er hoeft niets gedropt te worden).
 --   `CRON_SECRET` uit `koppelen/index.ts` halen gaat met de functiecode mee: de
 --   deur is pas dicht als die versie gedeployd is. Het reservenet (`koppelen.yml`,
 --   elke zes uur) draait daarna door.
@@ -18,13 +19,13 @@
 --      ~14 runs per week, met gaten tot 26,5 uur — of, met alleen het reservenet,
 --      vier per dag.
 --
--- ⚠️ Vier regels van 0345 vallen bewust weg; ze zijn vervangen, niet verloren.
---    De jobfilter krijgt 'koppelen' erbij, de hartslag een derde rij, en de vaste
---    termijn van 300 s wordt een termijn per job (`case`, met 300 s voor rollover
---    en notificaties zoals voorheen):
+-- ⚠️ Deze regels van 0345, 0349 en 0350 vallen bewust weg; ze zijn vervangen, niet
+--    verloren. De jobfilters krijgen 'koppelen' erbij, de hartslag een derde rij,
+--    en de vaste huur van 300 s wordt een termijn per job (`case`, met 300 s voor
+--    rollover en notificaties zoals voorheen):
 -- laat bewust vallen: if p_job is null or p_job not in ('rollover', 'notificaties') then
 -- laat bewust vallen: from (values ('notificaties'), ('rollover')) as j(job)
--- laat bewust vallen: values (p_job, now() + interval '300 seconds')
+-- laat bewust vallen: values (p_job, now() + interval '300 seconds', v_venster)
 --
 -- ---------------------------------------------------------------------------
 -- Waar dit vandaan komt
@@ -35,6 +36,12 @@
 --    (cron `45 * * * *`, PR #841) zou hetzelfde ritme halen. 0345 zette rollover
 --    en notificaties daarom op `pg_cron`; §6 van het beslisdocument van 0345
 --    noemde precies deze migratie als wat koppelen nodig heeft.
+--
+-- ⚠️⚠️ **Gestapeld op 0349 (QS8-846, het uurvenster) en 0350 (QS8-847, de
+--    herkansing).** Geschreven als 0346 bovenop 0345; herschreven op 06-12-2026
+--    nadat #868 en #869 de slot- en hartslagfuncties veranderden (security-review
+--    QS8-847, M1: een herdefinitie vanaf 0345 zette het uurvenster stil terug).
+--    De lichamen hieronder zijn gekopieerd van 0349 en 0350, niet van 0345.
 --
 -- 📏 **Waarom koppelen een minimumpauze krijgt en de andere twee niet.**
 --    `vorm_buddygroepen()` (0302) vormt een groep zodra er **drie** verschillende
@@ -58,9 +65,25 @@
 --    te veranderen. 50 minuten ligt onder het uur van de planning (`pg_cron` vuurt
 --    op de minuut) en ruim boven de wandklok van de functie (📏 192 s).
 --
--- ⚠️ **De registers zijn gekopieerd van 0345 zoals die op `main` staat**
---    (`92e93f3`), en alleen uitgebreid met 'koppelen'. `registerdrift:controle`
+-- ⚠️ **De registers zijn gekopieerd van hun laatste definitie** (0345 voor
+--    `roep_uurjob_aan()`, 0349 voor het slot en het venster, 0350 voor de
+--    hartslag), en alleen uitgebreid met 'koppelen'. `registerdrift:controle`
 --    wordt rood zodra een herdefinitie een rij laat vallen.
+--
+-- ⚠️⚠️ **Koppelen krijgt het uurvenster én de pauze.** Het venster van 0349 laat
+--    hoogstens één volledige run per UTC-uur toe; de huur van 50 minuten houdt
+--    twee starts ook over een uurgrens heen 50 minuten uit elkaar (zonder pauze
+--    kon een run om :59 en een om :00 allebei). Een koppelpas is altijd volledig
+--    als hij slaagt, dus hij sluit het venster na elke geslaagde run.
+--
+-- ⚠️⚠️ **Koppelen krijgt géén herkansing** (`herkans_uurjob()` kent hem niet).
+--    Een herkansing een kwartier later valt binnen de huur van 50 minuten en zou
+--    dus altijd een no-op zijn, behalve als de hoofdrun het slot nooit nam. En de
+--    wachtrij haalt een gemist uur vanzelf in: `vorm_buddygroepen()` leest wat er
+--    wacht, niet wat er in dit uur bijkwam. Dat is anders dan bij de notificaties,
+--    waar een melding alleen in het exacte lokale uur gaat. Zonder herkansing
+--    staat er geen tweede job om :15 of :00 naast rollover (security-review
+--    QS8-847, L4). Zie het beslisdocument, §3.
 --
 -- ⚠️ **Op een database zonder `pg_cron`, `pg_net` of Vault** (CI, een kale Postgres
 --    16) is de planning een no-op; de CHECK's en de functies komen er wél, net als
@@ -141,10 +164,12 @@ $$;
 revoke all on function public.roep_uurjob_aan(text) from public, anon, authenticated, service_role;
 
 -- ---------------------------------------------------------------------------
--- 3. De hartslag — lichaam van 0345, met een rij voor 'koppelen'
+-- 3. De hartslag — lichaam van 0350 (met `herkansingen`), en een rij voor 'koppelen'
 -- ---------------------------------------------------------------------------
 -- ⚠️ Een job die in de `values` ontbreekt, krijgt geen rij, en een ontbrekende rij
 --    ziet `uurjobs:controle` als "geen hartslag": rood, niet stil groen.
+-- ⚠️ `create or replace` kan hier, omdat het returntype gelijk is aan dat van 0350.
+--    Tegen 0345 faalt deze definitie luid op dat type, en dat is bedoeld.
 create or replace function public.uurjob_hartslag(p_uren integer default 24)
 returns table (
   job              text,
@@ -152,7 +177,8 @@ returns table (
   geslaagd         integer,
   mislukt          integer,
   open             integer,
-  laatste_geslaagd timestamptz
+  laatste_geslaagd timestamptz,
+  herkansingen     integer
 )
 language plpgsql
 security definer
@@ -171,7 +197,8 @@ begin
            (count(a.id) filter (where a.geslaagd))::integer,
            (count(a.id) filter (where not a.geslaagd))::integer,
            (count(a.id) filter (where a.beantwoord_op is null))::integer,
-           max(a.aangevraagd_op) filter (where a.geslaagd)
+           max(a.aangevraagd_op) filter (where a.geslaagd),
+           (count(a.id) filter (where a.herkansing))::integer
       from (values ('koppelen'), ('notificaties'), ('rollover')) as j(job)
       left join public.uurjob_aanroepen a
              on a.job = j.job
@@ -185,7 +212,7 @@ revoke all on function public.uurjob_hartslag(integer) from public, anon, authen
 grant execute on function public.uurjob_hartslag(integer) to service_role;
 
 -- ---------------------------------------------------------------------------
--- 4. Het slot — één run tegelijk, en voor 'koppelen' ook één per 50 minuten
+-- 4. Het slot — lichaam van 0349 (het uurvenster), en voor 'koppelen' een huur van 50 minuten
 -- ---------------------------------------------------------------------------
 -- ⚠️⚠️ **De termijn verschilt per job, en dat is de minimumpauze.** Voor rollover
 --    en notificaties blijft het 300 s (0345): een run die halverwege wordt
@@ -203,6 +230,7 @@ security definer
 set search_path = public, pg_temp
 as $$
 declare
+  v_venster timestamptz := date_trunc('hour', now(), 'UTC');
   v_termijn interval;
   v_genomen boolean;
 begin
@@ -215,11 +243,13 @@ begin
     raise exception 'onbekende uurjob: %', p_job using errcode = '22023';
   end if;
 
-  insert into public.uurjob_slot as s (job, bezet_tot)
-  values (p_job, now() + v_termijn)
+  insert into public.uurjob_slot as s (job, bezet_tot, venster_lopend)
+  values (p_job, now() + v_termijn, v_venster)
   on conflict (job) do update
-     set bezet_tot = excluded.bezet_tot
+     set bezet_tot      = excluded.bezet_tot,
+         venster_lopend = excluded.venster_lopend
    where s.bezet_tot < now()
+     and (s.venster_af is null or s.venster_af < v_venster)
   returning true into v_genomen;
 
   return coalesce(v_genomen, false);
@@ -230,9 +260,43 @@ revoke all on function public.neem_uurjob_slot(text) from public, anon, authenti
 grant execute on function public.neem_uurjob_slot(text) to service_role;
 
 -- ---------------------------------------------------------------------------
+-- 4b. Het venster sluiten — lichaam van 0349, lijst met 'koppelen'
+-- ---------------------------------------------------------------------------
+-- ⚠️ Zonder 'koppelen' hier zou de koppelpas het venster nooit kunnen sluiten, en
+--    hield alleen de huur van 50 minuten hem tegen.
+create or replace function public.sluit_uurjob_venster(p_job text)
+returns boolean
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_gesloten boolean;
+begin
+  if p_job is null or p_job not in ('rollover', 'notificaties', 'koppelen') then
+    raise exception 'onbekende uurjob: %', p_job using errcode = '22023';
+  end if;
+
+  update public.uurjob_slot
+     set venster_af = venster_lopend
+   where job = p_job
+     and venster_lopend is not null
+     and venster_af is distinct from venster_lopend
+  returning true into v_gesloten;
+
+  return coalesce(v_gesloten, false);
+end;
+$$;
+
+revoke all on function public.sluit_uurjob_venster(text) from public, anon, authenticated;
+grant execute on function public.sluit_uurjob_venster(text) to service_role;
+
+-- ---------------------------------------------------------------------------
 -- 5. De planning: koppelen op :45
 -- ---------------------------------------------------------------------------
 -- ⚠️ Op :45, zoals `koppelen.yml` uit #841: rollover op :00 en notificaties op :30.
+--    Om :45 staat ook de herkansing van de notificaties (0350), maar die roept
+--    alleen aan na een afgekapte hoofdrun (security-review QS8-847, L4).
 --    Drie jobs op hetzelfde moment delen dezelfde `max_connections` (60 voor de
 --    hele database). Anders dan bij GitHub maakt de minuut bij `pg_cron` wél uit:
 --    hij vuurt op de minuut.

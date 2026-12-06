@@ -956,8 +956,43 @@ lokaal aan en plakt het alleen in het dashboard of de CLI.
 | 7 | Na de eerste :00 en :30, **alleen lezend**: `select job, request_id, aangevraagd_op, status_code, geslaagd, fout from public.uurjob_aanroepen order by aangevraagd_op desc limit 4;` | Per job een rij. `geslaagd = true` zodra het antwoord is overgenomen. Staat hij nog op `null`, dan is het antwoord er nog niet uit `net._http_response` uit gehaald: dat gebeurt bij de volgende aanroep of in stap 10. ⚠️ **Gebruik hier niet `uurjob_hartslag()`.** Die roept `oogst_uurjob_antwoorden()` aan, en die doet een `update` (antwoorden overnemen, en wat na 6 u nog open staat op mislukt zetten) en een `delete` (rijen ouder dan 30 dagen). Dat is onschadelijk, maar het is geen meting. De hartslag zelf leest `uurjobs.yml` in stap 10. |
 | 8 | **De eerste meting van aanname 1:** `select id, status_code, left(content, 120), error_msg from net._http_response order by created desc limit 4;` naast `function_edge_logs` voor dezelfde minuut | Status 200 met `"ok":true`, en in de logs geen `shutdown` vóór het antwoord. Een rollover van ~120 s past ruim in de timeout van 240 s. |
 | 9 | `select status, return_message from cron.job_run_details order by start_time desc limit 4;` | `succeeded`. Een `failed` met "Vault-geheim ontbreekt" betekent dat stap 4 niet klopt. |
-| 10 | De volgende run van `uurjobs.yml` (of `workflow_dispatch`) | Groen, met de regels `pg_cron/notificaties` en `pg_cron/rollover`. ⚠️ De frequentiegrens (≥ 20 per 24 u) haalt hij pas 20 uur na stap 5. Tot dan is hij **terecht rood**. |
+| 10 | De volgende run van `uurjobs.yml` (of `workflow_dispatch`) | Groen, met de regels `pg_cron/notificaties` en `pg_cron/rollover`. ⚠️ De frequentiegrens (≥ 20 per 24 u) haalt hij pas 20 uur na stap 5. Tot dan is hij **terecht rood**. ⚠️ Vanaf de PR die `supabase/uitgerold.json` op `0345` zet (§2.2b), is een hartslag die `uurjobs.yml` niet kan lezen óók rood en niet meer ongemeten (QS8-841): een verlopen sleutel of een ontbrekende `uurjob_hartslag()` mailt dan. Er is niets om aan te zetten; de workflow zet `HARTSLAG_VERPLICHT=1` al. |
 | 11 | **Pas als stap 10 groen is**, in een eigen PR: de reservenetten op `*/6` zetten. In `.github/workflows/rollover.yml` wordt de cron `'0 */6 * * *'` en in `notificaties.yml` `'30 */6 * * *'`, met de tijdelijke kop weg. In `tests/scripts/uurjobs-controle.test.ts` komen ze dan onder `reservejobsUit` (72 u) in plaats van `uurjobsUit`. | `uurjobs:controle` groen: `pg_cron` ≥ 20 per 24 u, de twee workflows als reservejob. ⚠️ Niet eerder: zonder `pg_cron` kreeg op `*/6` bijna niemand zijn herinnering, want die gaat alleen in het exacte lokale uur (`regels.ts`). |
+
+**Het slot vóór en na stap 5 (QS8-842).** Tot stap 5 bestaat `neem_uurjob_slot()`
+niet. De functie draait dan zonder slot en meldt `rollover_slot_onbekend` of
+`notificaties_slot_onbekend`, zoals stap 3 zegt. Vanaf stap 5 faalt het slot
+**dicht**: een andere fout dan "functie bestaat niet" geeft geen run, een 503
+`slot_fout` en een melding `…_slot_fout`. De workflow wordt dan rood en de
+hartslag telt een mislukte run. Er is niets om om te zetten; de functie leest het
+verschil uit de fout.
+
+**Het uurvenster (QS8-846, migratie 0349).** Na 0345, en **vóór** de deploy van
+`rollover` en `notificaties` met `sluitVenster()`:
+
+1. `pg_dump` vooraf, zoals bij elke migratie.
+2. 0349 afspelen. Meting: `select job, bezet_tot, venster_lopend, venster_af from public.uurjob_slot;`
+   geeft na de eerste volledige run per job een `venster_af` gelijk aan het UTC-uur van die run.
+3. De twee functies deployen. Meting: geen `…_venster_onbekend` of `…_venster_fout` in Sentry, en een
+   tweede aanroep in hetzelfde uur antwoordt `{"ok":true,"overgeslagen":"loopt_al"}`.
+
+Andersom (eerst de functies) werkt ook: `PGRST202` geeft `zonder_venster` en de run gaat door, maar elke
+volledige run meldt dan `…_venster_onbekend`. Rollback: de `ROLLBACK-PAD`-kop van 0349.
+
+**De herkansing (QS8-847, migratie 0350).** Na 0349; er hoort geen Edge-deploy bij.
+
+1. `pg_dump` vooraf.
+2. 0350 afspelen **in één transactie** (`psql --single-transaction -f …`). De migratie dropt en maakt
+   `uurjob_hartslag()` opnieuw; in autocommit bestaat de RPC daartussen even niet (security-review
+   QS8-847, L3). Daarna `notify pgrst, 'reload schema';`. Meting: `select jobname, schedule, command from cron.job order by jobname;` geeft
+   vier jobs: `uurjob-notificaties` (`30 * * * *`), `uurjob-notificaties-herkansing` (`45 * * * *`),
+   `uurjob-rollover` (`0 * * * *`) en `uurjob-rollover-herkansing` (`15 * * * *`).
+3. Na een uur: `select status, count(*) from cron.job_run_details where command like '%herkans_uurjob%' group by 1;`
+   geeft `succeeded`, en `select count(*) from public.uurjob_aanroepen where herkansing;` blijft 0 zolang
+   de hoofdruns volledig zijn. Een herkansing in een dicht uur schrijft geen rij.
+4. `uurjobs:controle` toont per job `… herkansing(en)` in plaats van `herkansingen onbekend (vóór 0350)`.
+
+Rollback: de `ROLLBACK-PAD`-kop van 0350.
 
 **Rollback:** de `ROLLBACK-PAD`-kop van 0345. In het kort: `cron.unschedule` voor
 beide jobs, en de drie functies, `uurjob_aanroepen` en `uurjob_slot` laten vallen.
@@ -970,31 +1005,32 @@ dan terug op elk uur.
 `vault.update_secret()` voor `uurjobs_cron_geheim` binnen hetzelfde uur. Daartussen
 mislukt hooguit één run, en die zie je in de hartslag.
 
-## 2.11 De koppelpas op `pg_cron` (QS8-839, migratie 0347) — stappenlijst voor Quinten
+## 2.11 De koppelpas op `pg_cron` (QS8-839, migratie 0351) — stappenlijst voor Quinten
 
-Vanaf 0347 roept `pg_cron` ook `koppelen` elk uur aan, op :45, met hetzelfde
+Vanaf 0351 roept `pg_cron` ook `koppelen` elk uur aan, op :45, met hetzelfde
 cron-geheim als §2.10. `koppelen.yml` blijft elk uur draaien tot stap 6; daarna
 wordt hij een reservenet dat elke zes uur draait.
-Het slot van `koppelen` is ook een **minimumpauze van 50 minuten**: een tweede
-start daarbinnen antwoordt `{"ok":true,"overgeslagen":"te_vroeg"}`, ook bij een
-handmatige run. Het waarom staat in
+Het slot van `koppelen` is ook een **minimumpauze van 50 minuten**, bovenop het
+uurvenster van 0349: een tweede start binnen 50 minuten, of in een UTC-uur dat al
+volledig gedraaid heeft, antwoordt `{"ok":true,"overgeslagen":"te_vroeg"}`, ook bij
+een handmatige run. Koppelen krijgt **geen herkansing** (0350 kent hem niet). Het waarom staat in
 `docs/decisions/2026-12-06-koppelen-loopt-op-pg-cron-met-een-minimumpauze.md`.
 
-**Voorwaarden:** §2.10 is helemaal doorlopen (0345 op productie, de drie
-Vault-geheimen en `CRON_SECRET` staan er), en `koppelen` is gedeployd en PR #841
-gemerged (QS8-790). Er komt geen nieuw geheim bij.
+**Voorwaarden:** §2.10 is helemaal doorlopen (0345, 0349 en 0350 op productie, de
+drie Vault-geheimen en `CRON_SECRET` staan er), en `koppelen` is gedeployd en PR
+#841 gemerged (QS8-790). Er komt geen nieuw geheim bij.
 
 | # | Stap | Verwachte uitkomst |
 | --- | --- | --- |
-| 1 | `koppelen` deployen, **zonder** `--no-verify-jwt`, met de versie die `CRON_SECRET` leest | `list_edge_functions`: nieuwe versie, `verify_jwt: true`. Tot stap 2 meldt hij in Sentry `koppelen_slot_onbekend` bij elke run, en een cron-aanroep krijgt `503 slot_onbekend`: zonder 0347 kent het slot `koppelen` niet. Een GitHub-run draait wel door. |
-| 2 | Dump, dan 0347 toepassen via de route van §2.2b | `select jobname, schedule from cron.job order by 1;` geeft er drie, waaronder `uurjob-koppelen \| 45 * * * *`. |
-| 3 | De pauze meten: `select public.neem_uurjob_slot('koppelen');` twee keer achter elkaar, en daarna `select bezet_tot - now() from public.uurjob_slot where job = 'koppelen';` | `true`, dan `false`, en een termijn van ~50 minuten. ⚠️ Daarmee is de pas de komende 50 minuten bezet; doe het niet vlak voor :45, of reken op één `te_vroeg`. |
-| 4 | Na de eerste :45: `select * from public.uurjob_hartslag(1) where job = 'koppelen';` en `select status_code, left(content, 160) from net._http_response order by created desc limit 1;` | `geslaagd = 1`, status 200 met `"ok":true`. Het antwoord bevat alleen tellingen. |
+| 1 | Dump, dan 0351 toepassen via de route van §2.2b, **vóór** de deploy van stap 2 | `select jobname, schedule from cron.job order by 1;` geeft er vijf: de twee hoofdruns en twee herkansingen van §2.10, en `uurjob-koppelen \| 45 * * * *`. Er is géén `uurjob-koppelen-herkansing`. Tot stap 2 krijgt de cron-aanroep van de oude functie een 403 (die leest het geheim nog niet); de hartslag toont dat als `mislukt`. Een GitHub-run draait gewoon door: de oude functie neemt geen slot. |
+| 2 | `koppelen` deployen, **zonder** `--no-verify-jwt`, met de versie die `CRON_SECRET` leest | `list_edge_functions`: nieuwe versie, `verify_jwt: true`. ⚠️ Niet vóór stap 1: zonder 0351 kent `neem_uurjob_slot()` `koppelen` niet, en dat is een fout en geen ontbrekende RPC (QS8-842). Dan krijgt elke run `503 slot_onbekend` met de melding `koppelen_slot_fout`, ook die van GitHub, en vormt niemand groepen. |
+| 3 | De pauze meten: `select public.neem_uurjob_slot('koppelen');` twee keer achter elkaar, en daarna `select bezet_tot - now() from public.uurjob_slot where job = 'koppelen';` | `true`, dan `false`, en een termijn van ~50 minuten. Daarna `select venster_lopend, venster_af from public.uurjob_slot where job = 'koppelen';`: het lopende uur, en `venster_af` leeg (er is nog niets gesloten). ⚠️ Daarmee is de pas de komende 50 minuten bezet; doe het niet vlak voor :45, of reken op één `te_vroeg`. |
+| 4 | Na de eerste :45: `select * from public.uurjob_hartslag(1) where job = 'koppelen';` en `select status_code, left(content, 160) from net._http_response order by created desc limit 1;` | `geslaagd = 1`, `herkansingen = 0`, status 200 met `"ok":true`. Het antwoord bevat alleen tellingen. `select venster_af = venster_lopend from public.uurjob_slot where job = 'koppelen';` geeft `true`: de run sloot zijn uur. |
 | 5 | De volgende run van `uurjobs.yml` | De regel `pg_cron/koppelen`. ⚠️ De frequentiegrens (≥ 20 per 24 u) haalt hij pas 20 uur na stap 2. Tot dan is hij **terecht rood**. |
 | 6 | **Pas als stap 5 groen is**, in een eigen PR: het reservenet op `*/6` zetten. In `.github/workflows/koppelen.yml` wordt de cron `'45 */6 * * *'`, met de tijdelijke kop weg. In `tests/scripts/uurjobs-controle.test.ts` komt hij dan onder `reservejobsUit` (72 u) in plaats van `uurjobsUit`. Zelfde vorm als stap 11 van §2.10. | `uurjobs:controle` groen: `pg_cron/koppelen` ≥ 20 per 24 u, `koppelen.yml` als reservejob. ⚠️ Niet eerder: zonder `pg_cron` zou de wachtrij dan maar vier keer per dag leeglopen. |
 
-**Rollback:** de `ROLLBACK-PAD`-kop van 0347: `cron.unschedule('uurjob-koppelen')`,
-en de vier objecten terug naar hun vorm uit 0345. Zet de cron in `koppelen.yml`
+**Rollback:** de `ROLLBACK-PAD`-kop van 0351: `cron.unschedule('uurjob-koppelen')`,
+en de objecten terug naar hun vorige vorm (`roep_uurjob_aan()` uit 0345, het slot en het venster uit 0349, de hartslag uit 0350). Zet de cron in `koppelen.yml`
 dan terug op elk uur (`45 * * * *`). Die haalt dan het ritme van QS8-835.
 
 ---

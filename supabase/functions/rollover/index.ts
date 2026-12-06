@@ -7,9 +7,10 @@ import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { closableUserCycle, userCycle } from '../_shared/time/cycle.ts';
 import type { Weekday } from '../_shared/time/types.ts';
 import { meld } from '../_shared/melden.ts';
+import { sluitVenster } from '../_shared/uurvenster/index.ts';
 import { rijen, verwerkBinnenBudget } from '../_shared/bladeren/index.ts';
 import { metCors } from '../_shared/cors.ts';
-import { toegangVan } from '../_shared/aanroeper/index.ts';
+import { SLOT_FOUT_STATUS, metTermijn, slotUit, toegangVan, type Slot } from '../_shared/aanroeper/index.ts';
 
 /**
  * De cycle-rollover — QS8-49, en daarmee ook QS8-47 en QS8-51.
@@ -119,11 +120,19 @@ Deno.serve(metCors(async (req: Request) => {
   // ⚠️⚠️ **Eén run tegelijk** (QS8-835, migratie 0345). `pg_cron` en het reservenet
   //    van GitHub vuren los van elkaar, en `concurrency:` in de workflow ziet de
   //    cron-runs niet. Loopt er al een run, dan antwoordt deze met `ok: true` en
-  //    doet niets: de lopende run doet het werk. Geeft het slot een fout (de
-  //    migratie staat er nog niet), dan draait hij zoals vóór QS8-835 en meldt dat.
-  if (!(await slotVrij(toegang.sleutel))) {
+  //    doet niets: de lopende run doet het werk. Bestaat de RPC niet (vóór 0345),
+  //    dan draait hij zoals vóór QS8-835 en meldt dat. Faalt de RPC, dan draait hij
+  //    níet: een 503 en een melding (QS8-842, `slotUit()`).
+  const slot = await neemSlot(toegang.sleutel);
+  if (slot === 'bezet') {
     return new Response(JSON.stringify({ ok: true, overgeslagen: 'loopt_al' }), {
       status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+  if (slot === 'fout') {
+    return new Response(JSON.stringify({ ok: false, error: 'slot_fout' }), {
+      status: SLOT_FOUT_STATUS,
       headers: { 'Content-Type': 'application/json' },
     });
   }
@@ -231,14 +240,17 @@ const PROFIELBUDGET_MS = 100_000;
  */
 const PROFIELEN_PER_RUN = 390;
 
-/** Neemt het slot van deze job (`neem_uurjob_slot`, 0345); `true` als deze run mag. */
-async function slotVrij(sleutel: string): Promise<boolean> {
-  const { data, error } = await maakClient(sleutel).rpc('neem_uurjob_slot', { p_job: 'rollover' });
-  if (error) {
-    await meld(error, 'rollover', { code: 'rollover_slot_onbekend' });
-    return true;
-  }
-  return data === true;
+/**
+ * Neemt het slot van deze job (`neem_uurjob_slot`, 0345). De beoordeling staat in
+ * `slotUit()` (`_shared/aanroeper`), één keer voor beide jobs: dicht bij een fout,
+ * open alleen als de RPC niet bestaat (QS8-842).
+ */
+async function neemSlot(sleutel: string): Promise<Slot> {
+  const antwoord = await metTermijn(maakClient(sleutel).rpc('neem_uurjob_slot', { p_job: 'rollover' }));
+  const slot = slotUit(antwoord);
+  if (slot === 'zonder_slot') await meld(antwoord.error, 'rollover', { code: 'rollover_slot_onbekend' });
+  if (slot === 'fout') await meld(antwoord.error, 'rollover', { code: 'rollover_slot_fout' });
+  return slot;
 }
 
 /**
@@ -261,22 +273,20 @@ function maakClient(sleutel: string) {
 
 type Db = ReturnType<typeof maakClient>;
 
+/** Sluit het uurvenster na een volledige run (QS8-846, 0349); zie `_shared/uurvenster`. */
+function sluitHetUur(db: Db, volledig: boolean): Promise<unknown> {
+  return sluitVenster(db, 'rollover', volledig, async (fout, code) => {
+    await meld(fout, 'rollover', { code });
+  });
+}
+
 async function draaiRollover(sleutel: string): Promise<Response> {
   const db = maakClient(sleutel);
 
   const nu = new Date();
   const { telling, profielFout } = await verwerkAlleProfielen(db, nu, nu.getTime() + PROFIELBUDGET_MS);
-  const {
-    gemist,
-    vrijgesteld,
-    risicoBijgewerkt,
-    ingeschoven,
-    verschuldigd,
-    gered,
-    overgeslagen,
-    profielenGezien,
-    volledig,
-  } = telling;
+  const { gemist, vrijgesteld, risicoBijgewerkt, ingeschoven, verschuldigd, gered, overgeslagen } = telling;
+  const { profielenGezien, volledig } = telling;
 
   // ⚠️ **Pas hier, en niet in `haalProfielen`.** Een 500 midden in de lus zou de
   //    profielen die al afgehandeld zijn onvermeld laten; nu is het werk gedaan
@@ -332,6 +342,13 @@ async function draaiRollover(sleutel: string): Promise<Response> {
   const alsnogGoedgekeurd = await handelVastgelopenGoedkeuringenAf(db);
 
   const bijlagen = await ruimVerlopenBijlagenOp(db);
+
+  // ⚠️⚠️ **Het uurvenster sluiten, en pas hier** (QS8-846, migratie 0349). Het
+  //    slot van 0345 hield alleen gelijktijdige runs tegen; dit houdt ook een
+  //    tweede run in een uur tegen dat al volledig gedraaid heeft. Alleen bij
+  //    `volledig`: een afgekapte run laat het uur open voor een herkansing. Een
+  //    fout bij het sluiten breekt de run niet, want het werk is gedaan.
+  await sluitHetUur(db, volledig);
 
   return new Response(
     JSON.stringify({

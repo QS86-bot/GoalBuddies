@@ -20,7 +20,8 @@
  *      3. een ingang waarvan het bestand de bewering niet meer draagt is rood (het register
  *         is verouderd; de ingang hoort weg).
  *
- * `BRUGGEN` is sinds 06-12-2026 leeg: de brug van QS8-784 verviel met de types na 0343. Een ingang is `{ pad, sleutel, reden }`, en de sleutel
+ * `BRUGGEN` was sinds 06-12-2026 leeg (de brug van QS8-784 verviel met de types na 0343) en draagt sinds QS8-827 de brug van
+ * de weekpas achteraf, die wacht op de uitrol van 0346. Een ingang is `{ pad, sleutel, reden }`, en de sleutel
  * is een naam (functie, tabel of kolom) die de typen nog NIET kennen.
  *
  * Draait mee in `npm test` (`tests/beloftes/geen-verouderde-typebrug.test.ts`), en bewust niet
@@ -62,7 +63,18 @@ export interface Vondst {
   readonly tekst: string;
 }
 
-export const BRUGGEN: readonly Brug[] = [];
+export const BRUGGEN: readonly Brug[] = [
+  {
+    pad: 'src/modules/goals/weekpas-achteraf.tijdelijk.ts',
+    sleutel: 'zet_weekpas_achteraf_in',
+    reden: 'migratie 0346 (QS8-756) staat nog niet op productie; na de uitrol `npm run types:db` en de brug weg (QS8-827)',
+  },
+  {
+    pad: 'src/modules/goals/weekpas-achteraf.tijdelijk.ts',
+    sleutel: 'open_weekpasvensters',
+    reden: 'migratie 0346 (QS8-756) staat nog niet op productie; de lezing van de open vensters (QS8-827)',
+  },
+];
 
 const BEWERINGEN = [
   /\bNogNietInTypes\b/,

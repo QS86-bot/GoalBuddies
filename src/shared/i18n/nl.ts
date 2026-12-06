@@ -453,7 +453,8 @@ export const nl = {
   'weekpas.uitleg':
     'Een weekpas houdt je reeks overeind als je een week mist. Het minpunt voor die week ' +
     'krijg je wél; een pas beschermt je reeks, niet je punten. Je hoeft niets te doen: ' +
-    'mis je een week, dan zetten we er automatisch een in. Weekpassen spaar je per doel.',
+    'mis je een week, dan zetten we er automatisch een in. Weekpassen spaar je per doel. ' +
+    'Kwam je pas er later bij, dan kun je hem nog 48 uur zelf inzetten.',
 
   'weekpas.vol':
     'Je hebt er {voorraad}, en meer kun je er niet tegelijk hebben. Verdien je er een terwijl je vol zit, dan komt hij vrij zodra je er een gebruikt.',
@@ -1244,6 +1245,27 @@ export const nl = {
   'dagzet.vastleggen': 'Vastleggen',
   'weekpas.titel': 'Weekpassen',
   'weekpas.gered': 'Een weekpas heeft je reeks gered.',
+  'weekpas.achteraf_reeks_een': 'Vorige week is niet afgerond. Je hebt een weekpas over: zet je die in, dan loopt je reeks van 1 week gewoon door.',
+  'weekpas.achteraf_reeks_meer': 'Vorige week is niet afgerond. Je hebt een weekpas over: zet je die in, dan loopt je reeks van {n} weken gewoon door.',
+  'weekpas.achteraf_punt_eraf': 'Het punt voor die week blijft eraf.',
+  'weekpas.achteraf_tot': 'Dit kan nog tot {moment}.',
+  'weekpas.achteraf_twee_routes': 'Twee manieren om die week te beschermen. Adempauze achteraf: kost geen weekpas en je krijgt het punt terug. Weekpas: je reeks loopt door, maar het punt blijft eraf.',
+  'weekpas.achteraf_knop': 'Weekpas inzetten',
+  'weekpas.achteraf_adempauze_knop': 'Adempauze achteraf instellen',
+  'weekpas.achteraf_bevestig_titel': 'Weekpas inzetten voor vorige week?',
+  'weekpas.achteraf_bevestig_reeks': 'Je reeks loopt dan door.',
+  'weekpas.achteraf_na_nul': 'Je hebt daarna geen weekpas meer over.',
+  'weekpas.achteraf_na_over': 'Je houdt daarna nog {wat} over.',
+  'weekpas.achteraf_groep_ziet_niets': 'Je groep ziet hier niets van.',
+  'weekpas.achteraf_bevestig_knop': 'Inzetten',
+  'weekpas.achteraf_mislukt': 'De weekpas is niet ingezet. Probeer het straks nog eens.',
+  'weekpas.achteraf_niet_ingelogd': 'Je bent niet ingelogd. Log opnieuw in en probeer het nog eens.',
+  'weekpas.achteraf_buiten_venster': 'De tijd om die week met een weekpas te beschermen is voorbij. Je weekpas blijft bewaard voor een volgende keer.',
+  'weekpas.achteraf_weekbelofte': 'Op die week ligt een weekbelofte van jou. Die beslist zelf over die week, dus hier kan geen weekpas op.',
+  'weekpas.achteraf_keuring_loopt': 'Een weekdoel van die week wacht nog op goedkeuring. Wordt het goedgekeurd, dan telt de week gewoon. Zo niet, dan kun je daarna nog een weekpas inzetten, zolang de tijd loopt.',
+  'weekpas.achteraf_week_al_gedekt': 'Die week is al beschermd.',
+  'weekpas.achteraf_niet_gemist': 'Die week telt al, dus je hebt hier geen weekpas voor nodig.',
+  'weekpas.achteraf_geen_weekpas': 'Je hebt geen weekpas meer over. Een adempauze achteraf kan nog wel.',
 
   // ---------------------------------------------------------------------------
   // Voltooiingen en peer-goedkeuring — EPIC 6
