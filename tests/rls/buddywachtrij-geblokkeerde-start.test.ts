@@ -28,6 +28,10 @@ let a: TestUser;
 let b: TestUser;
 let c: TestUser;
 let d: TestUser;
+let e: TestUser;
+let f: TestUser;
+let g: TestUser;
+let h: TestUser;
 
 function lijst(gebruikers: readonly TestUser[]): string {
   return gebruikers.map((u) => `'${u.id}'::uuid`).join(',');
@@ -49,6 +53,26 @@ function zetOpDeWachtrij(gebruikers: readonly TestUser[], categorie: string): vo
            now() - interval '1 hour' + make_interval(secs => g.ord),
            now() + interval '13 days'
     from nieuw n join gebruiker g on g.u = n.owner_id`);
+}
+
+/**
+ * Eén wachtende rij met eigen categorie, leeftijd en verloop, en zijn id. Voor de
+ * directe aanroep van `vorm_een_buddygroep()`: via de matcher komen een andere
+ * categorie, dag of een verlopen rij nooit in dezelfde lijst, want de bakquery
+ * filtert ze al — en dan raakt geen test de toetsen in een latere poging.
+ */
+function rij(wie: TestUser, categorie: string, minutenGeleden: number, verlopen = false): string {
+  return psql(`
+    with nieuw as (
+      insert into goals (owner_id, title, category, target_date)
+      values ('${wie.id}', 'geblokkeerde-start-direct', '${categorie}', current_date + 40)
+      returning id
+    )
+    insert into goal_match_queue (goal_id, user_id, status, created_at, expires_at)
+    select id, '${wie.id}', 'wachtend', now() - make_interval(mins => ${minutenGeleden}),
+           ${verlopen ? "now() - interval '1 minute'" : "now() + interval '13 days'"}
+    from nieuw
+    returning id`).trim().split('\n')[0]?.trim() ?? '';
 }
 
 function blokkeer(wie: TestUser, wien: readonly TestUser[]): void {
@@ -84,7 +108,7 @@ function groepVan(wie: TestUser): string[] {
 }
 
 function ruimOp(): void {
-  const iedereen = lijst([a, b, c, d]);
+  const iedereen = lijst([a, b, c, d, e, f, g, h]);
   psql(`delete from groups g where g.automatisch and exists (
           select 1 from group_members m where m.group_id = g.id and m.user_id = any(array[${iedereen}]))`);
   psql(`delete from goal_match_queue where user_id = any(array[${iedereen}])`);
@@ -98,7 +122,11 @@ describe.skipIf(!rlsTestsConfigured)('een geblokkeerde start — QS8-836', () =>
     b = await createTestUser('startblok-b');
     c = await createTestUser('startblok-c');
     d = await createTestUser('startblok-d');
-    psql(`update profiles set week_start_day = 2 where id in (${lijst([a, b, c, d])})`);
+    e = await createTestUser('startblok-e');
+    f = await createTestUser('startblok-f');
+    g = await createTestUser('startblok-g');
+    h = await createTestUser('startblok-h');
+    psql(`update profiles set week_start_day = 2 where id in (${lijst([a, b, c, d, e, f, g, h])})`);
   }, SETUP_TIMEOUT);
 
   afterAll(async () => {
@@ -145,6 +173,55 @@ describe.skipIf(!rlsTestsConfigured)('een geblokkeerde start — QS8-836', () =>
 
       expect(draaiMatcher().gevormd).toBe(1);
       expect(groepVan(a)).toEqual([a.id, b.id, c.id, d.id].sort());
+    },
+    TEST_TIMEOUT,
+  );
+
+  it(
+    'de volgorde blijft: met zes wachtenden zonder blokkade vormen de oudste vijf de groep',
+    () => {
+      ruimOp();
+      zetOpDeWachtrij([a, b, c, d, e, f], 'creativity');
+
+      expect(draaiMatcher().gevormd).toBe(1);
+      expect(groepVan(a)).toEqual([a.id, b.id, c.id, d.id, e.id].sort());
+      expect(status(f)).toBe('wachtend');
+    },
+    TEST_TIMEOUT,
+  );
+
+  it(
+    'in een latere poging gelden dag, categorie, verloop en blokkade net zo goed',
+    () => {
+      ruimOp();
+      // Week-startdag 4 voor B: een andere dag dan de rest.
+      psql(`update profiles set week_start_day = 4 where id = '${b.id}'`);
+      try {
+        const rijen = [
+          rij(a, 'creativity', 60),       // oudste; blokkeert E en F
+          rij(b, 'creativity', 55),       // andere week-startdag
+          rij(c, 'fitness', 50),          // andere categorie
+          rij(d, 'creativity', 45, true), // verlopen
+          rij(e, 'creativity', 40),
+          rij(f, 'creativity', 35),
+          rij(g, 'creativity', 30),       // blokkeert A, de andere richting
+          rij(h, 'creativity', 25),       // blokkeert E
+        ];
+        blokkeer(a, [e, f]);
+        blokkeer(g, [a]);
+        blokkeer(h, [e]);
+
+        const groep = psql(
+          `select coalesce(public.vorm_een_buddygroep(array[${rijen.map((r) => `'${r}'::uuid`).join(',')}])::text, '')`,
+        ).trim();
+
+        expect(groep).not.toBe('');
+        expect(groepVan(e)).toEqual([e.id, f.id, g.id].sort());
+        for (const wie of [a, b, c, d, h]) expect(groepVan(wie)).toEqual([]);
+        expect(psql(`select huddle_day from groups where id = '${groep}'`).trim()).toBe('2');
+      } finally {
+        psql(`update profiles set week_start_day = 2 where id = '${b.id}'`);
+      }
     },
     TEST_TIMEOUT,
   );
