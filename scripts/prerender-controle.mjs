@@ -134,21 +134,20 @@ export function leesPaginas(map = DIST) {
 
 /**
  * Pagina's die buiten `app/_layout.tsx` geprerenderd worden en dus geen `<title>`
- * krijgen — QS8-829. Van deze twee wordt alleen de titel niet geëist; `og:url` en
+ * krijgen — QS8-829. Van deze pagina's wordt alleen de titel niet geëist; `og:url` en
  * "geen code in de head" gelden onverkort, want die komen uit `app/+html.tsx`.
  *
- * ⚠️ **Geen van beide levert Apache voor een gewoon adres.** Een onbekende route
+ * ⚠️ **Apache levert `_sitemap.html` nooit voor een gewoon adres.** Een onbekende route
  *    valt in `.htaccess` terug op `index.html` (`scripts/deploy-web.mjs`), en die
- *    heeft de titel. Alleen wie letterlijk `/+not-found` of `/_sitemap` opvraagt,
- *    krijgt deze bestanden.
+ *    heeft de titel. Alleen wie letterlijk `/_sitemap` opvraagt, krijgt dit bestand.
  *
- * ⚠️ **De uitzondering ruimt zichzelf op.** Krijgt een van deze pagina's tóch een
- *    titel — QS8-825 zet `+not-found` onder de rootlayout — dan wordt de controle
- *    rood met "haal hem uit het register". Een uitzondering die niet meer nodig is
- *    en blijft staan, dekt de volgende pagina die zijn titel verliest.
+ * ⚠️ **De uitzondering ruimt zichzelf op.** Krijgt een pagina hier tóch een titel, dan
+ *    wordt de controle rood met "haal hem uit het register". 📏 Dat is precies zo
+ *    gebeurd met `+not-found.html`: sinds QS8-825 (#842) valt die onder de rootlayout,
+ *    en zijn rij is in QS8-829 weggehaald. Een uitzondering die niet meer nodig is en
+ *    blijft staan, dekt de volgende pagina die zijn titel verliest.
  */
 export const ZONDER_ROOTLAYOUT = new Map([
-  ['+not-found.html', 'expo-router prerendert hem zonder app/_layout.tsx (tot QS8-825)'],
   ['_sitemap.html', 'de ontwikkelkaart van expo-router, zonder app/_layout.tsx'],
 ]);
 

@@ -1,5 +1,5 @@
 import type { Bewijseis, Vraag } from '@/modules/completions';
-import type { Weekdoel } from '@/modules/goals';
+import type { WeekpasVensters, Weekdoel } from '@/modules/goals';
 
 /**
  * Vaste terugvallen voor `useAsyncMetTerugval` — QS8-219.
@@ -13,3 +13,4 @@ export const GEEN_WEEKDOELEN: readonly Weekdoel[] = [];
 export const GEEN_VRAGEN: readonly Vraag[] = [];
 export const GEEN_DAGEN: readonly string[] = [];
 export const STANDAARD_BEWIJSEIS: Bewijseis = 'note_required';
+export const GEEN_VENSTERS: WeekpasVensters = new Map();

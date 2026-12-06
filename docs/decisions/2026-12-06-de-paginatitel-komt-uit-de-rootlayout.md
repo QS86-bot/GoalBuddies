@@ -75,12 +75,14 @@ wordt dus niet meer geüpload. Dat is met opzet: een crawler cachet het linkvoor
 wat live heeft gestaan krijg je niet terug. De naad staat onder test in
 `tests/scripts/deploy-prerender.test.ts`.
 
-⚠️ **`+not-found.html` en `_sitemap.html` zijn vrijgesteld van de titel**
-(`ZONDER_ROOTLAYOUT`). expo-router prerendert ze zonder `app/_layout.tsx`. Een gewoon
-onbekend adres krijgt ze niet: `.htaccess` stuurt dat naar `index.html`. Hun `og:url` wordt
-wél geëist. De uitzondering ruimt zichzelf op. Krijgt een vrijgestelde pagina toch een
-titel, dan wordt de controle rood. 📏 Met QS8-825 erbij gemerged gebeurt dat voor
-`+not-found.html`: wie als tweede landt, haalt die rij uit het register.
+⚠️ **`_sitemap.html` is vrijgesteld van de titel** (`ZONDER_ROOTLAYOUT`). expo-router
+prerendert die pagina zonder `app/_layout.tsx`. Een gewoon onbekend adres krijgt hem niet:
+`.htaccess` stuurt dat naar `index.html`. Zijn `og:url` wordt wél geëist.
+
+De uitzondering ruimt zichzelf op. Krijgt een vrijgestelde pagina toch een titel, dan
+wordt de controle rood. 📏 Zo is het gegaan met `+not-found.html`. Die stond eerst ook in
+het register. Sinds QS8-825 (#842) staat hij onder de rootlayout, en daarom is zijn rij in
+deze PR weggehaald, na de merge van main op `3201c97b`.
 
 ## Wat niet gemeten is
 

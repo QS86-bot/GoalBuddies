@@ -122,9 +122,18 @@ export const ALLOWLIST = [
   },
   {
     regel: 'authenticated_security_definer_function_executable',
-    hoogstens: 105,
+    hoogstens: 107,
     reden:
-      'Bekend en open — QS8-181. 📏 Gemeten op 22-11-2026 (get_advisors op ' +
+      'Bekend en open — QS8-181. 📏 Gemeten op 06-12-2026 (get_advisors op ' +
+      'productie, alleen lezen, productie op 0343): de adviseur meldt er **107**, ' +
+      'per naam vergeleken met de lijst van 22-11: precies twee erbij en geen weg. ' +
+      '0338 `mijn_klassementen(p_limit integer, p_offset integer)`; ' +
+      '0343 `straf_groepsband_klopt_voor_mij(p_goal_id uuid, p_group_id uuid)`. ' +
+      'Beide op 06-12 met `pg_get_functiondef()` op productie nagelopen: definer, ' +
+      '`set search_path`, niet uitvoerbaar door `anon`, een toets op `auth.uid()` ' +
+      '(actief lid), en de tabel per functie staat in ' +
+      'docs/decisions/2026-12-06-het-plafond-van-de-definer-ratel-staat-op-107.md. ' +
+      'Daarvóór: 📏 gemeten op 22-11-2026 (get_advisors op ' +
       'productie, alleen lezen, productie op 0337): de adviseur meldt er **105**. ' +
       'Op 18-11-2026 waren het er 81 (productie op 0302), op 24-09-2026 76. ' +
       'De 24 erbij, per migratie die de `grant ... to authenticated` met zoveel ' +
