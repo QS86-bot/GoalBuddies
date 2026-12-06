@@ -933,7 +933,7 @@ hele reden dat deze grens met twee middelen is afgedwongen en niet met één.
 `tests/rls/goedkeuring-terugzetten.test.ts` legt alle vier de eigenschappen vast,
 zodat wie de trigger ooit verzacht, ziet wát hij verzacht.
 
-## 2.10 De uurjobs op `pg_cron` (QS8-835, migratie 0344) — stappenlijst voor Quinten
+## 2.10 De uurjobs op `pg_cron` (QS8-835, migratie 0345) — stappenlijst voor Quinten
 
 Vanaf 0344 roept `pg_cron` elk uur `rollover` (:00) en `notificaties` (:30) aan,
 met een eigen cron-geheim. GitHub blijft als reservenet en draait elke zes uur.
@@ -949,7 +949,7 @@ lokaal aan en plakt het alleen in het dashboard of de CLI.
 | 2 | Edge-secret zetten: `supabase secrets set CRON_SECRET=<geheim> --project-ref wehgocadxehottiiyvsc` | `supabase secrets list` toont `CRON_SECRET`. |
 | 3 | `rollover` en `notificaties` deployen, **zonder** `--no-verify-jwt` (`koppelen` niet, zie QS8-790) | `list_edge_functions`: beide een nieuwe versie, `verify_jwt: true`. Een handmatige GitHub-run van `rollover.yml` blijft groen. Tot stap 5 meldt de functie in Sentry `rollover_slot_onbekend`: het slot bestaat dan nog niet. Hij draait gewoon door. |
 | 4 | In de SQL-editor van het dashboard (niet via de MCP, dan blijft het geheim uit elk transcript): `select vault.create_secret('https://wehgocadxehottiiyvsc.supabase.co', 'uurjobs_project_url');` `select vault.create_secret('<anon-key, de legacy JWT>', 'uurjobs_anon_key');` `select vault.create_secret('<geheim uit stap 1>', 'uurjobs_cron_geheim');` | `select name from vault.secrets where name like 'uurjobs_%' order by 1;` geeft 3 rijen. |
-| 5 | Dump, dan 0344 toepassen via de route van §2.2b | `select jobname, schedule from cron.job order by 1;` geeft `uurjob-notificaties \| 30 * * * *` en `uurjob-rollover \| 0 * * * *`. |
+| 5 | Dump, dan 0345 toepassen via de route van §2.2b | `select jobname, schedule from cron.job order by 1;` geeft `uurjob-notificaties \| 30 * * * *` en `uurjob-rollover \| 0 * * * *`. |
 | 6 | **Rechten op `pg_net` meten** (aanname 2 van het beslisdocument): `select has_schema_privilege('authenticated','net','usage'), has_function_privilege('authenticated','net.http_post(text,jsonb,jsonb,jsonb,integer)','execute'), has_table_privilege('authenticated','net.http_request_queue','select');` en hetzelfde voor `anon` | Zes keer `false`. Is één `true`, dan heeft de event-trigger na 0344 opnieuw rechten uitgedeeld. Dat is een bevinding: niet doorgaan, melden. |
 | 7 | Na de eerste :00 en :30: `select * from public.uurjob_hartslag(1);` | Per job `geslaagd = 1`. |
 | 8 | **De eerste meting van aanname 1:** `select id, status_code, left(content, 120), error_msg from net._http_response order by created desc limit 4;` naast `function_edge_logs` voor dezelfde minuut | Status 200 met `"ok":true`, en in de logs geen `shutdown` vóór het antwoord. Een rollover van ~120 s past ruim in de timeout van 240 s. |

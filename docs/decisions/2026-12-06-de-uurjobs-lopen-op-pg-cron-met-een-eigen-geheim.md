@@ -1,6 +1,6 @@
 # De uurjobs lopen op `pg_cron`, met een eigen geheim, en GitHub is het reservenet — QS8-835
 
-**Datum:** 06-12-2026 · **Issue:** QS8-835 · **Migratie:** 0344 · **Status:** gebouwd, nog niet uitgerold
+**Datum:** 06-12-2026 · **Issue:** QS8-835 · **Migratie:** 0345 · **Status:** gebouwd, nog niet uitgerold
 **Besluit:** Quinten, 06-12-2026 18:25 UTC, via Orchestrator B (optie B2 + D)
 **Vervangt:** de planner uit `docs/decisions/2026-10-05-schedule-is-best-effort-en-de-hartslag-is-de-runlijst.md` §3. De hartslag van die keuze blijft, en krijgt er een frequentiegrens bij.
 
@@ -81,7 +81,7 @@ Dit draait het besluit van 19-08-2026 om (de functie vanuit GitHub aanroepen), m
 ## 5. Aannames (niet gemeten)
 
 1. **Of een Edge Function doorloopt als de client afhaakt.** Dat is niet gedocumenteerd: Supabase noemt alleen `EdgeRuntime.waitUntil`. We leunen er niet op, want de timeout (240 s) ligt boven de wandklok van het platform (📏 afgekapt na 162 en 192 s). **Eerste meting na de uitrol:** `net._http_response` (status en body) naast `function_edge_logs` (geen `shutdown` vóór het antwoord), voor de eerste cron-run van elke job.
-2. **`pg_net` deelt bij het aanzetten mogelijk rechten uit aan `anon` en `authenticated`**, via de event-trigger `extensions.grant_pg_net_access` (security-review, punt 1 en 2). 0344 trekt ze in, maar of ze er waren is niet gemeten. Of een latere `alter extension pg_net update` ze opnieuw uitdeelt, ook niet. De meting staat in de stappenlijst (`docs/DEPLOY.md` §2.10).
+2. **`pg_net` deelt bij het aanzetten mogelijk rechten uit aan `anon` en `authenticated`**, via de event-trigger `extensions.grant_pg_net_access` (security-review, punt 1 en 2). 0345 trekt ze in, maar of ze er waren is niet gemeten. Of een latere `alter extension pg_net update` ze opnieuw uitdeelt, ook niet. De meting staat in de stappenlijst (`docs/DEPLOY.md` §2.10).
 3. **Dat `SUPABASE_SERVICE_ROLE_KEY` in de functie-omgeving staat.** De kop van `rollover/index.ts` zei in 2026 dat de vergelijking met die variabele "altijd 401" gaf. Dat ging over vergelijken, niet over gebruiken. Ontbreekt hij, dan geeft de cron-aanroep `500 geen_systeemsleutel` en wordt de hartslag rood. Dat is zichtbaar, niet stil.
 4. **Dat `pg_cron` het project niet uit de pauze houdt.** Een gratis project pauzeert na inactiviteit, en dan stopt alles. Dat was al zo.
 5. **Dat de legacy anon-JWT blijft werken.** Schakelt het project de legacy-keys uit, dan weigert `verify_jwt` de Bearer en valt `pg_cron` stil. De hartslag wordt dan rood.

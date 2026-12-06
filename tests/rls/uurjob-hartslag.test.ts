@@ -4,7 +4,7 @@ import { psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
  * De uurjobs op `pg_cron`: wat er de deur uitgaat, en wat de hartslag telt — QS8-835,
- * migratie 0344.
+ * migratie 0345.
  *
  * ⚠️⚠️ **De naad is tussen `roep_uurjob_aan()` en de Edge Function.** Die functie
  *    stuurt een verzoek dat `toegangVan()` in `src/shared/aanroeper` moet
@@ -66,7 +66,7 @@ function meet(sql: string): string {
   }
 }
 
-describe.skipIf(!zonderEchtePlatform)('de uurjobs op pg_cron (0344)', () => {
+describe.skipIf(!zonderEchtePlatform)('de uurjobs op pg_cron (0345)', () => {
   const TIMEOUT = 30_000;
 
   it(

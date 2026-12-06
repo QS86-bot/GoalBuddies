@@ -1,4 +1,4 @@
--- 0344_de_uurjobs_lopen_op_pg_cron_met_een_eigen_geheim.sql — `pg_cron` roept de
+-- 0345_de_uurjobs_lopen_op_pg_cron_met_een_eigen_geheim.sql — `pg_cron` roept de
 -- rollover en de notificaties elk uur aan via `pg_net`, met een eigen cron-geheim
 -- en niet met de service-role-key, en houdt een logboek bij dat runs per venster
 -- telt (QS8-835).

@@ -674,7 +674,7 @@ describe('hoofd — de hartslag van pg_cron, QS8-835', () => {
   });
 });
 
-describe('de naad tussen het register en migratie 0344', () => {
+describe('de naad tussen het register en migratie 0345', () => {
   // ⚠️ Drie plekken dragen dezelfde lijst jobs: `PG_CRON_JOBS` hier, de
   //    `cron.schedule('uurjob-…')`-regels en de CHECK in de migratie. Loopt er één
   //    uiteen, dan telt de controle een job die niet gepland is of plant de

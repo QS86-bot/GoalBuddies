@@ -176,7 +176,7 @@ export function reservejobsUit(bestanden) {
 }
 
 /**
- * De jobs die `pg_cron` elk uur aanroept — QS8-835, migratie 0344.
+ * De jobs die `pg_cron` elk uur aanroept — QS8-835, migratie 0345.
  *
  * ⚠️ Een register, en de naad ernaast staat onder test: dezelfde namen staan in
  *    `cron.schedule('uurjob-<naam>', …)` en in de CHECK `uurjob_aanroepen_job_bekend`
@@ -556,7 +556,7 @@ export async function hoofd(leesBestanden = leesWorkflows, haal = haalRuns, nu =
     regels.push(m.regel);
   }
 
-  // ⚠️ De hartslag van `pg_cron` (QS8-835): de bron die er sinds 0344 toe doet.
+  // ⚠️ De hartslag van `pg_cron` (QS8-835): de bron die er sinds 0345 toe doet.
   //    Niet op te halen is ongemeten, nooit groen; te weinig runs is rood.
   try {
     const h = beoordeelHartslag(await hartslag(), nu);

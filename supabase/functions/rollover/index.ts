@@ -116,7 +116,7 @@ Deno.serve(metCors(async (req: Request) => {
     });
   }
 
-  // ⚠️⚠️ **Eén run tegelijk** (QS8-835, migratie 0344). `pg_cron` en het reservenet
+  // ⚠️⚠️ **Eén run tegelijk** (QS8-835, migratie 0345). `pg_cron` en het reservenet
   //    van GitHub vuren los van elkaar, en `concurrency:` in de workflow ziet de
   //    cron-runs niet. Loopt er al een run, dan antwoordt deze met `ok: true` en
   //    doet niets: de lopende run doet het werk. Geeft het slot een fout (de
@@ -231,7 +231,7 @@ const PROFIELBUDGET_MS = 100_000;
  */
 const PROFIELEN_PER_RUN = 390;
 
-/** Neemt het slot van deze job (`neem_uurjob_slot`, 0344); `true` als deze run mag. */
+/** Neemt het slot van deze job (`neem_uurjob_slot`, 0345); `true` als deze run mag. */
 async function slotVrij(sleutel: string): Promise<boolean> {
   const { data, error } = await maakClient(sleutel).rpc('neem_uurjob_slot', { p_job: 'rollover' });
   if (error) {

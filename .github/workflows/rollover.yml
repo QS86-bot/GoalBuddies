@@ -23,7 +23,7 @@ on:
     #    een paar seconden rekentijd.
     #
     # ⚠️⚠️ **Sinds QS8-835 is dit het reservenet en niet meer de planner.** Elk uur
-    #    roept `pg_cron` deze functie aan (migratie 0344, `uurjob-rollover`), met een
+    #    roept `pg_cron` deze functie aan (migratie 0345, `uurjob-rollover`), met een
     #    eigen cron-geheim. 📏 GitHub haalde op 06-12-2026 nog ~14 runs per week
     #    van de ~168, met gaten tot 26,5 uur, en de minuut maakte niet uit. Elke
     #    zes uur is genoeg om een stille `pg_cron` op te vangen, en kost bij een
