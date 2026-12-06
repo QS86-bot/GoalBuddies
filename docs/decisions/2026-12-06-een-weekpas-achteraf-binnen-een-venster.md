@@ -27,6 +27,7 @@ Voorgelegd met mock-ups door bouwsessie B6, via Orchestrator B.
 | ⚑1 | Bouwen naast de adempauze achteraf (0330), die het minpunt terugboekt? | **Bouwen.** Het scherm wijst bij een gesloten week ook op de adempauze. | Quinten |
 | ⚑2 | Wat ziet de groep tijdens het venster? | **De week telt neutraal.** De reeks blijft vlak en valt pas na het venster. | Quinten |
 | ⚑3 | Een weekbelofte (0313) op die week? | **De RPC weigert** (`weekbelofte_op_deze_week`). | Quinten |
+| ⚑2-H1 | De lopende week binnen het venster afgerond: wanneer loopt de reeks op? | **Pas als het venster dicht is**, of zodra er een pas is ingezet. Zo komt er geen opgeblazen beste reeks (06-12, 18:35 UTC). | Quinten |
 | ⚑6/7 | Waar, en een melding? | **Alleen het weekpasblok op Vandaag, met een bevestigingsdialoog.** Geen push, geen systeembericht. | Quinten |
 | 4 | Lengte van het venster | **48 uur vanaf het sluitmoment.** | Orchestrator B |
 | 5 | Vensters met terugwerkende kracht? | **Nee.** | Orchestrator B |
@@ -76,7 +77,11 @@ domeinregel 10. Na de fix blijft het 3/3 zonder badge, en ná het venster 1/3.
 
 De prijs van bevriezen: wie de lopende week binnen het venster afrondt, ziet zijn reeks pas
 oplopen als het venster dicht is (hoogstens 48 uur later), of meteen nadat hij een pas
-inzet. De rollover neemt een verlopen venster op in `geraakte_doelen`
+inzet. **Quinten heeft dat op 06-12-2026 om 18:35 UTC zo besloten (keuze a, via Orchestrator B):
+de reeks blijft vlak tot het venster dicht is.** Afgewezen: een beste reeks die blijvend
+te hoog staat, en een reeks die eerst oploopt en daarna weer daalt.
+
+De rollover neemt een verlopen venster op in `geraakte_doelen`
 en zet `herberekend_op`, zodat dezelfde run de reeks dan opnieuw rekent.
 
 📏 `tests/rls/weekpas-achteraf.test.ts` legt het naast de rollover die zelf een pas inzet:
