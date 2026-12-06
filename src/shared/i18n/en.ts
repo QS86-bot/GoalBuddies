@@ -3245,4 +3245,8 @@ export const en: Record<Sleutel, string> = {
     'You already have a share in this team goal.',
   'teamdoel.streefdatum_verstreken':
     'The target date of this team goal has passed, so you can no longer take a share in it.',
+  'nietgevonden.titel': 'Not found',
+  'nietgevonden.kop': 'This page does not exist',
+  'nietgevonden.tekst': 'The address is wrong, or the page is no longer there.',
+  'nietgevonden.naar_begin': 'Go to the start',
 };
