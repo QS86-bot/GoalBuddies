@@ -19,13 +19,14 @@ import {
   fetchIngeschovenDezeCyclus,
   fetchPuntenDezeWeek,
   fetchWeekdoelen,
+  fetchWeekpasVensters,
   type DoelStand,
   type Doelnaam,
   type Weekdoel,
 } from '@/modules/goals';
 import { useAsync, useAsyncMetTerugval } from '@/shared/ui';
 
-import { GEEN_WEEKDOELEN } from './constanten';
+import { GEEN_VENSTERS, GEEN_WEEKDOELEN } from './constanten';
 import { tijdVan } from './tijd-vorm';
 import { laadTips } from './tips';
 
@@ -267,7 +268,19 @@ function useLosseBlokken(userId: string | null, tijd: Tijd, ronde: number) {
     [userId, cyclusStart, ronde],
   );
 
-  return { badges, getuigenissen, verschijning, openstaand };
+  /**
+   * De open achteraf-vensters per doel — QS8-827.
+   *
+   * ⚠️ Eén verzoek voor alle doelen en apart falend: `fetchWeekpasVensters()` geeft bij een storing een lege Map, en
+   *    dan verdwijnt alleen het aanbod. Het herlaadt met `ronde`, dus na het inzetten is het aanbod weg.
+   */
+  const vensters = useAsyncMetTerugval(
+    userId ? () => fetchWeekpasVensters() : null,
+    GEEN_VENSTERS,
+    [userId, ronde],
+  );
+
+  return { badges, getuigenissen, verschijning, openstaand, vensters };
 }
 
 /**

@@ -12,7 +12,7 @@ import {
   KaartenLijst,
   Meldingen,
   OpenstaandBlok,
-  StandBlok,
+  VandaagStandBlok,
   TellersBlok,
   ToevoegKnoppen,
   useVandaag,
@@ -89,12 +89,7 @@ export default function Vandaag() {
 
       <OpenstaandBlok weekdoelen={v.openstaand} klok={v.klok} onKlaar={v.herlaad} />
 
-      <StandBlok
-        standen={v.standen}
-        titels={v.doeltitels}
-        afgeslotenCyclus={v.geslotenStart}
-        loading={v.loading}
-      />
+      <VandaagStandBlok v={v} onOpenDoel={(id) => router.push(`/doel/${id}`)} />
 
       <HeldBlok
         verschijning={v.verschijning ?? null}

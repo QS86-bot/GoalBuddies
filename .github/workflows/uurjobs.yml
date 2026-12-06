@@ -51,8 +51,10 @@ jobs:
       #    `scripts/` uitvoert: die krijgt het antwoord als bestand. Zo ziet code
       #    uit de repo nooit de service-role-key, net als in `rollover.yml`.
       #
-      #    Mislukt het ophalen, dan schrijft deze stap niets en zegt het script
-      #    OVERGESLAGEN voor pg_cron. Dat is ongemeten, niet groen.
+      #    Mislukt het ophalen, dan schrijft deze stap niets. Het script zegt dan
+      #    OVERGESLAGEN voor pg_cron zolang 0345 niet in `supabase/uitgerold.json`
+      #    staat, en daarna ROOD: de volgende stap zet `HARTSLAG_VERPLICHT=1`
+      #    (QS8-841). Een exitcode 0 is in een workflow groen, en groen mailt niemand.
       - name: Hartslag van pg_cron ophalen
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
@@ -60,7 +62,7 @@ jobs:
         run: |
           set -uo pipefail
           if [ -z "${SUPABASE_URL:-}" ] || [ -z "${SERVICE_ROLE_KEY:-}" ]; then
-            echo "::warning::SUPABASE_URL of SUPABASE_SERVICE_ROLE_KEY ontbreekt; de hartslag van pg_cron blijft ongemeten."
+            echo "::warning::SUPABASE_URL of SUPABASE_SERVICE_ROLE_KEY ontbreekt; de volgende stap beslist of dat ongemeten of rood is."
             exit 0
           fi
           status=$(curl -s -S -o /tmp/hartslag-ruw.json -w '%{http_code}' --max-time 30 \
@@ -73,12 +75,14 @@ jobs:
           if [ "${status}" = "200" ]; then
             mv /tmp/hartslag-ruw.json "${RUNNER_TEMP}/hartslag.json"
           else
-            echo "::warning::De hartslag van pg_cron gaf HTTP ${status}; ongemeten."
+            echo "::warning::De hartslag van pg_cron gaf HTTP ${status}; de volgende stap beslist of dat ongemeten of rood is."
           fi
 
       - name: Hebben de uurjobs gelopen?
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # QS8-841: na de uitrol van 0345 is een onleesbare hartslag rood.
+          HARTSLAG_VERPLICHT: '1'
         run: |
           if [ -f "${RUNNER_TEMP}/hartslag.json" ]; then export HARTSLAG_BESTAND="${RUNNER_TEMP}/hartslag.json"; fi
           node scripts/uurjobs-controle.mjs
