@@ -16,7 +16,7 @@ import {
   type VragenlijstInvoer,
 } from '@/modules/goals';
 import { t } from '@/shared/i18n';
-import { Body, Button, Caption, CategorieMerk, Card, Subheading } from '@/shared/ui';
+import { Body, Button, Caption, Card, Subheading } from '@/shared/ui';
 
 import { type BestaandeHeld, HeldUitslag } from './HeldUitslag';
 import { EERSTE_HELDVRAAG, FOCUS, GEVOEL, MOMENT, TIJD, VALKUIL, type Stap } from './stappen';
@@ -53,7 +53,14 @@ function heldAntwoord(keuze: Heldkeuze, bestaande: BestaandeHeld, niets: string)
   return bestaande.soort === 'held' ? t(heldTekstSleutel(bestaande.held, 'naam')) : niets;
 }
 
-/** "Dit heb je me verteld": elke regel is een knop naar zijn eigen vraag. */
+/**
+ * "Dit heb je me verteld": elke regel is een knop naar zijn eigen vraag.
+ *
+ * ⚠️ Een antwoord staat hier één keer, als de knop van zijn regel (QS8-828). Er stond
+ *    onder de focusregel ook een rij `CategorieMerk`-chips met dezelfde gebieden; die is
+ *    weg, want de knop is de route terug naar de vraag en de chip zei niets nieuws.
+ *    `tests/render/vragenlijst-samenvatting.test.ts` toetst dat.
+ */
 export function Samenvatting({ invoer, keuze, bestaandeHeld: bestaande, onKiesHeld, onWijzig }: Props) {
   const gebieden = (invoer.focus_areas ?? []) as Categorie[];
   const valkuilen = (invoer.what_breaks_it ?? []) as Valkuil[];
@@ -75,11 +82,6 @@ export function Samenvatting({ invoer, keuze, bestaandeHeld: bestaande, onKiesHe
 
       <Regel vraag={t('vragenlijst.focus.vraag')} onWijzig={() => onWijzig(FOCUS)}
         antwoord={gebieden.length === 0 ? niets : gebieden.map((g) => categorieLabels()[g]).join(' · ')} />
-      {gebieden.length === 0 ? null : (
-        <View style={stijlen.gebieden}>
-          {gebieden.map((g) => <CategorieMerk key={g} categorie={g} label={categorieLabels()[g]} />)}
-        </View>
-      )}
       <Regel vraag={t('vragenlijst.tijd.vraag')} onWijzig={() => onWijzig(TIJD)}
         antwoord={minuten === null ? niets : minutenLabels()[minuten]} />
       <Regel vraag={t('vragenlijst.moment.vraag')} onWijzig={() => onWijzig(MOMENT)}

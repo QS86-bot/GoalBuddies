@@ -1,0 +1,39 @@
+# Supabase CLI — alleen wat de deploy van de Edge Functions nodig heeft (QS8-831).
+#
+# ⚠️ Dit bestand stuurt `npx supabase functions deploy`. De lokale stack van dit
+#    project gebruikt het niet: `npm run rls:stack` start zelf Postgres en
+#    PostgREST (`scripts/lokale-stack.sh`), zonder `supabase start`.
+#
+# ⚠️⚠️ **`verify_jwt = true` op elke functie, en dat is een grendel en geen
+#    standaardwaarde.** `rollover`, `notificaties` en `koppelen` lezen de rol uit
+#    het token met `rolUit()`, zonder de handtekening te controleren: dat doet het
+#    platform, maar alleen als `verify_jwt` aan staat. Staat hij uit, dan draait
+#    een zelfgemaakt, ongetekend token met `"role":"service_role"` de rollover
+#    (minpunten, straffen) of de koppelpas (vreemden in een groep). `doelcoach`
+#    vraagt de gebruiker op met `auth.getUser()`, maar ook die hoort geen
+#    ongetekend verzoek te zien.
+#
+#    `npm run edge:gedeployd:controle` meet per functie wat er op productie staat
+#    en wordt rood zodra dat geen `true` is, of zodra hier een functie ontbreekt.
+#    Zet hier nooit `false` zonder een besluit; de reden staat in
+#    `docs/ENGINEER-REVIEW.md` (de rij van 28-08 over `verify_jwt`).
+#
+# ⚠️⚠️ **Draai nooit `supabase config push`.** Dit bestand noemt alleen de
+#    functies. Voor alles wat er niet in staat neemt de CLI zijn eigen
+#    standaard aan, zoals `[auth] site_url` op localhost en een kortere minimale
+#    wachtwoordlengte. Een `config push` zet die standaarden op productie
+#    (security-review QS8-831, M2).
+
+project_id = "goalbuddies"
+
+[functions.rollover]
+verify_jwt = true
+
+[functions.notificaties]
+verify_jwt = true
+
+[functions.doelcoach]
+verify_jwt = true
+
+[functions.koppelen]
+verify_jwt = true

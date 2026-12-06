@@ -526,3 +526,73 @@ export function opruimbesluit(lijst: Opruimlijst): {
   }
   return { verwijder: [...lijst.kandidaten.values()], onderbroken: false };
 }
+
+/**
+ * De stand van het VAPID-sleutelpaar in de omgeving van de functie — QS8-124.
+ *
+ * - `ontbreekt`: een van de drie waarden is leeg. Web push staat dan uit.
+ * - `onbruikbaar`: ze staan er, maar een melding zou er niet mee aankomen.
+ * - `aan`: de handtekening die de verzendkant zet, klopt met de publieke sleutel.
+ *
+ * ⚠️ **`aan` gaat alleen over de functiekant** (security-review, 06-12-2026). De
+ *    browser abonneert met de publieke sleutel uit de wébbundel, en die komt uit
+ *    de GitHub-secret `EXPO_PUBLIC_VAPID_PUBLIC_KEY` en niet uit Supabase. Wijkt
+ *    die af, dan zegt de run `aan` en weigert elke pushdienst met 403.
+ */
+export type Vapidstaat = 'aan' | 'ontbreekt' | 'onbruikbaar';
+
+/** Een vast adres voor de `aud` van de proefhandtekening; er gaat geen verzoek heen. */
+const PROEF_ENDPOINT = 'https://fcm.googleapis.com/fcm/send/vapid-proef';
+
+/**
+ * Hoort het paar bij elkaar, en kan de verzendkant ermee ondertekenen?
+ *
+ * ⚠️⚠️ **Gemeten in Deno 2.1.4, de runtime van productie (QS8-690, 06-12-2026):
+ *    een `d` die niet bij `x`/`y` hoort wordt níet geweigerd.** `importKey()` en
+ *    `sign()` slagen allebei, en de fout blijkt pas als een 403 van de
+ *    pushdienst, in een run met echte abonnementen. Node weigert zo'n sleutel
+ *    wel, en daarom is `npm run vapid:controle` (Node, op de machine van de
+ *    eigenaar) hier geen vervanging voor: die toetst `.env` en niet wat er in de
+ *    secrets staat.
+ *
+ * ⚠️ **De proef loopt door `vapidAuthorization()` zelf en verifieert daarna de
+ *    handtekening met alleen de publieke sleutel.** Dat is de enige toets die in
+ *    beide runtimes hetzelfde zegt: een handtekening met de verkeerde `d` klopt
+ *    nooit met `k`. Geen eigen ondertekening ernaast, want dan toetst dit iets
+ *    anders dan wat de pushdienst krijgt.
+ *
+ * ⚠️ Geeft nooit een sleutel of een melding van WebCrypto terug: de uitkomst
+ *    staat in het publieke runlog van `notificaties.yml`.
+ */
+export async function vapidStaat(sleutels: VapidSleutels | null, nu: Date): Promise<Vapidstaat> {
+  if (sleutels === null) return 'ontbreekt';
+  try {
+    const { Authorization } = await vapidAuthorization({
+      endpoint: PROEF_ENDPOINT,
+      publiekeSleutel: sleutels.publiek,
+      priveSleutel: sleutels.prive,
+      subject: sleutels.subject,
+      nu,
+    });
+    const jwt = /^vapid t=([^,]+), k=/.exec(Authorization)?.[1] ?? '';
+    const punt = jwt.lastIndexOf('.');
+    const publiek = await crypto.subtle.importKey(
+      'raw',
+      vanBase64url(sleutels.publiek) as BufferSource,
+      { name: 'ECDSA', namedCurve: 'P-256' },
+      false,
+      ['verify'],
+    );
+    const klopt = await crypto.subtle.verify(
+      { name: 'ECDSA', hash: 'SHA-256' },
+      publiek,
+      vanBase64url(jwt.slice(punt + 1)) as BufferSource,
+      new TextEncoder().encode(jwt.slice(0, punt)) as BufferSource,
+    );
+    return klopt ? 'aan' : 'onbruikbaar';
+  } catch {
+    // Een sleutel die niet te lezen is, een subject dat geen adres is, een
+    // publieke sleutel die geen punt is: voor de pushdienst allemaal hetzelfde.
+    return 'onbruikbaar';
+  }
+}

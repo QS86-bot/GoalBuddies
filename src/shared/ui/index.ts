@@ -13,7 +13,7 @@
 
 export { AsyncView } from './AsyncView';
 export { laad, terugvalZetters, useAsync, useAsyncMetTerugval } from './useAsync';
-export { useBladerlijst } from './useBladerlijst';
+export { useBladerlijst, type Bladzijde } from './useBladerlijst';
 export { bindVertrekwacht, vertrekstap } from './vertrekwacht';
 export type { Terugknop, Venster, Vertrekstap, Vertrekwacht, VertrekGebeurtenis } from './vertrekwacht';
 export { useVertrekwacht } from './useVertrekwacht';
@@ -58,7 +58,7 @@ export { Meldpaneel, type MeldpaneelProps } from './Meldpaneel';
 export { MemberRow } from './MemberRow';
 export { MilestoneProgress } from './MilestoneProgress';
 export { RisicoBadge } from './RisicoBadge';
-export { Taakbalk } from './Taakbalk';
+export { Taakbalk, useTaakbalkVorm } from './Taakbalk';
 export { useMeldingWacht, zetMeldingWacht } from './meldingstip';
 export {
   actiefTabblad,
@@ -67,7 +67,7 @@ export {
   toontTaakbalk,
   ZONDER_TAAKBALK,
 } from './tabbladen';
-export type { Tabblad } from './tabbladen';
+export type { Tabblad, Taakbalkvorm } from './tabbladen';
 export { TabFout } from './TabFout';
 export { RootVangnet } from './RootVangnet';
 export { useGehydrateerd } from './useGehydrateerd';
@@ -76,6 +76,7 @@ export { Paginakop, Streep as Voortgangsstreep, type Paginameldingen } from './P
 export { alsVoortgang, type Voortgang } from './paginakop-vorm';
 export { StreakCounter } from './StreakCounter';
 export { Weekpas } from './Weekpas';
+export type { WeekpasAanbod } from './WeekpasAchteraf';
 export { Weekplanblok, type WeekplanRegel } from './Weekplanblok';
 export { Viering } from './Viering';
 export { TaalKeuze } from './TaalKeuze';
@@ -147,9 +148,11 @@ export {
   puntenUitleg,
   weekpasUitleg,
   weekpasLabel,
+  weekpasAanbod,
   weekpasReddeDezeCyclus,
   weekpasVoortgang,
   type Achieved,
+  type AchterafVenster,
   type RangeState,
   type Tone,
   type Viewer,
