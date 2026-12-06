@@ -166,7 +166,13 @@ export async function zetMeldingenAan(sleutel: string | undefined): Promise<Aanz
   //    per browser en is hier niet gemeten. Valt hij weg, dan zegt iOS nee zonder
   //    dat de gebruiker een prompt zag, en dit scherm toont dan "geweigerd".
   //    Wie hier iets vóór zet dat wacht, haalt die fout terug.
-  const toestemming = await Notification.requestPermission();
+  let toestemming: NotificationPermission;
+  try {
+    toestemming = await Notification.requestPermission();
+  } catch {
+    // Zonder dit bleef de knop eeuwig laden: `zetAan()` vangt niets op.
+    return { ok: false, reden: 'mislukt' };
+  }
   if (toestemming !== 'granted') return { ok: false, reden: 'geweigerd' };
 
   const registratie = await registreerWorker();
@@ -184,6 +190,34 @@ export async function zetMeldingenAan(sleutel: string | undefined): Promise<Aanz
     return { ok: true };
   } catch {
     return { ok: false, reden: 'mislukt' };
+  }
+}
+
+/**
+ * De stand voor het scherm, met `aan` alleen als er ook een abonnement is.
+ *
+ * ⚠️⚠️ **`Notification.permission` alleen is niet genoeg** (security-review,
+ *    QS8-117). Sinds de toestemming vóór het registreren gevraagd wordt, kan ze
+ *    op `granted` staan zonder abonnement: als `/sw.js` niet te registreren was.
+ *    Na een herlaad zei het scherm dan "aan", toonde het alleen "uitzetten", en
+ *    kwam er nooit een melding. Dat is de leugen van QS8-377. Nu valt zo'n stand
+ *    terug op `uit`, en dan staat de knop er weer. Een tweede klik vraagt niets
+ *    opnieuw (de toestemming is er al) en probeert alleen de worker opnieuw.
+ *
+ *    Leest alleen: `getRegistration()` en niet `register()`, want dit draait bij
+ *    het openen van het scherm en niet uit een klik.
+ */
+export async function standMetAbonnement(stand: Meldingenstand): Promise<Meldingenstand> {
+  if (stand !== 'aan') return stand;
+  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return 'uit';
+  try {
+    const registratie = await navigator.serviceWorker.getRegistration(SERVICE_WORKER_PAD);
+    const abonnement = await registratie?.pushManager.getSubscription();
+    return abonnement === undefined || abonnement === null ? 'uit' : 'aan';
+  } catch {
+    // Niet te lezen: laat de knop staan. Een overbodige "aanzetten" kost een klik,
+    // een onterechte "aan" kost alle meldingen.
+    return 'uit';
   }
 }
 
