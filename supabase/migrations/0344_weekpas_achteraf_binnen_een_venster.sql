@@ -99,7 +99,7 @@ create table if not exists public.weekpas_vensters (
   -- Gezet door de rollover zodra het venster verlopen is en de reeks opnieuw gerekend.
   herberekend_op    timestamptz,
   created_at        timestamptz not null default now(),
-  constraint weekpas_vensters_pkey primary key (goal_id, cycle_start_date)
+  primary key (goal_id, cycle_start_date)
 );
 
 create index if not exists weekpas_vensters_user_idx

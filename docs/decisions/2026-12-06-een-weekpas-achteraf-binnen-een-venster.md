@@ -16,7 +16,7 @@ pas na het rolloveruur binnenkomt (bijvoorbeeld door een late goedkeuring van ee
 week en `verdien_weekpassen()`) redde de gemiste week tot nu toe niet meer.
 
 Het voorstel zelf staat niet op `main`. Het staat op de tak
-`claude/habithuddle-app-ontleding` als `docs/research/voorstel-bescherming-bij-een-gemiste-week.md`.
+`claude/habithuddle-app-ontleding`, als `voorstel-bescherming-bij-een-gemiste-week.md` in `docs/research/`.
 
 ## Besluiten (06-12-2026)
 
