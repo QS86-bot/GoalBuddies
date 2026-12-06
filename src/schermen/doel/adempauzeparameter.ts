@@ -1,4 +1,4 @@
-import { isGeldigeIsoDatum } from '@/shared/time';
+import { isGeldigeIsoDatum, localDateIn, userCycleOn, type UserClock } from '@/shared/time';
 
 /**
  * De routeparameter waarmee het weekpasaanbod op Vandaag het adempauzeformulier van een doel opent — QS8-849.
@@ -12,8 +12,10 @@ import { isGeldigeIsoDatum } from '@/shared/time';
  *    (domeinregel 5): de gebruiker ziet de week in de afronding en drukt zelf op inplannen. De database toetst de week
  *    daarna net zo streng als een ingetypte (`plan_adempauze`, 0048 en 0330).
  *
- * ⚠️ Alleen een bestaande kalenderdatum telt (`isGeldigeIsoDatum`). Een lijst, een lege waarde of iets anders opent het
- *    formulier niet: dan is het scherm zoals zonder parameter, en dat is het veilige geval.
+ * ⚠️ Alleen een bestaande kalenderdatum in een week die **al gesloten** is telt. Een lijst, een lege waarde, een
+ *    ongeldige datum, of een datum in de lopende of een latere week opent het formulier niet: dan is het scherm zoals
+ *    zonder parameter, en dat is het veilige geval. Die laatste grens is de security-review van QS8-849: anders kan
+ *    een link van een ander het formulier vooraf invullen op precies de week waar deze reparatie voor bestaat.
  */
 export const ADEMPAUZE_PARAM = 'adempauze';
 
@@ -22,8 +24,20 @@ export function doelMetAdempauze(goalId: string, week: string): string {
   return `/doel/${encodeURIComponent(goalId)}?${ADEMPAUZE_PARAM}=${encodeURIComponent(week)}`;
 }
 
-/** De week uit de route, of `null` als er geen bruikbare week in staat. */
-export function adempauzeWeekUit(waarde: string | readonly string[] | undefined): string | null {
-  if (typeof waarde !== 'string' || !isGeldigeIsoDatum(waarde)) return null;
+/**
+ * De week uit de route, of `null` als er geen bruikbare week in staat: geen geldige datum, nog geen klok, of een week
+ * die niet vóór de lopende cyclus van de gebruiker ligt. De weekgrens komt uit `shared/time` (correctheidsregel 7).
+ */
+export function adempauzeWeekUit(
+  waarde: string | readonly string[] | undefined,
+  klok: UserClock | null,
+  nu: Date,
+): string | null {
+  if (typeof waarde !== 'string' || !isGeldigeIsoDatum(waarde) || klok === null) return null;
+
+  const gevraagd = userCycleOn(klok, waarde);
+  const lopend = userCycleOn(klok, localDateIn(klok.tz, nu));
+  if (gevraagd === null || lopend === null || gevraagd.startDate >= lopend.startDate) return null;
+
   return waarde.trim();
 }

@@ -192,4 +192,20 @@ describe('van "Adempauze achteraf instellen" tot plan_adempauze', () => {
 
     expect(veldwaarden()).toEqual([]);
   });
+
+  // De security-review van QS8-849: een link van een ander mag het formulier niet invullen op de week die loopt.
+  for (const geval of [
+    { naam: 'maandag', weekStartDay: 1, lopend: '2026-12-07', toekomst: '2026-12-14' },
+    { naam: 'zondag', weekStartDay: 0, lopend: '2026-12-06', toekomst: '2026-12-13' },
+  ]) {
+    it(`een week die nog loopt of nog komt, opent het formulier niet — week-start ${geval.naam}`, async () => {
+      mocks.weekStartDay = geval.weekStartDay;
+
+      for (const week of [geval.lopend, geval.toekomst]) {
+        await doelscherm({ id: 'g-1', adempauze: week });
+        expect(veldwaarden()).toEqual([]);
+        ruimAllesOp();
+      }
+    });
+  }
 });

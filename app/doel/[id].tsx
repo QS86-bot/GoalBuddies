@@ -179,9 +179,6 @@ export default function DoelDetail() {
   useVolgTaal();
   const params = useLocalSearchParams<{ id: string; [ADEMPAUZE_PARAM]?: string }>();
   const id = params.id;
-  // ⚠️ QS8-849: het weekpasaanbod op Vandaag stuurt de gemiste week mee. Dan staat het adempauzeformulier bovenaan,
-  //    al ingevuld voor díé week; zonder week is het scherm zoals altijd. Zie `src/schermen/doel/adempauzeparameter.ts`.
-  const adempauzeWeek = adempauzeWeekUit(params[ADEMPAUZE_PARAM]);
   const router = useRouter();
   const { userId } = useSession();
   const { profiel } = useProfiel();
@@ -241,6 +238,10 @@ export default function DoelDetail() {
   const herlaad = useCallback(() => setRonde((n) => n + 1), []);
   const vandaag = profiel ? localDateIn(profiel.tz, now()) : null;
   const klok = profiel ? userClock(profiel) : null;
+  // ⚠️ QS8-849: het weekpasaanbod op Vandaag stuurt de gemiste week mee. Dan staat het adempauzeformulier bovenaan,
+  //    al ingevuld voor díé week; zonder (gesloten) week is het scherm zoals altijd. Zie
+  //    `src/schermen/doel/adempauzeparameter.ts`.
+  const adempauzeWeek = adempauzeWeekUit(params[ADEMPAUZE_PARAM], klok, now());
   const adempauze = {
     klok,
     userId,
