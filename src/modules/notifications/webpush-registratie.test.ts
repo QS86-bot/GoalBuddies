@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   abonnementNaarToken,
   meldingenstand,
+  zetMeldingenAan,
   zetMeldingenUit,
   type Pushomgeving,
   type Webabonnement,
@@ -221,5 +222,77 @@ describe('zetMeldingenUit', () => {
     });
 
     expect(await zetMeldingenUit(() => Promise.resolve())).toEqual({ ok: true });
+  });
+});
+
+/**
+ * QS8-117 — de toestemming wordt gevraagd vóórdat er iets anders gewacht wordt.
+ *
+ * ⚠️ **De belofte: `requestPermission()` is de eerste `await` na de klik.** Safari
+ *    op iOS en Firefox vragen dat de aanroep binnen de gebruikersklik valt, en
+ *    het registreren van de worker haalt eerst `/sw.js` op. Daarom hangt het
+ *    registreren hier eeuwig: als de toestemming toch gevraagd wordt, wachtte
+ *    hij er niet op.
+ *
+ * ⚠️ IJking (06-12-2026): de oude volgorde teruggezet (eerst registreren) →
+ *    alle drie de toetsen die over de volgorde gaan rood ("vraagt toestemming
+ *    vóór", "registreert niets na een weigering", "abonneert na toestemming").
+ */
+describe('zetMeldingenAan — de volgorde binnen de klik (QS8-117)', () => {
+  const SLEUTEL = 'BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4';
+
+  function nepBrowser(antwoord: NotificationPermission, registratie: Promise<unknown>) {
+    const volgorde: string[] = [];
+    vi.stubGlobal('navigator', {
+      serviceWorker: {
+        register: () => {
+          volgorde.push('registreren');
+          return registratie;
+        },
+      },
+    });
+    vi.stubGlobal('window', { PushManager: {}, Notification: {} });
+    vi.stubGlobal('Notification', {
+      permission: 'default',
+      requestPermission: () => {
+        volgorde.push('toestemming');
+        return Promise.resolve(antwoord);
+      },
+    });
+    return volgorde;
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('vraagt toestemming vóór het registreren van de worker', async () => {
+    const volgorde = nepBrowser('denied', new Promise(() => undefined));
+    void zetMeldingenAan(SLEUTEL);
+    await Promise.resolve();
+
+    expect(volgorde[0]).toBe('toestemming');
+  });
+
+  it('registreert niets na een weigering', async () => {
+    const volgorde = nepBrowser('denied', new Promise(() => undefined));
+
+    expect(await zetMeldingenAan(SLEUTEL)).toEqual({ ok: false, reden: 'geweigerd' });
+    expect(volgorde).toEqual(['toestemming']);
+  });
+
+  it('abonneert na toestemming, met de sleutel als applicationServerKey', async () => {
+    const abonneer = vi.fn((opties: PushSubscriptionOptionsInit) => Promise.resolve(opties));
+    const volgorde = nepBrowser('granted', Promise.resolve({ pushManager: { subscribe: abonneer } }));
+
+    expect(await zetMeldingenAan(SLEUTEL)).toEqual({ ok: true });
+    expect(volgorde).toEqual(['toestemming', 'registreren']);
+    expect(abonneer).toHaveBeenCalledWith(expect.objectContaining({ userVisibleOnly: true }));
+  });
+
+  it('zegt mislukt als de worker niet te registreren is, ook na toestemming', async () => {
+    nepBrowser('granted', Promise.reject(new Error('sw.js als HTML')));
+
+    expect(await zetMeldingenAan(SLEUTEL)).toEqual({ ok: false, reden: 'mislukt' });
   });
 });

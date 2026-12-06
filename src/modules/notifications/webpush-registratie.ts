@@ -158,11 +158,19 @@ export async function zetMeldingenAan(sleutel: string | undefined): Promise<Aanz
   //    `undefined` doorlaten tot in `vanBase64url`.
   if (sleutel === undefined || sleutel.trim() === '') return { ok: false, reden: 'geen-sleutel' };
 
-  const registratie = await registreerWorker();
-  if (registratie === null) return { ok: false, reden: 'mislukt' };
-
+  // ⚠️⚠️ **Toestemming vragen is de eerste `await` in de klik, en het registreren
+  //    komt erna** (QS8-117). Safari op iOS en Firefox willen
+  //    `requestPermission()` binnen de gebruikersklik. Stond het registreren
+  //    ervoor, dan moest de browser eerst `/sw.js` ophalen, bij een eerste klik
+  //    over een mobiele verbinding. Hoelang de klik daarna nog geldt, verschilt
+  //    per browser en is hier niet gemeten. Valt hij weg, dan zegt iOS nee zonder
+  //    dat de gebruiker een prompt zag, en dit scherm toont dan "geweigerd".
+  //    Wie hier iets vóór zet dat wacht, haalt die fout terug.
   const toestemming = await Notification.requestPermission();
   if (toestemming !== 'granted') return { ok: false, reden: 'geweigerd' };
+
+  const registratie = await registreerWorker();
+  if (registratie === null) return { ok: false, reden: 'mislukt' };
 
   try {
     await registratie.pushManager.subscribe({
