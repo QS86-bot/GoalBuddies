@@ -12,12 +12,18 @@
  *    controle wel maar draait hij niet mee. Daarom leest `controlesUit()` de
  *    scripts, en toetst deze suite dat hij een nieuwe zelf oppikt.
  */
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
 import {
   beoordeel,
+  beoordeelStap,
   controlesUit,
   draai,
+  geenBrowser,
   HEEFT_DATABASE_NODIG,
   meldUitslag,
   STAPPEN,
@@ -193,11 +199,12 @@ describe('beoordeel — geweigerd is niet hetzelfde als geen database', () => {
 });
 
 describe('de opstelling zelf', () => {
-  it('draait de twee suites én de basis', () => {
+  it('draait de suites én de basis', () => {
     expect(STAPPEN.map((s: { commando: string }) => s.commando)).toEqual([
       'typecheck',
       'lint',
       'test',
+      'test:browser',
       'rls:lokaal',
     ]);
   });
@@ -369,4 +376,159 @@ describe('meldUitslag', () => {
     expect(uit).toContain('hebben niets gemeten');
     expect(uit).not.toContain('controle(s) zonder database');
   });
+});
+
+/**
+ * De browserstap — QS8-809.
+ *
+ * ⚠️ **Drie uitkomsten, en de gevaarlijke is de middelste.** Zonder Chromium
+ *    heeft de stap niets gemeten. Dat is geen groen (dan meldt de poort de
+ *    spatiebalktest van QS8-804 als bewezen op een machine waar hij nooit
+ *    draaide) en geen rood (dan wordt de poort rood op elke laptop zonder
+ *    `npx playwright install`, en leer je hem negeren).
+ *
+ * ⚠️ De voorbeelden zijn ingekort uit echte uitvoer van `npm run test:browser`,
+ *    6-12-2026: met `PLAYWRIGHT_BROWSERS_PATH` naar een lege map, met
+ *    `node_modules/playwright` weg en een lege `NODE_PATH`, en met de rooktest
+ *    gebroken (`press('a')`).
+ */
+describe('de browserstap', () => {
+  const geenChromium = [
+    ' FAIL  |browser| tests/browser/rook.test.ts > de browserbaan',
+    "Error: browserType.launch: Executable doesn't exist at /leeg/chromium_headless_shell-1243/chrome-headless-shell",
+    ' FAIL  |browser| tests/browser/spatiebalk.test.ts > spatiebalk in een echte browser (QS8-804)',
+    "Error: browserType.launch: Executable doesn't exist at /leeg/chromium_headless_shell-1243/chrome-headless-shell",
+    '      Tests  15 skipped (15)',
+  ].join('\n');
+
+  const geenPlaywright = [
+    ' FAIL  |browser| tests/browser/rook.test.ts [ tests/browser/rook.test.ts ]',
+    'Error: BROWSER_TEST=1 maar `playwright` is niet te laden',
+    "Caused by: Error: Cannot find module 'playwright'",
+    ' Test Files  2 failed (2)',
+    '      Tests  no tests',
+  ].join('\n');
+
+  const rodeTest = [
+    ' FAIL  |browser| tests/browser/rook.test.ts > de browserbaan > een spatie op een gefocuste knop is in Chromium een klik',
+    'AssertionError: expected +0 to be 1 // Object.is equality',
+    '      Tests  1 failed | 14 passed (15)',
+  ].join('\n');
+
+  const browserstap = (code: number, uitvoer: string) =>
+    beoordeel({ code, uitvoer, heeftDatabaseNodig: false, heeftBrowserNodig: true, soort: 'suite' });
+
+  it('staat in de poort, als suite die een browser nodig heeft', () => {
+    const stap = STAPPEN.find((s: { commando: string }) => s.commando === 'test:browser');
+    expect(stap).toMatchObject({ naam: 'browser', soort: 'suite', browser: true });
+  });
+
+  it('is groen als de tests slagen', () => {
+    expect(browserstap(0, ' Test Files  2 passed (2)\n      Tests  15 passed (15)')).toBe('groen');
+  });
+
+  it('is ongemeten zonder Chromium, met die reden', () => {
+    expect(browserstap(1, geenChromium)).toBe('ongemeten');
+    expect(geenBrowser(geenChromium)).toContain("Executable doesn't exist");
+  });
+
+  it('is ongemeten als playwright niet te laden is, met die reden', () => {
+    expect(browserstap(1, geenPlaywright)).toBe('ongemeten');
+    expect(geenBrowser(geenPlaywright)).toContain('niet te laden');
+  });
+
+  it('herkent de melding ook in gekleurde uitvoer, zoals in CI', () => {
+    // 📏 Zo stond het in de CI-log van 06-12-2026: vitest kleurt daar ook
+    //    zonder terminal, en de regel begint dan niet met `Error:`.
+    const gekleurd = [
+      '\x1b[41m\x1b[1m FAIL \x1b[22m\x1b[49m browser tests/browser/rook.test.ts > de browserbaan',
+      "\x1b[31m\x1b[1mError\x1b[22m: browserType.launch: Executable doesn't exist at /tmp/x/chrome-headless-shell",
+    ].join('\n');
+    expect(browserstap(1, gekleurd)).toBe('ongemeten');
+    const rood = '\x1b[31m\x1b[1mAssertionError\x1b[22m: expected +0 to be 1';
+    expect(browserstap(1, `${gekleurd}\n${rood}`)).toBe('rood');
+  });
+
+  it('is rood als een test faalt', () => {
+    expect(browserstap(1, rodeTest)).toBe('rood');
+    expect(geenBrowser(rodeTest)).toBeNull();
+  });
+
+  it('is rood als de browser er is maar niet start', () => {
+    // ⚠️ Er ís een browser; hij valt om een andere reden om. Dat is een echte
+    //    fout en geen ontbrekende machine-eigenschap.
+    const kapot = [
+      ' FAIL  |browser| tests/browser/rook.test.ts > de browserbaan',
+      'Error: browserType.launch: Target page, context or browser has been closed',
+      'error while loading shared libraries: libnss3.so',
+    ].join('\n');
+    expect(browserstap(1, kapot)).toBe('rood');
+  });
+
+  it('is rood als een falende test de melding alleen citeert', () => {
+    // ⚠️ De les van OVERGESLAGEN: een patroon dat de melding vindt, vindt ook een
+    //    citaat ervan. Daarom moet élke foutregel een geen-browserregel zijn.
+    const citaat = `${rodeTest}\n${geenChromium}`;
+    expect(browserstap(1, citaat)).toBe('rood');
+  });
+
+  it('is rood als de run faalt zonder foutregel', () => {
+    expect(browserstap(1, ' Test Files  1 failed (1)')).toBe('rood');
+  });
+
+  it('kent de geen-browserregel alleen toe aan de browserstap', () => {
+    // De gewone unit-suite met dezelfde uitvoer is rood: daar hoort geen browser.
+    expect(beoordeel({ code: 1, uitvoer: geenChromium, heeftDatabaseNodig: false, soort: 'suite' })).toBe(
+      'rood',
+    );
+  });
+
+  it('noemt de reden in de uitslag', () => {
+    let uit = '';
+    const o = process.stdout.write.bind(process.stdout);
+    const e = process.stderr.write.bind(process.stderr);
+    process.stdout.write = ((m: string) => ((uit += m), true)) as typeof process.stdout.write;
+    process.stderr.write = ((m: string) => ((uit += m), true)) as typeof process.stderr.write;
+    try {
+      meldUitslag(
+        [{ naam: 'browser', oordeel: 'ongemeten', uitvoer: geenChromium, reden: geenBrowser(geenChromium) }],
+        1,
+      );
+    } finally {
+      process.stdout.write = o;
+      process.stderr.write = e;
+    }
+    expect(uit).toContain("browser: geen Chromium op deze machine (`Executable doesn't exist`)");
+  });
+
+  /**
+   * ⚠️ **De naad: de échte uitvoer van `npm run test:browser` zonder browser.**
+   *    De voorbeelden hierboven zijn ingekort met de hand; wijzigt vitest of
+   *    Playwright zijn melding, dan blijven die groen en is de poort rood op
+   *    elke machine zonder Chromium. Deze test draait de stap zelf, met
+   *    `PLAYWRIGHT_BROWSERS_PATH` naar een lege map. In de push-CI is dat ook de
+   *    werkelijkheid: `playwright` staat er, de browser niet.
+   */
+  it('deelt de echte uitvoer zonder browser in als ongemeten', () => {
+    const leeg = mkdtempSync(join(tmpdir(), 'geen-browser-'));
+    const was = process.env.PLAYWRIGHT_BROWSERS_PATH;
+    process.env.PLAYWRIGHT_BROWSERS_PATH = leeg;
+    try {
+      // De stap zoals de poort hem draait, niet een nagebouwde kopie.
+      const stap = STAPPEN.find((s: { naam: string }) => s.naam === 'browser');
+      if (!stap) throw new Error('de browserstap staat niet in STAPPEN');
+      const { code, uitvoer } = draai(stap.commando);
+      // De uitvoer gaat mee als melding: valt deze test om, dan is de vraag
+      // altijd wélke regel de indeling deed omslaan, en die staat alleen hier.
+      expect(code, uitvoer).not.toBe(0);
+      expect(beoordeelStap(stap, { code, uitvoer }), uitvoer).toEqual({
+        oordeel: 'ongemeten',
+        reden: "geen Chromium op deze machine (`Executable doesn't exist`)",
+      });
+    } finally {
+      if (was === undefined) delete process.env.PLAYWRIGHT_BROWSERS_PATH;
+      else process.env.PLAYWRIGHT_BROWSERS_PATH = was;
+      rmSync(leeg, { recursive: true, force: true });
+    }
+  }, 120_000);
 });

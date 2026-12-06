@@ -125,7 +125,7 @@ export const NAGEKEKEN = {
       'in de bundel staat is Expo\'s eigen implementatie (`expo-modules-core/src/uuid/`). ' +
       '📏 Op 05-11-2026 (QS8-669) zegt npm dat de reparatie niet meer brekend is (`fixAvailable: true`); ' +
       'ernst en nummer zijn gelijk gebleven. Bundelmeting opnieuw gedaan: **nul** treffers op ' +
-      '`stringify.unsafe`. Niet gerepareerd: dezelfde `npm audit fix` als bij `node-forge` hieronder.',
+      '`stringify.unsafe`. Niet gerepareerd: QS8-669 raakte de lockfile niet.',
   },
   '@xmldom/xmldom': {
     ernst: 'high',
@@ -210,52 +210,6 @@ export const NAGEKEKEN = {
       'dat bereik van 5.0.9 naar 5.0.12. Bewust niet in QS8-625 gedaan — dat issue raakt de ' +
       'lockfile niet — en de controle meldt het zodra de reparatie verandert of de rij wegvalt.',
   },
-  'node-forge': {
-    ernst: 'high',
-    advisories: [
-      1240912, 1244014, 1244015, 1244016, 1244017, 1244018, 1244019, 1244020, 1244021, 1244022,
-      1244023, 1244024, 1245925, 1245926, 1245927, 1245928, 1245929, 1246031, 1246032, 1246033,
-      1246034,
-    ],
-    reparatie: 'gratis',
-    in_bundel: false,
-    marker: 'Too few bytes to read ASN.1',
-    reden:
-      'Nieuw op 05-10-2026 (QS8-625): RSA PKCS#1 v1.5-handtekeningverificatie accepteert extra ' +
-      'geneste DigestAlgorithm-elementen. 📏 `npm ls` zet hem onder `expo > @expo/cli` en ' +
-      '`@expo/code-signing-certificates` — het ondertekenen van updates door de CLI. Zelfde verse ' +
-      'bouw: **nul** treffers op de foutmelding uit `node-forge/lib/asn1.js`. ⚠️ Dit is de enige ' +
-      'van de drie die over vertrouwen gaat en niet over beschikbaarheid: hij telt zodra de app of ' +
-      'een edge-functie een handtekening verifieert met deze bibliotheek. 📏 Vandaag doet niets ' +
-      'in `src/`, `app/` of `supabase/functions/` dat — geen import van `node-forge`. ' +
-      '📏 **Opnieuw nagekeken op 05-11-2026 (QS8-669):** elf advisories erbij (1244014–1244024: ' +
-      'ASN.1, PEM, TLS-record, AES-GCM-tag, PKCS#12, `verifyCertificateChain`, `forge.http`), ' +
-      'allemaal `<=1.4.0`. Zelfde pakket en zelfde route (`@expo/cli` en ' +
-      '`@expo/code-signing-certificates`); verse `npm run build` met dummy-EXPO_PUBLIC-waarden: ' +
-      '**nul** treffers op de marker, met `supabase` als controlegrep (positief). ' +
-      '⚠️ **`reparatie: gratis` is binnen het bereik waar, maar niet klein**: 📏 ' +
-      '`npm audit fix --omit=dev --dry-run` doet 127 toevoegingen, 37 verwijderingen en 64 ' +
-      'wijzigingen. Bewust niet in QS8-669 gedaan — dat issue raakt de lockfile niet. De 4 ' +
-      'nieuwe `verifyCertificateChain`- en `forge.http`-advisories tellen alleen als de app of ' +
-      'een edge-functie `node-forge` aanroept; geen enkele doet dat. ' +
-      '📏 **Opnieuw nagekeken op 16-11-2026 (QS8-680):** negen advisories erbij, 1245925 t/m ' +
-      '1245929 (`<=1.4.0`) en 1246031 t/m 1246034 (`<=1.4.2`). Twee zijn high: ASN.1-uitputting ' +
-      'via BIT STRING-decodering (`asn1.fromDer`) en het vervalsen van een RSA ' +
-      'PKCS#1 v1.5-handtekening met een niet-canonieke `DigestInfo`. Dat tweede gaat net als ' +
-      '1240912 over vertrouwen en telt alleen als iets met deze bibliotheek een handtekening ' +
-      'verifieert. De overige zeven zijn low of moderate (onder meer een `pathLenConstraint` ' +
-      'dat `verifyCertificateChain()` niet afdwingt, Ed25519-sleutels van kleine orde, ' +
-      '`forge.http` en twee TLS-clientcrashes). Zelfde pakket, versie 1.4.0, zelfde route: ' +
-      '`npm ls` zet hem alleen onder `expo > @expo/cli` en `@expo/code-signing-certificates`. ' +
-      'Verse `npm run build` met dummy-EXPO_PUBLIC-waarden: **nul** treffers op ' +
-      '`Too few bytes to read ASN.1`, `Invalid PEM formatted message`, `Cannot read PKCS#12` ' +
-      'en `verifyCertificateChain`, die alle vier wél in `node-forge/lib` staan, met `supabase` ' +
-      'en `react-native-web` als positieve controle. Nul imports in `src/`, `app/` en ' +
-      '`supabase/functions/`. `Unsupported hash algorithm` is ook geprobeerd en staat niet in ' +
-      'het pakket, dus die telt niet mee. Aan de weging verandert niets, alleen aan wat hier ' +
-      'geregistreerd staat. `npm audit` noemt `fixAvailable: true`; niet gedaan, want dat ' +
-      'raakt de lockfile.',
-  },
   compression: {
     ernst: 'high',
     advisories: [1241221],
@@ -309,32 +263,54 @@ export const NAGEKEKEN = {
   },
   glob: {
     ernst: 'moderate',
-    advisories: [1244013],
-    reparatie: 'brekend',
+    advisories: [1250818, 1251594],
+    reparatie: 'gratis',
     in_bundel: false,
     marker: 'nocase option contradicts provided scurry option',
     reden:
-      'Nieuw op 05-11-2026 (QS8-669): een `AbortSignal`-annulering stopt het doorlopen van het ' +
-      'bestandssysteem niet meteen (`>=9.0.0 <=14.0.1`). 📏 `npm ls` zet hem onder ' +
-      '`expo > @expo/cli`, `@expo/config`, `@expo/config-plugins`, `@expo/fingerprint` en ' +
-      '`@expo/metro-config` (`glob@13.0.6`) — bestandsdetectie in de bouw. Verse bouw: ' +
-      '**nul** treffers op de foutmelding uit `glob/dist/esm/glob.js`, met `supabase` als ' +
-      'positieve controlegrep. `reparatie: brekend` is wat npm zegt (`expo@52.0.49`, een ' +
-      'downgrade van vijf majors) en is dus geen reparatie.',
+      'Nieuw op 05-11-2026 (QS8-669) als 1244013. 📏 **Opnieuw nagekeken op 06-12-2026 (QS8-821):** ' +
+      'npm verving 1244013 door 1250742 (`AbortSignal`, `<13.0.7`) en voegde 1250818 ' +
+      '(`ignore`-patronen zonder `braceExpandMax`) en 1251594 (absoluut `ignore`-patroon genegeerd ' +
+      'als `root`/`cwd` accolades bevat) toe, beide `<=14.0.5`. `npm update glob` zette ' +
+      '`glob` binnen `^13.0.0` van 13.0.6 naar 13.0.7; dat repareert 1250742. De andere twee ' +
+      'hebben geen 13.x-reparatie: de eerste vaste versie is 14.0.6, en alle vijf de ouders ' +
+      '(`@expo/cli`, `@expo/config`, `@expo/config-plugins`, `@expo/fingerprint`, ' +
+      '`@expo/metro-config`) vragen `^13.0.0`. Een override naar 14 is een major onder die ' +
+      'ouders en dus niet zonder voorleggen. ⚠️ `reparatie: gratis` is wat npm zegt en is ' +
+      'niet klein: 📏 `npm audit fix --omit=dev --dry-run` doet 143 toevoegingen, 36 ' +
+      'verwijderingen en 105 wijzigingen, want `@expo/cli` 57.0.34 vraagt `glob ^14.0.3`. Dat is ' +
+      'een Expo-patch en geen pakketreparatie. Bereik: build-tooling die patronen uit de eigen ' +
+      'repo en Expo-configuratie leest, geen onvertrouwde invoer. Nul imports in `src/`, ' +
+      '`app/`, `supabase/functions/` en `scripts/`. Verse `npm run build` met ' +
+      'dummy-EXPO_PUBLIC-waarden: **nul** treffers op de marker en op ' +
+      '`cannot ignore child matches, ignore lacks add() method.` uit `glob/dist/esm/walker.js`, ' +
+      'tegen 316 op de controlegrep `supabase`. **Komt terug als:** de Expo-patch landt (dan ' +
+      'valt de rij weg en meldt de controle dat), of een eigen script `glob` gaat gebruiken met ' +
+      'een `ignore` uit invoer van buiten. Uitleg in ' +
+      '`docs/decisions/2026-12-06-drie-advisories-gerepareerd-twee-nagekeken.md`.',
   },
   minimatch: {
     ernst: 'moderate',
-    advisories: [1244623],
+    advisories: [1244623, 1251034],
     reparatie: 'brekend',
     in_bundel: false,
     marker: 'string part in extglob AST??',
     reden:
       'Nieuw op 05-11-2026 (QS8-669): DoS door globparts-amplificatie (`>=7.0.0 <11.0.1`). ' +
-      '📏 `minimatch@10.2.6` zit onder `expo > @expo/fingerprint` en `glob@13.0.6`; ' +
+      '📏 `minimatch@10.2.6` zit onder `expo > @expo/fingerprint` en `glob@13.0.7`; ' +
       '`minimatch@3.1.5` onder ESLint is buiten het bereik. Verse bouw: **nul** treffers op ' +
       'de foutmelding uit `minimatch/dist/esm/ast.js` en **nul** op `pattern is too long`, ' +
       'met `supabase` als positieve controlegrep. `reparatie: brekend` is wat npm zegt ' +
-      '(`expo@52.0.49`, een downgrade) en is geen reparatie.',
+      '(`expo@52.0.49`, een downgrade) en is geen reparatie. ' +
+      '📏 **Opnieuw nagekeken op 06-12-2026 (QS8-821):** 1251034 erbij — de uitvoer van ' +
+      '`minimatch.escape()` matcht meer of minder dan de letterlijke invoer (`>=7.4.0 <=11.0.7`). ' +
+      'Geen 10.x-reparatie: 10.2.6 is de laatste 10.x en de eerste vaste versie is 11.0.8, een ' +
+      'major onder `^10.2.2` van `@expo/fingerprint` en `glob`. Bereik: alleen wie ' +
+      '`escape()` aanroept op invoer van buiten; nul imports in `src/`, `app/`, ' +
+      '`supabase/functions/` en `scripts/`, en dezelfde verse bouw geeft opnieuw **nul** op ' +
+      'beide markers. **Komt terug als:** Expo een `minimatch` ≥11.0.8 meeneemt (dan valt de rij ' +
+      'weg) of eigen code `minimatch` gaat gebruiken. Uitleg in ' +
+      '`docs/decisions/2026-12-06-drie-advisories-gerepareerd-twee-nagekeken.md`.',
   },
 };
 

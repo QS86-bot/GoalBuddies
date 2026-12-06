@@ -1,12 +1,18 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 
 import { useProfiel, useSession } from '@/modules/auth';
-import { eigenGevoelSchoon, type GevoelWissen, type VragenlijstInvoer } from '@/modules/goals';
+import {
+  beantwoordeVragen,
+  eigenGevoelSchoon,
+  type GevoelWissen,
+  type VragenlijstInvoer,
+} from '@/modules/goals';
 
 import { doelenNaVragenlijst } from '../belofte/verwijzingsparameter';
 
 import { useAntwoorden } from './antwoorden';
+import { HERKOMST_PARAM, komtVanProfiel } from './herkomst';
 import { bewaarAlles, bewaarTussendoor } from './bewaar';
 import { eigenTeLang } from './vragen/Gevoel';
 import { beginStap, GEVOEL, isVraag, SAMENVATTING, type Stap } from './stappen';
@@ -22,6 +28,7 @@ import { useHeldkeuze } from './useHeldkeuze';
  */
 export function useVragenlijst() {
   const router = useRouter();
+  const vanProfiel = komtVanProfiel(useLocalSearchParams<Record<string, string | string[]>>()[HERKOMST_PARAM]);
   const { userId } = useSession();
   const { profiel, herlaad } = useProfiel();
   const a = useAntwoorden(profiel);
@@ -30,7 +37,7 @@ export function useVragenlijst() {
   // ⚠️ Wat er al stond of al bewaard is: alleen dán is leegmaken een wisopdracht.
   const eerder = useRef({ feeling: profiel?.feeling != null, feeling_own: profiel?.feeling_own != null });
   const wis = (): GevoelWissen => wisUit(a.invoer, eerder.current);
-  const [stap, setStap] = useState<Stap>(() => beginStap(beantwoord(a.invoer)));
+  const [stap, setStap] = useState<Stap>(() => beginStap(beantwoordeVragen(a.invoer)));
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<string | null>(null);
 
@@ -55,6 +62,9 @@ export function useVragenlijst() {
     }
 
     herlaad();
+    // ⚠️ Via de vaste ingang op Profiel terug naar Profiel, zonder de verwijzing naar
+    //    de belofte — QS8-817, besluit Quinten (ii). Zie `./herkomst.ts`.
+    if (vanProfiel) return router.replace('/profiel');
     // ⚠️ Naar de doelen en niet naar Vandaag: wie net verteld heeft waar hij zich op
     //    wil richten, hoort meteen bij de plek te komen waar hij dat vastlegt.
     // ⚠️ Met de parameter van QS8-762: alleen zo, direct na het afronden, kan de
@@ -75,16 +85,6 @@ export function useVragenlijst() {
     naar: setStap,
     overslaan: () => setStap(SAMENVATTING),
     bewaar,
-  };
-}
-
-function beantwoord(invoer: ReturnType<typeof useAntwoorden>['invoer']) {
-  return {
-    focus: (invoer.focus_areas ?? []).length > 0,
-    tijd: (invoer.minutes_per_day ?? null) !== null,
-    moment: (invoer.when_i_do_it ?? null) !== null,
-    valkuil: (invoer.what_breaks_it ?? []).length > 0,
-    gevoel: (invoer.feeling ?? null) !== null || (invoer.feeling_own ?? null) !== null,
   };
 }
 

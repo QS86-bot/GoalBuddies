@@ -367,6 +367,14 @@ const REGISTER = new Map([
   ['recalc_goal_max_points', 'Triggerfunctie. Rekent af op `weekly_goals`; autorisatie is de policy op die schrijfactie.'],
   ['koppeling_zet_beoordeelbaar_om', 'Triggerfunctie op `goal_group_links`; autorisatie is de policy op die tabel.'],
   [
+    'lid_zet_beoordeelbaar_om',
+    'Triggerfunctie op `group_members` (QS8-787). Schrijft in weekdoelen van een ánder lid, ' +
+      'maar alleen de grendel `beoordeelbaar`, alleen omhoog en alleen voor `todo`/`cancelled`. ' +
+      'Autorisatie is de schrijver van `group_members`: `authenticated` heeft daar geen INSERT-grant, ' +
+      'en terugkomen uit `inactive` weigert `guard_group_member_update()` buiten ' +
+      '`beslis_lidmaatschapsverzoek()` om.',
+  ],
+  [
     'noteer_ontkoppeling',
     'Triggerfunctie. ⚠️ Schrijft `goals.losgekoppeld_op` voor een `old.goal_id` die ' +
       'hij ongecontroleerd overneemt, en leunt volledig op de DELETE-policy van ' +
@@ -606,6 +614,14 @@ const LEESREGISTER = new Map([
   ['lid_van_levende_groep', 'Predicaat op `m.user_id = auth.uid()`, actief lid van een groep die niet gearchiveerd is (A57, 0333). Zelfde lichaam als is_group_member() (0329); een eigen naam zodat een latere versoepeling daarvan het klassement niet meeneemt.'],
   ['shares_group_with_user', 'Predicaat op `mine.user_id = auth.uid()`; béíde kanten moeten actief lid zijn.'],
   ['shares_group_with_goal', 'Predicaat op `m.user_id = auth.uid()`; de kijker én de eigenaar moeten actief lid zijn en de groep niet gearchiveerd.'],
+  [
+    'straf_groepsband_klopt_voor_mij',
+    'Poort: de vrager is zelf actief lid van de groep (`m.user_id = auth.uid()`), anders `false` (QS8-820, 0343). ' +
+      'Geeft één boolean: is de eigenaar van het doel lid van die groep. Leest `goals` alleen om de eigenaar op te ' +
+      'zoeken; geen rij, geen stand, dus geen gemiste week af te leiden. Een lid leert alleen wat de ledenlijst al ' +
+      'zegt (security-review L2). Gemeten: de vragertoets weg → "geen orakel" rood in ' +
+      '`tests/rls/begunstigde-groep-band.test.ts`.',
+  ],
   ['deelt_groep_met_eigenaar', 'Leunt volledig op `shares_group_with_user()`, en die scopet op `auth.uid()`. Leest `goals` alleen om de eigenaar op te zoeken.'],
   ['deelt_open_groep_met_doel', 'Predicaat op `m.user_id = auth.uid()` in een groep met `zichtbaarheid = open`.'],
   ['weekbelofte_begunstigde_bekend', 'Predicaat op `auth.uid()` in beide takken (QS8-760, 0314): de groep is er een van de aanroeper en niet automatisch, de getuige deelt met de aanroeper een niet-automatische groep. Geen uid-argument, en het antwoord zegt alleen iets over de band van de aanroeper zelf.'],
@@ -629,6 +645,7 @@ const LEESREGISTER = new Map([
   ['ketting_stand', 'Lidmaatschapspoort: `where is_group_member(p_group_id)`. Geeft `{schakels, in_aanmerking, voltallig}` en nooit een naam.'],
   ['deel_prestatie', 'Poort op `badges.user_id = auth.uid()` (alleen een prestatie die je zelf hebt) en op `is_group_member(p_group_id)`; schrijft één systeembericht zonder naam, titel of niveau. Getoetst door tests/rls/prestatie-delen.test.ts met echte JWT\'s.'],
   ['groep_klassement', 'Poort op `lid_van_levende_groep(p_group_id)` plus de schakelaar `groups.klassement_aan` en een teamtoets (A57, 0333): nul rijen voor een niet-lid, een uitgezet lid, een gearchiveerde groep, een groep zonder klassement en een teamgroep. Geen delta en geen datum, dus geen gemiste week af te leiden.'],
+  ['mijn_klassementen', 'Poort op `lid_van_levende_groep(g.id)` plus `m.user_id = auth.uid()`, de schakelaar `groups.klassement_aan`, een teamtoets en een expliciete toets op automatisch gevormde groepen (A57, 0338): per groep de bovenste vijf plus de eigen plek, gepagineerd op groepen. Nul rijen voor een niet-lid, een uitgezet lid, een gearchiveerde groep, een groep zonder klassement, een teamgroep en een automatisch gevormde groep. Geen delta en geen datum, dus geen gemiste week af te leiden.'],
   // ⚠️ **De enige rij in dit register waar het antwoord op de eerste vraag "ja"
   //    is, en dat is geen bezwaar maar het oppervlak zelf** (0268, QS8-477).
   //    `trigger = 'misser'` zégt dat er iets gemist is. Besluit A41 staat dat toe

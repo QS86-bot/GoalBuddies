@@ -26,6 +26,8 @@ import {
   useAsync,
   zetMeldingWacht,
 } from '@/shared/ui';
+import { useVolgTaal } from '@/shared/i18n/react';
+import { VragenlijstIngang } from '@/schermen/vragenlijst';
 
 /**
  * Profiel — jezelf, je ingangen naar statistieken en prestaties, en de ingang naar Instellingen.
@@ -36,6 +38,7 @@ import {
  *    met domeinregel 7. De groep ziet De Ketting en mijlpalen, nooit dit scherm.
  */
 export default function Profiel() {
+  useVolgTaal();
   const { profiel, loading, error, herlaad } = useProfiel();
 
   return (
@@ -51,10 +54,7 @@ export default function Profiel() {
         data={profiel ?? undefined}
         isEmpty={() => false}
         onRetry={herlaad}
-        empty={{
-          title: t('profiel.leeg_titel'),
-          body: t('profiel.leeg_tekst'),
-        }}
+        empty={{ title: t('profiel.leeg_titel'), body: t('profiel.leeg_tekst') }}
       >
         {(p) => (
           <View style={styles.blokken}>
@@ -114,6 +114,9 @@ export default function Profiel() {
             </Card>
 
             <InstellingenIngang />
+
+            {/* ⚠️ QS8-817, besluit Quinten (variant B): direct onder Instellingen, voor iedereen. */}
+            <VragenlijstIngang profiel={p} />
 
             <Ingangen />
           </View>
