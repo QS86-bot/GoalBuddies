@@ -135,6 +135,10 @@ export const BEWUST_ONGESCHREVEN = {
  * @type {Record<string, string>}
  */
 export const BEWAAKT_BUITEN_DE_APP = {
+  uurjob_hartslag:
+    'De hartslag van de uurjobs op `pg_cron` (QS8-835, 0345): runs per job per ' +
+    'venster, alleen voor `service_role`. Aanroeper is `scripts/uurjobs-controle.mjs`, ' +
+    'via de curl-stap in `.github/workflows/uurjobs.yml`.',
   ddl_rechten_in_de_api:
     'Bewaking op DDL-rechten via de API. Draait in `/audit` en in de RLS-suite.',
   ddl_rechten_van_service_role:
@@ -343,6 +347,16 @@ export const WACHT_OP_EEN_BESLUIT = {
   //    "Alle klassementen" (3c-ui) volgt pas nadat de migratie op productie staat en `types:db` is gedraaid.
   mijn_klassementen:
     'Leesfunctie voor het scherm "Alle klassementen" (0338, QS8-666 deel 3c-db). Het scherm is 3c-ui en volgt na de uitrol. ' +
+    '**Vraag:** krijgt hij daar een aanroeper? Zo ja, dan gaat deze rij weg zodra die er is; ' +
+    'zo nee, dan hoort de RPC weg.',
+  // ⚠️ `zet_weekpas_achteraf_in()` (0346, QS8-756) landt vóór zijn scherm: Orchestrator B knipte het issue
+  //    in een databasedeel en een UI-vervolgissue, QS8-827 (06-12-2026). Het weekpasblok op Vandaag roept hem aan.
+  open_weekpasvensters:
+    'Leesfunctie voor het aanbod op Vandaag (0346, QS8-756/827). Het scherm is QS8-827. ' +
+    '**Vraag:** krijgt hij daar een aanroeper? Zo ja, dan gaat deze rij weg zodra die er is; ' +
+    'zo nee, dan hoort de RPC weg.',
+  zet_weekpas_achteraf_in:
+    'Schrijfpad van de weekpas achteraf (0346, QS8-756). Het scherm is QS8-827 (weekpasblok op Vandaag). ' +
     '**Vraag:** krijgt hij daar een aanroeper? Zo ja, dan gaat deze rij weg zodra die er is; ' +
     'zo nee, dan hoort de RPC weg.',
 };
@@ -729,6 +743,11 @@ export const GEDEELDE_WAARDEN = {
   //    `organizations.archived` hierboven; het staat in de aannames van
   //    `docs/decisions/2026-11-17-teamdoelen-en-aandelen.md`.
   active: ['goals', 'group_members', 'groups', 'organization_members', 'organizations', 'team_goals'],
+  // QS8-835 (0345): de jobnamen van `pg_cron`. `uurjob_aanroepen` en `uurjob_slot`
+  // dragen dezelfde CHECK-lijst; `roep_uurjob_aan()` en `neem_uurjob_slot()` schrijven
+  // ze, en `tests/scripts/uurjobs-controle.test.ts` legt ze naast `PG_CRON_JOBS`.
+  notificaties: ['uurjob_aanroepen', 'uurjob_slot'],
+  rollover: ['uurjob_aanroepen', 'uurjob_slot'],
   admin: ['group_members', 'organization_members'],
   // QS8-736: `badge` is de sleutel in `xp_grootboek` (xp_na_badge) en in de payload van
   // `prestatie_gedeeld`; allebei worden geschreven (deel_prestatie() en de XP-trigger).

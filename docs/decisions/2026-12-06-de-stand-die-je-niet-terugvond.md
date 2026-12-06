@@ -19,7 +19,7 @@ Het doeldetail en Vandaag linkten er niet naar. Wie op dag 14 terugkwam, vond de
 2. Daarbovenop komt een regel "Buddy's zoeken" op het doeldetail (`src/schermen/doel/BuddyzoekRegel.tsx`). Hij heeft een laad-, fout- en lege staat, en een knop naar `naarSamen(goalId)`.
 3. De stand "verlopen" krijgt ook een knop "Nieuwe groep maken", naar `/groep/nieuw?doel=`.
 4. Voorwaarden van Quinten:
-   - een ander ziet niets (rij 65 in 002);
+   - een ander ziet niets (rij 66 in 002; rij 65 was bij het landen al van QS8-756);
    - de criteria worden niet ruimer;
    - "Zoek opnieuw" houdt de volledige bevestiging.
 5. Niet gebouwd:
