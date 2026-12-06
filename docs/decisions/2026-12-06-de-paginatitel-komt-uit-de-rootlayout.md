@@ -88,3 +88,25 @@ titel, dan wordt de controle rood. 📏 Met QS8-825 erbij gemerged gebeurt dat v
   en de head ná de hydratie in Chromium, op `/uitnodiging/<code>`, een groepsadres en een
   onbekend adres: overal de titel "GoalBuddies", `og:url` het algemene adres en geen code.
 - De live site. Er is niet gedeployd.
+
+## Tweede security-review (06-12-2026, op `1dd165a2` met main erin)
+
+Oordeel: **akkoord.** Er was geen kritieke bevinding. Twee bevindingen op Middel zijn in deze PR dichtgezet:
+
+1. Een `<title>` kon nog via vormen die geen JSX zijn: `createElement('title')`,
+   `const T = 'title'`, `document['title']` en `querySelector('title')`. React 19 tilt
+   zo'n tag naar de head, dus de groepsnaam zou ná de hydratie in de titel staan. De
+   verbodstoets (`HEADTAG`) kent die vormen nu ook (G4k–G4n).
+2. `app/_layout.tsx` was vrijgesteld van de omweg-toets, dus een `Helmet` daar ging
+   langs alles heen. Nu wordt alleen de ene import van `Head` weggeknipt, en de rest van
+   het bestand valt onder dezelfde toets (G4o).
+
+De vier Laag-bevindingen staan met hun **Wordt zwaarder als** in `docs/ENGINEER-REVIEW.md`:
+
+- `.js`/`.jsx` buiten de scan;
+- de catch-all-route;
+- valse positieven die een deploy tegenhouden;
+- `documentTitle` van expo-router.
+
+Bijvangst die de review noemde: de webpoort om `Head` voorkomt ook dat iOS de huidige URL,
+met de uitnodigingscode, aan Handoff of Spotlight doorgeeft.

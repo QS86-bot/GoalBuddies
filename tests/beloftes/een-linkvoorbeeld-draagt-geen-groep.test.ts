@@ -132,20 +132,48 @@ describe('de naad tussen de tags en de webexport', () => {
    *   G4f `import { Head } from 'expo-router/build/head'` op een scherm  -> rood: 'ook niet via een omweg'
    *   G4g `<title>{x}</title>` los in een scherm                         -> rood: 'zet nergens zelf een <title>'
    *   G4h `document.title = x` in een scherm                            -> rood: idem
-   *   G4i `import Kop from 'expo-router/head'` erbij in `_layout`        -> rood: 'onder één naam'
+   *   G4i `import Kop from 'expo-router/head'` erbij in `_layout`        -> rood: 'onder één naam' (en na de tweede review ook 'omweg')
    *   G4j de `Platform.OS === 'web'`-poort weg                          -> rood: 'alleen op web'
+   *   Na de tweede security-review (06-12-2026), elk op een scherm tenzij anders vermeld:
+   *   G4k `createElement('title', null, x)` in een `.ts`-hook            -> rood: 'zet nergens zelf een <title>'
+   *   G4l `const T = 'title'` plus `<T>`                                 -> rood: idem
+   *   G4m `document['title'] = x`                                       -> rood: idem
+   *   G4n `document.querySelector('title')`                             -> rood: idem
+   *   G4o `import { Helmet } from 'react-helmet-async'` in `_layout`     -> rood: 'ook niet via een omweg'
    *   OG  `og:url` op `${basis}/uitnodiging`                              -> rood: grendel 2 en 'og:url is het algemene adres'
    *   Elke mutatie liet precies de genoemde test(s) omvallen en verder niets.
    */
   it('gebruikt expo-router/head alleen in app/_layout.tsx, ook niet via een omweg (grendel 4, QS8-829)', () => {
     // ⚠️ Ook de diepe import (`expo-router/build/head`, er is geen `exports`-map die hem
     //    tegenhoudt) en react-helmet zelf: allebei vullen dezelfde head (security-reviewer).
-    const omweg = /expo-router\/(build\/)?head|react-helmet/;
-    const schuldig = bronnenZonderTests().filter(
-      (f) => f !== 'app/_layout.tsx' && omweg.test(zonderCommentaar(lees(f))),
-    );
+    // ⚠️ Ook `_layout` zelf (tweede security-review): daar mag precies de ene import van
+    //    `Head` staan, en die wordt eerst weggeknipt. Een `Helmet` of een `require()` erbij
+    //    valt anders buiten elke toets.
+    const omweg = /expo-router\/(build\/|vendor\/)?(head|react-helmet)|react-helmet|\bHelmet\b/;
+    const schuldig = bronnenZonderTests().filter((f) => {
+      let bron = zonderCommentaar(lees(f));
+      if (f === 'app/_layout.tsx') bron = bron.replace("import Head from 'expo-router/head';", '');
+      return omweg.test(bron);
+    });
     expect(schuldig).toEqual([]);
   });
+
+  /**
+   * Elke vorm waarin code een `<title>`, `<meta>` of `<link>` maakt of de head aanraakt.
+   * ⚠️ Niet alleen JSX (tweede security-review): `createElement('title')` is de enige vorm
+   *    in een `.ts`-bestand, en `const T = 'title'` maakt van `<T>` een title. Een kale
+   *    string `'title'` staat er níet in: die is ook een kolomnaam in een type-union.
+   */
+  const HEADTAG = new RegExp(
+    [
+      String.raw`<(title|meta|link)[\s>/]`,
+      String.raw`\b(createElement|jsxs?|jsxDEV)\(\s*['"](title|meta|link)['"]`,
+      // Een variabele die een tagnaam draagt; niet elk `="link"`, want `accessibilityRole="link"` is geen tag.
+      String.raw`\b(const|let|var)\s+\w+\s*(:[^=]*)?=\s*['"](title|meta|link)['"]`,
+      String.raw`\bdocument\s*(\.\s*(title|head)\b|\[)`,
+      String.raw`\b(querySelector(All)?|getElementsByTagName)\(\s*['"](title|meta|link|head)`,
+    ].join('|'),
+  );
 
   it('zet nergens zelf een <title>, <meta> of <link>, en raakt document.title niet (grendel 4, QS8-829)', () => {
     // ⚠️ React 19 tilt een kale `<title>`, `<meta>` of `<link>` uit elk component naar de
@@ -157,7 +185,7 @@ describe('de naad tussen de tags en de webexport', () => {
       .filter((f) => {
         let bron = zonderCommentaar(lees(f));
         if (f === 'app/_layout.tsx') bron = bron.replace(/<Head>[\s\S]*?<\/Head>/, '');
-        return /<(title|meta|link)[\s>/]|document\.(title|head)\b/.test(bron);
+        return HEADTAG.test(bron);
       });
     expect(schuldig).toEqual([]);
   });
