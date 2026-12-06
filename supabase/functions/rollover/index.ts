@@ -9,6 +9,7 @@ import type { Weekday } from '../_shared/time/types.ts';
 import { meld } from '../_shared/melden.ts';
 import { rijen, verwerkBinnenBudget } from '../_shared/bladeren/index.ts';
 import { metCors } from '../_shared/cors.ts';
+import { SLOT_FOUT_STATUS, metTermijn, slotUit, toegangVan, type Slot } from '../_shared/aanroeper/index.ts';
 
 /**
  * De cycle-rollover — QS8-49, en daarmee ook QS8-47 en QS8-51.
@@ -88,32 +89,13 @@ interface Kandidaat {
   goal_id: string;
 }
 
-/**
- * De rol uit een JWT, zonder de handtekening te controleren — dat deed het
- * platform al.
- *
- * ⚠️ `\s` en niet `s`. In de repo stond `/^Bearers+/i`: de backslash was
- *    weggevallen bij een meerregelige zoek-en-vervang, precies de valkuil die in
- *    docs/WERKVOORRAAD.md §7 staat. Dat patroon matcht "Bearerssss" en dus nooit
- *    een echte header, waarna deze functie altijd 403 geeft. Het is nooit
- *    opgevallen omdat de gedéployde versie wél goed was; de repo en het platform
- *    waren uit elkaar gelopen. Bij de eerstvolgende deploy vanuit de repo was de
- *    rollover stilgevallen.
+/*
+ * ⚠️ `rolUit()` staat sinds QS8-835 in `_shared/aanroeper` (bron
+ *    `src/shared/aanroeper`), samen met het cron-geheim. De valkuil die hier
+ *    stond blijft gelden: `\s` en niet `s` in `/^Bearer\s+/i`. In de repo stond
+ *    eens `/^Bearers+/i`, en dan geeft elke aanroep 403. De test in
+ *    `src/shared/aanroeper/aanroeper.test.ts` leest nu een echte Bearer.
  */
-function rolUit(authHeader: string): string {
-  const token = authHeader.replace(/^Bearer\s+/i, '');
-  const stukken = token.split('.');
-  if (stukken.length !== 3) return '';
-
-  try {
-    const payload = stukken[1].replace(/-/g, '+').replace(/_/g, '/');
-    const json = atob(payload.padEnd(payload.length + ((4 - (payload.length % 4)) % 4), '='));
-    const claims = JSON.parse(json) as { role?: string };
-    return claims.role ?? '';
-  } catch {
-    return '';
-  }
-}
 
 // ⚠️ `metCors` ook hier, terwijl deze functie server-side wordt aangeroepen en
 //    dus nooit een preflight krijgt — QS8-195, punt 3. Dat is niet gratis
@@ -121,11 +103,35 @@ function rolUit(authHeader: string): string {
 //    dezelfde twee minuten die de Doelcoach gekost heeft. Zonder `Origin` doet
 //    `metCors` niets.
 Deno.serve(metCors(async (req: Request) => {
-  const auth = req.headers.get('Authorization') ?? '';
+  const toegang = toegangVan(req.headers, {
+    cronGeheim: Deno.env.get('CRON_SECRET'),
+    serviceRoleKey: Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'),
+  });
+  // ⚠️ Twee wegen naar binnen sinds QS8-835: de service-role-JWT (GitHub, het
+  //    reservenet) en het cron-geheim van `pg_cron`. Zie `_shared/aanroeper`.
+  if (!toegang.toegang) {
+    return new Response(JSON.stringify({ error: toegang.code }), {
+      status: toegang.status,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
 
-  if (rolUit(auth) !== 'service_role') {
-    return new Response(JSON.stringify({ error: 'Alleen aanroepbaar als service_role' }), {
-      status: 403,
+  // ⚠️⚠️ **Eén run tegelijk** (QS8-835, migratie 0345). `pg_cron` en het reservenet
+  //    van GitHub vuren los van elkaar, en `concurrency:` in de workflow ziet de
+  //    cron-runs niet. Loopt er al een run, dan antwoordt deze met `ok: true` en
+  //    doet niets: de lopende run doet het werk. Bestaat de RPC niet (vóór 0345),
+  //    dan draait hij zoals vóór QS8-835 en meldt dat. Faalt de RPC, dan draait hij
+  //    níet: een 503 en een melding (QS8-842, `slotUit()`).
+  const slot = await neemSlot(toegang.sleutel);
+  if (slot === 'bezet') {
+    return new Response(JSON.stringify({ ok: true, overgeslagen: 'loopt_al' }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+  if (slot === 'fout') {
+    return new Response(JSON.stringify({ ok: false, error: 'slot_fout' }), {
+      status: SLOT_FOUT_STATUS,
       headers: { 'Content-Type': 'application/json' },
     });
   }
@@ -139,7 +145,7 @@ Deno.serve(metCors(async (req: Request) => {
   //    zodra het antwoord verstuurd is; een niet-afgewachte `fetch` wordt dan
   //    afgekapt en de melding komt nooit aan. Eerst melden, dan antwoorden.
   try {
-    return await draaiRollover(auth);
+    return await draaiRollover(toegang.sleutel);
   } catch (fout) {
     await meld(fout, 'rollover', { code: 'rollover_onverwacht_gestopt' });
     return new Response(JSON.stringify({ error: 'rollover_onverwacht_gestopt' }), {
@@ -234,6 +240,19 @@ const PROFIELBUDGET_MS = 100_000;
 const PROFIELEN_PER_RUN = 390;
 
 /**
+ * Neemt het slot van deze job (`neem_uurjob_slot`, 0345). De beoordeling staat in
+ * `slotUit()` (`_shared/aanroeper`), één keer voor beide jobs: dicht bij een fout,
+ * open alleen als de RPC niet bestaat (QS8-842).
+ */
+async function neemSlot(sleutel: string): Promise<Slot> {
+  const antwoord = await metTermijn(maakClient(sleutel).rpc('neem_uurjob_slot', { p_job: 'rollover' }));
+  const slot = slotUit(antwoord);
+  if (slot === 'zonder_slot') await meld(antwoord.error, 'rollover', { code: 'rollover_slot_onbekend' });
+  if (slot === 'fout') await meld(antwoord.error, 'rollover', { code: 'rollover_slot_fout' });
+  return slot;
+}
+
+/**
  * De systeemclient, met het type dat de aanroep zélf oplevert.
  *
  * ⚠️ **Een functie en geen `ReturnType<typeof createClient>`** — QS8-424, en dat
@@ -244,18 +263,17 @@ const PROFIELEN_PER_RUN = 390;
  *    aanroep, dus hij blijft kloppen als `supabase-js` zijn typeparameters
  *    verandert.
  */
-function maakClient(auth: string) {
-  return createClient(
-    Deno.env.get('SUPABASE_URL') ?? '',
-    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? auth.replace(/^Bearer\s+/i, ''),
-    { auth: { persistSession: false } },
-  );
+function maakClient(sleutel: string) {
+  // ⚠️ De sleutel komt uit `toegangVan()` (QS8-835): die uit de omgeving, of bij
+  //    een service-role-aanroep zonder omgevingssleutel diens eigen Bearer. Een
+  //    cron-aanroep valt nooit terug op zijn Bearer, want dat is de anon-key.
+  return createClient(Deno.env.get('SUPABASE_URL') ?? '', sleutel, { auth: { persistSession: false } });
 }
 
 type Db = ReturnType<typeof maakClient>;
 
-async function draaiRollover(auth: string): Promise<Response> {
-  const db = maakClient(auth);
+async function draaiRollover(sleutel: string): Promise<Response> {
+  const db = maakClient(sleutel);
 
   const nu = new Date();
   const { telling, profielFout } = await verwerkAlleProfielen(db, nu, nu.getTime() + PROFIELBUDGET_MS);
