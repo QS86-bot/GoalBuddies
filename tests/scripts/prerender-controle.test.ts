@@ -220,15 +220,26 @@ describe('kopBezwaren — titel en og:url in de head', () => {
     expect(isAlgemeenAdres('javascript:alert(1)')).toBe(false);
   });
 
+  // Het echte register is sinds QS8-833 leeg; de tests voeden het mechanisme met een eigen rij.
+  const VRIJ = new Map([['vrij.html', 'een pagina zonder rootlayout, alleen voor deze test']]);
+
+  it('het echte register is leeg: elke pagina valt onder de rootlayout (QS8-825, QS8-833)', () => {
+    expect([...ZONDER_ROOTLAYOUT.keys()]).toEqual([]);
+  });
+
   it('een vrijgestelde pagina mag een lege titel hebben, maar og:url blijft geëist', () => {
-    const pad = [...ZONDER_ROOTLAYOUT.keys()][0] ?? '';
-    expect(kopBezwaren(pad, met(`<title data-rh="true"></title>${OG}`))).toEqual([]);
-    expect(kopBezwaren(pad, met('<title data-rh="true"></title>'))).toHaveLength(1);
+    expect(kopBezwaren('vrij.html', met(`<title data-rh="true"></title>${OG}`), VRIJ)).toEqual([]);
+    expect(kopBezwaren('vrij.html', met('<title data-rh="true"></title>'), VRIJ)).toHaveLength(1);
   });
 
   it('een vrijgestelde pagina met titel vraagt om opruimen van de uitzondering', () => {
-    const pad = [...ZONDER_ROOTLAYOUT.keys()][0] ?? '';
-    expect(kopBezwaren(pad, pagina('<div></div>'))[0]).toContain('haal hem uit ZONDER_ROOTLAYOUT');
+    expect(kopBezwaren('vrij.html', pagina('<div></div>'), VRIJ)[0]).toContain('haal hem uit ZONDER_ROOTLAYOUT');
+  });
+
+  it('zonder vrijstelling is een lege titel een bezwaar', () => {
+    expect(kopBezwaren('vrij.html', met(`<title data-rh="true"></title>${OG}`))).toEqual([
+      'vrij.html heeft een lege <title>.',
+    ]);
   });
 
   it('een pagina zonder head is niet te meten', () => {

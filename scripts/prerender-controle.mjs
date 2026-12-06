@@ -146,10 +146,12 @@ export function leesPaginas(map = DIST) {
  *    gebeurd met `+not-found.html`: sinds QS8-825 (#842) valt die onder de rootlayout,
  *    en zijn rij is in QS8-829 weggehaald. Een uitzondering die niet meer nodig is en
  *    blijft staan, dekt de volgende pagina die zijn titel verliest.
+ *    📏 En daarna met `_sitemap.html`: sinds QS8-833 (#849) is dat een eigen route
+ *    onder de rootlayout (`app/_sitemap.tsx`), en het register is sindsdien leeg. Het
+ *    mechanisme blijft: `kopBezwaren()` neemt een register als parameter, zodat de
+ *    tests het met een eigen rij voeden.
  */
-export const ZONDER_ROOTLAYOUT = new Map([
-  ['_sitemap.html', 'de ontwikkelkaart van expo-router, zonder app/_layout.tsx'],
-]);
+export const ZONDER_ROOTLAYOUT = new Map();
 
 /**
  * De `<head>` van een pagina, of `null` als die er niet is.
@@ -176,15 +178,16 @@ export function kop(html) {
  *
  * @param {string} pad
  * @param {string} html
+ * @param {ReadonlyMap<string, string>} [vrijstellingen] standaard `ZONDER_ROOTLAYOUT`
  * @returns {string[]}
  */
-export function kopBezwaren(pad, html) {
+export function kopBezwaren(pad, html, vrijstellingen = ZONDER_ROOTLAYOUT) {
   const head = kop(html);
   if (head === null) return [`${pad} heeft geen <head>: niet te meten.`];
 
   const uit = [];
   const titels = [...head.matchAll(/<title[^>]*>([\s\S]*?)<\/title>/gi)].map((m) => m[1].trim());
-  const vrijgesteld = ZONDER_ROOTLAYOUT.has(pad);
+  const vrijgesteld = vrijstellingen.has(pad);
   if (titels.length !== 1) uit.push(`${pad} heeft ${titels.length} <title>-elementen in plaats van één.`);
   else if (titels[0] === '' && !vrijgesteld) uit.push(`${pad} heeft een lege <title>.`);
   else if (titels[0] !== '' && vrijgesteld) {
