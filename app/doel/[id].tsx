@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { useProfiel, useSession, userClock } from '@/modules/auth';
 import { BelofteIngang } from '@/schermen/belofte';
+import { ADEMPAUZE_PARAM, adempauzeWeekUit } from '@/schermen/doel';
 import { StrafIntrekken } from '@/schermen/straf';
 import {
   beslissendeGroep,
@@ -176,7 +177,8 @@ const LOS_VAN_MIJLPAAL = 'los';
  */
 export default function DoelDetail() {
   useVolgTaal();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const params = useLocalSearchParams<{ id: string; [ADEMPAUZE_PARAM]?: string }>();
+  const id = params.id;
   const router = useRouter();
   const { userId } = useSession();
   const { profiel } = useProfiel();
@@ -236,6 +238,18 @@ export default function DoelDetail() {
   const herlaad = useCallback(() => setRonde((n) => n + 1), []);
   const vandaag = profiel ? localDateIn(profiel.tz, now()) : null;
   const klok = profiel ? userClock(profiel) : null;
+  // ⚠️ QS8-849: het weekpasaanbod op Vandaag stuurt de gemiste week mee. Dan staat het adempauzeformulier bovenaan,
+  //    al ingevuld voor díé week; zonder (gesloten) week is het scherm zoals altijd. Zie
+  //    `src/schermen/doel/adempauzeparameter.ts`.
+  const adempauzeWeek = adempauzeWeekUit(params[ADEMPAUZE_PARAM], klok, now());
+  const adempauze = {
+    klok,
+    userId,
+    voorWeek: adempauzeWeek,
+    onKlaar: herlaad,
+    gedeeld: doelGroepen.length > 0,
+    berichtGroepen: userId ? berichtGroepen(doelGroepen, groepen) : [],
+  };
 
   return (
     <Screen title={t('doelscherm.titel')} terug={{ naar: '/doelen' }}>
@@ -296,6 +310,9 @@ export default function DoelDetail() {
               </Button>
             </Card>
 
+            {/* Aangekomen via het weekpasaanbod (QS8-849): het formulier eerst, zodat je niet hoeft te zoeken. */}
+            {adempauzeWeek === null ? null : <Adempauzes doel={d} {...adempauze} />}
+
             <GedeeldMet
               goalId={d.id}
               gekoppeld={doelGroepen}
@@ -351,14 +368,7 @@ export default function DoelDetail() {
 
             <WeekdoelToevoegen doel={d} klok={klok} onKlaar={herlaad} />
 
-            <Adempauzes
-              doel={d}
-              klok={klok}
-              gedeeld={doelGroepen.length > 0}
-              berichtGroepen={userId ? berichtGroepen(doelGroepen, groepen) : []}
-              userId={userId}
-              onKlaar={herlaad}
-            />
+            {adempauzeWeek === null ? <Adempauzes doel={d} {...adempauze} /> : null}
 
             {userId ? <Afronden doel={d} userId={userId} onKlaar={herlaad} /> : null}
 
@@ -2994,6 +3004,7 @@ function Adempauzes({
   gedeeld,
   berichtGroepen: groepen,
   userId,
+  voorWeek,
   onKlaar,
 }: {
   readonly doel: DoelMetVoortgang;
@@ -3001,13 +3012,17 @@ function Adempauzes({
   readonly gedeeld: boolean;
   readonly berichtGroepen: readonly BerichtGroep[];
   readonly userId: string | null;
+  /** De gemiste week uit het weekpasaanbod (QS8-849): het formulier staat dan open en is ingevuld. */
+  readonly voorWeek: string | null;
   readonly onKlaar: () => void;
 }) {
   const bericht = useAdempauzeBericht(groepen, userId);
   const [pauzes, setPauzes] = useState<readonly Adempauze[]>([]);
-  const [open, setOpen] = useState(false);
-  const [vanaf, setVanaf] = useState('');
-  const [tot, setTot] = useState('');
+  // ⚠️ QS8-849: ingevuld, niet ingepland. De gebruiker ziet de week in `Afronding` en drukt zelf op inplannen
+  //    (domeinregel 5). Zonder `voorWeek` blijft het het lege formulier van altijd.
+  const [open, setOpen] = useState(voorWeek !== null);
+  const [vanaf, setVanaf] = useState(voorWeek ?? '');
+  const [tot, setTot] = useState(voorWeek ?? '');
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<string | null>(null);
 
