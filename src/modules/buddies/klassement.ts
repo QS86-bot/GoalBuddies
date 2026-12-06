@@ -3,7 +3,7 @@ import { supabase } from '../../lib/supabase';
 import { type Pagina, type Resultaat, type RpcRij } from '../../shared/api';
 import { t } from '../../shared/i18n';
 
-import { klikUitnodigingWeg, leesUitnodigingWeg, type UitnodigingDb } from './klassement-weg';
+import { klikUitnodigingWeg, leesUitnodigingWeg } from './klassement-weg';
 
 /**
  * Het klassement en de optelteller van een groep — QS8-254 (A54), sinds QS8-666 (A57) met een schakelaar.
@@ -228,7 +228,7 @@ export async function zetGroepsklassement(
  */
 export async function fetchUitnodigingWeg(groupId: string, userId: string): Promise<boolean> {
   // Typebrug: zie `klassement-weg.ts` (de tabel komt na de uitrol in de gegenereerde typen).
-  const uit = await leesUitnodigingWeg(supabase() as unknown as UitnodigingDb, groupId, userId);
+  const uit = await leesUitnodigingWeg(supabase(), groupId, userId);
   if (uit.ok) return uit.waarde;
   reportError(new Error('De weggeklikte uitnodiging kon niet gelezen worden'), 'groups.leaderboard_invite_read', {
     code: uit.code,
@@ -239,7 +239,7 @@ export async function fetchUitnodigingWeg(groupId: string, userId: string): Prom
 
 /** Klik de uitnodigingskaart weg voor jezelf — QS8-784. De database weigert wie geen beheerder is of bij "aan". */
 export async function klikKlassementUitnodigingWeg(groupId: string, userId: string): Promise<Resultaat<true>> {
-  const uit = await klikUitnodigingWeg(supabase() as unknown as UitnodigingDb, groupId, userId);
+  const uit = await klikUitnodigingWeg(supabase(), groupId, userId);
   if (uit.ok) return uit;
   reportError(new Error('De uitnodiging kon niet weggeklikt worden'), 'groups.leaderboard_invite_dismiss', {
     code: uit.code,
