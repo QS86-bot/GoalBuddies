@@ -32,17 +32,25 @@
  * workflow met een `schedule:` waarvan de cron elk uur vuurt — en niet uit een
  * opsomming. Een derde uurjob wordt zo vanzelf bewaakt.
  *
+ * ⚠️ **Sinds QS8-810 ook de nachtjobs**: elke workflow met een dagelijkse cron,
+ *    vandaag alleen `browsertest.yml`, met een eigen grens
+ *    (`GETOLEREERDE_VERTRAGING_NACHTJOB_UUR`, drie dagen). De cron vaker laten
+ *    vuren is afgewezen: dat kost minuten zodra de repo privé is (QS8-126), en
+ *    een vaker gevraagde planning is net zo best-effort. Afweging in
+ *    `docs/decisions/2026-12-06-de-nachtelijke-browsertest-krijgt-een-hartslag.md`.
+ *
  * Wat hij niet kan, en dat staat erbij: hij meet alleen als iemand hem draait.
  * Daarom staat hij naast een eigen geplande workflow (`uurjobs.yml`), waarvan een
  * rode run door GitHub gemaild wordt — dat is het signaal. Die workflow is zelf
  * een `schedule:` en dus zelf best-effort; wie bewaakt de bewaker? Niemand, en
  * dat is een gemeten grens en geen vergeten stap.
  *
- * Zonder netwerk (of met een afgewezen token, of een gedeeld IP dat tegen de
- * rate limit zit) meet hij niets: dan gaat er een `OVERGESLAGEN` naar stderr en
- * is de exitcode 0. De poort telt hem dan als *ongemeten*, niet als groen.
+ * Zonder token, zonder netwerk, of met een afgewezen token meet hij niets: dan
+ * gaat er een `OVERGESLAGEN` naar stderr en is de exitcode 0. De poort telt hem
+ * dan als *ongemeten*, niet als groen. Is een andere job wél gemeten en te oud,
+ * dan is de uitslag rood.
  *
- * Gebruik: `npm run uurjobs:controle` (optioneel `GITHUB_TOKEN`; in een
+ * Gebruik: `npm run uurjobs:controle` (`GITHUB_TOKEN` of `GH_TOKEN` nodig; in een
  * cloudsessie `NODE_USE_ENV_PROXY=1`, anders gaat Node niet langs de proxy).
  */
 import { readdirSync, readFileSync } from 'node:fs';
@@ -105,6 +113,68 @@ export function uurjobsUit(bestanden) {
 }
 
 /**
+ * Hoe oud de laatste geslaagde run van een nachtjob mag zijn — QS8-810.
+ *
+ * 📏 Gemeten op 06-12-2026 over de geplande runs van `browsertest.yml` sinds
+ * 24-11: elf runs, alle `success`, het grootste gat 31,5 uur (30-11 13:52 →
+ * 01-12 21:19). De cron vraagt om 03:17 UTC en de runs vuren tussen 02:30 en
+ * 21:19: GitHub schuift een dagelijkse planning soms een halve dag op. Drie
+ * dagen laat ruim twee gemiste nachten toe. Een kortere grens maakt de bewaker
+ * rood op een vertraging die geen gat is; een langere laat de belofte van
+ * QS8-804 een werkweek ongemeten.
+ */
+export const GETOLEREERDE_VERTRAGING_NACHTJOB_UUR = 72;
+
+/**
+ * De nachtjobs in een map: elke workflow met een `cron:`-regel die één keer per
+ * dag vuurt (`<minuut> <uur> * * *`, met een vast uur) — QS8-810.
+ *
+ * ⚠️ Afgeleid en niet opgesomd, net als `uurjobsUit()`. Een tweede dagelijkse
+ *    workflow wordt zo vanzelf bewaakt. Een wekelijkse (`17 3 * * 1`) valt er
+ *    met opzet buiten: drie dagen is daar geen grens maar een vals rood.
+ */
+export function nachtjobsUit(bestanden) {
+  const gevonden = [];
+  for (const [naam, tekst] of Object.entries(bestanden)) {
+    if (naam === BEWAKER) continue;
+    const dagelijks = tekst
+      .split('\n')
+      .some((r) => /^\s*-?\s*cron:\s*['"]?\d+\s+\d+\s+\*\s+\*\s+\*['"]?\s*(#.*)?$/.test(r));
+    if (dagelijks) gevonden.push(naam);
+  }
+  return gevonden.sort();
+}
+
+/**
+ * Wat er bewaakt wordt, met de grens en het verwachte ritme per job.
+ *
+ * ⚠️ **`alleenMain` geldt voor de nachtjob en niet voor de uurjob.** Een uurjob
+ *    roept productie aan; een geslaagde run is bewijs dat de job gelopen heeft,
+ *    vanaf welke tak hij ook gestart is. De browsertest toetst **code**: een
+ *    `workflow_dispatch` op een featuretak bewijst iets over die tak en niets
+ *    over `main`. Telde hij mee, dan kon een handmatige run op een tak een week
+ *    lang een groene hartslag geven terwijl `main` niet gemeten werd.
+ */
+export function bewaakteJobsUit(bestanden) {
+  return [
+    ...uurjobsUit(bestanden).map((naam) => ({
+      naam,
+      soort: 'uurjob',
+      drempelUur: GETOLEREERDE_VERTRAGING_UUR,
+      verwacht7d: 168,
+      alleenMain: false,
+    })),
+    ...nachtjobsUit(bestanden).map((naam) => ({
+      naam,
+      soort: 'nachtjob',
+      drempelUur: GETOLEREERDE_VERTRAGING_NACHTJOB_UUR,
+      verwacht7d: 7,
+      alleenMain: true,
+    })),
+  ];
+}
+
+/**
  * Wat de runlijst van één workflow zegt.
  *
  * @param {{ event: string, created_at: string }[]} runs  alleen geslaagde runs
@@ -132,12 +202,12 @@ export function beoordeelRuns(runs, nu, drempelUur = GETOLEREERDE_VERTRAGING_UUR
 }
 
 /** Eén regel per workflow, in de vorm die de lezer nodig heeft om te besluiten. */
-export function regelVoor(naam, b, drempelUur = GETOLEREERDE_VERTRAGING_UUR) {
+export function regelVoor(naam, b, drempelUur = GETOLEREERDE_VERTRAGING_UUR, verwacht7d = 168) {
   if (b.oordeel === 'geen') {
     return `✗ ${naam}: geen enkele geslaagde run gevonden — de job is nooit gelopen.`;
   }
   const leeftijd = b.leeftijdUur.toFixed(1);
-  const ritme = `${b.gepland7d} geplande run(s) in 7 dagen (~168 verwacht)`;
+  const ritme = `${b.gepland7d} geplande run(s) in 7 dagen (~${verwacht7d} verwacht)`;
   const gat = b.grootsteGatUur === null ? '' : `, grootste gat ${b.grootsteGatUur.toFixed(1)} u`;
   if (b.oordeel === 'te-oud') {
     return `✗ ${naam}: laatste geslaagde run is ${leeftijd} u geleden, getolereerd is ${drempelUur} u — ${ritme}${gat}.`;
@@ -239,14 +309,29 @@ export function afwijkingsRegels(naam, lijsten, mist) {
  *    lege lijst is "de job is nooit gelopen", en dat is een bevinding die deze
  *    controle niet mag verzinnen.
  */
-async function haalRuns(naam, variant) {
-  const repo = process.env.GITHUB_REPOSITORY || 'QS86-bot/GoalBuddies';
-  const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
+export const GEEN_TOKEN = 'geen GITHUB_TOKEN of GH_TOKEN in de omgeving';
+
+/**
+ * ⚠️ **Zonder token wordt er niet gevraagd, en dat is QS8-810.** Anoniem werkt
+ *    het vandaag, maar alleen omdat de repo publiek is (QS8-126 maakt hem privé,
+ *    en dan is het antwoord 404) en binnen de anonieme limiet van een gedeeld
+ *    IP. Een uitslag die van die twee toevalligheden afhangt is geen meting; de
+ *    controle zegt dan *ongemeten* met de reden erbij. CI heeft altijd een token.
+ *
+ * @param {string} naam
+ * @param {string} variant
+ * @param {Record<string, string | undefined>} omgeving
+ * @param {typeof fetch} haalOp
+ */
+export async function haalRuns(naam, variant, omgeving = process.env, haalOp = fetch) {
+  const token = omgeving.GITHUB_TOKEN || omgeving.GH_TOKEN;
+  if (!token) throw new Error(GEEN_TOKEN);
+  const repo = omgeving.GITHUB_REPOSITORY || 'QS86-bot/GoalBuddies';
   const url = `https://api.github.com/repos/${repo}/actions/workflows/${naam}/runs?per_page=${PAGINA}${VARIANTEN[variant]}`;
-  const antwoord = await fetch(url, {
+  const antwoord = await haalOp(url, {
     headers: {
       Accept: 'application/vnd.github+json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      Authorization: `Bearer ${token}`,
     },
     signal: AbortSignal.timeout(30_000),
   });
@@ -266,49 +351,76 @@ async function haalAlle(naam, haal) {
   return Object.fromEntries(namen.map((v, i) => [v, uitslagen[i]]));
 }
 
-function meldOverslag(reden) {
+function meldOverslag(ongemeten) {
   console.error(
     '⚠ uurjobs-controle: OVERGESLAGEN — de runlijst van GitHub was niet op te halen.\n' +
-      `  Reden: ${reden}\n` +
-      '  Zonder die lijst valt er niets te zeggen over de hartslag van de uurjobs. Dat is\n' +
-      '  geen groene uitslag maar een ongemeten. Een verlopen `GITHUB_TOKEN` geeft 401\n' +
-      '  (haal hem weg); zonder token geldt de anonieme limiet, en in een cloudsessie\n' +
-      '  gaat Node alleen langs de proxy met `NODE_USE_ENV_PROXY=1`.',
+      ongemeten.map(({ naam, reden }) => `  ${naam}: ${reden}\n`).join('') +
+      '  Zonder die lijst valt er niets te zeggen over de hartslag van die job(s). Dat is\n' +
+      '  geen groene uitslag maar een ongemeten. Zet `GITHUB_TOKEN` of `GH_TOKEN` (een\n' +
+      '  verlopen token geeft 401), en in een cloudsessie gaat Node alleen langs de\n' +
+      '  proxy met `NODE_USE_ENV_PROXY=1`.',
   );
 }
 
+/** Eén job meten: `null` als geen enkele lijst op te halen was. */
+async function meetJob(job, haal, nu) {
+  const lijsten = await haalAlle(job.naam, haal);
+  const gelukt = Object.values(lijsten).filter(Array.isArray);
+  if (gelukt.length === 0) return { ongemeten: Object.values(lijsten)[0].message };
+  const { successen, mist } = samenvoegen(lijsten);
+  const telt = job.alleenMain ? successen.filter((r) => r.head_branch === 'main') : successen;
+  const b = beoordeelRuns(telt, nu, job.drempelUur);
+  return {
+    b,
+    regel: regelVoor(job.naam, b, job.drempelUur, job.verwacht7d),
+    waarschuwingen: afwijkingsRegels(job.naam, lijsten, mist),
+  };
+}
+
 /**
+ * Drie uitkomsten, en rood weegt zwaarder dan ongemeten — QS8-810.
+ *
+ * ⚠️ Tot QS8-810 gaf de eerste job waarvan geen lijst op te halen was meteen
+ *    OVERGESLAGEN terug, en dan viel een rode job die al gemeten was weg. Nu
+ *    meet hij elke job: is er één te oud, dan is de uitslag rood (exitcode 1),
+ *    ook als een andere ongemeten bleef. Alleen zonder rood en met een ongemeten
+ *    job is het OVERGESLAGEN (exitcode 0, de poort telt dat als ongemeten).
+ *
  * @param {() => Record<string, string>} leesBestanden  de workflows, naam → tekst
  * @param {(naam: string, variant: string) => Promise<object[]>} haal  de runs van één workflow in één variant
  */
 export async function hoofd(leesBestanden = leesWorkflows, haal = haalRuns, nu = Date.now()) {
-  const jobs = uurjobsUit(leesBestanden());
-  if (jobs.length === 0) {
+  const bestanden = leesBestanden();
+  if (uurjobsUit(bestanden).length === 0) {
     console.error('✗ uurjobs-controle: er is geen enkele uurjob gevonden in .github/workflows/.');
     return 1;
   }
+  const jobs = bewaakteJobsUit(bestanden);
 
   const regels = [];
   const waarschuwingen = [];
+  const ongemeten = [];
   let rood = false;
-  for (const naam of jobs) {
-    const lijsten = await haalAlle(naam, haal);
-    const gelukt = Object.values(lijsten).filter(Array.isArray);
-    if (gelukt.length === 0) {
-      meldOverslag(Object.values(lijsten)[0].message);
-      return 0;
+  for (const job of jobs) {
+    const m = await meetJob(job, haal, nu);
+    if (m.ongemeten !== undefined) {
+      ongemeten.push({ naam: job.naam, reden: m.ongemeten });
+      continue;
     }
-    const { successen, mist } = samenvoegen(lijsten);
-    waarschuwingen.push(...afwijkingsRegels(naam, lijsten, mist));
-    const b = beoordeelRuns(successen, nu);
-    rood ||= b.oordeel !== 'ok';
-    regels.push(regelVoor(naam, b));
+    waarschuwingen.push(...m.waarschuwingen);
+    rood ||= m.b.oordeel !== 'ok';
+    regels.push(m.regel);
   }
 
   for (const r of regels) (r.startsWith('✗') ? console.error : console.log)(r);
   for (const w of waarschuwingen) console.error(w);
-  if (!rood) console.log(`uurjobs-controle: ${jobs.length} uurjob(s) hebben binnen ${GETOLEREERDE_VERTRAGING_UUR} u gelopen.`);
-  return rood ? 1 : 0;
+  if (ongemeten.length > 0) meldOverslag(ongemeten);
+  if (rood) return 1;
+  if (ongemeten.length === 0) {
+    const soorten = jobs.map((j) => `${j.naam} (${j.drempelUur} u)`).join(', ');
+    console.log(`uurjobs-controle: ${jobs.length} geplande job(s) hebben binnen hun grens gelopen: ${soorten}.`);
+  }
+  return 0;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
