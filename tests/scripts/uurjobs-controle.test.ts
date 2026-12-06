@@ -748,8 +748,9 @@ describe('de naad tussen het register en migratie 0345', () => {
 
   it('kent in de CHECK precies dezelfde jobs', () => {
     // ⚠️ De láátste definitie, niet de eerste (QS8-839): 0346 verruimt de CHECK
-    //    van 0345, en een `exec` op alle migraties samen las tot dan 0345 — een
-    //    toets die groen bleef als de verruiming 'koppelen' vergat.
+    //    van 0345, en een `exec` op alle migraties samen las 0345 — die toets werd
+    //    rood zodra `PG_CRON_JOBS` groeide, ook met een correcte verruiming. 📏 Met
+    //    'koppelen' uit de CHECK van 0346 wordt deze vorm rood (geijkt 06-12-2026).
     const checks = [...sql.matchAll(/uurjob_aanroepen_job_bekend check \(job in \(([^)]*)\)\)/g)];
     const check = checks.at(-1)?.[1] ?? '';
     const jobs = [...check.matchAll(/'([a-z]+)'/g)].map((m) => m[1]).sort();

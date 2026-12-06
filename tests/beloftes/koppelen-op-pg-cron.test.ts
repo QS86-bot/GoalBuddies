@@ -62,7 +62,10 @@ async function handler(): Promise<Afhandelaar> {
       return { finished: Promise.resolve(), shutdown: () => Promise.resolve() };
     },
   };
-  await import('../../supabase/functions/koppelen/index.ts');
+  // ⚠️ Een template en geen letterlijk pad, zoals in `rollover-werk-na-de-lus.test.ts`:
+  //    anders trekt `tsc` de Deno-code de webtypecheck in.
+  const naam = 'koppelen';
+  await import(`../../supabase/functions/${naam}/index.ts`);
   if (gevangen === undefined) throw new Error('koppelen gaf geen handler aan Deno.serve');
   return gevangen;
 }

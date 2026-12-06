@@ -60,7 +60,7 @@ Dit draait de punt-4-keuze van de security-review van QS8-835 om. Die liet koppe
   - koppelen is reservejob en geen uurjob meer;
   - de cron `45 */6`;
   - de hartslagregel;
-  - de CHECK-naadtest leest nu de **laatste** definitie. Tot deze wijziging las hij met `exec` de eerste, dus die van 0345, en bleef hij groen als 0346 'koppelen' vergat.
+  - de CHECK-naadtest leest nu de **laatste** definitie. Tot deze wijziging las hij met `exec` de eerste, dus die van 0345. Dan wordt hij rood zodra `PG_CRON_JOBS` groeit, ook als de verruiming in 0346 klopt. (Een eerdere versie van deze zin zei dat hij groen bleef als 0346 'koppelen' vergat. 📏 Bij de ijking bleek dat niet waar.)
 - De ijkingen staan in de PR-tekst, per grendel apart.
 
 ## 5. Aannames (niet gemeten)
