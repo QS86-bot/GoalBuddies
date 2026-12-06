@@ -44,7 +44,7 @@ const SETUP_TIMEOUT = 240_000;
 const TEST_TIMEOUT = 60_000;
 
 /** Ongetypeerde rand: de tabel komt pas na de uitrol in `database.types.ts` (typebrug, zie `klassement-weg.ts`). */
-const db = (c: unknown): UitnodigingDb => c as SupabaseClient;
+const db = (c: unknown): UitnodigingDb => c as UitnodigingDb;
 const tabel = (c: unknown) => (c as SupabaseClient).from('klassement_uitnodiging_weg');
 
 describe.runIf(rlsTestsConfigured)('klassement_uitnodiging_weg (QS8-784)', () => {
