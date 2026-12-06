@@ -8,6 +8,8 @@ import {
   GEEN_HARTSLAG,
   GEEN_TOKEN,
   HARTSLAG_MIGRATIE,
+  HERKANSING_MIGRATIE,
+  herkansingenVerplicht,
   GETOLEREERDE_VERTRAGING_RESERVE_UUR,
   MAX_HERKANSINGEN_PER_24U,
   MAX_LEEFTIJD_PG_CRON_UUR,
@@ -659,6 +661,36 @@ describe('beoordeelHartslag — herkansingen, QS8-847', () => {
     const h = beoordeelHartslag(gezondeHartslag(), NU);
     expect(h.rood).toBe(false);
     expect(h.regels.join('\n')).toContain('herkansingen onbekend (vóór 0350)');
+  });
+
+  it('is rood als de kolom ontbreekt terwijl 0350 uitgerold is (security-review L1)', () => {
+    const h = beoordeelHartslag(gezondeHartslag(), NU, true);
+    expect(h.rood).toBe(true);
+    expect(h.regels.join('\n')).toContain(`de hartslag mist de kolom herkansingen terwijl ${HERKANSING_MIGRATIE} uitgerold is`);
+    // Met de kolom erbij is dezelfde dag groen.
+    const met = beoordeelHartslag(PG_CRON_JOBS.map((j) => hartslagRij(j, 24, 0.5, { herkansingen: 0 })), NU, true);
+    expect(met.rood).toBe(false);
+  });
+
+  it('maakt hoofd() rood als de kolom na de uitrol van 0350 ontbreekt (de naad van L1)', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const fout: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...a) => void fout.push(a.join(' ')));
+    const vers = async () => [{ conclusion: 'success', status: 'completed', created_at: uurGeleden(2), event: 'schedule', head_branch: 'main' }];
+    const lees = () => Object.fromEntries(readdirSync(join(__dirname, '..', '..', '.github', 'workflows')).map((n) => [n, readFileSync(join(__dirname, '..', '..', '.github', 'workflows', n), 'utf8')]));
+    const zonder = async () => gezondeHartslag();
+    expect(await hoofd(lees, vers, NU, zonder, () => false, () => false)).toBe(0);
+    expect(await hoofd(lees, vers, NU, zonder, () => false, () => true)).toBe(1);
+    expect(fout.join('\n')).toContain('mist de kolom herkansingen');
+    vi.restoreAllMocks();
+  });
+
+  it('leest de uitrolstand: vanaf 0350 verplicht, daarvoor en bij een onleesbaar bestand niet', () => {
+    expect(HERKANSING_MIGRATIE).toBe('0350');
+    expect(herkansingenVerplicht(() => '0349')).toBe(false);
+    expect(herkansingenVerplicht(() => '0350')).toBe(true);
+    expect(herkansingenVerplicht(() => '0351')).toBe(true);
+    expect(herkansingenVerplicht(() => { throw new Error('weg'); })).toBe(false);
   });
 });
 

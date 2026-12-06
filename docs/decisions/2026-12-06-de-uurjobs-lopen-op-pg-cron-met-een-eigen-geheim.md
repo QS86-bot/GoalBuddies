@@ -219,6 +219,14 @@ Gelijktijdig draaien kan niet: de huur van 0345 sluit dat uit, en `herkans_uurjo
   5. de herkansingsgrens in de controle weg → beide grenstoetsen;
   6. de herkansing van de rollover op :20 → de naadtoets.
 
+**De security-review (06-12-2026): geen kritiek.**
+
+- **M1:** #864 zette `neem_uurjob_slot()` stil terug naar 0345, en `registerdrift:controle` zag dat niet (gemeten). Dat is nu een grendel in `tests/scripts/uurjobs-controle.test.ts`, die met de migratie van #864 erachter rood wordt. Zie hieronder.
+- **L1:** een ontbrekende kolom `herkansingen` is rood zodra `supabase/uitgerold.json` 0350 of hoger zegt (`herkansingenVerplicht()`). Daarvoor is hij "onbekend". Geijkt op de grens en op de aanroep in `hoofd()`.
+- **L3:** de uitrol gaat in één transactie (DEPLOY §2.10).
+- **L5:** de kop van 0350 noemt nu ook de notificaties.
+- **L2 en L4:** staan als Laag-rij in de ER-agenda.
+
 **Koppelen (#864, QS8-839).** Dat is hier bewust niet meegenomen. #864 voegt `koppelen` toe aan de CHECK's, `neem_uurjob_slot()` en `uurjob_hartslag()`, met het lichaam van 0345. Als #864 na #868 en deze PR landt, moet hij drie dingen meenemen:
 
 - het venster van 0349 in `neem_uurjob_slot()`. `registerdrift:controle` wordt rood als hij regels laat vallen.

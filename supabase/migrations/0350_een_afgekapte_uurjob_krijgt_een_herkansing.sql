@@ -64,6 +64,13 @@
 --    alleen op `active`, `keur_vastgelopen_goedkeuringen_goed` alleen op `pending`,
 --    `maak_seizoensrecaps` met `on conflict do nothing` (0158), en de bijlagen alleen
 --    wat nog in `storage.objects` staat. De huur sluit een gelijktijdige run uit.
+--    De notificaties: `notifications_sent` (unieke indexen per dag en per onderwerp)
+--    wordt vóór het versturen geschreven, dus een tweede run verstuurt niets dubbel
+--    (`tests/beloftes/notificaties-binnen-de-wandklok.test.ts`, de rem op dubbel
+--    versturen; security-review QS8-847, L5).
+--
+-- ⚠️ **Uitrollen in één transactie** (`psql --single-transaction`): §3 dropt en maakt
+--    `uurjob_hartslag()` opnieuw, en daartussen bestaat de RPC anders even niet.
 -- ---------------------------------------------------------------------------
 
 -- ---------------------------------------------------------------------------

@@ -223,8 +223,10 @@ export const MAX_HERKANSINGEN_PER_24U = 3;
  *
  * @param {{ job: string, aangevraagd: number, geslaagd: number, mislukt: number, open: number, laatste_geslaagd: string | null, herkansingen?: number }[]} rijen
  * @param {number} nu  milliseconden
+ * @param {boolean} herkansingenVerplicht  0350 staat op productie: een ontbrekende
+ *   kolom `herkansingen` is dan rood en niet onbekend (security-review QS8-847, L1).
  */
-export function beoordeelHartslag(rijen, nu) {
+export function beoordeelHartslag(rijen, nu, herkansingenVerplicht = false) {
   const regels = [];
   let rood = false;
   for (const job of PG_CRON_JOBS) {
@@ -241,11 +243,13 @@ export function beoordeelHartslag(rijen, nu) {
     const teWeinig = r.geslaagd < MIN_GESLAAGD_PER_24U;
     const teOud = leeftijd === null || leeftijd > MAX_LEEFTIJD_PG_CRON_UUR;
     const teVaakHerkanst = herkansingen !== null && herkansingen > MAX_HERKANSINGEN_PER_24U;
-    if (teWeinig || teOud || teVaakHerkanst) {
+    const herkansingenWeg = herkansingen === null && herkansingenVerplicht;
+    if (teWeinig || teOud || teVaakHerkanst || herkansingenWeg) {
       rood = true;
       const waarom = [
         teWeinig ? `minder dan ${MIN_GESLAAGD_PER_24U} geslaagde runs` : null,
         teVaakHerkanst ? `meer dan ${MAX_HERKANSINGEN_PER_24U} herkansingen: de hoofdrun haalt zijn uur niet` : null,
+        herkansingenWeg ? `de hartslag mist de kolom herkansingen terwijl ${HERKANSING_MIGRATIE} uitgerold is` : null,
         teOud
           ? leeftijd === null
             ? 'geen enkele geslaagde run'
@@ -307,6 +311,24 @@ export async function haalHartslag(omgeving = process.env, haalOp = fetch, lees 
 
 /** De migratie die `uurjob_hartslag()` neerzet; vóór haar uitrol bestaat de RPC niet. */
 export const HARTSLAG_MIGRATIE = '0345';
+
+/**
+ * De migratie die de kolom `herkansingen` aan de hartslag toevoegt (QS8-847).
+ *
+ * ⚠️ Staat ze op productie en ontbreekt de kolom toch (een rollback, een hotfix
+ *    buiten de migratiemap), dan is dat rood en niet "onbekend". Anders bewaakt
+ *    de grens op herkansingen stil niets meer (security-review QS8-847, L1).
+ */
+export const HERKANSING_MIGRATIE = '0350';
+
+/** Staat 0350 volgens `supabase/uitgerold.json` op productie? Onleesbaar is nee: dan is er niets beweerd. */
+export function herkansingenVerplicht(leesStand = leesUitrolstand) {
+  try {
+    return Number(leesStand()) >= Number(HERKANSING_MIGRATIE);
+  } catch {
+    return false;
+  }
+}
 
 /** De uitrolstand van productie, als gegeven: `hoogste` uit `supabase/uitgerold.json`. */
 function leesUitrolstand() {
@@ -594,9 +616,9 @@ async function meetJob(job, haal, nu) {
  *
  * @returns {Promise<{ rood: boolean, regels: string[], ongemeten?: string }>}
  */
-async function meetHartslag(hartslag, nu, verplicht) {
+async function meetHartslag(hartslag, nu, verplicht, herkVerplicht) {
   try {
-    return beoordeelHartslag(await hartslag(), nu);
+    return beoordeelHartslag(await hartslag(), nu, herkVerplicht());
   } catch (fout) {
     const reden = fout instanceof Error ? fout.message : String(fout);
     if (!verplicht()) return { rood: false, regels: [], ongemeten: reden };
@@ -628,6 +650,7 @@ export async function hoofd(
   nu = Date.now(),
   hartslag = haalHartslag,
   verplicht = hartslagVerplicht,
+  herkVerplicht = herkansingenVerplicht,
 ) {
   const bestanden = leesBestanden();
   const jobs = bewaakteJobsUit(bestanden);
@@ -652,7 +675,7 @@ export async function hoofd(
   }
 
   // ⚠️ De hartslag van `pg_cron` (QS8-835): de bron die er sinds 0345 toe doet.
-  const h = await meetHartslag(hartslag, nu, verplicht);
+  const h = await meetHartslag(hartslag, nu, verplicht, herkVerplicht);
   rood ||= h.rood;
   regels.push(...h.regels);
   if (h.ongemeten !== undefined) ongemeten.push({ naam: 'pg_cron', reden: h.ongemeten });

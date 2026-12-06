@@ -982,7 +982,9 @@ volledige run meldt dan `…_venster_onbekend`. Rollback: de `ROLLBACK-PAD`-kop 
 **De herkansing (QS8-847, migratie 0350).** Na 0349; er hoort geen Edge-deploy bij.
 
 1. `pg_dump` vooraf.
-2. 0350 afspelen. Meting: `select jobname, schedule, command from cron.job order by jobname;` geeft
+2. 0350 afspelen **in één transactie** (`psql --single-transaction -f …`). De migratie dropt en maakt
+   `uurjob_hartslag()` opnieuw; in autocommit bestaat de RPC daartussen even niet (security-review
+   QS8-847, L3). Daarna `notify pgrst, 'reload schema';`. Meting: `select jobname, schedule, command from cron.job order by jobname;` geeft
    vier jobs: `uurjob-notificaties` (`30 * * * *`), `uurjob-notificaties-herkansing` (`45 * * * *`),
    `uurjob-rollover` (`0 * * * *`) en `uurjob-rollover-herkansing` (`15 * * * *`).
 3. Na een uur: `select status, count(*) from cron.job_run_details where command like '%herkans_uurjob%' group by 1;`
