@@ -41,14 +41,35 @@ export function linkvoorbeeldBeschrijving(): string {
   return `${nl['linkvoorbeeld.beschrijving']} ${en['linkvoorbeeld.beschrijving']}`;
 }
 
+/**
+ * De `<title>` van elke pagina — QS8-829. Dezelfde merknaam als `og:title`, en
+ * net als die een vaste tekst: geen parameter, dus geen groepsnaam of code.
+ *
+ * ⚠️ Hij staat in `app/_layout.tsx` (via `expo-router/head`) en niet in
+ *    `app/+html.tsx`: de prerender zet de `<title>` van react-helmet altijd vóór
+ *    de rest van de head, ook als hij leeg is, en een browser of crawler leest de
+ *    eerste. Een tweede `<title>` in de schil zou dus nooit gelezen worden.
+ */
+export function paginatitel(): string {
+  return nl['linkvoorbeeld.titel'];
+}
+
+/**
+ * ⚠️ `og:url` is het **algemene adres van de site** en nooit het adres van de pagina
+ *    (QS8-829). De export is statisch, dus hij kent het adres van de pagina niet;
+ *    en op `/uitnodiging/<code>` zou het adres van de pagina precies de code zijn die
+ *    hier niet in hoort. Alle routes delen daardoor één voorbeeld, en dat is de
+ *    bedoeling.
+ */
 export function linkvoorbeeldTags(appUrl: string): readonly Metatag[] {
   const basis = appUrl.replace(/\/+$/, '');
-  const titel = nl['linkvoorbeeld.titel'];
+  const titel = paginatitel();
   const beschrijving = linkvoorbeeldBeschrijving();
   const logo = `${basis}${LOGO_PAD}`;
 
   return [
     { soort: 'property', sleutel: 'og:type', inhoud: 'website' },
+    { soort: 'property', sleutel: 'og:url', inhoud: `${basis}/` },
     { soort: 'property', sleutel: 'og:site_name', inhoud: titel },
     { soort: 'property', sleutel: 'og:title', inhoud: titel },
     { soort: 'property', sleutel: 'og:description', inhoud: beschrijving },

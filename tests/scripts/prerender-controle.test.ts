@@ -6,12 +6,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   VERPLICHT,
+  ZONDER_ROOTLAYOUT,
   bezwaren,
   bodystructuur,
   bouwIsOuderDanBron,
   hoofd,
+  isAlgemeenAdres,
   kanarieFaalt,
   nietGevondenWijktAf,
+  kopBezwaren,
   zichtbareTekst,
 } from '../../scripts/prerender-controle.mjs';
 
@@ -57,7 +60,12 @@ import {
  *      -> rood: 'een verschil in scripts of witruimte is geen bezwaar'
  */
 
-const pagina = (body: string, kop = '<title>GoalBuddies</title>') =>
+/** Een kop zoals de export hem sinds QS8-829 hoort te hebben. */
+const GOEDE_KOP =
+  '<title data-rh="true">GoalBuddies</title><meta charSet="utf-8"/>' +
+  '<meta property="og:url" content="https://goalbuddies.q-projects.tech/"/>';
+
+const pagina = (body: string, kop = GOEDE_KOP) =>
   `<!DOCTYPE html><html lang="nl"><head>${kop}</head><body>${body}</body></html>`;
 
 describe('zichtbareTekst', () => {
@@ -199,6 +207,101 @@ describe('nietGevondenWijktAf — een onbekend adres krijgt index.html (QS8-825)
 
   it('bodystructuur zonder body is null, niet leeg', () => {
     expect(bodystructuur('<html></html>')).toBeNull();
+  });
+});
+
+/**
+ * De head van een geëxporteerde pagina — QS8-829.
+ *
+ * IJKING — met de hand, 06-12-2026, mutatie per grendel tegen deze tests
+ * (vooraf alle tests in dit bestand groen):
+ *   K1 de eis "niet leeg" weg uit `kopBezwaren()`      -> rood: 'een lege titel …', 'witruimte …', 'bezwaren neemt de head mee'
+ *   K2 de telling van `<title>` weg                    -> rood: 'twee titels …'
+ *   K3 `isAlgemeenAdres()` altijd `true`               -> rood: 'het adres van een uitnodiging …', 'isAlgemeenAdres …'
+ *   K4 de zoektocht naar `[code]`/`/uitnodiging` weg   -> rood: 'een routeparameter in de head …'
+ *   K5 de zelfopruimende uitzondering weg              -> rood: 'een vrijgestelde pagina met titel …'
+ *   K6 `kopBezwaren()` niet aangeroepen in `bezwaren()` -> rood: 'bezwaren neemt de head mee'
+ * En op een echte export: main 1ee695a geeft 94 bezwaren (46 pagina's met lege
+ * titel en zonder og:url, plus og:url op de twee vrijgestelde), deze tak 0.
+ */
+describe('kopBezwaren — titel en og:url in de head', () => {
+  const met = (kop: string) => pagina('<div></div>', kop);
+  const OG = '<meta property="og:url" content="https://goalbuddies.q-projects.tech/"/>';
+
+  it('een goede kop heeft geen bezwaren', () => {
+    expect(kopBezwaren('index.html', pagina('<div></div>'))).toEqual([]);
+  });
+
+  it('een lege titel is een bezwaar — de vorm die de export vóór QS8-829 had', () => {
+    const uit = kopBezwaren('index.html', met(`<title data-rh="true"></title>${OG}`));
+    expect(uit).toEqual(['index.html heeft een lege <title>.']);
+  });
+
+  it('een titel met alleen witruimte is ook leeg', () => {
+    expect(kopBezwaren('a.html', met(`<title> \n </title>${OG}`))).toHaveLength(1);
+  });
+
+  it('twee titels zijn een bezwaar, want de eerste wint en die kan leeg zijn', () => {
+    const uit = kopBezwaren('a.html', met(`<title data-rh="true"></title><title>GoalBuddies</title>${OG}`));
+    expect(uit.some((r: string) => r.includes('2 <title>'))).toBe(true);
+  });
+
+  it('geen og:url is een bezwaar, en twee ook', () => {
+    expect(kopBezwaren('a.html', met('<title>GoalBuddies</title>'))[0]).toContain('0 og:url');
+    expect(kopBezwaren('a.html', met(`<title>GoalBuddies</title>${OG}${OG}`))[0]).toContain('2 og:url');
+  });
+
+  it('het adres van een uitnodiging als og:url is een bezwaar', () => {
+    const kop = '<title>GoalBuddies</title><meta property="og:url" content="https://goalbuddies.q-projects.tech/uitnodiging/ABC123"/>';
+    const uit = kopBezwaren('uitnodiging/[code].html', met(kop));
+    expect(uit.some((r: string) => r.includes('niet het algemene adres'))).toBe(true);
+  });
+
+  it('een routeparameter in de head is een bezwaar, ook buiten og:url', () => {
+    const kop = `<title>GoalBuddies [code]</title>${OG}`;
+    expect(kopBezwaren('a.html', met(kop)).some((r: string) => r.includes('routeparameter'))).toBe(true);
+  });
+
+  it('isAlgemeenAdres: alleen een absoluut adres met pad / en verder niets', () => {
+    expect(isAlgemeenAdres('https://goalbuddies.q-projects.tech/')).toBe(true);
+    expect(isAlgemeenAdres('https://goalbuddies.q-projects.tech')).toBe(true);
+    expect(isAlgemeenAdres('https://goalbuddies.q-projects.tech/?code=ABC')).toBe(false);
+    expect(isAlgemeenAdres('https://goalbuddies.q-projects.tech/#ABC')).toBe(false);
+    expect(isAlgemeenAdres('https://goalbuddies.q-projects.tech/groep')).toBe(false);
+    expect(isAlgemeenAdres('/')).toBe(false);
+    expect(isAlgemeenAdres('javascript:alert(1)')).toBe(false);
+  });
+
+  // Het echte register is sinds QS8-833 leeg; de tests voeden het mechanisme met een eigen rij.
+  const VRIJ = new Map([['vrij.html', 'een pagina zonder rootlayout, alleen voor deze test']]);
+
+  it('het echte register is leeg: elke pagina valt onder de rootlayout (QS8-825, QS8-833)', () => {
+    expect([...ZONDER_ROOTLAYOUT.keys()]).toEqual([]);
+  });
+
+  it('een vrijgestelde pagina mag een lege titel hebben, maar og:url blijft geëist', () => {
+    expect(kopBezwaren('vrij.html', met(`<title data-rh="true"></title>${OG}`), VRIJ)).toEqual([]);
+    expect(kopBezwaren('vrij.html', met('<title data-rh="true"></title>'), VRIJ)).toHaveLength(1);
+  });
+
+  it('een vrijgestelde pagina met titel vraagt om opruimen van de uitzondering', () => {
+    expect(kopBezwaren('vrij.html', pagina('<div></div>'), VRIJ)[0]).toContain('haal hem uit ZONDER_ROOTLAYOUT');
+  });
+
+  it('zonder vrijstelling is een lege titel een bezwaar', () => {
+    expect(kopBezwaren('vrij.html', met(`<title data-rh="true"></title>${OG}`))).toEqual([
+      'vrij.html heeft een lege <title>.',
+    ]);
+  });
+
+  it('een pagina zonder head is niet te meten', () => {
+    expect(kopBezwaren('a.html', '<html><body></body></html>')[0]).toContain('geen <head>');
+  });
+
+  it('bezwaren neemt de head mee', () => {
+    const compleet = VERPLICHT.map((pad: string) => ({ pad, html: pagina('<div></div>') }));
+    const uit = bezwaren([...compleet, { pad: 'groep.html', html: met(`<title></title>${OG}`) }]);
+    expect(uit).toEqual(['groep.html heeft een lege <title>.']);
   });
 });
 

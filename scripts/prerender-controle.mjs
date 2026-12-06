@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * prerender-controle — staat er geen zichtbare tekst in de `<body>` van de
- * geëxporteerde pagina's? — QS8-742.
+ * geëxporteerde pagina's? — QS8-742. En sinds QS8-829: heeft elke `<head>` een
+ * niet-lege titel en het algemene adres als `og:url`, zonder code? (`kopBezwaren()`)
  *
  * ⚠️⚠️ **De belofte van QS8-740 is een eigenschap van de échte bouw.** De prerender
  *    van `expo export` tekent in Node, waar `navigator.language` de `LANG` van de
@@ -199,8 +200,93 @@ export function leesPaginas(map = DIST) {
 }
 
 /**
- * De bezwaren tegen deze pagina's: tekst in de body, een ontbrekende body, of een
- * onvolledige bouw.
+ * Pagina's die buiten `app/_layout.tsx` geprerenderd worden en dus geen `<title>`
+ * krijgen — QS8-829. Van deze pagina's wordt alleen de titel niet geëist; `og:url` en
+ * "geen code in de head" gelden onverkort, want die komen uit `app/+html.tsx`.
+ *
+ * ⚠️ **Apache levert `_sitemap.html` nooit voor een gewoon adres.** Een onbekende route
+ *    valt in `.htaccess` terug op `index.html` (`scripts/deploy-web.mjs`), en die
+ *    heeft de titel. Alleen wie letterlijk `/_sitemap` opvraagt, krijgt dit bestand.
+ *
+ * ⚠️ **De uitzondering ruimt zichzelf op.** Krijgt een pagina hier tóch een titel, dan
+ *    wordt de controle rood met "haal hem uit het register". 📏 Dat is precies zo
+ *    gebeurd met `+not-found.html`: sinds QS8-825 (#842) valt die onder de rootlayout,
+ *    en zijn rij is in QS8-829 weggehaald. Een uitzondering die niet meer nodig is en
+ *    blijft staan, dekt de volgende pagina die zijn titel verliest.
+ *    📏 En daarna met `_sitemap.html`: sinds QS8-833 (#849) is dat een eigen route
+ *    onder de rootlayout (`app/_sitemap.tsx`), en het register is sindsdien leeg. Het
+ *    mechanisme blijft: `kopBezwaren()` neemt een register als parameter, zodat de
+ *    tests het met een eigen rij voeden.
+ */
+export const ZONDER_ROOTLAYOUT = new Map();
+
+/**
+ * De `<head>` van een pagina, of `null` als die er niet is.
+ *
+ * @param {string} html
+ * @returns {string | null}
+ */
+export function kop(html) {
+  const m = /<head[^>]*>([\s\S]*?)<\/head>/i.exec(html);
+  return m === null ? null : m[1];
+}
+
+/**
+ * De bezwaren tegen de `<head>` van één pagina — QS8-829.
+ *
+ * - precies één `<title>`, en die is niet leeg (behalve op `ZONDER_ROOTLAYOUT`);
+ * - precies één `og:url`, en dat is het algemene adres van de site: een absoluut
+ *   http(s)-adres met pad `/`, zonder query of fragment;
+ * - nergens een routeparameter (`[code]`) of een pad onder `/uitnodiging`.
+ *
+ * ⚠️ Een groepsnaam kan in een statische export niet staan: de bouw kent geen
+ *    groep. Dat de head er ook ná de hydratie geen krijgt, bewaakt
+ *    `tests/beloftes/een-linkvoorbeeld-draagt-geen-groep.test.ts` in de bron.
+ *
+ * @param {string} pad
+ * @param {string} html
+ * @param {ReadonlyMap<string, string>} [vrijstellingen] standaard `ZONDER_ROOTLAYOUT`
+ * @returns {string[]}
+ */
+export function kopBezwaren(pad, html, vrijstellingen = ZONDER_ROOTLAYOUT) {
+  const head = kop(html);
+  if (head === null) return [`${pad} heeft geen <head>: niet te meten.`];
+
+  const uit = [];
+  const titels = [...head.matchAll(/<title[^>]*>([\s\S]*?)<\/title>/gi)].map((m) => m[1].trim());
+  const vrijgesteld = vrijstellingen.has(pad);
+  if (titels.length !== 1) uit.push(`${pad} heeft ${titels.length} <title>-elementen in plaats van één.`);
+  else if (titels[0] === '' && !vrijgesteld) uit.push(`${pad} heeft een lege <title>.`);
+  else if (titels[0] !== '' && vrijgesteld) {
+    uit.push(`${pad} heeft nu wél een <title>: haal hem uit ZONDER_ROOTLAYOUT.`);
+  }
+
+  const urls = [...head.matchAll(/<meta\s[^>]*property="og:url"[^>]*>/gi)].map(
+    (m) => /content="([^"]*)"/.exec(m[0])?.[1] ?? '',
+  );
+  if (urls.length !== 1) uit.push(`${pad} heeft ${urls.length} og:url-tags in plaats van één.`);
+  else if (!isAlgemeenAdres(urls[0])) uit.push(`${pad} heeft og:url "${urls[0]}", en dat is niet het algemene adres van de site.`);
+
+  if (/\[[a-z_]+\]|\/uitnodiging/i.test(head)) {
+    uit.push(`${pad} noemt een routeparameter of een uitnodigingsadres in de <head>.`);
+  }
+  return uit;
+}
+
+/** Een absoluut http(s)-adres met pad `/` en verder niets. */
+export function isAlgemeenAdres(waarde) {
+  try {
+    const url = new URL(waarde);
+    return /^https?:$/.test(url.protocol) && url.pathname === '/' && url.search === '' && url.hash === '';
+  } catch {
+    // Geen geldig adres: dan is het zeker niet het algemene adres.
+    return false;
+  }
+}
+
+/**
+ * De bezwaren tegen deze pagina's: tekst in de body, een ontbrekende body, een
+ * onvolledige bouw, of een head zonder titel of algemeen `og:url` (QS8-829).
  *
  * @param {ReadonlyArray<{pad: string, html: string}>} paginas
  * @param {(html: string) => string | null} lees geïnjecteerd zodat een test hem kapot kan voeden
@@ -219,6 +305,7 @@ export function bezwaren(paginas, lees = zichtbareTekst) {
     const tekst = lees(html);
     if (tekst === null) uit.push(`${pad} heeft geen <body>: niet te meten, en dus geen geslaagde meting.`);
     else if (tekst !== '') uit.push(`${pad} bevat tekst in de body: "${[...tekst].slice(0, 80).join('')}".`);
+    uit.push(...kopBezwaren(pad, html));
   }
 
   const afwijking = nietGevondenWijktAf(paginas);
@@ -340,12 +427,14 @@ export function hoofd(map = DIST, bronnen = BRONNEN, lees = zichtbareTekst) {
     console.error(
       '\nDe prerender hoort neutraal te zijn (QS8-740): tekst die van de taal afhangt en vóór\n' +
         'de hydratie getekend wordt, geeft React-fout #418 bij elke client met een andere\n' +
-        'taal dan de bouwmachine. Zie `docs/decisions/2026-11-19-de-prerender-is-neutraal-en-de-app-start-na-de-hydratie.md`.',
+        'taal dan de bouwmachine. Zie `docs/decisions/2026-11-19-de-prerender-is-neutraal-en-de-app-start-na-de-hydratie.md`.\n' +
+        'De head hoort een titel en het algemene adres als og:url te dragen, en nooit een\n' +
+        'code of groep (QS8-829, `src/shared/web/linkvoorbeeld.ts`).',
     );
     return 1;
   }
 
-  console.log(`prerender-controle: ${paginas.length} pagina's, geen zichtbare tekst in een body.`);
+  console.log(`prerender-controle: ${paginas.length} pagina's, geen zichtbare tekst in een body, en elke head met titel en algemeen og:url.`);
   return 0;
 }
 
