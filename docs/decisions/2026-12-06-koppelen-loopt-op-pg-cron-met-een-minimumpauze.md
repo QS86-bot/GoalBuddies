@@ -73,5 +73,7 @@ Dit draait de punt-4-keuze van de security-review van QS8-835 om. Die liet koppe
 ## 6. Wanneer dit opnieuw gewogen wordt
 
 - Als de koppelpas langer dan 240 s gaat duren (de hartslag geeft dan `mislukt`).
+📏 Nagelezen op 06-12-2026: QS8-832 (0347 op main, `having count(distinct q.user_id) >= 3` op regel 133) houdt de drempel van drie. Wel tellen sindsdien alleen mensen die onder de grens van tien groepen zitten (`< 10`). Dat maakt de selectie strenger en niet ruimer, en verandert niets aan de reden voor de pauze.
+
 - Als `vorm_buddygroepen()` gaat wachten op meer dan drie mensen. Dan heeft de pauze geen reden meer, en mag de termijn terug naar 300 s.
 - Als het cron-geheim ooit een job opent die gegevens teruggeeft. Dan is "smal" niet meer waar.
