@@ -56,8 +56,18 @@ buitenstaander een bit over elk doel-uuid (§4 van het vorige document, open voo
 de engineer-review). Deze functie geeft een buitenstaander alleen `false`. Wat
 overblijft is voor een lid van de groep: *hoort dit doel-uuid bij iemand die nu
 lid is*. Dat is geen lid-tot-lid-gegeven dat een lid niet al via
-`group_members` ziet, tenzij het doel-uuid uit een andere bron komt. Geen
-nieuwe ER-rij; wel het vermelden waard naast de rij over 0325.
+`group_members` ziet (📏 `group_members_select` is `mag_groep_lezen(group_id)`),
+tenzij het doel-uuid uit een andere bron komt. Voorgesteld als Laag-rij voor de
+engineer-review (security-review van 06-12), naast de rij over 0325.
+**Wordt zwaarder als:** doel-uuid's naar niet-leden lekken (een URL, een
+melding, een systeembericht).
+
+⚠️ **De security-review vond één bijvangst die niet nieuw is:** een
+`correction` mag een `group_id` dragen (de CHECK
+`points_ledger_gemist_is_niet_van_een_groep` geldt alleen voor `cycle_missed`,
+📏 productie 06-12), dus een groepstotaal in `mijn_klassementen()` kan dalen.
+Dat geldt sinds 0333 even goed voor `groep_klassement()`; voorgesteld als
+Laag-rij in de aflevering op QS8-181.
 
 ## 4. Wat er veranderd is, en de ijking
 
