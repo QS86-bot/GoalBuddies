@@ -2386,6 +2386,21 @@ export const en: Record<Sleutel, string> = {
   'klassement.uitnodiging_tekst':
     'The leaderboard is off. If you turn it on, members see each other’s points from this group. A missed week never shows up in it.',
   'klassement.uitnodiging_knop': 'Turn on the leaderboard',
+  // QS8-666 (A57b, 3c-ui): the "All leaderboards" screen. Nothing about losing, dropping or last place, and nothing about a missed week: that is in
+  // the switch's confirmation and on the group page, not here.
+  'klassementen.titel': 'All leaderboards',
+  'klassementen.uitleg': 'The top five of each group, and your place.',
+  'klassementen.filter_label': 'Show',
+  'klassementen.filter_alle': 'All ({n})',
+  'klassementen.jij': 'you',
+  'klassementen.rij_label_jij': 'Place {positie}: {naam} (you), {punten}',
+  'klassementen.alle_leden': 'All {n} members',
+  'klassementen.leeg_titel': 'No leaderboards yet',
+  'klassementen.leeg_tekst': 'Once one of your groups has a leaderboard, it shows up here.',
+  'klassementen.naar_groepen': 'Go to your groups',
+  'klassementen.laden_mislukt': 'The leaderboards could not be loaded.',
+  'klassementen.meer_groepen': 'Load more groups',
+  'klassementen.meer_mislukt': 'Could not load more groups.',
   'klassement.uitnodiging_weg_knop': "Don't show again",
   'klassement.uitnodiging_weg_uitleg': 'Only for you. If someone turns the leaderboard on and off again, this card comes back.',
   'klassement.uitnodiging_weg_mislukt': 'The card could not be dismissed. Please try again.',
@@ -3245,4 +3260,8 @@ export const en: Record<Sleutel, string> = {
     'You already have a share in this team goal.',
   'teamdoel.streefdatum_verstreken':
     'The target date of this team goal has passed, so you can no longer take a share in it.',
+  'nietgevonden.titel': 'Not found',
+  'nietgevonden.kop': 'This page does not exist',
+  'nietgevonden.tekst': 'The address is wrong, or the page is no longer there.',
+  'nietgevonden.naar_begin': 'Go to the start',
 };
