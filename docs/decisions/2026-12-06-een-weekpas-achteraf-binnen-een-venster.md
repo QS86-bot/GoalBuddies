@@ -1,7 +1,7 @@
 # Een weekpas achteraf, binnen een venster van 48 uur
 
 **Issue:** QS8-756 (Fase 6.1, optie B uit het voorstel over bescherming bij een gemiste week).
-**Migratie:** `supabase/migrations/0344_weekpas_achteraf_binnen_een_venster.sql`.
+**Migratie:** `supabase/migrations/0346_weekpas_achteraf_binnen_een_venster.sql`.
 **Datum:** 06-12-2026. **Status:** gebouwd, de migratie wacht op Quintens backup en gaat via Orchestrator B en U.
 
 ## Waarom dit gebouwd is zonder aangetoond gat

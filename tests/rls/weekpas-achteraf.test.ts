@@ -6,7 +6,7 @@ import { psql, stackBeschikbaarOfFaal } from './psql-stack';
 import { proefCode } from './proefid';
 
 /**
- * Een weekpas achteraf, binnen het venster — QS8-756, migratie 0344.
+ * Een weekpas achteraf, binnen het venster — QS8-756, migratie 0346.
  *
  * ⚠️⚠️ **De belofte is een eigenschap van het geheel** (regel 18): rollover, RPC en wat
  *    een groepslid ziet, samen. Elk onderdeel bestond al (`verbruik_weekpas()`,
@@ -157,7 +157,7 @@ const meet = (expressie: string): string => `select '»' || (${expressie});`;
 const meetSql = (sql: string): string =>
   sql.replace(/select coalesce\(/g, "select '»' || coalesce(");
 
-describe.skipIf(!beschikbaar)('QS8-756 — een weekpas achteraf, binnen het venster (0344)', () => {
+describe.skipIf(!beschikbaar)('QS8-756 — een weekpas achteraf, binnen het venster (0346)', () => {
   it('de tweede tijdzone ligt werkelijk in een andere week', () => {
     // Anders bewijzen vier klokken niet meer dan twee.
     expect(grensVoor(KLOKKEN[0]!)).not.toBe(grensVoor(KLOKKEN[1]!));

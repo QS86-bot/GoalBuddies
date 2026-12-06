@@ -1,4 +1,4 @@
--- 0344_weekpas_achteraf_binnen_een_venster.sql — QS8-756: een weekpas achteraf inzetten, binnen 48 uur na het sluiten van de week
+-- 0346_weekpas_achteraf_binnen_een_venster.sql — QS8-756: een weekpas achteraf inzetten, binnen 48 uur na het sluiten van de week
 --
 -- ROLLBACK-PAD:
 --   drop function if exists public.zet_weekpas_achteraf_in(uuid, date);

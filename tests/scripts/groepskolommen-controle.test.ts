@@ -136,7 +136,7 @@ describe('de census zelf', () => {
     //    eigenaar-only; rij 56 in `docs/decisions/002-domeinregel7-oppervlakken.md`.
     // ⚠️ **47 sinds 0340, en dat was 46.** `klassement_uitnodiging_weg` erbij (QS8-784): de eigen wegklik van de
     //    klassementuitnodiging, eigenaar-only zoals `groep_demping`.
-    // ⚠️ **48 sinds 0344, en dat was 47.** `weekpas_vensters` erbij (QS8-756): het achteraf-venster van de
+    // ⚠️ **48 sinds 0346, en dat was 47.** `weekpas_vensters` erbij (QS8-756): het achteraf-venster van de
     //    weekpas, eigenaar-only, want een open venster is een gemiste week.
     expect(Object.keys(CENSUS)).toHaveLength(48);
   });
