@@ -38,10 +38,11 @@
  *    `true` zijn in `supabase/config.toml` én op productie. Zie
  *    `verifyJwtAfwijking()`.
  *
- *    📏 Grens: dat `main()` die toets ook echt aanroept, staat niet onder een
- *    test, want `main()` doet netwerkverkeer. Bij QS8-831 is dat met de hand
- *    geijkt met een nagebootste `fetch`; haal je de toets uit de lus, dan bleef
- *    de suite groen.
+ *    De lus staat in `meetVerifyJwt()` en is getoetst met een nagebootste API,
+ *    ook voor een functie die wel in de repo staat en niet in `FUNCTIES`.
+ *    📏 Grens: dat `main()` de rode functies daarvan overneemt, staat niet onder
+ *    een test, want `main()` doet netwerkverkeer. Bij QS8-831 is dat met de hand
+ *    geijkt met een nagebootste `fetch`: zonder die overname bleef de exitcode 0.
  *
  * ⚠️ **Kan de bundel niet gelezen worden, dan zegt hij dat** — en meldt hij
  *    níét dat alles afwijkt. Een controle die bij een onbekend formaat "alles
@@ -80,7 +81,7 @@
 import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
 import { gunzipSync, brotliDecompressSync, inflateSync } from 'node:zlib';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import process from 'node:process';
@@ -165,6 +166,67 @@ export function verifyJwtUitConfig(tekst) {
     }
   }
   return uit;
+}
+
+/**
+ * Welke functies op `verify_jwt` gemeten worden: de vereniging van `FUNCTIES`,
+ * de mappen in `supabase/functions/` en de `[functions.*]`-blokken in
+ * `config.toml` — QS8-831.
+ *
+ * ⚠️ **Niet alleen `FUNCTIES`.** De security-review van QS8-831 vond dat
+ *    `koppelen` op deze manier buiten de meting viel: hij staat in de repo en in
+ *    `config.toml`, maar (nog) niet in de lijst waarvan de bundel vergeleken
+ *    wordt. Juist een functie die net nieuw is, is de functie waarvan niemand
+ *    weet hoe hij gedeployd is.
+ *
+ * @param {readonly string[]} functies
+ * @param {readonly string[]} mappen
+ * @param {readonly string[]} configSleutels
+ * @returns {string[]}
+ */
+export function teMetenOpJwt(functies, mappen, configSleutels) {
+  return [...new Set([...functies, ...mappen, ...configSleutels])].sort();
+}
+
+/**
+ * Meet `verify_jwt` voor elke functie uit `teMetenOpJwt()` — QS8-831.
+ *
+ * ⚠️ **Het netwerk komt binnen als `haal`, en dat is de reden dat deze lus niet
+ *    in `main()` staat.** De security-review vond dat de meting `koppelen`
+ *    oversloeg omdat hij over `FUNCTIES` liep. Stond de lus in `main()`, dan
+ *    bleef de suite groen als iemand hem terugzette; zo toetst
+ *    `tests/scripts/edge-gedeployd.test.ts` hem met een nagebootste API.
+ *
+ * ⚠️ Een functie in `FUNCTIES` die niet gedeployd is, is rood: die hoort er te
+ *    staan. Een andere die er niet staat, is nergens open en dus niet rood.
+ *
+ * @param {{
+ *   functies: readonly string[],
+ *   mappen: readonly string[],
+ *   config: Record<string, boolean | null>,
+ *   haal: (slug: string) => Promise<{ gedeployd: false } | { gedeployd: true, verifyJwt: unknown }>,
+ * }} invoer
+ * @returns {Promise<{ regels: string[], rood: string[] }>}
+ */
+export async function meetVerifyJwt({ functies, mappen, config, haal }) {
+  const regels = [];
+  const rood = [];
+  for (const slug of teMetenOpJwt(functies, mappen, Object.keys(config))) {
+    const meting = await haal(slug);
+    if (!meting.gedeployd) {
+      regels.push(`  · ${slug} — niet gedeployd; verify_jwt niets te meten`);
+      if (functies.includes(slug)) rood.push(slug);
+      continue;
+    }
+    const afwijking = verifyJwtAfwijking(slug, config[slug], meting.verifyJwt);
+    if (afwijking !== null) {
+      rood.push(slug);
+      regels.push(`  ✗ verify_jwt: ${afwijking}`);
+    } else {
+      regels.push(`  ✓ ${slug} — verify_jwt true, in config.toml én gedeployd`);
+    }
+  }
+  return { regels, rood };
 }
 
 /**
@@ -507,12 +569,18 @@ async function haalBundel(ref, token, slug) {
  *
  * ⚠️ Geeft terug wat de API zegt, ook als dat geen boolean is: de beslissing
  *    staat in `verifyJwtAfwijking()`, en die keurt alles behalve `true` af.
+ *
+ * @returns {Promise<{ gedeployd: false } | { gedeployd: true, verifyJwt: unknown }>}
  */
 async function haalVerifyJwt(ref, token, slug) {
   const antwoord = await fetch(`${API}/v1/projects/${ref}/functions/${slug}`, {
     headers: { Authorization: `Bearer ${token}` },
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
+
+  // ⚠️ Een 404 is "niet gedeployd", en dat is iets anders dan "open": een
+  //    functie die er niet is, kan niemand aanroepen. Elke andere fout werpt.
+  if (antwoord.status === 404) return { gedeployd: false };
 
   if (!antwoord.ok) {
     throw new Error(
@@ -522,7 +590,7 @@ async function haalVerifyJwt(ref, token, slug) {
 
   /** @type {{ verify_jwt?: unknown }} */
   const functie = await antwoord.json();
-  return functie.verify_jwt;
+  return { gedeployd: true, verifyJwt: functie.verify_jwt };
 }
 
 function gitStatusVanFuncties() {
@@ -571,20 +639,25 @@ async function main() {
   const rood = new Set();
   let onleesbaar = 0;
   const config = verifyJwtUitConfig(leesUitRepo('config.toml') ?? '');
+  const mappen = readdirSync(join(WORTEL, 'supabase', 'functions'), { withFileTypes: true })
+    .filter((d) => d.isDirectory() && d.name !== '_shared')
+    .map((d) => d.name);
+
+  // ⚠️ Vóór de bundels en los ervan: een functie met de goede code en
+  //    `verify_jwt` uit is open voor een ongetekend token (QS8-831). Dat is
+  //    erger dan een verouderde module, en het mag niet wegvallen achter een
+  //    bundel die niet te lezen is.
+  const jwt = await meetVerifyJwt({
+    functies: FUNCTIES,
+    mappen,
+    config,
+    haal: (slug) => haalVerifyJwt(ref, token, slug),
+  });
+  for (const regel of jwt.regels) console.log(regel);
+  for (const slug of jwt.rood) rood.add(slug);
+  console.log('');
 
   for (const slug of FUNCTIES) {
-    // ⚠️ Vóór de bundel en los ervan: een functie met de goede code en
-    //    `verify_jwt` uit is open voor een ongetekend token (QS8-831). Dat is
-    //    erger dan een verouderde module, en het mag niet wegvallen achter een
-    //    bundel die niet te lezen is.
-    const jwt = verifyJwtAfwijking(slug, config[slug], await haalVerifyJwt(ref, token, slug));
-    if (jwt !== null) {
-      rood.add(slug);
-      console.log(`  ✗ verify_jwt: ${jwt}`);
-    } else {
-      console.log(`  ✓ ${slug} — verify_jwt true, in config.toml én gedeployd`);
-    }
-
     const verwacht = modulesVoor(leesUitRepo, `functions/${slug}/index.ts`);
     const tekst = await haalBundel(ref, token, slug);
     const gevonden = modulesInBundel(tekst);

@@ -17,6 +17,12 @@
 #    en wordt rood zodra dat geen `true` is, of zodra hier een functie ontbreekt.
 #    Zet hier nooit `false` zonder een besluit; de reden staat in
 #    `docs/ENGINEER-REVIEW.md` (de rij van 28-08 over `verify_jwt`).
+#
+# ⚠️⚠️ **Draai nooit `supabase config push`.** Dit bestand noemt alleen de
+#    functies. Voor alles wat er niet in staat neemt de CLI zijn eigen
+#    standaard aan, zoals `[auth] site_url` op localhost en een kortere minimale
+#    wachtwoordlengte. Een `config push` zet die standaarden op productie
+#    (security-review QS8-831, M2).
 
 project_id = "goalbuddies"
 

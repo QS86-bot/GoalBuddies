@@ -10,8 +10,10 @@ import {
   TOKEN_ONTBREEKT,
   inhoudsafwijkingen,
   leesbaar,
+  meetVerifyJwt,
   modulesInBundel,
   modulesVoor,
+  teMetenOpJwt,
   tokenMelding,
   verifyJwtAfwijking,
   verifyJwtUitConfig,
@@ -62,6 +64,65 @@ describe('verify_jwt — QS8-831', () => {
     const config = verifyJwtUitConfig(readFileSync(join(WORTEL, 'config.toml'), 'utf8'));
     for (const slug of mappen) expect(config[slug], slug).toBe(true);
     for (const slug of FUNCTIES) expect(verifyJwtAfwijking(slug, config[slug], true), slug).toBeNull();
+  });
+
+  // ⚠️ De naad die de security-review van QS8-831 vond: de meting liep over
+  //    `FUNCTIES`, en `koppelen` stond daar niet in. Nu loopt hij over de
+  //    vereniging; deze toets eist bovendien dat config.toml en de mappen
+  //    dezelfde functies noemen, zodat een vijfde functie niet tussen wal en
+  //    schip valt.
+  it('noemt in config.toml precies de functies in de repo', () => {
+    const config = verifyJwtUitConfig(readFileSync(join(WORTEL, 'config.toml'), 'utf8'));
+    expect(Object.keys(config).sort()).toEqual(mappen);
+  });
+
+  it('meet de vereniging van FUNCTIES, de mappen en config.toml', () => {
+    expect(teMetenOpJwt(['a', 'b'], ['b', 'c'], ['d', 'a'])).toEqual(['a', 'b', 'c', 'd']);
+    expect(teMetenOpJwt(FUNCTIES, mappen, [])).toContain('koppelen');
+    for (const slug of mappen) expect(teMetenOpJwt(FUNCTIES, mappen, []), slug).toContain(slug);
+  });
+
+  describe('meetVerifyJwt — de lus, met een nagebootste API', () => {
+    const config = { rollover: true, koppelen: true } as const;
+    const api =
+      (stand: Record<string, unknown>) =>
+      async (slug: string) =>
+        stand[slug] === 404
+          ? ({ gedeployd: false } as const)
+          : ({ gedeployd: true, verifyJwt: slug in stand ? stand[slug] : true } as const);
+
+    // K1 van de review: `koppelen` stond niet in FUNCTIES en werd daarom nooit
+    // gemeten. Hier staat hij alleen in de mappen en in config.toml.
+    it('meet een functie die alleen in de repo en config.toml staat', async () => {
+      const uit = await meetVerifyJwt({
+        functies: ['rollover'],
+        mappen: ['rollover', 'koppelen'],
+        config: { ...config },
+        haal: api({ koppelen: false }),
+      });
+      expect(uit.rood).toEqual(['koppelen']);
+      expect(uit.regels.join('\n')).toContain('koppelen — gedeployd met verify_jwt false');
+    });
+
+    it('is rood voor een functie uit FUNCTIES die niet gedeployd is, en niet voor een andere', async () => {
+      const uit = await meetVerifyJwt({
+        functies: ['rollover'],
+        mappen: ['rollover', 'koppelen'],
+        config: { ...config },
+        haal: api({ rollover: 404, koppelen: 404 }),
+      });
+      expect(uit.rood).toEqual(['rollover']);
+    });
+
+    it('is groen als alles true is', async () => {
+      const uit = await meetVerifyJwt({
+        functies: ['rollover'],
+        mappen: ['rollover', 'koppelen'],
+        config: { ...config },
+        haal: api({}),
+      });
+      expect(uit.rood).toEqual([]);
+    });
   });
 
   it('leest true, false en alles daarbuiten als null', () => {
