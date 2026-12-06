@@ -29,8 +29,8 @@ export interface WeekpasVenster {
 /** De open vensters per doel-id. Bij meer dan één per doel wint het eerst verlopende. */
 export type WeekpasVensters = ReadonlyMap<string, WeekpasVenster>;
 
-/** De RPC achter het aanbod; vóór 0346 bestaat hij niet. */
-export const VENSTERFUNCTIE = 'open_weekpasvensters';
+/** De RPC achter het aanbod; vóór 0346 bestaat hij niet. ⚠️ De aanroep zelf schrijft de naam letterlijk: `keten:controle` zoekt `.rpc('…')` en ziet een constante niet. */
+const VENSTERFUNCTIE = 'open_weekpasvensters';
 
 /**
  * Is dit de fout "deze functie bestaat (nog) niet" voor `open_weekpasvensters`? — QS8-853.
@@ -56,7 +56,7 @@ export function rpcOntbreekt(fout: { readonly code?: string; readonly message?: 
  *    Elke andere fout gaat naar `reportError`; de ontbrekende functie niet (QS8-853, zie `rpcOntbreekt()`).
  */
 export async function fetchWeekpasVensters(): Promise<WeekpasVensters> {
-  const { data, error } = await achterafDb().rpc(VENSTERFUNCTIE);
+  const { data, error } = await achterafDb().rpc('open_weekpasvensters');
 
   if (error) {
     if (!rpcOntbreekt(error)) reportError(error, 'weekpas.vensters', { sqlstate: error.code });
