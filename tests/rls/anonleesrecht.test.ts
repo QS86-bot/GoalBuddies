@@ -106,6 +106,12 @@ const REGISTER: Readonly<Record<string, string>> = {};
  *    zweeg — en dan bewaakt hij de kant die stuk kán gaan niet meer.
  */
 const GEEN_CLIENTLEZER: Readonly<Record<string, string>> = {
+  uurjob_aanroepen:
+    'Het logboek van de uurjobs op `pg_cron` (0345, QS8-835). Hoe vaak een job liep is geen ' +
+    'gegeven voor een gebruiker; de hartslag loopt via `uurjob_hartslag()`, alleen voor `service_role`.',
+  uurjob_slot:
+    'Het slot van de uurjobs (0345, QS8-835): één run per job tegelijk. Alleen `neem_uurjob_slot()` ' +
+    'schrijft hem, en een client die hem kan lezen, ziet wanneer een job loopt.',
   team_progress_events:
     'De teller achter de teambalk (0320, QS8-655). Alleen leesbaar via `teambalk()`, als één getal: ' +
     'een leesbare rij geeft per mijlpaal een tijdstip, en tijdstippen naast elkaar zijn een delta per ' +

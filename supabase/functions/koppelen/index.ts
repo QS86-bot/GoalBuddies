@@ -7,6 +7,7 @@ import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { localDateIn } from '../_shared/time/zoned.ts';
 import { meld } from '../_shared/melden.ts';
 import { metCors } from '../_shared/cors.ts';
+import { toegangVan } from '../_shared/aanroeper/index.ts';
 
 /**
  * De koppelpas — QS8-233, migraties 0299 en 0300.
@@ -76,22 +77,6 @@ const GROEPEN_PER_RONDE = 20;
  */
 const PEILZONE = 'UTC';
 
-/** De rol uit een JWT, zonder de handtekening te controleren — dat deed het platform al. */
-function rolUit(authHeader: string): string {
-  const token = authHeader.replace(/^Bearer\s+/i, '');
-  const stukken = token.split('.');
-  if (stukken.length !== 3) return '';
-
-  try {
-    const payload = stukken[1].replace(/-/g, '+').replace(/_/g, '/');
-    const json = atob(payload.padEnd(payload.length + ((4 - (payload.length % 4)) % 4), '='));
-    const claims = JSON.parse(json) as { role?: string };
-    return claims.role ?? '';
-  } catch {
-    return '';
-  }
-}
-
 /**
  * De systeemclient, met het type dat de aanroep zélf oplevert.
  *
@@ -99,12 +84,11 @@ function rolUit(authHeader: string): string {
  *    instantieert de generieken met hun defaults (`unknown` en `never`), en die
  *    zijn niet toewijsbaar aan wat de echte aanroep oplevert.
  */
-function maakClient(auth: string) {
-  return createClient(
-    Deno.env.get('SUPABASE_URL') ?? '',
-    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? auth.replace(/^Bearer\s+/i, ''),
-    { auth: { persistSession: false } },
-  );
+function maakClient(sleutel: string) {
+  // ⚠️ De sleutel komt uit `toegangVan()` (QS8-835): die uit de omgeving, of bij
+  //    een service-role-aanroep zonder omgevingssleutel diens eigen Bearer. Een
+  //    cron-aanroep valt nooit terug op zijn Bearer, want dat is de anon-key.
+  return createClient(Deno.env.get('SUPABASE_URL') ?? '', sleutel, { auth: { persistSession: false } });
 }
 
 interface Vormuitkomst {
@@ -118,11 +102,17 @@ interface Vormuitkomst {
 //    `metCors` niets; mét een `Origin` bespaart hij de volgende die hem vanaf het
 //    web probeert twee minuten zoeken.
 Deno.serve(metCors(async (req: Request) => {
-  const auth = req.headers.get('Authorization') ?? '';
-
-  if (rolUit(auth) !== 'service_role') {
-    return new Response(JSON.stringify({ error: 'Alleen aanroepbaar als service_role' }), {
-      status: 403,
+  const toegang = toegangVan(req.headers, {
+    // ⚠️ Bewust geen cron-geheim (security-review QS8-835, punt 4): de koppelpas
+    //    staat niet in de planning van `pg_cron`, dus het geheim hoeft hier de
+    //    deur niet te openen. Komt hij erin, dan in dezelfde migratie als de
+    //    planning, en dan pas `Deno.env.get('CRON_SECRET')` hier.
+    cronGeheim: undefined,
+    serviceRoleKey: Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'),
+  });
+  if (!toegang.toegang) {
+    return new Response(JSON.stringify({ error: toegang.code }), {
+      status: toegang.status,
       headers: { 'Content-Type': 'application/json' },
     });
   }
@@ -131,7 +121,7 @@ Deno.serve(metCors(async (req: Request) => {
   //    een Edge Function bevriezen zodra het antwoord verstuurd is; een
   //    niet-afgewachte melding komt dan nooit aan. Eerst melden, dan antwoorden.
   try {
-    return await draaiKoppelpas(auth);
+    return await draaiKoppelpas(toegang.sleutel);
   } catch (fout) {
     await meld(fout, 'koppelen', { code: 'koppelen_onverwacht_gestopt' });
     return new Response(JSON.stringify({ error: 'koppelen_onverwacht_gestopt' }), {
@@ -141,8 +131,8 @@ Deno.serve(metCors(async (req: Request) => {
   }
 }));
 
-async function draaiKoppelpas(auth: string): Promise<Response> {
-  const db = maakClient(auth);
+async function draaiKoppelpas(sleutel: string): Promise<Response> {
+  const db = maakClient(sleutel);
   const nu = new Date();
   const vandaag = localDateIn(PEILZONE, nu);
 
