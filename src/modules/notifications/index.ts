@@ -47,6 +47,7 @@ export { expoPush } from './expo-bron';
 export {
   abonnementNaarToken,
   huidigeMeldingenstand,
+  standMetAbonnement,
   maakWebPushBron,
   meldingenstand,
   SERVICE_WORKER_PAD,

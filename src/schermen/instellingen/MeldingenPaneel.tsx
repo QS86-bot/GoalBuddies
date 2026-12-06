@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 
 import { updateProfiel, type Profiel as ProfielRij } from '@/modules/auth';
@@ -7,6 +7,7 @@ import {
   herinneringVelden,
   huidigeMeldingenstand,
   registreerPushToken,
+  standMetAbonnement,
   tijdVoorInvoer,
   laatstePushWeigering,
   verwijderPushToken,
@@ -520,6 +521,25 @@ function StilteVenster({
   );
 }
 
+/**
+ * Corrigeert de stand bij het openen: toestemming zonder abonnement is `uit` en
+ * niet `aan` (QS8-117, zie `standMetAbonnement()`). Alleen lezen, één keer.
+ */
+function useStandMetAbonnement(
+  sleutel: ReturnType<typeof clientEnv>['vapidPublicKey'],
+  setStand: (stand: Meldingenstand) => void,
+): void {
+  useEffect(() => {
+    let actief = true;
+    void standMetAbonnement(huidigeMeldingenstand(sleutel)).then((echt) => {
+      if (actief) setStand(echt);
+    });
+    return () => {
+      actief = false;
+    };
+  }, [sleutel, setStand]);
+}
+
 /** De stand van de pushmeldingen en de twee handelingen die hem veranderen. */
 function useMeldingenstand(
   userId: string,
@@ -527,6 +547,7 @@ function useMeldingenstand(
 ) {
   const [stand, setStand] = useState<Meldingenstand>(() => huidigeMeldingenstand(sleutel));
   const [bezig, setBezig] = useState(false);
+  useStandMetAbonnement(sleutel, setStand);
   // ⚠️ **De stille kant van QS8-377.** `Pushwacht` registreert bij elke start
   //    opnieuw en heeft geen scherm om iets op te tonen; een melding bij elke
   //    start zou erger zijn dan geen. Mislukte die registratie, dan onthoudt de
