@@ -56,3 +56,44 @@ Test 4 en 5 kwamen er na de security-review. Met alleen de eerste drie bleef all
 
 - de lijst die `vorm_buddygroepen()` meegeeft groter wordt dan 50 rijen. Het werk groeit kwadratisch met die lengte.
 - iemand de pogingen laat beginnen bij iets anders dan rij 1. Dan verandert wie er vandaag gekoppeld wordt, en dat is een eigen besluit.
+
+## Vervolg QS8-854 (07-12-2026): de worstcase is gemeten en begrensd, migratie 0349
+
+📏 **Gemeten, alleen lokaal** (Postgres 16.15, 4 vCPU, schema t/m 0348): 336
+bakken × 50 wachtenden, driehoekvrij geblokkeerd (K25,25), zodat er nooit een groep
+vormt. Op 0348 duurde `vorm_buddygroepen(current_date, 20)` **40,5 s**, met
+1.226.400 aanroepen van `blokkade_tussen()`. Met 0349 is dat **13,5 s**. De
+volledige meting staat in QS8-854.
+
+**Besluit Orchestrator B: optie A.**
+
+1. `vorm_een_buddygroep()` probeert hoogstens **tien** startrijen.
+2. `vorm_buddygroepen()` stopt na **60 s** met SQLSTATE `57014`, en de hele run
+   draait terug.
+
+**De prijs van A.** Een bak die alleen vanaf startrij 11 of later kan vormen, wacht
+tot de wachtrij verschuift: een oudere rij verloopt (hoogstens veertien dagen) of
+wordt in een andere poging gekoppeld. Er verhongert geen andere bak, want de grens
+zit per bak en niet over de hele run. De vorm van deze migratie, wie de anderen
+blokkeert wacht zelf langer, wordt daardoor ruimer: met elf of meer blokkeerders
+vooraan wacht ook de rest van de bak.
+
+**Afgewezen.**
+- **B, alleen een tijdsbudget.** In de worstcase faalt dan elke run en vormt niemand
+  meer een groep, en dat blijft zo tot de wachtrij verandert.
+- **C, een budget met `exit`.** De gevormde groepen blijven, maar dezelfde
+  onvormbare bakken vooraan eten elke run het budget op, en de bakken erachter
+  verhongeren. Dat is de fout die 0347 oploste.
+- **D, niets bouwen.** Op de gratis tier is de run waarschijnlijk 2 tot 3 keer
+  trager (80–120 s), en de wandklok van `koppelen` is 150 s. Dat is te dichtbij.
+
+⚠️ **Afwijking van de letterlijke vorm.** Gevraagd was `statement_timeout = '60s'`
+op de functie. 📏 Lokaal gemeten werkt dat niet: een functie met `set
+statement_timeout = '1s'` sliep 3 s en gaf gewoon antwoord. `set_config(…, true)`
+in het lichaam deed hetzelfde. Postgres zet de timer bij het begin van het
+buitenste statement. Gebouwd is daarom dezelfde uitkomst met de klok zelf: een
+`raise` met `57014`, dezelfde code als een echte time-out.
+`goalbuddies.matcher_budget_s` kan het budget alleen verlagen (`least(60, …)`),
+voor de test.
+
+**Grendel:** `tests/rls/buddymatcher-begrensd.test.ts`, per grendel geijkt.
