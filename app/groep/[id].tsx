@@ -40,6 +40,7 @@ import {
 } from '@/modules/goals';
 import { fetchIsTeamgroep } from '@/modules/organisaties';
 import { DempGroep, groepInhoud, KlassementUitnodiging } from '@/schermen/groep';
+import { AlleKlassementenKnop, KlassementRegel } from '@/schermen/klassementen';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { toonDatum } from '@/shared/time';
 import { space } from '@/shared/theme';
@@ -311,7 +312,7 @@ export default function GroepDetail() {
             {klassementPlek(s.klassement, s.groep, s.beheerder, s.uitnodigingWeg) === 'uitnodiging' ? (
               <KlassementUitnodiging groupId={s.groep?.id ?? ''} userId={userId ?? ''} onTerug={herlaad} />
             ) : (
-              <KlassementKaart uitkomst={s.klassement} onOpnieuw={herlaad} />
+              <GroepsklassementKaart uitkomst={s.klassement} onOpnieuw={herlaad} />
             )}
 
             {/*
@@ -945,6 +946,10 @@ function KoppelDoel({
 /**
  * Het klassement van een groep die er een heeft — QS8-254 (A54), sinds QS8-666 (A57) aan `groups.klassement_aan`.
  *
+ * ⚠️ **Niet dezelfde als `KlassementKaart` in `src/schermen/klassementen`** (QS8-856). Die toont één groep op "Alle klassementen", met de
+ *    bovenste vijf en je eigen plek; deze toont de hele eerste pagina van één groep, met een foutstand. Tot QS8-856 heetten ze allebei
+ *    `KlassementKaart`; de naam is het enige dat ze deelden.
+ *
  * ⚠️ **Er is geen tak voor "beschermde groep".** Dit component weet niet wat
  *    `groups.zichtbaarheid` of `klassement_aan` is en hoeft dat niet te weten: heeft de
  *    groep geen klassement, dan komen er nul rijen binnen en rendert het niets. Zou het scherm de
@@ -955,7 +960,7 @@ function KoppelDoel({
  *    `Klassementsrij` heeft een totaal en een positie en verder niets — geen
  *    delta, geen datum. Die kolommen bestaan niet in `groep_klassement()`.
  */
-function KlassementKaart({
+function GroepsklassementKaart({
   uitkomst,
   onOpnieuw,
 }: {
@@ -989,42 +994,21 @@ function KlassementKaart({
       {iedereenOpNul ? (
         <Body muted>{t('klassement.leeg')}</Body>
       ) : (
-        rijen.map((rij) => <KlassementRij key={rij.userId} rij={rij} />)
+        rijen.map((rij) => <KlassementRegel key={rij.userId} rij={rij} />)
       )}
 
       {meer ? (
         <Caption>{t('klassement.van_totaal', { getoond: rijen.length, totaal })}</Caption>
       ) : null}
+      <AlleKlassementenKnop />
     </Card>
-  );
-}
-
-/** Eén regel: plek, naam, punten. Meer valt er niet te tonen. */
-function KlassementRij({ rij }: { readonly rij: Klassementsrij }) {
-  const punten =
-    rij.punten === 1 ? t('klassement.punten_een') : t('klassement.punten_meer', { n: rij.punten });
-
-  return (
-    <View
-      style={styles.klassementRij}
-      accessible
-      accessibilityLabel={t('klassement.rij_label', {
-        positie: rij.positie,
-        naam: rij.naam,
-        punten,
-      })}
-    >
-      <Caption>{rij.positie}</Caption>
-      <Body>{rij.naam}</Body>
-      <Caption>{punten}</Caption>
-    </View>
   );
 }
 
 /**
  * De heldenlijst van een open groep — QS8-493.
  *
- * ⚠️ Dezelfde drie standen als `KlassementKaart` en om dezelfde reden: nul
+ * ⚠️ Dezelfde drie standen als `GroepsklassementKaart` en om dezelfde reden: nul
  *    rijen betekent "beschermde groep" óf "geen lid", en dat is allebei
  *    terecht niets. Een fout is iets anders en zegt dat ook.
  */
@@ -1290,12 +1274,6 @@ const styles = StyleSheet.create({
   //    80 tekens zijn (`profiles.display_name`) en duwde de held anders van het
   //    scherm. Gevonden in de gebruikersreview.
   heldenRij: { flexDirection: 'row' },
-  klassementRij: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space.blokGap - 3,
-  },
   knoppen: { flexDirection: 'row', gap: space.blokGap - 3, flexWrap: 'wrap' },
 });
 

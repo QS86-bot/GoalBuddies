@@ -232,3 +232,22 @@ Gelijktijdig draaien kan niet: de huur van 0345 sluit dat uit, en `herkans_uurjo
 - het venster van 0349 in `neem_uurjob_slot()`. `registerdrift:controle` wordt rood als hij regels laat vallen.
 - de kolom `herkansingen` in `uurjob_hartslag()`. Een `create or replace` met het oude returntype faalt daar luid.
 - `koppelen` in de lijst van `herkans_uurjob()` en `sluit_uurjob_venster()`, en een eigen `uurjob-koppelen-herkansing`, als koppelen een herkansing wil. De naadtoets in `tests/scripts/uurjobs-controle.test.ts` eist dat elke job in `PG_CRON_JOBS` er een heeft.
+
+## Aanvulling QS8-855 (06-12-2026): de anon-JWT in Vault rouleert mee
+
+`uurjobs_anon_key` is een kopie van de legacy anon-key en verloopt mee met een
+rotatie van het JWT-geheim. De rotatie-instructie in `docs/DEPLOY.md` §2.10 noemt
+hem nu, met de `vault.update_secret()`-regel en de meting erna.
+
+- **Hoe snel een vergeten kopie opvalt.** Het issue schatte "na een dag". Gemeten in
+  de code is het korter: `beoordeelHartslag()` wordt rood zodra de laatste geslaagde
+  run ouder is dan `MAX_LEEFTIJD_PG_CRON_UUR` (3 uur). Wat de vertraging bepaalt, is
+  wanneer `uurjobs.yml` zelf vuurt (best-effort). Daar is niets sneller aan te maken
+  zonder een tweede planner. Gekozen is alleen een **verdachte in de rode regel**
+  (`ROTATIEHINT`) bij mislukte aanroepen zonder recente geslaagde. De hartslag kent
+  geen statuscode, dus een 500 ziet er hetzelfde uit. Daarom noemt de regel de meting
+  en niet de conclusie. Een statuscode in `uurjob_hartslag()` vraagt een migratie,
+  en die is voor een hint te zwaar.
+- **`sb_publishable_…` is geen JWT.** Na de overstap is er geen geldige waarde voor
+  `uurjobs_anon_key`. Dat vraagt een eigen besluit (uit `verify_jwt` halen of een
+  andere JWT meesturen). Hier is niets omgezet; DEPLOY.md waarschuwt ervoor.

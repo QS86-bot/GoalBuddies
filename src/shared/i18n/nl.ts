@@ -1108,7 +1108,7 @@ export const nl = {
   'profiel.vragenlijst_knop_beantwoorden': 'Vragen beantwoorden',
   'profiel.vragenlijst_knop_aanpassen': 'Antwoorden aanpassen',
   'profiel.verwijder_titel': 'Account verwijderen',
-  'profiel.verwijder_uitleg': 'Je doelen, weken, Dagzetten, punten en lidmaatschappen verdwijnen. Wat blijft staan zijn de goedkeuringen die jij aan je buddy’s gaf en je berichten in de groepschat, zonder je naam erbij. Die zijn van hen.',
+  'profiel.verwijder_uitleg': 'Je doelen, weken, Dagzetten, punten en lidmaatschappen verdwijnen. Wat blijft staan zijn de goedkeuringen die jij aan je buddy’s gaf en je berichten in de groepschat, zonder je naam erbij. Die zijn van hen. Ook blijft staan wat de Doelcoach kostte, zonder jou, je doel of je tekst erbij, zodat we onze kosten kunnen blijven tellen.',
   'profiel.verwijder_knop': 'Ik wil mijn account verwijderen',
   'profiel.zeker_weten': 'Zeker weten?',
   'profiel.geen_backup': 'Dit kan niet ongedaan gemaakt worden. Er is geen back-up en geen hersteltermijn.',
@@ -2941,6 +2941,21 @@ export const nl = {
   'klassement.uitnodiging_tekst':
     'Het klassement staat uit. Zet je het aan, dan zien leden elkaars punten uit deze groep. Een gemiste week komt er nooit in voor.',
   'klassement.uitnodiging_knop': 'Zet het klassement aan',
+  // ⚠️ QS8-666 (A57b, 3c-ui): het scherm "Alle klassementen". Niets over verlies, dalen of laatste plaats, en geen tekst over een gemiste week: dat staat
+  //    in de bevestiging van de schakelaar en op de groepspagina, niet hier.
+  'klassementen.titel': 'Alle klassementen',
+  'klassementen.uitleg': 'Per groep de bovenste vijf en jouw plek.',
+  'klassementen.filter_label': 'Toon',
+  'klassementen.filter_alle': 'Alle ({n})',
+  'klassementen.jij': 'jij',
+  'klassementen.rij_label_jij': 'Plek {positie}: {naam} (jij), {punten}',
+  'klassementen.alle_leden': 'Alle {n} leden',
+  'klassementen.leeg_titel': 'Nog geen klassement',
+  'klassementen.leeg_tekst': 'Zodra een van je groepen een klassement heeft, staat het hier.',
+  'klassementen.naar_groepen': 'Naar je groepen',
+  'klassementen.laden_mislukt': 'De klassementen konden niet geladen worden.',
+  'klassementen.meer_groepen': 'Meer groepen laden',
+  'klassementen.meer_mislukt': 'Meer groepen laden lukte niet.',
   // QS8-784: wegklikken per beheerder. "Niet meer tonen" en geen "sluiten": hij blijft weg tot het klassement aan en
   //    weer uit is gezet, en dat zegt de toelichting eronder.
   'klassement.uitnodiging_weg_knop': 'Niet meer tonen',
@@ -3885,6 +3900,11 @@ export const nl = {
     'Je hebt al een aandeel in dit teamdoel.',
   'teamdoel.streefdatum_verstreken':
     'De streefdatum van dit teamdoel is voorbij, dus je kunt er geen aandeel meer in nemen.',
+  // QS8-825: het scherm voor een adres dat niet bestaat (app/+not-found.tsx).
+  'nietgevonden.titel': 'Niet gevonden',
+  'nietgevonden.kop': 'Deze pagina bestaat niet',
+  'nietgevonden.tekst': 'Het adres klopt niet, of de pagina is er niet meer.',
+  'nietgevonden.naar_begin': 'Naar het begin',
 } as const;
 
 export type Sleutel = keyof typeof nl;

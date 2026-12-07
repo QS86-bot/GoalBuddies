@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { genereerVapidSleutelpaar } from './webpush-crypto';
 import {
@@ -11,6 +11,7 @@ import {
   opruimbesluit,
   TTL_SECONDEN,
   uitkomstVan,
+  vapidStaat,
   verstuurWebPush,
   zonderUrl,
   type VapidSleutels,
@@ -452,5 +453,77 @@ describe('de rem na de security-review op het herstel — 17-11-2026', () => {
     expect(uit.status).toBe('mislukt');
     expect(uit.status === 'mislukt' && uit.reden).not.toContain('abc123');
     expect(zonderUrl('kapot (https://fcm.googleapis.com/fcm/send/x) en verder')).toBe('kapot (<url>) en verder');
+  });
+});
+
+/**
+ * QS8-124 — staat er een bruikbaar VAPID-paar in de omgeving van de functie?
+ *
+ * ⚠️ **De belofte: `aan` betekent dat de pushdienst de handtekening aanneemt, in
+ *    élke runtime.** 📏 Deno 2.1.4 (productie) importeert een `d` die niet bij
+ *    `x`/`y` hoort zonder klagen en ondertekent ermee; Node weigert hem al bij
+ *    `importKey()`. Een toets die op die weigering leunt, is in de tests groen
+ *    en op productie blind. Vandaar het geval "zoals Deno": daar slaagt de
+ *    import en moet de verificatie het vinden.
+ *
+ * ⚠️ **Met de hand gebroken vóór hij geloofd werd** (06-12-2026, per grendel
+ *    één mutatie, daarna teruggezet):
+ *    - `return klopt ? 'aan' : …` → `return 'aan'`: alleen "een d van een ander
+ *      paar, zoals Deno hem aanneemt" rood.
+ *    - `if (sleutels === null) return 'ontbreekt'` weg: hier "zegt ontbreekt"
+ *      rood, plus twee toetsen in de wandkloktest.
+ *    - `catch` geeft `'aan'`: de drie gevallen met een onbruikbare waarde rood
+ *      (subject, privésleutel, publieke sleutel), plus één in de wandkloktest.
+ *    📏 En in Deno 2.1.4 zelf nagemeten op de `_shared`-kopie: goed paar `aan`,
+ *    `d` van een ander paar `onbruikbaar`, `d` met spatie `onbruikbaar`.
+ */
+describe('vapidStaat — QS8-124', () => {
+  const NU = new Date('2026-12-06T18:00:00Z');
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  async function paar(subject = 'mailto:test@example.com'): Promise<VapidSleutels> {
+    const p = await genereerVapidSleutelpaar();
+    return { publiek: p.publiek, prive: p.prive, subject };
+  }
+
+  it('zegt ontbreekt zonder sleutels', async () => {
+    expect(await vapidStaat(null, NU)).toBe('ontbreekt');
+  });
+
+  it('zegt aan bij een paar dat bij elkaar hoort', async () => {
+    expect(await vapidStaat(await paar(), NU)).toBe('aan');
+  });
+
+  it('zegt onbruikbaar bij een subject dat geen adres is', async () => {
+    expect(await vapidStaat(await paar('jij@voorbeeld.nl'), NU)).toBe('onbruikbaar');
+  });
+
+  it('zegt onbruikbaar bij een onleesbare privésleutel', async () => {
+    expect(await vapidStaat({ ...(await paar()), prive: 'onzin met spaties' }, NU)).toBe('onbruikbaar');
+  });
+
+  it('zegt onbruikbaar bij een publieke sleutel die geen punt is', async () => {
+    expect(await vapidStaat({ ...(await paar()), publiek: 'B'.repeat(87) }, NU)).toBe('onbruikbaar');
+  });
+
+  it('zegt onbruikbaar bij een d van een ander paar, zoals Deno hem aanneemt', async () => {
+    const a = await paar();
+    const b = await paar();
+    // Deno 2.1.4 importeert `{x, y van a, d van b}` en tekent met `d` van b.
+    // Node weigert die JWK; hier krijgt hij de sleutel van b, zoals Deno.
+    const echt = crypto.subtle.importKey.bind(crypto.subtle);
+    vi.spyOn(crypto.subtle, 'importKey').mockImplementation(((formaat: string, data: JsonWebKey, ...rest: unknown[]) => {
+      if (formaat === 'jwk' && data.d === b.prive) {
+        const ruw = Buffer.from(b.publiek, 'base64url');
+        const xy = { x: ruw.subarray(1, 33).toString('base64url'), y: ruw.subarray(33).toString('base64url') };
+        return (echt as (...a: unknown[]) => Promise<CryptoKey>)(formaat, { ...data, ...xy }, ...rest);
+      }
+      return (echt as (...a: unknown[]) => Promise<CryptoKey>)(formaat, data, ...rest);
+    }) as typeof crypto.subtle.importKey);
+
+    expect(await vapidStaat({ ...a, prive: b.prive }, NU)).toBe('onbruikbaar');
   });
 });
