@@ -8,7 +8,10 @@ import {
   GEEN_HARTSLAG,
   GEEN_TOKEN,
   HARTSLAG_MIGRATIE,
+  HERKANSING_MIGRATIE,
+  herkansingenVerplicht,
   GETOLEREERDE_VERTRAGING_RESERVE_UUR,
+  MAX_HERKANSINGEN_PER_24U,
   MAX_LEEFTIJD_PG_CRON_UUR,
   MIN_GESLAAGD_PER_24U,
   PG_CRON_JOBS,
@@ -62,6 +65,7 @@ function hartslagRij(job: string, geslaagd: number, laatsteUur: number | null, e
     mislukt: extra.mislukt ?? 0,
     open: extra.open ?? 0,
     laatste_geslaagd: laatsteUur === null ? null : uurGeleden(laatsteUur),
+    ...(extra.herkansingen === undefined ? {} : { herkansingen: extra.herkansingen }),
   };
 }
 const gezondeHartslag = () => PG_CRON_JOBS.map((job) => hartslagRij(job, 24, 0.5));
@@ -632,6 +636,65 @@ describe('beoordeelHartslag — runs per venster, QS8-835', () => {
   });
 });
 
+describe('beoordeelHartslag — herkansingen, QS8-847', () => {
+  // ⚠️ Een geslaagde herkansing kan een kapotte hoofdrun verbergen: 24 afgekapte
+  //    hoofdruns plus 24 geslaagde herkansingen haalt de frequentiegrens.
+  it('is rood als de herkansingen een kapotte hoofdrun verbergen, ook met 24 geslaagd', () => {
+    const h = beoordeelHartslag(
+      [hartslagRij('notificaties', 24, 0.5, { herkansingen: 0 }), hartslagRij('rollover', 24, 0.2, { mislukt: 24, herkansingen: 24 })],
+      NU,
+    );
+    expect(h.rood).toBe(true);
+    expect(h.regels.join('\n')).toContain('✗ pg_cron/rollover: meer dan 3 herkansingen');
+    expect(h.regels.join('\n')).not.toContain('✗ pg_cron/notificaties');
+  });
+
+  it('houdt de grens vast: drie is genoeg, vier niet', () => {
+    expect(MAX_HERKANSINGEN_PER_24U).toBe(3);
+    const op = beoordeelHartslag(PG_CRON_JOBS.map((j) => hartslagRij(j, 24, 0.5, { mislukt: 3, herkansingen: 3 })), NU);
+    expect(op.rood).toBe(false);
+    expect(op.regels.join('\n')).toContain('3 herkansing(en)');
+    const boven = beoordeelHartslag(PG_CRON_JOBS.map((j) => hartslagRij(j, 24, 0.5, { mislukt: 4, herkansingen: 4 })), NU);
+    expect(boven.rood).toBe(true);
+  });
+
+  it('zegt onbekend, niet nul, als de hartslag de kolom nog niet kent (vóór 0350)', () => {
+    const h = beoordeelHartslag(gezondeHartslag(), NU);
+    expect(h.rood).toBe(false);
+    expect(h.regels.join('\n')).toContain('herkansingen onbekend (vóór 0350)');
+  });
+
+  it('is rood als de kolom ontbreekt terwijl 0350 uitgerold is (security-review L1)', () => {
+    const h = beoordeelHartslag(gezondeHartslag(), NU, true);
+    expect(h.rood).toBe(true);
+    expect(h.regels.join('\n')).toContain(`de hartslag mist de kolom herkansingen terwijl ${HERKANSING_MIGRATIE} uitgerold is`);
+    // Met de kolom erbij is dezelfde dag groen.
+    const met = beoordeelHartslag(PG_CRON_JOBS.map((j) => hartslagRij(j, 24, 0.5, { herkansingen: 0 })), NU, true);
+    expect(met.rood).toBe(false);
+  });
+
+  it('maakt hoofd() rood als de kolom na de uitrol van 0350 ontbreekt (de naad van L1)', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const fout: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...a) => void fout.push(a.join(' ')));
+    const vers = async () => [{ conclusion: 'success', status: 'completed', created_at: uurGeleden(2), event: 'schedule', head_branch: 'main' }];
+    const lees = () => Object.fromEntries(readdirSync(join(__dirname, '..', '..', '.github', 'workflows')).map((n) => [n, readFileSync(join(__dirname, '..', '..', '.github', 'workflows', n), 'utf8')]));
+    const zonder = async () => gezondeHartslag();
+    expect(await hoofd(lees, vers, NU, zonder, () => false, () => false)).toBe(0);
+    expect(await hoofd(lees, vers, NU, zonder, () => false, () => true)).toBe(1);
+    expect(fout.join('\n')).toContain('mist de kolom herkansingen');
+    vi.restoreAllMocks();
+  });
+
+  it('leest de uitrolstand: vanaf 0350 verplicht, daarvoor en bij een onleesbaar bestand niet', () => {
+    expect(HERKANSING_MIGRATIE).toBe('0350');
+    expect(herkansingenVerplicht(() => '0349')).toBe(false);
+    expect(herkansingenVerplicht(() => '0350')).toBe(true);
+    expect(herkansingenVerplicht(() => '0351')).toBe(true);
+    expect(herkansingenVerplicht(() => { throw new Error('weg'); })).toBe(false);
+  });
+});
+
 describe('haalHartslag — QS8-835', () => {
   it('zegt GEEN_HARTSLAG zonder bestand en zonder sleutel, en vraagt niets', async () => {
     const haalOp = vi.fn();
@@ -766,6 +829,31 @@ describe('de naad tussen het register en migratie 0345', () => {
   it('plant precies de jobs die de controle telt', () => {
     const gepland = [...sql.matchAll(/cron\.schedule\('uurjob-([a-z]+)'/g)].map((m) => m[1]);
     expect([...new Set(gepland)].sort()).toEqual([...PG_CRON_JOBS].sort());
+  });
+
+  it('plant voor elke job een herkansing een kwartier na de hoofdrun, via herkans_uurjob (QS8-847)', () => {
+    const hoofd = new Map([...sql.matchAll(/cron\.schedule\('uurjob-([a-z]+)', '(\d+) \* \* \* \*'/g)].map((m) => [m[1], Number(m[2])]));
+    const herk = [...sql.matchAll(/cron\.schedule\('uurjob-([a-z]+)-herkansing', '(\d+) \* \* \* \*', \$c\$select public\.herkans_uurjob\('([a-z]+)'\)/g)];
+    expect(herk.map((m) => m[1]).sort()).toEqual([...PG_CRON_JOBS].sort());
+    for (const [, job, minuut, aangeroepen] of herk) {
+      expect(aangeroepen).toBe(job);
+      expect(Number(minuut)).toBe(((hoofd.get(job!) ?? -99) + 15) % 60);
+    }
+  });
+
+  // ⚠️⚠️ QS8-846 (0349): het uurvenster leeft in het lichaam van `neem_uurjob_slot()`.
+  //    Een latere migratie die dat lichaam opnieuw schrijft vanaf de stand van 0345
+  //    (📏 de koppelen-PR #864 deed dat), zet het venster stil terug: elk uur draait
+  //    dan weer na de huur een tweede volledige run. `registerdrift:controle` ziet dat
+  //    niet (📏 gemeten 06-12-2026: hij meldde alleen de hartslag). Daarom hier:
+  //    de laatste definitie moet het venster nemen en toetsen.
+  it('houdt het uurvenster in de laatste definitie van neem_uurjob_slot (QS8-846)', () => {
+    const lichamen = [...sql.matchAll(/create or replace function public\.neem_uurjob_slot\(p_job text\)[\s\S]*?\n\$\$;/g)].map((m) => m[0]);
+    const laatste = lichamen.at(-1) ?? '';
+    expect(lichamen.length).toBeGreaterThan(1);
+    expect(laatste).toMatch(/venster_lopend\s*=\s*excluded\.venster_lopend/);
+    expect(laatste).toMatch(/s\.venster_af is null or s\.venster_af < v_venster/);
+    expect(laatste).toMatch(/date_trunc\('hour', now\(\), 'UTC'\)/);
   });
 
   it('kent in de CHECK precies dezelfde jobs', () => {

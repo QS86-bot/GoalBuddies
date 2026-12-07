@@ -967,8 +967,52 @@ niet. De functie draait dan zonder slot en meldt `rollover_slot_onbekend` of
 hartslag telt een mislukte run. Er is niets om om te zetten; de functie leest het
 verschil uit de fout.
 
-**Rollback:** de `ROLLBACK-PAD`-kop van 0345. In het kort: `cron.unschedule` voor
-beide jobs, en de drie functies, `uurjob_aanroepen` en `uurjob_slot` laten vallen.
+**Het uurvenster (QS8-846, migratie 0349).** ⚠️ De kop van 0345 (§5b) zegt dat zijn slot de vraag naar dubbel draaien "overbodig" maakt. Dat is achterhaald: dat slot hield alleen gelijktijdige runs tegen, en 0349 dicht het gat van een tweede run in hetzelfde uur. 0345 gaat ongewijzigd uit. Na 0345, en **vóór** de deploy van
+`rollover` en `notificaties` met `sluitVenster()`:
+
+1. `pg_dump` vooraf, zoals bij elke migratie.
+2. 0349 afspelen. Meting: `select job, bezet_tot, venster_lopend, venster_af from public.uurjob_slot;`
+   geeft na de eerste volledige run per job een `venster_af` gelijk aan het UTC-uur van die run.
+3. De twee functies deployen. Meting: geen `…_venster_onbekend` of `…_venster_fout` in Sentry, en een
+   tweede aanroep in hetzelfde uur antwoordt `{"ok":true,"overgeslagen":"loopt_al"}`.
+
+Andersom (eerst de functies) werkt ook: `PGRST202` geeft `zonder_venster` en de run gaat door, maar elke
+volledige run meldt dan `…_venster_onbekend`. Rollback: de `ROLLBACK-PAD`-kop van 0349.
+
+**De herkansing (QS8-847, migratie 0350).** Na 0349; er hoort geen Edge-deploy bij.
+
+1. `pg_dump` vooraf.
+2. 0350 afspelen **in één transactie** (`psql --single-transaction -f …`). De migratie dropt en maakt
+   `uurjob_hartslag()` opnieuw; in autocommit bestaat de RPC daartussen even niet (security-review
+   QS8-847, L3). Daarna `notify pgrst, 'reload schema';`. Meting: `select jobname, schedule, command from cron.job order by jobname;` geeft
+   vier jobs: `uurjob-notificaties` (`30 * * * *`), `uurjob-notificaties-herkansing` (`45 * * * *`),
+   `uurjob-rollover` (`0 * * * *`) en `uurjob-rollover-herkansing` (`15 * * * *`).
+3. Na een uur: `select status, count(*) from cron.job_run_details where command like '%herkans_uurjob%' group by 1;`
+   geeft `succeeded`, en `select count(*) from public.uurjob_aanroepen where herkansing;` blijft 0 zolang
+   de hoofdruns volledig zijn. Een herkansing in een dicht uur schrijft geen rij.
+4. `uurjobs:controle` toont per job `… herkansing(en)` in plaats van `herkansingen onbekend (vóór 0350)`.
+
+Rollback: de `ROLLBACK-PAD`-kop van 0350.
+
+**Rollback van de uurjobs als geheel (QS8-863):** **nieuwste migratie eerst**, elk volgens
+zijn eigen `ROLLBACK-PAD`-kop:
+
+1. een latere uurjob-migratie, als die er staat (koppelen, QS8-839), volgens haar kop;
+2. 0350: `cron.unschedule` voor `uurjob-rollover-herkansing` en
+   `uurjob-notificaties-herkansing`, `herkans_uurjob()` laten vallen, `uurjob_hartslag()`
+   terug naar de vorm van 0345, de kolom `herkansing` laten vallen;
+3. 0349: `sluit_uurjob_venster()` laten vallen, `neem_uurjob_slot()` terug naar de vorm
+   van 0345, de kolommen `venster_lopend` en `venster_af` laten vallen;
+4. 0345: `cron.unschedule` voor `uurjob-rollover` en `uurjob-notificaties`, daarna de
+   vier functies (`uurjob_hartslag`, `roep_uurjob_aan`, `oogst_uurjob_antwoorden`,
+   `neem_uurjob_slot`), `uurjob_aanroepen` en `uurjob_slot` laten vallen.
+
+⚠️ **Eerst de planning eraf, dan pas de functies.** Een plpgsql-lichaam legt geen
+afhankelijkheid vast, dus Postgres houdt een `drop function` niet tegen terwijl een
+cron-job hem nog aanroept. Dan staat `cron.job_run_details` elk uur op `failed`.
+Meting na afloop: `select jobname from cron.job where jobname like 'uurjob-%';` geeft
+geen rijen.
+
 De extensies blijven staan. Daarna de drie Vault-geheimen en `CRON_SECRET`
 weghalen. Het reservenet van GitHub draait door, maar haalt dan weer het ritme
 van QS8-835 (~14 per week). Zet de cron in `rollover.yml` en `notificaties.yml`
