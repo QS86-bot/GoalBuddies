@@ -4,8 +4,9 @@
 --    hernummer met `npm run migratie:hernummer` (QS8-318).
 --
 -- ROLLBACK-PAD:
---   -- `plan_adempauze()` terug naar het lichaam van 0330 en `weekpas_standen()` terug naar
---   -- de vorige vorm (zonder het `not exists`-blok): allebei `create or replace`, dus grants en
+--   -- `plan_adempauze()` terug naar het lichaam van 0330, `weekpas_standen()` terug naar de
+--   -- vorige vorm (zonder het `not exists`-blok) en `verdien_weekpassen()` terug naar 0042
+--   -- (`if not exists` in plaats van het slot): alle drie `create or replace`, dus grants en
 --   -- comments blijven staan.
 --   -- De `returned`-rijen blijven staan (append-only, domeinregel 6); laat de CHECK ze toe zolang
 --   -- ze er zijn. Wil je ze echt kwijt, dan is dat een besluit onder grens 2 en geen rollback:
@@ -39,6 +40,9 @@
 --    `returned`-rij, en geeft `teruggegeven` terug. Zie het blok in de functie.
 -- 3. **`weekpas_standen()`**: `laatst_verbruikt` slaat een teruggegeven pas over. Anders blijft
 --    Vandaag zeggen dat een weekpas die week redde (`weekpas.gered`), terwijl de adempauze dat deed.
+-- 4. **`verdien_weekpassen()`** neemt het doelslot (`for no key update`), net als
+--    `verbruik_weekpas()` en `plan_adempauze()`. Uit de security-review (L1): een goedkeuring en een
+--    adempauze tegelijk konden anders samen één pas boven het maximum schrijven.
 --
 -- ⚠️ **Wat er níet verandert, en waarom dat klopt** (`grep week_pass_events` op de lokale stack,
 --    zeven functies):
@@ -204,6 +208,14 @@ begin
   --    op elkaar, en `xact` laat hem los bij commit én bij rollback.
   perform pg_advisory_xact_lock(hashtextextended(p_goal_id::text, 0));
 
+  -- ⚠️ **QS8-861: het doelslot hier, vóór de weekdoelen, en niet pas bij de teruggave.** Dezelfde
+  --    `for no key update` als `verbruik_weekpas()` en (sinds 0349) `verdien_weekpassen()`, zodat
+  --    tellen en schrijven in `week_pass_events` één stap is tegenover een gelijktijdige inzet of
+  --    goedkeuring. Vooraan, omdat een goedkeuring eerst zijn eigen weekdoelrij en dan dit slot
+  --    neemt: zo nemen beide paden het doelslot vóór `user_streaks` en raken ze verschillende
+  --    weekdoelrijen (een adempauze raakt alleen `missed`/`carried`), en is er geen cyclus.
+  perform 1 from goals g where g.id = p_goal_id for no key update;
+
   -- Geen overlap met een adempauze die er al ligt op ditzelfde doel.
   if exists (
     select 1 from breathers b
@@ -302,15 +314,16 @@ begin
   --    de pas niet terug, net als vóór deze migratie. Dat houdt de invariant van
   --    `verdien_weekpassen()` heel; de afweging staat in de kop.
   --
-  -- ⚠️ **Hetzelfde slot als `verbruik_weekpas()`** (`for no key update` op het doel): tellen en
-  --    schrijven zijn zo één stap tegenover een gelijktijdige inzet.
+  -- ⚠️ **Het doelslot is al genomen**, bovenaan (zie daar): tellen en schrijven zijn één stap.
+  --
+  -- ⚠️ In de praktijk ligt er hoogstens één verbruikte pas in de periode: een adempauze achteraf
+  --    begint niet vóór de laatst gesloten week (`te_ver_terug`), en een pas ligt alleen op een
+  --    gesloten, gemiste week. De lus is er voor de vorm, niet omdat er meer kunnen zijn.
   --
   -- ⚠️ Alleen weken die nu `excused` zijn. Een weekpas ligt alleen op een gemiste week
   --    (`verbruik_weekpas()` eist `missed`), en een week die de lus hierboven niet vrijstelde,
   --    houdt zijn pas.
   if v_hersteld > 0 then
-    perform 1 from goals g where g.id = p_goal_id for no key update;
-
     for v_pas in
       select e.cycle_start_date
         from week_pass_events e
@@ -399,4 +412,97 @@ AS $function$
   where auth.uid() is not null
     and g.owner_id = auth.uid()
     and (p_goal_ids is null or g.id = any (p_goal_ids));
+$function$;
+
+CREATE OR REPLACE FUNCTION public.verdien_weekpassen(p_user_id uuid, p_goal_id uuid)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+declare
+  voltooid    integer;
+  recht       integer;
+  uitgegeven  integer;
+  voorraad    integer;
+  ordinaal    integer;
+  mijlpaal    date;
+  soort       text;
+begin
+  -- ⚠️ Het paar moet bij elkaar horen. Alleen `service_role` komt hier binnen,
+  --    dus dit is geen autorisatiegrens maar een vangnet tegen een aanroeper
+  --    die twee losse id's doorgeeft.
+  --
+  -- ⚠️ **QS8-861 (security-review L1): met het doelslot.** Sinds 0349 schrijft `plan_adempauze()`
+  --    een `returned` en verhoogt zo de voorraad. Zonder dit slot konden een goedkeuring en een
+  --    adempauze tegelijk voorraad 1 lezen en allebei +1 schrijven: één boven `weekpas_maximum()`.
+  --    Zelfde `for no key update` als `verbruik_weekpas()` en `plan_adempauze()`.
+  perform 1 from goals g
+   where g.id = p_goal_id and g.owner_id = p_user_id
+   for no key update;
+  if not found then
+    return;
+  end if;
+
+  -- Voltooide cycli, niet voltooide weekdoelen: twee weekdoelen in dezelfde week
+  -- zijn samen één week. `herbereken_reeks()` telt op dezelfde manier.
+  select count(distinct w.cycle_start_date)
+    into voltooid
+    from weekly_goals w
+   where w.goal_id = p_goal_id
+     and w.status = 'approved';
+
+  if coalesce(voltooid, 0) = 0 then
+    return;
+  end if;
+
+  -- Eén cadeau na de eerste voltooide cyclus, daarna één per zes.
+  recht := 1 + (voltooid / 6);
+
+  select count(*)
+    into uitgegeven
+    from week_pass_events e
+   where e.user_id = p_user_id
+     and e.goal_id = p_goal_id
+     and e.event in ('earned', 'granted');
+
+  select coalesce(sum(case when e.event = 'spent' then -1 else 1 end), 0)
+    into voorraad
+    from week_pass_events e
+   where e.user_id = p_user_id
+     and e.goal_id = p_goal_id;
+
+  -- ⚠️ Een lus en geen enkele insert: loopt de gebruiker meerdere mijlpalen
+  --    tegelijk in (bijvoorbeeld doordat oude weken alsnog goedgekeurd worden),
+  --    dan krijgt hij ze allemaal in plaats van één per aanroep. De lus stopt
+  --    altijd: `uitgegeven` gaat elke ronde met één omhoog richting `recht`.
+  while uitgegeven < recht and voorraad < weekpas_maximum() loop
+    -- De mijlpaal waar deze pas bij hoort: de eerste, de zesde, de twaalfde …
+    ordinaal := case when uitgegeven = 0 then 1 else uitgegeven * 6 end;
+
+    -- ⚠️ De n-de goedgekeurde cyclus op datum, en niet `max(...)`. Zo hoort bij
+    --    elke mijlpaal precies één datum en botsen twee mijlpalen nooit op
+    --    dezelfde sleutel.
+    select c.cycle_start_date into mijlpaal
+      from (
+        select distinct w.cycle_start_date
+          from weekly_goals w
+         where w.goal_id = p_goal_id
+           and w.status = 'approved'
+         order by 1
+      ) c
+     offset (ordinaal - 1) limit 1;
+
+    exit when mijlpaal is null;
+
+    soort := case when uitgegeven = 0 then 'granted' else 'earned' end;
+
+    insert into week_pass_events (user_id, goal_id, event, cycle_start_date)
+    values (p_user_id, p_goal_id, soort, mijlpaal)
+    on conflict do nothing;
+
+    uitgegeven := uitgegeven + 1;
+    voorraad   := voorraad + 1;
+  end loop;
+end;
 $function$;

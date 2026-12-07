@@ -14,6 +14,10 @@ import { useAsyncMetTerugval } from '@/shared/ui';
  *    Het hangt aan dezelfde voorwaarde als de functie: `voorraad < maximum`. Kan de stand niet gelezen worden, dan
  *    staat er niets: een zin die misschien niet klopt, is erger dan geen zin.
  *
+ * ⚠️ **"De weekpas", enkelvoud, en dat klopt.** Een adempauze achteraf begint niet vóór de laatst gesloten week
+ *    (`te_ver_terug`, 0330), en een pas ligt alleen op een gesloten, gemiste week. Er ligt in een periode dus
+ *    hoogstens één verbruikte pas, en `voorraad < maximum` is precies de voorwaarde waaronder 0349 hem teruggeeft.
+ *
  * ⚠️ Leest alleen eigen rijen (RLS op `week_pass_events`, en `weekpas_standen()` alleen voor de eigenaar). De weken
  *    komen uit `periodeUitDatums()`, dus uit `shared/time` (correctheidsregel 7).
  */

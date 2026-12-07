@@ -127,9 +127,9 @@ export async function zetWeekpasAchterafIn(goalId: string, cycleStart: string): 
 /**
  * Is er op dit doel een weekpas verbruikt voor een week in `[van, tot]` (beide een `cycle_start_date`)? — QS8-848.
  *
- * ⚠️ **Alleen om te waarschuwen, nooit om te beslissen.** Een adempauze op een week met een verbruikte pas geeft die
- *    pas niet terug (`plan_adempauze()`, 0330, kijkt niet naar `week_pass_events`). Het adempauzeformulier zegt dat
- *    vóórdat je drukt. Wat er gebeurt, beslist de database; dit stuurt alleen een zin.
+ * ⚠️ **Alleen voor een zin, nooit om te beslissen.** Een adempauze op een week met een verbruikte pas geeft die pas
+ *    sinds 0349 terug, tenzij de voorraad vol is (QS8-861). Het adempauzeformulier zegt welke van de twee het wordt,
+ *    vóórdat je drukt (`useWeekpasVerbruikt()`). Wat er gebeurt, beslist `plan_adempauze()`.
  *
  * ⚠️ **Eigen rijen, via RLS.** `week_pass_events_select` (0122) laat alleen `user_id = auth.uid()` door, en de tabel is
  *    voor geen client schrijfbaar (0101). Er gaat niets naar een groep.
