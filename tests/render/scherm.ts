@@ -63,17 +63,56 @@ export const router = {
 /** Wat `useLocalSearchParams()` teruggeeft. Zet het in `beforeEach`. */
 export const routeParams: Record<string, string> = {};
 
-vi.mock('expo-router', () => ({
-  useRouter: () => router,
-  useLocalSearchParams: () => routeParams,
-  usePathname: () => '/',
-  useSegments: () => [],
-  useFocusEffect: () => {},
-  Link: ({ children }: { children?: unknown }) => children ?? null,
-  Redirect: () => null,
-  Stack: () => null,
-  Tabs: () => null,
-}));
+/**
+ * `useFocusEffect`, bestuurbaar vanuit een test — QS8-844.
+ *
+ * ⚠️ **Standaard uit, en dan doet hij niets, zoals vóór QS8-844.** Een scherm dat hem
+ *    gebruikt (`KlassementUitnodiging`, `Belofteverwijzing`) gedraagt zich in de bestaande
+ *    tests dus niet anders. Zet `focus.aan = true` in een test die focus wil meten: dan
+ *    draait het effect bij de mount, zoals bij expo-router, en roept `focus.opnieuw()` het
+ *    nog een keer aan, zoals een terugkeer naar het scherm dat doet.
+ */
+const focusStand = vi.hoisted(() => ({ aan: false, luisteraars: new Set<() => unknown>() }));
+
+export const focus = {
+  get aan(): boolean {
+    return focusStand.aan;
+  },
+  set aan(waarde: boolean) {
+    focusStand.aan = waarde;
+  },
+  /** Een terugkeer naar het scherm: elk geregistreerd effect draait opnieuw. */
+  opnieuw: async (): Promise<void> => {
+    await act(async () => {
+      for (const cb of [...focusStand.luisteraars]) cb();
+    });
+  },
+};
+
+vi.mock('expo-router', async () => {
+  const { useEffect } = await import('react');
+  return {
+    useRouter: () => router,
+    useLocalSearchParams: () => routeParams,
+    usePathname: () => '/',
+    useSegments: () => [],
+    useFocusEffect: (cb: () => unknown) => {
+      useEffect(() => {
+        if (!focusStand.aan) return undefined;
+        focusStand.luisteraars.add(cb);
+        const opruimen = cb();
+        return () => {
+          focusStand.luisteraars.delete(cb);
+          if (typeof opruimen === 'function') opruimen();
+        };
+      }, [cb]);
+    },
+    Link: ({ children }: { children?: unknown }) => children ?? null,
+    Redirect: () => null,
+    Stack: () => null,
+    Tabs: () => null,
+  };
+});
 vi.mock('expo-router/react-navigation', () => ({ usePreventRemove: () => {} }));
 vi.mock('react-native-safe-area-context', () => ({
   SafeAreaProvider: ({ children }: { children?: unknown }) => children ?? null,
@@ -178,5 +217,7 @@ export function ruimAllesOp(): void {
   router.push.mockReset();
   router.back.mockReset();
   for (const sleutel of Object.keys(routeParams)) delete routeParams[sleutel];
+  focusStand.aan = false;
+  focusStand.luisteraars.clear();
   delete (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT;
 }

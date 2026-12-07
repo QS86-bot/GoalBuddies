@@ -2,11 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   geenPush,
+  pushTokenOpServer,
   registreerPushToken,
   verwijderPushToken,
   zetPushBron,
   type PushBron,
 } from './tokens';
+import { LEES_TERMIJN_MS } from './termijn';
 
 /**
  * De herregistratie bij elke start — en waarom dat een beveiligingseigenschap is.
@@ -45,6 +47,11 @@ import {
 
 const RPC = vi.fn();
 const VERWIJDERD = vi.fn();
+const GELEZEN = vi.fn();
+/** Wat de SELECT op `push_tokens` teruggeeft (QS8-857). */
+const lezing: { antwoord: Promise<{ data: unknown; error: unknown }> } = {
+  antwoord: Promise.resolve({ data: [], error: null }),
+};
 
 vi.mock('../../lib/supabase', () => ({
   supabase: () => ({
@@ -53,6 +60,14 @@ vi.mock('../../lib/supabase', () => ({
       return Promise.resolve({ data: { ok: true }, error: null });
     },
     from: (tabel: string) => ({
+      select: (kolommen: string) => ({
+        eq: (kolom: string, waarde: unknown) => ({
+          limit: () => {
+            GELEZEN(tabel, kolommen, kolom, waarde);
+            return lezing.antwoord;
+          },
+        }),
+      }),
       delete: () => ({
         eq: (kolom: string, waarde: unknown) => {
           VERWIJDERD(tabel, kolom, waarde);
@@ -219,5 +234,42 @@ describe('verwijderPushToken', () => {
     await verwijderPushToken();
 
     expect(VERWIJDERD).not.toHaveBeenCalled();
+  });
+});
+
+/**
+ * QS8-857 — de stand "aan" vraagt ook een rij op de server.
+ *
+ * ⚠️ IJking (06-12-2026): `return (antwoord.data ?? []).length > 0` vervangen door `return true` → "zegt false
+ *    zonder rij" rood; de `binnenTermijn()` weg → "zegt null als de server niet antwoordt" rood.
+ */
+describe('pushTokenOpServer — QS8-857', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    lezing.antwoord = Promise.resolve({ data: [], error: null });
+    GELEZEN.mockClear();
+  });
+
+  it('zegt true met een eigen rij, en leest op het getrimde token', async () => {
+    lezing.antwoord = Promise.resolve({ data: [{ token: 'x' }], error: null });
+    expect(await pushTokenOpServer('  https://push.example.test/a  ')).toBe(true);
+    expect(GELEZEN).toHaveBeenCalledWith('push_tokens', 'token', 'token', 'https://push.example.test/a');
+  });
+
+  it('zegt false zonder rij (ook als RLS hem voor deze gebruiker verbergt)', async () => {
+    expect(await pushTokenOpServer('https://push.example.test/a')).toBe(false);
+  });
+
+  it('zegt null bij een fout', async () => {
+    lezing.antwoord = Promise.resolve({ data: null, error: { message: 'stuk' } });
+    expect(await pushTokenOpServer('https://push.example.test/a')).toBeNull();
+  });
+
+  it('zegt null als de server niet antwoordt binnen de termijn', async () => {
+    vi.useFakeTimers();
+    lezing.antwoord = new Promise(() => undefined);
+    const uitkomst = pushTokenOpServer('https://push.example.test/a');
+    await vi.advanceTimersByTimeAsync(LEES_TERMIJN_MS);
+    expect(await uitkomst).toBeNull();
   });
 });
