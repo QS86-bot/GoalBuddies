@@ -68,7 +68,7 @@ volledige meting staat in QS8-854.
 **Besluit Orchestrator B: optie A.**
 
 1. `vorm_een_buddygroep()` probeert hoogstens **tien** startrijen.
-2. `vorm_buddygroepen()` stopt na **60 s** met SQLSTATE `57014`, en de hele run
+2. `vorm_buddygroepen()` stopt na **60 s**, gerekend vanaf de aanroep en dus inclusief het wachten op het slot, met SQLSTATE `57014`, en de hele run
    draait terug.
 
 **De prijs van A.** Een bak die alleen vanaf startrij 11 of later kan vormen, wacht

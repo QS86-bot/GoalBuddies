@@ -190,9 +190,13 @@ begin
   -- ⚠️ `hashtextextended(…, 0)` en niet `hashtext(…)`: de rest van dit project
   --    gebruikt de 64-bits variant, en twee sleutelruimtes door elkaar is een
   --    botsing die je nooit terugvindt.
+  -- ⚠️ De klok start vóór het slot (security-review QS8-854, L1): wachten op een
+  --    lopende run telt mee, anders kan een tweede run 60 s wachten en daarna nog
+  --    60 s werken, tegen een wandklok van 150 s in `koppelen`.
+  v_begin := clock_timestamp();
   perform pg_advisory_xact_lock(hashtextextended('vorm_buddygroepen', 0));
 
-  -- ⚠️⚠️ **Een tijdsbudget van 60 s, gemeten ná het slot** (0349, QS8-854).
+  -- ⚠️⚠️ **Een tijdsbudget van 60 s, vanaf het begin van de aanroep** (0349, QS8-854).
   --    `alter function … set statement_timeout` en `set_config(…, true)` in het
   --    lichaam doen niets: Postgres zet de timer bij het begin van het
   --    buitenste statement. 📏 Lokaal: een functie met `set statement_timeout =
@@ -204,7 +208,6 @@ begin
   --    en verhongeren de bakken erachter: de fout die 0347 net oploste.
   -- ⚠️ `goalbuddies.matcher_budget_s` mag het budget alleen **verlagen**
   --    (`least`). Hij bestaat voor de test; een hogere waarde telt niet.
-  v_begin  := clock_timestamp();
   v_budget := make_interval(secs => least(
     60, coalesce(nullif(current_setting('goalbuddies.matcher_budget_s', true), '')::numeric, 60)
   ));
