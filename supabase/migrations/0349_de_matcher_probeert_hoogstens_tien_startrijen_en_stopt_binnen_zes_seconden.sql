@@ -59,6 +59,8 @@
 --
 -- laat bewust vallen: for v_start in 1 .. v_n loop
 --   -- De lus over startrijen stopt na tien pogingen.
+-- laat bewust vallen: 'bakken', v_bakken, 'gevormd', v_gevormd, 'leden', coalesce(v_leden, 0)
+--   -- Het slotantwoord krijgt `tijd_op` erbij (QS8-862); de drie tellingen blijven.
 
 create or replace function public.vorm_een_buddygroep(p_rijen uuid[])
  RETURNS uuid
