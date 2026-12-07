@@ -1,5 +1,5 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 import { clientEnv } from '@/lib/env';
 import { useProfiel } from '@/modules/auth';
@@ -80,6 +80,38 @@ import { useVolgTaal } from '@/shared/i18n/react';
  */
 export default function Samen() {
   useVolgTaal();
+  // ⚠️⚠️ **Bij elke terugkeer naar dit scherm opnieuw, en met een verse mount** (QS8-844).
+  //    De wortel is één `Stack`. "Nieuwe groep maken" doet `push('/groep/nieuw')`, en dat
+  //    scherm keert terug met `replace('/doel/samen?…')`. Dan staan er twee Samens op de
+  //    stapel, en de oude blijft gemount met wat hij bij het openen laadde. 📏 Gemeten in
+  //    Chromium met expo-router 57.0.13 (06-12-2026): browser-terug toonde de oude instantie
+  //    met "Je hebt nog geen groep", terwijl de groep er al was. Wie dat ziet, maakt een
+  //    tweede groep.
+  //
+  //    ⚠️ Een `key` en geen `herlaad()`: `useAsync` houdt bij herladen de oude data vast,
+  //    en dan staat de verouderde lege staat er even tóch. Met een nieuwe mount begint de
+  //    lading bij `undefined` en zie je de spinner. De eerste focus telt niet; die valt
+  //    samen met de mount.
+  //
+  //    ⚠️ Elke terugkeer en niet alleen na de knop: `/groep/nieuw` is vanaf drie plekken te
+  //    bereiken (de lege staat, `KiesGroep` en de stand "verlopen"), en een vlag per knop
+  //    mist de volgende knop die erbij komt. Het kost twee lichte lezingen per terugkeer.
+  const eerste = useRef(true);
+  const [bezoek, setBezoek] = useState(0);
+  useFocusEffect(
+    useCallback(() => {
+      if (eerste.current) {
+        eerste.current = false;
+        return;
+      }
+      setBezoek((n) => n + 1);
+    }, []),
+  );
+
+  return <SamenScherm key={bezoek} />;
+}
+
+function SamenScherm() {
   const { doel, groep: gevraagd } = useLocalSearchParams<{ doel?: string; groep?: string }>();
   const router = useRouter();
 

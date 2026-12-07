@@ -137,3 +137,17 @@ bij de oude cascade.
 
 Dat een nieuw account een nieuw dagquotum krijgt is ook niet nieuw. De rem
 daarop is de limiet op registraties in Supabase Auth.
+
+## 8. Wat de gebruiker hierover leest — QS8-845
+
+De uitleg bij Account verwijderen (`profiel.verwijder_uitleg` in `src/shared/i18n/nl.ts`
+en `en.ts`) noemt de kostenrij sinds QS8-845. De zin staat los van "die zijn van hen",
+want de kostenrij is niet van de buddy's. Hij noemt wat er gewist wordt ("zonder jou, je
+doel of je tekst") en waarom de rij blijft ("zodat we onze kosten kunnen blijven tellen").
+Er staat bewust geen "alleen het bedrag" in, want tokens, model, soort, status en tijden
+blijven ook staan. Er staat ook geen "anoniem" in, want de tijdstippen blijven staan.
+`tests/beloftes/de-verwijderuitleg-noemt-de-kostenrij.test.ts` toetst de zin in beide
+talen op de catalogus.
+
+⚠️ Verandert wat 0344 laat staan of wist, dan klopt deze zin niet meer. Werk hem dan in
+dezelfde PR bij.

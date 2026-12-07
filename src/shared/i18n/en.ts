@@ -286,7 +286,8 @@ export const en: Record<Sleutel, string> = {
   'weekpas.uitleg':
     'A week pass keeps your streak alive when you miss a week. You still get the minus ' +
     'point for that week; a pass protects your streak, not your points. You do not have ' +
-    'to do anything: miss a week and we spend one automatically. Week passes are saved per goal.',
+    'to do anything: miss a week and we spend one automatically. Week passes are saved per goal. ' +
+    'If your pass arrived later, you can still use it yourself for 48 hours.',
 
   'weekpas.vol':
     'You have {voorraad}, and you cannot hold more at once. Earn one while you are full and it comes free as soon as you use one.',
@@ -746,7 +747,7 @@ export const en: Record<Sleutel, string> = {
   'profiel.vragenlijst_knop_beantwoorden': 'Answer the questions',
   'profiel.vragenlijst_knop_aanpassen': 'Change your answers',
   'profiel.verwijder_titel': 'Delete account',
-  'profiel.verwijder_uitleg': 'Your goals, weeks, Daily Moves, points and memberships disappear. What stays are the approvals you gave your buddies and your messages in the group chat, without your name on them. Those are theirs.',
+  'profiel.verwijder_uitleg': 'Your goals, weeks, Daily Moves, points and memberships disappear. What stays are the approvals you gave your buddies and your messages in the group chat, without your name on them. Those are theirs. We also keep what the Goal Coach cost, without you, your goal or your text, so we can keep counting our costs.',
   'profiel.verwijder_knop': 'I want to delete my account',
   'profiel.zeker_weten': 'Are you sure?',
   'profiel.geen_backup': 'This cannot be undone. There is no backup and no recovery period.',
@@ -873,6 +874,27 @@ export const en: Record<Sleutel, string> = {
   'dagzet.vastleggen': 'Record',
   'weekpas.titel': 'Week passes',
   'weekpas.gered': 'A week pass saved your streak.',
+  'weekpas.achteraf_reeks_een': 'Last week was not completed. You have a week pass left: use it and your 1-week streak keeps going.',
+  'weekpas.achteraf_reeks_meer': 'Last week was not completed. You have a week pass left: use it and your {n}-week streak keeps going.',
+  'weekpas.achteraf_punt_eraf': 'You still lose the point for that week.',
+  'weekpas.achteraf_tot': 'You can do this until {moment}.',
+  'weekpas.achteraf_twee_routes': 'Two ways to protect that week. A breather for last week: costs no week pass and you get the point back. A week pass: your streak keeps going, but you still lose the point.',
+  'weekpas.achteraf_knop': 'Use a week pass',
+  'weekpas.achteraf_adempauze_knop': 'Set a breather for last week',
+  'weekpas.achteraf_bevestig_titel': 'Use a week pass for last week?',
+  'weekpas.achteraf_bevestig_reeks': 'Your streak then continues.',
+  'weekpas.achteraf_na_nul': 'You will have no week pass left afterwards.',
+  'weekpas.achteraf_na_over': 'You will have {wat} left.',
+  'weekpas.achteraf_groep_ziet_niets': 'Your group will not see any of this.',
+  'weekpas.achteraf_bevestig_knop': 'Use it',
+  'weekpas.achteraf_mislukt': 'The week pass was not used. Please try again in a moment.',
+  'weekpas.achteraf_niet_ingelogd': 'You are not signed in. Sign in again and try once more.',
+  'weekpas.achteraf_buiten_venster': 'The time to protect that week with a week pass has passed. Your week pass is kept for next time.',
+  'weekpas.achteraf_weekbelofte': 'A week promise of yours covers that week, so a week pass cannot be used for it.',
+  'weekpas.achteraf_keuring_loopt': 'A weekly goal from that week is still waiting for approval. If it is approved, the week counts. If not, you can still use a week pass afterwards, while there is time.',
+  'weekpas.achteraf_week_al_gedekt': 'That week is already protected.',
+  'weekpas.achteraf_niet_gemist': 'That week already counts, so you do not need a week pass for it.',
+  'weekpas.achteraf_geen_weekpas': 'You have no week pass left. A breather for last week is still possible.',
 
   'voltooiing.notitie_nodig':
     'Add a short note about what you did. Your buddy needs something to respond to.',
@@ -958,7 +980,7 @@ export const en: Record<Sleutel, string> = {
   'samen.eyebrow': 'Your goal is set',
   'samen.uitleg': 'A goal someone else knows about is a goal you keep. Link it to a group, or skip. You can always do it later.',
   'samen.leeg_titel': 'You do not have a group yet',
-  'samen.leeg_tekst': 'Create one and send the link to whoever you want along. Or skip: the app works fine on your own.',
+  'samen.leeg_tekst': 'Create one and send the link to anyone you\u2019d like to join. Or skip: the app works fine solo.',
   'samen.nieuwe_groep': 'Create a group',
   'samen.overslaan': 'Not right now',
   'samen.klaar': 'Done',
@@ -2368,6 +2390,21 @@ export const en: Record<Sleutel, string> = {
   'klassement.uitnodiging_tekst':
     'The leaderboard is off. If you turn it on, members see each other’s points from this group. A missed week never shows up in it.',
   'klassement.uitnodiging_knop': 'Turn on the leaderboard',
+  // QS8-666 (A57b, 3c-ui): the "All leaderboards" screen. Nothing about losing, dropping or last place, and nothing about a missed week: that is in
+  // the switch's confirmation and on the group page, not here.
+  'klassementen.titel': 'All leaderboards',
+  'klassementen.uitleg': 'The top five of each group, and your place.',
+  'klassementen.filter_label': 'Show',
+  'klassementen.filter_alle': 'All ({n})',
+  'klassementen.jij': 'you',
+  'klassementen.rij_label_jij': 'Place {positie}: {naam} (you), {punten}',
+  'klassementen.alle_leden': 'All {n} members',
+  'klassementen.leeg_titel': 'No leaderboards yet',
+  'klassementen.leeg_tekst': 'Once one of your groups has a leaderboard, it shows up here.',
+  'klassementen.naar_groepen': 'Go to your groups',
+  'klassementen.laden_mislukt': 'The leaderboards could not be loaded.',
+  'klassementen.meer_groepen': 'Load more groups',
+  'klassementen.meer_mislukt': 'Could not load more groups.',
   'klassement.uitnodiging_weg_knop': "Don't show again",
   'klassement.uitnodiging_weg_uitleg': 'Only for you. If someone turns the leaderboard on and off again, this card comes back.',
   'klassement.uitnodiging_weg_mislukt': 'The card could not be dismissed. Please try again.',
@@ -3227,4 +3264,8 @@ export const en: Record<Sleutel, string> = {
     'You already have a share in this team goal.',
   'teamdoel.streefdatum_verstreken':
     'The target date of this team goal has passed, so you can no longer take a share in it.',
+  'nietgevonden.titel': 'Not found',
+  'nietgevonden.kop': 'This page does not exist',
+  'nietgevonden.tekst': 'The address is wrong, or the page is no longer there.',
+  'nietgevonden.naar_begin': 'Go to the start',
 };

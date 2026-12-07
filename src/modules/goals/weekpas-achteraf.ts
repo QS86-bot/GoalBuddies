@@ -1,0 +1,124 @@
+import { t } from '../../shared/i18n';
+
+import { reportError } from '../../lib/observability';
+
+import { achterafDb } from './weekpas-achteraf.tijdelijk';
+
+/**
+ * De weekpas achteraf inzetten — QS8-827 (scherm), migratie 0346 (QS8-756, database).
+ *
+ * ⚠️ **De database beslist alles wat ertoe doet.** Of er een venster is, of er een pas is, of er een weekbelofte op
+ *    die week ligt: `zet_weekpas_achteraf_in()` toetst het opnieuw en faalt dicht met `{ok, reason}`. Het aanbod op
+ *    Vandaag is de knop, niet de grens; een verlopen venster dat nog op het scherm staat krijgt `buiten_venster`.
+ *
+ * ⚠️ **Privé.** `open_weekpasvensters()` geeft alleen eigen vensters en een open venster verraadt een gemiste week
+ *    (domeinregel 7). Niets hieruit gaat naar een groepsscherm, en er is geen systeembericht (besluit ⚑6/7a).
+ *
+ * ⚠️ **Geen weekrekenwerk.** De 48 uur zijn een duur vanaf een gebeurtenis en staan als `venster_tot` in de database;
+ *    hier wordt alleen `venster_tot` met de klok vergeleken (correctheidsregel 7 blijft bij `shared/time`).
+ */
+
+/** Het open achteraf-venster van één doel: welke week er nog beschermd kan worden, en tot wanneer. */
+export interface WeekpasVenster {
+  /** `cycle_start_date` van de gemiste week, zoals de database hem bewaart. */
+  readonly cycleStart: string;
+  /** `venster_tot` als tijdstempel (UTC), voor `toonMoment()`. */
+  readonly tot: string;
+}
+
+/** De open vensters per doel-id. Bij meer dan één per doel wint het eerst verlopende. */
+export type WeekpasVensters = ReadonlyMap<string, WeekpasVenster>;
+
+/**
+ * De open vensters van deze gebruiker, in één verzoek via `open_weekpasvensters()`.
+ *
+ * ⚠️ De database beslist welke vensters er zijn: alleen eigen vensters waar de inzet nu zou lukken (niet na een
+ *    adempauze, niet bij een weekbelofte of keuring, niet als al beschermd, niet zonder voorraad), en de functie
+ *    begrenst zelf. Hier valt er niets meer te filteren, alleen te ordenen.
+ *
+ * ⚠️ **Faalt stil en geeft een lege Map.** Dit is een aanbod bovenop het weekpasblok; een storing hier hoort Vandaag
+ *    niet mee te slepen. Vóór de uitrol van 0346 bestaat de tabel niet, en dan is "geen aanbod" precies goed.
+ *    De fout gaat wel naar `reportError`.
+ */
+export async function fetchWeekpasVensters(): Promise<WeekpasVensters> {
+  const { data, error } = await achterafDb().rpc('open_weekpasvensters');
+
+  if (error) {
+    reportError(error, 'weekpas.vensters', { sqlstate: error.code });
+    return new Map();
+  }
+
+  const kaart = new Map<string, WeekpasVenster>();
+  for (const rij of [...(data ?? [])].sort((a, b) => a.venster_tot.localeCompare(b.venster_tot))) {
+    if (!kaart.has(rij.goal_id)) {
+      kaart.set(rij.goal_id, { cycleStart: rij.cycle_start_date, tot: rij.venster_tot });
+    }
+  }
+  return kaart;
+}
+
+/**
+ * De tekst bij elke weigerreden van `zet_weekpas_achteraf_in()`.
+ *
+ * ⚠️ **Een functie en geen constante** (QS8-115): `t()` leest de taal op het moment van aanroepen.
+ *    `tests/beloftes/weekpas-achteraf-redenen.test.ts` legt de sleutels naast de redenen in de laatste definitie.
+ *
+ * ⚠️ Elke tekst is rustig en zonder schuld: wie hier komt, heeft net een week niet gehaald.
+ */
+export function weekpasAchterafMeldingen(): Readonly<Record<string, string>> {
+  return {
+    not_signed_in: t('weekpas.achteraf_niet_ingelogd'),
+    not_owner: t('doel.niet_van_jou'),
+    buiten_venster: t('weekpas.achteraf_buiten_venster'),
+    weekbelofte_op_deze_week: t('weekpas.achteraf_weekbelofte'),
+    keuring_loopt: t('weekpas.achteraf_keuring_loopt'),
+    al_beschermd: t('weekpas.achteraf_week_al_gedekt'),
+    niet_gemist: t('weekpas.achteraf_niet_gemist'),
+    geen_weekpas: t('weekpas.achteraf_geen_weekpas'),
+  };
+}
+
+/** Weigerredenen waarna een tweede poging niets verandert: het aanbod is dan weg, geen foutmelding. */
+const DEFINITIEF = new Set([
+  'not_owner',
+  'buiten_venster',
+  'weekbelofte_op_deze_week',
+  'keuring_loopt',
+  'al_beschermd',
+  'niet_gemist',
+  'geen_weekpas',
+]);
+
+/** `definitief`: opnieuw proberen helpt niet; het aanbod verdwijnt en de tekst staat er neutraal. */
+export type AchterafUitkomst =
+  | { readonly ok: true }
+  | { readonly ok: false; readonly melding: string; readonly definitief: boolean };
+
+/**
+ * Zet een weekpas in op een gemiste week binnen het venster.
+ *
+ * ⚠️ Boekt geen punt: een weekpas beschermt de reeks, niet het punt (domeinregel 10). Vorm van `planAdempauze()`.
+ *    Alleen een netwerk- of serverfout en `not_signed_in` zijn tijdelijk; elke andere reden is een oordeel van de
+ *    database over die week.
+ */
+export async function zetWeekpasAchterafIn(goalId: string, cycleStart: string): Promise<AchterafUitkomst> {
+  const { data, error } = await achterafDb().rpc('zet_weekpas_achteraf_in', {
+    p_goal_id: goalId,
+    p_cycle_start_date: cycleStart,
+  });
+
+  if (error) {
+    reportError(error, 'weekpas.achteraf', { goal_id: goalId, sqlstate: error.code });
+    return { ok: false, melding: t('weekpas.achteraf_mislukt'), definitief: false };
+  }
+
+  const uitkomst = (data ?? {}) as { ok?: boolean; reason?: string };
+  if (uitkomst.ok === true) return { ok: true };
+
+  const reden = uitkomst.reason ?? '';
+  return {
+    ok: false,
+    melding: weekpasAchterafMeldingen()[reden] ?? t('weekpas.achteraf_mislukt'),
+    definitief: DEFINITIEF.has(reden),
+  };
+}

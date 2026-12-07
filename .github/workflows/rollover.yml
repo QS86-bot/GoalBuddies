@@ -22,15 +22,27 @@ on:
     #    (acceptatiecriterium van QS8-49), dus vaker draaien kost niets behalve
     #    een paar seconden rekentijd.
     #
-    # ⚠️⚠️ **Sinds QS8-835 is dit het reservenet en niet meer de planner.** Elk uur
+    # ⚠️⚠️ **Na de uitrol van 0345 wordt dit het reservenet en niet meer de planner.** Elk uur
     #    roept `pg_cron` deze functie aan (migratie 0345, `uurjob-rollover`), met een
     #    eigen cron-geheim. 📏 GitHub haalde op 06-12-2026 nog ~14 runs per week
     #    van de ~168, met gaten tot 26,5 uur, en de minuut maakte niet uit. Elke
     #    zes uur is genoeg om een stille `pg_cron` op te vangen, en kost bij een
-    #    privérepo (QS8-126) een zesde van de minuten. De functie is idempotent,
-    #    dus dubbel draaien is veilig. Besluit van Quinten, 06-12-2026 (B2 + D);
+    #    privérepo (QS8-126) een zesde van de minuten. Besluit van Quinten, 06-12-2026 (B2 + D);
+    #    ⚠️ Dubbel draaien is níet nagelopen op veiligheid (kop van 0345, §5b). Het
+    #    slot in de functie houdt twee runs uit elkaar die *tegelijk* lopen, en faalt
+    #    dicht bij een fout (QS8-842): dan een 503, en deze workflow wordt rood. Een
+    #    tweede run *ná* de eerste houdt het niet tegen: het slot is een huur van
+    #    300 s, geen uurvenster. Valt dit reservenet een paar minuten na `pg_cron`,
+    #    dan draait de job twee keer in hetzelfde uur, en of dat veilig is, is open.
     #    uitleg in `docs/decisions/2026-12-06-de-uurjobs-lopen-op-pg-cron-met-een-eigen-geheim.md`.
-    - cron: '0 */6 * * *'
+    #
+    # ⚠️⚠️ **Tot 0345 op productie staat, blijft dit elk uur** (besluit Orchestrator B,
+    #    06-12-2026, na een nameting van B19). Zolang `pg_cron` nog niet draait, is
+    #    GitHub de enige planner. Op */6 kreeg bijna niemand zijn herinnering: die
+    #    gaat alleen in het exacte lokale uur (`regels.ts`). Pas als de hartslag
+    #    van `pg_cron` groen is, gaat deze regel in een eigen PR naar */6: stap 11
+    #    van `docs/DEPLOY.md` §2.10.
+    - cron: '0 * * * *'
     #
     # ⚠️ **Elk uur is wat hij vraagt en niet wat GitHub levert.** `schedule:` is
     #    best-effort. 📏 Gemeten op 05-10-2026 over zeven dagen: 31 runs in
@@ -42,8 +54,11 @@ on:
   # Handmatig starten, om te testen en om een gemiste run in te halen.
   workflow_dispatch:
 
-# ⚠️ Twee rollovers tegelijk is niet gevaarlijk (hij is idempotent) maar wel
-#    zinloos. Bij een trage run schuift de volgende gewoon door.
+# ⚠️ Eén rollover tegelijk vanuit GitHub. Of twee tegelijk veilig zijn, is niet
+#    nagelopen (kop van 0345, §5b); het slot in de functie houdt gelijktijdige runs
+#    uit elkaar, ook tegen `pg_cron`, dat deze `concurrency` niet ziet. Een run kort
+#    ná een andere houdt het niet tegen (zie hierboven). Bij een trage run schuift
+#    de volgende gewoon door.
 concurrency:
   group: rollover
   cancel-in-progress: false
