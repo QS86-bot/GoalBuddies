@@ -27,7 +27,7 @@ import { renderScherm, ruimAllesOp } from './scherm';
  *
  * IJKING — met de hand, 06-12-2026, één mutatie per grendel:
  *    - `await Promise.resolve();` als eerste regel van `zetAan()` → alleen "vraagt toestemming binnen de klik" rood;
- *    - de regel `useStandMetAbonnement(sleutel, setStand);` weg → alleen "toont uit bij toestemming zonder
+ *    - de regel `useStandMetAbonnement(sleutel, setStand, gehandeld);` weg → alleen "toont uit bij toestemming zonder
  *      abonnement" rood.
  */
 

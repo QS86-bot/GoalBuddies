@@ -112,3 +112,22 @@ Dit draait het besluit van 19-08-2026 om (de functie vanuit GitHub aanroepen), m
 Orchestrator B besloot conservatief: de workflows gaan terug op elk uur, op de minuten van vóór #858, en `*/6` wordt een eigen stap na de uitrol (stap 11 van §2.10, in een eigen PR). `uurjobs:controle` accepteert beide standen: elk uur als uurjob (12 u), `*/6` als reservejob (72 u).
 
 **De les:** een wijziging die twee helften heeft, waarvan de ene pas bij een uitrol werkt (de migratie) en de andere direct bij de merge (een workflow), mag de tweede helft niet laten landen vóór de eerste. Hier had dat in de PR moeten staan.
+
+## Aanvulling QS8-855 (06-12-2026): de anon-JWT in Vault rouleert mee
+
+`uurjobs_anon_key` is een kopie van de legacy anon-key en verloopt mee met een
+rotatie van het JWT-geheim. De rotatie-instructie in `docs/DEPLOY.md` §2.10 noemt
+hem nu, met de `vault.update_secret()`-regel en de meting erna.
+
+- **Hoe snel een vergeten kopie opvalt.** Het issue schatte "na een dag". Gemeten in
+  de code is het korter: `beoordeelHartslag()` wordt rood zodra de laatste geslaagde
+  run ouder is dan `MAX_LEEFTIJD_PG_CRON_UUR` (3 uur). Wat de vertraging bepaalt, is
+  wanneer `uurjobs.yml` zelf vuurt (best-effort). Daar is niets sneller aan te maken
+  zonder een tweede planner. Gekozen is alleen een **verdachte in de rode regel**
+  (`ROTATIEHINT`) bij mislukte aanroepen zonder recente geslaagde. De hartslag kent
+  geen statuscode, dus een 500 ziet er hetzelfde uit. Daarom noemt de regel de meting
+  en niet de conclusie. Een statuscode in `uurjob_hartslag()` vraagt een migratie,
+  en die is voor een hint te zwaar.
+- **`sb_publishable_…` is geen JWT.** Na de overstap is er geen geldige waarde voor
+  `uurjobs_anon_key`. Dat vraagt een eigen besluit (uit `verify_jwt` halen of een
+  andere JWT meesturen). Hier is niets omgezet; DEPLOY.md waarschuwt ervoor.
