@@ -244,6 +244,20 @@ export const ZONDER_HERKANSING = {
     'niet wat er in dit uur bijkwam (beslisdocument QS8-839, §3)',
 };
 
+ * De eerste verdachte als `pg_cron` wél aanroept maar niets meer slaagt — QS8-855.
+ *
+ * ⚠️ De hartslag kent geen statuscode, alleen geslaagd of mislukt. Een rij mislukte
+ *    aanroepen zonder recente geslaagde is het beeld van een 401: het JWT-geheim is
+ *    geroteerd en `uurjobs_anon_key` in Vault is nog de oude kopie, of
+ *    `uurjobs_cron_geheim` loopt niet gelijk met `CRON_SECRET`. Het is een verdachte
+ *    en geen diagnose: een functie die 500 geeft, ziet er hier hetzelfde uit. Daarom
+ *    noemt de regel de meting (stap 7 van §2.10) en niet de conclusie.
+ */
+export const ROTATIEHINT =
+  '    ↳ Mislukte aanroepen zonder recente geslaagde: kijk eerst of het JWT-geheim of het cron-geheim ' +
+  'geroteerd is (een 401 op `uurjobs_anon_key` of `uurjobs_cron_geheim`). Meet met stap 7 van ' +
+  'docs/DEPLOY.md §2.10 (`status_code` in `uurjob_aanroepen`).';
+
 /**
  * Wat de hartslag van `pg_cron` zegt, per job.
  *
@@ -283,6 +297,7 @@ export function beoordeelHartslag(rijen, nu, herkansingenVerplicht = false) {
           : null,
       ].filter(Boolean);
       regels.push(`✗ pg_cron/${job}: ${waarom.join(' en ')} — ${telling}.`);
+      if (teOud && r.mislukt > 0) regels.push(ROTATIEHINT);
     } else {
       regels.push(`  pg_cron/${job}: ${telling}, laatste geslaagde run ${leeftijd.toFixed(1)} u geleden.`);
     }

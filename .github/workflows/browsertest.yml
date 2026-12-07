@@ -78,5 +78,28 @@ jobs:
       - name: Chromium installeren
         run: npx playwright install --only-shell chromium
 
+      # QS8-834: `tests/browser/onbekende-route.test.ts` (QS8-825, QS8-833) meet op een
+      # echte web-export, en zonder export slaat hij zich over als ONGEMETEN. Hier wordt
+      # die export gebouwd.
+      #
+      # ⚠️ Neppe `EXPO_PUBLIC_*`, dezelfde vorm als de droge run in `deploy-web.yml`, en
+      #    geen secrets: de test breekt elk verzoek af dat de machine wil verlaten, en
+      #    de export mag nooit productie aanspreken.
+      # ⚠️ Geen `--clear`: de runner begint zonder Metro-cache, dus elke run bouwt vers.
+      # 📏 Gemeten op 06-12-2026 (run 47685247494 tegen de geplande run 47647110961): de
+      #    export kost 52 s en de browsertests 16 s in plaats van 10 s; de job gaat van
+      #    80 s naar 137 s. GitHub rekent per job in hele minuten: 2 → 3 per run, dus
+      #    ~30 minuten per maand extra zodra de repo privé is (QS8-126).
+      - name: Webexport voor de browsertest
+        run: npx expo export --platform web
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: https://droog.invalid
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: droog-anon-sleutel-geen-echte-waarde
+          EXPO_PUBLIC_APP_URL: https://droog.invalid
+
+      # `ONBEKENDE_ROUTE_EXPORT` zegt dat er gemeten wordt: ontbreekt de export of is hij
+      # ouder dan de bron, dan werpt de test in plaats van zich over te slaan.
       - name: Browsertests
         run: npm run test:browser
+        env:
+          ONBEKENDE_ROUTE_EXPORT: dist
