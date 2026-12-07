@@ -48,6 +48,11 @@ interface Props {
    * `weekpasAanbod()` het toestaat; zonder is dit blok zoals het was.
    */
   readonly aanbod?: WeekpasAanbod | null;
+  /**
+   * De definitieve weigering van een eerdere inzet — QS8-850. Na die weigering laadt het scherm opnieuw, en dan is er
+   * geen aanbod meer: zonder deze prop verdween de melding met het aanbod. Het scherm houdt hem vast.
+   */
+  readonly weigering?: string | null;
 }
 
 /**
@@ -57,7 +62,7 @@ interface Props {
  */
 const MAX_BOLLETJES = 6;
 
-export function Weekpas({ stand, reddeVorigeWeek = false, aanbod = null }: Props) {
+export function Weekpas({ stand, reddeVorigeWeek = false, aanbod = null, weigering = null }: Props) {
   const theme = useTheme();
 
   const kleur = stand.voorraad > 0 ? theme.roles.brand : theme.colors.grey;
@@ -112,7 +117,11 @@ export function Weekpas({ stand, reddeVorigeWeek = false, aanbod = null }: Props
         </View>
       ) : null}
 
-      {aanbod === null ? null : <WeekpasAchteraf aanbod={aanbod} voorraad={stand.voorraad} />}
+      {aanbod !== null ? (
+        <WeekpasAchteraf aanbod={aanbod} voorraad={stand.voorraad} />
+      ) : weigering !== null ? (
+        <Caption>{weigering}</Caption>
+      ) : null}
 
       <Caption>{weekpasVoortgang(stand)}</Caption>
     </View>

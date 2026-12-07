@@ -1,3 +1,4 @@
+import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 
 import { zetWeekpasAchterafIn, type DoelStand, type WeekpasVensters } from '@/modules/goals';
@@ -44,6 +45,7 @@ export function StandBlok({
   readonly loading: boolean;
 } & AanbodHulp) {
   const rijen = rijenMetTitel(standen, titels);
+  const weigeringen = useWeigeringen();
 
   if (loading || rijen.length === 0) return null;
 
@@ -56,7 +58,32 @@ export function StandBlok({
     );
   }
 
-  return <StandKaarten rijen={rijen} afgeslotenCyclus={afgeslotenCyclus} {...aanbod} />;
+  return (
+    <StandKaarten
+      rijen={rijen}
+      afgeslotenCyclus={afgeslotenCyclus}
+      {...aanbod}
+      weigeringen={weigeringen.lijst}
+      onWeigering={weigeringen.zet}
+    />
+  );
+}
+
+/**
+ * De definitieve weigeringen per doel — QS8-850.
+ *
+ * ⚠️ **Een niveau boven het aanbod, en boven de `loading`-tak.** Na een definitieve weigering laadt het scherm opnieuw,
+ *    en dan geeft `open_weekpasvensters()` het venster niet meer terug: het aanbod verdwijnt, en met hem de melding
+ *    in zijn eigen state. Hier overleeft ze de herlading. Ze verdwijnt als het scherm opnieuw focus krijgt, want dan
+ *    zet `VandaagStandBlok` een nieuwe `key` (zie `useVandaag`).
+ */
+function useWeigeringen() {
+  const [lijst, setLijst] = useState<ReadonlyMap<string, string>>(new Map());
+  const zet = useCallback(
+    (goalId: string, tekst: string) => setLijst((oud) => new Map(oud).set(goalId, tekst)),
+    [],
+  );
+  return { lijst, zet };
 }
 
 /** Wat het aanbod "weekpas achteraf" van buiten nodig heeft. */
@@ -65,7 +92,17 @@ interface AanbodHulp {
   /** De tijdzone van de gebruiker; `null` zolang het profiel er niet is, en dan is er geen aanbod. */
   readonly tz: string | null;
   readonly onKlaar: () => void;
-  readonly onOpenDoel: (goalId: string) => void;
+  /**
+   * Naar het adempauzeformulier van het doel, ingevuld voor de gemiste week — QS8-849. De week gaat mee; zonder week
+   * stond er een leeg formulier met vandaag als voorbeeld, en dat zet een pauze op de verkeerde week.
+   */
+  readonly onAdempauzeAchteraf: (goalId: string, week: string) => void;
+}
+
+/** Wat `StandKaarten` er voor de weigeringen bij krijgt (QS8-850). */
+interface Weigeringen {
+  readonly weigeringen: ReadonlyMap<string, string>;
+  readonly onWeigering: (goalId: string, tekst: string) => void;
 }
 
 /**
@@ -74,7 +111,7 @@ interface AanbodHulp {
  * ⚠️ De vier voorwaarden staan in `weekpasAanbod()`; hier komt alleen bij wat het component nodig heeft. Geen
  *    aanbod zonder tijdzone: het moment waarop het venster sluit zonder zone is een verkeerd uur.
  */
-function aanbodVoor(stand: DoelStand, hulp: AanbodHulp): WeekpasAanbod | null {
+function aanbodVoor(stand: DoelStand, hulp: AanbodHulp & Weigeringen): WeekpasAanbod | null {
   const venster = weekpasAanbod(stand.weekpas, hulp.vensters.get(stand.goalId), stand.huidigeReeks);
   if (venster === null || hulp.tz === null) return null;
 
@@ -84,10 +121,12 @@ function aanbodVoor(stand: DoelStand, hulp: AanbodHulp): WeekpasAanbod | null {
     reeks: stand.huidigeReeks,
     zetIn: async () => {
       const uitkomst = await zetWeekpasAchterafIn(stand.goalId, venster.cycleStart);
-      return uitkomst.ok ? null : { tekst: uitkomst.melding, definitief: uitkomst.definitief };
+      if (uitkomst.ok) return null;
+      if (uitkomst.definitief) hulp.onWeigering(stand.goalId, uitkomst.melding);
+      return { tekst: uitkomst.melding, definitief: uitkomst.definitief };
     },
     onKlaar: hulp.onKlaar,
-    onOpenDoel: () => hulp.onOpenDoel(stand.goalId),
+    onOpenDoel: () => hulp.onAdempauzeAchteraf(stand.goalId, venster.cycleStart),
   };
 }
 
@@ -126,7 +165,8 @@ function StandKaarten({
 }: {
   readonly rijen: readonly Rij[];
   readonly afgeslotenCyclus: string | null;
-} & AanbodHulp) {
+} & AanbodHulp &
+  Weigeringen) {
   return (
     <Card nested>
       <Subheading>{t('vandaag.stand')}</Subheading>
@@ -148,6 +188,7 @@ function StandKaarten({
             weekpas={stand.weekpas}
             afgeslotenCyclus={afgeslotenCyclus}
             aanbod={aanbodVoor(stand, aanbod)}
+            weigering={aanbod.weigeringen.get(stand.goalId) ?? null}
           />
         ))}
       </View>
@@ -170,13 +211,14 @@ function StandKaarten({
  */
 export function VandaagStandBlok({
   v,
-  onOpenDoel,
+  onAdempauzeAchteraf,
 }: {
   readonly v: ReturnType<typeof useVandaag>;
-  readonly onOpenDoel: (goalId: string) => void;
+  readonly onAdempauzeAchteraf: (goalId: string, week: string) => void;
 }) {
   return (
     <StandBlok
+      key={v.focusRonde}
       standen={v.standen}
       titels={v.doeltitels}
       afgeslotenCyclus={v.geslotenStart}
@@ -184,7 +226,7 @@ export function VandaagStandBlok({
       vensters={v.vensters}
       tz={v.klok?.tz ?? null}
       onKlaar={v.herlaad}
-      onOpenDoel={onOpenDoel}
+      onAdempauzeAchteraf={onAdempauzeAchteraf}
     />
   );
 }

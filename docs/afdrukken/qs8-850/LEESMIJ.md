@@ -1,0 +1,12 @@
+# Afdrukken van het weekpasaanbod — QS8-850
+
+Gemaakt op 07-12-2026. "Vóór" is tak `quintenstrijdonk/qs8-849-adempauze-achteraf-instellen-opent` @ `bf5304be`, "na" is `quintenstrijdonk/qs8-850-het-weekpasaanbod-op-vandaag-blijft` @ `e239f259`. Breedte 390 en 1280 px, schaal 2, Chromium, licht en donker. De klok staat op maandag 07-12-2026 (Europe/Amsterdam); het doel heeft een reeks van 5 weken en **2 weekpassen**.
+
+| bestand | toestand |
+|---|---|
+| `voor-aanbod-*.png` | "Je hebt een weekpas over" bij twee passen; "Dit kan nog tot …" onder beide routes. |
+| `na-aanbod-*.png` | "Je hebt nog 2 weekpassen"; "Een weekpas inzetten kan nog tot …". |
+| `voor-weigering-*.png` | na *Weekpas inzetten* → *Inzetten* met de weigering `niet_gemist`, en de herlading die daarop volgt: de melding is weg. |
+| `na-weigering-*.png` | hetzelfde: de melding "Die week telt al, …" blijft staan. |
+
+Gerenderd met de echte `StandBlok` via react-native-web, op de manier van `tests/browser/bundel.ts`. Alleen de netwerkgrens is nagemaakt; de herlading is nagebootst doordat `onKlaar` het venster weghaalt, zoals `open_weekpasvensters()` dan doet. De harnas zelf is niet gecommit. Wat de afdrukken tonen, staat onder test in `tests/render/weekpas-achteraf.test.ts`.
