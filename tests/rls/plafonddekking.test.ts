@@ -138,6 +138,14 @@ const REGISTER: Readonly<Record<string, string>> = {
     'verschuldigd()`. Dat is precies de reden die 0083 destijds opschreef om ' +
     'géén trigger te kiezen.',
   deadline_requests: 'vraag_deadline_verschuiving() weigert vanaf 5 verzoeken in het laatste etmaal.',
+  week_pass_events:
+    '⚠️ **Nieuw sinds QS8-861/0349.** `plan_adempauze()` is een definer die `authenticated` mag ' +
+    'uitvoeren en die hier een `returned`-rij schrijft. Begrensd door de data en niet door de ' +
+    'klok: een `returned` komt er alleen voor een week met een `spent`-rij, en ' +
+    '`week_pass_events_uniek` (user, doel, event, week) laat per week één `returned` toe. Een ' +
+    '`spent` ligt alleen op een gemiste week (`verbruik_weekpas()`), dus er komen er nooit meer ' +
+    'bij dan er weken gemist zijn. 📏 Gemeten in `tests/rls/weekpas-teruggave.test.ts`: een ' +
+    'tweede adempauze geeft `overlapt`, annuleren `al_begonnen`, en er blijft één `returned`.',
   goal_match_queue:
     '⚠️ **Geen `_dagplafond`-trigger, en drie grenzen die het werk doen** ' +
     '(QS8-233, 0299 en 0302). `goal_match_queue_insert` staat op `false`, dus ' +
@@ -364,7 +372,9 @@ describe.skipIf(!beschikbaar)('elke groeibare tabel heeft een plafond of een red
     //    (QS8-695, 0318): het spoor van rolwijzigingen, met de grens in de RPC.
     // ⚠️ En achtendertig werd veertig met `team_goals` en `team_goal_shares`
     //    (QS8-654, 0319), om dezelfde reden.
-    expect(gevonden.length, 'het aantal groeibare tabellen is veranderd').toBe(41);
+    // ⚠️ En eenenveertig werd tweeënveertig met `week_pass_events` (QS8-861, 0349), die via
+    //    `plan_adempauze()` een `returned`-rij krijgt. De grens is de data, zie REGISTER.
+    expect(gevonden.length, 'het aantal groeibare tabellen is veranderd').toBe(42);
     // ⚠️ En zeventien werd achttien met `user_blocks` (QS8-496, 0276). Die tabel
     //    stond hierboven in REGISTER met de reden *"begrensd door het aantal
     //    mensen dat je kunt noemen"* — en die reden verviel toen `zoek_mensen()`

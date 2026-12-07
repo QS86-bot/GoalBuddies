@@ -17,6 +17,14 @@
 --   --     check (event in ('earned', 'granted', 'spent'));
 --   -- Dump vooraf: `week_pass_events` krijgt rijen van een nieuw soort; de rest is functiecode.
 --
+-- Wat de herdefinities bewust laten vallen (registerdrift-controle):
+-- laat bewust vallen: return jsonb_build_object('ok', true, 'id', v_id, 'hersteld', v_hersteld);
+-- laat bewust vallen: if not exists (
+-- laat bewust vallen: select 1 from goals g where g.id = p_goal_id and g.owner_id = p_user_id
+-- laat bewust vallen: ) then
+--   De eerste wordt dezelfde return met `teruggegeven` erbij; de andere drie zijn de bestaanstoets
+--   van `verdien_weekpassen()`, die een `perform … for no key update` met `if not found` wordt.
+--
 -- ---------------------------------------------------------------------------
 -- Waar dit vandaan komt
 -- ---------------------------------------------------------------------------
