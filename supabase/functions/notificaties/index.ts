@@ -49,6 +49,7 @@ import {
   type Opruimlijst,
   verstuurWebPush,
   type VapidSleutels,
+  vapidStaat,
   type WebPushDoel,
 } from '../_shared/notificaties/webpush-verzenden.ts';
 
@@ -291,6 +292,13 @@ Deno.serve(metCors(async (req: Request) => {
   }
 }));
 
+/** Sluit het uurvenster na een volledige run (QS8-846, 0349); zie `_shared/uurvenster`. */
+function sluitHetUur(db: Db, volledig: boolean): Promise<unknown> {
+  return sluitVenster(db, 'notificaties', volledig, async (fout, code) => {
+    await meld(fout, 'notificaties', { code });
+  });
+}
+
 async function draaiNotificaties(sleutel: string): Promise<Response> {
   // De sleutel komt uit `toegangVan()` (QS8-835); zie `_shared/aanroeper`.
   const db = maakClient(sleutel);
@@ -331,16 +339,28 @@ async function draaiNotificaties(sleutel: string): Promise<Response> {
     return new Response(JSON.stringify({ error: 'profielen_ophalen_mislukt' }), { status: 500 });
   }
 
-  // ⚠️⚠️ **Het uurvenster sluiten** (QS8-846, migratie 0349): een tweede run in dit
-  //    UTC-uur stuurt anders dezelfde meldingen van het exacte lokale uur nog een
-  //    keer. Alleen bij `volledig`; zie de rollover en `_shared/uurvenster`.
-  await sluitVenster(db, 'notificaties', volledig, async (fout, code) => {
-    await meld(fout, 'notificaties', { code });
-  });
+  // ⚠️ **Elke run, ook zonder één web-abonnement** (QS8-124). Zonder dit is de
+  //    vraag "staan de VAPID-secrets goed" pas te beantwoorden als er een echt
+  //    abonnement is én een melding faalt; met nul `push_tokens` zei het log
+  //    niets. Wat erin staat is een stand en geen waarde: het runlog is publiek.
+  const webpush = await vapidStaat(vapidUitOmgeving(), nu);
+  if (webpush === 'onbruikbaar') {
+    console.error('VAPID-sleutels onbruikbaar: het paar ondertekent niet wat de publieke sleutel belooft');
+    // Het runlog wordt groen op `ok`; zonder melding ziet niemand dit tot er
+    // klachten komen (security-review QS8-124).
+    await meld(new Error('VAPID-sleutels onbruikbaar'), 'notificaties.vapid', { code: 'webpush_vapid_onbruikbaar' });
+  }
+
+  // ⚠️⚠️ **Het uurvenster sluiten, als laatste stap** (QS8-846, migratie 0349): een
+  //    tweede run in dit UTC-uur stuurt anders dezelfde meldingen van het exacte
+  //    lokale uur nog een keer. Alleen bij `volledig`; zie `_shared/uurvenster`.
+  await sluitHetUur(db, volledig);
 
   return new Response(
     JSON.stringify({
       ok: true,
+      // `aan`, `ontbreekt` of `onbruikbaar` — zie `vapidStaat()`.
+      webpush,
       verstuurd,
       onderdrukt,
       overgeslagen,
