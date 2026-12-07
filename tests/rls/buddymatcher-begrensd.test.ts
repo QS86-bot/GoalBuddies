@@ -7,10 +7,12 @@ import { psql } from './psql-stack';
  * De buddymatcher is begrensd — QS8-854, migratie 0349.
  *
  * ⚠️⚠️ **Twee beloftes, en ze bestaan om de duur van een run.** 📏 Lokaal kostte een wachtrij met 336 onvormbare
- *    bakken op 0348 40,5 s per run; met deze migratie 13,5 s (zie de kop van 0349 en QS8-854).
+ *    bakken op 0348 40,5 s per run; met de tien startrijen 13,5 s, en met het budget stopt de run na 6 s (zie de kop
+ *    van de migratie, QS8-854 en QS8-862).
  *    1. `vorm_een_buddygroep()` probeert hoogstens tien startrijen. Een bak die alleen vanaf startrij 11 kan vormen,
  *       vormt deze run níet: dat is de prijs, en die staat hier vast zodat hij niet stil verschuift.
- *    2. `vorm_buddygroepen()` stopt met SQLSTATE `57014` zodra het tijdsbudget op is, en laat dan niets achter.
+ *    2. `vorm_buddygroepen()` stopt tussen twee bakken zodra het tijdsbudget (6 s, onder de 8 s van PostgREST) op is,
+ *       zonder fout, en zegt dat met `tijd_op: true` (QS8-862). Wat er al gevormd was, blijft.
  *
  * ⚠️ De directe aanroep van `vorm_een_buddygroep()` en niet de matcher: in de matcher zou een andere bak van een
  *    andere test de uitslag kunnen kleuren, en de grens zit in deze functie.
@@ -18,9 +20,12 @@ import { psql } from './psql-stack';
  * IJKING (07-12-2026), mutatie per grendel, tegen een lokale database met 0349:
  *   - `least(v_n, 10)` → `v_n` (de lus van 0348): precies "startrij 11 vormt niet" valt om.
  *   - `least(v_n, 10)` → `least(v_n, 9)`: precies "startrij 10 vormt wel" valt om.
- *   - de `raise` uit de budgettoets gehaald: precies "een op budget geeft 57014" valt om.
- * Niet getoetst: dat `goalbuddies.matcher_budget_s` het budget alleen kan verlagen (`least(60, …)`). Daarvoor moet
- *   een test 60 s wachten; de grens staat in één regel van de migratie en in zijn kop.
+ *   - `exit` in de budgettoets vervangen door een `raise` met 57014: precies "een op budget stopt zonder fout" valt om.
+ *   - `v_tijd_op := true` weggehaald: precies "een op budget stopt zonder fout" valt om.
+ *   - de budgettoets op `true` gezet (altijd op): precies "binnen het budget zegt hij tijd_op: false" valt om.
+ * Niet getoetst: dat `goalbuddies.matcher_budget_s` het budget alleen kan verlagen (`least(6, …)`), en dat 6 s onder
+ *   de 8 s van PostgREST blijft. Dat tweede is via PostgREST gemeten (kop van de migratie); in deze suite praat `psql`
+ *   als eigenaar zonder die time-out.
  */
 
 const SETUP_TIMEOUT = 240_000;
@@ -122,28 +127,37 @@ describe.skipIf(!rlsTestsConfigured)('de buddymatcher is begrensd — QS8-854', 
   );
 
   it(
-    'een op budget geeft 57014 en laat de wachtrij staan',
+    'een op budget stopt zonder fout, zegt tijd_op en laat de wachtrij staan',
     () => {
       ruimOp();
       zetOpDeWachtrij(gebruikers.slice(0, 3));
 
-      // ⚠️ Een NOTICE gaat naar stderr; de uitkomst gaat daarom via een temp-tabel naar stdout.
-      const uitkomst = psql(`
-        create temp table uitkomst (tekst text);
-        do $$
-        begin
-          perform set_config('goalbuddies.matcher_budget_s', '0', true);
-          perform public.vorm_buddygroepen(current_date, 20);
-          insert into uitkomst values ('geen fout');
-        exception when query_canceled then
-          insert into uitkomst values ('57014: ' || sqlerrm);
-        end $$;
-        select tekst from uitkomst`);
-      expect(uitkomst).toContain('57014: vorm_buddygroepen: tijdsbudget op');
+      // ⚠️ Eén `-c` met twee statements, zodat de GUC in dezelfde sessie geldt. psql toont ze allebei: de laatste
+      //    regel is de uitkomst van de matcher.
+      const regels = psql(`select set_config('goalbuddies.matcher_budget_s', '0', false);
+              select public.vorm_buddygroepen(current_date, 20)::text`).split('\n');
+      const uit = JSON.parse(regels[regels.length - 1] ?? '{}') as { bakken: number; gevormd: number; tijd_op: boolean };
+      expect(uit).toMatchObject({ bakken: 0, gevormd: 0, tijd_op: true });
       expect(
         psql(`select count(*) from goal_match_queue
               where user_id = any(array[${lijst(gebruikers.slice(0, 3))}]) and status = 'wachtend'`).trim(),
       ).toBe('3');
+    },
+    TEST_TIMEOUT,
+  );
+
+  it(
+    'binnen het budget zegt hij tijd_op: false en vormt hij gewoon',
+    () => {
+      ruimOp();
+      zetOpDeWachtrij(gebruikers.slice(0, 3));
+
+      const uit = JSON.parse(psql(`select public.vorm_buddygroepen(current_date, 20)::text`)) as {
+        gevormd: number;
+        tijd_op: boolean;
+      };
+      expect(uit.tijd_op).toBe(false);
+      expect(uit.gevormd).toBeGreaterThanOrEqual(1);
     },
     TEST_TIMEOUT,
   );

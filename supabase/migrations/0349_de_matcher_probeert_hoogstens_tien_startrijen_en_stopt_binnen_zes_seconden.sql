@@ -1,46 +1,57 @@
--- 0349_de_matcher_probeert_hoogstens_tien_startrijen_en_stopt_na_zestig_seconden.sql — de
--- worstcase van de buddymatcher is begrensd: tien startrijen per bak en 60 s per run (QS8-854).
+-- 0349_de_matcher_probeert_hoogstens_tien_startrijen_en_stopt_binnen_zes_seconden.sql — de
+-- worstcase van de buddymatcher is begrensd: tien startrijen per bak, en een run stopt na 6 s
+-- en houdt wat hij gevormd heeft (QS8-854, QS8-862).
 --
 -- ROLLBACK-PAD:
 --   -- `vorm_een_buddygroep(uuid[])` woordelijk terug uit 0348 en
 --   -- `vorm_buddygroepen(date, integer)` woordelijk terug uit 0347. Twee keer
 --   -- `create or replace` met dezelfde handtekening; er verandert geen tabel,
 --   -- kolom, grant of index. Daarna kost een onvormbare bak weer tot 50 pogingen
---   -- en is er geen grens op de duur van een run.
+--   -- en breekt de `statement_timeout` van PostgREST (8 s) een lange run af.
 --
 -- ---------------------------------------------------------------------------
 -- Waar dit vandaan komt
 -- ---------------------------------------------------------------------------
 --
--- 📏 Gemeten op 07-12-2026, alleen lokaal (Postgres 16.15, 4 vCPU, schema t/m
---    0348): 336 bakken × 50 wachtenden, binnen elke bak driehoekvrij
---    geblokkeerd (K25,25), zodat er nooit een groep vormt en elke poging zoveel
---    mogelijk kost. `vorm_buddygroepen(current_date, 20)`: **40,5 s**
---    (41,0 / 40,5 / 39,8), 1.226.400 aanroepen van `blokkade_tussen()`, uitkomst
---    `gevormd: 0`. Productie op de gratis tier is trager; bij een factor 2 tot 3
---    is dat 80–120 s, en `koppelen` heeft een wandklok van 150 s. De meting
---    staat in QS8-854.
+-- 📏 Gemeten op 07-12-2026, alleen lokaal (Postgres 16.15, 4 vCPU): 336 bakken ×
+--    50 wachtenden, binnen elke bak driehoekvrij geblokkeerd (K25,25), zodat er
+--    nooit een groep vormt en elke poging zoveel mogelijk kost. Op 0348 duurde
+--    `vorm_buddygroepen(current_date, 20)` **40,5 s** (1.226.400 aanroepen van
+--    `blokkade_tussen()`); met alleen de tien startrijen hieronder **13,5 s**.
+--
+-- 📏 **De grens die telt is 8 s** (QS8-862, gemeten door B28): op productie heeft
+--    `authenticator` `statement_timeout = 8s`, en `koppelen` roept deze functie via
+--    PostgREST aan. Lokaal nagebootst (PostgREST 12.2.12, dezelfde rolinstelling):
+--    een eerdere versie van deze migratie met een grens van 60 s gaf na **8,0 s**
+--    een `500` met 57014, en alles draaide terug. Elke run in de worstcase zou zo
+--    falen, en dan vormt er niemand meer een groep.
 --
 -- ---------------------------------------------------------------------------
--- Wat er verandert — besluit Orchestrator B, optie A
+-- Wat er verandert — besluit Orchestrator B (optie A, bijgesteld in QS8-862)
 -- ---------------------------------------------------------------------------
 --
--- 1. **`vorm_een_buddygroep()` probeert hoogstens tien startrijen.** 📏 Met
---    die grens op dezelfde data: **14,7 s**. De eerste poging is nog steeds rij 1,
---    dus wie op 0348 vanaf startrij 1 t/m 10 gekoppeld werd, wordt dat nog
---    steeds, met dezelfde mensen. **De prijs:** een bak die alleen vanaf startrij 11
---    of later kan vormen, wacht tot de wachtrij verschuift. Er verhongert geen
---    andere bak: de grens zit per bak, niet over de run.
+-- 1. **`vorm_een_buddygroep()` probeert hoogstens tien startrijen.** De eerste
+--    poging is nog steeds rij 1, dus wie op 0348 vanaf startrij 1 t/m 10 gekoppeld
+--    werd, wordt dat nog steeds, met dezelfde mensen. **De prijs:** een bak die
+--    alleen vanaf startrij 11 of later kan vormen, wacht tot de wachtrij verschuift.
 --
--- 2. **`vorm_buddygroepen()` stopt na 60 s met een fout.** Gevraagd was
---    `statement_timeout = '60s'` op de functie; dat werkt niet (zie het lichaam).
---    Wat het wél doet is hetzelfde gedrag: SQLSTATE `57014`, alles terug.
---    Na punt 1 bereikt de worstcase dit alleen op een machine die vier keer trager
---    is dan de meetmachine.
+-- 2. **`vorm_buddygroepen()` stopt na 6 s en houdt wat er staat.** De klok begint
+--    bij `statement_timestamp()`, hetzelfde moment als de time-out van PostgREST.
+--    De toets staat tussen twee bakken, dus er blijft nooit een half gevormde groep
+--    achter; het antwoord zegt `tijd_op: true`. 📏 Via PostgREST met de 8 s op de
+--    rol, in de worstcase hierboven: drie runs van **6,0 s**, `200`, en **197 tot
+--    208 van de 336 bakken** bekeken.
+--    **De prijs:** staan er meer onvormbare bakken vooraan dan er in 6 s passen
+--    (lokaal ~200, op een tragere machine minder), dan bereikt geen run de
+--    vormbare bakken erachter tot de wachtrij verschuift: de verhongering van
+--    0347, nu pas boven die drempel. Een `raise` zou erger zijn: dan vormt niemand.
 --
--- Afgewogen en niet gekozen: alleen het budget (B: in de worstcase faalt elke
--- run en vormt niemand), een budget met `exit` (C: verhongering achter
--- onvormbare bakken) en niets bouwen (D). Uitleg in
+-- ⚠️ `alter function … set statement_timeout` werkt hier niet: Postgres zet de
+--    timer bij het begin van het buitenste statement. 📏 Lokaal: een functie met
+--    `set statement_timeout = '1s'` sliep 3 s en gaf gewoon antwoord.
+--
+-- Afgewogen en niet gekozen: alleen een budget met `raise` (B, en de eerste vorm
+-- van deze migratie: in de worstcase faalt elke run) en niets bouwen (D). Uitleg in
 -- `docs/decisions/2026-12-06-een-geblokkeerde-start-houdt-de-bak-niet-tegen.md`.
 --
 -- Beide lichamen komen van `main` zoals 0347 en 0348 ze definiëren (registerdrift,
@@ -186,30 +197,38 @@ declare
   v_leden    integer := 0;
   v_begin    timestamptz;
   v_budget   interval;
+  v_tijd_op  boolean := false;
 begin
   -- ⚠️ `hashtextextended(…, 0)` en niet `hashtext(…)`: de rest van dit project
   --    gebruikt de 64-bits variant, en twee sleutelruimtes door elkaar is een
   --    botsing die je nooit terugvindt.
-  -- ⚠️ De klok start vóór het slot (security-review QS8-854, L1): wachten op een
-  --    lopende run telt mee, anders kan een tweede run 60 s wachten en daarna nog
-  --    60 s werken, tegen een wandklok van 150 s in `koppelen`.
-  v_begin := clock_timestamp();
+  -- ⚠️ De klok start bij het begin van het statement en niet bij het slot
+  --    (`statement_timestamp()`, security-review QS8-854 L1 en QS8-862): dat is
+  --    hetzelfde moment waarop de `statement_timeout` van PostgREST begint te
+  --    lopen. Wachten op een lopende run telt dus mee.
+  v_begin := statement_timestamp();
   perform pg_advisory_xact_lock(hashtextextended('vorm_buddygroepen', 0));
 
-  -- ⚠️⚠️ **Een tijdsbudget van 60 s, vanaf het begin van de aanroep** (0349, QS8-854).
-  --    `alter function … set statement_timeout` en `set_config(…, true)` in het
-  --    lichaam doen niets: Postgres zet de timer bij het begin van het
-  --    buitenste statement. 📏 Lokaal: een functie met `set statement_timeout =
-  --    '1s'` sliep 3 s en gaf gewoon een antwoord. Daarom de klok zelf.
-  -- ⚠️ Op is op: een `raise` met `57014` (query_canceled), dezelfde code als een
-  --    echte `statement_timeout`. De hele run draait terug, het slot gaat los,
-  --    en `koppelen` meldt `vormen_mislukt`. Een `exit` zou de gevormde groepen
-  --    houden, maar dan eten dezelfde onvormbare bakken elke run het budget op
-  --    en verhongeren de bakken erachter: de fout die 0347 net oploste.
+  -- ⚠️⚠️ **Een tijdsbudget van 6 s, ruim onder de 8 s van PostgREST** (QS8-854,
+  --    QS8-862). 📏 Op productie heeft `authenticator` een `statement_timeout`
+  --    van 8 s (gemeten door B28), en `koppelen` roept deze functie via
+  --    PostgREST aan. Een grens erboven wordt nooit bereikt: de echte time-out
+  --    valt eerst, en dan draait alles terug. De 2 s marge dekt de laatste bak
+  --    (begrensd door de tien startrijen: lokaal ~40 ms, op een trage machine
+  --    een veelvoud), de commit en het antwoord.
+  --    `alter function … set statement_timeout` in het lichaam werkt niet: de
+  --    timer van het buitenste statement loopt al. Daarom de klok zelf.
+  -- ⚠️⚠️ **Op is op: stoppen en houden wat er staat** (besluit Orchestrator B,
+  --    QS8-862). De controle staat tussen twee bakken, dus er blijft nooit een
+  --    half gevormde groep achter: `vorm_een_buddygroep()` maakt een groep in
+  --    één aanroep, of niet. Het antwoord zegt `tijd_op: true`.
+  --    ⚠️ De prijs: zitten er meer onvormbare bakken vooraan dan er in 6 s
+  --    passen, dan bereikt geen run de bakken erachter (de verhongering van
+  --    0347, nu pas boven die drempel). Zie de kop.
   -- ⚠️ `goalbuddies.matcher_budget_s` mag het budget alleen **verlagen**
   --    (`least`). Hij bestaat voor de test; een hogere waarde telt niet.
   v_budget := make_interval(secs => least(
-    60, coalesce(nullif(current_setting('goalbuddies.matcher_budget_s', true), '')::numeric, 60)
+    6, coalesce(nullif(current_setting('goalbuddies.matcher_budget_s', true), '')::numeric, 6)
   ));
 
   -- ⚠️ Null of kleiner dan één vormt niets (0347 punt 4): een run zonder grens
@@ -252,8 +271,8 @@ begin
   loop
     exit when v_gevormd >= p_max_groepen;
     if clock_timestamp() - v_begin > v_budget then
-      raise exception 'vorm_buddygroepen: tijdsbudget op na % bakken', v_bakken
-        using errcode = '57014';
+      v_tijd_op := true;
+      exit;
     end if;
     v_bakken := v_bakken + 1;
 
@@ -300,7 +319,8 @@ begin
   end loop;
 
   return jsonb_build_object(
-    'bakken', v_bakken, 'gevormd', v_gevormd, 'leden', coalesce(v_leden, 0)
+    'bakken', v_bakken, 'gevormd', v_gevormd, 'leden', coalesce(v_leden, 0),
+    'tijd_op', v_tijd_op
   );
 end;
 $function$

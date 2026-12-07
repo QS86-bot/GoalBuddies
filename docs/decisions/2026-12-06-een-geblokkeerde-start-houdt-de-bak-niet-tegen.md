@@ -57,43 +57,61 @@ Test 4 en 5 kwamen er na de security-review. Met alleen de eerste drie bleef all
 - de lijst die `vorm_buddygroepen()` meegeeft groter wordt dan 50 rijen. Het werk groeit kwadratisch met die lengte.
 - iemand de pogingen laat beginnen bij iets anders dan rij 1. Dan verandert wie er vandaag gekoppeld wordt, en dat is een eigen besluit.
 
-## Vervolg QS8-854 (07-12-2026): de worstcase is gemeten en begrensd, migratie 0349
+## Vervolg QS8-854 en QS8-862 (07-12-2026): de worstcase is gemeten en begrensd, migratie 0349
 
-📏 **Gemeten, alleen lokaal** (Postgres 16.15, 4 vCPU, schema t/m 0348): 336
-bakken × 50 wachtenden, driehoekvrij geblokkeerd (K25,25), zodat er nooit een groep
-vormt. Op 0348 duurde `vorm_buddygroepen(current_date, 20)` **40,5 s**, met
-1.226.400 aanroepen van `blokkade_tussen()`. Met 0349 is dat **13,5 s**. De
-volledige meting staat in QS8-854.
+📏 **Gemeten, alleen lokaal** (Postgres 16.15, 4 vCPU): 336 bakken × 50 wachtenden,
+driehoekvrij geblokkeerd (K25,25), zodat er nooit een groep vormt. Op 0348 duurde
+`vorm_buddygroepen(current_date, 20)` **40,5 s**, met 1.226.400 aanroepen van
+`blokkade_tussen()`. Met alleen de tien startrijen is dat **13,5 s**. De volledige
+meting staat in QS8-854.
 
-**Besluit Orchestrator B: optie A.**
+📏 **De grens die telt is 8 s, niet de wandklok van 150 s** (QS8-862, gemeten door
+B28). Op productie heeft `authenticator` `statement_timeout = 8s`, en `koppelen`
+roept de matcher via PostgREST aan. De eerste vorm van 0349 had een budget van 60 s
+met een `raise`; lokaal nagebootst met PostgREST 12.2.12 en dezelfde rolinstelling
+gaf die na **8,0 s** een `500` met 57014. Elke run in de worstcase faalde dus, en dan
+vormt niemand een groep: precies optie B, die hieronder afgewezen staat.
+
+**Besluit Orchestrator B: optie A, bijgesteld in QS8-862.**
 
 1. `vorm_een_buddygroep()` probeert hoogstens **tien** startrijen.
-2. `vorm_buddygroepen()` stopt na **60 s**, gerekend vanaf de aanroep en dus inclusief het wachten op het slot, met SQLSTATE `57014`, en de hele run
-   draait terug.
+2. `vorm_buddygroepen()` stopt na **6 s**, gerekend vanaf `statement_timestamp()`
+   (hetzelfde moment als de time-out van PostgREST, dus inclusief het wachten op het
+   slot), en **houdt wat hij gevormd heeft**. De toets staat tussen twee bakken; er
+   blijft nooit een half gevormde groep achter. Het antwoord zegt `tijd_op: true`.
+   📏 Via PostgREST met de 8 s op de rol, in de worstcase: drie runs van **6,0 s**,
+   `200`, en **197 tot 208 van de 336 bakken** bekeken.
 
-**De prijs van A.** Een bak die alleen vanaf startrij 11 of later kan vormen, wacht
-tot de wachtrij verschuift: een oudere rij verloopt (hoogstens veertien dagen) of
-wordt in een andere poging gekoppeld. Er verhongert geen andere bak, want de grens
-zit per bak en niet over de hele run. De vorm van deze migratie, wie de anderen
-blokkeert wacht zelf langer, wordt daardoor ruimer: met elf of meer blokkeerders
-vooraan wacht ook de rest van de bak.
+**Waarom 6 s.** De marge van 2 s tot de 8 s dekt de laatste bak, die na de toets nog
+afloopt (door de tien startrijen begrensd: lokaal ~40 ms, op een tragere machine een
+veelvoud), plus de commit en het antwoord. Een krappere marge wint een handvol bakken
+en riskeert precies de time-out die dit moet voorkomen.
+
+**De prijs.**
+- Een bak die alleen vanaf startrij 11 of later kan vormen, wacht tot de wachtrij
+  verschuift: een oudere rij verloopt (hoogstens veertien dagen) of wordt in een andere
+  poging gekoppeld. Wie de anderen blokkeert, wacht zelf langer; met elf of meer
+  blokkeerders vooraan wacht ook de rest van de bak.
+- Staan er meer onvormbare bakken vooraan dan er in 6 s passen (lokaal ~200, op een
+  tragere machine minder), dan bereikt geen run de vormbare bakken erachter tot de
+  wachtrij verschuift. Dat is de verhongering van 0347 (optie C hieronder), nu pas
+  boven die drempel. Vandaag zijn er geen echte gebruikers; **wordt zwaarder als:**
+  de wachtrij boven ~5.000 rijen komt.
 
 **Afgewezen.**
-- **B, alleen een tijdsbudget.** In de worstcase faalt dan elke run en vormt niemand
-  meer een groep, en dat blijft zo tot de wachtrij verandert.
-- **C, een budget met `exit`.** De gevormde groepen blijven, maar dezelfde
-  onvormbare bakken vooraan eten elke run het budget op, en de bakken erachter
-  verhongeren. Dat is de fout die 0347 oploste.
-- **D, niets bouwen.** Op de gratis tier is de run waarschijnlijk 2 tot 3 keer
-  trager (80–120 s), en de wandklok van `koppelen` is 150 s. Dat is te dichtbij.
+- **B, een budget met `raise`.** In de worstcase faalt elke run en vormt niemand meer
+  een groep. Dat was de eerste vorm van 0349, en QS8-862 liet zien dat hij dat ook deed.
+- **C zonder drempel, een `exit` zonder de tien startrijen.** Dan passen er minder
+  bakken in het budget, en ligt de verhongeringsdrempel veel lager.
+- **D, niets bouwen.** De worstcase loopt dan altijd in de 8 s van PostgREST.
 
-⚠️ **Afwijking van de letterlijke vorm.** Gevraagd was `statement_timeout = '60s'`
-op de functie. 📏 Lokaal gemeten werkt dat niet: een functie met `set
-statement_timeout = '1s'` sliep 3 s en gaf gewoon antwoord. `set_config(…, true)`
-in het lichaam deed hetzelfde. Postgres zet de timer bij het begin van het
-buitenste statement. Gebouwd is daarom dezelfde uitkomst met de klok zelf: een
-`raise` met `57014`, dezelfde code als een echte time-out.
-`goalbuddies.matcher_budget_s` kan het budget alleen verlagen (`least(60, …)`),
-voor de test.
+⚠️ **Een `statement_timeout` op de functie werkt niet.** 📏 Lokaal: een functie met
+`set statement_timeout = '1s'` sliep 3 s en gaf gewoon antwoord; `set_config(…, true)`
+in het lichaam ook. Postgres zet de timer bij het begin van het buitenste statement.
+Daarom de klok zelf. `goalbuddies.matcher_budget_s` kan het budget alleen verlagen
+(`least(6, …)`), voor de test.
+
+**Niet in deze migratie:** `koppelen` geeft `tijd_op` nog niet door aan Sentry of aan
+zijn antwoord. Dat vraagt een Edge-deploy en is een vervolgstap.
 
 **Grendel:** `tests/rls/buddymatcher-begrensd.test.ts`, per grendel geijkt.
