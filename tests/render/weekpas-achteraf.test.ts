@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vite
 
 import { t } from '@/shared/i18n';
 
-import { renderScherm, ruimAllesOp } from './scherm';
+import { focus, renderScherm, ruimAllesOp } from './scherm';
 
 /**
  * Het aanbod "weekpas achteraf inzetten" in het weekpasblok van Vandaag — QS8-827.
@@ -17,7 +17,7 @@ import { renderScherm, ruimAllesOp } from './scherm';
  *    `WeekpasAchteraf` en datalaag draaien; alleen de netwerkgrens (`@/lib/supabase`) is vervangen.
  *
  * ⚠️ `app/(tabs)/index.tsx` is onder jsdom niet te renderen (zie `tests/render/scherm.ts`); het doorgeven van
- *    `vensters`, `tz`, `onKlaar` en `onOpenDoel` daarin is dus alleen door de typecheck gedekt.
+ *    `vensters`, `tz`, `onKlaar` en `onAdempauzeAchteraf` daarin is dus alleen door de typecheck gedekt.
  */
 
 const mocks = vi.hoisted(() => ({
@@ -49,7 +49,7 @@ const VENSTERS = new Map([
   ['g-2', { cycleStart: '2026-11-29', tot: '2026-12-08T11:00:00.000Z' }],
 ]);
 
-const acties = { onKlaar: vi.fn(), onOpenDoel: vi.fn() };
+const acties = { onKlaar: vi.fn(), onAdempauzeAchteraf: vi.fn() };
 
 async function toon(opties: {
   standen: ReadonlyMap<string, ReturnType<typeof doelStand>>;
@@ -74,10 +74,11 @@ beforeEach(() => {
   mocks.rpc = vi.fn().mockResolvedValue({ data: { ok: true }, error: null });
   mocks.vensterLezing = vi.fn().mockResolvedValue({ data: [], error: null });
   acties.onKlaar.mockReset();
-  acties.onOpenDoel.mockReset();
+  acties.onAdempauzeAchteraf.mockReset();
 });
 
 afterEach(() => {
+  focus.aan = false;
   unfreezeNow();
   ruimAllesOp();
 });
@@ -87,13 +88,13 @@ describe('het aanbod in het weekpasblok', () => {
     const scherm = await toon({ standen: new Map([['g-1', doelStand('g-1')]]) });
 
     expect(scherm.knoppen()).toContain(t('weekpas.achteraf_knop'));
-    expect(scherm.tekst()).toContain(t('weekpas.achteraf_reeks_meer', { n: 5 }));
+    expect(scherm.tekst()).toContain(t('weekpas.achteraf_reeks_meer', { n: 5, wat: t('weekpas.een') }));
     expect(scherm.tekst()).toContain(t('weekpas.achteraf_twee_routes'));
     expect(scherm.knoppen().indexOf(t('weekpas.achteraf_adempauze_knop'))).toBeGreaterThanOrEqual(0);
     expect(scherm.knoppen().indexOf(t('weekpas.achteraf_adempauze_knop'))).toBeLessThan(
       scherm.knoppen().indexOf(t('weekpas.achteraf_knop')),
     );
-    expect(scherm.tekst()).toMatch(/Dit kan nog tot .*2026/);
+    expect(scherm.tekst()).toMatch(/Een weekpas inzetten kan nog tot .*2026/);
   });
 
   it('verschijnt niet zonder venster, zonder pas, of als die week al door een pas gered is', async () => {
@@ -117,6 +118,8 @@ describe('het aanbod in het weekpasblok', () => {
     expect(scherm.tekst()).toContain(t('weekpas.achteraf_bevestig_titel'));
     expect(scherm.tekst()).toContain(t('weekpas.achteraf_groep_ziet_niets'));
     expect(scherm.tekst()).toContain(t('weekpas.achteraf_na_nul'));
+    // QS8-848: een adempauze ná de pas geeft hem niet terug; wie die liever wil, leest dat hier.
+    expect(scherm.tekst()).toContain(t('weekpas.achteraf_adempauze_eerst'));
     expect(mocks.rpc).not.toHaveBeenCalled();
   });
 
@@ -221,12 +224,12 @@ describe('het aanbod in het weekpasblok', () => {
     expect(scherm.knoppen()).toContain(t('weekpas.achteraf_knop'));
   });
 
-  it('verwijst met een tweede knop naar het doel, waar de adempauze achteraf staat', async () => {
+  it('verwijst met een tweede knop naar de adempauze achteraf, met de gemiste week erbij (QS8-849)', async () => {
     const scherm = await toon({ standen: new Map([['g-1', doelStand('g-1')]]) });
 
     await scherm.klik(t('weekpas.achteraf_adempauze_knop'));
 
-    expect(acties.onOpenDoel).toHaveBeenCalledWith('g-1');
+    expect(acties.onAdempauzeAchteraf).toHaveBeenCalledWith('g-1', '2026-11-30');
     expect(mocks.rpc).not.toHaveBeenCalled();
   });
 });
@@ -295,5 +298,104 @@ describe('de lezing van de vensters', () => {
 
     const vensters = await fetchWeekpasVensters();
     expect(vensters.get('g-1')?.cycleStart).toBe('2026-11-30');
+  });
+});
+
+/**
+ * QS8-850: de tekst noemt de voorraad, de termijn hoort bij de weekpas, een weigering overleeft de herlading, en een
+ * terugkeer naar Vandaag laadt opnieuw.
+ */
+describe('na de milestone-review (QS8-850)', () => {
+  it.each([
+    [1, 'weekpas.een', {}],
+    [2, 'weekpas.meer', { n: 2 }],
+    [3, 'weekpas.meer', { n: 3 }],
+  ] as const)('noemt een voorraad van %i zoals hij is', async (voorraad, sleutel, params) => {
+    const scherm = await toon({ standen: new Map([['g-1', doelStand('g-1', { voorraad, maximum: 3 })]]) });
+
+    expect(scherm.tekst()).toContain(t('weekpas.achteraf_reeks_meer', { n: 5, wat: t(sleutel, params) }));
+  });
+
+  it('de termijn noemt de weekpas, niet de adempauze', () => {
+    expect(t('weekpas.achteraf_tot', { moment: 'X' })).toMatch(/weekpas/i);
+  });
+
+  it('een definitieve weigering blijft staan als het aanbod na de herlading weg is', async () => {
+    mocks.rpc.mockResolvedValue({ data: { ok: false, reason: 'niet_gemist' }, error: null });
+    const { StandBlok } = await import('@/schermen/vandaag/StandBlok');
+    // Wat de herlading doet: eerst laden, dan staat het venster er niet meer.
+    const stand = { vensters: VENSTERS as ReadonlyMap<string, { cycleStart: string; tot: string }>, loading: false };
+    const herlaad = vi.fn(() => {
+      stand.vensters = new Map();
+      stand.loading = true;
+    });
+    const scherm = await renderScherm(() =>
+      createElement(StandBlok, {
+        standen: new Map([['g-1', doelStand('g-1')]]),
+        titels: TITELS,
+        afgeslotenCyclus: '2026-11-30',
+        loading: stand.loading,
+        vensters: stand.vensters,
+        tz: 'Europe/Amsterdam',
+        onKlaar: herlaad,
+        onAdempauzeAchteraf: vi.fn(),
+      }),
+    );
+
+    await scherm.klik(t('weekpas.achteraf_knop'));
+    await scherm.klik(t('weekpas.achteraf_bevestig_knop'));
+    expect(herlaad).toHaveBeenCalledTimes(1);
+
+    await scherm.herrender();
+    stand.loading = false;
+    await scherm.herrender();
+
+    expect(scherm.knoppen()).not.toContain(t('weekpas.achteraf_knop'));
+    expect(scherm.tekst()).toContain(t('weekpas.achteraf_niet_gemist'));
+  });
+
+  it('een terugkeer naar het tabblad laadt opnieuw, de eerste focus niet', async () => {
+    focus.aan = true;
+    const { useHerlaadBijTerugkeer } = await import('@/schermen/vandaag/herlaad-bij-terugkeer');
+    const herlaad = vi.fn();
+    const rondes: number[] = [];
+    function Proef() {
+      rondes.push(useHerlaadBijTerugkeer(herlaad));
+      return null;
+    }
+    await renderScherm(Proef);
+    expect(herlaad).not.toHaveBeenCalled();
+
+    await focus.opnieuw();
+    expect(herlaad).toHaveBeenCalledTimes(1);
+    expect(rondes.at(-1)).toBe(1);
+  });
+
+  it('een terugkeer wist een weigering van vóór het vertrek', async () => {
+    mocks.rpc.mockResolvedValue({ data: { ok: false, reason: 'niet_gemist' }, error: null });
+    const { VandaagStandBlok } = await import('@/schermen/vandaag/StandBlok');
+    const v = {
+      standen: new Map([['g-1', doelStand('g-1')]]),
+      doeltitels: TITELS,
+      geslotenStart: '2026-11-30',
+      loading: false,
+      vensters: VENSTERS,
+      klok: { tz: 'Europe/Amsterdam', weekStartDay: 1 },
+      herlaad: vi.fn(),
+      focusRonde: 0,
+    };
+    const scherm = await renderScherm(() =>
+      createElement(VandaagStandBlok, { v: v as never, onAdempauzeAchteraf: vi.fn() }),
+    );
+
+    await scherm.klik(t('weekpas.achteraf_knop'));
+    await scherm.klik(t('weekpas.achteraf_bevestig_knop'));
+    v.vensters = new Map();
+    await scherm.herrender();
+    expect(scherm.tekst()).toContain(t('weekpas.achteraf_niet_gemist'));
+
+    v.focusRonde = 1;
+    await scherm.herrender();
+    expect(scherm.tekst()).not.toContain(t('weekpas.achteraf_niet_gemist'));
   });
 });

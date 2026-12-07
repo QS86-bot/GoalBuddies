@@ -1,6 +1,7 @@
 import { t } from '../../shared/i18n';
 
 import { reportError } from '../../lib/observability';
+import { supabase } from '../../lib/supabase';
 
 import { achterafDb } from './weekpas-achteraf.tijdelijk';
 
@@ -121,4 +122,34 @@ export async function zetWeekpasAchterafIn(goalId: string, cycleStart: string): 
     melding: weekpasAchterafMeldingen()[reden] ?? t('weekpas.achteraf_mislukt'),
     definitief: DEFINITIEF.has(reden),
   };
+}
+
+/**
+ * Is er op dit doel een weekpas verbruikt voor een week in `[van, tot]` (beide een `cycle_start_date`)? — QS8-848.
+ *
+ * ⚠️ **Alleen om te waarschuwen, nooit om te beslissen.** Een adempauze op een week met een verbruikte pas geeft die
+ *    pas niet terug (`plan_adempauze()`, 0330, kijkt niet naar `week_pass_events`). Het adempauzeformulier zegt dat
+ *    vóórdat je drukt. Wat er gebeurt, beslist de database; dit stuurt alleen een zin.
+ *
+ * ⚠️ **Eigen rijen, via RLS.** `week_pass_events_select` (0122) laat alleen `user_id = auth.uid()` door, en de tabel is
+ *    voor geen client schrijfbaar (0101). Er gaat niets naar een groep.
+ *
+ * ⚠️ **Faalt stil op `false`.** Een storing hier hoort het formulier niet mee te slepen; het verschil is één zin. De
+ *    fout gaat naar `reportError`.
+ */
+export async function weekpasVerbruiktIn(goalId: string, van: string, tot: string): Promise<boolean> {
+  const { data, error } = await supabase()
+    .from('week_pass_events')
+    .select('id')
+    .eq('goal_id', goalId)
+    .eq('event', 'spent')
+    .gte('cycle_start_date', van)
+    .lte('cycle_start_date', tot)
+    .limit(1);
+
+  if (error) {
+    reportError(error, 'weekpas.verbruikt_in', { sqlstate: error.code });
+    return false;
+  }
+  return (data ?? []).length > 0;
 }

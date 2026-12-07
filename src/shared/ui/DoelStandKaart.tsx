@@ -45,6 +45,8 @@ interface Props {
   readonly afgeslotenCyclus: string | null;
   /** Het aanbod om een weekpas achteraf in te zetten, of `null` — QS8-827. */
   readonly aanbod?: WeekpasAanbod | null;
+  /** De definitieve weigering die na de herlading blijft staan, of `null` — QS8-850. */
+  readonly weigering?: string | null;
 }
 
 export function DoelStandKaart({
@@ -55,6 +57,7 @@ export function DoelStandKaart({
   weekpas,
   afgeslotenCyclus,
   aanbod = null,
+  weigering = null,
 }: Props) {
   const theme = useTheme();
 
@@ -117,7 +120,7 @@ export function DoelStandKaart({
 
       {weekpas === null ? null : (
         <View style={[styles.scheiding, { borderTopColor: theme.colors.border }]}>
-          <Weekpas stand={weekpas} reddeVorigeWeek={gered} aanbod={aanbod} />
+          <Weekpas stand={weekpas} reddeVorigeWeek={gered} aanbod={aanbod} weigering={weigering} />
         </View>
       )}
     </View>
