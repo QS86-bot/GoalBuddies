@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
@@ -50,5 +50,20 @@ describe('de klassementsregel', () => {
 describe('samengevoegde bladzijden', () => {
   it('de toestand ontdubbelt de rijen vóór het groeperen, anders wordt een groep op twee bladzijden één kaart met dubbele regels', () => {
     expect(hook).toMatch(/groepeerKlassementen\(ontdubbelRijen\(/);
+  });
+});
+
+describe('één naam, één component', () => {
+  // QS8-856: `app/groep/[id].tsx` had een eigen `KlassementKaart` naast de geëxporteerde in deze map, met ander gedrag. Een wijziging landt
+  // dan op de verkeerde plek. IJKING (met de hand, 06-12-2026): `GroepsklassementKaart` terug hernoemen naar `KlassementKaart` -> deze toets valt om.
+  it('de groepspagina definieert geen component met de naam van een component uit src/schermen/klassementen', () => {
+    const map = join(__dirname, '../../src/schermen/klassementen');
+    const namen = readdirSync(map)
+      .filter((f) => f.endsWith('.tsx') && !f.includes('.test.'))
+      .flatMap((f) => [...readFileSync(join(map, f), 'utf8').matchAll(/export function (\w+)/g)].map((m) => m[1] ?? ''));
+    expect(namen).toContain('KlassementKaart');
+    const groepspagina = lees('app/groep/[id].tsx');
+    const eigen = [...groepspagina.matchAll(/^function (\w+)/gm)].map((m) => m[1] ?? '');
+    expect(eigen.filter((n) => namen.includes(n))).toEqual([]);
   });
 });
