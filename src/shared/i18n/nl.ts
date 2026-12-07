@@ -1111,7 +1111,7 @@ export const nl = {
   'profiel.verwijder_uitleg': 'Je doelen, weken, Dagzetten, punten en lidmaatschappen verdwijnen. Wat blijft staan zijn de goedkeuringen die jij aan je buddy’s gaf en je berichten in de groepschat, zonder je naam erbij. Die zijn van hen. Ook blijft staan wat de Doelcoach kostte, zonder jou, je doel of je tekst erbij, zodat we onze kosten kunnen blijven tellen.',
   'profiel.verwijder_knop': 'Ik wil mijn account verwijderen',
   'profiel.zeker_weten': 'Zeker weten?',
-  'profiel.geen_backup': 'Dit kan niet ongedaan gemaakt worden. Er is geen back-up en geen hersteltermijn.',
+  'profiel.backup_termijn': 'Je gegevens verdwijnen direct uit de app. Een kopie in onze back-up wordt na 30 dagen gewist.',
   'profiel.typ_woord': 'Typ {woord} om te bevestigen',
   'profiel.definitief': 'Definitief verwijderen',
   'profiel.toch_niet': 'Toch niet',

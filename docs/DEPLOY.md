@@ -101,6 +101,43 @@ Het script weigert door te gaan bij een ontbrekende `SUPABASE_DB_URL`, een
 ontbrekende `pg_dump`, of een dump die verdacht klein is. Een half bestand is
 gevaarlijker dan geen bestand, want daar vertrouw je op.
 
+#### Bewaartermijn: na 30 dagen wissen — QS8-859
+
+**Een dump wordt na 30 dagen gewist.** Dat is een belofte aan de gebruiker, geen
+huishouding: wie zijn account verwijdert, leest *"Een kopie in onze back-up wordt na
+30 dagen gewist"* (`profiel.backup_termijn`). Een dump bevat een verwijderd account
+volledig.
+
+- **Waar ze staan:** in `backups/` van de werkmap waarin `npm run db:dump` draaide,
+  met de naam `goalbuddies-JJJJ-MM-DD-UU-MM.sql` (UTC). De map staat in `.gitignore`.
+  Er is geen andere plek. ⚠️ Kopieer een dump nooit naar een cloudmap, een
+  synchronisatieschijf of een chat: een kopie buiten `backups/` valt buiten deze
+  controle, en dan klopt de belofte niet meer.
+- **Wie wist:** wie de dump maakte. Vandaag is dat Quinten, op de eigen machine.
+- **Wanneer:** bij elke nieuwe dump. `npm run db:dump` meldt na afloop op stderr welke
+  dumps ouder zijn dan 30 dagen (op de tijdstempel in de naam, niet op de
+  bestandsdatum). Hij wist ze **niet** zelf: dit is een procesregel. Wissen:
+
+  ```bash
+  rm backups/goalbuddies-2026-11-01-09-15.sql   # de namen die db:dump noemde
+  ```
+
+  Dumpt er langer dan 30 dagen niemand, kijk dan aan het begin van elke maand.
+- **Controleren dat het gebeurd is:** `ls backups/`. Elke naam moet een datum dragen
+  van minder dan 30 dagen geleden. Is de map leeg of bestaat hij niet, dan is er niets
+  te wissen.
+- ⚠️ **Een terugzet uit een dump** brengt elk account terug dat ná die dump verwijderd
+  is, en maakt dat wisverzoek ongedaan. Er is vandaag geen lijst van verwijderde
+  accounts, en `verwijder_mijn_account()` werkt alleen voor de ingelogde gebruiker
+  zelf. Zet een dump dus nooit terug over een productie met echte gebruikers zonder
+  eerst te besluiten hoe die accounts weer verdwijnen (grens 2 van de
+  *Beslisbevoegdheid*).
+
+Het getal staat op drie plekken: hier, in `BEWAARTERMIJN_DAGEN` in
+`scripts/db-dump.mjs` en in de catalogus (nl en en).
+`tests/beloftes/de-backuptermijn-staat-op-drie-plekken-gelijk.test.ts` wordt rood
+zodra die drie uit elkaar lopen.
+
 ### 2.2 Een migratie toepassen — QS8-122
 
 **Er is één nummering en die staat in de bestandsnaam.** `0072_naam.sql` in de
