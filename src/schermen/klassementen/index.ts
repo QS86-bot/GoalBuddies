@@ -1,8 +1,5 @@
+// ⚠️ QS8-856: alleen wat buiten deze map gebruikt wordt. De rest (filterchips, raster, kaart, weergave, de hook) importeert de map zelf
+//    rechtstreeks; een export die niemand leest, leest de volgende persoon als een afspraak.
 export { AlleKlassementenKnop } from './AlleKlassementenKnop';
-export { Filterchips } from './Filterchips';
-export { KlassementenRaster } from './KlassementenRaster';
-export { KlassementKaart } from './KlassementKaart';
 export { KlassementRegel } from './KlassementRegel';
-export { FILTER_ALLE, filterOpties, geldigFilter, kolommenVoor, zichtbareKaarten } from './weergave';
 export { Klassementenscherm } from './Klassementenscherm';
-export { useKlassementen, type KlassementenBladzijde } from './useKlassementen';
