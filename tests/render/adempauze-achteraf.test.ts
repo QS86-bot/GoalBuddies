@@ -30,6 +30,8 @@ const mocks = vi.hoisted(() => ({
   weekStartDay: 1,
   /** Rijen van `week_pass_events` (eigen rijen; RLS zit niet in deze nep-database). */
   passen: [] as { goal_id: string; event: string; cycle_start_date: string }[],
+  /** De voorraad die `weekpas_standen` geeft (maximum 2), of `null` voor een storing. */
+  voorraad: 0 as number | null,
 }));
 
 const DOEL = {
@@ -82,7 +84,19 @@ function keten(tabel: string): unknown {
 vi.mock('@/lib/supabase', () => ({
   supabase: () => ({
     from: (tabel: string) => keten(tabel),
-    rpc: (naam: string, ...a: unknown[]) => mocks.rpc(naam, ...a),
+    rpc: (naam: string, ...a: unknown[]) =>
+      naam === 'weekpas_standen'
+        ? Promise.resolve(
+            mocks.voorraad === null
+              ? { data: null, error: { code: '57014', message: 'timeout' } }
+              : {
+                  data: [
+                    { goal_id: 'g-1', voorraad: mocks.voorraad, maximum: 2, voltooide_cycli: 6, tot_volgende: 4, laatst_verbruikt: null },
+                  ],
+                  error: null,
+                },
+          )
+        : mocks.rpc(naam, ...a),
     channel: () => ({ on: () => ({ subscribe: () => ({}) }), subscribe: () => ({}) }),
     removeChannel: () => undefined,
     storage: { from: () => keten('storage') },
@@ -162,6 +176,7 @@ beforeEach(async () => {
   mocks.rpc = vi.fn().mockResolvedValue({ data: { ok: true, id: 'b-1' }, error: null });
   mocks.weekStartDay = 1;
   mocks.passen = [];
+  mocks.voorraad = 0;
   router.push.mockReset();
 });
 
@@ -232,11 +247,12 @@ describe('van "Adempauze achteraf instellen" tot plan_adempauze', () => {
 });
 
 /**
- * QS8-848, optie A deel 1: een adempauze op een week waarop al een weekpas verbruikt is, geeft die pas niet terug. Het
- * formulier zegt dat vóórdat je drukt, en alleen dan.
+ * QS8-848 en QS8-861: ligt er op de week al een verbruikte weekpas, dan zegt het formulier vóórdat je drukt wat er met
+ * die pas gebeurt. Sinds 0349 komt hij terug, behalve bij een volle voorraad; zonder pas staat er niets.
  */
-describe('de waarschuwing over een verbruikte weekpas (QS8-848)', () => {
-  const zin = () => t('adempauze.weekpas_komt_niet_terug');
+describe('de zin over een verbruikte weekpas (QS8-848, QS8-861)', () => {
+  const zin = () => t('adempauze.weekpas_komt_terug');
+  const nietTerug = () => t('adempauze.weekpas_komt_niet_terug');
 
   for (const geval of [
     { naam: 'maandag', weekStartDay: 1, gemist: '2026-11-30' },
@@ -265,6 +281,27 @@ describe('de waarschuwing over een verbruikte weekpas (QS8-848)', () => {
 
     expect(scherm.tekst()).toContain(t('adempauze.wordt_een_week', { van: toonDatum('2026-11-30', opmaaktaal()) }));
     expect(scherm.tekst()).not.toContain(zin());
+    expect(scherm.tekst()).not.toContain(nietTerug());
+  });
+
+  it('bij een volle voorraad zegt hij dat de pas niet terugkomt, en waarom', async () => {
+    mocks.passen = [{ goal_id: 'g-1', event: 'spent', cycle_start_date: '2026-11-30' }];
+    mocks.voorraad = 2;
+
+    const scherm = await doelscherm({ id: 'g-1', adempauze: '2026-11-30' });
+
+    expect(scherm.tekst()).toContain(nietTerug());
+    expect(scherm.tekst()).not.toContain(zin());
+  });
+
+  it('kan de stand niet gelezen worden, dan staat er geen zin', async () => {
+    mocks.passen = [{ goal_id: 'g-1', event: 'spent', cycle_start_date: '2026-11-30' }];
+    mocks.voorraad = null;
+
+    const scherm = await doelscherm({ id: 'g-1', adempauze: '2026-11-30' });
+
+    expect(scherm.tekst()).not.toContain(zin());
+    expect(scherm.tekst()).not.toContain(nietTerug());
   });
 
   it('de zin houdt niets tegen: inplannen roept plan_adempauze gewoon aan', async () => {

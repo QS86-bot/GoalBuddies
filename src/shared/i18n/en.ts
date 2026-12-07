@@ -1997,7 +1997,8 @@ export const en: Record<Sleutel, string> = {
   'adempauze.vanaf_hint': 'As yyyy-mm-dd. Afterwards, only the past week works.',
   'adempauze.tot': 'Up to and including',
   'adempauze.tot_hint': 'Leaving this empty means one week.',
-  'adempauze.weekpas_komt_niet_terug': 'The week pass for that week will not come back.',
+  'adempauze.weekpas_komt_terug': 'You get back the week pass you used for that week.',
+  'adempauze.weekpas_komt_niet_terug': 'The week pass for that week will not come back: you already have the maximum.',
   'adempauze.wordt_een_week': 'This becomes the week of {van}.',
   'adempauze.wordt_meer_weken':
     'This becomes {weken} weeks: from {van} up to and including the week of {tot}.',

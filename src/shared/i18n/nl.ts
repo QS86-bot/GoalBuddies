@@ -2609,7 +2609,8 @@ export const nl = {
   //    per hele week, dus wat je intypt wordt afgerond. Zonder dat hier te
   //    tonen doet het scherm stilzwijgend iets anders dan je vroeg, en dan is
   //    de eerste keer dat je het merkt je puntentotaal.
-  'adempauze.weekpas_komt_niet_terug': 'De weekpas voor die week komt niet terug.',
+  'adempauze.weekpas_komt_terug': 'De weekpas die je voor die week inzette, krijg je terug.',
+  'adempauze.weekpas_komt_niet_terug': 'De weekpas voor die week komt niet terug: je hebt er al het maximum.',
   'adempauze.wordt_een_week': 'Dit wordt de week van {van}.',
   'adempauze.wordt_meer_weken': 'Dit wordt {weken} weken: van {van} tot en met de week van {tot}.',
   // ⚠️ QS8-770 (besluit Quinten, 20-11-2026): de rem op een pauze achteraf, tekst van hem.
