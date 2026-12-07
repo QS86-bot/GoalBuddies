@@ -28,6 +28,8 @@ import { renderScherm, routeParams, router, ruimAllesOp, type GerenderdScherm } 
 const mocks = vi.hoisted(() => ({
   rpc: undefined as unknown as Mock<(...a: unknown[]) => unknown>,
   weekStartDay: 1,
+  /** Rijen van `week_pass_events` (eigen rijen; RLS zit niet in deze nep-database). */
+  passen: [] as { goal_id: string; event: string; cycle_start_date: string }[],
 }));
 
 const DOEL = {
@@ -45,8 +47,26 @@ const DOEL = {
   weekly_total: 0,
 };
 
+/**
+ * `week_pass_events` met de filters echt toegepast (`eq`, `gte`, `lte`): zo toetst de test ook wélke rijen de zin
+ * laten verschijnen, en niet alleen dát er een rij is.
+ */
+function passenKeten(): unknown {
+  const filters: ((r: Record<string, string>) => boolean)[] = [];
+  const keten: Record<string, unknown> = {
+    select: () => keten,
+    eq: (k: string, w: string) => (filters.push((r) => r[k] === w), keten),
+    gte: (k: string, w: string) => (filters.push((r) => (r[k] ?? '') >= w), keten),
+    lte: (k: string, w: string) => (filters.push((r) => (r[k] ?? '') <= w), keten),
+    limit: (n: number) =>
+      Promise.resolve({ data: mocks.passen.filter((r) => filters.every((f) => f(r))).slice(0, n), error: null }),
+  };
+  return keten;
+}
+
 /** Elke tabelquery levert leeg op, behalve het doel zelf; elke RPC gaat langs `mocks.rpc`. */
 function keten(tabel: string): unknown {
+  if (tabel === 'week_pass_events') return passenKeten();
   const uitkomst = tabel === 'goal_dashboard' ? { data: DOEL, error: null } : { data: [], error: null, count: 0 };
   const proxy: unknown = new Proxy(() => proxy, {
     get: (_doel, sleutel) => {
@@ -141,6 +161,7 @@ beforeEach(async () => {
   freezeNow(new Date('2026-12-07T09:00:00Z'));
   mocks.rpc = vi.fn().mockResolvedValue({ data: { ok: true, id: 'b-1' }, error: null });
   mocks.weekStartDay = 1;
+  mocks.passen = [];
   router.push.mockReset();
 });
 
@@ -208,4 +229,54 @@ describe('van "Adempauze achteraf instellen" tot plan_adempauze', () => {
       }
     });
   }
+});
+
+/**
+ * QS8-848, optie A deel 1: een adempauze op een week waarop al een weekpas verbruikt is, geeft die pas niet terug. Het
+ * formulier zegt dat vóórdat je drukt, en alleen dan.
+ */
+describe('de waarschuwing over een verbruikte weekpas (QS8-848)', () => {
+  const zin = () => t('adempauze.weekpas_komt_niet_terug');
+
+  for (const geval of [
+    { naam: 'maandag', weekStartDay: 1, gemist: '2026-11-30' },
+    { naam: 'zondag', weekStartDay: 0, gemist: '2026-11-29' },
+  ]) {
+    it(`staat er bij een verbruikte pas op die week — week-start ${geval.naam}`, async () => {
+      mocks.weekStartDay = geval.weekStartDay;
+      mocks.passen = [{ goal_id: 'g-1', event: 'spent', cycle_start_date: geval.gemist }];
+
+      const scherm = await doelscherm({ id: 'g-1', adempauze: geval.gemist });
+
+      expect(scherm.tekst()).toContain(zin());
+    });
+  }
+
+  it.each([
+    ['geen pas', []],
+    ['een verdiende pas, geen verbruikte', [{ goal_id: 'g-1', event: 'earned', cycle_start_date: '2026-11-30' }]],
+    ['een verbruikte pas op de week ervoor', [{ goal_id: 'g-1', event: 'spent', cycle_start_date: '2026-11-23' }]],
+    ['een verbruikte pas op de week erna', [{ goal_id: 'g-1', event: 'spent', cycle_start_date: '2026-12-07' }]],
+    ['een verbruikte pas op een ander doel', [{ goal_id: 'g-2', event: 'spent', cycle_start_date: '2026-11-30' }]],
+  ])('staat er niet bij %s', async (_naam, passen) => {
+    mocks.passen = passen;
+
+    const scherm = await doelscherm({ id: 'g-1', adempauze: '2026-11-30' });
+
+    expect(scherm.tekst()).toContain(t('adempauze.wordt_een_week', { van: toonDatum('2026-11-30', opmaaktaal()) }));
+    expect(scherm.tekst()).not.toContain(zin());
+  });
+
+  it('de zin houdt niets tegen: inplannen roept plan_adempauze gewoon aan', async () => {
+    mocks.passen = [{ goal_id: 'g-1', event: 'spent', cycle_start_date: '2026-11-30' }];
+    const scherm = await doelscherm({ id: 'g-1', adempauze: '2026-11-30' });
+
+    await scherm.klik(t('adempauze.inplannen'));
+
+    expect(mocks.rpc).toHaveBeenCalledWith('plan_adempauze', {
+      p_goal_id: 'g-1',
+      p_starts_cycle: '2026-11-30',
+      p_ends_cycle: '2026-11-30',
+    });
+  });
 });

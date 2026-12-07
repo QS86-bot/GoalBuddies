@@ -66,7 +66,9 @@ function bevestigTekst(voorraad: number) {
       : t('weekpas.achteraf_na_over', { wat: over === 1 ? t('weekpas.een') : t('weekpas.meer', { n: over }) });
   return {
     titel: t('weekpas.achteraf_bevestig_titel'),
-    uitleg: `${t('weekpas.achteraf_bevestig_reeks')} ${t('weekpas.achteraf_punt_eraf')} ${na} ${t('weekpas.achteraf_groep_ziet_niets')}`,
+    // ⚠️ QS8-848 (optie A): een adempauze ná de pas geeft die pas niet terug. Wie liever een adempauze wil, hoort dat
+    //    vóór het inzetten.
+    uitleg: `${t('weekpas.achteraf_bevestig_reeks')} ${t('weekpas.achteraf_punt_eraf')} ${na} ${t('weekpas.achteraf_adempauze_eerst')} ${t('weekpas.achteraf_groep_ziet_niets')}`,
     bevestig: t('weekpas.achteraf_bevestig_knop'),
   };
 }
