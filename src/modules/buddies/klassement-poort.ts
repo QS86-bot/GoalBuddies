@@ -45,7 +45,7 @@ export function toonKlassementUitnodiging(groep: KlassementGroep, beheerder: boo
  *    niet; `groep_klassement()` is de poort en dit toont wat zij geeft. De uitnodigingskaart komt pas aan bod als
  *    er niets te tonen is, en is een weergavehint voor een beheerder: `zet_groepsklassement()` beslist.
  *
- * ⚠️ **`'lijst'` is waar dan en alleen dan als er rijen zijn**, dezelfde voorwaarde als waarmee `KlassementKaart` zelf
+ * ⚠️ **`'lijst'` is waar dan en alleen dan als er rijen zijn**, dezelfde voorwaarde als waarmee `GroepsklassementKaart` (`app/groep/[id].tsx`) zelf
  *    beslist of hij iets tekent. De rij "Op deze pagina" noemt het klassement dus precies als de kaart er staat.
  */
 export type KlassementUitkomstVorm =
