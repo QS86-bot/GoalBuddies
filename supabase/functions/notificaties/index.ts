@@ -48,6 +48,7 @@ import {
   type Opruimlijst,
   verstuurWebPush,
   type VapidSleutels,
+  vapidStaat,
   type WebPushDoel,
 } from '../_shared/notificaties/webpush-verzenden.ts';
 
@@ -330,9 +331,23 @@ async function draaiNotificaties(sleutel: string): Promise<Response> {
     return new Response(JSON.stringify({ error: 'profielen_ophalen_mislukt' }), { status: 500 });
   }
 
+  // ⚠️ **Elke run, ook zonder één web-abonnement** (QS8-124). Zonder dit is de
+  //    vraag "staan de VAPID-secrets goed" pas te beantwoorden als er een echt
+  //    abonnement is én een melding faalt; met nul `push_tokens` zei het log
+  //    niets. Wat erin staat is een stand en geen waarde: het runlog is publiek.
+  const webpush = await vapidStaat(vapidUitOmgeving(), nu);
+  if (webpush === 'onbruikbaar') {
+    console.error('VAPID-sleutels onbruikbaar: het paar ondertekent niet wat de publieke sleutel belooft');
+    // Het runlog wordt groen op `ok`; zonder melding ziet niemand dit tot er
+    // klachten komen (security-review QS8-124).
+    await meld(new Error('VAPID-sleutels onbruikbaar'), 'notificaties.vapid', { code: 'webpush_vapid_onbruikbaar' });
+  }
+
   return new Response(
     JSON.stringify({
       ok: true,
+      // `aan`, `ontbreekt` of `onbruikbaar` — zie `vapidStaat()`.
+      webpush,
       verstuurd,
       onderdrukt,
       overgeslagen,

@@ -978,6 +978,40 @@ dan terug op elk uur.
 `vault.update_secret()` voor `uurjobs_cron_geheim` binnen hetzelfde uur. Daartussen
 mislukt hooguit één run, en die zie je in de hartslag.
 
+**De anon-JWT in Vault meeroteren — QS8-855.** `uurjobs_anon_key` is een **kopie**
+van de legacy anon-key (stap 4). `pg_net` stuurt hem als `Authorization: Bearer`
+mee, en het platform toetst hem met `verify_jwt = true` vóór de functie draait.
+Roteer je het JWT-geheim van het project (dashboard → *JWT Keys*), dan krijgt de
+anon-key een nieuwe handtekening en is de kopie in Vault ongeldig. Elke
+`pg_cron`-aanroep krijgt dan een **401**, nog vóór `toegangVan()` het cron-geheim
+ziet.
+
+- **In hetzelfde uur als de rotatie**, in de SQL-editor van het dashboard (niet via
+  de MCP):
+  `select vault.update_secret((select id from vault.secrets where name = 'uurjobs_anon_key'), '<nieuwe anon-key>');`
+- **Dan meten, alleen lezend**, na de eerstvolgende :00 of :30: de query van stap 7.
+  `status_code = 200` en `geslaagd = true`. Een `401` betekent dat de kopie nog de oude
+  sleutel is.
+- **Dezelfde rotatie raakt `EXPO_PUBLIC_SUPABASE_ANON_KEY`** in `.env` en in de
+  secrets van de omgeving `productie`. De webbundel draagt die waarde; een nieuwe
+  webdeploy is dan nodig (§3).
+- **Wie het mist:** de hartslag van `uurjobs.yml` wordt rood zodra de laatste
+  geslaagde run ouder is dan `MAX_LEEFTIJD_PG_CRON_UUR` (3 uur), en noemt sinds
+  QS8-855 deze rotatie als eerste verdachte als er tegelijk mislukte runs staan.
+  Hoe snel dat rood je bereikt, hangt af van wanneer `uurjobs.yml` zelf vuurt.
+  Dat is een `schedule:` en dus best-effort. Het reservenet van GitHub draait
+  intussen door: het stuurt `CRON_SECRET`, niet deze kopie.
+
+⚠️ **De overstap naar de nieuwe API-sleutels (`sb_publishable_…`) breekt deze
+route.** Een publishable key is **geen JWT**, dus `verify_jwt = true` weigert hem.
+Zet Supabase de legacy-sleutels uit, of stap je zelf over, dan werkt `uurjobs_anon_key`
+niet meer en is er geen vervangende waarde om in Vault te zetten. Dat vraagt een
+eigen besluit vóór de overstap: de uurjobs uit `verify_jwt` halen en alleen op
+`CRON_SECRET` laten leunen (dat is de controle die `toegangVan()` toch al doet), of een
+andere JWT laten meesturen. Zet die keuze niet als bijvangst om: §"`verify_jwt` staat
+in `supabase/config.toml`" verbiedt `--no-verify-jwt`, en die regel geldt tot er
+anders besloten is.
+
 ---
 
 
@@ -1352,6 +1386,29 @@ heeft de Edge Function het VAPID-sleutelpaar in zijn eigen omgeving nodig:
 Zet ze met `npx supabase secrets set` op het project, niet in de repo. Ontbreken
 ze, dan gaan native meldingen gewoon door en worden web-abonnementen overgeslagen
 met een regel in het log — geen storing, wel stilte.
+
+**Of ze goed staan, zegt elke run zelf, ook zonder één abonnement** (QS8-124).
+Het antwoord van `notificaties` (in het runlog van `notificaties.yml`) draagt
+`webpush`:
+
+| waarde | betekent |
+|---|---|
+| `aan` | het paar ondertekent wat de publieke sleutel belooft |
+| `ontbreekt` | een van de drie secrets is leeg |
+| `onbruikbaar` | ze staan er, maar een pushdienst zou de handtekening weigeren; ook een regel `VAPID-sleutels onbruikbaar` in de functielogs |
+
+⚠️ **Dit vangt wat `npm run vapid:controle` in de secrets niet kan zien.** 📏 In
+Deno 2.1.4, de runtime van productie, wordt een `VAPID_PRIVATE_KEY` die niet bij
+de publieke sleutel hoort **niet** geweigerd (gemeten 06-12-2026, QS8-690). Node
+weigert hem wel, en `vapid:controle` draait in Node op `.env`. Zonder deze stand
+blijkt een half omgezet paar pas als 403 van de pushdienst, bij een echte gebruiker.
+
+⚠️⚠️ **`aan` gaat alleen over de functiekant.** De browser abonneert met de
+publieke sleutel uit de webbundel, en die komt bij een deploy via
+`deploy-web.yml` uit de **GitHub**-secret `EXPO_PUBLIC_VAPID_PUBLIC_KEY`, niet uit
+Supabase. Zet je het paar (opnieuw), zet de publieke sleutel dan op **drie**
+plekken gelijk: `.env`, de Supabase-secrets en de GitHub-omgeving `productie`.
+Wijkt de bundel af, dan zegt de run `aan` en weigert elke pushdienst met 403.
 
 **Het paar maak je met `npm run vapid:genereer`** (`scripts/vapid-genereer.mjs`).
 

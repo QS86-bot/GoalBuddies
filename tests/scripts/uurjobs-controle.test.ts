@@ -13,6 +13,7 @@ import {
   MIN_GESLAAGD_PER_24U,
   PG_CRON_JOBS,
   beoordeelHartslag,
+  ROTATIEHINT,
   haalHartslag,
   hartslagVerplicht,
   reservejobsUit,
@@ -842,5 +843,36 @@ describe('de naad tussen het register en migratie 0345', () => {
     const alle = echteWorkflows();
     const gepland = new Set([...uurjobsUit(alle), ...reservejobsUit(alle)]);
     for (const j of PG_CRON_JOBS) expect(gepland.has(`${j}.yml`), `${j}.yml`).toBe(true);
+  });
+});
+
+/**
+ * QS8-855 — na een rotatie van het JWT-geheim stuurt `pg_cron` een verlopen `uurjobs_anon_key` mee en krijgt het
+ * een 401. De hartslag ziet geen statuscode, alleen mislukt; de rode regel noemt dan de rotatie als eerste verdachte.
+ *
+ * IJKING (06-12-2026): `teOud && r.mislukt > 0` vervangen door `false` → precies "noemt de rotatie bij mislukte
+ * aanroepen zonder recente geslaagde" valt om. Vervangen door `teOud` → precies "noemt de rotatie niet als er niets
+ * mislukt is" valt om. Vervangen door `r.mislukt > 0` → precies "noemt de rotatie niet als de laatste geslaagde run
+ * vers is" valt om.
+ */
+describe('beoordeelHartslag — de rotatiehint, QS8-855', () => {
+  it('noemt de rotatie bij mislukte aanroepen zonder recente geslaagde', () => {
+    const h = beoordeelHartslag([hartslagRij('notificaties', 24, 0.5), hartslagRij('rollover', 20, 4, { mislukt: 4 })], NU);
+    expect(h.rood).toBe(true);
+    expect(h.regels.filter((r) => r === ROTATIEHINT)).toHaveLength(1);
+    expect(h.regels.indexOf(ROTATIEHINT)).toBe(h.regels.findIndex((r) => r.startsWith('✗ pg_cron/rollover')) + 1);
+  });
+
+  it('noemt de rotatie niet als er niets mislukt is', () => {
+    const h = beoordeelHartslag([hartslagRij('notificaties', 24, 0.5), hartslagRij('rollover', 22, 4)], NU);
+    expect(h.rood).toBe(true);
+    expect(h.regels).not.toContain(ROTATIEHINT);
+  });
+
+  it('noemt de rotatie niet als de laatste geslaagde run vers is, ook bij te weinig runs', () => {
+    // Een verse geslaagde run bewijst dat de sleutel werkt: dan is de rotatie niet de verdachte.
+    const h = beoordeelHartslag([hartslagRij('notificaties', 24, 0.5), hartslagRij('rollover', 15, 0.5, { mislukt: 5 })], NU);
+    expect(h.rood).toBe(true);
+    expect(h.regels).not.toContain(ROTATIEHINT);
   });
 });

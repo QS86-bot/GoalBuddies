@@ -312,7 +312,7 @@ export default function GroepDetail() {
             {klassementPlek(s.klassement, s.groep, s.beheerder, s.uitnodigingWeg) === 'uitnodiging' ? (
               <KlassementUitnodiging groupId={s.groep?.id ?? ''} userId={userId ?? ''} onTerug={herlaad} />
             ) : (
-              <KlassementKaart uitkomst={s.klassement} onOpnieuw={herlaad} />
+              <GroepsklassementKaart uitkomst={s.klassement} onOpnieuw={herlaad} />
             )}
 
             {/*
@@ -946,6 +946,10 @@ function KoppelDoel({
 /**
  * Het klassement van een groep die er een heeft — QS8-254 (A54), sinds QS8-666 (A57) aan `groups.klassement_aan`.
  *
+ * ⚠️ **Niet dezelfde als `KlassementKaart` in `src/schermen/klassementen`** (QS8-856). Die toont één groep op "Alle klassementen", met de
+ *    bovenste vijf en je eigen plek; deze toont de hele eerste pagina van één groep, met een foutstand. Tot QS8-856 heetten ze allebei
+ *    `KlassementKaart`; de naam is het enige dat ze deelden.
+ *
  * ⚠️ **Er is geen tak voor "beschermde groep".** Dit component weet niet wat
  *    `groups.zichtbaarheid` of `klassement_aan` is en hoeft dat niet te weten: heeft de
  *    groep geen klassement, dan komen er nul rijen binnen en rendert het niets. Zou het scherm de
@@ -956,7 +960,7 @@ function KoppelDoel({
  *    `Klassementsrij` heeft een totaal en een positie en verder niets — geen
  *    delta, geen datum. Die kolommen bestaan niet in `groep_klassement()`.
  */
-function KlassementKaart({
+function GroepsklassementKaart({
   uitkomst,
   onOpnieuw,
 }: {
@@ -1004,7 +1008,7 @@ function KlassementKaart({
 /**
  * De heldenlijst van een open groep — QS8-493.
  *
- * ⚠️ Dezelfde drie standen als `KlassementKaart` en om dezelfde reden: nul
+ * ⚠️ Dezelfde drie standen als `GroepsklassementKaart` en om dezelfde reden: nul
  *    rijen betekent "beschermde groep" óf "geen lid", en dat is allebei
  *    terecht niets. Een fout is iets anders en zegt dat ook.
  */
