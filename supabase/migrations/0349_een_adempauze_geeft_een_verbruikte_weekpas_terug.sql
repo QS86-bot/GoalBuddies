@@ -1,7 +1,8 @@
 -- 0349_een_adempauze_geeft_een_verbruikte_weekpas_terug.sql — QS8-861: een adempauze op een week met een verbruikte weekpas geeft die pas terug
 --
--- ⚠️ NIET MERGEN vóór de uitrol van 0344–0348. Bij het landen komt dit nummer na #880:
---    hernummer met `npm run migratie:hernummer` (QS8-318).
+-- ⚠️ NIET MERGEN vóór de uitrol van 0344–0348. Bij het landen wordt dit **0353** (na 0349 #868,
+--    0350 #869, 0351 #864 en 0352 #880, volgorde van Orchestrator B op 07-12-2026): hernummer met
+--    `npm run migratie:hernummer` (QS8-318).
 --
 -- ROLLBACK-PAD:
 --   -- `plan_adempauze()` terug naar het lichaam van 0330, `weekpas_standen()` terug naar de
