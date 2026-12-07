@@ -244,6 +244,7 @@ export const ZONDER_HERKANSING = {
     'niet wat er in dit uur bijkwam (beslisdocument QS8-839, §3)',
 };
 
+/**
  * De eerste verdachte als `pg_cron` wél aanroept maar niets meer slaagt — QS8-855.
  *
  * ⚠️ De hartslag kent geen statuscode, alleen geslaagd of mislukt. Een rij mislukte
