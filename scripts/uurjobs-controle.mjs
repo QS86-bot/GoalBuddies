@@ -80,15 +80,17 @@ const UUR = 3_600_000;
  * Workflows die een uurjob zijn of worden, maar bewust niet op de planning staan.
  * De reden staat hier én in het bestand zelf.
  *
- * ⚠️ `koppelen.yml` (QS8-233): de Edge Function `koppelen` staat niet op productie
- *    en wordt pas gedeployd ná de meldingstest van QS8-634 (besluit van Quinten,
- *    17-11-2026, QS8-641). Elk uur aanroepen is elk uur een rode run. Zet je hem
- *    aan, haal hem dan hier weg: `uurjobsUit()` vindt hem dan vanzelf.
+ * ⚠️ **Vandaag leeg, en dat is de stand en geen vergeten opruiming.** Tot QS8-790
+ *    stond hier `koppelen.yml`: de Edge Function `koppelen` stond niet op
+ *    productie en werd pas gedeployd ná de meldingstest van QS8-634 (besluit van
+ *    Quinten, 17-11-2026, QS8-641). Sinds QS8-790 staat hij gedeployd en gepland,
+ *    en vindt `uurjobsUit()` hem vanzelf, met de uurjobgrens van
+ *    `GETOLEREERDE_VERTRAGING_UUR`. Zet je een uurjob bewust uit, zet hem dan hier
+ *    terug mét reden — en met "planning staat UIT" in het workflowbestand zelf.
+ *
+ * @type {Record<string, string>}
  */
-export const BEWUST_NIET_GEPLAND = {
-  'koppelen.yml':
-    'de Edge Function koppelen staat niet op productie; pas aan na de meldingstest van QS8-634',
-};
+export const BEWUST_NIET_GEPLAND = {};
 
 /**
  * De uurjobs in een map: elke workflow met een `cron:`-regel die elk uur vuurt
