@@ -26,10 +26,13 @@ import { nl } from '../../src/shared/i18n/nl';
  *   V4 DEPLOY "na 30 dagen wissen" -> "na 60 dagen wissen" -> rood: 'DEPLOY schrijft de termijn voor'
  *   V5 nl terug naar "Er is geen back-up …"              -> rood: 'belooft niet dat er geen back-up is', 'nl noemt …'
  *   V6 `< grens` -> `<= grens` in verlopenDumps()        -> rood: 'verlopenDumps telt een dump van precies de termijn niet mee'
+ *   V7 de hele stap in DEPLOY tussen `<!--` en `-->`      -> rood: 'DEPLOY schrijft de termijn voor …'
  */
 
 const sleutel = 'profiel.backup_termijn' as const;
-const DEPLOY = readFileSync('docs/DEPLOY.md', 'utf8');
+// ⚠️ Markdown verstopt tekst alleen in `<!-- … -->`; die knip staat op de leesplek, zodat een uitgecommentarieerde
+//    stap deze toets niet tevreden stelt (belofteknip:controle, QS8-568). Geijkt als V7 hierboven.
+const DEPLOY = readFileSync('docs/DEPLOY.md', 'utf8').replace(/<!--[\s\S]*?-->/g, '');
 
 describe('de back-uptermijn staat op drie plekken gelijk — QS8-859', () => {
   it('nl noemt de termijn, letterlijk zoals besloten', () => {
