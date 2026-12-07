@@ -9,6 +9,7 @@ import { previousCycle, userCycle } from '../_shared/time/cycle.ts';
 import { GRACE_HOURS, type Weekday } from '../_shared/time/types.ts';
 import { inStilteVenster, verschovenUur } from '../_shared/time/stilte.ts';
 import { meld } from '../_shared/melden.ts';
+import { sluitVenster } from '../_shared/uurvenster/index.ts';
 import { metCors } from '../_shared/cors.ts';
 import { SLOT_FOUT_STATUS, metTermijn, slotUit, toegangVan, type Slot } from '../_shared/aanroeper/index.ts';
 import { verwerkBinnenBudget } from '../_shared/bladeren/index.ts';
@@ -291,6 +292,13 @@ Deno.serve(metCors(async (req: Request) => {
   }
 }));
 
+/** Sluit het uurvenster na een volledige run (QS8-846, 0349); zie `_shared/uurvenster`. */
+function sluitHetUur(db: Db, volledig: boolean): Promise<unknown> {
+  return sluitVenster(db, 'notificaties', volledig, async (fout, code) => {
+    await meld(fout, 'notificaties', { code });
+  });
+}
+
 async function draaiNotificaties(sleutel: string): Promise<Response> {
   // De sleutel komt uit `toegangVan()` (QS8-835); zie `_shared/aanroeper`.
   const db = maakClient(sleutel);
@@ -342,6 +350,11 @@ async function draaiNotificaties(sleutel: string): Promise<Response> {
     // klachten komen (security-review QS8-124).
     await meld(new Error('VAPID-sleutels onbruikbaar'), 'notificaties.vapid', { code: 'webpush_vapid_onbruikbaar' });
   }
+
+  // ⚠️⚠️ **Het uurvenster sluiten, als laatste stap** (QS8-846, migratie 0349): een
+  //    tweede run in dit UTC-uur stuurt anders dezelfde meldingen van het exacte
+  //    lokale uur nog een keer. Alleen bij `volledig`; zie `_shared/uurvenster`.
+  await sluitHetUur(db, volledig);
 
   return new Response(
     JSON.stringify({

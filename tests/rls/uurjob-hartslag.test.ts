@@ -161,6 +161,9 @@ describe.skipIf(!zonderEchtePlatform)('de uurjobs op pg_cron (0345)', () => {
         select 'oogst_service=' || has_function_privilege('service_role', 'public.oogst_uurjob_antwoorden()', 'execute');
         select 'slot_auth=' || has_function_privilege('authenticated', 'public.neem_uurjob_slot(text)', 'execute');
         select 'slot_service=' || has_function_privilege('service_role', 'public.neem_uurjob_slot(text)', 'execute');
+        select 'venster_auth=' || has_function_privilege('authenticated', 'public.sluit_uurjob_venster(text)', 'execute');
+        select 'venster_anon=' || has_function_privilege('anon', 'public.sluit_uurjob_venster(text)', 'execute');
+        select 'venster_service=' || has_function_privilege('service_role', 'public.sluit_uurjob_venster(text)', 'execute');
         select 'slottabel_auth=' || has_table_privilege('authenticated', 'public.uurjob_slot', 'select');
         select 'tabel_auth=' || has_table_privilege('authenticated', 'public.uurjob_aanroepen', 'select');`);
       expect(uit).toContain('roep_auth=false');
@@ -172,6 +175,9 @@ describe.skipIf(!zonderEchtePlatform)('de uurjobs op pg_cron (0345)', () => {
       expect(uit).toContain('oogst_service=false');
       expect(uit).toContain('slot_auth=false');
       expect(uit).toContain('slot_service=true');
+      expect(uit).toContain('venster_auth=false');
+      expect(uit).toContain('venster_anon=false');
+      expect(uit).toContain('venster_service=true');
       expect(uit).toContain('slottabel_auth=false');
       expect(uit).toContain('tabel_auth=false');
     },
@@ -191,6 +197,67 @@ describe.skipIf(!zonderEchtePlatform)('de uurjobs op pg_cron (0345)', () => {
       expect(uit).toContain('twee=false');
       expect(uit).toContain('ander=true');
       expect(uit).toContain('drie=true');
+    },
+    TIMEOUT,
+  );
+
+  // ⚠️⚠️ QS8-846 (0349): het gat zelf. Tot 0349 gaf deze reeks `na_sluiten=true`: de
+  //    huur was om, en een tweede run in hetzelfde uur mocht alles opnieuw doen. Alles
+  //    staat in één transactie, dus `now()` en het uurvenster liggen vast.
+  it(
+    'laat in een uur dat volledig gedraaid heeft geen tweede run toe, ook niet na de huur',
+    () => {
+      const uit = meet(`
+        select 'een=' || public.neem_uurjob_slot('rollover');
+        select 'sluit=' || public.sluit_uurjob_venster('rollover');
+        update public.uurjob_slot set bezet_tot = now() - interval '1 second' where job = 'rollover';
+        select 'na_sluiten=' || public.neem_uurjob_slot('rollover');
+        select 'ander=' || public.neem_uurjob_slot('notificaties');`);
+      expect(uit).toContain('een=true');
+      expect(uit).toContain('sluit=true');
+      expect(uit).toContain('na_sluiten=false');
+      // Het venster is per job: de notificaties houden hun eigen uur.
+      expect(uit).toContain('ander=true');
+    },
+    TIMEOUT,
+  );
+
+  it(
+    'geeft een afgekapte run in hetzelfde uur een herkansing na de huur, en het volgende uur weer vrij',
+    () => {
+      const uit = meet(`
+        select 'een=' || public.neem_uurjob_slot('notificaties');
+        update public.uurjob_slot set bezet_tot = now() - interval '1 second' where job = 'notificaties';
+        select 'herkansing=' || public.neem_uurjob_slot('notificaties');
+        select 'sluit=' || public.sluit_uurjob_venster('notificaties');
+        update public.uurjob_slot set bezet_tot = now() - interval '1 second',
+                                      venster_af = venster_af - interval '1 hour'
+         where job = 'notificaties';
+        select 'volgend_uur=' || public.neem_uurjob_slot('notificaties');
+        select 'venster=' || (venster_lopend = date_trunc('hour', now(), 'UTC'))
+          from public.uurjob_slot where job = 'notificaties';`);
+      expect(uit).toContain('een=true');
+      expect(uit).toContain('herkansing=true');
+      expect(uit).toContain('sluit=true');
+      expect(uit).toContain('volgend_uur=true');
+      expect(uit).toContain('venster=true');
+    },
+    TIMEOUT,
+  );
+
+  it(
+    'sluit niets zonder slot, sluit een venster maar één keer, en kent alleen de twee jobs',
+    () => {
+      const uit = meet(`
+        select 'zonder_slot=' || public.sluit_uurjob_venster('rollover');
+        select public.neem_uurjob_slot('rollover');
+        select 'eerste=' || public.sluit_uurjob_venster('rollover');
+        select 'tweede=' || public.sluit_uurjob_venster('rollover');`);
+      expect(uit).toContain('zonder_slot=false');
+      expect(uit).toContain('eerste=true');
+      expect(uit).toContain('tweede=false');
+
+      expect(meet(`select public.sluit_uurjob_venster('doelcoach');`)).toMatch(/onbekende uurjob/);
     },
     TIMEOUT,
   );

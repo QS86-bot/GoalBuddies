@@ -440,6 +440,49 @@ afterEach(() => {
   delete (globalThis as { Deno?: unknown }).Deno;
 });
 
+/**
+ * QS8-846 (0349): wat de handler aan `sluitVenster()` meegeeft. De échte functie
+ * draait door; dit legt alleen vast dát hij met `volledig` van deze run wordt
+ * aangeroepen. `vi.hoisted`, want `vi.resetModules()` maakt per test een nieuwe
+ * module en dus een nieuwe nabootsing.
+ */
+const vensters = vi.hoisted(() => [] as { job: string; volledig: boolean }[]);
+vi.mock('../../supabase/functions/_shared/uurvenster/index.ts', async (echt) => {
+  const mod = await echt<typeof import('../../supabase/functions/_shared/uurvenster/index.ts')>();
+  return {
+    ...mod,
+    sluitVenster: (...args: Parameters<typeof mod.sluitVenster>) => {
+      vensters.push({ job: args[1], volledig: args[2] });
+      return mod.sluitVenster(...args);
+    },
+  };
+});
+
+describe('het uurvenster van QS8-846: alleen een volledige run sluit zijn uur', () => {
+  beforeEach(() => { vensters.length = 0; });
+
+  it('sluit het venster na een volledige run', async () => {
+    zetKlaar(40, 1, 1);
+    const { bodies } = await draai();
+    expect(bodies[0]?.volledig).toBe(true);
+    expect(vensters).toEqual([{ job: 'notificaties', volledig: true }]);
+  });
+
+  it('laat het venster open na een afgekapte run, zodat het uur een herkansing krijgt', async () => {
+    zetKlaar(20_000, 1, 10);
+    const { bodies } = await draai();
+    expect(bodies[0]?.volledig).toBe(false);
+    expect(vensters).toEqual([{ job: 'notificaties', volledig: false }]);
+  });
+
+  it('raakt het venster niet aan als het slot bezet is', async () => {
+    slotVrij = false;
+    zetKlaar(40, 1, 1);
+    await draai();
+    expect(vensters).toEqual([]);
+  });
+});
+
 describe('de notificatiejob op de naad tussen de profielenlus en de wandklok', () => {
   it('antwoordt binnen de wandklok, ook bij 20.000 profielen met een token', async () => {
     zetKlaar(20_000, 1, 10);

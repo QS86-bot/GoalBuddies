@@ -768,6 +768,21 @@ describe('de naad tussen het register en migratie 0345', () => {
     expect([...new Set(gepland)].sort()).toEqual([...PG_CRON_JOBS].sort());
   });
 
+  // ⚠️⚠️ QS8-846 (0349): het uurvenster leeft in het lichaam van `neem_uurjob_slot()`.
+  //    Een latere migratie die dat lichaam opnieuw schrijft vanaf de stand van 0345
+  //    (📏 de koppelen-PR #864 deed dat), zet het venster stil terug: elk uur draait
+  //    dan weer na de huur een tweede volledige run. `registerdrift:controle` ziet dat
+  //    niet (📏 gemeten 06-12-2026: hij meldde alleen de hartslag). Daarom hier:
+  //    de laatste definitie moet het venster nemen en toetsen.
+  it('houdt het uurvenster in de laatste definitie van neem_uurjob_slot (QS8-846)', () => {
+    const lichamen = [...sql.matchAll(/create or replace function public\.neem_uurjob_slot\(p_job text\)[\s\S]*?\n\$\$;/g)].map((m) => m[0]);
+    const laatste = lichamen.at(-1) ?? '';
+    expect(lichamen.length).toBeGreaterThan(1);
+    expect(laatste).toMatch(/venster_lopend\s*=\s*excluded\.venster_lopend/);
+    expect(laatste).toMatch(/s\.venster_af is null or s\.venster_af < v_venster/);
+    expect(laatste).toMatch(/date_trunc\('hour', now\(\), 'UTC'\)/);
+  });
+
   it('kent in de CHECK precies dezelfde jobs', () => {
     const check = /uurjob_aanroepen_job_bekend check \(job in \(([^)]*)\)\)/.exec(sql)?.[1] ?? '';
     const jobs = [...check.matchAll(/'([a-z]+)'/g)].map((m) => m[1]).sort();
