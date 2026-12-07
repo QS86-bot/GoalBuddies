@@ -1,5 +1,6 @@
 import { naarBase64url, vanBase64url } from './webpush-crypto';
 import type { PushBron } from './tokens';
+import { ABONNEER_TERMIJN_MS, binnenTermijn, LEES_TERMIJN_MS, REGISTREER_TERMIJN_MS } from './termijn';
 
 /**
  * Web push aanzetten en het abonnement omzetten naar een pushtoken — QS8-124.
@@ -128,7 +129,9 @@ export function huidigeMeldingenstand(sleutel: string | undefined): Meldingensta
 async function registreerWorker(): Promise<ServiceWorkerRegistration | null> {
   if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return null;
   try {
-    return await navigator.serviceWorker.register(SERVICE_WORKER_PAD);
+    // ⚠️ Met een termijn (QS8-857): bleef `register()` hangen, dan draaide de knop
+    //    eeuwig "bezig", terwijl de toestemming al gegeven was.
+    return await binnenTermijn(navigator.serviceWorker.register(SERVICE_WORKER_PAD), REGISTREER_TERMIJN_MS, null);
   } catch {
     return null;
   }
@@ -158,24 +161,95 @@ export async function zetMeldingenAan(sleutel: string | undefined): Promise<Aanz
   //    `undefined` doorlaten tot in `vanBase64url`.
   if (sleutel === undefined || sleutel.trim() === '') return { ok: false, reden: 'geen-sleutel' };
 
+  // ⚠️⚠️ **Toestemming vragen is de eerste `await` in de klik, en het registreren
+  //    komt erna** (QS8-117). Safari op iOS en Firefox willen
+  //    `requestPermission()` binnen de gebruikersklik. Stond het registreren
+  //    ervoor, dan moest de browser eerst `/sw.js` ophalen, bij een eerste klik
+  //    over een mobiele verbinding. Hoelang de klik daarna nog geldt, verschilt
+  //    per browser en is hier niet gemeten. Valt hij weg, dan zegt iOS nee zonder
+  //    dat de gebruiker een prompt zag, en dit scherm toont dan "geweigerd".
+  //    Wie hier iets vóór zet dat wacht, haalt die fout terug.
+  let toestemming: NotificationPermission;
+  try {
+    toestemming = await Notification.requestPermission();
+  } catch {
+    // Zonder dit bleef de knop eeuwig laden: `zetAan()` vangt niets op.
+    return { ok: false, reden: 'mislukt' };
+  }
+  if (toestemming !== 'granted') return { ok: false, reden: 'geweigerd' };
+
   const registratie = await registreerWorker();
   if (registratie === null) return { ok: false, reden: 'mislukt' };
 
-  const toestemming = await Notification.requestPermission();
-  if (toestemming !== 'granted') return { ok: false, reden: 'geweigerd' };
-
   try {
-    await registratie.pushManager.subscribe({
+    const abonnement = await binnenTermijn(
+      registratie.pushManager.subscribe({
       userVisibleOnly: true,
       // ⚠️ Een verse `Uint8Array` en niet die uit `vanBase64url` rechtstreeks:
       //    `applicationServerKey` eist een buffer die gegarandeerd geen
       //    `SharedArrayBuffer` is, en dat kan de typecontrole alleen zien bij
       //    een kopie met een eigen `ArrayBuffer`.
       applicationServerKey: new Uint8Array(vanBase64url(sleutel)),
-    });
-    return { ok: true };
+      }),
+      ABONNEER_TERMIJN_MS,
+      null,
+    );
+    return abonnement === null ? { ok: false, reden: 'mislukt' } : { ok: true };
   } catch {
     return { ok: false, reden: 'mislukt' };
+  }
+}
+
+/**
+ * Staat dit endpoint op de server, op naam van de ingelogde gebruiker? `null` als
+ * dat niet te lezen was. Geïnjecteerd, zodat dit bestand niets uit de datalaag
+ * importeert (zie de kop).
+ */
+export type RijOpServer = (endpoint: string) => Promise<boolean | null>;
+
+/**
+ * De stand voor het scherm, met `aan` alleen als er een abonnement is én een rij
+ * op de server.
+ *
+ * ⚠️⚠️ **`Notification.permission` alleen is niet genoeg** (security-review,
+ *    QS8-117). Sinds de toestemming vóór het registreren gevraagd wordt, kan ze
+ *    op `granted` staan zonder abonnement: als `/sw.js` niet te registreren was.
+ *    Na een herlaad zei het scherm dan "aan", toonde het alleen "uitzetten", en
+ *    kwam er nooit een melding. Dat is de leugen van QS8-377. Nu valt zo'n stand
+ *    terug op `uit`, en dan staat de knop er weer. Een tweede klik vraagt niets
+ *    opnieuw (de toestemming is er al) en probeert alleen de worker opnieuw.
+ *
+ *    Leest alleen: `getRegistration()` en niet `register()`, want dit draait bij
+ *    het openen van het scherm en niet uit een klik.
+ *
+ * ⚠️⚠️ **En een abonnement alleen is ook niet genoeg** (QS8-857). Lukt het
+ *    abonneren maar weigert `registreerPushToken()` (`geen_pushdienst`, het
+ *    dagplafond van 0214), dan is er geen rij in `push_tokens` en komt er nooit
+ *    een melding. Het scherm zei na een herlaad toch "aan". `opServer` leest de
+ *    eigen rij; ontbreekt die of is hij niet te lezen, dan is de stand `uit`.
+ *    Op een gedeeld apparaat waar een ander het token het laatst registreerde,
+ *    ziet RLS die rij niet, en dan is `uit` ook juist: voor deze gebruiker staat
+ *    er niets aan.
+ *
+ * ⚠️ Elke stap heeft een termijn (regel 14). Geen antwoord is `uit`.
+ */
+export async function standMetAbonnement(stand: Meldingenstand, opServer: RijOpServer): Promise<Meldingenstand> {
+  if (stand !== 'aan') return stand;
+  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return 'uit';
+  try {
+    const registratie = await binnenTermijn(
+      navigator.serviceWorker.getRegistration(SERVICE_WORKER_PAD),
+      LEES_TERMIJN_MS,
+      undefined,
+    );
+    if (registratie === undefined) return 'uit';
+    const abonnement = await binnenTermijn(registratie.pushManager.getSubscription(), LEES_TERMIJN_MS, null);
+    if (abonnement === null) return 'uit';
+    return (await opServer(abonnement.endpoint)) === true ? 'aan' : 'uit';
+  } catch {
+    // Niet te lezen: laat de knop staan. Een overbodige "aanzetten" kost een klik,
+    // een onterechte "aan" kost alle meldingen.
+    return 'uit';
   }
 }
 
@@ -218,9 +292,18 @@ export async function zetMeldingenUit(
     // Eerst de rij, zolang het endpoint nog te lezen is.
     await verwijderRij();
 
-    const registratie = await navigator.serviceWorker.getRegistration(SERVICE_WORKER_PAD);
-    const abonnement = await registratie?.pushManager.getSubscription();
-    if (abonnement !== undefined && abonnement !== null) await abonnement.unsubscribe();
+    // ⚠️ Met een termijn (QS8-857). Geen antwoord telt als geen abonnement: de rij
+    //    is hierboven al weg, en zonder rij komt er geen melding meer.
+    const registratie = await binnenTermijn(
+      navigator.serviceWorker.getRegistration(SERVICE_WORKER_PAD),
+      LEES_TERMIJN_MS,
+      undefined,
+    );
+    const abonnement =
+      registratie === undefined
+        ? null
+        : await binnenTermijn(registratie.pushManager.getSubscription(), LEES_TERMIJN_MS, null);
+    if (abonnement !== null) await abonnement.unsubscribe();
 
     return { ok: true };
   } catch {
@@ -243,7 +326,7 @@ export function maakWebPushBron(): PushBron {
       const registratie = await registreerWorker();
       if (registratie === null) return null;
 
-      const abonnement = await registratie.pushManager.getSubscription();
+      const abonnement = await binnenTermijn(registratie.pushManager.getSubscription(), LEES_TERMIJN_MS, null);
       if (abonnement === null) return null;
 
       return abonnementNaarToken(abonnement);

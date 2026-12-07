@@ -4,6 +4,7 @@ import type { Resultaat } from '../../shared/api';
 import { t } from '../../shared/i18n';
 
 import { pushWeigerMelding } from './push-redenen';
+import { binnenTermijn, LEES_TERMIJN_MS } from './termijn';
 
 /**
  * Het pushtoken van dit apparaat — EPIC 11, QS8-91.
@@ -239,4 +240,34 @@ export async function verwijderPushToken(): Promise<void> {
     .eq('token', getrimdAlsPostgres(gevonden.token));
 
   if (error) reportError(error, 'push.unregister');
+}
+
+/**
+ * Staat dit apparaattoken op de server, op naam van de ingelogde gebruiker? —
+ * QS8-857. `null` als dat niet te lezen was.
+ *
+ * ⚠️ **RLS beslist "op naam van"**, niet deze query: `push_tokens_select` laat
+ *    alleen `user_id = auth.uid()` zien. Heeft iemand anders dit apparaat het
+ *    laatst geregistreerd, dan ziet deze gebruiker de rij niet, en dan is `false`
+ *    ook het juiste antwoord.
+ *
+ * ⚠️ Getrimd zoals `verwijderPushToken()` en de RPC, anders mist hij een rij die
+ *    er wel is (QS8-367).
+ *
+ * ⚠️ Met een termijn (regel 14). Geen antwoord is `null`, en het scherm maakt
+ *    daar `uit` van: een overbodige "aanzetten" kost een klik, een onterechte
+ *    "aan" kost alle meldingen.
+ */
+export async function pushTokenOpServer(token: string): Promise<boolean | null> {
+  const antwoord = await binnenTermijn(
+    supabase().from('push_tokens').select('token').eq('token', getrimdAlsPostgres(token)).limit(1),
+    LEES_TERMIJN_MS,
+    null,
+  );
+  if (antwoord === null) return null;
+  if (antwoord.error) {
+    reportError(antwoord.error, 'push.lees');
+    return null;
+  }
+  return (antwoord.data ?? []).length > 0;
 }

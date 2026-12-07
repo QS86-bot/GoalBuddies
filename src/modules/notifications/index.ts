@@ -31,6 +31,7 @@ export { PUSH_WEIGERGRONDEN, pushWeigerMelding, type PushWeigergrond } from './p
 export {
   geenPush,
   laatstePushWeigering,
+  pushTokenOpServer,
   registreerPushToken,
   verwijderPushToken,
   zetPushBron,
@@ -47,6 +48,7 @@ export { expoPush } from './expo-bron';
 export {
   abonnementNaarToken,
   huidigeMeldingenstand,
+  standMetAbonnement,
   maakWebPushBron,
   meldingenstand,
   SERVICE_WORKER_PAD,

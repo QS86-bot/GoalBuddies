@@ -7,12 +7,15 @@ import {
   BEWUST_NIET_GEPLAND,
   GEEN_HARTSLAG,
   GEEN_TOKEN,
+  HARTSLAG_MIGRATIE,
   GETOLEREERDE_VERTRAGING_RESERVE_UUR,
   MAX_LEEFTIJD_PG_CRON_UUR,
   MIN_GESLAAGD_PER_24U,
   PG_CRON_JOBS,
   beoordeelHartslag,
+  ROTATIEHINT,
   haalHartslag,
+  hartslagVerplicht,
   reservejobsUit,
   GETOLEREERDE_VERTRAGING_NACHTJOB_UUR,
   GETOLEREERDE_VERTRAGING_UUR,
@@ -556,6 +559,9 @@ describe('de bewaker zelf', () => {
     expect(controleStap).toBeDefined();
     expect(controleStap).not.toMatch(/SERVICE_ROLE|secrets\.(?!GITHUB_TOKEN)/);
     expect(controleStap).toMatch(/HARTSLAG_BESTAND/);
+    // ⚠️ QS8-841: alleen de workflow zet de vlag, en dan in de stap die beslist.
+    expect(controleStap).toMatch(/HARTSLAG_VERPLICHT: '1'/);
+    expect(metGeheim[0]).not.toMatch(/HARTSLAG_VERPLICHT/);
   });
 });
 
@@ -682,14 +688,66 @@ describe('hoofd — de hartslag van pg_cron, QS8-835', () => {
     expect(fout.join('\n')).toContain('✗ pg_cron/rollover');
   });
 
-  it('is ongemeten en niet groen als de hartslag niet op te halen is', async () => {
-    const weg = async () => {
-      throw new Error(GEEN_HARTSLAG);
-    };
-    expect(await hoofd(echteWorkflows, vers, NU, weg)).toBe(0);
+  const weg = async () => {
+    throw new Error(GEEN_HARTSLAG);
+  };
+
+  // QS8-841: deze test heette "is ongemeten en niet groen", en verwachtte exitcode 0.
+  // Dat is in de poort ongemeten, maar in een workflow groen. Hij heet nu naar wat
+  // hij toetst: exitcode 0 met OVERGESLAGEN, en alleen zolang de hartslag niet
+  // verplicht is.
+  it('geeft exitcode 0 met OVERGESLAGEN als de hartslag onleesbaar is en niet verplicht', async () => {
+    expect(await hoofd(echteWorkflows, vers, NU, weg, () => false)).toBe(0);
     expect(fout.join('\n')).toMatch(/OVERGESLAGEN/);
     expect(fout.join('\n')).toContain(`pg_cron: ${GEEN_HARTSLAG}`);
     expect(uit.join('\n')).not.toContain('hebben binnen');
+  });
+
+  it('wordt rood als de hartslag onleesbaar is en verplicht, ook als elke GitHub-run vers is (QS8-841)', async () => {
+    expect(await hoofd(echteWorkflows, vers, NU, weg, () => true)).toBe(1);
+    const tekst = fout.join('\n');
+    expect(tekst).toContain('✗ pg_cron: de hartslag is niet te lezen');
+    expect(tekst).toContain(GEEN_HARTSLAG);
+    expect(tekst).not.toMatch(/OVERGESLAGEN/);
+    expect(uit.join('\n')).not.toContain('hebben binnen');
+  });
+
+  it('vraagt de vlag niet als de hartslag te lezen is', async () => {
+    const verplicht = vi.fn(() => true);
+    expect(await hoofd(echteWorkflows, vers, NU, async () => gezondeHartslag(), verplicht)).toBe(0);
+    expect(verplicht).not.toHaveBeenCalled();
+  });
+});
+
+describe('hartslagVerplicht — de overgang rond de uitrol van 0345, QS8-841', () => {
+  const stand = (hoogste: string) => () => hoogste;
+
+  it('is nooit verplicht zonder HARTSLAG_VERPLICHT=1, ook na de uitrol', () => {
+    expect(hartslagVerplicht({}, stand('0400'))).toBe(false);
+    expect(hartslagVerplicht({ HARTSLAG_VERPLICHT: '0' }, stand('0400'))).toBe(false);
+    expect(hartslagVerplicht({ HARTSLAG_VERPLICHT: 'true' }, stand('0400'))).toBe(false);
+  });
+
+  it('is met de vlag pas verplicht vanaf de migratie die de RPC neerzet', () => {
+    const vlag = { HARTSLAG_VERPLICHT: '1' };
+    expect(hartslagVerplicht(vlag, stand('0343'))).toBe(false);
+    expect(hartslagVerplicht(vlag, stand('0344'))).toBe(false);
+    expect(hartslagVerplicht(vlag, stand(HARTSLAG_MIGRATIE))).toBe(true);
+    expect(hartslagVerplicht(vlag, stand('0346'))).toBe(true);
+    expect(hartslagVerplicht(vlag, stand('1000'))).toBe(true);
+  });
+
+  it('faalt dicht met de vlag aan als de uitrolstand niet te lezen is', () => {
+    const kapot = () => {
+      throw new Error('geen bestand');
+    };
+    expect(hartslagVerplicht({ HARTSLAG_VERPLICHT: '1' }, kapot)).toBe(true);
+  });
+
+  it('leest zonder injectie de echte supabase/uitgerold.json', () => {
+    const pad = join(__dirname, '..', '..', 'supabase', 'uitgerold.json');
+    const hoogste = JSON.parse(readFileSync(pad, 'utf8')).hoogste as string;
+    expect(hartslagVerplicht({ HARTSLAG_VERPLICHT: '1' })).toBe(Number(hoogste) >= Number(HARTSLAG_MIGRATIE));
   });
 });
 
@@ -716,10 +774,49 @@ describe('de naad tussen het register en migratie 0345', () => {
     expect(jobs).toEqual([...PG_CRON_JOBS].sort());
   });
 
+  it('noemt als HARTSLAG_MIGRATIE de migratie die uurjob_hartslag() neerzet (QS8-841)', () => {
+    const eerste = readdirSync(MIGRATIES)
+      .filter((n) => n.endsWith('.sql'))
+      .sort()
+      .find((n) => /function public\.uurjob_hartslag\(/.test(readFileSync(join(MIGRATIES, n), 'utf8')));
+    expect(eerste?.slice(0, 4)).toBe(HARTSLAG_MIGRATIE);
+  });
+
   it('heeft voor elke pg_cron-job een workflow op GitHub met dezelfde naam, elk uur of als reservenet', () => {
     // ⚠️ Tot stap 11 van §2.10 elk uur, daarna */6. Allebei goed; geen van beide is rood.
     const alle = echteWorkflows();
     const gepland = new Set([...uurjobsUit(alle), ...reservejobsUit(alle)]);
     for (const j of PG_CRON_JOBS) expect(gepland.has(`${j}.yml`), `${j}.yml`).toBe(true);
+  });
+});
+
+/**
+ * QS8-855 — na een rotatie van het JWT-geheim stuurt `pg_cron` een verlopen `uurjobs_anon_key` mee en krijgt het
+ * een 401. De hartslag ziet geen statuscode, alleen mislukt; de rode regel noemt dan de rotatie als eerste verdachte.
+ *
+ * IJKING (06-12-2026): `teOud && r.mislukt > 0` vervangen door `false` → precies "noemt de rotatie bij mislukte
+ * aanroepen zonder recente geslaagde" valt om. Vervangen door `teOud` → precies "noemt de rotatie niet als er niets
+ * mislukt is" valt om. Vervangen door `r.mislukt > 0` → precies "noemt de rotatie niet als de laatste geslaagde run
+ * vers is" valt om.
+ */
+describe('beoordeelHartslag — de rotatiehint, QS8-855', () => {
+  it('noemt de rotatie bij mislukte aanroepen zonder recente geslaagde', () => {
+    const h = beoordeelHartslag([hartslagRij('notificaties', 24, 0.5), hartslagRij('rollover', 20, 4, { mislukt: 4 })], NU);
+    expect(h.rood).toBe(true);
+    expect(h.regels.filter((r) => r === ROTATIEHINT)).toHaveLength(1);
+    expect(h.regels.indexOf(ROTATIEHINT)).toBe(h.regels.findIndex((r) => r.startsWith('✗ pg_cron/rollover')) + 1);
+  });
+
+  it('noemt de rotatie niet als er niets mislukt is', () => {
+    const h = beoordeelHartslag([hartslagRij('notificaties', 24, 0.5), hartslagRij('rollover', 22, 4)], NU);
+    expect(h.rood).toBe(true);
+    expect(h.regels).not.toContain(ROTATIEHINT);
+  });
+
+  it('noemt de rotatie niet als de laatste geslaagde run vers is, ook bij te weinig runs', () => {
+    // Een verse geslaagde run bewijst dat de sleutel werkt: dan is de rotatie niet de verdachte.
+    const h = beoordeelHartslag([hartslagRij('notificaties', 24, 0.5), hartslagRij('rollover', 15, 0.5, { mislukt: 5 })], NU);
+    expect(h.rood).toBe(true);
+    expect(h.regels).not.toContain(ROTATIEHINT);
   });
 });

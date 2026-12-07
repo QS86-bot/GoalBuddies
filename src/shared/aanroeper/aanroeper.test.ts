@@ -5,7 +5,10 @@ import {
   MINIMALE_GEHEIMLENGTE,
   aanroeperVan,
   gelijkInConstanteTijd,
+  SLOT_TERMIJN_MS,
+  metTermijn,
   rolUit,
+  slotUit,
   toegangVan,
 } from './index';
 
@@ -124,5 +127,53 @@ describe('toegangVan', () => {
       status: 403,
       code: 'geen_toegang',
     });
+  });
+});
+
+describe('slotUit — dicht bij een fout, open alleen zonder RPC (QS8-842)', () => {
+  it('geeft vrij of bezet op het antwoord van de RPC', () => {
+    expect(slotUit({ data: true, error: null })).toBe('vrij');
+    expect(slotUit({ data: false, error: null })).toBe('bezet');
+    // Alles wat niet precies `true` is, is geen slot.
+    expect(slotUit({ data: null, error: null })).toBe('bezet');
+    expect(slotUit({ data: 'true', error: null })).toBe('bezet');
+  });
+
+  const ontbreekt = 'Could not find the function public.neem_uurjob_slot(p_job) in the schema cache';
+
+  it('draait zonder slot alleen als PostgREST zegt dat het slot zelf niet bestaat', () => {
+    expect(slotUit({ data: null, error: { code: 'PGRST202', message: ontbreekt } })).toBe('zonder_slot');
+  });
+
+  it('faalt dicht als een ándere functie ontbreekt, of bij 42883 (security-review M2)', () => {
+    expect(slotUit({ data: null, error: { code: 'PGRST202', message: 'Could not find the function public.iets_anders' } })).toBe('fout');
+    expect(slotUit({ data: null, error: { code: 'PGRST202' } })).toBe('fout');
+    expect(slotUit({ data: null, error: { code: '42883', message: 'operator does not exist: text < timestamp with time zone' } })).toBe('fout');
+    expect(slotUit({ data: null, error: { code: '42883', message: 'function public.neem_uurjob_slot(text) does not exist' } })).toBe('fout');
+  });
+
+  it('faalt dicht bij elke andere fout, ook zonder code', () => {
+    for (const code of ['57014', '08006', 'PGRST000', 'PGRST301', '42501', '', undefined]) {
+      expect(slotUit({ data: null, error: { code } })).toBe('fout');
+    }
+    expect(slotUit({ data: true, error: { code: '57014' } })).toBe('fout');
+  });
+});
+
+describe('metTermijn — de slot-RPC wacht niet tot de wandklok (QS8-842, L1)', () => {
+  it('geeft het antwoord door als het op tijd komt', async () => {
+    await expect(metTermijn(Promise.resolve({ data: true, error: null }), 50)).resolves.toEqual({ data: true, error: null });
+  });
+
+  it('geeft na de termijn een fout, en die is dicht', async () => {
+    const nooit = new Promise<never>(() => {});
+    const antwoord = await metTermijn(nooit, 5);
+    expect(antwoord.error?.code).toBe('slot_termijn');
+    expect(slotUit(antwoord)).toBe('fout');
+  });
+
+  it('heeft een termijn onder de wandklok', () => {
+    expect(SLOT_TERMIJN_MS).toBeGreaterThan(0);
+    expect(SLOT_TERMIJN_MS).toBeLessThanOrEqual(30_000);
   });
 });

@@ -171,6 +171,7 @@ export {
   fetchGroepsteller,
   fetchKlassement,
   fetchUitnodigingWeg,
+  fetchMijnKlassementen,
   kanKlassementZetten,
   klikKlassementUitnodigingWeg,
   toonKlassementUitnodiging,
@@ -178,7 +179,6 @@ export {
   type KlassementPlek,
   type KlassementUitkomstVorm,
   klassementMeldingen,
-  KLASSEMENT_PER_PAGINA,
   zetGroepsklassement,
   type Groepsteller,
   type KlassementGroep,
@@ -313,3 +313,12 @@ export type { GevondenPersoon } from './zoeken';
 
 export { fetchGroepGedempt, zetGroepGedempt } from './demping';
 export { deelPrestatie, leesDeelUitslag, type DeelUitslag } from './prestatie-delen';
+export {
+  groepeerKlassementen,
+  naarKlassementenRij,
+  ontdubbelRijen,
+  toonAlleLeden,
+  type Klassementkaart,
+  type KlassementenRij,
+  type Klassementregel,
+} from './klassementen-vorm';

@@ -23,15 +23,23 @@ Gemeten op `vorm_buddygroepen()` zoals 0302 hem definieert:
 
 Het issue vraagt dat elke vormbare bak binnen een **begrensd** aantal runs aan de beurt komt. Punt 1 alleen geeft dat niet als er meer dan twintig bakken vormbaar zijn. Een grote bak die blijft aanvullen, kan een kleinere bak dan steeds voor blijven.
 
-Op leeftijd sorteren geeft die bovengrens wel. `vorm_een_buddygroep()` neemt de oudste rij van zijn lijst altijd mee, want de eerste kandidaat botst met niemand. Elke bak die een groep vormt, schuift zo zijn eigen oudste rij door. Een bak wacht dan alleen op rijen die ouder zijn dan zijn eigen oudste rij. Dat aantal groeit niet: nieuwe aanmeldingen zijn altijd jonger.
+Op leeftijd sorteren geeft die bovengrens wel. Elke bak die een groep vormt vanaf zijn oudste rij, schuift die rij door. Een bak wacht dan alleen op rijen die ouder zijn dan zijn eigen oudste rij. Dat aantal groeit niet: nieuwe aanmeldingen zijn altijd jonger.
+
+⚠️ **Bijgewerkt door QS8-836 (migratie 0348).** Op 0302 begon `vorm_een_buddygroep()` altijd bij de oudste rij, en dan gold het argument hierboven zonder uitzondering. Sinds 0348 doet de functie meer pogingen. Alleen de eerste poging begint bij de oudste rij. Lukt die niet, dan probeert hij de volgende rij als start (zie `docs/decisions/2026-12-06-een-geblokkeerde-start-houdt-de-bak-niet-tegen.md`).
+
+- Vormt een bak in de eerste poging, dan schuift zijn oudste rij door, zoals hierboven.
+- Vormt hij pas vanaf een latere startrij, dan blijft zijn oudste rij hangen en houdt de bak zijn plaats vooraan. Dat duurt **hoogstens tot die rij verloopt**: `expires_at` wordt nergens verlengd, en een nieuwe aanmelding krijgt een nieuwe `created_at`. Daarna geldt de bovengrens weer.
+- Een bak die niets vormt, kost geen plaats: de grens telt gevormde groepen.
+
+De bovengrens is dus: het aantal rijen dat ouder is dan de oudste rij van de bak, plus hoogstens veertien dagen voor bakken waarvan de oudste rij zelf niet te koppelen is.
 
 ⚠️ **Wat dit verandert voor een gebruiker:** alleen wie het eerst gekoppeld wordt als er meer dan twintig vormbare bakken tegelijk zijn. Niemand wordt een volgorde beloofd. De wachtrij belooft "binnen veertien dagen, of verlopen", en "wie het langst wacht eerst" past daar beter bij dan "de grootste bak eerst". Daarom valt dit niet onder grens 1.
 
-## Wat "vormbaar" hier betekent, en het gat dat overblijft
+## Wat "vormbaar" hier betekent
 
-Vormbaar betekent in dit document: `vorm_een_buddygroep()` maakt een groep vanaf de lijst die de bak hem geeft. Dat is smaller dan "er bestaat een geldige groep van drie in de bak".
+Vormbaar betekent in dit document: `vorm_een_buddygroep()` maakt een groep vanaf de lijst die de bak hem geeft.
 
-⚠️ De `security-reviewer` vond het verschil, en het bestond al vóór 0347. De functie begint bij de oudste rij. Heeft die persoon de anderen geblokkeerd, dan vormt de bak niets, ook als de anderen samen een groep zouden zijn. Ze wachten dan tot zijn rij verloopt, hoogstens veertien dagen. Dat lekt niets, maar het laat wel anderen wachten. Het staat als vervolg in QS8-836 en als rij in `docs/ENGINEER-REVIEW.md`. Wie het repareert, schrijft het argument hierboven opnieuw: dat leunt erop dat de oudste rij altijd meegaat.
+✅ Op 0302 was dat smaller dan "er bestaat een geldige groep van drie in de bak". De `security-reviewer` vond het verschil: wie de oudste rij had en de anderen blokkeerde, hield de bak tegen. Dat is gerepareerd in 0348 (QS8-836). Wat er nog overblijft, staat als Laag-rij in `docs/ENGINEER-REVIEW.md`: vijftig samenwerkende accounts kunnen het venster van vijftig rijen vullen.
 
 ## Wat dit niet verandert
 
@@ -53,4 +61,4 @@ Vormbaar betekent in dit document: `vorm_een_buddygroep()` maakt een groep vanaf
 ## Wordt zwaarder als
 
 - er een vierde bakdimensie bijkomt, of de categorieën flink groeien. Dan is 336 geen kleine bovengrens meer, en hoort er een eigen grens op het aantal bekeken bakken.
-- de binnenlus een rij weggooit die niet de oudste is, terwijl de oudste rij níet gekozen wordt. Dan schuift een vormende bak zijn oudste rij niet door, en vervalt het argument voor de bovengrens.
+- `expires_at` ooit verlengd kan worden, of een rij langer dan veertien dagen mag wachten. Dan duurt de uitzondering uit QS8-836 net zo lang, en is de bovengrens niet meer klein.

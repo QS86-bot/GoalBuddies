@@ -47,13 +47,21 @@ Dit draait het besluit van 19-08-2026 om (de functie vanuit GitHub aanroepen), m
 
    De functie praat met de database met **haar eigen** `SUPABASE_SERVICE_ROLE_KEY` uit de omgeving. Een cron-aanroep valt nooit terug op zijn Bearer, want dat is de anon-key. Zonder sleutel in de omgeving antwoordt hij `500 geen_systeemsleutel`.
 4. **Eén run tegelijk.** De functie neemt eerst `neem_uurjob_slot()`, een huurtermijn van 300 s. Loopt er al een run, dan antwoordt ze `{"ok":true,"overgeslagen":"loopt_al"}`.
+
+   ⚠️ **Het slot faalt dicht (QS8-842).** Bestaat `neem_uurjob_slot()` niet (PostgREST `PGRST202`, Postgres `42883`), dan draait de functie zonder slot en meldt `…_slot_onbekend`: dat is vóór de uitrol van 0345, of na een rollback. Elke andere fout betekent dat de RPC er is en hapert. Dan draait de functie níet: een 503 `slot_fout` en een melding `…_slot_fout` in Sentry. De overgang hangt zo aan de toestand van de database, niet aan een datum of een instelling. De beoordeling staat één keer in `slotUit()` (`src/shared/aanroeper`), met een termijn van 10 s op de RPC (`metTermijn()`).
+
+   ⚠️⚠️ **Wat het slot níet doet** (security-review QS8-842, K1). Het is een huur van 300 s die niet wordt vrijgegeven, en geen uurvenster. Het houdt twee runs uit elkaar die *tegelijk* lopen, niet een tweede run *ná* de eerste. Valt het reservenet een paar minuten na `pg_cron`, of start iemand met het geheim elke 301 s een run, dan draait de job meer dan eens in hetzelfde uur. **Of systeemberichten, weekplanstappen en seizoensrecaps dat verdragen, is niet nagelopen**, en dat blijft een open vraag tot een vervolgissue het slot per uurvenster maakt of de stappen naloopt.
+
+   ⚠️ **De ruil van dicht falen.** Faalt het slot bij `notificaties`, dan mist dat uur: de herinnering gaat alleen in het exacte lokale uur (`src/modules/notifications/regels.ts`), dus wie in dat uur zijn herinnering had, krijgt hem die dag niet. Dat is gekozen boven twee runs die tegelijk berichten sturen (security-review QS8-842, L3).
 5. **`oogst_uurjob_antwoorden()`** neemt de antwoorden over uit `net._http_response`. Die tabel bewaart ze 6 uur en is unlogged. Geslaagd betekent hetzelfde als een groene GitHub-run: 200, `"ok":true` en geen `"volledig":false`.
 6. **`uurjob_hartslag(24)`** (alleen `service_role`) telt per job: aangevraagd, geslaagd, mislukt en open, plus de laatste geslaagde run.
 7. **`npm run uurjobs:controle`** wordt rood bij minder dan **20 geslaagde runs per 24 uur** of een laatste geslaagde run van meer dan **3 uur** oud. De GitHub-workflows worden bewaakt als reservejob (72 u) en `advisories.yml` als uurjob (12 u), zoals voorheen.
 
+   ⚠️ **Een onleesbare hartslag is in `uurjobs.yml` rood zodra 0345 uitgerold is (QS8-841).** In de poort is ongemeten een eigen uitslag. In een workflow is exitcode 0 groen, en groen mailt niemand. Een verlopen sleutel of een verdwenen RPC bleef zo stil, tot de reservedrempel van 72 uur. `hartslagVerplicht()` vraagt twee dingen: `HARTSLAG_VERPLICHT=1` (dat zet alleen `uurjobs.yml`) en `hoogste` in `supabase/uitgerold.json` ≥ 0345. De overgang gaat dus mee met de PR die de uitrol vastlegt (`docs/DEPLOY.md` §2.2b), zonder instelling die iemand moet onthouden. Is de uitrolstand met de vlag aan niet te lezen, dan is het rood.
+
 ### Wat het cron-geheim wel en niet opent
 
-- **Wel:** een run starten van `rollover` of `notificaties`. Beide zijn idempotent, en het slot maakt een tweede run gelijktijdig een no-op.
+- **Wel:** een run starten van `rollover` of `notificaties`. Het slot maakt een tweede run gelijktijdig een no-op. ⚠️ Hier stond *"beide zijn idempotent"*, en in beide workflows *"dubbel draaien is veilig"*. Dat is niet nagelopen voor systeemberichten, weekplanstappen en seizoensrecaps (kop van 0345, §5b). Het slot draagt die vraag maar half: het is een huur van 300 s, geen uurvenster, dus een run elke 301 s gaat erdoor (QS8-842, security-review K1).
 - **Niet:** lezen of schrijven buiten wat die job zelf doet, of een andere functie. `koppelen` accepteert het geheim bewust niet; zie §6.
 - **Lekt het:** dan kan iemand de jobs vaak laten draaien. Dat kost functietijd op de gratis tier, maar geen gegevens. Roteren gaat via Vault en de Edge-secret, zonder migratie.
 
@@ -104,3 +112,22 @@ Dit draait het besluit van 19-08-2026 om (de functie vanuit GitHub aanroepen), m
 Orchestrator B besloot conservatief: de workflows gaan terug op elk uur, op de minuten van vóór #858, en `*/6` wordt een eigen stap na de uitrol (stap 11 van §2.10, in een eigen PR). `uurjobs:controle` accepteert beide standen: elk uur als uurjob (12 u), `*/6` als reservejob (72 u).
 
 **De les:** een wijziging die twee helften heeft, waarvan de ene pas bij een uitrol werkt (de migratie) en de andere direct bij de merge (een workflow), mag de tweede helft niet laten landen vóór de eerste. Hier had dat in de PR moeten staan.
+
+## Aanvulling QS8-855 (06-12-2026): de anon-JWT in Vault rouleert mee
+
+`uurjobs_anon_key` is een kopie van de legacy anon-key en verloopt mee met een
+rotatie van het JWT-geheim. De rotatie-instructie in `docs/DEPLOY.md` §2.10 noemt
+hem nu, met de `vault.update_secret()`-regel en de meting erna.
+
+- **Hoe snel een vergeten kopie opvalt.** Het issue schatte "na een dag". Gemeten in
+  de code is het korter: `beoordeelHartslag()` wordt rood zodra de laatste geslaagde
+  run ouder is dan `MAX_LEEFTIJD_PG_CRON_UUR` (3 uur). Wat de vertraging bepaalt, is
+  wanneer `uurjobs.yml` zelf vuurt (best-effort). Daar is niets sneller aan te maken
+  zonder een tweede planner. Gekozen is alleen een **verdachte in de rode regel**
+  (`ROTATIEHINT`) bij mislukte aanroepen zonder recente geslaagde. De hartslag kent
+  geen statuscode, dus een 500 ziet er hetzelfde uit. Daarom noemt de regel de meting
+  en niet de conclusie. Een statuscode in `uurjob_hartslag()` vraagt een migratie,
+  en die is voor een hint te zwaar.
+- **`sb_publishable_…` is geen JWT.** Na de overstap is er geen geldige waarde voor
+  `uurjobs_anon_key`. Dat vraagt een eigen besluit (uit `verify_jwt` halen of een
+  andere JWT meesturen). Hier is niets omgezet; DEPLOY.md waarschuwt ervoor.
