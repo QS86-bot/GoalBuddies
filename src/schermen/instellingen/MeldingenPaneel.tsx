@@ -566,6 +566,11 @@ function useMeldingenstand(
   const [fout, setFout] = useState<string | null>(null);
   const [melding, setMelding] = useState<string | null>(null);
 
+  // ⚠️⚠️ **Hier begint de klik, en vóór `zetMeldingenAan()` mag niets staan dat
+  //    wacht** (QS8-117). Een `await` ervoor (een sessiecheck, een
+  //    analytics-aanroep) haalt `requestPermission()` uit de gebruikersklik, en
+  //    dan zegt iOS nee zonder prompt. `tests/render/meldingenpaneel.test.ts`
+  //    wordt daar rood van (QS8-858).
   async function zetAan() {
     gehandeld.current = true;
     setBezig(true);
