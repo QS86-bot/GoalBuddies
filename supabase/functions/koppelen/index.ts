@@ -7,7 +7,8 @@ import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { localDateIn } from '../_shared/time/zoned.ts';
 import { meld } from '../_shared/melden.ts';
 import { metCors } from '../_shared/cors.ts';
-import { toegangVan } from '../_shared/aanroeper/index.ts';
+import { metTermijn, pauzebesluit, slotUit, toegangVan, type Slot } from '../_shared/aanroeper/index.ts';
+import { sluitVenster } from '../_shared/uurvenster/index.ts';
 
 /**
  * De koppelpas — QS8-233, migraties 0299 en 0300.
@@ -103,16 +104,33 @@ interface Vormuitkomst {
 //    web probeert twee minuten zoeken.
 Deno.serve(metCors(async (req: Request) => {
   const toegang = toegangVan(req.headers, {
-    // ⚠️ Bewust geen cron-geheim (security-review QS8-835, punt 4): de koppelpas
-    //    staat niet in de planning van `pg_cron`, dus het geheim hoeft hier de
-    //    deur niet te openen. Komt hij erin, dan in dezelfde migratie als de
-    //    planning, en dan pas `Deno.env.get('CRON_SECRET')` hier.
-    cronGeheim: undefined,
+    // ⚠️⚠️ **Sinds QS8-839 opent het cron-geheim ook deze deur** (migratie 0351).
+    //    De security-review van QS8-835 (punt 4) hield hem dicht zolang de pas
+    //    niet op `pg_cron` stond; nu wel, en dus komt het geheim er in dezelfde
+    //    wijziging bij als de planning. Wat het hier extra opent ten opzichte van
+    //    rollover: vaker draaien maakt kleinere groepen (`vorm_buddygroepen()`
+    //    vormt bij drie). Daarom is het slot van deze job een minimumpauze van
+    //    50 minuten, en sluit een slot dat niet te nemen is de cron-weg (`pauzebesluit()`).
+    //    Uitleg in `docs/decisions/2026-12-06-koppelen-loopt-op-pg-cron-met-een-minimumpauze.md`.
+    cronGeheim: Deno.env.get('CRON_SECRET'),
     serviceRoleKey: Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'),
   });
   if (!toegang.toegang) {
     return new Response(JSON.stringify({ error: toegang.code }), {
       status: toegang.status,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  // ⚠️⚠️ **Eén run per 50 minuten en per UTC-uur, wie er ook aanroept** (QS8-839,
+  //    0351, bovenop het uurvenster van 0349). `pg_cron` op :45, het reservenet van
+  //    GitHub en een handmatige run delen het slot. Een overgeslagen run antwoordt
+  //    `ok: true`, want de pas die al liep deed het werk.
+  const besluit = pauzebesluit(toegang.aanroeper, await neemSlot(toegang.sleutel));
+  if (!besluit.draai) {
+    const body = besluit.status === 200 ? { ok: true, overgeslagen: besluit.overgeslagen } : { error: besluit.code };
+    return new Response(JSON.stringify(body), {
+      status: besluit.status,
       headers: { 'Content-Type': 'application/json' },
     });
   }
@@ -130,6 +148,19 @@ Deno.serve(metCors(async (req: Request) => {
     });
   }
 }));
+
+/**
+ * Neemt het slot van de koppelpas (`neem_uurjob_slot`, 0349 en 0351), met de
+ * termijn en de indeling van `slotUit()` (QS8-842). Wat ermee gebeurt, beslist
+ * `pauzebesluit()`: voor de cron-weg is alles behalve `vrij` dicht.
+ */
+async function neemSlot(sleutel: string): Promise<Slot> {
+  const slotAntwoord = await metTermijn(maakClient(sleutel).rpc('neem_uurjob_slot', { p_job: 'koppelen' }));
+  const slot = slotUit(slotAntwoord);
+  if (slot === 'zonder_slot') await meld(slotAntwoord.error, 'koppelen', { code: 'koppelen_slot_onbekend' });
+  if (slot === 'fout') await meld(slotAntwoord.error, 'koppelen', { code: 'koppelen_slot_fout' });
+  return slot;
+}
 
 async function draaiKoppelpas(sleutel: string): Promise<Response> {
   const db = maakClient(sleutel);
@@ -158,6 +189,24 @@ async function draaiKoppelpas(sleutel: string): Promise<Response> {
   }
 
   const uit = (gevormd.data ?? {}) as Vormuitkomst;
+
+  // ⚠️⚠️ **Het uurvenster sluiten, en pas hier** (QS8-839, 0349 en 0351). Een
+  //    koppelpas die beide stappen zonder fout haalde, telt als volledig, ook als
+  //    de matcher binnen zijn eigen grenzen eerder stopte: `GROEPEN_PER_RONDE`
+  //    en het tijdbudget in `vorm_buddygroepen()` (QS8-854/862). Wat dan blijft
+  //    liggen, staat nog `wachtend` en pakt het volgende uur op; een herkansing
+  //    in dit uur zou het niet sneller doen (koppelen heeft er geen, zie 0351).
+  //
+  // ⚠️ **Dat budget moet onder de `statement_timeout` van PostgREST liggen.**
+  //    📏 Een service_role-RPC krijgt de 8 s van `authenticator` (QS8-862). Loopt
+  //    de matcher daar overheen, dan is dat een `57014` en dus een fout hierboven
+  //    (`vormen_mislukt`, 500): het uur blijft open en de hartslag telt een
+  //    mislukte run. Dat is de luide kant; stil gaat er niets verloren.
+  //
+  //    Een fout bij het sluiten breekt de run niet; zie `_shared/uurvenster`.
+  await sluitVenster(db, 'koppelen', true, async (fout, code) => {
+    await meld(fout, 'koppelen', { code });
+  });
 
   return antwoord({
     ok: true,

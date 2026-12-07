@@ -80,15 +80,17 @@ const UUR = 3_600_000;
  * Workflows die een uurjob zijn of worden, maar bewust niet op de planning staan.
  * De reden staat hier én in het bestand zelf.
  *
- * ⚠️ `koppelen.yml` (QS8-233): de Edge Function `koppelen` staat niet op productie
- *    en wordt pas gedeployd ná de meldingstest van QS8-634 (besluit van Quinten,
- *    17-11-2026, QS8-641). Elk uur aanroepen is elk uur een rode run. Zet je hem
- *    aan, haal hem dan hier weg: `uurjobsUit()` vindt hem dan vanzelf.
+ * ⚠️ **Vandaag leeg, en dat is de stand en geen vergeten opruiming.** Tot QS8-790
+ *    stond hier `koppelen.yml`: de Edge Function `koppelen` stond niet op
+ *    productie en werd pas gedeployd ná de meldingstest van QS8-634 (besluit van
+ *    Quinten, 17-11-2026, QS8-641). Sinds QS8-790 staat hij gedeployd en gepland;
+ *    sinds QS8-839 roept `pg_cron` hem elk uur aan en vindt `reservejobsUit()`
+ *    `koppelen.yml` als reservenet (elke zes uur). Zet je een uurjob bewust uit, zet hem dan hier
+ *    terug mét reden — en met "planning staat UIT" in het workflowbestand zelf.
+ *
+ * @type {Record<string, string>}
  */
-export const BEWUST_NIET_GEPLAND = {
-  'koppelen.yml':
-    'de Edge Function koppelen staat niet op productie; pas aan na de meldingstest van QS8-634',
-};
+export const BEWUST_NIET_GEPLAND = {};
 
 /**
  * De uurjobs in een map: elke workflow met een `cron:`-regel die elk uur vuurt
@@ -151,7 +153,8 @@ export function nachtjobsUit(bestanden) {
  * Hoe oud de laatste geslaagde run van een reservejob mag zijn — QS8-835.
  *
  * ⚠️ **Een reservejob is de GitHub-planning die sinds QS8-835 achter `pg_cron`
- *    staat**: `rollover.yml` en `notificaties.yml` vragen elke zes uur een run.
+ *    staat**: `rollover.yml`, `notificaties.yml` en sinds QS8-839 `koppelen.yml` vragen elke
+ *    zes uur een run.
  *    📏 Bij het ritme dat GitHub deze repo geeft (~1 op 8, gemeten 06-12-2026) is
  *    dat gemiddeld één run per twee dagen. Drie dagen is de grens waarop het
  *    reservenet zelf als weg geldt; de echte hartslag is die van `pg_cron`
@@ -184,8 +187,12 @@ export function reservejobsUit(bestanden) {
  *    `cron.schedule('uurjob-<naam>', …)` en in de CHECK `uurjob_aanroepen_job_bekend`
  *    van de migratie. Komt er een job bij in de database en niet hier, dan wordt
  *    hij niet geteld; `tests/scripts/uurjobs-controle.test.ts` legt ze naast elkaar.
+ *
+ * ⚠️ `koppelen` staat erin sinds QS8-839 (migratie 0351), op :45 en met een
+ *    minimumpauze van 50 minuten in het slot. Een overgeslagen run (`te_vroeg`)
+ *    antwoordt `ok: true` en telt hier als geslaagd: de pas die al liep deed het werk.
  */
-export const PG_CRON_JOBS = ['notificaties', 'rollover'];
+export const PG_CRON_JOBS = ['koppelen', 'notificaties', 'rollover'];
 
 /**
  * Hoeveel geslaagde runs een `pg_cron`-job in 24 uur minstens moet hebben.
@@ -200,6 +207,42 @@ export const MIN_GESLAAGD_PER_24U = 20;
 
 /** En de laatste geslaagde run mag niet ouder zijn dan dit: een gat van nu telt ook. */
 export const MAX_LEEFTIJD_PG_CRON_UUR = 3;
+
+/**
+ * Hoeveel herkansingen een `pg_cron`-job in 24 uur mag hebben — QS8-847, migratie 0350.
+ *
+ * ⚠️⚠️ **Een geslaagde herkansing kan een kapotte hoofdrun verbergen.** Raakt elke
+ *    hoofdrun afgekapt (`volledig: false`) en haalt de herkansing een kwartier later
+ *    het werk wel, dan telt de hartslag 24 geslaagd en blijft de grens hierboven
+ *    groen. Vóór 0350 was die dag rood. Een herkansing gaat alleen uit als het uur
+ *    nog open is (`herkans_uurjob()`), dus elke herkansing is een uur waarin de
+ *    hoofdrun het niet haalde. Meer dan drie per etmaal betekent dat de job zijn
+ *    uur structureel niet haalt, en dat is werk, zoals `volledig: false` in de
+ *    workflow rood is (QS8-688).
+ *
+ * ⚠️ Vóór 0350 kent de hartslag de kolom niet. Dan is het aantal onbekend en niet
+ *    nul, en is deze grens niet gemeten.
+ */
+export const MAX_HERKANSINGEN_PER_24U = 3;
+
+/**
+ * `pg_cron`-jobs die bewust géén herkansing krijgen — QS8-839, migratie 0351.
+ *
+ * ⚠️ **Een register met een reden per rij, en de naad staat onder test.** De regel
+ *    van QS8-847 is dat elke job een kwartier na zijn hoofdrun een herkansing heeft
+ *    (`herkans_uurjob()`). Een job hier staat níet in de lijst van `herkans_uurjob()`
+ *    en heeft geen `uurjob-<naam>-herkansing`; `tests/scripts/uurjobs-controle.test.ts`
+ *    legt dat naast de migraties. Leeg maken mag; een rij erbij vraagt een reden die
+ *    zegt waarom een gemist uur voor die job vanzelf wordt ingehaald.
+ *
+ * @type {Record<string, string>}
+ */
+export const ZONDER_HERKANSING = {
+  koppelen:
+    'de huur van 50 minuten maakt een herkansing een kwartier later een no-op, en de ' +
+    'wachtrij haalt een gemist uur vanzelf in: vorm_buddygroepen() leest wat er wacht, ' +
+    'niet wat er in dit uur bijkwam (beslisdocument QS8-839, §3)',
+};
 
 /**
  * De eerste verdachte als `pg_cron` wél aanroept maar niets meer slaagt — QS8-855.
@@ -219,10 +262,12 @@ export const ROTATIEHINT =
 /**
  * Wat de hartslag van `pg_cron` zegt, per job.
  *
- * @param {{ job: string, aangevraagd: number, geslaagd: number, mislukt: number, open: number, laatste_geslaagd: string | null }[]} rijen
+ * @param {{ job: string, aangevraagd: number, geslaagd: number, mislukt: number, open: number, laatste_geslaagd: string | null, herkansingen?: number }[]} rijen
  * @param {number} nu  milliseconden
+ * @param {boolean} herkansingenVerplicht  0350 staat op productie: een ontbrekende
+ *   kolom `herkansingen` is dan rood en niet onbekend (security-review QS8-847, L1).
  */
-export function beoordeelHartslag(rijen, nu) {
+export function beoordeelHartslag(rijen, nu, herkansingenVerplicht = false) {
   const regels = [];
   let rood = false;
   for (const job of PG_CRON_JOBS) {
@@ -233,13 +278,19 @@ export function beoordeelHartslag(rijen, nu) {
       continue;
     }
     const leeftijd = r.laatste_geslaagd === null ? null : (nu - Date.parse(r.laatste_geslaagd)) / UUR;
-    const telling = `${r.geslaagd} geslaagd, ${r.mislukt} mislukt, ${r.open} open van ${r.aangevraagd} in 24 u`;
+    const herkansingen = typeof r.herkansingen === 'number' ? r.herkansingen : null;
+    const herkTekst = herkansingen === null ? 'herkansingen onbekend (vóór 0350)' : `${herkansingen} herkansing(en)`;
+    const telling = `${r.geslaagd} geslaagd, ${r.mislukt} mislukt, ${r.open} open van ${r.aangevraagd} in 24 u, ${herkTekst}`;
     const teWeinig = r.geslaagd < MIN_GESLAAGD_PER_24U;
     const teOud = leeftijd === null || leeftijd > MAX_LEEFTIJD_PG_CRON_UUR;
-    if (teWeinig || teOud) {
+    const teVaakHerkanst = herkansingen !== null && herkansingen > MAX_HERKANSINGEN_PER_24U;
+    const herkansingenWeg = herkansingen === null && herkansingenVerplicht;
+    if (teWeinig || teOud || teVaakHerkanst || herkansingenWeg) {
       rood = true;
       const waarom = [
         teWeinig ? `minder dan ${MIN_GESLAAGD_PER_24U} geslaagde runs` : null,
+        teVaakHerkanst ? `meer dan ${MAX_HERKANSINGEN_PER_24U} herkansingen: de hoofdrun haalt zijn uur niet` : null,
+        herkansingenWeg ? `de hartslag mist de kolom herkansingen terwijl ${HERKANSING_MIGRATIE} uitgerold is` : null,
         teOud
           ? leeftijd === null
             ? 'geen enkele geslaagde run'
@@ -302,6 +353,24 @@ export async function haalHartslag(omgeving = process.env, haalOp = fetch, lees 
 
 /** De migratie die `uurjob_hartslag()` neerzet; vóór haar uitrol bestaat de RPC niet. */
 export const HARTSLAG_MIGRATIE = '0345';
+
+/**
+ * De migratie die de kolom `herkansingen` aan de hartslag toevoegt (QS8-847).
+ *
+ * ⚠️ Staat ze op productie en ontbreekt de kolom toch (een rollback, een hotfix
+ *    buiten de migratiemap), dan is dat rood en niet "onbekend". Anders bewaakt
+ *    de grens op herkansingen stil niets meer (security-review QS8-847, L1).
+ */
+export const HERKANSING_MIGRATIE = '0350';
+
+/** Staat 0350 volgens `supabase/uitgerold.json` op productie? Onleesbaar is nee: dan is er niets beweerd. */
+export function herkansingenVerplicht(leesStand = leesUitrolstand) {
+  try {
+    return Number(leesStand()) >= Number(HERKANSING_MIGRATIE);
+  } catch {
+    return false;
+  }
+}
 
 /** De uitrolstand van productie, als gegeven: `hoogste` uit `supabase/uitgerold.json`. */
 function leesUitrolstand() {
@@ -589,9 +658,9 @@ async function meetJob(job, haal, nu) {
  *
  * @returns {Promise<{ rood: boolean, regels: string[], ongemeten?: string }>}
  */
-async function meetHartslag(hartslag, nu, verplicht) {
+async function meetHartslag(hartslag, nu, verplicht, herkVerplicht) {
   try {
-    return beoordeelHartslag(await hartslag(), nu);
+    return beoordeelHartslag(await hartslag(), nu, herkVerplicht());
   } catch (fout) {
     const reden = fout instanceof Error ? fout.message : String(fout);
     if (!verplicht()) return { rood: false, regels: [], ongemeten: reden };
@@ -623,6 +692,7 @@ export async function hoofd(
   nu = Date.now(),
   hartslag = haalHartslag,
   verplicht = hartslagVerplicht,
+  herkVerplicht = herkansingenVerplicht,
 ) {
   const bestanden = leesBestanden();
   const jobs = bewaakteJobsUit(bestanden);
@@ -647,7 +717,7 @@ export async function hoofd(
   }
 
   // ⚠️ De hartslag van `pg_cron` (QS8-835): de bron die er sinds 0345 toe doet.
-  const h = await meetHartslag(hartslag, nu, verplicht);
+  const h = await meetHartslag(hartslag, nu, verplicht, herkVerplicht);
   rood ||= h.rood;
   regels.push(...h.regels);
   if (h.ongemeten !== undefined) ongemeten.push({ naam: 'pg_cron', reden: h.ongemeten });
