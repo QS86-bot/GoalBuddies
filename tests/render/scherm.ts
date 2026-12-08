@@ -58,6 +58,7 @@ export const router = {
   replace: vi.fn(),
   push: vi.fn(),
   back: vi.fn(),
+  setParams: vi.fn(),
 };
 
 /** Wat `useLocalSearchParams()` teruggeeft. Zet het in `beforeEach`. */
@@ -177,6 +178,7 @@ export function ruimAllesOp(): void {
   router.replace.mockReset();
   router.push.mockReset();
   router.back.mockReset();
+  router.setParams.mockReset();
   for (const sleutel of Object.keys(routeParams)) delete routeParams[sleutel];
   delete (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT;
 }

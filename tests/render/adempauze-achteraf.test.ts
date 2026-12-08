@@ -177,6 +177,8 @@ describe('van "Adempauze achteraf instellen" tot plan_adempauze', () => {
       expect(planningen).toEqual([
         ['plan_adempauze', { p_goal_id: 'g-1', p_starts_cycle: geval.gemist, p_ends_cycle: geval.gemist }],
       ]);
+      // Na een gelukte planning gaat de week uit de route: verversen opent het formulier niet opnieuw.
+      expect(router.setParams).toHaveBeenCalledWith({ adempauze: undefined });
     });
   }
 
@@ -185,6 +187,15 @@ describe('van "Adempauze achteraf instellen" tot plan_adempauze', () => {
 
     expect(veldwaarden()).toEqual([]);
     expect(scherm.knoppen()).toContain(t('adempauze.inplannen_knop'));
+  });
+
+  it('een week van een oud raster opent het formulier niet (week-start intussen gewijzigd)', async () => {
+    // Het venster ligt op maandag 30-11; het profiel staat nu op donderdag. Afgerond naar donderdag zou de pauze
+    // 26-11 worden, en die dekt het gemiste weekdoel van 30-11 niet (naadreview 08-12-2026).
+    mocks.weekStartDay = 4;
+    await doelscherm({ id: 'g-1', adempauze: '2026-11-30' });
+
+    expect(veldwaarden()).toEqual([]);
   });
 
   it('een ongeldige week in de route opent het formulier niet', async () => {

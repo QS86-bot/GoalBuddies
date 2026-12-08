@@ -39,5 +39,11 @@ export function adempauzeWeekUit(
   const lopend = userCycleOn(klok, localDateIn(klok.tz, nu));
   if (gevraagd === null || lopend === null || gevraagd.startDate >= lopend.startDate) return null;
 
+  // ⚠️ **Alleen een week die een cyclusstart is onder de week-start van nu** (naadreview 08-12-2026). Wie na de gemiste
+  //    week zijn week-startdag wijzigde, heeft een venster op het oude raster; afgerond naar het nieuwe raster dekt de
+  //    pauze de gemiste week niet, `plan_adempauze()` zegt `ok` met `hersteld: 0`, en de pauze is dan al begonnen en
+  //    niet meer te annuleren. Dan liever geen ingevuld formulier: het scherm is zoals zonder parameter.
+  if (gevraagd.startDate !== waarde.trim()) return null;
+
   return waarde.trim();
 }
