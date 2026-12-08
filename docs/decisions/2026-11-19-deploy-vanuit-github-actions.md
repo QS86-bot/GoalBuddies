@@ -34,3 +34,28 @@ ook een commit waarin `ci.yml` een eigen groene uitslag vervalste.
 
 De echte Hostinger-verbinding, `Inpakken` op de Windows-runner en de eerste run op
 GitHub. Wat blijft liggen staat als ER-rij in de afleverregel van QS8-718.
+
+## Aanvulling QS8-840 (08-12-2026): een rem die ook in een privé-repo werkt (draft)
+
+De rem van dit document is de omgeving `productie` met Quinten als *required
+reviewer*. Voor een privé-repo zonder betaald plan is die regel volgens de
+GitHub-documentatie niet beschikbaar (aanname; vanuit een cloudsessie niet te meten,
+de proxy weigert `/environments/` met 403). De repo gaat privé (QS8-126).
+
+**Gebouwd als vooruitwerk: optie D (B + C).** De keuze tussen A (betaald plan,
+grens 1), B, C en D ligt bij Quinten; dit is een draft tot hij kiest.
+
+- **B:** modus *echt* vraagt de invoer `bevestig`, het begin (≥ 7 tekens) van de
+  sha die live gaat. Getoetst tegen de sha die de poort-job vaststelt, niet tegen
+  `github.sha`: met de invoer `sha` kan ook een oudere commit van `main` live, en de
+  bevestiging hoort te gaan over wat er vertrekt.
+- **C:** modus *echt* vraagt het secret `DEPLOY_SLEUTEL` in de omgeving
+  `productie`, dat Quinten per deploy zet en daarna wist.
+- De invoer `bevestig` is in de YAML niet `required: true`: dat zou ook de droge
+  run een bevestiging laten vragen. De eis staat in `beoordeelRem()`, en die
+  weigert bij *echt* zonder bevestiging.
+
+**Wat het niet is.** Een rem tegen wie de workflow op `main` kan wijzigen: die kan
+de stap weghalen. Daartegen staan de branchbescherming en de review van een PR, en
+`bezwaren()` maakt het weghalen in elk geval rood in CI. Wie schrijfrechten heeft én
+het secret kan zetten, kan deployen; dat is dezelfde grens als vandaag.

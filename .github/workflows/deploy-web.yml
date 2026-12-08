@@ -58,6 +58,11 @@ on:
         type: string
         default: main
         required: false
+      bevestig:
+        description: 'Alleen bij echt: de sha die live gaat (minstens 7 tekens). De poort-job noemt hem; zie docs/DEPLOY.md.'
+        type: string
+        default: ''
+        required: false
 
 # Nooit twee deploys tegelijk, en een lopende deploy wordt niet afgebroken: een
 # halve upload naar de livesite is erger dan een wachtende.
@@ -149,6 +154,20 @@ jobs:
 
       - name: Afhankelijkheden installeren
         run: npm ci
+
+      # ⚠️⚠️ **De rem van QS8-840 (optie D), zonder `if:`.** Bij modus echt moet
+      #    `bevestig` de sha zijn die live gaat, én moet het secret DEPLOY_SLEUTEL in
+      #    de omgeving `productie` staan. Quinten zet dat secret per deploy en wist
+      #    het daarna. Bij droog laat hij alles door. De reviewer-regel van de
+      #    omgeving telt hier niet op: in een privé-repo zonder betaald plan is hij
+      #    er mogelijk niet (zie docs/DEPLOY.md).
+      - name: Rem (bevestigde sha en deploysleutel)
+        env:
+          MODUS: ${{ inputs.modus }}
+          BEVESTIGING: ${{ inputs.bevestig }}
+          SHA: ${{ needs.poort.outputs.sha }}
+          DEPLOY_SLEUTEL: ${{ secrets.DEPLOY_SLEUTEL }}
+        run: node scripts/deploy-workflow.mjs rem
 
       # Vóór het bouwen, zodat een echte deploy niet eerst minuten bouwt om dan
       # op een ontbrekende naam te stoppen. Alleen namen, nooit waarden: `-n`
