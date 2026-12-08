@@ -1,6 +1,8 @@
-import { fetchWeekpasStanden, weekpasVerbruiktIn, type AdempauzePeriode } from '@/modules/goals';
+import { fetchWeekpasStanden, type AdempauzePeriode } from '@/modules/goals';
 import type { Resultaat } from '@/shared/api';
 import { useAsyncMetTerugval } from '@/shared/ui';
+
+import { voorspelTeruggave, type WeekpasBijAdempauze } from './weekpas-voorspelling';
 
 /**
  * Wat er met een verbruikte weekpas gebeurt als je een adempauze over die week legt — QS8-848 en QS8-861.
@@ -10,35 +12,44 @@ import { useAsyncMetTerugval } from '@/shared/ui';
  * - `niet_terug`: er ligt er een, maar de voorraad zit al vol. Dan geeft 0349 hem niet terug, en dat zegt het
  *   formulier vóórdat je drukt.
  *
- * ⚠️ **Een voorspelling, geen grendel.** De database beslist (`plan_adempauze()`, 0349); dit kiest alleen de zin.
- *    Het hangt aan dezelfde voorwaarde als de functie: `voorraad < maximum`. Kan de stand niet gelezen worden, dan
- *    staat er niets: een zin die misschien niet klopt, is erger dan geen zin.
+ * ⚠️ **Eén lezing, en de database levert alle drie de feiten** (naadreview 08-12-2026, code-critic punt 2):
+ *    `weekpas_standen()` geeft de voorraad, het maximum en `laatst_verbruikt`, en die laatste slaat sinds 0349 een
+ *    teruggegeven pas al over. Een aparte lezing van `week_pass_events` deed dat niet, en zei dan "krijg je terug"
+ *    over een pas die al terug was.
  *
- * ⚠️ **"De weekpas", enkelvoud, en dat klopt.** Een adempauze achteraf begint niet vóór de laatst gesloten week
- *    (`te_ver_terug`, 0330), en een pas ligt alleen op een gesloten, gemiste week. Er ligt in een periode dus
- *    hoogstens één verbruikte pas, en `voorraad < maximum` is precies de voorwaarde waaronder 0349 hem teruggeeft.
+ * ⚠️ **"De weekpas", enkelvoud, en `laatst_verbruikt` volstaat.** Een adempauze achteraf begint niet vóór de laatst
+ *    gesloten week (`te_ver_terug`, 0330), en een pas ligt alleen op een gesloten, gemiste week. Ligt er een pas in de
+ *    periode, dan is het dus de laatst verbruikte.
  *
- * ⚠️ Leest alleen eigen rijen (RLS op `week_pass_events`, en `weekpas_standen()` alleen voor de eigenaar). De weken
- *    komen uit `periodeUitDatums()`, dus uit `shared/time` (correctheidsregel 7).
+ * ⚠️ **Een voorspelling, geen grendel.** De database beslist (`plan_adempauze()`, 0349); dit kiest alleen de zin, met
+ *    dezelfde voorwaarde (`voorraad < maximum`). `tests/rls/weekpas-teruggave.test.ts` legt die voorwaarde naast de
+ *    echte `teruggegeven`, zodat een wijziging in de SQL daar rood wordt. Kan de stand niet gelezen worden, dan staat
+ *    er niets: een zin die misschien niet klopt, is erger dan geen zin.
+ *
+ * ⚠️ **Gekoppeld aan de periode** (code-critic punt 7): `useAsyncMetTerugval` houdt de vorige waarde vast tot de
+ *    nieuwe lezing binnen is. Een antwoord over een andere periode telt niet; tot het nieuwe er is, staat er niets.
  */
-export type WeekpasBijAdempauze = 'geen' | 'terug' | 'niet_terug';
+export type { WeekpasBijAdempauze };
+
+interface Voorspelling {
+  readonly sleutel: string;
+  readonly uitkomst: WeekpasBijAdempauze;
+}
 
 export function useWeekpasVerbruikt(goalId: string, periode: Resultaat<AdempauzePeriode> | null): WeekpasBijAdempauze {
   const van = periode?.ok ? periode.waarde.start.startDate : null;
   const tot = periode?.ok ? periode.waarde.eind.startDate : null;
+  const sleutel = `${goalId}|${van ?? ''}|${tot ?? ''}`;
 
-  const uitkomst = useAsyncMetTerugval<WeekpasBijAdempauze>(
-    van !== null && tot !== null ? () => voorspel(goalId, van, tot) : null,
-    'geen',
-    [goalId, van, tot],
+  const voorspelling = useAsyncMetTerugval<Voorspelling | null>(
+    van !== null && tot !== null ? () => voorspel(goalId, van, tot, sleutel) : null,
+    null,
+    [sleutel],
   );
-  return van === null ? 'geen' : uitkomst;
+  return van !== null && voorspelling?.sleutel === sleutel ? voorspelling.uitkomst : 'geen';
 }
 
-async function voorspel(goalId: string, van: string, tot: string): Promise<WeekpasBijAdempauze> {
-  if (!(await weekpasVerbruiktIn(goalId, van, tot))) return 'geen';
-
+async function voorspel(goalId: string, van: string, tot: string, sleutel: string): Promise<Voorspelling> {
   const stand = (await fetchWeekpasStanden([goalId]).catch(() => null))?.get(goalId);
-  if (stand === undefined) return 'geen';
-  return stand.voorraad < stand.maximum ? 'terug' : 'niet_terug';
+  return { sleutel, uitkomst: voorspelTeruggave(stand, van, tot) };
 }

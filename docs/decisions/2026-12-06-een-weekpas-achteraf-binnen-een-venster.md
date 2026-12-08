@@ -213,6 +213,16 @@ waarschuwen (QS8-848, #879), daarna de pas teruggeven (QS8-861).
   "De weekpas voor die week komt niet terug: je hebt er al het maximum."
 - **De zin in het formulier volgt dezelfde voorwaarde** (`voorraad < maximum`): "De weekpas die
   je voor die week inzette, krijg je terug." Kan de stand niet gelezen worden, dan staat er niets.
+- **Naadreview van 08-12-2026** (critical-user en code-critic op #876, #878, #879 en #885 samen):
+  - De zin van QS8-848 in de bevestiging van de weekpas, "Kies je liever een adempauze, doe dat dan
+    eerst.", is met 0349 weggehaald. Sinds 0349 geeft een adempauze ná de pas die pas terug; de zin
+    stuurde de gebruiker weg van de route die punt én pas oplevert. Tot 0349 en de bundel samen live
+    staan, klopt hij nog, dus hij gaat pas met QS8-861 weg.
+  - "De weekpas die je voor die week inzette" wordt "die voor die week gebruikt is": meestal zette
+    de rollover de pas zelf in.
+  - De voorspelling leest alleen `weekpas_standen()` (één lezing, `returned` al eruit) en staat als
+    kale functie in `src/schermen/doel/weekpas-voorspelling.ts`. `tests/rls/weekpas-teruggave.test.ts`
+    voedt die functie met de echte stand en legt haar naast de echte `teruggegeven`.
 - **Volgorde bij de uitrol: 0349 vóór de bundel.** Een bundel zonder 0349 zou "krijg je terug"
   zeggen terwijl de database de pas houdt.
 

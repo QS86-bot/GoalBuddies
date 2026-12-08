@@ -3034,7 +3034,9 @@ function Adempauzes({
   const [vanaf, setVanaf] = useState(voorWeek ?? '');
   const [tot, setTot] = useState(voorWeek ?? '');
   // ⚠️ QS8-848 en QS8-861: wat er met een al verbruikte weekpas op die week gebeurt, staat in de afronding.
-  const weekpasWeg = useWeekpasVerbruikt(doel.id, klok ? periodeUitDatums(klok, vanaf, tot) : null);
+  // ⚠️ Eén keer uitgerekend, vóór de vroege return (de hook moet altijd draaien), en hieronder hergebruikt.
+  const periodeOfNiets = klok ? periodeUitDatums(klok, vanaf, tot) : null;
+  const weekpasWeg = useWeekpasVerbruikt(doel.id, periodeOfNiets);
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<string | null>(null);
 
@@ -3054,12 +3056,12 @@ function Adempauzes({
     };
   }, [doel.id]);
 
-  if (!klok) return null;
+  if (!klok || periodeOfNiets === null) return null;
 
   // ⚠️ De afronding wordt élke render opnieuw gevraagd en niet in state
   //    bijgehouden. Twee plekken die hetzelfde weten, gaan uit de pas lopen, en
   //    dan toont het scherm een andere week dan het verstuurt.
-  const periode = periodeUitDatums(klok, vanaf, tot);
+  const periode = periodeOfNiets;
   const vandaagNu = localDateIn(klok.tz, now());
 
   async function plan() {

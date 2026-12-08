@@ -886,7 +886,6 @@ export const en: Record<Sleutel, string> = {
   'weekpas.achteraf_na_nul': 'You will have no week pass left afterwards.',
   'weekpas.achteraf_na_over': 'You will have {wat} left.',
   'weekpas.achteraf_groep_ziet_niets': 'Your group will not see any of this.',
-  'weekpas.achteraf_adempauze_eerst': 'If you would rather take a breather, do that first.',
   'weekpas.achteraf_bevestig_knop': 'Use it',
   'weekpas.achteraf_mislukt': 'The week pass was not used. Please try again in a moment.',
   'weekpas.achteraf_niet_ingelogd': 'You are not signed in. Sign in again and try once more.',
@@ -1997,7 +1996,7 @@ export const en: Record<Sleutel, string> = {
   'adempauze.vanaf_hint': 'As yyyy-mm-dd. Afterwards, only the past week works.',
   'adempauze.tot': 'Up to and including',
   'adempauze.tot_hint': 'Leaving this empty means one week.',
-  'adempauze.weekpas_komt_terug': 'You get back the week pass you used for that week.',
+  'adempauze.weekpas_komt_terug': 'You get back the week pass that was used for that week.',
   'adempauze.weekpas_komt_niet_terug': 'The week pass for that week will not come back: you already have the maximum.',
   'adempauze.wordt_een_week': 'This becomes the week of {van}.',
   'adempauze.wordt_meer_weken':

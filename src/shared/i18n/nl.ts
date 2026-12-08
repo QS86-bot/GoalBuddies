@@ -1258,7 +1258,6 @@ export const nl = {
   'weekpas.achteraf_na_over': 'Je houdt daarna nog {wat} over.',
   'weekpas.achteraf_groep_ziet_niets': 'Je groep ziet hier niets van.',
   'weekpas.achteraf_bevestig_knop': 'Inzetten',
-  'weekpas.achteraf_adempauze_eerst': 'Kies je liever een adempauze, doe dat dan eerst.',
   'weekpas.achteraf_mislukt': 'De weekpas is niet ingezet. Probeer het straks nog eens.',
   'weekpas.achteraf_niet_ingelogd': 'Je bent niet ingelogd. Log opnieuw in en probeer het nog eens.',
   'weekpas.achteraf_buiten_venster': 'De tijd om die week met een weekpas te beschermen is voorbij. Je weekpas blijft bewaard voor een volgende keer.',
@@ -2609,7 +2608,7 @@ export const nl = {
   //    per hele week, dus wat je intypt wordt afgerond. Zonder dat hier te
   //    tonen doet het scherm stilzwijgend iets anders dan je vroeg, en dan is
   //    de eerste keer dat je het merkt je puntentotaal.
-  'adempauze.weekpas_komt_terug': 'De weekpas die je voor die week inzette, krijg je terug.',
+  'adempauze.weekpas_komt_terug': 'De weekpas die voor die week gebruikt is, krijg je terug.',
   'adempauze.weekpas_komt_niet_terug': 'De weekpas voor die week komt niet terug: je hebt er al het maximum.',
   'adempauze.wordt_een_week': 'Dit wordt de week van {van}.',
   'adempauze.wordt_meer_weken': 'Dit wordt {weken} weken: van {van} tot en met de week van {tot}.',

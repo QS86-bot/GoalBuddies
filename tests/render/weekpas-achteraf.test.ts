@@ -118,8 +118,8 @@ describe('het aanbod in het weekpasblok', () => {
     expect(scherm.tekst()).toContain(t('weekpas.achteraf_bevestig_titel'));
     expect(scherm.tekst()).toContain(t('weekpas.achteraf_groep_ziet_niets'));
     expect(scherm.tekst()).toContain(t('weekpas.achteraf_na_nul'));
-    // QS8-848: een adempauze ná de pas geeft hem niet terug; wie die liever wil, leest dat hier.
-    expect(scherm.tekst()).toContain(t('weekpas.achteraf_adempauze_eerst'));
+    // QS8-861: sinds 0349 geeft een adempauze ná de pas die pas terug, dus er staat geen "doe dat dan eerst" meer.
+    expect(scherm.tekst()).not.toMatch(/doe dat dan eerst/);
     expect(mocks.rpc).not.toHaveBeenCalled();
   });
 

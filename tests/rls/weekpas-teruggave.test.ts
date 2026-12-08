@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { voorspelTeruggave } from '../../src/schermen/doel/weekpas-voorspelling';
 import { addDays, now, userCycle, type IsoDate, type Weekday } from '../../src/shared/time';
 
 import { psql, stackBeschikbaarOfFaal } from './psql-stack';
@@ -142,7 +143,9 @@ describe.skipIf(!beschikbaar)('QS8-861 — een adempauze geeft een verbruikte we
     });
 
     it(`${naam}: geen tweede teruggave — niet bij een tweede adempauze en niet bij annuleren`, () => {
-      // Breek: haal `not exists (… 'returned' …)` én de unieke index weg, en er komt een tweede bij.
+      // ⚠️ Dit geval bewaakt dat een tweede adempauze (`overlapt`) en annuleren (`al_begonnen`) niet bij de teruggave
+      //    komen; de `not exists` op `returned` en de unieke index raakt het niet (naadreview 08-12-2026). Die staan in
+      //    het geval hieronder, met een `returned` die er al ligt.
       const uit = uitkomsten(`
         ${opzet(startdag, gemist, nr + 4)}
         ${rollover(lopend)}
@@ -157,6 +160,69 @@ describe.skipIf(!beschikbaar)('QS8-861 — een adempauze geeft een verbruikte we
         ${meet("(select count(*) from week_pass_events where user_id = (select uid from v) and event = 'returned')::text")}
       `);
       expect(uit).toEqual(['ok', 'ok:1', 'overlapt', 'al_begonnen', '1/-', '1']);
+    });
+
+    it(`${naam}: een pas die al teruggegeven is, komt geen tweede keer terug`, () => {
+      // Breek: haal `not exists (… 'returned' …)` én `on conflict do nothing` weg, en de insert botst op de unieke
+      // index (of, zonder die index, er komt een tweede bij).
+      const uit = uitkomsten(`
+        ${opzet(startdag, gemist, nr + 6)}
+        ${rollover(lopend)}
+        ${PAS('2025-01-06')}
+        ${inzet(gemist)}
+        insert into week_pass_events (user_id, goal_id, event, cycle_start_date)
+          select uid, goal, 'returned', date '${gemist}' from v;
+        ${adempauze(gemist)}
+        ${stand}
+      `);
+      expect(uit).toEqual(['ok', 'ok:0', '1/-']);
+    });
+
+    it(`${naam}: na een teruggave telt het verdienpad de voorraad goed, en blijft hij onder het maximum`, () => {
+      // Een gebruiker met twaalf gehaalde weken heeft recht op drie passen. Na inzet en teruggave is de voorraad 1;
+      // `verdien_weekpassen()` mag er dan precies één bij geven. Breek: laat het saldo daar `returned` niet meetellen
+      // (`case when e.event = 'spent' then -1 when e.event = 'returned' then 0 else 1 end`), en de voorraad wordt 3/2.
+      const uit = uitkomsten(`
+        ${opzet(startdag, gemist, nr + 7)}
+        insert into weekly_goals (goal_id, title, cycle_start_date, status)
+          select goal, 'oud' || g, date '${addDays(gemist, -21)}' - g * 7, 'approved' from v, generate_series(0, 9) g;
+        ${rollover(lopend)}
+        ${PAS('2025-01-06')}
+        ${inzet(gemist)}
+        ${adempauze(gemist)}
+        ${stand}
+        select verdien_weekpassen((select uid from v), (select goal from v));
+        ${stand}
+      `);
+      expect(uit).toEqual(['ok', 'ok:1', '1/-', '2/-']);
+    });
+
+    it(`${naam}: de voorspelling van het formulier klopt met wat plan_adempauze() doet`, () => {
+      // De naad tussen client en database: `voorspelTeruggave()` (de zin in het formulier) krijgt de echte stand van
+      // `weekpas_standen()`, en `plan_adempauze()` zegt daarna wat er gebeurde. Breek de voorwaarde aan één kant
+      // (bijvoorbeeld `exit when` weg in 0349) en deze test wordt rood, niet de gebruiker.
+      const ruwe = alsEigenaar(
+        "(select voorraad || '|' || maximum || '|' || coalesce(laatst_verbruikt::text, '') from weekpas_standen(array[(select goal from v)]))",
+      );
+      const paren = [0, 2].map((extra) => {
+        const [voor, na] = uitkomsten(`
+          ${opzet(startdag, gemist, nr + 8 + extra)}
+          ${rollover(lopend)}
+          ${PAS('2025-01-06')}
+          ${inzet(gemist).replace(/select '»'/, "select '»inzet:'")}
+          ${extra > 0 ? `${PAS('2025-02-03')} ${PAS('2025-03-03')}` : ''}
+          ${ruwe}
+          ${adempauze(gemist)}
+        `).filter((r) => !r.startsWith('inzet:'));
+        const [voorraad, maximum, laatst] = (voor ?? '').split('|');
+        const voorspeld = voorspelTeruggave(
+          { voorraad: Number(voorraad), maximum: Number(maximum), laatstVerbruikt: laatst === '' ? null : (laatst ?? null) },
+          gemist,
+          gemist,
+        );
+        return `${voorspeld}:${na}`;
+      });
+      expect(paren).toEqual(['terug:ok:1', 'niet_terug:ok:0']);
     });
 
     it(`${naam}: een volle voorraad blijft vol — de pas komt dan niet terug`, () => {
