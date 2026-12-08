@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { createElement } from 'react';
-import { freezeNow, unfreezeNow } from '@/shared/time';
+import { freezeNow, toonMoment, unfreezeNow } from '@/shared/time';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
-import { t } from '@/shared/i18n';
+import { opmaaktaal, t } from '@/shared/i18n';
 
 import { focus, renderScherm, ruimAllesOp } from './scherm';
 
@@ -88,13 +88,13 @@ describe('het aanbod in het weekpasblok', () => {
     const scherm = await toon({ standen: new Map([['g-1', doelStand('g-1')]]) });
 
     expect(scherm.knoppen()).toContain(t('weekpas.achteraf_knop'));
-    expect(scherm.tekst()).toContain(t('weekpas.achteraf_reeks_meer', { n: 5, wat: t('weekpas.een') }));
+    expect(scherm.tekst()).toContain(t('weekpas.achteraf_reeks_meer', { n: 5 }));
     expect(scherm.tekst()).toContain(t('weekpas.achteraf_twee_routes'));
     expect(scherm.knoppen().indexOf(t('weekpas.achteraf_adempauze_knop'))).toBeGreaterThanOrEqual(0);
     expect(scherm.knoppen().indexOf(t('weekpas.achteraf_adempauze_knop'))).toBeLessThan(
       scherm.knoppen().indexOf(t('weekpas.achteraf_knop')),
     );
-    expect(scherm.tekst()).toMatch(/Een weekpas inzetten kan nog tot .*2026/);
+    expect(scherm.tekst()).toMatch(/Je hebt nog 1 weekpas\. Een weekpas inzetten kan nog tot .*2026/);
   });
 
   it('verschijnt niet zonder venster, zonder pas, of als die week al door een pas gered is', async () => {
@@ -311,7 +311,9 @@ describe('na de milestone-review (QS8-850)', () => {
   ] as const)('noemt een voorraad van %i zoals hij is', async (voorraad, sleutel, params) => {
     const scherm = await toon({ standen: new Map([['g-1', doelStand('g-1', { voorraad, maximum: 3 })]]) });
 
-    expect(scherm.tekst()).toContain(t('weekpas.achteraf_reeks_meer', { n: 5, wat: t(sleutel, params) }));
+    expect(scherm.tekst()).toContain(t('weekpas.achteraf_reeks_meer', { n: 5 }));
+    const moment = toonMoment(VENSTERS.get('g-1')!.tot, 'Europe/Amsterdam', opmaaktaal());
+    expect(scherm.tekst()).toContain(t('weekpas.achteraf_tot', { wat: t(sleutel, params), moment }));
   });
 
   it('de termijn noemt de weekpas, niet de adempauze', () => {
@@ -392,21 +394,51 @@ describe('na de milestone-review (QS8-850)', () => {
     },
   );
 
-  it('een terugkeer naar het tabblad laadt opnieuw, de eerste focus niet', async () => {
+  it('de kopzin noemt beide routes, de adempauze eerst (besluit Quinten 08-12-2026)', async () => {
+    const scherm = await toon({ standen: new Map([['g-1', doelStand('g-1')]]) });
+    const kop = t('weekpas.achteraf_reeks_meer', { n: 5 });
+
+    expect(scherm.tekst()).toContain(kop);
+    expect(kop.indexOf('adempauze')).toBeGreaterThanOrEqual(0);
+    expect(kop.indexOf('adempauze')).toBeLessThan(kop.indexOf('weekpas'));
+  });
+
+  it('Vandaag herlaadt alleen na een vertrek via het aanbod, niet bij elke terugkeer (besluit Quinten 08-12-2026)', async () => {
+    // De keten: de knop in `VandaagStandBlok` markeert het vertrek, `useHerlaadNaVertrek` herlaadt bij de volgende
+    // focus, en daarna niet nog eens. Breek: laat `VandaagStandBlok` `markeerVertrek()` niet aanroepen, en er komt
+    // geen herlading; of laat de hook bij elke focus herladen, en de eerste terugkeer zonder vertrek herlaadt al.
     focus.aan = true;
-    const { useHerlaadBijTerugkeer } = await import('@/schermen/vandaag/herlaad-bij-terugkeer');
+    const { useHerlaadNaVertrek } = await import('@/schermen/vandaag/herlaad-bij-terugkeer');
+    const { VandaagStandBlok } = await import('@/schermen/vandaag/StandBlok');
     const herlaad = vi.fn();
-    const rondes: number[] = [];
+    const naarAdempauze = vi.fn();
     function Proef() {
-      rondes.push(useHerlaadBijTerugkeer(herlaad));
-      return null;
+      const { focusRonde, markeerVertrek } = useHerlaadNaVertrek(herlaad);
+      const v = {
+        standen: new Map([['g-1', doelStand('g-1')]]),
+        doeltitels: TITELS,
+        geslotenStart: '2026-11-30',
+        loading: false,
+        vensters: VENSTERS,
+        klok: { tz: 'Europe/Amsterdam', weekStartDay: 1 },
+        herlaad,
+        focusRonde,
+        markeerVertrek,
+      };
+      return createElement(VandaagStandBlok, { v: v as never, onAdempauzeAchteraf: naarAdempauze });
     }
-    await renderScherm(Proef);
+    const scherm = await renderScherm(Proef);
+
+    await focus.opnieuw();
     expect(herlaad).not.toHaveBeenCalled();
+
+    await scherm.klik(t('weekpas.achteraf_adempauze_knop'));
+    expect(naarAdempauze).toHaveBeenCalledWith('g-1', '2026-11-30');
+    await focus.opnieuw();
+    expect(herlaad).toHaveBeenCalledTimes(1);
 
     await focus.opnieuw();
     expect(herlaad).toHaveBeenCalledTimes(1);
-    expect(rondes.at(-1)).toBe(1);
   });
 
   it('een terugkeer wist een weigering van vóór het vertrek', async () => {
@@ -421,6 +453,7 @@ describe('na de milestone-review (QS8-850)', () => {
       klok: { tz: 'Europe/Amsterdam', weekStartDay: 1 },
       herlaad: vi.fn(),
       focusRonde: 0,
+      markeerVertrek: vi.fn(),
     };
     const scherm = await renderScherm(() =>
       createElement(VandaagStandBlok, { v: v as never, onAdempauzeAchteraf: vi.fn() }),

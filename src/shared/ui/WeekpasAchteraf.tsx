@@ -81,10 +81,18 @@ interface Props {
   readonly voorraad: number;
 }
 
+/**
+ * De kopzin noemt beide routes, de adempauze eerst (besluit Quinten 08-12-2026, bij "twee gelijke routes").
+ * De voorraad hoort bij de weekpas en staat daarom in de regel van de weekpas (`weekpasRegel()`).
+ */
+function aanbodTekst(reeks: number): string {
+  return reeks === 1 ? t('weekpas.achteraf_reeks_een') : t('weekpas.achteraf_reeks_meer', { n: reeks });
+}
+
 /** Noemt de voorraad zoals hij is (QS8-850): "nog 3 weekpassen" en niet "een weekpas over" bij drie. */
-function aanbodTekst(reeks: number, voorraad: number): string {
+function weekpasRegel(voorraad: number, tot: string, tz: string): string {
   const wat = voorraad === 1 ? t('weekpas.een') : t('weekpas.meer', { n: voorraad });
-  return reeks === 1 ? t('weekpas.achteraf_reeks_een', { wat }) : t('weekpas.achteraf_reeks_meer', { n: reeks, wat });
+  return t('weekpas.achteraf_tot', { wat, moment: toonMoment(tot, tz, opmaaktaal()) });
 }
 
 function bevestigTekst(voorraad: number) {
@@ -150,11 +158,11 @@ function Aanbod({
 
   return (
     <View style={[styles.blok, styles.aanbod, { borderColor: theme.roles.brand }]}>
-      <Body>{aanbodTekst(aanbod.reeks, voorraad)}</Body>
+      <Body>{aanbodTekst(aanbod.reeks)}</Body>
       <Caption>{t('weekpas.achteraf_twee_routes')}</Caption>
       {/* ⚠️ De termijn noemt de weekpas (QS8-850): alleen die zit aan het venster vast. Een adempauze achteraf kan tot
              het einde van de lopende week (0330), en die termijn gold er onder beide knoppen voor. */}
-      <Caption>{t('weekpas.achteraf_tot', { moment: toonMoment(aanbod.tot, aanbod.tz, opmaaktaal()) })}</Caption>
+      <Caption>{weekpasRegel(voorraad, aanbod.tot, aanbod.tz)}</Caption>
       <View style={styles.knoppen}>
         <Button variant="secundair" onPress={aanbod.onOpenDoel}>
           {t('weekpas.achteraf_adempauze_knop')}
