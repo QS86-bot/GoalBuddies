@@ -9,3 +9,12 @@ Gemaakt op 07-12-2026. "Vóór" is tak `quintenstrijdonk/qs8-848-eerst-een-weekp
 | `na-vol-*.png` | voorraad 2 van 2: "De weekpas voor die week komt niet terug: je hebt er al het maximum." |
 
 Gerenderd met het echte doelscherm via react-native-web, op de manier van `tests/browser/bundel.ts`. Alleen de netwerkgrens is nagemaakt: `week_pass_events` geeft een `spent`-rij en `weekpas_standen` de voorraad. De harnas is niet gecommit. Wat de afdrukken tonen, staat onder test in `tests/render/adempauze-achteraf.test.ts`; wat de database doet in `tests/rls/weekpas-teruggave.test.ts`.
+
+## Naadreview, 08-12-2026
+
+| bestand | toestand |
+|---|---|
+| `formulier-voor-*.png` | `d0243d70`: "De weekpas die je voor die week inzette, krijg je terug." |
+| `formulier-na-*.png` | "De weekpas die voor die week gebruikt is, krijg je terug." (meestal zette de rollover hem zelf in) |
+| `bevestiging-voor-*.png` | `884489a6` (#879): de bevestiging van de weekpas met "Kies je liever een adempauze, doe dat dan eerst." |
+| `bevestiging-na-*.png` | zonder die zin: sinds 0349 geeft een adempauze ná de pas die pas terug. |
