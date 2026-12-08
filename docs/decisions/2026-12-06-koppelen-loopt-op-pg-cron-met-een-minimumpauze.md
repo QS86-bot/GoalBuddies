@@ -91,3 +91,34 @@ Het is vastgelegd als register `ZONDER_HERKANSING` met een reden. De naadtoets l
 
 - Als `vorm_buddygroepen()` gaat wachten op meer dan drie mensen. Dan heeft de pauze geen reden meer, en mag de termijn terug naar 300 s.
 - Als het cron-geheim ooit een job opent die gegevens teruggeeft. Dan is "smal" niet meer waar.
+
+## 7. `tijd_op` blijft zichtbaar — QS8-865 (08-12-2026)
+
+**Wat er mis was.** Sinds #880 (QS8-854/862) stopt `vorm_buddygroepen()` op een tijdsbudget en zegt dan `tijd_op: true`. `koppelen` gooide die sleutel weg. Staan er vooraan meer onvormbare bakken dan in het budget passen, dan zei elke run `ok: true, gevormd: 0`, en verhongerden de bakken erachter zonder dat iemand het zag (security-review van #880).
+
+**Wat er nu gebeurt.** Bij `tijd_op` antwoordt `koppelen` met `tijd_op: true` en `volledig: false`. Er gaat een melding `koppelen_tijd_op` uit met alleen tellingen, en het uur blijft open, zoals na een afgekapte rollover. `koppelen.yml` wordt rood op `volledig:false`, net als `rollover.yml`.
+
+**Geen migratie, en waarom dat genoeg is.** `oogst_uurjob_antwoorden()` (0345) telt een antwoord met `"volledig":false` al als mislukt. De hartslag ziet `tijd_op` dus zonder eigen kolom. `uurjobs:controle` noemt het als verdachte (`TIJD_OP_HINT`) zodra koppelen rood is met mislukte runs.
+
+**De drempel is die van elke `pg_cron`-job:**
+- rood bij minder dan 20 geslaagde runs per 24 uur, dus bij meer dan vier keer `tijd_op` op een dag;
+- rood als de laatste geslaagde run meer dan 3 uur oud is, dus bij drie keer op rij.
+
+Een enkele trage run is geen verhongering: wat bleef liggen, komt het volgende uur aan bod. Verhongering is juist het beeld waarin élke run stopt, en dat is binnen drie uur rood. Een lagere drempel maakt een toevallige piek rood. Een eigen teller vraagt een migratie voor een signaal dat de hartslag al draagt.
+
+**De naad staat onder test.** `tests/beloftes/koppelen-tijd-op-blijft-zichtbaar.test.ts` draait de échte handler en legt het antwoord naast het patroon uit de **laatste** definitie van de oogst in de migraties. Zeven grendels zijn met de hand gebroken, en elke keer werd de bedoelde toets rood.
+
+**De bakquery, los gemeten** (het tweede punt van de reviewer). 📏 De bakquery uit `vorm_buddygroepen()` van #880 is lokaal gedraaid: Postgres 16.15, 4 cores, het schema van de tak van #880, en elke gebruiker in 0 tot 4 groepen.
+
+| wachtend | lidmaatschappen | tijd |
+| --- | --- | --- |
+| 5.000 | ~10.000 | 44–48 ms |
+| 20.000 | ~40.000 | 180–210 ms |
+| 45.000 | ~50.000 | ~720 ms (een vuile meting, met rijen van een eerdere ronde erbij) |
+
+De query loopt vóór de eerste budgettoets, maar haalt de 8 s van PostgREST (QS8-862) bij deze groottes bij lange na niet.
+
+**Aanname:** de gratis tier is trager dan deze machine. Hoeveel trager is niet gemeten. Zelfs een factor tien laat 20.000 wachtenden onder de 2 s. **Wordt zwaarder als:** de wachtrij boven ~50.000 rijen komt, of `group_members` per gebruiker veel groter wordt.
+
+**Volgorde.** Deze versie van `koppelen` bewaakt alleen iets als #880 er ook staat (security-review QS8-865, L1). Zonder #880 ontbreekt de sleutel en telt elke run als volledig. Dat geeft geen vals rood, maar ook geen bewaking.
+
