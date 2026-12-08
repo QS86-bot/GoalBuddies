@@ -352,6 +352,46 @@ describe('na de milestone-review (QS8-850)', () => {
     expect(scherm.tekst()).toContain(t('weekpas.achteraf_niet_gemist'));
   });
 
+  it.each([
+    ['geen_weekpas', 'weekpas.achteraf_geen_weekpas', true],
+    ['niet_gemist', 'weekpas.achteraf_niet_gemist', false],
+  ] as const)(
+    'weigering %s: de adempauzeknop staat er alleen als de melding hem belooft, ook na de herlading',
+    async (reden, sleutel, metKnop) => {
+      mocks.rpc.mockResolvedValue({ data: { ok: false, reason: reden }, error: null });
+      const { StandBlok } = await import('@/schermen/vandaag/StandBlok');
+      const stand = { vensters: VENSTERS as ReadonlyMap<string, { cycleStart: string; tot: string }> };
+      const naarAdempauze = vi.fn();
+      const scherm = await renderScherm(() =>
+        createElement(StandBlok, {
+          standen: new Map([['g-1', doelStand('g-1')]]),
+          titels: TITELS,
+          afgeslotenCyclus: '2026-11-30',
+          loading: false,
+          vensters: stand.vensters,
+          tz: 'Europe/Amsterdam',
+          onKlaar: () => {
+            stand.vensters = new Map();
+          },
+          onAdempauzeAchteraf: naarAdempauze,
+        }),
+      );
+
+      await scherm.klik(t('weekpas.achteraf_knop'));
+      await scherm.klik(t('weekpas.achteraf_bevestig_knop'));
+      const knopMeteen = scherm.knoppen().includes(t('weekpas.achteraf_adempauze_knop'));
+      await scherm.herrender();
+
+      expect(scherm.tekst()).toContain(t(sleutel));
+      expect(knopMeteen).toBe(metKnop);
+      expect(scherm.knoppen().includes(t('weekpas.achteraf_adempauze_knop'))).toBe(metKnop);
+      if (metKnop) {
+        await scherm.klik(t('weekpas.achteraf_adempauze_knop'));
+        expect(naarAdempauze).toHaveBeenCalledWith('g-1', '2026-11-30');
+      }
+    },
+  );
+
   it('een terugkeer naar het tabblad laadt opnieuw, de eerste focus niet', async () => {
     focus.aan = true;
     const { useHerlaadBijTerugkeer } = await import('@/schermen/vandaag/herlaad-bij-terugkeer');

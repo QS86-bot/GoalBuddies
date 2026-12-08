@@ -12,6 +12,7 @@ import {
   weekpasAanbod,
   weekpasUitleg,
   type WeekpasAanbod,
+  type WeekpasWeigering,
 } from '@/shared/ui';
 
 import { styles } from './stijlen';
@@ -78,9 +79,9 @@ export function StandBlok({
  *    zet `VandaagStandBlok` een nieuwe `key` (zie `useVandaag`).
  */
 function useWeigeringen() {
-  const [lijst, setLijst] = useState<ReadonlyMap<string, string>>(new Map());
+  const [lijst, setLijst] = useState<ReadonlyMap<string, WeekpasWeigering>>(new Map());
   const zet = useCallback(
-    (goalId: string, tekst: string) => setLijst((oud) => new Map(oud).set(goalId, tekst)),
+    (goalId: string, weigering: WeekpasWeigering) => setLijst((oud) => new Map(oud).set(goalId, weigering)),
     [],
   );
   return { lijst, zet };
@@ -101,8 +102,8 @@ interface AanbodHulp {
 
 /** Wat `StandKaarten` er voor de weigeringen bij krijgt (QS8-850). */
 interface Weigeringen {
-  readonly weigeringen: ReadonlyMap<string, string>;
-  readonly onWeigering: (goalId: string, tekst: string) => void;
+  readonly weigeringen: ReadonlyMap<string, WeekpasWeigering>;
+  readonly onWeigering: (goalId: string, weigering: WeekpasWeigering) => void;
 }
 
 /**
@@ -115,6 +116,8 @@ function aanbodVoor(stand: DoelStand, hulp: AanbodHulp & Weigeringen): WeekpasAa
   const venster = weekpasAanbod(stand.weekpas, hulp.vensters.get(stand.goalId), stand.huidigeReeks);
   if (venster === null || hulp.tz === null) return null;
 
+  const adempauze = () => hulp.onAdempauzeAchteraf(stand.goalId, venster.cycleStart);
+
   return {
     tot: venster.tot,
     tz: hulp.tz,
@@ -122,11 +125,16 @@ function aanbodVoor(stand: DoelStand, hulp: AanbodHulp & Weigeringen): WeekpasAa
     zetIn: async () => {
       const uitkomst = await zetWeekpasAchterafIn(stand.goalId, venster.cycleStart);
       if (uitkomst.ok) return null;
-      if (uitkomst.definitief) hulp.onWeigering(stand.goalId, uitkomst.melding);
-      return { tekst: uitkomst.melding, definitief: uitkomst.definitief };
+      if (uitkomst.definitief) {
+        hulp.onWeigering(stand.goalId, {
+          tekst: uitkomst.melding,
+          onAdempauze: uitkomst.adempauzeKan ? adempauze : null,
+        });
+      }
+      return { tekst: uitkomst.melding, definitief: uitkomst.definitief, adempauzeKan: uitkomst.adempauzeKan };
     },
     onKlaar: hulp.onKlaar,
-    onOpenDoel: () => hulp.onAdempauzeAchteraf(stand.goalId, venster.cycleStart),
+    onOpenDoel: adempauze,
   };
 }
 

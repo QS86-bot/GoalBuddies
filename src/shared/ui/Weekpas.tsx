@@ -7,7 +7,7 @@ import { radius, useTheme } from '../theme';
 
 import { weekpasLabel, weekpasVoortgang } from './metrics';
 import { Body, Caption, Subheading } from './Text';
-import { WeekpasAchteraf, type WeekpasAanbod } from './WeekpasAchteraf';
+import { Weigering, WeekpasAchteraf, type WeekpasAanbod, type WeekpasWeigering } from './WeekpasAchteraf';
 
 /**
  * De weekpasteller — QS8-81. De vertaling van Habit Huddle's streak freezes.
@@ -52,7 +52,7 @@ interface Props {
    * De definitieve weigering van een eerdere inzet — QS8-850. Na die weigering laadt het scherm opnieuw, en dan is er
    * geen aanbod meer: zonder deze prop verdween de melding met het aanbod. Het scherm houdt hem vast.
    */
-  readonly weigering?: string | null;
+  readonly weigering?: WeekpasWeigering | null;
 }
 
 /**
@@ -120,7 +120,7 @@ export function Weekpas({ stand, reddeVorigeWeek = false, aanbod = null, weigeri
       {aanbod !== null ? (
         <WeekpasAchteraf aanbod={aanbod} voorraad={stand.voorraad} />
       ) : weigering !== null ? (
-        <Caption>{weigering}</Caption>
+        <Weigering weigering={weigering} />
       ) : null}
 
       <Caption>{weekpasVoortgang(stand)}</Caption>
