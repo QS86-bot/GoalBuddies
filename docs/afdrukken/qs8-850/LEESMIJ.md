@@ -19,3 +19,11 @@ Gerenderd met de echte `StandBlok` via react-native-web, op de manier van `tests
 | `weigering-na-*.png` | dezelfde weigering, nu mét de knop *Adempauze achteraf instellen* naar de gemiste week. |
 
 De stand toont 1 weekpas: zo ziet het eruit als het scherm een pas toonde die er in de database al niet meer was, het geval waarin `geen_weekpas` voorkomt.
+
+## Kopzin, besluit Quinten 08-12-2026 (tekstvoorstel)
+
+| bestand | toestand |
+|---|---|
+| `kopzin-voor-*.png` | "Je hebt nog 2 weekpassen. Zet je er een in, dan loopt je reeks van 5 weken gewoon door." De adempauze staat alleen in de kleine regel. |
+| `kopzin-na-*.png` | "Met een adempauze achteraf of een weekpas blijft je reeks van 5 weken staan." De voorraad staat nu in de regel van de weekpas: "Je hebt nog 2 weekpassen. Een weekpas inzetten kan nog tot …" |
+| `kopzin-na-en-*.png` | hetzelfde in het Engels: "A breather or a week pass keeps your 5-week streak intact." |
