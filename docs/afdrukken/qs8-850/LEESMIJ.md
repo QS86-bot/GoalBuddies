@@ -10,3 +10,12 @@ Gemaakt op 07-12-2026. "Vóór" is tak `quintenstrijdonk/qs8-849-adempauze-achte
 | `na-weigering-*.png` | hetzelfde: de melding "Die week telt al, …" blijft staan. |
 
 Gerenderd met de echte `StandBlok` via react-native-web, op de manier van `tests/browser/bundel.ts`. Alleen de netwerkgrens is nagemaakt; de herlading is nagebootst doordat `onKlaar` het venster weghaalt, zoals `open_weekpasvensters()` dan doet. De harnas zelf is niet gecommit. Wat de afdrukken tonen, staat onder test in `tests/render/weekpas-achteraf.test.ts`.
+
+## Naadreview, 08-12-2026
+
+| bestand | toestand |
+|---|---|
+| `weigering-voor-*.png` | `69e97945`: na *Weekpas inzetten* → *Inzetten* met de weigering `geen_weekpas` en de herlading: "Een adempauze achteraf kan nog wel.", zonder knop. |
+| `weigering-na-*.png` | dezelfde weigering, nu mét de knop *Adempauze achteraf instellen* naar de gemiste week. |
+
+De stand toont 1 weekpas: zo ziet het eruit als het scherm een pas toonde die er in de database al niet meer was, het geval waarin `geen_weekpas` voorkomt.
