@@ -18,6 +18,7 @@ import {
   ZONDER_HERKANSING,
   beoordeelHartslag,
   ROTATIEHINT,
+  TIJD_OP_HINT,
   haalHartslag,
   hartslagVerplicht,
   reservejobsUit,
@@ -984,5 +985,55 @@ describe('beoordeelHartslag — de rotatiehint, QS8-855', () => {
     const h = beoordeelHartslag([hartslagRij('notificaties', 24, 0.5), hartslagRij('rollover', 15, 0.5, { mislukt: 5 })], NU);
     expect(h.rood).toBe(true);
     expect(h.regels).not.toContain(ROTATIEHINT);
+  });
+});
+
+describe('TIJD_OP_HINT — QS8-865', () => {
+  const NU_ = Date.parse('2026-12-08T12:00:00Z');
+  const rij = (job: string, geslaagd: number, laatsteUur: number, mislukt: number) => ({
+    job,
+    aangevraagd: geslaagd + mislukt,
+    geslaagd,
+    mislukt,
+    open: 0,
+    laatste_geslaagd: new Date(NU_ - laatsteUur * 3_600_000).toISOString(),
+    herkansingen: 0,
+  });
+  const gezond = (job: string) => rij(job, 24, 0.5, 0);
+
+  it('noemt tijd_op als koppelen rood is op te weinig geslaagde runs', () => {
+    const h = beoordeelHartslag(
+      [rij('koppelen', 19, 0.5, 5), gezond('notificaties'), gezond('rollover')],
+      NU_,
+    );
+    expect(h.rood).toBe(true);
+    expect(h.regels.indexOf(TIJD_OP_HINT)).toBe(h.regels.findIndex((r) => r.startsWith('✗ pg_cron/koppelen')) + 1);
+  });
+
+  it('is rood en noemt tijd_op na drie mislukte runs op rij, ook met genoeg geslaagde in 24 u', () => {
+    const h = beoordeelHartslag(
+      [rij('koppelen', 21, 3.1, 3), gezond('notificaties'), gezond('rollover')],
+      NU_,
+    );
+    expect(h.rood).toBe(true);
+    expect(h.regels).toContain(TIJD_OP_HINT);
+  });
+
+  it('laat vier keer tijd_op op een dag groen, zonder hint', () => {
+    const h = beoordeelHartslag(
+      [rij('koppelen', 20, 0.5, 4), gezond('notificaties'), gezond('rollover')],
+      NU_,
+    );
+    expect(h.rood).toBe(false);
+    expect(h.regels).not.toContain(TIJD_OP_HINT);
+  });
+
+  it('noemt tijd_op nooit bij een andere job', () => {
+    const h = beoordeelHartslag(
+      [gezond('koppelen'), gezond('notificaties'), rij('rollover', 10, 0.5, 14)],
+      NU_,
+    );
+    expect(h.rood).toBe(true);
+    expect(h.regels).not.toContain(TIJD_OP_HINT);
   });
 });
