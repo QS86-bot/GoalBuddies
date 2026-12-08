@@ -234,7 +234,11 @@ export function VandaagStandBlok({
       vensters={v.vensters}
       tz={v.klok?.tz ?? null}
       onKlaar={v.herlaad}
-      onAdempauzeAchteraf={onAdempauzeAchteraf}
+      // ⚠️ Het vertrek via het aanbod markeren, zodat Vandaag bij terugkomst herlaadt (besluit Quinten 08-12-2026).
+      onAdempauzeAchteraf={(goalId, week) => {
+        v.markeerVertrek();
+        onAdempauzeAchteraf(goalId, week);
+      }}
     />
   );
 }
