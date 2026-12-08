@@ -39,11 +39,40 @@ export interface WeekpasAanbod {
    * `null` bij succes, anders de melding. `definitief` is een oordeel van de database over die week: opnieuw proberen
    * helpt niet, dus het aanbod verdwijnt. Anders (netwerk, niet ingelogd) blijft de bevestiging staan.
    */
-  readonly zetIn: () => Promise<{ readonly tekst: string; readonly definitief: boolean } | null>;
+  readonly zetIn: () => Promise<{
+    readonly tekst: string;
+    readonly definitief: boolean;
+    /** Belooft de melding dat een adempauze nog kan? Dan staat de knop erbij. */
+    readonly adempauzeKan?: boolean;
+  } | null>;
   /** Na een geslaagde inzet of een definitieve weigering: het scherm laadt opnieuw. */
   readonly onKlaar: () => void;
   /** Naar het adempauzeformulier van het doel, ingevuld voor de gemiste week (QS8-849). */
   readonly onOpenDoel: () => void;
+}
+
+/**
+ * Een definitieve weigering, met de adempauzeknop als de melding belooft dat een adempauze nog kan — QS8-850,
+ * naadreview 08-12-2026. Gedeeld door het aanbod (meteen na de weigering) en `Weekpas` (na de herlading).
+ */
+export interface WeekpasWeigering {
+  readonly tekst: string;
+  readonly onAdempauze: (() => void) | null;
+}
+
+export function Weigering({ weigering }: { readonly weigering: WeekpasWeigering }) {
+  return (
+    <View style={styles.blok}>
+      <Caption>{weigering.tekst}</Caption>
+      {weigering.onAdempauze === null ? null : (
+        <View style={styles.knoppen}>
+          <Button variant="secundair" onPress={weigering.onAdempauze}>
+            {t('weekpas.achteraf_adempauze_knop')}
+          </Button>
+        </View>
+      )}
+    </View>
+  );
 }
 
 interface Props {
@@ -84,7 +113,7 @@ function useInzetten(aanbod: WeekpasAanbod) {
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<string | null>(null);
   const [ingezet, setIngezet] = useState(false);
-  const [geweigerd, setGeweigerd] = useState<string | null>(null);
+  const [geweigerd, setGeweigerd] = useState<WeekpasWeigering | null>(null);
 
   async function zetIn() {
     setBezig(true);
@@ -94,7 +123,7 @@ function useInzetten(aanbod: WeekpasAanbod) {
       if (melding === null) {
         setIngezet(true);
       } else if (melding.definitief) {
-        setGeweigerd(melding.tekst);
+        setGeweigerd({ tekst: melding.tekst, onAdempauze: melding.adempauzeKan ? aanbod.onOpenDoel : null });
       } else {
         setFout(melding.tekst);
         return;
@@ -145,7 +174,7 @@ export function WeekpasAchteraf({ aanbod, voorraad }: Props) {
   const inzetten = useInzetten(aanbod);
 
   if (inzetten.ingezet) return null;
-  if (inzetten.geweigerd !== null) return <Caption>{inzetten.geweigerd}</Caption>;
+  if (inzetten.geweigerd !== null) return <Weigering weigering={inzetten.geweigerd} />;
   // Een venster dat al voorbij is, is geen aanbod meer; de database zou `buiten_venster` zeggen.
   if (ouderDan(0, aanbod.tot)) return null;
 
