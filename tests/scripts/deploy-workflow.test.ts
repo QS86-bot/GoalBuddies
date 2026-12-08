@@ -358,7 +358,7 @@ describe('de rem — QS8-840', () => {
     const SCRIPT = join(__dirname, '../../scripts/deploy-workflow.mjs');
     const draai = (env: Record<string, string>) =>
       spawnSync(process.execPath, [SCRIPT, 'rem'], {
-        env: { PATH: process.env.PATH ?? '', ...env } as NodeJS.ProcessEnv,
+        env: { PATH: process.env.PATH ?? '', NODE_ENV: 'test', ...env },
         encoding: 'utf8',
         timeout: 20_000,
       });
