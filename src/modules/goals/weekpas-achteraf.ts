@@ -93,7 +93,13 @@ const DEFINITIEF = new Set([
 /** `definitief`: opnieuw proberen helpt niet; het aanbod verdwijnt en de tekst staat er neutraal. */
 export type AchterafUitkomst =
   | { readonly ok: true }
-  | { readonly ok: false; readonly melding: string; readonly definitief: boolean };
+  | {
+      readonly ok: false;
+      readonly melding: string;
+      readonly definitief: boolean;
+      /** Zegt de melding dat een adempauze achteraf nog kan? Dan hoort de knop erbij (naadreview 08-12-2026). */
+      readonly adempauzeKan: boolean;
+    };
 
 /**
  * Zet een weekpas in op een gemiste week binnen het venster.
@@ -110,7 +116,7 @@ export async function zetWeekpasAchterafIn(goalId: string, cycleStart: string): 
 
   if (error) {
     reportError(error, 'weekpas.achteraf', { goal_id: goalId, sqlstate: error.code });
-    return { ok: false, melding: t('weekpas.achteraf_mislukt'), definitief: false };
+    return { ok: false, melding: t('weekpas.achteraf_mislukt'), definitief: false, adempauzeKan: false };
   }
 
   const uitkomst = (data ?? {}) as { ok?: boolean; reason?: string };
@@ -121,6 +127,9 @@ export async function zetWeekpasAchterafIn(goalId: string, cycleStart: string): 
     ok: false,
     melding: weekpasAchterafMeldingen()[reden] ?? t('weekpas.achteraf_mislukt'),
     definitief: DEFINITIEF.has(reden),
+    // ⚠️ Alleen `geen_weekpas` zegt "Een adempauze achteraf kan nog wel." Een melding die dat belooft zonder knop
+    //    stuurde de gebruiker naar Doelen om zelf een datum te typen.
+    adempauzeKan: reden === 'geen_weekpas',
   };
 }
 

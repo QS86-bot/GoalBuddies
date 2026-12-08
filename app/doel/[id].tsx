@@ -246,7 +246,17 @@ export default function DoelDetail() {
     klok,
     userId,
     voorWeek: adempauzeWeek,
-    onKlaar: herlaad,
+    // ⚠️ Na een gelukte planning de week uit de route halen (naadreview 08-12-2026). Anders opent verversen of
+    //    terugbladeren het formulier opnieuw, ingevuld op een week die al gepauzeerd is (`overlapt`). Het blok
+    //    verhuist dan naar zijn gewone plek; er gaat geen state verloren, want een pauze in het verleden krijgt geen
+    //    groepsbericht (`berichtMagBij`).
+    onKlaar:
+      adempauzeWeek === null
+        ? herlaad
+        : () => {
+            router.setParams({ [ADEMPAUZE_PARAM]: undefined });
+            herlaad();
+          },
     gedeeld: doelGroepen.length > 0,
     berichtGroepen: userId ? berichtGroepen(doelGroepen, groepen) : [],
   };
@@ -311,7 +321,7 @@ export default function DoelDetail() {
             </Card>
 
             {/* Aangekomen via het weekpasaanbod (QS8-849): het formulier eerst, zodat je niet hoeft te zoeken. */}
-            {adempauzeWeek === null ? null : <Adempauzes doel={d} {...adempauze} />}
+            {adempauzeWeek === null ? null : <Adempauzes key="adempauze-boven" doel={d} {...adempauze} />}
 
             <GedeeldMet
               goalId={d.id}
@@ -368,7 +378,7 @@ export default function DoelDetail() {
 
             <WeekdoelToevoegen doel={d} klok={klok} onKlaar={herlaad} />
 
-            {adempauzeWeek === null ? <Adempauzes doel={d} {...adempauze} /> : null}
+            {adempauzeWeek === null ? <Adempauzes key="adempauze-onder" doel={d} {...adempauze} /> : null}
 
             {userId ? <Afronden doel={d} userId={userId} onKlaar={herlaad} /> : null}
 
