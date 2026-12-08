@@ -314,6 +314,11 @@ describe('de sha-stap tegen een echte git-repo', () => {
  *   R4 de regel `rem === -1` weggehaald                               -> rood: 'de rem-stap weg'
  *   R5 de regel `echte.some((i) => i < rem)` weggehaald               -> rood: 'de rem ná de echte deploy'
  *   R6 de `if:`-toets op de rem weggehaald                             -> rood: 'de rem achter een if:'
+ *   R7 de `continue-on-error`-toets weggehaald                         -> rood: beide continue-on-error-gevallen
+ *   R8 de run-regel weer los (`\bnode … rem\b`)                        -> rood: '|| true …', 'echo voor de rem'
+ *   R9 de job-toets weggehaald                                         -> rood: 'de rem in de poort-job'
+ *   R10 de env-toets weggehaald                                        -> rood: 'MODUS hard op droog', 'een vaste sleutel',
+ *                                                                       'de bevestiging vult zichzelf'
  */
 describe('de rem — QS8-840', () => {
   const SHA = 'a'.repeat(7) + 'b'.repeat(33);
@@ -353,7 +358,7 @@ describe('de rem — QS8-840', () => {
     const SCRIPT = join(__dirname, '../../scripts/deploy-workflow.mjs');
     const draai = (env: Record<string, string>) =>
       spawnSync(process.execPath, [SCRIPT, 'rem'], {
-        env: { PATH: process.env.PATH ?? '', ...env },
+        env: { PATH: process.env.PATH ?? '', ...env } as NodeJS.ProcessEnv,
         encoding: 'utf8',
         timeout: 20_000,
       });
@@ -370,6 +375,25 @@ describe('de rem — QS8-840', () => {
     ['de rem achter een if:', /- name: Rem \(bevestigde sha en deploysleutel\)\n/, "- name: Rem (bevestigde sha en deploysleutel)\n        if: inputs.modus == 'droog'\n", /achter een `if:`/],
   ])('%s', (_naam, van, naar, verwacht) => {
     expect(bezwaren(muteer(ECHT, van, naar)).join('\n')).toMatch(verwacht);
+  });
+
+  // ⚠️ De vormen waarmee de security-review van QS8-840 (punt 4) de eerste versie van deze toets groen hield.
+  it.each([
+    ['continue-on-error op de rem', /- name: Rem \(bevestigde sha en deploysleutel\)\n/, '- name: Rem (bevestigde sha en deploysleutel)\n        continue-on-error: true\n', /continue-on-error/],
+    ['continue-on-error op de job', /    environment: productie\n/, '    environment: productie\n    continue-on-error: true\n', /continue-on-error/],
+    ['|| true achter de rem', /run: node scripts\/deploy-workflow\.mjs rem\n/, 'run: node scripts/deploy-workflow.mjs rem || true\n', /niet exact/],
+    ['echo voor de rem', /run: node scripts\/deploy-workflow\.mjs rem\n/, 'run: echo node scripts/deploy-workflow.mjs rem\n', /niet exact/],
+    ['MODUS hard op droog', /MODUS: \$\{\{ inputs\.modus \}\}\n          BEVESTIGING/, 'MODUS: droog\n          BEVESTIGING', /eigen bron/],
+    ['een vaste sleutel', /DEPLOY_SLEUTEL: \$\{\{ secrets\.DEPLOY_SLEUTEL \}\}/, 'DEPLOY_SLEUTEL: vast', /eigen bron/],
+    ['de bevestiging vult zichzelf', /BEVESTIGING: \$\{\{ inputs\.bevestig \}\}/, 'BEVESTIGING: ${{ needs.poort.outputs.sha }}', /eigen bron/],
+    ['de rem in de poort-job', /(\n      - name: Welke commit, en staat hij op main)/, '\n      - name: Rem elders\n        run: node scripts/deploy-workflow.mjs rem$1', /niet in de job `deploy`/],
+  ])('%s', (_naam, van, naar, verwacht) => {
+    const gemuteerd = muteer(ECHT, van, naar);
+    // De verplaatsing naar de poort-job laat de echte rem staan; die gaat eruit, anders vindt de toets die.
+    const yml = _naam === 'de rem in de poort-job'
+      ? muteer(gemuteerd, /\n        run: node scripts\/deploy-workflow\.mjs rem\n\n      - name: Afhankelijkheden/, '\n        run: echo weg\n\n      - name: Afhankelijkheden')
+      : gemuteerd;
+    expect(bezwaren(yml).join('\n')).toMatch(verwacht);
   });
 
   it('de rem ná de echte deploy', () => {

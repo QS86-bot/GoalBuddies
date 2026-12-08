@@ -152,15 +152,15 @@ jobs:
           node-version: '22'
           cache: npm
 
-      - name: Afhankelijkheden installeren
-        run: npm ci
-
       # ⚠️⚠️ **De rem van QS8-840 (optie D), zonder `if:`.** Bij modus echt moet
       #    `bevestig` de sha zijn die live gaat, én moet het secret DEPLOY_SLEUTEL in
       #    de omgeving `productie` staan. Quinten zet dat secret per deploy en wist
       #    het daarna. Bij droog laat hij alles door. De reviewer-regel van de
       #    omgeving telt hier niet op: in een privé-repo zonder betaald plan is hij
       #    er mogelijk niet (zie docs/DEPLOY.md).
+      #    ⚠️ Vóór `npm ci` (security-review QS8-840, punt 5): de rem gebruikt
+      #    alleen ingebouwde Node-modules, en een dependency die bij installatie
+      #    het script herschrijft komt dan te laat.
       - name: Rem (bevestigde sha en deploysleutel)
         env:
           MODUS: ${{ inputs.modus }}
@@ -168,6 +168,9 @@ jobs:
           SHA: ${{ needs.poort.outputs.sha }}
           DEPLOY_SLEUTEL: ${{ secrets.DEPLOY_SLEUTEL }}
         run: node scripts/deploy-workflow.mjs rem
+
+      - name: Afhankelijkheden installeren
+        run: npm ci
 
       # Vóór het bouwen, zodat een echte deploy niet eerst minuten bouwt om dan
       # op een ontbrekende naam te stoppen. Alleen namen, nooit waarden: `-n`

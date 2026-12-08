@@ -55,7 +55,30 @@ grens 1), B, C en D ligt bij Quinten; dit is een draft tot hij kiest.
   run een bevestiging laten vragen. De eis staat in `beoordeelRem()`, en die
   weigert bij *echt* zonder bevestiging.
 
-**Wat het niet is.** Een rem tegen wie de workflow op `main` kan wijzigen: die kan
-de stap weghalen. Daartegen staan de branchbescherming en de review van een PR, en
-`bezwaren()` maakt het weghalen in elk geval rood in CI. Wie schrijfrechten heeft én
-het secret kan zetten, kan deployen; dat is dezelfde grens als vandaag.
+**Wat het niet is** (security-review QS8-840, 08-12-2026; oordeel: blokkerend tot
+Quinten beslist):
+
+- **Geen rem tegen wie de workflow op `main` kan wijzigen.** `bezwaren()` maakt het
+  weghalen, verplaatsen of uitschakelen van de stap rood in CI, maar een reviewer die
+  dat leest is er in de solo-fase niet, en branchbescherming op een privé-repo is
+  volgens de documentatie ook betaald (aanname, niet gemeten).
+- **Geen rem tegen een re-run van een oude echte run.** Die draait de YAML van toen,
+  tot 30 dagen terug. 📏 Op 08-12 was de enige run droog; een echte run vóór het
+  landen moet verwijderd worden.
+- **B is een rem tegen vergissingen.** De sha is openbaar voor wie kan lezen. Alleen C
+  houdt een ander tegen, en alleen buiten het venster waarin de sleutel staat.
+- **De rem leunt op de omgeving `productie`.** Zijn omgevingsgeheimen en *deployment
+  branches* in een gratis privé-repo ook weg (aanname uit de documentatie zoals
+  bekend; docs.github.com was vanuit de sessie niet bereikbaar), dan kan iemand met
+  schrijfrechten op een andere branch een workflow zonder rem draaien en de secrets
+  lezen. Daartegen helpt alleen **geen andere schrijvers** of optie A.
+
+**Wat dit betekent voor de keuze.** D is zinvol als de omgeving na het privé zetten
+blijft werken (dan vervangt C de reviewer), of als Quinten de enige schrijver is en
+blijft (dan is D een rem tegen vergissingen, en dat is wat er overblijft). In het
+andere geval is A de enige rem die de secrets afschermt. Meet eerst; de meting staat
+in `docs/DEPLOY.md`.
+
+Verwerkt uit dezelfde review: de rem staat vóór `npm ci` (een dependency kan het
+script niet meer herschrijven), en `bezwaren()` keurt `continue-on-error`, `|| true`,
+`echo node …`, een andere job en een afwijkende bron voor de vier `env:`-regels af.

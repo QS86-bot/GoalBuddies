@@ -1114,13 +1114,41 @@ kloppen:
    vlak voor de deploy en **verwijder hem na afloop**. Zolang hij er niet staat, doet
    de workflow alleen droog werk.
 
-De stap *Rem (bevestigde sha en deploysleutel)* staat vóór de controle op de andere
-secrets en vóór elke echte deploy, zonder `if:`, en laat een droge run altijd door.
+De stap *Rem (bevestigde sha en deploysleutel)* staat vóór `npm ci`, vóór de controle
+op de andere secrets en vóór elke echte deploy, zonder `if:`, en laat een droge run
+altijd door.
 De beslissing staat in `beoordeelRem()` in `scripts/deploy-workflow.mjs`; de toets
 noemt de sleutel bij naam en schrijft nooit een waarde.
 `tests/scripts/deploy-workflow.test.ts` ijkt beide kanten: de beslissing (ook als
 echte aanroep van het script, zonder rem exitcode 1 en met rem 0) en de plek in de
-workflow (de stap weg, achter een `if:`, of ná de deploy is een bezwaar).
+workflow (de stap weg, achter een `if:`, ná de deploy, in een andere job, met
+`continue-on-error`, `|| true`, of met een andere bron voor een van zijn vier
+`env:`-regels is een bezwaar).
+
+⚠️⚠️ **Wat deze rem níét doet** (security-review QS8-840, 08-12-2026):
+
+- **B houdt geen kwaadwillende tegen, alleen een vergissing.** De sha staat in het
+  log en op `main`, en *Re-run failed jobs* hergebruikt de invoer. Alleen C, de
+  sleutel, remt een ander, en alleen buiten het venster waarin hij gezet is. Houd dat
+  venster kort, en kijk in de lijst met runs wie er in dat venster iets gestart heeft.
+- **Een re-run draait de YAML van de oorspronkelijke run**, tot 30 dagen terug. Een
+  echte run van vóór deze rem kan dus zonder sleutel opnieuw gestart worden. 📏
+  Gemeten op 08-12-2026: er is één run van *Deploy web* (07-12), en die was droog;
+  een re-run daarvan blijft droog. **Komt er vóór het landen van deze rem nog een
+  echte run, verwijder die run dan** (*Actions* → de run → *Delete workflow run*).
+- **De rem leunt op de omgeving `productie`.** Omgevingsgeheimen en *Deployment
+  branches* beperken `DEPLOY_SLEUTEL` en de andere secrets tot `main`. ⚠️ **Aanname,
+  niet gemeten:** volgens de GitHub-documentatie zoals bekend zijn omgevingen,
+  omgevingsgeheimen en *deployment branches* in een privé-repo **óók** alleen er met
+  een betaald plan, net als *required reviewers*. Is dat zo, dan kan iemand met
+  schrijfrechten op een eigen branch een workflow zonder rem draaien die de secrets
+  leest; daartegen helpt deze rem niets. De grens is dan: **geen andere schrijvers
+  op de repo**, of optie A (betaald plan). De documentatie was vanuit de cloudsessie
+  niet te lezen (docs.github.com niet bereikbaar).
+- **Zet `DEPLOY_SLEUTEL` nooit als repository-secret.** Een repository-secret geldt
+  voor elke workflow op elke branch, en dan is C permanent los zonder dat iets het
+  meldt. Controleer bij het wissen: `gh secret list` (repo-niveau) mag hem niet tonen,
+  en `gh secret list --env productie` niet meer na afloop.
 
 **Meten na het privé zetten (QS8-126).** Of de reviewer-regel dan nog aan staat:
 
@@ -1130,7 +1158,10 @@ gh api repos/QS86-bot/GoalBuddies/environments/productie \
 ```
 
 Staat er een regel met `"type": "required_reviewers"` en jouw login, dan staat hij
-er nog. Of hij ook **blokkeert**, zie je pas bij een run: een droge run hoort dan te
+er nog. Meet in dezelfde ronde of de omgeving zelf, haar secrets en de *Deployment
+branches* (`main`) er nog zijn: `gh secret list --env productie` en, in de browser,
+*Settings* → *Environments* → `productie`. Zijn die weg, dan geldt de derde
+waarschuwing hierboven. Of hij ook **blokkeert**, zie je pas bij een run: een droge run hoort dan te
 wachten op *Review deployments*. ⚠️ Vanuit een cloudsessie weigert de proxy het pad
 `/environments/` (📏 gemeten op 08-12-2026: HTTP 403); meet dit lokaal of in de
 browser onder *Settings* → *Environments* → `productie`.
