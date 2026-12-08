@@ -106,4 +106,13 @@ jobs:
             exit 1
           fi
 
+          # ⚠️ **Op het tijdsbudget gestopt is rood** (QS8-865), zoals bij de
+          #    rollover. De matcher liet dan bakken liggen; gebeurt dat elke run,
+          #    dan verhongeren de bakken achter de onvormbare, terwijl elke run
+          #    `ok:true` zegt. Dat hoort iemand te zien.
+          if grep -q '"volledig":false' /tmp/koppelen.json; then
+            echo "::error::Koppelen stopte op het tijdsbudget van de matcher (tijd_op, volledig:false)."
+            exit 1
+          fi
+
           echo "Koppelpas gedraaid."

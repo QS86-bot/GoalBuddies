@@ -260,6 +260,30 @@ export const ROTATIEHINT =
   'docs/DEPLOY.md §2.10 (`status_code` in `uurjob_aanroepen`).';
 
 /**
+ * De tweede verdachte, alleen voor `koppelen`: de matcher stopte op zijn
+ * tijdsbudget — QS8-865.
+ *
+ * ⚠️⚠️ **Hoe `tijd_op` hier aankomt, zonder eigen kolom.** `koppelen` antwoordt dan
+ *    `volledig: false`, en `oogst_uurjob_antwoorden()` (0345) telt zo'n antwoord als
+ *    mislukt. `tests/beloftes/koppelen-tijd-op-blijft-zichtbaar.test.ts` toetst
+ *    die naad tegen het patroon in de laatste definitie van de oogst.
+ *
+ * ⚠️ **De drempel is die van alle `pg_cron`-jobs, en dat is met opzet.** Rood bij
+ *    minder dan `MIN_GESLAAGD_PER_24U` (20) geslaagde runs per 24 uur, dus bij
+ *    meer dan vier keer `tijd_op` op een dag, of bij een laatste geslaagde run die
+ *    ouder is dan `MAX_LEEFTIJD_PG_CRON_UUR` (3 uur), dus drie keer op rij. Een
+ *    enkele trage run is geen verhongering: wat bleef liggen, komt het volgende uur
+ *    aan bod. Verhongering achter onvormbare bakken is juist het beeld waarin elke
+ *    run stopt, en dat is binnen drie uur rood. Een lagere drempel maakt een
+ *    toevallige piek rood; een eigen teller vraagt een migratie voor een signaal
+ *    dat de hartslag al draagt.
+ */
+export const TIJD_OP_HINT =
+  '    ↳ koppelen: een mislukte run kan ook betekenen dat de matcher op zijn tijdsbudget stopte ' +
+  '(`tijd_op`, QS8-865) en bakken liet liggen. Zoek in Sentry `koppelen_tijd_op`, of lees ' +
+  '`net._http_response` (stap 4 van docs/DEPLOY.md §2.11).';
+
+/**
  * Wat de hartslag van `pg_cron` zegt, per job.
  *
  * @param {{ job: string, aangevraagd: number, geslaagd: number, mislukt: number, open: number, laatste_geslaagd: string | null, herkansingen?: number }[]} rijen
@@ -299,6 +323,7 @@ export function beoordeelHartslag(rijen, nu, herkansingenVerplicht = false) {
       ].filter(Boolean);
       regels.push(`✗ pg_cron/${job}: ${waarom.join(' en ')} — ${telling}.`);
       if (teOud && r.mislukt > 0) regels.push(ROTATIEHINT);
+      if (job === 'koppelen' && r.mislukt > 0) regels.push(TIJD_OP_HINT);
     } else {
       regels.push(`  pg_cron/${job}: ${telling}, laatste geslaagde run ${leeftijd.toFixed(1)} u geleden.`);
     }
