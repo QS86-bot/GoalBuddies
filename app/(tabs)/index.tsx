@@ -20,6 +20,7 @@ import {
   Vragenlijstkaart,
   WeekstrookBlok,
 } from '@/schermen/vandaag';
+import { doelMetAdempauze } from '@/schermen/doel';
 import { useVolgTaal } from '@/shared/i18n/react';
 
 /**
@@ -89,7 +90,7 @@ export default function Vandaag() {
 
       <OpenstaandBlok weekdoelen={v.openstaand} klok={v.klok} onKlaar={v.herlaad} />
 
-      <VandaagStandBlok v={v} onOpenDoel={(id) => router.push(`/doel/${id}`)} />
+      <VandaagStandBlok v={v} onAdempauzeAchteraf={(id, week) => router.push(doelMetAdempauze(id, week))} />
 
       <HeldBlok
         verschijning={v.verschijning ?? null}
