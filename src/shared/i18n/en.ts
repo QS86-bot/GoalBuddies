@@ -3085,6 +3085,32 @@ export const en: Record<Sleutel, string> = {
     'Yes, remove {naam}',
   'organisatie.uitzetten_mislukt':
     'Removing did not work. Please try again.',
+  'organisatie.benoemen_knop':
+    'Make admin',
+  'organisatie.benoemen_label': 'Make {naam} an admin',
+  'organisatie.benoemen_titel':
+    'Make this member an admin?',
+  'organisatie.benoemen_uitleg':
+    '{naam} will be able to do what you can: invite and remove members, manage the code and create teams, and will also manage every team of the organisation. You cannot undo this afterwards; only {naam} can step down. An admin sees no more of colleagues’ progress than a member does.',
+  'organisatie.benoemen_bevestig':
+    'Yes, make admin',
+  'organisatie.benoemen_mislukt':
+    'Making them an admin did not work. Please try again.',
+  'organisatie.rate_limited_rollen':
+    'The roles in this organisation have already changed twenty times today. Try again tomorrow.',
+  'organisatie.eigen_acties_label': 'Actions for yourself',
+  'organisatie.terugtreden_knop':
+    'Step down as admin',
+  'organisatie.terugtreden_titel':
+    'Step down as admin?',
+  'organisatie.terugtreden_uitleg':
+    'You become a regular member again. You can no longer invite or remove members, see the code, create teams or manage the organisation’s teams. Only another admin can make you an admin again.',
+  'organisatie.terugtreden_bevestig':
+    'Yes, step down',
+  'organisatie.terugtreden_mislukt':
+    'Stepping down did not work. Please try again.',
+  'organisatie.terugtreden_laatste_beheerder':
+    'You are the only admin, so you can’t step down yet. First make another member an admin with the three-dot button next to their name; then you can step down. If there is nobody else yet, invite a colleague with the code first.',
   'organisatie.teams_kop':
     'Teams',
   'organisatie.teams_laden':
@@ -3154,11 +3180,11 @@ export const en: Record<Sleutel, string> = {
   'organisatie.verlaten_mislukt':
     'Leaving did not work. Please try again.',
   'organisatie.laatste_beheerder':
-    'You are the only admin of this organisation, so you cannot leave it.',
+    'You are the only admin of this organisation, so you cannot leave it yet. First make another member an admin with the three-dot button next to their name; then you can leave.',
   'organisatie.verwijder_waarschuwing':
-    'Are you the only admin of {naam}? Then nobody can invite new members there after you delete your account. Everyone already in keeps everything.',
+    'Are you the only admin of {naam}? Then first make another member an admin: open the organisation and choose Make admin next to their name. Otherwise nobody can invite new members there after you delete your account. Everyone already in keeps everything.',
   'organisatie.verwijder_waarschuwing_storing':
-    'We could not check whether you are an admin of an organisation. If you are, and you are the only one, hand over the admin role first. Otherwise nobody can invite new members afterwards.',
+    'We could not check whether you are an admin of an organisation. If you are, and you are the only one, first make another member an admin: open the organisation and choose Make admin next to their name. Otherwise nobody can invite new members afterwards.',
   // Teamdoelen en de teambalk — QS8-658
   'teamdoel.ingang_kop':
     'Team goals',
