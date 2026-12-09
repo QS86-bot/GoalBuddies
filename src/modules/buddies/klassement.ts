@@ -51,7 +51,7 @@ export interface Groepsteller {
  *    en één gedeelde constante maakt van een latere wijziging aan het ene scherm
  *    stilzwijgend een wijziging aan het andere.
  */
-export const KLASSEMENT_PER_PAGINA = 20;
+const KLASSEMENT_PER_PAGINA = 20;
 
 type RpcKlassement = RpcRij<{
   user_id: string;
@@ -266,7 +266,6 @@ export async function zetGroepsklassement(
  *    (`fetchGroepGedempt`), waar een schakelaar die liegt erger is dan geen schakelaar.
  */
 export async function fetchUitnodigingWeg(groupId: string, userId: string): Promise<boolean> {
-  // Typebrug: zie `klassement-weg.ts` (de tabel komt na de uitrol in de gegenereerde typen).
   const uit = await leesUitnodigingWeg(supabase(), groupId, userId);
   if (uit.ok) return uit.waarde;
   reportError(new Error('De weggeklikte uitnodiging kon niet gelezen worden'), 'groups.leaderboard_invite_read', {

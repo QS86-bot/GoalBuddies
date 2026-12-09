@@ -69,6 +69,12 @@ const SETS = [
   // ⚠️ Sinds QS8-835. Wie een geplande job mag starten (service-role-JWT of het
   //    cron-geheim van `pg_cron`), in constante tijd vergeleken. Eén bron voor de
   //    drie jobs, en hier omdat vitest hem in `src/` toetst.
+  // ⚠️ Sinds QS8-871: de ene termijnfunctie, voor de aanroeper en het uurvenster.
+  {
+    bron: join('src', 'shared', 'termijn'),
+    doel: join('supabase', 'functions', '_shared', 'termijn'),
+    alleen: ['index.ts'],
+  },
   {
     bron: join('src', 'shared', 'aanroeper'),
     doel: join('supabase', 'functions', '_shared', 'aanroeper'),
@@ -191,6 +197,15 @@ function kopieerBestand(set, naam, afwijkingen) {
     //    de hand liggende heuristiek — "een schuine streep erin betekent een
     //    bestand" — klopt vandaag toevallig voor `i18n/types` en `time`, en
     //    breekt op de eerste geneste map. `statSync` weet het gewoon.
+    // ⚠️ **Een buurmap binnen `src/shared` heeft in `_shared` dezelfde diepte** —
+    //    sinds QS8-871 (`aanroeper` en `uurvenster` importeren `../termijn`). Alleen
+    //    voor sets uit `src/shared`: daar ligt `../x` in `_shared` ook naast, maar
+    //    als map moet hij `/index.ts` krijgen. Map of bestand komt van schijf.
+    .replace(/from '\.\.\/([a-zA-Z0-9_-]+)'/g, (treffer, module) => {
+      if (!set.bron.startsWith(join('src', 'shared'))) return treffer;
+      const isMap = statSync(join(set.bron, '..', module), { throwIfNoEntry: false })?.isDirectory() ?? false;
+      return `from '../${module}${isMap ? '/index.ts' : '.ts'}'`;
+    })
     .replace(/from '\.\.\/\.\.\/shared\/([a-zA-Z0-9_/-]+)'/g, (_treffer, pad) => {
       const bron = join('src', 'shared', pad);
       const isMap = statSync(bron, { throwIfNoEntry: false })?.isDirectory() ?? false;

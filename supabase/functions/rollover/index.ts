@@ -10,7 +10,7 @@ import { meld } from '../_shared/melden.ts';
 import { sluitVenster } from '../_shared/uurvenster/index.ts';
 import { rijen, verwerkBinnenBudget } from '../_shared/bladeren/index.ts';
 import { metCors } from '../_shared/cors.ts';
-import { SLOT_FOUT_STATUS, metTermijn, slotUit, toegangVan, type Slot } from '../_shared/aanroeper/index.ts';
+import { neemUurjobSlot, slotAntwoord, toegangVan, type Slot } from '../_shared/aanroeper/index.ts';
 
 /**
  * De cycle-rollover — QS8-49, en daarmee ook QS8-47 en QS8-51.
@@ -124,17 +124,10 @@ Deno.serve(metCors(async (req: Request) => {
   //    dan draait hij zoals vóór QS8-835 en meldt dat. Faalt de RPC, dan draait hij
   //    níet: een 503 en een melding (QS8-842, `slotUit()`).
   const slot = await neemSlot(toegang.sleutel);
-  if (slot === 'bezet') {
-    return new Response(JSON.stringify({ ok: true, overgeslagen: 'loopt_al' }), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  }
-  if (slot === 'fout') {
-    return new Response(JSON.stringify({ ok: false, error: 'slot_fout' }), {
-      status: SLOT_FOUT_STATUS,
-      headers: { 'Content-Type': 'application/json' },
-    });
+  // ⚠️ De twee antwoorden staan sinds QS8-871 één keer, in `slotAntwoord()`.
+  if (slot === 'bezet' || slot === 'fout') {
+    const { status, body } = slotAntwoord(slot);
+    return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
   }
   // ⚠️ **De hele run in een vangnet, en dat was een gat.** De zachte fouten per
   //    profiel loggen en melden zoals ze deden — die zijn verwacht en
@@ -241,16 +234,12 @@ const PROFIELBUDGET_MS = 100_000;
 const PROFIELEN_PER_RUN = 390;
 
 /**
- * Neemt het slot van deze job (`neem_uurjob_slot`, 0345). De beoordeling staat in
- * `slotUit()` (`_shared/aanroeper`), één keer voor beide jobs: dicht bij een fout,
- * open alleen als de RPC niet bestaat (QS8-842).
+ * Neemt het slot van deze job; de afhandeling staat sinds QS8-871 één keer in
+ * `neemUurjobSlot()` (`_shared/aanroeper`): dicht bij een fout, open alleen als de
+ * RPC niet bestaat (QS8-842).
  */
-async function neemSlot(sleutel: string): Promise<Slot> {
-  const antwoord = await metTermijn(maakClient(sleutel).rpc('neem_uurjob_slot', { p_job: 'rollover' }));
-  const slot = slotUit(antwoord);
-  if (slot === 'zonder_slot') await meld(antwoord.error, 'rollover', { code: 'rollover_slot_onbekend' });
-  if (slot === 'fout') await meld(antwoord.error, 'rollover', { code: 'rollover_slot_fout' });
-  return slot;
+function neemSlot(sleutel: string): Promise<Slot> {
+  return neemUurjobSlot(maakClient(sleutel), 'rollover', (fout, code) => meld(fout, 'rollover', { code }));
 }
 
 /**
