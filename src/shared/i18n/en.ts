@@ -3266,7 +3266,7 @@ export const en: Record<Sleutel, string> = {
   'teamdoel.afronden_uitleg':
     'Is the team goal done? Request completion. A teammate approves it; you cannot approve your own request.',
   'teamdoel.afronden_bonus':
-    'Everyone with a share gets 2 points once when it is completed, at most once per quarter.',
+    'Everyone with a linked share at completion gets 2 points once, at most once per quarter.',
   'teamdoel.afronden_aanvragen':
     'Request completion',
   'teamdoel.afronden_geen_stap':

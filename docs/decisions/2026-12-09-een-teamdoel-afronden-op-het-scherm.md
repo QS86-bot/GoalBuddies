@@ -59,9 +59,10 @@ Akkoord, zonder Kritiek, Hoog of Middel. Er waren vier Laag-punten:
 1. Twee poorten voor lezen en voor de stand. **Opgelost** met `buiten` (zie hierboven), en getoetst.
 2. Het omslagmoment is te pollen. Staat als dossierrij in `docs/ENGINEER-REVIEW.md` (QS8-885).
 3. Er was geen test voor een oud-lid en een gearchiveerde groep. **Toegevoegd**.
-4. De zin over de bonus belooft meer dan de server in randgevallen geeft: een ontkoppeld aandeel, of iemand die de
-   organisatie verliet. Dat is wat een mens beloofd wordt (grens 1), dus deze vraag ligt bij Quinten. Tot hij beslist,
-   blijft de zin staan die hij op de afdrukken goedkeurde.
+4. De zin over de bonus beloofde meer dan de server in randgevallen geeft: een ontkoppeld aandeel, of iemand die de
+   organisatie verliet. Dat is wat een mens beloofd wordt (grens 1). **Quinten koos op 09-12-2026 optie A:** "Wie bij
+   de afronding een gekoppeld aandeel heeft, krijgt eenmalig 2 punten, hoogstens één keer per kwartaal."
+
 
 ## Wat niet besloten is
 

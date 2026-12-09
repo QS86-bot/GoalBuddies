@@ -3906,7 +3906,7 @@ export const nl = {
   'teamdoel.afronden_uitleg':
     'Is het teamdoel af? Vraag de afronding aan. Een teamgenoot keurt hem goed; je eigen aanvraag goedkeuren kan niet.',
   'teamdoel.afronden_bonus':
-    'Wie een aandeel heeft, krijgt bij de afronding eenmalig 2 punten, hoogstens één keer per kwartaal.',
+    'Wie bij de afronding een gekoppeld aandeel heeft, krijgt eenmalig 2 punten, hoogstens één keer per kwartaal.',
   'teamdoel.afronden_aanvragen':
     'Afronding aanvragen',
   'teamdoel.afronden_geen_stap':
