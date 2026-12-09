@@ -38,7 +38,7 @@ export interface Groepsheldrij {
 }
 
 /**
- * ⚠️ Twintig, gelijk aan `KLASSEMENT_PER_PAGINA`, en net als daar bewust een
+ * ⚠️ Twintig, gelijk aan `KLASSEMENT_PER_PAGINA` in `klassement.ts`, en net als daar bewust een
  *    eigen constante: één gedeeld getal maakt van een latere wijziging aan het
  *    ene oppervlak stilzwijgend een wijziging aan het andere.
  */
