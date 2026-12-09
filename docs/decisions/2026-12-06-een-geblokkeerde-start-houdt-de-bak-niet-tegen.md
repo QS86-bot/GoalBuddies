@@ -115,3 +115,28 @@ Daarom de klok zelf. `goalbuddies.matcher_budget_s` kan het budget alleen verlag
 zijn antwoord. Dat vraagt een Edge-deploy en is een vervolgstap.
 
 **Grendel:** `tests/rls/buddymatcher-begrensd.test.ts`, per grendel geijkt.
+
+## Vervolg QS8-870 (09-12-2026): eerst per persoon, dan de grens van 50 (migratie 0350, voorlopig)
+
+De binnenste query van `vorm_buddygroepen()` pakte per bak de oudste 50 wachtende
+rijen en ontdubbelde pas daarna per persoon. De wachtrij begrenst per doel, niet
+per persoon, dus één persoon met 50 doelen in één bak vulde die 50 alleen. Na het
+ontdubbelen bleef er één over, en de bak werd elk uur overgeslagen: de verhongering
+van 0347, één niveau dieper.
+
+**Gebouwd:** eerst per persoon de oudste rij (`distinct on`), dan de oudste 50
+daarvan, en pas dan het slot op precies die rijen (`for update skip locked` in de
+subquery onder `array_agg`, met status en verloop opnieuw getoetst). Er komt geen
+slot meer op rijen die daarna worden weggegooid.
+
+**Afgewezen:** een grens op het aantal wachtende doelen per persoon. Dat raakt wat
+een gebruiker mag, en het is niet nodig: per bak telt hij nu één keer.
+
+**De prijs:** is iemands oudste rij op dat moment door een andere transactie
+vergrendeld, dan doet die persoon deze ronde niet mee en wordt zijn volgende rij
+niet gebruikt. De advisory lock sluit een tweede matcher uit, dus dat is alleen een
+gelijktijdige afmelding.
+
+**Grendel:** `tests/rls/buddymatcher-per-persoon.test.ts` gaat door de matcher
+zelf (55 doelen van één persoon, drie anderen erachter). Geijkt: het oude lichaam,
+`limit 2` en zonder `distinct on` geven elk rood.
