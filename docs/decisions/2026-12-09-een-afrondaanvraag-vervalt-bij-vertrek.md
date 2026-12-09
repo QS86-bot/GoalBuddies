@@ -65,3 +65,15 @@ De review gaf **AANDACHT**: geen Kritiek of RLS-gat, maar één Middel en vijf L
   bestond al vóór 0351. De trigger vangt de afrondaanvraag langs die route wél op, maar andere opruiming (open
   verzoeken, gekoppelde doelen) slaat zo'n PATCH over. Dossierrij QS8-890.
 - **L5, er was geen test op de race. Opgelost** met de lockvolgordetest hierboven.
+
+### Herreview van de reparatie
+
+De reparatie is akkoord: de cyclus is weg voor alle drie de vertrekroutes, er ontstaat geen nieuwe cyclus, en het
+lichaam is verder gelijk aan 0326. Wel bleek **de test vals groen te kunnen blijven** (Middel). Hij toetste niet dat
+de goedkeuring echt op een lock wachtte, en niet dat ze daarna slaagde. Beide toetsen zitten er nu in, en de ijking
+is per grendel herhaald.
+
+Twee Laag-punten zijn dossierrijen geworden:
+- een accountverwijdering tegen een gelijktijdige goedkeuring, een cyclus via `profiles` die al sinds 0326 bestond
+  (QS8-891);
+- de groepsvergrendeling vóór de lidtoets, toegevoegd aan QS8-886.

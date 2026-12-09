@@ -40,9 +40,11 @@ import { PSQL_OMGEVING, psql, psqlBasisArgumenten } from './psql-stack';
  *       `groups` zijn de teamdoelen al weg wanneer de trigger vuurt, dus de UPDATE raakt niets. De toets blijft staan
  *       als vangnet voor de andere volgorde; hij is lokaal niet rood te krijgen, en dat staat in de kop van 0351.
  *    5. `keur_teamdoel_goed()` teruggezet op 0326 (zonder `perform 1 from groups … for key share`) → alleen "vergrendelt
- *       de groep vóór het teamdoel" rood. ⚠️ Die ijking was eerst twee keer vals groen: de aanroep vertrok pas bij de
- *       `await` (zie de test), en het teruggezette lichaam had zijn `grant` verloren, zodat de goedkeuring een 403 kreeg
- *       in plaats van de oude lockvolgorde. Een rood is pas een rood als je weet wát er rood werd.
+ *       de groep vóór het teamdoel" rood, met "de lockvolgorde is omgekeerd". En de grant van die functie weg → rood
+ *       met "deze test meet dan niets", want de goedkeuring wacht dan niet op een lock. ⚠️ Die ijking was eerst drie
+ *       keer vals groen: de aanroep vertrok pas bij de `await`, het teruggezette lichaam had zijn `grant` verloren
+ *       (een 403 in plaats van de oude volgorde), en er was geen toets dat de goedkeuring echt wachtte (herreview).
+ *       Een rood is pas een rood als je weet wát er rood werd.
  */
 
 const SETUP_TIMEOUT = 240_000;
@@ -280,16 +282,30 @@ describe.runIf(rlsTestsConfigured)('een afrondaanvraag vervalt als de aanvrager 
     //    dit stond de goedkeuring na een seconde nog niet in `pg_stat_activity`, en was deze test groen zonder iets
     //    te meten, ook met de lockvolgorde van 0326.
     const goedkeuring = bert.db.rpc('keur_teamdoel_goed' as never, { p_team_goal_id: doel } as never).then((r) => r);
-    await new Promise((klaar) => setTimeout(klaar, 1000));
+    // ⚠️ Eerst zien dat de goedkeuring echt in de database op een lock wacht (securityreview, herreview M1). Zonder
+    //    dit is "vrij" ook waar als de aanroep nog niet aangekomen is, of meteen faalde en het teamdoel losliet.
+    const wachtTot = Date.now() + 10_000;
+    let wacht = false;
+    while (Date.now() < wachtTot && !wacht) {
+      wacht = psql(
+        `select count(*) from pg_stat_activity where query like '%keur_teamdoel_goed%' and wait_event_type = 'Lock' and pid <> pg_backend_pid()`,
+      ) !== '0';
+      if (!wacht) await new Promise((klaar) => setTimeout(klaar, 50));
+    }
+    expect(wacht, 'de goedkeuring wacht niet op een lock; deze test meet dan niets').toBe(true);
     let vrij = true;
     try {
       psql(`begin; select 1 from public.team_goals where id = '${doel}' for update nowait; rollback;`);
     } catch {
       vrij = false;
     }
+    // ⚠️ De backend van A beëindigen en niet alleen de client: na een `kill` zit de backend zijn `pg_sleep` uit en
+    //    houdt hij de groep vast, en dan loopt de goedkeuring op de `lock_timeout` van PostgREST stuk (3 s). 📏 Gemeten.
+    psql(`select pg_terminate_backend(pid) from pg_stat_activity where query like '%pg_sleep(6)%' and pid <> pg_backend_pid()`);
     houder.kill('SIGKILL');
     houder = undefined;
-    await goedkeuring;
     expect(vrij, 'de goedkeuring hield het teamdoel al vast terwijl de groep bezet was: de lockvolgorde is omgekeerd').toBe(true);
+    // En na het loslaten slaagt hij gewoon: de volgorde kost geen afronding.
+    expect(okVan(await goedkeuring)).toBe(true);
   }, TEST_TIMEOUT);
 });
