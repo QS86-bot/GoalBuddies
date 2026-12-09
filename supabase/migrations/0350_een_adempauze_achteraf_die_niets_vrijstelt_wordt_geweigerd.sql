@@ -22,8 +22,10 @@
 -- Wat er verandert
 -- ---------------------------------------------------------------------------
 --
--- `plan_adempauze()` weigert met `niets_vrij` een pauze die helemaal voorbij is en geen
--- `missed`/`carried`-weekdoel in zijn bereik heeft. Vóór de insert, dus er blijft geen pauze achter.
+-- `plan_adempauze()` weigert met `niets_vrij` een pauze die helemaal voorbij is en in zijn bereik
+-- geen weekdoel heeft dat nog vrij te stellen valt (`todo`, `cancelled`, `pending`, `missed`,
+-- `carried`). Vóór de insert, dus er blijft geen pauze achter. ⚠️ Niet alleen `missed`/`carried`:
+-- binnen de coulance na een cyclusstart staat de vorige week nog op `todo` (security-review).
 --
 -- ⚠️ **Keuze: weigeren, niet het oude raster dekken.** Het alternatief (een pauze stelt elk weekdoel
 --    vrij waarvan de week in zijn dagen valt, ook op een ander raster) laat een pauze iets anders
@@ -215,10 +217,18 @@ begin
   --    ⚠️ Alleen voor een pauze die **helemaal** voorbij is (`p_ends_cycle < v_huidig`). Een pauze
   --    die nog loopt of komt, plant vooruit: dat er nu nog niets te vrijstellen valt, is dan juist
   --    de bedoeling.
+  --
+  --    ⚠️⚠️ **`todo`, `cancelled` en `pending` tellen mee, niet alleen `missed` en `carried`**
+  --    (security-review van QS8-875). In de eerste uren van een nieuwe cyclus heeft de rollover de
+  --    vorige week nog niet gesloten (`GRACE_HOURS`, `closableUserCycle()`): die week staat dan nog
+  --    op `todo` of `cancelled`, en een pauze erover is precies wat de gebruiker wil. De rollover
+  --    zet de week daarna op `excused` in plaats van `missed`. Een `pending` week kan nog alle kanten
+  --    op. Geweigerd wordt alleen een bereik waarin elk weekdoel al `approved` of `excused` is, of
+  --    waarin er geen staat.
   if p_ends_cycle < v_huidig and not exists (
     select 1 from weekly_goals w
      where w.goal_id = p_goal_id
-       and w.status in ('missed', 'carried')
+       and w.status in ('todo', 'cancelled', 'pending', 'missed', 'carried')
        and w.cycle_start_date >= p_starts_cycle
        and w.cycle_start_date <= p_ends_cycle
   ) then
@@ -370,4 +380,4 @@ begin
 
   return jsonb_build_object('ok', true, 'id', v_id, 'hersteld', v_hersteld, 'teruggegeven', v_terug);
 end;
-$function$;;
+$function$;

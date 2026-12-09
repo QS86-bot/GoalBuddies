@@ -38,9 +38,13 @@ function opzet(startdag: Weekday, weken: readonly [IsoDate, string][], volgnumme
     update profiles set tz = '${TZ}', week_start_day = ${startdag} where id = (select uid from v);
     insert into goals (owner_id, title, target_date) select uid, 'Niets-vrij-doel', current_date + 400 from v;
     update v set goal = (select id from goals where owner_id = (select uid from v) limit 1);
-    insert into weekly_goals (goal_id, title, cycle_start_date, status)
+    ${
+      weken.length === 0
+        ? ''
+        : `insert into weekly_goals (goal_id, title, cycle_start_date, status)
       select goal, 'w', w.datum::date, w.status from v,
-        (values ${weken.map(([d, s]) => `('${d}', '${s}')`).join(', ')}) w(datum, status);
+        (values ${weken.map(([d, s]) => `('${d}', '${s}')`).join(', ')}) w(datum, status);`
+    }
   `;
 }
 
@@ -90,9 +94,44 @@ describe.skipIf(!beschikbaar)('QS8-875 — een adempauze achteraf die niets vrij
     expect(uit).toEqual(['ok:1', '1']);
   });
 
+  it.each(['todo', 'cancelled', 'pending'])(
+    'een voorbije week die de rollover nog niet sloot (%s, binnen de coulance): de pauze wordt gezet',
+    (status) => {
+      // Security-review van QS8-875: in de eerste uren van een nieuwe cyclus staat de vorige week nog open. Breek:
+      // laat de toets alleen naar `missed`/`carried` kijken, en dit geeft `niets_vrij`.
+      const uit = uitkomsten(`
+        ${opzet(1, [[gemistMa, status]], 10)}
+        ${pauze(gemistMa, gemistMa)}
+        ${pauzes}
+      `);
+      expect(uit).toEqual(['ok:0', '1']);
+    },
+  );
+
+  it('binnen de coulance gezet, en daarna sluit de rollover de week als vrijgesteld en niet als gemist', () => {
+    // De keten: pauze binnen de coulance, dan `sluit_verstreken_weken_af()` met de lopende cyclus als grens.
+    const uit = uitkomsten(`
+      ${opzet(1, [[gemistMa, 'todo']], 11)}
+      ${pauze(gemistMa, gemistMa)}
+      select sluit_verstreken_weken_af((select uid from v), date '${startVan(1)}');
+      select '»' || (select status from weekly_goals where goal_id = (select goal from v));
+      select '»' || (select coalesce(sum(delta), 0)::text from points_ledger where user_id = (select uid from v));
+    `);
+    expect(uit).toEqual(['ok:0', 'excused', '0']);
+  });
+
   it('een voorbije week zonder gemist weekdoel: ook geweigerd', () => {
     const uit = uitkomsten(`
       ${opzet(1, [[gemistMa, 'approved']], 3)}
+      ${pauze(gemistMa, gemistMa)}
+      ${pauzes}
+    `);
+    expect(uit).toEqual(['niets_vrij', '0']);
+  });
+
+  it('een voorbije week zonder enig weekdoel: ook geweigerd', () => {
+    const uit = uitkomsten(`
+      ${opzet(1, [], 5)}
       ${pauze(gemistMa, gemistMa)}
       ${pauzes}
     `);
