@@ -126,6 +126,10 @@ function planMelding(reden: string | undefined): string {
     // ⚠️ Sinds 0330 (QS8-770): een pauze achteraf dekt hoogstens de laatst gesloten week.
     case 'te_ver_terug':
       return t('adempauze.te_ver_terug');
+    // ⚠️ Sinds 0350 (QS8-875): een pauze die helemaal voorbij is en niets vrijstelt, wordt geweigerd in plaats van
+    //    `ok` met een pauze die niets deed en niet meer te annuleren was.
+    case 'niets_vrij':
+      return t('adempauze.niets_vrij');
     case 'omgekeerde_periode':
       return t('adempauze.eind_voor_start');
     case 'not_owner':

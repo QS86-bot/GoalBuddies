@@ -2614,6 +2614,7 @@ export const nl = {
   'adempauze.wordt_meer_weken': 'Dit wordt {weken} weken: van {van} tot en met de week van {tot}.',
   // ⚠️ QS8-770 (besluit Quinten, 20-11-2026): de rem op een pauze achteraf, tekst van hem.
   'adempauze.te_ver_terug': 'Een adempauze achteraf kan alleen de afgelopen week dekken.',
+  'adempauze.niets_vrij': 'In die week staat geen gemist weekdoel, dus een adempauze zou niets doen. Er is niets ingesteld.',
   'adempauze.terugwerkend':
     'Deze weken zijn al voorbij. Gemiste weken erin worden alsnog vrijgesteld en het minpunt ' +
     'wordt teruggedraaid.',
