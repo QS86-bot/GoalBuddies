@@ -139,6 +139,16 @@ export const GEEN_AANROEPER_STUURT_NULL = {
       'Het bijlagepad wordt getrimd en weggelaten als het leeg is: ' +
       '`...(pad === \'\' ? {} : { p_attachment_url: pad })`. Een lege string is hier iets anders dan geen bijlage.',
   },
+  'mijn_klassementen.p_na_at': {
+    bestand: 'src/modules/buddies/klassement.ts',
+    reden:
+      'Cursor van QS8-869 (0349): beide helften of geen van beide, en zonder cursor gaan ze er hélemaal af — ' +
+      '`...(cursor === null ? {} : { p_na_at: cursor.naAt, p_na_id: cursor.naId })`.',
+  },
+  'mijn_klassementen.p_na_id': {
+    bestand: 'src/modules/buddies/klassement.ts',
+    reden: 'Zelfde aanroep als `mijn_klassementen.p_na_at`: de sleutel gaat alleen mee met een leesbare cursor, nooit als `null`.',
+  },
   'groepschat.p_before_at': {
     bestand: 'src/modules/buddies/chat.ts',
     reden:
