@@ -26,3 +26,13 @@ Quinten besliste op 09-12-2026 ±11:10 UTC, als reactie op QS8-884 en telkens vo
 `tests/rls/teamafronding-intrekken.test.ts` loopt van de kaart via de RPC tot de stand. Drie mutaties zijn met de
 hand gebroken; welke test welke mutatie vangt, staat in de kop van dat bestand. De afdrukken staan in
 `docs/afdrukken/qs8-884/`.
+
+## Uit de securityreview
+
+De review gaf akkoord, zonder Kritiek, Hoog of Middel. Er waren drie Laag-punten:
+
+1. **De rij wordt vergrendeld vóór de lidtoets.** Dat patroon komt uit 0326. Het staat als dossierrij QS8-886.
+2. **Een aanvrager die vertrekt, kan zijn aanvraag niet meer intrekken.** Een teamgenoot kan het teamdoel nog wel
+   afronden; wie vertrok, krijgt dan geen bonus. Dat past bij "alleen de aanvrager", en het staat nu onder test.
+   Een nieuw lid kan in die tijd geen eigen aanvraag doen (`al_gevraagd`), maar wel goedkeuren.
+3. **De race tussen intrekken en goedkeuren is niet met twee sessies gemeten.** Dat staat als dossierrij QS8-887.
