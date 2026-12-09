@@ -4,7 +4,8 @@ import { type Pagina, type Resultaat, type RpcRij } from '../../shared/api';
 import { t } from '../../shared/i18n';
 
 import { klikUitnodigingWeg, leesUitnodigingWeg } from './klassement-weg';
-import { naarKlassementenRij, type KlassementenRij } from './klassementen-vorm';
+import { klassementenCursor, leesKlassementenCursor, naarKlassementenRij, type KlassementenRij } from './klassementen-vorm';
+import { klassementenDb } from './klassementen.tijdelijk';
 
 /**
  * Het klassement en de optelteller van een groep — QS8-254 (A54), sinds QS8-666 (A57) met een schakelaar.
@@ -129,18 +130,26 @@ export const KLASSEMENTEN_GROEPEN_PER_PAGINA = 10;
  *    bent komen niet voor omdat `mijn_klassementen()` ze niet geeft. Nul rijen is dus een lege bladzijde en geen fout, en "geen groepen" is niet te
  *    onderscheiden van "geen klassementen" (dat onderscheid zou uitlezen of een groep een klassement heeft).
  *
- * ⚠️ **De cursor is de offset in groepen** (de RPC pagineert op groepen, niet op leden). `volgende` is `null` zodra `offset + aantal groepen op deze
- *    bladzijde` het totaal `total_groups` haalt.
+ * ⚠️ **De cursor is een waarde: de groep en de eigen `joined_at` van de laatste kaart** (QS8-869, 0349). Een groep die tussen twee
+ *    bladzijden verdwijnt (je verlaat hem, of een beheerder zet het klassement uit) verschuift niets; met de offset van 0338 sloeg de
+ *    volgende bladzijde er dan stil één over. Een groep waar je lid van wordt, komt achteraan.
+ *
+ * ⚠️ **Een volle bladzijde heeft een volgende, een niet-volle niet.** De RPC geeft het totaal van al je groepen en niet hoeveel er ná de
+ *    cursor overblijven; een totaal naast een cursor zegt niets meer zodra er tussendoor een groep wegvalt. Bij precies tien groepen
+ *    geeft "Meer laden" dus één keer een lege bladzijde, en dat is de prijs.
+ *
+ *    Geteld wordt op de ruwe rijen, vóór de parser: een onbruikbare rij mag de bladzijde niet kleiner laten lijken dan ze is. De cursor
+ *    komt van de laatste brúikbare rij; valt de laatste groep helemaal weg, dan komt hij op de volgende bladzijde terug (herhalen, nooit
+ *    overslaan).
  */
 export async function fetchMijnKlassementen(
   na: string | null,
 ): Promise<{ readonly rijen: readonly KlassementenRij[]; readonly volgende: string | null }> {
-  const gevraagd = Number(na ?? 0);
-  const offset = Number.isSafeInteger(gevraagd) ? Math.max(0, gevraagd) : 0;
+  const cursor = leesKlassementenCursor(na);
 
-  const { data, error } = await supabase().rpc('mijn_klassementen', {
+  const { data, error } = await klassementenDb().rpc('mijn_klassementen', {
     p_limit: KLASSEMENTEN_GROEPEN_PER_PAGINA,
-    p_offset: offset,
+    ...(cursor === null ? {} : { p_na_at: cursor.naAt, p_na_id: cursor.naId }),
   });
 
   if (error) {
@@ -148,11 +157,12 @@ export async function fetchMijnKlassementen(
     throw new Error(t('klassementen.laden_mislukt'));
   }
 
-  const rijen = (data ?? []).map(naarKlassementenRij).filter((rij): rij is KlassementenRij => rij !== null);
+  const ruw = data ?? [];
+  const rijen = ruw.map(naarKlassementenRij).filter((rij): rij is KlassementenRij => rij !== null);
 
-  const groepen = new Set(rijen.map((r) => r.groupId)).size;
-  const totaal = rijen[0]?.totaalGroepen ?? 0;
-  const volgende = groepen > 0 && offset + groepen < totaal ? String(offset + groepen) : null;
+  const groepen = new Set(ruw.map((r) => r.group_id)).size;
+  const laatste = rijen.at(-1);
+  const volgende = groepen >= KLASSEMENTEN_GROEPEN_PER_PAGINA && laatste !== undefined ? klassementenCursor(laatste) : null;
 
   return { rijen, volgende };
 }

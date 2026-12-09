@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import {
   groepeerKlassementen,
+  klassementenCursor,
+  leesKlassementenCursor,
   naarKlassementenRij,
   ontdubbelRijen,
   toonAlleLeden,
@@ -27,22 +29,50 @@ const rij = (groupId: string, userId: string, punten: number, positie: number, l
   positie,
   ledental,
   totaalGroepen: 2,
+  cursorAt: '2026-12-01T10:00:00.123456+00:00',
 });
 
 describe('naarKlassementenRij', () => {
-  const ruw = { group_id: 'g', group_name: 'Hardloop', user_id: 'u', display_name: 'Anna', punten: 4, positie: 2, total_members: 6, total_groups: 3 };
+  const ruw = { group_id: 'g', group_name: 'Hardloop', user_id: 'u', display_name: 'Anna', punten: 4, positie: 2, total_members: 6, total_groups: 3, cursor_at: '2026-12-01T10:00:00.123456+00:00' };
 
   it('zet een volledige rij om', () => {
-    expect(naarKlassementenRij(ruw)).toEqual({ groupId: 'g', groepnaam: 'Hardloop', userId: 'u', naam: 'Anna', punten: 4, positie: 2, ledental: 6, totaalGroepen: 3 });
+    expect(naarKlassementenRij(ruw)).toEqual({ groupId: 'g', groepnaam: 'Hardloop', userId: 'u', naam: 'Anna', punten: 4, positie: 2, ledental: 6, totaalGroepen: 3, cursorAt: '2026-12-01T10:00:00.123456+00:00' });
   });
 
-  it.each(['group_id', 'user_id', 'punten', 'positie'] as const)('geeft null als %s ontbreekt of het verkeerde type heeft', (sleutel) => {
+  it.each(['group_id', 'user_id', 'punten', 'positie', 'cursor_at'] as const)('geeft null als %s ontbreekt of het verkeerde type heeft', (sleutel) => {
     expect(naarKlassementenRij({ ...ruw, [sleutel]: null })).toBeNull();
   });
 
   it('vult een ontbrekende naam aan met leeg', () => {
     expect(naarKlassementenRij({ ...ruw, display_name: null, group_name: null })).toMatchObject({ naam: '', groepnaam: '' });
   });
+});
+
+/**
+ * De cursor van QS8-869 als tekst: heen en terug zonder verlies, en een onleesbare cursor begint vooraan.
+ *
+ * ⚠️ **De microseconden zijn de belofte.** Een cursor die via `Date` loopt, verliest ze, en dan herhaalt of mist de volgende bladzijde
+ *    een groep die in dezelfde milliseconde begon. IJKING (met de hand, 09-12-2026): in `klassementenCursor` `new Date(rij.cursorAt).toISOString()`
+ *    schrijven -> 'heen en terug' valt om; in `leesKlassementenCursor` de uuid-toets weghalen -> 'een onleesbare cursor' valt om.
+ */
+describe('klassementenCursor en leesKlassementenCursor', () => {
+  const groupId = '0b6f5a4e-1c2d-4e3f-8a9b-0c1d2e3f4a5b';
+
+  it('heen en terug, tot op de microseconde', () => {
+    const cursorAt = '2026-12-01T10:00:00.123456+00:00';
+    expect(leesKlassementenCursor(klassementenCursor({ groupId, cursorAt }))).toEqual({ naId: groupId, naAt: cursorAt });
+  });
+
+  it('geen cursor is de eerste bladzijde', () => {
+    expect(leesKlassementenCursor(null)).toBeNull();
+  });
+
+  it.each(['10', '', '|2026-12-01', `${groupId}|`, 'geen-uuid|2026-12-01T10:00:00+00:00', groupId])(
+    'een onleesbare cursor (%s) begint vooraan in plaats van ergens',
+    (na) => {
+      expect(leesKlassementenCursor(na)).toBeNull();
+    },
+  );
 });
 
 describe('groepeerKlassementen', () => {

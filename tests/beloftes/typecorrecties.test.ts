@@ -299,6 +299,11 @@ const ZONDER_TOETS = new Map<string, string>([
     'QS8-827: tijdelijke typebrug; `AchterafDatabase` is de correctielaag mét twee namen erbij die 0346 nog niet in de ' +
       'gegenereerde typen heeft. De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0346 gedraaid is.',
   ],
+  [
+    join('src', 'modules', 'buddies', 'klassementen.tijdelijk.ts'),
+    'QS8-869: tijdelijke typebrug; `KlassementenDatabase` is de correctielaag met de handtekening van `mijn_klassementen` uit 0349. ' +
+      'De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0349 gedraaid is.',
+  ],
 ]);
 
 /**

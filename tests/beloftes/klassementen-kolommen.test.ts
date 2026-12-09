@@ -33,10 +33,12 @@ describe('mijn_klassementen(): de kolommen en de parser', () => {
     const ruw = Object.fromEntries(laatsteKolommen().map((k) => [k, k === 'punten' || k === 'positie' || k.startsWith('total') ? 3 : `${k}-waarde`]));
     const rij = naarKlassementenRij(ruw as never);
     expect(rij, 'de parser gaf null voor een rij met alle kolommen').not.toBeNull();
-    expect(rij).toMatchObject({ groupId: 'group_id-waarde', groepnaam: 'group_name-waarde', userId: 'user_id-waarde', naam: 'display_name-waarde', punten: 3, positie: 3, ledental: 3, totaalGroepen: 3 });
+    expect(rij).toMatchObject({ groupId: 'group_id-waarde', groepnaam: 'group_name-waarde', userId: 'user_id-waarde', naam: 'display_name-waarde', punten: 3, positie: 3, ledental: 3, totaalGroepen: 3, cursorAt: 'cursor_at-waarde' });
   });
 
-  it('de kolommen zijn precies deze acht, geen datum en geen delta', () => {
-    expect([...laatsteKolommen()].sort()).toEqual(['display_name', 'group_id', 'group_name', 'positie', 'punten', 'total_groups', 'total_members', 'user_id']);
+  // ⚠️ Sinds QS8-869 (0349) negen: `cursor_at` is de eigen `joined_at` van de kijker, de sleutel van de cursor. Dat hij uit de eigen rij
+  //    komt en de énige tijdkolom is, legt `tests/beloftes/klassementpoort.test.ts` vast; hier alleen dat er geen tiende bij komt.
+  it('de kolommen zijn precies deze negen, met als enige tijdkolom de cursor, en geen delta', () => {
+    expect([...laatsteKolommen()].sort()).toEqual(['cursor_at', 'display_name', 'group_id', 'group_name', 'positie', 'punten', 'total_groups', 'total_members', 'user_id']);
   });
 });
