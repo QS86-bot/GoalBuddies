@@ -1,3 +1,5 @@
+import { spawn, type ChildProcess } from 'node:child_process';
+
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -10,6 +12,7 @@ import {
   type TestUser,
 } from './harness';
 import { laatOrganisatieAanmaken } from './organisatie-toelating';
+import { PSQL_OMGEVING, psql, psqlBasisArgumenten } from './psql-stack';
 
 /**
  * Een afrondaanvraag vervalt als de aanvrager vertrekt — QS8-888 (regel 18, de naad, per route).
@@ -36,6 +39,10 @@ import { laatOrganisatieAanmaken } from './organisatie-toelating';
  *    4. De bestaanstoets op `groups` weg → **groen**, en dat is gemeten en geen vergissing. Bij een cascade vanuit
  *       `groups` zijn de teamdoelen al weg wanneer de trigger vuurt, dus de UPDATE raakt niets. De toets blijft staan
  *       als vangnet voor de andere volgorde; hij is lokaal niet rood te krijgen, en dat staat in de kop van 0351.
+ *    5. `keur_teamdoel_goed()` teruggezet op 0326 (zonder `perform 1 from groups … for key share`) → alleen "vergrendelt
+ *       de groep vóór het teamdoel" rood. ⚠️ Die ijking was eerst twee keer vals groen: de aanroep vertrok pas bij de
+ *       `await` (zie de test), en het teruggezette lichaam had zijn `grant` verloren, zodat de goedkeuring een 403 kreeg
+ *       in plaats van de oude lockvolgorde. Een rood is pas een rood als je weet wát er rood werd.
  */
 
 const SETUP_TIMEOUT = 240_000;
@@ -83,6 +90,7 @@ function datum(dagen: number): string {
 }
 
 const orgs: string[] = [];
+let houder: ChildProcess | undefined;
 const groepen: string[] = [];
 
 describe.runIf(rlsTestsConfigured)('een afrondaanvraag vervalt als de aanvrager vertrekt (QS8-888)', () => {
@@ -169,6 +177,7 @@ describe.runIf(rlsTestsConfigured)('een afrondaanvraag vervalt als de aanvrager 
   }, SETUP_TIMEOUT);
 
   afterAll(async () => {
+    houder?.kill('SIGKILL');
     const admin = adminDb();
     for (const wie of [bert, cleo, dirk, eva, gijs]) await admin.from('points_ledger').delete().eq('user_id', wie.id);
     if (groepen.length > 0) {
@@ -246,5 +255,41 @@ describe.runIf(rlsTestsConfigured)('een afrondaanvraag vervalt als de aanvrager 
     expect(weg.error).toBeNull();
     const { data: rest } = await adminDb().from('team_goals' as never).select('id').eq('id' as never, doel as never);
     expect(rest).toEqual([]);
+  }, TEST_TIMEOUT);
+
+  it('keur_teamdoel_goed() vergrendelt de groep vóór het teamdoel, zoals een vertrek (securityreview M1)', async () => {
+    // Een vertrek neemt `groups … for update` en raakt daarna het teamdoel. Neemt de goedkeuring het teamdoel eerst,
+    // dan wachten de twee op elkaar. Deze test legt de volgorde vast: terwijl sessie A de groep vasthoudt, mag de
+    // goedkeuring het teamdoel nog niet hebben, dus `for update nowait` van sessie C moet slagen.
+    const hans = await createTestUser('tvertr-hans');
+    await wordLid(hans, team);
+    const doel = await teamdoelMetStap(team, 'Lockvolgorde');
+    expect(okVan(await rpc(hans, 'vraag_teamdoel_afronding', { p_team_goal_id: doel }))).toBe(true);
+
+    houder = spawn('psql', psqlBasisArgumenten(), { env: PSQL_OMGEVING });
+    houder.stdin?.write(`begin; select 1 from public.groups where id = '${team}' for update; select pg_sleep(6); rollback;\n`);
+    const tot = Date.now() + 15_000;
+    let houdt = false;
+    while (Date.now() < tot && !houdt) {
+      houdt = psql(`select count(*) from pg_stat_activity where query like '%pg_sleep(6)%' and state = 'active' and pid <> pg_backend_pid()`) !== '0';
+      if (!houdt) await new Promise((klaar) => setTimeout(klaar, 100));
+    }
+    expect(houdt, 'sessie A houdt de groep niet vast; deze test meet dan niets').toBe(true);
+
+    // ⚠️ `.then()` en geen kale aanroep: een verzoek van supabase-js vertrekt pas als iemand erop wacht. 📏 Zonder
+    //    dit stond de goedkeuring na een seconde nog niet in `pg_stat_activity`, en was deze test groen zonder iets
+    //    te meten, ook met de lockvolgorde van 0326.
+    const goedkeuring = bert.db.rpc('keur_teamdoel_goed' as never, { p_team_goal_id: doel } as never).then((r) => r);
+    await new Promise((klaar) => setTimeout(klaar, 1000));
+    let vrij = true;
+    try {
+      psql(`begin; select 1 from public.team_goals where id = '${doel}' for update nowait; rollback;`);
+    } catch {
+      vrij = false;
+    }
+    houder.kill('SIGKILL');
+    houder = undefined;
+    await goedkeuring;
+    expect(vrij, 'de goedkeuring hield het teamdoel al vast terwijl de groep bezet was: de lockvolgorde is omgekeerd').toBe(true);
   }, TEST_TIMEOUT);
 });
