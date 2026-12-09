@@ -42,6 +42,10 @@ function poging(weekStartDay: number, start: IsoDate): string {
       insert into goals (owner_id, title, target_date)
         select uid, 'Remdoel', current_date + 400 from v;
       update v set goal = (select id from goals where owner_id = (select uid from v) limit 1);
+      -- ⚠️ Een gemiste week om vrij te stellen: sinds 0350 (QS8-875) weigert een pauze die helemaal voorbij is
+      --    en niets vrijstelt met \`niets_vrij\`. Deze test gaat over de rem, niet over die toets.
+      insert into weekly_goals (goal_id, title, cycle_start_date, status)
+        select goal, 'Remweek', '${start}'::date, 'missed' from v;
       select set_config('request.jwt.claims',
         json_build_object('sub', (select uid from v), 'role', 'authenticated')::text, true);
       set local role authenticated;

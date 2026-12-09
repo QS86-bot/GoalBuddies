@@ -1647,6 +1647,16 @@ describe.skipIf(!rlsTestsConfigured)('EPIC 8 — De Ketting', () => {
         const start = cyclusOverWeken(-1);
         const eind = cyclusOverWeken(-1);
 
+        // ⚠️ Een gemiste week om vrij te stellen: sinds 0350 (QS8-875) weigert een pauze die helemaal voorbij is
+        //    en niets vrijstelt met `niets_vrij`. Deze test gaat over de zichtbaarheid, niet over die toets.
+        expect(
+          (
+            await adminDb()
+              .from('weekly_goals')
+              .insert({ goal_id: doelId, title: 'Gemiste week', cycle_start_date: start, status: 'missed' })
+          ).error,
+        ).toBeNull();
+
         const gezet = await f.alice.db.rpc('plan_adempauze', {
           p_goal_id: doelId,
           p_starts_cycle: start,
