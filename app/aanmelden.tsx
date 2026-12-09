@@ -5,11 +5,14 @@ import { Platform, StyleSheet, View } from 'react-native';
 import {
   andereModus,
   beginModus,
+  oauthProviders,
   signInWithEmail,
   signInWithOAuth,
   signUpWithEmail,
   type Aanmeldmodus,
+  type OAuthProvider,
 } from '@/modules/auth';
+import { clientEnv } from '@/lib/env';
 import { bewaarWerkcode } from '@/modules/organisaties';
 import { t } from '@/shared/i18n';
 import { space } from '@/shared/theme';
@@ -43,6 +46,8 @@ export default function Aanmelden() {
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<{ melding: string; veld?: 'email' | 'wachtwoord' } | null>(null);
   const [gelukt, setGelukt] = useState<string | null>(null);
+  // Leeg zolang de Google-provider uitstaat (QS8-25): zie `oauth-aanbod.ts`.
+  const providers = oauthProviders(clientEnv().oauthGoogle);
 
   async function verzend() {
     setBezig(true);
@@ -67,7 +72,7 @@ export default function Aanmelden() {
     setBezig(false);
   }
 
-  async function metProvider(provider: 'apple' | 'google') {
+  async function metProvider(provider: OAuthProvider) {
     setFout(null);
     const uitkomst = await signInWithOAuth(provider);
     if (!uitkomst.ok) setFout({ melding: uitkomst.melding });
@@ -128,20 +133,24 @@ export default function Aanmelden() {
 
       <WerkIngang />
 
-      <Card nested>
-        <Subheading>{t('aanmelden.bestaand_account')}</Subheading>
-        {Platform.OS === 'web' ? (
-          <View style={styles.providers}>
-            <Button onPress={() => void metProvider('apple')}>Apple</Button>
-            <Button onPress={() => void metProvider('google')}>Google</Button>
-          </View>
-        ) : (
-          // Eerlijk zijn is hier beter dan een knop die niets doet: op native
-          // heeft dit expo-web-browser nodig, en dat is een dependency die nog
-          // niet gekozen is. Zie docs/Q-TODO.docx.
-          <Body muted>{t('aanmelden.alleen_browser')}</Body>
-        )}
-      </Card>
+      {providers.length === 0 ? null : (
+        <Card nested>
+          <Subheading>{t('aanmelden.bestaand_account')}</Subheading>
+          {Platform.OS === 'web' ? (
+            <View style={styles.providers}>
+              {providers.map((provider) => (
+                <Button key={provider} onPress={() => void metProvider(provider)}>
+                  Google
+                </Button>
+              ))}
+            </View>
+          ) : (
+            // Eerlijk zijn is hier beter dan een knop die niets doet: op native
+            // heeft dit expo-web-browser nodig (QS8-197).
+            <Body muted>{t('aanmelden.alleen_browser')}</Body>
+          )}
+        </Card>
+      )}
     </Screen>
   );
 }
