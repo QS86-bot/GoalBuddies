@@ -537,6 +537,15 @@ noemt.
 
 ---
 
+### 2.5d Een adempauze geeft een verbruikte weekpas terug (QS8-861, migratie 0349) — volgorde
+
+⚠️ **Pas na de uitrol van 0344–0348, en 0349 vóór `deploy-web`.** De bundel van QS8-861 zegt in
+het adempauzeformulier "De weekpas die je voor die week inzette, krijg je terug." Zonder 0349
+houdt de database die pas. 0349 verandert de CHECK op `week_pass_events` (er komt `returned` bij)
+en herdefinieert `plan_adempauze()` en `weekpas_standen()`; wacht dus op Quintens "backup gedaan".
+Bij het landen wordt het nummer **0353** (na #868, #869, #864 en #880): hernummer. Beslisdocument:
+`docs/decisions/2026-12-06-een-weekpas-achteraf-binnen-een-venster.md`.
+
 ### 2.5c De weekbelofte in het datamodel (QS8-758, migratie 0312) — volgorde
 
 ⚠️ **Wacht op Quintens "backup gedaan"**: 0312 wijzigt `commitments` (twee kolommen, een
