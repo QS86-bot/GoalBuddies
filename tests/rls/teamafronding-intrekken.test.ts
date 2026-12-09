@@ -203,7 +203,7 @@ describe.runIf(rlsTestsConfigured)('een afrondaanvraag intrekken (QS8-884)', () 
     expect(await kaartVan(cleo)).toBe('afgerond');
   }, TEST_TIMEOUT);
 
-  it('een aanvrager die vertrekt, trekt niets meer in; een teamgenoot kan het teamdoel nog wel afronden (securityreview QS8-884, Laag 2)', async () => {
+  it('een aanvrager die vertrekt, trekt niets meer in, en zijn aanvraag vervalt (QS8-888, 0351)', async () => {
     const td = await rpc(bert, 'maak_teamdoel', { p_group_id: team, p_titel: 'Na vertrek', p_streefdatum: datum(90) });
     const tweede = (td.data as { team_goal_id: string }).team_goal_id;
     const aandeel = ((await rpc(bert, 'neem_aandeel', { p_team_goal_id: tweede })).data as { goal_id: string }).goal_id;
@@ -213,21 +213,18 @@ describe.runIf(rlsTestsConfigured)('een afrondaanvraag intrekken (QS8-884)', () 
     expect(okVan(await rpc(bert, 'vraag_teamdoel_afronding', { p_team_goal_id: tweede }))).toBe(true);
     expect((await rpc(bert, 'verlaat_groep', { p_group_id: team, p_bevestigd: true })).error).toBeNull();
 
-    // Alleen de aanvrager trekt in (besluit Quinten), en wie vertrok is geen lid meer.
+    // Wie vertrok, is geen lid meer en trekt niets in.
     expect(((await rpc(bert, 'trek_teamdoel_afronding_in', { p_team_goal_id: tweede })).data as { reason?: string }).reason).toBe(
       'niet_toegestaan',
     );
+    // ⚠️ Tot QS8-888 bleef de aanvraag hier staan en kon een teamgenoot hem goedkeuren (securityreview QS8-884,
+    //    Laag 2). Besluit Quinten: de aanvraag vervalt bij vertrek. Elke vertrekroute staat in
+    //    `tests/rls/teamafronding-vertrek.test.ts`; hier staat alleen wat dat voor intrekken betekent.
     expect(((await rpc(cleo, 'trek_teamdoel_afronding_in', { p_team_goal_id: tweede })).data as { reason?: string }).reason).toBe(
-      'niet_eigen_aanvraag',
+      'niet_gevraagd',
     );
-    // De aanvraag staat nog, en een teamgenoot rondt af. Wie vertrok krijgt geen bonus (0326, besluit 4).
-    expect(okVan(await rpc(cleo, 'keur_teamdoel_goed', { p_team_goal_id: tweede }))).toBe(true);
-    const { data: bonus } = await adminDb()
-      .from('points_ledger')
-      .select('ref_id')
-      .eq('user_id', bert.id)
-      .eq('reason', 'team_goal_bonus' as never)
-      .eq('ref_id', tweede);
-    expect(bonus).toEqual([]);
+    expect(((await rpc(cleo, 'keur_teamdoel_goed', { p_team_goal_id: tweede })).data as { reason?: string }).reason).toBe(
+      'niet_gevraagd',
+    );
   }, TEST_TIMEOUT);
 });

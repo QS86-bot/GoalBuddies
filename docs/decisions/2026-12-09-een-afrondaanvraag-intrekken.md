@@ -32,7 +32,7 @@ hand gebroken; welke test welke mutatie vangt, staat in de kop van dat bestand. 
 De review gaf akkoord, zonder Kritiek, Hoog of Middel. Er waren drie Laag-punten:
 
 1. **De rij wordt vergrendeld vóór de lidtoets.** Dat patroon komt uit 0326. Het staat als dossierrij QS8-886.
-2. **Een aanvrager die vertrekt, kan zijn aanvraag niet meer intrekken.** Een teamgenoot kan het teamdoel nog wel
-   afronden; wie vertrok, krijgt dan geen bonus. Dat past bij "alleen de aanvrager", en het staat nu onder test.
-   Een nieuw lid kan in die tijd geen eigen aanvraag doen (`al_gevraagd`), maar wel goedkeuren.
+2. **Een aanvrager die vertrekt, kan zijn aanvraag niet meer intrekken.** Eerst bleef de aanvraag dan staan, en kon
+   een teamgenoot hem goedkeuren. **Quinten besloot op 09-12-2026 dat de aanvraag bij vertrek vervalt** (QS8-888,
+   migratie 0351, `docs/decisions/2026-12-09-een-afrondaanvraag-vervalt-bij-vertrek.md`).
 3. **De race tussen intrekken en goedkeuren is niet met twee sessies gemeten.** Dat staat als dossierrij QS8-887.
