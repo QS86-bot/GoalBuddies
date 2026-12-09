@@ -66,6 +66,8 @@ const REGISTER: Readonly<Record<string, string>> = {
     'SECURITY DEFINER, alleen service_role (0335, QS8-687); leest `breathers` van de eigenaar die hij afsluit, om een verstreken week vrij te stellen in plaats van gemist te boeken, en geeft geen rij terug.',
   annuleer_adempauze:
     'SECURITY DEFINER; leest en verwijdert alleen de eigen rij (`user_id = v_uid`).',
+  open_adempauzeroutes:
+    'SECURITY DEFINER (QS8-874, 0351); leest alleen eigen rijen (`user_id = v_uid`, op een eigen doel) voor dezelfde overlapcontrole als `plan_adempauze()`, en geeft per doel alleen terug óf er nog een route is, nooit een pauze.',
 };
 
 interface Wereld {
