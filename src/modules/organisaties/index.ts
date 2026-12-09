@@ -37,6 +37,7 @@ export {
 export {
   keurTeamafrondingGoed,
   laadAfrondstand,
+  trekTeamafrondingIn,
   vraagTeamafronding,
   type Afrondstand,
 } from './teamafronding';

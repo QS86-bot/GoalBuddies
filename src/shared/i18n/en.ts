@@ -3305,6 +3305,18 @@ export const en: Record<Sleutel, string> = {
     'The team has completed this team goal.',
   'teamdoel.afgerond_uitleg':
     'A teammate approved the completion.',
+  'teamdoel.intrekken':
+    'Withdraw request',
+  'teamdoel.intrekken_titel':
+    'Withdraw the request?',
+  'teamdoel.intrekken_uitleg':
+    'Your teammates can then no longer approve the completion. You can request it again later.',
+  'teamdoel.intrekken_knop':
+    'Withdraw',
+  'teamdoel.intrekken_niet_eigen':
+    'Only the person who requested completion can withdraw the request.',
+  'teamdoel.intrekken_mislukt':
+    'Withdrawing failed. Try again.',
   'nietgevonden.titel': 'Not found',
   'nietgevonden.kop': 'This page does not exist',
   'nietgevonden.tekst': 'The address is wrong, or the page is no longer there.',

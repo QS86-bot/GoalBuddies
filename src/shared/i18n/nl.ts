@@ -3945,6 +3945,18 @@ export const nl = {
     'Het team heeft dit teamdoel afgerond.',
   'teamdoel.afgerond_uitleg':
     'Een teamgenoot keurde de afronding goed.',
+  'teamdoel.intrekken':
+    'Aanvraag intrekken',
+  'teamdoel.intrekken_titel':
+    'Aanvraag intrekken?',
+  'teamdoel.intrekken_uitleg':
+    'Je teamgenoten kunnen de afronding dan niet meer goedkeuren. Je kunt later opnieuw aanvragen.',
+  'teamdoel.intrekken_knop':
+    'Intrekken',
+  'teamdoel.intrekken_niet_eigen':
+    'Alleen wie de afronding aanvroeg, kan de aanvraag intrekken.',
+  'teamdoel.intrekken_mislukt':
+    'Intrekken lukte niet. Probeer het opnieuw.',
   // QS8-825: het scherm voor een adres dat niet bestaat (app/+not-found.tsx).
   'nietgevonden.titel': 'Niet gevonden',
   'nietgevonden.kop': 'Deze pagina bestaat niet',
