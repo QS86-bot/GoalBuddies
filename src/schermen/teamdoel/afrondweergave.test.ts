@@ -29,4 +29,10 @@ describe('afrondweergave', () => {
     expect(afrondweergave('archived', 5, 'geen')).toBe('geen');
     expect(afrondweergave('iets anders', 5, 'ander')).toBe('geen');
   });
+
+  it('wie buiten staat (bijvoorbeeld in een gearchiveerde teamgroep) krijgt geen knop die de server weigert', () => {
+    expect(afrondweergave('active', 5, 'buiten')).toBe('geen');
+    expect(afrondweergave('active', 0, 'buiten')).toBe('geen');
+    expect(afrondweergave('completed', 5, 'buiten')).toBe('afgerond');
+  });
 });

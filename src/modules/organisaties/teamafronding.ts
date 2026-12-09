@@ -23,17 +23,25 @@ import { afrondDb } from './teamafronding.tijdelijk';
  *    aanvraag ontbreekt is gemak en geen grendel: een scherm dat achterloopt krijgt `eigen_afronding` terug.
  */
 
-/** `geen`: niets aangevraagd. `eigen`: jij vroeg het aan. `ander`: een teamgenoot vroeg het aan. */
-export type Afrondstand = 'geen' | 'eigen' | 'ander';
+/**
+ * `geen`: niets aangevraagd. `eigen`: jij vroeg het aan. `ander`: een teamgenoot vroeg het aan. `buiten`: de server gaf
+ * geen rij, dus jij kunt hier niets aanvragen of goedkeuren.
+ *
+ * ⚠️ **`buiten` is geen `geen`** (securityreview QS8-878, Laag 1). Het teamdoel lees je via `mag_groep_lezen()`, die
+ *    een gearchiveerde groep doorlaat; de stand en de RPC's lopen via `is_group_member()`, die dat niet doet. Een lid
+ *    van een gearchiveerde teamgroep ziet het teamdoel dus wel, en kreeg eerst een knop "Afronding aanvragen" die de
+ *    server met `niet_toegestaan` weigerde. Nul rijen is daarom: geen kaart.
+ */
+export type Afrondstand = 'geen' | 'eigen' | 'ander' | 'buiten';
 
 /**
  * De afrondstand van één teamdoel.
  *
- * ⚠️ Nul rijen is `geen`: de server geeft die aan wie geen lid is en voor een teamdoel dat niet bestaat. Het scherm
- *    heeft dan al `null` van `laadTeamdoel()` gekregen en toont deze stand niet.
+ * ⚠️ Nul rijen is `buiten`: de server geeft die aan wie geen actief lid van een levende teamgroep is, en voor een
+ *    teamdoel dat niet bestaat.
  */
 export async function laadAfrondstand(teamGoalId: string): Promise<Afrondstand> {
-  if (!uuidSchema.safeParse(teamGoalId).success) return 'geen';
+  if (!uuidSchema.safeParse(teamGoalId).success) return 'buiten';
   const { data, error } = await afrondDb().rpc('teamdoel_afrondstand', { p_team_goal_id: teamGoalId });
   if (error) {
     reportError(error, 'teamafronding.stand', { team_goal_id: teamGoalId });
@@ -45,7 +53,8 @@ export async function laadAfrondstand(teamGoalId: string): Promise<Afrondstand> 
 /** De rijen van `teamdoel_afrondstand()` als stand. Los van de aanroep, zodat de vertaling te toetsen is. */
 export function afrondstandUit(rijen: readonly { gevraagd: boolean; door_mij: boolean }[] | null): Afrondstand {
   const rij = rijen?.length === 1 ? rijen[0] : undefined;
-  if (rij === undefined || !rij.gevraagd) return 'geen';
+  if (rij === undefined) return 'buiten';
+  if (!rij.gevraagd) return 'geen';
   return rij.door_mij ? 'eigen' : 'ander';
 }
 

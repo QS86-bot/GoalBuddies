@@ -34,6 +34,9 @@ import { laatOrganisatieAanmaken } from './organisatie-toelating';
  *       account" (die toetst de hele rij en zag de extra kolom).
  *    4. De toets `afronding_gevraagd_door is not null` weg uit `gevraagd` → alleen "een aanvraag van een verwijderd
  *       account telt niet" rood.
+ *    5. De tak `stand === 'buiten'` weg uit `afrondweergave()` → alleen "in een gearchiveerde teamgroep" rood: het
+ *       teamdoel bleef leesbaar (`mag_groep_lezen()` laat een archief door) en de kaart toonde `geenstap`
+ *       (securityreview, Laag 1).
  */
 
 const SETUP_TIMEOUT = 240_000;
@@ -88,28 +91,30 @@ describe.runIf(rlsTestsConfigured)('een teamdoel afronden, van scherm tot punten
   let bert: TestUser; // vraagt aan
   let cleo: TestUser; // keurt goed
   let frits: TestUser; // nergens lid
+  let gijs: TestUser; // was lid en vertrok
   let team: string;
   let doel: string;
   let bertsAandeel: string;
 
   beforeAll(async () => {
-    [anna, bert, cleo, frits] = await Promise.all([
+    [anna, bert, cleo, frits, gijs] = await Promise.all([
       createTestUser('tafr-anna'),
       createTestUser('tafr-bert'),
       createTestUser('tafr-cleo'),
       createTestUser('tafr-frits'),
+      createTestUser('tafr-gijs'),
     ]);
     await laatOrganisatieAanmaken(anna);
     const o = await rpc(anna, 'maak_organisatie', { p_naam: 'Afrond BV' });
     const org = (o.data as { organization_id: string }).organization_id;
     orgs.push(org);
     const code = (await rpc(anna, 'organisatie_uitnodigcode', { p_organization_id: org })).data as { code: string };
-    for (const wie of [bert, cleo]) expect(okVan(await rpc(wie, 'word_organisatielid', { p_code: code.code }))).toBe(true);
+    for (const wie of [bert, cleo, gijs]) expect(okVan(await rpc(wie, 'word_organisatielid', { p_code: code.code }))).toBe(true);
     team = ((await rpc(anna, 'maak_teamgroep', { p_organization_id: org, p_naam: 'Team Afrond' })).data as { group_id: string }).group_id;
     groepen.push(team);
     registreerGroep(team);
     const { data: g } = await adminDb().from('groups').select('invite_code').eq('id', team).single();
-    for (const wie of [bert, cleo]) {
+    for (const wie of [bert, cleo, gijs]) {
       expect(okVan(await rpc(wie, 'join_group_with_code', { code: (g as { invite_code: string }).invite_code }))).toBe(true);
     }
     const td = await rpc(bert, 'maak_teamdoel', { p_group_id: team, p_titel: 'Samen af', p_streefdatum: datum(90) });
@@ -176,12 +181,20 @@ describe.runIf(rlsTestsConfigured)('een teamdoel afronden, van scherm tot punten
       const r = await rpc(wie, 'teamdoel_afrondstand', { p_team_goal_id: doel });
       expect(r.error).toBeNull();
       expect(r.data).toEqual([]);
-      expect(await als(wie, () => organisaties.laadAfrondstand(doel))).toBe('geen');
+      expect(await als(wie, () => organisaties.laadAfrondstand(doel))).toBe('buiten');
     }
     const verzonnen = await rpc(cleo, 'teamdoel_afrondstand', { p_team_goal_id: '00000000-0000-4000-8000-000000000000' });
     expect(verzonnen.data).toEqual([]);
     const anoniem = await anonDb().rpc('teamdoel_afrondstand' as never, { p_team_goal_id: doel } as never);
     expect(anoniem.error?.code).toBe('42501');
+  }, TEST_TIMEOUT);
+
+  it('een oud-lid leest de stand niet meer (securityreview, Laag 3)', async () => {
+    expect((await rpc(gijs, 'teamdoel_afrondstand', { p_team_goal_id: doel })).data).toEqual([
+      { gevraagd: true, door_mij: false },
+    ]);
+    expect((await rpc(gijs, 'verlaat_groep', { p_group_id: team, p_bevestigd: true })).error).toBeNull();
+    expect((await rpc(gijs, 'teamdoel_afrondstand', { p_team_goal_id: doel })).data).toEqual([]);
   }, TEST_TIMEOUT);
 
   it('een scherm dat achterloopt: de vrager krijgt de reden, en de server keurt niets goed', async () => {
@@ -223,5 +236,19 @@ describe.runIf(rlsTestsConfigured)('een teamdoel afronden, van scherm tot punten
     expect((await rpc(cleo, 'teamdoel_afrondstand', { p_team_goal_id: tweede })).data).toEqual([
       { gevraagd: false, door_mij: false },
     ]);
+  }, TEST_TIMEOUT);
+
+  it('in een gearchiveerde teamgroep geen stand en geen kaart, ook al is het teamdoel nog leesbaar (Laag 1 en 3)', async () => {
+    const td = await rpc(cleo, 'maak_teamdoel', { p_group_id: team, p_titel: 'Derde', p_streefdatum: datum(90) });
+    const derde = (td.data as { team_goal_id: string }).team_goal_id;
+    expect((await rpc(anna, 'archiveer_groep', { p_group_id: team, p_bevestigd: true })).error).toBeNull();
+    expect((await rpc(cleo, 'teamdoel_afrondstand', { p_team_goal_id: derde })).data).toEqual([]);
+    const kaart = await als(cleo, async () => {
+      const stand = await organisaties.laadTeamdoel(derde, cleo.id);
+      if (stand === null) return 'geen toegang';
+      return afrondweergave(stand.teamdoel.status, stand.balk.aantal, await organisaties.laadAfrondstand(derde));
+    });
+    // Leesbaar of niet: in geen van beide gevallen een knop die de server weigert.
+    expect(['geen', 'geen toegang']).toContain(kaart);
   }, TEST_TIMEOUT);
 });

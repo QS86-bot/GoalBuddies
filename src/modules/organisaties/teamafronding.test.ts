@@ -21,9 +21,9 @@ const DOEL = '11111111-1111-4111-8111-111111111111';
 beforeEach(() => rpc.mockReset());
 
 describe('afrondstandUit', () => {
-  it('geen rij, of een rij zonder aanvraag, is geen aanvraag', () => {
-    expect(afronding.afrondstandUit(null)).toBe('geen');
-    expect(afronding.afrondstandUit([])).toBe('geen');
+  it('geen rij is buiten (geen kaart), een rij zonder aanvraag is geen aanvraag', () => {
+    expect(afronding.afrondstandUit(null)).toBe('buiten');
+    expect(afronding.afrondstandUit([])).toBe('buiten');
     expect(afronding.afrondstandUit([{ gevraagd: false, door_mij: false }])).toBe('geen');
   });
 
@@ -32,12 +32,12 @@ describe('afrondstandUit', () => {
     expect(afronding.afrondstandUit([{ gevraagd: true, door_mij: false }])).toBe('ander');
   });
 
-  it('meer dan één rij is geen stand die de server belooft, en dan geldt geen aanvraag', () => {
+  it('meer dan één rij is geen stand die de server belooft, en dan geldt buiten', () => {
     const twee = [
       { gevraagd: true, door_mij: false },
       { gevraagd: true, door_mij: true },
     ];
-    expect(afronding.afrondstandUit(twee)).toBe('geen');
+    expect(afronding.afrondstandUit(twee)).toBe('buiten');
   });
 });
 
@@ -77,7 +77,7 @@ describe('de aanroepen', () => {
   it('een ongeldig id gaat de deur niet uit', async () => {
     expect(await afronding.vraagTeamafronding('geen-uuid')).toEqual({ ok: false, melding: t('teamdoel.afronden_mislukt') });
     expect(await afronding.keurTeamafrondingGoed('geen-uuid')).toEqual({ ok: false, melding: t('teamdoel.goedkeuren_mislukt') });
-    expect(await afronding.laadAfrondstand('geen-uuid')).toBe('geen');
+    expect(await afronding.laadAfrondstand('geen-uuid')).toBe('buiten');
     expect(rpc).not.toHaveBeenCalled();
   });
 
