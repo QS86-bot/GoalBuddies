@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 
-import { zetWeekpasAchterafIn, type DoelStand, type WeekpasVensters } from '@/modules/goals';
+import { zetWeekpasAchterafIn, type AdempauzeRoutes, type DoelStand, type WeekpasVensters } from '@/modules/goals';
 import { t, vergelijkTekst } from '@/shared/i18n';
 import {
   Body,
@@ -11,6 +11,7 @@ import {
   Subheading,
   weekpasAanbod,
   weekpasUitleg,
+  type AdempauzeRouteProps,
   type WeekpasAanbod,
   type WeekpasWeigering,
 } from '@/shared/ui';
@@ -90,6 +91,8 @@ function useWeigeringen() {
 /** Wat het aanbod "weekpas achteraf" van buiten nodig heeft. */
 interface AanbodHulp {
   readonly vensters: WeekpasVensters;
+  /** De routes naar een adempauze achteraf per doel — QS8-874, `open_adempauzeroutes()`. */
+  readonly routes: AdempauzeRoutes;
   /** De tijdzone van de gebruiker; `null` zolang het profiel er niet is, en dan is er geen aanbod. */
   readonly tz: string | null;
   readonly onKlaar: () => void;
@@ -136,6 +139,25 @@ function aanbodVoor(stand: DoelStand, hulp: AanbodHulp & Weigeringen): WeekpasAa
     onKlaar: hulp.onKlaar,
     onOpenDoel: adempauze,
   };
+}
+
+/**
+ * De route naar een adempauze achteraf voor één doel — QS8-874.
+ *
+ * ⚠️ **Eén knop naar het formulier, niet twee.** Staat er een aanbod, dan noemt dat de adempauze al; staat er een
+ *    weigering mét adempauzeknop, dan ook. Alleen anders komt de route erbij. Welke week, en óf het nog kan, beslist
+ *    `open_adempauzeroutes()` (0351); hier wordt niets gerekend.
+ */
+export function routeVoor(
+  goalId: string,
+  routes: AdempauzeRoutes,
+  aanbod: WeekpasAanbod | null,
+  weigering: WeekpasWeigering | null,
+  onOpen: (goalId: string, week: string) => void,
+): AdempauzeRouteProps | null {
+  const route = routes.get(goalId);
+  if (route === undefined || aanbod !== null || weigering?.onAdempauze) return null;
+  return { pasTerug: route.pasTerug, onOpen: () => onOpen(goalId, route.cycleStart) };
 }
 
 function rijenMetTitel(
@@ -186,19 +208,24 @@ function StandKaarten({
       <Body muted>{t('vandaag.reeks_telt_weken')}</Body>
 
       <View style={styles.standen}>
-        {rijen.map(({ stand, titel }) => (
-          <DoelStandKaart
-            key={stand.goalId}
-            titel={titel}
-            huidigeReeks={stand.huidigeReeks}
-            besteReeks={stand.besteReeks}
-            punten={stand.punten}
-            weekpas={stand.weekpas}
-            afgeslotenCyclus={afgeslotenCyclus}
-            aanbod={aanbodVoor(stand, aanbod)}
-            weigering={aanbod.weigeringen.get(stand.goalId) ?? null}
-          />
-        ))}
+        {rijen.map(({ stand, titel }) => {
+          const doelAanbod = aanbodVoor(stand, aanbod);
+          const weigering = aanbod.weigeringen.get(stand.goalId) ?? null;
+          return (
+            <DoelStandKaart
+              key={stand.goalId}
+              titel={titel}
+              huidigeReeks={stand.huidigeReeks}
+              besteReeks={stand.besteReeks}
+              punten={stand.punten}
+              weekpas={stand.weekpas}
+              afgeslotenCyclus={afgeslotenCyclus}
+              aanbod={doelAanbod}
+              weigering={weigering}
+              route={routeVoor(stand.goalId, aanbod.routes, doelAanbod, weigering, aanbod.onAdempauzeAchteraf)}
+            />
+          );
+        })}
       </View>
 
       {/*
@@ -232,6 +259,7 @@ export function VandaagStandBlok({
       afgeslotenCyclus={v.geslotenStart}
       loading={v.loading}
       vensters={v.vensters}
+      routes={v.adempauzeRoutes}
       tz={v.klok?.tz ?? null}
       onKlaar={v.herlaad}
       // ⚠️ Het vertrek via het aanbod markeren, zodat Vandaag bij terugkomst herlaadt (besluit Quinten 08-12-2026).

@@ -12,6 +12,7 @@ import {
 } from '@/modules/completions';
 import {
   doelIdsInBeeld,
+  fetchAdempauzeRoutes,
   fetchBadges,
   fetchDoelnamen,
   fetchDoelStanden,
@@ -26,7 +27,7 @@ import {
 } from '@/modules/goals';
 import { useAsync, useAsyncMetTerugval } from '@/shared/ui';
 
-import { GEEN_VENSTERS, GEEN_WEEKDOELEN } from './constanten';
+import { GEEN_ROUTES, GEEN_VENSTERS, GEEN_WEEKDOELEN } from './constanten';
 import { tijdVan } from './tijd-vorm';
 import { useHerlaadNaVertrek } from './herlaad-bij-terugkeer';
 import { laadTips } from './tips';
@@ -281,7 +282,17 @@ function useLosseBlokken(userId: string | null, tijd: Tijd, ronde: number) {
     [userId, ronde],
   );
 
-  return { badges, getuigenissen, verschijning, openstaand, vensters };
+  /**
+   * De routes naar een adempauze achteraf per doel — QS8-874. Ook buiten het venster en zonder voorraad; de database
+   * beslist (0351). Apart falend en met `ronde` herladen, net als de vensters.
+   */
+  const adempauzeRoutes = useAsyncMetTerugval(
+    userId ? () => fetchAdempauzeRoutes() : null,
+    GEEN_ROUTES,
+    [userId, ronde],
+  );
+
+  return { badges, getuigenissen, verschijning, openstaand, vensters, adempauzeRoutes };
 }
 
 /**

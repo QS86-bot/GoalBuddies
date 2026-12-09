@@ -74,6 +74,11 @@ export const BRUGGEN: readonly Brug[] = [
     sleutel: 'open_weekpasvensters',
     reden: 'migratie 0346 (QS8-756) staat nog niet op productie; de lezing van de open vensters (QS8-827)',
   },
+  {
+    pad: 'src/modules/goals/weekpas-achteraf.tijdelijk.ts',
+    sleutel: 'open_adempauzeroutes',
+    reden: 'migratie 0351 (QS8-874, voorlopig nummer) staat nog niet op productie; de route naar een adempauze achteraf',
+  },
 ];
 
 const BEWERINGEN = [

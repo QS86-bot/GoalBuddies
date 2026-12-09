@@ -8,7 +8,8 @@ import { supabase } from '../../lib/supabase';
  * De typebrug van de weekpas achteraf — QS8-827.
  *
  * ⚠️ **Tijdelijk.** Migratie 0346 (QS8-756) staat nog niet op productie, dus `src/lib/database.types.ts` kent de functies
- *    `open_weekpasvensters` en `zet_weekpas_achteraf_in` nog niet in de gegenereerde typen. Dat bestand werk je
+ *    `open_weekpasvensters` en `zet_weekpas_achteraf_in` nog niet in de gegenereerde typen. Sinds QS8-874 draagt de brug
+ *    ook `open_adempauzeroutes` (0351), om dezelfde reden. Dat bestand werk je
  *    niet met de hand bij (CLAUDE.md, QS8-569); de brug staat hier, en `tests/beloftes/typebrug-register.ts` wordt rood
  *    zodra de typen de naam wél kennen.
  *
@@ -28,12 +29,23 @@ export type OpenWeekpasvensterRij = {
 
 type Publiek = Gecorrigeerd['public'];
 
+/** Een rij van `open_adempauzeroutes()` (QS8-874, migratie 0351). */
+export type OpenAdempauzerouteRij = {
+  readonly goal_id: string;
+  readonly cycle_start_date: string;
+  readonly pas_verbruikt: boolean;
+};
+
 export type AchterafDatabase = Omit<Gecorrigeerd, 'public'> & {
   readonly public: Omit<Publiek, 'Functions'> & {
     readonly Functions: Publiek['Functions'] & {
       readonly open_weekpasvensters: {
         readonly Args: Record<string, never>;
         readonly Returns: readonly OpenWeekpasvensterRij[];
+      };
+      readonly open_adempauzeroutes: {
+        readonly Args: Record<string, never>;
+        readonly Returns: readonly OpenAdempauzerouteRij[];
       };
       readonly zet_weekpas_achteraf_in: {
         readonly Args: { p_goal_id: string; p_cycle_start_date: string };

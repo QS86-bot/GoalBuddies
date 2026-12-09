@@ -9,6 +9,7 @@ import { puntenUitleg, streakLabel, weekpasReddeDezeCyclus } from './metrics';
 import { StreakCounter } from './StreakCounter';
 import { Caption, Subheading } from './Text';
 import { Weekpas } from './Weekpas';
+import { AdempauzeRoute, type AdempauzeRouteProps } from './AdempauzeRoute';
 import type { WeekpasAanbod, WeekpasWeigering } from './WeekpasAchteraf';
 
 /**
@@ -47,6 +48,8 @@ interface Props {
   readonly aanbod?: WeekpasAanbod | null;
   /** De definitieve weigering die na de herlading blijft staan, of `null` — QS8-850. */
   readonly weigering?: WeekpasWeigering | null;
+  /** De route naar een adempauze achteraf, of `null` — QS8-874. */
+  readonly route?: AdempauzeRouteProps | null;
 }
 
 export function DoelStandKaart({
@@ -58,6 +61,7 @@ export function DoelStandKaart({
   afgeslotenCyclus,
   aanbod = null,
   weigering = null,
+  route = null,
 }: Props) {
   const theme = useTheme();
 
@@ -118,9 +122,16 @@ export function DoelStandKaart({
       */}
       <Caption>{puntenUitleg()}</Caption>
 
-      {weekpas === null ? null : (
+      {weekpas === null ? (
+        // ⚠️ QS8-874: zonder weekpasstand staat de route los, anders verdween hij met het blok.
+        route === null ? null : (
+          <View style={[styles.scheiding, { borderTopColor: theme.colors.border }]}>
+            <AdempauzeRoute {...route} />
+          </View>
+        )
+      ) : (
         <View style={[styles.scheiding, { borderTopColor: theme.colors.border }]}>
-          <Weekpas stand={weekpas} reddeVorigeWeek={gered} aanbod={aanbod} weigering={weigering} />
+          <Weekpas stand={weekpas} reddeVorigeWeek={gered} aanbod={aanbod} weigering={weigering} route={route} />
         </View>
       )}
     </View>

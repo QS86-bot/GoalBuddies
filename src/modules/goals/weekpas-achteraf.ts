@@ -57,6 +57,44 @@ export async function fetchWeekpasVensters(): Promise<WeekpasVensters> {
   return kaart;
 }
 
+/** Een gemiste week die nog als adempauze achteraf kan (QS8-874). */
+export interface AdempauzeRoute {
+  /** `cycle_start_date` van de laatst gesloten week. */
+  readonly cycleStart: string;
+  /** Is er op die week een weekpas verbruikt? Dan geeft de adempauze hem terug (0349). */
+  readonly pasTerug: boolean;
+}
+
+/** De routes per doel-id. Hoogstens één per doel: alleen de laatst gesloten week kan nog (0330). */
+export type AdempauzeRoutes = ReadonlyMap<string, AdempauzeRoute>;
+
+/**
+ * De gemiste weken die Vandaag nog als adempauze achteraf mag aanbieden — QS8-874, `open_adempauzeroutes()` (0351).
+ *
+ * ⚠️ **De database beslist welke routes er zijn**, ook buiten het weekpasvenster en zonder voorraad: alleen eigen doelen,
+ *    alleen de laatst gesloten week, geen overlap met een pauze, geen weekbelofte, en alleen zolang de reeks nog niet
+ *    gevallen is (een verbruikte pas of een open venster). De keuze staat in de kop van 0351.
+ *
+ * ⚠️ **Faalt stil en geeft een lege Map**, net als `fetchWeekpasVensters()`: een route is een aanbod, geen voorwaarde
+ *    om Vandaag te zien. Vóór de uitrol van 0351 bestaat de functie niet, en dan is "geen route" precies goed.
+ *
+ * ⚠️ **Privé.** Een route verraadt een gemiste week (domeinregel 7); niets hieruit hoort op een groepsscherm.
+ */
+export async function fetchAdempauzeRoutes(): Promise<AdempauzeRoutes> {
+  const { data, error } = await achterafDb().rpc('open_adempauzeroutes');
+
+  if (error) {
+    reportError(error, 'adempauze.routes', { sqlstate: error.code });
+    return new Map();
+  }
+
+  const kaart = new Map<string, AdempauzeRoute>();
+  for (const rij of data ?? []) {
+    kaart.set(rij.goal_id, { cycleStart: rij.cycle_start_date, pasTerug: rij.pas_verbruikt });
+  }
+  return kaart;
+}
+
 /**
  * De tekst bij elke weigerreden van `zet_weekpas_achteraf_in()`.
  *

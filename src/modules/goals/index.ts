@@ -153,9 +153,12 @@ export { fetchDoelStanden, type DoelStand, type Reeks } from './stand';
 export { doelIdsInBeeld } from './doelen-in-beeld';
 
 export {
+  fetchAdempauzeRoutes,
   fetchWeekpasVensters,
   weekpasAchterafMeldingen,
   zetWeekpasAchterafIn,
+  type AdempauzeRoute,
+  type AdempauzeRoutes,
   type WeekpasVenster,
   type WeekpasVensters,
 } from './weekpas-achteraf';
