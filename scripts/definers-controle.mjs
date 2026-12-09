@@ -643,6 +643,12 @@ const LEESREGISTER = new Map([
       'Geeft alleen eigen vensters terug (doel, cyclus, eindtijd); een ander krijgt nul rijen. ' +
       'Gemeten: `tests/rls/weekpas-achteraf.test.ts` (de buddy ziet 0).',
   ],
+  [
+    'open_adempauzeroutes',
+    'Scoping in de `where`: `g.owner_id = auth.uid()`, en elke deelquery hangt aan dat doel en aan `user_id = auth.uid()` ' +
+      '(QS8-874, 0351). Geeft alleen eigen routes terug (doel, cyclus, of de pas terugkomt); een groepslid krijgt nul ' +
+      'rijen, en zonder sessie stopt de functie vooraan. Gemeten: `tests/rls/adempauze-route.test.ts` (privé: de buddy ziet geen).',
+  ],
   ['weekpas_standen', 'Scoping in de `where`: `auth.uid() is not null and g.owner_id = auth.uid()`.'],
   ['mijn_bevestigingsstanden', 'Scoping in de `where`: `g.owner_id = auth.uid()`. Geeft per weekdoel alleen `gedaan`/`nodig`, geen namen.'],
   ['verwijder_mijn_account', 'Alles hangt aan `mij := auth.uid()`; leest `group_members` alleen om de laatste-beheerder-toets te doen.'],

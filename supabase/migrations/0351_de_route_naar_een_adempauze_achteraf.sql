@@ -48,7 +48,7 @@
 -- ---------------------------------------------------------------------------
 
 create or replace function public.open_adempauzeroutes()
-  returns table (goal_id uuid, cycle_start_date date, pas_verbruikt boolean)
+  returns table (goal_id uuid, cycle_start_date date, pas_terug boolean)
   language plpgsql
   stable
   security definer
@@ -73,6 +73,11 @@ begin
   v_vandaag  := coalesce(eigenaarsdatum(v_uid), current_date);
   v_gesloten := v_vandaag - ((extract(dow from v_vandaag)::int - v_startdag + 7) % 7) - 7;
 
+  -- ⚠️ **`pas_terug` volgt de teruggave van `plan_adempauze()` (0349/0350), niet alleen de `spent`-rij.**
+  --    Security-review van QS8-874: met een volle voorraad (`weekpas_maximum()`) geeft de adempauze de
+  --    pas niet terug, en dan zei de route het wél. 📏 Gemeten: `pas_verbruikt = t` naast
+  --    `{"ok": true, "hersteld": 1, "teruggegeven": 0}`. Zelfde drie toetsen als de lus daar: een
+  --    `spent`-rij, nog geen `returned`-rij, en de voorraad onder het maximum.
   return query
   select g.id,
          v_gesloten,
@@ -82,7 +87,20 @@ begin
               and e.user_id = v_uid
               and e.event = 'spent'
               and e.cycle_start_date = v_gesloten
+              and not exists (
+                select 1 from week_pass_events r
+                 where r.goal_id = g.id
+                   and r.user_id = v_uid
+                   and r.event = 'returned'
+                   and r.cycle_start_date = v_gesloten
+              )
          )
+         and (
+           select coalesce(sum(case when x.event = 'spent' then -1 else 1 end), 0)
+             from week_pass_events x
+            where x.user_id = v_uid
+              and x.goal_id = g.id
+         ) < weekpas_maximum()
     from goals g
    where g.owner_id = v_uid
      and exists (

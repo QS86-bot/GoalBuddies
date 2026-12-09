@@ -33,7 +33,7 @@ type Publiek = Gecorrigeerd['public'];
 export type OpenAdempauzerouteRij = {
   readonly goal_id: string;
   readonly cycle_start_date: string;
-  readonly pas_verbruikt: boolean;
+  readonly pas_terug: boolean;
 };
 
 export type AchterafDatabase = Omit<Gecorrigeerd, 'public'> & {

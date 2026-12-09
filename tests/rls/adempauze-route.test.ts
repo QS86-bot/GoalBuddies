@@ -67,7 +67,7 @@ const ALS = (wie: 'uid' | 'buddy') => `
 /** De routes van de eigenaar als één regel: `week:pas` per rij, of `geen`. */
 const ROUTES = (wie: 'uid' | 'buddy' = 'uid') => `
   ${ALS(wie)}
-  select '»' || coalesce((select string_agg(r.cycle_start_date || ':' || r.pas_verbruikt, ',')
+  select '»' || coalesce((select string_agg(r.cycle_start_date || ':' || r.pas_terug, ',')
     from open_adempauzeroutes() r), 'geen');
   reset role;
 `;
@@ -103,6 +103,24 @@ describe.skipIf(!beschikbaar)('QS8-874 — de route naar een adempauze achteraf 
       expect(uit).toEqual([`${week}:true`, 'ok:1', 'geen']);
     },
   );
+
+  it('een pas op die week, maar de voorraad is weer vol: route zonder belofte van de pas (security-review)', () => {
+    // Breek: laat `pas_terug` alleen naar de `spent`-rij kijken, en hier staat `true` naast `teruggegeven: 0`.
+    const week = gesloten(1);
+    const uit = uitkomsten(`
+      ${opzet(1, week, 'missed', 29)}
+      insert into week_pass_events (user_id, goal_id, event, cycle_start_date)
+        select uid, goal, e.event, e.datum::date from v,
+          (values ('granted', '${addDays(week, -14)}'), ('earned', '${addDays(week, -7)}'),
+                  ('earned', '${addDays(week, 7)}')) e(event, datum);
+      ${PAS(week)}
+      ${ROUTES()}
+      ${ALS('uid')}
+      select '»' || (plan_adempauze((select goal from v), date '${week}', date '${week}') ->> 'teruggegeven');
+      reset role;
+    `);
+    expect(uit).toEqual([`${week}:false`, '0']);
+  });
 
   it('zonder pas maar met een open venster: route zonder pas', () => {
     const week = gesloten(1);

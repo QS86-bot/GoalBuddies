@@ -61,7 +61,10 @@ export async function fetchWeekpasVensters(): Promise<WeekpasVensters> {
 export interface AdempauzeRoute {
   /** `cycle_start_date` van de laatst gesloten week. */
   readonly cycleStart: string;
-  /** Is er op die week een weekpas verbruikt? Dan geeft de adempauze hem terug (0349). */
+  /**
+   * Geeft de adempauze een weekpas terug? Alleen als er op die week een is verbruikt, hij nog niet terug is, en de
+   * voorraad niet al vol is: dezelfde toetsen als `plan_adempauze()` (0350). Een volle voorraad zegt hier `false`.
+   */
   readonly pasTerug: boolean;
 }
 
@@ -90,7 +93,7 @@ export async function fetchAdempauzeRoutes(): Promise<AdempauzeRoutes> {
 
   const kaart = new Map<string, AdempauzeRoute>();
   for (const rij of data ?? []) {
-    kaart.set(rij.goal_id, { cycleStart: rij.cycle_start_date, pasTerug: rij.pas_verbruikt });
+    kaart.set(rij.goal_id, { cycleStart: rij.cycle_start_date, pasTerug: rij.pas_terug });
   }
   return kaart;
 }

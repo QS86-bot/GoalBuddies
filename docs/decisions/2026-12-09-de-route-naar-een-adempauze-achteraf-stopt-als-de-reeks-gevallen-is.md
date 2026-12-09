@@ -28,8 +28,12 @@ Strenger dan `plan_adempauze()`, met hetzelfde predicaat als `weekpas_achteraf_b
 
 ## Wat gemeten is
 
-- RLS (`tests/rls/adempauze-route.test.ts`, 10 gevallen, twee week-starts): bij elk geval met een route ook de echte aanroep van `plan_adempauze()` op die week. Elke voorwaarde is met de hand gebroken, en elke breuk viel op de bedoelde test.
+- RLS (`tests/rls/adempauze-route.test.ts`, 11 gevallen, twee week-starts): bij elk geval met een route ook de echte aanroep van `plan_adempauze()` op die week. Elke voorwaarde is met de hand gebroken, en elke breuk viel op de bedoelde test.
 - Render (`tests/render/weekpas-achteraf.test.ts`): de route zonder aanbod, met de week die meegaat; de tekst met de pas onder de melding "gered"; geen tweede knop; ook zonder weekpasstand. `routeVoor()` los getoetst; beide wachters met de hand gebroken.
+
+## Uit de security-review
+
+De route zei eerst "krijg je de weekpas terug" zodra er een `spent`-rij op die week stond. `plan_adempauze()` geeft de pas alleen terug als hij nog niet terug is en de voorraad onder `weekpas_maximum()` ligt. 📏 Gemeten: een route met de pas naast `teruggegeven: 0`, bij een voorraad die in de lopende week weer vol liep. `pas_terug` gebruikt nu dezelfde drie toetsen; de test met een volle voorraad staat ernaast. De Laag-bevinding over de weekregel op een derde plek staat in `docs/ENGINEER-REVIEW.md`.
 
 ## Wat een aanname is
 
