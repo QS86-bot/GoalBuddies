@@ -71,7 +71,7 @@ export const en: Record<Sleutel, string> = {
   'auth.verwijder.mislukt_kort': 'Deleting your account did not work.',
 
   'auth.oauth.alleen_browser':
-    'Signing in with Apple or Google only works in the browser for now. Use your email address for the time being.',
+    'Signing in with Google only works in the browser for now. Use your email address for the time being.',
   'auth.oauth.mislukt': 'Signing in with this provider did not work. Try your email address.',
 
   'profiel.laden_mislukt': 'Your profile could not be loaded.',
@@ -387,7 +387,7 @@ export const en: Record<Sleutel, string> = {
   'aanmelden.heb_al_account': 'I already have an account',
   'aanmelden.ben_nieuw': 'I am new here',
   'aanmelden.bestaand_account': 'Or use an existing account',
-  'aanmelden.alleen_browser': 'Signing in with Apple or Google currently only works in the browser.',
+  'aanmelden.alleen_browser': 'Signing in with Google currently only works in the browser.',
   // Second entry: work — QS8-663
   'aanmelden.positionering': 'Reach goals together, without anyone feeling judged. For small teams of up to 25 people and for groups of friends.',
   'aanmelden.werk_kop': 'I am here through work',

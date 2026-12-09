@@ -158,7 +158,7 @@ export const nl = {
   'auth.verwijder.mislukt_kort': 'Je account verwijderen lukte niet.',
 
   'auth.oauth.alleen_browser':
-    'Inloggen met Apple of Google werkt nu alleen in de browser. Gebruik voorlopig je e-mailadres.',
+    'Inloggen met Google werkt nu alleen in de browser. Gebruik voorlopig je e-mailadres.',
   'auth.oauth.mislukt': 'Inloggen via deze aanbieder lukte niet. Probeer je e-mailadres.',
 
   'profiel.laden_mislukt': 'Je profiel kon niet geladen worden.',
@@ -568,7 +568,7 @@ export const nl = {
   'aanmelden.heb_al_account': 'Ik heb al een account',
   'aanmelden.ben_nieuw': 'Ik ben nieuw hier',
   'aanmelden.bestaand_account': 'Of gebruik een bestaand account',
-  'aanmelden.alleen_browser': 'Inloggen met Apple of Google werkt op dit moment alleen in de browser.',
+  'aanmelden.alleen_browser': 'Inloggen met Google werkt op dit moment alleen in de browser.',
   // Tweede ingang: zakelijk — QS8-663
   'aanmelden.positionering': 'Samen doelen halen, zonder dat iemand zich beoordeeld voelt. Voor kleine teams tot 25 mensen en voor vriendengroepen.',
   'aanmelden.werk_kop': 'Ik kom via mijn werk',
