@@ -24,6 +24,7 @@ type RpcKlassementenRij = RpcRij<{
   positie: number;
   total_members: number;
   total_groups: number;
+  cursor_at: string;
 }>;
 
 export interface KlassementenRij extends Klassementsrij {
@@ -31,6 +32,13 @@ export interface KlassementenRij extends Klassementsrij {
   readonly groepnaam: string;
   readonly ledental: number;
   readonly totaalGroepen: number;
+  /**
+   * De eigen `joined_at` van de kijker in deze groep, als tekst van PostgREST — QS8-869. Alleen voor de cursor, nooit voor weergave.
+   *
+   * ⚠️ **Tekst en geen `Date`**: Postgres bewaart microseconden en een `Date` milliseconden. Een afgeronde cursor kan een groep in
+   *    dezelfde milliseconde overslaan of herhalen.
+   */
+  readonly cursorAt: string;
 }
 
 /** Eén regel op de kaart: een klassementsregel met de markering of hij van de kijker is. */
@@ -66,6 +74,7 @@ export function naarKlassementenRij(rij: RpcKlassementenRij): KlassementenRij | 
   if (typeof rij.user_id !== 'string') return null;
   if (typeof rij.punten !== 'number') return null;
   if (typeof rij.positie !== 'number') return null;
+  if (typeof rij.cursor_at !== 'string' || rij.cursor_at === '') return null;
 
   return {
     groupId: rij.group_id,
@@ -76,7 +85,42 @@ export function naarKlassementenRij(rij: RpcKlassementenRij): KlassementenRij | 
     positie: Number(rij.positie),
     ledental: Number(rij.total_members ?? 0),
     totaalGroepen: Number(rij.total_groups ?? 0),
+    cursorAt: rij.cursor_at,
   };
+}
+
+/** De cursor van "Alle klassementen" zoals de RPC hem terugneemt: na welke (joined_at, group_id) de volgende bladzijde begint — QS8-869. */
+export interface KlassementenCursor {
+  readonly naAt: string;
+  readonly naId: string;
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * De cursor na deze rij, als één tekst voor `useBladerlijst` — QS8-869.
+ *
+ * ⚠️ **De groep staat vooraan en de tijd erachter**, gescheiden door de eerste `|`: een uuid bevat er nooit een, dus het knippen hangt
+ *    niet af van hoe PostgREST de tijd schrijft.
+ */
+export function klassementenCursor(rij: Pick<KlassementenRij, 'groupId' | 'cursorAt'>): string {
+  return `${rij.groupId}|${rij.cursorAt}`;
+}
+
+/**
+ * Leest een cursor terug, of `null` voor de eerste bladzijde.
+ *
+ * ⚠️ **Een onleesbare cursor begint vooraan** en gooit niet. Dat herhaalt hoogstens groepen (en `ontdubbelRijen()` vangt dat op);
+ *    een cursor die "ergens" begint, kan groepen overslaan, en dat is precies de fout van QS8-869.
+ */
+export function leesKlassementenCursor(na: string | null): KlassementenCursor | null {
+  if (na === null) return null;
+  const knip = na.indexOf('|');
+  if (knip === -1) return null;
+  const naId = na.slice(0, knip);
+  const naAt = na.slice(knip + 1);
+  if (!UUID.test(naId) || naAt === '') return null;
+  return { naAt, naId };
 }
 
 function naarRegel(rij: KlassementenRij, mijnId: string): Klassementregel {
@@ -122,8 +166,12 @@ export function groepeerKlassementen(rijen: readonly KlassementenRij[], mijnId: 
 /**
  * Haalt dubbele rijen weg uit samengevoegde bladzijden: dezelfde groep en hetzelfde lid, de eerste wint.
  *
- * ⚠️ **Dit moet vóór het groeperen**, want `groepeerKlassementen()` groepeert alle rijen in één keer op groep. Iemand die tussen twee bladzijden ergens lid
- *    wordt, verschuift de offset, en dan staat een groep op beide bladzijden; zonder deze stap wordt dat één kaart met dubbele regels.
+ * ⚠️ **Dit moet vóór het groeperen**, want `groepeerKlassementen()` groepeert alle rijen in één keer op groep.
+ *
+ * ⚠️ **Met de cursor van QS8-869 (0349) komt een groep in de normale gang niet op twee bladzijden**: de RPC geeft alleen groepen ná
+ *    `(joined_at, group_id)` van de laatste, en wie ergens lid wordt, komt achteraan. Deze stap is de vangrail voor wat overblijft: een
+ *    onleesbare cursor begint vooraan (`leesKlassementenCursor()`), en dan wordt dat geen kaart met dubbele regels. De andere richting,
+ *    een overgeslagen groep, vangt hij niet op; die sluit de cursor uit en niet deze functie.
  */
 export function ontdubbelRijen(rijen: readonly KlassementenRij[]): readonly KlassementenRij[] {
   const gezien = new Set<string>();

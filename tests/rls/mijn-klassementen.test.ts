@@ -14,12 +14,14 @@ import { adminDb, anonDb, createTestUser, registreerGroep, removeTestUsers, rlsT
  *
  * MET DE HAND GEBROKEN (zie de PR): de poort (lid_van_levende_groep, m.user_id = auth.uid(), klassement_aan,
  * organization_id, automatisch), de sommen zonder filter op groep, `rank()` in plaats van `row_number()`, de eigen rij
- * (`or user_id = auth.uid()`), de grant aan anon, de klem op het aantal groepen, een datumkolom erbij.
+ * (`or user_id = auth.uid()`), de grant aan anon, de klem op het aantal groepen, een datumkolom erbij. Het bladeren met de cursor (QS8-869) staat in
+ * `tests/rls/mijn-klassementen-cursor.test.ts`.
  */
 
 const SETUP_TIMEOUT = 240_000;
 const TEST_TIMEOUT = 60_000;
-const SLEUTELS = ['display_name', 'group_id', 'group_name', 'positie', 'punten', 'total_groups', 'total_members', 'user_id'];
+// ⚠️ Sinds QS8-869 (0349) met `cursor_at`: de eigen `joined_at` van de kijker, de sleutel van de cursor. Zie AC6b.
+const SLEUTELS = ['cursor_at', 'display_name', 'group_id', 'group_name', 'positie', 'punten', 'total_groups', 'total_members', 'user_id'];
 
 interface Rij {
   readonly group_id: string;
@@ -30,6 +32,7 @@ interface Rij {
   readonly positie: number;
   readonly total_members: number;
   readonly total_groups: number;
+  readonly cursor_at: string;
 }
 
 interface Standrij {
@@ -74,10 +77,13 @@ async function geefPunten(wie: TestUser, groupId: string, delta: number): Promis
   if (r.error) throw new Error(`punten boeken: ${r.error.message}`);
 }
 
-async function mijn(wie: TestUser, limit?: number, offset?: number): Promise<Rij[]> {
+async function mijn(wie: TestUser, limit?: number, na?: { readonly at: string; readonly id: string }): Promise<Rij[]> {
   const args: Record<string, unknown> = {};
   if (limit !== undefined) args.p_limit = limit;
-  if (offset !== undefined) args.p_offset = offset;
+  if (na !== undefined) {
+    args.p_na_at = na.at;
+    args.p_na_id = na.id;
+  }
   const { data, error } = await wie.db.rpc('mijn_klassementen' as never, args as never);
   expect(error, JSON.stringify(error)).toBeNull();
   return (data ?? []) as unknown as Rij[];
@@ -196,10 +202,19 @@ describe.runIf(rlsTestsConfigured)('mijn_klassementen() volgt groep_klassement()
     expect(rijen.some((r) => r.group_id === elders.id || r.group_id === uit.id), 'een groep zonder klassement stond erin').toBe(false);
   }, TEST_TIMEOUT);
 
-  it('AC6: precies deze kolommen, geen datum en geen delta', async () => {
+  it('AC6: precies deze kolommen, geen delta', async () => {
     const rijen = await mijn(anna);
     expect(rijen.length).toBeGreaterThan(0);
     for (const r of rijen) expect(Object.keys(r).sort()).toEqual(SLEUTELS);
+  }, TEST_TIMEOUT);
+
+  it('AC6b (QS8-869): cursor_at is in elke rij de eigen joined_at van de kijker in die groep, ook op de rijen van anderen', async () => {
+    const rijen = await mijn(anna);
+    const eigen = await adminDb().from('group_members').select('group_id, joined_at').eq('user_id', anna.id);
+    expect(eigen.error).toBeNull();
+    const sinds = new Map(((eigen.data ?? []) as { group_id: string; joined_at: string }[]).map((r) => [r.group_id, Date.parse(r.joined_at)]));
+    expect(rijen.some((r) => r.user_id !== anna.id), 'geen rij van een ander lid om op te toetsen').toBe(true);
+    for (const r of rijen) expect(Date.parse(r.cursor_at), `${r.group_id}/${r.user_id}`).toBe(sinds.get(r.group_id));
   }, TEST_TIMEOUT);
 
   it('AC7: anon mag hem niet aanroepen', async () => {
@@ -219,8 +234,10 @@ describe.runIf(rlsTestsConfigured)('mijn_klassementen() volgt groep_klassement()
     expect(groepen.length).toBeGreaterThanOrEqual(2);
     expect(alles[0]?.total_groups).toBe(groepen.length);
 
-    const eerste = await mijn(anna, 1, 0);
-    const tweede = await mijn(anna, 1, 1);
+    const eerste = await mijn(anna, 1);
+    const laatste = eerste.at(-1);
+    if (laatste === undefined) throw new Error('lege eerste bladzijde');
+    const tweede = await mijn(anna, 1, { at: laatste.cursor_at, id: laatste.group_id });
     const g1 = new Set(eerste.map((r) => r.group_id));
     const g2 = new Set(tweede.map((r) => r.group_id));
     expect(g1.size).toBe(1);
@@ -228,7 +245,7 @@ describe.runIf(rlsTestsConfigured)('mijn_klassementen() volgt groep_klassement()
     expect([...g1].some((g) => g2.has(g)), 'de pagina\'s overlappen').toBe(false);
 
     expect(await mijn(anna, 1000)).toEqual(alles);
-    expect(await mijn(anna, 10, -5)).toEqual(alles);
+    expect(await mijn(anna, -5)).toEqual([]);
   }, TEST_TIMEOUT);
 
   it('AC10: hoogstens zes rijen per groep', async () => {

@@ -105,21 +105,48 @@ describe('mijn_klassementen() en groep_klassement() delen één poort en één v
   it('mijn_klassementen: hoogstens 20 groepen per aanroep, standaard 10, en een vaste vijf', () => {
     const sql = zonderCommentaar(mijn.lichaam);
     expect(sql).toMatch(/least\(coalesce\(p_limit, 10\), 20\)/);
-    expect(sql).toMatch(/greatest\(0, coalesce\(p_offset, 0\)\)/);
     expect(sql).toMatch(/volgnr <= 5/);
     expect(mijn.lichaam).not.toMatch(/p_top|p_aantal/);
   });
 
-  it('mijn_klassementen: geen datum en geen delta in de uitvoer, en de woorden van de zichtbaarheidscontrole niet in het lichaam', () => {
+  /**
+   * ⚠️ **QS8-869: bladeren op een waarde en niet op een plek.** Met `offset` sloeg de volgende bladzijde een groep over zodra de kijker
+   *    tussendoor een groep verliet (gemeten in de kop van 0349). De cursor is `(joined_at, group_id)`, met dezelfde volgorde als de
+   *    `order by`. IJKING (met de hand, 09-12-2026): `offset` terugzetten of de cursorvergelijking weghalen -> deze toets valt om.
+   */
+  it('mijn_klassementen: bladert op een cursor in de volgorde van de order by, nooit met een offset', () => {
+    const sql = zonderCommentaar(mijn.lichaam);
+    expect(sql).not.toMatch(/\boffset\b|p_offset/);
+    expect(sql).toMatch(/\(a\.sinds, a\.gid\) > \(p_na_at, p_na_id\)/);
+    expect(sql).toMatch(/order by a\.sinds asc, a\.gid asc/);
+    expect(sql).toMatch(/order by gr\.sinds asc, gr\.gid asc, gr\.volgnr asc/);
+  });
+
+  /**
+   * ⚠️ **"Geen datum" betekent: geen tijd die iets over punten of over een ánder lid zegt** (A54/A57, domeinregel 10). Sinds QS8-869
+   *    staat er precies één tijdkolom in de uitvoer, `cursor_at`, en die is de eigen `joined_at` van de kijker: `sinds` komt uit `m`,
+   *    de rij met `m.user_id = auth.uid()`, en niet uit `lm` (de leden). IJKING (met de hand, 09-12-2026): in de uitvoer `gr.sinds`
+   *    vervangen door een `joined_at` van `lm` doorgegeven via `standen`, of `m.user_id = auth.uid()` weghalen -> deze toets valt om.
+   */
+  it('mijn_klassementen: de enige tijd in de uitvoer is de eigen joined_at van de kijker, geen delta, en de woorden van de zichtbaarheidscontrole niet in het lichaam', () => {
     const sql = zonderCommentaar(mijn.lichaam);
     const uitvoer = sql.slice(sql.lastIndexOf('select\n    gr.'), sql.indexOf('from gerangschikt'));
-    expect(uitvoer).not.toMatch(/sinds|joined_at|created_at|delta/);
+    expect(uitvoer).not.toMatch(/joined_at|created_at|delta/);
+    expect(uitvoer.match(/sinds/g)).toEqual(['sinds']);
+    expect(uitvoer).toMatch(/gr\.sinds\s*$/);
+    expect(sql).toMatch(/m\.joined_at\s+as sinds/);
+    expect(sql).toMatch(/where m\.user_id = auth\.uid\(\)/);
+    expect(sql).toMatch(/mj\.sinds,/);
+    expect(sql).not.toMatch(/lm\.joined_at/);
+    expect(mijn.bestand).toMatch(/RETURNS TABLE\([^)]*total_groups bigint, cursor_at timestamptz\)/);
     expect(mijn.lichaam).not.toMatch(/zichtbaarheid|open_groep/);
   });
 
   it('de migratie sluit anon en public af en geeft authenticated expliciet het recht', () => {
-    expect(mijn.bestand).toMatch(/revoke all on function public\.mijn_klassementen\(integer, integer\) from public, anon, authenticated;/);
-    expect(mijn.bestand).toMatch(/grant execute on function public\.mijn_klassementen\(integer, integer\) to authenticated;/);
+    expect(mijn.bestand).toMatch(/revoke all on function public\.mijn_klassementen\(integer, timestamptz, uuid\) from public, anon, authenticated;/);
+    expect(mijn.bestand).toMatch(/grant execute on function public\.mijn_klassementen\(integer, timestamptz, uuid\) to authenticated;/);
+    // De oude handtekening met de offset bestaat niet meer naast de nieuwe (QS8-869).
+    expect(mijn.bestand).toMatch(/drop function if exists public\.mijn_klassementen\(integer, integer\);/);
     expect(mijn.bestand).toMatch(/security definer/i);
     expect(mijn.bestand).toMatch(/set search_path/i);
   });
