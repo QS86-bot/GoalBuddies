@@ -5,11 +5,13 @@ import { StyleSheet, View } from 'react-native';
 import { useSession } from '@/modules/auth';
 import { toonCode } from '@/modules/buddies';
 import {
+  benoemBeheerder,
   fetchMijnOrganisaties,
   fetchOrganisatieleden,
   fetchOrganisatieteams,
   fetchUitnodigcode,
   maakTeam,
+  treedTerugAlsBeheerder,
   verlaatOrganisatie,
   vernieuwOrganisatiecode,
   zetLidUit,
@@ -75,13 +77,19 @@ export default function OrganisatieScherm() {
           body: t('organisatie.niet_gevonden_tekst'),
         }}
       >
-        {(org) => <Inhoud organisatie={org} />}
+        {(org) => <Inhoud organisatie={org} onRolGewijzigd={mijn.herlaad} />}
       </AsyncView>
     </Screen>
   );
 }
 
-function Inhoud({ organisatie }: { readonly organisatie: Organisatie }) {
+function Inhoud({
+  organisatie,
+  onRolGewijzigd,
+}: {
+  readonly organisatie: Organisatie;
+  readonly onRolGewijzigd: () => void;
+}) {
   const beheerder = organisatie.rol === 'admin';
   // Uitzetten wisselt de code (0316); dit getal laat het codeblok opnieuw lezen.
   const [codeVersie, setCodeVersie] = useState(0);
@@ -95,6 +103,7 @@ function Inhoud({ organisatie }: { readonly organisatie: Organisatie }) {
         organisatieId={organisatie.id}
         beheerder={beheerder}
         onUitgezet={() => setCodeVersie((n) => n + 1)}
+        onTeruggetreden={onRolGewijzigd}
       />
       <Teamsblok organisatieId={organisatie.id} beheerder={beheerder} />
       {beheerder ? <Codeblok organisatieId={organisatie.id} versie={codeVersie} /> : null}
@@ -157,13 +166,45 @@ interface LedenblokProps {
   readonly organisatieId: string;
   readonly beheerder: boolean;
   readonly onUitgezet: () => void;
+  readonly onTeruggetreden: () => void;
 }
 
-function Ledenblok({ organisatieId, beheerder, onUitgezet }: LedenblokProps) {
+/** Wat een rij kan, na een tik op de knop met drie puntjes. */
+type Ledenhandeling = 'benoemen' | 'uitzetten' | 'terugtreden';
+type LedenStap = 'dicht' | 'menu' | Ledenhandeling;
+
+/**
+ * De handelingen op één rij — QS8-879.
+ *
+ * ⚠️ **Een lid krijgt hier niets** (besluit 6): zonder beheerdersrol is de lijst leeg en staat
+ *    er geen knop. Een beheerder krijgt bij een gewoon lid *benoemen* en *uitzetten*, bij
+ *    zichzelf alleen *terugtreden*, en bij een andere beheerder niets: niemand degradeert of
+ *    zet een andere beheerder uit (keuze 9 van 0316, keuze 2 van 0318).
+ * ⚠️ **De server toetst alles opnieuw.** Deze lijst bepaalt alleen welke knoppen er staan.
+ */
+function rijHandelingen(
+  beheerder: boolean,
+  lid: Organisatielid,
+  eigenId: string | null,
+): readonly Ledenhandeling[] {
+  if (!beheerder) return [];
+  if (lid.userId === eigenId) return lid.rol === 'admin' ? ['terugtreden'] : [];
+  return lid.rol === 'member' ? ['benoemen', 'uitzetten'] : [];
+}
+
+function Ledenblok({ organisatieId, beheerder, onUitgezet, onTeruggetreden }: LedenblokProps) {
   const { userId } = useSession();
   const lijst = useBladerlijst((na) => fetchOrganisatieleden(organisatieId, na), [organisatieId]);
   // Eén rij tegelijk heeft een menu of bevestiging open; een tweede openen sluit de eerste.
   const [actief, setActief] = useState<{ userId: string; stap: LedenStap } | null>(null);
+
+  function klaar(handeling: Ledenhandeling) {
+    setActief(null);
+    // Ook na terugtreden: anders blijft je eigen rij "beheerder" zeggen terwijl de kop "lid" zegt.
+    lijst.herlaad();
+    if (handeling === 'terugtreden') onTeruggetreden();
+    if (handeling === 'uitzetten') onUitgezet();
+  }
 
   return (
     <Card>
@@ -186,14 +227,11 @@ function Ledenblok({ organisatieId, beheerder, onUitgezet }: LedenblokProps) {
                 key={lid.userId}
                 organisatieId={organisatieId}
                 lid={lid}
-                kanUitzetten={beheerder && lid.rol === 'member' && lid.userId !== userId}
+                eigen={lid.userId === userId}
+                handelingen={rijHandelingen(beheerder, lid, userId)}
                 stap={actief?.userId === lid.userId ? actief.stap : 'dicht'}
                 onStap={(stap) => setActief(stap === 'dicht' ? null : { userId: lid.userId, stap })}
-                onUitgezet={() => {
-                  setActief(null);
-                  lijst.herlaad();
-                  onUitgezet();
-                }}
+                onKlaar={klaar}
               />
             ))}
             <MeerLaden
@@ -209,42 +247,46 @@ function Ledenblok({ organisatieId, beheerder, onUitgezet }: LedenblokProps) {
   );
 }
 
-function uitzettenTekst(naam: string): BevestigingsTekst {
+function bevestigingsTekst(handeling: Ledenhandeling, naam: string): BevestigingsTekst {
   return {
-    titel: t('organisatie.uitzetten_titel'),
-    uitleg: t('organisatie.uitzetten_uitleg', { naam }),
-    bevestig: t('organisatie.uitzetten_bevestig', { naam }),
+    titel: t(`organisatie.${handeling}_titel`),
+    uitleg: t(`organisatie.${handeling}_uitleg`, { naam }),
+    bevestig: t(`organisatie.${handeling}_bevestig`, { naam }),
   };
 }
 
-type LedenStap = 'dicht' | 'menu' | 'bevestig';
+function voerHandelingUit(
+  handeling: Ledenhandeling,
+  organisatieId: string,
+  lid: Organisatielid,
+): Promise<Resultaat<true>> {
+  if (handeling === 'benoemen') return benoemBeheerder(organisatieId, lid.userId);
+  if (handeling === 'uitzetten') return zetLidUit(organisatieId, lid.userId);
+  return treedTerugAlsBeheerder(organisatieId);
+}
+
+interface LedenrijProps {
+  readonly organisatieId: string;
+  readonly lid: Organisatielid;
+  readonly eigen: boolean;
+  readonly handelingen: readonly Ledenhandeling[];
+  readonly stap: LedenStap;
+  readonly onStap: (stap: LedenStap) => void;
+  readonly onKlaar: (handeling: Ledenhandeling) => void;
+}
 
 /**
  * ⚠️ **Een rij is even hoog met en zonder knop** (QS8-773, besluit van Quinten: variant B).
  *    De knop met drie puntjes heeft een raakvlak van 44 punten en een rij heeft
- *    daar minstens de hoogte van; het woord "Uitzetten" staat pas in het menu
+ *    daar minstens de hoogte van; de woorden van de handelingen staan pas in het menu
  *    eronder. Het menu en de bevestiging staan **in** de lijst en niet erboven:
  *    een zwevend vlak legt zich op native over de rijen eronder en vangt hun
  *    aanrakingen.
- *
- * ⚠️ **Een lid krijgt hier niets.** `kanUitzetten` is de enige schakelaar, en
- *    voor een lid is hij `false`: de rij is dan alleen naam en rol (besluit 6).
  */
-function Ledenrij({
-  organisatieId,
-  lid,
-  kanUitzetten,
-  stap,
-  onStap,
-  onUitgezet,
-}: {
-  readonly organisatieId: string;
-  readonly lid: Organisatielid;
-  readonly kanUitzetten: boolean;
-  readonly stap: LedenStap;
-  readonly onStap: (stap: LedenStap) => void;
-  readonly onUitgezet: () => void;
-}) {
+function Ledenrij({ organisatieId, lid, eigen, handelingen, stap, onStap, onKlaar }: LedenrijProps) {
+  const label = eigen
+    ? t('organisatie.eigen_acties_label')
+    : t('organisatie.acties_label', { naam: lid.naam });
   return (
     <View style={styles.blok}>
       <View style={styles.ledenrij}>
@@ -252,57 +294,63 @@ function Ledenrij({
           <Body>{lid.naam}</Body>
         </View>
         {lid.rol === 'admin' ? <Caption>{t('organisatie.rol_beheerder')}</Caption> : null}
-        {kanUitzetten ? (
+        {handelingen.length > 0 ? (
           <MeerKnop
-            accessibilityLabel={t('organisatie.acties_label', { naam: lid.naam })}
+            accessibilityLabel={label}
             open={stap !== 'dicht'}
             onPress={() => onStap(stap === 'dicht' ? 'menu' : 'dicht')}
           />
         ) : null}
       </View>
-      <Uitzetstappen
+      <Ledenstappen
         organisatieId={organisatieId}
         lid={lid}
+        handelingen={handelingen}
         stap={stap}
         onStap={onStap}
-        onUitgezet={onUitgezet}
+        onKlaar={onKlaar}
       />
     </View>
   );
 }
 
+function menuLabel(handeling: Ledenhandeling, naam: string): string {
+  if (handeling === 'terugtreden') return t('organisatie.terugtreden_knop');
+  return t(`organisatie.${handeling}_label`, { naam });
+}
+
 /** Het menu en de bevestiging onder een rij; ze staan in de lijst en zweven niet. */
-function Uitzetstappen({
+function Ledenstappen({
   organisatieId,
   lid,
+  handelingen,
   stap,
   onStap,
-  onUitgezet,
-}: {
-  readonly organisatieId: string;
-  readonly lid: Organisatielid;
-  readonly stap: LedenStap;
-  readonly onStap: (stap: LedenStap) => void;
-  readonly onUitgezet: () => void;
-}) {
+  onKlaar,
+}: Omit<LedenrijProps, 'eigen'>) {
   const handeling = useHandeling();
 
   if (stap === 'dicht') return null;
   if (stap === 'menu') {
     return (
-      <Button
-        variant="stil"
-        accessibilityLabel={t('organisatie.uitzetten_label', { naam: lid.naam })}
-        onPress={() => onStap('bevestig')}
-      >
-        {t('organisatie.uitzetten_knop')}
-      </Button>
+      <View style={styles.rij}>
+        {handelingen.map((h) => (
+          <Button
+            key={h}
+            variant="stil"
+            accessibilityLabel={menuLabel(h, lid.naam)}
+            onPress={() => onStap(h)}
+          >
+            {t(`organisatie.${h}_knop`)}
+          </Button>
+        ))}
+      </View>
     );
   }
 
   return (
     <Bevestiging
-      tekst={uitzettenTekst(lid.naam)}
+      tekst={bevestigingsTekst(stap, lid.naam)}
       bezig={handeling.bezig}
       fout={handeling.fout}
       onAnnuleer={() => {
@@ -310,7 +358,10 @@ function Uitzetstappen({
         handeling.wisFout();
       }}
       onBevestig={() =>
-        void handeling.voerUit(() => zetLidUit(organisatieId, lid.userId), onUitgezet)
+        void handeling.voerUit(
+          () => voerHandelingUit(stap, organisatieId, lid),
+          () => onKlaar(stap),
+        )
       }
     />
   );
