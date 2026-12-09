@@ -313,7 +313,7 @@ squats per dag". GoalBuddies gaat over je bedrijf, je studie, je carrière, en d
 is een volwassene die aan iets echts werkt. **Als de app eruitziet als Duolingo, voelt het
 doel kleiner dan het is.**
 
-**Richting: rustig gereedschap met momenten van vreugde.** Standaard kalm, strak, veel
+**Richting: rustig gereedschap met momenten van vreugde.** ⚠️ *Vervangen op 19-11-2026 (QS8-722): zie CLAUDE.md, Stack; dit is de oorspronkelijke redenering.* Standaard kalm, strak, veel
 witruimte, serieuze typografie. De feestelijkheid bestaat wél, maar gedoseerd en precies
 op de momenten waarop je hem verdiend hebt: een goedkeuring die binnenkomt, een mijlpaal
 die valt, een doel dat af is.

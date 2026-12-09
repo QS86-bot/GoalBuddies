@@ -363,7 +363,7 @@ Typecheck, lint en alle 86 controlescripts groen;
 | Database | Supabase `goalbuddies`, ref `wehgocadxehottiiyvsc`, regio `eu-west-3`, gratis tier |
 | Hosting | Hostinger, account `u349450154`, domein `q-projects.tech` |
 | Doeladres | `goalbuddies.q-projects.tech` — live sinds 24-08 (QS8-99/QS8-100), deployen met `npm run deploy` |
-| Design-referentie | `tracker.q-projects.tech` — de Status Tracker, zelfde stelsel |
+| Design-referentie | geen; de Status Tracker is alleen de herkomst van het navy-stelsel — zie CLAUDE.md, *Stack* |
 
 **Linear is de bron van waarheid voor wát er gebouwd moet worden.** Dit bestand
 zegt alleen in welke volgorde en waar de valkuilen zitten.
@@ -943,7 +943,7 @@ niet kon, staat in `docs/VOLGENDE-SESSIE.md` bij punt 0.
 **Code — de app staat, met doelen, weekdoelen en groepen.**
 - Expo SDK 57, React 19.2, RN 0.86, TypeScript 6 strict (plus extra strengheid)
 - `src/shared/time` — de twee klokken plus `now()`
-- `src/shared/theme` — navy-stelsel, drie themastanden
+- `src/shared/theme` — zeven uiterlijken in donker en licht (`uiterlijken.ts`), plus de tokens
 - `src/shared/ui` — 17 componenten, met de domeinregels erin gebakken
 - `src/modules/auth` — sessie, profiel, Zod-schema's
 - `src/modules/goals` — doelen, weekdoelen, cyclus
@@ -2008,4 +2008,4 @@ Niet opnieuw ter discussie stellen zonder Quinten. Volledige onderbouwing in
 | Puntenmodel | Plafond +2, vloer +1, gemiste week −1, adempauze 0. Plafond per doel stijgt bij extra taken |
 | Straf | Alleen bij een verstreken deadline, nooit bij een gemiste week |
 | Backlog-indeling | Per epic, zoals PRD sectie 7 |
-| Design | Q-Projects navy-stelsel, gedeeld met de Status Tracker |
+| Design | zeven uiterlijken die de gebruiker kiest — zie CLAUDE.md, *Stack* |
