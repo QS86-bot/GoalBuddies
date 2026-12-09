@@ -3,6 +3,7 @@ import { useState } from 'react';
 import {
   keurTeamafrondingGoed,
   laadAfrondstand,
+  trekTeamafrondingIn,
   vraagTeamafronding,
   type Afrondstand,
   type Teamdoelstand,
@@ -94,14 +95,7 @@ function Kaart({ weergave, ...h }: KaartProps) {
         </Card>
       );
     case 'wachten':
-      return (
-        <Card>
-          <Subheading>{t('teamdoel.afronden_kop')}</Subheading>
-          <Body>{t('teamdoel.afronden_gevraagd')}</Body>
-          <Fout melding={h.melding} />
-          <Caption>{t('teamdoel.afronden_wacht')}</Caption>
-        </Card>
-      );
+      return <Wachten {...h} />;
     case 'aanvragen':
       return <Aanvragen {...h} />;
     case 'goedkeuren':
@@ -167,6 +161,47 @@ function Goedkeuren(props: Handeling) {
           <Caption>{t('teamdoel.afronden_bonus')}</Caption>
           <Button variant="primair" block onPress={() => setOpen(true)}>
             {t('teamdoel.afronden_goedkeuren')}
+          </Button>
+        </>
+      )}
+    </Card>
+  );
+}
+
+/**
+ * Je eigen aanvraag: wachten op een teamgenoot, of intrekken (QS8-884, 0350).
+ *
+ * ⚠️ De intrekknop is `secundair` en staat achter een bevestiging, zoals elke handeling die iets weghaalt. Er gaat
+ *    geen bericht naar de groep; daarna toont de kaart weer `aanvragen`.
+ */
+function Wachten(props: Handeling) {
+  const [open, setOpen] = useState(false);
+  const h = useHandeling(() => trekTeamafrondingIn(props.id), props);
+  return (
+    <Card>
+      <Subheading>{t('teamdoel.afronden_kop')}</Subheading>
+      <Body>{t('teamdoel.afronden_gevraagd')}</Body>
+      {open ? (
+        <Bevestiging
+          tekst={{
+            titel: t('teamdoel.intrekken_titel'),
+            uitleg: t('teamdoel.intrekken_uitleg'),
+            bevestig: t('teamdoel.intrekken_knop'),
+          }}
+          bezig={h.bezig}
+          fout={props.melding}
+          onBevestig={h.start}
+          onAnnuleer={() => {
+            setOpen(false);
+            props.meld(null);
+          }}
+        />
+      ) : (
+        <>
+          <Fout melding={props.melding} />
+          <Caption>{t('teamdoel.afronden_wacht')}</Caption>
+          <Button variant="secundair" block onPress={() => setOpen(true)}>
+            {t('teamdoel.intrekken')}
           </Button>
         </>
       )}

@@ -71,6 +71,7 @@ function meldingen(): Readonly<Record<string, string>> {
     nog_geen_stap: t('teamdoel.afronden_geen_stap'),
     niet_gevraagd: t('teamdoel.afronden_niet_gevraagd'),
     eigen_afronding: t('teamdoel.afronden_eigen'),
+    niet_eigen_aanvraag: t('teamdoel.intrekken_niet_eigen'),
   };
 }
 
@@ -89,6 +90,21 @@ export async function vraagTeamafronding(teamGoalId: string): Promise<Resultaat<
   const { data, error } = await supabase().rpc('vraag_teamdoel_afronding', { p_team_goal_id: teamGoalId });
   if (error) {
     reportError(error, 'teamafronding.vragen', { team_goal_id: teamGoalId });
+    return { ok: false, melding: terugval };
+  }
+  return afrondUitkomst(data, terugval);
+}
+
+/**
+ * Je eigen afrondaanvraag intrekken (0350, QS8-884). Alleen de aanvrager; er gaat geen bericht naar de groep, en daarna
+ * is het teamdoel weer zonder aanvraag. Afwijzen door een teamgenoot bestaat niet (besluit Quinten 09-12-2026).
+ */
+export async function trekTeamafrondingIn(teamGoalId: string): Promise<Resultaat<true>> {
+  const terugval = t('teamdoel.intrekken_mislukt');
+  if (!uuidSchema.safeParse(teamGoalId).success) return { ok: false, melding: terugval };
+  const { data, error } = await afrondDb().rpc('trek_teamdoel_afronding_in', { p_team_goal_id: teamGoalId });
+  if (error) {
+    reportError(error, 'teamafronding.intrekken', { team_goal_id: teamGoalId });
     return { ok: false, melding: terugval };
   }
   return afrondUitkomst(data, terugval);

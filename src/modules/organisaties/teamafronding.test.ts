@@ -49,6 +49,7 @@ describe('afrondUitkomst', () => {
     ['nog_geen_stap', 'teamdoel.afronden_geen_stap'],
     ['niet_gevraagd', 'teamdoel.afronden_niet_gevraagd'],
     ['eigen_afronding', 'teamdoel.afronden_eigen'],
+    ['niet_eigen_aanvraag', 'teamdoel.intrekken_niet_eigen'],
   ] as const)('%s krijgt een eigen zin', (reden, sleutel) => {
     expect(afronding.afrondUitkomst({ ok: false, reason: reden }, 'terug')).toEqual({ ok: false, melding: t(sleutel) });
   });
@@ -61,15 +62,17 @@ describe('afrondUitkomst', () => {
 });
 
 describe('de aanroepen', () => {
-  it('roepen de RPC van 0326 en de leesfunctie van 0349 aan met het teamdoel, en niets anders', async () => {
+  it('roepen de RPC\'s van 0326 en 0350 en de leesfunctie van 0349 aan met het teamdoel, en niets anders', async () => {
     rpc.mockResolvedValue({ data: { ok: true }, error: null });
     await afronding.vraagTeamafronding(DOEL);
     await afronding.keurTeamafrondingGoed(DOEL);
+    await afronding.trekTeamafrondingIn(DOEL);
     rpc.mockResolvedValue({ data: [{ gevraagd: true, door_mij: false }], error: null });
     expect(await afronding.laadAfrondstand(DOEL)).toBe('ander');
     expect(rpc.mock.calls).toEqual([
       ['vraag_teamdoel_afronding', { p_team_goal_id: DOEL }],
       ['keur_teamdoel_goed', { p_team_goal_id: DOEL }],
+      ['trek_teamdoel_afronding_in', { p_team_goal_id: DOEL }],
       ['teamdoel_afrondstand', { p_team_goal_id: DOEL }],
     ]);
   });
@@ -77,6 +80,7 @@ describe('de aanroepen', () => {
   it('een ongeldig id gaat de deur niet uit', async () => {
     expect(await afronding.vraagTeamafronding('geen-uuid')).toEqual({ ok: false, melding: t('teamdoel.afronden_mislukt') });
     expect(await afronding.keurTeamafrondingGoed('geen-uuid')).toEqual({ ok: false, melding: t('teamdoel.goedkeuren_mislukt') });
+    expect(await afronding.trekTeamafrondingIn('geen-uuid')).toEqual({ ok: false, melding: t('teamdoel.intrekken_mislukt') });
     expect(await afronding.laadAfrondstand('geen-uuid')).toBe('buiten');
     expect(rpc).not.toHaveBeenCalled();
   });

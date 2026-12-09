@@ -1,17 +1,19 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import type { Database as Gecorrigeerd } from '../../lib/database.types.correcties';
+import type { Json } from '../../lib/database.types';
 import { supabase } from '../../lib/supabase';
 
 /**
  * De typebrug van de afrondstand van een teamdoel — QS8-878.
  *
- * ⚠️ **Tijdelijk.** Migratie 0349 (QS8-878) staat nog niet op productie, dus `src/lib/database.types.ts` kent de
- *    functie `teamdoel_afrondstand` nog niet in de gegenereerde typen. Dat bestand werk je niet met de hand bij
+ * ⚠️ **Tijdelijk.** Migratie 0349 (QS8-878) en 0350 (QS8-884) staan nog niet op productie, dus de functies
+ *    `teamdoel_afrondstand` en `trek_teamdoel_afronding_in` staan nog niet in de gegenereerde typen
+ *    (`src/lib/database.types.ts`). Dat bestand werk je niet met de hand bij
  *    (CLAUDE.md, QS8-569); de brug staat hier, en `tests/beloftes/typebrug-register.ts` wordt rood zodra de typen de
  *    naam wél kennen.
  *
- * ⚠️ **Vervolgstap na de uitrol van 0349:** `npm run types:db`, dan dit bestand weg en `afrondDb()` vervangen door
+ * ⚠️ **Vervolgstap na de uitrol van 0349 en 0350:** `npm run types:db`, dan dit bestand weg en `afrondDb()` vervangen door
  *    `supabase()` in `teamafronding.ts`, de ingang uit `BRUGGEN`, en de rij voor dit bestand uit `ZONDER_TOETS` in
  *    `tests/beloftes/typecorrecties.test.ts`.
  *
@@ -37,13 +39,17 @@ export type AfrondDatabase = Omit<Gecorrigeerd, 'public'> & {
         readonly Args: { p_team_goal_id: string };
         readonly Returns: readonly AfrondstandRij[];
       };
+      readonly trek_teamdoel_afronding_in: {
+        readonly Args: { p_team_goal_id: string };
+        readonly Returns: Json;
+      };
     };
   };
 };
 
 export type AfrondDb = SupabaseClient<AfrondDatabase>;
 
-/** Dezelfde client als `supabase()`, met de leesfunctie van 0349 erbij. */
+/** Dezelfde client als `supabase()`, met de leesfunctie van 0349 en de intrekking van 0350 erbij. */
 export function afrondDb(): AfrondDb {
   return supabase() as unknown as AfrondDb;
 }
