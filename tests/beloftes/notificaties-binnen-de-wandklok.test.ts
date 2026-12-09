@@ -448,7 +448,9 @@ afterEach(() => {
  */
 const vensters = vi.hoisted(() => [] as { job: string; volledig: boolean }[]);
 vi.mock('../../supabase/functions/_shared/uurvenster/index.ts', async (echt) => {
-  const mod = await echt<typeof import('../../supabase/functions/_shared/uurvenster/index.ts')>();
+  // ⚠️ Het type van de bron in `src/` en niet van de Edge-kopie: die importeert sinds
+  //    QS8-871 `../termijn/index.ts`, en een `.ts`-extensie trekt `tsc` de Deno-code in.
+  const mod = await echt<typeof import('../../src/shared/uurvenster')>();
   return {
     ...mod,
     sluitVenster: (...args: Parameters<typeof mod.sluitVenster>) => {
