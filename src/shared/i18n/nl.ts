@@ -3900,6 +3900,51 @@ export const nl = {
     'Je hebt al een aandeel in dit teamdoel.',
   'teamdoel.streefdatum_verstreken':
     'De streefdatum van dit teamdoel is voorbij, dus je kunt er geen aandeel meer in nemen.',
+  // QS8-878: een teamdoel afronden en goedkeuren (0326, 0349).
+  'teamdoel.afronden_kop':
+    'Afronden',
+  'teamdoel.afronden_uitleg':
+    'Is het teamdoel af? Vraag de afronding aan. Een teamgenoot keurt hem goed; je eigen aanvraag goedkeuren kan niet.',
+  'teamdoel.afronden_bonus':
+    'Wie een aandeel heeft, krijgt bij de afronding eenmalig 2 punten, hoogstens één keer per kwartaal.',
+  'teamdoel.afronden_aanvragen':
+    'Afronding aanvragen',
+  'teamdoel.afronden_geen_stap':
+    'Afronden kan zodra het team een eerste mijlpaal heeft behaald.',
+  'teamdoel.afronden_gevraagd':
+    'Je hebt de afronding aangevraagd.',
+  'teamdoel.afronden_wacht':
+    'Een teamgenoot keurt hem goed. Je eigen aanvraag goedkeuren kan niet. Daarna is het teamdoel afgerond.',
+  'teamdoel.afronden_ander':
+    'Een teamgenoot vraagt om dit teamdoel af te ronden.',
+  'teamdoel.afronden_definitief':
+    'Keur je goed, dan is het teamdoel afgerond. Dat is definitief.',
+  'teamdoel.afronden_goedkeuren':
+    'Afronding goedkeuren',
+  'teamdoel.afronden_bevestig_titel':
+    'Teamdoel afronden?',
+  'teamdoel.afronden_bevestig_uitleg':
+    'Na je goedkeuring is het teamdoel afgerond voor het hele team. Terugdraaien kan niet.',
+  'teamdoel.afronden_bevestig_knop':
+    'Goedkeuren en afronden',
+  'teamdoel.afronden_eigen':
+    'Dit is je eigen aanvraag. Een teamgenoot keurt hem goed, niet jij.',
+  'teamdoel.afronden_niet_actief':
+    'Dit teamdoel loopt niet meer. Afronden kan alleen bij een lopend teamdoel.',
+  'teamdoel.afronden_al_gevraagd':
+    'Een teamgenoot heeft de afronding al aangevraagd.',
+  'teamdoel.afronden_niet_gevraagd':
+    'Er staat geen aanvraag meer open. Vraag de afronding opnieuw aan.',
+  'teamdoel.afronden_mislukt':
+    'De afronding aanvragen lukte niet. Probeer het opnieuw.',
+  'teamdoel.goedkeuren_mislukt':
+    'Goedkeuren lukte niet. Probeer het opnieuw.',
+  'teamdoel.afgerond_kop':
+    'Afgerond',
+  'teamdoel.afgerond_tekst':
+    'Het team heeft dit teamdoel afgerond.',
+  'teamdoel.afgerond_uitleg':
+    'Een teamgenoot keurde de afronding goed.',
   // QS8-825: het scherm voor een adres dat niet bestaat (app/+not-found.tsx).
   'nietgevonden.titel': 'Niet gevonden',
   'nietgevonden.kop': 'Deze pagina bestaat niet',

@@ -333,18 +333,10 @@ export const WACHT_OP_EEN_BESLUIT = {
     'zo nee, dan hoort de RPC weg.',
   // ⚠️ De drie teamdoel-RPC's van 0319 en 0320 (QS8-654, QS8-655) stonden hier tot
   //    18-11-2026: het scherm is QS8-658 en heeft de aanroepers gebouwd.
-  // ⚠️ De twee afrond-RPC's van QS8-662 (0326) hebben nog geen aanroeper: de
-  //    afrondknop op het teamdoelscherm is een vervolgissue (afleverregel QS8-658).
-  vraag_teamdoel_afronding:
-    'Schrijfpad van een teamafronding (0326, QS8-662). Het scherm is het vervolgissue van QS8-658. ' +
-    '**Vraag:** krijgt hij daar een aanroeper? Zo ja, dan gaat deze rij weg zodra die er is; ' +
-    'zo nee, dan hoort de RPC weg.',
+  // ⚠️ De twee afrond-RPC's van QS8-662 (0326) stonden hier tot 09-12-2026: QS8-878 heeft de aanroepers gebouwd
+  //    (`vraagTeamafronding()` en `keurTeamafrondingGoed()`, de kaart op `app/teamdoel/[id].tsx`).
   // ⚠️ `mijn_klassementen()` (0338) stond hier tot 06-12-2026: de migratie landde vóór zijn scherm (QS8-666, 3c-db). 3c-ui heeft de aanroeper gebouwd
   //    (`fetchMijnKlassementen()` in de route `app/groep/klassementen.tsx`) en de rij is weg.
-  keur_teamdoel_goed:
-    'Schrijfpad van een teamafronding en de teambonus (0326, QS8-662). Het scherm is het vervolgissue van QS8-658. ' +
-    '**Vraag:** krijgt hij daar een aanroeper? Zo ja, dan gaat deze rij weg zodra die er is; ' +
-    'zo nee, dan hoort de RPC weg.',
 };
 
 /** Bestanden waarin een aanroep als "productie" telt. Tests en scripts niet. */
