@@ -72,6 +72,7 @@ export {
   annuleerAdempauze,
   fetchAdempauzes,
   planAdempauze,
+  type IngeplandePauze,
   type Adempauze,
 } from './adempauze';
 

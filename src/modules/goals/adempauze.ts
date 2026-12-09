@@ -74,11 +74,22 @@ export async function fetchAdempauzes(goalId: string): Promise<readonly Adempauz
  *    hierboven blijft staan omdat ze uitlegt waaróm dit via een RPC loopt, en
  *    dat verandert niet.
  */
+/**
+ * Wat `plan_adempauze()` zegt dat er gebeurde — QS8-873. `hersteld`: hoeveel weekdoelen er van gemist naar
+ * vrijgesteld gingen (en dus hun minpunt terugkregen). `teruggegeven`: hoeveel verbruikte weekpassen er terugkwamen
+ * (0349). Ontbreekt een veld in het antwoord (een database van vóór 0349), dan is het 0: dat belooft niets.
+ */
+export interface IngeplandePauze {
+  readonly id: string;
+  readonly hersteld: number;
+  readonly teruggegeven: number;
+}
+
 export async function planAdempauze(
   goalId: string,
   start: Gebruikerscyclus,
   eind: Gebruikerscyclus,
-): Promise<Resultaat<string>> {
+): Promise<Resultaat<IngeplandePauze>> {
   const { data, error } = await supabase().rpc('plan_adempauze', {
     p_goal_id: goalId,
     p_starts_cycle: start.startDate,
@@ -90,12 +101,21 @@ export async function planAdempauze(
     return { ok: false, melding: t('adempauze.inplannen_mislukt') };
   }
 
-  const uitkomst = (data ?? {}) as { ok?: boolean; reason?: string; id?: string };
+  const uitkomst = (data ?? {}) as {
+    ok?: boolean;
+    reason?: string;
+    id?: string;
+    hersteld?: number;
+    teruggegeven?: number;
+  };
   if (uitkomst.ok !== true || uitkomst.id === undefined) {
     return { ok: false, melding: planMelding(uitkomst.reason) };
   }
 
-  return { ok: true, waarde: uitkomst.id };
+  return {
+    ok: true,
+    waarde: { id: uitkomst.id, hersteld: uitkomst.hersteld ?? 0, teruggegeven: uitkomst.teruggegeven ?? 0 },
+  };
 }
 
 function planMelding(reden: string | undefined): string {
