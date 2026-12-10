@@ -190,6 +190,19 @@ describe.runIf(rlsTestsConfigured)('een eigen vertrek loopt altijd via verlaat_g
     expect(await gekoppeld(doel)).toBe(true);
   }, TEST_TIMEOUT);
 
+  it('ook status en rol tegelijk: geweigerd, en er blijft niets half achter (securityreview QS8-890, L2)', async () => {
+    // ⚠️ Zet een refactor de voorwaarde om naar "alleen als de rol gelijk blijft", dan glipt deze vorm erdoor.
+    const { doel, verzoek } = await doelMetVerzoek('Doel met een verzoek, PATCH met rol');
+
+    const { error } = await kees.db.from('group_members').update({ status: 'inactive', role: 'member' }).eq('group_id', groep).eq('user_id', kees.id);
+
+    expect(error?.message).toBe('eigen_vertrek_buiten_de_rpc');
+    const { data } = await adminDb().from('group_members').select('status, role').eq('group_id', groep).eq('user_id', kees.id).single();
+    expect(data).toEqual({ status: 'active', role: 'admin' });
+    expect(await verzoekstatus(verzoek)).toBe('open');
+    expect(await gekoppeld(doel)).toBe(true);
+  }, TEST_TIMEOUT);
+
   it('dezelfde beheerder vertrekt via verlaat_groep(): het verzoek is ingetrokken en de koppeling is weg', async () => {
     const { doel, verzoek } = await doelMetVerzoek('Doel met een verzoek, RPC');
 

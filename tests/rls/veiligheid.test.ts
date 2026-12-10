@@ -727,7 +727,8 @@ describe.skipIf(!rlsTestsConfigured)('melden, blokkeren en uitzetten', () => {
    *
    *    Het pad dat de voorwaarde wél raakt bleek smaller dan gedacht, en ook dat
    *    is gemeten en niet beredeneerd: een gewóón lid komt er ook niet, want
-   *    `guard_group_member_update()` (0029) zet `new.status` voor hem terug. Wat
+   *    `guard_group_member_update()` weigert hem (sinds 0199/0204 met
+   *    `geen_groepsbeheerder`; in 0029 zette hij `new.status` terug). Wat
    *    overblijft is een **beheerder** die zijn eigen rij op `inactive` zet met
    *    een kale UPDATE — de beheerderstak van diezelfde guard laat dat door.
    *    Zonder `auth.uid() <> new.user_id` levert dat een `member_removed` op: een

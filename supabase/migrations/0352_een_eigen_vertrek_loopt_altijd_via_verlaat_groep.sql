@@ -175,9 +175,11 @@ begin
                      'krijgt zijn eigen weg en zijn eigen spoor, niet een PATCH.';
     end if;
 
-    -- ⚠️ De eigen rij van de beheerder is hierboven al afgehandeld: de
-    --    `last_admin`-grendel is de enige regel die daarover gaat, en die staat
-    --    er sinds 0102 ongewijzigd.
+    -- ⚠️ De eigen rij van de beheerder: twee regels. `last_admin` hierboven
+    --    (sinds 0102 ongewijzigd) vangt de énige beheerder, en het blok hieronder
+    --    (QS8-890) vangt elke beheerder die zichzelf op `inactive` zet. Haal het
+    --    tweede niet weg omdat het eerste er al staat: het eerste ziet een
+    --    beheerder met een mede-beheerder niet.
     -- ⚠️⚠️ **QS8-890 (0352): je eigen rij op `inactive` is een vertrek, en
     --    vertrekken loopt via `verlaat_groep()`.** Hierboven vangt `last_admin`
     --    alleen de énige beheerder. Met een tweede beheerder zette een beheerder
