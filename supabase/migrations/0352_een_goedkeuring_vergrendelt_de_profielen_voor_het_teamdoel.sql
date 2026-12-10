@@ -7,8 +7,9 @@
 --    eigen tak óók 0352. Wie als tweede merget, hernummert (QS8-318).
 --
 -- ROLLBACK-PAD (alleen een functielichaam; geen data):
---   `keur_teamdoel_goed()` terugzetten uit 0351. Alleen het blok
---   `perform 1 from profiles … for key share` valt dan weg.
+--   `keur_teamdoel_goed()` terugzetten uit 0351. Alleen de vroege
+--   toegangstoets en het blok `perform 1 from profiles … for key share` vallen
+--   dan weg.
 --
 -- ---------------------------------------------------------------------------
 -- Waar dit vandaan komt
@@ -38,6 +39,13 @@
 --    botst alleen met een delete of een sleutelwijziging, niet met een gewone
 --    update van een profiel.
 --
+-- ⚠️ **Twee bijvangsten uit de securityreview, allebei in dit lichaam.**
+--    - M1: de profiellock staat als één `in` over een `union all`, zodat hij
+--      `profiles_pkey` gebruikt in plaats van heel `profiles` af te lopen.
+--    - L1: de toegangstoets staat nu vóór alle locks. Een niet-lid met een
+--      bekend id hield anders `groups`, `profiles` en het teamdoel even vast
+--      (die klasse bestond al sinds 0326); het antwoord blijft `niet_toegestaan`.
+--
 -- ⚠️ **Wat dit niet dekt.** Een aandeel dat ontstaat tussen deze lock en die op
 --    het teamdoel, heeft zijn profiel niet vooraf vergrendeld; dan valt die ene
 --    persoon terug op de oude volgorde. Dat vraagt drie gelijktijdige
@@ -47,7 +55,8 @@
 -- ⚠️ **Een herdefinitie van een lichaam uit 0351**, de klasse van QS8-358. Het
 --    lichaam hieronder is dat van 0351 (de nieuwste definitie op elke remote-tak,
 --    10-12-2026; vergeleken met `pg_get_functiondef` op de lokale stack), met
---    één toevoeging: het blok `perform 1 from profiles … for key share`.
+--    twee toevoegingen: de vroege toegangstoets en het blok
+--    `perform 1 from profiles … for key share`.
 --
 -- ---------------------------------------------------------------------------
 
@@ -77,6 +86,14 @@ begin
   --    toch al zou nemen; hij botst met `for update` en niet met een ander die hem
   --    ook neemt. Een id dat niet bestaat vindt geen groep en loopt door naar het
   --    bestaande antwoord `niet_toegestaan`.
+  -- ⚠️ QS8-891 (0352, securityreview L1): **eerst de toegang, dan de locks.**
+  --    Zonder deze toets nam een niet-lid met een bekend id de locks hieronder
+  --    (en sinds 0326 het teamdoel) vóór hij `niet_toegestaan` kreeg, en kon hij
+  --    zo met een stroom aanroepen een vertrek of accountverwijdering laten
+  --    wachten. Na de `for update` wordt het lidmaatschap opnieuw getoetst.
+  if not public.is_group_member((select t.group_id from team_goals t where t.id = p_team_goal_id)) then
+    return jsonb_build_object('ok', false, 'reason', 'niet_toegestaan');
+  end if;
   perform 1 from groups g
    where g.id = (select t.group_id from team_goals t where t.id = p_team_goal_id)
      for key share;
@@ -87,10 +104,16 @@ begin
   --    (eerst `profiles`, dan het teamdoel), en viel één van de twee om met
   --    `40P01` (gemeten, zie de kop van 0352). Gesorteerd op id, zodat twee
   --    goedkeuringen elkaar hier ook niet kruisen.
+  --    ⚠️ Eén `in` over een `union all` en geen `or`-keten (securityreview M1):
+  --    📏 met `or` werd het plan een scan over heel `profiles` met een filter;
+  --    zo is het een index scan op `profiles_pkey` per id.
   perform 1 from profiles p
-   where p.id = v_uid
-      or p.id in (select s.user_id from team_goal_shares s where s.team_goal_id = p_team_goal_id)
-      or p.id = (select t.afronding_gevraagd_door from team_goals t where t.id = p_team_goal_id)
+   where p.id in (
+           select v_uid
+           union all
+           select s.user_id from team_goal_shares s where s.team_goal_id = p_team_goal_id
+           union all
+           select t.afronding_gevraagd_door from team_goals t where t.id = p_team_goal_id)
    order by p.id
      for key share;
   select * into v_team from team_goals where id = p_team_goal_id for update;

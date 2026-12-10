@@ -57,12 +57,18 @@ async function wachtTot(vraag: () => boolean, ms: number): Promise<boolean> {
   return false;
 }
 
-function wachtOpLock(fragment: string): boolean {
-  return (
-    psql(
-      `select count(*) from pg_stat_activity where query like '%${fragment}%' and wait_event_type = 'Lock' and pid <> pg_backend_pid()`,
-    ) !== '0'
+/**
+ * De pid van de sessie die op een lock wacht van `blokkeerder`, en wier verzoek `fragment` bevat.
+ *
+ * ⚠️ **Op `pg_blocking_pids` en niet op "er wacht iets met deze naam"** (securityreview QS8-891, L2). De poort draait
+ *    andere suites tegelijk, en een accountverwijdering uit een ándere test die toevallig op een lock wacht, maakte die
+ *    voorwaarde waar terwijl de eigen verwijdering nog niet bij `profiles` was. Dan meet de test de cyclus niet.
+ */
+function wachtOp(fragment: string, blokkeerder: string): string | null {
+  const pid = psql(
+    `select pid from pg_stat_activity where query like '%${fragment}%' and ${blokkeerder} = any(pg_blocking_pids(pid)) and pid <> pg_backend_pid() limit 1`,
   );
+  return pid === '' ? null : pid;
 }
 
 const groepen: string[] = [];
@@ -133,15 +139,23 @@ describe.runIf(rlsTestsConfigured)('een accountverwijdering loopt niet vast op e
       15_000,
     );
     expect(houdt, 'sessie C houdt het bonusslot niet vast; deze test meet dan niets').toBe(true);
+    const pidC = psql(`select pid from pg_stat_activity where query like '%${MERK}%' and state = 'active' and pid <> pg_backend_pid() limit 1`);
 
     // Sessie B: de goedkeuring. Ze neemt het teamdoel en wacht dan op het bonusslot.
     // ⚠️ `.then()`: een verzoek van supabase-js vertrekt pas als iemand erop wacht (QS8-888).
     const goedkeuring = bert.db.rpc('keur_teamdoel_goed' as never, { p_team_goal_id: doel } as never).then((r) => r);
-    expect(await wachtTot(() => wachtOpLock('keur_teamdoel_goed'), 10_000), 'de goedkeuring wacht niet op het bonusslot').toBe(true);
+    let pidB: string | null = null;
+    expect(
+      await wachtTot(() => (pidB = wachtOp('keur_teamdoel_goed', pidC)) !== null, 10_000),
+      'de goedkeuring wacht niet op het bonusslot van sessie C',
+    ).toBe(true);
 
     // Sessie A: de accountverwijdering, langs de RPC die de app gebruikt. Ze moet nu ergens op wachten.
     const verwijdering = xavi.db.rpc('verwijder_mijn_account' as never).then((r) => r);
-    expect(await wachtTot(() => wachtOpLock('verwijder_mijn_account'), 10_000), 'de verwijdering wacht niet; deze test meet dan niets').toBe(true);
+    expect(
+      await wachtTot(() => pidB !== null && wachtOp('verwijder_mijn_account', pidB) !== null, 10_000),
+      'de verwijdering wacht niet op de goedkeuring; deze test meet dan niets',
+    ).toBe(true);
 
     // C laat los. Zonder vaste volgorde wil B nu `profiles` van xavi, die A vasthoudt, terwijl A op het teamdoel wacht.
     psql(`select pg_terminate_backend(pid) from pg_stat_activity where query like '%${MERK}%' and pid <> pg_backend_pid()`);
