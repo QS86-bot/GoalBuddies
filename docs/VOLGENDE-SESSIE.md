@@ -2498,6 +2498,7 @@ De stand van de nacht staat in `docs/WERKVOORRAAD.md`, in de aanvulling *nachtro
   - #849 maakte `/_sitemap` dicht, en #851 liet `prerender:controle` `+not-found.html` vergelijken met `index.html`.
 
   Haal na de eerste merge `main` binnen in de tweede, en draai de poort opnieuw vóór die landt (`hoofdrun:stand` na élke merge, CLAUDE.md).
+- ⚠️ **Een RPC die via PostgREST loopt, heeft 8 s** (QS8-862). Op productie heeft `authenticator` `statement_timeout = 8s`. Een eigen tijdsbudget in zo'n functie hoort daar ruim onder (de matcher: 6 s, 0349), en een `set statement_timeout` op de functie zelf doet niets: de timer van het buitenste statement loopt al. Meet een budget via PostgREST met die rolinstelling, niet met `psql` als eigenaar.
 - ⚠️ **Een `create or replace` van een functie uit een oudere migratie zet een later venster stil terug.** #864 (0351) bouwt `neem_uurjob_slot()` op het lichaam van 0349. Een kopie van een ouder lichaam had het uurvenster van 0349 gewist, zonder conflict in git. Kopieer het lichaam van de laatste definitie, op de volgorde waarin de PR's landen, niet van wat er op `main` stond toen je begon. `registerdrift:controle` vangt alleen registers, geen vensters.
 - ⚠️ **`statement_timeout` op een functie werkt niet.** 📏 Gemeten in #880: een functie met `set statement_timeout = '1s'` sliep 3 s en gaf gewoon antwoord, omdat Postgres de timer bij het begin van het buitenste statement zet. #880 bewaakt de 60 s daarom met de klok zelf (`clock_timestamp()`, SQLSTATE `57014`).
 
