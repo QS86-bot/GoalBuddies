@@ -77,6 +77,8 @@ describe.runIf(rlsTestsConfigured)('een eigen vertrek loopt altijd via verlaat_g
   let anna: TestUser; // organisatiebeheerder, geen lid
   let bert: TestUser; // beheerder in het team, blijft; doet de stap
   let mona: TestUser; // beheerder in het team, vraagt de afronding aan en vertrekt
+  let olga: TestUser; // gewoon teamlid, verlaat de organisatie
+  let org: string;
   let team: string;
 
   /** Een doel van kees, gekoppeld aan de groep, met een open verzoek om de streefdatum te verschuiven. */
@@ -125,12 +127,13 @@ describe.runIf(rlsTestsConfigured)('een eigen vertrek loopt altijd via verlaat_g
   }
 
   beforeAll(async () => {
-    [kees, lien, anna, bert, mona] = await Promise.all([
+    [kees, lien, anna, bert, mona, olga] = await Promise.all([
       createTestUser('eigvertr-kees'),
       createTestUser('eigvertr-lien'),
       createTestUser('eigvertr-anna'),
       createTestUser('eigvertr-bert'),
       createTestUser('eigvertr-mona'),
+      createTestUser('eigvertr-olga'),
     ]);
 
     const g = await rpc(kees, 'create_group', { group_name: 'Eigen vertrek' });
@@ -142,7 +145,7 @@ describe.runIf(rlsTestsConfigured)('een eigen vertrek loopt altijd via verlaat_g
     await maakBeheerder(groep, lien);
 
     await laatOrganisatieAanmaken(anna);
-    const org = ((await rpc(anna, 'maak_organisatie', { p_naam: 'Eigen Vertrek BV' })).data as { organization_id: string }).organization_id;
+    org = ((await rpc(anna, 'maak_organisatie', { p_naam: 'Eigen Vertrek BV' })).data as { organization_id: string }).organization_id;
     orgs.push(org);
     const code = ((await rpc(anna, 'organisatie_uitnodigcode', { p_organization_id: org })).data as { code: string }).code;
     team = ((await rpc(anna, 'maak_teamgroep', { p_organization_id: org, p_naam: 'Team Eigen Vertrek' })).data as { group_id: string }).group_id;
@@ -154,6 +157,8 @@ describe.runIf(rlsTestsConfigured)('een eigen vertrek loopt altijd via verlaat_g
       expect(okVan(await rpc(wie, 'join_group_with_code', { code: (t as { invite_code: string }).invite_code }))).toBe(true);
       await maakBeheerder(team, wie);
     }
+    expect(okVan(await rpc(olga, 'word_organisatielid', { p_code: code }))).toBe(true);
+    expect(okVan(await rpc(olga, 'join_group_with_code', { code: (t as { invite_code: string }).invite_code }))).toBe(true);
   }, SETUP_TIMEOUT);
 
   afterAll(async () => {
@@ -220,5 +225,27 @@ describe.runIf(rlsTestsConfigured)('een eigen vertrek loopt altijd via verlaat_g
     expect(await aanvraagStaat(doel)).toBe(false);
     const na = await adminDb().from('goal_group_links').select('goal_id').eq('goal_id', aandeel).eq('group_id', team);
     expect(na.data ?? []).toEqual([]);
+  }, TEST_TIMEOUT);
+
+  /**
+   * De route waarlangs je eigen rij wél op `inactive` gaat: `verlaat_organisatie()` zet elke teamrij van de vertrekker
+   * op `inactive`, met de vertrekker zelf als `auth.uid()`. Dat is geen uitzetting, dus `meld_uitzetting()` schrijft
+   * geen `member_removed` (de voorwaarde `auth.uid() <> new.user_id`). Tot QS8-890 toetste `veiligheid.test.ts` die
+   * voorwaarde langs de kale PATCH die 0352 dichtzet; hier staat hij op de route die overblijft.
+   *
+   * 📏 Geijkt (10-12-2026): met `and (select auth.uid()) <> new.user_id` uit `meld_uitzetting()` wordt deze test rood.
+   */
+  it('wie de organisatie verlaat, gaat in het team op inactive, en dat heet geen uitzetting', async () => {
+    const weg = await rpc(olga, 'verlaat_organisatie', { p_organization_id: org });
+    expect(weg.error).toBeNull();
+
+    expect(await lidstatus(team, olga)).toBe('inactive');
+    const { data } = await adminDb()
+      .from('group_events' as never)
+      .select('id')
+      .eq('group_id' as never, team as never)
+      .eq('subject_id' as never, olga.id as never)
+      .eq('event_type' as never, 'member_removed' as never);
+    expect(data ?? []).toEqual([]);
   }, TEST_TIMEOUT);
 });
