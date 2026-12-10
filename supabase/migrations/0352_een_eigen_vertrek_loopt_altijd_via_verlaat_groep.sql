@@ -44,7 +44,13 @@
 --    lichaam hieronder is dat van 0317 (de nieuwste definitie, 10-12-2026
 --    vergeleken met `pg_get_functiondef` op de lokale stack, identiek), met één
 --    toevoeging: het blok `eigen_vertrek_buiten_de_rpc`. Alle vier de sleutels
---    van `sleutelzetters()` blijven staan.
+--    van `sleutelzetters()` blijven staan. Het commentaar boven dat blok is
+--    herschreven (securityreview L1), want het zei dat `last_admin` de enige
+--    regel over de eigen rij was:
+--
+-- laat bewust vallen: -- ⚠️ De eigen rij van de beheerder is hierboven al afgehandeld: de
+-- laat bewust vallen: --    `last_admin`-grendel is de enige regel die daarover gaat, en die staat
+-- laat bewust vallen: --    er sinds 0102 ongewijzigd.
 --
 -- ---------------------------------------------------------------------------
 
