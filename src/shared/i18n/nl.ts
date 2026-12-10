@@ -3820,6 +3820,9 @@ export const nl = {
     'Elk lid van het team kan een teamdoel aanmaken.',
   'teamdoel.meer_laden':
     'Meer teamdoelen tonen',
+  // QS8-883: het label in de lijst met teamdoelen (0352). Noemt niemand.
+  'teamdoel.wacht_op_goedkeuring':
+    'Wacht op goedkeuring',
   'teamdoel.meer_mislukt':
     'Meer teamdoelen laden lukte niet. Probeer het opnieuw.',
   'teamdoel.aanmaken_knop':

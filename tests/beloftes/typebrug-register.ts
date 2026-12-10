@@ -84,6 +84,11 @@ export const BRUGGEN: readonly Brug[] = [
     sleutel: 'trek_teamdoel_afronding_in',
     reden: 'migratie 0350 (QS8-884) staat nog niet op productie; de intrekking van een afrondaanvraag',
   },
+  {
+    pad: 'src/modules/organisaties/teamafronding.tijdelijk.ts',
+    sleutel: 'teamdoelen_wachtend',
+    reden: 'migratie 0352 (QS8-883) staat nog niet op productie; het label "wacht op goedkeuring" in de lijst',
+  },
 ];
 
 const BEWERINGEN = [
