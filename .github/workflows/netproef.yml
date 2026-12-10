@@ -15,9 +15,13 @@ name: Netproef
 #    Een 2xx is rood, elk ander antwoord dan PGRST106 ook, en een run zonder
 #    sleutel ook: ongemeten is niet groen.
 #
-# De sleutels bestaan al: `vars.SUPABASE_URL` (ook in `uurjobs.yml`) en het secret
-# `EXPO_PUBLIC_SUPABASE_ANON_KEY` (ook in `deploy-web.yml`). De anon-sleutel is
-# openbaar: hij zit in de webbundel. Er staat geen sleutel in deze repo.
+# De URL is `vars.SUPABASE_URL` (ook in `uurjobs.yml`). De anon-sleutel is de
+# repo-variabele `vars.SUPABASE_ANON_KEY`: hij is openbaar (hij zit in de
+# webbundel), dus een variabele en geen secret. ⚠️ Het secret
+# `EXPO_PUBLIC_SUPABASE_ANON_KEY` van `deploy-web.yml` hoort bij de omgeving
+# `productie` (QS8-718) en bereikt deze job niet. Ontbreekt de variabele, dan
+# zegt de controle welke je moet zetten, en is de run rood: ongemeten is niet
+# groen. Er staat geen sleutel in deze repo.
 #
 # De hartslag komt van `uurjobs.yml`: `nachtjobsUit()` in
 # `scripts/uurjobs-controle.mjs` bewaakt elke workflow met een dagelijkse cron
@@ -53,5 +57,5 @@ jobs:
       - name: REST-proef met Accept-Profile net (half gemeten)
         env:
           EXPO_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
         run: node scripts/netblootstelling-controle.mjs --half-is-genoeg

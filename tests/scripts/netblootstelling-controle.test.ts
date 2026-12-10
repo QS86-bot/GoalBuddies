@@ -162,9 +162,17 @@ describe('draai — de keten tot exitcode', () => {
     expect(code).toBe(1);
   });
 
-  it('is met --half-is-genoeg rood zonder sleutel: een geplande run die niets meet is geen overslag', async () => {
-    stil();
+  it('is met --half-is-genoeg rood zonder sleutel, en zegt welke repo-variabele je moet zetten', async () => {
+    // ⚠️ Een geplande run die niets meet is geen overslag.
+    const fout = stil();
     expect(await draai({ halfIsGenoeg: true })).toBe(1);
+    expect(String(fout.mock.calls[0]?.[0])).toContain('repo-variabelen SUPABASE_URL en SUPABASE_ANON_KEY');
+  });
+
+  it('noemt met --half-is-genoeg de repo-variabele ook als alleen de anon-sleutel ontbreekt', async () => {
+    const fout = stil();
+    expect(await draai({ url: 'https://x', halfIsGenoeg: true })).toBe(1);
+    expect(String(fout.mock.calls[0]?.[0])).toContain('SUPABASE_ANON_KEY');
   });
 
   it('is met --half-is-genoeg rood bij een onduidbaar antwoord', async () => {
@@ -221,9 +229,12 @@ describe('netproef.yml — de dagelijkse proef (besluit Quinten 10-12-2026)', ()
     expect(wf).toMatch(/run:\s*node scripts\/netblootstelling-controle\.mjs --half-is-genoeg\s*$/m);
   });
 
-  it('gebruikt alleen de sleutels die er al waren, en geen token', () => {
+  it('leest alleen twee repo-variabelen, geen secret en geen token', () => {
     const genoemd = [...wf.matchAll(/\$\{\{\s*((?:vars|secrets)\.[A-Z_]+)\s*\}\}/g)].map((m) => m[1]).sort();
-    expect(genoemd).toEqual(['secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY', 'vars.SUPABASE_URL']);
+    // ⚠️ Een variabele en geen secret: de anon-sleutel is openbaar, en het secret
+    //    van `deploy-web.yml` is een environment-secret van `productie` dat deze
+    //    job niet bereikt.
+    expect(genoemd).toEqual(['vars.SUPABASE_ANON_KEY', 'vars.SUPABASE_URL']);
     expect(wf).not.toMatch(/SUPABASE_ACCESS_TOKEN|SERVICE_ROLE/);
   });
 

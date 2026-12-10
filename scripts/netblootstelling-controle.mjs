@@ -204,6 +204,20 @@ function halfGemeten(streng, halfIsGenoeg) {
   return streng ? 1 : 0;
 }
 
+/**
+ * De melding voor de dagelijkse workflow als de URL of de anon-sleutel ontbreekt.
+ *
+ * ⚠️ **Waarom een repo-variabele en geen secret.** `deploy-web.yml` haalt
+ *    `EXPO_PUBLIC_SUPABASE_ANON_KEY` uit de omgeving `productie` (QS8-718). Een
+ *    environment-secret bereikt een workflow zonder `environment:` niet, en de
+ *    anon-sleutel is openbaar (hij zit in de webbundel). Een repo-variabele is
+ *    dus de juiste plek, en geen nieuw secret.
+ */
+export const ONTBREEKT_PROEF =
+  'anon-sleutel of URL ontbreekt: zet de repo-variabelen SUPABASE_URL en SUPABASE_ANON_KEY\n' +
+  '  (GitHub → Settings → Secrets and variables → Actions → Variables). De anon-sleutel is\n' +
+  '  openbaar; een environment-secret van `productie` bereikt deze workflow niet.';
+
 const ONTBREEKT =
   'geen SUPABASE_ACCESS_TOKEN en geen EXPO_PUBLIC_SUPABASE_URL + EXPO_PUBLIC_SUPABASE_ANON_KEY.\n' +
   '  Deze controle meet de Data API van het échte project; zonder sleutel is er niets te meten.';
@@ -236,7 +250,9 @@ export async function draai(omgeving, bronnen = {}) {
       uitslag = beoordeelProef(await proef({ url, anon }));
     } else {
       console.error(
-        streng
+        halfIsGenoeg
+          ? `✗ netblootstelling-controle: ${ONTBREEKT_PROEF}`
+          : streng
           ? `✗ netblootstelling-controle kon niet draaien — ${ONTBREEKT}`
           : `⚠ netblootstelling-controle: OVERGESLAGEN — ${ONTBREEKT}`,
       );

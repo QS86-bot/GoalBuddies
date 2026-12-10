@@ -164,10 +164,16 @@ expressies; direct geraakt zijn alleen `grant_pg_net_access()` (register),
 account, en hoort dus niet in GitHub.
 
 - `.github/workflows/netproef.yml` draait elke dag
-  `node scripts/netblootstelling-controle.mjs --half-is-genoeg`, met
-  `vars.SUPABASE_URL` en het secret `EXPO_PUBLIC_SUPABASE_ANON_KEY`. Die bestonden
-  al (`uurjobs.yml`, `deploy-web.yml`); er is niets aangemaakt. De anon-sleutel is
-  openbaar: hij zit in de webbundel.
+  `node scripts/netblootstelling-controle.mjs --half-is-genoeg`, met twee
+  **repo-variabelen**: `vars.SUPABASE_URL` (bestaat al, `uurjobs.yml`) en
+  `vars.SUPABASE_ANON_KEY`. De anon-sleutel is openbaar (hij zit in de webbundel),
+  dus een variabele en geen secret.
+- ⚠️ **Het secret `EXPO_PUBLIC_SUPABASE_ANON_KEY` van `deploy-web.yml` werkt hier
+  niet.** Die job draait in de omgeving `productie` (QS8-718), en een
+  environment-secret bereikt een workflow zonder `environment:` niet. Of
+  `SUPABASE_ANON_KEY` als repo-variabele bestaat, is niet gemeten: de proxy van de
+  bouwsessie weigert `actions/secrets` en `actions/variables`. Ontbreekt hij, dan
+  zegt de run welke variabele je moet zetten en is hij rood. Er is niets aangemaakt.
 - **PGRST106 is daar de verwachte uitslag, en de uitvoer zegt HALF:** de exposed
   schemas wel, het extra zoekpad niet. Een 2xx is rood, elk ander antwoord ook, en
   een run zonder sleutel ook: `--half-is-genoeg` maakt de controle streng.
@@ -177,7 +183,8 @@ account, en hoort dus niet in GitHub.
   een dagelijkse cron, en wordt rood als de laatste geslaagde run op `main` ouder
   is dan drie dagen (QS8-810). Een rode geplande run mailt GitHub.
 - `tests/scripts/netblootstelling-controle.test.ts` toetst de workflow zelf: de
-  vlag staat in de `run`-regel, er staan alleen die twee sleutels in en geen token,
+  vlag staat in de `run`-regel, er staan alleen die twee variabelen in en geen
+  secret of token,
   en de cron is dagelijks (anders valt de hartslag weg). Elk van die drie is met de
   hand gebroken en werd rood.
 
