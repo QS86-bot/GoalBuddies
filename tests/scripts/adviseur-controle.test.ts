@@ -54,18 +54,17 @@ const BEKENDE_SLEUTELS = [
 ];
 
 /**
- * De verwachte stand na de uitrol van 0346: alles verklaard, niets te ruim.
- *
- * ⚠️ **109 is afgeleid uit 0346, nog niet gemeten op productie.** 0346 geeft
- *    `zet_weekpas_achteraf_in(uuid, date)` en `open_weekpasvensters()` aan
- *    `authenticated`; lokaal (0001-0347) zijn het er 109, per naam precies die
- *    twee bovenop de 107, zie
- *    `docs/decisions/2026-12-06-het-plafond-van-de-definer-ratel-staat-op-109.md`.
- *    Vóór de merge vervangt de productiemeting deze alinea.
+ * De gemeten stand van 10-12-2026: alles verklaard, niets te ruim.
  *
  * 📏 Zes bevindingen met een eigen sleutel, één oningelogde definer-functie
- *    (`invite_preview`) en **107** die `authenticated` mag aanroepen — gemeten met
- *    `get_advisors` op productie (op 0343) op 06-12-2026. Op 22-11-2026 waren het er 105 (op
+ *    (`invite_preview`) en **109** die `authenticated` mag aanroepen — gemeten met
+ *    `get_advisors` op productie (op 0348) op 10-12-2026 om 14:06 UTC. Per naam
+ *    vergeleken met de 107 van 06-12: precies `zet_weekpas_achteraf_in(uuid, date)`
+ *    en `open_weekpasvensters()` erbij, uit 0346, en geen weg; zie
+ *    `docs/decisions/2026-12-06-het-plafond-van-de-definer-ratel-staat-op-109.md`.
+ *
+ * 📏 Daarvóór **107**, gemeten met `get_advisors` op productie (op 0343) op
+ *    06-12-2026. Op 22-11-2026 waren het er 105 (op
  *    0337); per naam vergeleken kwamen er precies twee bij, uit 0338 en 0343, zie
  *    `docs/decisions/2026-12-06-het-plafond-van-de-definer-ratel-staat-op-107.md`.
  *    Op 18-11-2026 waren het er 81; de 24 daarna komen uit 0309 t/m 0336, zie
@@ -127,7 +126,7 @@ describe('normaliseer', () => {
 });
 
 describe('beoordeel — wat er met rust gelaten moet worden', () => {
-  it('meldt niets bij de verwachte stand na 0346', () => {
+  it('meldt niets bij de gemeten stand van 10-12-2026', () => {
     const { onverwacht, verouderd } = beoordeel(gemetenStand(), ALLOWLIST);
     expect(onverwacht).toEqual([]);
     expect(verouderd).toEqual([]);
@@ -244,8 +243,8 @@ describe('de reden van het definer-plafond — elke functie bij naam', () => {
   ];
 
   /**
-   * ⚠️ Afgeleid uit 0346, nog niet gemeten op productie. Lokaal (0001-0347) per
-   *    naam vergeleken met de 107 van 06-12: precies deze twee erbij.
+   * 📏 Uit 0346. Op productie gemeten op 10-12-2026 (op 0348) en per naam
+   *    vergeleken met de 107 van 06-12: precies deze twee erbij, geen weg.
    */
   const ERBIJ_SINDS_06_12 = [
     'zet_weekpas_achteraf_in(p_goal_id uuid, p_cycle_start_date date)',
@@ -265,8 +264,13 @@ describe('de reden van het definer-plafond — elke functie bij naam', () => {
     );
   });
 
-  it('zegt met zoveel woorden dat 109 nog niet op productie gemeten is', () => {
-    expect(rij?.reden).toContain('afgeleid uit 0346, nog niet gemeten op productie');
+  it('noemt de productiemeting van 109, en niet meer de afleiding', () => {
+    // ⚠️ Tot 10-12 hield deze toets de zin "afgeleid uit 0346, nog niet gemeten
+    //    op productie" vast; die is nu vervangen door de meting. Komt de oude
+    //    zin terug, dan zegt de reden iets wat niet meer waar is.
+    expect(rij?.reden).toContain('Gemeten op 10-12-2026');
+    expect(rij?.reden).toContain('**109**');
+    expect(rij?.reden).not.toContain('nog niet gemeten op');
   });
 
   it.each([...ERBIJ_SINDS_18_11, ...ERBIJ_SINDS_22_11, ...ERBIJ_SINDS_06_12])('noemt %s in de reden', (handtekening) => {

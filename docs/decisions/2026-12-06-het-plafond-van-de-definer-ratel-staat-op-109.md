@@ -2,7 +2,7 @@
 
 **Datum:** 06-12-2026
 **Issue:** QS8-181 (vervolg op PR #838, opdracht van Orchestrator B aan sessie B21)
-**Status:** klaargezet als draft. Plafond 109 besloten door Quinten op 06-12-2026, 19:55 UTC (reactie op QS8-181). ⚠️ **109 is afgeleid uit 0346, nog niet gemeten op productie.** Niet mergen vóór de uitrol van 0346 (QS8-756) en een productiemeting.
+**Status:** gemeten. Plafond 109 besloten door Quinten op 06-12-2026, 19:55 UTC (reactie op QS8-181). 📏 **Op 10-12-2026 om 14:06 UTC op productie gemeten (op 0348): 109, per naam precies de twee hieronder erbij en geen weg.** Zie §7. Tot die meting was 109 afgeleid uit 0346; §1 t/m §6 beschrijven die afleiding zoals ze klaargezet is.
 **Raakt:** `scripts/adviseur-controle.mjs`, `tests/scripts/adviseur-controle.test.ts`
 **Vorige stand:** `docs/decisions/2026-12-06-het-plafond-van-de-definer-ratel-staat-op-107.md`
 
@@ -112,3 +112,44 @@ Met de hand gebroken in `scripts/adviseur-controle.mjs`:
    toets in §4 mee aanpassen. Zelfde zin in de statusregel van dit document.
 5. Wijkt het getal af van 109, dan **niet** mergen: dan is de afleiding fout, en
    dat is een eigen bevinding.
+
+## 7. De meting na de uitrol — 10-12-2026
+
+📏 Alleen gelezen, productie `wehgocadxehottiiyvsc`, 10-12-2026 om 14:06 UTC
+(`observed_at` 14:06:30Z). Productie staat op **0348** (351 rijen in
+`schema_migrations`). U mat hetzelfde om ±14:10 UTC.
+
+| regel | aantal |
+| --- | --- |
+| `authenticated_security_definer_function_executable` | **109** |
+| `anon_security_definer_function_executable` | 1 (`invite_preview`) |
+| `security_definer_view` | 3 |
+| `rls_enabled_no_policy` | 3 |
+
+Geen nieuw linttype. `has_function_privilege()` op productie geeft ook 109.
+
+**Per naam:** de 109 naast de 107 uit §6 van het vorige document gelegd geeft
+precies `open_weekpasvensters()` en
+`zet_weekpas_achteraf_in(p_goal_id uuid, p_cycle_start_date date)` erbij, en
+nul weg. (`weekpas_standen(p_goal_ids uuid[])` hoort bij de weekpasfuncties
+die gemeld worden, maar stond al in de 107.)
+
+**`pg_get_functiondef()` op productie:** de md5 van de definitie en `proacl`
+zijn voor alle zes functies uit de nulmeting van 07-12 gelijk aan de lokale
+opbouw (PR #867):
+
+| functie | `proacl` | md5 |
+| --- | --- | --- |
+| `zet_weekpas_achteraf_in(uuid,date)` | `postgres`, `service_role`, `authenticated` | `a9ce454e463c8fffd2c7a8ab7a947c3b` |
+| `open_weekpasvensters()` | `postgres`, `service_role`, `authenticated` | `95a94f1c4601cfb460bea58786c3d3c4` |
+| `weekpas_achteraf_belet(uuid,uuid,date)` | `postgres`, `service_role` | `d3690eac534771d25839d57b7bfa2bf2` |
+| `herbereken_reeks(uuid,uuid)` | `postgres`, `service_role` | `0b5e6ee81d608aefc36f0ee09ecba0b3` |
+| `sluit_verstreken_weken_af(uuid,date)` | `postgres`, `service_role` | `2fb0cc2174867c353cd3b9f44757914a` |
+| `verbruik_weekpas(uuid,uuid,date)` | `postgres`, `service_role` | `0179d3c265f1fd96ce534f457ce01c1d` |
+
+Alle zes: definer, `search_path` op `public, pg_temp`, niet uitvoerbaar door
+`anon`. Daarmee geldt §3 voor productie en niet alleen voor de lokale opbouw:
+de definitie is byte voor byte dezelfde.
+
+
+⚠️ De toets uit §4 die de zin *"afgeleid uit 0346, nog niet gemeten op productie"* vasthield, houdt nu de meting vast: de reden moet *"Gemeten op 10-12-2026"* en **109** noemen, en mag *"nog niet gemeten op"* niet meer bevatten.
