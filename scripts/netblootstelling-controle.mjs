@@ -29,8 +29,8 @@
  *
  * ⚠️⚠️ **Ongemeten is niet groen.** Zonder token én zonder anon-sleutel print hij
  *    `OVERGESLAGEN` en exitcode 0; de poort telt dat als ongemeten. Met
- *    `--streng` (de geplande run, mocht die er komen) is het rood. Een antwoord
- *    dat hij niet kan duiden is rood, nooit "dicht".
+ *    `--streng` (stap 23c van `/audit`) of `--half-is-genoeg` (`netproef.yml`)
+ *    is het rood. Een antwoord dat hij niet kan duiden is rood, nooit "dicht".
  *
  * ⚠️ **Het antwoord van de Management API kan meer bevatten dan we lezen** (de
  *    PostgREST-configuratie). Dit script print daarvan alleen de twee
@@ -42,7 +42,7 @@
  *
  * Draaien: `npm run netblootstelling:controle`. Staat in `ZONDER_CI`: CI heeft de
  * sleutels niet, en een netwerkaanroep maakt de uitslag afhankelijk van
- * bereikbaarheid.
+ * bereikbaarheid. Dagelijks draait de halve proef in `.github/workflows/netproef.yml`.
  */
 
 import process from 'node:process';
@@ -177,8 +177,22 @@ async function uitRestProef({ url, anon }) {
  * ⚠️ `OVERGESLAGEN` en exitcode 0, zodat de poort hem als ongemeten telt — en met
  *    `--streng` rood. Een open `net` maakt de proef wél rood; alleen het
  *    geruststellende antwoord is half.
+ *
+ * ⚠️ **`--half-is-genoeg` is voor de dagelijkse workflow (`netproef.yml`), en
+ *    alleen daarvoor** (besluit Quinten 10-12-2026: dagelijks, anon-proef, geen
+ *    nieuw secret). Daar is PGRST106 de verwachte uitslag en exitcode 0, maar de
+ *    uitvoer zegt **HALF**: de exposed schemas wel, het extra zoekpad niet. Het
+ *    volle meten blijft in `/audit`, met het token en `--streng`.
  */
-function halfGemeten(streng) {
+function halfGemeten(streng, halfIsGenoeg) {
+  if (halfIsGenoeg) {
+    console.log(
+      'netblootstelling-controle (REST-proef, HALF gemeten): `net` staat niet in de exposed schemas ' +
+        '(PGRST106).\n  Het extra zoekpad meet deze proef niet; dat doet `/audit` met `--streng` en ' +
+        'SUPABASE_ACCESS_TOKEN.',
+    );
+    return 0;
+  }
   const tekst =
     'de REST-proef zag PGRST106 (`net` niet in de exposed schemas), maar het extra zoekpad\n' +
     '  is zo niet te meten. Zet SUPABASE_ACCESS_TOKEN voor de Management API.';
@@ -198,12 +212,16 @@ const ONTBREEKT =
  * Draait de controle en geeft de exitcode terug (geen `process.exit()` na een
  * `fetch`, zie QS8-684 in `realtime-identiteit-controle.mjs`).
  *
- * @param {{token?: string, url?: string, anon?: string, streng?: boolean}} omgeving
+ * ⚠️ `halfIsGenoeg` maakt hem ook streng: een geplande run zonder sleutel heeft
+ *    niets gemeten en hoort rood te zijn, niet overgeslagen.
+ *
+ * @param {{token?: string, url?: string, anon?: string, streng?: boolean, halfIsGenoeg?: boolean}} omgeving
  * @param {{api?: typeof uitManagementApi, proef?: typeof uitRestProef}} [bronnen]
  * @returns {Promise<number>}
  */
 export async function draai(omgeving, bronnen = {}) {
-  const { token, url, anon, streng } = omgeving;
+  const { token, url, anon, halfIsGenoeg = false } = omgeving;
+  const streng = omgeving.streng === true || halfIsGenoeg;
   const api = bronnen.api ?? uitManagementApi;
   const proef = bronnen.proef ?? uitRestProef;
 
@@ -231,7 +249,7 @@ export async function draai(omgeving, bronnen = {}) {
     return 1;
   }
 
-  if (uitslag.oordeel === 'dicht' && weg === 'REST-proef') return halfGemeten(streng);
+  if (uitslag.oordeel === 'dicht' && weg === 'REST-proef') return halfGemeten(streng, halfIsGenoeg);
   if (uitslag.oordeel === 'dicht') {
     console.log(`netblootstelling-controle (${weg}): \`net\` is niet bereikbaar — ${uitslag.melding}`);
     return 0;
@@ -255,5 +273,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     url: process.env.EXPO_PUBLIC_SUPABASE_URL,
     anon: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,
     streng: process.argv.includes('--streng') || process.env.NETBLOOTSTELLING_STRENG === '1',
+    halfIsGenoeg: process.argv.includes('--half-is-genoeg'),
   });
 }

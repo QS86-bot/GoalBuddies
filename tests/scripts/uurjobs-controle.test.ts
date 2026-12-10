@@ -125,8 +125,10 @@ describe('uurjobsUit', () => {
 });
 
 describe('nachtjobsUit — QS8-810', () => {
-  it('vindt precies de browsertest in de echte map', () => {
-    expect(nachtjobsUit(echteWorkflows())).toEqual(['browsertest.yml']);
+  it('vindt precies de browsertest en de netproef in de echte map', () => {
+    // ⚠️ `netproef.yml` kwam erbij met QS8-893: een dagelijkse proef op productie,
+    //    die zo zonder eigen bewaker een hartslag krijgt.
+    expect(nachtjobsUit(echteWorkflows())).toEqual(['browsertest.yml', 'netproef.yml']);
   });
 
   it('laat een uurjob, een wekelijkse job en een uitgecommentarieerde cron met rust', () => {
@@ -166,7 +168,7 @@ describe('bewaakteJobsUit — elke job zijn eigen grens', () => {
       expect.objectContaining({ naam: 'r.yml', soort: 'reservejob', drempelUur: 72, alleenMain: false, verwacht7d: 28 }),
     ]);
     expect(jobs.map((j) => j.naam).sort()).toEqual(
-      ['advisories.yml', 'browsertest.yml', 'notificaties.yml', 'rollover.yml'],
+      ['advisories.yml', 'browsertest.yml', 'netproef.yml', 'notificaties.yml', 'rollover.yml'],
     );
   });
 });
@@ -394,8 +396,9 @@ describe('hoofd — de uitslag voor de echte workflows', () => {
   it('is groen als elke uurjob recent gelopen heeft', async () => {
     const code = await meetHoofd(echteWorkflows, vers, NU);
     expect(code).toBe(0);
-    expect(uit.join('\n')).toContain('4 geplande job(s) hebben binnen hun grens');
+    expect(uit.join('\n')).toContain('5 geplande job(s) hebben binnen hun grens');
     expect(uit.join('\n')).toContain('browsertest.yml (72 u)');
+    expect(uit.join('\n')).toContain('netproef.yml (72 u)');
     expect(fout).toEqual([]);
   });
 

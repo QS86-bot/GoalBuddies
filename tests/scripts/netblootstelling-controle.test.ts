@@ -1,4 +1,9 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { nachtjobsUit } from '../../scripts/uurjobs-controle.mjs';
 
 import {
   beoordeelInstelling,
@@ -135,6 +140,42 @@ describe('draai — de keten tot exitcode', () => {
     expect(log).not.toHaveBeenCalled();
   });
 
+  it('noemt PGRST106 met --half-is-genoeg groen, maar zegt HALF in de uitvoer', async () => {
+    // ⚠️ De dagelijkse workflow (`netproef.yml`, besluit Quinten 10-12-2026).
+    stil();
+    const log = vi.spyOn(console, 'log');
+    const code = await draai(
+      { url: 'https://x', anon: 'a', halfIsGenoeg: true },
+      { proef: async () => ({ status: 406, body: { code: 'PGRST106' } }) },
+    );
+    expect(code).toBe(0);
+    expect(String(log.mock.calls[0]?.[0])).toMatch(/HALF gemeten/);
+    expect(String(log.mock.calls[0]?.[0])).toMatch(/extra zoekpad meet deze proef niet/);
+  });
+
+  it('is met --half-is-genoeg nog steeds rood als net open staat', async () => {
+    stil();
+    const code = await draai(
+      { url: 'https://x', anon: 'a', halfIsGenoeg: true },
+      { proef: async () => ({ status: 200, body: [] }) },
+    );
+    expect(code).toBe(1);
+  });
+
+  it('is met --half-is-genoeg rood zonder sleutel: een geplande run die niets meet is geen overslag', async () => {
+    stil();
+    expect(await draai({ halfIsGenoeg: true })).toBe(1);
+  });
+
+  it('is met --half-is-genoeg rood bij een onduidbaar antwoord', async () => {
+    stil();
+    const code = await draai(
+      { url: 'https://x', anon: 'a', halfIsGenoeg: true },
+      { proef: async () => ({ status: 401, body: { code: 'PGRST301' } }) },
+    );
+    expect(code).toBe(1);
+  });
+
   it('is rood bij een halve meting als hij streng draait', async () => {
     stil();
     const code = await draai(
@@ -167,5 +208,26 @@ describe('draai — de keten tot exitcode', () => {
     expect(
       await draai({ token: 't' }, { api: async () => ({ db_schema: undefined, db_extra_search_path: undefined }) }),
     ).toBe(1);
+  });
+});
+
+describe('netproef.yml — de dagelijkse proef (besluit Quinten 10-12-2026)', () => {
+  const wf = readFileSync(join(import.meta.dirname, '..', '..', '.github', 'workflows', 'netproef.yml'), 'utf8');
+
+  it('draait de controle met --half-is-genoeg', () => {
+    // ⚠️ Zonder de vlag is PGRST106 `OVERGESLAGEN` met exitcode 0, en een
+    //    geplande run die "overslaat" is in GitHub groen: ongemeten als groen.
+    //    Met de vlag is een run zonder sleutel rood.
+    expect(wf).toMatch(/run:\s*node scripts\/netblootstelling-controle\.mjs --half-is-genoeg\s*$/m);
+  });
+
+  it('gebruikt alleen de sleutels die er al waren, en geen token', () => {
+    const genoemd = [...wf.matchAll(/\$\{\{\s*((?:vars|secrets)\.[A-Z_]+)\s*\}\}/g)].map((m) => m[1]).sort();
+    expect(genoemd).toEqual(['secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY', 'vars.SUPABASE_URL']);
+    expect(wf).not.toMatch(/SUPABASE_ACCESS_TOKEN|SERVICE_ROLE/);
+  });
+
+  it('krijgt een hartslag van uurjobs.yml, omdat hij dagelijks draait', () => {
+    expect(nachtjobsUit({ 'netproef.yml': wf })).toEqual(['netproef.yml']);
   });
 });

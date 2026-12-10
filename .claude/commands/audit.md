@@ -16,7 +16,7 @@ Voer een wekelijkse audit uit. Schrijf zelf geen code; lever een rapport.
 > | `bundel:controle` | Vraagt het npm-register naar de gepubliceerde bundelgroottes. Een netwerkaanroep maakt de uitslag afhankelijk van bereikbaarheid. |
 > | `edge:gedeployd:controle` | Vergelijkt de gedéployde Edge-bundel met de repo. Vraagt de productiesleutel; zonder deploy is er niets om naast te leggen. |
 > | `functies:controle` | Leest `pg_proc` van het échte project en vergelijkt de gedeployde functies met de map. Vraagt de productiesleutel. |
-> | `netblootstelling:controle` | Leest de exposed schemas van het échte project via de Management API, of doet een REST-proef met `Accept-Profile: net`. Vraagt een token of de anon-sleutel, en een netwerkaanroep maakt de uitslag afhankelijk van bereikbaarheid. Een geplande workflow is een besluit van Quinten (QS8-893). |
+> | `netblootstelling:controle` | Leest de exposed schemas van het échte project via de Management API, of doet een REST-proef met `Accept-Profile: net`. Vraagt een token of de anon-sleutel, en een netwerkaanroep maakt de uitslag afhankelijk van bereikbaarheid. Dagelijks draait de halve REST-proef in `netproef.yml`; het volle meten (met het extra zoekpad) is stap 23c van `/audit` (QS8-893). |
 > | `pgversie:controle` | Legt de Postgres-major van productie naast die van de opstelling. De runner draait een andere major dan productie, dus hier meet hij niets. |
 > | `prerender:controle` | Leest de geëxporteerde HTML in `dist/` en CI bouwt niet: `expo export` kost minuten. Zonder `dist/` meldt hij OVERGESLAGEN en telt de poort hem als ongemeten. Een exportstap in `ci.yml` is een wijziging aan `.github/` en dus een besluit van Quinten (QS8-742). `npm run deploy` draait de bezwaren en de kanarie wel, op de verse bouw van de deploymachine (de leeftijdscheck is daar niet nodig: de deploy bouwt zelf). |
 > | `realtime-identiteit:controle` | Leest `realtime_bewaking()` van het échte project om te zien of een realtime-tabel REPLICA IDENTITY FULL draagt. Vraagt de productiesleutel, en meet iets dat per definitie over productie gaat. |
@@ -523,6 +523,15 @@ en geen ontbrekende grendel.
 
     ⚠️ Hij hoort **niet** in CI: `VAPID_PRIVATE_KEY` is een privésleutel. Zonder
     de drie waarden slaat hij zichtbaar over; met `--streng` valt hij om.
+
+23c. **Staat `net` dicht, inclusief het extra zoekpad?** — draai
+    `npm run netblootstelling:controle -- --streng` met `SUPABASE_ACCESS_TOKEN`
+    in `.env` (QS8-893).
+
+    ⚠️ **Dit is het enige volle meten.** De dagelijkse workflow `netproef.yml`
+    doet een REST-proef met de anon-sleutel; die ziet de exposed schemas wel en
+    het extra zoekpad niet, en zegt dat ook (HALF). Zonder token valt deze stap
+    met `--streng` om; noteer dat dan in de audit in plaats van het over te slaan.
 
 24. **De statuscache** — draai tegen productie:
 

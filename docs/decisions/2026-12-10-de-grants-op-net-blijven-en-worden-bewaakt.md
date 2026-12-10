@@ -157,12 +157,34 @@ expressies; direct geraakt zijn alleen `grant_pg_net_access()` (register),
 `roep_uurjob_aan()` en `oogst_uurjob_antwoorden()`, en de aanroepgraaf voegt alleen
 `uurjob_hartslag()` toe. Geen van de vier is voor een client bereikbaar.
 
+## De dagelijkse proef: half, en dat staat erbij
+
+**Besluit van Quinten (10-12-2026 ±14:45 UTC):** dagelijks, met een anon-proef, en
+**geen nieuw secret**. Een persoonlijk Supabase-token geeft toegang tot het hele
+account, en hoort dus niet in GitHub.
+
+- `.github/workflows/netproef.yml` draait elke dag
+  `node scripts/netblootstelling-controle.mjs --half-is-genoeg`, met
+  `vars.SUPABASE_URL` en het secret `EXPO_PUBLIC_SUPABASE_ANON_KEY`. Die bestonden
+  al (`uurjobs.yml`, `deploy-web.yml`); er is niets aangemaakt. De anon-sleutel is
+  openbaar: hij zit in de webbundel.
+- **PGRST106 is daar de verwachte uitslag, en de uitvoer zegt HALF:** de exposed
+  schemas wel, het extra zoekpad niet. Een 2xx is rood, elk ander antwoord ook, en
+  een run zonder sleutel ook: `--half-is-genoeg` maakt de controle streng.
+- **Het volle meten** (met het extra zoekpad, via de Management API) is stap 23c
+  van `/audit`, met het token lokaal en `--streng`.
+- **De hartslag** komt van `uurjobs.yml`: `nachtjobsUit()` bewaakt elke workflow met
+  een dagelijkse cron, en wordt rood als de laatste geslaagde run op `main` ouder
+  is dan drie dagen (QS8-810). Een rode geplande run mailt GitHub.
+- `tests/scripts/netblootstelling-controle.test.ts` toetst de workflow zelf: de
+  vlag staat in de `run`-regel, er staan alleen die twee sleutels in en geen token,
+  en de cron is dagelijks (anders valt de hartslag weg). Elk van die drie is met de
+  hand gebroken en werd rood.
+
 ## Wat open blijft
 
-- **Een geplande run van `netblootstelling:controle`.** Een dashboardklik zet `net`
-  open, en de poort draait alleen als iemand hem typt. Een geplande workflow (zoals
-  `uurjobs.yml`) met `SUPABASE_ACCESS_TOKEN` of de anon-sleutel als secret is een
-  wijziging aan `.github/` en een nieuw secret. Dat is een besluit van Quinten.
+- **Het extra zoekpad wordt alleen wekelijks gemeten.** De dagelijkse proef ziet
+  het niet; staat `net` daar, dan ziet pas de volgende `/audit` het.
 - **pg_graphql.** Zet iemand de extensie aan, dan hoort de introspectieproef van de
   security-review bij de netblootstellingscontrole.
 - **Optie 4 / d1:** geen ruw cron-geheim in de wachtrij, maar een kortlevende HMAC.

@@ -97,7 +97,8 @@ export const ZONDER_CI = {
     'Leest de exposed schemas van het échte project via de Management API, of ' +
     'doet een REST-proef met `Accept-Profile: net`. Vraagt een token of de ' +
     'anon-sleutel, en een netwerkaanroep maakt de uitslag afhankelijk van ' +
-    'bereikbaarheid. Een geplande workflow is een besluit van Quinten (QS8-893).',
+    'bereikbaarheid. Dagelijks draait de halve REST-proef in `netproef.yml`; ' +
+    'het volle meten (met het extra zoekpad) is stap 23c van `/audit` (QS8-893).',
   'pgversie:controle':
     'Legt de Postgres-major van productie naast die van de opstelling. De ' +
     'runner draait een andere major dan productie, dus hier meet hij niets.',
