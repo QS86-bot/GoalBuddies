@@ -10,6 +10,7 @@ import {
   type TestUser,
 } from './harness';
 import { laatOrganisatieAanmaken } from './organisatie-toelating';
+import { proefId } from './proefid';
 
 /**
  * Het label "wacht op goedkeuring" in de lijst met teamdoelen — QS8-883 (regel 18, de naad).
@@ -183,13 +184,13 @@ describe.runIf(rlsTestsConfigured)('het label "wacht op goedkeuring" in de lijst
     expect((await rpc(cleo, 'teamdoelen_wachtend', { p_team_goal_ids: [vreemd] })).data).toEqual([]);
     expect((await rpc(dirk, 'teamdoelen_wachtend', { p_team_goal_ids: [vreemd, ...doelen] })).data).toEqual([vreemd]);
     // Een id dat niet bestaat geeft hetzelfde als een id buiten je groepen.
-    expect((await rpc(cleo, 'teamdoelen_wachtend', { p_team_goal_ids: ['00000000-0000-4000-8000-000000000000'] })).data).toEqual([]);
+    expect((await rpc(cleo, 'teamdoelen_wachtend', { p_team_goal_ids: [proefId(200)] })).data).toEqual([]);
   }, TEST_TIMEOUT);
 
   it('anon mag de functie niet aanroepen, en meer dan honderd ids weigert hij', async () => {
     const anoniem = await anonDb().rpc('teamdoelen_wachtend' as never, { p_team_goal_ids: doelen } as never);
     expect(anoniem.error?.code).toBe('42501');
-    const veel = Array.from({ length: 101 }, (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`);
+    const veel = Array.from({ length: 101 }, (_, i) => proefId(i));
     expect((await rpc(cleo, 'teamdoelen_wachtend', { p_team_goal_ids: veel })).error?.code).toBe('22023');
     const honderd = veel.slice(0, 100);
     expect((await rpc(cleo, 'teamdoelen_wachtend', { p_team_goal_ids: honderd })).error).toBeNull();

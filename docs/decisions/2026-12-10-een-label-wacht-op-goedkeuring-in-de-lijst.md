@@ -27,3 +27,15 @@ label "wacht op goedkeuring" in de lijst met teamdoelen. Het label noemt geen pe
 de RPC tot het label. Vier mutaties zijn met de hand gebroken; welke test welke mutatie vangt, staat in de kop van dat
 bestand. De unittest in `src/modules/organisaties/teamdoelen.test.ts` toetst één verzoek per bladzijde. De afdrukken
 staan in `docs/afdrukken/qs8-883/`.
+
+## Uit de securityreview
+
+De review gaf akkoord, zonder Kritiek, Hoog of Middel. Er waren drie Laag-punten:
+
+1. **Wie de aanvraag deed, is af te leiden uit tijd en correlatie.** Een lid dat vaak kijkt, ziet wanneer het label
+   verschijnt of verdwijnt, ook bij een vertrek. Dat gold al sinds 0349; 0352 maakt het goedkoper. Het staat als
+   aanvulling op dossierrij QS8-885.
+2. **De volgorde van uitrollen.** Komt de frontend vóór 0352 op productie, dan faalt elke lijst stil zonder label,
+   met een melding in Sentry per bladzijde. **0352 moet vóór de frontend uit**; dat staat ook in de PR.
+3. **Een gearchiveerde teamgroep.** De lijst is daar zichtbaar, maar het label niet, terwijl een aanvraag in de
+   database open kan blijven staan. Dossierrij QS8-892.
