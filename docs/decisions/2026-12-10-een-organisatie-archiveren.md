@@ -1,7 +1,17 @@
 # Een organisatie archiveren (QS8-880, besluit 13)
 
-**Status:** voorstel. Vijf keuzes liggen als meerkeuze bij Quinten (grens 1); de rest
-is ontwerp onder de *Beslisbevoegdheid*. Er is nog niets gebouwd.
+**Status:** besloten en gebouwd. Quinten koos op 10-12-2026 (±13:55 UTC, rechtstreeks
+in meerkeuze, via Orchestrator B) bij V1–V5 telkens het advies (A), en keurde de mock-up
+goed (https://claude.ai/artifact/3F7Cx84fm7L9C2h58ZB2nv). Gebouwd in migratie 0352
+(voorlopig nummer). De rest van dit document is ontwerp onder de *Beslisbevoegdheid*.
+
+| # | Vraag | Besluit |
+|---|---|---|
+| V1 | Wat gebeurt er met de teams? | Ze gaan in dezelfde transactie mee het archief in |
+| V2 | Wat gebeurt er met ieders aandeel? | Het blijft van de eigenaar; de koppeling aan het team vervalt en het kan weer aan een eigen buddygroep |
+| V3 | Een openstaande afrondaanvraag | Vervalt, zonder teambonus; de bevestiging zegt dat vooraf, zonder aantallen |
+| V4 | Kan het worden teruggedraaid? | Nee, definitief in de app; er wordt niets gewist |
+| V5 | Wat zien de leden? | Eén systeembericht per team, geen pushmelding |
 
 ## Waarom dit er moet zijn
 
@@ -44,9 +54,9 @@ kan niet meer. Per team komt er een `group_events`-rij `group_archived`, met
 ⚠️ **Niet via `archiveer_groep()`.** Die vraagt `is_group_admin()`, en de
 organisatiebeheerder verliest die rol op het moment dat de organisatie op
 `archived` gaat. De RPC zet de teams daarom zelf op `archived`, ná de autorisatie
-en vóór de organisatie. Er komt een sessiesleutel (`app.organisatie_archief`) als
-`archief_blijft_archief()` of een andere bewaker dat nodig heeft; die komt dan in
-`sleutelzetters()`.
+en vóór de organisatie. Een sessiesleutel bleek niet nodig: `guard_group_update()`
+laat een definer-functie door, en `archief_blijft_archief()` bewaakt alleen de weg
+terug.
 
 ### 2. Teamdoelen en lopende afrondaanvragen — vraag V3
 
@@ -173,10 +183,65 @@ dus een tweede keer kan niet. De RPC vergrendelt eerst de organisatierij
   - na V2: een aandeel kan aan een buddygroep, en een buddy keurt het goed.
 - Elke ijking met de hand rood, per grendel.
 
+## Hoe het gebouwd is (QS8-880, 10-12-2026)
+
+- **`archiveer_organisatie(p_organization_id, p_bevestigd)`** in 0352. Eerst `for update` op de
+  organisatie, dan de autorisatie (`niet_toegestaan` voor iedereen die niets mag, ook bij een
+  verzonnen id of een al gearchiveerde organisatie), dan de bevestiging (`niet_bevestigd`). Per team
+  op volgorde van id:
+  1. het systeembericht;
+  2. lopende teamdoelen naar `archived`, met de aanvraag leeg;
+  3. de koppeling van elk aandeel aan het team weg;
+  4. het team op `archived`, met een `group_events`-rij (`via: organisatie`).
+
+  Als laatste gaat de organisatie op `archived`, de code wordt ingetrokken en er komt een rij in
+  `organization_role_events` (nieuw type `organisatie_gearchiveerd`, voor niemand leesbaar).
+- **Een los aandeel** is een aandeel waarvan het teamdoel `archived` is. Twee helpers kennen het
+  begrip: `is_aandeel_van_een_ander()` sluit het niet meer uit, en `aandeel_blijft_in_teamgroep()`
+  laat het weer koppelen. Wat bewust niet meegaat, staat in de kop van 0352 en als Laag-rij in
+  `docs/ENGINEER-REVIEW.md`: er komen geen positieve berichten in de buddygroep, er is geen
+  buddywachtrij, en weggooien kan niet.
+- **V4 zit in de trigger `archief_blijft_archief()`** en niet in `heropen_groep()`. 📏 Een team kan
+  een eigen groepsbeheerder hebben, en die kon het team via `heropen_groep()` terughalen terwijl de
+  organisatie weg was. De trigger leest de status van de organisatie via
+  `organisatie_is_gearchiveerd()`, een definer zonder grant, omdat een lid een gearchiveerde
+  organisatie niet kan lezen.
+- **Het scherm:**
+  - het blok *Organisatie archiveren* staat in `app/organisatie/[id].tsx`, alleen voor een
+    beheerder, met de bevestiging in het blok;
+  - na afloop gaat de beheerder naar `/profiel?organisatie=gearchiveerd`, waar één algemene zin
+    staat;
+  - `LosAandeel` staat op het doelscherm, boven *Gedeeld met*;
+  - de weigering bij verlaten voor de laatste beheerder noemt archiveren nu als tweede uitweg.
+
+### Afwijkingen van de mock-up
+
+- **Geen rode knop.** `Button` kent drie varianten en geen gevaarvariant. Het blok gebruikt
+  `secundair`, en de bevestiging is dezelfde `Bevestiging` als bij verlaten en uitzetten.
+- **De melding op het profiel noemt de organisatie niet.** De naam zou als routeparameter in de URL
+  staan, en dan kan een gemaakte link *"X is gearchiveerd"* laten zeggen. Er staat dus één algemene
+  zin.
+- **De losse-aandeelmelding heeft geen eigen knop.** De kaart *Gedeeld met*, met de koppelknoppen,
+  staat er direct onder.
+
+### Wat het systeembericht betekent bij een accountverwijdering
+
+Het bericht noemt de beheerder via `actor_id`. Verwijdert die beheerder later zijn account, dan wordt
+`actor_id` leeg (de foreign key is `set null`). Het bericht blijft staan, en de zin noemt dan een
+oud-lid, zoals elk bericht sinds 0213. Het valt **niet** onder de twee benoemde uitzonderingen van
+domeinregel 7 (`commitment_due`/`commitment_unlocked` en `prestatie_gedeeld`). Het bericht draagt geen
+titel, notitie of niveau, en ook geen naam van de organisatie, dus er is niets dat de autorisatie
+overleeft.
+
 ## Aannames
 
-- De afdrukken van de mock-up zijn HTML in de stijl van uiterlijk B (navy). Ze zijn
-  niet uit de echte componenten gerenderd. De afdrukken van het eindresultaat
-  worden dat wel, op de manier van `docs/afdrukken/qs8-879/LEESMIJ.md`.
-- QS8-878, QS8-884 en QS8-888 staan nog open. De blokkeerrelatie van QS8-880 op
-  QS8-878 is niet opgelost, en dit document bouwt op wat er in 0326 staat.
+- De mock-up was HTML. De eindafdrukken zijn uit de echte componenten gerenderd, in
+  `docs/afdrukken/qs8-880/`.
+- 0352 bouwt op 0349–0351 (QS8-878, QS8-884, QS8-888), die nog niet op `main` staan. De tak is
+  daarop gestapeld, en de PR landt na die keten.
+- De functies van 0316–0326 zijn gelezen in de migraties en op de lokale stack met
+  `pg_get_functiondef()`, niet op productie.
+- Een wachtende week van een aandeel van een **lid** valt na het archiveren onder de bestaande route
+  voor vastgelopen goedkeuringen (0135/0147). Ik heb dat afgeleid uit `noteer_ontkoppeling()` en het
+  niet apart getoetst. Getoetst is wel dat een buddy die week goedkeurt nadat de eigenaar het doel
+  aan zijn groep heeft gekoppeld.

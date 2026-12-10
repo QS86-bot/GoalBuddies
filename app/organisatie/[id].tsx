@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { useSession } from '@/modules/auth';
 import { toonCode } from '@/modules/buddies';
 import {
+  archiveerOrganisatie,
   benoemBeheerder,
   fetchMijnOrganisaties,
   fetchOrganisatieleden,
@@ -107,6 +108,7 @@ function Inhoud({
       />
       <Teamsblok organisatieId={organisatie.id} beheerder={beheerder} />
       {beheerder ? <Codeblok organisatieId={organisatie.id} versie={codeVersie} /> : null}
+      {beheerder ? <Archiveren organisatie={organisatie} /> : null}
       <Verlaten organisatieId={organisatie.id} />
     </View>
   );
@@ -610,6 +612,60 @@ function CodeKnoppen({
         </Button>
       )}
     </View>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Archiveren — QS8-880
+// ---------------------------------------------------------------------------
+
+/**
+ * Een beheerder archiveert de organisatie (besluit 13, V1–V5 van 10-12-2026).
+ *
+ * ⚠️ **Alleen een beheerder ziet het blok, maar de server beslist.** Een lid met een oud scherm krijgt
+ *    `niet_toegestaan` terug (0352).
+ *
+ * ⚠️ **Na afloop naar het profiel, met de melding als routeparameter.** De organisatie is daarna ook voor de beheerder
+ *    onleesbaar (0316), dus dit scherm kan niet blijven staan. De parameter draagt geen naam: een link mag niets laten
+ *    zeggen wat niet gebeurd is, en de algemene zin is dezelfde voor iedereen.
+ */
+function Archiveren({ organisatie }: { readonly organisatie: Organisatie }) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const handeling = useHandeling();
+
+  if (!open) {
+    return (
+      <Card>
+        <Subheading>{t('organisatie.archief_kop')}</Subheading>
+        <Caption>{t('organisatie.archief_uitleg')}</Caption>
+        <Button variant="secundair" onPress={() => setOpen(true)}>
+          {t('organisatie.archiveren_knop')}
+        </Button>
+      </Card>
+    );
+  }
+
+  return (
+    <Bevestiging
+      tekst={{
+        titel: t('organisatie.archiveren_titel', { naam: organisatie.naam }),
+        uitleg: t('organisatie.archiveren_uitleg'),
+        bevestig: t('organisatie.archiveren_bevestig', { naam: organisatie.naam }),
+      }}
+      bezig={handeling.bezig}
+      fout={handeling.fout}
+      onAnnuleer={() => {
+        setOpen(false);
+        handeling.wisFout();
+      }}
+      onBevestig={() =>
+        void handeling.voerUit(
+          () => archiveerOrganisatie(organisatie.id),
+          () => router.replace({ pathname: '/profiel', params: { organisatie: 'gearchiveerd' } }),
+        )
+      }
+    />
   );
 }
 

@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { useProfiel, useSession, userClock } from '@/modules/auth';
 import { BelofteIngang } from '@/schermen/belofte';
 import { StrafIntrekken } from '@/schermen/straf';
+import { LosAandeel } from '@/schermen/teamdoel';
 import {
   beslissendeGroep,
   enigeOfGekozen,
@@ -295,6 +296,8 @@ export default function DoelDetail() {
                 {t('doelbewerken.knop')}
               </Button>
             </Card>
+
+            <LosAandeel goalId={d.id} />
 
             <GedeeldMet
               goalId={d.id}

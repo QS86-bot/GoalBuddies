@@ -42,6 +42,7 @@ export const en: Record<Sleutel, string> = {
   // ⚠️ Migration 0333 (QS8-666, A57). About the group: no {naam}, no points.
   'systeembericht.leaderboard_enabled': 'The leaderboard is on in this group.',
   'systeembericht.leaderboard_disabled': 'The leaderboard is off in this group.',
+  'systeembericht.organisatie_gearchiveerd': '{actor} archived the organisation.',
   'systeembericht.team_goal_completed': 'The team completed a team goal.',
 
   'systeembericht.prestatie_gedeeld': '{naam} shares an achievement: {prestatie}.',
@@ -3179,8 +3180,27 @@ export const en: Record<Sleutel, string> = {
     'Yes, leave',
   'organisatie.verlaten_mislukt':
     'Leaving did not work. Please try again.',
+  // Een organisatie archiveren — QS8-880
+  'organisatie.archief_kop':
+    'Archive organisation',
+  'organisatie.archief_uitleg':
+    'Is this organisation stopping? Then close it here for everyone. Nothing is deleted.',
+  'organisatie.archiveren_knop':
+    'Archive this organisation',
+  'organisatie.archiveren_titel':
+    'Archive {naam}?',
+  'organisatie.archiveren_uitleg':
+    'You cannot undo this. After that:\n- The organisation disappears for everyone, including you. The code stops working.\n- The teams move to the archive. Members can still read back the chat and the weekly reviews, but cannot do anything in them.\n- Running team goals stop. A completion that is still waiting for approval lapses, and no team bonus is given for it.\n- Everyone\u2019s own share stays their own goal and can be linked to a buddy group.\n- Points already earned stay.\nEvery team gets a message that you archived the organisation.',
+  'organisatie.archiveren_bevestig':
+    'Yes, archive {naam}',
+  'organisatie.archiveren_mislukt':
+    'Archiving did not work. Please try again.',
+  'organisatie.gearchiveerd_melding':
+    'The organisation has been archived. The teams are in the archive.',
+  'teamdoel.los_aandeel':
+    'The team goal this goal belonged to has been archived. Your goal and your weeks stay yours. Link it to a buddy group below, and a buddy can approve your weeks again.',
   'organisatie.laatste_beheerder':
-    'You are the only admin of this organisation, so you cannot leave it yet. First make another member an admin with the three-dot button next to their name; then you can leave.',
+    'You are the only admin of this organisation, so you cannot leave it yet. First make another member an admin with the three-dot button next to their name; then you can leave. If the organisation is stopping, archive it instead.',
   'organisatie.verwijder_waarschuwing':
     'Are you the only admin of {naam}? Then first make another member an admin: open the organisation and choose Make admin next to their name. Otherwise nobody can invite new members there after you delete your account. Everyone already in keeps everything.',
   'organisatie.verwijder_waarschuwing_storing':

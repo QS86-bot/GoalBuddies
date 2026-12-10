@@ -182,6 +182,14 @@ export const SYSTEEM_GEBEURTENISSEN = [
    */
   'leaderboard_enabled',
   'leaderboard_disabled',
+  /**
+   * ⚠️ **Toegevoegd in migratie 0352 (QS8-880, V5).** Een beheerder heeft de organisatie gearchiveerd; het bericht
+   *    staat in elk team dat mee het archief in ging. Het noemt de beheerder (`actor_id`) en de gebeurtenis, **nooit**
+   *    de naam van de organisatie, een aantal of iets over een aandeel. Een handeling van een beheerder zegt niets
+   *    over iemands voortgang (domeinregel 7). Verwijdert de beheerder later zijn account, dan blijft het bericht
+   *    staan en wordt `actor_id` leeg: de zin noemt dan een oud-lid, zoals elk bericht sinds 0213.
+   */
+  'organisatie_gearchiveerd',
 ] as const;
 
 export type SysteemGebeurtenis = (typeof SYSTEEM_GEBEURTENISSEN)[number];
