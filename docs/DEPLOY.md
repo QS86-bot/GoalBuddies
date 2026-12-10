@@ -437,7 +437,9 @@ migratie ligt daar gegarandeerd nog niet.
 **De regel die hier dus geldt is: migratie eerst, deploy daarna — altijd.** De
 wrapper maakt alleen dat je tussen die twee mag ádemen; hij maakt de volgorde
 niet vrij. Draai `npm run uitrolstand:controle` vóór een deploy om te zien of de
-map vóórloopt, en land eerst de migraties.
+map vóórloopt, en land eerst de migraties. Voor de **webbundel** is dat sinds
+QS8-853 een grendel en geen zin meer: `npm run deploy` weigert zolang de map
+vóórloopt (§3). Voor `npx supabase functions deploy` is het nog steeds een zin.
 
 ### 2.4 Volgorde van de bestaande migraties
 
@@ -1023,7 +1025,7 @@ anders besloten is.
 npm run deploy
 ```
 
-Dat doet, in deze volgorde: env controleren, bouwen, de `.htaccess` schrijven
+Dat doet, in deze volgorde: env controleren, **de uitrolstand lezen** (QS8-853), bouwen, de `.htaccess` schrijven
 en de routering ervan tegen `dist/` meten (QS8-789), **de bundel op geheimen scannen**, inpakken, uploaden en live zetten op
 `goalbuddies.q-projects.tech`.
 
@@ -1032,6 +1034,33 @@ Alleen kijken wat er zóu vertrekken, zonder iets live te zetten:
 ```bash
 npm run deploy:droog
 ```
+
+### De deploy weigert zolang de migratiemap vóórloopt — QS8-853
+
+`npm run deploy` leest `supabase/uitgerold.json` naast `supabase/migrations/`,
+met dezelfde `beoordeel()` als `npm run uitrolstand:controle`. Staat er in de
+map een migratie die productie volgens dat bestand nog niet draagt, of klopt
+het bestand zelf niet, dan **weigert een echte deploy vóór het bouwen**. De
+bundel van `main` kan een RPC aanroepen die productie nog niet kent, en dat is
+een Sentry-event of een kapot scherm per laadbeurt (`open_weekpasvensters` vóór
+0346).
+
+De volgorde is dus: migraties uitrollen (§2), `npm run register:controle -- --streng`
+op een plek mét de productiesleutel (die schrijft `supabase/uitgerold.json`), en
+dán `npm run deploy`.
+
+- **`npm run deploy:droog` weigert nooit.** Hij draait in CI op elke PR, en
+  tussen twee uitrollen is een gat de normale toestand. Hij meldt het gat wel
+  luid, op stderr.
+- **Bewust tóch uitrollen** (de bundel raakt geen van de ontbrekende migraties):
+  `npm run deploy -- --migraties-lopen-achter`. De deploy noemt dan de migraties
+  en gaat door.
+- ⚠️ **De workflow (`deploy-web.yml`) geeft die vlag niet door.** Vanuit GitHub
+  rol je pas uit als de bijgewerkte `supabase/uitgerold.json` op `main` staat.
+  Dat is met opzet: wie vanaf een telefoon uitrolt, kan de bundel niet naast
+  de migraties leggen.
+
+Uitleg in `docs/decisions/2026-12-06-de-webdeploy-weigert-zolang-de-map-voorloopt.md`.
 
 ### Wat je eenmalig nodig hebt
 

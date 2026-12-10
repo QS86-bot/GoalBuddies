@@ -45,6 +45,7 @@ import {
 } from './dsn-controle.mjs';
 import { bezwaren as prerenderBezwaren, kanarieFaalt, leesPaginas, zichtbareTekst } from './prerender-controle.mjs';
 import { routeringsbezwaren } from './htaccess-routering.mjs';
+import { beoordeel as beoordeelUitrolstand, STANDBESTAND, versiesInMap } from './uitrolstand-controle.mjs';
 import { beoordeelAntwoorden, VERPLICHTE_PADEN } from './pwa-controle.mjs';
 
 config({ path: '.env', quiet: true });
@@ -966,6 +967,88 @@ async function zetLive(token) {
 }
 
 // ---------------------------------------------------------------------------
+// De uitrolstand — QS8-853
+// ---------------------------------------------------------------------------
+
+/**
+ * De vlag waarmee een echte deploy tóch doorgaat terwijl de migratiemap vóórloopt.
+ *
+ * ⚠️ Een lange naam met opzet: hij moet in de opdrachtregel staan als een zin die
+ *    je leest voordat je hem typt, niet als een afkorting die in de geschiedenis
+ *    van je shell blijft hangen. Dezelfde vorm als `--vervolg` van `npm run claim`.
+ */
+export const VLAG_ACHTER = '--migraties-lopen-achter';
+
+/**
+ * Mag de webbundel live, gegeven de opgeschreven productiestand? — QS8-853.
+ *
+ * ⚠️⚠️ **Waarom weigeren en niet alleen waarschuwen.** De bundel van `main`
+ *    leunt op elke migratie in de map: een scherm dat een RPC aanroept die
+ *    productie nog niet kent, krijgt `PGRST202`. Met een stille terugval is dat
+ *    Sentry-ruis bij elke laadbeurt (`open_weekpasvensters` vóór 0346); zonder
+ *    terugval is het een kapot scherm. Een waarschuwing in de uitvoer van een
+ *    deploy die daarna gewoon slaagt, leest niemand — de regel "migratie eerst,
+ *    deploy daarna" stond al als zin in `docs/DEPLOY.md` en hield niets tegen.
+ *
+ * ⚠️ **Elk gat telt, niet alleen een gat met een RPC erin.** Welke migratie de
+ *    bundel nodig heeft is niet uit de bundel af te lezen zonder een tweede
+ *    register (RPC-naam → migratie) dat zelf kan verouderen. Het conservatieve
+ *    antwoord is het hele gat, met een uitweg die je moet uitschrijven.
+ *
+ * ⚠️ **De droge run weigert nooit**, alleen luid. Hij draait in CI op elke PR,
+ *    en tussen twee uitrollen loopt de map vóór: dat is de normale toestand
+ *    (`uitrolstand-controle.mjs`). Rood in de normale toestand leer je negeren.
+ *
+ * ⚠️ **Wat dit níet bewijst:** dat productie op `hoogste` staat. Het bestand is
+ *    een opgeschreven meting. Geen gat betekent "productie was minstens zo ver",
+ *    en dat is de veilige kant: een migratie rolt niet vanzelf terug.
+ *
+ * @param {ReturnType<typeof beoordeelUitrolstand>} uitslag
+ * @param {{ droog: boolean, achterOk: boolean }} opties
+ * @returns {{ weiger: boolean, luid: boolean, regels: string[] }}
+ */
+export function uitrolpoort(uitslag, { droog, achterOk }) {
+  if (uitslag.fouten.length > 0) {
+    const regels = [
+      `${STANDBESTAND} klopt niet met de map, dus de uitrolstand is onbekend:`,
+      ...uitslag.fouten.map((f) => `  • ${f}`),
+      'Draai `npm run register:controle -- --streng` op een plek mét de productiesleutel.',
+    ];
+    return { weiger: !droog && !achterOk, luid: true, regels };
+  }
+  if (uitslag.gat.length === 0) {
+    return { weiger: false, luid: false, regels: [`productie draagt elke migratie uit de map (${uitslag.leeftijd?.zin ?? ''}).`] };
+  }
+  const regels = [
+    `De migratiemap loopt ${uitslag.gat.length} bestand(en) vóór op productie: ${uitslag.gat.join(', ')}.`,
+    `Volgens ${STANDBESTAND} (${uitslag.leeftijd?.zin ?? ''}).`,
+    'Deze bundel kan een RPC aanroepen die productie nog niet kent: een Sentry-event of een kapot scherm per laadbeurt.',
+    'Rol eerst de migraties uit (docs/DEPLOY.md) en ververs de stand met `npm run register:controle -- --streng`.',
+  ];
+  if (droog) regels.push('Droge run: er gaat niets live, dus dit is een melding. Een echte deploy weigert hier.');
+  else if (achterOk) regels.push(`${VLAG_ACHTER} staat erbij: de deploy gaat door, op jouw verantwoordelijkheid.`);
+  else regels.push(`Weet je wat je doet (bijvoorbeeld: de bundel raakt geen van deze migraties), herhaal dan met \`npm run deploy -- ${VLAG_ACHTER}\`.`);
+  return { weiger: !droog && !achterOk, luid: true, regels };
+}
+
+/** Leest de stand van schijf en past `uitrolpoort()` toe. */
+function eisDeUitrolstand(droog) {
+  let stand = null;
+  try {
+    stand = JSON.parse(readFileSync(STANDBESTAND, 'utf8'));
+  } catch (fout) {
+    console.error(`    ${STANDBESTAND} is niet te lezen: ${fout instanceof Error ? fout.message : String(fout)}`);
+  }
+  const uitslag = beoordeelUitrolstand(stand, versiesInMap('.'), new Date().toISOString().slice(0, 10));
+  const poort = uitrolpoort(uitslag, { droog, achterOk: process.argv.includes(VLAG_ACHTER) });
+  const schrijf = poort.luid ? console.error : console.log;
+  const [eerste, ...rest] = poort.regels;
+  if (poort.weiger) fail(eerste, rest.join('\n    '));
+  schrijf(`    ${poort.luid ? '⚠ ' : ''}${eerste}`);
+  for (const regel of rest) schrijf(`      ${regel}`);
+}
+
+// ---------------------------------------------------------------------------
 
 async function main() {
   // ⚠️ `--droog` doet alles behalve uploaden: bouwen, de routing schrijven en de
@@ -984,6 +1067,10 @@ async function main() {
 
   stap('Env controleren');
   controleerEnv();
+
+  // ⚠️ QS8-853: vóór het bouwen, want een weigering hoort niets te kosten.
+  stap('Uitrolstand van productie lezen');
+  eisDeUitrolstand(droog);
 
   // ⚠️ `--geen-build` gebruikt `dist/` zoals het er staat. Twee redenen om te
   //    bestaan: opnieuw scannen zonder een minuut te wachten, en — de echte —
