@@ -122,6 +122,7 @@ export const nl = {
   'systeembericht.leaderboard_enabled': 'Het klassement staat aan in deze groep.',
   'systeembericht.leaderboard_disabled': 'Het klassement staat uit in deze groep.',
   'systeembericht.organisatie_gearchiveerd': '{actor} heeft de organisatie gearchiveerd.',
+  'systeembericht.organisatie_gearchiveerd_zonder_naam': 'Een beheerder heeft de organisatie gearchiveerd.',
 
   /** Iemand die er niet meer is. Zie oppervlak 18 in beslisdocument 002. */
   'algemeen.oud_lid': 'Een oud-lid',

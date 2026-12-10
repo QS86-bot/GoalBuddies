@@ -214,6 +214,30 @@ dus een tweede keer kan niet. De RPC vergrendelt eerst de organisatierij
   - `LosAandeel` staat op het doelscherm, boven *Gedeeld met*;
   - de weigering bij verlaten voor de laatste beheerder noemt archiveren nu als tweede uitweg.
 
+### Na de securityreview (10-12-2026)
+
+De reviewer vond geen datalek en geen autorisatiegat. Wel twee gevallen waarin V2 niet waargemaakt werd, en die zijn
+gemeten:
+
+- **H1. Een aandeel van een áfgerond teamdoel zat na het archiveren voorgoed vast.** De koppeling verviel, maar de
+  grendel zag het aandeel niet als los, omdat het teamdoel `completed` bleef (definitief, 0326). *Hersteld:* "los"
+  hangt nu af van het teamdoel **of** de organisatie (`organisatie_is_gearchiveerd()`), in beide helpers en in de
+  nieuwe lees-RPC `mijn_aandeel_is_los()`.
+- **H2. Een team dat al los gearchiveerd was, werd overgeslagen.** Zijn teamdoelen bleven `active` en zijn aandelen
+  gekoppeld, terwijl V4 de weg terug afsloot. *Hersteld:* de lus neemt elk team mee voor de teamdoelen en de
+  koppelingen. Zo'n team krijgt geen bericht en geen tweede `group_archived`.
+- **M1. `maak_teamgroep()` toetst vóór de lock.** Wie tegelijk een team aanmaakte, kon een actief team onder een
+  gearchiveerde organisatie zetten. De migratiekop beweerde het omgekeerde. *Hersteld:* een inserttrigger op `groups`
+  (`teamgroep_in_actieve_organisatie()`), en de kop is gecorrigeerd.
+- **M2. Het bericht noemde meestal "Een oud-lid".** De beheerder is vaak geen lid van het team, dus `groepschat()` kan
+  zijn naam niet lezen. *Hersteld in de catalogus:* zonder leesbare naam staat er *"Een beheerder heeft de organisatie
+  gearchiveerd."* ⚠️ **Dat wijkt af van de tekst die Quinten bij V5 zag** (*"{beheerder} heeft…"*). De naam van een
+  niet-lid alsnog tonen vraagt een nieuw besluit (besluit 6). In de praktijk staat er dus meestal "Een beheerder".
+- **L3. Twee races die iets in het archief zetten** (`maak_teamdoel()`, `neem_aandeel()`). *Hersteld:*
+  `bewaak_teamdoel()` weigert een nieuw teamdoel in een gearchiveerd team of een gearchiveerde organisatie, en
+  `aandeel_blijft_in_teamgroep()` weigert een aandeel in een gearchiveerde groep.
+- **L1, L2 en L4** staan als Laag-rij in `docs/ENGINEER-REVIEW.md`.
+
 ### Afwijkingen van de mock-up
 
 - **Geen rode knop.** `Button` kent drie varianten en geen gevaarvariant. Het blok gebruikt
@@ -227,8 +251,9 @@ dus een tweede keer kan niet. De RPC vergrendelt eerst de organisatierij
 ### Wat het systeembericht betekent bij een accountverwijdering
 
 Het bericht noemt de beheerder via `actor_id`. Verwijdert die beheerder later zijn account, dan wordt
-`actor_id` leeg (de foreign key is `set null`). Het bericht blijft staan, en de zin noemt dan een
-oud-lid, zoals elk bericht sinds 0213. Het valt **niet** onder de twee benoemde uitzonderingen van
+`actor_id` leeg (de foreign key is `set null`). Het bericht blijft staan, en de zin wordt *"Een
+beheerder heeft de organisatie gearchiveerd."*: dezelfde zin als voor een lid dat de naam niet mag
+lezen (securityreview M2), en niet "een oud-lid", wat zou zeggen dat er iemand vertrok. Het valt **niet** onder de twee benoemde uitzonderingen van
 domeinregel 7 (`commitment_due`/`commitment_unlocked` en `prestatie_gedeeld`). Het bericht draagt geen
 titel, notitie of niveau, en ook geen naam van de organisatie, dus er is niets dat de autorisatie
 overleeft.

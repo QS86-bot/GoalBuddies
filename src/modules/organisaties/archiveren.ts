@@ -1,5 +1,4 @@
 import { reportError } from '../../lib/observability';
-import { supabase } from '../../lib/supabase';
 import type { Resultaat } from '../../shared/api';
 import { t } from '../../shared/i18n';
 
@@ -48,26 +47,20 @@ export async function archiveerOrganisatie(organisatieId: string): Promise<Resul
 }
 
 /**
- * Is dit doel een aandeel van een gearchiveerd teamdoel (V2)? Dan is het los: het hangt niet meer aan het team, en
- * de eigenaar kan het aan een eigen buddygroep koppelen.
+ * Is dit doel een los aandeel (V2)? Dat is een aandeel waarvan het teamdoel of de organisatie gearchiveerd is. Het hangt
+ * dan niet meer aan het team, en de eigenaar kan het aan een eigen buddygroep koppelen.
  *
- * ⚠️ **Alleen de eigenaar leest de aandeelrij** (`team_goal_shares_select`, 0319). Het teamdoel zelf leest een lid
- *    via `mag_groep_lezen()`, die een gearchiveerd team doorlaat (0153). Een fout geeft `false`: dan staat er geen
- *    melding, en dat is de kant die niets belooft.
+ * ⚠️ **Via `mijn_aandeel_is_los()` (0352) en niet via de tabellen.** Of het los is, hangt ook af van de organisatie, en
+ *    die is na het archiveren voor niemand leesbaar (0316). 📏 Met alleen de status van het teamdoel zag een aandeel van
+ *    een áfgerond teamdoel geen melding (securityreview QS8-880, H1). Een fout geeft `false`: dan staat er geen melding,
+ *    en dat is de kant die niets belooft.
  */
 export async function isLosAandeel(goalId: string): Promise<boolean> {
   if (!uuidSchema.safeParse(goalId).success) return false;
-  const aandeel = await supabase().from('team_goal_shares').select('team_goal_id').eq('goal_id', goalId).limit(1);
-  if (aandeel.error) {
-    reportError(aandeel.error, 'organisaties.los_aandeel');
+  const { data, error } = await archiveerDb().rpc('mijn_aandeel_is_los', { p_goal_id: goalId });
+  if (error) {
+    reportError(error, 'organisaties.los_aandeel');
     return false;
   }
-  const teamDoelId = aandeel.data[0]?.team_goal_id;
-  if (teamDoelId === undefined) return false;
-  const teamdoel = await supabase().from('team_goals').select('status').eq('id', teamDoelId).limit(1);
-  if (teamdoel.error) {
-    reportError(teamdoel.error, 'organisaties.los_aandeel');
-    return false;
-  }
-  return teamdoel.data[0]?.status === 'archived';
+  return data === true;
 }

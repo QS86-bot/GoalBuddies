@@ -33,6 +33,13 @@ import { laatOrganisatieAanmaken } from './organisatie-toelating';
  *    6. De bevestiging vóór de autorisatie gezet → alleen "wie niets mag" (`niet_bevestigd` in plaats van
  *       `niet_toegestaan` voor een lid zonder vlag). De bevestigingstoets helemaal weg → die test en de volgende.
  *    7. Het systeembericht met een ander type → alleen V1 en V5.
+ *
+ *    Na de securityreview (H1, H2, M1, L3), zelfde werkwijze:
+ *    8. `organisatie_is_gearchiveerd(t.organization_id)` overal door `false` vervangen → alleen "H1 en H2".
+ *    9. De lus slaat al gearchiveerde teams weer over → alleen "H1 en H2".
+ *    10. De inserttrigger op `groups` uitgezet → alleen "M1 en L3".
+ *    11. De inserttak van `bewaak_teamdoel()` uitgezet → alleen "M1 en L3".
+ *    12. De archieftoets in `aandeel_blijft_in_teamgroep()` uitgezet → alleen "M1 en L3".
  */
 
 const SETUP_TIMEOUT = 240_000;
@@ -89,7 +96,7 @@ async function tel(wie: TestUser, tabel: string, kolom: string, waarde: string):
 
 const orgs: string[] = [];
 const groepen: string[] = [];
-const NERGENS = '00000000-0000-4000-8000-000000000880';
+const NERGENS = '00000000-0000-4000-8000-000000000000';
 
 describe.runIf(rlsTestsConfigured)('een organisatie archiveren (QS8-880)', () => {
   let anna: TestUser; // organisatiebeheerder, geen teamlid
@@ -101,6 +108,9 @@ describe.runIf(rlsTestsConfigured)('een organisatie archiveren (QS8-880)', () =>
   let code: string;
   let team: string;
   let tweedeTeam: string;
+  let oudTeam: string; // al gearchiveerd vóór de organisatie (securityreview H2)
+  let afgerondAandeel: string; // aandeel van een teamdoel dat al afgerond was (securityreview H1)
+  let oudAandeel: string; // aandeel in het team dat al gearchiveerd was
   let vrienden: string;
   let teamdoel: string;
   let aandeel: string;
@@ -136,11 +146,13 @@ describe.runIf(rlsTestsConfigured)('een organisatie archiveren (QS8-880)', () =>
     }
     team = ((await rpc(anna, 'maak_teamgroep', { p_organization_id: org, p_naam: 'Team Een' })).data as { group_id: string }).group_id;
     tweedeTeam = ((await rpc(anna, 'maak_teamgroep', { p_organization_id: org, p_naam: 'Team Twee' })).data as { group_id: string }).group_id;
-    for (const g of [team, tweedeTeam]) {
+    oudTeam = ((await rpc(anna, 'maak_teamgroep', { p_organization_id: org, p_naam: 'Team Oud' })).data as { group_id: string }).group_id;
+    for (const g of [team, tweedeTeam, oudTeam]) {
       groepen.push(g);
       registreerGroep(g);
     }
     for (const wie of [bert, cleo]) await wordTeamlid(wie, team);
+    await wordTeamlid(bert, oudTeam);
     // bert is ook groepsbeheerder van het team: de route langs `heropen_groep()` (V4).
     expect((await adminDb().from('group_members').update({ role: 'admin' } as never).eq('group_id', team).eq('user_id', bert.id)).error).toBeNull();
 
@@ -166,6 +178,29 @@ describe.runIf(rlsTestsConfigured)('een organisatie archiveren (QS8-880)', () =>
     expect(mf).toBeNull();
     expect((await bert.db.from('milestones').update({ status: 'done' } as never).eq('id', (m as { id: string }).id)).error).toBeNull();
     expect(uitkomst(await rpc(cleo, 'vraag_teamdoel_afronding', { p_team_goal_id: teamdoel }))).toBe('ok');
+
+    // H1: een tweede teamdoel dat al afgerond is. Via service_role, met twee verschillende personen
+    // (`bewaak_teamafronding()`), zodat er geen teambonus ontstaat die V3 hieronder zou vertroebelen.
+    const afgerond = ((await rpc(bert, 'maak_teamdoel', { p_group_id: team, p_titel: 'Al af', p_streefdatum: datum(90) })).data as {
+      team_goal_id: string;
+    }).team_goal_id;
+    afgerondAandeel = ((await rpc(bert, 'neem_aandeel', { p_team_goal_id: afgerond })).data as { goal_id: string }).goal_id;
+    expect(
+      (
+        await adminDb()
+          .from('team_goals' as never)
+          .update({ status: 'completed', afronding_gevraagd_door: cleo.id, afronding_gevraagd_op: new Date().toISOString(),
+            afronding_goedgekeurd_door: bert.id, afronding_goedgekeurd_op: new Date().toISOString() } as never)
+          .eq('id' as never, afgerond as never)
+      ).error,
+    ).toBeNull();
+
+    // H2: een team met een lopend teamdoel dat de beheerder al los archiveerde.
+    const oudDoel = ((await rpc(bert, 'maak_teamdoel', { p_group_id: oudTeam, p_titel: 'Oud', p_streefdatum: datum(90) })).data as {
+      team_goal_id: string;
+    }).team_goal_id;
+    oudAandeel = ((await rpc(bert, 'neem_aandeel', { p_team_goal_id: oudDoel })).data as { goal_id: string }).goal_id;
+    expect(uitkomst(await rpc(anna, 'archiveer_groep', { p_group_id: oudTeam, p_bevestigd: true }))).toBe('ok');
 
     // Een gewoon doel van bert, ter vergelijking voor `isLosAandeel()`.
     const { data: d } = await bert.db
@@ -304,6 +339,19 @@ describe.runIf(rlsTestsConfigured)('een organisatie archiveren (QS8-880)', () =>
         .eq('event_type' as never, 'group_archived' as never);
       expect(ev).toEqual([{ new_value: { status: 'archived', via: 'organisatie' } }]);
     }
+    // H2: het team dat al in het archief stond, krijgt geen bericht en geen tweede `group_archived`.
+    const { count: oudBerichten } = await adminDb()
+      .from('chat_messages')
+      .select('id', { count: 'exact', head: true })
+      .eq('group_id', oudTeam)
+      .eq('system_event' as never, 'organisatie_gearchiveerd' as never);
+    expect(oudBerichten).toBe(0);
+    const { data: oudEv } = await adminDb()
+      .from('group_events' as never)
+      .select('new_value')
+      .eq('group_id' as never, oudTeam as never)
+      .eq('event_type' as never, 'group_archived' as never);
+    expect(oudEv).toHaveLength(1);
     // Een lid leest het archief terug, en ziet het bericht.
     expect(await tel(bert, 'groups', 'id', team)).toBe(1);
     const { data: gelezen } = await bert.db
@@ -353,6 +401,42 @@ describe.runIf(rlsTestsConfigured)('een organisatie archiveren (QS8-880)', () =>
       status: 'approved',
     } as never);
     expect(goedkeuring.error).toBeNull();
+  }, TEST_TIMEOUT);
+
+  it('H1 en H2: ook een aandeel van een afgerond teamdoel of uit een al gearchiveerd team is los', async () => {
+    const { data: oud } = await adminDb().from('team_goals' as never).select('status').eq('group_id' as never, oudTeam as never);
+    expect(oud).toEqual([{ status: 'archived' }]);
+    for (const doel of [afgerondAandeel, oudAandeel]) {
+      const { data: links } = await adminDb().from('goal_group_links').select('group_id').eq('goal_id', doel);
+      expect(links).toEqual([]);
+      expect(await als(bert, () => organisaties.isLosAandeel(doel))).toBe(true);
+      expect((await bert.db.from('goal_group_links').insert({ goal_id: doel, group_id: vrienden } as never)).error).toBeNull();
+    }
+    // Een afgerond teamdoel blijft afgerond (0326).
+    const { data: af } = await adminDb()
+      .from('team_goals' as never)
+      .select('status')
+      .eq('group_id' as never, team as never)
+      .eq('status' as never, 'completed' as never);
+    expect(af).toHaveLength(1);
+    // `mijn_aandeel_is_los()` is van de eigenaar: een ander hoort false.
+    expect((await rpc(cleo, 'mijn_aandeel_is_los', { p_goal_id: afgerondAandeel })).data).toBe(false);
+    expect((await rpc(bert, 'mijn_aandeel_is_los', { p_goal_id: NERGENS })).data).toBe(false);
+  }, TEST_TIMEOUT);
+
+  it('M1 en L3: in een gearchiveerde organisatie ontstaat geen team en geen teamdoel meer, ook niet langs de RPC heen', async () => {
+    const nieuwTeam = await adminDb()
+      .from('groups')
+      .insert({ name: 'Spookteam', created_by: anna.id, organization_id: org } as never)
+      .select('id');
+    expect(nieuwTeam.error?.message).toContain('geen nieuw team');
+    const nieuwDoel = await adminDb()
+      .from('team_goals' as never)
+      .insert({ group_id: team, organization_id: org, title: 'Spookdoel', target_date: datum(30) } as never);
+    expect(nieuwDoel.error?.message).toContain('geen nieuw teamdoel');
+    // `neem_aandeel()` die net vóór het archiveren las: een aandeel komt niet (opnieuw) in het archief.
+    const terugInHetArchief = await adminDb().from('goal_group_links').insert({ goal_id: afgerondAandeel, group_id: team } as never);
+    expect(terugInHetArchief.error?.message).toContain('gearchiveerde teamgroep');
   }, TEST_TIMEOUT);
 
   it('V4: een groepsbeheerder van het team haalt het niet terug', async () => {

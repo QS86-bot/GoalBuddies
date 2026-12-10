@@ -43,6 +43,7 @@ export const en: Record<Sleutel, string> = {
   'systeembericht.leaderboard_enabled': 'The leaderboard is on in this group.',
   'systeembericht.leaderboard_disabled': 'The leaderboard is off in this group.',
   'systeembericht.organisatie_gearchiveerd': '{actor} archived the organisation.',
+  'systeembericht.organisatie_gearchiveerd_zonder_naam': 'An admin archived the organisation.',
   'systeembericht.team_goal_completed': 'The team completed a team goal.',
 
   'systeembericht.prestatie_gedeeld': '{naam} shares an achievement: {prestatie}.',

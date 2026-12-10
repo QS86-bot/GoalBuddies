@@ -10,7 +10,11 @@
 -- organisatie die al gearchiveerd is, is terugdraaien grens 2 en vraagt het de
 -- `pg_dump` van vóór de migratie):
 --   drop function if exists public.archiveer_organisatie(uuid, boolean);
+--   drop function if exists public.mijn_aandeel_is_los(uuid);
+--   drop trigger if exists groups_teamgroep_in_actieve_organisatie on public.groups;
+--   drop function if exists public.teamgroep_in_actieve_organisatie();
 --   drop function if exists public.organisatie_is_gearchiveerd(uuid);
+--   -- `bewaak_teamdoel()` terug uit 0319,
 --   -- `archief_blijft_archief()` terug uit 0265, `is_aandeel_van_een_ander()`
 --   -- terug uit 0321 en `aandeel_blijft_in_teamgroep()` terug uit 0319;
 --   -- de allowlist `chat_messages_system_event_bekend` terug uit 0333 en
@@ -106,6 +110,22 @@ alter table public.organization_role_events
 --    - `verwijder_doel()` (0332) weigert nog steeds `is_aandeel`. Het doel blijft
 --      bestaan, net als de teamteller die erop telde.
 
+-- De organisatiestatus, voor de helpers hieronder en voor `archief_blijft_archief()`. Een definer zonder
+-- grant: een lid kan een gearchiveerde organisatie niet lezen (0316).
+create or replace function public.organisatie_is_gearchiveerd(p_organization_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select exists (
+    select 1 from organizations o
+     where o.id = p_organization_id and o.status = 'archived'
+  );
+$$;
+revoke all on function public.organisatie_is_gearchiveerd(uuid) from public, anon, authenticated;
+
 -- Gekopieerd uit 0321 (de enige definitie), aangevuld met de gemarkeerde regels.
 create or replace function public.is_aandeel_van_een_ander(g uuid)
 returns boolean
@@ -117,7 +137,9 @@ as $$
   select exists (
     select 1 from team_goal_shares s
       -- QS8-880 (0352): een aandeel van een gearchiveerd teamdoel is los.
-      join team_goals t on t.id = s.team_goal_id and t.status <> 'archived'
+      join team_goals t on t.id = s.team_goal_id
+                       and t.status <> 'archived'
+                       and not public.organisatie_is_gearchiveerd(t.organization_id)
      where s.goal_id = g
        and s.user_id is distinct from (select auth.uid())
   );
@@ -141,9 +163,20 @@ begin
       join team_goals t on t.id = s.team_goal_id
      where s.goal_id = new.goal_id
        and t.group_id is distinct from new.group_id
-       -- QS8-880 (0352): een aandeel van een gearchiveerd teamdoel is los.
+       -- QS8-880 (0352): een aandeel van een gearchiveerd teamdoel, of van een
+       -- gearchiveerde organisatie, is los.
        and t.status <> 'archived'
+       and not public.organisatie_is_gearchiveerd(t.organization_id)
   ) then
+    -- QS8-880 (securityreview, L3): een aandeel komt nooit (opnieuw) in een
+    -- gearchiveerde teamgroep. `goal_group_links_insert` houdt een client al
+    -- tegen (`is_group_member()`); dit is voor een definer-route zoals
+    -- `neem_aandeel()` die net vóór het archiveren las.
+    if exists (select 1 from team_goal_shares s where s.goal_id = new.goal_id)
+       and exists (select 1 from groups g where g.id = new.group_id and g.status = 'archived') then
+      raise exception 'Een aandeel komt niet in een gearchiveerde teamgroep'
+        using errcode = 'check_violation';
+    end if;
     return new;
   end if;
 
@@ -180,19 +213,6 @@ revoke all on function public.aandeel_blijft_in_teamgroep() from public, anon, a
 --    De grendel zit in de trigger en niet in `heropen_groep()`, zodat ook een
 --    toekomstige route langs dezelfde plek moet.
 
-create or replace function public.organisatie_is_gearchiveerd(p_organization_id uuid)
-returns boolean
-language sql
-stable
-security definer
-set search_path = public, pg_temp
-as $$
-  select exists (
-    select 1 from organizations o
-     where o.id = p_organization_id and o.status = 'archived'
-  );
-$$;
-revoke all on function public.organisatie_is_gearchiveerd(uuid) from public, anon, authenticated;
 
 -- Gekopieerd uit 0265 (de laatste definitie, nagelezen met
 -- `pg_get_functiondef()` op de lokale stack), aangevuld met de gemarkeerde tak.
@@ -203,6 +223,10 @@ set search_path = public, pg_temp
 as $$
 begin
   if old.status = 'archived' and new.status is distinct from 'archived' then
+    -- ⚠️ De sleutel draagt het groeps-id. Een booleaan zou binnen deze
+    --    transactie élke gearchiveerde groep ontgrendelen die langskomt; zo is
+    --    het er precies één. `nullif` want een niet-gezette instelling komt als
+    --    lege string terug en niet als NULL.
     if nullif(current_setting('app.heropent_groep', true), '') is distinct from old.id::text then
       raise exception 'Een gearchiveerde groep wordt heropend met heropen_groep(), niet met een wijziging van status'
         using errcode = 'check_violation';
@@ -236,9 +260,14 @@ $$;
 --
 -- ⚠️ **De lockvolgorde is die van `verlaat_organisatie()` (0316) en
 --    `verwijder_mijn_account()` (0322):** eerst de organisatie, dan de teams op
---    volgorde van id. `maak_teamgroep()` vergrendelt dezelfde organisatierij
---    (0317), dus er kan geen team tussendoor ontstaan; en
---    `benoem_organisatiebeheerder()` (0318) ook.
+--    volgorde van id.
+--
+-- ⚠️ **Hier stond "er kan geen team tussendoor ontstaan", en dat was onwaar**
+--    (securityreview QS8-880, M1, afgeleid uit `pg_get_functiondef`).
+--    `maak_teamgroep()` (0317) toetst de beheerder vóór de lock en daarna niet
+--    opnieuw: wie wacht op deze RPC, maakt na de commit alsnog een actief team
+--    in een gearchiveerde organisatie. De grendel is daarom een trigger op
+--    `groups` (sectie 5), die elke route raakt.
 --
 -- ⚠️ **Geen aantallen terug.** Hoeveel teamdoelen of aanvragen er vervielen, zou
 --    de beheerder iets laten zien van teams waar hij geen lid van is (besluit 6).
@@ -273,24 +302,31 @@ begin
     return jsonb_build_object('ok', false, 'reason', 'niet_bevestigd');
   end if;
 
+  -- ⚠️ **Ook de teams die al gearchiveerd waren** (securityreview QS8-880, H2,
+  --    gemeten). Een team dat eerder los gearchiveerd was, kon tot nu toe door
+  --    zijn groepsbeheerder uit het archief terug; na deze RPC niet meer (V4). Bleven zijn
+  --    teamdoelen `active` en zijn aandelen gekoppeld, dan zaten die voorgoed
+  --    vast. Zo'n team krijgt dus wél de teamdoelen en de koppelingen, maar geen
+  --    bericht en geen tweede `group_archived`: het stond al in het archief.
   for v_team in
     select g.id, g.status
       from groups g
      where g.organization_id = p_organization_id
-       and g.status <> 'archived'
      order by g.id
        for update
   loop
-    -- V5: de beheerder en de gebeurtenis. `actor_id` en geen `subject_id`: het
-    -- gaat over een handeling en niet over iemand anders.
-    perform plaats_systeembericht(
-      v_team.id,
-      'organisatie_gearchiveerd',
-      'Een beheerder heeft de organisatie gearchiveerd.',
-      null,
-      v_uid,
-      null
-    );
+    if v_team.status <> 'archived' then
+      -- V5: de beheerder en de gebeurtenis. `actor_id` en geen `subject_id`:
+      -- het gaat over een handeling en niet over iemand anders.
+      perform plaats_systeembericht(
+        v_team.id,
+        'organisatie_gearchiveerd',
+        'Een beheerder heeft de organisatie gearchiveerd.',
+        null,
+        v_uid,
+        null
+      );
+    end if;
 
     -- V3: een lopend teamdoel gaat het archief in, en een openstaande
     -- afrondaanvraag vervalt mee (dezelfde stand als bij QS8-888, 0351). Een
@@ -303,10 +339,10 @@ begin
      where t.group_id = v_team.id
        and t.status   = 'active';
 
-    -- V2: de koppeling van elk aandeel aan dit team vervalt. Het doel en de
-    -- rij in `team_goal_shares` blijven staan (besluit 14, en de teamteller).
-    -- ⚠️ Alleen de koppeling aan díe teamgroep: een los aandeel kan elders al
-    --    hangen niet, want de grendel liet dat tot nu toe niet toe.
+    -- V2: de koppeling van elk aandeel aan dit team vervalt, ook bij een
+    -- afgerond teamdoel. Het doel en de rij in `team_goal_shares` blijven staan
+    -- (besluit 14, en de teamteller). Dat het aandeel daarna los is, volgt uit
+    -- de organisatiestatus (sectie 2).
     delete from goal_group_links l
      using team_goal_shares s
       join team_goals t on t.id = s.team_goal_id
@@ -314,18 +350,20 @@ begin
        and l.group_id = v_team.id
        and t.group_id = v_team.id;
 
-    -- V1: het team gaat het archief in, leesbaar zoals elke gearchiveerde
-    -- groep (0153).
-    update groups set status = 'archived' where id = v_team.id;
+    if v_team.status <> 'archived' then
+      -- V1: het team gaat het archief in, leesbaar zoals elke gearchiveerde
+      -- groep (0153).
+      update groups set status = 'archived' where id = v_team.id;
 
-    insert into group_events (group_id, actor_id, event_type, old_value, new_value)
-    values (
-      v_team.id,
-      v_uid,
-      'group_archived',
-      jsonb_build_object('status', v_team.status),
-      jsonb_build_object('status', 'archived', 'via', 'organisatie')
-    );
+      insert into group_events (group_id, actor_id, event_type, old_value, new_value)
+      values (
+        v_team.id,
+        v_uid,
+        'group_archived',
+        jsonb_build_object('status', v_team.status),
+        jsonb_build_object('status', 'archived', 'via', 'organisatie')
+      );
+    end if;
   end loop;
 
   -- De code gaat dicht als tweede slot: de statustoets in
@@ -351,3 +389,104 @@ comment on function public.archiveer_organisatie(uuid, boolean) is
   'gearchiveerd en een openstaande afrondaanvraag vervalt zonder teambonus (V3), '
   'en de koppeling van elk aandeel aan het team vervalt (V2). Wie niets mag, krijgt '
   'niet_toegestaan — QS8-880.';
+
+-- ---------------------------------------------------------------------------
+-- 5. Niets nieuws in een gearchiveerde organisatie (securityreview QS8-880)
+-- ---------------------------------------------------------------------------
+--
+-- ⚠️ **Grendels op de tabel en niet in elke RPC.** Drie routes konden net ná het
+--    archiveren nog iets neerzetten, omdat ze vóór de lock toetsten:
+--    `maak_teamgroep()` (M1: een actief team), `maak_teamdoel()` (L3: een
+--    lopend teamdoel in een gearchiveerd team) en `neem_aandeel()` (L3: een
+--    koppeling aan het archief, die afgevangen wordt in
+--    `aandeel_blijft_in_teamgroep()` hierboven). Een trigger raakt ook de
+--    volgende route.
+
+create or replace function public.teamgroep_in_actieve_organisatie()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+  if new.organization_id is not null
+     and public.organisatie_is_gearchiveerd(new.organization_id) then
+    raise exception 'Een gearchiveerde organisatie krijgt geen nieuw team'
+      using errcode = 'check_violation';
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.teamgroep_in_actieve_organisatie() from public, anon, authenticated;
+
+drop trigger if exists groups_teamgroep_in_actieve_organisatie on public.groups;
+create trigger groups_teamgroep_in_actieve_organisatie
+  before insert on public.groups
+  for each row execute function public.teamgroep_in_actieve_organisatie();
+
+-- Gekopieerd uit 0319 (de enige definitie, nagelezen met `pg_get_functiondef()`
+-- op de lokale stack), aangevuld met de gemarkeerde tak.
+create or replace function public.bewaak_teamdoel()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_org uuid;
+begin
+  if tg_op = 'UPDATE'
+     and (new.organization_id is distinct from old.organization_id
+          or new.group_id is distinct from old.group_id) then
+    raise exception 'Een teamdoel verhuist niet naar een andere groep of organisatie'
+      using errcode = 'check_violation';
+  end if;
+
+  select g.organization_id into v_org from groups g where g.id = new.group_id;
+  if v_org is null or v_org is distinct from new.organization_id then
+    raise exception 'Een teamdoel hoort bij een teamgroep van dezelfde organisatie'
+      using errcode = 'check_violation';
+  end if;
+
+  -- QS8-880 (0352, securityreview L3): geen nieuw teamdoel in een gearchiveerd
+  -- team of een gearchiveerde organisatie. Alleen bij INSERT: het archiveren
+  -- zelf werkt bestaande teamdoelen bij.
+  if tg_op = 'INSERT'
+     and (exists (select 1 from groups g where g.id = new.group_id and g.status = 'archived')
+          or public.organisatie_is_gearchiveerd(new.organization_id)) then
+    raise exception 'Een gearchiveerd team krijgt geen nieuw teamdoel'
+      using errcode = 'check_violation';
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.bewaak_teamdoel() from public, anon, authenticated;
+
+-- ---------------------------------------------------------------------------
+-- 6. mijn_aandeel_is_los(): de melding op het doelscherm (V2)
+-- ---------------------------------------------------------------------------
+--
+-- ⚠️ **Een RPC en geen tabelquery in de app.** Of een aandeel los is, hangt
+--    ook af van de organisatie (sectie 2), en die is na het archiveren voor
+--    niemand leesbaar (0316). Eén boolean, alleen voor de eigenaar: een ander,
+--    een verzonnen id en een gewoon doel krijgen allemaal `false`.
+
+create or replace function public.mijn_aandeel_is_los(p_goal_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select exists (
+    select 1
+      from team_goal_shares s
+      join team_goals t on t.id = s.team_goal_id
+     where s.goal_id = p_goal_id
+       and s.user_id = (select auth.uid())
+       and (t.status = 'archived' or public.organisatie_is_gearchiveerd(t.organization_id))
+  );
+$$;
+revoke all on function public.mijn_aandeel_is_los(uuid) from public, anon, authenticated;
+grant execute on function public.mijn_aandeel_is_los(uuid) to authenticated;
+

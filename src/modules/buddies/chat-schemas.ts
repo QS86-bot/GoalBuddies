@@ -187,7 +187,8 @@ export const SYSTEEM_GEBEURTENISSEN = [
    *    staat in elk team dat mee het archief in ging. Het noemt de beheerder (`actor_id`) en de gebeurtenis, **nooit**
    *    de naam van de organisatie, een aantal of iets over een aandeel. Een handeling van een beheerder zegt niets
    *    over iemands voortgang (domeinregel 7). Verwijdert de beheerder later zijn account, dan blijft het bericht
-   *    staan en wordt `actor_id` leeg: de zin noemt dan een oud-lid, zoals elk bericht sinds 0213.
+   *    staan en wordt `actor_id` leeg. De zin is dan "Een beheerder heeft de organisatie gearchiveerd.", dezelfde
+   *    als voor een lid dat de naam niet mag lezen (`systeemberichtTekst()`, securityreview M2).
    */
   'organisatie_gearchiveerd',
 ] as const;

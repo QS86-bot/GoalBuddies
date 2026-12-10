@@ -100,6 +100,13 @@ export const REGISTER = new Map([
       'die groep draagt. Die instelling zet niemand anders.',
   ],
   [
+    'archiveer_organisatie',
+    'Zet `status` op `archived` voor elk team van de organisatie (QS8-880, V1). Dezelfde eisen als ' +
+      '`archiveer_groep`, maar op organisatieniveau: een actieve organisatiebeheerder plus een expliciete ' +
+      'bevestiging (0352). De weg terug houdt `archief_blijft_archief()` dicht voor een team van een ' +
+      'gearchiveerde organisatie (V4).',
+  ],
+  [
     'archiveer_groep',
     'Zet `status` op `archived`. Dat ís de pinned kolom, en de functie eist een ' +
       'actieve beheerder plus een expliciete bevestiging (0092).',

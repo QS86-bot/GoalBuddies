@@ -10,7 +10,7 @@ Gemaakt op 10-12-2026 van tak `quintenstrijdonk/qs8-880-een-organisatie-archiver
 | `4-laatste-beheerder-verlaten-*` | Je bent de enige beheerder en kiest *Organisatie verlaten*. De weigering noemt archiveren nu als tweede uitweg. | idem |
 | `5-lid-ziet-geen-blok-*` | Je bent lid: geen blok, geen code, geen *Team aanmaken*. | idem |
 | `6-profiel-na-archiveren-*` | Na afloop kom je op het profiel. De kaart *Organisaties* toont één algemene zin, en de organisatie staat er niet meer in. | het echte scherm `app/(tabs)/profiel.tsx` |
-| `7-teamchat-systeembericht-*` | Het systeembericht in een gearchiveerd team, met de archiefzin erboven. | **niet het hele groepsscherm**: de echte `ChatRegel` en de echte `systeemberichtTekst()` in een `Screen` |
+| `7-teamchat-systeembericht-*` | Het systeembericht in een gearchiveerd team, met de archiefzin erboven. De beheerder is geen lid van het team, dus de naam is niet leesbaar en er staat "Een beheerder" (securityreview M2). | **niet het hele groepsscherm**: de echte `ChatRegel` en de echte `systeemberichtTekst()` in een `Screen` |
 | `8-los-aandeel-*` | De melding op het doelscherm bij een los aandeel. Op het echte scherm staat de kaart *Gedeeld met* eronder. | **niet het hele doelscherm**: het echte `LosAandeel` in een `Screen` |
 
 **Hoe het gemaakt is.** Via react-native-web, op de manier van `tests/browser/bundel.ts`. Nagemaakt zijn alleen:

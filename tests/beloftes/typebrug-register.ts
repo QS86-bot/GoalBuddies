@@ -89,6 +89,11 @@ export const BRUGGEN: readonly Brug[] = [
     sleutel: 'archiveer_organisatie',
     reden: 'migratie 0352 (QS8-880) staat nog niet op productie; een organisatie archiveren',
   },
+  {
+    pad: 'src/modules/organisaties/archiveren.tijdelijk.ts',
+    sleutel: 'mijn_aandeel_is_los',
+    reden: 'migratie 0352 (QS8-880) staat nog niet op productie; de melding bij een los aandeel',
+  },
 ];
 
 const BEWERINGEN = [

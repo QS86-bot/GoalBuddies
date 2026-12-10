@@ -306,8 +306,8 @@ const ZONDER_TOETS = new Map<string, string>([
   ],
   [
     join('src', 'modules', 'organisaties', 'archiveren.tijdelijk.ts'),
-    'QS8-880: tijdelijke typebrug; `ArchiveerDatabase` is de correctielaag mét `archiveer_organisatie` erbij, die 0352 ' +
-      'nog niet in de gegenereerde typen heeft. De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0352 gedraaid is.',
+    'QS8-880: tijdelijke typebrug; `ArchiveerDatabase` is de correctielaag mét de twee RPC\'s van 0352 erbij, die de ' +
+      'gegenereerde typen pas na de uitrol kennen. De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0352 gedraaid is.',
   ],
 ]);
 
