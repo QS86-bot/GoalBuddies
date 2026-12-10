@@ -162,14 +162,17 @@ Gebouwd op een eigen tak, na de database van QS8-756.
   database niet kent. Het scherm toont daarom het werkelijke einde, in de tijdzone en notatie van de gebruiker.
   Niet getoetst door Quinten; visueel te controleren.
 - **De typebrug.** `src/lib/database.types.ts` kent `open_weekpasvensters` en `zet_weekpas_achteraf_in` nog niet (0346 staat
-  niet op productie), en een gegenereerd bestand werk je niet met de hand bij. Daarom staat de brug in
-  `src/modules/goals/weekpas-achteraf.tijdelijk.ts` (één `as unknown as` op de client, verder alles getypeerd) en in
+  niet op productie), en een gegenereerd bestand werk je niet met de hand bij. Daarom stond de brug in
+  `weekpas-achteraf.tijdelijk.ts` (één `as unknown as` op de client, verder alles getypeerd) en in
   `BRUGGEN` van `tests/beloftes/typebrug-register.ts`. **Vervolgstap na de uitrol van 0346:** `npm run types:db`, de
   brug weg, `achterafDb()` vervangen door `supabase()` de ingang uit `BRUGGEN` en de rij in `ZONDER_TOETS` van `tests/beloftes/typecorrecties.test.ts` (die zeef eist dat een
   client op de correctielaag zelf staat, en de brug is die laag plus twee namen); de wekker wordt zelf rood zodra
   de typen de functie kennen. Tot dan lezen en schrijven beide aanroepen tegen een tabel en functie die op productie
   nog niet bestaan: de lezing geeft dan een lege lijst (en een `reportError`), dus Vandaag blijft werken en er is
   geen aanbod. Dat is gemeten tegen een mock, niet tegen een database.
+
+  **Opgeruimd op 10-12-2026**, na de uitrol van 0344–0348: de types zijn opnieuw gegenereerd, het brugbestand is weg,
+  `weekpas-achteraf.ts` roept `supabase()` aan, en `BRUGGEN` en `ZONDER_TOETS` dragen de ingangen niet meer.
 - **"Je groep ziet hier niets van" klopt voor de beschermde groep.** De vensters zijn alleen voor de eigenaar
   leesbaar, de RPC boekt niets in `points_ledger` en plaatst geen bericht. In een **open** groep zijn weekdoelen met hun
   status al zichtbaar, dus een gemiste week met een doorlopende reeks verraadde ook vóór dit venster al een pas (L2
