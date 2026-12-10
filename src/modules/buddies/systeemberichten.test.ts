@@ -236,3 +236,19 @@ describe('een gedeelde prestatie — QS8-736', () => {
     expect(ingedeeld).toEqual([...BADGES].sort());
   });
 });
+
+describe('een gearchiveerde organisatie (QS8-880, securityreview M2)', () => {
+  // De beheerder die archiveerde is meestal geen lid van het team, en dan geeft `groepschat()` geen naam.
+  // "Een oud-lid" zou zeggen dat er iemand vertrok; het moet "een beheerder" zijn.
+  it('noemt de beheerder bij naam als die leesbaar is', () => {
+    expect(systeemberichtTekst(invoer({ system_event: 'organisatie_gearchiveerd', actor_name: 'Sanne' }))).toContain('Sanne');
+  });
+
+  it('valt zonder naam terug op een beheerder en nooit op een oud-lid', () => {
+    for (const leeg of [null, '', '  ']) {
+      const tekst = systeemberichtTekst(invoer({ system_event: 'organisatie_gearchiveerd', actor_name: leeg }));
+      expect(tekst).not.toContain(oudLid());
+      expect(tekst).toBe('Een beheerder heeft de organisatie gearchiveerd.');
+    }
+  });
+});

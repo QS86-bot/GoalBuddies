@@ -42,6 +42,8 @@ export const en: Record<Sleutel, string> = {
   // ⚠️ Migration 0333 (QS8-666, A57). About the group: no {naam}, no points.
   'systeembericht.leaderboard_enabled': 'The leaderboard is on in this group.',
   'systeembericht.leaderboard_disabled': 'The leaderboard is off in this group.',
+  'systeembericht.organisatie_gearchiveerd': '{actor} archived the organisation.',
+  'systeembericht.organisatie_gearchiveerd_zonder_naam': 'An admin archived the organisation.',
   'systeembericht.team_goal_completed': 'The team completed a team goal.',
 
   'systeembericht.prestatie_gedeeld': '{naam} shares an achievement: {prestatie}.',
@@ -71,7 +73,7 @@ export const en: Record<Sleutel, string> = {
   'auth.verwijder.mislukt_kort': 'Deleting your account did not work.',
 
   'auth.oauth.alleen_browser':
-    'Signing in with Apple or Google only works in the browser for now. Use your email address for the time being.',
+    'Signing in with Google only works in the browser for now. Use your email address for the time being.',
   'auth.oauth.mislukt': 'Signing in with this provider did not work. Try your email address.',
 
   'profiel.laden_mislukt': 'Your profile could not be loaded.',
@@ -387,7 +389,7 @@ export const en: Record<Sleutel, string> = {
   'aanmelden.heb_al_account': 'I already have an account',
   'aanmelden.ben_nieuw': 'I am new here',
   'aanmelden.bestaand_account': 'Or use an existing account',
-  'aanmelden.alleen_browser': 'Signing in with Apple or Google currently only works in the browser.',
+  'aanmelden.alleen_browser': 'Signing in with Google currently only works in the browser.',
   // Second entry: work — QS8-663
   'aanmelden.positionering': 'Reach goals together, without anyone feeling judged. For small teams of up to 25 people and for groups of friends.',
   'aanmelden.werk_kop': 'I am here through work',
@@ -3085,6 +3087,32 @@ export const en: Record<Sleutel, string> = {
     'Yes, remove {naam}',
   'organisatie.uitzetten_mislukt':
     'Removing did not work. Please try again.',
+  'organisatie.benoemen_knop':
+    'Make admin',
+  'organisatie.benoemen_label': 'Make {naam} an admin',
+  'organisatie.benoemen_titel':
+    'Make this member an admin?',
+  'organisatie.benoemen_uitleg':
+    '{naam} will be able to do what you can: invite and remove members, manage the code and create teams, and will also manage every team of the organisation. You cannot undo this afterwards; only {naam} can step down. An admin sees no more of colleagues’ progress than a member does.',
+  'organisatie.benoemen_bevestig':
+    'Yes, make admin',
+  'organisatie.benoemen_mislukt':
+    'Making them an admin did not work. Please try again.',
+  'organisatie.rate_limited_rollen':
+    'The roles in this organisation have already changed twenty times today. Try again tomorrow.',
+  'organisatie.eigen_acties_label': 'Actions for yourself',
+  'organisatie.terugtreden_knop':
+    'Step down as admin',
+  'organisatie.terugtreden_titel':
+    'Step down as admin?',
+  'organisatie.terugtreden_uitleg':
+    'You become a regular member again. You can no longer invite or remove members, see the code, create teams or manage the organisation’s teams. Only another admin can make you an admin again.',
+  'organisatie.terugtreden_bevestig':
+    'Yes, step down',
+  'organisatie.terugtreden_mislukt':
+    'Stepping down did not work. Please try again.',
+  'organisatie.terugtreden_laatste_beheerder':
+    'You are the only admin, so you can’t step down yet. First make another member an admin with the three-dot button next to their name; then you can step down. If there is nobody else yet, invite a colleague with the code first.',
   'organisatie.teams_kop':
     'Teams',
   'organisatie.teams_laden':
@@ -3153,12 +3181,31 @@ export const en: Record<Sleutel, string> = {
     'Yes, leave',
   'organisatie.verlaten_mislukt':
     'Leaving did not work. Please try again.',
+  // Een organisatie archiveren — QS8-880
+  'organisatie.archief_kop':
+    'Archive organisation',
+  'organisatie.archief_uitleg':
+    'Is this organisation stopping? Then close it here for everyone. Nothing is deleted.',
+  'organisatie.archiveren_knop':
+    'Archive this organisation',
+  'organisatie.archiveren_titel':
+    'Archive {naam}?',
+  'organisatie.archiveren_uitleg':
+    'You cannot undo this. After that:\n- The organisation disappears for everyone, including you. The code stops working.\n- The teams move to the archive. Members can still read back the chat and the weekly reviews, but cannot do anything in them.\n- Running team goals stop. A completion that is still waiting for approval lapses, and no team bonus is given for it.\n- Everyone\u2019s own share stays their own goal and can be linked to a buddy group.\n- Points already earned stay.\nEvery team gets a message that you archived the organisation.',
+  'organisatie.archiveren_bevestig':
+    'Yes, archive {naam}',
+  'organisatie.archiveren_mislukt':
+    'Archiving did not work. Please try again.',
+  'organisatie.gearchiveerd_melding':
+    'The organisation has been archived. The teams are in the archive.',
+  'teamdoel.los_aandeel':
+    'The team goal this goal belonged to has been archived. Your goal and your weeks stay yours. Link it to a buddy group below, and a buddy can approve your weeks again.',
   'organisatie.laatste_beheerder':
-    'You are the only admin of this organisation, so you cannot leave it.',
+    'You are the only admin of this organisation, so you cannot leave it yet. First make another member an admin with the three-dot button next to their name; then you can leave. If the organisation is stopping, archive it instead.',
   'organisatie.verwijder_waarschuwing':
-    'Are you the only admin of {naam}? Then nobody can invite new members there after you delete your account. Everyone already in keeps everything.',
+    'Are you the only admin of {naam}? Then first make another member an admin: open the organisation and choose Make admin next to their name. Otherwise nobody can invite new members there after you delete your account. Everyone already in keeps everything.',
   'organisatie.verwijder_waarschuwing_storing':
-    'We could not check whether you are an admin of an organisation. If you are, and you are the only one, hand over the admin role first. Otherwise nobody can invite new members afterwards.',
+    'We could not check whether you are an admin of an organisation. If you are, and you are the only one, first make another member an admin: open the organisation and choose Make admin next to their name. Otherwise nobody can invite new members afterwards.',
   // Teamdoelen en de teambalk — QS8-658
   'teamdoel.ingang_kop':
     'Team goals',

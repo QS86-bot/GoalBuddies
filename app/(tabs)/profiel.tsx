@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -85,7 +85,7 @@ export default function Profiel() {
 
                  Het kostte bovendien echt iets: `routewacht.ts` stuurt je van
                  `/aanmelden` naar `/` zodra je een sessie hebt, en het
-                 aanmeldscherm is de enige plek met de Apple- en Google-knop.
+                 aanmeldscherm is de enige plek met de Google-knop (zodra die aanstaat).
                  Uitloggen is dus de enige route daarheen, en die route was niet
                  te vinden.
 
@@ -210,12 +210,15 @@ function Ingangen() {
  */
 function OrganisatieIngang() {
   const router = useRouter();
+  // QS8-880: na het archiveren komt de beheerder hier, met één algemene zin. De parameter draagt geen naam.
+  const { organisatie } = useLocalSearchParams<{ organisatie?: string }>();
   const { data, loading, error, herlaad } = useAsync(() => fetchMijnOrganisaties(), []);
 
   return (
     <Card>
       <Subheading>{t('organisatie.ingang_kop')}</Subheading>
       <Body muted>{t('organisatie.ingang_uitleg')}</Body>
+      {organisatie === 'gearchiveerd' ? <Caption>{t('organisatie.gearchiveerd_melding')}</Caption> : null}
       <AsyncView
         loading={loading}
         error={error}

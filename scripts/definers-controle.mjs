@@ -284,6 +284,14 @@ const REGISTER = new Map([
       'teamlid is").',
   ],
   [
+    'archiveer_organisatie',
+    'Organisatiebeheerderspoort (QS8-880, besluit 13): alleen een actieve beheerder van een actieve ' +
+      'organisatie, en pas na een expliciete bevestiging. Schrijft in `groups`, `team_goals`, ' +
+      '`goal_group_links`, `chat_messages`, `group_events`, `organizations` en `organization_role_events`, ' +
+      'alleen voor de teams van díe organisatie. Gemeten: de bevestiging vóór de autorisatie gezet → 1 rood, ' +
+      'de bevestigingstoets weg → 2 rood (`tests/rls/organisatie-archiveren.test.ts`).',
+  ],
+  [
     'maak_teamgroep',
     'Organisatiebeheerderspoort (QS8-653, besluit 13): alleen een beheerder van de organisatie ' +
       'maakt er een team in, en de groepsrij krijgt die organisatie mee. Gemeten: poort weg → 1 rood ' +

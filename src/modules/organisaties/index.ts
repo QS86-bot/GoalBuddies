@@ -2,12 +2,14 @@
 // CLAUDE.md: module-communicatie loopt uitsluitend via dit bestand.
 
 export {
+  benoemBeheerder,
   fetchMijnOrganisaties,
   fetchOrganisatieleden,
   fetchOrganisatieteams,
   fetchUitnodigcode,
   maakOrganisatie,
   maakTeam,
+  treedTerugAlsBeheerder,
   verlaatOrganisatie,
   vernieuwOrganisatiecode,
   wordOrganisatielid,
@@ -41,6 +43,8 @@ export {
   vraagTeamafronding,
   type Afrondstand,
 } from './teamafronding';
+
+export { archiveerOrganisatie, isLosAandeel } from './archiveren';
 
 export {
   ORGANISATIENAAM_MAX,

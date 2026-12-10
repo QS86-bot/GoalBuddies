@@ -85,6 +85,12 @@ const clientSchema = z.object({
    *    en dat is een zware straf voor een ontbrekende melding.
    */
   vapidPublicKey: z.string().optional(),
+  /**
+   * Of de Google-knop op het aanmeldscherm staat (QS8-877). Alleen `aan` zet hem
+   * aan, en alleen zodra de Google-provider aanstaat (QS8-25) — zie
+   * `modules/auth/oauth-aanbod.ts`. Leeg of afwezig betekent: verborgen.
+   */
+  oauthGoogle: z.string().optional(),
 });
 
 export type ClientEnv = z.infer<typeof clientSchema>;
@@ -107,6 +113,7 @@ export function clientEnv(): ClientEnv {
     ),
     appUrl: process.env.EXPO_PUBLIC_APP_URL ?? STANDAARD_APP_URL,
     vapidPublicKey: process.env.EXPO_PUBLIC_VAPID_PUBLIC_KEY,
+    oauthGoogle: process.env.EXPO_PUBLIC_OAUTH_GOOGLE,
   });
 
   if (!parsed.success) {
