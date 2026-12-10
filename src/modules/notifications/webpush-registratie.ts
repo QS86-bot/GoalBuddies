@@ -1,6 +1,7 @@
 import { naarBase64url, vanBase64url } from './webpush-crypto';
 import type { PushBron } from './tokens';
-import { ABONNEER_TERMIJN_MS, binnenTermijn, LEES_TERMIJN_MS, REGISTREER_TERMIJN_MS } from './termijn';
+import { binnenTermijn } from '../../shared/termijn';
+import { ABONNEER_TERMIJN_MS, LEES_TERMIJN_MS, REGISTREER_TERMIJN_MS } from './termijn';
 
 /**
  * Web push aanzetten en het abonnement omzetten naar een pushtoken — QS8-124.
