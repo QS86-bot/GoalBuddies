@@ -727,16 +727,25 @@ describe.skipIf(!rlsTestsConfigured)('melden, blokkeren en uitzetten', () => {
    *
    *    Het pad dat de voorwaarde wél raakt bleek smaller dan gedacht, en ook dat
    *    is gemeten en niet beredeneerd: een gewóón lid komt er ook niet, want
-   *    `guard_group_member_update()` (0029) zet `new.status` voor hem terug. Wat
+   *    `guard_group_member_update()` weigert hem (sinds 0199/0204 met
+   *    `geen_groepsbeheerder`; in 0029 zette hij `new.status` terug). Wat
    *    overblijft is een **beheerder** die zijn eigen rij op `inactive` zet met
    *    een kale UPDATE — de beheerderstak van diezelfde guard laat dat door.
    *    Zonder `auth.uid() <> new.user_id` levert dat een `member_removed` op: een
    *    auditregel die zegt dat iemand eruit gezet is terwijl hij zelf wegging.
    *
-   * Rood gemaakt door die voorwaarde uit `meld_uitzetting()` te halen.
+   * ⚠️⚠️ **Sinds QS8-890 (0352) is die kale UPDATE dicht.** De guard weigert je
+   *    eigen rij naar `inactive` met `eigen_vertrek_buiten_de_rpc`, omdat hij de
+   *    opruiming van `verlaat_groep()` oversloeg. Dit geval legt nu vast dat de
+   *    PATCH geweigerd wordt en óók geen valse `member_removed` achterlaat. De
+   *    voorwaarde in `meld_uitzetting()` blijft nodig voor de route die er wél
+   *    bij komt: `verlaat_organisatie()` zet je eigen teamrij op `inactive` met
+   *    jou als `auth.uid()`. Die route toetst
+   *    `tests/rls/eigen-vertrek-buiten-de-rpc.test.ts`, en daar is de voorwaarde
+   *    nu geijkt (📏 10-12-2026: weg uit `meld_uitzetting()` → die test rood).
    */
   it(
-    'noemt jezelf inactief zetten geen uitzetting',
+    'jezelf met een PATCH inactief zetten lukt niet, en laat geen uitzetting achter',
     async () => {
       const frank = await createTestUser('veilig-frank');
       await laatMeedoen(frank, f.vindbaar);
@@ -768,7 +777,7 @@ describe.skipIf(!rlsTestsConfigured)('melden, blokkeren en uitzetten', () => {
         .update({ status: 'inactive' })
         .eq('group_id', f.vindbaar.id)
         .eq('user_id', frank.id);
-      expect(zelf.error).toBeNull();
+      expect(zelf.error?.message).toBe('eigen_vertrek_buiten_de_rpc');
 
       const stand = await adminDb()
         .from('group_members')
@@ -776,7 +785,7 @@ describe.skipIf(!rlsTestsConfigured)('melden, blokkeren en uitzetten', () => {
         .eq('group_id', f.vindbaar.id)
         .eq('user_id', frank.id)
         .single();
-      expect(stand.data?.status, 'de wijziging is niet doorgekomen').toBe('inactive');
+      expect(stand.data?.status, 'de PATCH is toch doorgekomen').toBe('active');
 
       const na = await adminDb()
         .from('group_events')
