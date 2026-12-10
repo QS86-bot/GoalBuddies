@@ -5,10 +5,10 @@ description: Wekelijkse gezondheidscheck van de codebase — draai dit elke vrij
 Voer een wekelijkse audit uit. Schrijf zelf geen code; lever een rapport.
 
 <!-- AUDITKOP:BEGIN — gegenereerd door `npm run auditkop` -->
-> De meeste controles draaien in CI, op elke PR en op `main`: **74 van de 86**
-> (58 op de repo, 16 op de database). Deze audit hoeft die
+> De meeste controles draaien in CI, op elke PR en op `main`: **75 van de 88**
+> (58 op de repo, 17 op de database). Deze audit hoeft die
 > niet over te doen; ga er langs als een uitkomst je verbaast, en besteed de tijd
-> aan de **12** die CI niet kan draaien.
+> aan de **13** die CI niet kan draaien.
 >
 > | Niet in CI | Waarom |
 > |---|---|
@@ -16,6 +16,7 @@ Voer een wekelijkse audit uit. Schrijf zelf geen code; lever een rapport.
 > | `bundel:controle` | Vraagt het npm-register naar de gepubliceerde bundelgroottes. Een netwerkaanroep maakt de uitslag afhankelijk van bereikbaarheid. |
 > | `edge:gedeployd:controle` | Vergelijkt de gedéployde Edge-bundel met de repo. Vraagt de productiesleutel; zonder deploy is er niets om naast te leggen. |
 > | `functies:controle` | Leest `pg_proc` van het échte project en vergelijkt de gedeployde functies met de map. Vraagt de productiesleutel. |
+> | `netblootstelling:controle` | Leest de exposed schemas van het échte project via de Management API, of doet een REST-proef met `Accept-Profile: net`. Vraagt een token of de anon-sleutel, en een netwerkaanroep maakt de uitslag afhankelijk van bereikbaarheid. Een geplande workflow is een besluit van Quinten (QS8-893). |
 > | `pgversie:controle` | Legt de Postgres-major van productie naast die van de opstelling. De runner draait een andere major dan productie, dus hier meet hij niets. |
 > | `prerender:controle` | Leest de geëxporteerde HTML in `dist/` en CI bouwt niet: `expo export` kost minuten. Zonder `dist/` meldt hij OVERGESLAGEN en telt de poort hem als ongemeten. Een exportstap in `ci.yml` is een wijziging aan `.github/` en dus een besluit van Quinten (QS8-742). `npm run deploy` draait de bezwaren en de kanarie wel, op de verse bouw van de deploymachine (de leeftijdscheck is daar niet nodig: de deploy bouwt zelf). |
 > | `realtime-identiteit:controle` | Leest `realtime_bewaking()` van het échte project om te zien of een realtime-tabel REPLICA IDENTITY FULL draagt. Vraagt de productiesleutel, en meet iets dat per definitie over productie gaat. |

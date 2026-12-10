@@ -120,6 +120,8 @@
     "migratie:hernummer": "node scripts/migratie-hernummer.mjs",
     "rls:dekking": "node scripts/rls-dekking.mjs",
     "definers:controle": "node scripts/definers-controle.mjs",
+    "netaanroep:controle": "node scripts/netaanroep-controle.mjs",
+    "netblootstelling:controle": "node scripts/netblootstelling-controle.mjs",
     "volatiliteit:controle": "node scripts/volatiliteit-controle.mjs",
     "defaultnull:controle": "node scripts/defaultnull-controle.mjs",
     "eenrij:controle": "node scripts/eenrij-controle.mjs",

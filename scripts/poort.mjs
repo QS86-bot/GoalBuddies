@@ -105,6 +105,9 @@ export const HEEFT_DATABASE_NODIG = new Set([
   //    lijst die je met de hand bijhoudt, handhaaf je op de vorm die je
   //    toevallig intypt.
   'jobbereik:controle',
+  // ⚠️ Leest `pg_proc` en `pg_get_viewdef()`: welke functie of view buiten `net`
+  //    `net.*` noemt en voor anon of authenticated bruikbaar is (QS8-893).
+  'netaanroep:controle',
 ]);
 
 /**
