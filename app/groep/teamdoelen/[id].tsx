@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { fetchTeamdoelen, type Teamdoel } from '@/modules/organisaties';
+import { fetchTeamdoelen, type Teamdoelrij } from '@/modules/organisaties';
 import { t } from '@/shared/i18n';
 import { space } from '@/shared/theme';
 import { AsyncView, Button, Caption, Card, Screen, useBladerlijst } from '@/shared/ui';
@@ -22,6 +22,12 @@ import { useVolgTaal } from '@/shared/i18n/react';
  *
  * ⚠️ Elk lid mag een teamdoel aanmaken (besluit 20); de server toetst het
  *    lidmaatschap, en een niet-lid krijgt hier een lege lijst.
+ *
+ * ⚠️ **Het label "wacht op goedkeuring" (QS8-883, V18 = A) noemt niemand.** Het komt
+ *    uit `teamdoelen_wachtend()` (0352): één verzoek per bladzijde, alleen ids, nooit
+ *    wie of wanneer, en voor iedereen in de groep hetzelfde. Een gewone `Caption` en
+ *    geen eigen kleur: nieuwe kleuren komen in de tokens, niet in een scherm.
+ *    Gecentreerd onder de titel: besluit van Quinten bij #905 (optie B, 10-12-2026).
  */
 export default function Teamdoelen() {
   useVolgTaal();
@@ -52,7 +58,7 @@ export default function Teamdoelen() {
         {(rijen) => (
           <View style={styles.lijst}>
             {rijen.map((doel) => (
-              <Teamdoelrij key={doel.id} doel={doel} />
+              <TeamdoelKaart key={doel.id} doel={doel} />
             ))}
             {lijst.heeftMeer ? (
               <View style={styles.lijst}>
@@ -73,7 +79,7 @@ export default function Teamdoelen() {
   );
 }
 
-function Teamdoelrij({ doel }: { readonly doel: Teamdoel }) {
+function TeamdoelKaart({ doel }: { readonly doel: Teamdoelrij }) {
   const router = useRouter();
 
   return (
@@ -81,10 +87,17 @@ function Teamdoelrij({ doel }: { readonly doel: Teamdoel }) {
       <Button variant="stil" block onPress={() => router.push(`/teamdoel/${doel.id}`)}>
         {doel.titel}
       </Button>
+      {doel.wachtOpGoedkeuring ? (
+        <View style={styles.label}>
+          <Caption>{t('teamdoel.wacht_op_goedkeuring')}</Caption>
+        </View>
+      ) : null}
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
   lijst: { gap: space.blokGap },
+  // Gecentreerd onder de gecentreerde titel (besluit Quinten bij #905, optie B, 10-12-2026).
+  label: { alignItems: 'center' },
 });

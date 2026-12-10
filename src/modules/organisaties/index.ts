@@ -30,6 +30,7 @@ export {
   toonAandeelkaart,
   type Datumregel,
   type Teamdoel,
+  type Teamdoelrij,
   type Teambalk,
   type Teamdoelstand,
 } from './teamdoelen';

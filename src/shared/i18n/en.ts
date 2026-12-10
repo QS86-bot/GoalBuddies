@@ -3180,6 +3180,9 @@ export const en: Record<Sleutel, string> = {
     'Any member of the team can create a team goal.',
   'teamdoel.meer_laden':
     'Show more team goals',
+  // QS8-883: het label in de lijst met teamdoelen (0352). Noemt niemand.
+  'teamdoel.wacht_op_goedkeuring':
+    'Awaiting approval',
   'teamdoel.meer_mislukt':
     'Loading more team goals failed. Try again.',
   'teamdoel.aanmaken_knop':

@@ -78,6 +78,38 @@ describe('Teambalk is een merktype', () => {
 });
 
 describe('fetchTeamdoelen', () => {
+  beforeEach(() => {
+    rpc.mockResolvedValue({ data: [], error: null });
+  });
+
+  it('vraagt per bladzijde één keer welke teamdoelen wachten, en zet het label alleen daar (QS8-883)', async () => {
+    const alle = Array.from({ length: 3 }, (_, i) => rij(i + 1));
+    from.mockImplementation(() => keten(() => ({ data: alle, error: null })).proxy);
+    rpc.mockResolvedValue({ data: [sleutel(2)], error: null });
+
+    const bladzijde = await teamdoelen.fetchTeamdoelen(GROEP);
+
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(rpc).toHaveBeenCalledWith('teamdoelen_wachtend', { p_team_goal_ids: [sleutel(1), sleutel(2), sleutel(3)] });
+    expect(bladzijde.rijen.map((r) => r.wachtOpGoedkeuring)).toEqual([false, true, false]);
+    // Geen persoon in de rij: alleen de velden van een teamdoel, plus de boolean.
+    expect(Object.keys(bladzijde.rijen[1] ?? {}).sort()).toEqual(
+      ['beschrijving', 'groepId', 'id', 'status', 'streefdatum', 'titel', 'wachtOpGoedkeuring'].sort(),
+    );
+  });
+
+  it('een lege bladzijde vraagt niets, en een fout bij het label laat de lijst staan zonder label', async () => {
+    from.mockImplementation(() => keten(() => ({ data: [], error: null })).proxy);
+    expect((await teamdoelen.fetchTeamdoelen(GROEP)).rijen).toEqual([]);
+    expect(rpc).not.toHaveBeenCalled();
+
+    from.mockImplementation(() => keten(() => ({ data: [rij(1)], error: null })).proxy);
+    rpc.mockResolvedValue({ data: null, error: { message: 'kapot' } });
+    const bladzijde = await teamdoelen.fetchTeamdoelen(GROEP);
+    expect(bladzijde.rijen.map((r) => r.wachtOpGoedkeuring)).toEqual([false]);
+    expect(reportError).toHaveBeenCalled();
+  });
+
   it('geeft 45 teamdoelen in drie pagina\'s van 20, 20 en 5 met de cursor van de laatste rij', async () => {
     const alle = Array.from({ length: 45 }, (_, i) => rij(i + 1));
     const selects: string[] = [];
@@ -109,6 +141,8 @@ describe('fetchTeamdoelen', () => {
     expect(twee.volgende).toBe(sleutel(40));
     expect(drie.volgende).toBeNull();
     expect(twee.rijen[0]?.id).toBe(sleutel(21));
+    // Eén verzoek per bladzijde, nooit één per rij (regel 12).
+    expect(rpc).toHaveBeenCalledTimes(3);
     for (const kolommen of selects) {
       expect(kolommen).not.toContain('*');
       expect(kolommen).not.toContain('created_by');
