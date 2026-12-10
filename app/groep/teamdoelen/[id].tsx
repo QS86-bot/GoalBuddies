@@ -27,6 +27,7 @@ import { useVolgTaal } from '@/shared/i18n/react';
  *    uit `teamdoelen_wachtend()` (0352): één verzoek per bladzijde, alleen ids, nooit
  *    wie of wanneer, en voor iedereen in de groep hetzelfde. Een gewone `Caption` en
  *    geen eigen kleur: nieuwe kleuren komen in de tokens, niet in een scherm.
+ *    Gecentreerd onder de titel: besluit van Quinten bij #905 (optie B, 10-12-2026).
  */
 export default function Teamdoelen() {
   useVolgTaal();
@@ -86,11 +87,17 @@ function TeamdoelKaart({ doel }: { readonly doel: Teamdoelrij }) {
       <Button variant="stil" block onPress={() => router.push(`/teamdoel/${doel.id}`)}>
         {doel.titel}
       </Button>
-      {doel.wachtOpGoedkeuring ? <Caption>{t('teamdoel.wacht_op_goedkeuring')}</Caption> : null}
+      {doel.wachtOpGoedkeuring ? (
+        <View style={styles.label}>
+          <Caption>{t('teamdoel.wacht_op_goedkeuring')}</Caption>
+        </View>
+      ) : null}
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
   lijst: { gap: space.blokGap },
+  // Gecentreerd onder de gecentreerde titel (besluit Quinten bij #905, optie B, 10-12-2026).
+  label: { alignItems: 'center' },
 });

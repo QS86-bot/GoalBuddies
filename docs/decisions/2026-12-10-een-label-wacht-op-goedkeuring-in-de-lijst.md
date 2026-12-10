@@ -20,6 +20,8 @@ label "wacht op goedkeuring" in de lijst met teamdoelen. Het label noemt geen pe
 - **Een fout bij het label laat de lijst staan, zonder label.** Het label is een hint en geen stand. Wie het teamdoel
   opent, ziet daar de echte stand. De fout wordt wel gemeld.
 - **Een gewone `Caption` onder de titel, zonder eigen kleur.** Nieuwe kleuren horen in de tokens, niet in een scherm.
+  **Gecentreerd**, zoals de titel: besluit van Quinten bij #905 (optie B, 10-12-2026). Dat gebeurt met een `View`
+  in het scherm, omdat `Caption` met opzet geen `style` doorgeeft.
 
 ## Getoetst
 
