@@ -1,0 +1,61 @@
+name: Netproef
+
+# Staat schema `net` (pg_net) open via de Data API van productie? — QS8-893.
+#
+# ⚠️ Waarom dit bestaat: de grants op `net` aan `anon`, `authenticated` en PUBLIC
+#    zijn op productie niet in te trekken (grantor `supabase_admin`, gemeten
+#    10-12-2026). Eén dashboardklik die `net` bij de exposed schemas zet, geeft
+#    elke bezoeker met de anon-sleutel `http_post` (SSRF) en de wachtrij met het
+#    cron-geheim. Besluit van Quinten (10-12-2026): dagelijks een proef met de
+#    anon-sleutel, **geen nieuw secret** en dus geen persoonlijk Supabase-token.
+#
+# ⚠️⚠️ De proef is HALF, en dat staat ook in de uitvoer. `Accept-Profile: net`
+#    met PGRST106 zegt dat `net` niet in de exposed schemas staat. Het **extra
+#    zoekpad** ziet hij niet; dat meet `/audit` met `--streng` en het token lokaal.
+#    Een 2xx is rood, elk ander antwoord dan PGRST106 ook, en een run zonder
+#    sleutel ook: ongemeten is niet groen.
+#
+# De URL is `vars.SUPABASE_URL` (ook in `uurjobs.yml`). De anon-sleutel is de
+# repo-variabele `vars.SUPABASE_ANON_KEY`: hij is openbaar (hij zit in de
+# webbundel), dus een variabele en geen secret. ⚠️ Het secret
+# `EXPO_PUBLIC_SUPABASE_ANON_KEY` van `deploy-web.yml` hoort bij de omgeving
+# `productie` (QS8-718) en bereikt deze job niet. Ontbreekt de variabele, dan
+# zegt de controle welke je moet zetten, en is de run rood: ongemeten is niet
+# groen. Er staat geen sleutel in deze repo.
+#
+# De hartslag komt van `uurjobs.yml`: `nachtjobsUit()` in
+# `scripts/uurjobs-controle.mjs` bewaakt elke workflow met een dagelijkse cron
+# (QS8-810), en wordt rood als de laatste geslaagde run ouder is dan drie dagen.
+# Op een niet-hele minuut, omdat GitHub op het hele uur het drukst is.
+
+on:
+  schedule:
+    - cron: '41 5 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: netproef
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  proef:
+    name: Staat net open via de Data API?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Afhankelijkheden
+        run: npm ci --ignore-scripts
+      - name: REST-proef met Accept-Profile net (half gemeten)
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+        run: node scripts/netblootstelling-controle.mjs --half-is-genoeg
