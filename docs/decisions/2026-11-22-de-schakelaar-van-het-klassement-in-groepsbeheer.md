@@ -38,7 +38,12 @@ een eigen tak, zoals Quinten koos.
 ## Wat een aanname is
 
 - Gemeten: de RPC-meldingen, de gate, de bewaarde punten en de L3-teksten staan onder test en zijn met de hand
-  gebroken. Niet gemeten: het uiterlijk op een echt toestel. De schermfoto's op 390 en 1280 komen bij de oplevering
-  van 3c, waar het scherm staat dat Quinten gekozen heeft (regel 4: niets visueels buiten zijn keuze).
+  gebroken. Niet gemeten: het uiterlijk op een echt toestel. De schermfoto's op 390 en 1280 zouden bij de oplevering
+  van 3c komen, waar het scherm staat dat Quinten gekozen heeft (regel 4: niets visueels buiten zijn keuze).
+  ⚠️ **Bijgewerkt op 07-12-2026:** de afdrukken van 3c (PR #845) tonen alleen het scherm Alle klassementen, niet deze
+  schakelaar. De afdrukken van Groepsbeheer (aan en uit, beide bevestigingsbladen), de L3-bevestiging en de
+  uitnodigingskaart zijn achteraf gemaakt van `main` @ `1d208dd` en staan in `docs/afdrukken/qs8-666/` en in
+  https://claude.ai/artifact/XWkALubaNYDrfaiPvYBxxX. Ze worden achteraf aan Quinten voorgelegd. De teksten veranderen
+  er niet door; die waren op 22-11 al besloten.
 - `toonKlassementUitnodiging()` stond in deze PR maar had geen scherm (`exports:controle` werd rood). Hij komt in 3b
   terug samen met de kaart die hem gebruikt, zodat het register niet groeit.

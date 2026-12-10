@@ -1,9 +1,16 @@
-import { describe, expect, it } from 'vitest';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 // ⚠️ Een `.mjs` zonder eigen typings — zelfde patroon als `review-controle.test.ts`.
 import {
   controleer,
   genoegGeschiedenis,
+  kloonIsAfgekapt,
   waaromOngemeten,
   eigenMigraties,
   komtInAanmerking,
@@ -321,5 +328,104 @@ describe('genoegGeschiedenis', () => {
    *    afgekapte geschiedenis en mag de controle niet stilzetten. */
   it('één enkele migratie telt als genoeg', () => {
     expect(genoegGeschiedenis([m('2026-09-18')])).toBe(true);
+  });
+});
+
+/**
+ * `kloonIsAfgekapt()` op echte kloons op schijf (QS8-864).
+ *
+ * ⚠️ **Met echte repo's en niet met een zelfgevoerd pad**, om dezelfde reden als
+ *    `tests/scripts/migratie-fetch.test.ts`: de fout zat in wáár git het bestand
+ *    `shallow` neerzet, en dat is alleen aan git zelf te vragen. In een
+ *    `git worktree` wees `--git-dir` naar `.git/worktrees/<naam>`, waar geen
+ *    `shallow` staat, en de controle zag een afgekapte kloon dan als volledig.
+ *
+ * ⚠️ De tegenhangers zijn even belangrijk: een volledige kloon en een worktree
+ *    daarvan moeten gemeten blijven, anders is "ongemeten" de nieuwe standaard
+ *    en meet de controle nooit meer iets.
+ */
+describe('kloonIsAfgekapt — een worktree deelt de shallow van zijn kloon', () => {
+  let wortel = '';
+  let ondiep = '';
+  let volledig = '';
+  let ondiepeBoom = '';
+  let volledigeBoom = '';
+
+  /** Git zonder de instellingen van de omringende machine — en zonder ondertekening. */
+  const git = (cwd: string, ...argumenten: string[]) =>
+    execFileSync('git', argumenten, {
+      cwd,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+      env: {
+        ...process.env,
+        GIT_AUTHOR_NAME: 'IJking',
+        GIT_AUTHOR_EMAIL: 'ijking@example.invalid',
+        GIT_COMMITTER_NAME: 'IJking',
+        GIT_COMMITTER_EMAIL: 'ijking@example.invalid',
+        GIT_CONFIG_GLOBAL: join(tmpdir(), 'gb-geen-git-config'),
+        GIT_CONFIG_SYSTEM: join(tmpdir(), 'gb-geen-git-config'),
+      },
+    });
+
+  beforeAll(() => {
+    wortel = mkdtempSync(join(tmpdir(), 'gb-dossierdrift-'));
+    const bron = join(wortel, 'bron');
+    mkdirSync(bron);
+    git(bron, 'init', '-q', '-b', 'main');
+    for (const n of [1, 2, 3]) {
+      writeFileSync(join(bron, 'f.txt'), `${n}\n`);
+      git(bron, 'add', 'f.txt');
+      git(bron, 'commit', '-q', '--no-gpg-sign', '-m', `c${n}`);
+    }
+    // ⚠️ `--depth` werkt alleen over een transport; een kaal pad negeert hem.
+    const url = pathToFileURL(bron).href;
+    ondiep = join(wortel, 'ondiep');
+    volledig = join(wortel, 'volledig');
+    git(wortel, 'clone', '-q', '--depth=1', url, ondiep);
+    git(wortel, 'clone', '-q', url, volledig);
+    ondiepeBoom = join(wortel, 'ondiepe-boom');
+    volledigeBoom = join(wortel, 'volledige-boom');
+    git(ondiep, 'worktree', 'add', '-q', '-b', 'boom', ondiepeBoom);
+    git(volledig, 'worktree', 'add', '-q', '-b', 'boom', volledigeBoom);
+    mkdirSync(join(ondiep, 'sub'));
+  });
+
+  afterAll(() => {
+    if (wortel) rmSync(wortel, { recursive: true, force: true });
+  });
+
+  it('de opstelling klopt: de worktree heeft een eigen git-map zonder shallow', () => {
+    // Zonder deze toets kan de opstelling zelf het geval missen en blijven de
+    // toetsen hieronder groen zonder iets te bewijzen.
+    const eigen = git(ondiepeBoom, 'rev-parse', '--git-dir').trim();
+    expect(eigen.replaceAll('\\', '/')).toContain('/worktrees/');
+    expect(git(ondiepeBoom, 'rev-parse', '--is-shallow-repository').trim()).toBe('true');
+  });
+
+  it('een worktree van een ondiepe kloon is afgekapt', () => {
+    expect(kloonIsAfgekapt(ondiepeBoom)).toBe(true);
+  });
+
+  it('de ondiepe kloon zelf is afgekapt, ook vanuit een submap', () => {
+    expect(kloonIsAfgekapt(ondiep)).toBe(true);
+    expect(kloonIsAfgekapt(join(ondiep, 'sub'))).toBe(true);
+  });
+
+  it('een volledige kloon is niet afgekapt — hij blijft gemeten', () => {
+    expect(kloonIsAfgekapt(volledig)).toBe(false);
+  });
+
+  it('een worktree van een volledige kloon is niet afgekapt — hij blijft gemeten', () => {
+    expect(kloonIsAfgekapt(volledigeBoom)).toBe(false);
+  });
+
+  it('de worktree leidt via waaromOngemeten() tot ongemeten, ook bij genoeg datums', () => {
+    const genoeg = [
+      { nummer: '0001', datum: '2026-08-01', objecten: new Set<string>() },
+      { nummer: '0002', datum: '2026-09-01', objecten: new Set<string>() },
+    ];
+    expect(waaromOngemeten(genoeg, kloonIsAfgekapt(ondiepeBoom))).toBe('afgekapt');
+    expect(waaromOngemeten(genoeg, kloonIsAfgekapt(volledigeBoom))).toBeNull();
   });
 });
