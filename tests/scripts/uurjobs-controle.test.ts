@@ -73,10 +73,10 @@ describe('uurjobsUit', () => {
     //    bewaakt met dezelfde grens als `hoofdrun:stand` gebruikt. Haal je hem uit
     //    deze lijst, dan leest niemand zijn runlijst meer.
     //
-    // ⚠️ `rollover.yml` en `notificaties.yml` staan tot de uitrol van 0345 nog
-    //    elk uur (QS8-835): `pg_cron` draait op productie pas daarna. Stap 11 van
-    //    `docs/DEPLOY.md` §2.10 zet ze op */6; dan verhuizen ze naar `reservejobsUit`.
-    expect(uurjobsUit(echteWorkflows())).toEqual(['advisories.yml', 'notificaties.yml', 'rollover.yml']);
+    // ⚠️ `rollover.yml` en `notificaties.yml` staan sinds 11-12-2026 op */6 (stap 11
+    //    van `docs/DEPLOY.md` §2.10, QS8-835): ze zijn het reservenet achter `pg_cron`
+    //    en worden bewaakt door `reservejobsUit`, niet hier.
+    expect(uurjobsUit(echteWorkflows())).toEqual(['advisories.yml']);
   });
 
   // De naad: `koppelen.yml` is af, maar de Edge Function staat niet op productie
@@ -161,8 +161,14 @@ describe('bewaakteJobsUit — elke job zijn eigen grens', () => {
     const advisories = jobs.find((j) => j.naam === 'advisories.yml');
     expect(advisories).toMatchObject({ drempelUur: GETOLEREERDE_VERTRAGING_UUR, alleenMain: false });
     expect(GETOLEREERDE_VERTRAGING_RESERVE_UUR).toBe(72);
-    expect(rollover).toMatchObject({ soort: 'uurjob', drempelUur: GETOLEREERDE_VERTRAGING_UUR, alleenMain: false });
-    // Het reservenet zelf, zoals het na stap 11 van §2.10 wordt:
+    // Sinds stap 11 van §2.10 (11-12-2026) is de rollover een reservejob:
+    expect(rollover).toMatchObject({
+      soort: 'reservejob',
+      drempelUur: GETOLEREERDE_VERTRAGING_RESERVE_UUR,
+      alleenMain: false,
+      verwacht7d: 28,
+    });
+    // En de vorm los aangeboden:
     const reserve = bewaakteJobsUit({ 'r.yml': "on:\n  schedule:\n    - cron: '0 */6 * * *'\n" });
     expect(reserve).toEqual([
       expect.objectContaining({ naam: 'r.yml', soort: 'reservejob', drempelUur: 72, alleenMain: false, verwacht7d: 28 }),
@@ -569,11 +575,11 @@ describe('de bewaker zelf', () => {
 });
 
 describe('reservejobsUit — QS8-835', () => {
-  it('vindt vandaag niets in de echte map: tot de uitrol van 0345 draaien de jobs elk uur', () => {
+  it('vindt in de echte map precies het reservenet: rollover en notificaties op */6 sinds stap 11', () => {
     const alle = echteWorkflows();
-    expect(reservejobsUit(alle)).toEqual([]);
-    expect(alle['rollover.yml']).toMatch(/^\s*- cron: '0 \* \* \* \*'$/m);
-    expect(alle['notificaties.yml']).toMatch(/^\s*- cron: '30 \* \* \* \*'$/m);
+    expect(reservejobsUit(alle)).toEqual(['notificaties.yml', 'rollover.yml']);
+    expect(alle['rollover.yml']).toMatch(/^\s*- cron: '0 \*\/6 \* \* \*'$/m);
+    expect(alle['notificaties.yml']).toMatch(/^\s*- cron: '30 \*\/6 \* \* \*'$/m);
   });
 
   it('vindt een workflow die elke zes uur draait, zoals het reservenet na stap 11', () => {
