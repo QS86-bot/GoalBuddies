@@ -5,11 +5,11 @@ import { addDays, now, userCycle, type IsoDate, type Weekday } from '../../src/s
 import { psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * Een adempauze achteraf die niets vrijstelt, wordt geweigerd — QS8-875, migratie 0350.
+ * Een adempauze achteraf die niets vrijstelt, wordt geweigerd — QS8-875, migratie 0356.
  *
  * ⚠️⚠️ **De naad: een gemist weekdoel op het oude raster.** `zet_week_startdag()` verhuist alleen de lopende
  *    `todo`-weekdoelen; een gemist weekdoel blijft op het raster waarop het gemist is. Een pauze op het nieuwe raster
- *    dekt het dan niet. Vóór 0350 gaf `plan_adempauze()` daarop `ok` met `hersteld: 0`: een pauze die niets deed en
+ *    dekt het dan niet. Vóór 0356 gaf `plan_adempauze()` daarop `ok` met `hersteld: 0`: een pauze die niets deed en
  *    die, omdat hij al begonnen is, niet meer te annuleren was.
  *
  * ⚠️ **De klok van nu**, want `plan_adempauze()` rekent `te_ver_terug` tegen de echte datum. De weken komen uit
@@ -19,7 +19,7 @@ import { psql, stackBeschikbaarOfFaal } from './psql-stack';
  *    die weigert bij een lopende weekbelofte en verhuist `todo`-doelen, en geen van beide speelt in dit geval. Wat
  *    hier telt, is dat het gemiste weekdoel op het oude raster blijft staan, en dat doet het in beide gevallen.
  *
- * Alles draait in een transactie die terugrolt. Breek: haal in 0350 het blok `niets_vrij` weg, en het eerste geval
+ * Alles draait in een transactie die terugrolt. Breek: haal in 0356 het blok `niets_vrij` weg, en het eerste geval
  * geeft `ok:0` met een pauze die blijft staan.
  */
 const beschikbaar = stackBeschikbaarOfFaal(
@@ -70,7 +70,7 @@ function uitkomsten(sql: string): string[] {
     .map((r) => r.slice(1));
 }
 
-describe.skipIf(!beschikbaar)('QS8-875 — een adempauze achteraf die niets vrijstelt (0350)', () => {
+describe.skipIf(!beschikbaar)('QS8-875 — een adempauze achteraf die niets vrijstelt (0356)', () => {
   const gemistMa = addDays(startVan(1), -7);
   const laatstGeslotenDo = addDays(startVan(4), -7);
 
