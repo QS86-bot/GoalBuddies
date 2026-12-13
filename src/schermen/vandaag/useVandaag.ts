@@ -28,6 +28,7 @@ import { useAsync, useAsyncMetTerugval } from '@/shared/ui';
 
 import { GEEN_VENSTERS, GEEN_WEEKDOELEN } from './constanten';
 import { tijdVan } from './tijd-vorm';
+import { useHerlaadNaVertrek } from './herlaad-bij-terugkeer';
 import { laadTips } from './tips';
 
 /**
@@ -368,6 +369,7 @@ export function useVandaag() {
   const { profiel } = useProfiel();
   const [ronde, setRonde] = useState(0);
   const herlaad = useCallback(() => setRonde((n) => n + 1), []);
+  const { focusRonde, markeerVertrek } = useHerlaadNaVertrek(herlaad);
 
   const tijd = useTijd(profiel);
   const week = useWeek(userId, tijd, ronde);
@@ -376,6 +378,8 @@ export function useVandaag() {
     userId,
     profiel,
     herlaad,
+    focusRonde,
+    markeerVertrek,
     ...tijd,
     ...week,
     ...useStanden(userId, ronde, week.weekdoelen),
