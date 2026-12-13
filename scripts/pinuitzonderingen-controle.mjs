@@ -103,7 +103,7 @@ export const REGISTER = new Map([
     'archiveer_organisatie',
     'Zet `status` op `archived` voor elk team van de organisatie (QS8-880, V1). Dezelfde eisen als ' +
       '`archiveer_groep`, maar op organisatieniveau: een actieve organisatiebeheerder plus een expliciete ' +
-      'bevestiging (0353). De weg terug houdt `archief_blijft_archief()` dicht voor een team van een ' +
+      'bevestiging (0364). De weg terug houdt `archief_blijft_archief()` dicht voor een team van een ' +
       'gearchiveerde organisatie (V4).',
   ],
   [

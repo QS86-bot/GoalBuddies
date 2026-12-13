@@ -9,7 +9,7 @@ import { archiveerDb } from './archiveren.tijdelijk';
  * Een organisatie archiveren, en het aandeel dat daarna los is — QS8-880.
  *
  * Besluiten van Quinten (10-12-2026, V1–V5 telkens A), uitgewerkt in
- * `docs/decisions/2026-12-10-een-organisatie-archiveren.md`. De RPC is `archiveer_organisatie()` (0353).
+ * `docs/decisions/2026-12-10-een-organisatie-archiveren.md`. De RPC is `archiveer_organisatie()` (0364).
  *
  * ⚠️ **Er komt geen aantal terug.** Hoeveel teamdoelen of aanvragen er vervielen, zou de beheerder iets laten zien van
  *    teams waar hij geen lid van is (besluit 6). Het resultaat is dus alleen gelukt of een zin.
@@ -50,7 +50,7 @@ export async function archiveerOrganisatie(organisatieId: string): Promise<Resul
  * Is dit doel een los aandeel (V2)? Dat is een aandeel waarvan het teamdoel of de organisatie gearchiveerd is. Het hangt
  * dan niet meer aan het team, en de eigenaar kan het aan een eigen buddygroep koppelen.
  *
- * ⚠️ **Via `mijn_aandeel_is_los()` (0353) en niet via de tabellen.** Of het los is, hangt ook af van de organisatie, en
+ * ⚠️ **Via `mijn_aandeel_is_los()` (0364) en niet via de tabellen.** Of het los is, hangt ook af van de organisatie, en
  *    die is na het archiveren voor niemand leesbaar (0316). 📏 Met alleen de status van het teamdoel zag een aandeel van
  *    een áfgerond teamdoel geen melding (securityreview QS8-880, H1). Een fout geeft `false`: dan staat er geen melding,
  *    en dat is de kant die niets belooft.

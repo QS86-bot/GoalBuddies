@@ -6,7 +6,7 @@ import { t } from '@/shared/i18n';
 import { renderScherm, routeParams, router, ruimAllesOp, type GerenderdScherm } from './scherm';
 
 /**
- * Van het blok "Organisatie archiveren" tot `archiveer_organisatie()` (0353), en terug — QS8-880.
+ * Van het blok "Organisatie archiveren" tot `archiveer_organisatie()` (0364), en terug — QS8-880.
  *
  * ⚠️ **De naad is de hele weg.** Alleen de Supabase-client is nagemaakt; het scherm, `archiveren.ts` en de catalogus
  *    zijn de echte. De RLS-suite (`tests/rls/organisatie-archiveren.test.ts`) toetst wat de RPC in de database doet;

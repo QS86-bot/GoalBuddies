@@ -1,8 +1,8 @@
--- 0353_een_organisatie_archiveren.sql — een beheerder archiveert de organisatie,
+-- 0364_een_organisatie_archiveren.sql — een beheerder archiveert de organisatie,
 -- en haar teams, teamdoelen en aandelen gaan in dezelfde transactie mee
 -- (QS8-880, besluit 13).
 --
--- ⚠️ **Het nummer is voorlopig.** Deze migratie bouwt op 0350, 0351 en 0352
+-- ⚠️ **Het nummer is voorlopig.** Deze migratie bouwt op 0359, 0360 en 0361
 --    (QS8-878, QS8-884 en QS8-888, draft-PR's #899, #902 en #904). Wie als
 --    tweede merget, hernummert (QS8-318).
 --
@@ -136,7 +136,7 @@ set search_path = public, pg_temp
 as $$
   select exists (
     select 1 from team_goal_shares s
-      -- QS8-880 (0353): een aandeel van een gearchiveerd teamdoel is los.
+      -- QS8-880 (0364): een aandeel van een gearchiveerd teamdoel is los.
       join team_goals t on t.id = s.team_goal_id
                        and t.status <> 'archived'
                        and not public.organisatie_is_gearchiveerd(t.organization_id)
@@ -163,7 +163,7 @@ begin
       join team_goals t on t.id = s.team_goal_id
      where s.goal_id = new.goal_id
        and t.group_id is distinct from new.group_id
-       -- QS8-880 (0353): een aandeel van een gearchiveerd teamdoel, of van een
+       -- QS8-880 (0364): een aandeel van een gearchiveerd teamdoel, of van een
        -- gearchiveerde organisatie, is los.
        and t.status <> 'archived'
        and not public.organisatie_is_gearchiveerd(t.organization_id)
@@ -231,7 +231,7 @@ begin
       raise exception 'Een gearchiveerde groep wordt heropend met heropen_groep(), niet met een wijziging van status'
         using errcode = 'check_violation';
     end if;
-    -- QS8-880 (0353, V4): een team van een gearchiveerde organisatie gaat niet
+    -- QS8-880 (0364, V4): een team van een gearchiveerde organisatie gaat niet
     -- terug, ook niet met de sleutel van `heropen_groep()`.
     if old.organization_id is not null
        and public.organisatie_is_gearchiveerd(old.organization_id) then
@@ -329,7 +329,7 @@ begin
     end if;
 
     -- V3: een lopend teamdoel gaat het archief in, en een openstaande
-    -- afrondaanvraag vervalt mee (dezelfde stand als bij QS8-888, 0352). Een
+    -- afrondaanvraag vervalt mee (dezelfde stand als bij QS8-888, 0361). Een
     -- afgerond teamdoel blijft afgerond; `keur_teamdoel_goed()` weigert alles
     -- wat niet `active` is, dus er komt geen teambonus meer.
     update team_goals t
@@ -448,7 +448,7 @@ begin
       using errcode = 'check_violation';
   end if;
 
-  -- QS8-880 (0353, securityreview L3): geen nieuw teamdoel in een gearchiveerd
+  -- QS8-880 (0364, securityreview L3): geen nieuw teamdoel in een gearchiveerd
   -- team of een gearchiveerde organisatie. Alleen bij INSERT: het archiveren
   -- zelf werkt bestaande teamdoelen bij.
   if tg_op = 'INSERT'

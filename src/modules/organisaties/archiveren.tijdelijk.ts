@@ -7,11 +7,11 @@ import { supabase } from '../../lib/supabase';
 /**
  * De typebrug van `archiveer_organisatie()` en `mijn_aandeel_is_los()` — QS8-880.
  *
- * ⚠️ **Tijdelijk.** Migratie 0353 staat nog niet op productie, dus de twee functies staan nog niet in de gegenereerde typen
+ * ⚠️ **Tijdelijk.** Migratie 0364 staat nog niet op productie, dus de twee functies staan nog niet in de gegenereerde typen
  *    (`src/lib/database.types.ts`). Dat bestand werk je niet met de hand bij (CLAUDE.md, QS8-569); de brug staat hier,
  *    en `tests/beloftes/typebrug-register.ts` wordt rood zodra de typen de naam wél kennen.
  *
- * ⚠️ **Vervolgstap na de uitrol van 0353:** `npm run types:db`, dan dit bestand weg en `archiveerDb()` vervangen door
+ * ⚠️ **Vervolgstap na de uitrol van 0364:** `npm run types:db`, dan dit bestand weg en `archiveerDb()` vervangen door
  *    `supabase()` in `archiveren.ts`, de ingang uit `BRUGGEN`, en de rij voor dit bestand uit `ZONDER_TOETS` in
  *    `tests/beloftes/typecorrecties.test.ts`.
  *
@@ -38,7 +38,7 @@ export type ArchiveerDatabase = Omit<Gecorrigeerd, 'public'> & {
 
 export type ArchiveerDb = SupabaseClient<ArchiveerDatabase>;
 
-/** Dezelfde client als `supabase()`, met de twee RPC's van 0353 erbij. */
+/** Dezelfde client als `supabase()`, met de twee RPC's van 0364 erbij. */
 export function archiveerDb(): ArchiveerDb {
   return supabase() as unknown as ArchiveerDb;
 }

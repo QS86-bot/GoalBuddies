@@ -5,7 +5,7 @@ import { Caption, Card, useAsync } from '@/shared/ui';
 /**
  * De melding op het doelscherm bij een aandeel waarvan het teamdoel gearchiveerd is — QS8-880, V2.
  *
- * Het doel blijft van de eigenaar, en de koppeling aan het team is vervallen (0353). De kaart *Gedeeld met* staat er
+ * Het doel blijft van de eigenaar, en de koppeling aan het team is vervallen (0364). De kaart *Gedeeld met* staat er
  * direct onder; daar koppelt de eigenaar het aan een eigen buddygroep.
  *
  * ⚠️ **Geen laad- of foutstaat, en dat is bewust.** Dit is een toelichting bij een kaart die zelf al laadt, geen eigen

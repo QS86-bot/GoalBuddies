@@ -701,19 +701,19 @@ export const GEDEELDE_WAARDEN = {
   //    wordt door `maak_organisatie()` en `word_organisatielid()` geschreven;
   //    `admin` door `maak_organisatie()`, `member` door `word_organisatielid()`,
   //    `inactive` door `verlaat_organisatie()` en `zet_organisatielid_uit()`.
-  //    `organizations.status = 'archived'` schrijft sinds QS8-880 (0353)
+  //    `organizations.status = 'archived'` schrijft sinds QS8-880 (0364)
   //    `archiveer_organisatie()`. Tot dan had de waarde geen schrijver en zag
   //    deze controle dat niet: ze staat als tekst in de where-clausules van 0316.
   // ⚠️ **`team_goals` — QS8-654, migratie 0319.** Met de hand nagelopen: `active`
   //    is de default en wordt door `maak_teamdoel()` geschreven. `completed`
   //    schrijft `keur_teamdoel_goed()` sinds QS8-662 (0326). `archived` schrijft
-  //    `archiveer_organisatie()` sinds QS8-880 (0353), als enige.
+  //    `archiveer_organisatie()` sinds QS8-880 (0364), als enige.
   active: ['goals', 'group_members', 'groups', 'organization_members', 'organizations', 'team_goals'],
   // QS8-835 (0345): de jobnamen van `pg_cron`. `uurjob_aanroepen` en `uurjob_slot`
   // dragen dezelfde CHECK-lijst; `roep_uurjob_aan()` en `neem_uurjob_slot()` schrijven
   // ze, en `tests/scripts/uurjobs-controle.test.ts` legt ze naast `PG_CRON_JOBS`.
   notificaties: ['uurjob_aanroepen', 'uurjob_slot'],
-  // QS8-880 (0353): één gebeurtenis, twee sporen. `archiveer_organisatie()` schrijft het
+  // QS8-880 (0364): één gebeurtenis, twee sporen. `archiveer_organisatie()` schrijft het
   // systeembericht in elk team (`chat_messages`, V5) en de rij op organisatieniveau
   // (`organization_role_events`). Twee CHECK-lijsten, één schrijver.
   organisatie_gearchiveerd: ['chat_messages', 'organization_role_events'],
