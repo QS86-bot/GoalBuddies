@@ -86,6 +86,11 @@ export const BRUGGEN: readonly Brug[] = [
     reden: 'migratie 0360 (QS8-884) staat nog niet op productie; de intrekking van een afrondaanvraag',
   },
   {
+    pad: 'src/modules/organisaties/teamafronding.tijdelijk.ts',
+    sleutel: 'teamdoelen_wachtend',
+    reden: 'migratie 0365 (QS8-883) staat nog niet op productie; het label "wacht op goedkeuring" in de lijst',
+  },
+  {
     pad: 'src/modules/organisaties/archiveren.tijdelijk.ts',
     sleutel: 'archiveer_organisatie',
     reden: 'migratie 0364 (QS8-880) staat nog niet op productie; een organisatie archiveren',
