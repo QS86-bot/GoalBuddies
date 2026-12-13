@@ -1,7 +1,7 @@
--- 0353_een_eigen_vertrek_loopt_altijd_via_verlaat_groep.sql — een beheerder zet
+-- 0363_een_eigen_vertrek_loopt_altijd_via_verlaat_groep.sql — een beheerder zet
 -- zijn eigen lidmaatschap niet meer met een kale PATCH op `inactive` (QS8-890).
 --
--- ⚠️ **Het nummer is voorlopig**, en deze migratie bouwt op 0350–0352 (QS8-878,
+-- ⚠️ **Het nummer is voorlopig**, en deze migratie bouwt op 0359–0361 (QS8-878,
 --    QS8-884 en QS8-888, draft-PR's #899, #902 en #904). Wie als tweede merget,
 --    hernummert (QS8-318).
 --
@@ -186,13 +186,13 @@ begin
     --    (QS8-890) vangt elke beheerder die zichzelf op `inactive` zet. Haal het
     --    tweede niet weg omdat het eerste er al staat: het eerste ziet een
     --    beheerder met een mede-beheerder niet.
-    -- ⚠️⚠️ **QS8-890 (0353): je eigen rij op `inactive` is een vertrek, en
+    -- ⚠️⚠️ **QS8-890 (0363): je eigen rij op `inactive` is een vertrek, en
     --    vertrekken loopt via `verlaat_groep()`.** Hierboven vangt `last_admin`
     --    alleen de énige beheerder. Met een tweede beheerder zette een beheerder
     --    zichzelf met één PATCH op `inactive`, en dan bleven zijn open
     --    `deadline_requests` en zijn `goal_group_links` staan: de opruiming van
     --    `verlaat_groep()` werd overgeslagen. Geen enkele RPC zet de eigen rij
-    --    langs deze tak op `inactive` (zie de kop van 0353), dus dit raakt
+    --    langs deze tak op `inactive` (zie de kop van 0363), dus dit raakt
     --    alleen de kale PATCH.
     if old.user_id = auth.uid()
        and new.status = 'inactive'

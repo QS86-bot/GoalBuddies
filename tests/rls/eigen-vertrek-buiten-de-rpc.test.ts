@@ -8,8 +8,8 @@ import { laatOrganisatieAanmaken } from './organisatie-toelating';
  * Een eigen vertrek loopt altijd via `verlaat_groep()` — QS8-890 (regel 18, de naad).
  *
  * De belofte is niet "de guard weigert een PATCH" maar "wie vertrekt, laat niets achter": geen open
- * `deadline_requests`, geen `goal_group_links`, geen afrondaanvraag van een teamdoel (0352). `verlaat_groep()` ruimt
- * de eerste twee op en de trigger van 0352 de derde. Een kale PATCH van je eigen lidmaatschap naar `inactive` sloeg
+ * `deadline_requests`, geen `goal_group_links`, geen afrondaanvraag van een teamdoel (0361). `verlaat_groep()` ruimt
+ * de eerste twee op en de trigger van 0361 de derde. Een kale PATCH van je eigen lidmaatschap naar `inactive` sloeg
  * de eerste twee over (securityreview QS8-888, Laag 4). Daarom toetst elke test hier de opruiming zelf, en niet alleen
  * de foutcode.
  *
@@ -17,7 +17,7 @@ import { laatOrganisatieAanmaken } from './organisatie-toelating';
  *    al, en dan meet deze test die grendel en niet de nieuwe. De tweede beheerder wordt met `adminDb()` gezet: er is
  *    geen RPC die promoveert (`rol_van_een_ander`), en `service_role` gaat in de guard langs de vroege uitgang.
  *
- * ⚠️ **Met de hand gebroken vóór hij geloofd werd** (📏 10-12-2026, lokale stack): zonder 0353 (de guard teruggezet
+ * ⚠️ **Met de hand gebroken vóór hij geloofd werd** (📏 10-12-2026, lokale stack): zonder 0363 (de guard teruggezet
  *    uit 0317) worden de twee PATCH-tests rood: de PATCH landt zonder fout en het lid staat op `inactive`, terwijl
  *    zijn verzoek `open` blijft en zijn koppeling blijft staan. De twee `verlaat_groep()`-tests vallen dan óók om,
  *    maar als gevolg: het lid is al inactief, dus koppelen (`42501`) en aanvragen lukken niet meer. Dat is de
@@ -244,7 +244,7 @@ describe.runIf(rlsTestsConfigured)('een eigen vertrek loopt altijd via verlaat_g
    * De route waarlangs je eigen rij wél op `inactive` gaat: `verlaat_organisatie()` zet elke teamrij van de vertrekker
    * op `inactive`, met de vertrekker zelf als `auth.uid()`. Dat is geen uitzetting, dus `meld_uitzetting()` schrijft
    * geen `member_removed` (de voorwaarde `auth.uid() <> new.user_id`). Tot QS8-890 toetste `veiligheid.test.ts` die
-   * voorwaarde langs de kale PATCH die 0353 dichtzet; hier staat hij op de route die overblijft.
+   * voorwaarde langs de kale PATCH die 0363 dichtzet; hier staat hij op de route die overblijft.
    *
    * 📏 Geijkt (10-12-2026): met `and (select auth.uid()) <> new.user_id` uit `meld_uitzetting()` wordt deze test rood.
    */

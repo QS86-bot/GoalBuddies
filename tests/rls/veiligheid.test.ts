@@ -734,7 +734,7 @@ describe.skipIf(!rlsTestsConfigured)('melden, blokkeren en uitzetten', () => {
    *    Zonder `auth.uid() <> new.user_id` levert dat een `member_removed` op: een
    *    auditregel die zegt dat iemand eruit gezet is terwijl hij zelf wegging.
    *
-   * ⚠️⚠️ **Sinds QS8-890 (0353) is die kale UPDATE dicht.** De guard weigert je
+   * ⚠️⚠️ **Sinds QS8-890 (0363) is die kale UPDATE dicht.** De guard weigert je
    *    eigen rij naar `inactive` met `eigen_vertrek_buiten_de_rpc`, omdat hij de
    *    opruiming van `verlaat_groep()` oversloeg. Dit geval legt nu vast dat de
    *    PATCH geweigerd wordt en óók geen valse `member_removed` achterlaat. De

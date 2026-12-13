@@ -1,6 +1,6 @@
 # Een teamdoel afronden op het scherm: wat de kaart weet en wat niet
 
-**Datum:** 09-12-2026 · **Issue:** QS8-878 · **Migratie:** 0350 (voorlopig nummer) · **Besluit:** Quinten, V15 t/m V18, telkens A
+**Datum:** 09-12-2026 · **Issue:** QS8-878 · **Migratie:** 0359 (voorlopig nummer) · **Besluit:** Quinten, V15 t/m V18, telkens A
 
 ## Aanleiding
 
@@ -41,7 +41,7 @@ persoon. Het scherm kon dus niet weten of er een aanvraag openstaat, en ook niet
   Een lid van een levende groep krijgt altijd precies één rij, dus de vorm van V15 blijft staan.
 - **Een eigen kaart op het bestaande scherm**, `src/schermen/teamdoel/AfrondKaart.tsx`, en geen nieuwe route.
   Intrekken of afwijzen kan niet: daar is geen RPC voor, en dat valt buiten dit issue.
-- **Een typebrug** (`teamafronding.tijdelijk.ts`) tot 0350 is uitgerold. Daarna draai je `npm run types:db` en haal
+- **Een typebrug** (`teamafronding.tijdelijk.ts`) tot 0359 is uitgerold. Daarna draai je `npm run types:db` en haal
   je de brug weg; `tests/beloftes/typebrug-register.ts` wordt rood zodra de typen de functie kennen.
 
 ## Wat getoetst is
