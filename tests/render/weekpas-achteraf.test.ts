@@ -54,6 +54,7 @@ const acties = { onKlaar: vi.fn(), onAdempauzeAchteraf: vi.fn() };
 async function toon(opties: {
   standen: ReadonlyMap<string, ReturnType<typeof doelStand>>;
   vensters?: ReadonlyMap<string, { cycleStart: string; tot: string }>;
+  routes?: ReadonlyMap<string, { cycleStart: string; pasTerug: boolean }>;
 }) {
   const { StandBlok } = await import('@/schermen/vandaag/StandBlok');
   return renderScherm(() =>
@@ -63,6 +64,7 @@ async function toon(opties: {
       afgeslotenCyclus: '2026-11-30',
       loading: false,
       vensters: opties.vensters ?? VENSTERS,
+      routes: opties.routes ?? new Map(),
       tz: 'Europe/Amsterdam',
       ...acties,
     }),
@@ -208,6 +210,7 @@ describe('het aanbod in het weekpasblok', () => {
     const scherm = await toon({
       standen: new Map([['g-1', doelStand('g-1')]]),
       vensters: new Map([['g-1', { cycleStart: '2026-11-30', tot: '2026-12-06T11:59:59.000Z' }]]),
+      routes: new Map(),
     });
 
     expect(scherm.knoppen()).not.toContain(t('weekpas.achteraf_knop'));
@@ -269,6 +272,7 @@ describe('de lezing van de vensters', () => {
         afgeslotenCyclus: '2026-11-30',
         loading: false,
         vensters,
+        routes: new Map(),
         tz: 'Europe/Amsterdam',
         ...acties,
       });
@@ -338,6 +342,7 @@ describe('na de milestone-review (QS8-850)', () => {
         afgeslotenCyclus: '2026-11-30',
         loading: stand.loading,
         vensters: stand.vensters,
+        routes: new Map(),
         tz: 'Europe/Amsterdam',
         onKlaar: herlaad,
         onAdempauzeAchteraf: vi.fn(),
@@ -373,6 +378,7 @@ describe('na de milestone-review (QS8-850)', () => {
           afgeslotenCyclus: '2026-11-30',
           loading: false,
           vensters: stand.vensters,
+          routes: new Map(),
           tz: 'Europe/Amsterdam',
           onKlaar: () => {
             stand.vensters = new Map();
@@ -422,6 +428,7 @@ describe('na de milestone-review (QS8-850)', () => {
         geslotenStart: '2026-11-30',
         loading: false,
         vensters: VENSTERS,
+        adempauzeRoutes: new Map(),
         klok: { tz: 'Europe/Amsterdam', weekStartDay: 1 },
         herlaad,
         focusRonde,
@@ -452,6 +459,7 @@ describe('na de milestone-review (QS8-850)', () => {
       geslotenStart: '2026-11-30',
       loading: false,
       vensters: VENSTERS,
+      adempauzeRoutes: new Map(),
       klok: { tz: 'Europe/Amsterdam', weekStartDay: 1 },
       herlaad: vi.fn(),
       focusRonde: 0,
@@ -470,5 +478,99 @@ describe('na de milestone-review (QS8-850)', () => {
     v.focusRonde = 1;
     await scherm.herrender();
     expect(scherm.tekst()).not.toContain(t('weekpas.achteraf_niet_gemist'));
+  });
+});
+
+/**
+ * De route naar een adempauze achteraf, los van het aanbod — QS8-874.
+ *
+ * ⚠️ De belofte is dat er op Vandaag een route naar het ingevulde formulier staat zolang `open_adempauzeroutes()` hem
+ *    teruggeeft, óók zonder aanbod (verlopen venster, automatische pas, geen voorraad), en dat er nooit twee
+ *    adempauzeknoppen voor één doel staan. Welke week, beslist de database; hier gaat de week ongewijzigd mee.
+ */
+describe('de route naar een adempauze achteraf (QS8-874)', () => {
+  const ROUTE_ZONDER_PAS = new Map([['g-1', { cycleStart: '2026-11-30', pasTerug: false }]]);
+  const ROUTE_MET_PAS = new Map([['g-1', { cycleStart: '2026-11-30', pasTerug: true }]]);
+
+  it('staat er zonder aanbod, en opent het formulier voor die week', async () => {
+    const scherm = await toon({
+      standen: new Map([['g-1', doelStand('g-1', { voorraad: 0 })]]),
+      vensters: new Map(),
+      routes: ROUTE_ZONDER_PAS,
+    });
+
+    expect(scherm.knoppen()).not.toContain(t('weekpas.achteraf_knop'));
+    expect(scherm.tekst()).toContain(t('adempauze.route'));
+    await scherm.klik(t('weekpas.achteraf_adempauze_knop'));
+    expect(acties.onAdempauzeAchteraf).toHaveBeenCalledExactlyOnceWith('g-1', '2026-11-30');
+  });
+
+  it('noemt de weekpas die terugkomt na een automatische inzet, onder de melding dat hij de reeks redde', async () => {
+    const scherm = await toon({
+      standen: new Map([['g-1', doelStand('g-1', { laatstVerbruikt: '2026-11-30' })]]),
+      routes: ROUTE_MET_PAS,
+    });
+
+    expect(scherm.tekst()).toContain(t('weekpas.gered'));
+    expect(scherm.tekst()).toContain(t('adempauze.route_pas_terug'));
+    expect(scherm.tekst().indexOf(t('weekpas.gered'))).toBeLessThan(scherm.tekst().indexOf(t('adempauze.route_pas_terug')));
+  });
+
+  it('staat er ook als het doel nog geen weekpasstand heeft', async () => {
+    const scherm = await toon({
+      standen: new Map([['g-1', { ...doelStand('g-1'), weekpas: null as never }]]),
+      vensters: new Map(),
+      routes: ROUTE_ZONDER_PAS,
+    });
+
+    expect(scherm.knoppen()).toContain(t('weekpas.achteraf_adempauze_knop'));
+  });
+
+  it('komt er niet bij naast het aanbod: één adempauzeknop per doel', async () => {
+    const scherm = await toon({ standen: new Map([['g-1', doelStand('g-1')]]), routes: ROUTE_ZONDER_PAS });
+
+    expect(scherm.knoppen()).toContain(t('weekpas.achteraf_knop'));
+    expect(scherm.knoppen().filter((k) => k === t('weekpas.achteraf_adempauze_knop'))).toHaveLength(1);
+    expect(scherm.tekst()).not.toContain(t('adempauze.route'));
+  });
+
+  it('komt er niet bij naast een weigering die zelf de adempauzeknop draagt', async () => {
+    mocks.rpc.mockResolvedValue({ data: { ok: false, reason: 'geen_weekpas' }, error: null });
+    const scherm = await toon({ standen: new Map([['g-1', doelStand('g-1')]]), routes: ROUTE_ZONDER_PAS });
+
+    await scherm.klik(t('weekpas.achteraf_knop'));
+    await scherm.klik(t('weekpas.achteraf_bevestig_knop'));
+
+    expect(scherm.knoppen().filter((k) => k === t('weekpas.achteraf_adempauze_knop'))).toHaveLength(1);
+  });
+
+  it('staat er niet zonder route', async () => {
+    const scherm = await toon({
+      standen: new Map([['g-1', doelStand('g-1', { voorraad: 0 })]]),
+      vensters: new Map(),
+    });
+
+    expect(scherm.knoppen()).not.toContain(t('weekpas.achteraf_adempauze_knop'));
+    expect(scherm.tekst()).toContain('Hardlopen');
+  });
+});
+
+describe('routeVoor (QS8-874): wanneer de route erbij komt', () => {
+  const ROUTES = new Map([['g-1', { cycleStart: '2026-11-30', pasTerug: true }]]);
+  const AANBOD = { tot: '', tz: 'Europe/Amsterdam', reeks: 1, zetIn: vi.fn(), onKlaar: vi.fn(), onOpenDoel: vi.fn() };
+
+  it('alleen zonder aanbod en zonder weigering met eigen adempauzeknop', async () => {
+    // Breek: haal een van de twee wachters uit `routeVoor()`, en hier staat er een route naast een tweede knop.
+    const { routeVoor } = await import('@/schermen/vandaag/StandBlok');
+    const open = vi.fn();
+
+    expect(routeVoor('g-1', ROUTES, AANBOD, null, open)).toBeNull();
+    expect(routeVoor('g-1', ROUTES, null, { tekst: 'x', onAdempauze: vi.fn() }, open)).toBeNull();
+    expect(routeVoor('g-2', ROUTES, null, null, open)).toBeNull();
+
+    const zonderKnop = routeVoor('g-1', ROUTES, null, { tekst: 'x', onAdempauze: null }, open);
+    expect(zonderKnop?.pasTerug).toBe(true);
+    zonderKnop?.onOpen();
+    expect(open).toHaveBeenCalledExactlyOnceWith('g-1', '2026-11-30');
   });
 });

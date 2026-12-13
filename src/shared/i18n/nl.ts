@@ -2599,6 +2599,8 @@ export const nl = {
   'adempauze.voorbij': 'Voorbij',
   'adempauze.achteraf_ingesteld': 'Achteraf ingesteld',
   'adempauze.gelukt': 'Je adempauze staat.',
+  'adempauze.route': 'Die week kun je nog als adempauze instellen. Dan gaat het minpunt eraf.',
+  'adempauze.route_pas_terug': 'Die week kun je nog als adempauze instellen. Dan gaat het minpunt eraf en krijg je de weekpas terug.',
   'adempauze.gelukt_minpunt_terug': 'Het minpunt voor die week is teruggedraaid.',
   'adempauze.gelukt_weekpas_terug': 'De weekpas die voor die week gebruikt is, heb je terug.',
   'adempauze.loopt': 'Loopt nu',

@@ -291,6 +291,11 @@ const BOMEN = ['src', 'app', 'tests', 'scripts'];
  */
 const ZONDER_TOETS = new Map<string, string>([
   [
+    join('src', 'modules', 'goals', 'weekpas-achteraf.tijdelijk.ts'),
+    'QS8-874: tijdelijke typebrug; `AchterafDatabase` is de correctielaag mét één naam erbij die 0357 nog niet in de ' +
+      'gegenereerde typen heeft. De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0357 gedraaid is.',
+  ],
+  [
     join('tests', 'beloftes', 'typecorrecties.test.ts'),
     'draagt de ijkingsvormen van deze zeef als tekenreeks',
   ],

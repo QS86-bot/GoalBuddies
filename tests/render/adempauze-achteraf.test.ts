@@ -140,6 +140,7 @@ async function vandaag(cycleStart: string) {
       afgeslotenCyclus: cycleStart,
       loading: false,
       vensters: new Map([['g-1', { cycleStart, tot: '2026-12-08T10:00:00.000Z' }]]),
+      routes: new Map(),
       tz: 'Europe/Amsterdam',
       onKlaar: vi.fn(),
       onAdempauzeAchteraf,

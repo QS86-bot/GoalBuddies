@@ -1991,6 +1991,8 @@ export const en: Record<Sleutel, string> = {
   'adempauze.voorbij': 'Over',
   'adempauze.achteraf_ingesteld': 'Set after the fact',
   'adempauze.gelukt': 'Your breather is set.',
+  'adempauze.route': 'You can still set that week as a breather. The minus point is then reversed.',
+  'adempauze.route_pas_terug': 'You can still set that week as a breather. The minus point is then reversed and you get the week pass back.',
   'adempauze.gelukt_minpunt_terug': 'The minus point for that week has been reversed.',
   'adempauze.gelukt_weekpas_terug': 'You have the week pass used for that week back.',
   'adempauze.loopt': 'Running now',
