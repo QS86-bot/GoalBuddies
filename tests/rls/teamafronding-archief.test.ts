@@ -108,17 +108,31 @@ describe.runIf(rlsTestsConfigured)('archiveren laat een afrondaanvraag vervallen
     const doel = await teamdoelMetAanvraag(team, 'Wordt gearchiveerd');
     const blijft = await teamdoelMetAanvraag(ander, 'Blijft open');
 
+    const berichten = async (): Promise<number> =>
+      (await adminDb().from('chat_messages').select('id', { count: 'exact', head: true }).eq('group_id', team)).count ?? -1;
+    const voor = await berichten();
     expect(okVan(await rpc(anna, 'archiveer_groep', { p_group_id: team, p_bevestigd: true }))).toBe(true);
 
     expect(await stand(doel)).toEqual({ status: 'active', afronding_gevraagd_door: null, afronding_gevraagd_op: null });
     // De andere groep van dezelfde mensen houdt haar aanvraag.
     expect(await stand(blijft)).toMatchObject({ status: 'active', afronding_gevraagd_door: xavi.id });
-    // Geen spoor: alleen de group_archived-rij van het archiveren zelf.
+    // Geen spoor: alleen de group_archived-rij van het archiveren zelf, en geen nieuw chatbericht (securityreview L1).
     const { data: events } = await adminDb()
       .from('group_events' as never)
       .select('event_type')
       .eq('group_id' as never, team as never);
-    expect((events as { event_type: string }[]).map((e) => e.event_type)).not.toContain('team_goal_completed');
+    expect((events as { event_type: string }[]).map((e) => e.event_type)).toEqual(['group_archived']);
+    expect(await berichten()).toBe(voor);
+  }, SETUP_TIMEOUT);
+
+  it('een andere statuswissel van de groep laat de aanvraag staan (securityreview QS8-892, L2)', async () => {
+    const team = await teamMetLeden('Team Slaapt');
+    const doel = await teamdoelMetAanvraag(team, 'Blijft gevraagd');
+    for (const status of ['sleeping', 'active']) {
+      const r = await adminDb().from('groups').update({ status } as never).eq('id', team);
+      expect(r.error, JSON.stringify(r.error)).toBeNull();
+      expect(await stand(doel)).toMatchObject({ status: 'active', afronding_gevraagd_door: xavi.id });
+    }
   }, SETUP_TIMEOUT);
 
   it('een afgerond teamdoel houdt zijn aanvrager en goedkeurder', async () => {
