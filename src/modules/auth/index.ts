@@ -11,6 +11,8 @@ export {
   type Uitkomst,
 } from './api';
 
+export { OAUTH_GOOGLE_VLAG, oauthProviders } from './oauth-aanbod';
+
 export {
   AVATAR_BUCKET,
   AVATAR_GELDIGHEID_S,

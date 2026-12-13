@@ -33,7 +33,7 @@
  * opsomming. Een derde uurjob wordt zo vanzelf bewaakt.
  *
  * ⚠️ **Sinds QS8-810 ook de nachtjobs**: elke workflow met een dagelijkse cron,
- *    vandaag alleen `browsertest.yml`, met een eigen grens
+ *    vandaag `browsertest.yml` en `netproef.yml` (QS8-893), met een eigen grens
  *    (`GETOLEREERDE_VERTRAGING_NACHTJOB_UUR`, drie dagen). De cron vaker laten
  *    vuren is afgewezen: dat kost minuten zodra de repo privé is (QS8-126), en
  *    een vaker gevraagde planning is net zo best-effort. Afweging in

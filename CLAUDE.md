@@ -302,9 +302,11 @@ Voordat er één feature gebouwd wordt:
 - Hosting: **Hostinger** (testfase), later Vercel
 - Observability: Sentry
 - Werkvoorraad: Linear
-- Visuele richting: **vervangen op 19-11-2026 (QS8-722, besluit Quinten).** De stand
-  in code is nog het Q-Projects navy-stelsel (`src/shared/theme/tokens.ts`, thema's
-  `navy` en `navy-licht`), maar de richting is een **eigen, kleurrijker stelsel van
+- Visuele richting: **vervangen op 19-11-2026 (QS8-722, besluit Quinten).** 📏 Gemeten
+  09-12-2026: QS8-723 staat op `main`. `src/shared/theme/uiterlijken.ts` levert **zeven
+  uiterlijken** (A, B en vijf kleurvarianten van C), elk in donker en licht, en het scherm
+  Uiterlijk kiest ertussen. Het uiterlijk **B** is het oude navy-stelsel (`tokens.ts`) en
+  blijft de standaard. De richting is een **eigen, kleurrijker stelsel van
   zeven uiterlijken** die de gebruiker kiest, met een indeling zo dicht mogelijk bij
   Habit Huddle en **eigen kleurwaarden, pictogrammen en teksten** (nooit overgenomen:
   hun voorwaarden §7 verbieden hun trade dress). De Status Tracker en GoalBuddies
@@ -312,9 +314,8 @@ Voordat er één feature gebouwd wordt:
   gereedschap*; uitleg, ToS-afweging en de twee nieuwe dependencies in
   `docs/decisions/2026-11-19-de-nieuwe-huisstijl-vervangt-a55-en-rustig-gereedschap.md`.
   *(Vervangt de navy-richting van 15-08-2026, QS8-87, die zelf de emerald-richting uit
-  PRD 10.1 verving.)* ⚠️ **Tot QS8-723 landt verandert er in de app niets; verzin dus
-  nog geen eigen kleur in een component** — nieuwe waarden komen in de tokens, niet in
-  een scherm.
+  PRD 10.1 verving.)* ⚠️ **Verzin geen eigen kleur in een component** — nieuwe waarden
+  komen in de tokens en in `uiterlijken.ts`, niet in een scherm.
 
   ⚠️ **Eén benoemde uitzondering sinds 14-09-2026 (QS8-470, besluit 4 van
   QS8-468): het heldenpalet.** De zes helden dragen elk een kleurenpaar uit
@@ -349,7 +350,7 @@ Voordat er één feature gebouwd wordt:
 | Omgeving | Adres |
 |---|---|
 | GoalBuddies | `goalbuddies.q-projects.tech` (Hostinger, `public_html/goalbuddies`) |
-| Status Tracker | `tracker.q-projects.tech` — referentie voor het design |
+| Status Tracker | `tracker.q-projects.tech` — herkomst van het navy-stelsel; geen bindende designreferentie meer (QS8-722) |
 
 ## ⚠️ Supabase gratis tier
 - Projecten pauzeren na inactiviteit.
