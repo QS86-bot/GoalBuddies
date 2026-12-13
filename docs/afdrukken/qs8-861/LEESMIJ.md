@@ -4,7 +4,7 @@ Gemaakt op 07-12-2026. "Vóór" is tak `quintenstrijdonk/qs8-848-eerst-een-weekp
 
 | bestand | toestand |
 |---|---|
-| `voor-*.png` | "De weekpas voor die week komt niet terug." (#879, vóór 0349) |
+| `voor-*.png` | "De weekpas voor die week komt niet terug." (#879, vóór 0353) |
 | `na-terug-*.png` | voorraad 0 van 2: "De weekpas die je voor die week inzette, krijg je terug." |
 | `na-vol-*.png` | voorraad 2 van 2: "De weekpas voor die week komt niet terug: je hebt er al het maximum." |
 
@@ -17,4 +17,4 @@ Gerenderd met het echte doelscherm via react-native-web, op de manier van `tests
 | `formulier-voor-*.png` | `d0243d70`: "De weekpas die je voor die week inzette, krijg je terug." |
 | `formulier-na-*.png` | "De weekpas die voor die week gebruikt is, krijg je terug." (meestal zette de rollover hem zelf in) |
 | `bevestiging-voor-*.png` | `884489a6` (#879): de bevestiging van de weekpas met "Kies je liever een adempauze, doe dat dan eerst." |
-| `bevestiging-na-*.png` | zonder die zin: sinds 0349 geeft een adempauze ná de pas die pas terug. |
+| `bevestiging-na-*.png` | zonder die zin: sinds 0353 geeft een adempauze ná de pas die pas terug. |

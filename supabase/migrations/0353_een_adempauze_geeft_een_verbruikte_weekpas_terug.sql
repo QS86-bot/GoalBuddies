@@ -1,7 +1,7 @@
--- 0349_een_adempauze_geeft_een_verbruikte_weekpas_terug.sql — QS8-861: een adempauze op een week met een verbruikte weekpas geeft die pas terug
+-- 0353_een_adempauze_geeft_een_verbruikte_weekpas_terug.sql — QS8-861: een adempauze op een week met een verbruikte weekpas geeft die pas terug
 --
--- ⚠️ NIET MERGEN vóór de uitrol van 0344–0348. Bij het landen wordt dit **0353** (na 0349 #868,
---    0350 #869, 0351 #864 en 0352 #880, volgorde van Orchestrator B op 07-12-2026): hernummer met
+-- ⚠️ NIET MERGEN vóór de uitrol van 0344–0348. Hernummerd naar **0353** op 13-12-2026 (na 0349 #868,
+--    0350 #869, 0351 #864 en 0352 #880, volgorde van Orchestrator B op 07-12-2026), met
 --    `npm run migratie:hernummer` (QS8-318).
 --
 -- ROLLBACK-PAD:
@@ -218,7 +218,7 @@ begin
   perform pg_advisory_xact_lock(hashtextextended(p_goal_id::text, 0));
 
   -- ⚠️ **QS8-861: het doelslot hier, vóór de weekdoelen, en niet pas bij de teruggave.** Dezelfde
-  --    `for no key update` als `verbruik_weekpas()` en (sinds 0349) `verdien_weekpassen()`, zodat
+  --    `for no key update` als `verbruik_weekpas()` en (sinds 0353) `verdien_weekpassen()`, zodat
   --    tellen en schrijven in `week_pass_events` één stap is tegenover een gelijktijdige inzet of
   --    goedkeuring. Vooraan, omdat een goedkeuring eerst zijn eigen weekdoelrij en dan dit slot
   --    neemt: zo nemen beide paden het doelslot vóór `user_streaks` en raken ze verschillende
@@ -442,7 +442,7 @@ begin
   --    dus dit is geen autorisatiegrens maar een vangnet tegen een aanroeper
   --    die twee losse id's doorgeeft.
   --
-  -- ⚠️ **QS8-861 (security-review L1): met het doelslot.** Sinds 0349 schrijft `plan_adempauze()`
+  -- ⚠️ **QS8-861 (security-review L1): met het doelslot.** Sinds 0353 schrijft `plan_adempauze()`
   --    een `returned` en verhoogt zo de voorraad. Zonder dit slot konden een goedkeuring en een
   --    adempauze tegelijk voorraad 1 lezen en allebei +1 schrijven: één boven `weekpas_maximum()`.
   --    Zelfde `for no key update` als `verbruik_weekpas()` en `plan_adempauze()`.
