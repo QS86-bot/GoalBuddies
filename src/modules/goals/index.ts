@@ -154,6 +154,7 @@ export { doelIdsInBeeld } from './doelen-in-beeld';
 export {
   fetchWeekpasVensters,
   weekpasAchterafMeldingen,
+  weekpasVerbruiktIn,
   zetWeekpasAchterafIn,
   type WeekpasVenster,
   type WeekpasVensters,

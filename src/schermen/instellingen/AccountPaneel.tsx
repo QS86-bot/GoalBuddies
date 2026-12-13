@@ -193,7 +193,7 @@ function VerwijderBevestigen({
   return (
     <Card nested>
       <Subheading>{t('profiel.zeker_weten')}</Subheading>
-      <Body>{t('profiel.geen_backup')}</Body>
+      <Body>{t('profiel.backup_termijn')}</Body>
       <OrganisatieWaarschuwing />
       <Field
         label={t('profiel.typ_woord', { woord: WOORD })}
