@@ -23,7 +23,7 @@ import { laatOrganisatieAanmaken } from './organisatie-toelating';
  *    `teamdoel_afrondstand()` weer op niet-gevraagd, en kan er opnieuw worden aangevraagd en goedgekeurd.
  *
  * ⚠️ **Met de hand gebroken vóór hij geloofd werd** (📏 09-12-2026, telkens één mutatie in de lokale database met
- *    `create or replace`, daarna 0350 opnieuw afgespeeld):
+ *    `create or replace`, daarna 0351 opnieuw afgespeeld):
  *
  *    1. De toets `afronding_gevraagd_door <> v_uid` weg → "een teamgenoot trekt niet in" rood, en daarna de twee
  *       tests die op de dan ingetrokken aanvraag verder bouwen.
@@ -203,7 +203,7 @@ describe.runIf(rlsTestsConfigured)('een afrondaanvraag intrekken (QS8-884)', () 
     expect(await kaartVan(cleo)).toBe('afgerond');
   }, TEST_TIMEOUT);
 
-  it('een aanvrager die vertrekt, trekt niets meer in, en zijn aanvraag vervalt (QS8-888, 0351)', async () => {
+  it('een aanvrager die vertrekt, trekt niets meer in, en zijn aanvraag vervalt (QS8-888, 0352)', async () => {
     const td = await rpc(bert, 'maak_teamdoel', { p_group_id: team, p_titel: 'Na vertrek', p_streefdatum: datum(90) });
     const tweede = (td.data as { team_goal_id: string }).team_goal_id;
     const aandeel = ((await rpc(bert, 'neem_aandeel', { p_team_goal_id: tweede })).data as { goal_id: string }).goal_id;

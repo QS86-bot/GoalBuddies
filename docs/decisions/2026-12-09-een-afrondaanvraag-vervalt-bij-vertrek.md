@@ -1,6 +1,6 @@
 # Een afrondaanvraag vervalt bij vertrek, en één trigger vangt elke route
 
-**Datum:** 09-12-2026 · **Issue:** QS8-888 · **Migratie:** 0351 (voorlopig nummer; bouwt op 0349 en 0350)
+**Datum:** 09-12-2026 · **Issue:** QS8-888 · **Migratie:** 0352 (voorlopig nummer; bouwt op 0350 en 0351)
 
 ## Besluit van Quinten
 
@@ -51,10 +51,10 @@ De review gaf **AANDACHT**: geen Kritiek of RLS-gat, maar één Middel en vijf L
 - **M1, een deadlock die een vertrek liet omvallen. Opgelost.** Een vertrek neemt eerst `groups … for update`, en
   raakt daarna via de trigger het teamdoel. `keur_teamdoel_goed()` nam eerst het teamdoel, en daarna, bij de foreign
   key van `points_ledger` en `chat_messages`, de groep. Kwamen die twee tegelijk, dan brak Postgres er één af, en in
-  de proef van de reviewer was dat het vertrek. 0351 definieert `keur_teamdoel_goed()` daarom opnieuw, met het
+  de proef van de reviewer was dat het vertrek. 0352 definieert `keur_teamdoel_goed()` daarom opnieuw, met het
   lichaam van 0326 plus één regel: eerst `groups … for key share`, dan het teamdoel. Een test legt die volgorde vast
   met drie sessies, en is geijkt door 0326 terug te zetten.
-- **L1, aanvragen die al vóór 0351 bleven hangen. Opgelost:** een eenmalige, idempotente opruiming in dezelfde
+- **L1, aanvragen die al vóór 0352 bleven hangen. Opgelost:** een eenmalige, idempotente opruiming in dezelfde
   migratie.
 - **L2, een beheerder kan een aanvraag laten vervallen door de aanvrager uit te zetten.** Dat is geen afwijzing:
   elk ander lid kan meteen opnieuw aanvragen, en de uitzetting laat zelf een spoor na (`member_removed`). Het is een
@@ -62,7 +62,7 @@ De review gaf **AANDACHT**: geen Kritiek of RLS-gat, maar één Middel en vijf L
 - **L3, de kop beschreef `verlaat_groep()` verkeerd.** Die functie doet een `DELETE` en geen statuswijziging.
   Verbeterd.
 - **L4, een beheerder kan zijn eigen rij met een kale PATCH op `inactive` zetten, buiten `verlaat_groep()` om.** Dat
-  bestond al vóór 0351. De trigger vangt de afrondaanvraag langs die route wél op, maar andere opruiming (open
+  bestond al vóór 0352. De trigger vangt de afrondaanvraag langs die route wél op, maar andere opruiming (open
   verzoeken, gekoppelde doelen) slaat zo'n PATCH over. Dossierrij QS8-890.
 - **L5, er was geen test op de race. Opgelost** met de lockvolgordetest hierboven.
 
