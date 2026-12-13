@@ -9,6 +9,7 @@ import {
   type Pushomgeving,
   type Webabonnement,
 } from './webpush-registratie';
+import { ABONNEER_TERMIJN_MS, LEES_TERMIJN_MS, REGISTREER_TERMIJN_MS } from './termijn';
 
 /**
  * De vijf standen uit QS8-124, en vooral de volgorde ertussen. Een test die
@@ -319,10 +320,13 @@ describe('zetMeldingenAan — de volgorde binnen de klik (QS8-117)', () => {
  * ⚠️ IJking (06-12-2026): `standMetAbonnement()` geeft `stand` ongewijzigd terug →
  *    "valt terug op uit…" en "valt terug op uit als het niet te lezen is" rood.
  */
-describe('standMetAbonnement — QS8-117', () => {
+describe('standMetAbonnement — QS8-117 en QS8-857', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.useRealTimers();
   });
+
+  const OP_SERVER = () => Promise.resolve(true);
 
   function metAbonnement(abonnement: unknown) {
     vi.stubGlobal('navigator', {
@@ -332,24 +336,85 @@ describe('standMetAbonnement — QS8-117', () => {
     });
   }
 
-  it('laat aan staan als er een abonnement is', async () => {
+  it('laat aan staan als er een abonnement is en een rij op de server', async () => {
     metAbonnement({ endpoint: 'https://fcm.googleapis.com/x' });
-    expect(await standMetAbonnement('aan')).toBe('aan');
+    const opServer = vi.fn(OP_SERVER);
+    expect(await standMetAbonnement('aan', opServer)).toBe('aan');
+    // De server wordt gevraagd naar dít endpoint, niet naar iets anders.
+    expect(opServer).toHaveBeenCalledWith('https://fcm.googleapis.com/x');
   });
 
   it('valt terug op uit bij toestemming zonder abonnement', async () => {
     metAbonnement(null);
-    expect(await standMetAbonnement('aan')).toBe('uit');
+    expect(await standMetAbonnement('aan', OP_SERVER)).toBe('uit');
   });
 
   it('valt terug op uit als het niet te lezen is', async () => {
     vi.stubGlobal('navigator', { serviceWorker: { getRegistration: () => Promise.reject(new Error('stuk')) } });
-    expect(await standMetAbonnement('aan')).toBe('uit');
+    expect(await standMetAbonnement('aan', OP_SERVER)).toBe('uit');
   });
 
   it('laat elke andere stand ongemoeid', async () => {
     metAbonnement(null);
-    expect(await standMetAbonnement('geweigerd')).toBe('geweigerd');
-    expect(await standMetAbonnement('geen-sleutel')).toBe('geen-sleutel');
+    expect(await standMetAbonnement('geweigerd', OP_SERVER)).toBe('geweigerd');
+    expect(await standMetAbonnement('geen-sleutel', OP_SERVER)).toBe('geen-sleutel');
+  });
+
+  // QS8-857, punt 1: een abonnement zonder rij op de server krijgt nooit een melding.
+  it('valt terug op uit als het abonnement er is maar de rij op de server niet', async () => {
+    metAbonnement({ endpoint: 'https://fcm.googleapis.com/x' });
+    expect(await standMetAbonnement('aan', () => Promise.resolve(false))).toBe('uit');
+  });
+
+  it('valt terug op uit als de server niet te lezen is', async () => {
+    metAbonnement({ endpoint: 'https://fcm.googleapis.com/x' });
+    expect(await standMetAbonnement('aan', () => Promise.resolve(null))).toBe('uit');
+  });
+
+  // QS8-857, punt 3: een hangende `getRegistration()` is na de termijn `uit`, niet eeuwig open.
+  it('geeft uit na de termijn als getRegistration nooit antwoordt', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('navigator', { serviceWorker: { getRegistration: () => new Promise(() => undefined) } });
+    const stand = standMetAbonnement('aan', OP_SERVER);
+    await vi.advanceTimersByTimeAsync(LEES_TERMIJN_MS);
+    expect(await stand).toBe('uit');
   });
 });
+
+/**
+ * QS8-857, punt 3 — de knop draait niet eeuwig.
+ *
+ * ⚠️ IJking (06-12-2026): de `binnenTermijn()` rond `register()` weg → "zegt mislukt na de termijn als register
+ *    nooit antwoordt" rood (de test loopt dan op de termijn van vitest vast).
+ */
+describe('zetMeldingenAan — een termijn op register en subscribe (QS8-857)', () => {
+  const SLEUTEL = 'BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4';
+
+  function browser(registratie: Promise<unknown>) {
+    vi.stubGlobal('navigator', { serviceWorker: { register: () => registratie } });
+    vi.stubGlobal('window', { PushManager: {}, Notification: {} });
+    vi.stubGlobal('Notification', { permission: 'default', requestPermission: () => Promise.resolve('granted') });
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  it('zegt mislukt na de termijn als register nooit antwoordt', async () => {
+    vi.useFakeTimers();
+    browser(new Promise(() => undefined));
+    const uitkomst = zetMeldingenAan(SLEUTEL);
+    await vi.advanceTimersByTimeAsync(REGISTREER_TERMIJN_MS);
+    expect(await uitkomst).toEqual({ ok: false, reden: 'mislukt' });
+  });
+
+  it('zegt mislukt na de termijn als subscribe nooit antwoordt', async () => {
+    vi.useFakeTimers();
+    browser(Promise.resolve({ pushManager: { subscribe: () => new Promise(() => undefined) } }));
+    const uitkomst = zetMeldingenAan(SLEUTEL);
+    await vi.advanceTimersByTimeAsync(ABONNEER_TERMIJN_MS);
+    expect(await uitkomst).toEqual({ ok: false, reden: 'mislukt' });
+  });
+});
+

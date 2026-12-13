@@ -13,6 +13,7 @@ import {
   MIN_GESLAAGD_PER_24U,
   PG_CRON_JOBS,
   beoordeelHartslag,
+  ROTATIEHINT,
   haalHartslag,
   hartslagVerplicht,
   reservejobsUit,
@@ -72,10 +73,10 @@ describe('uurjobsUit', () => {
     //    bewaakt met dezelfde grens als `hoofdrun:stand` gebruikt. Haal je hem uit
     //    deze lijst, dan leest niemand zijn runlijst meer.
     //
-    // ⚠️ `rollover.yml` en `notificaties.yml` staan tot de uitrol van 0345 nog
-    //    elk uur (QS8-835): `pg_cron` draait op productie pas daarna. Stap 11 van
-    //    `docs/DEPLOY.md` §2.10 zet ze op */6; dan verhuizen ze naar `reservejobsUit`.
-    expect(uurjobsUit(echteWorkflows())).toEqual(['advisories.yml', 'notificaties.yml', 'rollover.yml']);
+    // ⚠️ `rollover.yml` en `notificaties.yml` staan sinds 11-12-2026 op */6 (stap 11
+    //    van `docs/DEPLOY.md` §2.10, QS8-835): ze zijn het reservenet achter `pg_cron`
+    //    en worden bewaakt door `reservejobsUit`, niet hier.
+    expect(uurjobsUit(echteWorkflows())).toEqual(['advisories.yml']);
   });
 
   // De naad: `koppelen.yml` is af, maar de Edge Function staat niet op productie
@@ -124,8 +125,10 @@ describe('uurjobsUit', () => {
 });
 
 describe('nachtjobsUit — QS8-810', () => {
-  it('vindt precies de browsertest in de echte map', () => {
-    expect(nachtjobsUit(echteWorkflows())).toEqual(['browsertest.yml']);
+  it('vindt precies de browsertest en de netproef in de echte map', () => {
+    // ⚠️ `netproef.yml` kwam erbij met QS8-893: een dagelijkse proef op productie,
+    //    die zo zonder eigen bewaker een hartslag krijgt.
+    expect(nachtjobsUit(echteWorkflows())).toEqual(['browsertest.yml', 'netproef.yml']);
   });
 
   it('laat een uurjob, een wekelijkse job en een uitgecommentarieerde cron met rust', () => {
@@ -158,14 +161,20 @@ describe('bewaakteJobsUit — elke job zijn eigen grens', () => {
     const advisories = jobs.find((j) => j.naam === 'advisories.yml');
     expect(advisories).toMatchObject({ drempelUur: GETOLEREERDE_VERTRAGING_UUR, alleenMain: false });
     expect(GETOLEREERDE_VERTRAGING_RESERVE_UUR).toBe(72);
-    expect(rollover).toMatchObject({ soort: 'uurjob', drempelUur: GETOLEREERDE_VERTRAGING_UUR, alleenMain: false });
-    // Het reservenet zelf, zoals het na stap 11 van §2.10 wordt:
+    // Sinds stap 11 van §2.10 (11-12-2026) is de rollover een reservejob:
+    expect(rollover).toMatchObject({
+      soort: 'reservejob',
+      drempelUur: GETOLEREERDE_VERTRAGING_RESERVE_UUR,
+      alleenMain: false,
+      verwacht7d: 28,
+    });
+    // En de vorm los aangeboden:
     const reserve = bewaakteJobsUit({ 'r.yml': "on:\n  schedule:\n    - cron: '0 */6 * * *'\n" });
     expect(reserve).toEqual([
       expect.objectContaining({ naam: 'r.yml', soort: 'reservejob', drempelUur: 72, alleenMain: false, verwacht7d: 28 }),
     ]);
     expect(jobs.map((j) => j.naam).sort()).toEqual(
-      ['advisories.yml', 'browsertest.yml', 'notificaties.yml', 'rollover.yml'],
+      ['advisories.yml', 'browsertest.yml', 'netproef.yml', 'notificaties.yml', 'rollover.yml'],
     );
   });
 });
@@ -393,8 +402,9 @@ describe('hoofd — de uitslag voor de echte workflows', () => {
   it('is groen als elke uurjob recent gelopen heeft', async () => {
     const code = await meetHoofd(echteWorkflows, vers, NU);
     expect(code).toBe(0);
-    expect(uit.join('\n')).toContain('4 geplande job(s) hebben binnen hun grens');
+    expect(uit.join('\n')).toContain('5 geplande job(s) hebben binnen hun grens');
     expect(uit.join('\n')).toContain('browsertest.yml (72 u)');
+    expect(uit.join('\n')).toContain('netproef.yml (72 u)');
     expect(fout).toEqual([]);
   });
 
@@ -565,11 +575,11 @@ describe('de bewaker zelf', () => {
 });
 
 describe('reservejobsUit — QS8-835', () => {
-  it('vindt vandaag niets in de echte map: tot de uitrol van 0345 draaien de jobs elk uur', () => {
+  it('vindt in de echte map precies het reservenet: rollover en notificaties op */6 sinds stap 11', () => {
     const alle = echteWorkflows();
-    expect(reservejobsUit(alle)).toEqual([]);
-    expect(alle['rollover.yml']).toMatch(/^\s*- cron: '0 \* \* \* \*'$/m);
-    expect(alle['notificaties.yml']).toMatch(/^\s*- cron: '30 \* \* \* \*'$/m);
+    expect(reservejobsUit(alle)).toEqual(['notificaties.yml', 'rollover.yml']);
+    expect(alle['rollover.yml']).toMatch(/^\s*- cron: '0 \*\/6 \* \* \*'$/m);
+    expect(alle['notificaties.yml']).toMatch(/^\s*- cron: '30 \*\/6 \* \* \*'$/m);
   });
 
   it('vindt een workflow die elke zes uur draait, zoals het reservenet na stap 11', () => {
@@ -767,6 +777,21 @@ describe('de naad tussen het register en migratie 0345', () => {
     expect([...new Set(gepland)].sort()).toEqual([...PG_CRON_JOBS].sort());
   });
 
+  // ⚠️⚠️ QS8-846 (0349): het uurvenster leeft in het lichaam van `neem_uurjob_slot()`.
+  //    Een latere migratie die dat lichaam opnieuw schrijft vanaf de stand van 0345
+  //    (📏 de koppelen-PR #864 deed dat), zet het venster stil terug: elk uur draait
+  //    dan weer na de huur een tweede volledige run. `registerdrift:controle` ziet dat
+  //    niet (📏 gemeten 06-12-2026: hij meldde alleen de hartslag). Daarom hier:
+  //    de laatste definitie moet het venster nemen en toetsen.
+  it('houdt het uurvenster in de laatste definitie van neem_uurjob_slot (QS8-846)', () => {
+    const lichamen = [...sql.matchAll(/create or replace function public\.neem_uurjob_slot\(p_job text\)[\s\S]*?\n\$\$;/g)].map((m) => m[0]);
+    const laatste = lichamen.at(-1) ?? '';
+    expect(lichamen.length).toBeGreaterThan(1);
+    expect(laatste).toMatch(/venster_lopend\s*=\s*excluded\.venster_lopend/);
+    expect(laatste).toMatch(/s\.venster_af is null or s\.venster_af < v_venster/);
+    expect(laatste).toMatch(/date_trunc\('hour', now\(\), 'UTC'\)/);
+  });
+
   it('kent in de CHECK precies dezelfde jobs', () => {
     const check = /uurjob_aanroepen_job_bekend check \(job in \(([^)]*)\)\)/.exec(sql)?.[1] ?? '';
     const jobs = [...check.matchAll(/'([a-z]+)'/g)].map((m) => m[1]).sort();
@@ -786,5 +811,36 @@ describe('de naad tussen het register en migratie 0345', () => {
     const alle = echteWorkflows();
     const gepland = new Set([...uurjobsUit(alle), ...reservejobsUit(alle)]);
     for (const j of PG_CRON_JOBS) expect(gepland.has(`${j}.yml`), `${j}.yml`).toBe(true);
+  });
+});
+
+/**
+ * QS8-855 — na een rotatie van het JWT-geheim stuurt `pg_cron` een verlopen `uurjobs_anon_key` mee en krijgt het
+ * een 401. De hartslag ziet geen statuscode, alleen mislukt; de rode regel noemt dan de rotatie als eerste verdachte.
+ *
+ * IJKING (06-12-2026): `teOud && r.mislukt > 0` vervangen door `false` → precies "noemt de rotatie bij mislukte
+ * aanroepen zonder recente geslaagde" valt om. Vervangen door `teOud` → precies "noemt de rotatie niet als er niets
+ * mislukt is" valt om. Vervangen door `r.mislukt > 0` → precies "noemt de rotatie niet als de laatste geslaagde run
+ * vers is" valt om.
+ */
+describe('beoordeelHartslag — de rotatiehint, QS8-855', () => {
+  it('noemt de rotatie bij mislukte aanroepen zonder recente geslaagde', () => {
+    const h = beoordeelHartslag([hartslagRij('notificaties', 24, 0.5), hartslagRij('rollover', 20, 4, { mislukt: 4 })], NU);
+    expect(h.rood).toBe(true);
+    expect(h.regels.filter((r) => r === ROTATIEHINT)).toHaveLength(1);
+    expect(h.regels.indexOf(ROTATIEHINT)).toBe(h.regels.findIndex((r) => r.startsWith('✗ pg_cron/rollover')) + 1);
+  });
+
+  it('noemt de rotatie niet als er niets mislukt is', () => {
+    const h = beoordeelHartslag([hartslagRij('notificaties', 24, 0.5), hartslagRij('rollover', 22, 4)], NU);
+    expect(h.rood).toBe(true);
+    expect(h.regels).not.toContain(ROTATIEHINT);
+  });
+
+  it('noemt de rotatie niet als de laatste geslaagde run vers is, ook bij te weinig runs', () => {
+    // Een verse geslaagde run bewijst dat de sleutel werkt: dan is de rotatie niet de verdachte.
+    const h = beoordeelHartslag([hartslagRij('notificaties', 24, 0.5), hartslagRij('rollover', 15, 0.5, { mislukt: 5 })], NU);
+    expect(h.rood).toBe(true);
+    expect(h.regels).not.toContain(ROTATIEHINT);
   });
 });

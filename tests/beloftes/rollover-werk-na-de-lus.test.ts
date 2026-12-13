@@ -281,6 +281,25 @@ describe('de rollover op de naad tussen de profielenlus en het werk erna', () =>
   });
 });
 
+// ⚠️ QS8-846 (0349): het slot van 0345 was een huur van 300 s. Een volledige run
+//    sluit nu zijn UTC-uur, en een afgekapte run laat het open voor een herkansing.
+//    Zonder de aanroep na het werk blijft een tweede run in hetzelfde uur mogelijk.
+describe('het uurvenster van QS8-846: alleen een volledige run sluit zijn uur', () => {
+  it('sluit het venster na het werk na de lus, als laatste stap', async () => {
+    const { body } = await draai(390);
+    expect(body.volledig).toBe(true);
+    expect(db.rpcs.filter((r) => r === 'sluit_uurjob_venster')).toHaveLength(1);
+    expect(db.rpcs.at(-1)).toBe('sluit_uurjob_venster');
+    for (const stap of NA_DE_LUS) expect(db.rpcs.indexOf(stap)).toBeLessThan(db.rpcs.indexOf('sluit_uurjob_venster'));
+  });
+
+  it('laat het venster open na een afgekapte run', async () => {
+    const { body } = await draai(450);
+    expect(body.volledig).toBe(false);
+    expect(db.rpcs).not.toContain('sluit_uurjob_venster');
+  });
+});
+
 describe('het slot van QS8-835: een tweede run tegelijk doet niets', () => {
   it('antwoordt ok zonder één profiel of één stap na de lus te raken als het slot bezet is', async () => {
     slotVrij = false;
