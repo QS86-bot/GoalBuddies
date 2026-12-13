@@ -80,15 +80,17 @@ const UUR = 3_600_000;
  * Workflows die een uurjob zijn of worden, maar bewust niet op de planning staan.
  * De reden staat hier én in het bestand zelf.
  *
- * ⚠️ `koppelen.yml` (QS8-233): de Edge Function `koppelen` staat niet op productie
- *    en wordt pas gedeployd ná de meldingstest van QS8-634 (besluit van Quinten,
- *    17-11-2026, QS8-641). Elk uur aanroepen is elk uur een rode run. Zet je hem
- *    aan, haal hem dan hier weg: `uurjobsUit()` vindt hem dan vanzelf.
+ * ⚠️ **Vandaag leeg, en dat is de stand en geen vergeten opruiming.** Tot QS8-790
+ *    stond hier `koppelen.yml`: de Edge Function `koppelen` stond niet op
+ *    productie en werd pas gedeployd ná de meldingstest van QS8-634 (besluit van
+ *    Quinten, 17-11-2026, QS8-641). Sinds QS8-790 staat hij gedeployd en gepland;
+ *    sinds QS8-839 roept `pg_cron` hem elk uur aan en vindt `reservejobsUit()`
+ *    `koppelen.yml` als reservenet (elke zes uur). Zet je een uurjob bewust uit, zet hem dan hier
+ *    terug mét reden — en met "planning staat UIT" in het workflowbestand zelf.
+ *
+ * @type {Record<string, string>}
  */
-export const BEWUST_NIET_GEPLAND = {
-  'koppelen.yml':
-    'de Edge Function koppelen staat niet op productie; pas aan na de meldingstest van QS8-634',
-};
+export const BEWUST_NIET_GEPLAND = {};
 
 /**
  * De uurjobs in een map: elke workflow met een `cron:`-regel die elk uur vuurt
@@ -151,7 +153,8 @@ export function nachtjobsUit(bestanden) {
  * Hoe oud de laatste geslaagde run van een reservejob mag zijn — QS8-835.
  *
  * ⚠️ **Een reservejob is de GitHub-planning die sinds QS8-835 achter `pg_cron`
- *    staat**: `rollover.yml` en `notificaties.yml` vragen elke zes uur een run.
+ *    staat**: `rollover.yml`, `notificaties.yml` en sinds QS8-839 `koppelen.yml` vragen elke
+ *    zes uur een run.
  *    📏 Bij het ritme dat GitHub deze repo geeft (~1 op 8, gemeten 06-12-2026) is
  *    dat gemiddeld één run per twee dagen. Drie dagen is de grens waarop het
  *    reservenet zelf als weg geldt; de echte hartslag is die van `pg_cron`
@@ -184,8 +187,12 @@ export function reservejobsUit(bestanden) {
  *    `cron.schedule('uurjob-<naam>', …)` en in de CHECK `uurjob_aanroepen_job_bekend`
  *    van de migratie. Komt er een job bij in de database en niet hier, dan wordt
  *    hij niet geteld; `tests/scripts/uurjobs-controle.test.ts` legt ze naast elkaar.
+ *
+ * ⚠️ `koppelen` staat erin sinds QS8-839 (migratie 0351), op :45 en met een
+ *    minimumpauze van 50 minuten in het slot. Een overgeslagen run (`te_vroeg`)
+ *    antwoordt `ok: true` en telt hier als geslaagd: de pas die al liep deed het werk.
  */
-export const PG_CRON_JOBS = ['notificaties', 'rollover'];
+export const PG_CRON_JOBS = ['koppelen', 'notificaties', 'rollover'];
 
 /**
  * Hoeveel geslaagde runs een `pg_cron`-job in 24 uur minstens moet hebben.
@@ -217,6 +224,25 @@ export const MAX_LEEFTIJD_PG_CRON_UUR = 3;
  *    nul, en is deze grens niet gemeten.
  */
 export const MAX_HERKANSINGEN_PER_24U = 3;
+
+/**
+ * `pg_cron`-jobs die bewust géén herkansing krijgen — QS8-839, migratie 0351.
+ *
+ * ⚠️ **Een register met een reden per rij, en de naad staat onder test.** De regel
+ *    van QS8-847 is dat elke job een kwartier na zijn hoofdrun een herkansing heeft
+ *    (`herkans_uurjob()`). Een job hier staat níet in de lijst van `herkans_uurjob()`
+ *    en heeft geen `uurjob-<naam>-herkansing`; `tests/scripts/uurjobs-controle.test.ts`
+ *    legt dat naast de migraties. Leeg maken mag; een rij erbij vraagt een reden die
+ *    zegt waarom een gemist uur voor die job vanzelf wordt ingehaald.
+ *
+ * @type {Record<string, string>}
+ */
+export const ZONDER_HERKANSING = {
+  koppelen:
+    'de huur van 50 minuten maakt een herkansing een kwartier later een no-op, en de ' +
+    'wachtrij haalt een gemist uur vanzelf in: vorm_buddygroepen() leest wat er wacht, ' +
+    'niet wat er in dit uur bijkwam (beslisdocument QS8-839, §3)',
+};
 
 /**
  * De eerste verdachte als `pg_cron` wél aanroept maar niets meer slaagt — QS8-855.

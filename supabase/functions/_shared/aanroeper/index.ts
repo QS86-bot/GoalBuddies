@@ -201,3 +201,31 @@ export async function metTermijn(antwoord: PromiseLike<SlotAntwoord>, ms = SLOT_
 
 /** Het antwoord van een run die het slot niet kon nemen omdat de RPC faalde. */
 export const SLOT_FOUT_STATUS = 503;
+
+export type Pauzebesluit =
+  | { readonly draai: true }
+  | { readonly draai: false; readonly status: 200; readonly overgeslagen: 'te_vroeg' }
+  | { readonly draai: false; readonly status: typeof SLOT_FOUT_STATUS; readonly code: 'slot_onbekend' };
+
+/**
+ * Het slot van een job waarvan de huur ook een minimumpauze is — QS8-839, `koppelen`.
+ *
+ * ⚠️⚠️ **Strenger dan `slotUit()` voor de cron-weg, op één plek.** Voor rollover en
+ *    notificaties betekent `zonder_slot` (de RPC bestaat niet, `PGRST202`): draaien
+ *    zoals vóór QS8-835. Bij `koppelen` is het slot ook de rem op de frequentie
+ *    (0351, 50 minuten), en die rem bestaat juist voor wie alleen het cron-geheim
+ *    heeft: die mag de groepen niet naar drie duwen door de pas vaak te starten
+ *    (`vorm_buddygroepen()` vormt bij drie). Een cron-aanroep zonder slot draait
+ *    daarom niet. Een service-role-aanroep kan toch al alles; die draait door, zoals
+ *    bij de andere jobs.
+ *
+ * Een `fout` is voor iedereen dicht, zoals `slotUit()` zegt (QS8-842). Een bezet
+ * slot heet hier `te_vroeg`: binnen 50 minuten na de vorige start, of in een uur
+ * dat al volledig gedraaid heeft.
+ */
+export function pauzebesluit(aanroeper: Aanroeper, slot: Slot): Pauzebesluit {
+  if (slot === 'vrij') return { draai: true };
+  if (slot === 'bezet') return { draai: false, status: 200, overgeslagen: 'te_vroeg' };
+  if (slot === 'zonder_slot' && aanroeper === 'service_role') return { draai: true };
+  return { draai: false, status: SLOT_FOUT_STATUS, code: 'slot_onbekend' };
+}

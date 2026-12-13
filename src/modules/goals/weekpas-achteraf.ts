@@ -3,6 +3,8 @@ import { t } from '../../shared/i18n';
 import { reportError } from '../../lib/observability';
 import { supabase } from '../../lib/supabase';
 
+import { achterafDb } from './weekpas-achteraf.tijdelijk';
+
 /**
  * De weekpas achteraf inzetten — QS8-827 (scherm), migratie 0346 (QS8-756, database).
  *
@@ -67,6 +69,47 @@ export async function fetchWeekpasVensters(): Promise<WeekpasVensters> {
     if (!kaart.has(rij.goal_id)) {
       kaart.set(rij.goal_id, { cycleStart: rij.cycle_start_date, tot: rij.venster_tot });
     }
+  }
+  return kaart;
+}
+
+/** Een gemiste week die nog als adempauze achteraf kan (QS8-874). */
+export interface AdempauzeRoute {
+  /** `cycle_start_date` van de laatst gesloten week. */
+  readonly cycleStart: string;
+  /**
+   * Geeft de adempauze een weekpas terug? Alleen als er op die week een is verbruikt, hij nog niet terug is, en de
+   * voorraad niet al vol is: dezelfde toetsen als `plan_adempauze()` (0356). Een volle voorraad zegt hier `false`.
+   */
+  readonly pasTerug: boolean;
+}
+
+/** De routes per doel-id. Hoogstens één per doel: alleen de laatst gesloten week kan nog (0330). */
+export type AdempauzeRoutes = ReadonlyMap<string, AdempauzeRoute>;
+
+/**
+ * De gemiste weken die Vandaag nog als adempauze achteraf mag aanbieden — QS8-874, `open_adempauzeroutes()` (0357).
+ *
+ * ⚠️ **De database beslist welke routes er zijn**, ook buiten het weekpasvenster en zonder voorraad: alleen eigen doelen,
+ *    alleen de laatst gesloten week, geen overlap met een pauze, geen weekbelofte, en alleen zolang de reeks nog niet
+ *    gevallen is (een verbruikte pas of een open venster). De keuze staat in de kop van 0357.
+ *
+ * ⚠️ **Faalt stil en geeft een lege Map**, net als `fetchWeekpasVensters()`: een route is een aanbod, geen voorwaarde
+ *    om Vandaag te zien. Vóór de uitrol van 0357 bestaat de functie niet, en dan is "geen route" precies goed.
+ *
+ * ⚠️ **Privé.** Een route verraadt een gemiste week (domeinregel 7); niets hieruit hoort op een groepsscherm.
+ */
+export async function fetchAdempauzeRoutes(): Promise<AdempauzeRoutes> {
+  const { data, error } = await achterafDb().rpc('open_adempauzeroutes');
+
+  if (error) {
+    reportError(error, 'adempauze.routes', { sqlstate: error.code });
+    return new Map();
+  }
+
+  const kaart = new Map<string, AdempauzeRoute>();
+  for (const rij of data ?? []) {
+    kaart.set(rij.goal_id, { cycleStart: rij.cycle_start_date, pasTerug: rij.pas_terug });
   }
   return kaart;
 }
@@ -144,34 +187,4 @@ export async function zetWeekpasAchterafIn(goalId: string, cycleStart: string): 
     //    stuurde de gebruiker naar Doelen om zelf een datum te typen.
     adempauzeKan: reden === 'geen_weekpas',
   };
-}
-
-/**
- * Is er op dit doel een weekpas verbruikt voor een week in `[van, tot]` (beide een `cycle_start_date`)? — QS8-848.
- *
- * ⚠️ **Alleen om te waarschuwen, nooit om te beslissen.** Een adempauze op een week met een verbruikte pas geeft die
- *    pas niet terug (`plan_adempauze()`, 0330, kijkt niet naar `week_pass_events`). Het adempauzeformulier zegt dat
- *    vóórdat je drukt. Wat er gebeurt, beslist de database; dit stuurt alleen een zin.
- *
- * ⚠️ **Eigen rijen, via RLS.** `week_pass_events_select` (0122) laat alleen `user_id = auth.uid()` door, en de tabel is
- *    voor geen client schrijfbaar (0101). Er gaat niets naar een groep.
- *
- * ⚠️ **Faalt stil op `false`.** Een storing hier hoort het formulier niet mee te slepen; het verschil is één zin. De
- *    fout gaat naar `reportError`.
- */
-export async function weekpasVerbruiktIn(goalId: string, van: string, tot: string): Promise<boolean> {
-  const { data, error } = await supabase()
-    .from('week_pass_events')
-    .select('id')
-    .eq('goal_id', goalId)
-    .eq('event', 'spent')
-    .gte('cycle_start_date', van)
-    .lte('cycle_start_date', tot)
-    .limit(1);
-
-  if (error) {
-    reportError(error, 'weekpas.verbruikt_in', { sqlstate: error.code });
-    return false;
-  }
-  return (data ?? []).length > 0;
 }
