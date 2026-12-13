@@ -142,7 +142,7 @@ export const GEEN_AANROEPER_STUURT_NULL = {
   'mijn_klassementen.p_na_at': {
     bestand: 'src/modules/buddies/klassement.ts',
     reden:
-      'Cursor van QS8-869 (0349): beide helften of geen van beide, en zonder cursor gaan ze er hélemaal af — ' +
+      'Cursor van QS8-869 (0358): beide helften of geen van beide, en zonder cursor gaan ze er hélemaal af — ' +
       '`...(cursor === null ? {} : { p_na_at: cursor.naAt, p_na_id: cursor.naId })`.',
   },
   'mijn_klassementen.p_na_id': {

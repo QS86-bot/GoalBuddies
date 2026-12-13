@@ -243,7 +243,7 @@ describe('het echte register', () => {
 
     // 📏 Gemeten op 24-09-2026 tegen een lokaal schema op `0298`: 24 argumenten
     //    met `DEFAULT NULL`, waarvan 8 gecorrigeerd en 16 met een reden.
-    // 📏 09-12-2026 (QS8-869, lokaal schema op `0349`): 26 argumenten, 18 met een reden — de cursor van
+    // 📏 09-12-2026 (QS8-869, lokaal schema op `0358`): 26 argumenten, 18 met een reden — de cursor van
     //    `mijn_klassementen` (`p_na_at`, `p_na_id`) kwam erbij.
     expect(rijen).toHaveLength(18);
 

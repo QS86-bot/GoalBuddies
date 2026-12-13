@@ -7,7 +7,7 @@ vi.mock('../../lib/supabase', () => ({ supabase: () => ({ rpc }) }));
 vi.mock('../../lib/observability', () => ({ reportError: vi.fn() }));
 
 /**
- * De aanroep van `mijn_klassementen()` — QS8-666 (A57b), 3c-ui; sinds QS8-869 (0349) met een cursor op een waarde. De RPC is een fixture.
+ * De aanroep van `mijn_klassementen()` — QS8-666 (A57b), 3c-ui; sinds QS8-869 (0358) met een cursor op een waarde. De RPC is een fixture.
  *
  * ⚠️ **De cursor is de groep en de eigen `joined_at` van de laatste kaart, letterlijk zoals PostgREST hem gaf.** Een volle bladzijde
  *    heeft een volgende, een niet-volle niet. Nul rijen is een lege bladzijde, geen fout. Dat er op de database niets overgeslagen

@@ -130,7 +130,7 @@ export const KLASSEMENTEN_GROEPEN_PER_PAGINA = 10;
  *    bent komen niet voor omdat `mijn_klassementen()` ze niet geeft. Nul rijen is dus een lege bladzijde en geen fout, en "geen groepen" is niet te
  *    onderscheiden van "geen klassementen" (dat onderscheid zou uitlezen of een groep een klassement heeft).
  *
- * ⚠️ **De cursor is een waarde: de groep en de eigen `joined_at` van de laatste kaart** (QS8-869, 0349). Een groep die tussen twee
+ * ⚠️ **De cursor is een waarde: de groep en de eigen `joined_at` van de laatste kaart** (QS8-869, 0358). Een groep die tussen twee
  *    bladzijden verdwijnt (je verlaat hem, of een beheerder zet het klassement uit) verschuift niets; met de offset van 0338 sloeg de
  *    volgende bladzijde er dan stil één over. Een groep waar je lid van wordt, komt achteraan.
  *

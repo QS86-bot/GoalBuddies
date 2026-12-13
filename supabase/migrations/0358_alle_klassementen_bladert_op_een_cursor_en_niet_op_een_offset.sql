@@ -1,4 +1,4 @@
--- 0349_alle_klassementen_bladert_op_een_cursor_en_niet_op_een_offset.sql — QS8-869: "Alle klassementen" bladert op (joined_at, group_id) en niet op een offset
+-- 0358_alle_klassementen_bladert_op_een_cursor_en_niet_op_een_offset.sql — QS8-869: "Alle klassementen" bladert op (joined_at, group_id) en niet op een offset
 --
 -- ROLLBACK-PAD:
 --   drop function if exists public.mijn_klassementen(integer, timestamptz, uuid);

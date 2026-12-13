@@ -1,6 +1,6 @@
 # Alle klassementen bladert op een cursor, en de cursor is je eigen lidmaatschapsdatum
 
-**Datum:** 09-12-2026 · **Issue:** QS8-869 · **Migratie:** 0349 (voorlopig nummer, hernummeren bij het landen)
+**Datum:** 09-12-2026 · **Issue:** QS8-869 · **Migratie:** 0358 (hernummerd van 0349 op 13-12-2026)
 
 ## Wat er mis was
 
@@ -50,5 +50,5 @@ Een ledendatum (`lm.joined_at`) of een datum uit `points_ledger` in de uitvoer m
 ## De client
 
 De cursor is tekst (`<group_id>|<cursor_at>`) en gaat nooit door een `Date`: Postgres heeft microseconden en `Date` milliseconden.
-Een onleesbare cursor begint vooraan (herhalen, nooit overslaan). Tot de uitrol van 0349 loopt de aanroep via de typebrug
+Een onleesbare cursor begint vooraan (herhalen, nooit overslaan). Tot de uitrol van 0358 loopt de aanroep via de typebrug
 `src/modules/buddies/klassementen.tijdelijk.ts`, onder de wekker van `tests/beloftes/typebrug-register.ts`.

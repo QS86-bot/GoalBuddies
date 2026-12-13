@@ -111,7 +111,7 @@ describe('mijn_klassementen() en groep_klassement() delen één poort en één v
 
   /**
    * ⚠️ **QS8-869: bladeren op een waarde en niet op een plek.** Met `offset` sloeg de volgende bladzijde een groep over zodra de kijker
-   *    tussendoor een groep verliet (gemeten in de kop van 0349). De cursor is `(joined_at, group_id)`, met dezelfde volgorde als de
+   *    tussendoor een groep verliet (gemeten in de kop van 0358). De cursor is `(joined_at, group_id)`, met dezelfde volgorde als de
    *    `order by`. IJKING (met de hand, 09-12-2026): `offset` terugzetten of de cursorvergelijking weghalen -> deze toets valt om.
    */
   it('mijn_klassementen: bladert op een cursor in de volgorde van de order by, nooit met een offset', () => {

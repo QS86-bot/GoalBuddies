@@ -168,7 +168,7 @@ export function groepeerKlassementen(rijen: readonly KlassementenRij[], mijnId: 
  *
  * ⚠️ **Dit moet vóór het groeperen**, want `groepeerKlassementen()` groepeert alle rijen in één keer op groep.
  *
- * ⚠️ **Met de cursor van QS8-869 (0349) komt een groep in de normale gang niet op twee bladzijden**: de RPC geeft alleen groepen ná
+ * ⚠️ **Met de cursor van QS8-869 (0358) komt een groep in de normale gang niet op twee bladzijden**: de RPC geeft alleen groepen ná
  *    `(joined_at, group_id)` van de laatste, en wie ergens lid wordt, komt achteraan. Deze stap is de vangrail voor wat overblijft: een
  *    onleesbare cursor begint vooraan (`leesKlassementenCursor()`), en dan wordt dat geen kaart met dubbele regels. De andere richting,
  *    een overgeslagen groep, vangt hij niet op; die sluit de cursor uit en niet deze functie.

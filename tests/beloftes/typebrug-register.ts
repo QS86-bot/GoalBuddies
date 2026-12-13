@@ -73,7 +73,7 @@ export const BRUGGEN: readonly Brug[] = [
   {
     pad: 'src/modules/buddies/klassementen.tijdelijk.ts',
     sleutel: 'cursor_at',
-    reden: 'migratie 0349 (QS8-869) staat nog niet op productie; na de uitrol `npm run types:db` en de brug weg',
+    reden: 'migratie 0358 (QS8-869) staat nog niet op productie; na de uitrol `npm run types:db` en de brug weg',
   },
 ];
 

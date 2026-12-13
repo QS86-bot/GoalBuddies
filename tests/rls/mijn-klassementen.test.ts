@@ -20,7 +20,7 @@ import { adminDb, anonDb, createTestUser, registreerGroep, removeTestUsers, rlsT
 
 const SETUP_TIMEOUT = 240_000;
 const TEST_TIMEOUT = 60_000;
-// ⚠️ Sinds QS8-869 (0349) met `cursor_at`: de eigen `joined_at` van de kijker, de sleutel van de cursor. Zie AC6b.
+// ⚠️ Sinds QS8-869 (0358) met `cursor_at`: de eigen `joined_at` van de kijker, de sleutel van de cursor. Zie AC6b.
 const SLEUTELS = ['cursor_at', 'display_name', 'group_id', 'group_name', 'positie', 'punten', 'total_groups', 'total_members', 'user_id'];
 
 interface Rij {

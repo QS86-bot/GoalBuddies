@@ -5,10 +5,10 @@ import { klassementenCursor, leesKlassementenCursor, naarKlassementenRij, type K
 import { adminDb, createTestUser, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 
 /**
- * "Alle klassementen" bladert op een waarde: wie tussen twee bladzijden een groep kwijtraakt, mist er geen — QS8-869 (0349).
+ * "Alle klassementen" bladert op een waarde: wie tussen twee bladzijden een groep kwijtraakt, mist er geen — QS8-869 (0358).
  *
  * ⚠️ **De belofte is een eigenschap van de naad tussen twee bladzijden**, niet van één aanroep: elke bladzijde apart was onder de
- *    offset van 0338 ook correct. 📏 Gemeten op 0338 (09-12-2026, kop van 0349): vijf groepen, twee per bladzijde, de kijker verlaat
+ *    offset van 0338 ook correct. 📏 Gemeten op 0338 (09-12-2026, kop van 0358): vijf groepen, twee per bladzijde, de kijker verlaat
  *    een groep van bladzijde één, en bladzijde twee begon bij de vierde groep; de derde werd stil overgeslagen.
  *
  * ⚠️ **De cursor gaat hier door dezelfde twee functies als in de app** (`naarKlassementenRij`, `klassementenCursor`,
@@ -19,11 +19,11 @@ import { adminDb, createTestUser, registreerGroep, removeTestUsers, rlsTestsConf
  * Wat er tussen twee bladzijden gebeurt, in vier varianten: de kijker verlaat een groep, een beheerder zet het klassement uit, de kijker
  * wordt ergens lid, en er gebeurt niets.
  *
- * IJKING (met de hand, 09-12-2026, op de lokale stack met `create or replace` van de gemuteerde 0349): de cursorvergelijking weghalen
+ * IJKING (met de hand, 09-12-2026, op de lokale stack met `create or replace` van de gemuteerde 0358): de cursorvergelijking weghalen
  * -> vijf van de zes vallen om (bladzijde twee herhaalt bladzijde één); de vergelijking vervangen door een vaste `offset 2` (de vorm van
  * 0338 voor bladzijde twee) -> dezelfde vijf, waaronder 'verlaten' en 'klassement uit'; `total_groups` ná de cursor tellen
  * (`count(*) over ()` in `mijn`) -> 'het totaal' valt om; in `klassementenCursor` de tijd door `new Date(...).toISOString()` halen
- * -> vier vallen om, waaronder 'dezelfde milliseconde'. Daarnaast het oorspronkelijke gebrek op 0338 zelf: zie de kop van 0349.
+ * -> vier vallen om, waaronder 'dezelfde milliseconde'. Daarnaast het oorspronkelijke gebrek op 0338 zelf: zie de kop van 0358.
  */
 const SETUP_TIMEOUT = 240_000;
 const TEST_TIMEOUT = 60_000;
