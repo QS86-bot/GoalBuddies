@@ -1,6 +1,6 @@
 # Een gedeeltelijke index dekt een foreign key alleen met `kolom IS NOT NULL` — QS8-868
 
-**Datum:** 08-12-2026 · **Migratie:** 0351 · **Gevonden in:** de audit van week 49
+**Datum:** 08-12-2026 · **Migratie:** 0362 · **Gevonden in:** de audit van week 49
 
 ## 1. Wat er gemeten is
 
