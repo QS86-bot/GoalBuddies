@@ -750,7 +750,7 @@ export const en: Record<Sleutel, string> = {
   'profiel.verwijder_uitleg': 'Your goals, weeks, Daily Moves, points and memberships disappear. What stays are the approvals you gave your buddies and your messages in the group chat, without your name on them. Those are theirs. We also keep what the Goal Coach cost, without you, your goal or your text, so we can keep counting our costs.',
   'profiel.verwijder_knop': 'I want to delete my account',
   'profiel.zeker_weten': 'Are you sure?',
-  'profiel.geen_backup': 'This cannot be undone. There is no backup and no recovery period.',
+  'profiel.backup_termijn': 'Your data disappears from the app immediately. A copy in our backup is deleted after 30 days.',
   'profiel.typ_woord': 'Type {woord} to confirm',
   'profiel.definitief': 'Delete permanently',
   'profiel.toch_niet': 'Never mind',
@@ -886,6 +886,7 @@ export const en: Record<Sleutel, string> = {
   'weekpas.achteraf_na_nul': 'You will have no week pass left afterwards.',
   'weekpas.achteraf_na_over': 'You will have {wat} left.',
   'weekpas.achteraf_groep_ziet_niets': 'Your group will not see any of this.',
+  'weekpas.achteraf_adempauze_eerst': 'If you would rather take a breather, do that first.',
   'weekpas.achteraf_bevestig_knop': 'Use it',
   'weekpas.achteraf_mislukt': 'The week pass was not used. Please try again in a moment.',
   'weekpas.achteraf_niet_ingelogd': 'You are not signed in. Sign in again and try once more.',
@@ -1996,6 +1997,7 @@ export const en: Record<Sleutel, string> = {
   'adempauze.vanaf_hint': 'As yyyy-mm-dd. Afterwards, only the past week works.',
   'adempauze.tot': 'Up to and including',
   'adempauze.tot_hint': 'Leaving this empty means one week.',
+  'adempauze.weekpas_komt_niet_terug': 'The week pass for that week will not come back.',
   'adempauze.wordt_een_week': 'This becomes the week of {van}.',
   'adempauze.wordt_meer_weken':
     'This becomes {weken} weeks: from {van} up to and including the week of {tot}.',
@@ -2395,8 +2397,11 @@ export const en: Record<Sleutel, string> = {
   'klassementen.jij': 'you',
   'klassementen.rij_label_jij': 'Place {positie}: {naam} (you), {punten}',
   'klassementen.alle_leden': 'All {n} members',
-  'klassementen.leeg_titel': 'No leaderboards yet',
-  'klassementen.leeg_tekst': 'Once one of your groups has a leaderboard, it shows up here.',
+  // ⚠️ QS8-851: the empty state promises nothing. A team group and an automatically formed group never get a leaderboard (CHECKs
+  //    `groups_team_geen_klassement` and `groups_automatisch_geen_klassement`); for the rest it says who turns it on and where.
+  'klassementen.leeg_titel': 'No leaderboards to show',
+  'klassementen.leeg_tekst':
+    'An admin of a group can turn the leaderboard on from that group’s page. A group that belongs to an organisation or was put together automatically never has a leaderboard.',
   'klassementen.naar_groepen': 'Go to your groups',
   'klassementen.laden_mislukt': 'The leaderboards could not be loaded.',
   'klassementen.meer_groepen': 'Load more groups',
@@ -2638,7 +2643,9 @@ export const en: Record<Sleutel, string> = {
   'buddyzoek.wachtend': 'We are looking for buddies for you.',
   'buddyzoek.nog_nodig_een': 'One more person is needed.',
   'buddyzoek.nog_nodig_meer': '{aantal} more people are needed.',
-  'buddyzoek.nog_nodig_genoeg': 'There are enough people. Your group will be created shortly.',
+  // ⚠️ QS8-852: no promise about time. `nog_nodig` does not count blocks (0306), and must not: a number would then reveal who blocked whom.
+  //    So "enough" can be true while a group with you never forms.
+  'buddyzoek.nog_nodig_genoeg': 'There may be enough people. We’ll form a group once it works out.',
   'buddyzoek.zoeken_tot': 'We will keep looking until {datum}.',
   'buddyzoek.stop_knop': 'Stop looking',
   'buddyzoek.gekoppeld': 'You have buddies. Your goal is now in a group.',
