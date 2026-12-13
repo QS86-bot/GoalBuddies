@@ -997,7 +997,8 @@ Rollback: de `ROLLBACK-PAD`-kop van 0350.
 **Rollback van de uurjobs als geheel (QS8-863):** **nieuwste migratie eerst**, elk volgens
 zijn eigen `ROLLBACK-PAD`-kop:
 
-1. een latere uurjob-migratie, als die er staat (koppelen, QS8-839), volgens haar kop;
+1. 0351 (koppelen, QS8-839, #864), als die er staat, volgens haar kop, en daarna elke
+   latere uurjob-migratie in dezelfde volgorde: nieuwste eerst;
 2. 0350: `cron.unschedule` voor `uurjob-rollover-herkansing` en
    `uurjob-notificaties-herkansing`, `herkans_uurjob()` laten vallen, `uurjob_hartslag()`
    terug naar de vorm van 0345, de kolom `herkansing` laten vallen;
