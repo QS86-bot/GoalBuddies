@@ -75,6 +75,11 @@ export const BRUGGEN: readonly Brug[] = [
     sleutel: 'cursor_at',
     reden: 'migratie 0358 (QS8-869) staat nog niet op productie; na de uitrol `npm run types:db` en de brug weg',
   },
+  {
+    pad: 'src/modules/organisaties/teamafronding.tijdelijk.ts',
+    sleutel: 'teamdoel_afrondstand',
+    reden: 'migratie 0359 (QS8-878) staat nog niet op productie; na de uitrol `npm run types:db` en de brug weg',
+  },
 ];
 
 const BEWERINGEN = [
