@@ -1,6 +1,6 @@
 # Een afrondaanvraag intrekken, en waarom afwijzen niet bestaat
 
-**Datum:** 09-12-2026 · **Issue:** QS8-884 · **Migratie:** 0350 (voorlopig nummer; bouwt op 0349 van QS8-878)
+**Datum:** 09-12-2026 · **Issue:** QS8-884 · **Migratie:** 0351 (voorlopig nummer; bouwt op 0350 van QS8-878)
 
 ## Besluit van Quinten
 
@@ -34,5 +34,5 @@ De review gaf akkoord, zonder Kritiek, Hoog of Middel. Er waren drie Laag-punten
 1. **De rij wordt vergrendeld vóór de lidtoets.** Dat patroon komt uit 0326. Het staat als dossierrij QS8-886.
 2. **Een aanvrager die vertrekt, kan zijn aanvraag niet meer intrekken.** Eerst bleef de aanvraag dan staan, en kon
    een teamgenoot hem goedkeuren. **Quinten besloot op 09-12-2026 dat de aanvraag bij vertrek vervalt** (QS8-888,
-   migratie 0351, `docs/decisions/2026-12-09-een-afrondaanvraag-vervalt-bij-vertrek.md`).
+   migratie 0352, `docs/decisions/2026-12-09-een-afrondaanvraag-vervalt-bij-vertrek.md`).
 3. **De race tussen intrekken en goedkeuren is niet met twee sessies gemeten.** Dat staat als dossierrij QS8-887.
