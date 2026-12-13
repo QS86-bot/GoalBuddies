@@ -2003,6 +2003,7 @@ export const en: Record<Sleutel, string> = {
     'This becomes {weken} weeks: from {van} up to and including the week of {tot}.',
   // ⚠️ QS8-770 (decision by Quinten, 20-11-2026): the brake on a breather set afterwards.
   'adempauze.te_ver_terug': 'A breather set afterwards can only cover the past week.',
+  'adempauze.niets_vrij': 'There is no missed weekly goal in that week, so a breather would do nothing. Nothing has been set.',
   'adempauze.terugwerkend':
     'These weeks are already over. Missed weeks inside them are excused after all and the ' +
     'minus point is reversed.',
