@@ -139,7 +139,7 @@ const REGISTER: Readonly<Record<string, string>> = {
     'géén trigger te kiezen.',
   deadline_requests: 'vraag_deadline_verschuiving() weigert vanaf 5 verzoeken in het laatste etmaal.',
   week_pass_events:
-    '⚠️ **Nieuw sinds QS8-861/0349.** `plan_adempauze()` is een definer die `authenticated` mag ' +
+    '⚠️ **Nieuw sinds QS8-861/0353.** `plan_adempauze()` is een definer die `authenticated` mag ' +
     'uitvoeren en die hier een `returned`-rij schrijft. Begrensd door de data en niet door de ' +
     'klok: een `returned` komt er alleen voor een week met een `spent`-rij, en ' +
     '`week_pass_events_uniek` (user, doel, event, week) laat per week één `returned` toe. Een ' +
@@ -372,7 +372,7 @@ describe.skipIf(!beschikbaar)('elke groeibare tabel heeft een plafond of een red
     //    (QS8-695, 0318): het spoor van rolwijzigingen, met de grens in de RPC.
     // ⚠️ En achtendertig werd veertig met `team_goals` en `team_goal_shares`
     //    (QS8-654, 0319), om dezelfde reden.
-    // ⚠️ En eenenveertig werd tweeënveertig met `week_pass_events` (QS8-861, 0349), die via
+    // ⚠️ En eenenveertig werd tweeënveertig met `week_pass_events` (QS8-861, 0353), die via
     //    `plan_adempauze()` een `returned`-rij krijgt. De grens is de data, zie REGISTER.
     expect(gevonden.length, 'het aantal groeibare tabellen is veranderd').toBe(42);
     // ⚠️ En zeventien werd achttien met `user_blocks` (QS8-496, 0276). Die tabel
