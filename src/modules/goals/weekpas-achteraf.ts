@@ -1,6 +1,7 @@
 import { t } from '../../shared/i18n';
 
 import { reportError } from '../../lib/observability';
+import { supabase } from '../../lib/supabase';
 
 /**
  * De weekpas achteraf inzetten — QS8-827 (scherm), migratie 0346 (QS8-756, database).

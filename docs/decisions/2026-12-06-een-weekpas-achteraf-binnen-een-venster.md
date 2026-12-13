@@ -195,7 +195,7 @@ toont hem, en bij een definitieve weigering staat er een neutrale tekst.
 met de echte hook en de echte terugval. Een venster in `GEEN_VENSTERS` maakt precies die
 test rood.
 
-## Eerst een pas, dan een adempauze (QS8-848, QS8-861, migratie 0349)
+## Eerst een pas, dan een adempauze (QS8-848, QS8-861, migratie 0353)
 
 Op Vandaag staan de twee routes naast elkaar. Wie eerst de weekpas inzette en daarna toch een
 adempauze over die week legde, kreeg het minpunt terug maar de pas niet: `plan_adempauze()`
@@ -210,7 +210,7 @@ waarschuwen (QS8-848, #879), daarna de pas teruggeven (QS8-861).
 - **`laatst_verbruikt` slaat een teruggegeven pas over**, anders blijft Vandaag zeggen dat de
   weekpas die week redde.
 - **Keuze: nooit boven `weekpas_maximum()`.** Zit de voorraad vol (alleen als er sinds de inzet
-  een pas is verdiend), dan komt de pas niet terug, net als vóór 0349. De invariant van
+  een pas is verdiend), dan komt de pas niet terug, net als vóór 0353. De invariant van
   `verdien_weekpassen()` blijft zo heel. Het alternatief, altijd teruggeven en dus tijdelijk
   boven het maximum, is voorgelegd aan Orchestrator B. Het formulier zegt in dat geval
   "De weekpas voor die week komt niet terug: je hebt er al het maximum."
@@ -218,15 +218,15 @@ waarschuwen (QS8-848, #879), daarna de pas teruggeven (QS8-861).
   je voor die week inzette, krijg je terug." Kan de stand niet gelezen worden, dan staat er niets.
 - **Naadreview van 08-12-2026** (critical-user en code-critic op #876, #878, #879 en #885 samen):
   - De zin van QS8-848 in de bevestiging van de weekpas, "Kies je liever een adempauze, doe dat dan
-    eerst.", is met 0349 weggehaald. Sinds 0349 geeft een adempauze ná de pas die pas terug; de zin
-    stuurde de gebruiker weg van de route die punt én pas oplevert. Tot 0349 en de bundel samen live
+    eerst.", is met 0353 weggehaald. Sinds 0353 geeft een adempauze ná de pas die pas terug; de zin
+    stuurde de gebruiker weg van de route die punt én pas oplevert. Tot 0353 en de bundel samen live
     staan, klopt hij nog, dus hij gaat pas met QS8-861 weg.
   - "De weekpas die je voor die week inzette" wordt "die voor die week gebruikt is": meestal zette
     de rollover de pas zelf in.
   - De voorspelling leest alleen `weekpas_standen()` (één lezing, `returned` al eruit) en staat als
     kale functie in `src/schermen/doel/weekpas-voorspelling.ts`. `tests/rls/weekpas-teruggave.test.ts`
     voedt die functie met de echte stand en legt haar naast de echte `teruggegeven`.
-- **Volgorde bij de uitrol: 0349 vóór de bundel.** Een bundel zonder 0349 zou "krijg je terug"
+- **Volgorde bij de uitrol: 0353 vóór de bundel.** Een bundel zonder 0353 zou "krijg je terug"
   zeggen terwijl de database de pas houdt.
 
 ## Wat nog moet
