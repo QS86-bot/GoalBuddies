@@ -34,6 +34,8 @@ const mocks = vi.hoisted(() => ({
   voorraad: 0 as number | null,
   /** Laat de volgende lezingen van `weekpas_standen` openstaan, zoals een trage verbinding. */
   standenHangt: false,
+  /** De rijen die `breathers` teruggeeft (QS8-873). */
+  pauzes: [] as { id: string; goal_id: string; starts_cycle: string; ends_cycle: string; announced_at: string }[],
 }));
 
 const DOEL = {
@@ -66,7 +68,12 @@ function laatstVerbruikt(): string | null {
 
 /** Elke tabelquery levert leeg op, behalve het doel zelf; elke RPC gaat langs `mocks.rpc`. */
 function keten(tabel: string): unknown {
-  const uitkomst = tabel === 'goal_dashboard' ? { data: DOEL, error: null } : { data: [], error: null, count: 0 };
+  const uitkomst =
+    tabel === 'goal_dashboard'
+      ? { data: DOEL, error: null }
+      : tabel === 'breathers'
+        ? { data: mocks.pauzes, error: null, count: mocks.pauzes.length }
+        : { data: [], error: null, count: 0 };
   const proxy: unknown = new Proxy(() => proxy, {
     get: (_doel, sleutel) => {
       if (sleutel === 'then') return (ok: (w: unknown) => unknown) => Promise.resolve(uitkomst).then(ok);
@@ -177,6 +184,7 @@ beforeEach(async () => {
   mocks.passen = [];
   mocks.voorraad = 0;
   mocks.standenHangt = false;
+  mocks.pauzes = [];
   router.push.mockReset();
 });
 
@@ -351,3 +359,59 @@ describe('de zin over een verbruikte weekpas (QS8-848, QS8-861)', () => {
     expect(scherm.tekst()).not.toContain(zin());
   });
 });
+
+/**
+ * QS8-873: na het inplannen staat er wat er gebeurde, een achteraf gezette pauze heet niet "Voorbij", en de regel over
+ * "alleen de afgelopen week" staat er alleen als hij ook geweigerd gaat worden.
+ */
+describe('na het inplannen (QS8-873)', () => {
+  it('zegt wat er gebeurde, en dat blijft staan als het blok na het opruimen van de route opnieuw mount', async () => {
+    // Breek: zet de bevestiging in de state van het adempauzeblok in plaats van het doelscherm, en ze verdwijnt bij
+    // de herrender zonder ?adempauze=.
+    mocks.rpc = vi.fn().mockResolvedValue({ data: { ok: true, id: 'b-1', hersteld: 1, teruggegeven: 1 }, error: null });
+    const scherm = await doelscherm({ id: 'g-1', adempauze: '2026-11-30' });
+
+    await scherm.klik(t('adempauze.inplannen'));
+    const zin = `${t('adempauze.gelukt')} ${t('adempauze.gelukt_minpunt_terug')} ${t('adempauze.gelukt_weekpas_terug')}`;
+    expect(scherm.tekst()).toContain(zin);
+
+    delete routeParams.adempauze;
+    await scherm.herrender();
+    expect(scherm.tekst()).toContain(zin);
+  });
+
+  it('een pauze die niets vrijstelde, zegt alleen dat hij staat', async () => {
+    mocks.rpc = vi.fn().mockResolvedValue({ data: { ok: true, id: 'b-1', hersteld: 0, teruggegeven: 0 }, error: null });
+    const scherm = await doelscherm({ id: 'g-1', adempauze: '2026-11-30' });
+
+    await scherm.klik(t('adempauze.inplannen'));
+    expect(scherm.tekst()).toContain(t('adempauze.gelukt'));
+    expect(scherm.tekst()).not.toContain(t('adempauze.gelukt_minpunt_terug'));
+  });
+
+  it('een achteraf gezette pauze heet "Achteraf ingesteld", een vooraf geplande die voorbij is "Voorbij"', async () => {
+    mocks.pauzes = [
+      { id: 'b-1', goal_id: 'g-1', starts_cycle: '2026-11-30', ends_cycle: '2026-11-30', announced_at: '2026-12-07T08:00:00Z' },
+      { id: 'b-2', goal_id: 'g-1', starts_cycle: '2026-11-16', ends_cycle: '2026-11-16', announced_at: '2026-11-10T08:00:00Z' },
+    ];
+    const scherm = await doelscherm({ id: 'g-1' });
+
+    expect(scherm.tekst()).toContain(t('adempauze.achteraf_ingesteld'));
+    expect(scherm.tekst()).toContain(t('adempauze.voorbij'));
+  });
+
+  it('de regel over "alleen de afgelopen week" staat er alleen als de week verder terug ligt', async () => {
+    const scherm = await doelscherm({ id: 'g-1', adempauze: '2026-11-30' });
+    expect(scherm.tekst()).not.toContain(t('adempauze.te_ver_terug'));
+
+    const zet = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+    for (const veld of [...document.querySelectorAll('input')].filter((i) => i.placeholder === VANDAAG)) {
+      await act(async () => {
+        zet?.call(veld, '2026-11-23');
+        veld.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    }
+    expect(scherm.tekst()).toContain(t('adempauze.te_ver_terug'));
+  });
+});
+

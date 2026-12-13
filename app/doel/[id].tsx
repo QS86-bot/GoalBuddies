@@ -4,7 +4,14 @@ import { StyleSheet, View } from 'react-native';
 
 import { useProfiel, useSession, userClock } from '@/modules/auth';
 import { BelofteIngang } from '@/schermen/belofte';
-import { ADEMPAUZE_PARAM, adempauzeWeekUit, useWeekpasVerbruikt, type WeekpasBijAdempauze } from '@/schermen/doel';
+import {
+  ADEMPAUZE_PARAM,
+  achterafIngesteld,
+  adempauzeWeekUit,
+  bevestigingNaInplannen,
+  useWeekpasVerbruikt,
+  type WeekpasBijAdempauze,
+} from '@/schermen/doel';
 import { StrafIntrekken } from '@/schermen/straf';
 import {
   beslissendeGroep,
@@ -109,6 +116,7 @@ import {
   now,
   toonDatum,
   toonMoment,
+  userCycle,
   type IsoDate,
   type UserClock,
   type Weekday,
@@ -193,6 +201,10 @@ export default function DoelDetail() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
   const [ronde, setRonde] = useState(0);
+  // ⚠️ QS8-873: de bevestiging na het inplannen staat hier en niet in het adempauzeblok. Na een planning via het
+  //    weekpasaanbod gaat de week uit de route en mount het blok opnieuw op zijn gewone plek; state daarin zou de
+  //    bevestiging meteen weer wissen.
+  const [adempauzeGelukt, setAdempauzeGelukt] = useState<string | null>(null);
 
   useEffect(() => {
     if (!id) return;
@@ -259,6 +271,8 @@ export default function DoelDetail() {
           },
     gedeeld: doelGroepen.length > 0,
     berichtGroepen: userId ? berichtGroepen(doelGroepen, groepen) : [],
+    gelukt: adempauzeGelukt,
+    onGelukt: setAdempauzeGelukt,
   };
 
   return (
@@ -3015,6 +3029,8 @@ function Adempauzes({
   berichtGroepen: groepen,
   userId,
   voorWeek,
+  gelukt,
+  onGelukt,
   onKlaar,
 }: {
   readonly doel: DoelMetVoortgang;
@@ -3024,6 +3040,9 @@ function Adempauzes({
   readonly userId: string | null;
   /** De gemiste week uit het weekpasaanbod (QS8-849): het formulier staat dan open en is ingevuld. */
   readonly voorWeek: string | null;
+  /** De bevestiging na het inplannen (QS8-873), of `null`. Staat in het doelscherm; zie daar. */
+  readonly gelukt: string | null;
+  readonly onGelukt: (bevestiging: string | null) => void;
   readonly onKlaar: () => void;
 }) {
   const bericht = useAdempauzeBericht(groepen, userId);
@@ -3068,6 +3087,7 @@ function Adempauzes({
     if (!klok || !periode.ok) return;
     setBezig(true);
     setFout(null);
+    onGelukt(null);
 
     const { start, eind } = periode.waarde;
     const uitkomst = await pauzeMetBericht(
@@ -3083,6 +3103,7 @@ function Adempauzes({
     }
 
     bericht.verwerk(uitkomst.bericht);
+    onGelukt(bevestigingNaInplannen(uitkomst.pauze.waarde));
     setBezig(false);
     setOpen(false);
     setVanaf('');
@@ -3134,7 +3155,9 @@ function Adempauzes({
                 </Body>
                 <Caption>
                   {voorbij
-                    ? t('adempauze.voorbij')
+                    ? achterafIngesteld(p, klok.tz)
+                      ? t('adempauze.achteraf_ingesteld')
+                      : t('adempauze.voorbij')
                     : begonnen
                       ? t('adempauze.loopt')
                       : t('adempauze.ingepland')}
@@ -3155,6 +3178,7 @@ function Adempauzes({
       )}
 
       {fout === null ? null : <Caption danger>{fout}</Caption>}
+      {gelukt === null ? null : <Caption accessibilityLiveRegion="polite">{gelukt}</Caption>}
 
       <BerichtNa bericht={bericht} groepen={groepen} />
 
@@ -3180,7 +3204,13 @@ function Adempauzes({
             inputMode="numeric"
           />
 
-          <Afronding periode={periode} vanaf={vanaf} vandaag={vandaag} weekpasWeg={weekpasWeg} />
+          <Afronding
+            periode={periode}
+            vanaf={vanaf}
+            vandaag={vandaag}
+            laatstGesloten={addDays(userCycle(klok, now()).startDate, -7)}
+            weekpasWeg={weekpasWeg}
+          />
 
           {berichtMag && !bericht.heeftFout ? (
           <AdempauzeBericht
@@ -3356,11 +3386,14 @@ function Afronding({
   periode,
   vanaf,
   vandaag,
+  laatstGesloten,
   weekpasWeg,
 }: {
   readonly periode: Resultaat<AdempauzePeriode>;
   readonly vanaf: string;
   readonly vandaag: string;
+  /** De start van de laatst gesloten cyclus: verder terug weigert `plan_adempauze()` met `te_ver_terug`. */
+  readonly laatstGesloten: string;
   /** Ligt er op die weken al een verbruikte weekpas, en komt hij terug? (QS8-848, QS8-861) */
   readonly weekpasWeg: WeekpasBijAdempauze;
 }) {
@@ -3386,7 +3419,9 @@ function Afronding({
       {/* De pauze ligt helemaal in het verleden: dan gebeurt er meer dan
           vooruit plannen, en dat hoort de gebruiker te weten voordat hij drukt. */}
       {eind.endDate < vandaag ? <Caption>{t('adempauze.terugwerkend')}</Caption> : null}
-      {eind.endDate < vandaag ? <Caption>{t('adempauze.te_ver_terug')}</Caption> : null}
+      {/* ⚠️ QS8-873: alleen als het ook echt geweigerd gaat worden. Onder een goed ingevulde week las hij als een
+             foutmelding, terwijl uitleg en hint de grens al noemen. */}
+      {start.startDate < laatstGesloten ? <Caption danger>{t('adempauze.te_ver_terug')}</Caption> : null}
       {weekpasWeg === 'terug' ? <Caption>{t('adempauze.weekpas_komt_terug')}</Caption> : null}
       {weekpasWeg === 'niet_terug' ? <Caption>{t('adempauze.weekpas_komt_niet_terug')}</Caption> : null}
     </>
