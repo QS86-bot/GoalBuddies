@@ -45,6 +45,8 @@ export {
   type Afrondstand,
 } from './teamafronding';
 
+export { archiveerOrganisatie, isLosAandeel } from './archiveren';
+
 export {
   ORGANISATIENAAM_MAX,
   TEAMDOEL_BESCHRIJVING_MAX,

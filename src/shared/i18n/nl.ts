@@ -121,6 +121,8 @@ export const nl = {
   // ⚠️ Migratie 0333 (QS8-666, A57, teksten van Quinten 21-11-2026). Over de groep: geen {naam}, geen punten.
   'systeembericht.leaderboard_enabled': 'Het klassement staat aan in deze groep.',
   'systeembericht.leaderboard_disabled': 'Het klassement staat uit in deze groep.',
+  'systeembericht.organisatie_gearchiveerd': '{actor} heeft de organisatie gearchiveerd.',
+  'systeembericht.organisatie_gearchiveerd_zonder_naam': 'Een beheerder heeft de organisatie gearchiveerd.',
 
   /** Iemand die er niet meer is. Zie oppervlak 18 in beslisdocument 002. */
   'algemeen.oud_lid': 'Een oud-lid',
@@ -1258,7 +1260,6 @@ export const nl = {
   'weekpas.achteraf_na_over': 'Je houdt daarna nog {wat} over.',
   'weekpas.achteraf_groep_ziet_niets': 'Je groep ziet hier niets van.',
   'weekpas.achteraf_bevestig_knop': 'Inzetten',
-  'weekpas.achteraf_adempauze_eerst': 'Kies je liever een adempauze, doe dat dan eerst.',
   'weekpas.achteraf_mislukt': 'De weekpas is niet ingezet. Probeer het straks nog eens.',
   'weekpas.achteraf_niet_ingelogd': 'Je bent niet ingelogd. Log opnieuw in en probeer het nog eens.',
   'weekpas.achteraf_buiten_venster': 'De tijd om die week met een weekpas te beschermen is voorbij. Je weekpas blijft bewaard voor een volgende keer.',
@@ -2598,6 +2599,12 @@ export const nl = {
   'adempauze.week_van': 'Week van {datum}',
   'adempauze.tot_en_met': ' tot en met de week van {datum}',
   'adempauze.voorbij': 'Voorbij',
+  'adempauze.achteraf_ingesteld': 'Achteraf ingesteld',
+  'adempauze.gelukt': 'Je adempauze staat.',
+  'adempauze.route': 'Die week kun je nog als adempauze instellen. Dan gaat het minpunt eraf.',
+  'adempauze.route_pas_terug': 'Die week kun je nog als adempauze instellen. Dan gaat het minpunt eraf en krijg je de weekpas terug.',
+  'adempauze.gelukt_minpunt_terug': 'Het minpunt voor die week is teruggedraaid.',
+  'adempauze.gelukt_weekpas_terug': 'De weekpas die voor die week gebruikt is, heb je terug.',
   'adempauze.loopt': 'Loopt nu',
   'adempauze.ingepland': 'Ingepland',
   'adempauze.annuleren': 'Annuleren',
@@ -2609,11 +2616,13 @@ export const nl = {
   //    per hele week, dus wat je intypt wordt afgerond. Zonder dat hier te
   //    tonen doet het scherm stilzwijgend iets anders dan je vroeg, en dan is
   //    de eerste keer dat je het merkt je puntentotaal.
-  'adempauze.weekpas_komt_niet_terug': 'De weekpas voor die week komt niet terug.',
+  'adempauze.weekpas_komt_terug': 'De weekpas die voor die week gebruikt is, krijg je terug.',
+  'adempauze.weekpas_komt_niet_terug': 'De weekpas voor die week komt niet terug: je hebt er al het maximum.',
   'adempauze.wordt_een_week': 'Dit wordt de week van {van}.',
   'adempauze.wordt_meer_weken': 'Dit wordt {weken} weken: van {van} tot en met de week van {tot}.',
   // ⚠️ QS8-770 (besluit Quinten, 20-11-2026): de rem op een pauze achteraf, tekst van hem.
   'adempauze.te_ver_terug': 'Een adempauze achteraf kan alleen de afgelopen week dekken.',
+  'adempauze.niets_vrij': 'In die week staat geen gemist weekdoel, dus een adempauze zou niets doen. Er is niets ingesteld.',
   'adempauze.terugwerkend':
     'Deze weken zijn al voorbij. Gemiste weken erin worden alsnog vrijgesteld en het minpunt ' +
     'wordt teruggedraaid.',
@@ -3826,8 +3835,27 @@ export const nl = {
     'Ja, verlaten',
   'organisatie.verlaten_mislukt':
     'Verlaten lukte niet. Probeer het opnieuw.',
+  // Een organisatie archiveren — QS8-880
+  'organisatie.archief_kop':
+    'Organisatie archiveren',
+  'organisatie.archief_uitleg':
+    'Stopt deze organisatie? Dan sluit je haar hiermee af voor iedereen. Er wordt niets gewist.',
+  'organisatie.archiveren_knop':
+    'Deze organisatie archiveren',
+  'organisatie.archiveren_titel':
+    '{naam} archiveren?',
+  'organisatie.archiveren_uitleg':
+    'Dit kun je niet terugdraaien. Daarna gebeurt dit:\n- De organisatie verdwijnt voor iedereen, ook voor jou. De code werkt niet meer.\n- De teams gaan het archief in. Leden kunnen de chat en de weekafsluitingen nog teruglezen, maar er niets meer in doen.\n- Lopende teamdoelen stoppen. Een afronding die nog op goedkeuring wacht, vervalt, en er komt geen teambonus voor.\n- Ieders eigen aandeel blijft een eigen doel en kan aan een buddygroep worden gekoppeld.\n- Verdiende punten blijven staan.\nIn elk team komt een bericht dat jij de organisatie hebt gearchiveerd.',
+  'organisatie.archiveren_bevestig':
+    'Ja, archiveer {naam}',
+  'organisatie.archiveren_mislukt':
+    'Archiveren lukte niet. Probeer het opnieuw.',
+  'organisatie.gearchiveerd_melding':
+    'De organisatie is gearchiveerd. De teams staan in het archief.',
+  'teamdoel.los_aandeel':
+    'Het teamdoel waar dit doel bij hoorde, is gearchiveerd. Je doel en je weken blijven van jou. Koppel het hieronder aan een buddygroep, dan kan een buddy je weken weer goedkeuren.',
   'organisatie.laatste_beheerder':
-    'Je bent de enige beheerder van deze organisatie, dus je kunt hem nog niet verlaten. Maak eerst een ander lid beheerder met de knop met drie puntjes naast de naam; daarna kun je vertrekken.',
+    'Je bent de enige beheerder van deze organisatie, dus je kunt hem nog niet verlaten. Maak eerst een ander lid beheerder met de knop met drie puntjes naast de naam; daarna kun je vertrekken. Stopt de organisatie, archiveer haar dan.',
   'organisatie.verwijder_waarschuwing':
     'Ben je de enige beheerder van {naam}? Maak dan eerst een ander lid beheerder: open de organisatie en kies Beheerder maken bij de naam. Anders kan na het verwijderen niemand daar nog nieuwe leden uitnodigen. Wie er al in zit, houdt alles.',
   'organisatie.verwijder_waarschuwing_storing':
