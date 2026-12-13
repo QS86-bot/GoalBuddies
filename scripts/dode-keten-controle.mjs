@@ -712,6 +712,8 @@ export const GEDEELDE_WAARDEN = {
   // QS8-835 (0345): de jobnamen van `pg_cron`. `uurjob_aanroepen` en `uurjob_slot`
   // dragen dezelfde CHECK-lijst; `roep_uurjob_aan()` en `neem_uurjob_slot()` schrijven
   // ze, en `tests/scripts/uurjobs-controle.test.ts` legt ze naast `PG_CRON_JOBS`.
+  // QS8-839 (0351): `koppelen` erbij, met dezelfde schrijvers.
+  koppelen: ['uurjob_aanroepen', 'uurjob_slot'],
   notificaties: ['uurjob_aanroepen', 'uurjob_slot'],
   // QS8-880 (0364): één gebeurtenis, twee sporen. `archiveer_organisatie()` schrijft het
   // systeembericht in elk team (`chat_messages`, V5) en de rij op organisatieniveau
