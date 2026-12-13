@@ -70,6 +70,11 @@ export const BRUGGEN: readonly Brug[] = [
     sleutel: 'open_adempauzeroutes',
     reden: 'migratie 0357 (QS8-874) staat nog niet op productie; de route naar een adempauze achteraf',
   },
+  {
+    pad: 'src/modules/buddies/klassementen.tijdelijk.ts',
+    sleutel: 'cursor_at',
+    reden: 'migratie 0358 (QS8-869) staat nog niet op productie; na de uitrol `npm run types:db` en de brug weg',
+  },
 ];
 
 const BEWERINGEN = [

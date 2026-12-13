@@ -299,6 +299,11 @@ const ZONDER_TOETS = new Map<string, string>([
     join('tests', 'beloftes', 'typecorrecties.test.ts'),
     'draagt de ijkingsvormen van deze zeef als tekenreeks',
   ],
+  [
+    join('src', 'modules', 'buddies', 'klassementen.tijdelijk.ts'),
+    'QS8-869: tijdelijke typebrug; `KlassementenDatabase` is de correctielaag met de handtekening van `mijn_klassementen` uit 0358. ' +
+      'De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0358 gedraaid is.',
+  ],
 ]);
 
 /**
