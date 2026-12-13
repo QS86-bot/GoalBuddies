@@ -49,6 +49,7 @@ export { Groepskaart } from './Groepskaart';
 export { BEWIJSFOTO_TEKSTEN, CHATFOTO_TEKSTEN, Foto, type FotoProps } from './Foto';
 export { CHATDOC_TEKSTEN, Document, type DocumentProps } from './Document';
 export { DoelStandKaart } from './DoelStandKaart';
+export { AdempauzeRoute, adempauzeRouteTekst, type AdempauzeRouteProps } from './AdempauzeRoute';
 export { EmptyState } from './EmptyState';
 export { Field } from './Field';
 export { OntdekGroepKaart, type OntdekGroepKaartGegevens } from './OntdekGroepKaart';
@@ -76,7 +77,7 @@ export { Paginakop, Streep as Voortgangsstreep, type Paginameldingen } from './P
 export { alsVoortgang, type Voortgang } from './paginakop-vorm';
 export { StreakCounter } from './StreakCounter';
 export { Weekpas } from './Weekpas';
-export type { WeekpasAanbod } from './WeekpasAchteraf';
+export type { WeekpasAanbod, WeekpasWeigering } from './WeekpasAchteraf';
 export { Weekplanblok, type WeekplanRegel } from './Weekplanblok';
 export { Viering } from './Viering';
 export { TaalKeuze } from './TaalKeuze';
