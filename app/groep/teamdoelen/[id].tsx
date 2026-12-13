@@ -24,7 +24,7 @@ import { useVolgTaal } from '@/shared/i18n/react';
  *    lidmaatschap, en een niet-lid krijgt hier een lege lijst.
  *
  * ⚠️ **Het label "wacht op goedkeuring" (QS8-883, V18 = A) noemt niemand.** Het komt
- *    uit `teamdoelen_wachtend()` (0352): één verzoek per bladzijde, alleen ids, nooit
+ *    uit `teamdoelen_wachtend()` (0353): één verzoek per bladzijde, alleen ids, nooit
  *    wie of wanneer, en voor iedereen in de groep hetzelfde. Een gewone `Caption` en
  *    geen eigen kleur: nieuwe kleuren komen in de tokens, niet in een scherm.
  *    Gecentreerd onder de titel: besluit van Quinten bij #905 (optie B, 10-12-2026).

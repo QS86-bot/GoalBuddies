@@ -3820,7 +3820,7 @@ export const nl = {
     'Elk lid van het team kan een teamdoel aanmaken.',
   'teamdoel.meer_laden':
     'Meer teamdoelen tonen',
-  // QS8-883: het label in de lijst met teamdoelen (0352). Noemt niemand.
+  // QS8-883: het label in de lijst met teamdoelen (0353). Noemt niemand.
   'teamdoel.wacht_op_goedkeuring':
     'Wacht op goedkeuring',
   'teamdoel.meer_mislukt':
@@ -3903,7 +3903,7 @@ export const nl = {
     'Je hebt al een aandeel in dit teamdoel.',
   'teamdoel.streefdatum_verstreken':
     'De streefdatum van dit teamdoel is voorbij, dus je kunt er geen aandeel meer in nemen.',
-  // QS8-878: een teamdoel afronden en goedkeuren (0326, 0349).
+  // QS8-878: een teamdoel afronden en goedkeuren (0326, 0350).
   'teamdoel.afronden_kop':
     'Afronden',
   'teamdoel.afronden_uitleg':

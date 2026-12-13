@@ -1,9 +1,9 @@
--- 0352_de_lijst_met_teamdoelen_zegt_welke_op_goedkeuring_wachten.sql — de
+-- 0353_de_lijst_met_teamdoelen_zegt_welke_op_goedkeuring_wachten.sql — de
 -- lijst met teamdoelen leest in één verzoek welke teamdoelen op goedkeuring
 -- wachten, zonder ooit te zeggen wie de afronding aanvroeg (QS8-883).
 --
--- ⚠️ **Het nummer is voorlopig**, en deze migratie bouwt op 0349 tot en met
---    0351 (QS8-878, QS8-884 en QS8-888, draft-PR's #899, #902 en #904). Wie als
+-- ⚠️ **Het nummer is voorlopig**, en deze migratie bouwt op 0350 tot en met
+--    0352 (QS8-878, QS8-884 en QS8-888, draft-PR's #899, #902 en #904). Wie als
 --    tweede merget, hernummert (QS8-318).
 --
 -- ROLLBACK-PAD (voegt alleen een functie toe; er staat geen data in):
@@ -16,7 +16,7 @@
 -- **Besluit van Quinten (09-12-2026, V18 = A, QS8-883):** geen systeembericht
 -- wanneer er een afronding wordt aangevraagd, maar wel een label "wacht op
 -- goedkeuring" in de lijst met teamdoelen. Het label noemt geen persoon. De
--- bron is `gevraagd` uit de leesfunctie van 0349, nooit `door_mij` en nooit wie.
+-- bron is `gevraagd` uit de leesfunctie van 0350, nooit `door_mij` en nooit wie.
 --
 -- 📏 De lijst (`app/groep/teamdoelen/[id].tsx`) bladert met
 --    `TEAMDOELEN_PER_PAGINA = 20`. Per rij `teamdoel_afrondstand()` aanroepen
@@ -33,8 +33,8 @@
 --      Een id van een teamdoel buiten jouw groepen geeft niets terug, net als
 --      een id dat niet bestaat. De functie is dus geen orakel op het bestaan van
 --      een teamdoel.
---    - Dezelfde lezing van "openstaand" als 0349: een lopend teamdoel, met een
---      tijdstip én een aanvrager. Een aanvraag die bij vertrek verviel (0351),
+--    - Dezelfde lezing van "openstaand" als 0350: een lopend teamdoel, met een
+--      tijdstip én een aanvrager. Een aanvraag die bij vertrek verviel (0352),
 --      telt niet.
 --
 -- ⚠️ **Een grens op het aantal ids.** De client stuurt een bladzijde van twintig.
@@ -76,4 +76,4 @@ grant execute on function public.teamdoelen_wachtend(uuid[]) to authenticated;
 comment on function public.teamdoelen_wachtend(uuid[]) is
   'Welke van deze teamdoelen op goedkeuring wachten, voor het label in de lijst. '
   'Alleen ids, nooit wie of wanneer; alleen in groepen waar je actief lid bent; '
-  'hoogstens honderd ids per verzoek (QS8-883, 0352).';
+  'hoogstens honderd ids per verzoek (QS8-883, 0353).';

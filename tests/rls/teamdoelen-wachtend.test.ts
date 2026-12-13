@@ -16,18 +16,18 @@ import { proefId } from './proefid';
  * Het label "wacht op goedkeuring" in de lijst met teamdoelen — QS8-883 (regel 18, de naad).
  *
  * Hier draait `fetchTeamdoelen()`, de functie van het lijstscherm, zelf, met de gedeelde client vervangen door die
- * van een testgebruiker. De keten is dus scherm → `team_goals` (RLS) en `teamdoelen_wachtend()` (0352) → het label,
+ * van een testgebruiker. De keten is dus scherm → `team_goals` (RLS) en `teamdoelen_wachtend()` (0353) → het label,
  * zonder een kopie van een schakel ertussen.
  *
  * ⚠️ **De beloften (besluit Quinten V18 = A):** het label noemt niemand; alleen een lid van de groep krijgt het;
  *    het verdwijnt zodra de aanvraag weg is (intrekken, vertrek of afronden); en één verzoek per bladzijde.
  *
  * ⚠️ **Met de hand gebroken vóór hij geloofd werd** (📏 10-12-2026, telkens één mutatie met `create or replace` op
- *    de lokale database, daarna 0352 opnieuw afgespeeld):
+ *    de lokale database, daarna 0353 opnieuw afgespeeld):
  *
  *    1. De lidtoets `is_group_member()` weg → alleen "wie geen lid is, krijgt niets" rood.
  *    2. De toets `t.status = 'active'` weg → alleen "het label verdwijnt" rood (na afronden bleef het staan).
- *    3. De toets `afronding_gevraagd_door is not null` weg → eerst **groen**: sinds 0351 komt een aanvraag zonder
+ *    3. De toets `afronding_gevraagd_door is not null` weg → eerst **groen**: sinds 0352 komt een aanvraag zonder
  *       aanvrager in de normale gang niet meer voor. Daarom maakt "een aanvraag zonder aanvrager" die stand nu met de
  *       service role; met die test erbij is de mutatie alleen daar rood.
  *    4. De grens van honderd ids weg → alleen "meer dan honderd ids weigert hij" rood.
@@ -197,7 +197,7 @@ describe.runIf(rlsTestsConfigured)('het label "wacht op goedkeuring" in de lijst
   }, TEST_TIMEOUT);
 
   it('het label verdwijnt als de aanvraag weg is: na intrekken, na vertrek van de vrager, en na afronden', async () => {
-    // Intrekken (0350).
+    // Intrekken (0351).
     expect(okVan(await rpc(bert, 'trek_teamdoel_afronding_in', { p_team_goal_id: doelen[1] }))).toBe(true);
     expect(labels(await lijstVan(cleo))).toEqual([]);
 
@@ -207,15 +207,15 @@ describe.runIf(rlsTestsConfigured)('het label "wacht op goedkeuring" in de lijst
     expect(okVan(await rpc(cleo, 'keur_teamdoel_goed', { p_team_goal_id: doelen[0] }))).toBe(true);
     expect(labels(await lijstVan(cleo))).toEqual([]);
 
-    // Vertrek van de vrager (0351).
+    // Vertrek van de vrager (0352).
     expect(okVan(await rpc(bert, 'vraag_teamdoel_afronding', { p_team_goal_id: doelen[2] }))).toBe(true);
     expect(labels(await lijstVan(cleo))).toEqual(['Drie']);
     expect((await rpc(bert, 'verlaat_groep', { p_group_id: team, p_bevestigd: true })).error).toBeNull();
     expect(labels(await lijstVan(cleo))).toEqual([]);
   }, TEST_TIMEOUT);
 
-  it('een aanvraag zonder aanvrager telt niet, net als in 0349 en de RPC', async () => {
-    // Sinds 0351 laat een vertrek zo'n rij niet meer achter; deze stand maakt de service role hier zelf, zodat de
+  it('een aanvraag zonder aanvrager telt niet, net als in 0350 en de RPC', async () => {
+    // Sinds 0352 laat een vertrek zo'n rij niet meer achter; deze stand maakt de service role hier zelf, zodat de
     // toets in de functie meetbaar blijft.
     const td = await rpc(cleo, 'maak_teamdoel', { p_group_id: team, p_titel: 'Zonder vrager', p_streefdatum: datum(90) });
     const zonder = (td.data as { team_goal_id: string }).team_goal_id;

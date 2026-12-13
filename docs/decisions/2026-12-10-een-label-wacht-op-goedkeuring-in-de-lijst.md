@@ -1,6 +1,6 @@
 # Een label "wacht op goedkeuring" in de lijst met teamdoelen
 
-**Datum:** 10-12-2026 · **Issue:** QS8-883 · **Migratie:** 0352 (voorlopig nummer; bouwt op 0349 tot en met 0351)
+**Datum:** 10-12-2026 · **Issue:** QS8-883 · **Migratie:** 0353 (voorlopig nummer; bouwt op 0350 tot en met 0352)
 
 ## Besluit van Quinten
 
@@ -14,7 +14,7 @@ label "wacht op goedkeuring" in de lijst met teamdoelen. Het label noemt geen pe
   één bladzijde en geeft alleen de ids terug waarop een aanvraag wacht.
 - **Alleen ids, geen `door_mij`.** Het label is voor iedereen in de groep hetzelfde. Of het je eigen aanvraag is, zie
   je op het teamdoel zelf (rij 66).
-- **Dezelfde poort en dezelfde lezing als 0349:** actief lid van de teamgroep (`is_group_member()`), een lopend
+- **Dezelfde poort en dezelfde lezing als 0350:** actief lid van de teamgroep (`is_group_member()`), een lopend
   teamdoel, en een aanvraag mét aanvrager. Een id buiten je groepen geeft hetzelfde als een verzonnen id: niets.
 - **Hoogstens honderd ids per verzoek**, zodat één aanroep niet de hele tabel kan aflopen. De client stuurt er twintig.
 - **Een fout bij het label laat de lijst staan, zonder label.** Het label is een hint en geen stand. Wie het teamdoel
@@ -35,9 +35,9 @@ staan in `docs/afdrukken/qs8-883/`.
 De review gaf akkoord, zonder Kritiek, Hoog of Middel. Er waren drie Laag-punten:
 
 1. **Wie de aanvraag deed, is af te leiden uit tijd en correlatie.** Een lid dat vaak kijkt, ziet wanneer het label
-   verschijnt of verdwijnt, ook bij een vertrek. Dat gold al sinds 0349; 0352 maakt het goedkoper. Het staat als
+   verschijnt of verdwijnt, ook bij een vertrek. Dat gold al sinds 0350; 0353 maakt het goedkoper. Het staat als
    aanvulling op dossierrij QS8-885.
-2. **De volgorde van uitrollen.** Komt de frontend vóór 0352 op productie, dan faalt elke lijst stil zonder label,
-   met een melding in Sentry per bladzijde. **0352 moet vóór de frontend uit**; dat staat ook in de PR.
+2. **De volgorde van uitrollen.** Komt de frontend vóór 0353 op productie, dan faalt elke lijst stil zonder label,
+   met een melding in Sentry per bladzijde. **0353 moet vóór de frontend uit**; dat staat ook in de PR.
 3. **Een gearchiveerde teamgroep.** De lijst is daar zichtbaar, maar het label niet, terwijl een aanvraag in de
    database open kan blijven staan. Dossierrij QS8-892.

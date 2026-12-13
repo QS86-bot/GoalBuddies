@@ -77,17 +77,17 @@ export const BRUGGEN: readonly Brug[] = [
   {
     pad: 'src/modules/organisaties/teamafronding.tijdelijk.ts',
     sleutel: 'teamdoel_afrondstand',
-    reden: 'migratie 0349 (QS8-878) staat nog niet op productie; na de uitrol `npm run types:db` en de brug weg',
+    reden: 'migratie 0350 (QS8-878) staat nog niet op productie; na de uitrol `npm run types:db` en de brug weg',
   },
   {
     pad: 'src/modules/organisaties/teamafronding.tijdelijk.ts',
     sleutel: 'trek_teamdoel_afronding_in',
-    reden: 'migratie 0350 (QS8-884) staat nog niet op productie; de intrekking van een afrondaanvraag',
+    reden: 'migratie 0351 (QS8-884) staat nog niet op productie; de intrekking van een afrondaanvraag',
   },
   {
     pad: 'src/modules/organisaties/teamafronding.tijdelijk.ts',
     sleutel: 'teamdoelen_wachtend',
-    reden: 'migratie 0352 (QS8-883) staat nog niet op productie; het label "wacht op goedkeuring" in de lijst',
+    reden: 'migratie 0353 (QS8-883) staat nog niet op productie; het label "wacht op goedkeuring" in de lijst',
   },
 ];
 

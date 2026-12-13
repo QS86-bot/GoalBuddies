@@ -1,8 +1,8 @@
--- 0351_een_afrondaanvraag_vervalt_als_de_aanvrager_vertrekt.sql — wie de
+-- 0352_een_afrondaanvraag_vervalt_als_de_aanvrager_vertrekt.sql — wie de
 -- groep, de organisatie of zijn account verlaat, laat geen afrondaanvraag van
 -- een teamdoel achter (QS8-888).
 --
--- ⚠️ **Het nummer is voorlopig**, en deze migratie bouwt op 0349 en 0350
+-- ⚠️ **Het nummer is voorlopig**, en deze migratie bouwt op 0350 en 0351
 --    (QS8-878 en QS8-884, draft-PR's #899 en #902). Wie als tweede merget,
 --    hernummert (QS8-318).
 --
@@ -46,7 +46,7 @@
 --    lokale stack (09-12-2026): wanneer deze trigger bij een accountverwijdering
 --    vuurt, heeft `afronding_gevraagd_door … on delete set null` de aanvrager al
 --    op null gezet. Zonder de tak `afronding_gevraagd_door is null` bleef het
---    tijdstip staan (de aanvraag telde al niet, 0326 M1 en 0349, maar er bleef
+--    tijdstip staan (de aanvraag telde al niet, 0326 M1 en 0350, maar er bleef
 --    een tijdstip zonder persoon achter). Die tak laat alleen in dezelfde groep
 --    een aanvraag zonder aanvrager vervallen.
 --
@@ -104,7 +104,7 @@ create trigger group_members_afronding_vervalt
 comment on function public.afronding_vervalt_bij_vertrek() is
   'Wie een teamgroep verlaat (eigen vertrek, uitzetting, organisatievertrek of '
   'accountverwijdering), laat geen afrondaanvraag van een lopend teamdoel achter. '
-  'Geen bericht en geen spoor (QS8-888, 0351).';
+  'Geen bericht en geen spoor (QS8-888, 0352).';
 
 -- ---------------------------------------------------------------------------
 -- Aanvragen die al bleven hangen (securityreview QS8-888, L1)
@@ -151,7 +151,7 @@ begin
   if v_uid is null then
     raise exception 'Niet ingelogd' using errcode = '42501';
   end if;
-  -- ⚠️ QS8-888 (0351): **eerst de groep, dan het teamdoel.** Een vertrek
+  -- ⚠️ QS8-888 (0352): **eerst de groep, dan het teamdoel.** Een vertrek
   --    (`verlaat_groep()`, `verwijder_lid()`, `ruim_teamlidmaatschappen_op()`)
   --    neemt `groups … for update` en raakt via `afronding_vervalt_bij_vertrek()`
   --    daarna het teamdoel. Deze functie nam eerst het teamdoel en daarna, bij de
