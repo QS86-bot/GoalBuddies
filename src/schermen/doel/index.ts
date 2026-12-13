@@ -1,2 +1,2 @@
 export { ADEMPAUZE_PARAM, adempauzeWeekUit, doelMetAdempauze } from './adempauzeparameter';
-export { useWeekpasVerbruikt } from './weekpas-op-periode';
+export { useWeekpasVerbruikt, type WeekpasBijAdempauze } from './weekpas-op-periode';

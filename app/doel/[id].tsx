@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { useProfiel, useSession, userClock } from '@/modules/auth';
 import { BelofteIngang } from '@/schermen/belofte';
-import { ADEMPAUZE_PARAM, adempauzeWeekUit, useWeekpasVerbruikt } from '@/schermen/doel';
+import { ADEMPAUZE_PARAM, adempauzeWeekUit, useWeekpasVerbruikt, type WeekpasBijAdempauze } from '@/schermen/doel';
 import { StrafIntrekken } from '@/schermen/straf';
 import {
   beslissendeGroep,
@@ -3033,8 +3033,10 @@ function Adempauzes({
   const [open, setOpen] = useState(voorWeek !== null);
   const [vanaf, setVanaf] = useState(voorWeek ?? '');
   const [tot, setTot] = useState(voorWeek ?? '');
-  // ⚠️ QS8-848: een adempauze geeft een al verbruikte weekpas op die week niet terug. Dat staat in de afronding.
-  const weekpasWeg = useWeekpasVerbruikt(doel.id, klok ? periodeUitDatums(klok, vanaf, tot) : null);
+  // ⚠️ QS8-848 en QS8-861: wat er met een al verbruikte weekpas op die week gebeurt, staat in de afronding.
+  // ⚠️ Eén keer uitgerekend, vóór de vroege return (de hook moet altijd draaien), en hieronder hergebruikt.
+  const periodeOfNiets = klok ? periodeUitDatums(klok, vanaf, tot) : null;
+  const weekpasWeg = useWeekpasVerbruikt(doel.id, periodeOfNiets);
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<string | null>(null);
 
@@ -3054,12 +3056,12 @@ function Adempauzes({
     };
   }, [doel.id]);
 
-  if (!klok) return null;
+  if (!klok || periodeOfNiets === null) return null;
 
   // ⚠️ De afronding wordt élke render opnieuw gevraagd en niet in state
   //    bijgehouden. Twee plekken die hetzelfde weten, gaan uit de pas lopen, en
   //    dan toont het scherm een andere week dan het verstuurt.
-  const periode = periodeUitDatums(klok, vanaf, tot);
+  const periode = periodeOfNiets;
   const vandaagNu = localDateIn(klok.tz, now());
 
   async function plan() {
@@ -3359,8 +3361,8 @@ function Afronding({
   readonly periode: Resultaat<AdempauzePeriode>;
   readonly vanaf: string;
   readonly vandaag: string;
-  /** Ligt er op die weken al een verbruikte weekpas? Die komt niet terug (QS8-848). */
-  readonly weekpasWeg: boolean;
+  /** Ligt er op die weken al een verbruikte weekpas, en komt hij terug? (QS8-848, QS8-861) */
+  readonly weekpasWeg: WeekpasBijAdempauze;
 }) {
   if (vanaf.trim() === '') return null;
 
@@ -3385,7 +3387,8 @@ function Afronding({
           vooruit plannen, en dat hoort de gebruiker te weten voordat hij drukt. */}
       {eind.endDate < vandaag ? <Caption>{t('adempauze.terugwerkend')}</Caption> : null}
       {eind.endDate < vandaag ? <Caption>{t('adempauze.te_ver_terug')}</Caption> : null}
-      {weekpasWeg ? <Caption>{t('adempauze.weekpas_komt_niet_terug')}</Caption> : null}
+      {weekpasWeg === 'terug' ? <Caption>{t('adempauze.weekpas_komt_terug')}</Caption> : null}
+      {weekpasWeg === 'niet_terug' ? <Caption>{t('adempauze.weekpas_komt_niet_terug')}</Caption> : null}
     </>
   );
 }
