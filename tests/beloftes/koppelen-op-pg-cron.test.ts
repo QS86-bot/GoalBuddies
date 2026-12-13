@@ -176,4 +176,17 @@ describe('het cron-geheim hoort bij de planning (QS8-839)', () => {
       .sort();
     expect(lezers).toEqual([...PG_CRON_JOBS].sort());
   });
+
+  // ⚠️ QS8-871: het slot staat sinds dan in `neemUurjobSlot()`, met de job als
+  //    argument. Een functie die het slot van een ándere job neemt, draait naast
+  //    zijn eigen lopende run en blokkeert die van de ander. 📏 Geijkt: rollover
+  //    met 'notificaties' bleef groen in elke andere toets.
+  it('neemt in elke functie het slot van zijn eigen job, en van geen andere', () => {
+    const map = join(__dirname, '..', '..', 'supabase', 'functions');
+    for (const job of PG_CRON_JOBS) {
+      const bron = readFileSync(join(map, job, 'index.ts'), 'utf8');
+      const genomen = [...bron.matchAll(/neemUurjobSlot\([^,]+,\s*'([a-z]+)'/g)].map((m) => m[1]);
+      expect(genomen, job).toEqual([job]);
+    }
+  });
 });

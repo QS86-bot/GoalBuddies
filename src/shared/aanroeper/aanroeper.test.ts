@@ -11,6 +11,9 @@ import {
   slotUit,
   toegangVan,
   pauzebesluit,
+  neemUurjobSlot,
+  slotAntwoord,
+  SLOT_FOUT_STATUS,
 } from './index';
 
 /** Een JWT-vorm met de gegeven claims; de handtekening is nep, die controleert het platform. */
@@ -197,3 +200,52 @@ describe('pauzebesluit — QS8-839', () => {
     expect(pauzebesluit('service_role', 'zonder_slot')).toEqual({ draai: true });
   });
 });
+
+describe('neemUurjobSlot en slotAntwoord — QS8-871', () => {
+  /** Een klant die één antwoord geeft en onthoudt wat er gevraagd is. */
+  function klant(antwoord: { data: unknown; error: { code?: string; message?: string } | null } | 'nooit') {
+    const vragen: unknown[] = [];
+    return {
+      vragen,
+      rpc: (naam: 'neem_uurjob_slot', args: { p_job: 'rollover' | 'notificaties' | 'koppelen' }) => {
+        vragen.push({ naam, args });
+        return antwoord === 'nooit' ? new Promise<never>(() => undefined) : Promise.resolve(antwoord);
+      },
+    };
+  }
+
+  it('vraagt het slot van precies deze job, en geeft vrij of bezet zonder melding', async () => {
+    for (const [data, verwacht] of [[true, 'vrij'], [false, 'bezet']] as const) {
+      const k = klant({ data, error: null });
+      const meldingen: string[] = [];
+      const slot = await neemUurjobSlot(k, 'koppelen', async (_f, code) => meldingen.push(code));
+      expect(slot).toBe(verwacht);
+      expect(k.vragen).toEqual([{ naam: 'neem_uurjob_slot', args: { p_job: 'koppelen' } }]);
+      expect(meldingen).toEqual([]);
+    }
+  });
+
+  it('meldt per job een ontbrekende RPC en een fout met een eigen code', async () => {
+    const ontbreekt = klant({ data: null, error: { code: 'PGRST202', message: 'Could not find public.neem_uurjob_slot' } });
+    const faalt = klant({ data: null, error: { code: '22023', message: 'onbekende uurjob' } });
+    const meldingen: string[] = [];
+    const melden = async (_f: unknown, code: string) => meldingen.push(code);
+    expect(await neemUurjobSlot(ontbreekt, 'rollover', melden)).toBe('zonder_slot');
+    expect(await neemUurjobSlot(faalt, 'notificaties', melden)).toBe('fout');
+    expect(meldingen).toEqual(['rollover_slot_onbekend', 'notificaties_slot_fout']);
+  });
+
+  it('is dicht als de RPC niet op tijd antwoordt (de gedeelde termijn)', async () => {
+    const meldingen: string[] = [];
+    const slot = await neemUurjobSlot(klant('nooit'), 'rollover', async (_f, code) => meldingen.push(code), 5);
+    expect(slot).toBe('fout');
+    expect(meldingen).toEqual(['rollover_slot_fout']);
+  });
+
+  it('antwoordt bij een bezet slot 200 met ok:true, en bij een fout 503 zonder werk', () => {
+    expect(slotAntwoord('bezet')).toEqual({ status: 200, body: { ok: true, overgeslagen: 'loopt_al' } });
+    expect(slotAntwoord('fout')).toEqual({ status: SLOT_FOUT_STATUS, body: { ok: false, error: 'slot_fout' } });
+    expect(SLOT_FOUT_STATUS).toBe(503);
+  });
+});
+

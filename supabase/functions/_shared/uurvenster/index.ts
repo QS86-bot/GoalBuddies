@@ -26,6 +26,9 @@
  * zet een kopie in `supabase/functions/_shared/uurvenster/`.
  */
 
+// ⚠️ De termijn is sinds QS8-871 de gedeelde uit `src/shared/termijn`.
+import { binnenTermijn } from '../termijn/index.ts';
+
 /** De RPC uit 0349. */
 export const VENSTERFUNCTIE = 'sluit_uurjob_venster';
 
@@ -65,17 +68,6 @@ export function vensterUit(antwoord: RpcAntwoord): Exclude<Venster, 'niet_volled
   return antwoord.data === true ? 'gesloten' : 'was_dicht';
 }
 
-async function binnenTermijn(antwoord: PromiseLike<RpcAntwoord>, ms: number): Promise<RpcAntwoord> {
-  let klok: ReturnType<typeof setTimeout> | undefined;
-  const verlopen = new Promise<RpcAntwoord>((klaar) => {
-    klok = setTimeout(() => klaar({ data: null, error: { code: 'venster_termijn', message: `geen antwoord binnen ${ms} ms` } }), ms);
-  });
-  try {
-    return await Promise.race([antwoord, verlopen]);
-  } finally {
-    clearTimeout(klok);
-  }
-}
 
 /**
  * Sluit het venster als de run volledig was. Roept de RPC níet aan bij een
@@ -94,7 +86,10 @@ export async function sluitVenster(
   if (volledig !== true) return 'niet_volledig';
   // ⚠️ De naam letterlijk en niet via `VENSTERFUNCTIE`: `keten:controle` zoekt een
   //    letterlijke `.rpc('…')` om te weten dat de functie een aanroeper heeft.
-  const antwoord = await binnenTermijn(klant.rpc('sluit_uurjob_venster', { p_job: job }), ms);
+  const antwoord = await binnenTermijn(klant.rpc('sluit_uurjob_venster', { p_job: job }), ms, {
+    data: null,
+    error: { code: 'venster_termijn', message: `geen antwoord binnen ${ms} ms` },
+  } satisfies RpcAntwoord);
   const venster = vensterUit(antwoord);
   if (venster === 'fout') await melden(antwoord.error, `${job}_venster_fout`);
   if (venster === 'zonder_venster') await melden(antwoord.error, `${job}_venster_onbekend`);

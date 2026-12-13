@@ -7,7 +7,7 @@ import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { localDateIn } from '../_shared/time/zoned.ts';
 import { meld } from '../_shared/melden.ts';
 import { metCors } from '../_shared/cors.ts';
-import { metTermijn, pauzebesluit, slotUit, toegangVan, type Slot } from '../_shared/aanroeper/index.ts';
+import { neemUurjobSlot, pauzebesluit, toegangVan, type Slot } from '../_shared/aanroeper/index.ts';
 import { sluitVenster } from '../_shared/uurvenster/index.ts';
 
 /**
@@ -155,16 +155,13 @@ Deno.serve(metCors(async (req: Request) => {
 }));
 
 /**
- * Neemt het slot van de koppelpas (`neem_uurjob_slot`, 0349 en 0351), met de
- * termijn en de indeling van `slotUit()` (QS8-842). Wat ermee gebeurt, beslist
- * `pauzebesluit()`: voor de cron-weg is alles behalve `vrij` dicht.
+ * Neemt het slot van de koppelpas (`neem_uurjob_slot`, 0349 en 0351), via
+ * `neemUurjobSlot()` (QS8-871), dezelfde weg als rollover en notificaties. Wat
+ * ermee gebeurt, beslist `pauzebesluit()`: voor de cron-weg is alles behalve
+ * `vrij` dicht.
  */
-async function neemSlot(sleutel: string): Promise<Slot> {
-  const slotAntwoord = await metTermijn(maakClient(sleutel).rpc('neem_uurjob_slot', { p_job: 'koppelen' }));
-  const slot = slotUit(slotAntwoord);
-  if (slot === 'zonder_slot') await meld(slotAntwoord.error, 'koppelen', { code: 'koppelen_slot_onbekend' });
-  if (slot === 'fout') await meld(slotAntwoord.error, 'koppelen', { code: 'koppelen_slot_fout' });
-  return slot;
+function neemSlot(sleutel: string): Promise<Slot> {
+  return neemUurjobSlot(maakClient(sleutel), 'koppelen', (fout, code) => meld(fout, 'koppelen', { code }));
 }
 
 async function draaiKoppelpas(sleutel: string): Promise<Response> {

@@ -37,6 +37,8 @@
  * zet een kopie in `supabase/functions/_shared/aanroeper/`.
  */
 
+import { binnenTermijn } from '../termijn/index.ts';
+
 /** De header waarin `pg_net` het cron-geheim meestuurt. */
 export const CRON_HEADER = 'x-cron-geheim';
 
@@ -187,16 +189,14 @@ export const SLOT_TERMIJN_MS = 10_000;
  * fout, en dus `fout` in `slotUit()`: dicht (security-review QS8-842, L1). Zonder
  * termijn wachtte een hangend verzoek tot de wandklok, en die geeft geen melding.
  */
-export async function metTermijn(antwoord: PromiseLike<SlotAntwoord>, ms = SLOT_TERMIJN_MS): Promise<SlotAntwoord> {
-  let klok: ReturnType<typeof setTimeout> | undefined;
-  const verlopen = new Promise<SlotAntwoord>((klaar) => {
-    klok = setTimeout(() => klaar({ data: null, error: { code: 'slot_termijn', message: `geen antwoord binnen ${ms} ms` } }), ms);
-  });
-  try {
-    return await Promise.race([antwoord, verlopen]);
-  } finally {
-    clearTimeout(klok);
-  }
+export function metTermijn(antwoord: PromiseLike<SlotAntwoord>, ms = SLOT_TERMIJN_MS): Promise<SlotAntwoord> {
+  // ⚠️ Sinds QS8-871 de gedeelde termijn uit `src/shared/termijn`, en niet meer een
+  //    eigen race: drie kopieën van dezelfde race liepen het risico dat een fix in
+  //    de ene de andere twee miste.
+  return binnenTermijn(antwoord, ms, {
+    data: null,
+    error: { code: 'slot_termijn', message: `geen antwoord binnen ${ms} ms` },
+  } satisfies SlotAntwoord);
 }
 
 /** Het antwoord van een run die het slot niet kon nemen omdat de RPC faalde. */
@@ -229,3 +229,55 @@ export function pauzebesluit(aanroeper: Aanroeper, slot: Slot): Pauzebesluit {
   if (slot === 'zonder_slot' && aanroeper === 'service_role') return { draai: true };
   return { draai: false, status: SLOT_FOUT_STATUS, code: 'slot_onbekend' };
 }
+
+/** De jobs die een slot nemen (0345, 0351). */
+export type SlotJob = 'rollover' | 'notificaties' | 'koppelen';
+
+/** Wat een Edge Function nodig heeft om het slot te nemen; de Supabase-client voldoet. */
+export interface SlotKlant {
+  rpc(naam: 'neem_uurjob_slot', args: { p_job: SlotJob }): PromiseLike<SlotAntwoord>;
+}
+
+/**
+ * Neemt het slot van een uurjob, met de termijn van `metTermijn()` en de indeling
+ * van `slotUit()`, en meldt wat de aanroeper moet weten — QS8-871.
+ *
+ * ⚠️⚠️ **Eén keer, voor alle drie de jobs.** Tot QS8-871 stond dit woordelijk in
+ *    `rollover/index.ts` en `notificaties/index.ts`, en in een derde vorm in
+ *    `koppelen/index.ts`. Een fix in de ene (QS8-842 maakte het slot dicht bij
+ *    een fout) moest in alle drie, en de derde uurjob kwam er juist bij.
+ *
+ * ⚠️ De naam van de RPC staat hier letterlijk: `keten:controle` zoekt een
+ *    letterlijke `.rpc('…')` om te weten dat de functie een aanroeper heeft.
+ *
+ * `melden` krijgt de fout en `<job>_slot_onbekend` (de RPC bestaat niet) of
+ * `<job>_slot_fout` (hij bestaat en faalde), en wordt afgewacht.
+ */
+export async function neemUurjobSlot(
+  klant: SlotKlant,
+  job: SlotJob,
+  melden: (fout: unknown, code: string) => Promise<unknown>,
+  ms = SLOT_TERMIJN_MS,
+): Promise<Slot> {
+  const antwoord = await metTermijn(klant.rpc('neem_uurjob_slot', { p_job: job }), ms);
+  const slot = slotUit(antwoord);
+  if (slot === 'zonder_slot') await melden(antwoord.error, `${job}_slot_onbekend`);
+  if (slot === 'fout') await melden(antwoord.error, `${job}_slot_fout`);
+  return slot;
+}
+
+/**
+ * Het antwoord van een rollover- of notificatierun die het slot niet kreeg — QS8-871.
+ *
+ * - `bezet`: een andere run heeft het; `200` met `ok: true`, want die doet het werk.
+ * - `fout`: de RPC faalde; `503`, en de run doet niets (QS8-842).
+ *
+ * ⚠️ Koppelen heeft zijn eigen antwoorden (`pauzebesluit()`): daar betekent een bezet
+ *    slot `te_vroeg`, en is ook een ontbrekende RPC dicht voor de cron-weg.
+ */
+export function slotAntwoord(slot: 'bezet' | 'fout'): { readonly status: number; readonly body: Readonly<Record<string, unknown>> } {
+  return slot === 'bezet'
+    ? { status: 200, body: { ok: true, overgeslagen: 'loopt_al' } }
+    : { status: SLOT_FOUT_STATUS, body: { ok: false, error: 'slot_fout' } };
+}
+
