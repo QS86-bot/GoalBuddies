@@ -32,7 +32,7 @@ export const VENSTERFUNCTIE = 'sluit_uurjob_venster';
 /** Hoe lang een run op het sluiten wacht (onwrikbare regel 14: elke externe call een timeout). */
 export const VENSTER_TERMIJN_MS = 10_000;
 
-export type Uurjob = 'rollover' | 'notificaties';
+export type Uurjob = 'rollover' | 'notificaties' | 'koppelen';
 
 /**
  * - `gesloten`: het venster van deze run is nu dicht.
