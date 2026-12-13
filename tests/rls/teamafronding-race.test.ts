@@ -19,8 +19,9 @@ import { PSQL_OMGEVING, psql, psqlBasisArgumenten } from './psql-stack';
  *    hetzelfde.
  *
  * ⚠️ **Met de hand gebroken vóór hij geloofd werd** (📏 13-12-2026, lokale stack): zonder `for update` in
- *    `trek_teamdoel_afronding_in()` wacht de intrekking niet aan het begin maar pas bij haar `update`, en schrijft die
- *    dan over de goedgekeurde rij heen; het eerste geval wordt rood.
+ *    `trek_teamdoel_afronding_in()` leest de intrekking de aanvraag zonder te wachten, wacht pas bij haar `update`, en
+ *    meldt daarna `ok` over een teamdoel dat al afgerond is; het eerste geval wordt rood ("expected { ok: true } to
+ *    deeply equal { ok: false, reason: 'niet_actief' }").
  */
 
 const SETUP_TIMEOUT = 240_000;
