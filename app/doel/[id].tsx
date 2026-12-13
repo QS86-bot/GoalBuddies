@@ -13,6 +13,7 @@ import {
   type WeekpasBijAdempauze,
 } from '@/schermen/doel';
 import { StrafIntrekken } from '@/schermen/straf';
+import { LosAandeel } from '@/schermen/teamdoel';
 import {
   beslissendeGroep,
   enigeOfGekozen,
@@ -336,6 +337,8 @@ export default function DoelDetail() {
 
             {/* Aangekomen via het weekpasaanbod (QS8-849): het formulier eerst, zodat je niet hoeft te zoeken. */}
             {adempauzeWeek === null ? null : <Adempauzes key="adempauze-boven" doel={d} {...adempauze} />}
+
+            <LosAandeel goalId={d.id} />
 
             <GedeeldMet
               goalId={d.id}

@@ -48,6 +48,8 @@ const REGISTER: Readonly<Record<string, string>> = {
   // QS8-653
   actief_organisatielid: 'leest alleen of iemand actief lid is; geeft een boolean en geen rol',
   maak_teamgroep: 'beheerderspoort op een schrijfactie (besluit 13)',
+  // QS8-880
+  archiveer_organisatie: 'beheerderspoort op een schrijfactie (besluit 13); geeft alleen ok of een reden, geen aantallen',
   keur_teamdoel_goed:
     'QS8-662 (0326): leest of iemand met een aandeel actief organisatielid is, voor de teambonus ' +
     '(besluit van Quinten). Geen rol, en hij geeft niets terug behalve ok of een reden.',
