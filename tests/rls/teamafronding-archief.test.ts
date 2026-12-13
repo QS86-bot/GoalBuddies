@@ -142,4 +142,31 @@ describe.runIf(rlsTestsConfigured)('archiveren laat een afrondaanvraag vervallen
     expect(okVan(await rpc(anna, 'archiveer_groep', { p_group_id: team, p_bevestigd: true }))).toBe(true);
     expect(await stand(doel)).toMatchObject({ status: 'completed', afronding_gevraagd_door: xavi.id });
   }, SETUP_TIMEOUT);
+
+  /**
+   * Heropenen brengt de oude aanvraag niet terug, en een lid kan opnieuw aanvragen (securityreview QS8-892, M2).
+   *
+   * Het besluit van Quinten belooft dat een heropende groep zonder aanvraag begint. Zonder dit geval kon een latere
+   * migratie (bijvoorbeeld een heropening die een aanvraag herstelt) die belofte breken zonder dat iets rood werd.
+   * `heropen_groep()` vraagt een beheerder die lid is; een teamgroep heeft er van zichzelf geen, dus bert wordt met de
+   * service-rol beheerder (er is geen RPC die promoveert).
+   */
+  it('heropenen brengt de aanvraag niet terug, en daarna kan een lid opnieuw aanvragen (securityreview QS8-892, M2)', async () => {
+    const team = await teamMetLeden('Team Terug');
+    const doel = await teamdoelMetAanvraag(team, 'Komt terug');
+    expect((await adminDb().from('group_members').update({ role: 'admin' }).eq('group_id', team).eq('user_id', bert.id)).error).toBeNull();
+
+    expect(okVan(await rpc(anna, 'archiveer_groep', { p_group_id: team, p_bevestigd: true }))).toBe(true);
+    expect(await stand(doel)).toEqual({ status: 'active', afronding_gevraagd_door: null, afronding_gevraagd_op: null });
+
+    const heropend = await rpc(bert, 'heropen_groep', { p_group_id: team, p_bevestigd: true });
+    expect(okVan(heropend), JSON.stringify(heropend)).toBe(true);
+    // De oude aanvraag komt niet terug.
+    expect(await stand(doel)).toEqual({ status: 'active', afronding_gevraagd_door: null, afronding_gevraagd_op: null });
+    expect((await rpc(bert, 'teamdoel_afrondstand', { p_team_goal_id: doel })).data).toEqual([{ gevraagd: false, door_mij: false }]);
+
+    // Een lid vraagt opnieuw aan, en dat is een nieuwe aanvraag.
+    expect(okVan(await rpc(xavi, 'vraag_teamdoel_afronding', { p_team_goal_id: doel }))).toBe(true);
+    expect(await stand(doel)).toMatchObject({ status: 'active', afronding_gevraagd_door: xavi.id });
+  }, SETUP_TIMEOUT);
 });

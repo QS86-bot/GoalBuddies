@@ -35,6 +35,14 @@
 --    het teamdoel. Dat is dezelfde volgorde als een vertrek (0352) en als
 --    `keur_teamdoel_goed()` (0352, 0353).
 --
+-- ⚠️ **De race hoort bij QS8-886 (#913).** Een aanvraag die binnenkomt terwijl
+--    het archiveren nog niet gecommit is, ziet deze trigger niet: die vond de
+--    rij in zijn snapshot zonder aanvraag (securityreview, M1; 📏 gemeten op de
+--    lokale stack: `ok: true` en daarna een open aanvraag in een archief). Dat
+--    sluit de groepslock in `vraag_teamdoel_afronding()` op #913. De twee horen
+--    samen: deze trigger voor wat er al stond, #913 voor wat tijdens het
+--    archiveren binnenkomt.
+--
 -- ⚠️ **Geen spoor.** Geen systeembericht, geen `group_events`-rij en geen
 --    tijdstip (domeinregel 7); het archiveren zelf laat al een
 --    `group_archived`-rij na. Alleen een lopend teamdoel (`status = 'active'`):
