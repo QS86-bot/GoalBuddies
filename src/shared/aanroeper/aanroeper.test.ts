@@ -10,6 +10,7 @@ import {
   rolUit,
   slotUit,
   toegangVan,
+  pauzebesluit,
 } from './index';
 
 /** Een JWT-vorm met de gegeven claims; de handtekening is nep, die controleert het platform. */
@@ -175,5 +176,24 @@ describe('metTermijn — de slot-RPC wacht niet tot de wandklok (QS8-842, L1)', 
   it('heeft een termijn onder de wandklok', () => {
     expect(SLOT_TERMIJN_MS).toBeGreaterThan(0);
     expect(SLOT_TERMIJN_MS).toBeLessThanOrEqual(30_000);
+  });
+});
+
+describe('pauzebesluit — QS8-839', () => {
+  it('draait met het slot, en noemt een bezet slot te_vroeg', () => {
+    expect(pauzebesluit('cron', 'vrij')).toEqual({ draai: true });
+    expect(pauzebesluit('cron', 'bezet')).toEqual({ draai: false, status: 200, overgeslagen: 'te_vroeg' });
+    expect(pauzebesluit('service_role', 'bezet')).toMatchObject({ draai: false, overgeslagen: 'te_vroeg' });
+  });
+
+  // ⚠️⚠️ De grendel: zonder slot geen rem op de frequentie, dus geen cron-run.
+  it('sluit de cron-weg zonder slot, en bij een fout voor iedereen', () => {
+    expect(pauzebesluit('cron', 'zonder_slot')).toEqual({ draai: false, status: 503, code: 'slot_onbekend' });
+    expect(pauzebesluit('cron', 'fout')).toEqual({ draai: false, status: 503, code: 'slot_onbekend' });
+    expect(pauzebesluit('service_role', 'fout')).toMatchObject({ draai: false, status: 503 });
+  });
+
+  it('laat service_role doorlopen als de RPC nog niet bestaat, zoals bij de andere jobs', () => {
+    expect(pauzebesluit('service_role', 'zonder_slot')).toEqual({ draai: true });
   });
 });
