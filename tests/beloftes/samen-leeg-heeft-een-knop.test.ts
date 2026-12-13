@@ -22,6 +22,11 @@ import { zonderCommentaar } from '../../scripts/zonder-commentaar.mjs';
  * Met de hand gebroken (06-12-2026), één mutatie per grendel:
  *   - `action: …` uit de lege staat → "de lege staat draagt een knop…" rood;
  *   - `nieuweGroep` naar `router.push('/')` → "…die naar /groep/nieuw gaat" rood.
+ *
+ * ⚠️ **Sinds QS8-844 leest deze toets `function SamenScherm(`.** Het default-export
+ *    `Samen()` is daar een omhulsel geworden dat de inhoud bij elke terugkeer opnieuw
+ *    mount; wat deze toets bewaakt staat in `SamenScherm()`. Na de verhuizing met de hand
+ *    gebroken (06-12-2026): dezelfde mutatie, dezelfde toets rood.
  */
 
 const BRON = zonderCommentaar(
@@ -38,7 +43,7 @@ function lichaam(kop: string): string {
 
 /** Het object dat `Samen()` als `empty` aan zijn `AsyncView` geeft. */
 function legeStaat(): string {
-  const samen = lichaam('export default function Samen(');
+  const samen = lichaam('function SamenScherm(');
   const start = samen.indexOf('empty={{');
   if (start < 0) throw new Error('geen empty={{ in Samen()');
   const eind = samen.indexOf('}}', start);
@@ -51,13 +56,13 @@ describe('de lege staat van /doel/samen', () => {
   });
 
   it('…die naar /groep/nieuw gaat, met het doel erbij', () => {
-    const samen = lichaam('export default function Samen(');
+    const samen = lichaam('function SamenScherm(');
     expect(samen).toMatch(
       /const nieuweGroep = \(\) => router\.push\(`\/groep\/nieuw\?doel=\$\{encodeURIComponent\(doelId\)\}`\);/,
     );
   });
 
   it('KiesGroep gebruikt hetzelfde pad, zodat de twee knoppen niet uit de pas lopen', () => {
-    expect(lichaam('export default function Samen(')).toContain('onNieuweGroep={nieuweGroep}');
+    expect(lichaam('function SamenScherm(')).toContain('onNieuweGroep={nieuweGroep}');
   });
 });

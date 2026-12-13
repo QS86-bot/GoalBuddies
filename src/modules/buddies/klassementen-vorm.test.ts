@@ -5,7 +5,6 @@ import {
   naarKlassementenRij,
   ontdubbelRijen,
   toonAlleLeden,
-  uniekeKaarten,
   type KlassementenRij,
 } from './klassementen-vorm';
 
@@ -81,16 +80,6 @@ describe('groepeerKlassementen', () => {
   it('markeert een groep waar iedereen op nul staat', () => {
     const kaarten = groepeerKlassementen([rij('g', 'a', 0, 1), rij('g', 'ik', 0, 1)], 'ik');
     expect(kaarten[0]?.iedereenOpNul).toBe(true);
-  });
-});
-
-describe('uniekeKaarten', () => {
-  it('laat de eerste van een dubbele groep staan', () => {
-    const een = groepeerKlassementen([rij('g', 'a', 1, 1)], 'ik');
-    const twee = groepeerKlassementen([rij('g', 'a', 5, 1), rij('h', 'a', 1, 1)], 'ik');
-    const samen = uniekeKaarten([...een, ...twee]);
-    expect(samen.map((k) => k.groupId)).toEqual(['g', 'h']);
-    expect(samen[0]?.bovenste[0]?.punten).toBe(1);
   });
 });
 
