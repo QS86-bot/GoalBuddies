@@ -3,8 +3,6 @@ import { t } from '../../shared/i18n';
 import { reportError } from '../../lib/observability';
 import { supabase } from '../../lib/supabase';
 
-import { achterafDb } from './weekpas-achteraf.tijdelijk';
-
 /**
  * De weekpas achteraf inzetten — QS8-827 (scherm), migratie 0346 (QS8-756, database).
  *
@@ -42,7 +40,7 @@ export type WeekpasVensters = ReadonlyMap<string, WeekpasVenster>;
  *    De fout gaat wel naar `reportError`.
  */
 export async function fetchWeekpasVensters(): Promise<WeekpasVensters> {
-  const { data, error } = await achterafDb().rpc('open_weekpasvensters');
+  const { data, error } = await supabase().rpc('open_weekpasvensters');
 
   if (error) {
     reportError(error, 'weekpas.vensters', { sqlstate: error.code });
@@ -109,7 +107,7 @@ export type AchterafUitkomst =
  *    database over die week.
  */
 export async function zetWeekpasAchterafIn(goalId: string, cycleStart: string): Promise<AchterafUitkomst> {
-  const { data, error } = await achterafDb().rpc('zet_weekpas_achteraf_in', {
+  const { data, error } = await supabase().rpc('zet_weekpas_achteraf_in', {
     p_goal_id: goalId,
     p_cycle_start_date: cycleStart,
   });
