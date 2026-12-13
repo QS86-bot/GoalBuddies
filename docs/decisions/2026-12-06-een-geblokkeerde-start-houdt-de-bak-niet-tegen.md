@@ -116,7 +116,7 @@ zijn antwoord. Dat vraagt een Edge-deploy en is een vervolgstap.
 
 **Grendel:** `tests/rls/buddymatcher-begrensd.test.ts`, per grendel geijkt.
 
-## Vervolg QS8-870 (09-12-2026): eerst per persoon, dan de grens van 50 (migratie 0350, voorlopig)
+## Vervolg QS8-870 (09-12-2026): eerst per persoon, dan de grens van 50 (migratie 0355)
 
 De binnenste query van `vorm_buddygroepen()` pakte per bak de oudste 50 wachtende
 rijen en ontdubbelde pas daarna per persoon. De wachtrij begrenst per doel, niet

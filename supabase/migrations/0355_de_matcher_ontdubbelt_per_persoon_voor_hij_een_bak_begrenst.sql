@@ -1,13 +1,12 @@
--- 0350_de_matcher_ontdubbelt_per_persoon_voor_hij_een_bak_begrenst.sql — de
+-- 0355_de_matcher_ontdubbelt_per_persoon_voor_hij_een_bak_begrenst.sql — de
 -- matcher neemt per bak eerst één rij per persoon en pas dan de oudste 50 (QS8-870).
 --
--- ⚠️ Voorlopig nummer. Deze migratie stapelt op #880 (0349 hier, 0352 bij het
---    landen) en komt ná 0352/0353/0354; hernummer bij het landen met
---    `npm run migratie:hernummer`.
+-- ⚠️ Hernummerd op 13-12-2026 van 0350 naar 0355: deze migratie stapelt op #880
+--    (0352) en komt ná 0353 (#885) en 0354 (#901).
 --
 -- ROLLBACK-PAD:
 --   -- `vorm_buddygroepen(date, integer)` woordelijk terug uit de migratie van
---   -- #880 (nu 0349_de_matcher_probeert_hoogstens_tien_startrijen_en_stopt_binnen_zes_seconden.sql).
+--   -- #880 (nu 0352_de_matcher_probeert_hoogstens_tien_startrijen_en_stopt_binnen_zes_seconden.sql).
 --   -- Eén `create or replace` met dezelfde handtekening; er verandert geen
 --   -- tabel, kolom, grant of index. Daarna houdt één persoon met veel doelen
 --   -- weer een bak tegen.
@@ -146,8 +145,8 @@ begin
 
     -- ⚠️ Hoogstens één rij per gebruiker: iemand met drie wachtende doelen in
     --    dezelfde bak mag die bak niet in zijn eentje vullen.
-    -- ⚠️⚠️ **Eerst per persoon de oudste rij, dán de grens van 50** (0350,
-    --    QS8-870). Op 0347 t/m 0349 pakte de CTE de oudste 50 rijen en ontdubbelde
+    -- ⚠️⚠️ **Eerst per persoon de oudste rij, dán de grens van 50** (0355,
+    --    QS8-870). Op 0347, 0348 en 0352 pakte de CTE de oudste 50 rijen en ontdubbelde
     --    daarna. De wachtrij staat één wachtende rij per doel toe, niet per
     --    persoon, dus één persoon met 50 doelen in dezelfde bak vulde die 50 in
     --    zijn eentje: na het ontdubbelen bleef er één over, de bak werd elk uur
