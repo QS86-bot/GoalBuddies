@@ -1,0 +1,293 @@
+// @vitest-environment jsdom
+import { act, createElement } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
+
+import { opmaaktaal, t } from '@/shared/i18n';
+import { freezeNow, toonDatum, unfreezeNow } from '@/shared/time';
+
+import { renderScherm, routeParams, router, ruimAllesOp, type GerenderdScherm } from './scherm';
+
+/**
+ * "Adempauze achteraf instellen": van de knop op Vandaag tot `plan_adempauze` met de gemiste week — QS8-849.
+ *
+ * ⚠️ De belofte is de keten en niet een onderdeel. Vóór QS8-849 klopte elk onderdeel: de knop opende het doel, het
+ *    formulier plande wat erin stond, en de RPC toetste de week. Alleen kwam de gemiste week nooit in het formulier,
+ *    en stond er de datum van vandaag als voorbeeld. Wie die overnam, zette een pauze op de lopende week die niet meer
+ *    te annuleren was. Deze test loopt daarom de hele weg: de echte `StandBlok` en `WeekpasAchteraf` op Vandaag, de
+ *    route die `app/(tabs)/index.tsx` ervan maakt (`doelMetAdempauze`, zoals daar), en het echte doelscherm
+ *    `app/doel/[id].tsx` met het echte formulier, `periodeUitDatums()` en `planAdempauze()`. Alleen de netwerkgrens
+ *    (`@/lib/supabase`) en de sessie zijn vervangen.
+ *
+ * ⚠️ `app/(tabs)/index.tsx` zelf laadt niet onder jsdom (zie `./scherm.ts`). De ene regel daarin die de route bouwt is
+ *    door de typecheck gedekt en hier nagebootst met dezelfde functie.
+ *
+ * ⚠️ Twee week-starts (domeinregel 1): maandag en zondag. De week die de RPC krijgt is die van het venster, ook als
+ *    vandaag in een andere week valt.
+ */
+
+const mocks = vi.hoisted(() => ({
+  rpc: undefined as unknown as Mock<(...a: unknown[]) => unknown>,
+  weekStartDay: 1,
+  /** Rijen van `week_pass_events` (eigen rijen; RLS zit niet in deze nep-database). */
+  passen: [] as { goal_id: string; event: string; cycle_start_date: string }[],
+}));
+
+const DOEL = {
+  id: 'g-1',
+  owner_id: 'u-1',
+  title: 'Hardlopen',
+  description: null,
+  category: 'health',
+  identity_statement: null,
+  target_date: '2027-03-01',
+  status: 'active',
+  milestones_done: 0,
+  milestones_total: 0,
+  weekly_approved: 0,
+  weekly_total: 0,
+};
+
+/**
+ * `week_pass_events` met de filters echt toegepast (`eq`, `gte`, `lte`): zo toetst de test ook wélke rijen de zin
+ * laten verschijnen, en niet alleen dát er een rij is.
+ */
+function passenKeten(): unknown {
+  const filters: ((r: Record<string, string>) => boolean)[] = [];
+  const keten: Record<string, unknown> = {
+    select: () => keten,
+    eq: (k: string, w: string) => (filters.push((r) => r[k] === w), keten),
+    gte: (k: string, w: string) => (filters.push((r) => (r[k] ?? '') >= w), keten),
+    lte: (k: string, w: string) => (filters.push((r) => (r[k] ?? '') <= w), keten),
+    limit: (n: number) =>
+      Promise.resolve({ data: mocks.passen.filter((r) => filters.every((f) => f(r))).slice(0, n), error: null }),
+  };
+  return keten;
+}
+
+/** Elke tabelquery levert leeg op, behalve het doel zelf; elke RPC gaat langs `mocks.rpc`. */
+function keten(tabel: string): unknown {
+  if (tabel === 'week_pass_events') return passenKeten();
+  const uitkomst = tabel === 'goal_dashboard' ? { data: DOEL, error: null } : { data: [], error: null, count: 0 };
+  const proxy: unknown = new Proxy(() => proxy, {
+    get: (_doel, sleutel) => {
+      if (sleutel === 'then') return (ok: (w: unknown) => unknown) => Promise.resolve(uitkomst).then(ok);
+      if (sleutel === 'maybeSingle' || sleutel === 'single') return () => Promise.resolve(uitkomst);
+      return () => proxy;
+    },
+    apply: () => proxy,
+  });
+  return proxy;
+}
+
+vi.mock('@/lib/supabase', () => ({
+  supabase: () => ({
+    from: (tabel: string) => keten(tabel),
+    rpc: (naam: string, ...a: unknown[]) => mocks.rpc(naam, ...a),
+    channel: () => ({ on: () => ({ subscribe: () => ({}) }), subscribe: () => ({}) }),
+    removeChannel: () => undefined,
+    storage: { from: () => keten('storage') },
+  }),
+}));
+vi.mock('@/lib/observability', () => ({ reportError: vi.fn() }));
+vi.mock('@/modules/auth', async (echt) => ({
+  ...(await echt<typeof import('@/modules/auth')>()),
+  useSession: () => ({ userId: 'u-1' }),
+  useProfiel: () => ({
+    profiel: { id: 'u-1', tz: 'Europe/Amsterdam', week_start_day: mocks.weekStartDay },
+    loading: false,
+  }),
+}));
+
+async function vandaag(cycleStart: string) {
+  const { StandBlok } = await import('@/schermen/vandaag/StandBlok');
+  const { doelMetAdempauze } = await import('@/schermen/doel');
+  const onAdempauzeAchteraf = vi.fn((id: string, week: string) => router.push(doelMetAdempauze(id, week)));
+  const scherm = await renderScherm(() =>
+    createElement(StandBlok, {
+      standen: new Map([
+        [
+          'g-1',
+          {
+            goalId: 'g-1',
+            huidigeReeks: 5,
+            besteReeks: 7,
+            punten: 12,
+            weekpas: { voorraad: 1, maximum: 2, voltooideCycli: 6, totVolgende: 4, laatstVerbruikt: null },
+          },
+        ],
+      ]),
+      titels: new Map([['g-1', 'Hardlopen']]),
+      afgeslotenCyclus: cycleStart,
+      loading: false,
+      vensters: new Map([['g-1', { cycleStart, tot: '2026-12-08T10:00:00.000Z' }]]),
+      tz: 'Europe/Amsterdam',
+      onKlaar: vi.fn(),
+      onAdempauzeAchteraf,
+    }),
+  );
+  return { scherm, onAdempauzeAchteraf };
+}
+
+/** Wat `router.push` kreeg, als de parameters die expo-router aan het doelscherm geeft. */
+function paramsUitPush(): Record<string, string> {
+  const href = router.push.mock.calls.at(-1)?.[0] as string;
+  const url = new URL(href, 'https://x');
+  const [, , id] = url.pathname.split('/');
+  return { id: decodeURIComponent(id ?? ''), ...Object.fromEntries(url.searchParams) };
+}
+
+async function doelscherm(params: Record<string, string>): Promise<GerenderdScherm> {
+  for (const k of Object.keys(routeParams)) delete routeParams[k];
+  Object.assign(routeParams, params);
+  const { default: Scherm } = await import('../../app/doel/[id]');
+  const scherm = await renderScherm(Scherm);
+  await act(async () => {
+    await new Promise((r) => setTimeout(r, 0));
+  });
+  return scherm;
+}
+
+/** De twee datumvelden van de adempauze: de enige met vandaag als voorbeeld. */
+function veldwaarden(): string[] {
+  return [...document.querySelectorAll('input')].filter((i) => i.placeholder === VANDAAG).map((i) => i.value);
+}
+
+const VANDAAG = '2026-12-07';
+
+beforeEach(async () => {
+  // react-native-web geeft hier geen abonnement terug, en het doelscherm ruimt er een op bij het weghalen.
+  const { AccessibilityInfo } = await import('react-native');
+  vi.spyOn(AccessibilityInfo, 'addEventListener').mockReturnValue({ remove: () => undefined } as never);
+  freezeNow(new Date('2026-12-07T09:00:00Z'));
+  mocks.rpc = vi.fn().mockResolvedValue({ data: { ok: true, id: 'b-1' }, error: null });
+  mocks.weekStartDay = 1;
+  mocks.passen = [];
+  router.push.mockReset();
+});
+
+afterEach(() => {
+  unfreezeNow();
+  ruimAllesOp();
+});
+
+describe('van "Adempauze achteraf instellen" tot plan_adempauze', () => {
+  for (const geval of [
+    { naam: 'maandag', weekStartDay: 1, gemist: '2026-11-30' },
+    { naam: 'zondag', weekStartDay: 0, gemist: '2026-11-29' },
+  ]) {
+    it(`plant de gemiste week en niet de lopende — week-start ${geval.naam}`, async () => {
+      mocks.weekStartDay = geval.weekStartDay;
+
+      const op = await vandaag(geval.gemist);
+      await op.scherm.klik(t('weekpas.achteraf_adempauze_knop'));
+      expect(op.onAdempauzeAchteraf).toHaveBeenCalledWith('g-1', geval.gemist);
+      const naarDoel = paramsUitPush();
+      ruimAllesOp();
+
+      const scherm = await doelscherm(naarDoel);
+
+      // Ingevuld en open, en de afronding noemt de gemiste week.
+      expect(veldwaarden()).toEqual([geval.gemist, geval.gemist]);
+      expect(scherm.tekst()).toContain(t('adempauze.wordt_een_week', { van: toonDatum(geval.gemist, opmaaktaal()) }));
+      // Niets ingepland zolang de gebruiker niet zelf drukt (domeinregel 5).
+      expect(mocks.rpc).not.toHaveBeenCalledWith('plan_adempauze', expect.anything());
+
+      await scherm.klik(t('adempauze.inplannen'));
+
+      const planningen = mocks.rpc.mock.calls.filter(([naam]) => naam === 'plan_adempauze');
+      expect(planningen).toEqual([
+        ['plan_adempauze', { p_goal_id: 'g-1', p_starts_cycle: geval.gemist, p_ends_cycle: geval.gemist }],
+      ]);
+      // Na een gelukte planning gaat de week uit de route: verversen opent het formulier niet opnieuw.
+      expect(router.setParams).toHaveBeenCalledWith({ adempauze: undefined });
+    });
+  }
+
+  it('zonder week in de route blijft het formulier dicht, zoals altijd', async () => {
+    const scherm = await doelscherm({ id: 'g-1' });
+
+    expect(veldwaarden()).toEqual([]);
+    expect(scherm.knoppen()).toContain(t('adempauze.inplannen_knop'));
+  });
+
+  it('een week van een oud raster opent het formulier niet (week-start intussen gewijzigd)', async () => {
+    // Het venster ligt op maandag 30-11; het profiel staat nu op donderdag. Afgerond naar donderdag zou de pauze
+    // 26-11 worden, en die dekt het gemiste weekdoel van 30-11 niet (naadreview 08-12-2026).
+    mocks.weekStartDay = 4;
+    await doelscherm({ id: 'g-1', adempauze: '2026-11-30' });
+
+    expect(veldwaarden()).toEqual([]);
+  });
+
+  it('een ongeldige week in de route opent het formulier niet', async () => {
+    await doelscherm({ id: 'g-1', adempauze: '2026-02-30' });
+
+    expect(veldwaarden()).toEqual([]);
+  });
+
+  // De security-review van QS8-849: een link van een ander mag het formulier niet invullen op de week die loopt.
+  for (const geval of [
+    { naam: 'maandag', weekStartDay: 1, lopend: '2026-12-07', toekomst: '2026-12-14' },
+    { naam: 'zondag', weekStartDay: 0, lopend: '2026-12-06', toekomst: '2026-12-13' },
+  ]) {
+    it(`een week die nog loopt of nog komt, opent het formulier niet — week-start ${geval.naam}`, async () => {
+      mocks.weekStartDay = geval.weekStartDay;
+
+      for (const week of [geval.lopend, geval.toekomst]) {
+        await doelscherm({ id: 'g-1', adempauze: week });
+        expect(veldwaarden()).toEqual([]);
+        ruimAllesOp();
+      }
+    });
+  }
+});
+
+/**
+ * QS8-848, optie A deel 1: een adempauze op een week waarop al een weekpas verbruikt is, geeft die pas niet terug. Het
+ * formulier zegt dat vóórdat je drukt, en alleen dan.
+ */
+describe('de waarschuwing over een verbruikte weekpas (QS8-848)', () => {
+  const zin = () => t('adempauze.weekpas_komt_niet_terug');
+
+  for (const geval of [
+    { naam: 'maandag', weekStartDay: 1, gemist: '2026-11-30' },
+    { naam: 'zondag', weekStartDay: 0, gemist: '2026-11-29' },
+  ]) {
+    it(`staat er bij een verbruikte pas op die week — week-start ${geval.naam}`, async () => {
+      mocks.weekStartDay = geval.weekStartDay;
+      mocks.passen = [{ goal_id: 'g-1', event: 'spent', cycle_start_date: geval.gemist }];
+
+      const scherm = await doelscherm({ id: 'g-1', adempauze: geval.gemist });
+
+      expect(scherm.tekst()).toContain(zin());
+    });
+  }
+
+  it.each([
+    ['geen pas', []],
+    ['een verdiende pas, geen verbruikte', [{ goal_id: 'g-1', event: 'earned', cycle_start_date: '2026-11-30' }]],
+    ['een verbruikte pas op de week ervoor', [{ goal_id: 'g-1', event: 'spent', cycle_start_date: '2026-11-23' }]],
+    ['een verbruikte pas op de week erna', [{ goal_id: 'g-1', event: 'spent', cycle_start_date: '2026-12-07' }]],
+    ['een verbruikte pas op een ander doel', [{ goal_id: 'g-2', event: 'spent', cycle_start_date: '2026-11-30' }]],
+  ])('staat er niet bij %s', async (_naam, passen) => {
+    mocks.passen = passen;
+
+    const scherm = await doelscherm({ id: 'g-1', adempauze: '2026-11-30' });
+
+    expect(scherm.tekst()).toContain(t('adempauze.wordt_een_week', { van: toonDatum('2026-11-30', opmaaktaal()) }));
+    expect(scherm.tekst()).not.toContain(zin());
+  });
+
+  it('de zin houdt niets tegen: inplannen roept plan_adempauze gewoon aan', async () => {
+    mocks.passen = [{ goal_id: 'g-1', event: 'spent', cycle_start_date: '2026-11-30' }];
+    const scherm = await doelscherm({ id: 'g-1', adempauze: '2026-11-30' });
+
+    await scherm.klik(t('adempauze.inplannen'));
+
+    expect(mocks.rpc).toHaveBeenCalledWith('plan_adempauze', {
+      p_goal_id: 'g-1',
+      p_starts_cycle: '2026-11-30',
+      p_ends_cycle: '2026-11-30',
+    });
+  });
+});
