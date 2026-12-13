@@ -321,16 +321,9 @@ export const WACHT_OP_EEN_BESLUIT = {
   // ⚠️ De zeven organisatie-RPC's van 0316 (gebouwd als 0299) stonden hier van 17-11-2026
   //    (QS8-652) tot 18-11-2026: de migratie landde vóór de schermen, zoals de epic QS8-650
   //    het knipt. QS8-657 heeft de aanroepers gebouwd en de rijen zijn weg.
-  // ⚠️ De twee rolwijzigingen van QS8-695 (0318) hebben nog geen aanroeper: QS8-657
-  //    is op een tak zonder 695 gebouwd (vastgesteld bij het hernummeren, 20-11-2026).
-  benoem_organisatiebeheerder:
-    'Schrijfpad van een organisatiebeheerder (0318, QS8-695). Er is nog geen scherm: QS8-657 is gebouwd vóór QS8-695 en roept hem niet aan. ' +
-    '**Vraag:** krijgt hij daar een aanroeper? Zo ja, dan gaat deze rij weg zodra die er is; ' +
-    'zo nee, dan hoort de RPC weg.',
-  treed_terug_als_organisatiebeheerder:
-    'Schrijfpad van een organisatiebeheerder (0318, QS8-695). Er is nog geen scherm: QS8-657 is gebouwd vóór QS8-695 en roept hem niet aan. ' +
-    '**Vraag:** krijgt hij daar een aanroeper? Zo ja, dan gaat deze rij weg zodra die er is; ' +
-    'zo nee, dan hoort de RPC weg.',
+  // ⚠️ De twee rolwijzigingen van QS8-695 (0318) stonden hier van 20-11-2026 tot 09-12-2026:
+  //    QS8-657 was op een tak zonder 695 gebouwd. QS8-879 heeft de aanroepers gebouwd
+  //    (`benoemBeheerder()` en `treedTerugAlsBeheerder()`, ledenlijst van `/organisatie/[id]`).
   // ⚠️ De drie teamdoel-RPC's van 0319 en 0320 (QS8-654, QS8-655) stonden hier tot
   //    18-11-2026: het scherm is QS8-658 en heeft de aanroepers gebouwd.
   // ⚠️ De twee afrond-RPC's van QS8-662 (0326) hebben nog geen aanroeper: de

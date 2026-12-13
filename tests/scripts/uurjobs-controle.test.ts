@@ -79,11 +79,12 @@ describe('uurjobsUit', () => {
     //    bewaakt met dezelfde grens als `hoofdrun:stand` gebruikt. Haal je hem uit
     //    deze lijst, dan leest niemand zijn runlijst meer.
     //
-    // ⚠️ `rollover.yml` en `notificaties.yml` staan tot de uitrol van 0345 nog
-    //    elk uur (QS8-835): `pg_cron` draait op productie pas daarna. Stap 11 van
-    //    `docs/DEPLOY.md` §2.10 zet ze op */6; dan verhuizen ze naar `reservejobsUit`.
-    // ⚠️ `koppelen.yml` idem tot de uitrol van 0351 (QS8-839): stap 6 van §2.11.
-    expect(uurjobsUit(echteWorkflows())).toEqual(['advisories.yml', 'koppelen.yml', 'notificaties.yml', 'rollover.yml']);
+    // ⚠️ `rollover.yml` en `notificaties.yml` staan sinds 11-12-2026 op */6 (stap 11
+    //    van `docs/DEPLOY.md` §2.10, QS8-835): ze zijn het reservenet achter `pg_cron`
+    //    en worden bewaakt door `reservejobsUit`, niet hier.
+    // ⚠️ `koppelen.yml` staat nog elk uur tot de uitrol van 0351 (QS8-839): stap 6
+    //    van §2.11 zet hem daarna op */6.
+    expect(uurjobsUit(echteWorkflows())).toEqual(['advisories.yml', 'koppelen.yml']);
   });
 
   // ⚠️ De minuten van Actions (QS8-126): de koppelpas vuurt op minuut 45, en
@@ -170,8 +171,10 @@ describe('uurjobsUit', () => {
 });
 
 describe('nachtjobsUit — QS8-810', () => {
-  it('vindt precies de browsertest in de echte map', () => {
-    expect(nachtjobsUit(echteWorkflows())).toEqual(['browsertest.yml']);
+  it('vindt precies de browsertest en de netproef in de echte map', () => {
+    // ⚠️ `netproef.yml` kwam erbij met QS8-893: een dagelijkse proef op productie,
+    //    die zo zonder eigen bewaker een hartslag krijgt.
+    expect(nachtjobsUit(echteWorkflows())).toEqual(['browsertest.yml', 'netproef.yml']);
   });
 
   it('laat een uurjob, een wekelijkse job en een uitgecommentarieerde cron met rust', () => {
@@ -204,7 +207,13 @@ describe('bewaakteJobsUit — elke job zijn eigen grens', () => {
     const advisories = jobs.find((j) => j.naam === 'advisories.yml');
     expect(advisories).toMatchObject({ drempelUur: GETOLEREERDE_VERTRAGING_UUR, alleenMain: false });
     expect(GETOLEREERDE_VERTRAGING_RESERVE_UUR).toBe(72);
-    expect(rollover).toMatchObject({ soort: 'uurjob', drempelUur: GETOLEREERDE_VERTRAGING_UUR, alleenMain: false });
+    // Sinds stap 11 van §2.10 (11-12-2026) is de rollover een reservejob:
+    expect(rollover).toMatchObject({
+      soort: 'reservejob',
+      drempelUur: GETOLEREERDE_VERTRAGING_RESERVE_UUR,
+      alleenMain: false,
+      verwacht7d: 28,
+    });
     // QS8-790/839: de koppelpas staat tot de uitrol van 0351 elk uur op GitHub.
     expect(jobs.find((j) => j.naam === 'koppelen.yml')).toMatchObject({
       soort: 'uurjob',
@@ -212,13 +221,13 @@ describe('bewaakteJobsUit — elke job zijn eigen grens', () => {
       verwacht7d: 168,
       alleenMain: false,
     });
-    // Het reservenet zelf, zoals het na stap 11 van §2.10 wordt:
+    // En de vorm los aangeboden:
     const reserve = bewaakteJobsUit({ 'r.yml': "on:\n  schedule:\n    - cron: '0 */6 * * *'\n" });
     expect(reserve).toEqual([
       expect.objectContaining({ naam: 'r.yml', soort: 'reservejob', drempelUur: 72, alleenMain: false, verwacht7d: 28 }),
     ]);
     expect(jobs.map((j) => j.naam).sort()).toEqual(
-      ['advisories.yml', 'browsertest.yml', 'koppelen.yml', 'notificaties.yml', 'rollover.yml'],
+      ['advisories.yml', 'browsertest.yml', 'koppelen.yml', 'netproef.yml', 'notificaties.yml', 'rollover.yml'],
     );
   });
 });
@@ -446,9 +455,10 @@ describe('hoofd — de uitslag voor de echte workflows', () => {
   it('is groen als elke uurjob recent gelopen heeft', async () => {
     const code = await meetHoofd(echteWorkflows, vers, NU);
     expect(code).toBe(0);
-    expect(uit.join('\n')).toContain('5 geplande job(s) hebben binnen hun grens');
+    expect(uit.join('\n')).toContain('6 geplande job(s) hebben binnen hun grens');
     expect(uit.join('\n')).toContain('browsertest.yml (72 u)');
     expect(uit.join('\n')).toContain('koppelen.yml (12 u)');
+    expect(uit.join('\n')).toContain('netproef.yml (72 u)');
     expect(fout).toEqual([]);
   });
 
@@ -619,12 +629,13 @@ describe('de bewaker zelf', () => {
 });
 
 describe('reservejobsUit — QS8-835', () => {
-  it('vindt vandaag niets in de echte map: tot de uitrol van 0345 en 0351 draaien de jobs elk uur', () => {
+  it('vindt in de echte map precies het reservenet: rollover en notificaties op */6 sinds stap 11', () => {
     const alle = echteWorkflows();
-    expect(reservejobsUit(alle)).toEqual([]);
+    expect(reservejobsUit(alle)).toEqual(['notificaties.yml', 'rollover.yml']);
+    expect(alle['rollover.yml']).toMatch(/^\s*- cron: '0 \*\/6 \* \* \*'$/m);
+    expect(alle['notificaties.yml']).toMatch(/^\s*- cron: '30 \*\/6 \* \* \*'$/m);
+    // De koppelpas staat tot de uitrol van 0351 nog elk uur (QS8-839).
     expect(alle['koppelen.yml']).toMatch(/^\s*- cron: '45 \* \* \* \*'$/m);
-    expect(alle['rollover.yml']).toMatch(/^\s*- cron: '0 \* \* \* \*'$/m);
-    expect(alle['notificaties.yml']).toMatch(/^\s*- cron: '30 \* \* \* \*'$/m);
   });
 
   it('vindt een workflow die elke zes uur draait, zoals het reservenet na stap 11', () => {

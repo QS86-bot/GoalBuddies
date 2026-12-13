@@ -183,13 +183,15 @@ export async function verwijderMijnAccount(): Promise<Uitkomst> {
   return { ok: true };
 }
 
-export type OAuthProvider = 'apple' | 'google';
+/** Alleen Google — besluit A van 22-09-2026, Apple definitief weg in QS8-877. */
+export type OAuthProvider = 'google';
 
 /**
- * Inloggen met Apple of Google.
+ * Inloggen met Google.
  *
  * ⚠️ Werkt op dit moment alleen op web, en alleen als de provider in het
- *    Supabase-dashboard aanstaat. Op native heeft dit `expo-web-browser` en
+ *    Supabase-dashboard aanstaat (QS8-25); het scherm tekent de knop pas dan, zie
+ *    `oauth-aanbod.ts`. Op native heeft dit `expo-web-browser` en
  *    `expo-auth-session` nodig — dat zijn dependencies, en die keuze ligt bij
  *    Quinten (CLAUDE.md). Zie docs/Q-TODO.docx.
  *
