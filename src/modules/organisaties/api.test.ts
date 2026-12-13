@@ -73,6 +73,12 @@ describe('redenen worden catalogustekst', () => {
     ['verlaat_organisatie', 'geen_lid', 'organisatie.geen_lid'],
     ['verlaat_organisatie', 'laatste_beheerder', 'organisatie.laatste_beheerder'],
     ['zet_organisatielid_uit', 'niet_toegestaan', 'organisatie.niet_toegestaan'],
+    // QS8-879: de twee RPC's van 0318. `laatste_beheerder` krijgt bij terugtreden een eigen zin.
+    ['benoem_organisatiebeheerder', 'niet_toegestaan', 'organisatie.niet_toegestaan'],
+    ['benoem_organisatiebeheerder', 'rate_limited', 'organisatie.rate_limited_rollen'],
+    ['treed_terug_als_organisatiebeheerder', 'laatste_beheerder', 'organisatie.terugtreden_laatste_beheerder'],
+    ['treed_terug_als_organisatiebeheerder', 'niet_toegestaan', 'organisatie.niet_toegestaan'],
+    ['treed_terug_als_organisatiebeheerder', 'rate_limited', 'organisatie.rate_limited_rollen'],
     ['vernieuw_organisatiecode', 'niet_toegestaan', 'organisatie.niet_toegestaan'],
     ['vernieuw_organisatiecode', 'rate_limited', 'organisatie.rate_limited_code'],
     ['maak_teamgroep', 'niet_toegestaan', 'organisatie.niet_toegestaan'],
@@ -87,6 +93,8 @@ describe('redenen worden catalogustekst', () => {
       word_organisatielid: () => api.wordOrganisatielid(code),
       verlaat_organisatie: () => api.verlaatOrganisatie(ORG),
       zet_organisatielid_uit: () => api.zetLidUit(ORG, ORG),
+      benoem_organisatiebeheerder: () => api.benoemBeheerder(ORG, ORG),
+      treed_terug_als_organisatiebeheerder: () => api.treedTerugAlsBeheerder(ORG),
       vernieuw_organisatiecode: () => api.vernieuwOrganisatiecode(ORG, false),
       maak_teamgroep: () => api.maakTeam(ORG, 'Team Noord'),
     }[naam]!();
