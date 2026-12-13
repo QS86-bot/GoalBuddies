@@ -61,7 +61,7 @@ describe('afrondUitkomst', () => {
 });
 
 describe('de aanroepen', () => {
-  it('roepen de RPC van 0326 en de leesfunctie van 0349 aan met het teamdoel, en niets anders', async () => {
+  it('roepen de RPC van 0326 en de leesfunctie van 0350 aan met het teamdoel, en niets anders', async () => {
     rpc.mockResolvedValue({ data: { ok: true }, error: null });
     await afronding.vraagTeamafronding(DOEL);
     await afronding.keurTeamafrondingGoed(DOEL);

@@ -46,7 +46,7 @@ productie in twee rondes)
 - **Na de uitrol landen deze drafts, in deze volgorde:**
   1. #867 (QS8-181, adviseurplafond naar 109);
   2. #841 (QS8-790);
-  3. #868 (QS8-846, 0349);
+  3. #868 (QS8-846, 0350);
   4. #869 (QS8-847, 0350);
   5. #864 (QS8-839, 0351);
   6. #880 (QS8-854, hernummert vóór het landen naar 0352);
@@ -382,7 +382,7 @@ schemaname = 'public'` gaf `41|41`. Vraag het aan de database en niet aan deze
 regel — net als bij het aantal migraties in §0.
 
 <!-- STAND:BEGIN — gegenereerd door `npm run stand` -->
-Migraties `0001` t/m `0349` staan in de map: **352 bestanden**,
+Migraties `0001` t/m `0350` staan in de map: **352 bestanden**,
 waarvan 3 met een letter-achtervoegsel (`0039a`, `0041a`, `0052a`).
 De nummering is aaneengesloten.
 <!-- STAND:EINDE -->

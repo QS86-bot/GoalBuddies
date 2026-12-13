@@ -6,16 +6,16 @@ import { supabase } from '../../lib/supabase';
 /**
  * De typebrug van de afrondstand van een teamdoel — QS8-878.
  *
- * ⚠️ **Tijdelijk.** Migratie 0349 (QS8-878) staat nog niet op productie, dus `src/lib/database.types.ts` kent de
+ * ⚠️ **Tijdelijk.** Migratie 0350 (QS8-878) staat nog niet op productie, dus `src/lib/database.types.ts` kent de
  *    functie `teamdoel_afrondstand` nog niet in de gegenereerde typen. Dat bestand werk je niet met de hand bij
  *    (CLAUDE.md, QS8-569); de brug staat hier, en `tests/beloftes/typebrug-register.ts` wordt rood zodra de typen de
  *    naam wél kennen.
  *
- * ⚠️ **Vervolgstap na de uitrol van 0349:** `npm run types:db`, dan dit bestand weg en `afrondDb()` vervangen door
+ * ⚠️ **Vervolgstap na de uitrol van 0350:** `npm run types:db`, dan dit bestand weg en `afrondDb()` vervangen door
  *    `supabase()` in `teamafronding.ts`, de ingang uit `BRUGGEN`, en de rij voor dit bestand uit `ZONDER_TOETS` in
  *    `tests/beloftes/typecorrecties.test.ts`.
  *
- * ⚠️ **De kolommen zijn hier niet-null, en dat is gemeten en geen wens:** 0349 zet `coalesce(…, false)` om beide
+ * ⚠️ **De kolommen zijn hier niet-null, en dat is gemeten en geen wens:** 0350 zet `coalesce(…, false)` om beide
  *    kolommen. De generator schrijft een `RETURNS TABLE`-kolom als `boolean` zonder `null`; klopt dat na de uitrol
  *    niet, dan hoort de correctie in `database.types.correcties.ts`.
  *
@@ -43,7 +43,7 @@ export type AfrondDatabase = Omit<Gecorrigeerd, 'public'> & {
 
 export type AfrondDb = SupabaseClient<AfrondDatabase>;
 
-/** Dezelfde client als `supabase()`, met de leesfunctie van 0349 erbij. */
+/** Dezelfde client als `supabase()`, met de leesfunctie van 0350 erbij. */
 export function afrondDb(): AfrondDb {
   return supabase() as unknown as AfrondDb;
 }
