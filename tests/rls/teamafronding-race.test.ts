@@ -9,7 +9,7 @@ import { PSQL_OMGEVING, psql, psqlBasisArgumenten } from './psql-stack';
 /**
  * Intrekken en goedkeuren tegelijk: wie als tweede komt, ziet de stand van de eerste — QS8-887 (regel 18, de naad).
  *
- * De kop van 0351 belooft het: `trek_teamdoel_afronding_in()` en `keur_teamdoel_goed()` nemen allebei het teamdoel
+ * De kop van 0360 belooft het: `trek_teamdoel_afronding_in()` en `keur_teamdoel_goed()` nemen allebei het teamdoel
  * `for update`, dus na een goedkeuring krijgt de intrekking `niet_actief` en na een intrekking krijgt de goedkeuring
  * `niet_gevraagd`. Tot dit bestand werd dat nergens met twee gelijktijdige sessies gemeten (securityreview QS8-884,
  * Laag 3); haalde een refactor `for update` uit een van de twee, dan bleef de suite groen.

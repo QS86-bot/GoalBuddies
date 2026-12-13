@@ -18,7 +18,7 @@ import { PSQL_OMGEVING, psql, psqlBasisArgumenten } from './psql-stack';
  * Een afrondaanvraag vervalt als de aanvrager vertrekt — QS8-888 (regel 18, de naad, per route).
  *
  * Besluit van Quinten (09-12-2026): de aanvraag vervalt bij vertrek. Daarna kan een ander lid opnieuw aanvragen, en
- * er komt geen bericht of spoor in de groep. De grendel is één trigger op `group_members` (0352). Deze test gaat
+ * er komt geen bericht of spoor in de groep. De grendel is één trigger op `group_members` (0361). Deze test gaat
  * langs elke route die daar landt, via de RPC die de app gebruikt, en kijkt naar wat de overgebleven teamgenoot op
  * zijn kaart krijgt (`afrondweergave()` op `laadAfrondstand()`).
  *
@@ -27,7 +27,7 @@ import { PSQL_OMGEVING, psql, psqlBasisArgumenten } from './psql-stack';
  *    de trigger raakt dan niets aan.
  *
  * ⚠️ **Met de hand gebroken vóór hij geloofd werd** (📏 09-12-2026, telkens één mutatie in de lokale database met
- *    `create or replace`, daarna 0352 opnieuw afgespeeld):
+ *    `create or replace`, daarna 0361 opnieuw afgespeeld):
  *
  *    1. De trigger weg (`drop trigger group_members_afronding_vervalt`) → de vier routetests rood; de twee
  *       tegenproeven groen.
@@ -38,7 +38,7 @@ import { PSQL_OMGEVING, psql, psqlBasisArgumenten } from './psql-stack';
  *       vangnet.
  *    4. De bestaanstoets op `groups` weg → **groen**, en dat is gemeten en geen vergissing. Bij een cascade vanuit
  *       `groups` zijn de teamdoelen al weg wanneer de trigger vuurt, dus de UPDATE raakt niets. De toets blijft staan
- *       als vangnet voor de andere volgorde; hij is lokaal niet rood te krijgen, en dat staat in de kop van 0352.
+ *       als vangnet voor de andere volgorde; hij is lokaal niet rood te krijgen, en dat staat in de kop van 0361.
  *    5. `keur_teamdoel_goed()` teruggezet op 0326 (zonder `perform 1 from groups … for key share`) → alleen "vergrendelt
  *       de groep vóór het teamdoel" rood, met "de lockvolgorde is omgekeerd". En de grant van die functie weg → rood
  *       met "deze test meet dan niets", want de goedkeuring wacht dan niet op een lock. ⚠️ Die ijking was eerst drie

@@ -42,6 +42,8 @@ export const en: Record<Sleutel, string> = {
   // ⚠️ Migration 0333 (QS8-666, A57). About the group: no {naam}, no points.
   'systeembericht.leaderboard_enabled': 'The leaderboard is on in this group.',
   'systeembericht.leaderboard_disabled': 'The leaderboard is off in this group.',
+  'systeembericht.organisatie_gearchiveerd': '{actor} archived the organisation.',
+  'systeembericht.organisatie_gearchiveerd_zonder_naam': 'An admin archived the organisation.',
   'systeembericht.team_goal_completed': 'The team completed a team goal.',
 
   'systeembericht.prestatie_gedeeld': '{naam} shares an achievement: {prestatie}.',
@@ -886,7 +888,6 @@ export const en: Record<Sleutel, string> = {
   'weekpas.achteraf_na_nul': 'You will have no week pass left afterwards.',
   'weekpas.achteraf_na_over': 'You will have {wat} left.',
   'weekpas.achteraf_groep_ziet_niets': 'Your group will not see any of this.',
-  'weekpas.achteraf_adempauze_eerst': 'If you would rather take a breather, do that first.',
   'weekpas.achteraf_bevestig_knop': 'Use it',
   'weekpas.achteraf_mislukt': 'The week pass was not used. Please try again in a moment.',
   'weekpas.achteraf_niet_ingelogd': 'You are not signed in. Sign in again and try once more.',
@@ -1990,6 +1991,12 @@ export const en: Record<Sleutel, string> = {
   'adempauze.week_van': 'Week of {datum}',
   'adempauze.tot_en_met': ' up to and including the week of {datum}',
   'adempauze.voorbij': 'Over',
+  'adempauze.achteraf_ingesteld': 'Set after the fact',
+  'adempauze.gelukt': 'Your breather is set.',
+  'adempauze.route': 'You can still set that week as a breather. The minus point is then reversed.',
+  'adempauze.route_pas_terug': 'You can still set that week as a breather. The minus point is then reversed and you get the week pass back.',
+  'adempauze.gelukt_minpunt_terug': 'The minus point for that week has been reversed.',
+  'adempauze.gelukt_weekpas_terug': 'You have the week pass used for that week back.',
   'adempauze.loopt': 'Running now',
   'adempauze.ingepland': 'Scheduled',
   'adempauze.annuleren': 'Cancel',
@@ -1997,12 +2004,14 @@ export const en: Record<Sleutel, string> = {
   'adempauze.vanaf_hint': 'As yyyy-mm-dd. Afterwards, only the past week works.',
   'adempauze.tot': 'Up to and including',
   'adempauze.tot_hint': 'Leaving this empty means one week.',
-  'adempauze.weekpas_komt_niet_terug': 'The week pass for that week will not come back.',
+  'adempauze.weekpas_komt_terug': 'You get back the week pass that was used for that week.',
+  'adempauze.weekpas_komt_niet_terug': 'The week pass for that week will not come back: you already have the maximum.',
   'adempauze.wordt_een_week': 'This becomes the week of {van}.',
   'adempauze.wordt_meer_weken':
     'This becomes {weken} weeks: from {van} up to and including the week of {tot}.',
   // ⚠️ QS8-770 (decision by Quinten, 20-11-2026): the brake on a breather set afterwards.
   'adempauze.te_ver_terug': 'A breather set afterwards can only cover the past week.',
+  'adempauze.niets_vrij': 'There is no missed weekly goal in that week, so a breather would do nothing. Nothing has been set.',
   'adempauze.terugwerkend':
     'These weeks are already over. Missed weeks inside them are excused after all and the ' +
     'minus point is reversed.',
@@ -3186,8 +3195,27 @@ export const en: Record<Sleutel, string> = {
     'Yes, leave',
   'organisatie.verlaten_mislukt':
     'Leaving did not work. Please try again.',
+  // Een organisatie archiveren — QS8-880
+  'organisatie.archief_kop':
+    'Archive organisation',
+  'organisatie.archief_uitleg':
+    'Is this organisation stopping? Then close it here for everyone. Nothing is deleted.',
+  'organisatie.archiveren_knop':
+    'Archive this organisation',
+  'organisatie.archiveren_titel':
+    'Archive {naam}?',
+  'organisatie.archiveren_uitleg':
+    'You cannot undo this. After that:\n- The organisation disappears for everyone, including you. The code stops working.\n- The teams move to the archive. Members can still read back the chat and the weekly reviews, but cannot do anything in them.\n- Running team goals stop. A completion that is still waiting for approval lapses, and no team bonus is given for it.\n- Everyone\u2019s own share stays their own goal and can be linked to a buddy group.\n- Points already earned stay.\nEvery team gets a message that you archived the organisation.',
+  'organisatie.archiveren_bevestig':
+    'Yes, archive {naam}',
+  'organisatie.archiveren_mislukt':
+    'Archiving did not work. Please try again.',
+  'organisatie.gearchiveerd_melding':
+    'The organisation has been archived. The teams are in the archive.',
+  'teamdoel.los_aandeel':
+    'The team goal this goal belonged to has been archived. Your goal and your weeks stay yours. Link it to a buddy group below, and a buddy can approve your weeks again.',
   'organisatie.laatste_beheerder':
-    'You are the only admin of this organisation, so you cannot leave it yet. First make another member an admin with the three-dot button next to their name; then you can leave.',
+    'You are the only admin of this organisation, so you cannot leave it yet. First make another member an admin with the three-dot button next to their name; then you can leave. If the organisation is stopping, archive it instead.',
   'organisatie.verwijder_waarschuwing':
     'Are you the only admin of {naam}? Then first make another member an admin: open the organisation and choose Make admin next to their name. Otherwise nobody can invite new members there after you delete your account. Everyone already in keeps everything.',
   'organisatie.verwijder_waarschuwing_storing':
@@ -3213,6 +3241,9 @@ export const en: Record<Sleutel, string> = {
     'Any member of the team can create a team goal.',
   'teamdoel.meer_laden':
     'Show more team goals',
+  // QS8-883: het label in de lijst met teamdoelen (0365). Noemt niemand.
+  'teamdoel.wacht_op_goedkeuring':
+    'Awaiting approval',
   'teamdoel.meer_mislukt':
     'Loading more team goals failed. Try again.',
   'teamdoel.aanmaken_knop':
@@ -3293,7 +3324,7 @@ export const en: Record<Sleutel, string> = {
     'You already have a share in this team goal.',
   'teamdoel.streefdatum_verstreken':
     'The target date of this team goal has passed, so you can no longer take a share in it.',
-  // QS8-878: completing and approving a team goal (0326, 0350).
+  // QS8-878: completing and approving a team goal (0326, 0359).
   'teamdoel.afronden_kop':
     'Complete',
   'teamdoel.afronden_uitleg':

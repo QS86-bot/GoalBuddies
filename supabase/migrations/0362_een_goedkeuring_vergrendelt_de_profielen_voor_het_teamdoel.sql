@@ -1,13 +1,13 @@
--- 0353_een_goedkeuring_vergrendelt_de_profielen_voor_het_teamdoel.sql — een
+-- 0362_een_goedkeuring_vergrendelt_de_profielen_voor_het_teamdoel.sql — een
 -- accountverwijdering valt niet meer om tegen een gelijktijdige teamgoedkeuring
 -- (QS8-891).
 --
--- ⚠️ **Het nummer is voorlopig**, en deze migratie bouwt op 0350–0352 (QS8-878,
+-- ⚠️ **Het nummer is voorlopig**, en deze migratie bouwt op 0359–0361 (QS8-878,
 --    QS8-884 en QS8-888, draft-PR's #899, #902 en #904). QS8-890 neemt op een
---    eigen tak óók 0353. Wie als tweede merget, hernummert (QS8-318).
+--    eigen tak 0363. Wie als tweede merget, hernummert (QS8-318).
 --
 -- ROLLBACK-PAD (alleen een functielichaam; geen data):
---   `keur_teamdoel_goed()` terugzetten uit 0352. Alleen de vroege
+--   `keur_teamdoel_goed()` terugzetten uit 0361. Alleen de vroege
 --   toegangstoets en het blok `perform 1 from profiles … for key share` vallen
 --   dan weg.
 --
@@ -17,7 +17,7 @@
 --
 -- Herreview van QS8-888 (Laag 1), daar afgeleid en niet gemeten. 📏 Gemeten op
 -- de lokale stack (10-12-2026, `tests/rls/teamgoedkeuring-accountverwijdering.test.ts`
--- op 0352): de aanvrager verwijdert zijn account terwijl een teamgenoot
+-- op 0361): de aanvrager verwijdert zijn account terwijl een teamgenoot
 -- goedkeurt. `verwijder_mijn_account()` viel om met `40P01` ("deadlock
 -- detected", HTTP 500); de goedkeuring slaagde.
 --
@@ -27,7 +27,7 @@
 --   key);
 -- - de verwijdering neemt eerst `profiles` (de cascade vanuit `auth.users`) en
 --   daarna het teamdoel (`afronding_gevraagd_door … on delete set null`, en de
---   trigger van 0352).
+--   trigger van 0361).
 --
 -- ⚠️ **De oplossing: een vaste volgorde, `groups` → `profiles` → het teamdoel.**
 --    De goedkeuring neemt de profielen die ze straks via een foreign key nodig
@@ -52,8 +52,8 @@
 --    handelingen van twee mensen (aandeel nemen, account verwijderen,
 --    goedkeuren) en is niet gemeten.
 --
--- ⚠️ **Een herdefinitie van een lichaam uit 0352**, de klasse van QS8-358. Het
---    lichaam hieronder is dat van 0352 (de nieuwste definitie op elke remote-tak,
+-- ⚠️ **Een herdefinitie van een lichaam uit 0361**, de klasse van QS8-358. Het
+--    lichaam hieronder is dat van 0361 (de nieuwste definitie op elke remote-tak,
 --    10-12-2026; vergeleken met `pg_get_functiondef` op de lokale stack), met
 --    twee toevoegingen: de vroege toegangstoets en het blok
 --    `perform 1 from profiles … for key share`.
@@ -76,7 +76,7 @@ begin
   if v_uid is null then
     raise exception 'Niet ingelogd' using errcode = '42501';
   end if;
-  -- ⚠️ QS8-888 (0352): **eerst de groep, dan het teamdoel.** Een vertrek
+  -- ⚠️ QS8-888 (0361): **eerst de groep, dan het teamdoel.** Een vertrek
   --    (`verlaat_groep()`, `verwijder_lid()`, `ruim_teamlidmaatschappen_op()`)
   --    neemt `groups … for update` en raakt via `afronding_vervalt_bij_vertrek()`
   --    daarna het teamdoel. Deze functie nam eerst het teamdoel en daarna, bij de
@@ -86,7 +86,7 @@ begin
   --    toch al zou nemen; hij botst met `for update` en niet met een ander die hem
   --    ook neemt. Een id dat niet bestaat vindt geen groep en loopt door naar het
   --    bestaande antwoord `niet_toegestaan`.
-  -- ⚠️ QS8-891 (0353, securityreview L1): **eerst de toegang, dan de locks.**
+  -- ⚠️ QS8-891 (0362, securityreview L1): **eerst de toegang, dan de locks.**
   --    Zonder deze toets nam een niet-lid met een bekend id de locks hieronder
   --    (en sinds 0326 het teamdoel) vóór hij `niet_toegestaan` kreeg, en kon hij
   --    zo met een stroom aanroepen een vertrek of accountverwijdering laten
@@ -97,12 +97,12 @@ begin
   perform 1 from groups g
    where g.id = (select t.group_id from team_goals t where t.id = p_team_goal_id)
      for key share;
-  -- ⚠️ QS8-891 (0353): **dan de profielen, en pas daarna het teamdoel.** De
+  -- ⚠️ QS8-891 (0362): **dan de profielen, en pas daarna het teamdoel.** De
   --    bonusrij in `points_ledger` en `afronding_goedgekeurd_door` nemen via hun
   --    foreign key `profiles … for key share`. Deed de goedkeuring dat ná het
   --    teamdoel, dan was het de omgekeerde volgorde van een accountverwijdering
   --    (eerst `profiles`, dan het teamdoel), en viel één van de twee om met
-  --    `40P01` (gemeten, zie de kop van 0353). Gesorteerd op id, zodat twee
+  --    `40P01` (gemeten, zie de kop van 0362). Gesorteerd op id, zodat twee
   --    goedkeuringen elkaar hier ook niet kruisen.
   --    ⚠️ Eén `in` over een `union all` en geen `or`-keten (securityreview M1):
   --    📏 met `or` werd het plan een scan over heel `profiles` met een filter;

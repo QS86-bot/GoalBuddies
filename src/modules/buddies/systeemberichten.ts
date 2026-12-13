@@ -163,6 +163,13 @@ export function systeemberichtTekst(invoer: SysteembericthInvoer): string {
 
   if (invoer.system_event === 'prestatie_gedeeld') return prestatieZin(invoer);
 
+  // ⚠️ QS8-880 (securityreview M2, gemeten): de beheerder die archiveerde is meestal geen lid van het team, dus
+  //    `groepschat()` kan zijn naam niet lezen. "Een oud-lid" zou dan suggereren dat er iemand vertrok. Zonder naam
+  //    is het dus "een beheerder", ook na een accountverwijdering.
+  if (invoer.system_event === 'organisatie_gearchiveerd' && (invoer.actor_name ?? '').trim() === '') {
+    return t('systeembericht.organisatie_gearchiveerd_zonder_naam');
+  }
+
   return t(`systeembericht.${invoer.system_event}` as Sleutel, {
     naam: naam(invoer.subject_name),
     actor: naam(invoer.actor_name),
