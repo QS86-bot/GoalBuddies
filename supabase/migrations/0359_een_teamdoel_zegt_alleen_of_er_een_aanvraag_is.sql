@@ -1,4 +1,4 @@
--- 0350_een_teamdoel_zegt_alleen_of_er_een_aanvraag_is.sql — een lid leest óf er
+-- 0359_een_teamdoel_zegt_alleen_of_er_een_aanvraag_is.sql — een lid leest óf er
 -- een afronding is aangevraagd en óf dat zijn eigen aanvraag is, nooit door wie
 -- (QS8-878).
 --
@@ -81,4 +81,4 @@ grant execute on function public.teamdoel_afrondstand(uuid) to authenticated;
 comment on function public.teamdoel_afrondstand(uuid) is
   'Of er op dit teamdoel een afronding openstaat, en of dat je eigen aanvraag is. '
   'Nooit wie of wanneer. Nul rijen voor wie geen actief lid van de teamgroep is '
-  '(QS8-878, 0350).';
+  '(QS8-878, 0359).';

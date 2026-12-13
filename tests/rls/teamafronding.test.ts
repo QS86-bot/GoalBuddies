@@ -18,14 +18,14 @@ import { laatOrganisatieAanmaken } from './organisatie-toelating';
  * Hier draaien de functies die de afrondkaart aanroept (`laadAfrondstand()`, `vraagTeamafronding()`,
  * `keurTeamafrondingGoed()`, `laadTeamdoel()`) zélf, met de gedeelde client vervangen door die van een
  * testgebruiker: de vorm van `tests/rls/weekbelofte-scherm.test.ts`. Wat de kaart toont komt uit `afrondweergave()`,
- * dezelfde functie die het scherm gebruikt. De keten is dus scherm → leesfunctie (0350) → RPC (0326) →
+ * dezelfde functie die het scherm gebruikt. De keten is dus scherm → leesfunctie (0359) → RPC (0326) →
  * `points_ledger`, zonder een kopie van een schakel ertussen.
  *
  * ⚠️ **De leesfunctie lekt niet wie de aanvraag deed** (besluit Quinten V15 = A): de rij heeft precies twee
  *    booleans, en geen id van de vrager staat erin. Wie geen lid is, ook de organisatiebeheerder, krijgt nul rijen.
  *
  * ⚠️ **Met de hand gebroken vóór hij geloofd werd** (📏 09-12-2026, telkens één mutatie in de lokale database met
- *    `create or replace`, daarna 0350 opnieuw afgespeeld):
+ *    `create or replace`, daarna 0359 opnieuw afgespeeld):
  *
  *    1. De lidtoets `is_group_member()` weg uit `teamdoel_afrondstand()` → alleen "geen lid: nul rijen" rood.
  *    2. `door_mij` vervangen door `t.afronding_gevraagd_door is not null` → "de vrager en een teamgenoot zien elk

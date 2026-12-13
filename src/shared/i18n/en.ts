@@ -3213,7 +3213,7 @@ export const en: Record<Sleutel, string> = {
     'Any member of the team can create a team goal.',
   'teamdoel.meer_laden':
     'Show more team goals',
-  // QS8-883: het label in de lijst met teamdoelen (0353). Noemt niemand.
+  // QS8-883: het label in de lijst met teamdoelen (0365). Noemt niemand.
   'teamdoel.wacht_op_goedkeuring':
     'Awaiting approval',
   'teamdoel.meer_mislukt':
@@ -3296,7 +3296,7 @@ export const en: Record<Sleutel, string> = {
     'You already have a share in this team goal.',
   'teamdoel.streefdatum_verstreken':
     'The target date of this team goal has passed, so you can no longer take a share in it.',
-  // QS8-878: completing and approving a team goal (0326, 0350).
+  // QS8-878: completing and approving a team goal (0326, 0359).
   'teamdoel.afronden_kop':
     'Complete',
   'teamdoel.afronden_uitleg':
