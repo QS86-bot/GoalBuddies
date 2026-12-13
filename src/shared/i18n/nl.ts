@@ -1258,7 +1258,6 @@ export const nl = {
   'weekpas.achteraf_na_over': 'Je houdt daarna nog {wat} over.',
   'weekpas.achteraf_groep_ziet_niets': 'Je groep ziet hier niets van.',
   'weekpas.achteraf_bevestig_knop': 'Inzetten',
-  'weekpas.achteraf_adempauze_eerst': 'Kies je liever een adempauze, doe dat dan eerst.',
   'weekpas.achteraf_mislukt': 'De weekpas is niet ingezet. Probeer het straks nog eens.',
   'weekpas.achteraf_niet_ingelogd': 'Je bent niet ingelogd. Log opnieuw in en probeer het nog eens.',
   'weekpas.achteraf_buiten_venster': 'De tijd om die week met een weekpas te beschermen is voorbij. Je weekpas blijft bewaard voor een volgende keer.',
@@ -2598,6 +2597,12 @@ export const nl = {
   'adempauze.week_van': 'Week van {datum}',
   'adempauze.tot_en_met': ' tot en met de week van {datum}',
   'adempauze.voorbij': 'Voorbij',
+  'adempauze.achteraf_ingesteld': 'Achteraf ingesteld',
+  'adempauze.gelukt': 'Je adempauze staat.',
+  'adempauze.route': 'Die week kun je nog als adempauze instellen. Dan gaat het minpunt eraf.',
+  'adempauze.route_pas_terug': 'Die week kun je nog als adempauze instellen. Dan gaat het minpunt eraf en krijg je de weekpas terug.',
+  'adempauze.gelukt_minpunt_terug': 'Het minpunt voor die week is teruggedraaid.',
+  'adempauze.gelukt_weekpas_terug': 'De weekpas die voor die week gebruikt is, heb je terug.',
   'adempauze.loopt': 'Loopt nu',
   'adempauze.ingepland': 'Ingepland',
   'adempauze.annuleren': 'Annuleren',
@@ -2609,11 +2614,13 @@ export const nl = {
   //    per hele week, dus wat je intypt wordt afgerond. Zonder dat hier te
   //    tonen doet het scherm stilzwijgend iets anders dan je vroeg, en dan is
   //    de eerste keer dat je het merkt je puntentotaal.
-  'adempauze.weekpas_komt_niet_terug': 'De weekpas voor die week komt niet terug.',
+  'adempauze.weekpas_komt_terug': 'De weekpas die voor die week gebruikt is, krijg je terug.',
+  'adempauze.weekpas_komt_niet_terug': 'De weekpas voor die week komt niet terug: je hebt er al het maximum.',
   'adempauze.wordt_een_week': 'Dit wordt de week van {van}.',
   'adempauze.wordt_meer_weken': 'Dit wordt {weken} weken: van {van} tot en met de week van {tot}.',
   // ⚠️ QS8-770 (besluit Quinten, 20-11-2026): de rem op een pauze achteraf, tekst van hem.
   'adempauze.te_ver_terug': 'Een adempauze achteraf kan alleen de afgelopen week dekken.',
+  'adempauze.niets_vrij': 'In die week staat geen gemist weekdoel, dus een adempauze zou niets doen. Er is niets ingesteld.',
   'adempauze.terugwerkend':
     'Deze weken zijn al voorbij. Gemiste weken erin worden alsnog vrijgesteld en het minpunt ' +
     'wordt teruggedraaid.',
@@ -3933,6 +3940,63 @@ export const nl = {
     'Je hebt al een aandeel in dit teamdoel.',
   'teamdoel.streefdatum_verstreken':
     'De streefdatum van dit teamdoel is voorbij, dus je kunt er geen aandeel meer in nemen.',
+  // QS8-878: een teamdoel afronden en goedkeuren (0326, 0359).
+  'teamdoel.afronden_kop':
+    'Afronden',
+  'teamdoel.afronden_uitleg':
+    'Is het teamdoel af? Vraag de afronding aan. Een teamgenoot keurt hem goed; je eigen aanvraag goedkeuren kan niet.',
+  'teamdoel.afronden_bonus':
+    'Wie bij de afronding een gekoppeld aandeel heeft, krijgt eenmalig 2 punten, hoogstens één keer per kwartaal.',
+  'teamdoel.afronden_aanvragen':
+    'Afronding aanvragen',
+  'teamdoel.afronden_geen_stap':
+    'Afronden kan zodra het team een eerste mijlpaal heeft behaald.',
+  'teamdoel.afronden_gevraagd':
+    'Je hebt de afronding aangevraagd.',
+  'teamdoel.afronden_wacht':
+    'Een teamgenoot keurt hem goed. Je eigen aanvraag goedkeuren kan niet. Daarna is het teamdoel afgerond.',
+  'teamdoel.afronden_ander':
+    'Een teamgenoot vraagt om dit teamdoel af te ronden.',
+  'teamdoel.afronden_definitief':
+    'Keur je goed, dan is het teamdoel afgerond. Dat is definitief.',
+  'teamdoel.afronden_goedkeuren':
+    'Afronding goedkeuren',
+  'teamdoel.afronden_bevestig_titel':
+    'Teamdoel afronden?',
+  'teamdoel.afronden_bevestig_uitleg':
+    'Na je goedkeuring is het teamdoel afgerond voor het hele team. Terugdraaien kan niet.',
+  'teamdoel.afronden_bevestig_knop':
+    'Goedkeuren en afronden',
+  'teamdoel.afronden_eigen':
+    'Dit is je eigen aanvraag. Een teamgenoot keurt hem goed, niet jij.',
+  'teamdoel.afronden_niet_actief':
+    'Dit teamdoel loopt niet meer. Afronden kan alleen bij een lopend teamdoel.',
+  'teamdoel.afronden_al_gevraagd':
+    'Een teamgenoot heeft de afronding al aangevraagd.',
+  'teamdoel.afronden_niet_gevraagd':
+    'Er staat geen aanvraag meer open. Vraag de afronding opnieuw aan.',
+  'teamdoel.afronden_mislukt':
+    'De afronding aanvragen lukte niet. Probeer het opnieuw.',
+  'teamdoel.goedkeuren_mislukt':
+    'Goedkeuren lukte niet. Probeer het opnieuw.',
+  'teamdoel.afgerond_kop':
+    'Afgerond',
+  'teamdoel.afgerond_tekst':
+    'Het team heeft dit teamdoel afgerond.',
+  'teamdoel.afgerond_uitleg':
+    'Een teamgenoot keurde de afronding goed.',
+  'teamdoel.intrekken':
+    'Aanvraag intrekken',
+  'teamdoel.intrekken_titel':
+    'Aanvraag intrekken?',
+  'teamdoel.intrekken_uitleg':
+    'Je teamgenoten kunnen de afronding dan niet meer goedkeuren. Je kunt later opnieuw aanvragen.',
+  'teamdoel.intrekken_knop':
+    'Intrekken',
+  'teamdoel.intrekken_niet_eigen':
+    'Alleen wie de afronding aanvroeg, kan de aanvraag intrekken.',
+  'teamdoel.intrekken_mislukt':
+    'Intrekken lukte niet. Probeer het opnieuw.',
   // QS8-825: het scherm voor een adres dat niet bestaat (app/+not-found.tsx).
   'nietgevonden.titel': 'Niet gevonden',
   'nietgevonden.kop': 'Deze pagina bestaat niet',

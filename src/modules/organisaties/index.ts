@@ -37,6 +37,14 @@ export {
 } from './teamdoelen';
 
 export {
+  keurTeamafrondingGoed,
+  laadAfrondstand,
+  trekTeamafrondingIn,
+  vraagTeamafronding,
+  type Afrondstand,
+} from './teamafronding';
+
+export {
   ORGANISATIENAAM_MAX,
   TEAMDOEL_BESCHRIJVING_MAX,
   TEAMDOEL_TITEL_MAX,

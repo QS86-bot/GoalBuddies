@@ -337,4 +337,73 @@ describe.skipIf(!zonderEchtePlatform)('de uurjobs op pg_cron (0345)', () => {
     },
     TIMEOUT,
   );
+  // ⚠️⚠️ QS8-839, migratie 0351: de koppelpas op `pg_cron`. Zijn slot is het
+  //    uurvenster van 0349 plus een minimumpauze van 50 minuten: `vorm_buddygroepen()`
+  //    vormt bij drie mensen, dus vaker draaien maakt kleinere groepen. De pauze is
+  //    de rem tegen een gelekt cron-geheim. Koppelen krijgt geen herkansing.
+  it(
+    'roept ook de koppelpas aan, met hetzelfde geheim en dezelfde timeout, en telt hem in de hartslag',
+    async () => {
+      const { CRON_HEADER } = await import('../../src/shared/aanroeper');
+      const uit = meet(`${geheimen()}
+        select public.roep_uurjob_aan('koppelen');
+        select url || '|' || coalesce(headers->>'${CRON_HEADER}', 'GEEN') || '|' || timeout_milliseconds from net.verzoeken;
+        select 'rij=' || job || ':' || aangevraagd || ':' || herkansingen from public.uurjob_hartslag(24) where job = 'koppelen';`);
+      expect(uit).toContain(`${URL}/functions/v1/koppelen|${GEHEIM}|240000`);
+      expect(uit).toContain('rij=koppelen:1:0');
+    },
+    TIMEOUT,
+  );
+
+  it(
+    'houdt het slot van de koppelpas 50 minuten bezet, en dat van rollover en notificaties niet langer dan 300 s',
+    () => {
+      const uit = meet(`
+        select 'een=' || public.neem_uurjob_slot('koppelen');
+        select 'twee=' || public.neem_uurjob_slot('koppelen');
+        select 'rollover=' || public.neem_uurjob_slot('rollover');
+        select 'notificaties=' || public.neem_uurjob_slot('notificaties');
+        select 'termijn_' || job || '=' || round(extract(epoch from bezet_tot - now()))::int from public.uurjob_slot order by job;
+        update public.uurjob_slot set bezet_tot = now() - interval '1 second' where job = 'koppelen';
+        select 'drie=' || public.neem_uurjob_slot('koppelen');`);
+      expect(uit).toContain('een=true');
+      expect(uit).toContain('twee=false');
+      expect(uit).toContain('rollover=true');
+      expect(uit).toContain('notificaties=true');
+      expect(uit).toContain('termijn_koppelen=3000');
+      expect(uit).toContain('termijn_rollover=300');
+      expect(uit).toContain('termijn_notificaties=300');
+      expect(uit).toContain('drie=true');
+    },
+    TIMEOUT,
+  );
+
+  it(
+    'houdt ook voor de koppelpas het uurvenster: na een gesloten uur geen tweede run, ook niet na de huur',
+    () => {
+      const uit = meet(`
+        select 'neem=' || public.neem_uurjob_slot('koppelen');
+        select 'sluit=' || public.sluit_uurjob_venster('koppelen');
+        update public.uurjob_slot set bezet_tot = now() - interval '1 second' where job = 'koppelen';
+        select 'na_sluiten=' || public.neem_uurjob_slot('koppelen');
+        update public.uurjob_slot set venster_af = venster_af - interval '1 hour' where job = 'koppelen';
+        select 'volgend_uur=' || public.neem_uurjob_slot('koppelen');`);
+      expect(uit).toContain('neem=true');
+      expect(uit).toContain('sluit=true');
+      expect(uit).toContain('na_sluiten=false');
+      expect(uit).toContain('volgend_uur=true');
+    },
+    TIMEOUT,
+  );
+
+  it(
+    'geeft de koppelpas geen herkansing, en weigert een onbekende job in het slot en het venster',
+    () => {
+      expect(meet(`${geheimen()} select public.herkans_uurjob('koppelen');`)).toMatch(/onbekende uurjob/);
+      expect(meet(`select public.neem_uurjob_slot('doelcoach');`)).toMatch(/onbekende uurjob/);
+      expect(meet(`select public.neem_uurjob_slot(null);`)).toMatch(/onbekende uurjob/);
+      expect(meet(`select public.sluit_uurjob_venster('doelcoach');`)).toMatch(/onbekende uurjob/);
+    },
+    TIMEOUT,
+  );
 });
