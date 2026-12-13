@@ -161,6 +161,80 @@ describe.runIf(rlsTestsConfigured)('een niet-lid neemt geen lock op een teamdoel
     }, TEST_TIMEOUT);
   }
 
+  /**
+   * Een aanvraag tijdens een archief dat nog niet gecommit is — securityreview QS8-892, M1.
+   *
+   * Sessie A archiveert de teamgroep (`archiveer_groep()`, die de groep `for update` neemt) en houdt de transactie
+   * open. Een lid vraagt intussen aan. 📏 Zonder de groepslock in `vraag_teamdoel_afronding()` gaf dat `ok: true` na
+   * enkele milliseconden, en stond er na de commit een open aanvraag op een lopend teamdoel in een archief. Met de lock
+   * wacht de aanvraag op A, en ziet de lidtoets daarna het archief.
+   *
+   * ⚠️ **A commit pas als de aanvraag aantoonbaar op A wacht** (`pg_blocking_pids`), en psql leest de `commit` pas als
+   *    hij hem krijgt. Geen sleep: dan zou de aanvraag op de `lock_timeout` van PostgREST (3 s) kunnen stuklopen.
+   *
+   * ⚠️ **Met de hand gebroken** (📏 13-12-2026, lokale stack): zonder `perform 1 from groups … for key share` in
+   *    `vraag_teamdoel_afronding()` wordt dit geval rood ("de aanvraag wacht niet op het archief").
+   */
+  it('een aanvraag tijdens een archief dat nog niet gecommit is, overleeft dat archief niet (QS8-892, M1)', async () => {
+    const team = ((await rpc(anna, 'maak_teamgroep', { p_organization_id: orgs[0], p_naam: 'Team Race' })).data as { group_id: string })
+      .group_id;
+    groepen.push(team);
+    registreerGroep(team);
+    const { data: g } = await adminDb().from('groups').select('invite_code').eq('id', team).single();
+    for (const wie of [bert, xavi]) {
+      expect(okVan(await rpc(wie, 'join_group_with_code', { code: (g as { invite_code: string }).invite_code }))).toBe(true);
+    }
+    const td = await rpc(bert, 'maak_teamdoel', { p_group_id: team, p_titel: 'Race', p_streefdatum: datum(90) });
+    const raceDoel = (td.data as { team_goal_id: string }).team_goal_id;
+    const aandeel = ((await rpc(xavi, 'neem_aandeel', { p_team_goal_id: raceDoel })).data as { goal_id: string }).goal_id;
+    const { data: m } = await xavi.db.from('milestones').insert({ goal_id: aandeel, title: 'Stap', order_index: 0 } as never).select('id').single();
+    expect((await xavi.db.from('milestones').update({ status: 'done' } as never).eq('id', (m as { id: string }).id)).error).toBeNull();
+
+    // Sessie A: anna archiveert als ingelogde gebruiker en houdt de transactie open.
+    const merk = `${MERK}-archief-${team}`;
+    const claims = JSON.stringify({ sub: anna.id, role: 'authenticated' });
+    houder = spawn('psql', psqlBasisArgumenten(), { env: PSQL_OMGEVING });
+    houder.stdin?.write(
+      `begin; set local role authenticated; select set_config('request.jwt.claims', '${claims}', true); ` +
+        `select public.archiveer_groep('${team}', true); select 1 /* ${merk} */;\n`,
+    );
+    const pidA = { waarde: '' };
+    const open = await wachtTot(() => {
+      pidA.waarde = psql(
+        `select pid from pg_stat_activity where query like '%${merk}%' and state = 'idle in transaction' and pid <> pg_backend_pid() limit 1`,
+      );
+      return pidA.waarde !== '';
+    }, 15_000);
+    expect(open, 'sessie A heeft het archief niet open; deze test meet dan niets').toBe(true);
+
+    // ⚠️ `.then()`: een verzoek van supabase-js vertrekt pas als iemand erop wacht (QS8-888).
+    const aanvraag = xavi.db.rpc('vraag_teamdoel_afronding' as never, { p_team_goal_id: raceDoel } as never).then((r) => r);
+    const wacht = await wachtTot(
+      () =>
+        psql(
+          `select count(*) from pg_stat_activity where query like '%vraag_teamdoel_afronding%' and ${pidA.waarde} = any(pg_blocking_pids(pid)) and pid <> pg_backend_pid()`,
+        ) !== '0',
+      2_000,
+    );
+    houder.stdin?.write('commit;\n');
+    houder.stdin?.end();
+    await new Promise<void>((klaar) => houder?.on('close', () => klaar()));
+    houder = undefined;
+    const r = await aanvraag;
+
+    expect(wacht, `de aanvraag wacht niet op het archief: ${JSON.stringify(r)}`).toBe(true);
+    expect(r.error).toBeNull();
+    expect(r.data).toEqual({ ok: false, reason: 'niet_toegestaan' });
+    const { data: groep } = await adminDb().from('groups').select('status').eq('id', team).single();
+    expect(groep).toEqual({ status: 'archived' });
+    const { data: rij } = await adminDb()
+      .from('team_goals' as never)
+      .select('afronding_gevraagd_door, afronding_gevraagd_op')
+      .eq('id' as never, raceDoel as never)
+      .single();
+    expect(rij).toEqual({ afronding_gevraagd_door: null, afronding_gevraagd_op: null });
+  }, TEST_TIMEOUT);
+
   it('tegenproef: een lid wacht wél op het teamdoel dat sessie C vasthoudt', async () => {
     const pidC = await houdVast(doel);
     // ⚠️ `.then()`: een verzoek van supabase-js vertrekt pas als iemand erop wacht (QS8-888).

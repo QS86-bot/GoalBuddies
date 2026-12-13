@@ -8,8 +8,9 @@
 --
 -- ROLLBACK-PAD (alleen twee functielichamen; geen data):
 --   `vraag_teamdoel_afronding()` terugzetten uit 0326 en
---   `trek_teamdoel_afronding_in()` uit 0351. Alleen de vroege toegangstoets
---   valt dan weg.
+--   `trek_teamdoel_afronding_in()` uit 0360 (op deze tak nog 0351; zelfde
+--   lichaam). Alleen de vroege toegangstoets en, in `vraag_`, de groepslock
+--   vallen dan weg.
 --
 -- ---------------------------------------------------------------------------
 -- Waar dit vandaan komt
@@ -35,14 +36,35 @@
 --    0353: wie tussen de twee toetsen vertrekt, krijgt alsnog
 --    `niet_toegestaan`. De vroege toets is een rem op de lock, niet de poort.
 --
+-- ⚠️⚠️ **`vraag_teamdoel_afronding()` vergrendelt de groep vóór het teamdoel**
+--    (securityreview QS8-892, M1). Zonder die lock overleefde een aanvraag die
+--    tíjdens het archiveren binnenkwam dat archief: 📏 gemeten op de lokale
+--    stack, met `archiveer_groep()` in een
+--    open transactie gaf een aanvraag van een lid `ok: true` na 5 ms, en na de
+--    commit stond de groep op `archived` met een open aanvraag op een lopend
+--    teamdoel. `for key share` botst met de `for update` van
+--    `archiveer_groep()` en `verlaat_groep()`; de aanvraag wacht dan, en de
+--    lidtoets na de lock ziet het archief en geeft `niet_toegestaan`. De
+--    volgorde groep → teamdoel is dezelfde als in `keur_teamdoel_goed()` (0353),
+--    een vertrek (0352) en het archiveren. `trek_` hoeft hem niet: die wist
+--    alleen, en elke volgorde eindigt zonder aanvraag.
+--    ⚠️ Dit dekt alleen de race. Een aanvraag die er al stond vóór het
+--    archiveren laat `archiveer_groep()` staan; dat sluit QS8-892 (#916, de
+--    trigger `afronding_vervalt_bij_archief`, besluit van Quinten 13-12-2026).
+--    De twee horen samen: zonder #916 overleeft een oudere aanvraag het archief
+--    nog steeds (📏 gemeten in de herreview van deze migratie).
+--
 -- ⚠️ **Eén antwoord voor "bestaat niet" en "geen lid"** blijft staan: een
 --    onbekend id geeft `is_group_member(null)` = onwaar en dus
 --    `niet_toegestaan`, net als een bekend id van een andere groep.
 --
 -- ⚠️ **Een herdefinitie van twee lichamen** (de klasse van QS8-358): de
 --    lichamen hieronder zijn die van 0326 (`vraag_teamdoel_afronding`, op geen
---    enkele latere tak herdefinieerd) en 0351 (`trek_teamdoel_afronding_in`),
---    met alleen de vroege toets erbij.
+--    enkele latere tak herdefinieerd) en 0351 (`trek_teamdoel_afronding_in`;
+--    op `main` wordt dat 0360 via #902, met hetzelfde lichaam), met alleen de
+--    vroege toets erbij, en in `vraag_` de groepslock. ⚠️ Bij het hernummeren
+--    hoort deze migratie ná het nummer van `trek_` op `main`; anders zet die
+--    latere migratie het lichaam zonder de toets stil terug.
 --
 -- ---------------------------------------------------------------------------
 
@@ -65,6 +87,13 @@ begin
   if not public.is_group_member((select t.group_id from team_goals t where t.id = p_team_goal_id)) then
     return jsonb_build_object('ok', false, 'reason', 'niet_toegestaan');
   end if;
+  -- ⚠️ QS8-886 (0354, securityreview QS8-892 M1): **dan de groep, en pas daarna
+  --    het teamdoel.** Een archief of vertrek dat nog niet gecommit is, houdt de
+  --    groep `for update`; zonder deze lock zag de toets hieronder de groep nog
+  --    als levend en overleefde de aanvraag het archief.
+  perform 1 from groups g
+   where g.id = (select t.group_id from team_goals t where t.id = p_team_goal_id)
+     for key share;
   select * into v_team from team_goals where id = p_team_goal_id for update;
   -- ⚠️ Eén antwoord voor "bestaat niet" en "geen lid", zoals bij `neem_aandeel()`.
   if not found or not public.is_group_member(v_team.group_id) then
