@@ -1,4 +1,4 @@
--- 0349_de_matcher_probeert_hoogstens_tien_startrijen_en_stopt_binnen_zes_seconden.sql — de
+-- 0352_de_matcher_probeert_hoogstens_tien_startrijen_en_stopt_binnen_zes_seconden.sql — de
 -- worstcase van de buddymatcher is begrensd: tien startrijen per bak, en een run stopt na 6 s
 -- en houdt wat hij gevormd heeft (QS8-854, QS8-862).
 --
@@ -103,7 +103,7 @@ begin
   -- ⚠️⚠️ **Een startrij per poging, en de eerste poging is rij 1** (0348). Op
   --    0302 was er alleen die eerste poging, en dan hield wie de rest blokkeert
   --    de hele bak tegen.
-  -- ⚠️⚠️ **Hoogstens tien pogingen** (0349, QS8-854). Op 0348 waren het er `v_n`,
+  -- ⚠️⚠️ **Hoogstens tien pogingen** (0352, QS8-854). Op 0348 waren het er `v_n`,
   --    tot 50, en een bak die nooit vormt kostte zo tot ~3.650 aanroepen van
   --    `blokkade_tussen()`. 📏 Lokaal: 336 van zulke bakken 40,5 s, met deze
   --    grens 14,7 s. De prijs: een bak die alleen vanaf startrij 11 of later
