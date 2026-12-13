@@ -42,7 +42,7 @@ export interface WeekpasAanbod {
   readonly zetIn: () => Promise<{ readonly tekst: string; readonly definitief: boolean } | null>;
   /** Na een geslaagde inzet of een definitieve weigering: het scherm laadt opnieuw. */
   readonly onKlaar: () => void;
-  /** Naar het doel, waar de adempauze achteraf staat. */
+  /** Naar het adempauzeformulier van het doel, ingevuld voor de gemiste week (QS8-849). */
   readonly onOpenDoel: () => void;
 }
 

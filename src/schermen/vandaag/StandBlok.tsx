@@ -65,7 +65,11 @@ interface AanbodHulp {
   /** De tijdzone van de gebruiker; `null` zolang het profiel er niet is, en dan is er geen aanbod. */
   readonly tz: string | null;
   readonly onKlaar: () => void;
-  readonly onOpenDoel: (goalId: string) => void;
+  /**
+   * Naar het adempauzeformulier van het doel, ingevuld voor de gemiste week — QS8-849. De week gaat mee; zonder week
+   * stond er een leeg formulier met vandaag als voorbeeld, en dat zet een pauze op de verkeerde week.
+   */
+  readonly onAdempauzeAchteraf: (goalId: string, week: string) => void;
 }
 
 /**
@@ -87,7 +91,7 @@ function aanbodVoor(stand: DoelStand, hulp: AanbodHulp): WeekpasAanbod | null {
       return uitkomst.ok ? null : { tekst: uitkomst.melding, definitief: uitkomst.definitief };
     },
     onKlaar: hulp.onKlaar,
-    onOpenDoel: () => hulp.onOpenDoel(stand.goalId),
+    onOpenDoel: () => hulp.onAdempauzeAchteraf(stand.goalId, venster.cycleStart),
   };
 }
 
@@ -170,10 +174,10 @@ function StandKaarten({
  */
 export function VandaagStandBlok({
   v,
-  onOpenDoel,
+  onAdempauzeAchteraf,
 }: {
   readonly v: ReturnType<typeof useVandaag>;
-  readonly onOpenDoel: (goalId: string) => void;
+  readonly onAdempauzeAchteraf: (goalId: string, week: string) => void;
 }) {
   return (
     <StandBlok
@@ -184,7 +188,7 @@ export function VandaagStandBlok({
       vensters={v.vensters}
       tz={v.klok?.tz ?? null}
       onKlaar={v.herlaad}
-      onOpenDoel={onOpenDoel}
+      onAdempauzeAchteraf={onAdempauzeAchteraf}
     />
   );
 }

@@ -17,7 +17,7 @@ import { renderScherm, ruimAllesOp } from './scherm';
  *    `WeekpasAchteraf` en datalaag draaien; alleen de netwerkgrens (`@/lib/supabase`) is vervangen.
  *
  * ⚠️ `app/(tabs)/index.tsx` is onder jsdom niet te renderen (zie `tests/render/scherm.ts`); het doorgeven van
- *    `vensters`, `tz`, `onKlaar` en `onOpenDoel` daarin is dus alleen door de typecheck gedekt.
+ *    `vensters`, `tz`, `onKlaar` en `onAdempauzeAchteraf` daarin is dus alleen door de typecheck gedekt.
  */
 
 const mocks = vi.hoisted(() => ({
@@ -49,7 +49,7 @@ const VENSTERS = new Map([
   ['g-2', { cycleStart: '2026-11-29', tot: '2026-12-08T11:00:00.000Z' }],
 ]);
 
-const acties = { onKlaar: vi.fn(), onOpenDoel: vi.fn() };
+const acties = { onKlaar: vi.fn(), onAdempauzeAchteraf: vi.fn() };
 
 async function toon(opties: {
   standen: ReadonlyMap<string, ReturnType<typeof doelStand>>;
@@ -74,7 +74,7 @@ beforeEach(() => {
   mocks.rpc = vi.fn().mockResolvedValue({ data: { ok: true }, error: null });
   mocks.vensterLezing = vi.fn().mockResolvedValue({ data: [], error: null });
   acties.onKlaar.mockReset();
-  acties.onOpenDoel.mockReset();
+  acties.onAdempauzeAchteraf.mockReset();
 });
 
 afterEach(() => {
@@ -221,12 +221,12 @@ describe('het aanbod in het weekpasblok', () => {
     expect(scherm.knoppen()).toContain(t('weekpas.achteraf_knop'));
   });
 
-  it('verwijst met een tweede knop naar het doel, waar de adempauze achteraf staat', async () => {
+  it('verwijst met een tweede knop naar de adempauze achteraf, met de gemiste week erbij (QS8-849)', async () => {
     const scherm = await toon({ standen: new Map([['g-1', doelStand('g-1')]]) });
 
     await scherm.klik(t('weekpas.achteraf_adempauze_knop'));
 
-    expect(acties.onOpenDoel).toHaveBeenCalledWith('g-1');
+    expect(acties.onAdempauzeAchteraf).toHaveBeenCalledWith('g-1', '2026-11-30');
     expect(mocks.rpc).not.toHaveBeenCalled();
   });
 });
