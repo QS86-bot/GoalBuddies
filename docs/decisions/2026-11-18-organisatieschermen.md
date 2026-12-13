@@ -101,6 +101,11 @@ andere ingangen. De waarschuwing voor een beheerder staat in de bevestigstap van
 `AccountVerwijderen`, op dezelfde plek als op deze tak. De inhoud en de teksten
 zijn ongewijzigd.
 
+⚠️ **QS8-695 had geen scherm tot QS8-879 (09-12-2026).** De knoppen staan nu in de ledenlijst van
+`/organisatie/[id]`, en de waarschuwing van keuze 5 verwijst naar *Beheerder maken*. Zie
+`docs/decisions/2026-12-09-een-beheerder-benoemen-in-de-ledenlijst.md`. De alinea hieronder is de
+stand van 20-11-2026.
+
 ⚠️ **QS8-695 heeft geen scherm.** Dit issue is gebouwd op een tak zonder 695, dus
 `benoem_organisatiebeheerder()` en `treed_terug_als_organisatiebeheerder()`
 hebben nog geen aanroeper. Ze blijven in `WACHT_OP_EEN_BESLUIT` van
