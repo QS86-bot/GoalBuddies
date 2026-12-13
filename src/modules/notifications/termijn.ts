@@ -1,5 +1,8 @@
 /**
- * Een termijn op een browser- of netwerkaanroep — QS8-857, onwrikbare regel 14.
+ * De termijnen van de meldingenmodule — QS8-857, onwrikbare regel 14.
+ *
+ * ⚠️ De functie zelf staat sinds QS8-871 in `src/shared/termijn`; hier staan alleen
+ *    de getallen.
  *
  * ⚠️ **Een terugval en geen fout.** Elke aanroeper hier heeft al een betekenis voor
  *    "geen antwoord": `register()` die niets geeft is `mislukt`, `getRegistration()`
@@ -9,18 +12,6 @@
  * ⚠️ De klok wordt opgeruimd zodra de belofte wint. Anders houdt elke geslaagde
  *    aanroep een timer van seconden open, en in een test een open handle.
  */
-export async function binnenTermijn<T, U>(belofte: PromiseLike<T>, ms: number, terugval: U): Promise<T | U> {
-  let klok: ReturnType<typeof setTimeout> | undefined;
-  const verlopen = new Promise<U>((klaar) => {
-    klok = setTimeout(() => klaar(terugval), ms);
-  });
-  try {
-    return await Promise.race([belofte, verlopen]);
-  } finally {
-    clearTimeout(klok);
-  }
-}
-
 /**
  * `register()` haalt bij een eerste klik `/sw.js` op, op mobiel vaak over een trage
  * verbinding. Ruim, maar eindig: daarna is de knop weer te gebruiken.
