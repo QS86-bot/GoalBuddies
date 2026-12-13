@@ -9,7 +9,7 @@ import { puntenUitleg, streakLabel, weekpasReddeDezeCyclus } from './metrics';
 import { StreakCounter } from './StreakCounter';
 import { Caption, Subheading } from './Text';
 import { Weekpas } from './Weekpas';
-import type { WeekpasAanbod } from './WeekpasAchteraf';
+import type { WeekpasAanbod, WeekpasWeigering } from './WeekpasAchteraf';
 
 /**
  * Reeks, punten en weekpassen van één doel — QS8-75.
@@ -45,6 +45,8 @@ interface Props {
   readonly afgeslotenCyclus: string | null;
   /** Het aanbod om een weekpas achteraf in te zetten, of `null` — QS8-827. */
   readonly aanbod?: WeekpasAanbod | null;
+  /** De definitieve weigering die na de herlading blijft staan, of `null` — QS8-850. */
+  readonly weigering?: WeekpasWeigering | null;
 }
 
 export function DoelStandKaart({
@@ -55,6 +57,7 @@ export function DoelStandKaart({
   weekpas,
   afgeslotenCyclus,
   aanbod = null,
+  weigering = null,
 }: Props) {
   const theme = useTheme();
 
@@ -117,7 +120,7 @@ export function DoelStandKaart({
 
       {weekpas === null ? null : (
         <View style={[styles.scheiding, { borderTopColor: theme.colors.border }]}>
-          <Weekpas stand={weekpas} reddeVorigeWeek={gered} aanbod={aanbod} />
+          <Weekpas stand={weekpas} reddeVorigeWeek={gered} aanbod={aanbod} weigering={weigering} />
         </View>
       )}
     </View>
