@@ -13,7 +13,7 @@ import { PSQL_OMGEVING, psql, psqlBasisArgumenten } from './psql-stack';
  * omgekeerde volgorde vergrendelden. De goedkeuring nam het teamdoel (`for update`) en daarna, bij de bonusrij in
  * `points_ledger`, `profiles` van de aanvrager (`for key share`, de foreign key). De verwijdering neemt eerst
  * `profiles` (de cascade vanuit `auth.users`) en daarna het teamdoel: `afronding_gevraagd_door … on delete set null`
- * en de trigger van 0351. Postgres brak er dan één af met `40P01` (securityreview QS8-888, herreview Laag 1).
+ * en de trigger van 0352. Postgres brak er dan één af met `40P01` (securityreview QS8-888, herreview Laag 1).
  *
  * ⚠️ **Het venster wordt hier opengezet met het bonusslot.** `keur_teamdoel_goed()` neemt per persoon
  *    `pg_advisory_xact_lock('teambonus:' || user_id)` vóór de bonusrij. Houdt sessie C dat slot voor de aanvrager vast,
@@ -21,8 +21,8 @@ import { PSQL_OMGEVING, psql, psqlBasisArgumenten } from './psql-stack';
  *    volgorde elke run dezelfde en hangt de test niet van timing af. Het venster bestaat ook zonder C; C maakt het
  *    alleen breed.
  *
- * ⚠️ **Met de hand gebroken vóór hij geloofd werd** (📏 10-12-2026, lokale stack): op 0351, zonder de lockvolgorde
- *    van 0352, valt de verwijdering om met `40P01` ("deadlock detected") en slaagt de goedkeuring. Met 0352 slagen ze
+ * ⚠️ **Met de hand gebroken vóór hij geloofd werd** (📏 10-12-2026, lokale stack): op 0352, zonder de lockvolgorde
+ *    van 0353, valt de verwijdering om met `40P01` ("deadlock detected") en slaagt de goedkeuring. Met 0353 slagen ze
  *    allebei.
  */
 
