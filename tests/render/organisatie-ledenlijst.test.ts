@@ -37,6 +37,8 @@ vi.mock('@/modules/organisaties', () => ({
   fetchUitnodigcode: async () => ({ ok: true, waarde: null }),
   maakTeam: async () => ({ ok: true, waarde: undefined }),
   verlaatOrganisatie: async () => ({ ok: true, waarde: undefined }),
+  benoemBeheerder: async () => ({ ok: true, waarde: true }),
+  treedTerugAlsBeheerder: async () => ({ ok: true, waarde: true }),
   vernieuwOrganisatiecode: async () => ({ ok: true, waarde: undefined }),
   zetLidUit: (...a: unknown[]) => mocks.zetLidUit(...a),
 }));
@@ -48,6 +50,8 @@ async function open(): Promise<GerenderdScherm> {
 
 const actieKnop = (naam: string) =>
   document.querySelector<HTMLElement>(`[aria-label="${t('organisatie.acties_label', { naam })}"]`);
+const eigenKnop = () =>
+  document.querySelector<HTMLElement>(`[aria-label="${t('organisatie.eigen_acties_label')}"]`);
 const alleActieKnoppen = () =>
   [...document.querySelectorAll('[aria-label]')].filter((e) =>
     (e.getAttribute('aria-label') ?? '').startsWith(t('organisatie.acties_label', { naam: '' })),
@@ -76,7 +80,24 @@ describe('de ledenlijst van een beheerder — variant B van QS8-773', () => {
     expect(actieKnop('Sanne Visser')).not.toBeNull();
     expect(actieKnop('Noor de Vries')).toBeNull();
     expect(actieKnop('Iris Meijer')).toBeNull();
-    expect(alleActieKnoppen()).toHaveLength(2);
+    // QS8-879: de beheerder zelf heeft één knop, voor terugtreden; Iris (een andere beheerder) geen.
+    expect(eigenKnop()).not.toBeNull();
+    expect(alleActieKnoppen()).toHaveLength(3);
+  });
+
+  it('heeft bij een gewoon lid benoemen en uitzetten, en bij jezelf alleen terugtreden — QS8-879', async () => {
+    const s = await open();
+
+    await tik(actieKnop('Daan Bakker'));
+    expect(s.knoppen()).toEqual(
+      expect.arrayContaining([t('organisatie.benoemen_knop'), t('organisatie.uitzetten_knop')]),
+    );
+    expect(s.knoppen()).not.toContain(t('organisatie.terugtreden_knop'));
+
+    await tik(eigenKnop());
+    expect(s.knoppen()).toContain(t('organisatie.terugtreden_knop'));
+    expect(s.knoppen()).not.toContain(t('organisatie.benoemen_knop'));
+    expect(s.knoppen()).not.toContain(t('organisatie.uitzetten_knop'));
   });
 
   it('toont "beheerder" achter de beheerders en het woord "Uitzetten" nog niet', async () => {
@@ -129,7 +150,10 @@ describe('de ledenlijst van een lid — besluit 6', () => {
     const s = await open();
 
     expect(alleActieKnoppen()).toHaveLength(0);
+    expect(eigenKnop()).toBeNull();
     expect(s.knoppen()).not.toContain(t('organisatie.uitzetten_knop'));
+    expect(s.knoppen()).not.toContain(t('organisatie.benoemen_knop'));
+    expect(s.knoppen()).not.toContain(t('organisatie.terugtreden_knop'));
     expect(s.tekst()).toContain('Daan Bakker');
     expect(s.tekst()).toContain(t('organisatie.rol_beheerder'));
   });
