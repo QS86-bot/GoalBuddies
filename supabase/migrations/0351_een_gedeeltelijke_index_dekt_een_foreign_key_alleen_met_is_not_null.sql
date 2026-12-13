@@ -1,4 +1,4 @@
--- 0349_een_gedeeltelijke_index_dekt_een_foreign_key_alleen_met_is_not_null.sql —
+-- 0351_een_gedeeltelijke_index_dekt_een_foreign_key_alleen_met_is_not_null.sql —
 -- drie foreign keys krijgen een volledige index, en `indexdekking_bewaking()` telt
 -- een gedeeltelijke index alleen nog als dekking als zijn voorwaarde `kolom IS NOT
 -- NULL` is (QS8-868).

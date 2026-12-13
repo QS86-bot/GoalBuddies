@@ -4,7 +4,7 @@ import { psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
  * Een gedeeltelijke index dekt een foreign key alleen met `kolom IS NOT NULL` — QS8-868,
- * migratie 0349.
+ * migratie 0351.
  *
  * ⚠️⚠️ **De bewaking van onwrikbare regel 11 was blind voor een hele klasse.**
  *    `indexdekking_bewaking()` (0097) keek naar de kolommen vooraan een index en niet
