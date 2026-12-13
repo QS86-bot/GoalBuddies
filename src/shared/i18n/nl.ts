@@ -158,7 +158,7 @@ export const nl = {
   'auth.verwijder.mislukt_kort': 'Je account verwijderen lukte niet.',
 
   'auth.oauth.alleen_browser':
-    'Inloggen met Apple of Google werkt nu alleen in de browser. Gebruik voorlopig je e-mailadres.',
+    'Inloggen met Google werkt nu alleen in de browser. Gebruik voorlopig je e-mailadres.',
   'auth.oauth.mislukt': 'Inloggen via deze aanbieder lukte niet. Probeer je e-mailadres.',
 
   'profiel.laden_mislukt': 'Je profiel kon niet geladen worden.',
@@ -568,7 +568,7 @@ export const nl = {
   'aanmelden.heb_al_account': 'Ik heb al een account',
   'aanmelden.ben_nieuw': 'Ik ben nieuw hier',
   'aanmelden.bestaand_account': 'Of gebruik een bestaand account',
-  'aanmelden.alleen_browser': 'Inloggen met Apple of Google werkt op dit moment alleen in de browser.',
+  'aanmelden.alleen_browser': 'Inloggen met Google werkt op dit moment alleen in de browser.',
   // Tweede ingang: zakelijk — QS8-663
   'aanmelden.positionering': 'Samen doelen halen, zonder dat iemand zich beoordeeld voelt. Voor kleine teams tot 25 mensen en voor vriendengroepen.',
   'aanmelden.werk_kop': 'Ik kom via mijn werk',
@@ -1108,7 +1108,7 @@ export const nl = {
   'profiel.vragenlijst_knop_beantwoorden': 'Vragen beantwoorden',
   'profiel.vragenlijst_knop_aanpassen': 'Antwoorden aanpassen',
   'profiel.verwijder_titel': 'Account verwijderen',
-  'profiel.verwijder_uitleg': 'Je doelen, weken, Dagzetten, punten en lidmaatschappen verdwijnen. Wat blijft staan zijn de goedkeuringen die jij aan je buddy’s gaf en je berichten in de groepschat, zonder je naam erbij. Die zijn van hen.',
+  'profiel.verwijder_uitleg': 'Je doelen, weken, Dagzetten, punten en lidmaatschappen verdwijnen. Wat blijft staan zijn de goedkeuringen die jij aan je buddy’s gaf en je berichten in de groepschat, zonder je naam erbij. Die zijn van hen. Ook blijft staan wat de Doelcoach kostte, zonder jou, je doel of je tekst erbij, zodat we onze kosten kunnen blijven tellen.',
   'profiel.verwijder_knop': 'Ik wil mijn account verwijderen',
   'profiel.zeker_weten': 'Zeker weten?',
   'profiel.geen_backup': 'Dit kan niet ongedaan gemaakt worden. Er is geen back-up en geen hersteltermijn.',
@@ -1245,10 +1245,10 @@ export const nl = {
   'dagzet.vastleggen': 'Vastleggen',
   'weekpas.titel': 'Weekpassen',
   'weekpas.gered': 'Een weekpas heeft je reeks gered.',
-  'weekpas.achteraf_reeks_een': 'Vorige week is niet afgerond. Je hebt een weekpas over: zet je die in, dan loopt je reeks van 1 week gewoon door.',
-  'weekpas.achteraf_reeks_meer': 'Vorige week is niet afgerond. Je hebt een weekpas over: zet je die in, dan loopt je reeks van {n} weken gewoon door.',
+  'weekpas.achteraf_reeks_een': 'Vorige week is niet afgerond. Met een adempauze achteraf of een weekpas blijft je reeks van 1 week staan.',
+  'weekpas.achteraf_reeks_meer': 'Vorige week is niet afgerond. Met een adempauze achteraf of een weekpas blijft je reeks van {n} weken staan.',
   'weekpas.achteraf_punt_eraf': 'Het punt voor die week blijft eraf.',
-  'weekpas.achteraf_tot': 'Dit kan nog tot {moment}.',
+  'weekpas.achteraf_tot': 'Je hebt nog {wat}. Een weekpas inzetten kan nog tot {moment}.',
   'weekpas.achteraf_twee_routes': 'Twee manieren om die week te beschermen. Adempauze achteraf: kost geen weekpas en je krijgt het punt terug. Weekpas: je reeks loopt door, maar het punt blijft eraf.',
   'weekpas.achteraf_knop': 'Weekpas inzetten',
   'weekpas.achteraf_adempauze_knop': 'Adempauze achteraf instellen',
@@ -3728,6 +3728,32 @@ export const nl = {
     'Ja, zet {naam} uit',
   'organisatie.uitzetten_mislukt':
     'Uitzetten lukte niet. Probeer het opnieuw.',
+  'organisatie.benoemen_knop':
+    'Beheerder maken',
+  'organisatie.benoemen_label': '{naam} beheerder maken',
+  'organisatie.benoemen_titel':
+    'Dit lid beheerder maken?',
+  'organisatie.benoemen_uitleg':
+    '{naam} kan daarna hetzelfde als jij: leden uitnodigen en uitzetten, de code beheren en teams aanmaken, en beheert ook elk team van de organisatie. Jij kunt dat daarna niet meer terugdraaien; alleen {naam} kan zelf terugtreden. Van de voortgang van collega’s ziet een beheerder niets meer dan een lid.',
+  'organisatie.benoemen_bevestig':
+    'Ja, maak beheerder',
+  'organisatie.benoemen_mislukt':
+    'Beheerder maken lukte niet. Probeer het opnieuw.',
+  'organisatie.rate_limited_rollen':
+    'Vandaag zijn de rollen in deze organisatie al twintig keer gewijzigd. Morgen kan het weer.',
+  'organisatie.eigen_acties_label': 'Acties voor jezelf',
+  'organisatie.terugtreden_knop':
+    'Terugtreden als beheerder',
+  'organisatie.terugtreden_titel':
+    'Terugtreden als beheerder?',
+  'organisatie.terugtreden_uitleg':
+    'Je wordt weer gewoon lid. Je kunt dan geen leden meer uitnodigen of uitzetten, de code niet meer zien, geen teams meer aanmaken en de teams van de organisatie niet meer beheren. Alleen een andere beheerder kan je opnieuw beheerder maken.',
+  'organisatie.terugtreden_bevestig':
+    'Ja, treed terug',
+  'organisatie.terugtreden_mislukt':
+    'Terugtreden lukte niet. Probeer het opnieuw.',
+  'organisatie.terugtreden_laatste_beheerder':
+    'Je bent de enige beheerder, dus terugtreden kan nu niet. Maak eerst een ander lid beheerder met de knop met drie puntjes naast de naam; daarna kun je terugtreden. Is er nog niemand anders, nodig dan eerst een collega uit met de code.',
   'organisatie.teams_kop':
     'Teams',
   'organisatie.teams_laden':
@@ -3797,11 +3823,11 @@ export const nl = {
   'organisatie.verlaten_mislukt':
     'Verlaten lukte niet. Probeer het opnieuw.',
   'organisatie.laatste_beheerder':
-    'Je bent de enige beheerder van deze organisatie, dus je kunt hem niet verlaten.',
+    'Je bent de enige beheerder van deze organisatie, dus je kunt hem nog niet verlaten. Maak eerst een ander lid beheerder met de knop met drie puntjes naast de naam; daarna kun je vertrekken.',
   'organisatie.verwijder_waarschuwing':
-    'Ben je de enige beheerder van {naam}? Dan kan na het verwijderen niemand daar nog nieuwe leden uitnodigen. Wie er al in zit, houdt alles.',
+    'Ben je de enige beheerder van {naam}? Maak dan eerst een ander lid beheerder: open de organisatie en kies Beheerder maken bij de naam. Anders kan na het verwijderen niemand daar nog nieuwe leden uitnodigen. Wie er al in zit, houdt alles.',
   'organisatie.verwijder_waarschuwing_storing':
-    'We konden niet nagaan of je beheerder bent van een organisatie. Ben je dat en ben je de enige, draag het beheer dan eerst over. Anders kan daarna niemand nog nieuwe leden uitnodigen.',
+    'We konden niet nagaan of je beheerder bent van een organisatie. Ben je dat en ben je de enige, maak dan eerst een ander lid beheerder: open de organisatie en kies Beheerder maken bij de naam. Anders kan daarna niemand nog nieuwe leden uitnodigen.',
   // Teamdoelen en de teambalk — QS8-658
   'teamdoel.ingang_kop':
     'Teamdoelen',

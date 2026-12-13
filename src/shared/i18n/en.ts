@@ -71,7 +71,7 @@ export const en: Record<Sleutel, string> = {
   'auth.verwijder.mislukt_kort': 'Deleting your account did not work.',
 
   'auth.oauth.alleen_browser':
-    'Signing in with Apple or Google only works in the browser for now. Use your email address for the time being.',
+    'Signing in with Google only works in the browser for now. Use your email address for the time being.',
   'auth.oauth.mislukt': 'Signing in with this provider did not work. Try your email address.',
 
   'profiel.laden_mislukt': 'Your profile could not be loaded.',
@@ -387,7 +387,7 @@ export const en: Record<Sleutel, string> = {
   'aanmelden.heb_al_account': 'I already have an account',
   'aanmelden.ben_nieuw': 'I am new here',
   'aanmelden.bestaand_account': 'Or use an existing account',
-  'aanmelden.alleen_browser': 'Signing in with Apple or Google currently only works in the browser.',
+  'aanmelden.alleen_browser': 'Signing in with Google currently only works in the browser.',
   // Second entry: work — QS8-663
   'aanmelden.positionering': 'Reach goals together, without anyone feeling judged. For small teams of up to 25 people and for groups of friends.',
   'aanmelden.werk_kop': 'I am here through work',
@@ -747,7 +747,7 @@ export const en: Record<Sleutel, string> = {
   'profiel.vragenlijst_knop_beantwoorden': 'Answer the questions',
   'profiel.vragenlijst_knop_aanpassen': 'Change your answers',
   'profiel.verwijder_titel': 'Delete account',
-  'profiel.verwijder_uitleg': 'Your goals, weeks, Daily Moves, points and memberships disappear. What stays are the approvals you gave your buddies and your messages in the group chat, without your name on them. Those are theirs.',
+  'profiel.verwijder_uitleg': 'Your goals, weeks, Daily Moves, points and memberships disappear. What stays are the approvals you gave your buddies and your messages in the group chat, without your name on them. Those are theirs. We also keep what the Goal Coach cost, without you, your goal or your text, so we can keep counting our costs.',
   'profiel.verwijder_knop': 'I want to delete my account',
   'profiel.zeker_weten': 'Are you sure?',
   'profiel.geen_backup': 'This cannot be undone. There is no backup and no recovery period.',
@@ -874,10 +874,10 @@ export const en: Record<Sleutel, string> = {
   'dagzet.vastleggen': 'Record',
   'weekpas.titel': 'Week passes',
   'weekpas.gered': 'A week pass saved your streak.',
-  'weekpas.achteraf_reeks_een': 'Last week was not completed. You have a week pass left: use it and your 1-week streak keeps going.',
-  'weekpas.achteraf_reeks_meer': 'Last week was not completed. You have a week pass left: use it and your {n}-week streak keeps going.',
+  'weekpas.achteraf_reeks_een': 'Last week was not completed. A breather or a week pass keeps your 1-week streak intact.',
+  'weekpas.achteraf_reeks_meer': 'Last week was not completed. A breather or a week pass keeps your {n}-week streak intact.',
   'weekpas.achteraf_punt_eraf': 'You still lose the point for that week.',
-  'weekpas.achteraf_tot': 'You can do this until {moment}.',
+  'weekpas.achteraf_tot': 'You have {wat} left. You can use a week pass until {moment}.',
   'weekpas.achteraf_twee_routes': 'Two ways to protect that week. A breather for last week: costs no week pass and you get the point back. A week pass: your streak keeps going, but you still lose the point.',
   'weekpas.achteraf_knop': 'Use a week pass',
   'weekpas.achteraf_adempauze_knop': 'Set a breather for last week',
@@ -980,7 +980,7 @@ export const en: Record<Sleutel, string> = {
   'samen.eyebrow': 'Your goal is set',
   'samen.uitleg': 'A goal someone else knows about is a goal you keep. Link it to a group, or skip. You can always do it later.',
   'samen.leeg_titel': 'You do not have a group yet',
-  'samen.leeg_tekst': 'Create one and send the link to whoever you want along. Or skip: the app works fine on your own.',
+  'samen.leeg_tekst': 'Create one and send the link to anyone you\u2019d like to join. Or skip: the app works fine solo.',
   'samen.nieuwe_groep': 'Create a group',
   'samen.overslaan': 'Not right now',
   'samen.klaar': 'Done',
@@ -3088,6 +3088,32 @@ export const en: Record<Sleutel, string> = {
     'Yes, remove {naam}',
   'organisatie.uitzetten_mislukt':
     'Removing did not work. Please try again.',
+  'organisatie.benoemen_knop':
+    'Make admin',
+  'organisatie.benoemen_label': 'Make {naam} an admin',
+  'organisatie.benoemen_titel':
+    'Make this member an admin?',
+  'organisatie.benoemen_uitleg':
+    '{naam} will be able to do what you can: invite and remove members, manage the code and create teams, and will also manage every team of the organisation. You cannot undo this afterwards; only {naam} can step down. An admin sees no more of colleagues’ progress than a member does.',
+  'organisatie.benoemen_bevestig':
+    'Yes, make admin',
+  'organisatie.benoemen_mislukt':
+    'Making them an admin did not work. Please try again.',
+  'organisatie.rate_limited_rollen':
+    'The roles in this organisation have already changed twenty times today. Try again tomorrow.',
+  'organisatie.eigen_acties_label': 'Actions for yourself',
+  'organisatie.terugtreden_knop':
+    'Step down as admin',
+  'organisatie.terugtreden_titel':
+    'Step down as admin?',
+  'organisatie.terugtreden_uitleg':
+    'You become a regular member again. You can no longer invite or remove members, see the code, create teams or manage the organisation’s teams. Only another admin can make you an admin again.',
+  'organisatie.terugtreden_bevestig':
+    'Yes, step down',
+  'organisatie.terugtreden_mislukt':
+    'Stepping down did not work. Please try again.',
+  'organisatie.terugtreden_laatste_beheerder':
+    'You are the only admin, so you can’t step down yet. First make another member an admin with the three-dot button next to their name; then you can step down. If there is nobody else yet, invite a colleague with the code first.',
   'organisatie.teams_kop':
     'Teams',
   'organisatie.teams_laden':
@@ -3157,11 +3183,11 @@ export const en: Record<Sleutel, string> = {
   'organisatie.verlaten_mislukt':
     'Leaving did not work. Please try again.',
   'organisatie.laatste_beheerder':
-    'You are the only admin of this organisation, so you cannot leave it.',
+    'You are the only admin of this organisation, so you cannot leave it yet. First make another member an admin with the three-dot button next to their name; then you can leave.',
   'organisatie.verwijder_waarschuwing':
-    'Are you the only admin of {naam}? Then nobody can invite new members there after you delete your account. Everyone already in keeps everything.',
+    'Are you the only admin of {naam}? Then first make another member an admin: open the organisation and choose Make admin next to their name. Otherwise nobody can invite new members there after you delete your account. Everyone already in keeps everything.',
   'organisatie.verwijder_waarschuwing_storing':
-    'We could not check whether you are an admin of an organisation. If you are, and you are the only one, hand over the admin role first. Otherwise nobody can invite new members afterwards.',
+    'We could not check whether you are an admin of an organisation. If you are, and you are the only one, first make another member an admin: open the organisation and choose Make admin next to their name. Otherwise nobody can invite new members afterwards.',
   // Teamdoelen en de teambalk — QS8-658
   'teamdoel.ingang_kop':
     'Team goals',

@@ -23,6 +23,11 @@ import { zonderCommentaar } from '../../scripts/zonder-commentaar.mjs';
  *
  * Met de hand gebroken (📏 17-11-2026): `<Buddyzoek …/>` terug in `Inhoud` →
  * beide toetsen in de eerste `describe` rood.
+ *
+ * ⚠️ **Sinds QS8-844 leest deze toets `function SamenScherm(`.** Het default-export
+ *    `Samen()` is daar een omhulsel geworden dat de inhoud bij elke terugkeer opnieuw
+ *    mount; wat deze toets bewaakt staat in `SamenScherm()`. Na de verhuizing met de hand
+ *    gebroken (06-12-2026): dezelfde mutatie, dezelfde toets rood.
  */
 
 const BRON = zonderCommentaar(
@@ -39,7 +44,7 @@ function lichaam(kop: string): string {
 
 describe('de buddyzoekkaart staat buiten de AsyncView van Samen()', () => {
   it('Samen() rendert <Buddyzoek> ná de AsyncView en niet erbinnen', () => {
-    const samen = lichaam('export default function Samen(');
+    const samen = lichaam('function SamenScherm(');
     const kaart = samen.indexOf('<Buddyzoek ');
     const sluit = samen.indexOf('</AsyncView>');
 

@@ -38,6 +38,8 @@
 >
 > ⚠️ **Aanvulling van 20-11-2026 (ketensessie, §12):** de zakelijke keten is gemerged, van #746 tot en met #762 (veertien PR's, QS8-652 t/m 699 en 719, zonder QS8-658); de stand staat in `docs/WERKVOORRAAD.md`. Punt 00 hieronder is daarmee achterhaald: de poort QS8-649 staat nog open, maar de keten is gebouwd en de migraties 0316 t/m 0327 wachten alleen op de uitrol. Twee valkuilen uit die ronde: (1) **een ER-rij die een migratie in de titel noemt, maakt `dossierdrift:controle` rood zodra een latere migratie dezelfde functie herdefinieert.** Hermeet de bewering met `pg_get_functiondef()` en zet een 📏-zin achter de rij; zo is rij 664 tegen 0322 hermeten. (2) **Bouw een tak die op een nog niet gemergede tak leunt los op, door de eigen commits te cherry-picken op `main`**, en los registerconflicten op door het lichaam van `main` te kopiëren, niet dat van de stapel.
 >
+> ⚠️ **Aanvulling van 07-12-2026 (QS8-860, nachtronde van Orchestrator B):** de stand na `main` = `f773e222` staat in `docs/WERKVOORRAAD.md`, in de aanvulling *nachtronde 06/07-12*: wat er landde, de uitrol van 0344 t/m 0348 en de volgorde daarna. De vier valkuilen van die nacht staan in STAND VAN ZAKEN onder *06/07-12-2026*.
+>
 > ⚠️ **Die afkapping is met opzet een nummer en geen "alles".** Terwijl deze
 > bijwerking geschreven werd landden er drie PR's bij — de teller ging van
 > achttien naar negentien naar tweeëntwintig. Een tabel die zegt *alles van
@@ -2485,6 +2487,19 @@ Quinten is Linear QS8-785. Hieronder alleen wat de volgende sessie moet weten om
 - ⚠️ **Een draft-PR mag vroeg open, mergen niet (besluit Quinten 24-11-2026).** Wil je CI op je tak, open dan een
   draft-PR zodra `npm run poort` lokaal geen rood meer geeft. Gemerged wordt alleen op het sein van de orchestrator,
   bij UI pas na Quintens akkoord op de afdrukken. De regel staat in `docs/PROMPT-SESSIE.md` §12b.
+
+### 06/07-12-2026 — de nachtronde (Orchestrator B, QS8-860), en vier valkuilen
+
+De stand van de nacht staat in `docs/WERKVOORRAAD.md`, in de aanvulling *nachtronde 06/07-12*, en bewust alleen daar: wat er landde, wat op de uitrol wacht en welke drafts daarna in welke volgorde landen. Hieronder staat alleen wat de volgende sessie moet weten om niet hetzelfde te betalen.
+
+- ⚠️ **Een workflow-wijziging die op een migratie leunt, landt pas na de uitrol van die migratie.** #858 haalde de uurjobs van GitHub naar `pg_cron` (0345), terwijl 0345 nog niet op productie stond. #860 moest `rollover.yml` en `notificaties.yml` weer elk uur laten lopen tot de uitrol. Leunt een workflow op een migratie, laat de PR dan wachten op de uitrol, net als de migratie zelf.
+- ⚠️ **Twee PR's die kort na elkaar landen, kunnen elk groen zijn en samen een naad hebben.** Dat gebeurde twee keer die nacht:
+  - 0347 (#852) en 0348 (#856) raken allebei het vormen van groepen uit de wachtrij. Met #852 op `main` moest #856 het argument voor de begrensde beurt herschrijven (merge `5a73905b`): wat met 0347 alleen waar was, gold niet meer met 0348 erbij.
+  - #849 maakte `/_sitemap` dicht, en #851 liet `prerender:controle` `+not-found.html` vergelijken met `index.html`.
+
+  Haal na de eerste merge `main` binnen in de tweede, en draai de poort opnieuw vóór die landt (`hoofdrun:stand` na élke merge, CLAUDE.md).
+- ⚠️ **Een `create or replace` van een functie uit een oudere migratie zet een later venster stil terug.** #864 (0351) bouwt `neem_uurjob_slot()` op het lichaam van 0349. Een kopie van een ouder lichaam had het uurvenster van 0349 gewist, zonder conflict in git. Kopieer het lichaam van de laatste definitie, op de volgorde waarin de PR's landen, niet van wat er op `main` stond toen je begon. `registerdrift:controle` vangt alleen registers, geen vensters.
+- ⚠️ **`statement_timeout` op een functie werkt niet.** 📏 Gemeten in #880: een functie met `set statement_timeout = '1s'` sliep 3 s en gaf gewoon antwoord, omdat Postgres de timer bij het begin van het buitenste statement zet. #880 bewaakt de 60 s daarom met de klok zelf (`clock_timestamp()`, SQLSTATE `57014`).
 
 ### 05-11-2026 — de eerste orchestratorronde, en wat er open bleef
 

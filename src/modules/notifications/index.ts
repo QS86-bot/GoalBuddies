@@ -31,6 +31,7 @@ export { PUSH_WEIGERGRONDEN, pushWeigerMelding, type PushWeigergrond } from './p
 export {
   geenPush,
   laatstePushWeigering,
+  pushTokenOpServer,
   registreerPushToken,
   verwijderPushToken,
   zetPushBron,

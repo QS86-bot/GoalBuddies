@@ -952,7 +952,7 @@ lokaal aan en plakt het alleen in het dashboard of de CLI.
 | 3 | `rollover` en `notificaties` deployen, **zonder** `--no-verify-jwt` (`koppelen` niet, zie QS8-790). `verify_jwt = true` komt sinds QS8-831 uit `supabase/config.toml`; zie §"`verify_jwt` staat in `supabase/config.toml`". De `pg_cron`-route stuurt de anon-key mee als JWT en heeft die controle dus ook nodig | `list_edge_functions`: beide een nieuwe versie, `verify_jwt: true`. Een handmatige GitHub-run van `rollover.yml` blijft groen. Tot stap 5 meldt de functie in Sentry `rollover_slot_onbekend`: het slot bestaat dan nog niet. Hij draait gewoon door. |
 | 4 | In de SQL-editor van het dashboard (niet via de MCP, dan blijft het geheim uit elk transcript): `select vault.create_secret('https://wehgocadxehottiiyvsc.supabase.co', 'uurjobs_project_url');` `select vault.create_secret('<anon-key, de legacy JWT>', 'uurjobs_anon_key');` `select vault.create_secret('<geheim uit stap 1>', 'uurjobs_cron_geheim');` | `select name from vault.secrets where name like 'uurjobs_%' order by 1;` geeft 3 rijen. |
 | 5 | Dump, dan 0345 toepassen via de route van §2.2b | `select jobname, schedule from cron.job order by 1;` geeft `uurjob-notificaties \| 30 * * * *` en `uurjob-rollover \| 0 * * * *`. |
-| 6 | **Rechten op `pg_net` meten** (aanname 2 van het beslisdocument): `select has_schema_privilege('authenticated','net','usage'), has_function_privilege('authenticated','net.http_post(text,jsonb,jsonb,jsonb,integer)','execute'), has_table_privilege('authenticated','net.http_request_queue','select');` en hetzelfde voor `anon` | Zes keer `false`. Is één `true`, dan heeft de event-trigger na 0345 opnieuw rechten uitgedeeld. Dat is een bevinding: niet doorgaan, melden. |
+| 6 | **Rechten op `pg_net` meten** (aanname 2 van het beslisdocument): `select has_schema_privilege('authenticated','net','usage'), has_function_privilege('authenticated','net.http_post(text,jsonb,jsonb,jsonb,integer)','execute'), has_table_privilege('authenticated','net.http_request_queue','select');` en hetzelfde voor `anon` | ⚠️ **Zes keer `true`, en dat is bekend (QS8-893).** 📏 Gemeten op 10-12-2026: de grants zijn van `supabase_admin` (ook aan PUBLIC), en de revoke van 0345 draait als `postgres`. Die trekt ze niet in, en zonder `supabase_admin` kan dat ook niet. Besluit van Quinten: niet via Supabase-support, maar bewaken. De grendels zijn `npm run netblootstelling:controle` (`net` staat niet in de exposed schemas of het extra zoekpad) en `npm run netaanroep:controle` (niets buiten `net` dat `net` raakt, direct of via een aanroep, en dat een client bereikt). Draai die eerste hier; hij moet groen zijn. Uitleg in `docs/decisions/2026-12-10-de-grants-op-net-blijven-en-worden-bewaakt.md`. |
 | 7 | Na de eerste :00 en :30, **alleen lezend**: `select job, request_id, aangevraagd_op, status_code, geslaagd, fout from public.uurjob_aanroepen order by aangevraagd_op desc limit 4;` | Per job een rij. `geslaagd = true` zodra het antwoord is overgenomen. Staat hij nog op `null`, dan is het antwoord er nog niet uit `net._http_response` uit gehaald: dat gebeurt bij de volgende aanroep of in stap 10. ⚠️ **Gebruik hier niet `uurjob_hartslag()`.** Die roept `oogst_uurjob_antwoorden()` aan, en die doet een `update` (antwoorden overnemen, en wat na 6 u nog open staat op mislukt zetten) en een `delete` (rijen ouder dan 30 dagen). Dat is onschadelijk, maar het is geen meting. De hartslag zelf leest `uurjobs.yml` in stap 10. |
 | 8 | **De eerste meting van aanname 1:** `select id, status_code, left(content, 120), error_msg from net._http_response order by created desc limit 4;` naast `function_edge_logs` voor dezelfde minuut | Status 200 met `"ok":true`, en in de logs geen `shutdown` vóór het antwoord. Een rollover van ~120 s past ruim in de timeout van 240 s. |
 | 9 | `select status, return_message from cron.job_run_details order by start_time desc limit 4;` | `succeeded`. Een `failed` met "Vault-geheim ontbreekt" betekent dat stap 4 niet klopt. |
@@ -967,6 +967,18 @@ niet. De functie draait dan zonder slot en meldt `rollover_slot_onbekend` of
 hartslag telt een mislukte run. Er is niets om om te zetten; de functie leest het
 verschil uit de fout.
 
+**Het uurvenster (QS8-846, migratie 0349).** ⚠️ De kop van 0345 (§5b) zegt dat zijn slot de vraag naar dubbel draaien "overbodig" maakt. Dat is achterhaald: dat slot hield alleen gelijktijdige runs tegen, en 0349 dicht het gat van een tweede run in hetzelfde uur. 0345 gaat ongewijzigd uit. Na 0345, en **vóór** de deploy van
+`rollover` en `notificaties` met `sluitVenster()`:
+
+1. `pg_dump` vooraf, zoals bij elke migratie.
+2. 0349 afspelen. Meting: `select job, bezet_tot, venster_lopend, venster_af from public.uurjob_slot;`
+   geeft na de eerste volledige run per job een `venster_af` gelijk aan het UTC-uur van die run.
+3. De twee functies deployen. Meting: geen `…_venster_onbekend` of `…_venster_fout` in Sentry, en een
+   tweede aanroep in hetzelfde uur antwoordt `{"ok":true,"overgeslagen":"loopt_al"}`.
+
+Andersom (eerst de functies) werkt ook: `PGRST202` geeft `zonder_venster` en de run gaat door, maar elke
+volledige run meldt dan `…_venster_onbekend`. Rollback: de `ROLLBACK-PAD`-kop van 0349.
+
 **Rollback:** de `ROLLBACK-PAD`-kop van 0345. In het kort: `cron.unschedule` voor
 beide jobs, en de drie functies, `uurjob_aanroepen` en `uurjob_slot` laten vallen.
 De extensies blijven staan. Daarna de drie Vault-geheimen en `CRON_SECRET`
@@ -977,6 +989,40 @@ dan terug op elk uur.
 **Roteren:** een nieuw geheim (stap 1), dan `CRON_SECRET` (stap 2) en
 `vault.update_secret()` voor `uurjobs_cron_geheim` binnen hetzelfde uur. Daartussen
 mislukt hooguit één run, en die zie je in de hartslag.
+
+**De anon-JWT in Vault meeroteren — QS8-855.** `uurjobs_anon_key` is een **kopie**
+van de legacy anon-key (stap 4). `pg_net` stuurt hem als `Authorization: Bearer`
+mee, en het platform toetst hem met `verify_jwt = true` vóór de functie draait.
+Roteer je het JWT-geheim van het project (dashboard → *JWT Keys*), dan krijgt de
+anon-key een nieuwe handtekening en is de kopie in Vault ongeldig. Elke
+`pg_cron`-aanroep krijgt dan een **401**, nog vóór `toegangVan()` het cron-geheim
+ziet.
+
+- **In hetzelfde uur als de rotatie**, in de SQL-editor van het dashboard (niet via
+  de MCP):
+  `select vault.update_secret((select id from vault.secrets where name = 'uurjobs_anon_key'), '<nieuwe anon-key>');`
+- **Dan meten, alleen lezend**, na de eerstvolgende :00 of :30: de query van stap 7.
+  `status_code = 200` en `geslaagd = true`. Een `401` betekent dat de kopie nog de oude
+  sleutel is.
+- **Dezelfde rotatie raakt `EXPO_PUBLIC_SUPABASE_ANON_KEY`** in `.env` en in de
+  secrets van de omgeving `productie`. De webbundel draagt die waarde; een nieuwe
+  webdeploy is dan nodig (§3).
+- **Wie het mist:** de hartslag van `uurjobs.yml` wordt rood zodra de laatste
+  geslaagde run ouder is dan `MAX_LEEFTIJD_PG_CRON_UUR` (3 uur), en noemt sinds
+  QS8-855 deze rotatie als eerste verdachte als er tegelijk mislukte runs staan.
+  Hoe snel dat rood je bereikt, hangt af van wanneer `uurjobs.yml` zelf vuurt.
+  Dat is een `schedule:` en dus best-effort. Het reservenet van GitHub draait
+  intussen door: het stuurt `CRON_SECRET`, niet deze kopie.
+
+⚠️ **De overstap naar de nieuwe API-sleutels (`sb_publishable_…`) breekt deze
+route.** Een publishable key is **geen JWT**, dus `verify_jwt = true` weigert hem.
+Zet Supabase de legacy-sleutels uit, of stap je zelf over, dan werkt `uurjobs_anon_key`
+niet meer en is er geen vervangende waarde om in Vault te zetten. Dat vraagt een
+eigen besluit vóór de overstap: de uurjobs uit `verify_jwt` halen en alleen op
+`CRON_SECRET` laten leunen (dat is de controle die `toegangVan()` toch al doet), of een
+andere JWT laten meesturen. Zet die keuze niet als bijvangst om: §"`verify_jwt` staat
+in `supabase/config.toml`" verbiedt `--no-verify-jwt`, en die regel geldt tot er
+anders besloten is.
 
 ---
 
