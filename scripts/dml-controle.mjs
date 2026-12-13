@@ -101,6 +101,11 @@ export function topniveauDml(sql) {
  * @type {Record<string, { bevat: string, reden: string }[]>}
  */
 export const DML_MET_REDEN = {
+  // ⚠️ QS8-892: het nummer is voorlopig. Hernummert 0367, dan verhuist deze sleutel mee (`migratie:hernummer` print hem).
+  '0367': [
+    { bevat: 'update public.team_goals t set afronding_gevraagd_door = null, afronding_gevraagd_op = null',
+      reden: '`where … and t.afronding_gevraagd_op is not null` — de run zet precies die kolom op null, dus de tweede run matcht niets' },
+  ],
   // ⚠️ QS8-888: het nummer is voorlopig. Hernummert 0361, dan verhuist deze sleutel mee (`migratie:hernummer` print hem).
   '0361': [
     { bevat: 'update public.team_goals t set afronding_gevraagd_door = null, afronding_gevraagd_op = null',
