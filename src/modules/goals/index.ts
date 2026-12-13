@@ -21,7 +21,7 @@ export {
 export { BADGE_WAARDE, ZELDZAAMHEDEN, type BadgeWaarde, type Zeldzaamheid } from './badge-zeldzaamheid';
 export { fetchBadges } from './badges-api';
 
-export { naEenNieuwDoel, SAMEN } from './doelroute';
+export { naEenNieuwDoel, naarSamen, SAMEN } from './doelroute';
 
 export {
   fetchDoel,

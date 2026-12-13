@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { useProfiel, useSession, userClock } from '@/modules/auth';
 import { BelofteIngang } from '@/schermen/belofte';
+import { BuddyzoekRegel } from '@/schermen/doel';
 import { StrafIntrekken } from '@/schermen/straf';
 import {
   beslissendeGroep,
@@ -302,6 +303,9 @@ export default function DoelDetail() {
               mijnGroepen={groepen}
               onKlaar={herlaad}
             />
+
+            {/* QS8-233: de enige ingang naar je buddyzoekopdracht na het eerste bezoek. */}
+            <BuddyzoekRegel goalId={d.id} doelStatus={d.status ?? ''} vanMij={d.owner_id === userId} />
 
             {vandaag && klok ? (
               <DeadlineVerzetten

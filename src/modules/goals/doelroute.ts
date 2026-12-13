@@ -36,5 +36,17 @@ export const SAMEN = '/doel/samen';
  *    scherm.
  */
 export function naEenNieuwDoel(goalId: string, volledig = true): string {
-  return volledig ? `${SAMEN}?doel=${encodeURIComponent(goalId)}` : `/doel/${goalId}`;
+  return volledig ? naarSamen(goalId) : `/doel/${goalId}`;
+}
+
+/**
+ * `/doel/samen` voor één doel — QS8-233.
+ *
+ * ⚠️ **Nooit een kaal `SAMEN`.** Zonder `?doel=` rendert het scherm geen
+ *    buddyzoekkaart (`doelId === ''`), en dan is de stand van je zoekopdracht
+ *    onvindbaar terwijl de route wél opent. Elke ingang loopt daarom hierlangs;
+ *    `tests/beloftes/buddyzoek-vanaf-het-doel.test.ts` toetst dat in de schermen.
+ */
+export function naarSamen(goalId: string): string {
+  return `${SAMEN}?doel=${encodeURIComponent(goalId)}`;
 }
