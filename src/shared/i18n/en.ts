@@ -750,7 +750,7 @@ export const en: Record<Sleutel, string> = {
   'profiel.verwijder_uitleg': 'Your goals, weeks, Daily Moves, points and memberships disappear. What stays are the approvals you gave your buddies and your messages in the group chat, without your name on them. Those are theirs. We also keep what the Goal Coach cost, without you, your goal or your text, so we can keep counting our costs.',
   'profiel.verwijder_knop': 'I want to delete my account',
   'profiel.zeker_weten': 'Are you sure?',
-  'profiel.geen_backup': 'This cannot be undone. There is no backup and no recovery period.',
+  'profiel.backup_termijn': 'Your data disappears from the app immediately. A copy in our backup is deleted after 30 days.',
   'profiel.typ_woord': 'Type {woord} to confirm',
   'profiel.definitief': 'Delete permanently',
   'profiel.toch_niet': 'Never mind',
