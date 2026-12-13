@@ -23,7 +23,7 @@ import { laatOrganisatieAanmaken } from './organisatie-toelating';
  *    `teamdoel_afrondstand()` weer op niet-gevraagd, en kan er opnieuw worden aangevraagd en goedgekeurd.
  *
  * ⚠️ **Met de hand gebroken vóór hij geloofd werd** (📏 09-12-2026, telkens één mutatie in de lokale database met
- *    `create or replace`, daarna 0351 opnieuw afgespeeld):
+ *    `create or replace`, daarna 0360 opnieuw afgespeeld):
  *
  *    1. De toets `afronding_gevraagd_door <> v_uid` weg → "een teamgenoot trekt niet in" rood, en daarna de twee
  *       tests die op de dan ingetrokken aanvraag verder bouwen.

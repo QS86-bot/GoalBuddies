@@ -1,6 +1,6 @@
 # Een afrondaanvraag intrekken, en waarom afwijzen niet bestaat
 
-**Datum:** 09-12-2026 · **Issue:** QS8-884 · **Migratie:** 0351 (voorlopig nummer; bouwt op 0350 van QS8-878)
+**Datum:** 09-12-2026 · **Issue:** QS8-884 · **Migratie:** 0360 (voorlopig nummer; bouwt op 0359 van QS8-878)
 
 ## Besluit van Quinten
 

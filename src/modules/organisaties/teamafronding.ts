@@ -9,7 +9,7 @@ import { afrondDb } from './teamafronding.tijdelijk';
 /**
  * Een teamdoel afronden: aanvragen, en een teamgenoot keurt goed — QS8-878.
  *
- * De RPC's zijn die van 0326 (QS8-662); de leesfunctie is `teamdoel_afrondstand()` (0350). Besloten door Quinten op
+ * De RPC's zijn die van 0326 (QS8-662); de leesfunctie is `teamdoel_afrondstand()` (0359). Besloten door Quinten op
  * 09-12-2026 na de afdrukken (`docs/afdrukken/qs8-878/`): V15 tot en met V18, telkens A.
  *
  * ⚠️ **Er is hier geen persoon.** De stand zegt óf er een aanvraag is en óf het de jouwe is, nooit van wie (rij 46 en
@@ -96,7 +96,7 @@ export async function vraagTeamafronding(teamGoalId: string): Promise<Resultaat<
 }
 
 /**
- * Je eigen afrondaanvraag intrekken (0351, QS8-884). Alleen de aanvrager; er gaat geen bericht naar de groep, en daarna
+ * Je eigen afrondaanvraag intrekken (0360, QS8-884). Alleen de aanvrager; er gaat geen bericht naar de groep, en daarna
  * is het teamdoel weer zonder aanvraag. Afwijzen door een teamgenoot bestaat niet (besluit Quinten 09-12-2026).
  */
 export async function trekTeamafrondingIn(teamGoalId: string): Promise<Resultaat<true>> {
