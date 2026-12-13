@@ -5,7 +5,7 @@ import { addDays, closableUserCycle, type IsoDate, type Weekday } from '../../sr
 import { psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * Een haperende herberekening krijgt een herkansing — QS8-867, migratie 0349.
+ * Een haperende herberekening krijgt een herkansing — QS8-867, migratie 0354.
  *
  * ⚠️⚠️ **De belofte is een eigenschap van het geheel** (regel 18): een verlopen
  *    achteraf-venster is pas afgehandeld als de reeks met dat venster dicht herrekend is.
@@ -19,10 +19,10 @@ import { psql, stackBeschikbaarOfFaal } from './psql-stack';
  *
  * ⚠️ **Met de hand gebroken vóór hij geloofd werd** (📏 09-12-2026, per grendel apart):
  *
- *    1. In 0349 de `select`-lus van `sluit_verstreken_weken_af()` terug naar de
+ *    1. In 0354 de `select`-lus van `sluit_verstreken_weken_af()` terug naar de
  *       `update … returning` van 0346 → "na een gemiste herberekening" en "een falende
  *       herberekening" rood (de tweede afsluiting stempelt, de derde vindt het doel niet).
- *    2. In 0349 de stempel uit `herbereken_reeks()` gehaald → "na een geslaagde
+ *    2. In 0354 de stempel uit `herbereken_reeks()` gehaald → "na een geslaagde
  *       herberekening" en "een falende herberekening" rood: het venster blijft na een
  *       geslaagde herberekening elke run terugkomen.
  *    3. In de stempel de toets `venster_tot <= now()` weggelaten → alle acht rood: een
@@ -114,7 +114,7 @@ function uitkomsten(sql: string): string[] {
     .map((r) => r.slice(1));
 }
 
-describe.skipIf(!beschikbaar)('QS8-867 — een verlopen venster komt terug tot de reeks herrekend is (0349)', () => {
+describe.skipIf(!beschikbaar)('QS8-867 — een verlopen venster komt terug tot de reeks herrekend is (0354)', () => {
   KLOKKEN.forEach((klok, i) => {
     const grens = grensVoor(klok);
     const naam = `startdag ${klok.weekStartDay}, ${klok.tz}`;

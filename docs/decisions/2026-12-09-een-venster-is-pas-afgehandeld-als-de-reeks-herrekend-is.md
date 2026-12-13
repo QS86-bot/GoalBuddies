@@ -1,6 +1,6 @@
 # Een venster is pas afgehandeld als de reeks herrekend is — 09-12-2026 (QS8-867)
 
-Geen grens 1 of 2: er verandert niets aan punten, straffen of zichtbaarheid, en migratie 0349 is twee keer `create or replace` met dezelfde handtekening, met het rollback-pad in de kop. Het raakt de reeks die de groep ziet (A15), dus de `security-reviewer` draait direct.
+Geen grens 1 of 2: er verandert niets aan punten, straffen of zichtbaarheid, en migratie 0354 is twee keer `create or replace` met dezelfde handtekening, met het rollback-pad in de kop. Het raakt de reeks die de groep ziet (A15), dus de `security-reviewer` draait direct.
 
 ## Het probleem
 
@@ -24,7 +24,7 @@ Gevonden in de wekelijkse audit van 08-12-2026. `sluit_verstreken_weken_af()` (0
 
 - **Ook een andere aanroeper stempelt**, bijvoorbeeld de trigger op een goedkeuring of `zet_weekpas_achteraf_in()`. Dat is juist: de reeks is dan met het venster dicht herrekend, en meer belooft de stempel niet.
 - **Een herberekening die blijvend faalt, komt elk uur terug** en wordt elk uur gemeld (`rollover.reeks`, code `rollover_reeks_fout`). Dat is de bedoeling: een stille stilstand werd een zichtbare.
-- **Geen terugwerkende reparatie.** Een venster dat onder 0346 al gestempeld is zonder geslaagde herberekening, is niet te onderscheiden van een geslaagd venster. Productie staat op 0343 (opgave Orchestrator B, niet zelf gemeten), dus 0346 en 0349 gaan samen uit en zo'n venster bestaat daar niet.
+- **Geen terugwerkende reparatie.** Een venster dat onder 0346 al gestempeld is zonder geslaagde herberekening, is niet te onderscheiden van een geslaagd venster. Productie staat op 0343 (opgave Orchestrator B, niet zelf gemeten), dus 0346 en 0354 gaan samen uit en zo'n venster bestaat daar niet.
 - **De edge function `rollover` moet opnieuw gedeployd worden** voor de melding. De herkansing zit in de database en werkt ook zonder die deploy.
 
 ## Getoetst

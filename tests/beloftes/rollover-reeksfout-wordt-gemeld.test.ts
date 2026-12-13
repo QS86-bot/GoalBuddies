@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
  *    kwam terug als waarde en niemand las hem. Een test op de RPC alleen blijft groen als
  *    de edge function de uitkomst weer weggooit (regel 18, vraag 3); deze niet.
  *
- *    Dat de volgende run het opnieuw probeert, is een eigenschap van de database (0349) en
+ *    Dat de volgende run het opnieuw probeert, is een eigenschap van de database (0354) en
  *    staat in `tests/rls/weekpas-venster-herkansing.test.ts`. Hier gaat het om de andere
  *    helft: dat iemand het ziet.
  *

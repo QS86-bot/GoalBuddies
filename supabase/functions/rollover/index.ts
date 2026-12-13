@@ -1222,7 +1222,7 @@ async function herberekenReeksEnRisico(
 
   for (const goalId of geraakteDoelen) {
     // ⚠️ QS8-867: **de fout wordt gelezen.** Tot dit issue stond hier een kale
-    //    `await` en verdween een hapering stil. Sinds 0349 stempelt
+    //    `await` en verdween een hapering stil. Sinds 0354 stempelt
     //    `herbereken_reeks()` een verlopen achteraf-venster zelf, in dezelfde
     //    transactie; faalt hij, dan blijft het venster open voor de volgende run.
     //    Deze melding maakt de hapering zichtbaar, de stempel maakt hem herstelbaar.

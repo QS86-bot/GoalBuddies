@@ -1,4 +1,4 @@
--- 0349_een_venster_telt_pas_als_afgehandeld_als_de_reeks_herrekend_is.sql — een
+-- 0354_een_venster_telt_pas_als_afgehandeld_als_de_reeks_herrekend_is.sql — een
 -- verlopen achteraf-venster krijgt zijn stempel pas als de reeks herrekend is, zodat
 -- een haperende herberekening bij de volgende rollover opnieuw komt (QS8-867).
 --
@@ -25,7 +25,7 @@
 --
 -- 📏 `tests/rls/weekpas-venster-herkansing.test.ts` bouwt dat geval: een verlopen
 --    venster, een afsluiting, en géén of een falende herberekening. Met de
---    afsluitlus van 0346 vindt de volgende afsluiting het doel niet meer; op 0349 wel.
+--    afsluitlus van 0346 vindt de volgende afsluiting het doel niet meer; op 0354 wel.
 --
 -- ---------------------------------------------------------------------------
 -- Wat er verandert
@@ -214,7 +214,7 @@ begin
   -- ⚠️ QS8-756: een verlopen achteraf-venster verandert de reeks (de week telde
   --    neutraal en telt nu als gemist, of als gered als er intussen een pas op staat).
   --
-  -- ⚠️⚠️ QS8-867: **lezen, niet stempelen.** Tot 0349 zette deze lus hier al
+  -- ⚠️⚠️ QS8-867: **lezen, niet stempelen.** Tot 0354 zette deze lus hier al
   --    `herberekend_op`, vóór de rollover `herbereken_reeks()` aanriep. Haperde die
   --    aanroep, dan vond geen enkele volgende run het venster nog, en bleef de reeks
   --    bevroren op de stand van vóór de gemiste week, zichtbaar voor de groep (A15).
