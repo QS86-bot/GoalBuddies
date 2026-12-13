@@ -4,7 +4,7 @@ import { createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } fr
 import { psql } from './psql-stack';
 
 /**
- * De buddymatcher is begrensd — QS8-854, migratie 0349.
+ * De buddymatcher is begrensd — QS8-854, migratie 0352.
  *
  * ⚠️⚠️ **Twee beloftes, en ze bestaan om de duur van een run.** 📏 Lokaal kostte een wachtrij met 336 onvormbare
  *    bakken op 0348 40,5 s per run; met de tien startrijen 13,5 s, en met het budget stopt de run na 6 s (zie de kop
@@ -17,7 +17,7 @@ import { psql } from './psql-stack';
  * ⚠️ De directe aanroep van `vorm_een_buddygroep()` en niet de matcher: in de matcher zou een andere bak van een
  *    andere test de uitslag kunnen kleuren, en de grens zit in deze functie.
  *
- * IJKING (07-12-2026), mutatie per grendel, tegen een lokale database met 0349:
+ * IJKING (07-12-2026), mutatie per grendel, tegen een lokale database met 0352:
  *   - `least(v_n, 10)` → `v_n` (de lus van 0348): precies "startrij 11 vormt niet" valt om.
  *   - `least(v_n, 10)` → `least(v_n, 9)`: precies "startrij 10 vormt wel" valt om.
  *   - `exit` in de budgettoets vervangen door een `raise` met 57014: precies "een op budget stopt zonder fout" valt om.

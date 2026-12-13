@@ -57,7 +57,7 @@ Test 4 en 5 kwamen er na de security-review. Met alleen de eerste drie bleef all
 - de lijst die `vorm_buddygroepen()` meegeeft groter wordt dan 50 rijen. Het werk groeit kwadratisch met die lengte.
 - iemand de pogingen laat beginnen bij iets anders dan rij 1. Dan verandert wie er vandaag gekoppeld wordt, en dat is een eigen besluit.
 
-## Vervolg QS8-854 en QS8-862 (07-12-2026): de worstcase is gemeten en begrensd, migratie 0349
+## Vervolg QS8-854 en QS8-862 (07-12-2026): de worstcase is gemeten en begrensd, migratie 0352
 
 📏 **Gemeten, alleen lokaal** (Postgres 16.15, 4 vCPU): 336 bakken × 50 wachtenden,
 driehoekvrij geblokkeerd (K25,25), zodat er nooit een groep vormt. Op 0348 duurde
@@ -67,7 +67,7 @@ meting staat in QS8-854.
 
 📏 **De grens die telt is 8 s, niet de wandklok van 150 s** (QS8-862, gemeten door
 B28). Op productie heeft `authenticator` `statement_timeout = 8s`, en `koppelen`
-roept de matcher via PostgREST aan. De eerste vorm van 0349 had een budget van 60 s
+roept de matcher via PostgREST aan. De eerste vorm van 0352 had een budget van 60 s
 met een `raise`; lokaal nagebootst met PostgREST 12.2.12 en dezelfde rolinstelling
 gaf die na **8,0 s** een `500` met 57014. Elke run in de worstcase faalde dus, en dan
 vormt niemand een groep: precies optie B, die hieronder afgewezen staat.
@@ -100,7 +100,7 @@ en riskeert precies de time-out die dit moet voorkomen.
 
 **Afgewezen.**
 - **B, een budget met `raise`.** In de worstcase faalt elke run en vormt niemand meer
-  een groep. Dat was de eerste vorm van 0349, en QS8-862 liet zien dat hij dat ook deed.
+  een groep. Dat was de eerste vorm van 0352, en QS8-862 liet zien dat hij dat ook deed.
 - **C zonder drempel, een `exit` zonder de tien startrijen.** Dan passen er minder
   bakken in het budget, en ligt de verhongeringsdrempel veel lager.
 - **D, niets bouwen.** De worstcase loopt dan altijd in de 8 s van PostgREST.
