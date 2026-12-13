@@ -77,7 +77,7 @@ export async function fetchAdempauzes(goalId: string): Promise<readonly Adempauz
 /**
  * Wat `plan_adempauze()` zegt dat er gebeurde — QS8-873. `hersteld`: hoeveel weekdoelen er van gemist naar
  * vrijgesteld gingen (en dus hun minpunt terugkregen). `teruggegeven`: hoeveel verbruikte weekpassen er terugkwamen
- * (0349). Ontbreekt een veld in het antwoord (een database van vóór 0349), dan is het 0: dat belooft niets.
+ * (0353). Ontbreekt een veld in het antwoord (een database van vóór 0353), dan is het 0: dat belooft niets.
  */
 export interface IngeplandePauze {
   readonly id: string;
@@ -146,7 +146,7 @@ function planMelding(reden: string | undefined): string {
     // ⚠️ Sinds 0330 (QS8-770): een pauze achteraf dekt hoogstens de laatst gesloten week.
     case 'te_ver_terug':
       return t('adempauze.te_ver_terug');
-    // ⚠️ Sinds 0350 (QS8-875): een pauze die helemaal voorbij is en niets vrijstelt, wordt geweigerd in plaats van
+    // ⚠️ Sinds 0356 (QS8-875): een pauze die helemaal voorbij is en niets vrijstelt, wordt geweigerd in plaats van
     //    `ok` met een pauze die niets deed en niet meer te annuleren was.
     case 'niets_vrij':
       return t('adempauze.niets_vrij');

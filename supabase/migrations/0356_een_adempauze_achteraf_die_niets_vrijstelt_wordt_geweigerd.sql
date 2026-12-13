@@ -1,10 +1,10 @@
--- 0350_een_adempauze_achteraf_die_niets_vrijstelt_wordt_geweigerd.sql — QS8-875: plan_adempauze() zegt geen ok meer op een pauze in het verleden die niets vrijstelt
+-- 0356_een_adempauze_achteraf_die_niets_vrijstelt_wordt_geweigerd.sql — QS8-875: plan_adempauze() zegt geen ok meer op een pauze in het verleden die niets vrijstelt
 --
--- ⚠️ Voorlopig nummer. Bij het landen hernummer je na 0354 (`npm run migratie:hernummer`, QS8-318).
---    Gestapeld op QS8-861 (0349 op die tak): het lichaam van `plan_adempauze()` komt daarvan.
+-- ⚠️ Hernummerd op 13-12-2026 van 0350 naar 0356 (na 0353 #885, 0354 #901 en 0355 #890; QS8-318).
+--    Gestapeld op QS8-861 (0353): het lichaam van `plan_adempauze()` komt daarvan.
 --
 -- ROLLBACK-PAD:
---   -- `plan_adempauze()` terug naar het lichaam van 0349 (zonder het blok `niets_vrij`):
+--   -- `plan_adempauze()` terug naar het lichaam van 0353 (zonder het blok `niets_vrij`):
 --   -- `create or replace`, dus grants en comments blijven staan. Er worden geen rijen geschreven.
 --
 -- ---------------------------------------------------------------------------
@@ -183,7 +183,7 @@ begin
   perform pg_advisory_xact_lock(hashtextextended(p_goal_id::text, 0));
 
   -- ⚠️ **QS8-861: het doelslot hier, vóór de weekdoelen, en niet pas bij de teruggave.** Dezelfde
-  --    `for no key update` als `verbruik_weekpas()` en (sinds 0349) `verdien_weekpassen()`, zodat
+  --    `for no key update` als `verbruik_weekpas()` en (sinds 0353) `verdien_weekpassen()`, zodat
   --    tellen en schrijven in `week_pass_events` één stap is tegenover een gelijktijdige inzet of
   --    goedkeuring. Vooraan, omdat een goedkeuring eerst zijn eigen weekdoelrij en dan dit slot
   --    neemt: zo nemen beide paden het doelslot vóór `user_streaks` en raken ze verschillende

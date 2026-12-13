@@ -1647,7 +1647,7 @@ describe.skipIf(!rlsTestsConfigured)('EPIC 8 — De Ketting', () => {
         const start = cyclusOverWeken(-1);
         const eind = cyclusOverWeken(-1);
 
-        // ⚠️ Een gemiste week om vrij te stellen: sinds 0350 (QS8-875) weigert een pauze die helemaal voorbij is
+        // ⚠️ Een gemiste week om vrij te stellen: sinds 0356 (QS8-875) weigert een pauze die helemaal voorbij is
         //    en niets vrijstelt met `niets_vrij`. Deze test gaat over de zichtbaarheid, niet over die toets.
         expect(
           (

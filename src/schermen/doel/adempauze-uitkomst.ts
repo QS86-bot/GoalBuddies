@@ -5,7 +5,7 @@ import { addDays, localDateOf, type IsoDate } from '@/shared/time';
  * Wat de gebruiker na het inplannen van een adempauze leest, en hoe een pauze in de lijst heet — QS8-873.
  *
  * ⚠️ **De zin volgt het antwoord van de database, niet een voorspelling.** `hersteld` en `teruggegeven` komen uit
- *    `plan_adempauze()` (0349). Het formulier voorspelde vooraf al wat er met een weekpas zou gebeuren
+ *    `plan_adempauze()` (0353). Het formulier voorspelde vooraf al wat er met een weekpas zou gebeuren
  *    (`weekpas-voorspelling.ts`); deze zin zegt achteraf wat er wérkelijk gebeurde.
  */
 export function bevestigingNaInplannen(uitkomst: { readonly hersteld: number; readonly teruggegeven: number }): string {

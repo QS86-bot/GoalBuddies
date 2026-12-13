@@ -7,6 +7,7 @@ import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { closableUserCycle, userCycle } from '../_shared/time/cycle.ts';
 import type { Weekday } from '../_shared/time/types.ts';
 import { meld } from '../_shared/melden.ts';
+import { sluitVenster } from '../_shared/uurvenster/index.ts';
 import { rijen, verwerkBinnenBudget } from '../_shared/bladeren/index.ts';
 import { metCors } from '../_shared/cors.ts';
 import { SLOT_FOUT_STATUS, metTermijn, slotUit, toegangVan, type Slot } from '../_shared/aanroeper/index.ts';
@@ -272,22 +273,20 @@ function maakClient(sleutel: string) {
 
 type Db = ReturnType<typeof maakClient>;
 
+/** Sluit het uurvenster na een volledige run (QS8-846, 0349); zie `_shared/uurvenster`. */
+function sluitHetUur(db: Db, volledig: boolean): Promise<unknown> {
+  return sluitVenster(db, 'rollover', volledig, async (fout, code) => {
+    await meld(fout, 'rollover', { code });
+  });
+}
+
 async function draaiRollover(sleutel: string): Promise<Response> {
   const db = maakClient(sleutel);
 
   const nu = new Date();
   const { telling, profielFout } = await verwerkAlleProfielen(db, nu, nu.getTime() + PROFIELBUDGET_MS);
-  const {
-    gemist,
-    vrijgesteld,
-    risicoBijgewerkt,
-    ingeschoven,
-    verschuldigd,
-    gered,
-    overgeslagen,
-    profielenGezien,
-    volledig,
-  } = telling;
+  const { gemist, vrijgesteld, risicoBijgewerkt, ingeschoven, verschuldigd, gered, overgeslagen } = telling;
+  const { profielenGezien, volledig } = telling;
 
   // ⚠️ **Pas hier, en niet in `haalProfielen`.** Een 500 midden in de lus zou de
   //    profielen die al afgehandeld zijn onvermeld laten; nu is het werk gedaan
@@ -343,6 +342,13 @@ async function draaiRollover(sleutel: string): Promise<Response> {
   const alsnogGoedgekeurd = await handelVastgelopenGoedkeuringenAf(db);
 
   const bijlagen = await ruimVerlopenBijlagenOp(db);
+
+  // ⚠️⚠️ **Het uurvenster sluiten, en pas hier** (QS8-846, migratie 0349). Het
+  //    slot van 0345 hield alleen gelijktijdige runs tegen; dit houdt ook een
+  //    tweede run in een uur tegen dat al volledig gedraaid heeft. Alleen bij
+  //    `volledig`: een afgekapte run laat het uur open voor een herkansing. Een
+  //    fout bij het sluiten breekt de run niet, want het werk is gedaan.
+  await sluitHetUur(db, volledig);
 
   return new Response(
     JSON.stringify({
@@ -1212,9 +1218,24 @@ async function herberekenReeksEnRisico(
   geraakteDoelen: ReadonlySet<string>,
 ): Promise<number> {
   let bijgewerkt = 0;
+  let reeksMislukt = 0;
 
   for (const goalId of geraakteDoelen) {
-    await db.rpc('herbereken_reeks', { p_user_id: profiel.id, p_goal_id: goalId });
+    // ⚠️ QS8-867: **de fout wordt gelezen.** Tot dit issue stond hier een kale
+    //    `await` en verdween een hapering stil. Sinds 0354 stempelt
+    //    `herbereken_reeks()` een verlopen achteraf-venster zelf, in dezelfde
+    //    transactie; faalt hij, dan blijft het venster open voor de volgende run.
+    //    Deze melding maakt de hapering zichtbaar, de stempel maakt hem herstelbaar.
+    //    Het risico rekent daarna gewoon door: dat is een afgeleide en hangt niet
+    //    van een geslaagde reeks af.
+    const { error: reeksFout } = await db.rpc('herbereken_reeks', {
+      p_user_id: profiel.id,
+      p_goal_id: goalId,
+    });
+    if (reeksFout) {
+      reeksMislukt += 1;
+      console.error(`reeks niet herberekend voor ${goalId}: ${reeksFout.message}`);
+    }
 
     // De Risico-radar — QS8-93, migratie 0051.
     //
@@ -1237,6 +1258,15 @@ async function herberekenReeksEnRisico(
     } else {
       bijgewerkt += 1;
     }
+  }
+
+  // Eén melding per profiel en niet per doel; `count` en geen doel-id, want
+  // `scrubContext()` laat alleen toegestane sleutels door.
+  if (reeksMislukt > 0) {
+    await meld(new Error('reeks herberekenen mislukt'), 'rollover.reeks', {
+      code: 'rollover_reeks_fout',
+      count: reeksMislukt,
+    });
   }
 
   return bijgewerkt;

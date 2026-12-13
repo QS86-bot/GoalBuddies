@@ -54,7 +54,7 @@ const DOEL = {
 };
 
 /**
- * `laatst_verbruikt` zoals `weekpas_standen()` hem sinds 0349 geeft: de laatste `spent`-week van dit doel zonder
+ * `laatst_verbruikt` zoals `weekpas_standen()` hem sinds 0353 geeft: de laatste `spent`-week van dit doel zonder
  * `returned` ervoor. `tests/rls/weekpas-teruggave.test.ts` toetst dat de database dat echt doet.
  */
 function laatstVerbruikt(): string | null {
@@ -268,7 +268,7 @@ describe('van "Adempauze achteraf instellen" tot plan_adempauze', () => {
 
 /**
  * QS8-848 en QS8-861: ligt er op de week al een verbruikte weekpas, dan zegt het formulier vóórdat je drukt wat er met
- * die pas gebeurt. Sinds 0349 komt hij terug, behalve bij een volle voorraad; zonder pas staat er niets.
+ * die pas gebeurt. Sinds 0353 komt hij terug, behalve bij een volle voorraad; zonder pas staat er niets.
  */
 describe('de zin over een verbruikte weekpas (QS8-848, QS8-861)', () => {
   const zin = () => t('adempauze.weekpas_komt_terug');

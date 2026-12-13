@@ -7,7 +7,7 @@ import { psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
  * Een adempauze op een week met een verbruikte weekpas geeft die pas terug — QS8-861 (deel 2 van
- * QS8-848, optie A, besluit Quinten 07-12-2026), migratie 0349.
+ * QS8-848, optie A, besluit Quinten 07-12-2026), migratie 0353.
  *
  * ⚠️⚠️ **De belofte is een eigenschap van de keten** (regel 18): rollover, weekpas achteraf
  *    (`zet_weekpas_achteraf_in()`), adempauze (`plan_adempauze()`) en de stand die het scherm leest
@@ -93,7 +93,7 @@ function uitkomsten(sql: string): string[] {
     .map((r) => r.slice(1));
 }
 
-describe.skipIf(!beschikbaar)('QS8-861 — een adempauze geeft een verbruikte weekpas terug (0349)', () => {
+describe.skipIf(!beschikbaar)('QS8-861 — een adempauze geeft een verbruikte weekpas terug (0353)', () => {
   for (const startdag of [1, 0] as const) {
     const lopend = userCycle({ weekStartDay: startdag, tz: TZ }, now()).startDate;
     const gemist = addDays(lopend, -7);
@@ -101,7 +101,7 @@ describe.skipIf(!beschikbaar)('QS8-861 — een adempauze geeft een verbruikte we
     const nr = startdag * 10;
 
     it(`${naam}: eerst de weekpas, dan de adempauze — de pas komt terug, het minpunt ook`, () => {
-      // Breek: haal in 0349 het teruggaveblok uit `plan_adempauze()`, en de voorraad blijft 0.
+      // Breek: haal in 0353 het teruggaveblok uit `plan_adempauze()`, en de voorraad blijft 0.
       const uit = uitkomsten(`
         ${opzet(startdag, gemist, nr + 1)}
         ${rollover(lopend)}
@@ -200,7 +200,7 @@ describe.skipIf(!beschikbaar)('QS8-861 — een adempauze geeft een verbruikte we
     it(`${naam}: de voorspelling van het formulier klopt met wat plan_adempauze() doet`, () => {
       // De naad tussen client en database: `voorspelTeruggave()` (de zin in het formulier) krijgt de echte stand van
       // `weekpas_standen()`, en `plan_adempauze()` zegt daarna wat er gebeurde. Breek de voorwaarde aan één kant
-      // (bijvoorbeeld `exit when` weg in 0349) en deze test wordt rood, niet de gebruiker.
+      // (bijvoorbeeld `exit when` weg in 0353) en deze test wordt rood, niet de gebruiker.
       const ruwe = alsEigenaar(
         "(select voorraad || '|' || maximum || '|' || coalesce(laatst_verbruikt::text, '') from weekpas_standen(array[(select goal from v)]))",
       );

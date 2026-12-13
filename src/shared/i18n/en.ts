@@ -71,7 +71,7 @@ export const en: Record<Sleutel, string> = {
   'auth.verwijder.mislukt_kort': 'Deleting your account did not work.',
 
   'auth.oauth.alleen_browser':
-    'Signing in with Apple or Google only works in the browser for now. Use your email address for the time being.',
+    'Signing in with Google only works in the browser for now. Use your email address for the time being.',
   'auth.oauth.mislukt': 'Signing in with this provider did not work. Try your email address.',
 
   'profiel.laden_mislukt': 'Your profile could not be loaded.',
@@ -387,7 +387,7 @@ export const en: Record<Sleutel, string> = {
   'aanmelden.heb_al_account': 'I already have an account',
   'aanmelden.ben_nieuw': 'I am new here',
   'aanmelden.bestaand_account': 'Or use an existing account',
-  'aanmelden.alleen_browser': 'Signing in with Apple or Google currently only works in the browser.',
+  'aanmelden.alleen_browser': 'Signing in with Google currently only works in the browser.',
   // Second entry: work — QS8-663
   'aanmelden.positionering': 'Reach goals together, without anyone feeling judged. For small teams of up to 25 people and for groups of friends.',
   'aanmelden.werk_kop': 'I am here through work',
@@ -750,7 +750,7 @@ export const en: Record<Sleutel, string> = {
   'profiel.verwijder_uitleg': 'Your goals, weeks, Daily Moves, points and memberships disappear. What stays are the approvals you gave your buddies and your messages in the group chat, without your name on them. Those are theirs. We also keep what the Goal Coach cost, without you, your goal or your text, so we can keep counting our costs.',
   'profiel.verwijder_knop': 'I want to delete my account',
   'profiel.zeker_weten': 'Are you sure?',
-  'profiel.geen_backup': 'This cannot be undone. There is no backup and no recovery period.',
+  'profiel.backup_termijn': 'Your data disappears from the app immediately. A copy in our backup is deleted after 30 days.',
   'profiel.typ_woord': 'Type {woord} to confirm',
   'profiel.definitief': 'Delete permanently',
   'profiel.toch_niet': 'Never mind',
@@ -2404,8 +2404,11 @@ export const en: Record<Sleutel, string> = {
   'klassementen.jij': 'you',
   'klassementen.rij_label_jij': 'Place {positie}: {naam} (you), {punten}',
   'klassementen.alle_leden': 'All {n} members',
-  'klassementen.leeg_titel': 'No leaderboards yet',
-  'klassementen.leeg_tekst': 'Once one of your groups has a leaderboard, it shows up here.',
+  // ⚠️ QS8-851: the empty state promises nothing. A team group and an automatically formed group never get a leaderboard (CHECKs
+  //    `groups_team_geen_klassement` and `groups_automatisch_geen_klassement`); for the rest it says who turns it on and where.
+  'klassementen.leeg_titel': 'No leaderboards to show',
+  'klassementen.leeg_tekst':
+    'An admin of a group can turn the leaderboard on from that group’s page. A group that belongs to an organisation or was put together automatically never has a leaderboard.',
   'klassementen.naar_groepen': 'Go to your groups',
   'klassementen.laden_mislukt': 'The leaderboards could not be loaded.',
   'klassementen.meer_groepen': 'Load more groups',
@@ -2647,7 +2650,9 @@ export const en: Record<Sleutel, string> = {
   'buddyzoek.wachtend': 'We are looking for buddies for you.',
   'buddyzoek.nog_nodig_een': 'One more person is needed.',
   'buddyzoek.nog_nodig_meer': '{aantal} more people are needed.',
-  'buddyzoek.nog_nodig_genoeg': 'There are enough people. Your group will be created shortly.',
+  // ⚠️ QS8-852: no promise about time. `nog_nodig` does not count blocks (0306), and must not: a number would then reveal who blocked whom.
+  //    So "enough" can be true while a group with you never forms.
+  'buddyzoek.nog_nodig_genoeg': 'There may be enough people. We’ll form a group once it works out.',
   'buddyzoek.zoeken_tot': 'We will keep looking until {datum}.',
   'buddyzoek.stop_knop': 'Stop looking',
   'buddyzoek.gekoppeld': 'You have buddies. Your goal is now in a group.',
@@ -3094,6 +3099,32 @@ export const en: Record<Sleutel, string> = {
     'Yes, remove {naam}',
   'organisatie.uitzetten_mislukt':
     'Removing did not work. Please try again.',
+  'organisatie.benoemen_knop':
+    'Make admin',
+  'organisatie.benoemen_label': 'Make {naam} an admin',
+  'organisatie.benoemen_titel':
+    'Make this member an admin?',
+  'organisatie.benoemen_uitleg':
+    '{naam} will be able to do what you can: invite and remove members, manage the code and create teams, and will also manage every team of the organisation. You cannot undo this afterwards; only {naam} can step down. An admin sees no more of colleagues’ progress than a member does.',
+  'organisatie.benoemen_bevestig':
+    'Yes, make admin',
+  'organisatie.benoemen_mislukt':
+    'Making them an admin did not work. Please try again.',
+  'organisatie.rate_limited_rollen':
+    'The roles in this organisation have already changed twenty times today. Try again tomorrow.',
+  'organisatie.eigen_acties_label': 'Actions for yourself',
+  'organisatie.terugtreden_knop':
+    'Step down as admin',
+  'organisatie.terugtreden_titel':
+    'Step down as admin?',
+  'organisatie.terugtreden_uitleg':
+    'You become a regular member again. You can no longer invite or remove members, see the code, create teams or manage the organisation’s teams. Only another admin can make you an admin again.',
+  'organisatie.terugtreden_bevestig':
+    'Yes, step down',
+  'organisatie.terugtreden_mislukt':
+    'Stepping down did not work. Please try again.',
+  'organisatie.terugtreden_laatste_beheerder':
+    'You are the only admin, so you can’t step down yet. First make another member an admin with the three-dot button next to their name; then you can step down. If there is nobody else yet, invite a colleague with the code first.',
   'organisatie.teams_kop':
     'Teams',
   'organisatie.teams_laden':
@@ -3163,11 +3194,11 @@ export const en: Record<Sleutel, string> = {
   'organisatie.verlaten_mislukt':
     'Leaving did not work. Please try again.',
   'organisatie.laatste_beheerder':
-    'You are the only admin of this organisation, so you cannot leave it.',
+    'You are the only admin of this organisation, so you cannot leave it yet. First make another member an admin with the three-dot button next to their name; then you can leave.',
   'organisatie.verwijder_waarschuwing':
-    'Are you the only admin of {naam}? Then nobody can invite new members there after you delete your account. Everyone already in keeps everything.',
+    'Are you the only admin of {naam}? Then first make another member an admin: open the organisation and choose Make admin next to their name. Otherwise nobody can invite new members there after you delete your account. Everyone already in keeps everything.',
   'organisatie.verwijder_waarschuwing_storing':
-    'We could not check whether you are an admin of an organisation. If you are, and you are the only one, hand over the admin role first. Otherwise nobody can invite new members afterwards.',
+    'We could not check whether you are an admin of an organisation. If you are, and you are the only one, first make another member an admin: open the organisation and choose Make admin next to their name. Otherwise nobody can invite new members afterwards.',
   // Teamdoelen en de teambalk — QS8-658
   'teamdoel.ingang_kop':
     'Team goals',
