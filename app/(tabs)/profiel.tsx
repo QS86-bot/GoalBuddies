@@ -85,7 +85,7 @@ export default function Profiel() {
 
                  Het kostte bovendien echt iets: `routewacht.ts` stuurt je van
                  `/aanmelden` naar `/` zodra je een sessie hebt, en het
-                 aanmeldscherm is de enige plek met de Apple- en Google-knop.
+                 aanmeldscherm is de enige plek met de Google-knop (zodra die aanstaat).
                  Uitloggen is dus de enige route daarheen, en die route was niet
                  te vinden.
 
