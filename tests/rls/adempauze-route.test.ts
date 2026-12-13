@@ -6,13 +6,13 @@ import { proefCode } from './proefid';
 import { psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * De route naar een adempauze achteraf op Vandaag — QS8-874, migratie 0351 (`open_adempauzeroutes()`).
+ * De route naar een adempauze achteraf op Vandaag — QS8-874, migratie 0357 (`open_adempauzeroutes()`).
  *
  * ⚠️⚠️ **De naad: route en `plan_adempauze()`.** Een route die een week aanbiedt die `plan_adempauze()` weigert, stuurt
  *    iemand naar een formulier dat "kan niet" zegt. Daarom staat bij elk geval met een route ook de echte aanroep van
  *    `plan_adempauze()` op die week, en bij de week ervóór de weigering `te_ver_terug`.
  *
- * ⚠️⚠️ **De keuze (voorwaarde 4 in de kop van 0351): geen route meer als de reeks gevallen is.** Na het venster, zonder
+ * ⚠️⚠️ **De keuze (voorwaarde 4 in de kop van 0357): geen route meer als de reeks gevallen is.** Na het venster, zonder
  *    pas, ziet de groep de reeks op 0 (A15); een adempauze zou hem terug laten springen, en dat patroon nam 0346 weg
  *    (domeinregel 7). `plan_adempauze()` zelf staat het dan nog toe; dat legt het derde geval ook vast, zodat het
  *    verschil een keuze blijft en geen ongemerkte grens.
@@ -87,7 +87,7 @@ function uitkomsten(sql: string): string[] {
     .map((r) => r.slice(1));
 }
 
-describe.skipIf(!beschikbaar)('QS8-874 — de route naar een adempauze achteraf (0351)', () => {
+describe.skipIf(!beschikbaar)('QS8-874 — de route naar een adempauze achteraf (0357)', () => {
   it.each([1, 4] as const)(
     'na een automatisch ingezette pas (week-start %i): route mét pas, en plan_adempauze neemt die week aan',
     (dag) => {
@@ -133,7 +133,7 @@ describe.skipIf(!beschikbaar)('QS8-874 — de route naar een adempauze achteraf 
     expect(uit).toEqual([`${week}:false`, 'ok:1']);
   });
 
-  it('na het venster, zonder pas: geen route, terwijl plan_adempauze het nog toestaat (de keuze van 0351)', () => {
+  it('na het venster, zonder pas: geen route, terwijl plan_adempauze het nog toestaat (de keuze van 0357)', () => {
     // Breek: haal voorwaarde 4 weg, en hier staat een route.
     const week = gesloten(1);
     const uit = uitkomsten(`

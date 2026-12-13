@@ -146,7 +146,7 @@ function aanbodVoor(stand: DoelStand, hulp: AanbodHulp & Weigeringen): WeekpasAa
  *
  * ⚠️ **Eén knop naar het formulier, niet twee.** Staat er een aanbod, dan noemt dat de adempauze al; staat er een
  *    weigering mét adempauzeknop, dan ook. Alleen anders komt de route erbij. Welke week, en óf het nog kan, beslist
- *    `open_adempauzeroutes()` (0351); hier wordt niets gerekend.
+ *    `open_adempauzeroutes()` (0357); hier wordt niets gerekend.
  */
 export function routeVoor(
   goalId: string,

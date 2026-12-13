@@ -13,13 +13,13 @@ import { Caption } from './Text';
  * zelf inzette en ook zonder pas. Dan staat deze route er in plaats van het aanbod.
  *
  * ⚠️ **Privé, net als `Weekpas`.** Een route bestaat alleen na een gemiste week, dus hij verraadt die week. Er is geen
- *    groepsvariant. Wanneer de route er staat, beslist `open_adempauzeroutes()` (0351); dit component weet niets van de
+ *    groepsvariant. Wanneer de route er staat, beslist `open_adempauzeroutes()` (0357); dit component weet niets van de
  *    database en rekent niets uit.
  *
  * ⚠️ **Rustig en zonder schuld**: er staat wat de adempauze teruggeeft, niet dat je iets gemist hebt.
  */
 export interface AdempauzeRouteProps {
-  /** Is er op die week een weekpas verbruikt? Dan krijg je hem terug (0349), en dat staat erbij. */
+  /** Is er op die week een weekpas verbruikt? Dan krijg je hem terug (0353), en dat staat erbij. */
   readonly pasTerug: boolean;
   /** Naar het adempauzeformulier van het doel, ingevuld voor de gemiste week (QS8-849). */
   readonly onOpen: () => void;

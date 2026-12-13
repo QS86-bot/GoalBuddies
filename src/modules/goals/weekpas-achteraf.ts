@@ -64,7 +64,7 @@ export interface AdempauzeRoute {
   readonly cycleStart: string;
   /**
    * Geeft de adempauze een weekpas terug? Alleen als er op die week een is verbruikt, hij nog niet terug is, en de
-   * voorraad niet al vol is: dezelfde toetsen als `plan_adempauze()` (0350). Een volle voorraad zegt hier `false`.
+   * voorraad niet al vol is: dezelfde toetsen als `plan_adempauze()` (0356). Een volle voorraad zegt hier `false`.
    */
   readonly pasTerug: boolean;
 }
@@ -73,14 +73,14 @@ export interface AdempauzeRoute {
 export type AdempauzeRoutes = ReadonlyMap<string, AdempauzeRoute>;
 
 /**
- * De gemiste weken die Vandaag nog als adempauze achteraf mag aanbieden — QS8-874, `open_adempauzeroutes()` (0351).
+ * De gemiste weken die Vandaag nog als adempauze achteraf mag aanbieden — QS8-874, `open_adempauzeroutes()` (0357).
  *
  * ⚠️ **De database beslist welke routes er zijn**, ook buiten het weekpasvenster en zonder voorraad: alleen eigen doelen,
  *    alleen de laatst gesloten week, geen overlap met een pauze, geen weekbelofte, en alleen zolang de reeks nog niet
- *    gevallen is (een verbruikte pas of een open venster). De keuze staat in de kop van 0351.
+ *    gevallen is (een verbruikte pas of een open venster). De keuze staat in de kop van 0357.
  *
  * ⚠️ **Faalt stil en geeft een lege Map**, net als `fetchWeekpasVensters()`: een route is een aanbod, geen voorwaarde
- *    om Vandaag te zien. Vóór de uitrol van 0351 bestaat de functie niet, en dan is "geen route" precies goed.
+ *    om Vandaag te zien. Vóór de uitrol van 0357 bestaat de functie niet, en dan is "geen route" precies goed.
  *
  * ⚠️ **Privé.** Een route verraadt een gemiste week (domeinregel 7); niets hieruit hoort op een groepsscherm.
  */

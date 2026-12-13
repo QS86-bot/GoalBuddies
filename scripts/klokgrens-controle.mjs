@@ -84,7 +84,7 @@ export const REGISTER = new Map([
   ],
   [
     'open_adempauzeroutes :: v_vandaag := coalesce(eigenaarsdatum(v_uid), current_date);',
-    'Dezelfde regel als in `plan_adempauze()`, en met opzet: de route (QS8-874, 0351) moet precies de week ' +
+    'Dezelfde regel als in `plan_adempauze()`, en met opzet: de route (QS8-874, 0357) moet precies de week ' +
       'aanbieden die `te_ver_terug` daar aanneemt. ⚠️ De terugval is onbereikbaar: de functie stopt eerder als ' +
       '`profiles.week_start_day` leeg is, en `tz` is NOT NULL, dus staat de rij er, dan geeft `eigenaarsdatum()` ' +
       'een datum. `tests/rls/adempauze-route.test.ts` legt de route naast een echte `plan_adempauze()`.',

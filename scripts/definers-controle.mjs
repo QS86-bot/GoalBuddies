@@ -646,7 +646,7 @@ const LEESREGISTER = new Map([
   [
     'open_adempauzeroutes',
     'Scoping in de `where`: `g.owner_id = auth.uid()`, en elke deelquery hangt aan dat doel en aan `user_id = auth.uid()` ' +
-      '(QS8-874, 0351). Geeft alleen eigen routes terug (doel, cyclus, of de pas terugkomt); een groepslid krijgt nul ' +
+      '(QS8-874, 0357). Geeft alleen eigen routes terug (doel, cyclus, of de pas terugkomt); een groepslid krijgt nul ' +
       'rijen, en zonder sessie stopt de functie vooraan. Gemeten: `tests/rls/adempauze-route.test.ts` (privé: de buddy ziet geen).',
   ],
   ['weekpas_standen', 'Scoping in de `where`: `auth.uid() is not null and g.owner_id = auth.uid()`.'],

@@ -284,7 +284,7 @@ function useLosseBlokken(userId: string | null, tijd: Tijd, ronde: number) {
 
   /**
    * De routes naar een adempauze achteraf per doel — QS8-874. Ook buiten het venster en zonder voorraad; de database
-   * beslist (0351). Apart falend en met `ronde` herladen, net als de vensters.
+   * beslist (0357). Apart falend en met `ronde` herladen, net als de vensters.
    */
   const adempauzeRoutes = useAsyncMetTerugval(
     userId ? () => fetchAdempauzeRoutes() : null,

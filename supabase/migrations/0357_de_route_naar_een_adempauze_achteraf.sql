@@ -1,7 +1,7 @@
--- 0351_de_route_naar_een_adempauze_achteraf.sql — QS8-874: welke gemiste week Vandaag nog als adempauze achteraf mag aanbieden
+-- 0357_de_route_naar_een_adempauze_achteraf.sql — QS8-874: welke gemiste week Vandaag nog als adempauze achteraf mag aanbieden
 --
--- ⚠️ VOORLOPIG NUMMER. Gebouwd op 0350 (QS8-875) en 0349 (QS8-861), die zelf nog niet op `main` staan.
---    Bij het landen hernummer ik na 0354 (opdracht Orchestrator B, 09-12-2026).
+-- ⚠️ Gebouwd op 0356 (QS8-875) en 0353 (QS8-861), die zelf nog niet op `main` staan. Hernummerd op
+--    13-12-2026 van 0351 naar 0357, in de landvolgorde van de keten (opdracht Orchestrator B, 09-12-2026).
 --
 -- ROLLBACK-PAD:
 --   drop function if exists public.open_adempauzeroutes();
@@ -12,7 +12,7 @@
 -- ---------------------------------------------------------------------------
 --
 -- Naadreview van de weekpasketen (08-12-2026, B24). Een adempauze achteraf kan tot het einde van
--- de lopende week (0330, `te_ver_terug`) en levert sinds 0349 het minpunt én een verbruikte weekpas
+-- de lopende week (0330, `te_ver_terug`) en levert sinds 0353 het minpunt én een verbruikte weekpas
 -- terug. De enige knop ernaartoe op Vandaag stond in het weekpasaanbod, en dat aanbod bestaat alleen
 -- bij een open venster mét een weekpas in voorraad (`weekpasAanbod()`). 📏 Nagelopen in de code: bij
 -- een automatisch ingezette pas (het vaakste geval) en zonder voorraad was er geen route.
@@ -69,11 +69,11 @@ begin
     return;
   end if;
 
-  -- Zelfde rekenwijze als `plan_adempauze()` (0330/0350): de lopende cyclus van de eigenaar, één terug.
+  -- Zelfde rekenwijze als `plan_adempauze()` (0330/0356): de lopende cyclus van de eigenaar, één terug.
   v_vandaag  := coalesce(eigenaarsdatum(v_uid), current_date);
   v_gesloten := v_vandaag - ((extract(dow from v_vandaag)::int - v_startdag + 7) % 7) - 7;
 
-  -- ⚠️ **`pas_terug` volgt de teruggave van `plan_adempauze()` (0349/0350), niet alleen de `spent`-rij.**
+  -- ⚠️ **`pas_terug` volgt de teruggave van `plan_adempauze()` (0353/0356), niet alleen de `spent`-rij.**
   --    Security-review van QS8-874: met een volle voorraad (`weekpas_maximum()`) geeft de adempauze de
   --    pas niet terug, en dan zei de route het wél. 📏 Gemeten: `pas_verbruikt = t` naast
   --    `{"ok": true, "hersteld": 1, "teruggegeven": 0}`. Zelfde drie toetsen als de lus daar: een

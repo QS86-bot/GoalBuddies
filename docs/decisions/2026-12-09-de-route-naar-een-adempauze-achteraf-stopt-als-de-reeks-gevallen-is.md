@@ -1,16 +1,16 @@
 # De route naar een adempauze achteraf stopt waar de reeks gevallen is
 
-**Datum:** 09-12-2026 · **Issue:** QS8-874 · **Migratie:** 0351 (voorlopig nummer; wordt na 0354 hernummerd bij het landen) · **Status:** gebouwd, de keuze ligt als meerkeuze bij Orchestrator B
+**Datum:** 09-12-2026 · **Issue:** QS8-874 · **Migratie:** 0357 (hernummerd van 0351 op 13-12-2026) · **Status:** gebouwd, de keuze ligt als meerkeuze bij Orchestrator B
 
 ## Waar dit vandaan komt
 
-Een adempauze achteraf kan tot het einde van de lopende week (0330), en levert sinds 0349 het minpunt én een verbruikte weekpas terug. Op Vandaag stond de enige knop ernaartoe in het weekpasaanbod. Dat aanbod bestaat alleen bij een open venster (48 uur, 0346) mét een weekpas in voorraad. Bij een automatisch ingezette pas (het vaakste geval), na het venster, en zonder voorraad was er geen route. Wie de app gelooft, laat dan een punt en een weekpas liggen.
+Een adempauze achteraf kan tot het einde van de lopende week (0330), en levert sinds 0353 het minpunt én een verbruikte weekpas terug. Op Vandaag stond de enige knop ernaartoe in het weekpasaanbod. Dat aanbod bestaat alleen bij een open venster (48 uur, 0346) mét een weekpas in voorraad. Bij een automatisch ingezette pas (het vaakste geval), na het venster, en zonder voorraad was er geen route. Wie de app gelooft, laat dan een punt en een weekpas liggen.
 
 ## Wat er gebouwd is
 
 `open_adempauzeroutes()` geeft per eigen doel de laatst gesloten week terug als die nog als adempauze achteraf kan. Vandaag toont dan "Die week kun je nog als adempauze instellen. Dan gaat het minpunt eraf[ en krijg je de weekpas terug]." met de knop naar het ingevulde formulier (QS8-849). Er staat nooit een tweede adempauzeknop naast het aanbod of naast een weigering die er zelf een draagt (`routeVoor()`).
 
-De voorwaarden staan in de kop van 0351. Drie ervan volgen uit `plan_adempauze()`: een weekdoel op `missed` of `carried`, alleen de laatst gesloten week, en geen overlap met een pauze. De vierde en de vijfde zijn keuzes.
+De voorwaarden staan in de kop van 0357. Drie ervan volgen uit `plan_adempauze()`: een weekdoel op `missed` of `carried`, alleen de laatst gesloten week, en geen overlap met een pauze. De vierde en de vijfde zijn keuzes.
 
 ## Keuze 1 — geen route meer als de reeks gevallen is (voorwaarde 4)
 
