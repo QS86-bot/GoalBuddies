@@ -17,6 +17,7 @@ import { space } from '@/shared/theme';
 import { localDateIn, now, toonDatum, type IsoDate } from '@/shared/time';
 import { AsyncView, Body, Button, Caption, Card, Screen, Subheading, useAsync } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
+import { AfrondKaart } from '@/schermen/teamdoel';
 
 /**
  * Een teamdoel met zijn teambalk en jouw aandeel — QS8-658.
@@ -35,7 +36,8 @@ import { useVolgTaal } from '@/shared/i18n/react';
  * ⚠️ **Niet gevonden en geen toegang is één zin.** De server maakt die twee niet
  *    te onderscheiden, en dit scherm moet dat ook niet doen.
  *
- * Afronden is een ander issue (QS8-662): er is hier geen afrondknop.
+ * Afronden staat in `AfrondKaart` (QS8-878): aanvragen, en een teamgenoot keurt goed. Die kaart noemt niemand en
+ *    toont geen punten.
  */
 export default function TeamdoelScherm() {
   useVolgTaal();
@@ -99,6 +101,7 @@ function Inhoud({
         {teamdoel.beschrijving === null ? null : <Body>{teamdoel.beschrijving}</Body>}
       </Card>
       <BalkKaart balk={stand.balk} />
+      <AfrondKaart stand={stand} onVerandert={onVerandert} />
       {/*
         ⚠️ Zonder aandeel en zonder mogelijkheid er een te nemen (verlopen, afgerond
         of gearchiveerd) is er geen kaart: V21 = A en L1, besloten door Quinten,

@@ -886,7 +886,6 @@ export const en: Record<Sleutel, string> = {
   'weekpas.achteraf_na_nul': 'You will have no week pass left afterwards.',
   'weekpas.achteraf_na_over': 'You will have {wat} left.',
   'weekpas.achteraf_groep_ziet_niets': 'Your group will not see any of this.',
-  'weekpas.achteraf_adempauze_eerst': 'If you would rather take a breather, do that first.',
   'weekpas.achteraf_bevestig_knop': 'Use it',
   'weekpas.achteraf_mislukt': 'The week pass was not used. Please try again in a moment.',
   'weekpas.achteraf_niet_ingelogd': 'You are not signed in. Sign in again and try once more.',
@@ -1990,6 +1989,12 @@ export const en: Record<Sleutel, string> = {
   'adempauze.week_van': 'Week of {datum}',
   'adempauze.tot_en_met': ' up to and including the week of {datum}',
   'adempauze.voorbij': 'Over',
+  'adempauze.achteraf_ingesteld': 'Set after the fact',
+  'adempauze.gelukt': 'Your breather is set.',
+  'adempauze.route': 'You can still set that week as a breather. The minus point is then reversed.',
+  'adempauze.route_pas_terug': 'You can still set that week as a breather. The minus point is then reversed and you get the week pass back.',
+  'adempauze.gelukt_minpunt_terug': 'The minus point for that week has been reversed.',
+  'adempauze.gelukt_weekpas_terug': 'You have the week pass used for that week back.',
   'adempauze.loopt': 'Running now',
   'adempauze.ingepland': 'Scheduled',
   'adempauze.annuleren': 'Cancel',
@@ -1997,12 +2002,14 @@ export const en: Record<Sleutel, string> = {
   'adempauze.vanaf_hint': 'As yyyy-mm-dd. Afterwards, only the past week works.',
   'adempauze.tot': 'Up to and including',
   'adempauze.tot_hint': 'Leaving this empty means one week.',
-  'adempauze.weekpas_komt_niet_terug': 'The week pass for that week will not come back.',
+  'adempauze.weekpas_komt_terug': 'You get back the week pass that was used for that week.',
+  'adempauze.weekpas_komt_niet_terug': 'The week pass for that week will not come back: you already have the maximum.',
   'adempauze.wordt_een_week': 'This becomes the week of {van}.',
   'adempauze.wordt_meer_weken':
     'This becomes {weken} weeks: from {van} up to and including the week of {tot}.',
   // ⚠️ QS8-770 (decision by Quinten, 20-11-2026): the brake on a breather set afterwards.
   'adempauze.te_ver_terug': 'A breather set afterwards can only cover the past week.',
+  'adempauze.niets_vrij': 'There is no missed weekly goal in that week, so a breather would do nothing. Nothing has been set.',
   'adempauze.terugwerkend':
     'These weeks are already over. Missed weeks inside them are excused after all and the ' +
     'minus point is reversed.',
@@ -3293,6 +3300,51 @@ export const en: Record<Sleutel, string> = {
     'You already have a share in this team goal.',
   'teamdoel.streefdatum_verstreken':
     'The target date of this team goal has passed, so you can no longer take a share in it.',
+  // QS8-878: completing and approving a team goal (0326, 0359).
+  'teamdoel.afronden_kop':
+    'Complete',
+  'teamdoel.afronden_uitleg':
+    'Is the team goal done? Request completion. A teammate approves it; you cannot approve your own request.',
+  'teamdoel.afronden_bonus':
+    'Everyone with a linked share at completion gets 2 points once, at most once per quarter.',
+  'teamdoel.afronden_aanvragen':
+    'Request completion',
+  'teamdoel.afronden_geen_stap':
+    'Completing is possible once the team has reached a first milestone.',
+  'teamdoel.afronden_gevraagd':
+    'You requested completion.',
+  'teamdoel.afronden_wacht':
+    'A teammate approves it. You cannot approve your own request. Then the team goal is completed.',
+  'teamdoel.afronden_ander':
+    'A teammate asks to complete this team goal.',
+  'teamdoel.afronden_definitief':
+    'If you approve, the team goal is completed. This is final.',
+  'teamdoel.afronden_goedkeuren':
+    'Approve completion',
+  'teamdoel.afronden_bevestig_titel':
+    'Complete the team goal?',
+  'teamdoel.afronden_bevestig_uitleg':
+    'After your approval the team goal is completed for the whole team. This cannot be undone.',
+  'teamdoel.afronden_bevestig_knop':
+    'Approve and complete',
+  'teamdoel.afronden_eigen':
+    'This is your own request. A teammate approves it, not you.',
+  'teamdoel.afronden_niet_actief':
+    'This team goal is no longer running. Only a running team goal can be completed.',
+  'teamdoel.afronden_al_gevraagd':
+    'A teammate has already requested completion.',
+  'teamdoel.afronden_niet_gevraagd':
+    'There is no open request anymore. Request completion again.',
+  'teamdoel.afronden_mislukt':
+    'Requesting completion failed. Try again.',
+  'teamdoel.goedkeuren_mislukt':
+    'Approving failed. Try again.',
+  'teamdoel.afgerond_kop':
+    'Completed',
+  'teamdoel.afgerond_tekst':
+    'The team has completed this team goal.',
+  'teamdoel.afgerond_uitleg':
+    'A teammate approved the completion.',
   'nietgevonden.titel': 'Not found',
   'nietgevonden.kop': 'This page does not exist',
   'nietgevonden.tekst': 'The address is wrong, or the page is no longer there.',
