@@ -135,21 +135,6 @@ export function ontdubbelRijen(rijen: readonly KlassementenRij[]): readonly Klas
   });
 }
 
-/**
- * Voegt bladzijden samen zonder dubbele groepen: wie tussen twee bladzijden ergens lid wordt, verschuift de offset, en dan komt
- * een groep op twee bladzijden voor. De eerste wint.
- */
-export function uniekeKaarten(kaarten: readonly Klassementkaart[]): readonly Klassementkaart[] {
-  const gezien = new Set<string>();
-  const uit: Klassementkaart[] = [];
-  for (const kaart of kaarten) {
-    if (gezien.has(kaart.groupId)) continue;
-    gezien.add(kaart.groupId);
-    uit.push(kaart);
-  }
-  return uit;
-}
-
 /** Staan er meer leden in de groep dan de kaart toont? Dan hoort er een link naar het hele klassement bij. */
 export function toonAlleLeden(kaart: Klassementkaart): boolean {
   return kaart.ledental > kaart.bovenste.length + (kaart.eigen === null ? 0 : 1);
