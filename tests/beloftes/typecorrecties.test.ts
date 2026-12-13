@@ -296,8 +296,8 @@ const ZONDER_TOETS = new Map<string, string>([
   ],
   [
     join('src', 'modules', 'organisaties', 'teamafronding.tijdelijk.ts'),
-    'QS8-878: tijdelijke typebrug; `AfrondDatabase` is de correctielaag mét `teamdoel_afrondstand` erbij, die 0350 nog ' +
-      'niet in de gegenereerde typen heeft. De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0350 gedraaid is.',
+    'QS8-878: tijdelijke typebrug; `AfrondDatabase` is de correctielaag mét `teamdoel_afrondstand` erbij, die 0359 nog ' +
+      'niet in de gegenereerde typen heeft. De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0359 gedraaid is.',
   ],
 ]);
 
