@@ -96,6 +96,11 @@ interface Vormuitkomst {
   readonly bakken?: number;
   readonly gevormd?: number;
   readonly leden?: number;
+  /**
+   * De matcher stopte op zijn tijdsbudget (QS8-854, #880) en liet bakken liggen.
+   * Ontbreekt de sleutel (vóór #880), dan telt hij als `false`.
+   */
+  readonly tijd_op?: boolean;
 }
 
 // ⚠️ `metCors` ook hier, terwijl deze functie server-side wordt aangeroepen en
@@ -190,21 +195,41 @@ async function draaiKoppelpas(sleutel: string): Promise<Response> {
 
   const uit = (gevormd.data ?? {}) as Vormuitkomst;
 
+  // ⚠️⚠️ **`tijd_op` gaat niet verloren** (QS8-865). Stopte de matcher op zijn
+  //    tijdsbudget, dan liggen er bakken achter die niet aan de beurt kwamen. Staan
+  //    er vooraan meer onvormbare bakken dan in het budget passen, dan gebeurt dat
+  //    elke run, en verhongeren de bakken erachter terwijl elke run `ok: true,
+  //    gevormd: 0` zegt. Daarom drie dingen, en geen ervan mag weg:
+  //    1. het antwoord zegt `tijd_op: true` én `volledig: false`;
+  //    2. `oogst_uurjob_antwoorden()` (0345) telt een antwoord met `"volledig":false`
+  //       als mislukt, dus de hartslag ziet het, en `uurjobs:controle` wordt rood
+  //       zodra het vaker gebeurt dan de frequentiegrens toelaat (zie
+  //       `MIN_GESLAAGD_PER_24U` en `MAX_LEEFTIJD_PG_CRON_UUR`);
+  //    3. een melding (`koppelen_tijd_op`), met alleen tellingen.
+  const tijdOp = uit.tijd_op === true;
+  if (tijdOp) {
+    await meld(new Error('koppelen_tijd_op'), 'koppelen', {
+      code: 'koppelen_tijd_op',
+      bakken: uit.bakken ?? 0,
+      gevormd: uit.gevormd ?? 0,
+    });
+  }
+
   // ⚠️⚠️ **Het uurvenster sluiten, en pas hier** (QS8-839, 0349 en 0351). Een
-  //    koppelpas die beide stappen zonder fout haalde, telt als volledig, ook als
-  //    de matcher binnen zijn eigen grenzen eerder stopte: `GROEPEN_PER_RONDE`
-  //    en het tijdbudget in `vorm_buddygroepen()` (QS8-854/862). Wat dan blijft
-  //    liggen, staat nog `wachtend` en pakt het volgende uur op; een herkansing
-  //    in dit uur zou het niet sneller doen (koppelen heeft er geen, zie 0351).
+  //    koppelpas die beide stappen zonder fout haalde én niet op het tijdsbudget
+  //    stopte, is volledig en sluit zijn uur. Stopte hij op het budget (QS8-865),
+  //    dan blijft het uur open, zoals bij een afgekapte rollover; de huur van 50
+  //    minuten houdt een tweede start in dit uur toch tegen, en wat bleef liggen
+  //    staat nog `wachtend` voor het volgende uur. Een stap die faalde, laat het
+  //    uur ook open.
   //
-  // ⚠️ **Dat budget moet onder de `statement_timeout` van PostgREST liggen.**
+  // ⚠️ **Het budget moet onder de `statement_timeout` van PostgREST liggen.**
   //    📏 Een service_role-RPC krijgt de 8 s van `authenticator` (QS8-862). Loopt
   //    de matcher daar overheen, dan is dat een `57014` en dus een fout hierboven
-  //    (`vormen_mislukt`, 500): het uur blijft open en de hartslag telt een
-  //    mislukte run. Dat is de luide kant; stil gaat er niets verloren.
+  //    (`vormen_mislukt`, 500).
   //
   //    Een fout bij het sluiten breekt de run niet; zie `_shared/uurvenster`.
-  await sluitVenster(db, 'koppelen', true, async (fout, code) => {
+  await sluitVenster(db, 'koppelen', !tijdOp, async (fout, code) => {
     await meld(fout, 'koppelen', { code });
   });
 
@@ -215,6 +240,8 @@ async function draaiKoppelpas(sleutel: string): Promise<Response> {
     bakken: uit.bakken ?? 0,
     gevormd: uit.gevormd ?? 0,
     leden: uit.leden ?? 0,
+    tijd_op: tijdOp,
+    volledig: !tijdOp,
   });
 }
 
