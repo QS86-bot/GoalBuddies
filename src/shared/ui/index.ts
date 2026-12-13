@@ -49,6 +49,7 @@ export { Groepskaart } from './Groepskaart';
 export { BEWIJSFOTO_TEKSTEN, CHATFOTO_TEKSTEN, Foto, type FotoProps } from './Foto';
 export { CHATDOC_TEKSTEN, Document, type DocumentProps } from './Document';
 export { DoelStandKaart } from './DoelStandKaart';
+export { AdempauzeRoute, adempauzeRouteTekst, type AdempauzeRouteProps } from './AdempauzeRoute';
 export { EmptyState } from './EmptyState';
 export { Field } from './Field';
 export { OntdekGroepKaart, type OntdekGroepKaartGegevens } from './OntdekGroepKaart';

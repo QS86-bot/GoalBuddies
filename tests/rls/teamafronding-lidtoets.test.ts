@@ -7,7 +7,7 @@ import { laatOrganisatieAanmaken } from './organisatie-toelating';
 import { PSQL_OMGEVING, psql, psqlBasisArgumenten } from './psql-stack';
 
 /**
- * Een niet-lid neemt geen lock op een teamdoel — QS8-886 (0354), en 0353 voor de goedkeuring.
+ * Een niet-lid neemt geen lock op een teamdoel — QS8-886 (0366), en 0362 voor de goedkeuring.
  *
  * De belofte: wie geen lid van de teamgroep is, krijgt `niet_toegestaan` zonder op het teamdoel te wachten. Anders
  * kan hij met een bekend id rijvergrendelingen nemen, en verraadt de wachttijd dat het id bestaat (securityreview
@@ -21,8 +21,8 @@ import { PSQL_OMGEVING, psql, psqlBasisArgumenten } from './psql-stack';
  * ⚠️ **De tegenproef staat erbij**: een lid dat intrekt wacht wél op C. Zonder die toets kon de lock er niet zijn en
  *    was elk "direct antwoord" groen zonder iets te meten.
  *
- * ⚠️ **Met de hand gebroken vóór hij geloofd werd** (📏 13-12-2026, lokale stack): zonder 0354 vallen de gevallen
- *    voor aanvragen en intrekken om met `55P03` na drie seconden; de goedkeuring (0353) blijft groen.
+ * ⚠️ **Met de hand gebroken vóór hij geloofd werd** (📏 13-12-2026, lokale stack): zonder 0366 vallen de gevallen
+ *    voor aanvragen en intrekken om met `55P03` na drie seconden; de goedkeuring (0362) blijft groen.
  */
 
 const SETUP_TIMEOUT = 240_000;
@@ -142,9 +142,9 @@ describe.runIf(rlsTestsConfigured)('een niet-lid neemt geen lock op een teamdoel
   }, SETUP_TIMEOUT);
 
   const gevallen = [
-    ['vraag_teamdoel_afronding', '0354'],
-    ['trek_teamdoel_afronding_in', '0354'],
-    ['keur_teamdoel_goed', '0353'],
+    ['vraag_teamdoel_afronding', '0366'],
+    ['trek_teamdoel_afronding_in', '0366'],
+    ['keur_teamdoel_goed', '0362'],
   ] as const;
 
   for (const [functie, migratie] of gevallen) {

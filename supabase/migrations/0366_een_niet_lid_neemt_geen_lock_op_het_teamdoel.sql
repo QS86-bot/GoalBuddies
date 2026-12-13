@@ -1,15 +1,14 @@
--- 0354_een_niet_lid_neemt_geen_lock_op_het_teamdoel.sql — een niet-lid krijgt
+-- 0366_een_niet_lid_neemt_geen_lock_op_het_teamdoel.sql — een niet-lid krijgt
 -- `niet_toegestaan` vóórdat het teamdoel vergrendeld wordt, ook bij aanvragen
 -- en intrekken (QS8-886).
 --
--- ⚠️ **Het nummer is voorlopig**, en deze migratie bouwt op 0350–0353 (QS8-878,
---    QS8-884, QS8-888 en QS8-891, draft-PR's #899, #902, #904 en #911). Wie als
+-- ⚠️ **Hernummerd op 13-12-2026 van 0354 naar 0366**, ná de teamdoelketen
+--    0359–0365 (QS8-878, 884, 888, 891, 890, 880 en 883) op `main`. Wie als
 --    tweede merget, hernummert (QS8-318).
 --
 -- ROLLBACK-PAD (alleen twee functielichamen; geen data):
 --   `vraag_teamdoel_afronding()` terugzetten uit 0326 en
---   `trek_teamdoel_afronding_in()` uit 0360 (op deze tak nog 0351; zelfde
---   lichaam). Alleen de vroege toegangstoets en, in `vraag_`, de groepslock
+--   `trek_teamdoel_afronding_in()` uit 0360. Alleen de vroege toegangstoets en, in `vraag_`, de groepslock
 --   vallen dan weg.
 --
 -- ---------------------------------------------------------------------------
@@ -23,7 +22,7 @@
 -- rijvergrendelingen; echte aanroepen wachtten even, en die wachttijd
 -- verraadde dat het id bestaat.
 --
--- `keur_teamdoel_goed()` is al gerepareerd in 0353 (QS8-891, securityreview
+-- `keur_teamdoel_goed()` is al gerepareerd in 0362 (QS8-891, securityreview
 -- L1): daar staat de toegangstoets vóór alle locks. Deze migratie geeft de
 -- andere twee dezelfde vorm.
 --
@@ -33,7 +32,7 @@
 -- (3 s, `55P03`) en krijgt nu direct `niet_toegestaan`.
 --
 -- ⚠️ **Na de `for update` wordt het lidmaatschap opnieuw getoetst**, zoals in
---    0353: wie tussen de twee toetsen vertrekt, krijgt alsnog
+--    0362: wie tussen de twee toetsen vertrekt, krijgt alsnog
 --    `niet_toegestaan`. De vroege toets is een rem op de lock, niet de poort.
 --
 -- ⚠️⚠️ **`vraag_teamdoel_afronding()` vergrendelt de groep vóór het teamdoel**
@@ -45,8 +44,8 @@
 --    teamdoel. `for key share` botst met de `for update` van
 --    `archiveer_groep()` en `verlaat_groep()`; de aanvraag wacht dan, en de
 --    lidtoets na de lock ziet het archief en geeft `niet_toegestaan`. De
---    volgorde groep → teamdoel is dezelfde als in `keur_teamdoel_goed()` (0353),
---    een vertrek (0352) en het archiveren. `trek_` hoeft hem niet: die wist
+--    volgorde groep → teamdoel is dezelfde als in `keur_teamdoel_goed()` (0362),
+--    een vertrek (0361) en het archiveren. `trek_` hoeft hem niet: die wist
 --    alleen, en elke volgorde eindigt zonder aanvraag.
 --    ⚠️ Dit dekt alleen de race. Een aanvraag die er al stond vóór het
 --    archiveren laat `archiveer_groep()` staan; dat sluit QS8-892 (#916, de
@@ -60,8 +59,7 @@
 --
 -- ⚠️ **Een herdefinitie van twee lichamen** (de klasse van QS8-358): de
 --    lichamen hieronder zijn die van 0326 (`vraag_teamdoel_afronding`, op geen
---    enkele latere tak herdefinieerd) en 0351 (`trek_teamdoel_afronding_in`;
---    op `main` wordt dat 0360 via #902, met hetzelfde lichaam), met alleen de
+--    enkele latere tak herdefinieerd) en 0360 (`trek_teamdoel_afronding_in`), met alleen de
 --    vroege toets erbij, en in `vraag_` de groepslock. ⚠️ Bij het hernummeren
 --    hoort deze migratie ná het nummer van `trek_` op `main`; anders zet die
 --    latere migratie het lichaam zonder de toets stil terug.
@@ -81,13 +79,13 @@ begin
   if v_uid is null then
     raise exception 'Niet ingelogd' using errcode = '42501';
   end if;
-  -- ⚠️ QS8-886 (0354): **eerst de toegang, dan de lock.** Zonder deze toets nam
+  -- ⚠️ QS8-886 (0366): **eerst de toegang, dan de lock.** Zonder deze toets nam
   --    een niet-lid met een bekend id het teamdoel `for update` vóór hij
   --    `niet_toegestaan` kreeg. Na de lock wordt opnieuw getoetst.
   if not public.is_group_member((select t.group_id from team_goals t where t.id = p_team_goal_id)) then
     return jsonb_build_object('ok', false, 'reason', 'niet_toegestaan');
   end if;
-  -- ⚠️ QS8-886 (0354, securityreview QS8-892 M1): **dan de groep, en pas daarna
+  -- ⚠️ QS8-886 (0366, securityreview QS8-892 M1): **dan de groep, en pas daarna
   --    het teamdoel.** Een archief of vertrek dat nog niet gecommit is, houdt de
   --    groep `for update`; zonder deze lock zag de toets hieronder de groep nog
   --    als levend en overleefde de aanvraag het archief.
@@ -136,7 +134,7 @@ begin
   if v_uid is null then
     raise exception 'Niet ingelogd' using errcode = '42501';
   end if;
-  -- ⚠️ QS8-886 (0354): **eerst de toegang, dan de lock**, zoals hierboven.
+  -- ⚠️ QS8-886 (0366): **eerst de toegang, dan de lock**, zoals hierboven.
   if not public.is_group_member((select t.group_id from public.team_goals t where t.id = p_team_goal_id)) then
     return jsonb_build_object('ok', false, 'reason', 'niet_toegestaan');
   end if;

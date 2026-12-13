@@ -49,6 +49,22 @@ function uitMap(map: Readonly<Record<string, string>>): (pad: string) => string 
   return (pad) => map[pad] ?? null;
 }
 
+describe('FUNCTIES — elke functie in de repo wordt vergeleken', () => {
+  // ⚠️ De naad van QS8-790: `koppelen` stond sinds QS8-233 in de repo en niet in
+  //    deze lijst, dus deze controle keek nooit naar wat er van hem op productie
+  //    staat. Dat was juist zolang hij niet gedeployd was; zodra hij dat is, is
+  //    een functie buiten de lijst een functie waarvan niemand meet of de
+  //    productiebundel bij de repo hoort.
+  it('noemt precies de mappen in supabase/functions, behalve _shared', () => {
+    const map = join(__dirname, '..', '..', 'supabase', 'functions');
+    const mappen = readdirSync(map, { withFileTypes: true })
+      .filter((d) => d.isDirectory() && d.name !== '_shared')
+      .map((d) => d.name)
+      .sort();
+    expect([...FUNCTIES].sort()).toEqual(mappen);
+  });
+});
+
 describe('verify_jwt — QS8-831', () => {
   const WORTEL = join(__dirname, '..', '..', 'supabase');
   const mappen = readdirSync(join(WORTEL, 'functions'), { withFileTypes: true })
