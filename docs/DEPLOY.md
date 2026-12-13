@@ -1080,6 +1080,9 @@ ingesteld en niets gedeployd):**
    | `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT` | optioneel, alle drie of geen: de source-map-upload naar Sentry |
    | `EXPO_PUBLIC_SENTRY_DSN`, `EXPO_PUBLIC_SENTRY_ENVIRONMENT` | alleen om af te wijken van de standaard in `src/lib/env.ts` |
 
+   ⚠️ **`DEPLOY_SLEUTEL` staat níét in die tabel, en dat is met opzet** (QS8-840,
+   hieronder): dat secret zet je per deploy en je wist het daarna.
+
    ⚠️ **Maak een optioneel secret niet aan met een lege waarde.** De workflow zet
    een leeg secret niet (voor de app is leeg iets anders dan niet gezet: een lege
    DSN zet Sentry uit), maar laat hem liever helemaal weg.
@@ -1090,12 +1093,86 @@ workflow*. Kies bij *Use workflow from* de branch **main**, bij *modus* `droog` 
 bijvoorbeeld om terug te gaan naar een eerdere uitrol). Eén run tegelijk: een
 tweede start wacht, en een lopende deploy wordt nooit afgebroken.
 
+#### De rem op een echte deploy — QS8-840, optie D
+
+⚠️ **De reviewer-regel van stap 1 houdt een privé-repo mogelijk niet.** *Required
+reviewers* op een omgeving zijn voor een privé-repo zonder betaald plan niet
+beschikbaar (aanname uit de GitHub-documentatie; nog niet gemeten, zie hieronder).
+Valt die regel weg, dan kan iedereen met schrijfrechten modus *echt* starten.
+Daarom heeft modus *echt* een eigen rem, die zonder betaald plan werkt en náást de
+reviewer-regel staat als die er wél is. Hij heeft twee sleutels, en beide moeten
+kloppen:
+
+1. **Bevestig de sha.** Vul bij *bevestig* het begin (minstens 7 tekens) in van de
+   commit die live gaat. Die staat in het log van de eerste job, *Mag deze commit
+   live?*, als *"Gedeployd wordt …"*. Met *sha* op `main` is het de punt van `main`;
+   start dus eerst een **droge run**, lees de sha af en start daarna *echt* met die
+   sha in *bevestig*. Wie de verkeerde sha invult, of niets, deployt niet.
+2. **Zet de deploysleutel, en wis hem daarna.** In de omgeving `productie`, onder
+   *Environment secrets*: een secret **`DEPLOY_SLEUTEL`** met een willekeurige,
+   niet-lege waarde (bijvoorbeeld de uitvoer van `openssl rand -hex 16`). Zet hem
+   vlak voor de deploy en **verwijder hem na afloop**. Zolang hij er niet staat, doet
+   de workflow alleen droog werk.
+
+De stap *Rem (bevestigde sha en deploysleutel)* staat vóór `npm ci`, vóór de controle
+op de andere secrets en vóór elke echte deploy, zonder `if:`, en laat een droge run
+altijd door.
+De beslissing staat in `beoordeelRem()` in `scripts/deploy-workflow.mjs`; de toets
+noemt de sleutel bij naam en schrijft nooit een waarde.
+`tests/scripts/deploy-workflow.test.ts` ijkt beide kanten: de beslissing (ook als
+echte aanroep van het script, zonder rem exitcode 1 en met rem 0) en de plek in de
+workflow (de stap weg, achter een `if:`, ná de deploy, in een andere job, met
+`continue-on-error`, `|| true`, of met een andere bron voor een van zijn vier
+`env:`-regels is een bezwaar).
+
+⚠️⚠️ **Wat deze rem níét doet** (security-review QS8-840, 08-12-2026):
+
+- **B houdt geen kwaadwillende tegen, alleen een vergissing.** De sha staat in het
+  log en op `main`, en *Re-run failed jobs* hergebruikt de invoer. Alleen C, de
+  sleutel, remt een ander, en alleen buiten het venster waarin hij gezet is. Houd dat
+  venster kort, en kijk in de lijst met runs wie er in dat venster iets gestart heeft.
+- **Een re-run draait de YAML van de oorspronkelijke run**, tot 30 dagen terug. Een
+  echte run van vóór deze rem kan dus zonder sleutel opnieuw gestart worden. 📏
+  Gemeten op 08-12-2026: er is één run van *Deploy web* (07-12), en die was droog;
+  een re-run daarvan blijft droog. **Komt er vóór het landen van deze rem nog een
+  echte run, verwijder die run dan** (*Actions* → de run → *Delete workflow run*).
+- **De rem leunt op de omgeving `productie`.** Omgevingsgeheimen en *Deployment
+  branches* beperken `DEPLOY_SLEUTEL` en de andere secrets tot `main`. ⚠️ **Aanname,
+  niet gemeten:** volgens de GitHub-documentatie zoals bekend zijn omgevingen,
+  omgevingsgeheimen en *deployment branches* in een privé-repo **óók** alleen er met
+  een betaald plan, net als *required reviewers*. Is dat zo, dan kan iemand met
+  schrijfrechten op een eigen branch een workflow zonder rem draaien die de secrets
+  leest; daartegen helpt deze rem niets. De grens is dan: **geen andere schrijvers
+  op de repo**, of optie A (betaald plan). De documentatie was vanuit de cloudsessie
+  niet te lezen (docs.github.com niet bereikbaar).
+- **Zet `DEPLOY_SLEUTEL` nooit als repository-secret.** Een repository-secret geldt
+  voor elke workflow op elke branch, en dan is C permanent los zonder dat iets het
+  meldt. Controleer bij het wissen: `gh secret list` (repo-niveau) mag hem niet tonen,
+  en `gh secret list --env productie` niet meer na afloop.
+
+**Meten na het privé zetten (QS8-126).** Of de reviewer-regel dan nog aan staat:
+
+```bash
+gh api repos/QS86-bot/GoalBuddies/environments/productie \
+  --jq '{regels: [.protection_rules[] | {type, reviewers: [.reviewers[]?.reviewer.login]}]}'
+```
+
+Staat er een regel met `"type": "required_reviewers"` en jouw login, dan staat hij
+er nog. Meet in dezelfde ronde of de omgeving zelf, haar secrets en de *Deployment
+branches* (`main`) er nog zijn: `gh secret list --env productie` en, in de browser,
+*Settings* → *Environments* → `productie`. Zijn die weg, dan geldt de derde
+waarschuwing hierboven. Of hij ook **blokkeert**, zie je pas bij een run: een droge run hoort dan te
+wachten op *Review deployments*. ⚠️ Vanuit een cloudsessie weigert de proxy het pad
+`/environments/` (📏 gemeten op 08-12-2026: HTTP 403); meet dit lokaal of in de
+browser onder *Settings* → *Environments* → `productie`.
+
 **Wat de workflow doet, in volgorde:** (1) weigert alles wat niet vanaf `main`
 gestart is; (2) weigert een sha die niet op de hoofdlijn van `main` staat (de first-parent-keten:
 merge-commits en directe commits, geen tussencommits van een gemergde PR); (3) weigert als `Alles
 groen` op die commit niet geslaagd is, onvoltooid is, of een rode run heeft naast
 een groene; (4) bij *echt*: stopt vóór het bouwen als een verplicht secret
-ontbreekt, en noemt dan de naam, nooit de waarde; (5) bouwt, scant en pakt in als
+ontbreekt, en noemt dan de naam, nooit de waarde; daarvóór staat bij *echt* de rem
+(de bevestigde sha en `DEPLOY_SLEUTEL`, hierboven); (5) bouwt, scant en pakt in als
 droge run; (6) alleen bij *echt*: bouwt opnieuw en uploadt en zet live.
 
 **Wat een droge run toont.** Hij krijgt **nooit** een secret, ook niet als ze er zijn: hij

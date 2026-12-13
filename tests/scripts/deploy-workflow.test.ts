@@ -22,6 +22,7 @@ import { describe, expect, it } from 'vitest';
 import {
   bezwaren,
   beoordeelAllesGroen,
+  beoordeelRem,
   beoordeelShaInvoer,
   geheimeNamen,
   runRegels,
@@ -296,5 +297,111 @@ describe('de sha-stap tegen een echte git-repo', () => {
   it('weigert een hash die geen commit is', () => {
     const { dir } = repo();
     expect(draai(dir, 'deadbeef').status).toBe(1);
+  });
+});
+
+/**
+ * De rem van QS8-840, optie D: een echte deploy vraagt een bevestigde sha (B) én het secret DEPLOY_SLEUTEL (C).
+ *
+ * ⚠️ De belofte zit op twee plekken, en elk krijgt zijn eigen ijking: de beslissing (`beoordeelRem`, ook als echte
+ *    aanroep van het script, de "droge run" van de rem) en de plek in de workflow (`bezwaren`). Een rem die goed
+ *    beslist maar achter een `if:` staat of ná de deploy, remt niets.
+ *
+ * IJKING (08-12-2026), één mutatie per grendel in `scripts/deploy-workflow.mjs`:
+ *   R1 `if (modus === 'droog') return { ok: true …` -> elke modus ok   -> rood: vijf toetsen, alle die een weigering verwachten
+ *   R2 `!doel.startsWith(b)` -> `false`                                -> rood: 'een andere sha …'
+ *   R3 de sleuteltoets weggehaald                                     -> rood: 'zonder rem faalt …', 'zonder sleutel …', 'het script als droge run'
+ *   R4 de regel `rem === -1` weggehaald                               -> rood: 'de rem-stap weg'
+ *   R5 de regel `echte.some((i) => i < rem)` weggehaald               -> rood: 'de rem ná de echte deploy'
+ *   R6 de `if:`-toets op de rem weggehaald                             -> rood: 'de rem achter een if:'
+ *   R7 de `continue-on-error`-toets weggehaald                         -> rood: beide continue-on-error-gevallen
+ *   R8 de run-regel weer los (`\bnode … rem\b`)                        -> rood: '|| true …', 'echo voor de rem'
+ *   R9 de job-toets weggehaald                                         -> rood: 'de rem in de poort-job'
+ *   R10 de env-toets weggehaald                                        -> rood: 'MODUS hard op droog', 'een vaste sleutel',
+ *                                                                       'de bevestiging vult zichzelf'
+ */
+describe('de rem — QS8-840', () => {
+  const SHA = 'a'.repeat(7) + 'b'.repeat(33);
+
+  it('een droge run gaat altijd door, ook zonder bevestiging of sleutel', () => {
+    expect(beoordeelRem({ modus: 'droog' }).ok).toBe(true);
+  });
+
+  it('zonder rem faalt een echte run: geen bevestiging, geen sleutel, of allebei niet', () => {
+    expect(beoordeelRem({ modus: 'echt', sha: SHA, sleutel: 'x' }).ok).toBe(false);
+    expect(beoordeelRem({ modus: 'echt', sha: SHA, bevestiging: SHA }).ok).toBe(false);
+    expect(beoordeelRem({ modus: 'echt', sha: SHA }).redenen).toHaveLength(2);
+  });
+
+  it('met rem slaagt een echte run: het begin van de sha (minstens 7) en de sleutel', () => {
+    expect(beoordeelRem({ modus: 'echt', sha: SHA, bevestiging: 'AAAAAAA', sleutel: 'x' }).ok).toBe(true);
+    expect(beoordeelRem({ modus: 'echt', sha: SHA, bevestiging: SHA, sleutel: 'x' }).ok).toBe(true);
+  });
+
+  it('een andere sha, of een te korte, ontgrendelt niets', () => {
+    expect(beoordeelRem({ modus: 'echt', sha: SHA, bevestiging: 'bbbbbbb', sleutel: 'x' }).ok).toBe(false);
+    expect(beoordeelRem({ modus: 'echt', sha: SHA, bevestiging: 'aaaaaa', sleutel: 'x' }).ok).toBe(false);
+    expect(beoordeelRem({ modus: 'echt', sha: SHA, bevestiging: 'main', sleutel: 'x' }).ok).toBe(false);
+  });
+
+  it('zonder sleutel, of met alleen spaties, faalt hij en noemt hij de naam, nooit een waarde', () => {
+    const uit = beoordeelRem({ modus: 'echt', sha: SHA, bevestiging: SHA, sleutel: '   ' });
+    expect(uit.ok).toBe(false);
+    expect(uit.redenen.join('\n')).toContain('DEPLOY_SLEUTEL');
+  });
+
+  it('een onbekende modus faalt', () => {
+    expect(beoordeelRem({ modus: 'Echt', sha: SHA, bevestiging: SHA, sleutel: 'x' }).ok).toBe(false);
+  });
+
+  it('het script als droge run: zonder rem exitcode 1, met rem 0, en de sleutel komt nooit in de uitvoer', () => {
+    const SCRIPT = join(__dirname, '../../scripts/deploy-workflow.mjs');
+    const draai = (env: Record<string, string>) =>
+      spawnSync(process.execPath, [SCRIPT, 'rem'], {
+        env: { PATH: process.env.PATH ?? '', NODE_ENV: 'test', ...env },
+        encoding: 'utf8',
+        timeout: 20_000,
+      });
+    const zonder = draai({ MODUS: 'echt', SHA, BEVESTIGING: SHA });
+    expect(zonder.status).toBe(1);
+    const met = draai({ MODUS: 'echt', SHA, BEVESTIGING: SHA.slice(0, 7), DEPLOY_SLEUTEL: 'geheim-waarde-123' });
+    expect(met.status).toBe(0);
+    expect(met.stdout + met.stderr).not.toContain('geheim-waarde-123');
+    expect(draai({ MODUS: 'droog' }).status).toBe(0);
+  });
+
+  it.each([
+    ['de rem-stap weg', /\n        run: node scripts\/deploy-workflow\.mjs rem\n/, '\n        run: echo geen rem\n', /draait de rem/],
+    ['de rem achter een if:', /- name: Rem \(bevestigde sha en deploysleutel\)\n/, "- name: Rem (bevestigde sha en deploysleutel)\n        if: inputs.modus == 'droog'\n", /achter een `if:`/],
+  ])('%s', (_naam, van, naar, verwacht) => {
+    expect(bezwaren(muteer(ECHT, van, naar)).join('\n')).toMatch(verwacht);
+  });
+
+  // ⚠️ De vormen waarmee de security-review van QS8-840 (punt 4) de eerste versie van deze toets groen hield.
+  it.each([
+    ['continue-on-error op de rem', /- name: Rem \(bevestigde sha en deploysleutel\)\n/, '- name: Rem (bevestigde sha en deploysleutel)\n        continue-on-error: true\n', /continue-on-error/],
+    ['continue-on-error op de job', /    environment: productie\n/, '    environment: productie\n    continue-on-error: true\n', /continue-on-error/],
+    ['|| true achter de rem', /run: node scripts\/deploy-workflow\.mjs rem\n/, 'run: node scripts/deploy-workflow.mjs rem || true\n', /niet exact/],
+    ['echo voor de rem', /run: node scripts\/deploy-workflow\.mjs rem\n/, 'run: echo node scripts/deploy-workflow.mjs rem\n', /niet exact/],
+    ['MODUS hard op droog', /MODUS: \$\{\{ inputs\.modus \}\}\n          BEVESTIGING/, 'MODUS: droog\n          BEVESTIGING', /eigen bron/],
+    ['een vaste sleutel', /DEPLOY_SLEUTEL: \$\{\{ secrets\.DEPLOY_SLEUTEL \}\}/, 'DEPLOY_SLEUTEL: vast', /eigen bron/],
+    ['de bevestiging vult zichzelf', /BEVESTIGING: \$\{\{ inputs\.bevestig \}\}/, 'BEVESTIGING: ${{ needs.poort.outputs.sha }}', /eigen bron/],
+    ['de rem in de poort-job', /(\n      - name: Welke commit, en staat hij op main)/, '\n      - name: Rem elders\n        run: node scripts/deploy-workflow.mjs rem$1', /niet in de job `deploy`/],
+  ])('%s', (_naam, van, naar, verwacht) => {
+    const gemuteerd = muteer(ECHT, van, naar);
+    // De verplaatsing naar de poort-job laat de echte rem staan; die gaat eruit, anders vindt de toets die.
+    const yml = _naam === 'de rem in de poort-job'
+      ? muteer(gemuteerd, /\n        run: node scripts\/deploy-workflow\.mjs rem\n\n      - name: Afhankelijkheden/, '\n        run: echo weg\n\n      - name: Afhankelijkheden')
+      : gemuteerd;
+    expect(bezwaren(yml).join('\n')).toMatch(verwacht);
+  });
+
+  it('de rem ná de echte deploy', () => {
+    const verplaatst = muteer(
+      muteer(ECHT, /\n        run: node scripts\/deploy-workflow\.mjs rem\n/, '\n        run: echo weg\n'),
+      /(\n      - name: Samenvatting)/,
+      '\n      - name: Te late rem\n        run: node scripts/deploy-workflow.mjs rem$1',
+    );
+    expect(bezwaren(verplaatst).join('\n')).toMatch(/ná een echte deploy/);
   });
 });
