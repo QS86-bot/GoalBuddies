@@ -297,8 +297,8 @@ dat `docs/DEPLOY.md` §2.10. Tot en met stap 11 daarvan draaien `rollover.yml` e
    **Meet ze dus, tel ze niet op:** bij het samengaan met `main` is het antwoord
    `npm run poort` of `npm run tellers`, nooit het hoogste van twee getallen.
 <!-- POORTSTAND:BEGIN — gegenereerd door `npm run poortstand` -->
-Typecheck, lint en alle 86 controlescripts groen;
-`npm run poort` meldt 91 stappen.
+Typecheck, lint en alle 88 controlescripts groen;
+`npm run poort` meldt 93 stappen.
 <!-- POORTSTAND:EINDE -->
    ⚠️ **Vier ervan meten niets zonder de credentials van het échte project**
    (`adviseur`, `functies`, `register`, `wachtwoord`), en de poort noemt dat
@@ -382,7 +382,7 @@ schemaname = 'public'` gaf `41|41`. Vraag het aan de database en niet aan deze
 regel — net als bij het aantal migraties in §0.
 
 <!-- STAND:BEGIN — gegenereerd door `npm run stand` -->
-Migraties `0001` t/m `0353` staan in de map: **355 bestanden**,
+Migraties `0001` t/m `0353` staan in de map: **356 bestanden**,
 waarvan 3 met een letter-achtervoegsel (`0039a`, `0041a`, `0052a`).
 De nummering is aaneengesloten.
 <!-- STAND:EINDE -->

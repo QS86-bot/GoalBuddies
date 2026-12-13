@@ -1113,7 +1113,7 @@ export const nl = {
   'profiel.verwijder_uitleg': 'Je doelen, weken, Dagzetten, punten en lidmaatschappen verdwijnen. Wat blijft staan zijn de goedkeuringen die jij aan je buddy’s gaf en je berichten in de groepschat, zonder je naam erbij. Die zijn van hen. Ook blijft staan wat de Doelcoach kostte, zonder jou, je doel of je tekst erbij, zodat we onze kosten kunnen blijven tellen.',
   'profiel.verwijder_knop': 'Ik wil mijn account verwijderen',
   'profiel.zeker_weten': 'Zeker weten?',
-  'profiel.geen_backup': 'Dit kan niet ongedaan gemaakt worden. Er is geen back-up en geen hersteltermijn.',
+  'profiel.backup_termijn': 'Je gegevens verdwijnen direct uit de app. Een kopie in onze back-up wordt na 30 dagen gewist.',
   'profiel.typ_woord': 'Typ {woord} om te bevestigen',
   'profiel.definitief': 'Definitief verwijderen',
   'profiel.toch_niet': 'Toch niet',
@@ -1247,10 +1247,10 @@ export const nl = {
   'dagzet.vastleggen': 'Vastleggen',
   'weekpas.titel': 'Weekpassen',
   'weekpas.gered': 'Een weekpas heeft je reeks gered.',
-  'weekpas.achteraf_reeks_een': 'Vorige week is niet afgerond. Je hebt een weekpas over: zet je die in, dan loopt je reeks van 1 week gewoon door.',
-  'weekpas.achteraf_reeks_meer': 'Vorige week is niet afgerond. Je hebt een weekpas over: zet je die in, dan loopt je reeks van {n} weken gewoon door.',
+  'weekpas.achteraf_reeks_een': 'Vorige week is niet afgerond. Met een adempauze achteraf of een weekpas blijft je reeks van 1 week staan.',
+  'weekpas.achteraf_reeks_meer': 'Vorige week is niet afgerond. Met een adempauze achteraf of een weekpas blijft je reeks van {n} weken staan.',
   'weekpas.achteraf_punt_eraf': 'Het punt voor die week blijft eraf.',
-  'weekpas.achteraf_tot': 'Dit kan nog tot {moment}.',
+  'weekpas.achteraf_tot': 'Je hebt nog {wat}. Een weekpas inzetten kan nog tot {moment}.',
   'weekpas.achteraf_twee_routes': 'Twee manieren om die week te beschermen. Adempauze achteraf: kost geen weekpas en je krijgt het punt terug. Weekpas: je reeks loopt door, maar het punt blijft eraf.',
   'weekpas.achteraf_knop': 'Weekpas inzetten',
   'weekpas.achteraf_adempauze_knop': 'Adempauze achteraf instellen',
@@ -1260,6 +1260,7 @@ export const nl = {
   'weekpas.achteraf_na_over': 'Je houdt daarna nog {wat} over.',
   'weekpas.achteraf_groep_ziet_niets': 'Je groep ziet hier niets van.',
   'weekpas.achteraf_bevestig_knop': 'Inzetten',
+  'weekpas.achteraf_adempauze_eerst': 'Kies je liever een adempauze, doe dat dan eerst.',
   'weekpas.achteraf_mislukt': 'De weekpas is niet ingezet. Probeer het straks nog eens.',
   'weekpas.achteraf_niet_ingelogd': 'Je bent niet ingelogd. Log opnieuw in en probeer het nog eens.',
   'weekpas.achteraf_buiten_venster': 'De tijd om die week met een weekpas te beschermen is voorbij. Je weekpas blijft bewaard voor een volgende keer.',
@@ -2610,6 +2611,7 @@ export const nl = {
   //    per hele week, dus wat je intypt wordt afgerond. Zonder dat hier te
   //    tonen doet het scherm stilzwijgend iets anders dan je vroeg, en dan is
   //    de eerste keer dat je het merkt je puntentotaal.
+  'adempauze.weekpas_komt_niet_terug': 'De weekpas voor die week komt niet terug.',
   'adempauze.wordt_een_week': 'Dit wordt de week van {van}.',
   'adempauze.wordt_meer_weken': 'Dit wordt {weken} weken: van {van} tot en met de week van {tot}.',
   // ⚠️ QS8-770 (besluit Quinten, 20-11-2026): de rem op een pauze achteraf, tekst van hem.
@@ -2952,8 +2954,11 @@ export const nl = {
   'klassementen.jij': 'jij',
   'klassementen.rij_label_jij': 'Plek {positie}: {naam} (jij), {punten}',
   'klassementen.alle_leden': 'Alle {n} leden',
-  'klassementen.leeg_titel': 'Nog geen klassement',
-  'klassementen.leeg_tekst': 'Zodra een van je groepen een klassement heeft, staat het hier.',
+  // ⚠️ QS8-851: de lege staat belooft niets. Een teamgroep en een automatisch samengestelde groep krijgen nooit een klassement (CHECK's
+  //    `groups_team_geen_klassement` en `groups_automatisch_geen_klassement`); voor de rest zegt hij wie het aanzet en waar.
+  'klassementen.leeg_titel': 'Geen klassement om te tonen',
+  'klassementen.leeg_tekst':
+    'Een beheerder van een groep kan het klassement aanzetten op de pagina van die groep. Een groep van een organisatie en een groep die automatisch is samengesteld hebben nooit een klassement.',
   'klassementen.naar_groepen': 'Naar je groepen',
   'klassementen.laden_mislukt': 'De klassementen konden niet geladen worden.',
   'klassementen.meer_groepen': 'Meer groepen laden',
@@ -3236,7 +3241,9 @@ export const nl = {
   'buddyzoek.wachtend': 'We zoeken buddy\u2019s voor je.',
   'buddyzoek.nog_nodig_een': 'Er is nog \u00e9\u00e9n iemand nodig.',
   'buddyzoek.nog_nodig_meer': 'Er zijn nog {aantal} mensen nodig.',
-  'buddyzoek.nog_nodig_genoeg': 'Er zijn genoeg mensen. Je groep wordt binnenkort gemaakt.',
+  // ⚠️ QS8-852: geen tijdsbelofte. `nog_nodig` telt blokkades niet mee (0306), en dat mag hij ook niet: anders verraadt een getal wie wie
+  //    geblokkeerd heeft. Dus kan "genoeg" waar zijn zonder dat er ooit een groep met jou komt.
+  'buddyzoek.nog_nodig_genoeg': 'Er zijn mogelijk genoeg mensen. We maken een groep zodra het past.',
   'buddyzoek.zoeken_tot': 'We zoeken tot {datum}.',
   'buddyzoek.stop_knop': 'Stop met zoeken',
   'buddyzoek.gekoppeld': 'Je hebt buddy\u2019s. Je doel staat nu in een groep.',
@@ -3953,7 +3960,7 @@ export const nl = {
   'teamdoel.afronden_uitleg':
     'Is het teamdoel af? Vraag de afronding aan. Een teamgenoot keurt hem goed; je eigen aanvraag goedkeuren kan niet.',
   'teamdoel.afronden_bonus':
-    'Wie een aandeel heeft, krijgt bij de afronding eenmalig 2 punten, hoogstens één keer per kwartaal.',
+    'Wie bij de afronding een gekoppeld aandeel heeft, krijgt eenmalig 2 punten, hoogstens één keer per kwartaal.',
   'teamdoel.afronden_aanvragen':
     'Afronding aanvragen',
   'teamdoel.afronden_geen_stap':
