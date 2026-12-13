@@ -312,6 +312,32 @@ export const NAGEKEKEN = {
       'weg) of eigen code `minimatch` gaat gebruiken. Uitleg in ' +
       '`docs/decisions/2026-12-06-drie-advisories-gerepareerd-twee-nagekeken.md`.',
   },
+  'css-what': {
+    ernst: 'moderate',
+    advisories: [1252497, 1252498, 1252499],
+    reparatie: 'brekend',
+    in_bundel: false,
+    marker: "Attribute selector didn't terminate",
+    reden:
+      'Nieuw op 10-12-2026 (QS8-894), `<8.1.0`: ruwe CSS-scheidingstekens die een selector ' +
+      'terug uitschrijft (1252497) en een stackoverflow bij diep geneste selectors bij parsen ' +
+      '(1252498) en serialiseren (1252499). ' +
+      '📏 Pad: `react-native-svg@15.15.4 > css-select@5.2.2 > css-what@6.2.2`, en alleen daar. ' +
+      'react-native-svg gebruikt css-select voor `SvgCss`/`SvgUri`; `src/` en `app/` importeren ' +
+      'die niet. Verse bouw (`expo export --platform web`, dummy-EXPO_PUBLIC-waarden): **nul** ' +
+      'treffers op de foutmelding uit `css-what` en **nul** op `ColumnCombinator`, met ' +
+      '`supabase` als positieve controlegrep. ' +
+      '📏 Geen reparatie binnen bereik: de eerste vaste versie is 8.1.0, een ESM-only major ' +
+      '(`type: module`) terwijl `css-select@5` `css-what@^6` met `require` laadt; een ' +
+      '`overrides`-regel haalt dus de API onder het pakket weg. `react-native-svg@15.16.2` ' +
+      '(de laatste 15.x) vraagt nog steeds `css-select@^5.1.0`, en `npm audit` biedt ' +
+      '`react-native-svg@10.0.0` aan, een downgrade. `reparatie: brekend` is wat npm zegt en ' +
+      'geen advies. **Wordt zwaarder als:** eigen code `SvgCss`, `SvgUri` of `css-what` gaat ' +
+      'gebruiken met SVG- of selectorinvoer van buiten (gebruikersupload, URL), of de bundel ' +
+      'de marker toch gaat bevatten. De rij valt weg zodra react-native-svg `css-select` ≥7 ' +
+      '(`css-what@^8`) meeneemt. Uitleg in ' +
+      '`docs/decisions/2026-12-10-css-what-nagekeken-geen-override-naar-een-esm-major.md`.',
+  },
 };
 
 /**
