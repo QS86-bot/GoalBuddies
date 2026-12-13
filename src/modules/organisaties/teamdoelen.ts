@@ -5,6 +5,7 @@ import { t } from '../../shared/i18n';
 import { daysBetween, type IsoDate } from '../../shared/time';
 
 import { volgendeCursor, type Bladzijde } from './api';
+import { afrondDb } from './teamafronding.tijdelijk';
 import {
   teamdoelBeschrijvingSchema,
   TEAMDOELEN_PER_PAGINA,
@@ -157,10 +158,34 @@ export async function fetchIsTeamgroep(groupId: string): Promise<boolean> {
   return data?.organization_id != null;
 }
 
+/**
+ * Een rij in de lijst met teamdoelen: het teamdoel, en of er een afronding op goedkeuring wacht (QS8-883).
+ *
+ * ⚠️ **Een boolean en geen persoon.** De lijst zegt alleen dát er een aanvraag wacht, voor iedereen in de groep
+ *    hetzelfde (V18 = A). Wie het vroeg of wanneer, staat nergens; ook niet of het je eigen aanvraag is.
+ */
+export type Teamdoelrij = Teamdoel & { readonly wachtOpGoedkeuring: boolean };
+
+/**
+ * Welke van deze teamdoelen op goedkeuring wachten: één verzoek per bladzijde, en nooit één per rij (regel 12).
+ *
+ * ⚠️ Een fout hier maakt de lijst niet kapot. Het label is een hint en geen stand: wie het teamdoel opent, ziet
+ *    daar de echte stand (`laadAfrondstand()`). De fout wordt wel gemeld.
+ */
+async function wachtendeTeamdoelen(groupId: string, ids: readonly string[]): Promise<ReadonlySet<string>> {
+  if (ids.length === 0) return new Set();
+  const { data, error } = await afrondDb().rpc('teamdoelen_wachtend', { p_team_goal_ids: [...ids] });
+  if (error) {
+    reportError(error, 'teamdoelen.wachtend', { group_id: groupId });
+    return new Set();
+  }
+  return new Set(data ?? []);
+}
+
 export async function fetchTeamdoelen(
   groupId: string,
   na?: string | null,
-): Promise<Bladzijde<Teamdoel>> {
+): Promise<Bladzijde<Teamdoelrij>> {
   const basis = supabase()
     .from('team_goals')
     .select(TEAMDOEL_KOLOMMEN)
@@ -173,8 +198,9 @@ export async function fetchTeamdoelen(
   }
 
   const ruw = data ?? [];
+  const wachtend = await wachtendeTeamdoelen(groupId, ruw.map((rij) => rij.id));
   return {
-    rijen: ruw.map(naarTeamdoel),
+    rijen: ruw.map((rij) => ({ ...naarTeamdoel(rij), wachtOpGoedkeuring: wachtend.has(rij.id) })),
     volgende: volgendeCursor(
       ruw.map((rij) => ({ sleutel: rij.id })),
       TEAMDOELEN_PER_PAGINA,

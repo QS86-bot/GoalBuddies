@@ -1,9 +1,9 @@
--- 0354_archiveren_laat_een_afrondaanvraag_vervallen.sql — wie een teamgroep
+-- 0367_archiveren_laat_een_afrondaanvraag_vervallen.sql — wie een teamgroep
 -- archiveert, laat geen open afrondaanvraag van een teamdoel achter (QS8-892).
 --
--- ⚠️ **Het nummer is voorlopig**, en deze migratie bouwt op 0350–0353 (QS8-878,
---    QS8-884, QS8-888 en QS8-891, PR's #899, #902, #904 en #911). QS8-886 neemt
---    op een eigen tak óók 0354. Wie als tweede merget, hernummert (QS8-318).
+-- ⚠️ **Hernummerd op 13-12-2026 van 0354 naar 0367**, ná de teamdoelketen
+--    0359–0365 op `main` en QS8-886 (#913, 0366). Het nummer is voorlopig:
+--    wie als tweede merget, hernummert (QS8-318).
 --
 -- ROLLBACK-PAD (voegt alleen een functie en een trigger toe; een vervallen
 -- aanvraag is dezelfde stand als vóór de aanvraag, en die komt niet terug):
@@ -21,19 +21,19 @@
 -- stond.
 --
 -- **Besluit van Quinten (13-12-2026, keuze op QS8-892):** archiveren laat een
--- open aanvraag vervallen, met dezelfde regel als een vertrek (QS8-888, 0352).
+-- open aanvraag vervallen, met dezelfde regel als een vertrek (QS8-888, 0361).
 -- App en database zeggen dan hetzelfde. Wordt de groep heropend, dan vraagt een
 -- lid opnieuw aan; de oude aanvraag komt niet terug.
 --
 -- ⚠️ **Een trigger op `groups` en niet in `archiveer_groep()`.** Een teamgroep
 --    wordt ook gearchiveerd als haar organisatie gearchiveerd wordt (QS8-880).
 --    Elke route zet `groups.status` op `archived`; één trigger vangt ze alle.
---    Zelfde vorm en zelfde reden als `afronding_vervalt_bij_vertrek()` (0352).
+--    Zelfde vorm en zelfde reden als `afronding_vervalt_bij_vertrek()` (0361).
 --
 -- ⚠️ **Lockvolgorde: eerst de groep, dan het teamdoel.** De trigger draait ná
 --    de update van de groep, dus met de groep al vergrendeld, en raakt daarna
---    het teamdoel. Dat is dezelfde volgorde als een vertrek (0352) en als
---    `keur_teamdoel_goed()` (0352, 0353).
+--    het teamdoel. Dat is dezelfde volgorde als een vertrek (0361) en als
+--    `keur_teamdoel_goed()` (0361, 0362).
 --
 -- ⚠️ **De race hoort bij QS8-886 (#913).** Een aanvraag die binnenkomt terwijl
 --    het archiveren nog niet gecommit is, ziet deze trigger niet: die vond de
@@ -81,7 +81,7 @@ create trigger groups_afronding_vervalt_bij_archief
 
 comment on function public.afronding_vervalt_bij_archief() is
   'Wie een teamgroep archiveert (zelf of via de organisatie), laat geen afrondaanvraag '
-  'van een lopend teamdoel achter. Geen bericht en geen spoor (QS8-892, 0354).';
+  'van een lopend teamdoel achter. Geen bericht en geen spoor (QS8-892, 0367).';
 
 -- ---------------------------------------------------------------------------
 -- Aanvragen die al in een archief stonden

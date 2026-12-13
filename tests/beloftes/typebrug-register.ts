@@ -20,8 +20,9 @@
  *      3. een ingang waarvan het bestand de bewering niet meer draagt is rood (het register
  *         is verouderd; de ingang hoort weg).
  *
- * `BRUGGEN` is sinds 10-12-2026 weer leeg: de brug van de weekpas achteraf (QS8-827) verviel met de types na de
- * uitrol van 0344–0348 (de brug van QS8-784 verviel eerder, met de types na 0343). Een ingang is
+ * `BRUGGEN` was sinds 10-12-2026 weer leeg: de brug van de weekpas achteraf (QS8-827) verviel met de types na de
+ * uitrol van 0344–0348 (de brug van QS8-784 verviel eerder, met de types na 0343). Sinds QS8-874 draagt hij de brug
+ * van de route naar een adempauze achteraf, die wacht op de uitrol van 0357. Een ingang is
  * `{ pad, sleutel, reden }`, en de sleutel is een naam (functie, tabel of kolom) die de typen nog NIET kennen.
  *
  * Draait mee in `npm test` (`tests/beloftes/geen-verouderde-typebrug.test.ts`), en bewust niet
@@ -65,14 +66,39 @@ export interface Vondst {
 
 export const BRUGGEN: readonly Brug[] = [
   {
+    pad: 'src/modules/goals/weekpas-achteraf.tijdelijk.ts',
+    sleutel: 'open_adempauzeroutes',
+    reden: 'migratie 0357 (QS8-874) staat nog niet op productie; de route naar een adempauze achteraf',
+  },
+  {
+    pad: 'src/modules/buddies/klassementen.tijdelijk.ts',
+    sleutel: 'cursor_at',
+    reden: 'migratie 0358 (QS8-869) staat nog niet op productie; na de uitrol `npm run types:db` en de brug weg',
+  },
+  {
     pad: 'src/modules/organisaties/teamafronding.tijdelijk.ts',
     sleutel: 'teamdoel_afrondstand',
-    reden: 'migratie 0350 (QS8-878) staat nog niet op productie; na de uitrol `npm run types:db` en de brug weg',
+    reden: 'migratie 0359 (QS8-878) staat nog niet op productie; na de uitrol `npm run types:db` en de brug weg',
   },
   {
     pad: 'src/modules/organisaties/teamafronding.tijdelijk.ts',
     sleutel: 'trek_teamdoel_afronding_in',
-    reden: 'migratie 0351 (QS8-884) staat nog niet op productie; de intrekking van een afrondaanvraag',
+    reden: 'migratie 0360 (QS8-884) staat nog niet op productie; de intrekking van een afrondaanvraag',
+  },
+  {
+    pad: 'src/modules/organisaties/teamafronding.tijdelijk.ts',
+    sleutel: 'teamdoelen_wachtend',
+    reden: 'migratie 0365 (QS8-883) staat nog niet op productie; het label "wacht op goedkeuring" in de lijst',
+  },
+  {
+    pad: 'src/modules/organisaties/archiveren.tijdelijk.ts',
+    sleutel: 'archiveer_organisatie',
+    reden: 'migratie 0364 (QS8-880) staat nog niet op productie; een organisatie archiveren',
+  },
+  {
+    pad: 'src/modules/organisaties/archiveren.tijdelijk.ts',
+    sleutel: 'mijn_aandeel_is_los',
+    reden: 'migratie 0364 (QS8-880) staat nog niet op productie; de melding bij een los aandeel',
   },
 ];
 
