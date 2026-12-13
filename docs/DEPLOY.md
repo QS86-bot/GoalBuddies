@@ -101,6 +101,43 @@ Het script weigert door te gaan bij een ontbrekende `SUPABASE_DB_URL`, een
 ontbrekende `pg_dump`, of een dump die verdacht klein is. Een half bestand is
 gevaarlijker dan geen bestand, want daar vertrouw je op.
 
+#### Bewaartermijn: na 30 dagen wissen — QS8-859
+
+**Een dump wordt na 30 dagen gewist.** Dat is een belofte aan de gebruiker, geen
+huishouding: wie zijn account verwijdert, leest *"Een kopie in onze back-up wordt na
+30 dagen gewist"* (`profiel.backup_termijn`). Een dump bevat een verwijderd account
+volledig.
+
+- **Waar ze staan:** in `backups/` van de werkmap waarin `npm run db:dump` draaide,
+  met de naam `goalbuddies-JJJJ-MM-DD-UU-MM.sql` (UTC). De map staat in `.gitignore`.
+  Er is geen andere plek. ⚠️ Kopieer een dump nooit naar een cloudmap, een
+  synchronisatieschijf of een chat: een kopie buiten `backups/` valt buiten deze
+  controle, en dan klopt de belofte niet meer.
+- **Wie wist:** wie de dump maakte. Vandaag is dat Quinten, op de eigen machine.
+- **Wanneer:** bij elke nieuwe dump. `npm run db:dump` meldt na afloop op stderr welke
+  dumps ouder zijn dan 30 dagen (op de tijdstempel in de naam, niet op de
+  bestandsdatum). Hij wist ze **niet** zelf: dit is een procesregel. Wissen:
+
+  ```bash
+  rm backups/goalbuddies-2026-11-01-09-15.sql   # de namen die db:dump noemde
+  ```
+
+  Dumpt er langer dan 30 dagen niemand, kijk dan aan het begin van elke maand.
+- **Controleren dat het gebeurd is:** `ls backups/`. Elke naam moet een datum dragen
+  van minder dan 30 dagen geleden. Is de map leeg of bestaat hij niet, dan is er niets
+  te wissen.
+- ⚠️ **Een terugzet uit een dump** brengt elk account terug dat ná die dump verwijderd
+  is, en maakt dat wisverzoek ongedaan. Er is vandaag geen lijst van verwijderde
+  accounts, en `verwijder_mijn_account()` werkt alleen voor de ingelogde gebruiker
+  zelf. Zet een dump dus nooit terug over een productie met echte gebruikers zonder
+  eerst te besluiten hoe die accounts weer verdwijnen (grens 2 van de
+  *Beslisbevoegdheid*).
+
+Het getal staat op drie plekken: hier, in `BEWAARTERMIJN_DAGEN` in
+`scripts/db-dump.mjs` en in de catalogus (nl en en).
+`tests/beloftes/de-backuptermijn-staat-op-drie-plekken-gelijk.test.ts` wordt rood
+zodra die drie uit elkaar lopen.
+
 ### 2.2 Een migratie toepassen — QS8-122
 
 **Er is één nummering en die staat in de bestandsnaam.** `0072_naam.sql` in de
@@ -954,7 +991,7 @@ lokaal aan en plakt het alleen in het dashboard of de CLI.
 | 3 | `rollover` en `notificaties` deployen, **zonder** `--no-verify-jwt` (`koppelen` niet, zie QS8-790). `verify_jwt = true` komt sinds QS8-831 uit `supabase/config.toml`; zie §"`verify_jwt` staat in `supabase/config.toml`". De `pg_cron`-route stuurt de anon-key mee als JWT en heeft die controle dus ook nodig | `list_edge_functions`: beide een nieuwe versie, `verify_jwt: true`. Een handmatige GitHub-run van `rollover.yml` blijft groen. Tot stap 5 meldt de functie in Sentry `rollover_slot_onbekend`: het slot bestaat dan nog niet. Hij draait gewoon door. |
 | 4 | In de SQL-editor van het dashboard (niet via de MCP, dan blijft het geheim uit elk transcript): `select vault.create_secret('https://wehgocadxehottiiyvsc.supabase.co', 'uurjobs_project_url');` `select vault.create_secret('<anon-key, de legacy JWT>', 'uurjobs_anon_key');` `select vault.create_secret('<geheim uit stap 1>', 'uurjobs_cron_geheim');` | `select name from vault.secrets where name like 'uurjobs_%' order by 1;` geeft 3 rijen. |
 | 5 | Dump, dan 0345 toepassen via de route van §2.2b | `select jobname, schedule from cron.job order by 1;` geeft `uurjob-notificaties \| 30 * * * *` en `uurjob-rollover \| 0 * * * *`. |
-| 6 | **Rechten op `pg_net` meten** (aanname 2 van het beslisdocument): `select has_schema_privilege('authenticated','net','usage'), has_function_privilege('authenticated','net.http_post(text,jsonb,jsonb,jsonb,integer)','execute'), has_table_privilege('authenticated','net.http_request_queue','select');` en hetzelfde voor `anon` | Zes keer `false`. Is één `true`, dan heeft de event-trigger na 0345 opnieuw rechten uitgedeeld. Dat is een bevinding: niet doorgaan, melden. |
+| 6 | **Rechten op `pg_net` meten** (aanname 2 van het beslisdocument): `select has_schema_privilege('authenticated','net','usage'), has_function_privilege('authenticated','net.http_post(text,jsonb,jsonb,jsonb,integer)','execute'), has_table_privilege('authenticated','net.http_request_queue','select');` en hetzelfde voor `anon` | ⚠️ **Zes keer `true`, en dat is bekend (QS8-893).** 📏 Gemeten op 10-12-2026: de grants zijn van `supabase_admin` (ook aan PUBLIC), en de revoke van 0345 draait als `postgres`. Die trekt ze niet in, en zonder `supabase_admin` kan dat ook niet. Besluit van Quinten: niet via Supabase-support, maar bewaken. De grendels zijn `npm run netblootstelling:controle` (`net` staat niet in de exposed schemas of het extra zoekpad) en `npm run netaanroep:controle` (niets buiten `net` dat `net` raakt, direct of via een aanroep, en dat een client bereikt). Draai die eerste hier; hij moet groen zijn. Uitleg in `docs/decisions/2026-12-10-de-grants-op-net-blijven-en-worden-bewaakt.md`. |
 | 7 | Na de eerste :00 en :30, **alleen lezend**: `select job, request_id, aangevraagd_op, status_code, geslaagd, fout from public.uurjob_aanroepen order by aangevraagd_op desc limit 4;` | Per job een rij. `geslaagd = true` zodra het antwoord is overgenomen. Staat hij nog op `null`, dan is het antwoord er nog niet uit `net._http_response` uit gehaald: dat gebeurt bij de volgende aanroep of in stap 10. ⚠️ **Gebruik hier niet `uurjob_hartslag()`.** Die roept `oogst_uurjob_antwoorden()` aan, en die doet een `update` (antwoorden overnemen, en wat na 6 u nog open staat op mislukt zetten) en een `delete` (rijen ouder dan 30 dagen). Dat is onschadelijk, maar het is geen meting. De hartslag zelf leest `uurjobs.yml` in stap 10. |
 | 8 | **De eerste meting van aanname 1:** `select id, status_code, left(content, 120), error_msg from net._http_response order by created desc limit 4;` naast `function_edge_logs` voor dezelfde minuut | Status 200 met `"ok":true`, en in de logs geen `shutdown` vóór het antwoord. Een rollover van ~120 s past ruim in de timeout van 240 s. |
 | 9 | `select status, return_message from cron.job_run_details order by start_time desc limit 4;` | `succeeded`. Een `failed` met "Vault-geheim ontbreekt" betekent dat stap 4 niet klopt. |
@@ -969,8 +1006,53 @@ niet. De functie draait dan zonder slot en meldt `rollover_slot_onbekend` of
 hartslag telt een mislukte run. Er is niets om om te zetten; de functie leest het
 verschil uit de fout.
 
-**Rollback:** de `ROLLBACK-PAD`-kop van 0345. In het kort: `cron.unschedule` voor
-beide jobs, en de drie functies, `uurjob_aanroepen` en `uurjob_slot` laten vallen.
+**Het uurvenster (QS8-846, migratie 0349).** ⚠️ De kop van 0345 (§5b) zegt dat zijn slot de vraag naar dubbel draaien "overbodig" maakt. Dat is achterhaald: dat slot hield alleen gelijktijdige runs tegen, en 0349 dicht het gat van een tweede run in hetzelfde uur. 0345 gaat ongewijzigd uit. Na 0345, en **vóór** de deploy van
+`rollover` en `notificaties` met `sluitVenster()`:
+
+1. `pg_dump` vooraf, zoals bij elke migratie.
+2. 0349 afspelen. Meting: `select job, bezet_tot, venster_lopend, venster_af from public.uurjob_slot;`
+   geeft na de eerste volledige run per job een `venster_af` gelijk aan het UTC-uur van die run.
+3. De twee functies deployen. Meting: geen `…_venster_onbekend` of `…_venster_fout` in Sentry, en een
+   tweede aanroep in hetzelfde uur antwoordt `{"ok":true,"overgeslagen":"loopt_al"}`.
+
+Andersom (eerst de functies) werkt ook: `PGRST202` geeft `zonder_venster` en de run gaat door, maar elke
+volledige run meldt dan `…_venster_onbekend`. Rollback: de `ROLLBACK-PAD`-kop van 0349.
+
+**De herkansing (QS8-847, migratie 0350).** Na 0349; er hoort geen Edge-deploy bij.
+
+1. `pg_dump` vooraf.
+2. 0350 afspelen **in één transactie** (`psql --single-transaction -f …`). De migratie dropt en maakt
+   `uurjob_hartslag()` opnieuw; in autocommit bestaat de RPC daartussen even niet (security-review
+   QS8-847, L3). Daarna `notify pgrst, 'reload schema';`. Meting: `select jobname, schedule, command from cron.job order by jobname;` geeft
+   vier jobs: `uurjob-notificaties` (`30 * * * *`), `uurjob-notificaties-herkansing` (`45 * * * *`),
+   `uurjob-rollover` (`0 * * * *`) en `uurjob-rollover-herkansing` (`15 * * * *`).
+3. Na een uur: `select status, count(*) from cron.job_run_details where command like '%herkans_uurjob%' group by 1;`
+   geeft `succeeded`, en `select count(*) from public.uurjob_aanroepen where herkansing;` blijft 0 zolang
+   de hoofdruns volledig zijn. Een herkansing in een dicht uur schrijft geen rij.
+4. `uurjobs:controle` toont per job `… herkansing(en)` in plaats van `herkansingen onbekend (vóór 0350)`.
+
+Rollback: de `ROLLBACK-PAD`-kop van 0350.
+
+**Rollback van de uurjobs als geheel (QS8-863):** **nieuwste migratie eerst**, elk volgens
+zijn eigen `ROLLBACK-PAD`-kop:
+
+1. 0351 (koppelen, QS8-839, #864), als die er staat, volgens haar kop, en daarna elke
+   latere uurjob-migratie in dezelfde volgorde: nieuwste eerst;
+2. 0350: `cron.unschedule` voor `uurjob-rollover-herkansing` en
+   `uurjob-notificaties-herkansing`, `herkans_uurjob()` laten vallen, `uurjob_hartslag()`
+   terug naar de vorm van 0345, de kolom `herkansing` laten vallen;
+3. 0349: `sluit_uurjob_venster()` laten vallen, `neem_uurjob_slot()` terug naar de vorm
+   van 0345, de kolommen `venster_lopend` en `venster_af` laten vallen;
+4. 0345: `cron.unschedule` voor `uurjob-rollover` en `uurjob-notificaties`, daarna de
+   vier functies (`uurjob_hartslag`, `roep_uurjob_aan`, `oogst_uurjob_antwoorden`,
+   `neem_uurjob_slot`), `uurjob_aanroepen` en `uurjob_slot` laten vallen.
+
+⚠️ **Eerst de planning eraf, dan pas de functies.** Een plpgsql-lichaam legt geen
+afhankelijkheid vast, dus Postgres houdt een `drop function` niet tegen terwijl een
+cron-job hem nog aanroept. Dan staat `cron.job_run_details` elk uur op `failed`.
+Meting na afloop: `select jobname from cron.job where jobname like 'uurjob-%';` geeft
+geen rijen.
+
 De extensies blijven staan. Daarna de drie Vault-geheimen en `CRON_SECRET`
 weghalen. Het reservenet van GitHub draait door, maar haalt dan weer het ritme
 van QS8-835 (~14 per week). Zet de cron in `rollover.yml` en `notificaties.yml`

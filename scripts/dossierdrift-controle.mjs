@@ -126,6 +126,7 @@
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { cellenVanRij } from './review-controle.mjs';
 
@@ -331,10 +332,30 @@ export function waaromOngemeten(migraties, afgekapt) {
  *    nagemeten. Het bestand is hoe dan ook de directe vorm van de vraag — git
  *    schrijft er de afgekapte punten in en verwijdert het zodra er geen meer
  *    zijn — dus die lezen we, en de vlag laten we met rust.
+ *
+ * ⚠️⚠️ **`--git-path shallow` en niet `--git-dir` + `/shallow`** (QS8-864). In
+ *    een `git worktree` wijst `--git-dir` naar `.git/worktrees/<naam>`, en daar
+ *    staat geen `shallow`: dat bestand hoort bij de gedeelde map
+ *    (`--git-common-dir`). 📏 Gemeten met git 2.43 op een worktree van een
+ *    `--depth=1` kloon: `--git-dir` gaf `ondiep/.git/worktrees/boom` zonder
+ *    `shallow`, `--git-path shallow` gaf `ondiep/.git/shallow`, en dat bestaat.
+ *    De controle zag de afgekapte kloon dus niet en wees verzonnen rijen aan.
+ *    `--git-path` laat git zelf beslissen welke map een bestand heeft — dezelfde
+ *    vorm als `fetchHeadPad()` in `scripts/migratiebranches.mjs`.
+ *
+ * ⚠️ Het pad komt relatief terug in een gewone kloon (`.git/shallow`) en
+ *    absoluut in een worktree; daarom `resolve(map, …)`.
+ *
+ * @param {string} [map] De werkboom; standaard de huidige map. Een argument
+ *    zodat de test een echte worktree kan aanbieden (CLAUDE.md, regel 18).
+ * @returns {boolean}
  */
-function kloonIsAfgekapt() {
-  const uit = execFileSync('git', ['rev-parse', '--git-dir'], { encoding: 'utf8' }).trim();
-  return existsSync(`${uit}/shallow`);
+export function kloonIsAfgekapt(map = process.cwd()) {
+  const pad = execFileSync('git', ['rev-parse', '--git-path', 'shallow'], {
+    cwd: map,
+    encoding: 'utf8',
+  }).trim();
+  return existsSync(resolve(map, pad));
 }
 
 /**

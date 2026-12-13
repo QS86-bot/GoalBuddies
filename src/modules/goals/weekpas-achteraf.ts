@@ -1,8 +1,7 @@
 import { t } from '../../shared/i18n';
 
 import { reportError } from '../../lib/observability';
-
-import { achterafDb } from './weekpas-achteraf.tijdelijk';
+import { supabase } from '../../lib/supabase';
 
 /**
  * De weekpas achteraf inzetten — QS8-827 (scherm), migratie 0346 (QS8-756, database).
@@ -56,7 +55,7 @@ export function rpcOntbreekt(fout: { readonly code?: string; readonly message?: 
  *    Elke andere fout gaat naar `reportError`; de ontbrekende functie niet (QS8-853, zie `rpcOntbreekt()`).
  */
 export async function fetchWeekpasVensters(): Promise<WeekpasVensters> {
-  const { data, error } = await achterafDb().rpc('open_weekpasvensters');
+  const { data, error } = await supabase().rpc('open_weekpasvensters');
 
   if (error) {
     if (!rpcOntbreekt(error)) reportError(error, 'weekpas.vensters', { sqlstate: error.code });
@@ -107,7 +106,13 @@ const DEFINITIEF = new Set([
 /** `definitief`: opnieuw proberen helpt niet; het aanbod verdwijnt en de tekst staat er neutraal. */
 export type AchterafUitkomst =
   | { readonly ok: true }
-  | { readonly ok: false; readonly melding: string; readonly definitief: boolean };
+  | {
+      readonly ok: false;
+      readonly melding: string;
+      readonly definitief: boolean;
+      /** Zegt de melding dat een adempauze achteraf nog kan? Dan hoort de knop erbij (naadreview 08-12-2026). */
+      readonly adempauzeKan: boolean;
+    };
 
 /**
  * Zet een weekpas in op een gemiste week binnen het venster.
@@ -117,14 +122,14 @@ export type AchterafUitkomst =
  *    database over die week.
  */
 export async function zetWeekpasAchterafIn(goalId: string, cycleStart: string): Promise<AchterafUitkomst> {
-  const { data, error } = await achterafDb().rpc('zet_weekpas_achteraf_in', {
+  const { data, error } = await supabase().rpc('zet_weekpas_achteraf_in', {
     p_goal_id: goalId,
     p_cycle_start_date: cycleStart,
   });
 
   if (error) {
     reportError(error, 'weekpas.achteraf', { goal_id: goalId, sqlstate: error.code });
-    return { ok: false, melding: t('weekpas.achteraf_mislukt'), definitief: false };
+    return { ok: false, melding: t('weekpas.achteraf_mislukt'), definitief: false, adempauzeKan: false };
   }
 
   const uitkomst = (data ?? {}) as { ok?: boolean; reason?: string };
@@ -135,5 +140,38 @@ export async function zetWeekpasAchterafIn(goalId: string, cycleStart: string): 
     ok: false,
     melding: weekpasAchterafMeldingen()[reden] ?? t('weekpas.achteraf_mislukt'),
     definitief: DEFINITIEF.has(reden),
+    // ⚠️ Alleen `geen_weekpas` zegt "Een adempauze achteraf kan nog wel." Een melding die dat belooft zonder knop
+    //    stuurde de gebruiker naar Doelen om zelf een datum te typen.
+    adempauzeKan: reden === 'geen_weekpas',
   };
+}
+
+/**
+ * Is er op dit doel een weekpas verbruikt voor een week in `[van, tot]` (beide een `cycle_start_date`)? — QS8-848.
+ *
+ * ⚠️ **Alleen om te waarschuwen, nooit om te beslissen.** Een adempauze op een week met een verbruikte pas geeft die
+ *    pas niet terug (`plan_adempauze()`, 0330, kijkt niet naar `week_pass_events`). Het adempauzeformulier zegt dat
+ *    vóórdat je drukt. Wat er gebeurt, beslist de database; dit stuurt alleen een zin.
+ *
+ * ⚠️ **Eigen rijen, via RLS.** `week_pass_events_select` (0122) laat alleen `user_id = auth.uid()` door, en de tabel is
+ *    voor geen client schrijfbaar (0101). Er gaat niets naar een groep.
+ *
+ * ⚠️ **Faalt stil op `false`.** Een storing hier hoort het formulier niet mee te slepen; het verschil is één zin. De
+ *    fout gaat naar `reportError`.
+ */
+export async function weekpasVerbruiktIn(goalId: string, van: string, tot: string): Promise<boolean> {
+  const { data, error } = await supabase()
+    .from('week_pass_events')
+    .select('id')
+    .eq('goal_id', goalId)
+    .eq('event', 'spent')
+    .gte('cycle_start_date', van)
+    .lte('cycle_start_date', tot)
+    .limit(1);
+
+  if (error) {
+    reportError(error, 'weekpas.verbruikt_in', { sqlstate: error.code });
+    return false;
+  }
+  return (data ?? []).length > 0;
 }
