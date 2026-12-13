@@ -18,7 +18,7 @@ import { afrondweergave } from './afrondweergave';
  * De afrondkaart op het teamdoelscherm — QS8-878, na de afdrukken in `docs/afdrukken/qs8-878/`.
  *
  * ⚠️ **Geen persoon, geen punt, geen voortgang van een ander** (domeinregel 7, besluit 11, 21 en 28). De kaart weet
- *    alleen óf er een aanvraag is en óf het de jouwe is (`teamdoel_afrondstand()`, 0349). Na het afronden zegt hij
+ *    alleen óf er een aanvraag is en óf het de jouwe is (`teamdoel_afrondstand()`, 0350). Na het afronden zegt hij
  *    niets over de bonus (V16 = A); die staat alleen in je eigen puntenboek.
  *
  * ⚠️ **Na elke handeling herlaadt het scherm alles**, en de kaart rekent niets lokaal door. Wat er na een weigering
@@ -169,7 +169,7 @@ function Goedkeuren(props: Handeling) {
 }
 
 /**
- * Je eigen aanvraag: wachten op een teamgenoot, of intrekken (QS8-884, 0350).
+ * Je eigen aanvraag: wachten op een teamgenoot, of intrekken (QS8-884, 0351).
  *
  * ⚠️ De intrekknop is `secundair` en staat achter een bevestiging, zoals elke handeling die iets weghaalt. Er gaat
  *    geen bericht naar de groep; daarna toont de kaart weer `aanvragen`.

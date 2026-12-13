@@ -1,7 +1,7 @@
--- 0350_de_aanvrager_trekt_een_teamafronding_in.sql — wie de afronding van een
+-- 0351_de_aanvrager_trekt_een_teamafronding_in.sql — wie de afronding van een
 -- teamdoel aanvroeg, kan die aanvraag intrekken; niemand anders (QS8-884).
 --
--- ⚠️ **Het nummer is voorlopig**, en deze migratie bouwt op 0349 (QS8-878,
+-- ⚠️ **Het nummer is voorlopig**, en deze migratie bouwt op 0350 (QS8-878,
 --    draft-PR #899). Wie als tweede merget, hernummert (QS8-318).
 --
 -- ROLLBACK-PAD (voegt alleen een functie toe; een ingetrokken aanvraag is een
@@ -29,7 +29,7 @@
 --
 -- ⚠️ **Geen spoor, en dat is de bedoeling.** Er komt geen systeembericht, geen
 --    `group_events`-rij en geen tijdstip van intrekken. Een ingetrokken aanvraag
---    is weer de stand van vóór de aanvraag, en `teamdoel_afrondstand()` (0349)
+--    is weer de stand van vóór de aanvraag, en `teamdoel_afrondstand()` (0350)
 --    geeft daarna `gevraagd = false`. Wie het intrekken wilde zien, kon dat alleen
 --    door te pollen, en dat staat als dossierrij QS8-885.
 --
@@ -82,4 +82,4 @@ grant execute on function public.trek_teamdoel_afronding_in(uuid) to authenticat
 
 comment on function public.trek_teamdoel_afronding_in(uuid) is
   'De aanvrager trekt zijn eigen afrondaanvraag in; niemand anders. Geen bericht en '
-  'geen spoor: daarna is het teamdoel weer zonder aanvraag (QS8-884, 0350).';
+  'geen spoor: daarna is het teamdoel weer zonder aanvraag (QS8-884, 0351).';

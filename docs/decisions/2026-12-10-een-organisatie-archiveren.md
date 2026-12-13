@@ -2,7 +2,7 @@
 
 **Status:** besloten en gebouwd. Quinten koos op 10-12-2026 (±13:55 UTC, rechtstreeks
 in meerkeuze, via Orchestrator B) bij V1–V5 telkens het advies (A), en keurde de mock-up
-goed (https://claude.ai/artifact/3F7Cx84fm7L9C2h58ZB2nv). Gebouwd in migratie 0352
+goed (https://claude.ai/artifact/3F7Cx84fm7L9C2h58ZB2nv). Gebouwd in migratie 0353
 (voorlopig nummer). De rest van dit document is ontwerp onder de *Beslisbevoegdheid*.
 
 | # | Vraag | Besluit |
@@ -185,7 +185,7 @@ dus een tweede keer kan niet. De RPC vergrendelt eerst de organisatierij
 
 ## Hoe het gebouwd is (QS8-880, 10-12-2026)
 
-- **`archiveer_organisatie(p_organization_id, p_bevestigd)`** in 0352. Eerst `for update` op de
+- **`archiveer_organisatie(p_organization_id, p_bevestigd)`** in 0353. Eerst `for update` op de
   organisatie, dan de autorisatie (`niet_toegestaan` voor iedereen die niets mag, ook bij een
   verzonnen id of een al gearchiveerde organisatie), dan de bevestiging (`niet_bevestigd`). Per team
   op volgorde van id:
@@ -198,7 +198,7 @@ dus een tweede keer kan niet. De RPC vergrendelt eerst de organisatierij
   `organization_role_events` (nieuw type `organisatie_gearchiveerd`, voor niemand leesbaar).
 - **Een los aandeel** is een aandeel waarvan het teamdoel `archived` is. Twee helpers kennen het
   begrip: `is_aandeel_van_een_ander()` sluit het niet meer uit, en `aandeel_blijft_in_teamgroep()`
-  laat het weer koppelen. Wat bewust niet meegaat, staat in de kop van 0352 en als Laag-rij in
+  laat het weer koppelen. Wat bewust niet meegaat, staat in de kop van 0353 en als Laag-rij in
   `docs/ENGINEER-REVIEW.md`: er komen geen positieve berichten in de buddygroep, er is geen
   buddywachtrij, en weggooien kan niet.
 - **V4 zit in de trigger `archief_blijft_archief()`** en niet in `heropen_groep()`. 📏 Een team kan
@@ -262,7 +262,7 @@ overleeft.
 
 - De mock-up was HTML. De eindafdrukken zijn uit de echte componenten gerenderd, in
   `docs/afdrukken/qs8-880/`.
-- 0352 bouwt op 0349–0351 (QS8-878, QS8-884, QS8-888), die nog niet op `main` staan. De tak is
+- 0353 bouwt op 0350–0352 (QS8-878, QS8-884, QS8-888), die nog niet op `main` staan. De tak is
   daarop gestapeld, en de PR landt na die keten.
 - De functies van 0316–0326 zijn gelezen in de migraties en op de lokale stack met
   `pg_get_functiondef()`, niet op productie.

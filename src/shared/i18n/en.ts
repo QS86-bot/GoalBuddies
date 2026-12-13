@@ -3307,7 +3307,7 @@ export const en: Record<Sleutel, string> = {
     'You already have a share in this team goal.',
   'teamdoel.streefdatum_verstreken':
     'The target date of this team goal has passed, so you can no longer take a share in it.',
-  // QS8-878: completing and approving a team goal (0326, 0349).
+  // QS8-878: completing and approving a team goal (0326, 0350).
   'teamdoel.afronden_kop':
     'Complete',
   'teamdoel.afronden_uitleg':

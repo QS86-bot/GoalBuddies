@@ -12,7 +12,7 @@ import {
 import { laatOrganisatieAanmaken } from './organisatie-toelating';
 
 /**
- * Een organisatie archiveren — QS8-880, migratie 0352 (regel 18: de naad).
+ * Een organisatie archiveren — QS8-880, migratie 0353 (regel 18: de naad).
  *
  * Besluiten van Quinten (10-12-2026, V1–V5 telkens A): de teams gaan mee het archief in (V1); het aandeel blijft van
  * de eigenaar, de koppeling aan het team vervalt en een buddy kan de weken weer goedkeuren (V2); een openstaande
@@ -22,7 +22,7 @@ import { laatOrganisatieAanmaken } from './organisatie-toelating';
  * daarna kijkt de suite met de ogen van een lid, een buddy, een buitenstaander en een beheerder van een andere
  * organisatie.
  *
- * ⚠️ **Met de hand gebroken vóór hij geloofd werd** (📏 10-12-2026, lokale stack, telkens één mutatie in 0352
+ * ⚠️ **Met de hand gebroken vóór hij geloofd werd** (📏 10-12-2026, lokale stack, telkens één mutatie in 0353
  *    opnieuw afgespeeld en daarna het origineel terug; per mutatie werd alleen de genoemde test rood):
  *
  *    1. `is_aandeel_van_een_ander()` zonder de toets op een gearchiveerd teamdoel → alleen V2 (dirk ziet het doel niet).

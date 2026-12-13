@@ -623,7 +623,7 @@ function CodeKnoppen({
  * Een beheerder archiveert de organisatie (besluit 13, V1–V5 van 10-12-2026).
  *
  * ⚠️ **Alleen een beheerder ziet het blok, maar de server beslist.** Een lid met een oud scherm krijgt
- *    `niet_toegestaan` terug (0352).
+ *    `niet_toegestaan` terug (0353).
  *
  * ⚠️ **Na afloop naar het profiel, met de melding als routeparameter.** De organisatie is daarna ook voor de beheerder
  *    onleesbaar (0316), dus dit scherm kan niet blijven staan. De parameter draagt geen naam: een link mag niets laten
