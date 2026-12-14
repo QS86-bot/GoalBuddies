@@ -57,6 +57,24 @@ end $$;
 
 grant anon, authenticated, service_role to authenticator;
 
+/*
+ * ⚠️⚠️ **De time-out van productie, en niet geen** (QS8-862). 📏 Op productie
+ *    heeft `authenticator` `statement_timeout = 8s` (`pg_roles.rolconfig`,
+ *    gemeten door B28 op 07-12-2026), en `service_role` geen eigen waarde. Een
+ *    service_role-RPC via PostgREST houdt dus de 8 s van de verbinding: lokaal
+ *    nagemeten met PostgREST 12.2.12, een functie die
+ *    `current_setting('statement_timeout')` teruggeeft, gaf `"8s"`.
+ *
+ *    Zonder deze regel had de lokale stack géén grens, en dan kon een budget dat
+ *    erboven lag (de eerste vorm van 0352 had 60 s) hier nooit rood worden.
+ *    `tests/rls/matcherbudget-via-postgrest.test.ts` leunt erop.
+ *
+ *    ⚠️ Alleen `statement_timeout`. De `lock_timeout` van productie (ook 8 s)
+ *    staat hier bewust niet: `scripts/lokale-stack.sh` zet 3 s in de
+ *    verbindingsstring, en die wint (QS8-492).
+ */
+alter role authenticator set statement_timeout = '8s';
+
 grant usage on schema public to anon, authenticated, service_role;
 
 -- ---------------------------------------------------------------------------
