@@ -1,3 +1,4 @@
+import { Sectie } from './Sectie';
 import { useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
@@ -8,7 +9,7 @@ import { Button } from './Button';
 import { Card } from './Card';
 import { magSpraak, microfoonSleutel, voegAan, type Veldvorm } from './spraakveld';
 import { Pictogramknop } from './Pictogramknop';
-import { Body, Caption, Subheading } from './Text';
+import { Caption } from './Text';
 import { useSpraak } from './useSpraak';
 import { useSpraakUitlegGezien } from './voorkeuren';
 
@@ -44,17 +45,17 @@ function SpraakUitleg({ opAkkoord, opAnnuleer }: {
 }) {
   return (
     <Card nested>
-      <Subheading>{t('spraak.uitleg_titel')}</Subheading>
-      <Body muted>{t('spraak.uitleg_body')}</Body>
+      <Sectie kop={t('spraak.uitleg_titel')} hulp={t('spraak.uitleg_body')}>
 
-      <View style={styles.knoppen}>
-        <Button variant="secundair" onPress={opAkkoord}>
-          {t('spraak.uitleg_akkoord')}
-        </Button>
-        <Button variant="stil" onPress={opAnnuleer}>
-          {t('spraak.uitleg_annuleren')}
-        </Button>
-      </View>
+        <View style={styles.knoppen}>
+          <Button variant="secundair" onPress={opAkkoord}>
+            {t('spraak.uitleg_akkoord')}
+          </Button>
+          <Button variant="stil" onPress={opAnnuleer}>
+            {t('spraak.uitleg_annuleren')}
+          </Button>
+        </View>
+      </Sectie>
     </Card>
   );
 }

@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { opmaaktaal, t } from '@/shared/i18n';
 import { toonDatum } from '@/shared/time';
-import { AsyncView, Body, Button, Caption, Card, Pictogramknop, Subheading } from '@/shared/ui';
+import { AsyncView, Body, Button, Caption, Card, Pictogramknop, Sectie } from '@/shared/ui';
 
 import { GEEN_DAGEN } from './constanten';
 import { styles } from './stijlen';
@@ -25,17 +25,19 @@ export function Meldingen({ v }: { readonly v: Gegevens }) {
     <>
       {v.coulance && v.afTeSluiten ? (
         <Card nested>
-          <Subheading>{t('vandaag.coulance_titel')}</Subheading>
-          <Body muted>
-            {t('vandaag.coulance_tekst', { datum: toonDatum(v.afTeSluiten.startDate, opmaaktaal()) })}
-          </Body>
+          <Sectie kop={t('vandaag.coulance_titel')}>
+            <Body muted>
+              {t('vandaag.coulance_tekst', { datum: toonDatum(v.afTeSluiten.startDate, opmaaktaal()) })}
+            </Body>
+          </Sectie>
         </Card>
       ) : null}
 
       {v.ingeschoven === undefined || v.ingeschoven.size === 0 ? null : (
         <Card nested>
-          <Subheading>{t('weekplan.ingeschoven_kop')}</Subheading>
-          <Body muted>{t('weekplan.ingeschoven_tekst')}</Body>
+          <Sectie kop={t('weekplan.ingeschoven_kop')}>
+            <Body muted>{t('weekplan.ingeschoven_tekst')}</Body>
+          </Sectie>
         </Card>
       )}
     </>

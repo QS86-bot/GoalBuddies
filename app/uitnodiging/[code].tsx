@@ -37,6 +37,7 @@ import {
   Screen,
   Subheading,
   useAsync,
+  Sectie,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -370,12 +371,13 @@ function AlLidKaart({ groupId }: { readonly groupId: string }) {
   const router = useRouter();
   return (
     <Card>
-      <Subheading>{t('uitnodiging.al_lid_titel')}</Subheading>
-      <Body muted>{t('uitnodiging.al_lid_tekst')}</Body>
-      <AccountBlok />
-      <Button variant="primair" block onPress={() => router.replace(`/groep/${groupId}`)}>
-        {t('uitnodiging.naar_groep')}
-      </Button>
+      <Sectie kop={t('uitnodiging.al_lid_titel')}>
+        <Body muted>{t('uitnodiging.al_lid_tekst')}</Body>
+        <AccountBlok />
+        <Button variant="primair" block onPress={() => router.replace(`/groep/${groupId}`)}>
+          {t('uitnodiging.naar_groep')}
+        </Button>
+      </Sectie>
     </Card>
   );
 }
