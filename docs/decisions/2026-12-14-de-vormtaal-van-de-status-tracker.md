@@ -51,16 +51,14 @@ Quinten heeft die prijs bewust gekozen.
 
 **Wat de raakmaat nu krijgt:** `Button` (alle vijf varianten), `Field` en `Choice`.
 
-**Wat nog op 44 staat, en waarom:**
-
-- **`src/shared/ui/Taakbalk.tsx`** en de test `tests/beloftes/groepentab-en-menu.test.ts` (*"elke menuknop is
-  minstens 44 punten hoog"*). Het menu is van QS8-899, en dat issue loopt nu in een andere sessie. Dit issue laat
-  het bestand daarom met rust. De test is dus níet aangepast: hij toetst het menu, en dat menu is niet veranderd.
-  Dat wordt een vervolgstap zodra QS8-899 geland is.
-- **`MeerKnop.tsx`, `RootVangnet.tsx`, `Schakelaar.tsx` en `Instellingenscherm.tsx`** hebben elk een eigen tikvlak
-  van 44 en zijn geen `Button` of `Field`. Ze vallen buiten de opdracht van dit issue (Card, Button, Field en
-  EmptyState). Ze zouden `raakminimum()` kunnen gebruiken. Dat staat als vervolg in het verslag aan de
-  orchestrator.
+**Wat eerst nog op 44 stond, en nu niet meer (QS8-909):** `Taakbalk.tsx`, `MeerKnop.tsx`, `RootVangnet.tsx`,
+`Schakelaar.tsx` en `Instellingenscherm.tsx` hadden elk een eigen tikvlak van 44. ⚠️ **QS8-705 is voor het menu
+vervangen: besluit van Quinten, 14-12-2026** (rechtstreeks via MC bij Orchestrator B). Ook het menu volgt nu
+`raakminimum()`: 32 op een aanraakscherm, geen minimum met een muis. De test die 44 eiste
+(`tests/beloftes/groepentab-en-menu.test.ts`, en `menu-stijl.test.ts`) eist nu dat de hoogte uit `raakminimum()`
+komt, en `tests/beloftes/geen-eigen-44.test.ts` maakt een nieuwe `minHeight|minWidth|width|height: 44` in `src/` of
+`app/` rood. Eén 44 blijft met opzet staan: `AANRAAK_MIN` van de afvinkcirkel (`afvinkcirkel-vorm.ts`), dat onder de
+regelcomponent van QS8-898 valt.
 
 Er was geen test of controle die 44 eiste voor `Button` of `Field`. Voor die twee hoefde er dus niets aangepast te
 worden. Wel aangepast: de stijlmeting in `tests/browser/spatiebalk.test.ts` (`STIJL_VOOR`). Die legde `Choice` vast op

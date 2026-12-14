@@ -16,7 +16,7 @@ import { MENUGROEPEN } from '../../src/shared/ui/tabbladen';
  *
  * IJKING — met de hand, 14-12-2026:
  *   a  `borderLeftColor: actief ? c.accent : …` -> `c.border` -> rood: 'actieve rand'
- *   b  `minHeight: 44` uit `tab` -> rood: 'tikvlak'
+ *   b  `minHeight: raakminimum(...)` bij `styles.tab` naar `minHeight: 44` -> rood: 'tikvlak'
  *   c  `<Groepskop>` uit `MenuGroep` halen -> rood: 'kop per groep'
  *   d  `textTransform: 'uppercase'` uit `menukop` -> rood: 'groepskop'
  */
@@ -30,8 +30,8 @@ describe('menustijl', () => {
     expect(taakbalk).toMatch(/borderLeftWidth:\s*2/);
   });
 
-  it('tikvlak: een tab is minstens 44 punten', () => {
-    expect(taakbalk).toMatch(/tab:\s*\{[^}]*minHeight:\s*44/);
+  it('tikvlak: een tab haalt zijn hoogte uit raakminimum() (QS8-909, was 44)', () => {
+    expect(taakbalk).toMatch(/styles\.tab,\s*\{\s*minHeight:\s*raakminimum\(/);
   });
 
   it('geen kleurliteraal in het menu', () => {
