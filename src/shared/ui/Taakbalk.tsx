@@ -341,14 +341,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'flex-start',
     paddingVertical: afstand.s,
-    paddingLeft: afstand.m,
+    // Links en rechts uit de tokens, zonder een eigen linkermarge (QS8-910): eerst beide kanten, dan rechts apart.
+    paddingHorizontal: afstand.m,
     paddingRight: space.sectie.paddingHorizontal,
     borderLeftWidth: 2,
   },
   groepskop: { marginTop: afstand.s, marginBottom: afstand.xs, paddingHorizontal: space.sectie.paddingHorizontal },
-  inhoud: { flexDirection: 'row', alignItems: 'center' },
+  inhoud: { flexDirection: 'row', alignItems: 'center', columnGap: afstand.s },
   label: { fontSize: 15 },
-  stip: { width: 8, height: 8, borderRadius: radius.pill, marginLeft: afstand.s },
+  stip: { width: 8, height: 8, borderRadius: radius.pill },
   // De ingeklapte kop: label links, chevron rechts, dezelfde maat als een knop.
   kop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   chevron: {

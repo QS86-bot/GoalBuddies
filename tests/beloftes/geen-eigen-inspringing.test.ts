@@ -15,6 +15,8 @@
  *   E  de rij van `Taakbalk.tsx` uit het register → dezelfde toets rood; de waarde in het register veranderen →
  *      'heeft elke geregistreerde plek ook echt' rood
  *   H  een tweede `<Card hoofd>` in `app/doel/[id].tsx` → 'ten hoogste één hoofdpaneel per scherm' rood
+ *   I  `<Sectie kop={t('beloning.kop')} />` met `<Body muted>{t('beloning.uitleg')}</Body>` eronder terug in
+ *      `app/doel/[id].tsx` → 'geen uitleg onder een sectiekop buiten de sectie' rood
  *   F  `<Subheading>{t('weekplan.kop')}</Subheading>` terug in `Weekplanblok.tsx` → 'geen sectiekop als Subheading' rood
  */
 import { readFileSync, readdirSync } from 'node:fs';
@@ -33,10 +35,6 @@ const TOEPASSERS = ['src/shared/ui/Regel.tsx', 'src/shared/ui/Sectie.tsx'];
 
 /** De bewuste uitzonderingen, mét reden en met de letterlijke waarde. */
 const TOEGESTAAN: Readonly<Record<string, readonly string[]>> = {
-  // Het menu. QS8-899 heeft het omgebouwd (de inspringing van een menuregel en de stip erachter); QS8-898 raakt
-  // `Taakbalk.tsx` niet aan. Wordt een `Regel` of verdwijnt uit het register zodra het menu zijn eigen
-  // inspringing uit de tokens haalt.
-  'src/shared/ui/Taakbalk.tsx': ['paddingLeft: afstand.m', 'marginLeft: afstand.s'],
   // Een accentstreep links van een melding: dat is een rand met ruimte, geen inspringing van tekst in een lijst.
   'src/shared/ui/Weekpas.tsx': ['paddingLeft: 10'],
   'src/shared/ui/WeekpasAchteraf.tsx': ['paddingLeft: 10'],
@@ -59,6 +57,24 @@ export function aantalHoofdpanelen(bron: string): number {
   return [...zonderCommentaar(bron).matchAll(/<Card\b[^>]*\bhoofd\b/g)].length;
 }
 
+/**
+ * De bevestigteksten van een commitment, straf of deadline blijven `Body` onder de kop (review QS8-910): `Sectie.hulp`
+ * toont `Caption`, kleiner en grijzer, en wat de gebruiker moet lezen voor hij bevestigt (domeinregel 5) mag niet dempen.
+ * Een uitzondering, mét reden; wil Quinten ze toch ingesprongen, dan vraagt dat een `Body`-variant van `hulp`.
+ */
+const BEVESTIGTEKSTEN = ['deadline.verzoek_uitleg', 'straf.team.haal_niet', 'straf.bevestig_uitleg', 'stuurloos.afwikkelen_uitleg'];
+
+/** Een uitleg (`…uitleg…`-sleutel) die los onder een kop staat in plaats van in `hulp`: hij springt dan niet mee (QS8-910). */
+export function uitlegNaSectie(bron: string): readonly string[] {
+  return [
+    ...zonderCommentaar(bron).matchAll(
+      /<Sectie\b[^>]*\/>\s*<(?:Body|Caption)[^>]*>\s*\{[^}]*t\(\s*'[^']*uitleg[^']*'/g,
+    ),
+  ]
+    .map((m) => m[0])
+    .filter((m) => !BEVESTIGTEKSTEN.some((k) => m.includes(k)));
+}
+
 function bronBestanden(map: string): string[] {
   return readdirSync(join(WORTEL, map), { recursive: true, withFileTypes: true })
     .filter((e) => e.isFile() && /\.tsx?$/.test(e.name) && !/\.test\.tsx?$/.test(e.name))
@@ -66,7 +82,13 @@ function bronBestanden(map: string): string[] {
 }
 
 /** Schermen waar de kop-vervanging af is; groeit per vervolgissue (ratel). */
-const KOPSCHERMEN = ['app/doel/[id].tsx', 'app/meldingen.tsx', 'src/shared/ui/Weekplanblok.tsx'];
+const KOPSCHERMEN = [
+  'app/doel/[id].tsx',
+  'app/groep/[id].tsx',
+  'app/teamdoel/[id].tsx',
+  'app/meldingen.tsx',
+  'src/shared/ui/Weekplanblok.tsx',
+];
 
 describe('eigenInspringingen', () => {
   it('vindt een getal, een token en een ternary', () => {
@@ -132,6 +154,19 @@ describe('heel app/ en src/ buiten het thema', () => {
 describe('geen sectiekop als Subheading', () => {
   it.each(KOPSCHERMEN)('%s', (f) => {
     expect(koppenAlsSubheading(readFileSync(join(WORTEL, f), 'utf8'))).toEqual([]);
+  });
+});
+
+describe('geen uitleg onder een sectiekop buiten de sectie', () => {
+  it('vindt een losse uitleg, en laat hulp en een inhoudsregel met rust', () => {
+    expect(uitlegNaSectie("<Sectie kop={k} />\n<Body muted>{t('beloning.uitleg')}</Body>")).toHaveLength(1);
+    expect(uitlegNaSectie("<Sectie kop={k} />\n<Caption>{t('a.uitleg_groep')}</Caption>")).toHaveLength(1);
+    expect(uitlegNaSectie("<Sectie kop={k} hulp={t('beloning.uitleg')} />")).toEqual([]);
+    expect(uitlegNaSectie('<Sectie kop={k} />\n<Body>{bestaand.body}</Body>')).toEqual([]);
+  });
+
+  it.each(KOPSCHERMEN)('%s', (f) => {
+    expect(uitlegNaSectie(readFileSync(join(WORTEL, f), 'utf8'))).toEqual([]);
   });
 });
 

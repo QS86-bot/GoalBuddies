@@ -607,9 +607,7 @@ function DeadlineVerzetten({
     return (
       <Card nested>
         <Sectie kop={t('deadline.verzoek_loopt')} />
-        <Body>
-          {t('deadline.verzoek_uitleg', { oud: verzoek.old_date, nieuw: verzoek.new_date })}
-        </Body>
+<Body>{t('deadline.verzoek_uitleg', { oud: verzoek.old_date, nieuw: verzoek.new_date })}</Body>
         <Card nested>
           <Body muted>&ldquo;{verzoek.reason}&rdquo;</Body>
         </Card>
@@ -820,8 +818,7 @@ function Beloning({
 
   return (
     <Card>
-      <Sectie kop={t('beloning.kop')} />
-      <Body muted>{t('beloning.uitleg')}</Body>
+      <Sectie kop={t('beloning.kop')} hulp={t('beloning.uitleg')} />
       {/*
         ⚠️ QS8-85: dit moet er letterlijk staan. Iemand die een bedrag invult,
            hoort niet te hoeven raden of de app zijn rekening gaat plunderen.
@@ -900,8 +897,7 @@ function GedeeldMet({
 
   return (
     <Card>
-      <Sectie kop={t('deling.kop')} />
-      <Body muted>{t('deling.uitleg')}</Body>
+      <Sectie kop={t('deling.kop')} hulp={t('deling.uitleg')} />
 
       {gekoppeld.length === 0 ? (
         <Body muted>{t('deling.nergens')}</Body>
@@ -1025,7 +1021,7 @@ function StuurlozeStrafBevestiging({
   return (
     <Card nested>
       <Sectie kop={t('stuurloos.zeker')} />
-      <Body>{t('stuurloos.afwikkelen_uitleg')}</Body>
+<Body>{t('stuurloos.afwikkelen_uitleg')}</Body>
       {fout === null ? null : <Caption danger>{fout}</Caption>}
       <View style={styles.knoppen}>
         <Button variant="primair" busy={bezig} onPress={onBevestig}>
@@ -1066,8 +1062,7 @@ function StuurlozeStrafKeuze({
 }) {
   return (
     <Card nested>
-      <Sectie kop={t(reden === 'groep_verlaten' ? 'stuurloos.kop_groep' : 'stuurloos.kop')} />
-      <Body muted>{t(reden === 'groep_verlaten' ? 'stuurloos.uitleg_groep' : 'stuurloos.uitleg')}</Body>
+      <Sectie kop={t(reden === 'groep_verlaten' ? 'stuurloos.kop_groep' : 'stuurloos.kop')} hulp={t(reden === 'groep_verlaten' ? 'stuurloos.uitleg_groep' : 'stuurloos.uitleg')} />
       {mensen.length > 0 ? (
         <>
           <Choice
@@ -1198,7 +1193,7 @@ function TeamStrafBevestiging({
   return (
     <Card>
       <Sectie kop={t('straf.team.kop')} />
-      <Body>{teamGroep ? t('straf.team.haal_niet_groep', { groep: naam }) : t('straf.team.haal_niet_persoon', { naam })}</Body>
+<Body>{teamGroep ? t('straf.team.haal_niet_groep', { groep: naam }) : t('straf.team.haal_niet_persoon', { naam })}</Body>
       <Body muted>{t('straf.team.gevolg', { tekst: schoneEneRegel(tekst) })}</Body>
       <Caption>{teamGroep ? t('straf.team.wie_groep', { groep: naam }) : t('straf.team.wie_persoon', { naam })}</Caption>
       <Caption>{t('straf.team.wanneer', { wie })}</Caption>
@@ -1365,8 +1360,7 @@ function Straf({
   if (streefdatumVoorbij) {
     return (
       <Card nested>
-        <Sectie kop={t('straf.kop')} />
-        <Body muted>{t('straf.datum_voorbij')}</Body>
+        <Sectie kop={t('straf.kop')} hulp={t('straf.datum_voorbij')} />
       </Card>
     );
   }
@@ -1376,8 +1370,7 @@ function Straf({
   if (groepen.length === 0 && mensen.length === 0) {
     return (
       <Card nested>
-        <Sectie kop={t('straf.kop')} />
-        <Body muted>{t('straf.geen_groep')}</Body>
+        <Sectie kop={t('straf.kop')} hulp={t('straf.geen_groep')} />
         <Button onPress={() => router.push('/(tabs)/groep')}>{t('straf.naar_groepen')}</Button>
       </Card>
     );
@@ -1420,11 +1413,7 @@ function Straf({
     return (
       <Card>
         <Sectie kop={t('straf.zeker')} />
-        <Body>
-          {t('straf.bevestig_uitleg', {
-            groep: getuige ?? t('straf.jouw_groep'),
-          })}
-        </Body>
+<Body>{t('straf.bevestig_uitleg', { groep: getuige ?? t('straf.jouw_groep'), })}</Body>
         {/* ⚠️ **De geschoonde tekst en niet de rauwe state** — gevonden in de
             security-review op QS8-507. `zetStraf()` haalt hem door
             `commitmentSchema`, dat sinds 0284 strijkt; zou dit scherm de rauwe
@@ -1455,8 +1444,7 @@ function Straf({
 
   return (
     <Card>
-      <Sectie kop={t('straf.kop')} />
-      <Body muted>{t('straf.uitleg')}</Body>
+      <Sectie kop={t('straf.kop')} hulp={t('straf.uitleg')} />
       <Caption>{t('straf.geen_geld')}</Caption>
 
       <Field
@@ -1546,8 +1534,7 @@ function Afronden({
   if (doel.status === 'completed') {
     return (
       <Card>
-        <Sectie kop={t('afronden.afgerond')} />
-        <Body muted>{t('afronden.afgerond_uitleg')}</Body>
+        <Sectie kop={t('afronden.afgerond')} hulp={t('afronden.afgerond_uitleg')} />
       </Card>
     );
   }
@@ -1590,18 +1577,14 @@ function Afronden({
   if (open > 0) {
     return (
       <Card nested>
-        <Sectie kop={t('afronden.kop')} />
-        <Body muted>
-          {open === 1 ? t('afronden.een_open') : t('afronden.meer_open', { aantal: open })}
-        </Body>
+        <Sectie kop={t('afronden.kop')} hulp={open === 1 ? t('afronden.een_open') : t('afronden.meer_open', { aantal: open })} />
       </Card>
     );
   }
 
   return (
     <Card>
-      <Sectie kop={t('afronden.kop')} />
-      <Body muted>{t('afronden.alles_af')}</Body>
+      <Sectie kop={t('afronden.kop')} hulp={t('afronden.alles_af')} />
       {fout === null ? null : <Caption danger>{fout}</Caption>}
       <Button
         onPress={() => setVraagt(true)}
@@ -1651,8 +1634,7 @@ function Archiveren({
 
   return (
     <Card nested>
-      <Sectie kop={gearchiveerd ? t('archief.terughalen_kop') : t('archief.kop')} />
-      <Body muted>{gearchiveerd ? t('archief.terughalen_uitleg') : t('archief.uitleg')}</Body>
+      <Sectie kop={gearchiveerd ? t('archief.terughalen_kop') : t('archief.kop')} hulp={gearchiveerd ? t('archief.terughalen_uitleg') : t('archief.uitleg')} />
       {fout === null ? null : <Caption danger>{fout}</Caption>}
       <Button busy={bezig} onPress={() => void schakel()}>
         {gearchiveerd ? t('archief.terughalen') : t('archief.archiveren')}
@@ -1809,8 +1791,7 @@ function HulpVragen({
   if (verstuurd) {
     return (
       <Card nested>
-        <Sectie kop={t('hulpvraag.verstuurd_kop')} />
-        <Body muted>{t('hulpvraag.verstuurd_uitleg')}</Body>
+        <Sectie kop={t('hulpvraag.verstuurd_kop')} hulp={t('hulpvraag.verstuurd_uitleg')} />
       </Card>
     );
   }
@@ -1835,8 +1816,7 @@ function HulpVragen({
   if (!open) {
     return (
       <Card nested>
-        <Sectie kop={t('hulpvraag.kop')} />
-        <Body muted>{t('hulpvraag.uitleg')}</Body>
+        <Sectie kop={t('hulpvraag.kop')} hulp={t('hulpvraag.uitleg')} />
 
         <View style={styles.knoppen}>
           <Button
@@ -3153,8 +3133,7 @@ function Adempauzes({
 
   return (
     <Card nested>
-      <Sectie kop={t('adempauze.kop')} />
-      <Body muted>{t('adempauze.uitleg')}</Body>
+      <Sectie kop={t('adempauze.kop')} hulp={t('adempauze.uitleg')} />
 
       {/*
         ⚠️ Alleen zeggen dat de groep het ziet als er ook echt een groep is. Bij
