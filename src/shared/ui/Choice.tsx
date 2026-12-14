@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
   blok: { gap: 5 },
   rij: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   knop: {
-    borderRadius: radius.base,
+    borderRadius: radius.sm,
     paddingVertical: space.veld.paddingVertical + 2,
     paddingHorizontal: space.veld.paddingHorizontal + 2,
     minHeight: 40,

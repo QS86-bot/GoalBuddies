@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { t } from '../i18n';
-import { radius, space, useTheme } from '../theme';
+import { space, useTheme, vorm } from '../theme';
 
 import { focusRing } from './a11y';
 import { keuzeEigenschappen } from './keuze-aria';
 import { Microfoon } from './Microfoon';
-import { Caption, Subheading } from './Text';
+import { heeftGrofteWijzer, raakminimum } from './raakmaat';
+import { Caption, Veldlabel } from './Text';
 import { invoerProps, knopSleutel } from './wachtwoordveld';
 
 /**
@@ -52,10 +53,11 @@ export function Field({ label, hint, error, wachtwoord = false, ...rest }: Props
   // ⚠️ Begint altijd verborgen. Tonen is een handeling, geen stand die je erft.
   const [zichtbaar, setZichtbaar] = useState(false);
   const c = theme.colors;
+  const minimum = raakminimum(Platform.OS, heeftGrofteWijzer());
 
   return (
     <View style={styles.blok}>
-      <Subheading>{label}</Subheading>
+      <Veldlabel>{label}</Veldlabel>
       {hint === undefined ? null : <Caption>{hint}</Caption>}
 
       <TextInput
@@ -66,6 +68,7 @@ export function Field({ label, hint, error, wachtwoord = false, ...rest }: Props
         {...(error === undefined ? {} : { accessibilityHint: error })}
         style={[
           styles.veld,
+          minimum === undefined ? null : { minHeight: minimum },
           {
             backgroundColor: c.panelDark,
             borderColor: error === undefined ? c.border : c.red,
@@ -114,12 +117,14 @@ const styles = StyleSheet.create({
   // Rechts uitgelijnd onder het veld: dicht bij wat hij bedient, en hij duwt
   // de foutmelding niet opzij.
   spiek: { alignSelf: 'flex-end', paddingVertical: 2 },
+  // Exact het veld van de tracker (QS8-897, `index.css:1681-1700`): 14px, regelhoogte 1,3, padding 6/10, hoek 3.
+  // Bij focus wordt de rand accentkleurig (`focusRing`). Geen 44 meer; op een aanraakscherm 32 (`raakmaat.ts`).
   veld: {
     borderWidth: 1,
-    borderRadius: radius.base,
-    paddingVertical: space.veld.paddingVertical + 4,
+    borderRadius: vorm.veld,
+    paddingVertical: space.veld.paddingVertical,
     paddingHorizontal: space.veld.paddingHorizontal,
-    fontSize: 15,
-    minHeight: 44,
+    fontSize: 14,
+    lineHeight: 18,
   },
 });

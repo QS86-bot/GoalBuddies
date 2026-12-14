@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderWidth: 1,
-    borderRadius: radius.base,
+    borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },

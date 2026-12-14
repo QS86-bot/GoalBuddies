@@ -151,7 +151,7 @@ function Tijdstippen({ stand }: { readonly stand: readonly Dagdeelstand[] }) {
 const styles = StyleSheet.create({
   raster: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   cel: { width: 22, height: 22, alignItems: 'center', justifyContent: 'center' },
-  gevuld: { width: 20, height: 20, borderRadius: 5 },
+  gevuld: { width: 20, height: 20, borderRadius: radius.sm },
   open: { width: 10, height: 10, borderRadius: radius.pill },
   legenda: { gap: 2 },
   tijdstippen: { gap: space.blokGap - 4 },

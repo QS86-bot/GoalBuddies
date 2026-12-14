@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
   wacht: { opacity: 0.5 },
   teller: {
     flex: 1,
-    borderRadius: radius.md,
+    borderRadius: radius.base,
     borderWidth: 1,
     padding: 12,
     gap: 2,

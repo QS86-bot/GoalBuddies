@@ -17,9 +17,9 @@ import {
   Button,
   Caption,
   Card,
-  Eyebrow,
   Paginakop,
   Screen,
+  Sectiekop,
   Subheading,
   TeBeoordelenKaart,
   useAsync,
@@ -121,7 +121,7 @@ function Sectie({ sectie }: { readonly sectie: Groepsectie }) {
         : t('groepen.sectie_werk_naam', { naam: sectie.organisatienaam });
   return (
     <View style={styles.lijst}>
-      <Eyebrow accessibilityRole="header">{kop}</Eyebrow>
+      <Sectiekop>{kop}</Sectiekop>
       <Kaarten groepen={sectie.groepen} />
     </View>
   );
