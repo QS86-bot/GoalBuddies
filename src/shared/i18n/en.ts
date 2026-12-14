@@ -299,7 +299,7 @@ export const en: Record<Sleutel, string> = {
 
   'chat.van_jou': 'You: {tekst}',
   'chat.van_ander': '{naam}: {tekst}',
-  'chat.weghalen': 'Remove',
+  'chat.weghalen_label': 'Remove message: {tekst}',
 
   'delen.gekopieerd': 'Copied. Paste it into your chat',
   'delen.mislukt': 'Sharing does not work here. Select the link above',
@@ -2705,7 +2705,6 @@ export const en: Record<Sleutel, string> = {
   'profiel_ander.ingang_zelf': 'View your profile',
   'groepdetail.naar_leden': 'All members',
 
-  'melden.titel': 'Report',
   'melden.persoon_knop': 'Report this person',
   'melden.bericht_knop': 'Report this message',
   'melden.reden_label': 'What is going on?',

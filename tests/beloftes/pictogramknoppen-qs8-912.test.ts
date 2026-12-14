@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { zonderCommentaar } from '../../scripts/zonder-commentaar.mjs';
+import { kapAf, telTekens } from '../../src/shared/tekst';
 import { en } from '../../src/shared/i18n/en';
 import { nl } from '../../src/shared/i18n/nl';
 
@@ -59,6 +60,21 @@ export const RIJEN: readonly Rij[] = [
   { gebied: 'To-do', bestand: 'app/(tabs)/lijst.tsx', bevat: "t('lijst.omlaag_label'", glyph: 'arrow-down' },
   { gebied: 'To-do', bestand: 'app/(tabs)/lijst.tsx', bevat: "t('lijst.hernoemen_label'", glyph: 'pencil-outline' },
   { gebied: 'To-do', bestand: 'app/(tabs)/lijst.tsx', bevat: "t('lijst.verwijderen_label'", glyph: 'trash-can-outline' },
+  { gebied: 'Chat', bestand: 'app/groep/chat/[id].tsx', bevat: "t('chat.versturen')", glyph: 'send' },
+  { gebied: 'Chat', bestand: 'app/groep/chat/[id].tsx', bevat: "t('chatfoto.knop')", glyph: 'image-plus' },
+  { gebied: 'Chat', bestand: 'app/groep/chat/[id].tsx', bevat: "t('chatdoc.knop')", glyph: 'paperclip' },
+  { gebied: 'Chat', bestand: 'app/groep/chat/[id].tsx', bevat: "t('chatfoto.weghalen')", glyph: 'close' },
+  { gebied: 'Chat', bestand: 'app/groep/chat/[id].tsx', bevat: "t('chatdoc.weghalen')", glyph: 'close' },
+  { gebied: 'Chat', bestand: 'src/shared/ui/ChatRegel.tsx', bevat: "t('chat.weghalen_label'", glyph: 'trash-can-outline' },
+  { gebied: 'Chat', bestand: 'src/shared/ui/ChatRegel.tsx', bevat: "t('melden.bericht_knop')", glyph: 'flag-outline' },
+  { gebied: 'Groep', bestand: 'app/groep/[id].tsx', bevat: "t('groepdetail.naar_chat')", glyph: 'chat-outline' },
+  { gebied: 'Groep', bestand: 'app/groep/[id].tsx', bevat: "t('groepdetail.naar_leden')", glyph: 'account-multiple-outline' },
+  { gebied: 'Groep', bestand: 'app/groep/[id].tsx', bevat: "t('groepdetail.beheren')", glyph: 'cog-outline' },
+  { gebied: 'Groep', bestand: 'app/groep/[id].tsx', bevat: "t('groepdetail.opnieuw')", glyph: 'refresh' },
+  { gebied: 'Groep', bestand: 'app/groep/[id].tsx', bevat: "t('klassement.opnieuw')", glyph: 'refresh' },
+  { gebied: 'Groep', bestand: 'app/groep/[id].tsx', bevat: "t('groepshelden.opnieuw')", glyph: 'refresh' },
+  { gebied: 'Groep', bestand: 'app/groep/[id].tsx', bevat: "t('laden.opnieuw')", glyph: 'refresh' },
+  { gebied: 'Groep', bestand: 'src/shared/ui/Groepskaart.tsx', bevat: "t('klassement.opnieuw')", glyph: 'refresh' },
 ];
 
 // Gelezen zonder commentaar: een uitgecommentarieerde aanroep telt niet als aanroep (QS8-568).
@@ -124,6 +140,43 @@ describe('De uitlijning van de veldknoppen (QS8-912)', () => {
     const mic = lees('src/shared/ui/Microfoon.tsx');
     expect(mic).toContain("gekozen={Platform.OS === 'web' ? spraak.luistert : undefined}");
     expect(mic).toContain('bezig={spraak.luistert}');
+  });
+});
+
+describe('De chatknoppen (QS8-912)', () => {
+  it('het weghaal-label (ook de tooltip) kapt een lang bericht af, met de tekenhelper en niet met slice', () => {
+    const rij = blokken(lees('src/shared/ui/ChatRegel.tsx')).find((b) => b.includes('chat.weghalen_label'))!;
+    expect(rij).toContain('kapAf(bubbeltekst(body, bijlage), WEGHAAL_LABEL_MAX)');
+    expect(lees('src/shared/ui/ChatRegel.tsx')).toContain('const WEGHAAL_LABEL_MAX = 40');
+    expect(kapAf('a'.repeat(4000), 40).length).toBeLessThanOrEqual(40);
+    expect(telTekens(kapAf('😀'.repeat(100), 40))).toBeLessThanOrEqual(40);
+  });
+
+  it('beide bijlageknoppen gaan dicht zolang er één bezig is', () => {
+    const chat = lees('app/groep/chat/[id].tsx');
+    for (const sleutel of ['chatfoto.knop', 'chatdoc.knop']) {
+      expect(blokken(chat).find((b) => b.includes(sleutel)), sleutel).toContain('disabled={keuze.bezig !== null}');
+    }
+  });
+
+  it('weghalen noemt het bericht in zijn label, in beide talen, en is de prullenbak in de gevaarvariant', () => {
+    expect((nl as Record<string, string>)['chat.weghalen_label']).toContain('{tekst}');
+    expect((en as Record<string, string>)['chat.weghalen_label']).toContain('{tekst}');
+    const rij = blokken(lees('src/shared/ui/ChatRegel.tsx')).find((b) => b.includes('chat.weghalen_label'))!;
+    expect(rij).toContain('variant="gevaar"');
+    expect(rij).toMatch(/tekst: kapAf\(bubbeltekst\(/);
+  });
+
+  it('een bijlage weghalen is close (uit het voorbeeld) en nooit de prullenbak', () => {
+    const chat = lees('app/groep/chat/[id].tsx');
+    const rij = blokken(chat).find((b) => b.includes('chatfoto.weghalen'))!;
+    expect(rij).toContain('glyph="close"');
+    expect(chat).not.toContain('trash-can-outline');
+  });
+
+  it('versturen en bijlage kiezen tonen een laadstand die niemand dubbel laat tikken', () => {
+    const chat = lees('app/groep/chat/[id].tsx');
+    expect(blokken(chat).find((b) => b.includes('chat.versturen'))).toContain('laden={bezig}');
   });
 });
 

@@ -469,7 +469,7 @@ export const nl = {
   // ---------------------------------------------------------------------------
   'chat.van_jou': 'Jij: {tekst}',
   'chat.van_ander': '{naam}: {tekst}',
-  'chat.weghalen': 'Weghalen',
+  'chat.weghalen_label': 'Bericht weghalen: {tekst}',
 
   // ⚠️ Geen van beide is een foutmelding met een uitroepteken. Delen dat niet
   //    lukt is een eigenschap van de browser en niet iets dat de gebruiker fout
@@ -3317,7 +3317,6 @@ export const nl = {
   'profiel_ander.ingang_zelf': 'Bekijk je profiel',
   'groepdetail.naar_leden': 'Alle leden',
 
-  'melden.titel': 'Melden',
   'melden.persoon_knop': 'Deze persoon melden',
   'melden.bericht_knop': 'Dit bericht melden',
   'melden.reden_label': 'Wat is er aan de hand?',

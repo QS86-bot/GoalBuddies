@@ -25,3 +25,23 @@ Een echte web-export met `EXPO_PUBLIC_SUPABASE_URL` op een nepadres, lokaal gese
 - De bevestiging bij het verwijderen van een mijlpaal.
 - De datumkiezer, het wachtwoordveld en de meldingenbel zijn niet op deze afdrukken; ze zijn getoetst in `tests/beloftes/pictogramknoppen-qs8-912.test.ts`.
 - Bij 390 px breekt de rij met vijf knoppen van een mijlpaal naar een tweede regel (de prullenbak komt dan alleen te staan). Dat is zo gebleven; ik heb het niet aangepast zonder dat het gevraagd is.
+
+---
+
+# Deel 2 (Chat en Groep)
+
+Zelfde opzet en harnas als hierboven, zelfde tak-afspraak: `quintenstrijdonk/qs8-912-knoppen-deel-2-chat-groep`.
+
+| bestand | scherm |
+|---|---|
+| `chat-B-<modus>-<breedte>.png` | Groepschat (`/groep/chat/<id>`) met drie berichten, waarvan één eigen |
+| `groep-B-<modus>-<breedte>.png` | Groepsdetail (`/groep/<id>`) als beheerder |
+| `groep-fout-B-<modus>-<breedte>.png` | Groepsdetail met mislukte klassement- en heldenlading: de ververssymbolen |
+
+Wat er te zien is:
+
+- **Chat:** onder een bericht van een ander een vlag (melden), onder een eigen bericht een rode prullenbak (weghalen, het label noemt het bericht). Onder het invoerveld de microfoon rechts, dan foto toevoegen (`image-plus`) en document (`paperclip`) naast elkaar, en versturen (`send`). Versturen is uit zolang er niets staat en toont een spinner tijdens het versturen.
+- **Groep:** "Alle leden", "Groepschat" en "Groep beheren" als symbool met tekst. "De weekafsluiting" en de rest blijven tekst.
+- **Foutstaat:** een enkel ververssymbool onder de foutmelding.
+
+Wat niet te zien is: de gekozen-bijlagestand (kruisje, `close`), omdat het harnas geen bestandskiezer aanstuurt; de bijlageknoppen in hun laadstand; de spinner van versturen.

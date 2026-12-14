@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { t } from '../i18n';
 
-import { Button } from './Button';
+import { Pictogramknop } from './Pictogramknop';
 import { Card } from './Card';
 import { Deelknop } from './Deelknop';
 import { groepskaartTeksten } from './groepskaartTeksten';
@@ -63,9 +63,7 @@ export function Groepskaart({ teller, onOpnieuw, leden, uitnodiging }: Props) {
           {teller === 'fout' ? (
             <>
               <Body muted>{t('klassement.teller_mislukt')}</Body>
-              <Button variant="stil" onPress={onOpnieuw}>
-                {t('klassement.opnieuw')}
-              </Button>
+              <Pictogramknop glyph="refresh" accessibilityLabel={t('klassement.opnieuw')} onPress={onOpnieuw} />
             </>
           ) : (
             <>
