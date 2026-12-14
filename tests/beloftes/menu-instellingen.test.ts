@@ -28,7 +28,7 @@ import {
  *   c  `'/instellingen': '/profiel'` terug in ONDER -> rood: 'routetabel' (dan licht Profiel op)
  *   d  `kopSleutel` weer over TABBLADEN -> rood: 'de kop van het ingeklapte menu'
  */
-const TABEL: ReadonlyArray<readonly [string, string | null]> = [
+const TABEL: readonly (readonly [string, string | null])[] = [
   ['/', '/'],
   ['/doelen', '/doelen'],
   ['/doel/123', '/doelen'],
