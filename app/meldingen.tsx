@@ -19,8 +19,9 @@ import {
   Button,
   Caption,
   Card,
+  Regel,
+  Regellijst,
   Screen,
-  Subheading,
   useAsync,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
@@ -101,14 +102,18 @@ export default function Meldingen() {
           <View style={styles.lijst}>
             <Caption>{t('meldingen.melder_onbekend')}</Caption>
 
-            {rijen.map((melding) => (
-              <MeldingKaart
-                key={melding.id}
-                melding={melding}
-                tz={(profiel?.tz ?? null) as TimeZone | null}
-                onAfgehandeld={herlaad}
-              />
-            ))}
+            <Card>
+              <Regellijst>
+                {rijen.map((melding) => (
+                  <MeldingKaart
+                    key={melding.id}
+                    melding={melding}
+                    tz={(profiel?.tz ?? null) as TimeZone | null}
+                    onAfgehandeld={herlaad}
+                  />
+                ))}
+              </Regellijst>
+            </Card>
 
             <Bladeren
               terug={pagina === 0 ? null : () => setCursors((c) => c.slice(0, -1))}
@@ -193,32 +198,37 @@ function MeldingKaart({
   const datum = tz === null ? '' : toonKlokDatum(melding.created_at, tz, opmaaktaal());
   const reden = meldredenLabels()[melding.reden as Meldreden] ?? melding.reden;
 
+  // ⚠️ QS8-898: een melding is een `Regel`: de oranje ring in het vak links zegt "wacht op actie" (vorm en tekst
+  //    dragen het, kleur versterkt), en alles wat erbij hoort staat in de tekstkolom op dezelfde x.
   return (
-    <Card>
-      <Subheading>{t('meldingen.over', { naam: melding.onderwerp_naam })}</Subheading>
-      <Caption>{t('meldingen.in_groep', { groep: melding.groepsnaam })}</Caption>
-      {/*
-        ⚠️ Een eigen regel en niet achter de groepsnaam met een streepje ertussen.
-           `streepje:controle` wordt daar rood op (QS8-218), en terecht: twee
-           losse feiten aan elkaar plakken leest slechter dan twee regels.
-      */}
-      {datum === '' ? null : <Caption>{t('meldingen.gemeld_op', { datum })}</Caption>}
-
-      <Body>{reden}</Body>
-
-      {/*
-        ⚠️ De escalatie staat er met zoveel woorden bij. Zonder deze regel leest
-           een platformbeheerder een melding uit een groep waar hij niets mee te
-           maken heeft, zonder te weten waaróm hij hem ziet.
-      */}
-      {melding.via_escalatie ? <Caption>{t('meldingen.escalatie')}</Caption> : null}
-
+    <Regel
+      markering={{ soort: 'stip', toon: 'pending', vorm: 'ring' }}
+      titel={t('meldingen.over', { naam: melding.onderwerp_naam })}
+      omschrijving={reden}
+      meta={
+        <>
+          <Caption>{t('meldingen.in_groep', { groep: melding.groepsnaam })}</Caption>
+          {/*
+            ⚠️ Een eigen regel en niet achter de groepsnaam met een streepje ertussen.
+               `streepje:controle` wordt daar rood op (QS8-218), en terecht: twee
+               losse feiten aan elkaar plakken leest slechter dan twee regels.
+          */}
+          {datum === '' ? null : <Caption>{t('meldingen.gemeld_op', { datum })}</Caption>}
+          {/*
+            ⚠️ De escalatie staat er met zoveel woorden bij. Zonder deze regel leest
+               een platformbeheerder een melding uit een groep waar hij niets mee te
+               maken heeft, zonder te weten waaróm hij hem ziet.
+          */}
+          {melding.via_escalatie ? <Caption>{t('meldingen.escalatie')}</Caption> : null}
+        </>
+      }
+    >
       <Aanleiding melding={melding} />
 
       <Sluitknoppen bezig={bezig} onSluit={(status) => void sluit(status)} />
 
       {fout === null ? null : <Caption danger>{fout}</Caption>}
-    </Card>
+    </Regel>
   );
 }
 

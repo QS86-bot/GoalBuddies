@@ -2,7 +2,9 @@ import { StyleSheet, View } from 'react-native';
 
 import { t } from '../i18n';
 import { Button } from './Button';
-import { Body, Caption, Subheading } from './Text';
+import { Regel, Regellijst } from './Regel';
+import { Sectie } from './Sectie';
+import { Caption } from './Text';
 
 /**
  * Het weekplan onder een doel — QS8-203, migratie 0138.
@@ -61,47 +63,48 @@ export function Weekplanblok({
   onVerwijder,
   onSchuif,
 }: Props) {
+  // ⚠️ QS8-898: de kop, de uitleg en de lege staat staan op één ingesprongen x (`Sectie`), en elke stap is een
+  //    `Regel` met een open ring in het vak links: een geplande stap is nog geen weekdoel en heeft geen stand.
+  //    ⚠️ Onwrikbare regel 16: een lege staat en geen leeg vlak. En hij legt uit wat een plan ís, want dit is het
+  //    enige scherm waar dat begrip voorkomt.
   return (
-    <View style={styles.blok}>
-      <Subheading>{t('weekplan.kop')}</Subheading>
-
-      {stappen.length === 0 ? (
-        // ⚠️ Onwrikbare regel 16: een lege staat en geen leeg vlak. En hij legt
-        //    uit wat een plan ís, want dit is het enige scherm waar dat begrip
-        //    voorkomt.
-        <Body muted>{t('weekplan.leeg')}</Body>
-      ) : (
+    <Sectie kop={t('weekplan.kop')} hulp={stappen.length === 0 ? t('weekplan.leeg') : t('weekplan.uitleg')}>
+      {stappen.length === 0 ? null : (
         <>
-          <Caption>{t('weekplan.uitleg')}</Caption>
-
-          {stappen.map((stap, i) => (
-            <View key={stap.id} style={styles.stap}>
-              <Body>{stap.title}</Body>
-              <Caption>
-                {i === 0
-                  ? t('weekplan.eerstvolgende')
-                  : t('weekplan.over_weken', { weken: i })}
-              </Caption>
-
-              {stap.floor_text === null ? null : (
-                <Caption>{t('weekdoel.vloer_regel', { tekst: stap.floor_text })}</Caption>
-              )}
-              {stap.ceiling_text === null ? null : (
-                <Caption>{t('weekdoel.plafond_regel', { tekst: stap.ceiling_text })}</Caption>
-              )}
-
-              <Stapknoppen
-                stap={stap}
-                eerste={i === 0}
-                laatste={i === stappen.length - 1}
-                bezig={bezig !== null}
-                onStartNu={onStartNu}
-                onBewerk={onBewerk}
-                onVerwijder={onVerwijder}
-                onSchuif={onSchuif}
+          <Regellijst>
+            {stappen.map((stap, i) => (
+              <Regel
+                key={stap.id}
+                markering={{ soort: 'stip', toon: 'neutral', vorm: 'ring' }}
+                titel={stap.title}
+                meta={
+                  <>
+                    <Caption>
+                      {i === 0 ? t('weekplan.eerstvolgende') : t('weekplan.over_weken', { weken: i })}
+                    </Caption>
+                    {stap.floor_text === null ? null : (
+                      <Caption>{t('weekdoel.vloer_regel', { tekst: stap.floor_text })}</Caption>
+                    )}
+                    {stap.ceiling_text === null ? null : (
+                      <Caption>{t('weekdoel.plafond_regel', { tekst: stap.ceiling_text })}</Caption>
+                    )}
+                  </>
+                }
+                acties={
+                  <Stapknoppen
+                    stap={stap}
+                    eerste={i === 0}
+                    laatste={i === stappen.length - 1}
+                    bezig={bezig !== null}
+                    onStartNu={onStartNu}
+                    onBewerk={onBewerk}
+                    onVerwijder={onVerwijder}
+                    onSchuif={onSchuif}
+                  />
+                }
               />
-            </View>
-          ))}
+            ))}
+          </Regellijst>
 
           {/*
             ⚠️ Deze zin is de kern van het ontwerp en niet een geruststelling.
@@ -111,13 +114,11 @@ export function Weekplanblok({
           <Caption>{t('weekplan.kost_niets')}</Caption>
         </>
       )}
-    </View>
+    </Sectie>
   );
 }
 
 const styles = StyleSheet.create({
-  blok: { gap: 7 },
-  stap: { gap: 3 },
   knoppen: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
 });
 

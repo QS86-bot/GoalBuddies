@@ -21,13 +21,14 @@ import { toonMoment, type TimeZone } from '@/shared/time';
 import {
   AsyncView,
   Bevestiging,
-  Body,
   Button,
   Caption,
   Card,
   Choice,
   Field,
   Paginakop,
+  Regel,
+  Regellijst,
   Screen,
   bevestigingen,
   useAsync,
@@ -229,18 +230,22 @@ function Takenlijst({
 
   return (
     <View style={styles.lijst}>
-      {rijen.map((taak) => (
-        <TaakRegel
-          key={taak.id}
-          taak={taak}
-          groepen={groepen}
-          tz={tz}
-          vorige={buur(open, taak, -1)}
-          volgende={buur(open, taak, +1)}
-          onGewijzigd={onGewijzigd}
-          onFout={onFout}
-        />
-      ))}
+      <Card>
+        <Regellijst>
+          {rijen.map((taak) => (
+            <TaakRegel
+              key={taak.id}
+              taak={taak}
+              groepen={groepen}
+              tz={tz}
+              vorige={buur(open, taak, -1)}
+              volgende={buur(open, taak, +1)}
+              onGewijzigd={onGewijzigd}
+              onFout={onFout}
+            />
+          ))}
+        </Regellijst>
+      </Card>
 
       {meer ? (
         <>
@@ -330,24 +335,31 @@ function TaakRegel({
     return <Hernoemen taak={taak} bezig={bezig} onOpslaan={opslaan} onStop={() => setWijzigt(false)} />;
   }
 
+  // ⚠️ QS8-898: het vinkje staat in het vak links (`Regel`) en is geen knop meer in de rij eronder. De staat blijft
+  //    in woorden staan (de datum in `meta`) en in `aria-checked`; een streep alleen is voor een schermlezer niets.
   return (
-    <Card>
-      <Body muted={af} doorgestreept={af}>
-        {taak.body}
-      </Body>
-      <Afgerond doneAt={taak.done_at} tz={tz} />
+    <Regel
+      markering={{
+        soort: 'vinkje',
+        aan: af,
+        bezig,
+        onWissel: () => voer(() => zetAfgevinkt(taak.id, !af)),
+      }}
+      titel={taak.body}
+      meta={<Afgerond doneAt={taak.done_at} tz={tz} />}
+      acties={
+        <Regelvoet
+          bezig={bezig}
+          vorige={vorige}
+          volgende={volgende}
+          onVerzet={(buurman) => voer(() => verzetTaak(taak, buurman))}
+          onHernoem={() => setWijzigt(true)}
+          onWeg={() => voer(() => verwijderTaak(taak.id))}
+        />
+      }
+    >
       <Deelblok taak={taak} groepen={groepen} bezig={bezig} onDeel={(g) => voer(() => deelTaak(taak.id, g))} />
-      <Regelvoet
-        af={af}
-        bezig={bezig}
-        vorige={vorige}
-        volgende={volgende}
-        onAfvinken={() => voer(() => zetAfgevinkt(taak.id, !af))}
-        onVerzet={(buurman) => voer(() => verzetTaak(taak, buurman))}
-        onHernoem={() => setWijzigt(true)}
-        onWeg={() => voer(() => verwijderTaak(taak.id))}
-      />
-    </Card>
+    </Regel>
   );
 }
 
@@ -423,20 +435,16 @@ function Hernoemen({
  *    werd `regel15:controle` rood.
  */
 function Regelvoet({
-  af,
   bezig,
   vorige,
   volgende,
-  onAfvinken,
   onVerzet,
   onHernoem,
   onWeg,
 }: {
-  readonly af: boolean;
   readonly bezig: boolean;
   readonly vorige: Taak | null;
   readonly volgende: Taak | null;
-  readonly onAfvinken: () => void;
   readonly onVerzet: (buurman: Taak) => void;
   readonly onHernoem: () => void;
   readonly onWeg: () => void;
@@ -456,11 +464,9 @@ function Regelvoet({
 
   return (
     <Regelknoppen
-      af={af}
       bezig={bezig}
       vorige={vorige}
       volgende={volgende}
-      onAfvinken={onAfvinken}
       onVerzet={onVerzet}
       onHernoem={onHernoem}
       onWeg={() => setVraagt(true)}
@@ -613,31 +619,24 @@ function Groepskeuze({
   );
 }
 
-/** De vier knoppen onder een regel. Apart, want vier knoppen is geen regel. */
+/** De vier knoppen onder een regel (het vinkje staat in het vak links). Apart, want vier knoppen is geen regel. */
 function Regelknoppen({
-  af,
   bezig,
   vorige,
   volgende,
-  onAfvinken,
   onVerzet,
   onHernoem,
   onWeg,
 }: {
-  readonly af: boolean;
   readonly bezig: boolean;
   readonly vorige: Taak | null;
   readonly volgende: Taak | null;
-  readonly onAfvinken: () => void;
   readonly onVerzet: (buurman: Taak) => void;
   readonly onHernoem: () => void;
   readonly onWeg: () => void;
 }) {
   return (
     <View style={styles.knoppen}>
-      <Button variant="secundair" busy={bezig} onPress={onAfvinken}>
-        {af ? t('lijst.ontvinken') : t('lijst.afvinken')}
-      </Button>
       {/*
         ⚠️ De buur gaat mee in de aanroep en niet als vlag ernaast. Zo kan een
            knop die aan staat geen buur missen: `disabled` en `onPress` lezen

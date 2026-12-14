@@ -143,6 +143,9 @@ import {
   risicoUitleg,
   Screen,
   Subheading,
+  Regel,
+  Regellijst,
+  Sectie,
   useHulpvraagVerborgen,
   useAsync,
   useAsyncMetTerugval,
@@ -291,7 +294,7 @@ export default function DoelDetail() {
       >
         {(d) => (
           <View style={styles.blokken}>
-            <Card>
+            <Card hoofd>
               <Subheading>{d.title}</Subheading>
               {/*
                 ⚠️ Het gebied krijgt zijn eigen merk (QS8-255) en staat daarom
@@ -590,7 +593,7 @@ function DeadlineVerzetten({
   if (verzoek !== null) {
     return (
       <Card nested>
-        <Subheading>{t('deadline.verzoek_loopt')}</Subheading>
+        <Sectie kop={t('deadline.verzoek_loopt')} />
         <Body>
           {t('deadline.verzoek_uitleg', { oud: verzoek.old_date, nieuw: verzoek.new_date })}
         </Body>
@@ -609,7 +612,7 @@ function DeadlineVerzetten({
   if (!open) {
     return (
       <Card nested>
-        <Subheading>{t('deadline.kop')}</Subheading>
+        <Sectie kop={t('deadline.kop')} />
 
         {/*
           ⚠️ Een afgewezen verzoek moet je te zien krijgen. Zonder dit verdwijnt
@@ -649,7 +652,7 @@ function DeadlineVerzetten({
 
   return (
     <Card nested>
-      <Subheading>{t('deadline.nieuwe_datum')}</Subheading>
+      <Sectie kop={t('deadline.nieuwe_datum')} />
       {/*
         ⚠️ Een kalender en geen tekstveld — QS8-223. `min` is morgen en niet
            vandaag: `zetStreefdatum()` eist een datum in de toekomst, en die
@@ -773,7 +776,7 @@ function Beloning({
 
     return (
       <Card>
-        <Subheading>{t('beloning.jouw')}</Subheading>
+        <Sectie kop={t('beloning.jouw')} />
         <Body>{bestaand.body}</Body>
         <Caption>{t('commitment.stand', { titel: stand.titel, uitleg: stand.uitleg })}</Caption>
         <Caption>
@@ -804,7 +807,7 @@ function Beloning({
 
   return (
     <Card>
-      <Subheading>{t('beloning.kop')}</Subheading>
+      <Sectie kop={t('beloning.kop')} />
       <Body muted>{t('beloning.uitleg')}</Body>
       {/*
         ⚠️ QS8-85: dit moet er letterlijk staan. Iemand die een bedrag invult,
@@ -884,7 +887,7 @@ function GedeeldMet({
 
   return (
     <Card>
-      <Subheading>{t('deling.kop')}</Subheading>
+      <Sectie kop={t('deling.kop')} />
       <Body muted>{t('deling.uitleg')}</Body>
 
       {gekoppeld.length === 0 ? (
@@ -919,7 +922,7 @@ function GedeeldMet({
            lege ruimte — terwijl het tegenovergestelde antwoorden zijn op de vraag
            waarom je hier niets kunt.
       */}
-      <Subheading>{t('deling.koppel_kop')}</Subheading>
+      <Sectie kop={t('deling.koppel_kop')} />
 
       {mijnGroepen.length === 0 ? (
         <Body muted>{t('deling.geen_groepen')}</Body>
@@ -1008,7 +1011,7 @@ function StuurlozeStrafBevestiging({
 }) {
   return (
     <Card nested>
-      <Subheading>{t('stuurloos.zeker')}</Subheading>
+      <Sectie kop={t('stuurloos.zeker')} />
       <Body>{t('stuurloos.afwikkelen_uitleg')}</Body>
       {fout === null ? null : <Caption danger>{fout}</Caption>}
       <View style={styles.knoppen}>
@@ -1050,7 +1053,7 @@ function StuurlozeStrafKeuze({
 }) {
   return (
     <Card nested>
-      <Subheading>{t(reden === 'groep_verlaten' ? 'stuurloos.kop_groep' : 'stuurloos.kop')}</Subheading>
+      <Sectie kop={t(reden === 'groep_verlaten' ? 'stuurloos.kop_groep' : 'stuurloos.kop')} />
       <Body muted>{t(reden === 'groep_verlaten' ? 'stuurloos.uitleg_groep' : 'stuurloos.uitleg')}</Body>
       {mensen.length > 0 ? (
         <>
@@ -1181,7 +1184,7 @@ function TeamStrafBevestiging({
   const kiesEerst = teamGroep ? 'straf.kies_groep_eerst' : 'straf.kies_persoon_eerst';
   return (
     <Card>
-      <Subheading>{t('straf.team.kop')}</Subheading>
+      <Sectie kop={t('straf.team.kop')} />
       <Body>{teamGroep ? t('straf.team.haal_niet_groep', { groep: naam }) : t('straf.team.haal_niet_persoon', { naam })}</Body>
       <Body muted>{t('straf.team.gevolg', { tekst: schoneEneRegel(tekst) })}</Body>
       <Caption>{teamGroep ? t('straf.team.wie_groep', { groep: naam }) : t('straf.team.wie_persoon', { naam })}</Caption>
@@ -1315,7 +1318,7 @@ function Straf({
 
     return (
       <Card>
-        <Subheading>{t('straf.jouw')}</Subheading>
+        <Sectie kop={t('straf.jouw')} />
         <Body>{bestaand.body}</Body>
         {/* ⚠️ QS8-333 en QS8-820: de stand, de getuige en de stuurloze kaart staan hierin. */}
         <StrafBegunstigde straf={straf} stand={stand} vanMij={vanMij} onKlaar={onKlaar} />
@@ -1349,7 +1352,7 @@ function Straf({
   if (streefdatumVoorbij) {
     return (
       <Card nested>
-        <Subheading>{t('straf.kop')}</Subheading>
+        <Sectie kop={t('straf.kop')} />
         <Body muted>{t('straf.datum_voorbij')}</Body>
       </Card>
     );
@@ -1360,7 +1363,7 @@ function Straf({
   if (groepen.length === 0 && mensen.length === 0) {
     return (
       <Card nested>
-        <Subheading>{t('straf.kop')}</Subheading>
+        <Sectie kop={t('straf.kop')} />
         <Body muted>{t('straf.geen_groep')}</Body>
         <Button onPress={() => router.push('/(tabs)/groep')}>{t('straf.naar_groepen')}</Button>
       </Card>
@@ -1403,7 +1406,7 @@ function Straf({
   if (bevestigen) {
     return (
       <Card>
-        <Subheading>{t('straf.zeker')}</Subheading>
+        <Sectie kop={t('straf.zeker')} />
         <Body>
           {t('straf.bevestig_uitleg', {
             groep: getuige ?? t('straf.jouw_groep'),
@@ -1439,7 +1442,7 @@ function Straf({
 
   return (
     <Card>
-      <Subheading>{t('straf.kop')}</Subheading>
+      <Sectie kop={t('straf.kop')} />
       <Body muted>{t('straf.uitleg')}</Body>
       <Caption>{t('straf.geen_geld')}</Caption>
 
@@ -1530,7 +1533,7 @@ function Afronden({
   if (doel.status === 'completed') {
     return (
       <Card>
-        <Subheading>{t('afronden.afgerond')}</Subheading>
+        <Sectie kop={t('afronden.afgerond')} />
         <Body muted>{t('afronden.afgerond_uitleg')}</Body>
       </Card>
     );
@@ -1574,7 +1577,7 @@ function Afronden({
   if (open > 0) {
     return (
       <Card nested>
-        <Subheading>{t('afronden.kop')}</Subheading>
+        <Sectie kop={t('afronden.kop')} />
         <Body muted>
           {open === 1 ? t('afronden.een_open') : t('afronden.meer_open', { aantal: open })}
         </Body>
@@ -1584,7 +1587,7 @@ function Afronden({
 
   return (
     <Card>
-      <Subheading>{t('afronden.kop')}</Subheading>
+      <Sectie kop={t('afronden.kop')} />
       <Body muted>{t('afronden.alles_af')}</Body>
       {fout === null ? null : <Caption danger>{fout}</Caption>}
       <Button
@@ -1635,7 +1638,7 @@ function Archiveren({
 
   return (
     <Card nested>
-      <Subheading>{gearchiveerd ? t('archief.terughalen_kop') : t('archief.kop')}</Subheading>
+      <Sectie kop={gearchiveerd ? t('archief.terughalen_kop') : t('archief.kop')} />
       <Body muted>{gearchiveerd ? t('archief.terughalen_uitleg') : t('archief.uitleg')}</Body>
       {fout === null ? null : <Caption danger>{fout}</Caption>}
       <Button busy={bezig} onPress={() => void schakel()}>
@@ -1697,7 +1700,7 @@ function Herplannen({
 
   return (
     <Card nested>
-      <Subheading>{t('herplannen.kop')}</Subheading>
+      <Sectie kop={t('herplannen.kop')} />
 
       <Body muted>
         {stand}
@@ -1793,7 +1796,7 @@ function HulpVragen({
   if (verstuurd) {
     return (
       <Card nested>
-        <Subheading>{t('hulpvraag.verstuurd_kop')}</Subheading>
+        <Sectie kop={t('hulpvraag.verstuurd_kop')} />
         <Body muted>{t('hulpvraag.verstuurd_uitleg')}</Body>
       </Card>
     );
@@ -1819,7 +1822,7 @@ function HulpVragen({
   if (!open) {
     return (
       <Card nested>
-        <Subheading>{t('hulpvraag.kop')}</Subheading>
+        <Sectie kop={t('hulpvraag.kop')} />
         <Body muted>{t('hulpvraag.uitleg')}</Body>
 
         <View style={styles.knoppen}>
@@ -1847,7 +1850,7 @@ function HulpVragen({
 
   return (
     <Card nested>
-      <Subheading>{t('hulpvraag.wat_vragen')}</Subheading>
+      <Sectie kop={t('hulpvraag.wat_vragen')} />
 
       <Field
         label={t('hulpvraag.bericht')}
@@ -1916,7 +1919,7 @@ function Risicoradar({ risico }: { readonly risico: Risico | null }) {
 
   return (
     <Card nested>
-      <Subheading>{t('radar.kop')}</Subheading>
+      <Sectie kop={t('radar.kop')} />
 
       <RisicoBadge
         stand={risico.stand}
@@ -2171,38 +2174,32 @@ function Mijlpalen({
 
   return (
     <Card nested>
-      <Subheading>{t('mijlpalenblok.kop')}</Subheading>
-
-      {mijlpalen.length === 0 ? (
-        <>
-          <Body muted>{t('mijlpalenblok.leeg')}</Body>
-          {/*
-            ⚠️ De Doelcoach staat hier en niet bovenaan het scherm, en alleen bij
-               een doel zónder mijlpalen. Hij is een hulpmiddel bij een leeg doel,
-               geen knop die je elke keer ziet — en het handmatige pad hoort
-               ernaast te blijven bestaan (QS8-39, criterium 1).
-          */}
-          <Button variant="primair" onPress={onCoach}>
-            {t('mijlpalenblok.coach')}
-          </Button>
-        </>
-      ) : (
-        <View style={styles.mijlpalen}>
+      {/*
+        ⚠️ De Doelcoach staat hier en niet bovenaan het scherm, en alleen bij een doel zónder mijlpalen. Hij is een
+           hulpmiddel bij een leeg doel, geen knop die je elke keer ziet — en het handmatige pad hoort ernaast te
+           blijven bestaan (QS8-39, criterium 1). QS8-898: de lege staat en de coachknop staan op de x van de kop.
+      */}
+      <Sectie
+        kop={t('mijlpalenblok.kop')}
+        hulp={mijlpalen.length === 0 ? t('mijlpalenblok.leeg') : undefined}
+        actie={mijlpalen.length === 0 ? { label: t('mijlpalenblok.coach'), onPress: onCoach } : undefined}
+      >
+        {mijlpalen.length === 0 ? null : (
+        <Regellijst>
           {mijlpalen.map((m, i) => (
-            <View key={m.id} style={styles.mijlpaal}>
-              <Body>{m.title}</Body>
-
-              {/*
-                ⚠️ **De omschrijving stond hier niet, en dat was zonde van iets
-                   waar al voor betaald is** — QS8-225. `MIJLPAAL_SCHEMA` in de
-                   Edge Function zet `description` in `required`, dus élke
-                   gegenereerde mijlpaal heeft er een. Die was tot nu toe alleen
-                   te zien door op "bewerken" te drukken.
-              */}
-              {m.description === null || m.description.trim() === '' ? null : (
-                <Body muted>{m.description}</Body>
-              )}
-
+            <Regel
+              key={m.id}
+              markering={
+                m.status === 'done'
+                  ? { soort: 'stip', toon: 'progress', vorm: 'cirkel' }
+                  : { soort: 'stip', toon: 'neutral', vorm: 'ring' }
+              }
+              titel={m.title}
+              // ⚠️ QS8-225: de omschrijving van een gegenereerde mijlpaal (`MIJLPAAL_SCHEMA` zet `description` in
+              //    `required`) staat hier en niet achter "bewerken"; een lege of witte omschrijving toont `Regel` niet.
+              omschrijving={m.description}
+              meta={
+                <>
               <Caption>
                 {m.status === 'done'
                   ? t('mijlpalenblok.gehaald')
@@ -2219,7 +2216,10 @@ function Mijlpalen({
                 <Caption>{t('mijlpalenblok.streefdatum', { datum: toonDatum(m.target_date, opmaaktaal()) })}</Caption>
               )}
 
-              <View style={styles.knoppen}>
+                </>
+              }
+              acties={
+                <>
                 {/*
                   ⚠️ Op "gehaald" zetten plaatst een systeembericht in elke
                      gekoppelde groep, en een chatbericht is een onveranderlijke
@@ -2302,8 +2302,9 @@ function Mijlpalen({
                 >
                   {t('mijlpalenblok.verwijderen')}
                 </Button>
-              </View>
-
+                </>
+              }
+            >
               {bewerkt?.id === m.id ? (
                 <MijlpaalBewerken
                   mijlpaal={bewerkt}
@@ -2314,10 +2315,11 @@ function Mijlpalen({
                   onAnnuleer={() => setBewerkt(null)}
                 />
               ) : null}
-            </View>
+            </Regel>
           ))}
-        </View>
-      )}
+        </Regellijst>
+        )}
+      </Sectie>
 
       {fout === null ? null : <Caption danger>{fout}</Caption>}
 
@@ -2565,7 +2567,7 @@ function WeekplanstapBewerken({
 
   return (
     <View style={styles.pauzeForm}>
-      <Subheading>{t('weekplan.bewerken_kop')}</Subheading>
+      <Sectie kop={t('weekplan.bewerken_kop')} />
       <Field label={t('weekplan.titel')} value={titel} onChangeText={setTitel} />
       <Field label={t('weekplan.vloer')} value={vloer} onChangeText={setVloer} multiline />
       <Field label={t('weekplan.plafond')} value={plafond} onChangeText={setPlafond} multiline />
@@ -2694,7 +2696,7 @@ function Weekplan({
   if (laadt) {
     return (
       <Card nested>
-        <Body muted>{t('weekplan.kop')}</Body>
+        <Sectie kop={t('weekplan.kop')} />
       </Card>
     );
   }
@@ -2706,11 +2708,11 @@ function Weekplan({
   if (laadfout !== null && laadfout !== undefined) {
     return (
       <Card nested>
-        <Subheading>{t('weekplan.kop')}</Subheading>
-        <Caption danger>{t('weekplan.laden_mislukt')}</Caption>
-        <Button variant="stil" onPress={laad}>
-          {t('laden.opnieuw')}
-        </Button>
+        <Sectie
+          kop={t('weekplan.kop')}
+          fout={t('weekplan.laden_mislukt')}
+          actie={{ label: t('laden.opnieuw'), onPress: laad }}
+        />
       </Card>
     );
   }
@@ -2867,7 +2869,7 @@ function WeekdoelToevoegen({
 
   return (
     <Card nested>
-      <Subheading>{t('weekdoelform.kop')}</Subheading>
+      <Sectie kop={t('weekdoelform.kop')} />
 
       <Field
         label={t('weekdoelform.titel')}
@@ -3130,7 +3132,7 @@ function Adempauzes({
 
   return (
     <Card nested>
-      <Subheading>{t('adempauze.kop')}</Subheading>
+      <Sectie kop={t('adempauze.kop')} />
       <Body muted>{t('adempauze.uitleg')}</Body>
 
       {/*

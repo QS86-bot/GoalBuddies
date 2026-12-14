@@ -352,6 +352,37 @@ export const vorm = {
 export const RAAKMAAT_GROF = 32;
 
 /**
+ * De maten van een lijstregel, exact zoals de Status Tracker (QS8-898, besluit Quinten 14-12-2026):
+ * links een vast vak voor vinkje, stip of markering, daarachter de tekstkolom op één x.
+ *
+ * ⚠️ **Een scherm kiest geen inspringing.** Titel, omschrijving en meta staan in de tekstkolom van `Regel`
+ *    (`src/shared/ui/Regel.tsx`); `tests/beloftes/geen-eigen-inspringing.test.ts` wordt rood zodra een scherm
+ *    zelf een `paddingLeft` of `marginLeft` zet.
+ */
+export const regel = {
+  /** 13: `--stip-slot` (`index.css:8`, `:782-790`). De stip staat gecentreerd in dit vak. */
+  vak: 13,
+  /** 23: het vinkvak op aanraak: 13 plus 5 aan weerszijden (`index.css:4818-4821`). */
+  vakGrof: 23,
+  /** 8: de ruimte tussen vak en tekst (`.todo-regel`, `index.css:4767`). */
+  gap: 8,
+  /** 2: de ruimte boven omschrijving en meta (`index.css:4793`, `:4803`). */
+  metaGap: 2,
+  /** 10: de stip zelf, binnen het vak (`--stip-w`, `index.css:784`). */
+  stip: 10,
+} as const;
+
+/**
+ * Hoever een sectiekop in een detailscherm inspringt (QS8-898): 19, en op een aanraakscherm 36 omdat daar de
+ * vouwknop van de tracker links staat (`index.css:2729-2731`, `:2849-2852`). Hier is er geen vouwknop; het is
+ * puur inspringing.
+ */
+export const inspringing = { fijn: 19, grof: 36 } as const;
+
+/** De accentlijn boven het hoofdpaneel: 2, zoals `.panel.breed` (`index.css:7356-7358`). */
+export const RAND_HOOFDPANEEL = 2;
+
+/**
  * Een vaste afstandsschaal (QS8-723). Naast `space`, dat de Q-Projects-maten per
  * onderdeel draagt: dit is de schaal voor nieuw werk, zodat een nieuw scherm niet
  * opnieuw getallen verzint.
