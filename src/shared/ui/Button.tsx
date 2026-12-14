@@ -57,7 +57,6 @@ export function Button({
   const [hover, setHover] = useState(false);
 
   const kleur = knopkleuren(theme.colors, variant);
-  const maat = variant === 'link' ? knopmaat.link : knopmaat.norm;
   const minimum = raakminimum(Platform.OS, heeftGrofteWijzer());
   const uit = disabled || busy;
   const keuzeAria = gekozen === undefined ? undefined : keuzeEigenschappen(gekozen, Platform.OS === 'web');
@@ -75,43 +74,61 @@ export function Button({
       {...keuzeAria?.aria}
       {...(accessibilityLabel === undefined ? {} : { accessibilityLabel })}
       {...(accessibilityHint === undefined ? {} : { accessibilityHint })}
-      style={({ pressed }) => {
-        // Hover, gekozen en (op native, waar geen hover bestaat) ingedrukt: alleen de rand wordt accentkleurig.
-        const actief = !uit && (hover || pressed || gekozen === true);
-        return [
-          styles.knop,
-          {
-            borderRadius: vorm.knop,
-            borderWidth: maat.borderWidth,
-            paddingVertical: maat.paddingVertical,
-            paddingHorizontal: maat.paddingHorizontal,
-          },
-          minimum === undefined ? null : { minHeight: minimum, minWidth: minimum },
-          block && styles.block,
-          {
-            backgroundColor: actief && hover ? kleur.achtergrondActief : kleur.achtergrond,
-            borderColor: actief ? kleur.randActief : kleur.rand,
-            // Uitgeschakeld zoals de tracker (0,55); ingedrukt iets doorzichtig, zodat je voelt dat je hem raakt.
-            opacity: uit ? 0.55 : pressed ? 0.82 : 1,
-          },
-          focusRing(theme, heeftFocus),
-        ];
-      }}
+      style={({ pressed }) => [
+        ...knopStijl({ variant, block, uit, hover, pressed, gekozen: gekozen === true, minimum, theme }),
+        focusRing(theme, heeftFocus),
+      ]}
     >
       <View style={styles.inhoud}>
         {busy ? <ActivityIndicator size="small" color={kleur.tekst} /> : null}
-        <Text
-          style={[
-            styles.label,
-            { color: kleur.tekst, fontSize: maat.fontSize, lineHeight: maat.lineHeight, letterSpacing: maat.letterSpacing },
-            variant === 'link' ? styles.onderstreept : null,
-          ]}
-        >
-          {children}
-        </Text>
+        <Text style={labelStijl(variant, kleur.tekst)}>{children}</Text>
       </View>
     </Pressable>
   );
+}
+
+function maatVan(variant: ButtonVariant) {
+  return variant === 'link' ? knopmaat.link : knopmaat.norm;
+}
+
+function labelStijl(variant: ButtonVariant, kleur: string) {
+  const { fontSize, lineHeight, letterSpacing } = maatVan(variant);
+  return [styles.label, { color: kleur, fontSize, lineHeight, letterSpacing }, variant === 'link' ? styles.onderstreept : null];
+}
+
+interface Stand {
+  readonly variant: ButtonVariant;
+  readonly block: boolean;
+  readonly uit: boolean;
+  readonly hover: boolean;
+  readonly pressed: boolean;
+  readonly gekozen: boolean;
+  readonly minimum: number | undefined;
+  readonly theme: ReturnType<typeof useTheme>;
+}
+
+/** De vorm en de kleur van de knop in één stand. Hover, gekozen en (op native, waar geen hover bestaat) ingedrukt: alleen de rand wordt accentkleurig. */
+function knopStijl({ variant, block, uit, hover, pressed, gekozen, minimum, theme }: Stand) {
+  const kleur = knopkleuren(theme.colors, variant);
+  const maat = maatVan(variant);
+  const actief = !uit && (hover || pressed || gekozen);
+  return [
+    styles.knop,
+    {
+      borderRadius: vorm.knop,
+      borderWidth: maat.borderWidth,
+      paddingVertical: maat.paddingVertical,
+      paddingHorizontal: maat.paddingHorizontal,
+    },
+    minimum === undefined ? null : { minHeight: minimum, minWidth: minimum },
+    block ? styles.block : null,
+    {
+      backgroundColor: actief && hover ? kleur.achtergrondActief : kleur.achtergrond,
+      borderColor: actief ? kleur.randActief : kleur.rand,
+      // Uitgeschakeld zoals de tracker (0,55); ingedrukt iets doorzichtig, zodat je voelt dat je hem raakt.
+      opacity: uit ? 0.55 : pressed ? 0.82 : 1,
+    },
+  ];
 }
 
 const styles = StyleSheet.create({

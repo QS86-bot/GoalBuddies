@@ -63,7 +63,9 @@ Quinten heeft die prijs bewust gekozen.
   orchestrator.
 
 Er was geen test of controle die 44 eiste voor `Button` of `Field`. Voor die twee hoefde er dus niets aangepast te
-worden.
+worden. Wel aangepast: de stijlmeting in `tests/browser/spatiebalk.test.ts` (`STIJL_VOOR`). Die legde `Choice` vast op
+40 hoog met padding 8/12 en een hoek van 8. Nu is dat 30, 6/12 en 2, en de rijen eronder schuiven 10 op. De meting is
+opnieuw gedaan met hetzelfde vaste lettertype.
 
 ## Wat ik zelf koos (Beslisbevoegdheid)
 

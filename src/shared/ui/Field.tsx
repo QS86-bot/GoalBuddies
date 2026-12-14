@@ -53,7 +53,6 @@ export function Field({ label, hint, error, wachtwoord = false, ...rest }: Props
   // ⚠️ Begint altijd verborgen. Tonen is een handeling, geen stand die je erft.
   const [zichtbaar, setZichtbaar] = useState(false);
   const c = theme.colors;
-  const minimum = raakminimum(Platform.OS, heeftGrofteWijzer());
 
   return (
     <View style={styles.blok}>
@@ -66,16 +65,7 @@ export function Field({ label, hint, error, wachtwoord = false, ...rest }: Props
         placeholderTextColor={c.grey}
         accessibilityLabel={label}
         {...(error === undefined ? {} : { accessibilityHint: error })}
-        style={[
-          styles.veld,
-          minimum === undefined ? null : { minHeight: minimum },
-          {
-            backgroundColor: c.panelDark,
-            borderColor: error === undefined ? c.border : c.red,
-            color: c.text,
-          },
-          focusRing(theme, heeftFocus),
-        ]}
+        style={[styles.veld, veldKleur(c, error !== undefined), focusRing(theme, heeftFocus)]}
         {...invoerProps({ wachtwoord, zichtbaar, opgegeven: rest })}
       />
 
@@ -110,6 +100,16 @@ export function Field({ label, hint, error, wachtwoord = false, ...rest }: Props
       )}
     </View>
   );
+}
+
+/** Vulling, rand en tekst van het veld, met de raakmaat van een aanraakscherm (QS8-897). Een fout kleurt de rand. */
+function veldKleur(c: ReturnType<typeof useTheme>['colors'], fout: boolean) {
+  return {
+    backgroundColor: c.panelDark,
+    borderColor: fout ? c.red : c.border,
+    color: c.text,
+    minHeight: raakminimum(Platform.OS, heeftGrofteWijzer()),
+  };
 }
 
 const styles = StyleSheet.create({
