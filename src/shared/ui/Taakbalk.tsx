@@ -12,12 +12,13 @@ import {
   actiefTabblad,
   kopSleutel,
   MENU_BEGINSTAND_OPEN,
+  MENUGROEPEN,
   MENU_KOLOMBREEDTE,
   menuKlaptIn,
-  TABBLADEN,
   taakbalkVorm,
   toontTaakbalk,
   toonMenuknoppen,
+  type Menugroep,
   type Taakbalkvorm,
 } from './tabbladen';
 
@@ -120,18 +121,42 @@ export function Taakbalk() {
         />
       ) : null}
       {toonMenuknoppen(vorm, open)
-        ? TABBLADEN.map((tab) => (
-            <Tab
-              key={tab.pad}
-              pad={tab.pad}
-              sleutel={tab.sleutel}
-              actief={tab.pad === actief}
+        ? MENUGROEPEN.map((groep) => (
+            <MenuGroep
+              key={groep.kop}
+              groep={groep}
+              actief={actief}
               zijkant={zijkant}
-              stip={meldingWacht && tab.sleutel === 'tab.profiel'}
+              meldingWacht={meldingWacht}
             />
           ))
         : null}
     </View>
+  );
+}
+
+interface MenuGroepProps {
+  readonly groep: Menugroep;
+  readonly actief: string | null;
+  readonly zijkant: boolean;
+  readonly meldingWacht: boolean;
+}
+
+/** Eén groep van het menu: de bestemmingen in volgorde. QS8-899. */
+function MenuGroep({ groep, actief, zijkant, meldingWacht }: MenuGroepProps) {
+  return (
+    <>
+      {groep.items.map((tab) => (
+        <Tab
+          key={tab.pad}
+          pad={tab.pad}
+          sleutel={tab.sleutel}
+          actief={tab.pad === actief}
+          zijkant={zijkant}
+          stip={meldingWacht && tab.sleutel === 'tab.profiel'}
+        />
+      ))}
+    </>
   );
 }
 

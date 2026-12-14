@@ -44,7 +44,14 @@
  *    wil variëren. Houd daar de echte beslislogica in en vervang alleen de
  *    netwerkgrens, anders toets je de mock.
  */
-import { act, createElement, type ComponentType } from 'react';
+import {
+  act,
+  cloneElement,
+  createElement,
+  isValidElement,
+  type ComponentType,
+  type ReactElement,
+} from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { vi } from 'vitest';
 
@@ -73,6 +80,14 @@ export const routeParams: Record<string, string> = {};
  *    draait het effect bij de mount, zoals bij expo-router, en roept `focus.opnieuw()` het
  *    nog een keer aan, zoals een terugkeer naar het scherm dat doet.
  */
+/**
+ * Het pad dat `usePathname()` teruggeeft — QS8-899. Standaard `/`; `ruimAllesOp()` zet het terug.
+ *
+ * ⚠️ Wie het niet zet, test op `/` en ziet dus nooit welk menu-item bij een ander pad oplicht.
+ */
+const routeStand = vi.hoisted(() => ({ pad: '/' }));
+export const routePad = routeStand;
+
 const focusStand = vi.hoisted(() => ({ aan: false, luisteraars: new Set<() => unknown>() }));
 
 export const focus = {
@@ -95,7 +110,7 @@ vi.mock('expo-router', async () => {
   return {
     useRouter: () => router,
     useLocalSearchParams: () => routeParams,
-    usePathname: () => '/',
+    usePathname: () => routePad.pad,
     useSegments: () => [],
     useFocusEffect: (cb: () => unknown) => {
       useEffect(() => {
@@ -108,7 +123,14 @@ vi.mock('expo-router', async () => {
         };
       }, [cb]);
     },
-    Link: ({ children }: { children?: unknown }) => children ?? null,
+    // ⚠️ QS8-899: `Link asChild` geeft zijn `href` aan het kind. Hier komt hij als `data-testid="href:<pad>"`
+    //    op het kind terecht (alleen als het kind er zelf geen heeft), zodat een test kan toetsen waar een
+    //    knop heen gaat zonder dat een andere test anders gaat renderen.
+    Link: ({ children, href }: { children?: unknown; href?: unknown }) => {
+      if (!isValidElement(children) || typeof href !== 'string') return children ?? null;
+      const kind = children as ReactElement<{ testID?: string }>;
+      return kind.props.testID ? kind : cloneElement(kind, { testID: `href:${href}` });
+    },
     Redirect: () => null,
     Stack: () => null,
     Tabs: () => null,
@@ -219,6 +241,7 @@ export function ruimAllesOp(): void {
   router.back.mockReset();
   router.setParams.mockReset();
   for (const sleutel of Object.keys(routeParams)) delete routeParams[sleutel];
+  routePad.pad = '/';
   focusStand.aan = false;
   focusStand.luisteraars.clear();
   delete (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT;

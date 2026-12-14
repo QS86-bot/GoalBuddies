@@ -349,10 +349,9 @@ describe('uitloggen staat vóór de instellingen', () => {
     '<TijdzoneInstelling',
     '<Meldingen',
     '<HerinneringInstelling',
-    // QS8-749/754: `<Ingangen />` draagt de ingangen naar Statistiek, Prestaties en Groepsprofiel; Instellingen
-    // heeft sinds QS8-754 een eigen ingang.
+    // QS8-749: `<Ingangen />` draagt de ingangen naar Statistiek, Prestaties en Groepsprofiel. Instellingen
+    // heeft sinds QS8-899 een knop in het menu en geen kaart meer op Profiel.
     '<Ingangen',
-    '<InstellingenIngang',
     '<VieringKeuze',
   ];
 
