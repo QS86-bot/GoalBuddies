@@ -95,7 +95,7 @@ export {
 } from './tips';
 export { WeekStartKeuze } from './WeekStartKeuze';
 export { Accountregel } from './Accountregel';
-export { Body, Caption, Eyebrow, Heading, Subheading } from './Text';
+export { Body, Caption, Eyebrow, Heading, Menukop, Subheading } from './Text';
 
 export {
   bevestigingen,

@@ -3,11 +3,12 @@ import { useLayoutEffect, useState, useSyncExternalStore } from 'react';
 import { Dimensions, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { t, type Sleutel } from '../i18n';
-import { afstand, radius, useTheme } from '../theme';
+import { afstand, radius, space, useTheme } from '../theme';
 
 import { focusRing } from './a11y';
 import { abonneerMenu, leesMenuOpen, menuBijNavigatie, wisselMenu } from './menustand';
 import { useMeldingWacht } from './meldingstip';
+import { Menukop } from './Text';
 import {
   actiefTabblad,
   kopSleutel,
@@ -103,7 +104,8 @@ export function Taakbalk() {
       style={[
         zijkant ? styles.zijkant : styles.bovenrand,
         {
-          backgroundColor: theme.colors.panel,
+          // QS8-899: de kolom is `panelDark`, zoals de zijbalk van de Status Tracker.
+          backgroundColor: theme.colors.panelDark,
           // ⚠️ Per kant en niet `borderColor`: de lijn hoort onder de rij (smal)
           //    of rechts van de kolom (breed), nooit boven — de breedte in de
           //    stijl bepaalt welke van de twee er getekend wordt.
@@ -126,7 +128,6 @@ export function Taakbalk() {
               key={groep.kop}
               groep={groep}
               actief={actief}
-              zijkant={zijkant}
               meldingWacht={meldingWacht}
             />
           ))
@@ -138,21 +139,22 @@ export function Taakbalk() {
 interface MenuGroepProps {
   readonly groep: Menugroep;
   readonly actief: string | null;
-  readonly zijkant: boolean;
   readonly meldingWacht: boolean;
 }
 
 /** Eén groep van het menu: de bestemmingen in volgorde. QS8-899. */
-function MenuGroep({ groep, actief, zijkant, meldingWacht }: MenuGroepProps) {
+function MenuGroep({ groep, actief, meldingWacht }: MenuGroepProps) {
   return (
     <>
+      <View style={styles.groepskop}>
+        <Menukop>{t(groep.kop)}</Menukop>
+      </View>
       {groep.items.map((tab) => (
         <Tab
           key={tab.pad}
           pad={tab.pad}
           sleutel={tab.sleutel}
           actief={tab.pad === actief}
-          zijkant={zijkant}
           stip={meldingWacht && tab.sleutel === 'tab.profiel'}
         />
       ))}
@@ -228,7 +230,6 @@ interface TabProps {
   readonly pad: string;
   readonly sleutel: Sleutel;
   readonly actief: boolean;
-  readonly zijkant: boolean;
   /** Er wacht iets op dit tabblad (QS8-777): een stip naast het label en de zin in het label voor een schermlezer. */
   readonly stip: boolean;
 }
@@ -248,7 +249,7 @@ interface TabProps {
  * ⚠️ Alleen themakleuren, en geen `grey` voor een inactief label: dat is voor
  *    bijschriften, en een label dat je moet raken hoort leesbaar te zijn.
  */
-function Tab({ pad, sleutel, actief, zijkant, stip }: TabProps) {
+function Tab({ pad, sleutel, actief, stip }: TabProps) {
   const theme = useTheme();
   const [heeftFocus, setFocus] = useState(false);
   const [ingedrukt, setIngedrukt] = useState(false);
@@ -272,12 +273,12 @@ function Tab({ pad, sleutel, actief, zijkant, stip }: TabProps) {
         //    Slot naar de DOM en gooit "Failed to set an indexed property" —
         //    dat was een wit scherm op elk tabblad, gemeten.
         style={StyleSheet.flatten([
-          styles.knop,
-          zijkant ? styles.knopZijkant : styles.knopRij,
+          styles.tab,
           {
-            backgroundColor: c.panel,
-            borderColor: actief ? c.accent : c.border,
-            borderWidth: actief ? 2 : 1,
+            // QS8-899: de actieve stand is een linkerrand van 2 punten in accent, een andere achtergrond en een
+            // vet label. Inactief is de rand er ook, maar in de kleur van de kolom, zodat het label niet schuift.
+            backgroundColor: actief ? c.panel : c.panelDark,
+            borderLeftColor: actief ? c.accent : c.panelDark,
             opacity: ingedrukt ? 0.7 : 1,
           },
           focusRing(theme, heeftFocus),
@@ -287,7 +288,7 @@ function Tab({ pad, sleutel, actief, zijkant, stip }: TabProps) {
           <Text
             style={[
               styles.label,
-              { color: actief ? c.accent : c.text, fontWeight: actief ? '700' : '600' },
+              { color: actief ? c.accent : c.textSecondary, fontWeight: actief ? '700' : '600' },
             ]}
           >
             {t(sleutel)}
@@ -310,13 +311,13 @@ const styles = StyleSheet.create({
   // ernaast. Besluit van Quinten 18-11-2026: ook op een telefoon onder elkaar.
   bovenrand: {
     flexDirection: 'column',
-    gap: afstand.s,
+    gap: afstand.xs,
     padding: afstand.m,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   zijkant: {
     width: MENU_KOLOMBREEDTE,
-    gap: afstand.s,
+    gap: afstand.xs,
     padding: afstand.m,
     borderRightWidth: StyleSheet.hairlineWidth,
   },
@@ -328,9 +329,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: afstand.l,
   },
-  // Smal: vijf gelijke knoppen die een regel delen en omslaan als het niet past.
-  knopRij: { alignItems: 'flex-start' },
-  knopZijkant: { alignItems: 'flex-start' },
+  // QS8-899: een tab van de zijbalk van de Status Tracker. Padding 12 links en 14 rechts (7 boven en onder is daar
+  // een tikvlak van 30 punten; hier houdt `minHeight` 44 het tikvlak, QS8-705, en `afstand.s` is de dichtstbijzijnde
+  // waarde). Alleen links een rand van 2 punten.
+  tab: {
+    minHeight: 44,
+    justifyContent: 'center',
+    alignItems: 'flex-start',
+    paddingVertical: afstand.s,
+    paddingLeft: afstand.m,
+    paddingRight: space.sectie.paddingHorizontal,
+    borderLeftWidth: 2,
+    borderRadius: 0,
+  },
+  groepskop: { marginTop: afstand.s, marginBottom: afstand.xs, paddingHorizontal: space.sectie.paddingHorizontal },
   inhoud: { flexDirection: 'row', alignItems: 'center' },
   label: { fontSize: 15 },
   stip: { width: 8, height: 8, borderRadius: 4, marginLeft: afstand.s },

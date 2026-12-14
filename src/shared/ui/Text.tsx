@@ -105,6 +105,22 @@ export function Eyebrow({ children, ...rest }: Omit<Props, 'muted'>) {
   );
 }
 
+/**
+ * De kop boven een groep in het menu — QS8-899, de groepskop van de zijbalk van de Status Tracker.
+ *
+ * ⚠️ 11 punten, hoofdletters en `textSecondary`. De hoofdletters komen uit `textTransform` en niet uit de
+ *    catalogus: de tekst blijft gewone tekst voor een schermlezer en voor de vertaler. De letterafstand
+ *    (0.9, de .08em van de Status Tracker op 11 punten) heeft geen token en is hier gemeten overgenomen.
+ */
+export function Menukop({ children, ...rest }: Omit<Props, 'muted'>) {
+  const c = useTheme().colors;
+  return (
+    <RNText accessibilityRole="header" style={[styles.menukop, { color: c.textSecondary }]} {...rest}>
+      {children}
+    </RNText>
+  );
+}
+
 const styles = StyleSheet.create({
   doorgestreept: { textDecorationLine: 'line-through' },
   heading: { fontSize: 26, fontWeight: '700', lineHeight: 32 },
@@ -112,4 +128,5 @@ const styles = StyleSheet.create({
   body: { fontSize: 15, lineHeight: 22 },
   caption: { fontSize: 13, lineHeight: 18 },
   eyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.6 },
+  menukop: { fontSize: 11, letterSpacing: 0.9, textTransform: 'uppercase' },
 });

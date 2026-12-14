@@ -1,0 +1,49 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { describe, expect, it } from 'vitest';
+
+import { zonderCommentaar } from '../../scripts/zonder-commentaar.mjs';
+import { MENUGROEPEN } from '../../src/shared/ui/tabbladen';
+
+/**
+ * De menustijl van de zijbalk van de Status Tracker — QS8-899.
+ *
+ * ⚠️ Brontoets: de stijl is alleen in een echte browser te zien (afdrukken in `docs/afdrukken/`). Deze toets
+ *    bewaakt wat een refactor stil kan loslaten: de linkerrand in accent, het tikvlak, geen kleurliteraal en
+ *    een kop per groep.
+ *
+ * IJKING — met de hand, 14-12-2026:
+ *   a  `borderLeftColor: actief ? c.accent : …` -> `c.border` -> rood: 'actieve rand'
+ *   b  `minHeight: 44` uit `tab` -> rood: 'tikvlak'
+ *   c  `<Menukop>` uit `MenuGroep` halen -> rood: 'kop per groep'
+ *   d  `textTransform: 'uppercase'` uit `menukop` -> rood: 'groepskop'
+ */
+const lees = (pad: string) => zonderCommentaar(readFileSync(join(__dirname, '../..', pad), 'utf8'));
+const taakbalk = lees('src/shared/ui/Taakbalk.tsx');
+const tekst = lees('src/shared/ui/Text.tsx');
+
+describe('menustijl', () => {
+  it('de actieve rand is accent, links, 2 punten', () => {
+    expect(taakbalk).toMatch(/borderLeftColor:\s*actief\s*\?\s*c\.accent/);
+    expect(taakbalk).toMatch(/borderLeftWidth:\s*2/);
+  });
+
+  it('tikvlak: een tab is minstens 44 punten', () => {
+    expect(taakbalk).toMatch(/tab:\s*\{[^}]*minHeight:\s*44/);
+  });
+
+  it('geen kleurliteraal in het menu', () => {
+    expect(taakbalk).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(/);
+  });
+
+  it('kop per groep: elke groep rendert een Menukop met haar sleutel', () => {
+    expect(taakbalk).toMatch(/<Menukop>\{t\(groep\.kop\)\}<\/Menukop>/);
+    expect(new Set(MENUGROEPEN.map((g) => g.kop)).size).toBe(MENUGROEPEN.length);
+  });
+
+  it('groepskop: 11 punten, hoofdletters, secundaire kleur', () => {
+    expect(tekst).toMatch(/menukop:\s*\{[^}]*fontSize:\s*11[^}]*textTransform:\s*'uppercase'/);
+    expect(tekst).toMatch(/Menukop[\s\S]*?c\.textSecondary/);
+  });
+});
