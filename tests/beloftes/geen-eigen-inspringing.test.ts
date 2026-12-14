@@ -47,9 +47,9 @@ export function eigenInspringingen(bron: string): readonly string[] {
   );
 }
 
-/** Een `<Subheading>` die een kop uit de catalogus draagt (`…kop` of `…_kop`). */
+/** Een `<Subheading>` die een kop uit de catalogus draagt (`…kop`, `…_kop`, `….titel` of `…_titel`). */
 export function koppenAlsSubheading(bron: string): readonly string[] {
-  return [...zonderCommentaar(bron).matchAll(/<Subheading[^>]*>\s*\{\s*t\(\s*'[^']*(?:\.kop|_kop)'/g)].map((m) => m[0]);
+  return [...zonderCommentaar(bron).matchAll(/<Subheading[^>]*>\s*\{\s*t\(\s*'[^']*(?:\.kop|_kop|\.titel|_titel)'/g)].map((m) => m[0]);
 }
 
 /** Het aantal `<Card hoofd>` in een bron. */
@@ -57,22 +57,14 @@ export function aantalHoofdpanelen(bron: string): number {
   return [...zonderCommentaar(bron).matchAll(/<Card\b[^>]*\bhoofd\b/g)].length;
 }
 
-/**
- * De bevestigteksten van een commitment, straf of deadline blijven `Body` onder de kop (review QS8-910): `Sectie.hulp`
- * toont `Caption`, kleiner en grijzer, en wat de gebruiker moet lezen voor hij bevestigt (domeinregel 5) mag niet dempen.
- * Een uitzondering, mét reden; wil Quinten ze toch ingesprongen, dan vraagt dat een `Body`-variant van `hulp`.
- */
-const BEVESTIGTEKSTEN = ['deadline.verzoek_uitleg', 'straf.team.haal_niet', 'straf.bevestig_uitleg', 'stuurloos.afwikkelen_uitleg'];
-
 /** Een uitleg (`…uitleg…`-sleutel) die los onder een kop staat in plaats van in `hulp`: hij springt dan niet mee (QS8-910). */
 export function uitlegNaSectie(bron: string): readonly string[] {
   return [
     ...zonderCommentaar(bron).matchAll(
-      /<Sectie\b[^>]*\/>\s*<(?:Body|Caption)[^>]*>\s*\{[^}]*t\(\s*'[^']*uitleg[^']*'/g,
+      /<Sectie\b[^>]*(?:\/>|[^/]>)\s*<(?:Body|Caption)[^>]*>\s*\{[^}]*t\(\s*'[^']*uitleg[^']*'/g,
     ),
   ]
-    .map((m) => m[0])
-    .filter((m) => !BEVESTIGTEKSTEN.some((k) => m.includes(k)));
+    .map((m) => m[0]);
 }
 
 function bronBestanden(map: string): string[] {
@@ -87,7 +79,16 @@ const KOPSCHERMEN = [
   'app/groep/[id].tsx',
   'app/teamdoel/[id].tsx',
   'app/meldingen.tsx',
+  'app/doel/weekdoelen/[id].tsx',
+  'app/organisatie/[id].tsx',
   'src/shared/ui/Weekplanblok.tsx',
+  'src/shared/ui/Groepskaart.tsx',
+  'src/shared/ui/Ketting.tsx',
+  'src/schermen/groep/DempGroep.tsx',
+  'src/schermen/groep/KlassementSchakelaar.tsx',
+  'src/schermen/groep/KlassementUitnodiging.tsx',
+  'src/schermen/groep/OntdekKaart.tsx',
+  'src/schermen/teamdoel/AfrondKaart.tsx',
 ];
 
 describe('eigenInspringingen', () => {
@@ -107,6 +108,7 @@ describe('koppenAlsSubheading en aantalHoofdpanelen', () => {
   it('treffen een catalogus-kop, en laten een titel of naam met rust', () => {
     expect(koppenAlsSubheading("<Subheading>{t('weekplan.kop')}</Subheading>")).toHaveLength(1);
     expect(koppenAlsSubheading("<Subheading>{t('deling.koppel_kop')}</Subheading>")).toHaveLength(1);
+    expect(koppenAlsSubheading("<Subheading>{t('demping.titel')}</Subheading>")).toHaveLength(1);
     expect(koppenAlsSubheading('<Subheading>{d.title}</Subheading>')).toEqual([]);
     expect(koppenAlsSubheading('<Subheading>{groep.name}</Subheading>')).toEqual([]);
   });
@@ -161,8 +163,14 @@ describe('geen uitleg onder een sectiekop buiten de sectie', () => {
   it('vindt een losse uitleg, en laat hulp en een inhoudsregel met rust', () => {
     expect(uitlegNaSectie("<Sectie kop={k} />\n<Body muted>{t('beloning.uitleg')}</Body>")).toHaveLength(1);
     expect(uitlegNaSectie("<Sectie kop={k} />\n<Caption>{t('a.uitleg_groep')}</Caption>")).toHaveLength(1);
+    expect(uitlegNaSectie("<Sectie kop={k}>\n<Body muted>{t('ontdek.beheer_uitleg')}</Body>\n</Sectie>")).toHaveLength(1);
     expect(uitlegNaSectie("<Sectie kop={k} hulp={t('beloning.uitleg')} />")).toEqual([]);
     expect(uitlegNaSectie('<Sectie kop={k} />\n<Body>{bestaand.body}</Body>')).toEqual([]);
+  });
+
+  it('kent de bevestigteksten niet meer als uitzondering: ook die staan in hulp', () => {
+    expect(uitlegNaSectie("<Sectie kop={k} />\n<Body>{t('straf.bevestig_uitleg')}</Body>")).toHaveLength(1);
+    expect(uitlegNaSectie("<Sectie kop={k} />\n<Body>{t('deadline.verzoek_uitleg')}</Body>")).toHaveLength(1);
   });
 
   it.each(KOPSCHERMEN)('%s', (f) => {
@@ -175,5 +183,25 @@ describe('de maten zelf', () => {
     expect(regel.vak).toBe(13);
     expect(regel.gap).toBe(8);
     expect(inspringing).toEqual({ fijn: 19, grof: 36 });
+  });
+});
+
+describe('bevestigteksten zijn Body en geen Caption (QS8-913, domeinregel 5)', () => {
+  const SLEUTELS = ['deadline.verzoek_uitleg', 'straf.team.haal_niet', 'straf.bevestig_uitleg', 'stuurloos.afwikkelen_uitleg'];
+  const doel = zonderCommentaar(readFileSync(join(WORTEL, 'app/doel/[id].tsx'), 'utf8'));
+
+  it.each(SLEUTELS)('%s staat in een Sectie met hulpNormaal', (sleutel) => {
+    const i = doel.indexOf(sleutel);
+    expect(i, sleutel).toBeGreaterThan(-1);
+    const sectie = doel.slice(doel.lastIndexOf('<Sectie', i), doel.indexOf('/>', i));
+    // De sleutel staat in de props van die Sectie (geen eerder `/>`, geen losse Body of Caption ertussen) en de vlag is aan.
+    expect(sectie.slice(0, sectie.indexOf(sleutel))).not.toMatch(/<(?:Body|Caption)\b|\/>/);
+    expect(sectie).toMatch(/\bhulp=\{[^]*\}\s+hulpNormaal\s*$/);
+    expect(sectie).not.toMatch(/hulpNormaal\s*=/);
+  });
+
+  it('Sectie rendert hulpNormaal als Body en de gewone hulp als Caption', () => {
+    const bron = zonderCommentaar(readFileSync(join(WORTEL, 'src/shared/ui/Sectie.tsx'), 'utf8'));
+    expect(bron).toMatch(/hulpNormaal \? <Body>\{hulp\}<\/Body> : <Caption>\{hulp\}<\/Caption>/);
   });
 });

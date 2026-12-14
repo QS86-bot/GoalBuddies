@@ -62,7 +62,7 @@ import {
   MilestoneProgress,
   Screen,
   Sectie,
-  Subheading,
+  Regel,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -772,8 +772,7 @@ function DoelKaart({
 
   return (
     <Card nested>
-      <Subheading>{lid.display_name}</Subheading>
-      <Body>{lid.goal_title}</Body>
+      <Regel markering={{ soort: 'leeg' }} titel={lid.display_name} meta={<Body muted>{lid.goal_title}</Body>}>
 
       {/*
         ⚠️ MilestoneProgress en geen scorebalk. Voortgang is mijlpaalgebaseerd en
@@ -801,6 +800,7 @@ function DoelKaart({
           {fout === null ? null : <Caption danger>{fout}</Caption>}
         </>
       ) : null}
+      </Regel>
     </Card>
   );
 }
