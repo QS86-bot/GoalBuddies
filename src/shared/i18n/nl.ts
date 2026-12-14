@@ -3317,7 +3317,6 @@ export const nl = {
   'profiel_ander.ingang_zelf': 'Bekijk je profiel',
   'groepdetail.naar_leden': 'Alle leden',
 
-  'melden.titel': 'Melden',
   'melden.persoon_knop': 'Deze persoon melden',
   'melden.bericht_knop': 'Dit bericht melden',
   'melden.reden_label': 'Wat is er aan de hand?',

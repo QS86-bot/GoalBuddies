@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { zonderCommentaar } from '../../scripts/zonder-commentaar.mjs';
+import { kapAf, telTekens } from '../../src/shared/tekst';
 import { en } from '../../src/shared/i18n/en';
 import { nl } from '../../src/shared/i18n/nl';
 
@@ -143,12 +144,27 @@ describe('De uitlijning van de veldknoppen (QS8-912)', () => {
 });
 
 describe('De chatknoppen (QS8-912)', () => {
+  it('het weghaal-label (ook de tooltip) kapt een lang bericht af, met de tekenhelper en niet met slice', () => {
+    const rij = blokken(lees('src/shared/ui/ChatRegel.tsx')).find((b) => b.includes('chat.weghalen_label'))!;
+    expect(rij).toContain('kapAf(bubbeltekst(body, bijlage), WEGHAAL_LABEL_MAX)');
+    expect(lees('src/shared/ui/ChatRegel.tsx')).toContain('const WEGHAAL_LABEL_MAX = 40');
+    expect(kapAf('a'.repeat(4000), 40).length).toBeLessThanOrEqual(40);
+    expect(telTekens(kapAf('😀'.repeat(100), 40))).toBeLessThanOrEqual(40);
+  });
+
+  it('beide bijlageknoppen gaan dicht zolang er één bezig is', () => {
+    const chat = lees('app/groep/chat/[id].tsx');
+    for (const sleutel of ['chatfoto.knop', 'chatdoc.knop']) {
+      expect(blokken(chat).find((b) => b.includes(sleutel)), sleutel).toContain('disabled={keuze.bezig !== null}');
+    }
+  });
+
   it('weghalen noemt het bericht in zijn label, in beide talen, en is de prullenbak in de gevaarvariant', () => {
     expect((nl as Record<string, string>)['chat.weghalen_label']).toContain('{tekst}');
     expect((en as Record<string, string>)['chat.weghalen_label']).toContain('{tekst}');
     const rij = blokken(lees('src/shared/ui/ChatRegel.tsx')).find((b) => b.includes('chat.weghalen_label'))!;
     expect(rij).toContain('variant="gevaar"');
-    expect(rij).toMatch(/tekst: bubbeltekst\(/);
+    expect(rij).toMatch(/tekst: kapAf\(bubbeltekst\(/);
   });
 
   it('een bijlage weghalen is close (uit het voorbeeld) en nooit de prullenbak', () => {

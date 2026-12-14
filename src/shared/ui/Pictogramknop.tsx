@@ -189,7 +189,7 @@ export function Pictogramknop({
       accessibilityState={{ disabled: disabled || laden, ...(bezig === undefined && !laden ? {} : { busy: laden || bezig === true }), ...keuzeAria?.state }}
       {...keuzeAria?.aria}
       style={({ pressed }) =>
-        knopStijl({ theme, variant, disabled: disabled || laden, actief: !disabled && hover, pressed, heeftFocus, metTekst: tekst !== undefined, block })
+        knopStijl({ theme, variant, disabled: disabled || laden, actief: !(disabled || laden) && hover, pressed, heeftFocus, metTekst: tekst !== undefined, block })
       }
     >
       <Inhoud glyph={glyph} tekst={tekst} laden={laden} kleur={kleur.tekst} />

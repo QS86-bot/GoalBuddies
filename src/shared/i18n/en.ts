@@ -2705,7 +2705,6 @@ export const en: Record<Sleutel, string> = {
   'profiel_ander.ingang_zelf': 'View your profile',
   'groepdetail.naar_leden': 'All members',
 
-  'melden.titel': 'Report',
   'melden.persoon_knop': 'Report this person',
   'melden.bericht_knop': 'Report this message',
   'melden.reden_label': 'What is going on?',

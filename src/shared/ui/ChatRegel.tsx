@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { t } from '../i18n';
+import { kapAf } from '../tekst';
 
 import { radius, space, useTheme } from '../theme';
 
@@ -166,7 +167,7 @@ export function ChatRegel({
               <Pictogramknop
                 glyph="trash-can-outline"
                 variant="gevaar"
-                accessibilityLabel={t('chat.weghalen_label', { tekst: bubbeltekst(body, bijlage) })}
+                accessibilityLabel={t('chat.weghalen_label', { tekst: kapAf(bubbeltekst(body, bijlage), WEGHAAL_LABEL_MAX) })}
                 onPress={onWeghalen}
               />
             )}
@@ -216,6 +217,9 @@ function Bijlage({ bijlage }: { readonly bijlage: Chatbijlage }) {
  *    onderscheidt drie bijlagen van elkaar. Is hij leeg, dan valt hij terug op de
  *    soort — nooit op het pad, want dat noemt twee uuid's.
  */
+/** Het label van de weghaalknop is ook de tooltip op web: een lang bericht wordt daar niet voluit herhaald. */
+const WEGHAAL_LABEL_MAX = 40;
+
 function bubbeltekst(body: string, bijlage: Chatbijlage | undefined): string {
   if (body !== '') return body;
   if (bijlage === undefined) return body;
