@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { zonderCommentaar } from '../../scripts/zonder-commentaar.mjs';
+import { nl } from '../../src/shared/i18n/nl';
 import { MENUGROEPEN } from '../../src/shared/ui/tabbladen';
 
 /**
@@ -45,5 +46,9 @@ describe('menustijl', () => {
   it('groepskop: 11 punten, hoofdletters, secundaire kleur', () => {
     expect(tekst).toMatch(/groepskop:\s*\{[^}]*fontSize:\s*11[^}]*textTransform:\s*'uppercase'/);
     expect(tekst).toMatch(/Groepskop[\s\S]*?c\.textSecondary/);
+  });
+
+  it('de groep met Profiel en Instellingen heet Jij (besluit Quinten, 14-12-2026)', () => {
+    expect(nl['tab.menukop_account']).toBe('Jij');
   });
 });

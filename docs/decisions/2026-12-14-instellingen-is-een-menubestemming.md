@@ -22,7 +22,7 @@ Besluit van Quinten, 14-12-2026, onder EPIC QS8-896: Instellingen krijgt een eig
 - **Tikvlak 44 punten blijft** (QS8-705). De Status Tracker komt met padding 7 op ongeveer 30. Verticaal gebruikt het menu `afstand.s` (8) onder `minHeight: 44`; een token voor 7 bestaat niet en is niet toegevoegd, omdat QS8-897 tegelijk aan `tokens.ts` werkt. Rechts is 14 (`space.sectie`), links 12 (`afstand.m`).
 - **Letterafstand van de groepskop** (0.9) heeft geen token en staat in `Groepskop` (`Text.tsx`).
 - **Tablabel blijft 15 punten** (de Status Tracker gebruikt 13).
-- **De groepsnamen** (Dagelijks, Account) zijn tekst voor de gebruiker en door de bouwsessie gekozen. Aanpassen is een tekstwijziging in de catalogus.
+- **De groepsnamen** zijn tekst voor de gebruiker. "Dagelijks" is door de bouwsessie gekozen. De groep met Profiel en Instellingen heet "Jij" (EN: "You"), besluit van Quinten op 14-12-2026; "Account" botste met het onderdeel Account in Instellingen.
 
 ## Niet gedaan, en bewust
 
