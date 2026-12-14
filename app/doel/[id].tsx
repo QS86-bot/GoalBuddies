@@ -2060,7 +2060,7 @@ function Spoor({ commitmentId }: { readonly commitmentId: string }) {
  *    index `(goal_id, order_index)` is DEFERRABLE: schuiven mag binnen één
  *    transactie, en PostgREST geeft je er per verzoek precies één.
  */
-function Mijlpalen({
+export function Mijlpalen({
   doel,
   onKlaar,
   onCoach,
@@ -2087,6 +2087,8 @@ function Mijlpalen({
   const [datum, setDatum] = useState('');
   /** De mijlpaal die op dit moment bewerkt wordt, of `null`. */
   const [bewerkt, setBewerkt] = useState<Mijlpaal | null>(null);
+  /** De mijlpaal waar de verwijdervraag bij openstaat, of `null` (QS8-912: niets verdwijnt zonder bevestiging). */
+  const [vraagt, setVraagt] = useState<string | null>(null);
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<string | null>(null);
   const [ronde, setRonde] = useState(0);
@@ -2153,11 +2155,14 @@ function Mijlpalen({
   }
 
   async function weg(id: string) {
+    setBezig(true);
     const uitkomst = await verwijderMijlpaal(id);
+    setBezig(false);
     if (!uitkomst.ok) {
       setFout(uitkomst.melding);
       return;
     }
+    setVraagt(null);
     ververs();
   }
 
@@ -2282,11 +2287,22 @@ function Mijlpalen({
                   glyph="trash-can-outline"
                   variant="gevaar"
                   accessibilityLabel={t('mijlpalenblok.verwijderen_label', { titel: m.title })}
-                  onPress={() => void weg(m.id)}
+                  onPress={() => {
+                    setFout(null);
+                    setVraagt(m.id);
+                  }}
                 />
                 </View>
               }
             >
+              {vraagt !== m.id ? null : (
+                <Bevestiging
+                  tekst={bevestigingen().mijlpaalVerwijderen}
+                  bezig={bezig}
+                  onBevestig={() => void weg(m.id)}
+                  onAnnuleer={() => setVraagt(null)}
+                />
+              )}
               {bewerkt?.id === m.id ? (
                 <MijlpaalBewerken
                   mijlpaal={bewerkt}

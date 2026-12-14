@@ -35,6 +35,8 @@ import { toonKlokTijd, type TimeZone } from '@/shared/time';
 import {
   AsyncView,
   Body,
+  Bevestiging,
+  bevestigingen,
   Button,
   Pictogramknop,
   Caption,
@@ -277,6 +279,8 @@ export default function GroepChat() {
    *    donker. Vandaar één geopend bericht tegelijk in de state.
    */
   const [meldId, setMeldId] = useState<string | null>(null);
+  /** Het eigen bericht waar de weghaalvraag bij openstaat (QS8-912: niets verdwijnt zonder bevestiging). */
+  const [wegId, setWegId] = useState<string | null>(null);
   const [meldBezig, setMeldBezig] = useState(false);
   const [meldFout, setMeldFout] = useState<string | null>(null);
   const [gemeld, setGemeld] = useState<readonly string[]>([]);
@@ -429,7 +433,7 @@ export default function GroepChat() {
                     vanMij={regel.bericht.sender_id === userId}
                     tijd={toonKlokTijd(regel.bericht.created_at, tz, opmaaktaal())}
                     {...(regel.bericht.sender_id === userId
-                      ? { onWeghalen: () => void haalWeg(regel.bericht.id) }
+                      ? { onWeghalen: () => setWegId(regel.bericht.id) }
                       : { onMelden: () => setMeldId(regel.bericht.id) })}
                   />
                 )
@@ -446,6 +450,17 @@ export default function GroepChat() {
                   setMeldId(null);
                   setMeldFout(null);
                 }}
+              />
+            )}
+
+            {wegId === null ? null : (
+              <Bevestiging
+                tekst={bevestigingen().berichtWeghalen}
+                onBevestig={() => {
+                  void haalWeg(wegId);
+                  setWegId(null);
+                }}
+                onAnnuleer={() => setWegId(null)}
               />
             )}
 
@@ -540,6 +555,7 @@ function Invoer({
       <Pictogramknop
         glyph="send"
         accessibilityLabel={t('chat.versturen')}
+        variant="accent"
         laden={bezig}
         // ⚠️ Een bijlage zonder onderschrift is een volwaardig bericht — spiegel
         //    van `chat_messages_inhoud_vereist` (0024) en van `berichtSchema`.

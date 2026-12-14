@@ -73,11 +73,15 @@ interface Props {
   readonly onPress: () => void;
   /** Verplicht, uit de catalogus. Ook de tooltip op web. */
   readonly accessibilityLabel: string;
-  readonly variant?: 'stil' | 'gevaar';
+  /**
+   * `accent`: de hoofdactie naast gewone symboolknoppen (de verstuurknop in de chat). Dezelfde omlijnde vorm, maar de
+   * rand is de accentkleur van het palet; er komt geen eigen kleur bij en geen vulling (er is geen gevulde knop, QS8-897).
+   */
+  readonly variant?: 'stil' | 'gevaar' | 'accent';
   readonly disabled?: boolean;
   /**
-   * De variant met tekst: het symbool staat links van een korte tekst. De tekst is dan ook het label, tenzij de
-   * aanroeper een eigen `accessibilityLabel` geeft die meer zegt (bv. met de titel erbij).
+   * De variant met tekst: het symbool staat links van een korte tekst. Het `accessibilityLabel` blijft verplicht en
+   * mag meer zeggen dan de tekst (bv. met de titel erbij).
    */
   readonly tekst?: string;
   /** Vult de beschikbare breedte (zoals `Button`). */
@@ -92,10 +96,16 @@ interface Props {
 
 const GLYPHGROOTTE = 18;
 
+/** De kleuren per variant: `accent` is de stille knop met de accentkleur van het palet als rand. */
+function kleurenVan(c: ReturnType<typeof useTheme>['colors'], variant: 'stil' | 'gevaar' | 'accent') {
+  const k = knopkleuren(c, variant === 'accent' ? 'stil' : variant);
+  return variant === 'accent' ? { ...k, rand: c.accent } : k;
+}
+
 /** De vorm van één stand van de knop; apart van het component zodat dat onder de vijftig regels blijft (regel 15). */
 function knopStijl(o: {
   readonly theme: ReturnType<typeof useTheme>;
-  readonly variant: 'stil' | 'gevaar';
+  readonly variant: 'stil' | 'gevaar' | 'accent';
   readonly disabled: boolean;
   readonly actief: boolean;
   readonly pressed: boolean;
@@ -103,7 +113,7 @@ function knopStijl(o: {
   readonly metTekst: boolean;
   readonly block: boolean;
 }) {
-  const kleur = knopkleuren(o.theme.colors, o.variant);
+  const kleur = kleurenVan(o.theme.colors, o.variant);
   const minimum = raakminimum(Platform.OS, heeftGrofteWijzer());
   return [
     styles.knop,
@@ -170,7 +180,7 @@ export function Pictogramknop({
   const [heeftFocus, setFocus] = useState(false);
   const [hover, setHover] = useState(false);
   const ref = useRef<View>(null);
-  const kleur = knopkleuren(theme.colors, variant);
+  const kleur = kleurenVan(theme.colors, variant);
   const keuzeAria = gekozen === undefined ? undefined : keuzeEigenschappen(gekozen, Platform.OS === 'web');
 
   useTooltip(ref, accessibilityLabel);

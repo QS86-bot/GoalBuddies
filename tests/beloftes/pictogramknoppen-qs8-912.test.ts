@@ -75,6 +75,27 @@ export const RIJEN: readonly Rij[] = [
   { gebied: 'Groep', bestand: 'app/groep/[id].tsx', bevat: "t('groepshelden.opnieuw')", glyph: 'refresh' },
   { gebied: 'Groep', bestand: 'app/groep/[id].tsx', bevat: "t('laden.opnieuw')", glyph: 'refresh' },
   { gebied: 'Groep', bestand: 'src/shared/ui/Groepskaart.tsx', bevat: "t('klassement.opnieuw')", glyph: 'refresh' },
+  { gebied: 'Vandaag', bestand: 'src/schermen/vandaag/WeekdoelKaart.tsx', bevat: "t('bewijsfoto.knop')", glyph: 'camera-outline' },
+  { gebied: 'Vandaag', bestand: 'src/schermen/vandaag/WeekdoelKaart.tsx', bevat: "t('bewijsfoto.weghalen')", glyph: 'close' },
+  { gebied: 'Vandaag', bestand: 'src/schermen/vandaag/delen.tsx', bevat: "t('vandaag.weekdoel_toevoegen')", glyph: 'plus' },
+  { gebied: 'Vandaag', bestand: 'app/beoordelen.tsx', bevat: "t('beoordelen.verversen')", glyph: 'refresh' },
+  { gebied: 'Tabbladen', bestand: 'app/(tabs)/doelen.tsx', bevat: "t('doelen.nieuw')", glyph: 'plus' },
+  { gebied: 'Tabbladen', bestand: 'app/(tabs)/lijst.tsx', bevat: "t('lijst.toevoegen')", glyph: 'plus' },
+  { gebied: 'Tabbladen', bestand: 'app/(tabs)/lijst.tsx', bevat: "t('lijst.deel_knop')", glyph: 'share-variant-outline' },
+  { gebied: 'Tabbladen', bestand: 'app/(tabs)/lijst.tsx', bevat: "t('lijst.deel_met_label'", glyph: 'share-variant-outline' },
+  { gebied: 'Tabbladen', bestand: 'app/(tabs)/groep.tsx', bevat: "t('groepen.aanmaken')", glyph: 'plus' },
+  { gebied: 'Tabbladen', bestand: 'app/(tabs)/groep.tsx', bevat: "t('groepen.mensen_zoeken')", glyph: 'magnify' },
+  { gebied: 'Profiel', bestand: 'app/(tabs)/profiel.tsx', bevat: "t('prestaties.ingang_knop')", glyph: 'trophy-outline' },
+  { gebied: 'Profiel', bestand: 'app/(tabs)/profiel.tsx', bevat: "t('statistiek.ingang_knop')", glyph: 'chart-line' },
+  { gebied: 'Profiel', bestand: 'app/(tabs)/profiel.tsx', bevat: "t('meldingen.ingang_knop')", glyph: 'bell-outline' },
+  { gebied: 'Profiel', bestand: 'app/(tabs)/profiel.tsx', bevat: "t('meldingen.ingang_opnieuw')", glyph: 'refresh' },
+  { gebied: 'Profiel', bestand: 'src/shared/ui/AvatarKeuze.tsx', bevat: "t('avatar.kiezen')", glyph: 'camera-outline' },
+  { gebied: 'Profiel', bestand: 'src/shared/ui/AvatarKeuze.tsx', bevat: "t('avatar.verwijderen')", glyph: 'trash-can-outline' },
+  { gebied: 'Profiel', bestand: 'src/shared/ui/Deelknop.tsx', bevat: 'terugmelding ?? label', glyph: 'share-variant-outline' },
+  { gebied: 'Prestaties', bestand: 'src/schermen/prestaties/DeelMetGroep.tsx', bevat: "t('prestaties.deel_sluiten')", glyph: 'close' },
+  { gebied: 'Rest', bestand: 'app/doel/coach/[id].tsx', bevat: "t('coach.opnieuw')", glyph: 'refresh' },
+  { gebied: 'Rest', bestand: 'app/doel/weekdoelen/[id].tsx', bevat: "t('weekcoach.opnieuw')", glyph: 'refresh' },
+  { gebied: 'Rest', bestand: 'src/schermen/instellingen/PrivacyPaneel.tsx', bevat: "t('melden.geblokkeerd_opnieuw')", glyph: 'refresh' },
 ];
 
 // Gelezen zonder commentaar: een uitgecommentarieerde aanroep telt niet als aanroep (QS8-568).
@@ -143,7 +164,68 @@ describe('De uitlijning van de veldknoppen (QS8-912)', () => {
   });
 });
 
+describe('Delen en bewijs (QS8-912)', () => {
+  it('Delen op de To-do is symbool met tekst, en bij één groep staat de groepsnaam vóór de tik in de tekst', () => {
+    const delen = blokken(lees('app/(tabs)/lijst.tsx')).filter((x) => x.includes('share-variant-outline'));
+    expect(delen).toHaveLength(2);
+    for (const b of delen) expect(b, b).toContain("tekst={");
+    expect(delen[0]).toContain("t('lijst.deel_met_label', { groep: enige.name })");
+    expect(delen[1]).toContain("t('lijst.deel_met_label', { groep: gekozen.name })");
+  });
+
+  it('een profielfoto verwijderen is echt weg: de prullenbak in de gevaarvariant, en nooit close', () => {
+    const b = blokken(lees('src/shared/ui/AvatarKeuze.tsx')).find((x) => x.includes('avatar.verwijderen'))!;
+    expect(b).toContain('glyph="trash-can-outline"');
+    expect(b).toContain('variant="gevaar"');
+    expect(b).not.toContain('"close"');
+  });
+
+  it('de stap na de tik noemt met welke groep: het label bij één groep, "Gedeeld met" erna, de uitleg bij meer', () => {
+    expect(nl['lijst.deel_met_label']).toContain('{groep}');
+    expect(en['lijst.deel_met_label']).toContain('{groep}');
+    expect(nl['lijst.deel_aan']).toContain('{groep}');
+    expect(nl['lijst.deel_uitleg']).toMatch(/alleen de groep die je kiest/);
+  });
+
+  it('de terugmelding van Deelknop blijft tekst en is ook het label', () => {
+    const b = blokken(lees('src/shared/ui/Deelknop.tsx'))[0]!;
+    expect(b).toContain('tekst: terugmelding');
+    expect(b).toContain('accessibilityLabel={terugmelding ?? label}');
+  });
+
+  it('de profielingangen en de avatarknoppen zijn alleen een symbool', () => {
+    for (const f of ['app/(tabs)/profiel.tsx', 'src/shared/ui/AvatarKeuze.tsx']) {
+      for (const b of blokken(lees(f))) expect(b, `${f}: ${b}`).not.toContain('tekst=');
+    }
+  });
+});
+
 describe('De chatknoppen (QS8-912)', () => {
+  it('versturen is de hoofdactie: de accentvariant, en die komt uit het palet en niet uit een eigen kleur', () => {
+    const chat = lees('app/groep/chat/[id].tsx');
+    expect(blokken(chat).find((b) => b.includes('chat.versturen'))).toContain('variant="accent"');
+    const knop = lees('src/shared/ui/Pictogramknop.tsx');
+    expect(knop).toContain('rand: c.accent');
+    expect(knop).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(/);
+  });
+
+  it('een eigen bericht verdwijnt niet zonder bevestiging: de prullenbak opent alleen de vraag', () => {
+    const chat = lees('app/groep/chat/[id].tsx');
+    expect(chat).toMatch(/onWeghalen: \(\) => setWegId\(/);
+    // Eén definitie en precies één aanroep, en die staat in `onBevestig` van de vraag.
+    expect(chat.match(/haalWeg\(/g)).toHaveLength(2);
+    const vraag = chat.slice(chat.indexOf('<Bevestiging'), chat.indexOf('/>', chat.indexOf('<Bevestiging')));
+    expect(vraag).toContain('berichtWeghalen');
+    expect(vraag).toMatch(/onBevestig=\{\(\) => \{\s*void haalWeg\(wegId\);/);
+    expect(vraag).toMatch(/onAnnuleer=\{\(\) => setWegId\(null\)\}/);
+  });
+
+  it('de weghaalvraag noemt de prijs, in beide talen', () => {
+    for (const taal of [nl, en] as Record<string, string>[]) {
+      for (const k of ['titel', 'uitleg', 'knop']) expect(taal[`bevestiging.bericht_weghalen.${k}`], k).toBeTruthy();
+    }
+  });
+
   it('het weghaal-label (ook de tooltip) kapt een lang bericht af, met de tekenhelper en niet met slice', () => {
     const rij = blokken(lees('src/shared/ui/ChatRegel.tsx')).find((b) => b.includes('chat.weghalen_label'))!;
     expect(rij).toContain('kapAf(bubbeltekst(body, bijlage), WEGHAAL_LABEL_MAX)');

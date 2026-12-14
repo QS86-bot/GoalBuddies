@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { t } from '../i18n';
 import { Avatar } from './Avatar';
-import { Button } from './Button';
+import { Pictogramknop } from './Pictogramknop';
 import { Card } from './Card';
 import { Body, Caption, Subheading } from './Text';
 
@@ -52,15 +52,23 @@ export function AvatarKeuze({
         <Body muted>{t('avatar.uitleg')}</Body>
       </View>
 
-      <Button onPress={onKies} busy={bezig} variant="secundair">
-        {heeftFoto ? t('avatar.vervangen') : t('avatar.kiezen')}
-      </Button>
-
-      {heeftFoto ? (
-        <Button onPress={onWeghalen} disabled={bezig} variant="stil">
-          {t('avatar.verwijderen')}
-        </Button>
-      ) : null}
+      <View style={styles.avatarKnoppen}>
+        <Pictogramknop
+          glyph="camera-outline"
+          laden={bezig}
+          accessibilityLabel={heeftFoto ? t('avatar.vervangen') : t('avatar.kiezen')}
+          onPress={onKies}
+        />
+        {heeftFoto ? (
+          <Pictogramknop
+            glyph="trash-can-outline"
+            variant="gevaar"
+            disabled={bezig}
+            accessibilityLabel={t('avatar.verwijderen')}
+            onPress={onWeghalen}
+          />
+        ) : null}
+      </View>
 
       <Caption>
         {t('avatar.grens', { mb: String(Math.round(maxBytes / 1024 / 1024)) })}
@@ -72,4 +80,5 @@ export function AvatarKeuze({
 
 const styles = StyleSheet.create({
   avatarRij: { alignItems: 'center', flexDirection: 'row', gap: 12 },
+  avatarKnoppen: { flexDirection: 'row', gap: 8 },
 });

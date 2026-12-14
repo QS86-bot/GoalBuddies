@@ -15,6 +15,7 @@ import {
   AsyncView,
   Body,
   Button,
+  Pictogramknop,
   Caption,
   Card,
   Paginakop,
@@ -138,9 +139,13 @@ function Groepsacties({ toonAanmaken }: { readonly toonAanmaken: boolean }) {
     <>
       {/* Weg alleen als de lijst geladen is en leeg: dan staat hij in de lege staat. Tijdens laden en bij een fout blijft hij staan. */}
       {toonAanmaken ? (
-        <Button variant="primair" block onPress={() => router.push('/groep/nieuw')}>
-          {t('groepen.aanmaken')}
-        </Button>
+        <Pictogramknop
+          glyph="plus"
+          block
+          tekst={t('groepen.aanmaken')}
+          accessibilityLabel={t('groepen.aanmaken')}
+          onPress={() => router.push('/groep/nieuw')}
+        />
       ) : null}
       <Button variant="secundair" block onPress={() => router.push('/groep/deelnemen')}>
         {t('groepen.heb_code')}
@@ -155,9 +160,7 @@ function Groepsacties({ toonAanmaken }: { readonly toonAanmaken: boolean }) {
            eerste — en een lijst met vreemden bovenaan het scherm zou dit
            tabblad iets anders maken dan het is.
       */}
-      <Button variant="stil" block onPress={() => router.push('/mensen/zoek')}>
-        {t('groepen.mensen_zoeken')}
-      </Button>
+      <Pictogramknop glyph="magnify" accessibilityLabel={t('groepen.mensen_zoeken')} onPress={() => router.push('/mensen/zoek')} />
     </>
   );
 }

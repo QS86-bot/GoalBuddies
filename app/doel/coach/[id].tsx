@@ -36,6 +36,7 @@ import {
   AsyncView,
   Body,
   Button,
+  Pictogramknop,
   Caption,
   Card,
   Field,
@@ -592,9 +593,7 @@ function Genereren({
           <Button variant="primair" onPress={onKlaar}>
             {t('coach.zelf_toevoegen')}
           </Button>
-          <Button variant="stil" onPress={() => void start()}>
-            {t('coach.opnieuw')}
-          </Button>
+          <Pictogramknop glyph="refresh" accessibilityLabel={t('coach.opnieuw')} onPress={() => void start()} />
         </View>
       </Card>
     );

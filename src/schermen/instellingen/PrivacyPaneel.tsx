@@ -8,7 +8,7 @@ import { fetchBuddyBijdrage } from '@/modules/completions';
 
 import { t } from '@/shared/i18n';
 
-import { Body, Button, Caption, Card, Choice, Subheading, useAsync } from '@/shared/ui';
+import { Body, Button, Caption, Card, Choice, Pictogramknop, Subheading, useAsync } from '@/shared/ui';
 
 /**
  * Of je buiten je eigen groepen te vinden bent — QS8-476.
@@ -176,9 +176,7 @@ export function Blokkades() {
       <Card>
         <Subheading>{t('melden.geblokkeerd_titel')}</Subheading>
         <Body muted>{t('melden.geblokkeerd_fout')}</Body>
-        <Button variant="stil" onPress={herlaad}>
-          {t('melden.geblokkeerd_opnieuw')}
-        </Button>
+        <Pictogramknop glyph="refresh" accessibilityLabel={t('melden.geblokkeerd_opnieuw')} onPress={herlaad} />
       </Card>
     );
   }
