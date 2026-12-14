@@ -13,4 +13,6 @@ De toestand "geen aanbod" staat er niet bij: de tekst is na de review herschreve
 
 Gerenderd met de echte `InstallerenPaneel` en `Beginschermbanner` via react-native-web, met de user-agent per toestand en een nagemaakt `beforeinstallprompt`-event (`prompt()` en `userChoice`) voor de knop. De harnas is niet gecommit.
 
-Wat de afdrukken **niet** zijn: de volledige Instellingenpagina. Het paneel staat los, met de titel en uitleg van het onderdeel erboven; de lijst links op 1280 px en de kop van de pagina ontbreken. Het kruis in de banner is een nagetekend kruis (SVG): het echte pictogram uit `@expo/vector-icons` bundelt niet in deze harnas. De knop zelf is de echte `Pictogramknop`.
+Wat de afdrukken **niet** zijn: de volledige Instellingenpagina. Het paneel staat los, met de titel en uitleg van het onderdeel erboven; de lijst links op 1280 px en de kop van de pagina ontbreken. Het kruis in de sluitknop is een nagetekend kruis (SVG): het echte pictogram uit `@expo/vector-icons` bundelt niet in deze harnas. De knop zelf is de echte `Pictogramknop`.
+
+Bijgewerkt na de merge van #933: kop en uitleg staan nu in `Sectie` (de kop springt in, zoals de grendel in `geen-eigen-inspringing` eist) en de banner heeft de sluitknop met tekst onder de uitleg in plaats van rechts naast de kop.

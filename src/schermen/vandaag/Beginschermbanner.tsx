@@ -1,15 +1,14 @@
 import { useState, useSyncExternalStore } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform } from 'react-native';
 
 import { t } from '@/shared/i18n';
-import { space } from '@/shared/theme';
 import {
   onthoudUitlegGezien,
   toestelopslag,
   uitlegGezien,
   useInstalleren,
 } from '@/shared/pwa';
-import { Body, Card, Pictogramknop, Subheading } from '@/shared/ui';
+import { Card, Pictogramknop, Sectie } from '@/shared/ui';
 
 const GEEN_ABONNEMENT = () => () => undefined;
 
@@ -42,15 +41,15 @@ export function Beginschermbanner() {
 
   return (
     <Card nested>
-      <View style={styles.kop}>
-        <Subheading>{t('installeren.ios_titel')}</Subheading>
-        <Pictogramknop glyph="close" accessibilityLabel={t('installeren.ios_sluit')} onPress={sluit} />
-      </View>
-      <Body muted>{t('installeren.ios_stappen')}</Body>
+      <Sectie kop={t('installeren.ios_titel')} hulp={t('installeren.ios_stappen')}>
+        <Pictogramknop
+          glyph="close"
+          tekst={t('installeren.ios_sluit')}
+          accessibilityLabel={t('installeren.ios_sluit')}
+          onPress={sluit}
+        />
+      </Sectie>
     </Card>
   );
 }
 
-const styles = StyleSheet.create({
-  kop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.blokGap },
-});

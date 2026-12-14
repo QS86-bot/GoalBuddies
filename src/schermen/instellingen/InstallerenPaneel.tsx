@@ -3,7 +3,7 @@ import { Platform } from 'react-native';
 
 import { t } from '@/shared/i18n';
 import { useInstalleren, type Installatieuitkomst, type Installatieweergave } from '@/shared/pwa';
-import { Body, Button, Caption, Card, Subheading } from '@/shared/ui';
+import { Button, Caption, Card, Sectie } from '@/shared/ui';
 
 /**
  * Het onderdeel "App installeren" — QS8-915.
@@ -31,16 +31,16 @@ export function InstallerenPaneel() {
 
   return (
     <Card>
-      <Subheading>{t('installeren.titel')}</Subheading>
-      <Body muted>{uitlegBij(weergave)}</Body>
-      {weergave === 'knop' ? (
-        <Button busy={bezig} onPress={() => void druk()}>
-          {t('installeren.knop')}
-        </Button>
-      ) : null}
-      {uitkomst === 'afgebroken' || uitkomst === 'mislukt' ? (
-        <Caption>{t(uitkomst === 'afgebroken' ? 'installeren.afgebroken' : 'installeren.mislukt')}</Caption>
-      ) : null}
+      <Sectie kop={t('installeren.titel')} hulp={uitlegBij(weergave)}>
+        {weergave === 'knop' ? (
+          <Button busy={bezig} onPress={() => void druk()}>
+            {t('installeren.knop')}
+          </Button>
+        ) : null}
+        {uitkomst === 'afgebroken' || uitkomst === 'mislukt' ? (
+          <Caption>{t(uitkomst === 'afgebroken' ? 'installeren.afgebroken' : 'installeren.mislukt')}</Caption>
+        ) : null}
+      </Sectie>
     </Card>
   );
 }
