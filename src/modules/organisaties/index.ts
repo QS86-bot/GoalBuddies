@@ -32,6 +32,7 @@ export {
   toonAandeelkaart,
   type Datumregel,
   type Teamdoel,
+  type Teamdoelrij,
   type Teambalk,
   type Teamdoelstand,
 } from './teamdoelen';
@@ -43,6 +44,8 @@ export {
   vraagTeamafronding,
   type Afrondstand,
 } from './teamafronding';
+
+export { archiveerOrganisatie, isLosAandeel } from './archiveren';
 
 export {
   ORGANISATIENAAM_MAX,
