@@ -29,6 +29,7 @@ export { initialen } from './naming';
 export { Button, type ButtonVariant } from './Button';
 export { Schakelaar } from './Schakelaar';
 export { MeerKnop } from './MeerKnop';
+export { Pictogramknop } from './Pictogramknop';
 export { Actiekaart } from './Actiekaart';
 export { Afvinkcirkel } from './Afvinkcirkel';
 export { Card } from './Card';

@@ -27,6 +27,7 @@ import {
   Choice,
   Field,
   Paginakop,
+  Pictogramknop,
   Regel,
   Regellijst,
   Screen,
@@ -680,26 +681,26 @@ function Regelknoppen({
            knop die aan staat geen buur missen: `disabled` en `onPress` lezen
            dezelfde waarde.
       */}
-      <Button
-        variant="stil"
+      <Pictogramknop
+        glyph="arrow-up"
+        accessibilityLabel={t('lijst.omhoog')}
         disabled={bezig || vorige === null}
         onPress={() => vorige !== null && onVerzet(vorige)}
-      >
-        {t('lijst.omhoog')}
-      </Button>
-      <Button
-        variant="stil"
+      />
+      <Pictogramknop
+        glyph="arrow-down"
+        accessibilityLabel={t('lijst.omlaag')}
         disabled={bezig || volgende === null}
         onPress={() => volgende !== null && onVerzet(volgende)}
-      >
-        {t('lijst.omlaag')}
-      </Button>
-      <Button variant="stil" disabled={bezig} onPress={onHernoem}>
-        {t('lijst.hernoemen')}
-      </Button>
-      <Button variant="stil" disabled={bezig} onPress={onWeg}>
-        {t('lijst.verwijderen')}
-      </Button>
+      />
+      <Pictogramknop glyph="pencil-outline" accessibilityLabel={t('lijst.hernoemen')} disabled={bezig} onPress={onHernoem} />
+      <Pictogramknop
+        glyph="trash-can-outline"
+        variant="gevaar"
+        accessibilityLabel={t('lijst.verwijderen')}
+        disabled={bezig}
+        onPress={onWeg}
+      />
     </View>
   );
 }
