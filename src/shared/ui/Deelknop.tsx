@@ -3,7 +3,7 @@ import { Platform, Share } from 'react-native';
 
 import { t } from '../i18n';
 
-import { Button } from './Button';
+import { Pictogramknop } from './Pictogramknop';
 
 /**
  * Iets delen met de app die de gebruiker daar zelf voor heeft.
@@ -27,10 +27,9 @@ interface Props {
   readonly tekst: string;
   readonly titel: string;
   readonly label: string;
-  readonly variant?: 'primair' | 'secundair';
 }
 
-export function Deelknop({ tekst, titel, label, variant = 'primair' }: Props) {
+export function Deelknop({ tekst, titel, label }: Props) {
   const [stand, setStand] = useState<'rust' | 'gekopieerd' | 'mislukt'>('rust');
 
   async function deel() {
@@ -52,14 +51,17 @@ export function Deelknop({ tekst, titel, label, variant = 'primair' }: Props) {
     }
   }
 
+  const terugmelding =
+    stand === 'gekopieerd' ? t('delen.gekopieerd') : stand === 'mislukt' ? t('delen.mislukt') : null;
+
   return (
-    <Button variant={variant} block onPress={() => void deel()}>
-      {stand === 'gekopieerd'
-        ? t('delen.gekopieerd')
-        : stand === 'mislukt'
-          ? t('delen.mislukt')
-          : label}
-    </Button>
+    <Pictogramknop
+      glyph="share-variant-outline"
+      // ⚠️ De terugmelding blijft tekst (QS8-912): naast het symbool, en ook als label, zodat een schermlezer hem hoort.
+      accessibilityLabel={terugmelding ?? label}
+      onPress={() => void deel()}
+      {...(terugmelding === null ? {} : { tekst: terugmelding })}
+    />
   );
 }
 

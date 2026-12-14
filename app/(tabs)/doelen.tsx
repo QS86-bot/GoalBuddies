@@ -19,6 +19,7 @@ import {
   AsyncView,
   useAsync,
   Button,
+  Pictogramknop,
   Caption,
   CategorieMerk,
   Card,
@@ -142,9 +143,13 @@ export default function Doelen() {
         doelId={verwijzingsdoel({ paginaNr, totaal: pagina?.totaal, doelIds: rijen.map((d) => d.id) })}
       />
 
-      <Button variant="primair" block onPress={() => router.push('/doel/plan')}>
-        {t('doelen.nieuw')}
-      </Button>
+      <Pictogramknop
+        glyph="plus"
+        block
+        tekst={t('doelen.nieuw')}
+        accessibilityLabel={t('doelen.nieuw')}
+        onPress={() => router.push('/doel/plan')}
+      />
 
       {/*
         ⚠️ **Het formulier blijft, als bewuste tweede keuze.** De kop van

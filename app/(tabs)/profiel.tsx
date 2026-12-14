@@ -18,6 +18,7 @@ import {
   Avatar,
   Body,
   Button,
+  Pictogramknop,
   Caption,
   Card,
   Paginakop,
@@ -264,7 +265,7 @@ function PrestatiesIngang() {
     <Card>
       <Subheading>{t('prestaties.ingang_titel')}</Subheading>
       <Body muted>{t('prestaties.ingang_uitleg')}</Body>
-      <Button onPress={() => router.push('/prestaties')}>{t('prestaties.ingang_knop')}</Button>
+      <Pictogramknop glyph="trophy-outline" accessibilityLabel={t('prestaties.ingang_knop')} onPress={() => router.push('/prestaties')} />
     </Card>
   );
 }
@@ -276,7 +277,7 @@ function StatistiekIngang() {
     <Card>
       <Subheading>{t('statistiek.ingang_titel')}</Subheading>
       <Body muted>{t('statistiek.ingang_uitleg')}</Body>
-      <Button onPress={() => router.push('/statistiek')}>{t('statistiek.ingang_knop')}</Button>
+      <Pictogramknop glyph="chart-line" accessibilityLabel={t('statistiek.ingang_knop')} onPress={() => router.push('/statistiek')} />
     </Card>
   );
 }
@@ -331,9 +332,7 @@ function MeldingenIngang() {
       <Card>
         <Subheading>{t('meldingen.ingang_kop')}</Subheading>
         <Body muted>{t('meldingen.ingang_storing')}</Body>
-        <Button variant="stil" onPress={herlaad}>
-          {t('meldingen.ingang_opnieuw')}
-        </Button>
+        <Pictogramknop glyph="refresh" accessibilityLabel={t('meldingen.ingang_opnieuw')} onPress={herlaad} />
       </Card>
     );
   }
@@ -344,7 +343,7 @@ function MeldingenIngang() {
     <Card>
       <Subheading>{t('meldingen.ingang_kop')}</Subheading>
       <Body muted>{t('meldingen.ingang_tekst')}</Body>
-      <Button onPress={() => router.push('/meldingen')}>{t('meldingen.ingang_knop')}</Button>
+      <Pictogramknop glyph="bell-outline" accessibilityLabel={t('meldingen.ingang_knop')} onPress={() => router.push('/meldingen')} />
     </Card>
   );
 }

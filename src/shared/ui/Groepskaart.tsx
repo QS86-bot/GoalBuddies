@@ -82,7 +82,6 @@ export function Groepskaart({ teller, onOpnieuw, leden, uitnodiging }: Props) {
           label={t('groepskaart.uitnodigen')}
           titel={uitnodiging.onderwerp}
           tekst={uitnodiging.tekst}
-          variant={tekst.uitnodiging === null ? 'secundair' : 'primair'}
         />
       )}
 

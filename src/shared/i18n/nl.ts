@@ -1880,6 +1880,7 @@ export const nl = {
   'lijst.deel_aan_onbekend': 'Gedeeld met een groep die niet meer in je lijst staat',
   'lijst.deel_uit': 'Niet gedeeld',
   'lijst.deel_knop': 'Delen',
+  'lijst.deel_met_label': 'Delen met {groep}',
   'lijst.deel_terug': 'Niet meer delen',
   'lijst.deel_kies': 'Met welke groep?',
   // ⚠️ QS8-651: geen voorgeselecteerde groep; de deelknop staat uit tot er
@@ -1896,6 +1897,11 @@ export const nl = {
     'De taak verdwijnt en komt niet terug. Wil je hem alleen uit je zicht, vink ' +
     'hem dan af. Dan zakt hij naar onderen en blijft hij staan.',
   'bevestiging.taak_verwijderen.knop': 'Weggooien',
+  'bevestiging.mijlpaal_verwijderen.titel': 'Deze mijlpaal weggooien?',
+  'bevestiging.mijlpaal_verwijderen.uitleg':
+    'De mijlpaal verdwijnt en komt niet terug. Weekdoelen die eraan hangen blijven bestaan en ' +
+    'horen daarna bij het hele doel. Is de mijlpaal gehaald, dan telt hij niet meer mee in je voortgang.',
+  'bevestiging.mijlpaal_verwijderen.knop': 'Weggooien',
   'tab.lijst': 'Lijst',
 
   'deadline.argument_kort':

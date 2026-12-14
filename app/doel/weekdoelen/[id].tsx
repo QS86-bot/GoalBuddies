@@ -21,6 +21,7 @@ import {
   AsyncView,
   Body,
   Button,
+  Pictogramknop,
   Caption,
   Card,
   Screen,
@@ -378,16 +379,15 @@ function Genereren({
           <Button variant="primair" onPress={() => router.replace(`/doel/${doel.id}`)}>
             {t('weekcoach.zelf_toevoegen')}
           </Button>
-          <Button
-            variant="stil"
+          <Pictogramknop
+            glyph="refresh"
+            accessibilityLabel={t('weekcoach.opnieuw')}
             onPress={() => {
               const volgende = ronde + 1;
               setRonde(volgende);
               void start(volgende);
             }}
-          >
-            {t('weekcoach.opnieuw')}
-          </Button>
+          />
         </View>
       </Card>
     );

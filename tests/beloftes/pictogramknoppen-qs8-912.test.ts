@@ -75,6 +75,27 @@ export const RIJEN: readonly Rij[] = [
   { gebied: 'Groep', bestand: 'app/groep/[id].tsx', bevat: "t('groepshelden.opnieuw')", glyph: 'refresh' },
   { gebied: 'Groep', bestand: 'app/groep/[id].tsx', bevat: "t('laden.opnieuw')", glyph: 'refresh' },
   { gebied: 'Groep', bestand: 'src/shared/ui/Groepskaart.tsx', bevat: "t('klassement.opnieuw')", glyph: 'refresh' },
+  { gebied: 'Vandaag', bestand: 'src/schermen/vandaag/WeekdoelKaart.tsx', bevat: "t('bewijsfoto.knop')", glyph: 'camera-outline' },
+  { gebied: 'Vandaag', bestand: 'src/schermen/vandaag/WeekdoelKaart.tsx', bevat: "t('bewijsfoto.weghalen')", glyph: 'close' },
+  { gebied: 'Vandaag', bestand: 'src/schermen/vandaag/delen.tsx', bevat: "t('vandaag.weekdoel_toevoegen')", glyph: 'plus' },
+  { gebied: 'Vandaag', bestand: 'app/beoordelen.tsx', bevat: "t('beoordelen.verversen')", glyph: 'refresh' },
+  { gebied: 'Tabbladen', bestand: 'app/(tabs)/doelen.tsx', bevat: "t('doelen.nieuw')", glyph: 'plus' },
+  { gebied: 'Tabbladen', bestand: 'app/(tabs)/lijst.tsx', bevat: "t('lijst.toevoegen')", glyph: 'plus' },
+  { gebied: 'Tabbladen', bestand: 'app/(tabs)/lijst.tsx', bevat: "t('lijst.deel_knop')", glyph: 'share-variant-outline' },
+  { gebied: 'Tabbladen', bestand: 'app/(tabs)/lijst.tsx', bevat: "t('lijst.deel_met_label'", glyph: 'share-variant-outline' },
+  { gebied: 'Tabbladen', bestand: 'app/(tabs)/groep.tsx', bevat: "t('groepen.aanmaken')", glyph: 'plus' },
+  { gebied: 'Tabbladen', bestand: 'app/(tabs)/groep.tsx', bevat: "t('groepen.mensen_zoeken')", glyph: 'magnify' },
+  { gebied: 'Profiel', bestand: 'app/(tabs)/profiel.tsx', bevat: "t('prestaties.ingang_knop')", glyph: 'trophy-outline' },
+  { gebied: 'Profiel', bestand: 'app/(tabs)/profiel.tsx', bevat: "t('statistiek.ingang_knop')", glyph: 'chart-line' },
+  { gebied: 'Profiel', bestand: 'app/(tabs)/profiel.tsx', bevat: "t('meldingen.ingang_knop')", glyph: 'bell-outline' },
+  { gebied: 'Profiel', bestand: 'app/(tabs)/profiel.tsx', bevat: "t('meldingen.ingang_opnieuw')", glyph: 'refresh' },
+  { gebied: 'Profiel', bestand: 'src/shared/ui/AvatarKeuze.tsx', bevat: "t('avatar.kiezen')", glyph: 'camera-outline' },
+  { gebied: 'Profiel', bestand: 'src/shared/ui/AvatarKeuze.tsx', bevat: "t('avatar.verwijderen')", glyph: 'close' },
+  { gebied: 'Profiel', bestand: 'src/shared/ui/Deelknop.tsx', bevat: 'terugmelding ?? label', glyph: 'share-variant-outline' },
+  { gebied: 'Prestaties', bestand: 'src/schermen/prestaties/DeelMetGroep.tsx', bevat: "t('prestaties.deel_sluiten')", glyph: 'close' },
+  { gebied: 'Rest', bestand: 'app/doel/coach/[id].tsx', bevat: "t('coach.opnieuw')", glyph: 'refresh' },
+  { gebied: 'Rest', bestand: 'app/doel/weekdoelen/[id].tsx', bevat: "t('weekcoach.opnieuw')", glyph: 'refresh' },
+  { gebied: 'Rest', bestand: 'src/schermen/instellingen/PrivacyPaneel.tsx', bevat: "t('melden.geblokkeerd_opnieuw')", glyph: 'refresh' },
 ];
 
 // Gelezen zonder commentaar: een uitgecommentarieerde aanroep telt niet als aanroep (QS8-568).
@@ -140,6 +161,33 @@ describe('De uitlijning van de veldknoppen (QS8-912)', () => {
     const mic = lees('src/shared/ui/Microfoon.tsx');
     expect(mic).toContain("gekozen={Platform.OS === 'web' ? spraak.luistert : undefined}");
     expect(mic).toContain('bezig={spraak.luistert}');
+  });
+});
+
+describe('Delen en bewijs (QS8-912)', () => {
+  it('Delen op de To-do is alleen een symbool: geen zichtbare tekst naast het symbool', () => {
+    for (const b of blokken(lees('app/(tabs)/lijst.tsx')).filter((x) => x.includes('share-variant-outline'))) {
+      expect(b, b).not.toContain('tekst=');
+    }
+  });
+
+  it('de stap na de tik noemt met welke groep: het label bij één groep, "Gedeeld met" erna, de uitleg bij meer', () => {
+    expect(nl['lijst.deel_met_label']).toContain('{groep}');
+    expect(en['lijst.deel_met_label']).toContain('{groep}');
+    expect(nl['lijst.deel_aan']).toContain('{groep}');
+    expect(nl['lijst.deel_uitleg']).toMatch(/alleen de groep die je kiest/);
+  });
+
+  it('de terugmelding van Deelknop blijft tekst en is ook het label', () => {
+    const b = blokken(lees('src/shared/ui/Deelknop.tsx'))[0]!;
+    expect(b).toContain('tekst: terugmelding');
+    expect(b).toContain('accessibilityLabel={terugmelding ?? label}');
+  });
+
+  it('de profielingangen en de avatarknoppen zijn alleen een symbool', () => {
+    for (const f of ['app/(tabs)/profiel.tsx', 'src/shared/ui/AvatarKeuze.tsx']) {
+      for (const b of blokken(lees(f))) expect(b, `${f}: ${b}`).not.toContain('tekst=');
+    }
   });
 });
 

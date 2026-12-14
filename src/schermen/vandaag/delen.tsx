@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { opmaaktaal, t } from '@/shared/i18n';
 import { toonDatum } from '@/shared/time';
-import { AsyncView, Body, Button, Caption, Card, Subheading } from '@/shared/ui';
+import { AsyncView, Body, Button, Caption, Card, Pictogramknop, Subheading } from '@/shared/ui';
 
 import { GEEN_DAGEN } from './constanten';
 import { styles } from './stijlen';
@@ -101,9 +101,13 @@ export function ToevoegKnoppen({
 }) {
   return (
     <View style={styles.toevoegen}>
-      <Button variant="primair" block onPress={onWeekdoel}>
-        {t('vandaag.weekdoel_toevoegen')}
-      </Button>
+      <Pictogramknop
+        glyph="plus"
+        block
+        tekst={t('vandaag.weekdoel_toevoegen')}
+        accessibilityLabel={t('vandaag.weekdoel_toevoegen')}
+        onPress={onWeekdoel}
+      />
       <Caption>{t('vandaag.toevoegen_uitleg')}</Caption>
 
       <Button variant="stil" block onPress={onOverzicht}>

@@ -182,14 +182,14 @@ function Invoer({
       />
       <View style={styles.voet}>
         <Caption>{t('lijst.teller', { n: tekens, max: TAAK_MAX })}</Caption>
-        <Button
-          variant="primair"
-          busy={bezig}
+        <Pictogramknop
+          glyph="plus"
+          tekst={t('lijst.toevoegen')}
+          accessibilityLabel={t('lijst.toevoegen')}
+          laden={bezig}
           disabled={tekens === 0 || tekens > TAAK_MAX}
           onPress={() => void voegToe()}
-        >
-          {t('lijst.toevoegen')}
-        </Button>
+        />
       </View>
     </Card>
   );
@@ -608,13 +608,19 @@ function Deelblok({
     return (
       <View style={styles.knoppen}>
         <Caption>{t('lijst.deel_uit')}</Caption>
-        <Button
-          variant="stil"
+        {/*
+          ⚠️ **Alleen een symbool, en dat mag alleen omdat de stap erna in woorden zegt wat er gebeurd is** (QS8-912,
+             domeinregel 7). Bij één groep deelt deze tik meteen — zoals vóór het symbool, er is geen bevestiging
+             bijgekomen — en dan staat er "Gedeeld met {groep}" met een knop om het terug te draaien. Bij meerdere
+             groepen opent de tik `Groepskeuze`, met de uitleg wat de groep ziet. Het label noemt bij één groep
+             de groep al vóór de tik.
+        */}
+        <Pictogramknop
+          glyph="share-variant-outline"
           disabled={bezig}
+          accessibilityLabel={enige === undefined ? t('lijst.deel_knop') : t('lijst.deel_met_label', { groep: enige.name })}
           onPress={() => (enige !== undefined ? onDeel(enige.id) : setKiest(true))}
-        >
-          {t('lijst.deel_knop')}
-        </Button>
+        />
       </View>
     );
   }
@@ -648,16 +654,15 @@ function Groepskeuze({
         disabled={bezig}
         hint={gekozen === undefined ? t('lijst.deel_kies_eerst') : undefined}
       />
-      <Button
-        variant="secundair"
-        busy={bezig}
+      <Pictogramknop
+        glyph="share-variant-outline"
+        laden={bezig}
         disabled={gekozen === undefined}
+        accessibilityLabel={gekozen === undefined ? t('lijst.deel_knop') : t('lijst.deel_met_label', { groep: gekozen.name })}
         onPress={() => {
           if (gekozen !== undefined) onKies(gekozen.id);
         }}
-      >
-        {t('lijst.deel_knop')}
-      </Button>
+      />
     </Card>
   );
 }

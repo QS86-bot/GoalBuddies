@@ -1400,6 +1400,7 @@ export const en: Record<Sleutel, string> = {
   'lijst.deel_aan_onbekend': 'Shared with a group that is no longer in your list',
   'lijst.deel_uit': 'Not shared',
   'lijst.deel_knop': 'Share',
+  'lijst.deel_met_label': 'Share with {groep}',
   'lijst.deel_terug': 'Stop sharing',
   'lijst.deel_kies': 'With which group?',
   'lijst.deel_kies_eerst': 'First pick which group you share with.',
@@ -1414,6 +1415,11 @@ export const en: Record<Sleutel, string> = {
     'The task disappears and does not come back. If you only want it out of ' +
     'sight, tick it off. Then it sinks to the bottom and stays.',
   'bevestiging.taak_verwijderen.knop': 'Throw away',
+  'bevestiging.mijlpaal_verwijderen.titel': 'Throw this milestone away?',
+  'bevestiging.mijlpaal_verwijderen.uitleg':
+    'The milestone disappears and does not come back. Weekly goals attached to it stay and then belong ' +
+    'to the whole goal. If the milestone was reached, it no longer counts towards your progress.',
+  'bevestiging.mijlpaal_verwijderen.knop': 'Throw away',
   'tab.lijst': 'List',
 
   'deadline.argument_kort':
