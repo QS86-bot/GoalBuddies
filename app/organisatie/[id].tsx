@@ -31,7 +31,10 @@ import {
   Card,
   Field,
   MeerKnop,
+  Regel,
+  Regellijst,
   Screen,
+  Sectie,
   Subheading,
   useAsync,
   useBladerlijst,
@@ -210,17 +213,14 @@ function Ledenblok({ organisatieId, beheerder, onUitgezet, onTeruggetreden }: Le
 
   return (
     <Card>
-      <Subheading>{t('organisatie.leden_kop')}</Subheading>
+      <Sectie kop={t('organisatie.leden_kop')}>
       <AsyncView
         loading={lijst.loading}
         error={lijst.error}
         data={lijst.rijen}
         isEmpty={(rijen) => rijen.length === 0}
         onRetry={lijst.herlaad}
-        empty={{
-          title: t('organisatie.leden_leeg_titel'),
-          body: t('organisatie.leden_leeg_tekst'),
-        }}
+        empty={{ title: t('organisatie.leden_leeg_titel'), body: t('organisatie.leden_leeg_tekst') }}
       >
         {(rijen) => (
           <View style={styles.blok}>
@@ -245,6 +245,7 @@ function Ledenblok({ organisatieId, beheerder, onUitgezet, onTeruggetreden }: Le
           </View>
         )}
       </AsyncView>
+      </Sectie>
     </Card>
   );
 }
@@ -384,8 +385,7 @@ function Teamsblok({
 
   return (
     <Card>
-      <Subheading>{t('organisatie.teams_kop')}</Subheading>
-      <Caption>{t('organisatie.teams_uitleg')}</Caption>
+      <Sectie kop={t('organisatie.teams_kop')} hulp={t('organisatie.teams_uitleg')}>
       <AsyncView
         loading={lijst.loading}
         error={lijst.error}
@@ -399,9 +399,11 @@ function Teamsblok({
       >
         {(rijen) => (
           <View style={styles.blok}>
-            {rijen.map((team) => (
-              <Body key={team.id}>{team.naam}</Body>
-            ))}
+            <Regellijst>
+              {rijen.map((team) => (
+                <Regel key={team.id} markering={{ soort: 'leeg' }} titel={team.naam} />
+              ))}
+            </Regellijst>
             <MeerLaden
               heeftMeer={lijst.heeftMeer}
               bezig={lijst.bezig}
@@ -412,6 +414,7 @@ function Teamsblok({
         )}
       </AsyncView>
       {beheerder ? <TeamAanmaken organisatieId={organisatieId} onGemaakt={lijst.herlaad} /> : null}
+      </Sectie>
     </Card>
   );
 }
@@ -523,7 +526,7 @@ function Codeblok({
 
   return (
     <Card>
-      <Subheading>{t('organisatie.code_kop')}</Subheading>
+      <Sectie kop={t('organisatie.code_kop')}>
       <AsyncView
         loading={code.loading}
         error={code.error}
@@ -546,6 +549,7 @@ function Codeblok({
           )
         }
       </AsyncView>
+      </Sectie>
     </Card>
   );
 }
@@ -637,11 +641,11 @@ function Archiveren({ organisatie }: { readonly organisatie: Organisatie }) {
   if (!open) {
     return (
       <Card>
-        <Subheading>{t('organisatie.archief_kop')}</Subheading>
-        <Caption>{t('organisatie.archief_uitleg')}</Caption>
-        <Button variant="secundair" onPress={() => setOpen(true)}>
-          {t('organisatie.archiveren_knop')}
-        </Button>
+        <Sectie kop={t('organisatie.archief_kop')} hulp={t('organisatie.archief_uitleg')}>
+          <Button variant="secundair" onPress={() => setOpen(true)}>
+            {t('organisatie.archiveren_knop')}
+          </Button>
+        </Sectie>
       </Card>
     );
   }
