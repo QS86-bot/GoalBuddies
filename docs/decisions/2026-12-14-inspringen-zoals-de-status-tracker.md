@@ -72,3 +72,14 @@ of `src/` (buiten het thema en de twee componenten) een `paddingLeft`, `paddingS
 
 `src/shared/ui/Taakbalk.tsx` en `tabbladen.ts` (QS8-899, sessie B51). De naadtest zet de bestaande
 `marginLeft: afstand.s` van `Taakbalk.tsx` in zijn register; dat verdwijnt zodra QS8-899 het menu omgebouwd heeft.
+
+## Vervolg: QS8-910 (14-12-2026)
+
+Besluit van Quinten: de uitleg onder een sectiekop springt mee in, op de x van de kop. Geen migratie.
+
+- **Doeldetail:** 17 uitlegregels zijn van losse `Body` naar `Sectie hulp` gegaan; `Sectie` zelf is niet veranderd.
+- **Groep en teamdoel:** de koppen in `app/groep/[id].tsx` en `app/teamdoel/[id].tsx` zijn `Sectie` geworden.
+- **Taakbalk:** `paddingHorizontal`, `paddingRight` en `columnGap` in plaats van `paddingLeft` en `marginLeft`. De rij is uit het register: dat is kleiner (3 naar 2).
+- **Bewaking:** `uitlegNaSectie` in `tests/beloftes/geen-eigen-inspringing.test.ts` wordt rood bij een losse uitleg onder een `Sectie`; `KOPSCHERMEN` kreeg groep en teamdoel.
+
+Aannames (door deze bouwsessie): de uitleg is nu `Caption` (kleiner dan de oude `Body`); de statistiek en data-zinnen (aantal open mijlpalen) staan ook in `hulp`. Niet gedaan en dus vervolg: `weekdoelen/[id]`, organisatie, mensen, de kaarten van het groepsscherm in `src/schermen/groep`, en de ruim 130 andere `<Subheading>`'s.

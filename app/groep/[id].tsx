@@ -60,6 +60,7 @@ import {
   MemberRow,
   MilestoneProgress,
   Screen,
+  Sectie,
   Subheading,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
@@ -257,13 +258,12 @@ export default function GroepDetail() {
             )}
 
             <Card>
-              <Subheading>{t('groepscherm.wie_meedoen')}</Subheading>
               {/*
                 ⚠️ "Nog niets deze week" is geen oordeel en de rij zegt dat ook
                    niet: MemberRow laat een leeg vak zien in plaats van een grijs
                    kruisje.
               */}
-              <Caption>{t('groepdetail.bolletje_uitleg')}</Caption>
+              <Sectie kop={t('groepscherm.wie_meedoen')} hulp={t('groepdetail.bolletje_uitleg')} />
 
               {s.overzicht.rijen.map((lid) => (
                 <MemberRow
@@ -342,8 +342,7 @@ export default function GroepDetail() {
                  van 7.5 uitsluit.
             */}
             <Card>
-              <Subheading>{t('groepdetail.gesprek')}</Subheading>
-              <Body muted>{t('groepdetail.gesprek_uitleg')}</Body>
+              <Sectie kop={t('groepdetail.gesprek')} hulp={t('groepdetail.gesprek_uitleg')} />
               <Button
                 variant="secundair"
                 block
@@ -474,8 +473,7 @@ function VerlaatGroep({
 
   return (
     <Card>
-      <Subheading>{t('verlaten.titel')}</Subheading>
-      <Body muted>{t('verlaten.uitleg')}</Body>
+      <Sectie kop={t('verlaten.titel')} hulp={t('verlaten.uitleg')} />
       <Caption>{t('verlaten.blijft')}</Caption>
 
       {laatsteLid ? <Caption>{t('verlaten.laatste_lid')}</Caption> : null}
@@ -630,7 +628,7 @@ function DeadlineVerzoeken({
 
   return (
     <Card>
-      <Subheading>{t('groepscherm.meer_tijd')}</Subheading>
+      <Sectie kop={t('groepscherm.meer_tijd')} />
 
       <AsyncView
         loading={loading}
@@ -895,10 +893,7 @@ function KoppelDoel({
 
   return (
     <Card>
-      <Subheading>{t('koppel.titel')}</Subheading>
-      <Body muted>
-        {zichtbaarheid === 'open' ? t('koppel.uitleg_open') : t('koppel.uitleg_beschermd')}
-      </Body>
+      <Sectie kop={t('koppel.titel')} hulp={zichtbaarheid === 'open' ? t('koppel.uitleg_open') : t('koppel.uitleg_beschermd')} />
 
       <AsyncView
         loading={loading}
@@ -988,8 +983,7 @@ function GroepsklassementKaart({
 
   return (
     <Card>
-      <Subheading>{t('klassement.kop')}</Subheading>
-      <Caption>{t('klassement.uitleg')}</Caption>
+      <Sectie kop={t('klassement.kop')} hulp={t('klassement.uitleg')} />
 
       {iedereenOpNul ? (
         <Body muted>{t('klassement.leeg')}</Body>
@@ -1056,16 +1050,14 @@ function HeldenKaart({
 
     return (
       <Card>
-        <Subheading>{t('groepshelden.kop')}</Subheading>
-        <Body muted>{t('groepshelden.leeg')}</Body>
+        <Sectie kop={t('groepshelden.kop')} hulp={t('groepshelden.leeg')} />
       </Card>
     );
   }
 
   return (
     <Card>
-      <Subheading>{t('groepshelden.kop')}</Subheading>
-      <Caption>{t('groepshelden.uitleg')}</Caption>
+      <Sectie kop={t('groepshelden.kop')} hulp={t('groepshelden.uitleg')} />
 
       {rijen.map((rij) => (
         <HeldenRij key={rij.userId} rij={rij} />
@@ -1255,8 +1247,7 @@ function TeamdoelenIngang({ groupId }: { readonly groupId: string }) {
 
   return (
     <Card>
-      <Subheading>{t('teamdoel.ingang_kop')}</Subheading>
-      <Body muted>{t('teamdoel.ingang_uitleg')}</Body>
+      <Sectie kop={t('teamdoel.ingang_kop')} hulp={t('teamdoel.ingang_uitleg')} />
       <Button
         variant="secundair"
         block

@@ -15,7 +15,7 @@ import {
 import { opmaaktaal, t } from '@/shared/i18n';
 import { space } from '@/shared/theme';
 import { localDateIn, now, toonDatum, type IsoDate } from '@/shared/time';
-import { AsyncView, Body, Button, Caption, Card, Screen, Subheading, useAsync } from '@/shared/ui';
+import { AsyncView, Body, Button, Caption, Card, Screen, Sectie, useAsync } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 import { AfrondKaart } from '@/schermen/teamdoel';
 
@@ -134,13 +134,10 @@ function tekstVan(regel: Datumregel): string | null {
 function BalkKaart({ balk }: { readonly balk: Teambalk }) {
   return (
     <Card>
-      <Subheading>{t('teamdoel.balk_kop')}</Subheading>
+      <Sectie kop={t('teamdoel.balk_kop')} hulp={t('teamdoel.balk_uitleg')} />
       <Body>
-        {balk.aantal === 1
-          ? t('teamdoel.balk_een')
-          : t('teamdoel.balk_meer', { n: balk.aantal })}
+        {balk.aantal === 1 ? t('teamdoel.balk_een') : t('teamdoel.balk_meer', { n: balk.aantal })}
       </Body>
-      <Caption>{t('teamdoel.balk_uitleg')}</Caption>
     </Card>
   );
 }
@@ -169,8 +166,7 @@ function AandeelKaart({
 
   return (
     <Card>
-      <Subheading>{t('teamdoel.aandeel_kop')}</Subheading>
-      <Caption>{t('teamdoel.aandeel_uitleg')}</Caption>
+      <Sectie kop={t('teamdoel.aandeel_kop')} hulp={t('teamdoel.aandeel_uitleg')} />
       {aandeelDoelId === null ? (
         <>
           {fout === null ? null : <Caption danger>{fout}</Caption>}
