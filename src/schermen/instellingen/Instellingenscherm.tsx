@@ -10,6 +10,7 @@ import { heeftGrofteWijzer, raakminimum } from '@/shared/ui/raakmaat';
 import { Uiterlijkscherm } from '@/schermen/uiterlijk';
 
 import { AccountVerwijderen, Avatarkaart, Naamkaart } from './AccountPaneel';
+import { InstallerenPaneel } from './InstallerenPaneel';
 import { Blokkades, BuddyBijdrage, VindbaarInstelling } from './PrivacyPaneel';
 import {
   HerinneringInstelling,
@@ -101,6 +102,8 @@ function PaneelInhoud({ id, p, zet }: PaneelProps & { readonly id: OnderdeelId }
       return <VoorkeurenPaneel p={p} zet={zet} />;
     case 'meldingen':
       return <MeldingenPaneel p={p} zet={zet} />;
+    case 'installeren':
+      return <InstallerenPaneel />;
     case 'privacy':
       return <PrivacyPaneel p={p} zet={zet} />;
     case 'uiterlijk':

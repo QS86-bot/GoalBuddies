@@ -6,6 +6,7 @@ import { toonDatum } from '@/shared/time';
 import { Paginakop, Screen, TeBeoordelenKaart } from '@/shared/ui';
 import {
   BadgeBlok,
+  Beginschermbanner,
   DagzetBlok,
   GetuigenisBlok,
   HeldBlok,
@@ -72,6 +73,8 @@ export default function Vandaag() {
            week — en nooit een gemiste.
       */}
       <TeBeoordelenKaart stand={teBeoordelen} onOpen={() => router.push('/beoordelen')} />
+
+      <Beginschermbanner />
 
       <WeekstrookBlok v={v} />
 

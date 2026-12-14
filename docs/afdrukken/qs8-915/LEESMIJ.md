@@ -1,0 +1,15 @@
+# Afdrukken van App installeren — QS8-915
+
+Gemaakt op 14-12-2026 van tak `quintenstrijdonk/qs8-915-app-installeren-zichtbaar-maken`. Breedte 390 en 1280 px, schaal 2, Chromium, licht en donker.
+
+| bestand | toestand |
+|---|---|
+| `1-android-knop-*.png` | Android Chrome, de browser doet een aanbod: knop *App installeren* |
+| `2-iphone-banner-*.png` | iPhone Safari: de eenmalige uitleg op Vandaag, met sluitknop |
+| `3-iphone-onderdeel-*.png` | iPhone Safari: het onderdeel in Instellingen (dezelfde uitleg, vast te vinden) |
+| `4-chrome-desktop-knop-*.png` | Chrome op een computer met aanbod: dezelfde knop |
+| `5-geen-aanbod-*.png` | een browser zonder aanbod: de reden, geen knop |
+
+Gerenderd met de echte `InstallerenPaneel` en `Beginschermbanner` via react-native-web, met de user-agent per toestand en een nagemaakt `beforeinstallprompt`-event (`prompt()` en `userChoice`) voor de knop. De harnas is niet gecommit.
+
+Wat de afdrukken **niet** zijn: de volledige Instellingenpagina. Het paneel staat los, met de titel en uitleg van het onderdeel erboven; de lijst links op 1280 px en de kop van de pagina ontbreken. Het kruis in de banner is een nagetekend kruis (SVG): het echte pictogram uit `@expo/vector-icons` bundelt niet in deze harnas. De knop zelf is de echte `Pictogramknop`.
