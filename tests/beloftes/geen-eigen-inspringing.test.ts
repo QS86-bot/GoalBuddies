@@ -47,9 +47,9 @@ export function eigenInspringingen(bron: string): readonly string[] {
   );
 }
 
-/** Een `<Subheading>` die een kop uit de catalogus draagt (`…kop` of `…_kop`). */
+/** Een `<Subheading>` die een kop uit de catalogus draagt (`…kop`, `…_kop`, `….titel` of `…_titel`). */
 export function koppenAlsSubheading(bron: string): readonly string[] {
-  return [...zonderCommentaar(bron).matchAll(/<Subheading[^>]*>\s*\{\s*t\(\s*'[^']*(?:\.kop|_kop)'/g)].map((m) => m[0]);
+  return [...zonderCommentaar(bron).matchAll(/<Subheading[^>]*>\s*\{\s*t\(\s*'[^']*(?:\.kop|_kop|\.titel|_titel)'/g)].map((m) => m[0]);
 }
 
 /** Het aantal `<Card hoofd>` in een bron. */
@@ -82,6 +82,13 @@ const KOPSCHERMEN = [
   'app/doel/weekdoelen/[id].tsx',
   'app/organisatie/[id].tsx',
   'src/shared/ui/Weekplanblok.tsx',
+  'src/shared/ui/Groepskaart.tsx',
+  'src/shared/ui/Ketting.tsx',
+  'src/schermen/groep/DempGroep.tsx',
+  'src/schermen/groep/KlassementSchakelaar.tsx',
+  'src/schermen/groep/KlassementUitnodiging.tsx',
+  'src/schermen/groep/OntdekKaart.tsx',
+  'src/schermen/teamdoel/AfrondKaart.tsx',
 ];
 
 describe('eigenInspringingen', () => {
@@ -101,6 +108,7 @@ describe('koppenAlsSubheading en aantalHoofdpanelen', () => {
   it('treffen een catalogus-kop, en laten een titel of naam met rust', () => {
     expect(koppenAlsSubheading("<Subheading>{t('weekplan.kop')}</Subheading>")).toHaveLength(1);
     expect(koppenAlsSubheading("<Subheading>{t('deling.koppel_kop')}</Subheading>")).toHaveLength(1);
+    expect(koppenAlsSubheading("<Subheading>{t('demping.titel')}</Subheading>")).toHaveLength(1);
     expect(koppenAlsSubheading('<Subheading>{d.title}</Subheading>')).toEqual([]);
     expect(koppenAlsSubheading('<Subheading>{groep.name}</Subheading>')).toEqual([]);
   });

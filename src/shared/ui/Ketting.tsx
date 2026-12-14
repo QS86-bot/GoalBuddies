@@ -7,7 +7,8 @@ import { radius, useTheme } from '../theme';
 import { useReducedMotion } from './a11y';
 import { bewegingsStijl } from './beweging';
 import { kettingLabel, kettingVulling } from './metrics';
-import { Caption, Subheading } from './Text';
+import { Sectie } from './Sectie';
+import { Caption } from './Text';
 
 /**
  * De Ketting — QS8-80. De gedeelde teller van de groep.
@@ -76,10 +77,7 @@ export function Ketting({ stand, toonSchakels = true }: Props) {
       accessibilityLabel={t('ketting.a11y', { stand: kettingLabel(stand) })}
       accessibilityValue={{ min: 0, max: 100, now: percentage }}
     >
-      <View style={styles.kop}>
-        <Subheading>{t('ketting.kop')}</Subheading>
-        <Caption>{kettingLabel(stand)}</Caption>
-      </View>
+      <Sectie kop={t('ketting.kop')} hulp={kettingLabel(stand)} />
 
       {bolletjes ? (
         <View style={styles.schakels}>
@@ -130,7 +128,6 @@ export function Ketting({ stand, toonSchakels = true }: Props) {
 
 const styles = StyleSheet.create({
   blok: { gap: 7 },
-  kop: { gap: 2 },
   schakels: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
   schakel: { width: 22, height: 10, borderRadius: radius.pill },
   spoor: { height: 10, borderRadius: radius.pill, overflow: 'hidden' },

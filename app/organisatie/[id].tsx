@@ -25,7 +25,6 @@ import { space } from '@/shared/theme';
 import {
   AsyncView,
   Bevestiging,
-  Body,
   Button,
   Caption,
   Card,
@@ -224,6 +223,7 @@ function Ledenblok({ organisatieId, beheerder, onUitgezet, onTeruggetreden }: Le
       >
         {(rijen) => (
           <View style={styles.blok}>
+            <Regellijst>
             {rijen.map((lid) => (
               <Ledenrij
                 key={lid.userId}
@@ -236,6 +236,7 @@ function Ledenblok({ organisatieId, beheerder, onUitgezet, onTeruggetreden }: Le
                 onKlaar={klaar}
               />
             ))}
+            </Regellijst>
             <MeerLaden
               heeftMeer={lijst.heeftMeer}
               bezig={lijst.bezig}
@@ -291,20 +292,20 @@ function Ledenrij({ organisatieId, lid, eigen, handelingen, stap, onStap, onKlaa
     ? t('organisatie.eigen_acties_label')
     : t('organisatie.acties_label', { naam: lid.naam });
   return (
-    <View style={styles.blok}>
-      <View style={styles.ledenrij}>
-        <View style={styles.naam}>
-          <Body>{lid.naam}</Body>
-        </View>
-        {lid.rol === 'admin' ? <Caption>{t('organisatie.rol_beheerder')}</Caption> : null}
-        {handelingen.length > 0 ? (
+    <Regel
+      markering={{ soort: 'leeg' }}
+      titel={lid.naam}
+      meta={lid.rol === 'admin' ? <Caption>{t('organisatie.rol_beheerder')}</Caption> : undefined}
+      acties={
+        handelingen.length > 0 ? (
           <MeerKnop
             accessibilityLabel={label}
             open={stap !== 'dicht'}
             onPress={() => onStap(stap === 'dicht' ? 'menu' : 'dicht')}
           />
-        ) : null}
-      </View>
+        ) : undefined
+      }
+    >
       <Ledenstappen
         organisatieId={organisatieId}
         lid={lid}
@@ -313,7 +314,7 @@ function Ledenrij({ organisatieId, lid, eigen, handelingen, stap, onStap, onKlaa
         onStap={onStap}
         onKlaar={onKlaar}
       />
-    </View>
+    </Regel>
   );
 }
 
@@ -526,7 +527,7 @@ function Codeblok({
 
   return (
     <Card>
-      <Sectie kop={t('organisatie.code_kop')}>
+      <Sectie kop={t('organisatie.code_kop')} hulp={t('organisatie.code_uitleg')}>
       <AsyncView
         loading={code.loading}
         error={code.error}
@@ -572,7 +573,6 @@ function CodeActies({ organisatieId, code, ingetrokken, onVerandert }: CodeActie
 
   return (
     <View style={styles.blok}>
-      <Caption>{t('organisatie.code_uitleg')}</Caption>
       <Subheading>{toonCode(code)}</Subheading>
       {ingetrokken ? <Caption>{t('organisatie.code_ingetrokken')}</Caption> : null}
       {actie === null ? (
@@ -717,7 +717,4 @@ const styles = StyleSheet.create({
   blokken: { gap: space.blokGap + 3 },
   blok: { gap: space.blokGap },
   rij: { flexDirection: 'row', gap: space.blokGap, alignItems: 'center', flexWrap: 'wrap' },
-  // Vaste hoogte: geen wrap en een knop van 32, zodat een rij met en zonder knop even hoog is.
-  ledenrij: { flexDirection: 'row', gap: space.blokGap, alignItems: 'center', minHeight: 48 },
-  naam: { flex: 1, minWidth: 0 },
 });

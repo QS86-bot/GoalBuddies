@@ -10,7 +10,7 @@ import {
 } from '@/modules/organisaties';
 import type { Resultaat } from '@/shared/api';
 import { t } from '@/shared/i18n';
-import { AsyncView, Bevestiging, Body, Button, Caption, Card, Subheading, useAsync } from '@/shared/ui';
+import { AsyncView, Bevestiging, Body, Button, Caption, Card, Sectie, useAsync } from '@/shared/ui';
 
 import { afrondweergave } from './afrondweergave';
 
@@ -80,18 +80,20 @@ function Kaart({ weergave, ...h }: KaartProps) {
     case 'afgerond':
       return (
         <Card>
-          <Subheading>{t('teamdoel.afgerond_kop')}</Subheading>
-          <Body>{t('teamdoel.afgerond_tekst')}</Body>
-          <Caption>{t('teamdoel.afgerond_uitleg')}</Caption>
+          <Sectie kop={t('teamdoel.afgerond_kop')}>
+            <Body>{t('teamdoel.afgerond_tekst')}</Body>
+            <Caption>{t('teamdoel.afgerond_uitleg')}</Caption>
+          </Sectie>
         </Card>
       );
     case 'geenstap':
       return (
         <Card>
-          <Subheading>{t('teamdoel.afronden_kop')}</Subheading>
-          <Body>{t('teamdoel.afronden_geen_stap')}</Body>
-          <Fout melding={h.melding} />
-          <Caption>{t('teamdoel.afronden_uitleg')}</Caption>
+          <Sectie kop={t('teamdoel.afronden_kop')}>
+            <Body>{t('teamdoel.afronden_geen_stap')}</Body>
+            <Fout melding={h.melding} />
+            <Caption>{t('teamdoel.afronden_uitleg')}</Caption>
+          </Sectie>
         </Card>
       );
     case 'wachten':
@@ -121,13 +123,14 @@ function Aanvragen(props: Handeling) {
   const h = useHandeling(() => vraagTeamafronding(props.id), props);
   return (
     <Card>
-      <Subheading>{t('teamdoel.afronden_kop')}</Subheading>
-      <Caption>{t('teamdoel.afronden_uitleg')}</Caption>
-      <Caption>{t('teamdoel.afronden_bonus')}</Caption>
-      <Fout melding={props.melding} />
-      <Button variant="primair" block busy={h.bezig} onPress={h.start}>
-        {t('teamdoel.afronden_aanvragen')}
-      </Button>
+      <Sectie kop={t('teamdoel.afronden_kop')}>
+        <Caption>{t('teamdoel.afronden_uitleg')}</Caption>
+        <Caption>{t('teamdoel.afronden_bonus')}</Caption>
+        <Fout melding={props.melding} />
+        <Button variant="primair" block busy={h.bezig} onPress={h.start}>
+          {t('teamdoel.afronden_aanvragen')}
+        </Button>
+      </Sectie>
     </Card>
   );
 }
@@ -137,33 +140,34 @@ function Goedkeuren(props: Handeling) {
   const h = useHandeling(() => keurTeamafrondingGoed(props.id), props);
   return (
     <Card>
-      <Subheading>{t('teamdoel.afronden_kop')}</Subheading>
-      <Body>{t('teamdoel.afronden_ander')}</Body>
-      {open ? (
-        <Bevestiging
-          tekst={{
-            titel: t('teamdoel.afronden_bevestig_titel'),
-            uitleg: t('teamdoel.afronden_bevestig_uitleg'),
-            bevestig: t('teamdoel.afronden_bevestig_knop'),
-          }}
-          bezig={h.bezig}
-          fout={props.melding}
-          onBevestig={h.start}
-          onAnnuleer={() => {
-            setOpen(false);
-            props.meld(null);
-          }}
-        />
-      ) : (
-        <>
-          <Fout melding={props.melding} />
-          <Caption>{t('teamdoel.afronden_definitief')}</Caption>
-          <Caption>{t('teamdoel.afronden_bonus')}</Caption>
-          <Button variant="primair" block onPress={() => setOpen(true)}>
-            {t('teamdoel.afronden_goedkeuren')}
-          </Button>
-        </>
-      )}
+      <Sectie kop={t('teamdoel.afronden_kop')}>
+        <Body>{t('teamdoel.afronden_ander')}</Body>
+        {open ? (
+          <Bevestiging
+            tekst={{
+              titel: t('teamdoel.afronden_bevestig_titel'),
+              uitleg: t('teamdoel.afronden_bevestig_uitleg'),
+              bevestig: t('teamdoel.afronden_bevestig_knop'),
+            }}
+            bezig={h.bezig}
+            fout={props.melding}
+            onBevestig={h.start}
+            onAnnuleer={() => {
+              setOpen(false);
+              props.meld(null);
+            }}
+          />
+        ) : (
+          <>
+            <Fout melding={props.melding} />
+            <Caption>{t('teamdoel.afronden_definitief')}</Caption>
+            <Caption>{t('teamdoel.afronden_bonus')}</Caption>
+            <Button variant="primair" block onPress={() => setOpen(true)}>
+              {t('teamdoel.afronden_goedkeuren')}
+            </Button>
+          </>
+        )}
+      </Sectie>
     </Card>
   );
 }
@@ -179,32 +183,33 @@ function Wachten(props: Handeling) {
   const h = useHandeling(() => trekTeamafrondingIn(props.id), props);
   return (
     <Card>
-      <Subheading>{t('teamdoel.afronden_kop')}</Subheading>
-      <Body>{t('teamdoel.afronden_gevraagd')}</Body>
-      {open ? (
-        <Bevestiging
-          tekst={{
-            titel: t('teamdoel.intrekken_titel'),
-            uitleg: t('teamdoel.intrekken_uitleg'),
-            bevestig: t('teamdoel.intrekken_knop'),
-          }}
-          bezig={h.bezig}
-          fout={props.melding}
-          onBevestig={h.start}
-          onAnnuleer={() => {
-            setOpen(false);
-            props.meld(null);
-          }}
-        />
-      ) : (
-        <>
-          <Fout melding={props.melding} />
-          <Caption>{t('teamdoel.afronden_wacht')}</Caption>
-          <Button variant="secundair" block onPress={() => setOpen(true)}>
-            {t('teamdoel.intrekken')}
-          </Button>
-        </>
-      )}
+      <Sectie kop={t('teamdoel.afronden_kop')}>
+        <Body>{t('teamdoel.afronden_gevraagd')}</Body>
+        {open ? (
+          <Bevestiging
+            tekst={{
+              titel: t('teamdoel.intrekken_titel'),
+              uitleg: t('teamdoel.intrekken_uitleg'),
+              bevestig: t('teamdoel.intrekken_knop'),
+            }}
+            bezig={h.bezig}
+            fout={props.melding}
+            onBevestig={h.start}
+            onAnnuleer={() => {
+              setOpen(false);
+              props.meld(null);
+            }}
+          />
+        ) : (
+          <>
+            <Fout melding={props.melding} />
+            <Caption>{t('teamdoel.afronden_wacht')}</Caption>
+            <Button variant="secundair" block onPress={() => setOpen(true)}>
+              {t('teamdoel.intrekken')}
+            </Button>
+          </>
+        )}
+      </Sectie>
     </Card>
   );
 }
