@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { radius, space, useTheme } from '@/shared/theme';
 import { toonDatumLang } from '@/shared/time';
-import { AsyncView, Body, Caption, Card, Choice, Subheading } from '@/shared/ui';
+import { AsyncView, Body, Caption, Card, Choice, Sectie } from '@/shared/ui';
 
 import { PERIODES, type Periode } from './periode-vorm';
 import type { Weekcel } from './weekkalender-vorm';
@@ -55,15 +55,15 @@ function Inhoud({ s }: { readonly s: Statistiek }) {
   return (
     <>
       <Card>
-        <Subheading>{t('statistiek.weken_kop')}</Subheading>
-        <Body muted>{t('statistiek.weken_uitleg')}</Body>
-        <Weekkalender weken={s.weken} />
-        <Legenda />
+        <Sectie kop={t('statistiek.weken_kop')} hulp={t('statistiek.weken_uitleg')}>
+          <Weekkalender weken={s.weken} />
+          <Legenda />
+        </Sectie>
       </Card>
       <Card>
-        <Subheading>{t('statistiek.tijdstip_kop')}</Subheading>
-        <Body muted>{t('statistiek.tijdstip_uitleg')}</Body>
-        <Tijdstippen stand={s.tijdstippen} />
+        <Sectie kop={t('statistiek.tijdstip_kop')} hulp={t('statistiek.tijdstip_uitleg')}>
+          <Tijdstippen stand={s.tijdstippen} />
+        </Sectie>
       </Card>
       {s.afgekapt ? <Caption>{t('statistiek.afgekapt')}</Caption> : null}
       <Caption>{t('statistiek.privacy')}</Caption>

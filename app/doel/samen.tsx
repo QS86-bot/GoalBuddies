@@ -42,6 +42,7 @@ import {
   Screen,
   Subheading,
   useAsync,
+  Sectie,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -490,29 +491,30 @@ function Buddyzoek({
 
   return (
     <Card>
-      <Subheading>{t('buddyzoek.titel')}</Subheading>
-      <AsyncView
-        loading={loading}
-        error={error}
-        onRetry={herlaad}
-        data={data}
-        isEmpty={(stand) => stand === null}
-        empty={{ title: t('buddyzoek.leeg'), body: t('buddyzoek.uitleg') }}
-      >
-        {(stand) =>
-          stand === null ? null : (
-            <Gevonden
-              stand={stand}
-              doelId={doelId}
-              tz={profiel.tz}
-              mijneGroepen={mijneGroepen}
-              onWijziging={herlaad}
-            />
-          )
-        }
-      </AsyncView>
+      <Sectie kop={t('buddyzoek.titel')}>
+        <AsyncView
+          loading={loading}
+          error={error}
+          onRetry={herlaad}
+          data={data}
+          isEmpty={(stand) => stand === null}
+          empty={{ title: t('buddyzoek.leeg'), body: t('buddyzoek.uitleg') }}
+        >
+          {(stand) =>
+            stand === null ? null : (
+              <Gevonden
+                stand={stand}
+                doelId={doelId}
+                tz={profiel.tz}
+                mijneGroepen={mijneGroepen}
+                onWijziging={herlaad}
+              />
+            )
+          }
+        </AsyncView>
 
-      {zoektNu ? null : <Aanmelden doelId={doelId} opnieuw={verlopen} onAangemeld={herlaad} />}
+        {zoektNu ? null : <Aanmelden doelId={doelId} opnieuw={verlopen} onAangemeld={herlaad} />}
+      </Sectie>
     </Card>
   );
 }

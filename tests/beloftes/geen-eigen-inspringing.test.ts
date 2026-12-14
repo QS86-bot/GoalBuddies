@@ -89,6 +89,28 @@ const KOPSCHERMEN = [
   'src/schermen/groep/KlassementUitnodiging.tsx',
   'src/schermen/groep/OntdekKaart.tsx',
   'src/schermen/teamdoel/AfrondKaart.tsx',
+  'app/(tabs)/profiel.tsx',
+  'app/aanmelden.tsx',
+  'app/doel/bewerk/[id].tsx',
+  'app/doel/samen.tsx',
+  'app/overzicht.tsx',
+  'app/uitnodiging/[code].tsx',
+  'src/schermen/belofte/BelofteFormulier.tsx',
+  'src/schermen/belofte/Beloftescherm.tsx',
+  'src/schermen/belofte/BestaandeBelofte.tsx',
+  'src/schermen/instellingen/AccountPaneel.tsx',
+  'src/schermen/instellingen/PrivacyPaneel.tsx',
+  'src/schermen/instellingen/VoorkeurenPaneel.tsx',
+  'src/schermen/statistiek/Statistiekscherm.tsx',
+  'src/schermen/straf/StrafIntrekken.tsx',
+  'src/schermen/vandaag/Dagzet.tsx',
+  'src/schermen/vandaag/Vragenlijstkaart.tsx',
+  'src/schermen/vandaag/blokken.tsx',
+  'src/schermen/vandaag/delen.tsx',
+  'src/schermen/vragenlijst/Samenvatting.tsx',
+  'src/schermen/vragenlijst/VragenlijstIngang.tsx',
+  'src/shared/ui/AvatarKeuze.tsx',
+  'src/shared/ui/Microfoon.tsx',
 ];
 
 describe('eigenInspringingen', () => {
@@ -203,5 +225,50 @@ describe('bevestigteksten zijn Body en geen Caption (QS8-913, domeinregel 5)', (
   it('Sectie rendert hulpNormaal als Body en de gewone hulp als Caption', () => {
     const bron = zonderCommentaar(readFileSync(join(WORTEL, 'src/shared/ui/Sectie.tsx'), 'utf8'));
     expect(bron).toMatch(/hulpNormaal \? <Body>\{hulp\}<\/Body> : <Caption>\{hulp\}<\/Caption>/);
+  });
+});
+
+/**
+ * Kop-`Subheading`s die nog niet naar `Sectie` zijn (QS8-913 deel 3): elk met zijn reden. Het register mag alleen krimpen:
+ * een bestand dat er niet in staat en toch een kop als Subheading draagt is rood, en een geregistreerd bestand dat er geen
+ * meer heeft ook (verwijder hem dan hier).
+ */
+const NOG_SUBHEADING: Readonly<Record<string, string>> = {
+  'app/groep/beheer/[id].tsx': 'het scherm is één functie van 511 regels; elke Sectie telt een regel mee en het plafond van regel15:controle staat vast. Eerst splitsen.',
+  'src/schermen/belofte/BelofteBevestigen.tsx': 'staat in een fragment zonder eigen kaart; de uitleg eronder is een bevestigtekst (domeinregel 5) en vraagt een eigen blik.',
+  'src/schermen/instellingen/MeldingenPaneel.tsx': 'HerinneringKop is een fragment (kop, uitleg en motto) zonder eigen kaart: de Card staat in de aanroeper. Eerst de aanroeper aanpassen.',
+  'src/schermen/uiterlijk/Voorvertoning.tsx': 'dit is een voorvertoning van het uiterlijk en hoort zijn eigen kop-stijl te tonen.',
+  'src/shared/ui/Verbindingsbalk.tsx': 'een melding bovenaan het scherm (role alert) en geen sectie van een detailscherm; de kop hoort daar niet in te springen.',
+  'src/shared/ui/Weekpas.tsx': 'de kop staat in een rij met een teller; Sectie heeft geen plek voor iets rechts naast de kop.',
+};
+
+describe('koppen met een kop- of titel-sleutel die nog een Subheading zijn', () => {
+  // ⚠️ Dit meet alleen sleutels die op `.kop`, `_kop`, `.titel` of `_titel` eindigen. Kaartkoppen met een andere sleutel
+  //    (`profiel.meldingen`, `plan.stappen`, `plan.deze_week`, `coach.laten_voorstellen`, `nieuwdoel.meer_details`,
+  //    `uitnodiging.wat_je_doet`) ziet hij niet: die staan nog open voor een volgende stap en bewijzen niet dat het af is.
+  const alle = [...bronBestanden('app'), ...bronBestanden('src')].filter((f) => !f.startsWith('src/shared/theme/'));
+  const metKop = alle.filter((f) => koppenAlsSubheading(readFileSync(join(WORTEL, f), 'utf8')).length > 0);
+
+  it('staan alleen in het register, mét reden', () => {
+    expect(metKop.filter((f) => !(f in NOG_SUBHEADING))).toEqual([]);
+  });
+
+  it('en het register bevat alleen bestanden die er nog een hebben', () => {
+    expect(Object.keys(NOG_SUBHEADING).filter((f) => !metKop.includes(f))).toEqual([]);
+  });
+});
+
+describe('uitleg bij een gevolg buiten doel/[id] blijft normale grootte (QS8-913 deel 3)', () => {
+  it.each([
+    ['src/shared/ui/Microfoon.tsx', 'spraak.uitleg_body'],
+    ['src/schermen/instellingen/PrivacyPaneel.tsx', 'vindbaar.uitleg'],
+    ['src/schermen/instellingen/AccountPaneel.tsx', 'profiel.verwijder_uitleg'],
+    ['src/schermen/belofte/BelofteFormulier.tsx', 'belofte.uitleg'],
+  ])('%s: %s staat in hulp met hulpNormaal', (f, sleutel) => {
+    const bron = zonderCommentaar(readFileSync(join(WORTEL, f), 'utf8'));
+    const i = bron.indexOf(`'${sleutel}'`);
+    if (i === -1) return; // sleutel verhuisd: de gewone toetsen dekken de rest
+    const sectie = bron.slice(bron.lastIndexOf('<Sectie', i), bron.indexOf('>', i));
+    expect(sectie).toMatch(/\bhulpNormaal\b/);
   });
 });

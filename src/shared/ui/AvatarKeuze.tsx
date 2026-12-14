@@ -1,10 +1,11 @@
+import { Sectie } from './Sectie';
 import { StyleSheet, View } from 'react-native';
 
 import { t } from '../i18n';
 import { Avatar } from './Avatar';
 import { Pictogramknop } from './Pictogramknop';
 import { Card } from './Card';
-import { Body, Caption, Subheading } from './Text';
+import { Body, Caption } from './Text';
 
 /**
  * De kaart waarmee je je profielfoto zet of weghaalt — QS8-196.
@@ -46,34 +47,35 @@ export function AvatarKeuze({
 
   return (
     <Card>
-      <Subheading>{t('avatar.kop')}</Subheading>
-      <View style={styles.avatarRij}>
-        <Avatar name={naam} url={avatarUrl} size={56} />
-        <Body muted>{t('avatar.uitleg')}</Body>
-      </View>
+      <Sectie kop={t('avatar.kop')}>
+        <View style={styles.avatarRij}>
+          <Avatar name={naam} url={avatarUrl} size={56} />
+          <Body muted>{t('avatar.uitleg')}</Body>
+        </View>
 
-      <View style={styles.avatarKnoppen}>
-        <Pictogramknop
-          glyph="camera-outline"
-          laden={bezig}
-          accessibilityLabel={heeftFoto ? t('avatar.vervangen') : t('avatar.kiezen')}
-          onPress={onKies}
-        />
-        {heeftFoto ? (
+        <View style={styles.avatarKnoppen}>
           <Pictogramknop
-            glyph="trash-can-outline"
-            variant="gevaar"
-            disabled={bezig}
-            accessibilityLabel={t('avatar.verwijderen')}
-            onPress={onWeghalen}
+            glyph="camera-outline"
+            laden={bezig}
+            accessibilityLabel={heeftFoto ? t('avatar.vervangen') : t('avatar.kiezen')}
+            onPress={onKies}
           />
-        ) : null}
-      </View>
+          {heeftFoto ? (
+            <Pictogramknop
+              glyph="trash-can-outline"
+              variant="gevaar"
+              disabled={bezig}
+              accessibilityLabel={t('avatar.verwijderen')}
+              onPress={onWeghalen}
+            />
+          ) : null}
+        </View>
 
-      <Caption>
-        {t('avatar.grens', { mb: String(Math.round(maxBytes / 1024 / 1024)) })}
-      </Caption>
-      {fout === null ? null : <Caption danger>{fout}</Caption>}
+        <Caption>
+          {t('avatar.grens', { mb: String(Math.round(maxBytes / 1024 / 1024)) })}
+        </Caption>
+        {fout === null ? null : <Caption danger>{fout}</Caption>}
+      </Sectie>
     </Card>
   );
 }
