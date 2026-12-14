@@ -7,7 +7,7 @@ import { Body, Button, Card, Subheading } from '@/shared/ui';
 import { vragenlijstVanafProfiel } from './herkomst';
 
 /**
- * De vaste ingang naar de vragenlijst, op Profiel onder Instellingen — QS8-817.
+ * De vaste ingang naar de vragenlijst, op Profiel onder de kaart Reeks — QS8-817, QS8-899.
  *
  * ⚠️ **Besluit Quinten (23-11-2026, 17:06 UTC, variant B).** De vragenlijst belooft
  *    "je kunt het later invullen", en na "Niet nu" op de kaart van Vandaag was er

@@ -14,8 +14,8 @@
  *   A  `ijking: { borderRadius: 6 }` in `src/schermen/vandaag/Tellers.tsx` → 'kent geen eigen afronding buiten het register'
  *      rood, met `src/schermen/vandaag/Tellers.tsx` als treffer
  *   B  `borderBottomLeftRadius: radius.sm` in `ChatRegel.tsx` terug naar `4` → dezelfde toets rood, met ChatRegel
- *   C  de rij van `Taakbalk.tsx` uit het register → dezelfde toets rood; de stip daar terug naar `radius.pill`
- *      → 'heeft elke geregistreerde plek ook echt' rood (het register wordt dan een vrijbrief)
+ *   C  (vervallen met QS8-899: het register is leeg) `borderRadius: radius.pill` bij de stip in `Taakbalk.tsx` terug
+ *      naar `4` → 'kent geen eigen afronding buiten het register' rood, met `Taakbalk.tsx` als treffer
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -32,9 +32,7 @@ const WORTEL = fileURLToPath(new URL('../..', import.meta.url));
  * De bewuste uitzonderingen, mét reden en met de letterlijke waarde.
  */
 const TOEGESTAAN: Readonly<Record<string, readonly string[]>> = {
-  // De stip in het menu. QS8-899 (sessie B51) bouwt het menu om in hetzelfde bestand; QS8-897 raakt het daarom
-  // niet aan. Wordt `radius.pill` zodra QS8-899 geland is (vervolg gemeld aan de orchestrator).
-  'src/shared/ui/Taakbalk.tsx': ['borderRadius: 4'],
+  // Leeg sinds QS8-899: de stip in het menu is `radius.pill` en de tab heeft geen eigen hoek.
 };
 
 /** Vindt hoeken met een eigen getal; commentaar is er al uit. */

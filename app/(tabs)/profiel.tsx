@@ -30,7 +30,7 @@ import { useVolgTaal } from '@/shared/i18n/react';
 import { VragenlijstIngang } from '@/schermen/vragenlijst';
 
 /**
- * Profiel — jezelf, je ingangen naar statistieken en prestaties, en de ingang naar Instellingen.
+ * Profiel — jezelf en je ingangen naar statistieken en prestaties. Instellingen heeft sinds QS8-899 een eigen knop in het menu.
  *
  * ⚠️ Dit is de enige plek waar punten mogen staan. `points_ledger` en het
  *    puntentotaal zijn uitsluitend voor de eigenaar leesbaar (domeinregel 10):
@@ -113,9 +113,7 @@ export default function Profiel() {
               <Caption>{t('profiel.reeks_uitleg')}</Caption>
             </Card>
 
-            <InstellingenIngang />
-
-            {/* ⚠️ QS8-817, besluit Quinten (variant B): direct onder Instellingen, voor iedereen. */}
+            {/* ⚠️ QS8-817, besluit Quinten (variant B): voor iedereen, zonder voorwaarde. Sinds QS8-899 staat hij direct onder de kaart Reeks. */}
             <VragenlijstIngang profiel={p} />
 
             <Ingangen />
@@ -123,18 +121,6 @@ export default function Profiel() {
         )}
       </AsyncView>
     </Screen>
-  );
-}
-
-/** De ingang naar Instellingen — QS8-754. De onderdelen staan in `src/schermen/instellingen`. */
-function InstellingenIngang() {
-  const router = useRouter();
-  return (
-    <Card>
-      <Subheading>{t('instellingen.ingang_titel')}</Subheading>
-      <Body muted>{t('instellingen.ingang_uitleg')}</Body>
-      <Button onPress={() => router.push('/instellingen')}>{t('instellingen.ingang_knop')}</Button>
-    </Card>
   );
 }
 
