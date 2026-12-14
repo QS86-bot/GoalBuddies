@@ -41,6 +41,8 @@ const WORTEL = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const VERPLICHTE_PADEN = [
   { pad: '/manifest.json', type: /application\/(manifest\+json|json)/ },
   { pad: '/sw.js', type: /(application|text)\/javascript/ },
+  // QS8-916: zonder de lijst installeert de worker niet, en opent de app niet offline.
+  { pad: '/sw-lijst.json', type: /application\/json/ },
 ];
 
 /**
@@ -132,6 +134,36 @@ export function beoordeelAntwoorden(antwoorden) {
     }
   }
 
+  return fouten;
+}
+
+/**
+ * Klopt de live schil met de lijst? — QS8-916 (security-review, M1).
+ *
+ * De worker installeert alleen als `sw.js` en `sw-lijst.json` hetzelfde bouw-id
+ * dragen en élk bestand op zijn SHA-256 klopt. Lukt dat bij een bezoeker niet,
+ * dan zie je dat alleen in de console van die bezoeker: geen offline openen, en
+ * wie nog nooit een worker had kan geen meldingen aanzetten. Deze functie
+ * oordeelt over wat de deploy live ophaalde, op dezelfde manier als de worker.
+ *
+ * @param {{ lijst: unknown, swTekst: string, sommen: Record<string, string | null> }} live
+ *   `sommen` is per pad de SHA-256 van het live antwoord, of `null` als dat geen 200 gaf.
+ */
+export function beoordeelSchil({ lijst, swTekst, sommen }) {
+  if (!lijst || typeof lijst !== 'object' || !Array.isArray(lijst.bestanden) || typeof lijst.bouw !== 'string') {
+    return ['/sw-lijst.json is geen lijst van de app-schil.'];
+  }
+  const fouten = [];
+  const bouwInSw = /^const BOUW = '([^']*)';$/m.exec(swTekst)?.[1];
+  if (bouwInSw !== lijst.bouw) {
+    fouten.push(`/sw.js draagt bouw "${bouwInSw ?? '(geen)'}", /sw-lijst.json bouw "${lijst.bouw}": geen enkele browser installeert.`);
+  }
+  for (const pad of lijst.bestanden) {
+    const live = sommen[pad];
+    if (live === undefined) fouten.push(`${pad} is niet opgevraagd.`);
+    else if (live === null) fouten.push(`${pad} gaf geen 200.`);
+    else if (live !== lijst.sommen?.[pad]) fouten.push(`${pad} is live een ander bestand dan de lijst noemt (cache van de host?).`);
+  }
   return fouten;
 }
 
