@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { t } from '../i18n';
 import { space } from '../theme';
@@ -114,15 +114,19 @@ export function Microfoon({ veld, veldlabel }: Props) {
 
   return (
     <View style={styles.blok}>
-      <Pictogramknop
-        glyph={spraak.luistert ? 'stop-circle-outline' : 'microphone'}
-        onPress={drukken}
-        accessibilityLabel={`${t(microfoonSleutel(spraak.luistert))}: ${veldlabel}`}
-        // ⚠️ Op web een wisselknop (`aria-pressed`) en geen `aria-busy`: dat laatste stelt bij sommige
-        //    schermlezers het voorlezen uit, en juist nu wisselt het label. Niet gemeten in een echte
-        //    schermlezer. (QS8-803, besluit orchestrator optie A; de knop is sinds QS8-912 een Pictogramknop.)
-        gekozen={spraak.luistert}
-      />
+      <View style={styles.knop}>
+        <Pictogramknop
+          glyph={spraak.luistert ? 'stop-circle-outline' : 'microphone'}
+          onPress={drukken}
+          accessibilityLabel={`${t(microfoonSleutel(spraak.luistert))}: ${veldlabel}`}
+          // ⚠️ Op web een wisselknop (`aria-pressed`) en geen `aria-busy`: dat laatste stelt bij sommige
+          //    schermlezers het voorlezen uit, en juist nu wisselt het label. Niet gemeten in een echte
+          //    schermlezer. (QS8-803, besluit orchestrator optie A; de knop is sinds QS8-912 een Pictogramknop.)
+          // Op native blijft de stand `busy` (QS8-803) en komt `selected` er niet bij; `aria-pressed` is alleen web.
+          gekozen={Platform.OS === 'web' ? spraak.luistert : undefined}
+          bezig={spraak.luistert}
+        />
+      </View>
 
       {!spraak.luistert ? null : <Caption>{t('spraak.luistert')}</Caption>}
       {spraak.fout === null ? null : <Caption danger>{t(spraak.fout)}</Caption>}
@@ -139,6 +143,7 @@ const styles = StyleSheet.create({
   // wachtwoordveld: dicht bij wat hij bedient, en hij duwt de foutmelding van
   // het veld niet opzij.
   blok: { alignSelf: 'stretch', alignItems: 'flex-end', gap: 2 },
-  knop: { paddingVertical: 2 },
+  // `Pictogramknop` staat zelf links; deze wikkel houdt hem rechts, zoals de oude knop.
+  knop: { alignSelf: 'flex-end', paddingVertical: 2 },
   knoppen: { flexDirection: 'row', gap: space.blokGap - 3, alignItems: 'center' },
 });

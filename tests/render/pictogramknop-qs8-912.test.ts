@@ -52,6 +52,12 @@ describe('Pictogramknop (QS8-912)', () => {
     expect((await toon({})).hasAttribute('aria-pressed')).toBe(false);
   });
 
+  it('bezig is een stand voor native (QS8-803): op web komt er geen aria-busy en geen aria-pressed', async () => {
+    const knop = await toon({ bezig: true });
+    expect(knop.hasAttribute('aria-busy')).toBe(false);
+    expect(knop.hasAttribute('aria-pressed')).toBe(false);
+  });
+
   it('een uitgeschakelde knop doet niets', async () => {
     const druk = vi.fn();
     const knop = await toon({ disabled: true, onPress: druk });

@@ -29,7 +29,8 @@ import { heeftGrofteWijzer, raakminimum } from './raakmaat';
 
 /**
  * De glyphs uit MaterialCommunityIcons die een pictogramknop mag dragen (QS8-912: de keuze van Quinten per knop).
- * Een nieuwe glyph komt erbij met zijn eerste aanroeper en een regel in de inventaris van QS8-896.
+ * De lijst volgt de keuze van Quinten voor alle drie de PR's van QS8-912; een glyph die na de laatste PR nog geen
+ * aanroeper heeft, gaat eruit. Een nieuwe glyph komt erbij met zijn eerste aanroeper.
  */
 export const PICTOGRAMKNOP_GLYPHS = [
   'arrow-up',
@@ -82,7 +83,9 @@ interface Props {
   /** Vult de beschikbare breedte (zoals `Button`). */
   readonly block?: boolean;
   /** Een knop met een stand (microfoon, oog): aan of uit. Op web `aria-pressed`, op native `selected`. */
-  readonly gekozen?: boolean;
+  readonly gekozen?: boolean | undefined;
+  /** Alleen native-schermlezerstand `busy` (de microfoon, QS8-803). Zet geen `aria-busy` op web: dat doet `gekozen` niet en dit ook niet. */
+  readonly bezig?: boolean;
 }
 
 const GLYPHGROOTTE = 18;
@@ -96,6 +99,7 @@ export function Pictogramknop({
   tekst,
   block = false,
   gekozen,
+  bezig,
 }: Props) {
   const theme = useTheme();
   const [heeftFocus, setFocus] = useState(false);
@@ -122,7 +126,7 @@ export function Pictogramknop({
       onHoverOut={() => setHover(false)}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ disabled, ...keuzeAria?.state }}
+      accessibilityState={{ disabled, ...(bezig === undefined ? {} : { busy: bezig }), ...keuzeAria?.state }}
       {...keuzeAria?.aria}
       style={({ pressed }) => [
         styles.knop,

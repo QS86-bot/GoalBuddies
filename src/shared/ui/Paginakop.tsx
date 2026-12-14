@@ -98,10 +98,4 @@ const styles = StyleSheet.create({
   rechts: { flexDirection: 'row', alignItems: 'center', gap: space.blokGap },
   spoor: { height: 4, borderRadius: radius.pill, overflow: 'hidden' },
   vulling: { height: 4, borderRadius: radius.pill },
-  knop: {
-    borderWidth: 1,
-    borderRadius: radius.pill,
-    paddingVertical: 4,
-    paddingHorizontal: space.blokGap,
-  },
 });

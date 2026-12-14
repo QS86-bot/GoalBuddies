@@ -82,12 +82,14 @@ export function Field({ label, hint, error, wachtwoord = false, ...rest }: Props
            staan tot je hem zelf omzet.
       */}
       {!wachtwoord ? null : (
-        <Pictogramknop
-          glyph={zichtbaar ? 'eye-off-outline' : 'eye-outline'}
-          onPress={() => setZichtbaar((z) => !z)}
-          accessibilityLabel={t(knopSleutel(zichtbaar))}
-          gekozen={zichtbaar}
-        />
+        <View style={styles.spiek}>
+          <Pictogramknop
+            glyph={zichtbaar ? 'eye-off-outline' : 'eye-outline'}
+            onPress={() => setZichtbaar((z) => !z)}
+            accessibilityLabel={t(knopSleutel(zichtbaar))}
+            gekozen={zichtbaar}
+          />
+        </View>
       )}
 
       {error === undefined ? null : (

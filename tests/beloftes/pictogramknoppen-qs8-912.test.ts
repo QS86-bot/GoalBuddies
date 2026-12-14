@@ -106,6 +106,24 @@ describe('De naad: de schermen gebruiken de gedeelde knop (QS8-912)', () => {
   });
 });
 
+describe('De uitlijning van de veldknoppen (QS8-912)', () => {
+  // `Pictogramknop` staat zelf links (`alignSelf: 'flex-start'`); het oog en de microfoon horen rechts onder het veld.
+  it('het oog en de microfoon staan in een wikkel die rechts uitlijnt', () => {
+    const field = readFileSync('src/shared/ui/Field.tsx', 'utf8');
+    const mic = readFileSync('src/shared/ui/Microfoon.tsx', 'utf8');
+    expect(field).toMatch(/spiek: \{ alignSelf: 'flex-end'/);
+    expect(field).toMatch(/<View style=\{styles\.spiek\}>\s*<Pictogramknop/);
+    expect(mic).toMatch(/knop: \{ alignSelf: 'flex-end'/);
+    expect(mic).toMatch(/<View style=\{styles\.knop\}>\s*<Pictogramknop/);
+  });
+
+  it('de microfoon geeft op native busy en geen selected door (QS8-803)', () => {
+    const mic = readFileSync('src/shared/ui/Microfoon.tsx', 'utf8');
+    expect(mic).toContain("gekozen={Platform.OS === 'web' ? spraak.luistert : undefined}");
+    expect(mic).toContain('bezig={spraak.luistert}');
+  });
+});
+
 describe('De catalogus (QS8-912)', () => {
   const sleutels = new Set<string>();
   for (const rij of RIJEN) {
