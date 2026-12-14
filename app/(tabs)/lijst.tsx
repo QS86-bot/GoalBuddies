@@ -321,7 +321,6 @@ function TaakRegel({
 }) {
   const [wijzigt, setWijzigt] = useState(false);
   const [bezig, setBezig] = useState(false);
-  const af = taak.done_at !== null;
 
   const voer = (handeling: () => Promise<Uitkomst>) =>
     void voerUit(handeling, { bezig, setBezig, onFout, onGewijzigd });
@@ -335,8 +334,47 @@ function TaakRegel({
     return <Hernoemen taak={taak} bezig={bezig} onOpslaan={opslaan} onStop={() => setWijzigt(false)} />;
   }
 
-  // ⚠️ QS8-898: het vinkje staat in het vak links (`Regel`) en is geen knop meer in de rij eronder. De staat blijft
-  //    in woorden staan (de datum in `meta`) en in `aria-checked`; een streep alleen is voor een schermlezer niets.
+  return (
+    <TaakWeergave
+      taak={taak}
+      groepen={groepen}
+      tz={tz}
+      bezig={bezig}
+      vorige={vorige}
+      volgende={volgende}
+      voer={voer}
+      onHernoem={() => setWijzigt(true)}
+    />
+  );
+}
+
+/**
+ * De regel zelf, los van de bewerkstand.
+ *
+ * ⚠️ QS8-898: het vinkje staat in het vak links (`Regel`) en is geen knop meer in de rij eronder. De staat blijft
+ *    in woorden staan (de datum in `meta`) en in `aria-checked`; een streep alleen is voor een schermlezer niets.
+ */
+function TaakWeergave({
+  taak,
+  groepen,
+  tz,
+  bezig,
+  vorige,
+  volgende,
+  voer,
+  onHernoem,
+}: {
+  readonly taak: Taak;
+  readonly groepen: readonly Lijstgroep[];
+  readonly tz: TimeZone | null;
+  readonly bezig: boolean;
+  readonly vorige: Taak | null;
+  readonly volgende: Taak | null;
+  readonly voer: (handeling: () => Promise<Uitkomst>) => void;
+  readonly onHernoem: () => void;
+}) {
+  const af = taak.done_at !== null;
+
   return (
     <Regel
       markering={{
@@ -353,7 +391,7 @@ function TaakRegel({
           vorige={vorige}
           volgende={volgende}
           onVerzet={(buurman) => voer(() => verzetTaak(taak, buurman))}
-          onHernoem={() => setWijzigt(true)}
+          onHernoem={onHernoem}
           onWeg={() => voer(() => verwijderTaak(taak.id))}
         />
       }

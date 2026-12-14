@@ -57,14 +57,17 @@ describe('Regel', () => {
 
   it('meta, acties en children staan in de tekstkolom', async () => {
     await toon(
-      createElement(Regel, {
-        markering: stip,
-        titel: 'Titel',
-        omschrijving: 'Omschrijving',
-        meta: createElement('span', null, 'META'),
-        acties: createElement('span', null, 'ACTIES'),
-        children: createElement('span', null, 'KIND'),
-      }),
+      createElement(
+        Regel,
+        {
+          markering: stip,
+          titel: 'Titel',
+          omschrijving: 'Omschrijving',
+          meta: createElement('span', null, 'META'),
+          acties: createElement('span', null, 'ACTIES'),
+        },
+        createElement('span', null, 'KIND'),
+      ),
     );
     const kolom = ids('regel-tekst')[0]!;
     for (const tekst of ['Titel', 'Omschrijving', 'META', 'ACTIES', 'KIND']) {
@@ -125,12 +128,11 @@ describe('Regel', () => {
 describe('Sectie', () => {
   it('kop, hulp en lege staat dragen dezelfde inspringing: 19 met een muis', async () => {
     await toon(
-      createElement(Sectie, {
-        kop: 'Mijlpalen',
-        hulp: 'Uitleg',
-        leeg: { title: 'Niets.', body: 'Nog niets.' },
-        children: createElement('span', null, 'NIET GETOOND'),
-      }),
+      createElement(
+        Sectie,
+        { kop: 'Mijlpalen', hulp: 'Uitleg', leeg: { title: 'Niets.', body: 'Nog niets.' } },
+        createElement('span', null, 'NIET GETOOND'),
+      ),
     );
     for (const id of ['sectie-kop', 'sectie-hulp', 'sectie-leeg']) {
       expect(ids(id)[0]!.style.paddingLeft, id).toBe('19px');
@@ -139,7 +141,7 @@ describe('Sectie', () => {
   });
 
   it('zonder leeg staan de children er wel', async () => {
-    await toon(createElement(Sectie, { kop: 'Kop', children: createElement('span', null, 'INHOUD') }));
+    await toon(createElement(Sectie, { kop: 'Kop' }, createElement('span', null, 'INHOUD')));
     expect(document.body.textContent).toContain('INHOUD');
   });
 

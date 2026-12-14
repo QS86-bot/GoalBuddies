@@ -71,40 +71,14 @@ export function Weekplanblok({
     <Sectie kop={t('weekplan.kop')} hulp={stappen.length === 0 ? t('weekplan.leeg') : t('weekplan.uitleg')}>
       {stappen.length === 0 ? null : (
         <>
-          <Regellijst>
-            {stappen.map((stap, i) => (
-              <Regel
-                key={stap.id}
-                markering={{ soort: 'stip', toon: 'neutral', vorm: 'ring' }}
-                titel={stap.title}
-                meta={
-                  <>
-                    <Caption>
-                      {i === 0 ? t('weekplan.eerstvolgende') : t('weekplan.over_weken', { weken: i })}
-                    </Caption>
-                    {stap.floor_text === null ? null : (
-                      <Caption>{t('weekdoel.vloer_regel', { tekst: stap.floor_text })}</Caption>
-                    )}
-                    {stap.ceiling_text === null ? null : (
-                      <Caption>{t('weekdoel.plafond_regel', { tekst: stap.ceiling_text })}</Caption>
-                    )}
-                  </>
-                }
-                acties={
-                  <Stapknoppen
-                    stap={stap}
-                    eerste={i === 0}
-                    laatste={i === stappen.length - 1}
-                    bezig={bezig !== null}
-                    onStartNu={onStartNu}
-                    onBewerk={onBewerk}
-                    onVerwijder={onVerwijder}
-                    onSchuif={onSchuif}
-                  />
-                }
-              />
-            ))}
-          </Regellijst>
+          <Stappenlijst
+            stappen={stappen}
+            bezig={bezig !== null}
+            onStartNu={onStartNu}
+            onBewerk={onBewerk}
+            onVerwijder={onVerwijder}
+            onSchuif={onSchuif}
+          />
 
           {/*
             ⚠️ Deze zin is de kern van het ontwerp en niet een geruststelling.
@@ -115,6 +89,63 @@ export function Weekplanblok({
         </>
       )}
     </Sectie>
+  );
+}
+
+/** De geplande stappen: elke stap is een `Regel` met een open ring in het vak links. */
+function Stappenlijst({
+  stappen,
+  bezig,
+  onStartNu,
+  onBewerk,
+  onVerwijder,
+  onSchuif,
+}: {
+  readonly stappen: readonly WeekplanRegel[];
+  readonly bezig: boolean;
+  readonly onStartNu: (id: string) => void;
+  readonly onBewerk: (id: string) => void;
+  readonly onVerwijder: (id: string) => void;
+  readonly onSchuif: (id: string, richting: 'omhoog' | 'omlaag') => void;
+}) {
+  return (
+    <Regellijst>
+      {stappen.map((stap, i) => (
+        <Regel
+          key={stap.id}
+          markering={{ soort: 'stip', toon: 'neutral', vorm: 'ring' }}
+          titel={stap.title}
+          meta={<Stapmeta stap={stap} volgnummer={i} />}
+          acties={
+            <Stapknoppen
+              stap={stap}
+              eerste={i === 0}
+              laatste={i === stappen.length - 1}
+              bezig={bezig}
+              onStartNu={onStartNu}
+              onBewerk={onBewerk}
+              onVerwijder={onVerwijder}
+              onSchuif={onSchuif}
+            />
+          }
+        />
+      ))}
+    </Regellijst>
+  );
+}
+
+/** De gedempte regels onder een stap: wanneer, en de vloer en het plafond als die er zijn. */
+function Stapmeta({ stap, volgnummer }: { readonly stap: WeekplanRegel; readonly volgnummer: number }) {
+  return (
+    <>
+      <Caption>
+        {volgnummer === 0 ? t('weekplan.eerstvolgende') : t('weekplan.over_weken', { weken: volgnummer })}
+      </Caption>
+      {stap.floor_text === null ? null : <Caption>{t('weekdoel.vloer_regel', { tekst: stap.floor_text })}</Caption>}
+      {stap.ceiling_text === null ? null : (
+        <Caption>{t('weekdoel.plafond_regel', { tekst: stap.ceiling_text })}</Caption>
+      )}
+    </>
   );
 }
 

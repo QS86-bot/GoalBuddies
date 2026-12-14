@@ -102,18 +102,7 @@ export default function Meldingen() {
           <View style={styles.lijst}>
             <Caption>{t('meldingen.melder_onbekend')}</Caption>
 
-            <Card>
-              <Regellijst>
-                {rijen.map((melding) => (
-                  <MeldingKaart
-                    key={melding.id}
-                    melding={melding}
-                    tz={(profiel?.tz ?? null) as TimeZone | null}
-                    onAfgehandeld={herlaad}
-                  />
-                ))}
-              </Regellijst>
-            </Card>
+            <Meldingrijen rijen={rijen} tz={(profiel?.tz ?? null) as TimeZone | null} onAfgehandeld={herlaad} />
 
             <Bladeren
               terug={pagina === 0 ? null : () => setCursors((c) => c.slice(0, -1))}
@@ -127,6 +116,27 @@ export default function Meldingen() {
         )}
       </AsyncView>
     </Screen>
+  );
+}
+
+/** De openstaande meldingen: één vlak met een `Regel` per melding. */
+function Meldingrijen({
+  rijen,
+  tz,
+  onAfgehandeld,
+}: {
+  readonly rijen: readonly OpenstaandeMelding[];
+  readonly tz: TimeZone | null;
+  readonly onAfgehandeld: () => void;
+}) {
+  return (
+    <Card>
+      <Regellijst>
+        {rijen.map((melding) => (
+          <MeldingKaart key={melding.id} melding={melding} tz={tz} onAfgehandeld={onAfgehandeld} />
+        ))}
+      </Regellijst>
+    </Card>
   );
 }
 
@@ -195,8 +205,6 @@ function MeldingKaart({
     onAfgehandeld();
   }
 
-  const datum = tz === null ? '' : toonKlokDatum(melding.created_at, tz, opmaaktaal());
-  const reden = meldredenLabels()[melding.reden as Meldreden] ?? melding.reden;
 
   // ⚠️ QS8-898: een melding is een `Regel`: de oranje ring in het vak links zegt "wacht op actie" (vorm en tekst
   //    dragen het, kleur versterkt), en alles wat erbij hoort staat in de tekstkolom op dezelfde x.
@@ -204,24 +212,8 @@ function MeldingKaart({
     <Regel
       markering={{ soort: 'stip', toon: 'pending', vorm: 'ring' }}
       titel={t('meldingen.over', { naam: melding.onderwerp_naam })}
-      omschrijving={reden}
-      meta={
-        <>
-          <Caption>{t('meldingen.in_groep', { groep: melding.groepsnaam })}</Caption>
-          {/*
-            ⚠️ Een eigen regel en niet achter de groepsnaam met een streepje ertussen.
-               `streepje:controle` wordt daar rood op (QS8-218), en terecht: twee
-               losse feiten aan elkaar plakken leest slechter dan twee regels.
-          */}
-          {datum === '' ? null : <Caption>{t('meldingen.gemeld_op', { datum })}</Caption>}
-          {/*
-            ⚠️ De escalatie staat er met zoveel woorden bij. Zonder deze regel leest
-               een platformbeheerder een melding uit een groep waar hij niets mee te
-               maken heeft, zonder te weten waaróm hij hem ziet.
-          */}
-          {melding.via_escalatie ? <Caption>{t('meldingen.escalatie')}</Caption> : null}
-        </>
-      }
+      omschrijving={meldredenLabels()[melding.reden as Meldreden] ?? melding.reden}
+      meta={<Meldingmeta melding={melding} tz={tz} />}
     >
       <Aanleiding melding={melding} />
 
@@ -229,6 +221,29 @@ function MeldingKaart({
 
       {fout === null ? null : <Caption danger>{fout}</Caption>}
     </Regel>
+  );
+}
+
+/** De gedempte regels onder de titel van een melding: groep, datum en eventueel de escalatie. */
+function Meldingmeta({ melding, tz }: { readonly melding: OpenstaandeMelding; readonly tz: TimeZone | null }) {
+  const datum = tz === null ? '' : toonKlokDatum(melding.created_at, tz, opmaaktaal());
+
+  return (
+    <>
+      <Caption>{t('meldingen.in_groep', { groep: melding.groepsnaam })}</Caption>
+      {/*
+        ⚠️ Een eigen regel en niet achter de groepsnaam met een streepje ertussen.
+           `streepje:controle` wordt daar rood op (QS8-218), en terecht: twee
+           losse feiten aan elkaar plakken leest slechter dan twee regels.
+      */}
+      {datum === '' ? null : <Caption>{t('meldingen.gemeld_op', { datum })}</Caption>}
+      {/*
+        ⚠️ De escalatie staat er met zoveel woorden bij. Zonder deze regel leest
+           een platformbeheerder een melding uit een groep waar hij niets mee te
+           maken heeft, zonder te weten waaróm hij hem ziet.
+      */}
+      {melding.via_escalatie ? <Caption>{t('meldingen.escalatie')}</Caption> : null}
+    </>
   );
 }
 
