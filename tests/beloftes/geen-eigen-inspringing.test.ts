@@ -33,8 +33,10 @@ const TOEPASSERS = ['src/shared/ui/Regel.tsx', 'src/shared/ui/Sectie.tsx'];
 
 /** De bewuste uitzonderingen, mét reden en met de letterlijke waarde. */
 const TOEGESTAAN: Readonly<Record<string, readonly string[]>> = {
-  // De stip in het menu. QS8-899 (sessie B51) bouwt het menu om in dit bestand; QS8-898 raakt het niet aan.
-  'src/shared/ui/Taakbalk.tsx': ['marginLeft: afstand.s'],
+  // Het menu. QS8-899 heeft het omgebouwd (de inspringing van een menuregel en de stip erachter); QS8-898 raakt
+  // `Taakbalk.tsx` niet aan. Wordt een `Regel` of verdwijnt uit het register zodra het menu zijn eigen
+  // inspringing uit de tokens haalt.
+  'src/shared/ui/Taakbalk.tsx': ['paddingLeft: afstand.m', 'marginLeft: afstand.s'],
   // Een accentstreep links van een melding: dat is een rand met ruimte, geen inspringing van tekst in een lijst.
   'src/shared/ui/Weekpas.tsx': ['paddingLeft: 10'],
   'src/shared/ui/WeekpasAchteraf.tsx': ['paddingLeft: 10'],
