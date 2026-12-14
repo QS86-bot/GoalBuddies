@@ -2219,7 +2219,7 @@ function Mijlpalen({
                 </>
               }
               acties={
-                <>
+                <View style={styles.knoppenRij}>
                 {/*
                   ⚠️ Op "gehaald" zetten plaatst een systeembericht in elke
                      gekoppelde groep, en een chatbericht is een onveranderlijke
@@ -2302,7 +2302,7 @@ function Mijlpalen({
                 >
                   {t('mijlpalenblok.verwijderen')}
                 </Button>
-                </>
+                </View>
               }
             >
               {bewerkt?.id === m.id ? (
@@ -3510,4 +3510,5 @@ const styles = StyleSheet.create({
   pauze: { gap: 2 },
   pauzeForm: { gap: space.blokGap - 3 },
   knoppen: { flexDirection: 'row', gap: space.blokGap - 3, alignItems: 'center' },
+  knoppenRij: { flexDirection: 'row', flexWrap: 'wrap', gap: space.blokGap - 3, alignItems: 'center' },
 });

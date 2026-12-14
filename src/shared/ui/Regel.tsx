@@ -182,5 +182,7 @@ const styles = StyleSheet.create({
   vak: { alignItems: 'center', justifyContent: 'flex-start', paddingTop: 3 },
   kolom: { flex: 1, minWidth: 0, gap: regel.metaGap },
   meta: { gap: regel.metaGap },
-  acties: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginTop: 4 },
+  // Kolom en niet rij: een knoprij die een scherm zelf meegeeft (`Regelknoppen`, `Stapknoppen`) wikkelt dan binnen
+  // de kolom in plaats van er rechts overheen te steken (gezien op 390 in de eerste afdrukken van QS8-898).
+  acties: { gap: 8, marginTop: 4 },
 });
