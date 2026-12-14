@@ -123,8 +123,7 @@ function Aanvragen(props: Handeling) {
   const h = useHandeling(() => vraagTeamafronding(props.id), props);
   return (
     <Card>
-      <Sectie kop={t('teamdoel.afronden_kop')}>
-        <Caption>{t('teamdoel.afronden_uitleg')}</Caption>
+      <Sectie kop={t('teamdoel.afronden_kop')} hulp={t('teamdoel.afronden_uitleg')}>
         <Caption>{t('teamdoel.afronden_bonus')}</Caption>
         <Fout melding={props.melding} />
         <Button variant="primair" block busy={h.bezig} onPress={h.start}>

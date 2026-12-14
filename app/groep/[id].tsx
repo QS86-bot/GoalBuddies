@@ -772,7 +772,7 @@ function DoelKaart({
 
   return (
     <Card nested>
-      <Regel markering={{ soort: 'leeg' }} titel={lid.display_name} meta={<Body>{lid.goal_title}</Body>}>
+      <Regel markering={{ soort: 'leeg' }} titel={lid.display_name} meta={<Body muted>{lid.goal_title}</Body>}>
 
       {/*
         ⚠️ MilestoneProgress en geen scorebalk. Voortgang is mijlpaalgebaseerd en

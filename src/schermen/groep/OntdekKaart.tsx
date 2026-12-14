@@ -43,9 +43,8 @@ export function OntdekKaart({ groep, onGewijzigd }: Props) {
 
   return (
     <Card>
-      <Sectie kop={t('ontdek.beheer_titel')}>
+      <Sectie kop={t('ontdek.beheer_titel')} hulp={t('ontdek.beheer_uitleg')}>
         <Body muted>{groep.ontdekbaar ? t('ontdek.beheer_aan') : t('ontdek.beheer_uit')}</Body>
-        <Body muted>{t('ontdek.beheer_uitleg')}</Body>
 
         {/*
           ⚠️ De twee voorwaarden staan hier als zin en in de database als CHECK (`groups_ontdekbaar_is_beschermd`,

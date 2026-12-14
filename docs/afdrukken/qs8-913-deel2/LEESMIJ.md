@@ -5,7 +5,7 @@ Gemaakt op 14-12-2026 van tak `quintenstrijdonk/qs8-913-deel-2-groep-teamdoel-gr
 | bestand | wat |
 |---|---|
 | `groepkaarten-B-<modus>-<breedte>.png` | De Ketting (de echte component), Jouw groep (de echte `Groepskaart`), Klassement-uitnodiging, Groep dempen, een ledenkaart als `Regel`, en de afrondkaart van een teamdoel |
-| `orgleden-…` | Organisatie: ledenrijen als `Regel` met de meer-knop, en de uitnodigingscode met `code_uitleg` als hulptekst |
+| `orgleden-…` | Organisatie: de ledenrijen (ongewijzigd, met de meer-knop rechts) en de uitnodigingscode met `code_uitleg` als hulptekst |
 
 Samen 8 afdrukken.
 
@@ -16,10 +16,11 @@ Geen volledige schermen. `Ketting` en `Groepskaart` zijn de echte componenten; d
 ## Wat ervan te zien is
 
 - De kop van De Ketting, Jouw groep, het Klassement, Dempen en Afronden springt in; de uitleg erachter staat op dezelfde x. De balk en de teksten onder een kop staan op de kaartrand, zoals de regels in `Sectie`.
-- De ledenrijen en de ledenkaart zijn `Regel`s.
+- De ledenkaart op de groep is een `Regel`; de naam staat er, het doel gedempt onder.
 
 ## Wat afwijkt
 
 - Op De Ketting stond de label ("3 schakels deze week") naast de kop; nu staat hij eronder als hulptekst.
-- De uitnodiging voor het Klassement heeft haar uitleg als `hulp` op normale grootte (`hulpNormaal`), want ze legt een keuze uit. Op Dempen staat de uitleg nog als gewone `Body` in de inhoud, omdat ze van de geladen stand afhangt en dus binnen `AsyncView` zit; ze springt niet mee in.
-- `organisatie.code_uitleg` staat nu onder de kop, ook als er nog geen code is.
+- De ledenrijen van organisatie blijven zoals ze waren: een `Regel` heeft geen plek voor een knop rechts op de titelregel, en besluit QS8-773 (variant B: een rij is even hoog met en zonder knop) blijft staan. Wil Quinten ze toch als `Regel`, dan krijgt `Regel` eerst zo'n slot.
+- De uitleg onder het Klassement-aanbod en bij Dempen blijft gewone `Body` in de inhoud of is `hulp` op bijschriftgrootte; alleen de bevestigteksten zijn `hulpNormaal`.
+- `organisatie.code_uitleg` staat onder de kop zodra er een code is; zonder code staat er alleen de lege staat.

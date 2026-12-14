@@ -68,6 +68,9 @@ export function Ketting({ stand, toonSchakels = true }: Props) {
   const bolletjes = toonSchakels && stand.inAanmerking > 0 && stand.inAanmerking <= MAX_BOLLETJES;
 
   return (
+    <View style={styles.blok}>
+      {/* De kop staat buiten de progressbar: een kop in een progressbar is voor een schermlezer presentatief. */}
+      <Sectie kop={t('ketting.kop')} hulp={kettingLabel(stand)} />
     <View
       style={styles.blok}
       accessibilityRole="progressbar"
@@ -77,7 +80,6 @@ export function Ketting({ stand, toonSchakels = true }: Props) {
       accessibilityLabel={t('ketting.a11y', { stand: kettingLabel(stand) })}
       accessibilityValue={{ min: 0, max: 100, now: percentage }}
     >
-      <Sectie kop={t('ketting.kop')} hulp={kettingLabel(stand)} />
 
       {bolletjes ? (
         <View style={styles.schakels}>
@@ -122,6 +124,7 @@ export function Ketting({ stand, toonSchakels = true }: Props) {
       {stand.voltallig ? null : (
         <Caption>{t('ketting.opdagen_uitleg')}</Caption>
       )}
+    </View>
     </View>
   );
 }

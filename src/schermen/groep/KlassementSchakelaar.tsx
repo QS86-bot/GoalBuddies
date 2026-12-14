@@ -67,7 +67,6 @@ export function KlassementSchakelaar({ groep, beheerder, onGewijzigd }: Props) {
           <Sectie
             kop={t('klassement.beheer_titel')}
             hulp={aan ? t('klassement.beheer_aan') : t('klassement.beheer_uit')}
-            hulpNormaal
           />
         </View>
         <Schakelaar

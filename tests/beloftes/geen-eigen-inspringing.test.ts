@@ -61,7 +61,7 @@ export function aantalHoofdpanelen(bron: string): number {
 export function uitlegNaSectie(bron: string): readonly string[] {
   return [
     ...zonderCommentaar(bron).matchAll(
-      /<Sectie\b[^>]*\/>\s*<(?:Body|Caption)[^>]*>\s*\{[^}]*t\(\s*'[^']*uitleg[^']*'/g,
+      /<Sectie\b[^>]*(?:\/>|[^/]>)\s*<(?:Body|Caption)[^>]*>\s*\{[^}]*t\(\s*'[^']*uitleg[^']*'/g,
     ),
   ]
     .map((m) => m[0]);
@@ -163,6 +163,7 @@ describe('geen uitleg onder een sectiekop buiten de sectie', () => {
   it('vindt een losse uitleg, en laat hulp en een inhoudsregel met rust', () => {
     expect(uitlegNaSectie("<Sectie kop={k} />\n<Body muted>{t('beloning.uitleg')}</Body>")).toHaveLength(1);
     expect(uitlegNaSectie("<Sectie kop={k} />\n<Caption>{t('a.uitleg_groep')}</Caption>")).toHaveLength(1);
+    expect(uitlegNaSectie("<Sectie kop={k}>\n<Body muted>{t('ontdek.beheer_uitleg')}</Body>\n</Sectie>")).toHaveLength(1);
     expect(uitlegNaSectie("<Sectie kop={k} hulp={t('beloning.uitleg')} />")).toEqual([]);
     expect(uitlegNaSectie('<Sectie kop={k} />\n<Body>{bestaand.body}</Body>')).toEqual([]);
   });
