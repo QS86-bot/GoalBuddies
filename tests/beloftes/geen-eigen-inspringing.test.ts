@@ -57,13 +57,22 @@ export function aantalHoofdpanelen(bron: string): number {
   return [...zonderCommentaar(bron).matchAll(/<Card\b[^>]*\bhoofd\b/g)].length;
 }
 
+/**
+ * De bevestigteksten van een commitment, straf of deadline blijven `Body` onder de kop (review QS8-910): `Sectie.hulp`
+ * toont `Caption`, kleiner en grijzer, en wat de gebruiker moet lezen voor hij bevestigt (domeinregel 5) mag niet dempen.
+ * Een uitzondering, mét reden; wil Quinten ze toch ingesprongen, dan vraagt dat een `Body`-variant van `hulp`.
+ */
+const BEVESTIGTEKSTEN = ['deadline.verzoek_uitleg', 'straf.team.haal_niet', 'straf.bevestig_uitleg', 'stuurloos.afwikkelen_uitleg'];
+
 /** Een uitleg (`…uitleg…`-sleutel) die los onder een kop staat in plaats van in `hulp`: hij springt dan niet mee (QS8-910). */
 export function uitlegNaSectie(bron: string): readonly string[] {
   return [
     ...zonderCommentaar(bron).matchAll(
       /<Sectie\b[^>]*\/>\s*<(?:Body|Caption)[^>]*>\s*\{[^}]*t\(\s*'[^']*uitleg[^']*'/g,
     ),
-  ].map((m) => m[0]);
+  ]
+    .map((m) => m[0])
+    .filter((m) => !BEVESTIGTEKSTEN.some((k) => m.includes(k)));
 }
 
 function bronBestanden(map: string): string[] {

@@ -593,7 +593,8 @@ function DeadlineVerzetten({
   if (verzoek !== null) {
     return (
       <Card nested>
-        <Sectie kop={t('deadline.verzoek_loopt')} hulp={t('deadline.verzoek_uitleg', { oud: verzoek.old_date, nieuw: verzoek.new_date })} />
+        <Sectie kop={t('deadline.verzoek_loopt')} />
+<Body>{t('deadline.verzoek_uitleg', { oud: verzoek.old_date, nieuw: verzoek.new_date })}</Body>
         <Card nested>
           <Body muted>&ldquo;{verzoek.reason}&rdquo;</Body>
         </Card>
@@ -1006,7 +1007,8 @@ function StuurlozeStrafBevestiging({
 }) {
   return (
     <Card nested>
-      <Sectie kop={t('stuurloos.zeker')} hulp={t('stuurloos.afwikkelen_uitleg')} />
+      <Sectie kop={t('stuurloos.zeker')} />
+<Body>{t('stuurloos.afwikkelen_uitleg')}</Body>
       {fout === null ? null : <Caption danger>{fout}</Caption>}
       <View style={styles.knoppen}>
         <Button variant="primair" busy={bezig} onPress={onBevestig}>
@@ -1177,7 +1179,8 @@ function TeamStrafBevestiging({
   const kiesEerst = teamGroep ? 'straf.kies_groep_eerst' : 'straf.kies_persoon_eerst';
   return (
     <Card>
-      <Sectie kop={t('straf.team.kop')} hulp={teamGroep ? t('straf.team.haal_niet_groep', { groep: naam }) : t('straf.team.haal_niet_persoon', { naam })} />
+      <Sectie kop={t('straf.team.kop')} />
+<Body>{teamGroep ? t('straf.team.haal_niet_groep', { groep: naam }) : t('straf.team.haal_niet_persoon', { naam })}</Body>
       <Body muted>{t('straf.team.gevolg', { tekst: schoneEneRegel(tekst) })}</Body>
       <Caption>{teamGroep ? t('straf.team.wie_groep', { groep: naam }) : t('straf.team.wie_persoon', { naam })}</Caption>
       <Caption>{t('straf.team.wanneer', { wie })}</Caption>
@@ -1396,7 +1399,8 @@ function Straf({
   if (bevestigen) {
     return (
       <Card>
-        <Sectie kop={t('straf.zeker')} hulp={t('straf.bevestig_uitleg', { groep: getuige ?? t('straf.jouw_groep'), })} />
+        <Sectie kop={t('straf.zeker')} />
+<Body>{t('straf.bevestig_uitleg', { groep: getuige ?? t('straf.jouw_groep'), })}</Body>
         {/* ⚠️ **De geschoonde tekst en niet de rauwe state** — gevonden in de
             security-review op QS8-507. `zetStraf()` haalt hem door
             `commitmentSchema`, dat sinds 0284 strijkt; zou dit scherm de rauwe
