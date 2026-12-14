@@ -19,13 +19,14 @@ import { space } from '@/shared/theme';
 import {
   AsyncView,
   Avatar,
-  Body,
   Button,
   Caption,
   Card,
   Choice,
   MilestoneProgress,
   Screen,
+  Regel,
+  Regellijst,
   Subheading,
   useAsync,
 } from '@/shared/ui';
@@ -140,25 +141,31 @@ function VoltooiingenTab({ id }: { readonly id: string }) {
     >
       {(rijen) => (
         <View style={styles.lijst}>
-          {rijen.map((doel) => (
-            <DoelKaart key={doel.goalId} doel={doel} />
-          ))}
+          <Card>
+            <Regellijst>
+              {rijen.map((doel) => (
+                <DoelRegel key={doel.goalId} doel={doel} />
+              ))}
+            </Regellijst>
+          </Card>
         </View>
       )}
     </AsyncView>
   );
 }
 
-function DoelKaart({ doel }: { readonly doel: ProfielDoel }) {
+function DoelRegel({ doel }: { readonly doel: ProfielDoel }) {
   return (
-    <Card>
-      <Subheading>{doel.titel}</Subheading>
-      {doel.voltooid ? <Caption muted={false}>{t('profiel_ander.voltooid')}</Caption> : null}
+    <Regel
+      markering={{ soort: 'leeg' }}
+      titel={doel.titel}
+      meta={doel.voltooid ? <Caption muted={false}>{t('profiel_ander.voltooid')}</Caption> : undefined}
+    >
       <MilestoneProgress
         done={doel.voltooid ? doel.mijlpalenTotaal : doel.mijlpalenKlaar}
         total={doel.mijlpalenTotaal}
       />
-    </Card>
+    </Regel>
   );
 }
 
@@ -178,11 +185,13 @@ function GroepenTab({ id }: { readonly id: string }) {
     >
       {(rijen) => (
         <View style={styles.lijst}>
-          {rijen.map((g) => (
-            <Card key={g.groupId}>
-              <Body>{g.naam}</Body>
-            </Card>
-          ))}
+          <Card>
+            <Regellijst>
+              {rijen.map((g) => (
+                <Regel key={g.groupId} markering={{ soort: 'leeg' }} titel={g.naam} />
+              ))}
+            </Regellijst>
+          </Card>
         </View>
       )}
     </AsyncView>

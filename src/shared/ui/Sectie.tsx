@@ -5,7 +5,7 @@ import { space } from '../theme';
 import { Button } from './Button';
 import { EmptyState } from './EmptyState';
 import { heeftGrofteWijzer, sectieInspringing } from './raakmaat';
-import { Caption, Sectiekop } from './Text';
+import { Body, Caption, Sectiekop } from './Text';
 
 /**
  * Een sectie in een detailscherm (QS8-898): de kop springt 19 in, op een aanraakscherm 36, zoals
@@ -18,6 +18,12 @@ import { Caption, Sectiekop } from './Text';
 interface Props {
   readonly kop: string;
   readonly hulp?: string | undefined;
+  /**
+   * De hulptekst op normale grootte (`Body`) in plaats van als bijschrift (`Caption`). Voor een tekst die een
+   * consequentie uitlegt voordat de gebruiker bevestigt (domeinregel 5): die wordt nooit kleiner of grijzer
+   * (besluit Quinten 14-12, QS8-913). Springt precies zo in als de gewone hulptekst.
+   */
+  readonly hulpNormaal?: boolean | undefined;
   /** Een stap bij de hulptekst, op dezelfde x (de coachknop bij een lege lijst mijlpalen). */
   readonly actie?: { readonly label: string; readonly onPress: () => void } | undefined;
   /** Een foutmelding van de sectie zelf (rood, een formulierfout), op dezelfde x als de kop. */
@@ -33,7 +39,7 @@ interface Props {
   readonly children?: React.ReactNode;
 }
 
-export function Sectie({ kop, hulp, fout, actie, leeg, children }: Props) {
+export function Sectie({ kop, hulp, hulpNormaal = false, fout, actie, leeg, children }: Props) {
   const inspring = sectieInspringing(Platform.OS, heeftGrofteWijzer());
   return (
     <View testID="sectie" style={styles.sectie}>
@@ -42,7 +48,7 @@ export function Sectie({ kop, hulp, fout, actie, leeg, children }: Props) {
       </View>
       {hulp === undefined ? null : (
         <View testID="sectie-hulp" style={{ paddingLeft: inspring }}>
-          <Caption>{hulp}</Caption>
+          {hulpNormaal ? <Body>{hulp}</Body> : <Caption>{hulp}</Caption>}
         </View>
       )}
       {fout === undefined ? null : (
