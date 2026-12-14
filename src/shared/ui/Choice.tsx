@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { radius, space, useTheme } from '../theme';
+import { knopkleuren, knopmaat, useTheme, vorm } from '../theme';
 
 import { focusRing } from './a11y';
 import { spatieActiveert, standEigenschappen } from './keuze-aria';
+import { heeftGrofteWijzer, raakminimum } from './raakmaat';
 import { Caption, Subheading } from './Text';
 
 /**
@@ -82,7 +83,8 @@ function Knop<T extends string | number>({
 }) {
   const theme = useTheme();
   const [heeftFocus, setFocus] = useState(false);
-  const c = theme.colors;
+  const k = knopkleuren(theme.colors, 'secundair');
+  const minimum = raakminimum(Platform.OS, heeftGrofteWijzer());
 
   return (
     <Pressable
@@ -96,19 +98,18 @@ function Knop<T extends string | number>({
       {...spatieActiveert(() => onKies(optie.waarde), disabled, Platform.OS === 'web')}
       style={({ pressed }) => [
         styles.knop,
+        minimum === undefined ? null : { minHeight: minimum },
         {
-          // Het accent markeert de keuze via de rand en niet via een vlak: goud
-          // draagt geen tekst (contrast.test.ts), en een gevulde knop zou hier
-          // dus een leesbaarheidsprobleem opleveren.
-          backgroundColor: gekozen ? c.panel : 'transparent',
-          borderColor: gekozen ? c.accent : c.border,
-          borderWidth: gekozen ? 2 : 1,
-          opacity: disabled ? 0.45 : pressed ? 0.82 : 1,
+          // Een chip is een knop (QS8-897, de tracker: `.chip` volgt `.btn`). De keuze is alleen een accentrand,
+          // zoals `aria-pressed` daar; dezelfde kleuren als `Button` uit `knopkleuren()`.
+          backgroundColor: k.achtergrond,
+          borderColor: gekozen ? k.randActief : k.rand,
+          opacity: disabled ? 0.55 : pressed ? 0.82 : 1,
         },
         focusRing(theme, heeftFocus),
       ]}
     >
-      <Text style={[styles.label, { color: gekozen ? c.text : c.textSecondary }]}>
+      <Text style={[styles.label, { color: k.tekst }]}>
         {optie.label}
       </Text>
     </Pressable>
@@ -119,11 +120,11 @@ const styles = StyleSheet.create({
   blok: { gap: 5 },
   rij: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   knop: {
-    borderRadius: radius.base,
-    paddingVertical: space.veld.paddingVertical + 2,
-    paddingHorizontal: space.veld.paddingHorizontal + 2,
-    minHeight: 40,
+    borderRadius: vorm.chip,
+    borderWidth: knopmaat.norm.borderWidth,
+    paddingVertical: knopmaat.norm.paddingVertical,
+    paddingHorizontal: knopmaat.norm.paddingHorizontal,
     justifyContent: 'center',
   },
-  label: { fontSize: 14, fontWeight: '600' },
+  label: { fontSize: knopmaat.norm.fontSize, lineHeight: knopmaat.norm.lineHeight, letterSpacing: knopmaat.norm.letterSpacing },
 });
