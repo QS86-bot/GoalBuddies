@@ -111,8 +111,7 @@ export default function Profiel() {
                  die keuze bestaat niet. De uitleg blijft, de tegenspraak gaat weg.
             */}
             <Card>
-              <Sectie kop={t('profiel.reeks_titel')} hulp={t('profiel.reeks_uitleg')}>
-              </Sectie>
+              <Sectie kop={t('profiel.reeks_titel')} hulp={t('profiel.reeks_uitleg')} />
             </Card>
 
             {/* ⚠️ QS8-817, besluit Quinten (variant B): voor iedereen, zonder voorwaarde. Sinds QS8-899 staat hij direct onder de kaart Reeks. */}

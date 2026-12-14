@@ -45,7 +45,7 @@ function SpraakUitleg({ opAkkoord, opAnnuleer }: {
 }) {
   return (
     <Card nested>
-      <Sectie kop={t('spraak.uitleg_titel')} hulp={t('spraak.uitleg_body')}>
+      <Sectie kop={t('spraak.uitleg_titel')} hulp={t('spraak.uitleg_body')} hulpNormaal>
 
         <View style={styles.knoppen}>
           <Button variant="secundair" onPress={opAkkoord}>

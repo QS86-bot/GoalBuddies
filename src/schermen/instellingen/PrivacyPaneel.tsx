@@ -55,7 +55,7 @@ export function VindbaarInstelling({
 
   return (
     <Card>
-      <Sectie kop={t('vindbaar.titel')} hulp={t('vindbaar.uitleg')}>
+      <Sectie kop={t('vindbaar.titel')} hulp={t('vindbaar.uitleg')} hulpNormaal>
 
         <Choice
           label={t('vindbaar.label')}

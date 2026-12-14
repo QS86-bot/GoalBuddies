@@ -236,12 +236,15 @@ describe('bevestigteksten zijn Body en geen Caption (QS8-913, domeinregel 5)', (
 const NOG_SUBHEADING: Readonly<Record<string, string>> = {
   'app/groep/beheer/[id].tsx': 'het scherm is één functie van 511 regels; elke Sectie telt een regel mee en het plafond van regel15:controle staat vast. Eerst splitsen.',
   'src/schermen/belofte/BelofteBevestigen.tsx': 'staat in een fragment zonder eigen kaart; de uitleg eronder is een bevestigtekst (domeinregel 5) en vraagt een eigen blik.',
-  'src/schermen/instellingen/MeldingenPaneel.tsx': 'de kop staat in een fragment naast een schakelaar; Sectie zou de layout van de rij veranderen.',
+  'src/schermen/instellingen/MeldingenPaneel.tsx': 'HerinneringKop is een fragment (kop, uitleg en motto) zonder eigen kaart: de Card staat in de aanroeper. Eerst de aanroeper aanpassen.',
   'src/schermen/uiterlijk/Voorvertoning.tsx': 'dit is een voorvertoning van het uiterlijk en hoort zijn eigen kop-stijl te tonen.',
   'src/shared/ui/Weekpas.tsx': 'de kop staat in een rij met een teller; Sectie heeft geen plek voor iets rechts naast de kop.',
 };
 
-describe('de resterende koppen als Subheading', () => {
+describe('koppen met een kop- of titel-sleutel die nog een Subheading zijn', () => {
+  // ⚠️ Dit meet alleen sleutels die op `.kop`, `_kop`, `.titel` of `_titel` eindigen. Kaartkoppen met een andere sleutel
+  //    (`profiel.meldingen`, `plan.stappen`, `plan.deze_week`, `coach.laten_voorstellen`, `nieuwdoel.meer_details`,
+  //    `uitnodiging.wat_je_doet`) ziet hij niet: die staan nog open voor een volgende stap en bewijzen niet dat het af is.
   const alle = [...bronBestanden('app'), ...bronBestanden('src')].filter((f) => !f.startsWith('src/shared/theme/'));
   const metKop = alle.filter((f) => koppenAlsSubheading(readFileSync(join(WORTEL, f), 'utf8')).length > 0);
 
@@ -251,5 +254,20 @@ describe('de resterende koppen als Subheading', () => {
 
   it('en het register bevat alleen bestanden die er nog een hebben', () => {
     expect(Object.keys(NOG_SUBHEADING).filter((f) => !metKop.includes(f))).toEqual([]);
+  });
+});
+
+describe('uitleg bij een gevolg buiten doel/[id] blijft normale grootte (QS8-913 deel 3)', () => {
+  it.each([
+    ['src/shared/ui/Microfoon.tsx', 'spraak.uitleg_body'],
+    ['src/schermen/instellingen/PrivacyPaneel.tsx', 'vindbaar.uitleg'],
+    ['src/schermen/instellingen/AccountPaneel.tsx', 'profiel.verwijder_uitleg'],
+    ['src/schermen/belofte/BelofteFormulier.tsx', 'belofte.uitleg'],
+  ])('%s: %s staat in hulp met hulpNormaal', (f, sleutel) => {
+    const bron = zonderCommentaar(readFileSync(join(WORTEL, f), 'utf8'));
+    const i = bron.indexOf(`'${sleutel}'`);
+    if (i === -1) return; // sleutel verhuisd: de gewone toetsen dekken de rest
+    const sectie = bron.slice(bron.lastIndexOf('<Sectie', i), bron.indexOf('>', i));
+    expect(sectie).toMatch(/\bhulpNormaal\b/);
   });
 });

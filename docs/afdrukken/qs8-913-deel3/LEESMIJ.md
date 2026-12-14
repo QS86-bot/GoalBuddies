@@ -17,3 +17,4 @@ Geen volledige schermen: de echte `Sectie`, `Card`, `Button` en teksten in dezel
 
 - Een `Body muted` onder een kop is nu `Caption` (kleiner) tenzij het een consequentietekst is (`hulpNormaal`: verwijder, straf, belofte, intrekken).
 - Vijf bestanden houden hun kop als `Subheading`, met reden in `NOG_SUBHEADING` in `tests/beloftes/geen-eigen-inspringing.test.ts`: de beheerscherm van een groep (een functie van 511 regels, het plafond van `regel15:controle` laat geen extra regel toe), `BelofteBevestigen`, `MeldingenPaneel`, `Voorvertoning` en `Weekpas`.
+- Na de review staan ook de uitleg van het spraakvenster (`spraak.uitleg_body`, waar de stem naartoe gaat) en van de schakelaar Vindbaar (`vindbaar.uitleg`) op normale grootte (`hulpNormaal`). Of Vindbaar onder het besluit van 14-12 valt, is een vraag voor Quinten; de voorzichtige keus is genomen.
