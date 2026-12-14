@@ -1,11 +1,12 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { useProfiel, type Profiel } from '@/modules/auth';
 import { t } from '@/shared/i18n';
 import { radius, space, useTheme } from '@/shared/theme';
 import { AsyncView, Body, Caption, focusRing, Subheading } from '@/shared/ui';
+import { heeftGrofteWijzer, raakminimum } from '@/shared/ui/raakmaat';
 import { Uiterlijkscherm } from '@/schermen/uiterlijk';
 
 import { AccountVerwijderen, Avatarkaart, Naamkaart } from './AccountPaneel';
@@ -141,6 +142,7 @@ function Lijstrij({
       style={({ pressed }) => [
         styles.rij,
         {
+          minHeight: raakminimum(Platform.OS, heeftGrofteWijzer()),
           borderColor: actief ? theme.colors.accent : theme.colors.border,
           backgroundColor: theme.colors.panel,
           opacity: pressed ? 0.7 : 1,
@@ -248,6 +250,5 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     padding: space.blokGap,
     gap: 2,
-    minHeight: 44,
   },
 });
