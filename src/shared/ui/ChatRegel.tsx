@@ -236,11 +236,11 @@ const styles = StyleSheet.create({
   },
   bubbelLinks: {
     borderRadius: radius.base,
-    borderBottomLeftRadius: 4,
+    borderBottomLeftRadius: radius.sm,
   },
   bubbelRechts: {
     borderRadius: radius.base,
-    borderBottomRightRadius: 4,
+    borderBottomRightRadius: radius.sm,
     alignSelf: 'flex-end',
   },
   voet: { flexDirection: 'row', alignItems: 'center', gap: 10 },

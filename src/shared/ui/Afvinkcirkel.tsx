@@ -3,7 +3,7 @@ import { Platform, Pressable, StyleSheet } from 'react-native';
 import Svg, { Circle, Path, Polyline } from 'react-native-svg';
 
 import { t } from '../i18n';
-import { useTheme } from '../theme';
+import { radius, useTheme } from '../theme';
 
 import { focusRing } from './a11y';
 import { afvinkcirkel, CIRKEL_STAAT_SLEUTEL, type CirkelVorm, type Niveau } from './afvinkcirkel-vorm';
@@ -95,5 +95,5 @@ export function Afvinkcirkel({ label, niveau, vandaagAfgevinkt, busy = false, ui
 }
 
 const styles = StyleSheet.create({
-  raak: { alignItems: 'center', justifyContent: 'center', borderRadius: 999, borderWidth: 2 },
+  raak: { alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, borderWidth: 2 },
 });

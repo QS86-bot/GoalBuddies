@@ -3,7 +3,7 @@ import { useLayoutEffect, useState, useSyncExternalStore } from 'react';
 import { Dimensions, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { t, type Sleutel } from '../i18n';
-import { afstand, radius, space, useTheme } from '../theme';
+import { afstand, radius, space, useTheme, vorm as vormTokens } from '../theme';
 
 import { focusRing } from './a11y';
 import { abonneerMenu, leesMenuOpen, menuBijNavigatie, wisselMenu } from './menustand';
@@ -326,7 +326,7 @@ const styles = StyleSheet.create({
     // 44 punten is de kleinste maat die op een telefoon betrouwbaar te raken is
     // (zelfde reden als in `Button`).
     minHeight: 44,
-    borderRadius: radius.md,
+    borderRadius: vormTokens.knop,
     justifyContent: 'center',
     paddingHorizontal: afstand.l,
   },
@@ -341,12 +341,11 @@ const styles = StyleSheet.create({
     paddingLeft: afstand.m,
     paddingRight: space.sectie.paddingHorizontal,
     borderLeftWidth: 2,
-    borderRadius: 0,
   },
   groepskop: { marginTop: afstand.s, marginBottom: afstand.xs, paddingHorizontal: space.sectie.paddingHorizontal },
   inhoud: { flexDirection: 'row', alignItems: 'center' },
   label: { fontSize: 15 },
-  stip: { width: 8, height: 8, borderRadius: 4, marginLeft: afstand.s },
+  stip: { width: 8, height: 8, borderRadius: radius.pill, marginLeft: afstand.s },
   // De ingeklapte kop: label links, chevron rechts, dezelfde maat als een knop.
   kop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   chevron: {

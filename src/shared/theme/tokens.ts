@@ -311,14 +311,45 @@ export function roles(p: Palette) {
   } as const;
 }
 
+/**
+ * De afronding, exact zoals de Status Tracker (QS8-897, besluit Quinten 14-12-2026).
+ *
+ * Drie hoeken en een pil, letterlijk uit `--bp-radius-sm`, `--bp-radius` en `--bp-radius-md` van de tracker
+ * (`index.css` van de tracker, thema `navy`). **Welk onderdeel welke hoek krijgt, staat in `vorm` hieronder**; een scherm
+ * kiest geen getal, en `tests/beloftes/geen-eigen-afronding.test.ts` wordt rood zodra er een staat.
+ */
 export const radius = {
-  sm: 4,
-  base: 8,
-  md: 14,
-  /** De grote ronde vlakken van een kaart met één hoofdhandeling (QS8-723). */
-  lg: 22,
+  /** 2: knoppen, chips en kleine merktekens (een voortgangsbalk, een vakje). */
+  sm: 2,
+  /** 3: velden, kaarten, tegels en meldingen. */
+  base: 3,
+  /** 4: panelen, modals en de zijbalk. */
+  md: 4,
+  /** Badges en stippen: altijd rond, in elk uiterlijk. */
   pill: 999,
 } as const;
+
+/**
+ * Welke hoek bij welk onderdeel hoort (QS8-897). De namen volgen de klassen van de tracker, zodat een
+ * vergelijking met `index.css:7236-7300` één blik kost.
+ */
+export const vorm = {
+  knop: radius.sm,
+  chip: radius.sm,
+  merkteken: radius.sm,
+  veld: radius.base,
+  kaart: radius.base,
+  melding: radius.base,
+  paneel: radius.md,
+  modal: radius.md,
+} as const;
+
+/**
+ * De kleinste raakmaat op een aanraakscherm (QS8-897): 32, zoals de tracker bij `pointer: coarse`
+ * (`index.css:4818-4831`). ⚠️ **Er is geen 44 meer**: Quinten koos voor strakker boven makkelijker
+ * aantikbaar. De afweging staat in `docs/decisions/2026-12-14-de-vormtaal-van-de-status-tracker.md`.
+ */
+export const RAAKMAAT_GROF = 32;
 
 /**
  * Een vaste afstandsschaal (QS8-723). Naast `space`, dat de Q-Projects-maten per
@@ -396,12 +427,16 @@ export const shadow = {
     shadowOffset: { width: 0, height: 4 },
     elevation: 6,
   },
-  /** CSS: `0 1px 2px rgba(20,30,60,.06), 0 4px 12px rgba(20,30,60,.08)` */
+  /**
+   * CSS in de tracker (`navy-licht`): `0 1px 2px rgba(30,30,40,.06), 0 3px 10px rgba(30,30,40,.05)` (QS8-897).
+   * React Native kent één schaduwlaag; dit is de tweede, de laag die de vorm draagt. De eerste (1px, 6%) valt
+   * weg; op een rand van 1px is hij niet te zien.
+   */
   navyLight: {
-    shadowColor: '#141e3c',
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 3,
+    shadowColor: '#1e1e28',
+    shadowOpacity: 0.05,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 2,
   },
 } as const;
