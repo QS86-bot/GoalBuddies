@@ -3376,7 +3376,7 @@ export const nl = {
   'installeren.afgebroken': 'Je hebt het installeren afgebroken. Open dit onderdeel later opnieuw om het nog eens te proberen.',
   'installeren.mislukt': 'Installeren is niet gelukt. Probeer het later opnieuw.',
   'installeren.geinstalleerd': 'GoalBuddies staat al als app op dit toestel.',
-  'installeren.niet_beschikbaar': 'Deze browser biedt geen installatie aan. In Chrome of Edge op Android of een computer verschijnt hier een knop; op een iPhone of iPad werkt het via Safari.',
+  'installeren.niet_beschikbaar': 'Je browser biedt op dit moment geen installatie aan. Staat de app al op je toestel, open hem dan vanaf je beginscherm of startmenu.',
   'installeren.ios_titel': 'Zet GoalBuddies op je beginscherm',
   'installeren.ios_stappen': 'Tik op Deel en kies Zet op beginscherm. Open GoalBuddies daarna vanaf je beginscherm.',
   'installeren.ios_sluit': 'Uitleg sluiten',

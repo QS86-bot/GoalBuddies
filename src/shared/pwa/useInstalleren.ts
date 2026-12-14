@@ -12,6 +12,10 @@ import { huidigeOmgeving, installatieweergave, type Installatieweergave } from '
 const bron: Installatiebron | null =
   typeof window === 'undefined' ? null : maakInstallatiebron(window);
 
+// ⚠️ Luisteren begint bij het laden van deze module en niet pas in een effect: Chrome vuurt het event zodra het
+//    manifest is gecontroleerd, en op een trage telefoon kan dat vóór de eerste commit zijn (code-critic, QS8-915).
+bron?.start();
+
 const LEEG: Installatiemomentopname = { aanbod: false, geinstalleerd: false };
 
 /** Begint te luisteren naar het aanbod van de browser. Aanroepen vanuit `RootLayout`, vroeg. */

@@ -1,3 +1,5 @@
+import { reportError } from '@/lib/observability';
+
 /**
  * Het aanbod van de browser om de app te installeren — QS8-915.
  *
@@ -90,7 +92,9 @@ async function vraagInstallatie(aanbod: Installatieaanbod): Promise<Installatieu
     await aanbod.prompt();
     const keuze = await aanbod.userChoice;
     return keuze.outcome === 'accepted' ? 'geaccepteerd' : 'afgebroken';
-  } catch {
+  } catch (fout) {
+    // Meestal `NotAllowedError`: geen gebruikersgebaar of een al verbruikt event. De gebruiker leest "mislukt"; wij willen weten waarom.
+    reportError(fout, 'pwa.installeren');
     return 'mislukt';
   }
 }

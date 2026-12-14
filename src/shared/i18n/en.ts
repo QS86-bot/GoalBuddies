@@ -2757,7 +2757,7 @@ export const en: Record<Sleutel, string> = {
   'installeren.afgebroken': 'You cancelled the installation. Open this section again later to try once more.',
   'installeren.mislukt': 'Installing did not work. Try again later.',
   'installeren.geinstalleerd': 'GoalBuddies is already installed as an app on this device.',
-  'installeren.niet_beschikbaar': 'This browser does not offer installing. In Chrome or Edge on Android or a computer a button appears here; on an iPhone or iPad it works through Safari.',
+  'installeren.niet_beschikbaar': 'Your browser does not offer installing right now. If the app is already on your device, open it from your home screen or start menu.',
   'installeren.ios_titel': 'Put GoalBuddies on your home screen',
   'installeren.ios_stappen': 'Tap Share and choose Add to Home Screen. Then open GoalBuddies from your home screen.',
   'installeren.ios_sluit': 'Close this tip',

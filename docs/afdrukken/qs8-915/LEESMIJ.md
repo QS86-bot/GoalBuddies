@@ -8,7 +8,8 @@ Gemaakt op 14-12-2026 van tak `quintenstrijdonk/qs8-915-app-installeren-zichtbaa
 | `2-iphone-banner-*.png` | iPhone Safari: de eenmalige uitleg op Vandaag, met sluitknop |
 | `3-iphone-onderdeel-*.png` | iPhone Safari: het onderdeel in Instellingen (dezelfde uitleg, vast te vinden) |
 | `4-chrome-desktop-knop-*.png` | Chrome op een computer met aanbod: dezelfde knop |
-| `5-geen-aanbod-*.png` | een browser zonder aanbod: de reden, geen knop |
+
+De toestand "geen aanbod" staat er niet bij: de tekst is na de review herschreven en niet opnieuw afgedrukt.
 
 Gerenderd met de echte `InstallerenPaneel` en `Beginschermbanner` via react-native-web, met de user-agent per toestand en een nagemaakt `beforeinstallprompt`-event (`prompt()` en `userChoice`) voor de knop. De harnas is niet gecommit.
 
