@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
+import { zonderCommentaar } from '../../scripts/zonder-commentaar.mjs';
 import { en } from '../../src/shared/i18n/en';
 import { nl } from '../../src/shared/i18n/nl';
 
@@ -60,6 +61,8 @@ export const RIJEN: readonly Rij[] = [
   { gebied: 'To-do', bestand: 'app/(tabs)/lijst.tsx', bevat: "t('lijst.verwijderen_label'", glyph: 'trash-can-outline' },
 ];
 
+// Gelezen zonder commentaar: een uitgecommentarieerde aanroep telt niet als aanroep (QS8-568).
+const lees = (pad: string): string => zonderCommentaar(readFileSync(pad, 'utf8'));
 const blokken = (bron: string) => bron.match(/<Pictogramknop\b[\s\S]*?\/>/g) ?? [];
 const gebieden = [...new Set(RIJEN.map((r) => r.gebied))];
 
@@ -67,7 +70,7 @@ describe('De naad: de schermen gebruiken de gedeelde knop (QS8-912)', () => {
   for (const gebied of gebieden) {
     it(`${gebied}: elke knop is een Pictogramknop met het juiste symbool en label`, () => {
       for (const rij of RIJEN.filter((r) => r.gebied === gebied)) {
-        const bron = readFileSync(rij.bestand, 'utf8');
+        const bron = lees(rij.bestand);
         const hit = blokken(bron).some((b) => b.includes(rij.bevat) && b.includes(rij.glyph));
         expect(hit, `${rij.bestand}: ${rij.bevat} → ${rij.glyph}`).toBe(true);
       }
@@ -76,26 +79,26 @@ describe('De naad: de schermen gebruiken de gedeelde knop (QS8-912)', () => {
 
   it('Weekplan en Screen bouwen geen eigen icoonknop en geen <Button> meer voor deze knoppen', () => {
     for (const f of ['src/shared/ui/Weekplanblok.tsx', 'src/shared/ui/Screen.tsx']) {
-      const bron = readFileSync(f, 'utf8');
+      const bron = lees(f);
       expect(bron, f).not.toMatch(/<Button\b/);
       expect(bron, f).not.toMatch(/vector-icons|react-native-svg/);
     }
   });
 
   it('close is weghalen uit een plan; een verwijderknop gebruikt close niet', () => {
-    const doel = readFileSync('app/doel/[id].tsx', 'utf8');
+    const doel = lees('app/doel/[id].tsx');
     const rij = blokken(doel).find((b) => b.includes('mijlpalenblok.verwijderen_label'))!;
     expect(rij).toContain('trash-can-outline');
     expect(rij).not.toContain('"close"');
   });
 
   it('de verwijderknop van een mijlpaal is de gevaarvariant', () => {
-    const doel = readFileSync('app/doel/[id].tsx', 'utf8');
+    const doel = lees('app/doel/[id].tsx');
     expect(blokken(doel).find((b) => b.includes('mijlpalenblok.verwijderen_label'))).toContain('variant="gevaar"');
   });
 
   it('de twee potloden op Doel zijn gescheiden door hun plek: het doelpotlood staat in de kop, niet in een rij', () => {
-    const doel = readFileSync('app/doel/[id].tsx', 'utf8');
+    const doel = lees('app/doel/[id].tsx');
     const kop = doel.indexOf("t('doelbewerken.knop')");
     const rij = doel.indexOf("t('mijlpalenblok.bewerken_label'");
     expect(kop).toBeGreaterThan(-1);
@@ -109,8 +112,8 @@ describe('De naad: de schermen gebruiken de gedeelde knop (QS8-912)', () => {
 describe('De uitlijning van de veldknoppen (QS8-912)', () => {
   // `Pictogramknop` staat zelf links (`alignSelf: 'flex-start'`); het oog en de microfoon horen rechts onder het veld.
   it('het oog en de microfoon staan in een wikkel die rechts uitlijnt', () => {
-    const field = readFileSync('src/shared/ui/Field.tsx', 'utf8');
-    const mic = readFileSync('src/shared/ui/Microfoon.tsx', 'utf8');
+    const field = lees('src/shared/ui/Field.tsx');
+    const mic = lees('src/shared/ui/Microfoon.tsx');
     expect(field).toMatch(/spiek: \{ alignSelf: 'flex-end'/);
     expect(field).toMatch(/<View style=\{styles\.spiek\}>\s*<Pictogramknop/);
     expect(mic).toMatch(/knop: \{ alignSelf: 'flex-end'/);
@@ -118,7 +121,7 @@ describe('De uitlijning van de veldknoppen (QS8-912)', () => {
   });
 
   it('de microfoon geeft op native busy en geen selected door (QS8-803)', () => {
-    const mic = readFileSync('src/shared/ui/Microfoon.tsx', 'utf8');
+    const mic = lees('src/shared/ui/Microfoon.tsx');
     expect(mic).toContain("gekozen={Platform.OS === 'web' ? spraak.luistert : undefined}");
     expect(mic).toContain('bezig={spraak.luistert}');
   });
@@ -127,7 +130,7 @@ describe('De uitlijning van de veldknoppen (QS8-912)', () => {
 describe('De catalogus (QS8-912)', () => {
   const sleutels = new Set<string>();
   for (const rij of RIJEN) {
-    const bron = readFileSync(rij.bestand, 'utf8');
+    const bron = lees(rij.bestand);
     for (const b of blokken(bron).filter((x) => x.includes(rij.bevat))) {
       for (const m of b.matchAll(/t\('([a-z_.]+)'/g)) sleutels.add(m[1]!);
     }
@@ -150,7 +153,7 @@ describe('De catalogus (QS8-912)', () => {
 
   it('de glyphlijst heeft geen duplicaten en geen emoji, en elke rij hierboven staat erin', () => {
     // Gelezen uit de bron: `Pictogramknop` zelf laadt de iconenset en die laadt niet buiten een renderer.
-    const bron = readFileSync('src/shared/ui/Pictogramknop.tsx', 'utf8');
+    const bron = lees('src/shared/ui/Pictogramknop.tsx');
     const lijst = [...bron.slice(bron.indexOf('PICTOGRAMKNOP_GLYPHS = ['), bron.indexOf('] as const')).matchAll(/'([^']+)'/g)].map((m) => m[1]!);
     expect(new Set(lijst).size).toBe(lijst.length);
     for (const g of lijst) expect(g).toMatch(/^[a-z-]+$/);
