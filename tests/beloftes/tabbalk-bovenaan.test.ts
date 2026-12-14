@@ -96,7 +96,22 @@ describe('de veilige bovenrand wordt één keer geteld', () => {
       tellers,
       'de bovenrand hoort alleen door `Screen` geteld te worden; een tweede teller ' +
         'is een dubbele marge die op een simulator zonder notch onzichtbaar is',
-    ).toEqual([join('src', 'shared', 'ui', 'Screen.tsx')]);
+    ).toEqual([join('src', 'shared', 'ui', 'Screen.tsx'), join('src', 'shared', 'ui', 'Verbindingsbalk.tsx')]);
+  });
+
+  /**
+   * ⚠️ **De tweede teller, en waarom de belofte daarmee nog steeds klopt** (QS8-916).
+   *    `Verbindingsbalk` staat bóven elk scherm als de app offline is of er een nieuwe
+   *    versie is, en heeft dan zelf de bovenrand nodig (op iOS loopt de statusbalk
+   *    over de app). Hij telt hem alleen als hij zichtbaar is, en geeft de schermen
+   *    eronder dan `top: 0` door. Zo is de bovenrand nog steeds één keer geteld.
+   *
+   *    IJking (14-12-2026): `{ ...insets, top: 0 }` vervangen door `insets` → rood.
+   */
+  it('de verbindingsbalk geeft de schermen eronder een bovenrand van nul', () => {
+    const bron = bronZonderCommentaar(join(WORTEL, 'src', 'shared', 'ui', 'Verbindingsbalk.tsx'));
+    expect(bron).toMatch(/SafeAreaInsetsContext\.Provider value=\{zichtbaar \? \{ \.\.\.insets, top: 0 \} : insets\}/);
+    expect(bron).toMatch(/paddingTop: insets\.top/);
   });
 });
 

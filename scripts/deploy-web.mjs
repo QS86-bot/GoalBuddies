@@ -20,6 +20,7 @@
  *    met bestanden en een `.htaccess`. Zie `docs/DEPLOY.md` voor wat er moet
  *    veranderen als het ooit Vercel wordt.
  */
+import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import {
   existsSync,
@@ -45,8 +46,9 @@ import {
 } from './dsn-controle.mjs';
 import { bezwaren as prerenderBezwaren, kanarieFaalt, leesPaginas, zichtbareTekst } from './prerender-controle.mjs';
 import { routeringsbezwaren } from './htaccess-routering.mjs';
+import { schrijfSchil } from './sw-lijst.mjs';
 import { beoordeel as beoordeelUitrolstand, STANDBESTAND, versiesInMap } from './uitrolstand-controle.mjs';
-import { beoordeelAntwoorden, VERPLICHTE_PADEN } from './pwa-controle.mjs';
+import { beoordeelAntwoorden, beoordeelSchil, VERPLICHTE_PADEN } from './pwa-controle.mjs';
 
 config({ path: '.env', quiet: true });
 
@@ -498,6 +500,13 @@ ${regels.join('\n')}
   <Files "sw.js">
     Header set Cache-Control "no-cache, no-store, must-revalidate"
   </Files>
+
+  # ⚠️ QS8-916: de lijst van de app-schil hoort bij precies één sw.js (het
+  #    bouw-id). Een lijst uit de HTTP-cache naast een verse worker laat de
+  #    installatie mislukken, en dan blijft de vorige bouw hangen.
+  <Files "sw-lijst.json">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+  </Files>
 </IfModule>
 
 # ⚠️ Sommige Apache-installaties kennen manifest.json niet en sturen
@@ -526,6 +535,9 @@ ${regels.join('\n')}
 #    dit is het ene bestand waarvoor dat niet mag misgaan.
 <Files "sw.js">
   ForceType text/javascript
+</Files>
+<Files "sw-lijst.json">
+  ForceType application/json
 </Files>
 `;
 
@@ -1122,6 +1134,14 @@ async function main() {
   stap('Source maps uit de bundel halen');
   eisEenSchoneBundel();
 
+  // ⚠️ QS8-916: ná het strippen van de source maps, want dat verandert de bundel,
+  //    en elk bestand in de lijst draagt zijn SHA-256. Ervoor zou de worker bij
+  //    elke bezoeker weigeren te installeren (de som klopt niet). Idempotent:
+  //    `npm run build` deed dit al één keer, op een bundel die toen nog anders was.
+  stap('App-schil voor de service worker (sw-lijst.json)');
+  const schil = schrijfSchil(DIST);
+  console.log(`    bouw ${schil.bouw}, ${schil.bestanden.length} bestanden in de schil.`);
+
 /**
  * Eist dat de Sentry-DSN daadwerkelijk in de gebouwde bundel staat.
  *
@@ -1216,7 +1236,53 @@ function leesOfLeeg(pad) {
   stap('De PWA-paden natrekken');
   await controleerPwa();
 
+  stap('De app-schil natrekken zoals een browser hem installeert');
+  await controleerSchil();
+
   console.log(`\n  ✓ https://${DOMEIN} is bijgewerkt.\n`);
+}
+
+/**
+ * Haalt `/sw-lijst.json`, `/sw.js` en elk bestand uit de lijst live op en toetst
+ * bouw-id en SHA-256 — QS8-916 (security-review, M1). Het oordeel staat in
+ * `beoordeelSchil()` en is daar geijkt; hier gebeurt alleen het ophalen.
+ *
+ * ⚠️ Zonder querystring en met `redirect: 'error'`, precies zoals de worker het
+ *    vraagt. Geeft een cache van de host hier een oud bestand, dan krijgt een
+ *    bezoeker dat ook, en dat is wat deze stap hoort te zien.
+ */
+async function controleerSchil() {
+  const haal = (pad) => fetch(`https://${DOMEIN}${pad}`, { redirect: 'error', cache: 'no-store' });
+  let lijst = null;
+  let swTekst = '';
+  try {
+    lijst = await (await haal('/sw-lijst.json')).json();
+    swTekst = await (await haal('/sw.js')).text();
+  } catch (fout) {
+    console.error(`    De lijst of de worker is live niet op te halen: ${String(fout)}`);
+  }
+  const sommen = {};
+  for (const pad of Array.isArray(lijst?.bestanden) ? lijst.bestanden : []) {
+    try {
+      const r = await haal(pad);
+      sommen[pad] = r.status === 200 ? createHash('sha256').update(new Uint8Array(await r.arrayBuffer())).digest('hex') : null;
+    } catch {
+      sommen[pad] = null;
+    }
+  }
+  const fouten = beoordeelSchil({ lijst, swTekst, sommen });
+  if (fouten.length === 0) {
+    console.log(`    bouw ${lijst.bouw}: alle ${lijst.bestanden.length} schilbestanden kloppen live.`);
+    return;
+  }
+  console.error('\n  ✗ De bundel staat live, maar een browser installeert de app-schil niet:');
+  for (const fout of fouten.slice(0, 20)) console.error(`      ${fout}`);
+  console.error(
+    '\n    Bezoekers houden hun vorige bouw; wie nog nooit een worker had, kan geen\n' +
+      '    meldingen aanzetten. Zie docs/DEPLOY.md, *De app-schil offline*: los het op\n' +
+      '    of zet de noodschakelaar aan.\n',
+  );
+  throw new DeployAfgebroken('app-schil');
 }
 
 /**
@@ -1254,7 +1320,7 @@ async function controleerPwa() {
 
   const fouten = beoordeelAntwoorden(antwoorden);
   if (fouten.length === 0) {
-    console.log('    /manifest.json en /sw.js geven 200 met het juiste content-type.');
+    console.log('    /manifest.json, /sw.js en /sw-lijst.json geven 200 met het juiste content-type.');
     return;
   }
 
