@@ -5,6 +5,7 @@ import { radius, useTheme } from '../theme';
 
 import { focusRing } from './a11y';
 import { spatieActiveert, standEigenschappen } from './keuze-aria';
+import { heeftGrofteWijzer, raakminimum } from './raakmaat';
 
 /**
  * Een aan-uitschakelaar voor een instelling van de groep — QS8-666 (A57), keuze B1 van Quinten.
@@ -38,6 +39,8 @@ export function Schakelaar({ aan, onPress, label, disabled = false }: Props) {
   const c = theme.colors;
   const [heeftFocus, setFocus] = useState(false);
 
+  const slop = Math.max(0, ((raakminimum(Platform.OS, heeftGrofteWijzer()) ?? 0) - BAAN.hoog) / 2);
+
   return (
     <Pressable
       onPress={onPress}
@@ -49,8 +52,8 @@ export function Schakelaar({ aan, onPress, label, disabled = false }: Props) {
       accessibilityState={{ checked: aan, disabled }}
       {...standEigenschappen({ checked: aan }, Platform.OS === 'web').aria}
       {...spatieActiveert(onPress, disabled, Platform.OS === 'web')}
-      // De baan is 30 hoog; de rest van de 44 punten is raakvlak.
-      hitSlop={{ top: 7, bottom: 7, left: 4, right: 4 }}
+      // De baan is 30 hoog; de rest van `raakminimum()` (32 op een aanraakscherm) is raakvlak.
+      hitSlop={{ top: slop, bottom: slop, left: 0, right: 0 }}
       style={[
         styles.baan,
         {

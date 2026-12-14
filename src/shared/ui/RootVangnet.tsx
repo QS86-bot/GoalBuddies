@@ -1,11 +1,12 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
-import { Appearance, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Appearance, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { reportError } from '../../lib/observability';
 import { t } from '../i18n';
 import { radius, space } from '../theme/tokens';
 import { themeFor } from '../theme/themes';
 
+import { heeftGrofteWijzer, raakminimum } from './raakmaat';
 import { beginStand, naFout, naHerstel, naPadwissel, type VangnetStand } from './vangnet';
 
 /**
@@ -74,7 +75,10 @@ function RootFoutstaat({ onHerstel }: { readonly onHerstel: () => void }) {
         <Pressable
           accessibilityRole="button"
           onPress={onHerstel}
-          style={[styles.knop, { backgroundColor: c.panel, borderColor: c.border }]}
+          style={[
+            styles.knop,
+            { backgroundColor: c.panel, borderColor: c.border, minHeight: raakminimum(Platform.OS, heeftGrofteWijzer()) },
+          ]}
         >
           <Text style={[styles.knopTekst, { color: c.text }]}>{t('vangnet.opnieuw')}</Text>
         </Pressable>
@@ -93,8 +97,6 @@ const styles = StyleSheet.create({
   knop: {
     borderWidth: 1,
     borderRadius: radius.base,
-    // 44 punten, zelfde reden als in `Button`.
-    minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: space.shell,
   },

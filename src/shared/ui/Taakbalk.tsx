@@ -1,11 +1,12 @@
 import { Link, usePathname } from 'expo-router';
 import { useLayoutEffect, useState, useSyncExternalStore } from 'react';
-import { Dimensions, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Dimensions, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { t, type Sleutel } from '../i18n';
 import { afstand, radius, space, useTheme, vorm as vormTokens } from '../theme';
 
 import { focusRing } from './a11y';
+import { heeftGrofteWijzer, raakminimum } from './raakmaat';
 import { abonneerMenu, leesMenuOpen, menuBijNavigatie, wisselMenu } from './menustand';
 import { useMeldingWacht } from './meldingstip';
 import { Groepskop } from './Text';
@@ -71,7 +72,8 @@ export function useTaakbalkVorm(): Taakbalkvorm {
  * ⚠️ **Vijf knoppen en geen lap tekst — QS8-705.** Tot dat issue was dit één
  *    horizontaal scrollende rij van twaalf punten tekst zonder rand of
  *    tikvlak, en dat las Quinten als "geen knoppen". Elke bestemming is nu een
- *    knop met een rand en een tikvlak van minstens 44 punten.
+ *    knop met een rand en een tikvlak van `RAAKMAAT_GROF` (32) op een aanraakscherm, geen minimum met een muis.
+ *    QS8-909 (besluit Quinten 14-12) vervangt voor het menu de 44 van QS8-705.
  *
  * ⚠️ **Twee vormen, en welke bepaalt `taakbalkVorm()`.** Breed: een kolom links,
  *    onder elkaar van boven naar beneden. Smal: dezelfde kolom, gestapeld
@@ -200,6 +202,7 @@ function MenuKop({ actief, open, stip, onWissel }: MenuKopProps) {
       style={StyleSheet.flatten([
         styles.knop,
         styles.kop,
+        { minHeight: raakminimum(Platform.OS, heeftGrofteWijzer()) },
         { backgroundColor: c.panel, borderColor: c.accent, borderWidth: 2 },
         focusRing(theme, heeftFocus),
       ])}
@@ -276,6 +279,7 @@ function Tab({ pad, sleutel, actief, stip }: TabProps) {
         style={StyleSheet.flatten([
           styles.tab,
           {
+            minHeight: raakminimum(Platform.OS, heeftGrofteWijzer()),
             // QS8-899: de actieve stand is een linkerrand van 2 punten in accent, een andere achtergrond en een
             // vet label. Inactief is de rand er ook, maar in de kleur van de kolom, zodat het label niet schuift.
             backgroundColor: actief ? c.panel : c.panelDark,
@@ -323,18 +327,15 @@ const styles = StyleSheet.create({
     borderRightWidth: StyleSheet.hairlineWidth,
   },
   knop: {
-    // 44 punten is de kleinste maat die op een telefoon betrouwbaar te raken is
-    // (zelfde reden als in `Button`).
-    minHeight: 44,
+    // De hoogte komt uit `raakminimum()` bij het aanroepen (QS8-909), niet uit een eigen getal.
     borderRadius: vormTokens.knop,
     justifyContent: 'center',
     paddingHorizontal: afstand.l,
   },
   // QS8-899: een tab van de zijbalk van de Status Tracker. Padding 12 links en 14 rechts (7 boven en onder is daar
-  // een tikvlak van 30 punten; hier houdt `minHeight` 44 het tikvlak, QS8-705, en `afstand.s` is de dichtstbijzijnde
+  // een tikvlak van 30 punten; hier komt het tikvlak uit `raakminimum()`, QS8-909, en `afstand.s` is de dichtstbijzijnde
   // waarde). Alleen links een rand van 2 punten.
   tab: {
-    minHeight: 44,
     justifyContent: 'center',
     alignItems: 'flex-start',
     paddingVertical: afstand.s,

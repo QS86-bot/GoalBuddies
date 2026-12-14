@@ -279,8 +279,8 @@ interface LedenrijProps {
 
 /**
  * ⚠️ **Een rij is even hoog met en zonder knop** (QS8-773, besluit van Quinten: variant B).
- *    De knop met drie puntjes heeft een raakvlak van 44 punten en een rij heeft
- *    daar minstens de hoogte van; de woorden van de handelingen staan pas in het menu
+ *    De knop met drie puntjes heeft een raakvlak van `RAAKMAAT_GROF` (32) en een rij heeft
+ *    daar minstens de hoogte van (QS8-909); de woorden van de handelingen staan pas in het menu
  *    eronder. Het menu en de bevestiging staan **in** de lijst en niet erboven:
  *    een zwevend vlak legt zich op native over de rijen eronder en vangt hun
  *    aanrakingen.
@@ -713,7 +713,7 @@ const styles = StyleSheet.create({
   blokken: { gap: space.blokGap + 3 },
   blok: { gap: space.blokGap },
   rij: { flexDirection: 'row', gap: space.blokGap, alignItems: 'center', flexWrap: 'wrap' },
-  // Vaste hoogte: geen wrap en een knop van 44, zodat een rij met en zonder knop even hoog is.
+  // Vaste hoogte: geen wrap en een knop van 32, zodat een rij met en zonder knop even hoog is.
   ledenrij: { flexDirection: 'row', gap: space.blokGap, alignItems: 'center', minHeight: 48 },
   naam: { flex: 1, minWidth: 0 },
 });
