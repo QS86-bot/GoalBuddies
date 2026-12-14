@@ -58,5 +58,7 @@ Tak `quintenstrijdonk/qs8-912-knoppen-deel-3-de-rest`, gestapeld op deel 2.
 | `profiel-B-<modus>-<breedte>.png` | Profiel: de ingangen Meldingen, Statistieken en Prestaties als alleen een symbool |
 | `groepen-B-<modus>-<breedte>.png` | Het tabblad Groepen: Groep aanmaken, Iemand zoeken (alleen symbool) |
 | `doel-bevestiging-B-<modus>-<breedte>.png` | Doel nadat het prullenbaksymbool van een mijlpaal is aangetikt: de bevestiging |
+| `chat-accent-B-<modus>-<breedte>.png` | Groepschat met de verstuurknop in de accentkleur (rand van het palet) |
+| `chat-bevestiging-B-<modus>-<breedte>.png` | Groepschat nadat de prullenbak van een eigen bericht is aangetikt: de bevestiging |
 
 Wat niet te zien is: Delen met meerdere groepen (de keuzelijst), de avatarknoppen, de bewijsfoto-knoppen en "Gekopieerd" bij de uitnodigingslink. Zie `docs/decisions/2026-12-14-knoppen-als-symbool-wat-bleef-en-waarom.md` voor de afweging bij Delen.

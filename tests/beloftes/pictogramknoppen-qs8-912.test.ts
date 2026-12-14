@@ -192,6 +192,31 @@ describe('Delen en bewijs (QS8-912)', () => {
 });
 
 describe('De chatknoppen (QS8-912)', () => {
+  it('versturen is de hoofdactie: de accentvariant, en die komt uit het palet en niet uit een eigen kleur', () => {
+    const chat = lees('app/groep/chat/[id].tsx');
+    expect(blokken(chat).find((b) => b.includes('chat.versturen'))).toContain('variant="accent"');
+    const knop = lees('src/shared/ui/Pictogramknop.tsx');
+    expect(knop).toContain('rand: c.accent');
+    expect(knop).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(/);
+  });
+
+  it('een eigen bericht verdwijnt niet zonder bevestiging: de prullenbak opent alleen de vraag', () => {
+    const chat = lees('app/groep/chat/[id].tsx');
+    expect(chat).toMatch(/onWeghalen: \(\) => setWegId\(/);
+    // Eén definitie en precies één aanroep, en die staat in `onBevestig` van de vraag.
+    expect(chat.match(/haalWeg\(/g)).toHaveLength(2);
+    const vraag = chat.slice(chat.indexOf('<Bevestiging'), chat.indexOf('/>', chat.indexOf('<Bevestiging')));
+    expect(vraag).toContain('berichtWeghalen');
+    expect(vraag).toMatch(/onBevestig=\{\(\) => \{\s*void haalWeg\(wegId\);/);
+    expect(vraag).toMatch(/onAnnuleer=\{\(\) => setWegId\(null\)\}/);
+  });
+
+  it('de weghaalvraag noemt de prijs, in beide talen', () => {
+    for (const taal of [nl, en] as Record<string, string>[]) {
+      for (const k of ['titel', 'uitleg', 'knop']) expect(taal[`bevestiging.bericht_weghalen.${k}`], k).toBeTruthy();
+    }
+  });
+
   it('het weghaal-label (ook de tooltip) kapt een lang bericht af, met de tekenhelper en niet met slice', () => {
     const rij = blokken(lees('src/shared/ui/ChatRegel.tsx')).find((b) => b.includes('chat.weghalen_label'))!;
     expect(rij).toContain('kapAf(bubbeltekst(body, bijlage), WEGHAAL_LABEL_MAX)');

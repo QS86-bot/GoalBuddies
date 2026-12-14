@@ -1902,6 +1902,10 @@ export const nl = {
     'De mijlpaal verdwijnt en komt niet terug. Weekdoelen die eraan hangen blijven bestaan en ' +
     'horen daarna bij het hele doel. Is de mijlpaal gehaald, dan telt hij niet meer mee in je voortgang.',
   'bevestiging.mijlpaal_verwijderen.knop': 'Weggooien',
+  'bevestiging.bericht_weghalen.titel': 'Dit bericht weghalen?',
+  'bevestiging.bericht_weghalen.uitleg':
+    'Het bericht verdwijnt voor iedereen in de groep en komt niet terug. Wil je iets rechtzetten, stuur dan een nieuw bericht.',
+  'bevestiging.bericht_weghalen.knop': 'Weghalen',
   'tab.lijst': 'Lijst',
 
   'deadline.argument_kort':

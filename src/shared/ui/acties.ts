@@ -128,6 +128,8 @@ export function bevestigingen(): Record<BevestigingsNaam, BevestigingsTekst> {
     taakVerwijderen: bouw('bevestiging.taak_verwijderen'),
     // ⚠️ QS8-912, besluit van Quinten: een mijlpaal verdwijnt niet meer met één tik op het prullenbaksymbool.
     mijlpaalVerwijderen: bouw('bevestiging.mijlpaal_verwijderen'),
+    // ⚠️ QS8-912: een eigen chatbericht weghalen vraagt eerst om bevestiging, zoals taak en mijlpaal.
+    berichtWeghalen: bouw('bevestiging.bericht_weghalen'),
     // ⚠️ Besluit A41 (QS8-132). Deze twee zijn de enige bevestigingen in dit
     //    bestand die niet over je eigen geschiedenis of punten gaan maar over die
     //    van ánderen — en dat is precies waarom ze hier horen: de uitleg noemt de
@@ -213,4 +215,5 @@ export type BevestigingsNaam =
   | 'klassementAanzettenVindbaar'
   | 'klassementUitzetten'
   | 'taakVerwijderen'
-  | 'mijlpaalVerwijderen';
+  | 'mijlpaalVerwijderen'
+  | 'berichtWeghalen';
