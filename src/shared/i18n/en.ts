@@ -299,7 +299,7 @@ export const en: Record<Sleutel, string> = {
 
   'chat.van_jou': 'You: {tekst}',
   'chat.van_ander': '{naam}: {tekst}',
-  'chat.weghalen': 'Remove',
+  'chat.weghalen_label': 'Remove message: {tekst}',
 
   'delen.gekopieerd': 'Copied. Paste it into your chat',
   'delen.mislukt': 'Sharing does not work here. Select the link above',

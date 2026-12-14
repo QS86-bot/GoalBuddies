@@ -1,6 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { Platform, Pressable, StyleSheet, Text, type View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, type View } from 'react-native';
 
 import { knopkleuren, knopmaat, vorm, useTheme } from '../theme';
 
@@ -86,6 +86,8 @@ interface Props {
   readonly gekozen?: boolean | undefined;
   /** Alleen native-schermlezerstand `busy` (de microfoon, QS8-803). Zet geen `aria-busy` op web: dat doet `gekozen` niet en dit ook niet. */
   readonly bezig?: boolean;
+  /** Een lopende handeling: de knop toont een spinner in plaats van het symbool en neemt geen tik meer aan. Zet `busy`. */
+  readonly laden?: boolean;
 }
 
 const GLYPHGROOTTE = 18;
@@ -128,6 +130,30 @@ function useTooltip(ref: RefObject<View | null>, label: string) {
   }, [ref, label]);
 }
 
+/** Het symbool (of de spinner) met de tekst eronder of ernaast; apart voor regel 15. */
+function Inhoud({ glyph, tekst, laden, kleur }: { readonly glyph: PictogramknopGlyph; readonly tekst: string | undefined; readonly laden: boolean; readonly kleur: string }) {
+  return (
+    <>
+      {laden ? (
+        <ActivityIndicator size="small" color={kleur} />
+      ) : (
+        <MaterialCommunityIcons
+          name={glyph}
+          size={GLYPHGROOTTE}
+          color={kleur}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        />
+      )}
+      {tekst === undefined ? null : (
+        <Text style={{ color: kleur, fontSize: knopmaat.norm.fontSize, lineHeight: knopmaat.norm.lineHeight, letterSpacing: knopmaat.norm.letterSpacing }}>
+          {tekst}
+        </Text>
+      )}
+    </>
+  );
+}
+
 export function Pictogramknop({
   glyph,
   onPress,
@@ -138,6 +164,7 @@ export function Pictogramknop({
   block = false,
   gekozen,
   bezig,
+  laden = false,
 }: Props) {
   const theme = useTheme();
   const [heeftFocus, setFocus] = useState(false);
@@ -152,31 +179,20 @@ export function Pictogramknop({
     <Pressable
       ref={ref}
       onPress={onPress}
-      disabled={disabled}
+      disabled={disabled || laden}
       onFocus={() => setFocus(true)}
       onBlur={() => setFocus(false)}
       onHoverIn={() => setHover(true)}
       onHoverOut={() => setHover(false)}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ disabled, ...(bezig === undefined ? {} : { busy: bezig }), ...keuzeAria?.state }}
+      accessibilityState={{ disabled: disabled || laden, ...(bezig === undefined && !laden ? {} : { busy: laden || bezig === true }), ...keuzeAria?.state }}
       {...keuzeAria?.aria}
       style={({ pressed }) =>
-        knopStijl({ theme, variant, disabled, actief: !disabled && hover, pressed, heeftFocus, metTekst: tekst !== undefined, block })
+        knopStijl({ theme, variant, disabled: disabled || laden, actief: !disabled && hover, pressed, heeftFocus, metTekst: tekst !== undefined, block })
       }
     >
-      <MaterialCommunityIcons
-        name={glyph}
-        size={GLYPHGROOTTE}
-        color={kleur.tekst}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      />
-      {tekst === undefined ? null : (
-        <Text style={{ color: kleur.tekst, fontSize: knopmaat.norm.fontSize, lineHeight: knopmaat.norm.lineHeight, letterSpacing: knopmaat.norm.letterSpacing }}>
-          {tekst}
-        </Text>
-      )}
+      <Inhoud glyph={glyph} tekst={tekst} laden={laden} kleur={kleur.tekst} />
     </Pressable>
   );
 }

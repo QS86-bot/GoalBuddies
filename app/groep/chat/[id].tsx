@@ -36,6 +36,7 @@ import {
   AsyncView,
   Body,
   Button,
+  Pictogramknop,
   Caption,
   Card,
   ChatRegel,
@@ -536,17 +537,16 @@ function Invoer({
 
       <Bijlageknoppen keuze={keuze} />
 
-      <Button
-        variant="primair"
-        block
-        busy={bezig}
+      <Pictogramknop
+        glyph="send"
+        accessibilityLabel={t('chat.versturen')}
+        laden={bezig}
         // ⚠️ Een bijlage zonder onderschrift is een volwaardig bericht — spiegel
         //    van `chat_messages_inhoud_vereist` (0024) en van `berichtSchema`.
+        //    Tijdens het versturen toont hij een spinner en neemt hij geen tik aan (`laden`).
         disabled={tekst.trim() === '' && keuze.bijlage === null}
         onPress={() => void verstuur()}
-      >
-        {t('chat.versturen')}
-      </Button>
+      />
     </View>
   );
 }
@@ -579,22 +579,22 @@ function Bijlageknoppen({ keuze }: { readonly keuze: Chatbijlagekeuze }) {
              iCloud of Drive moet komen. Zonder deze `busy` gebeurt er in die tijd
              niets zichtbaars en tikt de gebruiker nog eens.
         */}
-        <Button
-          variant="stil"
-          block
-          busy={keuze.bezig === 'foto'}
-          onPress={() => void keuze.kiesEenFoto()}
-        >
-          {t('chatfoto.knop')}
-        </Button>
-        <Button
-          variant="stil"
-          block
-          busy={keuze.bezig === 'doc'}
-          onPress={() => void keuze.kiesEenDocument()}
-        >
-          {t('chatdoc.knop')}
-        </Button>
+        <View style={styles.bijlagen}>
+          <Pictogramknop
+            glyph="image-plus"
+            accessibilityLabel={t('chatfoto.knop')}
+            laden={keuze.bezig === 'foto'}
+            disabled={keuze.bezig !== null}
+            onPress={() => void keuze.kiesEenFoto()}
+          />
+          <Pictogramknop
+            glyph="paperclip"
+            accessibilityLabel={t('chatdoc.knop')}
+            laden={keuze.bezig === 'doc'}
+            disabled={keuze.bezig !== null}
+            onPress={() => void keuze.kiesEenDocument()}
+          />
+        </View>
       </>
     );
   }
@@ -623,9 +623,11 @@ function Bijlageknoppen({ keuze }: { readonly keuze: Chatbijlagekeuze }) {
            je koos, dus hij klopt voor beide.
       */}
       <Caption>{t('bijlage.bewaartermijn', { dagen: BIJLAGE_BEWAARDAGEN })}</Caption>
-      <Button variant="stil" block onPress={keuze.haalWeg}>
-        {gekozen.soort === 'foto' ? t('chatfoto.weghalen') : t('chatdoc.weghalen')}
-      </Button>
+      <Pictogramknop
+        glyph="close"
+        accessibilityLabel={gekozen.soort === 'foto' ? t('chatfoto.weghalen') : t('chatdoc.weghalen')}
+        onPress={keuze.haalWeg}
+      />
     </>
   );
 }
@@ -634,4 +636,5 @@ const styles = StyleSheet.create({
   vult: { flex: 1 },
   rijen: { gap: space.blokGap - 6, paddingBottom: space.blokGap },
   invoer: { gap: space.blokGap - 6, paddingTop: space.blokGap - 6 },
+  bijlagen: { flexDirection: 'row', gap: space.blokGap - 6 },
 });

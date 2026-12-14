@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { t } from '../i18n';
 
@@ -7,6 +7,7 @@ import { radius, space, useTheme } from '../theme';
 import { Avatar } from './Avatar';
 import { CHATDOC_TEKSTEN, Document } from './Document';
 import { CHATFOTO_TEKSTEN, Foto } from './Foto';
+import { Pictogramknop } from './Pictogramknop';
 import { Body, Caption } from './Text';
 
 /**
@@ -162,18 +163,15 @@ export function ChatRegel({
           <View style={[styles.voet, vanMij ? styles.tijdRechts : null]}>
             {tijd === undefined ? null : <Caption>{tijd}</Caption>}
             {onWeghalen === undefined ? null : (
-              <Pressable onPress={onWeghalen} accessibilityRole="button">
-                <Caption>{t('chat.weghalen')}</Caption>
-              </Pressable>
+              <Pictogramknop
+                glyph="trash-can-outline"
+                variant="gevaar"
+                accessibilityLabel={t('chat.weghalen_label', { tekst: bubbeltekst(body, bijlage) })}
+                onPress={onWeghalen}
+              />
             )}
             {onMelden === undefined ? null : (
-              <Pressable
-                onPress={onMelden}
-                accessibilityRole="button"
-                accessibilityLabel={t('melden.bericht_knop')}
-              >
-                <Caption>{t('melden.titel')}</Caption>
-              </Pressable>
+              <Pictogramknop glyph="flag-outline" accessibilityLabel={t('melden.bericht_knop')} onPress={onMelden} />
             )}
           </View>
         )}

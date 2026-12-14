@@ -49,6 +49,7 @@ import {
   useAsync,
   Body,
   Button,
+  Pictogramknop,
   bevestigingen,
   Bevestiging,
   Caption,
@@ -230,9 +231,7 @@ export default function GroepDetail() {
             {s.ketting.staat === 'fout' ? (
               <Card nested>
                 <Body muted>{t('groepdetail.ketting_mislukt')}</Body>
-                <Button variant="stil" onPress={herlaad}>
-                  {t('groepdetail.opnieuw')}
-                </Button>
+                <Pictogramknop glyph="refresh" accessibilityLabel={t('groepdetail.opnieuw')} onPress={herlaad} />
               </Card>
             ) : null}
 
@@ -290,9 +289,7 @@ export default function GroepDetail() {
                    achter de beheerderinstellingen: die zijn onbereikbaar voor
                    precies de leden die dit nodig hebben.
               */}
-              <Button variant="stil" block onPress={() => router.push(`/groep/leden/${id}`)}>
-                {t('groepdetail.naar_leden')}
-              </Button>
+              <Pictogramknop glyph="account-multiple-outline" block tekst={t('groepdetail.naar_leden')} accessibilityLabel={t('groepdetail.naar_leden')} onPress={() => router.push(`/groep/leden/${id}`)} />
             </Card>
 
             {/*
@@ -350,9 +347,7 @@ export default function GroepDetail() {
               >
                 {t('groepdetail.naar_weekafsluiting')}
               </Button>
-              <Button variant="secundair" block onPress={() => router.push(`/groep/chat/${id}`)}>
-                {t('groepdetail.naar_chat')}
-              </Button>
+              <Pictogramknop glyph="chat-outline" block tekst={t('groepdetail.naar_chat')} accessibilityLabel={t('groepdetail.naar_chat')} onPress={() => router.push(`/groep/chat/${id}`)} />
             </Card>
 
             <TeamdoelenIngang groupId={id} />
@@ -380,9 +375,7 @@ export default function GroepDetail() {
             />
 
             {s.beheerder ? (
-              <Button variant="secundair" block onPress={() => router.push(`/groep/beheer/${id}`)}>
-                {t('groepdetail.beheren')}
-              </Button>
+              <Pictogramknop glyph="cog-outline" block tekst={t('groepdetail.beheren')} accessibilityLabel={t('groepdetail.beheren')} onPress={() => router.push(`/groep/beheer/${id}`)} />
             ) : null}
 
             {/*
@@ -966,9 +959,7 @@ function GroepsklassementKaart({
     return (
       <Card nested>
         <Body muted>{t('klassement.laden_mislukt')}</Body>
-        <Button variant="stil" onPress={onOpnieuw}>
-          {t('klassement.opnieuw')}
-        </Button>
+        <Pictogramknop glyph="refresh" accessibilityLabel={t('klassement.opnieuw')} onPress={onOpnieuw} />
       </Card>
     );
   }
@@ -1019,9 +1010,7 @@ function HeldenKaart({
     return (
       <Card nested>
         <Body muted>{t('groepshelden.laden_mislukt')}</Body>
-        <Button variant="stil" onPress={onOpnieuw}>
-          {t('groepshelden.opnieuw')}
-        </Button>
+        <Pictogramknop glyph="refresh" accessibilityLabel={t('groepshelden.opnieuw')} onPress={onOpnieuw} />
       </Card>
     );
   }
@@ -1237,9 +1226,7 @@ function TeamdoelenIngang({ groupId }: { readonly groupId: string }) {
     return (
       <View style={styles.knoppen}>
         <Caption danger>{t('teamdoel.ingang_storing')}</Caption>
-        <Button variant="stil" onPress={teamgroep.herlaad}>
-          {t('laden.opnieuw')}
-        </Button>
+        <Pictogramknop glyph="refresh" accessibilityLabel={t('laden.opnieuw')} onPress={teamgroep.herlaad} />
       </View>
     );
   }

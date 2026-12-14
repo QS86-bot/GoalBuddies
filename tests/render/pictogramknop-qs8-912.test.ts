@@ -58,6 +58,15 @@ describe('Pictogramknop (QS8-912)', () => {
     expect(knop.hasAttribute('aria-pressed')).toBe(false);
   });
 
+  it('laden toont een spinner in plaats van het symbool en neemt geen tik aan', async () => {
+    const druk = vi.fn();
+    const knop = await toon({ laden: true, onPress: druk });
+    knop.click();
+    expect(druk).not.toHaveBeenCalled();
+    expect(knop.getAttribute('aria-disabled')).toBe('true');
+    expect(knop.querySelector('[role="progressbar"]')).not.toBeNull();
+  });
+
   it('een uitgeschakelde knop doet niets', async () => {
     const druk = vi.fn();
     const knop = await toon({ disabled: true, onPress: druk });

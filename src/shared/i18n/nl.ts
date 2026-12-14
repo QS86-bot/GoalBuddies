@@ -469,7 +469,7 @@ export const nl = {
   // ---------------------------------------------------------------------------
   'chat.van_jou': 'Jij: {tekst}',
   'chat.van_ander': '{naam}: {tekst}',
-  'chat.weghalen': 'Weghalen',
+  'chat.weghalen_label': 'Bericht weghalen: {tekst}',
 
   // ⚠️ Geen van beide is een foutmelding met een uitroepteken. Delen dat niet
   //    lukt is een eigenschap van de browser en niet iets dat de gebruiker fout
