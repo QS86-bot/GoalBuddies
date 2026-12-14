@@ -15,7 +15,6 @@ import {
 import { t } from '@/shared/i18n';
 import { addDays, localDateIn, now, type Weekday } from '@/shared/time';
 import {
-  Body,
   Button,
   Caption,
   Card,
@@ -24,8 +23,8 @@ import {
   Field,
   GegroepeerdeKeuze,
   Screen,
-  Subheading,
   useTerug,
+  Sectie,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -178,26 +177,26 @@ export default function NieuwDoel() {
       </Card>
 
       <Card nested>
-        <Subheading>{t('nieuwdoel.meer_details')}</Subheading>
-        <Body muted>{t('nieuwdoel.meer_details_uitleg')}</Body>
+        <Sectie kop={t('nieuwdoel.meer_details')} hulp={t('nieuwdoel.meer_details_uitleg')}>
 
-        <Field
-          label={t('nieuwdoel.beschrijving')}
-          value={beschrijving}
-          onChangeText={setBeschrijving}
-          multiline
-          numberOfLines={4}
-          placeholder={t('nieuwdoel.beschrijving_voorbeeld')}
-        />
+          <Field
+            label={t('nieuwdoel.beschrijving')}
+            value={beschrijving}
+            onChangeText={setBeschrijving}
+            multiline
+            numberOfLines={4}
+            placeholder={t('nieuwdoel.beschrijving_voorbeeld')}
+          />
 
-        <Field
-          label={t('nieuwdoel.uren')}
-          hint={t('nieuwdoel.uren_hint')}
-          value={uren}
-          onChangeText={setUren}
-          inputMode="numeric"
-          placeholder="6"
-        />
+          <Field
+            label={t('nieuwdoel.uren')}
+            hint={t('nieuwdoel.uren_hint')}
+            value={uren}
+            onChangeText={setUren}
+            inputMode="numeric"
+            placeholder="6"
+          />
+        </Sectie>
       </Card>
 
       {fout === null ? null : <Caption danger>{fout}</Caption>}

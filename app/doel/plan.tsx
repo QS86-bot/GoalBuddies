@@ -26,6 +26,7 @@ import {
   Subheading,
   useTerug,
   Wachtbalk,
+  Sectie,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -286,40 +287,42 @@ function PlanVoorstel({
       </Card>
 
       <Card>
-        <Subheading>{t('plan.stappen')}</Subheading>
-        {plan.milestones.length === 0 ? (
-          <Body muted>{t('plan.geen_stappen')}</Body>
-        ) : (
-          plan.milestones.map((m, i) => (
-            <Body key={`${i}-${m.title}`}>
-              {/*
-                ⚠️ **Twee dingen tegelijk, en het tweede was ontglipt.** Het
-                   gedachtestreepje moest eruit (QS8-218), en de datum ernaast
-                   stond hier nog als kale ISO-waarde — QS8-221 vond hem niet,
-                   want die zoekt naar sleutels met een `{datum}` erin en dit is
-                   een sjabloonstring in JSX.
-              */}
-              {t('plan.stap_regel', {
-                nummer: i + 1,
-                titel: m.title,
-                datum: m.target_date === null ? '' : toonDatum(m.target_date, opmaaktaal()),
-              })}
-            </Body>
-          ))
-        )}
+        <Sectie kop={t('plan.stappen')}>
+          {plan.milestones.length === 0 ? (
+            <Body muted>{t('plan.geen_stappen')}</Body>
+          ) : (
+            plan.milestones.map((m, i) => (
+              <Body key={`${i}-${m.title}`}>
+                {/*
+                  ⚠️ **Twee dingen tegelijk, en het tweede was ontglipt.** Het
+                     gedachtestreepje moest eruit (QS8-218), en de datum ernaast
+                     stond hier nog als kale ISO-waarde — QS8-221 vond hem niet,
+                     want die zoekt naar sleutels met een `{datum}` erin en dit is
+                     een sjabloonstring in JSX.
+                */}
+                {t('plan.stap_regel', {
+                  nummer: i + 1,
+                  titel: m.title,
+                  datum: m.target_date === null ? '' : toonDatum(m.target_date, opmaaktaal()),
+                })}
+              </Body>
+            ))
+          )}
+        </Sectie>
       </Card>
 
       <Card>
-        <Subheading>{t('plan.deze_week')}</Subheading>
-        {plan.first_weekly_goal === null ? (
-          <Body muted>{t('plan.geen_weekdoel')}</Body>
-        ) : (
-          <>
-            <Body>{plan.first_weekly_goal.title}</Body>
-            <Caption>{t('plan.vloer')}: {plan.first_weekly_goal.floor_text}</Caption>
-            <Caption>{t('plan.plafond')}: {plan.first_weekly_goal.ceiling_text}</Caption>
-          </>
-        )}
+        <Sectie kop={t('plan.deze_week')}>
+          {plan.first_weekly_goal === null ? (
+            <Body muted>{t('plan.geen_weekdoel')}</Body>
+          ) : (
+            <>
+              <Body>{plan.first_weekly_goal.title}</Body>
+              <Caption>{t('plan.vloer')}: {plan.first_weekly_goal.floor_text}</Caption>
+              <Caption>{t('plan.plafond')}: {plan.first_weekly_goal.ceiling_text}</Caption>
+            </>
+          )}
+        </Sectie>
       </Card>
 
       <Button variant="primair" block busy={bezig} onPress={bevestig}>
