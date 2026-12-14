@@ -30,6 +30,7 @@ code.
 | Sectiekop | 12px, hoofdletters, ,1em, secundaire kleur | `Sectiekop` in `Text.tsx` |
 | Paneeltitel | 11px, hoofdletters, ,1em, accent | `Eyebrow` in `Text.tsx` |
 | Lege staat | één gedempte regel van 13px met de actie ernaast | `src/shared/ui/EmptyState.tsx` |
+| Keuzeknop | een chip is een knop: de norm, en de keuze is alleen een accentrand (`aria-pressed`) | `src/shared/ui/Choice.tsx` |
 | Voorvertoning | de knop in het scherm Uiterlijk is de norm, niet meer gevuld | `src/schermen/uiterlijk/Voorvertoning.tsx` |
 
 De oude hoeken (4, 8, 14 en 22) zijn weg. `radius.lg` gebruikte niemand meer en is vervallen. De sleutels `sm`,
@@ -48,7 +49,7 @@ ongeveer 28px hoog met een muis en 32px op een telefoon; een tikdoel van 44 punt
 tegenover dat het scherm strakker en dichter wordt, en dat GoalBuddies en de Status Tracker dezelfde vorm hebben.
 Quinten heeft die prijs bewust gekozen.
 
-**Wat de raakmaat nu krijgt:** `Button` (alle vijf varianten) en `Field`.
+**Wat de raakmaat nu krijgt:** `Button` (alle vijf varianten), `Field` en `Choice`.
 
 **Wat nog op 44 staat, en waarom:**
 
@@ -109,6 +110,8 @@ worden.
   `app/(tabs)/groep.tsx`. Er zijn 190 `Subheading`s. Een deel daarvan is een sectiekop, een deel een titel van
   een doel of een naam, en die horen niet in hoofdletters. Uitzoeken welke welke is, hoort bij het inspringen
   (punt 2 van de epic: *"sectiekoppen die inspringen"*).
+
+De afdrukken staan in `docs/afdrukken/qs8-897/`, met wat er nagemaakt is in de LEESMIJ.
 
 ## Getoetst
 
