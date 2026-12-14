@@ -72,6 +72,7 @@ export {
 export type { Tabblad, Taakbalkvorm } from './tabbladen';
 export { TabFout } from './TabFout';
 export { RootVangnet } from './RootVangnet';
+export { Verbindingsbalk } from './Verbindingsbalk';
 export { useGehydrateerd } from './useGehydrateerd';
 export { Screen, useTerug, type Terug } from './Screen';
 export { Paginakop, Streep as Voortgangsstreep, type Paginameldingen } from './Paginakop';
