@@ -117,6 +117,10 @@ const SLEUTELS_VOOR_DE_SPLITSING: readonly string[] = [
   'vandaag.vragenlijst_kaart_tekst',
   'vandaag.vragenlijst_kaart_knop',
   'vandaag.vragenlijst_kaart_niet_nu',
+  // QS8-915, bewust erbij: de eenmalige iPhone-uitleg "zet op je beginscherm".
+  'installeren.ios_titel',
+  'installeren.ios_sluit',
+  'installeren.ios_stappen',
 ];
 
 const WORTEL = join(__dirname, '..', '..');

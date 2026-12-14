@@ -21,6 +21,7 @@ import {
   zetPushBron,
 } from '@/modules/notifications';
 import { UiterlijkProvider, useKoppelUiterlijk } from '@/modules/uiterlijk/react';
+import { vangInstallatieaanbod } from '@/shared/pwa';
 import { clientEnv } from '@/lib/env';
 import {
   koppelGlobaleFouten,
@@ -47,6 +48,8 @@ import { paginatitel } from '@/shared/web/linkvoorbeeld';
  */
 export default function RootLayout() {
   useVolgTaal();
+  // QS8-915: `beforeinstallprompt` vuurt één keer en vroeg; de bron moet luisteren vóór Instellingen opent.
+  useEffect(() => vangInstallatieaanbod(), []);
   // ⚠️ QS8-710: het vangnet staat BOVEN alle providers en niet erbinnen. Een fout
   //    in `ThemeProvider`, `Screen` of `Taakbalk` valt dan in een foutstaat die
   //    geen van die dingen gebruikt (`RootVangnet`).
