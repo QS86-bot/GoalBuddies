@@ -23,4 +23,4 @@ Dit zijn **geen schermafdrukken van de volledige schermen**. Ze zijn gemaakt met
 ## Wat afwijkt
 
 - De leden en de code zelf springen niet mee: dat zijn inhoudsregels, zoals de regels in `Sectie`. De zin onder de code (`organisatie.code_uitleg`) staat in een kind van `Codeblok` en staat dus nog tegen de kaartrand; dat hoort bij een volgende stap.
-- Op `weekdoelen-…` staat de eerste kaart (de mijlpaaltitel met `weekcoach.uitleg`) als `Sectie` afgebeeld. In de code is dat na de review teruggezet naar `Subheading` met `Body`, want een titel die de gebruiker zelf typt hoort niet in een `Sectiekop` (12 px, hoofdletters). De andere twee kaarten (mislukt, voorstellen) staan zoals afgedrukt.
+- Op `weekdoelen-…` staat de mijlpaaltitel als `Subheading` met `Body` eronder, zoals de code nu is: een titel die de gebruiker zelf typt hoort niet in een `Sectiekop` (12 px, hoofdletters). De afdruk is op 14-12-2026 opnieuw gemaakt na de review.
