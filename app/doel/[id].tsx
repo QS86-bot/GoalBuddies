@@ -2008,12 +2008,7 @@ function Spoor({ commitmentId }: { readonly commitmentId: string }) {
 
   if (!open) {
     return (
-      <Pictogramknop
-        glyph="chevron-down"
-        tekst={t('commitmentspoor.toon')}
-        accessibilityLabel={t('commitmentspoor.toon')}
-        onPress={() => setOpen(true)}
-      />
+      <Pictogramknop glyph="chevron-down" tekst={t('commitmentspoor.toon')} accessibilityLabel={t('commitmentspoor.toon')} onPress={() => setOpen(true)} />
     );
   }
 
@@ -2048,12 +2043,7 @@ function Spoor({ commitmentId }: { readonly commitmentId: string }) {
         )}
       </AsyncView>
 
-      <Pictogramknop
-        glyph="chevron-up"
-        tekst={t('commitmentspoor.verberg')}
-        accessibilityLabel={t('commitmentspoor.verberg')}
-        onPress={() => setOpen(false)}
-      />
+      <Pictogramknop glyph="chevron-up" tekst={t('commitmentspoor.verberg')} accessibilityLabel={t('commitmentspoor.verberg')} onPress={() => setOpen(false)} />
     </View>
   );
 }

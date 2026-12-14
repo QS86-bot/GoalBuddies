@@ -125,7 +125,8 @@ export const PLAFOND = Object.freeze({
  */
 export const LANGSTE = Object.freeze({
   'app/': 511,
-  'src/shared/ui/': 70,
+  // ⚠️ Stond op 70 (`Weekplanblok`) tot QS8-912 de vier tekstknoppen per stap door symbolen verving.
+  'src/shared/ui/': 68,
   'scripts/': 205,
   // ⚠️ Stond op 280 (`draaiRollover`) tot QS8-424 die functie splitste.
   'supabase/functions/': 115,

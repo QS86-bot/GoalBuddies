@@ -13,7 +13,7 @@ Wat er te zien is:
 - **Doel:** het potlood van het hele doel staat in de kop van de kaart, naast de titel. De potloden van de mijlpalen staan in hun eigen rij. Per mijlpaal: omhoog, omlaag, potlood en prullenbak (rood omlijnd). "Gehaald" en "Weekstappen" blijven tekst.
 - **Mijlpaal toevoegen** en **Weekdoel toevoegen**: plus met tekst.
 - **Weekplan:** per stap omhoog, omlaag, potlood en een kruisje (`close`, uit het plan halen) en "Start deze nu" met een afspeelsymbool.
-- **Microfoon** onder het beloningsveld, **oog** in wachtwoordvelden, bel met getal in de paginakop, maandpijlen en "Geen datum" in de datumkiezer (de laatste drie staan op andere schermen dan deze afdrukken).
+- **Microfoon** rechts onder het beloningsveld (zichtbaar op Doel), **oog** in wachtwoordvelden, bel met getal in de paginakop, maandpijlen en "Geen datum" in de datumkiezer (de laatste drie staan op andere schermen dan deze afdrukken).
 
 ## Hoe ze gemaakt zijn
 

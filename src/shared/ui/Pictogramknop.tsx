@@ -1,5 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { Platform, Pressable, StyleSheet, Text, type View } from 'react-native';
 
 import { knopkleuren, knopmaat, vorm, useTheme } from '../theme';
@@ -90,6 +90,44 @@ interface Props {
 
 const GLYPHGROOTTE = 18;
 
+/** De vorm van één stand van de knop; apart van het component zodat dat onder de vijftig regels blijft (regel 15). */
+function knopStijl(o: {
+  readonly theme: ReturnType<typeof useTheme>;
+  readonly variant: 'stil' | 'gevaar';
+  readonly disabled: boolean;
+  readonly actief: boolean;
+  readonly pressed: boolean;
+  readonly heeftFocus: boolean;
+  readonly metTekst: boolean;
+  readonly block: boolean;
+}) {
+  const kleur = knopkleuren(o.theme.colors, o.variant);
+  const minimum = raakminimum(Platform.OS, heeftGrofteWijzer());
+  return [
+    styles.knop,
+    {
+      borderRadius: vorm.knop,
+      borderWidth: knopmaat.norm.borderWidth,
+      minHeight: minimum ?? GLYPHGROOTTE + 12,
+      minWidth: minimum ?? GLYPHGROOTTE + 12,
+      ...(o.metTekst ? { paddingHorizontal: knopmaat.norm.paddingHorizontal, gap: 8, flexDirection: 'row' as const } : {}),
+      ...(o.block ? { alignSelf: 'stretch' as const } : {}),
+      backgroundColor: o.actief ? kleur.achtergrondActief : kleur.achtergrond,
+      borderColor: o.actief || o.pressed ? kleur.randActief : kleur.rand,
+      opacity: o.disabled ? 0.55 : o.pressed ? 0.82 : 1,
+    },
+    focusRing(o.theme, o.heeftFocus),
+  ];
+}
+
+/** De tooltip op web: `Pressable` geeft `title` niet door, dus hij gaat op de DOM-knoop. */
+function useTooltip(ref: RefObject<View | null>, label: string) {
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    (ref.current as unknown as HTMLElement | null)?.setAttribute('title', label);
+  }, [ref, label]);
+}
+
 export function Pictogramknop({
   glyph,
   onPress,
@@ -106,14 +144,9 @@ export function Pictogramknop({
   const [hover, setHover] = useState(false);
   const ref = useRef<View>(null);
   const kleur = knopkleuren(theme.colors, variant);
-  const minimum = raakminimum(Platform.OS, heeftGrofteWijzer());
-  const actief = !disabled && hover;
   const keuzeAria = gekozen === undefined ? undefined : keuzeEigenschappen(gekozen, Platform.OS === 'web');
 
-  useEffect(() => {
-    if (Platform.OS !== 'web') return;
-    (ref.current as unknown as HTMLElement | null)?.setAttribute('title', accessibilityLabel);
-  }, [accessibilityLabel]);
+  useTooltip(ref, accessibilityLabel);
 
   return (
     <Pressable
@@ -128,21 +161,9 @@ export function Pictogramknop({
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled, ...(bezig === undefined ? {} : { busy: bezig }), ...keuzeAria?.state }}
       {...keuzeAria?.aria}
-      style={({ pressed }) => [
-        styles.knop,
-        {
-          borderRadius: vorm.knop,
-          borderWidth: knopmaat.norm.borderWidth,
-          minHeight: minimum ?? GLYPHGROOTTE + 12,
-          minWidth: minimum ?? GLYPHGROOTTE + 12,
-          ...(tekst === undefined ? {} : { paddingHorizontal: knopmaat.norm.paddingHorizontal, gap: 8, flexDirection: 'row' as const }),
-          ...(block ? { alignSelf: 'stretch' as const } : {}),
-          backgroundColor: actief ? kleur.achtergrondActief : kleur.achtergrond,
-          borderColor: actief || pressed ? kleur.randActief : kleur.rand,
-          opacity: disabled ? 0.55 : pressed ? 0.82 : 1,
-        },
-        focusRing(theme, heeftFocus),
-      ]}
+      style={({ pressed }) =>
+        knopStijl({ theme, variant, disabled, actief: !disabled && hover, pressed, heeftFocus, metTekst: tekst !== undefined, block })
+      }
     >
       <MaterialCommunityIcons
         name={glyph}
