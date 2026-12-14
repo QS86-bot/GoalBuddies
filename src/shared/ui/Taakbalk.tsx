@@ -8,7 +8,7 @@ import { afstand, radius, space, useTheme } from '../theme';
 import { focusRing } from './a11y';
 import { abonneerMenu, leesMenuOpen, menuBijNavigatie, wisselMenu } from './menustand';
 import { useMeldingWacht } from './meldingstip';
-import { Menukop } from './Text';
+import { Groepskop } from './Text';
 import {
   actiefTabblad,
   kopSleutel,
@@ -147,7 +147,7 @@ function MenuGroep({ groep, actief, meldingWacht }: MenuGroepProps) {
   return (
     <>
       <View style={styles.groepskop}>
-        <Menukop>{t(groep.kop)}</Menukop>
+        <Groepskop>{t(groep.kop)}</Groepskop>
       </View>
       {groep.items.map((tab) => (
         <Tab
@@ -239,7 +239,8 @@ interface TabProps {
  *    actieve tabblad is voor een ziend oog goud en voor een schermlezer niets,
  *    tenzij de stand er met zoveel woorden bij staat. Kleur is nooit de enige
  *    drager — ook niet voor wie de kleuren niet uit elkaar houdt: de actieve
- *    knop heeft ook een dikkere rand en een zwaarder label (QS8-728).
+ *    tab heeft ook een linkerrand van 2 punten, een andere achtergrond en een zwaarder
+ *    label (QS8-728, QS8-899); het inactieve label is 500 zodat dat gewichtsverschil iets draagt.
  *
  * ⚠️ **Rol `link` en niet `button`.** Dit zijn bestemmingen met een adres
  *    (`Link` tekent een `<a href>`), en een schermlezer die "link, huidige
@@ -288,7 +289,7 @@ function Tab({ pad, sleutel, actief, stip }: TabProps) {
           <Text
             style={[
               styles.label,
-              { color: actief ? c.accent : c.textSecondary, fontWeight: actief ? '700' : '600' },
+              { color: actief ? c.accent : c.textSecondary, fontWeight: actief ? '700' : '500' },
             ]}
           >
             {t(sleutel)}

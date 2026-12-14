@@ -76,7 +76,7 @@ describe('de lijst van het menu', () => {
     expect(paden.indexOf('/instellingen')).toBe(paden.indexOf('/profiel') + 1);
   });
 
-  it('Instellingen is het laatste item, op breed en op smal', () => {
+  it('Instellingen is het laatste item van de gedeelde lijst (breed en smal lezen dezelfde)', () => {
     expect(MENU_BESTEMMINGEN.at(-1)).toBe(INSTELLINGEN_ITEM);
   });
 

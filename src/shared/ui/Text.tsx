@@ -112,10 +112,10 @@ export function Eyebrow({ children, ...rest }: Omit<Props, 'muted'>) {
  *    catalogus: de tekst blijft gewone tekst voor een schermlezer en voor de vertaler. De letterafstand
  *    (0.9, de .08em van de Status Tracker op 11 punten) heeft geen token en is hier gemeten overgenomen.
  */
-export function Menukop({ children, ...rest }: Omit<Props, 'muted'>) {
+export function Groepskop({ children, ...rest }: Omit<Props, 'muted'>) {
   const c = useTheme().colors;
   return (
-    <RNText accessibilityRole="header" style={[styles.menukop, { color: c.textSecondary }]} {...rest}>
+    <RNText accessibilityRole="header" style={[styles.groepskop, { color: c.textSecondary }]} {...rest}>
       {children}
     </RNText>
   );
@@ -128,5 +128,5 @@ const styles = StyleSheet.create({
   body: { fontSize: 15, lineHeight: 22 },
   caption: { fontSize: 13, lineHeight: 18 },
   eyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.6 },
-  menukop: { fontSize: 11, letterSpacing: 0.9, textTransform: 'uppercase' },
+  groepskop: { fontSize: 11, letterSpacing: 0.9, textTransform: 'uppercase' },
 });

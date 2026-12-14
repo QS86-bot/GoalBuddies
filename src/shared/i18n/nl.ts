@@ -655,7 +655,7 @@ export const nl = {
   'onboarding.naam': 'Hoe heet je?',
   'onboarding.naam_hint': 'Dit zien je buddy’s. Een voornaam is genoeg.',
   'onboarding.naam_plaatshouder': 'Quinten',
-  'onboarding.geen_avatar': 'Geen foto? Dan tonen we je initialen. Je kunt er hier een kiezen, of later bij Profiel, onder Instellingen.',
+  'onboarding.geen_avatar': 'Geen foto? Dan tonen we je initialen. Je kunt er hier een kiezen, of later via Instellingen in het menu.',
   'onboarding.tijdzone_van_telefoon': 'Tijdzone: {zone}, van je telefoon.',
   'onboarding.waarvoor': 'Waarvoor kom je?',
   'onboarding.waarvoor_hint': 'Kwam je binnen om een vriend te helpen? Dan hoef je zelf geen doel. Je kunt er altijd later een maken.',
@@ -1101,7 +1101,7 @@ export const nl = {
   'profiel.als_buddy': 'Doet mee als buddy',
   'profiel.reeks_titel': 'Jouw reeks',
   'profiel.reeks_uitleg': 'Je reeks telt weken en staat per doel bij “Je stand” op Vandaag. Een weekpas beschermt je reeks als je een week mist. Het punt niet, want anders zegt de score niets meer.',
-  // QS8-817: de vaste ingang naar de vragenlijst, op Profiel onder Instellingen.
+  // QS8-817: de vaste ingang naar de vragenlijst, op Profiel onder de kaart Reeks.
   'profiel.vragenlijst_titel': 'Zodat de app je kent',
   'profiel.vragenlijst_tekst_leeg':
     'Een paar korte vragen: waar je je op wilt richten, hoeveel tijd je hebt en wanneer het je uitkomt. Je kunt ze altijd later invullen.',

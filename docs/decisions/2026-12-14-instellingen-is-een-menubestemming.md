@@ -20,13 +20,13 @@ Besluit van Quinten, 14-12-2026, onder EPIC QS8-896: Instellingen krijgt een eig
 ## Afwijkingen van de Status Tracker, met reden
 
 - **Tikvlak 44 punten blijft** (QS8-705). De Status Tracker komt met padding 7 op ongeveer 30. Verticaal gebruikt het menu `afstand.s` (8) onder `minHeight: 44`; een token voor 7 bestaat niet en is niet toegevoegd, omdat QS8-897 tegelijk aan `tokens.ts` werkt. Rechts is 14 (`space.sectie`), links 12 (`afstand.m`).
-- **Letterafstand van de groepskop** (0.9) heeft geen token en staat in `Menukop` (`Text.tsx`).
+- **Letterafstand van de groepskop** (0.9) heeft geen token en staat in `Groepskop` (`Text.tsx`).
 - **Tablabel blijft 15 punten** (de Status Tracker gebruikt 13).
 - **De groepsnamen** (Dagelijks, Account) zijn tekst voor de gebruiker en door de bouwsessie gekozen. Aanpassen is een tekstwijziging in de catalogus.
 
 ## Niet gedaan, en bewust
 
-- De terugknoppen van `/instellingen` en `/instellingen/[onderdeel]` wijzen nog naar `/profiel`. Dat past niet meer bij de nieuwe indeling; een vervolgissue.
+- De terugknoppen van `/instellingen` en `/instellingen/[onderdeel]` wijzen nog naar `/profiel`. Dat past niet meer bij de nieuwe indeling; het vervolgissue QS8-905.
 - `VragenlijstIngang` (QS8-817) stond "direct onder Instellingen". Dat ankerpunt is weg; de kaart staat nu direct onder de kaart Reeks, voor iedereen en zonder voorwaarde. De toets is daarop aangepast.
 - `/prestaties`, `/statistiek`, `/meldingen` en `/organisatie/*` laten nog steeds niets oplichten.
 - De stip voor een wachtende melding blijft alleen op Profiel.

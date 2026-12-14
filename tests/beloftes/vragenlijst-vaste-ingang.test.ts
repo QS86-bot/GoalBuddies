@@ -28,7 +28,7 @@ describe('de vaste ingang naar de vragenlijst op Profiel', () => {
   const profiel = zonderJsxCommentaar(lees('app/(tabs)/profiel.tsx'));
 
   it('staat direct onder de kaart Reeks, zonder voorwaarde', () => {
-    expect(profiel).toMatch(/<\/Card>\s*<VragenlijstIngang\s+profiel=\{p\}\s*\/>/);
+    expect(profiel).toMatch(/profiel\.reeks_uitleg[\s\S]*?<\/Card>\s*<VragenlijstIngang\s+profiel=\{p\}\s*\/>/);
   });
 
   it('is het echte kaartcomponent uit de vragenlijst, en geen kopie in het scherm', () => {

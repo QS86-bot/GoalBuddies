@@ -467,7 +467,7 @@ export const en: Record<Sleutel, string> = {
   'onboarding.naam': 'What is your name?',
   'onboarding.naam_hint': 'This is what your buddies see. A first name is enough.',
   'onboarding.naam_plaatshouder': 'Quinten',
-  'onboarding.geen_avatar': 'No photo? Then we show your initials. You can pick one here, or later under Profile, in Settings.',
+  'onboarding.geen_avatar': 'No photo? Then we show your initials. You can pick one here, or later under Settings in the menu.',
   'onboarding.tijdzone_van_telefoon': 'Time zone: {zone}, from your phone.',
   'onboarding.waarvoor': 'What brings you here?',
   'onboarding.waarvoor_hint': 'Did you come in to help a friend? Then you do not need a goal yourself. You can always make one later.',

@@ -16,7 +16,7 @@ import { MENUGROEPEN } from '../../src/shared/ui/tabbladen';
  * IJKING — met de hand, 14-12-2026:
  *   a  `borderLeftColor: actief ? c.accent : …` -> `c.border` -> rood: 'actieve rand'
  *   b  `minHeight: 44` uit `tab` -> rood: 'tikvlak'
- *   c  `<Menukop>` uit `MenuGroep` halen -> rood: 'kop per groep'
+ *   c  `<Groepskop>` uit `MenuGroep` halen -> rood: 'kop per groep'
  *   d  `textTransform: 'uppercase'` uit `menukop` -> rood: 'groepskop'
  */
 const lees = (pad: string) => zonderCommentaar(readFileSync(join(__dirname, '../..', pad), 'utf8'));
@@ -37,13 +37,13 @@ describe('menustijl', () => {
     expect(taakbalk).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(/);
   });
 
-  it('kop per groep: elke groep rendert een Menukop met haar sleutel', () => {
-    expect(taakbalk).toMatch(/<Menukop>\{t\(groep\.kop\)\}<\/Menukop>/);
+  it('kop per groep: elke groep rendert een Groepskop met haar sleutel', () => {
+    expect(taakbalk).toMatch(/<Groepskop>\{t\(groep\.kop\)\}<\/Groepskop>/);
     expect(new Set(MENUGROEPEN.map((g) => g.kop)).size).toBe(MENUGROEPEN.length);
   });
 
   it('groepskop: 11 punten, hoofdletters, secundaire kleur', () => {
-    expect(tekst).toMatch(/menukop:\s*\{[^}]*fontSize:\s*11[^}]*textTransform:\s*'uppercase'/);
-    expect(tekst).toMatch(/Menukop[\s\S]*?c\.textSecondary/);
+    expect(tekst).toMatch(/groepskop:\s*\{[^}]*fontSize:\s*11[^}]*textTransform:\s*'uppercase'/);
+    expect(tekst).toMatch(/Groepskop[\s\S]*?c\.textSecondary/);
   });
 });
