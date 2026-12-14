@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { t } from '../i18n';
 import { space } from '../theme';
 
 import { Button } from './Button';
 import { Card } from './Card';
-import { keuzeEigenschappen } from './keuze-aria';
 import { magSpraak, microfoonSleutel, voegAan, type Veldvorm } from './spraakveld';
+import { Pictogramknop } from './Pictogramknop';
 import { Body, Caption, Subheading } from './Text';
 import { useSpraak } from './useSpraak';
 import { useSpraakUitlegGezien } from './voorkeuren';
@@ -114,20 +114,15 @@ export function Microfoon({ veld, veldlabel }: Props) {
 
   return (
     <View style={styles.blok}>
-      <Pressable
+      <Pictogramknop
+        glyph={spraak.luistert ? 'stop-circle-outline' : 'microphone'}
         onPress={drukken}
-        accessibilityRole="button"
         accessibilityLabel={`${t(microfoonSleutel(spraak.luistert))}: ${veldlabel}`}
-        accessibilityState={{ busy: spraak.luistert }}
         // ⚠️ Op web een wisselknop (`aria-pressed`) en geen `aria-busy`: dat laatste stelt bij sommige
         //    schermlezers het voorlezen uit, en juist nu wisselt het label. Niet gemeten in een echte
-        //    schermlezer. Native blijft `busy` (QS8-803, besluit orchestrator optie A).
-        {...keuzeEigenschappen(spraak.luistert, Platform.OS === 'web').aria}
-        hitSlop={8}
-        style={styles.knop}
-      >
-        <Caption>{t(microfoonSleutel(spraak.luistert))}</Caption>
-      </Pressable>
+        //    schermlezer. (QS8-803, besluit orchestrator optie A; de knop is sinds QS8-912 een Pictogramknop.)
+        gekozen={spraak.luistert}
+      />
 
       {!spraak.luistert ? null : <Caption>{t('spraak.luistert')}</Caption>}
       {spraak.fout === null ? null : <Caption danger>{t(spraak.fout)}</Caption>}

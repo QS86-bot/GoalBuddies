@@ -388,6 +388,7 @@ function TaakWeergave({
       meta={<Afgerond doneAt={taak.done_at} tz={tz} />}
       acties={
         <Regelvoet
+          titel={taak.body}
           bezig={bezig}
           vorige={vorige}
           volgende={volgende}
@@ -474,6 +475,7 @@ function Hernoemen({
  *    werd `regel15:controle` rood.
  */
 function Regelvoet({
+  titel,
   bezig,
   vorige,
   volgende,
@@ -481,6 +483,7 @@ function Regelvoet({
   onHernoem,
   onWeg,
 }: {
+  readonly titel: string;
   readonly bezig: boolean;
   readonly vorige: Taak | null;
   readonly volgende: Taak | null;
@@ -503,6 +506,7 @@ function Regelvoet({
 
   return (
     <Regelknoppen
+      titel={titel}
       bezig={bezig}
       vorige={vorige}
       volgende={volgende}
@@ -660,6 +664,7 @@ function Groepskeuze({
 
 /** De vier knoppen onder een regel (het vinkje staat in het vak links). Apart, want vier knoppen is geen regel. */
 function Regelknoppen({
+  titel,
   bezig,
   vorige,
   volgende,
@@ -667,6 +672,7 @@ function Regelknoppen({
   onHernoem,
   onWeg,
 }: {
+  readonly titel: string;
   readonly bezig: boolean;
   readonly vorige: Taak | null;
   readonly volgende: Taak | null;
@@ -683,21 +689,21 @@ function Regelknoppen({
       */}
       <Pictogramknop
         glyph="arrow-up"
-        accessibilityLabel={t('lijst.omhoog')}
+        accessibilityLabel={t('lijst.omhoog_label', { titel })}
         disabled={bezig || vorige === null}
         onPress={() => vorige !== null && onVerzet(vorige)}
       />
       <Pictogramknop
         glyph="arrow-down"
-        accessibilityLabel={t('lijst.omlaag')}
+        accessibilityLabel={t('lijst.omlaag_label', { titel })}
         disabled={bezig || volgende === null}
         onPress={() => volgende !== null && onVerzet(volgende)}
       />
-      <Pictogramknop glyph="pencil-outline" accessibilityLabel={t('lijst.hernoemen')} disabled={bezig} onPress={onHernoem} />
+      <Pictogramknop glyph="pencil-outline" accessibilityLabel={t('lijst.hernoemen_label', { titel })} disabled={bezig} onPress={onHernoem} />
       <Pictogramknop
         glyph="trash-can-outline"
         variant="gevaar"
-        accessibilityLabel={t('lijst.verwijderen')}
+        accessibilityLabel={t('lijst.verwijderen_label', { titel })}
         disabled={bezig}
         onPress={onWeg}
       />

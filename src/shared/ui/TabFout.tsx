@@ -6,7 +6,7 @@ import { reportError } from '../../lib/observability';
 import { t } from '../i18n';
 import { space } from '../theme';
 
-import { Button } from './Button';
+import { Pictogramknop } from './Pictogramknop';
 import { Screen } from './Screen';
 import { Body, Subheading } from './Text';
 
@@ -43,9 +43,7 @@ export function TabFout({ error, retry }: ErrorBoundaryProps) {
       <View style={styles.blok} accessibilityRole="alert">
         <Subheading>{t('laden.kop_mislukt')}</Subheading>
         <Body muted>{t('tab.fout_tekst')}</Body>
-        <Button variant="primair" onPress={() => void retry()}>
-          {t('tab.fout_opnieuw')}
-        </Button>
+        <Pictogramknop glyph="refresh" accessibilityLabel={t('tab.fout_opnieuw')} onPress={() => void retry()} />
       </View>
     </Screen>
   );

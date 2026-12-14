@@ -1,10 +1,11 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, StyleSheet, type View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, type View } from 'react-native';
 
 import { knopkleuren, knopmaat, vorm, useTheme } from '../theme';
 
 import { focusRing } from './a11y';
+import { keuzeEigenschappen } from './keuze-aria';
 import { heeftGrofteWijzer, raakminimum } from './raakmaat';
 
 /**
@@ -26,8 +27,45 @@ import { heeftGrofteWijzer, raakminimum } from './raakmaat';
  * Breidt `Pictogram.tsx` niet uit: dat is de meerkleurige catalogus met de toets `betekenis` (domeinregel 7).
  */
 
-/** De glyphs uit MaterialCommunityIcons die een pictogramknop mag dragen. `close` komt erbij met zijn eerste aanroeper. */
-type PictogramknopGlyph = 'arrow-up' | 'arrow-down' | 'pencil-outline' | 'trash-can-outline';
+/**
+ * De glyphs uit MaterialCommunityIcons die een pictogramknop mag dragen (QS8-912: de keuze van Quinten per knop).
+ * Een nieuwe glyph komt erbij met zijn eerste aanroeper en een regel in de inventaris van QS8-896.
+ */
+export const PICTOGRAMKNOP_GLYPHS = [
+  'arrow-up',
+  'arrow-down',
+  'arrow-left',
+  'pencil-outline',
+  'trash-can-outline',
+  'close',
+  'close-circle-outline',
+  'plus',
+  'play',
+  'send',
+  'image-plus',
+  'paperclip',
+  'flag-outline',
+  'microphone',
+  'stop-circle-outline',
+  'bell-outline',
+  'eye-outline',
+  'eye-off-outline',
+  'chevron-left',
+  'chevron-right',
+  'chevron-up',
+  'chevron-down',
+  'refresh',
+  'camera-outline',
+  'share-variant-outline',
+  'magnify',
+  'trophy-outline',
+  'chart-line',
+  'chat-outline',
+  'account-multiple-outline',
+  'cog-outline',
+] as const;
+
+export type PictogramknopGlyph = (typeof PICTOGRAMKNOP_GLYPHS)[number];
 
 interface Props {
   readonly glyph: PictogramknopGlyph;
@@ -36,11 +74,29 @@ interface Props {
   readonly accessibilityLabel: string;
   readonly variant?: 'stil' | 'gevaar';
   readonly disabled?: boolean;
+  /**
+   * De variant met tekst: het symbool staat links van een korte tekst. De tekst is dan ook het label, tenzij de
+   * aanroeper een eigen `accessibilityLabel` geeft die meer zegt (bv. met de titel erbij).
+   */
+  readonly tekst?: string;
+  /** Vult de beschikbare breedte (zoals `Button`). */
+  readonly block?: boolean;
+  /** Een knop met een stand (microfoon, oog): aan of uit. Op web `aria-pressed`, op native `selected`. */
+  readonly gekozen?: boolean;
 }
 
 const GLYPHGROOTTE = 18;
 
-export function Pictogramknop({ glyph, onPress, accessibilityLabel, variant = 'stil', disabled = false }: Props) {
+export function Pictogramknop({
+  glyph,
+  onPress,
+  accessibilityLabel,
+  variant = 'stil',
+  disabled = false,
+  tekst,
+  block = false,
+  gekozen,
+}: Props) {
   const theme = useTheme();
   const [heeftFocus, setFocus] = useState(false);
   const [hover, setHover] = useState(false);
@@ -48,6 +104,7 @@ export function Pictogramknop({ glyph, onPress, accessibilityLabel, variant = 's
   const kleur = knopkleuren(theme.colors, variant);
   const minimum = raakminimum(Platform.OS, heeftGrofteWijzer());
   const actief = !disabled && hover;
+  const keuzeAria = gekozen === undefined ? undefined : keuzeEigenschappen(gekozen, Platform.OS === 'web');
 
   useEffect(() => {
     if (Platform.OS !== 'web') return;
@@ -65,7 +122,8 @@ export function Pictogramknop({ glyph, onPress, accessibilityLabel, variant = 's
       onHoverOut={() => setHover(false)}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ disabled }}
+      accessibilityState={{ disabled, ...keuzeAria?.state }}
+      {...keuzeAria?.aria}
       style={({ pressed }) => [
         styles.knop,
         {
@@ -73,6 +131,8 @@ export function Pictogramknop({ glyph, onPress, accessibilityLabel, variant = 's
           borderWidth: knopmaat.norm.borderWidth,
           minHeight: minimum ?? GLYPHGROOTTE + 12,
           minWidth: minimum ?? GLYPHGROOTTE + 12,
+          ...(tekst === undefined ? {} : { paddingHorizontal: knopmaat.norm.paddingHorizontal, gap: 8, flexDirection: 'row' as const }),
+          ...(block ? { alignSelf: 'stretch' as const } : {}),
           backgroundColor: actief ? kleur.achtergrondActief : kleur.achtergrond,
           borderColor: actief || pressed ? kleur.randActief : kleur.rand,
           opacity: disabled ? 0.55 : pressed ? 0.82 : 1,
@@ -87,6 +147,11 @@ export function Pictogramknop({ glyph, onPress, accessibilityLabel, variant = 's
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       />
+      {tekst === undefined ? null : (
+        <Text style={{ color: kleur.tekst, fontSize: knopmaat.norm.fontSize, lineHeight: knopmaat.norm.lineHeight, letterSpacing: knopmaat.norm.letterSpacing }}>
+          {tekst}
+        </Text>
+      )}
     </Pressable>
   );
 }

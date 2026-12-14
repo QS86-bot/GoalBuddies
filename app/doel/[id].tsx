@@ -130,6 +130,7 @@ import {
   Bevestiging,
   Body,
   Button,
+  Pictogramknop,
   Caption,
   CategorieMerk,
   Card,
@@ -295,7 +296,22 @@ export default function DoelDetail() {
         {(d) => (
           <View style={styles.blokken}>
             <Card hoofd>
-              <Subheading>{d.title}</Subheading>
+              {/*
+                ⚠️ **Twee potloden op dit scherm, onderscheiden door hun plek (QS8-912).** Dit is het potlood van het
+                   hele doel: het staat in de kop van de kaart, naast de titel. Het potlood van een mijlpaal staat in
+                   de rij van die mijlpaal, verderop. Elk heeft een eigen label ("Doel bewerken" tegenover
+                   "Mijlpaal {titel} bewerken").
+              */}
+              <View style={styles.titelrij}>
+                <View style={styles.titelkolom}>
+                  <Subheading>{d.title}</Subheading>
+                </View>
+                <Pictogramknop
+                  glyph="pencil-outline"
+                  accessibilityLabel={t('doelbewerken.knop')}
+                  onPress={() => router.push(`/doel/bewerk/${d.id}`)}
+                />
+              </View>
               {/*
                 ⚠️ Het gebied krijgt zijn eigen merk (QS8-255) en staat daarom
                    niet meer in dezelfde zin als de streefdatum: één zin met een
@@ -333,9 +349,6 @@ export default function DoelDetail() {
                    een doeltitel was permanent. De streefdatum zit er bewust niet
                    in — die verschuif je hieronder via `DeadlineVerzetten` (A7).
               */}
-              <Button variant="stil" onPress={() => router.push(`/doel/bewerk/${d.id}`)}>
-                {t('doelbewerken.knop')}
-              </Button>
             </Card>
 
             {/* Aangekomen via het weekpasaanbod (QS8-849): het formulier eerst, zodat je niet hoeft te zoeken. */}
@@ -2015,9 +2028,12 @@ function Spoor({ commitmentId }: { readonly commitmentId: string }) {
 
   if (!open) {
     return (
-      <Button variant="stil" onPress={() => setOpen(true)}>
-        {t('commitmentspoor.toon')}
-      </Button>
+      <Pictogramknop
+        glyph="chevron-down"
+        tekst={t('commitmentspoor.toon')}
+        accessibilityLabel={t('commitmentspoor.toon')}
+        onPress={() => setOpen(true)}
+      />
     );
   }
 
@@ -2052,9 +2068,12 @@ function Spoor({ commitmentId }: { readonly commitmentId: string }) {
         )}
       </AsyncView>
 
-      <Button variant="stil" onPress={() => setOpen(false)}>
-        {t('commitmentspoor.verberg')}
-      </Button>
+      <Pictogramknop
+        glyph="chevron-up"
+        tekst={t('commitmentspoor.verberg')}
+        accessibilityLabel={t('commitmentspoor.verberg')}
+        onPress={() => setOpen(false)}
+      />
     </View>
   );
 }
@@ -2258,23 +2277,19 @@ function Mijlpalen({
                 )}
 
                 {i === 0 ? null : (
-                  <Button
-                    variant="stil"
+                  <Pictogramknop
+                    glyph="arrow-up"
                     accessibilityLabel={t('mijlpalenblok.omhoog_label', { titel: m.title })}
                     onPress={() => void schuif(m.id, 'omhoog')}
-                  >
-                    {t('mijlpalenblok.omhoog')}
-                  </Button>
+                  />
                 )}
 
                 {i === mijlpalen.length - 1 ? null : (
-                  <Button
-                    variant="stil"
+                  <Pictogramknop
+                    glyph="arrow-down"
                     accessibilityLabel={t('mijlpalenblok.omlaag_label', { titel: m.title })}
                     onPress={() => void schuif(m.id, 'omlaag')}
-                  >
-                    {t('mijlpalenblok.omlaag')}
-                  </Button>
+                  />
                 )}
 
                 {/*
@@ -2284,24 +2299,21 @@ function Mijlpalen({
                      als `wijzigDoel()` en als QS8-113: elk schakeltje af, de keten
                      nergens verbonden, en geen enkele test die dat kón zien.
                 */}
-                <Button
-                  variant="stil"
+                <Pictogramknop
+                  glyph="pencil-outline"
                   accessibilityLabel={t('mijlpalenblok.bewerken_label', { titel: m.title })}
                   onPress={() => {
                     setFout(null);
                     setBewerkt(bewerkt?.id === m.id ? null : m);
                   }}
-                >
-                  {t('mijlpalenblok.bewerken')}
-                </Button>
+                />
 
-                <Button
-                  variant="stil"
+                <Pictogramknop
+                  glyph="trash-can-outline"
+                  variant="gevaar"
                   accessibilityLabel={t('mijlpalenblok.verwijderen_label', { titel: m.title })}
                   onPress={() => void weg(m.id)}
-                >
-                  {t('mijlpalenblok.verwijderen')}
-                </Button>
+                />
                 </View>
               }
             >
@@ -2403,7 +2415,12 @@ function Mijlpalen({
           </View>
         </View>
       ) : (
-        <Button onPress={() => setOpen(true)}>{t('mijlpalenblok.toevoegen_knop')}</Button>
+        <Pictogramknop
+          glyph="plus"
+          tekst={t('mijlpalenblok.toevoegen_knop')}
+          accessibilityLabel={t('mijlpalenblok.toevoegen_knop')}
+          onPress={() => setOpen(true)}
+        />
       )}
     </Card>
   );
@@ -2861,9 +2878,13 @@ function WeekdoelToevoegen({
 
   if (!open) {
     return (
-      <Button variant="primair" block onPress={() => setOpen(true)}>
-        {t('weekdoelform.knop')}
-      </Button>
+      <Pictogramknop
+        glyph="plus"
+        block
+        tekst={t('weekdoelform.knop')}
+        accessibilityLabel={t('weekdoelform.knop')}
+        onPress={() => setOpen(true)}
+      />
     );
   }
 
@@ -3500,6 +3521,8 @@ function Weggooien({ doel, onWeg }: { readonly doel: DoelMetVoortgang; readonly 
 }
 
 const styles = StyleSheet.create({
+  titelrij: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: space.blokGap },
+  titelkolom: { flex: 1 },
   kopregel: { flexDirection: 'row', alignItems: 'center', gap: space.blokGap - 3, flexWrap: 'wrap' },
   blokken: { gap: space.blokGap + 3 },
   mijlpalen: { gap: space.blokGap - 2 },
