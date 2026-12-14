@@ -46,6 +46,7 @@ const INSTELLINGEN = [
   'BuddyBijdrage',
   'Blokkades',
   'Uiterlijkscherm',
+  'InstallerenPaneel',
 ];
 
 describe('Instellingen: lijst met paneel', () => {
