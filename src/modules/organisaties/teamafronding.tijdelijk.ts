@@ -7,13 +7,13 @@ import { supabase } from '../../lib/supabase';
 /**
  * De typebrug van de afrondstand van een teamdoel — QS8-878.
  *
- * ⚠️ **Tijdelijk.** Migratie 0359 (QS8-878) en 0360 (QS8-884) staan nog niet op productie, dus de functies
- *    `teamdoel_afrondstand` en `trek_teamdoel_afronding_in` staan nog niet in de gegenereerde typen
+ * ⚠️ **Tijdelijk.** Migratie 0359 (QS8-878), 0360 (QS8-884) en 0365 (QS8-883) staan nog niet op productie, dus de
+ *    functies `teamdoel_afrondstand`, `trek_teamdoel_afronding_in` en `teamdoelen_wachtend` staan nog niet in de gegenereerde typen
  *    (`src/lib/database.types.ts`). Dat bestand werk je niet met de hand bij
  *    (CLAUDE.md, QS8-569); de brug staat hier, en `tests/beloftes/typebrug-register.ts` wordt rood zodra de typen de
  *    naam wél kennen.
  *
- * ⚠️ **Vervolgstap na de uitrol van 0359 en 0360:** `npm run types:db`, dan dit bestand weg en `afrondDb()` vervangen door
+ * ⚠️ **Vervolgstap na de uitrol van 0359, 0360 en 0365:** `npm run types:db`, dan dit bestand weg en `afrondDb()` vervangen door
  *    `supabase()` in `teamafronding.ts`, de ingang uit `BRUGGEN`, en de rij voor dit bestand uit `ZONDER_TOETS` in
  *    `tests/beloftes/typecorrecties.test.ts`.
  *
@@ -43,13 +43,17 @@ export type AfrondDatabase = Omit<Gecorrigeerd, 'public'> & {
         readonly Args: { p_team_goal_id: string };
         readonly Returns: Json;
       };
+      readonly teamdoelen_wachtend: {
+        readonly Args: { p_team_goal_ids: string[] };
+        readonly Returns: readonly string[];
+      };
     };
   };
 };
 
 export type AfrondDb = SupabaseClient<AfrondDatabase>;
 
-/** Dezelfde client als `supabase()`, met de leesfunctie van 0359 en de intrekking van 0360 erbij. */
+/** Dezelfde client als `supabase()`, met de functies van 0359, 0360 en 0365 erbij. */
 export function afrondDb(): AfrondDb {
   return supabase() as unknown as AfrondDb;
 }
