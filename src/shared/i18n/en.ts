@@ -1378,7 +1378,6 @@ export const en: Record<Sleutel, string> = {
     'what you do not share.',
   'lijst.van_totaal': '{aantal} of {totaal}',
   'lijst.meer_laden': 'Load more',
-  'regel.vinkje_label': '{titel}',
   'lijst.omhoog': 'Move up',
   'lijst.omlaag': 'Move down',
   'lijst.verwijderen': 'Delete',

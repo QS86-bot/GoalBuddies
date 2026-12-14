@@ -1858,7 +1858,6 @@ export const nl = {
     'je groep.',
   'lijst.van_totaal': '{aantal} van {totaal}',
   'lijst.meer_laden': 'Meer laden',
-  'regel.vinkje_label': '{titel}',
   'lijst.omhoog': 'Naar boven',
   'lijst.omlaag': 'Naar beneden',
   'lijst.verwijderen': 'Verwijderen',

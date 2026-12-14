@@ -2,10 +2,9 @@ import { Children, isValidElement } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path, Polyline } from 'react-native-svg';
 
-import { t } from '../i18n';
 import { regel, RAAKMAAT_GROF, useTheme } from '../theme';
 
-import { heeftGrofteWijzer, vakBreedte } from './raakmaat';
+import { heeftGrofteWijzer, raakminimum, vakBreedte } from './raakmaat';
 import { spatieActiveert, standEigenschappen } from './keuze-aria';
 import { Body, Caption } from './Text';
 
@@ -92,7 +91,8 @@ export function Regel({ markering, titel, omschrijving, meta, acties, children, 
     </View>
   );
 
-  if (onPress === undefined) return rij;
+  // Een checkbox in een link is een geneste interactieve rol: bij een vinkje is de regel zelf niet tikbaar.
+  if (onPress === undefined || markering.soort === 'vinkje') return rij;
   return (
     <Pressable accessibilityRole="link" accessibilityLabel={titel} onPress={onPress}>
       {rij}
@@ -132,15 +132,20 @@ function Vinkje({ markering, titel }: { readonly markering: Extract<Markering, {
   const uit = markering.bezig === true || markering.uitgeschakeld === true;
   const kleur = markering.aan ? theme.roles.progress : theme.colors.textSecondary;
   const maat = regel.vak;
-  // Het raakvlak is 32 en groeit buiten het vak, zodat de x van de tekst niet verspringt.
-  const slop = Math.max(0, (RAAKMAAT_GROF - maat) / 2);
+  // ⚠️ Het raakvlak is de Pressable zelf en niet `hitSlop`: react-native-web kent `hitSlop` niet (gemeten in 0.21.2,
+  //    het staat niet in `_excluded` van Pressable), en op web draait de app. Op aanraak is hij 32 hoog en groeit hij met
+  //    een negatieve marge buiten het vak, zodat de x en de hoogte van de regel niet verspringen.
+  const grof = raakminimum(Platform.OS, heeftGrofteWijzer()) !== undefined;
+  const raak = grof
+    ? { minHeight: RAAKMAAT_GROF, marginVertical: -(RAAKMAAT_GROF - maat) / 2, justifyContent: 'center' as const }
+    : null;
 
   return (
     <Pressable
       accessibilityRole="checkbox"
-      accessibilityLabel={t('regel.vinkje_label', { titel })}
+      accessibilityLabel={titel}
       accessibilityState={{ checked: markering.aan, busy: markering.bezig === true, disabled: uit }}
-      hitSlop={slop}
+      style={[{ width: vakBreedte('vinkje', Platform.OS, grof), alignItems: 'center' }, raak]}
       disabled={uit}
       onPress={markering.onWissel}
       {...standEigenschappen({ checked: markering.aan, busy: markering.bezig === true }, Platform.OS === 'web').aria}

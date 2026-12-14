@@ -77,7 +77,8 @@ describe('De Lijst', () => {
 
     const vinkjes = [...document.querySelectorAll('[role="checkbox"]')];
     expect(vinkjes.map((v) => v.getAttribute('aria-checked'))).toEqual(['false', 'false', 'true']);
-    expect(scherm.knoppen()).not.toContain('Afvinken');
+    // Het afvinken is het vinkje en niet meer een knop in de rij eronder: er is geen knop die een taak afvinkt.
+    expect(scherm.knoppen().filter((k) => /vink/i.test(k))).toEqual([]);
   });
 
   it('zet het vinkje links van de tekst, niet erin', async () => {
