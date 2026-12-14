@@ -2,17 +2,16 @@
 
 QS8-912, besluit van Quinten van 14-12-2026 op de klikpagina (zie QS8-896). Dit document legt vast wat bij de uitvoering is afgewogen. De keuze per knop zelf staat in het issue.
 
-## 1. Delen op de To-do (`lijst.deel_knop`) is alleen een symbool
+## 1. Delen op de To-do (`lijst.deel_knop`) is symbool met tekst
 
-Delen maakt een taak zichtbaar voor een groep (domeinregel 7). De opdracht was: het symbool mag alleen, mits de stap na de tik in tekst zegt wat er gedeeld wordt en met welke groep.
+Delen maakt een taak zichtbaar voor een groep (domeinregel 7). Quinten koos eerst alleen een symbool, mits de stap na de tik in tekst zegt wat er gedeeld wordt en met welke groep. Bij de beoordeling van deel 3 kwam daar een tweede besluit bij: **symbool plus de tekst "Delen met {groep}"**, zodat de groepsnaam vóór de tik zichtbaar is (`lijst.deel_met_label`, nl en en).
 
-**Gemeten in de code, niet aangenomen:**
+**Gemeten in de code:**
 
-- Bij **één groep** deelt de tik meteen. Er stond vóór deze wijziging ook geen bevestiging; er is er geen bij gekomen. De stap na de tik is de regel "Gedeeld met {groep}" (`lijst.deel_aan`) met "Niet meer delen" ernaast. Dat noemt de groep in tekst. Wat gedeeld wordt is de taak waar de knop onder staat.
-- Bij **meer groepen** opent de tik `Groepskeuze`, met de uitleg "Wat je deelt, ziet alleen de groep die je kiest" (`lijst.deel_uitleg`) en een keuzelijst. De doorzetknop daarin is ook alleen een symbool, en zijn label noemt de gekozen groep.
-- Toegevoegd, en geen bevestiging: het label (en op web de tooltip) noemt bij één groep de groep al vóór de tik (`lijst.deel_met_label`, "Delen met {groep}").
+- Bij **één groep** deelt de tik meteen. Er stond vóór deze wijziging ook geen bevestiging; er is er geen bij gekomen. De knop noemt nu de groep in zijn tekst, en de stap erna is de regel "Gedeeld met {groep}" (`lijst.deel_aan`) met "Niet meer delen" ernaast. Wat gedeeld wordt is de taak waar de knop onder staat.
+- Bij **meer groepen** opent de tik `Groepskeuze`, met de uitleg "Wat je deelt, ziet alleen de groep die je kiest" (`lijst.deel_uitleg`) en een keuzelijst. Zolang er niets gekozen is, zegt de knop "Delen"; daarna "Delen met {groep}" met de gekozen groep.
 
-**Niet gedaan, en dat is een aanname:** er is geen extra bevestigingsstap voor de één-groep-route bij gekomen. Dat is gedrag dat de opdracht niet vroeg en dat onder grens 1 van de beslisbevoegdheid (wat een gebruiker beloofd wordt) zou kunnen vallen; de huidige route is terug te draaien met één tik. Wil Quinten daar toch een bevestiging, dan is dat een eigen issue.
+**Niet gedaan, en dat is een aanname:** er is geen extra bevestigingsstap voor de één-groep-route bij gekomen. Dat is gedrag dat niet gevraagd is en dat onder grens 1 van de beslisbevoegdheid zou kunnen vallen; de route is terug te draaien met één tik.
 
 ## 2. Een mijlpaal verwijderen vraagt nu om bevestiging
 
@@ -32,11 +31,12 @@ De uitnodigingslink is een symbool. De terugmelding "Gekopieerd" of "Delen lukte
 
 ## 5. Open punten uit de lichte reviews
 
-**Voor Quinten (een keuze, geen bug):**
+**Besloten door Quinten op 14-12-2026 (via Orchestrator B):**
 
-- **Delen bij één groep deelt met één tik op een symbool.** Een ziende gebruiker ziet vóór de tik alleen "Niet gedeeld" en het symbool; de groepsnaam staat alleen in het label en op web in de tooltip. Hetzelfde symbool betekent in de Deelknop "stuur naar een andere app". Terug te draaien met één tik, geen bericht of melding aan de groep, en de oude tekstknop deelde bij één groep ook meteen. De goedkope oplossing is `tekst={t('lijst.deel_met_label', { groep })}` naast het symbool. Niet gedaan: Quinten koos voor alleen een symbool.
-- **De uitleg bij een mijlpaal verwijderen zegt dat een gehaalde mijlpaal "niet meer meetelt in je voortgang".** Dat is het bestaande gedrag, maar het botst met domeinregel 10 (voortgang loopt alleen omhoog). Mag een gehaalde mijlpaal verwijderd worden, of alleen laten vallen?
-- **Profielfoto verwijderen is `close`** (zo gekozen in het issue), terwijl `close` elders "uit dit plan halen" betekent en de prullenbak "echt weg". Er is geen bevestiging, en die was er ook niet.
+- **Delen:** symbool plus "Delen met {groep}" (zie §1).
+- **Profielfoto verwijderen:** de prullenbak in de gevaarvariant, niet het kruisje. De foto is echt weg; `close` blijft voor "uit dit plan of voorbeeld halen". Er is geen bevestiging bijgekomen.
+- **Een gehaalde mijlpaal verwijderen:** wordt niet verwijderbaar. Dat vraagt een databasegrendel, dus een migratie, en hoort in een eigen issue. In deze PR blijft de bevestigingstekst zoals ze is; ze zegt dat een gehaalde mijlpaal "niet meer meetelt in je voortgang", wat tot dat issue klopt maar botst met domeinregel 10.
+- **Verstuurknop onder foto en document** is goed zo, en een eigen chatbericht weghalen vraagt nu om bevestiging.
 
 **Niet aangetoond:** of een schermlezer de terugmelding van de Deelknop voorleest. Hij staat nu in een live region (`accessibilityLiveRegion="polite"`) zodat de zichtbare tekst die verschijnt wel opgepikt wordt; niet gemeten in VoiceOver of TalkBack.
 

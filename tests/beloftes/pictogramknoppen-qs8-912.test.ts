@@ -90,7 +90,7 @@ export const RIJEN: readonly Rij[] = [
   { gebied: 'Profiel', bestand: 'app/(tabs)/profiel.tsx', bevat: "t('meldingen.ingang_knop')", glyph: 'bell-outline' },
   { gebied: 'Profiel', bestand: 'app/(tabs)/profiel.tsx', bevat: "t('meldingen.ingang_opnieuw')", glyph: 'refresh' },
   { gebied: 'Profiel', bestand: 'src/shared/ui/AvatarKeuze.tsx', bevat: "t('avatar.kiezen')", glyph: 'camera-outline' },
-  { gebied: 'Profiel', bestand: 'src/shared/ui/AvatarKeuze.tsx', bevat: "t('avatar.verwijderen')", glyph: 'close' },
+  { gebied: 'Profiel', bestand: 'src/shared/ui/AvatarKeuze.tsx', bevat: "t('avatar.verwijderen')", glyph: 'trash-can-outline' },
   { gebied: 'Profiel', bestand: 'src/shared/ui/Deelknop.tsx', bevat: 'terugmelding ?? label', glyph: 'share-variant-outline' },
   { gebied: 'Prestaties', bestand: 'src/schermen/prestaties/DeelMetGroep.tsx', bevat: "t('prestaties.deel_sluiten')", glyph: 'close' },
   { gebied: 'Rest', bestand: 'app/doel/coach/[id].tsx', bevat: "t('coach.opnieuw')", glyph: 'refresh' },
@@ -165,10 +165,19 @@ describe('De uitlijning van de veldknoppen (QS8-912)', () => {
 });
 
 describe('Delen en bewijs (QS8-912)', () => {
-  it('Delen op de To-do is alleen een symbool: geen zichtbare tekst naast het symbool', () => {
-    for (const b of blokken(lees('app/(tabs)/lijst.tsx')).filter((x) => x.includes('share-variant-outline'))) {
-      expect(b, b).not.toContain('tekst=');
-    }
+  it('Delen op de To-do is symbool met tekst, en bij één groep staat de groepsnaam vóór de tik in de tekst', () => {
+    const delen = blokken(lees('app/(tabs)/lijst.tsx')).filter((x) => x.includes('share-variant-outline'));
+    expect(delen).toHaveLength(2);
+    for (const b of delen) expect(b, b).toContain("tekst={");
+    expect(delen[0]).toContain("t('lijst.deel_met_label', { groep: enige.name })");
+    expect(delen[1]).toContain("t('lijst.deel_met_label', { groep: gekozen.name })");
+  });
+
+  it('een profielfoto verwijderen is echt weg: de prullenbak in de gevaarvariant, en nooit close', () => {
+    const b = blokken(lees('src/shared/ui/AvatarKeuze.tsx')).find((x) => x.includes('avatar.verwijderen'))!;
+    expect(b).toContain('glyph="trash-can-outline"');
+    expect(b).toContain('variant="gevaar"');
+    expect(b).not.toContain('"close"');
   });
 
   it('de stap na de tik noemt met welke groep: het label bij één groep, "Gedeeld met" erna, de uitleg bij meer', () => {

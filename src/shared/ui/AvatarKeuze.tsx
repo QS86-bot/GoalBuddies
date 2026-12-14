@@ -60,7 +60,13 @@ export function AvatarKeuze({
           onPress={onKies}
         />
         {heeftFoto ? (
-          <Pictogramknop glyph="close" disabled={bezig} accessibilityLabel={t('avatar.verwijderen')} onPress={onWeghalen} />
+          <Pictogramknop
+            glyph="trash-can-outline"
+            variant="gevaar"
+            disabled={bezig}
+            accessibilityLabel={t('avatar.verwijderen')}
+            onPress={onWeghalen}
+          />
         ) : null}
       </View>
 

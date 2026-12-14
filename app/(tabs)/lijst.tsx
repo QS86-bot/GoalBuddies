@@ -609,14 +609,14 @@ function Deelblok({
       <View style={styles.knoppen}>
         <Caption>{t('lijst.deel_uit')}</Caption>
         {/*
-          ⚠️ **Alleen een symbool, en dat mag alleen omdat de stap erna in woorden zegt wat er gebeurd is** (QS8-912,
-             domeinregel 7). Bij één groep deelt deze tik meteen — zoals vóór het symbool, er is geen bevestiging
-             bijgekomen — en dan staat er "Gedeeld met {groep}" met een knop om het terug te draaien. Bij meerdere
-             groepen opent de tik `Groepskeuze`, met de uitleg wat de groep ziet. Het label noemt bij één groep
-             de groep al vóór de tik.
+          ⚠️ **Symbool met tekst, en bij één groep noemt de tekst de groep vóór de tik** (QS8-912, besluit van Quinten,
+             domeinregel 7). Bij één groep deelt deze tik meteen — er is geen bevestiging bijgekomen — en dan staat
+             er "Gedeeld met {groep}" met een knop om het terug te draaien. Bij meerdere groepen opent de tik
+             `Groepskeuze`, met de uitleg wat de groep ziet.
         */}
         <Pictogramknop
           glyph="share-variant-outline"
+          tekst={enige === undefined ? t('lijst.deel_knop') : t('lijst.deel_met_label', { groep: enige.name })}
           disabled={bezig}
           accessibilityLabel={enige === undefined ? t('lijst.deel_knop') : t('lijst.deel_met_label', { groep: enige.name })}
           onPress={() => (enige !== undefined ? onDeel(enige.id) : setKiest(true))}
@@ -656,6 +656,7 @@ function Groepskeuze({
       />
       <Pictogramknop
         glyph="share-variant-outline"
+        tekst={gekozen === undefined ? t('lijst.deel_knop') : t('lijst.deel_met_label', { groep: gekozen.name })}
         laden={bezig}
         disabled={gekozen === undefined}
         accessibilityLabel={gekozen === undefined ? t('lijst.deel_knop') : t('lijst.deel_met_label', { groep: gekozen.name })}
