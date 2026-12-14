@@ -1,4 +1,4 @@
-import { RAAKMAAT_GROF } from '../theme/tokens';
+import { inspringing, RAAKMAAT_GROF, regel } from '../theme/tokens';
 
 /**
  * De kleinste maat van een knop of veld (QS8-897).
@@ -20,4 +20,15 @@ export function heeftGrofteWijzer(): boolean {
   const venster = (globalThis as { matchMedia?: (q: string) => { matches: boolean } }).matchMedia;
   if (typeof venster !== 'function') return false;
   return venster('(pointer: coarse)').matches;
+}
+
+/** Hoever een sectiekop inspringt (QS8-898): 36 op een aanraakscherm (native altijd), anders 19. */
+export function sectieInspringing(platform: string, grofteWijzer: boolean): number {
+  return raakminimum(platform, grofteWijzer) === undefined ? inspringing.fijn : inspringing.grof;
+}
+
+/** De breedte van het vak links van een lijstregel (QS8-898): het vinkvak groeit op aanraking, de stip niet. */
+export function vakBreedte(soort: 'vinkje' | 'stip' | 'leeg', platform: string, grofteWijzer: boolean): number {
+  if (soort !== 'vinkje') return regel.vak;
+  return raakminimum(platform, grofteWijzer) === undefined ? regel.vak : regel.vakGrof;
 }

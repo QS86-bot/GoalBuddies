@@ -1858,8 +1858,6 @@ export const nl = {
     'je groep.',
   'lijst.van_totaal': '{aantal} van {totaal}',
   'lijst.meer_laden': 'Meer laden',
-  'lijst.afvinken': 'Afvinken',
-  'lijst.ontvinken': 'Weer openzetten',
   'lijst.omhoog': 'Naar boven',
   'lijst.omlaag': 'Naar beneden',
   'lijst.verwijderen': 'Verwijderen',

@@ -1,6 +1,6 @@
 import { StyleSheet, View, type ViewProps } from 'react-native';
 
-import { space, useTheme, vorm } from '../theme';
+import { RAND_HOOFDPANEEL, space, useTheme, vorm } from '../theme';
 
 /**
  * Het vlak waar inhoud op staat. De ondergrond van vrijwel elk scherm.
@@ -9,9 +9,10 @@ import { space, useTheme, vorm } from '../theme';
  * hoek van 4 en 11 ruimte tussen de blokken. Een kaart in een kaart (`nested`) is een kaart in de zin van de
  * tracker: dieper vlak, hoek 3, padding 9/12.
  *
- * ⚠️ De accentlijn van 2 bovenlangs het belangrijkste paneel (`.panel.breed`, `:7356`) zit er nog niet in: geen
- *    scherm heeft vandaag één paneel waar het om draait, en welk dat wordt is een keuze per scherm. Zie het
- *    beslisdocument `docs/decisions/2026-12-14-de-vormtaal-van-de-status-tracker.md`.
+ * **Het hoofdpaneel (QS8-898, `.panel.breed`, `index.css:7356-7358`):** `hoofd` zet een lijn van 2 in de accentkleur
+ * bovenlangs. ⚠️ **Ten hoogste één per scherm**, het paneel waar het scherm om draait; `tests/beloftes/geen-eigen-inspringing.test.ts`
+ * toetst dat per bestand in `app/`. De kleur is `accent` en geen eigen waarde: een lijn is geen tekst, dus
+ * het contrast van 4,5 geldt niet (het niet-tekstcontrast van 3 wel, en dat haalt `accent` op het paneel).
  */
 
 interface Props extends ViewProps {
@@ -20,9 +21,11 @@ interface Props extends ViewProps {
   readonly nested?: boolean;
   /** Zonder schaduw en rand: voor een kaart die in een lijst staat. */
   readonly flat?: boolean;
+  /** Het hoofdpaneel van het scherm: een lijn van 2 in de accentkleur bovenlangs. Ten hoogste één per scherm. */
+  readonly hoofd?: boolean;
 }
 
-export function Card({ children, nested = false, flat = false, style, ...rest }: Props) {
+export function Card({ children, nested = false, flat = false, hoofd = false, style, ...rest }: Props) {
   const theme = useTheme();
   const c = theme.colors;
 
@@ -36,6 +39,7 @@ export function Card({ children, nested = false, flat = false, style, ...rest }:
           borderColor: c.border,
         },
         flat ? styles.flat : theme.shadow,
+        hoofd && !nested ? { borderTopWidth: RAND_HOOFDPANEEL, borderTopColor: c.accent } : null,
         style,
       ]}
       {...rest}
