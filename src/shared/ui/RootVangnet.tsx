@@ -98,6 +98,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: radius.base,
     justifyContent: 'center',
+    // Zonder minimum (een muis) houdt alleen deze padding de knop op hoogte (review QS8-909).
+    paddingVertical: space.blokGap,
     paddingHorizontal: space.shell,
   },
   knopTekst: { fontSize: 15, fontWeight: '600' },

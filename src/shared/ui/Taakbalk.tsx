@@ -330,6 +330,8 @@ const styles = StyleSheet.create({
     // De hoogte komt uit `raakminimum()` bij het aanroepen (QS8-909), niet uit een eigen getal.
     borderRadius: vormTokens.knop,
     justifyContent: 'center',
+    // Zonder minimum (een muis) houdt alleen deze padding de knop op hoogte (review QS8-909).
+    paddingVertical: afstand.s,
     paddingHorizontal: afstand.l,
   },
   // QS8-899: een tab van de zijbalk van de Status Tracker. Padding 12 links en 14 rechts (7 boven en onder is daar

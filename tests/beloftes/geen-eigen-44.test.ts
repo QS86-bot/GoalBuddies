@@ -12,9 +12,10 @@ import { zonderCommentaar } from '../../scripts/zonder-commentaar.mjs';
  * een muis, `src/shared/ui/raakmaat.ts`) en dat vervangt de 44 van QS8-705. Een nieuwe `minHeight: 44` of
  * `width: 44` zou die keuze stil terugdraaien.
  *
- * ⚠️ **Wat dit vangt:** een stijlwaarde `minHeight|minWidth|width|height: 44` en een `hitSlop` met die maat, in
- *    code (commentaar telt niet mee). **Wat niet:** een 44 die via een constante binnenkomt, en de `size={44}` van
- *    een Avatar of Pictogram (een tekenmaat, geen tikvlak).
+ * ⚠️ **Wat dit vangt:** alleen de letterlijke stijlwaarde `minHeight|minWidth|width|height: 44`, in code (commentaar
+ *    telt niet mee). **Wat niet:** een andere eigen maat (40, 48), een `hitSlop`, een 44 die via een constante
+ *    binnenkomt, en de `size={44}` van een Avatar of Pictogram. Het bewaakt dus de terugkeer naar 44, niet de regel
+ *    "raakminimum() of niets" (review QS8-909, aandachtspunt; vervolg).
  *
  * ⚠️ **Eén benoemde uitzondering:** `AANRAAK_MIN` in `afvinkcirkel-vorm.ts`, het raakdoel van de afvinkcirkel. Dat
  *    is een constante met een eigen test en valt onder de regelcomponent van QS8-898; het is hier met opzet niet
