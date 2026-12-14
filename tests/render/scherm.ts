@@ -193,13 +193,16 @@ export async function renderScherm(scherm: ComponentType): Promise<GerenderdSche
 
   const uit = (e: HTMLElement) =>
     e.getAttribute('aria-disabled') === 'true' || (e as HTMLButtonElement).disabled === true;
+  // Een symboolknop heeft geen tekst maar een label (QS8-912): beide tellen als de naam van de knop.
+  const heet = (naam: string) => (e: HTMLElement) =>
+    e.textContent === naam || (e.textContent === '' && e.getAttribute('aria-label') === naam);
   const knopEls = () => [...houder.querySelectorAll<HTMLElement>('[role="button"]')];
 
   return {
     tekst: () => houder.textContent ?? '',
     knoppen: () => knopEls().map((e) => e.textContent ?? ''),
     klik: async (tekst) => {
-      const knop = knopEls().find((e) => e.textContent === tekst);
+      const knop = knopEls().find(heet(tekst));
       if (!knop) {
         throw new Error(
           `Geen knop met de tekst "${tekst}". Wel aanwezig: ${JSON.stringify(
@@ -215,7 +218,7 @@ export async function renderScherm(scherm: ComponentType): Promise<GerenderdSche
       await act(async () => knop.click());
     },
     isUitgeschakeld: (tekst) => {
-      const knop = knopEls().find((e) => e.textContent === tekst);
+      const knop = knopEls().find(heet(tekst));
       if (!knop) throw new Error(`Geen knop met de tekst "${tekst}".`);
       return uit(knop);
     },

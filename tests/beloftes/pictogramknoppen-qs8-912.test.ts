@@ -1,0 +1,162 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+
+import { zonderCommentaar } from '../../scripts/zonder-commentaar.mjs';
+import { en } from '../../src/shared/i18n/en';
+import { nl } from '../../src/shared/i18n/nl';
+
+/**
+ * De belofte van QS8-912: **de knoppen die Quinten op 14-12 als symbool koos, zijn een `Pictogramknop` en niets
+ * anders.** Geen scherm bouwt een eigen icoonknop; elk label komt uit de catalogus in nl én en; er staat geen emoji.
+ *
+ * Dit toetst de naad (waar het scherm de gedeelde knop aanroept) en de catalogus. Het gedrag van de knop zelf
+ * staat in `tests/render/pictogramknop-qs8-912.test.ts`. Een gebied dat erbij komt, krijgt hier een rij.
+ *
+ * ⚠️ `close` en `trash-can-outline` blijven gescheiden: weghalen uit een plan of voorbeeld tegenover echt wissen.
+ *    Een rij die `close` noemt voor een verwijderknop is een fout, geen keuze.
+ *
+ * IJKING — met de hand, 14-12-2026 (welke test omviel staat per regel):
+ *   A  in `Weekplanblok.tsx` één `<Pictogramknop … />` terug naar `<Button>` → 'Weekplan' rood
+ *   B  `weekplan.verwijder_label` uit `en.ts` halen → 'elk label bestaat in nl en en' rood
+ *   C  `glyph="close"` bij het weekplan-verwijderen naar `trash-can-outline` → 'Weekplan' rood
+ */
+
+interface Rij {
+  readonly gebied: string;
+  readonly bestand: string;
+  /** Moet in hetzelfde `<Pictogramknop … />`-blok staan: de sleutel of de naam van de helper die hem kiest. */
+  readonly bevat: string;
+  readonly glyph: string;
+}
+
+export const RIJEN: readonly Rij[] = [
+  { gebied: 'Overal', bestand: 'src/shared/ui/Screen.tsx', bevat: "t('nav.terug')", glyph: 'arrow-left' },
+  { gebied: 'Overal', bestand: 'src/shared/ui/Paginakop.tsx', bevat: "t('paginakop.meldingen'", glyph: 'bell-outline' },
+  { gebied: 'Overal', bestand: 'src/shared/ui/Field.tsx', bevat: 'knopSleutel(zichtbaar)', glyph: 'eye-outline' },
+  { gebied: 'Overal', bestand: 'src/shared/ui/Field.tsx', bevat: 'knopSleutel(zichtbaar)', glyph: 'eye-off-outline' },
+  { gebied: 'Overal', bestand: 'src/shared/ui/Microfoon.tsx', bevat: 'microfoonSleutel(spraak.luistert)', glyph: 'microphone' },
+  { gebied: 'Overal', bestand: 'src/shared/ui/Microfoon.tsx', bevat: 'microfoonSleutel(spraak.luistert)', glyph: 'stop-circle-outline' },
+  { gebied: 'Overal', bestand: 'src/shared/ui/DatumKeuze.tsx', bevat: "t('datumkeuze.vorige_maand')", glyph: 'chevron-left' },
+  { gebied: 'Overal', bestand: 'src/shared/ui/DatumKeuze.tsx', bevat: "t('datumkeuze.volgende_maand')", glyph: 'chevron-right' },
+  { gebied: 'Overal', bestand: 'src/shared/ui/DatumKeuze.tsx', bevat: "t('datumkeuze.wissen')", glyph: 'close-circle-outline' },
+  { gebied: 'Overal', bestand: 'src/shared/ui/AsyncView.tsx', bevat: "t('laden.opnieuw')", glyph: 'refresh' },
+  { gebied: 'Overal', bestand: 'src/shared/ui/TabFout.tsx', bevat: "t('tab.fout_opnieuw')", glyph: 'refresh' },
+  { gebied: 'Doel', bestand: 'app/doel/[id].tsx', bevat: "t('doelbewerken.knop')", glyph: 'pencil-outline' },
+  { gebied: 'Doel', bestand: 'app/doel/[id].tsx', bevat: "t('mijlpalenblok.omhoog_label'", glyph: 'arrow-up' },
+  { gebied: 'Doel', bestand: 'app/doel/[id].tsx', bevat: "t('mijlpalenblok.omlaag_label'", glyph: 'arrow-down' },
+  { gebied: 'Doel', bestand: 'app/doel/[id].tsx', bevat: "t('mijlpalenblok.bewerken_label'", glyph: 'pencil-outline' },
+  { gebied: 'Doel', bestand: 'app/doel/[id].tsx', bevat: "t('mijlpalenblok.verwijderen_label'", glyph: 'trash-can-outline' },
+  { gebied: 'Doel', bestand: 'app/doel/[id].tsx', bevat: "t('mijlpalenblok.toevoegen_knop')", glyph: 'plus' },
+  { gebied: 'Doel', bestand: 'app/doel/[id].tsx', bevat: "t('weekdoelform.knop')", glyph: 'plus' },
+  { gebied: 'Doel', bestand: 'app/doel/[id].tsx', bevat: "t('commitmentspoor.toon')", glyph: 'chevron-down' },
+  { gebied: 'Doel', bestand: 'app/doel/[id].tsx', bevat: "t('commitmentspoor.verberg')", glyph: 'chevron-up' },
+  { gebied: 'Weekplan', bestand: 'src/shared/ui/Weekplanblok.tsx', bevat: "t('weekplan.omhoog_label'", glyph: 'arrow-up' },
+  { gebied: 'Weekplan', bestand: 'src/shared/ui/Weekplanblok.tsx', bevat: "t('weekplan.omlaag_label'", glyph: 'arrow-down' },
+  { gebied: 'Weekplan', bestand: 'src/shared/ui/Weekplanblok.tsx', bevat: "t('weekplan.bijstellen_label'", glyph: 'pencil-outline' },
+  { gebied: 'Weekplan', bestand: 'src/shared/ui/Weekplanblok.tsx', bevat: "t('weekplan.verwijder_label'", glyph: 'close' },
+  { gebied: 'Weekplan', bestand: 'src/shared/ui/Weekplanblok.tsx', bevat: "t('weekplan.start_nu_label'", glyph: 'play' },
+  { gebied: 'To-do', bestand: 'app/(tabs)/lijst.tsx', bevat: "t('lijst.omhoog_label'", glyph: 'arrow-up' },
+  { gebied: 'To-do', bestand: 'app/(tabs)/lijst.tsx', bevat: "t('lijst.omlaag_label'", glyph: 'arrow-down' },
+  { gebied: 'To-do', bestand: 'app/(tabs)/lijst.tsx', bevat: "t('lijst.hernoemen_label'", glyph: 'pencil-outline' },
+  { gebied: 'To-do', bestand: 'app/(tabs)/lijst.tsx', bevat: "t('lijst.verwijderen_label'", glyph: 'trash-can-outline' },
+];
+
+// Gelezen zonder commentaar: een uitgecommentarieerde aanroep telt niet als aanroep (QS8-568).
+const lees = (pad: string): string => zonderCommentaar(readFileSync(pad, 'utf8'));
+const blokken = (bron: string) => bron.match(/<Pictogramknop\b[\s\S]*?\/>/g) ?? [];
+const gebieden = [...new Set(RIJEN.map((r) => r.gebied))];
+
+describe('De naad: de schermen gebruiken de gedeelde knop (QS8-912)', () => {
+  for (const gebied of gebieden) {
+    it(`${gebied}: elke knop is een Pictogramknop met het juiste symbool en label`, () => {
+      for (const rij of RIJEN.filter((r) => r.gebied === gebied)) {
+        const bron = lees(rij.bestand);
+        const hit = blokken(bron).some((b) => b.includes(rij.bevat) && b.includes(rij.glyph));
+        expect(hit, `${rij.bestand}: ${rij.bevat} → ${rij.glyph}`).toBe(true);
+      }
+    });
+  }
+
+  it('Weekplan en Screen bouwen geen eigen icoonknop en geen <Button> meer voor deze knoppen', () => {
+    for (const f of ['src/shared/ui/Weekplanblok.tsx', 'src/shared/ui/Screen.tsx']) {
+      const bron = lees(f);
+      expect(bron, f).not.toMatch(/<Button\b/);
+      expect(bron, f).not.toMatch(/vector-icons|react-native-svg/);
+    }
+  });
+
+  it('close is weghalen uit een plan; een verwijderknop gebruikt close niet', () => {
+    const doel = lees('app/doel/[id].tsx');
+    const rij = blokken(doel).find((b) => b.includes('mijlpalenblok.verwijderen_label'))!;
+    expect(rij).toContain('trash-can-outline');
+    expect(rij).not.toContain('"close"');
+  });
+
+  it('de verwijderknop van een mijlpaal is de gevaarvariant', () => {
+    const doel = lees('app/doel/[id].tsx');
+    expect(blokken(doel).find((b) => b.includes('mijlpalenblok.verwijderen_label'))).toContain('variant="gevaar"');
+  });
+
+  it('de twee potloden op Doel zijn gescheiden door hun plek: het doelpotlood staat in de kop, niet in een rij', () => {
+    const doel = lees('app/doel/[id].tsx');
+    const kop = doel.indexOf("t('doelbewerken.knop')");
+    const rij = doel.indexOf("t('mijlpalenblok.bewerken_label'");
+    expect(kop).toBeGreaterThan(-1);
+    expect(kop).toBeLessThan(rij);
+    // Het doelpotlood hoort bij de titelrij van de kaart, vóór de mijlpalenlijst.
+    expect(doel.slice(kop - 600, kop)).toContain('titelrij');
+    expect(nl['doelbewerken.knop']).not.toBe(nl['mijlpalenblok.bewerken_label']);
+  });
+});
+
+describe('De uitlijning van de veldknoppen (QS8-912)', () => {
+  // `Pictogramknop` staat zelf links (`alignSelf: 'flex-start'`); het oog en de microfoon horen rechts onder het veld.
+  it('het oog en de microfoon staan in een wikkel die rechts uitlijnt', () => {
+    const field = lees('src/shared/ui/Field.tsx');
+    const mic = lees('src/shared/ui/Microfoon.tsx');
+    expect(field).toMatch(/spiek: \{ alignSelf: 'flex-end'/);
+    expect(field).toMatch(/<View style=\{styles\.spiek\}>\s*<Pictogramknop/);
+    expect(mic).toMatch(/knop: \{ alignSelf: 'flex-end'/);
+    expect(mic).toMatch(/<View style=\{styles\.knop\}>\s*<Pictogramknop/);
+  });
+
+  it('de microfoon geeft op native busy en geen selected door (QS8-803)', () => {
+    const mic = lees('src/shared/ui/Microfoon.tsx');
+    expect(mic).toContain("gekozen={Platform.OS === 'web' ? spraak.luistert : undefined}");
+    expect(mic).toContain('bezig={spraak.luistert}');
+  });
+});
+
+describe('De catalogus (QS8-912)', () => {
+  const sleutels = new Set<string>();
+  for (const rij of RIJEN) {
+    const bron = lees(rij.bestand);
+    for (const b of blokken(bron).filter((x) => x.includes(rij.bevat))) {
+      for (const m of b.matchAll(/t\('([a-z_.]+)'/g)) sleutels.add(m[1]!);
+    }
+  }
+
+  it('elk label bestaat in nl en en', () => {
+    expect(sleutels.size).toBeGreaterThan(20);
+    for (const k of sleutels) {
+      expect(nl as Record<string, string>, `nl: ${k}`).toHaveProperty([k]);
+      expect(en as Record<string, string>, `en: ${k}`).toHaveProperty([k]);
+    }
+  });
+
+  it('een label met {titel} noemt in beide talen de titel', () => {
+    for (const k of ['lijst.omhoog_label', 'lijst.omlaag_label', 'lijst.hernoemen_label', 'lijst.verwijderen_label']) {
+      expect((nl as Record<string, string>)[k], `nl ${k}`).toContain('{titel}');
+      expect((en as Record<string, string>)[k], `en ${k}`).toContain('{titel}');
+    }
+  });
+
+  it('de glyphlijst heeft geen duplicaten en geen emoji, en elke rij hierboven staat erin', () => {
+    // Gelezen uit de bron: `Pictogramknop` zelf laadt de iconenset en die laadt niet buiten een renderer.
+    const bron = lees('src/shared/ui/Pictogramknop.tsx');
+    const lijst = [...bron.slice(bron.indexOf('PICTOGRAMKNOP_GLYPHS = ['), bron.indexOf('] as const')).matchAll(/'([^']+)'/g)].map((m) => m[1]!);
+    expect(new Set(lijst).size).toBe(lijst.length);
+    for (const g of lijst) expect(g).toMatch(/^[a-z-]+$/);
+    for (const r of RIJEN) expect(lijst, r.glyph).toContain(r.glyph);
+  });
+});

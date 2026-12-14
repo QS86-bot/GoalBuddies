@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { t } from '../i18n';
-import { Button } from './Button';
+import { Pictogramknop } from './Pictogramknop';
 import { Regel, Regellijst } from './Regel';
 import { Sectie } from './Sectie';
 import { Caption } from './Text';
@@ -189,54 +189,45 @@ function Stapknoppen({
              op te hoeven wachten. De rest schuift niet op; alleen deze
              rij is verbruikt.
         */}
-        <Button
-          variant="stil"
+        <Pictogramknop
+          glyph="play"
           disabled={bezig}
+          tekst={t('weekplan.start_nu')}
           accessibilityLabel={t('weekplan.start_nu_label', { titel: stap.title })}
           onPress={() => onStartNu(stap.id)}
-        >
-          {t('weekplan.start_nu')}
-        </Button>
+        />
 
         {eerste ? null : (
-          <Button
-            variant="stil"
+          <Pictogramknop
+            glyph="arrow-up"
             disabled={bezig}
             accessibilityLabel={t('weekplan.omhoog_label', { titel: stap.title })}
             onPress={() => onSchuif(stap.id, 'omhoog')}
-          >
-            {t('weekplan.omhoog')}
-          </Button>
+          />
         )}
 
         {laatste ? null : (
-          <Button
-            variant="stil"
+          <Pictogramknop
+            glyph="arrow-down"
             disabled={bezig}
             accessibilityLabel={t('weekplan.omlaag_label', { titel: stap.title })}
             onPress={() => onSchuif(stap.id, 'omlaag')}
-          >
-            {t('weekplan.omlaag')}
-          </Button>
+          />
         )}
 
-        <Button
-          variant="stil"
+        <Pictogramknop
+          glyph="pencil-outline"
           disabled={bezig}
           accessibilityLabel={t('weekplan.bijstellen_label', { titel: stap.title })}
           onPress={() => onBewerk(stap.id)}
-        >
-          {t('weekplan.bijstellen')}
-        </Button>
+        />
 
-        <Button
-          variant="stil"
+        <Pictogramknop
+          glyph="close"
           disabled={bezig}
           accessibilityLabel={t('weekplan.verwijder_label', { titel: stap.title })}
           onPress={() => onVerwijder(stap.id)}
-        >
-          {t('weekplan.verwijder')}
-        </Button>
+        />
       </View>
   );
 }

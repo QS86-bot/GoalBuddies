@@ -48,8 +48,18 @@ vi.mock('@/modules/todos', () => ({
   zetTekst: async () => ({ ok: true }),
 }));
 
+// De labels dragen aanhalingstekens rond de titel, dus geen attribuutselector maar een zoekslag.
+const knopMet = (el: ParentNode, naam: string) =>
+  [...el.querySelectorAll<HTMLElement>('[role="button"]')].find((k) => k.getAttribute('aria-label') === naam) ?? null;
 const ids = (id: string) => [...document.querySelectorAll<HTMLElement>(`[data-testid="${id}"]`)];
-const NAMEN = ['Naar boven', 'Naar beneden', 'Tekst wijzigen', 'Verwijderen'];
+// Sinds QS8-912 noemt elk label de taak, zodat een schermlezer zegt welke (de `lijst.*_label`-sleutels).
+const namenVan = (titel: string) => ({
+  omhoog: `Zet "${titel}" hoger in de lijst`,
+  omlaag: `Zet "${titel}" lager in de lijst`,
+  hernoemen: `Tekst van "${titel}" wijzigen`,
+  verwijderen: `"${titel}" verwijderen`,
+});
+const NAMEN = Object.values(namenVan('Brood halen'));
 
 beforeEach(() => {
   vi.resetModules();
@@ -83,7 +93,7 @@ describe('De acties onder een To-do-regel', () => {
   it('de tooltip is dezelfde tekst als het label', async () => {
     const kolom = await toonLijst();
     for (const naam of NAMEN) {
-      const knop = kolom.querySelector(`[role="button"][aria-label="${naam}"]`);
+      const knop = knopMet(kolom, naam);
       expect(knop?.getAttribute('title'), naam).toBe(naam);
     }
   });
@@ -92,23 +102,25 @@ describe('De acties onder een To-do-regel', () => {
     await toonLijst();
     const [eerste, laatste] = ids('regel-tekst');
     const knop = (k: HTMLElement | undefined, naam: string) =>
-      k!.querySelector<HTMLElement>(`[role="button"][aria-label="${naam}"]`)!;
-    expect(knop(eerste, 'Naar boven').getAttribute('aria-disabled')).toBe('true');
-    expect(knop(eerste, 'Naar beneden').getAttribute('aria-disabled')).not.toBe('true');
-    expect(knop(laatste, 'Naar beneden').getAttribute('aria-disabled')).toBe('true');
-    expect(knop(laatste, 'Naar boven').getAttribute('aria-disabled')).not.toBe('true');
-    knop(eerste, 'Naar boven').click();
-    knop(laatste, 'Naar beneden').click();
+      knopMet(k!, naam)!;
+    const eerst = namenVan('Brood halen');
+    const laatst = namenVan('Tandarts bellen');
+    expect(knop(eerste, eerst.omhoog).getAttribute('aria-disabled')).toBe('true');
+    expect(knop(eerste, eerst.omlaag).getAttribute('aria-disabled')).not.toBe('true');
+    expect(knop(laatste, laatst.omlaag).getAttribute('aria-disabled')).toBe('true');
+    expect(knop(laatste, laatst.omhoog).getAttribute('aria-disabled')).not.toBe('true');
+    knop(eerste, eerst.omhoog).click();
+    knop(laatste, laatst.omlaag).click();
     await new Promise((r) => setTimeout(r, 0));
     expect(verzetTaak).not.toHaveBeenCalled();
   });
 
   it('verwijderen vraagt nog steeds eerst om bevestiging en verwijdert niet bij de eerste druk', async () => {
     const kolom = await toonLijst();
-    kolom.querySelector<HTMLElement>('[role="button"][aria-label="Verwijderen"]')!.click();
+    knopMet(kolom, namenVan('Brood halen').verwijderen)!.click();
     await new Promise((r) => setTimeout(r, 0));
     const nu = ids('regel-tekst')[0]!;
-    expect(nu.querySelector('[role="button"][aria-label="Naar boven"]')).toBeNull();
+    expect(knopMet(nu, namenVan('Brood halen').omhoog)).toBeNull();
     expect(nu.querySelectorAll('[role="button"]').length).toBeGreaterThanOrEqual(2);
     expect(verwijderTaak).not.toHaveBeenCalled();
   });

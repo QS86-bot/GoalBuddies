@@ -79,7 +79,9 @@ async function achterDeMuur(route: ComponentType, metProfiel = false) {
   const boom = createElement(UiterlijkProvider, null, metProfiel ? createElement(ProfielProvider, null, muur) : muur);
   await act(async () => root.render(boom));
   await act(async () => {});
-  return () => houder.textContent ?? '';
+  // De terugknop is sinds QS8-912 een symbool: zijn naam staat in `aria-label` en niet in de tekst.
+  return () =>
+    `${houder.textContent ?? ''} ${[...houder.querySelectorAll('[aria-label]')].map((e) => e.getAttribute('aria-label')).join(' ')}`;
 }
 
 afterEach(() => {

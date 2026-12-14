@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import { Platform, Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { Platform, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { t } from '../i18n';
 import { space, useTheme, vorm } from '../theme';
 
 import { focusRing } from './a11y';
-import { keuzeEigenschappen } from './keuze-aria';
 import { Microfoon } from './Microfoon';
 import { heeftGrofteWijzer, raakminimum } from './raakmaat';
+import { Pictogramknop } from './Pictogramknop';
 import { Caption, Veldlabel } from './Text';
 import { invoerProps, knopSleutel } from './wachtwoordveld';
 
@@ -82,17 +82,14 @@ export function Field({ label, hint, error, wachtwoord = false, ...rest }: Props
            staan tot je hem zelf omzet.
       */}
       {!wachtwoord ? null : (
-        <Pressable
-          onPress={() => setZichtbaar((z) => !z)}
-          accessibilityRole="button"
-          accessibilityLabel={t(knopSleutel(zichtbaar))}
-          accessibilityState={{ selected: zichtbaar }}
-          {...keuzeEigenschappen(zichtbaar, Platform.OS === 'web').aria}
-          hitSlop={8}
-          style={styles.spiek}
-        >
-          <Caption>{t(knopSleutel(zichtbaar))}</Caption>
-        </Pressable>
+        <View style={styles.spiek}>
+          <Pictogramknop
+            glyph={zichtbaar ? 'eye-off-outline' : 'eye-outline'}
+            onPress={() => setZichtbaar((z) => !z)}
+            accessibilityLabel={t(knopSleutel(zichtbaar))}
+            gekozen={zichtbaar}
+          />
+        </View>
       )}
 
       {error === undefined ? null : (
