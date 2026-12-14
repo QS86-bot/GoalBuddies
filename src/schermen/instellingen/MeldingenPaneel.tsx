@@ -704,26 +704,26 @@ export function Meldingen({ userId }: { readonly userId: string }) {
 
   return (
     <Card>
-      <Subheading>{t('profiel.meldingen')}</Subheading>
-      <Body muted>{uitlegBij(stand)}</Body>
-      {stand === 'uit' ? (
-        <Button busy={bezig} onPress={() => void zetAan()}>
-          {t('profiel.meldingen_aanzetten')}
-        </Button>
-      ) : null}
-      {stand === 'aan' ? (
-        <Button busy={bezig} onPress={() => void zetUit()}>
-          {t('profiel.meldingen_uitzetten')}
-        </Button>
-      ) : null}
-      {melding === null ? null : <Caption muted={false}>{melding}</Caption>}
-      {/* ⚠️ De verse fout wint van de onthouden weigering: wie net op de knop
-          drukte, hoort te lezen wat er nét gebeurde en niet wat er bij het
-          opstarten misging. */}
-      {(fout ?? stilleWeigering) === null ? null : (
-        <Caption danger>{fout ?? stilleWeigering}</Caption>
-      )}
-      <Beginschermuitleg />
+      <Sectie kop={t('profiel.meldingen')} hulp={uitlegBij(stand)}>
+        {stand === 'uit' ? (
+          <Button busy={bezig} onPress={() => void zetAan()}>
+            {t('profiel.meldingen_aanzetten')}
+          </Button>
+        ) : null}
+        {stand === 'aan' ? (
+          <Button busy={bezig} onPress={() => void zetUit()}>
+            {t('profiel.meldingen_uitzetten')}
+          </Button>
+        ) : null}
+        {melding === null ? null : <Caption muted={false}>{melding}</Caption>}
+        {/* ⚠️ De verse fout wint van de onthouden weigering: wie net op de knop
+            drukte, hoort te lezen wat er nét gebeurde en niet wat er bij het
+            opstarten misging. */}
+        {(fout ?? stilleWeigering) === null ? null : (
+          <Caption danger>{fout ?? stilleWeigering}</Caption>
+        )}
+        <Beginschermuitleg />
+      </Sectie>
     </Card>
   );
 }

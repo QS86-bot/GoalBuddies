@@ -47,9 +47,9 @@ export function eigenInspringingen(bron: string): readonly string[] {
   );
 }
 
-/** Een `<Subheading>` die een kop uit de catalogus draagt (`…kop`, `…_kop`, `….titel` of `…_titel`). */
+/** Een `<Subheading>` die een kop uit de catalogus draagt (`…kop`, `…_kop`, `….titel`, `…_titel`, of een van de zes sleutels die QS8-917 erbij nam). */
 export function koppenAlsSubheading(bron: string): readonly string[] {
-  return [...zonderCommentaar(bron).matchAll(/<Subheading[^>]*>\s*\{\s*t\(\s*'[^']*(?:\.kop|_kop|\.titel|_titel)'/g)].map((m) => m[0]);
+  return [...zonderCommentaar(bron).matchAll(/<Subheading[^>]*>\s*\{\s*t\(\s*'[^']*(?:\.kop|_kop|\.titel|_titel|\.meldingen|\.stappen|\.deze_week|\.laten_voorstellen|\.meer_details|\.wat_je_doet)'/g)].map((m) => m[0]);
 }
 
 /** Het aantal `<Card hoofd>` in een bron. */
@@ -89,6 +89,10 @@ const KOPSCHERMEN = [
   'src/schermen/groep/KlassementUitnodiging.tsx',
   'src/schermen/groep/OntdekKaart.tsx',
   'src/schermen/teamdoel/AfrondKaart.tsx',
+  'app/groep/beheer/[id].tsx',
+  'app/doel/coach/[id].tsx',
+  'app/doel/nieuw.tsx',
+  'app/doel/plan.tsx',
   'app/(tabs)/profiel.tsx',
   'app/aanmelden.tsx',
   'app/doel/bewerk/[id].tsx',
@@ -131,6 +135,8 @@ describe('koppenAlsSubheading en aantalHoofdpanelen', () => {
     expect(koppenAlsSubheading("<Subheading>{t('weekplan.kop')}</Subheading>")).toHaveLength(1);
     expect(koppenAlsSubheading("<Subheading>{t('deling.koppel_kop')}</Subheading>")).toHaveLength(1);
     expect(koppenAlsSubheading("<Subheading>{t('demping.titel')}</Subheading>")).toHaveLength(1);
+    expect(koppenAlsSubheading("<Subheading>{t('plan.stappen')}</Subheading>")).toHaveLength(1);
+    expect(koppenAlsSubheading("<Subheading>{t('profiel.meldingen')}</Subheading>")).toHaveLength(1);
     expect(koppenAlsSubheading('<Subheading>{d.title}</Subheading>')).toEqual([]);
     expect(koppenAlsSubheading('<Subheading>{groep.name}</Subheading>')).toEqual([]);
   });
@@ -234,7 +240,6 @@ describe('bevestigteksten zijn Body en geen Caption (QS8-913, domeinregel 5)', (
  * meer heeft ook (verwijder hem dan hier).
  */
 const NOG_SUBHEADING: Readonly<Record<string, string>> = {
-  'app/groep/beheer/[id].tsx': 'het scherm is één functie van 511 regels; elke Sectie telt een regel mee en het plafond van regel15:controle staat vast. Eerst splitsen.',
   'src/schermen/belofte/BelofteBevestigen.tsx': 'staat in een fragment zonder eigen kaart; de uitleg eronder is een bevestigtekst (domeinregel 5) en vraagt een eigen blik.',
   'src/schermen/instellingen/MeldingenPaneel.tsx': 'HerinneringKop is een fragment (kop, uitleg en motto) zonder eigen kaart: de Card staat in de aanroeper. Eerst de aanroeper aanpassen.',
   'src/schermen/uiterlijk/Voorvertoning.tsx': 'dit is een voorvertoning van het uiterlijk en hoort zijn eigen kop-stijl te tonen.',
@@ -243,9 +248,8 @@ const NOG_SUBHEADING: Readonly<Record<string, string>> = {
 };
 
 describe('koppen met een kop- of titel-sleutel die nog een Subheading zijn', () => {
-  // ⚠️ Dit meet alleen sleutels die op `.kop`, `_kop`, `.titel` of `_titel` eindigen. Kaartkoppen met een andere sleutel
-  //    (`profiel.meldingen`, `plan.stappen`, `plan.deze_week`, `coach.laten_voorstellen`, `nieuwdoel.meer_details`,
-  //    `uitnodiging.wat_je_doet`) ziet hij niet: die staan nog open voor een volgende stap en bewijzen niet dat het af is.
+  // ⚠️ Dit meet sleutels die op `.kop`, `_kop`, `.titel` of `_titel` eindigen, plus de zes die QS8-917 erbij nam. Andere `<Subheading>{t('…')}`
+  //    (een vraag, een staat, een titel van een kaart die geen sectie is) zijn niet beoordeeld en staan hier niet in.
   const alle = [...bronBestanden('app'), ...bronBestanden('src')].filter((f) => !f.startsWith('src/shared/theme/'));
   const metKop = alle.filter((f) => koppenAlsSubheading(readFileSync(join(WORTEL, f), 'utf8')).length > 0);
 
@@ -264,9 +268,12 @@ describe('uitleg bij een gevolg buiten doel/[id] blijft normale grootte (QS8-913
     ['src/schermen/instellingen/PrivacyPaneel.tsx', 'vindbaar.uitleg'],
     ['src/schermen/instellingen/AccountPaneel.tsx', 'profiel.verwijder_uitleg'],
     ['src/schermen/belofte/BelofteFormulier.tsx', 'belofte.uitleg'],
+    ['src/schermen/groepbeheer/StatusKaart.tsx', 'beheer.archief_uitleg'],
+    ['src/schermen/groepbeheer/StatusKaart.tsx', 'beheer.heropen_uitleg'],
+    ['src/schermen/groepbeheer/ZichtbaarheidKaart.tsx', 'zichtbaarheidUitleg()'],
   ])('%s: %s staat in hulp met hulpNormaal', (f, sleutel) => {
     const bron = zonderCommentaar(readFileSync(join(WORTEL, f), 'utf8'));
-    const i = bron.indexOf(`'${sleutel}'`);
+    const i = bron.indexOf(sleutel.includes('(') ? sleutel : `'${sleutel}'`);
     if (i === -1) return; // sleutel verhuisd: de gewone toetsen dekken de rest
     const sectie = bron.slice(bron.lastIndexOf('<Sectie', i), bron.indexOf('>', i));
     expect(sectie).toMatch(/\bhulpNormaal\b/);

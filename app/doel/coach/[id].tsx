@@ -43,6 +43,7 @@ import {
   Screen,
   Subheading,
   Wachtbalk,
+  Sectie,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -682,13 +683,13 @@ function Genereren({
 
   return (
     <Card nested>
-      <Subheading>{t('coach.laten_voorstellen')}</Subheading>
-      <Body muted>{t('coach.wat_hij_doet')}</Body>
-      <Caption>{t('coach.tien_per_dag')}</Caption>
+      <Sectie kop={t('coach.laten_voorstellen')} hulp={t('coach.wat_hij_doet')}>
+        <Caption>{t('coach.tien_per_dag')}</Caption>
 
-      <Button variant="primair" onPress={() => void start()}>
-        {t('coach.genereer')}
-      </Button>
+        <Button variant="primair" onPress={() => void start()}>
+          {t('coach.genereer')}
+        </Button>
+      </Sectie>
     </Card>
   );
 }
