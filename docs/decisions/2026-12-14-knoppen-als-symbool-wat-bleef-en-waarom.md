@@ -32,6 +32,16 @@ De uitnodigingslink is een symbool. De terugmelding "Gekopieerd" of "Delen lukte
 
 ## 5. Open punten uit de lichte reviews
 
+**Voor Quinten (een keuze, geen bug):**
+
+- **Delen bij één groep deelt met één tik op een symbool.** Een ziende gebruiker ziet vóór de tik alleen "Niet gedeeld" en het symbool; de groepsnaam staat alleen in het label en op web in de tooltip. Hetzelfde symbool betekent in de Deelknop "stuur naar een andere app". Terug te draaien met één tik, geen bericht of melding aan de groep, en de oude tekstknop deelde bij één groep ook meteen. De goedkope oplossing is `tekst={t('lijst.deel_met_label', { groep })}` naast het symbool. Niet gedaan: Quinten koos voor alleen een symbool.
+- **De uitleg bij een mijlpaal verwijderen zegt dat een gehaalde mijlpaal "niet meer meetelt in je voortgang".** Dat is het bestaande gedrag, maar het botst met domeinregel 10 (voortgang loopt alleen omhoog). Mag een gehaalde mijlpaal verwijderd worden, of alleen laten vallen?
+- **Profielfoto verwijderen is `close`** (zo gekozen in het issue), terwijl `close` elders "uit dit plan halen" betekent en de prullenbak "echt weg". Er is geen bevestiging, en die was er ook niet.
+
+**Niet aangetoond:** of een schermlezer de terugmelding van de Deelknop voorleest. Hij staat nu in een live region (`accessibilityLiveRegion="polite"`) zodat de zichtbare tekst die verschijnt wel opgepikt wordt; niet gemeten in VoiceOver of TalkBack.
+
+**Technisch:**
+
 - Vijf losse ververssymbolen dragen allemaal het label "Opnieuw proberen" en zijn 30 px groot. Labels per onderwerp vragen nieuwe sleutels; niet gedaan omdat Quinten alleen een symbool koos.
 - Versturen in de chat is een stil symbool en visueel even zwaar als de bijlageknoppen (`Pictogramknop` kent geen primaire variant).
 - Een eigen chatbericht weghalen heeft geen bevestiging (was al zo).
