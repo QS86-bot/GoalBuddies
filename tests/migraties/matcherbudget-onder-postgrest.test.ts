@@ -18,7 +18,7 @@ import { describe, expect, it } from 'vitest';
  *
  * ⚠️ **Wat niet:** dat productie nog 8 s heeft. Verandert die rolinstelling, dan hoort deze constante mee te veranderen;
  *    het getal is een meting en geen afleiding. Dat het budget via de échte PostgREST onder die grens blijft, toetst
- *    `tests/rls/matcherbudget-via-postgrest.test.ts` (QS8-862), met dezelfde 8 s op `authenticator` in de shim.
+ *    `tests/rls/matcherbudget-via-postgrest.test.ts` (QS8-862), met de 8 s van productie op `service_role` voor de duur van die test.
  *
  * IJKING (09-12-2026), met de hand in de migratie:
  *   - `least(6, …6)` -> `least(60, …60)`               -> rood: 'het budget ligt ruim onder …'

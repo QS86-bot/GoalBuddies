@@ -20,15 +20,32 @@ melding aan de orchestrator.
 
 ## Wat deze sessie toevoegt
 
-1. **De lokale stack heeft nu de time-out van productie.**
-   `supabase/shim/0000_supabase_shim.sql` zet `alter role authenticator set statement_timeout = '8s'`.
-   Zonder die regel had de lokale PostgREST geen grens. Een budget erboven kon hier dan niet rood
-   worden: 📏 met de shimregel weg en de 60 s terug liep de run gewoon af in 17 bakken.
+1. **De time-out van productie, maar alleen tijdens de test die hem toetst.** De lokale stack heeft
+   geen `statement_timeout`. Daardoor kon een budget erboven hier niet rood worden: 📏 zonder de 8 s
+   en met de 60 s terug liep de run gewoon af in 17 bakken. De nieuwe test zet daarom
+   `alter role service_role set statement_timeout = '8s'` voor zijn eigen duur, en laat PostgREST
+   die instelling oppikken. 📏 Een service_role-RPC krijgt dan binnen 0,2 s `"8s"`, en na de reset
+   weer `"0"`.
+
+   ⚠️ **De eerste versie zette de 8 s op `authenticator` in de shim, voor de hele suite, en dat is
+   teruggedraaid.** 📏 In CI viel daardoor `tests/rls/dagplafond-batch-tien.test.ts` om: 201
+   goedkeuringen in één POST gaven 57014 na 8,0 s in plaats van 23514. Lokaal bleef hij groen.
+   Een test die van de snelheid van een runner afhangt, bewijst niets over de regel die hij
+   toetst. Daarom staat de grens nu alleen waar hij getoetst wordt.
+
+   ⚠️ **Wat dat wel zegt over productie.** Ook daar heeft `authenticated` 8 s. Een batch van die
+   omvang krijgt daar dus mogelijk 57014 in plaats van 23514: geweigerd, maar met een andere code.
+   Dat raakt de belofte van het dagplafond niet (het verzoek landt niet), maar wel de melding aan
+   de gebruiker. Niet gemeten op productie, en buiten dit issue.
 2. **Een test op de naad, via de echte PostgREST** (`tests/rls/matcherbudget-via-postgrest.test.ts`).
    Een run die langer duurt dan 8 s (zestien onvormbare bakken, met een `blokkade_tussen()` die
    tijdens de test 0,1 s slaapt) geeft `200` en `tijd_op: true`. Daarna staat niemand in een
    groep en staat elke rij nog op `wachtend`. De volgende run vormt de bak die de eerste niet
    bereikte. De ijking per grendel staat in de kop van de test.
+
+Migratie 0355 is níét aangeraakt: een migratie op `main` blijft byte voor byte gelijk, ook voor
+commentaar (de uitrol controleert de md5). De uitleg die eerst in de kop van 0355 stond, staat
+hier.
 3. **De drempel waarboven het budget niet meer helpt, gemeten.**
 
 ## De meting

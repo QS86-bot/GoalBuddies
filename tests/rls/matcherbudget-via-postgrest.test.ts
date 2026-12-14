@@ -11,8 +11,16 @@ import { psql } from './psql-stack';
  *    service_role-sleutel, dus via PostgREST. 📏 Daar geldt de `statement_timeout` van `authenticator` (8 s op
  *    productie, B28; lokaal nagemeten: een service_role-RPC krijgt `"8s"`). `psql` als eigenaar heeft die grens niet,
  *    en `tests/rls/buddymatcher-begrensd.test.ts` kon daarom niet zien dat de eerste vorm van 0352 (budget 60 s) elke
- *    lange run liet sneuvelen. Deze suite leunt op `alter role authenticator set statement_timeout = '8s'` in
- *    `supabase/shim/0000_supabase_shim.sql`.
+ *    lange run liet sneuvelen.
+ *
+ * ⚠️⚠️ **De 8 s staat alleen tijdens dit bestand, en op `service_role`.** De lokale stack heeft geen time-out. Deze
+ *    suite zet `alter role service_role set statement_timeout = '8s'` en laat PostgREST zijn schema herladen; 📏
+ *    lokaal nagemeten: een service_role-RPC krijgt dan binnen 0,2 s `"8s"`, en na de reset weer `"0"`. Dat is de
+ *    waarde die een service_role-RPC op productie effectief heeft, alleen langs een andere rol.
+ *    Een eerste versie zette de 8 s op `authenticator` in de shim, voor de hele suite. 📏 In CI viel daardoor
+ *    `tests/rls/dagplafond-batch-tien.test.ts` om (201 goedkeuringen in één POST: 57014 na 8,0 s in plaats van 23514),
+ *    terwijl hij lokaal groen bleef. Die test hoort niet van de snelheid van een runner af te hangen, dus de grens
+ *    staat hier, waar hij getoetst wordt.
  *
  * ⚠️ **Hoe een run hier lang wordt zonder duizenden rijen.** `blokkade_tussen()` slaapt tijdens de test 0,1 s per
  *    aanroep (zijn eigen definitie met een `pg_sleep` ervoor, zie `trageVersie()`). Een onvormbare bak van drie mensen die elkaar allemaal blokkeren kost zo zes aanroepen, 0,6 s; zestien van
@@ -29,9 +37,10 @@ import { psql } from './psql-stack';
  * IJKING (14-12-2026), met de hand tegen de lokale stack, mutatie per grendel:
  *   - budget `least(6, …6)` → `least(60, …60)` in `vorm_buddygroepen()`: precies "stopt onder de time-out" valt om,
  *     met 57014 na 8,0 s.
- *   - de shimregel weggehaald (geen time-out op `authenticator`, PostgREST herstart) én de 60 s: dan valt níét
- *     "PostgREST brak de matcher af" om, maar de `toMatchObject` erna (17 bakken, `tijd_op: false`, de run liep
- *     gewoon af). Zonder de shimregel bewaakt de eerste toets dus niets. Dát is waarom die regel er staat.
+ *   - geen time-out op de rol én de 60 s: dan valt níét "PostgREST brak de matcher af" om, maar de `toMatchObject`
+ *     erna (17 bakken, `tijd_op: false`, de run liep gewoon af). Zonder de 8 s bewaakt de eerste toets dus niets. Dát
+ *     is waarom `zetTimeOut()` er staat. Wordt de 8 s ooit niet opgepikt, dan kan de test daardoor niet vals rood
+ *     worden: het budget stopt de run op 6 s hoe dan ook.
  *   - de budgettoets `exit` vervangen door `raise exception using errcode = '57014'`: dezelfde toets valt om. De
  *     melding noemt het budget, de oorzaak is hier de `raise`: wat de toets bewaakt is "geen 57014".
  *   - `v_tijd_op := true` weggehaald: precies "stopt onder de time-out" valt om (`tijd_op` is dan false).
@@ -104,6 +113,16 @@ function zetBlokkadeTerug(): void {
   if (leesBlokkade() !== echteBlokkade) throw new Error('blokkade_tussen() staat na het terugzetten niet op de echte');
 }
 
+/** Zet (of wist) de time-out van productie op `service_role` en laat PostgREST hem oppikken. */
+async function zetTimeOut(aan: boolean): Promise<void> {
+  psql(
+    aan
+      ? `alter role service_role set statement_timeout = '8s'; notify pgrst, 'reload schema'`
+      : `alter role service_role reset statement_timeout; notify pgrst, 'reload schema'`,
+  );
+  await new Promise((klaar) => setTimeout(klaar, 1_000));
+}
+
 async function matcherViaPostgrest(): Promise<{ data: Record<string, unknown> | null; code: string | null }> {
   const vandaag = psql('select current_date::text').trim();
   const { data, error } = await adminDb().rpc('vorm_buddygroepen', { p_vandaag: vandaag, p_max_groepen: 20 });
@@ -130,11 +149,13 @@ describe.skipIf(!rlsTestsConfigured || doelsoort !== 'lokaal')('het matcherbudge
       throw new Error('blokkade_tussen() slaapt al: een eerdere run is afgebroken. Bouw de stack opnieuw op.');
     }
     echteBlokkade = gelezen;
+    await zetTimeOut(true);
     for (let i = 0; i < (ONVORMBAAR + 1) * 3; i++) gebruikers.push(await createTestUser(`budget-pgrst-${i}`));
     psql(`update profiles set week_start_day = 5 where id in (${lijst(gebruikers)})`);
   }, SETUP_TIMEOUT);
 
   afterAll(async () => {
+    await zetTimeOut(false);
     zetBlokkadeTerug();
     ruimOp();
     await removeTestUsers();
