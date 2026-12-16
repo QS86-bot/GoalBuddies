@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { opmaaktaal, t } from '@/shared/i18n';
 import { toonDatum } from '@/shared/time';
-import { AsyncView, Body, Button, Caption, Card, Pictogramknop, Sectie } from '@/shared/ui';
+import { AsyncView, Body, Button, Card, Pictogramknop, Sectie, Toelichting } from '@/shared/ui';
 
 import { GEEN_DAGEN } from './constanten';
 import { styles } from './stijlen';
@@ -35,9 +35,7 @@ export function Meldingen({ v }: { readonly v: Gegevens }) {
 
       {v.ingeschoven === undefined || v.ingeschoven.size === 0 ? null : (
         <Card nested>
-          <Sectie kop={t('weekplan.ingeschoven_kop')}>
-            <Body muted>{t('weekplan.ingeschoven_tekst')}</Body>
-          </Sectie>
+          <Sectie kop={t('weekplan.ingeschoven_kop')} toelichting={t('weekplan.ingeschoven_tekst')} />
         </Card>
       )}
     </>
@@ -110,7 +108,7 @@ export function ToevoegKnoppen({
         accessibilityLabel={t('vandaag.weekdoel_toevoegen')}
         onPress={onWeekdoel}
       />
-      <Caption>{t('vandaag.toevoegen_uitleg')}</Caption>
+      <Toelichting onderwerp={t('vandaag.weekdoel_toevoegen')} tekst={t('vandaag.toevoegen_uitleg')} />
 
       <Button variant="stil" block onPress={onOverzicht}>
         {t('overzicht.open')}

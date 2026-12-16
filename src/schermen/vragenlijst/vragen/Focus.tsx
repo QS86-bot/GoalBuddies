@@ -2,7 +2,7 @@ import { View } from 'react-native';
 
 import { CATEGORIE_GROEPEN, categorieLabels, MAX_FOCUSGEBIEDEN, type Categorie } from '@/modules/goals';
 import { t } from '@/shared/i18n';
-import { Button, Caption, Card, Subheading } from '@/shared/ui';
+import { Button, Caption, Card, Subheading, Toelichting } from '@/shared/ui';
 
 import { stijlen } from '../stijlen';
 
@@ -19,7 +19,7 @@ export function Focus({
   return (
     <Card>
       <Subheading>{t('vragenlijst.focus.vraag')}</Subheading>
-      <Caption>{t('vragenlijst.focus.toelichting')}</Caption>
+      <Toelichting onderwerp={t('vragenlijst.focus.vraag')} tekst={t('vragenlijst.focus.toelichting')} />
 
       {CATEGORIE_GROEPEN.map((groep) => (
         <View key={groep.sleutel} style={stijlen.gebieden}>

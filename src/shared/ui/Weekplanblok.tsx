@@ -4,6 +4,7 @@ import { t } from '../i18n';
 import { Pictogramknop } from './Pictogramknop';
 import { Regel, Regellijst } from './Regel';
 import { Sectie } from './Sectie';
+import { Toelichting } from './Toelichting';
 import { Caption } from './Text';
 
 /**
@@ -68,7 +69,9 @@ export function Weekplanblok({
   //    ⚠️ Onwrikbare regel 16: een lege staat en geen leeg vlak. En hij legt uit wat een plan ís, want dit is het
   //    enige scherm waar dat begrip voorkomt.
   return (
-    <Sectie kop={t('weekplan.kop')} hulp={stappen.length === 0 ? t('weekplan.leeg') : t('weekplan.uitleg')}>
+    <Sectie kop={t('weekplan.kop')} hulp={stappen.length === 0 ? t('weekplan.leeg') : undefined}
+      toelichting={stappen.length === 0 ? undefined : t('weekplan.uitleg')}
+    >
       {stappen.length === 0 ? null : (
         <>
           <Stappenlijst
@@ -85,7 +88,7 @@ export function Weekplanblok({
                Een gebruiker die denkt dat dit zes weekdoelen zijn, denkt ook dat
                hij er vijf gaat missen.
           */}
-          <Caption>{t('weekplan.kost_niets')}</Caption>
+          <Toelichting onderwerp={t('weekplan.kop')} tekst={t('weekplan.kost_niets')} />
         </>
       )}
     </Sectie>

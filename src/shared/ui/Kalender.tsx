@@ -3,7 +3,8 @@ import { StyleSheet, View } from 'react-native';
 import { t } from '../i18n';
 import { radius, space, useTheme } from '../theme';
 
-import { Body, Caption } from './Text';
+import { Toelichting } from './Toelichting';
+import { Body } from './Text';
 
 /**
  * De dagen waarop je hebt opgedaagd, als raster — QS8-256.
@@ -77,7 +78,7 @@ export function Kalender({ dagen }: { readonly dagen: readonly KalenderDag[] }) 
         ))}
       </View>
 
-      <Caption>{t('overzicht.kalender_uitleg')}</Caption>
+      <Toelichting onderwerp={t('overzicht.kalender_kop')} tekst={t('overzicht.kalender_uitleg')} />
     </View>
   );
 }

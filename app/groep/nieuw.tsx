@@ -13,7 +13,6 @@ import {
 import { t } from '@/shared/i18n';
 import type { Weekday } from '@/shared/time';
 import {
-  Body,
   Button,
   Caption,
   Card,
@@ -22,6 +21,7 @@ import {
   Screen,
   Subheading,
   useTerug,
+  Toelichting,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -115,7 +115,7 @@ export default function NieuweGroep() {
           waarde={huddledag}
           onKies={setHuddledag}
         />
-        <Caption>{t('groepnieuw.later_wijzigen')}</Caption>
+        <Toelichting onderwerp={t('groepnieuw.huddledag')} tekst={t('groepnieuw.later_wijzigen')} />
       </Card>
 
       {/*
@@ -154,8 +154,8 @@ export default function NieuweGroep() {
 
       <Card nested>
         <Subheading>{t('groepnieuw.wat_daarna')}</Subheading>
-        <Body muted>{t('groepnieuw.wat_daarna_a')}</Body>
-        <Body muted>{t('groepnieuw.wat_daarna_b')}</Body>
+        <Toelichting onderwerp={t('groepnieuw.wat_daarna')} tekst={t('groepnieuw.wat_daarna_a')} />
+        <Toelichting onderwerp={t('groepnieuw.wat_daarna')} tekst={t('groepnieuw.wat_daarna_b')} />
       </Card>
 
       {fout === null ? null : <Caption danger>{fout}</Caption>}

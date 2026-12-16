@@ -165,7 +165,7 @@ export default function Overzicht() {
             </Card>
 
             <Card nested>
-              <Sectie kop={t('overzicht.groep_kop')} hulp={t('overzicht.groep_uitleg')}>
+              <Sectie kop={t('overzicht.groep_kop')} toelichting={t('overzicht.groep_uitleg')}>
                 <Button variant="stil" onPress={() => router.push('/groep')}>
                   {t('overzicht.groep_open')}
                 </Button>
