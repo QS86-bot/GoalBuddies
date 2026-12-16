@@ -83,7 +83,6 @@ export const ACHTER_DE_I: readonly string[] = [
   'vragenlijst.alles_overslaan',
   'vragenlijst.focus.toelichting',
   'vragenlijst.samenvatting.uitleg',
-  'vragenlijst.uren_per_week',
   'vragenlijst.valkuil.toelichting',
   'vragenlijst.voorbeeld.toelichting',
   'wachten.liever_zelf_uitleg',
@@ -122,6 +121,9 @@ export const FUNCTIE_UITLEG_ZICHTBAAR: readonly { readonly naam: string; readonl
 
 /** Altijd in beeld: elke `hulpNormaal` plus de overige teksten met een gevolg, uit de lijst "Zichtbaar houden". */
 export const ALTIJD_ZICHTBAAR: readonly string[] = [
+  // Een berekende uitkomst en geen uitleg ("ongeveer {uren} uur, dat vullen we straks voor je in"): de app vult iets in
+  // dat de gebruiker niet gaf, dus het hoort in beeld (besluit Quinten 16-12 op QS8-920; de code-comment in `Tijd.tsx`).
+  'vragenlijst.uren_per_week',
   'adempauze.bericht_verstuurd',
   'adempauze.groep_ziet',
   'archief.terughalen_uitleg',
