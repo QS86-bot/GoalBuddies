@@ -1210,6 +1210,11 @@ die twee uit elkaar en faalt op allebei. `functies:controle` en
 `register:controle` printen "OVERGESLAGEN" en geven daarna exitcode 0; wie alleen
 naar de exitcode kijkt, telt ze als bewijs.
 
+⚠️ **De rls-groep is niet alleen database.** Een deel van de tests in `tests/rls/` heeft geen stack nodig, en de poort draait
+die sinds 16-12-2026 (QS8-918) apart in de stap `RLS zonder stack`, met een schone omgeving zonder sleutels en zonder doel. Een
+bronlezend bestand in die map is dus niet meer "ongemeten" en kan een PR niet stil rood laten gaan in CI. Uitleg, meting en
+ijking in `docs/decisions/2026-12-16-de-poort-draait-de-database-vrije-rls-tests.md`.
+
 ⚠️ **Maar "geen database" moet dan wel waar zijn.** Sinds 04-09-2026 (QS8-268)
 deelt `scripts/psql.mjs` een mislukte verbinding in vier: er is geen server, de
 database bestaat niet, de gebruiker wordt geweigerd, of het is iets anders.
