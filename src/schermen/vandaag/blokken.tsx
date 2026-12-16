@@ -16,7 +16,7 @@ import {
 } from '@/modules/goals';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { localDateOf, toonDatum, type IsoDate, type UserClock } from '@/shared/time';
-import { Bevestiging, bevestigingen, Body, Button, Caption, Card, Subheading, Sectie } from '@/shared/ui';
+import { Bevestiging, bevestigingen, Body, Button, Caption, Card, Subheading, Sectie, Toelichting } from '@/shared/ui';
 
 import { styles } from './stijlen';
 
@@ -151,7 +151,7 @@ export function BadgeBlok({ badges }: { readonly badges: readonly VerdiendeBadge
                  badge blijft staan als een reeks breekt — precies het moment waarop
                  iemand anders zou denken dat hij hem kwijt is.
             */}
-            <Caption>{t('badge.blijven_staan')}</Caption>
+            <Toelichting onderwerp={t('badge.kop')} tekst={t('badge.blijven_staan')} />
           </>
         )}
       </Sectie>

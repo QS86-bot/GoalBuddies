@@ -111,7 +111,7 @@ export default function Profiel() {
                  die keuze bestaat niet. De uitleg blijft, de tegenspraak gaat weg.
             */}
             <Card>
-              <Sectie kop={t('profiel.reeks_titel')} hulp={t('profiel.reeks_uitleg')} />
+              <Sectie kop={t('profiel.reeks_titel')} toelichting={t('profiel.reeks_uitleg')} />
             </Card>
 
             {/* ⚠️ QS8-817, besluit Quinten (variant B): voor iedereen, zonder voorwaarde. Sinds QS8-899 staat hij direct onder de kaart Reeks. */}
@@ -161,9 +161,8 @@ function Uitloggen() {
 
   return (
     <Card nested>
-      <Sectie kop={t('profiel.uitloggen_kop')}>
+      <Sectie kop={t('profiel.uitloggen_kop')} toelichting={t('profiel.uitloggen_uitleg')}>
         <AccountVanProfiel />
-        <Body muted>{t('profiel.uitloggen_uitleg')}</Body>
         {fout === null ? null : <Caption danger>{fout}</Caption>}
         <Button busy={bezig} onPress={() => void uitloggen()}>
           {t('profiel.uitloggen_knop')}
@@ -204,7 +203,7 @@ function OrganisatieIngang() {
 
   return (
     <Card>
-      <Sectie kop={t('organisatie.ingang_kop')} hulp={t('organisatie.ingang_uitleg')}>
+      <Sectie kop={t('organisatie.ingang_kop')} toelichting={t('organisatie.ingang_uitleg')}>
         {organisatie === 'gearchiveerd' ? <Caption>{t('organisatie.gearchiveerd_melding')}</Caption> : null}
         <AsyncView
           loading={loading}
@@ -250,7 +249,7 @@ function GroepsProfielIngang() {
   if (!userId) return null;
   return (
     <Card>
-      <Sectie kop={t('profiel_ander.titel_zelf')} hulp={t('profiel_ander.uitleg_zelf')}>
+      <Sectie kop={t('profiel_ander.titel_zelf')} toelichting={t('profiel_ander.uitleg_zelf')}>
         <Button variant="stil" onPress={() => router.push(`/mensen/${userId}`)}>
           {t('profiel_ander.ingang_zelf')}
         </Button>
@@ -276,7 +275,7 @@ function StatistiekIngang() {
   const router = useRouter();
   return (
     <Card>
-      <Sectie kop={t('statistiek.ingang_titel')} hulp={t('statistiek.ingang_uitleg')}>
+      <Sectie kop={t('statistiek.ingang_titel')} toelichting={t('statistiek.ingang_uitleg')}>
         <Pictogramknop glyph="chart-line" accessibilityLabel={t('statistiek.ingang_knop')} onPress={() => router.push('/statistiek')} />
       </Sectie>
     </Card>

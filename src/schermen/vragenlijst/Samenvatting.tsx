@@ -76,7 +76,7 @@ export function Samenvatting({ invoer, keuze, bestaandeHeld: bestaande, onKiesHe
 
   return (
     <Card>
-      <Sectie kop={t('vragenlijst.samenvatting.kop')} hulp={t('vragenlijst.samenvatting.uitleg')}>
+      <Sectie kop={t('vragenlijst.samenvatting.kop')} toelichting={t('vragenlijst.samenvatting.uitleg')}>
         {alles ? <Body muted>{t('vragenlijst.samenvatting.leeg')}</Body> : null}
 
         <Regel vraag={t('vragenlijst.focus.vraag')} onWijzig={() => onWijzig(FOCUS)}

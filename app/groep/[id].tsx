@@ -262,7 +262,7 @@ export default function GroepDetail() {
                    niet: MemberRow laat een leeg vak zien in plaats van een grijs
                    kruisje.
               */}
-              <Sectie kop={t('groepscherm.wie_meedoen')} hulp={t('groepdetail.bolletje_uitleg')} />
+              <Sectie kop={t('groepscherm.wie_meedoen')} toelichting={t('groepdetail.bolletje_uitleg')} />
 
               {s.overzicht.rijen.map((lid) => (
                 <MemberRow
@@ -339,7 +339,7 @@ export default function GroepDetail() {
                  van 7.5 uitsluit.
             */}
             <Card>
-              <Sectie kop={t('groepdetail.gesprek')} hulp={t('groepdetail.gesprek_uitleg')} />
+              <Sectie kop={t('groepdetail.gesprek')} toelichting={t('groepdetail.gesprek_uitleg')} />
               <Button
                 variant="secundair"
                 block
@@ -1046,7 +1046,7 @@ function HeldenKaart({
 
   return (
     <Card>
-      <Sectie kop={t('groepshelden.kop')} hulp={t('groepshelden.uitleg')} />
+      <Sectie kop={t('groepshelden.kop')} toelichting={t('groepshelden.uitleg')} />
 
       {rijen.map((rij) => (
         <HeldenRij key={rij.userId} rij={rij} />
@@ -1234,7 +1234,7 @@ function TeamdoelenIngang({ groupId }: { readonly groupId: string }) {
 
   return (
     <Card>
-      <Sectie kop={t('teamdoel.ingang_kop')} hulp={t('teamdoel.ingang_uitleg')} />
+      <Sectie kop={t('teamdoel.ingang_kop')} toelichting={t('teamdoel.ingang_uitleg')} />
       <Button
         variant="secundair"
         block

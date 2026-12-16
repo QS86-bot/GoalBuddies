@@ -2,7 +2,7 @@ import { View } from 'react-native';
 
 import { valkuilAntwoord, valkuilLabels, VALKUILEN, type Valkuil as ValkuilWaarde } from '@/modules/goals';
 import { t } from '@/shared/i18n';
-import { Body, Button, Caption, Card, Subheading } from '@/shared/ui';
+import { Body, Button, Card, Subheading, Toelichting } from '@/shared/ui';
 
 import { stijlen } from '../stijlen';
 
@@ -26,7 +26,7 @@ export function Valkuil({
   return (
     <Card>
       <Subheading>{t('vragenlijst.valkuil.vraag')}</Subheading>
-      <Caption>{t('vragenlijst.valkuil.toelichting')}</Caption>
+      <Toelichting onderwerp={t('vragenlijst.valkuil.vraag')} tekst={t('vragenlijst.valkuil.toelichting')} />
 
       {VALKUILEN.map((valkuil) => (
         <View key={valkuil} style={stijlen.valkuil}>

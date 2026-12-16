@@ -31,7 +31,8 @@ import { inspringing, regel } from '../../src/shared/theme/tokens';
 const WORTEL = fileURLToPath(new URL('../..', import.meta.url));
 
 /** De twee componenten die de inspringing toepassen. */
-const TOEPASSERS = ['src/shared/ui/Regel.tsx', 'src/shared/ui/Sectie.tsx'];
+// `Toelichting` zet de open uitleg op dezelfde x als de kop die `Sectie` meegeeft (QS8-920): hij past de maat toe, hij kiest hem niet.
+const TOEPASSERS = ['src/shared/ui/Regel.tsx', 'src/shared/ui/Sectie.tsx', 'src/shared/ui/Toelichting.tsx'];
 
 /** De bewuste uitzonderingen, mét reden en met de letterlijke waarde. */
 const TOEGESTAAN: Readonly<Record<string, readonly string[]>> = {

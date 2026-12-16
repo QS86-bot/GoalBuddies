@@ -41,6 +41,7 @@ import {
   Screen,
   Subheading,
   useVertrekwacht,
+  Toelichting,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -408,7 +409,10 @@ function MijnAntwoorden({
     return (
       <Card>
         <Subheading>{t('weekafsluiting.je_hebt_gedeeld')}</Subheading>
-        <Body muted>{t('weekafsluiting.staat_op_kaart')}</Body>
+        <Toelichting
+          onderwerp={t('weekafsluiting.je_hebt_gedeeld')}
+          tekst={t('weekafsluiting.staat_op_kaart')}
+        />
 
         {/*
           ⚠️ Terugnemen ging met één tik, en dat kon niet blijven. `week_reviews`
@@ -458,7 +462,7 @@ function MijnAntwoorden({
   return (
     <Card>
       <Subheading>{t('weekafsluiting.drie_vragen')}</Subheading>
-      <Body muted>{t('weekafsluiting.mogen_leeg')}</Body>
+      <Toelichting onderwerp={t('weekafsluiting.drie_vragen')} tekst={t('weekafsluiting.mogen_leeg')} />
 
       {vragen().map((vraag) => {
         const veld = waarden[vraag.veld];
@@ -488,7 +492,10 @@ function MijnAntwoorden({
                 <Button variant="secundair" onPress={() => setDid(voorstel)}>
                   {t('weekafsluiting.v1.uit_dagzetten')}
                 </Button>
-                <Caption>{t('weekafsluiting.v1.uit_dagzetten_uitleg')}</Caption>
+                <Toelichting
+                  onderwerp={t('weekafsluiting.v1.uit_dagzetten')}
+                  tekst={t('weekafsluiting.v1.uit_dagzetten_uitleg')}
+                />
               </>
             ) : null}
           </View>

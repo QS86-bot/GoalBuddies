@@ -4,7 +4,7 @@ import type { Uiterlijkvoorkeur } from '@/modules/uiterlijk';
 import { useUiterlijk } from '@/modules/uiterlijk/react';
 import { t } from '@/shared/i18n';
 import { useTheme } from '@/shared/theme';
-import { Body, Caption, Card, Choice } from '@/shared/ui';
+import { Body, Caption, Card, Choice, Toelichting } from '@/shared/ui';
 
 import { dichtheidOpties, emojiOpties, stijlOpties, variantOpties, weergaveOpties } from './keuzes';
 import { Voorvertoning } from './Voorvertoning';
@@ -28,7 +28,7 @@ export function Uiterlijkscherm() {
       <StijlKaart voorkeur={voorkeur} kies={kies} />
       <WeergaveKaart voorkeur={voorkeur} kies={kies} />
       <Caption>{t('uiterlijk.privacy')}</Caption>
-      {opslag === 'alleen-lokaal' ? <Caption>{t('uiterlijk.alleen_lokaal')}</Caption> : null}
+      {opslag === 'alleen-lokaal' ? <Toelichting onderwerp={t('uiterlijk.weergave_kop')} tekst={t('uiterlijk.alleen_lokaal')} /> : null}
     </View>
   );
 }
