@@ -117,6 +117,7 @@
     "rls:stack": "bash scripts/lokale-stack.sh",
     "rls:stack:stop": "bash scripts/lokale-stack.sh --stop",
     "rls:lokaal": "cross-env RLS_DOEL=lokaal vitest run tests/rls",
+    "rls:zonderstack": "node scripts/rls-zonder-stack.mjs",
     "migratie:hernummer": "node scripts/migratie-hernummer.mjs",
     "rls:dekking": "node scripts/rls-dekking.mjs",
     "definers:controle": "node scripts/definers-controle.mjs",
