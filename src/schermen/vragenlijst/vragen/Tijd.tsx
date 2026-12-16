@@ -1,6 +1,6 @@
 import { MINUTEN_OPTIES, minutenLabels, urenPerWeekUitMinuten, type Minuten } from '@/modules/goals';
 import { t } from '@/shared/i18n';
-import { Caption, Card, Choice } from '@/shared/ui';
+import { Card, Choice, Toelichting } from '@/shared/ui';
 
 /** Vraag 2: hoeveel tijd kun je eerlijk geven op een gewone dag? */
 export function Tijd({
@@ -24,7 +24,7 @@ export function Tijd({
 
       {/* ⚠️ De omrekening staat op het scherm en gebeurt niet stil: een getal invullen
           dat de gebruiker niet gegeven heeft, is verzinnen. */}
-      {uren === null ? null : <Caption>{t('vragenlijst.uren_per_week', { uren })}</Caption>}
+      {uren === null ? null : <Toelichting onderwerp={t('vragenlijst.tijd.vraag')} tekst={t('vragenlijst.uren_per_week', { uren })} />}
     </Card>
   );
 }

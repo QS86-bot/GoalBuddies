@@ -13,7 +13,6 @@ import {
 import { t } from '@/shared/i18n';
 import type { Weekday } from '@/shared/time';
 import {
-  Body,
   Button,
   Caption,
   Card,
@@ -155,7 +154,7 @@ export default function NieuweGroep() {
 
       <Card nested>
         <Subheading>{t('groepnieuw.wat_daarna')}</Subheading>
-        <Body muted>{t('groepnieuw.wat_daarna_a')}</Body>
+        <Toelichting onderwerp={t('groepnieuw.wat_daarna')} tekst={t('groepnieuw.wat_daarna_a')} />
         <Toelichting onderwerp={t('groepnieuw.wat_daarna')} tekst={t('groepnieuw.wat_daarna_b')} />
       </Card>
 

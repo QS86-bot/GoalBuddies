@@ -190,7 +190,7 @@ export function OpenstaandBlok({
            repareerde doorschuiven je reeks, en wie dat nog denkt, komt bedrogen
            uit op een moment dat hij het niet controleert (Q-TODO A39).
       */}
-      <Body muted>{t('vandaag.meenemen_uitleg')}</Body>
+      <Toelichting onderwerp={t('vandaag.meenemen_knop')} tekst={t('vandaag.meenemen_uitleg')} />
 
       <View style={styles.lijst}>
         {weekdoelen.map((weekdoel) => (

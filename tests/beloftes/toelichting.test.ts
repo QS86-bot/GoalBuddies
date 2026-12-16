@@ -19,6 +19,7 @@
  *   B  `hulpNormaal` en `toelichting=` samen op de Sectie van `PrivacyPaneel.tsx` → toets 3 rood
  *   C  `hulp={t('beloning.uitleg')}` terug in `app/doel/[id].tsx` → toets 4a rood
  *   D  de `toelichting=` van `beloning.uitleg` weg zonder hem terug te zetten → toets 4a (niet achter de i) rood
+ *   F  `hulp={uitlegBij(stand)}` in `MeldingenPaneel.tsx` naar `toelichting={uitlegBij(stand)}` → toets 6 rood
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -28,7 +29,7 @@ import { describe, expect, it } from 'vitest';
 
 import { zonderCommentaar } from '../../scripts/zonder-commentaar.mjs';
 
-import { ACHTER_DE_I, ACHTER_DE_I_FUNCTIES, ALTIJD_ZICHTBAAR, HULP_NORMAAL, VOORGELEGD_NOG_ZICHTBAAR } from './toelichting-register';
+import { ACHTER_DE_I, ACHTER_DE_I_FUNCTIES, ALTIJD_ZICHTBAAR, HULP_NORMAAL, FUNCTIE_UITLEG_ZICHTBAAR } from './toelichting-register';
 
 const WORTEL = fileURLToPath(new URL('../..', import.meta.url));
 
@@ -109,7 +110,8 @@ const sleutelsIn = (s: string): string[] => [...s.matchAll(SLEUTEL)].map((m) => 
 function functieLichamen(): Bereik[] {
   const uit: Bereik[] = [];
   for (const b of BRONNEN) {
-    for (const naam of ACHTER_DE_I_FUNCTIES) {
+    for (const { naam, bestand } of [...ACHTER_DE_I_FUNCTIES, ...FUNCTIE_UITLEG_ZICHTBAAR]) {
+      if (b.pad !== bestand) continue;
       for (const m of b.tekst.matchAll(new RegExp(`function ${naam}\\(`, 'g'))) {
         const open = b.tekst.indexOf('{', eindeTag(b.tekst, m.index) );
         const accolade = b.tekst.indexOf('{', m.index + m[0].length);
@@ -138,13 +140,13 @@ describe('wat achter de i staat is besloten (QS8-920)', () => {
   });
 
   it('2: geen tekst met een gevolg of hulpNormaal staat achter de i', () => {
-    const dicht = new Set([...ALTIJD_ZICHTBAAR, ...HULP_NORMAAL, ...VOORGELEGD_NOG_ZICHTBAAR]);
+    const dicht = new Set([...ALTIJD_ZICHTBAAR, ...HULP_NORMAAL]);
     const fout = DIE_SLEUTELS.filter(({ k }) => dicht.has(k));
     expect(fout.map(({ k, pad }) => `${k} in ${pad}: hoort altijd in beeld`)).toEqual([]);
   });
 
   it('het register spreekt zichzelf niet tegen', () => {
-    const dicht = new Set([...ALTIJD_ZICHTBAAR, ...HULP_NORMAAL, ...VOORGELEGD_NOG_ZICHTBAAR]);
+    const dicht = new Set([...ALTIJD_ZICHTBAAR, ...HULP_NORMAAL]);
     expect(ACHTER_DE_I.filter((k) => dicht.has(k))).toEqual([]);
   });
 
@@ -180,15 +182,19 @@ describe('de verhuizing is af (naad: verstopt én weg uit beeld)', () => {
     expect(ACHTER_DE_I.filter((k) => !achter.has(k))).toEqual([]);
   });
 
-  it('5: de voorgelegde twijfelgevallen staan nog open in beeld, tot Quinten beslist', () => {
-    const achter = new Set(DIE_SLEUTELS.map(({ k }) => k));
-    expect(VOORGELEGD_NOG_ZICHTBAAR.filter((k) => achter.has(k))).toEqual([]);
+  it('4b: de functie-uitleggen hangen aan toelichting, op hun eigen plek', () => {
+    for (const { naam, bestand } of ACHTER_DE_I_FUNCTIES) {
+      const gevonden = DEZE.some((b) => b.pad === bestand && new RegExp(`\\b${naam}\\(`).test(b.tekst));
+      expect(gevonden, `${naam}( staat in ${bestand} niet in een toelichting`).toBe(true);
+    }
   });
 
-  it('4b: de functie-uitleggen hangen aan toelichting', () => {
-    for (const naam of ACHTER_DE_I_FUNCTIES) {
-      const gevonden = DEZE.some((b) => new RegExp(`\\b${naam}\\(`).test(b.tekst));
-      expect(gevonden, `${naam}( staat nergens in een toelichting`).toBe(true);
+  it('6: een functie-uitleg die zichtbaar moet blijven staat niet achter de i', () => {
+    for (const { naam, bestand, reden } of FUNCTIE_UITLEG_ZICHTBAAR) {
+      const achter = DEZE.some((b) => b.pad === bestand && new RegExp(`\\b${naam}\\(`).test(b.tekst));
+      expect(achter, `${naam}( in ${bestand} staat achter de i, maar moet zichtbaar blijven: ${reden}`).toBe(false);
+      const bron = BRONNEN.find((b) => b.pad === bestand);
+      expect(bron?.tekst, `${bestand} gebruikt ${naam}( niet meer als hulp`).toMatch(new RegExp(`hulp=\\{${naam}\\(`));
     }
   });
 });

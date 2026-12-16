@@ -1593,7 +1593,7 @@ function Afronden({
 
   return (
     <Card>
-      <Sectie kop={t('afronden.kop')} hulp={t('afronden.alles_af')} />
+      <Sectie kop={t('afronden.kop')} toelichting={t('afronden.alles_af')} />
       {fout === null ? null : <Caption danger>{fout}</Caption>}
       <Button
         onPress={() => setVraagt(true)}
@@ -3438,12 +3438,12 @@ function Afronding({
 
       {/* De pauze ligt helemaal in het verleden: dan gebeurt er meer dan
           vooruit plannen, en dat hoort de gebruiker te weten voordat hij drukt. */}
-      {eind.endDate < vandaag ? <Caption>{t('adempauze.terugwerkend')}</Caption> : null}
+      {eind.endDate < vandaag ? <Toelichting onderwerp={t('adempauze.kop')} tekst={t('adempauze.terugwerkend')} /> : null}
       {/* ⚠️ QS8-873: alleen als het ook echt geweigerd gaat worden. Onder een goed ingevulde week las hij als een
              foutmelding, terwijl uitleg en hint de grens al noemen. */}
       {start.startDate < laatstGesloten ? <Caption danger>{t('adempauze.te_ver_terug')}</Caption> : null}
-      {weekpasWeg === 'terug' ? <Caption>{t('adempauze.weekpas_komt_terug')}</Caption> : null}
-      {weekpasWeg === 'niet_terug' ? <Caption>{t('adempauze.weekpas_komt_niet_terug')}</Caption> : null}
+      {weekpasWeg === 'terug' ? <Toelichting onderwerp={t('adempauze.kop')} tekst={t('adempauze.weekpas_komt_terug')} /> : null}
+      {weekpasWeg === 'niet_terug' ? <Toelichting onderwerp={t('adempauze.kop')} tekst={t('adempauze.weekpas_komt_niet_terug')} /> : null}
     </>
   );
 }

@@ -11,14 +11,20 @@
  * aanroep, dus de test zoekt de functienaam.
  */
 
-/** Achter de i: de 62 uit de lijst plus de twijfelgevallen waar Quinten voor koos (91 plaatsen, 86 sleutels; de functie-uitleggen apart). */
+/** Achter de i: de 62 uit de lijst plus alle twijfelgevallen waar Quinten voor koos (zie QS8-920); de functie-uitleggen apart. */
 export const ACHTER_DE_I: readonly string[] = [
+  'aanmelden.werk_tekst',
+  'adempauze.terugwerkend',
   'adempauze.uitleg',
+  'adempauze.weekpas_komt_niet_terug',
+  'adempauze.weekpas_komt_terug',
   'afronden.afgerond_uitleg',
+  'afronden.alles_af',
   'afronden.een_open',
   'afronden.meer_open',
   'badge.blijven_staan',
   'beheer.huddledag_uitleg',
+  'beheer.sluiten_uitleg',
   'beloning.uitleg',
   'buddyzoek.alternatief_uitleg',
   'coach.bedenking_uitleg',
@@ -30,10 +36,12 @@ export const ACHTER_DE_I: readonly string[] = [
   'coach.zes_vragen',
   'dagzet.uitleg',
   'deelnemen.werkt_niet_uitleg',
+  'doelbewerken.streefdatum_uitleg',
   'goedkeuringsregel.niet_terugwerkend',
   'groepdetail.bolletje_uitleg',
   'groepdetail.gesprek_uitleg',
   'groepnieuw.later_wijzigen',
+  'groepnieuw.wat_daarna_a',
   'groepnieuw.wat_daarna_b',
   'groepshelden.uitleg',
   'herplannen.kleiner_uitleg',
@@ -55,6 +63,7 @@ export const ACHTER_DE_I: readonly string[] = [
   'profiel.uitloggen_uitleg',
   'profiel.viering_beweging',
   'profiel.viering_uitleg',
+  'profiel.weekstart_uitleg',
   'profiel_ander.uitleg_ander',
   'profiel_ander.uitleg_zelf',
   'samen.uitleg',
@@ -69,10 +78,12 @@ export const ACHTER_DE_I: readonly string[] = [
   'teamdoel.ingang_uitleg',
   'tijdzone.van_het_apparaat',
   'uiterlijk.alleen_lokaal',
+  'vandaag.meenemen_uitleg',
   'vandaag.toevoegen_uitleg',
   'vragenlijst.alles_overslaan',
   'vragenlijst.focus.toelichting',
   'vragenlijst.samenvatting.uitleg',
+  'vragenlijst.uren_per_week',
   'vragenlijst.valkuil.toelichting',
   'vragenlijst.voorbeeld.toelichting',
   'wachten.liever_zelf_uitleg',
@@ -83,14 +94,31 @@ export const ACHTER_DE_I: readonly string[] = [
   'weekcoach.uitleg',
   'weekcoach.wat_gebeurt_er',
   'weekcoach.zelfde_tien',
+  'weekpas.achteraf_twee_routes',
   'weekplan.ingeschoven_tekst',
   'weekplan.kost_niets',
   'weekplan.neem_over_uitleg',
   'weekplan.uitleg',
 ];
 
-/** Functie-uitleggen die achter de i staan: de naam van de functie die in `toelichting={...}` wordt aangeroepen. */
-export const ACHTER_DE_I_FUNCTIES: readonly string[] = ['kettingLabel', 'uitlegBij'];
+/** Functie-uitleggen die achter de i staan: de functie die in `toelichting={...}` wordt aangeroepen, en waar. */
+export const ACHTER_DE_I_FUNCTIES: readonly { readonly naam: string; readonly bestand: string }[] = [
+  { naam: 'kettingLabel', bestand: 'src/shared/ui/Ketting.tsx' },
+  { naam: 'uitlegBij', bestand: 'src/schermen/instellingen/InstallerenPaneel.tsx' },
+];
+
+/**
+ * Een functie-uitleg die bewust zichtbaar blijft, met reden. `uitlegBij(stand)` in het meldingenpaneel: de variant
+ * `profiel.meldingen_uit` zegt dat de browser eenmalig om toestemming vraagt, en dat leest de gebruiker vóór de knop
+ * Aanzetten (besluit Quinten 16-12, op de vragen uit #935; de render-tests van QS8-857/858 eisen die tekst ook in beeld).
+ */
+export const FUNCTIE_UITLEG_ZICHTBAAR: readonly { readonly naam: string; readonly bestand: string; readonly reden: string }[] = [
+  {
+    naam: 'uitlegBij',
+    bestand: 'src/schermen/instellingen/MeldingenPaneel.tsx',
+    reden: 'toestemmingstekst van de browser vóór Aanzetten (QS8-857/858, domeinregel 5)',
+  },
+];
 
 /** Altijd in beeld: elke `hulpNormaal` plus de overige teksten met een gevolg, uit de lijst "Zichtbaar houden". */
 export const ALTIJD_ZICHTBAAR: readonly string[] = [
@@ -228,23 +256,3 @@ export const HULP_NORMAAL: readonly string[] = [
   'vindbaar.uitleg',
 ];
 
-/**
- * Twijfelgevallen waar Quinten voor de i koos, maar die de bouwsessie bij nader lezen liet staan omdat ze een gevolg
- * uitleggen dat de gebruiker vóór de tik moet zien (domeinregel 5 en 7). Ze blijven zichtbaar tot Quinten er opnieuw
- * over beslist; de test houdt ze zichtbaar zodat een stille omzetting rood wordt. Wordt het besluit "toch achter de
- * i", dan verhuist de sleutel naar \`ACHTER_DE_I\` en gaat hij hier weg.
- */
-export const VOORGELEGD_NOG_ZICHTBAAR: readonly string[] = [
-  'aanmelden.werk_tekst',
-  'adempauze.terugwerkend',
-  'adempauze.weekpas_komt_niet_terug',
-  'adempauze.weekpas_komt_terug',
-  'afronden.alles_af',
-  'beheer.sluiten_uitleg',
-  'doelbewerken.streefdatum_uitleg',
-  'groepnieuw.wat_daarna_a',
-  'profiel.weekstart_uitleg',
-  'vandaag.meenemen_uitleg',
-  'vragenlijst.uren_per_week',
-  'weekpas.achteraf_twee_routes',
-];

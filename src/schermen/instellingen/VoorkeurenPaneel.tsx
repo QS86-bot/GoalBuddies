@@ -193,7 +193,7 @@ export function WeekStartInstelling({
         }}
         disabled={bezig}
       />
-      <Caption>{t('profiel.weekstart_uitleg')}</Caption>
+      <Toelichting onderwerp={t('weekstart.label')} tekst={t('profiel.weekstart_uitleg')} />
       {fout === null ? null : <Caption danger>{fout}</Caption>}
     </Card>
   );
