@@ -8,6 +8,7 @@ import { space, useTheme } from '../theme';
 import { Pictogramknop } from './Pictogramknop';
 import { Taakbalk, useTaakbalkVorm } from './Taakbalk';
 import { MAX_INHOUDSBREEDTE, toontTaakbalk } from './tabbladen';
+import { kiesTerug } from './terugkeuze';
 import { Eyebrow, Heading } from './Text';
 
 /**
@@ -33,6 +34,8 @@ export interface Terug {
   readonly naar: Href;
   /** Alleen zetten als "Terug" hier te weinig zegt; wordt het schermlezerlabel. */
   readonly label?: string | undefined;
+  /** Altijd naar `naar`, ook met geschiedenis — voor een onderdeel dat naar zijn lijst terug moet (QS8-905). */
+  readonly vast?: boolean | undefined;
 }
 
 interface Props {
@@ -75,18 +78,18 @@ interface Props {
  *    zes waren op web precies zo dood als de schermen zónder knop. Eén hook
  *    zodat de volgende schrijver de val niet opnieuw hoeft te vinden.
  */
-export function useTerug(naar: Href): () => void {
+export function useTerug(naar: Href, vast = false): () => void {
   const router = useRouter();
 
   return () => {
-    if (router.canGoBack()) router.back();
+    if (kiesTerug(router.canGoBack(), vast) === 'terug') router.back();
     else router.replace(naar);
   };
 }
 
 /** De terugknop in de kop van elk scherm buiten de tabbladen: een pijl, met het label als schermlezertekst en tooltip (QS8-912). */
-function TerugKnop({ naar, label }: Terug) {
-  const terug = useTerug(naar);
+function TerugKnop({ naar, label, vast }: Terug) {
+  const terug = useTerug(naar, vast === true);
   return (
     <View style={styles.terug}>
       <Pictogramknop glyph="arrow-left" onPress={terug} accessibilityLabel={label ?? t('nav.terug')} />
