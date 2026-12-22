@@ -249,7 +249,7 @@ export const NAGEKEKEN = {
   },
   glob: {
     ernst: 'moderate',
-    advisories: [1250818, 1251594],
+    advisories: [1250818],
     reparatie: 'gratis',
     in_bundel: false,
     marker: 'nocase option contradicts provided scurry option',
@@ -273,7 +273,12 @@ export const NAGEKEKEN = {
       'tegen 316 op de controlegrep `supabase`. **Komt terug als:** de Expo-patch landt (dan ' +
       'valt de rij weg en meldt de controle dat), of een eigen script `glob` gaat gebruiken met ' +
       'een `ignore` uit invoer van buiten. Uitleg in ' +
-      '`docs/decisions/2026-12-06-drie-advisories-gerepareerd-twee-nagekeken.md`.',
+      '`docs/decisions/2026-12-06-drie-advisories-gerepareerd-twee-nagekeken.md`. ' +
+      '📏 **Opnieuw nagekeken op 22-12-2026 (QS8-943):** npm meldt 1251594 niet meer; alleen ' +
+      '1250818 staat er nog, met `>=13.0.5 <=14.0.5`. Er is niets aan de boom veranderd ' +
+      '(`glob@13.0.7` onder dezelfde vijf ouders). Een verse `npm run build` met ' +
+      'dummy-EXPO_PUBLIC-waarden geeft opnieuw **nul** treffers op de marker, tegen 327 op ' +
+      '`supabase`. Uitleg in `docs/decisions/2026-12-22-plist-nagekeken-en-een-glob-advisory-ingetrokken.md`.',
   },
   minimatch: {
     ernst: 'moderate',
@@ -323,6 +328,33 @@ export const NAGEKEKEN = {
       'de marker toch gaat bevatten. De rij valt weg zodra react-native-svg `css-select` ≥7 ' +
       '(`css-what@^8`) meeneemt. Uitleg in ' +
       '`docs/decisions/2026-12-10-css-what-nagekeken-geen-override-naar-een-esm-major.md`.',
+  },
+  plist: {
+    ernst: 'high',
+    advisories: [1253785],
+    reparatie: 'gratis',
+    in_bundel: false,
+    marker: 'malformed document. First element should be <plist>',
+    reden:
+      'Nieuw op 22-12-2026 (QS8-943), `<5.0.1`: onbegrensde recursie in de parser ' +
+      '(GHSA-rwwr-mcmf-whxp). ' +
+      '📏 Pad: `expo > @expo/config-plugins@57.0.8 > xcode@3.0.1 > simple-plist@1.3.1 > ' +
+      'plist@3.1.1`, en alleen daar. Dat is prebuild-tooling die de eigen Xcode-projectbestanden ' +
+      'leest, net als `uuid` hierboven. Nul imports in `src/`, `app/`, `supabase/functions/` en ' +
+      '`scripts/`. Verse `npm run build` met dummy-EXPO_PUBLIC-waarden (dist/ van 6,1 MB, twee ' +
+      'JS-bestanden): **nul** treffers op de marker uit `plist/lib/parse.js` en **nul** op ' +
+      '`Invalid PLIST tag`, tegen 327 op de controlegrep `supabase`. ' +
+      '📏 Geen reparatie binnen bereik: de eerste vaste versie is 5.0.1, een ESM-only major ' +
+      '(`type: module`), terwijl `simple-plist` `plist@^3.0.5` met `require` laadt. Een ' +
+      '`overrides`-regel haalt dus de API onder het pakket weg, zelfde afweging als bij ' +
+      '`css-what`. ⚠️ **`reparatie: gratis` is wat npm zegt en is hier geen reparatie:** ' +
+      '`npm audit fix --omit=dev --dry-run` doet 142 toevoegingen, 36 verwijderingen en 109 ' +
+      'wijzigingen (`expo` 57.0.13 → 57.0.34, `xcode` 3.0.1 → 4.0.0, `simple-plist` → 1.4.0), ' +
+      'en 📏 `simple-plist@1.4.0` vraagt nog steeds `plist@^3.0.5`. **Wordt zwaarder als:** ' +
+      'eigen code of een geplande taak een plist uit invoer van buiten gaat parsen, of de ' +
+      'bundel de marker toch gaat bevatten. De rij valt weg zodra `simple-plist` of `xcode` ' +
+      'een `plist` ≥5.0.1 meeneemt; de controle meldt het zelf. Uitleg in ' +
+      '`docs/decisions/2026-12-22-plist-nagekeken-en-een-glob-advisory-ingetrokken.md`.',
   },
 };
 
