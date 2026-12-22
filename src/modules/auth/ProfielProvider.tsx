@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 import { reportError } from '../../lib/observability';
 import { zetTaal } from '../../shared/i18n';
@@ -66,22 +66,25 @@ const ProfielContext = createContext<ProfielContextWaarde>({
   afrondenVoorbij: () => undefined,
 });
 
-export function ProfielProvider({ children }: { readonly children: React.ReactNode }) {
-  const { userId, loading: sessieLaadt } = useSession();
-
+/**
+ * Het profiel laden, en bij elke uitkomst weten van wíé die is — QS8-961.
+ *
+ * ⚠️⚠️ **Alles wat hier naar buiten gaat, is van de huidige gebruiker of het gaat niet.** Er stond
+ *    `userId ? profiel : null`, met de uitleg dat een oude rij zo nooit kon doorlekken. Dat klopte
+ *    alleen voor uitloggen. Zodra B inlogde was er weer een gebruiker, en kreeg hij het profiel
+ *    van A tot het zijne binnen was — en mislukte dat, dan bleef het staan en rekende Vandaag met
+ *    de tijdzone en de weekstart van A.
+ *
+ * ⚠️ Geen `setProfiel(null)` bij een wissel. Dat zou een setState in de effectbody zijn: een render
+ *    te laat, en dus één beeld met de verkeerde naam. Afleiden heeft die render niet.
+ */
+function useGeladenProfiel(userId: string | null, sessieLaadt: boolean) {
   const [profiel, setProfiel] = useState<Profiel | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<unknown>(null);
+  const [fout, setFout] = useState<{ readonly van: string; readonly fout: unknown } | null>(null);
+  /** Voor wie de laatste laadbeurt klaar is, gelukt of niet. */
+  const [klaarVoor, setKlaarVoor] = useState<string | null>(null);
   const [teller, setTeller] = useState(0);
-  // ⚠️ Van wie de vlag is, en niet alleen of hij staat: zo lekt hij nooit naar
-  //    de volgende gebruiker op dit apparaat, zonder setState bij het uitloggen.
-  const [netAfgerondVoor, setNetAfgerondVoor] = useState<string | null>(null);
 
-  // ⚠️ Geen `setProfiel(null)` bij uitloggen. Dat zou een setState in de
-  //    effectbody zijn, en React klaagt daar terecht over: het levert een extra
-  //    renderronde op voor iets dat gewoon af te leiden is. De uitgelogde stand
-  //    wordt hieronder afgeleid, waardoor een oude profielrij nooit kan
-  //    doorlekken naar de volgende gebruiker.
   useEffect(() => {
     if (sessieLaadt || !userId) return;
 
@@ -104,14 +107,14 @@ export function ProfielProvider({ children }: { readonly children: React.ReactNo
         //    Nederlands terug — dat is precies waarom `locale` nullable is.
         if (gevonden?.locale) zetTaal(gevonden.locale);
 
-        setError(null);
+        setFout(null);
       })
-      .catch((fout: unknown) => {
-        reportError(fout, 'profile.provider', { user_id: userId });
-        if (levend) setError(fout);
+      .catch((reden: unknown) => {
+        reportError(reden, 'profile.provider', { user_id: userId });
+        if (levend) setFout({ van: userId, fout: reden });
       })
       .finally(() => {
-        if (levend) setLoading(false);
+        if (levend) setKlaarVoor(userId);
       });
 
     return () => {
@@ -119,45 +122,70 @@ export function ProfielProvider({ children }: { readonly children: React.ReactNo
     };
   }, [userId, sessieLaadt, teller]);
 
-  const herlaad = useHerlaad(profiel === null, setLoading, setTeller);
+  const eigen = userId !== null && profiel?.id === userId ? profiel : null;
+  const ontbreekt = eigen === null;
+  // ⚠️ Is er nog geen profiel, dan telt een herlaadronde als laden: anders blijft de fout staan en
+  //    lijkt de herlaadknop niets te doen (QS8-950). Staat er al een profiel, dan geen spinner.
+  const herlaad = useCallback(() => {
+    if (ontbreekt) setKlaarVoor(null);
+    setTeller((n) => n + 1);
+  }, [ontbreekt]);
+
+  return {
+    profiel: eigen,
+    // Zonder gebruiker is er geen profiel, en valt er ook niets te laden.
+    loading: sessieLaadt || (userId !== null && klaarVoor !== userId),
+    error: fout !== null && fout.van === userId ? fout.fout : null,
+    herlaad,
+    zetProfiel: useAlleenVanNu(userId, setProfiel),
+  };
+}
+
+/**
+ * Een opslag van A die pas na de wissel terugkomt, mag het profiel van B niet verdringen: dan stond
+ * er voor B geen profiel meer, zonder dat er iets laadt.
+ */
+function useAlleenVanNu(userId: string | null, zet: (profiel: Profiel) => void): (profiel: Profiel) => void {
+  const nu = useRef(userId);
+  useEffect(() => {
+    nu.current = userId;
+  }, [userId]);
+  return useCallback(
+    (nieuw: Profiel) => {
+      if (nieuw.id === nu.current) zet(nieuw);
+    },
+    [zet],
+  );
+}
+
+export function ProfielProvider({ children }: { readonly children: React.ReactNode }) {
+  const { userId, loading: sessieLaadt } = useSession();
+  const { profiel, loading, error, herlaad, zetProfiel } = useGeladenProfiel(userId, sessieLaadt);
+  // ⚠️ Van wie de vlag is, en niet alleen of hij staat: zo lekt hij nooit naar
+  //    de volgende gebruiker op dit apparaat, zonder setState bij het uitloggen.
+  const [netAfgerondVoor, setNetAfgerondVoor] = useState<string | null>(null);
 
   const zetAfgerondProfiel = useCallback((afgerond: Profiel, opties: AfrondOpties) => {
-    setProfiel(afgerond);
+    zetProfiel(afgerond);
     if (opties.vragenlijst) setNetAfgerondVoor(afgerond.id);
-  }, []);
+  }, [zetProfiel]);
   const afrondenVoorbij = useCallback(() => setNetAfgerondVoor(null), []);
 
   const waarde = useMemo<ProfielContextWaarde>(
     () => ({
-      // Zonder gebruiker is er geen profiel, en valt er ook niets te laden.
-      profiel: userId ? profiel : null,
-      loading: sessieLaadt || (userId ? loading : false),
-      error: userId ? error : null,
+      profiel,
+      loading,
+      error,
       herlaad,
-      zetProfiel: setProfiel,
+      zetProfiel,
       netAfgerond: userId !== null && netAfgerondVoor === userId,
       zetAfgerondProfiel,
       afrondenVoorbij,
     }),
-    [userId, profiel, loading, sessieLaadt, error, herlaad, netAfgerondVoor, zetAfgerondProfiel, afrondenVoorbij],
+    [userId, profiel, loading, error, herlaad, zetProfiel, netAfgerondVoor, zetAfgerondProfiel, afrondenVoorbij],
   );
 
   return <ProfielContext.Provider value={waarde}>{children}</ProfielContext.Provider>;
-}
-
-/**
- * ⚠️ Is er nog geen profiel, dan telt een herlaadronde als laden: anders blijft de fout staan en lijkt de
- *    herlaadknop niets te doen (QS8-950). Staat er al een profiel, dan blijft dat staan zonder spinner.
- */
-function useHerlaad(
-  ontbreekt: boolean,
-  zetLaden: (laadt: boolean) => void,
-  zetTeller: (volgende: (n: number) => number) => void,
-): () => void {
-  return useCallback(() => {
-    if (ontbreekt) zetLaden(true);
-    zetTeller((n) => n + 1);
-  }, [ontbreekt, zetLaden, zetTeller]);
 }
 
 export function useProfiel(): ProfielContextWaarde {
