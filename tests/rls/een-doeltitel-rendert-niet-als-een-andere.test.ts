@@ -113,7 +113,8 @@ describe.skipIf(!rlsTestsConfigured)('een doeltitel rendert niet als een andere'
         .insert({ goal_id: doelId, group_id: groepId });
       expect(koppel.error, `koppelen mislukte: ${koppel.error?.message}`).toBeNull();
 
-      const vooraf = await vreemde.db.rpc('invite_preview', { code });
+      // QS8-947 (0367): alleen een lid krijgt nog een doeltitel te zien, dus de eigenaar leest mee.
+      const vooraf = await eigenaar.db.rpc('invite_preview', { code });
       expect(vooraf.error, `invite_preview viel om: ${vooraf.error?.message}`).toBeNull();
       expect(
         JSON.stringify(vooraf.data ?? {}),
@@ -126,7 +127,7 @@ describe.skipIf(!rlsTestsConfigured)('een doeltitel rendert niet als een andere'
         .update({ title: `Sparen voor ${RLO}gpj.exe` })
         .eq('id', doelId);
 
-      const uit = await vreemde.db.rpc('invite_preview', { code });
+      const uit = await eigenaar.db.rpc('invite_preview', { code });
       expect(uit.error).toBeNull();
 
       // ⚠️ De hele kaart en niet alleen `goal_title`: de belofte gaat over wat
