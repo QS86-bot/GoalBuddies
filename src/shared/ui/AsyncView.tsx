@@ -68,7 +68,7 @@ export function AsyncView<T>({
   }
 
   if (data === undefined || isEmpty(data)) {
-    return <EmptyState title={empty.title} body={empty.body} action={empty.action} />;
+    return <EmptyState groot title={empty.title} body={empty.body} action={empty.action} />;
   }
 
   return <>{children(data)}</>;

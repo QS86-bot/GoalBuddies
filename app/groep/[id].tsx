@@ -340,6 +340,7 @@ export default function GroepDetail() {
             */}
             <Card>
               <Sectie kop={t('groepdetail.gesprek')} hulp={t('groepdetail.gesprek_uitleg')} />
+<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               <Button
                 variant="secundair"
                 block
@@ -348,6 +349,7 @@ export default function GroepDetail() {
                 {t('groepdetail.naar_weekafsluiting')}
               </Button>
               <Pictogramknop glyph="chat-outline" block tekst={t('groepdetail.naar_chat')} accessibilityLabel={t('groepdetail.naar_chat')} onPress={() => router.push(`/groep/chat/${id}`)} />
+</View>
             </Card>
 
             <TeamdoelenIngang groupId={id} />

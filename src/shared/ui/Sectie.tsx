@@ -5,6 +5,7 @@ import { space } from '../theme';
 import { Button } from './Button';
 import { EmptyState } from './EmptyState';
 import { heeftGrofteWijzer, sectieInspringing } from './raakmaat';
+import { kopRondje, MetRondje } from './prototype995';
 import { Body, Caption, Sectiekop } from './Text';
 
 /**
@@ -43,8 +44,8 @@ export function Sectie({ kop, hulp, hulpNormaal = false, fout, actie, leeg, chil
   const inspring = sectieInspringing(Platform.OS, heeftGrofteWijzer());
   return (
     <View testID="sectie" style={styles.sectie}>
-      <View testID="sectie-kop" style={{ paddingLeft: inspring }}>
-        <Sectiekop>{kop}</Sectiekop>
+      <View testID="sectie-kop" style={{ paddingLeft: kopRondje(kop) ? 0 : inspring }}>
+        <MetRondje kop={kop}><Sectiekop>{kop}</Sectiekop></MetRondje>
       </View>
       {hulp === undefined ? null : (
         <View testID="sectie-hulp" style={{ paddingLeft: inspring }}>

@@ -3,6 +3,8 @@ import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from '
 
 import { knopkleuren, knopmaat, useTheme, vorm, type KnopVariant } from '../theme';
 
+import { Pictogramknop } from './Pictogramknop';
+import { knopGlyph } from './prototype995';
 import { focusRing } from './a11y';
 import { keuzeEigenschappen } from './keuze-aria';
 import { heeftGrofteWijzer, raakminimum } from './raakmaat';
@@ -52,6 +54,7 @@ export function Button({
   accessibilityHint,
   gekozen,
 }: Props) {
+  const glyph995 = knopGlyph(children);
   const theme = useTheme();
   const [heeftFocus, setFocus] = useState(false);
   const [hover, setHover] = useState(false);
@@ -60,6 +63,10 @@ export function Button({
   const minimum = raakminimum(Platform.OS, heeftGrofteWijzer());
   const uit = disabled || busy;
   const keuzeAria = gekozen === undefined ? undefined : keuzeEigenschappen(gekozen, Platform.OS === 'web');
+
+  if (glyph995 !== undefined) {
+    return <Pictogramknop glyph={glyph995 as never} onPress={onPress} disabled={uit} accessibilityLabel={accessibilityLabel ?? String(children)} />;
+  }
 
   return (
     <Pressable

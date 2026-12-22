@@ -30,9 +30,9 @@ interface Props {
   readonly disabled?: boolean;
 }
 
-const BAAN = { breed: 52, hoog: 30 } as const;
-const KNOP = 22;
-const RAND = 3;
+const BAAN = { breed: 30, hoog: 16 } as const;
+const KNOP = 12;
+const RAND = 1;
 
 export function Schakelaar({ aan, onPress, label, disabled = false }: Props) {
   const theme = useTheme();
@@ -67,7 +67,7 @@ export function Schakelaar({ aan, onPress, label, disabled = false }: Props) {
       <View
         style={[
           styles.knop,
-          { backgroundColor: aan ? c.text : c.grey },
+          { backgroundColor: aan ? c.panel : c.grey },
           aan ? styles.knopAan : styles.knopUit,
         ]}
       />

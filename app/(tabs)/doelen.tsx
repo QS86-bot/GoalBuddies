@@ -143,6 +143,7 @@ export default function Doelen() {
         doelId={verwijzingsdoel({ paginaNr, totaal: pagina?.totaal, doelIds: rijen.map((d) => d.id) })}
       />
 
+<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
       <Pictogramknop
         glyph="plus"
         block
@@ -169,6 +170,7 @@ export default function Doelen() {
       <Button variant="secundair" block onPress={() => router.push('/doel/nieuw')}>
         {t('doelen.zelf_invullen')}
       </Button>
+</View>
 
       <AsyncView
         loading={loading}
