@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { userCycle } from '../../src/shared/time';
@@ -174,6 +176,27 @@ describe.skipIf(!rlsTestsConfigured)('notitie en bewijsfoto van een voltooiing (
 
     it('geeft een niet-lid niets', async () => {
       expect(await bewijs(f.carol)).toEqual([]);
+    });
+
+    it.runIf(metStorage)('geeft de beoordelaar een vervangen voltooiing niet, de eigenaar wel', () => {
+      // ⚠️ De week staat nog op `pending`; alleen de vervanging sluit hier. De
+      //    oude poging is een tweede rij die al naar de huidige verwijst.
+      const aantalVoor = (wie: TestUser): string => {
+        const claims = JSON.stringify({ sub: wie.id, role: 'authenticated' });
+        const oud = randomUUID();
+        return psql(
+          `begin;
+           insert into public.completions
+             (id, weekly_goal_id, user_id, achieved_level, note, cycle_start_date, superseded_by)
+           select '${oud}', weekly_goal_id, user_id, achieved_level, 'oude poging', cycle_start_date, id
+             from public.completions where id = '${f.voltooiing}';
+           select set_config('request.jwt.claims', '${claims}', true);
+           set local role authenticated;
+           select 'aantal=' || count(*) from voltooiing_bewijs('${oud}');
+           rollback;`,
+        ).replace(/[\s\S]*aantal=(\d+)[\s\S]*/, '$1');
+      };
+      expect([aantalVoor(f.alice), aantalVoor(f.bob)]).toEqual(['1', '0']);
     });
 
     it.runIf(metStorage)('laat de eigenaar en de beoordelaar de foto lezen, een niet-lid niet', () => {

@@ -7,6 +7,17 @@
 --   drop function if exists public.voltooiing_bewijs(uuid);
 --   drop function if exists public.mag_bewijs_zien(uuid);
 --
+-- ⚠️⚠️ **Uitrolvolgorde: eerst de webclient, dan deze migratie.** De oude client
+--    rondt af met `insert … returning *`, en die weigert de database hierna: dan
+--    kan niemand een week afronden. De nieuwe client werkt ook op het oude schema.
+--    Dit is de omgekeerde volgorde van `docs/DEPLOY.md` §2.3a.
+--
+-- laat bewust vallen: select 1 from completions c where c.attachment_url = pad
+-- laat bewust vallen: c.note as note,
+-- laat bewust vallen: c.attachment_url as attachment_url,
+-- laat bewust vallen: q.note,
+-- laat bewust vallen: q.attachment_url,
+--
 -- ---------------------------------------------------------------------------
 -- Waar dit vandaan komt
 -- ---------------------------------------------------------------------------

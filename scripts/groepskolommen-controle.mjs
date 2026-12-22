@@ -199,7 +199,8 @@ export const CENSUS = {
   },
   completions: {
     groepszichtbaar: true,
-    kolommen: 'id, weekly_goal_id, user_id, achieved_level, note, attachment_url, cycle_start_date, submitted_at, superseded_by',
+    // `note` en `attachment_url` staan er sinds 0367 niet meer in (QS8-954).
+    kolommen: 'id, weekly_goal_id, user_id, achieved_level, cycle_start_date, submitted_at, superseded_by',
   },
   daily_moves: {
     groepszichtbaar: true,

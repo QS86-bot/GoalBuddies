@@ -33,9 +33,28 @@ de nieuwe test ging vóór de reparatie op 8 van de 11 gevallen rood.
    Orchestrator B; de vraag ligt nog bij Quinten.
 2. Wie al goedgekeurd heeft terwijl er nog meer goedkeuringen nodig zijn, houdt leesrecht tot de week niet
    meer `pending` is.
-3. **Realtime is niet gemeten.** `completions` staat in de publicatie. Supabase Realtime filtert kolommen op
-   het SELECT-recht van de abonnee; dat is hier niet nagespeeld, want de lokale stack heeft geen Realtime.
+3. **Realtime: gelezen, niet met een event gemeten.** `completions` staat in de publicatie. Op productie
+   (22-12, alleen lezend) zet `realtime.apply_rls()` per kolom een vlag uit `has_column_privilege()` van de
+   rol van de abonnee. Dat de twee kolommen daardoor niet in een INSERT- of UPDATE-bericht staan, volgt uit
+   die definitie; een echt event is niet afgevangen, want de lokale stack heeft geen Realtime.
+
+## Uitrolvolgorde
+
+**Eerst de webclient, dan migratie 0367.** De oude client rondt een week af met `insert … returning *`, en
+dat weigert de database na 0367 (gemeten door de security-review). De nieuwe client werkt ook op het oude
+schema. Een tab die nog de oude bundel draait, kan tot een herlaadbeurt niet afronden.
+
+## Gemeten: elke grendel met de hand gebroken (22-12, lokale stack)
+
+| Mutatie | Rood |
+|---|---|
+| statusfilter uit `mag_bewijs_zien()` | 4, o.a. de gemiste week en "na de goedkeuring" |
+| vervangen voltooiing telt mee | 1 |
+| teamtak weg | 3 in `aandeel-dicht` |
+| groepstak weg | 7 |
+| SELECT weer op de hele tabel | 3 |
+| `mag_bewijsfoto_lezen()` zonder voorwaarde | 8 |
 
 ## Niet in deze wijziging
 
-Zelf per voltooiing delen (DR4 "half", QS8-923) is een verruiming en hangt aan de toestemming van QS8-925.
+Zelf per voltooiing delen (DR4 "half", QS8-923) is een verruiming en hangt aan de toestemming van QS8-925. Dat is QS8-962.
