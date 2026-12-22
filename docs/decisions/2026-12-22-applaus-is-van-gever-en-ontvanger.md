@@ -13,7 +13,7 @@ aantal. De push staat standaard uit.
 |---|---|
 | Tabel, RLS, RPC, grens op de melding | `supabase/migrations/0367_applaus_op_een_goedgekeurde_voltooiing.sql` |
 | Allowlist-kopie en weigergronden | `src/modules/completions/applaus-schemas.ts` |
-| Client | `src/modules/completions/applaus.ts`, `src/modules/completions/useApplaus.ts` |
+| Client | `src/modules/completions/applaus.ts`, `src/schermen/chat/useApplaus.ts` |
 | Scherm | `src/shared/ui/Applausrij.tsx`, `src/schermen/chat/ApplausOnderBericht.tsx`, `app/groep/chat/[id].tsx` |
 | Push | `src/modules/notifications/regels.ts`, `supabase/functions/notificaties/index.ts` |
 | Tests | `tests/rls/applaus.test.ts`, `src/modules/notifications/regels.test.ts` |
@@ -76,6 +76,28 @@ aantal. De push staat standaard uit.
 10. **Geen systeembericht.** `chat_messages_system_event_bekend` blijft ongemoeid.
    Een systeembericht zou applaus groepszichtbaar maken. Niet in de
    realtime-publicatie, dus `REPLICA IDENTITY` speelt niet.
+11. **De registerfuncties zijn `stable` en niet `immutable`.** `applaus_soorten()`
+    en `applaus_plafond()` hebben een constant lichaam. Als `immutable` vouwt de
+    planner ze tot hun waarde, en dan verdwijnt de aanroep uit het plan dat
+    PostgREST per poolverbinding hergebruikt. De EXECUTE-toets komt er dan nooit
+    meer aan te pas: één aanroep door een bevoorrechte rol, en de `revoke` geldt
+    niet meer voor wie die verbinding daarna gebruikt (QS8-433, 0254;
+    `volatiliteit:controle` werd hier rood). `stable` belooft minder en is dus
+    altijd veilig. Geen van de twee staat in een CHECK of een index, en die zijn
+    de enige plekken die `immutable` eisen. De CHECK
+    `completion_applause_soort_bekend` draagt de lijst letterlijk; de
+    tweezijdige toets in `tests/rls/applaus.test.ts` houdt die twee gelijk.
+12. **De hook woont in de schermlaag, zodat er geen `levend`-vlag bij komt.**
+    `useApplaus` staat in `src/schermen/chat/` en gebruikt `useAsync`. De
+    datalaag mag `src/shared/ui` niet importeren (QS8-207), en in
+    `src/modules/completions` had de hook een eigen vlag nodig gehad. Dan was het
+    plafond van `levend:controle` van 21 naar 22 gegaan, en een ratel die omhoog
+    gaat is een grendel die zwakker wordt. De ruil: elke beurt vraagt het applaus
+    van **alle** voltooiingen in beeld opnieuw op, en niet alleen van de nieuwe.
+    Dat blijft in porties van vijftig (regel 12). De weergave wordt afgeleid uit
+    één antwoord in plaats van samengevoegd, en `useAsync` houdt de vorige
+    uitslag vast tot de nieuwe er is. Wat ik in deze sessie zelf gaf, legt de
+    hook optimistisch over die uitslag heen.
 
 ## De bundeling: één melding per dag, op de klok van de ontvanger
 
@@ -141,6 +163,8 @@ gedraaid. De rij noemt de test die omviel.
 | M15 drempel per groep (de eerste vorm) | intrekking in één van twee groepen lekt niet |
 | M16 weigering bij een blokkade (de eerste vorm) | verraadt een blokkade niet |
 | M17 leesfilter in twee richtingen (`blokkade_tussen`, de tweede vorm) | laat al ontvangen applaus staan als de gever de ontvanger later blokkeert |
+| M18 filter van `applaus_melding_voor()` in twee richtingen | laat een blokkade alleen in de richting van de ontvanger tellen |
+| M18b filter van `applaus_melding_voor()` weg | dezelfde |
 
 📏 De eerste ronde liet M5a, M5b, M8 en M13 groen: twee grendels die elkaar overlappen
 (stand en drempel; dagtoets en `created_at` na de vorige melding) en een datumtoets die
@@ -156,6 +180,12 @@ leesfilter werkte in twee richtingen, zodat de ontvanger aan verdwenen applaus z
 gever hem blokkeerde. Verwerkt zoals in keuze 9 en met M17 geijkt. M1, M2 en de
 UI-wijziging (een gegeven soort is accent, niet uitgeschakeld) zijn in de herreview
 akkoord bevonden.
+
+Een derde ronde keek alleen naar de diff sinds ronde 2 en gaf **akkoord**: N1 is
+opgelost, de nieuwe vorm is geen orakel, en `immutable` → `stable` brengt niets in
+gevaar. Twee punten met risico Laag zijn direct verwerkt. Het filter van
+`applaus_melding_voor()` stond onder geen test; dat is nu het geval, geijkt met M18
+en M18b. Daarnaast zijn twee verouderde commentaarregels gecorrigeerd.
 L1 staat in `docs/ENGINEER-REVIEW.md`; L2 (applaus ook in groepen van onbekenden) en L3
 (de `.in()` van vijftig ids) zijn als aanname en als gemeten in orde genoteerd.
 

@@ -76,7 +76,6 @@ export async function fetchApplaus(
   if (ids.length === 0) return { ok: true, waarde: [] };
   // ⚠️ Via de RPC en niet via de tabel: de ontvanger ziet geen applaus van iemand die hij zelf
   //    blokkeerde, en dat filter kan alleen een definer-functie zetten (0367, H1 en N1).
-  //    een blokkade bestaat, en dat filter kan alleen een definer-functie zetten (0367, H1).
   const { data, error } = await applausDb().rpc('applaus_bij', { p_completion_ids: ids });
 
   if (error) {

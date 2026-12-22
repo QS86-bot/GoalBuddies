@@ -73,23 +73,7 @@ const WORTEL = join(dirname(fileURLToPath(import.meta.url)), '..');
  *    eigen kop voor waarschuwt. Zonder vlag is dit geen stijlkwestie maar een
  *    gegevenslek tussen twee accounts op één toestel.
  */
-/**
- * ⚠️ **21 → 22 op 22-12-2026 (QS8-932), en ook dat is de verkeerde kant op.** Het
- *    gesprek staat hier.
- *
- *    De vlag erbij is die in `src/modules/completions/useApplaus.ts`. `useAsync()`
- *    is daar niet te gebruiken: die staat in `src/shared/ui`, en de datalaag mag
- *    daar niets uit importeren (QS8-207, `no-restricted-imports`). Daarom heeft
- *    `useTeBeoordelen.ts` in dezelfde module ook een eigen vlag. Daarnaast past de vorm
- *    niet: de hook voegt porties samen met wat eerdere pagina's al ophaalden, en
- *    vervangt geen lading. Een poging met `useAsync` plus een samenvoegend effect
- *    gaf naast de importfout ook `set-state-in-effect`.
- *
- *    De vlag is daar load-bearing: wisselt de gebruiker terwijl een portie
- *    onderweg is, dan zou het antwoord voor de vorige gebruiker anders nog in de
- *    kaart van eigen reacties landen.
- */
-export const PLAFOND = 22;
+export const PLAFOND = 21;
 
 /** Waar de vlag telt. `useAsync` zelf en zijn test horen er niet bij. */
 export const UITGEZONDERD = ['src/shared/ui/useAsync.ts', 'src/shared/ui/useAsync.test.ts'];

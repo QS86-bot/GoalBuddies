@@ -402,6 +402,8 @@ describe.skipIf(!beschikbaar)('de gebundelde applausmelding: hoogstens één per
   let auckland: TestUser; // ontvanger in Pacific/Auckland
   let gever: TestUser;
   let ingetrokkenOntvanger: TestUser; // heeft alleen applaus op een ingetrokken goedkeuring
+  let doorGeverGeblokkeerd: TestUser; // de gever blokkeert hem ná het applaus
+  let blokkeertGever: TestUser; // blokkeert zelf de gever ná het applaus
   const groepen: string[] = [];
   const vlag = (aan: boolean) =>
     psql(`create or replace function public.applaus_melding_aan() returns boolean language sql stable
@@ -412,18 +414,22 @@ describe.skipIf(!beschikbaar)('de gebundelde applausmelding: hoogstens één per
     psql(`insert into public.notifications_sent (user_id, kind, local_date) values ('${wie.id}', 'applause_digest', ${datum})`);
 
   beforeAll(async () => {
-    [amsterdam, auckland, gever, ingetrokkenOntvanger] = await Promise.all([
+    [amsterdam, auckland, gever, ingetrokkenOntvanger, doorGeverGeblokkeerd, blokkeertGever] = await Promise.all([
       createTestUser('applaus-ams'),
       createTestUser('applaus-akl'),
       createTestUser('applaus-gever'),
       createTestUser('applaus-ingetrokken'),
+      createTestUser('applaus-geblokkeerd'),
+      createTestUser('applaus-blokkeerder'),
     ]);
     psql(`update public.profiles set tz = 'Europe/Amsterdam' where id = '${amsterdam.id}'`);
     psql(`update public.profiles set tz = 'Pacific/Auckland' where id = '${auckland.id}'`);
     const g = await maakGroep(gever, 'Meldgroep');
     groepen.push(g.id);
-    for (const wie of [amsterdam, auckland, ingetrokkenOntvanger]) await doeMee(wie, g.code);
-    for (const wie of [amsterdam, auckland]) {
+    for (const wie of [amsterdam, auckland, ingetrokkenOntvanger, doorGeverGeblokkeerd, blokkeertGever]) {
+      await doeMee(wie, g.code);
+    }
+    for (const wie of [amsterdam, auckland, doorGeverGeblokkeerd, blokkeertGever]) {
       const v = maakVoltooiing(wie, g.id, `Meld ${wie.id.slice(0, 4)}`);
       await keurGoed(gever, v, g.id, wie);
       for (const soort of APPLAUS_SOORTEN) expect(uitkomst(await applaus(gever, v, g.id, soort))).toBe('ok');
@@ -436,6 +442,7 @@ describe.skipIf(!beschikbaar)('de gebundelde applausmelding: hoogstens één per
 
   afterAll(async () => {
     vlag(false);
+    psql(`delete from public.user_blocks where blocker_id in ('${gever.id}', '${blokkeertGever.id}')`);
     await adminDb().from('group_members').delete().in('group_id', groepen);
     await adminDb().from('groups').delete().in('id', groepen);
     await removeTestUsers();
@@ -498,6 +505,16 @@ describe.skipIf(!beschikbaar)('de gebundelde applausmelding: hoogstens één per
   it('telt applaus op een ingetrokken goedkeuring niet mee voor de melding', () => {
     expect(telApplaus(`receiver_id = '${ingetrokkenOntvanger.id}'`)).toBe(1);
     expect(melding(ingetrokkenOntvanger)).toBe('f');
+  });
+
+  it('laat een blokkade alleen in de richting van de ontvanger tellen (security-review N1, ronde 3)', () => {
+    // ⚠️ Blokkeert de gever de ontvanger, dan blijft de melding: anders zou het uitblijven ervan de
+    //    blokkade verraden (0145). Blokkeert de ontvanger zelf de gever, dan telt diens applaus niet.
+    vlag(true);
+    psql(`insert into public.user_blocks (blocker_id, blocked_id) values
+          ('${gever.id}', '${doorGeverGeblokkeerd.id}'), ('${blokkeertGever.id}', '${gever.id}')`);
+    expect(melding(doorGeverGeblokkeerd)).toBe('t');
+    expect(melding(blokkeertGever)).toBe('f');
   });
 
   it('staat geen ref_id toe, zodat de index "één per dag" van toepassing blijft', () => {

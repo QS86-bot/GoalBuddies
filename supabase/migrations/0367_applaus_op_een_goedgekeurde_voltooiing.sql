@@ -202,8 +202,8 @@ begin
 
   -- ⚠️ **Geen weigering bij een blokkade** (security-review H1): een eigen uitkomst
   --    vertelt de geblokkeerde dat hij geblokkeerd is, en dat verbiedt 0145. De rij
-  --    wordt geschreven; de SELECT-policy verbergt hem voor de ontvanger en de push
-  --    telt hem niet.
+  --    wordt geschreven. Heeft de ontvanger de gever zelf geblokkeerd, dan verbergt
+  --    `applaus_bij()` hem voor de ontvanger en telt de push hem niet (N1: één richting).
   if eigenaar is null then
     return jsonb_build_object('ok', false, 'reason', 'not_found');
   end if;

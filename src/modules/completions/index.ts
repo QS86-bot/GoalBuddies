@@ -85,4 +85,4 @@ export {
   type ApplausSoort,
 } from './applaus-schemas';
 
-export { geverNamen } from './applaus-weergave';
+export { geverNamen, metEigenSoort, nieuwePorties } from './applaus-weergave';

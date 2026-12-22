@@ -1,5 +1,5 @@
 import { geverNamen } from '@/modules/completions';
-import type { ApplausStand } from '@/modules/completions/react';
+import type { ApplausStand } from './useApplaus';
 import { voegNamenSamen, type ChatBericht } from '@/modules/buddies';
 import { t } from '@/shared/i18n';
 import { Applausrij, Caption } from '@/shared/ui';

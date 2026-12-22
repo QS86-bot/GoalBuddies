@@ -19,4 +19,3 @@
  *    dus zij zijn de plek waar een platformvermogen en een domein samenkomen.
  */
 export { useBewijsfotokeuze, type Bewijsfotokeuze } from './useBewijsfotokeuze';
-export { useApplaus, type ApplausStand } from './useApplaus';

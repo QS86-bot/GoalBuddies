@@ -54,7 +54,7 @@ import {
   useDocumentOpenen,
   type Documentopener,
 } from '@/modules/buddies/react';
-import { useApplaus } from '@/modules/completions/react';
+import { useApplaus } from '@/schermen/chat/useApplaus';
 import { ApplausOnderBericht, sprekersUit } from '@/schermen/chat/ApplausOnderBericht';
 import { useVolgTaal } from '@/shared/i18n/react';
 
