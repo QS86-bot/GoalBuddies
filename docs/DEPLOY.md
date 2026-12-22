@@ -10,6 +10,11 @@
 daarna.** Andersom gaat het antwoord op die vraag mee naar de AI-provider en is er geen grendel. Uitleg in
 `docs/decisions/2026-12-22-eerst-de-vraag-dan-de-ai.md`.
 
+⚠️ **Met QS8-974 erbij is de volgorde: migratie 0367, dan `doelcoach`, dan direct de webexport.** De functie leest dan `doel_gevoeligheid`; zonder
+die tabel weigert ze elke aanvraag van de Doelcoach en de weekdoelen. **Controleer tussen stap 1 en 2 het leesrecht**, want 0367 geeft het niet
+met zoveel woorden: `select has_table_privilege('service_role', 'public.doel_gevoeligheid', 'select');` moet `true` geven. Uitleg in
+`docs/decisions/2026-12-22-de-doelcoach-en-de-weekdoelen-vragen-het-ook.md`.
+
 ## Huidige omgeving
 
 | | |

@@ -24,6 +24,10 @@ const db = vi.hoisted(() => ({
   /** De rijen van `doel_gevoeligheid`, en of het lezen mislukt. */
   antwoorden: [] as { goal_id: string; user_id: string; antwoord: string }[],
   leesfout: false,
+  /** Wie de job heeft en hoe hij ervoor staat, en of de claim nog lukt. */
+  eigenaar: 'u-1',
+  status: 'queued',
+  claimLukt: true,
 }));
 /** Een bruikbare mijlpaal van deze gebruiker: zonder rij strandt de job vanzelf, en dan zegt nul aanroepen niets. */
 const MIJLPAAL = vi.hoisted(() => ({
@@ -56,7 +60,7 @@ vi.mock('../edge/supabase-js-stub', () => ({
           return { data: tabel === 'ai_jobs' ? db.job : tabel === 'milestones' ? MIJLPAAL : { locale: 'nl' }, error: null };
         },
         upsert: async () => ({ error: null }),
-        then: (klaar: (u: unknown) => unknown) => klaar({ data: [{ id: 'j-1' }], error: null }),
+        then: (klaar: (u: unknown) => unknown) => klaar({ data: db.claimLukt ? [{ id: 'j-1' }] : [], error: null }),
       };
       return keten;
     },
@@ -66,7 +70,7 @@ vi.mock('../edge/supabase-js-stub', () => ({
 const provider = vi.fn();
 
 async function roepAan(kind: string, input: unknown, goalId: string | null = kind === 'plan' ? null : 'g-1'): Promise<Record<string, unknown>> {
-  db.job = { id: 'j-1', user_id: 'u-1', goal_id: goalId, kind, status: 'queued', input };
+  db.job = { id: 'j-1', user_id: db.eigenaar, goal_id: goalId, kind, status: db.status, input };
   let handler: ((v: Request) => Response | Promise<Response>) | undefined;
   (globalThis as unknown as { Deno: unknown }).Deno = {
     env: { get: (s: string) => (s === 'SUPABASE_URL' ? 'https://db.example' : s.startsWith('SENTRY') ? undefined : 'sleutel') },
@@ -87,7 +91,7 @@ const prompts = () =>
 beforeEach(() => {
   db.updates = [];
   db.antwoorden = [];
-  db.leesfout = false;
+  Object.assign(db, { leesfout: false, eigenaar: 'u-1', status: 'queued', claimLukt: true });
   provider.mockReset().mockImplementation(async () =>
     new Response(JSON.stringify({ stop_reason: 'end_turn', content: [{ type: 'text', text: '{}' }], usage: {} })),
   );
@@ -131,7 +135,7 @@ describe.each(['milestones', 'weekly_goals'])('een job over een bestaand doel (%
     const uit = await roepAan(kind, input, goalId === undefined ? 'g-1' : goalId);
     expect(provider).not.toHaveBeenCalled();
     expect(uit).toMatchObject({ ok: false });
-    expect(db.updates).toEqual([expect.objectContaining({ status: 'failed', error: melding, cost_cents: 0 })]);
+    expect(db.updates).toEqual([expect.objectContaining({ status: 'failed', error: melding, input: {}, cost_cents: 0 })]);
   };
 
   it('zonder antwoord: niets naar de provider, ook niet met een toestemming in de job', async () => {
@@ -182,6 +186,19 @@ describe.each(['milestones', 'weekly_goals'])('een job over een bestaand doel (%
     for (const woord of ['toestemming', 'gevoelig', 'liever_niet', 'x-smokkel']) expect(prompts()[0]).not.toContain(woord);
     expect(db.updates.at(-1)).toMatchObject({ status: 'done' });
   });
+});
+
+it.each([
+  ['van een ander', { eigenaar: 'u-2' }],
+  ['die al loopt', { status: 'running' }],
+  ['die een ander tabblad net claimde', { claimLukt: false }],
+])('een job %s wordt niet nog eens verstuurd', async (_naam, stand) => {
+  bewaard('nee');
+  // Ook een antwoord van die ander: anders weigert de gezondheidsvraag hem al, en zegt nul aanroepen niets over de eigenaar.
+  db.antwoorden.push({ goal_id: 'g-1', user_id: 'u-2', antwoord: 'nee' });
+  Object.assign(db, stand);
+  await roepAan('milestones', DOELJOB);
+  expect(provider).not.toHaveBeenCalled();
 });
 
 it('een onbekende soort job gaat nergens heen', async () => {

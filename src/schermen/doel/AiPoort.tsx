@@ -39,6 +39,8 @@ export function AiPoort({
 }) {
   const { data, loading, error, herlaad } = useAsync(async () => ({ antwoord: await fetchGevoeligheid(doel.id) }), [doel.id]);
   const [wijzigen, setWijzigen] = useState(false);
+  // Wat hier net bewaard is, gaat vóór wat bij het openen gelezen is: anders staat na een nieuw "ja" de gewone knop er nog even.
+  const [bewaard, setBewaard] = useState<GevoeligAntwoord | null>(null);
 
   return (
     <AsyncView
@@ -50,13 +52,14 @@ export function AiPoort({
       empty={{ title: t('gevoelig.vraag'), body: t('gevoelig.kies_eerst') }}
       onRetry={herlaad}
     >
-      {({ antwoord }) =>
-        antwoord === null || wijzigen ? (
+      {({ antwoord: gelezen }) => {
+        const antwoord = bewaard ?? gelezen;
+        return antwoord === null || wijzigen ? (
           <Antwoordformulier
             goalId={doel.id}
-            onBewaard={() => {
+            onBewaard={(nieuw) => {
+              setBewaard(nieuw);
               setWijzigen(false);
-              herlaad();
             }}
           />
         ) : (
@@ -69,8 +72,8 @@ export function AiPoort({
             onZelf={onZelf}
             onWijzig={() => setWijzigen(true)}
           />
-        )
-      }
+        );
+      }}
     </AsyncView>
   );
 }

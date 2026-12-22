@@ -824,6 +824,9 @@ async function weigerOfClaim(
       .update({
         status: 'failed',
         error: nee.melding,
+        // De tekst mocht niet weg en hoeft dus ook niet bewaard te blijven. Een tip houdt zijn invoer: daar staat alleen een id
+        // in, en `vraag_ai_job()` telt er de pogingen mee.
+        ...(job.kind === 'milestone_tip' ? {} : { input: {} }),
         cost_cents: 0,
         finished_at: new Date().toISOString(),
       })

@@ -162,6 +162,18 @@ describe.each(SCHERMEN)('$naam', ({ kind, laad, knop, opnieuw, klaar }) => {
     expect(verstuurd()[0]!.p_input).toMatchObject({ doel: TITEL, toestemming: MET_TOESTEMMING });
   });
 
+  it('van "nee" naar "ja" wijzigen haalt de gewone knop meteen weg', async () => {
+    stand.antwoord = 'nee';
+    const s = await open();
+    await s.klik(t('gevoelig.wijzigen'));
+    await kies(t('gevoelig.ja'));
+    stand.leesfout = true; // Ook als een nieuwe lezing mislukt of op zich laat wachten.
+    await s.klik(t('gevoelig.bewaren'));
+    expect(s.knoppen()).not.toContain(knop());
+    expect(s.knoppen()).toContain(t('aipoort.ja'));
+    expect(naarDeAi()).toBe(0);
+  });
+
   it('"ja" en dan nee zeggen: geen AI, en terug naar het doel', async () => {
     stand.antwoord = 'ja';
     const s = await open();
