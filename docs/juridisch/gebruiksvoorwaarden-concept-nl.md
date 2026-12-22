@@ -124,8 +124,8 @@ Je profielfoto wordt na het verwijderen van je account gewist, meestal binnen ee
 
 ## 11. Privacy
 
-Hoe wij met je persoonsgegevens omgaan, hoort in een **privacyverklaring**. **Die bestaat nog niet.** Deze voorwaarden
-kunnen niet live voordat ze er is.
+Hoe wij met je persoonsgegevens omgaan, hoort in een **privacyverklaring**. **Die bestaat alleen als concept**
+(`docs/juridisch/privacyverklaring-concept-nl.md`). Deze voorwaarden kunnen niet live voordat ze geldig is.
 
 ## 12. Aansprakelijkheid
 

@@ -122,8 +122,8 @@ Your profile photo is deleted after you delete your account, usually within an h
 
 ## 11. Privacy
 
-How we handle your personal data belongs in a **privacy statement**. **It does not exist yet.** These terms cannot go
-live until it does.
+How we handle your personal data belongs in a **privacy policy**. **It only exists as a draft**
+(`docs/juridisch/privacy-policy-draft-en.md`). These terms cannot go live until it is in force.
 
 ## 12. Liability
 
