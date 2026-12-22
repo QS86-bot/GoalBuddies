@@ -70,7 +70,7 @@
 -- Idempotent: één `create or replace` met dezelfde handtekening; de grants blijven staan.
 -- ---------------------------------------------------------------------------
 
-CREATE OR REPLACE FUNCTION public.verwijder_mijn_account()
+create or replace function public.verwijder_mijn_account()
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER

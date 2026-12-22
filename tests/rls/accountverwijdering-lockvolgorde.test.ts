@@ -84,11 +84,11 @@ function opzet(): Opstelling {
     update s set doel = (public.maak_teamdoel(team, 'Lockvolgorde', current_date + 90)->>'team_goal_id')::uuid;
     select set_config('request.jwt.claims', '', false);
     -- De aanvraag rechtstreeks: via de RPC vraagt ze een aandeel met een gedane stap, en dat meet hier niets.
+    -- `session_replication_role` en geen uitgezette trigger: die eerste geldt alleen voor deze transactie (QS8-481).
     begin;
-    alter table public.team_goals disable trigger user;
+    set local session_replication_role = replica;
     update public.team_goals set afronding_gevraagd_door = '${lid}', afronding_gevraagd_op = now()
      where id = (select doel from s);
-    alter table public.team_goals enable trigger user;
     commit;
     insert into public.groups (name, created_by, invite_code)
       values ('Lockvolgorde gewoon', '${lid}', public.generate_invite_code());
@@ -186,13 +186,12 @@ const TAKKEN: readonly [string, (o: Opstelling) => void, (o: Opstelling) => stri
       zetUit(o, o.team);
       psql(`
         begin;
-        alter table public.team_goals disable trigger user;
+        set local session_replication_role = replica;
         update public.team_goals
            set status = 'completed', created_by = '${o.lid}',
                afronding_gevraagd_door = '${o.beheerder}', afronding_gevraagd_op = now(),
                afronding_goedgekeurd_door = '${o.lid}', afronding_goedgekeurd_op = now()
          where group_id = '${o.team}';
-        alter table public.team_goals enable trigger user;
         commit;`);
     },
     (o) => o.team,
