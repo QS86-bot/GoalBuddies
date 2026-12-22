@@ -3033,7 +3033,7 @@ export const nl = {
   'uitdaging.teamgroep': 'Een groep van een organisatie heeft geen uitdaging.',
   'uitdaging.automatisch': 'Een groep die automatisch is samengesteld heeft geen uitdaging.',
   'uitdaging.duur_ongeldig': 'Kies een lengte van 4 tot 13 weken.',
-  'uitdaging.regels_ongeldig': 'De afspraak mag hoogstens 280 tekens zijn, zonder onzichtbare tekens.',
+  'uitdaging.regels_ongeldig': 'De afspraak mag hoogstens 280 tekens en tien regeleinden hebben, zonder onzichtbare tekens.',
   'uitdaging.start_ongeldig': 'De groepsweek is intussen gewisseld. Open dit scherm opnieuw en kies nog eens.',
   'uitdaging.loopt_al': 'Er loopt al een uitdaging, of de vorige eindigde in deze groepsweek. Kies de volgende groepsweek.',
   'uitdaging.loopt_niet': 'Er loopt geen uitdaging meer.',

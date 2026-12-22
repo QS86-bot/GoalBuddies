@@ -38,6 +38,10 @@ interface Groep {
   readonly code: string;
   readonly dag: number;
 }
+interface Rij {
+  readonly regels: string | null;
+  readonly result_weken: number | null;
+}
 const LEEG: Stand = { actief: null, laatste: null };
 
 async function roep(wie: TestUser, functie: string, args: Record<string, unknown>): Promise<Uitkomst> {
@@ -80,10 +84,10 @@ async function zetAfgelopen(groep: Groep, einde: IsoDate): Promise<{ id: string;
   return { id: (r.data as unknown as { id: string }).id, van };
 }
 
-async function rijen(groep: Groep): Promise<{ stopped_at: string | null; result_weken: number | null }[]> {
-  const r = await adminDb().from('group_challenges' as never).select('stopped_at, result_weken').eq('group_id' as never, groep.id as never);
+async function rijen(groep: Groep): Promise<Rij[]> {
+  const r = await adminDb().from('group_challenges' as never).select('regels, result_weken').eq('group_id' as never, groep.id as never);
   expect(r.error).toBeNull();
-  return r.data as unknown as { stopped_at: string | null; result_weken: number | null }[];
+  return r.data as unknown as Rij[];
 }
 
 async function sporen(groep: Groep, soort: string): Promise<{ actor_id: string; new_value: unknown }[]> {
@@ -151,7 +155,7 @@ describe.runIf(rlsTestsConfigured)('de groepsuitdaging (0367)', () => {
 
     expect((await start(anna, g)).ok).toBe(true);
     for (const wie of [bram, cor]) expect(await stop(wie, g)).toEqual({ ok: false, reason: 'not_admin' });
-    expect((await rijen(g))[0]?.stopped_at).toBeNull();
+    expect((await rijen(g)).length).toBe(1);
   }, TEST_TIMEOUT);
 
   it('een niet-ingelogde aanroeper komt er helemaal niet in', async () => {
@@ -185,7 +189,7 @@ describe.runIf(rlsTestsConfigured)('de groepsuitdaging (0367)', () => {
     const g = await groepMetLid('Uitd-invoer');
     expect(await start(anna, g, { p_bevestigd: false })).toEqual({ ok: false, reason: 'not_confirmed' });
     for (const n of [3, 14, null]) expect(await start(anna, g, { p_weken: n })).toEqual({ ok: false, reason: 'invalid_length' });
-    for (const r of ['a'.repeat(281), 'omge\u202Ekeerd', 'on\u200Bzichtbaar']) {
+    for (const r of ['a'.repeat(281), 'omge\u202Ekeerd', 'on\u200Bzichtbaar', '\u00A0\u2800', `a${'\n'.repeat(11)}b`]) {
       expect(await start(anna, g, { p_regels: r })).toEqual({ ok: false, reason: 'invalid_rules' });
     }
     expect(await start(anna, g, { p_start: null })).toEqual({ ok: false, reason: 'invalid_start' });
@@ -283,6 +287,8 @@ describe.runIf(rlsTestsConfigured)('de groepsuitdaging (0367)', () => {
     expect(await stop(anna, g)).toEqual({ ok: false, reason: 'none_running' });
     expect((await start(anna, g)).ok).toBe(true);
     expect((await stop(anna, g)).ok).toBe(true);
+    // ⚠️ De rij zelf is weg, en de afspraak dus ook: niet alleen uit beeld.
+    expect(await rijen(g)).toEqual([]);
     expect(await lees(bram, g)).toEqual(LEEG);
     expect(await stop(anna, g)).toEqual({ ok: false, reason: 'none_running' });
     expect((await start(anna, g)).ok).toBe(true);
@@ -298,11 +304,14 @@ describe.runIf(rlsTestsConfigured)('de groepsuitdaging (0367)', () => {
   // --- De uitslag -----------------------------------------------------------------------------
 
   /** Eén gekoppeld doel van Bram met een week per opgegeven stand, in de eerste week van de uitdaging. */
-  async function weekdoelen(g: Groep, van: IsoDate, standen: readonly string[]): Promise<string> {
+  async function weekdoelen(g: Groep, van: IsoDate, standen: readonly string[], gekoppeld: IsoDate = van): Promise<string> {
     const doel = await bram.db.from('goals').insert({ owner_id: bram.id, title: 'UITD doel', target_date: '2028-06-30' }).select('id').single();
     if (doel.error) throw new Error(`doel: ${doel.error.message}`);
     const koppel = await bram.db.from('goal_group_links').insert({ goal_id: doel.data.id, group_id: g.id });
     if (koppel.error) throw new Error(`koppel: ${koppel.error.message}`);
+    // Koppelen gebeurt vandaag en de week ligt in het verleden: de beheerkant zet de koppeldatum terug.
+    const terug = await adminDb().from('goal_group_links').update({ linked_at: `${gekoppeld}T12:00:00Z` } as never).eq('goal_id', doel.data.id);
+    if (terug.error) throw new Error(`koppeldatum: ${terug.error.message}`);
     const w = await adminDb().from('weekly_goals')
       .insert(standen.map((status) => ({ goal_id: doel.data.id, title: 'UITD week', cycle_start_date: van, status })) as never);
     if (w.error) throw new Error(`weken: ${w.error.message}`);
@@ -340,6 +349,42 @@ describe.runIf(rlsTestsConfigured)('de groepsuitdaging (0367)', () => {
     await weekdoelen(g, van, ['missed']);
     expect((await lees(bram, g)).laatste).toMatchObject({ stand: 'afgerond', weken: null });
     expect((await rijen(g))[0]?.result_weken).toBe(0);
+  }, TEST_TIMEOUT);
+
+  it('telt een week alleen als het doel uiterlijk op haar laatste dag aan de groep hing', async () => {
+    const g = await groepMetLid('Uitd-laat');
+    const { van } = await zetAfgelopen(g, addDays(vandaag(), -20));
+    await weekdoelen(g, van, ['approved'], addDays(van, 6));
+    await weekdoelen(g, van, ['approved', 'approved'], addDays(van, 7));
+    await weekdoelen(g, van, ['approved', 'approved', 'approved', 'approved'], vandaag());
+    expect((await lees(anna, g)).laatste?.weken).toBe(1);
+  }, TEST_TIMEOUT);
+
+  it('laat de uitslag tot en met 42 dagen na het einde lezen, en daarna niet meer', async () => {
+    const g = await groepMetLid('Uitd-venster');
+    const { id, van } = await zetAfgelopen(g, addDays(vandaag(), -42));
+    expect((await lees(bram, g)).laatste?.stand).toBe('afgerond');
+    const schuif = await adminDb().from('group_challenges' as never)
+      .update({ starts_on: addDays(van, -1), ends_on: addDays(vandaag(), -43) } as never).eq('id' as never, id as never);
+    expect(schuif.error).toBeNull();
+    expect(await lees(bram, g)).toEqual(LEEG);
+  }, TEST_TIMEOUT);
+
+  it('de opruiming wist de afspraak na de laatste dag en de rij na 42 dagen, en laat een lopende met rust', async () => {
+    const [lopend, klaar, oud] = [await groepMetLid('Uitd-ruim-1'), await groepMetLid('Uitd-ruim-2'), await groepMetLid('Uitd-ruim-3')];
+    const zet = async (g: Groep, einde: IsoDate) => {
+      const { id } = await zetAfgelopen(g, einde);
+      const r = await adminDb().from('group_challenges' as never).update({ regels: 'Over iemand' } as never).eq('id' as never, id as never);
+      expect(r.error).toBeNull();
+    };
+    await zet(lopend, vandaag());
+    await zet(klaar, addDays(vandaag(), -42));
+    await zet(oud, addDays(vandaag(), -43));
+    expect((await anna.db.rpc('ruim_uitdagingen_op' as never)).error?.code).toBe('42501');
+    expect((await adminDb().rpc('ruim_uitdagingen_op' as never)).error).toBeNull();
+    expect((await rijen(lopend))[0]?.regels).toBe('Over iemand');
+    expect((await rijen(klaar)).map((r) => r.regels)).toEqual([null]);
+    expect(await rijen(oud)).toEqual([]);
   }, TEST_TIMEOUT);
 
   // --- Wat de groep leest ---------------------------------------------------------------------

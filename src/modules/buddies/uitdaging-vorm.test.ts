@@ -67,6 +67,10 @@ describe('uitdagingInvoerSchema', () => {
     expect(uitdagingInvoerSchema.parse({ start, weken: 4, regels: ' \n ' }).regels).toBeNull();
     expect(uitdagingInvoerSchema.parse({ start, weken: 4, regels: 'een\ntwee' }).regels).toBe('een\ntwee');
   });
+  it('telt regeleinden, zoals group_challenges_regels_leesbaar', () => {
+    expect(uitdagingInvoerSchema.safeParse({ start, weken: 4, regels: `a${'\n'.repeat(10)}b` }).success).toBe(true);
+    expect(uitdagingInvoerSchema.safeParse({ start, weken: 4, regels: `a${'\n'.repeat(11)}b` }).success).toBe(false);
+  });
   it('weigert 3 en 14 weken en een datum die er geen is', () => {
     for (const weken of [3, 14, 4.5]) expect(uitdagingInvoerSchema.safeParse({ start, weken, regels: '' }).success).toBe(false);
     expect(uitdagingInvoerSchema.safeParse({ start: '2026-02-31', weken: 4, regels: '' }).success).toBe(false);

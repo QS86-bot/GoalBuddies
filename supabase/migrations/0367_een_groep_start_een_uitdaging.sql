@@ -1,6 +1,8 @@
 -- 0367_een_groep_start_een_uitdaging.sql — een beheerder start een uitdaging van 4 tot 13 weken (QS8-935)
 --
 -- ROLLBACK-PAD:
+--   select cron.unschedule('dagjob-uitdagingen');  -- alleen waar pg_cron draait
+--   drop function if exists public.ruim_uitdagingen_op();
 --   drop function if exists public.groepsuitdaging(uuid);
 --   drop function if exists public.stop_groepsuitdaging(uuid, boolean);
 --   drop function if exists public.start_groepsuitdaging(uuid, date, integer, text, boolean);
@@ -17,10 +19,11 @@
 -- QS8-923, functie 8, variant (a): "een beheerder zet een seizoen met start, einde en regels". 📏 "Seizoen" bestaat
 -- al (`groups.season_cadence`, 0112: kalendermaanden, automatisch); dit is een tweede ding met een eigen naam.
 --
--- ⚠️⚠️ **Domeinregel 7, de twee vragen.** (1) Uit de uitslag is geen gemiste week af te leiden: hij is één
---    groepstotaal van goedgekeurde weekdoelen, dezelfde telling als `seizoensrecap_cijfers()`, zonder naam, zonder
---    doel ("n van m") en zonder tussenstand. Zolang de uitdaging loopt geeft de database geen getal terug, en een
---    uitslag van nul komt terug als "afgerond" zonder getal. (2) De tabel is met één API-verzoek niet te lezen: geen
+-- ⚠️⚠️ **Domeinregel 7, de twee vragen.** (1) De uitslag noemt niemand: hij is één
+--    groepstotaal van goedgekeurde weekdoelen, zonder naam, zonder doel ("n van m") en zonder
+--    tussenstand. Zolang de uitdaging loopt geeft de database geen getal terug, en een uitslag van nul komt terug als
+--    "afgerond" zonder getal. ⚠️ Wie dat weet te lezen, weet dan dat niemand iets haalde, en in een groep van twee
+--    dus ook de ander niet. Dat restrisico staat in rij 69 van 002 en ligt bij Quinten. (2) De tabel is met één API-verzoek niet te lezen: geen
 --    grant, vier policies op `false`; de enige lezer is `groepsuitdaging()`. Rij in 002.
 --
 -- ⚠️ **De app houdt de regels niet bij.** `regels` is vrije tekst van de beheerder. Er hangt geen punt, geen straf en
@@ -40,7 +43,6 @@ create table if not exists public.group_challenges (
   -- De laatste dag telt mee.
   ends_on      date        not null,
   regels       text,
-  stopped_at   timestamptz,
   result_weken integer,
   result_at    timestamptz,
   created_at   timestamptz not null default now(),
@@ -52,10 +54,12 @@ create table if not exists public.group_challenges (
     check (regels is null or regels = public.zonder_bidi(regels)),
   constraint group_challenges_regels_geen_onzichtbaar
     check (regels is null or regels = public.zonder_onzichtbaar_middenin(regels)),
+  -- Een tekst die als niets rendert, en een tekst die met regeleinden de groepspagina wegduwt.
+  constraint group_challenges_regels_leesbaar
+    check (regels is null or (public.schone_naam(regels) <> ''
+      and char_length(regels) - char_length(translate(regels, U&'\000A\000B\000C\000D\0085\2028\2029', '')) <= 10)),
   constraint group_challenges_uitslag_compleet
-    check ((result_at is null) = (result_weken is null) and (result_weken is null or result_weken >= 0)),
-  constraint group_challenges_gestopt_heeft_geen_uitslag
-    check (stopped_at is null or result_at is null)
+    check ((result_at is null) = (result_weken is null) and (result_weken is null or result_weken >= 0))
 );
 
 comment on table public.group_challenges is
@@ -64,9 +68,9 @@ comment on table public.group_challenges is
   'in group_events en niet hier.';
 
 create unique index if not exists group_challenges_een_per_start
-  on public.group_challenges (group_id, starts_on) where stopped_at is null;
-create index if not exists group_challenges_groep_idx
-  on public.group_challenges (group_id, starts_on desc);
+  on public.group_challenges (group_id, starts_on);
+-- Voor de dagelijkse opruiming.
+create index if not exists group_challenges_einde_idx on public.group_challenges (ends_on);
 
 alter table public.group_challenges enable row level security;
 
@@ -169,6 +173,8 @@ begin
        char_length(v_regels) > 280
        or v_regels <> zonder_bidi(v_regels)
        or v_regels <> zonder_onzichtbaar_middenin(v_regels)
+       or schone_naam(v_regels) = ''
+       or char_length(v_regels) - char_length(translate(v_regels, U&'\000A\000B\000C\000D\0085\2028\2029', '')) > 10
      ) then
     return jsonb_build_object('ok', false, 'reason', 'invalid_rules');
   end if;
@@ -203,7 +209,6 @@ begin
   if exists (
     select 1 from group_challenges c
     where c.group_id = p_group_id
-      and c.stopped_at is null
       and c.ends_on >= least(p_start, v_vandaag)
   ) then
     return jsonb_build_object('ok', false, 'reason', 'already_running');
@@ -269,7 +274,7 @@ begin
 
   select c.id, c.ends_on into v_id, v_einde
   from group_challenges c
-  where c.group_id = p_group_id and c.stopped_at is null
+  where c.group_id = p_group_id
   order by c.starts_on desc
   limit 1;
 
@@ -282,7 +287,9 @@ begin
     return jsonb_build_object('ok', false, 'reason', 'already_ended');
   end if;
 
-  update group_challenges set stopped_at = now() where id = v_id;
+  -- ⚠️ De rij gaat echt weg, met de tekst van de afspraak: die kan over een persoon gaan, en na het stoppen toont niets
+  --    hem meer (AVG: geen gegevens zonder doel). Dat er gestopt is, staat in het spoor hieronder.
+  delete from group_challenges where id = v_id;
 
   insert into group_events (group_id, actor_id, event_type, old_value, new_value)
   values (p_group_id, (select auth.uid()), 'challenge_stopped', jsonb_build_object('uitdaging', v_id), null);
@@ -329,17 +336,26 @@ begin
   v_vandaag := groepsdatum(p_group_id);
 
   update group_challenges c
-     set result_weken = (select s.weken from seizoensrecap_cijfers(c.group_id, c.starts_on, c.ends_on) s),
+     set result_weken = (
+           -- ⚠️ Niet `seizoensrecap_cijfers()`: die telt elke week van een doel dat nú gekoppeld is, ook van wie na
+           --    afloop lid werd. Hier telt een week alleen als het doel uiterlijk op haar laatste dag gekoppeld was.
+           select count(*)::integer
+             from weekly_goals w
+             join goal_group_links l on l.goal_id = w.goal_id
+             join groups g on g.id = l.group_id
+            where l.group_id = c.group_id
+              and w.status = 'approved'
+              and w.cycle_start_date between c.starts_on and c.ends_on
+              and (l.linked_at at time zone g.tz)::date <= w.cycle_start_date + 6),
          result_at    = now()
    where c.group_id = p_group_id
-     and c.stopped_at is null
      and c.result_at is null
      and c.ends_on + 14 < v_vandaag;
 
   select jsonb_build_object('starts_on', c.starts_on, 'ends_on', c.ends_on, 'regels', c.regels)
     into v_actief
   from group_challenges c
-  where c.group_id = p_group_id and c.stopped_at is null and c.ends_on >= v_vandaag
+  where c.group_id = p_group_id and c.ends_on >= v_vandaag
   order by c.starts_on desc
   limit 1;
 
@@ -351,7 +367,7 @@ begin
            'weken',     nullif(c.result_weken, 0))
     into v_laatste
   from group_challenges c
-  where c.group_id = p_group_id and c.stopped_at is null and c.ends_on < v_vandaag
+  where c.group_id = p_group_id and c.ends_on < v_vandaag and c.ends_on + 42 >= v_vandaag
   order by c.starts_on desc
   limit 1;
 
@@ -366,3 +382,39 @@ comment on function public.groepsuitdaging(uuid) is
   'De lopende of geplande uitdaging van een groep en de laatst afgelopen (QS8-935), voor een lid van een levende groep. '
   'Geen naam, geen tussenstand en geen doelaantal; de uitslag is een groepstotaal dat veertien dagen na de laatste '
   'dag eenmalig vastgelegd wordt. Alle anderen krijgen hetzelfde lege antwoord.';
+
+-- ---------------------------------------------------------------------------
+-- 6. Opruimen
+-- ---------------------------------------------------------------------------
+--
+-- ⚠️ **De afspraak is vrije tekst van een mens en kan over een ander gaan.** Na de laatste dag toont niets hem meer, dus
+--    dan gaat hij weg; na de zes weken waarin de uitslag te zien is, gaat de hele rij weg. Niet in de lezer: een groep
+--    die niemand opent, of een archief, zou zijn tekst dan houden.
+
+create or replace function public.ruim_uitdagingen_op()
+returns void
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $function$
+begin
+  delete from group_challenges c where c.ends_on + 42 < groepsdatum(c.group_id);
+  update group_challenges c set regels = null where c.regels is not null and c.ends_on < groepsdatum(c.group_id);
+end;
+$function$;
+
+revoke all on function public.ruim_uitdagingen_op() from public, anon, authenticated;
+grant execute on function public.ruim_uitdagingen_op() to service_role;
+
+comment on function public.ruim_uitdagingen_op() is
+  'Wist dagelijks de afspraak van elke afgelopen uitdaging, en na 42 dagen de hele rij (QS8-935). Draait via pg_cron; '
+  'geen client mag hem aanroepen.';
+
+-- Op 03:20 UTC: naast de uurjobs van :00, :15, :30 en :45. `cron.schedule()` met een naam werkt een bestaande job bij.
+do $$
+begin
+  if to_regnamespace('cron') is not null then
+    perform cron.schedule('dagjob-uitdagingen', '20 3 * * *', $c$select public.ruim_uitdagingen_op()$c$);
+  end if;
+end
+$$;

@@ -460,6 +460,8 @@ export type GroepPatch = z.infer<typeof groepPatchSchema>;
 
 /** De regels van een uitdaging (0367, `group_challenges_regels_len`). Codepunten, net als `char_length`. */
 export const UITDAGING_REGELS_MAX = 280;
+/** Idem voor `group_challenges_regels_leesbaar`: hoogstens tien regeleinden, anders duwt de afspraak de pagina weg. */
+const UITDAGING_REGELEINDEN_MAX = 10;
 export const UITDAGING_WEKEN_MIN = 4;
 export const UITDAGING_WEKEN_MAX = 13;
 
@@ -474,7 +476,7 @@ export const uitdagingInvoerSchema = z.object({
   regels: z
     .string()
     .transform(schoneVrijeTekst)
-    .refine((v) => telTekens(v) <= UITDAGING_REGELS_MAX, { error: () => t('uitdaging.regels_ongeldig') })
+    .refine((v) => telTekens(v) <= UITDAGING_REGELS_MAX && v.split('\n').length - 1 <= UITDAGING_REGELEINDEN_MAX, { error: () => t('uitdaging.regels_ongeldig') })
     .transform((v) => (v === '' ? null : v)),
 });
 

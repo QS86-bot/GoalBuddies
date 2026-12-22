@@ -33,19 +33,34 @@ domeinregel 5 (nooit geld) blijft gehouden doordat de app nergens iets int, bijh
 3. **Verzet een beheerder de huddledag, dan blijven de datums staan.** Ze zijn al aan de groep getoond. De week telt terug
    vanaf het einde, zodat er nooit "week 5 van 4" staat.
 4. **De uitslag telt goedgekeurde weekdoelen, veertien dagen na het einde, en staat dan vast.** Eerder tellen mist weken
-   die op goedkeuring wachten; doorlopend tellen kan dalen (domeinregel 10). De eerste lezer na die termijn legt hem vast.
+   die op goedkeuring wachten; doorlopend tellen kan dalen (domeinregel 10). De eerste lezer na die termijn legt hem vast. Een week telt
+   alleen als het doel uiterlijk op haar laatste dag aan de groep hing: wie na afloop lid wordt en een oud doel koppelt,
+   verandert de uitslag niet. Daarom een eigen telling en niet `seizoensrecap_cijfers()`.
 5. **Nul wordt niet genoemd.** De banner zegt dan "De uitdaging is afgerond".
 6. **Geen tussenstand.** Een getal dat onderweg achterblijft, is een achterstand voor iedereen zichtbaar.
 7. **Stoppen kan tot en met de laatste dag, geeft geen uitslag en maakt geen bericht.** Daarna weigert de database, anders
-   wist een beheerder de uitslag van zijn groep.
+   wist een beheerder de uitslag van zijn groep. Stoppen verwijdert de rij, met de afspraak.
+   **De afspraak blijft niet langer staan dan hij getoond wordt.** Hij is vrije tekst en kan over een persoon gaan. De
+   dagelijkse taak `dagjob-uitdagingen` (`pg_cron`, 03:20 UTC) wist hem na de laatste dag, en 42 dagen na het einde de
+   hele rij. Een opruiming in de lezer was te weinig: een groep die niemand opent, hield zijn tekst dan.
 8. **Nooit in een teamgroep of een automatische groep**, zoals het klassement (A57). Een vindbare groep mag wel.
+
+9. **Het regelbesluit van 21-12-2026 (QS8-923) verandert hier niets.** Dat opent benoemde oppervlakken per lid; deze
+   uitdaging staat er niet bij en blijft een groepstotaal zonder namen, zonder toestemmingsvraag.
 
 ## Aannames
 
 - 4 tot 13 weken; starten alleen in de lopende of de volgende groepsweek; één tegelijk; een geplande is al zichtbaar.
-- Een uitslag blijft vier weken boven de groep staan, of tot de volgende uitdaging.
+- Een uitslag blijft vier weken boven de groep staan, of tot de volgende uitdaging. De database geeft hem daarna ook niet
+  meer terug.
+- ⚠️⚠️ **Restrisico, voor Quinten: "afgerond" zonder getal is te lezen als nul.** Wie weet dat er anders een getal staat,
+  weet dat niemand iets haalde, en in een groep van twee dus ook de ander niet. Wegzwijgen (zoals de seizoensrecap) lekt
+  hetzelfde, want de groep zag de uitdaging lopen. Strenger kan: alleen een getal bij drie of meer bijdragers. Dan ziet
+  een groep van twee nooit een getal en zegt het ontbreken niets. Een lid kan goedgekeurde weken van gekoppelde doelen
+  vandaag al per doel lezen (`weekly_goals_select`), dus dit opent geen nieuw gegeven.
 - ⚠️ De uitslag hangt af van wie er lid en gekoppeld is als hij vastgelegd wordt. Wie daarvóór vertrekt of ontkoppelt,
-  telt niet mee: ontkoppelen trekt de toestemming in. Leest niemand de groep in die tijd, dan schuift dat moment mee.
+  telt niet mee: ontkoppelen trekt de toestemming in. Wie daarna vertrekt of zijn account opzegt, blijft in het getal
+  zitten tot het na zes weken verdwijnt; het noemt niemand. Leest niemand de groep in die tijd, dan schuift dat moment mee.
 - Een slapende groep mag een uitdaging starten; dat maakt hem niet wakker.
 - Wie zijn account opzegt, laat de afspraak staan die hij als beheerder typte: een tekst van de groep, zonder afzender. De
   rij in `group_events` verliest de naam (`on delete set null`).
@@ -54,6 +69,13 @@ domeinregel 5 (nooit geld) blijft gehouden doordat de app nergens iets int, bijh
 
 `tests/rls/groepsuitdaging.test.ts` (echte JWT's, twee huddledagen, en de naad tussen de klok van het scherm en die van de
 database), `tests/render/uitdaging.test.ts` (van knop tot banner), `src/modules/buddies/uitdaging-vorm.test.ts`,
-`src/modules/buddies/uitdaging-aftelling.test.ts` en `tests/beloftes/uitdaging-redenen.test.ts`. Elke grendel in de drie
-functies is met de hand gebroken: 31 mutaties, elk rood op de bedoelde test. Eén overleefde eerst (de teamtoets in de
+`src/modules/buddies/uitdaging-aftelling.test.ts` en `tests/beloftes/uitdaging-redenen.test.ts`. Elke grendel in de vier
+functies is met de hand gebroken: 41 mutaties, elk rood op de bedoelde test. Eén overleefde eerst (de teamtoets in de
 lezer): de maker van een team is er geen lid van, dus ving de ledenpoort hem af. De test zet er nu een echt teamlid in.
+
+## Wat de security-review vond
+
+Geen gat in de autorisatie. Verwerkt: de bewaarde afspraak (punt 7), instroom na afloop in de uitslag (punt 4), het
+venster van 42 dagen in de database, en een afspraak die als niets rendert of uit regeleinden bestaat. Niet verwerkt en in
+`docs/ENGINEER-REVIEW.md` gezet: de afspraak is niet los te melden, stoppen maakt geen bericht, en `group_events` bewaart
+wie startte en stopte. De nul staat hierboven als restrisico.

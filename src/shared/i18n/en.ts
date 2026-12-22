@@ -2475,7 +2475,7 @@ export const en: Record<Sleutel, string> = {
   'uitdaging.teamgroep': 'A group of an organisation has no challenge.',
   'uitdaging.automatisch': 'A group that was put together automatically has no challenge.',
   'uitdaging.duur_ongeldig': 'Choose a length of 4 to 13 weeks.',
-  'uitdaging.regels_ongeldig': 'The agreement can be at most 280 characters, without invisible characters.',
+  'uitdaging.regels_ongeldig': 'The agreement can have at most 280 characters and ten line breaks, without invisible characters.',
   'uitdaging.start_ongeldig': 'The group week has changed in the meantime. Open this screen again and choose once more.',
   'uitdaging.loopt_al': 'A challenge is already running, or the last one ended in this group week. Choose the next group week.',
   'uitdaging.loopt_niet': 'There is no challenge running any more.',
