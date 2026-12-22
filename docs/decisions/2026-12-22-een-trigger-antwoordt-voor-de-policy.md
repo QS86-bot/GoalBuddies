@@ -50,7 +50,7 @@ Met de hand gebroken op de lokale stack, telkens één ding:
 | helper zonder sessietoets | 3, in `bewijseis` en `ritme` |
 | de regel bovenaan de functies | 3, in `opruiming` en `naam-in-de-body` |
 
-De toets legt acht pogingen naast elkaar en eist hetzelfde antwoord. Hij wordt dus ook rood op een trigger die
+De toets legt negen pogingen naast elkaar en eist hetzelfde antwoord. Hij wordt dus ook rood op een trigger die
 later bijkomt en wél praat over een van die weken.
 
 ## 5. Wat dit niet dekt

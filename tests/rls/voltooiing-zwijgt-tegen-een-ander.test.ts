@@ -10,7 +10,7 @@ import { adminDb, createTestUser, koppelDoel, removeTestUsers, rlsTestsConfigure
  * ⚠️ **De belofte is "altijd hetzelfde antwoord" en niet "geen aantal dagen".** Elke
  *    before-trigger op `completions` antwoordt vóór de policy. Verschilt zijn antwoord
  *    per week, dan is dat verschil het lek, ook zonder getal erin. Daarom legt de eerste
- *    toets acht pogingen naast elkaar, en wordt hij ook rood op een trigger die later
+ *    toets negen pogingen naast elkaar, en wordt hij ook rood op een trigger die later
  *    bijkomt.
  *
  * ⚠️ De groep is **beschermd** en Bob leest de id's zelf via zijn eigen verbinding: dat
@@ -70,8 +70,7 @@ async function maakDoel(eisVanGroep: 'note_required' | 'note_and_attachment'): P
   return doel.data.id;
 }
 
-async function maakWeek(goalId: string, titel: string, ritme: boolean, afgevinkt: number): Promise<void> {
-  const start = addDays(vandaag, -4);
+async function maakWeek(goalId: string, titel: string, ritme: boolean, afgevinkt: number, start = addDays(vandaag, -4)): Promise<void> {
   const week = await adminDb()
     .from('weekly_goals')
     .insert({
@@ -113,6 +112,7 @@ describe.skipIf(!rlsTestsConfigured)('een foutmelding over de week van een ander
     await maakWeek(doel, 'onder de vloer', true, 2);
     await maakWeek(doel, 'vloer gehaald', true, 3);
     await maakWeek(doel, 'gewone week', false, 0);
+    await maakWeek(doel, 'nog niet begonnen', false, 0, addDays(vandaag, 10));
     await maakWeek(doel, 'al ingediend', true, 5);
     const ingediend = await dienIn(alice, week('al ingediend'));
     if (ingediend.error) throw new Error(`indienen: ${ingediend.error.message}`);
@@ -140,6 +140,7 @@ describe.skipIf(!rlsTestsConfigured)('een foutmelding over de week van een ander
       'vloer gehaald': await dienIn(bob, week('vloer gehaald')),
       'gewone week zonder notitie': await dienIn(bob, week('gewone week'), {}),
       'foto gevraagd': await dienIn(bob, week('foto gevraagd')),
+      'nog niet begonnen': await dienIn(bob, week('nog niet begonnen')),
       'al ingediend': await dienIn(bob, week('al ingediend')),
       gemist: await dienIn(bob, week('gemist')),
       'onbekend weekdoel': await dienIn(bob, crypto.randomUUID()),
