@@ -219,6 +219,8 @@ describe.skipIf(!rlsTestsConfigured)('invite_preview heeft een limiet (0131)', (
       expect(bezoeker?.group_name).toBe('Limietproef');
       expect(bezoeker?.zichtbaarheid).toBe('beschermd');
       expect(bezoeker).not.toHaveProperty('limiet_bereikt');
+      // Vol is vol: er wordt niet meer geschreven, dus bezoekers wachten niet op elkaars rijvergrendeling.
+      expect(await leesTeller(), 'een volle teller werd nog bijgewerkt').toBe(LIMIET + 1);
 
       // Dezelfde genodigde mét account: volledige kaart, en hij komt erin.
       const kaart = await bekijkAls(genodigde, groep.code);

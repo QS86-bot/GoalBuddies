@@ -29,8 +29,8 @@ drukte afhangen.
 
 ## Wat dit niet is
 
-Geen rem op het aantal aanroepen. Boven de limiet vervalt alleen de ledentelling; het opzoeken en de tellerschrijfactie
-blijven. Volume afknijpen hoort vóór Postgres (QS8-141).
+Geen rem op het aantal aanroepen. Boven de limiet vervallen de ledentelling en de tellerschrijfactie; het opzoeken
+blijft. Volume afknijpen hoort vóór Postgres (QS8-141).
 
 ## Hoe de telling atomair blijft
 
@@ -55,4 +55,5 @@ plafond mee en vergelijkt `invite_preview()` zelf met 60: tellen en lezen is é�
 | F. eerst lezen, dan tellen | 1 (gelijktijdigheid) |
 | G. een veld mist op de zuinige kaart | 1 |
 | H. de anonieme grens weg | 1 |
+| I. ook boven de limiet blijven schrijven | 1 |
 | Scherm: de toets op een ontbrekend ledental weg | 1 |

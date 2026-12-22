@@ -154,20 +154,29 @@ begin
     end if;
   else
     -- Per groep: een oningelogde aanroeper heeft geen id, en een IP-adres is een header die hij zelf zet (0131).
-    -- ⚠️ Eén statement, en dat is de hele afdwinging. Lezen-dan-schrijven laat twee gelijktijdige aanroepen allebei
-    --    dezelfde stand zien; `on conflict do update` neemt de rijvergrendeling en telt daarbinnen op.
-    insert into invite_preview_limits as l (group_id, venster_start, aantal)
-    values (g.id, now(), 1)
-    on conflict (group_id) do update
-      set venster_start = case
-            when l.venster_start < now() - interval '1 hour' then now()
-            else l.venster_start
-          end,
-          aantal = case
-            when l.venster_start < now() - interval '1 hour' then 1
-            else l.aantal + 1
-          end
-    returning l.aantal into teller;
+    -- ⚠️ Eerst kijken zonder vergrendeling: is het venster al vol, dan schrijven we niet meer. Anders wacht elke
+    --    bezoeker tijdens een stroom aanroepen op dezelfde rij, en een wachttijd die verloopt is alsnog een weigering.
+    --    Dit leest alleen of het al vol wás; onder de limiet beslist de atomaire telling hieronder.
+    select l.aantal into teller
+    from invite_preview_limits l
+    where l.group_id = g.id and l.venster_start >= now() - interval '1 hour';
+
+    if teller is null or teller <= 60 then
+      -- ⚠️ Eén statement, en dat is de hele afdwinging. Lezen-dan-schrijven laat twee gelijktijdige aanroepen allebei
+      --    dezelfde stand zien; `on conflict do update` neemt de rijvergrendeling en telt daarbinnen op.
+      insert into invite_preview_limits as l (group_id, venster_start, aantal)
+      values (g.id, now(), 1)
+      on conflict (group_id) do update
+        set venster_start = case
+              when l.venster_start < now() - interval '1 hour' then now()
+              else l.venster_start
+            end,
+            aantal = case
+              when l.venster_start < now() - interval '1 hour' then 1
+              else l.aantal + 1
+            end
+      returning l.aantal into teller;
+    end if;
 
     -- ⚠️⚠️ Boven de limiet geen weigering maar een zuinige kaart (besluit Quinten 22-12-2026, vraag 1a): alles wat al in
     --    `g` gelezen is, zonder de ledentelling. `member_count` ontbreekt met opzet en is niet `null` of 0: het is niet
