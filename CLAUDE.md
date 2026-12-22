@@ -790,8 +790,9 @@ Voordat er één feature gebouwd wordt:
     streefdatum nog steeds `straf_loopt`, dan weet hij in de praktijk dat een
     deadline gemist is en dat de straf verschuldigd is. Dat ligt aan het
     mechanisme: telde de reden alleen `set`, dan verried de omslag rond de
-    deadline hetzelfde. 📏 Gemeten in de slotreview van QS8-926; dit deel ligt
-    ter herbevestiging bij Quinten. De tekst van de straf ziet hij nooit, en
+    deadline hetzelfde. In een groep van twee, of als maar één doel over
+    zijn streefdatum is, weet hij ook wélk doel. 📏 Gemeten in de slotreview van
+    QS8-926; herbevestigd door Quinten op 22-12-2026 (ronde 2). De tekst van de straf ziet hij nooit, en
     het lid ziet de geweigerde poging niet; Quinten koos dat zo. Een variant zonder dit lek is
     overwogen en afgewezen (QS8-951, geannuleerd). **Verruim ook deze grens niet
     als bijvangst**: een reden die een persoon of doel noemt, of een kanaal waarin
