@@ -5,7 +5,7 @@ import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { daysBetween, localDateIn } from '../_shared/time/zoned.ts';
 import { meld } from '../_shared/melden.ts';
 import { metCors } from '../_shared/cors.ts';
-import { magNaarDeAi, planVoorDeAi, ZONDER_TOESTEMMING } from '../_shared/aitoestemming/index.ts';
+import { planVoorDeAi, weigering } from '../_shared/aitoestemming/index.ts';
 
 /**
  * De systeemclient, met het type dat de aanroep zélf oplevert.
@@ -784,19 +784,23 @@ async function weigerOfClaim(
   // ⚠️ De job gaat op `failed` en blijft niet op `queued` staan: `vraag_ai_job()` geeft een wachtende job met dezelfde
   //    invoer terug, en dan bleef de gebruiker op een job hangen die nooit loopt. `cost_cents: 0` is de werkelijke
   //    prijs; het quotum telt een 0 als voorschot (`ai_jobkosten_cent()`), en dat is hier de rem op herhalen.
-  if (job.kind === 'plan' && !magNaarDeAi(job.input)) {
+  //
+  // ⚠️ **Een mijlpaaltip gaat nu helemaal niet**, ook niet van een oud tabblad of een eigen aanroep van `vraag_ai_job()`:
+  //    er is nog geen bewaard antwoord om op te toetsen. De vlag en de voorwaarden staan bij `TIP_ZONDER_TIK`.
+  const nee = weigering(job.kind, job.input);
+  if (nee !== null) {
     const { error: weigerfout } = await alsSysteem
       .from('ai_jobs')
       .update({
         status: 'failed',
-        error: ZONDER_TOESTEMMING,
+        error: nee.melding,
         cost_cents: 0,
         finished_at: new Date().toISOString(),
       })
       .eq('id', job.id)
       .eq('status', 'queued');
-    if (weigerfout) console.error('De geweigerde plan-job kon niet op failed gezet worden.');
-    return json({ ok: false, job_id: job.id, reason: 'toestemming_ontbreekt' }, 200);
+    if (weigerfout) console.error('De geweigerde job kon niet op failed gezet worden.');
+    return json({ ok: false, job_id: job.id, reason: nee.reden }, 200);
   }
 
   // ⚠️ Claim met een voorwaarde op de oude status. Twee gelijktijdige aanroepen

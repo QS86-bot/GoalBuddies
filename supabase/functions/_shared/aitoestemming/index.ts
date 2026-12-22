@@ -22,11 +22,35 @@ export type AiToestemming = (typeof AI_TOESTEMMINGEN)[number];
 export const ZONDER_TOESTEMMING =
   'Geef eerst aan of dit doel over je gezondheid of een verslaving gaat. Er is niets naar de AI gestuurd.';
 
+/**
+ * Mag er een mijlpaaltip bij de AI aangevraagd worden?
+ *
+ * ⚠️ **Tijdelijk uit — besluit van Quinten, 22-12-2026 (QS8-965).** Zo'n aanvraag stuurt de titel en de mijlpaal van een doel
+ *    naar Anthropic zonder tik en zonder antwoord op de gezondheidsvraag. Tips die er al zijn, blijven zichtbaar.
+ *
+ * ⚠️ **Eén vlag voor twee kanten.** Vandaag vraagt hem niet aan (`src/schermen/vandaag/tips.ts`), en `doelcoach` weigert de job:
+ *    een oud tabblad of een eigen aanroep van `vraag_ai_job()` komt langs de app-kant.
+ *
+ * ⚠️ **De wekker is QS8-955** (`doel_gevoeligheid`). Aanzetten mag pas als allebei de kanten het bewaarde antwoord lezen, en
+ *    alleen bij "nee" én een AI-toestemming. `tests/beloftes/tip-staat-uit-tot-qs8-955.test.ts` gaat af zodra die tabel er is.
+ */
+export const TIP_ZONDER_TIK: boolean = false;
+
+/** De reden in `ai_jobs.error` bij een geweigerde tip. Geen scherm toont hem: een tip is stilzwijgend. */
+export const TIP_STAAT_UIT = 'De tip bij een mijlpaal staat uit. Er is niets naar de AI gestuurd.';
+
 /** Draagt deze jobinvoer een geldig antwoord? */
 export function magNaarDeAi(invoer: unknown): boolean {
   if (typeof invoer !== 'object' || invoer === null) return false;
   const antwoord = (invoer as { toestemming?: unknown }).toestemming;
   return AI_TOESTEMMINGEN.some((t) => t === antwoord);
+}
+
+/** Waarom deze job niet naar de provider mag, of `null` als hij mag. De reden gaat naar de app, de melding naar `ai_jobs.error`. */
+export function weigering(kind: string, invoer: unknown): { readonly reden: string; readonly melding: string } | null {
+  if (kind === 'plan' && !magNaarDeAi(invoer)) return { reden: 'toestemming_ontbreekt', melding: ZONDER_TOESTEMMING };
+  if (kind === 'milestone_tip' && !TIP_ZONDER_TIK) return { reden: 'tip_staat_uit', melding: TIP_STAAT_UIT };
+  return null;
 }
 
 /**

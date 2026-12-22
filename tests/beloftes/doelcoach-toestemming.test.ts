@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { AI_TOESTEMMINGEN, ZONDER_TOESTEMMING } from '../../src/shared/aitoestemming';
+import { AI_TOESTEMMINGEN, TIP_STAAT_UIT, ZONDER_TOESTEMMING } from '../../src/shared/aitoestemming';
 
 /**
- * `doelcoach` stuurt een plan-job zonder antwoord op de gezondheidsvraag niet naar de provider — QS8-965.
+ * `doelcoach` stuurt een plan-job zonder antwoord op de gezondheidsvraag, en elke mijlpaaltip, niet naar de provider — QS8-965.
  *
  * ⚠️ De echte handler, met een nagemaakte database en een spy op `fetch`. De spy is de belofte: gaat er een verzoek naar
  *    de provider of niet. Dat het scherm het eerst vraagt, staat in `tests/render/doelplan-vraagt-eerst.test.ts`.
@@ -13,6 +13,11 @@ import { AI_TOESTEMMINGEN, ZONDER_TOESTEMMING } from '../../src/shared/aitoestem
 const db = vi.hoisted(() => ({
   job: null as Record<string, unknown> | null,
   updates: [] as Record<string, unknown>[],
+}));
+/** Een bruikbare mijlpaal van deze gebruiker: zonder rij strandt de job vanzelf, en dan zegt nul aanroepen niets. */
+const MIJLPAAL = vi.hoisted(() => ({
+  title: 'Een maand', description: null, target_date: null,
+  goals: { title: 'Stoppen met drinken', category: 'self_care', owner_id: 'u-1' },
 }));
 
 vi.mock('../edge/supabase-js-stub', () => ({
@@ -26,7 +31,8 @@ vi.mock('../edge/supabase-js-stub', () => ({
           db.updates.push(rij);
           return keten;
         },
-        maybeSingle: async () => ({ data: tabel === 'ai_jobs' ? db.job : { locale: 'nl' }, error: null }),
+        maybeSingle: async () => ({ data: tabel === 'ai_jobs' ? db.job : tabel === 'milestones' ? MIJLPAAL : { locale: 'nl' }, error: null }),
+        upsert: async () => ({ error: null }),
         then: (klaar: (u: unknown) => unknown) => klaar({ data: [{ id: 'j-1' }], error: null }),
       };
       return keten;
@@ -37,7 +43,7 @@ vi.mock('../edge/supabase-js-stub', () => ({
 const provider = vi.fn();
 
 async function roepAan(kind: string, input: unknown): Promise<Record<string, unknown>> {
-  db.job = { id: 'j-1', user_id: 'u-1', goal_id: null, kind, status: 'queued', input };
+  db.job = { id: 'j-1', user_id: 'u-1', goal_id: kind === 'plan' ? null : 'g-1', kind, status: 'queued', input };
   let handler: ((v: Request) => Response | Promise<Response>) | undefined;
   (globalThis as unknown as { Deno: unknown }).Deno = {
     env: { get: (s: string) => (s === 'SUPABASE_URL' ? 'https://db.example' : s.startsWith('SENTRY') ? undefined : 'sleutel') },
@@ -94,5 +100,18 @@ describe('een plan-job met antwoord', () => {
   it('een andere soort job verandert niet', async () => {
     await roepAan('weekly_goals', { titel: 'x' });
     expect(prompts()).toHaveLength(1);
+  });
+});
+
+describe('een mijlpaaltip', () => {
+  // ⚠️ De wekker is `tip-staat-uit-tot-qs8-955.test.ts`: gaat de vlag aan, dan hoort hier het bewaarde antwoord getoetst te worden.
+  it.each([
+    ['de vorm die `vraag_ai_job()` doorlaat', { milestone_id: 'm-1' }],
+    ['met een antwoord erbij', { milestone_id: 'm-1', toestemming: 'niet_gevoelig' }],
+  ])('%s: niets naar de provider, en de job staat op failed zonder kosten', async (_naam, input) => {
+    const uit = await roepAan('milestone_tip', input);
+    expect(provider).not.toHaveBeenCalled();
+    expect(uit).toMatchObject({ ok: false, reason: 'tip_staat_uit' });
+    expect(db.updates).toEqual([expect.objectContaining({ status: 'failed', error: TIP_STAAT_UIT, cost_cents: 0 })]);
   });
 });

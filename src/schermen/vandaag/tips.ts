@@ -1,16 +1,6 @@
 import { vraagMijlpaalTip, werkJobAf } from '@/modules/ai';
 import { fetchMijlpaalTips, fetchVolgendeMijlpalen, type Mijlpaaltip } from '@/modules/goals';
-
-/**
- * Mag Vandaag zélf, zonder tik, een tip bij de AI aanvragen?
- *
- * ⚠️ **Tijdelijk uit — besluit van Quinten, 22-12-2026 (QS8-965).** Zo'n aanvraag stuurt de titel en de mijlpaal van een doel naar
- *    Anthropic, ook als iemand op `/doel/plan` nee zei op de AI. Tips die er al zijn, blijven zichtbaar: die lezen kost geen aanroep.
- *
- * ⚠️ **De wekker is QS8-955** (`doel_gevoeligheid`). Aanzetten is deze ene regel, en pas nadat `laadTips()` het bewaarde antwoord
- *    leest. `tests/beloftes/tip-staat-uit-tot-qs8-955.test.ts` gaat af zodra die tabel er is.
- */
-export const TIP_ZONDER_TIK: boolean = false;
+import { TIP_ZONDER_TIK } from '@/shared/aitoestemming';
 
 /**
  * De tips bij de volgende mijlpaal van elk opgegeven doel — QS8-137.
@@ -28,6 +18,8 @@ export const TIP_ZONDER_TIK: boolean = false;
  *    Is het quotum op, dan komt er `quota_reached` terug, doet deze functie
  *    niets, en ziet de gebruiker de vaste regel. Met opzet geen foutmelding: hij
  *    heeft niets gevraagd.
+ *
+ * ⚠️ **Tijdelijk uit** (`TIP_ZONDER_TIK`, QS8-965): er wordt nu niets aangevraagd, alleen gelezen wat er al is.
  *
  * ⚠️ `gevraagd` is de rem binnen één sessie. De échte grendel is de primaire
  *    sleutel op `milestone_tips`, maar een aanvraag die tóch elke ronde vertrekt

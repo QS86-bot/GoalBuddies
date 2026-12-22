@@ -1,12 +1,9 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-vi.mock('@/modules/ai', () => ({}));
-vi.mock('@/modules/goals', () => ({}));
-
-const { TIP_ZONDER_TIK } = await import('../../src/schermen/vandaag/tips');
+import { TIP_ZONDER_TIK } from '../../src/shared/aitoestemming';
 
 /**
  * De wekker onder de uitgezette mijlpaaltip — QS8-965, besluit van Quinten van 22-12-2026.
@@ -15,8 +12,9 @@ const { TIP_ZONDER_TIK } = await import('../../src/schermen/vandaag/tips');
  *   - de tip gaat aan terwijl dat antwoord er nog niet is;
  *   - de tabel is er en de tip staat nog uit. Een zin in commentaar gaat niet af, dit wel.
  *
- * ⚠️ Gaat hij af: laat `laadTips()` eerst het antwoord lezen, en zet de vlag daarna pas aan. Dat hij het antwoord ook echt
- *    leest, meet deze test niet; dat hoort bij QS8-955 een eigen test te krijgen.
+ * ⚠️ De vlag geldt voor de app én voor `doelcoach`. Gaat hij af: laat `laadTips()` én `weigerOfClaim()` eerst het antwoord lezen,
+ *    en zet de vlag daarna pas aan. Dat ze het antwoord ook echt lezen, meet deze test niet; dat hoort bij QS8-955 een eigen
+ *    test te krijgen.
  */
 const MIGRATIES = join(process.cwd(), 'supabase', 'migrations');
 const TABEL = /create table (?:if not exists )?(?:public\.)?doel_gevoeligheid\b/i;

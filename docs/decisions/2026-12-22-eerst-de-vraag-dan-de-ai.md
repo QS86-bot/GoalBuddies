@@ -67,14 +67,26 @@ QS8-955.
 
 ## De mijlpaaltip staat uit, met een wekker
 
-`TIP_ZONDER_TIK` in `src/schermen/vandaag/tips.ts` staat op `false`; aanzetten is die ene regel. Tips die er al zijn blijven
+`TIP_ZONDER_TIK` in `src/shared/aitoestemming/index.ts` staat op `false`, voor de app en voor `doelcoach` tegelijk. Tips die er al zijn blijven
 zichtbaar, want lezen kost geen aanroep. Zonder tip toont de kaart de vaste regel die er al was.
 
 De wekker is `tests/beloftes/tip-staat-uit-tot-qs8-955.test.ts`. Hij wordt rood als de vlag aangaat zonder de tabel
-`doel_gevoeligheid`, en als die tabel er is terwijl de tip nog uit staat. Wie hem dan aanzet, laat `laadTips()` eerst het bewaarde
-antwoord lezen. Dat laatste meet de wekker niet.
+`doel_gevoeligheid`, en als die tabel er is terwijl de tip nog uit staat. Wie hem dan aanzet, laat `laadTips()` en
+`weigerOfClaim()` eerst het bewaarde antwoord lezen. Dat laatste meet de wekker niet.
 
-**Grens:** dit zit in de app. Een app die nog open staat van vóór de uitrol, vraagt de tip nog aan.
+**Ook de server is dicht** (besluit van Quinten, 22-12-2026, na de tweede security-review). `doelcoach` zet elke `milestone_tip`-job op
+`failed`, vóór er een doeltitel opgehaald wordt. Een oud tabblad of een eigen aanroep van `vraag_ai_job()` stuurt dus niets meer weg.
+
+**Grens:** dit geldt pas als `doelcoach` gedeployd is. Een oude app legt nog wel een job neer; die telt als voorschot voor het daglimiet,
+en na drie van zulke jobs geeft `vraag_ai_job()` voor die mijlpaal blijvend `opgegeven`. Wie de tip weer aanzet, houdt daar rekening mee.
+
+## Wat de schermtekst niet zegt
+
+Vastgelegd en niet veranderd; een tekstwijziging is een besluit van Quinten.
+
+- De toestemmingstekst zegt dat de zin en het plan bewaard worden. Dat het antwoord op de gezondheidsvraag ook in `ai_jobs.input`
+  staat, zegt hij niet.
+- "Tot je je account verwijdert" klopt niet meer zodra QS8-971 een bewaartermijn invoert.
 
 ## Deployvolgorde
 
@@ -100,6 +112,7 @@ Elke grendel met de hand gebroken op een groene basis, 22-12-2026.
 | de tip-vlag aan | `vandaag-vraagt-geen-ai`: "vraagt geen AI-job aan…" en de wekker |
 | de tip-vlag wordt genegeerd | "vraagt geen AI-job aan…" |
 | de tabel `doel_gevoeligheid` bestaat | de wekker |
+| de servergrendel voor de tip weg, of alleen op de server aan | `doelcoach-toestemming`: beide gevallen "een mijlpaaltip" |
 
 📏 De voorselectie bleef eerst groen: de test typte de zin vóór hij keek, en typen wist het antwoord. De test kijkt nu eerst.
 
