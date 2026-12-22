@@ -344,14 +344,7 @@ export function qrKandidaten(tekst: string): readonly QrMatrix[] | null {
 export function maakQr(tekst: string): QrMatrix | null {
   const kandidaten = qrKandidaten(tekst);
   if (kandidaten === null) return null;
-  let beste = kandidaten[0] as QrMatrix;
-  let besteScore = Infinity;
-  for (const kandidaat of kandidaten) {
-    const s = straf(kandidaat);
-    if (s < besteScore) {
-      besteScore = s;
-      beste = kandidaat;
-    }
-  }
-  return beste;
+  const scores = kandidaten.map(straf);
+  const laagste = Math.min(...scores);
+  return kandidaten[scores.indexOf(laagste)] ?? null;
 }

@@ -4,7 +4,7 @@ import { Platform, StyleSheet, Text, View } from 'react-native';
 import { clientEnv } from '@/lib/env';
 import { deelbareKaart } from '@/modules/buddies';
 import { t } from '@/shared/i18n';
-import { deelkaartKleuren as kleur } from '@/shared/theme/tokens';
+import { deelkaartKleuren as kleur, radius } from '@/shared/theme/tokens';
 import { Button, Caption, QrCode } from '@/shared/ui';
 
 import { bewaarKaart } from './deelkaart-web';
@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
     backgroundColor: kleur.papier,
     borderColor: kleur.rand,
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: radius.md,
     padding: 16,
     alignItems: 'center',
     justifyContent: 'space-between',
