@@ -101,6 +101,10 @@ export function topniveauDml(sql) {
  * @type {Record<string, { bevat: string, reden: string }[]>}
  */
 export const DML_MET_REDEN = {
+  '0367': [
+    { bevat: 'update public.groups g set ooit_vindbaar = true',
+      reden: '`where not g.ooit_vindbaar and …` — na de run staat de kolom op true voor elke rij die erin valt, dus de tweede run matcht niets' },
+  ],
   // ⚠️ QS8-888: het nummer is voorlopig. Hernummert 0361, dan verhuist deze sleutel mee (`migratie:hernummer` print hem).
   '0361': [
     { bevat: 'update public.team_goals t set afronding_gevraagd_door = null, afronding_gevraagd_op = null',

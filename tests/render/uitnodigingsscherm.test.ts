@@ -34,6 +34,7 @@ const mocks = vi.hoisted(() => ({
   neemDeel: undefined as unknown as Mock<(...a: unknown[]) => unknown>,
   vergeet: undefined as unknown as Mock<(...a: unknown[]) => unknown>,
   slotAanroepen: 0,
+  zet: undefined as unknown as Mock<(...a: unknown[]) => unknown>,
 }));
 
 vi.mock('@/modules/auth', () => ({
@@ -77,6 +78,7 @@ vi.mock('@/modules/buddies', async () => {
       return mocks.lidmaatschap;
     },
     neemDeel: (...a: unknown[]) => mocks.neemDeel(...a),
+    legStandaardVast: (...a: unknown[]) => mocks.zet(...a),
   };
 });
 
@@ -116,6 +118,7 @@ beforeEach(() => {
   mocks.neemDeel = vi.fn().mockResolvedValue({ ok: true, waarde: 'g-1' });
   mocks.vergeet = vi.fn();
   mocks.slotAanroepen = 0;
+  mocks.zet = vi.fn().mockResolvedValue(undefined);
   routeParams.code = 'ABC123456789';
 });
 
@@ -390,5 +393,44 @@ describe('de uitnodigingspagina — fouten', () => {
     expect(s.tekst()).toContain(t('uitnodiging.lid_onbekend'));
     expect(s.tekst()).not.toContain(t('uitnodiging.al_lid_titel'));
     expect(s.knoppen()).toContain(t('uitnodiging.deelnemen'));
+  });
+});
+
+// QS8-925: het ja van de standaard hoort bij de knop onder de uitleg, en nergens anders.
+describe('de uitnodigingspagina — de ruimere standaard van een nieuwe groep', () => {
+  it('toont de uitleg en legt na de knop een ja vast', async () => {
+    mocks.sessie = JAN;
+    mocks.uitnodiging = { ...GROEP, ruim_standaard: true };
+
+    const s = await open();
+    expect(s.tekst()).toContain(t('toestemming.punt_reeks'));
+    expect(s.tekst()).not.toContain(t('uitnodiging.uitleg_missen_beschermd'));
+    expect(s.tekst()).not.toContain(t('zichtbaarheid.beschermd_uitleg'));
+    expect(s.tekst()).toContain(t('zichtbaarheid.beschermd_uitleg_ruim'));
+    await s.klik(t('uitnodiging.deelnemen'));
+
+    expect(mocks.zet).toHaveBeenCalledWith('g-1');
+  });
+
+  it('in een bestaande groep: geen uitleg en geen ja', async () => {
+    mocks.sessie = JAN;
+
+    const s = await open();
+    expect(s.tekst()).not.toContain(t('toestemming.punt_reeks'));
+    await s.klik(t('uitnodiging.deelnemen'));
+
+    expect(mocks.neemDeel).toHaveBeenCalledTimes(1);
+    expect(mocks.zet).not.toHaveBeenCalled();
+  });
+
+  it('mislukt het deelnemen, dan is er geen ja', async () => {
+    mocks.sessie = JAN;
+    mocks.uitnodiging = { ...GROEP, ruim_standaard: true };
+    mocks.neemDeel = vi.fn().mockResolvedValue({ ok: false, melding: 'nee' });
+
+    const s = await open();
+    await s.klik(t('uitnodiging.deelnemen'));
+
+    expect(mocks.zet).not.toHaveBeenCalled();
   });
 });

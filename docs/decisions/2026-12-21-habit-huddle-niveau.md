@@ -133,8 +133,9 @@ dat ze raakt.
 12. **Gezondheids- en verslavingsdoelen.** DR4 maakt de titel zichtbaar. De AVG vraagt uitdrukkelijke
     toestemming bij zulke doelen. Hoe weet de app dat een doel daaronder valt: een vraag bij het aanmaken, een
     keuze van de gebruiker, of iets anders? (QS8-929)
-13. **De minimumleeftijd van 16.** Die staat in de AVG-lijst. Er is nog geen issue voor gevonden dat hem
-    afdwingt.
+13. **De minimumleeftijd van 16.** **Beantwoord op 22-12-2026** (besluit Quinten, optie (b)): de leeftijd staat
+    alleen in de voorwaarden en wordt niet afgedwongen. Zie
+    `docs/decisions/2026-12-22-drie-paden-zonder-buddy-blijven-en-de-minimumleeftijd.md`.
 
 ## 6. Wat er verandert in de documenten
 

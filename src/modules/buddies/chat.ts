@@ -4,6 +4,7 @@ import { t } from '../../shared/i18n';
 
 import type { Database } from '../../lib/database.types';
 import { reportError } from '../../lib/observability';
+import { eigenKanaal, type Luisteraccount } from '../../lib/realtime';
 import { supabase } from '../../lib/supabase';
 
 // ⚠️ Rechtstreeks uit `auth/avatar.ts` en niet via de barrel, met één reden op
@@ -362,9 +363,11 @@ export async function verwijderBericht(berichtId: string): Promise<Resultaat<tru
  * Geeft een opzegfunctie terug. Die móet aangeroepen worden bij het opruimen van
  * het scherm; een abonnement dat blijft hangen, telt door op een gratis tier.
  */
-export function volgChat(groupId: string, opNieuwBericht: () => void): () => void {
-  const kanaal = supabase()
-    .channel(`chat:${groupId}`)
+export function volgChat(account: Luisteraccount, groupId: string, opNieuwBericht: () => void): () => void {
+  // ⚠️ Zonder account ging het kanaal zonder gebruikerstoken open en hoorde het niets; zie `gedeeldAbonnement()`.
+  if (account === null) return () => undefined;
+  // ⚠️ Een eigen naam per abonnement: dezelfde chat kan twee keer op de stapel staan (QS8-940).
+  const kanaal = eigenKanaal(`chat:${groupId}`)
     .on(
       'postgres_changes',
       {
