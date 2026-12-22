@@ -134,6 +134,9 @@ function rijenVoor(url: string, wie: string): unknown[] {
   if (isGroepenlijst(url)) {
     return [{ id: wie, name: `GROEP-VAN-${letter(wie)}`, icon: null, huddle_day: 1, tz: 'Europe/Amsterdam', status: 'active', created_at: '2026-01-01T00:00:00Z', created_by: wie, zichtbaarheid: 'beschermd', organization_id: null }];
   }
+  if (isUitnodiging(url)) {
+    return [{ group_id: ANDER, group_name: 'GROEP-UIT-DE-LINK', member_count: 1, huddle_day: 1, zichtbaarheid: 'beschermd', detailed: true, members: [] }];
+  }
   if (!isProfiel(url)) return [];
   return [{ id: wie, display_name: `NAAM-${letter(wie)}`, avatar_url: null, tz: 'Europe/Amsterdam', week_start_day: 1, locale: 'nl', created_at: '2026-01-01T00:00:00Z', onboarded_at: '2026-01-01T00:00:00Z', wants_own_goal: true }];
 }
@@ -144,6 +147,14 @@ export function isProfiel(url: string): boolean {
 
 export function isWachtrij(url: string): boolean {
   return url.includes('openstaande_beoordelingen');
+}
+
+export function isUitnodiging(url: string): boolean {
+  return url.includes('/rpc/invite_preview');
+}
+
+export function isToetreding(url: string): boolean {
+  return url.includes('/rpc/join_group_with_code');
 }
 
 export function isGroepenlijst(url: string): boolean {
@@ -164,7 +175,7 @@ export async function bootsSupabaseNa(context: Context, basis: string, antwoord:
     if (uitkomst === 'hangt') return;
     if (uitkomst !== null) return r.fulfill({ status: uitkomst, headers: json, body: '{"message":"nagebootste storing"}' });
     const rijen = rijenVoor(verzoek.url(), wieVraagt(verzoek));
-    const enkel = (verzoek.headers()['accept'] ?? '').includes('pgrst.object');
+    const enkel = isUitnodiging(verzoek.url()) || (verzoek.headers()['accept'] ?? '').includes('pgrst.object');
     return r.fulfill({ status: 200, headers: json, body: JSON.stringify(enkel ? (rijen[0] ?? null) : rijen) });
   });
   await context.routeWebSocket(/./, () => undefined);
