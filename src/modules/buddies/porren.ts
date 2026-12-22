@@ -52,10 +52,22 @@ export async function zetPorrenGezien(ids: readonly string[]): Promise<void> {
   if (error) throw mislukt('buddies.zetPorrenGezien', error.code, 'porren.mislukt');
 }
 
+/** Heb jij porren uitgezet? Werpt bij een fout: "uit" of "aan" raden zou liegen over wie je kan porren. */
+export async function fetchPorrenUit(): Promise<boolean> {
+  const { data, error } = await porrenDb().rpc('porren_uit');
+  if (error) throw mislukt('buddies.fetchPorrenUit', error.code, 'porren.instelling_laden_mislukt');
+  return data === true;
+}
+
+export async function zetPorrenUit(uit: boolean): Promise<void> {
+  const { error } = await porrenDb().rpc('zet_porren_uit', { p_uit: uit });
+  if (error) throw mislukt('buddies.zetPorrenUit', error.code, 'porren.mislukt');
+}
+
 function mislukt(
   plek: string,
   code: string | undefined,
-  sleutel: 'porren.laden_mislukt' | 'porren.mislukt',
+  sleutel: 'porren.laden_mislukt' | 'porren.instelling_laden_mislukt' | 'porren.mislukt',
 ): Error {
   reportError(new Error('Een por-aanroep mislukte'), plek, { code: code ?? null });
   return new Error(t(sleutel));

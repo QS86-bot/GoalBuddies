@@ -153,6 +153,91 @@ describe.runIf(stackBeschikbaarOfFaal('select 1 from (select count(*) from publi
     expect(uit[4]).toMatch(/:true$/);
   });
 
+  const uitzetten = (h: Helpers, wie: Naam, uit = true) => `${h.als(wie)} select public.zet_porren_uit(${uit});`;
+
+  it('niet porren: dezelfde weigering als vol, en uit de lijst voor iedereen', () => {
+    const uit = toneel(['bram'], (h) =>
+      [
+        uitzetten(h, 'bram'),
+        h.por('anna', 'bram'),
+        `${h.als('anna')} ${porbaar}`,
+        `${h.als('cor')} ${porbaar}`,
+        uitzetten(h, 'bram', false),
+        h.por('anna', 'bram'),
+      ].join('\n'),
+    );
+    expect(uit).toEqual(['nu_niet', '', '', 'ok']);
+  });
+
+  it('niet porren na jouw por: de regel blijft "gepord", zoals bij vol', () => {
+    const uit = toneel(['bram'], (h) =>
+      [h.por('anna', 'bram'), uitzetten(h, 'bram'), `${h.als('anna')} ${porbaar}`, h.por('anna', 'bram')].join('\n'),
+    );
+    expect(uit).toEqual(['ok', expect.stringMatching(/:t(rue)?$/), 'al_gepord']);
+  });
+
+  it('op je dagmax geeft geen ja en niet porren hetzelfde antwoord', () => {
+    const uit = toneel(['bram'], (h) =>
+      [
+        h.por('anna', 'bram'),
+        `${h.baas} insert into porren (gever_id, ontvanger_id, group_id, gever_datum, ontvanger_datum)
+           select '${h.id.anna}', '${h.id.cor}', current_setting('t.g')::uuid, public.eigenaarsdatum('${h.id.anna}'),
+                  public.eigenaarsdatum('${h.id.cor}') - n from generate_series(1, 4) n;`,
+        uitzetten(h, 'bram'),
+        `${h.als('dirk')} select 1 where false;`,
+        h.por('anna', 'dirk'),
+      ].join('\n'),
+    );
+    expect(uit).toEqual(['ok', 'dagmax']);
+  });
+
+  it('wat klaarstond komt niet terug als je porren weer aanzet, en een latere rij blijft verborgen', () => {
+    const uit = toneel(['bram'], (h) =>
+      [
+        h.por('anna', 'bram'),
+        uitzetten(h, 'bram'),
+        uitzetten(h, 'bram', false),
+        `${h.als('bram')} ${binnen}`,
+        uitzetten(h, 'bram'),
+        `${h.baas} update porren set gezien_op = null;`,
+        `${h.als('bram')} ${binnen}`,
+      ].join('\n'),
+    );
+    expect(uit).toEqual(['ok', '', '']);
+  });
+
+  it('niet porren haalt ook weg wat al klaarstond, en raakt de toestemming niet', () => {
+    const uit = toneel(['bram'], (h) =>
+      [
+        h.por('anna', 'bram'),
+        uitzetten(h, 'bram'),
+        `${h.als('bram')} ${binnen}`,
+        `select 'L:' || antwoord from public.groep_toestemming where group_id = current_setting('t.g')::uuid;`,
+      ].join('\n'),
+    );
+    expect(uit).toEqual(['ok', '', 'ja']);
+  });
+
+  it('niet porren zet je alleen voor jezelf, en niemand anders leest het', () => {
+    const uit = toneel(['bram'], (h) =>
+      [
+        uitzetten(h, 'bram'),
+        uitzetten(h, 'anna', false),
+        `${h.als('anna')} select 'L:' || public.porren_uit();`,
+        `${h.als('bram')} select 'L:' || public.porren_uit();`,
+        `${h.baas} select 'L:' || concat_ws(',',
+           has_table_privilege('authenticated', 'public.por_uit', 'select'),
+           has_table_privilege('authenticated', 'public.por_uit', 'insert'),
+           has_table_privilege('authenticated', 'public.por_uit', 'delete'),
+           has_function_privilege('anon', 'public.porren_uit()', 'execute'),
+           has_function_privilege('anon', 'public.zet_porren_uit(boolean)', 'execute'));`,
+        `${h.baas} delete from auth.users where id = '${h.id.bram}';`,
+        `select 'L:' || count(*) from por_uit;`,
+      ].join('\n'),
+    );
+    expect(uit).toEqual(['false', 'true', 'f,f,f,f,f', '0']);
+  });
+
   it('na intrekken van het ja is een openstaande por weg', () => {
     const uit = toneel(['bram'], (h) =>
       [

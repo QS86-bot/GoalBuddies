@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createElement } from 'react';
+import { act, createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { t } from '@/shared/i18n';
@@ -26,6 +26,7 @@ vi.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
 const { geefPor } = await import('@/modules/buddies/porren');
 const { PorKaart } = await import('@/schermen/porren/PorKaart');
 const { PorKnop } = await import('@/schermen/porren/PorKnop');
+const { PorInstelling } = await import('@/schermen/porren/PorInstelling');
 
 beforeEach(() => rpc.mockReset());
 afterEach(() => ruimAllesOp());
@@ -90,3 +91,44 @@ describe('PorKaart', () => {
     expect(scherm.tekst()).toBe('');
   });
 });
+
+describe('PorInstelling', () => {
+  it('zet porren uit, en toont de nieuwe stand pas nadat de database het bevestigt', async () => {
+    let uit = false;
+    rpc.mockImplementation(async (naam: string, args?: { p_uit: boolean }) => {
+      if (naam === 'zet_porren_uit') uit = args?.p_uit ?? uit;
+      return { data: uit, error: null };
+    });
+    const scherm = await renderScherm(PorInstelling);
+    expect(scherm.tekst()).toContain(t('porren.instelling_uit'));
+
+    await schakel();
+
+    expect(rpc).toHaveBeenCalledWith('zet_porren_uit', { p_uit: true });
+    expect(scherm.tekst()).toContain(t('porren.instelling_aan'));
+  });
+
+  it('laat de stand staan als opslaan mislukt', async () => {
+    rpc.mockImplementation(async (naam: string) =>
+      naam === 'porren_uit' ? { data: false, error: null } : { data: null, error: { code: 'x' } },
+    );
+    const scherm = await renderScherm(PorInstelling);
+
+    await schakel();
+
+    expect(scherm.tekst()).toContain(t('porren.instelling_uit'));
+    expect(scherm.tekst()).toContain(t('porren.mislukt'));
+  });
+
+  it('toont bij een mislukte lading geen schakelaar', async () => {
+    rpc.mockResolvedValue({ data: null, error: { code: 'x' } });
+    await renderScherm(PorInstelling);
+    expect(document.querySelector('[role="switch"]')).toBeNull();
+  });
+});
+
+async function schakel(): Promise<void> {
+  const knop = document.querySelector<HTMLElement>('[role="switch"]');
+  if (!knop) throw new Error('geen schakelaar');
+  await act(async () => knop.click());
+}
