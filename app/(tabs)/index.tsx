@@ -13,6 +13,7 @@ import {
   HeldBlok,
   KaartenLijst,
   Meldingen,
+  NachtuilKaart,
   OpenstaandBlok,
   VandaagStandBlok,
   TellersBlok,
@@ -87,6 +88,8 @@ export default function Vandaag() {
         <Vragenlijstkaart />
 
         <Meldingen v={v} />
+
+        <NachtuilKaart v={v} />
 
         <KaartenLijst v={v} />
 

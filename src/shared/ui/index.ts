@@ -32,6 +32,7 @@ export { MeerKnop } from './MeerKnop';
 export { Pictogramknop, PICTOGRAMKNOP_GLYPHS, type PictogramknopGlyph } from './Pictogramknop';
 export { Actiekaart } from './Actiekaart';
 export { Afvinkcirkel } from './Afvinkcirkel';
+export { Arcering } from './Arcering';
 export { Card } from './Card';
 export { ChatRegel, type Chatbijlage } from './ChatRegel';
 export { Choice, type Optie } from './Choice';
@@ -129,7 +130,7 @@ export {
   risicoUitleg,
 } from './risico';
 
-export { useHulpvraagVerborgen, useVieringenAan, useVragenlijstkaartWeg } from './voorkeuren';
+export { useHulpvraagVerborgen, useNachtuilWeg, useVieringenAan, useVragenlijstkaartWeg } from './voorkeuren';
 
 export { focusRing, motionDuration, useReducedMotion } from './a11y';
 export { bewegingsDuur, bewegingsStijl, type BewegingsStijl } from './beweging';
