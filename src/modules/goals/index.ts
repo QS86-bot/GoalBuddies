@@ -273,3 +273,10 @@ export {
   type ProfielVoorvulling,
   type Voorvulbron,
 } from './interview-schemas';
+
+export {
+  BESCHERMING_MAX_PAGINAS,
+  BESCHERMING_PAGINA,
+  fetchEigenBeschermdeWeken,
+  type Beschermingsrijen,
+} from './beschermde-weken';

@@ -5,7 +5,6 @@ import { t } from '../../shared/i18n';
 
 import { klikUitnodigingWeg, leesUitnodigingWeg } from './klassement-weg';
 import { klassementenCursor, leesKlassementenCursor, naarKlassementenRij, type KlassementenRij } from './klassementen-vorm';
-import { klassementenDb } from './klassementen.tijdelijk';
 
 /**
  * Het klassement en de optelteller van een groep — QS8-254 (A54), sinds QS8-666 (A57) met een schakelaar.
@@ -147,7 +146,7 @@ export async function fetchMijnKlassementen(
 ): Promise<{ readonly rijen: readonly KlassementenRij[]; readonly volgende: string | null }> {
   const cursor = leesKlassementenCursor(na);
 
-  const { data, error } = await klassementenDb().rpc('mijn_klassementen', {
+  const { data, error } = await supabase().rpc('mijn_klassementen', {
     p_limit: KLASSEMENTEN_GROEPEN_PER_PAGINA,
     ...(cursor === null ? {} : { p_na_at: cursor.naAt, p_na_id: cursor.naId }),
   });

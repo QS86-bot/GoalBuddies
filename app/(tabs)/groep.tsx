@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { useSession } from '@/modules/auth';
 import {
   huddledagLabel,
   isHuddledagVandaag,
@@ -47,7 +48,8 @@ import { useVolgTaal } from '@/shared/i18n/react';
 export default function GroepTab() {
   useVolgTaal();
   const router = useRouter();
-  const teBeoordelen = useTeBeoordelen();
+  const { userId } = useSession();
+  const teBeoordelen = useTeBeoordelen(userId);
 
   const { data, loading, error, herlaad } = useAsync(() => laadGroepenlijst(), []);
   const groepen = data?.groepen;

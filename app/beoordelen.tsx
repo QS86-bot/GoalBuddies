@@ -123,12 +123,12 @@ export default function Beoordelen() {
    *    hangen, telt door op een gratis tier.
    */
   useEffect(() => {
-    const stop = volgBeoordelingen(() => {
+    const stop = volgBeoordelingen(userId, () => {
       if (aanHetTypen) setVerouderd(true);
       else herlaad();
     });
     return stop;
-  }, [herlaad, aanHetTypen]);
+  }, [userId, herlaad, aanHetTypen]);
 
   return (
     <Screen title={t('beoordeling.titel')} terug={{ naar: '/' }}>
