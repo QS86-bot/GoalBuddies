@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 
 import { Beloftescherm } from '@/schermen/belofte';
+import { MetProfiel } from '@/schermen/profiel';
 import { t } from '@/shared/i18n';
 import { Screen } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
@@ -18,7 +19,9 @@ export default function Belofte() {
   const { id } = useLocalSearchParams<{ id: string }>();
   return (
     <Screen title={t('belofte.titel')} terug={{ naar: `/doel/${id ?? ''}` }}>
-      <Beloftescherm goalId={id ?? ''} />
+      <MetProfiel>
+        <Beloftescherm goalId={id ?? ''} />
+      </MetProfiel>
     </Screen>
   );
 }
