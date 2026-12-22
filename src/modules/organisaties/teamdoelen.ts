@@ -5,7 +5,6 @@ import { t } from '../../shared/i18n';
 import { daysBetween, type IsoDate } from '../../shared/time';
 
 import { volgendeCursor, type Bladzijde } from './api';
-import { afrondDb } from './teamafronding.tijdelijk';
 import {
   teamdoelBeschrijvingSchema,
   TEAMDOELEN_PER_PAGINA,
@@ -174,7 +173,7 @@ export type Teamdoelrij = Teamdoel & { readonly wachtOpGoedkeuring: boolean };
  */
 async function wachtendeTeamdoelen(groupId: string, ids: readonly string[]): Promise<ReadonlySet<string>> {
   if (ids.length === 0) return new Set();
-  const { data, error } = await afrondDb().rpc('teamdoelen_wachtend', { p_team_goal_ids: [...ids] });
+  const { data, error } = await supabase().rpc('teamdoelen_wachtend', { p_team_goal_ids: [...ids] });
   if (error) {
     reportError(error, 'teamdoelen.wachtend', { group_id: groupId });
     return new Set();
