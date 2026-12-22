@@ -16,6 +16,7 @@ export {
   heldkleurenNavyLight,
   afstand,
   afstandVoor,
+  arcering,
   cijfer,
   HELDPALETSLEUTELS,
   PALETSLEUTELS,
