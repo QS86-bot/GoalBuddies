@@ -12,7 +12,7 @@ import {
   type VoorstelPlan,
 } from '@/modules/ai';
 import { useProfiel, useSession, userClock } from '@/modules/auth';
-import { categorieLabels, naEenNieuwDoel } from '@/modules/goals';
+import { categorieLabels, naarNieuwDoel, naEenNieuwDoel } from '@/modules/goals';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { addDays, localDateIn, now, toonDatum, type Weekday } from '@/shared/time';
 import {
@@ -133,10 +133,12 @@ export default function PlanUitEenZin() {
    *    wachten bij zette. Twee kopieën van dezelfde URL is twee plekken waar de
    *    parameters uit de pas kunnen lopen, en dan verliest de gebruiker precies
    *    de zin die hij niet nog een keer wil typen.
+   *
+   * ⚠️ `/doel/nieuw` las ze tot QS8-946 niet. `naarNieuwDoel()` staat daarom naast
+   *    zijn lezer in `doelvoorzet.ts`.
    */
   function zelfInvullen() {
-    const titel = encodeURIComponent(zin.trim());
-    router.push(`/doel/nieuw?titel=${titel}&datum=${encodeURIComponent(datum.trim())}`);
+    router.push(naarNieuwDoel({ titel: zin, datum }));
   }
 
   async function bevestig(plan: VoorstelPlan) {

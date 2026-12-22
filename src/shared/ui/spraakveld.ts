@@ -40,6 +40,12 @@ export interface Veldvorm {
   readonly keyboardType?: string | undefined;
   readonly autoComplete?: string | undefined;
   readonly editable?: boolean | undefined;
+  /**
+   * Het veld sluit spraak uit — QS8-937. In Chrome en Edge gaat een opname naar
+   * een server van de browsermaker; een scherm dat belooft dat er niets wordt
+   * verstuurd (de openbare proeftool) moet de microfoon dus kunnen weren.
+   */
+  readonly zonderSpraak?: boolean | undefined;
   /** Zonder schrijfweg valt er niets aan te vullen — zie `magSpraak`. */
   readonly onChangeText?: unknown;
 }
@@ -137,6 +143,7 @@ export function spraakBeschikbaar(platform: string, venster: Spraakvenster | nul
 export function magSpraak(veld: Veldvorm): boolean {
   if (veld.wachtwoord === true || veld.secureTextEntry === true) return false;
   if (veld.editable === false) return false;
+  if (veld.zonderSpraak === true) return false;
   if (typeof veld.onChangeText !== 'function') return false;
 
   if (veld.inputMode !== undefined && GESLOTEN_INPUTMODE.includes(veld.inputMode)) return false;
