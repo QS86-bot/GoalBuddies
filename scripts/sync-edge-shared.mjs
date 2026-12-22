@@ -66,6 +66,13 @@ const SETS = [
     doel: join('supabase', 'functions', '_shared', 'bladeren'),
     alleen: ['index.ts'],
   },
+  // ⚠️ Sinds QS8-965: of de zin van een doelplan naar de AI-provider mag. Het scherm
+  //    vraagt het, `doelcoach` weigert zonder antwoord; één regel voor allebei.
+  {
+    bron: join('src', 'shared', 'aitoestemming'),
+    doel: join('supabase', 'functions', '_shared', 'aitoestemming'),
+    alleen: ['index.ts'],
+  },
   // ⚠️ Sinds QS8-835. Wie een geplande job mag starten (service-role-JWT of het
   //    cron-geheim van `pg_cron`), in constante tijd vergeleken. Eén bron voor de
   //    drie jobs, en hier omdat vitest hem in `src/` toetst.

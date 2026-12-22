@@ -2,3 +2,5 @@ export { ADEMPAUZE_PARAM, adempauzeWeekUit, doelMetAdempauze } from './adempauze
 export { achterafIngesteld, bevestigingNaInplannen } from './adempauze-uitkomst';
 export { useWeekpasVerbruikt, type WeekpasBijAdempauze } from './weekpas-op-periode';
 export { MijlpaalStatusknop, MijlpaalTerugUitleg, useMeldtInGroep } from './MijlpaalStatus';
+export { AiToestemming } from './AiToestemming';
+export { GevoeligheidsVraag, type Gevoeligheid } from './GevoeligheidsVraag';
