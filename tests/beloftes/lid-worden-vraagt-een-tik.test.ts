@@ -3,6 +3,8 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { zonderCommentaar } from '../../scripts/zonder-commentaar.mjs';
+
 /**
  * Lid worden vraagt een eigen tik — QS8-964.
  *
@@ -18,8 +20,6 @@ function bronnen(map: string): string[] {
     .filter((pad) => /\.tsx?$/.test(pad) && !/\.test\.tsx?$/.test(pad))
     .map((pad) => `${map}/${pad}`);
 }
-
-const zonderCommentaar = (bron: string) => bron.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 describe('lid worden vraagt een eigen tik', () => {
   it('alleen de twee schermen met een knop kunnen iemand lid maken', () => {
