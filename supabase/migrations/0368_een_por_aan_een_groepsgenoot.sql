@@ -4,10 +4,11 @@
 --    als tweede merget, hernummert.
 --
 -- ROLLBACK-PAD (de rijen zijn vluchtig, na zeven dagen weg; geen dump nodig):
+--   select cron.unschedule('porren-opruimen');   -- alleen waar pg_cron staat
 --   drop function if exists public.por(uuid, uuid);
 --   drop function if exists public.porbare_leden(uuid);
 --   drop function if exists public.mijn_porren();
---   drop function if exists public.porren_gezien();
+--   drop function if exists public.porren_gezien(uuid[]);
 --   drop table if exists public.porren;
 --
 -- ---------------------------------------------------------------------------
@@ -118,9 +119,6 @@ begin
     return 'nu_niet';
   end if;
 
-  -- Opruimen gebeurt hier en niet in een geplande taak: oude porren van deze ontvanger hebben geen lezer meer.
-  delete from porren p where p.ontvanger_id = p_ontvanger and p.created_at < now() - interval '7 days';
-
   insert into porren (gever_id, ontvanger_id, group_id, gever_datum, ontvanger_datum)
   values (v_ik, p_ontvanger, p_group_id, v_mijn_dag, v_zijn_dag);
   return 'ok';
@@ -152,6 +150,15 @@ as $$
          )
   from public.groep_deelleden(p_group_id) d
   where d.user_id <> auth.uid()
+    -- Een volle ontvanger valt weg, tenzij jij al porde: "in de lijst en toch nu_niet" zou vertellen dat anderen porden.
+    and (
+      (select count(*) from porren p
+       where p.ontvanger_id = d.user_id and p.ontvanger_datum = public.eigenaarsdatum(d.user_id)) < 3
+      or exists (
+        select 1 from porren p
+        where p.gever_id = auth.uid() and p.ontvanger_id = d.user_id
+          and p.ontvanger_datum = public.eigenaarsdatum(d.user_id))
+    )
   order by d.user_id
   limit 100;
 $$;
@@ -177,6 +184,8 @@ as $$
   join profiles pr on pr.id = p.gever_id
   join group_members m on m.group_id = p.group_id and m.user_id = p.gever_id and m.status <> 'inactive'
   join group_members ik on ik.group_id = p.group_id and ik.user_id = p.ontvanger_id and ik.status <> 'inactive'
+  -- Intrekken werkt ook op wat al klaarstond. 0367 wist de ja-rij bij archiveren, vindbaar worden en vertrek.
+  join groep_toestemming t on t.group_id = p.group_id and t.user_id = p.ontvanger_id and t.antwoord = 'ja'
   where p.ontvanger_id = auth.uid()
     and p.gezien_op is null
     and p.created_at > now() - interval '48 hours'
@@ -194,17 +203,35 @@ grant execute on function public.mijn_porren() to authenticated;
 comment on function public.mijn_porren() is
   'Je eigen ongeziene porren van de laatste 48 uur (QS8-928), zonder wie vertrok of geblokkeerd is.';
 
-create or replace function public.porren_gezien()
+-- ⚠️ Met de id's die op het scherm stonden: een por die ondertussen binnenkwam, mag niet ongelezen verdwijnen.
+create or replace function public.porren_gezien(p_ids uuid[])
 returns void
 language sql
 security definer
 set search_path = public, pg_temp
 as $$
-  update porren set gezien_op = now() where ontvanger_id = auth.uid() and gezien_op is null;
+  update porren set gezien_op = now()
+  where ontvanger_id = auth.uid() and gezien_op is null and id = any (p_ids);
 $$;
 
-revoke all on function public.porren_gezien() from public, anon, authenticated;
-grant execute on function public.porren_gezien() to authenticated;
-comment on function public.porren_gezien() is 'Zet je eigen porren op gezien (QS8-928).';
+revoke all on function public.porren_gezien(uuid[]) from public, anon, authenticated;
+grant execute on function public.porren_gezien(uuid[]) to authenticated;
+comment on function public.porren_gezien(uuid[]) is 'Zet je eigen getoonde porren op gezien (QS8-928).';
+
+-- ---------------------------------------------------------------------------
+-- Opruimen
+-- ---------------------------------------------------------------------------
+--
+-- ⚠️ Een geplande taak en niet in `por()`: opruimen daar vergrendelde oude rijen vóór het profiel, andersom dan
+--    accountverwijdering, en die liep daarop vast (deadlock, gemeten in de security-review van 22-12-2026).
+
+do $$
+begin
+  if to_regnamespace('cron') is not null then
+    perform cron.schedule('porren-opruimen', '17 3 * * *',
+      $c$delete from public.porren where created_at < now() - interval '7 days'$c$);
+  end if;
+end
+$$;
 
 commit;

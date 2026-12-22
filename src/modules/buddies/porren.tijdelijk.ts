@@ -30,7 +30,7 @@ export type PorrenDatabase = Omit<Gecorrigeerd, 'public'> & {
       readonly por: { readonly Args: { p_group_id: string; p_ontvanger: string }; readonly Returns: PorAntwoord };
       readonly porbare_leden: { readonly Args: { p_group_id: string }; readonly Returns: readonly PorbaarRij[] };
       readonly mijn_porren: { readonly Args: Record<string, never>; readonly Returns: readonly MijnPorRij[] };
-      readonly porren_gezien: { readonly Args: Record<string, never>; readonly Returns: undefined };
+      readonly porren_gezien: { readonly Args: { p_ids: string[] }; readonly Returns: undefined };
     };
   };
 };

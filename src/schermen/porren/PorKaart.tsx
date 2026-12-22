@@ -22,7 +22,7 @@ export function PorKaart() {
     setBezig(true);
     setFout(null);
     try {
-      await zetPorrenGezien();
+      await zetPorrenGezien((data ?? []).map((p) => p.id));
       setWeg(true);
     } catch (e) {
       setFout(e instanceof Error ? e.message : t('porren.mislukt'));

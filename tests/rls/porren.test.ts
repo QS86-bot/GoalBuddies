@@ -141,12 +141,42 @@ describe.runIf(stackBeschikbaarOfFaal('select 1 from (select count(*) from publi
     expect(uit).toEqual(['ok', 'ok', 'ok', 'nu_niet']);
   });
 
+  it('een volle ontvanger verdwijnt uit de lijst, behalve voor wie al porde', () => {
+    const uit = toneel(['bram'], (h) =>
+      [
+        ...(['anna', 'cor', 'dirk'] as const).map((n) => h.por(n, 'bram')),
+        `${h.als('eva')} ${porbaar}`,
+        `${h.als('anna')} ${porbaar}`,
+      ].join('\n'),
+    );
+    expect(uit[3]).toBe('');
+    expect(uit[4]).toMatch(/:true$/);
+  });
+
+  it('na intrekken van het ja is een openstaande por weg', () => {
+    const uit = toneel(['bram'], (h) =>
+      [
+        h.por('anna', 'bram'),
+        `${h.als('bram')} ${binnen}`,
+        `${h.als('bram')} select public.zet_groepstoestemming(current_setting('t.g')::uuid, 'nee', 1); ${binnen}`,
+      ].join('\n'),
+    );
+    expect(uit).toEqual(['ok', 'anna', '']);
+  });
+
+  it('Gezien laat een por staan die niet op het scherm stond', () => {
+    const uit = toneel(['bram'], (h) =>
+      [h.por('anna', 'bram'), `${h.als('bram')} select public.porren_gezien(array[]::uuid[]); ${binnen}`].join('\n'),
+    );
+    expect(uit).toEqual(['ok', 'anna']);
+  });
+
   it('Gezien raakt alleen je eigen rijen', () => {
     const uit = toneel(['bram', 'cor'], (h) =>
       [
         h.por('anna', 'bram'),
         h.por('anna', 'cor'),
-        `${h.als('bram')} select public.porren_gezien(); ${binnen}`,
+        `${h.als('bram')} select public.porren_gezien(array(select id from public.mijn_porren())); ${binnen}`,
         `${h.als('cor')} ${binnen}`,
       ].join('\n'),
     );
@@ -164,7 +194,7 @@ describe.runIf(stackBeschikbaarOfFaal('select 1 from (select count(*) from publi
          has_function_privilege('anon', 'public.por(uuid,uuid)', 'execute'),
          has_function_privilege('anon', 'public.porbare_leden(uuid)', 'execute'),
          has_function_privilege('anon', 'public.mijn_porren()', 'execute'),
-         has_function_privilege('anon', 'public.porren_gezien()', 'execute'));`,
+         has_function_privilege('anon', 'public.porren_gezien(uuid[])', 'execute'));`,
     );
     expect(rechten).toBe('f,f,f,f,f,f,f,f,f');
   });

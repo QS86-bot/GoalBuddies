@@ -86,7 +86,7 @@ describe('PorKaart', () => {
 
     await scherm.klik(t('porren.gezien_knop'));
 
-    expect(rpc).toHaveBeenCalledWith('porren_gezien');
+    expect(rpc).toHaveBeenCalledWith('porren_gezien', { p_ids: ['1'] });
     expect(scherm.tekst()).toBe('');
   });
 });

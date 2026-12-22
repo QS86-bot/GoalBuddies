@@ -47,8 +47,8 @@ export async function fetchMijnPorren(): Promise<readonly MijnPor[]> {
   return metGetekendeAvatars(data ?? [], 'avatar_url');
 }
 
-export async function zetPorrenGezien(): Promise<void> {
-  const { error } = await porrenDb().rpc('porren_gezien');
+export async function zetPorrenGezien(ids: readonly string[]): Promise<void> {
+  const { error } = await porrenDb().rpc('porren_gezien', { p_ids: [...ids] });
   if (error) throw mislukt('buddies.zetPorrenGezien', error.code, 'porren.mislukt');
 }
 
