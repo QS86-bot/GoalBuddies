@@ -25,6 +25,9 @@ met 42501. Er gaat geen handhaving verloren, want die policy eist het eigenaarsc
 - **Drie triggers, niet één.** De belofte is dat een ander voor elke week hetzelfde antwoord krijgt.
   `enforce_evidence_policy()` noemde de bewijseis van de groep, en `pin_completion_cycle()` verklapte of een id
   bestaat. De derde stond niet in het issue; zonder haar bleef er een verschil over.
+- **Bij elke `raise`, niet bovenaan de functie.** Deze triggers vullen ook de weekstart en het niveau in. 📏 In de
+  eerste versie stond de regel bovenaan, en toen gebeurde dat vullen niet meer als er onder andermans sessie met
+  verhoogde rechten geschreven werd: 3 RLS-tests rood (`opruiming`, `naam-in-de-body`).
 - **Eén helper.** `weekdoel_van_een_ander(uuid)` draagt de regel, en geen client mag hem aanroepen.
 - **Voor de eigenaar en voor `service_role` verandert er niets.** Zonder sessie blijft elke toets gelden.
 - `rem_voltooiingen()` werpt ook, maar telt alleen de rijen in je eigen verzoek. Die blijft zoals hij was.
@@ -42,16 +45,24 @@ Met de hand gebroken op de lokale stack, telkens één ding:
 
 | Gebroken | Rood |
 |---|---|
-| zwijgregel uit `niveau_uit_dagen()` | 1 |
-| zwijgregel uit `enforce_evidence_policy()` | 1 |
-| zwijgregel uit `pin_completion_cycle()` | 1 |
+| zwijgregel weg bij één `raise`, elk van de vijf apart | telkens 1 |
 | helper altijd waar | 1: de eigenaar krijgt zijn reden niet meer |
-| helper zonder sessietoets | 8, in `bewijseis` en `ritme` en andere |
+| helper zonder sessietoets | 3, in `bewijseis` en `ritme` |
+| de regel bovenaan de functies | 3, in `opruiming` en `naam-in-de-body` |
 
-De toets legt vijf pogingen naast elkaar en eist hetzelfde antwoord. Hij wordt dus ook rood op een trigger die
+De toets legt acht pogingen naast elkaar en eist hetzelfde antwoord. Hij wordt dus ook rood op een trigger die
 later bijkomt en wél praat over een van die weken.
 
-## 5. De les
+## 5. Wat dit niet dekt
+
+- **Een tweede schrijver.** Vandaag schrijft één definer-functie in `completions`, `dien_opnieuw_in()`, en die toetst
+  het eigenaarschap zelf. Komt er een bij die voor een ander schrijft, dan staat er geen policy achter en slaat hij de
+  bewijseis en de dagentelling over.
+- **Drie andere tabellen** met een kleiner lek van dezelfde soort: `completion_approvals`, `commitments` en
+  `week_reviews`. Ze staan in `docs/ENGINEER-REVIEW.md`.
+- `day_checkins` had het ook. Dat gaat dicht in QS8-944.
+
+## 6. De les
 
 **Een before-trigger die werpt, is een leespad.** Komt er een bij op een tabel waar een ander in mag proberen te
 schrijven, vraag dan wat zijn foutmelding zegt tegen iemand die de rij niet mag zien.

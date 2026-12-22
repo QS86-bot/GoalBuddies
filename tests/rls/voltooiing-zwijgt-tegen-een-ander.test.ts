@@ -10,16 +10,18 @@ import { adminDb, createTestUser, koppelDoel, removeTestUsers, rlsTestsConfigure
  * ⚠️ **De belofte is "altijd hetzelfde antwoord" en niet "geen aantal dagen".** Elke
  *    before-trigger op `completions` antwoordt vóór de policy. Verschilt zijn antwoord
  *    per week, dan is dat verschil het lek, ook zonder getal erin. Daarom legt de eerste
- *    toets vijf pogingen naast elkaar, en wordt hij ook rood op een trigger die later
+ *    toets acht pogingen naast elkaar, en wordt hij ook rood op een trigger die later
  *    bijkomt.
  *
  * ⚠️ De groep is **beschermd** en Bob leest de id's zelf via zijn eigen verbinding: dat
  *    is de route waarlangs het lek bereikbaar was.
  *
- * IJKING — met de hand gedraaid op 22-12-2026: de zwijgregel uit
- *   `niveau_uit_dagen()`, `enforce_evidence_policy()` en `pin_completion_cycle()`,
- *   één voor één → telkens 1 rood: 'elke week van een ander geeft hetzelfde antwoord'.
- *   `weekdoel_van_een_ander()` altijd waar → 1 rood: 'de eigenaar krijgt zijn eigen reden wél'.
+ * IJKING — met de hand gedraaid op 22-12-2026:
+ *   de zwijgregel weg bij één `raise`, voor elk van de vijf apart
+ *     → telkens 1 rood: 'elke week van een ander geeft hetzelfde antwoord'
+ *   `weekdoel_van_een_ander()` altijd waar → 1 rood: 'de eigenaar krijgt zijn eigen reden wél'
+ *   de regel bovenaan de functies in plaats van bij de `raise` → groen hier, maar 3 rood in
+ *     `opruiming` en `naam-in-de-body`: de weekstart wordt dan niet meer ingevuld.
  */
 
 const TIMEOUT = 120_000;
@@ -44,15 +46,28 @@ function dienIn(wie: TestUser, week: string, invoer: Invoer = { note: 'gedaan' }
   });
 }
 
-async function maakGroep(): Promise<string> {
+async function maakGroep(eisVanGroep: 'note_required' | 'note_and_attachment'): Promise<string> {
   const groep = await alice.db.rpc('create_group', { group_name: 'ZWIJGT' });
   const uit = groep.data as unknown as { ok?: boolean; group?: { id: string } };
   if (uit.ok !== true || !uit.group) throw new Error(`groep: ${JSON.stringify(groep)}`);
   const lid = await adminDb().from('group_members').insert({ group_id: uit.group.id, user_id: bob.id });
   if (lid.error) throw new Error(`lid: ${lid.error.message}`);
-  const eis = await adminDb().from('groups').update({ evidence_policy: 'note_required' }).eq('id', uit.group.id);
+  const eis = await adminDb().from('groups').update({ evidence_policy: eisVanGroep }).eq('id', uit.group.id);
   if (eis.error) throw new Error(`eis: ${eis.error.message}`);
   return uit.group.id;
+}
+
+async function maakDoel(eisVanGroep: 'note_required' | 'note_and_attachment'): Promise<string> {
+  const groep = await maakGroep(eisVanGroep);
+  const doel = await alice.db
+    .from('goals')
+    .insert({ owner_id: alice.id, title: 'ZWIJGT', target_date: '2035-01-01', ritme: 'daily' })
+    .select('id')
+    .single();
+  if (doel.error) throw new Error(`doel: ${doel.error.message}`);
+  const koppel = await koppelDoel(alice.db, { goal_id: doel.data.id, group_id: groep });
+  if (koppel.error) throw new Error(`koppeling: ${koppel.error.message}`);
+  return doel.data.id;
 }
 
 async function maakWeek(goalId: string, titel: string, ritme: boolean, afgevinkt: number): Promise<void> {
@@ -91,20 +106,19 @@ describe.skipIf(!rlsTestsConfigured)('een foutmelding over de week van een ander
     bob = await createTestUser('zwijgt-bob');
     vandaag = localDateIn('UTC' as TimeZone, now());
 
-    const groep = await maakGroep();
-    const doel = await alice.db
-      .from('goals')
-      .insert({ owner_id: alice.id, title: 'ZWIJGT', target_date: '2035-01-01', ritme: 'daily' })
-      .select('id')
-      .single();
-    if (doel.error) throw new Error(`doel: ${doel.error.message}`);
-    const koppel = await koppelDoel(alice.db, { goal_id: doel.data.id, group_id: groep });
-    if (koppel.error) throw new Error(`koppeling: ${koppel.error.message}`);
-
-    await maakWeek(doel.data.id, 'geen dagen', true, 0);
-    await maakWeek(doel.data.id, 'onder de vloer', true, 2);
-    await maakWeek(doel.data.id, 'vloer gehaald', true, 3);
-    await maakWeek(doel.data.id, 'gewone week', false, 0);
+    const doel = await maakDoel('note_required');
+    const fotodoel = await maakDoel('note_and_attachment');
+    await maakWeek(fotodoel, 'foto gevraagd', false, 0);
+    await maakWeek(doel, 'geen dagen', true, 0);
+    await maakWeek(doel, 'onder de vloer', true, 2);
+    await maakWeek(doel, 'vloer gehaald', true, 3);
+    await maakWeek(doel, 'gewone week', false, 0);
+    await maakWeek(doel, 'al ingediend', true, 5);
+    const ingediend = await dienIn(alice, week('al ingediend'));
+    if (ingediend.error) throw new Error(`indienen: ${ingediend.error.message}`);
+    await maakWeek(doel, 'gemist', true, 1);
+    const gemist = await adminDb().from('weekly_goals').update({ status: 'missed' }).eq('id', week('gemist'));
+    if (gemist.error) throw new Error(`gemist: ${gemist.error.message}`);
   }, TIMEOUT);
 
   afterAll(async () => {
@@ -113,7 +127,10 @@ describe.skipIf(!rlsTestsConfigured)('een foutmelding over de week van een ander
 
   it('elke week van een ander geeft hetzelfde antwoord', async () => {
     const zichtbaar = await bob.db.from('weekly_goals').select('id').in('id', Object.values(weken));
-    expect(zichtbaar.data ?? [], 'Bob hoort de id’s te kunnen lezen, anders meet dit niets').toHaveLength(4);
+    // De gemiste week leest hij niet: de groep is beschermd. De andere wel.
+    expect(zichtbaar.data?.map((w) => w.id).sort(), 'Bob hoort de id’s te kunnen lezen, anders meet dit niets').toEqual(
+      Object.entries(weken).filter(([titel]) => titel !== 'gemist').map(([, id]) => id).sort(),
+    );
     const dagen = await bob.db.from('day_checkins').select('id').in('weekly_goal_id', Object.values(weken));
     expect(dagen.data).toEqual([]);
 
@@ -122,6 +139,9 @@ describe.skipIf(!rlsTestsConfigured)('een foutmelding over de week van een ander
       'onder de vloer': await dienIn(bob, week('onder de vloer')),
       'vloer gehaald': await dienIn(bob, week('vloer gehaald')),
       'gewone week zonder notitie': await dienIn(bob, week('gewone week'), {}),
+      'foto gevraagd': await dienIn(bob, week('foto gevraagd')),
+      'al ingediend': await dienIn(bob, week('al ingediend')),
+      gemist: await dienIn(bob, week('gemist')),
       'onbekend weekdoel': await dienIn(bob, crypto.randomUUID()),
     };
 

@@ -32,6 +32,11 @@
 --    hetzelfde zijn. `enforce_evidence_policy()` noemde de bewijseis van de groep, en
 --    `pin_completion_cycle()` verklapte of een id bestaat. Eén die blijft praten, is een lek.
 --
+-- ⚠️ **De regel staat bij elke `raise` en niet bovenaan de functie.** Deze triggers
+--    weigeren niet alleen, ze vullen ook `cycle_start_date` en `achieved_level`. 📏 Met de
+--    regel bovenaan bleef dat achterwege zodra er onder andermans sessie met verhoogde
+--    rechten geschreven werd: 3 RLS-tests rood op een lege `cycle_start_date`.
+--
 -- ⚠️ Zonder sessie (`service_role`) verandert er niets: dan geldt elke toets zoals altijd.
 --
 -- Idempotent: alleen `create or replace`.
@@ -72,12 +77,10 @@ declare
   gehaald  integer;
   ondergrens integer;
 begin
-  -- ⚠️ Vóór elke `raise`: zie de kop. De policy weigert deze rij met 42501.
-  if weekdoel_van_een_ander(new.weekly_goal_id) then return new; end if;
-
   select * into w from weekly_goals where id = new.weekly_goal_id;
 
   if w.id is null then
+    if weekdoel_van_een_ander(new.weekly_goal_id) then return new; end if;
     raise exception 'Weekdoel % bestaat niet', new.weekly_goal_id;
   end if;
 
@@ -95,6 +98,7 @@ begin
   ondergrens := coalesce(w.floor_days, w.ceiling_days);
 
   if gehaald < ondergrens then
+    if weekdoel_van_een_ander(new.weekly_goal_id) then return new; end if;
     raise exception
       'Deze week staat op % van de % dagen en haalt de vloer niet',
       gehaald, ondergrens
@@ -116,9 +120,6 @@ as $$
 declare
   eis text;
 begin
-  -- ⚠️ Vóór elke `raise`: zie de kop. De policy weigert deze rij met 42501.
-  if weekdoel_van_een_ander(new.weekly_goal_id) then return new; end if;
-
   -- De strengste eis van alle gekoppelde groepen wint. Een doel kan aan
   -- meerdere groepen hangen (5.5); anders bepaalt de losste groep hoeveel
   -- bewijs alle andere krijgen.
@@ -142,6 +143,7 @@ begin
   -- Beide eisen vragen een notitie; alleen de strengste vraagt er een bijlage
   -- bovenop. De notitietoets staat daarom vóór de vertakking en niet erin.
   if new.note is null or btrim(new.note) = '' then
+    if weekdoel_van_een_ander(new.weekly_goal_id) then return new; end if;
     raise exception 'Deze groep vraagt om een korte notitie bij het afronden'
       using errcode = 'check_violation';
   end if;
@@ -152,6 +154,7 @@ begin
   --    een lege string is geen bijlage.
   if eis = 'note_and_attachment'
      and (new.attachment_url is null or btrim(new.attachment_url) = '') then
+    if weekdoel_van_een_ander(new.weekly_goal_id) then return new; end if;
     raise exception 'Deze groep vraagt om een foto als bewijs bij het afronden'
       using errcode = 'check_violation';
   end if;
@@ -169,14 +172,12 @@ as $$
 declare
   juiste date;
 begin
-  -- ⚠️ Vóór elke `raise`: zie de kop. De policy weigert deze rij met 42501.
-  if weekdoel_van_een_ander(new.weekly_goal_id) then return new; end if;
-
   select w.cycle_start_date into juiste
   from weekly_goals w
   where w.id = new.weekly_goal_id;
 
   if juiste is null then
+    if weekdoel_van_een_ander(new.weekly_goal_id) then return new; end if;
     raise exception 'Weekdoel % bestaat niet', new.weekly_goal_id;
   end if;
 
