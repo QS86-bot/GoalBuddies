@@ -2,6 +2,19 @@
 // CLAUDE.md: module-communicatie loopt uitsluitend via dit bestand.
 
 export {
+  DRUKTES,
+  ERVARINGEN,
+  maakProefplan,
+  PROEFPLAN_WEKEN,
+  proefplanInvoerSchema,
+  type Drukte,
+  type Ervaring,
+  type ProefWeek,
+  type Proefplan,
+  type ProefplanInvoer,
+} from './proefplan';
+
+export {
   dagenUitKeuze,
   dagopties,
   GEEN_DAGEN,
