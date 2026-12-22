@@ -20,6 +20,7 @@ import {
   BEWIJSFOTO_TEKSTEN,
   Body,
   Button,
+  Pictogramknop,
   Caption,
   Card,
   Field,
@@ -152,7 +153,7 @@ export default function Beoordelen() {
             {verouderd ? (
               <Card nested>
                 <Body muted>{t('beoordelen.verouderd')}</Body>
-                <Button onPress={herlaad}>{t('beoordelen.verversen')}</Button>
+                <Pictogramknop glyph="refresh" accessibilityLabel={t('beoordelen.verversen')} onPress={herlaad} />
               </Card>
             ) : null}
 

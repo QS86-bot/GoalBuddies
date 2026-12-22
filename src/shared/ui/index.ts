@@ -29,6 +29,7 @@ export { initialen } from './naming';
 export { Button, type ButtonVariant } from './Button';
 export { Schakelaar } from './Schakelaar';
 export { MeerKnop } from './MeerKnop';
+export { Pictogramknop, PICTOGRAMKNOP_GLYPHS, type PictogramknopGlyph } from './Pictogramknop';
 export { Actiekaart } from './Actiekaart';
 export { Afvinkcirkel } from './Afvinkcirkel';
 export { Card } from './Card';
@@ -71,6 +72,7 @@ export {
 export type { Tabblad, Taakbalkvorm } from './tabbladen';
 export { TabFout } from './TabFout';
 export { RootVangnet } from './RootVangnet';
+export { Verbindingsbalk } from './Verbindingsbalk';
 export { useGehydrateerd } from './useGehydrateerd';
 export { Screen, useTerug, type Terug } from './Screen';
 export { Paginakop, Streep as Voortgangsstreep, type Paginameldingen } from './Paginakop';
@@ -95,7 +97,9 @@ export {
 } from './tips';
 export { WeekStartKeuze } from './WeekStartKeuze';
 export { Accountregel } from './Accountregel';
-export { Body, Caption, Eyebrow, Heading, Subheading } from './Text';
+export { Body, Caption, Eyebrow, Heading, Sectiekop, Subheading } from './Text';
+export { Regel, Regellijst, type Markering, type StipToon, type StipVorm } from './Regel';
+export { Sectie } from './Sectie';
 
 export {
   bevestigingen,

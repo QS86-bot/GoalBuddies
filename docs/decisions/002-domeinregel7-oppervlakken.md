@@ -548,3 +548,56 @@ oppervlak 3 en dat is al om) en niet op een nieuwe kolom in het overzicht.
 in CI draaide en dat groen in GitHub dus niets zei over domeinregel 7. Dat is
 gerepareerd — de suite draait tegen een lokaal opgebouwd schema, in CI, zonder
 secrets. Zie `docs/decisions/005-rls-suite-lokaal.md`.
+
+---
+
+## 7. Habit Huddle-niveau — de oppervlakken die opengaan (21-12-2026, QS8-923)
+
+Besluit van Quinten van 21-12-2026. Het besluit, de AVG-vloer en de open vragen staan in
+`docs/decisions/2026-12-21-habit-huddle-niveau.md`. De onderbouwing staat in
+`docs/research/habit-huddle-vergelijking-2026-12.md` §3c. **Hier staat alleen wat het voor de oppervlakken
+betekent. Er is nog niets van gebouwd.**
+
+⚠️ **Dit is een benoemde verruiming en geen afschaffing.** Ze geldt alleen voor de oppervlakken in de tabel
+hieronder, en alleen onder hun voorwaarde. Voor elk ander oppervlak blijft beschermd het antwoord tot iemand
+het tegendeel besluit.
+
+### 7a. De voorwaarde voor alles in deze sectie
+
+1. **Een bestaande beschermde groep gaat niet om.** Elk lid krijgt één keer de vraag of zijn groep meer mag
+   zien (optie (b), QS8-925). Wie niet antwoordt, blijft beschermd. De toestemming is **per lid**: de groep
+   ziet het nieuwe oppervlak alleen van wie ja zei.
+2. **Nooit in een teamgroep.** Daar is een DPIA nodig en instemming van de ondernemingsraad. Teamgroepen
+   blijven streng.
+3. **Nooit standaard in een groep van onbekenden.** Een automatisch gevormde groep blijft beschermd.
+4. **De database dwingt het af.** RLS, kolomgrants en RPC's. RLS kan geen kolommen beperken, dus een "half"
+   open oppervlak is nooit een policy alleen.
+5. **De security-reviewer draait verplicht** bij elk issue dat een van deze oppervlakken bouwt.
+
+### 7b. De oppervlakken
+
+| Oppervlak | Wat er opengaat | Wat dicht blijft | Issue |
+|---|---|---|---|
+| Groepsrij "wie is deze week bezig" (nieuw) | Per lid: deze week al iets gedaan, of nog niet | Geen telling die daalt; geen bericht | QS8-927 |
+| De reeks van een groepsgenoot (A15, rij 2 en 3) | De reeks, **ook een terugval** | Geen bericht "reeks verbroken" | QS8-929 |
+| Porren (nieuw) | Een knop bij de avatar van wie nog niets deed | Rate-limit per dag (onwrikbare regel 5) | QS8-928 |
+| Een doel van een groepsgenoot (DR4 "half") | Titel, vloer en plafond | Notities en foto's alleen als het lid ze deelt; nooit een titel in een systeembericht (§3) | QS8-929 |
+| De Dagzet (DR9) | Een **nieuwe** Dagzet is standaard zichtbaar voor de groep | Bestaande Dagzetten blijven privé; geen punten of goedkeuring | QS8-929 |
+| XP en rang (DR10) | Zichtbaar voor de groep | Het puntentotaal met −1 blijft privé (`points_ledger` eigenaar-only) | QS8-929 |
+| Klassement (A57, rij 28) | Staat standaard aan | Nooit in een teamgroep of een automatisch gevormde groep; geen delta, geen datum | QS8-929 |
+| De weekpas en de adempauze (§6b, een van de zes) | De groep ziet "pauze" | Wat er verder over de pauze zichtbaar is, is een open vraag | QS8-929 |
+| Goedkeuren (DR3) | Een groep kiest of goedkeuren nodig is | Een straf of weekbelofte vervalt alleen na goedkeuring van een buddy, ook in een groep waar goedkeuren uit staat | QS8-926 |
+
+### 7c. Wat ook na dit besluit dicht blijft
+
+* **Systeemberichten over tegenslag.** Een bericht "X heeft gefaald" blijft verboden. De allowlist
+  `chat_messages_system_event_bekend` krijgt zo'n type niet.
+* **Realtime.** Nooit `REPLICA IDENTITY FULL`; geen abonnement op DELETE.
+* **De teller van De Ketting.** Hij telt alleen op.
+* **Ingetrokken goedkeuringen en de mijlpaalaankondiging.** Het besluit noemt ze niet, dus ze blijven dicht
+  (open vraag 5 in het beslisdocument).
+
+Van de zes oppervlakken in §6b gaat er dus één open: de weekpas, als "pauze".
+
+⚠️ **Werk deze tabel bij zodra een van de issues een oppervlak bouwt**, met het migratienummer erbij, zoals
+de rijen in §2.

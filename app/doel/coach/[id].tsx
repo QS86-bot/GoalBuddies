@@ -36,12 +36,14 @@ import {
   AsyncView,
   Body,
   Button,
+  Pictogramknop,
   Caption,
   Card,
   Field,
   Screen,
   Subheading,
   Wachtbalk,
+  Sectie,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -592,9 +594,7 @@ function Genereren({
           <Button variant="primair" onPress={onKlaar}>
             {t('coach.zelf_toevoegen')}
           </Button>
-          <Button variant="stil" onPress={() => void start()}>
-            {t('coach.opnieuw')}
-          </Button>
+          <Pictogramknop glyph="refresh" accessibilityLabel={t('coach.opnieuw')} onPress={() => void start()} />
         </View>
       </Card>
     );
@@ -683,13 +683,13 @@ function Genereren({
 
   return (
     <Card nested>
-      <Subheading>{t('coach.laten_voorstellen')}</Subheading>
-      <Body muted>{t('coach.wat_hij_doet')}</Body>
-      <Caption>{t('coach.tien_per_dag')}</Caption>
+      <Sectie kop={t('coach.laten_voorstellen')} hulp={t('coach.wat_hij_doet')}>
+        <Caption>{t('coach.tien_per_dag')}</Caption>
 
-      <Button variant="primair" onPress={() => void start()}>
-        {t('coach.genereer')}
-      </Button>
+        <Button variant="primair" onPress={() => void start()}>
+          {t('coach.genereer')}
+        </Button>
+      </Sectie>
     </Card>
   );
 }

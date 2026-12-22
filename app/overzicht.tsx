@@ -29,6 +29,7 @@ import {
   useAsync,
   Weekbalken,
   type KalenderDag,
+  Sectie,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -99,8 +100,9 @@ export default function Overzicht() {
         {(s) => (
           <View style={styles.blokken}>
             <Card>
-              <Subheading>{t('overzicht.weken_kop')}</Subheading>
-              <Weekbalken regels={s.balken} />
+              <Sectie kop={t('overzicht.weken_kop')}>
+                <Weekbalken regels={s.balken} />
+              </Sectie>
             </Card>
 
             {/*
@@ -112,8 +114,9 @@ export default function Overzicht() {
             */}
             {s.dagen.length === 0 ? null : (
               <Card>
-                <Subheading>{t('overzicht.kalender_kop')}</Subheading>
-                <Kalender dagen={s.dagen} />
+                <Sectie kop={t('overzicht.kalender_kop')}>
+                  <Kalender dagen={s.dagen} />
+                </Sectie>
               </Card>
             )}
 
@@ -141,31 +144,32 @@ export default function Overzicht() {
             </View>
 
             <Card>
-              <Subheading>{t('overzicht.gebieden_kop')}</Subheading>
-              {s.perGebied.length === 0 ? (
-                <Body muted>{t('overzicht.gebieden_leeg')}</Body>
-              ) : (
-                <View style={styles.gebieden}>
-                  {s.perGebied.map((rij) => (
-                    <CategorieMerk
-                      key={rij.categorie}
-                      categorie={rij.categorie}
-                      label={t('overzicht.gebied_label', {
-                        gebied: categorieLabels()[rij.categorie as Categorie] ?? rij.categorie,
-                        aantal: rij.aantal,
-                      })}
-                    />
-                  ))}
-                </View>
-              )}
+              <Sectie kop={t('overzicht.gebieden_kop')}>
+                {s.perGebied.length === 0 ? (
+                  <Body muted>{t('overzicht.gebieden_leeg')}</Body>
+                ) : (
+                  <View style={styles.gebieden}>
+                    {s.perGebied.map((rij) => (
+                      <CategorieMerk
+                        key={rij.categorie}
+                        categorie={rij.categorie}
+                        label={t('overzicht.gebied_label', {
+                          gebied: categorieLabels()[rij.categorie as Categorie] ?? rij.categorie,
+                          aantal: rij.aantal,
+                        })}
+                      />
+                    ))}
+                  </View>
+                )}
+              </Sectie>
             </Card>
 
             <Card nested>
-              <Subheading>{t('overzicht.groep_kop')}</Subheading>
-              <Body muted>{t('overzicht.groep_uitleg')}</Body>
-              <Button variant="stil" onPress={() => router.push('/groep')}>
-                {t('overzicht.groep_open')}
-              </Button>
+              <Sectie kop={t('overzicht.groep_kop')} hulp={t('overzicht.groep_uitleg')}>
+                <Button variant="stil" onPress={() => router.push('/groep')}>
+                  {t('overzicht.groep_open')}
+                </Button>
+              </Sectie>
             </Card>
           </View>
         )}

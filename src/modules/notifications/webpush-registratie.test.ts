@@ -409,6 +409,53 @@ describe('zetMeldingenAan — een termijn op register en subscribe (QS8-857)', (
     expect(await uitkomst).toEqual({ ok: false, reden: 'mislukt' });
   });
 
+  // QS8-916, M1: een worker die nog installeert (de app-schil) is nog niet actief.
+  //   IJking (14-12-2026): `wachtOpActieveWorker()` weggehaald → "abonneert pas als de worker actief is" rood.
+  it('abonneert pas als de worker actief is', async () => {
+    const volgorde: string[] = [];
+    let actiefMaken: () => void = () => undefined;
+    const ready = new Promise<void>((klaar) => (actiefMaken = klaar)).then(() => volgorde.push('actief'));
+    vi.stubGlobal('navigator', {
+      serviceWorker: {
+        ready,
+        register: () =>
+          Promise.resolve({
+            installing: {},
+            active: null,
+            pushManager: {
+              subscribe: () => {
+                volgorde.push('abonneren');
+                return Promise.resolve(null);
+              },
+            },
+          }),
+      },
+    });
+    vi.stubGlobal('window', { PushManager: {}, Notification: {} });
+    vi.stubGlobal('Notification', { permission: 'default', requestPermission: () => Promise.resolve('granted') });
+    const uitkomst = zetMeldingenAan(SLEUTEL);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(volgorde).toEqual([]);
+    actiefMaken();
+    await uitkomst;
+    expect(volgorde).toEqual(['actief', 'abonneren']);
+  });
+
+  it('zegt mislukt na de termijn als de worker nooit actief wordt', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('navigator', {
+      serviceWorker: {
+        ready: new Promise(() => undefined),
+        register: () => Promise.resolve({ installing: {}, active: null, pushManager: { subscribe: vi.fn() } }),
+      },
+    });
+    vi.stubGlobal('window', { PushManager: {}, Notification: {} });
+    vi.stubGlobal('Notification', { permission: 'default', requestPermission: () => Promise.resolve('granted') });
+    const uitkomst = zetMeldingenAan(SLEUTEL);
+    await vi.advanceTimersByTimeAsync(REGISTREER_TERMIJN_MS);
+    expect(await uitkomst).toEqual({ ok: false, reden: 'mislukt' });
+  });
+
   it('zegt mislukt na de termijn als subscribe nooit antwoordt', async () => {
     vi.useFakeTimers();
     browser(Promise.resolve({ pushManager: { subscribe: () => new Promise(() => undefined) } }));

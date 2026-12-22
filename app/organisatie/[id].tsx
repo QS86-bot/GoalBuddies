@@ -31,7 +31,10 @@ import {
   Card,
   Field,
   MeerKnop,
+  Regel,
+  Regellijst,
   Screen,
+  Sectie,
   Subheading,
   useAsync,
   useBladerlijst,
@@ -210,17 +213,14 @@ function Ledenblok({ organisatieId, beheerder, onUitgezet, onTeruggetreden }: Le
 
   return (
     <Card>
-      <Subheading>{t('organisatie.leden_kop')}</Subheading>
+      <Sectie kop={t('organisatie.leden_kop')}>
       <AsyncView
         loading={lijst.loading}
         error={lijst.error}
         data={lijst.rijen}
         isEmpty={(rijen) => rijen.length === 0}
         onRetry={lijst.herlaad}
-        empty={{
-          title: t('organisatie.leden_leeg_titel'),
-          body: t('organisatie.leden_leeg_tekst'),
-        }}
+        empty={{ title: t('organisatie.leden_leeg_titel'), body: t('organisatie.leden_leeg_tekst') }}
       >
         {(rijen) => (
           <View style={styles.blok}>
@@ -245,6 +245,7 @@ function Ledenblok({ organisatieId, beheerder, onUitgezet, onTeruggetreden }: Le
           </View>
         )}
       </AsyncView>
+      </Sectie>
     </Card>
   );
 }
@@ -279,8 +280,8 @@ interface LedenrijProps {
 
 /**
  * ⚠️ **Een rij is even hoog met en zonder knop** (QS8-773, besluit van Quinten: variant B).
- *    De knop met drie puntjes heeft een raakvlak van 44 punten en een rij heeft
- *    daar minstens de hoogte van; de woorden van de handelingen staan pas in het menu
+ *    De knop met drie puntjes heeft een raakvlak van `RAAKMAAT_GROF` (32) en een rij heeft
+ *    daar minstens de hoogte van (QS8-909); de woorden van de handelingen staan pas in het menu
  *    eronder. Het menu en de bevestiging staan **in** de lijst en niet erboven:
  *    een zwevend vlak legt zich op native over de rijen eronder en vangt hun
  *    aanrakingen.
@@ -384,8 +385,7 @@ function Teamsblok({
 
   return (
     <Card>
-      <Subheading>{t('organisatie.teams_kop')}</Subheading>
-      <Caption>{t('organisatie.teams_uitleg')}</Caption>
+      <Sectie kop={t('organisatie.teams_kop')} hulp={t('organisatie.teams_uitleg')}>
       <AsyncView
         loading={lijst.loading}
         error={lijst.error}
@@ -399,9 +399,11 @@ function Teamsblok({
       >
         {(rijen) => (
           <View style={styles.blok}>
-            {rijen.map((team) => (
-              <Body key={team.id}>{team.naam}</Body>
-            ))}
+            <Regellijst>
+              {rijen.map((team) => (
+                <Regel key={team.id} markering={{ soort: 'leeg' }} titel={team.naam} />
+              ))}
+            </Regellijst>
             <MeerLaden
               heeftMeer={lijst.heeftMeer}
               bezig={lijst.bezig}
@@ -412,6 +414,7 @@ function Teamsblok({
         )}
       </AsyncView>
       {beheerder ? <TeamAanmaken organisatieId={organisatieId} onGemaakt={lijst.herlaad} /> : null}
+      </Sectie>
     </Card>
   );
 }
@@ -523,7 +526,7 @@ function Codeblok({
 
   return (
     <Card>
-      <Subheading>{t('organisatie.code_kop')}</Subheading>
+      <Sectie kop={t('organisatie.code_kop')} hulp={code.data === null || code.data === undefined ? undefined : t('organisatie.code_uitleg')}>
       <AsyncView
         loading={code.loading}
         error={code.error}
@@ -546,6 +549,7 @@ function Codeblok({
           )
         }
       </AsyncView>
+      </Sectie>
     </Card>
   );
 }
@@ -568,7 +572,6 @@ function CodeActies({ organisatieId, code, ingetrokken, onVerandert }: CodeActie
 
   return (
     <View style={styles.blok}>
-      <Caption>{t('organisatie.code_uitleg')}</Caption>
       <Subheading>{toonCode(code)}</Subheading>
       {ingetrokken ? <Caption>{t('organisatie.code_ingetrokken')}</Caption> : null}
       {actie === null ? (
@@ -637,11 +640,11 @@ function Archiveren({ organisatie }: { readonly organisatie: Organisatie }) {
   if (!open) {
     return (
       <Card>
-        <Subheading>{t('organisatie.archief_kop')}</Subheading>
-        <Caption>{t('organisatie.archief_uitleg')}</Caption>
-        <Button variant="secundair" onPress={() => setOpen(true)}>
-          {t('organisatie.archiveren_knop')}
-        </Button>
+        <Sectie kop={t('organisatie.archief_kop')} hulp={t('organisatie.archief_uitleg')}>
+          <Button variant="secundair" onPress={() => setOpen(true)}>
+            {t('organisatie.archiveren_knop')}
+          </Button>
+        </Sectie>
       </Card>
     );
   }
@@ -712,8 +715,8 @@ function Verlaten({ organisatieId }: { readonly organisatieId: string }) {
 const styles = StyleSheet.create({
   blokken: { gap: space.blokGap + 3 },
   blok: { gap: space.blokGap },
-  rij: { flexDirection: 'row', gap: space.blokGap, alignItems: 'center', flexWrap: 'wrap' },
-  // Vaste hoogte: geen wrap en een knop van 44, zodat een rij met en zonder knop even hoog is.
+  // Vaste hoogte: geen wrap en een knop van 32, zodat een rij met en zonder knop even hoog is.
   ledenrij: { flexDirection: 'row', gap: space.blokGap, alignItems: 'center', minHeight: 48 },
   naam: { flex: 1, minWidth: 0 },
+  rij: { flexDirection: 'row', gap: space.blokGap, alignItems: 'center', flexWrap: 'wrap' },
 });

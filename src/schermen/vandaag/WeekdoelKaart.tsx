@@ -27,6 +27,7 @@ import {
   Bevestiging,
   Body,
   Button,
+  Pictogramknop,
   Caption,
   Card,
   Choice,
@@ -553,13 +554,14 @@ function BewijsKeuze({ k }: { readonly k: Kaart }) {
   return (
     <>
       <View style={styles.knoppen}>
-        <Button variant="stil" onPress={() => void bewijs.kies()}>
-          {t('bewijsfoto.knop')}
-        </Button>
+        <Pictogramknop
+          glyph="camera-outline"
+          tekst={t('bewijsfoto.knop')}
+          accessibilityLabel={t('bewijsfoto.knop')}
+          onPress={() => void bewijs.kies()}
+        />
         {bewijs.foto === null ? null : (
-          <Button variant="stil" onPress={bewijs.haalWeg}>
-            {t('bewijsfoto.weghalen')}
-          </Button>
+          <Pictogramknop glyph="close" accessibilityLabel={t('bewijsfoto.weghalen')} onPress={bewijs.haalWeg} />
         )}
       </View>
 

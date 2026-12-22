@@ -24,8 +24,8 @@ import { psql } from './psql-stack';
  *   - `v_tijd_op := true` weggehaald: precies "een op budget stopt zonder fout" valt om.
  *   - de budgettoets op `true` gezet (altijd op): precies "binnen het budget zegt hij tijd_op: false" valt om.
  * Niet getoetst: dat `goalbuddies.matcher_budget_s` het budget alleen kan verlagen (`least(6, …)`), en dat 6 s onder
- *   de 8 s van PostgREST blijft. Dat tweede is via PostgREST gemeten (kop van de migratie); in deze suite praat `psql`
- *   als eigenaar zonder die time-out.
+ *   de 8 s van PostgREST blijft. Dat tweede toetst `tests/rls/matcherbudget-via-postgrest.test.ts` via PostgREST
+ *   (QS8-862); in deze suite praat `psql` als eigenaar zonder die time-out.
  */
 
 const SETUP_TIMEOUT = 240_000;

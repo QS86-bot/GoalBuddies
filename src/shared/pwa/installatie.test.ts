@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { installatieadvies, type Omgeving } from './installatie';
+import { installatieadvies, installatieweergave, type Omgeving } from './installatie';
 
 /**
  * De drie voorwaarden uit QS8-117, elk met hun tegenhanger. Een test die alleen
@@ -86,5 +86,71 @@ describe('installatieadvies — waar het níét hoort', () => {
     expect(installatieadvies({ ...basis, navigatorStandalone: undefined })).toBe(
       'toon-beginscherm-uitleg',
     );
+  });
+});
+
+/**
+ * QS8-915: de weergave met het aanbod van de browser erbij. Elke variant uit het issue staat er, en de
+ * tegenhangers zijn even belangrijk: een knop zonder aanbod doet niets, en een knop in standalone is een knop
+ * voor iets dat al is gedaan.
+ */
+describe('installatieweergave', () => {
+  const aanbod = { aanbod: true, geinstalleerd: false };
+  const geenAanbod = { aanbod: false, geinstalleerd: false };
+  const android: Omgeving = {
+    userAgent: ANDROID_CHROME,
+    navigatorStandalone: undefined,
+    displayModeStandalone: false,
+    maxTouchPoints: 5,
+  };
+  const desktopChrome: Omgeving = {
+    userAgent:
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
+    navigatorStandalone: undefined,
+    displayModeStandalone: false,
+    maxTouchPoints: 0,
+  };
+
+  it('Android Chrome met aanbod: knop', () => {
+    expect(installatieweergave(android, aanbod)).toBe('knop');
+  });
+
+  it('desktop Chrome met aanbod: knop', () => {
+    expect(installatieweergave(desktopChrome, aanbod)).toBe('knop');
+  });
+
+  it('zonder aanbod geen knop, ook niet in Chrome', () => {
+    expect(installatieweergave(android, geenAanbod)).toBe('niet-beschikbaar');
+    expect(installatieweergave(desktopChrome, geenAanbod)).toBe('niet-beschikbaar');
+  });
+
+  it('standalone verbergt de knop, ook als het aanbod er (nog) is', () => {
+    expect(installatieweergave({ ...android, displayModeStandalone: true }, aanbod)).toBe('geinstalleerd');
+    expect(installatieweergave({ ...desktopChrome, displayModeStandalone: true }, aanbod)).toBe('geinstalleerd');
+  });
+
+  it('een installatie in deze sessie verbergt de knop', () => {
+    expect(installatieweergave(android, { aanbod: false, geinstalleerd: true })).toBe('geinstalleerd');
+  });
+
+  it('iOS Safari: de uitleg, ook als er (ten onrechte) een aanbod zou zijn', () => {
+    expect(installatieweergave(basis, geenAanbod)).toBe('ios-uitleg');
+    expect(installatieweergave(basis, aanbod)).toBe('ios-uitleg');
+  });
+
+  it('iPad als Macintosh: de uitleg, en een Mac zonder aanraking niet', () => {
+    expect(installatieweergave({ ...basis, userAgent: IPAD_OS, maxTouchPoints: 5 }, geenAanbod)).toBe('ios-uitleg');
+    expect(installatieweergave({ ...basis, userAgent: MAC_SAFARI, maxTouchPoints: 0 }, geenAanbod)).toBe(
+      'niet-beschikbaar',
+    );
+  });
+
+  it('iOS Chrome en Firefox: open in Safari', () => {
+    expect(installatieweergave({ ...basis, userAgent: IPHONE_CHROME }, geenAanbod)).toBe('open-in-safari');
+    expect(installatieweergave({ ...basis, userAgent: IPHONE_FIREFOX }, geenAanbod)).toBe('open-in-safari');
+  });
+
+  it('iOS standalone (navigator.standalone): niets', () => {
+    expect(installatieweergave({ ...basis, navigatorStandalone: true }, geenAanbod)).toBe('geinstalleerd');
   });
 });
