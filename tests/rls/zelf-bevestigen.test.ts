@@ -630,7 +630,8 @@ describe.skipIf(!rlsTestsConfigured || !stackErIs)('een groep kiest of een volto
 
   it('N4. de verboden toestand ontstaat langs geen van de vier wegen', async () => {
     // Aangaan (H3-a), uitzetten (H3-c en NAAD 23), koppelen (NAAD 24) en archiveren plus heropenen (N2) toetsen elk hun eigen
-    // weg; hier de gezamenlijke invariant over de hele reeks.
+    // weg met een eigen `verbodenTelling()`. Dit is een momentopname van de stand op dit punt in de reeks, geen invariant
+    // over de hele reeks: H3-a en H3-c draaien hierna.
     expect(verbodenTelling()).toBe('0');
   });
 

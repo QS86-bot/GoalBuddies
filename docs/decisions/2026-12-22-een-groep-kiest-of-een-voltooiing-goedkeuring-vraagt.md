@@ -50,7 +50,7 @@ K1, H3 en H5 zijn besloten door Quinten op 22-12-2026 (reactie op QS8-926); H1 e
   beheerder na een verstreken streefdatum en krijgt hij nog `straf_loopt`, dan weet hij in de praktijk dat het lid zijn
   deadline miste en dat de straf verschuldigd is (`due`); in een groep van twee ook van wie. Telde `straf_loopt` alleen `set`,
   dan gaf de omslag rond de deadline hetzelfde prijs, dus dit hoort bij het mechanisme en is er niet uit te halen zonder de
-  weigering zelf te verliezen. Wat hij niet ziet: de tekst van de straf, de begunstigde en welk doel het is; de reden noemt
+  weigering zelf te verliezen. Wat hij niet ziet: de tekst van de straf, de begunstigde en, in het algemeen, welk doel het is (in een groep van twee, of als maar één doel van het lid over zijn streefdatum is, leidt hij ook dat af, want de streefdatum is zichtbaar); de reden noemt
   geen persoon en geen doel. **Dit ligt ter herbevestiging bij Quinten**, met deze uitgeschreven vorm erbij. Er komt geen weergave van de geweigerde poging voor het lid of de groep: dat kanaal is met opzet niet gebouwd.
   Hij is hard nodig, want zonder deze weigering kon goedkeuren uit gaan terwijl een straf op goedkeuring rekent.
 - **H4 (herreview).** De bewaaktrigger geldt alleen voor het aangaan; `beslis_deadline_verzoek()` zet een doelstraf van `due`
