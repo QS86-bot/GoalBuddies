@@ -130,6 +130,7 @@ import {
   Bevestiging,
   Body,
   Button,
+  Pictogramknop,
   Caption,
   CategorieMerk,
   Card,
@@ -143,6 +144,9 @@ import {
   risicoUitleg,
   Screen,
   Subheading,
+  Regel,
+  Regellijst,
+  Sectie,
   useHulpvraagVerborgen,
   useAsync,
   useAsyncMetTerugval,
@@ -291,8 +295,23 @@ export default function DoelDetail() {
       >
         {(d) => (
           <View style={styles.blokken}>
-            <Card>
-              <Subheading>{d.title}</Subheading>
+            <Card hoofd>
+              {/*
+                ⚠️ **Twee potloden op dit scherm, onderscheiden door hun plek (QS8-912).** Dit is het potlood van het
+                   hele doel: het staat in de kop van de kaart, naast de titel. Het potlood van een mijlpaal staat in
+                   de rij van die mijlpaal, verderop. Elk heeft een eigen label ("Doel bewerken" tegenover
+                   "Mijlpaal {titel} bewerken").
+              */}
+              <View style={styles.titelrij}>
+                <View style={styles.titelkolom}>
+                  <Subheading>{d.title}</Subheading>
+                </View>
+                <Pictogramknop
+                  glyph="pencil-outline"
+                  accessibilityLabel={t('doelbewerken.knop')}
+                  onPress={() => router.push(`/doel/bewerk/${d.id}`)}
+                />
+              </View>
               {/*
                 ⚠️ Het gebied krijgt zijn eigen merk (QS8-255) en staat daarom
                    niet meer in dezelfde zin als de streefdatum: één zin met een
@@ -330,9 +349,6 @@ export default function DoelDetail() {
                    een doeltitel was permanent. De streefdatum zit er bewust niet
                    in — die verschuif je hieronder via `DeadlineVerzetten` (A7).
               */}
-              <Button variant="stil" onPress={() => router.push(`/doel/bewerk/${d.id}`)}>
-                {t('doelbewerken.knop')}
-              </Button>
             </Card>
 
             {/* Aangekomen via het weekpasaanbod (QS8-849): het formulier eerst, zodat je niet hoeft te zoeken. */}
@@ -590,10 +606,11 @@ function DeadlineVerzetten({
   if (verzoek !== null) {
     return (
       <Card nested>
-        <Subheading>{t('deadline.verzoek_loopt')}</Subheading>
-        <Body>
-          {t('deadline.verzoek_uitleg', { oud: verzoek.old_date, nieuw: verzoek.new_date })}
-        </Body>
+        <Sectie
+          kop={t('deadline.verzoek_loopt')}
+          hulp={t('deadline.verzoek_uitleg', { oud: verzoek.old_date, nieuw: verzoek.new_date })}
+          hulpNormaal
+        />
         <Card nested>
           <Body muted>&ldquo;{verzoek.reason}&rdquo;</Body>
         </Card>
@@ -609,7 +626,7 @@ function DeadlineVerzetten({
   if (!open) {
     return (
       <Card nested>
-        <Subheading>{t('deadline.kop')}</Subheading>
+        <Sectie kop={t('deadline.kop')} />
 
         {/*
           ⚠️ Een afgewezen verzoek moet je te zien krijgen. Zonder dit verdwijnt
@@ -649,7 +666,7 @@ function DeadlineVerzetten({
 
   return (
     <Card nested>
-      <Subheading>{t('deadline.nieuwe_datum')}</Subheading>
+      <Sectie kop={t('deadline.nieuwe_datum')} />
       {/*
         ⚠️ Een kalender en geen tekstveld — QS8-223. `min` is morgen en niet
            vandaag: `zetStreefdatum()` eist een datum in de toekomst, en die
@@ -773,7 +790,7 @@ function Beloning({
 
     return (
       <Card>
-        <Subheading>{t('beloning.jouw')}</Subheading>
+        <Sectie kop={t('beloning.jouw')} />
         <Body>{bestaand.body}</Body>
         <Caption>{t('commitment.stand', { titel: stand.titel, uitleg: stand.uitleg })}</Caption>
         <Caption>
@@ -804,8 +821,7 @@ function Beloning({
 
   return (
     <Card>
-      <Subheading>{t('beloning.kop')}</Subheading>
-      <Body muted>{t('beloning.uitleg')}</Body>
+      <Sectie kop={t('beloning.kop')} hulp={t('beloning.uitleg')} />
       {/*
         ⚠️ QS8-85: dit moet er letterlijk staan. Iemand die een bedrag invult,
            hoort niet te hoeven raden of de app zijn rekening gaat plunderen.
@@ -884,8 +900,7 @@ function GedeeldMet({
 
   return (
     <Card>
-      <Subheading>{t('deling.kop')}</Subheading>
-      <Body muted>{t('deling.uitleg')}</Body>
+      <Sectie kop={t('deling.kop')} hulp={t('deling.uitleg')} />
 
       {gekoppeld.length === 0 ? (
         <Body muted>{t('deling.nergens')}</Body>
@@ -919,7 +934,7 @@ function GedeeldMet({
            lege ruimte — terwijl het tegenovergestelde antwoorden zijn op de vraag
            waarom je hier niets kunt.
       */}
-      <Subheading>{t('deling.koppel_kop')}</Subheading>
+      <Sectie kop={t('deling.koppel_kop')} />
 
       {mijnGroepen.length === 0 ? (
         <Body muted>{t('deling.geen_groepen')}</Body>
@@ -1008,8 +1023,7 @@ function StuurlozeStrafBevestiging({
 }) {
   return (
     <Card nested>
-      <Subheading>{t('stuurloos.zeker')}</Subheading>
-      <Body>{t('stuurloos.afwikkelen_uitleg')}</Body>
+      <Sectie kop={t('stuurloos.zeker')} hulp={t('stuurloos.afwikkelen_uitleg')} hulpNormaal />
       {fout === null ? null : <Caption danger>{fout}</Caption>}
       <View style={styles.knoppen}>
         <Button variant="primair" busy={bezig} onPress={onBevestig}>
@@ -1050,8 +1064,7 @@ function StuurlozeStrafKeuze({
 }) {
   return (
     <Card nested>
-      <Subheading>{t(reden === 'groep_verlaten' ? 'stuurloos.kop_groep' : 'stuurloos.kop')}</Subheading>
-      <Body muted>{t(reden === 'groep_verlaten' ? 'stuurloos.uitleg_groep' : 'stuurloos.uitleg')}</Body>
+      <Sectie kop={t(reden === 'groep_verlaten' ? 'stuurloos.kop_groep' : 'stuurloos.kop')} hulp={t(reden === 'groep_verlaten' ? 'stuurloos.uitleg_groep' : 'stuurloos.uitleg')} />
       {mensen.length > 0 ? (
         <>
           <Choice
@@ -1181,8 +1194,11 @@ function TeamStrafBevestiging({
   const kiesEerst = teamGroep ? 'straf.kies_groep_eerst' : 'straf.kies_persoon_eerst';
   return (
     <Card>
-      <Subheading>{t('straf.team.kop')}</Subheading>
-      <Body>{teamGroep ? t('straf.team.haal_niet_groep', { groep: naam }) : t('straf.team.haal_niet_persoon', { naam })}</Body>
+      <Sectie
+        kop={t('straf.team.kop')}
+        hulp={teamGroep ? t('straf.team.haal_niet_groep', { groep: naam }) : t('straf.team.haal_niet_persoon', { naam })}
+        hulpNormaal
+      />
       <Body muted>{t('straf.team.gevolg', { tekst: schoneEneRegel(tekst) })}</Body>
       <Caption>{teamGroep ? t('straf.team.wie_groep', { groep: naam }) : t('straf.team.wie_persoon', { naam })}</Caption>
       <Caption>{t('straf.team.wanneer', { wie })}</Caption>
@@ -1315,7 +1331,7 @@ function Straf({
 
     return (
       <Card>
-        <Subheading>{t('straf.jouw')}</Subheading>
+        <Sectie kop={t('straf.jouw')} />
         <Body>{bestaand.body}</Body>
         {/* ⚠️ QS8-333 en QS8-820: de stand, de getuige en de stuurloze kaart staan hierin. */}
         <StrafBegunstigde straf={straf} stand={stand} vanMij={vanMij} onKlaar={onKlaar} />
@@ -1349,8 +1365,7 @@ function Straf({
   if (streefdatumVoorbij) {
     return (
       <Card nested>
-        <Subheading>{t('straf.kop')}</Subheading>
-        <Body muted>{t('straf.datum_voorbij')}</Body>
+        <Sectie kop={t('straf.kop')} hulp={t('straf.datum_voorbij')} />
       </Card>
     );
   }
@@ -1360,8 +1375,7 @@ function Straf({
   if (groepen.length === 0 && mensen.length === 0) {
     return (
       <Card nested>
-        <Subheading>{t('straf.kop')}</Subheading>
-        <Body muted>{t('straf.geen_groep')}</Body>
+        <Sectie kop={t('straf.kop')} hulp={t('straf.geen_groep')} />
         <Button onPress={() => router.push('/(tabs)/groep')}>{t('straf.naar_groepen')}</Button>
       </Card>
     );
@@ -1403,12 +1417,11 @@ function Straf({
   if (bevestigen) {
     return (
       <Card>
-        <Subheading>{t('straf.zeker')}</Subheading>
-        <Body>
-          {t('straf.bevestig_uitleg', {
-            groep: getuige ?? t('straf.jouw_groep'),
-          })}
-        </Body>
+        <Sectie
+          kop={t('straf.zeker')}
+          hulp={t('straf.bevestig_uitleg', { groep: getuige ?? t('straf.jouw_groep') })}
+          hulpNormaal
+        />
         {/* ⚠️ **De geschoonde tekst en niet de rauwe state** — gevonden in de
             security-review op QS8-507. `zetStraf()` haalt hem door
             `commitmentSchema`, dat sinds 0284 strijkt; zou dit scherm de rauwe
@@ -1439,8 +1452,7 @@ function Straf({
 
   return (
     <Card>
-      <Subheading>{t('straf.kop')}</Subheading>
-      <Body muted>{t('straf.uitleg')}</Body>
+      <Sectie kop={t('straf.kop')} hulp={t('straf.uitleg')} />
       <Caption>{t('straf.geen_geld')}</Caption>
 
       <Field
@@ -1530,8 +1542,7 @@ function Afronden({
   if (doel.status === 'completed') {
     return (
       <Card>
-        <Subheading>{t('afronden.afgerond')}</Subheading>
-        <Body muted>{t('afronden.afgerond_uitleg')}</Body>
+        <Sectie kop={t('afronden.afgerond')} hulp={t('afronden.afgerond_uitleg')} />
       </Card>
     );
   }
@@ -1574,18 +1585,14 @@ function Afronden({
   if (open > 0) {
     return (
       <Card nested>
-        <Subheading>{t('afronden.kop')}</Subheading>
-        <Body muted>
-          {open === 1 ? t('afronden.een_open') : t('afronden.meer_open', { aantal: open })}
-        </Body>
+        <Sectie kop={t('afronden.kop')} hulp={open === 1 ? t('afronden.een_open') : t('afronden.meer_open', { aantal: open })} />
       </Card>
     );
   }
 
   return (
     <Card>
-      <Subheading>{t('afronden.kop')}</Subheading>
-      <Body muted>{t('afronden.alles_af')}</Body>
+      <Sectie kop={t('afronden.kop')} hulp={t('afronden.alles_af')} />
       {fout === null ? null : <Caption danger>{fout}</Caption>}
       <Button
         onPress={() => setVraagt(true)}
@@ -1635,8 +1642,7 @@ function Archiveren({
 
   return (
     <Card nested>
-      <Subheading>{gearchiveerd ? t('archief.terughalen_kop') : t('archief.kop')}</Subheading>
-      <Body muted>{gearchiveerd ? t('archief.terughalen_uitleg') : t('archief.uitleg')}</Body>
+      <Sectie kop={gearchiveerd ? t('archief.terughalen_kop') : t('archief.kop')} hulp={gearchiveerd ? t('archief.terughalen_uitleg') : t('archief.uitleg')} />
       {fout === null ? null : <Caption danger>{fout}</Caption>}
       <Button busy={bezig} onPress={() => void schakel()}>
         {gearchiveerd ? t('archief.terughalen') : t('archief.archiveren')}
@@ -1697,7 +1703,7 @@ function Herplannen({
 
   return (
     <Card nested>
-      <Subheading>{t('herplannen.kop')}</Subheading>
+      <Sectie kop={t('herplannen.kop')} />
 
       <Body muted>
         {stand}
@@ -1793,8 +1799,7 @@ function HulpVragen({
   if (verstuurd) {
     return (
       <Card nested>
-        <Subheading>{t('hulpvraag.verstuurd_kop')}</Subheading>
-        <Body muted>{t('hulpvraag.verstuurd_uitleg')}</Body>
+        <Sectie kop={t('hulpvraag.verstuurd_kop')} hulp={t('hulpvraag.verstuurd_uitleg')} />
       </Card>
     );
   }
@@ -1819,8 +1824,7 @@ function HulpVragen({
   if (!open) {
     return (
       <Card nested>
-        <Subheading>{t('hulpvraag.kop')}</Subheading>
-        <Body muted>{t('hulpvraag.uitleg')}</Body>
+        <Sectie kop={t('hulpvraag.kop')} hulp={t('hulpvraag.uitleg')} />
 
         <View style={styles.knoppen}>
           <Button
@@ -1847,7 +1851,7 @@ function HulpVragen({
 
   return (
     <Card nested>
-      <Subheading>{t('hulpvraag.wat_vragen')}</Subheading>
+      <Sectie kop={t('hulpvraag.wat_vragen')} />
 
       <Field
         label={t('hulpvraag.bericht')}
@@ -1916,7 +1920,7 @@ function Risicoradar({ risico }: { readonly risico: Risico | null }) {
 
   return (
     <Card nested>
-      <Subheading>{t('radar.kop')}</Subheading>
+      <Sectie kop={t('radar.kop')} />
 
       <RisicoBadge
         stand={risico.stand}
@@ -2012,9 +2016,7 @@ function Spoor({ commitmentId }: { readonly commitmentId: string }) {
 
   if (!open) {
     return (
-      <Button variant="stil" onPress={() => setOpen(true)}>
-        {t('commitmentspoor.toon')}
-      </Button>
+      <Pictogramknop glyph="chevron-down" tekst={t('commitmentspoor.toon')} accessibilityLabel={t('commitmentspoor.toon')} onPress={() => setOpen(true)} />
     );
   }
 
@@ -2049,9 +2051,7 @@ function Spoor({ commitmentId }: { readonly commitmentId: string }) {
         )}
       </AsyncView>
 
-      <Button variant="stil" onPress={() => setOpen(false)}>
-        {t('commitmentspoor.verberg')}
-      </Button>
+      <Pictogramknop glyph="chevron-up" tekst={t('commitmentspoor.verberg')} accessibilityLabel={t('commitmentspoor.verberg')} onPress={() => setOpen(false)} />
     </View>
   );
 }
@@ -2068,7 +2068,7 @@ function Spoor({ commitmentId }: { readonly commitmentId: string }) {
  *    index `(goal_id, order_index)` is DEFERRABLE: schuiven mag binnen één
  *    transactie, en PostgREST geeft je er per verzoek precies één.
  */
-function Mijlpalen({
+export function Mijlpalen({
   doel,
   onKlaar,
   onCoach,
@@ -2095,6 +2095,8 @@ function Mijlpalen({
   const [datum, setDatum] = useState('');
   /** De mijlpaal die op dit moment bewerkt wordt, of `null`. */
   const [bewerkt, setBewerkt] = useState<Mijlpaal | null>(null);
+  /** De mijlpaal waar de verwijdervraag bij openstaat, of `null` (QS8-912: niets verdwijnt zonder bevestiging). */
+  const [vraagt, setVraagt] = useState<string | null>(null);
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<string | null>(null);
   const [ronde, setRonde] = useState(0);
@@ -2161,48 +2163,45 @@ function Mijlpalen({
   }
 
   async function weg(id: string) {
+    setBezig(true);
     const uitkomst = await verwijderMijlpaal(id);
+    setBezig(false);
     if (!uitkomst.ok) {
       setFout(uitkomst.melding);
       return;
     }
+    setVraagt(null);
     ververs();
   }
 
   return (
     <Card nested>
-      <Subheading>{t('mijlpalenblok.kop')}</Subheading>
-
-      {mijlpalen.length === 0 ? (
-        <>
-          <Body muted>{t('mijlpalenblok.leeg')}</Body>
-          {/*
-            ⚠️ De Doelcoach staat hier en niet bovenaan het scherm, en alleen bij
-               een doel zónder mijlpalen. Hij is een hulpmiddel bij een leeg doel,
-               geen knop die je elke keer ziet — en het handmatige pad hoort
-               ernaast te blijven bestaan (QS8-39, criterium 1).
-          */}
-          <Button variant="primair" onPress={onCoach}>
-            {t('mijlpalenblok.coach')}
-          </Button>
-        </>
-      ) : (
-        <View style={styles.mijlpalen}>
+      {/*
+        ⚠️ De Doelcoach staat hier en niet bovenaan het scherm, en alleen bij een doel zónder mijlpalen. Hij is een
+           hulpmiddel bij een leeg doel, geen knop die je elke keer ziet — en het handmatige pad hoort ernaast te
+           blijven bestaan (QS8-39, criterium 1). QS8-898: de lege staat en de coachknop staan op de x van de kop.
+      */}
+      <Sectie
+        kop={t('mijlpalenblok.kop')}
+        hulp={mijlpalen.length === 0 ? t('mijlpalenblok.leeg') : undefined}
+        actie={mijlpalen.length === 0 ? { label: t('mijlpalenblok.coach'), onPress: onCoach } : undefined}
+      >
+        {mijlpalen.length === 0 ? null : (
+        <Regellijst>
           {mijlpalen.map((m, i) => (
-            <View key={m.id} style={styles.mijlpaal}>
-              <Body>{m.title}</Body>
-
-              {/*
-                ⚠️ **De omschrijving stond hier niet, en dat was zonde van iets
-                   waar al voor betaald is** — QS8-225. `MIJLPAAL_SCHEMA` in de
-                   Edge Function zet `description` in `required`, dus élke
-                   gegenereerde mijlpaal heeft er een. Die was tot nu toe alleen
-                   te zien door op "bewerken" te drukken.
-              */}
-              {m.description === null || m.description.trim() === '' ? null : (
-                <Body muted>{m.description}</Body>
-              )}
-
+            <Regel
+              key={m.id}
+              markering={
+                m.status === 'done'
+                  ? { soort: 'stip', toon: 'progress', vorm: 'cirkel' }
+                  : { soort: 'stip', toon: 'neutral', vorm: 'ring' }
+              }
+              titel={m.title}
+              // ⚠️ QS8-225: de omschrijving van een gegenereerde mijlpaal (`MIJLPAAL_SCHEMA` zet `description` in
+              //    `required`) staat hier en niet achter "bewerken"; een lege of witte omschrijving toont `Regel` niet.
+              omschrijving={m.description}
+              meta={
+                <>
               <Caption>
                 {m.status === 'done'
                   ? t('mijlpalenblok.gehaald')
@@ -2219,7 +2218,10 @@ function Mijlpalen({
                 <Caption>{t('mijlpalenblok.streefdatum', { datum: toonDatum(m.target_date, opmaaktaal()) })}</Caption>
               )}
 
-              <View style={styles.knoppen}>
+                </>
+              }
+              acties={
+                <View style={styles.knoppenRij}>
                 {/*
                   ⚠️ Op "gehaald" zetten plaatst een systeembericht in elke
                      gekoppelde groep, en een chatbericht is een onveranderlijke
@@ -2258,23 +2260,19 @@ function Mijlpalen({
                 )}
 
                 {i === 0 ? null : (
-                  <Button
-                    variant="stil"
+                  <Pictogramknop
+                    glyph="arrow-up"
                     accessibilityLabel={t('mijlpalenblok.omhoog_label', { titel: m.title })}
                     onPress={() => void schuif(m.id, 'omhoog')}
-                  >
-                    {t('mijlpalenblok.omhoog')}
-                  </Button>
+                  />
                 )}
 
                 {i === mijlpalen.length - 1 ? null : (
-                  <Button
-                    variant="stil"
+                  <Pictogramknop
+                    glyph="arrow-down"
                     accessibilityLabel={t('mijlpalenblok.omlaag_label', { titel: m.title })}
                     onPress={() => void schuif(m.id, 'omlaag')}
-                  >
-                    {t('mijlpalenblok.omlaag')}
-                  </Button>
+                  />
                 )}
 
                 {/*
@@ -2284,26 +2282,35 @@ function Mijlpalen({
                      als `wijzigDoel()` en als QS8-113: elk schakeltje af, de keten
                      nergens verbonden, en geen enkele test die dat kón zien.
                 */}
-                <Button
-                  variant="stil"
+                <Pictogramknop
+                  glyph="pencil-outline"
                   accessibilityLabel={t('mijlpalenblok.bewerken_label', { titel: m.title })}
                   onPress={() => {
                     setFout(null);
                     setBewerkt(bewerkt?.id === m.id ? null : m);
                   }}
-                >
-                  {t('mijlpalenblok.bewerken')}
-                </Button>
+                />
 
-                <Button
-                  variant="stil"
+                <Pictogramknop
+                  glyph="trash-can-outline"
+                  variant="gevaar"
                   accessibilityLabel={t('mijlpalenblok.verwijderen_label', { titel: m.title })}
-                  onPress={() => void weg(m.id)}
-                >
-                  {t('mijlpalenblok.verwijderen')}
-                </Button>
-              </View>
-
+                  onPress={() => {
+                    setFout(null);
+                    setVraagt(m.id);
+                  }}
+                />
+                </View>
+              }
+            >
+              {vraagt !== m.id ? null : (
+                <Bevestiging
+                  tekst={bevestigingen().mijlpaalVerwijderen}
+                  bezig={bezig}
+                  onBevestig={() => void weg(m.id)}
+                  onAnnuleer={() => setVraagt(null)}
+                />
+              )}
               {bewerkt?.id === m.id ? (
                 <MijlpaalBewerken
                   mijlpaal={bewerkt}
@@ -2314,10 +2321,11 @@ function Mijlpalen({
                   onAnnuleer={() => setBewerkt(null)}
                 />
               ) : null}
-            </View>
+            </Regel>
           ))}
-        </View>
-      )}
+        </Regellijst>
+        )}
+      </Sectie>
 
       {fout === null ? null : <Caption danger>{fout}</Caption>}
 
@@ -2401,7 +2409,12 @@ function Mijlpalen({
           </View>
         </View>
       ) : (
-        <Button onPress={() => setOpen(true)}>{t('mijlpalenblok.toevoegen_knop')}</Button>
+        <Pictogramknop
+          glyph="plus"
+          tekst={t('mijlpalenblok.toevoegen_knop')}
+          accessibilityLabel={t('mijlpalenblok.toevoegen_knop')}
+          onPress={() => setOpen(true)}
+        />
       )}
     </Card>
   );
@@ -2565,7 +2578,7 @@ function WeekplanstapBewerken({
 
   return (
     <View style={styles.pauzeForm}>
-      <Subheading>{t('weekplan.bewerken_kop')}</Subheading>
+      <Sectie kop={t('weekplan.bewerken_kop')} />
       <Field label={t('weekplan.titel')} value={titel} onChangeText={setTitel} />
       <Field label={t('weekplan.vloer')} value={vloer} onChangeText={setVloer} multiline />
       <Field label={t('weekplan.plafond')} value={plafond} onChangeText={setPlafond} multiline />
@@ -2694,7 +2707,7 @@ function Weekplan({
   if (laadt) {
     return (
       <Card nested>
-        <Body muted>{t('weekplan.kop')}</Body>
+        <Sectie kop={t('weekplan.kop')} />
       </Card>
     );
   }
@@ -2706,11 +2719,11 @@ function Weekplan({
   if (laadfout !== null && laadfout !== undefined) {
     return (
       <Card nested>
-        <Subheading>{t('weekplan.kop')}</Subheading>
-        <Caption danger>{t('weekplan.laden_mislukt')}</Caption>
-        <Button variant="stil" onPress={laad}>
-          {t('laden.opnieuw')}
-        </Button>
+        <Sectie
+          kop={t('weekplan.kop')}
+          fout={t('weekplan.laden_mislukt')}
+          actie={{ label: t('laden.opnieuw'), onPress: laad }}
+        />
       </Card>
     );
   }
@@ -2859,15 +2872,19 @@ function WeekdoelToevoegen({
 
   if (!open) {
     return (
-      <Button variant="primair" block onPress={() => setOpen(true)}>
-        {t('weekdoelform.knop')}
-      </Button>
+      <Pictogramknop
+        glyph="plus"
+        block
+        tekst={t('weekdoelform.knop')}
+        accessibilityLabel={t('weekdoelform.knop')}
+        onPress={() => setOpen(true)}
+      />
     );
   }
 
   return (
     <Card nested>
-      <Subheading>{t('weekdoelform.kop')}</Subheading>
+      <Sectie kop={t('weekdoelform.kop')} />
 
       <Field
         label={t('weekdoelform.titel')}
@@ -3130,8 +3147,7 @@ function Adempauzes({
 
   return (
     <Card nested>
-      <Subheading>{t('adempauze.kop')}</Subheading>
-      <Body muted>{t('adempauze.uitleg')}</Body>
+      <Sectie kop={t('adempauze.kop')} hulp={t('adempauze.uitleg')} />
 
       {/*
         ⚠️ Alleen zeggen dat de groep het ziet als er ook echt een groep is. Bij
@@ -3498,6 +3514,8 @@ function Weggooien({ doel, onWeg }: { readonly doel: DoelMetVoortgang; readonly 
 }
 
 const styles = StyleSheet.create({
+  titelrij: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: space.blokGap },
+  titelkolom: { flex: 1 },
   kopregel: { flexDirection: 'row', alignItems: 'center', gap: space.blokGap - 3, flexWrap: 'wrap' },
   blokken: { gap: space.blokGap + 3 },
   mijlpalen: { gap: space.blokGap - 2 },
@@ -3508,4 +3526,5 @@ const styles = StyleSheet.create({
   pauze: { gap: 2 },
   pauzeForm: { gap: space.blokGap - 3 },
   knoppen: { flexDirection: 'row', gap: space.blokGap - 3, alignItems: 'center' },
+  knoppenRij: { flexDirection: 'row', flexWrap: 'wrap', gap: space.blokGap - 3, alignItems: 'center' },
 });

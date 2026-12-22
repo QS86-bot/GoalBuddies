@@ -12,7 +12,7 @@ import { zonderCommentaar } from '../../scripts/zonder-commentaar.mjs';
  * ⚠️ **Wat dit wel en niet is.** Er is geen renderer in dit project; deze toetsen
  *    lezen de bron (zonder commentaar, met de gedeelde knip) en leggen de
  *    aansluiting vast. Dat de knop er in een echte browser staat en 44 punten
- *    hoog is, is met Playwright op een lokale webexport gemeten (18-11-2026) en
+ *    hoog is (sinds QS8-909: 32), is met Playwright op een lokale webexport gemeten (18-11-2026) en
  *    staat niet in CI. Een test die een letterlijke zin zoekt verhuist niet mee
  *    als die zin verhuist (regel 18, vraag 4); daarom toetsen deze de
  *    *eigenschap* (rol, attribuut, maat, bestemming) en niet de opmaak.
@@ -29,8 +29,8 @@ import { zonderCommentaar } from '../../scripts/zonder-commentaar.mjs';
  *      -> rood: 'het actieve tabblad draagt aria-current'
  *   E  `role="navigation"` weghalen
  *      -> rood: 'het menu is een navigatielandmark met een label'
- *   F  `minHeight: 44` naar 30
- *      -> rood: 'elke menuknop is minstens 44 punten hoog'
+ *   F  `minHeight: raakminimum(...)` in `Taakbalk.tsx` naar `minHeight: 44`
+ *      -> rood: 'elke menuknop haalt zijn hoogte uit raakminimum()' (QS8-909; was: 44 naar 30)
  *   G  de bestemming van de knop in `empty` naar een andere pagina (`/groep/deelnemen`)
  *      -> rood: 'de lege staat draagt de knop naar /groep/nieuw' (📏 gemeten 19-11-2026;
  *         daarvoor bleef hij groen: de zoekterm liep door tot de knop in `Groepsacties`)
@@ -74,9 +74,11 @@ describe('het menu', () => {
     expect(menu).toMatch(/aria-current=\{actief \? 'page' : undefined\}/);
   });
 
-  it('elke menuknop is minstens 44 punten hoog', () => {
-    const maat = /minHeight:\s*(\d+)/.exec(menu)?.[1];
-    expect(Number(maat)).toBeGreaterThanOrEqual(44);
+  it('elke menuknop haalt zijn hoogte uit raakminimum() en kent geen eigen getal (QS8-909)', () => {
+    // 44 uit QS8-705 is vervangen door de raakmaat van de vormtaal (32 op een aanraakscherm, geen minimum met een
+    // muis). Zowel de kopknop als de tab dragen hem; een eigen `minHeight: <getal>` is hier een tweede maat.
+    expect(menu.match(/minHeight:\s*raakminimum\(/g)?.length).toBe(2);
+    expect(menu).not.toMatch(/minHeight:\s*\d/);
   });
 
   it('elke menuknop is een link naar een bestemming van het menu', () => {

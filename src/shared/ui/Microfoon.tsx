@@ -1,14 +1,15 @@
+import { Sectie } from './Sectie';
 import { useState } from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { t } from '../i18n';
 import { space } from '../theme';
 
 import { Button } from './Button';
 import { Card } from './Card';
-import { keuzeEigenschappen } from './keuze-aria';
 import { magSpraak, microfoonSleutel, voegAan, type Veldvorm } from './spraakveld';
-import { Body, Caption, Subheading } from './Text';
+import { Pictogramknop } from './Pictogramknop';
+import { Caption } from './Text';
 import { useSpraak } from './useSpraak';
 import { useSpraakUitlegGezien } from './voorkeuren';
 
@@ -44,17 +45,17 @@ function SpraakUitleg({ opAkkoord, opAnnuleer }: {
 }) {
   return (
     <Card nested>
-      <Subheading>{t('spraak.uitleg_titel')}</Subheading>
-      <Body muted>{t('spraak.uitleg_body')}</Body>
+      <Sectie kop={t('spraak.uitleg_titel')} hulp={t('spraak.uitleg_body')} hulpNormaal>
 
-      <View style={styles.knoppen}>
-        <Button variant="secundair" onPress={opAkkoord}>
-          {t('spraak.uitleg_akkoord')}
-        </Button>
-        <Button variant="stil" onPress={opAnnuleer}>
-          {t('spraak.uitleg_annuleren')}
-        </Button>
-      </View>
+        <View style={styles.knoppen}>
+          <Button variant="secundair" onPress={opAkkoord}>
+            {t('spraak.uitleg_akkoord')}
+          </Button>
+          <Button variant="stil" onPress={opAnnuleer}>
+            {t('spraak.uitleg_annuleren')}
+          </Button>
+        </View>
+      </Sectie>
     </Card>
   );
 }
@@ -114,20 +115,19 @@ export function Microfoon({ veld, veldlabel }: Props) {
 
   return (
     <View style={styles.blok}>
-      <Pressable
-        onPress={drukken}
-        accessibilityRole="button"
-        accessibilityLabel={`${t(microfoonSleutel(spraak.luistert))}: ${veldlabel}`}
-        accessibilityState={{ busy: spraak.luistert }}
-        // ⚠️ Op web een wisselknop (`aria-pressed`) en geen `aria-busy`: dat laatste stelt bij sommige
-        //    schermlezers het voorlezen uit, en juist nu wisselt het label. Niet gemeten in een echte
-        //    schermlezer. Native blijft `busy` (QS8-803, besluit orchestrator optie A).
-        {...keuzeEigenschappen(spraak.luistert, Platform.OS === 'web').aria}
-        hitSlop={8}
-        style={styles.knop}
-      >
-        <Caption>{t(microfoonSleutel(spraak.luistert))}</Caption>
-      </Pressable>
+      <View style={styles.knop}>
+        <Pictogramknop
+          glyph={spraak.luistert ? 'stop-circle-outline' : 'microphone'}
+          onPress={drukken}
+          accessibilityLabel={`${t(microfoonSleutel(spraak.luistert))}: ${veldlabel}`}
+          // ⚠️ Op web een wisselknop (`aria-pressed`) en geen `aria-busy`: dat laatste stelt bij sommige
+          //    schermlezers het voorlezen uit, en juist nu wisselt het label. Niet gemeten in een echte
+          //    schermlezer. (QS8-803, besluit orchestrator optie A; de knop is sinds QS8-912 een Pictogramknop.)
+          // Op native blijft de stand `busy` (QS8-803) en komt `selected` er niet bij; `aria-pressed` is alleen web.
+          gekozen={Platform.OS === 'web' ? spraak.luistert : undefined}
+          bezig={spraak.luistert}
+        />
+      </View>
 
       {!spraak.luistert ? null : <Caption>{t('spraak.luistert')}</Caption>}
       {spraak.fout === null ? null : <Caption danger>{t(spraak.fout)}</Caption>}
@@ -144,6 +144,7 @@ const styles = StyleSheet.create({
   // wachtwoordveld: dicht bij wat hij bedient, en hij duwt de foutmelding van
   // het veld niet opzij.
   blok: { alignSelf: 'stretch', alignItems: 'flex-end', gap: 2 },
-  knop: { paddingVertical: 2 },
+  // `Pictogramknop` staat zelf links; deze wikkel houdt hem rechts, zoals de oude knop.
+  knop: { alignSelf: 'flex-end', paddingVertical: 2 },
   knoppen: { flexDirection: 'row', gap: space.blokGap - 3, alignItems: 'center' },
 });

@@ -1,19 +1,25 @@
 import { useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { radius, space, useTheme, type Theme } from '../theme';
+import { knopkleuren, knopmaat, useTheme, vorm, type KnopVariant } from '../theme';
 
 import { focusRing } from './a11y';
 import { keuzeEigenschappen } from './keuze-aria';
+import { heeftGrofteWijzer, raakminimum } from './raakmaat';
 
 /**
- * De knop.
+ * De knop, exact zoals de Status Tracker (QS8-897).
  *
- * Drie soorten, meer niet. Een vierde variant is bijna altijd een teken dat het
- * scherm te veel gelijkwaardige keuzes aanbiedt.
+ * Eén vorm en twee uitzonderingen. Elke knop is omlijnd en klein: 12px tekst in de accentkleur op `panelDark`,
+ * een rand van 1px en een hoek van 2. Bij hover, focus of gekozen wordt alleen de rand accentkleurig. `gevaar` is
+ * verwijderen (rood omlijnd), `link` een tekstactie (onderstreept, 13px). De kleuren per variant staan in
+ * `shared/theme/knop.ts` en worden daar per uiterlijk getoetst; `primair`, `secundair` en `stil` tekenen
+ * dezelfde knop (zie de kop van dat bestand).
+ *
+ * ⚠️ Een zesde variant is bijna altijd een teken dat het scherm te veel gelijkwaardige keuzes aanbiedt.
  */
 
-export type ButtonVariant = 'primair' | 'secundair' | 'stil';
+export type ButtonVariant = KnopVariant;
 
 interface Props {
   readonly children: string;
@@ -35,25 +41,6 @@ interface Props {
   readonly gekozen?: boolean | undefined;
 }
 
-function kleuren(theme: Theme, variant: ButtonVariant) {
-  const c = theme.colors;
-
-  switch (variant) {
-    case 'primair':
-      // ⚠️ De combinatie vulling/tekst staat in het palet (`knop`, `knopTekst`) en
-      //    niet meer hier, want elk uiterlijk heeft een ander accent. Per palet
-      //    gemeten in `uiterlijken.test.ts`: tekst op vulling haalt 4,5. Bij het
-      //    oorspronkelijke goud was dat de reden voor twee tinten: wit op het lichte
-      //    goud (#a87a22) komt op 3,84, op het diepere goud op 5,25 (QS8-723 verhuisde
-      //    de keuze naar het palet; de waarden zijn ongewijzigd).
-      return { achtergrond: c.knop, rand: c.knop, tekst: c.knopTekst };
-    case 'secundair':
-      return { achtergrond: c.panel, rand: c.border, tekst: c.text };
-    case 'stil':
-      return { achtergrond: 'transparent', rand: 'transparent', tekst: c.textSecondary };
-  }
-}
-
 export function Button({
   children,
   onPress,
@@ -67,8 +54,10 @@ export function Button({
 }: Props) {
   const theme = useTheme();
   const [heeftFocus, setFocus] = useState(false);
+  const [hover, setHover] = useState(false);
 
-  const kleur = kleuren(theme, variant);
+  const kleur = knopkleuren(theme.colors, variant);
+  const minimum = raakminimum(Platform.OS, heeftGrofteWijzer());
   const uit = disabled || busy;
   const keuzeAria = gekozen === undefined ? undefined : keuzeEigenschappen(gekozen, Platform.OS === 'web');
 
@@ -78,44 +67,74 @@ export function Button({
       disabled={uit}
       onFocus={() => setFocus(true)}
       onBlur={() => setFocus(false)}
+      onHoverIn={() => setHover(true)}
+      onHoverOut={() => setHover(false)}
       accessibilityRole="button"
       accessibilityState={{ disabled: uit, busy, ...keuzeAria?.state }}
       {...keuzeAria?.aria}
       {...(accessibilityLabel === undefined ? {} : { accessibilityLabel })}
       {...(accessibilityHint === undefined ? {} : { accessibilityHint })}
       style={({ pressed }) => [
-        styles.knop,
-        block && styles.block,
-        {
-          backgroundColor: kleur.achtergrond,
-          borderColor: kleur.rand,
-          // Ingedrukt en uitgeschakeld verschillen bewust: half doorzichtig
-          // leest als "kapot", iets doorzichtig als "je raakt hem aan".
-          opacity: uit ? 0.45 : pressed ? 0.82 : 1,
-        },
+        ...knopStijl({ variant, block, uit, hover, pressed, gekozen: gekozen === true, minimum, theme }),
         focusRing(theme, heeftFocus),
       ]}
     >
       <View style={styles.inhoud}>
         {busy ? <ActivityIndicator size="small" color={kleur.tekst} /> : null}
-        <Text style={[styles.label, { color: kleur.tekst }]}>{children}</Text>
+        <Text style={labelStijl(variant, kleur.tekst)}>{children}</Text>
       </View>
     </Pressable>
   );
 }
 
+function maatVan(variant: ButtonVariant) {
+  return variant === 'link' ? knopmaat.link : knopmaat.norm;
+}
+
+function labelStijl(variant: ButtonVariant, kleur: string) {
+  const { fontSize, lineHeight, letterSpacing } = maatVan(variant);
+  return [styles.label, { color: kleur, fontSize, lineHeight, letterSpacing }, variant === 'link' ? styles.onderstreept : null];
+}
+
+interface Stand {
+  readonly variant: ButtonVariant;
+  readonly block: boolean;
+  readonly uit: boolean;
+  readonly hover: boolean;
+  readonly pressed: boolean;
+  readonly gekozen: boolean;
+  readonly minimum: number | undefined;
+  readonly theme: ReturnType<typeof useTheme>;
+}
+
+/** De vorm en de kleur van de knop in één stand. Hover, gekozen en (op native, waar geen hover bestaat) ingedrukt: alleen de rand wordt accentkleurig. */
+function knopStijl({ variant, block, uit, hover, pressed, gekozen, minimum, theme }: Stand) {
+  const kleur = knopkleuren(theme.colors, variant);
+  const maat = maatVan(variant);
+  const actief = !uit && (hover || pressed || gekozen);
+  return [
+    styles.knop,
+    {
+      borderRadius: vorm.knop,
+      borderWidth: maat.borderWidth,
+      paddingVertical: maat.paddingVertical,
+      paddingHorizontal: maat.paddingHorizontal,
+    },
+    minimum === undefined ? null : { minHeight: minimum, minWidth: minimum },
+    block ? styles.block : null,
+    {
+      backgroundColor: actief && hover ? kleur.achtergrondActief : kleur.achtergrond,
+      borderColor: actief ? kleur.randActief : kleur.rand,
+      // Uitgeschakeld zoals de tracker (0,55); ingedrukt iets doorzichtig, zodat je voelt dat je hem raakt.
+      opacity: uit ? 0.55 : pressed ? 0.82 : 1,
+    },
+  ];
+}
+
 const styles = StyleSheet.create({
-  knop: {
-    borderWidth: 1,
-    borderRadius: radius.base,
-    paddingVertical: space.veld.paddingVertical + 3,
-    paddingHorizontal: space.veld.paddingHorizontal + 6,
-    // 44 punten is de kleinste maat die op een telefoon betrouwbaar te raken is.
-    minHeight: 44,
-    justifyContent: 'center',
-    alignSelf: 'flex-start',
-  },
+  knop: { justifyContent: 'center', alignSelf: 'flex-start' },
   block: { alignSelf: 'stretch' },
   inhoud: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  label: { fontSize: 15, fontWeight: '600', textAlign: 'center' },
+  label: { textAlign: 'center' },
+  onderstreept: { textDecorationLine: 'underline' },
 });

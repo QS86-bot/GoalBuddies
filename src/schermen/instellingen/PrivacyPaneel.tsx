@@ -8,7 +8,7 @@ import { fetchBuddyBijdrage } from '@/modules/completions';
 
 import { t } from '@/shared/i18n';
 
-import { Body, Button, Caption, Card, Choice, Subheading, useAsync } from '@/shared/ui';
+import { Body, Button, Caption, Card, Choice, Pictogramknop, useAsync, Sectie } from '@/shared/ui';
 
 /**
  * Of je buiten je eigen groepen te vinden bent — QS8-476.
@@ -55,23 +55,23 @@ export function VindbaarInstelling({
 
   return (
     <Card>
-      <Subheading>{t('vindbaar.titel')}</Subheading>
-      <Body muted>{t('vindbaar.uitleg')}</Body>
+      <Sectie kop={t('vindbaar.titel')} hulp={t('vindbaar.uitleg')} hulpNormaal>
 
-      <Choice
-        label={t('vindbaar.label')}
-        opties={[
-          { waarde: 'aan', label: t('profiel.aan') },
-          { waarde: 'uit', label: t('profiel.uit') },
-        ]}
-        waarde={profiel.vindbaar === true ? 'aan' : 'uit'}
-        onKies={(v) => void zet(v === 'aan')}
-        disabled={bezig}
-      />
+        <Choice
+          label={t('vindbaar.label')}
+          opties={[
+            { waarde: 'aan', label: t('profiel.aan') },
+            { waarde: 'uit', label: t('profiel.uit') },
+          ]}
+          waarde={profiel.vindbaar === true ? 'aan' : 'uit'}
+          onKies={(v) => void zet(v === 'aan')}
+          disabled={bezig}
+        />
 
-      <Caption>{t('vindbaar.wat_niet')}</Caption>
-      <Caption>{t('vindbaar.terugdraaien')}</Caption>
-      {fout === null ? null : <Caption danger>{fout}</Caption>}
+        <Caption>{t('vindbaar.wat_niet')}</Caption>
+        <Caption>{t('vindbaar.terugdraaien')}</Caption>
+        {fout === null ? null : <Caption danger>{fout}</Caption>}
+      </Sectie>
     </Card>
   );
 }
@@ -113,19 +113,20 @@ export function BuddyBijdrage({ userId }: { readonly userId: string }) {
 
   return (
     <Card>
-      <Subheading>{t('profiel.bijdrage_titel')}</Subheading>
-      <Body>
-        {mislukt
-          ? t('profiel.bijdrage_mislukt')
-          : aantal === null
-            ? t('profiel.bijdrage_onbekend')
-            : aantal === 0
-              ? t('profiel.bijdrage_geen')
-              : aantal === 1
-                ? t('profiel.bijdrage_een')
-                : t('profiel.bijdrage_meer', { n: aantal })}
-      </Body>
-      <Caption>{t('profiel.bijdrage_uitleg')}</Caption>
+      <Sectie kop={t('profiel.bijdrage_titel')}>
+        <Body>
+          {mislukt
+            ? t('profiel.bijdrage_mislukt')
+            : aantal === null
+              ? t('profiel.bijdrage_onbekend')
+              : aantal === 0
+                ? t('profiel.bijdrage_geen')
+                : aantal === 1
+                  ? t('profiel.bijdrage_een')
+                  : t('profiel.bijdrage_meer', { n: aantal })}
+        </Body>
+        <Caption>{t('profiel.bijdrage_uitleg')}</Caption>
+      </Sectie>
     </Card>
   );
 }
@@ -174,36 +175,36 @@ export function Blokkades() {
   if (error !== null) {
     return (
       <Card>
-        <Subheading>{t('melden.geblokkeerd_titel')}</Subheading>
-        <Body muted>{t('melden.geblokkeerd_fout')}</Body>
-        <Button variant="stil" onPress={herlaad}>
-          {t('melden.geblokkeerd_opnieuw')}
-        </Button>
+        <Sectie kop={t('melden.geblokkeerd_titel')}>
+          <Body muted>{t('melden.geblokkeerd_fout')}</Body>
+          <Pictogramknop glyph="refresh" accessibilityLabel={t('melden.geblokkeerd_opnieuw')} onPress={herlaad} />
+        </Sectie>
       </Card>
     );
   }
 
   return (
     <Card>
-      <Subheading>{t('melden.geblokkeerd_titel')}</Subheading>
-      {data === undefined || data.length === 0 ? (
-        <Body muted>{t('melden.geblokkeerd_leeg')}</Body>
-      ) : null}
+      <Sectie kop={t('melden.geblokkeerd_titel')}>
+        {data === undefined || data.length === 0 ? (
+          <Body muted>{t('melden.geblokkeerd_leeg')}</Body>
+        ) : null}
 
-      {(data ?? []).map((blokkade) => (
-        <View key={blokkade.userId}>
-          <Body>{blokkade.naam}</Body>
-          <Button
-            variant="stil"
-            busy={bezig === blokkade.userId}
-            onPress={() => void hef(blokkade.userId)}
-          >
-            {t('melden.deblokkeer_knop')}
-          </Button>
-        </View>
-      ))}
+        {(data ?? []).map((blokkade) => (
+          <View key={blokkade.userId}>
+            <Body>{blokkade.naam}</Body>
+            <Button
+              variant="stil"
+              busy={bezig === blokkade.userId}
+              onPress={() => void hef(blokkade.userId)}
+            >
+              {t('melden.deblokkeer_knop')}
+            </Button>
+          </View>
+        ))}
 
-      {fout === null ? null : <Caption danger>{fout}</Caption>}
+        {fout === null ? null : <Caption danger>{fout}</Caption>}
+      </Sectie>
     </Card>
   );
 }

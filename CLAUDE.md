@@ -395,6 +395,15 @@ Voordat er één feature gebouwd wordt:
    buddy-groep mag een voltooiing goedkeuren. Nooit jezelf. Afgedwongen in RLS
    **én** met een database-constraint, niet alleen in de UI. Test dit expliciet.
 
+   ⚠️ **Besloten 21-12-2026 (QS8-923): goedkeuren is optioneel per groep.** De groep
+   kiest of goedkeuren nodig is. Zelf afvinken telt in een groep waar het uit staat
+   meteen voor de reeks en de punten. **Een straf of weekbelofte vervalt alleen na
+   goedkeuring van een buddy, ook in een groep waar goedkeuren uit staat.** Wat
+   blijft: waar goedkeuring gevraagd wordt, is ze een autorisatiegrens zoals
+   hierboven (een groepsgenoot, nooit jezelf, RLS én constraint), en teamgroepen
+   blijven streng. Nog niet gebouwd (QS8-926). Wie in de groep kiest, en hoe dit
+   samengaat met de weekbelofte en de teambonus, zijn open vragen in `docs/decisions/2026-12-21-habit-huddle-niveau.md` §5.
+
 4. **Buddy-groepen hebben onafhankelijke doelen.** Een groepslid ziet de doelen
    van anderen alleen voor zover de groepsinstellingen dat toestaan — RLS bepaalt
    dit, niet de UI.
@@ -403,6 +412,14 @@ Voordat er één feature gebouwd wordt:
    blijven persoonlijke doelen. Collega's zien de teambalk en hun eigen aandeel,
    nooit hoe ver een ander is (besluit 11 en 21 in
    `docs/decisions/2026-11-03-zakelijk-gebruik-met-organisaties-en-teamdoelen.md`).
+
+   ⚠️ **Besloten 21-12-2026 (QS8-923): "half".** Titel, vloer en plafond zijn
+   zichtbaar voor de groep. Notities en foto's alleen als je ze deelt. Wat blijft:
+   teamgroepen streng, groepen van onbekenden beschermd, een bestaande beschermde
+   groep alleen met toestemming per lid (QS8-925), uitdrukkelijke toestemming bij
+   gezondheids- of verslavingsdoelen, en nooit een titel in een systeembericht.
+   "Half" is een kolomgrens: een kolomgrant, view of RPC, nooit een policy alleen.
+   Nog niet gebouwd (QS8-929). Uitleg in `docs/decisions/2026-12-21-habit-huddle-niveau.md`.
 
 5. **Commitment devices raken vertrouwen.** Alles wat een consequentie oplegt
    (inzet, verlies, publieke zichtbaarheid) moet expliciet bevestigd zijn,
@@ -448,6 +465,20 @@ Voordat er één feature gebouwd wordt:
    onderbouwing in `docs/decisions/002-...md` §4a. Ze verruimen de regel op twee
    plekken; ze schaffen hem niet af. Voor élk ander oppervlak geldt hij
    onverkort, en bij twijfel is het antwoord nee.
+
+   ⚠️⚠️ **Besloten 21-12-2026 (QS8-923): Habit Huddle-niveau, een benoemde
+   verruiming.** De groep ziet per lid wie deze week al iets gedaan heeft en wie nog
+   niet. Ze ziet de reeks, ook een terugval. Porren mag. De groep ziet "pauze" bij een
+   weekpas of adempauze. **Een bericht "X heeft gefaald" blijft verboden, en een
+   teller die daalt ook.** Wat expliciet blijft: teamgroepen streng (DPIA en
+   ondernemingsraad), groepen van onbekenden beschermd, realtime nooit `FULL`, en
+   een bestaande beschermde groep gaat niet om: elk lid krijgt één keer de vraag of
+   zijn groep meer mag zien, en wie niet antwoordt blijft beschermd (optie (b),
+   QS8-925). Dat is de AVG-vloer, en die gaat boven het productniveau: dat Habit
+   Huddle iets doet, maakt het voor ons niet toegestaan. Welke oppervlakken opengaan
+   staat in `docs/decisions/002-domeinregel7-oppervlakken.md` §7. Onderbouwing in
+   `docs/research/habit-huddle-vergelijking-2026-12.md` §3c, besluit en open vragen
+   in `docs/decisions/2026-12-21-habit-huddle-niveau.md`. **Wat daar niet genoemd is, blijft beschermd.** Nog niet gebouwd.
 
    ⚠️ **A17 was de derde en is op 20-08-2026 teruggedraaid** — migratie 0050,
    kolommen naar `goal_risk`, eigenaar-only. De les die blijft: **schrijf
@@ -596,6 +627,13 @@ Voordat er één feature gebouwd wordt:
    dagboekregel die je desgewenst met je groep deelt. Een dag overslaan heeft geen
    enkel gevolg.
 
+   ⚠️ **Besloten 21-12-2026 (QS8-923): een nieuwe Dagzet is standaard zichtbaar voor
+   de groep.** Bestaande Dagzetten blijven privé. Wat blijft: geen punten en geen
+   goedkeuring, een dag overslaan heeft geen gevolg, nooit standaard publiek,
+   teamgroepen streng en groepen van onbekenden beschermd. Welke groep een nieuwe
+   Dagzet ziet bij een gebruiker in meer groepen, is een open vraag in `docs/decisions/2026-12-21-habit-huddle-niveau.md` §5. Nog
+   niet gebouwd (QS8-929).
+
 10. **Het puntenmodel.** Plafond gehaald `+2`, vloer gehaald `+1`, week gemist `−1`,
     adempauze `0`. Elk doel heeft een puntenplafond: de som van de plafondpunten van
     zijn weekdoelen. Taken toevoegen verhoogt het plafond.
@@ -649,6 +687,16 @@ Voordat er één feature gebouwd wordt:
     nooit in het menu, nooit voor een groepslid, nooit in één element met je punten.
     Bedragen, drempels en de terugwerkende migratie staan in
     `docs/decisions/2026-11-19-de-nieuwe-huisstijl-vervangt-a55-en-rustig-gereedschap.md`.
+
+    ⚠️ **Besloten 21-12-2026 (QS8-923): XP en rang zijn zichtbaar voor de groep, en
+    het klassement staat standaard aan.** Dat vervangt "nooit voor een groepslid"
+    hierboven, en de standaard "uit" van A57 voor een bestaande beschermde groep
+    (die gaat alleen om met toestemming per lid, QS8-925). **Het puntentotaal met −1
+    blijft privé**: `points_ledger` eigenaar-only, en de CHECK
+    `points_ledger_gemist_is_niet_van_een_groep` blijft. Wat ook blijft: XP telt
+    alleen op, nooit in één element met je punten, geen klassement in een teamgroep of
+    een automatisch gevormde groep. Wat "rang" is, is een open vraag in `docs/decisions/2026-12-21-habit-huddle-niveau.md` §5. Nog
+    niet gebouwd (QS8-929).
 
     ⚠️ **De teambonus (besluit 28, 30 en 35, 04-11-2026): een uitzondering op
     "missen is niet gratis".** Bij een afgerond teamdoel (een lid rondt af, een
@@ -1209,6 +1257,11 @@ de ijking in
 die twee uit elkaar en faalt op allebei. `functies:controle` en
 `register:controle` printen "OVERGESLAGEN" en geven daarna exitcode 0; wie alleen
 naar de exitcode kijkt, telt ze als bewijs.
+
+⚠️ **De rls-groep is niet alleen database.** Een deel van de tests in `tests/rls/` heeft geen stack nodig, en de poort draait
+die sinds 16-12-2026 (QS8-918) apart in de stap `RLS zonder stack`, met een schone omgeving zonder sleutels en zonder doel. Een
+bronlezend bestand in die map is dus niet meer "ongemeten" en kan een PR niet stil rood laten gaan in CI. Uitleg, meting en
+ijking in `docs/decisions/2026-12-16-de-poort-draait-de-database-vrije-rls-tests.md`.
 
 ⚠️ **Maar "geen database" moet dan wel waar zijn.** Sinds 04-09-2026 (QS8-268)
 deelt `scripts/psql.mjs` een mislukte verbinding in vier: er is geen server, de

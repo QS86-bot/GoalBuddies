@@ -20,9 +20,15 @@ export {
   HELDPALETSLEUTELS,
   PALETSLEUTELS,
   radius,
+  RAAKMAAT_GROF,
+  RAND_HOOFDPANEEL,
+  regel,
+  inspringing,
   roles,
   space,
+  vorm,
 } from './tokens';
+export { knopkleuren, knopmaat, KNOPVARIANTEN, metDekking, type Knopkleuren, type KnopVariant } from './knop';
 export { contrastRatio, WCAG } from './contrast';
 export { pictogramkleurenDonker, pictogramkleurenLicht, type Pictogramkleuren } from './pictogramkleuren';
 export { heldVlak, type HeldVlak } from './heldenbord';

@@ -1,9 +1,18 @@
 import { StyleSheet, View, type ViewProps } from 'react-native';
 
-import { radius, space, useTheme } from '../theme';
+import { RAND_HOOFDPANEEL, space, useTheme, vorm } from '../theme';
 
 /**
  * Het vlak waar inhoud op staat. De ondergrond van vrijwel elk scherm.
+ *
+ * Exact het paneel van de Status Tracker (QS8-897, `index.css:892-897`): een rand van 1px, padding 10/13, een
+ * hoek van 4 en 11 ruimte tussen de blokken. Een kaart in een kaart (`nested`) is een kaart in de zin van de
+ * tracker: dieper vlak, hoek 3, padding 9/12.
+ *
+ * **Het hoofdpaneel (QS8-898, `.panel.breed`, `index.css:7356-7358`):** `hoofd` zet een lijn van 2 in de accentkleur
+ * bovenlangs. ⚠️ **Ten hoogste één per scherm**, het paneel waar het scherm om draait; `tests/beloftes/geen-eigen-inspringing.test.ts`
+ * toetst dat per bestand in `app/`. De kleur is `accent` en geen eigen waarde: een lijn is geen tekst, dus
+ * het contrast van 4,5 geldt niet (het niet-tekstcontrast van 3 wel, en dat haalt `accent` op het paneel).
  */
 
 interface Props extends ViewProps {
@@ -12,9 +21,11 @@ interface Props extends ViewProps {
   readonly nested?: boolean;
   /** Zonder schaduw en rand: voor een kaart die in een lijst staat. */
   readonly flat?: boolean;
+  /** Het hoofdpaneel van het scherm: een lijn van 2 in de accentkleur bovenlangs. Ten hoogste één per scherm. */
+  readonly hoofd?: boolean;
 }
 
-export function Card({ children, nested = false, flat = false, style, ...rest }: Props) {
+export function Card({ children, nested = false, flat = false, hoofd = false, style, ...rest }: Props) {
   const theme = useTheme();
   const c = theme.colors;
 
@@ -22,11 +33,13 @@ export function Card({ children, nested = false, flat = false, style, ...rest }:
     <View
       style={[
         styles.card,
+        nested ? styles.kaart : styles.paneel,
         {
           backgroundColor: nested ? c.panelDark : c.panel,
           borderColor: c.border,
         },
         flat ? styles.flat : theme.shadow,
+        hoofd && !nested ? { borderTopWidth: RAND_HOOFDPANEEL, borderTopColor: c.accent } : null,
         style,
       ]}
       {...rest}
@@ -39,10 +52,17 @@ export function Card({ children, nested = false, flat = false, style, ...rest }:
 const styles = StyleSheet.create({
   card: {
     borderWidth: 1,
-    borderRadius: radius.md,
+    gap: space.blokGap,
+  },
+  paneel: {
+    borderRadius: vorm.paneel,
+    paddingVertical: space.paneel.paddingVertical,
+    paddingHorizontal: space.paneel.paddingHorizontal,
+  },
+  kaart: {
+    borderRadius: vorm.kaart,
     paddingVertical: space.kaart.paddingVertical,
     paddingHorizontal: space.kaart.paddingHorizontal,
-    gap: space.blokGap,
   },
   flat: {
     shadowOpacity: 0,

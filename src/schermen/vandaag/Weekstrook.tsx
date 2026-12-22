@@ -93,5 +93,5 @@ const styles = StyleSheet.create({
   rij: { flexDirection: 'row', justifyContent: 'space-between', gap: 4 },
   dag: { alignItems: 'center', gap: 4, flex: 1 },
   cirkel: { width: 30, height: 30, borderRadius: radius.pill, borderWidth: 1.5 },
-  streepje: { width: 14, height: 3, borderRadius: 2 },
+  streepje: { width: 14, height: 3, borderRadius: radius.sm },
 });

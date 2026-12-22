@@ -16,7 +16,7 @@ import { clientEnv } from '@/lib/env';
 import { bewaarWerkcode } from '@/modules/organisaties';
 import { t } from '@/shared/i18n';
 import { space } from '@/shared/theme';
-import { Body, Button, Caption, Card, Field, Screen, Subheading } from '@/shared/ui';
+import { Body, Button, Caption, Card, Field, Screen, Subheading, Sectie } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
 /**
@@ -172,20 +172,21 @@ function WerkIngang() {
 
   return (
     <Card nested>
-      <Subheading>{t('aanmelden.werk_kop')}</Subheading>
-      <Body muted>{t('aanmelden.werk_tekst')}</Body>
-      <Field
-        label={t('organisatie.code_label')}
-        value={werkcode}
-        onChangeText={setWerkcode}
-        autoCapitalize="characters"
-        autoCorrect={false}
-        placeholder="VYHC-2X9G-SRVH"
-      />
-      {melding === null ? null : <Caption muted={false}>{melding}</Caption>}
-      <Button variant="secundair" block onPress={() => void onthoud()}>
-        {t('aanmelden.werk_knop')}
-      </Button>
+      <Sectie kop={t('aanmelden.werk_kop')}>
+        <Body muted>{t('aanmelden.werk_tekst')}</Body>
+        <Field
+          label={t('organisatie.code_label')}
+          value={werkcode}
+          onChangeText={setWerkcode}
+          autoCapitalize="characters"
+          autoCorrect={false}
+          placeholder="VYHC-2X9G-SRVH"
+        />
+        {melding === null ? null : <Caption muted={false}>{melding}</Caption>}
+        <Button variant="secundair" block onPress={() => void onthoud()}>
+          {t('aanmelden.werk_knop')}
+        </Button>
+      </Sectie>
     </Card>
   );
 }

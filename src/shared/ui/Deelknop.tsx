@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Platform, Share } from 'react-native';
+import { Platform, Share, StyleSheet, View } from 'react-native';
 
 import { t } from '../i18n';
 
-import { Button } from './Button';
+import { Pictogramknop } from './Pictogramknop';
 
 /**
  * Iets delen met de app die de gebruiker daar zelf voor heeft.
@@ -23,14 +23,15 @@ import { Button } from './Button';
  *    doen alsof er iets gelukt is.
  */
 
+const styles = StyleSheet.create({ omhulling: { alignSelf: 'flex-start' } });
+
 interface Props {
   readonly tekst: string;
   readonly titel: string;
   readonly label: string;
-  readonly variant?: 'primair' | 'secundair';
 }
 
-export function Deelknop({ tekst, titel, label, variant = 'primair' }: Props) {
+export function Deelknop({ tekst, titel, label }: Props) {
   const [stand, setStand] = useState<'rust' | 'gekopieerd' | 'mislukt'>('rust');
 
   async function deel() {
@@ -52,14 +53,21 @@ export function Deelknop({ tekst, titel, label, variant = 'primair' }: Props) {
     }
   }
 
+  const terugmelding =
+    stand === 'gekopieerd' ? t('delen.gekopieerd') : stand === 'mislukt' ? t('delen.mislukt') : null;
+
   return (
-    <Button variant={variant} block onPress={() => void deel()}>
-      {stand === 'gekopieerd'
-        ? t('delen.gekopieerd')
-        : stand === 'mislukt'
-          ? t('delen.mislukt')
-          : label}
-    </Button>
+    // ⚠️ De terugmelding blijft tekst (QS8-912): naast het symbool en als label. De omhulling is een live region,
+    //    omdat een schermlezer een gewijzigd label van een knop die al focus heeft meestal niet opnieuw voorleest;
+    //    de zichtbare tekst die erin verschijnt wel. Niet gemeten in een echte schermlezer.
+    <View accessibilityLiveRegion="polite" style={styles.omhulling}>
+      <Pictogramknop
+        glyph="share-variant-outline"
+        accessibilityLabel={terugmelding ?? label}
+        onPress={() => void deel()}
+        {...(terugmelding === null ? {} : { tekst: terugmelding })}
+      />
+    </View>
   );
 }
 
