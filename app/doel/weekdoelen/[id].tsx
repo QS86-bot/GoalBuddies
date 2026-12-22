@@ -2,7 +2,14 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { fetchJob, vraagWeekdoelen, weekdoelenUit, werkJobAf, type VoorstelWeekdoel } from '@/modules/ai';
+import {
+  fetchJob,
+  vraagWeekdoelen,
+  weekdoelenUit,
+  werkJobAf,
+  type DoelToestemming,
+  type VoorstelWeekdoel,
+} from '@/modules/ai';
 import { useProfiel, userClock } from '@/modules/auth';
 import {
   fetchDoel,
@@ -15,6 +22,7 @@ import {
   type InterviewInvoer,
   type Mijlpaal,
 } from '@/modules/goals';
+import { AiPoort } from '@/schermen/doel';
 import { t } from '@/shared/i18n';
 import { space } from '@/shared/theme';
 import {
@@ -193,12 +201,12 @@ function Genereren({
     setStand({ fase: 'mislukt', melding: t('weekcoach.te_lang') });
   }, []);
 
-  async function start(nieuweRonde = ronde) {
+  async function start(toestemming: DoelToestemming) {
     setStand({ fase: 'bezig' });
     setToegevoegd(new Set());
     setFout(null);
 
-    const aanvraag = await vraagWeekdoelen(doel.id, invoerVoor(doel, mijlpaal, antwoorden, nieuweRonde));
+    const aanvraag = await vraagWeekdoelen(doel.id, invoerVoor(doel, mijlpaal, antwoorden, ronde), toestemming);
 
     if (!aanvraag.ok) {
       setStand({ fase: 'mislukt', melding: aanvraag.melding });
@@ -383,9 +391,9 @@ function Genereren({
             glyph="refresh"
             accessibilityLabel={t('weekcoach.opnieuw')}
             onPress={() => {
-              const volgende = ronde + 1;
-              setRonde(volgende);
-              void start(volgende);
+              // Terug naar de poort: elke aanvraag vraagt het opnieuw (QS8-974).
+              setRonde(ronde + 1);
+              setStand({ fase: 'rust' });
             }}
           />
         </View>
@@ -463,9 +471,9 @@ function Genereren({
           <Button
             variant="stil"
             onPress={() => {
-              const volgende = ronde + 1;
-              setRonde(volgende);
-              void start(volgende);
+              // Terug naar de poort: elke aanvraag vraagt het opnieuw (QS8-974).
+              setRonde(ronde + 1);
+              setStand({ fase: 'rust' });
             }}
           >
             {t('weekcoach.opnieuw')}
@@ -481,9 +489,13 @@ function Genereren({
   return (
     <Card nested>
       <Body muted>{t('weekcoach.wat_gebeurt_er')}</Body>
-      <Button variant="primair" block onPress={() => void start()}>
-        {t('weekcoach.genereer')}
-      </Button>
+      <AiPoort
+        doel={doel}
+        knop={t('weekcoach.genereer')}
+        uitleg={t('aipoort.weekdoelen')}
+        onStart={(toestemming) => void start(toestemming)}
+        onZelf={() => router.replace(`/doel/${doel.id}`)}
+      />
       <Caption>{t('weekcoach.duurt_even')}</Caption>
     </Card>
   );

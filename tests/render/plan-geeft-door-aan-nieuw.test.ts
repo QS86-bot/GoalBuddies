@@ -29,7 +29,11 @@ vi.mock('@/modules/auth', async (orig) => ({
   useProfiel: () => ({ profiel: stand.profiel }),
   useSession: () => ({ userId: 'u-1' }),
 }));
-vi.mock('@/modules/goals', async (orig) => ({ ...(await orig<object>()), maakDoel }));
+vi.mock('@/modules/goals', async (orig) => ({
+  ...(await orig<object>()),
+  maakDoel,
+  zetGevoeligheid: async () => ({ ok: true, waarde: null }),
+}));
 vi.mock('@/modules/ai', async (orig) => ({
   ...(await orig<object>()),
   vraagPlan: async () => ({ ok: false, melding: 'De Doelcoach is er even niet.' }),
@@ -57,6 +61,12 @@ async function klikLabel(label: string) {
   await act(async () => knop.click());
 }
 
+async function antwoordNee() {
+  const nee = [...document.querySelectorAll<HTMLElement>('[role="radio"]')].find((k) => k.textContent === 'Nee');
+  if (!nee) throw new Error('Geen antwoord "Nee" op de gezondheidsvraag.');
+  await act(async () => nee.click());
+}
+
 /** Wat de router doet: het adres van de laatste `push` wordt de route van het volgende scherm. */
 async function volgAdres(): Promise<GerenderdScherm> {
   const adres = new URL(router.push.mock.lastCall![0] as string, 'https://voorbeeld.test');
@@ -79,9 +89,7 @@ async function vanPlanNaarNieuw(): Promise<GerenderdScherm> {
   await klikLabel('Wanneer wil je het bereikt hebben?: nog geen datum');
   await klikLabel('31-12-2026');
   // Sinds QS8-965 is de AI-knop er pas na een antwoord op de gezondheidsvraag.
-  const nee = [...document.querySelectorAll<HTMLElement>('[role="radio"]')].find((k) => k.textContent === 'Nee');
-  if (!nee) throw new Error('Geen antwoord "Nee" op de gezondheidsvraag.');
-  await act(async () => nee.click());
+  await antwoordNee();
   await plan.klik('Maak mijn plan');
   await plan.klik('Zelf invullen');
   return volgAdres();
@@ -108,6 +116,7 @@ describe('Zelf invullen neemt mee wat je al typte (QS8-946)', () => {
     expect(veld('Wat wil je bereiken?').value).toBe(ZIN);
     expect(nieuw.tekst()).toContain('31-12-2026');
 
+    await antwoordNee(); // Verplicht op dit formulier sinds QS8-955; het antwoord van `/doel/plan` komt niet mee.
     await nieuw.klik('Doel aanmaken');
     expect(maakDoel.mock.lastCall![1]).toMatchObject({ title: ZIN, target_date: '2026-12-31' });
   });
@@ -118,6 +127,7 @@ describe('Zelf invullen neemt mee wat je al typte (QS8-946)', () => {
     expect(veld('Wat wil je bereiken?').value).toBe('');
 
     await typ(veld('Wat wil je bereiken?'), 'Iets anders');
+    await antwoordNee(); // Verplicht op dit formulier sinds QS8-955; het antwoord van `/doel/plan` komt niet mee.
     await nieuw.klik('Doel aanmaken');
     expect(maakDoel.mock.lastCall![1]).toMatchObject({ title: 'Iets anders' });
   });

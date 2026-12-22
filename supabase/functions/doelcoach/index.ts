@@ -5,7 +5,13 @@ import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { daysBetween, localDateIn } from '../_shared/time/zoned.ts';
 import { meld } from '../_shared/melden.ts';
 import { metCors } from '../_shared/cors.ts';
-import { planVoorDeAi, weigering } from '../_shared/aitoestemming/index.ts';
+import {
+  doelVoorDeAi,
+  gaatOverBestaandDoel,
+  planVoorDeAi,
+  weigering,
+  type BewaardAntwoord,
+} from '../_shared/aitoestemming/index.ts';
 
 /**
  * De systeemclient, met het type dat de aanroep zélf oplevert.
@@ -772,12 +778,36 @@ async function vraagClaude(
   }
 }
 
+/**
+ * Het bewaarde antwoord op de gezondheidsvraag bij het doel van deze job — QS8-974.
+ *
+ * ⚠️ **Uit de database en niet uit de job.** De invoer schrijft de client; een "nee" daarin is geen antwoord maar een bewering.
+ *
+ * ⚠️ `alsSysteem` omzeilt RLS, dus de eigenaar staat hier als filter: het antwoord van een ander telt niet.
+ */
+async function leesAntwoord(alsSysteem: Systeemclient, job: AiJob): Promise<BewaardAntwoord> {
+  if (!gaatOverBestaandDoel(job.kind) || job.goal_id === null) return { gelezen: true, antwoord: null };
+
+  const { data, error } = await alsSysteem
+    .from('doel_gevoeligheid')
+    .select('antwoord')
+    .eq('goal_id', job.goal_id)
+    .eq('user_id', job.user_id)
+    .maybeSingle();
+
+  if (error) {
+    console.error('Het antwoord op de gezondheidsvraag kon niet gelezen worden; de job wordt geweigerd.');
+    return { gelezen: false };
+  }
+  return { gelezen: true, antwoord: (data as { antwoord: string } | null)?.antwoord ?? null };
+}
+
 /** Weigert de job, of zet hem op `running`. `null` betekent: hij is van deze aanroep en mag lopen. */
 async function weigerOfClaim(
   alsSysteem: Systeemclient,
-  job: { id: string; kind: string; input: unknown },
+  job: AiJob,
 ): Promise<Response | null> {
-  // ⚠️⚠️ **Geen antwoord op de gezondheidsvraag, dan gaat er niets naar de provider — QS8-965.** De zin van een plan
+  // ⚠️⚠️ **Geen antwoord op de gezondheidsvraag, dan gaat er niets naar de provider — QS8-965, QS8-974.** Een doel
   //    kan over iemands gezondheid of verslaving gaan (AVG art. 9). Het scherm vraagt het eerst; dit is de grendel
   //    voor wie dat scherm overslaat, en voor een oude versie van de app.
   //
@@ -786,8 +816,8 @@ async function weigerOfClaim(
   //    prijs; het quotum telt een 0 als voorschot (`ai_jobkosten_cent()`), en dat is hier de rem op herhalen.
   //
   // ⚠️ **Een mijlpaaltip gaat nu helemaal niet**, ook niet van een oud tabblad of een eigen aanroep van `vraag_ai_job()`:
-  //    er is nog geen bewaard antwoord om op te toetsen. De vlag en de voorwaarden staan bij `TIP_ZONDER_TIK`.
-  const nee = weigering(job.kind, job.input);
+  //    er wordt nergens een AI-toestemming voor bewaard. De vlag en de voorwaarden staan bij `TIP_ZONDER_TIK`.
+  const nee = weigering(job.kind, job.input, await leesAntwoord(alsSysteem, job));
   if (nee !== null) {
     const { error: weigerfout } = await alsSysteem
       .from('ai_jobs')
@@ -910,10 +940,10 @@ Deno.serve(metCors(async (verzoek: Request) => {
       job.kind === 'plan'
         ? { schema: PLAN_SCHEMA, prompt: bouwPlanPrompt(planVoorDeAi(job.input), taal) }
         : job.kind === 'weekly_goals'
-          ? { schema: WEEKDOEL_SCHEMA, prompt: bouwWeekdoelPrompt(job.input, taal) }
+          ? { schema: WEEKDOEL_SCHEMA, prompt: bouwWeekdoelPrompt(doelVoorDeAi(job.input), taal) }
           : tipgegevens !== null
             ? { schema: TIP_SCHEMA, prompt: bouwTipPrompt(tipgegevens, taal) }
-            : { schema: MIJLPAAL_SCHEMA, prompt: bouwPrompt(job.input, taal) };
+            : { schema: MIJLPAAL_SCHEMA, prompt: bouwPrompt(doelVoorDeAi(job.input), taal) };
 
     const { tekst, verbruik } = await vraagClaude(apiKey, opdracht.prompt, opdracht.schema);
 

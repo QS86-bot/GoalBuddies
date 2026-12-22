@@ -8,6 +8,7 @@ import {
   mijlpalenUit,
   vraagMijlpalen,
   werkJobAf,
+  type DoelToestemming,
   type VoorstelMijlpaal,
 } from '@/modules/ai';
 import { useProfiel, useSession } from '@/modules/auth';
@@ -29,6 +30,7 @@ import {
   type Interviewvulling,
   type ProfielContextVeld,
 } from '@/modules/goals';
+import { AiPoort } from '@/schermen/doel';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { toonDatum } from '@/shared/time';
 import { space } from '@/shared/theme';
@@ -363,7 +365,7 @@ function Interview({
 
 type Stand =
   | { fase: 'rust' }
-  | { fase: 'bezig'; jobId: string }
+  | { fase: 'bezig' }
   | { fase: 'klaar'; voorstellen: readonly VoorstelMijlpaal[]; haalbaarheid: string | null }
   | { fase: 'mislukt'; melding: string };
 
@@ -459,24 +461,22 @@ function Genereren({
     });
   }, []);
 
-  async function start(nieuweRonde = ronde) {
-    setStand({ fase: 'rust' });
+  async function start(toestemming: DoelToestemming) {
+    setStand({ fase: 'bezig' });
 
     const aanvraag = await vraagMijlpalen(doel.id, {
       doel: doel.title,
       streefdatum: doel.target_date,
-      ...(nieuweRonde === 0 ? {} : { poging: nieuweRonde }),
+      ...(ronde === 0 ? {} : { poging: ronde }),
       // ⚠️ Alleen ingevulde antwoorden. Een `null` meesturen zegt de coach
       //    niets, en het verandert wél de cachesleutel.
       ...(heeftAntwoorden(antwoorden) ? { interview: schoon(antwoorden) } : {}),
-    });
+    }, toestemming);
 
     if (!aanvraag.ok) {
       setStand({ fase: 'mislukt', melding: aanvraag.melding });
       return;
     }
-
-    setStand({ fase: 'bezig', jobId: aanvraag.waarde.jobId });
 
     // Een hergebruikte job is al klaar; afwerken zou hem afwijzen met
     // `job_is_done`. Meteen gaan kijken dus.
@@ -594,7 +594,7 @@ function Genereren({
           <Button variant="primair" onPress={onKlaar}>
             {t('coach.zelf_toevoegen')}
           </Button>
-          <Pictogramknop glyph="refresh" accessibilityLabel={t('coach.opnieuw')} onPress={() => void start()} />
+          <Pictogramknop glyph="refresh" accessibilityLabel={t('coach.opnieuw')} onPress={() => setStand({ fase: 'rust' })} />
         </View>
       </Card>
     );
@@ -653,9 +653,9 @@ function Genereren({
             variant="stil"
             disabled={overnemen}
             onPress={() => {
-              const volgende = ronde + 1;
-              setRonde(volgende);
-              void start(volgende);
+              // Terug naar de poort: elke aanvraag vraagt het opnieuw (QS8-974).
+              setRonde(ronde + 1);
+              setStand({ fase: 'rust' });
             }}
           >
             {t('coach.opnieuw')}
@@ -686,9 +686,13 @@ function Genereren({
       <Sectie kop={t('coach.laten_voorstellen')} hulp={t('coach.wat_hij_doet')}>
         <Caption>{t('coach.tien_per_dag')}</Caption>
 
-        <Button variant="primair" onPress={() => void start()}>
-          {t('coach.genereer')}
-        </Button>
+        <AiPoort
+          doel={doel}
+          knop={t('coach.genereer')}
+          uitleg={t('aipoort.coach')}
+          onStart={(toestemming) => void start(toestemming)}
+          onZelf={onKlaar}
+        />
       </Sectie>
     </Card>
   );

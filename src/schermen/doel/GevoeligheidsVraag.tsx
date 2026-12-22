@@ -63,7 +63,7 @@ export function GevoeligheidsVraag({ goalId }: { readonly goalId: string }) {
   );
 }
 
-function Antwoordformulier({ goalId, onBewaard }: { readonly goalId: string; readonly onBewaard: () => void }) {
+export function Antwoordformulier({ goalId, onBewaard }: { readonly goalId: string; readonly onBewaard: () => void }) {
   const [keuze, setKeuze] = useState<GevoeligKeuze>('');
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<string | null>(null);

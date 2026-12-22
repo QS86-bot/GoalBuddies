@@ -1,6 +1,6 @@
 import { t } from '../../shared/i18n';
 
-import type { AiToestemming } from '../../shared/aitoestemming';
+import type { AiToestemming, MET_TOESTEMMING } from '../../shared/aitoestemming';
 import { reportError } from '../../lib/observability';
 import { supabase } from '../../lib/supabase';
 
@@ -67,11 +67,25 @@ export async function vraagMijlpaalTip(
   return vraagJob('milestone_tip', goalId, { milestone_id: milestoneId });
 }
 
+/**
+ * De toestemming bij een aanvraag over een bestaand doel — QS8-974. `null` betekent: het bewaarde antwoord vraagt er geen.
+ *
+ * ⚠️ Verplicht en zonder standaard, zodat elke aanroeper erover moet nadenken. Met `null` bij een gevoelig doel weigert de Edge
+ *    Function; die leest het antwoord zelf.
+ */
+export type DoelToestemming = typeof MET_TOESTEMMING | null;
+
+/** ⚠️ Zonder toestemming geen veld: zo houdt een gewoon doel dezelfde cachesleutel. */
+function metToestemming(invoer: Record<string, unknown>, toestemming: DoelToestemming): Record<string, unknown> {
+  return toestemming === null ? invoer : { ...invoer, toestemming };
+}
+
 export async function vraagWeekdoelen(
   goalId: string,
   invoer: Record<string, unknown>,
+  toestemming: DoelToestemming,
 ): Promise<Uitkomst<JobVerwijzing>> {
-  return vraagJob('weekly_goals', goalId, invoer);
+  return vraagJob('weekly_goals', goalId, metToestemming(invoer, toestemming));
 }
 
 /**
@@ -80,8 +94,9 @@ export async function vraagWeekdoelen(
 export async function vraagMijlpalen(
   goalId: string,
   invoer: Record<string, unknown>,
+  toestemming: DoelToestemming,
 ): Promise<Uitkomst<JobVerwijzing>> {
-  return vraagJob('milestones', goalId, invoer);
+  return vraagJob('milestones', goalId, metToestemming(invoer, toestemming));
 }
 
 /**
