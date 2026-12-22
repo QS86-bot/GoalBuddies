@@ -1,5 +1,6 @@
 import { vraagMijlpaalTip, werkJobAf } from '@/modules/ai';
 import { fetchMijlpaalTips, fetchVolgendeMijlpalen, type Mijlpaaltip } from '@/modules/goals';
+import { TIP_ZONDER_TIK } from '@/shared/aitoestemming';
 
 /**
  * De tips bij de volgende mijlpaal van elk opgegeven doel — QS8-137.
@@ -18,6 +19,8 @@ import { fetchMijlpaalTips, fetchVolgendeMijlpalen, type Mijlpaaltip } from '@/m
  *    niets, en ziet de gebruiker de vaste regel. Met opzet geen foutmelding: hij
  *    heeft niets gevraagd.
  *
+ * ⚠️ **Tijdelijk uit** (`TIP_ZONDER_TIK`, QS8-965): er wordt nu niets aangevraagd, alleen gelezen wat er al is.
+ *
  * ⚠️ `gevraagd` is de rem binnen één sessie. De échte grendel is de primaire
  *    sleutel op `milestone_tips`, maar een aanvraag die tóch elke ronde vertrekt
  *    kost wél een plek in het quotum.
@@ -34,7 +37,7 @@ export async function laadTips(
   let gegenereerd = false;
 
   for (const [doelId, mijlpaal] of volgende) {
-    if (tips.has(mijlpaal.id) || gevraagd.current.has(mijlpaal.id)) continue;
+    if (!TIP_ZONDER_TIK || tips.has(mijlpaal.id) || gevraagd.current.has(mijlpaal.id)) continue;
     gevraagd.current.add(mijlpaal.id);
 
     const aanvraag = await vraagMijlpaalTip(doelId, mijlpaal.id);

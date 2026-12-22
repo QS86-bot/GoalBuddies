@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { addDays, localDateIn, now, type IsoDate, type TimeZone } from '../../src/shared/time';
 
 import {
+  koppelDoel,
   adminDb,
   anonDb,
   createTestUser,
@@ -118,7 +119,7 @@ describe.skipIf(!rlsTestsConfigured)('een adempauze is van jou alleen', () => {
         .select('id')
         .single();
       if (d.error || d.data === null) throw new Error(`doel ${titel}: ${d.error?.message}`);
-      const k = await eigenaar.db.from('goal_group_links').insert({ goal_id: d.data.id, group_id: groep });
+      const k = await koppelDoel(eigenaar.db, { goal_id: d.data.id, group_id: groep });
       if (k.error) throw new Error(`koppeling ${titel}: ${k.error.message}`);
       return d.data.id;
     };

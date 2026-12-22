@@ -1,9 +1,9 @@
+import { supabase } from '../../lib/supabase';
 import { reportError } from '../../lib/observability';
 import type { Resultaat } from '../../shared/api';
 import { t } from '../../shared/i18n';
 
 import { uuidSchema } from './schemas';
-import { archiveerDb } from './archiveren.tijdelijk';
 
 /**
  * Een organisatie archiveren, en het aandeel dat daarna los is — QS8-880.
@@ -32,7 +32,7 @@ export async function archiveerOrganisatie(organisatieId: string): Promise<Resul
   const terugval = t('organisatie.archiveren_mislukt');
   if (!uuidSchema.safeParse(organisatieId).success) return { ok: false, melding: terugval };
 
-  const { data, error } = await archiveerDb().rpc('archiveer_organisatie', {
+  const { data, error } = await supabase().rpc('archiveer_organisatie', {
     p_organization_id: organisatieId,
     p_bevestigd: true,
   });
@@ -57,7 +57,7 @@ export async function archiveerOrganisatie(organisatieId: string): Promise<Resul
  */
 export async function isLosAandeel(goalId: string): Promise<boolean> {
   if (!uuidSchema.safeParse(goalId).success) return false;
-  const { data, error } = await archiveerDb().rpc('mijn_aandeel_is_los', { p_goal_id: goalId });
+  const { data, error } = await supabase().rpc('mijn_aandeel_is_los', { p_goal_id: goalId });
   if (error) {
     reportError(error, 'organisaties.los_aandeel');
     return false;
