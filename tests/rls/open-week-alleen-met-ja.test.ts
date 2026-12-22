@@ -210,6 +210,35 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'open-we
         expect(viaRegel.error?.code).toBe('42501');
       }, TEST_TIMEOUT);
 
+      it('het doel zelf verklapt het moment niet, ook niet van een gemiste week', async () => {
+        const stempels = async () => {
+          const d = await anna.db.from('goals').select('updated_at').eq('id', doel).single();
+          const v = await anna.db.from('goal_dashboard').select('updated_at').eq('id', doel).single();
+          if (d.error || v.error) throw new Error(JSON.stringify([d.error, v.error]));
+          return [d.data.updated_at, v.data.updated_at];
+        };
+        const voor = await stempels();
+        const w = await bram.db
+          .from('weekly_goals')
+          .insert({ goal_id: doel, title: 'Nog een week', cycle_start_date: '2026-10-05' })
+          .select('id')
+          .single();
+        if (w.error) throw new Error(w.error.message);
+        const c = await bram.db
+          .from('completions')
+          .insert({ weekly_goal_id: w.data.id, user_id: bram.id, achieved_level: 'floor', note: 'ook klaar', cycle_start_date: '2026-10-05' });
+        expect(c.error).toBeNull();
+        expect(await stempels()).toEqual(voor);
+
+        for (const s of ['missed', 'excused']) psql(`update weekly_goals set status = '${s}' where id = '${w.data.id}'`);
+        expect(await stempels()).toEqual(voor);
+
+        // De stempel leeft nog: een wijziging van het doel zelf telt wel.
+        const naam = await bram.db.from('goals').update({ title: 'Weekproef twee' }).eq('id', doel);
+        expect(naam.error).toBeNull();
+        expect(await stempels()).not.toEqual(voor);
+      }, TEST_TIMEOUT);
+
       it('de wachtrij geeft de beoordelaar de week en niet het moment, en hij kan nog goedkeuren', async () => {
         const { data, error } = await los(anna).rpc('openstaande_beoordelingen', { p_limit: 50 });
         expect(error).toBeNull();

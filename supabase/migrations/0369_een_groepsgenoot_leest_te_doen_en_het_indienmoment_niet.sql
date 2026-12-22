@@ -10,6 +10,7 @@
 --   grant select (submitted_at) on public.completions to authenticated;
 --   grant select on public.completion_approval_rules to authenticated;
 --   `openstaande_beoordelingen()` terug op het lichaam van 0368 (QS8-954);
+--   drop trigger if exists goals_touch on public.goals; en opnieuw zonder `when`, zoals in 0002;
 --   drop function if exists public.mag_open_week_zien(uuid);
 --   drop function if exists public.mijn_voltooiingsmomenten(timestamptz);   -- pas als de webclient ook terug is
 --
@@ -122,6 +123,21 @@ grant execute on function public.mijn_voltooiingsmomenten(timestamptz) to authen
 
 comment on function public.mijn_voltooiingsmomenten(timestamptz) is
   'De indienmomenten van de aanroeper zelf, voor de statistiekpagina (QS8-969). Nooit die van een ander.';
+
+-- ⚠️ **Een derde plek: `goals.updated_at`.** `recalc_goal_max_points()` schrijft bij elke statuswijziging van een week in
+--    `goals`, en `goals_touch` stempelde dan mee. Een groepsgenoot las daar het indienmoment, en in een beschermde groep
+--    ook de rollover die een week op `missed` zet (gevonden door de security-review, 📏 nagemeten).
+-- ⚠️ Een lijst van wat wél telt en niet van wat niet telt: een nieuwe kolom die een trigger vult, stempelt dan niet mee.
+--    Geen ingetrokken grant, want de webclient van vóór deze migratie leest de kolom bij elk doel.
+drop trigger if exists goals_touch on public.goals;
+create trigger goals_touch before update on public.goals
+  for each row
+  when ((new.title, new.description, new.category, new.identity_statement, new.target_date,
+         new.available_hours_per_week, new.status, new.ritme)
+        is distinct from
+        (old.title, old.description, old.category, old.identity_statement, old.target_date,
+         old.available_hours_per_week, old.status, old.ritme))
+  execute function public.touch_updated_at();
 
 -- ---------------------------------------------------------------------------
 -- 3. De wachtrij sorteert op week

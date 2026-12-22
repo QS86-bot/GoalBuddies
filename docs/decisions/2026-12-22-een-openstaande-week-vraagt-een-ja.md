@@ -16,6 +16,13 @@ tabel zelf gaf het al weg.
 - `completions.submitted_at` en `completion_approval_rules.created_at` gaven allebei het moment van indienen,
   op de microseconde gelijk.
 
+De security-review vond er twee plekken bij, en die zijn nagemeten of in de definitie nagelezen:
+
+- **`goals.updated_at`**, ook in `goal_dashboard`. `recalc_goal_max_points()` schrijft bij elke statuswijziging van
+  een week in `goals`, en `goals_touch` stempelde mee. Dat gaf het indienmoment, en in een beschermde groep ook het
+  moment waarop de rollover een week op `missed` zette.
+- **De bestandsnaam van een bewijsfoto** begon met de klok, en de beoordelaar krijgt dat pad.
+
 📏 Lokaal gemeten met een JWT per testgebruiker op het schema van 0366. Op productie alleen gelezen: de policy,
 de helpers en de grants zijn gelijk, en er stonden nul koppelingen met een ander actief lid. Er is daar dus
 niets gelekt, wel een open deur.
@@ -39,6 +46,10 @@ Het ja is het ja van QS8-925: per groep, standaard uit, in te trekken in Instell
   momenten lees je via `mijn_voltooiingsmomenten()`; die heeft geen parameter voor een persoon.
 - **`openstaande_beoordelingen()`** geeft in `submitted_at` nu de week. De kolomnaam bleef, want de cursor van de
   client hangt eraan en een nieuwe naam breekt de oude webclient.
+- **`goals_touch` stempelt alleen nog als het doel zelf wijzigt** (titel, streefdatum, status en zo). Een grant
+  intrekken zou ook werken, maar de webclient van vóór 0369 leest de kolom bij elk doel en zou dan geen doelen
+  meer tonen.
+- **De bestandsnaam is alleen toeval.** Paden van vóór deze wijziging houden hun tijd.
 - `groep_deze_week()` (QS8-927, QS8-958) is `security definer` met haar eigen poort en is niet aangeraakt.
 
 ## Wat er voor de gebruiker verandert
@@ -49,8 +60,15 @@ dus anders uit. Akkoord van Quinten, dezelfde dag.
 ## Wat er te zien blijft
 
 - **Het tijdstip van het chatbericht** (besluit 4). Dat zegt wanneer iemand indiende, van iedereen in de groep.
-- **Vermoeden achteraf.** Een open groep ziet `missed`. Verschijnt een week pas dan, dan zei het lid geen ja. Dat
-  volgt uit besluit 1; de vraagkaart van QS8-925 waarschuwt er al voor.
+- **De ontbrekende rij.** Een open groep ziet elke status behalve `todo`. Ziet ze voor deze week niets, dan is de week
+  open zonder ja, of er is niets gepland. Verschijnt later `missed`, dan was het het eerste. Zo valt te vermoeden wie
+  geen ja gaf, ook tijdens de week. Dat volgt uit besluit 1; de vraagkaart van QS8-925 waarschuwt ervoor.
+- **De uploadtijd van een bewijsfoto** (`storage.objects.created_at`), voor de beoordelaar en zolang de week op een
+  oordeel wacht. Storage beheert die tabel, dus een kolomgrant kan niet. Voorgelegd aan Quinten.
+- **De held `stilte`** in een open groep (`groep_helden()`, rij 37): "drie dagen niets gedaan", zonder ja. Bestond al
+  onder A41. Voorgelegd aan Quinten.
+- **Een oude `goals.updated_at`.** De migratie herschrijft geen gegevens; een stempel van vóór 0369 blijft staan tot
+  het doel wijzigt.
 - **Het moment van een live bericht.** Wie op dat moment meekijkt, ziet een week binnenkomen.
 
 ## Aannames
@@ -74,4 +92,5 @@ Elke grens is lokaal met de hand gebroken, en van elke is gekeken wélke test ro
 | de grant op `submitted_at` | 1 |
 | de grant op `created_at` | 1 |
 | `auth.uid()` uit `mijn_voltooiingsmomenten()` | 1 |
+| `goals_touch` zonder voorwaarde | 1, "het doel zelf verklapt het moment niet" |
 | de eigen `todo`-tak | 5, waaronder "met een ja in die open groep ziet ze hem wel" |

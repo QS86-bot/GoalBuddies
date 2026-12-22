@@ -1,7 +1,6 @@
 import { reportError } from '../../lib/observability';
 import { supabase } from '../../lib/supabase';
 import { t } from '../../shared/i18n';
-import { now } from '../../shared/time';
 
 import type { Resultaat } from '../goals';
 
@@ -80,10 +79,13 @@ const EXTENSIE: Readonly<Record<string, string>> = {
  *    gebruiker aanlevert. Een `.PNG` of een `.tar.gz` haalt de CHECK van 0229
  *    dus nooit, en het pad is per constructie in kleine letters — waar 0225 voor
  *    de chat nog een reparatie voor nodig had.
+ *
+ * ⚠️ **Geen tijd in de naam** (QS8-969): de beoordelaar krijgt dit pad, en las er het indienmoment uit.
  */
 export function bewijsfotoPad(weeklyGoalId: string, ownerId: string, mime: string): string {
   const ext = EXTENSIE[mime] ?? 'jpg';
-  const uniek = `${now().getTime().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  const deel = () => Math.random().toString(36).slice(2, 10).padEnd(8, '0');
+  const uniek = `${deel()}-${deel()}`;
   return `${weeklyGoalId}/${ownerId}/${uniek}.${ext}`;
 }
 
