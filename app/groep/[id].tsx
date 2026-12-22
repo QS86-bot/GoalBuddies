@@ -1165,6 +1165,34 @@ interface Stand {
 }
 
 /**
+ * Wat er per lid over nu te zeggen is: iets gedaan (QS8-927) en een adempauze of weekpas (QS8-958). Werpt niet.
+ *
+ * ⚠️ `periode` is die van het overzicht: de database accepteert alleen de lopende groepsweek.
+ * ⚠️ Weten we niet wie er pauzeert, dan zeggen we van niemand "nog niet": dat kan iemand met een adempauze zijn.
+ */
+async function laadWeekrijen(
+  groupId: string,
+  periode: ReturnType<typeof huidigeGroepsperiode>,
+): Promise<Pick<Stand, 'dezeWeek' | 'pauzes'>> {
+  const [dezeWeek, pauzes] = await Promise.all([fetchDezeWeek(groupId, periode), fetchPauzes(groupId)]);
+  return pauzes === null ? { dezeWeek: null, pauzes: new Map() } : { dezeWeek, pauzes };
+}
+
+/** De stand van wie geen lid is, of van een groep die er niet meer is. */
+const GEEN_GROEP: Stand = {
+  groep: null,
+  overzicht: { rijen: [], totaal: 0, meer: false },
+  beheerder: false,
+  ketting: { staat: 'geen-lid' },
+  dezeWeek: new Map(),
+  pauzes: new Map(),
+  teller: { staat: 'geen-lid' },
+  klassement: { staat: 'ok', pagina: { rijen: [], totaal: 0, meer: false } },
+  helden: { staat: 'ok', pagina: { rijen: [], totaal: 0, meer: false } },
+  uitnodigingWeg: false,
+};
+
+/**
  * De groep, zijn overzicht en je eigen rol.
  *
  * ⚠️ De groepsperiode wordt hier bepaald met `huidigeGroepsperiode()` uit
@@ -1178,20 +1206,7 @@ interface Stand {
 async function laadGroep(groupId: string, userId: string): Promise<Stand> {
   const groep = await fetchGroep(groupId);
 
-  if (groep === null) {
-    return {
-      groep: null,
-      overzicht: { rijen: [], totaal: 0, meer: false },
-      beheerder: false,
-      ketting: { staat: 'geen-lid' },
-      dezeWeek: new Map(),
-      pauzes: new Map(),
-      teller: { staat: 'geen-lid' },
-      klassement: { staat: 'ok', pagina: { rijen: [], totaal: 0, meer: false } },
-      helden: { staat: 'ok', pagina: { rijen: [], totaal: 0, meer: false } },
-      uitnodigingWeg: false,
-    };
-  }
+  if (groep === null) return GEEN_GROEP;
 
   // ⚠️ Dezelfde periode voor het overzicht én voor De Ketting. Zou elk zijn
   //    eigen `huidigeGroepsperiode()` aanroepen, dan kan er een cyclusgrens
@@ -1202,7 +1217,7 @@ async function laadGroep(groupId: string, userId: string): Promise<Stand> {
   //    kaal in deze `Promise.all`, dan zette één hik in `ketting_stand()` het
   //    hele groepsoverzicht in de foutstand — ledenlijst, chat en al. Bevinding
   //    van de security- en de gebruikersreview, allebei.
-  const [overzicht, lidmaatschap, ketting, teller, klassement, helden, uitnodigingWeg, dezeWeek, pauzes] = await Promise.all([
+  const [overzicht, lidmaatschap, ketting, teller, klassement, helden, uitnodigingWeg, weekrijen] = await Promise.all([
     fetchGroepsoverzicht(groupId, periode),
     fetchMijnLidmaatschap(groupId, userId),
     fetchKettingStand(groupId, periode)
@@ -1228,9 +1243,7 @@ async function laadGroep(groupId: string, userId: string): Promise<Stand> {
     // ⚠️ QS8-784: één opzoeking op de primaire sleutel, voor elk lid; een niet-beheerder heeft er nooit een rij.
     //    Werpt niet: een mislukte lezing is `false`, en dan staat de kaart er (zie `fetchUitnodigingWeg`).
     fetchUitnodigingWeg(groupId, userId),
-    // ⚠️ Dezelfde `periode`: de database accepteert alleen de lopende groepsweek. Werpt niet; `null` is een storing.
-    fetchDezeWeek(groupId, periode),
-    fetchPauzes(groupId),
+    laadWeekrijen(groupId, periode),
   ]);
 
   return {
@@ -1238,9 +1251,7 @@ async function laadGroep(groupId: string, userId: string): Promise<Stand> {
     overzicht,
     beheerder: lidmaatschap?.role === 'admin',
     ketting,
-    // ⚠️ Weten we niet wie er pauzeert, dan zeggen we van niemand "nog niet": dat kan iemand met een adempauze zijn.
-    dezeWeek: pauzes === null ? null : dezeWeek,
-    pauzes: pauzes ?? new Map(),
+    ...weekrijen,
     teller,
     klassement,
     helden,
