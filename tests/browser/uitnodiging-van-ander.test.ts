@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { CHROMIUM_VLAGGEN } from './lettertype';
-import { ANDER, bootsSupabaseNa, IK, isToetreding, laadPlaywright, nepsessie, startServer, zoekExport, type Browser, type Pagina } from './nep-app';
+import { ANDER, bootsSupabaseNa, IK, isToetreding, laadPlaywright, nepsessie, startServer, wisselStil, zoekExport, type Browser, type Pagina } from './nep-app';
 
 /**
  * De link die A opende, maakt B geen lid — QS8-964.
@@ -73,6 +73,26 @@ describe.skipIf(pw === null)('een bewaarde uitnodiging en een ander account', ()
       await app.getByRole('button', { name: 'Deelnemen aan deze groep', exact: true }).click();
       await app.waitForTimeout(1_000);
       expect(toetredingen).toEqual([ANDER]);
+    } finally {
+      await context.close();
+    }
+  });
+
+  it('wisselt het account terwijl het scherm openstaat, dan blijft het de link van A', { timeout: 60_000 }, async () => {
+    const context = await browser.newContext({ locale: 'nl-NL', viewport: { width: 1280, height: 900 } });
+    const toetredingen: string[] = [];
+    try {
+      await bootsSupabaseNa(context, basis, (url, wie) => {
+        if (isToetreding(url)) toetredingen.push(wie);
+        return null;
+      });
+      const p = await context.newPage();
+      await p.goto(`${basis}/uitnodiging/${CODE}`, { waitUntil: 'load' });
+      await zie(p, 'NAAM-A');
+      await wisselStil(p);
+      await zie(p, 'NAAM-B');
+      await zie(p, VAN_ANDER);
+      expect(toetredingen).toEqual([]);
     } finally {
       await context.close();
     }

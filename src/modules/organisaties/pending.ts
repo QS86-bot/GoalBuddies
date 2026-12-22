@@ -11,8 +11,8 @@ import { isCodeVorm, normaliseerCode } from "../buddies";
  * worden (`word_organisatielid()` eist `auth.uid()`). De code wordt onthouden tot
  * na de onboarding; dan opent `/organisatie/deelnemen` met de code ingevuld.
  *
- * ⚠️ **Lid worden blijft een druk op de knop.** Dit bestand kent bewust geen
- *    "automatisch"-vlag zoals `buddies/pending.ts`: een organisatie is geen groep
+ * ⚠️ **Lid worden blijft een druk op de knop.** Net als bij
+ *    `buddies/pending.ts` gaat hier niets vanzelf: een organisatie is geen groep
  *    die je zelf gekozen hebt, en niets in deze opslag mag iemand stilzwijgend
  *    lid maken (domeinregel 5 in zijn geest, en het besluit van 20-11).
  *

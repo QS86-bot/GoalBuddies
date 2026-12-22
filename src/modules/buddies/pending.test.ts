@@ -20,10 +20,15 @@ import {
  */
 
 const OPSLAG = new Map<string, string>();
+let traag = 0;
 
 vi.mock('@react-native-async-storage/async-storage', () => ({
   default: {
-    getItem: (sleutel: string) => Promise.resolve(OPSLAG.get(sleutel) ?? null),
+    getItem: async (sleutel: string) => {
+      const waarde = OPSLAG.get(sleutel) ?? null;
+      if (traag > 0) await new Promise((klaar) => setTimeout(klaar, traag));
+      return waarde;
+    },
     setItem: (sleutel: string, waarde: string) => {
       OPSLAG.set(sleutel, waarde);
       return Promise.resolve();
@@ -63,6 +68,22 @@ describe('een bewaarde uitnodiging', () => {
   it('uitgelogd dezelfde link openen wist de eigenaar niet', async () => {
     await bewaarOpenstaandeUitnodiging(CODE, ACC_A);
     await bewaarOpenstaandeUitnodiging(CODE, null);
+    expect(await openstaandeUitnodiging()).toEqual({ code: CODE, wie: ACC_A });
+  });
+
+  it('dezelfde link gaat bij een wissel niet over op B, en zegt van wie hij is', async () => {
+    expect(await bewaarOpenstaandeUitnodiging(CODE, ACC_A)).toBe(ACC_A);
+    expect(await bewaarOpenstaandeUitnodiging(CODE, null)).toBe(ACC_A);
+    expect(await bewaarOpenstaandeUitnodiging(CODE, ACC_B)).toBe(ACC_A);
+    expect(await openstaandeUitnodiging()).toEqual({ code: CODE, wie: ACC_A });
+  });
+
+  it('twee keer bewaren tegelijk verliest het account niet', async () => {
+    // De eerste leesactie is traag: zonder beurtregeling schrijft "van niemand" als laatste.
+    traag = 20;
+    const eerst = bewaarOpenstaandeUitnodiging(CODE, null);
+    traag = 0;
+    await Promise.all([eerst, bewaarOpenstaandeUitnodiging(CODE, ACC_A)]);
     expect(await openstaandeUitnodiging()).toEqual({ code: CODE, wie: ACC_A });
   });
 

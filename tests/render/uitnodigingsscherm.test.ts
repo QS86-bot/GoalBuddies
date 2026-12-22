@@ -28,6 +28,7 @@ const mocks = vi.hoisted(() => ({
     onboarded_at: string | null;
   } | null,
   uitnodiging: undefined as unknown,
+  uitnodigingFout: false,
   lidmaatschap: null as { status: string; user_id: string } | null,
   lidmaatschapFout: false,
   neemDeel: undefined as unknown as Mock<(...a: unknown[]) => unknown>,
@@ -67,10 +68,13 @@ vi.mock('@/modules/buddies', async () => {
       mocks.slotAanroepen += 1;
       return toetreden.maakToetredenSlot(...a);
     },
-    bewaarOpenstaandeUitnodiging: async (...a: unknown[]) => void mocks.bewaar(...a),
+    bewaarOpenstaandeUitnodiging: async (...a: unknown[]) => mocks.bewaar(...a),
     bewaarToegetredenGroep: async () => {},
     vergeetOpenstaandeUitnodiging: async (...a: unknown[]) => mocks.vergeet(...a),
-    fetchUitnodiging: async () => mocks.uitnodiging,
+    fetchUitnodiging: async () => {
+      if (mocks.uitnodigingFout) throw new Error('netwerk');
+      return mocks.uitnodiging;
+    },
     fetchMijnLidmaatschap: async () => {
       if (mocks.lidmaatschapFout) throw new Error('netwerk');
       return mocks.lidmaatschap;
@@ -110,11 +114,12 @@ beforeEach(() => {
   mocks.sessieLaadt = false;
   mocks.profiel = { display_name: 'Jan', onboarded_at: '2026-01-01' };
   mocks.uitnodiging = GROEP;
+  mocks.uitnodigingFout = false;
   mocks.lidmaatschap = null;
   mocks.lidmaatschapFout = false;
   mocks.neemDeel = vi.fn().mockResolvedValue({ ok: true, waarde: 'g-1' });
   mocks.vergeet = vi.fn().mockResolvedValue(undefined);
-  mocks.bewaar = vi.fn();
+  mocks.bewaar = vi.fn((_code: unknown, wie: unknown) => wie);
   mocks.slotAanroepen = 0;
   routeParams.code = 'ABC123456789';
   delete routeParams.van;
@@ -313,6 +318,34 @@ describe('de uitnodigingspagina — van wie is de link (QS8-964)', () => {
     expect((await open()).tekst()).toContain(t('uitnodiging.van_ander'));
     expect(mocks.bewaar).not.toHaveBeenCalled();
     expect(mocks.neemDeel).not.toHaveBeenCalled();
+  });
+
+  it('noemt de opslag een ander account, dan zegt het scherm dat ook zonder `van`', async () => {
+    mocks.sessie = JAN;
+    mocks.bewaar = vi.fn(() => 'u-ander');
+    expect((await open()).tekst()).toContain(t('uitnodiging.van_ander'));
+  });
+
+  it('een vergeten link van een ander wordt ook na uitloggen niet opnieuw bewaard', async () => {
+    mocks.sessie = JAN;
+    routeParams.van = 'ander';
+    const s = await open();
+    mocks.sessie = null;
+    await s.herrender();
+    expect(mocks.bewaar).not.toHaveBeenCalled();
+  });
+
+  it('een code die niet meer werkt wordt vergeten, een netwerkfout niet', async () => {
+    mocks.sessie = JAN;
+    mocks.uitnodiging = null;
+    await open();
+    expect(mocks.vergeet).toHaveBeenCalled();
+    ruimAllesOp();
+
+    mocks.vergeet.mockClear();
+    mocks.uitnodigingFout = true;
+    await open();
+    expect(mocks.vergeet).not.toHaveBeenCalled();
   });
 
   it('een eigen link zegt niets over een ander account', async () => {

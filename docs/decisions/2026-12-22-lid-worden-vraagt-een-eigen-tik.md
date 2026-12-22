@@ -28,6 +28,10 @@ kijkt. Alleen een user-id vergelijken dicht dat geval niet.
 - **"Niet nu" is nieuw** en vergeet de link. Zonder die knop zou de app iemand die niet mee wil doen bij elke start
   opnieuw naar het scherm sturen. Voor een open groep was dat al zo.
 
+- **Dezelfde link houdt zijn eerste account.** Wisselt A naar B met het scherm open, dan leest B dat een ander account
+  hem opende. Opent B dezelfde link zelf, dan staat dat er ook; dat verschil kan de app niet zien.
+- **Een code die niet meer werkt wordt vergeten.** Eerst kwam dat scherm bij elke start terug.
+
 ## De prijs
 
 Wie nieuw is en via een link komt, tikt na het aanmaken van zijn account één keer extra op Deelnemen. Het scherm zei
@@ -45,6 +49,7 @@ Wie nieuw is en via een link komt, tikt na het aanmaken van zijn account één k
 ## Toetsing
 
 - `tests/browser/uitnodiging-van-ander.test.ts`: A opent, B start de app; en hetzelfde met een link die zonder sessie
-  geopend is. Rood op de webexport van vóór de fix.
+  geopend is. Rood op de webexport van vóór de fix. Ook: de wissel met het scherm open.
+- `tests/beloftes/lid-worden-vraagt-een-tik.test.ts`: wie `neemDeel` kan aanroepen.
 - `src/schermen/onboarding/instap-naad.test.ts`, `tests/render/uitnodigingsscherm.test.ts` en
   `src/modules/buddies/pending.test.ts`: de wacht, het scherm en de opslag.

@@ -72,12 +72,16 @@ export default function UitnodigingScherm() {
   //    aanmelden, dan overleeft de uitnodiging de bevestigingsmail en de
   //    onboarding — ook als het ophalen mislukt.
   // ⚠️ QS8-964: pas als vaststaat wie er kijkt, want de link wordt op zijn naam bewaard.
-  //    De link van een ander account (`van=ander`) komt niet op naam van wie nu kijkt.
+  //    Van een ander is hij als de wacht dat zei (`van=ander`; dan is hij al vergeten en
+  //    blijft hij dat) of als de opslag een ander account noemt (gewisseld met dit scherm open).
   const userId = session?.user.id ?? null;
-  const vanAnder = van === 'ander' && userId !== null;
+  const [eigenaar, setEigenaar] = useState<string | null>(null);
   useEffect(() => {
-    if (code && !sessieLaadt && !vanAnder) void bewaarOpenstaandeUitnodiging(code, userId);
-  }, [code, sessieLaadt, vanAnder, userId]);
+    if (!code || sessieLaadt || van === 'ander') return;
+    void bewaarOpenstaandeUitnodiging(code, userId).then(setEigenaar);
+  }, [code, sessieLaadt, van, userId]);
+  const vanAnder =
+    userId !== null && (van === 'ander' || (eigenaar !== null && eigenaar !== userId));
 
   const {
     data: uitnodiging,
@@ -112,11 +116,13 @@ export default function UitnodigingScherm() {
   const actie = actieVoor(stand, binnen);
   const alLidGroep = stand.soort === 'al-lid' ? stand.groupId : null;
 
-  // Wie al lid is heeft de bewaarde code niet meer nodig; blijft hij staan, dan
-  // stuurt de app hem bij de volgende start weer hierheen.
+  // Wie al lid is, of een code heeft die niet meer werkt, heeft de bewaarde code niet meer
+  // nodig; blijft hij staan, dan stuurt de app hem bij de volgende start weer hierheen.
+  // ⚠️ Na het bewaar-effect hierboven, en op dezelfde afhankelijkheden: vergeten komt als laatste.
+  const uitgewerkt = alLidGroep !== null || stand.soort === 'ongeldig';
   useEffect(() => {
-    if (alLidGroep !== null) void vergeetOpenstaandeUitnodiging();
-  }, [alLidGroep]);
+    if (uitgewerkt && !sessieLaadt) void vergeetOpenstaandeUitnodiging();
+  }, [uitgewerkt, sessieLaadt, userId]);
 
   // ⚠️ QS8-712. Of het scherm er nog is en of het profiel inmiddels binnen is, wordt
   //    bij de afhandeling gevraagd en niet bij het starten van de toetreding: een

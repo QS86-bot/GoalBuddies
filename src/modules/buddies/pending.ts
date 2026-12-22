@@ -47,29 +47,47 @@ export interface OpenstaandeUitnodiging {
 }
 
 /**
+ * Bewaren en vergeten gaan achter elkaar. Bewaren leest eerst en schrijft dan; liepen er twee
+ * door elkaar, dan schreef de traagste "van niemand" over het account heen dat net inlogde.
+ */
+let beurt: Promise<void> = Promise.resolve();
+function opBeurt(doe: () => Promise<void>): Promise<void> {
+  beurt = beurt.then(doe);
+  return beurt;
+}
+
+/**
  * Onthoud de code, en bij welk account hij hoort — QS8-964.
  *
- * ⚠️ **Uitgelogd dezelfde link openen wist de eigenaar niet.** Het scherm bewaart bij
- *    elke wissel van sessie. Logt A uit terwijl het openstaat, dan werd de link anders
- *    weer van niemand, en kreeg B hem daarna te zien alsof hij van B was.
+ * ⚠️ **Dezelfde link houdt zijn eerste account.** Het scherm bewaart bij elke wissel van
+ *    sessie. Wisselt A naar B terwijl het openstaat, dan kwam de link van A anders op naam
+ *    van B. Opent B hem zelf, dan is dat hiervan niet te onderscheiden; B leest dan ook dat
+ *    een ander account hem opende.
+ *
+ * @returns van wie de link nu is.
  */
 export async function bewaarOpenstaandeUitnodiging(
   code: string,
   wie: string | null,
-): Promise<void> {
+): Promise<string | null> {
   const schoon = normaliseerCode(code);
-  if (!isCodeVorm(schoon)) return;
+  if (!isCodeVorm(schoon)) return wie;
 
-  try {
-    if (wie === null && (await openstaandeUitnodiging())?.code === schoon) return;
+  let eigenaar = wie;
+  await opBeurt(async () => {
+    try {
+      const bewaard = await openstaandeUitnodiging();
+      if (bewaard?.code === schoon) eigenaar = bewaard.wie ?? wie;
 
-    const inhoud: Bewaard = { code: schoon, wie };
-    await AsyncStorage.setItem(SLEUTEL, JSON.stringify(inhoud));
-  } catch (fout) {
-    // Niet gooien: de uitnodiging kwijtraken is vervelend, maar het mag het
-    // aanmelden zelf niet blokkeren.
-    reportError(fout, 'invite.remember');
-  }
+      const inhoud: Bewaard = { code: schoon, wie: eigenaar };
+      await AsyncStorage.setItem(SLEUTEL, JSON.stringify(inhoud));
+    } catch (fout) {
+      // Niet gooien: de uitnodiging kwijtraken is vervelend, maar het mag het
+      // aanmelden zelf niet blokkeren.
+      reportError(fout, 'invite.remember');
+    }
+  });
+  return eigenaar;
 }
 
 /** De uitnodiging die nog wacht, of `null`. */
@@ -91,13 +109,15 @@ export async function openstaandeUitnodiging(): Promise<OpenstaandeUitnodiging |
   }
 }
 
-/** Vergeet de code: na toetreden, na "Niet nu", en als hij van een ander account was. */
+/** Vergeet de code: na toetreden, na "Niet nu", als hij niet meer werkt, en als hij van een ander account was. */
 export async function vergeetOpenstaandeUitnodiging(): Promise<void> {
-  try {
-    await AsyncStorage.removeItem(SLEUTEL);
-  } catch (fout) {
-    reportError(fout, 'invite.forget');
-  }
+  await opBeurt(async () => {
+    try {
+      await AsyncStorage.removeItem(SLEUTEL);
+    } catch (fout) {
+      reportError(fout, 'invite.forget');
+    }
+  });
 }
 
 /**
