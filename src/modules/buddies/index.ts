@@ -145,6 +145,7 @@ export {
 
 export {
   fetchGroepstoestemmingen,
+  legStandaardVast,
   zetGroepstoestemming,
   TOESTEMMING_TEKSTVERSIE,
   type Toestemmingsantwoord,

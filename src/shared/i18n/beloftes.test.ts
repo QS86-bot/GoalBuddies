@@ -160,6 +160,9 @@ const TOEGESTAAN: Readonly<Record<string, string>> = {
     'de zin leunt op `weekly_goals_select` (status <> all(missed, carried, cancelled, excused), ' +
     '0321) en op het persoonlijke totaal (`points_ledger` eigenaar-only, A42); het klassement ' +
     '(A57) staat er als wél zichtbaar bij.',
+  'koppel.uitleg_beschermd_ruim':
+    'QS8-925. Alleen in een beschermde groep met de ruimere standaard, op het nieuw-groepscherm. "Niemand ziet" gaat ' +
+    'over níét koppelen; wat koppelen deelt, staat er daarna bij, en "niet een gemiste week" staat er bewust niet in.',
   'koppel.uitleg_open':
     'De belofte gaat hier over níét koppelen, en die geldt in beide standen. De zin zegt ' +
     'daarna expliciet dat koppelen je weken wél deelt.',
@@ -335,6 +338,9 @@ describe('wat Beschermd belooft en wat het niet belooft (QS8-798, A57)', () => {
   const GEEN_ZICHTBAARHEIDSTEKST = new Set(['uitnodiging.uitleg_missen_beschermd']);
   const BESCHERMD = [
     'zichtbaarheid.beschermd_uitleg',
+    // QS8-925: de varianten voor een groep met de ruimere standaard vallen onder dezelfde eisen.
+    'zichtbaarheid.beschermd_uitleg_ruim',
+    'koppel.uitleg_beschermd_ruim',
     ...Object.keys(nl).filter((k) => k.endsWith('uitleg_beschermd') && !GEEN_ZICHTBAARHEIDSTEKST.has(k)),
   ] as (keyof typeof nl & keyof typeof en)[];
 
@@ -435,7 +441,9 @@ describe('een gemiste week in een beschermde groep: de week niet, de reeks wel (
   // de anderen het wél zien en blijft erbuiten.
   const missenZinnen = (catalogus: Record<string, string>, begin: RegExp) =>
     Object.entries(catalogus).filter(
-      ([sleutel, zin]) => begin.test(zin) && !sleutel.endsWith('_open') && /punt|point/i.test(zin),
+      // `_ruim` blijft er net als `_open` buiten: daar ziet de groep het wél (QS8-925), en dat staat hieronder apart.
+      ([sleutel, zin]) =>
+        begin.test(zin) && !sleutel.endsWith('_open') && !sleutel.endsWith('_ruim') && /punt|point/i.test(zin),
     );
   const NL = missenZinnen(nl, /^Een week missen/);
   const EN = missenZinnen(en, /^Missing a week/);
@@ -448,6 +456,13 @@ describe('een gemiste week in een beschermde groep: de week niet, de reeks wel (
         'uitnodiging.uitleg_missen_beschermd',
       ]);
     }
+  });
+
+  it('zegt in een groep met de ruimere standaard juist dat de groep het ziet (QS8-925)', () => {
+    expect(nl['toestemming.standaard_missen_ruim']).toMatch(/gaan wel zien/i);
+    expect(nl['toestemming.standaard_missen_ruim']).not.toMatch(/ziet de week niet|niemand/i);
+    expect(en['toestemming.standaard_missen_ruim']).toMatch(/will see whether/i);
+    expect(en['toestemming.standaard_missen_ruim']).not.toMatch(/does not see|nobody|no one/i);
   });
 
   it('belooft nergens dat niemand een gemiste week opmerkt', () => {

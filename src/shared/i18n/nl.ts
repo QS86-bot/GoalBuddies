@@ -4055,7 +4055,7 @@ export const nl = {
   'toestemming.niet': 'Je notities, je foto’s en je persoonlijke puntentotaal blijven van jou. Ook wie later lid wordt, ziet dit.',
   'toestemming.vraag_uitleg': 'Zeg je nee, dan verandert er niets aan wat de groep nu ziet. Je antwoord wordt niet aan de groep gemeld. Intrekken kan altijd in Instellingen, bij Privacy en groepen.',
   'toestemming.standaard_uitleg': 'Dit hoort bij deze groep, bovenop de keuze hierboven. Wil je het niet, zet het dan uit in Instellingen, bij Privacy en groepen.',
-  'toestemming.standaard_missen': 'Een week missen kost een punt en verder niets. Je groepsgenoten gaan wel zien of je deze week al iets gedaan hebt en hoe je reeks staat.',
+  'toestemming.standaard_missen_ruim': 'Een week missen kost een punt en verder niets. Je groepsgenoten gaan wel zien of je deze week al iets gedaan hebt en hoe je reeks staat.',
   'toestemming.ja': 'Ja, dat mag',
   'toestemming.nee': 'Nee, houd het zo',
   'toestemming.instelling_titel': 'Wat je groepen van je zien',
@@ -4070,8 +4070,8 @@ export const nl = {
   'toestemming.opslaan_mislukt': 'Je antwoord is niet opgeslagen. Probeer het opnieuw.',
   'toestemming.te_vaak': 'Je hebt dit vandaag te vaak omgezet. Morgen kan het weer.',
   'toestemming.niet_hier': 'In deze groep kan dat niet.',
-  'zichtbaarheid.beschermd_uitleg_ruim': 'Beschermd: de app stuurt de groep geen bericht over een gemiste week en toont geen lijst van gemiste weken. De groep ziet de titel en voortgang van wat je koppelt, en wel of je deze week al iets gedaan hebt en of je reeks terugvalt. Heeft de groep een klassement, dan ziet iedereen de punten die je in deze groep verdiende, nooit je persoonlijke totaal.',
-  'koppel.uitleg_beschermd_ruim': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Koppelen deelt de titel, vloer en plafond, je mijlpaalvoortgang, je weken die lopen of goedgekeurd zijn en je reeks, ook als die terugvalt. Niet je notities en niet je persoonlijke puntentotaal. Je kunt het altijd weer ongedaan maken.',
+  'zichtbaarheid.beschermd_uitleg_ruim': 'De groep ziet de titel en voortgang van wat je koppelt, je lopende en goedgekeurde weken en je huidige reeks. Ze ziet ook of je deze week al iets gedaan hebt en of je reeks terugvalt; een reeks die op nul staat, ziet de groep wel. De app stuurt geen bericht over een gemiste week. Heeft de groep een klassement, dan ziet iedereen de punten die je in deze groep verdiende, nooit je persoonlijke totaal.',
+  'koppel.uitleg_beschermd_ruim': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Koppelen deelt de titel, vloer en plafond, je mijlpaalvoortgang, je lopende en goedgekeurde weken en je huidige reeks. Een reeks die op nul staat, ziet de groep wel. Heeft de groep een klassement, dan staan de punten die je in deze groep verdient daarin. Niet je notities en niet je persoonlijke puntentotaal. Je kunt het altijd weer ongedaan maken.',
 } as const;
 
 export type Sleutel = keyof typeof nl;

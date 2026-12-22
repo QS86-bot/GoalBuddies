@@ -22,7 +22,7 @@ import {
   vergeetOpenstaandeUitnodiging,
   zichtbaarheidLabels,
   uitnodigingKlassementTekst,
-  zetGroepstoestemming,
+  legStandaardVast,
   zichtbaarheidUitleg,
 } from '@/modules/buddies';
 import { ToestemmingUitleg } from '@/schermen/groep';
@@ -282,7 +282,7 @@ export default function UitnodigingScherm() {
                       {u.zichtbaarheid === 'open'
                         ? t('uitnodiging.uitleg_missen_open')
                         : u.ruim_standaard
-                          ? t('toestemming.standaard_missen')
+                          ? t('toestemming.standaard_missen_ruim')
                           : t('uitnodiging.uitleg_missen_beschermd')}
                     </Body>
                   </Sectie>
@@ -362,7 +362,7 @@ export default function UitnodigingScherm() {
 /** Aansluiten via de knop onder de uitleg, en daarna het ja vastleggen. Mislukt dat tweede, dan vraagt de groep het. */
 async function neemDeelMetStandaard(code: string): ReturnType<typeof neemDeel> {
   const uitkomst = await neemDeel(code);
-  if (uitkomst.ok) await zetGroepstoestemming(uitkomst.waarde, 'ja', 'standaard');
+  if (uitkomst.ok) await legStandaardVast(uitkomst.waarde);
   return uitkomst;
 }
 

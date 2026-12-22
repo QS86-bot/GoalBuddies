@@ -3413,7 +3413,7 @@ export const en: Record<Sleutel, string> = {
   'toestemming.niet': 'Your notes, your photos and your personal points total stay yours. Anyone who joins later sees this too.',
   'toestemming.vraag_uitleg': 'If you say no, nothing changes about what the group sees now. The group is not told what you answered. You can withdraw at any time in Settings, under Privacy and groups.',
   'toestemming.standaard_uitleg': 'This comes with this group, on top of the choice above. If you do not want it, turn it off in Settings, under Privacy and groups.',
-  'toestemming.standaard_missen': 'Missing a week costs a point and nothing else. Your group will see whether you have done something this week and where your streak stands.',
+  'toestemming.standaard_missen_ruim': 'Missing a week costs a point and nothing else. Your group will see whether you have done something this week and where your streak stands.',
   'toestemming.ja': 'Yes, they can',
   'toestemming.nee': 'No, keep it as it is',
   'toestemming.instelling_titel': 'What your groups see of you',
@@ -3428,6 +3428,6 @@ export const en: Record<Sleutel, string> = {
   'toestemming.opslaan_mislukt': 'Your answer was not saved. Try again.',
   'toestemming.te_vaak': 'You have switched this too often today. You can again tomorrow.',
   'toestemming.niet_hier': 'That is not possible in this group.',
-  'zichtbaarheid.beschermd_uitleg_ruim': 'Protected: the app sends the group no message about a missed week and shows no list of missed weeks. The group sees the title and progress of what you link, and does see whether you have done something this week and whether your streak drops. If the group has a leaderboard, everyone sees the points you earned in this group, never your personal total.',
-  'koppel.uitleg_beschermd_ruim': 'Until you link something, nobody here sees what you are working on. Linking shares the title, floor and ceiling, your milestone progress, your current and approved weeks and your streak, also when it drops. Not your notes and not your personal points total. You can always undo it.',
+  'zichtbaarheid.beschermd_uitleg_ruim': 'The group sees the title and progress of what you link, your current and approved weeks and your current streak. It also sees whether you have done something this week and whether your streak drops; the group does see a streak that stands at zero. The app sends no message about a missed week. If the group has a leaderboard, everyone sees the points you earned in this group, never your personal total.',
+  'koppel.uitleg_beschermd_ruim': 'Until you link something, nobody here sees what you are working on. Linking shares the title, floor and ceiling, your milestone progress, your current and approved weeks and your current streak. The group does see a streak that stands at zero. If the group has a leaderboard, the points you earn in this group are on it. Not your notes and not your personal total. You can always undo it.',
 };

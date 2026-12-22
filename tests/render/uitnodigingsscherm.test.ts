@@ -78,7 +78,7 @@ vi.mock('@/modules/buddies', async () => {
       return mocks.lidmaatschap;
     },
     neemDeel: (...a: unknown[]) => mocks.neemDeel(...a),
-    zetGroepstoestemming: (...a: unknown[]) => mocks.zet(...a),
+    legStandaardVast: (...a: unknown[]) => mocks.zet(...a),
   };
 });
 
@@ -118,7 +118,7 @@ beforeEach(() => {
   mocks.neemDeel = vi.fn().mockResolvedValue({ ok: true, waarde: 'g-1' });
   mocks.vergeet = vi.fn();
   mocks.slotAanroepen = 0;
-  mocks.zet = vi.fn().mockResolvedValue({ ok: true, waarde: true });
+  mocks.zet = vi.fn().mockResolvedValue(undefined);
   routeParams.code = 'ABC123456789';
 });
 
@@ -409,7 +409,7 @@ describe('de uitnodigingspagina — de ruimere standaard van een nieuwe groep', 
     expect(s.tekst()).toContain(t('zichtbaarheid.beschermd_uitleg_ruim'));
     await s.klik(t('uitnodiging.deelnemen'));
 
-    expect(mocks.zet).toHaveBeenCalledWith('g-1', 'ja', 'standaard');
+    expect(mocks.zet).toHaveBeenCalledWith('g-1');
   });
 
   it('in een bestaande groep: geen uitleg en geen ja', async () => {

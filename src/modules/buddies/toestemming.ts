@@ -45,7 +45,9 @@ const rpcDb = (): SupabaseClient => supabase() as unknown as SupabaseClient;
 
 /** Je eigen antwoord per groep; met `groupId` alleen die ene. Werpt bij een fout, zodat het scherm die toont. */
 export async function fetchGroepstoestemmingen(groupId?: string): Promise<readonly Groepstoestemming[]> {
-  const { data, error } = await rpcDb().rpc('mijn_groepstoestemmingen', { p_group_id: groupId ?? null });
+  const { data, error } = await rpcDb().rpc('mijn_groepstoestemmingen', {
+    ...(groupId === undefined ? {} : { p_group_id: groupId }),
+  });
   if (error) {
     reportError(error, 'groups.consent_read');
     throw new Error(t('toestemming.laden_mislukt'));
@@ -84,4 +86,14 @@ export async function zetGroepstoestemming(
   if (reden === 'rate_limited') return { ok: false, melding: t('toestemming.te_vaak') };
   if (reden === 'not_eligible') return { ok: false, melding: t('toestemming.niet_hier') };
   return { ok: false, melding: t('toestemming.opslaan_mislukt') };
+}
+
+/**
+ * Leg het ja van de nieuwe-groepstandaard vast, na aanmaken of aansluiten onder de uitleg.
+ *
+ * ⚠️ Met opzet zonder uitkomst: de gebruiker is al lid en op weg naar de groep. Mislukt het, dan is er geen ja, is de
+ *    fout gemeld (`reportError`) en vraagt de kaart op het groepsscherm het alsnog. Zwijgen is geen ja.
+ */
+export async function legStandaardVast(groupId: string): Promise<void> {
+  await zetGroepstoestemming(groupId, 'ja', 'standaard');
 }

@@ -5,7 +5,7 @@ import {
   huddledagen,
   koppelDoelAanGroep,
   maakGroep,
-  zetGroepstoestemming,
+  legStandaardVast,
   ZICHTBAARHEDEN,
   zichtbaarheidLabels,
   zichtbaarheidUitleg,
@@ -74,7 +74,7 @@ export default function NieuweGroep() {
 
     // ⚠️ QS8-925 (q1): een nieuwe groep heeft de ruimere standaard, en de uitleg staat boven de knop. Mislukt het
     //    vastleggen, dan is er geen ja en vraagt de groepskaart het later alsnog. Zwijgen is geen ja.
-    await zetGroepstoestemming(uitkomst.waarde.id, 'ja', 'standaard');
+    await legStandaardVast(uitkomst.waarde.id);
 
     // ⚠️ **Koppelen mag mislukken zonder dat de groep verdwijnt.** De groep
     //    bestaat op dit punt; hem als niet-aangemaakt behandelen omdat een
