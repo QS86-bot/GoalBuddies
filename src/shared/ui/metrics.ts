@@ -1,4 +1,4 @@
-import type { DezeWeek, KettingStand, WeekpasStand } from '../standen';
+import type { DezeWeek, KettingStand, Pauze, WeekpasStand } from '../standen';
 import { getal, t } from '../i18n';
 
 /**
@@ -237,6 +237,13 @@ export function dezeWeekLabel(stand: DezeWeek | null | undefined): string | null
   return null;
 }
 
+/** Het woord naast de naam bij een adempauze of een weekpas, of `null` — QS8-958. */
+export function pauzeLabel(pauze: Pauze | null | undefined): string | null {
+  if (pauze === 'adempauze') return t('lid.adempauze');
+  if (pauze === 'weekpas') return t('lid.weekpas');
+  return null;
+}
+
 /**
  * Wat een schermlezer van één ledenrij hoort — QS8-80, gesloten 25-08-2026.
  *
@@ -257,6 +264,9 @@ export function dezeWeekLabel(stand: DezeWeek | null | undefined): string | null
  *    Alleen van wie daar zelf ja op zei. Ontbreekt de waarde, dan is dit label
  *    letterlijk gelijk aan dat van vóór QS8-927.
  *
+ * ⚠️ **En sinds QS8-958 `pauze`** (besluit van 22-12-2026). Een lopende adempauze staat alleen en verdringt de rest; een
+ *    weekpas gaat over de vorige week en staat dus náást wat er deze week gebeurt.
+ *
  * ⚠️ Hij staat hier en niet in het component omdat een zin die een domeinregel
  *    draagt te toetsen moet zijn zonder renderer. Zie `metrics.test.ts`.
  */
@@ -270,7 +280,7 @@ export function ledenrijLabel(input: {
    *    wél is, en "de database zei niets" is geen mededeling over een persoon.
    */
   readonly closedThisPeriod: boolean | null;
-  readonly onBreather?: boolean;
+  readonly pauze?: Pauze | null;
   readonly bestStreak?: number | null;
   readonly dezeWeek?: DezeWeek | null;
 }): string {
@@ -282,8 +292,9 @@ export function ledenrijLabel(input: {
     delen.push(besteReeksLabel(input.bestStreak));
   }
 
-  if (input.onBreather === true) delen.push(t('lid.adempauze'));
-  else {
+  const pauze = pauzeLabel(input.pauze);
+  if (pauze !== null) delen.push(pauze);
+  if (input.pauze !== 'adempauze') {
     if (input.closedThisPeriod === true) delen.push(t('lid.afgerond'));
     const weekregel = dezeWeekLabel(input.dezeWeek);
     if (weekregel !== null) delen.push(weekregel);

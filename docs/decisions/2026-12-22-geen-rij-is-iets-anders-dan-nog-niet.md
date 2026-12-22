@@ -36,6 +36,8 @@ bij, zonder kleur, teller of sortering.
    loopt een adempauze op het doel. Het eerste was een echt lek: met de huddledag een dag verzet las een beheerder zes
    dagen van de afgesloten week terug. Daarom telt na het verzetten ook "iets gedaan" pas vanaf dat moment: anders
    zegt een ontbrekende rij alsnog wie de vorige week niets deed. Een bestede weekpas hoort er niet bij: die gaat over een week die al dicht is.
+   ⚠️ **Aangescherpt in 0369 (QS8-958):** alleen een pauze die uiterlijk op haar laatste dag is ingesteld telt hier. Een pauze
+   achteraf liet iemand verdwijnen, en naast `groep_pauzes()` zegt dat "gemist".
 
 ## Teksten
 

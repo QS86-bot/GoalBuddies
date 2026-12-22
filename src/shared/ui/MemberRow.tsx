@@ -1,11 +1,10 @@
 import { StyleSheet, View } from 'react-native';
 
-import { t } from '../i18n';
 import { initiaalVan } from '../tekst';
 import { radius, space, useTheme } from '../theme';
 
-import type { DezeWeek } from '../standen';
-import { besteReeksLabel, dezeWeekLabel, ledenrijLabel } from './metrics';
+import type { DezeWeek, Pauze } from '../standen';
+import { besteReeksLabel, dezeWeekLabel, ledenrijLabel, pauzeLabel } from './metrics';
 import { StreakCounter } from './StreakCounter';
 import { Body, Caption } from './Text';
 
@@ -54,8 +53,12 @@ interface Props {
    *    die week gemist", en dat is precies wat de weigering níét zei.
    */
   readonly closedThisPeriod: boolean | null;
-  /** Loopt er een aangekondigde adempauze? Neutraal, geen tegenslag. */
-  readonly onBreather?: boolean;
+  /**
+   * Loopt er een adempauze, of is er net een weekpas ingezet? Alleen van wie dat deelt (QS8-958).
+   *
+   * ⚠️ `null` is "geen, of deelt het niet". Een adempauze verdringt het bolletje en de weekregel; een weekpas niet.
+   */
+  readonly pauze?: Pauze | null;
   /**
    * De beste reeks ooit. **Alleen gevuld in een open groep** (besluit A41).
    *
@@ -79,12 +82,13 @@ export function MemberRow({
   name,
   streak,
   closedThisPeriod,
-  onBreather = false,
+  pauze = null,
   bestStreak = null,
   dezeWeek = null,
 }: Props) {
   const theme = useTheme();
-  const weekregel = onBreather ? null : dezeWeekLabel(dezeWeek);
+  const weekregel = pauze === 'adempauze' ? null : dezeWeekLabel(dezeWeek);
+  const pauzewoord = pauzeLabel(pauze);
 
   return (
     <View
@@ -95,7 +99,7 @@ export function MemberRow({
         name,
         streak,
         closedThisPeriod,
-        onBreather,
+        pauze,
         bestStreak,
         dezeWeek,
       })}
@@ -119,9 +123,8 @@ export function MemberRow({
         {weekregel === null ? null : <Caption>{weekregel}</Caption>}
       </View>
 
-      {onBreather ? (
-        <Caption>{t('lid.adempauze')}</Caption>
-      ) : closedThisPeriod === true ? (
+      {pauzewoord === null ? null : <Caption>{pauzewoord}</Caption>}
+      {pauze === 'adempauze' ? null : closedThisPeriod === true ? (
         <View style={[styles.vinkje, { backgroundColor: theme.roles.progress }]} />
       ) : (
         // Bewust niets, en voor `false` én `null` hetzelfde. Geen grijs kruisje,

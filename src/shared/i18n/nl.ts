@@ -451,11 +451,7 @@ export const nl = {
 
   'punten.uitleg': 'Plafond gehaald +2, vloer gehaald +1, week gemist −1, adempauze 0.',
 
-  'weekpas.uitleg':
-    'Een weekpas houdt je reeks overeind als je een week mist. Het minpunt voor die week ' +
-    'krijg je wél; een pas beschermt je reeks, niet je punten. Je hoeft niets te doen: ' +
-    'mis je een week, dan zetten we er automatisch een in. Weekpassen spaar je per doel. ' +
-    'Kwam je pas er later bij, dan kun je hem nog 48 uur zelf inzetten.',
+  'weekpas.uitleg': 'Een weekpas houdt je reeks overeind als je een week mist. Het minpunt voor die week krijg je wél; een pas beschermt je reeks, niet je punten. Je hoeft niets te doen: mis je een week, dan zetten we er automatisch een in. Weekpassen spaar je per doel. Kwam je pas er later bij, dan kun je hem nog 48 uur zelf inzetten. Een groep die meer van je mag zien (Instellingen, bij Privacy en groepen), ziet in de week daarna “Weekpas” bij je naam en weet dan dat je een week gemist hebt.',
 
   'weekpas.vol':
     'Je hebt er {voorraad}, en meer kun je er niet tegelijk hebben. Verdien je er een terwijl je vol zit, dan komt hij vrij zodra je er een gebruikt.',
@@ -661,7 +657,7 @@ export const nl = {
    *    beschermd is. Vandaar de vorm "standaard niet, en je ziet het staan" in
    *    plaats van een belofte die de app later moet breken (besluit A41).
    */
-  'onboarding.stap4.b': 'Een week missen kost je één punt en verder niets. De app stuurt je groep er geen bericht over. De groep ziet wel dat je reeks opnieuw begint en, tenzij je dat niet wilt, of je deze week al iets hebt afgevinkt of ingediend. Kiest een groep bewust voor open, dan staat dat erbij vóór je meedoet.',
+  'onboarding.stap4.b': 'Een week missen kost je één punt en verder niets. De app stuurt je groep er geen bericht over. De groep ziet wel dat je reeks opnieuw begint en, tenzij je dat niet wilt, of je deze week al iets hebt afgevinkt of ingediend, of je een adempauze hebt en of er na een gemiste week een weekpas is ingezet. Kiest een groep bewust voor open, dan staat dat erbij vóór je meedoet.',
   'onboarding.stap_van': 'STAP {nu} VAN {totaal}',
   'onboarding.zo_ziet_eruit': 'Zo ziet dat eruit',
   'onboarding.voorbeeld_titel': 'Drie keer hardlopen',
@@ -703,7 +699,8 @@ export const nl = {
   'groepdetail.opnieuw': 'Opnieuw proberen',
   'groepdetail.bolletje_uitleg': 'Het bolletje betekent: deze week al afgesloten. Geen bolletje betekent nog niet, meer niet.',
   'groepdetail.deze_week_uitleg': 'Bij leden die dat met deze groep delen, staat ook of ze deze week al iets hebben afgevinkt of ingediend voor een doel in deze groep. Welke dag en hoe vaak staat er niet bij. De groepsweek begint op {dag}. Staat er niets bij een naam, dan zegt dat niets over die week.',
-  'groepdetail.deze_week_mislukt': 'Wie er deze week al iets gedaan heeft, kon niet geladen worden.',
+  'groepdetail.pauze_uitleg': '“Adempauze” betekent dat minstens één doel nu stilstaat; er staat dan geen bolletje. “Weekpas” betekent dat een weekpas iemands reeks beschermt na een gemiste week.',
+  'groepdetail.deze_week_mislukt': 'Wie er deze week al iets gedaan heeft of pauzeert, kon niet geladen worden.',
   'groepdetail.gesprek': 'Het gesprek',
   'groepdetail.gesprek_uitleg': 'De weekafsluiting is het vaste moment op de huddledag: drie vragen, en de antwoorden van iedereen op één kaart. De chat is voor de rest van de week.',
   'groepdetail.naar_weekafsluiting': 'De weekafsluiting',
@@ -760,7 +757,7 @@ export const nl = {
    *    kijkt eerst of hij nog klopt. `beloftes.test.ts` wordt rood bij een nieuwe
    *    onvoorwaardelijke onzichtbaarheidsbelofte.
    */
-  'koppel.uitleg_beschermd': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Koppelen deelt de titel, je mijlpaalvoortgang, je lopende en goedgekeurde weken en je huidige reeks. Niet je notities en niet je persoonlijke puntentotaal. De app toont de groep geen gemiste of doorgeschoven week. Ziet deze groep meer van je (Instellingen, bij Privacy en groepen), dan ziet ze ook of je deze week al iets hebt afgevinkt of ingediend. Een reeks die op nul staat, ziet de groep wel. Heeft de groep een klassement, dan staan de punten die je in deze groep verdient daar wel in. Je kunt het altijd weer ongedaan maken.',
+  'koppel.uitleg_beschermd': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Koppelen deelt de titel, je mijlpaalvoortgang, je lopende en goedgekeurde weken en je huidige reeks. Niet je notities en niet je persoonlijke puntentotaal. De app toont de groep geen gemiste of doorgeschoven week, tenzij deze groep meer van je ziet (Instellingen, bij Privacy en groepen). Dan ziet ze ook of je deze week al iets hebt afgevinkt of ingediend, of je een adempauze hebt en of er na een gemiste week een weekpas is ingezet. Een reeks die op nul staat, ziet de groep wel. Heeft de groep een klassement, dan staan de punten die je in deze groep verdient daar wel in. Je kunt het altijd weer ongedaan maken.',
   'koppel.uitleg_open': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Deze groep staat open: koppelen deelt de titel, je mijlpaalvoortgang én je weken, ook de weken die je niet gehaald hebt. Je notities en je persoonlijke puntentotaal blijven van jou. Je kunt het altijd weer ongedaan maken.',
   'koppel.geen_doel_titel': 'Je hebt nog geen doel om te delen',
   'koppel.geen_doel_tekst': 'Begin met één doel met een datum erop. Daarna kun je het hier aan deze groep koppelen.',
@@ -798,7 +795,7 @@ export const nl = {
   'deling.uitleg_beschermd':
     'Beschermd. Deze groep ziet de titel, je mijlpaalvoortgang, je lopende en goedgekeurde weken en je huidige reeks. ' +
     'Niet je notities en niet je persoonlijke puntentotaal. ' +
-    'De app toont de groep geen gemiste of doorgeschoven week. Ziet deze groep meer van je (Instellingen, bij Privacy en groepen), dan ziet ze ook of je deze week al iets hebt afgevinkt of ingediend. ' +
+    'De app toont de groep geen gemiste of doorgeschoven week, tenzij deze groep meer van je ziet (Instellingen, bij Privacy en groepen). Dan ziet ze ook of je deze week al iets hebt afgevinkt of ingediend, of je een adempauze hebt en of er na een gemiste week een weekpas is ingezet. ' +
     'Een reeks die op nul staat, ziet de groep wel. ' +
     'Heeft de groep een klassement, dan ziet ze de punten die je in deze groep verdient.',
   'deling.uitleg_open':
@@ -839,7 +836,7 @@ export const nl = {
   'zichtbaarheid.beschermd': 'Beschermd',
   'zichtbaarheid.open': 'Open',
   'zichtbaarheid.beschermd_uitleg':
-    'De groep ziet de titel en voortgang van wat je koppelt, je lopende en goedgekeurde weken en je huidige reeks. De app toont de groep geen gemiste of doorgeschoven week. Van een lid dat de groep meer laat zien, ziet ze ook of er deze week al iets is afgevinkt of ingediend. ' +
+    'De groep ziet de titel en voortgang van wat je koppelt, je lopende en goedgekeurde weken en je huidige reeks. De app toont de groep geen gemiste of doorgeschoven week, tenzij een lid de groep meer laat zien. Dan ziet ze ook of er deze week al iets is afgevinkt of ingediend, of er een adempauze loopt en of er na een gemiste week een weekpas is ingezet. ' +
     'Een reeks die op nul staat, ziet de groep wel. Heeft de groep een klassement, dan ziet iedereen de punten die je in deze groep verdiende, maar nooit een gemiste week of je persoonlijke totaal.',
   'zichtbaarheid.open_uitleg':
     'De groep ziet ook wat er niet lukt: gemiste en doorgeschoven weken, elkaars beste reeks, wie er in welke week meedeed, elkaars punten uit deze groep (als de groep een klassement heeft), en welke held er de afgelopen week bij wie langs is geweest. Dat is ook de held die na een gemiste week komt. Kies dit alleen als iedereen dat wil.',
@@ -1299,7 +1296,7 @@ export const nl = {
   'weekpas.achteraf_bevestig_reeks': 'Je reeks loopt dan door.',
   'weekpas.achteraf_na_nul': 'Je hebt daarna geen weekpas meer over.',
   'weekpas.achteraf_na_over': 'Je houdt daarna nog {wat} over.',
-  'weekpas.achteraf_groep_ziet_niets': 'Je groep ziet hier niets van.',
+  'weekpas.achteraf_wat_groep_ziet': 'Een groep die meer van je mag zien en waar dit doel gekoppeld is, ziet deze week “Weekpas” bij je naam en weet dan dat je een week gemist hebt. In andere groepen staat dat er niet bij, maar ook zij kunnen zien dat je reeks doorloopt.',
   'weekpas.achteraf_bevestig_knop': 'Inzetten',
   'weekpas.achteraf_mislukt': 'De weekpas is niet ingezet. Probeer het straks nog eens.',
   'weekpas.achteraf_niet_ingelogd': 'Je bent niet ingelogd. Log opnieuw in en probeer het nog eens.',
@@ -2624,23 +2621,10 @@ export const nl = {
     'Ze kosten je geen punt en je reeks blijft staan waar hij staat; hij groeit alleen niet mee. ' +
     'Je kiest zelf hoe lang, je mag er meerdere naast elkaar hebben, en achteraf mag alleen de ' +
     'afgelopen week nog.',
-  // ⚠️ **Wat de groep ziet is de aankondiging, niet je weken.** Dit is domeinregel
-  //    7's eigen uitzondering: de route loopt via jou, want je kondigt hem zelf
-  //    aan. De statuskolom per week is sinds migratie 0047 dicht. Deze zin zegt
-  //    precies waar die grens ligt; laat de tweede helft er nooit af.
-  //
-  // ⚠️ **De eerste helft is op 06-09-2026 uitgebreid, en niet uit netheid.** Sinds
-  //    QS8-227 mag een adempauze over weken liggen die al voorbij zijn, en die is
-  //    voor de groep net zo zichtbaar. Wie dat weglaat, laat de gebruiker "ze zien
-  //    niet welke weken je gemist hebt" lezen terwijl een pauze die je áchteraf
-  //    aankondigt precies dat verraadt. Zie
-  //    `docs/decisions/002-domeinregel7-oppervlakken.md` rij 21 en §4a.
-  // ⚠️ QS8-768 (besluit Quinten, 20-11-2026): vervangen, want de oude zin was na 0307
-  //    onwaar. De laatste zin (het Ketting-restant) is weg sinds 0329 (QS8-769): De Ketting
-  //    telt een lid in een pauze mee.
-  'adempauze.groep_ziet':
-    'Je groep ziet je adempauze niet. Wil je het ze laten weten, dan plaats je zelf een ' +
-    'bericht.',
+  // ⚠️ QS8-958 (besluit Quinten 22-12-2026): een groep die meer van je mag zien, ziet dát er een pauze loopt en verder
+  //    niets. `groep_pauzes()` (0369) geeft geen datum en geen doel, en over een pauze achteraf zwijgt ze: die zou een
+  //    gemiste week verraden. Verandert daar iets aan, dan is deze zin onwaar. Rij 71 in 002.
+  'adempauze.groep_ziet': 'Loopt je adempauze, dan staat er “Adempauze” bij je naam in elke groep die meer van je mag zien (Instellingen, bij Privacy en groepen) en waar dit doel gekoppeld is. Ook als je andere doelen gewoon doorlopen. Data en je reden staan er niet bij. In andere groepen staat het er niet bij; een open groep ziet je weken wel, ook een vrijgestelde. Een adempauze achteraf over een week die al voorbij is, komt er niet bij te staan. Je groep kan wel zien dat je reeks herstelt.',
   'adempauze.week_van': 'Week van {datum}',
   'adempauze.tot_en_met': ' tot en met de week van {datum}',
   'adempauze.voorbij': 'Voorbij',
@@ -2708,6 +2692,7 @@ export const nl = {
   'laden.kop_mislukt': 'Dat lukte niet',
   'ketting.kop': 'De Ketting',
   'lid.adempauze': 'Adempauze',
+  'lid.weekpas': 'Weekpas',
   'lid.afgerond': 'heeft deze periode afgerond',
   'lid.deze_week_bezig': 'Al iets gedaan',
   'lid.deze_week_nog_niet': 'Nog niets gedaan',
@@ -3159,7 +3144,7 @@ export const nl = {
   'valkuil.nobody_notices': 'Niemand merkt het als ik stop',
   'valkuil.nobody_notices.antwoord': 'Je week wordt door een buddy bevestigd, niet door jezelf. Dat is waar deze app om draait.',
   'valkuil.life_chaotic': 'Mijn leven wordt soms chaotisch',
-  'valkuil.life_chaotic.antwoord': 'Dan zet je een adempauze. Je reeks blijft staan, en je groep ziet het alleen als je het ze zelf laat weten.',
+  'valkuil.life_chaotic.antwoord': 'Dan zet je een adempauze. Je reeks blijft staan. Je groep ziet het alleen als die meer van je mag zien, of als je het zelf vertelt.',
   'valkuil.bekijk': 'Laat zien',
 
   'vragenlijst.samenvatting.kop': 'Dit heb je me verteld',
@@ -4091,7 +4076,7 @@ export const nl = {
   'toestemming.titel_standaard': 'Wat de groep van je gaat zien',
   'toestemming.lijst_inleiding': 'Je groepsgenoten gaan dit zien. Het komt stap voor stap in de app:',
   'toestemming.punt_week': 'Vanaf nu ziet je groep of je deze week al iets hebt afgevinkt of ingediend, of nog niet. Wat je eerder deze week deed, telt hier niet mee.',
-  'toestemming.punt_pauze': 'of je met pauze bent',
+  'toestemming.punt_pauze': 'of je een adempauze hebt, en of er een weekpas is ingezet. Aan een weekpas ziet je groep dat je een week gemist hebt',
   'toestemming.punt_reeks': 'je reeks, ook als die terugvalt, je XP en je rang',
   'toestemming.punt_doel': 'titel, vloer en plafond van de doelen die je aan deze groep koppelt',
   'toestemming.punt_dagzet': 'een nieuwe Dagzet van jou',
@@ -4100,7 +4085,7 @@ export const nl = {
   'toestemming.niet': 'Je notities, je foto’s en je persoonlijke puntentotaal blijven van jou. Ook wie later lid wordt, ziet dit.',
   'toestemming.vraag_uitleg': 'Zeg je nee, dan verandert er niets aan wat de groep nu ziet. Je antwoord wordt niet aan de groep gemeld. Intrekken kan altijd in Instellingen, bij Privacy en groepen.',
   'toestemming.standaard_uitleg': 'Dit hoort bij deze groep, bovenop de keuze hierboven. Wil je het niet, zet het dan uit in Instellingen, bij Privacy en groepen.',
-  'toestemming.standaard_missen_ruim': 'Een week missen kost een punt en verder niets. Je groepsgenoten gaan wel zien of je deze week al iets gedaan hebt en hoe je reeks staat.',
+  'toestemming.standaard_missen_ruim': 'Een week missen kost een punt en verder niets. Je groepsgenoten gaan wel zien of je deze week al iets gedaan hebt, hoe je reeks staat, en of er na een gemiste week een weekpas is ingezet.',
   'toestemming.ja': 'Ja, dat mag',
   'toestemming.nee': 'Nee, houd het zo',
   'toestemming.instelling_titel': 'Wat je groepen van je zien',
@@ -4115,8 +4100,8 @@ export const nl = {
   'toestemming.opslaan_mislukt': 'Je antwoord is niet opgeslagen. Probeer het opnieuw.',
   'toestemming.te_vaak': 'Je hebt dit vandaag te vaak omgezet. Morgen kan het weer.',
   'toestemming.niet_hier': 'In deze groep kan dat niet.',
-  'zichtbaarheid.beschermd_uitleg_ruim': 'De groep ziet de titel en voortgang van wat je koppelt, je lopende en goedgekeurde weken en je huidige reeks. Ze ziet ook of je deze week al iets gedaan hebt en of je reeks terugvalt; een reeks die op nul staat, ziet de groep wel. De app stuurt geen bericht over een gemiste week. Heeft de groep een klassement, dan ziet iedereen de punten die je in deze groep verdiende, nooit je persoonlijke totaal.',
-  'koppel.uitleg_beschermd_ruim': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Koppelen deelt de titel, vloer en plafond, je mijlpaalvoortgang, je lopende en goedgekeurde weken, of je deze week al iets hebt afgevinkt of ingediend en je huidige reeks. Een reeks die op nul staat, ziet de groep wel. Heeft de groep een klassement, dan staan de punten die je in deze groep verdient daarin. Niet je notities en niet je persoonlijke puntentotaal. Je kunt het altijd weer ongedaan maken.',
+  'zichtbaarheid.beschermd_uitleg_ruim': 'De groep ziet de titel en voortgang van wat je koppelt, je lopende en goedgekeurde weken en je huidige reeks. Ze ziet ook of je deze week al iets gedaan hebt, of je een adempauze hebt, of er na een gemiste week een weekpas is ingezet en of je reeks terugvalt; een reeks die op nul staat, ziet de groep wel. De app stuurt geen bericht over een gemiste week. Heeft de groep een klassement, dan ziet iedereen de punten die je in deze groep verdiende, nooit je persoonlijke totaal.',
+  'koppel.uitleg_beschermd_ruim': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Koppelen deelt de titel, vloer en plafond, je mijlpaalvoortgang, je lopende en goedgekeurde weken, of je deze week al iets hebt afgevinkt of ingediend, of je een adempauze hebt, of er na een gemiste week een weekpas is ingezet, en je huidige reeks. Een reeks die op nul staat, ziet de groep wel. Heeft de groep een klassement, dan staan de punten die je in deze groep verdient daarin. Niet je notities en niet je persoonlijke puntentotaal. Je kunt het altijd weer ongedaan maken.',
 } as const;
 
 export type Sleutel = keyof typeof nl;

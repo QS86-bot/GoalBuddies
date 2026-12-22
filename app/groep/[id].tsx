@@ -7,6 +7,7 @@ import { clientEnv } from '@/lib/env';
 import { useProfiel, useSession } from '@/modules/auth';
 import {
   fetchDezeWeek,
+  fetchPauzes,
   fetchGroep,
   klassementPlek,
   fetchGroepsoverzicht,
@@ -21,6 +22,7 @@ import {
   koppelDoelAanGroep,
   ontkoppelDoelVanGroep,
   type DezeWeekPerLid,
+  type PauzePerLid,
   type Groep,
   type Groepslid,
   type Groepsteller,
@@ -122,10 +124,13 @@ function kopVan(stand: { readonly groep: { readonly name: string } | null } | un
  * De hulptekst bij de ledenlijst. De uitleg over "deze week" staat er alleen als er iemand is die het deelt: in een
  * teamgroep of een groep zonder ja zou ze een regel uitleggen die nergens staat.
  */
-function ledenHulp(groep: Groep | null, dezeWeek: DezeWeekPerLid | null): string {
-  const bolletje = t('groepdetail.bolletje_uitleg');
-  if (groep === null || dezeWeek === null || dezeWeek.size === 0) return bolletje;
-  return `${bolletje} ${t('groepdetail.deze_week_uitleg', { dag: huddledagLabel(groep.huddle_day).toLowerCase() })}`;
+function ledenHulp({ groep, dezeWeek, pauzes }: Pick<Stand, 'groep' | 'dezeWeek' | 'pauzes'>): string {
+  const zinnen = [t('groepdetail.bolletje_uitleg')];
+  if (groep !== null && dezeWeek !== null && dezeWeek.size > 0) {
+    zinnen.push(t('groepdetail.deze_week_uitleg', { dag: huddledagLabel(groep.huddle_day).toLowerCase() }));
+  }
+  if (pauzes.size > 0) zinnen.push(t('groepdetail.pauze_uitleg'));
+  return zinnen.join(' ');
 }
 
 export default function GroepDetail() {
@@ -276,7 +281,7 @@ export default function GroepDetail() {
                    niet: MemberRow laat een leeg vak zien in plaats van een grijs
                    kruisje.
               */}
-              <Sectie kop={t('groepscherm.wie_meedoen')} hulp={ledenHulp(s.groep, s.dezeWeek)} />
+              <Sectie kop={t('groepscherm.wie_meedoen')} hulp={ledenHulp(s)} />
 
               {s.overzicht.rijen.map((lid) => (
                 <MemberRow
@@ -287,6 +292,7 @@ export default function GroepDetail() {
                   bestStreak={lid.best_streak}
                   // ⚠️ `?? null` en nooit een standaard: wie er niet in staat, deelt dit niet of nog niet (QS8-927).
                   dezeWeek={s.dezeWeek?.get(lid.user_id) ?? null}
+                  pauze={s.pauzes.get(lid.user_id) ?? null}
                 />
               ))}
 
@@ -1149,6 +1155,8 @@ interface Stand {
   readonly ketting: KettingUitkomst;
   /** Wie deze groepsweek al iets deed, van wie dat deelt (QS8-927). `null` is een storing. */
   readonly dezeWeek: DezeWeekPerLid | null;
+  /** Wie een adempauze of een weekpas heeft, van wie dat deelt (QS8-958). */
+  readonly pauzes: PauzePerLid;
   readonly teller: TellerUitkomst;
   readonly klassement: KlassementUitkomst;
   readonly helden: HeldenUitkomst;
@@ -1177,6 +1185,7 @@ async function laadGroep(groupId: string, userId: string): Promise<Stand> {
       beheerder: false,
       ketting: { staat: 'geen-lid' },
       dezeWeek: new Map(),
+      pauzes: new Map(),
       teller: { staat: 'geen-lid' },
       klassement: { staat: 'ok', pagina: { rijen: [], totaal: 0, meer: false } },
       helden: { staat: 'ok', pagina: { rijen: [], totaal: 0, meer: false } },
@@ -1193,7 +1202,7 @@ async function laadGroep(groupId: string, userId: string): Promise<Stand> {
   //    kaal in deze `Promise.all`, dan zette één hik in `ketting_stand()` het
   //    hele groepsoverzicht in de foutstand — ledenlijst, chat en al. Bevinding
   //    van de security- en de gebruikersreview, allebei.
-  const [overzicht, lidmaatschap, ketting, teller, klassement, helden, uitnodigingWeg, dezeWeek] = await Promise.all([
+  const [overzicht, lidmaatschap, ketting, teller, klassement, helden, uitnodigingWeg, dezeWeek, pauzes] = await Promise.all([
     fetchGroepsoverzicht(groupId, periode),
     fetchMijnLidmaatschap(groupId, userId),
     fetchKettingStand(groupId, periode)
@@ -1221,6 +1230,7 @@ async function laadGroep(groupId: string, userId: string): Promise<Stand> {
     fetchUitnodigingWeg(groupId, userId),
     // ⚠️ Dezelfde `periode`: de database accepteert alleen de lopende groepsweek. Werpt niet; `null` is een storing.
     fetchDezeWeek(groupId, periode),
+    fetchPauzes(groupId),
   ]);
 
   return {
@@ -1228,7 +1238,9 @@ async function laadGroep(groupId: string, userId: string): Promise<Stand> {
     overzicht,
     beheerder: lidmaatschap?.role === 'admin',
     ketting,
-    dezeWeek,
+    // ⚠️ Weten we niet wie er pauzeert, dan zeggen we van niemand "nog niet": dat kan iemand met een adempauze zijn.
+    dezeWeek: pauzes === null ? null : dezeWeek,
+    pauzes: pauzes ?? new Map(),
     teller,
     klassement,
     helden,
