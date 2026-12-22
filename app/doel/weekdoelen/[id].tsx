@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { type ComponentProps, useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { fetchJob, vraagWeekdoelen, weekdoelenUit, werkJobAf, type VoorstelWeekdoel } from '@/modules/ai';
@@ -34,6 +34,7 @@ import {
   Wachtbalk,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
+import { MetProfiel } from '@/schermen/profiel';
 
 /**
  * Weekstappen laten genereren onder één mijlpaal — QS8-41, PRD 3.4.
@@ -109,7 +110,7 @@ export default function Weekdoelcoach() {
                 <Caption>{t('weekcoach.zelfde_tien')}</Caption>
               </Card>
 
-              <Genereren doel={s.doel} mijlpaal={s.mijlpaal} antwoorden={s.antwoorden} />
+              <GenererenMetProfiel doel={s.doel} mijlpaal={s.mijlpaal} antwoorden={s.antwoorden} />
             </View>
           )
         }
@@ -124,6 +125,15 @@ export default function Weekdoelcoach() {
         {t('nav.naar_overzicht')}
       </Button>
     </Screen>
+  );
+}
+
+/** Zonder profiel is er geen klok, en dan deed de knop om een plan over te nemen stil niets (QS8-950). */
+function GenererenMetProfiel(props: ComponentProps<typeof Genereren>) {
+  return (
+    <MetProfiel>
+      <Genereren {...props} />
+    </MetProfiel>
   );
 }
 
