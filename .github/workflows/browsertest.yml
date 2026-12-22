@@ -108,3 +108,4 @@ jobs:
           ONBEKENDE_ROUTE_EXPORT: dist
           OFFLINE_EXPORT: dist
           STARTMELDING_EXPORT: dist
+          TABBLADEN_EXPORT: dist
