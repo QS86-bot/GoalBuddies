@@ -29,10 +29,8 @@ vi.mock('@/modules/auth', () => ({
   useProfiel: () => ({ profiel: { tz: 'Europe/Amsterdam', week_start_day: 1 }, loading: false }),
   userClock: () => ({ tz: 'Europe/Amsterdam', weekStartDay: 1 }),
 }));
-vi.mock('@/modules/goals', async () => ({
-  ...(await vi.importActual<object>('../../src/modules/goals/schemas')),
-  naEenNieuwDoel: () => '/doelen',
-}));
+vi.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
+(globalThis as { __DEV__?: boolean }).__DEV__ = false;
 
 const ZIN = 'Stoppen met drinken';
 

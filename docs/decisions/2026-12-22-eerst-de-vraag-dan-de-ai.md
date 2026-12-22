@@ -7,7 +7,8 @@
 **Tweede besluit van Quinten, 22-12-2026, na de security-review:**
 
 1. De automatische mijlpaaltip op Vandaag gaat tijdelijk uit, tot QS8-955 er is.
-2. De toestemmingstekst is akkoord. De jurist kijkt hem mee bij de voorwaarden.
+2. De toestemmingstekst is akkoord. De jurist kijkt hem mee bij de voorwaarden. Het voorbeeld van andere AI-hulp is daarna,
+   met akkoord van Quinten, van de mijlpaaltip naar de Doelcoach gegaan, want de tip staat uit.
 
 ## Wat er was
 
