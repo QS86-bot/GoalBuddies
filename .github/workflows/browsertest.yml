@@ -105,6 +105,6 @@ jobs:
       - name: Browsertests
         run: npm run test:browser
         env:
+          PROFIEL_EXPORT: dist
           ONBEKENDE_ROUTE_EXPORT: dist
           OFFLINE_EXPORT: dist
-          PROFIEL_EXPORT: dist
