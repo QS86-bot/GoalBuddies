@@ -48,6 +48,11 @@
 --    volgorde groep → teamdoel is dezelfde als in `keur_teamdoel_goed()` (0362),
 --    een vertrek (0361) en het archiveren. `trek_` hoeft hem niet: die wist
 --    alleen, en elke volgorde eindigt zonder aanvraag.
+--    ⚠️ De lock werkt alleen tegen een archivering die zelf eerst `for update`
+--    op de groep neemt, zoals `archiveer_groep()` en `archiveer_organisatie()`.
+--    Een kale `update groups set status = 'archived'` botst niet met `for key
+--    share` (securityreview 22-12-2026, L1, gemeten). Een client kan die niet
+--    doen; een nieuwe route die archiveert, neemt dus eerst `for update`.
 --    ⚠️ Dit dekt alleen de race. Een aanvraag die er al stond vóór het
 --    archiveren laat `archiveer_groep()` staan; dat sluit QS8-892 (#916, de
 --    trigger `afronding_vervalt_bij_archief`, besluit van Quinten 13-12-2026).
