@@ -398,7 +398,8 @@ Voordat er één feature gebouwd wordt:
    ⚠️ **Besloten 21-12-2026 (QS8-923): goedkeuren is optioneel per groep.** De groep
    kiest of goedkeuren nodig is. Zelf afvinken telt in een groep waar het uit staat
    meteen voor de reeks en de punten. **Een straf of weekbelofte vervalt alleen na
-   goedkeuring van een buddy, ook in een groep waar goedkeuren uit staat.** Wat
+   goedkeuring van een buddy, ook in een groep waar goedkeuren uit staat.** (Drie
+   benoemde uitzonderingen sinds 22-12-2026, QS8-941: domeinregel 11.) Wat
    blijft: waar goedkeuring gevraagd wordt, is ze een autorisatiegrens zoals
    hierboven (een groepsgenoot, nooit jezelf, RLS én constraint), en teamgroepen
    blijven streng. Nog niet gebouwd (QS8-926). Wie in de groep kiest, en hoe dit
@@ -774,6 +775,29 @@ Voordat er één feature gebouwd wordt:
     `docs/decisions/2026-11-20-een-weekbelofte-beslist-aan-het-einde-van-haar-week.md`.
     **Verruim de definitie van gebroken niet als bijvangst**: elke strengere lezing
     is een besluit onder grens 1.
+
+    ⚠️⚠️ **Benoemde uitzondering op "vervalt alleen na buddy-goedkeuring" (besluit
+    Quinten 22-12-2026, QS8-941, optie (b): zo laten).** Het besluit van 21-12
+    (domeinregel 3) geldt op deze drie paden niet:
+
+    1. **Een weekbelofte met een keuring die nog loopt is gehouden.**
+       `beslis_weekbeloftes()` telt `pending` als `approved` (0313). Waarom: een
+       keuring die nog loopt kan de week alsnog laten tellen, en een `due` is niet
+       terug te draaien. Bij twijfel niet verschuldigd.
+    2. **Een doelstraf vervalt als de eigenaar zelf de mijlpalen afvinkt en op tijd
+       afrondt** (`rond_doel_af()`, 0057; het vervallen zelf in
+       `wikkel_commitments_af()`, 0313). Geen buddy komt eraan te pas, en een doel
+       zonder mijlpalen is meteen af te ronden. Waarom: het besluit van 21-08-2026
+       dat afronden de handeling is die je straf laat vervallen. Dit wijkt af van
+       het advies (dichtzetten).
+    3. **Een week die niemand meer kan keuren, wordt na zeven dagen goedgekeurd**
+       (`keur_vastgelopen_goedkeuringen_goed()`, 0267). Waarom: zonder beoordelaar
+       blijft hij anders voorgoed `pending`, door iets wat de eigenaar niet in de
+       hand heeft.
+
+    **Dit zijn er drie en niet meer.** Een vierde pad is een nieuw besluit onder
+    grens 1. Meting in
+    `docs/decisions/2026-12-22-drie-paden-zonder-buddy-blijven-en-de-minimumleeftijd.md`.
 
 ## Emoji — vastgelegd 22-08-2026 (QS8-111)
 
