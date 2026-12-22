@@ -83,6 +83,10 @@ async function vanPlanNaarNieuw(): Promise<GerenderdScherm> {
   await typ(veld('Zeg het in één zin'), ZIN);
   await klikLabel('Wanneer wil je het bereikt hebben?: nog geen datum');
   await klikLabel('31-12-2026');
+  // Sinds QS8-965 is de AI-knop er pas na een antwoord op de gezondheidsvraag.
+  const nee = [...document.querySelectorAll<HTMLElement>('[role="radio"]')].find((k) => k.textContent === 'Nee');
+  if (!nee) throw new Error('Geen antwoord "Nee" op de gezondheidsvraag.');
+  await act(async () => nee.click());
   await plan.klik('Maak mijn plan');
   await plan.klik('Zelf invullen');
   return volgAdres();
