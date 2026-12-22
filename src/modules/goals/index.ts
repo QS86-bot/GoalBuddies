@@ -126,6 +126,7 @@ export {
   type MijlpaalStatus,
 } from './mijlpaal-schemas';
 
+export { fetchGevoeligheid, zetGevoeligheid, type GevoeligAntwoord } from './gevoeligheid';
 export { bewaarInterview, fetchInterview, type Interview } from './interview';
 
 export {
