@@ -3,7 +3,8 @@
 > **DRAFT, NOT IN FORCE.** This text is not published and nothing in the app links to it. Quinten approves it and a
 > lawyer reviews it first. Open points are in `docs/juridisch/open-punten-voor-de-jurist.md`.
 > Version of 22-12-2026 (QS8-968). The Dutch text is the source; this is a translation of it.
-> Passages between `[NOT YET BUILT]` and `[/NOT YET BUILT]` may only be included once the feature works. Text in
+> Passages between `[NOT YET BUILT]` and `[/NOT YET BUILT]` may only be included once the feature works. A sentence followed by
+> `[NOT YET LIVE — issue]` is only true once that issue is deployed. Text in
 > square brackets in CAPITALS still has to be filled in.
 
 ## 1. Who we are
@@ -49,8 +50,8 @@ You decide whether to link a goal to a group. As long as you link nothing, the g
 on. If you link a goal, group members see, among other things, its title, your milestone progress, your current and
 approved weeks and your current streak, also when it is zero.
 
-* In a **protected** group (the default) others do not see which week you missed, your notes on your week or your
-  personal point total.
+* In a **protected** group (the default) others do not see which week you missed or your personal point total.
+* Your notes and photos on a week are only visible to whoever reviews that week. [NOT YET LIVE — QS8-954/#958]
 * In an **open** group the group also sees setbacks. An admin can open a group; everyone is told, and it also applies to
   what was already there. If you do not agree, unlink your goal or leave the group.
 * If a group has a **leaderboard**, members see the points you earned in that group.

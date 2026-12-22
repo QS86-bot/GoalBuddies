@@ -58,11 +58,14 @@ de bewijzen in `docs/juridisch/privacyverklaring-onderbouwing.md`. De nummers hi
 ## Moet geregeld zijn voordat de tekst live kan
 
 * **P1. Vandaag gaat een doel zonder gezondheidsvraag naar de AI-dienst.** De vraag vóór een plan staat op `main`
-  (QS8-965) maar niet op productie. Voor mijlpalen en weekstappen is ze nog niet gebouwd (QS8-974).
+  (QS8-965) maar niet op productie. Voor mijlpalen en weekstappen is ze gebouwd maar niet gemerged (QS8-974, PR #973).
 * **P2. Een groepsgenoot kan nu met één verzoek aan de database elke notitie en bewijsfoto lezen** bij een doel dat met
   die groep gekoppeld is. In een beschermde groep gaat dat om weken die niet gemist zijn. De reparatie (QS8-954, PR #958) is niet
-  gemerged. Sectie 6 van de conceptvoorwaarden zegt dat anderen in een beschermde groep "niet je notities bij je week"
-  zien. Dat klopt nu niet, en ook na de reparatie ziet de beoordelaar ze. Die zin is hier niet gewijzigd.
+  gemerged. Artikel 6 van de conceptvoorwaarden zei dat anderen in een beschermde groep "niet je notities bij je week"
+  zien. **Die zin klopte op productie niet**, en ook na de reparatie ziet de beoordelaar ze. Er staat nu, op besluit van
+  Quinten (22-12-2026), dat alleen wie de week beoordeelt je notities en foto's ziet, met de aantekening dat dit nog niet
+  live is. Let op bij het toetsen: in de reparatie kan **elk** lid van een gekoppelde groep beoordelen, dus zolang de week op
+  goedkeuring wacht, kunnen al die leden ze lezen. Is "wie die week beoordeelt" dan duidelijk genoeg?
 * **P3. Weekafsluitingen, de tellers en de profielfoto** blijven staan na het verwijderen van een account (QS8-987,
   QS8-988, QS8-970). De tekst in de app (`profiel.verwijder_uitleg`) noemt ze niet.
 * **P4. Verwerkersovereenkomsten.** Niet nagegaan of ze er zijn met Supabase, Hostinger, Sentry en Anthropic.
@@ -77,6 +80,11 @@ de bewijzen in `docs/juridisch/privacyverklaring-onderbouwing.md`. De nummers hi
   weekafsluitingen. De vraag komt alleen vóór de AI en, later, bij het koppelen aan een groep. Is dat genoeg? Andere
   routes staan in QS8-982.
 * **P8. "Zeg ik liever niet" telt als nee** en is een bewuste keuze van Quinten tegen het advies in. Is dat houdbaar?
+* **P26. Bij "nee" en "zeg ik liever niet" noemt het scherm Anthropic niet.** De Doelcoach en de weekdoelen (QS8-974, PR
+  #973, nog niet gemerged) sturen dan de doeltekst en de ingevulde antwoorden na een tik naar Anthropic. Alleen bij "ja"
+  zegt het scherm wie de ontvanger is. De Doelcoach zegt bovendien: "Je antwoorden zijn alleen voor jou en de Doelcoach."
+  Quinten laat dat zo tot de jurist geantwoord heeft (22-12-2026). Is de privacyverklaring hier genoeg, of moet de
+  ontvanger ook op het scherm staan? Is die zin over de Doelcoach misleidend?
 * **P9. De bevestiging verdwijnt bij ontkoppelen.** Daardoor is achteraf niet aan te tonen dat iemand toestemming gaf.
   Moet er een bewijs blijven, en hoe lang?
 * **P10. Het antwoord op de gezondheidsvraag wordt bewaard bij de AI-aanvraag.** Dat antwoord is zelf een
