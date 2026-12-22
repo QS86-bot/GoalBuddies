@@ -44,7 +44,9 @@ De knop en de uitleg lezen allebei `terugzetstand()` in `src/modules/goals/mijlp
 `shared/time`. De database beslist; het scherm biedt alleen aan. Loopt het venster af terwijl het scherm openstaat, dan
 wordt de weigering als uitleg getoond en niet als storing gemeld, en de lijst ververst.
 
-Een teamaandeel krijgt de zin over het groepsbericht niet, want daarover plaatst de database geen bericht (0321).
+De zin over het groepsbericht staat er bij een gekoppeld doel dat geen aandeel in een teamdoel is. Dat is dezelfde vraag
+als die van `plaats_systeembericht_in_doelgroepen()` (0321). De soort groep beslist niet: een gewoon doel in een
+teamgroep plaatst wél een bericht. Is niet te lezen of het een aandeel is, dan staat de zin er ook.
 
 **Eigen tekst, niet voorgelegd als aparte vraag:** onder een afgerond doel staat "Je doel is afgerond, dus deze mijlpaal
 blijft gehaald." De zin over 24 uur zou daar onwaar zijn. Hij staat op de afdrukken.
@@ -65,8 +67,9 @@ teambalk (0320). Een mijlpaal boekt geen punten, dus er valt niets te corrigeren
 - **Gelijktijdig afronden en terugzetten.** Er is geen slot tussen `rond_doel_af()` en deze trigger. Vallen ze precies
   samen, dan kan er toch een open mijlpaal onder een afgerond doel staan. **Wordt zwaarder als:** iets anders dan het
   scherm uit die combinatie een gevolg trekt.
-- **Een los aandeel dat aan een eigen groep hangt** (0364) krijgt de zin over het groepsbericht, terwijl er voor een
-  aandeel nooit een bericht is geplaatst.
+- **Een open mijlpaal onder een afgerond doel langs een andere weg.** Een nieuwe mijlpaal toevoegen of een gevallen
+  mijlpaal heropenen kan daar nog. De straf is dan al afgewikkeld en afronden kan maar één keer, dus er valt niets mee te
+  winnen. **Wordt zwaarder als:** iets een gevolg trekt uit open mijlpalen onder een afgerond doel.
 - **Verwijderen.** Een gehaalde mijlpaal weggooien kan tot QS8-914 geland is, en ook dan daalt de voortgang.
 - **De teller die de groep ziet.** Het groepsoverzicht (0327) en het profiel (0308) tellen `status = 'done'` live. Zet
   iemand een mijlpaal terug, dan daalt die teller voor de groep. Dat kon al zonder grens en kan nu alleen nog binnen het
@@ -76,7 +79,9 @@ teambalk (0320). Een mijlpaal boekt geen punten, dus er valt niets te corrigeren
 
 ## Security-review
 
-22-12-2026, akkoord. Geen omzeiling, geen regressie op cascades, `rond_doel_af()`, `herorden_mijlpalen()` of
+22-12-2026, twee rondes. De eerste ging over de grendel zonder V4: akkoord. De tweede ging over V4 en het scherm: de
+grendel houdt, met één bevinding (M1): het scherm besliste op de soort groep en verzweeg zo het bericht bij een gewoon
+doel in een teamgroep. Dat is gerepareerd en staat onder test. Geen omzeiling, geen regressie op cascades, `rond_doel_af()`, `herorden_mijlpalen()` of
 accountverwijdering. Een groepsgenoot krijgt op een PATCH nul rijen en geen melding.
 
 ## Toetsing

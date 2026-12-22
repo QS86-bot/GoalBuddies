@@ -1,7 +1,7 @@
-import { isTeamgroep, type DoelGroep } from '@/modules/buddies';
 import { terugzetstand, type MijlpaalOpDoel } from '@/modules/goals';
+import { isAandeel } from '@/modules/organisaties';
 import { t, type Sleutel } from '@/shared/i18n';
-import { Button, Caption } from '@/shared/ui';
+import { Button, Caption, useAsyncMetTerugval } from '@/shared/ui';
 
 /**
  * Een mijlpaal op gehaald zetten en een mis-tik herstellen — QS8-919, migratie 0367.
@@ -34,16 +34,23 @@ export function MijlpaalStatusknop({
 }
 
 /**
- * ⚠️ "Is het doel gekoppeld" is hier niet genoeg: over een teamaandeel plaatst de
- *    database geen bericht (0321), en een aandeel hangt alleen aan een teamgroep.
+ * Staat er na het afvinken een bericht in een groep? Gekoppeld, en geen aandeel in
+ * een teamdoel: dezelfde vraag als `plaats_systeembericht_in_doelgroepen()` (0321).
+ *
+ * ⚠️ Tot het antwoord er is geldt een gekoppeld doel als gemeld. Zo verzwijgt het
+ *    scherm nooit een bericht dat er wel staat.
  */
+export function useMeldtInGroep(goalId: string, gekoppeld: boolean): boolean {
+  const aandeel = useAsyncMetTerugval(gekoppeld ? () => isAandeel(goalId) : null, false, [goalId, gekoppeld]);
+  return gekoppeld && !aandeel;
+}
+
 export function MijlpaalTerugUitleg({
   mijlpaal,
   doelstatus,
-  groepen,
-}: Eigenschappen & { readonly groepen: readonly DoelGroep[] }) {
+  meldtInGroep,
+}: Eigenschappen & { readonly meldtInGroep: boolean }) {
   if (mijlpaal.status !== 'done') return null;
-  const meldtInGroep = groepen.some((g) => !isTeamgroep(g));
   const zin: Record<ReturnType<typeof terugzetstand>, Sleutel> = {
     kan: meldtInGroep ? 'mijlpaal.terug_kan_groep' : 'mijlpaal.terug_kan',
     verlopen: 'mijlpaal.terug_verlopen',

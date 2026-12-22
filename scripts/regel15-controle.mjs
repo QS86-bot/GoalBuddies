@@ -127,8 +127,8 @@ export const PLAFOND = Object.freeze({
  */
 export const LANGSTE = Object.freeze({
   // ⚠️ Stond op 511 (`GroepBeheer`) tot QS8-917 dat scherm splitste; de langste is nu `app/doel/[id].tsx`.
-  // 267 → 263 op 22-12-2026 (QS8-919): de statusknop van een mijlpaal staat in `src/schermen/doel/MijlpaalStatus.tsx`.
-  'app/': 263,
+  // 267 → 261 op 22-12-2026 (QS8-919): de statusknop van een mijlpaal staat in `src/schermen/doel/MijlpaalStatus.tsx`.
+  'app/': 261,
   // ⚠️ Stond op 70 (`Weekplanblok`) tot QS8-912 de vier tekstknoppen per stap door symbolen verving; 68 tot QS8-912 de weghaal- en meldknop van ChatRegel verving.
   'src/shared/ui/': 66,
   'scripts/': 205,

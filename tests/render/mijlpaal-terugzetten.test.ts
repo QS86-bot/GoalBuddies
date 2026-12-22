@@ -15,7 +15,9 @@ import { renderScherm, ruimAllesOp } from './scherm';
  *
  * IJKING — met de hand, 22-12-2026, één mutatie per grendel:
  *   A  de knop altijd tonen bij `done` -> 'na 24 uur', 'afgerond doel' en 'loopt het venster af' rood
- *   B  `isTeamgroep` uit de uitleg -> 'bij een teamaandeel niet' rood
+ *   B  `!aandeel` uit `useMeldtInGroep` -> 'bij een aandeel niet' rood
+ *   B2 op de soort groep beslissen (`organization_id`) -> 'een gewoon doel in een teamgroep' rood
+ *   B3 `isAandeel()` geeft `true` bij een fout -> 'is niet te lezen' rood
  *   C  de vertaling van 23514 weg -> 'loopt het venster af' rood
  *   D  niet verversen na een weigering -> 'loopt het venster af' rood
  */
@@ -29,13 +31,23 @@ const rij = (velden: object) => ({
 
 let rijen: object[] = [];
 let fout: { code: string; message: string } | null = null;
+let aandelen: object[] | null = [];
 const gezet = vi.fn();
 const gemeld = vi.fn();
 
 vi.mock('@/lib/observability', () => ({ reportError: (...a: unknown[]) => gemeld(...a) }));
 vi.mock('@/lib/supabase', () => ({
   supabase: () => ({
-    from: () => ({
+    from: (tabel: string) => ({
+      // Alleen `team_goal_shares` wordt langs hier gelezen; `null` staat voor een storing.
+      select: () => ({
+        eq: () => ({
+          limit: async () => {
+            expect(tabel).toBe('team_goal_shares');
+            return aandelen ? { data: aandelen, error: null } : { data: null, error: { code: '08006', message: 'weg' } };
+          },
+        }),
+      }),
       update: (waarden: object) => ({
         eq: async () => {
           gezet(waarden);
@@ -57,11 +69,12 @@ const knop = () =>
 const wacht = () => new Promise((r) => setTimeout(r, 0));
 const tekst = () => document.body.textContent ?? '';
 
+const DOEL = '00000000-0000-4000-8000-000000000919';
 const groep = (organization_id: string | null) => ({ group_id: 'gr-1', name: 'Groep', zichtbaarheid: 'beschermd', organization_id });
 
 async function toon({ status = 'active', groepen = [] as object[] } = {}) {
   const { Mijlpalen } = await import('../../app/doel/[id]');
-  const doel = { id: 'g-1', owner_id: 'u-1', title: 'Doel', target_date: '2027-04-15', status };
+  const doel = { id: DOEL, owner_id: 'u-1', title: 'Doel', target_date: '2027-04-15', status };
   await renderScherm(() =>
     createElement(Mijlpalen, { doel: doel as never, groepen: groepen as never, onKlaar: () => {}, onCoach: () => {} }),
   );
@@ -73,6 +86,7 @@ beforeEach(() => {
   gezet.mockClear();
   gemeld.mockClear();
   fout = null;
+  aandelen = [];
 });
 afterEach(() => ruimAllesOp());
 
@@ -93,11 +107,29 @@ describe('Een gehaalde mijlpaal terugzetten (QS8-919)', () => {
     expect(tekst()).toContain(nl['mijlpaal.terug_kan_groep']);
   });
 
-  it('bij een teamaandeel niet, want daar plaatst de database geen bericht', async () => {
+  it('een gewoon doel in een teamgroep krijgt die zin ook, want daar staat het bericht', async () => {
     rijen = [rij({ completed_at: uurGeleden(1) })];
     await toon({ groepen: [groep('org-1')] });
-    expect(tekst()).toContain(nl['mijlpaal.terug_kan']);
-    expect(tekst()).not.toContain('Het bericht in je groep');
+    expect(tekst()).toContain(nl['mijlpaal.terug_kan_groep']);
+  });
+
+  it.each([['team', 'org-1'], ['eigen', null]])(
+    'bij een aandeel niet, in een %sgroep, want daarover plaatst de database geen bericht',
+    async (_soort, organisatie) => {
+      rijen = [rij({ completed_at: uurGeleden(1) })];
+      aandelen = [{ goal_id: DOEL }];
+      await toon({ groepen: [groep(organisatie)] });
+      await vi.waitFor(() => expect(tekst()).not.toContain('Het bericht in je groep'));
+      expect(tekst()).toContain(nl['mijlpaal.terug_kan']);
+    },
+  );
+
+  it('is niet te lezen of het een aandeel is, dan verzwijgt het scherm het bericht niet', async () => {
+    rijen = [rij({ completed_at: uurGeleden(1) })];
+    aandelen = null;
+    await toon({ groepen: [groep(null)] });
+    await vi.waitFor(() => expect(gemeld).toHaveBeenCalled());
+    expect(tekst()).toContain(nl['mijlpaal.terug_kan_groep']);
   });
 
   it('na 24 uur is de knop weg en staat er waarom', async () => {

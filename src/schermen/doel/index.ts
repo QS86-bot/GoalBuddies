@@ -1,4 +1,4 @@
 export { ADEMPAUZE_PARAM, adempauzeWeekUit, doelMetAdempauze } from './adempauzeparameter';
 export { achterafIngesteld, bevestigingNaInplannen } from './adempauze-uitkomst';
 export { useWeekpasVerbruikt, type WeekpasBijAdempauze } from './weekpas-op-periode';
-export { MijlpaalStatusknop, MijlpaalTerugUitleg } from './MijlpaalStatus';
+export { MijlpaalStatusknop, MijlpaalTerugUitleg, useMeldtInGroep } from './MijlpaalStatus';

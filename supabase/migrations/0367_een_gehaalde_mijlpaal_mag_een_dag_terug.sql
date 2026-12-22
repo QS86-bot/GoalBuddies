@@ -51,6 +51,8 @@ begin
 
   -- ⚠️ Een afgerond doel gaat niet meer open (`rond_doel_af()`, 0057), en zijn
   --    straf is dan al vervallen. Een open mijlpaal eronder zou dat tegenspreken.
+  --    Deze toets leest onder de RLS van de aanroeper: `goals_select` moet minstens
+  --    zo ruim blijven als `milestones_write`, anders valt hij stil weg.
   if exists (select 1 from goals g where g.id = old.goal_id and g.status = 'completed') then
     raise exception 'Een mijlpaal van een afgerond doel blijft gehaald'
       using errcode = 'check_violation',

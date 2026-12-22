@@ -13,6 +13,7 @@ import {
   type WeekpasBijAdempauze,
   MijlpaalStatusknop,
   MijlpaalTerugUitleg,
+  useMeldtInGroep,
 } from '@/schermen/doel';
 import { StrafIntrekken } from '@/schermen/straf';
 import { LosAandeel } from '@/schermen/teamdoel';
@@ -2108,10 +2109,8 @@ export function Mijlpalen({
   const [fout, setFout] = useState<string | null>(null);
   const [ronde, setRonde] = useState(0);
 
-  const mijlpalen = useAsyncMetTerugval(() => fetchMijlpalen(doel.id), LEGE_MIJLPALEN, [
-    doel.id,
-    ronde,
-  ]);
+  const meldtInGroep = useMeldtInGroep(doel.id, groepen.length > 0);
+  const mijlpalen = useAsyncMetTerugval(() => fetchMijlpalen(doel.id), LEGE_MIJLPALEN, [doel.id, ronde]);
 
   const ververs = () => {
     setRonde((n) => n + 1);
@@ -2224,7 +2223,7 @@ export function Mijlpalen({
                 <Caption>{t('mijlpalenblok.streefdatum', { datum: toonDatum(m.target_date, opmaaktaal()) })}</Caption>
               )}
 
-              <MijlpaalTerugUitleg mijlpaal={m} doelstatus={doel.status} groepen={groepen} />
+              <MijlpaalTerugUitleg mijlpaal={m} doelstatus={doel.status} meldtInGroep={meldtInGroep} />
                 </>
               }
               acties={

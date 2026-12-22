@@ -388,6 +388,9 @@ describe.runIf(rlsTestsConfigured)('een organisatie archiveren (QS8-880)', () =>
     expect(links).toEqual([]);
     expect(await als(bert, () => organisaties.isLosAandeel(aandeel))).toBe(true);
     expect(await als(bert, () => organisaties.isLosAandeel(gewoon))).toBe(false);
+    // QS8-919: ook los blijft het een aandeel, en dus zonder groepsbericht (0321).
+    expect(await als(bert, () => organisaties.isAandeel(aandeel))).toBe(true);
+    expect(await als(bert, () => organisaties.isAandeel(gewoon))).toBe(false);
     // Een teamgenoot leest het niet ineens: zijn team is gearchiveerd en het hangt er niet meer aan.
     expect(await tel(cleo, 'goals', 'id', aandeel)).toBe(0);
 
