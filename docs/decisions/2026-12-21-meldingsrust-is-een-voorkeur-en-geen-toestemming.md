@@ -30,6 +30,9 @@ kolom. De samenvatting zelf is QS8-938 (geblokkeerd door dit issue).
    `notify_group_digest` weg). Orchestrator B vroeg om de UI in deel A; de eerlijke zin is de
    prijs. Geen optimistic update: het scherm toont wat de database bevestigde.
 
+**Besluit Quinten 22-12:** de afdrukken van #941 zijn akkoord, inclusief de zin op het scherm dat de samenvatting er nog
+niet is.
+
 ## Domeinregel 7, de twee vragen
 
 - *Kan hieruit iemands gemiste week worden afgeleid?* Nee. De kolom zegt hoe iemand nieuws wil
