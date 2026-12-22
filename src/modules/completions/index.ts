@@ -69,3 +69,20 @@ export {
   uploadBewijsfoto,
   verwijderBewijsfoto,
 } from './bewijsfoto';
+
+export {
+  APPLAUS_PER_OPVRAAG,
+  applausMelding,
+  fetchApplaus,
+  geefApplaus,
+} from './applaus';
+
+export {
+  APPLAUS_PLAFOND,
+  APPLAUS_SOORTEN,
+  groepeerApplaus,
+  type ApplausRij,
+  type ApplausSoort,
+} from './applaus-schemas';
+
+export { geverNamen } from './applaus-weergave';

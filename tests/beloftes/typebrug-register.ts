@@ -66,6 +66,16 @@ export interface Vondst {
 
 export const BRUGGEN: readonly Brug[] = [
   {
+    pad: 'src/modules/completions/applaus.tijdelijk.ts',
+    sleutel: 'completion_applause',
+    reden: 'migratie 0367 (QS8-932) staat nog niet op productie; applaus op een goedgekeurde voltooiing',
+  },
+  {
+    pad: 'src/modules/completions/applaus.tijdelijk.ts',
+    sleutel: 'geef_applaus',
+    reden: 'migratie 0367 (QS8-932) staat nog niet op productie; applaus geven',
+  },
+  {
     pad: 'src/modules/goals/weekpas-achteraf.tijdelijk.ts',
     sleutel: 'open_adempauzeroutes',
     reden: 'migratie 0357 (QS8-874) staat nog niet op productie; de route naar een adempauze achteraf',

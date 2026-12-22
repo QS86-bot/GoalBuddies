@@ -40,6 +40,8 @@ function bericht(over: Partial<ChatBericht> & { id: string; created_at: string }
     prestatie: null,
     subject_name: null,
     actor_name: null,
+    subject_id: null,
+    completion_id: null,
     aantal: null,
     ...over,
   };

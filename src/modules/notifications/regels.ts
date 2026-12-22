@@ -50,7 +50,9 @@ export type Melding =
   | 'commitment_witness'
   | 'commitment_reverted'
   /** QS8-755: één positieve dagmelding per groep. Standaard uit (0310). */
-  | 'group_digest';
+  | 'group_digest'
+  /** QS8-932: één bundel per dag voor applaus op een goedgekeurde voltooiing. Standaard uit (0367). */
+  | 'applause_digest';
 
 /**
  * De soorten, als waarde — zodat een test ze kan opsommen zonder ze over te
@@ -65,6 +67,7 @@ export const MELDINGSOORTEN: readonly Melding[] = [
   'commitment_witness',
   'commitment_reverted',
   'group_digest',
+  'applause_digest',
 ] as const;
 
 /** Zoals `profiles.reminder_tone`. */
@@ -396,6 +399,15 @@ const SOORTEN: Readonly<Record<Taalcode, Readonly<Record<Tekstsleutel, SoortTeks
       zonderNaam: 'Er is iets te vieren in een van je groepen.',
       pad: '/',
     },
+    // ⚠️ Geen naam, geen aantal, geen groep en geen soort reactie (QS8-932): een
+    //    bundel die zegt hoeveel of van wie, is een teller, en een teller is een
+    //    klassement door de achterdeur. Ook geen emoji (CLAUDE.md, Emoji).
+    applause_digest: {
+      titel: 'Applaus',
+      metNaam: () => 'Je groep gaf je applaus.',
+      zonderNaam: 'Je groep gaf je applaus.',
+      pad: '/',
+    },
     commitment_reverted: {
       titel: 'Die inzet staat weer open',
       metNaam: (naam) => `De inzet van ${naam} waarvan jij getuige bent, is niet meer verschuldigd.`,
@@ -438,6 +450,12 @@ const SOORTEN: Readonly<Record<Taalcode, Readonly<Record<Tekstsleutel, SoortTeks
       titel: 'Good news',
       metNaam: (naam) => `There is something to celebrate in ${naam}.`,
       zonderNaam: 'There is something to celebrate in one of your groups.',
+      pad: '/',
+    },
+    applause_digest: {
+      titel: 'Applause',
+      metNaam: () => 'Your group gave you applause.',
+      zonderNaam: 'Your group gave you applause.',
       pad: '/',
     },
     commitment_reverted: {
@@ -719,6 +737,9 @@ export const VOORKEUR_PER_SOORT: Readonly<Record<Melding, keyof Meldingsvoorkeur
   //    hem geruststelt. Wie de ene wil, wil de andere.
   commitment_reverted: 'notify_commitment_witness',
   group_digest: 'notify_group_digest',
+  // ⚠️ Geen eigen kolom (QS8-932): applaus is goed nieuws over jezelf, net als
+  //    een goedgekeurde week, en wie die meldingen uitzet wil ook dit niet.
+  applause_digest: 'notify_approval_received',
 } as const;
 
 /**
@@ -787,6 +808,8 @@ export function meldingsoortVelden(
       return { notify_commitment_witness: aan };
     case 'group_digest':
       return { notify_group_digest: aan };
+    case 'applause_digest':
+      return { notify_approval_received: aan };
   }
 }
 
@@ -831,3 +854,31 @@ export const GROEPSDIGEST_GEBEURTENISSEN: readonly string[] = [
   'completion_approved',
   'goal_completed',
 ] as const;
+
+/**
+ * Het uur waarop de applausbundel mag vallen — QS8-932. Eén vast uur, zodat
+ * "per dag" geen kalenderrekenwerk is (correctheidsregel 7), en gelezen in de
+ * tijdzone van de ontvanger.
+ */
+export const APPLAUS_UUR = 19;
+
+/**
+ * Het lokale uur vanaf wanneer de applausbundel mag, of `null` als de stille
+ * uren hem nooit toelaten.
+ *
+ * ⚠️ Puur: de aanroeper geeft de stille uren en `verschovenUur` mee. Dit
+ *    bestand gaat via `edge:sync` naar Deno en heeft geen imports; de helper
+ *    staat in `shared/time`, nooit hier opnieuw uitgerekend.
+ */
+export function applausMeldUur(
+  verschuif: (uur: number, van: number | null, tot: number | null) => number | null,
+  stilteVan: number | null,
+  stilteTot: number | null,
+): number {
+  return verschuif(APPLAUS_UUR, stilteVan, stilteTot) ?? APPLAUS_UUR;
+}
+
+/** Mag de applausbundel nu, qua klok? Dit is de goedkope poort vóór de database. */
+export function applausIsAanDeBeurt(lokaalUur: number, meldUur: number): boolean {
+  return lokaalUur >= meldUur;
+}

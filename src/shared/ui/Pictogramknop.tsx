@@ -64,6 +64,9 @@ export const PICTOGRAMKNOP_GLYPHS = [
   'chat-outline',
   'account-multiple-outline',
   'cog-outline',
+  'hand-clap',
+  'thumb-up-outline',
+  'arm-flex-outline',
 ] as const;
 
 export type PictogramknopGlyph = (typeof PICTOGRAMKNOP_GLYPHS)[number];

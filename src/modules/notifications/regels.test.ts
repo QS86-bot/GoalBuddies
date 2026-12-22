@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
+import { inStilteVenster, verschovenUur } from '../../shared/time/stilte';
+import { localDateIn, partsIn } from '../../shared/time/zoned';
 import {
+  APPLAUS_UUR,
+  applausIsAanDeBeurt,
+  applausMeldUur,
   berichtVoor,
   GROEPSDIGEST_UUR,
   herinneringStandaard,
@@ -222,11 +227,13 @@ describe('de teksten', () => {
     //    Hij meldt bovendien alleen aan wie de heenweg al gehoord heeft; die
     //    grendel staat in `teruggedraaide_straffen_voor()` (0293) en onder toets
     //    in `tests/rls/straf-niet-meer-verschuldigd.test.ts`.
+    // ⚠️ **Zeven werd acht met QS8-932: `applause_digest`.** Goed nieuws over
+    //    jezelf, zonder naam of aantal; hij leent de kolom van `approval_received`.
     // ⚠️ **Zes werd zeven met QS8-755: `group_digest`.** Die gaat niet over een
     //    ander maar over de groep, zonder persoon, aantal of titel, en alleen
     //    uit positieve berichten die je al kunt lezen. Hij staat dus niet in
     //    `overEenAnder`; een soort die dat wel nodig had, kwam er niet in.
-    expect(MELDINGSOORTEN).toHaveLength(7);
+    expect(MELDINGSOORTEN).toHaveLength(8);
 
     const overEenAnder: Melding[] = ['commitment_witness', 'commitment_reverted'];
     expect(overEenAnder).toHaveLength(2);
@@ -745,5 +752,57 @@ describe('group_digest — QS8-755', () => {
   it('draait op één vast uur en zijn schakelaar schrijft één kolom', () => {
     expect(GROEPSDIGEST_UUR).toBe(19);
     expect(meldingsoortVelden('group_digest', true)).toEqual({ notify_group_digest: true });
+  });
+});
+
+describe('applause_digest — QS8-932', () => {
+  const TEGENSLAG = /gemist|missed|achter|behind|nog \d|bijna|almost|\d/i;
+  // Eén UTC-moment waarop Auckland (UTC+13 in december) al de volgende dag heeft.
+  const MOMENT = new Date('2026-12-22T18:30:00Z');
+
+  it('is een meldingsoort en leent de kolom van approval_received', () => {
+    expect(MELDINGSOORTEN).toContain('applause_digest');
+    expect(VOORKEUR_PER_SOORT.applause_digest).toBe('notify_approval_received');
+    expect(meldingsoortVelden('applause_digest', false)).toEqual({ notify_approval_received: false });
+    expect(
+      meldingPoortReden('applause_digest', { ...ALLES_AAN, notify_approval_received: false }),
+    ).not.toBeNull();
+    expect(meldingPoortReden('applause_digest', ALLES_AAN)).toBeNull();
+    expect(meldingPoortReden('applause_digest', ALLES_AAN, true)).toBe('stille uren');
+  });
+
+  it('noemt in beide talen geen naam, aantal of tegenslag en bevat geen emoji', () => {
+    for (const taal of ['nl', 'en'] as const) {
+      const metNaam = berichtVoor('applause_digest', { naam: 'Sanne', groepId: 'g-1' }, taal);
+      const zonder = berichtVoor('applause_digest', {}, taal);
+      expect(metNaam).toEqual(zonder);
+      expect(metNaam.body).not.toContain('Sanne');
+      expect(metNaam.pad).toBe('/');
+      expect(`${zonder.titel} ${zonder.body}`).not.toMatch(TEGENSLAG);
+      expect(`${zonder.titel} ${zonder.body}`).not.toMatch(/\p{Extended_Pictographic}/u);
+    }
+    expect(berichtVoor('applause_digest', {}, 'nl').body).toBe('Je groep gaf je applaus.');
+    expect(berichtVoor('applause_digest', {}, 'en').body).toBe('Your group gave you applause.');
+  });
+
+  it('beslist op het lokale uur van de ontvanger, in twee tijdzones', () => {
+    const ams = partsIn('Europe/Amsterdam', MOMENT).hour;
+    const auck = partsIn('Pacific/Auckland', MOMENT).hour;
+    expect([ams, auck]).toEqual([19, 7]);
+    expect(applausIsAanDeBeurt(ams, APPLAUS_UUR)).toBe(true);
+    expect(applausIsAanDeBeurt(auck, APPLAUS_UUR)).toBe(false);
+
+    // De lokale datum is die van de ontvanger: Auckland is al een dag verder.
+    expect(localDateIn('Europe/Amsterdam', MOMENT)).toBe('2026-12-22');
+    expect(localDateIn('Pacific/Auckland', MOMENT)).toBe('2026-12-23');
+  });
+
+  it('schuift door stille uren naar het eerste luide uur', () => {
+    expect(applausMeldUur(verschovenUur, null, null)).toBe(19);
+    // Stilte 18:00-07:00 sluit 19:00 in: pas om 07:00 is het weer luid.
+    expect(inStilteVenster(19, 18, 7)).toBe(true);
+    expect(applausMeldUur(verschovenUur, 18, 7)).toBe(7);
+    // Stilte buiten 19:00 verschuift niets.
+    expect(applausMeldUur(verschovenUur, 23, 7)).toBe(19);
   });
 });
