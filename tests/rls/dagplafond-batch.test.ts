@@ -22,7 +22,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { groepsperiodeVan } from '../../src/modules/buddies/periods';
-import { now, userCycle, type TimeZone } from '../../src/shared/time';
+import { addDays, now, userCycle, type TimeZone } from '../../src/shared/time';
 
 import { adminDb, createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 import { datumOver } from './datums';
@@ -43,9 +43,15 @@ const CYCLUS_START = userCycle(
   now(),
 ).startDate;
 
-/** Dag 0..6 van die cyclus — `afvinking_binnen_de_cyclus` laat alleen die zeven toe. */
+/**
+ * De week vóór die cyclus, voor de afvinkingen. Een dag na vandaag wordt sinds 0367
+ * geweigerd met dezelfde 23514, en dan meet de test die trigger en niet het plafond.
+ */
+const AFVINKSTART = addDays(CYCLUS_START, -7);
+
+/** Dag 0..6 van die week — `afvinking_binnen_de_cyclus` laat alleen die zeven toe. */
 function dagInCyclus(dag: number): string {
-  const d = new Date(`${CYCLUS_START}T00:00:00Z`);
+  const d = new Date(`${AFVINKSTART}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + dag);
   return d.toISOString().slice(0, 10);
 }
@@ -265,7 +271,7 @@ describe.runIf(rlsTestsConfigured)('een dagplafond begrenst ook de batch', () =>
             Array.from({ length: 72 }, (_, i) => ({
               goal_id: goalId,
               title: `afvink ${i}`,
-              cycle_start_date: CYCLUS_START,
+              cycle_start_date: AFVINKSTART,
             })),
           )
           .select('id');
@@ -282,6 +288,8 @@ describe.runIf(rlsTestsConfigured)('een dagplafond begrenst ook de batch', () =>
         const { error } = await alice.db.from('day_checkins').insert(rijen);
 
         expect(uitkomst(error)).toBe('geweigerd 23514');
+        // ⚠️ De code alleen is niet genoeg: drie triggers op deze tabel geven 23514.
+        expect(error?.message).toContain('Te veel dagafvinkingen');
         const eerste = weekdoelen.data[0];
         if (eerste === undefined) throw new Error('geen weekdoelen aangemaakt');
         expect(await aantal('day_checkins', 'weekly_goal_id', eerste.id)).toBe(0);

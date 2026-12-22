@@ -1317,6 +1317,7 @@ export const nl = {
   //    beoordeelt. Houd dat vast in élke vertaling.
   'voltooiing.notitie_nodig':
     'Schrijf er kort bij wat je gedaan hebt. Je buddy heeft iets nodig om op te reageren.',
+  'voltooiing.week_niet_begonnen': 'Deze week is nog niet begonnen.',
   'voltooiing.geweigerd':
     'Je afronding werd geweigerd. Vraagt je groep om een notitie? Eén zin is genoeg; ' +
     'maximaal 2000 tekens.',
@@ -2962,6 +2963,7 @@ export const nl = {
   'ritme.vink_af_label': 'Vink vandaag af voor "{titel}"',
   'ritme.maak_ongedaan_label': 'Maak de afvinking van vandaag ongedaan voor "{titel}"',
   'ritme.afvinken_mislukt': 'Dat afvinken lukte niet.',
+  'ritme.dag_niet_begonnen': 'Deze dag is nog niet begonnen.',
   'ritme.buiten_de_week': 'Die dag hoort niet bij deze week.',
   'ritme.onder_de_vloer': 'Deze week haalt de vloer nog niet, dus er valt nog niets af te ronden.',
   'ritme.te_veel_deze_dag': 'Je hebt vandaag te veel afgevinkt. Probeer het morgen weer.',

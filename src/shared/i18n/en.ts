@@ -938,6 +938,7 @@ export const en: Record<Sleutel, string> = {
 
   'voltooiing.notitie_nodig':
     'Add a short note about what you did. Your buddy needs something to respond to.',
+  'voltooiing.week_niet_begonnen': "This week hasn't started yet.",
   'voltooiing.geweigerd':
     'Your submission was refused. Does your group ask for a note? One sentence is enough; ' +
     'at most 2000 characters.',
@@ -2420,6 +2421,7 @@ export const en: Record<Sleutel, string> = {
   'ritme.vink_af_label': 'Tick off today for "{titel}"',
   'ritme.maak_ongedaan_label': "Undo today's tick for \"{titel}\"",
   'ritme.afvinken_mislukt': "That didn't save.",
+  'ritme.dag_niet_begonnen': "This day hasn't started yet.",
   'ritme.buiten_de_week': "That day isn't part of this week.",
   'ritme.onder_de_vloer': "This week hasn't reached its floor yet, so there's nothing to wrap up.",
   'ritme.te_veel_deze_dag': "You've ticked off too much today. Try again tomorrow.",
