@@ -196,8 +196,8 @@ export function Koppelvraag({ goalId, groep, stand, onKlaar, onVerouderd, childr
  */
 export function DeelStap(props: Omit<ActieProps, keyof Deelstandlading | 'meteen'>) {
   const { goalId } = props;
-  const { data: stand, loading, herlaad } = useAsync(() => laadDeelstand(goalId), [goalId]);
+  const { stand, laden, herlaad, onVerouderd } = useDeelstand(goalId, props.onVerouderd);
 
   if (stand?.antwoord === null) return <GevoeligheidsVraag goalId={goalId} onGewijzigd={herlaad} />;
-  return <Koppelactie {...props} meteen stand={stand} laden={loading} />;
+  return <Koppelactie {...props} meteen stand={stand} laden={laden} onVerouderd={onVerouderd} />;
 }

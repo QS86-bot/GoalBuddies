@@ -12,7 +12,7 @@ migratie 0368 dwingt af wat het betekent. Alle keuzes hieronder zijn van Quinten
 ## Wat besloten is
 
 - **V1.** Een later "ja" haalt niets weg: de koppeling blijft. In een gewone groep vraagt de app of dat zo mag blijven, in een
-  teamgroep is "niet meer delen" de enige keuze. Een collega met de teamcode die geen lid is, ziet de titel niet.
+  teamgroep is "niet meer delen" de enige keuze. Over de uitnodigingskaart: zie V8.
 - **V2.** "Ja" bij een teamaandeel: er komt geen aandeel en geen doel, en het antwoord wordt niet bewaard.
 - **V3.** Buddy's zoeken kan nog niet met zo'n doel, en het scherm zegt dat. Een voorstel per groep is een eigen issue.
 - **V4.** Een keuze zonder voorselectie plus een knop. Eén knop die meteen deelt is geen uitdrukkelijke toestemming.
@@ -29,22 +29,23 @@ migratie 0368 dwingt af wat het betekent. Alle keuzes hieronder zijn van Quinten
 - **De client stuurt mee wat hij liet zien.** Is de groep intussen omgezet, dan weigert de database en leest het scherm opnieuw.
 - **Weigeringen gaan niet naar Sentry**: een doel-id met deze reden is zelf een gezondheidsgegeven.
 
-📏 Geijkt op 22-12-2026: 24 grendels met de hand gebroken, elke keer rood op de test die bij die grendel hoort
+📏 Geijkt op 22-12-2026: 23 grendels met de hand gebroken, elke keer rood op de test die bij die grendel hoort
 (`tests/rls/doel-deelbevestiging.test.ts`).
 
-## Open, vóór het landen (security-review, 22-12-2026)
+## Na de security-review: V8 en V9 (Quinten, 22-12-2026)
 
-- **De uitnodigingskaart verraadt het antwoord.** 📏 Gemeten: bij "nee" ziet een niet-lid de titel, bij "ja" niet. Wie lid is
-  en de kaart met een tweede account opent, weet dus welk doel gevoelig is. Voorstel: een niet-lid ziet nooit een doeltitel.
-  Dat raakt V1 en besluit d2 (b) van QS8-947, dus het ligt bij Quinten.
-- **De bevestigingszin noemt te weinig.** 📏 Gemeten: een groepsgenoot leest ook de omschrijving en de mijlpalen. De nieuwe
-  zin ligt bij Quinten.
+- **V8. Wie geen lid is, ziet op de uitnodigingskaart nooit een doeltitel.** Van geen enkel doel, ook een collega met de
+  teamcode niet. ⚠️ **Voor teams wijkt dit af van besluit d2 (b) in QS8-947**, waar een organisatielid de volle kaart hield:
+  namen blijven, doeltitels gaan weg. 📏 De eerste versie liet alleen de gevoelige titel weg, en dat was een orakel: bij "nee"
+  stond de titel er, bij "ja" niet. **Iets weglaten omdat het gevoelig is, vertelt dat het gevoelig is.**
+- **V9. De zin boven de bevestiging noemt ook de omschrijving en de mijlpalen.** 📏 Een groepsgenoot leest die. Deze wijziging
+  landt na PR #958 (QS8-954), dat de notitie en de foto van een week afschermt.
+- ⚠️ **Nog open bij Quinten (V10):** een groepsgenoot leest ook de huidige reeks (`group_visible_streaks`), ook als die op nul
+  staat, en na #958 de notitie en foto zolang een week op een oordeel wacht. De zin noemt dat nog niet.
 
 ## Aannames
 
 - Wie niet op "zo houden?" reageert, houdt de koppeling en de vraag.
 - "Ja", "nee" en weer "ja" bewaart een bestaande bevestiging zolang de koppeling staat.
 - De bevestiging verdwijnt bij ontkoppelen, dus achteraf is de toestemming niet aan te tonen. Vraag voor de jurist (QS8-973).
-- De zin over wat de groep ziet noemt titel, streefdatum en weken. PR #958 raakt wat de groep van notities ziet; lees de zin
-  opnieuw vlak voor het landen.
 - Routes buiten `goal_group_links` staan in QS8-982.

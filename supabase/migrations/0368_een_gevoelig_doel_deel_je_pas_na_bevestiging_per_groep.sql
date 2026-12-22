@@ -34,8 +34,9 @@
 --
 --
 -- Besluiten van Quinten, 22-12-2026 (op QS8-977), over wat de gebruiker merkt:
---   V1  een later "ja" in een teamgroep: de koppeling blijft, de enige keuze is "niet meer delen", en de titel is weg
---       voor een collega die geen lid van de groep is (7).
+--   V1  een later "ja" in een teamgroep: de koppeling blijft en de enige keuze is "niet meer delen".
+--   V8  wie geen lid is, ziet op de uitnodigingskaart nooit een doeltitel, ook een collega met de teamcode niet (7).
+--       Voor teams wijkt dat af van besluit d2 (b) in QS8-947.
 --   V2  "ja" bij het nemen van een teamaandeel: er komt geen aandeel (5).
 --   V3  buddy's zoeken kan nog niet met een gevoelig doel (6).
 --   V5  gaat de groep na de bevestiging open, dan vraagt de app het opnieuw. Daarom legt de bevestiging vast bij
@@ -903,7 +904,7 @@ revoke all on function public.buddyzoek_stand(uuid) from public, anon, authentic
 grant execute on function public.buddyzoek_stand(uuid) to authenticated;
 
 -- ---------------------------------------------------------------------------
--- 7. invite_preview(): een gevoelige titel alleen voor een lid
+-- 7. invite_preview(): doeltitels alleen voor een lid
 -- ---------------------------------------------------------------------------
 --
 -- Lichaam uit 0342, met de regels die 0368 noemen erbij.
@@ -1089,7 +1090,11 @@ begin
       --    de signed URL. Het scherm toont initialen, en dat is de terugval waar
       --    `Avatar` voor gemaakt is.
       'avatar_url', null,
+      -- ⚠️⚠️ QS8-977 (0368), besluit Quinten 22-12 (V8): wie geen lid van de groep is, krijgt nooit een doeltitel, van
+      --    geen enkel doel, ook een collega met de teamcode niet. Alleen de gevoelige titel weglaten verried juist welk
+      --    doel gevoelig is. Zet hier dus nooit een voorwaarde op `doel_gevoeligheid`.
       'goal_title', case
+        when not public.mag_groep_lezen(g.id) then null
         when ingelogd then (
           select gg.title
           from goals gg
@@ -1103,10 +1108,6 @@ begin
             --    QS8-661, besluit 21); deze definer sloeg die regel over. Binnen de
             --    definer is `auth.uid()` de aanroeper, dus je eigen aandeel blijft staan.
             and not public.is_aandeel_van_een_ander(gg.id)
-            -- ⚠️⚠️ QS8-977 (0368), besluit Quinten 22-12 (V1): de titel van een gevoelig doel ziet alleen een lid
-            --    van de groep. Een collega met de teamcode is dat niet.
-            and (public.mag_groep_lezen(g.id)
-                 or not exists (select 1 from doel_gevoeligheid d where d.goal_id = gg.id and d.gevoelig))
           order by gg.target_date asc
           limit 1
         )

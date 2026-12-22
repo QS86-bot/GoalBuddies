@@ -1066,7 +1066,7 @@ export interface Uitnodiging {
    */
   readonly teamgroep: boolean;
   readonly member_count: number;
-  /** Ziet deze bezoeker het volledige beeld? Alleen waar als hij ingelogd is. */
+  /** Krijgt deze bezoeker volledige namen? Een doeltitel krijgt alleen een lid (0368), zie `toontDoelen()`. */
   readonly detailed: boolean;
   readonly members: readonly UitnodigingLid[];
 }
@@ -1076,8 +1076,8 @@ export interface Uitnodiging {
  *
  * ⚠️ Dit is het enige eindpunt van de app dat zonder in te loggen bereikbaar is.
  *    Wie niet ingelogd is, krijgt sinds migratie 0019 minder te zien: de naam van
- *    de groep, het aantal leden, de huddledag en voornamen. Volledige namen,
- *    avatars en doeltitels zijn voor wie een account heeft.
+ *    de groep, het aantal leden, de huddledag en voornamen. Volledige namen zijn
+ *    voor wie een account heeft, doeltitels alleen voor een lid van de groep (0368).
  *
  *    De reden: koppelen is toestemming voor de gróép, niet voor iedereen aan wie
  *    de link ooit wordt doorgestuurd — en een link is nu juist bedoeld om door te

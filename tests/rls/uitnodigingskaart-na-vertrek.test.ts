@@ -172,7 +172,7 @@ describe.skipIf(!rlsTestsConfigured)('de uitnodigingskaart na een vertrek', () =
 
   describe('een gewone genodigde ziet de kaart waar hij voor bedoeld is', () => {
     it(
-      'toont de ledennaam én de doeltitel aan wie nog geen lid is',
+      'toont de ledennaam aan wie nog geen lid is, en de doeltitel alleen aan een lid (QS8-977, V8)',
       async () => {
         const uit = await kaart(f.genodigde);
 
@@ -181,10 +181,11 @@ describe.skipIf(!rlsTestsConfigured)('de uitnodigingskaart na een vertrek', () =
 
         const leden = uit?.members as { display_name?: string; goal_title?: string }[];
         expect(leden.length, 'de kaart noemt geen leden').toBeGreaterThan(0);
-        expect(
-          leden.some((m) => m.goal_title === 'Stoppen met drinken'),
-          'de doeltitel staat niet op de kaart — dát is waar hij voor is',
-        ).toBe(true);
+        expect(leden.every((m) => typeof m.display_name === 'string' && m.display_name !== '')).toBe(true);
+        expect(JSON.stringify(uit), 'een niet-lid las een doeltitel').not.toContain('Stoppen met drinken');
+
+        // ⚠️ De tegenproef: zonder een lid dat hem wél leest, bewijst de regel hierboven niets.
+        expect(JSON.stringify(await kaart(f.eigenaar))).toContain('Stoppen met drinken');
       },
       TEST_TIMEOUT,
     );

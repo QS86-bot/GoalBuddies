@@ -303,8 +303,8 @@ describe.skipIf(!rlsTestsConfigured)('een gevoelig doel delen (0368)', () => {
     });
   });
 
-  describe('de uitnodigingskaart (V1)', () => {
-    it('laat de titel van een gevoelig doel weg voor een collega die geen lid is, en toont hem aan een lid', async () => {
+  describe('de uitnodigingskaart (V8)', () => {
+    it('geeft een collega die geen lid is bij elk antwoord dezelfde kaart, zonder titel', async () => {
       const collega = await createTestUser('deelbev-collega');
       const org_ = (await rpc(baas, 'organisatie_uitnodigcode', { p_organization_id: org }))['code'];
       expect((await rpc(collega, 'word_organisatielid', { p_code: org_ })).ok).toBe(true);
@@ -319,10 +319,13 @@ describe.skipIf(!rlsTestsConfigured)('een gevoelig doel delen (0368)', () => {
       expect(await knop(anna, doel, apart)).toBeNull();
       const ziet = async (wie: TestUser) => JSON.stringify(await rpc(wie, 'invite_preview', { code: g!.invite_code }));
 
-      expect(await ziet(collega)).toContain('Kaartdoel');
+      const bijNee = await ziet(collega);
+      expect(bijNee).toContain('"detailed":true');
+      expect(bijNee).not.toContain('Kaartdoel');
       await antwoord(anna, doel, 'ja');
       expect(await gekoppeld(doel)).toEqual([apart]);
-      expect(await ziet(collega)).not.toContain('Kaartdoel');
+      // ⚠️ Gelijk, en niet alleen "zonder titel": elk verschil zegt een buitenstaander dat dit doel gevoelig is.
+      expect(await ziet(collega)).toBe(bijNee);
       expect(await ziet(baas)).toContain('Kaartdoel');
     });
   });

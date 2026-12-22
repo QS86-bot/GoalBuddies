@@ -7,6 +7,9 @@ Een gezondheids- of verslavingsdoel delen, in uiterlijk B, licht en donker, op 3
 - `3-eerst-antwoorden-*`: een doel zonder antwoord op *Wie gaat dit met je meemaken?*
 - `4-groepsscherm-*`: hetzelfde doel gekozen vanaf het groepsscherm.
 - `5-teamaandeel-*`: een teamaandeel nemen en "ja" kiezen.
+- `6-uitnodigingskaart-*`: de kaart voor wie ingelogd is en geen lid: namen wel, doeltitels nooit (V8). De groep
+  deelt een doel. Een ingelogde bezoeker treedt normaal vanzelf toe; hier is die ene aanroep met opzet laten mislukken,
+  zodat de kaart blijft staan.
 
 **Wat dit is:** de webexport van deze branch in Chromium, tegen de lokale database met migratie 0368 en echte tokens. In
 dezelfde run is de hele weg doorlopen: kiezen, vastleggen, en de koppeling staat in de database.

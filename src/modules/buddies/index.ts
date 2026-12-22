@@ -97,6 +97,7 @@ export {
   lidmaatschapStand,
   magAutomatischToetreden,
   titelIsVerlopen,
+  toontDoelen,
   uitnodigingsStand,
   type Actie,
   type LidmaatschapStand,

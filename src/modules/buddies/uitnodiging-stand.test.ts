@@ -5,6 +5,7 @@ import {
   lidmaatschapStand,
   magAutomatischToetreden,
   titelIsVerlopen,
+  toontDoelen,
   uitnodigingsStand,
 } from './uitnodiging-stand';
 
@@ -14,6 +15,17 @@ const stand = (i: Omit<Invoer, 'sessieLaadt'> & { sessieLaadt?: boolean }) =>
   uitnodigingsStand({ sessieLaadt: false, ...i });
 
 const groep = { group_id: 'g-1' };
+
+describe('toontDoelen (QS8-977)', () => {
+  it('noemt doelen alleen tegen een lid, zodat een verborgen titel niet als "deelt niets" leest', () => {
+    const met = (lidmaatschap: Invoer['lidmaatschap'], ingelogd = true) =>
+      toontDoelen(stand({ uitnodiging: groep, ingelogd, lidmaatschap }), true);
+    expect(met('actief')).toBe(true);
+    for (const l of ['geen', 'laden', 'onbekend'] as const) expect(met(l)).toBe(false);
+    expect(met('actief', false)).toBe(false);
+    expect(toontDoelen(stand({ uitnodiging: groep, ingelogd: true, lidmaatschap: 'actief' }), false)).toBe(false);
+  });
+});
 
 describe('uitnodigingsStand — de vier gevallen van QS8-708', () => {
   it('een bestaand lid ziet "al lid" en geen deelnemen', () => {

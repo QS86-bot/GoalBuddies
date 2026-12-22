@@ -91,6 +91,16 @@ export function magAutomatischToetreden(stand: UitnodigingsStand): boolean {
   return stand.soort === 'kan-deelnemen';
 }
 
+/**
+ * Zegt de kaart per persoon waar hij aan werkt? Alleen tegen een lid (QS8-977, 0368).
+ *
+ * ⚠️ De database geeft een niet-lid nooit een doeltitel, en `null` is voor hem dus geen "deelt niets". Zou het scherm
+ *    dat er toch van maken, dan staat er "Werkt nog niet aan een gedeeld doel" bij iemand die wel deelt.
+ */
+export function toontDoelen(stand: UitnodigingsStand, detailed: boolean): boolean {
+  return detailed && stand.soort === 'al-lid';
+}
+
 /** Wat staat er onder de uitnodigingskaart? De enige plek die dit beslist. */
 export type Actie = 'binnen' | 'controleren' | 'deelnemen' | 'inloggen' | 'geen';
 
