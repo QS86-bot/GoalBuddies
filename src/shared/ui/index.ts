@@ -164,4 +164,3 @@ export {
   type Viewer,
   type WeeklyGoalStatus,
 } from './metrics';
-export { MetRondje } from './prototype995';

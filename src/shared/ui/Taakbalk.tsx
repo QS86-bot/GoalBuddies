@@ -9,7 +9,6 @@ import { focusRing } from './a11y';
 import { heeftGrofteWijzer, raakminimum } from './raakmaat';
 import { abonneerMenu, leesMenuOpen, menuBijNavigatie, wisselMenu } from './menustand';
 import { useMeldingWacht } from './meldingstip';
-import { menuRondje, Rondje } from './prototype995';
 import { Groepskop } from './Text';
 import {
   actiefTabblad,
@@ -209,7 +208,6 @@ function MenuKop({ actief, open, stip, onWissel }: MenuKopProps) {
       ])}
     >
       <View style={styles.inhoud}>
-        {menuRondje(kopSleutel(actief)) ? <Rondje glyph={menuRondje(kopSleutel(actief))![0]} toon={menuRondje(kopSleutel(actief))![1]} /> : null}
         <Text style={[styles.label, { color: c.accent, fontWeight: '700' }]}>{naam}</Text>
         {stip && !open ? (
           <View
@@ -292,7 +290,6 @@ function Tab({ pad, sleutel, actief, stip }: TabProps) {
         ])}
       >
         <View style={styles.inhoud}>
-          {menuRondje(sleutel) ? <Rondje glyph={menuRondje(sleutel)![0]} toon={menuRondje(sleutel)![1]} /> : null}
           <Text
             style={[
               styles.label,

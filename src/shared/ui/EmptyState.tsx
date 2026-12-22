@@ -3,8 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { space } from '../theme';
 
 import { Button } from './Button';
-import { type Glyph, Rondje } from './prototype995';
-import { Body, Caption, Subheading } from './Text';
+import { Caption } from './Text';
 
 /**
  * De lege staat.
@@ -38,18 +37,7 @@ interface Props {
     | undefined;
 }
 
-export function EmptyState({ title, body, action, groot = false }: Props & { readonly groot?: boolean }) {
-  if (groot) {
-    const glyph: Glyph = /doel/i.test(title) ? 'bullseye-arrow' : 'format-list-checks';
-    return (
-      <View style={{ alignItems: 'center', gap: 8, paddingVertical: 28 }}>
-        <Rondje glyph={glyph} toon={glyph === 'bullseye-arrow' ? 'groen' : 'blauw'} maat={44} />
-        <Subheading>{title}</Subheading>
-        <Body muted>{body}</Body>
-        {action ? <Button onPress={action.onPress}>{action.label}</Button> : null}
-      </View>
-    );
-  }
+export function EmptyState({ title, body, action }: Props) {
   return (
     <View style={styles.regel}>
       <Caption>{zin(title, body)}</Caption>

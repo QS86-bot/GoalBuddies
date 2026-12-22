@@ -8,7 +8,6 @@ import {
   Caption,
   Card,
   DoelStandKaart,
-  MetRondje,
   Subheading,
   weekpasAanbod,
   weekpasUitleg,
@@ -55,7 +54,7 @@ export function StandBlok({
   if (nogNietsTeTellen(rijen)) {
     return (
       <Card nested>
-        <MetRondje kop={t('vandaag.stand')}><Subheading>{t('vandaag.stand')}</Subheading></MetRondje>
+        <Subheading>{t('vandaag.stand')}</Subheading>
         <Body muted>{t('vandaag.stand_leeg')}</Body>
       </Card>
     );
@@ -200,7 +199,7 @@ function StandKaarten({
   Weigeringen) {
   return (
     <Card nested>
-      <MetRondje kop={t('vandaag.stand')}><Subheading>{t('vandaag.stand')}</Subheading></MetRondje>
+      <Subheading>{t('vandaag.stand')}</Subheading>
       {/*
         ⚠️ Niet meer "een week telt zodra je vloer gehaald is". Dat gebruikt
            "vloer" als bekend woord, en het klopte bovendien niet voor een

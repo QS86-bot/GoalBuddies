@@ -7,7 +7,6 @@ import { radius, useTheme } from '../theme';
 import { useReducedMotion } from './a11y';
 import { bewegingsStijl } from './beweging';
 import { milestoneProgress } from './metrics';
-import { Ring } from './prototype995';
 import { Caption } from './Text';
 
 /**
@@ -37,17 +36,37 @@ export function MilestoneProgress({ done, total, showCount = true }: Props) {
   const deel = milestoneProgress(done, total);
   const percentage = Math.round(deel * 100);
 
-  void reduced; void theme; void percentage; void bewegingsStijl; void Platform; void radius;
   return (
-    <View style={styles.blok}>
-      <Ring deel={deel} label={t('mijlpaal.voortgang_label', { gehaald: done, totaal: total })} />
-      {showCount ? <Caption>{total === 0 ? t('mijlpalen.geen') : t('mijlpalen.voortgang', { done, total })}</Caption> : null}
+    <View
+      style={styles.blok}
+      accessibilityRole="progressbar"
+      accessibilityLabel={t('mijlpaal.voortgang_label', { gehaald: done, totaal: total })}
+      accessibilityValue={{ min: 0, max: 100, now: percentage }}
+    >
+      <View style={[styles.spoor, { backgroundColor: theme.colors.panelDark }]}>
+        <View
+          style={[
+            styles.vulling,
+            {
+              backgroundColor: theme.roles.progress,
+              width: `${percentage}%`,
+              ...bewegingsStijl(reduced, Platform.OS === 'web', 260),
+            },
+          ]}
+        />
+      </View>
+
+      {showCount ? (
+        <Caption>
+          {total === 0 ? t('mijlpalen.geen') : t('mijlpalen.voortgang', { done, total })}
+        </Caption>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  blok: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  blok: { gap: 5 },
   spoor: { height: 6, borderRadius: radius.pill, overflow: 'hidden' },
   vulling: { height: '100%', borderRadius: radius.pill },
 });

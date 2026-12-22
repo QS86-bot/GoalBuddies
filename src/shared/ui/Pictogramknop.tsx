@@ -165,22 +165,17 @@ function Inhoud({ glyph, tekst, laden, kleur }: { readonly glyph: PictogramknopG
 }
 
 export function Pictogramknop({
-  glyph: glyphIn,
+  glyph,
   onPress,
   accessibilityLabel,
   variant = 'stil',
   disabled = false,
-  tekst: tekstIn,
-  block: blockIn = false,
+  tekst,
+  block = false,
   gekozen,
   bezig,
   laden = false,
 }: Props) {
-  // PROTOTYPE QS8-995: tekst alleen bij verwijderen.
-  void tekstIn; void blockIn;
-  const glyph = glyphIn;
-  const block = false;
-  const tekst = glyphIn === 'trash-can-outline' ? 'Verwijderen' : undefined;
   const theme = useTheme();
   const [heeftFocus, setFocus] = useState(false);
   const [hover, setHover] = useState(false);

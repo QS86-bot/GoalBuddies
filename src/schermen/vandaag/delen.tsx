@@ -103,8 +103,6 @@ export function ToevoegKnoppen({
 }) {
   return (
     <View style={styles.toevoegen}>
-      <Caption>{t('vandaag.toevoegen_uitleg')}</Caption>
-<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
       <Pictogramknop
         glyph="plus"
         block
@@ -112,11 +110,11 @@ export function ToevoegKnoppen({
         accessibilityLabel={t('vandaag.weekdoel_toevoegen')}
         onPress={onWeekdoel}
       />
+      <Caption>{t('vandaag.toevoegen_uitleg')}</Caption>
 
       <Button variant="stil" block onPress={onOverzicht}>
         {t('overzicht.open')}
       </Button>
-</View>
     </View>
   );
 }
