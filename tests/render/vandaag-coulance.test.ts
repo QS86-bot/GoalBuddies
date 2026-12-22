@@ -144,6 +144,8 @@ describe('Vandaag rekent met de aanmaakdatum van het account — QS8-806', () =>
  *   A  `delen.tsx` geeft `v.cyclus.startDate` als `cyclusStart` -> rood: 2 (de kaart).
  *   B  `useAfvinkingen()` haalt de kaartdagen uit `cyclus` -> rood: 2 (de kaart).
  *   C  `Weekstrook` leest `v.afvinkingen` -> rood: 2 (de weekstrook).
+ *   D  de cirkel staat er altijd -> rood: 4 (geen cirkel in de coulance).
+ *   E  `ritmeStand()` toont "nog x dagen" ook na de week -> rood: 2.
  */
 function Scherm() {
   const v = useVandaag();
@@ -187,6 +189,54 @@ describe('een ritme-kaart in de coulance — QS8-942', () => {
       // De strook op de kaart is die van vorige week, niet de lopende.
       expect(labels()).toContain(t('ritme.strook_open', { datum: addDays(g.vorige as IsoDate, 6) }));
       expect(labels()).not.toContain(t('ritme.strook_open', { datum: g.week }));
+    });
+  }
+
+  // Het label van de cirkel eindigt op zijn toestand, dus op het begin zoeken.
+  const cirkel = () => labels().some((l) => l?.startsWith(t('ritme.vink_af_label', { titel: 'Hardlopen' })));
+  const nogTotDeVloer = (aantal: number) => t('ritme.vloer_nog_niet', { aantal });
+
+  for (const g of gevallen) {
+    it(`heeft in de coulance geen dagcirkel en geen "nog x dagen" (startdag ${g.naam})`, async () => {
+      freezeNow(new Date(g.nu));
+      db.profiel = profiel(g.dag, '2026-01-01T00:00:00Z');
+      db.weekdoelen = [weekdoel(g.vorige)];
+      db.checkins = [{ weekly_goal_id: 'w1', local_date: g.vorige }];
+
+      const scherm = await renderScherm(Scherm);
+      await scherm.wacht();
+
+      expect(scherm.tekst()).toContain('Hardlopen');
+      expect(cirkel()).toBe(false);
+      expect(scherm.tekst()).not.toContain(nogTotDeVloer(1));
+      expect(scherm.tekst()).toContain(t('ritme.dagen_gehaald', { gehaald: 1, plafond: 5 }));
+    });
+
+    it(`houdt "Vloer gehaald" in de coulance (startdag ${g.naam})`, async () => {
+      freezeNow(new Date(g.nu));
+      db.profiel = profiel(g.dag, '2026-01-01T00:00:00Z');
+      db.weekdoelen = [weekdoel(g.vorige)];
+      db.checkins = [0, 1].map((n) => ({ weekly_goal_id: 'w1', local_date: addDays(g.vorige as IsoDate, n) }));
+
+      const scherm = await renderScherm(Scherm);
+      await scherm.wacht();
+
+      expect(scherm.tekst()).toContain(t('ritme.vloer_gehaald'));
+      expect(cirkel()).toBe(false);
+    });
+
+    it(`heeft in de lopende week wel cirkel en vloerregel (startdag ${g.naam})`, async () => {
+      freezeNow(new Date(g.nu));
+      // Een account van na de rollover heeft geen vorige week, dus geen coulance.
+      db.profiel = profiel(g.dag, g.vers);
+      db.weekdoelen = [weekdoel(g.week)];
+      db.checkins = [];
+
+      const scherm = await renderScherm(Scherm);
+      await scherm.wacht();
+
+      expect(cirkel()).toBe(true);
+      expect(scherm.tekst()).toContain(nogTotDeVloer(2));
     });
   }
 
