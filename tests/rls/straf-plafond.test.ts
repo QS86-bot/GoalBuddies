@@ -27,6 +27,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { addDays, localDateIn, now, type IsoDate, type TimeZone } from '../../src/shared/time';
 import {
+  koppelDoel,
   adminDb,
   createTestUser,
   removeTestUsers,
@@ -266,7 +267,7 @@ describe.skipIf(!rlsTestsConfigured)('het plafond op straffen', () => {
         //    verzoek (A7), en zonder deze grens is dát de omweg.
         const doelId = await versDoel('PLAFOND verzoek');
         expect(
-          (await adminDb().from('goal_group_links').insert({ goal_id: doelId, group_id: w.groupId }))
+          (await koppelDoel(adminDb(), { goal_id: doelId, group_id: w.groupId }))
             .error,
         ).toBeNull();
 
@@ -547,9 +548,7 @@ describe.skipIf(!rlsTestsConfigured)('het plafond op straffen', () => {
       if (doel.error) throw new Error(`doel ${titel}: ${doel.error.message}`);
       const doelId = doel.data.id as string;
 
-      const koppel = await adminDb()
-        .from('goal_group_links')
-        .insert({ goal_id: doelId, group_id: w.groupId });
+      const koppel = await koppelDoel(adminDb(), { goal_id: doelId, group_id: w.groupId });
       if (koppel.error) throw new Error(`koppelen: ${koppel.error.message}`);
 
       // Het verzoek zelf gaat via de RPC, met een datum die dan nog geldig is —
@@ -957,9 +956,7 @@ describe.skipIf(!rlsTestsConfigured)('het plafond op straffen', () => {
       if (doel.error) throw new Error(`doel ${titel}: ${doel.error.message}`);
       const doelId = doel.data.id as string;
 
-      const koppel = await adminDb()
-        .from('goal_group_links')
-        .insert({ goal_id: doelId, group_id: w.groupId });
+      const koppel = await koppelDoel(adminDb(), { goal_id: doelId, group_id: w.groupId });
       if (koppel.error) throw new Error(`koppelen ${titel}: ${koppel.error.message}`);
 
       const straf = await w.alice.db
