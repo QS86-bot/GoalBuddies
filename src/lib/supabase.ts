@@ -48,10 +48,25 @@ const TIMEOUT_MS = 15_000;
  */
 const FUNCTIE_TIMEOUT_MS = 35_000;
 
-function fetchMetTimeout(invoer: RequestInfo | URL, opties?: RequestInit): Promise<Response> {
+/**
+ * Een verlopen timeout heet hier `AbortError` — QS8-950.
+ *
+ * ⚠️ `AbortSignal.timeout()` breekt af met een `TimeoutError`, en postgrest-js herkent
+ *    alleen `AbortError` als definitief. Elke GET die bleef hangen ging daardoor drie
+ *    keer opnieuw: 4 × 15 s plus 1, 2 en 4 s wachten is 67 seconden spinner in plaats
+ *    van 15. Een echte netwerkfout wordt nog wel herhaald, en dat is de bedoeling.
+ */
+function alsAfbreking(fout: unknown): never {
+  if (fout instanceof Error && fout.name === 'TimeoutError') {
+    throw Object.assign(new Error(fout.message, { cause: fout }), { name: 'AbortError' });
+  }
+  throw fout;
+}
+
+export function fetchMetTimeout(invoer: RequestInfo | URL, opties?: RequestInit): Promise<Response> {
   const adres = typeof invoer === 'string' ? invoer : invoer instanceof URL ? invoer.href : invoer.url;
   const grens = adres.includes('/functions/v1/') ? FUNCTIE_TIMEOUT_MS : TIMEOUT_MS;
-  return fetch(invoer, { ...opties, signal: AbortSignal.timeout(grens) });
+  return fetch(invoer, { ...opties, signal: AbortSignal.timeout(grens) }).catch(alsAfbreking);
 }
 
 let cached: Db | undefined;
