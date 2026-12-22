@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 // ⚠️ `.mjs` zonder eigen typings — zelfde patroon als `deploy-htaccess.test.ts`.
 import { eisWerkendeRouting, htaccessInhoud } from '../../scripts/deploy-web.mjs';
-import { beantwoord, routeringsbezwaren } from '../../scripts/htaccess-routering.mjs';
+import { beantwoord, ONTBREKENDE_BESTANDEN, routeringsbezwaren, statischeBezwaren } from '../../scripts/htaccess-routering.mjs';
 
 /**
  * Wat de server teruggeeft op een adres dat iemand intypt of ververst — QS8-789.
@@ -178,6 +178,32 @@ describe('de deploy stopt vóór de upload als een adres geen pagina geeft', () 
 
   it('laat de gegenereerde regels door', () => {
     expect(() => eisWerkendeRouting(HTACCESS, BOOM)).not.toThrow();
+  });
+});
+
+/**
+ * Een statisch bestand dat er niet is, is een 404 en nooit de app (QS8-945).
+ *
+ * IJKING, met de hand in `htaccessInhoud()` op 22-12-2026:
+ *   - de regel voor `_expo/static` weg          → 'zonder-extensie' geeft 200
+ *   - de regel voor `.js`, `.css` en `.map` weg → de vier losse bestanden geven 200
+ *   - allebei onder de dynamische routes gezet  → `/groep/bestaat-niet.js` geeft 200
+ */
+describe('een ontbrekend statisch bestand geeft 404 (QS8-945)', () => {
+  it.each(ONTBREKENDE_BESTANDEN)('%s → 404', (adres) => {
+    expect(beantwoord(HTACCESS, BOOM, adres)).toEqual({ status: 404 });
+  });
+
+  it('een bestand dat er wel is, blijft gewoon komen', () => {
+    expect(statischeBezwaren(HTACCESS, BOOM)).toEqual([]);
+    expect(beantwoord(HTACCESS, BOOM, '/manifest.json')).toEqual({ status: 200, bestand: 'manifest.json' });
+  });
+
+  it('kanarie: de regels van daarvoor gaven overal een pagina, en de deploy weigert ze', () => {
+    const zonder = HTACCESS.replace(/^\s*RewriteRule (\^_expo|\\\.\(js)[^\n]+\n/gm, '');
+    expect(zonder).not.toBe(HTACCESS);
+    expect(statischeBezwaren(zonder, BOOM)).toHaveLength(ONTBREKENDE_BESTANDEN.length);
+    expect(() => eisWerkendeRouting(zonder, BOOM)).toThrow(/geen 404/);
   });
 });
 

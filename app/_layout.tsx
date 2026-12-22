@@ -38,6 +38,7 @@ import { installeerWerker } from '@/shared/werker';
 import { useInstapwacht } from '@/schermen/onboarding';
 import { useVolgTaal } from '@/shared/i18n/react';
 import { paginatitel } from '@/shared/web/linkvoorbeeld';
+import { meldAppGestart } from '@/shared/web/startmelding';
 
 /**
  * De wortel van de app. Alles wat elk scherm nodig heeft, hangt hier.
@@ -51,6 +52,8 @@ export default function RootLayout() {
   useVolgTaal();
   // QS8-915: `beforeinstallprompt` vuurt één keer en vroeg; de bron moet luisteren vóór Instellingen opent.
   useEffect(() => vangInstallatieaanbod(), []);
+  // QS8-949: hier en niet in `Shell`, zodat ook een app die in `RootVangnet` landt als gestart telt.
+  useEffect(() => meldAppGestart(), []);
   // ⚠️ QS8-710: het vangnet staat BOVEN alle providers en niet erbinnen. Een fout
   //    in `ThemeProvider`, `Screen` of `Taakbalk` valt dan in een foutstaat die
   //    geen van die dingen gebruikt (`RootVangnet`).

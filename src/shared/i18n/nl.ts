@@ -965,6 +965,10 @@ export const nl = {
   'tab.profiel': 'Profiel',
   'tab.melding_wacht': 'er wacht een melding',
   'tab.navigatie': 'Hoofdmenu',
+  // QS8-949: getoond door een los script in `+html.tsx`, als de app zelf niet start.
+  'startmelding.kop': 'De app is nog niet gestart',
+  'startmelding.tekst': 'Laad de pagina opnieuw. Helpt dat niet, controleer dan je internetverbinding.',
+  'startmelding.knop': 'Opnieuw laden',
   'vangnet.kop': 'De app kon niet verder',
   'vangnet.tekst': 'Er ging iets mis bij het opbouwen van dit scherm. Ga terug naar het beginscherm. Blijft het misgaan, start de app dan opnieuw.',
   'vangnet.opnieuw': 'Naar het beginscherm',
