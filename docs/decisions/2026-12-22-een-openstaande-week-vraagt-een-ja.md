@@ -69,7 +69,7 @@ goedgekeurde weken", op vijf plekken in het Nederlands en het Engels (besluit Qu
 - **De uploadtijd van een bewijsfoto** (`storage.objects.created_at`), voor de beoordelaar en zolang de week op een
   oordeel wacht. Storage beheert die tabel, dus een kolomgrant kan niet. **Geaccepteerd door Quinten** (22-12-2026): ongeveer hetzelfde moment staat al in de chat.
 - **De held `stilte`** in een open groep (`groep_helden()`, rij 37): "drie dagen niets gedaan", zonder ja. Bestond al
-  onder A41. **Besluit Quinten (22-12-2026): voortaan ook alleen met een ja**, in een vervolgissue en niet hier.
+  onder A41. **Besluit Quinten (22-12-2026): voortaan ook alleen met een ja**, in QS8-989 en niet hier.
 - **Een oude `goals.updated_at`.** De migratie herschrijft geen gegevens; een stempel van vóór 0369 blijft staan tot
   het doel wijzigt.
 - **Het moment van een live bericht.** Wie op dat moment meekijkt, ziet een week binnenkomen.
