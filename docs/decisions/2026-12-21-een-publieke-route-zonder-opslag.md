@@ -40,6 +40,50 @@ pure functie, `maakProefplan()` in `src/modules/goals/proefplan.ts`. Geen migrat
 met `stap = w-1` (bij `vol`: `floor((w-1)/2)`); vloer = `max(1, floor(plafond/2))`, bij
 `vol` altijd 1. Productkeuzes, vastgelegd in `proefplan.test.ts`.
 
+## Nagemeten op 22-12-2026: Sentry en de service worker
+
+Gevraagd: toon aan dat wat een anonieme bezoeker typt nooit naar Sentry gaat en nooit in
+een cache belandt. Wat gemeten is, en wat niet.
+
+**Sentry.** Er is geen Sentry-SDK in deze app (`src/lib/observability/sentry-sink.ts`
+bouwt zelf het envelope). Daarom bestaan er geen breadcrumbs (input, console,
+navigatie), geen request-URL, geen user en geen `contexts`, en vallen de routes
+"`beforeSend`/`beforeBreadcrumb` filteren" en "Sentry op deze route uitzetten" af: er is
+niets te filteren. Het envelope draagt alleen `exception`, `tags`, `extra`, `logger` en
+vaste metadata. Gekozen is de derde route, een test door de echte sink met een
+onderschept vervoer: `tests/beloftes/proefplan-niets-naar-sentry.test.ts`.
+
+- Rekenen met tien vijandige invoeren (leeg, 5000 tekens, emoji, los surrogaat, HTML,
+  getal, `null`, object) gooit niet, meldt niets en schrijft niets naar de console.
+- De foutmeldingen van het schema dragen de invoer niet.
+- Een gemelde fout met de invoer in de context, via de stack of tussen aanhalingstekens,
+  lekt niet. Een doel als contextsleutel is `[weggelaten]`.
+- Het envelope heeft precies de verwachte sleutels en geen adres.
+- De bestanden van de tool bevatten geen `throw`, geen `new Error` en geen `console`.
+
+⚠️ **De gemeten rest-grens.** `scrubMessage()` haalt e-mail, tokens en tekst tussen
+aanhalingstekens weg, maar **geen losse vrije tekst**: `new Error('doel ' + invoer)` lekt de
+invoer wel (gemeten: lekt zonder aanhalingstekens, lekt niet met). De belofte rust dus op
+de bronscan "geen `throw`/`new Error` in de tool", en een toekomstige wijziging die een
+Error uit de invoer bouwt, wordt daar rood. Een React-renderfout meldt
+`root.render` met alleen een componentnaam-stack; de invoer staat in state en niet in
+een prop-naam. Niet gemeten: er is geen renderer om een echte renderfout uit te lokken.
+
+**De URL.** De invoer staat nergens in een adres (zie de naadtest van de bronscan). Het
+envelope bevat geen adres, dus ook een fout op `/proefplan` draagt geen query.
+
+**Service worker.** `public/sw.js` bewaart nooit een antwoord van het netwerk, alleen de
+statische schilbestanden uit `sw-lijst.json`, en onderschept een navigatie zonder ooit
+te schrijven. `tests/pwa/sw-schil.test.ts` kreeg een blok voor `/proefplan`: navigaties
+met de invoer in query, hash en een POST, online en offline, laten de cache onveranderd en
+zonder het kanarie-woord in naam, sleutel of inhoud; `/proefplan.html` zelf is een
+schilbestand zonder invoer en komt offline uit de cache.
+
+**Met de hand gebroken, steeds de bedoelde toets rood:** een `breadcrumbs`-sleutel in het
+envelope, een `request.url` in het envelope, `doel` als toegestane contextsleutel, een
+`throw new Error` met de invoer in de tool, en een worker die een netwerkantwoord
+bewaart (drie toetsen rood, waaronder de nieuwe).
+
 ## Wat niet gemeten is
 
 Er is geen renderer in dit project. De naadtest is een bronscan
