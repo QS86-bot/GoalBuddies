@@ -33,8 +33,7 @@ const ZONDER: Readonly<Record<string, string>> = {
   'teamdoel.afronden_kop': 'een stuk binnen de kaart Afronden',
   'prestaties.deel_geen_groep': 'een stuk binnen de deelkeuze',
   'buddyzoek.alternatief_geen_titel': 'een tweede lijst onder een lege staat die al een rondje heeft',
-  'belofte.geen_getuige_titel': 'niet leeg maar een stap die eerst moet; staat niet in de tabel',
-  'sjablonen.geen_resultaat_titel': 'een zoekopdracht zonder uitkomst; staat niet in de tabel',
+  'belofte.geen_getuige_titel': 'niet leeg maar een stap die eerst moet (besluit Quinten 22-12-2026)',
 };
 
 interface Legestaat {
