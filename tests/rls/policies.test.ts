@@ -23,6 +23,7 @@ import {
 } from '../../src/modules/goals/schemas';
 import { addDays, now, userCycle } from '../../src/shared/time';
 import {
+  koppelDoel,
   adminDb,
   anonDb,
   createTestProfile,
@@ -210,9 +211,7 @@ async function buildFixture(): Promise<Fixture> {
   );
 
   mustOk(
-    await alice.db
-      .from('goal_group_links')
-      .insert({ goal_id: sharedGoalId, group_id: group.id })
+    await koppelDoel(alice.db, { goal_id: sharedGoalId, group_id: group.id })
       .select('goal_id')
       .single(),
     'doel aan groep koppelen',
@@ -1278,9 +1277,7 @@ describe.skipIf(!rlsTestsConfigured)('RLS-policies met echte JWTs', () => {
       );
 
       mustOk(
-        await eigenaar.db
-          .from('goal_group_links')
-          .insert({ goal_id: gekoppeldDoelId, group_id: groep.id }),
+        await koppelDoel(eigenaar.db, { goal_id: gekoppeldDoelId, group_id: groep.id }),
         'doel koppelen',
       );
 
@@ -2328,9 +2325,7 @@ describe.skipIf(!rlsTestsConfigured)('RLS-policies met echte JWTs', () => {
       );
 
       mustOk(
-        await vast.eigenaar.db
-          .from('goal_group_links')
-          .insert({ goal_id: goalId, group_id: vast.groupId }),
+        await koppelDoel(vast.eigenaar.db, { goal_id: goalId, group_id: vast.groupId }),
         'doel koppelen',
       );
 

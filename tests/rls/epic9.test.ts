@@ -24,6 +24,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { isAfgegaan } from '../../src/modules/commitments/stand';
 import { addDays, now, toIsoDate, userCycle, type IsoDate } from '../../src/shared/time';
 import {
+  koppelDoel,
   adminDb,
   createTestUser,
   removeTestUsers,
@@ -152,9 +153,7 @@ describe.skipIf(!rlsTestsConfigured)('EPIC 9 — commitment device', () => {
         .single();
       if (doel.error || doel.data === null) throw new Error(`${titel}: ${doel.error?.message}`);
 
-      const koppeling = await alice.db
-        .from('goal_group_links')
-        .insert({ goal_id: doel.data.id, group_id: groupId });
+      const koppeling = await koppelDoel(alice.db, { goal_id: doel.data.id, group_id: groupId });
       if (koppeling.error) throw new Error(`koppeling ${titel}: ${koppeling.error.message}`);
 
       return doel.data.id;

@@ -8,7 +8,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { userCycle } from '../../src/shared/time/cycle';
-import { createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import { koppelDoel, createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 
 const SETUP_TIMEOUT = 240_000;
 
@@ -48,7 +48,7 @@ describe.skipIf(!rlsTestsConfigured)('QS8-749 — de statistiek leest alleen eig
       .single();
     if (doel.error || doel.data === null) throw new Error(`doel: ${doel.error?.message}`);
     doelId = doel.data.id;
-    const koppel = await anna.db.from('goal_group_links').insert({ goal_id: doel.data.id, group_id: uit.group.id });
+    const koppel = await koppelDoel(anna.db, { goal_id: doel.data.id, group_id: uit.group.id });
     if (koppel.error) throw new Error(`koppeling: ${koppel.error.message}`);
 
     const week = await anna.db

@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { userCycle } from '../../src/shared/time';
 
-import { adminDb, createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import { adminDb, createTestUser, koppelDoel, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 import { psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
@@ -89,9 +89,7 @@ describe.skipIf(!rlsTestsConfigured)('notitie en bewijsfoto van een voltooiing (
       .select('id')
       .single();
     if (doel.error || doel.data === null) throw new Error(`doel: ${doel.error?.message}`);
-    const koppel = await alice.db
-      .from('goal_group_links')
-      .insert({ goal_id: doel.data.id, group_id: uit.group.id });
+    const koppel = await koppelDoel(alice.db, { goal_id: doel.data.id, group_id: uit.group.id });
     if (koppel.error) throw new Error(`koppelen: ${koppel.error.message}`);
     const week = await alice.db
       .from('weekly_goals')

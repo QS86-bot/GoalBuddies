@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { createTestUser, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import { adminDb, createTestUser, koppelDoel, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 import { psql, psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
@@ -61,9 +61,10 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'open-we
     let week: Record<(typeof STATUSSEN)[number], string>;
 
     /** Hangt Brams doel aan precies deze groepen. */
-    const koppelAan = (...groepen: string[]) => {
+    const koppelAan = async (...groepen: string[]) => {
       psql(`delete from goal_group_links where goal_id = '${doel}'`);
-      for (const g of groepen) psql(`insert into goal_group_links (goal_id, group_id) values ('${doel}', '${g}')`);
+      const { error } = await koppelDoel(adminDb(), groepen.map((g) => ({ goal_id: doel, group_id: g })));
+      if (error) throw new Error(error.message);
     };
 
     beforeAll(async () => {
@@ -91,19 +92,19 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'open-we
     afterAll(removeTestUsers, SETUP_TIMEOUT);
 
     it('een open groep ziet zonder ja alles van A41, behalve de openstaande week', async () => {
-      koppelAan(open);
+      await koppelAan(open);
       expect(await statussen(anna, doel)).toEqual(['approved', 'pending', ...TEGENSLAG].sort());
     }, TEST_TIMEOUT);
 
     it('een lid dat nooit antwoordde telt als geen ja', async () => {
-      koppelAan(open);
+      await koppelAan(open);
       psql(`delete from groep_toestemming where user_id = '${bram.id}' and group_id = '${open}'`);
       expect(await statussen(anna, doel)).not.toContain('todo');
       expect(await statussen(anna, doel)).toContain('approved');
     }, TEST_TIMEOUT);
 
     it('met een ja in die open groep ziet ze hem wel, en na intrekken niet meer', async () => {
-      koppelAan(open);
+      await koppelAan(open);
       await antwoord(bram, open, 'ja');
       expect(await statussen(anna, doel)).toEqual([...STATUSSEN].sort());
       await antwoord(bram, open, 'nee');
@@ -112,17 +113,17 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'open-we
 
     it('een ja in de ene groep opent niets via een andere', async () => {
       await antwoord(bram, open2, 'ja');
-      koppelAan(open);
+      await koppelAan(open);
       expect(await statussen(anna, doel)).not.toContain('todo');
       // Ja in een beschermde groep, doel ook in een open groep zonder ja: nog steeds niets.
       await antwoord(bram, open2, 'nee');
       await antwoord(bram, dicht, 'ja');
-      koppelAan(open, dicht);
+      await koppelAan(open, dicht);
       expect(await statussen(anna, doel)).not.toContain('todo');
     }, TEST_TIMEOUT);
 
     it('een beschermde groep ziet hem nooit, ook niet met een ja', async () => {
-      koppelAan(dicht);
+      await koppelAan(dicht);
       expect(await statussen(anna, doel)).toEqual(['approved', 'pending']);
       await antwoord(bram, dicht, 'ja');
       expect(await statussen(anna, doel)).toEqual(['approved', 'pending']);
@@ -134,7 +135,7 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'open-we
       ['ooit vindbaar', 'ooit_vindbaar = true'],
       ['gearchiveerd', "status = 'archived'"],
     ])('nooit in een groep die %s is, ook niet met een ja dat bleef staan', async (_naam, zet) => {
-      koppelAan(open);
+      await koppelAan(open);
       await antwoord(bram, open, 'ja');
       // Buiten de triggers en CHECK's om, want die verbieden de toestand al. Rolt terug.
       const lees = (vooraf: string) =>
@@ -157,7 +158,7 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'open-we
     }, TEST_TIMEOUT);
 
     it('de eigenaar ziet al zijn weken, ook zonder ja', async () => {
-      koppelAan(open);
+      await koppelAan(open);
       expect(await statussen(bram, doel)).toEqual([...STATUSSEN].sort());
     }, TEST_TIMEOUT);
 
@@ -166,7 +167,7 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'open-we
      *    antwoord als een week die niet openstaat en als een week die niet bestaat.
      */
     it('de helper onderscheidt "geen ja" niet van "geen openstaande week"', async () => {
-      koppelAan(open);
+      await koppelAan(open);
       const vraag = async (id: string) => (await los(anna).rpc('mag_open_week_zien', { p_weekly_goal_id: id })).data;
       expect(await vraag(week.todo)).toBe(false);
       await antwoord(bram, open, 'ja');
@@ -180,7 +181,7 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'open-we
       let voltooiing: string;
 
       beforeAll(async () => {
-        koppelAan(dicht);
+        await koppelAan(dicht);
         const w = await bram.db
           .from('weekly_goals')
           .insert({ goal_id: doel, title: 'Ingediend', cycle_start_date: '2026-09-07' })

@@ -2,6 +2,11 @@
 
 Datum: 21-12-2026. Functie 10 van QS8-923, variant (c).
 
+Besluit Quinten 22-12: afdrukken akkoord (`docs/afdrukken/qs8-937/`), PR #945 blijft zoals
+gebouwd ("Begin met een account"), en het proefplan gaat later mee naar het account via
+tijdelijke opslag op de server met een bewaartermijn (optie (b), QS8-952, nog niet gebouwd).
+Termijn en vorm zijn nog niet besloten.
+
 ## Wat er is
 
 `/proefplan`: een bezoeker typt een doel, kiest dagen per week, drukte en ervaring, en
@@ -17,9 +22,9 @@ pure functie, `maakProefplan()` in `src/modules/goals/proefplan.ts`. Geen migrat
 2. **De knop belooft niet dat het plan meegaat.** Het issue noemt "Bewaar met een
    account", maar zonder localStorage, cookie, URL of server is er niets om mee te
    nemen. De knop heet "Begin met een account" en de tekst eronder zegt eerlijk dat
-   het voorbeeld niet meegaat. Wie dat wil, kiest later tussen tijdelijke
-   server-side opslag (bewaartermijn, eigen besluit onder grens 1) en opnieuw
-   intypen. Opslaan in `sessionStorage` is afgewezen: dat schendt de AVG-grens.
+   het voorbeeld niet meegaat. Op 22-12 is gekozen voor tijdelijke
+   server-side opslag met een bewaartermijn in plaats van opnieuw intypen (QS8-952); tot
+   dat gebouwd is, gaat er niets mee. Opslaan in `sessionStorage` is afgewezen: dat schendt de AVG-grens.
 3. **De invoer staat nooit in een URL.** De CTA gaat naar de constante
    `ROUTE_AANMELDEN`; de toegangslogs van de host bewaren pad en query. Wie later
    "deel je plan" bouwt, breekt dit en maakt daar een eigen besluit van.
