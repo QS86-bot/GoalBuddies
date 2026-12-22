@@ -19,6 +19,10 @@ QS8-934, functie 7 (variant b) van EPIC QS8-923. Geen reacties op het issue of d
 4. `Intl`/`normalize('NFKD')` met `\p{M}` op Hermes is niet op een toestel gemeten. `zoekvorm()` werpt niet en valt terug op de kleine-lettervorm.
 5. Het sjabloon is een doel dat privé begint; wie meedoet bepaalt de bestaande stap `/doel/samen`.
 
+## Besluit Quinten 22-12
+
+Afdrukken akkoord, V1 (a), V2 (a). Doorgegeven door Orchestrator B.
+
 ## Wat dit niet is
 
 Geen sjablonen in de database, geen door gebruikers gemaakte sjablonen, geen filterchips. Groeit de lijst tot iets dat gepagineerd moet worden, dan is dat een datamodelbesluit met een migratie en een eigen issue.
