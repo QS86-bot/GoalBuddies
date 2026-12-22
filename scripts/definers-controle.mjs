@@ -602,6 +602,12 @@ export function beoordeel(gevonden, register = REGISTER, soort = undefined) {
  */
 const LEESREGISTER = new Map([
   [
+    'mijn_porren',
+    'Poort: `p.ontvanger_id = auth.uid()` (QS8-928, 0368), met actief lidmaatschap van gever en ontvanger, het eigen ja en ' +
+      'zonder blokkades. Geeft alleen wie jou porde; er is geen parameter. Niemands week is eruit af te leiden. ' +
+      '`tests/rls/porren.test.ts`: de gever en een groepsgenoot krijgen nul rijen.',
+  ],
+  [
     'mijn_groepstoestemmingen',
     'Poort: `m.user_id = auth.uid()` op `group_members` (QS8-925, 0367). Geeft je eigen actieve groepen met je eigen ' +
       'antwoord; de parameter kiest een groep en nooit een persoon. Niemands week is eruit af te leiden. ' +

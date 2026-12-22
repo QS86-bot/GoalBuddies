@@ -6,8 +6,8 @@ import { supabase } from '../../lib/supabase';
 /**
  * De typebrug van de por-RPC's — QS8-928.
  *
- * ⚠️ **Tijdelijk.** De migratie van QS8-928 staat nog niet op productie, dus `src/lib/database.types.ts` kent deze drie
- *    functies niet. Dat bestand werk je niet met de hand bij (CLAUDE.md, QS8-569). `tests/beloftes/typebrug-register.ts`
+ * ⚠️ **Tijdelijk.** De migratie van QS8-928 staat nog niet op productie, dus de vier por-functies
+ *    staan niet in `src/lib/database.types.ts`. Dat bestand werk je niet met de hand bij (CLAUDE.md, QS8-569). `tests/beloftes/typebrug-register.ts`
  *    wordt rood zodra de typen ze wél kennen; dan gaat dit bestand weg.
  */
 
