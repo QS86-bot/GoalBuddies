@@ -35,7 +35,8 @@ gebruiker per week zelf of hij dagen telt (A53). Dat is een besluit en geen verg
   want een CHECK keurt NULL goed. Op `weekly_goals` is dat QS8-991.
 - **De dagen zijn verplicht in het type van `stelWeekplanstapBij()`**, zonder `.default(null)`. Met een default wist een
   titelcorrectie ze stil.
-- **"Elke dag" is altijd zeven.** Alleen de vloer is dan een vraag.
+- **"Elke dag" is altijd zeven, in de client.** Alleen de vloer is dan een vraag. De database eist dagen en geen zeven:
+  het formulier "Weekdoel toevoegen" staat al meer toe (V3), dus een slot hier alleen zou niets tegenhouden.
 - **`Dagenkeuze` is één component** voor "Weekdoel toevoegen", het coachscherm en het potlood. De teksten zijn die van
   het bestaande formulier.
 - **Wisselen van potlood begint opnieuw** (`key` op het formulier). Zonder dat bewaarde het de velden van stap A op
@@ -43,8 +44,21 @@ gebruiker per week zelf of hij dagen telt (A53). Dat is een besluit en geen verg
 
 ## Uitrol
 
-Eerst de migratie, dan de webversie. Een nieuwe webversie op de oude database kan geen plan bewaren, want de kolommen
-bestaan dan niet. Andersom kan een oude webversie alleen op een ritme-doel geen plan bewaren, met de algemene melding.
+⚠️ **Eerst de migratie, dan de webversie, en dat is verplicht.** Een nieuwe webversie op de oude database kan op geen
+enkel doel een plan bewaren, want de kolommen bestaan dan niet.
+
+Een oude webversie op de nieuwe database kan alleen op een ritme-doel geen plan bewaren, met de algemene melding. Stap 1
+en "Voeg toe" maken daar nog een week zonder dagen, tot de gebruiker de pagina herlaadt.
+
+**Tel vlak vóór de uitrol**, op productie en alleen lezend. De migratie telt ook en geeft een `WARNING` boven nul:
+
+```sql
+select count(*) from weekly_plan_steps s join goals g on g.id = s.goal_id
+ where s.activated_cycle is null and s.ceiling_days is null and g.ritme <> 'weekly';
+```
+
+Boven nul: zo'n stap schuift nog één keer in zonder dagen. Wat daarmee moet gebeuren, is aan Quinten.
+
 Daarna `npm run types:db`, en dan vervalt `src/modules/goals/weekplan.tijdelijk.ts`; `tests/beloftes/typebrug-register.ts`
 wordt rood zolang dat niet gebeurd is.
 
@@ -52,13 +66,14 @@ wordt rood zolang dat niet gebeurd is.
 
 Met de hand gebroken op 22-12-2026, elke keer vanaf een groene stand en per grendel.
 
-`tests/rls/planstap-dagen.test.ts` (35 tests):
+`tests/rls/planstap-dagen.test.ts` (36 tests):
 
 | gebroken | wat er rood werd |
 |---|---|
 | dagen niet mee in `weekplanstap_naar_weekdoel()` | 12: nul afvinkingen, vloer en "neemt ongewijzigd mee", via beide wegen en beide week-starts |
 | triggerregel uit | 4: "scherm en database zijn het eens" (twee ritmes), service_role, dagen weghalen |
 | eigenaarstoets uit de trigger | 1: "een groepsgenoot leert het ritme niet uit de foutmelding" |
+| trigger luistert niet naar `goal_id` | 1: "niet naar een ritme-doel verhuizen" |
 | andere zin in de trigger | 3: de herkenning in de client |
 | CHECK zonder `ceiling_days is not null` | 1: "vloer 3 en plafond null" |
 

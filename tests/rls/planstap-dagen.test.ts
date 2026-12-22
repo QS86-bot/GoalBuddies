@@ -11,15 +11,14 @@
  *
  * IJKING: zie de tabel in `docs/decisions/2026-12-22-een-planstap-draagt-zijn-eigen-dagen.md`.
  */
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { dagenOntbreken, type Dagvelden } from '../../src/modules/goals/ritme-invoer';
 import { RITMES, type Ritme } from '../../src/modules/goals/schemas';
 import { meldingZonderDagen } from '../../src/modules/goals/weekplan-schemas';
-import type { Weekplanstap, WeekplanDatabase } from '../../src/modules/goals/weekplan.tijdelijk';
+import type { WeekplanClient, Weekplanstap } from '../../src/modules/goals/weekplan.tijdelijk';
 import { addDays, localDateIn, now, userCycle } from '../../src/shared/time';
-import { adminDb, createTestUser, removeTestUsers, rlsTestsConfigured, type TestDb, type TestUser } from './harness';
+import { adminDb, createTestUser, koppelDoel, removeTestUsers, rlsTestsConfigured, type TestDb, type TestUser } from './harness';
 
 const SETUP_TIMEOUT = 240_000;
 const TEST_TIMEOUT = 60_000;
@@ -29,7 +28,7 @@ const VLOER_EEN: Dagvelden = { floor_days: 1, ceiling_days: 5 };
 
 /** De typen kennen de dagkolommen pas na de uitrol van 0367; zie `weekplan.tijdelijk.ts`. */
 const stappenVan = (db: TestDb) =>
-  (db as unknown as SupabaseClient<WeekplanDatabase>).from('weekly_plan_steps');
+  (db as unknown as WeekplanClient).from('weekly_plan_steps');
 
 let anna: TestUser;
 let bram: TestUser;
@@ -64,7 +63,7 @@ async function maakDoel(ritme: Ritme): Promise<string> {
     .single();
   if (doel.error) throw new Error(`doel: ${doel.error.message}`);
 
-  const link = await anna.db.from('goal_group_links').insert({ goal_id: doel.data.id, group_id: groepId });
+  const link = await koppelDoel(anna.db, { goal_id: doel.data.id, group_id: groepId });
   if (link.error) throw new Error(`koppeling: ${link.error.message}`);
   return doel.data.id;
 }
@@ -215,6 +214,14 @@ describe.skipIf(!rlsTestsConfigured)('een planstap op een ritme-doel heeft altij
     expect(uit.error?.code).toBe('23514');
   }, TEST_TIMEOUT);
 
+  it('laat een stap zonder dagen niet naar een ritme-doel verhuizen', async () => {
+    const stap = await maakStap(await maakDoel('weekly'), ZONDER);
+    const naar = (goal_id: string) => stappenVan(adminDb()).update({ goal_id }).eq('id', stap.id);
+
+    expect((await naar(await maakDoel('daily'))).error?.code).toBe('23514');
+    expect((await naar(await maakDoel('weekly'))).error).toBeNull();
+  }, TEST_TIMEOUT);
+
   it('laat de dagen niet weghalen, en een titelcorrectie laat ze staan', async () => {
     const stap = await maakStap(await maakDoel('times_per_week'), { floor_days: 3, ceiling_days: 5 });
 
@@ -273,6 +280,7 @@ describe.skipIf(!rlsTestsConfigured)('een ander ziet en schrijft niets (domeinre
     expect(schrijven.data).toEqual([]);
 
     // Zelfde antwoord op een doel mét en zonder ritme: anders vertelt de fout wat RLS verbergt.
+    // ⚠️ Alleen de groepsgenoot bewaakt de eigenaarstoets in de trigger: voor een buitenstaander verbergt RLS het doel al.
     const opRitme = await zetStap(wie().db, ritmeDoel, ZONDER, 2);
     const opWeek = await zetStap(wie().db, weekDoel, ZONDER, 2);
     expect(opRitme.error?.code).toBe('42501');

@@ -37,7 +37,9 @@ export type WeekplanDatabase = Omit<Gecorrigeerd, 'public'> & {
   };
 };
 
+export type WeekplanClient = SupabaseClient<WeekplanDatabase>;
+
 /** Dezelfde client als `supabase()`, met de twee kolommen van 0367 erbij. */
-export function weekplanDb(): SupabaseClient<WeekplanDatabase> {
-  return supabase() as unknown as SupabaseClient<WeekplanDatabase>;
+export function weekplanDb(): WeekplanClient {
+  return supabase() as unknown as WeekplanClient;
 }

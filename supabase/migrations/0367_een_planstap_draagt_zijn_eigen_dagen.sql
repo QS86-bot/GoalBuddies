@@ -72,7 +72,8 @@ grant update (floor_days, ceiling_days) on public.weekly_plan_steps to authentic
 --
 -- ⚠️ SECURITY INVOKER met opzet: de eigenaar leest zijn eigen doel, `service_role` leest alles. Meer is niet nodig.
 --
--- ⚠️ `update of` de twee dagkolommen. Het inschuiven schrijft andere kolommen en mag hier nooit op vastlopen.
+-- ⚠️ `update of` de dagkolommen en `goal_id`: een stap die naar een ritme-doel verhuist, heeft ook dagen nodig. Het
+--    inschuiven schrijft andere kolommen en mag hier nooit op vastlopen.
 
 create or replace function public.weekplanstap_heeft_dagen()
   returns trigger
@@ -112,8 +113,24 @@ revoke all on function public.weekplanstap_heeft_dagen() from public, anon, auth
 
 drop trigger if exists weekplanstappen_dagen_bij_ritme on public.weekly_plan_steps;
 create trigger weekplanstappen_dagen_bij_ritme
-  before insert or update of floor_days, ceiling_days on public.weekly_plan_steps
+  before insert or update of goal_id, floor_days, ceiling_days on public.weekly_plan_steps
   for each row execute function public.weekplanstap_heeft_dagen();
+
+-- ⚠️ De trigger toetst geen rijen die er al liggen. Zo'n stap schuift in zonder dagen, en dat is de fout van QS8-990.
+--    Repareren kan niet: de keuze is van de gebruiker. Wel hardop tellen. Een aantal boven nul hoort bij Quinten.
+do $$
+declare
+  v_aantal integer;
+begin
+  select count(*) into v_aantal
+  from weekly_plan_steps s join goals g on g.id = s.goal_id
+  where s.activated_cycle is null and s.ceiling_days is null and g.ritme <> 'weekly';
+
+  if v_aantal > 0 then
+    raise warning '0367: % open planstappen op een ritme-doel hebben geen dagen', v_aantal;
+  end if;
+end;
+$$;
 
 -- ---------------------------------------------------------------------------
 -- 3. De dagen gaan mee zodra de week begint
