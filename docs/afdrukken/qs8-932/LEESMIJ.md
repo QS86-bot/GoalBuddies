@@ -1,6 +1,6 @@
 # Afdrukken van de applausrij in de groepschat — QS8-932
 
-Gemaakt op 22-12-2026 van tak `quintenstrijdonk/qs8-932-applaus-op-een-voltooiing-een-paar` (commit `d5830a7b` plus de niet-gecommitte wijzigingen in de werkmap: `applaus_bij` en de accentrand). Breedte 390 en 1280 px, schaal 2, Chromium, licht en donker, uiterlijk B, Nederlands.
+Gemaakt op 22-12-2026 van tak `quintenstrijdonk/qs8-932-applaus-op-een-voltooiing-een-paar` (de stand van commit `0285d8cb`: `applaus_bij` en de accentrand). Breedte 390 en 1280 px, schaal 2, Chromium, licht en donker, uiterlijk B, Nederlands.
 
 | bestand | scherm |
 |---|---|
@@ -30,7 +30,7 @@ Een echte web-export (`npx expo export --platform web`) met `EXPO_PUBLIC_SUPABAS
 
 ## Wat opvalt
 
-- Een gegeven knop is niet meer uitgeschakeld, dus nog eens tikken stuurt opnieuw `geef_applaus`. Dat komt terug als `already` en telt als gelukt; de stand verandert niet. Gelezen in `Applausrij.tsx` en `applaus.ts`, niet gemeten en niet op een afdruk.
+- Een gegeven knop is niet meer uitgeschakeld, maar een tweede tik doet niets: `onPress` roept `onGeef` alleen aan voor een soort die nog niet gegeven is. Wie de client omzeilt, krijgt van de database `already`, en dat telt als gelukt. Gelezen in `Applausrij.tsx` en `applaus.ts`, niet gemeten en niet op een afdruk.
 - De samenvattingsregel zegt "Bram en Noor" (met `voegNamenSamen`), niet "Bram, Noor".
 
 ## Wat niet te zien is
