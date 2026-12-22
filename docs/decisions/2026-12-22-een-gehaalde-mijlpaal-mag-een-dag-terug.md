@@ -40,12 +40,20 @@ teambalk (0320). Een mijlpaal boekt geen punten, dus er valt niets te corrigeren
 
 - **Terug naar open en daarna laten vallen.** Binnen 24 uur kan dat in twee stappen. Na het herstel is het een gewone
   open mijlpaal. Geen enkel scherm biedt `dropped` aan.
+- **Het venster vernieuwen.** Binnen 24 uur terugzetten en meteen weer afvinken start een nieuw venster. Dat raakt alleen
+  de eigenaar zelf, en elke ronde plaatst opnieuw een groepsbericht. Dichtzetten vraagt een kolom met het eerste
+  afvinkmoment. **Wordt zwaarder als:** er punten of een straf aan een losse mijlpaal gaan hangen.
 - **Verwijderen.** Een gehaalde mijlpaal weggooien kan tot QS8-914 geland is, en ook dan daalt de voortgang.
 - **De teller die de groep ziet.** Het groepsoverzicht (0327) en het profiel (0308) tellen `status = 'done'` live. Zet
   iemand een mijlpaal terug, dan daalt die teller voor de groep. Dat kon al zonder grens en kan nu alleen nog binnen het
   venster. Er gaat geen bericht over uit.
 - **De hint in `getelde_mijlpaal_blijft()`** (0320) raadt `dropped` aan. Voor een gehaalde mijlpaal klopt dat niet meer.
   Hij staat alleen in de databasefout en nooit op het scherm; QS8-914 werkt aan dezelfde plek.
+
+## Security-review
+
+22-12-2026, akkoord. Geen omzeiling, geen regressie op cascades, `rond_doel_af()`, `herorden_mijlpalen()` of
+accountverwijdering. Een groepsgenoot krijgt op een PATCH nul rijen en geen melding.
 
 ## Toetsing
 

@@ -113,6 +113,10 @@ export async function wijzigMijlpaal(
  * ⚠️ `dropped` is de nette manier om een mijlpaal te laten vallen zonder
  *    geschiedenis weg te gooien (domeinregel 6). `verwijderMijlpaal()` bestaat
  *    ernaast voor de vergissing.
+ *
+ * ⚠️ **Dat geldt voor een open mijlpaal.** Een gehaalde gaat alleen terug naar
+ *    `todo`, en dat tot 24 uur na het afvinken (QS8-919, migratie 0367). De
+ *    database weigert al het andere met een 23514.
  */
 export async function zetMijlpaalStatus(
   id: string,
