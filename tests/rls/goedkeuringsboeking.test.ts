@@ -2,7 +2,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 
 import { addDays, localDateIn, now, type IsoDate, type TimeZone } from '../../src/shared/time';
 
-import { adminDb, createTestUser, removeTestUsers, rlsTestsConfigured } from './harness';
+import { koppelDoel, adminDb, createTestUser, removeTestUsers, rlsTestsConfigured } from './harness';
 import { proefId } from './proefid';
 import { psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
 
@@ -222,9 +222,7 @@ describe.skipIf(!rlsTestsConfigured)('de keten, met een niveauwissel tussen twee
         .single();
       if (doel.error || !doel.data) throw new Error(`doel: ${doel.error?.message}`);
 
-      const koppel = await eigenaar.db
-        .from('goal_group_links')
-        .insert({ goal_id: doel.data.id, group_id: g.group.id });
+      const koppel = await koppelDoel(eigenaar.db, { goal_id: doel.data.id, group_id: g.group.id });
       if (koppel.error) throw new Error(`koppeling: ${koppel.error.message}`);
 
       const week = await admin

@@ -21,6 +21,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { addDays, now, userCycle } from '../../src/shared/time';
 import {
+  koppelDoel,
   adminDb,
   createTestUser,
   removeTestUsers,
@@ -49,9 +50,7 @@ describe.skipIf(!rlsTestsConfigured)('A51 — één reviewpunt per buddy per cyc
       .single();
     if (doel.error || doel.data === null) throw new Error(`doel: ${doel.error?.message}`);
 
-    const koppeling = await eigenaar.db
-      .from('goal_group_links')
-      .insert({ goal_id: doel.data.id, group_id: groupId });
+    const koppeling = await koppelDoel(eigenaar.db, { goal_id: doel.data.id, group_id: groupId });
     if (koppeling.error) throw new Error(`koppeling: ${koppeling.error.message}`);
 
     return doel.data.id;

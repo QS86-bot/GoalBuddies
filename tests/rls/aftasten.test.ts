@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { adminDb, createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import { koppelDoel, adminDb, createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 import { datumOver } from './datums';
 
 const SETUP_TIMEOUT = 180_000;
@@ -72,7 +72,7 @@ describe.skipIf(!rlsTestsConfigured)('De hulpfuncties zijn geen orakel', () => {
     if (doelFout) throw new Error(`doel aanmaken: ${doelFout.message}`);
     goalId = doel!.id;
 
-    await adminDb().from('goal_group_links').insert({ goal_id: goalId, group_id: groupId });
+    await koppelDoel(adminDb(), { goal_id: goalId, group_id: groupId });
   }, SETUP_TIMEOUT);
 
   afterAll(async () => {

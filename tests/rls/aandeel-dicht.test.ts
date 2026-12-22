@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { groupPeriod, userCycle } from '../../src/shared/time';
 import type { UserClock } from '../../src/shared/time';
-import { adminDb, createTestUser, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import { koppelDoel, adminDb, createTestUser, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 import { laatOrganisatieAanmaken } from './organisatie-toelating';
 
 /**
@@ -148,7 +148,7 @@ describe.runIf(rlsTestsConfigured)('een aandeel blijft van zijn eigenaar (QS8-66
       .select('id')
       .single();
     gewoon = (d as { id: string }).id;
-    expect((await bert.db.from('goal_group_links').insert({ goal_id: gewoon, group_id: team } as never)).error).toBeNull();
+    expect((await koppelDoel(bert.db, { goal_id: gewoon, group_id: team } as never)).error).toBeNull();
 
     for (const doel of [aandeel, gewoon]) {
       const { error } = await bert.db

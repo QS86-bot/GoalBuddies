@@ -22,6 +22,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { noemtTegenvaller, ZEEF_IJKING } from '../../src/shared/ui/tips';
 import { addDays, now, userCycle } from '../../src/shared/time';
 import {
+  koppelDoel,
   adminDb,
   createTestUser,
   magNietLanden,
@@ -174,9 +175,7 @@ describe.skipIf(!rlsTestsConfigured)('0103 — de Doelcoach-tip per mijlpaal', (
       const { data: groep } = await o.eigenaar.db.rpc('create_group', { group_name: 'Tipgroep' });
       const g = (groep ?? {}) as { group?: { id: string; invite_code: string } };
       await buddy.db.rpc('join_group_with_code', { code: g.group?.invite_code ?? '' });
-      await o.eigenaar.db
-        .from('goal_group_links')
-        .insert({ goal_id: o.goalId, group_id: g.group?.id ?? '' });
+      await koppelDoel(o.eigenaar.db, { goal_id: o.goalId, group_id: g.group?.id ?? '' });
 
       expect((await schrijfTip(o, SCHONE_TIP)).error).toBeNull();
 

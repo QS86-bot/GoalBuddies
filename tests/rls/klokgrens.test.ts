@@ -24,6 +24,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { addDays, localDateIn, now, type IsoDate, type TimeZone } from '../../src/shared/time';
 import {
+  koppelDoel,
   adminDb,
   createTestUser,
   removeTestUsers,
@@ -557,9 +558,7 @@ describe.skipIf(!rlsTestsConfigured)('ketting_stand peilt de adempauze per lid',
     if (doel.error || doel.data === null) throw new Error(`doel: ${doel.error?.message}`);
     doelId = doel.data.id;
 
-    const koppeling = await bob.db
-      .from('goal_group_links')
-      .insert({ goal_id: doelId, group_id: f.groupId });
+    const koppeling = await koppelDoel(bob.db, { goal_id: doelId, group_id: f.groupId });
     if (koppeling.error) throw new Error(`koppeling: ${koppeling.error.message}`);
   }, SETUP_TIMEOUT);
 

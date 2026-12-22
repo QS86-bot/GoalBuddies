@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import {
+  koppelDoel,
   adminDb,
   createTestUser,
   removeTestUsers,
@@ -119,9 +120,7 @@ async function maakDoel(eigenaar: TestUser, titel: string, groepen: Groep[]): Pr
   if (doel.error || doel.data === null) throw new Error(`doel ${titel}: ${doel.error?.message}`);
 
   for (const groep of groepen) {
-    const koppel = await eigenaar.db
-      .from('goal_group_links')
-      .insert({ goal_id: doel.data.id, group_id: groep.id });
+    const koppel = await koppelDoel(eigenaar.db, { goal_id: doel.data.id, group_id: groep.id });
     if (koppel.error) throw new Error(`koppelen ${titel}: ${koppel.error.message}`);
   }
   return doel.data.id;

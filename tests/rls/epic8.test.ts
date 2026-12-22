@@ -39,6 +39,7 @@ import {
   type TimeZone,
 } from '../../src/shared/time';
 import {
+  koppelDoel,
   adminDb,
   createTestUser,
   removeTestUsers,
@@ -110,9 +111,7 @@ describe.skipIf(!rlsTestsConfigured)('EPIC 8 — De Ketting', () => {
       .single();
     if (doel.error || doel.data === null) throw new Error(`doel: ${doel.error?.message}`);
 
-    const koppeling = await alice.db
-      .from('goal_group_links')
-      .insert({ goal_id: doel.data.id, group_id: groupId })
+    const koppeling = await koppelDoel(alice.db, { goal_id: doel.data.id, group_id: groupId })
       .select('goal_id')
       .single();
     if (koppeling.error) throw new Error(`koppeling: ${koppeling.error.message}`);
@@ -846,7 +845,7 @@ describe.skipIf(!rlsTestsConfigured)('EPIC 8 — De Ketting', () => {
         const doelId = doel.data.id as string;
 
         expect(
-          (await admin.from('goal_group_links').insert({ goal_id: doelId, group_id: f.groupId }))
+          (await koppelDoel(admin, { goal_id: doelId, group_id: f.groupId }))
             .error,
         ).toBeNull();
         expect(
@@ -995,9 +994,7 @@ describe.skipIf(!rlsTestsConfigured)('EPIC 8 — De Ketting', () => {
           ).error,
         ).toBeNull();
 
-        const koppeling = await admin
-          .from('goal_group_links')
-          .insert({ goal_id: doelId, group_id: f.groupId });
+        const koppeling = await koppelDoel(admin, { goal_id: doelId, group_id: f.groupId });
         if (koppeling.error) throw new Error(`koppeling: ${koppeling.error.message}`);
 
         const week = await admin
@@ -1155,7 +1152,7 @@ describe.skipIf(!rlsTestsConfigured)('EPIC 8 — De Ketting', () => {
         const doelId = doel.data.id as string;
 
         expect(
-          (await admin.from('goal_group_links').insert({ goal_id: doelId, group_id: f.groupId }))
+          (await koppelDoel(admin, { goal_id: doelId, group_id: f.groupId }))
             .error,
         ).toBeNull();
         expect(
@@ -1539,7 +1536,7 @@ describe.skipIf(!rlsTestsConfigured)('EPIC 8 — De Ketting', () => {
 
         const doelId = doel.data?.id ?? '';
         expect(
-          (await adminDb().from('goal_group_links').insert({ goal_id: doelId, group_id: f.groupId }))
+          (await koppelDoel(adminDb(), { goal_id: doelId, group_id: f.groupId }))
             .error,
         ).toBeNull();
 
@@ -1629,7 +1626,7 @@ describe.skipIf(!rlsTestsConfigured)('EPIC 8 — De Ketting', () => {
         const doelId = doel.data?.id ?? '';
 
         expect(
-          (await adminDb().from('goal_group_links').insert({ goal_id: doelId, group_id: f.groupId }))
+          (await koppelDoel(adminDb(), { goal_id: doelId, group_id: f.groupId }))
             .error,
         ).toBeNull();
         expect(

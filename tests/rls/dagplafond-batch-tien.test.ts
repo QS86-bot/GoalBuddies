@@ -43,7 +43,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { adminDb, createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import { koppelDoel, adminDb, createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 import { datumOver } from './datums';
 
 const SETUP_TIMEOUT = 240_000;
@@ -129,9 +129,7 @@ describe.runIf(rlsTestsConfigured)('het dagplafond op de zes tabellen van QS8-34
 
     // 201 voltooiingen ván Bob om te kunnen goedkeuren: `completion_approvals_insert`
     // eist dat de voltooiing van iemand anders is en dat zijn doel aan deze groep hangt.
-    const koppeling = await adminDb()
-      .from('goal_group_links')
-      .insert({ goal_id: bobDoel, group_id: groupId });
+    const koppeling = await koppelDoel(adminDb(), { goal_id: bobDoel, group_id: groupId });
     if (koppeling.error) throw new Error(`koppeling bob: ${koppeling.error.message}`);
 
     const bobWd = await adminDb()
@@ -258,7 +256,7 @@ describe.runIf(rlsTestsConfigured)('het dagplafond op de zes tabellen van QS8-34
       'weigert 1001 doelkoppelingen in één verzoek — plafond 1000',
       async () => {
         const rijen = koppelDoelen.map((id) => ({ goal_id: id, group_id: groupId }));
-        const { error } = await alice.db.from('goal_group_links').insert(rijen);
+        const { error } = await koppelDoel(alice.db, rijen);
 
         expect(uitkomst(error)).toBe('geweigerd 23514');
       },
@@ -365,9 +363,7 @@ describe.runIf(rlsTestsConfigured)('het dagplafond op de zes tabellen van QS8-34
           .insert(Array.from({ length: 201 }, (_, i) => ({ goal_id: bobDoel, answers: { a: `${i}` } })));
         expect(uitkomst(interviews.error)).toBe('toegelaten');
 
-        const koppelingen = await adminDb()
-          .from('goal_group_links')
-          .insert(doelen.map((id) => ({ goal_id: id, group_id: groupId })));
+        const koppelingen = await koppelDoel(adminDb(), doelen.map((id) => ({ goal_id: id, group_id: groupId })));
         expect(uitkomst(koppelingen.error)).toBe('toegelaten');
       },
       TEST_TIMEOUT,

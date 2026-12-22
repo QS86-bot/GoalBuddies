@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { addDays, now, userCycle, type TimeZone } from '../../src/shared/time';
 
 import {
+  koppelDoel,
   adminDb,
   createTestUser,
   removeTestUsers,
@@ -196,9 +197,7 @@ describe.skipIf(!rlsTestsConfigured)('het klassement van een groep', () => {
     if (doel.error || doel.data === null) throw new Error(`doel: ${doel.error?.message}`);
 
     for (const groep of [open, dicht]) {
-      const koppel = await anna.db
-        .from('goal_group_links')
-        .insert({ goal_id: doel.data.id, group_id: groep.id });
+      const koppel = await koppelDoel(anna.db, { goal_id: doel.data.id, group_id: groep.id });
       if (koppel.error) throw new Error(`koppelen: ${koppel.error.message}`);
     }
 

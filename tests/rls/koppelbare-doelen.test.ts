@@ -30,6 +30,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { addDays, localDateIn, now, type IsoDate, type TimeZone } from '../../src/shared/time';
 import {
+  koppelDoel,
   adminDb,
   createTestUser,
   registreerGroep,
@@ -121,7 +122,7 @@ describe.skipIf(!rlsTestsConfigured)('QS8-342 — de lege staat van het koppelsc
         .slice(0, PER_PAGINA)
         .map((goal_id) => ({ goal_id, group_id: groupId }));
 
-      const link = await adminDb().from('goal_group_links').insert(koppelingen);
+      const link = await koppelDoel(adminDb(), koppelingen);
       if (link.error) throw new Error(`koppelen: ${link.error.message}`);
 
       // ⚠️ **Dit is het getal waar het om gaat.** De oude code vroeg pagina 0 op
@@ -141,9 +142,7 @@ describe.skipIf(!rlsTestsConfigured)('QS8-342 — de lege staat van het koppelsc
       const laatste = doelIds[PER_PAGINA];
       if (laatste === undefined) throw new Error('geen eenentwintigste doel');
 
-      const link = await adminDb()
-        .from('goal_group_links')
-        .insert([{ goal_id: laatste, group_id: groupId }]);
+      const link = await koppelDoel(adminDb(), [{ goal_id: laatste, group_id: groupId }]);
       if (link.error) throw new Error(`laatste koppelen: ${link.error.message}`);
 
       expect((await koppelbaar()).rijen).toBe(0);
@@ -183,9 +182,7 @@ describe.skipIf(!rlsTestsConfigured)('QS8-342 — de lege staat van het koppelsc
 
       const voor = await koppelbaar();
 
-      const link = await adminDb()
-        .from('goal_group_links')
-        .insert({ goal_id: vanBram.data.id, group_id: groupId });
+      const link = await koppelDoel(adminDb(), { goal_id: vanBram.data.id, group_id: groupId });
       if (link.error) throw new Error(`koppeling van Bram: ${link.error.message}`);
 
       // ⚠️ Bram koppelt zíjn doel aan dezelfde groep. Alice' lijst hoort daar
@@ -222,9 +219,7 @@ describe.skipIf(!rlsTestsConfigured)('QS8-342 — de lege staat van het koppelsc
         .select('id');
       if (veel.error) throw new Error(`bulkdoelen: ${veel.error.message}`);
 
-      const links = await adminDb()
-        .from('goal_group_links')
-        .insert(veel.data.map((d) => ({ goal_id: d.id, group_id: groupId })));
+      const links = await koppelDoel(adminDb(), veel.data.map((d) => ({ goal_id: d.id, group_id: groupId })));
       if (links.error) throw new Error(`bulkkoppelingen: ${links.error.message}`);
 
       const los = await adminDb()

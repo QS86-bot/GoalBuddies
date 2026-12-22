@@ -37,6 +37,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { addDays, localDateIn, now, type IsoDate, type TimeZone } from '../../src/shared/time';
 import {
+  koppelDoel,
   adminDb,
   createTestUser,
   removeTestUsers,
@@ -301,9 +302,7 @@ describe.skipIf(!rlsTestsConfigured)('een openstaande straf en de streefdatum', 
         const doelId = await losDoel('VOORUIT gekoppeld', addDays(w.vandaag, 10));
         await strafOp(doelId);
 
-        const koppel = await adminDb()
-          .from('goal_group_links')
-          .insert({ goal_id: doelId, group_id: w.groupId });
+        const koppel = await koppelDoel(adminDb(), { goal_id: doelId, group_id: w.groupId });
         expect(koppel.error, `koppelen: ${koppel.error?.message}`).toBeNull();
 
         const poging = await w.alice.db.rpc('zet_streefdatum', {

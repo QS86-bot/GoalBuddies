@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { addDays, now, userCycle } from '../../src/shared/time';
 import {
+  koppelDoel,
   adminDb,
   createTestUser,
   magNietLanden,
@@ -85,9 +86,7 @@ describe.skipIf(!rlsTestsConfigured)('QS8-65 — de goedkeuringsdrempel', () => 
       .single();
     if (doel.error || doel.data === null) throw new Error(`doel: ${doel.error?.message}`);
 
-    const link = await alice.db
-      .from('goal_group_links')
-      .insert({ goal_id: doel.data.id, group_id: groep.id });
+    const link = await koppelDoel(alice.db, { goal_id: doel.data.id, group_id: groep.id });
     if (link.error) throw new Error(`koppeling: ${link.error.message}`);
 
     return doel.data.id;
@@ -586,9 +585,7 @@ describe.skipIf(!rlsTestsConfigured)('QS8-65 — de goedkeuringsdrempel', () => 
       // ⚠️ Via `adminDb()` en niet via alice: `goal_group_links_insert` eist dat
       //    de eigenaar lid is van de groep, en dat is ze — maar de tweede
       //    koppeling is opstelling en geen gedrag dat deze test toetst.
-      const tweede = await admin
-        .from('goal_group_links')
-        .insert({ goal_id: doel, group_id: groepEen.id });
+      const tweede = await koppelDoel(admin, { goal_id: doel, group_id: groepEen.id });
       if (tweede.error) throw new Error(`tweede koppeling: ${tweede.error.message}`);
 
       const { week, vol } = await ingediend(doel, 9);

@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import {
+  koppelDoel,
   adminDb,
   createTestUser,
   registreerGroep,
@@ -297,9 +298,7 @@ describe.runIf(rlsTestsConfigured)('afronden van een teamdoel en de teambonus (Q
       .select('goal_id')
       .eq('user_id' as never, eva.id as never)
       .single();
-    const terug = await adminDb()
-      .from('goal_group_links')
-      .insert({ goal_id: (evasAandeel as unknown as { goal_id: string }).goal_id, group_id: team });
+    const terug = await koppelDoel(adminDb(), { goal_id: (evasAandeel as unknown as { goal_id: string }).goal_id, group_id: team });
     expect(terug.error).toBeNull();
 
     expect(uitkomst(await rpc(bert, 'keur_teamdoel_goed', { p_team_goal_id: tweede }))).toBe('ok');

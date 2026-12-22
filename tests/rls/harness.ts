@@ -319,6 +319,18 @@ export function anonDb(): TestDb {
   return createClient<Database>(env.url, env.anonKey, opties(env.url));
 }
 
+/**
+ * De ene weg waarlangs een RLS-test een doel via de client aan een groep hangt (QS8-967).
+ *
+ * ⚠️ Schrijf geen eigen `insert` op `goal_group_links`: QS8-955-c laat de database een
+ *    koppeling weigeren zonder antwoord op de gevoeligheidsvraag, en dat antwoord komt
+ *    hier op één plek. `tests/beloftes/koppelen-via-een-helper.test.ts` bewaakt het.
+ *    Geeft de querybouwer terug, dus `.select()` en een verwachte fout werken gewoon.
+ */
+export function koppelDoel(db: TestDb, rijen: unknown) {
+  return db.from('goal_group_links').insert(rijen as never);
+}
+
 export interface TestUser {
   readonly id: string;
   readonly email: string;

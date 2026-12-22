@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { groupPeriod, userCycle } from '../../src/shared/time';
 import type { UserClock } from '../../src/shared/time';
-import { adminDb, createTestUser, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import { koppelDoel, adminDb, createTestUser, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 import { laatOrganisatieAanmaken } from './organisatie-toelating';
 import { psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
 
@@ -307,12 +307,12 @@ describe.runIf(rlsTestsConfigured)('teamdoelen en aandelen (QS8-654)', () => {
 
   describe('criterium 3: een aandeel hangt aan geen vriendengroep', () => {
     it('weigert de koppeling van de eigenaar zelf', async () => {
-      const r = await bert.db.from('goal_group_links').insert({ goal_id: aandeel[bert.id], group_id: vrienden } as never);
+      const r = await koppelDoel(bert.db, { goal_id: aandeel[bert.id], group_id: vrienden } as never);
       expect(r.error?.code).toBe('23514');
     }, TEST_TIMEOUT);
 
     it('weigert hem ook voor service_role', async () => {
-      const r = await adminDb().from('goal_group_links').insert({ goal_id: aandeel[bert.id]!, group_id: vrienden });
+      const r = await koppelDoel(adminDb(), { goal_id: aandeel[bert.id]!, group_id: vrienden });
       expect(r.error?.code).toBe('23514');
     }, TEST_TIMEOUT);
 
@@ -325,10 +325,8 @@ describe.runIf(rlsTestsConfigured)('teamdoelen en aandelen (QS8-654)', () => {
         .insert({ owner_id: bert.id, title: 'Gewoon doel', target_date: streefdatum(60) } as never)
         .select('id')
         .single();
-      const opAandeel = await nina.db.from('goal_group_links').insert({ goal_id: aandeel[bert.id], group_id: vrienden } as never);
-      const opGewoon = await nina.db
-        .from('goal_group_links')
-        .insert({ goal_id: (los as { id: string }).id, group_id: vrienden } as never);
+      const opAandeel = await koppelDoel(nina.db, { goal_id: aandeel[bert.id], group_id: vrienden } as never);
+      const opGewoon = await koppelDoel(nina.db, { goal_id: (los as { id: string }).id, group_id: vrienden } as never);
       expect(opAandeel.error?.code).toBe('42501');
       expect(opAandeel.error).toEqual(opGewoon.error);
     }, TEST_TIMEOUT);

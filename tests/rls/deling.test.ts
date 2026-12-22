@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import {
+  koppelDoel,
   adminDb,
   createTestUser,
   magNietLanden,
@@ -84,9 +85,7 @@ describe.skipIf(!rlsTestsConfigured)('QS8-56 — één doel in meer dan één gr
   }
 
   async function koppel(doelId: string, groep: Groep): Promise<void> {
-    const { error } = await f.alice.db
-      .from('goal_group_links')
-      .insert({ goal_id: doelId, group_id: groep.id });
+    const { error } = await koppelDoel(f.alice.db, { goal_id: doelId, group_id: groep.id });
     if (error) throw new Error(`koppelen: ${error.message}`);
   }
 
@@ -278,7 +277,7 @@ describe.skipIf(!rlsTestsConfigured)('QS8-56 — één doel in meer dan één gr
         admin.from('goal_group_links').select('group_id').eq('goal_id', f.doelAlleenA);
 
       await magNietLanden(
-        () => f.bob.db.from('goal_group_links').insert({
+        () => koppelDoel(f.bob.db, {
           goal_id: f.doelAlleenA,
           group_id: f.groepA.id,
         }),
@@ -309,9 +308,7 @@ describe.skipIf(!rlsTestsConfigured)('QS8-56 — één doel in meer dan één gr
   it(
     'laat de eigenaar niet koppelen aan een groep waar hij niet in zit',
     async () => {
-      const { error } = await f.alice.db
-        .from('goal_group_links')
-        .insert({ goal_id: f.doelId, group_id: f.groepVreemd.id });
+      const { error } = await koppelDoel(f.alice.db, { goal_id: f.doelId, group_id: f.groepVreemd.id });
 
       expect(error?.code, 'koppelen aan een vreemde groep werd niet geweigerd').toBe('42501');
     },

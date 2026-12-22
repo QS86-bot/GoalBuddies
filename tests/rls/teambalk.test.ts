@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { userCycle } from '../../src/shared/time';
-import { adminDb, createTestUser, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import { koppelDoel, adminDb, createTestUser, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 import { laatOrganisatieAanmaken } from './organisatie-toelating';
 import { psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
 
@@ -271,7 +271,7 @@ describe.runIf(rlsTestsConfigured)('de teambalk telt alleen op (QS8-655)', () =>
     const { data: g } = await adminDb().from('goals').insert({ owner_id: bert.id, title: 'Los', target_date: streefdatum(30) }).select('id').single();
     const doel = (g as { id: string }).id;
     await adminDb().from('team_goal_shares' as never).insert({ goal_id: doel, team_goal_id: id } as never);
-    await adminDb().from('goal_group_links').insert({ goal_id: doel, group_id: team });
+    await koppelDoel(adminDb(), { goal_id: doel, group_id: team });
     await adminDb().from('milestones').insert({ goal_id: doel, title: 'Klaar', order_index: 0, status: 'done' });
     expect(await balk(bert, id)).toBe(1);
     // Het doel verdwijnt (zoals bij een accountverwijdering): de mijlpaal gaat

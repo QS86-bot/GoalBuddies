@@ -22,7 +22,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { adminDb, createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import { koppelDoel, adminDb, createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 import { datumOver } from './datums';
 
 const SETUP_TIMEOUT = 240_000;
@@ -231,9 +231,7 @@ describe.runIf(rlsTestsConfigured)('een beheerder raakt de rol van een ander nie
           .single();
         if (doel.error) throw new Error(`doel: ${doel.error.message}`);
 
-        const link = await bram.db
-          .from('goal_group_links')
-          .insert({ goal_id: doel.data.id, group_id: groep.id });
+        const link = await koppelDoel(bram.db, { goal_id: doel.data.id, group_id: groep.id });
         if (link.error) throw new Error(`koppeling: ${link.error.message}`);
 
         const vraag = await bram.db.rpc('vraag_deadline_verschuiving', {

@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { addDays, localDateIn, now, type IsoDate, type TimeZone } from '../../src/shared/time';
 
-import { adminDb, createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import { koppelDoel, adminDb, createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 
 /**
  * De vier leespolicies van domeinregel 7 — QS8-262, ronde 2.
@@ -107,9 +107,7 @@ describe.skipIf(!rlsTestsConfigured)('de leesgrenzen van domeinregel 7', () => {
     const groepsGoalId = await maakDoel('LEES-GROEP');
     const soloGoalId = await maakDoel('LEES-SOLO');
 
-    const koppel = await eigenaar.db
-      .from('goal_group_links')
-      .insert({ goal_id: groepsGoalId, group_id: gd.group.id });
+    const koppel = await koppelDoel(eigenaar.db, { goal_id: groepsGoalId, group_id: gd.group.id });
     if (koppel.error) throw new Error(`koppeling: ${koppel.error.message}`);
 
     // --- een voltooiing op het gekoppelde doel, voor completion_approval_rules

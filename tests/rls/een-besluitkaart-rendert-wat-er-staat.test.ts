@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { userCycle } from '../../src/shared/time';
 
-import { adminDb, createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import { koppelDoel, adminDb, createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 
 /**
  * Wie op een knop drukt die iets toestaat, leest wat er staat — QS8-501,
@@ -89,9 +89,7 @@ describe.skipIf(!rlsTestsConfigured)('een besluitkaart rendert wat er staat', ()
     if (doel.error || doel.data === null) throw new Error(`doel: ${doel.error?.message}`);
     const doelId: string = doel.data.id;
 
-    const koppel = await alice.db
-      .from('goal_group_links')
-      .insert({ goal_id: doelId, group_id: uit.group.id });
+    const koppel = await koppelDoel(alice.db, { goal_id: doelId, group_id: uit.group.id });
     if (koppel.error) throw new Error(`koppelen: ${koppel.error.message}`);
 
     const week = await alice.db

@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { userCycle } from '../../src/shared/time/cycle';
 import {
+  koppelDoel,
   adminDb,
   createTestUser,
   removeTestUsers,
@@ -139,9 +140,7 @@ describe.skipIf(!rlsTestsConfigured)('Domeinregel 3 — de trigger overschrijft'
       .single();
     if (doel.error || doel.data === null) throw new Error(`doel: ${doel.error?.message}`);
 
-    const koppel = await alice.db
-      .from('goal_group_links')
-      .insert({ goal_id: doel.data.id, group_id: groupId });
+    const koppel = await koppelDoel(alice.db, { goal_id: doel.data.id, group_id: groupId });
     if (koppel.error) throw new Error(`koppeling: ${koppel.error.message}`);
 
     // Twee weekdoelen en twee voltooiingen: één goedkeuring per voltooiing, want
@@ -337,9 +336,7 @@ describe.skipIf(!rlsTestsConfigured)('Domeinregel 3 — clausule 2 geldt ook bui
       .single();
     if (doel.error || doel.data === null) throw new Error(`doel: ${doel.error?.message}`);
 
-    const koppel = await alice.db
-      .from('goal_group_links')
-      .insert({ goal_id: doel.data.id, group_id: groupId });
+    const koppel = await koppelDoel(alice.db, { goal_id: doel.data.id, group_id: groupId });
     if (koppel.error) throw new Error(`koppeling: ${koppel.error.message}`);
 
     // Vier voltooiingen: één per geval, want `completion_approvals_one_vote`
@@ -391,9 +388,7 @@ describe.skipIf(!rlsTestsConfigured)('Domeinregel 3 — clausule 2 geldt ook bui
       .single();
     if (doel.error || doel.data === null) throw new Error(`doel dave: ${doel.error?.message}`);
 
-    const koppel = await dave.db
-      .from('goal_group_links')
-      .insert({ goal_id: doel.data.id, group_id: andereGroep });
+    const koppel = await koppelDoel(dave.db, { goal_id: doel.data.id, group_id: andereGroep });
     if (koppel.error) throw new Error(`koppeling dave: ${koppel.error.message}`);
 
     const weekdoel = await dave.db
@@ -782,9 +777,7 @@ describe.skipIf(!rlsTestsConfigured)('Domeinregel 3 — clausule 2 geldt ook bui
         .single();
       if (doel.error || doel.data === null) throw new Error(`doel: ${doel.error?.message}`);
 
-      const koppel = await alice.db
-        .from('goal_group_links')
-        .insert({ goal_id: doel.data.id, group_id: groupId });
+      const koppel = await koppelDoel(alice.db, { goal_id: doel.data.id, group_id: groupId });
       if (koppel.error !== null) throw new Error(`koppeling: ${koppel.error.message}`);
 
       async function maakVoltooiing(naam: string): Promise<string> {

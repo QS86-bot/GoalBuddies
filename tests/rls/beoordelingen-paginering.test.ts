@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { userCycle } from '../../src/shared/time';
 
-import { adminDb, createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import { koppelDoel, adminDb, createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 
 const SETUP_TIMEOUT = 180_000;
 const TEST_TIMEOUT = 30_000;
@@ -112,9 +112,7 @@ describe.skipIf(!rlsTestsConfigured)('openstaande_beoordelingen — bladeren sla
         .single();
       if (doel.error || doel.data === null) throw new Error(`doel ${n}: ${doel.error?.message}`);
 
-      const koppel = await alice.db
-        .from('goal_group_links')
-        .insert({ goal_id: doel.data.id, group_id: uit.group.id });
+      const koppel = await koppelDoel(alice.db, { goal_id: doel.data.id, group_id: uit.group.id });
       if (koppel.error) throw new Error(`koppelen ${n}: ${koppel.error.message}`);
 
       const week = await alice.db

@@ -26,6 +26,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 
 import { addDays, now, userCycle } from '../../src/shared/time';
 import {
+  koppelDoel,
   adminDb,
   createTestUser,
   magNietLanden,
@@ -166,9 +167,7 @@ describe.skipIf(!rlsTestsConfigured)('0102 — een groep verlaten', () => {
   }
 
   async function koppel(eigenaar: TestUser, goalId: string, groupId: string): Promise<void> {
-    const { error } = await eigenaar.db
-      .from('goal_group_links')
-      .insert({ goal_id: goalId, group_id: groupId });
+    const { error } = await koppelDoel(eigenaar.db, { goal_id: goalId, group_id: groupId });
     if (error) throw new Error(`koppelen: ${error.message}`);
   }
 

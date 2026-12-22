@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { TEAMSTRAF_HINT } from '../../src/modules/commitments/commitment-schemas';
-import { adminDb, createTestUser, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import { koppelDoel, adminDb, createTestUser, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 import { laatOrganisatieAanmaken } from './organisatie-toelating';
 
 /**
@@ -122,7 +122,7 @@ describe.runIf(rlsTestsConfigured)('een teamstraf blijft in het team (QS8-660)',
       .select('id')
       .single();
     gewoonAanTeam = (d as { id: string }).id;
-    expect((await bert.db.from('goal_group_links').insert({ goal_id: gewoonAanTeam, group_id: team } as never)).error).toBeNull();
+    expect((await koppelDoel(bert.db, { goal_id: gewoonAanTeam, group_id: team } as never)).error).toBeNull();
   }, SETUP_TIMEOUT);
 
   afterAll(async () => {

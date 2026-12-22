@@ -28,7 +28,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { addDays, now, userCycle, type IsoDate } from '../../src/shared/time';
-import { adminDb, createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import { koppelDoel, adminDb, createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 import { datumOver } from './datums';
 
 const SETUP_TIMEOUT = 180_000;
@@ -152,7 +152,7 @@ describe.skipIf(!rlsTestsConfigured)('QS8-110 — Geen minpunt zonder beoordelaa
       throw new Error(`bob werd geen lid: ${uitkomst(meedoen.data).reason ?? 'geen reden'}`);
     }
 
-    const koppel = await admin.from('goal_group_links').insert([
+    const koppel = await koppelDoel(admin, [
       { goal_id: aliceGoalId, group_id: groupId },
       { goal_id: aliceExploitGoalId, group_id: groupId },
     ]);
@@ -254,9 +254,7 @@ describe.skipIf(!rlsTestsConfigured)('QS8-110 — Geen minpunt zonder beoordelaa
       const meedoen = await f.bob.db.rpc('join_group_with_code', { code: groepData.group.invite_code });
       expect(uitkomst(meedoen.data).ok).toBe(true);
 
-      const koppel = await adminDb()
-        .from('goal_group_links')
-        .insert({ goal_id: f.carolGoalId, group_id: groepData.group.id });
+      const koppel = await koppelDoel(adminDb(), { goal_id: f.carolGoalId, group_id: groepData.group.id });
       expect(koppel.error).toBeNull();
 
       const { data } = await adminDb()

@@ -9,7 +9,7 @@ import {
   type TimeZone,
 } from '../../src/shared/time';
 
-import { adminDb, createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import { koppelDoel, adminDb, createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 
 /**
  * De eigenaarspoort van drie `SECURITY DEFINER`-RPC's — QS8-262, ronde 5.
@@ -250,9 +250,7 @@ describe.skipIf(!rlsTestsConfigured)('de eigenaarspoort van de definer-RPCs', ()
     // ⚠️ `afrondGoalId` hangt óók aan de groep: daar is de groepsgenoot de
     //    sterke acteur. `wisGoalId` juist níet — `verwijder_doel` weigert een
     //    gekoppeld doel met `gedeeld_met_groep` en dan meet die test die tak.
-    const koppel = await eigenaar.db
-      .from('goal_group_links')
-      .insert([
+    const koppel = await koppelDoel(eigenaar.db, [
         { goal_id: groepsGoalId, group_id: gd.group.id },
         { goal_id: afrondGoalId, group_id: gd.group.id },
         { goal_id: eigenAfrondGoalId, group_id: gd.group.id },
@@ -856,9 +854,7 @@ describe.skipIf(!rlsTestsConfigured)('de eigenaarspoort van de definer-RPCs', ()
       if (doel.error) throw new Error(`doel: ${doel.error.message}`);
       doelId = doel.data.id as string;
 
-      const koppel = await admin
-        .from('goal_group_links')
-        .insert({ goal_id: doelId, group_id: groep.data.group_id });
+      const koppel = await koppelDoel(admin, { goal_id: doelId, group_id: groep.data.group_id });
       if (koppel.error) throw new Error(`koppeling: ${koppel.error.message}`);
 
       const week = await admin
@@ -999,9 +995,7 @@ describe.skipIf(!rlsTestsConfigured)('de eigenaarspoort van de definer-RPCs', ()
       if (doel.error) throw new Error(`doel: ${doel.error.message}`);
       planGoalId = doel.data.id as string;
 
-      const koppel = await admin
-        .from('goal_group_links')
-        .insert({ goal_id: planGoalId, group_id: groep.data.group_id });
+      const koppel = await koppelDoel(admin, { goal_id: planGoalId, group_id: groep.data.group_id });
       if (koppel.error) throw new Error(`koppeling: ${koppel.error.message}`);
 
       const maakStap = async (order: number, titel: string): Promise<string> => {
@@ -1159,9 +1153,7 @@ describe.skipIf(!rlsTestsConfigured)('de eigenaarspoort van de definer-RPCs', ()
       if (doel.error) throw new Error(`doel: ${doel.error.message}`);
       verzoekGoalId = doel.data.id as string;
 
-      const koppel = await admin
-        .from('goal_group_links')
-        .insert({ goal_id: verzoekGoalId, group_id: groupId });
+      const koppel = await koppelDoel(admin, { goal_id: verzoekGoalId, group_id: groupId });
       if (koppel.error) throw new Error(`koppeling: ${koppel.error.message}`);
     }, SETUP_TIMEOUT);
 

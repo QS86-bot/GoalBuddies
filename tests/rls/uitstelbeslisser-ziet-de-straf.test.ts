@@ -105,6 +105,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { addDays, localDateIn, now, type IsoDate, type TimeZone } from '../../src/shared/time';
 import { psql } from './psql-stack';
 import {
+  koppelDoel,
   adminDb,
   createTestUser,
   removeTestUsers,
@@ -212,9 +213,7 @@ describe.skipIf(!rlsTestsConfigured)('wie om uitstel gevraagd wordt, ziet de str
     if (doel.error) throw new Error(`doel ${titel}: ${doel.error.message}`);
     const doelId = doel.data.id as string;
 
-    const koppel = await adminDb()
-      .from('goal_group_links')
-      .insert(groepen.map((group_id) => ({ goal_id: doelId, group_id })));
+    const koppel = await koppelDoel(adminDb(), groepen.map((group_id) => ({ goal_id: doelId, group_id })));
     if (koppel.error) throw new Error(`koppelen ${titel}: ${koppel.error.message}`);
 
     // ⚠️ **Een beloning op élk doel**, ook op de doelen mét straf. Zonder haar

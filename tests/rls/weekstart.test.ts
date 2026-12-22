@@ -10,6 +10,7 @@ import {
   type Weekday,
 } from '../../src/shared/time';
 import {
+  koppelDoel,
   adminDb,
   createTestUser,
   magNietLanden,
@@ -241,9 +242,7 @@ describe.skipIf(!rlsTestsConfigured)('de week-startdag verzetten', () => {
       throw new Error(`doel carla: ${carlaDoel.error?.message}`);
     }
 
-    const koppeling = await admin
-      .from('goal_group_links')
-      .insert({ goal_id: carlaDoel.data.id, group_id: gd.group.id });
+    const koppeling = await koppelDoel(admin, { goal_id: carlaDoel.data.id, group_id: gd.group.id });
     if (koppeling.error) throw new Error(`koppeling carla: ${koppeling.error.message}`);
 
     const carlaWeek = await admin

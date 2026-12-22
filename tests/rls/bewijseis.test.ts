@@ -49,6 +49,7 @@ import { BEWIJSEISEN } from '../../src/modules/buddies/schemas';
 import { now, userCycle } from '../../src/shared/time';
 import { proefId } from './proefid';
 import {
+  koppelDoel,
   adminDb,
   createTestProfile,
   createTestUser,
@@ -189,9 +190,7 @@ describe.skipIf(!rlsTestsConfigured)('de bewijseis van een groep — QS8-261', (
         .single();
       expect(doel.error).toBeNull();
 
-      await adminDb()
-        .from('goal_group_links')
-        .insert({ goal_id: doel.data?.id ?? '', group_id: groep.data?.id ?? '' });
+      await koppelDoel(adminDb(), { goal_id: doel.data?.id ?? '', group_id: groep.data?.id ?? '' });
 
       const week = await adminDb()
         .from('weekly_goals')
@@ -274,9 +273,7 @@ describe.skipIf(!rlsTestsConfigured)('de bewijseis van een groep — QS8-261', (
       expect(doel.error).toBeNull();
 
       for (const g of groepen) {
-        await adminDb()
-          .from('goal_group_links')
-          .insert({ goal_id: doel.data?.id ?? '', group_id: g });
+        await koppelDoel(adminDb(), { goal_id: doel.data?.id ?? '', group_id: g });
       }
 
       const week = await adminDb()
@@ -384,9 +381,7 @@ describe.skipIf(!rlsTestsConfigured)('note_required wordt echt afgedwongen', () 
       .single();
     if (doel.error || doel.data === null) throw new Error(`doel: ${doel.error?.message}`);
 
-    const koppel = await alice.db
-      .from('goal_group_links')
-      .insert({ goal_id: doel.data.id, group_id: uit.group.id });
+    const koppel = await koppelDoel(alice.db, { goal_id: doel.data.id, group_id: uit.group.id });
     if (koppel.error) throw new Error(`koppeling: ${koppel.error.message}`);
 
     doelId = doel.data.id;
@@ -459,9 +454,7 @@ describe.skipIf(!rlsTestsConfigured)('note_required wordt echt afgedwongen', () 
         .eq('id', uit.group.id);
       expect(los.error).toBeNull();
 
-      const koppel = await alice.db
-        .from('goal_group_links')
-        .insert({ goal_id: doelId, group_id: uit.group.id });
+      const koppel = await koppelDoel(alice.db, { goal_id: doelId, group_id: uit.group.id });
       expect(koppel.error).toBeNull();
 
       const poging = await alice.db.from('completions').insert({

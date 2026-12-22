@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { adminDb, createTestUser, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import { koppelDoel, adminDb, createTestUser, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 import { laatOrganisatieAanmaken } from './organisatie-toelating';
 
 /**
@@ -112,7 +112,7 @@ async function deelDoel(wie: TestUser, groep: string): Promise<string> {
     .single();
   expect(error).toBeNull();
   const doel = (data as { id: string }).id;
-  const link = await wie.db.from('goal_group_links').insert({ goal_id: doel, group_id: groep } as never);
+  const link = await koppelDoel(wie.db, { goal_id: doel, group_id: groep } as never);
   expect(link.error).toBeNull();
   return doel;
 }

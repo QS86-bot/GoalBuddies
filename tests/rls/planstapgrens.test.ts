@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import {
+  koppelDoel,
   adminDb,
   createTestUser,
   magNietLanden,
@@ -194,9 +195,7 @@ describe.skipIf(!rlsTestsConfigured)('De weekplanstap van een ander is niet van 
     // regels is Bob de zwákke aanvaller: hij wordt dan al door
     // `shares_group_with_goal` zelf tegengehouden en de eigenaarsconjunct komt
     // er niet aan te pas.
-    const deling = await adminDb()
-      .from('goal_group_links')
-      .insert([
+    const deling = await koppelDoel(adminDb(), [
         { goal_id: goalId, group_id: g.group.id },
         { goal_id: bobGoalId, group_id: g.group.id },
       ]);
