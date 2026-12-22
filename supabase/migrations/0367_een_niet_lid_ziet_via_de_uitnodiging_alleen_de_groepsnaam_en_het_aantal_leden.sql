@@ -192,7 +192,7 @@ begin
   --    false, voor anon én voor elke ingelogde buitenstaander, in een gewone en in een teamgroep, in een beschermde
   --    en in een open groep, BEHALVE voor een actief organisatielid van een teamgroep (besluit d2 hieronder). Een lid ziet wat hij vandaag ziet. `teamgroep` blijft de uitkomst van 0342
   --    (`teamlid`): alleen `true` voor een actief organisatielid, voor al het andere `false`.
-  --    `mag_groep_lezen()` is dezelfde toets als in de wachttak hierboven: actief lid, niet geblokkeerd.
+  --    `mag_groep_lezen()` is dezelfde toets als in de wachttak hierboven: actief lid; een blokkade tussen leden verandert dit niet.
   teamlid := g.organization_id is not null
              and ingelogd
              and public.actief_organisatielid(g.organization_id, (select auth.uid()));

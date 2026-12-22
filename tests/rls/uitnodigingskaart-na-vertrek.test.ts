@@ -239,6 +239,9 @@ describe.skipIf(!rlsTestsConfigured)('de uitnodigingskaart na een vertrek', () =
 
         const uit = await kaart(f.eigenaar);
         expect(uit, 'een actief lid ziet de kaart van zijn eigen groep niet meer').not.toBeNull();
+        // Sinds 0367 bestaat er ook een kale kaart: een blokkade mag die niet afdwingen.
+        expect(uit?.detailed, 'een blokkade maakt de kaart kaal').toBe(true);
+        expect((uit?.members as unknown[]).length).toBeGreaterThan(0);
       },
       TEST_TIMEOUT,
     );

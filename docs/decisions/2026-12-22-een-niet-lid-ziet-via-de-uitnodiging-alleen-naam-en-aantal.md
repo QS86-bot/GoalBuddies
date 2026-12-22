@@ -9,7 +9,7 @@
 ## Wat dit verandert
 
 - Een niet-lid (anon, ingelogd, genodigde) krijgt bij elke tak dezelfde tien sleutels, met `members = []` en `detailed = false`: groepsnaam, icoon, huddledag, zichtbaarheid, klassement, aantal leden en `group_id`.
-- Een actief, niet-geblokkeerd lid (`mag_groep_lezen()`) ziet wat hij vandaag ziet.
+- Een actief lid (`mag_groep_lezen()`; een blokkade tussen leden verandert dit niet) ziet wat hij vandaag ziet.
 - `teamgroep` blijft `true` voor een actief organisatielid van die organisatie, zodat het scherm de teamvariant kan tonen.
 - Eén `create or replace`, de handtekening en de grant van 0131 blijven; rollback staat in de kop van de migratie.
 

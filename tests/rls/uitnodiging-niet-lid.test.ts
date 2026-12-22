@@ -24,7 +24,7 @@ import { laatOrganisatieAanmaken } from './organisatie-toelating';
  *    groepen: beschermd, open en een teamgroep. Een lid ziet wat hij vandaag ziet.
  *
  * IJKING — met de hand te draaien: zet in de functie `lid := ingelogd and public.mag_groep_lezen(g.id)` terug naar
- * `lid := ingelogd` (of haal de `if not lid`-tak weg) en deze toets wordt rood op niet-lid, genodigde en anon.
+ * `lid := ingelogd` (of haal de `if not (lid or teamlid)`-tak weg) en deze toets wordt rood op niet-lid, genodigde en anon.
  */
 
 const SETUP_TIMEOUT = 180_000;

@@ -51,6 +51,8 @@ import { psql } from './psql-stack';
  *   G4  `and ingelogd` weg uit `teamlid`
  *       → 📏 0 rood, en dat is juist: `actief_organisatielid(org, null)` is al false. Een kortsluiting en geen
  *         eigen grendel, net als I in `tests/rls/uitnodiging-klassement.test.ts`.
+ *   ⚠️ G0-G5 zijn gedraaid op het lichaam van 0342; sinds 0367 bestaat `kaal` niet meer. De ijking van
+ *      0367 staat in `tests/rls/uitnodiging-niet-lid.test.ts`.
  *   G5  `kaal := not teamlid` (ook zonder organisatie)
  *       → 📏 rood op de gewone-groeptoets hier en de sleutelsettoets van 0341: een gewone groep zou veranderen.
  */

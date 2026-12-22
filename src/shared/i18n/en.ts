@@ -568,7 +568,7 @@ export const en: Record<Sleutel, string> = {
   'groepnieuw.huddledag_hint': 'The day you come together. It decides the weekly wrap-up, The Chain and the group overview. Not when your own weekly goals reset: that stays your personal week start day.',
   'groepnieuw.later_wijzigen': 'Changeable later. A running chain does not break from it: links stay in the week they were made.',
   'groepnieuw.wat_daarna': 'What happens next',
-  'groepnieuw.wat_daarna_a': 'You get an invite link you can share. Whoever opens it sees the group and what you are working on, even without an account. You can always refresh or close the link.',
+  'groepnieuw.wat_daarna_a': 'You get an invite link you can share. Whoever opens it sees the group and how many people are in it, even without an account. What you share about your goals is only visible after joining. You can always refresh or close the link.',
   'groepnieuw.wat_daarna_b': 'You become the admin. A group can hold twelve people, but three to five works best in practice.',
   'groepnieuw.aanmaken': 'Create group',
   'groepnieuw.annuleren': 'Cancel',

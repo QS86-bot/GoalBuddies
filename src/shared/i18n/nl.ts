@@ -792,7 +792,7 @@ export const nl = {
   'groepnieuw.huddledag_hint': 'De dag waarop jullie samenkomen. Bepaalt de weekafsluiting, De Ketting en het groepsoverzicht. Niet wanneer jouw eigen weekdoelen resetten: dat blijft je persoonlijke week-startdag.',
   'groepnieuw.later_wijzigen': 'Later te wijzigen. Een lopende ketting breekt daar niet van: schakels blijven staan in de week waarin ze gelegd zijn.',
   'groepnieuw.wat_daarna': 'Wat er daarna gebeurt',
-  'groepnieuw.wat_daarna_a': 'Je krijgt een uitnodigingslink die je kunt delen. Wie hem opent ziet de groep en waar jullie aan werken, ook zonder account. Je kunt de link altijd vernieuwen of sluiten.',
+  'groepnieuw.wat_daarna_a': 'Je krijgt een uitnodigingslink die je kunt delen. Wie hem opent ziet de groep en hoeveel mensen erin zitten, ook zonder account. Wat jullie aan doelen delen, ziet iemand pas na het meedoen. Je kunt de link altijd vernieuwen of sluiten.',
   'groepnieuw.wat_daarna_b': 'Je wordt beheerder. Er kunnen twaalf mensen in een groep, maar drie tot vijf werkt in de praktijk het best.',
   'groepnieuw.aanmaken': 'Groep aanmaken',
   'groepnieuw.annuleren': 'Annuleren',
