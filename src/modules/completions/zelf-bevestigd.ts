@@ -1,5 +1,6 @@
 import { reportError } from '../../lib/observability';
 import { supabase } from '../../lib/supabase';
+import { brokken } from '../../shared/idlijst';
 
 /**
  * Welke voltooiing telde meteen omdat de groep geen goedkeuring vraagt — QS8-926 (B66), migratie 0367.
@@ -23,18 +24,24 @@ export function isZelfBevestigd(voltooiing: object): boolean {
  *    bestaande label staan.
  */
 export async function fetchZelfBevestigd(weekdoelIds: readonly string[]): Promise<ReadonlySet<string>> {
-  if (weekdoelIds.length === 0) return new Set();
+  const gevonden = new Set<string>();
 
-  const { data, error } = await supabase()
-    .from('completions')
-    .select('*')
-    .in('weekly_goal_id', [...weekdoelIds])
-    .is('superseded_by', null);
+  // ⚠️ In brokken en achter elkaar, zelfde vorm en reden als `fetchRisicos()`: een `.in()` zonder bovengrens valt
+  //    voorbij ~400 id's om op de 16 KB-klif en komt terug als een lege lijst zonder foutcode (`src/shared/idlijst`).
+  for (const brok of brokken(weekdoelIds)) {
+    const { data, error } = await supabase()
+      .from('completions')
+      .select('*')
+      .in('weekly_goal_id', [...brok])
+      .is('superseded_by', null);
 
-  if (error) {
-    reportError(error, 'completions.zelf_bevestigd');
-    return new Set();
+    if (error) {
+      reportError(error, 'completions.zelf_bevestigd');
+      return gevonden;
+    }
+
+    for (const rij of data ?? []) if (isZelfBevestigd(rij)) gevonden.add(rij.weekly_goal_id);
   }
 
-  return new Set((data ?? []).filter(isZelfBevestigd).map((rij) => rij.weekly_goal_id));
+  return gevonden;
 }
