@@ -144,6 +144,7 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'groep-d
       doel = await maakDoel(bram, 'Bram zijn doel');
       corsDoel = await maakDoel(cor, 'Cor zijn doel');
       psql(`insert into goal_group_links (goal_id, group_id) values ('${doel}', '${groep}'), ('${corsDoel}', '${groep}')`);
+      psql(`update goal_group_links set linked_at = '2020-01-01' where group_id = '${groep}'`);
       const ja = await rpc(bram, 'zet_groepstoestemming', { p_group_id: groep, p_antwoord: 'ja', p_tekstversie: 1 });
       expect(ja.data).toEqual({ ok: true, antwoord: 'ja' });
     }, SETUP_TIMEOUT);
@@ -282,6 +283,46 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'groep-d
       psql(`delete from goal_group_links where goal_id = '${doel}'`);
       expect(await vanBram()).toEqual([]);
       psql(`insert into goal_group_links (goal_id, group_id) values ('${doel}', '${groep}')`);
+      expect(await vanBram(), 'pas deze week gekoppeld').toEqual([]);
+      psql(`update goal_group_links set linked_at = '2020-01-01' where goal_id = '${doel}'`);
+      expect(await vanBram()).toEqual([{ user_id: bram.id, bezig: false }]);
+    }, TEST_TIMEOUT);
+
+    it('noemt een pauze nooit "nog niet", maar wel "bezig" als er toch iets gebeurde', async () => {
+      const pauze = (van: IsoDate) =>
+        psql(`insert into breathers (user_id, goal_id, starts_cycle, ends_cycle) values ('${bram.id}', '${doel}', '${van}', '${van}')`);
+      try {
+        pauze(addDays(start, -14)); // voorbij
+        expect(await vanBram()).toEqual([{ user_id: bram.id, bezig: false }]);
+        pauze(addDays(start, -3)); // een persoonlijke week die in deze groepsweek doorloopt
+        expect(await vanBram()).toEqual([]);
+        dienIn('now()');
+        expect(await vanBram()).toEqual([{ user_id: bram.id, bezig: true }]);
+      } finally {
+        psql(`delete from breathers where goal_id = '${doel}'`);
+      }
+    }, TEST_TIMEOUT);
+
+    it('leest een afgesloten week niet terug nadat de huddledag verzet is', async () => {
+      start = stel('Europe/Amsterdam', 0);
+      const terug = addDays(start, -6);
+      const dag = Number(psql(`select extract(dow from '${terug}'::date)::int`));
+      const uit = await rpc(anna, 'zet_huddledag', {
+        p_group_id: groep, p_dag: dag, p_oude_start: start, p_nieuwe_start: terug, p_bevestigd: true,
+      });
+      expect(uit.data).toMatchObject({ ok: true });
+      // De week is nu geldig, maar "nog niet" zou over de vorige gaan.
+      expect(await vanBram(anna, terug)).toEqual([]);
+      dienIn('now()');
+      expect(await vanBram(anna, terug)).toEqual([{ user_id: bram.id, bezig: true }]);
+      psql(`delete from group_events where group_id = '${groep}'`);
+    }, TEST_TIMEOUT);
+
+    it('zegt niets over en tegen wie geblokkeerd is', async () => {
+      psql(`insert into user_blocks (blocker_id, blocked_id) values ('${bram.id}', '${anna.id}')`);
+      expect(await vanBram(anna)).toEqual([]);
+      expect((await vanBram(cor)).length).toBe(1);
+      psql(`delete from user_blocks where blocker_id = '${bram.id}'`);
     }, TEST_TIMEOUT);
   },
 );

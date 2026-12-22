@@ -164,11 +164,6 @@ const TOEGESTAAN: Readonly<Record<string, string>> = {
     'zei "niemand in de groep ziet het", twee regels onder "een reeks die op nul staat, ' +
     'ziet de groep wel" (QS8-798). Nu belooft hij alleen de week zelf ' +
     '(`weekly_goals_select`, 0321) en noemt hij de reeks (A15, `group_visible_streaks`).',
-  'onboarding.stap4.b':
-    'Hier is nog geen groep. De zin noemt de voorwaarde zelf ("in een beschermde groep — ' +
-    'de standaard") in plaats van een belofte te doen die later gebroken wordt. QS8-816: ' +
-    'zelfde reparatie als `uitnodiging.uitleg_missen_beschermd`, want de reeks is ook in ' +
-    'een beschermde groep zichtbaar (A15).',
   'lijst.prive_uitleg':
     '⚠️ **Herschreven op 09-09-2026 toen QS8-381 delen bouwde, en deze test was ' +
     'wat dat afdwong.** De zin luidde *"niemand in je groep ziet je taken. Delen ' +
@@ -456,6 +451,14 @@ describe('een gemiste week in een beschermde groep: de week niet, de reeks wel (
     }
   });
 
+  it('zegt in de onboarding dat de groep kan zien of je deze week al iets deed (QS8-927)', () => {
+    // Een nieuwe groep begint sinds 0367 met de ruimere standaard; "de groep ziet de week niet" is daar onwaar.
+    expect(nl['onboarding.stap4.b']).toMatch(/ziet wel .*deze week al iets gedaan/i);
+    expect(nl['onboarding.stap4.b']).not.toMatch(/de week niet/i);
+    expect(en['onboarding.stap4.b']).toMatch(/does see .*done something this week/i);
+    expect(en['onboarding.stap4.b']).not.toMatch(/not see the week/i);
+  });
+
   it('zegt in een groep met de ruimere standaard juist dat de groep het ziet (QS8-925)', () => {
     expect(nl['toestemming.standaard_missen_ruim']).toMatch(/gaan wel zien/i);
     expect(nl['toestemming.standaard_missen_ruim']).not.toMatch(/ziet de week niet|niemand/i);
@@ -469,11 +472,13 @@ describe('een gemiste week in een beschermde groep: de week niet, de reeks wel (
   });
 
   it('zegt dat de groep de week niet ziet, maar wel dat je reeks opnieuw begint', () => {
-    for (const [sleutel, zin] of NL) {
+    // Niet de onboarding: die gaat over elke groep en zegt sinds QS8-927 wat de groep wél kan zien (hierboven).
+    const zonderOnboarding = ([sleutel]: [string, string]) => sleutel !== 'onboarding.stap4.b';
+    for (const [sleutel, zin] of NL.filter(zonderOnboarding)) {
       expect(zin, `nl:${sleutel}`).toMatch(/(de groep ziet|ziet de groep) de week niet/i);
       expect(zin, `nl:${sleutel}`).toMatch(/je reeks opnieuw begint/i);
     }
-    for (const [sleutel, zin] of EN) {
+    for (const [sleutel, zin] of EN.filter(zonderOnboarding)) {
       expect(zin, `en:${sleutel}`).toMatch(/does not see the (missed )?week/i);
       expect(zin, `en:${sleutel}`).toMatch(/your streak starts (over|again)/i);
     }

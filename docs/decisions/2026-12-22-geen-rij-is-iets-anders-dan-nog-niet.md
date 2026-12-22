@@ -31,20 +31,32 @@ bij, zonder kleur, teller of sortering.
    terugrolt, zodat het tweede slot apart rood wordt.
 7. **Een lid zonder actief doel in deze groep krijgt geen "nog niet".** Er valt daar niets te doen.
 
+8. **"Nog niet" vraagt een hele week met dezelfde klok en hetzelfde doel** (security-review, 22-12-2026). Drie gevallen
+   geven geen rij in plaats van "nog niet": de huddledag is deze week verzet, het doel is deze week pas gekoppeld, of er
+   loopt een adempauze op het doel. Het eerste was een echt lek: met de huddledag een dag verzet las een beheerder zes
+   dagen van de afgesloten week terug. Een bestede weekpas hoort er niet bij: die gaat over een week die al dicht is.
+
 ## Teksten
 
 De koppel- en deelteksten van een beschermde groep beloofden "niet een gemiste of doorgeschoven week", en de uitleg van
 "beschermd" zei dat niemand die ziet. Voor wie ja zei, is dat op de laatste dag van de week niet meer waar. De teksten
-zeggen nu wat de app niet toont, en wat de groep na een ja wel ziet. Het is één voorwaardelijke zin en geen aparte tekst
-per lid: die is voor iedereen waar, en geen koppelknop hoeft het antwoord op te halen.
+zeggen nu wat de app niet toont, en wat de groep ziet als ze meer van je mag zien. Het is één voorwaardelijke zin die naar
+de instelling wijst en niet naar een vraag: in een nieuwe groep is het ja bij het aansluiten vastgelegd, zonder vraag.
+
+De onboarding zei dat een beschermde groep "de week niet" ziet. Dat is in elke nieuwe groep onwaar geworden en is
+aangepast. `uitnodiging.uitleg_missen_beschermd` blijft staan: Quinten koos die zin op 23-11, en ze staat alleen bij een
+groep zonder de ruimere standaard.
 
 ## Open vragen voor Quinten
 
 * **q1. Wat telt als "iets gedaan"?** Nu gebouwd: een ingediende week. Dat is de strengste lezing. De ruimere (advies):
   ook een dagafvinking, want wie dagelijks afvinkt staat nu tot zijn indiening op "nog niet". Dat is één plek in de SQL.
-* **q2. Een lid met een pauze.** Tot QS8-929 "pauze" toont, staat iemand met een weekpas of adempauze op "nog niet". Het
-  advies is om dit samen met QS8-929 uit te rollen.
+* **q2. Een lid met een pauze.** Tot QS8-929 "pauze" toont, staat er bij iemand met een adempauze geen regel (punt 8). Of
+  dat zo mag, of dat 0368 op QS8-929 wacht, is aan Quinten.
 * **q3. De woorden.** Gebouwd: "Deze week al bezig" en "Deze week nog niet".
+
+* **q4. De vraag zelf.** Die zegt dat je antwoord niet aan de groep gemeld wordt. Dat klopt, maar groepsgenoten kunnen
+  na een week vermoeden dat je dit niet deelt. Voorstel: dat in de vraag zetten, in QS8-925.
 
 ## Aannames
 

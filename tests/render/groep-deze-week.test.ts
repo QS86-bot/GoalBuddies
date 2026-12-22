@@ -14,7 +14,7 @@ import { renderScherm, routeParams, ruimAllesOp } from './scherm';
  *    zijn de echte; alleen de RPC en de andere bronnen van het scherm zijn een stand in het geheugen.
  */
 const net = vi.hoisted(() => ({
-  antwoord: { data: [] as unknown, error: null as { message: string } | null },
+  antwoord: { data: [] as unknown, error: null as { message: string; code?: string } | null },
   args: [] as unknown[],
 }));
 
@@ -110,6 +110,11 @@ describe('de weekregel op het groepsscherm', () => {
     expect(tekst).not.toContain(t('lid.deze_week_bezig'));
     expect(tekst).not.toContain(t('lid.deze_week_nog_niet'));
     expect(tekst).not.toContain(t('groepdetail.deze_week_mislukt'));
+  });
+
+  it('meldt geen storing zolang de database de functie nog niet kent', async () => {
+    net.antwoord = { data: null, error: { message: 'onbekend', code: 'PGRST202' } };
+    expect((await scherm()).tekst()).not.toContain(t('groepdetail.deze_week_mislukt'));
   });
 
   it('zegt bij een storing dat het een storing is, en van niemand "nog niet"', async () => {

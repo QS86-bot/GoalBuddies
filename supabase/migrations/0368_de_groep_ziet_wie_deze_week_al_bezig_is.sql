@@ -11,9 +11,11 @@
 --
 -- Besluit Quinten 21-12-2026 (QS8-923, domeinregel 7 op Habit Huddle-niveau) en 22-12-2026 (q4: de groepsweek).
 --
--- ⚠️⚠️ **Geen rij is iets anders dan `false`.** `false` is "nog niet". Geen rij is "geen ja, net ja, of geen doel in deze
---    groep", en welke van de drie zegt de functie niet. Wie een lid zonder ja als `false` teruggeeft, maakt van een
---    weigering een publieke lege week.
+-- ⚠️⚠️ **Geen rij is iets anders dan `false`.** `false` is "nog niet". Geen rij is "geen ja, net ja, met pauze, of geen
+--    doel dat de hele week al in deze groep staat", en welke het is zegt de functie niet. Wie een lid zonder ja als
+--    `false` teruggeeft, maakt van een weigering een publieke lege week.
+-- ⚠️ Een oplettend lid kan na een volle week wel vermoeden wie dit niet deelt: gekoppelde doelen zijn voor de groep
+--    leesbaar. Dat is met dit oppervlak niet te voorkomen en staat in rij 70 van 002.
 --
 -- ⚠️ **Alleen de lopende groepsweek.** De client rekent de week uit (correctheidsregel 7) en de database toetst die ene
 --    datum: de huddledag, en hoogstens zes dagen terug op de kalender van de groep. Met een vrije datum las iemand in
@@ -25,6 +27,11 @@
 -- ⚠️ **Het moment van indienen telt, niet de persoonlijke week** (domeinregel 1: twee klokken). En de status van een
 --    beoordeling telt niet mee: een ingetrokken goedkeuring of een vraag om meer info mag hier niet aan af te lezen
 --    zijn (q5).
+--
+-- ⚠️ **"Nog niet" vraagt een hele week met dezelfde klok en hetzelfde doel** (security-review M1 en M2). Verzet een
+--    beheerder de huddledag, dan schuift de lopende week tot zes dagen terug over een week die al dicht was; tot de
+--    volgende groepsweek zegt niemand dan "nog niet". Hetzelfde geldt voor een doel dat deze week pas gekoppeld is, en
+--    voor een doel met een adempauze: tot QS8-929 "pauze" toont, mag een pauze geen lege week lijken.
 --
 -- ⚠️ De toetsen op organisatie, automatisch en vindbaar staan óók in `groep_deelleden()`. Dit is het tweede slot: een
 --    latere herdefinitie van die helper opent dit oppervlak niet stil.
@@ -39,7 +46,12 @@ security definer
 set search_path = public, pg_temp
 as $$
   with week as (
-    select g.id, (p_period_start::timestamp at time zone g.tz) as grens
+    select g.id, (p_period_start::timestamp at time zone g.tz) as grens,
+      exists (
+        select 1 from group_events e
+        where e.group_id = g.id and e.event_type = 'huddle_day_changed'
+          and e.created_at > (p_period_start::timestamp at time zone g.tz)
+      ) as verzet
     from groups g
     where g.id = p_group_id
       and public.lid_van_levende_groep(p_group_id)
@@ -51,7 +63,7 @@ as $$
       and p_period_start between public.groepsdatum(g.id) - 6 and public.groepsdatum(g.id)
   ),
   leden as (
-    select d.user_id, d.sinds, w.grens
+    select d.user_id, d.sinds, w.grens, w.verzet
     from week w
     cross join lateral public.groep_deelleden(w.id) d
     join group_members m on m.group_id = w.id and m.user_id = d.user_id and m.status <> 'inactive'
@@ -61,7 +73,12 @@ as $$
   -- De eigen doelen van een lid in déze groep. Een aandeel in een teamdoel telt nooit, ook niet voor de eigenaar zelf:
   -- je eigen rij toont precies wat de groep van je ziet.
   doelen as (
-    select l.user_id, go.id as goal_id, go.status
+    select l.user_id, go.id as goal_id,
+      go.status = 'active' and k.linked_at <= l.grens and not exists (
+        -- `ends_cycle` is de eerste dag van de laatste pauzeweek; overlap met de groepsweek is genoeg.
+        select 1 from breathers b
+        where b.goal_id = go.id and b.starts_cycle <= p_period_start + 6 and b.ends_cycle + 6 >= p_period_start
+      ) as hele_week_open
     from leden l
     join goal_group_links k on k.group_id = p_group_id
     join goals go on go.id = k.goal_id and go.owner_id = l.user_id
@@ -70,8 +87,8 @@ as $$
   stand as (
     select
       l.user_id,
-      l.sinds <= l.grens as hele_week,
-      exists (select 1 from doelen d where d.user_id = l.user_id and d.status = 'active') as heeft_doel,
+      l.sinds <= l.grens and not l.verzet as hele_week,
+      exists (select 1 from doelen d where d.user_id = l.user_id and d.hele_week_open) as heeft_doel,
       exists (
         select 1
         from completions c
