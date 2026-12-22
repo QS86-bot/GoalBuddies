@@ -576,6 +576,21 @@ noemt.
 
 ---
 
+### 2.5f ⚠️ De gezondheidsvraag en het delen per groep (QS8-955 en QS8-977) — eerst de webclient, direct daarna de migraties
+
+Besluit van Quinten, 22-12-2026. De migraties zijn die van QS8-955 (`doel_gevoeligheid`) en QS8-977
+(`doel_deelbevestiging`); hun nummers staan pas vast bij het mergen. Ze gaan in dezelfde ronde mee als die van QS8-954, en die
+wil de webclient eerst, omdat anders niemand een week kan afronden.
+
+1. Rol de webclient uit, met dezelfde vlag als bij QS8-954 (`--migraties-lopen-achter`).
+2. Pas direct daarna de migraties toe, die van QS8-955 vóór die van QS8-977.
+
+**Wat er in het venster ertussen niet werkt** (uit de code afgeleid, niet nagespeeld): een teamaandeel nemen mislukt, want de
+client stuurt `p_antwoord` mee, en een antwoord op de gezondheidsvraag wordt niet bewaard. Houd het venster dus kort.
+
+**Een tab met de oude bundel** kan na de migraties een doel zonder antwoord niet delen, geen teamaandeel nemen, en zegt op de
+uitnodigingskaart "Werkt nog niet aan een gedeeld doel", ook bij wie wel deelt. Herladen lost dat op.
+
 ### 2.5d Een adempauze geeft een verbruikte weekpas terug (QS8-861, migratie 0353) — volgorde
 
 ⚠️ **Pas na de uitrol van 0344–0348, en 0353 vóór `deploy-web`.** De bundel van QS8-861 zegt in

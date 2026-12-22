@@ -32,7 +32,7 @@ migratie 0368 dwingt af wat het betekent. Alle keuzes hieronder zijn van Quinten
 📏 Geijkt op 22-12-2026: 24 mutaties, 23 grendels met de hand gebroken, elke keer rood op de test die bij die grendel hoort
 (`tests/rls/doel-deelbevestiging.test.ts`).
 
-## Na de security-review: V8 en V9 (Quinten, 22-12-2026)
+## Na de security-review: V8, V9 en V10 (Quinten, 22-12-2026)
 
 - **V8. Wie geen lid is, ziet op de uitnodigingskaart nooit een doeltitel.** Van geen enkel doel, ook een collega met de
   teamcode niet. ⚠️ **Voor teams wijkt dit af van besluit d2 (b) in QS8-947**, waar een organisatielid de volle kaart hield:
@@ -40,8 +40,10 @@ migratie 0368 dwingt af wat het betekent. Alle keuzes hieronder zijn van Quinten
   stond de titel er, bij "ja" niet. **Iets weglaten omdat het gevoelig is, vertelt dat het gevoelig is.**
 - **V9. De zin boven de bevestiging noemt ook de omschrijving en de mijlpalen.** 📏 Een groepsgenoot leest die. Deze wijziging
   landt na PR #958 (QS8-954), dat de notitie en de foto van een week afschermt.
-- ⚠️ **Nog open bij Quinten (V10):** een groepsgenoot leest ook de huidige reeks (`group_visible_streaks`), ook als die op nul
-  staat, en na #958 de notitie en foto zolang een week op een oordeel wacht. De zin noemt dat nog niet.
+- **V10. De zin noemt ook de reeks, en de notitie en foto.** Een groepsgenoot leest de huidige reeks
+  (`group_visible_streaks`), ook als die op nul staat, en daar is bij een verslavingsdoel een terugval uit af te lezen. De
+  notitie en foto leest hij na #958 zolang een week op een oordeel wacht.
+- **Uitrol: eerst de webclient, direct daarna de migraties.** Zie `docs/DEPLOY.md` §2.5f.
 
 ## Aannames
 

@@ -1,7 +1,7 @@
 -- 0368_een_gevoelig_doel_deel_je_pas_na_bevestiging_per_groep.sql — QS8-977: een gezondheids- of verslavingsdoel komt pas bij een groep na een uitdrukkelijke bevestiging voor díe groep, en nooit bij een teamgroep
 --
--- ⚠️ **Draait na 0367 en vóór de webclient die de vraag stelt.** Ertussen weigert de database een koppeling die de
---    oude client niet kan uitleggen.
+-- ⚠️ **Draait na 0367 en direct ná de webclient die de vraag stelt** (besluit Quinten 22-12-2026). Zie `docs/DEPLOY.md`
+--    §2.5f voor wat er in het venster ertussen niet werkt.
 --
 -- ROLLBACK-PAD (na uitrol staan er toestemmingen van gebruikers in `doel_deelbevestiging`, dus eerst `pg_dump`):
 --   drop trigger if exists goal_group_links_gevoelig_bewaakt on public.goal_group_links;
