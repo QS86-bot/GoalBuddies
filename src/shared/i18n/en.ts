@@ -549,8 +549,8 @@ export const en: Record<Sleutel, string> = {
     'We could not check whether this goal carries a penalty.',
   'koppel.ontkoppel': 'Stop sharing with this group',
   'koppel.titel': 'Share your goal with this group',
-  'koppel.uitleg_beschermd': 'As long as you link nothing, nobody here sees what you are working on. Linking shares the title, your milestone progress, your current and approved weeks and your current streak. Your notes only while a week is waiting for a verdict. Not a missed or carried week and not your personal point total. The group does see a streak that stands at zero. If the group has a leaderboard, the points you earn in this group do appear there. You can always undo it.',
-  'koppel.uitleg_open': 'As long as you link nothing, nobody here sees what you are working on. This group is open: linking shares the title, your milestone progress and your weeks, including the weeks you did not make. Your notes only while a week is waiting for a verdict. Your personal point total stays yours. You can always undo it.',
+  'koppel.uitleg_beschermd': 'As long as you link nothing, nobody here sees what you are working on. Linking shares the title, your milestone progress, your current and approved weeks and your current streak. Your notes and photos only while a week is waiting for a verdict. Not a missed or carried week and not your personal point total. The group does see a streak that stands at zero. If the group has a leaderboard, the points you earn in this group do appear there. You can always undo it.',
+  'koppel.uitleg_open': 'As long as you link nothing, nobody here sees what you are working on. This group is open: linking shares the title, your milestone progress and your weeks, including the weeks you did not make. Your notes and photos only while a week is waiting for a verdict. Your personal point total stays yours. You can always undo it.',
   'koppel.geen_doel_titel': 'You do not have a goal to share yet',
   'koppel.geen_doel_tekst': 'Start with one goal with a date on it. After that you can link it to this group here.',
   'koppel.nieuw_doel': 'New goal',
@@ -566,12 +566,12 @@ export const en: Record<Sleutel, string> = {
   'deling.koppel': 'Share with {naam}',
   'deling.uitleg_beschermd':
     'Protected. This group sees the title, your milestone progress, your current and approved weeks and your current streak. ' +
-    'Your notes only while a week is waiting for a verdict. Not a missed or carried week and not your personal point total. ' +
+    'Your notes and photos only while a week is waiting for a verdict. Not a missed or carried week and not your personal point total. ' +
     'The group does see a streak that stands at zero. ' +
     'If the group has a leaderboard, it sees the points you earn in this group.',
   'deling.uitleg_open':
     'Open. This group sees the title, your milestone progress and your weeks, including the ' +
-    'weeks you did not make. Your notes only while a week is waiting for a verdict. Your personal point total stays yours.',
+    'weeks you did not make. Your notes and photos only while a week is waiting for a verdict. Your personal point total stays yours.',
   'deling.welke_groep': 'Which group decides?',
   'deling.welke_groep_hint':
     'This goal sits in more than one group. Only the group you pick here reads your ' +
