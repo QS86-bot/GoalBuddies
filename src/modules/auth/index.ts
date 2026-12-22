@@ -27,6 +27,7 @@ export {
 } from './avatar';
 
 export { SessionProvider, useSession } from './SessionProvider';
+export { PerAccount } from './PerAccount';
 export { ProfielProvider, useProfiel, type AfrondOpties } from './ProfielProvider';
 export { useTijdzoneSync } from './useTijdzoneSync';
 export { moetSynchroniseren } from './tijdzonesync-regel';

@@ -48,10 +48,28 @@ const TIMEOUT_MS = 15_000;
  */
 const FUNCTIE_TIMEOUT_MS = 35_000;
 
-function fetchMetTimeout(invoer: RequestInfo | URL, opties?: RequestInit): Promise<Response> {
+/**
+ * Een verlopen timeout heet hier `AbortError` — QS8-950.
+ *
+ * ⚠️ postgrest-js ziet alleen `AbortError` als definitief. Een verlopen timeout heette
+ *    anders, en elke GET die bleef hangen ging daardoor drie keer opnieuw: 4 × 15 s plus
+ *    1, 2 en 4 s wachten is 67 seconden spinner in plaats van 15. Een verbroken
+ *    verbinding wordt nog wel herhaald, en dat is de bedoeling.
+ *
+ * ⚠️ **De toets kijkt naar het signaal en niet naar de naam van de fout.** Op web heet die
+ *    `TimeoutError`, maar op iOS en Android vervangt Expo `fetch`, en daar komt een gewone
+ *    fout terug ("canceled") die de reden niet meedraagt (`expo/src/winter/fetch`).
+ */
+export async function fetchMetTimeout(invoer: RequestInfo | URL, opties?: RequestInit): Promise<Response> {
   const adres = typeof invoer === 'string' ? invoer : invoer instanceof URL ? invoer.href : invoer.url;
-  const grens = adres.includes('/functions/v1/') ? FUNCTIE_TIMEOUT_MS : TIMEOUT_MS;
-  return fetch(invoer, { ...opties, signal: AbortSignal.timeout(grens) });
+  const signal = AbortSignal.timeout(adres.includes('/functions/v1/') ? FUNCTIE_TIMEOUT_MS : TIMEOUT_MS);
+  try {
+    return await fetch(invoer, { ...opties, signal });
+  } catch (fout: unknown) {
+    if (!signal.aborted) throw fout;
+    const melding = fout instanceof Error ? fout.message : String(fout);
+    throw Object.assign(new Error(melding, { cause: fout }), { name: 'AbortError' });
+  }
 }
 
 let cached: Db | undefined;
