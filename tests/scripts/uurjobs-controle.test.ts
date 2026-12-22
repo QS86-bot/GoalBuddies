@@ -71,6 +71,10 @@ function hartslagRij(job: string, geslaagd: number, laatsteUur: number | null, e
   };
 }
 const gezondeHartslag = () => PG_CRON_JOBS.map((job) => hartslagRij(job, 24, 0.5));
+// Een gezonde hartslag zoals productie hem sinds de uitrol van 0350 geeft (prompt E, 22-12):
+// mét de kolom `herkansingen`. Zonder die kolom is hoofd() terecht rood (security-review
+// QS8-847, L1), want herkansingenVerplicht() leest de echte supabase/uitgerold.json.
+const gezondeHartslagNa0350 = () => PG_CRON_JOBS.map((job) => hartslagRij(job, 24, 0.5, { herkansingen: 0 }));
 
 describe('uurjobsUit', () => {
   it('vindt precies de uurjobs in de echte map', () => {
@@ -449,7 +453,7 @@ describe('hoofd — de uitslag voor de echte workflows', () => {
     lees: Parameters<typeof hoofd>[0],
     haal: Parameters<typeof hoofd>[1],
     nu: number,
-    hartslag: Parameters<typeof hoofd>[3] = async () => gezondeHartslag(),
+    hartslag: Parameters<typeof hoofd>[3] = async () => gezondeHartslagNa0350(),
   ) => hoofd(lees, haal, nu, hartslag);
 
   it('is groen als elke uurjob recent gelopen heeft', async () => {
@@ -808,7 +812,7 @@ describe('hoofd — de hartslag van pg_cron, QS8-835', () => {
   const vers = async () => [succes(2)];
 
   it('is groen met een gezonde hartslag en noemt de frequentiegrens', async () => {
-    expect(await hoofd(echteWorkflows, vers, NU, async () => gezondeHartslag())).toBe(0);
+    expect(await hoofd(echteWorkflows, vers, NU, async () => gezondeHartslagNa0350())).toBe(0);
     expect(uit.join('\n')).toContain('pg_cron: koppelen, notificaties, rollover (≥ 20 per 24 u)');
   });
 
@@ -844,7 +848,7 @@ describe('hoofd — de hartslag van pg_cron, QS8-835', () => {
 
   it('vraagt de vlag niet als de hartslag te lezen is', async () => {
     const verplicht = vi.fn(() => true);
-    expect(await hoofd(echteWorkflows, vers, NU, async () => gezondeHartslag(), verplicht)).toBe(0);
+    expect(await hoofd(echteWorkflows, vers, NU, async () => gezondeHartslagNa0350(), verplicht)).toBe(0);
     expect(verplicht).not.toHaveBeenCalled();
   });
 });

@@ -20,7 +20,7 @@ import {
   type Weekdoel,
 } from '@/modules/goals';
 import { t, taal } from '@/shared/i18n';
-import type { IsoDate } from '@/shared/time';
+import { addDays, type IsoDate } from '@/shared/time';
 import {
   bevestigingen,
   Actiekaart,
@@ -96,7 +96,8 @@ type KaartProps = {
    */
   readonly afgevinkteDagen: readonly string[];
   /**
-   * De eerste dag van de cyclus van deze gebruiker, uit `shared/time`.
+   * De eerste dag van de week van dít weekdoel — QS8-942. Niet de lopende week:
+   * in de coulance toont Vandaag de weekdoelen van de vorige week.
    *
    * ⚠️ `null` zolang het profiel nog niet geladen is. Dan is er geen week om te
    *    tekenen — en niet een week die op maandag begint. Welke dag de week
@@ -311,14 +312,24 @@ type Kaart = ReturnType<typeof useKaart>;
 const ritmeLoopt = (p: KaartProps, k: Kaart) => k.telDagen && !k.afgerond && p.localDate !== null;
 
 /**
+ * Valt vandaag nog in de week van dit weekdoel — QS8-942. In de coulance niet:
+ * dan is de kaart van vorige week, en de database weigert een afvinking van
+ * vandaag (`buiten_de_week`).
+ */
+const vandaagInDeWeek = (p: KaartProps) =>
+  p.localDate !== null && p.cyclusStart !== null && p.localDate <= addDays(p.cyclusStart, 6);
+
+/**
  * ⚠️ De regel onder de titel zegt waar je staat ten opzichte van je vlóér, en
  *    niet ten opzichte van je plafond. De vloer is de belofte die telt
  *    (domeinregel 8); het plafond is de bonus. Andersom framen maakt van
  *    elke gehaalde week een half gehaalde week.
  */
-function ritmeStand(p: KaartProps, k: Kaart): string {
+function ritmeStand(p: KaartProps, k: Kaart): string | undefined {
   if (k.afgeleidNiveau === 'ceiling') return t('ritme.plafond_gehaald');
   if (k.afgeleidNiveau === 'floor') return t('ritme.vloer_gehaald');
+  // Besluit Quinten (QS8-942): na de week geen "nog x dagen", je kunt ze niet meer afvinken.
+  if (!vandaagInDeWeek(p)) return undefined;
   const { weekdoel } = p;
   return t('ritme.vloer_nog_niet', { aantal: (weekdoel.floor_days ?? weekdoel.ceiling_days ?? 0) - k.afgevinkt });
 }
@@ -331,6 +342,9 @@ function ritmeStand(p: KaartProps, k: Kaart): string {
  * ⚠️ De cirkel toont het niveau dat de week al heeft (`afgeleidNiveau`) en doet bij
  *    een tik hetzelfde als de knop die er stond: vandaag afvinken of ongedaan maken.
  *    Een nog lege cirkel is neutraal; er bestaat geen "gemist".
+ *
+ * ⚠️ In de coulance is er geen cirkel (besluit Quinten, QS8-942); titel, teller
+ *    en dagstrook blijven.
  */
 function KaartKop({ p, k }: { readonly p: KaartProps; readonly k: Kaart }) {
   const { weekdoel } = p;
@@ -355,17 +369,19 @@ function KaartKop({ p, k }: { readonly p: KaartProps; readonly k: Kaart }) {
       titel={weekdoel.title}
       subtitel={ritmeStand(p, k)}
       actie={
-        <Afvinkcirkel
-          label={
-            p.vandaagAfgevinkt
-              ? t('ritme.maak_ongedaan_label', { titel: weekdoel.title })
-              : t('ritme.vink_af_label', { titel: weekdoel.title })
-          }
-          niveau={k.afgeleidNiveau}
-          vandaagAfgevinkt={p.vandaagAfgevinkt}
-          busy={k.vinkBezig}
-          onPress={() => void k.wisselVandaag()}
-        />
+        vandaagInDeWeek(p) ? (
+          <Afvinkcirkel
+            label={
+              p.vandaagAfgevinkt
+                ? t('ritme.maak_ongedaan_label', { titel: weekdoel.title })
+                : t('ritme.vink_af_label', { titel: weekdoel.title })
+            }
+            niveau={k.afgeleidNiveau}
+            vandaagAfgevinkt={p.vandaagAfgevinkt}
+            busy={k.vinkBezig}
+            onPress={() => void k.wisselVandaag()}
+          />
+        ) : null
       }
     >
       {bereik}

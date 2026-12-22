@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { addDays, now, userCycle } from '../../src/shared/time';
 
 import { seizoensmomenten } from './seizoensmoment';
-import { adminDb, createTestUser, removeTestUsers, rlsTestsConfigured } from './harness';
+import { koppelDoel, adminDb, createTestUser, removeTestUsers, rlsTestsConfigured } from './harness';
 import { datumOver } from './datums';
 
 /**
@@ -199,7 +199,7 @@ describe.skipIf(!rlsTestsConfigured)('een globale schrijver raakt geen vreemde f
     //    voor — ook niet als je zijn seizoensgrens weghaalt. De grendel
     //    hieronder zou dan groen blijven onder precies de mutatie die zijn naam
     //    noemt, en dus niets bewaken. Met de hand gemeten op 31-08.
-    const koppeling = await admin.from('goal_group_links').insert({
+    const koppeling = await koppelDoel(admin, {
       goal_id: buurDoel.data.id,
       group_id: uit.group.id,
     });

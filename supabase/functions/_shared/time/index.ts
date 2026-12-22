@@ -49,6 +49,9 @@ export {
   userCycleOn,
 } from './cycle.ts';
 
+export type { Nachtuilvenster } from './nachtuil.ts';
+export { NACHTUIL_TOT_UUR, nachtuilVenster } from './nachtuil.ts';
+
 export {
   toonDatum,
   toonDatumKort,
