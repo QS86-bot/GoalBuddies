@@ -40,6 +40,9 @@
 -- 3. **Zonder sessie (`service_role`) geldt de toekomsttoets niet**, zoals in 0198. De
 --    zevendagentoets gold daar al wel en blijft dat doen.
 --
+-- laat bewust vallen: select w.cycle_start_date into start_datum
+--   (in `afvinking_binnen_de_cyclus()`: dezelfde select haalt nu ook de eigenaar op.)
+--
 -- Idempotent: `create or replace`, `drop trigger if exists`.
 
 begin;
