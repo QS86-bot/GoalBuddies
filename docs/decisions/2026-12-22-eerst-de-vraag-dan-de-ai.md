@@ -4,6 +4,11 @@
 **Issue:** QS8-965
 **Besluit:** Quinten, h16 (a): eerst de vraag, dan eventueel de AI-stap. Bij ja geen AI-aanroep zonder uitdrukkelijke toestemming.
 
+**Tweede besluit van Quinten, 22-12-2026, na de security-review:**
+
+1. De automatische mijlpaaltip op Vandaag gaat tijdelijk uit, tot QS8-955 er is.
+2. De toestemmingstekst is akkoord. De jurist kijkt hem mee bij de voorwaarden.
+
 ## Wat er was
 
 `/doel/plan` stuurde de zin van de gebruiker na één tik naar de AI-provider. Niemand had gevraagd of die zin over gezondheid of
@@ -49,14 +54,26 @@ Dit is een notitie voor de DPIA en geen juridisch oordeel. De jurist toetst de t
 
 1. de Doelcoach (`milestones`), na een tik;
 2. de weekdoelen (`weekly_goals`), na een tik;
-3. de mijlpaaltip (`milestone_tip`), **automatisch** bij het laden van Vandaag.
+3. de mijlpaaltip (`milestone_tip`). Die vertrok **automatisch** bij het laden van Vandaag en staat sinds dit besluit uit.
 
 De microfoon bij het zinsveld gebruikt de spraakherkenning van de browser. Die kan de spraak naar de browsermaker sturen, en dat gebeurt
 vóór de vraag. Dat is hier niet gemeten en niet veranderd.
 
-Wie hier nee zegt en zijn doel zelf invult, kan dat doel dus later alsnog naar de provider zien gaan. De toestemmingstekst zegt dat
+Wie hier nee zegt en zijn doel zelf invult, kan dat doel dus later alsnog naar de provider sturen, maar alleen nog door zelf
+op een AI-knop te tikken. De toestemmingstekst zegt dat
 met zoveel woorden, want zwijgen zou een belofte zijn die de app niet houdt. Echt dichtzetten kan pas met het bewaarde antwoord van
-QS8-955. Of de automatische tip tot die tijd uit moet, is een besluit voor Quinten.
+QS8-955.
+
+## De mijlpaaltip staat uit, met een wekker
+
+`TIP_ZONDER_TIK` in `src/schermen/vandaag/tips.ts` staat op `false`; aanzetten is die ene regel. Tips die er al zijn blijven
+zichtbaar, want lezen kost geen aanroep. Zonder tip toont de kaart de vaste regel die er al was.
+
+De wekker is `tests/beloftes/tip-staat-uit-tot-qs8-955.test.ts`. Hij wordt rood als de vlag aangaat zonder de tabel
+`doel_gevoeligheid`, en als die tabel er is terwijl de tip nog uit staat. Wie hem dan aanzet, laat `laadTips()` eerst het bewaarde
+antwoord lezen. Dat laatste meet de wekker niet.
+
+**Grens:** dit zit in de app. Een app die nog open staat van vóór de uitrol, vraagt de tip nog aan.
 
 ## Deployvolgorde
 
@@ -79,6 +96,9 @@ Elke grendel met de hand gebroken op een groene basis, 22-12-2026.
 | de servergrendel weg | `doelcoach-toestemming`: beide gevallen zonder geldig antwoord |
 | het antwoord gaat mee in de prompt | beide gevallen met antwoord |
 | de weigering schrijft geen reden | beide gevallen zonder geldig antwoord |
+| de tip-vlag aan | `vandaag-vraagt-geen-ai`: "vraagt geen AI-job aan…" en de wekker |
+| de tip-vlag wordt genegeerd | "vraagt geen AI-job aan…" |
+| de tabel `doel_gevoeligheid` bestaat | de wekker |
 
 📏 De voorselectie bleef eerst groen: de test typte de zin vóór hij keek, en typen wist het antwoord. De test kijkt nu eerst.
 

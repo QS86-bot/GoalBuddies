@@ -2,6 +2,17 @@ import { vraagMijlpaalTip, werkJobAf } from '@/modules/ai';
 import { fetchMijlpaalTips, fetchVolgendeMijlpalen, type Mijlpaaltip } from '@/modules/goals';
 
 /**
+ * Mag Vandaag zélf, zonder tik, een tip bij de AI aanvragen?
+ *
+ * ⚠️ **Tijdelijk uit — besluit van Quinten, 22-12-2026 (QS8-965).** Zo'n aanvraag stuurt de titel en de mijlpaal van een doel naar
+ *    Anthropic, ook als iemand op `/doel/plan` nee zei op de AI. Tips die er al zijn, blijven zichtbaar: die lezen kost geen aanroep.
+ *
+ * ⚠️ **De wekker is QS8-955** (`doel_gevoeligheid`). Aanzetten is deze ene regel, en pas nadat `laadTips()` het bewaarde antwoord
+ *    leest. `tests/beloftes/tip-staat-uit-tot-qs8-955.test.ts` gaat af zodra die tabel er is.
+ */
+export const TIP_ZONDER_TIK: boolean = false;
+
+/**
  * De tips bij de volgende mijlpaal van elk opgegeven doel — QS8-137.
  *
  * ⚠️ **Het aanvragen gebeurt hier en niet in een eigen effect**, en dat is een
@@ -34,7 +45,7 @@ export async function laadTips(
   let gegenereerd = false;
 
   for (const [doelId, mijlpaal] of volgende) {
-    if (tips.has(mijlpaal.id) || gevraagd.current.has(mijlpaal.id)) continue;
+    if (!TIP_ZONDER_TIK || tips.has(mijlpaal.id) || gevraagd.current.has(mijlpaal.id)) continue;
     gevraagd.current.add(mijlpaal.id);
 
     const aanvraag = await vraagMijlpaalTip(doelId, mijlpaal.id);

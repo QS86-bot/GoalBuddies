@@ -4,6 +4,12 @@
 > de database komt. Houd het actueel tíjdens het bouwen. Straks is dit ook de
 > migratiehandleiding naar Vercel.
 
+## ⚠️ QS8-965: eerst `doelcoach`, dan de app
+
+`doelcoach` weigert sinds QS8-965 een plan zonder antwoord op de gezondheidsvraag. **Deploy de functie eerst en de app direct
+daarna.** Andersom gaat het antwoord op die vraag mee naar de AI-provider en is er geen grendel. Uitleg in
+`docs/decisions/2026-12-22-eerst-de-vraag-dan-de-ai.md`.
+
 ## Huidige omgeving
 
 | | |
@@ -1760,12 +1766,6 @@ zou betekenen dat de app en de jobs een verschillende opvatting krijgen van wat
 een persoonsgegeven is. De naadtest die bewijst dat er niets persoonlijks over de
 lijn gaat, staat in `src/lib/observability/edge-rapport.test.ts` — en die toetst
 wat de sink daadwerkelijk krijgt, niet wat een onderdeel belooft.
-
-#### QS8-965: eerst `doelcoach`, dan de app
-
-`doelcoach` weigert sinds QS8-965 een plan zonder antwoord op de gezondheidsvraag. **Deploy de functie eerst en de app direct
-daarna.** Andersom gaat het antwoord op die vraag mee naar de AI-provider en is er geen grendel. Uitleg in
-`docs/decisions/2026-12-22-eerst-de-vraag-dan-de-ai.md`.
 
 #### Controleer dat er daadwerkelijk iets aankomt
 
