@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { addDays, userCycle, type IsoDate } from '../../src/shared/time';
 import { datumOver } from './datums';
-import { adminDb, createTestUser, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import { adminDb, createTestUser, koppelDoel, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 import { psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
@@ -70,7 +70,7 @@ async function doel(titel: string, groepen: readonly string[]): Promise<string> 
     .single();
   if (d.error || d.data === null) throw new Error(`doel: ${d.error?.message}`);
   for (const g of groepen) {
-    const k = await w.anna.db.from('goal_group_links').insert({ goal_id: d.data.id, group_id: g });
+    const k = await koppelDoel(w.anna.db, { goal_id: d.data.id, group_id: g });
     if (k.error) throw new Error(`koppelen: ${k.error.message}`);
   }
   return d.data.id;
@@ -291,7 +291,7 @@ describe.skipIf(!rlsTestsConfigured || !stackErIs)('een groep kiest of een volto
     expect(await zelf(c)).toBe(false);
 
     // Terugkoppelen zet een open week weer omhoog.
-    const terug = await w.anna.db.from('goal_group_links').insert({ goal_id: d, group_id: a });
+    const terug = await koppelDoel(w.anna.db, { goal_id: d, group_id: a });
     expect(terug.error).toBeNull();
     expect(await vereist(vooruit)).toBe(true);
   }, TEST_TIMEOUT);
@@ -635,7 +635,7 @@ describe.skipIf(!rlsTestsConfigured || !stackErIs)('een groep kiest of een volto
     expect(Number(psql(`select maak_straffen_verschuldigd('${w.anna.id}'::uuid)`))).toBeGreaterThanOrEqual(1);
     expect(psql(`select status from commitments where id = '${strafId}'`)).toBe('due');
 
-    const k = await w.anna.db.from('goal_group_links').insert({ goal_id: d, group_id: w.uit });
+    const k = await koppelDoel(w.anna.db, { goal_id: d, group_id: w.uit });
     expect(k.error?.code).toBe('23514');
     expect(k.error?.message).toContain('zonder goedkeuring');
     expect(psql(`select count(*) from goal_group_links where goal_id = '${d}' and group_id = '${w.uit}'`)).toBe('0');
@@ -654,7 +654,7 @@ describe.skipIf(!rlsTestsConfigured || !stackErIs)('een groep kiest of een volto
     const d = await doel('Lus', [w.aan]);
     for (let i = 0; i < 3; i++) {
       expect((await w.anna.db.from('goal_group_links').delete().eq('goal_id', d).eq('group_id', w.aan)).error).toBeNull();
-      expect((await w.anna.db.from('goal_group_links').insert({ goal_id: d, group_id: w.aan })).error).toBeNull();
+      expect((await koppelDoel(w.anna.db, { goal_id: d, group_id: w.aan })).error).toBeNull();
     }
     expect(psql(`select count(*) from goedkeuring_ontkoppelingen where goal_id = '${d}'`)).toBe('1');
   }, TEST_TIMEOUT);
@@ -678,7 +678,7 @@ describe.skipIf(!rlsTestsConfigured || !stackErIs)('een groep kiest of een volto
     const d = await doel('Koppeling geweigerd', [w.aan]);
     expect((await straf(d, w.aan)).error).toBeNull();
 
-    const k = await w.anna.db.from('goal_group_links').insert({ goal_id: d, group_id: w.uit });
+    const k = await koppelDoel(w.anna.db, { goal_id: d, group_id: w.uit });
 
     expect(k.error?.code).toBe('23514');
     expect(k.error?.message).toContain('zonder goedkeuring');
@@ -726,7 +726,7 @@ describe.skipIf(!rlsTestsConfigured || !stackErIs)('een groep kiest of een volto
     const om = await w.bram.db.rpc('zet_groepsgoedkeuring' as never, { p_group_id: bramUit, p_aan: false, p_bevestigd: true } as never);
     expect((om.data as { ok?: boolean } | null)?.ok, JSON.stringify(om.data)).toBe(true);
     const koppel = (wie: TestUser, goal_id: string, group_id: string) => () =>
-      wie.db.from('goal_group_links').insert({ goal_id, group_id });
+      koppelDoel(wie.db, { goal_id, group_id });
     const pogingen = {
       'ander, met straf, gedeelde groep zonder goedkeuring': koppel(w.bram, metStraf, w.uit),
       'ander, zonder straf, gedeelde groep zonder goedkeuring': koppel(w.bram, zonderStraf, w.uit),
