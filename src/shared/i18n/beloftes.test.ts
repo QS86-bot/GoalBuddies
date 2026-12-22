@@ -345,7 +345,7 @@ describe('wat Beschermd belooft en wat het niet belooft (QS8-798, A57)', () => {
   ] as (keyof typeof nl & keyof typeof en)[];
 
   it('belooft nergens meer "niet je weken" of "niet je punten", in geen enkele sleutel', () => {
-    // Sinds 0077 zijn lopende en goedgekeurde weken leesbaar voor een lid, en sinds A57
+    // Sinds 0077 zijn ingediende en goedgekeurde weken leesbaar voor een lid, en sinds A57
     // (0333) heeft ook een beschermde groep een klassement.
     for (const [taal, catalogus] of [['nl', nl], ['en', en]] as const) {
       for (const [sleutel, zin] of Object.entries(catalogus)) {
@@ -365,10 +365,10 @@ describe('wat Beschermd belooft en wat het niet belooft (QS8-798, A57)', () => {
     }
   });
 
-  it('noemt in elke beschermde tekst dat lopende en goedgekeurde weken zichtbaar zijn', () => {
+  it('noemt in elke beschermde tekst dat ingediende en goedgekeurde weken zichtbaar zijn', () => {
     for (const sleutel of BESCHERMD) {
-      expect(nl[sleutel], `nl:${sleutel}`).toMatch(/lopende en goedgekeurde weken/i);
-      expect(en[sleutel], `en:${sleutel}`).toMatch(/current and approved weeks/i);
+      expect(nl[sleutel], `nl:${sleutel}`).toMatch(/ingediende en goedgekeurde weken/i);
+      expect(en[sleutel], `en:${sleutel}`).toMatch(/submitted and approved weeks/i);
     }
   });
 

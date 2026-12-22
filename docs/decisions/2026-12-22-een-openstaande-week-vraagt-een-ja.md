@@ -57,6 +57,9 @@ Het ja is het ja van QS8-925: per groep, standaard uit, in te trekken in Instell
 "x van y weekdoelen afgerond" op het doelscherm telt alleen weken die je mag lezen, en valt voor een groepsgenoot
 dus anders uit. Akkoord van Quinten, dezelfde dag.
 
+De teksten bij koppelen en bij "beschermd" zeiden "je lopende en goedgekeurde weken". Dat is nu "je ingediende en
+goedgekeurde weken", op vijf plekken in het Nederlands en het Engels (besluit Quinten, dezelfde dag).
+
 ## Wat er te zien blijft
 
 - **Het tijdstip van het chatbericht** (besluit 4). Dat zegt wanneer iemand indiende, van iedereen in de groep.
@@ -64,9 +67,9 @@ dus anders uit. Akkoord van Quinten, dezelfde dag.
   open zonder ja, of er is niets gepland. Verschijnt later `missed`, dan was het het eerste. Zo valt te vermoeden wie
   geen ja gaf, ook tijdens de week. Dat volgt uit besluit 1; de vraagkaart van QS8-925 waarschuwt ervoor.
 - **De uploadtijd van een bewijsfoto** (`storage.objects.created_at`), voor de beoordelaar en zolang de week op een
-  oordeel wacht. Storage beheert die tabel, dus een kolomgrant kan niet. Voorgelegd aan Quinten.
+  oordeel wacht. Storage beheert die tabel, dus een kolomgrant kan niet. **Geaccepteerd door Quinten** (22-12-2026): ongeveer hetzelfde moment staat al in de chat.
 - **De held `stilte`** in een open groep (`groep_helden()`, rij 37): "drie dagen niets gedaan", zonder ja. Bestond al
-  onder A41. Voorgelegd aan Quinten.
+  onder A41. **Besluit Quinten (22-12-2026): voortaan ook alleen met een ja**, in een vervolgissue en niet hier.
 - **Een oude `goals.updated_at`.** De migratie herschrijft geen gegevens; een stempel van vóór 0369 blijft staan tot
   het doel wijzigt.
 - **Het moment van een live bericht.** Wie op dat moment meekijkt, ziet een week binnenkomen.
