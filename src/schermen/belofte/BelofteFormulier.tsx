@@ -31,7 +31,7 @@ export function BelofteFormulier({
 
   return (
     <Card>
-      <Sectie kop={t('belofte.titel')} hulp={t('belofte.uitleg')} hulpNormaal>
+      <Sectie symbool="straf" kop={t('belofte.titel')} hulp={t('belofte.uitleg')} hulpNormaal>
         <Caption>{t('straf.geen_geld')}</Caption>
         <Field
           label={t('belofte.veld')}
