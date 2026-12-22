@@ -270,3 +270,9 @@ export {
   type SjabloonId,
   type SjabloonRijen,
 } from './sjablonen';
+export {
+  BESCHERMING_MAX_PAGINAS,
+  BESCHERMING_PAGINA,
+  fetchEigenBeschermdeWeken,
+  type Beschermingsrijen,
+} from './beschermde-weken';
