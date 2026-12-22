@@ -7,6 +7,6 @@ die niet bestaat.
 - De titel staat nu los, de uitleg eronder, en de stap erbij is een knop in plaats van een onderstreepte tekst.
 - Binnen een kaart die al een rondje heeft blijft de lege staat één regel. Welke dat zijn staat met reden in
   `tests/beloftes/lege-staten-qs8-998.test.ts`.
-- Twee plekken staan niet in de tabel en zijn daarom niet veranderd: een zoekopdracht zonder uitkomst bij de kant-en-klare
-  doelen, en "eerst een getuige kiezen" bij de weekbelofte.
+- Later toegevoegd (besluit Quinten 22-12-2026): een zoekopdracht zonder uitkomst bij de kant-en-klare doelen krijgt het
+  vergrootglas in de merkkleur (`leeg-sjablonen`). "Eerst een getuige kiezen" bij de weekbelofte blijft zonder rondje.
 - Niet bekeken: een breed scherm en een echt toestel (iOS, Android).

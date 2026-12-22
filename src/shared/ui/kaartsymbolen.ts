@@ -75,6 +75,7 @@ export const LEEGSYMBOLEN = {
   klassementen: { glyph: 'trophy-outline', toon: 'merk' },
   prestaties: { glyph: 'medal-outline', toon: 'merk' },
   overzicht: { glyph: 'view-dashboard-outline', toon: 'merk' },
+  zoeken: { glyph: 'magnify', toon: 'merk' },
   onbekend: { glyph: 'help-circle-outline', toon: 'grijs' },
 } as const satisfies Readonly<Record<string, { readonly glyph: string; readonly toon: Symbooltoon }>>;
 
