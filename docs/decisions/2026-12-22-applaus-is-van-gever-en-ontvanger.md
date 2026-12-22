@@ -7,7 +7,7 @@
 Een groepslid geeft onder het chatbericht `completion_approved` van een ánder lid een
 of meer van drie vaste reacties: **Applaus**, **Top** en **Sterk**. Wie applaus krijgt,
 krijgt hoogstens één pushmelding per dag in zijn eigen tijdzone, zonder naam en zonder
-aantal. De push staat standaard uit.
+aantal. De push gaat aan bij de uitrol (besluit Quinten 22-12-2026).
 
 | Onderdeel | Waar |
 |---|---|
@@ -117,19 +117,27 @@ De grens zit in de database, niet in de job:
 De job rekent het uur via `verschovenUur` en de lokale datum via `shared/time`; het
 meldingsuur is 19:00 lokaal, verschoven door de stille uren.
 
-## Grens 1: wat Quinten nog beslist
+## Grens 1: wat Quinten besliste
 
-- **De push staat uit.** `applaus_melding_aan()` geeft `false`. Het is een eerste
-  uitgaande stroom naar echte mensen; aanzetten is een migratie van één regel, na
-  Quintens akkoord. De knoppen werken wel meteen.
+- **Besluit Quinten 22-12: aan bij uitrol** (reactie op QS8-932, keuze b, via de
+  keuzepagina). Het advies was standaard uit, omdat het een eerste uitgaande stroom naar
+  echte mensen is; Quinten koos uitdrukkelijk anders. `applaus_melding_aan()` geeft in
+  0367 `true`. De grenzen hangen niet aan de vlag en blijven in de database: hoogstens
+  één melding per lokale dag (index en trigger), alleen met `notify_approval_received`,
+  en de tekst noemt geen naam en geen aantal. Uitzetten is een migratie van één regel.
+  De volgorde van uitrollen staat in `docs/DEPLOY.md` §2.5c.
+- **Afdrukken akkoord, en ook groepen van onbekenden mogen applaus geven** (keuze a),
+  zoals gebouwd. Zelfde reactie.
 - **De meldingsvoorkeur** hergebruikt `notify_approval_received`. Wie
   goedkeuringsmeldingen uitzet, krijgt ook geen applausmelding. Een eigen schakelaar is
   een eigen kolom en een herdefinitie van `mijn_profiel`.
 
 ## AVG
 
-- **Privacy by default:** niemand buiten gever en ontvanger leest een rij; de push staat
-  uit en is daarna nog gebonden aan een bestaande opt-out.
+- **Privacy by default:** niemand buiten gever en ontvanger leest een rij. De push staat
+  aan (besluit Quinten), maar volgt een bestaande opt-out: wie goedkeuringsmeldingen
+  uitzet, krijgt ook geen applausmelding. Getoetst als naad (vlag aan, voorkeur uit,
+  geen melding).
 - **Wisrecht** (punt 1 van B): `giver_id` en `receiver_id` cascaderen op `profiles`, en
   `verwijder_mijn_account()` neemt de rijen van beide kanten mee. Getoetst in
   `tests/rls/applaus.test.ts` ("applaus en het wisrecht").
@@ -165,6 +173,8 @@ gedraaid. De rij noemt de test die omviel.
 | M17 leesfilter in twee richtingen (`blokkade_tussen`, de tweede vorm) | laat al ontvangen applaus staan als de gever de ontvanger later blokkeert |
 | M18 filter van `applaus_melding_voor()` in twee richtingen | laat een blokkade alleen in de richting van de ontvanger tellen |
 | M18b filter van `applaus_melding_voor()` weg | dezelfde |
+| M19 voorkeurstoets uit `applaus_melding_voor()` | stuurt niets aan wie de voorkeur heeft uitgezet, ook met de vlag aan |
+| M20 vlag in 0367 terug naar `false` | staat aan zoals 0367 hem uitrolt |
 
 📏 De eerste ronde liet M5a, M5b, M8 en M13 groen: twee grendels die elkaar overlappen
 (stand en drempel; dagtoets en `created_at` na de vorige melding) en een datumtoets die

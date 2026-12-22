@@ -60,9 +60,13 @@
 --    blijft ongemoeid. **Niet in de realtime-publicatie**, dus REPLICA IDENTITY
 --    speelt niet.
 --
--- ⚠️ **De push staat standaard uit.** `applaus_melding_aan()` geeft `false`: een
---    eerste uitgaande stroom naar echte mensen is grens 1 (patroon 0310). Aanzetten
---    is een migratie van één regel. De knoppen werken wel meteen.
+-- ⚠️ **De push gaat aan bij de uitrol: besluit van Quinten, 22-12-2026** (reactie op
+--    QS8-932, keuze b). Een eerste uitgaande stroom naar echte mensen is grens 1, en
+--    het advies was standaard uit (patroon 0310); Quinten koos uitdrukkelijk anders.
+--    `applaus_melding_aan()` blijft het ene knopje: uitzetten is een migratie van één
+--    regel. De grenzen hangen er niet aan en blijven in de database: hoogstens één
+--    melding per lokale dag (index plus trigger), alleen met `notify_approval_received`,
+--    en de tekst noemt geen naam en geen aantal.
 --
 -- ⚠️ **Geen verwijzing naar `groups.zichtbaarheid`**: identiek in een beschermde
 --    en een open groep.
@@ -85,10 +89,10 @@ create or replace function public.applaus_plafond()
 returns integer language sql stable set search_path = public, pg_temp
 as $$ select 60 $$;
 
--- Grens 1: standaard uit.
+-- Grens 1: aan bij de uitrol, besluit van Quinten 22-12-2026 (QS8-932).
 create or replace function public.applaus_melding_aan()
 returns boolean language sql stable set search_path = public, pg_temp
-as $$ select false $$;
+as $$ select true $$;
 
 revoke all on function public.applaus_soorten() from public, anon, authenticated;
 revoke all on function public.applaus_plafond() from public, anon, authenticated;

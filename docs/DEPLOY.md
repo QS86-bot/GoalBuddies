@@ -610,6 +610,35 @@ belofte kon niet vastgelegd worden"). Dezelfde volgorde dus: de drie migraties, 
 `src/modules/commitments/api.ts` vereenvoudigen), dan pas `deploy-web`.
 Beslisdocument: `docs/decisions/2026-11-20-het-beloftescherm-vraagt-elke-keuze-en-toont-wat-het-opslaat.md`.
 
+### 2.5c Applaus op een voltooiing (QS8-932, migratie 0367) — volgorde
+
+⚠️ **De applausmelding gaat aan bij de uitrol: besluit van Quinten, 22-12-2026.**
+`applaus_melding_aan()` geeft in 0367 `true`. Er is dus geen aparte stap om hem aan te
+zetten: zodra 0367 én de nieuwe `notificaties` draaien, kan wie die dag applaus kreeg
+om 19:00 lokale tijd één melding krijgen ("Je groep gaf je applaus."). Dat geldt alleen
+voor wie `notify_approval_received` aan heeft, en hooguit één keer per lokale dag.
+
+Volgorde op productie:
+
+1. **`pg_dump`, dan migratie 0367** (wacht op Quintens "backup gedaan"). Deze stap
+   maakt de tabel, de RPC's en de trigger op `notifications_sent`, en breidt de
+   CHECK `notifications_sent_kind_bekend` uit met `applause_digest`.
+2. **`npx supabase functions deploy notificaties`.** De job roept
+   `applaus_melding_voor()` aan. Draait de nieuwe functie vóór 0367, dan faalt die
+   aanroep elk uur voor elk profiel. Dat stopt de rest van het verkeer niet, want een
+   fout geeft `false`, maar het vult de logs. En `stuur()` zou een rij met een soort
+   proberen te schrijven die de CHECK nog niet kent.
+3. **`npm run types:db`**. Haal daarna de typebrug
+   `src/modules/completions/applaus.tijdelijk.ts` weg, met zijn rijen in
+   `tests/beloftes/typebrug-register.ts` en `tests/beloftes/typecorrecties.test.ts`.
+4. **`deploy-web`**. Vóór 0367 geven de knoppen onder een bevestigde week een fout
+   (`geef_applaus` bestaat niet), en is de applausregel leeg.
+
+Uitzetten kan altijd met een migratie van één regel: `applaus_melding_aan()` naar
+`select false`. De trigger `notifications_sent_applaus_grens` weigert dan ook een rij die
+de job toch zou schrijven. Beslisdocument:
+`docs/decisions/2026-12-22-applaus-is-van-gever-en-ontvanger.md`.
+
 ### 2.5b Hoe wil je je voelen (QS8-733, migratie 0311) — volgorde
 
 ⚠️ **Migratie 0311 vóór `functions deploy notificaties`.** De profielquery van de job

@@ -441,12 +441,31 @@ describe.skipIf(!beschikbaar)('de gebundelde applausmelding: hoogstens één per
   }, SETUP_TIMEOUT);
 
   afterAll(async () => {
-    vlag(false);
+    // ⚠️ Terug naar de stand van 0367: aan (besluit Quinten 22-12-2026).
+    vlag(true);
     psql(`delete from public.user_blocks where blocker_id in ('${gever.id}', '${blokkeertGever.id}')`);
     await adminDb().from('group_members').delete().in('group_id', groepen);
     await adminDb().from('groups').delete().in('id', groepen);
     await removeTestUsers();
   }, SETUP_TIMEOUT);
+
+  it('staat aan zoals 0367 hem uitrolt (besluit Quinten 22-12-2026)', () => {
+    // ⚠️ Vóór de eerste `vlag()`-aanroep: dit leest de migratie en niet een override.
+    expect(psql(`select public.applaus_melding_aan()`)).toBe('t');
+  });
+
+  it('stuurt niets aan wie de voorkeur heeft uitgezet, ook met de vlag aan (naad vlag × voorkeur)', () => {
+    // ⚠️ De vlag zet de stroom aan, de voorkeur blijft per persoon het laatste woord.
+    //    Zonder de toets op `notify_approval_received` zou de RPC hier ja zeggen.
+    vlag(true);
+    expect(melding(amsterdam), 'de voorkeur staat aan: wel een melding').toBe('t');
+    psql(`update public.profiles set notify_approval_received = false where id = '${amsterdam.id}'`);
+    try {
+      expect(melding(amsterdam)).toBe('f');
+    } finally {
+      psql(`update public.profiles set notify_approval_received = true where id = '${amsterdam.id}'`);
+    }
+  });
 
   it('stuurt niets zolang de vlag uit staat, en de trigger weigert ook een handmatige rij', () => {
     vlag(false);
