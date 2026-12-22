@@ -54,6 +54,10 @@ create table if not exists public.group_challenges (
     check (regels is null or regels = public.zonder_bidi(regels)),
   constraint group_challenges_regels_geen_onzichtbaar
     check (regels is null or regels = public.zonder_onzichtbaar_middenin(regels)),
+  -- `zonder_bidi()` laat de richtingsmarkeringen (U+061C, U+200E, U+200F) met opzet door: midden in Arabische of
+  -- Hebreeuwse tekst horen ze. Vooraan draaien ze de hele regel om, dus daar weigeren we ze.
+  constraint group_challenges_regels_geen_richting_vooraan
+    check (regels is null or regels !~ ('^[' || U&'\061C\200E\200F' || ']')),
   -- Een tekst die als niets rendert, en een tekst die met regeleinden de groepspagina wegduwt.
   constraint group_challenges_regels_leesbaar
     check (regels is null or (public.schone_naam(regels) <> ''
@@ -173,6 +177,7 @@ begin
        char_length(v_regels) > 280
        or v_regels <> zonder_bidi(v_regels)
        or v_regels <> zonder_onzichtbaar_middenin(v_regels)
+       or v_regels ~ ('^[' || U&'\061C\200E\200F' || ']')
        or schone_naam(v_regels) = ''
        or char_length(v_regels) - char_length(translate(v_regels, U&'\000A\000B\000C\000D\0085\2028\2029', '')) > 10
      ) then

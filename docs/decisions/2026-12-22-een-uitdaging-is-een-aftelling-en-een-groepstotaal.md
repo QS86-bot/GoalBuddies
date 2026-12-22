@@ -70,7 +70,7 @@ domeinregel 5 (nooit geld) blijft gehouden doordat de app nergens iets int, bijh
 `tests/rls/groepsuitdaging.test.ts` (echte JWT's, twee huddledagen, en de naad tussen de klok van het scherm en die van de
 database), `tests/render/uitdaging.test.ts` (van knop tot banner), `src/modules/buddies/uitdaging-vorm.test.ts`,
 `src/modules/buddies/uitdaging-aftelling.test.ts` en `tests/beloftes/uitdaging-redenen.test.ts`. Elke grendel in de vier
-functies is met de hand gebroken: 41 mutaties, elk rood op de bedoelde test. Eén overleefde eerst (de teamtoets in de
+functies is met de hand gebroken: 44 mutaties, elk rood op de bedoelde test. Eén overleefde eerst (de teamtoets in de
 lezer): de maker van een team is er geen lid van, dus ving de ledenpoort hem af. De test zet er nu een echt teamlid in.
 
 ## Wat de security-review vond

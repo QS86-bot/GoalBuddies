@@ -189,13 +189,25 @@ describe.runIf(rlsTestsConfigured)('de groepsuitdaging (0367)', () => {
     const g = await groepMetLid('Uitd-invoer');
     expect(await start(anna, g, { p_bevestigd: false })).toEqual({ ok: false, reason: 'not_confirmed' });
     for (const n of [3, 14, null]) expect(await start(anna, g, { p_weken: n })).toEqual({ ok: false, reason: 'invalid_length' });
-    for (const r of ['a'.repeat(281), 'omge\u202Ekeerd', 'on\u200Bzichtbaar', '\u00A0\u2800', `a${'\n'.repeat(11)}b`]) {
+    for (const r of ['a'.repeat(281), 'omge\u202Ekeerd', 'on\u200Bzichtbaar', '\u00A0\u2800', '\u200Fkeert om', '\u061Ckeert om', ' \u200Ekeert om', `a${'\n'.repeat(11)}b`]) {
       expect(await start(anna, g, { p_regels: r })).toEqual({ ok: false, reason: 'invalid_rules' });
     }
     expect(await start(anna, g, { p_start: null })).toEqual({ ok: false, reason: 'invalid_start' });
     expect(await rijen(g)).toEqual([]);
     // ⚠️ 280 emoji zijn 560 UTF-16-eenheden: de grens telt codepunten, net als het scherm.
     expect((await start(anna, g, { p_regels: '😀'.repeat(280) })).ok).toBe(true);
+  }, TEST_TIMEOUT);
+
+  it('laat een richtingsteken midden in de tekst staan, en de tabel weigert er zelf een vooraan', async () => {
+    const g = await groepMetLid('Uitd-richting');
+    const regels = 'samen \u200F\u0645\u0639\u0627';
+    expect((await start(anna, g, { p_regels: regels })).ok).toBe(true);
+    expect((await lees(bram, g)).actief?.regels).toBe(regels);
+    // ⚠️ Langs de RPC heen, met de beheerkant: de CHECK is de grendel en niet alleen de weigerreden.
+    for (const teken of ['\u061C', '\u200E', '\u200F']) {
+      const r = await adminDb().from('group_challenges' as never).update({ regels: `${teken}x` } as never).eq('group_id' as never, g.id as never);
+      expect(r.error?.message).toContain('group_challenges_regels_geen_richting_vooraan');
+    }
   }, TEST_TIMEOUT);
 
   it('laat er nooit twee tegelijk lopen, ook niet als twee starts elkaar kruisen', async () => {
