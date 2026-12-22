@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
@@ -130,6 +130,10 @@ export default function Aanmelden() {
           {nieuw ? t('aanmelden.heb_al_account') : t('aanmelden.ben_nieuw')}
         </Button>
       </Card>
+
+      <Button variant="stil" block onPress={() => router.push('/proefplan')}>
+        {t('aanmelden.proef_ingang')}
+      </Button>
 
       <WerkIngang />
 
