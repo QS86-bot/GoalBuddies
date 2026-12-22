@@ -16,6 +16,9 @@ kaart ervóór blokkeerde. De deelkaart met QR-code (QS8-931) maakt de code vind
 | Ingelogd | eigen rij in `dagtellers`, 60 per uur over alle groepen | `{"limiet_bereikt": true}`, alleen voor deze gebruiker |
 | Zonder account | per groep in `invite_preview_limits`, 60 per uur | dezelfde kaart zonder `member_count`, nooit een weigering |
 
+De melding bij `limiet_bereikt` legt het sindsdien bij de lezer ("Je hebt het afgelopen uur te veel uitnodigingen
+geopend") en niet bij de link; besluit Quinten, 22-12-2026.
+
 Zichtbaarheid en klassement staan ook op de zuinige kaart: dat iemand weet waar hij ja tegen zegt (A41) mag niet van de
 drukte afhangen.
 
