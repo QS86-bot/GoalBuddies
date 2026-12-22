@@ -89,7 +89,8 @@ type KaartProps = {
    */
   readonly afgevinkteDagen: readonly string[];
   /**
-   * De eerste dag van de cyclus van deze gebruiker, uit `shared/time`.
+   * De eerste dag van de week van dít weekdoel — QS8-942. Niet de lopende week:
+   * in de coulance toont Vandaag de weekdoelen van de vorige week.
    *
    * ⚠️ `null` zolang het profiel nog niet geladen is. Dan is er geen week om te
    *    tekenen — en niet een week die op maandag begint. Welke dag de week
