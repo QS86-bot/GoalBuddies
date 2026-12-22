@@ -45,7 +45,7 @@ import {
   standaardDsnUit,
 } from './dsn-controle.mjs';
 import { bezwaren as prerenderBezwaren, kanarieFaalt, leesPaginas, zichtbareTekst } from './prerender-controle.mjs';
-import { routeringsbezwaren } from './htaccess-routering.mjs';
+import { routeringsbezwaren, statischeBezwaren } from './htaccess-routering.mjs';
 import { schrijfSchil } from './sw-lijst.mjs';
 import { beoordeel as beoordeelUitrolstand, STANDBESTAND, versiesInMap } from './uitrolstand-controle.mjs';
 import { beoordeelAntwoorden, beoordeelSchil, VERPLICHTE_PADEN } from './pwa-controle.mjs';
@@ -407,6 +407,13 @@ export function eisWerkendeRouting(htaccess, bestanden) {
       'Een route en een map met dezelfde naam gaven op Hostinger een 403 (QS8-789). Pas htaccessInhoud() aan, niet dist/.htaccess.',
     );
   }
+  const zonder404 = statischeBezwaren(htaccess, bestanden);
+  if (zonder404.length > 0) {
+    fail(
+      `Een statisch bestand dat er niet is, geeft geen 404: ${zonder404.map((b) => b.adres).join(', ')}. Er is niets geüpload.`,
+      'Een browser die HTML als script krijgt, toont een leeg scherm (QS8-945). Pas htaccessInhoud() aan, niet dist/.htaccess.',
+    );
+  }
   console.log(`    ${bestanden.filter((p) => p.endsWith('.html')).length} pagina's: elk adres geeft direct een pagina.`);
 }
 
@@ -451,6 +458,12 @@ export function htaccessInhoud(dynamisch) {
   # Bestaat het bestand echt? Dan dat, en verder niets doen.
   RewriteCond %{REQUEST_FILENAME} -f
   RewriteRule ^ - [L]
+
+  # ⚠️ QS8-945: een statisch bestand dat er niet is, is een 404 en nooit de app.
+  #    Een oude pagina die naar een weggehaalde bundel wijst, kreeg anders 200 met
+  #    HTML als script. "-" laat het adres staan; Apache vindt niets en geeft 404.
+  RewriteRule ^_expo/static(/|$) - [L]
+  RewriteRule \\.(js|css|map)$ - [L]
 
   # ⚠️ De eerste voorwaarde van de twee regels hieronder eist dat het adres
   #    ($1) het einde van %{REQUEST_FILENAME} is. Bij /doelen/x vult Apache die

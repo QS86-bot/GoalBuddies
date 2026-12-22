@@ -48,6 +48,9 @@
  *   De 500 op `/<pagina>/x` vond de code-critic; hij stond ook op productie
  *   (📏 `/doelen/x` → 500 op 22-11-2026) en was ouder dan QS8-789.
  *
+ *   📏 Herhaald op 22-12-2026 (QS8-945), Apache 2.4, export van 49 pagina's: 200 van
+ *   200 adressen gelijk, met en zonder de regels voor ontbrekende statische bestanden.
+ *
  *   Mutatie per grendel in `tests/scripts/htaccess-routering.test.ts`: elk van
  *   de vier onderdelen van de regels maakt daar een eigen toets rood.
  */
@@ -289,6 +292,8 @@ export function teMetenAdressen(bestanden) {
   }
 
   for (const map of mappenUit(lijst)) {
+    // De map met de bundel is geen adres voor een bezoeker; zie `statischeBezwaren()`.
+    if (/^_expo\/static(\/|$)/.test(map)) continue;
     if (map === '' || adressen.some((a) => a.adres === `/${map}`)) continue;
     adressen.push({ adres: `/${map}`, verwacht: null }, { adres: `/${map}/`, verwacht: null });
   }
@@ -319,4 +324,33 @@ export function routeringsbezwaren(htaccess, bestanden) {
   }
 
   return bezwaren;
+}
+
+/**
+ * Statische bestanden die er niet zijn: de bundelmap en de extensies van QS8-945.
+ *
+ * Naast een los adres ook een onder een echte route (`/groep/x.js`): daar pakt anders de regel voor een dynamische
+ * route het verzoek.
+ */
+export const ONTBREKENDE_BESTANDEN = [
+  '/_expo/static/js/web/entry-bestaat-niet.js',
+  '/_expo/static/css/bestaat-niet.css',
+  '/_expo/static/js/web/zonder-extensie',
+  '/bestaat-niet.js',
+  '/bestaat-niet.css',
+  '/bestaat-niet.js.map',
+  '/groep/bestaat-niet.js',
+];
+
+/**
+ * Elk ontbrekend statisch bestand dat iets anders geeft dan 404 (QS8-945).
+ *
+ * @param {string} htaccess
+ * @param {Iterable<string>} bestanden
+ */
+export function statischeBezwaren(htaccess, bestanden) {
+  const lijst = [...bestanden];
+  return ONTBREKENDE_BESTANDEN.map((adres) => ({ adres, antwoord: beantwoord(htaccess, lijst, adres) })).filter(
+    ({ antwoord }) => antwoord.status !== 404,
+  );
 }
