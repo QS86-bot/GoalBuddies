@@ -427,7 +427,6 @@ export const nl = {
   // ---------------------------------------------------------------------------
   'paginakop.voortgang': 'Voortgang',
   'paginakop.meldingen': 'Meldingen, {aantal} wachten',
-  'paginakop.meldingen_knop': 'Meldingen {aantal}',
   'reeks.geen': 'Nog geen reeks',
   'reeks.een': '1 week op rij',
   'reeks.meer': '{n} weken op rij',
@@ -470,7 +469,7 @@ export const nl = {
   // ---------------------------------------------------------------------------
   'chat.van_jou': 'Jij: {tekst}',
   'chat.van_ander': '{naam}: {tekst}',
-  'chat.weghalen': 'Weghalen',
+  'chat.weghalen_label': 'Bericht weghalen: {tekst}',
 
   // ⚠️ Geen van beide is een foutmelding met een uitroepteken. Delen dat niet
   //    lukt is een eigenschap van de browser en niet iets dat de gebruiker fout
@@ -655,7 +654,7 @@ export const nl = {
   'onboarding.naam': 'Hoe heet je?',
   'onboarding.naam_hint': 'Dit zien je buddy’s. Een voornaam is genoeg.',
   'onboarding.naam_plaatshouder': 'Quinten',
-  'onboarding.geen_avatar': 'Geen foto? Dan tonen we je initialen. Je kunt er hier een kiezen, of later bij Profiel, onder Instellingen.',
+  'onboarding.geen_avatar': 'Geen foto? Dan tonen we je initialen. Je kunt er hier een kiezen, of later via Instellingen in het menu.',
   'onboarding.tijdzone_van_telefoon': 'Tijdzone: {zone}, van je telefoon.',
   'onboarding.waarvoor': 'Waarvoor kom je?',
   'onboarding.waarvoor_hint': 'Kwam je binnen om een vriend te helpen? Dan hoef je zelf geen doel. Je kunt er altijd later een maken.',
@@ -1092,16 +1091,16 @@ export const nl = {
   'instellingen.privacy_uitleg': "Of je te vinden bent, je bijdrage aan buddy's en wie je geblokkeerd hebt.",
   'instellingen.uiterlijk_titel': 'Uiterlijk',
   'instellingen.uiterlijk_uitleg': 'Stijl, kleur, weergave en dichtheid.',
-  'instellingen.ingang_titel': 'Instellingen',
-  'instellingen.ingang_uitleg': 'Account, taal en tijd, meldingen, privacy en uiterlijk.',
-  'instellingen.ingang_knop': 'Instellingen openen',
+  'tab.instellingen': 'Instellingen',
+  'tab.menukop_dagelijks': 'Dagelijks',
+  'tab.menukop_account': 'Jij',
   'profiel.leeg_titel': 'Geen profiel gevonden',
   'profiel.leeg_tekst': 'Dat hoort niet te kunnen. Log uit en opnieuw in; blijft het misgaan, dan ligt het aan ons.',
   'profiel.eigen_doel': 'Werkt aan een eigen doel',
   'profiel.als_buddy': 'Doet mee als buddy',
   'profiel.reeks_titel': 'Jouw reeks',
   'profiel.reeks_uitleg': 'Je reeks telt weken en staat per doel bij “Je stand” op Vandaag. Een weekpas beschermt je reeks als je een week mist. Het punt niet, want anders zegt de score niets meer.',
-  // QS8-817: de vaste ingang naar de vragenlijst, op Profiel onder Instellingen.
+  // QS8-817: de vaste ingang naar de vragenlijst, op Profiel onder de kaart Reeks.
   'profiel.vragenlijst_titel': 'Zodat de app je kent',
   'profiel.vragenlijst_tekst_leeg':
     'Een paar korte vragen: waar je je op wilt richten, hoeveel tijd je hebt en wanneer het je uitkomt. Je kunt ze altijd later invullen.',
@@ -1858,12 +1857,10 @@ export const nl = {
     'je groep.',
   'lijst.van_totaal': '{aantal} van {totaal}',
   'lijst.meer_laden': 'Meer laden',
-  'lijst.afvinken': 'Afvinken',
-  'lijst.ontvinken': 'Weer openzetten',
-  'lijst.omhoog': 'Naar boven',
-  'lijst.omlaag': 'Naar beneden',
-  'lijst.verwijderen': 'Verwijderen',
-  'lijst.hernoemen': 'Tekst wijzigen',
+  'lijst.omhoog_label': 'Zet "{titel}" hoger in de lijst',
+  'lijst.omlaag_label': 'Zet "{titel}" lager in de lijst',
+  'lijst.hernoemen_label': 'Tekst van "{titel}" wijzigen',
+  'lijst.verwijderen_label': '"{titel}" verwijderen',
   'lijst.hernoem_label': 'Taak',
   'lijst.hernoem_hint': 'Pas aan wat er staat. De rest van de regel blijft zoals hij is.',
   'lijst.hernoem_opslaan': 'Opslaan',
@@ -1883,6 +1880,7 @@ export const nl = {
   'lijst.deel_aan_onbekend': 'Gedeeld met een groep die niet meer in je lijst staat',
   'lijst.deel_uit': 'Niet gedeeld',
   'lijst.deel_knop': 'Delen',
+  'lijst.deel_met_label': 'Delen met {groep}',
   'lijst.deel_terug': 'Niet meer delen',
   'lijst.deel_kies': 'Met welke groep?',
   // ⚠️ QS8-651: geen voorgeselecteerde groep; de deelknop staat uit tot er
@@ -1899,6 +1897,15 @@ export const nl = {
     'De taak verdwijnt en komt niet terug. Wil je hem alleen uit je zicht, vink ' +
     'hem dan af. Dan zakt hij naar onderen en blijft hij staan.',
   'bevestiging.taak_verwijderen.knop': 'Weggooien',
+  'bevestiging.mijlpaal_verwijderen.titel': 'Deze mijlpaal weggooien?',
+  'bevestiging.mijlpaal_verwijderen.uitleg':
+    'De mijlpaal verdwijnt en komt niet terug. Weekdoelen die eraan hangen blijven bestaan en ' +
+    'horen daarna bij het hele doel. Is de mijlpaal gehaald, dan telt hij niet meer mee in je voortgang.',
+  'bevestiging.mijlpaal_verwijderen.knop': 'Weggooien',
+  'bevestiging.bericht_weghalen.titel': 'Dit bericht weghalen?',
+  'bevestiging.bericht_weghalen.uitleg':
+    'Het bericht verdwijnt voor iedereen in de groep en komt niet terug. Wil je iets rechtzetten, stuur dan een nieuw bericht.',
+  'bevestiging.bericht_weghalen.knop': 'Weghalen',
   'tab.lijst': 'Lijst',
 
   'deadline.argument_kort':
@@ -2035,7 +2042,6 @@ export const nl = {
     'Optioneel. Leeg laten mag; deze datum is van jou en verschuift zonder overleg.',
   'mijlpaalbewerken.bewaren': 'Bewaren',
   'mijlpaalbewerken.annuleren': 'Annuleren',
-  'mijlpalenblok.bewerken': 'Bewerken',
   'mijlpalenblok.bewerken_label': 'Mijlpaal {titel} bewerken',
   'commitmentspoor.toon': 'Toon het spoor',
   'commitmentspoor.verberg': 'Verberg het spoor',
@@ -2473,9 +2479,6 @@ export const nl = {
   'mijlpalenblok.zet_gehaald': 'Gehaald',
   'mijlpalenblok.weekstappen': 'Weekstappen',
   'mijlpalenblok.weekstappen_label': 'Laat de coach weekstappen bedenken voor {titel}',
-  'mijlpalenblok.omhoog': 'Omhoog',
-  'mijlpalenblok.omlaag': 'Omlaag',
-  'mijlpalenblok.verwijderen': 'Verwijderen',
   'mijlpalenblok.omhoog_label': '{titel} omhoog',
   'mijlpalenblok.omlaag_label': '{titel} omlaag',
   'mijlpalenblok.verwijderen_label': '{titel} verwijderen',
@@ -2829,8 +2832,6 @@ export const nl = {
   'weekplan.over_weken': 'Over {weken} weken',
   'weekplan.start_nu': 'Start deze nu',
   'weekplan.start_nu_label': 'Start "{titel}" deze week',
-  'weekplan.verwijder': 'Weg uit het plan',
-  'weekplan.bijstellen': 'Bijstellen',
   'weekplan.bijstellen_label': 'Stel "{titel}" bij',
   'weekplan.bewerken_kop': 'Deze stap bijstellen',
   'weekplan.titel': 'Wat ga je doen?',
@@ -2839,9 +2840,7 @@ export const nl = {
   'weekplan.bewaren': 'Bewaren',
   'weekplan.annuleren': 'Laat maar',
   'weekplan.verwijder_label': 'Haal "{titel}" uit het plan',
-  'weekplan.omhoog': 'Eerder',
   'weekplan.omhoog_label': 'Zet "{titel}" eerder in het plan',
-  'weekplan.omlaag': 'Later',
   'weekplan.omlaag_label': 'Zet "{titel}" later in het plan',
   'weekplan.laden_mislukt': 'Het plan kon niet geladen worden.',
   'weekplan.opslaan_mislukt': 'Het plan kon niet opgeslagen worden.',
@@ -3328,7 +3327,6 @@ export const nl = {
   'profiel_ander.ingang_zelf': 'Bekijk je profiel',
   'groepdetail.naar_leden': 'Alle leden',
 
-  'melden.titel': 'Melden',
   'melden.persoon_knop': 'Deze persoon melden',
   'melden.bericht_knop': 'Dit bericht melden',
   'melden.reden_label': 'Wat is er aan de hand?',
@@ -3370,6 +3368,18 @@ export const nl = {
   'melden.geblokkeerd_opnieuw': 'Opnieuw proberen',
   'melden.geblokkeerd_leeg': 'Je hebt niemand geblokkeerd.',
   'instellingen.meldingen_titel': 'Meldingen en herinneringen',
+  'instellingen.installeren_titel': 'App installeren',
+  'instellingen.installeren_uitleg': 'GoalBuddies als app op je beginscherm of startmenu.',
+  'installeren.titel': 'App installeren',
+  'installeren.uitleg_knop': 'Installeer GoalBuddies als app. Je opent hem dan vanaf je beginscherm of startmenu, zonder adresbalk.',
+  'installeren.knop': 'App installeren',
+  'installeren.afgebroken': 'Je hebt het installeren afgebroken. Open dit onderdeel later opnieuw om het nog eens te proberen.',
+  'installeren.mislukt': 'Installeren is niet gelukt. Probeer het later opnieuw.',
+  'installeren.geinstalleerd': 'GoalBuddies staat al als app op dit toestel.',
+  'installeren.niet_beschikbaar': 'Je browser biedt op dit moment geen installatie aan. Staat de app al op je toestel, open hem dan vanaf je beginscherm of startmenu.',
+  'installeren.ios_titel': 'Zet GoalBuddies op je beginscherm',
+  'installeren.ios_stappen': 'Tik op Deel en kies Zet op beginscherm. Open GoalBuddies daarna vanaf je beginscherm.',
+  'installeren.ios_sluit': 'Uitleg sluiten',
   'melden.geblokkeerd_titel': 'Geblokkeerd',
   'melden.blokkades_mislukt': 'Je blokkades konden niet geladen worden.',
   // ⚠️ Een eigen zin en niet `melden.te_veel`: die noemt twintig meldingen, en
@@ -4026,6 +4036,11 @@ export const nl = {
   'nietgevonden.kop': 'Deze pagina bestaat niet',
   'nietgevonden.tekst': 'Het adres klopt niet, of de pagina is er niet meer.',
   'nietgevonden.naar_begin': 'Naar het begin',
+  // QS8-916: de balk bovenaan als de app zonder verbinding opent of er een nieuwe versie is.
+  'verbinding.offline_kop': 'Geen verbinding',
+  'verbinding.offline_tekst': 'GoalBuddies opent zonder internet, maar je doelen, groepen en berichten laden pas als je weer online bent.',
+  'verbinding.nieuwe_versie': 'Er is een nieuwe versie van GoalBuddies.',
+  'verbinding.vernieuwen': 'Vernieuwen',
 } as const;
 
 export type Sleutel = keyof typeof nl;

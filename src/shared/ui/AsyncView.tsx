@@ -3,7 +3,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { t } from '../i18n';
 import { space, useTheme } from '../theme';
 
-import { Button } from './Button';
+import { Pictogramknop } from './Pictogramknop';
 import { EmptyState } from './EmptyState';
 import { Body, Subheading } from './Text';
 
@@ -61,9 +61,7 @@ export function AsyncView<T>({
         */}
         <Body muted>{t('laden.mislukt')}</Body>
         {onRetry ? (
-          <Button variant="secundair" onPress={onRetry}>
-            {t('laden.opnieuw')}
-          </Button>
+          <Pictogramknop glyph="refresh" accessibilityLabel={t('laden.opnieuw')} onPress={onRetry} />
         ) : null}
       </View>
     );

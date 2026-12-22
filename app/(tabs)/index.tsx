@@ -1,11 +1,13 @@
 import { useRouter } from 'expo-router';
 
+import { useSession } from '@/modules/auth';
 import { useTeBeoordelen } from '@/modules/completions';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { toonDatum } from '@/shared/time';
 import { Paginakop, Screen, TeBeoordelenKaart } from '@/shared/ui';
 import {
   BadgeBlok,
+  Beginschermbanner,
   DagzetBlok,
   GetuigenisBlok,
   HeldBlok,
@@ -40,7 +42,8 @@ import { useVolgTaal } from '@/shared/i18n/react';
 export default function Vandaag() {
   useVolgTaal();
   const router = useRouter();
-  const teBeoordelen = useTeBeoordelen();
+  const { userId } = useSession();
+  const teBeoordelen = useTeBeoordelen(userId);
   const v = useVandaag();
 
   const eyebrow = v.afTeSluiten
@@ -72,6 +75,8 @@ export default function Vandaag() {
            week — en nooit een gemiste.
       */}
       <TeBeoordelenKaart stand={teBeoordelen} onOpen={() => router.push('/beoordelen')} />
+
+      <Beginschermbanner />
 
       <WeekstrookBlok v={v} />
 

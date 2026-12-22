@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { deelPrestatie, fetchMijnGroepen, type DeelUitslag } from '@/modules/buddies';
 import { t } from '@/shared/i18n';
 import { space } from '@/shared/theme';
-import { AsyncView, Body, Button, Caption, useAsync } from '@/shared/ui';
+import { AsyncView, Body, Button, Caption, Pictogramknop, useAsync } from '@/shared/ui';
 
 import { deelMelding } from './deel-melding';
 
@@ -111,9 +111,7 @@ function GroepKeuze({
         )}
       </AsyncView>
       <View accessibilityLiveRegion="polite">{fout === null ? null : <Caption>{fout}</Caption>}</View>
-      <Button variant="secundair" onPress={sluit} disabled={bezig !== null}>
-        {t('prestaties.deel_sluiten')}
-      </Button>
+      <Pictogramknop glyph="close" accessibilityLabel={t('prestaties.deel_sluiten')} onPress={sluit} disabled={bezig !== null} />
     </View>
   );
 }

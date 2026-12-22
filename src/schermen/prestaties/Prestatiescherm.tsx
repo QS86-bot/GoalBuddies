@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { radius, space, useTheme } from '@/shared/theme';
 import { toonKlokDatum } from '@/shared/time';
-import { AsyncView, Body, Button, Caption, Card, Pictogram, Subheading } from '@/shared/ui';
+import { AsyncView, Body, Caption, Card, Pictogram, Pictogramknop, Subheading } from '@/shared/ui';
 import { badgeLabels, badgeUitleg } from '@/modules/goals';
 import { useUiterlijk } from '@/modules/uiterlijk/react';
 import type { XpStand } from '@/modules/xp';
@@ -56,7 +56,7 @@ function XpKaart({ laden, fout, stand, opnieuw }: { readonly laden: boolean; rea
     return (
       <Card>
         <Body muted>{t('prestaties.xp_niet_beschikbaar')}</Body>
-        <Button variant="secundair" onPress={opnieuw}>{t('laden.opnieuw')}</Button>
+        <Pictogramknop glyph="refresh" accessibilityLabel={t('laden.opnieuw')} onPress={opnieuw} />
       </Card>
     );
   }

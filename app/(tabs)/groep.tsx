@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { useSession } from '@/modules/auth';
 import {
   huddledagLabel,
   isHuddledagVandaag,
@@ -15,11 +16,12 @@ import {
   AsyncView,
   Body,
   Button,
+  Pictogramknop,
   Caption,
   Card,
-  Eyebrow,
   Paginakop,
   Screen,
+  Sectiekop,
   Subheading,
   TeBeoordelenKaart,
   useAsync,
@@ -46,7 +48,8 @@ import { useVolgTaal } from '@/shared/i18n/react';
 export default function GroepTab() {
   useVolgTaal();
   const router = useRouter();
-  const teBeoordelen = useTeBeoordelen();
+  const { userId } = useSession();
+  const teBeoordelen = useTeBeoordelen(userId);
 
   const { data, loading, error, herlaad } = useAsync(() => laadGroepenlijst(), []);
   const groepen = data?.groepen;
@@ -121,7 +124,7 @@ function Sectie({ sectie }: { readonly sectie: Groepsectie }) {
         : t('groepen.sectie_werk_naam', { naam: sectie.organisatienaam });
   return (
     <View style={styles.lijst}>
-      <Eyebrow accessibilityRole="header">{kop}</Eyebrow>
+      <Sectiekop>{kop}</Sectiekop>
       <Kaarten groepen={sectie.groepen} />
     </View>
   );
@@ -138,9 +141,13 @@ function Groepsacties({ toonAanmaken }: { readonly toonAanmaken: boolean }) {
     <>
       {/* Weg alleen als de lijst geladen is en leeg: dan staat hij in de lege staat. Tijdens laden en bij een fout blijft hij staan. */}
       {toonAanmaken ? (
-        <Button variant="primair" block onPress={() => router.push('/groep/nieuw')}>
-          {t('groepen.aanmaken')}
-        </Button>
+        <Pictogramknop
+          glyph="plus"
+          block
+          tekst={t('groepen.aanmaken')}
+          accessibilityLabel={t('groepen.aanmaken')}
+          onPress={() => router.push('/groep/nieuw')}
+        />
       ) : null}
       <Button variant="secundair" block onPress={() => router.push('/groep/deelnemen')}>
         {t('groepen.heb_code')}
@@ -155,9 +162,7 @@ function Groepsacties({ toonAanmaken }: { readonly toonAanmaken: boolean }) {
            eerste — en een lijst met vreemden bovenaan het scherm zou dit
            tabblad iets anders maken dan het is.
       */}
-      <Button variant="stil" block onPress={() => router.push('/mensen/zoek')}>
-        {t('groepen.mensen_zoeken')}
-      </Button>
+      <Pictogramknop glyph="magnify" accessibilityLabel={t('groepen.mensen_zoeken')} onPress={() => router.push('/mensen/zoek')} />
     </>
   );
 }

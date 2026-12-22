@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import type { Sleutel } from '@/shared/i18n';
 import { t } from '@/shared/i18n';
 import { useTheme } from '@/shared/theme';
-import { AsyncView, Body, Caption, Card, Subheading } from '@/shared/ui';
+import { AsyncView, Body, Caption, Card, Sectie } from '@/shared/ui';
 
 import { BelofteMaken } from './BelofteMaken';
 import { BestaandeBelofte } from './BestaandeBelofte';
@@ -155,8 +155,9 @@ function Inhoud({
     <>
       {vorige}
       <Card nested>
-        <Subheading>{t('belofte.titel')}</Subheading>
-        {sleutel === undefined ? <Caption>{t('belofte.fout.laden')}</Caption> : <Body muted>{t(sleutel)}</Body>}
+        <Sectie kop={t('belofte.titel')}>
+          {sleutel === undefined ? <Caption>{t('belofte.fout.laden')}</Caption> : <Body muted>{t(sleutel)}</Body>}
+        </Sectie>
       </Card>
     </>
   );

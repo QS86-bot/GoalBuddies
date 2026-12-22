@@ -1845,6 +1845,82 @@ het live zetten `/manifest.json` en `/sw.js` na op status én content-type — e
 
 De herhaalbare deploy zelf is QS8-100 en staat nog open.
 
+### De app-schil offline — QS8-916
+
+Sinds QS8-916 bewaart `public/sw.js` naast de push ook de **app-schil**: HTML,
+JS, CSS, lettertypen en pictogrammen. Zonder netwerk opent de app daaruit, met de
+balk *"Geen verbinding"* bovenaan. **Gegevens komen nooit in de cache**: geen
+Supabase-antwoord, geen token, geen foto. Het waarom staat in
+`docs/decisions/2026-12-14-de-app-schil-wel-de-gegevens-nooit.md`.
+
+**Wat de deploy erbij doet.** Na het strippen van de source maps schrijft
+`scripts/sw-lijst.mjs` twee bestanden in `dist/`:
+
+| Bestand | Wat erin staat |
+|---|---|
+| `sw-lijst.json` | elk schilbestand met zijn SHA-256, en een `bouw` die uit die inhoud volgt |
+| `sw.js` | `public/sw.js` met diezelfde `bouw` ingevuld |
+
+`npm run build` doet het ook, zodat elke lokale export dezelfde vorm heeft. De
+stap is idempotent: hij leest het sjabloon uit `public/`, niet uit `dist/`.
+
+**De cache-headers (in de gegenereerde `.htaccess`).**
+
+| Bestand | Cache-Control | Waarom |
+|---|---|---|
+| `sw.js` | `no-cache, no-store, must-revalidate` | een oude worker blijft anders draaien |
+| `sw-lijst.json` | `no-cache, no-store, must-revalidate` | hoort bij precies één `sw.js`; een lijst uit de HTTP-cache laat de installatie mislukken |
+| `*.html` | `no-cache, must-revalidate` | zoals voorheen |
+| `*.js`, fonts, beelden | `public, max-age=31536000, immutable` | de naam draagt een hash |
+
+`pwa:controle` en de controle na het live zetten eisen nu ook `/sw-lijst.json`
+met status 200 en `application/json`.
+
+**Na het live zetten haalt de deploy de schil op zoals een browser.** Hij
+vraagt `/sw-lijst.json`, `/sw.js` en elk bestand uit de lijst live op, en toetst
+het bouw-id en de SHA-256 per bestand (`beoordeelSchil()` in
+`scripts/pwa-controle.mjs`). Wordt dat rood, dan installeert geen enkele browser
+de nieuwe worker. Bezoekers met een worker houden dan hun vorige bouw. Wie nog
+nooit een worker had, opent niet offline en kan geen meldingen aanzetten.
+⚠️ **Herstel het binnen een uur (vaak: een cache van de host legen en opnieuw
+deployen), of zet de noodschakelaar hieronder aan.** Wacht niet: een uitrol die
+een fout in de client dicht, bereikt zo niemand die de vorige bouw uit de cache
+krijgt.
+
+**Hoe een nieuwe versie aankomt.**
+
+1. Een nieuwe export geeft (bij gewijzigde inhoud) een nieuwe `bouw`, dus een
+   ándere `sw.js`. De browser ziet dat bij de volgende navigatie, en de app
+   vraagt er ook om bij terugkeer naar het tabblad (hoogstens eens per uur).
+2. De nieuwe worker installeert alleen als `sw-lijst.json` dezelfde `bouw`
+   draagt en elk bestand op zijn som klopt. Een halve upload installeert dus
+   niet; de vorige worker en zijn cache blijven staan.
+3. Lukt het, dan neemt hij meteen over (`skipWaiting` en `clients.claim`). Een
+   tabblad dat al open stond krijgt de balk *"Er is een nieuwe versie"* met
+   **Vernieuwen**; het draait tot dan zijn eigen bouw door.
+4. Bij het activeren blijft de cache van de vorige bouw staan (voor zo'n open
+   tabblad) en gaat alles daarvoor weg. Er staan dus hoogstens twee schillen.
+
+Een navigatie gaat altijd **netwerk eerst**. De bewaarde HTML komt alleen
+zonder netwerk, bij een 5xx, of na vijf seconden zonder antwoord. Wie online is,
+krijgt dus nooit oude HTML en dus nooit oude JS.
+
+**De noodschakelaar.** Gaat er iets mis met de schil, zet dan in `public/sw.js`
+
+```js
+const NOODSCHAKELAAR = true;
+```
+
+en deploy. De worker wist dan bij elke bezoeker zijn caches en onderschept niets
+meer; de app werkt zoals vóór QS8-916. ⚠️ **Hij schrijft zich níét uit**, anders
+dan de worker van de Status Tracker: deze registratie draagt ook het
+pushabonnement, en uitschrijven zou bij iedereen de meldingen uitzetten.
+Terugzetten is de regel weer op `false` en opnieuw deployen.
+
+⚠️ **Een worker met scope `/` is niet met een git-revert weg te halen.** Een
+revert van deze PR laat de geregistreerde worker bij bezoekers gewoon staan; de
+noodschakelaar is de weg terug.
+
 ---
 
 ## 4. Vercel-blockers

@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   beoordeelAntwoorden,
   beoordeelManifest,
+  beoordeelSchil,
   padVan,
 } from '../../scripts/pwa-controle.mjs';
 
@@ -99,14 +100,16 @@ describe('wat de server na een deploy moet zeggen', () => {
   const goed = [
     { pad: '/manifest.json', status: 200, contentType: 'application/manifest+json' },
     { pad: '/sw.js', status: 200, contentType: 'application/javascript; charset=utf-8' },
+    // QS8-916: zonder de lijst installeert de worker de app-schil niet.
+    { pad: '/sw-lijst.json', status: 200, contentType: 'application/json' },
   ];
 
-  it('twee keer 200 met het juiste type is goed', () => {
+  it('drie keer 200 met het juiste type is goed', () => {
     expect(beoordeelAntwoorden(goed)).toEqual([]);
   });
 
   it('een 404 op de servicewormer', () => {
-    const fouten = beoordeelAntwoorden([goed[0]!, { pad: '/sw.js', status: 404 }]);
+    const fouten = beoordeelAntwoorden([goed[0]!, { pad: '/sw.js', status: 404 }, goed[2]!]);
 
     expect(fouten).toEqual(['/sw.js gaf 404 in plaats van 200.']);
   });
@@ -118,6 +121,7 @@ describe('wat de server na een deploy moet zeggen', () => {
     const fouten = beoordeelAntwoorden([
       goed[0]!,
       { pad: '/sw.js', status: 200, contentType: 'application/octet-stream' },
+      goed[2]!,
     ]);
 
     expect(fouten).toHaveLength(1);
@@ -127,6 +131,52 @@ describe('wat de server na een deploy moet zeggen', () => {
   it('een pad dat helemaal niet opgevraagd is, telt als fout', () => {
     // Anders bewijst een lege lijst "alles goed", en dat is de vorm van een
     // controle die nul meldt omdat hij nergens keek.
-    expect(beoordeelAntwoorden([])).toHaveLength(2);
+    expect(beoordeelAntwoorden([])).toHaveLength(3);
+  });
+
+  it('een lijst die de SPA-terugval als HTML gaf, telt als fout', () => {
+    const fouten = beoordeelAntwoorden([goed[0]!, goed[1]!, { pad: '/sw-lijst.json', status: 200, contentType: 'text/html' }]);
+    expect(fouten).toHaveLength(1);
+    expect(fouten[0]).toContain('/sw-lijst.json');
+  });
+});
+
+/**
+ * `beoordeelSchil()` — QS8-916, security-review M1: de live schil zoals de worker hem installeert.
+ *
+ * IJking (14-12-2026), per grendel met de hand gebroken in `scripts/pwa-controle.mjs`:
+ *   bouwtoets weg        → "een sw.js van een andere bouw" rood
+ *   somtoets weg         → "een bestand dat live anders is" rood
+ *   `null`-tak weg       → "een bestand dat geen 200 gaf" rood
+ */
+describe('beoordeelSchil', () => {
+  const lijst = { versie: 1, bouw: 'abc', bestanden: ['/index.html', '/a.js'], sommen: { '/index.html': 'x1', '/a.js': 'x2' } };
+  const sw = "const NOODSCHAKELAAR = false;\nconst BOUW = 'abc';\n";
+
+  it('alles gelijk is goed', () => {
+    expect(beoordeelSchil({ lijst, swTekst: sw, sommen: { '/index.html': 'x1', '/a.js': 'x2' } })).toEqual([]);
+  });
+
+  it('een sw.js van een andere bouw', () => {
+    const fouten = beoordeelSchil({ lijst, swTekst: "const BOUW = 'oud';", sommen: { '/index.html': 'x1', '/a.js': 'x2' } });
+    expect(fouten).toHaveLength(1);
+    expect(fouten[0]).toContain('oud');
+  });
+
+  it('een bestand dat live anders is (cache van de host)', () => {
+    expect(beoordeelSchil({ lijst, swTekst: sw, sommen: { '/index.html': 'x1', '/a.js': 'anders' } })).toEqual([
+      '/a.js is live een ander bestand dan de lijst noemt (cache van de host?).',
+    ]);
+  });
+
+  it('een bestand dat geen 200 gaf, of niet opgevraagd is', () => {
+    expect(beoordeelSchil({ lijst, swTekst: sw, sommen: { '/index.html': null } })).toEqual([
+      '/index.html gaf geen 200.',
+      '/a.js is niet opgevraagd.',
+    ]);
+  });
+
+  it('geen lijst is één fout, geen stilte', () => {
+    expect(beoordeelSchil({ lijst: null, swTekst: sw, sommen: {} })).toHaveLength(1);
   });
 });

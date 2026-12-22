@@ -37,6 +37,7 @@ import {
   Screen,
   Subheading,
   useAsync,
+  Sectie,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -254,21 +255,21 @@ export default function UitnodigingScherm() {
                 </Card>
 
                 <Card nested>
-                  <Subheading>{t('uitnodiging.wat_je_doet')}</Subheading>
-                  <Body muted>{t('uitnodiging.uitleg_kern')}</Body>
-                  {/*
-                ⚠️ Voorwaardelijk sinds besluit A41. Hier stond onvoorwaardelijk
-                   "Niemand in de groep ziet het", drie kaarten onder de
-                   waarschuwing hierboven dat een open groep je gemiste weken wél
-                   ziet. Twee kaarten die elkaar tegenspreken op het scherm waar
-                   je besluit of je meedoet — en de geruststellende was de laatste
-                   die je las.
-              */}
-                  <Body muted>
-                    {u.zichtbaarheid === 'open'
-                      ? t('uitnodiging.uitleg_missen_open')
-                      : t('uitnodiging.uitleg_missen_beschermd')}
-                  </Body>
+                  <Sectie kop={t('uitnodiging.wat_je_doet')} hulp={t('uitnodiging.uitleg_kern')} hulpNormaal>
+                    {/*
+                  ⚠️ Voorwaardelijk sinds besluit A41. Hier stond onvoorwaardelijk
+                     "Niemand in de groep ziet het", drie kaarten onder de
+                     waarschuwing hierboven dat een open groep je gemiste weken wél
+                     ziet. Twee kaarten die elkaar tegenspreken op het scherm waar
+                     je besluit of je meedoet — en de geruststellende was de laatste
+                     die je las.
+                */}
+                    <Body muted>
+                      {u.zichtbaarheid === 'open'
+                        ? t('uitnodiging.uitleg_missen_open')
+                        : t('uitnodiging.uitleg_missen_beschermd')}
+                    </Body>
+                  </Sectie>
                 </Card>
               </>
             )}
@@ -370,12 +371,13 @@ function AlLidKaart({ groupId }: { readonly groupId: string }) {
   const router = useRouter();
   return (
     <Card>
-      <Subheading>{t('uitnodiging.al_lid_titel')}</Subheading>
-      <Body muted>{t('uitnodiging.al_lid_tekst')}</Body>
-      <AccountBlok />
-      <Button variant="primair" block onPress={() => router.replace(`/groep/${groupId}`)}>
-        {t('uitnodiging.naar_groep')}
-      </Button>
+      <Sectie kop={t('uitnodiging.al_lid_titel')}>
+        <Body muted>{t('uitnodiging.al_lid_tekst')}</Body>
+        <AccountBlok />
+        <Button variant="primair" block onPress={() => router.replace(`/groep/${groupId}`)}>
+          {t('uitnodiging.naar_groep')}
+        </Button>
+      </Sectie>
     </Card>
   );
 }
