@@ -339,6 +339,7 @@ export const en: Record<Sleutel, string> = {
   'uitnodiging.leeg_tekst': 'The link was withdrawn or replaced by a new one. Ask whoever invited you to send it again. Then you will get the valid one straight away.',
   'uitnodiging.leden_een': '{n} member · huddle day {dag}',
   'uitnodiging.leden_meer': '{n} members · huddle day {dag}',
+  'uitnodiging.leden_onbekend': 'Huddle day {dag}',
   'uitnodiging.geen_gedeeld_doel': 'Not working on a shared goal yet',
   'uitnodiging.pas_bij_meedoen': 'You will see who is in and what they are working on once you join. That is deliberate: what people share here, they share with their group and not with everyone who gets the link.',
   'uitnodiging.wat_je_doet': 'What you will be doing here',

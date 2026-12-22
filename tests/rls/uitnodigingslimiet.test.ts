@@ -13,7 +13,7 @@ import {
 const SETUP_TIMEOUT = 180_000;
 const TEST_TIMEOUT = 60_000;
 
-/** Het plafond uit migratie 0131. */
+/** Het plafond uit migratie 0131 en 0368: 60 per uur, anoniem per groep en ingelogd per gebruiker. */
 const LIMIET = 60;
 
 /**
@@ -37,6 +37,11 @@ const LIMIET = 60;
  *    genodigde dat zijn uitnodiging niet meer geldt terwijl hij over een uur
  *    gewoon werkt. Die verwarring is stil: er komt geen foutmelding, en de
  *    uitnodiger ziet niets.
+ *
+ * ⚠️⚠️ **Sinds 0368 (QS8-975) is er een derde helft: niemand sluit een ander
+ *    buiten.** De teller was per groep gedeeld, dus 61 anonieme aanroepen legden
+ *    de uitnodiging een uur stil. Boven de limiet krijgt een oningelogde bezoeker
+ *    nu een kaart zonder ledental; een ingelogde telt op zijn eigen teller.
  *
  * ⚠️ **En de tabel zelf is een belofte.** Een teller over andermans uitnodiging
  *    zegt hoe vaak die bekeken is. Dat is geen groepsoppervlak en geen
@@ -72,6 +77,36 @@ describe.skipIf(!rlsTestsConfigured)('invite_preview heeft een limiet (0131)', (
     return data as Record<string, unknown> | null;
   }
 
+  async function bekijkAls(wie: TestUser, code: string): Promise<Record<string, unknown> | null> {
+    const { data, error } = await wie.db.rpc('invite_preview', { code });
+    if (error) throw new Error(`invite_preview als ${wie.id} (HTTP): ${error.message}`);
+    return data as Record<string, unknown> | null;
+  }
+
+  /** De eigen teller van een ingelogde gebruiker; `aantal` zet hem, zonder argument leest hij alleen. */
+  async function zetEigenTeller(wie: TestUser, aantal: number, start = new Date()): Promise<void> {
+    const { error } = await adminDb().from('dagtellers').upsert({
+      domein: 'uitnodigingskaart',
+      soort: 'gebruiker',
+      sleutel: wie.id,
+      venster_start: start.toISOString(),
+      aantal,
+    });
+    if (error) throw new Error(`eigen teller zetten: ${error.message}`);
+  }
+
+  async function leesEigenTeller(wie: TestUser): Promise<number | null> {
+    const { data, error } = await adminDb()
+      .from('dagtellers')
+      .select('aantal')
+      .eq('domein', 'uitnodigingskaart')
+      .eq('soort', 'gebruiker')
+      .eq('sleutel', wie.id)
+      .maybeSingle();
+    if (error) throw new Error(`eigen teller lezen: ${error.message}`);
+    return data?.aantal ?? null;
+  }
+
   beforeAll(async () => {
     alice = await createTestUser('limiet-alice');
     const { data, error } = await alice.db.rpc('create_group', { group_name: 'Limietproef' });
@@ -100,16 +135,26 @@ describe.skipIf(!rlsTestsConfigured)('invite_preview heeft een limiet (0131)', (
   );
 
   it(
-    'geeft de groep tot en met de limiet en daarna niet meer',
+    'telt de leden tot en met de limiet en geeft daarna een kaart zonder ledental',
     async () => {
       await zetTeller(LIMIET - 1);
 
       const laatste = await bekijk(groep.code);
-      expect(laatste?.group_name).toBe('Limietproef');
+      expect(laatste?.member_count).toBe(1);
 
-      const eerstGeweigerd = await bekijk(groep.code);
-      expect(eerstGeweigerd?.limiet_bereikt).toBe(true);
-      expect(eerstGeweigerd?.group_name).toBeUndefined();
+      const zuinig = await bekijk(groep.code);
+      expect(zuinig, 'boven de limiet kwam er geen kaart').not.toBeNull();
+      // Het dure deel is er niet; dat is wat er van de limiet overblijft.
+      expect(zuinig).not.toHaveProperty('member_count');
+      expect(zuinig?.members).toEqual([]);
+      expect(zuinig?.detailed).toBe(false);
+      // En hij is geen weigering: op `limiet_bereikt` toont de app een fout zonder knoppen.
+      expect(zuinig).not.toHaveProperty('limiet_bereikt');
+
+      // ⚠️ Op de sleutels en niet op een lijstje velden: komt er een veld bij op de gewone
+      //    kaart (0367, `ruim_standaard` van QS8-925), dan wordt dit rood tot het hier ook staat.
+      const { member_count: _aantal, ...zonderAantal } = laatste ?? {};
+      expect(zuinig).toEqual(zonderAantal);
     },
     TEST_TIMEOUT,
   );
@@ -117,9 +162,9 @@ describe.skipIf(!rlsTestsConfigured)('invite_preview heeft een limiet (0131)', (
   it(
     'geeft bij een bereikte limiet iets anders dan bij een code die niet bestaat',
     async () => {
-      await zetTeller(LIMIET + 10);
-      const geweigerd = await bekijk(groep.code);
-      const onbekend = await bekijk(onbekendeCode());
+      await zetEigenTeller(alice, LIMIET + 10);
+      const geweigerd = await bekijkAls(alice, groep.code);
+      const onbekend = await bekijkAls(alice, onbekendeCode());
 
       // ⚠️ **Eerst dat de limiet daadwerkelijk geraakt is.** Zonder deze regel
       //    blijft de rest van deze test groen terwijl de limiet er helemaal uit
@@ -148,8 +193,77 @@ describe.skipIf(!rlsTestsConfigured)('invite_preview heeft een limiet (0131)', (
       if (error) throw new Error(`venster terugzetten: ${error.message}`);
 
       const naVenster = await bekijk(groep.code);
-      expect(naVenster?.group_name).toBe('Limietproef');
+      expect(naVenster?.member_count).toBe(1);
       expect(await leesTeller()).toBe(1);
+
+      // En de eigen teller van een ingelogde schuift net zo mee.
+      await zetEigenTeller(alice, LIMIET + 10, new Date(eenUurGeleden));
+      expect((await bekijkAls(alice, groep.code))?.group_name).toBe('Limietproef');
+      expect(await leesEigenTeller(alice)).toBe(1);
+    },
+    TEST_TIMEOUT,
+  );
+
+  it(
+    'laat een genodigde binnen nadat een vreemde de link 61 keer zonder account opende',
+    async () => {
+      // ⚠️ Dit is de belofte van QS8-975, en daarom echte aanroepen en geen gezette teller:
+      //    een gezette teller toetst alleen de kolom waarvan je al denkt dat hij telt.
+      await zetTeller(0);
+      const genodigde = await createTestUser('limiet-genodigde');
+      for (let i = 0; i < LIMIET + 1; i += 1) await bekijk(groep.code);
+      expect(await leesTeller(), 'de opstelling klopt niet: de teller is niet vol').toBe(LIMIET + 1);
+
+      // De nieuwe bezoeker zonder account: genoeg om te weten waar hij ja tegen zegt.
+      const bezoeker = await bekijk(groep.code);
+      expect(bezoeker?.group_name).toBe('Limietproef');
+      expect(bezoeker?.zichtbaarheid).toBe('beschermd');
+      expect(bezoeker).not.toHaveProperty('limiet_bereikt');
+
+      // Dezelfde genodigde mét account: volledige kaart, en hij komt erin.
+      const kaart = await bekijkAls(genodigde, groep.code);
+      expect(kaart?.group_id).toBe(groep.id);
+      expect(kaart?.member_count).toBe(1);
+      const toe = await genodigde.db.rpc('join_group_with_code', { code: groep.code });
+      expect(toe.error).toBeNull();
+      expect((toe.data as { ok?: boolean })?.ok).toBe(true);
+      const weg = await adminDb()
+        .from('group_members')
+        .delete()
+        .eq('group_id', groep.id)
+        .eq('user_id', genodigde.id);
+      if (weg.error) throw new Error(`opruimen: ${weg.error.message}`);
+    },
+    TEST_TIMEOUT,
+  );
+
+  it(
+    'laat een ingelogde alleen zichzelf buitensluiten',
+    async () => {
+      await zetTeller(0);
+      const druk = await createTestUser('limiet-druk');
+      const rustig = await createTestUser('limiet-rustig');
+      await zetEigenTeller(druk, LIMIET - 1);
+
+      expect((await bekijkAls(druk, groep.code))?.group_name).toBe('Limietproef');
+      expect((await bekijkAls(druk, groep.code))?.limiet_bereikt).toBe(true);
+
+      expect((await bekijkAls(rustig, groep.code))?.group_name).toBe('Limietproef');
+      expect(await leesEigenTeller(rustig)).toBe(1);
+      expect(await leesTeller(), 'een ingelogde raakte de teller van de groep').toBe(0);
+    },
+    TEST_TIMEOUT,
+  );
+
+  it(
+    'houdt de grens van een ingelogde ook bij gelijktijdige aanroepen',
+    async () => {
+      const haast = await createTestUser('limiet-haast');
+      await zetEigenTeller(haast, LIMIET - 5);
+      const uit = await Promise.all(Array.from({ length: 10 }, () => bekijkAls(haast, groep.code)));
+
+      expect(uit.filter((k) => k?.group_name === 'Limietproef')).toHaveLength(5);
+      expect(uit.filter((k) => k?.limiet_bereikt === true)).toHaveLength(5);
     },
     TEST_TIMEOUT,
   );
