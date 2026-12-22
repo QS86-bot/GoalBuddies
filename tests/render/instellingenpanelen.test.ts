@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createElement } from 'react';
+import { act, createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { t } from '@/shared/i18n';
@@ -25,7 +25,13 @@ import { renderScherm, ruimAllesOp } from './scherm';
 
 const mocks = vi.hoisted(() => {
   (globalThis as { __DEV__?: boolean }).__DEV__ = false;
-  return { profiel: undefined as unknown, loading: false, error: null as unknown, herlaad: vi.fn() };
+  return {
+    profiel: undefined as unknown,
+    loading: false,
+    error: null as unknown,
+    herlaad: vi.fn(),
+    updateProfiel: vi.fn(),
+  };
 });
 
 vi.mock('@/modules/notifications/expo-bron', () => ({ expoPush: {} }));
@@ -39,6 +45,7 @@ vi.mock('@/modules/auth/useAvatarKeuze', () => ({
 }));
 vi.mock('@/modules/auth', async (orig) => ({
   ...(await orig<object>()),
+  updateProfiel: (...args: unknown[]) => mocks.updateProfiel(...args),
   useProfiel: () => ({
     profiel: mocks.profiel,
     loading: mocks.loading,
@@ -98,6 +105,7 @@ const PROFIEL = {
   platform_beheerder: false,
   onboarded_at: '2026-01-01',
   feeling_own: null,
+  meldingsrust: 'direct',
 };
 
 /** Alle panelen die op het profiel wachten; Uiterlijk niet (zie boven). */
@@ -114,6 +122,7 @@ beforeEach(() => {
   mocks.loading = false;
   mocks.error = null;
   mocks.herlaad.mockReset();
+  mocks.updateProfiel.mockReset();
 });
 afterEach(ruimAllesOp);
 
@@ -213,5 +222,54 @@ describe('Instellingen: de lijst zegt welk onderdeel getoond wordt (QS8-803)', (
     });
     expect(rijen).toStrictEqual(ONDERDELEN.map((o) => [o.id, o.id === id ? 'page' : null]));
     expect(document.querySelector('[aria-selected]')).toBeNull();
+  });
+});
+
+/**
+ * Meldingsrust — QS8-933. De keuze gaat via de ene schrijver naar het profiel, het scherm toont wat het
+ * opgeslagen profiel zegt (geen optimistic update), en een mislukte opslag toont een fout in plaats van
+ * een stille succesmelding.
+ *
+ * IJKING — met de hand, 21-12-2026: `meldingsrustVelden()` in het scherm vervangen door een eigen object
+ * `{ meldingsrust: 'vaak' }` -> "bewaart de keuze via de ene schrijver" rood; de foutregel weghalen -> de
+ * foutstaat rood; `profiel.meldingsrust` negeren en altijd `direct` tonen -> "toont de opgeslagen keuze" rood.
+ */
+/** Een keuzeoptie van `Choice` is een radio en geen knop; `klik()` van het scherm kent alleen knoppen. */
+async function kiesOptie(tekst: string): Promise<void> {
+  const optie = [...document.querySelectorAll<HTMLElement>('[role="radio"]')].find(
+    (e) => e.textContent === tekst,
+  );
+  if (!optie) throw new Error(`Geen keuzeoptie met de tekst "${tekst}".`);
+  await act(async () => optie.click());
+}
+
+describe('Instellingen: meldingsrust (QS8-933)', () => {
+  it('toont de standaard direct en zegt nog niets over een samenvatting die er niet is', async () => {
+    const s = await toon('meldingen');
+    expect(s.tekst()).toContain(t('meldingsrust.titel'));
+    expect(s.tekst()).toContain(t('meldingsrust.direct_uitleg'));
+    expect(s.tekst()).not.toContain(t('meldingsrust.nog_niet'));
+  });
+
+  it('bewaart de keuze via de ene schrijver', async () => {
+    mocks.updateProfiel.mockResolvedValue({ ok: true, profiel: { ...PROFIEL, meldingsrust: 'samenvatting' } });
+    await toon('meldingen');
+    await kiesOptie(t('meldingsrust.samenvatting'));
+    expect(mocks.updateProfiel).toHaveBeenCalledWith('u1', { meldingsrust: 'samenvatting' });
+  });
+
+  it('toont de opgeslagen keuze en zegt eerlijk dat de samenvatting er nog niet is', async () => {
+    mocks.profiel = { ...PROFIEL, meldingsrust: 'samenvatting' };
+    const s = await toon('meldingen');
+    expect(s.tekst()).toContain(t('meldingsrust.samenvatting_uitleg'));
+    expect(s.tekst()).toContain(t('meldingsrust.nog_niet'));
+  });
+
+  it('toont een fout en geen succes als het bewaren mislukt', async () => {
+    mocks.updateProfiel.mockResolvedValue({ ok: false, melding: 'Bewaren lukte niet.' });
+    const s = await toon('meldingen');
+    await kiesOptie(t('meldingsrust.samenvatting'));
+    expect(s.tekst()).toContain('Bewaren lukte niet.');
+    expect(s.tekst()).not.toContain(t('meldingsrust.nog_niet'));
   });
 });

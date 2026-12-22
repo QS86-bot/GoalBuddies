@@ -256,6 +256,13 @@ export const profielSchema = z.object({
    *    niet eerst naar de server om daar te falen.
    */
   feeling: z.string().nullable(),
+  /**
+   * Hoe groepsnieuws binnenkomt — QS8-933, migratie 0367. Alleen voor de eigenaar
+   * leesbaar. ⚠️ De allowlist is de CHECK `profiles_meldingsrust_bekend` en
+   * `MELDINGSRUST` in `notifications/regels.ts` is de kopie ervan; hier staat
+   * alleen een tekst, zodat `auth` niet van `notifications` afhangt.
+   */
+  meldingsrust: z.enum(['direct', 'samenvatting']),
   feeling_own: z
     .string()
     .refine((tekst) => telTekens(tekst) >= 1 && telTekens(tekst) <= 60, {

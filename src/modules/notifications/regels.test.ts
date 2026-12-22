@@ -17,6 +17,9 @@ import {
   stilleUrenVelden,
   VOORKEUR_PER_SOORT,
   MELDINGSOORTEN,
+  MELDINGSRUST,
+  STANDAARD_MELDINGSRUST,
+  meldingsrustVelden,
   type Meldingsvoorkeuren,
   type Melding,
   type NudgeSituatie,
@@ -745,5 +748,22 @@ describe('group_digest — QS8-755', () => {
   it('draait op één vast uur en zijn schakelaar schrijft één kolom', () => {
     expect(GROEPSDIGEST_UUR).toBe(19);
     expect(meldingsoortVelden('group_digest', true)).toEqual({ notify_group_digest: true });
+  });
+});
+
+describe('meldingsrust (QS8-933)', () => {
+  it('heeft precies twee waarden en direct is de standaard', () => {
+    expect([...MELDINGSRUST]).toEqual(['direct', 'samenvatting']);
+    expect(STANDAARD_MELDINGSRUST).toBe('direct');
+  });
+
+  it('schrijft alleen de ene kolom', () => {
+    expect(meldingsrustVelden('samenvatting')).toEqual({ meldingsrust: 'samenvatting' });
+    expect(meldingsrustVelden('direct')).toEqual({ meldingsrust: 'direct' });
+  });
+
+  it('is geen meldingsoort en laat approval_request met rust', () => {
+    expect(MELDINGSOORTEN).not.toContain('meldingsrust' as never);
+    expect(VOORKEUR_PER_SOORT.approval_request).toBe('notify_approval_request');
   });
 });
