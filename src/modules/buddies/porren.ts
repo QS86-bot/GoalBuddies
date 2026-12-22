@@ -1,0 +1,62 @@
+import { reportError } from '../../lib/observability';
+import { t } from '../../shared/i18n';
+import { metGetekendeAvatars } from '../auth/avatar';
+
+import { porrenDb, type MijnPorRij, type PorbaarRij } from './porren.tijdelijk';
+
+/**
+ * De clientkant van het porren — QS8-928.
+ *
+ * ⚠️ **Deze module is niet de grens.** Wie porbaar is, de limieten per dag, de blokkade en de toestemming beslist
+ *    `por()` in de database. De knop is alleen de knop.
+ *
+ * ⚠️ **`nu_niet` blijft vaag, en dat is de belofte:** een blokkade, een ingetrokken toestemming en een volle ontvanger
+ *    geven één en dezelfde tekst. Splits die niet uit in een scherm; daarmee verraad je wie wie geblokkeerd heeft.
+ */
+
+export type PorbaarLid = PorbaarRij;
+export type MijnPor = MijnPorRij;
+
+export type PorUitkomst =
+  | { readonly gepord: true }
+  | { readonly gepord: false; readonly melding: string };
+
+/** Wie je in deze groep kunt porren. Werpt bij een fout. */
+export async function fetchPorbareLeden(groupId: string): Promise<readonly PorbaarLid[]> {
+  const { data, error } = await porrenDb().rpc('porbare_leden', { p_group_id: groupId });
+  if (error) throw mislukt('buddies.fetchPorbareLeden', error.code, 'porren.laden_mislukt');
+  return data ?? [];
+}
+
+export async function geefPor(groupId: string, userId: string): Promise<PorUitkomst> {
+  const { data, error } = await porrenDb().rpc('por', { p_group_id: groupId, p_ontvanger: userId });
+  if (error) {
+    mislukt('buddies.geefPor', error.code, 'porren.mislukt');
+    return { gepord: false, melding: t('porren.mislukt') };
+  }
+  // Al gepord is de gewenste stand: een tweede tabblad geeft geen fout.
+  if (data === 'ok' || data === 'al_gepord') return { gepord: true };
+  if (data === 'dagmax') return { gepord: false, melding: t('porren.dagmax') };
+  return { gepord: false, melding: t('porren.nu_niet') };
+}
+
+/** De porren die jij nog niet gezien hebt. Werpt bij een fout. */
+export async function fetchMijnPorren(): Promise<readonly MijnPor[]> {
+  const { data, error } = await porrenDb().rpc('mijn_porren');
+  if (error) throw mislukt('buddies.fetchMijnPorren', error.code, 'porren.laden_mislukt');
+  return metGetekendeAvatars(data ?? [], 'avatar_url');
+}
+
+export async function zetPorrenGezien(): Promise<void> {
+  const { error } = await porrenDb().rpc('porren_gezien');
+  if (error) throw mislukt('buddies.zetPorrenGezien', error.code, 'porren.mislukt');
+}
+
+function mislukt(
+  plek: string,
+  code: string | undefined,
+  sleutel: 'porren.laden_mislukt' | 'porren.mislukt',
+): Error {
+  reportError(new Error('Een por-aanroep mislukte'), plek, { code: code ?? null });
+  return new Error(t(sleutel));
+}

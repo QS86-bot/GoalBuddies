@@ -71,6 +71,11 @@ export const BRUGGEN: readonly Brug[] = [
     reden: 'migratie 0357 (QS8-874) staat nog niet op productie; de route naar een adempauze achteraf',
   },
   {
+    pad: 'src/modules/buddies/porren.tijdelijk.ts',
+    sleutel: 'porbare_leden',
+    reden: 'de migratie van QS8-928 staat nog niet op productie; na de uitrol `npm run types:db` en de brug weg',
+  },
+  {
     pad: 'src/modules/buddies/klassementen.tijdelijk.ts',
     sleutel: 'cursor_at',
     reden: 'migratie 0358 (QS8-869) staat nog niet op productie; na de uitrol `npm run types:db` en de brug weg',

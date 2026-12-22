@@ -22,6 +22,7 @@ import {
   WeekstrookBlok,
 } from '@/schermen/vandaag';
 import { doelMetAdempauze } from '@/schermen/doel';
+import { PorKaart } from '@/schermen/porren/PorKaart';
 import { useVolgTaal } from '@/shared/i18n/react';
 
 /**
@@ -73,6 +74,8 @@ export default function Vandaag() {
            week — en nooit een gemiste.
       */}
       <TeBeoordelenKaart stand={teBeoordelen} onOpen={() => router.push('/beoordelen')} />
+
+      <PorKaart />
 
       <Beginschermbanner />
 
