@@ -21,11 +21,11 @@ import { PSQL_OMGEVING, psql, psqlBasisArgumenten, stackBeschikbaarOfFaal } from
  * ⚠️ **Met de hand gebroken vóór hij geloofd werd** (📏 22-12-2026, lokale stack, telkens één blok uit de functie van
  *    0367 weg en daarna het origineel terug; "rood" is `deadlock detected`, tenzij er iets anders staat):
  *
- *    1. Het lichaam van 0322 (geen van de drie blokken) → alles rood: vijf op de deadlock, `archiveer_groep()` op
+ *    1. Het lichaam van 0322 (geen van de drie blokken) → alle negen rood: acht op de deadlock, `archiveer_groep()` op
  *       "wacht niet op de verwijdering".
  *    2. Alleen het organisatieblok weg (het voorstel uit het issue: alleen de groepen) → rood: archiveer_organisatie en
  *       zet_organisatielid_uit.
- *    3. Alleen het groepenblok weg → rood: beide gevallen van verwijder_lid, en archiveer_groep op "wacht niet".
+ *    3. Alleen het groepenblok weg → zes rood: verwijder_lid (twee), de drie takken, en archiveer_groep ("wacht niet").
  *    4. Alleen het verzoekenblok weg → rood: beslis_lidmaatschapsverzoek.
  *
  *    5. In het groepenblok één tak weg (maker, actief lid, of de drie van `team_goals` samen) → rood: telkens alleen het
@@ -84,7 +84,7 @@ function opzet(): Opstelling {
     update s set doel = (public.maak_teamdoel(team, 'Lockvolgorde', current_date + 90)->>'team_goal_id')::uuid;
     select set_config('request.jwt.claims', '', false);
     -- De aanvraag rechtstreeks: via de RPC vraagt ze een aandeel met een gedane stap, en dat meet hier niets.
-    -- `session_replication_role` en geen uitgezette trigger: die eerste geldt alleen voor deze transactie (QS8-481).
+    -- session_replication_role en geen uitgezette trigger: die eerste geldt alleen voor deze transactie (QS8-481).
     begin;
     set local session_replication_role = replica;
     update public.team_goals set afronding_gevraagd_door = '${lid}', afronding_gevraagd_op = now()
