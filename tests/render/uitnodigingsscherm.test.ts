@@ -405,6 +405,8 @@ describe('de uitnodigingspagina — de ruimere standaard van een nieuwe groep', 
     const s = await open();
     expect(s.tekst()).toContain(t('toestemming.punt_reeks'));
     expect(s.tekst()).not.toContain(t('uitnodiging.uitleg_missen_beschermd'));
+    expect(s.tekst()).not.toContain(t('zichtbaarheid.beschermd_uitleg'));
+    expect(s.tekst()).toContain(t('zichtbaarheid.beschermd_uitleg_ruim'));
     await s.klik(t('uitnodiging.deelnemen'));
 
     expect(mocks.zet).toHaveBeenCalledWith('g-1', 'ja', 'standaard');

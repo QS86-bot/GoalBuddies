@@ -3428,4 +3428,6 @@ export const en: Record<Sleutel, string> = {
   'toestemming.opslaan_mislukt': 'Your answer was not saved. Try again.',
   'toestemming.te_vaak': 'You have switched this too often today. You can again tomorrow.',
   'toestemming.niet_hier': 'That is not possible in this group.',
+  'zichtbaarheid.beschermd_uitleg_ruim': 'Protected: the app sends the group no message about a missed week and shows no list of missed weeks. The group sees the title and progress of what you link, and does see whether you have done something this week and whether your streak drops. If the group has a leaderboard, everyone sees the points you earned in this group, never your personal total.',
+  'koppel.uitleg_beschermd_ruim': 'Until you link something, nobody here sees what you are working on. Linking shares the title, floor and ceiling, your milestone progress, your current and approved weeks and your streak, also when it drops. Not your notes and not your personal points total. You can always undo it.',
 };

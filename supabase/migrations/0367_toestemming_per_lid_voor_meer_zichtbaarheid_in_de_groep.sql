@@ -22,6 +22,7 @@
 --   drop table if exists public.groep_toestemming_events;
 --   alter table public.groups drop constraint if exists groups_ruim_standaard_alleen_bekenden;
 --   alter table public.groups drop column if exists ruim_standaard;
+--   alter table public.groups drop column if exists ooit_vindbaar;
 --   en `invite_preview(text)` terug op het lichaam van 0342 (zonder de twee regels `'ruim_standaard', …`).
 --
 -- ---------------------------------------------------------------------------
@@ -62,10 +63,26 @@ begin;
 alter table public.groups
   add column if not exists ruim_standaard boolean not null default false;
 
+-- ⚠️ Een groep die weer onvindbaar wordt, heeft de onbekenden er nog in (of hun openstaande verzoeken, die een
+--    beheerder daarna alsnog goedkeurt). Daarom telt "ooit vindbaar of automatisch gevormd", en dat gaat nooit terug.
+alter table public.groups
+  add column if not exists ooit_vindbaar boolean not null default false;
+
+update public.groups g set ooit_vindbaar = true
+where not g.ooit_vindbaar
+  and (g.ontdekbaar or g.automatisch or exists (
+    select 1 from public.group_events e
+    where e.group_id = g.id and e.event_type = 'discoverable_changed'
+      and (e.new_value ->> 'ontdekbaar' = 'true' or e.old_value ->> 'ontdekbaar' = 'true')));
+
+comment on column public.groups.ooit_vindbaar is
+  'Stond deze groep ooit open voor onbekenden (vindbaar of automatisch gevormd)? Dan is er geen vraag en telt geen ja '
+  '(QS8-925). Gaat nooit terug naar false.';
+
 alter table public.groups drop constraint if exists groups_ruim_standaard_alleen_bekenden;
 alter table public.groups
   add constraint groups_ruim_standaard_alleen_bekenden
-  check (not ruim_standaard or (organization_id is null and not automatisch and not ontdekbaar));
+  check (not ruim_standaard or (organization_id is null and not automatisch and not ontdekbaar and not ooit_vindbaar));
 
 comment on column public.groups.ruim_standaard is
   'Is deze groep na QS8-925 aangemaakt zonder organisatie en zonder onbekenden? Dan leest wie aanmaakt of aansluit de '
@@ -78,7 +95,8 @@ language plpgsql
 set search_path = public, pg_catalog, pg_temp
 as $$
 begin
-  new.ruim_standaard := new.organization_id is null and not new.automatisch and not new.ontdekbaar;
+  new.ooit_vindbaar := new.automatisch or new.ontdekbaar;
+  new.ruim_standaard := new.organization_id is null and not new.ooit_vindbaar;
   return new;
 end;
 $$;
@@ -95,7 +113,8 @@ language plpgsql
 set search_path = public, pg_catalog, pg_temp
 as $$
 begin
-  if new.organization_id is not null or new.automatisch or new.ontdekbaar then
+  new.ooit_vindbaar := old.ooit_vindbaar or new.automatisch or new.ontdekbaar;
+  if new.organization_id is not null or new.ooit_vindbaar then
     new.ruim_standaard := false;
   end if;
   return new;
@@ -216,7 +235,7 @@ create trigger group_members_toestemming_vervalt
   when (new.status = 'inactive')
   execute function public.toestemming_vervalt_bij_vertrek();
 
--- Komen er onbekenden of een organisatie bij, dan vervalt elk ja in die groep.
+-- Komen er onbekenden of een organisatie bij, of gaat de groep het archief in, dan vervalt elk antwoord in die groep.
 create or replace function public.toestemming_vervalt_bij_groep()
 returns trigger
 language plpgsql
@@ -235,7 +254,9 @@ create trigger groups_toestemming_vervalt
   for each row
   when ((new.ontdekbaar and not old.ontdekbaar)
      or (new.automatisch and not old.automatisch)
-     or (new.organization_id is not null and old.organization_id is null))
+     or (new.organization_id is not null and old.organization_id is null)
+     -- Na heropenen wordt opnieuw gevraagd: in het archief kon niemand intrekken.
+     or (new.status = 'archived' and old.status <> 'archived'))
   execute function public.toestemming_vervalt_bij_groep();
 
 -- Elke verdwenen rij laat een spoor na, tenzij het account of de groep zelf verdwijnt: dan bestaat het doel van de
@@ -318,7 +339,7 @@ begin
 
   if p_antwoord = 'ja' and (
     v_groep.status = 'archived' or v_groep.organization_id is not null
-    or v_groep.automatisch or v_groep.ontdekbaar
+    or v_groep.automatisch or v_groep.ooit_vindbaar
   ) then
     return jsonb_build_object('ok', false, 'reason', 'not_eligible');
   end if;
@@ -398,7 +419,7 @@ as $$
          g.name,
          t.antwoord,
          t.beantwoord_op,
-         g.organization_id is null and not g.automatisch and not g.ontdekbaar
+         g.organization_id is null and not g.automatisch and not g.ooit_vindbaar
   from group_members m
   join groups g on g.id = m.group_id
   left join groep_toestemming t on t.user_id = m.user_id and t.group_id = m.group_id
@@ -438,7 +459,7 @@ as $$
     and public.lid_van_levende_groep(p_group_id)
     and g.organization_id is null
     and not g.automatisch
-    and not g.ontdekbaar
+    and not g.ooit_vindbaar
     and not exists (
       select 1 from user_blocks b
       where (b.blocker_id = t.user_id and b.blocked_id = auth.uid())

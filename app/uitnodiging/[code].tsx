@@ -252,7 +252,7 @@ export default function UitnodigingScherm() {
               <>
                 <Card nested>
                   <Subheading>{zichtbaarheidLabels()[u.zichtbaarheid]}</Subheading>
-                  <Body muted>{zichtbaarheidUitleg()[u.zichtbaarheid]}</Body>
+                  <Body muted>{zichtbaarheidUitleg(u.ruim_standaard)[u.zichtbaarheid]}</Body>
                   <Caption>{uitnodigingKlassementTekst(u.klassement_aan, u.teamgroep)}</Caption>
                   {u.zichtbaarheid === 'open' ? (
                     <Caption danger>{t('uitnodiging.open_waarschuwing')}</Caption>

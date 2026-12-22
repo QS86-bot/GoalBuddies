@@ -220,6 +220,10 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'groepst
       psql(`update groups set status = 'archived' where id = '${groep.id}'`);
       expect(deelleden(anna, groep.id)).toEqual([]);
       expect(await zet(anna, groep.id, 'ja')).toEqual({ ok: false, reason: 'not_eligible' });
+      // In het archief kon niemand intrekken, dus na heropenen is er geen oud ja meer.
+      const terug = await rpc(anna, 'heropen_groep', { p_group_id: groep.id, p_bevestigd: true });
+      expect((terug.data as Uitkomst).ok, JSON.stringify(terug.data)).toBe(true);
+      expect(deelleden(anna, groep.id)).toEqual([]);
     }, TEST_TIMEOUT);
 
     it('vindbaar worden laat elk ja vervallen en de standaard komt niet terug', async () => {
@@ -236,8 +240,13 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'groepst
       psql(`delete from groep_toestemming where group_id = '${groep.id}'`);
       await rpc(anna, 'zet_groepsontdekbaarheid', { p_group_id: groep.id, p_naar: false, p_bevestigd: true });
       expect(psql(`select ruim_standaard from groups where id = '${groep.id}'`)).toBe('f');
+      // Weer onvindbaar, maar de onbekenden kunnen er nog in zitten of alsnog goedgekeurd worden.
+      expect(await zet(bram, groep.id, 'ja')).toEqual({ ok: false, reason: 'not_eligible' });
+      const stand = await rpc(bram, 'mijn_groepstoestemmingen', { p_group_id: groep.id });
+      expect((stand.data as { kan_vragen: boolean }[])[0]!.kan_vragen).toBe(false);
+      psql(`insert into groep_toestemming (user_id, group_id, antwoord, tekstversie)
+            values ('${bram.id}', '${groep.id}', 'ja', 1)`);
       expect(deelleden(anna, groep.id)).toEqual([]);
-      expect(await zet(bram, groep.id, 'ja', 'standaard')).toEqual({ ok: false, reason: 'not_eligible' });
     }, TEST_TIMEOUT);
 
     it('een automatisch gevormde groep geeft niets, ook niet met een geplante ja-rij', async () => {

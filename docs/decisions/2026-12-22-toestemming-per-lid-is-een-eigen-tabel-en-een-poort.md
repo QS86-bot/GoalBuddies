@@ -25,8 +25,13 @@
 3. **De poort (`groep_deelleden()`, `lid_deelt_met_groep()`) heeft geen grant aan een client.** Met een grant vraagt
    een lid per persoon op wie geen ja gaf.
 4. **Een blokkade in een van beide richtingen sluit de poort** voor dat paar.
-5. **Vervallen:** bij verlaten of uitzetten, en als de groep vindbaar, automatisch of van een organisatie wordt.
-   `ruim_standaard` komt daarna niet terug.
+5. **Vervallen:** bij verlaten of uitzetten, bij archiveren (in het archief kon niemand intrekken), en als de groep
+   vindbaar, automatisch of van een organisatie wordt. `ruim_standaard` komt daarna niet terug.
+7. **Een groep die ooit vindbaar of automatisch gevormd was, krijgt de vraag nooit meer** (`groups.ooit_vindbaar`,
+   security-review M1). Zet een beheerder vindbaar weer uit, dan zitten de onbekenden er nog in of worden ze daarna
+   goedgekeurd. Strengste vorm, als aanname: Quinten kan dit versoepelen.
+8. **De beschermd-uitleg is anders in een groep met de standaard** (security-review M2): "een gemiste week ziet
+   niemand" is daar te veel beloofd.
 6. **Intrekken werkt vanaf de volgende lezing.** Wat iemand al gezien heeft, is niet terug te halen. Latere
    oppervlakken maken daarom geen kopie (geen bericht of melding met de gegevens erin).
 
@@ -39,6 +44,8 @@
 * Een vindbare groep krijgt geen vraag en geeft niets. Het issue noemt alleen team en automatisch; dit is strenger.
 * Eén ja geldt per groep, niet voor al je groepen, en is niet wederkerig: wie nee zegt, ziet wel wie ja zei.
 * Dit ja is **geen** uitdrukkelijke toestemming voor gezondheids- of verslavingsdoelen (open vraag 12).
+* De teksten bij koppelen in een bestaande groep zeggen nog "niet een gemiste week". Dat klopt tot QS8-927/929 de
+  oppervlakken openen; die issues passen ze aan voor wie ja zei.
 * "Rang" is nog niet gedefinieerd (open vraag 7); de tekst belooft niets concreters.
 
 ## Risico's

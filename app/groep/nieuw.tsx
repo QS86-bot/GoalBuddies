@@ -140,7 +140,7 @@ export default function NieuweGroep() {
           waarde={zichtbaarheid}
           onKies={setZichtbaarheid}
         />
-        <Caption>{zichtbaarheidUitleg()[zichtbaarheid]}</Caption>
+        <Caption>{zichtbaarheidUitleg(true)[zichtbaarheid]}</Caption>
         <Caption>{t('groepnieuw.klassement_standaard')}</Caption>
 
         {/*
@@ -154,7 +154,7 @@ export default function NieuweGroep() {
         */}
         {heeftDoel ? (
           <Caption>
-            {zichtbaarheid === 'open' ? t('koppel.uitleg_open') : t('koppel.uitleg_beschermd')}
+            {zichtbaarheid === 'open' ? t('koppel.uitleg_open') : t('koppel.uitleg_beschermd_ruim')}
           </Caption>
         ) : null}
       </Card>

@@ -156,9 +156,10 @@ export function zichtbaarheidLabels(): Readonly<Record<Zichtbaarheid, string>> {
 }
 
 /** De uitleg onder de keuze. Twee zinnen die zeggen wat er ánders wordt. */
-export function zichtbaarheidUitleg(): Readonly<Record<Zichtbaarheid, string>> {
+export function zichtbaarheidUitleg(ruimStandaard = false): Readonly<Record<Zichtbaarheid, string>> {
+  // ⚠️ QS8-925: in een groep met de ruimere standaard is "een gemiste week ziet niemand" te veel beloofd.
   return {
-    beschermd: t('zichtbaarheid.beschermd_uitleg'),
+    beschermd: ruimStandaard ? t('zichtbaarheid.beschermd_uitleg_ruim') : t('zichtbaarheid.beschermd_uitleg'),
     open: t('zichtbaarheid.open_uitleg'),
   };
 }

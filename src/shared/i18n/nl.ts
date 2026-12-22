@@ -4070,6 +4070,8 @@ export const nl = {
   'toestemming.opslaan_mislukt': 'Je antwoord is niet opgeslagen. Probeer het opnieuw.',
   'toestemming.te_vaak': 'Je hebt dit vandaag te vaak omgezet. Morgen kan het weer.',
   'toestemming.niet_hier': 'In deze groep kan dat niet.',
+  'zichtbaarheid.beschermd_uitleg_ruim': 'Beschermd: de app stuurt de groep geen bericht over een gemiste week en toont geen lijst van gemiste weken. De groep ziet de titel en voortgang van wat je koppelt, en wel of je deze week al iets gedaan hebt en of je reeks terugvalt. Heeft de groep een klassement, dan ziet iedereen de punten die je in deze groep verdiende, nooit je persoonlijke totaal.',
+  'koppel.uitleg_beschermd_ruim': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Koppelen deelt de titel, vloer en plafond, je mijlpaalvoortgang, je weken die lopen of goedgekeurd zijn en je reeks, ook als die terugvalt. Niet je notities en niet je persoonlijke puntentotaal. Je kunt het altijd weer ongedaan maken.',
 } as const;
 
 export type Sleutel = keyof typeof nl;
