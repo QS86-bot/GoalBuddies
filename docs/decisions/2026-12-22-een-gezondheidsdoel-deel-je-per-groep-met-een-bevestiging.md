@@ -29,7 +29,7 @@ migratie 0368 dwingt af wat het betekent. Alle keuzes hieronder zijn van Quinten
 - **De client stuurt mee wat hij liet zien.** Is de groep intussen omgezet, dan weigert de database en leest het scherm opnieuw.
 - **Weigeringen gaan niet naar Sentry**: een doel-id met deze reden is zelf een gezondheidsgegeven.
 
-📏 Geijkt op 22-12-2026: 23 grendels met de hand gebroken, elke keer rood op de test die bij die grendel hoort
+📏 Geijkt op 22-12-2026: 24 mutaties, 23 grendels met de hand gebroken, elke keer rood op de test die bij die grendel hoort
 (`tests/rls/doel-deelbevestiging.test.ts`).
 
 ## Na de security-review: V8 en V9 (Quinten, 22-12-2026)

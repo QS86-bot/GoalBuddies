@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { adminDb, createTestUser, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import { adminDb, anonDb, createTestUser, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 import { laatOrganisatieAanmaken } from './organisatie-toelating';
 import { ANTWOORD_NEE, PSQL_OMGEVING, psql, psqlBasisArgumenten } from './psql-stack';
 
@@ -327,6 +327,30 @@ describe.skipIf(!rlsTestsConfigured)('een gevoelig doel delen (0368)', () => {
       // ⚠️ Gelijk, en niet alleen "zonder titel": elk verschil zegt een buitenstaander dat dit doel gevoelig is.
       expect(await ziet(collega)).toBe(bijNee);
       expect(await ziet(baas)).toContain('Kaartdoel');
+    });
+
+    it('geeft een buitenstaander en anon bij een gewone groep bij elk antwoord dezelfde kaart', async () => {
+      const r = await rpc(baas, 'create_group', { group_name: 'Gewone kaart' });
+      const groep = r['group'] as { id: string; invite_code: string };
+      registreerGroep(groep.id);
+      groepen.push(groep.id);
+      expect((await rpc(anna, 'join_group_with_code', { code: groep.invite_code })).ok).toBe(true);
+      const doel = await maakDoel(anna, 'nee');
+      await anna.db.from('goals').update({ title: 'Buitendoel' }).eq('id', doel);
+      expect(await knop(anna, doel, groep.id)).toBeNull();
+
+      const kaarten = async () => {
+        const { data, error } = await anonDb().rpc('invite_preview', { code: groep.invite_code });
+        expect(error).toBeNull();
+        return { anon: data, buiten: await rpc(vreemd, 'invite_preview', { code: groep.invite_code }) };
+      };
+      const bijNee = await kaarten();
+      expect(bijNee.buiten).toMatchObject({ detailed: true, member_count: 2 });
+      expect(JSON.stringify(bijNee)).not.toContain('Buitendoel');
+      expect(JSON.stringify(await rpc(anna, 'invite_preview', { code: groep.invite_code }))).toContain('Buitendoel');
+      await antwoord(anna, doel, 'ja');
+      expect(await gekoppeld(doel)).toEqual([groep.id]);
+      expect(await kaarten()).toEqual(bijNee);
     });
   });
 
