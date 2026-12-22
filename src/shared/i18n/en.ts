@@ -1512,6 +1512,11 @@ export const en: Record<Sleutel, string> = {
 
   'mijlpaal.toevoegen_mislukt': 'The milestone could not be added.',
   'mijlpaal.wijzigen_mislukt': 'The change could not be saved.',
+  'mijlpaal.terug_verlopen': 'You can no longer undo this. That is possible up to 24 hours after ticking it off.',
+  'mijlpaal.terug_doel_afgerond': 'Your goal is complete, so this milestone stays done.',
+  'mijlpaal.terug_kan': 'Tapped by mistake? You can undo this up to 24 hours after ticking it off.',
+  'mijlpaal.terug_kan_groep':
+    'Tapped by mistake? You can undo this up to 24 hours after ticking it off. The message in your group stays.',
   'mijlpaal.status_mislukt': 'The status could not be changed.',
   'mijlpaal.verwijderen_mislukt': 'Deleting did not work.',
   'mijlpaal.volgorde_mislukt': 'The order could not be saved.',

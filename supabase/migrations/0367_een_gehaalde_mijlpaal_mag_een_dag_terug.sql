@@ -1,6 +1,7 @@
 -- 0367_een_gehaalde_mijlpaal_mag_een_dag_terug.sql — een gehaalde mijlpaal gaat
 -- binnen 24 uur terug naar open, daarna niet meer, en nooit naar `dropped`
--- (QS8-919, besluit Quinten 22-12-2026, optie a).
+-- (QS8-919, besluit Quinten 22-12-2026, optie a). Is het doel al afgerond, dan
+-- helemaal niet meer (V4).
 --
 -- ROLLBACK-PAD:
 --   drop trigger if exists mijlpaal_terugzetvenster on public.milestones;
@@ -46,6 +47,14 @@ begin
     raise exception 'Een gehaalde mijlpaal kan tot 24 uur na het afvinken terug naar open'
       using errcode = 'check_violation',
             hint = 'Het venster is er om een mis-tik te herstellen (QS8-919).';
+  end if;
+
+  -- ⚠️ Een afgerond doel gaat niet meer open (`rond_doel_af()`, 0057), en zijn
+  --    straf is dan al vervallen. Een open mijlpaal eronder zou dat tegenspreken.
+  if exists (select 1 from goals g where g.id = old.goal_id and g.status = 'completed') then
+    raise exception 'Een mijlpaal van een afgerond doel blijft gehaald'
+      using errcode = 'check_violation',
+            hint = 'Afronden is niet terug te draaien (QS8-919, V4).';
   end if;
 
   return new;

@@ -1997,6 +1997,11 @@ export const nl = {
 
   'mijlpaal.toevoegen_mislukt': 'De mijlpaal kon niet worden toegevoegd.',
   'mijlpaal.wijzigen_mislukt': 'De wijziging kon niet worden opgeslagen.',
+  'mijlpaal.terug_verlopen': 'Terugzetten kan niet meer. Dat kan tot 24 uur na het afvinken.',
+  'mijlpaal.terug_doel_afgerond': 'Je doel is afgerond, dus deze mijlpaal blijft gehaald.',
+  'mijlpaal.terug_kan': 'Verkeerd getikt? Terugzetten kan tot 24 uur na het afvinken.',
+  'mijlpaal.terug_kan_groep':
+    'Verkeerd getikt? Terugzetten kan tot 24 uur na het afvinken. Het bericht in je groep blijft staan.',
   'mijlpaal.status_mislukt': 'De status kon niet worden aangepast.',
   'mijlpaal.verwijderen_mislukt': 'Verwijderen lukte niet.',
   'mijlpaal.volgorde_mislukt': 'De volgorde kon niet worden opgeslagen.',

@@ -117,6 +117,12 @@ export type Mijlpaal = Pick<
 >;
 
 /**
+ * Een mijlpaal zoals het doelscherm hem toont, met het moment van afvinken —
+ * QS8-919. Een eigen type, omdat alleen dat scherm het venster hoeft te kennen.
+ */
+export type MijlpaalOpDoel = Mijlpaal & Pick<Tables<'milestones'>, 'completed_at'>;
+
+/**
  * De mijlpalen van een doel, op volgorde — QS8-43, QS8-112.
  *
  * ⚠️ `dropped` valt af. Een laten vallen mijlpaal is geen keuze meer om een
@@ -127,10 +133,10 @@ export type Mijlpaal = Pick<
  *    de volgorde die de gebruiker (of de Doelcoach) heeft gekozen; `target_date`
  *    mag leeg zijn en is dus geen betrouwbare sorteersleutel.
  */
-export async function fetchMijlpalen(goalId: string): Promise<readonly Mijlpaal[]> {
+export async function fetchMijlpalen(goalId: string): Promise<readonly MijlpaalOpDoel[]> {
   const { data, error } = await supabase()
     .from('milestones')
-    .select('id, title, status, order_index, target_date, description')
+    .select('id, title, status, order_index, target_date, description, completed_at')
     .eq('goal_id', goalId)
     .neq('status', 'dropped')
     .order('order_index', { ascending: true })

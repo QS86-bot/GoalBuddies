@@ -119,6 +119,30 @@ describe.skipIf(!rlsTestsConfigured || !beschikbaar)('een gehaalde mijlpaal teru
     await verwachtWeigering(await gehaald('null'), 'todo');
   }, TEST_TIMEOUT);
 
+  it('onder een afgerond doel kan het niet, ook niet meteen (V4)', async () => {
+    const eigen = await alice.db
+      .from('goals')
+      .insert({
+        owner_id: alice.id,
+        title: 'Afgerond doel',
+        target_date: new Date(Date.now() + 60 * 864e5).toISOString().slice(0, 10),
+      })
+      .select('id')
+      .single();
+    if (eigen.error) throw new Error(`doel: ${eigen.error.message}`);
+    const m = await alice.db
+      .from('milestones')
+      .insert({ goal_id: eigen.data.id, title: 'Laatste stap', order_index: 1 })
+      .select('id')
+      .single();
+    if (m.error) throw new Error(`mijlpaal: ${m.error.message}`);
+    expect((await zet(m.data.id, 'done')).error).toBeNull();
+    // De echte weg, want die laat ook de straf vervallen.
+    const af = await alice.db.rpc('rond_doel_af', { p_goal_id: eigen.data.id });
+    expect(af.data).toMatchObject({ ok: true });
+    expect(await verwachtWeigering(m.data.id, 'todo')).toContain('afgerond doel');
+  }, TEST_TIMEOUT);
+
   it('geldt ook voor service_role', async () => {
     const id = await gehaald("now() - interval '2 days'");
     await verwachtWeigering(id, 'todo', adminDb() as unknown as TestUser['db']);
