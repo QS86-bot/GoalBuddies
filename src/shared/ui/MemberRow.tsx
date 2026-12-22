@@ -4,7 +4,8 @@ import { t } from '../i18n';
 import { initiaalVan } from '../tekst';
 import { radius, space, useTheme } from '../theme';
 
-import { besteReeksLabel, ledenrijLabel } from './metrics';
+import type { DezeWeek } from '../standen';
+import { besteReeksLabel, dezeWeekLabel, ledenrijLabel } from './metrics';
 import { StreakCounter } from './StreakCounter';
 import { Body, Caption } from './Text';
 
@@ -28,9 +29,13 @@ import { Body, Caption } from './Text';
  *    dat is niet alleen een toegankelijkheidsgat: domeinregel 7 laat de groep
  *    juist wél zien wat er áf is.
  *
- *    De afwezigheid blijft stil. Er is geen label voor "nog niet", en er mag er
- *    ook nooit een bij komen — dat zou van dit overzicht de presentielijst maken
- *    die De Ketting met opzet niet is.
+ *    De afwezigheid van een **weekafsluiting** blijft stil: daar is geen label
+ *    voor "nog niet", en dat blijft zo.
+ *
+ * ⚠️ **Eén benoemde uitzondering sinds QS8-927: `dezeWeek`** (besluit van Quinten,
+ *    21-12-2026, QS8-923). Van een lid dat daar ja op zei, mag de groep zien of
+ *    het deze groepsweek al iets gedaan heeft of nog niet. Gaf het lid geen ja,
+ *    dan is de waarde `null` en is de rij gelijk aan die van vóór QS8-927.
  */
 
 interface Props {
@@ -61,6 +66,13 @@ interface Props {
    *    betekent "niet voor jou", en dat is niet hetzelfde als nul.
    */
   readonly bestStreak?: number | null;
+  /**
+   * Deed dit lid deze groepsweek al iets?
+   *
+   * ⚠️ `null` is "deelt dit niet, of geen antwoord" en nooit "nog niet". Wie hier
+   *    een `?? 'nog_niet'` van maakt, toont een weigering als een lege week.
+   */
+  readonly dezeWeek?: DezeWeek | null;
 }
 
 export function MemberRow({
@@ -69,15 +81,24 @@ export function MemberRow({
   closedThisPeriod,
   onBreather = false,
   bestStreak = null,
+  dezeWeek = null,
 }: Props) {
   const theme = useTheme();
+  const weekregel = onBreather ? null : dezeWeekLabel(dezeWeek);
 
   return (
     <View
       style={styles.rij}
       accessible
       accessibilityRole="text"
-      accessibilityLabel={ledenrijLabel({ name, streak, closedThisPeriod, onBreather, bestStreak })}
+      accessibilityLabel={ledenrijLabel({
+        name,
+        streak,
+        closedThisPeriod,
+        onBreather,
+        bestStreak,
+        dezeWeek,
+      })}
     >
       <View style={[styles.avatar, { backgroundColor: theme.colors.panelDark }]}>
         <Caption muted={false}>{initiaalVan(name)}</Caption>
@@ -94,6 +115,8 @@ export function MemberRow({
         {bestStreak !== null && bestStreak > streak ? (
           <Caption>{besteReeksLabel(bestStreak)}</Caption>
         ) : null}
+        {/* Tekst en geen kleur: beide standen zien er even neutraal uit. */}
+        {weekregel === null ? null : <Caption>{weekregel}</Caption>}
       </View>
 
       {onBreather ? (

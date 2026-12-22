@@ -143,6 +143,16 @@ export {
   zoekBuddies,
 } from './wachtrij';
 
+export { fetchDezeWeek, type DezeWeekPerLid } from './deze-week';
+export {
+  fetchGroepstoestemmingen,
+  legStandaardVast,
+  zetGroepstoestemming,
+  TOESTEMMING_TEKSTVERSIE,
+  type Toestemmingsantwoord,
+  type Groepstoestemming,
+  type Herkomst,
+} from './toestemming';
 export {
   blokkeer,
   deblokkeer,

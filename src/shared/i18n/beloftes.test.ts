@@ -99,14 +99,6 @@ const ONZICHTBAARHEID = [
  *    dan moet het scherm dat ook echt afdwingen.
  */
 const TOEGESTAAN: Readonly<Record<string, string>> = {
-  'zichtbaarheid.beschermd_uitleg':
-    'QS8-798, variant B (besluit Quinten 23-11-2026). De zin belooft alleen wat de database in een ' +
-    'beschermde groep dichthoudt: gemiste, doorgeschoven, geannuleerde en vrijgestelde weken ' +
-    '(`weekly_goals_select`, rij 3 in 002; getoetst in `tests/rls/epic13.test.ts`) en je persoonlijke ' +
-    'totaal (`points_ledger` eigenaar-only, A42). Wat wél zichtbaar is staat erbij: lopende en ' +
-    'goedgekeurde weken, en met een klassement (A57, `groep_klassement()`) de in die groep verdiende ' +
-    'punten. De zin is bewust niet gesplitst: hij geldt alleen voor de beschermde keuze en de open ' +
-    'tegenhanger is `zichtbaarheid.open_uitleg`.',
   'belofte.bevestig_wie':
     'QS8-761. De zin gaat over de eigen weekbelofte en is onvoorwaardelijk waar, ook in een open ' +
     'groep: `commitments_select` geeft de begunstigde pas leesrecht vanaf `due` en kijkt niet naar ' +
@@ -160,25 +152,18 @@ const TOEGESTAAN: Readonly<Record<string, string>> = {
     'de zin leunt op `weekly_goals_select` (status <> all(missed, carried, cancelled, excused), ' +
     '0321) en op het persoonlijke totaal (`points_ledger` eigenaar-only, A42); het klassement ' +
     '(A57) staat er als wél zichtbaar bij.',
+  'koppel.uitleg_beschermd_ruim':
+    'QS8-925. Alleen in een beschermde groep met de ruimere standaard, op het nieuw-groepscherm. "Niemand ziet" gaat ' +
+    'over níét koppelen; wat koppelen deelt, staat er daarna bij, en "niet een gemiste week" staat er bewust niet in.',
   'koppel.uitleg_open':
     'De belofte gaat hier over níét koppelen, en die geldt in beide standen. De zin zegt ' +
     'daarna expliciet dat koppelen je weken wél deelt.',
-  'deling.uitleg_beschermd':
-    'Staat op het doelscherm bij één specifieke groep en wordt alleen gekozen als die groep ' +
-    'beschermd is; app/doel/[id].tsx kiest per groep, niet één keer boven de lijst. Een doel ' +
-    'kan in een open én een beschermde groep tegelijk staan. QS8-798: zelfde grendels als ' +
-    '`koppel.uitleg_beschermd` (`weekly_goals_select` 0321, A42, klassement A57).',
   'uitnodiging.uitleg_missen_beschermd':
     'Wordt alleen getoond als de uitnodiging een beschermde groep betreft; ' +
     'app/uitnodiging/[code].tsx kiest op invite_preview().zichtbaarheid. QS8-816: de zin ' +
     'zei "niemand in de groep ziet het", twee regels onder "een reeks die op nul staat, ' +
     'ziet de groep wel" (QS8-798). Nu belooft hij alleen de week zelf ' +
     '(`weekly_goals_select`, 0321) en noemt hij de reeks (A15, `group_visible_streaks`).',
-  'onboarding.stap4.b':
-    'Hier is nog geen groep. De zin noemt de voorwaarde zelf ("in een beschermde groep — ' +
-    'de standaard") in plaats van een belofte te doen die later gebroken wordt. QS8-816: ' +
-    'zelfde reparatie als `uitnodiging.uitleg_missen_beschermd`, want de reeks is ook in ' +
-    'een beschermde groep zichtbaar (A15).',
   'lijst.prive_uitleg':
     '⚠️ **Herschreven op 09-09-2026 toen QS8-381 delen bouwde, en deze test was ' +
     'wat dat afdwong.** De zin luidde *"niemand in je groep ziet je taken. Delen ' +
@@ -335,6 +320,9 @@ describe('wat Beschermd belooft en wat het niet belooft (QS8-798, A57)', () => {
   const GEEN_ZICHTBAARHEIDSTEKST = new Set(['uitnodiging.uitleg_missen_beschermd']);
   const BESCHERMD = [
     'zichtbaarheid.beschermd_uitleg',
+    // QS8-925: de varianten voor een groep met de ruimere standaard vallen onder dezelfde eisen.
+    'zichtbaarheid.beschermd_uitleg_ruim',
+    'koppel.uitleg_beschermd_ruim',
     ...Object.keys(nl).filter((k) => k.endsWith('uitleg_beschermd') && !GEEN_ZICHTBAARHEIDSTEKST.has(k)),
   ] as (keyof typeof nl & keyof typeof en)[];
 
@@ -349,6 +337,17 @@ describe('wat Beschermd belooft en wat het niet belooft (QS8-798, A57)', () => {
           /niet je weken|niet je punten|not your weeks|not your points|je punten blijven van jou|your points stay yours/i,
         );
       }
+    }
+  });
+
+  it('zegt in elke beschermde tekst dat de groep kan zien of je deze week al iets deed (QS8-927)', () => {
+    // Sinds 0368 is op de laatste dag van de groepsweek "nog niet" af te lezen van wie ja zei. Een tekst die zwijgt of
+    // "niemand ziet een gemiste week" belooft, is voor dat lid onwaar.
+    for (const sleutel of BESCHERMD) {
+      expect(nl[sleutel], `nl:${sleutel}`).toMatch(/deze week al iets (gedaan|hebt afgevinkt|is afgevinkt)/i);
+      expect(nl[sleutel], `nl:${sleutel}`).not.toMatch(/week ziet niemand|niet een gemiste/i);
+      expect(en[sleutel], `en:${sleutel}`).toMatch(/(done|ticked off or submitted) something this week/i);
+      expect(en[sleutel], `en:${sleutel}`).not.toMatch(/nobody sees a missed|not a missed/i);
     }
   });
 
@@ -435,7 +434,9 @@ describe('een gemiste week in een beschermde groep: de week niet, de reeks wel (
   // de anderen het wél zien en blijft erbuiten.
   const missenZinnen = (catalogus: Record<string, string>, begin: RegExp) =>
     Object.entries(catalogus).filter(
-      ([sleutel, zin]) => begin.test(zin) && !sleutel.endsWith('_open') && /punt|point/i.test(zin),
+      // `_ruim` blijft er net als `_open` buiten: daar ziet de groep het wél (QS8-925), en dat staat hieronder apart.
+      ([sleutel, zin]) =>
+        begin.test(zin) && !sleutel.endsWith('_open') && !sleutel.endsWith('_ruim') && /punt|point/i.test(zin),
     );
   const NL = missenZinnen(nl, /^Een week missen/);
   const EN = missenZinnen(en, /^Missing a week/);
@@ -450,17 +451,34 @@ describe('een gemiste week in een beschermde groep: de week niet, de reeks wel (
     }
   });
 
+  it('zegt in de onboarding dat de groep kan zien of je deze week al iets deed (QS8-927)', () => {
+    // Een nieuwe groep begint sinds 0367 met de ruimere standaard; "de groep ziet de week niet" is daar onwaar.
+    expect(nl['onboarding.stap4.b']).toMatch(/ziet wel .*deze week al iets hebt afgevinkt/i);
+    expect(nl['onboarding.stap4.b']).not.toMatch(/de week niet/i);
+    expect(en['onboarding.stap4.b']).toMatch(/does see .*ticked off or submitted something this week/i);
+    expect(en['onboarding.stap4.b']).not.toMatch(/not see the week/i);
+  });
+
+  it('zegt in een groep met de ruimere standaard juist dat de groep het ziet (QS8-925)', () => {
+    expect(nl['toestemming.standaard_missen_ruim']).toMatch(/gaan wel zien/i);
+    expect(nl['toestemming.standaard_missen_ruim']).not.toMatch(/ziet de week niet|niemand/i);
+    expect(en['toestemming.standaard_missen_ruim']).toMatch(/will see whether/i);
+    expect(en['toestemming.standaard_missen_ruim']).not.toMatch(/does not see|nobody|no one/i);
+  });
+
   it('belooft nergens dat niemand een gemiste week opmerkt', () => {
     for (const [sleutel, zin] of NL) expect(zin, `nl:${sleutel}`).not.toMatch(/niemand/i);
     for (const [sleutel, zin] of EN) expect(zin, `en:${sleutel}`).not.toMatch(/nobody|no one/i);
   });
 
   it('zegt dat de groep de week niet ziet, maar wel dat je reeks opnieuw begint', () => {
-    for (const [sleutel, zin] of NL) {
+    // Niet de onboarding: die gaat over elke groep en zegt sinds QS8-927 wat de groep wél kan zien (hierboven).
+    const zonderOnboarding = ([sleutel]: [string, string]) => sleutel !== 'onboarding.stap4.b';
+    for (const [sleutel, zin] of NL.filter(zonderOnboarding)) {
       expect(zin, `nl:${sleutel}`).toMatch(/(de groep ziet|ziet de groep) de week niet/i);
       expect(zin, `nl:${sleutel}`).toMatch(/je reeks opnieuw begint/i);
     }
-    for (const [sleutel, zin] of EN) {
+    for (const [sleutel, zin] of EN.filter(zonderOnboarding)) {
       expect(zin, `en:${sleutel}`).toMatch(/does not see the (missed )?week/i);
       expect(zin, `en:${sleutel}`).toMatch(/your streak starts (over|again)/i);
     }
@@ -468,10 +486,10 @@ describe('een gemiste week in een beschermde groep: de week niet, de reeks wel (
 
   it('staat met de door Quinten gekozen zin in de uitnodiging (23-11-2026)', () => {
     expect(nl['uitnodiging.uitleg_missen_beschermd']).toBe(
-      'Een week missen kost een punt en verder niets. De groep ziet de week niet, alleen dat je reeks opnieuw begint.',
+      'Een week missen kost een punt en verder niets. De groep ziet de week niet, alleen dat je reeks opnieuw begint, tenzij je later zelf kiest om meer met je groep te delen.',
     );
     expect(en['uitnodiging.uitleg_missen_beschermd']).toBe(
-      'Missing a week costs one point and nothing else. The group does not see the missed week, only that your streak starts again.',
+      'Missing a week costs one point and nothing else. The group does not see the missed week, only that your streak starts again, unless you later choose to share more with your group.',
     );
   });
 });
