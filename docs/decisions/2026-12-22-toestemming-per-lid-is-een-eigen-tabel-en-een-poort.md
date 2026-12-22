@@ -44,7 +44,8 @@ Doorgegeven door Orchestrator B; alles volgt het advies.
 * **h2 (a):** Habit Huddle-niveau geldt alleen als de uitleg echt getoond is. Het juridische risico hieronder blijft staan.
 * **h13 (a):** wie ooit vindbaar of automatisch was, krijgt nooit de vraag.
 * **h14 (a):** archiveren laat het ja vervallen.
-* **h15 (a):** de afdrukken zijn akkoord. Daarna is alleen de zin over afleiden toegevoegd.
+* **h15 (a):** de afdrukken zijn akkoord. Daarna is alleen de zin over afleiden toegevoegd; Quinten is later op 22-12
+  akkoord met die zin en met de nieuwe afdrukken.
 * **QS8-927 h3 (a):** tekstversie 1 zegt letterlijk dat de week vanaf het ja telt en niet daarvoor.
 
 De tekst zegt ook eerlijk dat anderen na een tijd kunnen vermoeden wie niets deelt (review van QS8-927).
