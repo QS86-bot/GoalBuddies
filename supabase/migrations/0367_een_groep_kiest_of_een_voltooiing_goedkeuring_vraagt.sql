@@ -1052,7 +1052,9 @@ $function$;
 -- ⚠️ M1 (herreview): geen race met de schakelaar of een koppeling. De trigger neemt eerst het doel (`for no key update`:
 --    koppelen en een straf aangaan serialiseren) en dan de gekoppelde groepen `for share` (dat botst met de `for update`
 --    van `zet_groepsgoedkeuring()`). Volgorde doel, dan groep; de schakelaar neemt alleen de groep, dus geen kring.
--- L1: een gearchiveerde groep blokkeert geen straf.
+-- N2 (slotreview): een gearchiveerde groep telt MEE. `heropen_groep()` zet hem terug naar actief zonder iets te toetsen, dus een
+--    straf die tijdens het archief wordt aangegaan, gaf na het heropenen precies de verboden toestand. (L1 van de herreview, die
+--    archief juist uitzonderde, is hiermee teruggedraaid.)
 create or replace function public.bewaak_straf_zonder_goedkeuring()
 returns trigger
 language plpgsql
@@ -1074,7 +1076,7 @@ begin
        select 1
          from goal_group_links l
          join groups g on g.id = l.group_id
-        where l.goal_id = new.goal_id and not g.goedkeuring_verplicht and g.status <> 'archived'
+        where l.goal_id = new.goal_id and not g.goedkeuring_verplicht
      ) then
     raise exception 'Een straf of belofte kan niet op een doel dat aan een groep zonder goedkeuring hangt'
       using errcode = 'check_violation';
@@ -1090,7 +1092,9 @@ create trigger commitments_straf_zonder_goedkeuring
   before insert on public.commitments
   for each row execute function public.bewaak_straf_zonder_goedkeuring();
 
--- M1/L1: zelfde locks en volgorde als hierboven (doel, dan de groep `for share`), en een gearchiveerde groep telt niet.
+-- M1/N2: zelfde locks en volgorde als hierboven (doel, dan de groep `for share`), en een gearchiveerde groep telt mee.
+-- N1 (slotreview): dezelfde straftoets als `zet_groepsgoedkeuring()` (`straf_loopt`): ook een doelstraf op `due` telt, want een
+--    goedgekeurd uitstelverzoek zet haar terug naar `set`.
 create or replace function public.bewaak_koppeling_straf_zonder_goedkeuring()
 returns trigger
 language plpgsql
@@ -1103,11 +1107,12 @@ begin
 
   if exists (
        select 1 from groups g
-        where g.id = new.group_id and not g.goedkeuring_verplicht and g.status <> 'archived'
+        where g.id = new.group_id and not g.goedkeuring_verplicht
      )
      and exists (
        select 1 from commitments c
-        where c.goal_id = new.goal_id and c.type = 'penalty' and c.status = 'set'
+        where c.goal_id = new.goal_id and c.type = 'penalty'
+          and (c.status = 'set' or (c.status = 'due' and c.periode_start is null))
      ) then
     raise exception 'Een doel met een straf of belofte kan niet aan een groep zonder goedkeuring gekoppeld worden'
       using errcode = 'check_violation';

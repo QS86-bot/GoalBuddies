@@ -46,14 +46,24 @@ K1, H3 en H5 zijn besloten door Quinten op 22-12-2026 (reactie op QS8-926); H1 e
   ⚠️ **`straf_loopt` is een benoemde verruiming van domeinregel 11 (H5, besloten door Quinten 22-12-2026, keuze a, zonder
   later (c)).** Wat hij vrijgeeft: een beheerder kan door op uitzetten te drukken stil peilen dát er in de groep een straf of
   belofte loopt, want een weigering laat geen spoor na (geen `group_events`, geen bericht). In een groep van twee weet hij dan
-  van wie. Wat hij nooit ziet: wat de straf is, welk doel het is, de stand of de begunstigde; de reden noemt geen persoon en
-  geen doel. Er komt geen weergave van de geweigerde poging voor het lid of de groep: dat kanaal is met opzet niet gebouwd.
+  van wie. ⚠️ **En hij kan er meer uit afleiden dan dát:** een groepslid ziet de streefdatum van een ander. Peilt een
+  beheerder na een verstreken streefdatum en krijgt hij nog `straf_loopt`, dan weet hij in de praktijk dat het lid zijn
+  deadline miste en dat de straf verschuldigd is (`due`); in een groep van twee ook van wie. Telde `straf_loopt` alleen `set`,
+  dan gaf de omslag rond de deadline hetzelfde prijs, dus dit hoort bij het mechanisme en is er niet uit te halen zonder de
+  weigering zelf te verliezen. Wat hij niet ziet: de tekst van de straf, de begunstigde en welk doel het is; de reden noemt
+  geen persoon en geen doel. **Dit ligt ter herbevestiging bij Quinten**, met deze uitgeschreven vorm erbij. Er komt geen weergave van de geweigerde poging voor het lid of de groep: dat kanaal is met opzet niet gebouwd.
   Hij is hard nodig, want zonder deze weigering kon goedkeuren uit gaan terwijl een straf op goedkeuring rekent.
 - **H4 (herreview).** De bewaaktrigger geldt alleen voor het aangaan; `beslis_deadline_verzoek()` zet een doelstraf van `due`
   terug naar `set` en mag niet omvallen. `straf_loopt` telt daarom ook een doelstraf op `due` (`periode_start is null`).
-- **M1, L1, L2 (herreview).** De bewaaktriggers nemen eerst het doel (`for no key update`) en dan de groepen `for share` (botst
-  met de `for update` van de schakelaar, volgorde doel dan groep, geen kring); gearchiveerde groepen blokkeren niets;
+- **M1, L2 (herreview).** De bewaaktriggers nemen eerst het doel (`for no key update`) en dan de groepen `for share` (botst
+  met de `for update` van de schakelaar, volgorde doel dan groep, geen kring);
   `goedkeuring_ontkoppelingen` heeft hoogstens een rij per doel, groep en dag (`eigenaarsdatum()`).
+- **N1 en N2 (slotreview).** De koppeltrigger gebruikt dezelfde straftoets als `straf_loopt` (`set`, of een doelstraf op
+  `due`): anders kon een doel met een `due`-doelstraf aan een groep zonder goedkeuring gekoppeld worden, en zette een uitstel
+  haar terug naar `set`. En een gearchiveerde groep telt **mee**: `heropen_groep()` zet hem zonder toets terug naar actief,
+  dus L1 van de herreview (archief uitzonderen) is teruggedraaid. `heropen_groep()` zelf opent geen weg: hij zet alleen
+  `status`, en de toestand kan nu nergens ontstaan. Per weg een test (aangaan, koppelen, archiveren plus heropenen, uitzetten) en
+  een invariant.
 - **L1 (open, met reden).** `weekly_goals.goedkeuring_vereist` en `completions.zelf_bevestigd` zijn leesbaar voor wie de rij
   mag lezen. Een kolom-`revoke` doet niets naast de tabelbrede SELECT-grant (gemeten: `relacl` van beide tabellen is
   `authenticated=r`); weghalen vraagt een tabelbrede revoke met een kolomlijst en breekt elke `select *` en elk

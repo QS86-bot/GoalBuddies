@@ -784,8 +784,14 @@ Voordat er één feature gebouwd wordt:
     Dat geeft één ding vrij, en dat zeggen we eerlijk: **een beheerder kan door
     op uitzetten te drukken stil peilen dát er in zijn groep een straf of belofte
     loopt.** Een weigering laat geen spoor na. **In een groep van twee weet hij dan
-    ook van wie.** Wat en op welk doel ziet hij nooit, en het lid ziet de
-    geweigerde poging niet; Quinten koos dat zo. Een variant zonder dit lek is
+    ook van wie.** ⚠️ **En hij kan er meer uit afleiden dan "er loopt iets".** De
+    streefdatum is zichtbaar voor de groep. Krijgt hij na een verstreken
+    streefdatum nog steeds `straf_loopt`, dan weet hij in de praktijk dat een
+    deadline gemist is en dat de straf verschuldigd is. Dat ligt aan het
+    mechanisme: telde de reden alleen `set`, dan verried de omslag rond de
+    deadline hetzelfde. 📏 Gemeten in de slotreview van QS8-926; dit deel ligt
+    ter herbevestiging bij Quinten. De tekst van de straf ziet hij nooit, en
+    het lid ziet de geweigerde poging niet; Quinten koos dat zo. Een variant zonder dit lek is
     overwogen en afgewezen (QS8-951, geannuleerd). **Verruim ook deze grens niet
     als bijvangst**: een reden die een persoon of doel noemt, of een kanaal waarin
     de weigering zichtbaar wordt, is een nieuw besluit. Uitleg in

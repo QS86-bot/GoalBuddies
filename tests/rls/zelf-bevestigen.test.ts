@@ -156,6 +156,15 @@ function belofteViaTweedeSlot(doelId: string, groupId: string, start: IsoDate, t
     commit;`;
 }
 
+/** Het aantal straffen op `set` (of een doelstraf op `due`) op een doel aan een groep waar goedkeuren uit staat. */
+function verbodenTelling(): string {
+  return psql(`select count(*) from commitments c
+                 join goal_group_links l on l.goal_id = c.goal_id
+                 join groups g on g.id = l.group_id
+                where c.type = 'penalty' and not g.goedkeuring_verplicht
+                  and (c.status = 'set' or (c.status = 'due' and c.periode_start is null))`);
+}
+
 function ruimOp(): void {
   psql(`update commitments c set status = 'cancelled' from goals g
          where g.id = c.goal_id and g.owner_id = '${w.anna.id}' and c.status = 'set'`);
@@ -586,21 +595,44 @@ describe.skipIf(!rlsTestsConfigured || !stackErIs)('een groep kiest of een volto
     ruimOp();
   }, TEST_TIMEOUT);
 
-  it('L1. een gearchiveerde groep zonder goedkeuring blokkeert het aangaan van een straf niet', async () => {
+  it('N2. een gearchiveerde groep zonder goedkeuring telt mee: een straf aangaan wordt geweigerd, ook na heropenen geen verboden toestand', async () => {
     ruimOp();
-    const d = await doel('Archief', [w.uit]);
-    // Een gearchiveerde groep gaat niet terug (`archief_blijft_archief()`): de toestand bestaat daarom alleen binnen een transactie
-    // die achteraf wordt teruggedraaid.
-    const uit = psql(`begin;
-      update groups set status = 'archived' where id = '${w.uit}';
-      select set_config('request.jwt.claims', '{"sub":"${w.anna.id}","role":"authenticated"}', true);
-      insert into commitments (goal_id, type, body, confirmed_at, beneficiary_group_id)
-      values ('${d}', 'penalty', 'Ik trakteer de groep', now(), '${w.uit}');
-      select 'aantal=' || count(*) from commitments where goal_id = '${d}';
-      rollback;`);
-    expect(uit).toContain('aantal=1');
+    const g = await groep('Zb-N2', true);
+    const d = await doel('Archief', [g]);
+    expect((await w.anna.db.rpc('archiveer_groep', { p_group_id: g, p_bevestigd: true })).error).toBeNull();
+
+    const s = await straf(d, g);
+    expect(s.error?.code).toBe('23514');
+    expect(s.error?.message).toContain('zonder goedkeuring');
+
+    expect((await w.anna.db.rpc('heropen_groep', { p_group_id: g, p_bevestigd: true })).error).toBeNull();
+    expect(verbodenTelling(), 'N4 (archiveren en heropenen)').toBe('0');
+  }, TEST_TIMEOUT);
+
+  it('NAAD 24. N1: een doel met een doelstraf op due aan een groep zonder goedkeuring koppelen wordt geweigerd', async () => {
+    ruimOp();
+    const d = await doel('Due, dan koppelen', [w.aan]);
+    const s = await straf(d, w.aan);
+    expect(s.error).toBeNull();
+    const strafId = (s.data as { id: string }[])[0]!.id;
+    psql(`update commitments set created_at = now() - interval '3 days' where id = '${strafId}';
+          update goals set target_date = current_date - 2 where id = '${d}'`);
+    expect(Number(psql(`select maak_straffen_verschuldigd('${w.anna.id}'::uuid)`))).toBeGreaterThanOrEqual(1);
+    expect(psql(`select status from commitments where id = '${strafId}'`)).toBe('due');
+
+    const k = await w.anna.db.from('goal_group_links').insert({ goal_id: d, group_id: w.uit });
+    expect(k.error?.code).toBe('23514');
+    expect(k.error?.message).toContain('zonder goedkeuring');
+    expect(psql(`select count(*) from goal_group_links where goal_id = '${d}' and group_id = '${w.uit}'`)).toBe('0');
+    expect(verbodenTelling(), 'N4 (koppelen)').toBe('0');
     ruimOp();
   }, TEST_TIMEOUT);
+
+  it('N4. de verboden toestand ontstaat langs geen van de vier wegen', async () => {
+    // Aangaan (H3-a), uitzetten (H3-c en NAAD 23), koppelen (NAAD 24) en archiveren plus heropenen (N2) toetsen elk hun eigen
+    // weg; hier de gezamenlijke invariant over de hele reeks.
+    expect(verbodenTelling()).toBe('0');
+  });
 
   it('L2. koppelen en ontkoppelen in een lus laat het spoor niet groeien: één rij per doel, groep en dag', async () => {
     const d = await doel('Lus', [w.aan]);
