@@ -12,7 +12,7 @@ import {
   type VoorstelPlan,
 } from '@/modules/ai';
 import { useProfiel, useSession, userClock } from '@/modules/auth';
-import { categorieLabels, naEenNieuwDoel } from '@/modules/goals';
+import { categorieLabels, naarNieuwDoel, naEenNieuwDoel } from '@/modules/goals';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { addDays, localDateIn, now, toonDatum, type Weekday } from '@/shared/time';
 import {
@@ -29,6 +29,8 @@ import {
   Sectie,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
+import { AiToestemming, GevoeligheidsVraag, type Gevoeligheid } from '@/schermen/doel';
+import type { AiToestemming as Toestemming } from '@/shared/aitoestemming';
 
 /**
  * Een doel uit één zin — QS8-201, de kern van epic QS8-200.
@@ -42,6 +44,10 @@ import { useVolgTaal } from '@/shared/i18n/react';
  *    regel 16 en acceptatiecriterium 5 van QS8-38: valt de AI uit, dan staat er
  *    een knop naar het handmatige formulier en niet alleen een foutmelding — met
  *    de zin en de datum al ingevuld, zodat de gebruiker niet opnieuw begint.
+ *
+ * ⚠️ **Eerst de vraag, dan pas de AI — QS8-965, besluit h16 (a) van Quinten.** Zonder antwoord is er geen knop die de
+ *    zin verstuurt. Bij ja staat er in plaats van die knop een toestemming met een eigen knop. De Edge Function toetst
+ *    het nog een keer.
  */
 
 type Stand =
@@ -59,6 +65,7 @@ export default function PlanUitEenZin() {
 
   const [zin, setZin] = useState('');
   const [datum, setDatum] = useState('');
+  const [gevoelig, setGevoelig] = useState<Gevoeligheid>(null);
   const [stand, setStand] = useState<Stand>({ fase: 'invoer' });
   const [bevestigen, setBevestigen] = useState(false);
 
@@ -103,10 +110,10 @@ export default function PlanUitEenZin() {
     setStand({ fase: 'mislukt', melding: t('coach.te_lang') });
   }, []);
 
-  async function vraag() {
+  async function vraag(toestemming: Toestemming) {
     setStand({ fase: 'bezig' });
 
-    const aanvraag = await vraagPlan(zin.trim(), datum.trim());
+    const aanvraag = await vraagPlan(zin.trim(), datum.trim(), toestemming);
     if (!aanvraag.ok) {
       setStand({ fase: 'mislukt', melding: aanvraag.melding });
       return;
@@ -126,10 +133,12 @@ export default function PlanUitEenZin() {
    *    wachten bij zette. Twee kopieën van dezelfde URL is twee plekken waar de
    *    parameters uit de pas kunnen lopen, en dan verliest de gebruiker precies
    *    de zin die hij niet nog een keer wil typen.
+   *
+   * ⚠️ `/doel/nieuw` las ze tot QS8-946 niet. `naarNieuwDoel()` staat daarom naast
+   *    zijn lezer in `doelvoorzet.ts`.
    */
   function zelfInvullen() {
-    const titel = encodeURIComponent(zin.trim());
-    router.push(`/doel/nieuw?titel=${titel}&datum=${encodeURIComponent(datum.trim())}`);
+    router.push(naarNieuwDoel({ titel: zin, datum }));
   }
 
   async function bevestig(plan: VoorstelPlan) {
@@ -176,7 +185,12 @@ export default function PlanUitEenZin() {
               label={t('plan.wat')}
               hint={t('plan.wat_hint')}
               value={zin}
-              onChangeText={setZin}
+              onChangeText={(nieuw) => {
+                setZin(nieuw);
+                // ⚠️ Het antwoord ging over de vorige zin. Een "nee" bij "marathon lopen" is geen "nee" bij wat
+                //    er daarna getypt wordt.
+                setGevoelig(null);
+              }}
               placeholder={t('plan.wat_voorbeeld')}
               multiline
               numberOfLines={2}
@@ -196,6 +210,19 @@ export default function PlanUitEenZin() {
               />
             )}
           </Card>
+
+          <Card>
+            <GevoeligheidsVraag waarde={gevoelig} onKies={setGevoelig} disabled={stand.fase === 'bezig'} />
+          </Card>
+
+          {gevoelig === 'ja' ? (
+            <AiToestemming
+              magVragen={magVragen}
+              bezig={stand.fase === 'bezig'}
+              onToestemming={() => void vraag('gevoelig_met_toestemming')}
+              onZelf={zelfInvullen}
+            />
+          ) : null}
 
           {/*
             ⚠️ **Ook dit scherm wacht twintig seconden, en het stond niet in
@@ -234,15 +261,17 @@ export default function PlanUitEenZin() {
             </Card>
           ) : null}
 
-          <Button
-            variant="primair"
-            block
-            busy={stand.fase === 'bezig'}
-            disabled={!magVragen}
-            onPress={() => void vraag()}
-          >
-            {t('plan.maak')}
-          </Button>
+          {gevoelig === 'ja' ? null : (
+            <Button
+              variant="primair"
+              block
+              busy={stand.fase === 'bezig'}
+              disabled={!magVragen || gevoelig === null}
+              onPress={() => void vraag('niet_gevoelig')}
+            >
+              {t('plan.maak')}
+            </Button>
+          )}
           <Button variant="stil" block onPress={terug}>
             {t('plan.annuleren')}
           </Button>

@@ -4,7 +4,6 @@ import type { Resultaat } from '../../shared/api';
 import { t } from '../../shared/i18n';
 
 import { uuidSchema } from './schemas';
-import { afrondDb } from './teamafronding.tijdelijk';
 
 /**
  * Een teamdoel afronden: aanvragen, en een teamgenoot keurt goed — QS8-878.
@@ -42,7 +41,7 @@ export type Afrondstand = 'geen' | 'eigen' | 'ander' | 'buiten';
  */
 export async function laadAfrondstand(teamGoalId: string): Promise<Afrondstand> {
   if (!uuidSchema.safeParse(teamGoalId).success) return 'buiten';
-  const { data, error } = await afrondDb().rpc('teamdoel_afrondstand', { p_team_goal_id: teamGoalId });
+  const { data, error } = await supabase().rpc('teamdoel_afrondstand', { p_team_goal_id: teamGoalId });
   if (error) {
     reportError(error, 'teamafronding.stand', { team_goal_id: teamGoalId });
     throw new Error(t('teamdoel.laden_mislukt'));
@@ -102,7 +101,7 @@ export async function vraagTeamafronding(teamGoalId: string): Promise<Resultaat<
 export async function trekTeamafrondingIn(teamGoalId: string): Promise<Resultaat<true>> {
   const terugval = t('teamdoel.intrekken_mislukt');
   if (!uuidSchema.safeParse(teamGoalId).success) return { ok: false, melding: terugval };
-  const { data, error } = await afrondDb().rpc('trek_teamdoel_afronding_in', { p_team_goal_id: teamGoalId });
+  const { data, error } = await supabase().rpc('trek_teamdoel_afronding_in', { p_team_goal_id: teamGoalId });
   if (error) {
     reportError(error, 'teamafronding.intrekken', { team_goal_id: teamGoalId });
     return { ok: false, melding: terugval };

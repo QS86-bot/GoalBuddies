@@ -130,7 +130,7 @@ export {
   risicoUitleg,
 } from './risico';
 
-export { useHulpvraagVerborgen, useVieringenAan, useVragenlijstkaartWeg } from './voorkeuren';
+export { useHulpvraagVerborgen, useNachtuilWeg, useVieringenAan, useVragenlijstkaartWeg } from './voorkeuren';
 
 export { focusRing, motionDuration, useReducedMotion } from './a11y';
 export { bewegingsDuur, bewegingsStijl, type BewegingsStijl } from './beweging';
