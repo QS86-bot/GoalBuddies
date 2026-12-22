@@ -7,6 +7,7 @@ import { ActivityIndicator, Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import {
+  PerAccount,
   ProfielProvider,
   SessionProvider,
   useTijdzoneSync,
@@ -124,6 +125,11 @@ function Shell() {
                 headerShown: false,
                 contentStyle: { backgroundColor: theme.colors.bg },
               }}
+              // ⚠️ QS8-961: geen scherm houdt de gegevens van een vorig account vast. De tabbladen
+              //    doen dit zelf (`(tabs)/_layout`), anders begint ook hun navigator opnieuw.
+              screenLayout={({ children, route }) =>
+                route.name === '(tabs)' ? <>{children}</> : <PerAccount>{children}</PerAccount>
+              }
             />
           </Verbindingsbalk>
         </>

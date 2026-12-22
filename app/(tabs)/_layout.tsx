@@ -1,5 +1,6 @@
 import { Tabs } from 'expo-router';
 
+import { PerAccount } from '@/modules/auth';
 import { t } from '@/shared/i18n';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -89,6 +90,8 @@ export default function TabsLayout() {
       //    router en de schermlezer.
       tabBar={() => null}
       screenOptions={{ headerShown: false }}
+      // QS8-961: een tabblad van account A begint opnieuw zodra de sessie van B is.
+      screenLayout={({ children }) => <PerAccount>{children}</PerAccount>}
     >
       <Tabs.Screen name="index" options={{ title: t('tab.vandaag') }} />
       <Tabs.Screen name="doelen" options={{ title: t('tab.doelen') }} />
