@@ -28,3 +28,8 @@ Vlak vóór de uitrol wordt alleen-lezend geteld hoeveel het er zijn.
 ## Wat niet gemeten is
 
 Het wissen van het bestand zelf: de lokale stack heeft geen storage-dienst. De stand op productie.
+
+## Vervolg
+
+`verlopen_bewijsfotos()` (0315) wijst een bewijsfoto aan op alleen een ontbrekend profiel, zonder de toets op
+`auth.users` die hier wel staat. Dat is QS8-972 en is hier niet aangepast.
