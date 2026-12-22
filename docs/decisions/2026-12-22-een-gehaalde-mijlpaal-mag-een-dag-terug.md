@@ -1,0 +1,62 @@
+# Een gehaalde mijlpaal mag een dag terug
+
+**Datum:** 22-12-2026
+**Issue:** QS8-919 (afgesplitst van QS8-914)
+**Besluit:** Quinten, 22-12-2026, via de keuzepagina (o2, optie a). Het staat als reactie op QS8-919.
+**Migratie:** 0367
+
+## Het besluit
+
+Een gehaalde mijlpaal mag binnen 24 uur na het afvinken terug naar open. Dat is er om een mis-tik te herstellen.
+Terug naar "laten vallen" (`dropped`) mag nooit. Dit is de benoemde uitzondering op "voortgang loopt alleen omhoog"
+(domeinregel 10).
+
+## Wat er was
+
+`authenticated` heeft UPDATE op `milestones.status`, en geen enkele trigger keek naar de overgang weg van `done`.
+Een gehaalde mijlpaal kon dus onbeperkt terug naar `todo` of `dropped`, met één PATCH.
+
+Productie, gemeten op 22-12-2026 (alleen gelezen): 13 mijlpalen, waarvan 1 gehaald. Die heeft een tijdstempel en is
+ouder dan 24 uur, dus hij staat na de uitrol vast.
+
+## Hoe het is afgedwongen
+
+De trigger `mijlpaal_terugzetvenster` draait vóór elke UPDATE die een mijlpaal van `done` af haalt. Hij werpt
+`check_violation` als de nieuwe stand niet `todo` is, als `completed_at` ouder is dan 24 uur, of als `completed_at`
+leeg is.
+
+- **Een trigger en geen policy.** Een policy ziet de oude en de nieuwe rij niet naast elkaar.
+- **Voor elke rol**, ook `service_role`, net als `stempel_mijlpaal()` (0196).
+- **24 klokuren** vanaf de laatste keer afvinken. Geen kalenderdag, dus geen tijdzone.
+- **Los van `bedenktijd()`** (0046). Dat is de termijn om een heel doel weg te gooien.
+
+## Geen correctie-record
+
+Domeinregel 6 gaat over voltooiingen en streaks. `milestones` is een statusrij en geen append-only log. Wat aan een
+gehaalde mijlpaal hangt en wél append-only is, blijft bij terugzetten staan: de badge met zijn XP, en de telling in de
+teambalk (0320). Een mijlpaal boekt geen punten, dus er valt niets te corrigeren.
+
+## Wat dit niet dichtzet
+
+- **Terug naar open en daarna laten vallen.** Binnen 24 uur kan dat in twee stappen. Na het herstel is het een gewone
+  open mijlpaal. Geen enkel scherm biedt `dropped` aan.
+- **Verwijderen.** Een gehaalde mijlpaal weggooien kan tot QS8-914 geland is, en ook dan daalt de voortgang.
+- **De teller die de groep ziet.** Het groepsoverzicht (0327) en het profiel (0308) tellen `status = 'done'` live. Zet
+  iemand een mijlpaal terug, dan daalt die teller voor de groep. Dat kon al zonder grens en kan nu alleen nog binnen het
+  venster. Er gaat geen bericht over uit.
+- **De hint in `getelde_mijlpaal_blijft()`** (0320) raadt `dropped` aan. Voor een gehaalde mijlpaal klopt dat niet meer.
+  Hij staat alleen in de databasefout en nooit op het scherm; QS8-914 werkt aan dezelfde plek.
+
+## Toetsing
+
+`tests/rls/mijlpaal-terugzetten.test.ts`, met een echte JWT en aan beide randen van het venster. De ijking is op
+22-12-2026 met de hand gedraaid, één mutatie per grendel:
+
+| Mutatie | Rood |
+| -- | -- |
+| de `dropped`-tak weg | laten vallen kan nooit |
+| de tijdstak weg | een minuut na het venster; `service_role` |
+| de toets op een leeg tijdstempel weg | zonder tijdstempel is het venster dicht |
+| `old.status = 'done'` uit de `when` | een open mijlpaal mag vallen en weer terugkomen |
+| de hele `when` weg | alle acht |
+| 23 in plaats van 24 uur | een minuut voor het einde kan het nog |

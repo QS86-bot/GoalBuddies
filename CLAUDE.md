@@ -681,6 +681,14 @@ Voordat er één feature gebouwd wordt:
     - **Score en voortgang zijn twee dingen.** Voortgang is mijlpaalgebaseerd en loopt
       alleen omhoog; de score kan dalen. Nooit in één balk tonen.
 
+      ⚠️ **Eén benoemde uitzondering op "alleen omhoog" (besluit Quinten 22-12-2026,
+      QS8-919, migratie 0367): het herstel van een mis-tik.** Een gehaalde mijlpaal
+      mag tot 24 uur na het afvinken terug naar open. Daarna niet meer, en naar
+      "laten vallen" nooit. De database dwingt het af, voor elke rol. Badge, XP,
+      teambalk en het groepsbericht draaien niet mee terug. **Verruim het venster
+      niet als bijvangst.** Uitleg in
+      `docs/decisions/2026-12-22-een-gehaalde-mijlpaal-mag-een-dag-terug.md`.
+
     ⚠️ **XP is een tweede, aparte teller (besloten 19-11-2026, QS8-722 en QS8-734):
     hij raakt het puntenmodel hierboven niet.** Hij telt alleen op en daalt nooit
     (een gemiste week en een adempauze boeken geen negatieve rij), is alleen voor de
