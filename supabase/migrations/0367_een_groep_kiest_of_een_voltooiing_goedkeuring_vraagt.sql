@@ -1055,12 +1055,19 @@ $function$;
 -- N2 (slotreview): een gearchiveerde groep telt MEE. `heropen_groep()` zet hem terug naar actief zonder iets te toetsen, dus een
 --    straf die tijdens het archief wordt aangegaan, gaf na het heropenen precies de verboden toestand. (L1 van de herreview, die
 --    archief juist uitzonderde, is hiermee teruggedraaid.)
+-- ⚠️ QS8-994: een before-trigger antwoordt vóór de RLS-policy. Wie de rij toch niet mag schrijven (een ander dan de eigenaar,
+--    of bij het koppelen een niet-lid van de groep) krijgt daarom woordelijk het antwoord van de policy. Anders zegt het
+--    verschil tussen 23514 en 42501 dát er een straf op andermans doel staat (domeinregel 11), of hoe een vreemde groep
+--    bevestigt. Zonder sessie (`auth.uid()` null) verandert er niets. De eigenaar houdt zijn uitleg, ook als zijn begunstigde
+--    daarna op de policy zou stranden: die melding hangt alleen af van zijn eigen doel en koppelingen.
 create or replace function public.bewaak_straf_zonder_goedkeuring()
 returns trigger
 language plpgsql
 security definer
 set search_path to 'public', 'pg_temp'
 as $$
+declare
+  v_uid uuid := (select auth.uid());
 begin
   if new.type <> 'penalty' or new.status <> 'set' or new.goal_id is null then
     return new;
@@ -1078,6 +1085,11 @@ begin
          join groups g on g.id = l.group_id
         where l.goal_id = new.goal_id and not g.goedkeuring_verplicht
      ) then
+    if v_uid is not null
+       and not exists (select 1 from goals g where g.id = new.goal_id and g.owner_id = v_uid) then
+      raise exception 'new row violates row-level security policy for table "commitments"'
+        using errcode = 'insufficient_privilege';
+    end if;
     raise exception 'Een straf of belofte kan niet op een doel dat aan een groep zonder goedkeuring hangt'
       using errcode = 'check_violation';
   end if;
@@ -1101,6 +1113,8 @@ language plpgsql
 security definer
 set search_path to 'public', 'pg_temp'
 as $$
+declare
+  v_uid uuid := (select auth.uid());
 begin
   perform 1 from goals g where g.id = new.goal_id for no key update;
   perform 1 from groups g where g.id = new.group_id for share;
@@ -1114,6 +1128,14 @@ begin
         where c.goal_id = new.goal_id and c.type = 'penalty'
           and (c.status = 'set' or (c.status = 'due' and c.periode_start is null))
      ) then
+    if v_uid is not null
+       and (
+         not exists (select 1 from goals g where g.id = new.goal_id and g.owner_id = v_uid)
+         or not public.is_group_member(new.group_id)
+       ) then
+      raise exception 'new row violates row-level security policy for table "goal_group_links"'
+        using errcode = 'insufficient_privilege';
+    end if;
     raise exception 'Een doel met een straf of belofte kan niet aan een groep zonder goedkeuring gekoppeld worden'
       using errcode = 'check_violation';
   end if;

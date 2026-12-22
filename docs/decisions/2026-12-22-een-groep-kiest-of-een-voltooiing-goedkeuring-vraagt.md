@@ -69,6 +69,29 @@ K1, H3 en H5 zijn besloten door Quinten op 22-12-2026 (reactie op QS8-926); H1 e
   `authenticated=r`); weghalen vraagt een tabelbrede revoke met een kolomlijst en breekt elke `select *` en elk
   `.select('*')`. Beide zijn positieve signalen (een week die telt) en niet af te leiden naar een gemiste week.
 
+## ⚠️ De weigering van H3 verraadt een ander niets (QS8-994, 22-12-2026)
+
+Een before-trigger antwoordt vóór de RLS-policy. `bewaak_straf_zonder_goedkeuring()` en
+`bewaak_koppeling_straf_zonder_goedkeuring()` gaven een niet-eigenaar daardoor 23514 waar de policy 42501 geeft. Aan dat
+verschil was te lezen of andermans doel aan een groep zonder goedkeuring hangt, en via koppelen dát er een straf op
+andermans doel staat (domeinregel 11). Een eigenaar kon zo ook van een vreemde groep aflezen hoe die bevestigt.
+
+Wie de rij niet mag schrijven, krijgt nu woordelijk het antwoord van de policy. Voor de eigenaar en zonder sessie verandert
+er niets: de uitleg "zonder goedkeuring" waar de app op leunt, blijft. Er wordt niets extra toegelaten.
+
+📏 IJking, met de hand (tests `H3-e` en `H3-f` in `tests/rls/zelf-bevestigen.test.ts`):
+
+| Gebroken | Rood |
+|---|---|
+| eigenaarstoets uit de straftrigger | H3-e |
+| eigenaarstoets uit de koppeltrigger | H3-f |
+| lidtoets uit de koppeltrigger | H3-f |
+| straftrigger antwoordt ook de eigenaar met 42501 | H3-a, N2 |
+| koppeltrigger antwoordt ook de eigenaar met 42501 | H3-b, NAAD 24 |
+
+De security-reviewer las deze wijziging op 22-12-2026: geen lek meer gevonden, geen definer-pad gebroken. Gelezen, niet
+door hem gemeten.
+
 ## Overige afspraken (akkoord orchestrator)
 
 - De punten van een zelf bevestigde week krijgen `group_id` van de enige gekoppelde groep, en `null` bij meer groepen.

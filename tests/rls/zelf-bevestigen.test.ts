@@ -156,6 +156,21 @@ function belofteViaTweedeSlot(doelId: string, groupId: string, start: IsoDate, t
     commit;`;
 }
 
+/** Alles wat een client terugkrijgt: status, code, tekst, details en hint. Elk verschil is een leespad (QS8-994). */
+async function antwoorden(pogingen: Record<string, () => PromiseLike<{ status: number; error: unknown }>>): Promise<Record<string, string[]>> {
+  const uit: Record<string, string[]> = {};
+  for (const [naam, poging] of Object.entries(pogingen)) {
+    const r = await poging();
+    const e = r.error as { code: string; message: string; details: string | null; hint: string | null } | null;
+    const tekst = e === null ? `${r.status} gelukt` : [r.status, e.code, e.message, e.details, e.hint].join(' | ');
+    (uit[tekst] ??= []).push(naam);
+  }
+  return uit;
+}
+
+const policyweigering = (tabel: string): string =>
+  [403, '42501', `new row violates row-level security policy for table "${tabel}"`, null, null].join(' | ');
+
 /** Het aantal straffen op `set` (of een doelstraf op `due`) op een doel aan een groep waar goedkeuren uit staat. */
 function verbodenTelling(): string {
   return psql(`select count(*) from commitments c
@@ -668,6 +683,60 @@ describe.skipIf(!rlsTestsConfigured || !stackErIs)('een groep kiest of een volto
     expect(k.error?.code).toBe('23514');
     expect(k.error?.message).toContain('zonder goedkeuring');
     expect(psql(`select count(*) from goal_group_links where goal_id = '${d}'`)).toBe('1');
+  }, TEST_TIMEOUT);
+
+  it('H3-e. must-deny (QS8-994): wie niet de eigenaar is, leert van een straf aangaan niet of het doel aan een groep zonder goedkeuring hangt', async () => {
+    const zonder = await doel('Bram raadt: uit', [w.uit]);
+    const met = await doel('Bram raadt: aan', [w.aan]);
+    const los = await doel('Bram raadt: los', []);
+    const probeer = (doelId: string, start: IsoDate | null) => () =>
+      w.bram.db.from('commitments').insert({
+        goal_id: doelId,
+        type: 'penalty',
+        body: 'Ik gok',
+        confirmed_at: 'now',
+        beneficiary_group_id: w.aan,
+        periode_start: start,
+      } as never);
+    const pogingen = {
+      'straf, groep zonder goedkeuring': probeer(zonder, null),
+      'straf, groep met goedkeuring': probeer(met, null),
+      'straf, los doel': probeer(los, null),
+      'straf, bestaat niet': probeer(crypto.randomUUID(), null),
+      'belofte, groep zonder goedkeuring': probeer(zonder, w.start),
+      'belofte, groep met goedkeuring': probeer(met, w.start),
+    };
+
+    expect(await antwoorden(pogingen)).toEqual({ [policyweigering('commitments')]: Object.keys(pogingen) });
+  }, TEST_TIMEOUT);
+
+  it('H3-f. must-deny (QS8-994): koppelen verraadt een ander niet dát er een straf op een doel staat, en een niet-lid niet hoe een groep bevestigt', async () => {
+    const metStraf = await doel('Koppelgok met straf', [w.aan]);
+    expect((await straf(metStraf, w.aan)).error).toBeNull();
+    const zonderStraf = await doel('Koppelgok zonder straf', [w.aan]);
+    // Twee groepen van Bram waar Anna niet in zit: de ene zonder goedkeuring, de andere met.
+    const vanBram = async (naam: string): Promise<string> => {
+      const r = await w.bram.db.rpc('create_group', { group_name: naam });
+      const id = (r.data as unknown as { group: { id: string } }).group.id;
+      registreerGroep(id);
+      return id;
+    };
+    const bramUit = await vanBram('Zb-bram-uit');
+    const bramAan = await vanBram('Zb-bram-aan');
+    const om = await w.bram.db.rpc('zet_groepsgoedkeuring' as never, { p_group_id: bramUit, p_aan: false, p_bevestigd: true } as never);
+    expect((om.data as { ok?: boolean } | null)?.ok, JSON.stringify(om.data)).toBe(true);
+    const koppel = (wie: TestUser, goal_id: string, group_id: string) => () =>
+      wie.db.from('goal_group_links').insert({ goal_id, group_id });
+    const pogingen = {
+      'ander, met straf, gedeelde groep zonder goedkeuring': koppel(w.bram, metStraf, w.uit),
+      'ander, zonder straf, gedeelde groep zonder goedkeuring': koppel(w.bram, zonderStraf, w.uit),
+      'ander, met straf, eigen groep zonder goedkeuring': koppel(w.bram, metStraf, bramUit),
+      'ander, zonder straf, eigen groep zonder goedkeuring': koppel(w.bram, zonderStraf, bramUit),
+      'eigenaar, met straf, vreemde groep zonder goedkeuring': koppel(w.anna, metStraf, bramUit),
+      'eigenaar, met straf, vreemde groep met goedkeuring': koppel(w.anna, metStraf, bramAan),
+    };
+
+    expect(await antwoorden(pogingen)).toEqual({ [policyweigering('goal_group_links')]: Object.keys(pogingen) });
   }, TEST_TIMEOUT);
 
   it('H3-c. goedkeuren uitzetten kan niet zolang een gekoppeld doel van een actief lid een straf op set heeft', async () => {
