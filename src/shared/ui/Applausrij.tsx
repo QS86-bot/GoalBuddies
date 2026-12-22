@@ -12,7 +12,7 @@ import { Pictogramknop, type PictogramknopGlyph } from './Pictogramknop';
  *    `shared/ui` importeert geen module. Een soort erbij is een migratie en een rode test, nooit alleen een regel hier.
  *
  * ⚠️ **Geen emoji en geen vrije tekst:** een vector uit de pictogramknop en een label uit de catalogus. Een gegeven soort
- *    staat aan en is uitgeschakeld (de database kent één rij per gever en soort); de stand zit in de knop (`gekozen`) en
+ *    staat aan met de accentrand en doet niets bij een tweede tik (de database kent één rij per gever en soort); de stand zit in de knop (`gekozen`) en
  *    in het label, dus niet alleen in kleur.
  */
 export type ApplausKnopSoort = 'applaus' | 'top' | 'sterk';
@@ -43,8 +43,14 @@ export function Applausrij({ gegeven, onGeef, bezig = false }: Props) {
             tekst={naam}
             accessibilityLabel={gedaan ? `${naam}, ${t('applaus.gegeven')}` : naam}
             gekozen={gedaan}
-            disabled={gedaan || bezig}
-            onPress={() => onGeef(soort)}
+            // ⚠️ Een gegeven soort is niet `disabled`: dan tekent de knop half doorzichtig en is
+            //    "gegeven" niet te onderscheiden van "kan niet" (afdruk QS8-932). De accentrand
+            //    draagt de stand in beeld; een tweede tik doet niets.
+            variant={gedaan ? 'accent' : 'stil'}
+            disabled={bezig}
+            onPress={() => {
+              if (!gedaan) onGeef(soort);
+            }}
           />
         );
       })}

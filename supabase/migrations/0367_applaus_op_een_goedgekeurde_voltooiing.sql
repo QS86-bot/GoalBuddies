@@ -6,6 +6,7 @@
 --   drop trigger if exists notifications_sent_applaus_grens on public.notifications_sent;
 --   drop function if exists public.notifications_sent_applaus_grens();
 --   drop function if exists public.applaus_melding_voor(uuid, date);
+--   drop function if exists public.applaus_bij(uuid[]);
 --   drop function if exists public.geef_applaus(uuid, uuid, text);
 --   drop table if exists public.completion_applause;
 --   drop function if exists public.applaus_melding_aan();
@@ -37,10 +38,10 @@
 --
 -- ⚠️ **Alleen op een positief signaal.** Applaus kan alleen op een voltooiing die
 --    nog geldt (`superseded_by is null`), waarvan het weekdoel op `approved`
---    staat én die in díé groep de drempel gehaald heeft (`bevestigingsstand`,
---    die ingetrokken bevestigingen niet meetelt). Dat is precies het moment
---    waarop `meld_goedkeuring()` het bericht plaatst. Niet op `pending`,
---    `missed`, `cancelled`, een aandeel, of een ingetrokken goedkeuring.
+--    staat én die de drempel gehaald heeft (`goedkeuringsdrempel_gehaald()`, die
+--    ingetrokken bevestigingen niet meetelt). Dat is precies de poort waarlangs
+--    `meld_goedkeuring()` het bericht plaatst. Niet op `pending`, `missed`,
+--    `cancelled`, een aandeel, of een ingetrokken goedkeuring.
 --
 -- ⚠️ **Een ingetrokken goedkeuring ná het applaus** (besluit B, punt 2): de rij
 --    blijft staan, **zonder statusinformatie**. `completion_applause` heeft geen
@@ -126,7 +127,11 @@ alter table public.completion_applause enable row level security;
 drop policy if exists completion_applause_select on public.completion_applause;
 create policy completion_applause_select on public.completion_applause
   for select to authenticated
-  using (giver_id = (select auth.uid()) or receiver_id = (select auth.uid()));
+  -- ⚠️ Alleen de gever leest de tabel rechtstreeks. De ontvanger leest via
+  --    `applaus_bij()`, omdat zijn eigen blokkade het applaus voor hem moet
+  --    verbergen en `user_blocks` voor hem niet leesbaar hoort te zijn in een
+  --    policy op andermans rij. Zie security-review H1 en N1.
+  using (giver_id = (select auth.uid()));
 
 drop policy if exists completion_applause_insert on public.completion_applause;
 create policy completion_applause_insert on public.completion_applause
@@ -185,14 +190,21 @@ begin
     and c.superseded_by is null
     and w.status = 'approved'
     and not exists (select 1 from team_goal_shares s where s.goal_id = g.id)
-    and exists (select 1 from bevestigingsstand(c.id) s
-                where s.group_id = p_group_id and s.gedaan >= s.nodig)
+    -- ⚠️ Dezelfde poort als `meld_goedkeuring()`, die het bericht plaatst: de drempel
+    --    in een willekeurige gekoppelde groep, niet per `p_group_id`. Per groep toetsen
+    --    liet een intrekking in één van twee groepen uitlekken (oppervlak 17, dicht) en
+    --    gaf knoppen die altijd faalden (security-review M1 en M2).
+    and public.goedkeuringsdrempel_gehaald(c.id)
     -- De ontvanger is nog lid van deze groep (zelfde toestand als lid_van_levende_groep).
     and exists (select 1 from group_members m
                 where m.group_id = p_group_id and m.user_id = g.owner_id
                   and m.status <> 'inactive');
 
-  if eigenaar is null or public.blokkade_tussen(mij, eigenaar) then
+  -- ⚠️ **Geen weigering bij een blokkade** (security-review H1): een eigen uitkomst
+  --    vertelt de geblokkeerde dat hij geblokkeerd is, en dat verbiedt 0145. De rij
+  --    wordt geschreven; de SELECT-policy verbergt hem voor de ontvanger en de push
+  --    telt hem niet.
+  if eigenaar is null then
     return jsonb_build_object('ok', false, 'reason', 'not_found');
   end if;
 
@@ -225,6 +237,39 @@ $$;
 revoke all on function public.geef_applaus(uuid, uuid, text) from public, anon, authenticated;
 grant execute on function public.geef_applaus(uuid, uuid, text) to authenticated;
 
+
+-- De applausrijen bij deze voltooiingen die ik mag zien: als gever mijn eigen,
+-- als ontvanger die van gevers met wie geen blokkade bestaat. Hoogstens vijftig
+-- voltooiingen per verzoek (een chatpagina, regel 10).
+--
+-- ⚠️ Geen weigering en geen andere vorm bij een blokkade: de rij ontbreekt gewoon,
+--    en dan is "niet gegeven" niet te onderscheiden van "geblokkeerd" (0145).
+create or replace function public.applaus_bij(p_completion_ids uuid[])
+returns table (completion_id uuid, giver_id uuid, receiver_id uuid, soort text)
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select a.completion_id, a.giver_id, a.receiver_id, a.soort
+  from completion_applause a
+  where (select auth.uid()) is not null
+    and a.completion_id = any (p_completion_ids[1:50])
+    and (a.giver_id = (select auth.uid())
+         or (a.receiver_id = (select auth.uid())
+             -- ⚠️ Eén richting: alleen wie de ontvanger zélf blokkeerde, verdwijnt.
+             --    Tweerichtings liet al ontvangen applaus verdwijnen zodra de gever
+             --    de ontvanger blokkeerde, en een append-only rij die verdwijnt
+             --    zegt dan "je bent geblokkeerd" (0145, security-review N1).
+             and not exists (select 1 from user_blocks b
+                             where b.blocker_id = a.receiver_id
+                               and b.blocked_id = a.giver_id)))
+  order by a.created_at, a.id
+  limit 150;
+$$;
+
+revoke all on function public.applaus_bij(uuid[]) from public, anon, authenticated;
+grant execute on function public.applaus_bij(uuid[]) to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- 4. De gebundelde melding: hoogstens één per ontvanger per lokale dag
@@ -266,7 +311,10 @@ as $$
       where a.receiver_id = p_user_id
         and c.superseded_by is null
         and w.status = 'approved'
-        and not public.blokkade_tussen(a.giver_id, a.receiver_id)
+        -- Zelfde éénrichtingsfilter als `applaus_bij()` (N1).
+        and not exists (select 1 from user_blocks b
+                        where b.blocker_id = a.receiver_id
+                          and b.blocked_id = a.giver_id)
         and not public.is_teamgroep(a.group_id)
         and a.created_at > coalesce(
               (select max(n.sent_at) from notifications_sent n

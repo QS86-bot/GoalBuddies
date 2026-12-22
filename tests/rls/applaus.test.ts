@@ -109,6 +109,13 @@ async function keurGoed(buddy: TestUser, completion: string, groep: string, eige
   return (data as { id: string }).id;
 }
 
+/** Wat deze gebruiker leest, langs dezelfde RPC als het chatscherm. */
+async function leesApplaus(wie: TestUser, completion: string): Promise<{ giver_id: string; soort: string }[]> {
+  const a = await rpc(wie, 'applaus_bij', { p_completion_ids: [completion] });
+  expect(a.error).toBeNull();
+  return (a.data ?? []) as { giver_id: string; soort: string }[];
+}
+
 function telApplaus(waar: string): number {
   return Number(psql(`select count(*) from public.completion_applause where ${waar}`));
 }
@@ -210,21 +217,56 @@ describe.skipIf(!beschikbaar)('applaus op een goedgekeurde voltooiing', () => {
 
   it('laat applaus op een ingetrokken goedkeuring staan, zonder statusinformatie', async () => {
     // Punt 2 van B: de rij blijft, en wat de gever leest varieert niet op de intrekking.
-    const { data, error } = await carol.db
-      .from('completion_applause' as never)
-      .select('*')
-      .eq('completion_id' as never, ingetrokken as never);
-    expect(error).toBeNull();
-    const rijen = (data ?? []) as Record<string, unknown>[];
+    const rijen = (await leesApplaus(carol, ingetrokken)) as unknown as Record<string, unknown>[];
     expect(rijen).toHaveLength(1);
-    expect(Object.keys(rijen[0]!).sort()).toEqual(
-      ['completion_id', 'created_at', 'giver_id', 'group_id', 'id', 'receiver_id', 'soort'],
-    );
+    expect(Object.keys(rijen[0]!).sort()).toEqual(['completion_id', 'giver_id', 'receiver_id', 'soort']);
   }, TEST_TIMEOUT);
 
-  it('weigert een niet-lid en een geblokkeerd lid', async () => {
+  it('weigert een niet-lid', async () => {
     expect(uitkomst(await applaus(dave, goedgekeurd, groep, 'applaus'))).toBe('not_member');
-    expect(uitkomst(await applaus(eve, goedgekeurd, groep, 'applaus'))).toBe('not_found');
+  }, TEST_TIMEOUT);
+
+  it('verraadt een blokkade niet: de gever krijgt ok, de ontvanger ziet het niet', async () => {
+    // ⚠️ 0145: een blokkade zegt het nooit. Een eigen weigering zou eve vertellen dat alice
+    //    haar blokkeerde (security-review H1).
+    expect(uitkomst(await applaus(eve, goedgekeurd, groep, 'sterk'))).toBe('ok');
+    expect((await leesApplaus(eve, goedgekeurd)).map((r) => r.soort)).toEqual(['sterk']);
+    expect((await leesApplaus(alice, goedgekeurd)).map((r) => r.giver_id)).not.toContain(eve.id);
+    // En direct op de tabel leest de ontvanger niets: alleen de gever heeft daar een tak.
+    const direct = await alice.db.from('completion_applause' as never).select('giver_id');
+    expect((direct.data ?? []) as unknown[]).toEqual([]);
+  }, TEST_TIMEOUT);
+
+  it('laat al ontvangen applaus staan als de gever de ontvanger later blokkeert', async () => {
+    // ⚠️ Security-review N1: de rij is append-only, dus verdwijnt hij, dan zegt dat
+    //    "je bent geblokkeerd" (0145). Alleen de eigen blokkade van de ontvanger verbergt.
+    const voor = (await leesApplaus(alice, goedgekeurd)).filter((r) => r.giver_id === bob.id);
+    expect(voor.length).toBeGreaterThan(0);
+    expect(uitkomst(await rpc(bob, 'blokkeer', { p_user: alice.id }))).toBe('ok');
+    try {
+      const na = (await leesApplaus(alice, goedgekeurd)).filter((r) => r.giver_id === bob.id);
+      expect(na).toEqual(voor);
+    } finally {
+      await adminDb().from('user_blocks' as never).delete().eq('blocker_id' as never, bob.id as never);
+    }
+  }, TEST_TIMEOUT);
+
+  it('laat een intrekking in één van twee gekoppelde groepen niet uitlekken', async () => {
+    // ⚠️ Security-review M1: met een drempel per groep zou carol hier `not_found` krijgen
+    //    terwijl het bericht in zijn chat blijft staan, en zo de intrekking (oppervlak 17,
+    //    dicht) afleiden. De poort is die van het bericht: de drempel in een willekeurige groep.
+    const tweede = await maakGroep(alice, 'Tweede applausgroep');
+    groepen.push(tweede.id);
+    await doeMee(carol, tweede.code);
+    const v = maakVoltooiing(alice, groep, 'Twee groepen');
+    psql(`insert into public.goal_group_links (goal_id, group_id)
+          select w.goal_id, '${tweede.id}' from public.completions c
+          join public.weekly_goals w on w.id = c.weekly_goal_id where c.id = '${v}'`);
+    const inEerste = await keurGoed(bob, v, groep, alice);
+    await keurGoed(carol, v, tweede.id, alice);
+    expect(uitkomst(await applaus(carol, v, groep, 'top'))).toBe('ok');
+    expect(uitkomst(await rpc(bob, 'trek_goedkeuring_in', { p_approval_id: inEerste }))).toBe('ok');
+    expect(uitkomst(await applaus(carol, v, groep, 'sterk'))).toBe('ok');
   }, TEST_TIMEOUT);
 
   it('weigert een lid dat ontkoppeld is (de bestaande helper)', async () => {
@@ -234,20 +276,18 @@ describe.skipIf(!beschikbaar)('applaus op een goedgekeurde voltooiing', () => {
   }, TEST_TIMEOUT);
 
   it('laat een derde lid en anon niets lezen; de ontvanger ziet wie, de gever alleen zichzelf', async () => {
-    const lees = async (db: TestUser['db']) => {
-      const { data, error } = await db
-        .from('completion_applause' as never)
-        .select('giver_id')
-        .eq('completion_id' as never, goedgekeurd as never);
-      expect(error).toBeNull();
-      return ((data ?? []) as { giver_id: string }[]).map((r) => r.giver_id);
-    };
-    expect(await lees(alice.db)).toEqual([bob.id, bob.id]);
-    expect(await lees(bob.db)).toEqual([bob.id, bob.id]);
-    expect(await lees(carol.db)).toEqual([]);
-    expect(await lees(dave.db)).toEqual([]);
+    const gevers = async (wie: TestUser) => (await leesApplaus(wie, goedgekeurd)).map((r) => r.giver_id);
+    expect(await gevers(alice)).toEqual([bob.id, bob.id]);
+    expect(await gevers(bob)).toEqual([bob.id, bob.id]);
+    expect(await gevers(carol)).toEqual([]);
+    expect(await gevers(dave)).toEqual([]);
+    // Op de tabel zelf leest een derde lid ook niets.
+    const direct = await carol.db.from('completion_applause' as never).select('id').eq('completion_id' as never, goedgekeurd as never);
+    expect((direct.data ?? []) as unknown[]).toEqual([]);
     const anon = await anonDb().from('completion_applause' as never).select('id');
     expect((anon.data ?? []) as unknown[]).toEqual([]);
+    const anonRpc = await anonDb().rpc('applaus_bij' as never, { p_completion_ids: [goedgekeurd] } as never);
+    expect(anonRpc.error?.code).toBe('42501');
   }, TEST_TIMEOUT);
 
   it('laat de client niet rechtstreeks schrijven, wijzigen of wissen', async () => {
@@ -261,7 +301,7 @@ describe.skipIf(!beschikbaar)('applaus op een goedgekeurde voltooiing', () => {
     expect(update.error?.code).toBe('42501');
     expect(wis.error?.code).toBe('42501');
     expect(telApplaus(`completion_id = '${goedgekeurd}'`)).toBe(voor);
-    expect(telApplaus(`completion_id = '${goedgekeurd}' and soort = 'sterk'`)).toBe(0);
+    expect(telApplaus(`completion_id = '${goedgekeurd}' and giver_id = '${bob.id}' and soort = 'sterk'`)).toBe(0);
   }, TEST_TIMEOUT);
 
   it('begrenst applaus per gever per etmaal (regel 5)', async () => {

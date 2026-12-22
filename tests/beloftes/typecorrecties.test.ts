@@ -311,7 +311,7 @@ const ZONDER_TOETS = new Map<string, string>([
   ],
   [
     join('src', 'modules', 'completions', 'applaus.tijdelijk.ts'),
-    'QS8-932: tijdelijke typebrug; `ApplausDatabase` is de correctielaag mét de tabel en de RPC van 0367 erbij, die de ' +
+    'QS8-932: tijdelijke typebrug; `ApplausDatabase` is de correctielaag mét de twee RPC\'s van 0367 erbij, die de ' +
       'gegenereerde typen pas na de uitrol kennen. De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0367 gedraaid is.',
   ],
   [

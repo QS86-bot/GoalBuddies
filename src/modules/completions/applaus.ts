@@ -15,10 +15,11 @@ import { applausDb } from './applaus.tijdelijk';
 /**
  * Applaus op een goedgekeurde voltooiing — QS8-932, migratie 0367.
  *
- * ⚠️ **Lezen gaat rechtstreeks onder RLS, schrijven alleen via de RPC.** De
- *    policy geeft gever en ontvanger hun rijen en verder niemand; dit bestand
- *    voegt daar niets aan toe en haalt er niets af. Een derde lid krijgt nul rijen
- *    terug, en dat is de belofte van rij 69 in 002 — niet een filter hier.
+ * ⚠️ **Lezen en schrijven gaan allebei via een RPC.** `applaus_bij()` geeft gever en
+ *    ontvanger hun rijen (de ontvanger zonder die van wie hij zelf blokkeerde) en verder
+ *    niemand; dit bestand voegt daar niets aan toe en haalt er niets af. Een derde
+ *    lid krijgt nul rijen terug, en dat is de belofte van rij 69 in 002 — niet een
+ *    filter hier.
  */
 
 /** Hoogstens zoveel voltooiingen per opvraag: gelijk aan een chatpagina. */
@@ -73,13 +74,10 @@ export async function fetchApplaus(
 ): Promise<Resultaat<readonly ApplausRij[]>> {
   const ids = [...new Set(completionIds)].slice(0, APPLAUS_PER_OPVRAAG);
   if (ids.length === 0) return { ok: true, waarde: [] };
-
-  const { data, error } = await applausDb()
-    .from('completion_applause')
-    .select('completion_id, giver_id, receiver_id, soort')
-    .in('completion_id', ids)
-    .order('created_at', { ascending: true })
-    .limit(ids.length * 3 * 50);
+  // ⚠️ Via de RPC en niet via de tabel: de ontvanger ziet geen applaus van iemand die hij zelf
+  //    blokkeerde, en dat filter kan alleen een definer-functie zetten (0367, H1 en N1).
+  //    een blokkade bestaat, en dat filter kan alleen een definer-functie zetten (0367, H1).
+  const { data, error } = await applausDb().rpc('applaus_bij', { p_completion_ids: ids });
 
   if (error) {
     reportError(error, 'applaus.lees', { aantal: ids.length });
