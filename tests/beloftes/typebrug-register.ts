@@ -66,6 +66,11 @@ export interface Vondst {
 
 export const BRUGGEN: readonly Brug[] = [
   {
+    pad: 'src/modules/goals/gevoeligheid.tijdelijk.ts',
+    sleutel: 'doel_gevoeligheid',
+    reden: 'migratie 0367 (QS8-955) staat nog niet op productie; het antwoord op de gevoeligheidsvraag',
+  },
+  {
     pad: 'src/modules/goals/weekpas-achteraf.tijdelijk.ts',
     sleutel: 'open_adempauzeroutes',
     reden: 'migratie 0357 (QS8-874) staat nog niet op productie; de route naar een adempauze achteraf',

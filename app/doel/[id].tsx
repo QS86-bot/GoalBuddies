@@ -12,6 +12,7 @@ import {
   useWeekpasVerbruikt,
   type WeekpasBijAdempauze,
 } from '@/schermen/doel';
+import { GevoeligheidsVraag } from '@/schermen/doel/GevoeligheidsVraag';
 import { StrafIntrekken } from '@/schermen/straf';
 import { LosAandeel } from '@/schermen/teamdoel';
 import {
@@ -355,6 +356,8 @@ export default function DoelDetail() {
             {adempauzeWeek === null ? null : <Adempauzes key="adempauze-boven" doel={d} {...adempauze} />}
 
             <LosAandeel goalId={d.id} />
+
+            {d.owner_id === userId ? <GevoeligheidsVraag goalId={d.id} /> : null}
 
             <GedeeldMet
               goalId={d.id}

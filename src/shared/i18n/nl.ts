@@ -2068,6 +2068,13 @@ export const nl = {
   'doelbewerken.streefdatum_uitleg':
     'Je streefdatum staat op {datum} en verandert hier niet. Een datum verschuiven vraag je aan een buddy; anders is een afspraak eenzijdig op te rekken. Dat doe je op het doel zelf.',
   'doelbewerken.knop': 'Doel bewerken',
+  'gevoelig.vraag': 'Gaat dit doel over je gezondheid of een verslaving?',
+  'gevoelig.uitleg': 'Alleen jij ziet je antwoord. Het helpt ons voorzichtig te zijn met wat je deelt.',
+  'gevoelig.ja': 'Ja',
+  'gevoelig.nee': 'Nee',
+  'gevoelig.bewaren': 'Antwoord bewaren',
+  'gevoelig.kies_eerst': 'Kies eerst of dit doel over je gezondheid of een verslaving gaat.',
+  'gevoelig.opslaan_mislukt': 'Je antwoord is niet bewaard. Probeer het opnieuw.',
   'nieuwdoel.aanmaken': 'Doel aanmaken',
   'nieuwdoel.annuleren': 'Annuleren',
 

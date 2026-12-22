@@ -5,6 +5,7 @@ import { useProfiel, useSession } from '@/modules/auth';
 import {
   categorieKeuzegroepen,
   maakDoel,
+  zetGevoeligheid,
   naEenNieuwDoel,
   RITMES,
   ritmeLabels,
@@ -12,6 +13,7 @@ import {
   type Categorie,
   type Ritme,
 } from '@/modules/goals';
+import { GevoeligKeuzeVeld, type GevoeligKeuze } from '@/schermen/doel/GevoeligheidsVraag';
 import { t } from '@/shared/i18n';
 import { addDays, localDateIn, now, type Weekday } from '@/shared/time';
 import {
@@ -56,11 +58,17 @@ export default function NieuwDoel() {
   const [datum, setDatum] = useState('');
   const [uren, setUren] = useState('');
 
+  const [gevoelig, setGevoelig] = useState<GevoeligKeuze>('');
+
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<string | null>(null);
 
   async function bewaar() {
     if (!userId || !profiel) return;
+    if (gevoelig === '') {
+      setFout(t('gevoelig.kies_eerst'));
+      return;
+    }
     setBezig(true);
     setFout(null);
 
@@ -88,6 +96,9 @@ export default function NieuwDoel() {
       return;
     }
 
+    // ⚠️ Mislukt dit, dan bestaat het doel zonder antwoord en vraagt het doelscherm het opnieuw (QS8-955).
+    await zetGevoeligheid(uitkomst.waarde.id, gevoelig === 'ja');
+
     // ⚠️ **Dezelfde bestemming als `/doel/plan`, en dat is de hele reden dat
     //    `naEenNieuwDoel()` bestaat** (QS8-229). Ging dit scherm rechtstreeks
     //    naar het doel, dan zou het van je vertrekpunt afhangen of je ooit
@@ -106,6 +117,8 @@ export default function NieuwDoel() {
           onChangeText={setTitel}
           placeholder={t('nieuwdoel.wat_voorbeeld')}
         />
+
+        <GevoeligKeuzeVeld waarde={gevoelig} onKies={setGevoelig} />
 
         <Field
           label={t('nieuwdoel.identiteit')}

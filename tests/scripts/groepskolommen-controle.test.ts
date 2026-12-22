@@ -97,7 +97,7 @@ describe('ontleed', () => {
 });
 
 describe('de census zelf', () => {
-  it('draagt de vierenveertig relaties met een tabelbrede SELECT-grant', () => {
+  it('draagt de negenenveertig relaties met een tabelbrede SELECT-grant', () => {
     // 📏 Gemeten op 14-09-2026 tegen een verse opbouw (269 migraties): 40
     //    tabellen én 4 views. Die views ontbraken tot de security-ronde —
     //    `relkind in ('r','p')` sloot ze uit terwijl `pg_default_acl` objtype
@@ -138,7 +138,8 @@ describe('de census zelf', () => {
     //    klassementuitnodiging, eigenaar-only zoals `groep_demping`.
     // ⚠️ **48 sinds 0346, en dat was 47.** `weekpas_vensters` erbij (QS8-756): het achteraf-venster van de
     //    weekpas, eigenaar-only, want een open venster is een gemiste week.
-    expect(Object.keys(CENSUS)).toHaveLength(48);
+    // ⚠️ **49 sinds 0367, en dat was 48.** `doel_gevoeligheid` erbij (QS8-955): eigenaar-only.
+    expect(Object.keys(CENSUS)).toHaveLength(49);
   });
 
   it('heeft de vier views erin', () => {

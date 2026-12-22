@@ -112,6 +112,7 @@ export {
   type MijlpaalStatus,
 } from './mijlpaal-schemas';
 
+export { fetchGevoeligheid, zetGevoeligheid } from './gevoeligheid';
 export { bewaarInterview, fetchInterview, type Interview } from './interview';
 
 export {
