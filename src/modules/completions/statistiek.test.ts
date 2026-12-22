@@ -2,17 +2,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 /** De grens van de statistiekquery — QS8-749: pagineert, kapt af, en meldt een fout zonder rauwe tekst. */
 const range = vi.fn();
-const eq = vi.fn();
-const gte = vi.fn();
+const rpc = vi.fn();
 
 vi.mock('../../lib/supabase', () => {
   const keten: Record<string, unknown> = {};
-  keten.select = () => keten;
-  keten.eq = (...a: unknown[]) => (eq(...a), keten);
-  keten.gte = (...a: unknown[]) => (gte(...a), keten);
   keten.order = () => keten;
   keten.range = (...a: unknown[]) => range(...a);
-  return { supabase: () => ({ from: () => keten }) };
+  return { supabase: () => ({ rpc: (...a: unknown[]) => (rpc(...a), keten) }) };
 });
 vi.mock('../../lib/observability', () => ({ reportError: vi.fn() }));
 vi.mock('../../shared/i18n', () => ({ t: (s: string) => s }));
@@ -28,16 +24,14 @@ const volle = () =>
 
 beforeEach(() => {
   range.mockReset();
-  eq.mockReset();
-  gte.mockReset();
+  rpc.mockReset();
 });
 
 describe('fetchEigenVoltooiingsmomenten', () => {
-  it('filtert op de meegegeven eigenaar en op het begin van de periode', async () => {
+  it('vraagt alleen de eigen momenten, vanaf het begin van de periode', async () => {
     range.mockResolvedValue({ data: [], error: null });
     await fetchEigenVoltooiingsmomenten('u1', '2026-10-19T00:00:00Z');
-    expect(eq).toHaveBeenCalledWith('user_id', 'u1');
-    expect(gte).toHaveBeenCalledWith('submitted_at', '2026-10-19T00:00:00Z');
+    expect(rpc).toHaveBeenCalledWith('mijn_voltooiingsmomenten', { p_vanaf: '2026-10-19T00:00:00Z' });
   });
 
   it('stopt op een korte pagina en meldt niet afgekapt', async () => {
@@ -45,7 +39,7 @@ describe('fetchEigenVoltooiingsmomenten', () => {
     const uit = await fetchEigenVoltooiingsmomenten('u1', null);
     expect(uit.rijen).toHaveLength(STATISTIEK_PAGINA + 3);
     expect(uit.afgekapt).toBe(false);
-    expect(gte).not.toHaveBeenCalled();
+    expect(rpc).toHaveBeenCalledWith('mijn_voltooiingsmomenten', { p_vanaf: null });
   });
 
   it('kapt af na de maximale pagina en zegt dat', async () => {

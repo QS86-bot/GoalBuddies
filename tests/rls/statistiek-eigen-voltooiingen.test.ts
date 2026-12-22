@@ -1,14 +1,10 @@
 /**
  * De statistiekpagina leest alleen jouw eigen voltooiingen — QS8-749.
  *
- * ⚠️ **RLS is de grens en het `user_id`-filter kiest de eigen rijen.** `completions_select` laat een
- *    groepsgenoot de rijen van een lid óók lezen (hij moet kunnen goedkeuren), dus de test hieronder die
- *    dat vastlegt is een gedocumenteerd feit en geen lek. Wat de statistiek zuiver houdt is dat de
- *    insert-policy `user_id = auth.uid()` eist, óók op een eigen weekdoel.
- *
- * ⚠️ De vraag is dezelfde als die de pagina stelt (`fetchEigenVoltooiingsmomenten`): drie kolommen,
- *    `user_id` gelijk aan de eigen sessie, nieuwste eerst.
+ * ⚠️ **De grens is `auth.uid()` in `mijn_voltooiingsmomenten()`** (0368, QS8-969); er is geen parameter voor een ander.
+ *    Dat een rij met jouw `user_id` ook echt van jou is, dwingt de insert-policy af: ook op een eigen weekdoel.
  */
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { userCycle } from '../../src/shared/time/cycle';
@@ -23,11 +19,9 @@ describe.skipIf(!rlsTestsConfigured)('QS8-749 — de statistiek leest alleen eig
   let weekdoelId: string;
   let doelId: string;
 
-  const pagina = (wie: TestUser, van: string) =>
-    wie.db
-      .from('completions')
-      .select('cycle_start_date,submitted_at,superseded_by')
-      .eq('user_id', van)
+  const momenten = (wie: TestUser) =>
+    (wie.db as SupabaseClient)
+      .rpc('mijn_voltooiingsmomenten', { p_vanaf: null })
       .order('submitted_at', { ascending: false })
       .range(0, 499);
 
@@ -80,27 +74,26 @@ describe.skipIf(!rlsTestsConfigured)('QS8-749 — de statistiek leest alleen eig
   }, SETUP_TIMEOUT);
 
   it('de eigenaar krijgt haar eigen momenten, met een door de server gezet tijdstip', async () => {
-    const { data, error } = await pagina(anna, anna.id);
+    const { data, error } = await momenten(anna);
     expect(error).toBeNull();
     expect(data).toHaveLength(1);
     expect(Number.isNaN(Date.parse(data?.[0]?.submitted_at ?? ''))).toBe(false);
   });
 
-  it('wat de pagina van een groepsgenoot ophaalt (zijn eigen id) is leeg', async () => {
-    const { data, error } = await pagina(bram, bram.id);
-    expect(error).toBeNull();
-    expect(data).toEqual([]);
+  it('een groepsgenoot en een niet-lid krijgen met hetzelfde verzoek nul rijen', async () => {
+    for (const wie of [bram, carla]) {
+      const { data, error } = await momenten(wie);
+      expect(error).toBeNull();
+      expect(data).toEqual([]);
+    }
   });
 
-  it('een niet-lid krijgt met hetzelfde verzoek nul rijen en geen fout', async () => {
-    const { data, error } = await pagina(carla, anna.id);
+  it('de periode begint waar de pagina hem laat beginnen', async () => {
+    const { data, error } = await (anna.db as SupabaseClient).rpc('mijn_voltooiingsmomenten', {
+      p_vanaf: '2100-01-01T00:00:00Z',
+    });
     expect(error).toBeNull();
     expect(data).toEqual([]);
-  });
-
-  it('GEDOCUMENTEERD FEIT: een groepsgenoot ziet haar rijen zonder het filter wel (daarom bestaat het filter)', async () => {
-    const { data } = await pagina(bram, anna.id);
-    expect(data).toHaveLength(1);
   });
 
   it('niemand kan zich onder andermans id indienen, ook niet op een eigen weekdoel', async () => {

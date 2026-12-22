@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { userCycle } from '../../src/shared/time';
 
 import { adminDb, createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import { psql } from './psql-stack';
 
 const SETUP_TIMEOUT = 180_000;
 const TEST_TIMEOUT = 30_000;
@@ -147,18 +148,15 @@ describe.skipIf(!rlsTestsConfigured)('openstaande_beoordelingen — bladeren sla
       voltooiingen.push(voltooiing.data.id);
     }
 
-    // ⚠️ **De tijdstempels worden met de hand uit elkaar getrokken**, en dat is
-    //    geen gemak maar een eis. `submitted_at` staat op `now()`, en vier
-    //    inserts binnen één milliseconde geven vier gelijke waarden. Dan bepaalt
-    //    de id de volgorde, die is willekeurig, en dan toetst dit bestand een
-    //    volgorde die per run verandert. De cursor moet juist bewijzen dat hij op
-    //    een tótale ordening staat.
+    // ⚠️ **De weken worden met de hand uit elkaar getrokken**, en dat is geen gemak maar een eis. De wachtrij sorteert
+    //    sinds 0368 op week en dan op id; vier voltooiingen in dezelfde week staan dus op een volgorde die per run
+    //    verandert. Het indienmoment loopt met opzet áf: sorteert de functie daar weer op, dan draait de lijst om.
     for (const [i, id] of voltooiingen.entries()) {
-      const gezet = await adminDb()
-        .from('completions')
-        .update({ submitted_at: new Date(Date.UTC(2026, 0, 1, 12, i)).toISOString() })
-        .eq('id', id);
-      if (gezet.error) throw new Error(`tijdstempel ${i}: ${gezet.error.message}`);
+      psql(`
+        begin; set local session_replication_role = replica;
+        update completions set cycle_start_date = '2026-01-05'::date + ${7 * i},
+          submitted_at = '2026-06-01T12:00:00Z'::timestamptz - interval '${i} days' where id = '${id}';
+        commit;`);
     }
 
     f = { alice, bob, groep: uit.group.id, doelen, voltooiingen };

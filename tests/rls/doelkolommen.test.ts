@@ -274,7 +274,7 @@ describe.skipIf(!rlsTestsConfigured)('wat de groep van een doel te zien krijgt',
         //    mét de fout erin: precies vraag 3 van onwrikbare regel 18.
         for (const [titel, status] of [
           ['ZZ week 1', 'missed'],
-          ['ZZ week 2', 'todo'],
+          ['ZZ week 2', 'pending'],
         ] as const) {
           const { error } = await adminDb()
             .from('weekly_goals')
