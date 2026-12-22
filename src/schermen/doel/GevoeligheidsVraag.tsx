@@ -29,18 +29,43 @@ export function GevoeligKeuzeVeld({
 }
 
 /**
- * De vraag bij een bestaand doel: één keer, tot er een antwoord staat.
+ * Het antwoord bij een bestaand doel: de vraag zolang er geen is, daarna het antwoord met een wijzigknop.
  *
  * ⚠️ Bij een leesfout staat er niets: dan is niet bekend of er al geantwoord is, en opnieuw vragen zou een eerder
  *    antwoord stil kunnen overschrijven.
  */
 export function GevoeligheidsVraag({ goalId }: { readonly goalId: string }) {
   const { data, loading, error, herlaad } = useAsync(() => fetchGevoeligheid(goalId), [goalId]);
+  const [wijzigen, setWijzigen] = useState(false);
+
+  if (loading || error || data === undefined) return null;
+
+  if (data !== null && !wijzigen) {
+    return (
+      <Card>
+        <Caption>{t(data ? 'gevoelig.gegeven_ja' : 'gevoelig.gegeven_nee')}</Caption>
+        <Button variant="stil" block onPress={() => setWijzigen(true)}>
+          {t('gevoelig.wijzigen')}
+        </Button>
+      </Card>
+    );
+  }
+
+  return (
+    <Antwoordformulier
+      goalId={goalId}
+      onBewaard={() => {
+        setWijzigen(false);
+        herlaad();
+      }}
+    />
+  );
+}
+
+function Antwoordformulier({ goalId, onBewaard }: { readonly goalId: string; readonly onBewaard: () => void }) {
   const [keuze, setKeuze] = useState<GevoeligKeuze>('');
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<string | null>(null);
-
-  if (loading || error || data !== null) return null;
 
   async function bewaar() {
     if (keuze === '') return;
@@ -48,7 +73,7 @@ export function GevoeligheidsVraag({ goalId }: { readonly goalId: string }) {
     const uitkomst = await zetGevoeligheid(goalId, keuze === 'ja');
     setBezig(false);
     setFout(uitkomst.ok ? null : uitkomst.melding);
-    if (uitkomst.ok) herlaad();
+    if (uitkomst.ok) onBewaard();
   }
 
   return (

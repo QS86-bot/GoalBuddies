@@ -71,6 +71,24 @@ describe.skipIf(!rlsTestsConfigured)('het antwoord op de gevoeligheidsvraag (036
     expect(await rijenVan(genoot)).toEqual([]);
   });
 
+  it('geeft een ander op een beantwoord doel dezelfde weigering, en laat een rij niet verhuizen', async () => {
+    const insert = await tabel(genoot).insert({ goal_id: doel, gevoelig: false } as never);
+    expect(insert.error?.code).toBe('42501');
+    const upsert = await tabel(genoot).upsert({ goal_id: doel, gevoelig: false } as never, { onConflict: 'goal_id' });
+    expect(upsert.error?.code).toBe('42501');
+
+    const { data: vreemd } = await genoot.db
+      .from('goals')
+      .insert({ owner_id: genoot.id, title: 'van de genoot', category: 'other', target_date: '2099-01-01' })
+      .select('id')
+      .single();
+    const verhuis = await tabel(eigenaar)
+      .update({ goal_id: vreemd!.id } as never)
+      .eq('goal_id' as never, doel as never);
+    expect(verhuis.error?.code).toBe('42501');
+    expect(await rijenVan(eigenaar)).toEqual([{ gevoelig: true }]);
+  });
+
   it('laat een ander het antwoord niet wijzigen of weghalen', async () => {
     await tabel(genoot).update({ gevoelig: false } as never).eq('goal_id' as never, doel as never);
     await tabel(genoot).delete().eq('goal_id' as never, doel as never);

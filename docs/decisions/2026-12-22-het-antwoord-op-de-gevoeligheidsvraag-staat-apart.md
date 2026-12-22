@@ -23,6 +23,9 @@ niet vanzelf vrij. Dat is een open punt vóór zakelijk gebruik.
 
 ## Aannames
 
-- De eigenaar mag zijn antwoord wijzigen, niet weghalen.
+- De eigenaar mag zijn antwoord wijzigen (knop op het doelscherm), niet weghalen. **Open voor Quinten:** wissen,
+  en een optie "zeg ik liever niet". Onder AVG art. 7 lid 3 moet intrekken even makkelijk zijn als geven; of een
+  verplichte vraag een vrije toestemming geeft, is een juridische vraag.
+- "Alleen jij" betekent: geen andere gebruiker. Beheer (service_role, dashboard) kan het lezen.
 - Een mislukte opslag na het aanmaken houdt het doel; het doelscherm vraagt opnieuw.
 - Er bestaat nog geen AVG-export. Komt die, dan hoort deze tabel erin. Accountverwijdering neemt de rij mee (cascade).
