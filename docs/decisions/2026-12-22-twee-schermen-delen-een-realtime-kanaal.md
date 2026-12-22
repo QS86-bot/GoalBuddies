@@ -25,6 +25,10 @@ Dit is regel 18, vraag 6: "er is er altijd precies één" was "er kunnen er meer
 
 - **Sluit de server het gedeelde kanaal, dan opent het volgende scherm een nieuw.** Dat was bevinding L1 (Laag) van de security-review: zonder deze regel haakte elk later scherm aan bij een dood kanaal. Het heropent niet vanzelf, want een server die blijft sluiten gaf dan een lus.
 
+- **Een kanaal hoort bij een account.** Het account is een verplicht argument van `volgBeoordelingen()` en `volgChat()`. Zonder account gaat er niets open, en een ander account krijgt een eigen kanaal. 📏 De toets op uitloggen vond twee fouten, allebei op een echte export:
+  - **Na uitloggen bleef het kanaal van A open.** Tabbladen blijven gemount, dus niemand zegde op.
+  - **Bij een koude start luisterde de app anoniem.** Het scherm mount eerder dan de sessie bekend is. Het kanaal ging zonder gebruikerstoken naar de server. supabase-js zet het token daarna wel klaar, maar stuurt het alleen na aan een kanaal dat al aangemeld is. RLS ziet dan een anonieme bezoeker, dus er komt naar verwachting geen melding binnen tot het token vernieuwd wordt. Het ontbrekende token is gemeten; het uitblijven van meldingen op productie niet.
+
 **Afgewezen:** alleen een uniek volgnummer, ook voor de beoordelingen. Dat is kleiner, maar geeft drie kanalen voor dezelfde vraag.
 
 ⚠️ Het eerste voorstel op het issue noemde nog een reden: `removeChannel()` zou asynchroon zijn, waardoor snel opzeggen en heropenen misgaat. 📏 Dat klopt niet. Een aangemeld kanaal gaat er synchroon uit, en die toets was ook zonder de fix groen. Hij staat er nog, als vangnet voor een volgende versie van supabase-js.
@@ -33,16 +37,20 @@ Dit is regel 18, vraag 6: "er is er altijd precies één" was "er kunnen er meer
 
 | Toets | Wat hij doet | Rood gezien |
 |---|---|---|
-| `tests/beloftes/realtime-tegelijk.test.ts` | beide abonnementen op de echte supabase-js-client, met alleen de socket vervangen; plus: nergens anders een `.channel(` | zonder de fix, en op elf mutaties |
-| `tests/browser/tabbladen.test.ts` | Vandaag → Groep → Vandaag, andersom, en de knop Beoordelen, op een echte export | alle drie op de export van `main` |
+| `tests/beloftes/realtime-tegelijk.test.ts` | beide abonnementen op de echte supabase-js-client, met alleen de socket vervangen; plus: nergens anders een `.channel(` | zonder de fix, en op de mutaties hieronder |
+| `tests/browser/tabbladen.test.ts` | Vandaag → Groep → Vandaag, andersom, de knop Beoordelen, en uitloggen en inloggen als een ander (op Profiel, en in een ander browsertabblad), op een echte export | de eerste drie op de export van `main`; de accountwissel op de versie zonder accountargument |
 
 De mutaties: volgnummer weg, niet delen, niet leegmaken na de laatste, te vroeg sluiten, nooit sluiten, de functie als sleutel, `*` in plaats van `INSERT`, een eigen `.channel(` in de chat, het groepsfilter weg, `dicht()` niet aanroepen, en een late sluiting die het huidige kanaal vergeet. "De functie als sleutel" bleef eerst groen; daarvoor is de toets met twee schermen en dezelfde functie toegevoegd.
+
+Voor het account: de `null`-grens weg, één kanaal voor alle accounts, `dicht()` zonder werking, en nooit sluiten. Alle vier rood.
 
 De browsertest draait in de poort en 's nachts (`browsertest.yml`), niet op elke PR. De eerste test draait wel in elke `npm test`.
 
 ## 4. De security-review
 
 Regel 19: verplicht, want dit raakt de goedkeuring. Oordeel: akkoord, geen lek. De app geeft geen gegevens uit het kanaal door: een melding laat het scherm opnieuw ophalen, onder RLS en het token van dat moment. L1 staat in §2 en is verwerkt.
+
+Een tweede review bekeek `dicht()` en het accountargument: akkoord, niets kritieks of middels. Verwerkt: B ziet nooit even de telling van A, en een toets houdt vast dat alleen de twee getoetste abonnementen `eigenKanaal()` aanroepen. Open gelaten, met een rij in `docs/ENGINEER-REVIEW.md`: na een sluiting door de server blijven bestaande schermen stil tot er een nieuw scherm luistert.
 
 ## 5. Niet gemeten
 

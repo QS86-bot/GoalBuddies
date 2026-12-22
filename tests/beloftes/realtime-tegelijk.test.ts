@@ -109,7 +109,9 @@ afterEach(async () => {
   await client.removeAllChannels();
 });
 
-type Volg = (cb: () => void) => () => void;
+type Volg = (cb: () => void, account?: string | null) => () => void;
+const A = 'account-a';
+const B = 'account-b';
 
 const GEVALLEN: readonly {
   readonly naam: string;
@@ -118,7 +120,10 @@ const GEVALLEN: readonly {
 }[] = [
   {
     naam: 'volgBeoordelingen',
-    laad: async () => (await import('../../src/modules/completions/approvals')).volgBeoordelingen,
+    laad: async () => {
+      const { volgBeoordelingen } = await import('../../src/modules/completions/approvals');
+      return (cb, account = A) => volgBeoordelingen(account, cb);
+    },
     bindingen: [
       { event: 'INSERT', schema: 'public', table: 'completions' },
       { event: 'UPDATE', schema: 'public', table: 'weekly_goals' },
@@ -128,7 +133,7 @@ const GEVALLEN: readonly {
     naam: 'volgChat',
     laad: async () => {
       const { volgChat } = await import('../../src/modules/buddies/chat');
-      return (cb) => volgChat('groep-1', cb);
+      return (cb, account = A) => volgChat(account, 'groep-1', cb);
     },
     bindingen: [{ event: 'INSERT', schema: 'public', table: 'chat_messages', filter: 'group_id=eq.groep-1' }],
   },
@@ -168,7 +173,7 @@ describe.each(GEVALLEN)('$naam: twee schermen tegelijk', ({ laad, bindingen }) =
     const stopOud = volg(oud);
     await even();
     stopOud();
-    // ⚠️ Zonder wachten: `removeChannel()` is asynchroon, en het oude kanaal staat er dan nog.
+    // Zonder wachten: vandaag ruimt `removeChannel()` synchroon op; dit is het vangnet voor een versie die dat niet doet.
     const stopNieuw = volg(nieuw);
     await even();
     meld();
@@ -243,10 +248,55 @@ describe.each(GEVALLEN)('$naam: twee schermen tegelijk', ({ laad, bindingen }) =
   });
 });
 
+describe.each(GEVALLEN)('$naam: het account', ({ laad, bindingen }) => {
+  it('zonder account gaat er geen kanaal open, en opzeggen kan gewoon', async () => {
+    const volg = await laad();
+    const stop = volg(vi.fn(), null);
+    await even();
+    expect(Nepsocket.joins).toEqual([]);
+    expect(client.getChannels()).toHaveLength(0);
+    stop();
+  });
+
+  it('A logt uit en B logt in: het kanaal van A is weg en A hoort niets meer', async () => {
+    const volg = await laad();
+    const a = vi.fn();
+    const b = vi.fn();
+    const stops = [volg(a, A), volg(a, A), volg(a, A)];
+    await even();
+    const vanA = [...Nepsocket.open.keys()];
+    for (const stop of stops) stop();
+    await even();
+    expect(Nepsocket.open.size).toBe(0);
+
+    const stopB = volg(b, B);
+    await even();
+    Nepsocket.wijziging(bindingen[0]!.event, bindingen[0]!.table);
+    expect(a).not.toHaveBeenCalled();
+    expect(b).toHaveBeenCalledTimes(1);
+    expect([...Nepsocket.open.keys()].filter((topic) => vanA.includes(topic))).toEqual([]);
+    stopB();
+  });
+
+  it('blijft er toch een luisteraar van A hangen, dan haakt B niet aan bij zijn kanaal', async () => {
+    const volg = await laad();
+    const stopA = volg(vi.fn(), A);
+    await even();
+    const vanA = [...Nepsocket.open.keys()];
+    const stopB = volg(vi.fn(), B);
+    await even();
+    stopA();
+    await even();
+    expect(Nepsocket.open.size).toBe(1);
+    expect([...Nepsocket.open.keys()]).not.toEqual(vanA);
+    stopB();
+  });
+});
+
 describe('volgBeoordelingen deelt één kanaal', () => {
   it('drie schermen kosten één realtime-kanaal', async () => {
     const { volgBeoordelingen } = await import('../../src/modules/completions/approvals');
-    const stops = [volgBeoordelingen(vi.fn()), volgBeoordelingen(vi.fn()), volgBeoordelingen(vi.fn())];
+    const stops = [volgBeoordelingen(A, vi.fn()), volgBeoordelingen(A, vi.fn()), volgBeoordelingen(A, vi.fn())];
     await even();
     expect(client.getChannels()).toHaveLength(1);
     expect(Nepsocket.joins).toHaveLength(1);
@@ -278,13 +328,13 @@ describe('de server sluit het gedeelde kanaal', () => {
     const { volgBeoordelingen } = await import('../../src/modules/completions/approvals');
     const stond = vi.fn();
     const nieuw = vi.fn();
-    const stopStond = volgBeoordelingen(stond);
+    const stopStond = volgBeoordelingen(A, stond);
     await even();
     Nepsocket.sluitAlles();
     await even();
     expect(client.getChannels()).toHaveLength(0);
 
-    const stopNieuw = volgBeoordelingen(nieuw);
+    const stopNieuw = volgBeoordelingen(A, nieuw);
     await even();
     Nepsocket.wijziging('INSERT', 'completions');
     expect(stond).toHaveBeenCalledTimes(1);
@@ -306,10 +356,10 @@ describe('de server sluit het gedeelde kanaal', () => {
       dichtmelders.push(dicht);
       return sluit;
     });
-    volg(vi.fn())();
-    const stop = volg(vi.fn());
+    volg(A, vi.fn())();
+    const stop = volg(A, vi.fn());
     dichtmelders[0]!();
-    const stopTweede = volg(vi.fn());
+    const stopTweede = volg(A, vi.fn());
     expect(dichtmelders).toHaveLength(2);
     stop();
     stopTweede();
@@ -321,8 +371,8 @@ it('na de laatste opzegging opent een nieuwe luisteraar opnieuw, ook als het kan
   const { gedeeldAbonnement } = await import('../../src/lib/realtime');
   const open = vi.fn(() => () => {});
   const volg = gedeeldAbonnement(open);
-  volg(vi.fn())();
-  volg(vi.fn())();
+  volg(A, vi.fn())();
+  volg(A, vi.fn())();
   expect(open).toHaveBeenCalledTimes(2);
 });
 
@@ -332,6 +382,12 @@ describe('geen enkel ander bestand opent zelf een kanaal', () => {
     expect(alles.length).toBeGreaterThan(100);
     expect(alles.some((b) => b.pad === 'src/lib/realtime.ts')).toBe(true);
     expect(overtredingen(alles)).toEqual([]);
+  });
+
+  // ⚠️ `eigenKanaal()` kent geen account. Een derde aanroeper moet zelf niets openen zonder account, en hoort dan in GEVALLEN hierboven.
+  it('alleen de twee getoetste abonnementen roepen eigenKanaal aan', () => {
+    const aanroepers = bronnen().filter(({ pad, bron }) => pad !== 'src/lib/realtime.ts' && /\beigenKanaal\s*\(/.test(bron));
+    expect(aanroepers.map((b) => b.pad).sort()).toEqual(['src/modules/buddies/chat.ts', 'src/modules/completions/approvals.ts']);
   });
 
   it('vindt de vorm die brak, ook over twee regels, en laat eigenKanaal met rust', () => {
