@@ -97,7 +97,7 @@ describe('ontleed', () => {
 });
 
 describe('de census zelf', () => {
-  it('draagt de vierenveertig relaties met een tabelbrede SELECT-grant', () => {
+  it('draagt de zevenenveertig relaties met een tabelbrede SELECT-grant', () => {
     // 📏 Gemeten op 14-09-2026 tegen een verse opbouw (269 migraties): 40
     //    tabellen én 4 views. Die views ontbraken tot de security-ronde —
     //    `relkind in ('r','p')` sloot ze uit terwijl `pg_default_acl` objtype
@@ -138,7 +138,9 @@ describe('de census zelf', () => {
     //    klassementuitnodiging, eigenaar-only zoals `groep_demping`.
     // ⚠️ **48 sinds 0346, en dat was 47.** `weekpas_vensters` erbij (QS8-756): het achteraf-venster van de
     //    weekpas, eigenaar-only, want een open venster is een gemiste week.
-    expect(Object.keys(CENSUS)).toHaveLength(48);
+    // ⚠️ **47 sinds 0367, en dat was 48.** `completions` eruit (QS8-954): `note` en
+    //    `attachment_url` zijn niet meer tabelbreed leesbaar.
+    expect(Object.keys(CENSUS)).toHaveLength(47);
   });
 
   it('heeft de vier views erin', () => {
@@ -149,7 +151,7 @@ describe('de census zelf', () => {
     }
   });
 
-  it('merkt er tweeëntwintig als groepszichtbaar', () => {
+  it('merkt er eenentwintig als groepszichtbaar', () => {
     // ⚠️ `groups` is makkelijk te missen: `groups_select` is
     //    `mag_groep_lezen(id)` en delegeert naar een functie.
     const groeps = Object.entries(CENSUS)
@@ -162,7 +164,8 @@ describe('de census zelf', () => {
     // ⚠️ 23 sinds 0298: `reports` stond als groepszichtbaar in de census en
     //    heeft geen tabelbrede grant meer. Zie de toets hierboven.
     // ⚠️ 22 sinds 0307: `breathers_select` is eigenaar-only (besluit 19-11-2026).
-    expect(groeps).toHaveLength(22);
+    // ⚠️ 21 sinds 0367: `completions` heeft geen tabelbrede grant meer.
+    expect(groeps).toHaveLength(21);
     expect(groeps).not.toContain('breathers');
     expect(groeps).toContain('groups');
     expect(groeps).toContain('weekly_goals');
