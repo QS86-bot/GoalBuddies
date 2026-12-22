@@ -3,6 +3,7 @@
 **Datum:** 21-12-2026 (gebouwd 22-12-2026)
 **Issue:** QS8-930, functie 1 van QS8-923, variant (c). Sluit de nachtuilmarge van QS8-253 af.
 **Status:** gebouwd, geen migratie.
+**Besluit Quinten 22-12:** afdrukken akkoord (`docs/afdrukken/qs8-930/`).
 
 ## Wat er gebouwd is
 
