@@ -1,4 +1,4 @@
--- 0367_notitie_en_bewijsfoto_alleen_voor_eigenaar_en_beoordelaar.sql — een groepsgenoot leest de notitie en de bewijsfoto niet meer
+-- 0368_notitie_en_bewijsfoto_alleen_voor_eigenaar_en_beoordelaar.sql — een groepsgenoot leest de notitie en de bewijsfoto niet meer
 --
 -- ROLLBACK-PAD:
 --   grant select on public.completions to authenticated;

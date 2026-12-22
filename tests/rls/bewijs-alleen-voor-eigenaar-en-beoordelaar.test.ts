@@ -8,7 +8,7 @@ import { adminDb, createTestUser, removeTestUsers, rlsTestsConfigured, type Test
 import { psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * De notitie en de bewijsfoto van een voltooiing — 0367, QS8-954.
+ * De notitie en de bewijsfoto van een voltooiing — 0368, QS8-954.
  *
  * De belofte: **een groepsgenoot leest ze niet, ook niet met één API-verzoek.**
  * De eigenaar leest ze, en een beoordelaar zolang de voltooiing op een oordeel
@@ -45,7 +45,7 @@ interface Fixture {
   pad: string;
 }
 
-describe.skipIf(!rlsTestsConfigured)('notitie en bewijsfoto van een voltooiing (0367)', () => {
+describe.skipIf(!rlsTestsConfigured)('notitie en bewijsfoto van een voltooiing (0368)', () => {
   let f: Fixture;
 
   /** Wat `voltooiing_bewijs()` deze gebruiker geeft. */
@@ -153,7 +153,7 @@ describe.skipIf(!rlsTestsConfigured)('notitie en bewijsfoto van een voltooiing (
     it('geeft de groepsgenoot de rest van de rij nog wel', async () => {
       const { data, error } = await f.bob.db
         .from('completions')
-        .select('id, weekly_goal_id, achieved_level, cycle_start_date, submitted_at, superseded_by, user_id')
+        .select('id, weekly_goal_id, achieved_level, cycle_start_date, superseded_by, user_id')
         .eq('id', f.voltooiing);
       expect(error).toBeNull();
       expect(data).toHaveLength(1);

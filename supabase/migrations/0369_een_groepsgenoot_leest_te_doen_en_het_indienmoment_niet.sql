@@ -1,6 +1,6 @@
--- 0368_een_groepsgenoot_leest_te_doen_en_het_indienmoment_niet.sql — QS8-969: "nog niets ingediend" is niet meer langs de toestemming heen te lezen
+-- 0369_een_groepsgenoot_leest_te_doen_en_het_indienmoment_niet.sql — QS8-969: "nog niets ingediend" is niet meer langs de toestemming heen te lezen
 --
--- ⚠️ Stapelt op 0367 van QS8-925 (de toestemming) en 0367 van QS8-954 (de kolomgrant op `completions`), en landt na
+-- ⚠️ Stapelt op 0367 van QS8-925 (de toestemming) en 0368 van QS8-954 (de kolomgrant op `completions`), en landt na
 --    allebei. Wie als tweede merget, hernummert.
 --
 -- ⚠️ **Uitrolvolgorde: eerst de webclient, dan deze migratie** (zelfde als QS8-954, `docs/DEPLOY.md` §2.5e).
@@ -9,11 +9,14 @@
 --   `weekly_goals_select` terug op het lichaam van 0321;
 --   grant select (submitted_at) on public.completions to authenticated;
 --   grant select on public.completion_approval_rules to authenticated;
---   `openstaande_beoordelingen()` terug op het lichaam van 0367 (QS8-954);
+--   `openstaande_beoordelingen()` terug op het lichaam van 0368 (QS8-954);
 --   drop function if exists public.mag_open_week_zien(uuid);
 --   drop function if exists public.mijn_voltooiingsmomenten(timestamptz);   -- pas als de webclient ook terug is
 --
 -- laat bewust vallen: c.submitted_at as submitted_at,
+-- laat bewust vallen: and status <> all (array['missed', 'carried', 'cancelled', 'excused']))
+-- laat bewust vallen: or deelt_open_groep_met_doel(goal_id)
+-- ⚠️ Die laatste twee komen terug met `todo` erbij respectievelijk ervoor; er gaat geen tak weg.
 --
 -- ---------------------------------------------------------------------------
 -- Waar dit vandaan komt
@@ -123,7 +126,7 @@ comment on function public.mijn_voltooiingsmomenten(timestamptz) is
 -- 3. De wachtrij sorteert op week
 -- ---------------------------------------------------------------------------
 --
--- Lichaam van 0367 (QS8-954), met één regel anders. De functie is invoker en zou na §2 omvallen op `submitted_at`.
+-- Lichaam van 0368 (QS8-954), met één regel anders. De functie is invoker en zou na §2 omvallen op `submitted_at`.
 
 CREATE OR REPLACE FUNCTION public.openstaande_beoordelingen(p_limit integer DEFAULT 20, p_na_at timestamp with time zone DEFAULT NULL::timestamp with time zone, p_na_id uuid DEFAULT NULL::uuid)
  RETURNS TABLE(completion_id uuid, weekly_goal_id uuid, group_id uuid, owner_id uuid, owner_name text, owner_avatar text, goal_title text, weekly_title text, floor_text text, ceiling_text text, achieved_level text, note text, attachment_url text, submitted_at timestamp with time zone, approvals_done integer, approvals_required integer, total_open bigint)

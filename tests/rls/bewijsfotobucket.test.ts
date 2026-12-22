@@ -370,7 +370,7 @@ describe.runIf(beschikbaar)('de bewijsfoto-bucket (0227) en de kolomgrens (0229)
 
   describe('de grendels die geen enkel scherm laat zien', () => {
     it('houdt de schrijfhulp op invoker en de leeshulp op definer', () => {
-      // ⚠️ `mag_bewijsfoto_lezen()` was invoker tot 0367: sinds `attachment_url`
+      // ⚠️ `mag_bewijsfoto_lezen()` was invoker tot 0368: sinds `attachment_url`
       //    niet meer in de kolomgrant staat, kan de opzoeking op pad niet anders
       //    dan als definer. Het statusfilter dat ze van de RLS erfde, staat nu in
       //    `mag_bewijs_zien()`; de naadtest toetst het op een gemiste week.

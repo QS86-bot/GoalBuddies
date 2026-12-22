@@ -8,7 +8,7 @@
  *    **het object en de rij zijn twee onafhankelijk geautoriseerde dingen die de
  *    app als één ding presenteert.**
  *
- * ⚠️⚠️ **Sinds 0367 (QS8-954) is de grens smaller dan de rij.** De notitie en de
+ * ⚠️⚠️ **Sinds 0368 (QS8-954) is de grens smaller dan de rij.** De notitie en de
  *    foto staan niet in de kolomgrant van `completions`. Ze komen er alleen uit
  *    via `voltooiing_bewijs()`: de eigenaar altijd, een groepsgenoot zolang het
  *    weekdoel `pending` is. Het object volgt dezelfde voorwaarde.
@@ -235,11 +235,11 @@ describe.runIf(beschikbaar)('een bewijsfoto volgt zijn voltooiing', () => {
     });
   });
 
-  it('geeft een open groep de rij van een gemiste week, en niet het bewijs (A41, 0367)', () => {
+  it('geeft een open groep de rij van een gemiste week, en niet het bewijs (A41, 0368)', () => {
     // ⚠️ Een open groep ziet tegenslag: de rij blijft voor haar leesbaar, via het
     //    statusfilter en `deelt_open_groep_met_doel()` van `weekly_goals_select`.
     //    De foto niet: de open-groeptekst zegt dat je notities van jou blijven, en
-    //    sinds 0367 is een groepsgenoot alleen beoordelaar zolang de week wacht.
+    //    sinds 0368 is een groepsgenoot alleen beoordelaar zolang de week wacht.
     const eve = randomUUID();
     psql(
       `insert into auth.users (id, email) values ('${eve}', '${eve}@open.local')

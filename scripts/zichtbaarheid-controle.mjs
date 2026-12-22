@@ -142,6 +142,12 @@ export const OPPERVLAKKEN = new Map([
  *    een nieuwe naam valt in geen van beide en komt bovendrijven.
  */
 export const GEEN_OPPERVLAK = new Map([
+  [
+    'functie:mag_open_week_zien',
+    'De poort voor de `todo`-tak van `weekly_goals_select` (0369, QS8-969): een openstaande week alleen in een open ' +
+      'groep waar de eigenaar zelf ja zei. Mechanisme en geen oppervlak; het oppervlak is de policy, en wat een ja ' +
+      'opent staat in `toestemming.punt_week` en niet in `zichtbaarheid.open_uitleg`.',
+  ],
   ['functie:lid_van_open_groep', 'De hulpfunctie zelf — dit ís het mechanisme.'],
   [
     'functie:vorm_een_buddygroep',

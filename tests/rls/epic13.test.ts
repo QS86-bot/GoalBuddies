@@ -113,7 +113,10 @@ describe.skipIf(!rlsTestsConfigured)('EPIC 13 — open of beschermde groepen', (
   }
 
   /**
-   * Een doel met twee weekdoelen: één `todo` en één `missed`.
+   * Een doel met twee weekdoelen: één ingediend (`pending`) en één `missed`.
+   *
+   * ⚠️ Ingediend en niet `todo`: een week op `todo` leest een groepsgenoot sinds 0369 (QS8-969) niet meer zonder een
+   *    ja van de eigenaar. Dat staat in `tests/rls/open-week-alleen-met-ja.test.ts`; hier gaat het om `missed`.
    *
    * ⚠️ `missed` is de status waar het hele oppervlak om draait. `status` staat
    *    sinds 0023 op slot voor de eigenaar zelf, dus dat zetten gaat via de
@@ -151,12 +154,22 @@ describe.skipIf(!rlsTestsConfigured)('EPIC 13 — open of beschermde groepen', (
       if (koppeling.error) throw new Error(`koppeling ${titel}: ${koppeling.error.message}`);
     }
 
-    const gepland = await f.alice.db.from('weekly_goals').insert({
-      goal_id: doel.data.id,
-      title: `${titel}-GEPLAND`,
-      cycle_start_date: cycleStart,
-    });
-    if (gepland.error) throw new Error(`gepland weekdoel ${titel}: ${gepland.error.message}`);
+    const gepland = await f.alice.db
+      .from('weekly_goals')
+      .insert({
+        goal_id: doel.data.id,
+        title: `${titel}-INGEDIEND`,
+        cycle_start_date: cycleStart,
+      })
+      .select('id')
+      .single();
+    if (gepland.error) throw new Error(`ingediend weekdoel ${titel}: ${gepland.error.message}`);
+
+    const indienen = await admin
+      .from('weekly_goals')
+      .update({ status: 'pending' })
+      .eq('id', gepland.data.id);
+    if (indienen.error) throw new Error(`pending zetten ${titel}: ${indienen.error.message}`);
 
     const gemist = await f.alice.db
       .from('weekly_goals')
@@ -411,7 +424,7 @@ describe.skipIf(!rlsTestsConfigured)('EPIC 13 — open of beschermde groepen', (
         // ⚠️ Dit is de bestaande belofte van 0019/0020/0045/0047 en hij moet
         //    ongewijzigd overeind blijven. Wordt deze rood, dan heeft besluit
         //    A41 domeinregel 7 niet verruimd maar afgeschaft.
-        expect(await zichtbareWeekdoelen(f.bob, f.doelBeschermd)).toEqual(['BESCHERMD-GEPLAND']);
+        expect(await zichtbareWeekdoelen(f.bob, f.doelBeschermd)).toEqual(['BESCHERMD-INGEDIEND']);
       },
       TEST_TIMEOUT,
     );
@@ -421,7 +434,7 @@ describe.skipIf(!rlsTestsConfigured)('EPIC 13 — open of beschermde groepen', (
       async () => {
         expect(await zichtbareWeekdoelen(f.bob, f.doelOpen)).toEqual([
           'OPEN-GEMIST',
-          'OPEN-GEPLAND',
+          'OPEN-INGEDIEND',
         ]);
       },
       TEST_TIMEOUT,
@@ -432,11 +445,11 @@ describe.skipIf(!rlsTestsConfigured)('EPIC 13 — open of beschermde groepen', (
       async () => {
         expect(await zichtbareWeekdoelen(f.alice, f.doelBeschermd)).toEqual([
           'BESCHERMD-GEMIST',
-          'BESCHERMD-GEPLAND',
+          'BESCHERMD-INGEDIEND',
         ]);
         expect(await zichtbareWeekdoelen(f.alice, f.doelOpen)).toEqual([
           'OPEN-GEMIST',
-          'OPEN-GEPLAND',
+          'OPEN-INGEDIEND',
         ]);
       },
       TEST_TIMEOUT,
@@ -462,9 +475,9 @@ describe.skipIf(!rlsTestsConfigured)('EPIC 13 — open of beschermde groepen', (
         //    kregen ze allebei alles — en dan lekt de beschermde groep.
         expect(await zichtbareWeekdoelen(f.bob, f.doelGemengd)).toEqual([
           'GEMENGD-GEMIST',
-          'GEMENGD-GEPLAND',
+          'GEMENGD-INGEDIEND',
         ]);
-        expect(await zichtbareWeekdoelen(f.carol, f.doelGemengd)).toEqual(['GEMENGD-GEPLAND']);
+        expect(await zichtbareWeekdoelen(f.carol, f.doelGemengd)).toEqual(['GEMENGD-INGEDIEND']);
       },
       TEST_TIMEOUT,
     );
@@ -598,7 +611,7 @@ describe.skipIf(!rlsTestsConfigured)('EPIC 13 — open of beschermde groepen', (
         // doel niet, en ziet hem nu wel — zonder dat er één rij herschreven is.
         expect(await zichtbareWeekdoelen(f.bob, f.doelSchakel)).toEqual([
           'SCHAKEL-GEMIST',
-          'SCHAKEL-GEPLAND',
+          'SCHAKEL-INGEDIEND',
         ]);
       },
       TEST_TIMEOUT,
@@ -630,7 +643,7 @@ describe.skipIf(!rlsTestsConfigured)('EPIC 13 — open of beschermde groepen', (
 
         expect(antwoord.ok).toBe(true);
         expect(await zichtbaarheidVan(f.groepSchakel)).toBe('beschermd');
-        expect(await zichtbareWeekdoelen(f.bob, f.doelSchakel)).toEqual(['SCHAKEL-GEPLAND']);
+        expect(await zichtbareWeekdoelen(f.bob, f.doelSchakel)).toEqual(['SCHAKEL-INGEDIEND']);
       },
       TEST_TIMEOUT,
     );
@@ -1125,7 +1138,7 @@ describe.skipIf(!rlsTestsConfigured)('EPIC 13 — open of beschermde groepen', (
           .from('weekly_goals')
           .select('id')
           .eq('goal_id', f.doelOpen)
-          .eq('title', 'OPEN-GEPLAND')
+          .eq('title', 'OPEN-INGEDIEND')
           .single();
         if (weekdoel.error || weekdoel.data === null) {
           throw new Error(`weekdoel zoeken: ${weekdoel.error?.message}`);

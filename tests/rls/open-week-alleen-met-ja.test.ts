@@ -5,7 +5,7 @@ import { createTestUser, registreerGroep, removeTestUsers, rlsTestsConfigured, t
 import { psql, psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * "Nog niets ingediend" is alleen te lezen van wie daar ja op zei — QS8-969, migratie 0368.
+ * "Nog niets ingediend" is alleen te lezen van wie daar ja op zei — QS8-969, migratie 0369.
  *
  * ⚠️ **De belofte is er een over één API-verzoek**, dus elke toets leest met het JWT van een groepsgenoot uit de tabel
  *    zelf. Een weigering staat steeds naast een rij die hij wél ziet (`approved`): een kijker die niets ziet, is anders

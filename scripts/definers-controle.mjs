@@ -602,6 +602,17 @@ export function beoordeel(gevonden, register = REGISTER, soort = undefined) {
  */
 const LEESREGISTER = new Map([
   [
+    'mag_open_week_zien',
+    'Poort: `lid_deelt_met_groep()` in dezelfde open groep (QS8-969, 0369). Geeft een boolean over een week-id, alleen ' +
+      '`true` bij een week op `todo` van wie voor die groep ja zei. `false` zegt niet wie geen ja gaf. ' +
+      '`tests/rls/open-week-alleen-met-ja.test.ts`.',
+  ],
+  [
+    'mijn_voltooiingsmomenten',
+    'Poort: `c.user_id = auth.uid()` (QS8-969, 0369). Alleen je eigen indienmomenten; de parameter kiest een periode ' +
+      'en nooit een persoon. `tests/rls/statistiek-eigen-voltooiingen.test.ts`.',
+  ],
+  [
     'mijn_groepstoestemmingen',
     'Poort: `m.user_id = auth.uid()` op `group_members` (QS8-925, 0367). Geeft je eigen actieve groepen met je eigen ' +
       'antwoord; de parameter kiest een groep en nooit een persoon. Niemands week is eruit af te leiden. ' +
@@ -791,12 +802,12 @@ const LEESREGISTER = new Map([
   [
     'voltooiing_bewijs',
     'Geeft alleen `note` en `attachment_url`, en alleen als `mag_bewijs_zien()` ja zegt: de eigenaar (`g.owner_id = auth.uid()`), ' +
-      'of een groeps- of teamgenoot zolang het weekdoel `pending` is en de voltooiing niet vervangen (QS8-954, 0367). ' +
+      'of een groeps- of teamgenoot zolang het weekdoel `pending` is en de voltooiing niet vervangen (QS8-954, 0368). ' +
       'Getoetst in `tests/rls/bewijs-alleen-voor-eigenaar-en-beoordelaar.test.ts`.',
   ],
   [
     'mag_bewijsfoto_lezen',
-    'Poort is `mag_bewijs_zien()` op de voltooiing die aan dit pad hangt; geeft een boolean over de aanroeper (0367). ' +
+    'Poort is `mag_bewijs_zien()` op de voltooiing die aan dit pad hangt; geeft een boolean over de aanroeper (0368). ' +
       'Definer omdat `attachment_url` niet meer in de kolomgrant staat.',
   ],
 ]);

@@ -138,9 +138,10 @@ describe('de census zelf', () => {
     //    klassementuitnodiging, eigenaar-only zoals `groep_demping`.
     // ⚠️ **48 sinds 0346, en dat was 47.** `weekpas_vensters` erbij (QS8-756): het achteraf-venster van de
     //    weekpas, eigenaar-only, want een open venster is een gemiste week.
-    // ⚠️ **49 sinds de twee migraties 0367, en dat was 48.** `groep_toestemming` en `groep_toestemming_events` erbij
+    // ⚠️ **49 sinds 0367 en 0368, en dat was 48.** `groep_toestemming` en `groep_toestemming_events` erbij
     //    (QS8-925, eigenaar-only), `completions` eruit (QS8-954: niet meer tabelbreed leesbaar).
-    expect(Object.keys(CENSUS)).toHaveLength(49);
+    // ⚠️ **48 sinds 0369, en dat was 49.** `completion_approval_rules` eruit (QS8-969): `created_at` is het indienmoment.
+    expect(Object.keys(CENSUS)).toHaveLength(48);
   });
 
   it('heeft de vier views erin', () => {
@@ -151,7 +152,7 @@ describe('de census zelf', () => {
     }
   });
 
-  it('merkt er eenentwintig als groepszichtbaar', () => {
+  it('merkt er twintig als groepszichtbaar', () => {
     // ⚠️ `groups` is makkelijk te missen: `groups_select` is
     //    `mag_groep_lezen(id)` en delegeert naar een functie.
     const groeps = Object.entries(CENSUS)
@@ -164,8 +165,9 @@ describe('de census zelf', () => {
     // ⚠️ 23 sinds 0298: `reports` stond als groepszichtbaar in de census en
     //    heeft geen tabelbrede grant meer. Zie de toets hierboven.
     // ⚠️ 22 sinds 0307: `breathers_select` is eigenaar-only (besluit 19-11-2026).
-    // ⚠️ 21 sinds 0367: `completions` heeft geen tabelbrede grant meer.
-    expect(groeps).toHaveLength(21);
+    // ⚠️ 21 sinds 0368: `completions` heeft geen tabelbrede grant meer.
+    // ⚠️ 20 sinds 0369: `completion_approval_rules` heeft geen tabelbrede grant meer.
+    expect(groeps).toHaveLength(20);
     expect(groeps).not.toContain('breathers');
     expect(groeps).toContain('groups');
     expect(groeps).toContain('weekly_goals');

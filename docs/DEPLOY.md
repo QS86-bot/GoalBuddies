@@ -576,17 +576,17 @@ noemt.
 
 ---
 
-### 2.5e ⚠️ De notitie en de bewijsfoto (QS8-954, migratie 0367) — eerst de webclient, dan de migratie
+### 2.5e ⚠️ De notitie en de bewijsfoto (QS8-954, migratie 0368) — eerst de webclient, dan de migratie
 
-**Dit is de omgekeerde volgorde van §2.3a, en dat is met opzet.** 0367 trekt het leesrecht op
+**Dit is de omgekeerde volgorde van §2.3a, en dat is met opzet.** 0368 trekt het leesrecht op
 `completions.note` en `completions.attachment_url` in. De oude webclient rondt een week af met
 `insert … returning *`, en dat weigert de database daarna: **dan kan niemand een week afronden.** De
-nieuwe client noemt zijn kolommen en werkt ook op het schema van vóór 0367.
+nieuwe client noemt zijn kolommen en werkt ook op het schema van vóór 0368.
 
-1. Pas eerst alle migraties vóór 0367 toe (§2.2b) en werk `supabase/uitgerold.json` bij.
+1. Pas eerst alle migraties vóór 0368 toe (§2.2b) en werk `supabase/uitgerold.json` bij.
 2. Rol de webclient uit met `npm run deploy -- --migraties-lopen-achter`. De vlag is hier nodig omdat
-   0367 dan als enige nog ontbreekt; de GitHub-workflow geeft hem niet door (§3).
-3. Pas 0367 toe, en draai `npm run register:controle -- --streng`.
+   0368 dan als enige nog ontbreekt; de GitHub-workflow geeft hem niet door (§3).
+3. Pas 0368 toe, en draai `npm run register:controle -- --streng`.
 
 Een tab die de oude bundel nog open heeft, kan tot een herlaadbeurt niet afronden.
 

@@ -1,7 +1,7 @@
 /**
  * De statistiekpagina leest alleen jouw eigen voltooiingen — QS8-749.
  *
- * ⚠️ **De grens is `auth.uid()` in `mijn_voltooiingsmomenten()`** (0368, QS8-969); er is geen parameter voor een ander.
+ * ⚠️ **De grens is `auth.uid()` in `mijn_voltooiingsmomenten()`** (0369, QS8-969); er is geen parameter voor een ander.
  *    Dat een rij met jouw `user_id` ook echt van jou is, dwingt de insert-policy af: ook op een eigen weekdoel.
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
