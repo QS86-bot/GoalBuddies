@@ -1,9 +1,10 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 
 import { useProfiel, useSession } from '@/modules/auth';
 import {
   categorieKeuzegroepen,
+  leesDoelvoorzet,
   maakDoel,
   naEenNieuwDoel,
   RITMES,
@@ -44,7 +45,22 @@ export default function NieuwDoel() {
   const { userId } = useSession();
   const { profiel } = useProfiel();
 
-  const [titel, setTitel] = useState('');
+  const vandaag = profiel === null ? null : localDateIn(profiel.tz, now());
+
+  /**
+   * Wat `/doel/plan` meegaf — QS8-946.
+   *
+   * ⚠️ **`null` is "nog niet aangeraakt" en `''` is "leeggemaakt".** De voorzet
+   *    geldt alleen in het eerste geval. Hij staat niet in de beginwaarde van
+   *    `useState`: na een herlading is het profiel er nog niet, en dan is over de
+   *    datum nog niet te oordelen.
+   */
+  const voorzet = leesDoelvoorzet(useLocalSearchParams(), vandaag);
+  const [getypteTitel, setTitel] = useState<string | null>(null);
+  const [gekozenDatum, setDatum] = useState<string | null>(null);
+  const titel = getypteTitel ?? voorzet.titel;
+  const datum = gekozenDatum ?? voorzet.datum;
+
   const [identiteit, setIdentiteit] = useState('');
   const [beschrijving, setBeschrijving] = useState('');
   const [categorie, setCategorie] = useState<Categorie>('other');
@@ -54,7 +70,6 @@ export default function NieuwDoel() {
    *    besluit. Een doel is niet ineens iets waar je elke dag aan moet.
    */
   const [ritme, setRitme] = useState<Ritme>('weekly');
-  const [datum, setDatum] = useState('');
   const [uren, setUren] = useState('');
 
   const [bezig, setBezig] = useState(false);
@@ -67,7 +82,9 @@ export default function NieuwDoel() {
 
     // ⚠️ "Vandaag" komt uit shared/time, in de tijdzone van deze gebruiker. Een
     //    doel voor morgen mag niet worden geweigerd omdat de server al over is.
-    const vandaag = localDateIn(profiel.tz, now());
+    //    Opnieuw gelezen en niet die van de render: het formulier kan over
+    //    middernacht heen openstaan.
+    const nu = localDateIn(profiel.tz, now());
 
     const uitkomst = await maakDoel(
       userId,
@@ -80,7 +97,7 @@ export default function NieuwDoel() {
         identity_statement: identiteit.trim() === '' ? null : identiteit,
         available_hours_per_week: uren.trim() === '' ? null : Number(uren),
       },
-      vandaag,
+      nu,
     );
 
     if (!uitkomst.ok) {
@@ -131,15 +148,15 @@ export default function NieuwDoel() {
                (domeinregel 1). Zonder profiel kan dit scherm sowieso niets
                bewaren — `bewaar()` stopt op dezelfde voorwaarde.
           */}
-          {profiel === null ? null : (
+          {profiel === null || vandaag === null ? null : (
             <DatumKeuze
               label={t('nieuwdoel.streefdatum')}
               hint={t('nieuwdoel.streefdatum_hint')}
               waarde={datum}
               onKies={setDatum}
               startDag={profiel.week_start_day as Weekday}
-              vandaag={localDateIn(profiel.tz, now())}
-              min={addDays(localDateIn(profiel.tz, now()), 1)}
+              vandaag={vandaag}
+              min={addDays(vandaag, 1)}
               optioneel
             />
           )}
