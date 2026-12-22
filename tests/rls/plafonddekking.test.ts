@@ -112,6 +112,11 @@ const REGISTER: Readonly<Record<string, string>> = {
   groep_toestemming_events:
     'Alleen zet_groepstoestemming() en het vervallen schrijven (0367). `ja` is geremd op 20 per groep per etmaal, ' +
     'een `nee` schrijft alleen als de stand verandert en kan dus niet vaker dan `ja`, en `unchanged` schrijft niets.',
+  porren:
+    'Alleen por() (0368) voegt toe: ten hoogste 5 per gever per dag en 10 per 24 uur, en de pg_cron-taak ' +
+    '`porren-opruimen` wist na zeven dagen. Geen clientgrant op de tabel.',
+  por_uit:
+    'PRIMARY KEY (user_id): hoogstens één rij per gebruiker. Geen clientgrant; alleen zet_porren_uit() (0368) schrijft.',
   ai_jobs:
     'vraag_ai_job() weigert boven de 3 lopende jobs en houdt daarnaast een ' +
     'dagbudget bij over het laatste etmaal.',
@@ -382,7 +387,9 @@ describe.skipIf(!beschikbaar)('elke groeibare tabel heeft een plafond of een red
     //    `plan_adempauze()` een `returned`-rij krijgt. De grens is de data, zie REGISTER.
     // ⚠️ En tweeënveertig werd vierenveertig met `groep_toestemming` en `groep_toestemming_events` (QS8-925, 0367):
     //    alleen via `zet_groepstoestemming()` te laten groeien, zie REGISTER.
-    expect(gevonden.length, 'het aantal groeibare tabellen is veranderd').toBe(44);
+    // ⚠️ En vierenveertig werd zesenveertig met `porren` en `por_uit` (QS8-928, 0368): alleen via definer-functies te
+    //    laten groeien, zie REGISTER.
+    expect(gevonden.length, 'het aantal groeibare tabellen is veranderd').toBe(46);
     // ⚠️ En zeventien werd achttien met `user_blocks` (QS8-496, 0276). Die tabel
     //    stond hierboven in REGISTER met de reden *"begrensd door het aantal
     //    mensen dat je kunt noemen"* — en die reden verviel toen `zoek_mensen()`

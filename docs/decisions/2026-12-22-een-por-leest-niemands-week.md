@@ -32,6 +32,9 @@ De ontvanger kan porren uitzetten, los van blokkeren en van het ja. Staat in Ins
 Die ene uitzondering wijkt af van "`porbare_leden` geeft zo iemand niet terug" (opdracht 22-12): de gever die vandaag al
 porde ziet tot de volgende dag "gepord vandaag", zonder werkende knop.
 
+**Besluit Quinten 22-12:** akkoord met die uitzondering. Verdwijnt de regel meteen, dan leest de porder dat als een
+reactie op de por. Vanaf de volgende dag verschijnt de knop niet meer.
+
 **Wat overblijft.** Vol is morgen voorbij, uit blijft. Wie een paar dagen kijkt, kan vol dus uitsluiten.
 
 **Wat het verdwijnen prijsgeeft.** Wie porren uitzet, verdwijnt voor iedereen en in elke groep, en blijft weg. Bij een

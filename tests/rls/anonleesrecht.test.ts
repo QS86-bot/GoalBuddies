@@ -106,6 +106,12 @@ const REGISTER: Readonly<Record<string, string>> = {};
  *    zweeg — en dan bewaakt hij de kant die stuk kán gaan niet meer.
  */
 const GEEN_CLIENTLEZER: Readonly<Record<string, string>> = {
+  porren:
+    'Porren (0368, QS8-928). Alleen de ontvanger leest ze, via `mijn_porren()`; een leesbare tabel zou de gever ' +
+    'vertellen of de ander keek (`gezien_op`).',
+  por_uit:
+    'Wie porren uitzette (0368, QS8-928). Alleen `porren_uit()` over jezelf: de gever mag niet zien waarom een por ' +
+    'niet kan.',
   uurjob_aanroepen:
     'Het logboek van de uurjobs op `pg_cron` (0345, QS8-835). Hoe vaak een job liep is geen ' +
     'gegeven voor een gebruiker; de hartslag loopt via `uurjob_hartslag()`, alleen voor `service_role`.',
