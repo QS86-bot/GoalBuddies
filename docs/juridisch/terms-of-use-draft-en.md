@@ -116,6 +116,10 @@ other members, you must first make someone else an admin.
   afterwards.
 * A copy in our backup is deleted after 30 days.
 
+[NOT YET BUILT]
+Your profile photo is deleted after you delete your account, usually within an hour.
+[/NOT YET BUILT]
+
 ## 11. Privacy
 
 How we handle your personal data belongs in a **privacy statement**. **It does not exist yet.** These terms cannot go

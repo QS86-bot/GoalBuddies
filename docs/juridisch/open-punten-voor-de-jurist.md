@@ -33,8 +33,8 @@ staat er al een lijst in `docs/research/vragen-voor-de-jurist-organisaties-en-te
 
 ## Feiten die eerst nagemeten of geregeld moeten worden
 
-13. **Profielfoto na verwijderen.** Ik vond geen stap die het bestand wist. Niet gemeten. De tekst belooft het daarom
-    niet. Uitzoeken voordat de tekst live gaat.
+13. **Profielfoto na verwijderen.** Gemeten op 22-12-2026: het bestand bleef staan. De fix is QS8-970 (PR #968). De
+    passage in artikel 10 mag mee zodra die is uitgerold en op productie is nageteld.
 14. **Back-up wissen na 30 dagen** is een handmatige procesregel (`docs/DEPLOY.md`), geen techniek. De app belooft het
     al (`profiel.backup_termijn`). Wordt dat nagekomen, en hoe zit het met back-ups bij Supabase zelf?
 15. **Sentry**: wat er precies meegaat (onder meer een groeps-id), is niet nagelezen.

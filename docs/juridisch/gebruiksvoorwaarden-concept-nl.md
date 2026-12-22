@@ -118,6 +118,10 @@ andere leden, dan moet je eerst iemand anders beheerder maken.
   daarna opgeruimd.
 * Een kopie in onze back-up wordt na 30 dagen gewist.
 
+[NOG NIET GEBOUWD]
+Je profielfoto wordt na het verwijderen van je account gewist, meestal binnen een uur.
+[/NOG NIET GEBOUWD]
+
 ## 11. Privacy
 
 Hoe wij met je persoonsgegevens omgaan, hoort in een **privacyverklaring**. **Die bestaat nog niet.** Deze voorwaarden
