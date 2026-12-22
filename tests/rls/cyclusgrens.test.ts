@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { addDays, now, userCycle, type IsoDate } from '../../src/shared/time';
-import { adminDb, createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import { koppelDoel, adminDb, createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 import { psql } from './psql-stack';
 
 /**
@@ -231,7 +231,7 @@ describe.skipIf(!rlsTestsConfigured)('de cyclus van een weekdoel is geen invoerv
 
       const code = psql(`select invite_code from public.groups where id = '${gd.group.id}'`).trim();
       await bob.db.rpc('join_group_with_code', { code });
-      await w.alice.db.from('goal_group_links').insert({ goal_id: w.goalId, group_id: gd.group.id });
+      await koppelDoel(w.alice.db, { goal_id: w.goalId, group_id: gd.group.id });
 
       // vijf voltooiingen klaarzetten, buiten de client om
       const weken = psql(`
