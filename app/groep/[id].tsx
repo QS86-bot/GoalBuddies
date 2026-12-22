@@ -39,7 +39,7 @@ import {
   type DeadlineVerzoek,
 } from '@/modules/goals';
 import { fetchIsTeamgroep } from '@/modules/organisaties';
-import { DempGroep, groepInhoud, KlassementUitnodiging } from '@/schermen/groep';
+import { DempGroep, groepInhoud, KlassementUitnodiging, ToestemmingVraag } from '@/schermen/groep';
 import { AlleKlassementenKnop, KlassementRegel } from '@/schermen/klassementen';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { toonDatum } from '@/shared/time';
@@ -167,6 +167,8 @@ export default function GroepDetail() {
       >
         {(s) => (
           <View style={styles.lijst}>
+            {/* QS8-925: bovenaan, want het is een vraag aan jou. Verdwijnt zodra je ja of nee zei. */}
+            <ToestemmingVraag groupId={id ?? ''} />
             {/*
               ⚠️ **De stand hoort hier te staan en niet alleen op het beheerscherm.**
                  Tot 24-08 kon een gewoon lid nergens zien of zijn groep open of
