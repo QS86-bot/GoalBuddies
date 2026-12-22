@@ -1233,6 +1233,15 @@ export const nl = {
   'profiel.beginscherm_safari': 'Op iPhone en iPad werken meldingen alleen vanuit Safari. Open goalbuddies.q-projects.tech in Safari en zet hem daar op je beginscherm.',
   'vandaag.titel': 'Vandaag',
   // QS8-805: de kaart op Vandaag voor wie de vragenlijst oversloeg.
+  'nachtuil.vraag_gisteren': 'Heb je gisteren nog iets gedaan?',
+  'nachtuil.vraag_vorige_week': 'Heb je vorige week nog iets gedaan?',
+  'nachtuil.toelichting': 'Tot 08:00 telt gisteren nog mee. Gisteren was {datum}.',
+  'nachtuil.ja_afvinken': 'Ja, gisteren afvinken',
+  'nachtuil.ja_afvinken_label': 'Gisteren afvinken voor {doel}',
+  'nachtuil.afgevinkt': 'Gisteren staat afgevinkt.',
+  'nachtuil.afronden': 'Deze weekdoelen van vorige week kun je nog afronden, op hun kaart hieronder:',
+  'nachtuil.nee': 'Nee, niets gedaan',
+  'nachtuil.klaar': 'Klaar',
   'vandaag.vragenlijst_kaart_titel': 'Zodat de app je kent',
   'vandaag.vragenlijst_kaart_tekst':
     'Een paar korte vragen: waar je je op wilt richten, hoeveel tijd je hebt en wanneer het je uitkomt. Overslaan mag; alles blijft werken.',
@@ -1383,6 +1392,20 @@ export const nl = {
   'plan.wanneer': 'Wanneer wil je het bereikt hebben?',
   'plan.wanneer_hint': 'Een datum. Je kunt hem later nog verzetten.',
   'plan.maak': 'Maak mijn plan',
+  // QS8-965: eerst de vraag, dan pas de AI.
+  'gevoelig.vraag': 'Gaat dit doel over je gezondheid of een verslaving?',
+  'gevoelig.uitleg': 'Bijvoorbeeld afvallen, stoppen met roken of minder drinken.',
+  'gevoelig.ja': 'Ja',
+  'gevoelig.nee': 'Nee',
+  'plan.toestemming_kop': 'Mag een AI je plan maken?',
+  'plan.toestemming_tekst':
+    'Je zin en je datum gaan dan naar Anthropic, het bedrijf achter deze AI. Omdat dit over je gezondheid gaat, maken we dit plan alleen met AI als jij het goedvindt. Je zin en het plan bewaren we tot je je account verwijdert.',
+  // ⚠️ Deze zin staat er zolang het waar is: de Doelcoach en de weekdoelen kennen de vraag nog niet (QS8-955).
+  'plan.toestemming_grens':
+    'Je antwoord geldt alleen voor dit plan. Andere AI-hulp in de app, zoals de Doelcoach, kan je doel later wel naar Anthropic sturen als je erom vraagt.',
+  'plan.toestemming_zonder': 'Liever niet? Dan vul je je doel zelf in. Wat je hierboven typte, nemen we mee.',
+  'plan.toestemming_ja': 'Ja, maak mijn plan met AI',
+  'plan.toestemming_nee': 'Nee, ik vul het zelf in',
   'plan.annuleren': 'Annuleren',
   'plan.geen_plan': 'De coach kwam er niet uit met deze zin. Probeer het iets concreter te zeggen.',
   'plan.terugval_uitleg': 'Je kunt je doel ook zelf invullen. Wat je hierboven typte, nemen we mee.',
