@@ -1,8 +1,9 @@
 -- 0367_een_groep_kiest_of_een_voltooiing_goedkeuring_vraagt.sql — QS8-926 (B66): een groep kiest of een voltooiing goedkeuring vraagt
 --
--- ⚠️⚠️ **1a/2a: aanname, wacht op besluit Quinten.** De twee keuzes hieronder zijn door de orchestrator als conservatiefste
---    lezing vastgesteld en staan hier als AANNAME, niet als besluit. Ze raken wat een gebruiker beloofd wordt (domeinregel 5
---    en 11) en zijn dus van Quinten (grens 1 van de Beslisbevoegdheid):
+-- ⚠️⚠️ **1a/2a, K1, H3 en H5: besloten door Quinten 22-12-2026 (reactie op QS8-926).** V1 (a), V2 (a), K1/H1/H2 in de
+--    strengste vorm zoals hieronder gebouwd, en H5 (a): `straf_loopt` blijft, zonder weergave van de geweigerde poging voor
+--    het lid. Ze raken wat een gebruiker beloofd wordt (domeinregel 5 en 11, grens 1 van de Beslisbevoegdheid). Wat ze
+--    inhouden:
 --      1a  Alleen de nieuwe toestand "zelf bevestigd" kan nooit een straf of belofte laten vervallen. De drie bestaande
 --          gaten (een `pending` week houdt een belofte; de termijnroute `keur_vastgelopen_goedkeuringen_goed`; `rond_doel_af`
 --          zonder buddy) zijn QS8-941 en worden hier NIET aangeraakt.
@@ -12,12 +13,12 @@
 --      K1  Een zelf bevestigde week verdient GEEN weekpas. De reeks en de punten tellen wel; `verdien_weekpassen()` telt een
 --          week met een actieve zelf bevestigde voltooiing niet mee. Anders is een weekpas (die een gemiste week en daarmee een
 --          weekbelofte ongedaan maakt) te koop voor wie zelf ja zegt.
---      H3  (domeinregel 11, keuze a) De toestand "een doel met een straf of belofte op `set` hangt aan een groep waar
+--      H3  (domeinregel 11, keuze a; H5 besloten: `straf_loopt` blijft) De toestand "een doel met een straf of belofte op `set` hangt aan een groep waar
 --          goedkeuren uit staat" bestaat niet: een straf aangaan op zo'n doel, zo'n doel aan zo'n groep koppelen, en
 --          goedkeuren uitzetten zolang er een straf loopt, worden alle drie geweigerd (`straf_loopt`). `goedkeuring_nodig()`
 --          houdt zijn straftak als tweede slot.
 --      De fixes H1 (zelf bevestigen alleen in de lopende cyclus van de eigenaar) en H2 (de monotone grendel per doel en
---      cyclus, `goedkeuring_ontkoppelingen`) zijn gewone gaten, geen aanname.
+--      cyclus, `goedkeuring_ontkoppelingen`) zijn gewone gaten; Quinten koos ze in de strengste vorm.
 --    Wijst Quinten een andere lezing aan, dan verandert alleen `goedkeuring_nodig()` en de weigering in
 --    `bevries_belofteperiode()`; het datamodel en de schakelaar blijven staan.
 --
@@ -242,8 +243,15 @@ alter table public.points_ledger
 create table if not exists public.goedkeuring_ontkoppelingen (
   id           uuid primary key default gen_random_uuid(),
   goal_id      uuid not null references public.goals (id) on delete cascade,
-  ontkoppeld_op timestamptz not null default now()
+  ontkoppeld_op timestamptz not null default now(),
+  -- L2: hoogstens één rij per doel per groep per dag van de eigenaar (`eigenaarsdatum()`), zodat koppelen en ontkoppelen in
+  -- een lus de tabel niet laat groeien. Geen foreign key op de groep: een verwijderde groep laat zijn spoor niet na te zoeken.
+  group_id     uuid not null,
+  dag          date not null
 );
+
+create unique index if not exists goedkeuring_ontkoppelingen_per_dag_idx
+  on public.goedkeuring_ontkoppelingen (goal_id, group_id, dag);
 
 create index if not exists goedkeuring_ontkoppelingen_goal_idx
   on public.goedkeuring_ontkoppelingen (goal_id, ontkoppeld_op);
@@ -391,10 +399,12 @@ begin
   -- H2: onthoud wanneer een groep met goedkeuren aan is losgelaten. Bij een cascade (doel of groep wordt verwijderd) is
   -- de rij waar dit naar verwijst al weg, en dan valt er niets te onthouden.
   if tg_op = 'DELETE' then
-    insert into goedkeuring_ontkoppelingen (goal_id)
-    select old.goal_id
-     where exists (select 1 from goals g where g.id = old.goal_id)
-       and exists (select 1 from groups gr where gr.id = old.group_id and gr.goedkeuring_verplicht);
+    insert into goedkeuring_ontkoppelingen (goal_id, group_id, dag)
+    select old.goal_id, old.group_id, public.eigenaarsdatum(g.owner_id)
+      from goals g
+     where g.id = old.goal_id
+       and exists (select 1 from groups gr where gr.id = old.group_id and gr.goedkeuring_verplicht)
+    on conflict do nothing;
   end if;
 
   perform public.ververs_goedkeuring_vereist(
@@ -422,7 +432,7 @@ create trigger goal_group_links_goedkeuring_na_ontkoppeling
 --   - het doel heeft geen groep (niemand die kan beoordelen: het bestaande gedrag blijft);
 --   - een gekoppelde groep vraagt goedkeuring;
 --   - er is geen levende gekoppelde groep waar de eigenaar nog actief lid van is;
---   - op het doel staat een straf of weekbelofte op `set` (1a/2a: aanname, wacht op besluit Quinten);
+--   - op het doel staat een straf of weekbelofte op `set` (1a/2a: besloten door Quinten 22-12-2026);
 --   - het doel is een aandeel in een teamdoel (de teamgroep vraagt het toch al; dit is de tweede sluis).
 -- `stable`: de aanroeper (`zet_zelf_bevestigd()`) neemt eerst het slot op het doel en roept deze daarna aan in een eigen
 -- statement, zodat hij het commitment ziet dat een gelijktijdige `bevries_belofteperiode()` zojuist vastlegde.
@@ -878,7 +888,7 @@ begin
       using errcode = 'check_violation';
   end if;
 
-  -- QS8-926 (2a, aanname, wacht op besluit Quinten): een week die al zonder buddy bevestigd is, kan geen belofte meer
+  -- QS8-926 (2a, besloten door Quinten 22-12-2026): een week die al zonder buddy bevestigd is, kan geen belofte meer
   -- dragen. Anders telt die week als gehouden terwijl de belofte er pas achteraf bij kwam. `completions` is de bron:
   -- een actieve voltooiing met `zelf_bevestigd` in de periode van deze belofte.
   if exists (
@@ -1030,11 +1040,19 @@ end;
 $function$;
 
 -- 7b. H3: een straf op `set` en een groep zonder goedkeuring gaan niet samen -------------------------------------
--- ⚠️ AANNAME, wacht op besluit Quinten (domeinregel 11, keuze a). Een straf wordt verschuldigd bij een verstreken deadline of
+-- ⚠️ BESLOTEN door Quinten 22-12-2026, reactie op QS8-926 (domeinregel 11, keuze a; H5: `straf_loopt` blijft). Een straf wordt verschuldigd bij een verstreken deadline of
 --    een gebroken week, en "gehaald" is wat een buddy bevestigt. In een groep zonder goedkeuring bevestigt niemand, dus de
 --    belofte zou stilzwijgend losser worden (domeinregel 5). De toestand wordt daarom niet toegelaten, aan alle drie de
 --    kanten: een straf aangaan, een doel koppelen, goedkeuren uitzetten. `goedkeuring_nodig()` houdt zijn straftak als tweede
 --    slot voor wat toch bestaat. De weigering noemt geen persoon en geen doel.
+-- ⚠️ H4 (herreview): alleen het AANGAAN (insert). Een bestaande straf die van `due` terug naar `set` gaat
+--    (`beslis_deadline_verzoek()` na een goedgekeurd uitstelverzoek) is geen nieuwe straf, en weigeren laat de hele beslissing
+--    van de buddy omvallen. Dat de toestand er dan toch kan zijn, wordt aan de kant van de schakelaar voorkomen
+--    (`straf_loopt` telt ook een doelstraf op `due`).
+-- ⚠️ M1 (herreview): geen race met de schakelaar of een koppeling. De trigger neemt eerst het doel (`for no key update`:
+--    koppelen en een straf aangaan serialiseren) en dan de gekoppelde groepen `for share` (dat botst met de `for update`
+--    van `zet_groepsgoedkeuring()`). Volgorde doel, dan groep; de schakelaar neemt alleen de groep, dus geen kring.
+-- L1: een gearchiveerde groep blokkeert geen straf.
 create or replace function public.bewaak_straf_zonder_goedkeuring()
 returns trigger
 language plpgsql
@@ -1042,12 +1060,21 @@ security definer
 set search_path to 'public', 'pg_temp'
 as $$
 begin
-  if new.type = 'penalty' and new.status = 'set' and new.goal_id is not null
-     and exists (
+  if new.type <> 'penalty' or new.status <> 'set' or new.goal_id is null then
+    return new;
+  end if;
+
+  perform 1 from goals g where g.id = new.goal_id for no key update;
+  perform 1 from groups gr
+    join goal_group_links l on l.group_id = gr.id
+   where l.goal_id = new.goal_id
+     for share of gr;
+
+  if exists (
        select 1
          from goal_group_links l
          join groups g on g.id = l.group_id
-        where l.goal_id = new.goal_id and not g.goedkeuring_verplicht
+        where l.goal_id = new.goal_id and not g.goedkeuring_verplicht and g.status <> 'archived'
      ) then
     raise exception 'Een straf of belofte kan niet op een doel dat aan een groep zonder goedkeuring hangt'
       using errcode = 'check_violation';
@@ -1060,9 +1087,10 @@ revoke all on function public.bewaak_straf_zonder_goedkeuring() from public, ano
 
 drop trigger if exists commitments_straf_zonder_goedkeuring on public.commitments;
 create trigger commitments_straf_zonder_goedkeuring
-  before insert or update of status, goal_id, type on public.commitments
+  before insert on public.commitments
   for each row execute function public.bewaak_straf_zonder_goedkeuring();
 
+-- M1/L1: zelfde locks en volgorde als hierboven (doel, dan de groep `for share`), en een gearchiveerde groep telt niet.
 create or replace function public.bewaak_koppeling_straf_zonder_goedkeuring()
 returns trigger
 language plpgsql
@@ -1070,7 +1098,13 @@ security definer
 set search_path to 'public', 'pg_temp'
 as $$
 begin
-  if exists (select 1 from groups g where g.id = new.group_id and not g.goedkeuring_verplicht)
+  perform 1 from goals g where g.id = new.goal_id for no key update;
+  perform 1 from groups g where g.id = new.group_id for share;
+
+  if exists (
+       select 1 from groups g
+        where g.id = new.group_id and not g.goedkeuring_verplicht and g.status <> 'archived'
+     )
      and exists (
        select 1 from commitments c
         where c.goal_id = new.goal_id and c.type = 'penalty' and c.status = 'set'
@@ -1167,14 +1201,16 @@ begin
     return jsonb_build_object('ok', false, 'reason', 'vindbaar');
   end if;
 
-  -- H3 (aanname, zie 7b): zolang een gekoppeld doel van een actief lid een straf op `set` draagt, gaat goedkeuren niet uit. De
+  -- H3 (besloten, zie 7b): zolang een gekoppeld doel van een actief lid een straf op `set` draagt, of een doelstraf op `due` (die via een goedgekeurd
+  -- uitstelverzoek terug naar `set` kan, H4), gaat goedkeuren niet uit. De
   -- reden zegt niet van wie en niet welk doel.
   if not p_aan and exists (
     select 1
       from goal_group_links l
       join goals gl on gl.id = l.goal_id
       join group_members m on m.group_id = l.group_id and m.user_id = gl.owner_id and m.status = 'active'
-      join commitments c on c.goal_id = l.goal_id and c.type = 'penalty' and c.status = 'set'
+      join commitments c on c.goal_id = l.goal_id and c.type = 'penalty'
+                        and (c.status = 'set' or (c.status = 'due' and c.periode_start is null))
      where l.group_id = p_group_id
   ) then
     return jsonb_build_object('ok', false, 'reason', 'straf_loopt');

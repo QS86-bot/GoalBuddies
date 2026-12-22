@@ -8,9 +8,9 @@
 (`approved`, punten, reeks, weekpassen, risico), zonder dat een buddy ernaar kijkt, mits niets anders een buddy eist.
 Alleen `zet_groepsgoedkeuring()` zet hem: beheerder, bevestiging, een `group_events`-rij en een systeembericht.
 
-## ⚠️ Aanname die op het besluit van Quinten wacht (1a en 2a)
+## ⚠️ Besloten door Quinten 22-12-2026 (reactie op QS8-926): 1a en 2a
 
-Dit raakt wat een gebruiker beloofd wordt (domeinregel 5 en 11; grens 1), dus het is een aanname en geen besluit:
+Dit raakt wat een gebruiker beloofd wordt (domeinregel 5 en 11; grens 1), en daarom een besluit van Quinten (V1 (a), V2 (a)):
 
 - **1a.** Alleen de nieuwe toestand "zelf bevestigd" kan nooit een straf of belofte laten vervallen. De drie bestaande
   gaten (een `pending` week houdt een belofte, de termijnroute `keur_vastgelopen_goedkeuringen_goed`, `rond_doel_af`
@@ -21,10 +21,10 @@ Dit raakt wat een gebruiker beloofd wordt (domeinregel 5 en 11; grens 1), dus he
 
 ## ⚠️ Security-review van 22-12-2026: vier fixes in dezelfde migratie
 
-K1 en H3 zijn een aanname die op Quinten wacht; H1 en H2 zijn gewone gaten en dus geen besluit.
+K1, H3 en H5 zijn besloten door Quinten op 22-12-2026 (reactie op QS8-926); H1 en H2 zijn gewone gaten, door Quinten in de strengste vorm bevestigd.
 
-- **K1 (kritiek, aanname).** Een zelf bevestigde week verdient **geen weekpas**; reeks en punten tellen wel.
-  `verdien_weekpassen()` (laatste definitie 0042) telt een week met een actieve zelf bevestigde voltooiing niet mee, noch voor
+- **K1 (kritiek, besloten door Quinten 22-12-2026).** Een zelf bevestigde week verdient **geen weekpas**; reeks en punten tellen wel.
+  `verdien_weekpassen()` (laatste definitie 0353) telt een week met een actieve zelf bevestigde voltooiing niet mee, noch voor
   het recht noch voor de mijlpaaldatum. Het zit in het tellen en niet in de aanroeper, want ook een latere buddy-week roept
   de functie aan. 📏 Gemeten: een week met `approved` telt ook in `verbruik_weekpas()`, `weekpas_achteraf_belet()`,
   `plan_adempauze()`, `weekpas_standen()` en het venster in `sluit_verstreken_weken_af()`, maar daar is het een **andere**
@@ -38,14 +38,22 @@ K1 en H3 zijn een aanname die op Quinten wacht; H1 en H2 zijn gewone gaten en du
   aan waarvan de datum in die cyclus valt. Die ontkoppelingen staan in `goedkeuring_ontkoppelingen` (RLS aan, vier policies op
   `false`, geen grant; alleen definers schrijven en lezen). Dekt `sluit_weekdoel_af`, `schuif_weekdoel_door` en een week
   vooruit (die volgt de nieuwe stand, `ververs_goedkeuring_vereist()` zet hem terug bij koppelen).
-- **H3 (domeinregel 11, keuze a, aanname).** De toestand "een straf of belofte op `set` op een doel dat aan een groep zonder
+- **H3 (domeinregel 11, keuze a, besloten door Quinten 22-12-2026).** De toestand "een straf of belofte op `set` op een doel dat aan een groep zonder
   goedkeuring hangt" kan niet bestaan: een straf aangaan (`commitments_straf_zonder_goedkeuring`), een doel met straf aan zo'n
   groep koppelen (`goal_group_links_straf_zonder_goedkeuring`) en goedkeuren uitzetten zolang een gekoppeld doel van een actief
   lid een straf op `set` draagt (reden `straf_loopt`, zonder persoon of doel) worden alle drie geweigerd. 2a blijft staan als
   tweede slot, en wordt getoetst door de toestand met een kortstondig omgezette groep te bouwen (geen `disable trigger`).
-  ⚠️ **Wat `straf_loopt` een beheerder vertelt:** dat een lid van de groep een straf heeft lopen, niet wie of welke. Dat is
-  de kleinste vorm waarin de weigering uit te leggen is, en een verruiming in de zin van domeinregel 11 (de groep weet dát);
-  Quinten herbevestigt dit met 1a/2a.
+  ⚠️ **`straf_loopt` is een benoemde verruiming van domeinregel 11 (H5, besloten door Quinten 22-12-2026, keuze a, zonder
+  later (c)).** Wat hij vrijgeeft: een beheerder kan door op uitzetten te drukken stil peilen dát er in de groep een straf of
+  belofte loopt, want een weigering laat geen spoor na (geen `group_events`, geen bericht). In een groep van twee weet hij dan
+  van wie. Wat hij nooit ziet: wat de straf is, welk doel het is, de stand of de begunstigde; de reden noemt geen persoon en
+  geen doel. Er komt geen weergave van de geweigerde poging voor het lid of de groep: dat kanaal is met opzet niet gebouwd.
+  Hij is hard nodig, want zonder deze weigering kon goedkeuren uit gaan terwijl een straf op goedkeuring rekent.
+- **H4 (herreview).** De bewaaktrigger geldt alleen voor het aangaan; `beslis_deadline_verzoek()` zet een doelstraf van `due`
+  terug naar `set` en mag niet omvallen. `straf_loopt` telt daarom ook een doelstraf op `due` (`periode_start is null`).
+- **M1, L1, L2 (herreview).** De bewaaktriggers nemen eerst het doel (`for no key update`) en dan de groepen `for share` (botst
+  met de `for update` van de schakelaar, volgorde doel dan groep, geen kring); gearchiveerde groepen blokkeren niets;
+  `goedkeuring_ontkoppelingen` heeft hoogstens een rij per doel, groep en dag (`eigenaarsdatum()`).
 - **L1 (open, met reden).** `weekly_goals.goedkeuring_vereist` en `completions.zelf_bevestigd` zijn leesbaar voor wie de rij
   mag lezen. Een kolom-`revoke` doet niets naast de tabelbrede SELECT-grant (gemeten: `relacl` van beide tabellen is
   `authenticated=r`); weghalen vraagt een tabelbrede revoke met een kolomlijst en breekt elke `select *` en elk

@@ -553,6 +553,64 @@ describe.skipIf(!rlsTestsConfigured || !stackErIs)('een groep kiest of een volto
     ruimOp();
   }, TEST_TIMEOUT);
 
+  it('NAAD 23. H4: een doelstraf op due houdt goedkeuren aan, en een goedgekeurd uitstelverzoek zet haar zonder fout terug naar set', async () => {
+    ruimOp();
+    const g = w.omzet;
+    const d = await doel('Straf op due', [g]);
+    const s = await straf(d, g);
+    expect(s.error).toBeNull();
+    const strafId = (s.data as { id: string }[])[0]!.id;
+    psql(`update commitments set created_at = now() - interval '3 days' where id = '${strafId}';
+          update goals set target_date = current_date - 2 where id = '${d}'`);
+    expect(Number(psql(`select maak_straffen_verschuldigd('${w.anna.id}'::uuid)`))).toBeGreaterThanOrEqual(1);
+    expect(psql(`select status from commitments where id = '${strafId}'`)).toBe('due');
+
+    const uit = await w.anna.db.rpc('zet_groepsgoedkeuring' as never, { p_group_id: g, p_aan: false, p_bevestigd: true } as never);
+    expect(uit.data).toEqual({ ok: false, reason: 'straf_loopt' });
+
+    // De beslissing van de buddy loopt door, ook als de groep goedkeuren uit heeft (de toestand van de herreview, hier met
+    // de hand gebouwd): de bewaking geldt alleen voor insert.
+    psql(`update groups set goedkeuring_verplicht = false where id = '${g}'`);
+    const vraag = await w.anna.db.rpc('vraag_deadline_verschuiving', {
+      p_goal_id: d,
+      p_group_id: g,
+      p_new_date: datumOver(30),
+      p_reason: 'Ik was drie weken ziek en kon niet trainen.',
+    });
+    expect((vraag.data as { ok?: boolean } | null)?.ok, JSON.stringify(vraag.data)).toBe(true);
+    const verzoekId = psql(`select id from deadline_requests where goal_id = '${d}'`);
+    const besl = await w.bram.db.rpc('beslis_deadline_verzoek', { p_request_id: verzoekId, p_akkoord: true, p_note: null } as never);
+    expect(besl.error, JSON.stringify(besl.error)).toBeNull();
+    psql(`update groups set goedkeuring_verplicht = true where id = '${g}'`);
+    expect(psql(`select status from commitments where id = '${strafId}'`)).toBe('set');
+    ruimOp();
+  }, TEST_TIMEOUT);
+
+  it('L1. een gearchiveerde groep zonder goedkeuring blokkeert het aangaan van een straf niet', async () => {
+    ruimOp();
+    const d = await doel('Archief', [w.uit]);
+    // Een gearchiveerde groep gaat niet terug (`archief_blijft_archief()`): de toestand bestaat daarom alleen binnen een transactie
+    // die achteraf wordt teruggedraaid.
+    const uit = psql(`begin;
+      update groups set status = 'archived' where id = '${w.uit}';
+      select set_config('request.jwt.claims', '{"sub":"${w.anna.id}","role":"authenticated"}', true);
+      insert into commitments (goal_id, type, body, confirmed_at, beneficiary_group_id)
+      values ('${d}', 'penalty', 'Ik trakteer de groep', now(), '${w.uit}');
+      select 'aantal=' || count(*) from commitments where goal_id = '${d}';
+      rollback;`);
+    expect(uit).toContain('aantal=1');
+    ruimOp();
+  }, TEST_TIMEOUT);
+
+  it('L2. koppelen en ontkoppelen in een lus laat het spoor niet groeien: één rij per doel, groep en dag', async () => {
+    const d = await doel('Lus', [w.aan]);
+    for (let i = 0; i < 3; i++) {
+      expect((await w.anna.db.from('goal_group_links').delete().eq('goal_id', d).eq('group_id', w.aan)).error).toBeNull();
+      expect((await w.anna.db.from('goal_group_links').insert({ goal_id: d, group_id: w.aan })).error).toBeNull();
+    }
+    expect(psql(`select count(*) from goedkeuring_ontkoppelingen where goal_id = '${d}'`)).toBe('1');
+  }, TEST_TIMEOUT);
+
   it('H3-a. een straf of belofte aangaan op een doel dat aan een groep zonder goedkeuring hangt wordt geweigerd', async () => {
     const d = await doel('Straf geweigerd', [w.uit]);
     await week(d);
