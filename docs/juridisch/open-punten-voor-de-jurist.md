@@ -62,10 +62,9 @@ de bewijzen in `docs/juridisch/privacyverklaring-onderbouwing.md`. De nummers hi
 * **P2. Een groepsgenoot kan nu met één verzoek aan de database elke notitie en bewijsfoto lezen** bij een doel dat met
   die groep gekoppeld is. In een beschermde groep gaat dat om weken die niet gemist zijn. De reparatie (QS8-954, PR #958) is niet
   gemerged. Artikel 6 van de conceptvoorwaarden zei dat anderen in een beschermde groep "niet je notities bij je week"
-  zien. **Die zin klopte op productie niet**, en ook na de reparatie ziet de beoordelaar ze. Er staat nu, op besluit van
-  Quinten (22-12-2026), dat alleen wie de week beoordeelt je notities en foto's ziet, met de aantekening dat dit nog niet
-  live is. Let op bij het toetsen: in de reparatie kan **elk** lid van een gekoppelde groep beoordelen, dus zolang de week op
-  goedkeuring wacht, kunnen al die leden ze lezen. Is "wie die week beoordeelt" dan duidelijk genoeg?
+  zien. **Die zin klopte op productie niet.** Er staat nu, op besluit van Quinten (22-12-2026), dat de leden van je groep je
+  notities en foto's alleen zien zolang die week op goedkeuring wacht. Dat is wat de reparatie doet; tot de uitrol staat er
+  een aantekening bij dat het nog niet live is.
 * **P3. Weekafsluitingen, de tellers en de profielfoto** blijven staan na het verwijderen van een account (QS8-987,
   QS8-988, QS8-970). De tekst in de app (`profiel.verwijder_uitleg`) noemt ze niet.
 * **P4. Verwerkersovereenkomsten.** Niet nagegaan of ze er zijn met Supabase, Hostinger, Sentry en Anthropic.

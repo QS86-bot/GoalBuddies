@@ -51,7 +51,8 @@ on. If you link a goal, group members see, among other things, its title, your m
 approved weeks and your current streak, also when it is zero.
 
 * In a **protected** group (the default) others do not see which week you missed or your personal point total.
-* Your notes and photos on a week are only visible to whoever reviews that week. [NOT YET LIVE — QS8-954/#958]
+* The members of your group see your notes and photos on a week only while that week is waiting for approval.
+  [NOT YET LIVE — QS8-954/#958]
 * In an **open** group the group also sees setbacks. An admin can open a group; everyone is told, and it also applies to
   what was already there. If you do not agree, unlink your goal or leave the group.
 * If a group has a **leaderboard**, members see the points you earned in that group.
