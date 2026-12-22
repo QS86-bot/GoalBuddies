@@ -343,7 +343,7 @@ export const en: Record<Sleutel, string> = {
   'uitnodiging.pas_bij_meedoen': 'You will see what they are working on once you join. That is deliberate: what people share here, they share with their group and not with everyone who gets the link.',
   'uitnodiging.wat_je_doet': 'What you will be doing here',
   'uitnodiging.uitleg_kern': 'You pick one goal with a date on it. Each week you decide what you want to finish, and one of your buddies approves that you did. That is all.',
-  'uitnodiging.uitleg_missen_beschermd': 'Missing a week costs one point and nothing else. The group does not see the missed week, only that your streak starts again.',
+  'uitnodiging.uitleg_missen_beschermd': 'Missing a week costs one point and nothing else. The group does not see the missed week, only that your streak starts again, unless you later choose to share more with your group.',
   'uitnodiging.uitleg_missen_open': 'Missing a week costs one point and nothing else. In this group the others do see it. That is what “open” above means.',
   'uitnodiging.al_lid': 'You are in the group',
   'uitnodiging.doorsturen': 'You are being taken to the group.',

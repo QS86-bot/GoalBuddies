@@ -45,8 +45,8 @@ zeggen nu wat de app niet toont, en wat de groep ziet als ze meer van je mag zie
 de instelling wijst en niet naar een vraag: in een nieuwe groep is het ja bij het aansluiten vastgelegd, zonder vraag.
 
 De onboarding zei dat een beschermde groep "de week niet" ziet. Dat is in elke nieuwe groep onwaar geworden en is
-aangepast. `uitnodiging.uitleg_missen_beschermd` blijft staan: Quinten koos die zin op 23-11, en ze staat alleen bij een
-groep zonder de ruimere standaard.
+aangepast. `uitnodiging.uitleg_missen_beschermd` staat alleen bij een groep zonder de ruimere standaard. Die zin klopt tot
+je zelf ja zegt, en zegt dat nu ook: "tenzij je later zelf kiest om meer met je groep te delen" (besluit Quinten 22-12-2026).
 
 ## Besloten door Quinten op 22-12-2026 (ronde 2)
 

@@ -349,10 +349,24 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'groep-d
       expect(await vanBram(anna, terug), 'met een indiening van vier dagen terug').toEqual([]);
       psql(`delete from completions where user_id = '${bram.id}'`);
       expect(await vanBram(anna, terug), 'zonder').toEqual([]);
+      // Twee keer verzet: de laatste keer telt, dus ook niets van tussen de twee momenten in.
+      psql(`insert into group_events (group_id, event_type, created_at) values ('${groep}', 'huddle_day_changed', now() - interval '2 days')`);
+      dienIn("now() - interval '1 day'");
+      expect(await vanBram(anna, terug), 'tussen twee keer verzetten in').toEqual([]);
+      psql(`delete from completions where user_id = '${bram.id}'`);
       dienIn('now()');
       expect(await vanBram(anna, terug)).toEqual([{ user_id: bram.id, bezig: true }]);
       psql(`delete from group_events where group_id = '${groep}'`);
     }, TEST_TIMEOUT);
+
+    it('kent maar één functie die de groepsklok van een bestaande groep wijzigt', () => {
+      // `verzet_op` leunt op het spoor dat `zet_huddledag()` achterlaat. Een tweede schrijver zonder dat spoor opent de
+      // afgesloten week weer, en daar wordt verder niets rood van.
+      const schrijvers = psql(`
+        select string_agg(distinct p.proname, ',') from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+        where n.nspname = 'public' and regexp_replace(p.prosrc, '--[^\\n]*', '', 'g') ~* 'update\\s+(public\\.)?groups\\M[^;]*\\m(huddle_day|tz)\\s*='`);
+      expect(schrijvers).toBe('zet_huddledag');
+    });
 
     it('zegt niets over en tegen wie geblokkeerd is', async () => {
       psql(`insert into user_blocks (blocker_id, blocked_id) values ('${bram.id}', '${anna.id}')`);

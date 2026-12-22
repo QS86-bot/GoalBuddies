@@ -486,10 +486,10 @@ describe('een gemiste week in een beschermde groep: de week niet, de reeks wel (
 
   it('staat met de door Quinten gekozen zin in de uitnodiging (23-11-2026)', () => {
     expect(nl['uitnodiging.uitleg_missen_beschermd']).toBe(
-      'Een week missen kost een punt en verder niets. De groep ziet de week niet, alleen dat je reeks opnieuw begint.',
+      'Een week missen kost een punt en verder niets. De groep ziet de week niet, alleen dat je reeks opnieuw begint, tenzij je later zelf kiest om meer met je groep te delen.',
     );
     expect(en['uitnodiging.uitleg_missen_beschermd']).toBe(
-      'Missing a week costs one point and nothing else. The group does not see the missed week, only that your streak starts again.',
+      'Missing a week costs one point and nothing else. The group does not see the missed week, only that your streak starts again, unless you later choose to share more with your group.',
     );
   });
 });
