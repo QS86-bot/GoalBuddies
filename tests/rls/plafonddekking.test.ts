@@ -137,6 +137,11 @@ const REGISTER: Readonly<Record<string, string>> = {
     '`service_role`, en daaronder draaien de rollover en `maak_straffen_' +
     'verschuldigd()`. Dat is precies de reden die 0083 destijds opschreef om ' +
     'géén trigger te kiezen.',
+  completion_applause:
+    'geef_applaus() weigert vanaf applaus_plafond() = 60 rijen per gever in het laatste ' +
+    'etmaal, onder een advisory lock per gever (het patroon van 0090), en UNIQUE ' +
+    '(completion_id, giver_id, soort) houdt het per voltooiing op drie. 📏 Getoetst in ' +
+    "tests/rls/applaus.test.ts ('begrenst applaus per gever per etmaal'), QS8-932/0367.",
   deadline_requests: 'vraag_deadline_verschuiving() weigert vanaf 5 verzoeken in het laatste etmaal.',
   week_pass_events:
     '⚠️ **Nieuw sinds QS8-861/0353.** `plan_adempauze()` is een definer die `authenticated` mag ' +
@@ -374,7 +379,9 @@ describe.skipIf(!beschikbaar)('elke groeibare tabel heeft een plafond of een red
     //    (QS8-654, 0319), om dezelfde reden.
     // ⚠️ En eenenveertig werd tweeënveertig met `week_pass_events` (QS8-861, 0353), die via
     //    `plan_adempauze()` een `returned`-rij krijgt. De grens is de data, zie REGISTER.
-    expect(gevonden.length, 'het aantal groeibare tabellen is veranderd').toBe(42);
+    // ⚠️ En tweeënveertig werd drieënveertig met `completion_applause` (QS8-932, 0367): alleen via
+    //    `geef_applaus()`, met de grens in die RPC, zie REGISTER.
+    expect(gevonden.length, 'het aantal groeibare tabellen is veranderd').toBe(43);
     // ⚠️ En zeventien werd achttien met `user_blocks` (QS8-496, 0276). Die tabel
     //    stond hierboven in REGISTER met de reden *"begrensd door het aantal
     //    mensen dat je kunt noemen"* — en die reden verviel toen `zoek_mensen()`

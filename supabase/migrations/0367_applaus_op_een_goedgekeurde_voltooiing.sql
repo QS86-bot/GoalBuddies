@@ -77,12 +77,12 @@ begin;
 -- ⚠️ De kopie van deze lijst staat in `src/modules/completions/applaus-schemas.ts`
 --    en onder een tweezijdige toets in `tests/rls/applaus.test.ts`.
 create or replace function public.applaus_soorten()
-returns text[] language sql immutable set search_path = public, pg_temp
+returns text[] language sql stable set search_path = public, pg_temp
 as $$ select array['applaus', 'top', 'sterk']::text[] $$;
 
 -- Rate limit (regel 5): applaus per gever per voortschrijdend etmaal.
 create or replace function public.applaus_plafond()
-returns integer language sql immutable set search_path = public, pg_temp
+returns integer language sql stable set search_path = public, pg_temp
 as $$ select 60 $$;
 
 -- Grens 1: standaard uit.
