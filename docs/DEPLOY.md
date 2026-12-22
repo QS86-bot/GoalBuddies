@@ -576,7 +576,7 @@ noemt.
 
 ---
 
-### 2.5e ⚠️ De notitie en de bewijsfoto (QS8-954, migratie 0368) — eerst de webclient, dan de migratie
+### 2.5e ⚠️ De notitie, de bewijsfoto en het indienmoment (QS8-954 en QS8-969, migraties 0368 en 0369) — eerst de webclient, dan de migraties
 
 **Dit is de omgekeerde volgorde van §2.3a, en dat is met opzet.** 0368 trekt het leesrecht op
 `completions.note` en `completions.attachment_url` in. De oude webclient rondt een week af met
@@ -585,8 +585,12 @@ nieuwe client noemt zijn kolommen en werkt ook op het schema van vóór 0368.
 
 1. Pas eerst alle migraties vóór 0368 toe (§2.2b) en werk `supabase/uitgerold.json` bij.
 2. Rol de webclient uit met `npm run deploy -- --migraties-lopen-achter`. De vlag is hier nodig omdat
-   0368 dan als enige nog ontbreekt; de GitHub-workflow geeft hem niet door (§3).
-3. Pas 0368 toe, en draai `npm run register:controle -- --streng`.
+   0368 en 0369 dan nog ontbreken; de GitHub-workflow geeft hem niet door (§3).
+3. Pas 0368 en direct daarna 0369 toe, en draai `npm run register:controle -- --streng`.
+
+**0369 heeft dezelfde volgorde nodig:** hij trekt `completions.submitted_at` in, en de oude client vraagt die
+kolom terug bij het afronden. ⚠️ Tussen stap 2 en 3 geeft Statistiek een foutmelding: de nieuwe client leest
+`mijn_voltooiingsmomenten()`, en die komt pas met 0369. Houd die tijd kort.
 
 Een tab die de oude bundel nog open heeft, kan tot een herlaadbeurt niet afronden.
 

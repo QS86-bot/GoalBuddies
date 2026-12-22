@@ -39,7 +39,7 @@ describe('fetchEigenVoltooiingsmomenten', () => {
     const uit = await fetchEigenVoltooiingsmomenten('u1', null);
     expect(uit.rijen).toHaveLength(STATISTIEK_PAGINA + 3);
     expect(uit.afgekapt).toBe(false);
-    expect(rpc).toHaveBeenCalledWith('mijn_voltooiingsmomenten', { p_vanaf: null });
+    expect(rpc).toHaveBeenCalledWith('mijn_voltooiingsmomenten', {});
   });
 
   it('kapt af na de maximale pagina en zegt dat', async () => {

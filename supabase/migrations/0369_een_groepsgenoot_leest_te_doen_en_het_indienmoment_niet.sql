@@ -64,6 +64,7 @@ as $$
       and gr.zichtbaarheid = 'open'
       -- Lidmaatschap van beiden, archief, organisatie, automatisch, ooit vindbaar en blokkades: allemaal in de poort.
       and public.lid_deelt_met_groep(gr.id, g.owner_id)
+      -- Dubbel slot: een aandeel blijft in zijn teamgroep, en die komt nooit door de poort hierboven.
       and not public.is_aandeel_van_een_ander(g.id)
   );
 $$;
