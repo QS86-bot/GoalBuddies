@@ -633,7 +633,7 @@ export const nl = {
    *    beschermd is. Vandaar de vorm "standaard niet, en je ziet het staan" in
    *    plaats van een belofte die de app later moet breken (besluit A41).
    */
-  'onboarding.stap4.b': 'Een week missen kost je één punt en verder niets. De app stuurt je groep er geen bericht over. De groep ziet wel dat je reeks opnieuw begint en, tenzij je dat niet wilt, of je deze week al iets gedaan hebt. Kiest een groep bewust voor open, dan staat dat erbij vóór je meedoet.',
+  'onboarding.stap4.b': 'Een week missen kost je één punt en verder niets. De app stuurt je groep er geen bericht over. De groep ziet wel dat je reeks opnieuw begint en, tenzij je dat niet wilt, of je deze week al iets hebt afgevinkt of ingediend. Kiest een groep bewust voor open, dan staat dat erbij vóór je meedoet.',
   'onboarding.stap_van': 'STAP {nu} VAN {totaal}',
   'onboarding.zo_ziet_eruit': 'Zo ziet dat eruit',
   'onboarding.voorbeeld_titel': 'Drie keer hardlopen',
@@ -674,8 +674,8 @@ export const nl = {
   'groepdetail.ketting_mislukt': 'De Ketting kon niet geladen worden.',
   'groepdetail.opnieuw': 'Opnieuw proberen',
   'groepdetail.bolletje_uitleg': 'Het bolletje betekent: deze week al afgesloten. Geen bolletje betekent nog niet, meer niet.',
-  'groepdetail.deze_week_uitleg': 'Bij leden die dat met deze groep delen, staat ook of ze deze week al iets hebben ingediend. De groepsweek begint op {dag}. Staat er niets bij een naam, dan zegt dat niets over die week.',
-  'groepdetail.deze_week_mislukt': 'Wie er deze week al bezig is, kon niet geladen worden.',
+  'groepdetail.deze_week_uitleg': 'Bij leden die dat met deze groep delen, staat ook of ze deze week al iets hebben afgevinkt of ingediend. Welke dag en hoe vaak staat er niet bij. De groepsweek begint op {dag}. Staat er niets bij een naam, dan zegt dat niets over die week.',
+  'groepdetail.deze_week_mislukt': 'Wie er deze week al iets gedaan heeft, kon niet geladen worden.',
   'groepdetail.gesprek': 'Het gesprek',
   'groepdetail.gesprek_uitleg': 'De weekafsluiting is het vaste moment op de huddledag: drie vragen, en de antwoorden van iedereen op één kaart. De chat is voor de rest van de week.',
   'groepdetail.naar_weekafsluiting': 'De weekafsluiting',
@@ -732,7 +732,7 @@ export const nl = {
    *    kijkt eerst of hij nog klopt. `beloftes.test.ts` wordt rood bij een nieuwe
    *    onvoorwaardelijke onzichtbaarheidsbelofte.
    */
-  'koppel.uitleg_beschermd': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Koppelen deelt de titel, je mijlpaalvoortgang, je lopende en goedgekeurde weken en je huidige reeks. Niet je notities en niet je persoonlijke puntentotaal. De app toont de groep geen gemiste of doorgeschoven week. Ziet deze groep meer van je (Instellingen, bij Privacy en groepen), dan ziet ze ook of je deze week al iets gedaan hebt. Een reeks die op nul staat, ziet de groep wel. Heeft de groep een klassement, dan staan de punten die je in deze groep verdient daar wel in. Je kunt het altijd weer ongedaan maken.',
+  'koppel.uitleg_beschermd': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Koppelen deelt de titel, je mijlpaalvoortgang, je lopende en goedgekeurde weken en je huidige reeks. Niet je notities en niet je persoonlijke puntentotaal. De app toont de groep geen gemiste of doorgeschoven week. Ziet deze groep meer van je (Instellingen, bij Privacy en groepen), dan ziet ze ook of je deze week al iets hebt afgevinkt of ingediend. Een reeks die op nul staat, ziet de groep wel. Heeft de groep een klassement, dan staan de punten die je in deze groep verdient daar wel in. Je kunt het altijd weer ongedaan maken.',
   'koppel.uitleg_open': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Deze groep staat open: koppelen deelt de titel, je mijlpaalvoortgang én je weken, ook de weken die je niet gehaald hebt. Je notities en je persoonlijke puntentotaal blijven van jou. Je kunt het altijd weer ongedaan maken.',
   'koppel.geen_doel_titel': 'Je hebt nog geen doel om te delen',
   'koppel.geen_doel_tekst': 'Begin met één doel met een datum erop. Daarna kun je het hier aan deze groep koppelen.',
@@ -770,7 +770,7 @@ export const nl = {
   'deling.uitleg_beschermd':
     'Beschermd. Deze groep ziet de titel, je mijlpaalvoortgang, je lopende en goedgekeurde weken en je huidige reeks. ' +
     'Niet je notities en niet je persoonlijke puntentotaal. ' +
-    'De app toont de groep geen gemiste of doorgeschoven week. Ziet deze groep meer van je (Instellingen, bij Privacy en groepen), dan ziet ze ook of je deze week al iets gedaan hebt. ' +
+    'De app toont de groep geen gemiste of doorgeschoven week. Ziet deze groep meer van je (Instellingen, bij Privacy en groepen), dan ziet ze ook of je deze week al iets hebt afgevinkt of ingediend. ' +
     'Een reeks die op nul staat, ziet de groep wel. ' +
     'Heeft de groep een klassement, dan ziet ze de punten die je in deze groep verdient.',
   'deling.uitleg_open':
@@ -811,7 +811,7 @@ export const nl = {
   'zichtbaarheid.beschermd': 'Beschermd',
   'zichtbaarheid.open': 'Open',
   'zichtbaarheid.beschermd_uitleg':
-    'De groep ziet de titel en voortgang van wat je koppelt, je lopende en goedgekeurde weken en je huidige reeks. De app toont de groep geen gemiste of doorgeschoven week. Van een lid dat de groep meer laat zien, ziet ze ook of er deze week al iets gedaan is. ' +
+    'De groep ziet de titel en voortgang van wat je koppelt, je lopende en goedgekeurde weken en je huidige reeks. De app toont de groep geen gemiste of doorgeschoven week. Van een lid dat de groep meer laat zien, ziet ze ook of er deze week al iets is afgevinkt of ingediend. ' +
     'Een reeks die op nul staat, ziet de groep wel. Heeft de groep een klassement, dan ziet iedereen de punten die je in deze groep verdiende, maar nooit een gemiste week of je persoonlijke totaal.',
   'zichtbaarheid.open_uitleg':
     'De groep ziet ook wat er niet lukt: gemiste en doorgeschoven weken, elkaars beste reeks, wie er in welke week meedeed, elkaars punten uit deze groep (als de groep een klassement heeft), en welke held er de afgelopen week bij wie langs is geweest. Dat is ook de held die na een gemiste week komt. Kies dit alleen als iedereen dat wil.',
@@ -2670,8 +2670,8 @@ export const nl = {
   'ketting.kop': 'De Ketting',
   'lid.adempauze': 'Adempauze',
   'lid.afgerond': 'heeft deze periode afgerond',
-  'lid.deze_week_bezig': 'Deze week al bezig',
-  'lid.deze_week_nog_niet': 'Deze week nog niet',
+  'lid.deze_week_bezig': 'Al iets gedaan',
+  'lid.deze_week_nog_niet': 'Nog niets gedaan',
   'vandaag.reeks_telt_weken': 'Je reeks telt weken, geen dagen.',
   'vandaag.meenemen_knop': 'Meenemen naar deze week',
   'vandaag.buddy_vraag': 'Je buddy heeft een vraag',
@@ -4076,7 +4076,7 @@ export const nl = {
   'toestemming.te_vaak': 'Je hebt dit vandaag te vaak omgezet. Morgen kan het weer.',
   'toestemming.niet_hier': 'In deze groep kan dat niet.',
   'zichtbaarheid.beschermd_uitleg_ruim': 'De groep ziet de titel en voortgang van wat je koppelt, je lopende en goedgekeurde weken en je huidige reeks. Ze ziet ook of je deze week al iets gedaan hebt en of je reeks terugvalt; een reeks die op nul staat, ziet de groep wel. De app stuurt geen bericht over een gemiste week. Heeft de groep een klassement, dan ziet iedereen de punten die je in deze groep verdiende, nooit je persoonlijke totaal.',
-  'koppel.uitleg_beschermd_ruim': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Koppelen deelt de titel, vloer en plafond, je mijlpaalvoortgang, je lopende en goedgekeurde weken, of je deze week al iets gedaan hebt en je huidige reeks. Een reeks die op nul staat, ziet de groep wel. Heeft de groep een klassement, dan staan de punten die je in deze groep verdient daarin. Niet je notities en niet je persoonlijke puntentotaal. Je kunt het altijd weer ongedaan maken.',
+  'koppel.uitleg_beschermd_ruim': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Koppelen deelt de titel, vloer en plafond, je mijlpaalvoortgang, je lopende en goedgekeurde weken, of je deze week al iets hebt afgevinkt of ingediend en je huidige reeks. Een reeks die op nul staat, ziet de groep wel. Heeft de groep een klassement, dan staan de punten die je in deze groep verdient daarin. Niet je notities en niet je persoonlijke puntentotaal. Je kunt het altijd weer ongedaan maken.',
 } as const;
 
 export type Sleutel = keyof typeof nl;

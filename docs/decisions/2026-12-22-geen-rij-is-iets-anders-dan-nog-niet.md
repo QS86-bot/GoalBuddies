@@ -18,11 +18,11 @@ bij, zonder kleur, teller of sortering.
 1. **Drie standen, waarvan één afwezig is.** `true` is bezig, `false` is nog niet, en geen rij is "dat weten we niet".
    Wie geen ja gaf als `false` teruggeven, maakt van een weigering een publieke lege week. Het scherm leest een
    ontbrekend lid daarom met `?? null`, en `tests/render/groep-deze-week.test.ts` wordt rood als dat een standaard wordt.
-2. **Een ja werkt niet terug.** Alleen wat na het ja is ingediend telt. "Nog niet" bestaat pas in een groepsweek die
+2. **Een ja werkt niet terug.** Alleen wat na het ja is ingediend of afgevinkt telt. "Nog niet" bestaat pas in een groepsweek die
    helemaal na het ja ligt; anders staat wie maandag iets deed en dinsdag ja zei onterecht op "nog niet".
 3. **Alleen de lopende week.** De client rekent de week uit (correctheidsregel 7), de database toetst die datum. Met een
    vrije datum kon een lid elke gemiste week van een ander teruglezen.
-4. **Het moment van indienen telt, niet de persoonlijke week.** Iemand met een week vanaf zondag in een groep met
+4. **Het moment van indienen of afvinken telt, niet de persoonlijke week.** Iemand met een week vanaf zondag in een groep met
    huddledag woensdag heeft twee klokken; de groepsrij volgt die van de groep.
 5. **De status van een beoordeling telt niet mee.** Anders springt iemand terug naar "nog niet" als een goedkeuring
    wordt ingetrokken, en dan is dat aan de rij af te lezen.
@@ -47,13 +47,14 @@ De onboarding zei dat een beschermde groep "de week niet" ziet. Dat is in elke n
 aangepast. `uitnodiging.uitleg_missen_beschermd` blijft staan: Quinten koos die zin op 23-11, en ze staat alleen bij een
 groep zonder de ruimere standaard.
 
-## Open vragen voor Quinten
+## Besloten door Quinten op 22-12-2026 (ronde 2)
 
-* **q1. Wat telt als "iets gedaan"?** Nu gebouwd: een ingediende week. Dat is de strengste lezing. De ruimere (advies):
-  ook een dagafvinking, want wie dagelijks afvinkt staat nu tot zijn indiening op "nog niet". Dat is één plek in de SQL.
-* **q2. Een lid met een pauze.** Tot QS8-929 "pauze" toont, staat er bij iemand met een adempauze geen regel (punt 8). Of
-  dat zo mag, of dat 0368 op QS8-929 wacht, is aan Quinten.
-* **q3. De woorden.** Gebouwd: "Deze week al bezig" en "Deze week nog niet".
+* **h3 (a):** "iets gedaan" is een ingediende week of een dagvinkje. De groep ziet per week alleen ja of nee. Dat staat op
+  één plek in de SQL. `day_checkins` blijft voor de groep onleesbaar: geen dag, geen aantal.
+* **h4 (c):** dit rolt pas uit samen met de pauze uit QS8-958. Tot dan geeft een adempauze geen regel (punt 8).
+* **h5 (b):** de woorden zijn "Al iets gedaan" en "Nog niets gedaan".
+
+## Open vraag voor Quinten
 
 * **q4. De vraag zelf.** Die zegt dat je antwoord niet aan de groep gemeld wordt. Dat klopt, maar groepsgenoten kunnen
   na een week vermoeden dat je dit niet deelt. Voorstel: dat in de vraag zetten, in QS8-925.

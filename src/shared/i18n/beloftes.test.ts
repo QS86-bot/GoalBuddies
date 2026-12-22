@@ -344,9 +344,9 @@ describe('wat Beschermd belooft en wat het niet belooft (QS8-798, A57)', () => {
     // Sinds 0368 is op de laatste dag van de groepsweek "nog niet" af te lezen van wie ja zei. Een tekst die zwijgt of
     // "niemand ziet een gemiste week" belooft, is voor dat lid onwaar.
     for (const sleutel of BESCHERMD) {
-      expect(nl[sleutel], `nl:${sleutel}`).toMatch(/deze week al iets gedaan/i);
+      expect(nl[sleutel], `nl:${sleutel}`).toMatch(/deze week al iets (gedaan|hebt afgevinkt|is afgevinkt)/i);
       expect(nl[sleutel], `nl:${sleutel}`).not.toMatch(/week ziet niemand|niet een gemiste/i);
-      expect(en[sleutel], `en:${sleutel}`).toMatch(/done something this week/i);
+      expect(en[sleutel], `en:${sleutel}`).toMatch(/(done|ticked off or submitted) something this week/i);
       expect(en[sleutel], `en:${sleutel}`).not.toMatch(/nobody sees a missed|not a missed/i);
     }
   });
@@ -453,9 +453,9 @@ describe('een gemiste week in een beschermde groep: de week niet, de reeks wel (
 
   it('zegt in de onboarding dat de groep kan zien of je deze week al iets deed (QS8-927)', () => {
     // Een nieuwe groep begint sinds 0367 met de ruimere standaard; "de groep ziet de week niet" is daar onwaar.
-    expect(nl['onboarding.stap4.b']).toMatch(/ziet wel .*deze week al iets gedaan/i);
+    expect(nl['onboarding.stap4.b']).toMatch(/ziet wel .*deze week al iets hebt afgevinkt/i);
     expect(nl['onboarding.stap4.b']).not.toMatch(/de week niet/i);
-    expect(en['onboarding.stap4.b']).toMatch(/does see .*done something this week/i);
+    expect(en['onboarding.stap4.b']).toMatch(/does see .*ticked off or submitted something this week/i);
     expect(en['onboarding.stap4.b']).not.toMatch(/not see the week/i);
   });
 

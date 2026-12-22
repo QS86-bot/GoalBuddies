@@ -100,6 +100,7 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'groep-d
       expect(groupPeriod(w.klok, now()).startDate).toBe(w.start);
       psql(`update groups set huddle_day = ${w.klok.huddleDay}, tz = '${tz}' where id = '${groep}'`);
       psql(`delete from completions where user_id in ('${bram.id}', '${cor.id}')`);
+      psql(`delete from day_checkins where weekly_goal_id in (select id from weekly_goals where goal_id = '${doel}')`);
       psql(`update groep_toestemming set beantwoord_op = '${sinds}' where user_id = '${bram.id}'`);
       return w.start;
     }
@@ -113,6 +114,14 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'groep-d
         `insert into completions (weekly_goal_id, user_id, achieved_level, note, cycle_start_date, submitted_at)
          values ('${week}', '${wie.id}', 'ceiling', 'x', '${cycle}', ${moment}) returning id`,
       ).split('\n')[0] as string;
+    }
+
+    /** Een dagvinkje van Bram: de dag ligt in de persoonlijke week van `cycle`, het moment is wat telt. */
+    function vinkAf(moment: string, cycle: string, goalId = doel): void {
+      const week = psql(
+        `insert into weekly_goals (goal_id, title, cycle_start_date) values ('${goalId}', 'DW ${Math.random()}', '${cycle}') returning id`,
+      ).split('\n')[0];
+      psql(`insert into day_checkins (weekly_goal_id, local_date, created_at) values ('${week}', '${cycle}', ${moment})`);
     }
 
     async function maakDoel(wie: TestUser, titel: string): Promise<string> {
@@ -238,6 +247,30 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'groep-d
       expect(await vanBram()).toEqual([{ user_id: bram.id, bezig: false }]);
       dienIn(grens);
       expect(await vanBram()).toEqual([{ user_id: bram.id, bezig: true }]);
+    }, TEST_TIMEOUT);
+
+    it('telt een dagvinkje, op het moment van afvinken, en verraadt geen dag of aantal', async () => {
+      const grens = `('${start}'::timestamp at time zone 'Europe/Amsterdam')`;
+      vinkAf(`${grens} - interval '1 second'`, addDays(start, -7));
+      expect(await vanBram(), 'voor de groepsweek afgevinkt').toEqual([{ user_id: bram.id, bezig: false }]);
+      vinkAf(grens, start);
+      const na = await vanBram();
+      expect(na).toEqual([{ user_id: bram.id, bezig: true }]);
+      vinkAf('now()', addDays(start, 1));
+      expect(await vanBram(), 'een tweede vinkje verandert niets').toEqual(na);
+      // De dagen zelf blijven van Bram.
+      const dagen = await (anna.db as SupabaseClient).from('day_checkins').select('local_date, weekly_goals!inner(goal_id)').eq('weekly_goals.goal_id', doel);
+      expect(dagen.error).toBeNull();
+      expect(dagen.data).toEqual([]);
+    }, TEST_TIMEOUT);
+
+    it('telt een dagvinkje van vóór het ja of op een ander doel niet', async () => {
+      const grens = `('${start}'::timestamp at time zone 'Europe/Amsterdam')`;
+      vinkAf('now()', start, await maakDoel(bram, 'Nog een privé'));
+      expect(await vanBram()).toEqual([{ user_id: bram.id, bezig: false }]);
+      vinkAf(`${grens} + interval '1 hour'`, start);
+      psql(`update groep_toestemming set beantwoord_op = ${grens} + interval '1 day' where user_id = '${bram.id}'`);
+      expect(await vanBram()).toEqual([]);
     }, TEST_TIMEOUT);
 
     it('kijkt naar het moment van indienen en niet naar de persoonlijke week', async () => {

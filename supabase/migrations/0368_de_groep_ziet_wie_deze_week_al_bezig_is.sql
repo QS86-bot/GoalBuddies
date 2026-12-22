@@ -21,10 +21,10 @@
 --    datum: de huddledag, en hoogstens zes dagen terug op de kalender van de groep. Met een vrije datum las iemand in
 --    een lus elke gemiste week van een ander terug.
 --
--- ⚠️ **Het ja werkt niet terug.** Alleen wat ná `sinds` ingediend is telt, en "nog niet" bestaat pas in een groepsweek
+-- ⚠️ **Het ja werkt niet terug.** Alleen wat ná `sinds` ingediend of afgevinkt is telt, en "nog niet" bestaat pas in een groepsweek
 --    die helemaal na het ja ligt. Anders staat wie maandag iets deed en dinsdag ja zei, onterecht op "nog niet".
 --
--- ⚠️ **Het moment van indienen telt, niet de persoonlijke week** (domeinregel 1: twee klokken). En de status van een
+-- ⚠️ **Het moment van indienen of afvinken telt, niet de persoonlijke week** (domeinregel 1: twee klokken). En de status van een
 --    beoordeling telt niet mee: een ingetrokken goedkeuring of een vraag om meer info mag hier niet aan af te lezen
 --    zijn (q5).
 --
@@ -91,11 +91,18 @@ as $$
       exists (select 1 from doelen d where d.user_id = l.user_id and d.hele_week_open) as heeft_doel,
       exists (
         select 1
-        from completions c
-        join weekly_goals w on w.id = c.weekly_goal_id
-        join doelen d on d.goal_id = w.goal_id and d.user_id = l.user_id
-        where c.user_id = l.user_id
-          and c.submitted_at >= greatest(l.grens, l.sinds)
+        from doelen d
+        join weekly_goals w on w.goal_id = d.goal_id
+        -- ⚠️ De enige plek die zegt wat "iets gedaan" is (besluit Quinten 22-12-2026): een ingediende week of een
+        --    dagvinkje. Alleen het tijdstip van de server telt; de dag en het aantal gaan niet naar buiten.
+        cross join lateral (
+          select c.submitted_at as moment from completions c
+          where c.weekly_goal_id = w.id and c.user_id = l.user_id
+          union all
+          select dc.created_at from day_checkins dc where dc.weekly_goal_id = w.id
+        ) gedaan
+        where d.user_id = l.user_id
+          and gedaan.moment >= greatest(l.grens, l.sinds)
       ) as bezig
     from leden l
   )
