@@ -13,6 +13,7 @@ import { describe, expect, it } from 'vitest';
 
 import { zonderCommentaar } from '../../scripts/zonder-commentaar.mjs';
 import { breekNaam } from '../../src/schermen/groepbeheer/deelkaart-web';
+import { proefCode } from '../rls/proefid';
 import { deelbareKaart, deelbareUitnodiging } from '../../src/modules/buddies/samen';
 import { en } from '../../src/shared/i18n/en';
 import { nl } from '../../src/shared/i18n/nl';
@@ -21,7 +22,7 @@ const APP = 'https://goalbuddies.q-projects.tech';
 const WORTEL = fileURLToPath(new URL('../..', import.meta.url));
 const bron = (pad: string) => zonderCommentaar(readFileSync(`${WORTEL}${pad}`, 'utf8')) as string;
 
-const OPEN = { name: 'Hardlopers', invite_code: 'ABCD1234EFGH', invite_revoked: false };
+const OPEN = { name: 'Hardlopers', invite_code: proefCode('deelkaart', 1), invite_revoked: false };
 
 describe('deelbareKaart', () => {
   it('geeft de groepsnaam en precies de link van de gewone uitnodiging', () => {
