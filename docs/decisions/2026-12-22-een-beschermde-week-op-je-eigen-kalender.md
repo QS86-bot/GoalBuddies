@@ -2,6 +2,8 @@
 
 Functie 9 van QS8-923, variant (b). Besluit en bouw op 22-12-2026. **Geen migratie.**
 
+Besluit Quinten 22-12: afdrukken akkoord, lege staat (a).
+
 ## Wat
 
 Een week met een adempauze of een verbruikte weekpas krijgt op de eigen weekkalender van het scherm Statistiek een
