@@ -27,7 +27,7 @@
 --    grant, vier policies op `false`; de enige lezer is `groepsuitdaging()`. Rij in 002.
 --
 -- ⚠️ **De app houdt de regels niet bij.** `regels` is vrije tekst van de beheerder. Er hangt geen punt, geen straf en
---    geen stand aan (domeinregel 5). Aanname tot Quinten beslist: zie het beslisdocument van 22-12-2026.
+--    geen stand aan (domeinregel 5). Besluit Quinten 22-12: zie het beslisdocument van 22-12-2026.
 --
 -- ⚠️ **De periodestart komt van de client** (correctheidsregel 7: de groepsklok woont in `shared/time`) en wordt hier
 --    getoetst op de huddledag en op `groepsdatum()`, zoals `zet_huddledag()` (0208) dat doet.

@@ -11,12 +11,18 @@ samen haalde.
 ⚠️ **Het heet "uitdaging" en niet "seizoen".** `groups.season_cadence` (0112) bestaat al en is iets anders: kalendermaanden
 of kwartalen, automatisch, met een bericht in de chat. Twee dingen met één naam zijn niet uit te leggen.
 
-## Wacht op een besluit
+## Besluit Quinten 22-12
 
-⚠️⚠️ **Regels (a): aanname, wacht op besluit Quinten.** De afspraak is vrije tekst van de beheerder, hoogstens 280 tekens,
+Genomen via de keuzepagina en doorgegeven door Orchestrator B: de regels (a), de uitslag (a), en akkoord op de afdrukken in
+`docs/afdrukken/qs8-935/`. Alle drie zoals gebouwd.
+
+**Regels (a): vrije tekst.** De afspraak is vrije tekst van de beheerder, hoogstens 280 tekens,
 te zetten bij de start en daarna vast. Eronder staat voor iedereen: *"Dit is een afspraak van jullie groep. De app houdt
-niets bij en dwingt niets af. Zet er geen geldbedrag in."* Wat een groep zichzelf belooft raakt grens 1, dus de keuze ligt
-bij Quinten. **Deze wijziging landt niet vóór dat antwoord**; kiest Quinten anders, dan wordt ze vóór de merge aangepast.
+niets bij en dwingt niets af. Zet er geen geldbedrag in."* Wat een groep zichzelf belooft raakt grens 1, dus die
+keuze was aan Quinten.
+
+**Uitslag (a): een getal vanaf 1, en anders "afgerond" zonder getal.** Het strengere alternatief, alleen een getal bij
+drie of meer bijdragers, is voorgelegd en niet gekozen.
 
 ⚠️ De app kan een geldbedrag in vrije tekst niet herkennen en doet ook niet alsof. De zin is een verzoek en geen grendel;
 domeinregel 5 (nooit geld) blijft gehouden doordat de app nergens iets int, bijhoudt of verschuldigd maakt.
@@ -55,7 +61,7 @@ domeinregel 5 (nooit geld) blijft gehouden doordat de app nergens iets int, bijh
 - 4 tot 13 weken; starten alleen in de lopende of de volgende groepsweek; één tegelijk; een geplande is al zichtbaar.
 - Een uitslag blijft vier weken boven de groep staan, of tot de volgende uitdaging. De database geeft hem daarna ook niet
   meer terug.
-- ⚠️⚠️ **Restrisico, voor Quinten: "afgerond" zonder getal is te lezen als nul.** Wie weet dat er anders een getal staat,
+- ⚠️⚠️ **Restrisico, aanvaard (besluit Quinten 22-12): "afgerond" zonder getal is te lezen als nul.** Wie weet dat er anders een getal staat,
   weet dat niemand iets haalde, en in een groep van twee dus ook de ander niet. Wegzwijgen (zoals de seizoensrecap) lekt
   hetzelfde, want de groep zag de uitdaging lopen. Strenger kan: alleen een getal bij drie of meer bijdragers. Dan ziet
   een groep van twee nooit een getal en zegt het ontbreken niets. Een lid kan goedgekeurde weken van gekoppelde doelen
