@@ -33,6 +33,7 @@ import { groepsperiodeVan } from '../../src/modules/buddies/periods';
 import { SYSTEEM_GEBEURTENISSEN } from '../../src/modules/buddies/chat-schemas';
 import { addDays, now, userCycle, type Cycle } from '../../src/shared/time';
 import {
+  koppelDoel,
   adminDb,
   createTestProfile,
   createTestUser,
@@ -195,9 +196,7 @@ async function buildFixture(): Promise<Fixture> {
     );
 
     mustOk(
-      await alice.db
-        .from('goal_group_links')
-        .insert({ goal_id: id, group_id: group.id })
+      await koppelDoel(alice.db, { goal_id: id, group_id: group.id })
         .select('goal_id')
         .single(),
       `koppeling ${titel}`,
