@@ -163,7 +163,7 @@ export default function GroepsLeden() {
         data={overzicht?.rijen}
         isEmpty={(rijen) => rijen.length === 0}
         onRetry={herlaad}
-        empty={{ title: t('leden.leeg_titel'), body: t('leden.leeg_tekst') }}
+        empty={{ symbool: 'mensen', title: t('leden.leeg_titel'), body: t('leden.leeg_tekst') }}
       >
         {(rijen) => (
           <View style={styles.lijst}>

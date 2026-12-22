@@ -289,7 +289,7 @@ export default function DoelDetail() {
         isEmpty={() => false}
         onRetry={herlaad}
         empty={{
-          title: t('doelscherm.leeg_titel'),
+          symbool: 'onbekend', title: t('doelscherm.leeg_titel'),
           body: t('doelscherm.leeg_body'),
         }}
       >

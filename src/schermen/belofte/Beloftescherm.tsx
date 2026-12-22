@@ -54,7 +54,7 @@ export function Beloftescherm({ goalId }: { readonly goalId: string }) {
         onRetry={herlaad}
         empty={
           nietGevonden
-            ? { title: t('belofte.niet_gevonden_titel'), body: t('belofte.niet_gevonden') }
+            ? { symbool: 'onbekend', title: t('belofte.niet_gevonden_titel'), body: t('belofte.niet_gevonden') }
             : {
                 title: t('belofte.geen_getuige_titel'),
                 body: t('belofte.geen_getuige'),

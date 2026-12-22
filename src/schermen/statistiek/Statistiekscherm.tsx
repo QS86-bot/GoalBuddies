@@ -40,7 +40,7 @@ export function Statistiekscherm() {
         isEmpty={(s) => !s.weken.some((w) => w.staat === 'actief')}
         onRetry={herlaad}
         empty={{
-          title: t('statistiek.leeg_titel'),
+          symbool: 'statistiek', title: t('statistiek.leeg_titel'),
           body: t('statistiek.leeg_tekst'),
           action: { label: t('statistiek.leeg_actie'), onPress: () => router.push('/') },
         }}

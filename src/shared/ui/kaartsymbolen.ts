@@ -55,3 +55,27 @@ export const KAARTSYMBOLEN = {
 } as const satisfies Readonly<Record<string, { readonly glyph: string; readonly toon: Symbooltoon }>>;
 
 export type Kaartsymbool = keyof typeof KAARTSYMBOLEN;
+
+/**
+ * Het grote rondje boven een leeg scherm of een lege lijst — QS8-998, uit dezelfde tabel van Quinten (vraag 12).
+ *
+ * ⚠️ Niet binnen een kaart die zelf al een rondje heeft; daar blijft de lege staat één regel. Welke plekken dat zijn staat
+ *    met reden in `tests/beloftes/lege-staten-qs8-998.test.ts`.
+ *
+ * ⚠️ `onbekend` is voor "bestaat niet of is niet voor jou" en is grijs: geen rood en geen uitroepteken, want er is
+ *    niets misgegaan en de tekst zegt met opzet niet welk van de twee het is.
+ */
+export const LEEGSYMBOLEN = {
+  doelen: { glyph: 'bullseye-arrow', toon: 'groen' },
+  lijst: { glyph: 'format-list-checks', toon: 'blauw' },
+  beoordelen: { glyph: 'clipboard-check-outline', toon: 'blauw' },
+  mensen: { glyph: 'account-group-outline', toon: 'blauw' },
+  meldingen: { glyph: 'bell-outline', toon: 'merk' },
+  statistiek: { glyph: 'chart-line', toon: 'merk' },
+  klassementen: { glyph: 'trophy-outline', toon: 'merk' },
+  prestaties: { glyph: 'medal-outline', toon: 'merk' },
+  overzicht: { glyph: 'view-dashboard-outline', toon: 'merk' },
+  onbekend: { glyph: 'help-circle-outline', toon: 'grijs' },
+} as const satisfies Readonly<Record<string, { readonly glyph: string; readonly toon: Symbooltoon }>>;
+
+export type Leegsymbool = keyof typeof LEEGSYMBOLEN;

@@ -144,7 +144,7 @@ function SamenScherm() {
         //    zelf. `KiesGroep` heeft hem ook, maar rendert pas als er al een groep
         //    is, en wie hier leeg uitkomt is precies wie er nog geen heeft.
         empty={{
-          title: t('samen.leeg_titel'),
+          symbool: 'mensen', title: t('samen.leeg_titel'),
           body: t('samen.leeg_tekst'),
           action: { label: t('samen.nieuwe_groep'), onPress: nieuweGroep },
         }}
@@ -336,7 +336,7 @@ function Gedeeld({ groupId, onKlaar }: { readonly groupId: string; readonly onKl
         error={error}
         onRetry={herlaad}
         data={groep ?? undefined}
-        empty={{ title: t('samen.groep_weg_titel'), body: t('samen.groep_weg_tekst') }}
+        empty={{ symbool: 'onbekend', title: t('samen.groep_weg_titel'), body: t('samen.groep_weg_tekst') }}
         isEmpty={() => false}
       >
         {(g) => <Uitnodiging naam={g.name} bericht={deelbaarBericht(g, clientEnv().appUrl, profiel?.display_name)} />}
@@ -498,7 +498,7 @@ function Buddyzoek({
           onRetry={herlaad}
           data={data}
           isEmpty={(stand) => stand === null}
-          empty={{ title: t('buddyzoek.leeg'), body: t('buddyzoek.uitleg') }}
+          empty={{ symbool: 'mensen', title: t('buddyzoek.leeg'), body: t('buddyzoek.uitleg') }}
         >
           {(stand) =>
             stand === null ? null : (

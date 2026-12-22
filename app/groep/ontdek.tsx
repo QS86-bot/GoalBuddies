@@ -185,7 +185,7 @@ export default function GroepenOntdekken() {
         isEmpty={(lijst) => lijst.length === 0}
         onRetry={herlaad}
         empty={{
-          title: t('ontdek.leeg_titel'),
+          symbool: 'mensen', title: t('ontdek.leeg_titel'),
           body: t('ontdek.leeg_tekst'),
         }}
       >
