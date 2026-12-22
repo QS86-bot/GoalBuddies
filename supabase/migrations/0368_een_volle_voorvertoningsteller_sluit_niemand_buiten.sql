@@ -9,6 +9,25 @@
 --   delete from public.dagtellers where domein = 'uitnodigingskaart';
 --   -- Er gaat niets verloren behalve lopende uurtellers. ⚠️ Terugdraaien zet de blokkade weer open.
 --
+-- Alleen commentaar van 0367 is vervangen, geen regel code:
+-- laat bewust vallen: --    Die DoS is dus echt maar niet van deze migratie: hij hoort bij 0131 en
+-- laat bewust vallen: --    bestaat voor íedereen met de code. Hij staat als rij in
+-- laat bewust vallen: --    `docs/ENGINEER-REVIEW.md`. De volgorde blijft staan om de reden hierboven,
+-- laat bewust vallen: --    die wél houdt.
+-- laat bewust vallen: -- ⚠️ Eén statement, en dat is de hele afdwinging. Lezen-dan-schrijven laat
+-- laat bewust vallen: --    twee gelijktijdige aanroepen allebei dezelfde stand zien en allebei
+-- laat bewust vallen: --    doorlopen; `on conflict do update` neemt de rijvergrendeling en telt
+-- laat bewust vallen: --    daarbinnen op. Het venster schuift in dezelfde uitdrukking mee, zodat er
+-- laat bewust vallen: --    geen tweede statement is dat ertussen kan vallen.
+-- laat bewust vallen: -- ⚠️ Een eigen antwoord, en niet `null`. `null` betekent hier sinds 0019
+-- laat bewust vallen: --    "ingetrokken, verlopen of nooit bestaan" — dat is met opzet één antwoord
+-- laat bewust vallen: --    voor drie gevallen, zodat de functie geen orakel is. Zou een bereikte
+-- laat bewust vallen: --    limiet óók `null` geven, dan krijgt een échte genodigde te horen dat zijn
+-- laat bewust vallen: --    uitnodiging niet meer geldt, terwijl hij morgen gewoon werkt. Dat is een
+-- laat bewust vallen: --    ander soort fout dan het orakel dat 0019 wilde voorkomen: het verraadt
+-- laat bewust vallen: --    niets over welke codes bestaan, want je bent hier alleen als je code
+-- laat bewust vallen: --    klopte.
+--
 -- Idempotent: één `create or replace` en één `comment`. Handtekening en returntype blijven gelijk, dus de grant van 0131
 -- (anon, authenticated) blijft staan. Geen nieuwe tabel: `dagtellers` (0234) kent de soort `gebruiker` al.
 --
