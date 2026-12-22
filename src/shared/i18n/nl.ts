@@ -2667,6 +2667,8 @@ export const nl = {
   'ketting.kop': 'De Ketting',
   'lid.adempauze': 'Adempauze',
   'lid.afgerond': 'heeft deze periode afgerond',
+  'lid.deze_week_bezig': 'Deze week al bezig',
+  'lid.deze_week_nog_niet': 'Deze week nog niet',
   'vandaag.reeks_telt_weken': 'Je reeks telt weken, geen dagen.',
   'vandaag.meenemen_knop': 'Meenemen naar deze week',
   'vandaag.buddy_vraag': 'Je buddy heeft een vraag',
