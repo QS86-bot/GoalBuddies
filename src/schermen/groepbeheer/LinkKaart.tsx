@@ -12,6 +12,8 @@ import {
 import { t } from '@/shared/i18n';
 import { Button, Caption, Card, Deelknop, Field, Sectie } from '@/shared/ui';
 
+import { Deelkaart } from './Deelkaart';
+
 import type { BeheerContext } from './context';
 
 /**
@@ -80,6 +82,7 @@ export function LinkKaart({ ctx }: { readonly ctx: BeheerContext }) {
     <Card>
       <Sectie kop={t('beheer.link_titel')} hulp={t('beheer.link_uitleg')}>
         <DeelUitnodiging ctx={ctx} />
+        <Deelkaart ctx={ctx} />
         <Field
           label={t('beheer.kopieer')}
           value={uitnodigingsLink(clientEnv().appUrl, g.invite_code)}
