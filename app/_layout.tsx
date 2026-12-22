@@ -7,6 +7,7 @@ import { ActivityIndicator, Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import {
+  PerAccount,
   ProfielProvider,
   SessionProvider,
   useTijdzoneSync,
@@ -127,6 +128,11 @@ function Shell() {
                 headerShown: false,
                 contentStyle: { backgroundColor: theme.colors.bg },
               }}
+              // ⚠️ QS8-961: geen scherm houdt de gegevens van een vorig account vast. De tabbladen
+              //    doen dit zelf (`(tabs)/_layout`), anders begint ook hun navigator opnieuw.
+              screenLayout={({ children, route }) =>
+                route.name === '(tabs)' ? <>{children}</> : <PerAccount>{children}</PerAccount>
+              }
             />
           </Verbindingsbalk>
         </>
@@ -378,21 +384,20 @@ function Routewacht() {
 }
 
 /**
- * Verzilvert een uitnodiging, een werkcode of een al gedane toetreding die op dit
- * apparaat is blijven staan — QS8-805 (eerder ook `Werkcodewacht`, QS8-663).
+ * Brengt je naar de uitnodiging, de werkcode of de groep die op dit apparaat is
+ * blijven staan — QS8-805 (eerder ook `Werkcodewacht`, QS8-663).
  *
  * ⚠️ Waarom dit hier hangt en niet op het uitnodigingsscherm. Iemand tikt een
  *    link aan, drukt op "account maken", krijgt een bevestigingsmail, tikt die
  *    aan — en landt in een verse app-sessie waar dat scherm allang weg is. De
  *    routewacht stuurt hem daarna door de onboarding heen. Zonder deze wacht
  *    komt hij aan het eind op een lege groepenlijst terecht, terwijl de
- *    uitnodigingspagina hem letterlijk beloofde dat hij in de groep zou staan.
+ *    uitnodigingspagina hem beloofde dat hij daar terug zou komen.
  *
  * ⚠️ **Wat hij doet staat in `useInstapwacht()`** (`src/schermen/onboarding`), en
  *    niet hier: dit bestand laadt niet onder jsdom, en de beslissing waarheen is
- *    dezelfde `leesInstap()` die het profielscherm bij Klaar leest. Besluit A49
- *    (verlopen code en open groep gaan nooit vanzelf) en "één poging per start"
- *    staan daar, met de naadtest ernaast.
+ *    dezelfde `leesInstap()` die het profielscherm bij Klaar leest. Hij maakt je
+ *    nergens lid van: dat vraagt een tik (QS8-964).
  */
 function Uitnodigingswacht() {
   const router = useRouter();

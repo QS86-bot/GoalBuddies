@@ -132,7 +132,8 @@ export const LANGSTE = Object.freeze({
   'src/shared/ui/': 66,
   'scripts/': 205,
   // ⚠️ Stond op 280 (`draaiRollover`) tot QS8-424 die functie splitste.
-  'supabase/functions/': 115,
+  // ⚠️ Stond op 115 (de handler van `doelcoach`) tot QS8-965 het weigeren en claimen eruit haalde.
+  'supabase/functions/': 110,
 });
 
 export const LAGEN = Object.freeze(Object.keys(PLAFOND));

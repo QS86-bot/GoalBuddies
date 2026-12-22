@@ -26,6 +26,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { addDays, localDateIn, now, type IsoDate, type TimeZone } from '../../src/shared/time';
 
 import {
+  koppelDoel,
   adminDb,
   createTestUser,
   registreerGroep,
@@ -73,7 +74,7 @@ async function bouwDuo(huddleDay: number): Promise<Duo> {
     .select('id')
     .single();
   if (doel.error || doel.data === null) throw new Error(`doel: ${doel.error?.message}`);
-  const kop = await pauzerend.db.from('goal_group_links').insert({ goal_id: doel.data.id, group_id: d.group.id });
+  const kop = await koppelDoel(pauzerend.db, { goal_id: doel.data.id, group_id: d.group.id });
   if (kop.error) throw new Error(`koppeling: ${kop.error.message}`);
 
   // Een periodestart die per huddledag anders is: de laatste huddledag tot en met vandaag.

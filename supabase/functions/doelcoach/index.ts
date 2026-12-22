@@ -5,6 +5,7 @@ import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { daysBetween, localDateIn } from '../_shared/time/zoned.ts';
 import { meld } from '../_shared/melden.ts';
 import { metCors } from '../_shared/cors.ts';
+import { planVoorDeAi, weigering } from '../_shared/aitoestemming/index.ts';
 
 /**
  * De systeemclient, met het type dat de aanroep zélf oplevert.
@@ -771,6 +772,51 @@ async function vraagClaude(
   }
 }
 
+/** Weigert de job, of zet hem op `running`. `null` betekent: hij is van deze aanroep en mag lopen. */
+async function weigerOfClaim(
+  alsSysteem: Systeemclient,
+  job: { id: string; kind: string; input: unknown },
+): Promise<Response | null> {
+  // ⚠️⚠️ **Geen antwoord op de gezondheidsvraag, dan gaat er niets naar de provider — QS8-965.** De zin van een plan
+  //    kan over iemands gezondheid of verslaving gaan (AVG art. 9). Het scherm vraagt het eerst; dit is de grendel
+  //    voor wie dat scherm overslaat, en voor een oude versie van de app.
+  //
+  // ⚠️ De job gaat op `failed` en blijft niet op `queued` staan: `vraag_ai_job()` geeft een wachtende job met dezelfde
+  //    invoer terug, en dan bleef de gebruiker op een job hangen die nooit loopt. `cost_cents: 0` is de werkelijke
+  //    prijs; het quotum telt een 0 als voorschot (`ai_jobkosten_cent()`), en dat is hier de rem op herhalen.
+  //
+  // ⚠️ **Een mijlpaaltip gaat nu helemaal niet**, ook niet van een oud tabblad of een eigen aanroep van `vraag_ai_job()`:
+  //    er is nog geen bewaard antwoord om op te toetsen. De vlag en de voorwaarden staan bij `TIP_ZONDER_TIK`.
+  const nee = weigering(job.kind, job.input);
+  if (nee !== null) {
+    const { error: weigerfout } = await alsSysteem
+      .from('ai_jobs')
+      .update({
+        status: 'failed',
+        error: nee.melding,
+        cost_cents: 0,
+        finished_at: new Date().toISOString(),
+      })
+      .eq('id', job.id)
+      .eq('status', 'queued');
+    if (weigerfout) console.error('De geweigerde job kon niet op failed gezet worden.');
+    return json({ ok: false, job_id: job.id, reason: nee.reden }, 200);
+  }
+
+  // ⚠️ Claim met een voorwaarde op de oude status. Twee gelijktijdige aanroepen
+  //    op dezelfde job leveren dan één winnaar op; de tweede raakt nul rijen en
+  //    stopt. Zonder deze voorwaarde betaal je twee keer voor hetzelfde antwoord.
+  const { data: geclaimd } = await alsSysteem
+    .from('ai_jobs')
+    .update({ status: 'running' })
+    .eq('id', job.id)
+    .eq('status', 'queued')
+    .select('id');
+
+  if (!geclaimd || geclaimd.length === 0) return json({ error: 'job_al_geclaimd' }, 409);
+  return null;
+}
+
 // ⚠️ `metCors` en niet een `if` bovenin — QS8-195. De preflight moet beantwoord
 //    zijn vóór de methodetoets hieronder, anders krijgt een browser 405 op zijn
 //    OPTIONS en verstuurt hij de POST nooit. Zie `_shared/cors.ts`.
@@ -822,17 +868,8 @@ Deno.serve(metCors(async (verzoek: Request) => {
   if (job.user_id !== gebruiker.user.id) return json({ error: 'niet_jouw_job' }, 403);
   if (job.status !== 'queued') return json({ error: `job_is_${job.status}` }, 409);
 
-  // ⚠️ Claim met een voorwaarde op de oude status. Twee gelijktijdige aanroepen
-  //    op dezelfde job leveren dan één winnaar op; de tweede raakt nul rijen en
-  //    stopt. Zonder deze voorwaarde betaal je twee keer voor hetzelfde antwoord.
-  const { data: geclaimd } = await alsSysteem
-    .from('ai_jobs')
-    .update({ status: 'running' })
-    .eq('id', job.id)
-    .eq('status', 'queued')
-    .select('id');
-
-  if (!geclaimd || geclaimd.length === 0) return json({ error: 'job_al_geclaimd' }, 409);
+  const nietBegonnen = await weigerOfClaim(alsSysteem, job);
+  if (nietBegonnen !== null) return nietBegonnen;
 
   try {
     // ⚠️ De taal van de eigenaar, uit zijn profiel. Mislukt dit, dan is het
@@ -871,7 +908,7 @@ Deno.serve(metCors(async (verzoek: Request) => {
 
     const opdracht =
       job.kind === 'plan'
-        ? { schema: PLAN_SCHEMA, prompt: bouwPlanPrompt(job.input, taal) }
+        ? { schema: PLAN_SCHEMA, prompt: bouwPlanPrompt(planVoorDeAi(job.input), taal) }
         : job.kind === 'weekly_goals'
           ? { schema: WEEKDOEL_SCHEMA, prompt: bouwWeekdoelPrompt(job.input, taal) }
           : tipgegevens !== null

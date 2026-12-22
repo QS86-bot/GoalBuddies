@@ -46,6 +46,7 @@ type Bestanden = Record<string, Bestand>;
 const SCHIL: Bestanden = {
   '/index.html': { inhoud: '<!doctype html><title>GB</title>', type: 'text/html; charset=utf-8' },
   '/doelen.html': { inhoud: '<!doctype html><title>Doelen</title>', type: 'text/html; charset=utf-8' },
+  '/proefplan.html': { inhoud: '<!doctype html><title>Proefplan</title>', type: 'text/html; charset=utf-8' },
   '/_expo/static/js/web/entry-abc.js': { inhoud: 'console.log("app")', type: 'text/javascript' },
   '/assets/node_modules/x/Font.123.ttf': { inhoud: 'FONT', type: 'font/ttf' },
   '/icon-192.png': { inhoud: 'PNG', type: 'image/png' },
@@ -298,6 +299,40 @@ describe('de gegevens nooit: wat er nooit in de cache komt', () => {
     }
     expect(await w.caches.foto()).toEqual(voor);
     expect(JSON.stringify([...w.caches.opslag.keys()])).not.toContain('supabase');
+  });
+});
+
+describe('de proeftool op /proefplan (QS8-937): niets van de invoer komt in een cache', () => {
+  // De invoer staat in React-state en nergens in een verzoek. Dit is de tweede grendel: ook als iemand haar ooit in een
+  // adres zet (querystring of hash), schrijft de worker er niets van weg, online of offline.
+  const INVOER = [
+    '/proefplan?doel=GEHEIM-CANARY',
+    '/proefplan?doel=GEHEIM-CANARY&dagen=3',
+    '/proefplan#doel=GEHEIM-CANARY',
+    '/proefplan/?doel=GEHEIM-CANARY',
+    '/aanmelden?nieuw=1&plan=GEHEIM-CANARY',
+  ];
+
+  it('geen cachenaam, sleutel of inhoud draagt de invoer, ook niet na een offline bezoek', async () => {
+    const w = await geinstalleerd();
+    const voor = await w.caches.foto();
+    for (const offline of [false, true]) {
+      w.staat.offline = offline;
+      for (const pad of INVOER) await haal(w, verzoek(pad, { mode: 'navigate' })).catch(() => undefined);
+      await haal(w, verzoek('/proefplan', { mode: 'navigate' })).catch(() => undefined);
+      await haal(w, verzoek('/proefplan', { method: 'POST', mode: 'navigate' })).catch(() => undefined);
+    }
+    const na = await w.caches.foto();
+    expect(na).toEqual(voor);
+    expect(JSON.stringify(na)).not.toContain('CANARY');
+    expect(JSON.stringify([...w.caches.opslag.keys()])).not.toContain('CANARY');
+  });
+
+  it('de statische pagina zelf is een schilbestand zonder invoer: zonder netwerk komt hij uit de cache', async () => {
+    const w = await geinstalleerd();
+    w.staat.offline = true;
+    const r = await haal(w, verzoek('/proefplan', { mode: 'navigate' }));
+    expect(await r?.text()).toContain('Proefplan');
   });
 });
 
