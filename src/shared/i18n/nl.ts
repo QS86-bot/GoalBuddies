@@ -1393,6 +1393,20 @@ export const nl = {
   'plan.wanneer': 'Wanneer wil je het bereikt hebben?',
   'plan.wanneer_hint': 'Een datum. Je kunt hem later nog verzetten.',
   'plan.maak': 'Maak mijn plan',
+  // QS8-965: eerst de vraag, dan pas de AI.
+  'gevoelig.vraag': 'Gaat dit doel over je gezondheid of een verslaving?',
+  'gevoelig.uitleg': 'Bijvoorbeeld afvallen, stoppen met roken of minder drinken.',
+  'gevoelig.ja': 'Ja',
+  'gevoelig.nee': 'Nee',
+  'plan.toestemming_kop': 'Mag een AI je plan maken?',
+  'plan.toestemming_tekst':
+    'Je zin en je datum gaan dan naar Anthropic, het bedrijf achter deze AI. Omdat dit over je gezondheid gaat, maken we dit plan alleen met AI als jij het goedvindt. Je zin en het plan bewaren we tot je je account verwijdert.',
+  // ⚠️ Deze zin staat er zolang het waar is: de Doelcoach en de weekdoelen kennen de vraag nog niet (QS8-955).
+  'plan.toestemming_grens':
+    'Je antwoord geldt alleen voor dit plan. Andere AI-hulp in de app, zoals de Doelcoach, kan je doel later wel naar Anthropic sturen als je erom vraagt.',
+  'plan.toestemming_zonder': 'Liever niet? Dan vul je je doel zelf in. Wat je hierboven typte, nemen we mee.',
+  'plan.toestemming_ja': 'Ja, maak mijn plan met AI',
+  'plan.toestemming_nee': 'Nee, ik vul het zelf in',
   'plan.annuleren': 'Annuleren',
   'plan.geen_plan': 'De coach kwam er niet uit met deze zin. Probeer het iets concreter te zeggen.',
   'plan.terugval_uitleg': 'Je kunt je doel ook zelf invullen. Wat je hierboven typte, nemen we mee.',
