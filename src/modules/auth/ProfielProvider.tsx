@@ -119,7 +119,7 @@ export function ProfielProvider({ children }: { readonly children: React.ReactNo
     };
   }, [userId, sessieLaadt, teller]);
 
-  const herlaad = useCallback(() => setTeller((n) => n + 1), []);
+  const herlaad = useHerlaad(profiel === null, setLoading, setTeller);
 
   const zetAfgerondProfiel = useCallback((afgerond: Profiel, opties: AfrondOpties) => {
     setProfiel(afgerond);
@@ -143,6 +143,21 @@ export function ProfielProvider({ children }: { readonly children: React.ReactNo
   );
 
   return <ProfielContext.Provider value={waarde}>{children}</ProfielContext.Provider>;
+}
+
+/**
+ * ⚠️ Is er nog geen profiel, dan telt een herlaadronde als laden: anders blijft de fout staan en lijkt de
+ *    herlaadknop niets te doen (QS8-950). Staat er al een profiel, dan blijft dat staan zonder spinner.
+ */
+function useHerlaad(
+  ontbreekt: boolean,
+  zetLaden: (laadt: boolean) => void,
+  zetTeller: (volgende: (n: number) => number) => void,
+): () => void {
+  return useCallback(() => {
+    if (ontbreekt) zetLaden(true);
+    zetTeller((n) => n + 1);
+  }, [ontbreekt, zetLaden, zetTeller]);
 }
 
 export function useProfiel(): ProfielContextWaarde {

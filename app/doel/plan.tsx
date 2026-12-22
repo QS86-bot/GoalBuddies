@@ -29,6 +29,7 @@ import {
   Sectie,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
+import { MetProfiel } from '@/schermen/profiel';
 
 /**
  * Een doel uit één zin — QS8-201, de kern van epic QS8-200.
@@ -162,92 +163,94 @@ export default function PlanUitEenZin() {
 
   return (
     <Screen title={t('plan.titel')} eyebrow={t('plan.eyebrow')} terug={{ naar: '/doelen' }}>
-      {stand.fase === 'klaar' ? (
-        <PlanVoorstel
-          plan={stand.plan}
-          bezig={bevestigen}
-          opnieuw={() => setStand({ fase: 'invoer' })}
-          bevestig={() => void bevestig(stand.plan)}
-        />
-      ) : (
-        <>
-          <Card>
-            <Field
-              label={t('plan.wat')}
-              hint={t('plan.wat_hint')}
-              value={zin}
-              onChangeText={setZin}
-              placeholder={t('plan.wat_voorbeeld')}
-              multiline
-              numberOfLines={2}
-            />
-
-            {/* ⚠️ Zie `app/doel/nieuw.tsx`: kalender, morgen als ondergrens. */}
-            {profiel === null ? null : (
-              <DatumKeuze
-                label={t('plan.wanneer')}
-                hint={t('plan.wanneer_hint')}
-                waarde={datum}
-                onKies={setDatum}
-                startDag={profiel.week_start_day as Weekday}
-                vandaag={localDateIn(profiel.tz, now())}
-                min={addDays(localDateIn(profiel.tz, now()), 1)}
-                optioneel
+      <MetProfiel>
+        {stand.fase === 'klaar' ? (
+          <PlanVoorstel
+            plan={stand.plan}
+            bezig={bevestigen}
+            opnieuw={() => setStand({ fase: 'invoer' })}
+            bevestig={() => void bevestig(stand.plan)}
+          />
+        ) : (
+          <>
+            <Card>
+              <Field
+                label={t('plan.wat')}
+                hint={t('plan.wat_hint')}
+                value={zin}
+                onChangeText={setZin}
+                placeholder={t('plan.wat_voorbeeld')}
+                multiline
+                numberOfLines={2}
               />
-            )}
-          </Card>
 
-          {/*
-            ⚠️ **Ook dit scherm wacht twintig seconden, en het stond niet in
-               QS8-208.** Het issue noemt de Doelcoach en het weekdoelenscherm;
-               `tests/beloftes/wachten-op-de-coach.test.ts` leidt zijn lijst af
-               uit wie `fetchJob()` aanroept en vond er dus drie. Dat is precies
-               waarom die lijst niet uit twee bestandsnamen bestaat.
-          */}
-          {stand.fase === 'bezig' ? (
-            <Card nested>
-              <Wachtbalk
-                stappen={[
-                  t('wachten.stap_zin_lezen'),
-                  t('wachten.stap_doel_bedenken'),
-                  t('wachten.stap_nalopen'),
-                ]}
-                uitweg={
-                  <>
-                    <Button variant="stil" block onPress={zelfInvullen}>
-                      {t('wachten.liever_zelf')}
-                    </Button>
-                    <Caption>{t('wachten.liever_zelf_uitleg')}</Caption>
-                  </>
-                }
-              />
+              {/* ⚠️ Zie `app/doel/nieuw.tsx`: kalender, morgen als ondergrens. */}
+              {profiel === null ? null : (
+                <DatumKeuze
+                  label={t('plan.wanneer')}
+                  hint={t('plan.wanneer_hint')}
+                  waarde={datum}
+                  onKies={setDatum}
+                  startDag={profiel.week_start_day as Weekday}
+                  vandaag={localDateIn(profiel.tz, now())}
+                  min={addDays(localDateIn(profiel.tz, now()), 1)}
+                  optioneel
+                />
+              )}
             </Card>
-          ) : null}
 
-          {stand.fase === 'mislukt' ? (
-            <Card nested>
-              <Caption danger>{stand.melding}</Caption>
-              <Body muted>{t('plan.terugval_uitleg')}</Body>
-              <Button variant="secundair" block onPress={zelfInvullen}>
-                {t('plan.zelf_invullen')}
-              </Button>
-            </Card>
-          ) : null}
+            {/*
+              ⚠️ **Ook dit scherm wacht twintig seconden, en het stond niet in
+                 QS8-208.** Het issue noemt de Doelcoach en het weekdoelenscherm;
+                 `tests/beloftes/wachten-op-de-coach.test.ts` leidt zijn lijst af
+                 uit wie `fetchJob()` aanroept en vond er dus drie. Dat is precies
+                 waarom die lijst niet uit twee bestandsnamen bestaat.
+            */}
+            {stand.fase === 'bezig' ? (
+              <Card nested>
+                <Wachtbalk
+                  stappen={[
+                    t('wachten.stap_zin_lezen'),
+                    t('wachten.stap_doel_bedenken'),
+                    t('wachten.stap_nalopen'),
+                  ]}
+                  uitweg={
+                    <>
+                      <Button variant="stil" block onPress={zelfInvullen}>
+                        {t('wachten.liever_zelf')}
+                      </Button>
+                      <Caption>{t('wachten.liever_zelf_uitleg')}</Caption>
+                    </>
+                  }
+                />
+              </Card>
+            ) : null}
 
-          <Button
-            variant="primair"
-            block
-            busy={stand.fase === 'bezig'}
-            disabled={!magVragen}
-            onPress={() => void vraag()}
-          >
-            {t('plan.maak')}
-          </Button>
-          <Button variant="stil" block onPress={terug}>
-            {t('plan.annuleren')}
-          </Button>
-        </>
-      )}
+            {stand.fase === 'mislukt' ? (
+              <Card nested>
+                <Caption danger>{stand.melding}</Caption>
+                <Body muted>{t('plan.terugval_uitleg')}</Body>
+                <Button variant="secundair" block onPress={zelfInvullen}>
+                  {t('plan.zelf_invullen')}
+                </Button>
+              </Card>
+            ) : null}
+
+            <Button
+              variant="primair"
+              block
+              busy={stand.fase === 'bezig'}
+              disabled={!magVragen}
+              onPress={() => void vraag()}
+            >
+              {t('plan.maak')}
+            </Button>
+            <Button variant="stil" block onPress={terug}>
+              {t('plan.annuleren')}
+            </Button>
+          </>
+        )}
+      </MetProfiel>
     </Screen>
   );
 }
