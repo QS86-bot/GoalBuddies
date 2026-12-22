@@ -1139,6 +1139,27 @@ drie Vault-geheimen en `CRON_SECRET` staan er), en `koppelen` is gedeployd en PR
 en de objecten terug naar hun vorige vorm (`roep_uurjob_aan()` uit 0345, het slot en het venster uit 0349, de hartslag uit 0350). Zet de cron in `koppelen.yml`
 dan terug op elk uur (`45 * * * *`). Die haalt dan het ritme van QS8-835.
 
+## 2.12 AI-tekst wissen na 30 dagen (QS8-971, migratie 0367)
+
+⚠️⚠️ **Toepassen is wissen.** Binnen een uur na 0367, op :20, leegt `pg_cron` de tekst
+van elke AI-aanvraag ouder dan 30 dagen. Dat is alleen terug te halen uit een dump van
+vooraf. Er is geen Edge Function en geen geheim bij nodig.
+
+| # | Stap | Verwachte uitkomst |
+| --- | --- | --- |
+| 1 | Vóór 0367: `select count(*), sum(cost_cents) from public.ai_jobs;` en noteer het | Op 22-12-2026 was dat 2 rijen en 4,4181 cent. |
+| 2 | 0367 toepassen via §2.2b | `select schedule from cron.job where jobname = 'wis-oude-ai-teksten';` geeft `20 * * * *`. |
+| 3 | Na de eerste :20: `select public.ai_teksten_over_termijn();` en de query van stap 1 opnieuw | `0`, en hetzelfde aantal rijen met hetzelfde bedrag. |
+| 4 | `supabase/uitgerold.json` bijwerken en `npm run types:db` | Vanaf dan is een onleesbare telling rood in `uurjobs.yml`. |
+
+**Is `uurjobs:controle` rood op `ai-tekst`?** Kijk eerst of de job loopt:
+`select status, return_message, start_time from cron.job_run_details where jobid = (select jobid from cron.job where jobname = 'wis-oude-ai-teksten') order by start_time desc limit 5;`
+Loopt hij en blijft de telling boven nul, dan is er een achterstand van meer dan 5000
+rijen per uur of draagt een rij tekst die de wisser niet ziet.
+
+**Rollback:** de `ROLLBACK-PAD`-kop van 0367. Die stopt het wissen; gewiste tekst komt
+er niet mee terug.
+
 ---
 
 
