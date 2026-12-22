@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
+import { ANTWOORD_NEE, psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
  * Een weekbelofte wordt verschuldigd of gehouden aan het einde van haar week —
@@ -68,6 +68,7 @@ begin
   insert into goals (owner_id, title, target_date)
     values (v_a, 'Elke week hardlopen', (now() at time zone 'UTC')::date + 300)
     returning id into v_g;
+  ${ANTWOORD_NEE}
   insert into goal_group_links (goal_id, group_id) values (v_g, v_grp), (v_g, v_ander);
 
   create temp table proef (a uuid, b uuid, grp uuid, ander uuid, g uuid);

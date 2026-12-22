@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
-import { psql } from './psql-stack';
+import { ANTWOORD_NEE, psql } from './psql-stack';
 
 /**
  * Eén persoon met veel doelen houdt een bak niet meer tegen — QS8-870.
@@ -43,6 +43,7 @@ function wachtrij(wie: TestUser, aantal: number, minutenGeleden: number): void {
     insert into goals (owner_id, title, category, target_date)
     select '${wie.id}', 'per-persoon-' || n, '${CATEGORIE}', current_date + 40 from generate_series(1, ${aantal}) n;
     set session_replication_role = origin;
+    ${ANTWOORD_NEE}
     insert into goal_match_queue (goal_id, user_id, status, created_at, expires_at)
     select g.id, g.owner_id, 'wachtend',
            now() - make_interval(mins => ${minutenGeleden}) + make_interval(secs => row_number() over (order by g.title)::int),

@@ -17,6 +17,7 @@ import {
 } from '../../shared/time';
 import { invoerfout, type Pagina, type Resultaat, type RpcRij } from '../../shared/api';
 
+import { weigeringstekst } from './deelbevestiging';
 import type { DoelGroep } from './deling';
 import { huidigeGroepsperiode } from './periods';
 import {
@@ -1148,6 +1149,9 @@ export async function fetchUitnodiging(code: string): Promise<Uitnodiging | null
 // Doelen koppelen (QS8-54)
 // ---------------------------------------------------------------------------
 
+/** `vraagtBevestiging`: de database weigert om de gevoeligheidsvraag (0368), en het scherm stelt haar dan. */
+export type Koppeluitkomst = Resultaat<true> & { readonly vraagtBevestiging?: true };
+
 /**
  * Koppelt een eigen doel aan een groep — QS8-54.
  *
@@ -1173,7 +1177,7 @@ export async function fetchUitnodiging(code: string): Promise<Uitnodiging | null
 export async function koppelDoelAanGroep(
   goalId: string,
   groupId: string,
-): Promise<Resultaat<true>> {
+): Promise<Koppeluitkomst> {
   const { error } = await supabase()
     .from('goal_group_links')
     .upsert(
@@ -1182,6 +1186,9 @@ export async function koppelDoelAanGroep(
     );
 
   if (error) {
+    const weigering = weigeringstekst(error.details);
+    if (weigering !== null) return { ok: false, melding: weigering, vraagtBevestiging: true };
+
     reportError(error, 'groups.link', { group_id: groupId, goal_id: goalId });
     return { ok: false, melding: t('groep.koppelen_mislukt') };
   }

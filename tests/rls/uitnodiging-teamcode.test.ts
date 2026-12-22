@@ -167,6 +167,7 @@ describe.skipIf(!rlsTestsConfigured)('een teamcode toont buitenstaanders geen na
     });
     const aandeel = await rpc(teamlid, 'neem_aandeel', {
       p_team_goal_id: td?.team_goal_id,
+      p_antwoord: 'nee',
     });
     expect(aandeel?.ok, JSON.stringify(aandeel)).toBe(true);
     const aandeelId = aandeel?.goal_id as string;

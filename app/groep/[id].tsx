@@ -39,6 +39,7 @@ import {
   type DeadlineVerzoek,
 } from '@/modules/goals';
 import { fetchIsTeamgroep } from '@/modules/organisaties';
+import { DeelStap } from '@/schermen/doel/DeelBevestiging';
 import { DempGroep, groepInhoud, KlassementUitnodiging } from '@/schermen/groep';
 import { AlleKlassementenKnop, KlassementRegel } from '@/schermen/klassementen';
 import { opmaaktaal, t } from '@/shared/i18n';
@@ -63,6 +64,7 @@ import {
   Screen,
   Sectie,
   Regel,
+  Subheading,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -370,6 +372,8 @@ export default function GroepDetail() {
 
             <KoppelDoel
               groupId={id ?? ''}
+              naam={s.groep?.name ?? ''}
+              organisatie={s.groep?.organization_id ?? null}
               zichtbaarheid={(s.groep?.zichtbaarheid ?? 'beschermd') as Zichtbaarheid}
               onGekoppeld={herlaad}
             />
@@ -819,10 +823,14 @@ function DoelKaart({
  */
 function KoppelDoel({
   groupId,
+  naam,
+  organisatie,
   zichtbaarheid,
   onGekoppeld,
 }: {
   readonly groupId: string;
+  readonly naam: string;
+  readonly organisatie: string | null;
   /**
    * ⚠️ **Deze prop bestaat omdat de uitleg erboven anders liegt.** Tot 24-08 stond
    *    er onvoorwaardelijk "niet je weken"; sinds migratie 0077 deelt koppelen in
@@ -840,6 +848,9 @@ function KoppelDoel({
 
   const [bezig, setBezig] = useState<string | null>(null);
   const [fout, setFout] = useState<string | null>(null);
+  /** Het doel waarvoor de database eerst een antwoord of een bevestiging wil (QS8-977). */
+  const [gevraagd, setGevraagd] = useState<string | null>(null);
+  const groep = { group_id: groupId, name: naam, zichtbaarheid, organization_id: organisatie };
 
   // ⚠️ **Eén vraag die serverzijdig uitsluit, en geen aftrekking op pagina 0 —
   //    QS8-342.** Hier stond `fetchDoelen(userId)` met de gekoppelde doelen
@@ -856,6 +867,13 @@ function KoppelDoel({
     [userId, groupId],
   );
 
+  /** Na een bevestiging: dezelfde verversing als na een gewone koppeling. */
+  function gedeeld() {
+    setGevraagd(null);
+    herlaadLijst();
+    onGekoppeld();
+  }
+
   async function koppel(goalId: string) {
     setBezig(goalId);
     setFout(null);
@@ -864,9 +882,11 @@ function KoppelDoel({
     setBezig(null);
 
     if (!uitkomst.ok) {
-      setFout(uitkomst.melding);
+      if (uitkomst.vraagtBevestiging) setGevraagd(goalId);
+      else setFout(uitkomst.melding);
       return;
     }
+
 
     // ⚠️ **Deze lijst herlaadt zichzelf, en dat is niet dubbelop — QS8-342
     //    criterium 3.** `onGekoppeld` is de `herlaad` van het gróepsscherm, en die
@@ -900,17 +920,29 @@ function KoppelDoel({
       >
         {(lijst) => (
           <>
-            {lijst.map((doel) => (
-              <Button
-                key={doel.id}
-                variant="secundair"
-                block
-                busy={bezig === doel.id}
-                onPress={() => void koppel(doel.id)}
-              >
-                {doel.title}
-              </Button>
-            ))}
+            {lijst.map((doel) => {
+              const knop = (
+                <Button
+                  key={doel.id}
+                  variant="secundair"
+                  block
+                  busy={bezig === doel.id}
+                  onPress={() => void koppel(doel.id)}
+                >
+                  {doel.title}
+                </Button>
+              );
+              if (gevraagd !== doel.id) return knop;
+
+              return (
+                <Card nested key={doel.id}>
+                  <Subheading>{doel.title}</Subheading>
+                  <DeelStap goalId={doel.id} groep={groep} onKlaar={gedeeld} onVerouderd={onGekoppeld}>
+                    {knop}
+                  </DeelStap>
+                </Card>
+              );
+            })}
           </>
         )}
       </AsyncView>

@@ -42,6 +42,14 @@ export {
 } from './deling';
 
 export {
+  bevestigDelen,
+  deelweg,
+  fetchDeelbevestigingen,
+  koppelvraag,
+  type Deelstand,
+} from './deelbevestiging';
+
+export {
   beginfase,
   deelbaarBericht,
   deelbareUitnodiging,

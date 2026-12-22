@@ -10,14 +10,16 @@ export type GevoeligKeuze = '' | GevoeligAntwoord;
 export function GevoeligKeuzeVeld({
   waarde,
   onKies,
+  hint,
 }: {
+  readonly hint?: string;
   readonly waarde: GevoeligKeuze;
   readonly onKies: (keuze: GevoeligKeuze) => void;
 }) {
   return (
     <Choice<GevoeligKeuze>
       label={t('gevoelig.vraag')}
-      hint={t('gevoelig.uitleg')}
+      hint={hint ?? t('gevoelig.uitleg')}
       opties={[
         { waarde: 'ja', label: t('gevoelig.ja') },
         { waarde: 'nee', label: t('gevoelig.nee') },
@@ -35,7 +37,14 @@ export function GevoeligKeuzeVeld({
  * ⚠️ Bij een leesfout staat er niets: dan is niet bekend of er al geantwoord is, en opnieuw vragen zou een eerder
  *    antwoord stil kunnen overschrijven.
  */
-export function GevoeligheidsVraag({ goalId }: { readonly goalId: string }) {
+export function GevoeligheidsVraag({
+  goalId,
+  onGewijzigd,
+}: {
+  readonly goalId: string;
+  /** Het antwoord bepaalt wat er per groep gevraagd wordt, dus wat daarvan afhangt moet opnieuw laden. */
+  readonly onGewijzigd?: () => void;
+}) {
   const { data, loading, error, herlaad } = useAsync(() => fetchGevoeligheid(goalId), [goalId]);
   const [wijzigen, setWijzigen] = useState(false);
 
@@ -58,6 +67,7 @@ export function GevoeligheidsVraag({ goalId }: { readonly goalId: string }) {
       onBewaard={() => {
         setWijzigen(false);
         herlaad();
+        onGewijzigd?.();
       }}
     />
   );

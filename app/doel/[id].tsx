@@ -12,6 +12,7 @@ import {
   useWeekpasVerbruikt,
   type WeekpasBijAdempauze,
 } from '@/schermen/doel';
+import { Koppelactie, Koppelvraag, laadDeelstand } from '@/schermen/doel/DeelBevestiging';
 import { GevoeligheidsVraag } from '@/schermen/doel/GevoeligheidsVraag';
 import { StrafIntrekken } from '@/schermen/straf';
 import { LosAandeel } from '@/schermen/teamdoel';
@@ -357,7 +358,7 @@ export default function DoelDetail() {
 
             <LosAandeel goalId={d.id} />
 
-            {d.owner_id === userId ? <GevoeligheidsVraag key={d.id} goalId={d.id} /> : null}
+            {d.owner_id === userId ? <GevoeligheidsVraag key={d.id} goalId={d.id} onGewijzigd={herlaad} /> : null}
 
             <GedeeldMet
               goalId={d.id}
@@ -885,6 +886,9 @@ function GedeeldMet({
 
   const koppelbaar = koppelbareGroepen(mijnGroepen, gekoppeld);
   const labels = zichtbaarheidLabels();
+  // `gekoppeld` is na elke herlaadronde een nieuwe lijst, dus een nieuw antwoord of een nieuwe koppeling leest opnieuw.
+  const { data: stand, loading } = useAsync(() => laadDeelstand(goalId), [goalId, gekoppeld]);
+  const deel = { goalId, stand, laden: loading, onKlaar, onVerouderd: onKlaar };
 
   async function voer(groupId: string, handeling: () => Promise<Resultaat<true>>) {
     setBezig(groupId);
@@ -917,16 +921,18 @@ function GedeeldMet({
                 ? t('deling.uitleg_open')
                 : t('deling.uitleg_beschermd')}
             </Body>
-            <Button
-              variant="stil"
-              busy={bezig === groep.group_id}
-              disabled={bezig !== null && bezig !== groep.group_id}
-              onPress={() =>
-                void voer(groep.group_id, () => ontkoppelDoelVanGroep(goalId, groep.group_id))
-              }
-            >
-              {t('koppel.ontkoppel')}
-            </Button>
+            <Koppelvraag {...deel} groep={groep}>
+              <Button
+                variant="stil"
+                busy={bezig === groep.group_id}
+                disabled={bezig !== null && bezig !== groep.group_id}
+                onPress={() =>
+                  void voer(groep.group_id, () => ontkoppelDoelVanGroep(goalId, groep.group_id))
+                }
+              >
+                {t('koppel.ontkoppel')}
+              </Button>
+            </Koppelvraag>
           </Card>
         ))
       )}
@@ -953,15 +959,17 @@ function GedeeldMet({
                 ? t('deling.uitleg_open')
                 : t('deling.uitleg_beschermd')}
             </Body>
-            <Button
-              busy={bezig === groep.group_id}
-              disabled={bezig !== null && bezig !== groep.group_id}
-              onPress={() =>
-                void voer(groep.group_id, () => koppelDoelAanGroep(goalId, groep.group_id))
-              }
-            >
-              {t('deling.koppel', { naam: groep.name })}
-            </Button>
+            <Koppelactie {...deel} groep={groep}>
+              <Button
+                busy={bezig === groep.group_id}
+                disabled={bezig !== null && bezig !== groep.group_id}
+                onPress={() =>
+                  void voer(groep.group_id, () => koppelDoelAanGroep(goalId, groep.group_id))
+                }
+              >
+                {t('deling.koppel', { naam: groep.name })}
+              </Button>
+            </Koppelactie>
           </Card>
         ))
       )}

@@ -139,7 +139,8 @@ describe('de census zelf', () => {
     // ⚠️ **48 sinds 0346, en dat was 47.** `weekpas_vensters` erbij (QS8-756): het achteraf-venster van de
     //    weekpas, eigenaar-only, want een open venster is een gemiste week.
     // ⚠️ **49 sinds 0367, en dat was 48.** `doel_gevoeligheid` erbij (QS8-955): eigenaar-only.
-    expect(Object.keys(CENSUS)).toHaveLength(49);
+    // ⚠️ **50 sinds 0368, en dat was 49.** `doel_deelbevestiging` erbij (QS8-977): eigenaar-only.
+    expect(Object.keys(CENSUS)).toHaveLength(50);
   });
 
   it('heeft de vier views erin', () => {
