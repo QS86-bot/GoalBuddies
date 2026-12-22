@@ -474,7 +474,7 @@ oppervlak. Deze tabel is de beoordeling van alle twintig, met de stand van
 | 66 | Of er een teamafronding openstaat (`teamdoel_afrondstand()`, QS8-878) | Niets. Gelijk in beide standen; varieert niet op `groups.zichtbaarheid`, en noemt nooit een persoon (0359) | ✅ **0359** |
 | 67 | Een organisatie gearchiveerd (`archiveer_organisatie()`, QS8-880) | Niets. Eén bericht per team met de beheerder en de gebeurtenis, gelijk in beschermd en open; varieert niet op `groups.zichtbaarheid` (0364) | Gebouwd (QS8-880, migratie 0364 wacht op de uitrol) |
 | 68 | Het label "wacht op goedkeuring" in de lijst (`teamdoelen_wachtend()`, QS8-883) | Niets. Gelijk in beide standen; varieert niet op `groups.zichtbaarheid`, en noemt nooit een persoon (0365) | ✅ **0365** |
-| 70 | Wie is deze groepsweek al bezig (`groep_deze_week()`, QS8-927) | Niets. Hangt aan het ja per lid en niet aan `groups.zichtbaarheid`; gelijk in beide standen. |
+| 70 | Wie is deze groepsweek al bezig (`groep_deze_week()`, QS8-927) | Niets. Hangt aan het ja per lid en niet aan `groups.zichtbaarheid`; gelijk in beide standen. | ✅ **0368** |
 
 **Zes oppervlakken staan bewust dicht, ook in een open groep.** Dat is geen
 halfheid maar de kern van het besluit: "open" betekent dat de groep jouw
