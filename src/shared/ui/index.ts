@@ -32,6 +32,7 @@ export { MeerKnop } from './MeerKnop';
 export { Pictogramknop, PICTOGRAMKNOP_GLYPHS, type PictogramknopGlyph } from './Pictogramknop';
 export { Actiekaart } from './Actiekaart';
 export { Afvinkcirkel } from './Afvinkcirkel';
+export { Arcering } from './Arcering';
 export { Card } from './Card';
 export { ChatRegel, type Chatbijlage } from './ChatRegel';
 export { Choice, type Optie } from './Choice';

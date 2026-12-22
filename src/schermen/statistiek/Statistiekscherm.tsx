@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { radius, space, useTheme } from '@/shared/theme';
 import { toonDatumLang } from '@/shared/time';
-import { AsyncView, Body, Caption, Card, Choice, Sectie } from '@/shared/ui';
+import { Arcering, AsyncView, Body, Caption, Card, Choice, Sectie } from '@/shared/ui';
 
 import { PERIODES, type Periode } from './periode-vorm';
 import type { Weekcel } from './weekkalender-vorm';
@@ -37,7 +37,7 @@ export function Statistiekscherm() {
         loading={loading || data?.periode !== periode}
         error={error}
         data={data?.periode === periode ? data : undefined}
-        isEmpty={(s) => !s.weken.some((w) => w.actief)}
+        isEmpty={(s) => !s.weken.some((w) => w.staat === 'actief')}
         onRetry={herlaad}
         empty={{
           title: t('statistiek.leeg_titel'),
@@ -81,39 +81,55 @@ function Weekkalender({ weken }: { readonly weken: readonly Weekcel[] }) {
   );
 }
 
-function Week({ week }: { readonly week: Weekcel }) {
-  const theme = useTheme();
-  const datum = toonDatumLang(week.start, opmaaktaal());
-  const staat = week.actief ? t('statistiek.week_actief') : t('statistiek.week_rustig');
-  const label = weekLabel(week, datum, staat);
+/** De zin per staat. Een expliciete tabel: de sleutel van een beschermde week heet niet `_beschermd`, want die naam is voor groepszichtbaarheid. */
+const WEEKSTAAT_TEKST = {
+  actief: 'statistiek.week_actief',
+  beschermd: 'statistiek.week_met_pauze',
+  rustig: 'statistiek.week_rustig',
+} as const;
 
-  // ⚠️ Vorm en niet alleen kleur: een week met een voltooiing is een gevuld vlak, een rustige week
-  //    een kleine open cirkel. De huidige week heeft een dikke rand.
+function Week({ week }: { readonly week: Weekcel }) {
+  const datum = toonDatumLang(week.start, opmaaktaal());
+  const label = weekLabel(week, datum, t(WEEKSTAAT_TEKST[week.staat]));
+
+  // ⚠️ Vorm en niet alleen kleur: actief is een gevuld vlak, beschermd een vierkant met lijnen, rustig een kleine
+  //    open cirkel. De huidige week heeft in elke staat een dikke rand.
   return (
     <View accessible accessibilityRole="text" accessibilityLabel={label} style={styles.cel}>
-      <View
-        style={[
-          week.actief ? styles.gevuld : styles.open,
-          {
-            borderColor: week.isHuidig ? theme.colors.accent : theme.colors.border,
-            borderWidth: week.isHuidig ? 3 : 1.5,
-            backgroundColor: week.actief ? theme.roles.progress : 'transparent',
-          },
-        ]}
-      />
+      <Tegel week={week} />
     </View>
+  );
+}
+
+function Tegel({ week }: { readonly week: Weekcel }) {
+  const theme = useTheme();
+  const rand = {
+    borderColor: week.isHuidig ? theme.colors.accent : week.staat === 'beschermd' ? theme.roles.beschermd : theme.colors.border,
+    borderWidth: week.isHuidig ? 3 : 1.5,
+  };
+  if (week.staat === 'beschermd') {
+    return (
+      <View style={[styles.gevuld, styles.beschermd, rand]}>
+        <Arcering maat={TEGEL} kleur={theme.roles.beschermd} />
+      </View>
+    );
+  }
+  const actief = week.staat === 'actief';
+  return (
+    <View style={[actief ? styles.gevuld : styles.open, rand, { backgroundColor: actief ? theme.roles.progress : 'transparent' }]} />
   );
 }
 
 function weekLabel(week: Weekcel, datum: string, staat: string): string {
   if (!week.isHuidig) return t('statistiek.week', { datum, staat });
-  return week.actief ? t('statistiek.week_huidig', { datum, staat }) : t('statistiek.week_loopt', { datum });
+  return week.staat === 'rustig' ? t('statistiek.week_loopt', { datum }) : t('statistiek.week_huidig', { datum, staat });
 }
 
 function Legenda() {
   return (
     <View style={styles.legenda}>
       <Caption>{t('statistiek.legenda_actief')}</Caption>
+      <Caption>{t('statistiek.legenda_pauze')}</Caption>
       <Caption>{t('statistiek.legenda_rustig')}</Caption>
     </View>
   );
@@ -148,10 +164,14 @@ function Tijdstippen({ stand }: { readonly stand: readonly Dagdeelstand[] }) {
   );
 }
 
+/** De zijde van een tegel in px; de arcering vult hem en een rand komt erbuiten. */
+const TEGEL = 20;
+
 const styles = StyleSheet.create({
   raster: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   cel: { width: 22, height: 22, alignItems: 'center', justifyContent: 'center' },
-  gevuld: { width: 20, height: 20, borderRadius: radius.sm },
+  gevuld: { width: TEGEL, height: TEGEL, borderRadius: radius.sm },
+  beschermd: { overflow: 'hidden', backgroundColor: 'transparent' },
   open: { width: 10, height: 10, borderRadius: radius.pill },
   legenda: { gap: 2 },
   tijdstippen: { gap: space.blokGap - 4 },
