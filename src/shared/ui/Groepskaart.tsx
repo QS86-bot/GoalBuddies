@@ -57,7 +57,7 @@ export function Groepskaart({ teller, onOpnieuw, leden, uitnodiging }: Props) {
 
   return (
     <Card accessible accessibilityLabel={tekst.a11y} testID="groepskaart">
-      <Sectie kop={t('groepskaart.kop')}>
+      <Sectie symbool="groep" kop={t('groepskaart.kop')}>
 
         <View style={styles.rij}>
           <View style={styles.vak}>
