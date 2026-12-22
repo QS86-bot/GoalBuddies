@@ -30,6 +30,16 @@
  *    iets aan toevoegt, zegt daarmee dat dat scherm ook ná het afronden zin
  *    heeft; dat is een besluit en geen vormkwestie.
  */
+/**
+ * Wortels die zonder sessie bereikbaar zijn, en ook met.
+ *
+ * ⚠️ **Dit is een allowlist: een wortel toevoegen maakt een scherm publiek.**
+ *    `proefplan` (QS8-937) haalt niets op en bewaart niets; `uitnodiging` leest
+ *    alleen een code. Voeg er alleen een toe als het scherm dat ook is, en laat
+ *    `security-reviewer` ernaar kijken.
+ */
+export const PUBLIEKE_WORTELS: readonly string[] = ['uitnodiging', 'proefplan'];
+
 export const NA_ONBOARDING_BEREIKBAAR: readonly string[] = ['vragenlijst'];
 
 /** Wat de wacht weet op het moment dat hij beslist. */
@@ -60,13 +70,15 @@ const NA_AFRONDEN = '/onboarding/vragenlijst' as const;
 export function bestemmingVoor(stand: Routestand): Bestemming {
   const opAanmelden = stand.wortel === 'aanmelden';
   const inOnboarding = stand.wortel === 'onboarding';
-  const opUitnodiging = stand.wortel === 'uitnodiging';
 
   if (stand.sessieLaadt || stand.profielLaadt) return null;
 
   // Een uitnodigingslink is het eerste dat iemand van dit product ziet en blijft
-  // altijd bereikbaar, ingelogd of niet.
-  if (opUitnodiging) return null;
+  // altijd bereikbaar, ingelogd of niet; de proeftool idem.
+  //
+  // ⚠️ `proefplan` alleen als wortel zelf (`tak === ''`): een route eronder is niet
+  //    gecontroleerd publiek en valt terug op de gewone regels.
+  if (PUBLIEKE_WORTELS.includes(stand.wortel) && (stand.wortel !== 'proefplan' || stand.tak === '')) return null;
 
   if (!stand.heeftSessie) return opAanmelden ? null : '/aanmelden';
 

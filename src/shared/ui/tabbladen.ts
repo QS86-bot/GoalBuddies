@@ -150,6 +150,12 @@ interface Uitzondering {
  */
 export const ZONDER_TAAKBALK: readonly Uitzondering[] = [
   {
+    pad: '/proefplan',
+    reden:
+      'Een bezoeker zonder sessie heeft hier geen account; de balk wijst naar vijf ' +
+      'schermen die de routewacht meteen terugstuurt (QS8-937).',
+  },
+  {
     pad: '/aanmelden',
     reden:
       'Er is nog geen sessie. Een balk wijst hier naar vijf schermen die de ' +
