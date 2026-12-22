@@ -52,19 +52,19 @@ describe.skipIf(!rlsTestsConfigured)('het antwoord op de gevoeligheidsvraag (036
   }, TIMEOUT);
 
   it('laat een ander er niet als eerste een antwoord op zetten', async () => {
-    const { error } = await tabel(genoot).insert({ goal_id: doel, gevoelig: false } as never);
+    const { error } = await tabel(genoot).insert({ goal_id: doel, antwoord: 'nee' } as never);
     expect(error?.code).toBe('42501');
     expect(await rijenVan(eigenaar)).toEqual([]);
   });
 
   it('laat de eigenaar antwoorden en het antwoord wijzigen', async () => {
-    const eerste = await tabel(eigenaar).upsert({ goal_id: doel, gevoelig: false } as never, { onConflict: 'goal_id' });
+    const eerste = await tabel(eigenaar).upsert({ goal_id: doel, antwoord: 'nee' } as never, { onConflict: 'goal_id' });
     expect(eerste.error).toBeNull();
-    const tweede = await tabel(eigenaar).upsert({ goal_id: doel, gevoelig: true } as never, { onConflict: 'goal_id' });
+    const tweede = await tabel(eigenaar).upsert({ goal_id: doel, antwoord: 'ja' } as never, { onConflict: 'goal_id' });
     expect(tweede.error).toBeNull();
     expect(await rijenVan(eigenaar)).toEqual([{ gevoelig: true }]);
     // Eén rij per doel: dat is de grens op de groei van deze tabel.
-    const nogEen = await tabel(eigenaar).insert({ goal_id: doel, gevoelig: false } as never);
+    const nogEen = await tabel(eigenaar).insert({ goal_id: doel, antwoord: 'nee' } as never);
     expect(nogEen.error?.code).toBe('23505');
   });
 
@@ -74,10 +74,23 @@ describe.skipIf(!rlsTestsConfigured)('het antwoord op de gevoeligheidsvraag (036
     expect(await rijenVan(genoot)).toEqual([]);
   });
 
+  it('bewaart "liever niet" als eigen waarde die als nee telt, en weigert elke andere', async () => {
+    const zet = (antwoord: string) =>
+      tabel(eigenaar).upsert({ goal_id: doel, antwoord } as never, { onConflict: 'goal_id' });
+
+    expect((await zet('liever_niet')).error).toBeNull();
+    const { data } = await tabel(eigenaar).select('antwoord, gevoelig').eq('goal_id' as never, doel as never);
+    expect(data).toEqual([{ antwoord: 'liever_niet', gevoelig: false }]);
+    expect((await zet('misschien')).error?.code).toBe('23514');
+
+    // Terug, want de tests hierna leunen op "ja".
+    expect((await zet('ja')).error).toBeNull();
+  });
+
   it('geeft een ander op een beantwoord doel dezelfde weigering, en laat een rij niet verhuizen', async () => {
-    const insert = await tabel(genoot).insert({ goal_id: doel, gevoelig: false } as never);
+    const insert = await tabel(genoot).insert({ goal_id: doel, antwoord: 'nee' } as never);
     expect(insert.error?.code).toBe('42501');
-    const upsert = await tabel(genoot).upsert({ goal_id: doel, gevoelig: false } as never, { onConflict: 'goal_id' });
+    const upsert = await tabel(genoot).upsert({ goal_id: doel, antwoord: 'nee' } as never, { onConflict: 'goal_id' });
     expect(upsert.error?.code).toBe('42501');
 
     const { data: vreemd } = await genoot.db
@@ -93,7 +106,7 @@ describe.skipIf(!rlsTestsConfigured)('het antwoord op de gevoeligheidsvraag (036
   });
 
   it('laat een ander het antwoord niet wijzigen of weghalen', async () => {
-    await tabel(genoot).update({ gevoelig: false } as never).eq('goal_id' as never, doel as never);
+    await tabel(genoot).update({ antwoord: 'nee' } as never).eq('goal_id' as never, doel as never);
     await tabel(genoot).delete().eq('goal_id' as never, doel as never);
     await tabel(eigenaar).delete().eq('goal_id' as never, doel as never);
     expect(await rijenVan(eigenaar)).toEqual([{ gevoelig: true }]);

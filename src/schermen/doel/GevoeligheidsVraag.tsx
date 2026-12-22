@@ -1,11 +1,11 @@
 import { useState } from 'react';
 
-import { fetchGevoeligheid, zetGevoeligheid } from '@/modules/goals';
+import { fetchGevoeligheid, zetGevoeligheid, type GevoeligAntwoord } from '@/modules/goals';
 import { t } from '@/shared/i18n';
 import { Button, Caption, Card, Choice, useAsync } from '@/shared/ui';
 
 /** `''` is "nog niet gekozen": er wordt niets voorgeselecteerd (QS8-955). */
-export type GevoeligKeuze = '' | 'ja' | 'nee';
+export type GevoeligKeuze = '' | GevoeligAntwoord;
 
 export function GevoeligKeuzeVeld({
   waarde,
@@ -21,6 +21,7 @@ export function GevoeligKeuzeVeld({
       opties={[
         { waarde: 'ja', label: t('gevoelig.ja') },
         { waarde: 'nee', label: t('gevoelig.nee') },
+        { waarde: 'liever_niet', label: t('gevoelig.liever_niet') },
       ]}
       waarde={waarde}
       onKies={onKies}
@@ -43,7 +44,7 @@ export function GevoeligheidsVraag({ goalId }: { readonly goalId: string }) {
   if (data !== null && !wijzigen) {
     return (
       <Card>
-        <Caption>{t(data ? 'gevoelig.gegeven_ja' : 'gevoelig.gegeven_nee')}</Caption>
+        <Caption>{t(`gevoelig.gegeven_${data}`)}</Caption>
         <Button variant="stil" block onPress={() => setWijzigen(true)}>
           {t('gevoelig.wijzigen')}
         </Button>
@@ -70,7 +71,7 @@ function Antwoordformulier({ goalId, onBewaard }: { readonly goalId: string; rea
   async function bewaar() {
     if (keuze === '') return;
     setBezig(true);
-    const uitkomst = await zetGevoeligheid(goalId, keuze === 'ja');
+    const uitkomst = await zetGevoeligheid(goalId, keuze);
     setBezig(false);
     setFout(uitkomst.ok ? null : uitkomst.melding);
     if (uitkomst.ok) onBewaard();

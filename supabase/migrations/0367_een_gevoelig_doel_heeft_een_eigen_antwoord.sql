@@ -18,7 +18,11 @@
 create table if not exists public.doel_gevoeligheid (
   goal_id       uuid        primary key references public.goals (id) on delete cascade,
   user_id       uuid        not null default auth.uid() references public.profiles (id) on delete cascade,
-  gevoelig      boolean     not null,
+  antwoord      text        not null constraint doel_gevoeligheid_antwoord_bekend
+                            check (antwoord in ('ja', 'nee', 'liever_niet')),
+  -- ⚠️ **Alles wat iets weigert leest `gevoelig` en niet `antwoord`.** "Zeg ik liever niet" telt als nee (besluit
+  --    Quinten, 22-12-2026), en dat staat hier op één plek; de keuze zelf blijft zichtbaar in `antwoord`.
+  gevoelig      boolean     generated always as (antwoord = 'ja') stored,
   aangemaakt_op timestamptz not null default now()
 );
 
@@ -63,5 +67,5 @@ create policy doel_gevoeligheid_delete on public.doel_gevoeligheid
 --    elke meegegeven kolom zet; de `with check` houdt hem op een eigen doel.
 revoke all on table public.doel_gevoeligheid from public, anon, authenticated;
 grant select on table public.doel_gevoeligheid to authenticated;
-grant insert (goal_id, gevoelig) on table public.doel_gevoeligheid to authenticated;
-grant update (goal_id, gevoelig) on table public.doel_gevoeligheid to authenticated;
+grant insert (goal_id, antwoord) on table public.doel_gevoeligheid to authenticated;
+grant update (goal_id, antwoord) on table public.doel_gevoeligheid to authenticated;

@@ -200,7 +200,7 @@ export const CENSUS = {
   // QS8-955: alleen de eigenaar leest zijn antwoord.
   doel_gevoeligheid: {
     groepszichtbaar: false,
-    kolommen: 'goal_id, user_id, gevoelig, aangemaakt_op',
+    kolommen: 'goal_id, user_id, antwoord, gevoelig, aangemaakt_op',
   },
   completions: {
     groepszichtbaar: true,

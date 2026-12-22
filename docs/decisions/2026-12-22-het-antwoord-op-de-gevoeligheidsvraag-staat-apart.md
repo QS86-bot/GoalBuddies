@@ -11,6 +11,13 @@ regels "teamgroepen streng" en "onbekenden beschermd" (CLAUDE.md, domeinregel 4 
 Voor teamgroepen hangt dit samen met de DPIA en de ondernemingsraad: een toestemming tegenover een werkgever is
 niet vanzelf vrij. Dat is een open punt vóór zakelijk gebruik.
 
+## "Zeg ik liever niet" telt als nee
+
+Besluit van Quinten, 22-12-2026, tegen het advies in. **Een gezondheidsdoel met "liever niet" kan dus zonder
+uitdrukkelijke bevestiging gedeeld worden**, ook in een teamgroep of met onbekenden. Dat is een bewuste keuze.
+De waarde blijft als eigen antwoord bewaard; wie iets weigert leest de afgeleide kolom `gevoelig`, die alleen bij
+"ja" waar is. Deel c toetst dat de koppeltrigger en de matcher met "liever niet" hetzelfde doen als met "nee".
+
 ## Wat deel a doet, en wat niet
 
 - Een eigen tabel `doel_gevoeligheid`, alleen leesbaar en schrijfbaar voor de eigenaar. Niet op `goals`: die rij
@@ -23,9 +30,8 @@ niet vanzelf vrij. Dat is een open punt vóór zakelijk gebruik.
 
 ## Aannames
 
-- De eigenaar mag zijn antwoord wijzigen (knop op het doelscherm), niet weghalen. **Open voor Quinten:** wissen,
-  en een optie "zeg ik liever niet". Onder AVG art. 7 lid 3 moet intrekken even makkelijk zijn als geven; of een
-  verplichte vraag een vrije toestemming geeft, is een juridische vraag.
+- De eigenaar mag zijn antwoord wijzigen (knop op het doelscherm), niet weghalen. Een wisoptie komt er niet
+  (besluit Quinten, 22-12-2026). Of dat onder AVG art. 7 lid 3 volstaat, is niet juridisch getoetst.
 - "Alleen jij" betekent: geen andere gebruiker. Beheer (service_role, dashboard) kan het lezen.
 - Een mislukte opslag na het aanmaken houdt het doel; het doelscherm vraagt opnieuw.
 - Er bestaat nog geen AVG-export. Komt die, dan hoort deze tabel erin. Accountverwijdering neemt de rij mee (cascade).

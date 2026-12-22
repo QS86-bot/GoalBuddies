@@ -21,9 +21,9 @@ export type GevoeligDatabase = Omit<Gecorrigeerd, 'public'> & {
   readonly public: Omit<Publiek, 'Tables'> & {
     readonly Tables: Publiek['Tables'] & {
       readonly doel_gevoeligheid: {
-        Row: { goal_id: string; user_id: string; gevoelig: boolean; aangemaakt_op: string };
-        Insert: { goal_id: string; gevoelig: boolean };
-        Update: { goal_id?: string; gevoelig?: boolean };
+        Row: { goal_id: string; user_id: string; antwoord: string; gevoelig: boolean; aangemaakt_op: string };
+        Insert: { goal_id: string; antwoord: string };
+        Update: { goal_id?: string; antwoord?: string };
         Relationships: [];
       };
     };
