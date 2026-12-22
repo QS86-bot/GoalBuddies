@@ -35,6 +35,7 @@ export { BADGE_WAARDE, ZELDZAAMHEDEN, type BadgeWaarde, type Zeldzaamheid } from
 export { fetchBadges } from './badges-api';
 
 export { naEenNieuwDoel, SAMEN } from './doelroute';
+export { leesDoelvoorzet, naarNieuwDoel, type Doelvoorzet } from './doelvoorzet';
 
 export {
   fetchDoel,
