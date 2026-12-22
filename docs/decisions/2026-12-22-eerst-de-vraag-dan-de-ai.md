@@ -1,0 +1,85 @@
+# Eerst de gezondheidsvraag, dan pas de AI
+
+**Datum:** 22-12-2026
+**Issue:** QS8-965
+**Besluit:** Quinten, h16 (a): eerst de vraag, dan eventueel de AI-stap. Bij ja geen AI-aanroep zonder uitdrukkelijke toestemming.
+
+## Wat er was
+
+`/doel/plan` stuurde de zin van de gebruiker na één tik naar de AI-provider. Niemand had gevraagd of die zin over gezondheid of
+een verslaving ging. Het voorbeeld in het veld was zelf een gezondheidsdoel.
+
+## Wat er nu geldt op `/doel/plan`
+
+| Antwoord | Wat er kan |
+|---|---|
+| geen | "Maak mijn plan" staat uit; er gaat niets naar de AI |
+| nee | "Maak mijn plan" werkt zoals voorheen |
+| ja | die knop verdwijnt. Er staat een toestemming met een eigen knop, en een even zware knop "Nee, ik vul het zelf in" |
+
+- Er is geen voorselectie. Een andere zin wist het antwoord.
+- De knop is de toestemming, voor deze ene aanvraag. Er is geen vinkje dat aan blijft staan.
+- De vraag is een eigen component, `src/schermen/doel/GevoeligheidsVraag.tsx`, zodat QS8-955 hem kan overnemen. Hier wordt het
+  antwoord niet per doel bewaard; de tabel daarvoor is QS8-955.
+
+## De grendel aan de serverkant, zonder migratie
+
+Het antwoord gaat als `toestemming` mee in de jobinvoer. `doelcoach` weigert een plan-job zonder geldig antwoord, vóór de prompt en
+vóór de aanroep. De regel staat één keer, in `src/shared/aitoestemming/index.ts`, en gaat met `npm run edge:sync` mee.
+
+- Een geweigerde job gaat op `failed`. Op `queued` zou `vraag_ai_job()` hem bij een nieuwe poging teruggeven, en dan loopt hij nooit.
+- Alleen de zin en de datum gaan in de prompt. Het antwoord op de vraag gaat niet naar de provider.
+- **Wat deze grendel niet bewijst:** dat de gebruiker de vraag eerlijk of zelf beantwoord heeft. Hij bewijst dat er een antwoord is.
+- Weigeren in `vraag_ai_job()` zelf is strenger, want dan komt er ook geen rij. Dat vraagt een migratie en is niet gedaan.
+
+## DPIA-notitie
+
+Dit is een notitie voor de DPIA en geen juridisch oordeel. De jurist toetst de tekst en de grondslag.
+
+| Punt | Stand |
+|---|---|
+| Gegeven | de zin en de streefdatum; bij ja mogelijk een gezondheidsgegeven (AVG art. 9) |
+| Ontvanger | Anthropic, via de Edge Function `doelcoach` |
+| Grondslag bij ja | uitdrukkelijke toestemming, per aanvraag, met een eigen knop |
+| Zonder toestemming | geen rij in `ai_jobs` en geen aanroep |
+| Bewaren | zin, antwoord en plan staan in `ai_jobs` tot het account verwijderd wordt (0344). Een doel verwijderen wist ze niet |
+| Intrekken | niet mogelijk na versturen, behalve door het account te verwijderen. **Open** |
+
+**Wat dit niet dekt.** Drie andere AI-routes sturen een doel nog zonder deze vraag:
+
+1. de Doelcoach (`milestones`), na een tik;
+2. de weekdoelen (`weekly_goals`), na een tik;
+3. de mijlpaaltip (`milestone_tip`), **automatisch** bij het laden van Vandaag.
+
+De microfoon bij het zinsveld gebruikt de spraakherkenning van de browser. Die kan de spraak naar de browsermaker sturen, en dat gebeurt
+vóór de vraag. Dat is hier niet gemeten en niet veranderd.
+
+Wie hier nee zegt en zijn doel zelf invult, kan dat doel dus later alsnog naar de provider zien gaan. De toestemmingstekst zegt dat
+met zoveel woorden, want zwijgen zou een belofte zijn die de app niet houdt. Echt dichtzetten kan pas met het bewaarde antwoord van
+QS8-955. Of de automatische tip tot die tijd uit moet, is een besluit voor Quinten.
+
+## Deployvolgorde
+
+Eerst `doelcoach`, direct daarna de app. Andersom stuurt de oude functie de hele invoer naar de provider, ook het antwoord op de
+gezondheidsvraag, en is er geen grendel. Met de nieuwe functie en een oude app krijgt de gebruiker een weigering en kan hij het doel
+zelf invullen.
+
+## IJKING
+
+Elke grendel met de hand gebroken op een groene basis, 22-12-2026.
+
+| Mutatie | Rood |
+|---|---|
+| de knop werkt zonder antwoord | `doelplan-vraagt-eerst`: "er is geen voorselectie…" en "een andere zin vraagt een nieuw antwoord" |
+| "ja" start meteen de AI | "bij ja verstuurt het antwoord zelf niets…" |
+| de gewone knop blijft staan bij ja | "bij ja verstuurt het antwoord zelf niets…" |
+| het antwoord overleeft een andere zin | "een andere zin vraagt een nieuw antwoord" |
+| voorselectie "nee" | "er is geen voorselectie…" |
+| zelf invullen vraagt toch de AI | "ja zonder toestemming: geen AI…" |
+| de servergrendel weg | `doelcoach-toestemming`: beide gevallen zonder geldig antwoord |
+| het antwoord gaat mee in de prompt | beide gevallen met antwoord |
+| de weigering schrijft geen reden | beide gevallen zonder geldig antwoord |
+
+📏 De voorselectie bleef eerst groen: de test typte de zin vóór hij keek, en typen wist het antwoord. De test kijkt nu eerst.
+
+**Niet gemeten:** de gedeployde functie, native, en een echte aanroep naar de provider.

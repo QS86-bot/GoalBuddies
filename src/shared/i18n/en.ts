@@ -973,6 +973,18 @@ export const en: Record<Sleutel, string> = {
   'plan.wanneer': 'When do you want to have it done?',
   'plan.wanneer_hint': 'A date. You can still move it later.',
   'plan.maak': 'Make my plan',
+  'gevoelig.vraag': 'Is this goal about your health or an addiction?',
+  'gevoelig.uitleg': 'For example losing weight, quitting smoking or drinking less.',
+  'gevoelig.ja': 'Yes',
+  'gevoelig.nee': 'No',
+  'plan.toestemming_kop': 'May an AI make your plan?',
+  'plan.toestemming_tekst':
+    'Your sentence and your date then go to Anthropic, the company behind this AI. Because this is about your health, we only make this plan with AI if you agree. We keep your sentence and the plan until you delete your account.',
+  'plan.toestemming_grens':
+    'Your answer only covers this plan. Other AI help in the app, such as a tip for your next milestone, can still send your goal to Anthropic later.',
+  'plan.toestemming_zonder': 'Rather not? Then you fill in your goal yourself. We keep what you typed above.',
+  'plan.toestemming_ja': 'Yes, make my plan with AI',
+  'plan.toestemming_nee': 'No, I will fill it in myself',
   'plan.annuleren': 'Cancel',
   'plan.geen_plan': 'The coach could not work with that sentence. Try saying it a bit more concretely.',
   'plan.terugval_uitleg': 'You can also fill in your goal yourself. What you typed above comes along.',
