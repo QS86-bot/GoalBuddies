@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import {
   fetchUitdaging,
@@ -11,6 +12,7 @@ import {
 } from '@/modules/buddies';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { schoneVrijeTekst, telTekens } from '@/shared/tekst';
+import { space } from '@/shared/theme';
 import { now, toonDatum } from '@/shared/time';
 import {
   Bevestiging,
@@ -111,7 +113,7 @@ function Starten({ groep, wissel, onKlaar }: { groep: Groep; wissel: Wissel; onK
   }
 
   return (
-    <>
+    <View style={styles.blok}>
       <Velden keuze={keuze} vast={wissel.vraag} />
       <Body muted>{t('uitdaging.van_tot', { van: alsDatum(start), tot: alsDatum(uitdagingseinde(start, weken)) })}</Body>
       {wissel.vraag ? (
@@ -127,7 +129,7 @@ function Starten({ groep, wissel, onKlaar }: { groep: Groep; wissel: Wissel; onK
           {t('uitdaging.start_knop')}
         </Button>
       )}
-    </>
+    </View>
   );
 }
 
@@ -135,7 +137,7 @@ function Starten({ groep, wissel, onKlaar }: { groep: Groep; wissel: Wissel; onK
 function Velden({ keuze, vast }: { readonly keuze: Keuze; readonly vast: boolean }) {
   const tekens = telTekens(schoneVrijeTekst(keuze.regels));
   return (
-    <>
+    <View style={styles.blok}>
       <Choice
         label={t('uitdaging.wanneer')}
         opties={[
@@ -163,7 +165,7 @@ function Velden({ keuze, vast }: { readonly keuze: Keuze; readonly vast: boolean
       />
       <Caption danger={tekens > UITDAGING_REGELS_MAX}>{`${tekens}/${UITDAGING_REGELS_MAX}`}</Caption>
       <Caption muted>{t('uitdaging.vaste_zin')}</Caption>
-    </>
+    </View>
   );
 }
 
@@ -187,7 +189,7 @@ function Stoppen({
   }
 
   return (
-    <>
+    <View style={styles.blok}>
       <Body>{t('uitdaging.van_tot', { van: alsDatum(actief.starts_on), tot: alsDatum(actief.ends_on) })}</Body>
       {actief.regels === null ? null : <Body muted>{actief.regels}</Body>}
       <Caption muted>{t('uitdaging.staat_vast')}</Caption>
@@ -204,6 +206,8 @@ function Stoppen({
           {t('uitdaging.stop_knop')}
         </Button>
       )}
-    </>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({ blok: { gap: space.blokGap } });
