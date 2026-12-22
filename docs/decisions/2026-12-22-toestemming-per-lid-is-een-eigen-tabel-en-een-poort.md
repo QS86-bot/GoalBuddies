@@ -37,6 +37,9 @@
 
 ## Aannames, ter bevestiging bij Quinten
 
+* De zin over de week ("Vanaf nu ziet je groep … afgevinkt of ingediend …") is de eis van QS8-927, doorgegeven door
+  Orchestrator B en daar gekoppeld aan een keuze van Quinten die nog openstaat. Ze belooft niets ruimers dan de rest van
+  de tekst. QS8-927 telt daarom niets van vóór `sinds`.
 * **Interpretatie van q2 door Orchestrator B, ter bevestiging bij Quinten:** "alles tegelijk" is alles uit 002 §7b, dus
   ook de Dagzet, het klassement en porren. Tekstversie 1 noemt ze alle drie. Kiest Quinten anders, dan gaan ze er vóór
   de merge uit. Het klassement houdt daarnaast zijn eigen schakelaar (A57, `klassement_aan`): het ja is een extra

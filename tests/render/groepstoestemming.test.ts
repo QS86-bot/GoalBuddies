@@ -63,7 +63,7 @@ describe('de vraag en de instelling', () => {
   it('ja op de kaart staat in Instellingen als aan; intrekken daar brengt de kaart niet terug', async () => {
     const kaart = await vraag();
     expect(kaart.tekst()).toContain(t('toestemming.titel'));
-    for (const punt of ['punt_week', 'punt_reeks', 'punt_doel', 'punt_dagzet', 'punt_klassement', 'punt_porren'] as const) {
+    for (const punt of ['punt_week', 'punt_pauze', 'punt_reeks', 'punt_doel', 'punt_dagzet', 'punt_klassement', 'punt_porren'] as const) {
       expect(kaart.tekst()).toContain(t(`toestemming.${punt}`));
     }
     await kaart.klik(t('toestemming.ja'));
