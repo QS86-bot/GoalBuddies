@@ -35,16 +35,21 @@ const styles = StyleSheet.create({
  *    er geen kaart (en dus ook geen knop om hem aan te vragen).
  */
 export function Deelkaart({ ctx }: { readonly ctx: BeheerContext }) {
-  const [open, setOpen] = useState(false);
-  const [stand, setStand] = useState<'rust' | 'bewaard' | 'mislukt'>('rust');
   const kaart = deelbareKaart(ctx.groep, clientEnv().appUrl);
   if (kaart === null) return null;
+  // ⚠️ `key={link}`: een nieuwe, gesloten of heropende link begint met een ingeklapte kaart zonder melding. "Bewaard"
+  //    slaat op de oude code (QS8-931, L1).
+  return <DeelkaartInhoud key={kaart.link} kaart={kaart} />;
+}
+
+function DeelkaartInhoud({ kaart }: { readonly kaart: { readonly groepsnaam: string; readonly link: string } }) {
+  const [open, setOpen] = useState(false);
+  const [stand, setStand] = useState<'rust' | 'bewaard' | 'mislukt'>('rust');
   const web = Platform.OS === 'web';
 
   async function bewaar() {
-    if (kaart === null) return;
     const uitkomst = await bewaarKaart(kaart.groepsnaam, kaart.link);
-    setStand(uitkomst === 'mislukt' ? 'mislukt' : 'bewaard');
+    setStand(uitkomst === 'mislukt' ? 'mislukt' : uitkomst === 'afgebroken' ? 'rust' : 'bewaard');
   }
 
   return (

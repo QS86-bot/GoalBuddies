@@ -431,7 +431,7 @@ export const en: Record<Sleutel, string> = {
   'deelkaart.bewaard': 'The image is saved',
   'deelkaart.mislukt': 'Saving does not work here. Take a screenshot',
   'deelkaart.native_hulp': 'Take a screenshot of the card to keep it.',
-  'deelkaart.uitleg': 'The card names only the group and the invitation, no members. A saved image outlives the link; closing the link kills the code, not the image.',
+  'deelkaart.uitleg': 'The card itself names only the group, no members. Whoever scans the code sees and gets what any invitation link gives, so share it only where you would share the link. A saved image outlives the link; closing the link kills the code, not the image.',
   'beheer.kopieer': 'Or copy it by hand',
   'beheer.link_gesloten': 'The link is closed. Nobody can get in with it right now.',
   'beheer.nieuwe_link': 'Create a new link',

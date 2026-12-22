@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { zonderCommentaar } from '../../scripts/zonder-commentaar.mjs';
-import { breekNaam } from '../../src/schermen/groepbeheer/deelkaart-web';
+import { breekNaam, kapMetBeletsel } from '../../src/schermen/groepbeheer/deelkaart-web';
 import { proefCode } from '../rls/proefid';
 import { deelbareKaart, deelbareUitnodiging } from '../../src/modules/buddies/samen';
 import { en } from '../../src/shared/i18n/en';
@@ -34,6 +34,11 @@ describe('deelbareKaart', () => {
     expect(deelbareKaart({ ...OPEN, invite_code: '  ' }, APP)).toBeNull();
     expect(deelbareKaart({ ...OPEN, invite_code: null }, APP)).toBeNull();
     expect(deelbareKaart({ ...OPEN, name: '   ' }, APP)).toBeNull();
+  });
+
+  it('geeft geen kaart voor een gearchiveerde groep', () => {
+    expect(deelbareKaart({ ...OPEN, status: 'archived' }, APP)).toBeNull();
+    expect(deelbareKaart({ ...OPEN, status: 'active' }, APP)).not.toBeNull();
   });
 
   it('draagt niets mee wat de groep verder heeft: leden, aantallen, standen', () => {
@@ -89,6 +94,14 @@ describe('de afbeelding breekt een naam met emoji niet stuk', () => {
 
   it('knipt het gezinsteken niet doormidden', () => {
     expect(regels.some((r) => r.includes('👨‍👩‍👧‍👦'))).toBe(true);
+  });
+});
+
+describe('een te lange naam wordt nooit stil afgesneden', () => {
+  it('sluit met een beletselteken en knipt geen teken door', () => {
+    const uit = kapMetBeletsel('Ochtend🏃🏃🏃🏃🏃🏃🏃🏃', (x) => x.length <= 8);
+    expect(uit.endsWith('\u2026')).toBe(true);
+    expect(uit.isWellFormed()).toBe(true);
   });
 });
 

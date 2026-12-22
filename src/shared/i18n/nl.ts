@@ -612,7 +612,7 @@ export const nl = {
   'deelkaart.bewaard': 'De afbeelding is bewaard',
   'deelkaart.mislukt': 'Bewaren lukt hier niet. Maak een schermafbeelding',
   'deelkaart.native_hulp': 'Maak een schermafbeelding van de kaart om hem te bewaren.',
-  'deelkaart.uitleg': 'De kaart noemt alleen de groep en de uitnodiging, geen leden. Een bewaarde afbeelding blijft bestaan ook als je de link later sluit; sluiten maakt de code dood, de afbeelding niet.',
+  'deelkaart.uitleg': 'De kaart zelf noemt alleen de groep, geen leden. Wie de code scant, ziet en krijgt wat elke uitnodigingslink geeft, dus deel hem alleen waar je de link ook zou delen. Een bewaarde afbeelding blijft bestaan ook als je de link later sluit; sluiten maakt de code dood, de afbeelding niet.',
   'beheer.kopieer': 'Of kopieer hem met de hand',
   'beheer.link_gesloten': 'De link is gesloten. Niemand kan er op dit moment mee binnenkomen.',
   'beheer.nieuwe_link': 'Nieuwe link maken',

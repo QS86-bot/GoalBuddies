@@ -15,7 +15,9 @@ const B = 720;
 const H = 960;
 const ZONE = 4;
 
-export type BewaarUitkomst = 'gedeeld' | 'bewaard' | 'mislukt';
+export type BewaarUitkomst = 'gedeeld' | 'bewaard' | 'afgebroken' | 'mislukt';
+
+const MAX_REGELS = 4;
 
 /** Breekt een naam in regels die binnen `max` pixels passen; een te lang woord breekt op grafemen. */
 export function breekNaam(naam: string, past: (tekst: string) => boolean): string[] {
@@ -39,6 +41,13 @@ export function breekNaam(naam: string, past: (tekst: string) => boolean): strin
   }
   if (regel !== '') regels.push(regel);
   return regels;
+}
+
+/** Kapt op grafemen tot de tekst met een beletselteken past. */
+export function kapMetBeletsel(tekst: string, past: (t: string) => boolean): string {
+  const tekens = grafemen(tekst);
+  while (tekens.length > 0 && !past(`${tekens.join('')}\u2026`)) tekens.pop();
+  return `${tekens.join('')}\u2026`;
 }
 
 function tekenCode(ctx: CanvasRenderingContext2D, link: string, y: number, grootte: number): boolean {
@@ -72,7 +81,10 @@ function tekenKaart(canvas: HTMLCanvasElement, groepsnaam: string, link: string)
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   ctx.font = '700 56px system-ui, sans-serif';
-  const regels = breekNaam(groepsnaam, (tekst) => ctx.measureText(tekst).width <= B - 120).slice(0, 4);
+  const breed = (tekst: string) => ctx.measureText(tekst).width <= B - 120;
+  const alle = breekNaam(groepsnaam, breed);
+  // ⚠️ Past de naam niet, dan sluit de laatste regel met een beletselteken en kapt op grafemen: nooit stil afgesneden.
+  const regels = alle.length <= MAX_REGELS ? alle : [...alle.slice(0, MAX_REGELS - 1), kapMetBeletsel(alle.slice(MAX_REGELS - 1).join(' '), breed)];
   regels.forEach((regel, i) => ctx.fillText(regel, B / 2, 130 + i * 68));
   if (!tekenCode(ctx, link, 130 + 4 * 68 + 10, 460)) return false;
   ctx.font = '700 64px system-ui, sans-serif';
@@ -101,10 +113,11 @@ export async function bewaarKaart(groepsnaam: string, link: string): Promise<Bew
     anker.href = url;
     anker.download = 'deelkaart.png';
     anker.click();
-    URL.revokeObjectURL(url);
+    // Niet direct intrekken: Safari en Firefox starten de download asynchroon (QS8-931, L4).
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
     return 'bewaard';
-  } catch {
-    // Wie het deelvenster wegtikt komt hier ook; dat is geen fout en geen succes, dus ook geen melding.
-    return 'mislukt';
+  } catch (fout) {
+    // Wie het deelvenster wegtikt (AbortError) heeft niets misgedaan: geen melding en geen succes.
+    return fout instanceof DOMException && fout.name === 'AbortError' ? 'afgebroken' : 'mislukt';
   }
 }
