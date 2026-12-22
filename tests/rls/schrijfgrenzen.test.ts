@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { addDays, localDateIn, now, type IsoDate, type TimeZone } from '../../src/shared/time';
 
 import {
+  koppelDoel,
   adminDb,
   createTestUser,
   magNietLanden,
@@ -213,9 +214,7 @@ describe.skipIf(!rlsTestsConfigured)('de schrijfgrenzen van profiel, weekplan en
     const meeUit = (mee.data ?? {}) as { ok?: boolean; reason?: string };
     if (meeUit.ok !== true) throw new Error(`meedoen: ${meeUit.reason ?? '?'}`);
 
-    const koppel = await ander.db
-      .from('goal_group_links')
-      .insert({ goal_id: andersGoalId, group_id: gd.group.id });
+    const koppel = await koppelDoel(ander.db, { goal_id: andersGoalId, group_id: gd.group.id });
     if (koppel.error) throw new Error(`koppeling: ${koppel.error.message}`);
 
     const maakStap = async (goalId: string): Promise<string> => {

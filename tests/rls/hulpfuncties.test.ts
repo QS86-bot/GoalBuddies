@@ -50,6 +50,7 @@
 import { afterAll, describe, expect, it } from 'vitest';
 
 import {
+  koppelDoel,
   adminDb,
   createTestUser,
   removeTestUsers,
@@ -123,9 +124,7 @@ describe.skipIf(!rlsTestsConfigured)('de vier RLS-hulpfuncties lopen gelijk', ()
       .single();
     if (doel.error) throw new Error(`doel ${naam}: ${doel.error.message}`);
 
-    const koppel = await adminDb()
-      .from('goal_group_links')
-      .insert({ goal_id: doel.data.id, group_id: g.group.id });
+    const koppel = await koppelDoel(adminDb(), { goal_id: doel.data.id, group_id: g.group.id });
     if (koppel.error) throw new Error(`koppeling ${naam}: ${koppel.error.message}`);
 
     return { groupId: g.group.id, goalId: doel.data.id, kijker, ander };
