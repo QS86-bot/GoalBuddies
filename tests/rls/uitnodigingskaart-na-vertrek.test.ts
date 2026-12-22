@@ -173,18 +173,22 @@ describe.skipIf(!rlsTestsConfigured)('de uitnodigingskaart na een vertrek', () =
 
   describe('een gewone genodigde ziet de kaart waar hij voor bedoeld is', () => {
     it(
-      'toont de ledennaam én de doeltitel aan wie nog geen lid is',
+      'toont wie nog geen lid is alleen de groepsnaam en het aantal, een lid de namen en doeltitel (QS8-947)',
       async () => {
         const uit = await kaart(f.genodigde);
 
         expect(uit, 'de genodigde kreeg geen kaart').not.toBeNull();
-        expect(uit?.detailed, 'een ingelogde genodigde hoort de detailkaart te zien').toBe(true);
+        expect(uit?.detailed, 'een niet-lid krijgt de kale kaart').toBe(false);
+        expect(uit?.members as unknown[]).toHaveLength(0);
+        expect(Number(uit?.member_count)).toBeGreaterThan(0);
+        expect(JSON.stringify(uit)).not.toContain('Stoppen met drinken');
 
-        const leden = uit?.members as { display_name?: string; goal_title?: string }[];
+        const lid = await kaart(f.eigenaar);
+        const leden = lid?.members as { display_name?: string; goal_title?: string }[];
         expect(leden.length, 'de kaart noemt geen leden').toBeGreaterThan(0);
         expect(
           leden.some((m) => m.goal_title === 'Stoppen met drinken'),
-          'de doeltitel staat niet op de kaart — dát is waar hij voor is',
+          'een lid ziet de doeltitel niet meer',
         ).toBe(true);
       },
       TEST_TIMEOUT,
@@ -235,6 +239,9 @@ describe.skipIf(!rlsTestsConfigured)('de uitnodigingskaart na een vertrek', () =
 
         const uit = await kaart(f.eigenaar);
         expect(uit, 'een actief lid ziet de kaart van zijn eigen groep niet meer').not.toBeNull();
+        // Sinds 0367 bestaat er ook een kale kaart: een blokkade mag die niet afdwingen.
+        expect(uit?.detailed, 'een blokkade maakt de kaart kaal').toBe(true);
+        expect((uit?.members as unknown[]).length).toBeGreaterThan(0);
       },
       TEST_TIMEOUT,
     );
@@ -249,9 +256,9 @@ describe.skipIf(!rlsTestsConfigured)('de uitnodigingskaart na een vertrek', () =
 
         expect(uit, 'de anonieme kaart is weg').not.toBeNull();
         expect(uit?.detailed).toBe(false);
-        expect((uit?.members as unknown[]).length, 'anoniem ziet geen leden meer').toBeGreaterThan(
-          0,
-        );
+        // QS8-947 (0367): ook anon krijgt geen ledenlijst meer, alleen het aantal.
+        expect((uit?.members as unknown[]).length).toBe(0);
+        expect(Number(uit?.member_count)).toBeGreaterThan(0);
       },
       TEST_TIMEOUT,
     );

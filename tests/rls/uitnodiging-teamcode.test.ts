@@ -51,6 +51,8 @@ import { psql } from './psql-stack';
  *   G4  `and ingelogd` weg uit `teamlid`
  *       → 📏 0 rood, en dat is juist: `actief_organisatielid(org, null)` is al false. Een kortsluiting en geen
  *         eigen grendel, net als I in `tests/rls/uitnodiging-klassement.test.ts`.
+ *   ⚠️ G0-G5 zijn gedraaid op het lichaam van 0342; sinds 0367 bestaat `kaal` niet meer. De ijking van
+ *      0367 staat in `tests/rls/uitnodiging-niet-lid.test.ts`.
  *   G5  `kaal := not teamlid` (ook zonder organisatie)
  *       → 📏 rood op de gewone-groeptoets hier en de sleutelsettoets van 0341: een gewone groep zou veranderen.
  */
@@ -319,7 +321,7 @@ describe.skipIf(!rlsTestsConfigured)('een teamcode toont buitenstaanders geen na
       const rollen = [
         [teamlid, 'actief teamlid, eigenaar van het aandeel', VOL_EIGEN_AANDEEL],
         [medelid, 'actief medelid van de teamgroep', VOL],
-        [beheerder, 'organisatiebeheerder, niet in de groep', VOL],
+        [beheerder, 'organisatiebeheerder, niet in de groep (QS8-947 d2: houdt de volle kaart)', VOL],
         [null, 'anon', KAAL],
         [buitenstaander, 'ingelogde buitenstaander', KAAL],
         // 📏 Gemeten: uitzetten zet ook het groepslidmaatschap op `inactive`, en dan geeft de wachttak van 0277
@@ -359,37 +361,27 @@ describe.skipIf(!rlsTestsConfigured)('een teamcode toont buitenstaanders geen na
   );
 
   it(
-    'een gewone groep verandert niet: een buitenstaander ziet naam en doel, anon alleen de voornaam',
+    'een gewone groep: een lid ziet namen en doel, een buitenstaander en anon alleen naam en aantal (QS8-947)',
     async () => {
-      const ingelogd = (await kaart(buitenstaander, gewoneCode)) ?? {};
-      const anon = (await kaart(null, gewoneCode)) ?? {};
-      const voornaam = gewoneNaam.split(' ')[0];
+      const lees = (k: Kaart) => {
+        const t = JSON.stringify(k ?? {});
+        return {
+          sleutels: Object.keys(k ?? {}).sort(),
+          detailed: k?.detailed,
+          leden: Array.isArray(k?.members) ? k.members.length : 'geen array',
+          naam: t.includes(gewoneNaam),
+          doel: t.includes(GEWOONTITEL),
+        };
+      };
+      const kaal = { sleutels: SLEUTELS, detailed: false, leden: 0, naam: false, doel: false };
       expect({
-        ingelogd: {
-          sleutels: Object.keys(ingelogd).sort(),
-          detailed: ingelogd.detailed,
-          naam: JSON.stringify(ingelogd).includes(gewoneNaam),
-          doel: JSON.stringify(ingelogd).includes(GEWOONTITEL),
-        },
-        anon: {
-          sleutels: Object.keys(anon).sort(),
-          detailed: anon.detailed,
-          voornaam: JSON.stringify(anon).includes(`"${voornaam}"`),
-          doel: JSON.stringify(anon).includes(GEWOONTITEL),
-        },
+        eigenaar: lees(await kaart(gewoneEigenaar, gewoneCode)),
+        buitenstaander: lees(await kaart(buitenstaander, gewoneCode)),
+        anon: lees(await kaart(null, gewoneCode)),
       }).toEqual({
-        ingelogd: {
-          sleutels: SLEUTELS,
-          detailed: true,
-          naam: true,
-          doel: true,
-        },
-        anon: {
-          sleutels: SLEUTELS,
-          detailed: false,
-          voornaam: true,
-          doel: false,
-        },
+        eigenaar: { sleutels: SLEUTELS, detailed: true, leden: 1, naam: true, doel: true },
+        buitenstaander: kaal,
+        anon: kaal,
       });
     },
     TEST_TIMEOUT,
