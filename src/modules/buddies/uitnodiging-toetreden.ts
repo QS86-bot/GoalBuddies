@@ -1,12 +1,8 @@
 /**
  * Wat er gebeurt met de uitkomst van een toetreding — QS8-712.
  *
- * ⚠️ Waarom dit een eigen functie is. Het uitnodigingsscherm verwerkte de
- *    uitkomst op twee plekken (de knop en het automatische toetreden), en de
- *    tweede gooide hem weg zodra een dep van het effect wisselde: `levend` gold
- *    per effectronde, dus een `profiel` dat binnenkwam terwijl `neemDeel` liep
- *    liet een gebruiker achter die lid was, met een scherm dat nog "Deelnemen"
- *    zei en een bewaarde code die bij de volgende start nog een poging kostte.
+ * ⚠️ De enige aanroeper is de knop Deelnemen. Vanzelf toetreden bestaat sinds
+ *    QS8-964 niet meer: lid worden vraagt een tik van het account dat lid wordt.
  *
  * ⚠️ De vraag is nu of het scherm er nog ís, en niet of dit effect nog dezelfde
  *    ronde is. Een toetreding die geslaagd is, is geslaagd; wat de gebruiker
@@ -40,12 +36,7 @@ export interface ToetredenUitvoer {
 }
 
 /**
- * Eén slot voor elke route naar `neemDeel` — QS8-716.
- *
- * ⚠️ Het scherm kent twee routes: de knop en het vanzelf toetreden na aanmelden. De
- *    knop beschermde zich alleen tegen zichzelf (`bezig`), en het vanzelf toetreden
- *    zette bewust geen `bezig`, dus een tik in dat venster gaf een tweede `neemDeel`:
- *    nog een poging uit de twintig per dag, en twee keer `verwerkToetreding`.
+ * Eén toetreding tegelijk — QS8-716.
  *
  * ⚠️ `lopend` staat in een closure en niet in state: state is pas bij de volgende
  *    render bijgewerkt, en twee tikken vlak na elkaar komen daar vóór. `zetBezig`
@@ -75,11 +66,8 @@ export function maakToetredenSlot(zetBezig: (bezig: boolean) => void): Toetreden
 }
 
 /**
- * Eén toetreding, achter het slot — voor de knop én het vanzelf toetreden.
- *
- * ⚠️ Eén functie voor beide routes, zodat ze niet verschillend reageren op dezelfde
- *    fout: een `neemDeel` die werpt gaf bij de knop een ongevangen rejection en bij
- *    het vanzelf toetreden een melding. Het slot komt altijd vrij.
+ * Eén toetreding, achter het slot. Werpt `neemDeel`, dan volgt een melding; het slot
+ * komt altijd vrij.
  *
  * @returns `false` als het slot bezet was en er dus niets is gedaan.
  */
@@ -134,9 +122,8 @@ function verwerkVeilig(uitkomst: Resultaat<string>, uit: ToetredenUitvoer): void
 export function verwerkToetreding(uitkomst: Resultaat<string>, uit: ToetredenUitvoer): void {
   // ⚠️ Eerst de code, dan pas de vraag of het scherm er nog is. Wissen is opslag en
   //    heeft het scherm niet nodig; wie het scherm verlaat terwijl hij lid wordt,
-  //    houdt anders een bewaarde code over die de app bij de volgende start nog een
-  //    keer verzilvert — een poging uit de twintig per dag. Ook bij een fout wissen
-  //    (zelfde volgorde als `Uitnodigingswacht` in `app/_layout.tsx`).
+  //    wordt anders bij de volgende start nog eens naar dit scherm gestuurd. Ook bij
+  //    een fout wissen.
   uit.vergeetCode();
 
   // ⚠️ QS8-805. Ook vóór de vraag of het scherm er nog is, om dezelfde reden als de

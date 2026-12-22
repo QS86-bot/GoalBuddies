@@ -14,6 +14,7 @@ import {
   bewaarOpenstaandeUitnodiging,
   bewaarToegetredenGroep,
   maakToetredenSlot,
+  openstaandeUitnodiging,
   toegetredenGroep,
   toetredenMetSlot,
 } from '@/modules/buddies';
@@ -36,7 +37,7 @@ import { useInstapwacht } from './useInstapwacht';
  * ⚠️ Echt: `ProfielProvider`, `useRoutebestemming()`, `useInstapwacht()`,
  *    `afrondenMetInstap()`, de opslag (`pending.ts` van buddies en organisaties) en
  *    `verwerkToetreding()`. Vervangen: AsyncStorage (een `Map`), de sessie,
- *    `fetchProfiel`, en de twee netwerkaanroepen `neemDeel` en `fetchUitnodiging`.
+ *    `fetchProfiel`, en de netwerkaanroep `neemDeel`.
  *
  * ⚠️ De segmenten blijven op `onboarding/profiel` na Klaar, zoals in
  *    `src/modules/auth/routewacht-afronden.test.ts`: de gemeten vertraging.
@@ -54,9 +55,7 @@ vi.mock('react-native', async () => await import(/* @vite-ignore */ RN_WEB));
 const mocks = vi.hoisted(() => ({
   profiel: null as unknown,
   opslag: new Map<string, string>(),
-  zichtbaarheid: 'beschermd' as 'beschermd' | 'open',
   neemDeel: [] as string[],
-  fetchUitnodiging: [] as string[],
 }));
 
 vi.mock('@react-native-async-storage/async-storage', () => ({
@@ -93,10 +92,6 @@ vi.mock('@/modules/buddies/api', async () => {
     neemDeel: async (code: string) => {
       mocks.neemDeel.push(code);
       return { ok: true, waarde: GROEP };
-    },
-    fetchUitnodiging: async (code: string) => {
-      mocks.fetchUitnodiging.push(code);
-      return { group_id: GROEP, zichtbaarheid: mocks.zichtbaarheid };
     },
   };
 });
@@ -158,8 +153,6 @@ beforeEach(async () => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   mocks.opslag.clear();
   mocks.neemDeel = [];
-  mocks.fetchUitnodiging = [];
-  mocks.zichtbaarheid = 'beschermd';
   mocks.profiel = profiel(false);
   bestemmingen = [];
   navigaties = [];
@@ -184,35 +177,20 @@ describe('na Klaar op het profiel — QS8-805', () => {
     expect(uitkomst()).toEqual({ vragenlijst: true, laatsteNavigatie: null, vlag: true });
   });
 
-  it('een uitnodiging voor een beschermde groep gaat naar de groep, nooit naar de vragenlijst', async () => {
-    await bewaarOpenstaandeUitnodiging(CODE);
+  // ⚠️ QS8-964: toetreden is een tik op het scherm. De wacht toont alleen, ook bij een
+  //    beschermde groep en ook als de link van dit account is.
+  it.each([
+    { van: 'niemand (geopend vóór het inloggen)', wie: null, pad: `/uitnodiging/${CODE}`, blijft: true },
+    { van: 'dit account', wie: GEBRUIKER, pad: `/uitnodiging/${CODE}`, blijft: true },
+    { van: 'een ander account', wie: ANDER, pad: `/uitnodiging/${CODE}?van=ander`, blijft: false },
+  ])('een uitnodiging van $van toont het scherm en treedt niet toe', async ({ wie, pad, blijft }) => {
+    await bewaarOpenstaandeUitnodiging(CODE, wie);
     await render();
     await klaar();
 
-    expect(uitkomst()).toEqual({ vragenlijst: false, laatsteNavigatie: `/groep/${GROEP}`, vlag: false });
-    expect(mocks.neemDeel).toEqual([CODE]);
-  });
-
-  it('een uitnodiging voor een open groep toont het uitnodigingsscherm en treedt niet vanzelf toe (A49)', async () => {
-    mocks.zichtbaarheid = 'open';
-    await bewaarOpenstaandeUitnodiging(CODE);
-    await render();
-    await klaar();
-
-    expect(uitkomst()).toEqual({ vragenlijst: false, laatsteNavigatie: `/uitnodiging/${CODE}`, vlag: false });
+    expect(uitkomst()).toEqual({ vragenlijst: false, laatsteNavigatie: pad, vlag: false });
     expect(mocks.neemDeel).toEqual([]);
-  });
-
-  it('een verlopen uitnodiging toont het uitnodigingsscherm, zonder ophalen en zonder toetreden (A49)', async () => {
-    freezeNow(new Date('2026-11-20T07:00:00Z'));
-    await bewaarOpenstaandeUitnodiging(CODE);
-    freezeNow(new Date('2026-11-23T07:00:00Z'));
-    await render();
-    await klaar();
-
-    expect(uitkomst()).toEqual({ vragenlijst: false, laatsteNavigatie: `/uitnodiging/${CODE}`, vlag: false });
-    expect(mocks.fetchUitnodiging).toEqual([]);
-    expect(mocks.neemDeel).toEqual([]);
+    expect((await openstaandeUitnodiging()) !== null).toBe(blijft);
   });
 
   it('een werkcode gaat naar het lid-worden-scherm, nooit naar de vragenlijst', async () => {
@@ -228,8 +206,8 @@ describe('na Klaar op het profiel — QS8-805', () => {
   });
 
   /**
-   * ⚠️ De bijvangst. Zonder e-mailbevestiging trad het uitnodigingsscherm al toe vóór
-   *    de onboarding en wiste het de code; 📏 op de web-export landde zo iemand na
+   * ⚠️ De bijvangst. Wie vóór zijn onboarding op Deelnemen tikt, is lid en zijn code is
+   *    gewist; 📏 op de web-export landde zo iemand na
    *    Klaar nooit op zijn groep. Hier loopt de échte `verwerkToetreding()` met de
    *    échte opslag, zoals `app/uitnodiging/[code].tsx` hem invult.
    */
@@ -277,24 +255,18 @@ describe('na Klaar op het profiel — QS8-805', () => {
     expect(uitkomst()).toEqual({ vragenlijst: true, laatsteNavigatie: null, vlag: true });
   });
 
-  /**
-   * Elke toetreding kost een poging uit de twintig per dag; de wacht probeert één keer
-   * per start. ⚠️ Een nieuwe effectronde is hier het gevaar, niet een herlaad van het
-   * profiel (dat zet `loading` niet terug). Een `naar` die elke render een nieuwe
-   * functie is, geeft die rondes — en zonder de poging-ref treedt hij dan opnieuw toe.
-   */
-  it('treedt één keer toe, ook bij een nieuwe effectronde in dezelfde start', async () => {
-    await bewaarOpenstaandeUitnodiging(CODE);
+  /** Een nieuwe effectronde mag de gebruiker niet terugsturen naar het scherm dat hij verliet. */
+  it('toont de uitnodiging één keer per start, ook bij een nieuwe effectronde', async () => {
+    await bewaarOpenstaandeUitnodiging(CODE, null);
     await render();
     await klaar();
-    expect(mocks.neemDeel).toEqual([CODE]);
+    expect(navigaties).toHaveLength(1);
 
-    await bewaarOpenstaandeUitnodiging(CODE);
     onstabiel = true;
     await render();
     await render();
     for (let i = 0; i < 3; i++) await act(async () => {});
 
-    expect(mocks.neemDeel).toEqual([CODE]);
+    expect(navigaties).toHaveLength(1);
   });
 });

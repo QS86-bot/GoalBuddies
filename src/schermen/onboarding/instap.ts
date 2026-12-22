@@ -33,9 +33,8 @@ export type Instap =
  *    wachten het vóór QS8-805 al deden; de werkcode blijft staan tot de volgende
  *    start (`organisaties/pending.ts`).
  *
- * ⚠️ Elke bewaarde uitnodiging telt, ook een verlopen (`automatisch: false`): de
- *    wacht stuurt dan naar het uitnodigingsscherm, en ook dan is de vragenlijst niet
- *    wat er na Klaar komt (besluit A49).
+ * ⚠️ Elke bewaarde uitnodiging telt, ook een van een ander account: de wacht stuurt
+ *    altijd naar het uitnodigingsscherm, en dan komt de vragenlijst niet na Klaar.
  */
 export function instapNa(bronnen: {
   readonly groep: string | null;

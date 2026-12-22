@@ -2,9 +2,8 @@ import { useEffect, useRef } from 'react';
 
 import { isOnboarded, useProfiel, useSession } from '@/modules/auth';
 import {
-  fetchUitnodiging,
-  neemDeel,
-  routeVoorUitnodiging,
+  isVanAnder,
+  padVoorUitnodiging,
   vergeetOpenstaandeUitnodiging,
   vergeetToegetredenGroep,
   type OpenstaandeUitnodiging,
@@ -26,11 +25,10 @@ export type Naar = (pad: string) => void;
  *    `src/schermen/onboarding/instap-naad.test.ts`.
  *
  * ⚠️ Pas ná de onboarding. Eerder zou de routewacht de navigatie meteen weer
- *    wegduwen, en dan is de code verzilverd zonder dat iemand de groep ziet.
+ *    wegduwen.
  *
- * ⚠️ Eén poging per app-start, bewaakt met een ref. Elke toetreding kost er één
- *    van de twintig per dag, dus een lus die het bij elke render probeert, zet
- *    een nieuwe gebruiker binnen een seconde op slot.
+ * ⚠️ Eén keer per app-start, bewaakt met een ref: anders stuurt elke render de
+ *    gebruiker terug naar het uitnodigingsscherm dat hij net verliet.
  */
 export function useInstapwacht(naar: Naar): void {
   const { session, loading: sessieLaadt } = useSession();
@@ -69,50 +67,26 @@ export async function volgInstap(userId: string, naar: Naar, levend: () => boole
       naar(`/organisatie/deelnemen?code=${instap.code}`);
       return;
     case 'uitnodiging':
-      await volgUitnodiging(instap.wachtend, naar, levend);
+      await toonUitnodiging(instap.wachtend, userId, naar, levend);
   }
 }
 
 /**
- * Een bewaarde uitnodiging verzilveren, of het scherm tonen.
+ * Een bewaarde uitnodiging tonen — en alleen tonen (QS8-964).
  *
- * ⚠️ **Besluit A49 (QS8-136).** Een bewaarde code verloopt, en een open groep gaat
- *    nooit vanzelf: toetreden tot een open groep maakt je gemiste weken, je beste
- *    reeks en je historische aanwezigheid zichtbaar. Niet weggooien maar tónen: de
- *    gebruiker landt op het uitnodigingsscherm en drukt zelf. De beslissing staat in
- *    `routeVoorUitnodiging()`; hier staat alleen wát er gebeurt.
+ * ⚠️ **Hier staat met opzet geen `neemDeel`.** Lid worden vraagt een tik van het account
+ *    dat lid wordt, op het uitnodigingsscherm. Tot 22-12-2026 trad deze wacht vanzelf toe
+ *    tot een beschermde groep (A49), en dan werd B lid met de link die A geopend had.
  *
- * ⚠️ Kan de uitnodiging niet opgehaald worden (netwerk, ingetrokken link), dan ook
- *    naar het scherm. Onbekend is hier de kant waar niets stilzwijgend gebeurt.
- *
- * ⚠️ **Zwijgen is bij een mislukking het ergste antwoord** (24-08): dan naar het
- *    uitnodigingsscherm, dat de groep opnieuw laadt, zegt wat er aan de hand is en een
- *    knop heeft om het opnieuw te proberen. Bewust géén `reportError`: `neemDeel()`
- *    meldt een échte fout al zelf.
+ * ⚠️ Een link van een ander account wordt één keer getoond en daarna vergeten. Anders
+ *    krijgt B bij elke start de uitnodiging van A.
  */
-async function volgUitnodiging(
+async function toonUitnodiging(
   wachtend: OpenstaandeUitnodiging,
+  userId: string,
   naar: Naar,
   levend: () => boolean,
 ): Promise<void> {
-  // Alleen ophalen als het ertoe doet: bij een verlopen code is de zichtbaarheid niet meer van belang.
-  const uitnodiging = wachtend.automatisch
-    ? await fetchUitnodiging(wachtend.code).catch(() => null)
-    : null;
-  if (!levend()) return;
-
-  const route = routeVoorUitnodiging({
-    automatisch: wachtend.automatisch,
-    zichtbaarheid: uitnodiging?.zichtbaarheid ?? null,
-  });
-  if (route.soort === 'toon-scherm') {
-    naar(`/uitnodiging/${wachtend.code}`);
-    return;
-  }
-
-  const uitkomst = await neemDeel(wachtend.code);
-  await vergeetOpenstaandeUitnodiging();
-  if (!levend()) return;
-
-  naar(uitkomst.ok ? `/groep/${uitkomst.waarde}` : `/uitnodiging/${wachtend.code}`);
+  if (isVanAnder(wachtend, userId)) await vergeetOpenstaandeUitnodiging();
+  if (levend()) naar(padVoorUitnodiging(wachtend, userId));
 }
