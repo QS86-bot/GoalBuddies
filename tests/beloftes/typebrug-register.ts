@@ -66,6 +66,21 @@ export interface Vondst {
 
 export const BRUGGEN: readonly Brug[] = [
   {
+    pad: 'src/modules/buddies/uitdaging.tijdelijk.ts',
+    sleutel: 'groepsuitdaging',
+    reden: 'migratie 0367 (QS8-935) staat nog niet op productie; na de uitrol `npm run types:db` en de brug weg',
+  },
+  {
+    pad: 'src/modules/buddies/uitdaging.tijdelijk.ts',
+    sleutel: 'start_groepsuitdaging',
+    reden: 'migratie 0367 (QS8-935) staat nog niet op productie; na de uitrol `npm run types:db` en de brug weg',
+  },
+  {
+    pad: 'src/modules/buddies/uitdaging.tijdelijk.ts',
+    sleutel: 'stop_groepsuitdaging',
+    reden: 'migratie 0367 (QS8-935) staat nog niet op productie; na de uitrol `npm run types:db` en de brug weg',
+  },
+  {
     pad: 'src/modules/goals/weekpas-achteraf.tijdelijk.ts',
     sleutel: 'open_adempauzeroutes',
     reden: 'migratie 0357 (QS8-874) staat nog niet op productie; de route naar een adempauze achteraf',

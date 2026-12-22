@@ -191,6 +191,9 @@ export function bevestigingen(): Record<BevestigingsNaam, BevestigingsTekst> {
     klassementAanzetten: bouw('bevestiging.klassement_aanzetten'),
     klassementAanzettenVindbaar: bouw('bevestiging.klassement_aanzetten_vindbaar'),
     klassementUitzetten: bouw('bevestiging.klassement_uitzetten'),
+    // QS8-935 (0367). Raakt álle leden; na de start staan datums en tekst vast, en de uitleg zegt dat.
+    uitdagingStarten: bouw('bevestiging.uitdaging_starten'),
+    uitdagingStoppen: bouw('bevestiging.uitdaging_stoppen'),
   };
 }
 
@@ -214,6 +217,8 @@ export type BevestigingsNaam =
   | 'klassementAanzetten'
   | 'klassementAanzettenVindbaar'
   | 'klassementUitzetten'
+  | 'uitdagingStarten'
+  | 'uitdagingStoppen'
   | 'taakVerwijderen'
   | 'mijlpaalVerwijderen'
   | 'berichtWeghalen';
