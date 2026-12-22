@@ -260,3 +260,13 @@ export {
   type ProfielVoorvulling,
   type Voorvulbron,
 } from './interview-schemas';
+
+export {
+  SJABLONEN,
+  sjabloonRijen,
+  sjabloonTeksten,
+  zoekSjablonen,
+  type Sjabloon,
+  type SjabloonId,
+  type SjabloonRijen,
+} from './sjablonen';

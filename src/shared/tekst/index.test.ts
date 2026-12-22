@@ -350,3 +350,23 @@ describe('MIDDENIN_BEREIKEN is afgeleid en niet met de hand bedacht', () => {
     expect(isOnzichtbaarMiddenin(0x2800), 'de braille blank — die heeft breedte').toBe(false);
   });
 });
+
+describe('zoekvorm — QS8-934', () => {
+  it('maakt hoofdletters en accenten gelijk', async () => {
+    const { zoekvorm } = await import('./index');
+    expect(zoekvorm('FIÉTS')).toBe('fiets');
+    expect(zoekvorm('fiéts')).toBe(zoekvorm('FIETS'));
+  });
+
+  it('laat onzichtbare tekens vallen en werpt nooit op een emoji of een gezin', async () => {
+    const { zoekvorm } = await import('./index');
+    expect(zoekvorm('hard\u200Blopen')).toBe('hardlopen');
+    expect(() => zoekvorm('😀 👨‍👩‍👧‍👦')).not.toThrow();
+  });
+
+  it('knipt niets af', async () => {
+    const { zoekvorm, telTekens } = await import('./index');
+    const lang = 'é'.repeat(500);
+    expect(telTekens(zoekvorm(lang))).toBe(500);
+  });
+});

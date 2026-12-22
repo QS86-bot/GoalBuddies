@@ -836,3 +836,23 @@ export function initiaalVan(naam: string): string {
   const eerste = eersteTeken(schoneNaam(naam));
   return eerste === '' ? '?' : eerste.toUpperCase();
 }
+
+/**
+ * De vorm waarin een zoekterm en een doeltekst met elkaar vergeleken worden — QS8-934.
+ *
+ * Hoofdletters en accenten tellen niet ("FIETS" en "fiéts" vinden "fiets"), onzichtbare tekens vallen weg en een
+ * kale `.slice` of `.length` komt er niet aan te pas: er wordt niets afgekapt, alleen genormaliseerd.
+ *
+ * ⚠️ Werpt nooit. Lukt `normalize` ergens niet, dan blijft de kleine-lettervorm over.
+ */
+export function zoekvorm(tekst: string): string {
+  const schoon = zonderNulPixels(zonderOnzichtbaarTussenLetters(zonderOnzichtbaarMiddenin(zonderBidi(tekst))));
+  let uit = schoon;
+  try {
+    uit = schoon.normalize('NFKD').replace(/\p{M}/gu, '');
+  } catch {
+    // Een omgeving zonder Unicode-eigenschappen: de kleine-lettervorm is dan het beste dat kan.
+    uit = schoon;
+  }
+  return uit.toLowerCase().trim();
+}

@@ -151,6 +151,14 @@ export default function Doelen() {
         onPress={() => router.push('/doel/plan')}
       />
 
+      <Pictogramknop
+        glyph="magnify"
+        block
+        tekst={t('doelen.sjablonen')}
+        accessibilityLabel={t('doelen.sjablonen')}
+        onPress={() => router.push('/doel/sjablonen')}
+      />
+
       {/*
         ⚠️ **Het formulier blijft, als bewuste tweede keuze.** De kop van
            `plan.tsx` schrijft het zelf voor: *"`/doel/nieuw` blijft bestaan als
