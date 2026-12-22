@@ -35,6 +35,12 @@
 --    de update van de groep, dus met de groep al vergrendeld, en raakt daarna
 --    het teamdoel. Dat is dezelfde volgorde als een vertrek (0361) en als
 --    `keur_teamdoel_goed()` (0361, 0362).
+--    ⚠️ **Eén uitzondering: de accountverwijdering van de aanvrager**
+--    (securityreview 22-12-2026, M1). Die houdt het teamdoel vast en vraagt
+--    daarna de groep, via de herhaalde foreign-keycontrole. 📏 Gemeten met twee
+--    sessies: valt dat precies samen met archiveren, dan breekt Postgres er één
+--    af met `40P01`. Er blijft niets half staan en opnieuw proberen werkt. De
+--    reparatie hoort in `verwijder_mijn_account()`; zie `docs/ENGINEER-REVIEW.md`.
 --
 -- ⚠️ **De race hoort bij QS8-886 (#913).** Een aanvraag die binnenkomt terwijl
 --    het archiveren nog niet gecommit is, ziet deze trigger niet: die vond de
