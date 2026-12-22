@@ -3,6 +3,8 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { zonderCommentaar } from '../../scripts/zonder-commentaar.mjs';
+
 /**
  * RLS-tests hangen een doel via `koppelDoel()` aan een groep — QS8-967.
  *
@@ -25,9 +27,7 @@ const UITZONDERINGEN: Record<string, number> = {
 };
 
 export function directeKoppelingen(bron: string): number {
-  // Alleen regels die met commentaar beginnen: knippen midden in een regel eet de `//` van een URL.
-  const code = bron.replace(/^\s*(\/\/|\/\*|\*).*$/gm, '');
-  return code.match(/from\(\s*['"`]goal_group_links['"`]\s*\)\s*\.\s*(insert|upsert)\s*\(/g)?.length ?? 0;
+  return zonderCommentaar(bron).match(/from\(\s*['"`]goal_group_links['"`]\s*\)\s*\.\s*(insert|upsert)\s*\(/g)?.length ?? 0;
 }
 
 describe('koppelen in de RLS-tests', () => {
@@ -37,7 +37,7 @@ describe('koppelen in de RLS-tests', () => {
     expect(directeKoppelingen("db.from('goal_group_links').select('goal_id')")).toBe(0);
     expect(directeKoppelingen("db.from('goal_group_links').delete()")).toBe(0);
     expect(directeKoppelingen('insert into goal_group_links values (1)')).toBe(0);
-    expect(directeKoppelingen(" *    `.from('goal_group_links').insert(x)`")).toBe(0);
+    expect(directeKoppelingen("/**\n *    `.from('goal_group_links').insert(x)`\n */")).toBe(0);
     expect(directeKoppelingen("const u = 'https://x'; db.from('goal_group_links').insert(x)")).toBe(1);
   });
 
