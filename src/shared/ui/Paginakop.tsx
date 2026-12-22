@@ -38,10 +38,12 @@ interface Props {
   /** De eigen reeks, in weken. `undefined` of `null`: niets tonen. */
   readonly reeks?: number | null | undefined;
   readonly meldingen?: Paginameldingen | undefined;
+  /** Losse symboolknoppen van de pagina, naast de titel (QS8-1000, keuze 10). */
+  readonly acties?: React.ReactNode;
 }
 
-export function Paginakop({ titel, eyebrow, voortgang, reeks, meldingen }: Props) {
-  const heeftRechts = (reeks !== undefined && reeks !== null) || meldingen !== undefined;
+export function Paginakop({ titel, eyebrow, voortgang, reeks, meldingen, acties }: Props) {
+  const heeftRechts = (reeks !== undefined && reeks !== null) || meldingen !== undefined || acties !== undefined;
 
   return (
     <View style={styles.kop}>
@@ -54,6 +56,7 @@ export function Paginakop({ titel, eyebrow, voortgang, reeks, meldingen }: Props
           <View style={styles.rechts}>
             {reeks === undefined || reeks === null ? null : <Caption>{streakLabel(reeks)}</Caption>}
             {meldingen === undefined ? null : <MeldingenKnop {...meldingen} />}
+            {acties}
           </View>
         ) : null}
       </View>

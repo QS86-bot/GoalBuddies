@@ -64,7 +64,7 @@ export function AdempauzeBericht(props: Props) {
           {fout}
         </Caption>
         <View style={styles.knoppen}>
-          <Button variant="primair" busy={bezig} onPress={onOpnieuw}>
+          <Button symbool="send" variant="primair" busy={bezig} onPress={onOpnieuw}>
             {t('adempauze.bericht_opnieuw')}
           </Button>
           <Button variant="stil" disabled={bezig} onPress={onSluit}>

@@ -677,6 +677,8 @@ export const nl = {
   // Navigatie — QS8-211. Deze staan bewust apart van elk scherm: de terugknop en
   // de uitgang uit de instelroute horen bij `Screen` en niet bij het scherm dat
   // ze toevallig als eerste nodig had.
+  'knop.verwijderen': 'Verwijderen',
+  'knop.weghalen': 'Weghalen',
   'nav.terug': 'Terug',
   'nav.naar_overzicht': 'Klaar, naar mijn overzicht',
   'onboarding.profiel_titel': 'Even over jou',
@@ -2889,7 +2891,6 @@ export const nl = {
     'Er staat nog geen plan klaar. Laat de coach weekstappen bedenken onder een mijlpaal, dan komt de rest hier te staan.',
   'weekplan.eerstvolgende': 'Schuift als eerste in',
   'weekplan.over_weken': 'Over {weken} weken',
-  'weekplan.start_nu': 'Start deze nu',
   'weekplan.start_nu_label': 'Start "{titel}" deze week',
   'weekplan.bijstellen_label': 'Stel "{titel}" bij',
   'weekplan.bewerken_kop': 'Deze stap bijstellen',
@@ -3852,6 +3853,7 @@ export const nl = {
     'Naam van het team',
   'organisatie.team_naam_hint':
     'Minstens twee tekens, maximaal 60.',
+  'organisatie.team_annuleren': 'Annuleren',
   'organisatie.team_opslaan':
     'Aanmaken',
   'organisatie.team_aanmaken_mislukt':

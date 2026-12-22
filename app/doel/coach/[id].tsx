@@ -247,7 +247,7 @@ export default function Doelcoach() {
       </AsyncView>
 
       {/* De instelroute heeft halverwege een uitgang nodig — QS8-211. */}
-      <Button variant="stil" block onPress={() => router.replace('/')}>
+      <Button symbool="arrow-right" variant="stil" block onPress={() => router.replace('/')}>
         {t('nav.naar_overzicht')}
       </Button>
     </Screen>
@@ -649,7 +649,7 @@ function Genereren({
             QS8-40. Telt mee in het quotum — dat kan niet anders, want het gaat
             langs dezelfde poort.
           */}
-          <Button
+          <Button symbool="refresh"
             variant="stil"
             disabled={overnemen}
             onPress={() => {

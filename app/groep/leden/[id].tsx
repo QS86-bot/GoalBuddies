@@ -31,6 +31,7 @@ import {
   Screen,
   Subheading,
   useAsync,
+  Kopregel,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -237,22 +238,21 @@ function LidKaart({
   const router = useRouter();
   return (
     <Card>
-      <View style={styles.kop}>
-        <Avatar name={lid.display_name} url={lid.avatar_url} size={32} />
-        <Subheading>{lid.display_name}</Subheading>
-      </View>
+      {/* QS8-750: het profiel; de database beslist wat erop staat. */}
+      <Kopregel
+        acties={
+          <Button symbool="account-outline" accessibilityLabel={`${t('profiel_ander.ingang_knop')}: ${lid.display_name}`} onPress={() => router.push(`/mensen/${lid.user_id}`)}>
+            {ikZelf ? t('profiel_ander.ingang_zelf') : t('profiel_ander.ingang_knop')}
+          </Button>
+        }
+      >
+        <View style={styles.kop}>
+          <Avatar name={lid.display_name} url={lid.avatar_url} size={32} />
+          <Subheading>{lid.display_name}</Subheading>
+        </View>
+      </Kopregel>
 
       {lid.role === 'admin' ? <Caption>{t('leden.beheerder')}</Caption> : null}
-
-      {/* QS8-750: het profiel; de database beslist wat erop staat. */}
-      <Button
-        variant="stil"
-        block
-        accessibilityLabel={`${t('profiel_ander.ingang_knop')}: ${lid.display_name}`}
-        onPress={() => router.push(`/mensen/${lid.user_id}`)}
-      >
-        {ikZelf ? t('profiel_ander.ingang_zelf') : t('profiel_ander.ingang_knop')}
-      </Button>
 
       {/*
         ⚠️ **Op je eigen rij staat geen knop om te melden of te blokkeren**, en dat is geen weggelaten

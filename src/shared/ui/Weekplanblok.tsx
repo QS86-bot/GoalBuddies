@@ -192,7 +192,6 @@ function Stapknoppen({
         <Pictogramknop
           glyph="play"
           disabled={bezig}
-          tekst={t('weekplan.start_nu')}
           accessibilityLabel={t('weekplan.start_nu_label', { titel: stap.title })}
           onPress={() => onStartNu(stap.id)}
         />
