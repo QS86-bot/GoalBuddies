@@ -8,3 +8,4 @@ export { WeekstrookBlok } from './Weekstrook';
 export { TellersBlok } from './Tellers';
 export { vandaagKop } from './kop-vorm';
 export { Vragenlijstkaart } from './Vragenlijstkaart';
+export { NachtuilKaart } from './NachtuilKaart';

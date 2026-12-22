@@ -117,6 +117,16 @@ const SLEUTELS_VOOR_DE_SPLITSING: readonly string[] = [
   'vandaag.vragenlijst_kaart_tekst',
   'vandaag.vragenlijst_kaart_knop',
   'vandaag.vragenlijst_kaart_niet_nu',
+  // QS8-930: de nachtuilvraag.
+  'nachtuil.vraag_gisteren',
+  'nachtuil.vraag_vorige_week',
+  'nachtuil.toelichting',
+  'nachtuil.ja_afvinken',
+  'nachtuil.ja_afvinken_label',
+  'nachtuil.afgevinkt',
+  'nachtuil.afronden',
+  'nachtuil.nee',
+  'nachtuil.klaar',
   // QS8-915, bewust erbij: de eenmalige iPhone-uitleg "zet op je beginscherm".
   'installeren.ios_titel',
   'installeren.ios_sluit',
