@@ -28,7 +28,11 @@ export function MetProfiel({ children }: { readonly children: ReactNode }) {
       data={undefined}
       isEmpty={() => true}
       onRetry={herlaad}
-      empty={{ title: t('onboarding.profiel_leeg_titel'), body: t('onboarding.profiel_leeg_tekst') }}
+      empty={{
+        title: t('onboarding.profiel_leeg_titel'),
+        body: t('onboarding.profiel_leeg_tekst'),
+        action: { label: t('laden.opnieuw'), onPress: herlaad },
+      }}
     >
       {() => null}
     </AsyncView>

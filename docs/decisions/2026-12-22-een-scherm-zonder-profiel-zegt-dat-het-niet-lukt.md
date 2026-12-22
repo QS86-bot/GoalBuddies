@@ -20,12 +20,21 @@ Twee oorzaken, los van elkaar:
 - **`MetProfiel`** (`src/schermen/profiel/`) geeft laden, fout en leeg zolang er geen profiel is. Staat er een profiel, dan
   blijft de inhoud staan, ook als een herlaadronde mislukt: een half ingevuld formulier mag daar niet van verdwijnen.
 - **De herlaadknop zet het profiel weer op laden** als er nog geen is. Anders blijft de fout staan en lijkt de knop dood.
-- **`fetchMetTimeout()` maakt van een `TimeoutError` een `AbortError`.** Een verbroken verbinding wordt nog wel herhaald.
+- **`fetchMetTimeout()` maakt van een verlopen timeout een `AbortError`.** Een verbroken verbinding wordt nog wel herhaald.
+  De toets leest het signaal en niet de naam van de fout: op iOS en Android vervangt Expo `fetch` en komt er een gewone fout
+  terug. De eerste versie keek naar de naam en had daar dus niets gedaan (gevonden in review; uit de broncode van Expo en een
+  nabootsing, niet op een toestel gemeten).
 
 ⚠️ Het laatste punt verandert gedrag buiten het profiel: elke hangende leesactie geeft nu na 15 s een fout in plaats van na
 67 s. Dat is wat de code al beloofde. De prijs: wie na 15 s alsnog door een stille herhaling geholpen werd, drukt nu zelf op
 de herlaadknop. Overwogen en afgevallen: `.retry(false)` alleen op het profiel. Dat laat elk ander scherm op 67 s staan en
 neemt het profiel ook de herhaling bij een kort verbroken verbinding af.
+
+Schrijfacties gaan hierdoor niet dubbel: postgrest-js herhaalt alleen GET, HEAD en OPTIONS, storage en functions herhalen
+niets. Wie na een timeout zelf opnieuw drukt, kan wel dubbel schrijven; dat was al zo.
+
+⚠️ Is het token verlopen en hangt ook de vernieuwing, dan duurt het nog steeds langer: auth-js herhaalt die zelf, buiten
+`fetchMetTimeout()`. Berekend, niet gemeten: ongeveer 45 s.
 
 ## De schermen
 
@@ -50,5 +59,7 @@ postgrest-js.
 Met de hand gebroken, 22-12-2026:
 
 - `MetProfiel` laat altijd door (de oude toestand) → 8 van 9 browsertoetsen rood; alleen de tegenproef Groep groen.
-- de vertaling van `TimeoutError` weg → de naadtoets rood, en in de browser alleen "zonder antwoord".
+- de vertaling naar `AbortError` weg → de naadtoets rood, en in de browser alleen "zonder antwoord".
+- de toets op `fout.name === 'TimeoutError'` terug → alleen het Expo-geval in de naadtoets rood.
+- de eigen `fetch` uit `supabase()` gehaald, of vijftien seconden zestig gemaakt → de naadtoets rood.
 - een herlaadknop die niets doet → de zeven herstellende toetsen rood.
