@@ -862,6 +862,15 @@ export const en: Record<Sleutel, string> = {
   'profiel.beginscherm_safari': 'On iPhone and iPad, notifications only work from Safari. Open goalbuddies.q-projects.tech in Safari and add it to your home screen there.',
   'vandaag.titel': 'Today',
   // QS8-805: the card on Today for whoever skipped the questionnaire.
+  'nachtuil.vraag_gisteren': 'Did you do anything yesterday?',
+  'nachtuil.vraag_vorige_week': 'Did you do anything last week?',
+  'nachtuil.toelichting': 'Until 08:00, yesterday still counts. Yesterday was {datum}.',
+  'nachtuil.ja_afvinken': 'Yes, check off yesterday',
+  'nachtuil.ja_afvinken_label': 'Check off yesterday for {doel}',
+  'nachtuil.afgevinkt': 'Yesterday is checked off.',
+  'nachtuil.afronden': 'You can still finish these weekly goals from last week, on their card below:',
+  'nachtuil.nee': 'No, nothing',
+  'nachtuil.klaar': 'Done',
   'vandaag.vragenlijst_kaart_titel': 'So the app knows you',
   'vandaag.vragenlijst_kaart_tekst':
     'A few short questions: what you want to focus on, how much time you have and when it suits you. Skipping is fine; everything keeps working.',

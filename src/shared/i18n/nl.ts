@@ -1233,6 +1233,15 @@ export const nl = {
   'profiel.beginscherm_safari': 'Op iPhone en iPad werken meldingen alleen vanuit Safari. Open goalbuddies.q-projects.tech in Safari en zet hem daar op je beginscherm.',
   'vandaag.titel': 'Vandaag',
   // QS8-805: de kaart op Vandaag voor wie de vragenlijst oversloeg.
+  'nachtuil.vraag_gisteren': 'Heb je gisteren nog iets gedaan?',
+  'nachtuil.vraag_vorige_week': 'Heb je vorige week nog iets gedaan?',
+  'nachtuil.toelichting': 'Tot 08:00 telt gisteren nog mee. Gisteren was {datum}.',
+  'nachtuil.ja_afvinken': 'Ja, gisteren afvinken',
+  'nachtuil.ja_afvinken_label': 'Gisteren afvinken voor {doel}',
+  'nachtuil.afgevinkt': 'Gisteren staat afgevinkt.',
+  'nachtuil.afronden': 'Deze weekdoelen van vorige week kun je nog afronden, op hun kaart hieronder:',
+  'nachtuil.nee': 'Nee, niets gedaan',
+  'nachtuil.klaar': 'Klaar',
   'vandaag.vragenlijst_kaart_titel': 'Zodat de app je kent',
   'vandaag.vragenlijst_kaart_tekst':
     'Een paar korte vragen: waar je je op wilt richten, hoeveel tijd je hebt en wanneer het je uitkomt. Overslaan mag; alles blijft werken.',
