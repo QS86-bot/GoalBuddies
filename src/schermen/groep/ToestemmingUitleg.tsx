@@ -25,6 +25,7 @@ export function ToestemmingUitleg() {
         <Body key={punt}>{`• ${punt}`}</Body>
       ))}
       <Caption>{t('toestemming.niet')}</Caption>
+      <Caption>{t('toestemming.afleiden')}</Caption>
     </View>
   );
 }
