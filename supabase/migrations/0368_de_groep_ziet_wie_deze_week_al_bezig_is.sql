@@ -30,7 +30,8 @@
 --
 -- ⚠️ **"Nog niet" vraagt een hele week met dezelfde klok en hetzelfde doel** (security-review M1 en M2). Verzet een
 --    beheerder de huddledag, dan schuift de lopende week tot zes dagen terug over een week die al dicht was; tot de
---    volgende groepsweek zegt niemand dan "nog niet". Hetzelfde geldt voor een doel dat deze week pas gekoppeld is, en
+--    volgende groepsweek zegt niemand dan "nog niet", en telt alleen wat ná het verzetten gebeurt. Zonder dat tweede is
+--    aan een ontbrekende rij alsnog af te lezen wie de vorige week niets deed. Hetzelfde geldt voor een doel dat deze week pas gekoppeld is, en
 --    voor een doel met een adempauze: tot QS8-929 "pauze" toont, mag een pauze geen lege week lijken.
 --
 -- ⚠️ De toetsen op organisatie, automatisch en vindbaar staan óók in `groep_deelleden()`. Dit is het tweede slot: een
@@ -47,11 +48,11 @@ set search_path = public, pg_temp
 as $$
   with week as (
     select g.id, (p_period_start::timestamp at time zone g.tz) as grens,
-      exists (
-        select 1 from group_events e
+      (
+        select max(e.created_at) from group_events e
         where e.group_id = g.id and e.event_type = 'huddle_day_changed'
           and e.created_at > (p_period_start::timestamp at time zone g.tz)
-      ) as verzet
+      ) as verzet_op
     from groups g
     where g.id = p_group_id
       and public.lid_van_levende_groep(p_group_id)
@@ -63,7 +64,7 @@ as $$
       and p_period_start between public.groepsdatum(g.id) - 6 and public.groepsdatum(g.id)
   ),
   leden as (
-    select d.user_id, d.sinds, w.grens, w.verzet
+    select d.user_id, d.sinds, w.grens, w.verzet_op
     from week w
     cross join lateral public.groep_deelleden(w.id) d
     join group_members m on m.group_id = w.id and m.user_id = d.user_id and m.status <> 'inactive'
@@ -87,7 +88,7 @@ as $$
   stand as (
     select
       l.user_id,
-      l.sinds <= l.grens and not l.verzet as hele_week,
+      l.sinds <= l.grens and l.verzet_op is null as hele_week,
       exists (select 1 from doelen d where d.user_id = l.user_id and d.hele_week_open) as heeft_doel,
       exists (
         select 1
@@ -102,7 +103,7 @@ as $$
           select dc.created_at from day_checkins dc where dc.weekly_goal_id = w.id
         ) gedaan
         where d.user_id = l.user_id
-          and gedaan.moment >= greatest(l.grens, l.sinds)
+          and gedaan.moment >= greatest(l.grens, l.sinds, l.verzet_op)
       ) as bezig
     from leden l
   )

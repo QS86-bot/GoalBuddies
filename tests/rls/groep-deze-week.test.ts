@@ -339,13 +339,16 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'groep-d
     it('leest een afgesloten week niet terug nadat de huddledag verzet is', async () => {
       start = stel('Europe/Amsterdam', 0);
       const terug = addDays(start, -6);
+      dienIn("now() - interval '4 days'"); // hoort bij de week die al dicht is
       const dag = Number(psql(`select extract(dow from '${terug}'::date)::int`));
       const uit = await rpc(anna, 'zet_huddledag', {
         p_group_id: groep, p_dag: dag, p_oude_start: start, p_nieuwe_start: terug, p_bevestigd: true,
       });
       expect(uit.data).toMatchObject({ ok: true });
-      // De week is nu geldig, maar "nog niet" zou over de vorige gaan.
-      expect(await vanBram(anna, terug)).toEqual([]);
+      // De week is nu geldig, maar elk antwoord zou over de vorige gaan. Ook "wel": dan zegt een ontbrekende rij "niet".
+      expect(await vanBram(anna, terug), 'met een indiening van vier dagen terug').toEqual([]);
+      psql(`delete from completions where user_id = '${bram.id}'`);
+      expect(await vanBram(anna, terug), 'zonder').toEqual([]);
       dienIn('now()');
       expect(await vanBram(anna, terug)).toEqual([{ user_id: bram.id, bezig: true }]);
       psql(`delete from group_events where group_id = '${groep}'`);

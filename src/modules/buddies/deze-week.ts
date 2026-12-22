@@ -31,9 +31,9 @@ export async function fetchDezeWeek(groupId: string, periode: Groepsperiode): Pr
   const rijen = z.array(rijSchema).safeParse(data ?? []);
   if (error || !rijen.success) {
     // Staat de app live vóór 0368, dan bestaat de RPC nog niet (PGRST202). Dan is er niets te tonen en ook geen storing.
-    if (error?.code === 'PGRST202') return new Map();
+    // Wel gemeld: na de uitrol betekent deze code dat de functie weg is of anders heet.
     reportError(error ?? new Error('groep_deze_week gaf een onverwachte vorm'), 'groups.this_week', { group_id: groupId });
-    return null;
+    return error?.code === 'PGRST202' ? new Map() : null;
   }
   return new Map(rijen.data.map((r) => [r.user_id, r.bezig ? 'bezig' : 'nog_niet']));
 }

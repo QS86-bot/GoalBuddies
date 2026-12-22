@@ -486,7 +486,7 @@ export const en: Record<Sleutel, string> = {
   'groepdetail.ketting_mislukt': 'The Chain could not be loaded.',
   'groepdetail.opnieuw': 'Try again',
   'groepdetail.bolletje_uitleg': 'The dot means: already wrapped up this week. No dot means not yet, nothing more.',
-  'groepdetail.deze_week_uitleg': 'For members who share this with the group, you also see whether they have ticked off or submitted something this week. It does not say which day or how often. The group week starts on {dag}. If there is nothing next to a name, that says nothing about their week.',
+  'groepdetail.deze_week_uitleg': 'For members who share this with the group, you also see whether they have ticked off or submitted something this week for a goal in this group. It does not say which day or how often. The group week starts on {dag}. If there is nothing next to a name, that says nothing about their week.',
   'groepdetail.deze_week_mislukt': 'Who has done something this week could not be loaded.',
   'groepdetail.gesprek': 'The conversation',
   'groepdetail.gesprek_uitleg': 'The weekly wrap-up is the fixed moment on the huddle day: three questions, and everyone’s answers on one card. The chat is for the rest of the week.',

@@ -34,7 +34,8 @@ bij, zonder kleur, teller of sortering.
 8. **"Nog niet" vraagt een hele week met dezelfde klok en hetzelfde doel** (security-review, 22-12-2026). Drie gevallen
    geven geen rij in plaats van "nog niet": de huddledag is deze week verzet, het doel is deze week pas gekoppeld, of er
    loopt een adempauze op het doel. Het eerste was een echt lek: met de huddledag een dag verzet las een beheerder zes
-   dagen van de afgesloten week terug. Een bestede weekpas hoort er niet bij: die gaat over een week die al dicht is.
+   dagen van de afgesloten week terug. Daarom telt na het verzetten ook "iets gedaan" pas vanaf dat moment: anders
+   zegt een ontbrekende rij alsnog wie de vorige week niets deed. Een bestede weekpas hoort er niet bij: die gaat over een week die al dicht is.
 
 ## Teksten
 
