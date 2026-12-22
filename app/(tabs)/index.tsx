@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
 
+import { useSession } from '@/modules/auth';
 import { useTeBeoordelen } from '@/modules/completions';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { toonDatum } from '@/shared/time';
@@ -41,7 +42,8 @@ import { useVolgTaal } from '@/shared/i18n/react';
 export default function Vandaag() {
   useVolgTaal();
   const router = useRouter();
-  const teBeoordelen = useTeBeoordelen();
+  const { userId } = useSession();
+  const teBeoordelen = useTeBeoordelen(userId);
   const v = useVandaag();
 
   const eyebrow = v.afTeSluiten

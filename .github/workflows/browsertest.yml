@@ -107,3 +107,4 @@ jobs:
         env:
           ONBEKENDE_ROUTE_EXPORT: dist
           OFFLINE_EXPORT: dist
+          TABBLADEN_EXPORT: dist
