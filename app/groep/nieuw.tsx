@@ -5,11 +5,13 @@ import {
   huddledagen,
   koppelDoelAanGroep,
   maakGroep,
+  zetGroepstoestemming,
   ZICHTBAARHEDEN,
   zichtbaarheidLabels,
   zichtbaarheidUitleg,
   type Zichtbaarheid,
 } from '@/modules/buddies';
+import { ToestemmingUitleg } from '@/schermen/groep';
 import { t } from '@/shared/i18n';
 import type { Weekday } from '@/shared/time';
 import {
@@ -20,6 +22,7 @@ import {
   Choice,
   Field,
   Screen,
+  Sectie,
   Subheading,
   useTerug,
 } from '@/shared/ui';
@@ -68,6 +71,10 @@ export default function NieuweGroep() {
       setBezig(false);
       return;
     }
+
+    // ⚠️ QS8-925 (q1): een nieuwe groep heeft de ruimere standaard, en de uitleg staat boven de knop. Mislukt het
+    //    vastleggen, dan is er geen ja en vraagt de groepskaart het later alsnog. Zwijgen is geen ja.
+    await zetGroepstoestemming(uitkomst.waarde.id, 'ja', 'standaard');
 
     // ⚠️ **Koppelen mag mislukken zonder dat de groep verdwijnt.** De groep
     //    bestaat op dit punt; hem als niet-aangemaakt behandelen omdat een
@@ -150,6 +157,13 @@ export default function NieuweGroep() {
             {zichtbaarheid === 'open' ? t('koppel.uitleg_open') : t('koppel.uitleg_beschermd')}
           </Caption>
         ) : null}
+      </Card>
+
+      <Card>
+        <Sectie kop={t('toestemming.titel_standaard')}>
+          <ToestemmingUitleg />
+          <Caption>{t('toestemming.standaard_uitleg')}</Caption>
+        </Sectie>
       </Card>
 
       <Card nested>

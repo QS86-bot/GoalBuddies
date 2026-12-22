@@ -1064,6 +1064,8 @@ export interface Uitnodiging {
    * kop van 0341 en `join_group_with_code()` (0317). Ontbreekt hij, dan `false`.
    */
   readonly teamgroep: boolean;
+  /** Migratie 0367: legt de app bij aansluiten via de knop onder de uitleg een ja vast? `false` bij twijfel. */
+  readonly ruim_standaard: boolean;
   readonly member_count: number;
   /** Ziet deze bezoeker het volledige beeld? Alleen waar als hij ingelogd is. */
   readonly detailed: boolean;
@@ -1130,6 +1132,7 @@ export async function fetchUitnodiging(code: string): Promise<Uitnodiging | null
     zichtbaarheid?: unknown;
     klassement_aan?: unknown;
     teamgroep?: unknown;
+    ruim_standaard?: unknown;
   };
 
   // ⚠️ **Onbekend is beschermd**, en dat is geen defensieve reflex maar de kant
@@ -1141,6 +1144,7 @@ export async function fetchUitnodiging(code: string): Promise<Uitnodiging | null
     zichtbaarheid: leesZichtbaarheid(gelezen.zichtbaarheid),
     klassement_aan: leesKlassementAan(gelezen.klassement_aan),
     teamgroep: gelezen.teamgroep === true,
+    ruim_standaard: gelezen.ruim_standaard === true,
   };
 }
 

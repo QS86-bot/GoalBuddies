@@ -144,6 +144,14 @@ export {
 } from './wachtrij';
 
 export {
+  fetchGroepstoestemmingen,
+  zetGroepstoestemming,
+  TOESTEMMING_TEKSTVERSIE,
+  type Toestemmingsantwoord,
+  type Groepstoestemming,
+  type Herkomst,
+} from './toestemming';
+export {
   blokkeer,
   deblokkeer,
   fetchBlokkades,
