@@ -55,9 +55,9 @@ create table if not exists public.group_challenges (
   constraint group_challenges_regels_geen_onzichtbaar
     check (regels is null or regels = public.zonder_onzichtbaar_middenin(regels)),
   -- `zonder_bidi()` laat de richtingsmarkeringen (U+061C, U+200E, U+200F) met opzet door: midden in Arabische of
-  -- Hebreeuwse tekst horen ze. Vooraan draaien ze de hele regel om, dus daar weigeren we ze.
+  -- Hebreeuwse tekst horen ze. Vooraan, ook achter witruimte, draaien ze de hele regel om, dus daar weigeren we ze.
   constraint group_challenges_regels_geen_richting_vooraan
-    check (regels is null or regels !~ ('^[' || U&'\061C\200E\200F' || ']')),
+    check (regels is null or regels !~ (U&'^[[:space:]\00A0\1680\2000-\200A\202F\205F\2800\3000\3164]*[\061C\200E\200F]')),
   -- Een tekst die als niets rendert, en een tekst die met regeleinden de groepspagina wegduwt.
   constraint group_challenges_regels_leesbaar
     check (regels is null or (public.schone_naam(regels) <> ''
@@ -177,7 +177,7 @@ begin
        char_length(v_regels) > 280
        or v_regels <> zonder_bidi(v_regels)
        or v_regels <> zonder_onzichtbaar_middenin(v_regels)
-       or v_regels ~ ('^[' || U&'\061C\200E\200F' || ']')
+       or v_regels ~ (U&'^[[:space:]\00A0\1680\2000-\200A\202F\205F\2800\3000\3164]*[\061C\200E\200F]')
        or schone_naam(v_regels) = ''
        or char_length(v_regels) - char_length(translate(v_regels, U&'\000A\000B\000C\000D\0085\2028\2029', '')) > 10
      ) then
@@ -357,6 +357,10 @@ begin
      and c.result_at is null
      and c.ends_on + 14 < v_vandaag;
 
+  -- Een tweede net naast `ruim_uitdagingen_op()`: valt die taak uit, dan wist de eerste lezer de afspraak.
+  update group_challenges c set regels = null
+   where c.group_id = p_group_id and c.regels is not null and c.ends_on < v_vandaag;
+
   select jsonb_build_object('starts_on', c.starts_on, 'ends_on', c.ends_on, 'regels', c.regels)
     into v_actief
   from group_challenges c
@@ -393,8 +397,8 @@ comment on function public.groepsuitdaging(uuid) is
 -- ---------------------------------------------------------------------------
 --
 -- ⚠️ **De afspraak is vrije tekst van een mens en kan over een ander gaan.** Na de laatste dag toont niets hem meer, dus
---    dan gaat hij weg; na de zes weken waarin de uitslag te zien is, gaat de hele rij weg. Niet in de lezer: een groep
---    die niemand opent, of een archief, zou zijn tekst dan houden.
+--    dan gaat hij weg; na de zes weken waarin de uitslag te zien is, gaat de hele rij weg. Niet alleen in de lezer: een
+--    groep die niemand opent, of een archief, zou zijn tekst dan houden.
 
 create or replace function public.ruim_uitdagingen_op()
 returns void

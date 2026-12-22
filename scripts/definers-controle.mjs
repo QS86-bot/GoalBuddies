@@ -604,9 +604,10 @@ const LEESREGISTER = new Map([
   [
     'groepsuitdaging',
     'Poort: `lid_van_levende_groep(p_group_id)`, en een teamgroep en een automatische groep geven hetzelfde lege ' +
-      'antwoord als een niet-lid (0367, QS8-935). Geen gemiste week af te leiden: hij geeft datums, de tekst van de ' +
+      'antwoord als een niet-lid (0367, QS8-935). Geeft geen persoon terug: datums, de tekst van de ' +
       'beheerder en ná veertien dagen één groepstotaal van goedgekeurde weekdoelen, zonder naam, zonder noemer en ' +
-      'zonder tussenstand; nul komt terug zonder getal. Bewaakt door `tests/rls/groepsuitdaging.test.ts`.',
+      'zonder tussenstand; nul komt terug zonder getal, en wie dat ' +
+      'weet leest het als nul voor iedereen (restrisico in rij 69 van 002). Bewaakt door `tests/rls/groepsuitdaging.test.ts`.',
   ],
   [
     'start_groepsuitdaging',

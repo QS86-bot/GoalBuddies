@@ -42,7 +42,9 @@ domeinregel 5 (nooit geld) blijft gehouden doordat de app nergens iets int, bijh
    wist een beheerder de uitslag van zijn groep. Stoppen verwijdert de rij, met de afspraak.
    **De afspraak blijft niet langer staan dan hij getoond wordt.** Hij is vrije tekst en kan over een persoon gaan. De
    dagelijkse taak `dagjob-uitdagingen` (`pg_cron`, 03:20 UTC) wist hem na de laatste dag, en 42 dagen na het einde de
-   hele rij. Een opruiming in de lezer was te weinig: een groep die niemand opent, hield zijn tekst dan.
+   hele rij. De lezer wist hem ook, als tweede net. Alleen dat was te weinig: een groep die niemand opent,
+   hield zijn tekst dan. ⚠️ Een groep die tijdens een uitdaging gearchiveerd wordt, houdt de tekst tot het geplande einde
+   (hoogstens veertien weken) en toont hem niet: heropenen kan, en dan loopt de uitdaging door.
 8. **Nooit in een teamgroep of een automatische groep**, zoals het klassement (A57). Een vindbare groep mag wel.
 
 9. **Het regelbesluit van 21-12-2026 (QS8-923) verandert hier niets.** Dat opent benoemde oppervlakken per lid; deze
@@ -59,7 +61,8 @@ domeinregel 5 (nooit geld) blijft gehouden doordat de app nergens iets int, bijh
   een groep van twee nooit een getal en zegt het ontbreken niets. Een lid kan goedgekeurde weken van gekoppelde doelen
   vandaag al per doel lezen (`weekly_goals_select`), dus dit opent geen nieuw gegeven.
 - ⚠️ De uitslag hangt af van wie er lid en gekoppeld is als hij vastgelegd wordt. Wie daarvóór vertrekt of ontkoppelt,
-  telt niet mee: ontkoppelen trekt de toestemming in. Wie daarna vertrekt of zijn account opzegt, blijft in het getal
+  telt niet mee: ontkoppelen trekt de toestemming in. Opnieuw
+  koppelen haalt de eerdere weken niet terug. Wie daarna vertrekt of zijn account opzegt, blijft in het getal
   zitten tot het na zes weken verdwijnt; het noemt niemand. Leest niemand de groep in die tijd, dan schuift dat moment mee.
 - Een slapende groep mag een uitdaging starten; dat maakt hem niet wakker.
 - Wie zijn account opzegt, laat de afspraak staan die hij als beheerder typte: een tekst van de groep, zonder afzender. De
@@ -70,12 +73,12 @@ domeinregel 5 (nooit geld) blijft gehouden doordat de app nergens iets int, bijh
 `tests/rls/groepsuitdaging.test.ts` (echte JWT's, twee huddledagen, en de naad tussen de klok van het scherm en die van de
 database), `tests/render/uitdaging.test.ts` (van knop tot banner), `src/modules/buddies/uitdaging-vorm.test.ts`,
 `src/modules/buddies/uitdaging-aftelling.test.ts` en `tests/beloftes/uitdaging-redenen.test.ts`. Elke grendel in de vier
-functies is met de hand gebroken: 44 mutaties, elk rood op de bedoelde test. Eén overleefde eerst (de teamtoets in de
+functies is met de hand gebroken: 47 mutaties, elk rood op de bedoelde test. Eén overleefde eerst (de teamtoets in de
 lezer): de maker van een team is er geen lid van, dus ving de ledenpoort hem af. De test zet er nu een echt teamlid in.
 
 ## Wat de security-review vond
 
 Geen gat in de autorisatie. Verwerkt: de bewaarde afspraak (punt 7), instroom na afloop in de uitslag (punt 4), het
 venster van 42 dagen in de database, en een afspraak die als niets rendert of uit regeleinden bestaat. Niet verwerkt en in
-`docs/ENGINEER-REVIEW.md` gezet: de afspraak is niet los te melden, stoppen maakt geen bericht, en `group_events` bewaart
+`docs/ENGINEER-REVIEW.md` gezet: de afspraak is niet los te melden (QS8-948), stoppen maakt geen bericht, en `group_events` bewaart
 wie startte en stopte. De nul staat hierboven als restrisico.

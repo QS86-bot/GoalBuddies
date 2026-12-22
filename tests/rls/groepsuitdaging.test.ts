@@ -189,7 +189,7 @@ describe.runIf(rlsTestsConfigured)('de groepsuitdaging (0367)', () => {
     const g = await groepMetLid('Uitd-invoer');
     expect(await start(anna, g, { p_bevestigd: false })).toEqual({ ok: false, reason: 'not_confirmed' });
     for (const n of [3, 14, null]) expect(await start(anna, g, { p_weken: n })).toEqual({ ok: false, reason: 'invalid_length' });
-    for (const r of ['a'.repeat(281), 'omge\u202Ekeerd', 'on\u200Bzichtbaar', '\u00A0\u2800', '\u200Fkeert om', '\u061Ckeert om', ' \u200Ekeert om', `a${'\n'.repeat(11)}b`]) {
+    for (const r of ['a'.repeat(281), 'omge\u202Ekeerd', 'on\u200Bzichtbaar', '\u00A0\u2800', '\u200Fkeert om', '\u061Ckeert om', ' \u200Ekeert om', '\u00A0\u200Fkeert om', '\u2800\u061Ckeert om', `a${'\n'.repeat(11)}b`]) {
       expect(await start(anna, g, { p_regels: r })).toEqual({ ok: false, reason: 'invalid_rules' });
     }
     expect(await start(anna, g, { p_start: null })).toEqual({ ok: false, reason: 'invalid_start' });
@@ -380,6 +380,20 @@ describe.runIf(rlsTestsConfigured)('de groepsuitdaging (0367)', () => {
       .update({ starts_on: addDays(van, -1), ends_on: addDays(vandaag(), -43) } as never).eq('id' as never, id as never);
     expect(schuif.error).toBeNull();
     expect(await lees(bram, g)).toEqual(LEEG);
+  }, TEST_TIMEOUT);
+
+  it('wist de afspraak ook als de eerste lezer langskomt na de laatste dag, en niet op die dag zelf', async () => {
+    const g = await groepMetLid('Uitd-leeswis');
+    const { id, van } = await zetAfgelopen(g, vandaag());
+    const zet = async (velden: Record<string, unknown>) =>
+      expect((await adminDb().from('group_challenges' as never).update(velden as never).eq('id' as never, id as never)).error).toBeNull();
+    await zet({ regels: 'Over iemand' });
+    expect((await lees(bram, g)).actief?.regels).toBe('Over iemand');
+    await zet({ starts_on: addDays(van, -1), ends_on: addDays(vandaag(), -1) });
+    await lees(cor, g);
+    expect((await rijen(g))[0]?.regels).toBe('Over iemand');
+    await lees(bram, g);
+    expect((await rijen(g))[0]?.regels).toBeNull();
   }, TEST_TIMEOUT);
 
   it('de opruiming wist de afspraak na de laatste dag en de rij na 42 dagen, en laat een lopende met rust', async () => {
