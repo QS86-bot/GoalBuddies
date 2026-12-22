@@ -99,14 +99,6 @@ const ONZICHTBAARHEID = [
  *    dan moet het scherm dat ook echt afdwingen.
  */
 const TOEGESTAAN: Readonly<Record<string, string>> = {
-  'zichtbaarheid.beschermd_uitleg':
-    'QS8-798, variant B (besluit Quinten 23-11-2026). De zin belooft alleen wat de database in een ' +
-    'beschermde groep dichthoudt: gemiste, doorgeschoven, geannuleerde en vrijgestelde weken ' +
-    '(`weekly_goals_select`, rij 3 in 002; getoetst in `tests/rls/epic13.test.ts`) en je persoonlijke ' +
-    'totaal (`points_ledger` eigenaar-only, A42). Wat wél zichtbaar is staat erbij: lopende en ' +
-    'goedgekeurde weken, en met een klassement (A57, `groep_klassement()`) de in die groep verdiende ' +
-    'punten. De zin is bewust niet gesplitst: hij geldt alleen voor de beschermde keuze en de open ' +
-    'tegenhanger is `zichtbaarheid.open_uitleg`.',
   'belofte.bevestig_wie':
     'QS8-761. De zin gaat over de eigen weekbelofte en is onvoorwaardelijk waar, ook in een open ' +
     'groep: `commitments_select` geeft de begunstigde pas leesrecht vanaf `due` en kijkt niet naar ' +
@@ -166,11 +158,6 @@ const TOEGESTAAN: Readonly<Record<string, string>> = {
   'koppel.uitleg_open':
     'De belofte gaat hier over níét koppelen, en die geldt in beide standen. De zin zegt ' +
     'daarna expliciet dat koppelen je weken wél deelt.',
-  'deling.uitleg_beschermd':
-    'Staat op het doelscherm bij één specifieke groep en wordt alleen gekozen als die groep ' +
-    'beschermd is; app/doel/[id].tsx kiest per groep, niet één keer boven de lijst. Een doel ' +
-    'kan in een open én een beschermde groep tegelijk staan. QS8-798: zelfde grendels als ' +
-    '`koppel.uitleg_beschermd` (`weekly_goals_select` 0321, A42, klassement A57).',
   'uitnodiging.uitleg_missen_beschermd':
     'Wordt alleen getoond als de uitnodiging een beschermde groep betreft; ' +
     'app/uitnodiging/[code].tsx kiest op invite_preview().zichtbaarheid. QS8-816: de zin ' +
@@ -355,6 +342,17 @@ describe('wat Beschermd belooft en wat het niet belooft (QS8-798, A57)', () => {
           /niet je weken|niet je punten|not your weeks|not your points|je punten blijven van jou|your points stay yours/i,
         );
       }
+    }
+  });
+
+  it('zegt in elke beschermde tekst dat de groep kan zien of je deze week al iets deed (QS8-927)', () => {
+    // Sinds 0368 is op de laatste dag van de groepsweek "nog niet" af te lezen van wie ja zei. Een tekst die zwijgt of
+    // "niemand ziet een gemiste week" belooft, is voor dat lid onwaar.
+    for (const sleutel of BESCHERMD) {
+      expect(nl[sleutel], `nl:${sleutel}`).toMatch(/deze week al iets gedaan/i);
+      expect(nl[sleutel], `nl:${sleutel}`).not.toMatch(/week ziet niemand|niet een gemiste/i);
+      expect(en[sleutel], `en:${sleutel}`).toMatch(/done something this week/i);
+      expect(en[sleutel], `en:${sleutel}`).not.toMatch(/nobody sees a missed|not a missed/i);
     }
   });
 

@@ -55,6 +55,17 @@ export interface KettingStand {
 }
 
 // ---------------------------------------------------------------------------
+// Deze week al bezig — QS8-927
+// ---------------------------------------------------------------------------
+
+/**
+ * Deed een lid deze groepsweek al iets? Alleen bekend van wie dat deelt; van ieder ander is er geen stand.
+ *
+ * ⚠️ Er is met opzet geen derde waarde "onbekend": wie niet deelt, heeft geen `DezeWeek` en krijgt geen regel.
+ */
+export type DezeWeek = 'bezig' | 'nog_niet';
+
+// ---------------------------------------------------------------------------
 // Weekpassen — QS8-81
 // ---------------------------------------------------------------------------
 

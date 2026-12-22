@@ -4,7 +4,8 @@ import { t } from '../i18n';
 import { initiaalVan } from '../tekst';
 import { radius, space, useTheme } from '../theme';
 
-import { besteReeksLabel, dezeWeekLabel, ledenrijLabel, type DezeWeek } from './metrics';
+import type { DezeWeek } from '../standen';
+import { besteReeksLabel, dezeWeekLabel, ledenrijLabel } from './metrics';
 import { StreakCounter } from './StreakCounter';
 import { Body, Caption } from './Text';
 

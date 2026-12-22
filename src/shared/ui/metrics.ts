@@ -1,4 +1,4 @@
-import type { KettingStand, WeekpasStand } from '../standen';
+import type { DezeWeek, KettingStand, WeekpasStand } from '../standen';
 import { getal, t } from '../i18n';
 
 /**
@@ -224,9 +224,6 @@ export function streakLabel(cycles: number): string {
 export function besteReeksLabel(cycles: number): string {
   return cycles === 1 ? t('reeks.beste_een') : t('reeks.beste_meer', { aantal: getal(cycles, 0) });
 }
-
-/** Deed een lid deze groepsweek al iets? Alleen bekend van wie dat deelt. */
-export type DezeWeek = 'bezig' | 'nog_niet';
 
 /**
  * De weekregel van een lid, of `null` als er niets te zeggen valt — QS8-927.

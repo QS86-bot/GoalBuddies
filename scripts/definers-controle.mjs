@@ -602,6 +602,13 @@ export function beoordeel(gevonden, register = REGISTER, soort = undefined) {
  */
 const LEESREGISTER = new Map([
   [
+    'groep_deze_week',
+    'Poort: `lid_van_levende_groep()` en per lid het ja uit `groep_deelleden()` (QS8-927, 0368), met een eigen toets op ' +
+      'team, automatisch en vindbaar. Geeft `user_id` en `bezig`, alleen voor de lopende groepsweek. ⚠️ Op de laatste dag ' +
+      'van die week is een lege week eruit af te lezen: dat is de verruiming van QS8-923, en alleen over wie ja zei. Een ' +
+      'eerdere week is niet op te vragen. `tests/rls/groep-deze-week.test.ts`, elk slot apart gebroken.',
+  ],
+  [
     'mijn_groepstoestemmingen',
     'Poort: `m.user_id = auth.uid()` op `group_members` (QS8-925, 0367). Geeft je eigen actieve groepen met je eigen ' +
       'antwoord; de parameter kiest een groep en nooit een persoon. Niemands week is eruit af te leiden. ' +
