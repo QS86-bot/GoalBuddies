@@ -1,6 +1,6 @@
 import { useProfiel, useSession, userClock } from '@/modules/auth';
 import { fetchEigenVoltooiingsmomenten } from '@/modules/completions';
-import { huidigeCyclus } from '@/modules/goals';
+import { fetchEigenBeschermdeWeken, huidigeCyclus, type Beschermingsrijen } from '@/modules/goals';
 import { now, type Gebruikerscyclus, type UserClock } from '@/shared/time';
 import { useAsync } from '@/shared/ui';
 
@@ -21,14 +21,18 @@ function bouw(
   huidige: Gebruikerscyclus,
   periode: Periode,
   data: Awaited<ReturnType<typeof fetchEigenVoltooiingsmomenten>>,
+  bescherming: Beschermingsrijen,
 ): Statistiek {
   const datums = data.rijen.map((r) => r.cycle_start_date);
   const eerste = eersteWeek(periode, klok, now()) ?? oudsteWeek(klok, huidige, datums);
   return {
-    weken: weekkalender(klok, eerste, huidige, datums),
+    weken: weekkalender(klok, eerste, huidige, datums, {
+      pauzes: bescherming.pauzes,
+      passen: bescherming.passen,
+    }),
     tijdstippen: tijdstippen(klok.tz, data.rijen),
     periode,
-    afgekapt: data.afgekapt,
+    afgekapt: data.afgekapt || bescherming.afgekapt,
   };
 }
 
@@ -49,13 +53,14 @@ export function useStatistiek(periode: Periode) {
 
   return useAsync<Statistiek>(
     userId && klok && huidige
-      ? async () =>
-          bouw(
-            klok,
-            huidige,
-            periode,
-            await fetchEigenVoltooiingsmomenten(userId, vanaf),
-          )
+      ? async () => {
+          // ⚠️ Mislukt een van beide, dan toont de pagina de foutstaat en geen kalender met een stil gat (QS8-936).
+          const [data, bescherming] = await Promise.all([
+            fetchEigenVoltooiingsmomenten(userId, vanaf),
+            fetchEigenBeschermdeWeken(userId, eerste?.startDate ?? null, huidige.startDate),
+          ]);
+          return bouw(klok, huidige, periode, data, bescherming);
+        }
       : null,
     [userId, periode, vanaf, huidige?.startDate, klok?.tz, klok?.weekStartDay],
   );
