@@ -4,6 +4,8 @@ import { fetchBeoordelingen, volgBeoordelingen } from './approvals';
 
 import type { Beoordeelstand } from '../../shared/standen';
 
+const LEEG: Beoordeelstand = { aantal: 0, mislukt: false };
+
 /**
  * Hoeveel voltooiingen er op jouw oordeel wachten, live — QS8-148.
  *
@@ -19,35 +21,36 @@ import type { Beoordeelstand } from '../../shared/standen';
  *    wanneer iemand hem nodig heeft. Wat de kaart daar vervolgens mee doet, staat
  *    in `toonBeoordeelkaart()`.
  *
- * ⚠️ Het abonnement staat in een eigen effect met een lege dependency-lijst: het
- *    hoort één keer opgezet te worden en niet bij elke telling opnieuw. Dezelfde
+ * ⚠️ Het abonnement staat in een eigen effect met alleen het account als dependency:
+ *    het hoort één keer per account opgezet te worden en niet bij elke telling opnieuw.
+ *    De telling volgt het account ook: een tabblad blijft gemount na uitloggen (QS8-940). Dezelfde
  *    val als bij `useAsync` en `useVertrekwacht` — een verse pijlfunctie in de
  *    lijst registreert elke render opnieuw.
  */
-export function useTeBeoordelen(): Beoordeelstand {
-  const [aantal, setAantal] = useState(0);
-  const [mislukt, setMislukt] = useState(false);
+export function useTeBeoordelen(userId: string | null): Beoordeelstand {
+  // ⚠️ Van wie de telling is staat erbij: zo ziet B nooit even de telling van A (security-review QS8-940).
+  const [stand, setStand] = useState<Beoordeelstand & { readonly van: string | null }>({ ...LEEG, van: null });
   const [ronde, setRonde] = useState(0);
 
   useEffect(() => {
+    if (userId === null) return;
     let levend = true;
 
     fetchBeoordelingen()
       .then((wachtrij) => {
         if (!levend) return;
-        setAantal(wachtrij.totaal);
-        setMislukt(false);
+        setStand({ aantal: wachtrij.totaal, mislukt: false, van: userId });
       })
       .catch(() => {
-        if (levend) setMislukt(true);
+        if (levend) setStand((oud) => ({ aantal: oud.van === userId ? oud.aantal : 0, mislukt: true, van: userId }));
       });
 
     return () => {
       levend = false;
     };
-  }, [ronde]);
+  }, [userId, ronde]);
 
-  useEffect(() => volgBeoordelingen(() => setRonde((n) => n + 1)), []);
+  useEffect(() => volgBeoordelingen(userId, () => setRonde((n) => n + 1)), [userId]);
 
-  return { aantal, mislukt };
+  return stand.van === userId ? { aantal: stand.aantal, mislukt: stand.mislukt } : LEEG;
 }
