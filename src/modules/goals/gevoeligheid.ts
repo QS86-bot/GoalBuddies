@@ -33,7 +33,7 @@ export async function zetGevoeligheid(goalId: string, gevoelig: boolean): Promis
 
   const { error } = await gevoeligDb()
     .from('doel_gevoeligheid')
-    .upsert(invoer.data, { onConflict: 'goal_id' });
+    .upsert({ goal_id: invoer.data.goal_id, gevoelig: invoer.data.gevoelig }, { onConflict: 'goal_id' });
 
   if (error) {
     reportError(error, 'goals.gevoeligheid');

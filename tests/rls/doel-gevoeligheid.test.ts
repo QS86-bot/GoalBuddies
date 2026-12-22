@@ -23,7 +23,7 @@ describe.skipIf(!rlsTestsConfigured)('het antwoord op de gevoeligheidsvraag (036
   let genoot: TestUser;
   let doel: string;
 
-  // De tabel staat nog niet in de gegenereerde typen.
+  // `as never`: zie de typebrug `gevoeligheid.tijdelijk.ts`.
   const tabel = (wie: TestUser) => wie.db.from('doel_gevoeligheid' as never);
   const rijenVan = async (wie: TestUser) => {
     const { data, error } = await tabel(wie).select('gevoelig').eq('goal_id' as never, doel as never);
@@ -63,6 +63,9 @@ describe.skipIf(!rlsTestsConfigured)('het antwoord op de gevoeligheidsvraag (036
     const tweede = await tabel(eigenaar).upsert({ goal_id: doel, gevoelig: true } as never, { onConflict: 'goal_id' });
     expect(tweede.error).toBeNull();
     expect(await rijenVan(eigenaar)).toEqual([{ gevoelig: true }]);
+    // Eén rij per doel: dat is de grens op de groei van deze tabel.
+    const nogEen = await tabel(eigenaar).insert({ goal_id: doel, gevoelig: false } as never);
+    expect(nogEen.error?.code).toBe('23505');
   });
 
   it('geeft een groepsgenoot die het doel ziet nul antwoorden', async () => {

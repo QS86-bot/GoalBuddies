@@ -186,6 +186,11 @@ const REGISTER: Readonly<Record<string, string>> = {
     'Hij groeit wél, maar alleen onder `service_role`. Komt er ooit een ' +
     'clientroute bij, dan meldt de test hierboven hem vanzelf als bevinding — ' +
     'en dan is een dagplafond het antwoord, niet een regel hier.',
+  doel_gevoeligheid:
+    'Begrensd door de primaire sleutel op `goal_id`: hoogstens één antwoord per doel, en de insert-policy eist een eigen ' +
+    'doel. De doelen zelf hebben een dagplafond. 📏 Gemeten op 22-12-2026 (QS8-955, 0367, lokale stack): een tweede ' +
+    'insert op hetzelfde doel weigert met 23505, een insert op andermans doel met 42501. ⚠️ Verdwijnt de sleutel, dan ' +
+    'heeft deze tabel een rem nodig.',
   groep_demping:
     'PRIMARY KEY (user_id, group_id) en een composite FK naar `group_members` — ' +
     'hoogstens één rij per lidmaatschap, en een niet-lid krijgt 42501 van de policy (de FK is de tweede grendel). 📏 Gemeten op ' +
@@ -351,6 +356,7 @@ describe.skipIf(!beschikbaar)('elke groeibare tabel heeft een plafond of een red
     //    INSERT-kolomgrant op. Dat verschil is de hele opzet van die migratie —
     //    de ene tabel schrijf je zelf, de andere schrijft de server — en dat het
     //    hier als één in plaats van twee telt, is de meting die dat bevestigt.
+    // ⚠️ En tweeënveertig werd drieënveertig met `doel_gevoeligheid` (QS8-955, 0367): de sleutel is het doel.
     // ⚠️ En veertig werd eenenveertig met `klassement_uitnodiging_weg` (QS8-784): primaire sleutel plus composite FK
     //    op het lidmaatschap, de vorm van `groep_demping`. Botst dit getal bij een merge, tel dan beide tabellen mee.
     // ⚠️ En vierendertig werd vijfendertig met `groep_demping` (QS8-752, 0305): primaire
@@ -374,7 +380,7 @@ describe.skipIf(!beschikbaar)('elke groeibare tabel heeft een plafond of een red
     //    (QS8-654, 0319), om dezelfde reden.
     // ⚠️ En eenenveertig werd tweeënveertig met `week_pass_events` (QS8-861, 0353), die via
     //    `plan_adempauze()` een `returned`-rij krijgt. De grens is de data, zie REGISTER.
-    expect(gevonden.length, 'het aantal groeibare tabellen is veranderd').toBe(42);
+    expect(gevonden.length, 'het aantal groeibare tabellen is veranderd').toBe(43);
     // ⚠️ En zeventien werd achttien met `user_blocks` (QS8-496, 0276). Die tabel
     //    stond hierboven in REGISTER met de reden *"begrensd door het aantal
     //    mensen dat je kunt noemen"* — en die reden verviel toen `zoek_mensen()`

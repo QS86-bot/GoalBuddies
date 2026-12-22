@@ -97,14 +97,14 @@ export default function NieuwDoel() {
     }
 
     // ⚠️ Mislukt dit, dan bestaat het doel zonder antwoord en vraagt het doelscherm het opnieuw (QS8-955).
-    await zetGevoeligheid(uitkomst.waarde.id, gevoelig === 'ja');
+    const antwoord = await zetGevoeligheid(uitkomst.waarde.id, gevoelig === 'ja');
 
     // ⚠️ **Dezelfde bestemming als `/doel/plan`, en dat is de hele reden dat
     //    `naEenNieuwDoel()` bestaat** (QS8-229). Ging dit scherm rechtstreeks
     //    naar het doel, dan zou het van je vertrekpunt afhangen of je ooit
     //    gevraagd wordt wie dit met je meemaakt — en een asymmetrie tussen
     //    precies deze twee schermen was QS8-383.
-    router.replace(naEenNieuwDoel(uitkomst.waarde.id));
+    router.replace(antwoord.ok ? naEenNieuwDoel(uitkomst.waarde.id) : `/doel/${uitkomst.waarde.id}`);
   }
 
   return (

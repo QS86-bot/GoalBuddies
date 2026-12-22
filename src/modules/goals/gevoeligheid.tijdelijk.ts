@@ -6,8 +6,8 @@ import { supabase } from '../../lib/supabase';
 /**
  * De typebrug van het antwoord op de gevoeligheidsvraag — QS8-955.
  *
- * ⚠️ **Tijdelijk.** Migratie 0367 (QS8-955) staat nog niet op productie, dus de tabel `doel_gevoeligheid` staat nog
- *    niet in de gegenereerde typen. Dat bestand werk je niet met de hand bij (CLAUDE.md, QS8-569); de brug staat hier,
+ * ⚠️ **Tijdelijk.** Migratie 0367 (QS8-955) staat nog niet op productie, dus de tabel `doel_gevoeligheid`
+ *    ontbreekt daar: hij staat nog niet in de gegenereerde typen. Dat bestand werk je niet met de hand bij (CLAUDE.md, QS8-569); de brug staat hier,
  *    en `tests/beloftes/typebrug-register.ts` wordt rood zodra de typen de naam wél kennen.
  *
  * ⚠️ **Vervolgstap na de uitrol:** `npm run types:db`, dan dit bestand weg en `gevoeligDb()` vervangen door
