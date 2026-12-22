@@ -121,6 +121,9 @@ export const nl = {
   // ⚠️ Migratie 0333 (QS8-666, A57, teksten van Quinten 21-11-2026). Over de groep: geen {naam}, geen punten.
   'systeembericht.leaderboard_enabled': 'Het klassement staat aan in deze groep.',
   'systeembericht.leaderboard_disabled': 'Het klassement staat uit in deze groep.',
+  // ⚠️ Migratie 0367 (QS8-926, B66). Over de groep: geen {naam}, geen titel, geen week.
+  'systeembericht.approval_required_on': 'Een voltooiing in deze groep vraagt weer om goedkeuring van een buddy.',
+  'systeembericht.approval_required_off': 'Een voltooiing in deze groep vraagt niet meer om goedkeuring van een buddy.',
   'systeembericht.organisatie_gearchiveerd': '{actor} heeft de organisatie gearchiveerd.',
   'systeembericht.organisatie_gearchiveerd_zonder_naam': 'Een beheerder heeft de organisatie gearchiveerd.',
 
@@ -2993,6 +2996,16 @@ export const nl = {
   'klassement.ongewijzigd': 'Het klassement stond al zo.',
   'klassement.onbekend': 'Deze groep bestaat niet meer.',
 
+  // De schakelaar "goedkeuring door een buddy" — QS8-926 (B66), RPC uit 0367.
+  'goedkeuring.niet_bevestigd': 'Bevestig eerst dat je dit wilt.',
+  'goedkeuring.teamgroep': 'Een groep van een organisatie vraagt altijd goedkeuring van een buddy.',
+  'goedkeuring.automatisch': 'Een groep die automatisch is samengesteld vraagt altijd goedkeuring van een buddy.',
+  'goedkeuring.gearchiveerd': 'Deze groep is gearchiveerd. Daar valt niets meer aan te veranderen.',
+  'goedkeuring.ongewijzigd': 'Dat stond al zo.',
+  'goedkeuring.onbekend': 'Deze groep bestaat niet meer.',
+  'goedkeuring.vindbaar':
+    'Een groep die te vinden is voor onbekenden vraagt altijd goedkeuring van een buddy. Zet eerst het vindbaar zijn uit.',
+
   // De heldenlijst van een open groep — QS8-493, RPC uit 0268/0279.
   // ⚠⚠ **De kop noemt de held en niet de persoon**, want de rij doet dat ook.
   //    Met de naam voorop las "Wie er langs is geweest → Anna" als het
@@ -3184,6 +3197,7 @@ export const nl = {
   'ontdek.niet_beschermd':
     'Een open groep kan niet vindbaar zijn: dan zouden onbekenden elkaars tegenslag zien. Bescherm de groep eerst.',
   'ontdek.geen_categorie': 'Kies eerst waar deze groep over gaat. Zonder onderwerp is hij niet te vinden.',
+  'ontdek.goedkeuring_uit': 'Een groep die te vinden is vraagt altijd goedkeuring van een buddy. Zet die eerst weer aan.',
   'ontdek.al_beslist': 'Over deze aanvraag is al beslist.',
   'ontdek.ongewijzigd': 'Dat stond al zo.',
   'ontdek.mislukt': 'Dat lukte niet. Probeer het opnieuw.',

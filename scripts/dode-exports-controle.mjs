@@ -132,6 +132,15 @@ export const BEKENDE_ONBEREIKBAAR = {
     'een, dan is er een afnemer die de module níét gebruikt, en dát is de ' +
     'bevinding — niet deze rij.',
 
+  // ⚠️ QS8-926 (B66): de backend van de schakelaar "goedkeuring door een buddy" landt vóór zijn scherm. Het scherm is een
+  //    ander werkpakket van hetzelfde issue; de twee rijen gaan weg zodra de beheerdersinstellingen van de groep
+  //    `zetGroepsgoedkeuring()` aanroepen (`goedkeuringMeldingen()` wordt er alleen door aangeroepen).
+  zetGroepsgoedkeuring:
+    'De schakelaar van QS8-926 landt vóór zijn scherm: de RPC `zet_groepsgoedkeuring()` (0367) en deze zetter staan, de ' +
+    'knop in de groepsinstellingen volgt. ⚠️ De rij verdwijnt met die knop; blijft hij daarna staan, dan is de knop niet ' +
+    'aangesloten en dat is de bevinding.',
+  goedkeuringMeldingen:
+    'Alleen aangeroepen door `zetGroepsgoedkeuring()`, en dus onbereikbaar zolang die dat is. Verdwijnt met de rij hierboven.',
 };
 
 /**
@@ -142,7 +151,10 @@ export const BEKENDE_ONBEREIKBAAR = {
  *    verhoging in dezelfde wijziging als de rij en zijn reden — en dat is het
  *    hele verschil met een register dat stil kan groeien.
  */
-export const PLAFOND = 3;
+export const PLAFOND = 5;
+
+// ⚠️ Van 3 naar 5 op 22-12-2026, bij QS8-926: `zetGroepsgoedkeuring()` en `goedkeuringMeldingen()` landen vóór het scherm van
+//    de schakelaar. Weer naar 3 zodra dat scherm er is.
 
 // ⚠️ Van 3 naar 14 op 19-11-2026, bij QS8-729: `src/modules/uiterlijk` landde vóór het
 //    scherm Uiterlijk. Weer naar 3 op dezelfde dag, bij QS8-731: het scherm en `UiterlijkProvider` zijn de

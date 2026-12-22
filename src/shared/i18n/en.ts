@@ -42,6 +42,9 @@ export const en: Record<Sleutel, string> = {
   // ⚠️ Migration 0333 (QS8-666, A57). About the group: no {naam}, no points.
   'systeembericht.leaderboard_enabled': 'The leaderboard is on in this group.',
   'systeembericht.leaderboard_disabled': 'The leaderboard is off in this group.',
+  // ⚠️ Migration 0367 (QS8-926, B66). About the group: no {naam}, no title, no week.
+  'systeembericht.approval_required_on': 'A completion in this group needs a buddy to approve it again.',
+  'systeembericht.approval_required_off': 'A completion in this group no longer needs a buddy to approve it.',
   'systeembericht.organisatie_gearchiveerd': '{actor} archived the organisation.',
   'systeembericht.organisatie_gearchiveerd_zonder_naam': 'An admin archived the organisation.',
   'systeembericht.team_goal_completed': 'The team completed a team goal.',
@@ -2436,6 +2439,16 @@ export const en: Record<Sleutel, string> = {
   'klassement.ongewijzigd': 'The leaderboard was already set like that.',
   'klassement.onbekend': 'This group no longer exists.',
 
+  // The "buddy approval" switch — QS8-926 (B66), RPC from 0367.
+  'goedkeuring.niet_bevestigd': 'Confirm first that you want this.',
+  'goedkeuring.teamgroep': 'A group that belongs to an organisation always needs a buddy to approve.',
+  'goedkeuring.automatisch': 'A group that was put together automatically always needs a buddy to approve.',
+  'goedkeuring.gearchiveerd': 'This group is archived. Nothing can be changed there anymore.',
+  'goedkeuring.ongewijzigd': 'It was already set like that.',
+  'goedkeuring.onbekend': 'This group no longer exists.',
+  'goedkeuring.vindbaar':
+    'A group that strangers can find always needs a buddy to approve. Turn off being findable first.',
+
   // The hero list of an open group — QS8-493, RPC from 0268/0279.
   // ⚠️ The wording follows `bevestiging.groep_openzetten.uitleg`, which is the
   //    text the consent rests on. "seven days" rather than "week": the window is
@@ -2586,6 +2599,8 @@ export const en: Record<Sleutel, string> = {
     'An open group cannot be discoverable: strangers would see each other’s setbacks. Make the group protected first.',
   'ontdek.geen_categorie':
     'First pick what this group is about. Without a topic it cannot be found.',
+  'ontdek.goedkeuring_uit':
+    'A group that can be found always needs a buddy to approve. Turn that back on first.',
   'ontdek.al_beslist': 'This request has already been decided.',
   'ontdek.ongewijzigd': 'That was already the case.',
   'ontdek.mislukt': 'That did not work. Please try again.',

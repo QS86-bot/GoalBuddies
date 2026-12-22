@@ -168,6 +168,13 @@ export {
 export { fetchKettingStand } from './ketting';
 
 export {
+  GOEDKEURING_REDENEN,
+  goedkeuringMeldingen,
+  zetGroepsgoedkeuring,
+  type GoedkeuringReden,
+} from './goedkeuring-zet';
+
+export {
   fetchGroepsteller,
   fetchKlassement,
   fetchUitnodigingWeg,

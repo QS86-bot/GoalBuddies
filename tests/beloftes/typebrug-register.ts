@@ -100,6 +100,11 @@ export const BRUGGEN: readonly Brug[] = [
     sleutel: 'mijn_aandeel_is_los',
     reden: 'migratie 0364 (QS8-880) staat nog niet op productie; de melding bij een los aandeel',
   },
+  {
+    pad: 'src/modules/buddies/goedkeuring.tijdelijk.ts',
+    sleutel: 'zet_groepsgoedkeuring',
+    reden: 'migratie 0367 (QS8-926) staat nog niet op productie; de schakelaar "goedkeuring door een buddy"',
+  },
 ];
 
 const BEWERINGEN = [

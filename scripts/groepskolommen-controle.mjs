@@ -199,7 +199,11 @@ export const CENSUS = {
   },
   completions: {
     groepszichtbaar: true,
-    kolommen: 'id, weekly_goal_id, user_id, achieved_level, note, attachment_url, cycle_start_date, submitted_at, superseded_by',
+    // ⚠️ `zelf_bevestigd` erbij op 22-12-2026 (QS8-926, 0367). **Kan hieruit iemands gemiste week worden afgeleid?** Nee:
+    //    de kolom bestaat alleen op een voltooiing, dus op een gehaalde week, en zegt dat die week zonder buddy telt (een
+    //    positief signaal; wie het niet is, is niet zichtbaar anders dan voorheen). Geen client schrijft hem (geen
+    //    kolomgrant, en een before-trigger overschrijft elke meegestuurde waarde).
+    kolommen: 'id, weekly_goal_id, user_id, achieved_level, note, attachment_url, cycle_start_date, submitted_at, superseded_by, zelf_bevestigd',
   },
   daily_moves: {
     groepszichtbaar: true,
@@ -260,7 +264,13 @@ export const CENSUS = {
     //    klassement zelf komt uit `groep_klassement()`. Geen grant om te schrijven (de kolom is
     //    voor geen client schrijfbaar), `pin_groepsklassement()` houdt hem vast, en twee CHECK's
     //    houden een teamgroep en een automatisch gevormde groep eruit.
-    kolommen: 'id, name, icon, created_by, invite_code, invite_revoked, huddle_day, tz, evidence_policy, approval_rule, season_cadence, status, last_activity_at, created_at, zichtbaarheid, approval_quorum, ontdekbaar, categorie, omschrijving, voertaal, automatisch, organization_id, klassement_aan',
+    //
+    // ⚠️ `goedkeuring_verplicht` erbij op 22-12-2026 (QS8-926, 0367). **Kan hieruit iemands gemiste week worden
+    //    afgeleid?** Nee: de kolom zegt of een voltooiing in deze groep een buddy nodig heeft, en gaat over de groep en
+    //    niet over een lid; een groepsgenoot hoort te weten hoe zijn groep bevestigt. **Kan iemand het buiten de UI om
+    //    uitlezen?** Ja, en dat is bedoeld. Schrijven kan niemand: geen kolomgrant, `pin_groepsgoedkeuring()` als tweede
+    //    net, en drie CHECK's houden een teamgroep, een automatisch gevormde en een vindbare groep op `true`.
+    kolommen: 'id, name, icon, created_by, invite_code, invite_revoked, huddle_day, tz, evidence_policy, approval_rule, season_cadence, status, last_activity_at, created_at, zichtbaarheid, approval_quorum, ontdekbaar, categorie, omschrijving, voertaal, automatisch, organization_id, klassement_aan, goedkeuring_verplicht',
   },
   goal_match_queue: {
     // ⚠️⚠️ **Niet groepszichtbaar, en dat is de hele belofte van deze tabel.**
@@ -329,7 +339,7 @@ export const CENSUS = {
   points_ledger: {
     groepszichtbaar: false,
     // `seizoen` (QS8-662, 0326): het kwartaallabel van een teambonus. Eigenaar-only, net als de rest van de rij.
-    kolommen: 'id, user_id, group_id, goal_id, delta, reason, ref_type, ref_id, created_at, cycle_start_date, zonder_beoordelaar, ronde, seizoen',
+    kolommen: 'id, user_id, group_id, goal_id, delta, reason, ref_type, ref_id, created_at, cycle_start_date, zonder_beoordelaar, ronde, seizoen, zelf_bevestigd',
   },
   push_tokens: {
     groepszichtbaar: false,
@@ -373,7 +383,11 @@ export const CENSUS = {
   },
   weekly_goals: {
     groepszichtbaar: true,
-    kolommen: 'id, goal_id, milestone_id, title, floor_text, ceiling_text, points_ceiling, points_floor, points_miss, cycle_start_date, status, ai_generated, created_at, beoordeelbaar, floor_days, ceiling_days',
+    // ⚠️ `goedkeuring_vereist` erbij op 22-12-2026 (QS8-926, 0367). **Kan hieruit iemands gemiste week worden afgeleid?**
+    //    Nee: een gemiste week is voor een groepsgenoot al onzichtbaar (`weekly_goals_select`), en de kolom zegt alleen of
+    //    een voltooiing van deze week een buddy nodig heeft, vastgelegd bij het aanmaken. **Buiten de UI om uit te
+    //    lezen?** Ja, en dat is bedoeld. Schrijven kan niemand: geen kolomgrant en `pin_goedkeuring_vereist()` als tweede net.
+    kolommen: 'id, goal_id, milestone_id, title, floor_text, ceiling_text, points_ceiling, points_floor, points_miss, cycle_start_date, status, ai_generated, created_at, beoordeelbaar, floor_days, ceiling_days, goedkeuring_vereist',
   },
   weekly_plan_steps: {
     groepszichtbaar: false,

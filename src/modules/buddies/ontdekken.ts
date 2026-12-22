@@ -149,6 +149,7 @@ function meldingBijReden(reden: string | undefined): string {
   if (reden === 'not_confirmed') return t('ontdek.niet_bevestigd');
   if (reden === 'not_protected') return t('ontdek.niet_beschermd');
   if (reden === 'no_category') return t('ontdek.geen_categorie');
+  if (reden === 'goedkeuring_uit') return t('ontdek.goedkeuring_uit');
   if (reden === 'already_decided') return t('ontdek.al_beslist');
   if (reden === 'unchanged') return t('ontdek.ongewijzigd');
   return t('ontdek.mislukt');
