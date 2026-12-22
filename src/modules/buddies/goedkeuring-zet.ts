@@ -35,6 +35,7 @@ export const GOEDKEURING_REDENEN = [
   'unknown_group',
   'unknown_state',
   'vindbaar',
+  'straf_loopt',
 ] as const;
 
 export type GoedkeuringReden = (typeof GOEDKEURING_REDENEN)[number];
@@ -51,6 +52,7 @@ export function goedkeuringMeldingen(): Readonly<Record<GoedkeuringReden, string
     unknown_group: t('goedkeuring.onbekend'),
     unknown_state: t('groep.actie_mislukt_kort'),
     vindbaar: t('goedkeuring.vindbaar'),
+    straf_loopt: t('goedkeuring.straf_loopt'),
   };
 }
 

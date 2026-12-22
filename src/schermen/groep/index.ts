@@ -1,4 +1,5 @@
 export { DempGroep } from './DempGroep';
+export { GoedkeuringSchakelaar } from './GoedkeuringSchakelaar';
 export { KlassementSchakelaar, leesKlassementTerug } from './KlassementSchakelaar';
 export { KlassementUitnodiging } from './KlassementUitnodiging';
 export { OntdekKaart } from './OntdekKaart';

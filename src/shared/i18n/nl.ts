@@ -325,6 +325,8 @@ export const nl = {
   // ---------------------------------------------------------------------------
   'viering.weekdoel.titel': 'Je week is bevestigd',
   'viering.weekdoel.tekst': 'Een buddy heeft je week goedgekeurd. Die telt.',
+  'viering.zelfbevestigd.titel': 'Je week is binnen',
+  'viering.zelfbevestigd.tekst': 'Je groep vraagt geen goedkeuring, dus je week telt meteen.',
   'viering.mijlpaal.titel': 'Mijlpaal gehaald',
   'viering.mijlpaal.tekst': 'Een stuk van je doel staat. Dit is er een om even bij stil te staan.',
   'viering.doel.titel': 'Je doel is af',
@@ -879,6 +881,16 @@ export const nl = {
   'bevestiging.klassement_uitzetten.uitleg':
     'Het klassement verdwijnt voor iedereen in deze groep. De punten blijven bewaard en komen terug als je het weer aanzet. Iedereen krijgt een bericht in de groepschat.',
   'bevestiging.klassement_uitzetten.knop': 'Ja, zet het uit',
+  // QS8-926 (B66, 0367). Uitzetten raakt alle leden: een week telt dan zonder dat een buddy ernaar keek. De uitleg noemt
+  // ook wat nooit verandert (een straf of weekbelofte vraagt altijd een buddy).
+  'bevestiging.goedkeuring_uitzetten.titel': 'Goedkeuring door een buddy uitzetten?',
+  'bevestiging.goedkeuring_uitzetten.uitleg':
+    'Een voltooiing in deze groep hoeft dan niet meer door een buddy bevestigd te worden. Zelf afronden telt dan meteen voor de reeks en de punten, en telt mee in het klassement van de groep. Een straf of weekbelofte past niet in zo’n groep: die vraagt altijd een buddy. Zolang iemand in de groep er een heeft lopen, kun je dit niet uitzetten. Iedereen krijgt een bericht in de groepschat. Je kunt dit altijd terugzetten.',
+  'bevestiging.goedkeuring_uitzetten.knop': 'Ja, zet het uit',
+  'bevestiging.goedkeuring_aanzetten.titel': 'Goedkeuring door een buddy aanzetten?',
+  'bevestiging.goedkeuring_aanzetten.uitleg':
+    'Een voltooiing in deze groep moet dan weer door een buddy bevestigd worden. Wat al zelf is afgerond, blijft staan. Iedereen krijgt een bericht in de groepschat.',
+  'bevestiging.goedkeuring_aanzetten.knop': 'Ja, zet het aan',
   'bevestiging.groep_verbergen.titel': 'Deze groep weer verbergen?',
   'bevestiging.groep_verbergen.uitleg':
     'De groep verdwijnt uit de zoeklijst en er kan niemand meer aankloppen. Aanvragen die al binnen zijn blijven staan en kun je gewoon beantwoorden. Voor de leden verandert er niets.',
@@ -2997,6 +3009,14 @@ export const nl = {
   'klassement.onbekend': 'Deze groep bestaat niet meer.',
 
   // De schakelaar "goedkeuring door een buddy" — QS8-926 (B66), RPC uit 0367.
+  'goedkeuring.beheer_titel': 'Goedkeuring door een buddy',
+  'goedkeuring.beheer_label': 'Goedkeuring door een buddy',
+  'goedkeuring.beheer_aan': 'Staat aan. Een afgeronde week telt zodra een buddy hem bevestigt.',
+  'goedkeuring.beheer_uit': 'Staat uit. Een week die je zelf afrondt telt meteen.',
+  'goedkeuring.melding_aan': 'Goedkeuring door een buddy staat nu aan.',
+  'goedkeuring.melding_uit': 'Goedkeuring door een buddy staat nu uit.',
+  'goedkeuring.telt_meteen': 'Telt meteen: je groep vraagt geen goedkeuring.',
+  'goedkeuring.zelf_bevestigd': '{wat}: zelf bevestigd',
   'goedkeuring.niet_bevestigd': 'Bevestig eerst dat je dit wilt.',
   'goedkeuring.teamgroep': 'Een groep van een organisatie vraagt altijd goedkeuring van een buddy.',
   'goedkeuring.automatisch': 'Een groep die automatisch is samengesteld vraagt altijd goedkeuring van een buddy.',
@@ -3005,6 +3025,10 @@ export const nl = {
   'goedkeuring.onbekend': 'Deze groep bestaat niet meer.',
   'goedkeuring.vindbaar':
     'Een groep die te vinden is voor onbekenden vraagt altijd goedkeuring van een buddy. Zet eerst het vindbaar zijn uit.',
+  'goedkeuring.straf_loopt':
+    'Iemand in deze groep heeft een straf of belofte lopen die op goedkeuring van een buddy rekent. Zolang die loopt, blijft goedkeuring aan.',
+  'goedkeuring.straf_zonder_goedkeuring':
+    'Een straf of belofte past niet bij een groep waar een voltooiing geen goedkeuring vraagt.',
 
   // De heldenlijst van een open groep — QS8-493, RPC uit 0268/0279.
   // ⚠⚠ **De kop noemt de held en niet de persoon**, want de rij doet dat ook.

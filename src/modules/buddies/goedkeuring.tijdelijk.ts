@@ -19,6 +19,10 @@ import { supabase } from '../../lib/supabase';
  *    `tests/beloftes/typecorrecties.test.ts`. De fixture in `src/modules/buddies/deling.test.ts` krijgt dan
  *    `goedkeuring_verplicht: true` erbij (de typecheck zegt het).
  *
+ * ⚠️ Dezelfde types-hergeneratie ruimt ook de ongetypeerde leesplekken op: `leesGoedkeuringVerplicht()` in
+ *    `goedkeuring-poort.ts` en `isZelfBevestigd()`/`fetchZelfBevestigd()` in `completions/zelf-bevestigd.ts`; allebei staan
+ *    in `BRUGGEN` en worden rood zodra de kolom in de typen staat.
+ *
  * ⚠️ De ene `as unknown as` hieronder is de hele brug: de client is dezelfde, alleen het schema-type kent één functie meer.
  *    Een `as never` of `any` op de aanroep zelf is er niet.
  */

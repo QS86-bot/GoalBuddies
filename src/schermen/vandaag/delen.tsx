@@ -69,6 +69,7 @@ export function KaartenLijst({ v }: { readonly v: Gegevens }) {
               afgevinkteDagen={v.afvinkingen?.get(weekdoel.id) ?? GEEN_DAGEN}
               cyclusStart={v.cyclus?.startDate ?? null}
               bevestigingsstand={v.bevestigingsstanden?.get(weekdoel.id)}
+              zelfBevestigd={v.zelfBevestigd?.has(weekdoel.id) ?? false}
               vandaagAfgevinkt={(v.vandaagAf ?? new Set()).has(weekdoel.id)}
               localDate={v.vandaagLokaal}
               userId={v.userId ?? ''}

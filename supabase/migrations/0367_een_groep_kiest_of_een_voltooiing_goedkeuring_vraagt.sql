@@ -9,16 +9,27 @@
 --      2a  Staat er op het doel een commitment `type = 'penalty' and status = 'set'` (een doelstraf of een weekbelofte), dan
 --          gaat de voltooiing altijd naar `pending`, ook in een groep waar goedkeuren uit staat. En een weekbelofte aangaan
 --          voor een week waarin al een actieve zelf bevestigde voltooiing staat, wordt geweigerd (`check_violation`).
+--      K1  Een zelf bevestigde week verdient GEEN weekpas. De reeks en de punten tellen wel; `verdien_weekpassen()` telt een
+--          week met een actieve zelf bevestigde voltooiing niet mee. Anders is een weekpas (die een gemiste week en daarmee een
+--          weekbelofte ongedaan maakt) te koop voor wie zelf ja zegt.
+--      H3  (domeinregel 11, keuze a) De toestand "een doel met een straf of belofte op `set` hangt aan een groep waar
+--          goedkeuren uit staat" bestaat niet: een straf aangaan op zo'n doel, zo'n doel aan zo'n groep koppelen, en
+--          goedkeuren uitzetten zolang er een straf loopt, worden alle drie geweigerd (`straf_loopt`). `goedkeuring_nodig()`
+--          houdt zijn straftak als tweede slot.
+--      De fixes H1 (zelf bevestigen alleen in de lopende cyclus van de eigenaar) en H2 (de monotone grendel per doel en
+--      cyclus, `goedkeuring_ontkoppelingen`) zijn gewone gaten, geen aanname.
 --    Wijst Quinten een andere lezing aan, dan verandert alleen `goedkeuring_nodig()` en de weigering in
 --    `bevries_belofteperiode()`; het datamodel en de schakelaar blijven staan.
 --
 -- laat bewust vallen: select g.ontdekbaar, g.zichtbaarheid, g.categorie, g.klassement_aan
 -- laat bewust vallen: into v_oud, v_zicht, v_cat, v_klas
+-- laat bewust vallen: and w.status = 'approved';
+-- (`verdien_weekpassen()`: de twee tellingen krijgen een `and not exists (…)` erachter, K1; de regel eindigt dus niet meer op `;`.)
 -- (`zet_groepsontdekbaarheid()` leest sinds QS8-926 ook `goedkeuring_verplicht`; dezelfde twee regels, met één kolom en één
 --  variabele erbij. De rest van het lichaam is dat van 0336.)
 --
 -- ROLLBACK-PAD:
---   -- Eerst de vijf herdefinieerde functies terug op hun vorige lichaam: mark_weekly_goal_pending() uit 0023,
+--   -- Eerst de zes herdefinieerde functies terug op hun vorige lichaam: verdien_weekpassen() uit 0353, mark_weekly_goal_pending() uit 0023,
 --   -- meld_voltooiing() uit 0059, verwachte_weekdoelstatus() uit 0096, bevries_belofteperiode() uit 0314 en
 --   -- zet_groepsontdekbaarheid() uit 0336.
 --   -- Dan, in deze volgorde:
@@ -28,6 +39,11 @@
 --   drop trigger if exists goal_group_links_goedkeuring_na_koppeling on public.goal_group_links;
 --   drop trigger if exists goal_group_links_goedkeuring_na_ontkoppeling on public.goal_group_links;
 --   drop trigger if exists groups_goedkeuring_vast on public.groups;
+--   drop trigger if exists commitments_straf_zonder_goedkeuring on public.commitments;
+--   drop trigger if exists goal_group_links_straf_zonder_goedkeuring on public.goal_group_links;
+--   drop function if exists public.bewaak_straf_zonder_goedkeuring();
+--   drop function if exists public.bewaak_koppeling_straf_zonder_goedkeuring();
+--   drop table if exists public.goedkeuring_ontkoppelingen;
 --   drop function if exists public.zet_groepsgoedkeuring(uuid, boolean, boolean);
 --   drop function if exists public.bevestig_week_zelf(uuid);
 --   drop function if exists public.goedkeuring_nodig(uuid);
@@ -220,6 +236,31 @@ alter table public.points_ledger
   check (not (zelf_bevestigd and zonder_beoordelaar));
 
 -- 4. Wat een week nu vraagt ---------------------------------------------------------
+-- Een privé-spoor van ontkoppelingen van een groep met goedkeuren aan (H2). Geen client leest of schrijft hier: RLS aan met
+-- vier policies op `false`, geen grant aan `authenticated`. Alleen `goedkeuring_na_koppeling()` (definer) schrijft, en
+-- `zet_goedkeuring_vereist_bij_insert()` (definer) leest. Een rij verdwijnt met zijn doel.
+create table if not exists public.goedkeuring_ontkoppelingen (
+  id           uuid primary key default gen_random_uuid(),
+  goal_id      uuid not null references public.goals (id) on delete cascade,
+  ontkoppeld_op timestamptz not null default now()
+);
+
+create index if not exists goedkeuring_ontkoppelingen_goal_idx
+  on public.goedkeuring_ontkoppelingen (goal_id, ontkoppeld_op);
+
+alter table public.goedkeuring_ontkoppelingen enable row level security;
+
+drop policy if exists goedkeuring_ontkoppelingen_select on public.goedkeuring_ontkoppelingen;
+create policy goedkeuring_ontkoppelingen_select on public.goedkeuring_ontkoppelingen for select to authenticated using (false);
+drop policy if exists goedkeuring_ontkoppelingen_insert on public.goedkeuring_ontkoppelingen;
+create policy goedkeuring_ontkoppelingen_insert on public.goedkeuring_ontkoppelingen for insert to authenticated with check (false);
+drop policy if exists goedkeuring_ontkoppelingen_update on public.goedkeuring_ontkoppelingen;
+create policy goedkeuring_ontkoppelingen_update on public.goedkeuring_ontkoppelingen for update to authenticated using (false) with check (false);
+drop policy if exists goedkeuring_ontkoppelingen_delete on public.goedkeuring_ontkoppelingen;
+create policy goedkeuring_ontkoppelingen_delete on public.goedkeuring_ontkoppelingen for delete to authenticated using (false);
+
+revoke all on public.goedkeuring_ontkoppelingen from public, anon, authenticated;
+
 -- De waarde van een doel op dit moment: geen koppeling of een gekoppelde groep die goedkeuring verplicht stelt.
 create or replace function public.goedkeuring_vereist_nu(p_goal_id uuid)
 returns boolean
@@ -247,8 +288,38 @@ language plpgsql
 security definer
 set search_path to 'public', 'pg_temp'
 as $$
+declare
+  v_vandaag date;
 begin
   new.goedkeuring_vereist := public.goedkeuring_vereist_nu(new.goal_id);
+
+  -- ⚠️ H2 (security-review): de monotone grendel geldt per doel én cyclus. Een nieuwe week in een cyclus die al begonnen is
+  --    erft `true` van elke andere week van dit doel in die cyclus (ook een gesloten of `cancelled` week, `sluit_weekdoel_af`
+  --    en `schuif_weekdoel_door` laten rijen staan), of van een ontkoppeling van een groep met goedkeuren aan waarvan de
+  --    datum in die cyclus valt (`goedkeuring_ontkoppelingen`). Zonder dit is de uitweg alleen een week verschoven:
+  --    sluit de week af, ontkoppel A, maak een nieuwe week in dezelfde cyclus, rond af via B (uit), koppel A terug.
+  if not new.goedkeuring_vereist then
+    select public.eigenaarsdatum(g.owner_id) into v_vandaag from goals g where g.id = new.goal_id;
+    if v_vandaag is not null and new.cycle_start_date <= v_vandaag then
+      new.goedkeuring_vereist :=
+        exists (
+          select 1 from weekly_goals o
+           where o.goal_id = new.goal_id
+             and o.cycle_start_date = new.cycle_start_date
+             and o.goedkeuring_vereist
+        )
+        or exists (
+          select 1
+            from goedkeuring_ontkoppelingen k
+            join goals g on g.id = k.goal_id
+            join profiles p on p.id = g.owner_id
+           where k.goal_id = new.goal_id
+             and (k.ontkoppeld_op at time zone p.tz)::date >= new.cycle_start_date
+             and (k.ontkoppeld_op at time zone p.tz)::date <  new.cycle_start_date + 7
+        );
+    end if;
+  end if;
+
   return new;
 end;
 $$;
@@ -317,6 +388,15 @@ security definer
 set search_path to 'public', 'pg_temp'
 as $$
 begin
+  -- H2: onthoud wanneer een groep met goedkeuren aan is losgelaten. Bij een cascade (doel of groep wordt verwijderd) is
+  -- de rij waar dit naar verwijst al weg, en dan valt er niets te onthouden.
+  if tg_op = 'DELETE' then
+    insert into goedkeuring_ontkoppelingen (goal_id)
+    select old.goal_id
+     where exists (select 1 from goals g where g.id = old.goal_id)
+       and exists (select 1 from groups gr where gr.id = old.group_id and gr.goedkeuring_verplicht);
+  end if;
+
   perform public.ververs_goedkeuring_vereist(
     array[case when tg_op = 'DELETE' then old.goal_id else new.goal_id end]
   );
@@ -337,7 +417,7 @@ create trigger goal_group_links_goedkeuring_na_ontkoppeling
   for each row execute function public.goedkeuring_na_koppeling();
 
 -- 5. De poort: vraagt deze voltooiing een buddy? ---------------------------------
--- ⚠️ **Eén plek die beslist, en bij twijfel is het antwoord ja.** Nee betekent: elk van deze is waar, en niets meer.
+-- ⚠️ **Eén plek die beslist, en bij twijfel is het antwoord ja.** Nee betekent: elk van deze is waar, en niets meer (en de week is de lopende cyclus van de eigenaar, H1).
 --   - de week vraagt het zelf (`goedkeuring_vereist`, de monotone grendel);
 --   - het doel heeft geen groep (niemand die kan beoordelen: het bestaande gedrag blijft);
 --   - een gekoppelde groep vraagt goedkeuring;
@@ -354,17 +434,27 @@ security definer
 set search_path to 'public', 'pg_temp'
 as $$
 declare
-  v_goal  uuid;
-  v_eigen uuid;
-  v_week  boolean;
+  v_goal    uuid;
+  v_eigen   uuid;
+  v_week    boolean;
+  v_cyclus  date;
+  v_vandaag date;
 begin
-  select w.goal_id, g.owner_id, w.goedkeuring_vereist
-    into v_goal, v_eigen, v_week
+  select w.goal_id, g.owner_id, w.goedkeuring_vereist, w.cycle_start_date
+    into v_goal, v_eigen, v_week, v_cyclus
     from weekly_goals w
     join goals g on g.id = w.goal_id
    where w.id = p_weekly_goal_id;
 
   if v_goal is null or v_week then
+    return true;
+  end if;
+
+  -- ⚠️ H1 (security-review): zelf bevestigen alleen voor de lopende cyclus van de eigenaar, op zijn eigen kalender. Een
+  --    voorbije week achteraf invullen (tot 52 cycli terug) of een week vooruit afronden boekt anders punten en een
+  --    weekpas zonder dat iemand ernaar keek. Zelfde vorm als `ververs_goedkeuring_vereist()`: `eigenaarsdatum()`.
+  v_vandaag := public.eigenaarsdatum(v_eigen);
+  if v_vandaag is null or not (v_cyclus <= v_vandaag and v_vandaag < v_cyclus + 7) then
     return true;
   end if;
 
@@ -495,6 +585,115 @@ revoke all on function public.bevestig_week_zelf(uuid) from public, anon, authen
 
 -- 7. De herdefinieerde functies ------------------------------------------------------
 -- Lichamen uit `pg_get_functiondef()` op de lokale stack (alle migraties t/m 0366), met precies de QS8-926-regels erbij.
+
+-- verdien_weekpassen(): laatste definitie 0353. K1: een week met een actieve zelf bevestigde voltooiing telt niet voor het recht
+-- op een weekpas (noch voor de mijlpaaldatum). Reeks en punten tellen wel; een weekpas maakt een gemiste week ongedaan en
+-- daarmee een weekbelofte, en dat mag niet te koop zijn voor wie zelf ja zegt. Het zit in het tellen zelf en niet in de
+-- aanroeper: ook een latere week via een buddy roept deze functie aan en telt dan geen eerdere zelf bevestigde mee.
+create or replace function public.verdien_weekpassen(p_user_id uuid, p_goal_id uuid)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+declare
+  voltooid    integer;
+  recht       integer;
+  uitgegeven  integer;
+  voorraad    integer;
+  ordinaal    integer;
+  mijlpaal    date;
+  soort       text;
+begin
+  -- ⚠️ Het paar moet bij elkaar horen. Alleen `service_role` komt hier binnen,
+  --    dus dit is geen autorisatiegrens maar een vangnet tegen een aanroeper
+  --    die twee losse id's doorgeeft.
+  --
+  -- ⚠️ **QS8-861 (security-review L1): met het doelslot.** Sinds 0353 schrijft `plan_adempauze()`
+  --    een `returned` en verhoogt zo de voorraad. Zonder dit slot konden een goedkeuring en een
+  --    adempauze tegelijk voorraad 1 lezen en allebei +1 schrijven: één boven `weekpas_maximum()`.
+  --    Zelfde `for no key update` als `verbruik_weekpas()` en `plan_adempauze()`.
+  perform 1 from goals g
+   where g.id = p_goal_id and g.owner_id = p_user_id
+   for no key update;
+  if not found then
+    return;
+  end if;
+
+  -- Voltooide cycli, niet voltooide weekdoelen: twee weekdoelen in dezelfde week
+  -- zijn samen één week. `herbereken_reeks()` telt op dezelfde manier.
+  select count(distinct w.cycle_start_date)
+    into voltooid
+    from weekly_goals w
+   where w.goal_id = p_goal_id
+     and w.status = 'approved'
+     -- ⚠️ K1 (QS8-926, security-review): een zelf bevestigde week telt voor reeks en punten, niet voor een weekpas.
+     and not exists (
+       select 1 from completions c
+        where c.weekly_goal_id = w.id and c.zelf_bevestigd and c.superseded_by is null
+     );
+
+  if coalesce(voltooid, 0) = 0 then
+    return;
+  end if;
+
+  -- Eén cadeau na de eerste voltooide cyclus, daarna één per zes.
+  recht := 1 + (voltooid / 6);
+
+  select count(*)
+    into uitgegeven
+    from week_pass_events e
+   where e.user_id = p_user_id
+     and e.goal_id = p_goal_id
+     and e.event in ('earned', 'granted');
+
+  select coalesce(sum(case when e.event = 'spent' then -1 else 1 end), 0)
+    into voorraad
+    from week_pass_events e
+   where e.user_id = p_user_id
+     and e.goal_id = p_goal_id;
+
+  -- ⚠️ Een lus en geen enkele insert: loopt de gebruiker meerdere mijlpalen
+  --    tegelijk in (bijvoorbeeld doordat oude weken alsnog goedgekeurd worden),
+  --    dan krijgt hij ze allemaal in plaats van één per aanroep. De lus stopt
+  --    altijd: `uitgegeven` gaat elke ronde met één omhoog richting `recht`.
+  while uitgegeven < recht and voorraad < weekpas_maximum() loop
+    -- De mijlpaal waar deze pas bij hoort: de eerste, de zesde, de twaalfde …
+    ordinaal := case when uitgegeven = 0 then 1 else uitgegeven * 6 end;
+
+    -- ⚠️ De n-de goedgekeurde cyclus op datum, en niet `max(...)`. Zo hoort bij
+    --    elke mijlpaal precies één datum en botsen twee mijlpalen nooit op
+    --    dezelfde sleutel.
+    select c.cycle_start_date into mijlpaal
+      from (
+        select distinct w.cycle_start_date
+          from weekly_goals w
+         where w.goal_id = p_goal_id
+           and w.status = 'approved'
+           and not exists (
+             select 1 from completions c2
+              where c2.weekly_goal_id = w.id and c2.zelf_bevestigd and c2.superseded_by is null
+           )
+         order by 1
+      ) c
+     offset (ordinaal - 1) limit 1;
+
+    exit when mijlpaal is null;
+
+    soort := case when uitgegeven = 0 then 'granted' else 'earned' end;
+
+    insert into week_pass_events (user_id, goal_id, event, cycle_start_date)
+    values (p_user_id, p_goal_id, soort, mijlpaal)
+    on conflict do nothing;
+
+    uitgegeven := uitgegeven + 1;
+    voorraad   := voorraad + 1;
+  end loop;
+end;
+$function$;
+
+
+revoke all on function public.verdien_weekpassen(uuid, uuid) from public, anon, authenticated;
 
 -- mark_weekly_goal_pending(): laatste definitie 0023.
 create or replace function public.mark_weekly_goal_pending()
@@ -830,6 +1029,66 @@ begin
 end;
 $function$;
 
+-- 7b. H3: een straf op `set` en een groep zonder goedkeuring gaan niet samen -------------------------------------
+-- ⚠️ AANNAME, wacht op besluit Quinten (domeinregel 11, keuze a). Een straf wordt verschuldigd bij een verstreken deadline of
+--    een gebroken week, en "gehaald" is wat een buddy bevestigt. In een groep zonder goedkeuring bevestigt niemand, dus de
+--    belofte zou stilzwijgend losser worden (domeinregel 5). De toestand wordt daarom niet toegelaten, aan alle drie de
+--    kanten: een straf aangaan, een doel koppelen, goedkeuren uitzetten. `goedkeuring_nodig()` houdt zijn straftak als tweede
+--    slot voor wat toch bestaat. De weigering noemt geen persoon en geen doel.
+create or replace function public.bewaak_straf_zonder_goedkeuring()
+returns trigger
+language plpgsql
+security definer
+set search_path to 'public', 'pg_temp'
+as $$
+begin
+  if new.type = 'penalty' and new.status = 'set' and new.goal_id is not null
+     and exists (
+       select 1
+         from goal_group_links l
+         join groups g on g.id = l.group_id
+        where l.goal_id = new.goal_id and not g.goedkeuring_verplicht
+     ) then
+    raise exception 'Een straf of belofte kan niet op een doel dat aan een groep zonder goedkeuring hangt'
+      using errcode = 'check_violation';
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function public.bewaak_straf_zonder_goedkeuring() from public, anon, authenticated;
+
+drop trigger if exists commitments_straf_zonder_goedkeuring on public.commitments;
+create trigger commitments_straf_zonder_goedkeuring
+  before insert or update of status, goal_id, type on public.commitments
+  for each row execute function public.bewaak_straf_zonder_goedkeuring();
+
+create or replace function public.bewaak_koppeling_straf_zonder_goedkeuring()
+returns trigger
+language plpgsql
+security definer
+set search_path to 'public', 'pg_temp'
+as $$
+begin
+  if exists (select 1 from groups g where g.id = new.group_id and not g.goedkeuring_verplicht)
+     and exists (
+       select 1 from commitments c
+        where c.goal_id = new.goal_id and c.type = 'penalty' and c.status = 'set'
+     ) then
+    raise exception 'Een doel met een straf of belofte kan niet aan een groep zonder goedkeuring gekoppeld worden'
+      using errcode = 'check_violation';
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function public.bewaak_koppeling_straf_zonder_goedkeuring() from public, anon, authenticated;
+
+drop trigger if exists goal_group_links_straf_zonder_goedkeuring on public.goal_group_links;
+create trigger goal_group_links_straf_zonder_goedkeuring
+  before insert on public.goal_group_links
+  for each row execute function public.bewaak_koppeling_straf_zonder_goedkeuring();
+
 -- 8. De schakelaar ---------------------------------------------------------------------
 
 create or replace function public.zet_groepsgoedkeuring(p_group_id uuid, p_aan boolean, p_bevestigd boolean DEFAULT false)
@@ -906,6 +1165,19 @@ begin
   -- uitleg, de CHECK is de grendel.
   if not p_aan and v_vindbaar then
     return jsonb_build_object('ok', false, 'reason', 'vindbaar');
+  end if;
+
+  -- H3 (aanname, zie 7b): zolang een gekoppeld doel van een actief lid een straf op `set` draagt, gaat goedkeuren niet uit. De
+  -- reden zegt niet van wie en niet welk doel.
+  if not p_aan and exists (
+    select 1
+      from goal_group_links l
+      join goals gl on gl.id = l.goal_id
+      join group_members m on m.group_id = l.group_id and m.user_id = gl.owner_id and m.status = 'active'
+      join commitments c on c.goal_id = l.goal_id and c.type = 'penalty' and c.status = 'set'
+     where l.group_id = p_group_id
+  ) then
+    return jsonb_build_object('ok', false, 'reason', 'straf_loopt');
   end if;
 
   -- `current_user` is hier de eigenaar van deze functie, dus `pin_groepsgoedkeuring()` laat de kolom staan.

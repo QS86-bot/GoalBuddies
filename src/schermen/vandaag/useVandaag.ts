@@ -7,6 +7,7 @@ import {
   fetchAfgevinktOp,
   fetchAfvinkingenPerWeekdoel,
   fetchBevestigingsstanden,
+  fetchZelfBevestigd,
   fetchDagzetten,
   type DagZet,
 } from '@/modules/completions';
@@ -342,6 +343,12 @@ function useKaartdata(tijd: Tijd, weekdoelen: readonly Weekdoel[], ronde: number
     [weekdoelen, ronde],
   );
 
+  /** Welke weken meteen telden omdat de groep geen goedkeuring vraagt — QS8-926. */
+  const { data: zelfBevestigd } = useAsync(
+    weekdoelen.length === 0 ? null : () => fetchZelfBevestigd(weekdoelen.map((w) => w.id)),
+    [weekdoelen, ronde],
+  );
+
   /**
    * Welke weekdoelen vandáág zijn afgevinkt.
    *
@@ -354,7 +361,7 @@ function useKaartdata(tijd: Tijd, weekdoelen: readonly Weekdoel[], ronde: number
     [vandaagLokaal, ronde],
   );
 
-  return { ingeschoven, afvinkingen, bevestigingsstanden, vandaagAf };
+  return { ingeschoven, afvinkingen, bevestigingsstanden, zelfBevestigd, vandaagAf };
 }
 
 /**

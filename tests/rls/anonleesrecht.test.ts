@@ -106,6 +106,10 @@ const REGISTER: Readonly<Record<string, string>> = {};
  *    zweeg — en dan bewaakt hij de kant die stuk kán gaan niet meer.
  */
 const GEEN_CLIENTLEZER: Readonly<Record<string, string>> = {
+  goedkeuring_ontkoppelingen:
+    'Het spoor van een ontkoppeling van een groep met goedkeuren aan (0367, QS8-926, H2). Alleen ' +
+    '`zet_goedkeuring_vereist_bij_insert()` leest hem; een leesbare rij zegt wanneer iemand een groep losliet, ' +
+    'en een client heeft daar niets aan.',
   uurjob_aanroepen:
     'Het logboek van de uurjobs op `pg_cron` (0345, QS8-835). Hoe vaak een job liep is geen ' +
     'gegeven voor een gebruiker; de hartslag loopt via `uurjob_hartslag()`, alleen voor `service_role`.',

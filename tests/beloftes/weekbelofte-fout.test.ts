@@ -43,6 +43,9 @@ describe('de weigeringen van een weekbelofte', () => {
     expect(geval('Een weekbelofte geldt voor je lopende week')).toBe('belofte.fout.week_voorbij');
     expect(geval('Op dit doel staat een straf; een weekbelofte erbij kan niet')).toBe('belofte.fout.doelstraf');
     expect(geval('Je hebt al 3 lopende weekbeloftes')).toBe('belofte.fout.plafond');
+    expect(geval('Een straf of belofte kan niet op een doel dat aan een groep zonder goedkeuring hangt')).toBe(
+      'goedkeuring.straf_zonder_goedkeuring',
+    );
   });
 
   it('23505 en 42501 hebben een eigen zin; al het andere is de terugval', () => {
@@ -58,5 +61,14 @@ describe('de weigeringen van een weekbelofte', () => {
       strafFoutsleutel({ code: '23514', message: 'Op dit doel loopt een weekbelofte; een straf erbij kan niet' }),
     ).toBe('straf.belofte_loopt');
     expect(strafFoutsleutel({ code: '23514', message: 'iets anders' })).toBe('commitment.fout.vastleggen');
+  });
+
+  it('een straf in een groep zonder goedkeuring (0367) krijgt zijn eigen zin', () => {
+    expect(
+      strafFoutsleutel({
+        code: '23514',
+        message: 'Een straf of belofte kan niet op een doel dat aan een groep zonder goedkeuring hangt',
+      }),
+    ).toBe('goedkeuring.straf_zonder_goedkeuring');
   });
 });

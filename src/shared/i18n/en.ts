@@ -210,6 +210,8 @@ export const en: Record<Sleutel, string> = {
 
   'viering.weekdoel.titel': 'Your week is confirmed',
   'viering.weekdoel.tekst': 'A buddy approved your week. It counts.',
+  'viering.zelfbevestigd.titel': 'Your week is in',
+  'viering.zelfbevestigd.tekst': 'Your group does not ask for approval, so your week counts straight away.',
   'viering.mijlpaal.titel': 'Milestone reached',
   'viering.mijlpaal.tekst': 'A piece of your goal is done. This one is worth pausing for.',
   'viering.doel.titel': 'Your goal is done',
@@ -2126,6 +2128,16 @@ export const en: Record<Sleutel, string> = {
   'bevestiging.klassement_uitzetten.uitleg':
     'The leaderboard disappears for everyone in this group. The points are kept and come back if you turn it on again. Everyone gets a message in the group chat.',
   'bevestiging.klassement_uitzetten.knop': 'Yes, turn it off',
+  // QS8-926 (B66, 0367). Turning it off affects every member; the text also says what never changes (a penalty or weekly
+  // promise always needs a buddy).
+  'bevestiging.goedkeuring_uitzetten.titel': 'Turn off buddy approval?',
+  'bevestiging.goedkeuring_uitzetten.uitleg':
+    'A completion in this group will no longer have to be confirmed by a buddy. Finishing a week yourself then counts straight away for the streak and the points, and counts in the group\'s leaderboard. A penalty or weekly promise does not fit in such a group: it always needs a buddy. While anyone in the group has one running, you cannot turn this off. Everyone gets a message in the group chat. You can turn it back on at any time.',
+  'bevestiging.goedkeuring_uitzetten.knop': 'Yes, turn it off',
+  'bevestiging.goedkeuring_aanzetten.titel': 'Turn on buddy approval?',
+  'bevestiging.goedkeuring_aanzetten.uitleg':
+    'A completion in this group will have to be confirmed by a buddy again. What was already finished by yourself stays as it is. Everyone gets a message in the group chat.',
+  'bevestiging.goedkeuring_aanzetten.knop': 'Yes, turn it on',
   'bevestiging.groep_verbergen.titel': 'Hide this group again?',
   'bevestiging.groep_verbergen.uitleg':
     'The group disappears from the search list and nobody can knock any more. Requests that already came in stay and you can still answer them. Nothing changes for the members.',
@@ -2440,6 +2452,14 @@ export const en: Record<Sleutel, string> = {
   'klassement.onbekend': 'This group no longer exists.',
 
   // The "buddy approval" switch — QS8-926 (B66), RPC from 0367.
+  'goedkeuring.beheer_titel': 'Buddy approval',
+  'goedkeuring.beheer_label': 'Buddy approval',
+  'goedkeuring.beheer_aan': 'Is on. A finished week counts once a buddy confirms it.',
+  'goedkeuring.beheer_uit': 'Is off. A week you finish yourself counts straight away.',
+  'goedkeuring.melding_aan': 'Buddy approval is now on.',
+  'goedkeuring.melding_uit': 'Buddy approval is now off.',
+  'goedkeuring.telt_meteen': 'Counts straight away: your group does not ask for approval.',
+  'goedkeuring.zelf_bevestigd': '{wat}: confirmed by yourself',
   'goedkeuring.niet_bevestigd': 'Confirm first that you want this.',
   'goedkeuring.teamgroep': 'A group that belongs to an organisation always needs a buddy to approve.',
   'goedkeuring.automatisch': 'A group that was put together automatically always needs a buddy to approve.',
@@ -2448,6 +2468,10 @@ export const en: Record<Sleutel, string> = {
   'goedkeuring.onbekend': 'This group no longer exists.',
   'goedkeuring.vindbaar':
     'A group that strangers can find always needs a buddy to approve. Turn off being findable first.',
+  'goedkeuring.straf_loopt':
+    'Someone in this group has a penalty or promise running that relies on a buddy approving. Approval stays on while it runs.',
+  'goedkeuring.straf_zonder_goedkeuring':
+    'A penalty or promise does not fit a group where a completion does not need approval.',
 
   // The hero list of an open group — QS8-493, RPC from 0268/0279.
   // ⚠️ The wording follows `bevestiging.groep_openzetten.uitleg`, which is the

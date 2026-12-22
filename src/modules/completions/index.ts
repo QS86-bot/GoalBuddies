@@ -55,6 +55,8 @@ export {
   type Dagafvinking,
 } from './afvinken';
 
+export { fetchZelfBevestigd, isZelfBevestigd } from './zelf-bevestigd';
+
 export { useTeBeoordelen } from './useTeBeoordelen';
 
 export {

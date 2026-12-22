@@ -173,6 +173,12 @@ export {
   zetGroepsgoedkeuring,
   type GoedkeuringReden,
 } from './goedkeuring-zet';
+export {
+  goedkeuringPoort,
+  leesGoedkeuringVerplicht,
+  type GoedkeuringGroep,
+  type GoedkeuringPoort,
+} from './goedkeuring-poort';
 
 export {
   fetchGroepsteller,

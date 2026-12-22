@@ -34,6 +34,8 @@ interface Wereld {
   /** Gedeelde groepen: een beheerder maakt er hoogstens tien per etmaal (`daily_limit`). */
   uit: string;
   aan: string;
+  /** Een groep die test 9 omzet en aan laat staan; test H3-c zet hem daarna weer uit. */
+  omzet: string;
 }
 
 let w: Wereld;
@@ -140,6 +142,20 @@ async function straf(doelId: string, groupId: string) {
     .select('id');
 }
 
+// ⚠️ Het tweede slot toetsen zonder een trigger uit te zetten (`disable trigger` geldt voor de hele database, QS8-481): in één
+//    transactie gaat de groep even op `goedkeuring_verplicht = true`, zodat H3 de belofte doorlaat en `bevries_belofteperiode()`
+//    zelf aan de beurt komt, en gaat hij daarna terug. Faalt het statement, dan rolt de transactie alles terug. De claims zijn
+//    die van Anna: `bevries_belofteperiode()` doet niets zonder `auth.uid()`.
+function belofteViaTweedeSlot(doelId: string, groupId: string, start: IsoDate, terugNaarUit = true): string {
+  return `begin;
+    update groups set goedkeuring_verplicht = true where id = '${groupId}';
+    select set_config('request.jwt.claims', '{"sub":"${w.anna.id}","role":"authenticated"}', true);
+    insert into commitments (goal_id, type, body, confirmed_at, beneficiary_group_id, periode_start, periode_einde)
+    values ('${doelId}', 'penalty', 'Ik trakteer als ik mijn week niet haal', now(), '${groupId}', '${start}', '${addDays(start, 7)}');
+    ${terugNaarUit ? `update groups set goedkeuring_verplicht = false where id = '${groupId}';` : ''}
+    commit;`;
+}
+
 function ruimOp(): void {
   psql(`update commitments c set status = 'cancelled' from goals g
          where g.id = c.goal_id and g.owner_id = '${w.anna.id}' and c.status = 'set'`);
@@ -150,7 +166,7 @@ describe.skipIf(!rlsTestsConfigured || !stackErIs)('een groep kiest of een volto
     const [anna, bram] = await Promise.all([createTestUser('zb-anna'), createTestUser('zb-bram')]);
     psql(`update profiles set tz = 'UTC', week_start_day = 1 where id = '${anna.id}'`);
     const start = userCycle({ weekStartDay: 1, tz: 'UTC' as never }, new Date()).startDate;
-    w = { anna, bram, start, uit: '', aan: '' };
+    w = { anna, bram, start, uit: '', aan: '', omzet: '' };
     w.uit = await groep('Zb-uit', true);
     w.aan = await groep('Zb-aan', false);
   }, SETUP_TIMEOUT);
@@ -258,6 +274,7 @@ describe.skipIf(!rlsTestsConfigured || !stackErIs)('een groep kiest of een volto
 
   it('9. omzetten laat een lopende pending pending en een zelf bevestigde week approved', async () => {
     const g = await groep('Zb-9', false);
+    w.omzet = g;
     const d1 = await doel('Pending blijft', [g]);
     const w1 = await week(d1);
     await dienIn(w1);
@@ -288,7 +305,7 @@ describe.skipIf(!rlsTestsConfigured || !stackErIs)('een groep kiest of een volto
 
   it('NAAD 10. een doelstraf op set: afronden geeft pending, de straf blijft set en vervalt niet door deze feature', async () => {
     ruimOp();
-    const g = w.uit;
+    const g = w.aan;
     const d = await doel('Met straf', [g]);
     const wk = await week(d);
     const s = await straf(d, g);
@@ -310,28 +327,26 @@ describe.skipIf(!rlsTestsConfigured || !stackErIs)('een groep kiest of een volto
   }, TEST_TIMEOUT);
 
   it('NAAD 11. een weekbelofte op set: afronden geeft pending, en beslis_weekbeloftes beslist als zonder deze feature', async () => {
-    for (const uit of [true, false]) {
-      ruimOp();
-      const g = uit ? w.uit : w.aan;
-      const d = await doel(uit ? 'Belofte uit' : 'Belofte aan', [g]);
-      const wk = await week(d);
-      const b = await belofte(d, g, w.start);
-      expect(b.error, `belofte (${uit ? 'uit' : 'aan'})`).toBeNull();
-      const belofteId = (b.data as { id: string }[])[0]!.id;
+    ruimOp();
+    const g = w.aan;
+    const d = await doel('Belofte aan', [g]);
+    const wk = await week(d);
+    const b = await belofte(d, g, w.start);
+    expect(b.error).toBeNull();
+    const belofteId = (b.data as { id: string }[])[0]!.id;
 
-      const c = await dienIn(wk);
+    const c = await dienIn(wk);
 
-      expect(await status(wk), `week (${uit ? 'uit' : 'aan'})`).toBe('pending');
-      expect(await zelf(c)).toBe(false);
-      expect(psql(`select status from commitments where id = '${belofteId}'`)).toBe('set');
+    expect(await status(wk)).toBe('pending');
+    expect(await zelf(c)).toBe(false);
+    expect(psql(`select status from commitments where id = '${belofteId}'`)).toBe('set');
 
-      // Na het einde van de week: een week die niet gebroken is, is een gehouden belofte, in beide groepen hetzelfde.
-      expect(Number(psql(`select beslis_weekbeloftes('${w.anna.id}'::uuid, now() + interval '8 days')`))).toBe(0);
-      expect(psql(`select status from commitments where id = '${belofteId}'`)).toBe('cancelled');
-    }
+    // Na het einde van de week: een week die niet gebroken is, is een gehouden belofte.
+    expect(Number(psql(`select beslis_weekbeloftes('${w.anna.id}'::uuid, now() + interval '8 days')`))).toBe(0);
+    expect(psql(`select status from commitments where id = '${belofteId}'`)).toBe('cancelled');
   }, TEST_TIMEOUT);
 
-  it('12. een belofte aangaan voor een week die al zelf bevestigd is wordt geweigerd', async () => {
+  it('12. het tweede slot: een belofte op een week die al zelf bevestigd is wordt geweigerd, ook als H3 omzeild is', async () => {
     ruimOp();
     const g = w.uit;
     const d = await doel('Al bevestigd', [g]);
@@ -339,16 +354,15 @@ describe.skipIf(!rlsTestsConfigured || !stackErIs)('een groep kiest of een volto
     await dienIn(wk);
     expect(await status(wk)).toBe('approved');
 
-    const b = await belofte(d, g, w.start);
-
-    expect(b.error?.code).toBe('23514');
-    expect(b.error?.message).toContain('zelf hebt bevestigd');
+    // Via de client weigert H3 al (zie test H3-a); hier komt `bevries_belofteperiode()` zelf aan de beurt.
+    expect(() => psql(belofteViaTweedeSlot(d, g, w.start))).toThrow(/zelf hebt bevestigd/);
+    expect(psql(`select goedkeuring_verplicht from groups where id = '${g}'`)).toBe('f');
     expect(psql(`select count(*) from commitments where goal_id = '${d}'`)).toBe('0');
 
-    // Een ander doel in dezelfde week heeft geen last van deze regel.
-    const d2 = await doel('Nog niet bevestigd', [g]);
+    // Een ander doel in dezelfde week heeft geen last van deze regel (in een groep die goedkeuring vraagt).
+    const d2 = await doel('Nog niet bevestigd', [w.aan]);
     await week(d2);
-    expect((await belofte(d2, g, w.start)).error).toBeNull();
+    expect((await belofte(d2, w.aan, w.start)).error).toBeNull();
   }, TEST_TIMEOUT);
 
   it('13. een client kan zelf_bevestigd niet meesturen, en een service_role-insert wordt overschreven', async () => {
@@ -403,4 +417,189 @@ describe.skipIf(!rlsTestsConfigured || !stackErIs)('een groep kiest of een volto
     expect(await status(wk)).toBe('pending');
     expect(await zelf(c)).toBe(false);
   }, TEST_TIMEOUT);
+
+  it('16. K1: een zelf bevestigde week verdient geen weekpas, een door een buddy goedgekeurde wel', async () => {
+    const d = await doel('Zonder pas', [w.uit]);
+    await dienIn(await week(d));
+    expect(psql(`select count(*) from week_pass_events where goal_id = '${d}'`)).toBe('0');
+    expect(psql(`select current_streak from user_streaks where goal_id = '${d}'`)).toBe('1');
+
+    const g = w.aan;
+    const d2 = await doel('Met pas', [g]);
+    const wk = await week(d2);
+    const c = await dienIn(wk);
+    const keur = await w.bram.db
+      .from('completion_approvals')
+      .insert({ completion_id: c, approver_id: w.bram.id, subject_id: w.anna.id, group_id: g, status: 'approved' } as never);
+    expect(keur.error).toBeNull();
+    expect(psql(`select count(*) from week_pass_events where goal_id = '${d2}'`)).toBe('1');
+  }, TEST_TIMEOUT);
+
+  it('NAAD 17. K1 door de echte rollover: zelf bevestigde weken kopen geen weekpas, dus de belofte van de gemiste week wordt verschuldigd', async () => {
+    ruimOp();
+    const g = w.uit;
+    const d = await doel('Rollover', [g]);
+    const bevestigd = await week(d);
+    await dienIn(bevestigd);
+    expect(await status(bevestigd)).toBe('approved');
+
+    // Terug in de tijd (admin): de bevestigde week hoort bij twee cycli terug. De lopende cyclus telt daarna als voorbij
+    // doordat de rollover een grens een week verder krijgt. De belofte gaat erin via het tweede slot (H3 omzeild).
+    psql(`update weekly_goals set cycle_start_date = '${addDays(w.start, -14)}' where id = '${bevestigd}';
+          update completions set cycle_start_date = '${addDays(w.start, -14)}' where weekly_goal_id = '${bevestigd}'`);
+    const gemist = await week(d);
+    psql(belofteViaTweedeSlot(d, g, w.start));
+
+    psql(`select sluit_verstreken_weken_af('${w.anna.id}'::uuid, '${addDays(w.start, 7)}'::date)`);
+    expect(await status(gemist)).toBe('missed');
+    expect(psql(`select count(*) from week_pass_events where goal_id = '${d}'`)).toBe('0');
+
+    psql(`select beslis_weekbeloftes('${w.anna.id}'::uuid, now() + interval '8 days')`);
+    expect(psql(`select status from commitments where goal_id = '${d}'`)).toBe('due');
+  }, TEST_TIMEOUT);
+
+  it('18. H1: een week van een voorbije of een volgende cyclus telt nooit zelf, ook al staat goedkeuren uit', async () => {
+    const d = await doel('Cycli', [w.uit]);
+    const voorbij = await week(d, addDays(w.start, -7));
+    const volgend = await week(d, addDays(w.start, 7));
+    expect(await vereist(voorbij)).toBe(false);
+    expect(await vereist(volgend)).toBe(false);
+
+    const c1 = await w.anna.db.from('completions').insert(indiening(voorbij, { cycle_start_date: addDays(w.start, -7) }) as never).select('id').single();
+    const c2 = await w.anna.db.from('completions').insert(indiening(volgend, { cycle_start_date: addDays(w.start, 7) }) as never).select('id').single();
+
+    expect(c1.error?.message ?? c2.error?.message ?? 'geen fout').toBe('geen fout');
+    expect(await status(voorbij)).toBe('pending');
+    expect(await status(volgend)).toBe('pending');
+    expect(await ledger(voorbij)).toEqual([]);
+    expect(await ledger(volgend)).toEqual([]);
+  }, TEST_TIMEOUT);
+
+  it('NAAD 19. H2: afsluiten, ontkoppelen, een nieuwe week in dezelfde cyclus, afronden: pending, ook na terugkoppelen', async () => {
+    const a = w.aan;
+    const b = w.uit;
+    const d = await doel('Omweg', [a, b]);
+    const eerste = await week(d);
+    expect(await vereist(eerste)).toBe(true);
+    expect((await w.anna.db.rpc('sluit_weekdoel_af', { p_weekly_goal_id: eerste })).error).toBeNull();
+
+    expect((await w.anna.db.from('goal_group_links').delete().eq('goal_id', d).eq('group_id', a)).error).toBeNull();
+    const tweede = await week(d);
+    expect(await vereist(tweede), 'erft true van de afgesloten week van dezelfde cyclus').toBe(true);
+    const c = await dienIn(tweede);
+    expect(await status(tweede)).toBe('pending');
+    expect(await zelf(c)).toBe(false);
+  }, TEST_TIMEOUT);
+
+  it('20. H2: een ontkoppeling zonder eerdere week in die cyclus telt ook, en schuif_weekdoel_door erft mee', async () => {
+    const a = w.aan;
+    const b = w.uit;
+    const d = await doel('Alleen ontkoppeld', [a, b]);
+    expect((await w.anna.db.from('goal_group_links').delete().eq('goal_id', d).eq('group_id', a)).error).toBeNull();
+
+    const nieuw = await week(d);
+    expect(await vereist(nieuw), 'de ontkoppeling van een groep met goedkeuren aan valt in deze cyclus').toBe(true);
+
+    // Een week vooruit (cyclus nog niet begonnen) volgt wel de nieuwe stand.
+    const vooruit = await week(d, addDays(w.start, 7));
+    expect(await vereist(vooruit)).toBe(false);
+
+    // Een gemiste week doorschuiven maakt een nieuwe rij in een andere cyclus: die erft van die cyclus, niet van deze.
+    const gemist = await week(d, addDays(w.start, -7));
+    psql(`update weekly_goals set status = 'missed' where id = '${gemist}'`);
+    const sch = await w.anna.db.rpc('schuif_weekdoel_door', { p_weekly_goal_id: gemist, p_cycle_start_date: w.start });
+    expect((sch.data as { ok?: boolean } | null)?.ok, JSON.stringify(sch.data)).toBe(true);
+    const doorgeschoven = psql(`select goedkeuring_vereist from weekly_goals where goal_id = '${d}' and status = 'todo' and cycle_start_date = '${w.start}' and id <> '${nieuw}'`);
+    expect(doorgeschoven).toBe('t');
+  }, TEST_TIMEOUT);
+
+  it('21. H2: een week die ooit goedkeuring vroeg draagt dat door in dezelfde cyclus, ook als de groep daarna uit gaat', async () => {
+    const g = w.omzet;
+    const d = await doel('Erft van de week', [g]);
+    const eerste = await week(d);
+    expect(await vereist(eerste)).toBe(true);
+    expect((await w.anna.db.rpc('sluit_weekdoel_af', { p_weekly_goal_id: eerste })).error).toBeNull();
+
+    await zet(g, false);
+    try {
+      const tweede = await week(d);
+      expect(await vereist(tweede)).toBe(true);
+      await dienIn(tweede);
+      expect(await status(tweede)).toBe('pending');
+
+      // Een week in een cyclus zonder zo'n voorganger volgt de nieuwe stand wel.
+      expect(await vereist(await week(d, addDays(w.start, 7)))).toBe(false);
+    } finally {
+      await zet(g, true);
+    }
+  }, TEST_TIMEOUT);
+
+  it('22. het tweede slot van de poort: een straf op set die H3 omzeilt, houdt de voltooiing op pending', async () => {
+    ruimOp();
+    const g = w.uit;
+    const d = await doel('Straf via omweg', [g]);
+    const wk = await week(d);
+    psql(`begin;
+      update groups set goedkeuring_verplicht = true where id = '${g}';
+      insert into commitments (goal_id, type, body, confirmed_at, beneficiary_group_id)
+      values ('${d}', 'penalty', 'Ik trakteer de groep', now(), '${g}');
+      update groups set goedkeuring_verplicht = false where id = '${g}';
+      commit;`);
+
+    const c = await dienIn(wk);
+
+    expect(await status(wk)).toBe('pending');
+    expect(await zelf(c)).toBe(false);
+    ruimOp();
+  }, TEST_TIMEOUT);
+
+  it('H3-a. een straf of belofte aangaan op een doel dat aan een groep zonder goedkeuring hangt wordt geweigerd', async () => {
+    const d = await doel('Straf geweigerd', [w.uit]);
+    await week(d);
+
+    const s = await straf(d, w.uit);
+    const b = await belofte(d, w.uit, w.start);
+
+    expect(s.error?.code).toBe('23514');
+    expect(b.error?.code).toBe('23514');
+    // De frontend herkent de weigering aan dit fragment (`strafFoutsleutel`, `koppelDoelAanGroep`): houd het stabiel.
+    expect(s.error?.message).toContain('zonder goedkeuring');
+    expect(b.error?.message).toContain('zonder goedkeuring');
+    expect(psql(`select count(*) from commitments where goal_id = '${d}'`)).toBe('0');
+  }, TEST_TIMEOUT);
+
+  it('H3-b. een doel met een straf op set koppelen aan een groep zonder goedkeuring wordt geweigerd', async () => {
+    const d = await doel('Koppeling geweigerd', [w.aan]);
+    expect((await straf(d, w.aan)).error).toBeNull();
+
+    const k = await w.anna.db.from('goal_group_links').insert({ goal_id: d, group_id: w.uit });
+
+    expect(k.error?.code).toBe('23514');
+    expect(k.error?.message).toContain('zonder goedkeuring');
+    expect(psql(`select count(*) from goal_group_links where goal_id = '${d}'`)).toBe('1');
+  }, TEST_TIMEOUT);
+
+  it('H3-c. goedkeuren uitzetten kan niet zolang een gekoppeld doel van een actief lid een straf op set heeft', async () => {
+    const g = w.omzet;
+    const d = await doel('Straf loopt', [g]);
+    expect((await straf(d, g)).error).toBeNull();
+
+    const r = await w.anna.db.rpc('zet_groepsgoedkeuring' as never, { p_group_id: g, p_aan: false, p_bevestigd: true } as never);
+    expect(r.data).toEqual({ ok: false, reason: 'straf_loopt' });
+    expect(psql(`select goedkeuring_verplicht from groups where id = '${g}'`)).toBe('t');
+
+    // Een ingetrokken straf laat het weer toe.
+    psql(`update commitments set status = 'cancelled' where goal_id = '${d}'`);
+    await zet(g, false);
+  }, TEST_TIMEOUT);
+
+  it('H3-d. invariant: nergens staat een straf op set op een doel dat aan een groep zonder goedkeuring hangt', () => {
+    // Na de hele reeks hierboven, inclusief de omwegen via het tweede slot: de transactie van de omweg is teruggedraaid.
+    expect(
+      psql(`select count(*) from commitments c
+              join goal_group_links l on l.goal_id = c.goal_id
+              join groups g on g.id = l.group_id
+             where c.type = 'penalty' and c.status = 'set' and not g.goedkeuring_verplicht`),
+    ).toBe('0');
+  });
 });
