@@ -4,6 +4,12 @@
 > de database komt. Houd het actueel tíjdens het bouwen. Straks is dit ook de
 > migratiehandleiding naar Vercel.
 
+## ⚠️ QS8-965: eerst `doelcoach`, dan de app
+
+`doelcoach` weigert sinds QS8-965 een plan zonder antwoord op de gezondheidsvraag, en elke mijlpaaltip. **Deploy de functie eerst en de app direct
+daarna.** Andersom gaat het antwoord op die vraag mee naar de AI-provider en is er geen grendel. Uitleg in
+`docs/decisions/2026-12-22-eerst-de-vraag-dan-de-ai.md`.
+
 ## Huidige omgeving
 
 | | |
