@@ -122,9 +122,14 @@ meldingsuur is 19:00 lokaal, verschoven door de stille uren.
 - **Besluit Quinten 22-12: aan bij uitrol** (reactie op QS8-932, keuze b, via de
   keuzepagina). Het advies was standaard uit, omdat het een eerste uitgaande stroom naar
   echte mensen is; Quinten koos uitdrukkelijk anders. `applaus_melding_aan()` geeft in
-  0367 `true`. De grenzen hangen niet aan de vlag en blijven in de database: hoogstens
-  één melding per lokale dag (index en trigger), alleen met `notify_approval_received`,
-  en de tekst noemt geen naam en geen aantal. Uitzetten is een migratie van één regel.
+  0367 `true`. De grenzen hangen niet aan de vlag. In de database (index, trigger en RPC):
+  hoogstens één melding per lokale dag, en alleen met `notify_approval_received`. In de
+  vaste tekst: geen naam en geen aantal. **Alleen in de job**, zoals bij elke pushsoort:
+  de stille uren (`meldingPoortReden()` in `stuur()`) en het uur van 19:00 lokaal.
+  Uitzetten is een migratie van één regel.
+  ⚠️ `notify_approval_received` staat standaard aan. "Aan bij uitrol" betekent dus in
+  de praktijk: aan voor vrijwel iedereen met een pushtoken die die dag applaus kreeg.
+  Dat is het besluit; het staat hier zodat niemand het voor een opt-in aanziet.
   De volgorde van uitrollen staat in `docs/DEPLOY.md` §2.5c.
 - **Afdrukken akkoord, en ook groepen van onbekenden mogen applaus geven** (keuze a),
   zoals gebouwd. Zelfde reactie.
@@ -175,6 +180,7 @@ gedraaid. De rij noemt de test die omviel.
 | M18b filter van `applaus_melding_voor()` weg | dezelfde |
 | M19 voorkeurstoets uit `applaus_melding_voor()` | stuurt niets aan wie de voorkeur heeft uitgezet, ook met de vlag aan |
 | M20 vlag in 0367 terug naar `false` | staat aan zoals 0367 hem uitrolt |
+| M21 voorkeurstoets uit de trigger | stuurt niets aan wie de voorkeur heeft uitgezet (de handmatige rij); als gevolg ook "één keer ja", want de dag is dan bezet |
 
 📏 De eerste ronde liet M5a, M5b, M8 en M13 groen: twee grendels die elkaar overlappen
 (stand en drempel; dagtoets en `created_at` na de vorige melding) en een datumtoets die
@@ -198,6 +204,14 @@ gevaar. Twee punten met risico Laag zijn direct verwerkt. Het filter van
 en M18b. Daarnaast zijn twee verouderde commentaarregels gecorrigeerd.
 L1 staat in `docs/ENGINEER-REVIEW.md`; L2 (applaus ook in groepen van onbekenden) en L3
 (de `.in()` van vijftig ids) zijn als aanname en als gemeten in orde genoteerd.
+
+Een vierde ronde keek alleen naar het aanzetten van de push (een nieuwe uitgaande
+stroom) en gaf **akkoord**, zonder bevindingen van risico Hoog of Middel. De vier punten
+van risico Laag zijn direct verwerkt:
+- de voorkeur wordt nu ook in de trigger afgedwongen (M21);
+- de stille uren staan in dit document als een grens die alleen de job bewaakt;
+- een onjuiste zin in DEPLOY is gecorrigeerd, en er staat een controlestap bij;
+- in `regels.ts` stond nog "standaard uit", en dat is aangepast.
 
 ## Aannames
 

@@ -64,9 +64,9 @@
 --    QS8-932, keuze b). Een eerste uitgaande stroom naar echte mensen is grens 1, en
 --    het advies was standaard uit (patroon 0310); Quinten koos uitdrukkelijk anders.
 --    `applaus_melding_aan()` blijft het ene knopje: uitzetten is een migratie van één
---    regel. De grenzen hangen er niet aan en blijven in de database: hoogstens één
---    melding per lokale dag (index plus trigger), alleen met `notify_approval_received`,
---    en de tekst noemt geen naam en geen aantal.
+--    regel. De grenzen hangen er niet aan. In de database (index, trigger, RPC):
+--    hoogstens één melding per lokale dag, alleen met `notify_approval_received`. De
+--    vaste tekst noemt geen naam en geen aantal. Alleen in de job: de stille uren.
 --
 -- ⚠️ **Geen verwijzing naar `groups.zichtbaarheid`**: identiek in een beschermde
 --    en een open groep.
@@ -340,6 +340,13 @@ begin
   perform pg_advisory_xact_lock(hashtextextended('applause_digest:' || new.user_id::text, 0));
 
   if not public.applaus_melding_aan() then
+    raise exception using errcode = 'P0001', message = 'applause_digest_geweigerd';
+  end if;
+
+  -- ⚠️ De voorkeur is per persoon het laatste woord, ook voor een schrijver die de
+  --    job omzeilt (security-review ronde 4). Zelfde kolom als `applaus_melding_voor()`.
+  if not exists (select 1 from profiles p
+                 where p.id = new.user_id and p.notify_approval_received) then
     raise exception using errcode = 'P0001', message = 'applause_digest_geweigerd';
   end if;
 

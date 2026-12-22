@@ -57,7 +57,7 @@ export type Melding =
   | 'commitment_reverted'
   /** QS8-755: één positieve dagmelding per groep. Standaard uit (0310). */
   | 'group_digest'
-  /** QS8-932: één bundel per dag voor applaus op een goedgekeurde voltooiing. Standaard uit (0367). */
+  /** QS8-932: één bundel per dag voor applaus op een goedgekeurde voltooiing. Aan bij de uitrol, besluit Quinten 22-12-2026 (0367). */
   | 'applause_digest';
 
 /**

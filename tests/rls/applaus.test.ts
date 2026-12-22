@@ -462,6 +462,8 @@ describe.skipIf(!beschikbaar)('de gebundelde applausmelding: hoogstens één per
     psql(`update public.profiles set notify_approval_received = false where id = '${amsterdam.id}'`);
     try {
       expect(melding(amsterdam)).toBe('f');
+      // En de database weigert de rij ook als een schrijver de job omzeilt.
+      expect(() => verstuur(amsterdam)).toThrow(/applause_digest_geweigerd/);
     } finally {
       psql(`update public.profiles set notify_approval_received = true where id = '${amsterdam.id}'`);
     }

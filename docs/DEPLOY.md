@@ -626,8 +626,11 @@ Volgorde op productie:
 2. **`npx supabase functions deploy notificaties`.** De job roept
    `applaus_melding_voor()` aan. Draait de nieuwe functie vóór 0367, dan faalt die
    aanroep elk uur voor elk profiel. Dat stopt de rest van het verkeer niet, want een
-   fout geeft `false`, maar het vult de logs. En `stuur()` zou een rij met een soort
-   proberen te schrijven die de CHECK nog niet kent.
+   fout geeft `false` en `stuur()` wordt dan niet bereikt, maar het vult de logs.
+   Controleer na deze stap dat productie draait wat de migratie belooft:
+   `select public.applaus_melding_aan()` geeft `t`, en `pg_get_functiondef()` van
+   `applaus_melding_voor` en `notifications_sent_applaus_grens` komt overeen met 0367.
+   Het eerste mogelijke verzendmoment is 19:00 lokaal op de dag van de uitrol.
 3. **`npm run types:db`**. Haal daarna de typebrug
    `src/modules/completions/applaus.tijdelijk.ts` weg, met zijn rijen in
    `tests/beloftes/typebrug-register.ts` en `tests/beloftes/typecorrecties.test.ts`.
