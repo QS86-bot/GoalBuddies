@@ -77,6 +77,30 @@ K1, H3 en H5 zijn besloten door Quinten op 22-12-2026 (reactie op QS8-926); H1 e
   van een groep met goedkeuren uit geeft de reden `goedkeuring_uit` in `zet_groepsontdekbaarheid()`.
 - De bewijseis (`enforce_evidence_policy()`) blijft gelden.
 
+## ⚠️ De definer-ratel van de adviseur gaat na de uitrol van 109 naar 110
+
+Er komt precies één bevinding `authenticated_security_definer_function_executable` bij: **`zet_groepsgoedkeuring(p_group_id
+uuid, p_aan boolean, p_bevestigd boolean)`**. 📏 Gemeten in de lokale opbouw met `has_function_privilege('authenticated', …)`
+over alle definers die 0367 aanmaakt of herdefinieert. Van die functies zijn er maar twee uitvoerbaar voor `authenticated`.
+`zet_groepsontdekbaarheid(uuid, boolean, boolean)` is de tweede, en die stond al in de 109: zijn grant komt uit 0144 en zijn
+handtekening verandert niet. Alle andere nieuwe definers zijn triggerfuncties of interne helpers. Hun `revoke` noemt
+`authenticated`, en `tests/rls/functiegrants.test.ts` legt dat vast.
+
+**Waarom hij niet te voorkomen is.** De functie is de enige schrijver van `groups.goedkeuring_verplicht`, en die kolom is
+met opzet voor geen enkele client schrijfbaar. In dezelfde transactie schrijft hij ook een `group_events`-rij en een
+systeembericht. Een client mag geen van die drie schrijven: de kolom heeft geen grant, en voor een systeembericht geldt de
+allowlist-CHECK, die een client-insert weigert. Als `security invoker` zou de functie precies die grants nodig hebben, en
+dan kan een client de schakelaar zonder bevestiging en zonder spoor omzetten. Dat verbiedt domeinregel 3. Het is dezelfde
+vorm en dezelfde reden als `zet_groepsklassement()` (0336) en `zet_groepszichtbaarheid()`. De functie heeft `set search_path
+= public, pg_temp`. Ze is niet uitvoerbaar voor `anon`. De eerste toets is `auth.uid()`. Een reden als `teamgroep` of `automatisch` krijgt
+alleen wie de groep al mag lezen, en de beheerderstoets (`is_group_admin()`) komt vóór elke schrijfactie. 📏 Nagelopen
+met `pg_get_functiondef()` in de lokale opbouw.
+
+**Wordt zwaarder als:** de functie ooit iets anders teruggeeft dan een reden en een stand. Of als ze uitvoerbaar wordt voor
+`anon`. Of als de beheerderstoets niet meer vóór elke schrijfactie staat, of een weigerreden bereikbaar wordt voor wie de groep niet mag lezen. Dan is het geen bekende vorm meer maar een nieuwe opening. Het
+plafond gaat pas omhoog na een meting op productie (`get_advisors`, alleen lezen) die per naam laat zien dat er precies deze
+ene bij is gekomen en geen andere.
+
 ## Metingen en keuzes
 
 - 📏 Weekdoelen bestaan vooruit: `weekdoel_cyclus_klopt()` laat een cyclus toe tot `vandaag + 7`. De monotone grendel
