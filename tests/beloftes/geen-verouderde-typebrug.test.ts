@@ -63,6 +63,28 @@ describe('G2 — een ingang die overbodig is geworden', () => {
   });
 });
 
+describe('G2 met tabel.kolom — een kolomnaam die op een andere tabel al bestaat (QS8-990)', () => {
+  const bron = [{ pad: INGANG.pad, bron: '// staat nog niet in `src/lib/database.types.ts`' }];
+  const register = [{ ...INGANG, sleutel: 'stappen.dagen' }];
+  const blok = (naam: string, kolommen: string) => `      ${naam}: {\n        Row: {\n          ${kolommen}\n        }\n      }\n`;
+  const soorten = (types: string) => vindBruggen({ bronnen: bron, types, register }).map((v) => v.soort);
+
+  it('telt dezelfde kolom op een andere tabel niet mee, ervoor en erna', () => {
+    const ander = blok('weken', 'dagen: number | null');
+    expect(soorten(ander + blok('stappen', 'id: string') + ander)).toEqual([]);
+  });
+
+  it('is rood zodra de tabel zelf de kolom kent', () => {
+    expect(soorten(blok('weken', 'id: string') + blok('stappen', 'dagen: number | null'))).toEqual(['overbodig']);
+  });
+
+  it('vindt het blok van de tabel in de échte typen, anders gaat de wekker nooit af', () => {
+    const { types } = leesRepo();
+    const echt = [{ ...INGANG, sleutel: 'weekly_plan_steps.ceiling_text' }];
+    expect(vindBruggen({ bronnen: bron, types, register: echt }).map((v) => v.soort)).toEqual(['overbodig']);
+  });
+});
+
 describe('G3 — een ingang zonder bewering', () => {
   it('is rood: het register is verouderd', () => {
     const v = vindBruggen({

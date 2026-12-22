@@ -364,6 +364,8 @@ export const nl = {
   //    "mijlpalen", dus "1 mijlpalen" bestond gewoon.
   'eenheid.mijlpaal_een': '1 mijlpaal',
   'eenheid.mijlpaal_meer': '{n} mijlpalen',
+  'eenheid.dag_een': '1 dag',
+  'eenheid.dag_meer': '{n} dagen',
   'eenheid.week_een': '1 week',
   'eenheid.week_meer': '{n} weken',
 
@@ -2891,6 +2893,9 @@ export const nl = {
   'weekplan.vloer': 'De vloer: wat je op je slechtste week nog haalt',
   'weekplan.plafond': 'Het plafond: wat je wilt halen',
   'weekplan.bewaren': 'Bewaren',
+  'weekplan.dagen_nodig': 'Kies op hoeveel dagen je hieraan werkt.',
+  'weekplan.dagen_regel': 'Plafond: {plafond}, vloer: {vloer}',
+  'weekplan.dagen_regel_zonder_vloer': 'Plafond: {plafond}',
   'weekplan.annuleren': 'Laat maar',
   'weekplan.verwijder_label': 'Haal "{titel}" uit het plan',
   'weekplan.omhoog_label': 'Zet "{titel}" eerder in het plan',

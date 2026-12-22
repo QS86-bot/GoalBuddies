@@ -224,6 +224,8 @@ export const en: Record<Sleutel, string> = {
 
   'eenheid.mijlpaal_een': '1 milestone',
   'eenheid.mijlpaal_meer': '{n} milestones',
+  'eenheid.dag_een': '1 day',
+  'eenheid.dag_meer': '{n} days',
   'eenheid.week_een': '1 week',
   'eenheid.week_meer': '{n} weeks',
 
@@ -2352,6 +2354,9 @@ export const en: Record<Sleutel, string> = {
   'weekplan.vloer': 'The floor: what you still manage on your worst week',
   'weekplan.plafond': 'The ceiling: what you are aiming for',
   'weekplan.bewaren': 'Save',
+  'weekplan.dagen_nodig': 'Choose how many days you will work on this.',
+  'weekplan.dagen_regel': 'Ceiling: {plafond}, floor: {vloer}',
+  'weekplan.dagen_regel_zonder_vloer': 'Ceiling: {plafond}',
   'weekplan.annuleren': 'Never mind',
   'weekplan.omhoog_label': 'Move "{titel}" earlier in the plan',
   'weekplan.omlaag_label': 'Move "{titel}" later in the plan',
