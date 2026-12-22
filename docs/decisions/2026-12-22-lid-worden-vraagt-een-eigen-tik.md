@@ -1,8 +1,9 @@
 # Lid worden vraagt een eigen tik — QS8-964
 
 Datum: 22-12-2026. Vervangt het automatische deel van besluit A49
-(`docs/decisions/007-besluitenronde-25-08.md`). De opdracht kwam van de orchestrator: *"Toetreden vraagt altijd
-een eigen tik van het account dat lid wordt."*
+(`docs/decisions/007-besluitenronde-25-08.md`). **Besluit Quinten 22-12-2026**
+(doorgegeven via de orchestrator): lid worden vraagt altijd een eigen tik van het account dat lid wordt, en de ene
+extra tik voor een nieuwe gebruiker is akkoord.
 
 ## Wat er mis was
 
