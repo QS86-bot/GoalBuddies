@@ -166,7 +166,7 @@ describe.skipIf(!beschikbaar)('de avondsamenvatting (0368)', () => {
       update profiles set meldingsrust = 'direct' where id = pg_temp.id('carol');
       select pg_temp.zet('b_rpc', pg_temp.los('carol'));
       select pg_temp.zet('b_insert', ${los('Twee')});
-      select pg_temp.zet('sleutels', count(distinct substring(pg_get_functiondef(oid) from 'hashtextextended\\(''([a-z_]+:)'))::text)
+      select pg_temp.zet('sleutels', string_agg(coalesce(substring(pg_get_functiondef(oid) from 'hashtextextended\\(''([a-z_]+:)'), 'geen'), ','))
         from pg_proc where proname in ('notifications_sent_groepssamenvatting_grens', 'notifications_sent_groepsdigest_grens');
     `);
     expect(u.a_los).toBe('ok');
@@ -175,7 +175,7 @@ describe.skipIf(!beschikbaar)('de avondsamenvatting (0368)', () => {
     expect(u.b_rpc).toBe('');
     expect(u.b_insert).toBe('P0001');
     // Eén slot voor beide soorten, anders zien twee gelijktijdige runs elkaar niet.
-    expect(u.sleutels).toBe('1');
+    expect(u.sleutels).toBe('groepsnieuws:,groepsnieuws:');
   }, TEST_TIMEOUT);
 
   it('vertelt een venster dat al verteld is niet nog eens, ook niet na tien uur', () => {

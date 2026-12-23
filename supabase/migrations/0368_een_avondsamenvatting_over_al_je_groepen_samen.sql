@@ -41,6 +41,14 @@
 --    een groep en verder niets: geen persoon, aantal gebeurtenissen of tijdstip.
 -- ⚠️ **Geen nieuws is geen bericht.** Nul rijen betekent dat er niets verstuurd wordt.
 -- ⚠️ **Geen verwijzing naar `groups.zichtbaarheid`**: open en beschermd geven hetzelfde.
+--
+-- Vijf regels uit 0310 komen aangescherpt terug: elk kreeg er een voorwaarde bij, en het slot een
+-- gedeelde sleutel. Er is geen grens weg.
+-- laat bewust vallen: and exists (select 1 from profiles p where p.id = p_user_id and p.notify_group_digest)
+-- laat bewust vallen: where n.user_id = p_user_id and n.kind = 'group_digest' and n.ref_id = g.id),
+-- laat bewust vallen: perform pg_advisory_xact_lock(hashtextextended('group_digest:' || new.user_id::text, 0));
+-- laat bewust vallen: and p.notify_group_digest)
+-- laat bewust vallen: where d.user_id = new.user_id and d.group_id = new.ref_id) then
 
 begin;
 
