@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 
 import { ROUTE_AANMELDEN } from '@/modules/auth';
 import { bewaarProefplan, PROEFPLAN_BEWAARDAGEN, trekProefplanIn, type ProefplanInvoer } from '@/modules/goals';
-import { GevoeligheidsVraag, type Gevoeligheid } from '@/schermen/doel';
+import { PlanGevoeligheidsVraag, type Gevoeligheid } from '@/schermen/doel';
 import { t } from '@/shared/i18n';
 import { Body, Button, Caption, Card, Knoppenrij, Sectie } from '@/shared/ui';
 
@@ -45,7 +45,13 @@ export function Meenemen({ invoer }: { readonly invoer: ProefplanInvoer }) {
     <Card>
       <Sectie kop={t('proefplan.mee_kop')}>
         <Body muted>{t('proefplan.mee_tekst', { dagen: PROEFPLAN_BEWAARDAGEN })}</Body>
-        <GevoeligheidsVraag waarde={gevoelig} onKies={setGevoelig} disabled={bezig} />
+        <PlanGevoeligheidsVraag
+          waarde={gevoelig}
+          onKies={setGevoelig}
+          disabled={bezig}
+          vraag={t('gevoelig.vraag')}
+          uitleg={t('gevoelig.uitleg')}
+        />
         {gevoelig === 'ja' ? <Body>{t('proefplan.mee_toestemming')}</Body> : null}
         {fout === null ? null : <Caption danger>{fout}</Caption>}
         <Knoppenrij>

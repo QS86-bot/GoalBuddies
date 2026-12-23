@@ -14,7 +14,7 @@ import {
 } from '@/modules/goals';
 import { t } from '@/shared/i18n';
 import { useTheme } from '@/shared/theme';
-import { Body, Button, Caption, Card, Choice, Field, Pictogram, Sectie, Subheading, Toelichting } from '@/shared/ui';
+import { Body, Button, Caption, Card, Choice, Field, Toelichting } from '@/shared/ui';
 
 import { Meenemen } from './Meenemen';
 import { Weken } from './Weken';

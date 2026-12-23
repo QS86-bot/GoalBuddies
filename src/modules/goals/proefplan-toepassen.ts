@@ -47,6 +47,9 @@ export async function maakDoelVanProefplan(
     title: invoer.doel,
     floor_text: vloerTekst(w),
     ceiling_text: plafondTekst(w),
+    // ⚠️ De dagen staan in de tekst; het doel krijgt geen ritme mee, dus de stap draagt geen eigen dagen (QS8-990, batch M).
+    floor_days: null,
+    ceiling_days: null,
   }));
   if (eerste === undefined) return { ok: true, waarde: { goalId, volledig: false } };
 

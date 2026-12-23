@@ -14,7 +14,8 @@ export type Gevoeligheid = 'ja' | 'nee' | null;
  *    bij te bewaren. Het gaat alleen met de job mee.
  *
  * ⚠️ Sinds QS8-1007 vraagt `/doel/plan` met `GevoeligKeuzeVeld` (drie keuzes, bewaard bij het doel). Dit component
- *    blijft voor het voorstel van een to-do (QS8-902): daar is het antwoord ja of nee en gaat het met de job mee (batch M).
+ *    blijft voor het voorstel van een to-do (QS8-902) en het meenemen van een proefplan (QS8-952): daar is het
+ *    antwoord ja of nee en gaat het met de job of het verzoek mee (batch M).
  */
 export function PlanGevoeligheidsVraag({
   waarde,
