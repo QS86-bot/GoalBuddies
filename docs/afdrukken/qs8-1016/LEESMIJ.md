@@ -1,6 +1,7 @@
 # Afdrukken QS8-1016
 
-Het scherm Vandaag met drie ingediende weken: plafond ingediend, vloer ingediend en een week zonder vloer. 390 breed,
+Het scherm Vandaag met vier ingediende weken: plafond ingediend, vloer ingediend, een week zonder vloer en een week waarvan
+het niveau niet geladen kon worden. 390 breed,
 dubbele pixeldichtheid, uiterlijk B en C-baai, licht en donker.
 
 **Wat dit is:** de echte webexport van deze tak in Chromium. **Wat dit niet is:** Supabase is nagebootst (`tests/browser/nep-app.ts`)

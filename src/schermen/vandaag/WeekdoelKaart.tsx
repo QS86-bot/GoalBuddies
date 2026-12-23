@@ -80,7 +80,7 @@ type KaartProps = {
    * Wat er voor deze week is ingediend — QS8-1016. Verplicht, zodat een tweede plek die deze kaart neerzet hem niet
    * kan vergeten.
    *
-   * ⚠️ `undefined` is: niets ingediend, nog niet geladen, of de ophaal mislukte.
+   * ⚠️ `undefined` is: niets ingediend, nog niet geladen, of de ophaal mislukte. De kaart zegt dan alleen "Gehaald".
    */
   readonly ingediendNiveau: Niveau | undefined;
   /**

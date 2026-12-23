@@ -18,6 +18,7 @@ import { renderScherm, ruimAllesOp } from './scherm';
  *   B  `ingediendNiveau` niet doorgeven in `delen.tsx` -> rood: idem (en `tsc` rood, de prop is verplicht).
  *   C  `useVandaag` vraagt de niveaus niet op -> rood: idem.
  *   D  de `heeftVloer`-voorwaarde weg -> rood: de twee gevallen zonder vloer.
+ *   F  `labelFor` terug naar "alles wat geen plafond is, is de vloer" -> rood: de twee gevallen 'niet geladen'.
  */
 
 vi.mock('expo-image-picker', () => ({}));
@@ -76,7 +77,7 @@ function Scherm() {
   return createElement(KaartenLijst, { v: useVandaag() });
 }
 
-async function toon(status: string, vloer: string | null, niveau: 'floor' | 'ceiling') {
+async function toon(status: string, vloer: string | null, niveau: 'floor' | 'ceiling' | null) {
   db.weekdoelen = [
     {
       id: 'w1',
@@ -90,7 +91,7 @@ async function toon(status: string, vloer: string | null, niveau: 'floor' | 'cei
       cycle_start_date: (db.profiel as { week_start_day: number }).week_start_day === 1 ? '2026-11-23' : '2026-11-22',
     },
   ];
-  db.niveaus = new Map([['w1', niveau]]);
+  db.niveaus = new Map(niveau === null ? [] : [['w1', niveau]]);
   const scherm = await renderScherm(Scherm);
   for (let i = 0; i < 4; i += 1) await scherm.wacht();
   return scherm.tekst();
@@ -136,6 +137,13 @@ for (const g of [
       const tekst = await toon('approved', 'drie keer', 'ceiling');
       expect(tekst).toContain(PLAFOND());
       expect(tekst).not.toContain(VLOER());
+    });
+
+    it('niveau niet geladen: beweert geen vloer en geen plafond', async () => {
+      const tekst = await toon('pending', 'drie keer', null);
+      expect(tekst).toContain(wacht(t('weekdoel.gehaald')));
+      expect(tekst).not.toContain(VLOER());
+      expect(tekst).not.toContain(PLAFOND());
     });
 
     it('zonder vloer', async () => {
