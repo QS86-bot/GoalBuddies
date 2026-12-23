@@ -77,6 +77,11 @@ export const BRUGGEN: readonly Brug[] = [
     reden: 'migratie 0368 (QS8-977) staat nog niet op productie; de bevestiging per groep',
   },
   {
+    pad: 'src/modules/commitments/strafvraag.tijdelijk.ts',
+    sleutel: 'doel_strafvraag',
+    reden: 'migratie 0369 (QS8-982) staat nog niet op productie; de vraag "zo houden of intrekken"',
+  },
+  {
     pad: 'src/modules/organisaties/teamdoelen.ts',
     // Niet `p_antwoord`: die naam komt al met `zet_gevoeligheid()` (0367) in de typen.
     sleutel: 'bevestig_delen',

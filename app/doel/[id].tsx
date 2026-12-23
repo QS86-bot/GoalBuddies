@@ -14,7 +14,7 @@ import {
 } from '@/schermen/doel';
 import { Koppelactie, Koppelvraag, laadDeelstand } from '@/schermen/doel/DeelBevestiging';
 import { GevoeligheidsVraag } from '@/schermen/doel/GevoeligheidsVraag';
-import { StrafIntrekken } from '@/schermen/straf';
+import { StrafIntrekken, StrafVraag } from '@/schermen/straf';
 import { LosAandeel } from '@/schermen/teamdoel';
 import {
   beslissendeGroep,
@@ -363,6 +363,15 @@ export default function DoelDetail() {
             <LosAandeel goalId={d.id} />
 
             {d.owner_id === userId ? <GevoeligheidsVraag key={d.id} goalId={d.id} onGewijzigd={herlaad} /> : null}
+
+            {d.owner_id === userId ? (
+              <StrafVraag
+                goalId={d.id}
+                commitments={commitments}
+                metUitstelverzoek={uitstelGevraagd(verzoek, besluit)}
+                onKlaar={herlaad}
+              />
+            ) : null}
 
             <GedeeldMet
               goalId={d.id}
