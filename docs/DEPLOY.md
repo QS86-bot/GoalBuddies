@@ -1905,7 +1905,7 @@ Supabase-antwoord, geen token, geen foto. Het waarom staat in
 
 | Bestand | Wat erin staat |
 |---|---|
-| `sw-lijst.json` | elk schilbestand met zijn SHA-256, en een `bouw` die uit die inhoud volgt |
+| `sw-lijst.json` | elk schilbestand met zijn SHA-256, en een `bouw` die uit die inhoud volgt. Een afbeelding boven 512 KiB stopt de bouw |
 | `sw.js` | `public/sw.js` met diezelfde `bouw` ingevuld |
 
 `npm run build` doet het ook, zodat elke lokale export dezelfde vorm heeft. De
@@ -1926,7 +1926,10 @@ met status 200 en `application/json`.
 **Na het live zetten haalt de deploy de schil op zoals een browser.** Hij
 vraagt `/sw-lijst.json`, `/sw.js` en elk bestand uit de lijst live op, en toetst
 het bouw-id en de SHA-256 per bestand (`beoordeelSchil()` in
-`scripts/pwa-controle.mjs`). Wordt dat rood, dan installeert geen enkele browser
+`scripts/pwa-controle.mjs`). Een afbeelding toetst hij op type en grootte, want
+de CDN van Hostinger codeert elke PNG opnieuw (QS8-1003); hij noemt hoeveel dat
+er zijn, en dat is geen fout. Uitleg in
+`docs/decisions/2026-12-23-een-afbeelding-in-de-schil-heeft-geen-som.md`. Wordt dat rood, dan installeert geen enkele browser
 de nieuwe worker. Bezoekers met een worker houden dan hun vorige bouw. Wie nog
 nooit een worker had, opent niet offline en kan geen meldingen aanzetten.
 ⚠️ **Herstel het binnen een uur (vaak: een cache van de host legen en opnieuw
@@ -1940,7 +1943,8 @@ krijgt.
    ándere `sw.js`. De browser ziet dat bij de volgende navigatie, en de app
    vraagt er ook om bij terugkeer naar het tabblad (hoogstens eens per uur).
 2. De nieuwe worker installeert alleen als `sw-lijst.json` dezelfde `bouw`
-   draagt en elk bestand op zijn som klopt. Een halve upload installeert dus
+   draagt en elk bestand op zijn som klopt (een afbeelding: op type en
+   grootte). Een halve upload installeert dus
    niet; de vorige worker en zijn cache blijven staan.
 3. Lukt het, dan neemt hij meteen over (`skipWaiting` en `clients.claim`). Een
    tabblad dat al open stond krijgt de balk *"Er is een nieuwe versie"* met

@@ -330,6 +330,7 @@ export const en: Record<Sleutel, string> = {
   'weekpas.punt_toch_af': 'Last week was not completed, but your streak continues. One point did come off for that week.',
   'laden.mislukt': 'Something went wrong while loading. Try again; if it keeps failing, it is on us.',
   'laden.opnieuw': 'Try again',
+  'mijlpaal.procent': '{procent}%',
   'mijlpaal.voortgang_label': '{gehaald} of {totaal} milestones reached',
   'uitnodiging.open_waarschuwing': 'If you join, this group also sees your missed weeks.',
   'uitnodiging.titel': 'You have been invited',
