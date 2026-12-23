@@ -355,7 +355,7 @@ describe('wat Beschermd belooft en wat het niet belooft (QS8-798, A57)', () => {
   ] as (keyof typeof nl & keyof typeof en)[];
 
   it('belooft nergens meer "niet je weken" of "niet je punten", in geen enkele sleutel', () => {
-    // Sinds 0077 zijn lopende en goedgekeurde weken leesbaar voor een lid, en sinds A57
+    // Sinds 0077 zijn ingediende en goedgekeurde weken leesbaar voor een lid, en sinds A57
     // (0333) heeft ook een beschermde groep een klassement.
     for (const [taal, catalogus] of [['nl', nl], ['en', en]] as const) {
       for (const [sleutel, zin] of Object.entries(catalogus)) {
@@ -396,10 +396,10 @@ describe('wat Beschermd belooft en wat het niet belooft (QS8-798, A57)', () => {
     }
   });
 
-  it('noemt in elke beschermde tekst dat lopende en goedgekeurde weken zichtbaar zijn', () => {
+  it('noemt in elke beschermde tekst dat ingediende en goedgekeurde weken zichtbaar zijn', () => {
     for (const sleutel of BESCHERMD) {
-      expect(nl[sleutel], `nl:${sleutel}`).toMatch(/lopende en goedgekeurde weken/i);
-      expect(en[sleutel], `en:${sleutel}`).toMatch(/current and approved weeks/i);
+      expect(nl[sleutel], `nl:${sleutel}`).toMatch(/ingediende en goedgekeurde weken/i);
+      expect(en[sleutel], `en:${sleutel}`).toMatch(/submitted and approved weeks/i);
     }
   });
 
@@ -444,6 +444,34 @@ describe('wat Beschermd belooft en wat het niet belooft (QS8-798, A57)', () => {
     expect(en['uitnodiging.klassement_team']).toBe('This group has no leaderboard.');
     expect(nl['uitnodiging.klassement_team']).not.toMatch(/later|aanzetten|beheerder/i);
     expect(en['uitnodiging.klassement_team']).not.toMatch(/later|turn|admin/i);
+  });
+
+  it('zegt bij elke koppeluitleg wanneer de groep je notities en foto\u2019s ziet (QS8-992)', () => {
+    // 0419: `note` en de bewijsfoto zijn voor een groepsgenoot alleen leesbaar zolang de week `pending` is.
+    const sleutels = [
+      'koppel.uitleg_beschermd',
+      'koppel.uitleg_open',
+      'deling.uitleg_beschermd',
+      'deling.uitleg_open',
+    ] as const;
+    for (const sleutel of sleutels) {
+      expect(nl[sleutel], `nl:${sleutel}`).toContain(
+        'Je notities en foto\u2019s alleen zolang een week op een oordeel wacht, of als je er zelf een deelt.',
+      );
+      expect(en[sleutel], `en:${sleutel}`).toContain(
+        'Your notes and photos only while a week is waiting for a verdict, or when you share one yourself.',
+      );
+    }
+  });
+
+  it('belooft in geen enkele sleutel dat de groep je notities nooit ziet (QS8-992)', () => {
+    for (const [taal, catalogus] of [['nl', nl], ['en', en]] as const) {
+      for (const [sleutel, zin] of Object.entries(catalogus)) {
+        expect(zin, `${taal}:${sleutel}`).not.toMatch(
+          /niet je notities|je notities[^.]{0,60}(blijven|blijft) van jou|not your notes|your notes[^.]{0,60}stays? (yours|private)/i,
+        );
+      }
+    }
   });
 
   it('houdt de persoonlijke totaaltelling privé en zegt dat ook', () => {

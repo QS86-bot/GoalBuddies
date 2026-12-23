@@ -8,6 +8,8 @@ import {
   groepsKaartVan,
   type OntdekteGroep,
   vraagLidmaatschapAan,
+  fetchMijnOpenAanvragen,
+  trekAanvraagIn,
   voertaalLabels,
   VOERTALEN,
   type Voertaal,
@@ -102,6 +104,23 @@ export default function GroepenOntdekken() {
    *    moet bij de tweede niet de bevestiging van de eerste zien staan.
    */
   const [aangevraagd, setAangevraagd] = useState<readonly string[]>([]);
+  /**
+   * ⚠️ Je openstaande aanvragen van vóór dit bezoek (QS8-1028), apart van `aangevraagd`: de dagteller hieronder trekt
+   *    alleen af wat je in dít bezoek verstuurde, want `fetchVerzoekenOver()` telt de oudere al mee.
+   */
+  const { data: eerderOpen } = useAsync(() => fetchMijnOpenAanvragen(), []);
+  const [ingetrokken, setIngetrokken] = useState<readonly string[]>([]);
+  const staatOpen = (id: string) =>
+    !ingetrokken.includes(id) && (aangevraagd.includes(id) || (eerderOpen ?? []).includes(id));
+
+  async function trekIn(groupId: string): Promise<string | null> {
+    const uitkomst = await trekAanvraagIn(groupId);
+    if (!uitkomst.ok) return uitkomst.melding;
+    // ⚠️ Niet uit `aangevraagd` halen: die lijst is ook de dagteller, en een ingetrokken aanvraag telt in de
+    //    database gewoon mee (`lidmaatschapsverzoeken_over()` telt elke status).
+    setIngetrokken((huidig) => [...huidig, groupId]);
+    return null;
+  }
 
   /**
    * Hoeveel groepen je vandaag nog mag aanschrijven.
@@ -141,6 +160,7 @@ export default function GroepenOntdekken() {
     const uitkomst = await vraagLidmaatschapAan(groep.groupId, bericht);
     if (!uitkomst.ok) return uitkomst.melding;
     setAangevraagd((huidig) => [...huidig, groep.groupId]);
+    setIngetrokken((huidig) => huidig.filter((id) => id !== groep.groupId));
     return null;
   }
 
@@ -195,9 +215,10 @@ export default function GroepenOntdekken() {
               <OntdekGroepKaart
                 key={groep.groupId}
                 groep={groepsKaartVan(groep, categorieLabels()[groep.categorie as Categorie] ?? groep.categorie)}
-                aangevraagd={aangevraagd.includes(groep.groupId)}
+                aangevraagd={staatOpen(groep.groupId)}
                 geblokkeerd={over === 0}
                 onVraagAan={(bericht) => vraagAan(groep, bericht)}
+                onTrekIn={() => trekIn(groep.groupId)}
               />
             ))}
           </View>

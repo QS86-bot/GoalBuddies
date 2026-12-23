@@ -334,7 +334,7 @@ export const WACHT_OP_EEN_BESLUIT = {
   //    (`vraagTeamafronding()` en `keurTeamafrondingGoed()`, de kaart op `app/teamdoel/[id].tsx`).
   // ⚠️ `mijn_klassementen()` (0338) stond hier tot 06-12-2026: de migratie landde vóór zijn scherm (QS8-666, 3c-db). 3c-ui heeft de aanroeper gebouwd
   //    (`fetchMijnKlassementen()` in de route `app/groep/klassementen.tsx`) en de rij is weg.
-  // ⚠️ `lid_deelt_met_groep()` (0370, QS8-925) stond hier tot 23-12-2026: `profiel_weekdoelen_van_lid()` (0373, QS8-960) leest hem.
+  // ⚠️ `lid_deelt_met_groep()` (0370, QS8-925) stond hier tot 23-12-2026: `profiel_weekdoelen_van_lid()` (0373, QS8-960), `mag_open_week_zien()` (0420, QS8-969) en `zet_weekdeling()` (0423, QS8-962) lezen hem.
 };
 
 /** Bestanden waarin een aanroep als "productie" telt. Tests en scripts niet. */
@@ -806,6 +806,10 @@ export const GEDEELDE_WAARDEN = {
   strix: ['hero_appearances', 'hero_profiles'],
   study: ['goals', 'groups', 'profiles'],
   todo: ['milestones', 'weekly_goals'],
+  // QS8-1028 (0429): `group_join_requests.status = 'withdrawn'` schrijft alleen
+  // `trek_lidmaatschapsaanvraag_in()`; `deadline_requests` schrijft hem sinds 0034 bij het
+  // intrekken van een uitstelverzoek. Twee CHECK-lijsten, elk met een eigen schrijver.
+  withdrawn: ['deadline_requests', 'group_join_requests'],
 };
 
 /**

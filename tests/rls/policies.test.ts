@@ -775,8 +775,9 @@ describe.skipIf(!rlsTestsConfigured)('RLS-policies met echte JWTs', () => {
         expect(updated.data ?? []).toHaveLength(0);
         expect(deleted.data ?? []).toHaveLength(0);
 
-        // En de rij staat er nog, onveranderd.
-        const { data } = await f.alice.db
+        // En de rij staat er nog, onveranderd. ⚠️ Als beheerder gelezen: `note`
+        // staat sinds 0419 niet in de kolomgrant van `authenticated`.
+        const { data } = await adminDb()
           .from('completions')
           .select('note')
           .eq('id', f.completionId)
@@ -1788,10 +1789,11 @@ describe.skipIf(!rlsTestsConfigured)('RLS-policies met echte JWTs', () => {
           const admin = adminDb();
           const basis = userCycle({ weekStartDay: 1, tz: 'Europe/Amsterdam' }, now());
 
-          // Wat de groep wél en níét mag zien. `todo` en `pending` mogen: een
-          // week die loopt of op een oordeel wacht is geen tegenslag.
+          // Wat de groep wél en níét mag zien. `pending` mag: een week die op een
+          // oordeel wacht is geen tegenslag. `todo` niet meer sinds 0420 (QS8-969):
+          // dat is "nog niets ingediend"; zie `open-week-alleen-met-ja.test.ts`.
           const verwacht: readonly { status: string; zichtbaar: boolean }[] = [
-            { status: 'todo', zichtbaar: true },
+            { status: 'todo', zichtbaar: false },
             { status: 'pending', zichtbaar: true },
             { status: 'approved', zichtbaar: true },
             { status: 'missed', zichtbaar: false },

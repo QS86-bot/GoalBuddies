@@ -34,6 +34,8 @@ const db = vi.hoisted(() => ({
   /** QS8-1017: de doelen waar niemand meer kan goedkeuren, en welke doelen het blok daarvoor vroeg. */
   zonder: new Set<string>(),
   zonderGevraagd: [] as (readonly string[])[],
+  /** QS8-1053: de weekdoelen die niet vanzelf goedgekeurd worden. */
+  zonderTermijn: new Set<string>(),
 }));
 const naarDoel = vi.hoisted(() => vi.fn());
 const opnieuw = vi.hoisted(() => vi.fn());
@@ -49,6 +51,7 @@ vi.mock('@/modules/completions', async (echt) => ({
   fetchAfgevinktOp: () => Promise.resolve(new Set()),
   // Sinds QS8-1016 vraagt het blok ook wat er is ingediend; de echte functie praat met de database.
   fetchIngediendeNiveaus: () => Promise.resolve(new Map()),
+  fetchWekenZonderTermijn: (ids: readonly string[]) => Promise.resolve(new Set(ids.filter((id) => db.zonderTermijn.has(id)))),
   fetchBevestigingsstanden: (ids: readonly string[]) => {
     db.standen.push(ids);
     return Promise.resolve(new Map(ids.map((id) => [id, { gedaan: 1, nodig: 2 }])));
@@ -128,7 +131,7 @@ const gevallen = [
 
 beforeEach(async () => {
   freezeNow(new Date('2026-11-25T11:00:00Z'));
-  Object.assign(db, { wachtendStuk: false, gevraagd: [], standen: [], ingediend: [], zonder: new Set(), zonderGevraagd: [] });
+  Object.assign(db, { wachtendStuk: false, gevraagd: [], standen: [], ingediend: [], zonder: new Set(), zonderGevraagd: [], zonderTermijn: new Set() });
   naarDoel.mockReset();
   opnieuw.mockReset().mockResolvedValue({ ok: true, waarde: 'c2' });
   // jsdom kent geen `matchMedia`, en dan geeft react-native-web geen abonnement terug.
@@ -262,6 +265,43 @@ describe('een wachtende week zonder iemand die kan goedkeuren', () => {
   it('zegt niets als elke week een buddy heeft', async () => {
     db.zonder = new Set();
     expect((await open()).tekst()).not.toContain(zonderBuddy());
+  });
+});
+
+/**
+ * QS8-1053, tekst A: een week die niet vanzelf goedgekeurd wordt omdat de drempel niet meer te halen is. Hoogstens één
+ * regel per week, en de regel van QS8-1017 gaat voor.
+ */
+describe('een wachtende week die niet vanzelf goedgekeurd wordt', () => {
+  const tekstA = () => t('vandaag.wachtend_zonder_termijn');
+
+  beforeEach(() => {
+    db.profiel = { week_start_day: 1, tz: 'Europe/Amsterdam', created_at: '2026-01-01T00:00:00Z' };
+    db.lijst = () => Promise.resolve([]);
+    db.ingediend = [week('vast', '2026-11-19', 'pending', 'g-vast'), week('mee', '2026-11-12', 'pending', 'g-mee')];
+    db.zonderTermijn = new Set(['vast']);
+  });
+
+  it('zet tekst A alleen onder die week, met de knop naar het doel', async () => {
+    const scherm = await open();
+    const tekst = scherm.tekst();
+    expect(aantal(tekst, tekstA())).toBe(1);
+    expect(tekst.indexOf(tekstA())).toBeGreaterThan(tekst.indexOf('Titel vast'));
+    expect(tekst.indexOf(tekstA())).toBeLessThan(tekst.indexOf('Titel mee'));
+    await scherm.klik(t('vandaag.wachtend_naar_doel'));
+    expect(naarDoel).toHaveBeenCalledWith('g-vast');
+  });
+
+  it('toont de regel van QS8-1017 en niet tekst A als er helemaal niemand meer is', async () => {
+    db.zonder = new Set(['g-vast']);
+    const tekst = (await open()).tekst();
+    expect(aantal(tekst, t('vandaag.wachtend_zonder_buddy'))).toBe(1);
+    expect(tekst).not.toContain(tekstA());
+  });
+
+  it('zegt niets als geen week vastzit', async () => {
+    db.zonderTermijn = new Set();
+    expect((await open()).tekst()).not.toContain(tekstA());
   });
 });
 

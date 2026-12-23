@@ -203,6 +203,7 @@ describe.runIf(rlsTestsConfigured)('een aandeel blijft van zijn eigenaar (QS8-66
   }, TEST_TIMEOUT);
 
   let wachtend: string;
+  let ingediend: string;
 
   it('ziet een wachtende voltooiing en kan hem goedkeuren (besluit 5)', async () => {
     const week = await weekdoel(aandeel, 'Klaar om goed te keuren', undefined, 0);
@@ -220,6 +221,7 @@ describe.runIf(rlsTestsConfigured)('een aandeel blijft van zijn eigenaar (QS8-66
     expect(error).toBeNull();
     wachtend = week;
     const completion = (c as { id: string }).id;
+    ingediend = completion;
 
     // Het venster: precies dit weekdoel, zijn voltooiing en de rij van het doel.
     expect(await tel(cleo, 'weekly_goals', 'id', week)).toBe(1);
@@ -239,6 +241,11 @@ describe.runIf(rlsTestsConfigured)('een aandeel blijft van zijn eigenaar (QS8-66
 
     const { data: rij } = await cleo.db.rpc('openstaande_beoordelingen', { p_limit: 20 });
     expect((rij as { completion_id: string }[]).map((r) => r.completion_id)).toContain(completion);
+    // ⚠️ De teamtak van `mag_bewijs_zien()` (0419): een teamgenoot beoordeelt, en
+    //    ziet daarbij de notitie.
+    expect(
+      (rij as { completion_id: string; note: string | null }[]).find((r) => r.completion_id === completion)?.note,
+    ).toBe('Gedaan');
 
     const g = await cleo.db.from('completion_approvals').insert({
       completion_id: completion,
@@ -254,6 +261,8 @@ describe.runIf(rlsTestsConfigured)('een aandeel blijft van zijn eigenaar (QS8-66
     const { data } = await adminDb().from('weekly_goals').select('status').eq('id', wachtend).single();
     expect((data as { status: string }).status).toBe('approved');
     expect(await tel(cleo, 'weekly_goals', 'id', wachtend)).toBe(0);
+    const bewijs = await rpc(cleo, 'voltooiing_bewijs', { p_completion_id: ingediend });
+    expect(bewijs.data).toEqual([]);
     expect(await tel(cleo, 'goals', 'id', aandeel)).toBe(0);
   }, TEST_TIMEOUT);
 
