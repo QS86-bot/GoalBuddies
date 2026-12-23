@@ -120,6 +120,11 @@ andere leden, dan moet je eerst iemand anders beheerder maken.
   daarna opgeruimd.
 * Een kopie in onze back-up wordt na 30 dagen gewist.
 
+[NOG NIET GEBOUWD, QS8-987]
+* **Ook weg:** je weekafsluitingen met alle reacties eronder, en de reacties die jij op weekafsluitingen van anderen
+  schreef.
+[/NOG NIET GEBOUWD, QS8-987]
+
 [NOG NIET GEBOUWD]
 Je profielfoto wordt na het verwijderen van je account gewist, meestal binnen een uur.
 [/NOG NIET GEBOUWD]
