@@ -497,7 +497,7 @@ export const nl = {
   'delen.uitnodiging_tekst': '{naam} nodigt je uit voor de groep “{groep}” op GoalBuddies, een app waarmee je samen met anderen aan je doelen werkt. Open de link om de groep te zien en mee te doen:\n{link}',
   'delen.uitnodiging_tekst_zonder_naam': 'Je bent uitgenodigd voor de groep “{groep}” op GoalBuddies, een app waarmee je samen met anderen aan je doelen werkt. Open de link om de groep te zien en mee te doen:\n{link}',
   'linkvoorbeeld.titel': 'GoalBuddies',
-  'linkvoorbeeld.beschrijving': 'Werk samen met anderen aan je doelen. GoalBuddies helpt je volhouden, met een groep die meekijkt en je aanmoedigt.',
+  'linkvoorbeeld.beschrijving': 'Werk samen aan je doelen.',
 
   'stand.punten': 'Punten',
   'stand.langste_reeks': 'Langste reeks',
