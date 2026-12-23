@@ -606,6 +606,11 @@ vast voor wie al "ja" zei, maar niet voor "nee", dan een straf, dan "ja": het mo
 Staat de tabel er nog niet, dan toont de webclient de vraag niet; er valt niets om. Na de uitrol: `npm run types:db`, en dan
 `src/modules/commitments/strafvraag.tijdelijk.ts` weg.
 
+### 2.5h Een andere titel laat het "nee" vervallen (QS8-980)
+
+Alleen een trigger op `goals`, na de migraties van §2.5f en §2.5g. Komt hij later dan de webclient, dan stelt *Doel bewerken* de vraag
+al wel, maar houdt een oude app zijn oude antwoord. Er zijn geen nieuwe typen nodig.
+
 ### 2.5d Een adempauze geeft een verbruikte weekpas terug (QS8-861, migratie 0353) — volgorde
 
 ⚠️ **Pas na de uitrol van 0344–0348, en 0353 vóór `deploy-web`.** De bundel van QS8-861 zegt in

@@ -1,0 +1,48 @@
+# Een andere titel vraagt de gezondheidsvraag opnieuw
+
+**Datum:** 23-12-2026 · **Issue:** QS8-980 · **Migratie:** 0370 · **Stand:** voorstel; T1 t/m T8 liggen bij Quinten
+
+Iemand antwoordt "nee" op de gezondheidsvraag en maakt er daarna "Stoppen met drinken" van. Het "nee" ging over een
+andere titel, maar gold door voor de groepskoppeling, het buddy zoeken en de AI.
+
+## Wat er gebeurt
+
+- Verandert de titel, dan wist de database "nee" of "liever niet". Het doel is dan niet beantwoord.
+- *Doel bewerken* stelt de vraag direct onder de titel, met niets voorgeselecteerd. Bewaren kan pas na een keuze.
+- Een "ja" blijft staan. Het is het strengste antwoord, en het laten vervallen zou een doel losser maken.
+- Een bestaande koppeling blijft staan. Kies je "ja", dan zegt het scherm vóór het bewaren welke groepen de nieuwe titel zien,
+  en daarna vraagt het doelscherm per groep of het zo mag blijven (QS8-977).
+- Hoofdletters en extra spaties tellen niet als een andere titel.
+
+## Waarom de rij weggaat
+
+"Geen rij is niet beantwoord" staat in 0367, en alles wat iets weigert leest het al zo: de trigger op `goal_group_links`,
+`bevestig_delen()`, de matcher, `zoek_buddies_aan()` en `doelcoach`. Een vlag "verlopen" zou elk van die lezers moeten leren wat
+verlopen is; wie er een vergeet, laat door. Bijkomend: er blijft geen gezondheidsgegeven staan dat niet meer geldt.
+
+## Wat het niet vangt
+
+- **Alleen de titel.** Wie de omschrijving of een mijlpaal verandert in iets over een verslaving, krijgt de vraag niet.
+- **De groep ziet de nieuwe titel vóór de bevestiging per groep.** Het scherm zegt dat vooraf. Een oude versie van de app of een
+  eigen API-aanroep zegt het niet.
+- Wie in twee tabbladen tegelijk de titel verandert en "nee" bewaart, kan een "nee" op de nieuwe titel krijgen (beredeneerd,
+  niet gemeten).
+
+## IJKING
+
+Met de hand, 23-12-2026, elke mutatie apart en teruggezet. Vooraf en achteraf 10 van 10 (database) en 9 van 9 (scherm) groen.
+
+| Mutatie | Rood |
+|---|---|
+| ook "ja" laten vervallen | "een ja blijft staan" |
+| "liever niet" niet laten vervallen | "liever_niet vervalt" |
+| geen trigger | vijf tests, waaronder "laat een koppeling wachten" |
+| ruwe titelvergelijking, of geen `when` | "dezelfde titel, andere hoofdletters …" |
+| `security invoker` | acht tests |
+| `bewaak_gevoelige_koppeling()` (0368) zonder `for share` | "laat een koppeling wachten, en die weigert dan" |
+| scherm: bewaren zonder keuze; "nee" voorgeselecteerd | "komt de vraag terug, met niets gekozen" |
+| scherm: antwoord vóór de titel; antwoord niet bewaard | "bewaart eerst de titel en dan het nieuwe antwoord" |
+| scherm: ook vragen bij "ja" | "vraagt niets bij antwoord ja" |
+| scherm: leesfout werpt | "blijft het doel te bewerken" |
+| scherm: groepenzin altijd | "zegt bij ja vóór het bewaren welke groepen …" |
+| scherm: ruwe titelvergelijking | "vraagt niets bij antwoord nee en titel VAKER  afspreken" |

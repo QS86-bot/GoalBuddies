@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 
+import { reportError } from '@/lib/observability';
 import { fetchGroepenVanDoel, type DoelGroep } from '@/modules/buddies';
 import {
   andereTitel,
@@ -103,8 +104,21 @@ interface Geladen {
   readonly groepen: readonly DoelGroep[];
 }
 
+/**
+ * ⚠️ Is het antwoord niet te lezen, dan blijft het doel gewoon te bewerken. De database laat een oud antwoord toch
+ *    vervallen, en dan stelt het doelscherm de vraag.
+ */
+async function leesAntwoord(id: string): Promise<GevoeligAntwoord | null> {
+  try {
+    return await fetchGevoeligheid(id);
+  } catch (fout) {
+    reportError(fout, 'goals.gevoeligheid');
+    return null;
+  }
+}
+
 async function laad(id: string): Promise<Geladen | null> {
-  const [doel, antwoord, groepen] = await Promise.all([fetchDoel(id), fetchGevoeligheid(id), fetchGroepenVanDoel(id)]);
+  const [doel, antwoord, groepen] = await Promise.all([fetchDoel(id), leesAntwoord(id), fetchGroepenVanDoel(id)]);
   return doel === null ? null : { doel, antwoord, groepen };
 }
 

@@ -21,11 +21,13 @@ export function TitelVraag({
   readonly waarde: GevoeligKeuze;
   readonly onKies: (keuze: GevoeligKeuze) => void;
 }) {
+  const namen = groepen.map((g) => g.name).join(', ');
+
   return (
     <>
       <GevoeligKeuzeVeld waarde={waarde} onKies={onKies} hint={t(`titelvraag.uitleg_${vorig}`)} />
-      {waarde === 'ja' && groepen.length > 0 ? (
-        <Caption>{t('titelvraag.groepen', { groepen: groepen.map((g) => g.name).join(', ') })}</Caption>
+      {waarde === 'ja' && namen !== '' ? (
+        <Caption>{t('titelvraag.groepen', { groepen: namen })}</Caption>
       ) : null}
     </>
   );
