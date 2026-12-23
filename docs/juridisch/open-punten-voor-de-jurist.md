@@ -129,8 +129,11 @@ de bewijzen in `docs/juridisch/privacyverklaring-onderbouwing.md`. De nummers hi
   Hostinger bijhouden.
 * **P25. Bewijsfoto's en AI-teksten hebben geen eigen bewaartermijn.** De AI-teksten krijgen die met QS8-971. Voor
   bewijsfoto's is er geen besluit.
+* **P27. Een proefplan van iemand zonder account.** De doelzin kan over gezondheid gaan. Is de toestemming met een eigen
+  knop genoeg, terwijl we niet vastleggen dat ze gegeven is? En moet het scherm de kopie in de back-up (30 dagen) noemen
+  naast de zeven dagen? (QS8-952)
 
 ## Passages die wachten op bouw of uitrol
 
-QS8-965 (gemerged, niet live), het vormen van groepen uit de wachtrij (gemerged, de Edge Function staat niet op
+QS8-965 (gemerged, niet live), QS8-952 (migratie 0367, niet live), het vormen van groepen uit de wachtrij (gemerged, de Edge Function staat niet op
 productie), QS8-954, QS8-955, QS8-970, QS8-971, QS8-974, QS8-977, QS8-987 en QS8-988.

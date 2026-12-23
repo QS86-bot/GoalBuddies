@@ -39,6 +39,13 @@ organisation, or both. [TO BE DETERMINED BY THE LAWYER]
   hosting services also receive your IP address; that is part of internet traffic. What they keep of it:
   [TO BE CHECKED].
 
+[BUILT, NOT YET LIVE]
+* **A trial plan without an account:** if you make a plan on the trial page and tap the save button, we keep your goal and
+  your three choices, without your name, email address or IP address. We first ask whether your goal is about your health
+  or an addiction. If it is, we only keep it if you agree with a separate button. We do not keep your answer to that
+  question.
+[/BUILT, NOT YET LIVE]
+
 We remove hidden data from photos, such as where they were taken, before they are uploaded. We do not do this for
 documents.
 
@@ -153,6 +160,7 @@ maker. The app tells you this before you dictate for the first time. We only rec
 | What you asked the Goal Coach and what it answered | Until you delete your account; see below |
 | What the Goal Coach cost | Stays. After you delete your account, it no longer says it was yours |
 | A copy in our backup | Is erased after 30 days |
+| [BUILT, NOT YET LIVE] A trial plan you saved without an account [/BUILT, NOT YET LIVE] | 7 days, or less if you turn it into a goal, discard it or delete your account |
 | Error reports at Sentry, requests at Anthropic and logs at Supabase and Hostinger | [TO BE CHECKED] |
 
 [NOT YET BUILT]

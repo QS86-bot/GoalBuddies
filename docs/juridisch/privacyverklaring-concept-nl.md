@@ -38,6 +38,13 @@ wij, die organisatie of allebei. [TE BEPALEN DOOR DE JURIST]
   ontvangen onze hostingdiensten ook je IP-adres; dat hoort bij internetverkeer. Wat zij daarvan bewaren:
   [TE CONTROLEREN].
 
+[GEBOUWD, NOG NIET LIVE]
+* **Een proefplan zonder account:** maak je op de proefpagina een plan en tik je op de bewaarknop, dan bewaren we je doel
+  en je drie keuzes, zonder je naam, e-mailadres of IP-adres erbij. Eerst vragen we of je doel over je gezondheid of een
+  verslaving gaat. Is dat zo, dan bewaren we het alleen als je dat met een eigen knop goedvindt. Je antwoord op die vraag
+  bewaren we niet.
+[/GEBOUWD, NOG NIET LIVE]
+
 Uit foto's halen we de verborgen gegevens, zoals de plaats waar ze gemaakt zijn, voordat ze geüpload worden. Bij een
 document doen we dat niet.
 
@@ -153,6 +160,7 @@ De app zegt dit voordat je voor het eerst inspreekt. Wij krijgen alleen de tekst
 | Wat je aan de Doelcoach vroeg en wat hij antwoordde | Tot je je account verwijdert; zie hieronder |
 | Wat de Doelcoach kostte | Blijft staan. Na het verwijderen van je account staat er niet meer bij dat het van jou was |
 | Een kopie in onze back-up | Wordt na 30 dagen gewist |
+| [GEBOUWD, NOG NIET LIVE] Een proefplan dat je zonder account bewaarde [/GEBOUWD, NOG NIET LIVE] | 7 dagen, of korter als je er een doel van maakt, het weggooit of je account verwijdert |
 | Foutmeldingen bij Sentry, aanvragen bij Anthropic en logs bij Supabase en Hostinger | [TE CONTROLEREN] |
 
 [NOG NIET GEBOUWD]
