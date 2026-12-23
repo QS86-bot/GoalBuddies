@@ -1,4 +1,4 @@
-import { getal, t, type Sleutel } from '../i18n';
+import { getal, t, type Sleutel, tAantal } from '../i18n';
 import type { RisicoReden, RisicoStand } from '../standen';
 
 /**
@@ -64,22 +64,9 @@ export function risicoTeken(stand: RisicoStand): string {
   }
 }
 
-/**
- * Een aantal mét zijn zelfstandig naamwoord: "1 mijlpaal" of "9 mijlpalen".
- *
- * ⚠️ **Tot QS8-115 stond er onvoorwaardelijk "mijlpalen"**, dus "1 mijlpalen"
- *    bestond gewoon. Dat is geen fout die de catalogus introduceert — hij stond
- *    er al — maar het overzetten was het moment om hem te repareren.
- *
- * ⚠️ Twee vormen en niet meer, want dat is wat het Nederlands en het Engels
- *    nodig hebben. Komt er een taal bij met drie (Pools), dan is dit de functie
- *    die stukgaat, en dat is expres: `t()` kent geen meervoudsregels en dat hoort
- *    zichtbaar te zijn. Zie de kop van `shared/i18n`.
- */
+/** Een aantal mét zijn zelfstandig naamwoord: "1 mijlpaal" of "9 mijlpalen". */
 function aantal(woord: 'mijlpaal' | 'week', n: number): string {
-  return n === 1
-    ? t(`eenheid.${woord}_een` as Sleutel)
-    : t(`eenheid.${woord}_meer` as Sleutel, { n });
+  return tAantal(`eenheid.${woord}`, n);
 }
 
 /**
@@ -105,12 +92,12 @@ export function risicoUitleg(stand: RisicoStand, reden: RisicoReden | null): str
 
   if (stand === 'unreachable') {
     if (weken === 0 && open !== null && open > 0) {
-      return t('risico.unreachable.datum_is_er', { mijlpalen: aantal('mijlpaal', open) });
+      return tAantal('risico.unreachable.datum_is_er', open, { mijlpalen: aantal('mijlpaal', open) });
     }
     if (open !== null && weken !== null) {
-      return t('risico.unreachable.te_veel_werk', {
+      return tAantal('risico.unreachable.te_veel_werk', open, {
         mijlpalen: aantal('mijlpaal', open),
-        weken: aantal('week', weken),
+        tijd: tAantal('risico.tijd_over', weken),
       });
     }
     return t('risico.unreachable.kaal');
