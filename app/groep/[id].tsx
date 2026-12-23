@@ -39,6 +39,7 @@ import {
   type DeadlineVerzoek,
 } from '@/modules/goals';
 import { fetchIsTeamgroep } from '@/modules/organisaties';
+import { DeelStap } from '@/schermen/doel/DeelBevestiging';
 import { DempGroep, groepInhoud, KlassementUitnodiging } from '@/schermen/groep';
 import { AlleKlassementenKnop, KlassementRegel } from '@/schermen/klassementen';
 import { opmaaktaal, t } from '@/shared/i18n';
@@ -63,6 +64,7 @@ import {
   Screen,
   Sectie,
   Regel,
+  Subheading,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -262,7 +264,7 @@ export default function GroepDetail() {
                    niet: MemberRow laat een leeg vak zien in plaats van een grijs
                    kruisje.
               */}
-              <Sectie kop={t('groepscherm.wie_meedoen')} hulp={t('groepdetail.bolletje_uitleg')} />
+              <Sectie symbool="leden" kop={t('groepscherm.wie_meedoen')} hulp={t('groepdetail.bolletje_uitleg')} />
 
               {s.overzicht.rijen.map((lid) => (
                 <MemberRow
@@ -339,7 +341,7 @@ export default function GroepDetail() {
                  van 7.5 uitsluit.
             */}
             <Card>
-              <Sectie kop={t('groepdetail.gesprek')} hulp={t('groepdetail.gesprek_uitleg')} />
+              <Sectie symbool="gesprek" kop={t('groepdetail.gesprek')} hulp={t('groepdetail.gesprek_uitleg')} />
               <Button
                 variant="secundair"
                 block
@@ -370,6 +372,8 @@ export default function GroepDetail() {
 
             <KoppelDoel
               groupId={id ?? ''}
+              naam={s.groep?.name ?? ''}
+              organisatie={s.groep?.organization_id ?? null}
               zichtbaarheid={(s.groep?.zichtbaarheid ?? 'beschermd') as Zichtbaarheid}
               onGekoppeld={herlaad}
             />
@@ -466,7 +470,7 @@ function VerlaatGroep({
 
   return (
     <Card>
-      <Sectie kop={t('verlaten.titel')} hulp={t('verlaten.uitleg')} />
+      <Sectie symbool="verlaten" kop={t('verlaten.titel')} hulp={t('verlaten.uitleg')} />
       <Caption>{t('verlaten.blijft')}</Caption>
 
       {laatsteLid ? <Caption>{t('verlaten.laatste_lid')}</Caption> : null}
@@ -621,7 +625,7 @@ function DeadlineVerzoeken({
 
   return (
     <Card>
-      <Sectie kop={t('groepscherm.meer_tijd')} />
+      <Sectie symbool="meerTijd" kop={t('groepscherm.meer_tijd')} />
 
       <AsyncView
         loading={loading}
@@ -819,10 +823,14 @@ function DoelKaart({
  */
 function KoppelDoel({
   groupId,
+  naam,
+  organisatie,
   zichtbaarheid,
   onGekoppeld,
 }: {
   readonly groupId: string;
+  readonly naam: string;
+  readonly organisatie: string | null;
   /**
    * ⚠️ **Deze prop bestaat omdat de uitleg erboven anders liegt.** Tot 24-08 stond
    *    er onvoorwaardelijk "niet je weken"; sinds migratie 0077 deelt koppelen in
@@ -840,6 +848,9 @@ function KoppelDoel({
 
   const [bezig, setBezig] = useState<string | null>(null);
   const [fout, setFout] = useState<string | null>(null);
+  /** Het doel waarvoor de database eerst een antwoord of een bevestiging wil (QS8-977). */
+  const [gevraagd, setGevraagd] = useState<string | null>(null);
+  const groep = { group_id: groupId, name: naam, zichtbaarheid, organization_id: organisatie };
 
   // ⚠️ **Eén vraag die serverzijdig uitsluit, en geen aftrekking op pagina 0 —
   //    QS8-342.** Hier stond `fetchDoelen(userId)` met de gekoppelde doelen
@@ -856,6 +867,13 @@ function KoppelDoel({
     [userId, groupId],
   );
 
+  /** Na een bevestiging: dezelfde verversing als na een gewone koppeling. */
+  function gedeeld() {
+    setGevraagd(null);
+    herlaadLijst();
+    onGekoppeld();
+  }
+
   async function koppel(goalId: string) {
     setBezig(goalId);
     setFout(null);
@@ -864,9 +882,11 @@ function KoppelDoel({
     setBezig(null);
 
     if (!uitkomst.ok) {
-      setFout(uitkomst.melding);
+      if (uitkomst.vraagtBevestiging) setGevraagd(goalId);
+      else setFout(uitkomst.melding);
       return;
     }
+
 
     // ⚠️ **Deze lijst herlaadt zichzelf, en dat is niet dubbelop — QS8-342
     //    criterium 3.** `onGekoppeld` is de `herlaad` van het gróepsscherm, en die
@@ -886,7 +906,7 @@ function KoppelDoel({
 
   return (
     <Card>
-      <Sectie kop={t('koppel.titel')} hulp={zichtbaarheid === 'open' ? t('koppel.uitleg_open') : t('koppel.uitleg_beschermd')} />
+      <Sectie symbool="doelDelen" kop={t('koppel.titel')} hulp={zichtbaarheid === 'open' ? t('koppel.uitleg_open') : t('koppel.uitleg_beschermd')} />
 
       <AsyncView
         loading={loading}
@@ -900,17 +920,29 @@ function KoppelDoel({
       >
         {(lijst) => (
           <>
-            {lijst.map((doel) => (
-              <Button
-                key={doel.id}
-                variant="secundair"
-                block
-                busy={bezig === doel.id}
-                onPress={() => void koppel(doel.id)}
-              >
-                {doel.title}
-              </Button>
-            ))}
+            {lijst.map((doel) => {
+              const knop = (
+                <Button
+                  key={doel.id}
+                  variant="secundair"
+                  block
+                  busy={bezig === doel.id}
+                  onPress={() => void koppel(doel.id)}
+                >
+                  {doel.title}
+                </Button>
+              );
+              if (gevraagd !== doel.id) return knop;
+
+              return (
+                <Card nested key={doel.id}>
+                  <Subheading>{doel.title}</Subheading>
+                  <DeelStap goalId={doel.id} groep={groep} onKlaar={gedeeld} onVerouderd={onGekoppeld}>
+                    {knop}
+                  </DeelStap>
+                </Card>
+              );
+            })}
           </>
         )}
       </AsyncView>
@@ -974,7 +1006,7 @@ function GroepsklassementKaart({
 
   return (
     <Card>
-      <Sectie kop={t('klassement.kop')} hulp={t('klassement.uitleg')} />
+      <Sectie symbool="klassement" kop={t('klassement.kop')} hulp={t('klassement.uitleg')} />
 
       {iedereenOpNul ? (
         <Body muted>{t('klassement.leeg')}</Body>
@@ -1039,14 +1071,14 @@ function HeldenKaart({
 
     return (
       <Card>
-        <Sectie kop={t('groepshelden.kop')} hulp={t('groepshelden.leeg')} />
+        <Sectie symbool="helden" kop={t('groepshelden.kop')} hulp={t('groepshelden.leeg')} />
       </Card>
     );
   }
 
   return (
     <Card>
-      <Sectie kop={t('groepshelden.kop')} hulp={t('groepshelden.uitleg')} />
+      <Sectie symbool="helden" kop={t('groepshelden.kop')} hulp={t('groepshelden.uitleg')} />
 
       {rijen.map((rij) => (
         <HeldenRij key={rij.userId} rij={rij} />
@@ -1234,7 +1266,7 @@ function TeamdoelenIngang({ groupId }: { readonly groupId: string }) {
 
   return (
     <Card>
-      <Sectie kop={t('teamdoel.ingang_kop')} hulp={t('teamdoel.ingang_uitleg')} />
+      <Sectie symbool="teamdoelen" kop={t('teamdoel.ingang_kop')} hulp={t('teamdoel.ingang_uitleg')} />
       <Button
         variant="secundair"
         block

@@ -17,6 +17,7 @@ import { space } from '@/shared/theme';
 import { localDateIn, now, toonDatum, type IsoDate } from '@/shared/time';
 import { AsyncView, Body, Button, Caption, Card, Screen, Sectie, useAsync } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
+import { GevoeligKeuzeVeld, type GevoeligKeuze } from '@/schermen/doel/GevoeligheidsVraag';
 import { AfrondKaart } from '@/schermen/teamdoel';
 
 /**
@@ -152,28 +153,12 @@ function AandeelKaart({
   readonly onGenomen: () => void;
 }) {
   const router = useRouter();
-  const [bezig, setBezig] = useState(false);
-  const [fout, setFout] = useState<string | null>(null);
-
-  async function nemen() {
-    setBezig(true);
-    setFout(null);
-    const uitkomst = await neemAandeel(teamGoalId);
-    setBezig(false);
-    if (uitkomst.ok) onGenomen();
-    else setFout(uitkomst.melding);
-  }
 
   return (
     <Card>
       <Sectie kop={t('teamdoel.aandeel_kop')} hulp={t('teamdoel.aandeel_uitleg')} />
       {aandeelDoelId === null ? (
-        <>
-          {fout === null ? null : <Caption danger>{fout}</Caption>}
-          <Button variant="primair" block busy={bezig} onPress={() => void nemen()}>
-            {t('teamdoel.aandeel_nemen')}
-          </Button>
-        </>
+        <AandeelNemen teamGoalId={teamGoalId} onGenomen={onGenomen} />
       ) : (
         <>
           <Body>{t('teamdoel.aandeel_heb')}</Body>
@@ -187,6 +172,37 @@ function AandeelKaart({
         </>
       )}
     </Card>
+  );
+}
+
+/** De vraag en de knop samen: een aandeel staat meteen in een team, dus het antwoord komt eerst (QS8-977). */
+function AandeelNemen({ teamGoalId, onGenomen }: { readonly teamGoalId: string; readonly onGenomen: () => void }) {
+  const [bezig, setBezig] = useState(false);
+  const [fout, setFout] = useState<string | null>(null);
+  const [antwoord, setAntwoord] = useState<GevoeligKeuze>('');
+
+  async function nemen() {
+    if (antwoord === '') return;
+    setBezig(true);
+    setFout(null);
+    const uitkomst = await neemAandeel(teamGoalId, antwoord);
+    setBezig(false);
+    if (uitkomst.ok) onGenomen();
+    else setFout(uitkomst.melding);
+  }
+
+  return (
+    <>
+      <GevoeligKeuzeVeld waarde={antwoord} onKies={setAntwoord} hint={t('teamdoel.gevoelig_uitleg')} />
+      {fout === null ? null : <Caption danger>{fout}</Caption>}
+      {antwoord === 'ja' ? (
+        <Body>{t('teamdoel.gevoelig')}</Body>
+      ) : (
+        <Button variant="primair" block busy={bezig} disabled={antwoord === ''} onPress={() => void nemen()}>
+          {t('teamdoel.aandeel_nemen')}
+        </Button>
+      )}
+    </>
   );
 }
 

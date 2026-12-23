@@ -35,7 +35,7 @@ import { randomUUID } from 'node:crypto';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { psql as psqlKaal, stackBeschikbaarOfFaal } from './psql-stack';
+import { ANTWOORD_NEE, psql as psqlKaal, stackBeschikbaarOfFaal } from './psql-stack';
 
 const psql = (sql: string) => psqlKaal(sql, { verbose: true });
 
@@ -127,7 +127,8 @@ describe.runIf(beschikbaar)('een bewijsfoto volgt zijn voltooiing', () => {
        values ('${alice}', 'Doel in A', current_date + 60) returning id`,
     );
     psql(
-      `insert into public.goal_group_links (goal_id, group_id)
+      `${ANTWOORD_NEE}
+       insert into public.goal_group_links (goal_id, group_id)
        values ('${doelA}', '${groepA}') on conflict do nothing`,
     );
 
