@@ -155,7 +155,7 @@ function Inhoud({
     <>
       {vorige}
       <Card nested>
-        <Sectie kop={t('belofte.titel')}>
+        <Sectie symbool="straf" kop={t('belofte.titel')}>
           {sleutel === undefined ? <Caption>{t('belofte.fout.laden')}</Caption> : <Body muted>{t(sleutel)}</Body>}
         </Sectie>
       </Card>
