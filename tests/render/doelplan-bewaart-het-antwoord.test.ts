@@ -15,8 +15,10 @@ import { renderScherm, router, ruimAllesOp, type GerenderdScherm } from './scher
  *
  * IJKING: de `zetGevoeligheid()` in `pasPlanToe()` weggehaald -> beide gevallen rood.
  */
-const spies = vi.hoisted(() => ({ upsert: vi.fn(), insertDoel: vi.fn() }));
+const spies = vi.hoisted(() => ({ upsert: vi.fn(), insertDoel: vi.fn(), rpc: vi.fn(), meld: vi.fn(), fout: null as unknown }));
 
+const DOEL = '00000000-0000-4000-8000-000000000001';
+const VELDEN_VAN_EEN_DOEL = ['available_hours_per_week', 'category', 'description', 'identity_statement', 'owner_id', 'ritme', 'target_date', 'title'];
 const PLAN = { title: 'Elke dag een half uur wandelen', category: 'health', milestones: [] };
 
 vi.mock('@/lib/supabase', () => {
@@ -29,9 +31,9 @@ vi.mock('@/lib/supabase', () => {
     };
     k.upsert = async (...a: unknown[]) => {
       spies.upsert(tabel, ...a);
-      return { error: null };
+      return { error: spies.fout };
     };
-    k.single = async () => ({ data: { id: '00000000-0000-4000-8000-000000000001', title: PLAN.title }, error: null });
+    k.single = async () => ({ data: { id: DOEL, title: PLAN.title }, error: null });
     k.maybeSingle = async () => ({
       data: tabel === 'ai_jobs' ? { id: 'j-1', status: 'done', output: PLAN, error: null } : null,
       error: null,
@@ -41,13 +43,16 @@ vi.mock('@/lib/supabase', () => {
   };
   return {
     supabase: () => ({
-      rpc: async () => ({ data: { ok: true, job_id: 'j-1' }, error: null }),
+      rpc: async (...a: unknown[]) => {
+        spies.rpc(...a);
+        return { data: { ok: true, job_id: 'j-1' }, error: null };
+      },
       functions: { invoke: async () => ({ data: null, error: null }) },
       from: keten,
     }),
   };
 });
-vi.mock('@/lib/observability', () => ({ reportError: vi.fn() }));
+vi.mock('@/lib/observability', () => ({ reportError: (...a: unknown[]) => spies.meld(...a) }));
 vi.mock('@/modules/auth', () => ({
   useSession: () => ({ userId: 'u-1' }),
   useProfiel: () => ({ profiel: { tz: 'Europe/Amsterdam', week_start_day: 1 }, loading: false }),
@@ -61,17 +66,19 @@ async function tik(el: Element | undefined | null, wat: string): Promise<void> {
   await act(async () => (el as HTMLElement).click());
 }
 
-async function planBevestigen(keuze: string): Promise<GerenderdScherm> {
+async function planBevestigen(keuze: string, tijdensWachten?: string): Promise<GerenderdScherm> {
   const { default: Scherm } = await import('../../app/doel/plan');
   const s = await renderScherm(Scherm);
 
   const veld = document.querySelector('textarea');
   if (veld === null) throw new Error('Geen tekstveld.');
   const zet = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!;
-  await act(async () => {
-    zet.call(veld, 'Meer wandelen');
-    veld.dispatchEvent(new Event('input', { bubbles: true }));
-  });
+  const typ = (tekst: string) =>
+    act(async () => {
+      zet.call(veld, tekst);
+      veld.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  await typ('Meer wandelen');
   await tik(document.querySelector(`[aria-label^="${t('plan.wanneer')}"][role="button"]`), 'de datumknop');
   await tik(document.querySelector(`[aria-label="${t('datumkeuze.volgende_maand')}"]`), 'volgende maand');
   const dagen = [...document.querySelectorAll('[role="button"]')].filter((e) => /^\d{1,2}$/.test(e.textContent ?? ''));
@@ -79,6 +86,7 @@ async function planBevestigen(keuze: string): Promise<GerenderdScherm> {
   await tik([...document.querySelectorAll('[role="radio"]')].find((e) => e.textContent === keuze), keuze);
 
   await s.klik(keuze === t('gevoelig.ja') ? t('plan.toestemming_ja') : t('plan.maak'));
+  if (tijdensWachten !== undefined) await typ(tijdensWachten);
   await act(async () => {
     await vi.advanceTimersByTimeAsync(2100);
   });
@@ -93,6 +101,10 @@ beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
   spies.upsert.mockReset();
   spies.insertDoel.mockReset();
+  spies.rpc.mockReset();
+  spies.meld.mockReset();
+  spies.fout = null;
+  router.replace.mockClear();
 });
 afterEach(() => {
   ruimAllesOp();
@@ -104,13 +116,34 @@ describe('het antwoord van /doel/plan staat bij het doel', () => {
     ['gevoelig.ja', 'ja'],
     ['gevoelig.nee', 'nee'],
     ['gevoelig.liever_niet', 'liever_niet'],
-  ] as const)('%s wordt na "Zo is het goed" bewaard als %s', async (sleutel, waarde) => {
+  ] as const)('%s wordt na "Zo is het goed" bewaard als %s, en nergens anders', async (sleutel, waarde) => {
     await planBevestigen(t(sleutel));
-    expect(spies.insertDoel).toHaveBeenCalledTimes(1);
-    expect(spies.upsert).toHaveBeenCalledExactlyOnceWith(
-      'doel_gevoeligheid',
-      { goal_id: '00000000-0000-4000-8000-000000000001', antwoord: waarde },
-      { onConflict: 'goal_id' },
-    );
+    expect(spies.upsert).toHaveBeenCalledExactlyOnceWith('doel_gevoeligheid', { goal_id: DOEL, antwoord: waarde }, { onConflict: 'goal_id' });
+    // Precies deze velden: een antwoord dat hier bij komt, leest een gekoppelde groep, de provider of Sentry.
+    expect(Object.keys(spies.insertDoel.mock.calls[0]![0] as object).sort()).toEqual(VELDEN_VAN_EEN_DOEL);
+    expect(spies.insertDoel.mock.calls[0]![0]).toMatchObject({ title: PLAN.title, description: null, identity_statement: null });
+    expect(spies.rpc.mock.calls[0]![1]).toEqual({
+      p_kind: 'plan',
+      p_goal_id: null,
+      p_input: {
+        zin: 'Meer wandelen',
+        streefdatum: expect.any(String),
+        toestemming: waarde === 'ja' ? 'gevoelig_met_toestemming' : 'niet_gevoelig',
+      },
+    });
+    expect(spies.meld).not.toHaveBeenCalled();
+    expect(router.replace).toHaveBeenCalledExactlyOnceWith(`/doel/samen?doel=${DOEL}`);
+  });
+
+  it('typen tijdens het wachten laat "Zo is het goed" werken, met het antwoord van toen', async () => {
+    await planBevestigen(t('gevoelig.ja'), 'Meer wandelen!');
+    expect(spies.upsert).toHaveBeenCalledExactlyOnceWith('doel_gevoeligheid', { goal_id: DOEL, antwoord: 'ja' }, { onConflict: 'goal_id' });
+  });
+
+  it('mislukt het bewaren, dan ga je naar het doel, waar de vraag terugkomt', async () => {
+    spies.fout = { code: '500', message: 'x' };
+    await planBevestigen(t('gevoelig.ja'));
+    expect(router.replace).toHaveBeenCalledExactlyOnceWith(`/doel/${DOEL}`);
+    expect(JSON.stringify(spies.meld.mock.calls.map((c) => c.slice(1)))).not.toMatch(/antwoord|"ja"|gevoelig_/);
   });
 });

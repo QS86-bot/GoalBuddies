@@ -43,6 +43,8 @@ export interface PlanUitkomst {
   readonly weekdoel: boolean;
   /** Waren er mijlpalen of een weekdoel voorgesteld die het niet gehaald hebben? */
   readonly onvolledig: boolean;
+  /** Onwaar alleen als er een antwoord was en het bewaren mislukte. */
+  readonly antwoordBewaard: boolean;
 }
 
 /**
@@ -55,7 +57,7 @@ export interface PlanUitkomst {
  *
  * ⚠️ **Het antwoord op de gezondheidsvraag gaat direct na het doel mee** (QS8-1007), zelfde weg als `/doel/nieuw`.
  *    `null` is: op deze weg is niet gevraagd (sjablonen); dan blijft de vraag bij het doel staan.
- *    Mislukt dat, dan bestaat het doel zonder antwoord en vraagt het doelscherm het opnieuw (QS8-955).
+ *    Mislukt dat, dan bestaat het doel zonder antwoord en gaat het scherm naar het doel en vraagt dat het opnieuw (QS8-955).
  */
 export async function pasPlanToe(
   userId: string,
@@ -90,7 +92,7 @@ export async function pasPlanToe(
   if (!doel.ok) return doel;
 
   const goalId = doel.waarde.id;
-  if (antwoord !== null) await zetGevoeligheid(goalId, antwoord);
+  const antwoordBewaard = antwoord === null || (await zetGevoeligheid(goalId, antwoord)).ok;
   const mijlpaalIds = await schrijfMijlpalen(goalId, rijen);
   const weekdoel = await schrijfWeekdoel(goalId, rijen, mijlpaalIds, klok);
 
@@ -100,6 +102,7 @@ export async function pasPlanToe(
       goalId,
       mijlpalen: mijlpaalIds.length,
       weekdoel,
+      antwoordBewaard,
       onvolledig:
         mijlpaalIds.length < rijen.mijlpalen.length || (rijen.weekdoel !== null && !weekdoel),
     },

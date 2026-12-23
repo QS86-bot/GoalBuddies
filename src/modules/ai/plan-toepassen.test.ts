@@ -86,6 +86,7 @@ describe('pasPlanToe — alles lukt', () => {
       mijlpalen: 2,
       weekdoel: true,
       onvolledig: false,
+      antwoordBewaard: true,
     });
   });
 
@@ -126,10 +127,10 @@ describe('pasPlanToe — het antwoord op de gezondheidsvraag (QS8-1007)', () => 
     expect(zetGevoeligheid).not.toHaveBeenCalled();
   });
 
-  it('een mislukte bewaring laat het doel staan, en de vraag komt daar terug', async () => {
+  it('een mislukte bewaring laat het doel staan en meldt zich', async () => {
     zetGevoeligheid.mockResolvedValue({ ok: false, melding: 'x' });
     const uit = await pasPlanToe('gebruiker-1', rijen(), KLOK, 'ja');
-    expect(uit.ok).toBe(true);
+    expect(uit).toMatchObject({ ok: true, waarde: { antwoordBewaard: false } });
   });
 
   it('schrijft geen antwoord als het doel niet gemaakt is', async () => {
@@ -181,7 +182,7 @@ describe('pasPlanToe — het gaat halverwege mis', () => {
 
     expect(uit.ok).toBe(true);
     if (!uit.ok) return;
-    expect(uit.waarde).toMatchObject({ mijlpalen: 2, weekdoel: false, onvolledig: true });
+    expect(uit.waarde).toMatchObject({ mijlpalen: 2, weekdoel: false, onvolledig: true, antwoordBewaard: true });
   });
 
   it('is niet onvolledig als het plan zelf geen weekdoel had', async () => {
@@ -209,19 +210,19 @@ describe('pasPlanToe — het gaat halverwege mis', () => {
 describe('onvolledigMelding', () => {
   it('zwijgt als alles gelukt is', () => {
     expect(
-      onvolledigMelding({ goalId: 'x', mijlpalen: 2, weekdoel: true, onvolledig: false }),
+      onvolledigMelding({ goalId: 'x', mijlpalen: 2, weekdoel: true, onvolledig: false, antwoordBewaard: true }),
     ).toBeNull();
   });
 
   it('noemt de mijlpalen als die ontbreken', () => {
     expect(
-      onvolledigMelding({ goalId: 'x', mijlpalen: 0, weekdoel: false, onvolledig: true }),
+      onvolledigMelding({ goalId: 'x', mijlpalen: 0, weekdoel: false, onvolledig: true, antwoordBewaard: true }),
     ).toBe('coach.plan_zonder_mijlpalen');
   });
 
   it('noemt het weekdoel als alleen dat ontbreekt', () => {
     expect(
-      onvolledigMelding({ goalId: 'x', mijlpalen: 2, weekdoel: false, onvolledig: true }),
+      onvolledigMelding({ goalId: 'x', mijlpalen: 2, weekdoel: false, onvolledig: true, antwoordBewaard: true }),
     ).toBe('coach.plan_zonder_weekdoel');
   });
 });

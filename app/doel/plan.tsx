@@ -12,7 +12,7 @@ import {
   type VoorstelPlan,
 } from '@/modules/ai';
 import { useProfiel, useSession, userClock } from '@/modules/auth';
-import { categorieLabels, naarNieuwDoel, naEenNieuwDoel } from '@/modules/goals';
+import { categorieLabels, naarNieuwDoel, naEenNieuwDoel, type GevoeligAntwoord } from '@/modules/goals';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { addDays, localDateIn, now, toonDatum, type Weekday } from '@/shared/time';
 import {
@@ -55,7 +55,7 @@ import type { AiToestemming as Toestemming } from '@/shared/aitoestemming';
 type Stand =
   | { fase: 'invoer' }
   | { fase: 'bezig' }
-  | { fase: 'klaar'; plan: VoorstelPlan }
+  | { fase: 'klaar'; plan: VoorstelPlan; antwoord: GevoeligAntwoord }
   | { fase: 'mislukt'; melding: string };
 
 export default function PlanUitEenZin() {
@@ -82,7 +82,7 @@ export default function PlanUitEenZin() {
     };
   }, []);
 
-  const kijk = useCallback(async (jobId: string) => {
+  const kijk = useCallback(async (jobId: string, antwoord: GevoeligAntwoord) => {
     // ⚠️ Een bovengrens en geen `while (true)` — zelfde reden als bij de coach:
     //    zonder grens blijft dit scherm bij een vastgelopen job eeuwig ophalen,
     //    en op een gratis tier is dat een rekening.
@@ -98,7 +98,7 @@ export default function PlanUitEenZin() {
         setStand(
           plan === null
             ? { fase: 'mislukt', melding: t('plan.geen_plan') }
-            : { fase: 'klaar', plan },
+            : { fase: 'klaar', plan, antwoord },
         );
         return;
       }
@@ -112,7 +112,10 @@ export default function PlanUitEenZin() {
     setStand({ fase: 'mislukt', melding: t('coach.te_lang') });
   }, []);
 
+  // ⚠️ Het antwoord reist met de aanvraag mee: wie tijdens het wachten in de zin typt, wist `gevoelig`, maar het plan
+  //    hoort bij de verzonden zin en dus bij het antwoord van toen (QS8-1007).
   async function vraag(toestemming: Toestemming) {
+    if (gevoelig === '') return;
     setStand({ fase: 'bezig' });
 
     const aanvraag = await vraagPlan(zin.trim(), datum.trim(), toestemming);
@@ -125,7 +128,7 @@ export default function PlanUitEenZin() {
     //    afgewacht — `kijk()` onderscheidt `done` van `failed` zelf. Zelfde
     //    volgorde als in het coachscherm.
     await werkJobAf(aanvraag.waarde.jobId);
-    void kijk(aanvraag.waarde.jobId);
+    void kijk(aanvraag.waarde.jobId, gevoelig);
   }
 
   /**
@@ -143,16 +146,15 @@ export default function PlanUitEenZin() {
     router.push(naarNieuwDoel({ titel: zin, datum }));
   }
 
-  async function bevestig(plan: VoorstelPlan) {
-    // ⚠️ `gevoelig` is hier nooit leeg: zonder antwoord is er geen plan om te bevestigen.
-    if (!userId || !profiel || gevoelig === '') return;
+  async function bevestig(plan: VoorstelPlan, antwoord: GevoeligAntwoord) {
+    if (!userId || !profiel) return;
     setBevestigen(true);
 
     const uitkomst = await pasPlanToe(
       userId,
       rijenUitPlan(plan, datum.trim()),
       userClock(profiel),
-      gevoelig,
+      antwoord,
     );
 
     setBevestigen(false);
@@ -168,7 +170,8 @@ export default function PlanUitEenZin() {
     //    verkeerde moment. `naEenNieuwDoel()` draagt die keuze sinds QS8-229, in
     //    plaats van een ternary hier.
     const klacht = onvolledigMelding(uitkomst.waarde);
-    router.replace(naEenNieuwDoel(uitkomst.waarde.goalId, klacht === null));
+    // ⚠️ Is het antwoord niet bewaard, dan naar het doel, net als `/doel/nieuw`: daar wordt het opnieuw gevraagd.
+    router.replace(naEenNieuwDoel(uitkomst.waarde.goalId, klacht === null && uitkomst.waarde.antwoordBewaard));
   }
 
   const magVragen = zin.trim().length >= 3 && datum.trim() !== '' && stand.fase !== 'bezig';
@@ -181,7 +184,7 @@ export default function PlanUitEenZin() {
             plan={stand.plan}
             bezig={bevestigen}
             opnieuw={() => setStand({ fase: 'invoer' })}
-            bevestig={() => void bevestig(stand.plan)}
+            bevestig={() => void bevestig(stand.plan, stand.antwoord)}
           />
         ) : (
           <>
