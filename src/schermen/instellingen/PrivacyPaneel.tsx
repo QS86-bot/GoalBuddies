@@ -8,7 +8,7 @@ import { fetchBuddyBijdrage } from '@/modules/completions';
 
 import { t } from '@/shared/i18n';
 
-import { Body, Button, Caption, Card, Choice, Pictogramknop, useAsync, Sectie } from '@/shared/ui';
+import { Body, Button, Caption, Card, Choice, Pictogramknop, useAsync, Sectie, Toelichting } from '@/shared/ui';
 
 /**
  * Of je buiten je eigen groepen te vinden bent — QS8-476.
@@ -125,7 +125,7 @@ export function BuddyBijdrage({ userId }: { readonly userId: string }) {
                   ? t('profiel.bijdrage_een')
                   : t('profiel.bijdrage_meer', { n: aantal })}
         </Body>
-        <Caption>{t('profiel.bijdrage_uitleg')}</Caption>
+        <Toelichting onderwerp={t('profiel.bijdrage_titel')} tekst={t('profiel.bijdrage_uitleg')} />
       </Sectie>
     </Card>
   );

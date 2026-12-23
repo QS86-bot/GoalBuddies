@@ -5,7 +5,7 @@ import { t } from '@/shared/i18n';
 import type { AiToestemming } from '@/shared/aitoestemming';
 import { telTekens } from '@/shared/tekst';
 import { VOORSTEL_TEKST_MAX } from '@/shared/todovoorstel';
-import { Button, Caption, Card, Knoppenrij, Kopregel, Sectie, Wachtbalk } from '@/shared/ui';
+import { Button, Caption, Card, Knoppenrij, Sectie, Wachtbalk } from '@/shared/ui';
 
 import { useTodoVoorstel } from './useTodoVoorstel';
 import { Voorstellenlijst, type Kalenderklok } from './Voorstellenlijst';
@@ -16,24 +16,20 @@ import { Voorstellenlijst, type Kalenderklok } from './Voorstellenlijst';
  * ⚠️ **Eerst de vraag, dan pas de AI** (zelfde vorm als QS8-965): zonder antwoord is er geen knop die iets verstuurt, en
  *    bij ja staat er een toestemming in plaats van de gewone knop. De database en de Edge Function weigeren het nog een keer.
  *
- * ⚠️ `children` is de knop "Toevoegen": die hoort op dezelfde regel en blijft van het invoerveld.
+ * ⚠️ De knop "Toevoegen" en de teller staan in het invoerveld zelf (`knoppen` en `onderschrift` van `Field`, QS8-1024);
+ *    dit component tekent alleen de AI-knop eronder.
  */
 export function TodoVoorstel({
   userId,
   tekst,
   klok,
   onKlaar,
-  teller,
-  children,
 }: {
   readonly userId: string | null;
   readonly tekst: string;
   readonly klok: Kalenderklok | null;
   /** Er staan nieuwe taken op de lijst; `verwerkt` is de tekst waar ze uit komen. */
   readonly onKlaar: (verwerkt: string) => void;
-  /** Hoeveel tekens er nog passen; staat links van de knoppen. */
-  readonly teller: string;
-  readonly children: React.ReactNode;
 }) {
   const voorstel = useTodoVoorstel({ userId, tekst, onKlaar });
   const { fase } = voorstel.stand;
@@ -42,20 +38,13 @@ export function TodoVoorstel({
 
   return (
     <>
-      <Kopregel
-        acties={
-          <Knoppenrij>
-            {fase === 'rust' || fase === 'mislukt' ? (
-              <Button variant="secundair" disabled={userId === null || !past} onPress={voorstel.vraag}>
-                {t('todovoorstel.knop')}
-              </Button>
-            ) : null}
-            {children}
-          </Knoppenrij>
-        }
-      >
-        <Caption>{teller}</Caption>
-      </Kopregel>
+      {fase === 'rust' || fase === 'mislukt' ? (
+        <Knoppenrij>
+          <Button variant="secundair" disabled={userId === null || !past} onPress={voorstel.vraag}>
+            {t('todovoorstel.knop')}
+          </Button>
+        </Knoppenrij>
+      ) : null}
       {tekens > VOORSTEL_TEKST_MAX ? <Caption danger>{t('todovoorstel.te_lang')}</Caption> : null}
       <Paneel tekst={tekst} past={past} klok={klok} voorstel={voorstel} />
     </>

@@ -21,6 +21,7 @@ import {
   useVieringenAan,
   WeekStartKeuze,
   Sectie,
+  Toelichting,
 } from '@/shared/ui';
 
 /**
@@ -79,7 +80,7 @@ export function TaalInstelling({
         onKies={(nieuw) => void kies(nieuw)}
         disabled={bezig}
       />
-      <Caption>{t('taal.uitleg')}</Caption>
+      <Toelichting onderwerp={t('taal.label')} tekst={t('taal.uitleg')} />
       {fout === null ? null : <Caption danger>{fout}</Caption>}
     </Card>
   );
@@ -113,7 +114,7 @@ export function TijdzoneInstelling({ waarde }: { readonly waarde: string }) {
           zone: waarde === '' ? apparaatTijdzone() : waarde,
         })}
       </Body>
-      <Caption>{t('tijdzone.van_het_apparaat')}</Caption>
+      <Toelichting onderwerp={t('tijdzone.label')} tekst={t('tijdzone.van_het_apparaat')} />
     </Card>
   );
 }
@@ -192,7 +193,7 @@ export function WeekStartInstelling({
         }}
         disabled={bezig}
       />
-      <Caption>{t('profiel.weekstart_uitleg')}</Caption>
+      <Toelichting onderwerp={t('weekstart.label')} tekst={t('profiel.weekstart_uitleg')} />
       {fout === null ? null : <Caption danger>{fout}</Caption>}
     </Card>
   );
@@ -216,7 +217,7 @@ export function VieringKeuze() {
 
   return (
     <Card>
-      <Sectie kop={t('profiel.viering_titel')} hulp={t('profiel.viering_uitleg')}>
+      <Sectie kop={t('profiel.viering_titel')} toelichting={t('profiel.viering_uitleg')}>
 
         <Choice
           label={t('profiel.viering_titel')}
@@ -230,7 +231,7 @@ export function VieringKeuze() {
           disabled={!geladen}
         />
 
-        <Caption>{t('profiel.viering_beweging')}</Caption>
+        <Toelichting onderwerp={t('profiel.viering_titel')} tekst={t('profiel.viering_beweging')} />
       </Sectie>
     </Card>
   );
