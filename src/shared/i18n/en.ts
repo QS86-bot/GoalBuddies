@@ -862,6 +862,8 @@ export const en: Record<Sleutel, string> = {
   'meldingsoort.approval_received': 'Someone approved your week',
   'meldingsoort.cycle_summary': 'Your week in review',
   'meldingsoort.commitment_witness': "A stake you're a witness to",
+  'meldingsoort.por_received': 'Notify me about nudges',
+  'meldingsoort.por_alleen_direct': 'Only works with Right away.',
   'meldingsoort.getuige_uitleg':
     "You'll still see the stake under Witness statements; you just won't be notified.",
   'meldingsrust.titel': 'How do you get group news?',

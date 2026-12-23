@@ -34,6 +34,8 @@ const ZONDER: Readonly<Record<string, string>> = {
   'prestaties.deel_geen_groep': 'een stuk binnen de deelkeuze',
   'buddyzoek.alternatief_geen_titel': 'een tweede lijst onder een lege staat die al een rondje heeft',
   'belofte.geen_getuige_titel': 'niet leeg maar een stap die eerst moet (besluit Quinten 22-12-2026)',
+  'toestemming.instelling_titel': 'komt niet voor: een antwoord is er altijd (`isEmpty` geeft `false`)',
+  'porren.instelling_titel': 'komt niet voor: een antwoord is er altijd (`isEmpty` geeft `false`)',
 };
 
 interface Legestaat {

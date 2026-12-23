@@ -323,6 +323,7 @@ export {
   fetchMijnPorren,
   fetchPorbareLeden,
   geefPor,
+  fetchPorpushAan,
   fetchPorrenUit,
   zetPorrenGezien,
   zetPorrenUit,

@@ -50,7 +50,9 @@ export type Melding =
   | 'commitment_witness'
   | 'commitment_reverted'
   /** QS8-755: één positieve dagmelding per groep. Standaard uit (0310). */
-  | 'group_digest';
+  | 'group_digest'
+  /** QS8-976: een groepsgenoot porde je. Zonder naam of groep. Standaard uit (0370). */
+  | 'por_received';
 
 /**
  * De soorten, als waarde — zodat een test ze kan opsommen zonder ze over te
@@ -65,6 +67,7 @@ export const MELDINGSOORTEN: readonly Melding[] = [
   'commitment_witness',
   'commitment_reverted',
   'group_digest',
+  'por_received',
 ] as const;
 
 /** Zoals `profiles.reminder_tone`. */
@@ -396,6 +399,14 @@ const SOORTEN: Readonly<Record<Taalcode, Readonly<Record<Tekstsleutel, SoortTeks
       zonderNaam: 'Er is iets te vieren in een van je groepen.',
       pad: '/',
     },
+    // ⚠️ **`metNaam` negeert de naam met opzet** (besluit Quinten, 23-12-2026, QS8-976): geen naam en geen groep, ook
+    //    niet als een aanroeper er een meegeeft.
+    por_received: {
+      titel: 'Een porretje',
+      metNaam: () => 'Een groepsgenoot denkt aan je.',
+      zonderNaam: 'Een groepsgenoot denkt aan je.',
+      pad: '/',
+    },
     commitment_reverted: {
       titel: 'Die inzet staat weer open',
       metNaam: (naam) => `De inzet van ${naam} waarvan jij getuige bent, is niet meer verschuldigd.`,
@@ -438,6 +449,12 @@ const SOORTEN: Readonly<Record<Taalcode, Readonly<Record<Tekstsleutel, SoortTeks
       titel: 'Good news',
       metNaam: (naam) => `There is something to celebrate in ${naam}.`,
       zonderNaam: 'There is something to celebrate in one of your groups.',
+      pad: '/',
+    },
+    por_received: {
+      titel: 'A nudge',
+      metNaam: () => 'A group member is thinking of you.',
+      zonderNaam: 'A group member is thinking of you.',
       pad: '/',
     },
     commitment_reverted: {
@@ -689,6 +706,8 @@ export interface Meldingsvoorkeuren {
   readonly notify_commitment_witness: boolean;
   /** Opt-in (default false) en bovendien uit zolang `groepsdigest_aan()` false geeft. */
   readonly notify_group_digest: boolean;
+  /** Opt-in (default false) en bovendien uit zolang `porpush_aan()` false geeft. */
+  readonly notify_por: boolean;
 }
 
 /**
@@ -719,6 +738,7 @@ export const VOORKEUR_PER_SOORT: Readonly<Record<Melding, keyof Meldingsvoorkeur
   //    hem geruststelt. Wie de ene wil, wil de andere.
   commitment_reverted: 'notify_commitment_witness',
   group_digest: 'notify_group_digest',
+  por_received: 'notify_por',
 } as const;
 
 /**
@@ -787,6 +807,8 @@ export function meldingsoortVelden(
       return { notify_commitment_witness: aan };
     case 'group_digest':
       return { notify_group_digest: aan };
+    case 'por_received':
+      return { notify_por: aan };
   }
 }
 
@@ -827,7 +849,10 @@ export function stilleUrenVelden(keuze: {
  * ⚠️ **Een voorkeur en geen toestemming.** Of je groepsnieuws krijgt is
  *    `notify_group_digest` (opt-in); dit bepaalt alleen hóé. `direct` is de stand
  *    van vóór dit issue: ten hoogste één bericht per groep per lokale dag. De
- *    samenvatting zelf is QS8-938; tot die er is leest niets deze waarde.
+ *    samenvatting zelf is QS8-938; tot die er is leest het groepsnieuws deze waarde niet.
+ *
+ * ⚠️ **Eén uitzondering sinds QS8-976:** de pushmelding bij een por komt alleen bij
+ *    `direct`. Zie `porpushToegestaan()`.
  *
  * ⚠️ **Een kopie van de CHECK `profiles_meldingsrust_bekend`**; een test legt ze
  *    in beide richtingen naast elkaar.
@@ -841,6 +866,18 @@ export const STANDAARD_MELDINGSRUST: Meldingsrust = 'direct';
 /** Eén schrijver voor de keuze, zoals `stilleUrenVelden()`: het scherm stelt het veld niet zelf samen. */
 export function meldingsrustVelden(keuze: Meldingsrust): { readonly meldingsrust: Meldingsrust } {
   return { meldingsrust: keuze };
+}
+
+/**
+ * Mag er voor dit profiel een pushmelding bij een por — QS8-976. Opt-in, en alleen bij `direct`.
+ *
+ * ⚠️ De database beslist (`porpush_voor()`, 0370); dit spaart alleen de vraag uit voor wie hem niet wil.
+ */
+export function porpushToegestaan(profiel: {
+  readonly notify_por: boolean;
+  readonly meldingsrust: string;
+}): boolean {
+  return profiel.notify_por === true && profiel.meldingsrust === 'direct';
 }
 
 /**

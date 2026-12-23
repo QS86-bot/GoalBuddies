@@ -72,6 +72,11 @@ export const BRUGGEN: readonly Brug[] = [
     sleutel: 'porbare_leden',
     reden: 'de migratie van QS8-928 staat nog niet op productie; na de uitrol `npm run types:db` en de brug weg',
   },
+  {
+    pad: 'src/modules/auth/profile.ts',
+    sleutel: 'notify_por',
+    reden: 'de migratie van QS8-976 staat nog niet op productie; na de uitrol `npm run types:db` en `NogNietInTypes` weg',
+  },
 ];
 
 const BEWERINGEN = [

@@ -18,7 +18,16 @@ import { invoerfout } from '../../shared/api';
  *    iets mee gaat rekenen (CLAUDE.md, correctheidsregel 7).
  */
 
-export type Profiel = Tables<'profiles'>;
+/**
+ * TODO(types): `notify_por` komt pas na de uitrol van QS8-976 in `database.types.ts`. Afwezig betekent uit.
+ * `tests/beloftes/typebrug-register.ts` wordt rood zodra de typen de kolom kennen; dan gaat dit weg.
+ */
+interface NogNietInTypes {
+  notify_por: boolean;
+}
+type Profielupdate = TablesUpdate<'profiles'> & Partial<NogNietInTypes>;
+
+export type Profiel = Tables<'profiles'> & Partial<NogNietInTypes>;
 
 /**
  * Je eigen profiel.
@@ -100,8 +109,8 @@ export async function fetchProfiel(userId: string): Promise<Profiel | null> {
  *    kolom hier niet, dan valt hij stil uit elke patch. Zie de aantekening bij de
  *    `notify_*`-velden.
  */
-function naarKolommen(velden: ProfielPatch): TablesUpdate<'profiles'> {
-  const update: TablesUpdate<'profiles'> = {};
+function naarKolommen(velden: ProfielPatch): Profielupdate {
+  const update: Profielupdate = {};
   if (velden.display_name !== undefined) update.display_name = velden.display_name;
   if (velden.tz !== undefined) update.tz = velden.tz;
   if (velden.reminder_time !== undefined) update.reminder_time = velden.reminder_time;
@@ -160,6 +169,9 @@ function naarKolommen(velden: ProfielPatch): TablesUpdate<'profiles'> {
   // Meldingsrust — QS8-933. Zelfde regel: alleen wat er echt in de patch zit.
   if (velden.meldingsrust !== undefined) update.meldingsrust = velden.meldingsrust;
 
+  // De pushmelding bij een por — QS8-976. Zelfde regel.
+  if (velden.notify_por !== undefined) update.notify_por = velden.notify_por;
+
   return update;
 }
 
@@ -205,7 +217,7 @@ export async function updateProfiel(
   //    Die view draait met de rechten van zijn eigenaar en geeft precies jouw rij.
   const { data, error } = await supabase()
     .from('profiles')
-    .update(update)
+    .update(update as TablesUpdate<'profiles'>)
     .eq('id', userId)
     .select('id')
     .single();

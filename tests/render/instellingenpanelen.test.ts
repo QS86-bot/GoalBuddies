@@ -31,6 +31,7 @@ const mocks = vi.hoisted(() => {
     error: null as unknown,
     herlaad: vi.fn(),
     updateProfiel: vi.fn(),
+    porpushAan: vi.fn(),
   };
 });
 
@@ -58,6 +59,7 @@ vi.mock('@/modules/buddies', async (orig) => ({
   ...(await orig<object>()),
   fetchBlokkades: async () => [],
   deblokkeer: async () => {},
+  fetchPorpushAan: () => mocks.porpushAan(),
 }));
 vi.mock('@/modules/completions', async (orig) => ({
   ...(await orig<object>()),
@@ -123,6 +125,7 @@ beforeEach(() => {
   mocks.error = null;
   mocks.herlaad.mockReset();
   mocks.updateProfiel.mockReset();
+  mocks.porpushAan.mockReset().mockResolvedValue(false);
 });
 afterEach(ruimAllesOp);
 
@@ -271,5 +274,65 @@ describe('Instellingen: meldingsrust (QS8-933)', () => {
     await kiesOptie(t('meldingsrust.samenvatting'));
     expect(s.tekst()).toContain('Bewaren lukte niet.');
     expect(s.tekst()).not.toContain(t('meldingsrust.nog_niet'));
+  });
+});
+
+/**
+ * "Melding bij een por" — QS8-976. Onzichtbaar zolang de vlag uit staat, standaard uit, en grijs bij Samenvatting met
+ * de keuze bewaard.
+ *
+ * IJKING: met de hand; de uitslagen staan in de PR-tekst.
+ */
+describe('Instellingen: melding bij een por (QS8-976)', () => {
+  const groep = () => document.querySelector(`[role="radiogroup"][aria-label="${t('meldingsoort.por_received')}"]`);
+  const optie = (tekst: string) =>
+    [...(groep()?.querySelectorAll<HTMLElement>('[role="radio"]') ?? [])].find((e) => e.textContent === tekst)!;
+  const gekozen = () =>
+    [...(groep()?.querySelectorAll('[role="radio"]') ?? [])].find((e) => e.getAttribute('aria-checked') === 'true')
+      ?.textContent;
+
+  it('is er niet zolang de vlag uit staat, ook niet als de keuze al aan staat', async () => {
+    mocks.profiel = { ...PROFIEL, notify_por: true };
+    const s = await toon('meldingen');
+    expect(s.tekst()).not.toContain(t('meldingsoort.por_received'));
+    expect(s.tekst()).not.toContain(t('meldingsoort.por_alleen_direct'));
+  });
+
+  it.each([
+    ['ontbreekt', {}],
+    ['staat uit', { notify_por: false }],
+  ])('staat op uit als de keuze %s', async (_naam, extra) => {
+    mocks.porpushAan.mockResolvedValue(true);
+    mocks.profiel = { ...PROFIEL, ...extra };
+    await toon('meldingen');
+    expect(gekozen()).toBe(t('profiel.uit'));
+  });
+
+  it('bewaart de keuze via de ene schrijver', async () => {
+    mocks.porpushAan.mockResolvedValue(true);
+    mocks.updateProfiel.mockResolvedValue({ ok: true, profiel: { ...PROFIEL, notify_por: true } });
+    const s = await toon('meldingen');
+    expect(s.tekst()).not.toContain(t('meldingsoort.por_alleen_direct'));
+    await act(async () => optie(t('profiel.aan')).click());
+    expect(mocks.updateProfiel).toHaveBeenCalledWith('u1', { notify_por: true });
+  });
+
+  it('is bij Samenvatting grijs, toont de bewaarde keuze en zegt waarom', async () => {
+    mocks.porpushAan.mockResolvedValue(true);
+    mocks.profiel = { ...PROFIEL, notify_por: true, meldingsrust: 'samenvatting' };
+    const s = await toon('meldingen');
+    expect(s.tekst()).toContain(t('meldingsoort.por_alleen_direct'));
+    expect(gekozen()).toBe(t('profiel.aan'));
+    expect(optie(t('profiel.uit')).getAttribute('aria-disabled')).toBe('true');
+    await act(async () => optie(t('profiel.uit')).click());
+    expect(mocks.updateProfiel).not.toHaveBeenCalled();
+  });
+
+  it('toont een fout als het bewaren mislukt', async () => {
+    mocks.porpushAan.mockResolvedValue(true);
+    mocks.updateProfiel.mockResolvedValue({ ok: false, melding: 'Bewaren lukte niet.' });
+    const s = await toon('meldingen');
+    await act(async () => optie(t('profiel.aan')).click());
+    expect(s.tekst()).toContain('Bewaren lukte niet.');
   });
 });

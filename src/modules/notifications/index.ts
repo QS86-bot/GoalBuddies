@@ -6,6 +6,7 @@ export {
   herinneringStandaard,
   meldingPoortReden,
   meldingsoortVelden,
+  porpushToegestaan,
   stilleUrenVelden,
   meldingsrustVelden,
   MELDINGSRUST,

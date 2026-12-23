@@ -616,11 +616,23 @@ belofte kon niet vastgelegd worden"). Dezelfde volgorde dus: de drie migraties, 
 `src/modules/commitments/api.ts` vereenvoudigen), dan pas `deploy-web`.
 Beslisdocument: `docs/decisions/2026-11-20-het-beloftescherm-vraagt-elke-keuze-en-toont-wat-het-opslaat.md`.
 
+### 2.5d De pushmelding bij een por (QS8-976, migratie 0370) — volgorde en aanzetten
+
+⚠️ **Migraties 0368, 0369 en 0370 vóór `functions deploy notificaties`, en vóór `deploy-web`.** De
+profielquery van de job leest `notify_por` en `meldingsrust`; ontbreekt een van de twee, dan faalt
+élke profielpagina en krijgt niemand een melding. Na de migraties: `npm run types:db`, en daarna
+`NogNietInTypes` uit `src/modules/auth/profile.ts` weghalen. Wacht op Quintens "backup gedaan".
+
+**Na de uitrol gebeurt er niets, en dat is de bedoeling:** `porpush_aan()` geeft `false`, de
+schakelaar is niet te zien en er gaat geen melding uit. Aanzetten is een eigen migratie die alleen die
+functie op `true` zet, na een besluit van Quinten; uitzetten is dezelfde migratie met `false`.
+Beslisdocument: `docs/decisions/2026-12-23-een-por-belt-hooguit-een-keer-en-zegt-niet-wie.md`.
+
 ### 2.5c Meldingsrust (QS8-933, migratie 0369) — volgorde
 
 ⚠️ **Migratie 0369 vóór `deploy-web`.** De instelling schrijft `profiles.meldingsrust`;
 bestaat de kolom nog niet, dan faalt het bewaren van de keuze met een databasefout. Er is
-geen deploy van `notificaties` nodig: de job leest de kolom niet (dat is QS8-938). Na de
+geen deploy van `notificaties` nodig voor deze migratie zelf; de job leest de kolom pas sinds QS8-976 (§2.5d). Na de
 migratie: `npm run types:db` (de zes regels in `src/lib/database.types.ts` zijn met de hand
 in de vorm van de generator gezet, omdat er hier geen database met 0369 was). Wacht op
 prompt E en op Quintens "backup gedaan".

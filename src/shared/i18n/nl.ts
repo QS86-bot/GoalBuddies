@@ -1231,6 +1231,8 @@ export const nl = {
   'meldingsoort.approval_received': 'Iemand heeft jouw week goedgekeurd',
   'meldingsoort.cycle_summary': 'Je weekoverzicht',
   'meldingsoort.commitment_witness': 'Een inzet waarvan jij getuige bent',
+  'meldingsoort.por_received': 'Melding bij een por',
+  'meldingsoort.por_alleen_direct': 'Werkt alleen bij Direct.',
   // ⚠️ Feitelijk en niet geruststellend: dempen haalt de getuigenis niet weg,
   //    het haalt alleen de onderbreking weg. Zie domeinregel 5.
   'meldingsoort.getuige_uitleg':
