@@ -13,12 +13,15 @@
 -- Besluit h7 (22-12-2026): wat bij koppelen al leesbaar is, blijft zoals het is. `profiel_doelen_van_lid()` (0308) geeft de
 -- titel van het doel en verder niets over de week; `weekly_goals_select` verandert hier niet.
 --
--- ⚠️ **De status wordt niet gelezen, en dat is de grendel.** Zou de functie alleen "todo, pending en approved" teruggeven, dan
---    verdwijnt een week zodra iemand hem doorschuift of vrijstelt, en dan is de ontbrekende rij het signaal (domeinregel 7).
---    Nu staat de week er tot de volgende begint, wat er ook mee gebeurt.
+-- ⚠️⚠️ **De functie toont nooit een week die `weekly_goals_select` voor een groepsgenoot verbergt, en dat is de grendel.** De
+--    policy verbergt `missed`, `carried`, `cancelled` en `excused`. Zou deze functie die weken laten staan, dan zegt het
+--    verschil tussen twee verzoeken dat de week is misgegaan of opgegeven (gevonden door de security-review, domeinregel 7).
+--    Dezelfde drie standen als de policy; de lopende week zelf wordt zónder dat filter bepaald, anders valt hij na het
+--    verzetten van de startdag terug op een oudere.
 --
--- ⚠️ **Nul rijen is één antwoord op drie vragen:** geen ja, geen weekdoel, of niets gekoppeld. Het scherm zegt dus niet
---    "geen weekdoel deze week"; dat zou verraden wie nee zei.
+-- ⚠️ **Nul rijen zegt hier niet waarom:** geen ja, geen weekdoel, afgesloten of niets gekoppeld. Het scherm zegt daar dus
+--    niets over. Wie er `weekly_goals` naast legt, kan wél zien dat iemand geen ja zei of hem blokkeerde; dat volgt uit h7
+--    en is hier niet op te lossen (`docs/ENGINEER-REVIEW.md`).
 --
 -- ⚠️ **Het ja en de koppeling gelden voor dezelfde groep.** Een ja in groep A opent niets via groep B.
 --
@@ -46,7 +49,13 @@ stable
 security definer
 set search_path = public, pg_temp
 as $$
-  with doelen as (
+  -- De poort één keer per groep en niet per koppeling: met veel doelen in veel groepen scheelt dat een factor honderd.
+  with groepen as materialized (
+    select m.group_id from group_members m
+    where m.user_id = p_user
+      and public.lid_deelt_met_groep(m.group_id, p_user)
+  ),
+  doelen as (
     select g.id, public.eigenaarsdatum(g.owner_id) as vandaag
     from goals g
     where g.owner_id = p_user
@@ -54,7 +63,7 @@ as $$
       and exists (
         select 1 from goal_group_links l
         where l.goal_id = g.id
-          and public.lid_deelt_met_groep(l.group_id, p_user)
+          and l.group_id in (select k.group_id from groepen k)
       )
       -- Dubbel slot: een aandeel hangt aan zijn teamgroep, en die komt nooit door de poort hierboven.
       and not exists (select 1 from team_goal_shares s where s.goal_id = g.id)
@@ -68,6 +77,7 @@ as $$
     select max(x.cycle_start_date) from weekly_goals x
     where x.goal_id = d.id and x.cycle_start_date between d.vandaag - 6 and d.vandaag
   )
+    and w.status in ('todo', 'pending', 'approved')
   order by d.id, lower(w.title), w.id
   limit 100;
 $$;
@@ -77,6 +87,6 @@ grant execute on function public.profiel_weekdoelen_van_lid(uuid) to authenticat
 
 comment on function public.profiel_weekdoelen_van_lid(uuid) is
   'Titel, vloer en plafond van de lopende week, per actief doel dat hangt aan een groep waar de kijker in zit en waar dit lid ja '
-  'zei (QS8-925). Geen status, datum, notitie of bewijs; nul rijen zegt niet waarom (QS8-960).';
+  'zei (QS8-925). Nooit een week die weekly_goals_select voor een groepsgenoot verbergt; geen status, datum, notitie of bewijs (QS8-960).';
 
 commit;

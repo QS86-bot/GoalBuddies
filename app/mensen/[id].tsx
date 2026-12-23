@@ -16,7 +16,7 @@ import {
   type ProfielTab,
   type ProfielWeekdoel,
 } from '@/modules/buddies';
-import { DezeWeek } from '@/schermen/profiel/DezeWeek';
+import { DezeWeek } from '@/schermen/profiel';
 import { t } from '@/shared/i18n';
 import { space } from '@/shared/theme';
 import {

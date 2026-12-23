@@ -18,7 +18,7 @@ import { psql, stackBeschikbaarOfFaal } from './psql-stack';
  * Titel, vloer en plafond van de lopende week op het profiel — QS8-960, migratie 0368.
  *
  * ⚠️ De belofte: met een ja precies die velden, en zonder ja, buiten de groep of na intrekken niets, ook niet met één
- *    verzoek. En het antwoord verraadt nooit hoe het met de week gaat.
+ *    verzoek. En het antwoord naast `weekly_goals` verraadt nooit dat een week misging of is opgegeven.
  */
 const SETUP_TIMEOUT = 240_000;
 const TEST_TIMEOUT = 60_000;
@@ -152,23 +152,41 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'profiel
 
     it('alleen de lopende week: niet de vorige, niet de volgende, en na een verzette startdag alleen de laatste', async () => {
       const d = await doel('Weken', [G]);
-      week(d, 'vorige gemist', 7, { status: 'missed' });
+      week(d, 'vorige gehaald', 7, { status: 'approved' }); // gehaald, want een gemiste week valt al door het statusfilter weg
       expect(await titels(bram, anna)).toEqual(['deze week']);
       week(d, 'volgende', -1);
       expect(await titels(bram, anna)).toEqual(['deze week']);
-      week(d, 'oude startdag', 5, { status: 'missed' });
+      week(d, 'oude startdag', 5, { status: 'approved' });
       week(d, 'nieuwe startdag', 1);
       expect((await titels(bram, anna)).sort()).toEqual(['deze week', 'nieuwe startdag']);
       psql(`delete from goals where id = '${d}'`);
     }, TEST_TIMEOUT);
 
-    it('het antwoord verandert niet met de stand van de week', async () => {
+    it('toont nooit een week die `weekly_goals` voor een groepsgenoot verbergt, en draagt zelf geen stand', async () => {
+      const zetStand = (stand: string) => psql(
+        `set session_replication_role = replica; update weekly_goals set status = '${stand}' where goal_id = '${hardlopen}'`,
+      );
       const voor = JSON.stringify(await weekdoelen(bram, anna));
-      for (const stand of ['pending', 'approved', 'missed', 'carried', 'excused', 'cancelled']) {
-        psql(`set session_replication_role = replica; update weekly_goals set status = '${stand}' where goal_id = '${hardlopen}'`);
-        expect(JSON.stringify(await weekdoelen(bram, anna)), stand).toBe(voor);
+      for (const stand of ['todo', 'pending', 'approved', 'missed', 'carried', 'excused', 'cancelled']) {
+        zetStand(stand);
+        const tabel = await bram.db.from('weekly_goals').select('title').eq('goal_id', hardlopen);
+        expect(tabel.error).toBeNull();
+        const rpc = await weekdoelen(bram, anna);
+        expect(rpc.map((r) => r.titel), stand).toEqual((tabel.data ?? []).map((r) => r.title));
+        if (rpc.length > 0) expect(JSON.stringify(rpc), stand).toBe(voor);
+        // Je eigen profiel is wat de groep ziet, dus ook hier.
+        expect(await weekdoelen(anna, anna), stand).toEqual(rpc);
       }
-      psql(`set session_replication_role = replica; update weekly_goals set status = 'todo' where goal_id = '${hardlopen}'`);
+      zetStand('todo');
+      expect(JSON.stringify(await weekdoelen(bram, anna))).toBe(voor);
+    }, TEST_TIMEOUT);
+
+    it('valt na een afgesloten week niet terug op een oudere', async () => {
+      const d = await doel('Terugval', [G]);
+      week(d, 'oude startdag', 5, { status: 'approved' });
+      week(d, 'afgesloten', 1, { status: 'cancelled' });
+      expect(await titels(bram, anna)).toEqual(['deze week']);
+      psql(`delete from goals where id = '${d}'`);
     }, TEST_TIMEOUT);
 
     it('een aandeel in een teamdoel blijft weg, ook als het aan een gewone groep zou hangen', async () => {
