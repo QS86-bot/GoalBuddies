@@ -326,7 +326,7 @@ zijn gerepareerd:
 
 De omweg (**K1**: ontkoppelen, opnieuw indienen en weer koppelen, en dan 1 van 2 met +2) hoort bij de klasse van
 QS8-1048: een groep die na de indiening gekoppeld wordt, heeft geen bevroren drempel. Die staat als Middel-rij in de
-ER, en de vraag of QS8-1048 haar dekt, ligt bij Quinten.
+ER. Quinten besloot op 23-12 over QS8-1048 (besluit A: een quorum is een belofte over de week), en dat dekt K1. Het wordt daar gebouwd en niet hier, zodat er geen twee sessies tegelijk aan de goedkeuringsroute werken.
 
 De Laag-bevindingen L1, L2, L3 en L5 staan als rij in de ER, en de bestaande rij over het vertrek uit de organisatie
 (L4) is aangevuld.
