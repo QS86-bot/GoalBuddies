@@ -68,6 +68,14 @@ describe('stuurPorpush in de job', () => {
     expect(f).toContain('refId: null');
   });
 
+  it('telt niet mee in het antwoord van de job, dat in een openbaar log kan staan', () => {
+    expect(f).not.toMatch(/\btel\b/);
+  });
+
+  it('verloopt bij Expo na zes uur, zoals bij web push', () => {
+    expect(lichaam('stuurExpo')).toContain("soort === 'por_received' ? { ttl: 6 * 60 * 60 } : {}");
+  });
+
   it('nergens leest de job de porren zelf', () => {
     expect(lichaam('porpushVoor')).toContain("rpc('porpush_voor'");
     expect(zonderCommentaar(job)).not.toMatch(/['"](porren|por_uit|mijn_porren)['"]/);

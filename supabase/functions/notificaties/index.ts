@@ -1243,14 +1243,18 @@ async function stuurGroepsdigest(ronde: Meldronde): Promise<void> {
  *
  * ⚠️ **Stille uren stellen uit.** `stuur()` schrijft dan geen rij, dus de eerste ronde erna vraagt het opnieuw. Is de
  *    por intussen gezien of ouder dan 24 uur, dan zegt de database nee.
+ *
+ * ⚠️⚠️ **Deze soort telt niet mee in `tel()`.** Het antwoord van de job staat bij de reserverun in een openbaar
+ *    Actions-log. Een gever die vlak ervoor porde, zou aan `verstuurd: 1` of `onderdrukt: 1` zien dat de ander de
+ *    melding aan heeft staan (security-review). Mislukt het versturen, dan staat dat al in de console.
  */
 async function stuurPorpush(ronde: Meldronde): Promise<void> {
-  const { db, profiel, apparaten, inStilte, nu, lokaleDatum, tel } = ronde;
+  const { db, profiel, apparaten, inStilte, nu, lokaleDatum } = ronde;
 
   if (!porpushToegestaan(profiel)) return;
   if (!(await porpushVoor(db, profiel.id, lokaleDatum))) return;
 
-  const stand = await stuur(db, {
+  await stuur(db, {
     opruim: ronde.opruim,
     userId: profiel.id,
     apparaten,
@@ -1262,7 +1266,6 @@ async function stuurPorpush(ronde: Meldronde): Promise<void> {
     lokaleDatum,
     refId: null,
   });
-  tel(stand);
 }
 
 // ---------------------------------------------------------------------------
@@ -1904,6 +1907,9 @@ async function stuurExpo(
     // De diepe link. `expo-router` leest dit uit `data.pad`.
     data: { pad: bericht.pad, soort },
     sound: 'default',
+    // Een por van gisteren hoort niet alsnog te bellen op een toestel dat uit stond (besluit 6, QS8-976). Zes uur,
+    // zoals web push. De andere soorten houden Expo's standaard.
+    ...(soort === 'por_received' ? { ttl: 6 * 60 * 60 } : {}),
   }));
 
   try {

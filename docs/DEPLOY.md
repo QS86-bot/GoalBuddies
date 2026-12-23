@@ -626,6 +626,8 @@ profielquery van de job leest `notify_por` en `meldingsrust`; ontbreekt een van 
 **Na de uitrol gebeurt er niets, en dat is de bedoeling:** `porpush_aan()` geeft `false`, de
 schakelaar is niet te zien en er gaat geen melding uit. Aanzetten is een eigen migratie die alleen die
 functie op `true` zet, na een besluit van Quinten; uitzetten is dezelfde migratie met `false`.
+⚠️ **Eerst de privacytekst:** porren staan daar nog niet in
+(`docs/juridisch/open-punten-voor-de-jurist.md`), en deze melding loopt via Expo of de pushdienst van de browser.
 Beslisdocument: `docs/decisions/2026-12-23-een-por-belt-hooguit-een-keer-en-zegt-niet-wie.md`.
 
 ### 2.5c Meldingsrust (QS8-933, migratie 0369) — volgorde

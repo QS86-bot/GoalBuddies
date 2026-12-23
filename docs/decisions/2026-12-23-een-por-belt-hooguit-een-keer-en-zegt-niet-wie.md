@@ -23,6 +23,8 @@ De vlag blijft uit. Aanzetten is een eigen migratie, na een eigen besluit.
 | Dezelfde por, volgende dag | Telt niet meer mee: alleen een por van na de vorige melding | Een por van gisteravond is de volgende ochtend nog geen 24 uur oud, en zou anders twee keer bellen |
 | Welke porren | Dezelfde poorten als `mijn_porren()` | Anders belt een por die je in de app niet ziet, na een blokkade of een ingetrokken ja |
 | Gedempte groep | Belt niet; de kaart in de app blijft | De app belooft: "Dempen zet de meldingen van deze groep uit" |
+| Telling van de job | De por telt niet mee in `verstuurd` of `onderdrukt` | Dat antwoord staat bij de reserverun in een openbaar log; de gever zou eruit kunnen lezen dat je de melding aan hebt (security-review) |
+| Verlopen | Zes uur bij Expo, zoals al bij web push | Een toestel dat twee dagen uit stond, belt niet alsnog over een oude por |
 | Vlag lezen mislukt | Schakelaar verborgen, fout gemeld | Een schakelaar die niets doet, is een belofte die niet geldt |
 
 ## Aannames
@@ -32,6 +34,9 @@ De vlag blijft uit. Aanzetten is een eigen migratie, na een eigen besluit.
 - Bezorging op een echt toestel is niet gemeten: de vlag staat uit en er is hier geen toestel.
 
 ## Restsignaal
+
+"Eén per dag" is per kalenderdag van de ontvanger. Twee porren rond middernacht kunnen dus twee meldingen vlak na elkaar
+geven, en zonder stille uren ook 's nachts. Dat volgt de letter van besluit 5.
 
 Wie de melding uitzet, valt niet op: de gever ziet nergens of er een melding uitging. Een omstander die je vergrendelde
 scherm leest, ziet dat iemand uit een groep aan je denkt, en niet wie.

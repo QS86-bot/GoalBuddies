@@ -25,7 +25,6 @@ import { invoerfout } from '../../shared/api';
 interface NogNietInTypes {
   notify_por: boolean;
 }
-type Profielupdate = TablesUpdate<'profiles'> & Partial<NogNietInTypes>;
 
 export type Profiel = Tables<'profiles'> & Partial<NogNietInTypes>;
 
@@ -109,8 +108,8 @@ export async function fetchProfiel(userId: string): Promise<Profiel | null> {
  *    kolom hier niet, dan valt hij stil uit elke patch. Zie de aantekening bij de
  *    `notify_*`-velden.
  */
-function naarKolommen(velden: ProfielPatch): Profielupdate {
-  const update: Profielupdate = {};
+function naarKolommen(velden: ProfielPatch): TablesUpdate<'profiles'> {
+  const update: TablesUpdate<'profiles'> & Partial<NogNietInTypes> = {};
   if (velden.display_name !== undefined) update.display_name = velden.display_name;
   if (velden.tz !== undefined) update.tz = velden.tz;
   if (velden.reminder_time !== undefined) update.reminder_time = velden.reminder_time;
@@ -217,7 +216,7 @@ export async function updateProfiel(
   //    Die view draait met de rechten van zijn eigenaar en geeft precies jouw rij.
   const { data, error } = await supabase()
     .from('profiles')
-    .update(update as TablesUpdate<'profiles'>)
+    .update(update)
     .eq('id', userId)
     .select('id')
     .single();
