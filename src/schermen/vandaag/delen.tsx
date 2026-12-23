@@ -89,7 +89,7 @@ export function KaartenLijst({ v }: { readonly v: Gegevens }) {
  * ⚠️ Rendert niets als er niets wacht, net als `OpenstaandBlok`. En alleen je eigen weken: hoort op geen groepsscherm.
  */
 export function WachtendBlok({ v }: { readonly v: Gegevens }) {
-  const { weken, standen } = v.wachtend;
+  const { weken, standen, niveaus } = v.wachtend;
   if (weken.length === 0) return null;
 
   return (
@@ -107,6 +107,7 @@ export function WachtendBlok({ v }: { readonly v: Gegevens }) {
               afgevinkteDagen={GEEN_DAGEN}
               cyclusStart={weekdoel.cycle_start_date as IsoDate}
               bevestigingsstand={standen.get(weekdoel.id)}
+              ingediendNiveau={niveaus.get(weekdoel.id)}
               vandaagAfgevinkt={false}
               localDate={v.vandaagLokaal}
               userId={v.userId ?? ''}

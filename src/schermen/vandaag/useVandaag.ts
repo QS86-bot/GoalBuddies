@@ -400,7 +400,9 @@ function useWachtend(userId: string | null, week: ReturnType<typeof useWeek>, ro
     klaar
       ? async () => {
           const weken = await fetchWachtendeWeken(userId, weekdoelen.map((w) => w.id));
-          return { weken, standen: await fetchBevestigingsstanden(weken.map((w) => w.id)) };
+          const ids = weken.map((w) => w.id);
+          const [standen, niveaus] = await Promise.all([fetchBevestigingsstanden(ids), fetchIngediendeNiveaus(ids)]);
+          return { weken, standen, niveaus };
         }
       : null,
     GEEN_WACHTENDE,
