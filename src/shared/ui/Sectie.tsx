@@ -4,10 +4,12 @@ import { inspringing, space } from '../theme';
 
 import { Button } from './Button';
 import { EmptyState } from './EmptyState';
+import { Kopregel } from './Kopregel';
 import type { Kaartsymbool } from './kaartsymbolen';
 import { heeftGrofteWijzer, sectieInspringing } from './raakmaat';
 import { MetSymbool } from './Symboolrondje';
 import { Body, Caption, Sectiekop } from './Text';
+import { Toelichting } from './Toelichting';
 
 /**
  * Een sectie in een detailscherm (QS8-898): de kop springt 19 in, op een aanraakscherm 36, zoals
@@ -31,6 +33,11 @@ interface Props {
    * (besluit Quinten 14-12, QS8-913). Springt precies zo in als de gewone hulptekst.
    */
   readonly hulpNormaal?: boolean | undefined;
+  /**
+   * Uitleg achter een i naast de kop (`Toelichting`, QS8-920) in plaats van als hulptekst eronder. ⚠️ Nooit een tekst
+   * met een gevolg, en nooit samen met `hulpNormaal`: `tests/beloftes/toelichting.test.ts` bewaakt beide.
+   */
+  readonly toelichting?: string | undefined;
   /** Een stap bij de hulptekst, op dezelfde x (de coachknop bij een lege lijst mijlpalen). */
   readonly actie?: { readonly label: string; readonly onPress: () => void } | undefined;
   /** Een foutmelding van de sectie zelf (rood, een formulierfout), op dezelfde x als de kop. */
@@ -43,22 +50,40 @@ interface Props {
       }
     | null
     | undefined;
+  /** Losse symboolknoppen van deze kaart, rechts in de kop (QS8-1000, keuze 10). */
+  readonly acties?: React.ReactNode;
   readonly children?: React.ReactNode;
 }
 
-export function Sectie({ kop, symbool, hulp, hulpNormaal = false, fout, actie, leeg, children }: Props) {
+function Kop({ kop, symbool }: Pick<Props, 'kop' | 'symbool'>) {
+  if (symbool === undefined) return <Sectiekop>{kop}</Sectiekop>;
+  return (
+    <MetSymbool symbool={symbool}>
+      <Sectiekop>{kop}</Sectiekop>
+    </MetSymbool>
+  );
+}
+
+export function Sectie({ kop, symbool, hulp, hulpNormaal = false, toelichting, fout, actie, leeg, acties, children }: Props) {
   const inspring = symbool === undefined ? sectieInspringing(Platform.OS, heeftGrofteWijzer()) : inspringing.grof;
   return (
     <View testID="sectie" style={styles.sectie}>
-      <View testID="sectie-kop" style={{ paddingLeft: symbool === undefined ? inspring : 0 }}>
-        {symbool === undefined ? (
-          <Sectiekop>{kop}</Sectiekop>
-        ) : (
-          <MetSymbool symbool={symbool}>
-            <Sectiekop>{kop}</Sectiekop>
-          </MetSymbool>
-        )}
-      </View>
+      {toelichting === undefined ? (
+        <View testID="sectie-kop" style={{ paddingLeft: symbool === undefined ? inspring : 0 }}>
+          <Kopregel acties={acties}>
+            <Kop kop={kop} symbool={symbool} />
+          </Kopregel>
+        </View>
+      ) : (
+        <Toelichting
+          onderwerp={kop}
+          tekst={toelichting}
+          kop={<Kop kop={kop} symbool={symbool} />}
+          inspring={inspring}
+          kopInspring={symbool === undefined ? inspring : 0}
+          acties={acties}
+        />
+      )}
       {hulp === undefined ? null : (
         <View testID="sectie-hulp" style={{ paddingLeft: inspring }}>
           {hulpNormaal ? <Body>{hulp}</Body> : <Caption>{hulp}</Caption>}

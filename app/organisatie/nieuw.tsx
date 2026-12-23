@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { maakOrganisatie, ORGANISATIENAAM_MAX } from '@/modules/organisaties';
 import { t } from '@/shared/i18n';
 import { telTekens } from '@/shared/tekst';
-import { Button, Caption, Card, Field, Screen } from '@/shared/ui';
+import { Button, Card, Field, Screen } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
 /**
@@ -49,13 +49,13 @@ export default function NieuweOrganisatie() {
           onChangeText={setNaam}
           autoCorrect={false}
           {...(fout === null ? {} : { error: fout })}
+          onderschrift={t('organisatie.naam_teller', { aantal: telTekens(naam), max: ORGANISATIENAAM_MAX })}
+          knoppen={
+            <Button symbool="check" variant="primair" busy={bezig} onPress={() => void bewaar()}>
+              {t('organisatie.nieuw_knop')}
+            </Button>
+          }
         />
-        <Caption>
-          {t('organisatie.naam_teller', { aantal: telTekens(naam), max: ORGANISATIENAAM_MAX })}
-        </Caption>
-        <Button variant="primair" block busy={bezig} onPress={() => void bewaar()}>
-          {t('organisatie.nieuw_knop')}
-        </Button>
       </Card>
     </Screen>
   );

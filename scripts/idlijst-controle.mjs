@@ -81,6 +81,8 @@ export const GRENZEN = {
     'IDS_PER_VERZOEK — de enige die geen bovengrens hád: `doelen.tsx` stapelt ' +
     'de pagina\'s. Gaat sinds QS8-368 door `brokken()`, dus de grens staat hier ' +
     'ter plekke en niet bij een aanroeper.',
+  'src/modules/completions/approvals.ts#weekly_goal_id':
+    'IDS_PER_VERZOEK — `fetchIngediendeNiveaus()` kapt zelf af met `.slice(0, IDS_PER_VERZOEK)`.',
   'src/modules/completions/api.ts#id':
     '20 — de vraag erboven in `bewijseisVoorDoel()` draagt `.limit(20)`.',
   'src/modules/commitments/api.ts#group_id':

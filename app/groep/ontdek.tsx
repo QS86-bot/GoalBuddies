@@ -185,7 +185,7 @@ export default function GroepenOntdekken() {
         isEmpty={(lijst) => lijst.length === 0}
         onRetry={herlaad}
         empty={{
-          title: t('ontdek.leeg_titel'),
+          symbool: 'mensen', title: t('ontdek.leeg_titel'),
           body: t('ontdek.leeg_tekst'),
         }}
       >
@@ -207,7 +207,7 @@ export default function GroepenOntdekken() {
       {meerFout === null ? null : <Caption danger>{meerFout}</Caption>}
 
       {meer ? (
-        <Button
+        <Button symbool="chevron-down"
           variant="secundair"
           block
           busy={laadtMeer}
