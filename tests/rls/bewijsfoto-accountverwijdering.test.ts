@@ -103,6 +103,16 @@ describe.skipIf(!beschikbaar)('QS8-692 — een account met een bewijsfoto is te 
     expect(laatsteRegel(WEES)).toBe('0');
   });
 
+  it('wijst niets aan van een account dat bestaat maar geen profielrij heeft (QS8-972)', () => {
+    // Een half teruggezette dump of een profiel dat er nog niet is: wissen is
+    // onomkeerbaar, dus "geen profiel" is niet genoeg.
+    const uit = laatsteRegel(`
+      delete from public.profiles where id = (select uid from v);
+      ${WEES}
+    `);
+    expect(uit).toBe('0');
+  });
+
   it('laat een pad zonder uuid in het tweede segment met rust', () => {
     const uit = laatsteRegel(`
       insert into storage.objects (bucket_id, name) values ('bewijsfotos', 'a/geen-uuid/foto.jpg');
