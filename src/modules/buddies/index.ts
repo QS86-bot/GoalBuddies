@@ -337,6 +337,17 @@ export {
 export type { GevondenPersoon } from './zoeken';
 
 export { fetchGroepGedempt, zetGroepGedempt } from './demping';
+export {
+  fetchMijnPorren,
+  fetchPorbareLeden,
+  geefPor,
+  fetchPorrenUit,
+  zetPorrenGezien,
+  zetPorrenUit,
+  type MijnPor,
+  type PorbaarLid,
+  type PorUitkomst,
+} from './porren';
 export { deelPrestatie, leesDeelUitslag, type DeelUitslag } from './prestatie-delen';
 export {
   groepeerKlassementen,

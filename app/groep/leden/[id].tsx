@@ -9,14 +9,17 @@ import {
   fetchGroepsoverzicht,
   fetchMeldingenOver,
   fetchMijnLidmaatschap,
+  fetchPorbareLeden,
   huidigeGroepsperiode,
   meldPersoon,
   meldredenLabels,
   MELDREDENEN,
   type Groepslid,
   type Meldreden,
+  type PorbaarLid,
   verwijderLid,
 } from '@/modules/buddies';
+import { PorKnop } from '@/schermen/porren/PorKnop';
 import { t, tAantal } from '@/shared/i18n';
 import { space } from '@/shared/theme';
 import {
@@ -86,6 +89,9 @@ export default function GroepsLeden() {
   const beheerder = lidmaatschap?.role === 'admin';
 
   const { data: meldingenOver } = useAsync(() => fetchMeldingenOver(), []);
+
+  // ⚠️ Eén aanroep voor het hele scherm (geen N+1). Mislukt hij, dan is er geen knop en wel een foutregel.
+  const porbaar = useAsync(id ? () => fetchPorbareLeden(id) : null, [id]);
 
   /**
    * ⚠️ Eén geopend paneel tegelijk, en het lid staat erin. Drie losse vlaggen
@@ -181,6 +187,8 @@ export default function GroepsLeden() {
                   bezig={bezig}
                   fout={fout}
                   redenen={redenen}
+                  por={porbaar.data?.find((p) => p.user_id === lid.user_id) ?? null}
+                  groupId={id ?? ''}
                   meldingenOver={meldingenOver ?? null}
                   onOpen={(wat) => {
                     setFout(null);
@@ -197,6 +205,7 @@ export default function GroepsLeden() {
       </AsyncView>
 
       {melding === null ? null : <Caption muted={false}>{melding}</Caption>}
+      {porbaar.error ? <Caption danger>{t('porren.laden_mislukt')}</Caption> : null}
     </Screen>
   );
 }
@@ -216,6 +225,8 @@ interface KaartProps {
   readonly fout: string | null;
   readonly redenen: readonly { readonly waarde: string; readonly label: string }[];
   readonly meldingenOver: number | null;
+  readonly por: PorbaarLid | null;
+  readonly groupId: string;
   readonly onOpen: (wat: 'melden' | 'blokkeren' | 'weg' | null) => void;
   readonly onMeld: (reden: string, toelichting: string) => void;
   readonly onBlokkeer: () => void;
@@ -231,6 +242,8 @@ function LidKaart({
   fout,
   redenen,
   meldingenOver,
+  por,
+  groupId,
   onOpen,
   onMeld,
   onBlokkeer,
@@ -254,6 +267,16 @@ function LidKaart({
       </Kopregel>
 
       {lid.role === 'admin' ? <Caption>{t('leden.beheerder')}</Caption> : null}
+
+      {/* QS8-928: de database beslist wie porbaar is; jezelf staat er nooit bij. */}
+      {por === null || ikZelf ? null : (
+        <PorKnop groupId={groupId} userId={lid.user_id} naam={lid.display_name} alGepord={por.al_gepord} />
+
+      <Button
+        variant="stil"
+        block
+        accessibilityLabel={`${t('profiel_ander.ingang_knop')}: ${lid.display_name}`}
+        onPress={() => router.push(`/mensen/${lid.user_id}`)}
 
       {/*
         ⚠️ **Op je eigen rij staat geen knop om te melden of te blokkeren**, en dat is geen weggelaten
