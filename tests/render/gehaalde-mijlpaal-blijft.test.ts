@@ -21,7 +21,7 @@ vi.mock('@/lib/observability', () => ({ reportError: () => undefined }));
 const rij = (id: string, title: string, status: string, order_index: number) => ({
   id, goal_id: 'g-1', title, description: null, status, order_index, target_date: null, completed_at: null,
 });
-let mijlpalen: ReturnType<typeof rij>[] = [];
+let mijlpalen: (Omit<ReturnType<typeof rij>, 'completed_at'> & { completed_at: string | null })[] = [];
 const verwijder = vi.fn(async (_id: string): Promise<{ ok: boolean; waarde?: true; melding?: string }> => ({ ok: true, waarde: true }));
 
 vi.mock('@/modules/auth', async (orig) => ({
@@ -34,7 +34,9 @@ vi.mock('@/modules/goals', async (orig) => ({
   fetchMijlpalen: async () => mijlpalen,
   verwijderMijlpaal: (id: string) => verwijder(id),
   zetMijlpaalStatus: async (id: string, status: string) => {
-    mijlpalen = mijlpalen.map((m) => (m.id === id ? { ...m, status } : m));
+    // Batch M: sinds QS8-919 (0388) hangt "Toch niet gehaald" aan `completed_at`, dus de nep zet die ook, zoals de database.
+    const completed_at = status === 'done' ? new Date().toISOString() : null;
+    mijlpalen = mijlpalen.map((m) => (m.id === id ? { ...m, status, completed_at } : m));
     return { ok: true, waarde: true };
   },
 }));

@@ -137,9 +137,6 @@ export const BEKENDE_ONBEREIKBAAR = {
     'De client-spiegel van de servervolgorde (QS8-907), onder een naadtest tegen de stack in ' +
     '`tests/rls/taakdetails.test.ts`. Het scherm van QS8-908 toont de rijen zoals de server ze levert. ' +
     '⚠️ Krijgt de client ooit een eigen volgorde (bv. na een optimistische wijziging), dan is dit de enige.',
-  deelOmschrijving:
-    'De omschrijving van een to-do delen met de groep landde (QS8-906) vóór het scherm met die knop: dat bouwt QS8-908. ' +
-    '⚠️ Staat hij er daarna nog, dan is het scherm niet af, en dát is de bevinding. Dit is de enige schrijver van `gedeeld_met`.',
 };
 
 /**

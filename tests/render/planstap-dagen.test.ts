@@ -36,10 +36,14 @@ vi.mock('@/modules/goals', async (orig) => ({
   fetchMijlpalen: async () => [{ id: 'm-1', title: 'Vijf kilometer', description: null, target_date: null }],
   fetchInterview: async () => null,
   fetchWeekplan: async () => stand.stappen,
+  // Batch M: de AiPoort van QS8-1007 vraagt het antwoord over gevoeligheid; nee laat de knop direct staan.
+  fetchGevoeligheid: async () => 'nee',
 }));
 vi.mock('@/modules/ai', async (orig) => ({
   ...(await orig<object>()),
   vraagWeekdoelen: async () => ({ ok: true, waarde: { jobId: 'j-1', hergebruikt: true } }),
+  // Batch M: de start van een wachtende job (QS8-1004) leest de database; hier is de job al klaar.
+  startAlsHijWacht: async () => undefined,
   fetchJob: async () => ({
     status: 'done',
     output: {

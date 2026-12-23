@@ -71,6 +71,7 @@ vi.mock('@/schermen/groep', () => ({
   KlassementNiemand: () => null,
   KlassementUitnodiging: () => null,
   ToestemmingVraag: () => null,
+  UitdagingBanner: () => null,
   groepInhoud: () => [],
 }));
 vi.mock('@/schermen/klassementen', () => ({ AlleKlassementenKnop: () => null, KlassementRegel: () => null }));

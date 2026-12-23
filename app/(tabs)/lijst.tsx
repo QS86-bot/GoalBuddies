@@ -652,49 +652,8 @@ function Groepskeuze({
 }
 
 /** De vier knoppen onder een regel (het vinkje staat in het vak links). Apart, want vier knoppen is geen regel. */
-/** Omhoog en omlaag (batch M: uit `Regelknoppen` getild, regel 15). */
-function Schuifknoppen({
-  titel,
-  bezig,
-  vorige,
-  volgende,
-  onVerzet,
-}: {
-  readonly titel: string;
-  readonly bezig: boolean;
-  readonly vorige: Taak | null;
-  readonly volgende: Taak | null;
-  readonly onVerzet: (buurman: Taak) => void;
-}) {
-  return (
-    <>
-      <Pictogramknop
-        glyph="arrow-up"
-        accessibilityLabel={t('lijst.omhoog_label', { titel })}
-        disabled={bezig || vorige === null}
-        onPress={() => vorige !== null && onVerzet(vorige)}
-      />
-      <Pictogramknop
-        glyph="arrow-down"
-        accessibilityLabel={t('lijst.omlaag_label', { titel })}
-        disabled={bezig || volgende === null}
-        onPress={() => volgende !== null && onVerzet(volgende)}
-      />
-    </>
-  );
-}
-
-function Regelknoppen({
-  titel,
-  schuifbaar,
-  bezig,
-  vorige,
-  volgende,
-  onVerzet,
-  onHernoem,
-  onWeg,
-  foto,
-}: {
+/** Batch M: een eigen type, zodat `Regelknoppen` onder de vijftig regels blijft (regel 15) na de foto van QS8-901. */
+type RegelknoppenProps = {
   readonly titel: string;
   /** Alleen open taken zonder datum krijgen omhoog en omlaag. */
   readonly schuifbaar: boolean;
@@ -706,7 +665,19 @@ function Regelknoppen({
   readonly onWeg: () => void;
   /** Het teken bij een taak die op een foto geprikt is (QS8-901). */
   readonly foto: ReactNode;
-}) {
+};
+
+function Regelknoppen({
+  titel,
+  schuifbaar,
+  bezig,
+  vorige,
+  volgende,
+  onVerzet,
+  onHernoem,
+  onWeg,
+  foto,
+}: RegelknoppenProps) {
   return (
     <View style={styles.knoppen}>
       {/*
@@ -715,7 +686,20 @@ function Regelknoppen({
            dezelfde waarde.
       */}
       {schuifbaar ? (
-        <Schuifknoppen titel={titel} bezig={bezig} vorige={vorige} volgende={volgende} onVerzet={onVerzet} />
+        <>
+          <Pictogramknop
+            glyph="arrow-up"
+            accessibilityLabel={t('lijst.omhoog_label', { titel })}
+            disabled={bezig || vorige === null}
+            onPress={() => vorige !== null && onVerzet(vorige)}
+          />
+          <Pictogramknop
+            glyph="arrow-down"
+            accessibilityLabel={t('lijst.omlaag_label', { titel })}
+            disabled={bezig || volgende === null}
+            onPress={() => volgende !== null && onVerzet(volgende)}
+          />
+        </>
       ) : null}
       <Pictogramknop glyph="pencil-outline" accessibilityLabel={t('lijst.hernoemen_label', { titel })} disabled={bezig} onPress={onHernoem} />
       {foto}
