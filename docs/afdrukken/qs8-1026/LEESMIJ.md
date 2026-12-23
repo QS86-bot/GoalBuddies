@@ -18,3 +18,9 @@ Het verschil is klein (2 of 3 tegen 4 punten), daarom staan er ook vergrotingen:
 links nu en rechts na, viermaal vergroot.
 
 De losse beelden staan in `voorstel/los/` als `<nu|na>-<dicht|open>-<B|C>-<donker|licht>.png`.
+
+## Definitief (na de bouw)
+
+Quinten koos (a)1, (b)1, (c)1 en (d)1. `definitief/definitief-<dicht|open>-<B|C>-<donker|licht>.png` zijn gemaakt met
+hetzelfde harnas op de code van deze tak, zonder dat er iets aan de hoeken werd veranderd. 📏 Ze zijn pixel voor
+pixel gelijk aan `voorstel/los/na-*.png` en verschillen van `voorstel/los/nu-*.png`, in alle acht.

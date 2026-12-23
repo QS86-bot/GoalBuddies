@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
   blok: { gap: 5 },
   veld: {
     alignItems: 'center',
-    borderRadius: vorm.veld,
+    borderRadius: vorm.hoek,
     borderWidth: 1,
     flexDirection: 'row',
     gap: 8,
@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
   },
   tekst: { flex: 1, fontSize: 15, lineHeight: 22 },
   gekozen: { fontWeight: '600' },
-  lijst: { borderRadius: vorm.veld, borderWidth: 1, flexGrow: 0, maxHeight: LIJSTHOOGTE },
+  lijst: { borderRadius: vorm.hoek, borderWidth: 1, flexGrow: 0, maxHeight: LIJSTHOOGTE },
   kopje: { paddingHorizontal: space.veld.paddingHorizontal, paddingTop: 10 },
   regel: {
     alignItems: 'center',

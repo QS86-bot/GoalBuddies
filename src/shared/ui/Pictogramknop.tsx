@@ -12,7 +12,7 @@ import { heeftGrofteWijzer, raakminimum } from './raakmaat';
  * De knop met één symbool in plaats van een tekst — QS8-911.
  *
  * Dezelfde vorm als `Button` (QS8-897): omlijnd, pictogramkleur `knop` (`gevaar` is rood omlijnd), de hoek uit
- * `vorm.knop` en de raakmaat uit `raakminimum()`. Geen scherm verzint een eigen icoonknop.
+ * `vorm.hoek` en de raakmaat uit `raakminimum()`. Geen scherm verzint een eigen icoonknop.
  *
  * ⚠️ **Het label is verplicht en komt uit de catalogus.** Een symbool zegt een schermlezer niets; de aanroeper
  *    geeft `t(...)` mee, en waar een `*_label`-sleutel met `{titel}` bestaat gaat die voor. Dezelfde tekst is op
@@ -135,7 +135,7 @@ function knopStijl(o: {
   return [
     styles.knop,
     {
-      borderRadius: vorm.knop,
+      borderRadius: vorm.hoek,
       borderWidth: knopmaat.norm.borderWidth,
       minHeight: minimum ?? GLYPHGROOTTE + 12,
       minWidth: minimum ?? GLYPHGROOTTE + 12,
