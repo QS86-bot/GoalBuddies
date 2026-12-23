@@ -16,6 +16,7 @@ import { renderScherm, ruimAllesOp } from './scherm';
  *   A  in `Microfoon` de `Pictogramknop` terug in de `Knoppenrij` zetten, vóór `{knoppen}`  → alle drie rood, bij beide velden
  *   B  in `Microfoon` de stijl `rij` op `flexDirection: 'column'` zetten                    → 'die rij is een rij, bovenaan' rood
  *   C  in `Microfoon` de knop vóór `{invoer}` zetten                                         → 'naast het veld' rood
+ *   D  in `Field` `groei.stijl` uit de stijl van het veld halen                             → 'houdt zijn volle hoogte' rood
  */
 vi.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
 (globalThis as { __DEV__?: boolean }).__DEV__ = false;
@@ -61,5 +62,24 @@ describe.each([false, true])('De microfoon naast het veld (QS8-1042), meerdere r
     const rijen = [...document.querySelectorAll<HTMLElement>('[data-testid="knoppenrij"]')];
     expect(rijen).toHaveLength(1);
     expect(rijen[0]!.textContent).toBe('Opslaan');
+  });
+});
+
+/**
+ * Een veld van meerdere regels naast de microfoon houdt zijn volle hoogte (QS8-1042, bevinding van Orchestrator B op
+ * de na-afdruk: de derde regel viel half weg). jsdom meet geen opmaak, dus de hoogte van de inhoud wordt hier
+ * opgelegd: wat react-native-web als `scrollHeight` leest, moet de hoogte van het veld worden, plus de rand.
+ */
+describe('Een veld van meerdere regels naast de microfoon (QS8-1042)', () => {
+  it('houdt zijn volle hoogte: de hoogte van de inhoud plus de rand', async () => {
+    Object.defineProperty(HTMLTextAreaElement.prototype, 'scrollHeight', { configurable: true, get: () => 120 });
+    try {
+      await toonVeld(true);
+      expect(microfoon()).not.toBeNull();
+      const veld = document.querySelector('textarea')!;
+      expect(getComputedStyle(veld).minHeight).toBe('122px');
+    } finally {
+      delete (HTMLTextAreaElement.prototype as { scrollHeight?: number }).scrollHeight;
+    }
   });
 });
