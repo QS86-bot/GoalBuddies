@@ -62,6 +62,33 @@ async function berichtenIn(groupId: string, db: TestDb = adminDb()) {
   return r.data ?? [];
 }
 
+/** Eén zone per heel uur, zonder zomertijd in december; samen dekken ze elk uur van de dag. */
+const ZONES_PER_UUR = [
+  'Pacific/Pago_Pago', 'Pacific/Honolulu', 'Pacific/Gambier', 'Pacific/Pitcairn', 'America/Phoenix', 'America/Regina',
+  'America/Bogota', 'America/Caracas', 'America/Sao_Paulo', 'America/Noronha', 'Atlantic/Cape_Verde', 'Africa/Abidjan',
+  'Africa/Lagos', 'Africa/Johannesburg', 'Europe/Moscow', 'Asia/Dubai', 'Asia/Tashkent', 'Asia/Dhaka', 'Asia/Bangkok',
+  'Asia/Shanghai', 'Asia/Tokyo', 'Pacific/Port_Moresby', 'Pacific/Guadalcanal', 'Pacific/Tarawa', 'Pacific/Tongatapu',
+  'Pacific/Kiritimati',
+] as const;
+
+/** De zone waar het nú het dichtst bij 12:00 is: lokale middernacht ligt dan ±12 uur terug. */
+function zoneRondHetMiddaguur(): string {
+  const lijst = ZONES_PER_UUR.map((z) => `'${z}'`).join(', ');
+  const zone = psqlMetInvoer(`select name from pg_timezone_names where name in (${lijst})
+    order by abs(extract(epoch from (now() at time zone name)::time) - 43200), name limit 1;`).trim();
+  if (!zone) throw new Error('geen zone gevonden rond het middaguur');
+  return zone;
+}
+
+/** aantal | lokaal vóór vandaag | binnen 23 uur | allemaal ouder dan een uur — in de zone `tz`. */
+function voorwaarde(wie: string, tz: string): string {
+  return psqlMetInvoer(`select count(*) || '|'
+      || count(*) filter (where (created_at at time zone '${tz}')::date < (now() at time zone '${tz}')::date) || '|'
+      || count(*) filter (where created_at > now() - interval '23 hours') || '|'
+      || bool_and(created_at < now() - interval '1 hour')
+    from chat_messages where subject_id = '${wie}' and system_event = 'prestatie_gedeeld';`).trim();
+}
+
 let bob: TestUser; // beheerder, blijft
 let alice: TestUser; // lid, deelt
 let carol: TestUser; // geen lid
@@ -205,9 +232,17 @@ describe.skipIf(!rlsTestsConfigured)('QS8-736 — een prestatie delen', () => {
   });
 
   describe('4b. de tijdzone is geen sleutel naar een nieuwe dag', () => {
+    // ⚠️⚠️ **De zone wordt gekozen ten opzichte van de klok, en dat is de reparatie** (QS8-736,
+    //    vervolg). "Lokaal gisteren" ligt hier op lokale middernacht min één minuut, en dat is pas
+    //    binnen 24 uur zolang het lokaal nog geen 23:59 is. Met een vaste `Pacific/Kiritimati`
+    //    (UTC+14, middernacht = 10:00 UTC) viel dat buiten het etmaal zodra de test tussen 09:59 en
+    //    10:00 UTC draaide, en dan is `ok: true` het júíste antwoord van de functie.
+    //    📏 Gemeten: main 9baf971 rood met het bestand klaar om 09:59:29 UTC, en lokaal rood met de
+    //    echte functie op lokaal 23:59 en groen op elk ander uur. Met een zone waar het nu rond het
+    //    middaguur is, ligt "gisteren" twaalf uur terug, met twaalf uur marge naar beide kanten.
     it('na een zonewissel blijft het etmaalplafond staan (tweemaal het dagmaximum)', async () => {
       const gus = await createTestUser('delen-gus');
-      const tz = 'Pacific/Kiritimati';
+      const tz = zoneRondHetMiddaguur();
       expect((await adminDb().from('profiles').update({ tz }).eq('id', gus.id)).error).toBeNull();
       const groepen = [await maakGroep(gus, 'Etmaal één'), await maakGroep(gus, 'Etmaal twee'), await maakGroep(gus, 'Etmaal drie')];
       await geefBadges(gus, BADGES);
@@ -219,6 +254,8 @@ describe.skipIf(!rlsTestsConfigured)('QS8-736 — een prestatie delen', () => {
       gisteren();
       for (const b of BADGES) expect(await deel(gus, groepen[1]!.id, b)).toEqual({ ok: true });
       gisteren();
+      // De voorwaarde waar dit geval op staat, toetst de test zelf: anders meet hij de klok.
+      expect(voorwaarde(gus.id, tz)).toBe('10|10|10|true');
       // Tien berichten staan op "gisteren" in zijn zone, maar binnen 24 uur: de elfde kan niet.
       expect(await deel(gus, groepen[2]!.id, 'first_goal')).toEqual({ ok: false, reason: 'rate_limited' });
     }, TEST_TIMEOUT);

@@ -2,6 +2,8 @@ import { StyleSheet, View } from 'react-native';
 
 import { space } from '../theme';
 
+import { knoppenrij } from './Knoppenrij';
+
 /**
  * Een kop met losse symboolknoppen ernaast — QS8-1000, keuze 10 van Quinten.
  *
@@ -20,13 +22,9 @@ export function Kopregel({ acties, children }: { readonly acties?: React.ReactNo
   );
 }
 
-/** Symboolknoppen die samen één keuze zijn (opslaan en annuleren): naast elkaar en niet onder elkaar. */
-export function Knoppenrij({ children }: { readonly children: React.ReactNode }) {
-  return <View style={styles.acties}>{children}</View>;
-}
-
 const styles = StyleSheet.create({
   rij: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.blokGap },
   kop: { flex: 1, gap: 3 },
-  acties: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.blokGap - 3 },
+  // De knoppen in een kop volgen de regel van elk ander knoppenblok (QS8-1024).
+  acties: knoppenrij,
 });
