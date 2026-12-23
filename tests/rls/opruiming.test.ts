@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { psql, stackBeschikbaarOfFaal } from './psql-stack';
+import { koppelAlsSysteem, psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
  * Een account is te verwijderen, hoe oud zijn rijen ook zijn — QS8-359,
@@ -147,7 +147,7 @@ function verwijderNaOpbouw(dagenOud: number): string {
     -- hem met last_admin. Dat is terecht gedrag en niet wat deze test meet.
     insert into group_members (group_id, user_id, role, status)
       select gid, buddy, 'admin', 'active' from o;
-    insert into goal_group_links (goal_id, group_id) select goal, gid from o;
+    ${koppelAlsSysteem('insert into goal_group_links (goal_id, group_id) select goal, gid from o;')}
 
     -- ⚠️ De weekafsluiting moet écht oud zijn, en met de trigger aan kan dat
     --    niet — dat is meteen het bewijs dat een geldige rij vanzelf ongeldig
@@ -178,7 +178,7 @@ function verwijderNaOpbouw(dagenOud: number): string {
     insert into goals (owner_id, title, target_date)
       select buddy, 'Buddydoel', current_date + 90 from o;
     update o set buddy_goal = (select id from goals where owner_id = (select buddy from o) limit 1);
-    insert into goal_group_links (goal_id, group_id) select buddy_goal, gid from o;
+    ${koppelAlsSysteem('insert into goal_group_links (goal_id, group_id) select buddy_goal, gid from o;')}
     insert into weekly_goals (goal_id, title, cycle_start_date)
       select buddy_goal, 'Buddyweek', date_trunc('week', current_date)::date from o;
     update o set buddy_wg =
@@ -543,7 +543,7 @@ describe.skipIf(!beschikbaar)('een vertrokken goedkeurder laat niets na', () => 
         update r set goal = (select id from goals where owner_id = (select bob from r) limit 1);
         -- Zie de opmerking bij verwijderNaOpbouw: zonder deze koppeling is de
         -- goedkeuring hieronder een rij die via de policies niet kan ontstaan.
-        insert into goal_group_links (goal_id, group_id) select goal, gid from r;
+        ${koppelAlsSysteem('insert into goal_group_links (goal_id, group_id) select goal, gid from r;')}
         insert into weekly_goals (goal_id, title, cycle_start_date)
           select goal, 'Bobweek', date_trunc('week', current_date)::date from r;
         update r set wg = (select id from weekly_goals where goal_id = (select goal from r) limit 1);

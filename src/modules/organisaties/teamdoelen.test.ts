@@ -217,12 +217,12 @@ describe('neemAandeel', () => {
   it('geeft het doel terug en nooit een balkgetal', async () => {
     rpc.mockResolvedValue({ data: { ok: true, goal_id: AANDEEL }, error: null });
 
-    const uitkomst = await teamdoelen.neemAandeel(DOEL);
+    const uitkomst = await teamdoelen.neemAandeel(DOEL, 'nee');
 
     expect(uitkomst).toEqual({ ok: true, waarde: AANDEEL });
     expect(JSON.stringify(uitkomst)).not.toMatch(/balk|aantal/);
     expect(rpc).toHaveBeenCalledTimes(1);
-    expect(rpc).toHaveBeenCalledWith('neem_aandeel', { p_team_goal_id: DOEL });
+    expect(rpc).toHaveBeenCalledWith('neem_aandeel', { p_team_goal_id: DOEL, p_antwoord: 'nee' });
   });
 });
 
@@ -238,12 +238,14 @@ describe('redenen worden catalogustekst', () => {
     ['neem_aandeel', 'niet_actief', 'teamdoel.niet_actief'],
     ['neem_aandeel', 'al_aandeel', 'teamdoel.al_aandeel'],
     ['neem_aandeel', 'streefdatum_verstreken', 'teamdoel.streefdatum_verstreken'],
+    ['neem_aandeel', 'niet_beantwoord', 'gevoelig.eerst_beantwoorden'],
+    ['neem_aandeel', 'gevoelig', 'teamdoel.gevoelig'],
   ];
 
   async function aanroep(functie: string) {
     return functie === 'maak_teamdoel'
       ? teamdoelen.maakTeamdoel(GROEP, 'Titel', '2026-12-31', '')
-      : teamdoelen.neemAandeel(DOEL);
+      : teamdoelen.neemAandeel(DOEL, 'nee');
   }
 
   it.each(gevallen)('%s met reden %s geeft de catalogustekst', async (functie, reden, sleutelnaam) => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
+import { ANTWOORD_NEE, psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
 import { proefCode } from './proefid';
 
 /**
@@ -69,6 +69,7 @@ begin
     values (v_grp, v_alice, 'admin'), (v_grp, v_bob, 'member');
   insert into public.goals (owner_id, title, target_date)
     values (v_alice, 'Doel', current_date + 30) returning id into v_goal;
+  ${ANTWOORD_NEE}
   insert into public.goal_group_links (goal_id, group_id) values (v_goal, v_grp);
   insert into public.weekly_goals (goal_id, title, cycle_start_date)
     values (v_goal, 'Week', v_cyclus) returning id into v_wg;

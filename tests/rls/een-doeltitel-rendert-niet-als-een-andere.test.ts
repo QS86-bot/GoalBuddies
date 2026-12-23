@@ -43,12 +43,14 @@ const LRI = '⁦';
 describe.skipIf(!rlsTestsConfigured)('een doeltitel rendert niet als een andere', () => {
   let eigenaar: TestUser;
   let vreemde: TestUser;
+  let medelid: TestUser;
   let groepId = '';
   let code = '';
 
   beforeAll(async () => {
     eigenaar = await createTestUser('bidititel-eigenaar');
     vreemde = await createTestUser('bidititel-vreemde');
+    medelid = await createTestUser('bidititel-medelid');
 
     code = `BT${Math.random().toString(36).slice(2, 12).toUpperCase()}`.slice(0, 12);
     const groep = await adminDb()
@@ -62,7 +64,10 @@ describe.skipIf(!rlsTestsConfigured)('een doeltitel rendert niet als een andere'
 
     const lid = await adminDb()
       .from('group_members')
-      .insert({ group_id: groepId, user_id: eigenaar.id, role: 'admin', status: 'active' });
+      .insert([
+        { group_id: groepId, user_id: eigenaar.id, role: 'admin', status: 'active' },
+        { group_id: groepId, user_id: medelid.id, role: 'member', status: 'active' },
+      ]);
     if (lid.error !== null) throw new Error(`lidmaatschap: ${lid.error.message}`);
   }, TEST_TIMEOUT);
 
@@ -95,7 +100,7 @@ describe.skipIf(!rlsTestsConfigured)('een doeltitel rendert niet als een andere'
   // ---------------------------------------------------------------------------
 
   it(
-    'laat geen bidi-stuurteken op de uitnodigingskaart van een vreemde komen',
+    'laat geen bidi-stuurteken op de uitnodigingskaart van een medelid komen',
     async () => {
       // ⚠️⚠️ **Eerst bewijzen dat het kanaal überhaupt open staat.** 📏 Zonder
       //    deze helft bewaakte deze toets níéts: de eerste versie maakte wel een
@@ -112,11 +117,12 @@ describe.skipIf(!rlsTestsConfigured)('een doeltitel rendert niet als een andere'
       const koppel = await koppelDoel(eigenaar.db, { goal_id: doelId, group_id: groepId });
       expect(koppel.error, `koppelen mislukte: ${koppel.error?.message}`).toBeNull();
 
-      const vooraf = await vreemde.db.rpc('invite_preview', { code });
+      // Sinds 0368 (QS8-977, V8) leest alleen een lid doeltitels op de kaart, dus de lezer is een medelid.
+      const vooraf = await medelid.db.rpc('invite_preview', { code });
       expect(vooraf.error, `invite_preview viel om: ${vooraf.error?.message}`).toBeNull();
       expect(
         JSON.stringify(vooraf.data ?? {}),
-        'de vreemde kreeg de doeltitel niet te zien — dan meet deze toets niets',
+        'het medelid kreeg de doeltitel niet te zien — dan meet deze toets niets',
       ).toContain(schoon);
 
       // Het geval, woordelijk zoals het gemeten is.
@@ -125,7 +131,7 @@ describe.skipIf(!rlsTestsConfigured)('een doeltitel rendert niet als een andere'
         .update({ title: `Sparen voor ${RLO}gpj.exe` })
         .eq('id', doelId);
 
-      const uit = await vreemde.db.rpc('invite_preview', { code });
+      const uit = await medelid.db.rpc('invite_preview', { code });
       expect(uit.error).toBeNull();
 
       // ⚠️ De hele kaart en niet alleen `goal_title`: de belofte gaat over wat

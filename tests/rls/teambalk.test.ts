@@ -105,7 +105,7 @@ describe.runIf(rlsTestsConfigured)('de teambalk telt alleen op (QS8-655)', () =>
     expect(uitkomst(td)).toBe('ok');
     teamdoel = (td.data as { team_goal_id: string }).team_goal_id;
     for (const wie of [bert, cleo]) {
-      const a = await rpc(wie, 'neem_aandeel', { p_team_goal_id: teamdoel });
+      const a = await rpc(wie, 'neem_aandeel', { p_team_goal_id: teamdoel, p_antwoord: 'nee' });
       expect(uitkomst(a)).toBe('ok');
       aandeel[wie.id] = (a.data as { goal_id: string }).goal_id;
     }

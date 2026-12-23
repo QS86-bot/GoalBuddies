@@ -111,7 +111,7 @@ describe.runIf(rlsTestsConfigured)('een teamstraf blijft in het team (QS8-660)',
     // op aandeel[1] staat dan al een open straf van de M1-toets.
     for (const titel of ['Kwartaal', 'Halfjaar', 'Jaar']) {
       const td = await rpc(bert, 'maak_teamdoel', { p_group_id: team, p_titel: titel, p_streefdatum: datum(90) });
-      const a = await rpc(bert, 'neem_aandeel', { p_team_goal_id: (td.data as { team_goal_id: string }).team_goal_id });
+      const a = await rpc(bert, 'neem_aandeel', { p_team_goal_id: (td.data as { team_goal_id: string }).team_goal_id, p_antwoord: 'nee' });
       expect(uitkomst(a)).toBe('ok');
       aandeel.push((a.data as { goal_id: string }).goal_id);
     }
