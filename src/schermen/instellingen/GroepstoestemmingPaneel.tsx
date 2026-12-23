@@ -5,7 +5,7 @@ import { fetchGroepstoestemmingen, zetGroepstoestemming, type Groepstoestemming 
 import { ToestemmingUitleg } from '@/schermen/groep';
 import { t } from '@/shared/i18n';
 import { space } from '@/shared/theme';
-import { AsyncView, Body, Caption, Card, Schakelaar, Sectie, useAsync } from '@/shared/ui';
+import { AsyncView, Body, Caption, Card, Schakelregel, Sectie, useAsync } from '@/shared/ui';
 
 /**
  * Per groep het antwoord op de toestemming, altijd te wijzigen — QS8-925.
@@ -63,9 +63,16 @@ function Groepsregel({ rij, onGewijzigd }: { readonly rij: Groepstoestemming; re
 
   return (
     <View>
-      <Body>{rij.groepsnaam}</Body>
-      <Schakelaar aan={aan} disabled={bezig} label={t('toestemming.schakel', { groep: rij.groepsnaam })} onPress={() => void wissel()} />
-      <Caption>{stand}</Caption>
+      <Schakelregel
+        aan={aan}
+        disabled={bezig}
+        label={t('toestemming.schakel', { groep: rij.groepsnaam })}
+        onPress={() => void wissel()}
+        eersteRegel="body"
+      >
+        <Body>{rij.groepsnaam}</Body>
+        <Caption>{stand}</Caption>
+      </Schakelregel>
       {fout === null ? null : <Caption danger>{fout}</Caption>}
     </View>
   );

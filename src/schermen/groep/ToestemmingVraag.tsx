@@ -37,6 +37,7 @@ export function ToestemmingVraag({ groupId }: { readonly groupId: string }) {
       <Sectie kop={t('toestemming.titel')}>
         <ToestemmingUitleg />
         <Caption>{t('toestemming.vraag_uitleg')}</Caption>
+        {/* Besluit Quinten 23-12-2026: ja en nee staan onder elkaar, als keuzelijst (uitzondering in knoppenrij:controle). */}
         <Button variant="secundair" block busy={bezig === 'ja'} disabled={bezig !== null} onPress={() => void antwoord('ja')}>
           {t('toestemming.ja')}
         </Button>

@@ -23,7 +23,7 @@
 --   alter table public.groups drop constraint if exists groups_ruim_standaard_alleen_bekenden;
 --   alter table public.groups drop column if exists ruim_standaard;
 --   alter table public.groups drop column if exists ooit_vindbaar;
---   en `invite_preview(text)` terug op het lichaam van 0342 (zonder de twee regels `'ruim_standaard', …`).
+--   en `invite_preview(text)` terug op het lichaam van 0368 (zonder de twee regels `'ruim_standaard', …`).
 --
 -- ---------------------------------------------------------------------------
 -- Wat dit doet
@@ -492,7 +492,8 @@ comment on function public.lid_deelt_met_groep(uuid, uuid) is
 -- 6. De uitnodigingskaart noemt de standaard
 -- ---------------------------------------------------------------------------
 --
--- Lichaam van 0342, met twee regels erbij: `'ruim_standaard'`. Eén boolean over de groep, niet over een lid. Zelfde
+-- Lichaam van 0368 (0342 plus de `mag_groep_lezen()`-poort op de doeltitel, V8), met twee regels erbij:
+-- `'ruim_standaard'`. Eén boolean over de groep, niet over een lid. Zelfde
 -- handtekening, dus de grant van 0131 (anon, authenticated) blijft.
 
 CREATE OR REPLACE FUNCTION public.invite_preview(code text)
@@ -678,7 +679,11 @@ begin
       --    de signed URL. Het scherm toont initialen, en dat is de terugval waar
       --    `Avatar` voor gemaakt is.
       'avatar_url', null,
+      -- ⚠️⚠️ QS8-977 (0368), besluit Quinten 22-12 (V8): wie geen lid van de groep is, krijgt nooit een doeltitel, van
+      --    geen enkel doel, ook een collega met de teamcode niet. Alleen de gevoelige titel weglaten verried juist welk
+      --    doel gevoelig is. Zet hier dus nooit een voorwaarde op `doel_gevoeligheid`.
       'goal_title', case
+        when not public.mag_groep_lezen(g.id) then null
         when ingelogd then (
           select gg.title
           from goals gg
