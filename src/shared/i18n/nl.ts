@@ -521,6 +521,7 @@ export const nl = {
   'weekpas.punt_toch_af': 'Vorige week is niet afgerond, maar je reeks loopt gewoon door. Voor die week is er wel één punt afgegaan.',
   'laden.mislukt': 'Er ging iets mis bij het ophalen. Probeer het opnieuw; blijft het misgaan, dan ligt het aan ons.',
   'laden.opnieuw': 'Opnieuw proberen',
+  'mijlpaal.procent': '{procent}%',
   'mijlpaal.voortgang_label_een': '{gehaald} van {totaal} mijlpaal gehaald',
   'mijlpaal.voortgang_label_meer': '{gehaald} van {totaal} mijlpalen gehaald',
   'uitnodiging.open_waarschuwing': 'Doe je mee, dan ziet deze groep ook jouw gemiste weken.',
