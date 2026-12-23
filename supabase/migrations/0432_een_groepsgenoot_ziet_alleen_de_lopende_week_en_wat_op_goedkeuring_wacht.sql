@@ -1,6 +1,6 @@
 -- 0432_een_groepsgenoot_ziet_alleen_de_lopende_week_en_wat_op_goedkeuring_wacht.sql — QS8-1041
 --
--- ⚠️ Migratienummer VOORLOPIG (ronde 2, 23-12-2026). De batchsessie zet het definitieve nummer.
+-- ⚠️ Nummer van de batch van ronde 2 (was 0419). Komt na 0420 (QS8-969), die dezelfde policy herdefinieert.
 --
 -- ROLLBACK-PAD:
 --   drop policy if exists weekly_goals_select on public.weekly_goals;
