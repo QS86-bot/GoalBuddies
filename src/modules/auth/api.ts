@@ -65,7 +65,14 @@ function vertaal(melding: string): { melding: string; veld?: 'email' | 'wachtwoo
   return { melding: t('auth.fout.algemeen') };
 }
 
-export async function signUpWithEmail(invoer: AanmeldenInvoer): Promise<Uitkomst> {
+/**
+ * @param proefplanSleutel de sleutel van een meegenomen proefplan (QS8-952). Hij gaat mee in de aanmelding, zodat
+ *    het plan ook aankomt als de bevestigingsmail op een ander toestel geopend wordt.
+ */
+export async function signUpWithEmail(
+  invoer: AanmeldenInvoer,
+  proefplanSleutel: string | null = null,
+): Promise<Uitkomst> {
   const gevalideerd = aanmeldenSchema.safeParse(invoer);
   if (!gevalideerd.success) {
     const eerste = gevalideerd.error.issues[0];
@@ -80,6 +87,7 @@ export async function signUpWithEmail(invoer: AanmeldenInvoer): Promise<Uitkomst
   const { error } = await supabase().auth.signUp({
     email: gevalideerd.data.email,
     password: gevalideerd.data.wachtwoord,
+    ...(proefplanSleutel === null ? {} : { options: { data: { proefplan: proefplanSleutel } } }),
   });
 
   if (error) {

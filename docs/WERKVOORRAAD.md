@@ -71,7 +71,7 @@ productie in twee rondes)
   - #945 (QS8-937): gratis weekplan-tool zonder account op `/proefplan`.
   - #951 (QS8-946): `/doel/nieuw` neemt titel en datum van `/doel/plan` over.
   - #947 (QS8-930): de nachtuilvraag op Vandaag.
-- **Vervolg dat op Quinten wacht:** QS8-952 (het proefplan meenemen naar het account). Bewaartermijn en vorm zijn nog niet besloten.
+- **QS8-952 (het proefplan meenemen naar het account) is gebouwd** met migratie 0367 en wacht op de volgende uitrol; de volgorde staat in `docs/DEPLOY.md`.
 
 ⚠️ **De uitrolstand staat sinds 17-09-2026 (QS8-517) in
 `supabase/uitgerold.json` en niet meer als getal in deze alinea.** Draai

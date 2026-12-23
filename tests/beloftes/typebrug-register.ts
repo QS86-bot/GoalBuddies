@@ -158,6 +158,11 @@ export const BRUGGEN: readonly Brug[] = [
     sleutel: 'weekly_plan_steps.ceiling_days',
     reden: 'QS8-990: wacht op de uitrol van 0390',
   },
+  {
+    pad: 'src/modules/goals/proefplan-mee.tijdelijk.ts',
+    sleutel: 'bewaar_proefplan',
+    reden: 'QS8-952: de drie proefplanfuncties staan pas na de uitrol van 0396 in de gegenereerde typen.',
+  },
 ];
 
 /**

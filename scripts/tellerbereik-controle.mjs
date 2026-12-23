@@ -74,6 +74,10 @@ const MAP = 'tests/rls';
 /** Het begin van een schrijfactie op de tellertabel, met of zonder schema. */
 export const SCHRIJFACTIE = /\b(delete\s+from|update)\s+(?:public\.)?dagtellers\b/gi;
 
+const GEDEELDE_PROEFPLANREM =
+  'De rem op `bewaar_proefplan()` is er één voor alle bezoekers samen (0367, QS8-952): er is geen sleutel per run om op te ' +
+  'filteren. `tests/rls/proefplan-mee.test.ts` is het enige bestand dat dit domein aanraakt.';
+
 /**
  * De schrijfacties die bewust geen eigen bereik noemen, met de reden per stuk.
  *
@@ -81,7 +85,10 @@ export const SCHRIJFACTIE = /\b(delete\s+from|update)\s+(?:public\.)?dagtellers\
  *    zou ook de schrijfactie vrijstellen die er morgen bijkomt. Zelfde
  *    overweging als in `gedeelde-identiteit-controle.mjs`, en om dezelfde reden.
  */
-export const ZONDER_BEREIK = {};
+export const ZONDER_BEREIK = {
+  "delete from dagtellers where domein = 'proefplan'\")": GEDEELDE_PROEFPLANREM,
+  "update dagtellers set aantal = 100000 where domein = 'proefplan'\")": GEDEELDE_PROEFPLANREM,
+};
 
 /**
  * ⚠️ De knip komt sinds QS8-446 uit één bron. Hij stond hier als eigen kopie —

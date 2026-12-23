@@ -13,6 +13,7 @@ import {
   type OAuthProvider,
 } from '@/modules/auth';
 import { clientEnv } from '@/lib/env';
+import { proefplanSleutel } from '@/modules/goals';
 import { bewaarWerkcode } from '@/modules/organisaties';
 import { t } from '@/shared/i18n';
 import { Body, Button, Caption, Card, Field, Screen, Subheading, Sectie, knoppenrij, Knoppenrij } from '@/shared/ui';
@@ -54,7 +55,7 @@ export default function Aanmelden() {
     setGelukt(null);
 
     const uitkomst = nieuw
-      ? await signUpWithEmail({ email, wachtwoord })
+      ? await signUpWithEmail({ email, wachtwoord }, proefplanSleutel())
       : await signInWithEmail({ email, wachtwoord });
 
     if (!uitkomst.ok) {
@@ -82,7 +83,15 @@ export default function Aanmelden() {
       title={nieuw ? t('aanmelden.titel_nieuw') : t('aanmelden.titel_terug')}
       eyebrow={t('aanmelden.eyebrow')}
     >
-      <Body muted>{t('aanmelden.positionering')}</Body>
+      {proefplanSleutel() === null ? (
+        <Body muted>{t('aanmelden.positionering')}</Body>
+      ) : (
+        <Card nested>
+          <Sectie kop={t('proefplan.aanmelden_kop')}>
+            <Body muted>{t('proefplan.aanmelden_tekst')}</Body>
+          </Sectie>
+        </Card>
+      )}
 
       <Card>
         <Field

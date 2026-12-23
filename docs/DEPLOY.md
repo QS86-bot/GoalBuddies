@@ -10,6 +10,15 @@
 daarna.** Andersom gaat het antwoord op die vraag mee naar de AI-provider en is er geen grendel. Uitleg in
 `docs/decisions/2026-12-22-eerst-de-vraag-dan-de-ai.md`.
 
+## ⚠️ QS8-952: eerst migratie 0367, dan de app
+
+De bewaarknop op `/proefplan` roept `bewaar_proefplan()` aan, en Vandaag roept `mijn_proefplan()` aan. Zonder 0367 mislukt
+het bewaren met een melding en gaat er bij elke opening van Vandaag een fout naar Sentry. **Na de migratie:** `npm run
+types:db`, daarna `src/modules/goals/proefplan-mee.tijdelijk.ts` weg. Meet met `select jobname from cron.job` dat
+`wis-verlopen-proefplannen` er staat. De adviseur meldt daarna twee
+oningelogde functies meer (`bewaar_proefplan`, `wis_proefplan`) en twee ingelogde (`mijn_proefplan`,
+`wis_mijn_proefplan`); zet de plafonds in `scripts/adviseur-controle.mjs` dan mee omhoog.
+
 ## Huidige omgeving
 
 | | |

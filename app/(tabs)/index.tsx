@@ -26,6 +26,7 @@ import {
 } from '@/schermen/vandaag';
 import { doelMetAdempauze } from '@/schermen/doel';
 import { PorKaart } from '@/schermen/porren/PorKaart';
+import { Proefplankaart } from '@/schermen/proefplan';
 import { MetProfiel } from '@/schermen/profiel';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -101,6 +102,8 @@ function VandaagInhoud() {
         <WeekstrookBlok v={v} />
 
         <TellersBlok v={v} />
+
+        <Proefplankaart />
 
         <Vragenlijstkaart />
 
