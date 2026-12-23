@@ -101,6 +101,11 @@ export function topniveauDml(sql) {
  * @type {Record<string, { bevat: string, reden: string }[]>}
  */
 export const DML_MET_REDEN = {
+  // ⚠️ QS8-986: het nummer is voorlopig. Hernummert 0367, dan verhuist deze sleutel mee.
+  '0367': [
+    { bevat: 'insert into public.milestone_announcements (milestone_id, group_id) select m.id, l.group_id',
+      reden: '`on conflict do nothing` op de primaire sleutel: de run direct erna voegt niets toe. Een veel latere run rekent meer als gemeld, dus hooguit een bericht te weinig en nooit een te veel' },
+  ],
   // ⚠️ QS8-888: het nummer is voorlopig. Hernummert 0361, dan verhuist deze sleutel mee (`migratie:hernummer` print hem).
   '0361': [
     { bevat: 'update public.team_goals t set afronding_gevraagd_door = null, afronding_gevraagd_op = null',

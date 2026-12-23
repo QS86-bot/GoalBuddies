@@ -10,6 +10,10 @@
 --   Er gaan geen gebruikersgegevens verloren: de tabel houdt alleen bij wat al
 --   gemeld is. Na de rollback kan een mijlpaal weer een tweede bericht geven.
 --
+-- `meld_mijlpaal()` roept de groepen nu zelf aan, gefilterd op wat al gemeld is:
+--   laat bewust vallen: perform plaats_systeembericht_in_doelgroepen(
+--   laat bewust vallen: new.goal_id,
+--
 -- ---------------------------------------------------------------------------
 -- Waar dit vandaan komt
 -- ---------------------------------------------------------------------------
