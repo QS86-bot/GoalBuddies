@@ -92,6 +92,14 @@ export function rangeState(input: {
    */
   readonly bevestigingen?: { readonly gedaan: number; readonly nodig: number } | undefined;
   /**
+   * Of er bij dit doel nu niemand is die deze week kan goedkeuren — QS8-1035, uit `doelenZonderBeoordelaar()`,
+   * de spiegel van `heeft_nog_beoordelaar()` (0147).
+   *
+   * ⚠️ Alleen voor de eigenaar, net als `bevestigingen`. Plafond, vloer en "Gehaald" krijgen dezelfde vorm; de teller
+   *    van een meerderheidsgroep gaat voor (besluit Quinten 23-12-2026, V1a, V2a en V3a).
+   */
+  readonly zonderBeoordelaar?: boolean | undefined;
+  /**
    * Heeft de eigenaar deze week zelf bevestigd, omdat zijn groep geen goedkeuring vraagt — QS8-926 (B66)?
    *
    * ⚠️ Alleen voor de eigenaar en alleen bij `approved`, zoals `bevestigingen`: een groepslid dat toekijkt hoort niet
@@ -99,14 +107,12 @@ export function rangeState(input: {
    */
   readonly zelfBevestigd?: boolean | undefined;
 }): RangeState {
-  const { status, achieved, hasFloor, viewer, bevestigingen, zelfBevestigd } = input;
+  const { status, achieved, hasFloor, viewer, bevestigingen, zelfBevestigd, zonderBeoordelaar } = input;
 
   const positive = status === 'approved' || status === 'pending';
 
   // Voor de groep bestaat alleen wat goed gaat. Alles daarbuiten is onzichtbaar.
-  if (viewer === 'group' && !positive) {
-    return { hidden: true, tone: 'neutral', fill: 0, label: '', awaitingApproval: false };
-  }
+  if (viewer === 'group' && !positive) return { hidden: true, tone: 'neutral', fill: 0, label: '', awaitingApproval: false };
 
   if (status === 'excused') {
     return neutraal(t('weekdoel.adempauze'));
@@ -118,7 +124,7 @@ export function rangeState(input: {
       hidden: false,
       tone: status === 'pending' ? 'pending' : 'progress',
       fill: ceiling ? 1 : hasFloor ? FLOOR_MARK : 1,
-      label: labelFor(achieved, hasFloor, status === 'pending', viewer === 'owner' ? { bevestigingen, zelfBevestigd } : {}),
+      label: labelFor(achieved, hasFloor, status === 'pending', viewer === 'owner' ? { bevestigingen, zelfBevestigd, zonderBeoordelaar } : {}),
       awaitingApproval: status === 'pending',
     };
   }
@@ -162,9 +168,10 @@ function labelFor(
   eigenaar: {
     readonly bevestigingen?: { readonly gedaan: number; readonly nodig: number } | undefined;
     readonly zelfBevestigd?: boolean | undefined;
+    readonly zonderBeoordelaar?: boolean | undefined;
   },
 ): string {
-  const { bevestigingen, zelfBevestigd } = eigenaar;
+  const { bevestigingen, zelfBevestigd, zonderBeoordelaar } = eigenaar;
   // ⚠️ `none` is "niveau onbekend" (nog niet geladen of de ophaal mislukte), en dan geen woord over vloer of
   //    plafond: beweer niet wat we niet weten (QS8-1016, besluit Quinten 23-12-2026).
   const wat =
@@ -188,6 +195,10 @@ function labelFor(
       nodig: String(bevestigingen.nodig),
     });
   }
+
+  // ⚠️ QS8-1035: niemand die kan goedkeuren, dan wacht je niet op een buddy. Voor elk niveau (besluit Quinten, V1a en
+  //    V2a); de teller hierboven blijft staan (V3a).
+  if (zonderBeoordelaar === true) return t('weekdoel.niemand_kan_goedkeuren', { wat });
 
   return t('weekdoel.wacht_op_buddy', { wat });
 }

@@ -35,8 +35,8 @@ export const RIJEN: readonly Rij[] = [
   { gebied: 'Overal', bestand: 'src/shared/ui/Paginakop.tsx', bevat: "tAantal('paginakop.meldingen'", glyph: 'bell-outline' },
   { gebied: 'Overal', bestand: 'src/shared/ui/Field.tsx', bevat: 'knopSleutel(zichtbaar)', glyph: 'eye-outline' },
   { gebied: 'Overal', bestand: 'src/shared/ui/Field.tsx', bevat: 'knopSleutel(zichtbaar)', glyph: 'eye-off-outline' },
-  { gebied: 'Overal', bestand: 'src/shared/ui/Microfoon.tsx', bevat: 'microfoonSleutel(spraak.luistert)', glyph: 'microphone' },
-  { gebied: 'Overal', bestand: 'src/shared/ui/Microfoon.tsx', bevat: 'microfoonSleutel(spraak.luistert)', glyph: 'stop-circle-outline' },
+  { gebied: 'Overal', bestand: 'src/shared/ui/Microfoon.tsx', bevat: 'microfoonSleutel(m.spraak.luistert)', glyph: 'microphone' },
+  { gebied: 'Overal', bestand: 'src/shared/ui/Microfoon.tsx', bevat: 'microfoonSleutel(m.spraak.luistert)', glyph: 'stop-circle-outline' },
   { gebied: 'Overal', bestand: 'src/shared/ui/DatumKeuze.tsx', bevat: "t('datumkeuze.vorige_maand')", glyph: 'chevron-left' },
   { gebied: 'Overal', bestand: 'src/shared/ui/DatumKeuze.tsx', bevat: "t('datumkeuze.volgende_maand')", glyph: 'chevron-right' },
   { gebied: 'Overal', bestand: 'src/shared/ui/DatumKeuze.tsx', bevat: "t('datumkeuze.wissen')", glyph: 'close-circle-outline' },
@@ -85,8 +85,9 @@ export const RIJEN: readonly Rij[] = [
   { gebied: 'Tabbladen', bestand: 'app/(tabs)/lijst.tsx', bevat: "t('lijst.deel_met_label'", glyph: 'share-variant-outline' },
   { gebied: 'Tabbladen', bestand: 'app/(tabs)/groep.tsx', bevat: "t('groepen.aanmaken')", glyph: 'plus' },
   { gebied: 'Tabbladen', bestand: 'app/(tabs)/groep.tsx', bevat: "t('groepen.mensen_zoeken')", glyph: 'magnify' },
-  { gebied: 'Profiel', bestand: 'app/(tabs)/profiel.tsx', bevat: "t('prestaties.ingang_knop')", glyph: 'trophy-outline' },
-  { gebied: 'Profiel', bestand: 'app/(tabs)/profiel.tsx', bevat: "t('statistiek.ingang_knop')", glyph: 'chart-line' },
+  // QS8-1038: verhuisd naar het paneel Je voortgang.
+  { gebied: 'Profiel', bestand: 'src/schermen/instellingen/ProfielKaarten.tsx', bevat: "t('prestaties.ingang_knop')", glyph: 'trophy-outline' },
+  { gebied: 'Profiel', bestand: 'src/schermen/instellingen/ProfielKaarten.tsx', bevat: "t('statistiek.ingang_knop')", glyph: 'chart-line' },
   { gebied: 'Profiel', bestand: 'app/(tabs)/profiel.tsx', bevat: "t('meldingen.ingang_knop')", glyph: 'bell-outline' },
   { gebied: 'Profiel', bestand: 'app/(tabs)/profiel.tsx', bevat: "t('meldingen.ingang_opnieuw')", glyph: 'refresh' },
   { gebied: 'Profiel', bestand: 'src/shared/ui/AvatarKeuze.tsx', bevat: "t('avatar.kiezen')", glyph: 'camera-outline' },
@@ -148,21 +149,22 @@ describe('De naad: de schermen gebruiken de gedeelde knop (QS8-912)', () => {
 
 describe('De uitlijning van de veldknoppen (QS8-912)', () => {
   // `Pictogramknop` staat zelf links (`alignSelf: 'flex-start'`). Het oog hoort rechts onder het veld. De microfoon
-  // staat sinds QS8-1024 (besluit van Quinten, MC 1a) vooraan in de rij van het veld, links, met de knoppen van het
-  // veld erachter: zie `tests/render/knoppenrij-qs8-1024.test.ts`.
-  it('het oog staat in een wikkel die rechts uitlijnt, de microfoon vooraan in de Knoppenrij', () => {
+  // staat sinds QS8-1042 (verzoek van Quinten) rechts naast het veld, in één rij ermee, en niet meer in de
+  // `Knoppenrij` eronder: zie `tests/render/microfoon-naast-veld-qs8-1042.test.ts`.
+  it('het oog staat in een wikkel die rechts uitlijnt, de microfoon naast het veld en niet in de Knoppenrij', () => {
     const field = lees('src/shared/ui/Field.tsx');
     const mic = lees('src/shared/ui/Microfoon.tsx');
     expect(field).toMatch(/spiek: \{ alignSelf: 'flex-end'/);
     expect(field).toMatch(/<View style=\{styles\.spiek\}>\s*<Pictogramknop/);
     expect(mic).not.toMatch(/alignSelf: 'flex-end'/);
-    expect(mic).toMatch(/<Knoppenrij>\s*<Pictogramknop/);
+    expect(mic).not.toMatch(/<Knoppenrij>\s*<Pictogramknop/);
+    expect(mic).toMatch(/<View style=\{styles\.invoer\}>\{invoer\}<\/View>\s*\{!m\.toon \? null : \(\s*<Pictogramknop/);
   });
 
   it('de microfoon geeft op native busy en geen selected door (QS8-803)', () => {
     const mic = lees('src/shared/ui/Microfoon.tsx');
-    expect(mic).toContain("gekozen={Platform.OS === 'web' ? spraak.luistert : undefined}");
-    expect(mic).toContain('bezig={spraak.luistert}');
+    expect(mic).toContain("gekozen={Platform.OS === 'web' ? m.spraak.luistert : undefined}");
+    expect(mic).toContain('bezig={m.spraak.luistert}');
   });
 });
 
@@ -197,7 +199,7 @@ describe('Delen en bewijs (QS8-912)', () => {
 
   // QS8-1000 (keuze 11): de prullenbak draagt overal het woord ernaast, dus ook bij de profielfoto.
   it('de profielingangen en de avatarknoppen zijn alleen een symbool, behalve de prullenbak', () => {
-    for (const f of ['app/(tabs)/profiel.tsx', 'src/shared/ui/AvatarKeuze.tsx']) {
+    for (const f of ['app/(tabs)/profiel.tsx', 'src/schermen/instellingen/ProfielKaarten.tsx', 'src/shared/ui/AvatarKeuze.tsx']) {
       for (const b of blokken(lees(f))) expect(b.includes('tekst='), `${f}: ${b}`).toBe(b.includes('trash-can-outline'));
     }
   });

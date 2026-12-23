@@ -78,9 +78,9 @@ describe('Instellingen: lijst met paneel', () => {
     expect(paneelNaastLijst(BREED_VANAF - 1)).toBe(false);
   });
 
-  it('het menu heeft de ingang (QS8-899), Profiel niet meer, en de routes bestaan', () => {
-    expect(MENU_BESTEMMINGEN.map((b) => b.pad)).toContain('/instellingen');
-    expect(bron('app/(tabs)/profiel.tsx')).not.toMatch(/router\.push\('\/instellingen'\)/);
+  it('de ingang is de lijst op Profiel (QS8-1038), niet het menu, en de routes bestaan', () => {
+    expect(MENU_BESTEMMINGEN.map((b) => b.pad)).not.toContain('/instellingen');
+    expect(bron('app/(tabs)/profiel.tsx')).toMatch(/<Onderdelenlijst\s*\/>/);
     expect(existsSync(join(__dirname, '../../app/instellingen/index.tsx'))).toBe(true);
     expect(existsSync(join(__dirname, '../../app/instellingen/[onderdeel].tsx'))).toBe(true);
   });

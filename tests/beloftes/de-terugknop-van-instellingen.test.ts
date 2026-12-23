@@ -1,8 +1,8 @@
 /**
  * De terugknop van Instellingen brengt je terug naar waar je was — QS8-905 (besluit Quinten, 21-12).
  *
- * De belofte: met geschiedenis gaat terug naar het vorige scherm, zonder naar Vandaag, en een onderdeel gaat
- * naar Instellingen. Geen scherm onder `app/instellingen` wijst nog hard naar Profiel.
+ * De belofte: met geschiedenis gaat terug naar het vorige scherm, zonder naar Vandaag, en een onderdeel valt
+ * terug op Profiel (QS8-1038). Geen scherm onder `app/instellingen` wijst nog hard naar Profiel.
  *
  * Geen renderer in dit project (zie `de-terugknop-van-de-router.test.ts`): de keuze staat daarom in pure
  * functies, en de aansluiting wordt uit de bron gelezen.
@@ -39,23 +39,20 @@ function drukTerug(stapel: string[], terug: ReturnType<typeof instellingenTerug>
 }
 
 describe('de route van de gebruiker (stapel)', () => {
-  it('smal: lijst, onderdeel, terug, terug brengt je naar waar je was', () => {
-    let stapel = ['/groep', '/instellingen']; // lijst geopend vanuit Groep
-    stapel = [...stapel, '/instellingen/taal']; // smal: push
-    stapel = drukTerug(stapel, instellingenTerug('onderdeel', false));
-    expect(stapel).toEqual(['/groep', '/instellingen']);
-    stapel = drukTerug(stapel, instellingenTerug('lijst'));
-    expect(stapel).toEqual(['/groep']);
+  it('smal: Profiel, onderdeel, terug brengt je naar Profiel (QS8-1038)', () => {
+    let stapel = ['/groep', '/profiel'];
+    stapel = [...stapel, '/instellingen/voorkeuren']; // de rij op Profiel: push
+    stapel = drukTerug(stapel, instellingenTerug('onderdeel'));
+    expect(stapel).toEqual(['/groep', '/profiel']);
   });
-  it('breed: een onderdeel vervangt de route, terug gaat naar Instellingen en dan naar waar je was', () => {
-    let stapel = ['/groep', '/instellingen'];
-    stapel = [...stapel.slice(0, -1), '/instellingen/taal']; // breed: replace
-    stapel = drukTerug(stapel, instellingenTerug('onderdeel', true));
-    expect(stapel).toEqual(['/groep', '/instellingen']);
-    stapel = drukTerug(stapel, instellingenTerug('lijst'));
-    expect(stapel).toEqual(['/groep']);
+  it('breed: een tweede onderdeel vervangt het eerste, terug gaat naar Profiel en niet twee keer', () => {
+    let stapel = ['/groep', '/profiel', '/instellingen/voorkeuren'];
+    stapel = [...stapel.slice(0, -1), '/instellingen/meldingen']; // breed: replace in de lijst naast het paneel
+    stapel = drukTerug(stapel, instellingenTerug('onderdeel'));
+    expect(stapel).toEqual(['/groep', '/profiel']);
   });
-  it('zonder geschiedenis valt de lijst terug op Vandaag', () => {
+  it('zonder geschiedenis valt een onderdeel terug op Profiel en de lijst op Vandaag', () => {
+    expect(drukTerug(['/instellingen/account'], instellingenTerug('onderdeel'))).toEqual(['/profiel']);
     expect(drukTerug(['/instellingen'], instellingenTerug('lijst'))).toEqual(['/']);
   });
 });
@@ -65,16 +62,12 @@ describe('instellingenTerug', () => {
     const t = instellingenTerug('lijst');
     expect(t.naar).toBe('/');
     expect(t.vast).toBeUndefined();
-    expect(kiesTerug(true, t.vast === true)).toBe('terug');
   });
-  it('een onderdeel gaat naar Instellingen', () => {
-    const breed = instellingenTerug('onderdeel', true);
-    expect(breed.naar).toBe('/instellingen');
-    expect(kiesTerug(true, breed.vast === true)).toBe('naar');
-    const smal = instellingenTerug('onderdeel', false);
-    expect(smal.naar).toBe('/instellingen');
-    expect(smal.vast).toBeUndefined();
-    expect(kiesTerug(true, false)).toBe('terug');
+  it('een onderdeel valt terug op Profiel en is nooit vast (QS8-1038)', () => {
+    const t = instellingenTerug('onderdeel');
+    expect(t.naar).toBe('/profiel');
+    expect(t.vast).toBeUndefined();
+    expect(kiesTerug(true, t.vast === true)).toBe('terug');
   });
 });
 

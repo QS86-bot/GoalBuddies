@@ -9,6 +9,7 @@ import { focusRing } from './a11y';
 import { heeftGrofteWijzer, raakminimum } from './raakmaat';
 import { abonneerMenu, leesMenuOpen, menuBijNavigatie, wisselMenu } from './menustand';
 import { menusymbool } from './kaartsymbolen';
+import { vervangtBijMenu } from './menunavigatie';
 import { useMeldingWacht } from './meldingstip';
 import { Symboolrondje } from './Symboolrondje';
 import {
@@ -242,7 +243,7 @@ function Tab({ pad, sleutel, actief, stip }: TabProps) {
   const c = theme.colors;
 
   return (
-    <Link href={pad} replace asChild>
+    <Link href={pad} replace={vervangtBijMenu(pad, actief)} asChild>
       <Pressable
         accessibilityRole="link"
         accessibilityLabel={stip ? `${t(sleutel)}, ${t('tab.melding_wacht')}` : undefined}

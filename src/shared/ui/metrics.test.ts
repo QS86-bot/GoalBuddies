@@ -118,6 +118,45 @@ describe('rangeState — wat de eigenaar ziet', () => {
   });
 });
 
+describe('rangeState — zonder iemand die kan goedkeuren (QS8-1035)', () => {
+  it('het plafond zegt dat niemand nu kan goedkeuren', () => {
+    const state = rangeState({ status: 'pending', achieved: 'ceiling', hasFloor: true, zonderBeoordelaar: true, ...owner });
+    expect(state.label).toBe('Plafond gehaald: niemand kan nu goedkeuren');
+    expect(state.label).not.toContain('wacht op je buddy');
+  });
+
+  it('wint niet van een telling: de teller blijft staan (V3a)', () => {
+    const state = rangeState({
+      status: 'pending', achieved: 'ceiling', hasFloor: true, zonderBeoordelaar: true,
+      bevestigingen: { gedaan: 1, nodig: 2 }, ...owner,
+    });
+    expect(state.label).toBe('Plafond gehaald: 1 van de 2 bevestigd');
+  });
+
+  // Besluit Quinten 23-12-2026 (V1a, V2a): vloer en "Gehaald" krijgen dezelfde vorm.
+  for (const [achieved, hasFloor, label] of [
+    ['floor', true, 'Vloer gehaald: niemand kan nu goedkeuren'],
+    ['none', true, 'Gehaald: niemand kan nu goedkeuren'],
+    ['none', false, 'Gehaald: niemand kan nu goedkeuren'],
+    ['floor', false, 'Gehaald: niemand kan nu goedkeuren'],
+  ] as const) {
+    it(`${achieved} (vloer ${String(hasFloor)}) wordt "${label}"`, () => {
+      const state = rangeState({ status: 'pending', achieved, hasFloor, zonderBeoordelaar: true, ...owner });
+      expect(state.label).toBe(label);
+    });
+  }
+
+  it('een goedgekeurde week zegt niets over goedkeuren', () => {
+    const state = rangeState({ status: 'approved', achieved: 'ceiling', hasFloor: true, zonderBeoordelaar: true, ...owner });
+    expect(state.label).toBe('Plafond gehaald');
+  });
+
+  it('de groep ziet het nooit', () => {
+    const state = rangeState({ status: 'pending', achieved: 'ceiling', hasFloor: true, zonderBeoordelaar: true, ...group });
+    expect(state.label).not.toContain('niemand');
+  });
+});
+
 describe('mijlpaalProcent', () => {
   it('telt mijlpalen en niets anders', () => {
     expect(mijlpaalProcent(3, 12)).toBe(25);

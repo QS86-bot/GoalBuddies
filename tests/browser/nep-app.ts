@@ -39,7 +39,7 @@ export interface Pagina {
   goto: (url: string, o?: { waitUntil?: string }) => Promise<unknown>;
   url: () => string;
   getByText: (t: string, o?: { exact: boolean }) => Plek;
-  getByRole: (rol: 'button' | 'progressbar', o?: { name: string; exact: boolean }) => Plek;
+  getByRole: (rol: 'button' | 'progressbar' | 'link', o?: { name: string; exact: boolean }) => Plek;
   screenshot: (o: { path: string }) => Promise<unknown>;
   waitForTimeout: (ms: number) => Promise<void>;
   evaluate: <A, R>(f: (a: A) => R, arg: A) => Promise<R>;
