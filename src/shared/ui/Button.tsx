@@ -12,7 +12,8 @@ import { heeftGrofteWijzer, raakminimum } from './raakmaat';
  * De knop, exact zoals de Status Tracker (QS8-897).
  *
  * Eén vorm en twee uitzonderingen. Elke knop is omlijnd en klein: 12px tekst in de accentkleur op `panelDark`,
- * een rand van 1px en een hoek van 2. Bij hover, focus of gekozen wordt alleen de rand accentkleurig. `gevaar` is
+ * een rand van 1px en de hoek van het blok (`vorm.hoek`, QS8-1026). Bij hover, focus of gekozen wordt alleen de
+ * rand accentkleurig. `gevaar` is
  * verwijderen (rood omlijnd), `link` een tekstactie (onderstreept, 13px). De kleuren per variant staan in
  * `shared/theme/knop.ts` en worden daar per uiterlijk getoetst; `primair`, `secundair` en `stil` tekenen
  * dezelfde knop (zie de kop van dat bestand).
@@ -143,7 +144,7 @@ function knopStijl({ variant, block, uit, hover, pressed, gekozen, minimum, them
   return [
     styles.knop,
     {
-      borderRadius: vorm.knop,
+      borderRadius: vorm.hoek,
       borderWidth: maat.borderWidth,
       paddingVertical: maat.paddingVertical,
       paddingHorizontal: maat.paddingHorizontal,
