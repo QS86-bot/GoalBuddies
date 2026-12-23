@@ -44,6 +44,8 @@ import {
   Subheading,
   Wachtbalk,
   Sectie,
+  Toelichting,
+  knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -223,7 +225,7 @@ export default function Doelcoach() {
           <View style={styles.blokken}>
             <Card nested>
               <Subheading>{d.title}</Subheading>
-              <Body muted>{t('coach.zes_vragen')}</Body>
+              <Toelichting onderwerp={t('coach.laten_voorstellen')} tekst={t('coach.zes_vragen')} />
               <Caption>{t('coach.alleen_voor_jou')}</Caption>
             </Card>
 
@@ -247,7 +249,7 @@ export default function Doelcoach() {
       </AsyncView>
 
       {/* De instelroute heeft halverwege een uitgang nodig — QS8-211. */}
-      <Button variant="stil" block onPress={() => router.replace('/')}>
+      <Button symbool="arrow-right" variant="stil" block onPress={() => router.replace('/')}>
         {t('nav.naar_overzicht')}
       </Button>
     </Screen>
@@ -356,7 +358,7 @@ function Interview({
         </Button>
       </View>
 
-      <Caption>{t('coach.bewaren_niet_nodig')}</Caption>
+      <Toelichting onderwerp={t('coach.bewaren')} tekst={t('coach.bewaren_niet_nodig')} />
     </Card>
   );
 }
@@ -571,7 +573,7 @@ function Genereren({
               <Button variant="stil" block onPress={onKlaar}>
                 {t('wachten.liever_zelf')}
               </Button>
-              <Caption>{t('wachten.liever_zelf_uitleg')}</Caption>
+              <Toelichting onderwerp={t('wachten.liever_zelf')} tekst={t('wachten.liever_zelf_uitleg')} />
             </>
           }
         />
@@ -617,11 +619,11 @@ function Genereren({
           <Card>
             <Subheading>{t('coach.bedenking')}</Subheading>
             <Body muted>{stand.haalbaarheid}</Body>
-            <Caption>{t('coach.bedenking_uitleg')}</Caption>
+            <Toelichting onderwerp={t('coach.bedenking')} tekst={t('coach.bedenking_uitleg')} />
           </Card>
         )}
 
-        <Body muted>{t('coach.neem_over')}</Body>
+        <Toelichting onderwerp={t('coach.laten_voorstellen')} tekst={t('coach.neem_over')} />
 
         <View style={styles.voorstellen}>
           {stand.voorstellen.map((voorstel, i) => (
@@ -649,7 +651,7 @@ function Genereren({
             QS8-40. Telt mee in het quotum — dat kan niet anders, want het gaat
             langs dezelfde poort.
           */}
-          <Button
+          <Button symbool="refresh"
             variant="stil"
             disabled={overnemen}
             onPress={() => {
@@ -676,15 +678,15 @@ function Genereren({
           <Caption danger>{t('coach.al_mijlpalen')}</Caption>
         ) : null}
 
-        <Caption>{t('coach.poging_telt')}</Caption>
+        <Toelichting onderwerp={t('coach.laten_voorstellen')} tekst={t('coach.poging_telt')} />
       </Card>
     );
   }
 
   return (
     <Card nested>
-      <Sectie kop={t('coach.laten_voorstellen')} hulp={t('coach.wat_hij_doet')}>
-        <Caption>{t('coach.tien_per_dag')}</Caption>
+      <Sectie kop={t('coach.laten_voorstellen')} toelichting={t('coach.wat_hij_doet')}>
+        <Toelichting onderwerp={t('coach.laten_voorstellen')} tekst={t('coach.tien_per_dag')} />
 
         <Button variant="primair" onPress={() => void start()}>
           {t('coach.genereer')}
@@ -710,7 +712,8 @@ function schoon(antwoorden: InterviewInvoer): Record<string, unknown> {
 
 const styles = StyleSheet.create({
   blokken: { gap: space.blokGap + 3 },
-  knoppen: { flexDirection: 'row', flexWrap: 'wrap', gap: space.blokGap - 3, alignItems: 'center' },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  knoppen: knoppenrij,
   voorstellen: { gap: space.blokGap - 4 },
   voorstel: { gap: 2 },
 });
