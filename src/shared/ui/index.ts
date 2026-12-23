@@ -36,6 +36,7 @@ export { Arcering } from './Arcering';
 export { Card } from './Card';
 export { KAARTSYMBOLEN, type Kaartsymbool } from './kaartsymbolen';
 export { Kaartkop } from './Symboolrondje';
+export { Knoppenrij, Kopregel } from './Kopregel';
 export { ChatRegel, type Chatbijlage } from './ChatRegel';
 export { Choice, type Optie } from './Choice';
 export { CategorieMerk } from './CategorieMerk';

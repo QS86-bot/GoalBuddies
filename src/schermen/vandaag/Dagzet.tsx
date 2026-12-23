@@ -53,7 +53,7 @@ export function DagzetBlok({
 
         {fout === null ? null : <Caption danger>{fout}</Caption>}
 
-        <Button disabled={tekst.trim() === ''} busy={bezig} onPress={() => void bewaar()}>
+        <Button symbool="content-save-outline" disabled={tekst.trim() === ''} busy={bezig} onPress={() => void bewaar()}>
           {t('dagzet.vastleggen')}
         </Button>
 

@@ -81,7 +81,7 @@ export function KlassementUitnodiging({
         >
           {t('klassement.uitnodiging_knop')}
         </Button>
-        <Button variant="stil" block onPress={wegklikken}>
+        <Button symbool="close" variant="stil" block onPress={wegklikken}>
           {t('klassement.uitnodiging_weg_knop')}
         </Button>
         <Caption muted>{t('klassement.uitnodiging_weg_uitleg')}</Caption>
