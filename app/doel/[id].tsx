@@ -9,6 +9,7 @@ import {
   achterafIngesteld,
   adempauzeWeekUit,
   bevestigingNaInplannen,
+  pauzeVoorbij,
   useWeekpasVerbruikt,
   type WeekpasBijAdempauze,
 } from '@/schermen/doel';
@@ -3160,7 +3161,7 @@ function Adempauzes({
         <View style={styles.pauzes}>
           {pauzes.map((p) => {
             const begonnen = p.starts_cycle <= vandaag;
-            const voorbij = p.ends_cycle < vandaag;
+            const voorbij = pauzeVoorbij(p, vandaag);
 
             return (
               <View key={p.id} style={styles.pauze}>
