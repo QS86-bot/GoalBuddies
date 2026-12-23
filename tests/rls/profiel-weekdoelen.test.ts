@@ -112,6 +112,17 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'profiel
       expect(await weekdoelen(anna, anna)).toEqual(rijen);
     }, TEST_TIMEOUT);
 
+    it('het doel van een ander in dezelfde groep staat niet op dit profiel', async () => {
+      const d = await bram.db.from('goals')
+        .insert({ owner_id: bram.id, title: 'Van Bram', target_date: '2027-12-30' }).select('id').single();
+      if (d.error) throw new Error(d.error.message);
+      expect((await koppelDoel(bram.db, { goal_id: d.data.id, group_id: G })).error).toBeNull();
+      week(d.data.id, 'week van Bram');
+      expect(await titels(bram, anna)).toEqual(['deze week']);
+      expect(await titels(anna, bram)).toEqual([]); // Bram zei geen ja
+      psql(`delete from goals where id = '${d.data.id}'`);
+    }, TEST_TIMEOUT);
+
     it('een ritme-week geeft vloer en plafond in dagen', async () => {
       const ritme = await doel('Ritme', [G]);
       week(ritme, 'ritme', 0, { dagenbereik: [2, 5] });
