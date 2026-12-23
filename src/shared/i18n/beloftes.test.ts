@@ -115,14 +115,6 @@ const TOEGESTAAN: Readonly<Record<string, string>> = {
     'QS8-977. De zin gaat over een eigen doel zonder koppeling, en de zichtbaarheid van een groep speelt daar niet: ' +
     '`goals_select` geeft een ander pas leesrecht via `goal_group_links`, en een gevoelig doel krijgt die alleen na een ' +
     'bevestiging per groep (0368, `tests/rls/doel-deelbevestiging.test.ts`). Geen `_open`-tegenhanger nodig.',
-  'zichtbaarheid.beschermd_uitleg':
-    'QS8-798, variant B (besluit Quinten 23-11-2026). De zin belooft alleen wat de database in een ' +
-    'beschermde groep dichthoudt: gemiste, doorgeschoven, geannuleerde en vrijgestelde weken ' +
-    '(`weekly_goals_select`, rij 3 in 002; getoetst in `tests/rls/epic13.test.ts`) en je persoonlijke ' +
-    'totaal (`points_ledger` eigenaar-only, A42). Wat wél zichtbaar is staat erbij: lopende en ' +
-    'goedgekeurde weken, en met een klassement (A57, `groep_klassement()`) de in die groep verdiende ' +
-    'punten. De zin is bewust niet gesplitst: hij geldt alleen voor de beschermde keuze en de open ' +
-    'tegenhanger is `zichtbaarheid.open_uitleg`.',
   'belofte.bevestig_wie':
     'QS8-761. De zin gaat over de eigen weekbelofte en is onvoorwaardelijk waar, ook in een open ' +
     'groep: `commitments_select` geeft de begunstigde pas leesrecht vanaf `due` en kijkt niet naar ' +
