@@ -47,6 +47,7 @@ import {
 import { bezwaren as prerenderBezwaren, kanarieFaalt, leesPaginas, zichtbareTekst } from './prerender-controle.mjs';
 import { routeringsbezwaren, statischeBezwaren } from './htaccess-routering.mjs';
 import { isBeeld, schrijfSchil } from './sw-lijst.mjs';
+import { zipVanMap } from './zip-archief.mjs';
 import { beoordeel as beoordeelUitrolstand, STANDBESTAND, versiesInMap } from './uitrolstand-controle.mjs';
 import { beoordeelAntwoorden, beoordeelSchil, VERPLICHTE_PADEN } from './pwa-controle.mjs';
 
@@ -895,26 +896,29 @@ function eisEenSchoneBundel() {
 // 4. Inpakken en uploaden
 // ---------------------------------------------------------------------------
 
-function pakIn() {
-  const map = mkdtempSync(join(tmpdir(), 'goalbuddies-deploy-'));
-  const archief = join(map, 'goalbuddies.zip');
+/**
+ * Pakt `map` in tot `goalbuddies.zip` in een eigen tijdelijke map, en geeft het
+ * pad terug.
+ *
+ * ⚠️ **Gewoon Node en geen `powershell Compress-Archive`, sinds 23-12-2026
+ *    (QS8-1032).** Dat bestond alleen op Windows, dus een deploy kon niet vanuit
+ *    een cloudsessie of vanaf een Linux-runner. Wat het archief belooft — elk
+ *    bestand, `.htaccess` inbegrepen, en geen bovenliggende map — staat in
+ *    `scripts/zip-archief.mjs` en onder test in `tests/scripts/zip-archief.test.ts`.
+ *    Uitleg in `docs/decisions/2026-12-23-de-deploy-pakt-in-zonder-powershell.md`.
+ *
+ * @param {string} [map]
+ * @returns {string}
+ */
+export function pakIn(map = DIST) {
+  const doel = mkdtempSync(join(tmpdir(), 'goalbuddies-deploy-'));
+  const archief = join(doel, 'goalbuddies.zip');
 
-  // ⚠️ PowerShell en niet `zip`: die staat niet op deze machine. `Compress-Archive`
-  //    hoort bij Windows zelf, dus er komt geen dependency bij (CLAUDE.md).
-  //
-  // ⚠️ `dist/*` en niet `dist`, want anders zit de map zelf in het archief en
-  //    komt de site één niveau te diep te staan.
-  const uit = spawnSync(
-    'powershell',
-    [
-      '-NoProfile',
-      '-Command',
-      `Compress-Archive -Path '${process.cwd()}\\${DIST}\\*' -DestinationPath '${archief}' -Force`,
-    ],
-    { encoding: 'utf8' },
-  );
-
-  if (uit.status !== 0) fail(`Inpakken mislukte: ${uit.stderr || uit.stdout}`);
+  try {
+    writeFileSync(archief, zipVanMap(map));
+  } catch (fout) {
+    fail(`Inpakken mislukte: ${fout?.message ?? fout}`);
+  }
   if (!existsSync(archief)) fail('Inpakken leverde geen archief op.');
 
   const mb = (statSync(archief).size / 1024 / 1024).toFixed(2);
