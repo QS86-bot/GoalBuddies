@@ -187,7 +187,7 @@ export function bevestigingen(): Record<BevestigingsNaam, BevestigingsTekst> {
     //    wat hij ís — dus is de prijs iets om te noemen en niet om weg te nemen.
     //    De database weigert zonder `p_bevestigd`; dit scherm is de tweede rem.
     huddledagVerzetten: bouw('bevestiging.huddledag_verzetten'),
-    // ⚠️ QS8-959 (0371). In het klassement staat wie ja zei, vanaf dat ja. Een groep die al een klassement had vóór 0371 houdt
+    // ⚠️ QS8-959 (0377). In het klassement staat wie ja zei, vanaf dat ja. Een groep die al een klassement had vóór 0377 houdt
     //    de oude regel (besluit h10): elk lid, ook met de punten van vóór vandaag. Vandaar twee teksten.
     klassementAanzetten: bouw('bevestiging.klassement_aanzetten'),
     klassementAanzettenOud: bouw('bevestiging.klassement_aanzetten_oud'),

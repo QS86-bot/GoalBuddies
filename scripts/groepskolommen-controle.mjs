@@ -285,7 +285,7 @@ export const CENSUS = {
     //
     // ⚠️ `ruim_standaard` en `ooit_vindbaar` erbij op 22-12-2026 (QS8-925, 0370): eigenschappen van de groep, niet van
     //    een lid, en voor geen client schrijfbaar.
-    // ⚠️ `klassement_vanaf_ja` erbij op 23-12-2026 (QS8-959, 0371): welke telregel het klassement van deze groep volgt. Een
+    // ⚠️ `klassement_vanaf_ja` erbij op 23-12-2026 (QS8-959, 0377): welke telregel het klassement van deze groep volgt. Een
     //    eigenschap van de groep; wie er ja zei staat er niet in. Voor geen client schrijfbaar.
     kolommen: 'id, name, icon, created_by, invite_code, invite_revoked, huddle_day, tz, evidence_policy, approval_rule, season_cadence, status, last_activity_at, created_at, zichtbaarheid, approval_quorum, ontdekbaar, categorie, omschrijving, voertaal, automatisch, organization_id, klassement_aan, ruim_standaard, ooit_vindbaar, klassement_vanaf_ja',
   },

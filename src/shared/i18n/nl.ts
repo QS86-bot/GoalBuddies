@@ -911,7 +911,7 @@ export const nl = {
   'bevestiging.groep_ontdekbaar_maken.uitleg':
     'Mensen die je nog niet kent kunnen deze groep dan vinden en lidmaatschap aanvragen. Zij zien de naam, het onderwerp, je omschrijving, de voertaal, de huddledag en hoeveel leden er zijn. Zij zien niet wie erin zitten, welke doelen erin staan, de chat, De Ketting of iemands reeks. Aanvragen komen bij jou binnen en je hoeft er geen enkele aan te nemen. Iedereen in de groep krijgt er een bericht van. Een vindbare groep heeft geen klassement: staat het aan, dan gaat het uit, en het kan daarna nooit meer aan, ook niet als je de groep weer verbergt. Verbergen kan altijd en meteen.',
   'bevestiging.groep_ontdekbaar_maken.knop': 'Ja, maak hem vindbaar',
-  // ⚠️ QS8-959 (0371): in het klassement staat wie ja zei, vanaf dat ja. `_oud` is de tekst van 0336 voor een groep die toen al
+  // ⚠️ QS8-959 (0377): in het klassement staat wie ja zei, vanaf dat ja. `_oud` is de tekst van 0336 voor een groep die toen al
   //    een klassement had: daar komen ook de punten van vóór vandaag erin (domeinregel 10). Er staat bewust niet "een punt dat je
   //    verliest komt er ook niet in": een ingetrokken goedkeuring boekt correcties mét groep, dus de stand kan binnen
   //    het venster van vijftien minuten dalen. Alleen de gemiste week is een belofte die de database houdt.
@@ -919,7 +919,7 @@ export const nl = {
   'bevestiging.klassement_aanzetten.uitleg':
     'In het klassement staat wie zegt dat de groep meer mag zien, met de punten die diegene vanaf dat moment in deze groep verdiende. Iedereen in de groep ziet die lijst. Een gemiste week komt er nooit in voor. Wie er niet in wil staan, zet het delen uit in Instellingen, bij Privacy en groepen. Iedereen krijgt een bericht in de groepschat. Uitzetten kan altijd en meteen.',
   'bevestiging.klassement_aanzetten.knop': 'Ja, zet het aan',
-  // QS8-959 (besluit h10): een groep die vóór 0371 al een klassement had, houdt de oude regel en dus deze tekst.
+  // QS8-959 (besluit h10): een groep die vóór 0377 al een klassement had, houdt de oude regel en dus deze tekst.
   'bevestiging.klassement_aanzetten_oud.titel': 'Het klassement aanzetten?',
   'bevestiging.klassement_aanzetten_oud.uitleg':
     'Vanaf nu ziet iedereen in deze groep elkaars plek en de punten die in deze groep verdiend zijn, ook die van vóór vandaag. Een gemiste week komt er nooit in voor. Dit geldt voor alle leden: niemand kan er voor zichzelf tussenuit. Iedereen krijgt een bericht in de groepschat. Uitzetten kan altijd en meteen.',
@@ -3097,7 +3097,7 @@ export const nl = {
   'klassement.kop': 'Het klassement',
   'klassement.uitleg':
     'De punten die ieder in deze groep verdiend heeft. Een gemiste week kost hier geen punten.',
-  // QS8-959 (0371): erin staat wie ja zei, vanaf dat ja. `jij_niet` is de zin van besluit MC4 en gaat alleen over de lezer zelf.
+  // QS8-959 (0377): erin staat wie ja zei, vanaf dat ja. `jij_niet` is de zin van besluit MC4 en gaat alleen over de lezer zelf.
   'klassement.uitleg_ja':
     'Punten uit deze groep van wie ze deelt, geteld vanaf het moment van delen. Een gemiste week kost hier geen punten.',
   'klassement.jij_niet': 'Jij staat er niet in, want je deelt dit niet met de groep.',

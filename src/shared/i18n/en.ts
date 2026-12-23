@@ -2271,7 +2271,7 @@ export const en: Record<Sleutel, string> = {
   'bevestiging.klassement_aanzetten.uitleg':
     'The leaderboard lists members who say the group may see more, with the points they earned in this group from that moment on. Everyone in the group sees that list. A missed week never appears in it. Anyone who does not want to be on it turns sharing off in Settings, under Privacy and groups. Everyone gets a message in the group chat. You can turn it off at any time, right away.',
   'bevestiging.klassement_aanzetten.knop': 'Yes, turn it on',
-  // QS8-959 (besluit h10): een groep die vóór 0371 al een klassement had, houdt de oude regel en dus deze tekst.
+  // QS8-959 (besluit h10): een groep die vóór 0377 al een klassement had, houdt de oude regel en dus deze tekst.
   'bevestiging.klassement_aanzetten_oud.titel': 'Turn the leaderboard on?',
   'bevestiging.klassement_aanzetten_oud.uitleg':
     'From now on everyone in this group sees each other\'s rank and the points earned in this group, including those from before today. A missed week never appears in it. This applies to all members: nobody can opt out for themselves. Everyone gets a message in the group chat. You can turn it off at any time, right away.',
@@ -2549,7 +2549,7 @@ export const en: Record<Sleutel, string> = {
   'klassement.kop': 'The leaderboard',
   'klassement.uitleg':
     'The points each member has earned in this group. A missed week costs no points here.',
-  // QS8-959 (0371): lists who said yes, from that yes on. `jij_niet` is about the reader only (MC4).
+  // QS8-959 (0377): lists who said yes, from that yes on. `jij_niet` is about the reader only (MC4).
   'klassement.uitleg_ja':
     'Points from this group of members who share them, counted from the moment they started sharing. A missed week costs no points here.',
   'klassement.jij_niet': 'You are not on it, because you do not share this with the group.',

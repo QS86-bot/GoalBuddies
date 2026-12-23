@@ -2,7 +2,7 @@ import { t } from '@/shared/i18n';
 import { Card, Sectie } from '@/shared/ui';
 
 /**
- * Het klassement staat aan en er staat nog niemand in — QS8-959, migratie 0371.
+ * Het klassement staat aan en er staat nog niemand in — QS8-959, migratie 0377.
  *
  * ⚠️ Elk lid ziet deze kaart, en hij noemt niemand: wie er wel of niet ja zei, is niet aan de groep (QS8-925).
  */

@@ -421,7 +421,7 @@ const RUN_START = new Date().toISOString();
 let andereRunGezien = false;
 
 /**
- * Zet een groep op de oude klassementregel: elk actief lid, met al zijn punten (QS8-959, 0371).
+ * Zet een groep op de oude klassementregel: elk actief lid, met al zijn punten (QS8-959, 0377).
  *
  * ⚠️ Een nieuwe groep telt per lid vanaf zijn ja. Suites die over de poort, de volgorde of het bladeren gaan, toetsen dat op
  *    een groep van vóór 0371, zodat ze niet stil over de toestemming gaan. De nieuwe regel staat in

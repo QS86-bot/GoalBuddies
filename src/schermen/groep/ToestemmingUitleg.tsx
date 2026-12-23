@@ -8,7 +8,7 @@ import { Body, Caption } from '@/shared/ui';
  *
  * ⚠️ Dit is tekstversie 1 (`TOESTEMMING_TEKSTVERSIE`). Een punt erbij is een nieuwe versie, met een nieuwe vraag.
  *
- * `altijdInKlassement`: in een groep met een klassement van vóór 0371 sta je erin, ook als je nee zegt (MC7, QS8-959). Daar
+ * `altijdInKlassement`: in een groep met een klassement van vóór 0377 sta je erin, ook als je nee zegt (MC7, QS8-959). Daar
  * vervangt die zin het stuk dat juist zegt dat je er dan niet in staat.
  */
 export function ToestemmingUitleg({ altijdInKlassement = false }: { readonly altijdInKlassement?: boolean }) {

@@ -261,7 +261,7 @@ zonder organisatie; een teamgroep heeft nooit een klassement.
 **Besluit 46 (21-11-2026, Quinten, vraag 1 van de bouwronde): uit bij vindbaar.**
 `zet_groepsontdekbaarheid()` zet bij het vindbaar maken ook het klassement uit, met een
 `group_events`-rij en een systeembericht (alleen als het klassement aanstond; migratie 0336).
-⚠️ **Vervangen op 23-12-2026 (MC3, QS8-959, 0371): in een groep die vindbaar is of was, kan het niet meer aan.**
+⚠️ **Vervangen op 23-12-2026 (MC3, QS8-959, 0377): in een groep die vindbaar is of was, kan het niet meer aan.**
 Zie `docs/decisions/2026-12-23-het-klassement-telt-vanaf-je-ja.md`. Het oude besluit was: een beheerder kan het
 daarna apart weer aanzetten met `zet_groepsklassement()`. Onvindbaar
 maken laat het klassement zoals het is. Reden: een groep waar onbekenden bij kunnen komen
