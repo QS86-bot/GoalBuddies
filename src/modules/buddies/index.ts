@@ -152,6 +152,7 @@ export {
   zoekBuddies,
 } from './wachtrij';
 
+export { fetchDezeWeek, type DezeWeekPerLid } from './deze-week';
 export {
   fetchGroepstoestemmingen,
   legStandaardVast,

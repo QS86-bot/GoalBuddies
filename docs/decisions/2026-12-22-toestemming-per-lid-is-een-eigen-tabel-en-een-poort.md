@@ -55,8 +55,8 @@ De tekst zegt ook eerlijk dat anderen na een tijd kunnen vermoeden wie niets dee
 * Een vindbare groep krijgt geen vraag en geeft niets. Het issue noemt alleen team en automatisch; dit is strenger.
 * Eén ja geldt per groep, niet voor al je groepen, en is niet wederkerig: wie nee zegt, ziet wel wie ja zei.
 * Dit ja is **geen** uitdrukkelijke toestemming voor gezondheids- of verslavingsdoelen (open vraag 12).
-* De teksten bij koppelen in een bestaande groep zeggen nog "niet een gemiste week". Dat klopt tot QS8-927/929 de
-  oppervlakken openen; die issues passen ze aan voor wie ja zei.
+* De teksten bij koppelen in een bestaande groep zeiden "niet een gemiste week". QS8-927 (0368) heeft ze aangepast; QS8-929
+  doet dat voor zijn eigen oppervlakken.
 * "Rang" is nog niet gedefinieerd (open vraag 7); de tekst belooft niets concreters.
 
 ## Risico's

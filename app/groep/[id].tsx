@@ -6,6 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { clientEnv } from '@/lib/env';
 import { useProfiel, useSession } from '@/modules/auth';
 import {
+  fetchDezeWeek,
   fetchGroep,
   klassementPlek,
   fetchGroepsoverzicht,
@@ -19,6 +20,7 @@ import {
   isHuddledagVandaag,
   koppelDoelAanGroep,
   ontkoppelDoelVanGroep,
+  type DezeWeekPerLid,
   type Groep,
   type Groepslid,
   type Groepsteller,
@@ -119,6 +121,17 @@ function kopVan(stand: { readonly groep: { readonly name: string } | null } | un
   return stand.groep === null
     ? t('groepdetail.titel_zonder_groep')
     : t('groepdetail.titel_naam', { naam: stand.groep.name });
+}
+
+/**
+ * De hulptekst bij de ledenlijst. De uitleg over "deze week" staat er alleen als er iemand is die het deelt: in een
+ * teamgroep of een groep zonder ja zou ze een regel uitleggen die nergens staat.
+ */
+function ledenHulp(groep: Groep | null, dezeWeek: DezeWeekPerLid | null): string | undefined {
+  // ⚠️ Deze uitleg gaat over wat de groep ziet en blijft dus in beeld (register van QS8-920); de uitleg van het
+  //    bolletje staat sinds QS8-920 achter de i.
+  if (groep === null || dezeWeek === null || dezeWeek.size === 0) return undefined;
+  return t('groepdetail.deze_week_uitleg', { dag: huddledagLabel(groep.huddle_day).toLowerCase() });
 }
 
 export default function GroepDetail() {
@@ -270,7 +283,7 @@ export default function GroepDetail() {
                    niet: MemberRow laat een leeg vak zien in plaats van een grijs
                    kruisje.
               */}
-              <Sectie symbool="leden" kop={t('groepscherm.wie_meedoen')} toelichting={t('groepdetail.bolletje_uitleg')} acties={<Pictogramknop glyph="account-multiple-outline" accessibilityLabel={t('groepdetail.naar_leden')} onPress={() => router.push(`/groep/leden/${id}`)} />} />
+              <Sectie symbool="leden" kop={t('groepscherm.wie_meedoen')} hulp={ledenHulp(s.groep, s.dezeWeek)} toelichting={t('groepdetail.bolletje_uitleg')} acties={<Pictogramknop glyph="account-multiple-outline" accessibilityLabel={t('groepdetail.naar_leden')} onPress={() => router.push(`/groep/leden/${id}`)} />} />
 
               {s.overzicht.rijen.map((lid) => (
                 <MemberRow
@@ -279,8 +292,13 @@ export default function GroepDetail() {
                   streak={lid.current_streak ?? 0}
                   closedThisPeriod={lid.closed_this_period}
                   bestStreak={lid.best_streak}
+                  // ⚠️ `?? null` en nooit een standaard: wie er niet in staat, deelt dit niet of nog niet (QS8-927).
+                  dezeWeek={s.dezeWeek?.get(lid.user_id) ?? null}
                 />
               ))}
+
+              {/* Eén regel over de lijst en niet per lid: bij een storing weten we van niemand iets. */}
+              {s.dezeWeek === null ? <Caption>{t('groepdetail.deze_week_mislukt')}</Caption> : null}
 
               {s.overzicht.meer ? (
                 <Caption>
@@ -1162,6 +1180,8 @@ interface Stand {
   readonly overzicht: Pagina<Groepslid>;
   readonly beheerder: boolean;
   readonly ketting: KettingUitkomst;
+  /** Wie deze groepsweek al iets deed, van wie dat deelt (QS8-927). `null` is een storing. */
+  readonly dezeWeek: DezeWeekPerLid | null;
   readonly teller: TellerUitkomst;
   readonly klassement: KlassementUitkomst;
   readonly helden: HeldenUitkomst;
@@ -1176,6 +1196,7 @@ const GEEN_GROEP: Stand = {
   overzicht: { rijen: [], totaal: 0, meer: false },
   beheerder: false,
   ketting: { staat: 'geen-lid' },
+  dezeWeek: new Map(),
   teller: { staat: 'geen-lid' },
   klassement: { staat: 'ok', pagina: { rijen: [], totaal: 0, meer: false } },
   helden: { staat: 'ok', pagina: { rijen: [], totaal: 0, meer: false } },
@@ -1210,7 +1231,7 @@ async function laadGroep(groupId: string, userId: string): Promise<Stand> {
   //    kaal in deze `Promise.all`, dan zette één hik in `ketting_stand()` het
   //    hele groepsoverzicht in de foutstand — ledenlijst, chat en al. Bevinding
   //    van de security- en de gebruikersreview, allebei.
-  const [overzicht, lidmaatschap, ketting, teller, klassement, helden, dagzetten, uitnodigingWeg] = await Promise.all([
+  const [overzicht, lidmaatschap, ketting, teller, klassement, helden, dagzetten, uitnodigingWeg, dezeWeek] = await Promise.all([
     fetchGroepsoverzicht(groupId, periode),
     fetchMijnLidmaatschap(groupId, userId),
     fetchKettingStand(groupId, periode)
@@ -1239,6 +1260,8 @@ async function laadGroep(groupId: string, userId: string): Promise<Stand> {
     // ⚠️ QS8-784: één opzoeking op de primaire sleutel, voor elk lid; een niet-beheerder heeft er nooit een rij.
     //    Werpt niet: een mislukte lezing is `false`, en dan staat de kaart er (zie `fetchUitnodigingWeg`).
     fetchUitnodigingWeg(groupId, userId),
+    // ⚠️ Dezelfde `periode`: de database accepteert alleen de lopende groepsweek. Werpt niet; `null` is een storing.
+    fetchDezeWeek(groupId, periode),
   ]);
 
   return {
@@ -1246,6 +1269,7 @@ async function laadGroep(groupId: string, userId: string): Promise<Stand> {
     overzicht,
     beheerder: lidmaatschap?.role === 'admin',
     ketting,
+    dezeWeek,
     teller,
     klassement,
     helden,

@@ -5,6 +5,7 @@ import {
   FLOOR_MARK,
   kettingLabel,
   kettingVulling,
+  dezeWeekLabel,
   ledenrijLabel,
   mijlpaalProcent,
   rangeState,
@@ -503,5 +504,34 @@ describe('weekpasAanbod', () => {
   it('geeft niets als precies die week al door een pas gered is, maar wel bij een andere week-start', () => {
     expect(weekpasAanbod(stand({ voorraad: 1, laatstVerbruikt: '2026-11-30' }), venster, 5)).toBeNull();
     expect(weekpasAanbod(stand({ voorraad: 1, laatstVerbruikt: '2026-11-23' }), venster, 5)).toBe(venster);
+  });
+});
+
+describe('de weekregel van een lid — QS8-927', () => {
+  const basis = { name: 'Jamie', streak: 3, closedThisPeriod: false } as const;
+
+  it('zegt niets over een lid dat niet deelt', () => {
+    expect(dezeWeekLabel(null)).toBeNull();
+    expect(dezeWeekLabel(undefined)).toBeNull();
+
+    // De belofte is van het geheel: de rij is gelijk aan die zonder QS8-927.
+    for (const closedThisPeriod of [false, true, null]) {
+      const zonder = ledenrijLabel({ ...basis, closedThisPeriod });
+      expect(ledenrijLabel({ ...basis, closedThisPeriod, dezeWeek: null })).toBe(zonder);
+    }
+  });
+
+  it('noemt beide standen van een lid dat wel deelt, ook voor een schermlezer', () => {
+    for (const stand of ['bezig', 'nog_niet'] as const) {
+      const regel = dezeWeekLabel(stand);
+      expect(regel).not.toBeNull();
+      expect(ledenrijLabel({ ...basis, dezeWeek: stand })).toContain(regel);
+    }
+    expect(dezeWeekLabel('bezig')).not.toBe(dezeWeekLabel('nog_niet'));
+  });
+
+  it('zwijgt over de week tijdens een adempauze', () => {
+    const pauze = ledenrijLabel({ ...basis, onBreather: true });
+    expect(ledenrijLabel({ ...basis, onBreather: true, dezeWeek: 'nog_niet' })).toBe(pauze);
   });
 });
