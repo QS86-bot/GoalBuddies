@@ -155,6 +155,10 @@ Daarbij is gekeken **welke** test rood werd, over `quorumgat.test.ts` en `vastge
 | R8a: de bevroren regels tellen niet mee in de kring | 1: de groep van het spook ontkoppelen |
 | R8b: een groep met een spook komt niet in de drempelgroepen | 2: de groep van het spook ontkoppelen en archiveren |
 | R8c: de stempel schuift ook op een week die hij al dekt | 1: een oude week die terecht vastzit (eerst 0: verouderen maakte B1 een nieuwkomer; de test zet `joined_at` nu mee terug) |
+| R9a: de kring leest alleen de regels van deze indiening | 1: opnieuw indienen na het ontkoppelen |
+| R9b: geen hoogste regel van de week voor een groep zonder regel | 1: idem |
+| R9c: het spook hoeft niet de oorzaak te zijn | 1: een overbodige uitzetting en daarna de groep ontkoppelen (eerst 0: N keurde in een any-groep meteen goed; de test laat N nu vertrekken) |
+| R9d: de spooktak van `beoordelaar_valt_weg()` zonder dekkingstoets | 1: een eigen handeling terwijl een oude week terecht vastzit |
 | K2b: venster één dag te breed | 1: de must-allow "een andere week van hetzelfde doel volgt de groep zoals hij nu is" |
 
 De mutaties op triggerniveau uit de eerste ronde (elke trigger terug naar per doel, en tak 1 weg) gelden onveranderd. Ze
@@ -291,6 +295,19 @@ Ronde 8 vond twee gemeten Middel-bevindingen, en beide zijn gerepareerd in dezel
   ⚠️ Eerst heb ik de voor-en-na-vorm van `beoordelaar_valt_weg()` geprobeerd. Die negeert een nieuwkomer die
   vertrekt (ronde 4), en juist zo'n nieuwkomer kan de uitzetting maskeren: de M1-tests werden daarmee rood. Het besluit
   telt de keten, dus de bewaking moest op de stempel zitten en niet op de handeling.
+
+**De herreview van die reparaties vond er nog drie, alle drie gemeten, en ook die zijn gerepareerd:**
+
+- **M1', opnieuw indienen na het ontkoppelen.** De nieuwe voltooiing kreeg geen regel voor de ontkoppelde groep, dus
+  die viel uit de kring. Nu neemt `kring` de regels van élke indiening in het weekvenster. In de spookmodus geldt voor
+  een groep zonder regel voor deze indiening de hoogste bevroren regel van de week. 📏 Zonder dat laatste gold
+  `vereiste_goedkeuringen()` met alleen wie er over was (1 in plaats van 2), en leek de groep zonder het spook al
+  haalbaar.
+- **R1, een overbodige uitzetting zette een eerlijke eigenaar vast.** Dit was een regressie van de M1-fix. Een groep
+  die alleen via een spook meetelde, kwam met al haar actieve leden terug. Nu moet het spook de oorzaak zijn: met
+  `p_spoken` is de drempel te halen mét de spoken, en met dezelfde groepen zónder de spoken nergens.
+- **M2', hetzelfde verschuivingslek via de eigen triggers van de eigenaar.** De spooktak in `beoordelaar_valt_weg()`
+  slaat nu ook een week over die de stempel al dekt. De dekkingstoets staat op één plek: `stempel_dekt_week()`.
 
 De Laag-bevindingen L1, L2, L3 en L5 staan als rij in de ER, en de bestaande rij over het vertrek uit de organisatie
 (L4) is aangevuld.

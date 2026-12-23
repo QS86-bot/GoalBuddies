@@ -13,6 +13,7 @@
 --   drop trigger if exists groups_uitzetting_in_de_keten on public.groups;
 --   drop function if exists public.noteer_uitzetting_in_de_keten();
 --   drop function if exists public.uitzetting_in_de_keten(uuid, uuid);
+--   drop function if exists public.stempel_dekt_week(uuid);
 --   Signaturen, triggers en grants blijven gelijk. Stempels die deze migratie al zette, blijven staan
 --   (`goals.beoordelaar_weggehaald_op` wordt nooit gewist, zie de Laag-rij van 23-12 in docs/ENGINEER-REVIEW.md).
 --   ⚠️ Dat zet het quorumgat terug: de week keurt na zeven dagen goed met te weinig stemmen, +2, en opnieuw
@@ -198,9 +199,17 @@ as $$
     join goal_group_links l on l.goal_id = w.goal_id
     where p_spoken and c.id = p_completion_id
     union
+    -- ⚠️ De regels van élke indiening in het weekvenster, niet alleen van deze: herreview ronde 8 (M1') mat dat
+    --    opnieuw indienen na het ontkoppelen anders de groep van het spook uit de kring haalde (+2, nul stemmen).
     select r.group_id
-    from completion_approval_rules r
-    where p_spoken and r.completion_id = p_completion_id
+    from completions  c
+    join weekly_goals w  on w.id = c.weekly_goal_id
+    join weekly_goals we on we.goal_id = w.goal_id
+                        and we.cycle_start_date > w.cycle_start_date - 7
+                        and we.cycle_start_date < w.cycle_start_date + 7
+    join completions  e  on e.weekly_goal_id = we.id
+    join completion_approval_rules r on r.completion_id = e.id
+    where p_spoken and c.id = p_completion_id
   ),
   -- ⚠️⚠️ **Besluit Quinten 23-12-2026, "ja, meetellen"** (na security-review ronde 7; vervangt de ronde-6- en
   --    ronde-7-tak). Met `p_spoken` telt ook elk lid dat de eigenaar zelf eruit zette ná de eerste indiening van
@@ -248,25 +257,27 @@ as $$
   --    die zonder hem al niet te halen was niet voorgoed laten hangen. Erna (zonder `p_groep`) telt iedereen die
   --    nu actief is, ook een nieuwkomer: die kán stemmen.
   kandidaten as (
-    select m.group_id, m.user_id
+    select m.group_id, m.user_id, false as spook
     from group_members m
     join groepen g on g.group_id = m.group_id
     where m.status   = 'active'
       and m.user_id <> p_owner
       and (p_groep is null or m.group_id <> p_groep or m.joined_at <= (select op from eerste))
     union
-    select m.group_id, m.user_id
+    select m.group_id, m.user_id, false
     from group_members m
     where p_groep is not null and p_lid is not null and p_lid <> p_owner
       and m.group_id = p_groep
       and m.user_id  = p_lid
       and m.joined_at <= (select op from eerste)
     union
-    select s.group_id, s.user_id from spoken s
+    select s.group_id, s.user_id, true from spoken s
   ),
   -- (a) nog niet gestemd, of (b) om toelichting gevraagd of ingetrokken: kan (na opnieuw indienen) nog stemmen.
   kan_nog as (
-    select k.group_id, count(*)::int as n
+    select k.group_id,
+           count(*)::int                                as n,
+           (count(*) filter (where not k.spook))::int   as n_zonder
     from kandidaten k
     where not exists (
             select 1 from completion_approvals a
@@ -279,39 +290,90 @@ as $$
                    or exists (select 1 from approval_withdrawals x where x.approval_id = a.id))
           )
     group by k.group_id
-  )
-  select exists (
-    select 1
-    from groepen g
-    left join kan_nog k on k.group_id = g.group_id
-    where
-      -- `gedaan` precies zoals bevestigingsstand() (0180).
+  ),
+  per_groep as (
+    select
       (select count(*)::int
          from completion_approvals a
         where a.completion_id = p_completion_id
           and a.group_id      = g.group_id
           and a.status        = 'approved'
-          and not exists (select 1 from approval_withdrawals x where x.approval_id = a.id))
-      + coalesce(k.n, 0)
-      >=
-      -- `nodig` precies zoals bevestigingsstand(): de bevroren drempel.
+          and not exists (select 1 from approval_withdrawals x where x.approval_id = a.id)) as gedaan,
+      coalesce(k.n, 0)        as kan_nog,
+      coalesce(k.n_zonder, 0) as kan_nog_zonder_spoken,
       coalesce(
         (select r.approvals_required
            from completion_approval_rules r
           where r.completion_id = p_completion_id
             and r.group_id      = g.group_id),
+        -- ⚠️ Met `p_spoken`, voor een groep zonder regel voor déze indiening (ontkoppeld vóór het opnieuw indienen):
+        --    de hoogste bevroren regel van de week. 📏 Herreview ronde 8 (M1'): anders gold `vereiste_goedkeuringen()`
+        --    met alleen wie er over is (1 in plaats van 2), leek de groep zonder het spook haalbaar, en was het spook
+        --    geen oorzaak meer.
+        (select max(r.approvals_required)::int
+           from completions  c
+           join weekly_goals w  on w.id = c.weekly_goal_id
+           join weekly_goals we on we.goal_id = w.goal_id
+                               and we.cycle_start_date > w.cycle_start_date - 7
+                               and we.cycle_start_date < w.cycle_start_date + 7
+           join completions  e  on e.weekly_goal_id = we.id
+           join completion_approval_rules r on r.completion_id = e.id
+          where p_spoken
+            and c.id       = p_completion_id
+            and r.group_id = g.group_id),
         vereiste_goedkeuringen(g.group_id, p_owner),
         1
-      )
-  );
+      ) as nodig
+    from groepen g
+    left join kan_nog k on k.group_id = g.group_id
+  )
+  -- ⚠️ Met `p_spoken`: het spook moet de oorzaak zijn. Herreview ronde 8 (R1) mat dat een groep die alleen via een
+  --    spook meetelt, anders met al haar actieve leden terugkwam: een overbodige uitzetting (G bleef haalbaar via B2)
+  --    gevolgd door G ontkoppelen zette een eerlijke eigenaar vast. Dus: te halen mét de spoken, en met dezelfde
+  --    groepen zónder de spoken nergens.
+  select
+    exists (select 1 from per_groep p where p.gedaan + p.kan_nog >= p.nodig)
+    and not (p_spoken and exists (select 1 from per_groep p where p.gedaan + p.kan_nog_zonder_spoken >= p.nodig))
 $$;
 
 comment on function public.drempel_haalbaar(uuid, uuid, uuid, uuid, boolean) is
   'Is de bevroren drempel van deze voltooiing in een gekoppelde actieve groep nog te halen: gedaan plus wie nog '
   'kan stemmen (niet gestemd, of om toelichting gevraagd) tegen approvals_required. Met p_groep/p_lid de toestand '
-  'vóór de handeling; met p_spoken ook wie de eigenaar in deze week zelf eruit zette (0419, QS8-1027).';
+  'vóór de handeling; met p_spoken: alleen te halen dankzij wie de eigenaar in deze week zelf eruit zette (0419, QS8-1027).';
 
 revoke all on function public.drempel_haalbaar(uuid, uuid, uuid, uuid, boolean) from public, anon, authenticated;
+
+-- Dekt de stempel deze open voltooiing al? Dezelfde toets als `beurt_bij_eigenaar` in `vastgelopen_goedkeuringen()`.
+-- Herreview ronde 8 (M2 en M2'): een week die al gedekt is, zit al vast. Een nieuwe stempel voor zo'n week voegt
+-- niets toe en neemt latere weken mee, want de stempel geldt per doel.
+create or replace function public.stempel_dekt_week(p_completion_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path to 'public', 'pg_temp'
+as $$
+  select coalesce((
+    select g.beoordelaar_weggehaald_op > (
+             select min(e.submitted_at)
+             from completions  e
+             join weekly_goals we on we.id = e.weekly_goal_id
+             where we.goal_id = w.goal_id
+               and we.cycle_start_date > w.cycle_start_date - 7
+               and we.cycle_start_date < w.cycle_start_date + 7
+           ) - interval '7 days'
+    from completions  c
+    join weekly_goals w on w.id = c.weekly_goal_id
+    join goals        g on g.id = w.goal_id
+    where c.id = p_completion_id
+  ), false);
+$$;
+
+comment on function public.stempel_dekt_week(uuid) is
+  'Valt de stempel van het doel in het venster van deze voltooiing (de toets van vastgelopen_goedkeuringen())? '
+  '(0419, QS8-1027, herreview ronde 8.)';
+
+revoke all on function public.stempel_dekt_week(uuid) from public, anon, authenticated;
 
 create or replace function public.beoordelaar_valt_weg(
   p_goal_id uuid,
@@ -361,7 +423,7 @@ as $$
         and (
           drempel_haalbaar(c.id, p_owner, p_groep, p_lid)
           -- Besluit "ja, meetellen": met de eerdere eigen uitzettingen (en wie nu wegvalt) was hij te halen.
-          or drempel_haalbaar(c.id, p_owner, p_groep, p_lid, true)
+          or (drempel_haalbaar(c.id, p_owner, p_groep, p_lid, true) and not stempel_dekt_week(c.id))
           or exists (
             select 1
             from weg u
@@ -545,22 +607,11 @@ as $$
     select 1
     from completions  c
     join weekly_goals w on w.id = c.weekly_goal_id
-    join goals        g on g.id = w.goal_id
     where w.goal_id = p_goal_id
       and c.superseded_by is null
       and w.status = 'pending'
       and c.submitted_at is not null
-      and not (
-        g.beoordelaar_weggehaald_op is not null
-        and g.beoordelaar_weggehaald_op > (
-          select min(e.submitted_at)
-          from completions  e
-          join weekly_goals we on we.id = e.weekly_goal_id
-          where we.goal_id = w.goal_id
-            and we.cycle_start_date > w.cycle_start_date - 7
-            and we.cycle_start_date < w.cycle_start_date + 7
-        ) - interval '7 days'
-      )
+      and not stempel_dekt_week(c.id)
       and not drempel_haalbaar(c.id, p_owner, null, null)
       and drempel_haalbaar(c.id, p_owner, null, null, true)
   );
