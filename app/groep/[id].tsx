@@ -913,9 +913,9 @@ function KoppelDoel({
         }}
       >
         {(lijst) => (
-          <Knoppenrij>
-            {lijst.map((doel) => {
-              const knop = (
+          <>
+            <Knoppenrij>
+              {lijst.filter((doel) => doel.id !== gevraagd).map((doel) => (
                 <Button
                   key={doel.id}
                   variant="secundair"
@@ -924,19 +924,22 @@ function KoppelDoel({
                 >
                   {doel.title}
                 </Button>
-              );
-              if (gevraagd !== doel.id) return knop;
-
-              return (
+              ))}
+            </Knoppenrij>
+            {/* De deelvraag van QS8-977 staat onder de rij, in een eigen kaart (de rij van main draagt alleen knoppen). */}
+            {lijst
+              .filter((doel) => doel.id === gevraagd)
+              .map((doel) => (
                 <Card nested key={doel.id}>
                   <Subheading>{doel.title}</Subheading>
                   <DeelStap goalId={doel.id} groep={groep} onKlaar={gedeeld} onVerouderd={onGekoppeld}>
-                    {knop}
+                    <Button variant="secundair" busy={bezig === doel.id} onPress={() => void koppel(doel.id)}>
+                      {doel.title}
+                    </Button>
                   </DeelStap>
                 </Card>
-              );
-            })}
-          </Knoppenrij>
+              ))}
+          </>
         )}
       </AsyncView>
 
