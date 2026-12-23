@@ -1352,8 +1352,8 @@ anders besloten is.
 ## 2.11 De koppelpas op `pg_cron` (QS8-839, migratie 0351) — stappenlijst voor Quinten
 
 Vanaf 0351 roept `pg_cron` ook `koppelen` elk uur aan, op :45, met hetzelfde
-cron-geheim als §2.10. `koppelen.yml` blijft elk uur draaien tot stap 6; daarna
-wordt hij een reservenet dat elke zes uur draait.
+cron-geheim als §2.10. `koppelen.yml` is sinds stap 6 (23-12-2026) een
+reservenet dat elke zes uur draait.
 Het slot van `koppelen` is ook een **minimumpauze van 50 minuten**, bovenop het
 uurvenster van 0349: een tweede start binnen 50 minuten, of in een UTC-uur dat al
 volledig gedraaid heeft, antwoordt `{"ok":true,"overgeslagen":"te_vroeg"}`, ook bij
@@ -1371,7 +1371,7 @@ drie Vault-geheimen en `CRON_SECRET` staan er), en `koppelen` is gedeployd en PR
 | 3 | De pauze meten: `select public.neem_uurjob_slot('koppelen');` twee keer achter elkaar, en daarna `select bezet_tot - now() from public.uurjob_slot where job = 'koppelen';` | `true`, dan `false`, en een termijn van ~50 minuten. Daarna `select venster_lopend, venster_af from public.uurjob_slot where job = 'koppelen';`: het lopende uur, en `venster_af` leeg (er is nog niets gesloten). ⚠️ Daarmee is de pas de komende 50 minuten bezet; doe het niet vlak voor :45, of reken op één `te_vroeg`. |
 | 4 | Na de eerste :45: `select * from public.uurjob_hartslag(1) where job = 'koppelen';` en `select status_code, left(content, 160) from net._http_response order by created desc limit 1;` | `geslaagd = 1`, `herkansingen = 0`, status 200 met `"ok":true`. Het antwoord bevat alleen tellingen. Staat er `"tijd_op":true` en `"volledig":false` in, dan stopte de matcher op zijn budget en telt de hartslag de run als mislukt (QS8-865); één keer is geen bevinding, elke run wel (verhongering achter onvormbare bakken). `select venster_af = venster_lopend from public.uurjob_slot where job = 'koppelen';` geeft `true`: de run sloot zijn uur. |
 | 5 | De volgende run van `uurjobs.yml` | De regel `pg_cron/koppelen`. ⚠️ De frequentiegrens (≥ 20 per 24 u) haalt hij pas 20 uur na stap 2. Tot dan is hij **terecht rood**. |
-| 6 | **Pas als stap 5 groen is**, in een eigen PR: het reservenet op `*/6` zetten. In `.github/workflows/koppelen.yml` wordt de cron `'45 */6 * * *'`, met de tijdelijke kop weg. In `tests/scripts/uurjobs-controle.test.ts` komt hij dan onder `reservejobsUit` (72 u) in plaats van `uurjobsUit`. Zelfde vorm als stap 11 van §2.10. | `uurjobs:controle` groen: `pg_cron/koppelen` ≥ 20 per 24 u, `koppelen.yml` als reservejob. ⚠️ Niet eerder: zonder `pg_cron` zou de wachtrij dan maar vier keer per dag leeglopen. |
+| 6 | ✅ **Gedaan op 23-12-2026.** **Pas als stap 5 groen is**, in een eigen PR: het reservenet op `*/6` zetten. In `.github/workflows/koppelen.yml` wordt de cron `'45 */6 * * *'`, met de tijdelijke kop weg. In `tests/scripts/uurjobs-controle.test.ts` komt hij dan onder `reservejobsUit` (72 u) in plaats van `uurjobsUit`. Zelfde vorm als stap 11 van §2.10. | `uurjobs:controle` groen: `pg_cron/koppelen` ≥ 20 per 24 u, `koppelen.yml` als reservejob. ⚠️ Niet eerder: zonder `pg_cron` zou de wachtrij dan maar vier keer per dag leeglopen. |
 
 **Rollback:** ⚠️ **eerst** de vorige versie van `koppelen` deployen (zonder slot en zonder `CRON_SECRET`), **dan** de `ROLLBACK-PAD`-kop van 0351. Andersom kent het slot `koppelen` niet meer, en de functie van 0351 antwoordt dan elke run `503`, ook aan het reservenet. De SQL: `cron.unschedule('uurjob-koppelen')`,
 en de objecten terug naar hun vorige vorm (`roep_uurjob_aan()` uit 0345, het slot en het venster uit 0349, de hartslag uit 0350). Zet de cron in `koppelen.yml`
