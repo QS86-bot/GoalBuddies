@@ -95,15 +95,12 @@ export function rangeState(input: {
    */
   readonly zonderBeoordelaar?: boolean | undefined;
 }): RangeState {
-  const { status, achieved, hasFloor, viewer, bevestigingen } = input;
-  const zonderBeoordelaar = viewer === 'owner' && input.zonderBeoordelaar === true;
+  const { status, achieved, hasFloor, viewer, bevestigingen, zonderBeoordelaar } = input;
 
   const positive = status === 'approved' || status === 'pending';
 
   // Voor de groep bestaat alleen wat goed gaat. Alles daarbuiten is onzichtbaar.
-  if (viewer === 'group' && !positive) {
-    return { hidden: true, tone: 'neutral', fill: 0, label: '', awaitingApproval: false };
-  }
+  if (viewer === 'group' && !positive) return { hidden: true, tone: 'neutral', fill: 0, label: '', awaitingApproval: false };
 
   if (status === 'excused') {
     return {
@@ -121,7 +118,7 @@ export function rangeState(input: {
       hidden: false,
       tone: status === 'pending' ? 'pending' : 'progress',
       fill: ceiling ? 1 : hasFloor ? FLOOR_MARK : 1,
-      label: labelFor(achieved, hasFloor, status === 'pending', viewer === 'owner' ? bevestigingen : undefined, zonderBeoordelaar),
+      label: labelFor(achieved, hasFloor, status === 'pending', viewer === 'owner' ? bevestigingen : undefined, viewer === 'owner' && zonderBeoordelaar === true),
       awaitingApproval: status === 'pending',
     };
   }
