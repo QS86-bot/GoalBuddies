@@ -148,7 +148,7 @@ function Merk({ plek }: { readonly plek: Plek }) {
 
 const styles = StyleSheet.create({
   ruimte: { alignItems: 'center', marginVertical: space.blokGap - 6 },
-  vlak: { width: '100%', height: '100%', borderWidth: 1, borderRadius: vorm.kaart, overflow: 'hidden' },
+  vlak: { width: '100%', height: '100%', borderWidth: 1, borderRadius: vorm.hoek, overflow: 'hidden' },
   vol: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
   midden: { alignItems: 'center', justifyContent: 'center' },
   beeld: { width: '100%', height: '100%' },

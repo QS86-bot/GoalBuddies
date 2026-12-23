@@ -33,23 +33,25 @@ export function Prikkaart({ userId, bezig, onNieuw, onBestaand, onStop }: Props)
         onChangeText={setTekst}
         autoFocus
         multiline
+        onderschrift={t('lijst.teller', { n: tekens, max: TAAK_MAX })}
+        knoppen={
+          <>
+            <Pictogramknop
+              glyph="plus"
+              accessibilityLabel={t('todofoto.prikken')}
+              laden={bezig}
+              disabled={tekens === 0 || tekens > TAAK_MAX}
+              onPress={() => onNieuw(tekst)}
+            />
+            <Button variant="stil" disabled={bezig} onPress={() => setUitLijst(true)}>
+              {t('todofoto.bestaand_knop')}
+            </Button>
+            <Button symbool="close" variant="stil" disabled={bezig} onPress={onStop}>
+              {t('todofoto.annuleren')}
+            </Button>
+          </>
+        }
       />
-      <Caption>{t('lijst.teller', { n: tekens, max: TAAK_MAX })}</Caption>
-      <View style={styles.knoppen}>
-        <Pictogramknop
-          glyph="plus"
-          accessibilityLabel={t('todofoto.prikken')}
-          laden={bezig}
-          disabled={tekens === 0 || tekens > TAAK_MAX}
-          onPress={() => onNieuw(tekst)}
-        />
-        <Button variant="stil" disabled={bezig} onPress={() => setUitLijst(true)}>
-          {t('todofoto.bestaand_knop')}
-        </Button>
-        <Button symbool="close" variant="stil" disabled={bezig} onPress={onStop}>
-          {t('todofoto.annuleren')}
-        </Button>
-      </View>
     </Card>
   );
 }
@@ -117,6 +119,5 @@ function Taakkeuze({
 }
 
 const styles = StyleSheet.create({
-  knoppen: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.blokGap - 3 },
   keuzes: { gap: space.blokGap - 3 },
 });

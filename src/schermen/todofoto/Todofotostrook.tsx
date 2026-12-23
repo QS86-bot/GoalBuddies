@@ -5,7 +5,7 @@ import { Image, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-
 import { fetchTodofotos, type Todofoto } from '@/modules/todos';
 import { t } from '@/shared/i18n';
 import { space, useTheme, vorm } from '@/shared/theme';
-import { Button, Caption, Pictogramknop, heeftGrofteWijzer, useAsync } from '@/shared/ui';
+import { Button, Caption, knoppenrij, Pictogramknop, heeftGrofteWijzer, useAsync } from '@/shared/ui';
 
 import { useFototoevoegen, type Fotobron } from './useFototoevoegen';
 
@@ -103,7 +103,7 @@ function Miniaturen({ fotos, onOpen }: { readonly fotos: readonly Todofoto[]; re
 const styles = StyleSheet.create({
   blok: { gap: space.blokGap - 3 },
   strook: { gap: space.blokGap - 3 },
-  knoppen: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.blokGap - 3 },
-  miniatuur: { width: MAAT, height: MAAT, borderWidth: 1, borderRadius: vorm.kaart, overflow: 'hidden' },
+  knoppen: knoppenrij,
+  miniatuur: { width: MAAT, height: MAAT, borderWidth: 1, borderRadius: vorm.hoek, overflow: 'hidden' },
   beeld: { width: '100%', height: '100%' },
 });

@@ -2,8 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { SPELDEN_MAX, type Speld } from '@/modules/todos';
 import { t } from '@/shared/i18n';
-import { space } from '@/shared/theme';
-import { Caption, Card, Pictogramknop, Regel, Regellijst, Sectie } from '@/shared/ui';
+import { Caption, Card, knoppenrij, Pictogramknop, Regel, Regellijst, Sectie } from '@/shared/ui';
 
 interface Props {
   readonly spelden: readonly Speld[];
@@ -73,5 +72,5 @@ function Speldregel({
 }
 
 const styles = StyleSheet.create({
-  knoppen: { flexDirection: 'row', flexWrap: 'wrap', gap: space.blokGap - 3 },
+  knoppen: knoppenrij,
 });
