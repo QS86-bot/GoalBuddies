@@ -31,6 +31,7 @@ export {
   dienOpnieuwIn,
   fetchBeoordelingen,
   fetchBevestigingsstanden,
+  fetchIngediendeNiveaus,
   fetchBuddyBijdrage,
   fetchVragen,
   opnieuwMetBewijs,
