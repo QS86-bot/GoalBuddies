@@ -341,7 +341,7 @@ function useAfvinkingen(tijd: Tijd, ronde: number) {
  *    een bijschrift dat terugvalt op "wacht op je buddy", is beter dan een
  *    hoofdscherm dat niet opkomt.
  */
-function useKaartdata(tijd: Tijd, weekdoelen: readonly Weekdoel[], ronde: number) {
+function useKaartdata(tijd: Tijd, weekdoelen: readonly Weekdoel[], ronde: number, userId: string | null) {
   const { cyclus, cyclusStart, vandaagLokaal } = tijd;
 
   /**
@@ -392,7 +392,24 @@ function useKaartdata(tijd: Tijd, weekdoelen: readonly Weekdoel[], ronde: number
     [vandaagLokaal, ronde],
   );
 
-  return { ingeschoven, afvinkingen, weekAfvinkingen, bevestigingsstanden, zelfBevestigd, ingediendeNiveaus, vandaagAf };
+  const zonderBeoordelaar = useZonderBeoordelaar(userId, weekdoelen, ronde);
+
+  return { ingeschoven, afvinkingen, weekAfvinkingen, bevestigingsstanden, zelfBevestigd, ingediendeNiveaus, vandaagAf, zonderBeoordelaar };
+}
+
+/**
+ * Welke ingediende weken van deze week bij een doel horen waar nu niemand kan goedkeuren — QS8-1035.
+ *
+ * ⚠️ Alleen de weken op `pending`: alleen daar zegt de kaart iets over een buddy. Eén verzoek (regel 12). Mislukt het,
+ *    dan blijft het `undefined` en zegt de kaart "wacht op je buddy", de tekst van vóór dit issue.
+ */
+function useZonderBeoordelaar(userId: string | null, weekdoelen: readonly Weekdoel[], ronde: number) {
+  const doelen = weekdoelen.filter((w) => w.status === 'pending').map((w) => w.goal_id);
+  const { data } = useAsync(
+    userId === null || doelen.length === 0 ? null : () => fetchDoelenZonderBeoordelaar(userId, doelen),
+    [userId, weekdoelen, ronde],
+  );
+  return data;
 }
 
 /**
@@ -465,7 +482,7 @@ export function useVandaag() {
     ...useStanden(userId, ronde, week.weekdoelen),
     mijlpaaltips: useTips(userId, ronde, week.weekdoelen),
     ...useLosseBlokken(userId, tijd, ronde),
-    ...useKaartdata(tijd, week.weekdoelen, ronde),
+    ...useKaartdata(tijd, week.weekdoelen, ronde, userId),
     ...usePunten(userId, tijd, ronde),
     wachtend: useWachtend(userId, week, ronde),
   };

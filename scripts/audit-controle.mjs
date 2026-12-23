@@ -91,7 +91,18 @@ const WORTEL = fileURLToPath(new URL('..', import.meta.url));
  *
  * ⚠️ Dit blok zei tot QS8-622 dat `image-size` eruit wás, tien regels boven de
  *    rij die het tegendeel liet zien. De rij werd bijgewerkt en het commentaar
- *    erboven niet.
+ *    erboven niet. *
+ * 📏 **`plist` is eruit op 23-12-2026 (QS8-1051), een dag na het nakijken
+ *    (QS8-943).** De boom is niet veranderd: de lockfile heeft nog steeds
+ *    `plist@3.1.1` onder `xcode@3.0.1 > simple-plist@1.3.1`. De advisory is ook
+ *    niet ingetrokken. GHSA-rwwr-mcmf-whxp is heruitgegeven onder een nieuw
+ *    nummer, **1254588** in plaats van 1253785, met het bereik versmald van
+ *    `<5.0.1` naar `>=5.0.0 <5.0.1`. Het lek zit in de binaire parser van 5.x,
+ *    en 3.x heeft die niet. Gemeten met de bulk-endpoint van npm
+ *    (`/-/npm/v1/security/advisories/bulk` met `plist@3.1.1`, `3.0.5` en `5.0.0`:
+ *    alleen 5.0.0 valt erin). De controle meldde de verdwenen rij terecht rood.
+ *    **Komt terug als:** iets in de boom `plist` 5.0.0 binnenhaalt, of npm het
+ *    bereik weer verruimt. Dan meldt de controle hem als nieuw.
  */
 export const NAGEKEKEN = {
   'image-size': {

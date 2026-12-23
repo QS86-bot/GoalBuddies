@@ -279,6 +279,7 @@ export const en: Record<Sleutel, string> = {
   'weekdoel.vloer_gehaald': 'Floor reached',
   'weekdoel.gehaald': 'Done',
   'weekdoel.wacht_op_buddy': '{wat}: waiting for your buddy',
+  'weekdoel.niemand_kan_goedkeuren': '{wat}: nobody can approve this right now',
   'weekdoel.wacht_op_bevestigingen': '{wat}: {gedaan} of {nodig} confirmed',
 
   'paginakop.voortgang': 'Progress',
