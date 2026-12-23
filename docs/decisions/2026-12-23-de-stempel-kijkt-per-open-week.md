@@ -161,6 +161,10 @@ Daarbij is gekeken **welke** test rood werd, over `quorumgat.test.ts` en `vastge
 | R9b: geen hoogste regel van de week voor een groep zonder regel | 1: idem |
 | R9c: het spook hoeft niet de oorzaak te zijn | 1: een overbodige uitzetting en daarna de groep ontkoppelen (eerst 0: N keurde in een any-groep meteen goed; de test laat N nu vertrekken) |
 | R9d: de spooktak van `beoordelaar_valt_weg()` zonder dekkingstoets | 1: een eigen handeling terwijl een oude week terecht vastzit |
+| R10a: de ondergrens telt een uitzetting van vóór de eerdere indiening | 1: een uitzetting uit een eerdere week |
+| R10b: de ondergrens telt een lid dat er bij geen eerdere indiening was | 1: een nieuwkomer eruit zetten |
+| R10c: `bevries_goedkeuringsdrempel()` stempelt een week die al gedekt is | 1: een vastzittende week opnieuw indienen |
+| KT3/KT4 (nieuwe vorm): het spook hoeft niet ná een indiening eruit gezet te zijn, of er niet bij een indiening te zijn | 4 en 4, waaronder de vreemde tussen twee indieningen |
 | K2b: venster één dag te breed | 1: de must-allow "een andere week van hetzelfde doel volgt de groep zoals hij nu is" |
 
 De mutaties op triggerniveau uit de eerste ronde (elke trigger terug naar per doel, en tak 1 weg) gelden onveranderd. Ze
@@ -310,6 +314,21 @@ Ronde 8 vond twee gemeten Middel-bevindingen, en beide zijn gerepareerd in dezel
   `p_spoken` is de drempel te halen mét de spoken, en met dezelfde groepen zónder de spoken nergens.
 - **M2', hetzelfde verschuivingslek via de eigen triggers van de eigenaar.** De spooktak in `beoordelaar_valt_weg()`
   slaat nu ook een week over die de stempel al dekt. De dekkingstoets staat op één plek: `stempel_dekt_week()`.
+
+**De derde review (op fce9a45c) vond nog drie regressies voor een eerlijke eigenaar, en een omweg.** De regressies
+zijn gerepareerd:
+
+- **M1, een vreemde die tussen twee indieningen kwam en ging.** Die telde als spook, en opnieuw indienen zette de
+  eigenaar voorgoed vast. Nu moet een spook lid geweest zijn bij een indiening in het weekvenster, en ná die indiening
+  eruit gezet zijn (de CTE `venster`). De ondergrens in `bevries_goedkeuringsdrempel()` telt op dezelfde manier.
+- **M3, een uitzetting uit een eerdere week.** Die tilde de ondergrens van een latere week op. Dat is dicht met
+  dezelfde regel.
+- **M2, `bevries_goedkeuringsdrempel()` schoof de stempel op.** Een vastzittende week opnieuw indienen zette de
+  stempel naar nu, en dat nam een latere week mee. Ook die stempeltak vraagt nu `stempel_dekt_week()`.
+
+De omweg (**K1**: ontkoppelen, opnieuw indienen en weer koppelen, en dan 1 van 2 met +2) hoort bij de klasse van
+QS8-1048: een groep die na de indiening gekoppeld wordt, heeft geen bevroren drempel. Die staat als Middel-rij in de
+ER. Quinten besloot op 23-12 over QS8-1048 (besluit A: een quorum is een belofte over de week), en dat dekt K1. Het wordt daar gebouwd en niet hier, zodat er geen twee sessies tegelijk aan de goedkeuringsroute werken.
 
 De Laag-bevindingen L1, L2, L3 en L5 staan als rij in de ER, en de bestaande rij over het vertrek uit de organisatie
 (L4) is aangevuld.

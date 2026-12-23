@@ -227,6 +227,17 @@ async function verouder(w: Week): Promise<void> {
   if (g.error) throw new Error(`verouderen: ${g.error.message}`);
 }
 
+/** Na `verouder()`: de lidmaatschapsdatum mee terug, anders is iedereen een nieuwkomer voor de verouderde week. */
+async function lidmaatschapTerug(groep: Groep): Promise<void> {
+  const leden = await adminDb().from('group_members').select('user_id, joined_at').eq('group_id', groep.id);
+  if (leden.error) throw new Error(`leden: ${leden.error.message}`);
+  for (const l of leden.data) {
+    const terug = new Date(new Date(l.joined_at).getTime() - 30 * 86_400_000).toISOString();
+    const u = await adminDb().from('group_members').update({ joined_at: terug }).eq('group_id', groep.id).eq('user_id', l.user_id);
+    if (u.error) throw new Error(`terugzetten: ${u.error.message}`);
+  }
+}
+
 async function draaiTermijn(): Promise<void> {
   const { error } = await adminDb().rpc('keur_vastgelopen_goedkeuringen_goed', {
     p_termijn_dagen: 7,
@@ -1218,6 +1229,81 @@ describe.skipIf(!rlsTestsConfigured)('de eigenaar haalt de stem weg die nog kon 
         expect(await stempel(w.goalId), 'het laatste vertrek van B1 was vrijwillig').toBeNull();
         await keurGoed(b2, w, g);
         await termijnKeurtGoed(w);
+      },
+      SETUP_TIMEOUT,
+    );
+    it(
+      'must-allow: een vreemde die tussen twee indieningen kwam en eruit ging, zit niet in de keten (herreview ronde 9, M1)',
+      async () => {
+        const o = await createTestUser('kt-tussen-o');
+        const [b1, b2] = await Promise.all([createTestUser('kt-tussen-b1'), createTestUser('kt-tussen-b2')]);
+        const g = await maakGroep(o, 'Quorum-kt-tussen');
+        await wordLid(b1, g);
+        await wordLid(b2, g);
+        await zetRegel(o, g, 'quorum', 2);
+        const w = await dienWeekIn(o, [g]);
+        const n = await createTestUser('kt-tussen-n');
+        await wordLid(n, g);
+        await zetEruit(o, g, n);
+        await vraagToelichting(b1, w, g);
+        const w2 = await dienOpnieuwIn(w);
+        await vertrek(b2, g);
+        expect(await stempel(w.goalId), 'N was bij geen enkele indiening lid').toBeNull();
+        await keurGoed(b1, w2, g);
+        await termijnKeurtGoed(w2);
+      },
+      SETUP_TIMEOUT,
+    );
+
+    it(
+      'must-allow: een uitzetting uit een eerdere week tilt de ondergrens van een latere week niet op (herreview ronde 9, M3)',
+      async () => {
+        const { o, b1, b2, b3, g } = await drieBuddies('kt-vorige');
+        const w1 = await dienWeekIn(o, [g]);
+        await zetEruit(o, g, b1);
+        await keurGoed(b2, w1, g);
+        await keurGoed(b3, w1, g);
+        expect(await weekstatus(w1), 'week 1 is gewoon goedgekeurd').toBe('approved');
+
+        const w2 = await dienKopieIn(w1, -7);
+        await vertrek(b3, g);
+        await vraagToelichting(b2, w2, g);
+        const w2b = await dienOpnieuwIn(w2);
+        expect(await stempel(w1.goalId), 'B1 ging eruit vóór deze week').toBeNull();
+        await keurGoed(b2, w2b, g);
+        if ((await weekstatus(w2b)) === 'pending') {
+          await verouder(w2b);
+          await draaiTermijn();
+        }
+        expect(await weekstatus(w2b)).toBe('approved');
+      },
+      SETUP_TIMEOUT,
+    );
+
+    it(
+      'must-allow: een vastzittende week opnieuw indienen laat een latere week niet vastlopen (herreview ronde 9, M2)',
+      async () => {
+        const { o, b1, b2, b3, g } = await drieBuddies('kt-herin');
+        const w1 = await dienWeekIn(o, [g]);
+        await zetEruit(o, g, b1);
+        await vertrek(b3, g);
+        expect(await stempel(w1.goalId), 'week 1 zit terecht vast').not.toBeNull();
+        await verouder(w1);
+        await lidmaatschapTerug(g);
+        const oud = await stempel(w1.goalId);
+
+        const n = await createTestUser('kt-herin-n');
+        await wordLid(n, g);
+        await lidmaatschapTerug(g);
+        const w2 = await dienKopieIn(w1, -7);
+        await keurGoed(b2, w2, g);
+        await vertrek(n, g);
+        await dienOpnieuwIn(w1);
+        expect(await stempel(w1.goalId), 'week 1 opnieuw indienen voegt niets toe aan een stempel die hem al dekt').toBe(oud);
+
+        await verouder(w2);
+        await draaiTermijn();
+        expect(await weekstatus(w2), 'in week 2 zette de eigenaar niemand eruit: pad 3').toBe('approved');
       },
       SETUP_TIMEOUT,
     );
