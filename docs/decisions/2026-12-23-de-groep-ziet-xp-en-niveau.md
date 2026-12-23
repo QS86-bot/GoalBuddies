@@ -18,6 +18,7 @@ Op 23-12-2026, met afdrukken:
 * **V6.** Het Prestatiescherm zegt niet meer dat alleen jij je niveau en je XP ziet.
 * **V7.** De uitleg bij het koppelen noemt niveau en XP.
 * **V8.** XP uit teamdoelen van het werk telt niet mee in wat de groep ziet.
+* **V9.** De toestemmingstekst zegt dat erbij: "Teamdoelen van je werk tellen daar niet mee."
 
 ## Wat er gebouwd is
 

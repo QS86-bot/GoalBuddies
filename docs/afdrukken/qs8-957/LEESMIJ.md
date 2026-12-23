@@ -2,7 +2,7 @@
 
 Gemaakt op 23-12-2026. Breedte 390, schaal 2, Chromium; uiterlijk B en C-baai, donker en licht.
 
-**Definitief**, na de keuzes V1 t/m V8 van Quinten (overal optie a):
+**Definitief**, na de keuzes V1 t/m V9 van Quinten (overal optie a):
 
 - `definitief-groep-…`: het groepsscherm. Niveau en XP in "Wie er meedoen"; de nieuwe zin in "Je doel delen met deze groep".
 - `definitief-vraag-…`: hetzelfde scherm voor iemand die nog niet geantwoord heeft, met de toestemmingsvraag (derde punt).

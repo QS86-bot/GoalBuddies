@@ -4248,7 +4248,7 @@ export const nl = {
   'toestemming.lijst_inleiding': 'Je groepsgenoten gaan dit zien. Het komt stap voor stap in de app:',
   'toestemming.punt_week': 'Vanaf nu ziet je groep of je deze week al iets hebt afgevinkt of ingediend, of nog niet. Wat je eerder deze week deed, telt hier niet mee.',
   'toestemming.punt_pauze': 'of je een adempauze hebt, en of er een weekpas is ingezet. Aan een weekpas ziet je groep dat je een week gemist hebt',
-  'toestemming.punt_reeks': 'je reeks, ook als die terugvalt, en je niveau en je XP. Die tellen al je doelen mee, ook doelen die deze groep niet ziet',
+  'toestemming.punt_reeks': 'je reeks, ook als die terugvalt, en je niveau en je XP. Die tellen al je doelen mee, ook doelen die deze groep niet ziet. Teamdoelen van je werk tellen daar niet mee',
   'toestemming.punt_doel': 'titel, vloer en plafond van de doelen die je aan deze groep koppelt',
   'toestemming.punt_dagzet': 'een nieuwe Dagzet van jou',
   'toestemming.punt_klassement': 'je punten in het klassement, als de groep dat heeft',

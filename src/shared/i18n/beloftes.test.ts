@@ -469,6 +469,12 @@ describe('een gemiste week in een beschermde groep: de week niet, de reeks wel (
     expect(en['toestemming.standaard_missen_ruim']).not.toMatch(/does not see|nobody|no one/i);
   });
 
+  it('zegt in de toestemmingsvraag welke XP niet meetelt (QS8-957, V9)', () => {
+    // `groep_xp()` laat XP uit teamdoelen weg (0370); zonder deze zin is "al je doelen" onwaar.
+    expect(nl['toestemming.punt_reeks']).toMatch(/al je doelen mee.*Teamdoelen van je werk tellen daar niet mee/);
+    expect(en['toestemming.punt_reeks']).toMatch(/all your goals.*Team goals from your work do not count there/);
+  });
+
   it('belooft nergens dat niemand een gemiste week opmerkt', () => {
     for (const [sleutel, zin] of NL) expect(zin, `nl:${sleutel}`).not.toMatch(/niemand/i);
     for (const [sleutel, zin] of EN) expect(zin, `en:${sleutel}`).not.toMatch(/nobody|no one/i);

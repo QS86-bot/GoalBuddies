@@ -3612,7 +3612,7 @@ export const en: Record<Sleutel, string> = {
   'toestemming.lijst_inleiding': 'The others in your group will see this. It arrives in the app step by step:',
   'toestemming.punt_week': 'From now on your group sees whether you have ticked off or submitted something this week, or not yet. What you did earlier this week does not count here.',
   'toestemming.punt_pauze': 'whether you have a breather, and whether a week pass was used. A week pass shows your group that you missed a week',
-  'toestemming.punt_reeks': 'your streak, also when it drops, and your level and XP. Those count all your goals, including goals this group cannot see',
+  'toestemming.punt_reeks': 'your streak, also when it drops, and your level and XP. Those count all your goals, including goals this group cannot see. Team goals from your work do not count there',
   'toestemming.punt_doel': 'the title, floor and ceiling of the goals you link to this group',
   'toestemming.punt_dagzet': 'a new daily move of yours',
   'toestemming.punt_klassement': 'your points on the leaderboard, if the group has one',
