@@ -25,8 +25,8 @@ export const ZONDER_TOESTEMMING =
  * ⚠️ **Eén vlag voor twee kanten.** Vandaag vraagt hem niet aan (`src/schermen/vandaag/tips.ts`), en `doelcoach` weigert de job:
  *    een oud tabblad of een eigen aanroep van `vraag_ai_job()` komt langs de app-kant.
  *
- * ⚠️ **De wekker is QS8-955** (`doel_gevoeligheid`). Aanzetten mag pas als allebei de kanten het bewaarde antwoord lezen, en
- *    alleen bij "nee" én een AI-toestemming. `tests/beloftes/tip-staat-uit-tot-qs8-955.test.ts` gaat af zodra die tabel er is.
+ * ⚠️ **Aanzetten mag alleen bij het antwoord "nee" (`doel_gevoeligheid`) én een AI-toestemming**, en die laatste wordt nergens
+ *    bewaard. "Zeg ik liever niet" is hier geen tip. `tests/beloftes/tip-staat-uit-tot-qs8-955.test.ts` wordt rood bij omzetten.
  */
 export const TIP_ZONDER_TIK: boolean = false;
 

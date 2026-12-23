@@ -17,6 +17,7 @@ import {
 } from '../../shared/time';
 import { invoerfout, type Pagina, type Resultaat, type RpcRij } from '../../shared/api';
 
+import { weigeringstekst } from './deelbevestiging';
 import type { DoelGroep } from './deling';
 import { huidigeGroepsperiode } from './periods';
 import {
@@ -1067,7 +1068,7 @@ export interface Uitnodiging {
   /** Migratie 0369: legt de app bij aansluiten via de knop onder de uitleg een ja vast? `false` bij twijfel. */
   readonly ruim_standaard: boolean;
   readonly member_count: number;
-  /** Ziet deze bezoeker het volledige beeld? Alleen waar als hij ingelogd is. */
+  /** Krijgt deze bezoeker volledige namen? Een doeltitel krijgt alleen een lid (0368), zie `toontDoelen()`. */
   readonly detailed: boolean;
   readonly members: readonly UitnodigingLid[];
 }
@@ -1077,8 +1078,8 @@ export interface Uitnodiging {
  *
  * ⚠️ Dit is het enige eindpunt van de app dat zonder in te loggen bereikbaar is.
  *    Wie niet ingelogd is, krijgt sinds migratie 0019 minder te zien: de naam van
- *    de groep, het aantal leden, de huddledag en voornamen. Volledige namen,
- *    avatars en doeltitels zijn voor wie een account heeft.
+ *    de groep, het aantal leden, de huddledag en voornamen. Volledige namen zijn
+ *    voor wie een account heeft, doeltitels alleen voor een lid van de groep (0368).
  *
  *    De reden: koppelen is toestemming voor de gróép, niet voor iedereen aan wie
  *    de link ooit wordt doorgestuurd — en een link is nu juist bedoeld om door te
@@ -1152,6 +1153,9 @@ export async function fetchUitnodiging(code: string): Promise<Uitnodiging | null
 // Doelen koppelen (QS8-54)
 // ---------------------------------------------------------------------------
 
+/** `vraagtBevestiging`: de database weigert om de gevoeligheidsvraag (0368), en het scherm stelt haar dan. */
+export type Koppeluitkomst = Resultaat<true> & { readonly vraagtBevestiging?: true };
+
 /**
  * Koppelt een eigen doel aan een groep — QS8-54.
  *
@@ -1177,7 +1181,7 @@ export async function fetchUitnodiging(code: string): Promise<Uitnodiging | null
 export async function koppelDoelAanGroep(
   goalId: string,
   groupId: string,
-): Promise<Resultaat<true>> {
+): Promise<Koppeluitkomst> {
   const { error } = await supabase()
     .from('goal_group_links')
     .upsert(
@@ -1186,6 +1190,9 @@ export async function koppelDoelAanGroep(
     );
 
   if (error) {
+    const weigering = weigeringstekst(error.details);
+    if (weigering !== null) return { ok: false, melding: weigering, vraagtBevestiging: true };
+
     reportError(error, 'groups.link', { group_id: groupId, goal_id: goalId });
     return { ok: false, melding: t('groep.koppelen_mislukt') };
   }

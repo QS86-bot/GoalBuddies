@@ -1,6 +1,6 @@
 -- 0370_titel_vloer_en_plafond_van_de_lopende_week_op_het_profiel.sql — QS8-960: een groepsgenoot ziet op het profiel waar je deze week voor gaat, als je ja zei.
 --
--- ⚠️ Stapelt op 0369 (QS8-925). Voorlopig nummer: wie als tweede merget, hernummert.
+-- ⚠️ Stapelt op 0369 (QS8-925) en op 0367 en 0368 (QS8-955 en QS8-977). Voorlopig nummer: wie als tweede merget, hernummert.
 --
 -- ROLLBACK-PAD (geen gegevens; eerst de webclient terug, want die roept de functie aan):
 --   drop function if exists public.profiel_weekdoelen_van_lid(uuid);
@@ -24,6 +24,10 @@
 --    en is hier niet op te lossen (`docs/ENGINEER-REVIEW.md`).
 --
 -- ⚠️ **Het ja en de koppeling gelden voor dezelfde groep.** Een ja in groep A opent niets via groep B.
+--
+-- ⚠️⚠️ **Een gezondheids- of verslavingsdoel vraagt meer dan het ja** (besluit V1, 23-12-2026): alleen in een groep waarvoor de
+--    eigenaar het delen bevestigde. Bevestigd bij "beschermd" telt niet meer zodra de groep open is, dezelfde regel als
+--    `koppelvraag()` (QS8-977). Een doel zonder antwoord op de vraag telt als nog niet bekend en staat er dus ook niet.
 --
 -- ⚠️ `lid_deelt_met_groep()` toetst lidmaatschap van beiden, archief, organisatie, automatisch, ooit vindbaar en blokkades.
 --    Voor jezelf geldt dezelfde toets: je eigen profiel toont wat je groep ziet.
@@ -51,7 +55,9 @@ set search_path = public, pg_temp
 as $$
   -- De poort één keer per groep en niet per koppeling: met veel doelen in veel groepen scheelt dat een factor honderd.
   with groepen as materialized (
-    select m.group_id from group_members m
+    select m.group_id, gr.zichtbaarheid
+    from group_members m
+    join groups gr on gr.id = m.group_id
     where m.user_id = p_user
       and public.lid_deelt_met_groep(m.group_id, p_user)
   ),
@@ -61,9 +67,19 @@ as $$
     where g.owner_id = p_user
       and g.status = 'active'
       and exists (
-        select 1 from goal_group_links l
+        select 1
+        from goal_group_links l
+        join groepen k on k.group_id = l.group_id
+        join doel_gevoeligheid a on a.goal_id = l.goal_id
         where l.goal_id = g.id
-          and l.group_id in (select k.group_id from groepen k)
+          and (
+            not a.gevoelig
+            or exists (
+              select 1 from doel_deelbevestiging b
+              where b.goal_id = l.goal_id and b.group_id = l.group_id
+                and (b.zichtbaarheid = 'open' or k.zichtbaarheid = 'beschermd')
+            )
+          )
       )
       -- Dubbel slot: een aandeel hangt aan zijn teamgroep, en die komt nooit door de poort hierboven.
       and not exists (select 1 from team_goal_shares s where s.goal_id = g.id)

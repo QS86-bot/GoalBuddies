@@ -125,6 +125,12 @@ export const GEEN_AANROEPER_STUURT_NULL = {
       'Alle groepen is het weglaten van de sleutel en geen `null`: ' +
       '`...(groupId === undefined ? {} : { p_group_id: groupId })` (QS8-925).',
   },
+  'neem_aandeel.p_antwoord': {
+    bestand: 'src/modules/organisaties/teamdoelen.ts',
+    reden:
+      'QS8-977 (0368). `neemAandeel()` eist een antwoord van het type `GevoeligAntwoord` en stuurt het altijd mee; ' +
+      'zonder antwoord weigert de functie met `niet_beantwoord`.',
+  },
   'beslis_deadline_verzoek.p_note': {
     bestand: 'src/modules/goals/deadline.ts',
     reden:

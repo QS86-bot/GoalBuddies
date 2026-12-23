@@ -776,7 +776,10 @@ export const GEDEELDE_WAARDEN = {
   mindfulness: ['goals', 'groups', 'profiles'],
   nl: ['groups', 'milestone_tips', 'profiles'],
   nutrition: ['goals', 'groups', 'profiles'],
-  open: ['deadline_requests', 'groups', 'reports'],
+  // QS8-977 (0368): `bevestig_delen()` schrijft beide waarden in `doel_deelbevestiging`: de stand waarbij de eigenaar
+  // bevestigde, letterlijk overgenomen uit `groups.zichtbaarheid`.
+  beschermd: ['doel_deelbevestiging', 'groups'],
+  open: ['deadline_requests', 'doel_deelbevestiging', 'groups', 'reports'],
   other: ['goals', 'groups', 'profiles', 'reports'],
   pending: ['group_join_requests', 'weekly_goals'],
   // ⚠️ In beide tabellen de standaard: `daily_moves` via de kolomgrant,

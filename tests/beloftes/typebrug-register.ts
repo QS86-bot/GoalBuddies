@@ -64,9 +64,30 @@ export interface Vondst {
   readonly tekst: string;
 }
 
-// Leeg sinds 22-12-2026 (QS8-853): prompt E rolde 0357–0366 uit en `npm run types:db` kent
-// alle zeven sleutels nu zelf, dus de vier bruggen zijn weg.
-export const BRUGGEN: readonly Brug[] = [];
+// Op 22-12-2026 geleegd (QS8-853): prompt E rolde 0357–0366 uit. Sindsdien alleen de brug van QS8-955.
+export const BRUGGEN: readonly Brug[] = [
+  {
+    pad: 'src/modules/goals/gevoeligheid.tijdelijk.ts',
+    sleutel: 'doel_gevoeligheid',
+    reden: 'migratie 0367 (QS8-955) staat nog niet op productie; het antwoord op de gevoeligheidsvraag',
+  },
+  {
+    pad: 'src/modules/buddies/deelbevestiging.tijdelijk.ts',
+    sleutel: 'doel_deelbevestiging',
+    reden: 'migratie 0368 (QS8-977) staat nog niet op productie; de bevestiging per groep',
+  },
+  {
+    pad: 'src/modules/organisaties/teamdoelen.ts',
+    // Niet `p_antwoord`: die naam komt al met `zet_gevoeligheid()` (0367) in de typen.
+    sleutel: 'bevestig_delen',
+    reden: 'migratie 0368 (QS8-977) staat nog niet op productie; `p_antwoord` van neem_aandeel gaat als `never` mee',
+  },
+  {
+    pad: 'tests/rls/harness.ts',
+    sleutel: 'doel_gevoeligheid',
+    reden: 'migratie 0367 (QS8-955) staat nog niet op productie; `beantwoordMetNee()` schrijft met `as never`',
+  },
+];
 
 const BEWERINGEN = [
   /\bNogNietInTypes\b/,

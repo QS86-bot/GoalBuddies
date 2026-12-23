@@ -2068,17 +2068,19 @@ describe.skipIf(!rlsTestsConfigured)('RLS-policies met echte JWTs', () => {
         TEST_TIMEOUT,
       );
 
-      // De toelating die daarbij hoort: wie ingelogd is, ziet wél het volledige
-      // beeld. Zonder deze test zou het dichtzetten van de anonieme kant
+      // De toelating die daarbij hoort: een lid ziet de doeltitels wel. Zonder deze test zou het dichtzetten van de anonieme kant
       // ongemerkt ook de feature zelf kunnen slopen.
       it(
-        'toont een ingelogde bezoeker wél de doeltitels',
+        'toont een lid de doeltitels, en een ingelogde bezoeker niet (QS8-977, V8)',
         async () => {
           const { data } = await g.buitenstaander.db.rpc('invite_preview', { code: g.code });
           const preview = data as unknown as Preview;
 
           expect(preview.detailed).toBe(true);
-          expect(preview.members.map((m) => m.goal_title)).toContain('Gekoppeld doel');
+          expect(preview.members.map((m) => m.goal_title)).toEqual([null, null]);
+
+          const { data: alsLid } = await g.eigenaar.db.rpc('invite_preview', { code: g.code });
+          expect((alsLid as unknown as Preview).members.map((m) => m.goal_title)).toContain('Gekoppeld doel');
         },
         TEST_TIMEOUT,
       );

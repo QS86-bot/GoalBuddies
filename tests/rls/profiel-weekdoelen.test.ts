@@ -189,6 +189,41 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'profiel
       psql(`delete from goals where id = '${d}'`);
     }, TEST_TIMEOUT);
 
+    it('een gezondheidsdoel staat er pas na bevestiging voor díe groep, en een onbeantwoord doel niet', async () => {
+      const d = await doel('Gevoelig', [G, H]);
+      week(d, 'gevoelig');
+      const zet = (sql: string) => psql(`set session_replication_role = replica; ${sql}`);
+      const zietHet = async () => (await titels(bram, anna)).includes('gevoelig');
+      const bevestig = async (groepId: string, zichtbaarheid: string) => {
+        const { data } = await db(anna).rpc('bevestig_delen', {
+          p_goal_id: d, p_group_id: groepId, p_zichtbaarheid: zichtbaarheid, p_bevestigd: true,
+        });
+        expect(data).toEqual({ ok: true });
+      };
+      expect(await zietHet(), 'antwoord nee').toBe(true);
+
+      zet(`delete from doel_gevoeligheid where goal_id = '${d}'`);
+      expect(await zietHet(), 'nog geen antwoord').toBe(false);
+
+      zet(`insert into doel_gevoeligheid (goal_id, user_id, antwoord) values ('${d}', '${anna.id}', 'ja')`);
+      expect(await zietHet(), 'ja, niet bevestigd').toBe(false);
+      expect(await titels(anna, anna)).not.toContain('gevoelig');
+
+      await bevestig(H, 'open');
+      expect(await zietHet(), 'alleen bevestigd voor een groep zonder ja').toBe(false);
+
+      await bevestig(G, 'beschermd');
+      expect(await zietHet(), 'bevestigd').toBe(true);
+
+      zet(`update groups set zichtbaarheid = 'open' where id = '${G}'`);
+      expect(await zietHet(), 'groep ging daarna open').toBe(false);
+      await bevestig(G, 'open');
+      expect(await zietHet(), 'opnieuw bevestigd').toBe(true);
+      zet(`update groups set zichtbaarheid = 'beschermd' where id = '${G}'`);
+      expect(await zietHet(), 'bevestigd bij open, nu beschermd').toBe(true);
+      psql(`delete from goals where id = '${d}'`);
+    }, TEST_TIMEOUT);
+
     it('een aandeel in een teamdoel blijft weg, ook als het aan een gewone groep zou hangen', async () => {
       const aandeel = await doel('Aandeel', [G]);
       week(aandeel, 'aandeel');

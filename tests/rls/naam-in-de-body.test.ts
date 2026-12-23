@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { psql, stackBeschikbaarOfFaal } from './psql-stack';
+import { koppelAlsSysteem, psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
  * Een systeembericht bakt geen weergavenaam in — QS8-372, migratie 0213.
@@ -202,7 +202,7 @@ describe.skipIf(!beschikbaar)('de naam van een vertrokken lid staat niet in de b
         insert into goals (owner_id, title, target_date)
           select alice, 'Doel van Alice', current_date + 90 from r;
         update r set goal = (select id from goals where owner_id = (select alice from r) limit 1);
-        insert into goal_group_links (goal_id, group_id) select goal, gid from r;
+        ${koppelAlsSysteem('insert into goal_group_links (goal_id, group_id) select goal, gid from r;')}
 
         insert into weekly_goals (goal_id, title, cycle_start_date)
           select goal, 'Week', date_trunc('week', current_date)::date from r;
@@ -319,7 +319,7 @@ describe.skipIf(!beschikbaar)('de naam van een vertrokken lid staat niet in de b
         insert into goals (owner_id, title, target_date)
           select alice, 'Doel van ${NAAM}', current_date + 90 from r;
         update r set goal = (select id from goals where owner_id = (select alice from r) limit 1);
-        insert into goal_group_links (goal_id, group_id) select goal, gid from r;
+        ${koppelAlsSysteem('insert into goal_group_links (goal_id, group_id) select goal, gid from r;')}
 
         -- 1. commitment_unlocked — naar de doelgroepen.
         insert into commitments (goal_id, type, body, status, confirmed_at, tz)
@@ -425,7 +425,7 @@ describe.skipIf(!beschikbaar)('een ingetrokken bevestiging neemt haar bericht me
       -- Zonder deze koppeling telt bevestigingsstand() geen enkele groep mee en
       -- plaatst meld_goedkeuring() niets. Dan zou deze test groen zijn op een
       -- opstelling zonder berichten.
-      insert into goal_group_links (goal_id, group_id) select goal, gid from r;
+      ${koppelAlsSysteem('insert into goal_group_links (goal_id, group_id) select goal, gid from r;')}
 
       insert into weekly_goals (goal_id, title, cycle_start_date)
         select goal, 'W1', date_trunc('week', current_date)::date from r;
@@ -538,7 +538,7 @@ describe.skipIf(!beschikbaar)('een intrekking raakt alleen het eigen bericht', (
           select gid, alice, 'member', 'active' from r;
         insert into group_members (group_id, user_id, role, status)
           select gid, carol, 'member', 'active' from r;
-        insert into goal_group_links (goal_id, group_id) select goal, gid from r;
+        ${koppelAlsSysteem('insert into goal_group_links (goal_id, group_id) select goal, gid from r;')}
 
         insert into weekly_goals (goal_id, title, cycle_start_date)
           select goal, 'Week', date_trunc('week', current_date)::date from r;

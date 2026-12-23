@@ -26,8 +26,11 @@ import { psql } from './psql-stack';
  *    `docs/decisions/002-domeinregel7-oppervlakken.md`: een lege `members` bij `member_count` > 0. Door Quinten
  *    geaccepteerd (23-11-2026).
  *
- * ⚠️ **Een gewone groep verandert niet**, en ook dat is hier een toets: een ingelogde buitenstaander leest bij een
- *    gewone groep nog steeds namen en doelen, en anon voornamen.
+ * ⚠️ **Bij een gewone groep leest een ingelogde buitenstaander nog steeds namen**, en anon voornamen.
+ *
+ * ⚠️⚠️ **Sinds 0368 (QS8-977, V8) leest alleen een lid van de gróép doeltitels**, dus ook de organisatiebeheerder
+ *    buiten de groep niet meer. De metingen in de ijking hieronder zijn van daarvóór: G3c is nu niet meer te breken,
+ *    want een niet-lid komt niet bij de subquery.
  *
  * Alle rollen via de echte RPC's en met echte JWT's (PostgREST), geen handgezette lidmaatschappen.
  *
@@ -168,6 +171,7 @@ describe.skipIf(!rlsTestsConfigured)('een teamcode toont buitenstaanders geen na
     });
     const aandeel = await rpc(teamlid, 'neem_aandeel', {
       p_team_goal_id: td?.team_goal_id,
+      p_antwoord: 'nee',
     });
     expect(aandeel?.ok, JSON.stringify(aandeel)).toBe(true);
     const aandeelId = aandeel?.goal_id as string;
@@ -289,7 +293,7 @@ describe.skipIf(!rlsTestsConfigured)('een teamcode toont buitenstaanders geen na
     };
   }
 
-  /** Een actief organisatielid: namen en gewone gedeelde doelen, nooit andermans aandeel (optie A). */
+  /** Een actief lid van de teamgroep: namen en gewone gedeelde doelen, nooit andermans aandeel (optie A). */
   const VOL = {
     sleutels: SLEUTELS,
     detailed: true,
@@ -301,6 +305,8 @@ describe.skipIf(!rlsTestsConfigured)('een teamcode toont buitenstaanders geen na
     aandeel_zichtbaar: false,
     gewoon_doel_zichtbaar: true,
   };
+  /** Binnen de organisatie maar buiten de groep: wel namen, geen enkele doeltitel (0368, V8). */
+  const VOL_ZONDER_DOELEN = { ...VOL, gewoon_doel_zichtbaar: false };
   /** De eigenaar van het aandeel ziet zijn eigen aandeel wél. */
   const VOL_EIGEN_AANDEEL = { ...VOL, aandeel_zichtbaar: true };
   const KAAL = {
@@ -316,12 +322,12 @@ describe.skipIf(!rlsTestsConfigured)('een teamcode toont buitenstaanders geen na
   };
 
   it(
-    'teamcode: alleen een actief organisatielid ziet namen en doelen, nooit andermans aandeel; anon, een buitenstaander en een uitgezet lid krijgen de kale kaart of niets',
+    'teamcode: alleen een actief organisatielid ziet namen en alleen een groepslid doelen, nooit andermans aandeel; anon, een buitenstaander en een uitgezet lid krijgen de kale kaart of niets',
     async () => {
       const rollen = [
         [teamlid, 'actief teamlid, eigenaar van het aandeel', VOL_EIGEN_AANDEEL],
         [medelid, 'actief medelid van de teamgroep', VOL],
-        [beheerder, 'organisatiebeheerder, niet in de groep', VOL],
+        [beheerder, 'organisatiebeheerder, niet in de groep', VOL_ZONDER_DOELEN],
         [null, 'anon', KAAL],
         [buitenstaander, 'ingelogde buitenstaander', KAAL],
         // 📏 Gemeten: uitzetten zet ook het groepslidmaatschap op `inactive`, en dan geeft de wachttak van 0277
@@ -361,7 +367,7 @@ describe.skipIf(!rlsTestsConfigured)('een teamcode toont buitenstaanders geen na
   );
 
   it(
-    'een gewone groep verandert niet: een buitenstaander ziet naam en doel, anon alleen de voornaam',
+    'een gewone groep: een buitenstaander ziet de naam en geen doel, anon alleen de voornaam, een lid het doel',
     async () => {
       const ingelogd = (await kaart(buitenstaander, gewoneCode)) ?? {};
       const anon = (await kaart(null, gewoneCode)) ?? {};
@@ -384,7 +390,7 @@ describe.skipIf(!rlsTestsConfigured)('een teamcode toont buitenstaanders geen na
           sleutels: SLEUTELS,
           detailed: true,
           naam: true,
-          doel: true,
+          doel: false,
         },
         anon: {
           sleutels: SLEUTELS,
@@ -393,6 +399,8 @@ describe.skipIf(!rlsTestsConfigured)('een teamcode toont buitenstaanders geen na
           doel: false,
         },
       });
+      // De tegenproef: het doel staat er echt, een lid leest het.
+      expect(JSON.stringify(await kaart(gewoneEigenaar, gewoneCode))).toContain(GEWOONTITEL);
     },
     TEST_TIMEOUT,
   );

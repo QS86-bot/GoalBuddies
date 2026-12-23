@@ -197,6 +197,16 @@ export const CENSUS = {
     groepszichtbaar: true,
     kolommen: 'id, completion_id, approver_id, subject_id, group_id, status, comment, created_at',
   },
+  // QS8-977: alleen de eigenaar leest zijn bevestigingen; dat er een is, zegt dat het doel gevoelig is.
+  doel_deelbevestiging: {
+    groepszichtbaar: false,
+    kolommen: 'goal_id, group_id, user_id, zichtbaarheid, bevestigd_op',
+  },
+  // QS8-955: alleen de eigenaar leest zijn antwoord.
+  doel_gevoeligheid: {
+    groepszichtbaar: false,
+    kolommen: 'goal_id, user_id, antwoord, gevoelig, aangemaakt_op',
+  },
   completions: {
     groepszichtbaar: true,
     kolommen: 'id, weekly_goal_id, user_id, achieved_level, note, attachment_url, cycle_start_date, submitted_at, superseded_by',
