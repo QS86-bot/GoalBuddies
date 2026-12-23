@@ -48,7 +48,8 @@ vi.mock('@/modules/completions', async (echt) => ({
     return Promise.resolve(new Map(ids.map((id) => [id, { gedaan: 1, nodig: 2 }])));
   },
   fetchDagzetten: () => Promise.resolve([]),
-  fetchVragen: (id: string) => Promise.resolve([{ id: `v-${id}`, comment: `Hoe ging ${id}?`, created_at: '2026-11-20T10:00:00Z' }]),
+  // Een vervangen voltooiing draagt geen vraag meer, zoals in `fetchVragen()`.
+  fetchVragen: (id: string) => Promise.resolve(opnieuw.mock.calls.length > 0 ? [] : [{ id: `v-${id}`, comment: `Hoe ging ${id}?`, created_at: '2026-11-20T10:00:00Z' }]),
   opnieuwMetBewijs: opnieuw,
   bewijseisVoorDoel: () => Promise.resolve('none'),
 }));
@@ -171,6 +172,9 @@ for (const g of gevallen) {
       expect(opnieuw).toHaveBeenCalledTimes(1);
       expect(opnieuw.mock.calls[0]!.slice(0, 2)).toEqual(['oud0', 'ik']);
       expect(db.gevraagd.length).toBeGreaterThan(eerder);
+      // De week blijft wachten, maar de beantwoorde vraag is weg.
+      expect(scherm.tekst()).toContain(oud[0]!.title);
+      expect(scherm.tekst()).not.toContain('Hoe ging oud0?');
     });
 
     it('toont niets als er geen eerdere week wacht', async () => {

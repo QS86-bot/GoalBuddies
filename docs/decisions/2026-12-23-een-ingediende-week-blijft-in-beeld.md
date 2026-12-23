@@ -39,8 +39,11 @@ Op productie wachtte die dag geen enkele week.
   tweede versie zijn van de regel die de lijst samenstelt. Lopen die twee uiteen, dan staat een week dubbel of nergens.
 - Het filtert op `owner_id`. RLS laat een groepsgenoot jouw ingediende week lezen, dus zonder die filter stond zijn week hier.
 - Het wacht op de gewone lijst. Mislukt het blok zelf, dan blijft de lijst staan en is er geen blok.
-- **Hoogstens 20 weken, nieuwste eerst.** Elke kaart haalt zelf haar vragen op. Wie er meer heeft, ziet de oudste pas als er een
+- **Hoogstens 20 weken, nieuwste eerst.** Elke kaart haalt zelf haar vragen en de bewijseis op: hoogstens vier
+  verzoeken per kaart, dus 80 bij een vol blok, en normaal één verzoek als er niets wacht. Wie er meer heeft, ziet de oudste pas als er een
   nieuwere beslist is.
+- **Een beantwoorde vraag verdwijnt na opnieuw indienen.** De kaart laadde haar vragen niet opnieuw, dus de vraag bleef staan en
+  het leek of er niets gebeurd was. Dit geldt ook voor de gewone lijst.
 - Het symbool bij de kop is dat van "Nog open van eerdere weken" (`openstaand`). Een nieuw symbool is een eigen besluit.
 - Het blok staat alleen op je eigen Vandaag. De groep ziet niets nieuws, dus `002-domeinregel7-oppervlakken.md` verandert niet.
 
@@ -65,6 +68,7 @@ Met de hand gebroken op 23-12-2026, telkens één mutatie:
 | niet wachten op de lijst | 4 schermtests |
 | fout van de lijst genegeerd | "als de lijst niet geladen kon worden" |
 | niet verversen na indienen | "dient een eerdere week opnieuw in" |
+| de kaart laadt haar vragen niet opnieuw | "dient een eerdere week opnieuw in" |
 | leeg blok toont een kop | 4 schermtests |
 | blok uit het scherm | "zet het blok onder de lijst" |
 | "Week van" weg | 2 schermtests |
@@ -74,3 +78,9 @@ Met de hand gebroken op 23-12-2026, telkens één mutatie:
 De weekkaart op Vandaag geeft het gehaalde niveau niet door (`achieved="none"` in `WeekdoelKaart.tsx`). Een week waarvan je het
 plafond indiende, toont daardoor "Vloer gehaald: wacht op je buddy" en een balk tot de vloer. Dat staat al op `main`, maar het
 nieuwe blok toont zulke weken langer.
+
+**Een week kan zonder buddy goedgekeurd raken door haar opnieuw in te dienen** (security-review). Gemeten op de lokale database:
+dien een week in, ontkoppel het doel, en dien na een week opnieuw in. `vastgelopen_goedkeuringen()` vergelijkt met de laatste
+indiening, dus zeven dagen later staat ze op `approved` met 2 punten. Zonder opnieuw indienen blijft ze `pending` met 0. Dit kon
+al met één API-verzoek; het nieuwe blok geeft het een knop. De reparatie is een migratie en een eigen issue. Het staat in
+`docs/ENGINEER-REVIEW.md`.

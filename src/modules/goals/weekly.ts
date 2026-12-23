@@ -100,7 +100,7 @@ export async function fetchDoorschuifbaar(
   return (data ?? []) as unknown as Weekdoel[];
 }
 
-/** Hoeveel wachtende weken het blok op Vandaag hoogstens toont. Elke kaart haalt zijn eigen vragen op. */
+/** Hoeveel wachtende weken het blok op Vandaag hoogstens toont. Elke kaart haalt zelf vragen en bewijseis op. */
 const MAX_WACHTENDE_WEKEN = 20;
 
 /**
