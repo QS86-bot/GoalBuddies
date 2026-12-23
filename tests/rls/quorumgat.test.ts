@@ -779,9 +779,12 @@ describe.skipIf(!rlsTestsConfigured)('de eigenaar haalt de stem weg die nog kon 
       'must-allow: een groep met een nieuwkomer ontkoppelen terwijl de week al nergens te halen was: geen stempel, pad 3',
       async () => {
         const o = await createTestUser('vb-ont-o');
-        const [b1, b2, c, d] = await Promise.all(
-          ['b1', 'b2', 'c', 'd'].map((x) => createTestUser(`vb-ont-${x}`)),
-        );
+        const [b1, b2, c, d] = await Promise.all([
+          createTestUser('vb-ont-b1'),
+          createTestUser('vb-ont-b2'),
+          createTestUser('vb-ont-c'),
+          createTestUser('vb-ont-d'),
+        ]);
         const g = await maakGroep(o, 'Quorum-vb-ont-g');
         await wordLid(b1, g);
         await wordLid(b2, g);
@@ -874,7 +877,11 @@ describe.skipIf(!rlsTestsConfigured)('de eigenaar haalt de stem weg die nog kon 
       'must-allow: na een eigen uitzetting en een vrijwillig vertrek een lege groep ontkoppelen zet geen stempel (review ronde 7)',
       async () => {
         const o = await createTestUser('vb-leeg-o');
-        const [b1, b2, b3] = await Promise.all(['b1', 'b2', 'b3'].map((x) => createTestUser(`vb-leeg-${x}`)));
+        const [b1, b2, b3] = await Promise.all([
+          createTestUser('vb-leeg-b1'),
+          createTestUser('vb-leeg-b2'),
+          createTestUser('vb-leeg-b3'),
+        ]);
         const g = await maakGroep(o, 'Quorum-vb-leeg-g');
         await wordLid(b1, g);
         await wordLid(b2, g);
