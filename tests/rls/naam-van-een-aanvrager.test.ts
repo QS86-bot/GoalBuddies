@@ -257,3 +257,133 @@ describe.runIf(rlsTestsConfigured)('aanvragers_van_groep: de naam van een onbeke
     TEST_TIMEOUT,
   );
 });
+
+/**
+ * Intrekken — QS8-1028, besluit Quinten 23-12-2026, migratie 0429: "zijn naam verdwijnt dan meteen bij de beheerder".
+ *
+ * ⚠️ **Met de hand gebroken** (📏 23-12-2026, lokale stack), één mutatie per grendel, daarna hersteld:
+ *    A. `and user_id = (select auth.uid())` weg in `trek_lidmaatschapsaanvraag_in()` → "een ander kan hem niet intrekken" rood.
+ *    B. `and status = 'pending'` weg → "een beslist verzoek trek je niet meer in" rood.
+ *    C. `grant execute … to anon` erbij → "anon" rood. 📏 Eerst bleef hij groen: de toets vroeg alleen "een fout", en
+ *       de `Niet ingelogd` in de functie gaf die ook. Nu vraagt hij 42501 (geen recht) en niet P0001.
+ *    D. `bericht = null` weg → "het bericht" rood: de beheerder leest het dan met één select terug, terwijl de
+ *       aanvrager vooraf leest dat het weg is (bevinding security-review).
+ *    E. intrekken als `delete` in plaats van een status → "dagrem" rood (tien keer aanvragen en intrekken telt dan niet),
+ *       en "must-allow" en "het bericht" ook, want de rij is dan weg.
+ */
+describe.runIf(rlsTestsConfigured)('trek_lidmaatschapsaanvraag_in: de naam verdwijnt meteen (QS8-1028)', () => {
+  let beheer: TestUser;
+  let aanvrager: TestUser;
+  let ander: TestUser;
+  let afgewezen: TestUser;
+  let groep: Groep;
+
+  beforeAll(async () => {
+    [beheer, aanvrager, ander, afgewezen] = await Promise.all([
+      createTestUser('intrek-beheer'),
+      createTestUser('intrek-aanvrager'),
+      createTestUser('intrek-ander'),
+      createTestUser('intrek-afgewezen'),
+    ]);
+    groep = await maakGroep(beheer, 'INTREK vindbaar');
+    await maakVindbaar(beheer, groep);
+    for (const wie of [aanvrager, afgewezen]) {
+      await okRpc(wie, 'vraag_lidmaatschap_aan', { p_group_id: groep.id, p_bericht: 'INTREK hallo' });
+    }
+    await okRpc(beheer, 'beslis_lidmaatschapsverzoek', {
+      p_request_id: await aanvraagVan(afgewezen, groep.id),
+      p_naar: 'declined',
+    });
+  }, SETUP_TIMEOUT);
+
+  afterAll(async () => {
+    await adminDb().from('groups').delete().eq('id', groep.id);
+    await removeTestUsers();
+  }, SETUP_TIMEOUT);
+
+  const trekIn = async (wie: TestUser['db']) => {
+    const { data, error } = await wie.rpc('trek_lidmaatschapsaanvraag_in' as never, { p_group_id: groep.id } as never);
+    return { data: data as { ok?: boolean; reason?: string } | null, fout: error?.code ?? null };
+  };
+  const status = async (wie: TestUser) =>
+    ((await adminDb().from('group_join_requests').select('status').eq('id', await aanvraagVan(wie, groep.id)).single())
+      .data as { status: string } | null)?.status;
+
+  it(
+    'anon mag de functie niet uitvoeren',
+    async () => {
+      // ⚠️ De code en niet "een fout": de functie werpt zelf ook `Niet ingelogd` (P0001) zonder `auth.uid()`. Zonder
+      //    deze code bleef de toets groen met een grant aan anon, want dan nam de tweede grendel het over.
+      expect((await trekIn(anonDb())).fout).toBe('42501');
+    },
+    TEST_TIMEOUT,
+  );
+
+  it(
+    'een ander kan hem niet intrekken, ook de beheerder niet',
+    async () => {
+      expect((await trekIn(ander.db)).data).toEqual({ ok: false, reason: 'not_pending' });
+      expect((await trekIn(beheer.db)).data).toEqual({ ok: false, reason: 'not_pending' });
+      expect(await status(aanvrager)).toBe('pending');
+      expect((await namen(beheer.db, groep.id)).rijen.map((r) => r.display_name)).toEqual(['Test intrek-aanvrager']);
+    },
+    TEST_TIMEOUT,
+  );
+
+  it(
+    'een beslist verzoek trek je niet meer in',
+    async () => {
+      expect((await trekIn(afgewezen.db)).data).toEqual({ ok: false, reason: 'not_pending' });
+      expect(await status(afgewezen)).toBe('declined');
+    },
+    TEST_TIMEOUT,
+  );
+
+  it(
+    'must-allow: de aanvrager trekt in, en de beheerder ziet zijn naam meteen niet meer',
+    async () => {
+      expect((await trekIn(aanvrager.db)).data).toEqual({ ok: true });
+      expect(await status(aanvrager)).toBe('withdrawn');
+      expect(await namen(beheer.db, groep.id)).toEqual({ rijen: [], fout: null });
+      // En aannemen kan ook niet meer.
+      const { data } = await beheer.db.rpc('beslis_lidmaatschapsverzoek' as never, {
+        p_request_id: await aanvraagVan(aanvrager, groep.id),
+        p_naar: 'accepted',
+      } as never);
+      expect(data).toEqual({ ok: false, reason: 'already_decided' });
+      // Twee keer intrekken: niets meer open.
+      expect((await trekIn(aanvrager.db)).data).toEqual({ ok: false, reason: 'not_pending' });
+    },
+    TEST_TIMEOUT,
+  );
+
+  it(
+    'het bericht: de beheerder leest het na intrekken ook buiten de app om niet meer',
+    async () => {
+      const { data, error } = await beheer.db
+        .from('group_join_requests')
+        .select('bericht, status')
+        .eq('id', await aanvraagVan(aanvrager, groep.id));
+      expect(error).toBeNull();
+      expect(data).toEqual([{ bericht: null, status: 'withdrawn' }]);
+    },
+    TEST_TIMEOUT,
+  );
+
+  it(
+    'dagrem: aanvragen en intrekken telt elke keer mee',
+    async () => {
+      const lus = await createTestUser('intrek-lus');
+      for (let i = 0; i < 10; i++) {
+        await okRpc(lus, 'vraag_lidmaatschap_aan', { p_group_id: groep.id, p_bericht: null });
+        expect((await trekIn(lus.db)).data).toEqual({ ok: true });
+      }
+      const { data } = await lus.db.rpc('vraag_lidmaatschap_aan' as never, {
+        p_group_id: groep.id,
+        p_bericht: null,
+      } as never);
+      expect(data).toEqual({ ok: false, reason: 'rate_limited' });
+    },
+    SETUP_TIMEOUT,
+  );
+});

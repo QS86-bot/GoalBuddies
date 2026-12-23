@@ -3670,6 +3670,13 @@ export const nl = {
   'ontdek.mislukt': 'Dat lukte niet. Probeer het opnieuw.',
   'ontdek.verzoeken_mislukt': 'De aanvragen konden niet geladen worden.',
   'ontdek.onbekend_lid': 'Iemand',
+  // Intrekken — QS8-1028, besluit Quinten 23-12-2026. ⚠️ Tekst wacht nog op Quintens akkoord (MC).
+  'ontdek.intrekken': 'Aanvraag intrekken',
+  'ontdek.intrekken_vraag':
+    'De beheerder ziet je naam en je bericht dan niet meer. Je kunt later opnieuw aanvragen; dat telt als een nieuwe aanvraag.',
+  'ontdek.intrekken_ja': 'Ja, trek in',
+  'ontdek.ingetrokken': 'Je aanvraag is ingetrokken. De beheerder ziet je naam niet meer.',
+  'ontdek.niet_meer_open': 'Deze aanvraag staat niet meer open. Misschien heeft de beheerder al beslist.',
 
   // De kant van de beheerder
   'ontdek.beheer_titel': 'Gevonden worden',

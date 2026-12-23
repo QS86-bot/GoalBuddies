@@ -153,7 +153,53 @@ function meldingBijReden(reden: string | undefined): string {
   if (reden === 'goedkeuring_uit') return t('ontdek.goedkeuring_uit');
   if (reden === 'already_decided') return t('ontdek.al_beslist');
   if (reden === 'unchanged') return t('ontdek.ongewijzigd');
+  if (reden === 'not_pending') return t('ontdek.niet_meer_open');
   return t('ontdek.mislukt');
+}
+
+/**
+ * Je eigen openstaande aanvraag bij deze groep intrekken — QS8-1028 (besluit Quinten 23-12-2026, migratie 0429).
+ *
+ * ⚠️ Daarna geeft `aanvragers_van_groep()` je naam niet meer aan de beheerder: die leest alleen `pending`.
+ */
+export async function trekAanvraagIn(groupId: string): Promise<Resultaat<true>> {
+  const { data, error } = await aanvragersDb().rpc('trek_lidmaatschapsaanvraag_in', { p_group_id: groupId });
+
+  if (error) {
+    reportError(error, 'groups.join_request.withdraw', { group_id: groupId });
+    return { ok: false, melding: t('ontdek.mislukt') };
+  }
+
+  const uit = data as unknown as { ok?: boolean; reason?: string };
+  if (uit.ok !== true) return { ok: false, melding: meldingBijReden(uit.reason) };
+  return { ok: true, waarde: true };
+}
+
+/**
+ * De groepen waar jij nu een openstaande aanvraag hebt — QS8-1028.
+ *
+ * ⚠️ **Zonder dit kon je alleen intrekken in de sessie waarin je aanvroeg.** `ontdek_groepen()` zegt niet of jij er al
+ *    aanklopte, en de vlag op het scherm leefde alleen in het geheugen.
+ * ⚠️ **`user_id` expliciet.** `group_join_requests_select` laat een beheerder ook de aanvragen bij zijn groep lezen;
+ *    zonder deze filter telt een beheerder die zelf zoekt de aanvragen van anderen als de zijne.
+ */
+export async function fetchMijnOpenAanvragen(): Promise<readonly string[]> {
+  const db = supabase();
+  const { data: sessie } = await db.auth.getSession();
+  const mij = sessie.session?.user.id;
+  if (mij === undefined) return [];
+  const { data, error } = await db
+    .from('group_join_requests')
+    .select('group_id')
+    .eq('user_id', mij)
+    .eq('status', 'pending')
+    .order('created_at', { ascending: false })
+    .limit(50);
+  if (error) {
+    reportError(error, 'groups.join_request.mine');
+    return [];
+  }
+  return (data ?? []).map((rij) => rij.group_id);
 }
 
 export async function vraagLidmaatschapAan(

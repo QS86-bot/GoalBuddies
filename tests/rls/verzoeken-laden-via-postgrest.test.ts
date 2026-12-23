@@ -36,7 +36,13 @@ vi.mock('../../src/lib/supabase', () => ({
   supabase: () => {
     const wie = actief;
     if (wie === null) throw new Error('verzoeken-laden: geen actieve gebruiker');
-    return wie.db;
+    // ⚠️ De testclient draagt het JWT als header en heeft geen sessie; `fetchMijnOpenAanvragen()` leest de id uit
+    //    `auth.getSession()`. Alleen die ene aanroep wordt hier ingevuld, de rest is de echte client.
+    const sessie = { data: { session: { user: { id: wie.id } } }, error: null };
+    return new Proxy(wie.db, {
+      get: (doel, sleutel) =>
+        sleutel === 'auth' ? { getSession: () => Promise.resolve(sessie) } : Reflect.get(doel, sleutel),
+    });
   },
 }));
 
@@ -132,6 +138,17 @@ describe.runIf(rlsTestsConfigured)('de beheerder krijgt de lidmaatschapsaanvrage
       const verzoeken = await als(anna, () => buddies.fetchOpenstaandeVerzoeken(vindbaar.id));
       expect(verzoeken.find((v) => v.userId === vreemd.id)?.naam).toBe('Test vlaad-vreemd');
       expect(verzoeken.map((v) => v.naam)).not.toContain(t('ontdek.onbekend_lid'));
+    },
+    TEST_TIMEOUT,
+  );
+
+  it(
+    'mijn open aanvragen: de aanvrager ziet zijn groep, de beheerder niet die van anderen (QS8-1028)',
+    async () => {
+      // ⚠️ Zonder `.eq('user_id', mij)` in `fetchMijnOpenAanvragen()` krijgt anna hier de twee aanvragen bij haar groep
+      //    terug: `group_join_requests_select` laat een beheerder ze lezen. 📏 Met de hand weggehaald → deze toets rood.
+      expect(await als(vreemd, () => buddies.fetchMijnOpenAanvragen())).toEqual([vindbaar.id]);
+      expect(await als(anna, () => buddies.fetchMijnOpenAanvragen())).toEqual([]);
     },
     TEST_TIMEOUT,
   );

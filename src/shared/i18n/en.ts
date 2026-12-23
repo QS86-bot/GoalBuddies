@@ -3075,6 +3075,13 @@ export const en: Record<Sleutel, string> = {
   'ontdek.mislukt': 'That did not work. Please try again.',
   'ontdek.verzoeken_mislukt': 'The requests could not be loaded.',
   'ontdek.onbekend_lid': 'Someone',
+  // Withdrawing — QS8-1028.
+  'ontdek.intrekken': 'Withdraw request',
+  'ontdek.intrekken_vraag':
+    'The admin will no longer see your name or your message. You can ask again later; that counts as a new request.',
+  'ontdek.intrekken_ja': 'Yes, withdraw',
+  'ontdek.ingetrokken': 'Your request has been withdrawn. The admin no longer sees your name.',
+  'ontdek.niet_meer_open': 'This request is no longer open. The admin may already have decided.',
 
   'ontdek.beheer_titel': 'Being found',
   'ontdek.beheer_aan': 'This group can be found by people you do not know yet.',
