@@ -122,6 +122,16 @@ const REGISTER: Readonly<Record<string, Rij>> = {
       '`tests/rls/melding-komt-aan.test.ts`, met een groep die de échte matcher vormt ' +
       'en een fixture die zichzelf toetst op nul beheerders.',
   },
+  mag_melding_als_afspraak: {
+    nietInactief: 1,
+    alleenActief: 0,
+    archief: false,
+    open: false,
+    reden:
+      'Route (c) voor een melding over een uitdagingsafspraak (0368, QS8-948): de platformbeheerder als er naast ' +
+      'schrijver en melder geen actieve beheerder is. Eén toets, `not exists`, en net als de andere routes zonder ' +
+      'archieftoets. Getoetst in tests/rls/uitdaging-melden.test.ts.',
+  },
   moderatiepoort: {
     nietInactief: 1,
     alleenActief: 0,
