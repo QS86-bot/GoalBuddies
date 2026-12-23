@@ -51,7 +51,7 @@ sloottoets rood. Hersteld zijn alle drie groen.
 
 ## Samen met #1037
 
-De toets van QS8-1019 (`tests/rls/gemiste-week-zonder-spoor.test.ts` op #1037) eist `de sluiting schrijft het doel`
+De toets van QS8-1019 op #1037 (het testbestand `gemiste-week-zonder-spoor`, dat op deze tak nog niet bestaat) eist `de sluiting schrijft het doel`
 (de `xmin` verspringt). Na deze migratie gebeurt dat niet meer. Landen ze allebei, dan moet die regel om. Dat hoort bij
 ronde 2, en ook de ENGINEER-REVIEW-rij *De rijvolgorde van `goals` verraadt welk doel net is bijgewerkt* (op #1037) gaat
 dan naar opgelost.
