@@ -176,8 +176,7 @@ function WerkIngang() {
 
   return (
     <Card nested>
-      <Sectie kop={t('aanmelden.werk_kop')}>
-        <Body muted>{t('aanmelden.werk_tekst')}</Body>
+      <Sectie kop={t('aanmelden.werk_kop')} toelichting={t('aanmelden.werk_tekst')}>
         <Field
           label={t('organisatie.code_label')}
           value={werkcode}

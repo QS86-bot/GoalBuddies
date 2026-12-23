@@ -10,7 +10,7 @@ import {
   zetUitnodigingIngetrokken,
 } from '@/modules/buddies';
 import { t } from '@/shared/i18n';
-import { Button, Caption, Card, Deelknop, Field, Sectie, Knoppenrij } from '@/shared/ui';
+import { Button, Caption, Card, Deelknop, Field, Knoppenrij, Sectie, Toelichting } from '@/shared/ui';
 
 import type { BeheerContext } from './context';
 
@@ -71,7 +71,7 @@ function LinkKnoppen({ ctx }: { readonly ctx: BeheerContext }) {
           {gesloten ? t('beheer.link_openzetten') : t('beheer.link_sluiten')}
         </Button>
       </Knoppenrij>
-      <Caption>{t('beheer.sluiten_uitleg')}</Caption>
+      <Toelichting onderwerp={t('beheer.link_sluiten')} tekst={t('beheer.sluiten_uitleg')} />
     </>
   );
 }

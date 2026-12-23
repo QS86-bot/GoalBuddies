@@ -106,6 +106,7 @@ export { Accountregel } from './Accountregel';
 export { Body, Caption, Eyebrow, Heading, Sectiekop, Subheading } from './Text';
 export { Regel, Regellijst, type Markering, type StipToon, type StipVorm } from './Regel';
 export { Sectie } from './Sectie';
+export { Toelichting } from './Toelichting';
 
 export {
   bevestigingen,
