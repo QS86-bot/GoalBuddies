@@ -15,7 +15,7 @@ import { useAntwoorden } from './antwoorden';
 import { HERKOMST_PARAM, komtVanProfiel } from './herkomst';
 import { bewaarAlles, bewaarTussendoor } from './bewaar';
 import { eigenTeLang } from './vragen/Gevoel';
-import { beginStap, GEVOEL, isVraag, SAMENVATTING, type Stap } from './stappen';
+import { beginStap, GEVOEL, isVraag, SAMENVATTING, volgendeStap, type Stap } from './stappen';
 import { useHeldkeuze } from './useHeldkeuze';
 
 /**
@@ -37,7 +37,7 @@ export function useVragenlijst() {
   // ⚠️ Wat er al stond of al bewaard is: alleen dán is leegmaken een wisopdracht.
   const eerder = useRef({ feeling: profiel?.feeling != null, feeling_own: profiel?.feeling_own != null });
   const wis = (): GevoelWissen => wisUit(a.invoer, eerder.current);
-  const [stap, setStap] = useState<Stap>(() => beginStap(beantwoordeVragen(a.invoer)));
+  const { stap, verder, naar, overslaan, vorige } = useStappen(beginStap(beantwoordeVragen(a.invoer)));
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<string | null>(null);
 
@@ -46,7 +46,7 @@ export function useVragenlijst() {
       void bewaarTussendoor(userId, a.invoer, wis()).then((u) => setFout(u.ok ? null : u.melding));
     }
     eerder.current = onthoud(a.invoer);
-    setStap((s) => Math.min(s + 1, SAMENVATTING));
+    verder();
   }
 
   async function bewaar() {
@@ -79,12 +79,42 @@ export function useVragenlijst() {
     stap,
     bezig,
     fout,
-    geblokkeerd: stap === GEVOEL && eigenTeLang(a.invoer.feeling_own ?? null),
+    // ⚠️ Ook op de samenvatting: daar is je eigen tekst sinds QS8-1036 ook te wijzigen.
+    geblokkeerd: (stap === GEVOEL || stap === SAMENVATTING) && eigenTeLang(a.invoer.feeling_own ?? null),
     volgende,
-    vorige: () => setStap((s) => Math.max(s - 1, 0)),
-    naar: setStap,
-    overslaan: () => setStap(SAMENVATTING),
+    vorige,
+    naar,
+    overslaan,
     bewaar,
+  };
+}
+
+/**
+ * Waar je bent, en waar "Volgende", "Vorige" en "Overslaan" heen gaan.
+ *
+ * ⚠️ QS8-1036, V3 (b): wie vanaf de samenvatting naar zijn held gaat, komt na de laatste heldenvraag direct terug op
+ *    de samenvatting (`volgendeStap()`).
+ */
+function useStappen(begin: Stap) {
+  const [stap, setStap] = useState<Stap>(begin);
+  const vanafSamenvatting = useRef(false);
+  return {
+    stap,
+    verder: () =>
+      setStap((s) => {
+        const volgende = volgendeStap(s, vanafSamenvatting.current);
+        if (volgende === SAMENVATTING) vanafSamenvatting.current = false;
+        return volgende;
+      }),
+    naar: (doel: Stap) => {
+      vanafSamenvatting.current = stap === SAMENVATTING;
+      setStap(doel);
+    },
+    overslaan: () => {
+      vanafSamenvatting.current = false;
+      setStap(SAMENVATTING);
+    },
+    vorige: () => setStap((s) => Math.max(s - 1, 0)),
   };
 }
 
