@@ -21,6 +21,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { addDays, localDateIn, now, type IsoDate, type TimeZone } from '../../src/shared/time';
 import {
   adminDb,
+  anonDb,
   createTestUser,
   eigenGebruikers,
   koppelDoel,
@@ -897,6 +898,94 @@ describe.skipIf(!rlsTestsConfigured)('de eigenaar haalt de stem weg die nog kon 
         const { error } = await o.db.from('goal_group_links').delete().eq('goal_id', w.goalId).eq('group_id', h.id);
         if (error) throw new Error(`ontkoppelen: ${error.message}`);
         expect(await stempel(w.goalId), 'de lege groep haalde niemand weg; B1 heeft er niets mee te maken').toBeNull();
+      },
+      SETUP_TIMEOUT,
+    );
+  });
+  /**
+   * ⚠️ **QS8-1053: tekst A op Vandaag.** `mijn_weken_zonder_termijn()` (0431) zegt de eigenaar welke van zijn open weken
+   *    niet vanzelf goedgekeurd worden. De stempel zelf blijft onleesbaar (0236); dit geeft alleen ids, en alleen aan
+   *    de eigenaar. De belofte is dat de tekst zegt wat de termijn doet: staat hij er, dan keurt de termijn niet goed;
+   *    staat hij er niet, dan is de week nog te halen of is er geen stempel.
+   */
+  describe('de eigenaar leest welke week niet vanzelf wordt goedgekeurd (QS8-1053)', () => {
+    async function zonderTermijn(wie: TestUser, ids: string[]): Promise<string[]> {
+      const { data, error } = await wie.db.rpc('mijn_weken_zonder_termijn', { p_weekly_goal_ids: ids });
+      if (error) throw new Error(`zonder termijn: ${error.message}`);
+      return (data ?? []).map((r) => r.weekly_goal_id);
+    }
+
+    it(
+      'na een stempel ziet de eigenaar zijn week, en de termijn keurt hem ook echt niet goed',
+      async () => {
+        const { o, b1, b2, g } = await quorumgroep('zt-ja');
+        const w = await dienWeekIn(o, [g]);
+        await keurGoed(b2, w, g);
+        expect(await zonderTermijn(o, [w.weeklyGoalId]), 'nog geen stempel').toEqual([]);
+
+        await zetEruit(o, g, b1);
+        expect(await zonderTermijn(o, [w.weeklyGoalId])).toEqual([w.weeklyGoalId]);
+        await blijftOpen(w);
+      },
+      SETUP_TIMEOUT,
+    );
+
+    it(
+      'een groepsgenoot en een vreemde krijgen niets, ook niet met het id van die week',
+      async () => {
+        const { o, b1, b2, g } = await quorumgroep('zt-ander');
+        const w = await dienWeekIn(o, [g]);
+        await keurGoed(b2, w, g);
+        await zetEruit(o, g, b1);
+        const vreemde = await createTestUser('zt-ander-v');
+
+        expect(await zonderTermijn(o, [w.weeklyGoalId]), 'de ijking: de eigenaar ziet hem wel').toEqual([w.weeklyGoalId]);
+        expect(await zonderTermijn(b2, [w.weeklyGoalId]), 'groepsgenoot').toEqual([]);
+        expect(await zonderTermijn(vreemde, [w.weeklyGoalId]), 'vreemde').toEqual([]);
+        const anoniem = await anonDb().rpc('mijn_weken_zonder_termijn', { p_weekly_goal_ids: [w.weeklyGoalId] });
+        expect(anoniem.error, 'anon mag de functie niet uitvoeren').not.toBeNull();
+      },
+      SETUP_TIMEOUT,
+    );
+
+    it(
+      'must-allow: komt er na de stempel een nieuwe buddy bij, dan is de week weer te halen en staat de tekst er niet',
+      async () => {
+        const { o, b1, b2, g } = await quorumgroep('zt-nieuw');
+        const w = await dienWeekIn(o, [g]);
+        await keurGoed(b2, w, g);
+        await zetEruit(o, g, b1);
+        expect(await zonderTermijn(o, [w.weeklyGoalId])).toEqual([w.weeklyGoalId]);
+
+        const b3 = await createTestUser('zt-nieuw-b3');
+        await wordLid(b3, g);
+        expect(await zonderTermijn(o, [w.weeklyGoalId]), 'B3 kan nog stemmen').toEqual([]);
+        await keurGoed(b3, w, g);
+        expect(await weekstatus(w), 'en de week wordt ook echt goedgekeurd').toBe('approved');
+      },
+      SETUP_TIMEOUT,
+    );
+
+    it(
+      'must-allow: een buddy die zelf vertrekt is geen stempel, en dan keurt de termijn goed zonder tekst (pad 3)',
+      async () => {
+        const { o, b1, b2, g } = await quorumgroep('zt-pad3');
+        const w = await dienWeekIn(o, [g]);
+        await keurGoed(b2, w, g);
+        await vertrek(b1, g);
+        expect(await zonderTermijn(o, [w.weeklyGoalId])).toEqual([]);
+        await termijnKeurtGoed(w);
+      },
+      SETUP_TIMEOUT,
+    );
+
+    it(
+      'meer dan honderd weekdoelen geeft een fout en geen stille afkapping',
+      async () => {
+        const o = await createTestUser('zt-veel');
+        const ids = Array.from({ length: 101 }, () => crypto.randomUUID());
+        const { error } = await o.db.rpc('mijn_weken_zonder_termijn', { p_weekly_goal_ids: ids });
+        expect(error?.message).toContain('te_veel_weekdoelen');
       },
       SETUP_TIMEOUT,
     );

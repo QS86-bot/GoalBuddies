@@ -9,6 +9,7 @@ import {
   fetchBevestigingsstanden,
   fetchZelfBevestigd,
   fetchIngediendeNiveaus,
+  fetchWekenZonderTermijn,
   fetchDagzetten,
   type DagZet,
 } from '@/modules/completions';
@@ -396,7 +397,8 @@ function useKaartdata(tijd: Tijd, weekdoelen: readonly Weekdoel[], ronde: number
 
 /**
  * De eerdere ingediende weken met hun bevestigingsstand — QS8-1011. Eén verzoek voor alle standen samen (regel 12).
- * Sinds QS8-1017 ook welke doelen nu niemand hebben die kan goedkeuren, ook in één verzoek.
+ * Sinds QS8-1017 ook welke doelen nu niemand hebben die kan goedkeuren, ook in één verzoek, en sinds QS8-1053 welke
+ * weken niet vanzelf goedgekeurd worden.
  *
  * ⚠️ Wacht tot de gewone lijst er is: zonder die lijst is niet te zeggen welke week daar al staat. Mislukt de lijst,
  *    dan wordt er niets opgehaald; mislukt dit blok, dan blijft de lijst staan.
@@ -410,12 +412,13 @@ function useWachtend(userId: string | null, week: ReturnType<typeof useWeek>, ro
       ? async () => {
           const weken = await fetchWachtendeWeken(userId, weekdoelen.map((w) => w.id));
           const ids = weken.map((w) => w.id);
-          const [standen, niveaus, zonderBeoordelaar] = await Promise.all([
+          const [standen, niveaus, zonderBeoordelaar, zonderTermijn] = await Promise.all([
             fetchBevestigingsstanden(ids),
             fetchIngediendeNiveaus(ids),
             fetchDoelenZonderBeoordelaar(userId, weken.map((w) => w.goal_id)),
+            fetchWekenZonderTermijn(ids),
           ]);
-          return { weken, standen, niveaus, zonderBeoordelaar };
+          return { weken, standen, niveaus, zonderBeoordelaar, zonderTermijn };
         }
       : null,
     GEEN_WACHTENDE,

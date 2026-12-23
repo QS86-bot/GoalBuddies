@@ -168,6 +168,8 @@ const SLEUTELS_VOOR_DE_SPLITSING: readonly string[] = [
   'delen.terug',
   'delen.uitleg',
   'delen.vooraf_mislukt',
+  // QS8-1053, bewust erbij: tekst A onder een week die niet vanzelf goedgekeurd wordt (besluit Quinten 23-12-2026).
+  'vandaag.wachtend_zonder_termijn',
 ];
 
 const WORTEL = join(__dirname, '..', '..');

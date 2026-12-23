@@ -44,6 +44,7 @@ export {
   fetchBeoordelingen,
   fetchBevestigingsstanden,
   fetchIngediendeNiveaus,
+  fetchWekenZonderTermijn,
   fetchBuddyBijdrage,
   fetchVragen,
   opnieuwMetBewijs,
