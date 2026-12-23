@@ -12,9 +12,13 @@ import { aftellingVan } from './periods';
  *    (domeinregel 7).
  */
 export interface Uitdaging {
+  readonly id: string;
   readonly starts_on: string;
   readonly ends_on: string;
   readonly regels: string | null;
+  readonly schrijver: string | null;
+  /** Heb jij de afspraak geschreven? Dan is er niets te melden. */
+  readonly van_mij: boolean;
 }
 export interface AfgelopenUitdaging {
   readonly starts_on: string;
@@ -75,6 +79,16 @@ export function bannervorm(
   if (aftellingVan(groep, laatste, moment) === null) return null;
   if (daysBetween(uitslagdag(einde), localDateIn(groep.tz, moment)) >= UITSLAG_ZICHTBAAR_DAGEN) return null;
   return { soort: 'afgerond', van: laatste.starts_on, tot: laatste.ends_on, weken: laatste.weken };
+}
+
+/**
+ * Welke uitdaging dit lid kan melden — QS8-948. `null` betekent: geen meldknop. Er moet een afspraak zijn met een
+ * schrijver die je niet zelf bent; `meld_uitdaging()` (0368) weigert die gevallen nog eens.
+ */
+export function meldbareUitdaging(vorm: Bannervorm): string | null {
+  if (vorm.soort !== 'loopt' && vorm.soort !== 'gepland') return null;
+  const { id, regels, schrijver, van_mij } = vorm.uitdaging;
+  return regels === null || schrijver === null || van_mij ? null : id;
 }
 
 function uitslagdag(einde: IsoDate): IsoDate {

@@ -16,7 +16,15 @@ import { uitdagingDb } from './uitdaging.tijdelijk';
  *
  * ⚠️ **Er komt hier nooit een tussenstand of een naam binnen.** De lezer geeft die niet terug.
  */
-const actiefSchema = z.object({ starts_on: z.string(), ends_on: z.string(), regels: z.string().nullable() });
+const actiefSchema = z.object({
+  id: z.string(),
+  starts_on: z.string(),
+  ends_on: z.string(),
+  regels: z.string().nullable(),
+  /** Alleen gevuld bij een afspraak (0368). `null` als de schrijver geen account meer heeft. */
+  schrijver: z.string().nullable(),
+  van_mij: z.boolean(),
+});
 const standSchema = z.object({
   actief: actiefSchema.nullable(),
   laatste: z

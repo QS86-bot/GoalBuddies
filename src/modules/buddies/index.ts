@@ -150,6 +150,7 @@ export {
   handelMeldingAf,
   meldBericht,
   meldPersoon,
+  meldUitdaging,
   verwijderLid,
   type Blokkade,
   type Meldingcursor,
@@ -322,5 +323,5 @@ export {
   type Klassementregel,
 } from './klassementen-vorm';
 export { fetchUitdaging, startUitdaging, stopUitdaging } from './uitdaging';
-export { bannervorm, type Bannervorm, type Uitdaging, type Uitdagingstand } from './uitdaging-vorm';
+export { bannervorm, meldbareUitdaging, type Bannervorm, type Uitdaging, type Uitdagingstand } from './uitdaging-vorm';
 export { uitdagingseinde, uitdagingsstarten } from './periods';

@@ -5,6 +5,7 @@ import { type Resultaat } from '../../shared/api';
 import { t, type Sleutel } from '../../shared/i18n';
 import { schoneVrijeTekst } from '../../shared/tekst';
 
+import { uitdagingDb } from './uitdaging.tijdelijk';
 import { type Meldreden } from './veiligheid-schemas';
 
 /**
@@ -31,6 +32,7 @@ function meldingBijReden(reden: string | undefined): string {
     not_member: 'melden.geen_lid',
     unknown_message: 'melden.bericht_weg',
     unknown_subject: 'melden.onbekend',
+    unknown_challenge: 'melden.afspraak_weg',
     self: 'melden.jezelf',
     not_admin: 'melden.geen_beheerder',
     not_confirmed: 'melden.niet_bevestigd',
@@ -75,6 +77,37 @@ export async function meldBericht(
     p_reden: reden,
     p_toelichting: toelichting.trim() === '' ? null : toelichting,
   });
+}
+
+/**
+ * Meld de afspraak van een uitdaging — QS8-948, migratie 0368.
+ *
+ * ⚠️ **De client zegt niet wie er gemeld wordt of wat er stond.** De database leest schrijver en tekst uit de rij
+ *    bij `uitdagingId`, de uitdaging die de gebruiker op het scherm zag.
+ */
+export async function meldUitdaging(
+  groupId: string,
+  uitdagingId: string,
+  reden: Meldreden,
+  toelichting: string,
+): Promise<Resultaat<true>> {
+  const schoon = schoneVrijeTekst(toelichting);
+  const { data, error } = await uitdagingDb().rpc('meld_uitdaging', {
+    p_group_id: groupId,
+    p_uitdaging_id: uitdagingId,
+    p_reden: reden,
+    ...(schoon === '' ? {} : { p_toelichting: schoon }),
+  });
+
+  if (error) {
+    reportError(error, 'safety.report', { group_id: groupId });
+    return { ok: false, melding: t('melden.mislukt') };
+  }
+
+  const uit = data as unknown as Uitkomst;
+  if (uit.ok !== true) return { ok: false, melding: meldingBijReden(uit.reason) };
+
+  return { ok: true, waarde: true };
 }
 
 export async function meldPersoon(
@@ -262,8 +295,11 @@ export async function verwijderLid(
  *    `null` staat is hier geen typedetail maar de plek waar een beheerder leest
  *    waaróm er gemeld is.
  */
-export type OpenstaandeMelding =
-  Database['public']['Functions']['openstaande_meldingen']['Returns'][number];
+export type OpenstaandeMelding = Database['public']['Functions']['openstaande_meldingen']['Returns'][number] & {
+  // ⚠️ Tijdelijk: 0368 staat nog niet op productie, dus de gegenereerde typen kennen `soort` niet. Na de uitrol
+  //    `npm run types:db` en deze regel weg.
+  readonly soort?: string;
+};
 
 /** Waar de volgende pagina begint. Beide helften of geen van beide. */
 export interface Meldingcursor {

@@ -274,7 +274,7 @@ function Aanleiding({ melding }: { readonly melding: OpenstaandeMelding }) {
 
       {bericht === '' ? null : (
         <Card nested>
-          <Caption>{t('meldingen.bericht_kop')}</Caption>
+          <Caption>{t(melding.soort === 'uitdaging' ? 'meldingen.afspraak_kop' : 'meldingen.bericht_kop')}</Caption>
           <Body muted>&ldquo;{bericht}&rdquo;</Body>
         </Card>
       )}
