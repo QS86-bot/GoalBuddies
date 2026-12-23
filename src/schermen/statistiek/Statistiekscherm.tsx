@@ -10,7 +10,7 @@ import { Arcering, AsyncView, Body, Caption, Card, Choice, Sectie, Toelichting }
 import { PERIODES, type Periode } from './periode-vorm';
 import type { Weekcel } from './weekkalender-vorm';
 import { DAGDELEN, type Dagdeelstand } from './tijdstip-vorm';
-import { useStatistiek, type Statistiek } from './useStatistiek';
+import { standVoor, useStatistiek, type Statistiek } from './useStatistiek';
 
 /**
  * Je statistieken — QS8-749. Alleen voor jezelf (patroon V7): geen groep, geen percentage,
@@ -21,7 +21,8 @@ export function Statistiekscherm() {
   const [periode, setPeriode] = useState<Periode>('30');
   const { afstand } = useTheme();
   const router = useRouter();
-  const { data, loading, error, herlaad } = useStatistiek(periode);
+  const { herlaad, ...ruw } = useStatistiek(periode);
+  const { data, loading, error } = standVoor(periode, ruw);
 
   return (
     <View style={{ gap: afstand.l }}>
@@ -34,9 +35,9 @@ export function Statistiekscherm() {
         />
       </Card>
       <AsyncView
-        loading={loading || data?.periode !== periode}
+        loading={loading}
         error={error}
-        data={data?.periode === periode ? data : undefined}
+        data={data}
         isEmpty={(s) => !s.weken.some((w) => w.staat === 'actief')}
         onRetry={herlaad}
         empty={{
