@@ -12,7 +12,7 @@ import {
   rlsTestsConfigured,
   type TestUser,
 } from './harness';
-import { psql, psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
+import { ANTWOORD_NEE, psql, psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
  * Wie is deze week al bezig — QS8-927, migratie 0374.
@@ -152,7 +152,7 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'groep-d
       for (const lid of [bram, cor]) await rpc(lid, 'join_group_with_code', { code: g.group.invite_code });
       doel = await maakDoel(bram, 'Bram zijn doel');
       corsDoel = await maakDoel(cor, 'Cor zijn doel');
-      psql(`insert into goal_group_links (goal_id, group_id) values ('${doel}', '${groep}'), ('${corsDoel}', '${groep}')`);
+      psql(`${ANTWOORD_NEE} insert into goal_group_links (goal_id, group_id) values ('${doel}', '${groep}'), ('${corsDoel}', '${groep}')`);
       psql(`update goal_group_links set linked_at = '2020-01-01' where group_id = '${groep}'`);
       const ja = await rpc(bram, 'zet_groepstoestemming', { p_group_id: groep, p_antwoord: 'ja', p_tekstversie: 1 });
       expect(ja.data).toEqual({ ok: true, antwoord: 'ja' });
@@ -315,7 +315,7 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'groep-d
       expect(await vanBram()).toEqual([{ user_id: bram.id, bezig: false }]);
       psql(`delete from goal_group_links where goal_id = '${doel}'`);
       expect(await vanBram()).toEqual([]);
-      psql(`insert into goal_group_links (goal_id, group_id) values ('${doel}', '${groep}')`);
+      psql(`${ANTWOORD_NEE} insert into goal_group_links (goal_id, group_id) values ('${doel}', '${groep}')`);
       expect(await vanBram(), 'pas deze week gekoppeld').toEqual([]);
       psql(`update goal_group_links set linked_at = '2020-01-01' where goal_id = '${doel}'`);
       expect(await vanBram()).toEqual([{ user_id: bram.id, bezig: false }]);

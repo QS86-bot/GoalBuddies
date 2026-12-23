@@ -4,7 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { addDays, groupPeriod, localDateIn, now, userCycleOn, type IsoDate, type Weekday } from '../../src/shared/time';
 
 import { adminDb, anonDb, createTestUser, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
-import { psql, psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
+import { ANTWOORD_NEE, psql, psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
  * Wie heeft een adempauze of een weekpas — QS8-958, migratie 0375.
@@ -97,7 +97,7 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'groep-p
       registreerGroep(groep);
       for (const lid of [bram, cor]) await rpc(lid, 'join_group_with_code', { code: g.group.invite_code });
       [doel, tweede, corsDoel] = [await maakDoel(bram, 'Een'), await maakDoel(bram, 'Twee'), await maakDoel(cor, 'Cor')];
-      for (const id of [doel, tweede, corsDoel]) psql(`insert into goal_group_links (goal_id, group_id) values ('${id}', '${groep}')`);
+      for (const id of [doel, tweede, corsDoel]) psql(`${ANTWOORD_NEE} insert into goal_group_links (goal_id, group_id) values ('${id}', '${groep}')`);
       const ja = await rpc(bram, 'zet_groepstoestemming', { p_group_id: groep, p_antwoord: 'ja', p_tekstversie: 1 });
       expect(ja.data).toEqual({ ok: true, antwoord: 'ja' });
     }, SETUP_TIMEOUT);
@@ -219,7 +219,7 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'groep-p
       registreerGroep(elders.group.id);
       await rpc(bram, 'join_group_with_code', { code: elders.group.invite_code });
       const prive = await maakDoel(bram, 'Privé');
-      psql(`insert into goal_group_links (goal_id, group_id, linked_at) values ('${prive}', '${elders.group.id}', '2020-01-01')`);
+      psql(`${ANTWOORD_NEE} insert into goal_group_links (goal_id, group_id, linked_at) values ('${prive}', '${elders.group.id}', '2020-01-01')`);
       pauzeer(vandaag, vandaag, prive);
       pas(addDays(vandaag, -7), 'now()', 'spent', prive);
       expect(await pauzes(anna, groep)).toEqual([]);
@@ -306,7 +306,7 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'groep-p
         expect(terug, 'de echte RPC geeft de pas terug').toBe(metPas ? '1' : '0');
         expect(await stand()).toEqual(voor);
       } finally {
-        psql(`insert into goal_group_links (goal_id, group_id) values ('${tweede}', '${groep}')`);
+        psql(`${ANTWOORD_NEE} insert into goal_group_links (goal_id, group_id) values ('${tweede}', '${groep}')`);
       }
     }, TEST_TIMEOUT);
 

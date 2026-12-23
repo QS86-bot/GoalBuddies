@@ -16,7 +16,7 @@ import {
   type TestUser,
 } from './harness';
 import { laatOrganisatieAanmaken } from './organisatie-toelating';
-import { psql as psqlKaal, stackBeschikbaarOfFaal } from './psql-stack';
+import { ANTWOORD_NEE, psql as psqlKaal, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
  * Applaus op een goedgekeurde voltooiing — QS8-932, migratie 0382, rij 71 in 002.
@@ -83,7 +83,7 @@ function maakVoltooiing(eigenaar: TestUser, groep: string, titel: string): strin
     `insert into public.goals (owner_id, title, target_date)
      values ('${eigenaar.id}', '${titel}', current_date + 60) returning id`,
   );
-  psql(`insert into public.goal_group_links (goal_id, group_id) values ('${doel}', '${groep}')`);
+  psql(`${ANTWOORD_NEE} insert into public.goal_group_links (goal_id, group_id) values ('${doel}', '${groep}')`);
   const week = psql(
     `insert into public.weekly_goals (goal_id, title, cycle_start_date)
      values ('${doel}', 'Week van ${titel}', current_date) returning id`,
@@ -259,7 +259,7 @@ describe.skipIf(!beschikbaar)('applaus op een goedgekeurde voltooiing', () => {
     groepen.push(tweede.id);
     await doeMee(carol, tweede.code);
     const v = maakVoltooiing(alice, groep, 'Twee groepen');
-    psql(`insert into public.goal_group_links (goal_id, group_id)
+    psql(`${ANTWOORD_NEE} insert into public.goal_group_links (goal_id, group_id)
           select w.goal_id, '${tweede.id}' from public.completions c
           join public.weekly_goals w on w.id = c.weekly_goal_id where c.id = '${v}'`);
     const inEerste = await keurGoed(bob, v, groep, alice);

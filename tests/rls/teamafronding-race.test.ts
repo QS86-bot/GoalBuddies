@@ -96,7 +96,7 @@ describe.runIf(rlsTestsConfigured)('intrekken en goedkeuren tegelijk (QS8-887)',
   async function teamdoelMetAanvraag(titel: string): Promise<string> {
     const td = await rpc(bert, 'maak_teamdoel', { p_group_id: team, p_titel: titel, p_streefdatum: datum(90) });
     const doel = (td.data as { team_goal_id: string }).team_goal_id;
-    const aandeel = ((await rpc(xavi, 'neem_aandeel', { p_team_goal_id: doel })).data as { goal_id: string }).goal_id;
+    const aandeel = ((await rpc(xavi, 'neem_aandeel', { p_team_goal_id: doel, p_antwoord: 'nee' })).data as { goal_id: string }).goal_id;
     const { data: m, error } = await xavi.db.from('milestones').insert({ goal_id: aandeel, title: 'Stap', order_index: 0 } as never).select('id').single();
     expect(error).toBeNull();
     expect((await xavi.db.from('milestones').update({ status: 'done' } as never).eq('id', (m as { id: string }).id)).error).toBeNull();

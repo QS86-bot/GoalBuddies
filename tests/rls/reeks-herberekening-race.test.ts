@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 
 import { afterAll, describe, expect, it } from 'vitest';
 
-import { PSQL_OMGEVING, psql, psqlBasisArgumenten, stackBeschikbaarOfFaal } from './psql-stack';
+import { ANTWOORD_NEE, PSQL_OMGEVING, psql, psqlBasisArgumenten, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
  * Twee herberekeningen van dezelfde reeks tegelijk verliezen niets — QS8-981 (regel 18, de naad).
@@ -84,7 +84,7 @@ function opzet({ venster = '48 hours', gekoppeld = true } = {}): Opstelling {
       values ('${o.groep}', '${o.buddy}', 'admin', 'active'), ('${o.groep}', '${o.eigenaar}', 'member', 'active');
     insert into public.goals (id, owner_id, title, target_date)
       values ('${o.doel}', '${o.eigenaar}', 'Reeksrace', current_date + 90);
-    ${gekoppeld ? `insert into public.goal_group_links (goal_id, group_id) values ('${o.doel}', '${o.groep}');` : ''}
+    ${gekoppeld ? `${ANTWOORD_NEE} insert into public.goal_group_links (goal_id, group_id) values ('${o.doel}', '${o.groep}');` : ''}
     insert into public.weekly_goals (id, goal_id, title, cycle_start_date, status, beoordeelbaar) values
       (gen_random_uuid(), '${o.doel}', 'w1', current_date - 21, 'approved', true),
       (gen_random_uuid(), '${o.doel}', 'w2', current_date - 14, 'approved', true),
@@ -185,6 +185,17 @@ async function race(o: Opstelling, handeling: string, voorRollover?: string): Pr
 /** De vijf SQL-aanroepers van `herbereken_reeks()`, elk met de stand waarin hij haar echt bereikt. */
 const AANROEPERS: Readonly<Record<string, { zet: () => Opstelling; roep: (o: Opstelling) => string }>> = {
   award_points_on_approval: { zet: () => opzet(), roep: keurGoed },
+  // Batch M: QS8-926 (0387) voegde deze aanroeper toe, naast QS8-981 (0404). Zelf afvinken in een groep zonder
+  // goedkeuring: de week staat dan nog op todo, en de trigger op completions roept de functie aan.
+  bevestig_week_zelf: {
+    zet: () => {
+      const o = opzet();
+      psql(`update public.weekly_goals set status = 'todo'
+              where id = (select weekly_goal_id from public.completions where id = '${o.voltooiing}')`);
+      return o;
+    },
+    roep: (o) => `select public.bevestig_week_zelf('${o.voltooiing}');`,
+  },
   keur_vastgelopen_goedkeuringen_goed: {
     zet: () => opzet({ gekoppeld: false }),
     roep: (o) => `select public.keur_vastgelopen_goedkeuringen_goed(7, array['${o.eigenaar}']::uuid[]);`,

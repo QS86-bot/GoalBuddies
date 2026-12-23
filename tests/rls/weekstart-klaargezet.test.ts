@@ -4,7 +4,7 @@ import { mogelijkeCyclusstarts } from '../../src/modules/goals/cyclusgrens';
 import { addDays, localDateIn, now, userCycleOn, weekdayOf, type IsoDate } from '../../src/shared/time';
 
 import { proefCode } from './proefid';
-import { psql, stackBeschikbaarOfFaal } from './psql-stack';
+import { ANTWOORD_NEE, psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
  * Je week-startdag verzetten met een weekdoel dat al voor volgende week klaarstaat — QS8-1009, migratie 0405.
@@ -57,7 +57,7 @@ function opzet({ oud }: Wissel): string {
     insert into groups (id, name, created_by, invite_code, tz) select grp, 'G', bud, '${proefCode('wk', 1)}', '${TZ}' from v;
     insert into group_members (group_id, user_id, role, status)
       select grp, bud, 'admin', 'active' from v union all select grp, uid, 'member', 'active' from v;
-    insert into goal_group_links (goal_id, group_id) select goal, grp from v;
+    ${ANTWOORD_NEE} insert into goal_group_links (goal_id, group_id) select goal, grp from v;
     set local session_replication_role = replica;
     insert into weekly_goals (goal_id, title, cycle_start_date, status)
       select goal, 'reeks', '${oud}'::date - 7 * n, 'approved' from v, generate_series(1, 4) n;

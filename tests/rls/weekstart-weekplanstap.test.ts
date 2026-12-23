@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { addDays, localDateIn, now, weekdayOf, type IsoDate } from '../../src/shared/time';
 
 import { proefCode } from './proefid';
-import { psql, psqlParallel, stackBeschikbaarOfFaal } from './psql-stack';
+import { ANTWOORD_NEE, psql, psqlParallel, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
  * Je week-startdag verzetten met een weekplanstap die al gestart is — QS8-1010, migratie 0406.
@@ -54,7 +54,7 @@ function opzet({ oud }: Pick<Wissel, 'oud'>): string {
     insert into groups (id, name, created_by, invite_code, tz) select grp, 'G', bud, '${proefCode('wp', 1)}', '${TZ}' from v;
     insert into group_members (group_id, user_id, role, status)
       select grp, bud, 'admin', 'active' from v union all select grp, uid, 'member', 'active' from v;
-    insert into goal_group_links (goal_id, group_id) select goal, grp from v;
+    ${ANTWOORD_NEE} insert into goal_group_links (goal_id, group_id) select goal, grp from v;
     insert into weekly_plan_steps (goal_id, order_index, title) select goal, k, 'stap ' || k from v, generate_series(1, 3) k;
   `;
 }

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { addDays, localDateIn, now, weekdayOf, type IsoDate } from '../../src/shared/time';
 
 import { proefCode } from './proefid';
-import { psql, stackBeschikbaarOfFaal } from './psql-stack';
+import { ANTWOORD_NEE, psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
  * Je week-startdag verzetten met een adempauze: de pauze verhuist mee — QS8-978, migratie 0392.
@@ -50,7 +50,7 @@ function opzet({ oud }: Wissel, status = 'todo'): string {
       select grp, 'G', bud, '${proefCode('wa', 1)}', '${TZ}' from v;
     insert into group_members (group_id, user_id, role, status)
       select grp, bud, 'admin', 'active' from v union all select grp, uid, 'member', 'active' from v;
-    insert into goal_group_links (goal_id, group_id) select goal, grp from v;
+    ${ANTWOORD_NEE} insert into goal_group_links (goal_id, group_id) select goal, grp from v;
     set local session_replication_role = replica;
     insert into weekly_goals (goal_id, title, cycle_start_date, status)
       select goal, 'reeks', '${oud}'::date - 7 * n, 'approved' from v, generate_series(4, 7) n;
