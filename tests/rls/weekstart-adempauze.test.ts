@@ -6,7 +6,7 @@ import { proefCode } from './proefid';
 import { psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * Je week-startdag verzetten met een adempauze: de pauze verhuist mee — QS8-978, migratie 0367.
+ * Je week-startdag verzetten met een adempauze: de pauze verhuist mee — QS8-978, migratie 0392.
  *
  * ⚠️⚠️ **De naad: `zet_week_startdag()` en `sluit_verstreken_weken_af()`.** De eerste verhuisde het open weekdoel
  *    maar niet de pauze; de tweede zocht daarna een pauze over de níeuwe datum en vond niets. Elk van de twee klopte
@@ -105,7 +105,7 @@ const SOORTEN: readonly [string, number, number][] = [
   ['één week, begint volgende week', 1, 1],
 ];
 
-describe.skipIf(!beschikbaar)('QS8-978 — de adempauze verhuist mee met de week-startdag (0367)', () => {
+describe.skipIf(!beschikbaar)('QS8-978 — de adempauze verhuist mee met de week-startdag (0392)', () => {
   // ⚠️ `dezelfde dag` is de controle: zo loopt het zonder wissel af, en precies dat moet er mét wissel ook uitkomen.
   describe.each([GELIJK, LATER, EERDER])('$naam', (wissel) => {
     it.each(SOORTEN)('%s: evenveel weken vrijgesteld als ingesteld', (_, van, tot) => {

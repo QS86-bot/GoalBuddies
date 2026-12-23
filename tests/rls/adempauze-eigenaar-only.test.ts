@@ -66,7 +66,7 @@ const REGISTER: Readonly<Record<string, string>> = {
   sluit_verstreken_weken_af:
     'SECURITY DEFINER, alleen service_role (0335, QS8-687); leest `breathers` van de eigenaar die hij afsluit, om een verstreken week vrij te stellen in plaats van gemist te boeken, en geeft geen rij terug.',
   zet_week_startdag:
-    'SECURITY DEFINER (QS8-978, 0367); leest en verplaatst alleen eigen rijen (`user_id = v_uid`) als de eigenaar zijn week-startdag verzet, en geeft geen pauze terug, alleen hoeveel weekdoelen er meegingen.',
+    'SECURITY DEFINER (QS8-978, 0392); leest en verplaatst alleen eigen rijen (`user_id = v_uid`) als de eigenaar zijn week-startdag verzet, en geeft geen pauze terug, alleen hoeveel weekdoelen er meegingen.',
   annuleer_adempauze:
     'SECURITY DEFINER; leest en verwijdert alleen de eigen rij (`user_id = v_uid`).',
   open_adempauzeroutes:

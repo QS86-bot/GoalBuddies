@@ -1,4 +1,4 @@
--- 0367_de_adempauze_verhuist_mee_met_de_week_startdag.sql — een lopende of geplande adempauze verhuist mee als je je
+-- 0392_de_adempauze_verhuist_mee_met_de_week_startdag.sql — een lopende of geplande adempauze verhuist mee als je je
 -- week-startdag verzet (QS8-978, besluit Quinten 23-12-2026).
 --
 -- ROLLBACK-PAD:
@@ -162,7 +162,7 @@ begin
   --    dan hoort er geen lege `update` te draaien die `updated_at` aanraakt.
   if p_nieuwe_start <> p_oude_start then
     -- ---------------------------------------------------------------------
-    -- De adempauze verhuist mee — QS8-978 (0367)
+    -- De adempauze verhuist mee — QS8-978 (0392)
     -- ---------------------------------------------------------------------
     --
     -- Lopend én gepland (besluit Quinten 23-12-2026). Geen weekberekening: alles
