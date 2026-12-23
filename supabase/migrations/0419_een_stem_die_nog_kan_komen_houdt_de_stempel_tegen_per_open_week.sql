@@ -176,10 +176,12 @@ as $$
     from completions c
     where c.id = p_completion_id
   ),
-  -- De eerste indiening van deze week (het venster van `vastgelopen_goedkeuringen()`): een uitzetting daarvóór zat
-  -- niet in de bevroren drempel en is geen spook.
-  week_begin as (
-    select min(e.submitted_at) as op
+  -- Elke indiening in het weekvenster. ⚠️ Herreview ronde 9 (M1): een spook moet lid geweest zijn bij een indiening
+  --    in dit venster, en ná die indiening eruit gezet zijn. 📏 Met alleen "toegetreden vóór deze indiening" en
+  --    "eruit gezet na de eerste" telde een vreemde die tussen twee indieningen kwam en ging als spook, en zette het
+  --    opnieuw indienen een eerlijke eigenaar voorgoed vast. Dat was de regressie van ronde 4 en 5 opnieuw.
+  venster as (
+    select e.submitted_at as op
     from completions  c
     join weekly_goals w  on w.id = c.weekly_goal_id
     join weekly_goals we on we.goal_id = w.goal_id
@@ -187,6 +189,7 @@ as $$
                         and we.cycle_start_date < w.cycle_start_date + 7
     join completions  e  on e.weekly_goal_id = we.id
     where c.id = p_completion_id
+      and e.submitted_at is not null
   ),
   -- De groepen waarin een spook kan zitten: elke groep die nu gekoppeld is (ook gearchiveerd of slapend), en elke
   -- groep die bij deze indiening een bevroren drempel kreeg. ⚠️ Security-review ronde 8 (M1) mat dat de eigenaar
@@ -224,7 +227,6 @@ as $$
       and m.group_id in (select k.group_id from kring k)
       and m.status   = 'inactive'
       and m.user_id <> p_owner
-      and m.joined_at <= (select op from eerste)
       and exists (
         select 1
         from group_events e
@@ -232,7 +234,7 @@ as $$
           and e.subject_id = m.user_id
           and e.event_type = 'member_removed'
           and e.actor_id   = p_owner
-          and e.created_at > (select op from week_begin)
+          and exists (select 1 from venster v where m.joined_at <= v.op and v.op < e.created_at)
           and e.created_at = (
             select max(e2.created_at) from group_events e2
             where e2.group_id = m.group_id and e2.subject_id = m.user_id and e2.event_type = 'member_removed'
@@ -724,28 +726,34 @@ begin
               --    K1: anders kreeg een eerlijke eigenaar die op een vraag om toelichting antwoordde de stempel).
               and (
                 m.status <> 'inactive'
-                or m.joined_at <= (
-                  -- Een nieuwkomer die er bij geen enkele eerdere indiening van deze week was, bepaalde de drempel
-                  -- niet (security-review ronde 4) en telt na een uitzetting niet mee in de ondergrens. De laatste
-                  -- eerdere indiening telt, niet de eerste (ronde 5): wie vóór een opnieuw indienen toetrad, verhoogde
-                  -- die drempel wél.
-                  select max(e2.submitted_at)
-                  from completions  e2
-                  join weekly_goals w2 on w2.id = e2.weekly_goal_id
-                  where w2.goal_id = doel
-                    and w2.cycle_start_date > cyclus - 7
-                    and w2.cycle_start_date < cyclus + 7
-                    and e2.id <> new.id
-                )
-                and (
-                  select e.actor_id
+                -- Een eruit gezet lid telt alleen als het lid was bij een eerdere indiening van deze week en ná die
+                -- indiening door de eigenaar eruit gezet is (security-review ronde 4 en 5; herreview ronde 9). 📏 Ronde 9
+                -- mat dat zonder de tweede helft een uitzetting uit een eerdere week meetelde (M3), en dat met alleen
+                -- "toegetreden vóór de laatste eerdere indiening" een vreemde die tussen twee indieningen kwam en ging
+                -- meetelde (M1). Allebei zetten ze een eerlijke eigenaar vast.
+                or exists (
+                  select 1
                   from group_events e
                   where e.group_id   = m.group_id
                     and e.subject_id = m.user_id
                     and e.event_type = 'member_removed'
-                  order by e.created_at desc
-                  limit 1
-                ) = eigenaar
+                    and e.actor_id   = eigenaar
+                    and e.created_at = (
+                      select max(e3.created_at) from group_events e3
+                      where e3.group_id = m.group_id and e3.subject_id = m.user_id and e3.event_type = 'member_removed'
+                    )
+                    and exists (
+                      select 1
+                      from completions  e2
+                      join weekly_goals w2 on w2.id = e2.weekly_goal_id
+                      where w2.goal_id = doel
+                        and w2.cycle_start_date > cyclus - 7
+                        and w2.cycle_start_date < cyclus + 7
+                        and e2.id <> new.id
+                        and m.joined_at <= e2.submitted_at
+                        and e2.submitted_at < e.created_at
+                    )
+                )
               )
           ) n
           where vorig.group_id = l.group_id
@@ -773,6 +781,9 @@ begin
          and r.approvals_required > vereiste_goedkeuringen(r.group_id, eigenaar)
      )
      and not drempel_haalbaar(new.id, eigenaar, null, null)
+     -- ⚠️ Herreview ronde 9 (M2): een week die de stempel al dekt, zit al vast. Opnieuw stempelen schoof de stempel
+     --    naar nu en nam een latere week zonder eigen uitzetting mee.
+     and not stempel_dekt_week(new.id)
   then
     update goals set beoordelaar_weggehaald_op = now() where id = doel;
   end if;
