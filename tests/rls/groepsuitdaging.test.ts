@@ -422,7 +422,7 @@ describe.runIf(rlsTestsConfigured)('de groepsuitdaging (0397)', () => {
     expect((await start(anna, g, { p_regels: 'Regel' })).ok).toBe(true);
     const s = await lees(bram, g);
     expect(Object.keys(s).sort()).toEqual(['actief', 'laatste']);
-    // De schrijver staat er sinds 0368 bij (QS8-948, besluit Quinten 23-12); de uitslag blijft zonder naam.
+    // De schrijver staat er sinds 0398 bij (QS8-948, besluit Quinten 23-12); de uitslag blijft zonder naam.
     expect(Object.keys(s.actief ?? {}).sort()).toEqual(['ends_on', 'id', 'regels', 'schrijver', 'starts_on', 'van_mij']);
     expect(Object.keys(s.laatste ?? {}).sort()).toEqual(['ends_on', 'stand', 'starts_on', 'weken']);
   }, TEST_TIMEOUT);

@@ -630,7 +630,7 @@ al wel, maar houdt een oude app zijn oude antwoord. Er zijn geen nieuwe typen no
 3. `npm run types:db`, daarna de tijdelijke typebrug weg (kop van `src/modules/buddies/uitdaging.tijdelijk.ts`, en de
    regel `soort` bij `OpenstaandeMelding` in `veiligheid.ts`), en in `scripts/adviseur-controle.mjs` het plafond van
    aanroepbare definer-functies met vier omhoog.
-4. 0368 (QS8-948, meldpad voor de afspraak) gaat in dezelfde ronde, direct na 0367 en vóór de deploy.
+4. 0398 (QS8-948, meldpad voor de afspraak) gaat in dezelfde ronde, direct na 0397 en vóór de deploy.
 
 ### 2.5d Een adempauze geeft een verbruikte weekpas terug (QS8-861, migratie 0353) — volgorde
 

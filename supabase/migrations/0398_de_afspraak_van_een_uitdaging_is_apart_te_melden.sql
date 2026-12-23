@@ -1,4 +1,4 @@
--- 0368_de_afspraak_van_een_uitdaging_is_apart_te_melden.sql — melden kan nu ook de afspraak van een uitdaging (QS8-948)
+-- 0398_de_afspraak_van_een_uitdaging_is_apart_te_melden.sql — melden kan nu ook de afspraak van een uitdaging (QS8-948)
 --
 -- ROLLBACK-PAD:
 --   drop function if exists public.meld_uitdaging(uuid, uuid, text, text);
@@ -280,13 +280,13 @@ grant execute on function public.groepsuitdaging(uuid) to authenticated;
 
 comment on function public.groepsuitdaging(uuid) is
   'De lopende of geplande uitdaging van een groep en de laatst afgelopen (QS8-935), voor een lid van een levende groep. '
-  'De enige naam is die van de schrijver van de afspraak (0368); geen tussenstand en geen doelaantal. De uitslag is een '
+  'De enige naam is die van de schrijver van de afspraak (0398); geen tussenstand en geen doelaantal. De uitslag is een '
   'groepstotaal dat veertien dagen na de laatste dag eenmalig vastgelegd wordt. Alle anderen krijgen hetzelfde lege antwoord.';
 
 comment on table public.group_challenges is
   'Een uitdaging die een beheerder voor zijn groep start (QS8-935). Geen enkele client leest of schrijft hier: de weg '
   'erin is start_groepsuitdaging() en stop_groepsuitdaging(), de weg eruit groepsuitdaging(). Wie hem startte staat '
-  'in started_by (0368) en in group_events.';
+  'in started_by (0398) en in group_events.';
 
 -- ---------------------------------------------------------------------------
 -- 6. De derde route: niemand in de groep behalve de melder (besluit Quinten, 23-12-2026)
@@ -318,7 +318,7 @@ revoke all on function public.mag_melding_als_afspraak(uuid, text, uuid, uuid) f
 
 comment on function public.mag_melding_als_afspraak(uuid, text, uuid, uuid) is
   'Route (c): platformbeheerder, een melding over een afspraak die niemand in de groep behalve de melder kan '
-  'beoordelen — QS8-948, 0368.';
+  'beoordelen — QS8-948, 0398.';
 
 -- ---------------------------------------------------------------------------
 -- 7. De beoordelaar ziet de soort
@@ -413,7 +413,7 @@ grant execute on function public.openstaande_meldingen(integer, timestamptz, uui
 
 comment on function public.openstaande_meldingen(integer, timestamptz, uuid) is
   'Openstaande meldingen voor de groepsbeheerder, plus de gevallen die de groep zelf niet kán afhandelen voor de '
-  'platformbeheerder — QS8-586, versmald in 0297, met de soort sinds 0368. Zonder reporter_id, en nooit over jezelf.';
+  'platformbeheerder — QS8-586, versmald in 0297, met de soort sinds 0398. Zonder reporter_id, en nooit over jezelf.';
 
 -- ---------------------------------------------------------------------------
 -- 8. De afhandeling kent dezelfde derde route
@@ -483,7 +483,7 @@ $function$;
 
 comment on function public.handel_melding_af(uuid, text) is
   'De enige weg naar een andere meldingsstatus; legt vast wie het besloot en '
-  'wanneer — QS8-586, versmald in 0297, met de derde route sinds 0368. Nooit over jezelf.';
+  'wanneer — QS8-586, versmald in 0297, met de derde route sinds 0398. Nooit over jezelf.';
 
 revoke all on function public.handel_melding_af(uuid, text) from public, anon;
 grant execute on function public.handel_melding_af(uuid, text) to authenticated;

@@ -17,14 +17,14 @@ import type { Meldreden } from './veiligheid-schemas';
  * ⚠️ **De grens zit in de database.** `start_groepsuitdaging()` en `stop_groepsuitdaging()` toetsen de beheerder, de
  *    soort groep, de bevestiging en de datums; deze module vertaalt alleen de reden naar een zin.
  *
- * ⚠️ **Er komt hier nooit een tussenstand binnen**, en de enige naam is die van de schrijver van de afspraak (0368).
+ * ⚠️ **Er komt hier nooit een tussenstand binnen**, en de enige naam is die van de schrijver van de afspraak (0398).
  */
 const actiefSchema = z.object({
   id: z.string(),
   starts_on: z.string(),
   ends_on: z.string(),
   regels: z.string().nullable(),
-  /** Alleen gevuld bij een afspraak (0368). `null` als de schrijver geen account meer heeft. */
+  /** Alleen gevuld bij een afspraak (0398). `null` als de schrijver geen account meer heeft. */
   schrijver: z.string().nullable(),
   van_mij: z.boolean(),
 });
@@ -119,7 +119,7 @@ export async function stopUitdaging(groupId: string, bevestigd: boolean): Promis
 }
 
 /**
- * Meld de afspraak van een uitdaging — QS8-948, migratie 0368.
+ * Meld de afspraak van een uitdaging — QS8-948, migratie 0398.
  *
  * ⚠️ **De client zegt niet wie er gemeld wordt of wat er stond.** De database leest schrijver en tekst uit de rij
  *    bij `uitdagingId`, de uitdaging die de gebruiker op het scherm zag.

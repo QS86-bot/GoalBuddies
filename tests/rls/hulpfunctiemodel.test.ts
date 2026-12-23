@@ -140,7 +140,7 @@ const REGISTER: Readonly<Record<string, Rij>> = {
     archief: false,
     open: false,
     reden:
-      'Route (c) voor een melding over een uitdagingsafspraak (0368, QS8-948): de platformbeheerder als er naast ' +
+      'Route (c) voor een melding over een uitdagingsafspraak (0398, QS8-948): de platformbeheerder als er naast ' +
       'schrijver en melder geen actieve beheerder is. Eén toets, `not exists`, en net als de andere routes zonder ' +
       'archieftoets. Getoetst in tests/rls/uitdaging-melden.test.ts.',
   },

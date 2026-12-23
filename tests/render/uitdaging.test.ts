@@ -21,7 +21,7 @@ const mocks = vi.hoisted(() => ({
   leesfout: false,
 }));
 
-/** De vorm van `groepsuitdaging()` sinds 0368. */
+/** De vorm van `groepsuitdaging()` sinds 0398. */
 function actief(starts_on: string, ends_on: string, regels: string | null, over: Record<string, unknown> = {}) {
   return { id: 'u-1', starts_on, ends_on, regels, schrijver: regels === null ? null : 'Sanne', van_mij: false, ...over };
 }

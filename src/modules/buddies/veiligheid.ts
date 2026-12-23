@@ -264,7 +264,7 @@ export async function verwijderLid(
  *    waaróm er gemeld is.
  */
 export type OpenstaandeMelding = Database['public']['Functions']['openstaande_meldingen']['Returns'][number] & {
-  // ⚠️ Tijdelijk: 0368 staat nog niet op productie, dus de gegenereerde typen kennen `soort` niet. Na de uitrol
+  // ⚠️ Tijdelijk: 0398 staat nog niet op productie, dus de gegenereerde typen kennen `soort` niet. Na de uitrol
   //    `npm run types:db` en deze regel weg.
   readonly soort?: string;
 };

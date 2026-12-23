@@ -83,7 +83,7 @@ export function bannervorm(
 
 /**
  * Welke uitdaging dit lid kan melden — QS8-948. `null` betekent: geen meldknop. Er moet een afspraak zijn met een
- * schrijver die je niet zelf bent; `meld_uitdaging()` (0368) weigert die gevallen nog eens.
+ * schrijver die je niet zelf bent; `meld_uitdaging()` (0398) weigert die gevallen nog eens.
  */
 export function meldbareUitdaging(vorm: Bannervorm): string | null {
   if (vorm.soort !== 'loopt' && vorm.soort !== 'gepland') return null;

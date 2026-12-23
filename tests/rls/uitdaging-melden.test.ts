@@ -6,7 +6,7 @@ import { uitdagingsstarten } from '../../src/modules/buddies/periods';
 import { addDays, localDateIn, now, type TimeZone } from '../../src/shared/time';
 
 /**
- * De afspraak van een uitdaging is apart te melden en de banner noemt wie hem schreef — QS8-948, migratie 0368.
+ * De afspraak van een uitdaging is apart te melden en de banner noemt wie hem schreef — QS8-948, migratie 0398.
  *
  * ⚠️ **De belofte is een eigenschap van het geheel:** de melding gaat over de schrijver, draagt de tekst die de melder
  *    zag, overleeft het stoppen, bereikt een beoordelaar die niet de schrijver is, en niemand anders ziet er iets van.
@@ -90,7 +90,7 @@ async function regelsInDeTabel(groep: Groep): Promise<(string | null)[]> {
   return (r.data as unknown as { regels: string | null }[]).map((x) => x.regels);
 }
 
-describe.runIf(rlsTestsConfigured)('de afspraak van een uitdaging melden (0368)', () => {
+describe.runIf(rlsTestsConfigured)('de afspraak van een uitdaging melden (0398)', () => {
   let anna: TestUser; // beheerder en schrijver
   let bram: TestUser; // lid
   let dirk: TestUser; // tweede beheerder
@@ -295,7 +295,7 @@ const METEN = stackBeschikbaarOfFaal(
   import.meta.url,
 );
 
-describe.skipIf(!METEN || !rlsTestsConfigured)('stoppen terwijl de schrijver zijn account verwijdert (0368)', () => {
+describe.skipIf(!METEN || !rlsTestsConfigured)('stoppen terwijl de schrijver zijn account verwijdert (0398)', () => {
   afterAll(async () => {
     await removeTestUsers();
   }, SETUP_TIMEOUT);

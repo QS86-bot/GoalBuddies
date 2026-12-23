@@ -14,7 +14,7 @@ Vervolg op bevinding M1 uit de security-review van QS8-935: een beheerder schrij
 5. De melding bewaart een kopie van de afspraak.
 6. Dezelfde vijf redenen. Na een melding verandert er niets voor de anderen.
 
-## Hoe het gebouwd is (migratie 0368)
+## Hoe het gebouwd is (migratie 0398)
 
 - `group_challenges.started_by`, gevuld door een trigger, zodat `start_groepsuitdaging()` niet gekopieerd hoefde.
 - Een aparte `meld_uitdaging()`: de client geeft alleen de uitdaging die hij zag; schrijver en tekst leest de database.
