@@ -5,7 +5,6 @@ import { type Resultaat } from '../../shared/api';
 import { t, type Sleutel } from '../../shared/i18n';
 import { schoneVrijeTekst } from '../../shared/tekst';
 
-import { uitdagingDb } from './uitdaging.tijdelijk';
 import { type Meldreden } from './veiligheid-schemas';
 
 /**
@@ -26,7 +25,7 @@ import { type Meldreden } from './veiligheid-schemas';
  *    weten dat je geblokkeerd bent, en dat is geen omissie.
  */
 
-function meldingBijReden(reden: string | undefined): string {
+export function meldingBijReden(reden: string | undefined): string {
   const bekend: Readonly<Record<string, Sleutel>> = {
     rate_limited: 'melden.te_veel',
     not_member: 'melden.geen_lid',
@@ -52,7 +51,7 @@ function meldingBijReden(reden: string | undefined): string {
   return t(sleutel ?? 'melden.mislukt');
 }
 
-interface Uitkomst {
+export interface Uitkomst {
   ok?: boolean;
   reason?: string;
   ontkoppelde_doelen?: number;
@@ -77,37 +76,6 @@ export async function meldBericht(
     p_reden: reden,
     p_toelichting: toelichting.trim() === '' ? null : toelichting,
   });
-}
-
-/**
- * Meld de afspraak van een uitdaging — QS8-948, migratie 0368.
- *
- * ⚠️ **De client zegt niet wie er gemeld wordt of wat er stond.** De database leest schrijver en tekst uit de rij
- *    bij `uitdagingId`, de uitdaging die de gebruiker op het scherm zag.
- */
-export async function meldUitdaging(
-  groupId: string,
-  uitdagingId: string,
-  reden: Meldreden,
-  toelichting: string,
-): Promise<Resultaat<true>> {
-  const schoon = schoneVrijeTekst(toelichting);
-  const { data, error } = await uitdagingDb().rpc('meld_uitdaging', {
-    p_group_id: groupId,
-    p_uitdaging_id: uitdagingId,
-    p_reden: reden,
-    ...(schoon === '' ? {} : { p_toelichting: schoon }),
-  });
-
-  if (error) {
-    reportError(error, 'safety.report', { group_id: groupId });
-    return { ok: false, melding: t('melden.mislukt') };
-  }
-
-  const uit = data as unknown as Uitkomst;
-  if (uit.ok !== true) return { ok: false, melding: meldingBijReden(uit.reason) };
-
-  return { ok: true, waarde: true };
 }
 
 export async function meldPersoon(

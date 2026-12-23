@@ -209,6 +209,12 @@ const TOEGESTAAN: Readonly<Record<string, string>> = {
     'points_ledger is eigenaar-only (domeinregel 10). De enige uitzondering is ' +
     'groep_klassement() (sinds A57 aan `klassement_aan` en niet meer aan open), en die geeft wat je in díe groep verdiend hebt — ' +
     'geen totaal, geen delta, geen datum, en cycle_missed boekt zonder group_id.',
+  'uitdaging.meld_uitleg':
+    'QS8-948: de schrijver is in beide routes van 0297 uitgesloten als beoordelaar, en dat hij de enige beheerder is ' +
+    'stuurt de melding naar de platformbeheerder. Getoetst in tests/rls/uitdaging-melden.test.ts.',
+  'uitdaging.gemeld':
+    'QS8-948: een melding ziet alleen de beoordelaar (0297), en de gemelde schrijver is daar in beide routes van ' +
+    'uitgesloten. Getoetst in tests/rls/uitdaging-melden.test.ts.',
   'melden.niet_zichtbaar':
     'reports_select geeft de rij aan de melder en aan een beheerder die niet zelf het ' +
     'onderwerp is. De gemelde persoon staat in geen van beide takken. ⚠️ Niet nagemeten in ' +

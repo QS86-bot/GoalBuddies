@@ -21,6 +21,11 @@ const mocks = vi.hoisted(() => ({
   leesfout: false,
 }));
 
+/** De vorm van `groepsuitdaging()` sinds 0368. */
+function actief(starts_on: string, ends_on: string, regels: string | null, over: Record<string, unknown> = {}) {
+  return { id: 'u-1', starts_on, ends_on, regels, schrijver: regels === null ? null : 'Sanne', van_mij: false, ...over };
+}
+
 vi.mock('@/lib/observability', () => ({ reportError: vi.fn() }));
 vi.mock('@/lib/supabase', () => ({
   supabase: () => ({
@@ -31,7 +36,7 @@ vi.mock('@/lib/supabase', () => ({
       }
       if (mocks.antwoord.ok === true && naam === 'start_groepsuitdaging') {
         const start = args.p_start as string;
-        mocks.stand = { actief: { starts_on: start, ends_on: '2026-11-14', regels: args.p_regels ?? null }, laatste: null };
+        mocks.stand = { actief: actief(start, '2026-11-14', (args.p_regels as string | undefined) ?? null), laatste: null };
       }
       return { data: mocks.antwoord, error: null };
     },
@@ -101,7 +106,7 @@ describe('de uitdaging van beheer tot banner', () => {
   });
 
   it('stopt pas na het bevestigingsblad', async () => {
-    mocks.stand = { actief: { starts_on: '2026-09-27', ends_on: '2026-10-24', regels: 'Regel' }, laatste: null };
+    mocks.stand = { actief: actief('2026-09-27', '2026-10-24', 'Regel'), laatste: null };
     const scherm = await beheer();
     await scherm.klik(t('uitdaging.stop_knop'));
     expect(schrijfacties()).toEqual([]);
@@ -116,7 +121,7 @@ describe('de uitdaging van beheer tot banner', () => {
   });
 
   it('de banner toont de aftelling, de week, de afspraak en de vaste zin', async () => {
-    mocks.stand = { actief: { starts_on: '2026-09-27', ends_on: '2026-10-24', regels: 'Elke week één ding' }, laatste: null };
+    mocks.stand = { actief: actief('2026-09-27', '2026-10-24', 'Elke week één ding'), laatste: null };
     const tekst = (await banner()).tekst();
     expect(tekst).toContain(t('uitdaging.nog_dagen', { n: 24 }));
     expect(tekst).toContain(t('uitdaging.week_van', { week: 1, weken: 4, datum: toonDatum('2026-10-24', opmaaktaal()) }));
@@ -146,10 +151,44 @@ describe('de uitdaging van beheer tot banner', () => {
     focus.aan = true;
     const scherm = await banner();
     expect(mocks.aanroepen.length).toBe(1);
-    mocks.stand = { actief: { starts_on: '2026-10-04', ends_on: '2026-10-31', regels: null }, laatste: null };
+    mocks.stand = { actief: actief('2026-10-04', '2026-10-31', null), laatste: null };
     await focus.opnieuw();
     await act(async () => {});
     expect(mocks.aanroepen.length).toBe(2);
     expect(scherm.tekst()).toContain(t('uitdaging.begint_over', { n: 3 }));
+  });
+
+  // --- QS8-948: van de knop onder de afspraak tot de RPC -------------------------------------
+
+  it('noemt de schrijver en stuurt een melding met de uitdaging die je zag', async () => {
+    mocks.stand = { actief: actief('2026-09-27', '2026-10-24', 'Regel'), laatste: null };
+    const scherm = await banner();
+    expect(scherm.tekst()).toContain(t('uitdaging.geschreven_door', { naam: 'Sanne' }));
+    await scherm.klik(t('uitdaging.melden_knop'));
+    expect(scherm.tekst()).toContain(t('uitdaging.meld_uitleg'));
+    expect(scherm.tekst()).not.toContain(t('melden.wat_gebeurt_er'));
+    await scherm.klik(t('melden.versturen'));
+    await scherm.wacht();
+    expect(schrijfacties().filter((a) => a.naam === 'meld_uitdaging')).toEqual([
+      { naam: 'meld_uitdaging', args: { p_group_id: 'g-1', p_uitdaging_id: 'u-1', p_reden: 'harassment' } },
+    ]);
+    expect(scherm.tekst()).toContain(t('uitdaging.gemeld'));
+  });
+
+  it('toont bij een weigering de reden en geen bevestiging', async () => {
+    mocks.stand = { actief: actief('2026-09-27', '2026-10-24', 'Regel'), laatste: null };
+    mocks.antwoord = { ok: false, reason: 'unknown_challenge' };
+    const scherm = await banner();
+    await scherm.klik(t('uitdaging.melden_knop'));
+    await scherm.klik(t('melden.versturen'));
+    await scherm.wacht();
+    expect(scherm.tekst()).toContain(t('melden.afspraak_weg'));
+    expect(scherm.tekst()).not.toContain(t('uitdaging.gemeld'));
+  });
+
+  it('biedt de schrijver zelf geen meldknop', async () => {
+    mocks.stand = { actief: actief('2026-09-27', '2026-10-24', 'Regel', { van_mij: true }), laatste: null };
+    const scherm = await banner();
+    expect(scherm.knoppen()).not.toContain(t('uitdaging.melden_knop'));
   });
 });

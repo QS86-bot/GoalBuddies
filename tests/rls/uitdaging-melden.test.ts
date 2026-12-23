@@ -1,6 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { adminDb, createTestUser, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import { psql, psqlParallel, stackBeschikbaarOfFaal } from './psql-stack';
 import { uitdagingsstarten } from '../../src/modules/buddies/periods';
 import { addDays, localDateIn, now, type TimeZone } from '../../src/shared/time';
 
@@ -212,4 +213,50 @@ describe.runIf(rlsTestsConfigured)('de afspraak van een uitdaging melden (0368)'
     expect(await actief(bram, g)).toMatchObject({ id, regels: null, schrijver: null });
     expect(await meld(bram, g, id)).toEqual({ ok: false, reason: 'unknown_challenge' });
   });
+});
+
+// ---------------------------------------------------------------------------
+// De naad: stoppen en de schrijver verwijderen, tegelijk (security-review, M1)
+// ---------------------------------------------------------------------------
+
+const METEN = stackBeschikbaarOfFaal(
+  "select 1 from pg_proc where proname = 'wis_afspraak_bij_vertrek';",
+  import.meta.url,
+);
+
+describe.skipIf(!METEN || !rlsTestsConfigured)('stoppen terwijl de schrijver zijn account verwijdert (0368)', () => {
+  afterAll(async () => {
+    await removeTestUsers();
+  }, SETUP_TIMEOUT);
+
+  // ⚠️ Sessie A houdt de groepsrij vast zoals `stop_groepsuitdaging()` dat doet en stopt pas als B binnen is.
+  //    Neemt de trigger eerst de uitdaging en dan de groep, dan is dit een deadlock.
+  it(
+    'allebei slagen, zonder deadlock',
+    async () => {
+      const [schrijver, stopper] = await Promise.all([createTestUser('meld-naad-a'), createTestUser('meld-naad-b')]);
+      const g = await maakGroep(schrijver, 'Meld-naad');
+      await laatMeedoen(stopper, g.code);
+      await maakBeheerder(g, stopper);
+      await start(schrijver, g);
+
+      const uit = await psqlParallel(
+        [
+          `begin;
+             select id from public.groups where id = '${g.id}' for no key update;
+             select pg_sleep(2);
+             set local role authenticated;
+             select set_config('request.jwt.claims', '{"sub":"${stopper.id}","role":"authenticated"}', true);
+             select public.stop_groepsuitdaging('${g.id}', true)::text;
+           commit;`,
+          `select pg_sleep(0.7); delete from auth.users where id = '${schrijver.id}';`,
+        ],
+        { gelijktijdig: 2 },
+      );
+
+      expect(uit.join('\n')).toContain('"ok": true');
+      expect(psql(`select count(*) from auth.users where id = '${schrijver.id}';`).trim()).toBe('0');
+    },
+    SETUP_TIMEOUT,
+  );
 });

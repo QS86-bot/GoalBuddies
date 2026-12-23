@@ -238,7 +238,7 @@ describe('het oordeel', () => {
 });
 
 describe('het echte register', () => {
-  it('draagt negentien rijen, en elke rij wijst naar een bestand dat bestaat', () => {
+  it('draagt twintig rijen, en elke rij wijst naar een bestand dat bestaat', () => {
     const rijen = Object.entries(GEEN_AANROEPER_STUURT_NULL);
 
     // 📏 Gemeten op 24-09-2026 tegen een lokaal schema op `0298`: 24 argumenten
@@ -246,7 +246,8 @@ describe('het echte register', () => {
     // 📏 09-12-2026 (QS8-869, lokaal schema op `0358`): 26 argumenten, 18 met een reden — de cursor van
     //    `mijn_klassementen` (`p_na_at`, `p_na_id`) kwam erbij.
     // 📏 22-12-2026 (QS8-935, lokaal schema op `0367`): `start_groepsuitdaging.p_regels` kwam erbij.
-    expect(rijen).toHaveLength(19);
+    // 📏 23-12-2026 (QS8-948): `meld_uitdaging.p_toelichting` kwam erbij.
+    expect(rijen).toHaveLength(20);
 
     for (const [sleutel, rij] of rijen) {
       expect(existsSync(rij.bestand), `${sleutel} wijst naar ${rij.bestand}`).toBe(true);

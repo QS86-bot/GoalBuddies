@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { adminDb, anonDb, createTestUser, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import { adminDb, anonDb, createTestUser, koppelDoel, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 import { laatOrganisatieAanmaken } from './organisatie-toelating';
 import { aftellingVan, uitdagingseinde, uitdagingsstarten } from '../../src/modules/buddies/periods';
 import { addDays, localDateIn, now, type IsoDate, type TimeZone } from '../../src/shared/time';
@@ -320,7 +320,7 @@ describe.runIf(rlsTestsConfigured)('de groepsuitdaging (0367)', () => {
   async function weekdoelen(g: Groep, van: IsoDate, standen: readonly string[], gekoppeld: IsoDate = van): Promise<string> {
     const doel = await bram.db.from('goals').insert({ owner_id: bram.id, title: 'UITD doel', target_date: '2028-06-30' }).select('id').single();
     if (doel.error) throw new Error(`doel: ${doel.error.message}`);
-    const koppel = await bram.db.from('goal_group_links').insert({ goal_id: doel.data.id, group_id: g.id });
+    const koppel = await koppelDoel(bram.db, { goal_id: doel.data.id, group_id: g.id });
     if (koppel.error) throw new Error(`koppel: ${koppel.error.message}`);
     // Koppelen gebeurt vandaag en de week ligt in het verleden: de beheerkant zet de koppeldatum terug.
     const terug = await adminDb().from('goal_group_links').update({ linked_at: `${gekoppeld}T12:00:00Z` } as never).eq('goal_id', doel.data.id);

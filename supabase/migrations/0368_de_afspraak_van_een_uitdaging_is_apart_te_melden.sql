@@ -13,6 +13,11 @@
 --   drop index if exists public.group_challenges_schrijver_idx;
 --   alter table public.group_challenges drop column if exists started_by;
 --
+-- laat bewust vallen: select jsonb_build_object('starts_on', c.starts_on, 'ends_on', c.ends_on, 'regels', c.regels)
+-- laat bewust vallen: via_escalatie boolean
+-- laat bewust vallen: not mag_melding_als_beheerder(r.group_id)
+--   Alle drie staan er nog, met een veld erachter: `id`, `schrijver` en `van_mij` in de lezer, `soort` in de melding.
+--
 -- ---------------------------------------------------------------------------
 -- Waar dit vandaan komt
 -- ---------------------------------------------------------------------------
@@ -22,7 +27,8 @@
 -- 23-12-2026: de banner zegt "Geschreven door {naam}"; de melding bewaart een kopie van de afspraak; bij
 -- accountverwijdering van de schrijver gaat de tekst mee, datums en uitslag blijven; dezelfde vijf redenen.
 --
--- ⚠️ **Domeinregel 7.** Er komt niets bij wat een groepslid niet al kon lezen: `group_events` noemt de starter al.
+-- ⚠️ **Domeinregel 7.** `group_events` noemt de starter al, als uuid. De naam komt erbij, en het is de naam van nu:
+--    na vertrek uit de groep volgt hij een latere naamswijziging, tot de laatste dag van de uitdaging.
 --    Een melding is voor niemand zichtbaar behalve de beoordelaar (0297).
 --
 -- ---------------------------------------------------------------------------
@@ -83,6 +89,12 @@ security definer
 set search_path = public, pg_temp
 as $function$
 begin
+  -- ⚠️ Eerst de groep, dan de uitdaging: dezelfde volgorde als `stop_groepsuitdaging()`. Andersom is een deadlock
+  --    zodra een beheerder stopt terwijl de schrijver zijn account verwijdert (security-review QS8-948, M1).
+  perform 1 from public.groups g
+    where g.id in (select c.group_id from public.group_challenges c where c.started_by = old.id)
+    order by g.id
+    for no key update;
   update public.group_challenges set regels = null where started_by = old.id and regels is not null;
   return old;
 end;
@@ -259,6 +271,16 @@ $function$;
 
 revoke all on function public.groepsuitdaging(uuid) from public, anon, authenticated;
 grant execute on function public.groepsuitdaging(uuid) to authenticated;
+
+comment on function public.groepsuitdaging(uuid) is
+  'De lopende of geplande uitdaging van een groep en de laatst afgelopen (QS8-935), voor een lid van een levende groep. '
+  'De enige naam is die van de schrijver van de afspraak (0368); geen tussenstand en geen doelaantal. De uitslag is een '
+  'groepstotaal dat veertien dagen na de laatste dag eenmalig vastgelegd wordt. Alle anderen krijgen hetzelfde lege antwoord.';
+
+comment on table public.group_challenges is
+  'Een uitdaging die een beheerder voor zijn groep start (QS8-935). Geen enkele client leest of schrijft hier: de weg '
+  'erin is start_groepsuitdaging() en stop_groepsuitdaging(), de weg eruit groepsuitdaging(). Wie hem startte staat '
+  'in started_by (0368) en in group_events.';
 
 -- ---------------------------------------------------------------------------
 -- 6. De beoordelaar ziet de soort
