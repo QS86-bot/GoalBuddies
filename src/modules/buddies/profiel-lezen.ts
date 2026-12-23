@@ -47,6 +47,21 @@ export interface ProfielDoel {
   readonly mijlpalenKlaar: number;
 }
 
+/**
+ * Waar iemand deze week voor gaat — QS8-960, migratie 0368.
+ *
+ * ⚠️ Zonder status, datum of week-id: het scherm kan er dus geen stand van maken. Een doel zonder rij kan drie dingen
+ *    betekenen (geen ja, geen weekdoel, niets gekoppeld) en het scherm zegt daar niets over.
+ */
+export interface ProfielWeekdoel {
+  readonly goalId: string;
+  readonly titel: string;
+  readonly vloer: string | null;
+  readonly plafond: string | null;
+  readonly vloerDagen: number | null;
+  readonly plafondDagen: number | null;
+}
+
 export interface GedeeldeGroep {
   readonly groupId: string;
   readonly naam: string;
@@ -102,6 +117,27 @@ export function leesDoelen(data: unknown): readonly ProfielDoel[] {
       voltooid: rij.voltooid,
       mijlpalenTotaal: totaal,
       mijlpalenKlaar: Math.min(klaar, totaal),
+    });
+  }
+  return uit;
+}
+
+const alsTekst = (x: unknown): string | null => (typeof x === 'string' && x.trim() !== '' ? x : null);
+
+export function leesWeekdoelen(data: unknown): readonly ProfielWeekdoel[] {
+  if (!Array.isArray(data)) return [];
+  const uit: ProfielWeekdoel[] = [];
+  for (const rij of data as readonly unknown[]) {
+    if (!isRecord(rij)) continue;
+    const titel = alsTekst(rij.titel);
+    if (typeof rij.goal_id !== 'string' || titel === null) continue;
+    uit.push({
+      goalId: rij.goal_id,
+      titel,
+      vloer: alsTekst(rij.vloer),
+      plafond: alsTekst(rij.plafond),
+      vloerDagen: alsGetal(rij.vloer_dagen),
+      plafondDagen: alsGetal(rij.plafond_dagen),
     });
   }
   return uit;

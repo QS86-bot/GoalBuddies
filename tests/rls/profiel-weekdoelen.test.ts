@@ -1,0 +1,202 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import { PROFIEL_RPC_KOLOMMEN } from '../../src/modules/buddies/profiel-kolommen';
+
+import {
+  anonDb,
+  createTestUser,
+  koppelDoel,
+  registreerGroep,
+  removeTestUsers,
+  rlsTestsConfigured,
+  type TestUser,
+} from './harness';
+import { psql, stackBeschikbaarOfFaal } from './psql-stack';
+
+/**
+ * Titel, vloer en plafond van de lopende week op het profiel — QS8-960, migratie 0368.
+ *
+ * ⚠️ De belofte: met een ja precies die velden, en zonder ja, buiten de groep of na intrekken niets, ook niet met één
+ *    verzoek. En het antwoord verraadt nooit hoe het met de week gaat.
+ */
+const SETUP_TIMEOUT = 240_000;
+const TEST_TIMEOUT = 60_000;
+
+type Rij = Record<string, unknown>;
+const db = (wie: TestUser) => wie.db as SupabaseClient;
+
+async function weekdoelen(kijker: TestUser, van: TestUser): Promise<Rij[]> {
+  const { data, error } = await db(kijker).rpc('profiel_weekdoelen_van_lid', { p_user: van.id });
+  if (error) throw new Error(error.message);
+  return data as Rij[];
+}
+const titels = async (kijker: TestUser, van: TestUser) => (await weekdoelen(kijker, van)).map((r) => r.titel);
+
+async function antwoord(wie: TestUser, groep: string, wat: 'ja' | 'nee'): Promise<void> {
+  const { data, error } = await db(wie).rpc('zet_groepstoestemming', {
+    p_group_id: groep, p_antwoord: wat, p_tekstversie: 1,
+  });
+  if (error || (data as { ok?: boolean }).ok !== true) throw new Error(`toestemming: ${JSON.stringify(data ?? error)}`);
+}
+
+async function groep(naam: string, eigenaar: TestUser, leden: TestUser[], zichtbaarheid = 'beschermd'): Promise<string> {
+  const r = await db(eigenaar).rpc('create_group', { group_name: naam, zichtbaarheid });
+  const g = (r.data as { group?: { id: string; invite_code: string } }).group;
+  if (!g) throw new Error(`groep ${naam}: ${JSON.stringify(r.data ?? r.error)}`);
+  registreerGroep(g.id);
+  for (const lid of leden) {
+    const mee = await db(lid).rpc('join_group_with_code', { code: g.invite_code });
+    expect((mee.data as { ok?: boolean }).ok, JSON.stringify(mee.data)).toBe(true);
+  }
+  return g.id;
+}
+
+async function doel(titel: string, groepen: string[]): Promise<string> {
+  const d = await anna.db.from('goals')
+    .insert({ owner_id: anna.id, title: titel, target_date: '2027-12-30' }).select('id').single();
+  if (d.error) throw new Error(d.error.message);
+  for (const g of groepen) {
+    const k = await koppelDoel(anna.db, { goal_id: d.data.id, group_id: g });
+    if (k.error) throw new Error(k.error.message);
+  }
+  return d.data.id;
+}
+
+/** Een weekrij met een start `dagen` geleden op de klok van Anna; als beheerder, want een client kiest zijn start niet. */
+function week(doelId: string, titel: string, dagen = 0, extra: { status?: string; dagenbereik?: [number, number] } = {}): void {
+  const [vloer, plafond] = extra.dagenbereik ?? ['null', 'null'];
+  psql(
+    `set session_replication_role = replica; ` +
+      `insert into weekly_goals (goal_id, title, floor_text, ceiling_text, floor_days, ceiling_days, cycle_start_date, status) ` +
+      `values ('${doelId}', '${titel}', 'vloer ${titel}', 'plafond ${titel}', ${vloer}, ${plafond}, ` +
+      `public.eigenaarsdatum('${anna.id}') - ${dagen}, '${extra.status ?? 'todo'}')`,
+  );
+}
+
+let anna: TestUser; // van wie het profiel is
+let bram: TestUser; // zit in G (ja) en in H (geen ja)
+let cor: TestUser; // zit alleen in H
+let eva: TestUser; // nergens
+let G: string;
+let H: string;
+
+describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'profiel-weekdoelen'))(
+  'de lopende week op het profiel (QS8-960)',
+  () => {
+    let hardlopen: string;
+
+    beforeAll(async () => {
+      [anna, bram, cor, eva] = await Promise.all(
+        ['anna', 'bram', 'cor', 'eva'].map((n) => createTestUser(`pweek-${n}`)),
+      ) as [TestUser, TestUser, TestUser, TestUser];
+      G = await groep('Pweek G', anna, [bram]);
+      H = await groep('Pweek H', anna, [bram, cor], 'open');
+      await antwoord(anna, G, 'ja');
+      hardlopen = await doel('Hardlopen', [G]);
+      week(hardlopen, 'deze week', 3);
+    }, SETUP_TIMEOUT);
+
+    afterAll(async () => {
+      await removeTestUsers();
+    }, SETUP_TIMEOUT);
+
+    it('met een ja ziet een groepsgenoot titel, vloer en plafond, en precies die kolommen', async () => {
+      const rijen = await weekdoelen(bram, anna);
+      expect(rijen).toEqual([{
+        goal_id: hardlopen, titel: 'deze week', vloer: 'vloer deze week', plafond: 'plafond deze week',
+        vloer_dagen: null, plafond_dagen: null,
+      }]);
+      expect(Object.keys(rijen[0] ?? {}).sort()).toEqual([...PROFIEL_RPC_KOLOMMEN.weekdoelen].sort());
+      // Je eigen profiel toont hetzelfde als wat de groep ziet.
+      expect(await weekdoelen(anna, anna)).toEqual(rijen);
+    }, TEST_TIMEOUT);
+
+    it('een ritme-week geeft vloer en plafond in dagen', async () => {
+      const ritme = await doel('Ritme', [G]);
+      week(ritme, 'ritme', 0, { dagenbereik: [2, 5] });
+      const rij = (await weekdoelen(bram, anna)).find((r) => r.goal_id === ritme);
+      expect([rij?.vloer_dagen, rij?.plafond_dagen]).toEqual([2, 5]);
+      psql(`delete from goals where id = '${ritme}'`);
+    }, TEST_TIMEOUT);
+
+    it('een ja in de ene groep opent niets via de andere, ook niet in een open groep', async () => {
+      const alleenH = await doel('Alleen in H', [H]);
+      week(alleenH, 'geen ja in H');
+      expect(await titels(cor, anna)).toEqual([]);
+      expect(await titels(bram, anna)).toEqual(['deze week']);
+      expect(await titels(anna, anna)).toEqual(['deze week']);
+      psql(`delete from goals where id = '${alleenH}'`);
+    }, TEST_TIMEOUT);
+
+    it('een doel zonder koppeling, een niet-lid en een uitgelogde krijgen niets', async () => {
+      const los = await doel('Zonder groep', []);
+      week(los, 'niet gekoppeld');
+      expect(await titels(bram, anna)).toEqual(['deze week']);
+      expect(await titels(eva, anna)).toEqual([]);
+      const { error } = await (anonDb() as SupabaseClient).rpc('profiel_weekdoelen_van_lid', { p_user: anna.id });
+      expect(error).not.toBeNull();
+      psql(`delete from goals where id = '${los}'`);
+    }, TEST_TIMEOUT);
+
+    it('alleen de lopende week: niet de vorige, niet de volgende, en na een verzette startdag alleen de laatste', async () => {
+      const d = await doel('Weken', [G]);
+      week(d, 'vorige gemist', 7, { status: 'missed' });
+      expect(await titels(bram, anna)).toEqual(['deze week']);
+      week(d, 'volgende', -1);
+      expect(await titels(bram, anna)).toEqual(['deze week']);
+      week(d, 'oude startdag', 5, { status: 'missed' });
+      week(d, 'nieuwe startdag', 1);
+      expect((await titels(bram, anna)).sort()).toEqual(['deze week', 'nieuwe startdag']);
+      psql(`delete from goals where id = '${d}'`);
+    }, TEST_TIMEOUT);
+
+    it('het antwoord verandert niet met de stand van de week', async () => {
+      const voor = JSON.stringify(await weekdoelen(bram, anna));
+      for (const stand of ['pending', 'approved', 'missed', 'carried', 'excused', 'cancelled']) {
+        psql(`set session_replication_role = replica; update weekly_goals set status = '${stand}' where goal_id = '${hardlopen}'`);
+        expect(JSON.stringify(await weekdoelen(bram, anna)), stand).toBe(voor);
+      }
+      psql(`set session_replication_role = replica; update weekly_goals set status = 'todo' where goal_id = '${hardlopen}'`);
+    }, TEST_TIMEOUT);
+
+    it('een aandeel in een teamdoel blijft weg, ook als het aan een gewone groep zou hangen', async () => {
+      const aandeel = await doel('Aandeel', [G]);
+      week(aandeel, 'aandeel');
+      expect(await titels(bram, anna)).toContain('aandeel');
+      psql(
+        `set session_replication_role = replica; ` +
+          `insert into team_goal_shares (goal_id, team_goal_id, user_id) values ('${aandeel}', gen_random_uuid(), '${anna.id}')`,
+      );
+      expect(await titels(bram, anna)).not.toContain('aandeel');
+      psql(`set session_replication_role = replica; delete from team_goal_shares where goal_id = '${aandeel}'; delete from weekly_goals where goal_id = '${aandeel}'`);
+      psql(`delete from goals where id = '${aandeel}'`);
+    }, TEST_TIMEOUT);
+
+    it('een afgerond of gestopt doel heeft geen lopende week meer', async () => {
+      for (const stand of ['completed', 'archived']) {
+        psql(`set session_replication_role = replica; update goals set status = '${stand}' where id = '${hardlopen}'`);
+        expect(await titels(bram, anna), stand).toEqual([]);
+      }
+      psql(`set session_replication_role = replica; update goals set status = 'active' where id = '${hardlopen}'`);
+      expect(await titels(bram, anna)).toEqual(['deze week']);
+    }, TEST_TIMEOUT);
+
+    it('na een blokkade, na ontkoppelen en na intrekken ziet de ander niets meer', async () => {
+      psql(`insert into user_blocks (blocker_id, blocked_id) values ('${anna.id}', '${bram.id}')`);
+      expect(await titels(bram, anna)).toEqual([]);
+      psql(`delete from user_blocks where blocker_id = '${anna.id}'`);
+      expect(await titels(bram, anna)).toEqual(['deze week']);
+
+      const weg = await anna.db.from('goal_group_links').delete().eq('goal_id', hardlopen).eq('group_id', G);
+      expect(weg.error).toBeNull();
+      expect(await titels(bram, anna)).toEqual([]);
+      expect((await koppelDoel(anna.db, { goal_id: hardlopen, group_id: G })).error).toBeNull();
+      expect(await titels(bram, anna)).toEqual(['deze week']);
+
+      await antwoord(anna, G, 'nee');
+      expect(await titels(bram, anna)).toEqual([]);
+      expect(await titels(anna, anna)).toEqual([]);
+    }, TEST_TIMEOUT);
+  },
+);

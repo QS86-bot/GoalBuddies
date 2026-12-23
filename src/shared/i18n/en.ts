@@ -2798,6 +2798,7 @@ export const en: Record<Sleutel, string> = {
   'profiel_ander.leeg_groepen_tekst': 'The groups you are both in are listed here.',
   'profiel_ander.niet_beschikbaar_titel': 'This profile cannot be shown',
   'profiel_ander.niet_beschikbaar_tekst': 'You can only see the profile of people you share a group with.',
+  'profiel_ander.deze_week': 'This week',
   'profiel_ander.voltooid': 'Completed',
   'profiel_ander.laden_mislukt': 'Could not load this. Try again in a moment.',
   'profiel_ander.eigen_tab_uitleg': 'This lives on its own screen.',

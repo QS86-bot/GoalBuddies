@@ -19,6 +19,8 @@
  *    afwezig. Wie ze wil tonen moet `profielTabs()` aanpassen, en dat is een
  *    rode test in `profiel.test.ts`.
  */
+import type { SupabaseClient } from '@supabase/supabase-js';
+
 import { reportError } from '../../lib/observability';
 import { supabase } from '../../lib/supabase';
 import { metGetekendeAvatars } from '../auth/avatar';
@@ -28,10 +30,12 @@ import {
   leesDoelen,
   leesGroepen,
   leesProfiel,
+  leesWeekdoelen,
   PROFIEL_DOELEN_PER_PAGINA,
   type GedeeldeGroep,
   type LidProfiel,
   type ProfielDoel,
+  type ProfielWeekdoel,
 } from './profiel-lezen';
 
 export {
@@ -43,8 +47,12 @@ export {
   type LidProfiel,
   type ProfielDoel,
   type ProfielTab,
+  type ProfielWeekdoel,
 } from './profiel-lezen';
 export { PROFIEL_RPC_KOLOMMEN } from './profiel-kolommen';
+
+// Nieuw in 0368; `types:db` kent hem pas na de uitrol.
+const rpcDb = (): SupabaseClient => supabase() as unknown as SupabaseClient;
 
 /** Het antwoord van een RPC, of een leesbare fout; de technische fout gaat naar `reportError`. */
 function uitkomst(
@@ -95,5 +103,12 @@ export async function fetchProfielDoelen(
 export async function fetchProfielGroepen(userId: string): Promise<readonly GedeeldeGroep[]> {
   return leesGroepen(
     uitkomst(await supabase().rpc('profiel_groepen_van_lid', { p_user: userId }), 'profiel.groepen'),
+  );
+}
+
+/** Titel, vloer en plafond van de lopende week, voor zover dit lid dat met een groep van jullie deelt (QS8-960). */
+export async function fetchProfielWeekdoelen(userId: string): Promise<readonly ProfielWeekdoel[]> {
+  return leesWeekdoelen(
+    uitkomst(await rpcDb().rpc('profiel_weekdoelen_van_lid', { p_user: userId }), 'profiel.weekdoelen'),
   );
 }

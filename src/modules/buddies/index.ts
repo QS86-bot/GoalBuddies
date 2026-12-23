@@ -53,12 +53,14 @@ export {
   fetchProfielDoelen,
   fetchProfielGroepen,
   fetchProfielVanLid,
+  fetchProfielWeekdoelen,
   isEigenTab,
   profielTabs,
   type GedeeldeGroep,
   type LidProfiel,
   type ProfielDoel,
   type ProfielTab,
+  type ProfielWeekdoel,
 } from './profiel';
 
 export {
