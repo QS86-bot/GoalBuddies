@@ -582,29 +582,29 @@ noemt.
 
 ---
 
-### 2.5e ⚠️ De notitie en de bewijsfoto (QS8-954, migratie 0367) — eerst de webclient, dan de migratie
+### 2.5e ⚠️ De notitie en de bewijsfoto (QS8-954, migratie 0419) — eerst de webclient, dan de migratie
 
-**Dit is de omgekeerde volgorde van §2.3a, en dat is met opzet.** 0367 trekt het leesrecht op
+**Dit is de omgekeerde volgorde van §2.3a, en dat is met opzet.** 0419 trekt het leesrecht op
 `completions.note` en `completions.attachment_url` in. De oude webclient rondt een week af met
 `insert … returning *`, en dat weigert de database daarna: **dan kan niemand een week afronden.** De
-nieuwe client noemt zijn kolommen en werkt ook op het schema van vóór 0367.
+nieuwe client noemt zijn kolommen en werkt ook op het schema van vóór 0419.
 
-1. Pas eerst alle migraties vóór 0367 toe (§2.2b) en werk `supabase/uitgerold.json` bij.
+1. Pas eerst alle migraties vóór 0419 toe (§2.2b) en werk `supabase/uitgerold.json` bij.
 2. Rol de webclient uit met `npm run deploy -- --migraties-lopen-achter`. De vlag is hier nodig omdat
-   0367 dan als enige nog ontbreekt; de GitHub-workflow geeft hem niet door (§3).
-3. Pas 0367 toe, en draai `npm run register:controle -- --streng`.
+   0419 dan als enige nog ontbreekt; de GitHub-workflow geeft hem niet door (§3).
+3. Pas 0419 toe, en draai `npm run register:controle -- --streng`.
 
 Een tab die de oude bundel nog open heeft, kan tot een herlaadbeurt niet afronden.
 
-### 2.5f ⚠️ Zelf een notitie of foto delen (QS8-962, migratie 0370): na 0367, en pas daarna de webclient
+### 2.5f ⚠️ Zelf een notitie of foto delen (QS8-962, migratie 0423): na 0419, en pas daarna de webclient
 
-0370 leest `mag_bewijs_zien()` uit 0367, de poort uit 0368 en `doel_gevoeligheid` uit 0369, dus hij komt na die drie. De
-webclient van QS8-962 roept drie functies uit 0370 aan. Staat die client er eerder, dan tonen het deelblok bij het afronden
+0423 leest `mag_bewijs_zien()` uit 0419, de poort uit 0370 en `doel_gevoeligheid` uit 0367, dus hij komt na die drie. De
+webclient van QS8-962 roept drie functies uit 0423 aan. Staat die client er eerder, dan tonen het deelblok bij het afronden
 en het blok op de groepspagina een laadfout. Afronden zelf blijft werken.
 
-§2.5e wil de webclient juist vóór 0367. Doe het daarom in twee stappen: rol eerst QS8-954 uit volgens §2.5e, pas dan
-0368 tot en met 0370 toe, en rol daarna de webclient met QS8-962 uit. Gaat alles in één uitrol, dan staat die laadfout er
-tussen de webclient en 0370.
+§2.5e wil de webclient juist vóór 0419. Doe het daarom in twee stappen: rol eerst QS8-954 uit volgens §2.5e, pas dan
+0370 tot en met 0423 toe, en rol daarna de webclient met QS8-962 uit. Gaat alles in één uitrol, dan staat die laadfout er
+tussen de webclient en 0423.
 
 ### 2.5d Een adempauze geeft een verbruikte weekpas terug (QS8-861, migratie 0353) — volgorde
 

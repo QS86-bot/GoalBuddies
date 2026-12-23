@@ -8,7 +8,7 @@ import { t } from '../../shared/i18n';
 import type { Resultaat } from './api';
 
 /**
- * De toestemming per lid: mag de groep meer van je zien — QS8-925, migratie 0368.
+ * De toestemming per lid: mag de groep meer van je zien — QS8-925, migratie 0370.
  *
  * ⚠️ **De database beslist alles.** Alleen je eigen antwoord is leesbaar, alleen `zet_groepstoestemming()` schrijft het,
  *    en of een ja ergens mag (geen teamgroep, niet vindbaar, niet automatisch) toetst die functie. Dit is de knop.
@@ -16,7 +16,7 @@ import type { Resultaat } from './api';
  * ⚠️ **De tekstversie hoort bij de tekst op het scherm** (`ToestemmingUitleg`). Komt er een oppervlak bij dat die
  *    tekst niet noemt, dan is dat een nieuwe versie en een nieuwe vraag, geen stilzwijgende uitbreiding van een oud ja.
  *
- * TODO(types): de twee RPC's komen pas na de uitrol van 0368 in `database.types.ts`; tot dan loopt de aanroep via
+ * TODO(types): de twee RPC's komen pas na de uitrol van 0370 in `database.types.ts`; tot dan loopt de aanroep via
  *    een ongetypeerde rand en controleert Zod het antwoord.
  */
 export const TOESTEMMING_TEKSTVERSIE = 1;

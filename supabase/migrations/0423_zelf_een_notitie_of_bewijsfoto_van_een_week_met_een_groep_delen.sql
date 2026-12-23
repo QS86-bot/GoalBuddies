@@ -1,11 +1,11 @@
--- 0370_zelf_een_notitie_of_bewijsfoto_van_een_week_met_een_groep_delen.sql — QS8-962 (929-H)
+-- 0423_zelf_een_notitie_of_bewijsfoto_van_een_week_met_een_groep_delen.sql — QS8-962 (929-H)
 --
--- ⚠️ Leunt op 0367 (QS8-954), 0368 (QS8-925) en 0369 (QS8-955). Zonder die drie mislukt hij.
+-- ⚠️ Leunt op 0419 (QS8-954), 0370 (QS8-925) en 0367 (QS8-955). Zonder die drie mislukt hij.
 --
 -- ⚠️ Uitrolvolgorde: eerst deze migratie, dan de web-app. De nieuwe app roept de RPC's hieronder aan.
 --
 -- ROLLBACK-PAD (na livegang staan er deelkeuzes in; weg is weg, en dan is er niets meer gedeeld):
---   draai `mag_bewijsfoto_lezen()` uit 0367 opnieuw, en daarna:
+--   draai `mag_bewijsfoto_lezen()` uit 0419 opnieuw, en daarna:
 --   drop trigger if exists weekly_goals_deling_zichtbaar on public.weekly_goals;
 --   drop function if exists public.deling_wordt_zichtbaar();
 --   drop function if exists public.gedeeld_in_groep(uuid, integer, timestamptz, uuid);
@@ -21,7 +21,7 @@
 -- Waar dit vandaan komt
 -- ---------------------------------------------------------------------------
 --
--- 0367 sloot `note` en `attachment_url` voor de groep. Domeinregel 4 ("half", QS8-923) zegt: notities en foto's alleen
+-- 0419 sloot `note` en `attachment_url` voor de groep. Domeinregel 4 ("half", QS8-923) zegt: notities en foto's alleen
 -- als je ze deelt. Besluit Quinten 23-12-2026 (QS8-962, vragen 1 t/m 9, alle (a)):
 --   * notitie en foto apart, per groep, standaard uit, en later aan te passen;
 --   * zichtbaar pas na goedkeuring, 7 dagen, daarna sluit ook de database;
@@ -127,7 +127,7 @@ create trigger weekly_goals_deling_zichtbaar
 -- De ene voorwaarde
 -- ---------------------------------------------------------------------------
 --
--- `groep_deelleden()` (0368) draagt: de kijker is actief lid van een levende groep, de eigenaar gaf ja, nooit een
+-- `groep_deelleden()` (0370) draagt: de kijker is actief lid van een levende groep, de eigenaar gaf ja, nooit een
 -- teamgroep, automatische of ooit vindbare groep, en geen blokkade tussen die twee.
 
 create or replace function public.zichtbare_delingen(p_group_id uuid)
@@ -175,7 +175,7 @@ $$;
 
 revoke all on function public.foto_gedeeld_met_mij(uuid) from public, anon, authenticated;
 
--- Het lichaam van 0367 met één tak erbij. Een gedeelde notitie opent de foto dus niet.
+-- Het lichaam van 0419 met één tak erbij. Een gedeelde notitie opent de foto dus niet.
 create or replace function public.mag_bewijsfoto_lezen(pad text)
   returns boolean
   language sql

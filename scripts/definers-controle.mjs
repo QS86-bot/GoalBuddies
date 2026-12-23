@@ -603,29 +603,29 @@ export function beoordeel(gevonden, register = REGISTER, soort = undefined) {
 const LEESREGISTER = new Map([
   [
     'mijn_weekdelingen',
-    'Poort: `g.owner_id = auth.uid()` op het doel van de week (QS8-962, 0370). Geeft je eigen deelkeuzes per groep; voor de ' +
+    'Poort: `g.owner_id = auth.uid()` op het doel van de week (QS8-962, 0423). Geeft je eigen deelkeuzes per groep; voor de ' +
       'week van een ander nul rijen. Gemeten: poort weg → rood in `tests/rls/week-delen.test.ts`.',
   ],
   [
     'zet_weekdeling',
-    'Poort: `g.owner_id = v_ik`, anders `not_found` (QS8-962, 0370). Schrijft alleen de eigen deelkeuze; aanzetten vraagt ' +
+    'Poort: `g.owner_id = v_ik`, anders `not_found` (QS8-962, 0423). Schrijft alleen de eigen deelkeuze; aanzetten vraagt ' +
       'daarnaast `lid_deelt_met_groep()`. Gemeten: poort weg → rood in `tests/rls/week-delen.test.ts`.',
   ],
   [
     'gedeeld_in_groep',
-    'Poort: `zichtbare_delingen()`, dus `groep_deelleden()` (0368): actief lid van een levende groep, en een ja van de ' +
-      'eigenaar (QS8-962, 0370). Geeft alleen wat de eigenaar zelf aanzette van een goedgekeurde week; wie niets deelt komt ' +
+    'Poort: `zichtbare_delingen()`, dus `groep_deelleden()` (0370): actief lid van een levende groep, en een ja van de ' +
+      'eigenaar (QS8-962, 0423). Geeft alleen wat de eigenaar zelf aanzette van een goedgekeurde week; wie niets deelt komt ' +
       'er niet in voor. Gemeten: poort weg → rood in `tests/rls/week-delen.test.ts`.',
   ],
   [
     'mijn_groepstoestemmingen',
-    'Poort: `m.user_id = auth.uid()` op `group_members` (QS8-925, 0368). Geeft je eigen actieve groepen met je eigen ' +
+    'Poort: `m.user_id = auth.uid()` op `group_members` (QS8-925, 0370). Geeft je eigen actieve groepen met je eigen ' +
       'antwoord; de parameter kiest een groep en nooit een persoon. Niemands week is eruit af te leiden. ' +
       '`tests/rls/groepstoestemming.test.ts`: een ander krijgt zijn eigen rij, een buitenstaander nul rijen.',
   ],
   [
     'zet_groepstoestemming',
-    'Poort: actief lidmaatschap van `auth.uid()`, anders `not_member` (QS8-925, 0368). Leest en schrijft alleen de ' +
+    'Poort: actief lidmaatschap van `auth.uid()`, anders `not_member` (QS8-925, 0370). Leest en schrijft alleen de ' +
       'eigen rij en het eigen spoor; er is geen parameter voor een ander lid.',
   ],
   [
@@ -807,12 +807,12 @@ const LEESREGISTER = new Map([
   [
     'voltooiing_bewijs',
     'Geeft alleen `note` en `attachment_url`, en alleen als `mag_bewijs_zien()` ja zegt: de eigenaar (`g.owner_id = auth.uid()`), ' +
-      'of een groeps- of teamgenoot zolang het weekdoel `pending` is en de voltooiing niet vervangen (QS8-954, 0367). ' +
+      'of een groeps- of teamgenoot zolang het weekdoel `pending` is en de voltooiing niet vervangen (QS8-954, 0419). ' +
       'Getoetst in `tests/rls/bewijs-alleen-voor-eigenaar-en-beoordelaar.test.ts`.',
   ],
   [
     'mag_bewijsfoto_lezen',
-    'Poort is `mag_bewijs_zien()` op de voltooiing die aan dit pad hangt; geeft een boolean over de aanroeper (0367). ' +
+    'Poort is `mag_bewijs_zien()` op de voltooiing die aan dit pad hangt; geeft een boolean over de aanroeper (0419). ' +
       'Definer omdat `attachment_url` niet meer in de kolomgrant staat.',
   ],
 ]);

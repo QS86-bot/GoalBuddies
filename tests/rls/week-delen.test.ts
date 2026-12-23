@@ -18,7 +18,7 @@ import { proefId } from './proefid';
 import { psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * Zelf een notitie of bewijsfoto van één week met één groep delen — 0370, QS8-962.
+ * Zelf een notitie of bewijsfoto van één week met één groep delen — 0423, QS8-962.
  *
  * De belofte: **zonder jouw schakelaar leest een groepsgenoot niets, ook niet met één verzoek aan de lijst of aan de
  * opslag; met jouw schakelaar precies dat ene ding.** Elke toets hieronder leest daarom alle drie de wegen: de lijst, de
@@ -27,7 +27,7 @@ import { psql, stackBeschikbaarOfFaal } from './psql-stack';
  * ⚠️ De beginstand voor elke toets is "gedeeld en zichtbaar". Een toets die alleen "nul rijen" ziet, blijft groen op een
  *    functie die niemand iets geeft.
  *
- * IJKING, met de hand, 23-12-2026: 23 grendels van 0370 één voor één gebroken op de lokale stack, en alle 23 werden rood op
+ * IJKING, met de hand, 23-12-2026: 23 grendels van 0423 één voor één gebroken op de lokale stack, en alle 23 werden rood op
  * de toets die ze noemt. Onder meer de soort-toets (notitie en foto door elkaar), `approved`, de 7 dagen, het aansluitmoment,
  * `groep_deelleden()`, `lid_deelt_met_groep()`, de eigenaarstoets, de foreign key op de koppeling, de trigger, de
  * select-policy, de schrijfgrants en de storage-tak. Niet getoetst: `for share`, want daar zijn twee sessies voor nodig.
@@ -49,7 +49,7 @@ async function gelukt(p: PromiseLike<{ data: unknown; error: { message: string }
 }
 
 describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal("select count(*) from pg_class where oid = to_regclass('public.week_delingen')", import.meta.url))(
-  'een notitie of foto delen (0370, QS8-962)',
+  'een notitie of foto delen (0423, QS8-962)',
   () => {
     let alice: TestUser; // eigenaar
     let bob: TestUser; // groepsgenoot en beoordelaar
@@ -269,7 +269,7 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal("select count(*) fro
       it.each(['pending', 'missed'])('geeft de lijst niets zolang de week op %s staat', async (stand) => {
         status(stand);
         expect(await lijst(bob)).toEqual([]);
-        // Bij `pending` leest bob de foto als beoordelaar (0367); daarna via niets meer.
+        // Bij `pending` leest bob de foto als beoordelaar (0419); daarna via niets meer.
         expect(leestFoto(bob)).toBe(stand === 'pending');
         status('approved');
         expect(await ziet(bob)).toEqual(FOTO_EN_NOTITIE);

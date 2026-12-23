@@ -108,12 +108,12 @@ import { psql, stackBeschikbaarOfFaal } from './psql-stack';
 const REGISTER: Readonly<Record<string, string>> = {
   week_delingen:
     'PRIMARY KEY (completion_id, group_id, soort): hoogstens twee rijen per voltooiing per gekoppelde groep, en allebei die ' +
-    'dingen hebben een dagplafond. Geen clientgrant om in te voegen; alleen zet_weekdeling() (0370) schrijft.',
+    'dingen hebben een dagplafond. Geen clientgrant om in te voegen; alleen zet_weekdeling() (0423) schrijft.',
   groep_toestemming:
     'PRIMARY KEY (user_id, group_id) en alleen voor een actief lidmaatschap, waarvan iemand er hoogstens tien heeft. ' +
-    'Geen clientgrant om in te voegen; alleen zet_groepstoestemming() (0368) schrijft.',
+    'Geen clientgrant om in te voegen; alleen zet_groepstoestemming() (0370) schrijft.',
   groep_toestemming_events:
-    'Alleen zet_groepstoestemming() en het vervallen schrijven (0368). `ja` is geremd op 20 per groep per etmaal, ' +
+    'Alleen zet_groepstoestemming() en het vervallen schrijven (0370). `ja` is geremd op 20 per groep per etmaal, ' +
     'een `nee` schrijft alleen als de stand verandert en kan dus niet vaker dan `ja`, en `unchanged` schrijft niets.',
   ai_jobs:
     'vraag_ai_job() weigert boven de 3 lopende jobs en houdt daarnaast een ' +
@@ -197,7 +197,7 @@ const REGISTER: Readonly<Record<string, string>> = {
     'en dan is een dagplafond het antwoord, niet een regel hier.',
   doel_gevoeligheid:
     'Begrensd door de primaire sleutel op `goal_id`: hoogstens één antwoord per doel, en de insert-policy eist een eigen ' +
-    'doel. De doelen zelf hebben een dagplafond. 📏 Gemeten op 22-12-2026 (QS8-955, 0369, lokale stack): een tweede ' +
+    'doel. De doelen zelf hebben een dagplafond. 📏 Gemeten op 22-12-2026 (QS8-955, 0367, lokale stack): een tweede ' +
     'insert op hetzelfde doel weigert met 23505, een insert op andermans doel met 42501. ⚠️ Verdwijnt de sleutel, dan ' +
     'heeft deze tabel een rem nodig.',
   groep_demping:
@@ -365,7 +365,7 @@ describe.skipIf(!beschikbaar)('elke groeibare tabel heeft een plafond of een red
     //    INSERT-kolomgrant op. Dat verschil is de hele opzet van die migratie —
     //    de ene tabel schrijf je zelf, de andere schrijft de server — en dat het
     //    hier als één in plaats van twee telt, is de meting die dat bevestigt.
-    // ⚠️ En tweeënveertig werd drieënveertig met `doel_gevoeligheid` (QS8-955, 0369): de sleutel is het doel.
+    // ⚠️ En tweeënveertig werd drieënveertig met `doel_gevoeligheid` (QS8-955, 0367): de sleutel is het doel.
     // ⚠️ En veertig werd eenenveertig met `klassement_uitnodiging_weg` (QS8-784): primaire sleutel plus composite FK
     //    op het lidmaatschap, de vorm van `groep_demping`. Botst dit getal bij een merge, tel dan beide tabellen mee.
     // ⚠️ En vierendertig werd vijfendertig met `groep_demping` (QS8-752, 0305): primaire
@@ -389,9 +389,9 @@ describe.skipIf(!beschikbaar)('elke groeibare tabel heeft een plafond of een red
     //    (QS8-654, 0319), om dezelfde reden.
     // ⚠️ En eenenveertig werd tweeënveertig met `week_pass_events` (QS8-861, 0353), die via
     //    `plan_adempauze()` een `returned`-rij krijgt. De grens is de data, zie REGISTER.
-    // ⚠️ En tweeënveertig werd vierenveertig met `groep_toestemming` en `groep_toestemming_events` (QS8-925, 0368):
+    // ⚠️ En tweeënveertig werd vierenveertig met `groep_toestemming` en `groep_toestemming_events` (QS8-925, 0370):
     //    alleen via `zet_groepstoestemming()` te laten groeien, zie REGISTER.
-    // ⚠️ En vijfenveertig werd zesenveertig met `week_delingen` (QS8-962, 0370).
+    // ⚠️ En vijfenveertig werd zesenveertig met `week_delingen` (QS8-962, 0423).
     expect(gevonden.length, 'het aantal groeibare tabellen is veranderd').toBe(46);
     // ⚠️ En zeventien werd achttien met `user_blocks` (QS8-496, 0276). Die tabel
     //    stond hierboven in REGISTER met de reden *"begrensd door het aantal

@@ -245,8 +245,8 @@ describe('het echte register', () => {
     //    met `DEFAULT NULL`, waarvan 8 gecorrigeerd en 16 met een reden.
     // 📏 09-12-2026 (QS8-869, lokaal schema op `0358`): 26 argumenten, 18 met een reden — de cursor van
     //    `mijn_klassementen` (`p_na_at`, `p_na_id`) kwam erbij.
-    // 📏 22-12-2026 (QS8-925, lokaal schema op `0368`): 27 argumenten, 19 met een reden — `mijn_groepstoestemmingen.p_group_id`.
-    // 📏 23-12-2026 (QS8-962, lokaal schema op `0370`): 22 met een reden — de cursor van `gedeeld_in_groep` en
+    // 📏 22-12-2026 (QS8-925, lokaal schema op `0370`): 27 argumenten, 19 met een reden — `mijn_groepstoestemmingen.p_group_id`.
+    // 📏 23-12-2026 (QS8-962, lokaal schema op `0423`): 22 met een reden — de cursor van `gedeeld_in_groep` en
     //    `zet_weekdeling.p_completion_id`.
     expect(rijen).toHaveLength(22);
 

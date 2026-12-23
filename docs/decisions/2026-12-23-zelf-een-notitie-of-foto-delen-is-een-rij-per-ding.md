@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Gebouwd 23-12-2026 (QS8-962, 929-H), migratie 0370. Landt na 0367 (QS8-954), 0368 (QS8-925) en 0369 (QS8-955) |
+| **Status** | Gebouwd 23-12-2026 (QS8-962, 929-H), migratie 0423. Landt na 0419 (QS8-954), 0370 (QS8-925) en 0367 (QS8-955) |
 | **Besluit** | Quinten, 23-12-2026: vraag 1 tot en met 9, alle negen (a) |
 | **Raakt** | `002-domeinregel7-oppervlakken.md` rij 73 · domeinregel 4 ("half") en 7 |
 

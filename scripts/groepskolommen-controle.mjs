@@ -262,13 +262,13 @@ export const CENSUS = {
     //    voor geen client schrijfbaar), `pin_groepsklassement()` houdt hem vast, en twee CHECK's
     //    houden een teamgroep en een automatisch gevormde groep eruit.
     //
-    // ⚠️ `ruim_standaard` en `ooit_vindbaar` erbij op 22-12-2026 (QS8-925, 0368): eigenschappen van de groep, niet van
+    // ⚠️ `ruim_standaard` en `ooit_vindbaar` erbij op 22-12-2026 (QS8-925, 0370): eigenschappen van de groep, niet van
     //    een lid, en voor geen client schrijfbaar.
     kolommen: 'id, name, icon, created_by, invite_code, invite_revoked, huddle_day, tz, evidence_policy, approval_rule, season_cadence, status, last_activity_at, created_at, zichtbaarheid, approval_quorum, ontdekbaar, categorie, omschrijving, voertaal, automatisch, organization_id, klassement_aan, ruim_standaard, ooit_vindbaar',
   },
-  // ⚠️ Niet groepszichtbaar (0368, rij 71 in 002): vier policies op `user_id = auth.uid()`. Een groepsgenoot die hier
+  // ⚠️ Niet groepszichtbaar (0370, rij 71 in 002): vier policies op `user_id = auth.uid()`. Een groepsgenoot die hier
   //    iets leest, weet wie nee zei.
-  // Niet groepszichtbaar (0370, rij 73 in 002): de groep leest de uitkomst via `gedeeld_in_groep()`, nooit de keuze zelf.
+  // Niet groepszichtbaar (0423, rij 73 in 002): de groep leest de uitkomst via `gedeeld_in_groep()`, nooit de keuze zelf.
   week_delingen: {
     groepszichtbaar: false,
     kolommen: 'completion_id, group_id, soort, user_id, goal_id, zichtbaar_vanaf, gedeeld_op',
