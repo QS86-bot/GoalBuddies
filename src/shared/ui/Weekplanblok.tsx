@@ -37,6 +37,8 @@ export interface WeekplanRegel {
   readonly title: string;
   readonly floor_text: string | null;
   readonly ceiling_text: string | null;
+  readonly floor_days: number | null;
+  readonly ceiling_days: number | null;
 }
 
 interface Props {
@@ -145,9 +147,19 @@ function Stapmeta({ stap, volgnummer }: { readonly stap: WeekplanRegel; readonly
       {stap.ceiling_text === null ? null : (
         <Caption>{t('weekdoel.plafond_regel', { tekst: stap.ceiling_text })}</Caption>
       )}
+      {stap.ceiling_days === null ? null : <Caption>{dagenregel(stap.ceiling_days, stap.floor_days)}</Caption>}
     </>
   );
 }
+
+/** Hoeveel dagen deze geplande week telt (QS8-990). Leeg op een doel dat naar de week kijkt. */
+function dagenregel(plafond: number, vloer: number | null): string {
+  return vloer === null
+    ? t('weekplan.dagen_regel_zonder_vloer', { plafond: dagen(plafond) })
+    : t('weekplan.dagen_regel', { plafond: dagen(plafond), vloer: dagen(vloer) });
+}
+
+const dagen = (n: number): string => (n === 1 ? t('eenheid.dag_een') : t('eenheid.dag_meer', { n }));
 
 const styles = StyleSheet.create({
   knoppen: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },

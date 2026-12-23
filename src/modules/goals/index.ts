@@ -15,6 +15,7 @@ export {
 } from './proefplan';
 
 export {
+  dagenOntbreken,
   dagenUitKeuze,
   dagopties,
   GEEN_DAGEN,
@@ -219,10 +220,13 @@ export {
   isPlanstapReden,
   MAX_PLANSTAPPEN,
   meldingBijReden,
+  meldingZonderDagen,
   PLANSTAP_REDENEN,
+  planstapWijzigSchema,
   weekplanSchema,
   weekplanstapSchema,
   type PlanstapReden,
+  type PlanstapWijziging,
   type WeekplanInvoer,
   type WeekplanstapInvoer,
 } from './weekplan-schemas';

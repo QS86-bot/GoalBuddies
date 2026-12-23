@@ -9,6 +9,9 @@ import {
   achterafIngesteld,
   adempauzeWeekUit,
   bevestigingNaInplannen,
+  Dagenkeuze,
+  NIETS_GEKOZEN,
+  useVerplichteDagen,
   useWeekpasVerbruikt,
   type WeekpasBijAdempauze,
 } from '@/schermen/doel';
@@ -69,8 +72,6 @@ import {
   herordenMijlpalen,
   herordenWeekplan,
   dagenUitKeuze,
-  dagopties,
-  GEEN_DAGEN,
   leesRitme,
   maakMijlpaal,
   maakWeekdoel,
@@ -99,6 +100,7 @@ import {
   type BerichtGroep,
   type BerichtUitkomst,
   type Categorie,
+  type Dagvelden,
   type DeadlineVerzoek,
   type DoelMetVoortgang,
   type Mijlpaal,
@@ -2538,13 +2540,21 @@ function MijlpaalBewerken({
  * ⚠️ De cyclus wordt hier niet berekend. `startWeekplanstapNu()` haalt hem uit
  *    de klok van de gebruiker (correctheidsregel 7).
  */
+interface PlanstapBewerkenProps {
+  readonly stap: Weekplanstap;
+  /** Van het doel: op een ritme-doel heeft elke stap dagen (QS8-990). */
+  readonly ritme: Ritme;
+  readonly onKlaar: () => void;
+  readonly onAnnuleer: () => void;
+}
+
 /**
  * Eén geplande stap bijstellen — de knop die bij `stelWeekplanstapBij()` ontbrak
  * (QS8-301, gevonden door `exports:controle`).
  *
- * ⚠️ **Alle drie de velden staan erin, en dat is dezelfde grendel als bij
- *    `MijlpaalBewerken`.** `stelWeekplanstapBij()` stuurt titel, vloer én
- *    plafond in één UPDATE. Zou dit formulier de vloer niet kennen, dan wiste
+ * ⚠️ **Alle velden staan erin, en dat is dezelfde grendel als bij
+ *    `MijlpaalBewerken`.** `stelWeekplanstapBij()` stuurt titel, vloer,
+ *    plafond én dagen in één UPDATE. Zou dit formulier de vloer niet kennen, dan wiste
  *    elke titelcorrectie hem stilzwijgend — precies de val die bij de mijlpalen
  *    al een keer is opgeschreven.
  *
@@ -2552,25 +2562,20 @@ function MijlpaalBewerken({
  *    is geen stijl maar coderegel 15: `app/` staat op zijn plafond van lange
  *    functies, en dit component moet eronder blijven.
  */
-function WeekplanstapBewerken({
-  stap,
-  onKlaar,
-  onAnnuleer,
-}: {
-  readonly stap: Weekplanstap;
-  readonly onKlaar: () => void;
-  readonly onAnnuleer: () => void;
-}) {
+function WeekplanstapBewerken({ stap, ritme, onKlaar, onAnnuleer }: PlanstapBewerkenProps) {
   const [titel, setTitel] = useState(stap.title);
   const [vloer, setVloer] = useState(stap.floor_text ?? '');
   const [plafond, setPlafond] = useState(stap.ceiling_text ?? '');
+  const dagen = useVerplichteDagen(ritme, stap);
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<string | null>(null);
 
   const bewaar = async (): Promise<void> => {
+    const gekozen = dagen.eis();
+    if (gekozen === null) return;
     setBezig(true);
     setFout(null);
-    const melding = await bewaarWeekplanstap(stap.id, { titel, vloer, plafond });
+    const melding = await bewaarWeekplanstap(stap.id, { titel, vloer, plafond, dagen: gekozen });
     setBezig(false);
     setFout(melding);
     if (melding === null) onKlaar();
@@ -2582,6 +2587,7 @@ function WeekplanstapBewerken({
       <Field label={t('weekplan.titel')} value={titel} onChangeText={setTitel} />
       <Field label={t('weekplan.vloer')} value={vloer} onChangeText={setVloer} multiline />
       <Field label={t('weekplan.plafond')} value={plafond} onChangeText={setPlafond} multiline />
+      <Dagenkeuze {...dagen.velden} />
       {fout === null ? null : <Caption danger>{fout}</Caption>}
       <View style={styles.knoppen}>
         <Button
@@ -2610,18 +2616,26 @@ function WeekplanstapBewerken({
  */
 async function bewaarWeekplanstap(
   id: string,
-  velden: { readonly titel: string; readonly vloer: string; readonly plafond: string },
+  velden: {
+    readonly titel: string;
+    readonly vloer: string;
+    readonly plafond: string;
+    readonly dagen: Dagvelden;
+  },
 ): Promise<string | null> {
   const uitkomst = await stelWeekplanstapBij(id, {
     title: velden.titel,
     floor_text: velden.vloer.trim() === '' ? null : velden.vloer,
     ceiling_text: velden.plafond.trim() === '' ? null : velden.plafond,
+    floor_days: velden.dagen.floor_days,
+    ceiling_days: velden.dagen.ceiling_days,
   });
 
   return uitkomst.ok ? null : uitkomst.melding;
 }
 
-function Weekplan({
+/** Uitgevoerd voor `tests/render/planstap-dagen.test.ts`. */
+export function Weekplan({
   doel,
   klok,
   onKlaar,
@@ -2742,7 +2756,11 @@ function Weekplan({
       />
       {teBewerken === undefined ? null : (
         <WeekplanstapBewerken
+          // ⚠️ Zonder `key` houdt het formulier de velden van de vorige stap vast als je van potlood wisselt, en bewaart
+          //    het de titel en de dagen van stap A op stap B.
+          key={teBewerken.id}
           stap={teBewerken}
+          ritme={leesRitme(doel.ritme)}
           onKlaar={() => {
             setBewerkt(null);
             laad();
@@ -2809,8 +2827,7 @@ function WeekdoelToevoegen({
    *    teruggeschreven. Wie zijn voorkeur wil wijzigen, doet dat bij het doel.
    */
   const [ritme, setRitme] = useState<Ritme>(leesRitme(doel.ritme));
-  const [plafondDagen, setPlafondDagen] = useState<string>(GEEN_DAGEN);
-  const [vloerDagen, setVloerDagen] = useState<string>(GEEN_DAGEN);
+  const [dagen, setDagen] = useState(NIETS_GEKOZEN);
 
   // ⚠️ `daily` betekent zeven, en dan is een plafondkeuze een vraag met één
   //    antwoord. `times_per_week` vraagt het wél — dat is precies het verschil
@@ -2821,8 +2838,8 @@ function WeekdoelToevoegen({
   //    juist de vraag wanneer een week in dagen telt onder test hoort te staan.
   const { floor_days: dagenVloer, ceiling_days: dagenPlafond } = dagenUitKeuze(
     ritme,
-    plafondDagen,
-    vloerDagen,
+    dagen.plafond,
+    dagen.vloer,
   );
 
   // De mijlpalen pas ophalen als het formulier open is: dit blok staat op een
@@ -2864,8 +2881,7 @@ function WeekdoelToevoegen({
     setTitel('');
     setVloer('');
     setPlafond('');
-    setPlafondDagen(GEEN_DAGEN);
-    setVloerDagen(GEEN_DAGEN);
+    setDagen(NIETS_GEKOZEN);
     setMijlpaalId(LOS_VAN_MIJLPAAL);
     onKlaar();
   }
@@ -2935,44 +2951,7 @@ function WeekdoelToevoegen({
       />
       <Caption>{ritmeUitleg()[ritme]}</Caption>
 
-      {ritme === 'times_per_week' ? (
-        <Choice
-          label={t('weekdoelform.plafond_dagen')}
-          hint={t('weekdoelform.plafond_dagen_hint')}
-          opties={dagopties((aantal) => t('weekdoelform.dagen_aantal', { aantal }))}
-          waarde={plafondDagen}
-          onKies={setPlafondDagen}
-        />
-      ) : null}
-
-      {/*
-        ⚠️ **De vloer in dagen is optioneel en wordt actief aangemoedigd**, net
-           als de vloer in tekst hierboven — domeinregel 8. Hij verschijnt pas
-           zodra er een plafond is: een vloer zonder plafond bestaat niet, en dat
-           staat als `.refine()` in `weekdoelSchema` én als CHECK in 0140. Een
-           veld tonen dat de database gaat weigeren, is een formulier dat je
-           laat falen.
-      */}
-      {dagenPlafond === null ? null : (
-        <>
-          <Choice
-            label={t('weekdoelform.vloer_dagen')}
-            hint={t('weekdoelform.vloer_dagen_hint')}
-            opties={dagopties((aantal) => t('weekdoelform.dagen_aantal', { aantal }), {
-              tot: dagenPlafond,
-              metGeen: true,
-              geenLabel: t('weekdoelform.geen_vloer'),
-            })}
-            waarde={vloerDagen}
-            onKies={setVloerDagen}
-          />
-          <Caption>
-            {dagenVloer === null
-              ? t('weekdoelform.dagen_zonder_vloer', { plafond: dagenPlafond })
-              : t('weekdoelform.dagen_met_vloer', { vloer: dagenVloer, plafond: dagenPlafond })}
-          </Caption>
-        </>
-      )}
+      <Dagenkeuze ritme={ritme} keuze={dagen} onKies={setDagen} />
 
       {/*
         Alleen tonen als er iets te kiezen valt. Eén optie ("los van een

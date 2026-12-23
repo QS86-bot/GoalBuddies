@@ -3,3 +3,4 @@ export { achterafIngesteld, bevestigingNaInplannen } from './adempauze-uitkomst'
 export { useWeekpasVerbruikt, type WeekpasBijAdempauze } from './weekpas-op-periode';
 export { AiToestemming } from './AiToestemming';
 export { GevoeligheidsVraag, type Gevoeligheid } from './GevoeligheidsVraag';
+export { Dagenkeuze, NIETS_GEKOZEN, useVerplichteDagen } from './Dagenkeuze';
