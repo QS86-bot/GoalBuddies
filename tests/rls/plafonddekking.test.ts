@@ -119,7 +119,7 @@ const REGISTER: Readonly<Record<string, string>> = {
     'Alleen por() (0378) voegt toe: ten hoogste 5 per gever per dag en 10 per 24 uur, en de pg_cron-taak ' +
     '`porren-opruimen` wist na zeven dagen. Geen clientgrant op de tabel.',
   por_uit:
-    'PRIMARY KEY (user_id): hoogstens één rij per gebruiker. Geen clientgrant; alleen zet_porren_uit() (0368) schrijft.',
+    'PRIMARY KEY (user_id): hoogstens één rij per gebruiker. Geen clientgrant; alleen zet_porren_uit() (0378) schrijft.',
   ai_jobs:
     'vraag_ai_job() weigert boven de 3 lopende jobs en houdt daarnaast een ' +
     'dagbudget bij over het laatste etmaal.',
@@ -221,7 +221,7 @@ const REGISTER: Readonly<Record<string, string>> = {
     'een tweede rij bij dezelfde taak 23505.',
   todo_fotos:
     'begrens_todo_fotos() telt per gebruiker en weigert boven de tien; een rij kan alleen bij een bestand in de eigen ' +
-    'map, en dat staat onder een dagrem. 📏 Gemeten 23-12-2026 (QS8-901, 0368): met het plafond op elf werd ' +
+    'map, en dat staat onder een dagrem. 📏 Gemeten 23-12-2026 (QS8-901, 0386): met het plafond op elf werd ' +
     '`tests/rls/todofoto.test.ts` rood.',
   todo_omschrijvingen:
     'Dezelfde sleutel en policy als `todo_details`, plus een rem van twintig rijen per verzoek (`omschrijvingen_rem`). ' +

@@ -864,7 +864,7 @@ async function ruimVerlopenBijlagenOp(db: Db): Promise<{ opgeruimd: number; misl
 /**
  * Wat er uit deze emmer weg mag; per emmer een letterlijke RPC-naam, zie de uitleg in `ruimVerlopenBijlagenOp()`.
  *
- * ⚠️ `todofotos` sinds QS8-901 (0368): een foto uit To-do van een verwijderd account, of een bestand dat al een dag geen
+ * ⚠️ `todofotos` sinds QS8-901 (0386): een foto uit To-do van een verwijderd account, of een bestand dat al een dag geen
  *    rij in `todo_fotos` heeft. Een foto die iemand bewaart, noemt die functie nooit.
  */
 async function verlopenPaden(db: Db, emmer: Emmer) {

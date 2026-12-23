@@ -17,7 +17,7 @@ import {
 import type { Schrijfuitkomst, TaakveldenDb } from './taakvelden';
 
 /**
- * Foto's in To-do met actiepunten als spelden erop — QS8-901, migratie 0368.
+ * Foto's in To-do met actiepunten als spelden erop — QS8-901, migratie 0386.
  *
  * ⚠️ **De foto en de plek zijn altijd alleen van de eigenaar**, ook als de taak gedeeld is (besluit van Quinten,
  *    14-12-2026). De database is de grens: geen enkele policy op `todofotos`, `todo_fotos` of `todo_details` noemt een
@@ -30,11 +30,11 @@ export const TODOFOTO_BUCKET = 'todofotos';
 /** Een ondertekende URL werkt voor wie hem heeft. Een kwartier is genoeg om te prikken; daarna laadt het scherm opnieuw. */
 export const TODOFOTO_GELDIGHEID_S = 900;
 
-/** Een kopie van de emmer in 0368; `tests/beloftes/todofoto.test.ts` legt ze naast elkaar. */
+/** Een kopie van de emmer in 0386; `tests/beloftes/todofoto.test.ts` legt ze naast elkaar. */
 export const TODOFOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 export const TODOFOTO_MAX_BYTES = 1_048_576;
 
-/** Een kopie van `todo_fotos_plafond()` in 0368, alleen voor de melding. */
+/** Een kopie van `todo_fotos_plafond()` in 0386, alleen voor de melding. */
 export const TODOFOTO_PLAFOND = 10;
 
 const EXTENSIE: Readonly<Record<string, string>> = {

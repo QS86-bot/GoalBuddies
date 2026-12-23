@@ -121,7 +121,7 @@ export const DML_MET_REDEN = {
     { bevat: 'update public.todo_items t set visibility = \'private\', shared_group_id = null',
       reden: '`where g.id = t.shared_group_id` — de run zet precies die kolom op null, dus de tweede run matcht niets' },
   ],
-  // QS8-901. Hernummerd van 0368 naar 0386 in de batch.
+  // QS8-901. Hernummerd van 0386 naar 0386 in de batch.
   '0386': [
     { bevat: "insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values ('todofotos'",
       reden: '`on conflict (id) do update` met dezelfde vaste waarden: een tweede run zet er hetzelfde neer (QS8-901)' },

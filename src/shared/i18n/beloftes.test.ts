@@ -190,7 +190,7 @@ const TOEGESTAAN: Readonly<Record<string, string>> = {
   'todofoto.strook_uitleg':
     'QS8-901. De foto en de plek van de speld zijn van de eigenaar en van niemand anders, ook in een ' +
     'open groep: `todo_fotos_select` en `todo_details_select` toetsen op `user_id = auth.uid()`, en de ' +
-    'emmer `todofotos` is prive (0368). Gemeten met kale verzoeken van een groepsgenoot en een vreemde ' +
+    'emmer `todofotos` is prive (0386). Gemeten met kale verzoeken van een groepsgenoot en een vreemde ' +
     'in `tests/rls/todofoto.test.ts`.',
   'todofoto.prive':
     'Zelfde grendel als `todofoto.strook_uitleg`. De tweede zin gaat over een gedeelde taak: ' +

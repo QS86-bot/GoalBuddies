@@ -14,7 +14,7 @@ import { useFotoblad, type Blad } from './useFotoblad';
 /**
  * Eén foto met zijn actiepunten als spelden — QS8-901.
  *
- * ⚠️ De zin over wie de foto ziet is een belofte; de grendel is de database (0368), getoetst in
+ * ⚠️ De zin over wie de foto ziet is een belofte; de grendel is de database (0386), getoetst in
  *    `tests/rls/todofoto.test.ts`.
  */
 export function Todofotoscherm({ fotoId }: { readonly fotoId: string }) {

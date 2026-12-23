@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
- * De naad tussen het bestand en de rij van een foto in To-do — QS8-901, migratie 0368.
+ * De naad tussen het bestand en de rij van een foto in To-do — QS8-901, migratie 0386.
  *
  * Wat hier bewaakt wordt: er blijft geen foto liggen die niemand meer ziet, het scherm krijgt nooit een kaal pad, en de
  * grenzen in de app zijn die van de emmer.

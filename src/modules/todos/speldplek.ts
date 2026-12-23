@@ -7,7 +7,7 @@ import type { Plek } from './fotovelden';
  *    hoort op allebei op hetzelfde punt van de foto te staan.
  */
 
-/** Zoveel cijfers bewaart `numeric(6, 5)` in 0368; afgerond is wat je verstuurt gelijk aan wat je terugleest. */
+/** Zoveel cijfers bewaart `numeric(6, 5)` in 0386; afgerond is wat je verstuurt gelijk aan wat je terugleest. */
 const CIJFERS = 5;
 
 /** `null` als de foto nog geen maat heeft: dan is er niets om op te prikken. */

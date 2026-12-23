@@ -27,7 +27,7 @@ import {
 import { psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * De foto en de plek van een speld zijn alleen van de eigenaar — QS8-901, migratie 0368.
+ * De foto en de plek van een speld zijn alleen van de eigenaar — QS8-901, migratie 0386.
  *
  * ⚠️ **Dit bestand speelt de verzoeken van de datalaag zelf af** (`src/modules/todos/fotovelden.ts`), onder een echte
  *    JWT. De storage-policies lopen via `psql` met dezelfde rol en claims: de lokale stack heeft geen Storage-API.

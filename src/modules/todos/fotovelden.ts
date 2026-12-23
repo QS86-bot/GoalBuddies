@@ -1,7 +1,7 @@
 import { AL_AANWEZIG, naBijwerken, type Schrijfuitkomst, type TaakveldenDb } from './taakvelden';
 
 /**
- * De verzoeken rond een foto in To-do en de spelden erop — QS8-901, migratie 0368.
+ * De verzoeken rond een foto in To-do en de spelden erop — QS8-901, migratie 0386.
  *
  * ⚠️ Zelfde vorm en zelfde typebrug als `taakvelden.ts` (de tabel staat nog niet in `database.types.ts`): alleen type-imports naar buiten, zodat
  *    `tests/rls/todofoto.test.ts` precies deze verzoeken onder een echte JWT afspeelt, en de namen letterlijk in elke
@@ -27,7 +27,7 @@ export interface Speldrij {
   readonly todo_items: { readonly body: string; readonly done_at: string | null };
 }
 
-/** ⚠️ Ruim boven het plafond in 0368; de grens staat er zodat het verzoek nooit ongepagineerd is. */
+/** ⚠️ Ruim boven het plafond in 0386; de grens staat er zodat het verzoek nooit ongepagineerd is. */
 const FOTOS_MAX = 50;
 
 /** Hoeveel spelden een foto toont. Daarboven is een foto niet meer te lezen; het scherm zegt het erbij. */
@@ -92,7 +92,7 @@ export async function schrijfSpeld(
   return naBijwerken(bij);
 }
 
-/** Haalt de speld van de foto; de taak blijft. De trigger in 0368 wist de plek mee. */
+/** Haalt de speld van de foto; de taak blijft. De trigger in 0386 wist de plek mee. */
 export async function wisSpeld(db: TaakveldenDb, taakId: string): Promise<Schrijfuitkomst> {
   const bij = await db
     .from('todo_details')
@@ -102,7 +102,7 @@ export async function wisSpeld(db: TaakveldenDb, taakId: string): Promise<Schrij
   return naBijwerken(bij);
 }
 
-/** Haalt de foto weg. De spelden erop verdwijnen en de taken blijven (`on delete set null` in 0368). */
+/** Haalt de foto weg. De spelden erop verdwijnen en de taken blijven (`on delete set null` in 0386). */
 export async function wisFoto(db: TaakveldenDb, fotoId: string): Promise<Schrijfuitkomst> {
   const weg = await db.from('todo_fotos').delete().eq('id', fotoId).select('id');
   return naBijwerken(weg);

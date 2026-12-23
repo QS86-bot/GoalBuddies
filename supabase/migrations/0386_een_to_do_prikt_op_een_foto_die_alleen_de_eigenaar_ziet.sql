@@ -1,4 +1,4 @@
--- 0368_een_to_do_prikt_op_een_foto_die_alleen_de_eigenaar_ziet.sql — een foto in To-do met actiepunten als spelden
+-- 0386_een_to_do_prikt_op_een_foto_die_alleen_de_eigenaar_ziet.sql — een foto in To-do met actiepunten als spelden
 -- erop, en alles daarvan is alleen voor de eigenaar (QS8-901).
 --
 -- ROLLBACK-PAD (⚠️ gooit de foto's en de plek van elke speld weg; de taken zelf blijven):

@@ -3344,14 +3344,14 @@ describe.skipIf(!rlsTestsConfigured)('RLS-policies met echte JWTs', () => {
    *    herkent uit `fill_approval_subject()` (0262). 📏 Van vijf rijen naar
    *    **negen**, alle negen met een grendel — dus deze lijst is leeg omdat er
    *    niets kaals ís, en niet omdat er niet gekeken wordt.
-   *    (Sinds 0368 staat er één rij in, met zijn reden.)
+   *    (Sinds 0386 staat er één rij in, met zijn reden.)
    *
    * ⚠️ **Blijft een register en wordt geen lege array zonder kop.** Komt er ooit
    *    weer een kale toewijzing bij, dan hoort daar een naam én een reden te
    *    staan — niet een stilzwijgend uitgebreide lijst.
    */
   const KAAL_MET_REDEN: readonly string[] = [
-    // QS8-901 (0368): deze trigger zet niets terug en werpt niet. Hij kijkt of de foto anders is om het nummer van de
+    // QS8-901 (0386): deze trigger zet niets terug en werpt niet. Hij kijkt of de foto anders is om het nummer van de
     // speld te bepalen, en bij `null` ruimt hij de rest van de speld op. Dat een foto met een speld te verwijderen is,
     // staat in `tests/rls/todofoto.test.ts`; zonder die tak werden daar 23 tests rood.
     'todo_details.foto_id (zet_speldmoment)',
