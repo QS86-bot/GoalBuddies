@@ -318,14 +318,23 @@ const REGISTER: Readonly<Record<string, Rij>> = {
   },
   beoordelaar_valt_weg: {
     nietInactief: 0,
-    alleenActief: 3,
+    alleenActief: 1,
     archief: false,
     open: false,
     reden:
-      'De vraag van de drie stempeltriggers per open voltooiing (0419, QS8-1027): de leden die wegvallen en de ' +
-      'leden die blijven, allebei `= active`, plus de groepstoets van de blijvers. Dat is de verzameling van ' +
-      'vastgelopen_goedkeuringen() en heeft_nog_beoordelaar(), en die moeten exact gelijk blijven. Vervangt ' +
-      'groep_had_beoordelaar() (0394), die 0419 dropt.',
+      'De vraag van de drie stempeltriggers (0419, QS8-1027): wie de handeling weghaalde, `= active` zoals ' +
+      'heeft_nog_beoordelaar() en vastgelopen_goedkeuringen(). De groepsstatus toetsen de triggers zelf, en per open ' +
+      'voltooiing beslist drempel_haalbaar(). Vervangt groep_had_beoordelaar() (0394), die 0419 dropt.',
+  },
+  drempel_haalbaar: {
+    nietInactief: 0,
+    alleenActief: 2,
+    archief: false,
+    open: false,
+    reden:
+      'Is de bevroren drempel nog te halen (0419, QS8-1027, besluit (a))? Wie nog kan stemmen is een actief lid ' +
+      'van een actieve groep, `= active` op beide, de verzameling van vastgelopen_goedkeuringen(). Een adempauze ' +
+      'telt dus niet, net als daar; vereiste_goedkeuringen() telt `<> inactive` en blijft de bron van de drempel.',
   },
 };
 

@@ -5,11 +5,14 @@
 --
 -- ROLLBACK-PAD (geen gegevens; alleen functielichamen en één helper):
 --   `noteer_ontkoppeling()`, `noteer_beoordelaar_weg_groep()` en `noteer_beoordelaar_weg_lid()` met de lichamen
---   uit 0394, en `groep_had_beoordelaar(uuid, uuid)` opnieuw zoals in 0394 (met zijn comment en revoke); daarna
+--   uit 0394, `bevries_goedkeuringsdrempel()` met het lichaam uit 0111, en `groep_had_beoordelaar(uuid, uuid)`
+--   opnieuw zoals in 0394 (met zijn comment en revoke); daarna
 --   drop function if exists public.beoordelaar_valt_weg(uuid, uuid, uuid, uuid);
+--   drop function if exists public.drempel_haalbaar(uuid, uuid, uuid, uuid);
 --   Signaturen, triggers en grants blijven gelijk. Stempels die deze migratie al zette, blijven staan
 --   (`goals.beoordelaar_weggehaald_op` wordt nooit gewist, zie de Laag-rij van 23-12 in docs/ENGINEER-REVIEW.md).
---   ⚠️ Dat zet het quorumgat terug: de week keurt na zeven dagen goed met te weinig stemmen, +2.
+--   ⚠️ Dat zet het quorumgat terug: de week keurt na zeven dagen goed met te weinig stemmen, +2, en opnieuw
+--      indienen laat de drempel weer zakken naar wie er na het eruit zetten over is.
 --
 -- ---------------------------------------------------------------------------
 -- Waar dit vandaan komt
@@ -25,8 +28,17 @@
 --    Productie (alleen gelezen, 23-12-2026): 3 groepen, alle drie `approval_rule = 'any'`. Er valt niets te
 --    herstellen.
 --
--- ⚠️ **Besluit van Quinten, 23-12-2026 (4a, MC via Orchestrator B):** een eigen issue, met de vorm *per open
---    voltooiing*. 0394 blijft zoals hij is; het slot van 0394 (C) blijft.
+-- ⚠️ **Besluit van Quinten, 23-12-2026:** eerst 4a (een eigen issue, de vorm *per open voltooiing*; 0394 blijft
+--    zoals hij is, het slot van 0394 blijft), daarna **optie (a)** op de bevinding van de security-review
+--    (reactie op QS8-1027, grens 1): *een week krijgt een stempel zodra het uit de groep zetten van een buddy de
+--    bevroren drempel onbereikbaar maakt. De eigenaar moet dan opnieuw indienen.* Beide routes dicht, wat de
+--    volgorde ook is: de termijn met te weinig stemmen, en opnieuw indienen waardoor de drempel zakt (0111).
+--    *Een eerlijke eigenaar die iemand verwijdert die nooit reageert, moet ook opnieuw indienen; dat is bewust.*
+--
+-- 📏 De bevinding van de review, nagemeten met echte JWT's: quorum 2, de eigenaar zet B1 eruit **vóór** iemand
+--    stemt. Een eerste vorm van 0419 vroeg "kan er nog iemand stemmen" en zag B2: geen stempel. B2 keurt goed,
+--    1 van 2, en na zeven dagen `approved`, +2. En: B1 eruit, opnieuw indienen, en `bevries_goedkeuringsdrempel()`
+--    bevroor `least(2, 1) = 1` — B2 keurt goed en de week is meteen `approved`, zonder termijn.
 --
 -- ---------------------------------------------------------------------------
 -- De vorm
@@ -38,31 +50,51 @@
 --
 --   1. het doel in het algemeen: er was een actieve buddy en er is er geen meer. Dat is exact 0394, en het dekt
 --      de week die je pas ná de handeling indient.
---   2. een open voltooiing (`superseded_by is null`, week `pending`): er was een actief lid dat voor déze
---      voltooiing nog iets kon doen, en dat is er niet meer.
+--   2. een open voltooiing (`superseded_by is null`, week `pending`): de bevroren drempel was ervóór in een
+--      gekoppelde actieve groep nog te halen, en erna in geen enkele meer (`drempel_haalbaar()`).
 --
--- "Nog iets kunnen doen" is één van twee dingen, en allebei komen ze letterlijk uit
--- `vastgelopen_goedkeuringen()` (0394), zodat de stempel en de definitie van "vastgelopen" dezelfde taal spreken:
+-- **Te halen** is: `gedaan + wie nog kan >= nodig`, per groep, met `gedaan` en `nodig` precies zoals
+-- `bevestigingsstand()` ze telt (de bevroren `approvals_required`). **Wie nog kan** is een actief lid, niet de
+-- eigenaar, dat
 --
---   a. nog niet gestemd hebben: de `not exists` onderaan die functie;
---   b. om toelichting gevraagd hebben of een goedkeuring ingetrokken: de tweede helft van `beurt_bij_eigenaar`.
+--   a. voor deze voltooiing nog niet gestemd heeft, of
+--   b. om toelichting vroeg of een goedkeuring introk: dat lid kan na `dien_opnieuw_in()` opnieuw stemmen, en
+--      dat is de tweede helft van `beurt_bij_eigenaar` in `vastgelopen_goedkeuringen()`.
 --
--- ⚠️ **(b) staat er om twee redenen, en geen van beide is de letterlijke tekst van het issue** (aanname,
---    gemeld in de PR en in het beslisdocument):
---    - **zonder (b) erna** stempelt een `any`-groep: B2 vraagt `more_info`, de eigenaar zet B1 eruit, en dan heeft
---      "iedereen gestemd". 0394 stempelde dat niet, en het hoeft niet: de beurt ligt bij de eigenaar zolang B2
---      actief is. Werd het toch gestempeld en vertrok B2 later zelf, dan bleef een eerlijke week voorgoed open.
---      Met (b) raakt deze migratie geen enkele `any`-groep, en op productie bestaan alleen die.
---    - **zonder (b) ervoor** blijft er een aangrenzend gat: quorum 2, B2 keurt goed, B1 vraagt `more_info`, de
---      eigenaar zet B1 eruit. B1 had al "gestemd", dus (a) ziet niets, en na zeven dagen is de week `approved`.
+-- ⚠️ **(b) is een aanname** (gemeld in de PR en het beslisdocument). Zonder (b) stempelt een `any`-groep een
+--    eerlijke eigenaar (B2 vraagt toelichting, de eigenaar zet B1 eruit: "niemand kan nog"), en blijft quorum 2
+--    met een B1 die toelichting vroeg open (B1 eruit: "het was al niet te halen", dus geen stempel, en na zeven
+--    dagen `approved`). Met (b) raakt de stempel geen `any`-groep waar nog een buddy over is, en op productie
+--    bestaan alleen `any`-groepen.
+--
+-- ⚠️ **Wat dit niet is.** Een stem van iemand die eruit gezet is, blijft tellen: `bevestigingsstand()` telt
+--    goedkeuringen zonder naar het lidmaatschap te kijken, dus een buddy die al goedkeurde eruit zetten maakt de
+--    drempel niet onbereikbaar. En een week die al niet meer te halen was (de buddy vertrok uit zichzelf) wordt
+--    door een volgende handeling niet "onbereikbaar gemaakt": pad 3 van domeinregel 11 blijft.
 --
 -- ⚠️ `groep_demping` telt niet mee, net als in `vastgelopen_goedkeuringen()`: dempen is een voorkeur voor
---    meldingen, het neemt niemand de keuring af. `te_beoordelen_voor()` filtert er wel op; dat is de meldingenjob.
+--    meldingen, het neemt niemand de keuring af.
 --
--- ⚠️ **Deze vorm voegt alleen stempels toe en neemt er geen weg.** Tak 1 is 0394 (de vraag ervóór breidt van
---    "deze groep" naar "deze groep of wat er overblijft", en als er erna niemand meer is, is dat hetzelfde).
---    Tak 2 komt erbij. Pad 3 van domeinregel 11 blijft dus zoals het was: een buddy die zelf vertrekt, een groep
---    die in slaap valt, een doel zonder groep.
+-- **De tweede route: opnieuw indienen.** `bevries_goedkeuringsdrempel()` bevriest bij elke indiening per groep
+-- minstens de hoogste drempel die eerder voor dezelfde week bevroren is, zolang de groep niet écht kleiner werd. Een
+-- lid dat eruit gezet is (`inactive`) telt voor die ondergrens mee, een lid dat uit zichzelf vertrok (de rij is weg)
+-- niet. Zo zakt de drempel niet door een eruit gezette buddy, en wel als een buddy zelf gaat. Alleen een uitzetting
+-- door de eigenaar zelf telt (de laatste `member_removed` in `group_events`): zette een andere beheerder iemand
+-- eruit, dan is de groep voor de eigenaar echt kleiner (security-review ronde 3).
+--
+-- ⚠️ **"Dezelfde week" is het venster van `vastgelopen_goedkeuringen()`**: zelfde doel, cyclus binnen zeven dagen.
+--    Niet alleen de keten van `superseded_by`: 📏 de security-review (ronde 2, K2) mat dat een kopie van het weekdoel
+--    in dezelfde week (0394, A) vers bevroor op 1, en B2 keurde hem meteen goed, +2.
+--
+-- ⚠️ **En opnieuw indienen kan zelf een stempel zetten** (ronde 2, K1). 📏 Quorum 2: B1 keurt goed, de eigenaar zet
+--    B1 eruit (zijn stem telt nog: geen stempel), dient opnieuw in (de stem vervalt), B2 keurt goed, en na zeven
+--    dagen `approved`, +2. Houdt de ondergrens de drempel hoger dan de groep van nu vraagt, en is hij daardoor nergens
+--    meer te halen (`drempel_haalbaar()`), dan stempelt de trigger, alleen als de eigenaar het zelf doet.
+--
+-- ⚠️ **Gevolg, bewust (besluit (a)):** een eerlijke eigenaar die in een quorum-2-groep een no-show eruit zet en
+--    één buddy overhoudt, krijgt een stempel, en opnieuw indienen alleen helpt hem niet: de drempel blijft 2. Wat
+--    wel helpt is een buddy erbij, of de goedkeuringsregel van de groep aanpassen en dan opnieuw indienen. Beide
+--    zijn zichtbaar voor de groep.
 --
 -- De vraag per doel en de vraag per groep van 0394 gaan op in `beoordelaar_valt_weg()`; hun regels en het
 -- commentaar dat ze uitlegde, vallen bewust weg uit de drie triggerlichamen (registerdrift):
@@ -82,6 +114,96 @@
 -- Uitleg en ijking:
 -- docs/decisions/2026-12-23-de-stempel-kijkt-per-open-week.md
 -- ---------------------------------------------------------------------------
+
+-- ---------------------------------------------------------------------------
+-- Is de bevroren drempel van deze voltooiing nog te halen?
+-- ---------------------------------------------------------------------------
+--
+-- Zonder `p_groep` de toestand zoals hij is. Met `p_groep` de toestand ervóór: die groep telt mee alsof hij nog
+-- gekoppeld en actief is (ontkoppelen en archiveren hebben dat net veranderd), en met `p_lid` telt dat lid mee
+-- als actief lid van die groep (eruit zetten heeft hem net op `inactive` gezet).
+
+create or replace function public.drempel_haalbaar(
+  p_completion_id uuid,
+  p_owner         uuid,
+  p_groep         uuid,
+  p_lid           uuid
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path to 'public', 'pg_temp'
+as $$
+  with groepen as (
+    select l.group_id
+    from completions      c
+    join weekly_goals     w  on w.id = c.weekly_goal_id
+    join goal_group_links l  on l.goal_id = w.goal_id
+    join groups           gr on gr.id = l.group_id
+    where c.id = p_completion_id
+      and gr.status = 'active'
+    union
+    select p_groep where p_groep is not null
+  ),
+  kandidaten as (
+    select m.group_id, m.user_id
+    from group_members m
+    join groepen g on g.group_id = m.group_id
+    where m.status   = 'active'
+      and m.user_id <> p_owner
+    union
+    select p_groep, p_lid
+    where p_groep is not null and p_lid is not null and p_lid <> p_owner
+  ),
+  -- (a) nog niet gestemd, of (b) om toelichting gevraagd of ingetrokken: kan (na opnieuw indienen) nog stemmen.
+  kan_nog as (
+    select k.group_id, count(*)::int as n
+    from kandidaten k
+    where not exists (
+            select 1 from completion_approvals a
+            where a.completion_id = p_completion_id and a.approver_id = k.user_id
+          )
+       or exists (
+            select 1 from completion_approvals a
+            where a.completion_id = p_completion_id and a.approver_id = k.user_id
+              and (a.status = 'more_info'
+                   or exists (select 1 from approval_withdrawals x where x.approval_id = a.id))
+          )
+    group by k.group_id
+  )
+  select exists (
+    select 1
+    from groepen g
+    left join kan_nog k on k.group_id = g.group_id
+    where
+      -- `gedaan` precies zoals bevestigingsstand() (0180).
+      (select count(*)::int
+         from completion_approvals a
+        where a.completion_id = p_completion_id
+          and a.group_id      = g.group_id
+          and a.status        = 'approved'
+          and not exists (select 1 from approval_withdrawals x where x.approval_id = a.id))
+      + coalesce(k.n, 0)
+      >=
+      -- `nodig` precies zoals bevestigingsstand(): de bevroren drempel.
+      coalesce(
+        (select r.approvals_required
+           from completion_approval_rules r
+          where r.completion_id = p_completion_id
+            and r.group_id      = g.group_id),
+        vereiste_goedkeuringen(g.group_id, p_owner),
+        1
+      )
+  );
+$$;
+
+comment on function public.drempel_haalbaar(uuid, uuid, uuid, uuid) is
+  'Is de bevroren drempel van deze voltooiing in een gekoppelde actieve groep nog te halen: gedaan plus wie nog '
+  'kan stemmen (niet gestemd, of om toelichting gevraagd) tegen approvals_required. Met p_groep/p_lid de toestand '
+  'vóór de handeling (0419, QS8-1027 (a)).';
+
+revoke all on function public.drempel_haalbaar(uuid, uuid, uuid, uuid) from public, anon, authenticated;
 
 create or replace function public.beoordelaar_valt_weg(
   p_goal_id uuid,
@@ -109,17 +231,6 @@ as $$
     where p_lid is not null
       and p_lid <> p_owner
   ),
-  -- Wat er overblijft: dezelfde verzameling als in `vastgelopen_goedkeuringen()`.
-  blijft as (
-    select distinct m.user_id
-    from goal_group_links l
-    join groups        gr on gr.id = l.group_id
-    join group_members m  on m.group_id = l.group_id
-    where l.goal_id  = p_goal_id
-      and gr.status  = 'active'
-      and m.status   = 'active'
-      and m.user_id <> p_owner
-  ),
   open_weken as (
     select c.id
     from completions  c
@@ -131,43 +242,18 @@ as $$
   select
     -- 1. Het doel in het algemeen (0394).
     (exists (select 1 from weg) and not heeft_nog_beoordelaar(p_goal_id, p_owner))
-    -- 2. Per open voltooiing: ervóór kon een van de weggehaalden nog iets, erna kan niemand het meer.
+    -- 2. Per open voltooiing: ervóór was de bevroren drempel nog te halen, erna niet meer.
     or exists (
       select 1
       from open_weken c
-      where exists (
-          select 1 from weg e
-          where not exists (
-                  select 1 from completion_approvals a
-                  where a.completion_id = c.id and a.approver_id = e.user_id
-                )
-             or exists (
-                  select 1 from completion_approvals a
-                  where a.completion_id = c.id and a.approver_id = e.user_id
-                    and (a.status = 'more_info'
-                         or exists (select 1 from approval_withdrawals x where x.approval_id = a.id))
-                )
-        )
-        and not exists (
-          select 1 from blijft b
-          where not exists (
-                  select 1 from completion_approvals a
-                  where a.completion_id = c.id and a.approver_id = b.user_id
-                )
-             or exists (
-                  select 1 from completion_approvals a
-                  where a.completion_id = c.id and a.approver_id = b.user_id
-                    and (a.status = 'more_info'
-                         or exists (select 1 from approval_withdrawals x where x.approval_id = a.id))
-                )
-        )
+      where drempel_haalbaar(c.id, p_owner, p_groep, p_lid)
+        and not drempel_haalbaar(c.id, p_owner, null, null)
     );
 $$;
 
 comment on function public.beoordelaar_valt_weg(uuid, uuid, uuid, uuid) is
-  'Nam deze handeling de laatste weg die dit doel, of een open voltooiing ervan, nog kon beoordelen? Ervoor = '
-  'erna plus p_lid (of de actieve leden van p_groep). Per voltooiing telt wie nog niet stemde of om toelichting '
-  'vroeg, de taal van vastgelopen_goedkeuringen() (0419, QS8-1027).';
+  'Maakte deze handeling het doel onbeoordeelbaar, of de bevroren drempel van een open voltooiing onbereikbaar? '
+  'Ervoor = erna plus p_lid (of de actieve leden van p_groep); zie drempel_haalbaar() (0419, QS8-1027 (a)).';
 
 revoke all on function public.beoordelaar_valt_weg(uuid, uuid, uuid, uuid) from public, anon, authenticated;
 
@@ -278,6 +364,118 @@ end;
 $$;
 
 revoke all on function public.noteer_beoordelaar_weg_lid() from public, anon, authenticated;
+
+-- ---------------------------------------------------------------------------
+-- De tweede route: opnieuw indienen laat de drempel niet zakken door een eruit gezette buddy
+-- ---------------------------------------------------------------------------
+--
+-- ⚠️ Overgenomen uit 0111 (de enige definitie), met één ondergrens erbij. Bij een gewone indiening verandert er
+--    niets. Bij `dien_opnieuw_in()` draagt de nieuwe rij `superseded_by = oud.id` tot de functie hem rechtzet, en
+--    dan is de drempel per groep minstens `least(vorige drempel, wat de regel geeft als eruit gezette leden nog
+--    meetellen)`. Een lid dat zelf vertrok, heeft geen rij meer en verlaagt de ondergrens dus wel.
+
+create or replace function public.bevries_goedkeuringsdrempel()
+  returns trigger
+  language plpgsql
+  security definer
+  set search_path = public, pg_temp
+as $$
+declare
+  eigenaar uuid;
+  doel     uuid;
+  cyclus   date;
+begin
+  select g.owner_id, g.id, w.cycle_start_date into eigenaar, doel, cyclus
+  from weekly_goals w join goals g on g.id = w.goal_id
+  where w.id = new.weekly_goal_id;
+
+  if eigenaar is null then
+    return new;
+  end if;
+
+  -- ⚠️ De ondergrens komt uit élke eerdere indiening van dezelfde week, en niet alleen uit `superseded_by`: een
+  --    kopie van het weekdoel in dezelfde week (0394, A) of een verschoven week-startdag is ook opnieuw indienen.
+  --    Het venster is dat van `vastgelopen_goedkeuringen()`: zelfde doel, cyclus binnen zeven dagen.
+  insert into completion_approval_rules (completion_id, group_id, approvals_required)
+  select
+    new.id,
+    l.group_id,
+    greatest(
+      vereiste_goedkeuringen(l.group_id, eigenaar),
+      coalesce(
+        (
+          select least(
+            max(vorig.approvals_required)::int,
+            -- De regel van de groep met eruit gezette leden erbij: zelfde vorm als vereiste_goedkeuringen().
+            greatest(1, least(
+              case gr.approval_rule
+                when 'majority' then (n.n / 2) + 1
+                when 'quorum'   then coalesce(gr.approval_quorum, 1)::int
+                else 1
+              end,
+              greatest(n.n, 1)
+            ))
+          )
+          from completion_approval_rules vorig
+          join completions  e  on e.id  = vorig.completion_id
+          join weekly_goals we on we.id = e.weekly_goal_id
+          join groups       gr on gr.id = l.group_id
+          cross join lateral (
+            select count(*)::int as n
+            from group_members m
+            where m.group_id = l.group_id
+              and m.user_id <> eigenaar
+              -- ⚠️ Een eruit gezet lid telt alleen mee als de eigenaar hem zelf eruit zette (de laatste uitzetting
+              --    in `group_events`, geschreven door `meld_uitzetting()`). Zette een andere beheerder hem eruit,
+              --    dan haalde de eigenaar niemand weg en is de groep voor hem echt kleiner (security-review ronde 3,
+              --    K1: anders kreeg een eerlijke eigenaar die op een vraag om toelichting antwoordde de stempel).
+              and (
+                m.status <> 'inactive'
+                or (
+                  select e.actor_id
+                  from group_events e
+                  where e.group_id   = m.group_id
+                    and e.subject_id = m.user_id
+                    and e.event_type = 'member_removed'
+                  order by e.created_at desc
+                  limit 1
+                ) = eigenaar
+              )
+          ) n
+          where vorig.group_id = l.group_id
+            and e.id <> new.id
+            and we.goal_id = doel
+            and we.cycle_start_date > cyclus - 7
+            and we.cycle_start_date < cyclus + 7
+          group by gr.approval_rule, gr.approval_quorum, n.n
+        ),
+        0
+      )
+    )::smallint
+  from goal_group_links l
+  where l.goal_id = doel
+  on conflict do nothing;
+
+  -- ⚠️ Stempel bij opnieuw indienen (QS8-1027, security-review ronde 2, K1). Houdt de ondergrens de drempel hoger dan
+  --    de groep van nu vraagt, dan komt dat door een buddy die eruit gezet is. Is hij daardoor nergens meer te
+  --    halen, dan maakte de eigenaar hem onbereikbaar: eerst iemand laten goedkeuren, hem eruit zetten (zijn stem
+  --    telt dan nog) en opnieuw indienen (dan vervalt die stem). Alleen als de eigenaar het zelf doet.
+  if auth.uid() = eigenaar
+     and exists (
+       select 1 from completion_approval_rules r
+       where r.completion_id = new.id
+         and r.approvals_required > vereiste_goedkeuringen(r.group_id, eigenaar)
+     )
+     and not drempel_haalbaar(new.id, eigenaar, null, null)
+  then
+    update goals set beoordelaar_weggehaald_op = now() where id = doel;
+  end if;
+
+  return new;
+end;
+$$;
+
+revoke all on function public.bevries_goedkeuringsdrempel() from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------------
 -- De vraag van 0394 heeft geen aanroeper meer

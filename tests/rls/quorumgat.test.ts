@@ -39,6 +39,7 @@ interface Groep {
 interface Week {
   eigenaar: TestUser;
   goalId: string;
+  weeklyGoalId: string;
   completionId: string;
 }
 
@@ -107,7 +108,7 @@ async function dienWeekIn(eigenaar: TestUser, groepen: Groep[]): Promise<Week> {
     .single();
   if (c.error || c.data === null) throw new Error(`voltooiing: ${c.error?.message}`);
 
-  return { eigenaar, goalId: doel.data.id, completionId: c.data.id };
+  return { eigenaar, goalId: doel.data.id, weeklyGoalId: week.data.id, completionId: c.data.id };
 }
 
 async function stem(buddy: TestUser, w: Week, groep: Groep, status: 'approved' | 'more_info'): Promise<void> {
@@ -139,6 +140,56 @@ async function vertrek(lid: TestUser, groep: Groep): Promise<void> {
   const { data, error } = await lid.db.rpc('verlaat_groep', { p_group_id: groep.id, p_bevestigd: true });
   if (error) throw new Error(`vertrekken: ${error.message}`);
   expect((data ?? {}) as { ok?: boolean }).toMatchObject({ ok: true });
+}
+
+/** Als de eigenaar zelf, met zijn JWT: `dien_opnieuw_in()` vervangt de actieve voltooiing door een nieuwe. */
+async function dienOpnieuwIn(w: Week): Promise<Week> {
+  const { data, error } = await w.eigenaar.db.rpc('dien_opnieuw_in', {
+    p_weekly_goal_id: w.weeklyGoalId,
+    p_achieved_level: 'ceiling',
+    p_note: 'opnieuw af',
+  });
+  if (error) throw new Error(`opnieuw indienen: ${error.message}`);
+  const uit = data as unknown as { ok?: boolean; completion_id?: string; reason?: string };
+  if (uit.ok !== true || !uit.completion_id) throw new Error(`opnieuw indienen: ${uit.reason ?? '?'}`);
+  return { ...w, completionId: uit.completion_id };
+}
+
+/**
+ * Een tweede weekdoel van hetzelfde doel, `dagen` naast de eerste week, en meteen ingediend door de eigenaar. Met
+ * `dagen = 0` is dat een kopie van de week (0394, A): ook opnieuw indienen.
+ *
+ * ⚠️ Het weekdoel gaat via de beheerdersclient, net als in `dienWeekIn()`: een eigenaar mag het zelf, maar alleen op zijn
+ *    eigen week-startdag, en de test draait elke dag. De indiening is wel van de eigenaar, met zijn JWT.
+ */
+async function dienKopieIn(w: Week, dagen: number): Promise<Week> {
+  const vandaag = localDateIn('UTC' as TimeZone, now()) as IsoDate;
+  const cyclus = addDays(vandaag, dagen);
+  const week = await adminDb()
+    .from('weekly_goals')
+    .insert({ goal_id: w.goalId, title: 'QUORUMKOPIE', points_ceiling: 2, points_floor: 1, points_miss: -1, cycle_start_date: cyclus })
+    .select('id')
+    .single();
+  if (week.error || week.data === null) throw new Error(`kopie: ${week.error?.message}`);
+  const c = await w.eigenaar.db
+    .from('completions')
+    .insert({ weekly_goal_id: week.data.id, user_id: w.eigenaar.id, achieved_level: 'ceiling', note: 'af', cycle_start_date: cyclus })
+    .select('id')
+    .single();
+  if (c.error || c.data === null) throw new Error(`kopie indienen: ${c.error?.message}`);
+  return { ...w, weeklyGoalId: week.data.id, completionId: c.data.id };
+}
+
+/** De bevroren drempel van deze voltooiing in deze groep (`completion_approval_rules`, 0111). */
+async function drempel(w: Week, groep: Groep): Promise<number | null> {
+  const { data, error } = await adminDb()
+    .from('completion_approval_rules')
+    .select('approvals_required')
+    .eq('completion_id', w.completionId)
+    .eq('group_id', groep.id)
+    .maybeSingle();
+  if (error) throw new Error(`drempel: ${error.message}`);
+  return data?.approvals_required ?? null;
 }
 
 async function stempel(goalId: string): Promise<string | null> {
@@ -398,4 +449,247 @@ describe.skipIf(!rlsTestsConfigured)('de eigenaar haalt de stem weg die nog kon 
     },
     SETUP_TIMEOUT,
   );
+
+  /**
+   * ⚠️⚠️ **Besluit (a) van Quinten (23-12, reactie op QS8-1027): de volgorde maakt niet uit.** De security-review
+   *    vond dat een eerste vorm van 0419 alleen "eerst stemmen, dan eruit zetten" dicht had. Een stempel komt er
+   *    zodra het eruit zetten de bevroren drempel onbereikbaar maakt, ook als er daarna nog iemand kan stemmen.
+   */
+  describe('de volgorde maakt niet uit: eerst eruit zetten, dan stemmen (besluit (a))', () => {
+    it(
+      'quorum 2: de eigenaar zet B1 eruit vóór iemand stemt, en B2 keurt daarna goed',
+      async () => {
+        const { o, b1, b2, g } = await quorumgroep('omg-q2');
+        const w = await dienWeekIn(o, [g]);
+        await zetEruit(o, g, b1);
+        await keurGoed(b2, w, g);
+        expect(await weekstatus(w), '1 van de 2').toBe('pending');
+        await blijftOpen(w);
+      },
+      SETUP_TIMEOUT,
+    );
+
+    it(
+      'quorum 3: de eigenaar zet twee van de drie eruit, en de derde keurt goed',
+      async () => {
+        const o = await createTestUser('omg-q3-o');
+        const [b1, b2, b3] = await Promise.all([
+          createTestUser('omg-q3-b1'),
+          createTestUser('omg-q3-b2'),
+          createTestUser('omg-q3-b3'),
+        ]);
+        const g = await maakGroep(o, 'Quorum3-omgekeerd');
+        for (const b of [b1, b2, b3]) await wordLid(b, g);
+        await zetRegel(o, g, 'quorum', 3);
+        const w = await dienWeekIn(o, [g]);
+        await zetEruit(o, g, b1);
+        await zetEruit(o, g, b3);
+        await keurGoed(b2, w, g);
+        await blijftOpen(w);
+      },
+      SETUP_TIMEOUT,
+    );
+
+    it(
+      'quorum 2: B1 vraagt om toelichting, de eigenaar zet B1 eruit, en B2 keurt daarna goed',
+      async () => {
+        const { o, b1, b2, g } = await quorumgroep('omg-toel');
+        const w = await dienWeekIn(o, [g]);
+        await vraagToelichting(b1, w, g);
+        await zetEruit(o, g, b1);
+        await keurGoed(b2, w, g);
+        await blijftOpen(w);
+      },
+      SETUP_TIMEOUT,
+    );
+
+    it(
+      'must-allow: een no-show eruit zetten terwijl de drempel met wie overblijft nog te halen is',
+      async () => {
+        const o = await createTestUser('omg-ok-o');
+        const [b1, b2, b3] = await Promise.all([
+          createTestUser('omg-ok-b1'),
+          createTestUser('omg-ok-b2'),
+          createTestUser('omg-ok-b3'),
+        ]);
+        const g = await maakGroep(o, 'Quorum2-van-drie');
+        for (const b of [b1, b2, b3]) await wordLid(b, g);
+        await zetRegel(o, g, 'quorum', 2);
+        const w = await dienWeekIn(o, [g]);
+        await zetEruit(o, g, b1);
+        expect(await stempel(w.goalId), 'B2 en B3 halen de 2 nog').toBeNull();
+        await keurGoed(b2, w, g);
+        await keurGoed(b3, w, g);
+        expect(await weekstatus(w)).toBe('approved');
+      },
+      SETUP_TIMEOUT,
+    );
+  });
+
+  /**
+   * ⚠️ **De tweede route uit besluit (a): opnieuw indienen.** `bevries_goedkeuringsdrempel()` bevroor bij een
+   *    nieuwe indiening `least(quorum, wie er nog is)`, dus na een buddy eruit zetten zakte de drempel en keurde de
+   *    overgebleven buddy de week meteen goed, zonder termijn. 0419 legt een ondergrens: de drempel van de vorige
+   *    indiening, met eruit gezette leden meegeteld.
+   */
+  describe('opnieuw indienen laat de drempel niet zakken door een eruit gezette buddy', () => {
+    it(
+      'quorum 2: B1 vraagt om toelichting, de eigenaar zet B1 eruit en dient opnieuw in, en B2 alleen is te weinig',
+      async () => {
+        const { o, b1, b2, g } = await quorumgroep('her-q2');
+        const w = await dienWeekIn(o, [g]);
+        expect(await drempel(w, g)).toBe(2);
+        await vraagToelichting(b1, w, g);
+        await zetEruit(o, g, b1);
+
+        const nieuw = await dienOpnieuwIn(w);
+        expect(await drempel(nieuw, g), 'de drempel zakt niet door de eruit gezette buddy').toBe(2);
+        await keurGoed(b2, nieuw, g);
+        expect(await weekstatus(nieuw), '1 van de 2').toBe('pending');
+        expect(await punten(nieuw)).toBe(0);
+        await blijftOpen(nieuw);
+      },
+      SETUP_TIMEOUT,
+    );
+
+    it(
+      'must-allow: B1 vertrekt zelf, de eigenaar dient opnieuw in, en de drempel zakt naar wie er is',
+      async () => {
+        const { o, b1, b2, g } = await quorumgroep('her-zelf');
+        const w = await dienWeekIn(o, [g]);
+        await vraagToelichting(b2, w, g);
+        await vertrek(b1, g);
+
+        const nieuw = await dienOpnieuwIn(w);
+        expect(await drempel(nieuw, g), 'een buddy die zelf ging, is echt weg').toBe(1);
+        await keurGoed(b2, nieuw, g);
+        expect(await weekstatus(nieuw)).toBe('approved');
+      },
+      SETUP_TIMEOUT,
+    );
+
+    it(
+      'must-allow: een gewone eerste indiening na het eruit zetten volgt de groep zoals hij nu is',
+      async () => {
+        const { o, b1, b2, g } = await quorumgroep('her-eerst');
+        await zetEruit(o, g, b1);
+        const w = await dienWeekIn(o, [g]);
+        expect(await drempel(w, g), 'geen vorige indiening, dus geen ondergrens').toBe(1);
+        await keurGoed(b2, w, g);
+        expect(await weekstatus(w)).toBe('approved');
+      },
+      SETUP_TIMEOUT,
+    );
+    it(
+      'quorum 2: B1 keurt goed, de eigenaar zet B1 eruit en dient opnieuw in: stempel, want zijn stem vervalt (review K1)',
+      async () => {
+        const { o, b1, b2, g } = await quorumgroep('her-stem');
+        const w = await dienWeekIn(o, [g]);
+        await keurGoed(b1, w, g);
+        await zetEruit(o, g, b1);
+        expect(await stempel(w.goalId), 'de stem van B1 telt nog: niets onbereikbaar').toBeNull();
+
+        const nieuw = await dienOpnieuwIn(w);
+        expect(await drempel(nieuw, g)).toBe(2);
+        expect(await stempel(w.goalId), 'opnieuw indienen nam de stem weg die niet meer kan komen').not.toBeNull();
+        await keurGoed(b2, nieuw, g);
+        expect(await weekstatus(nieuw), '1 van de 2').toBe('pending');
+        await blijftOpen(nieuw);
+      },
+      SETUP_TIMEOUT,
+    );
+
+    it(
+      'quorum 2: een kopie van het weekdoel in dezelfde week krijgt dezelfde ondergrens (review K2)',
+      async () => {
+        const { o, b1, b2, g } = await quorumgroep('her-kopie');
+        const w = await dienWeekIn(o, [g]);
+        await zetEruit(o, g, b1);
+        expect(await stempel(w.goalId)).not.toBeNull();
+
+        const kopie = await dienKopieIn(w, 0);
+        expect(await drempel(kopie, g), 'een kopie is opnieuw indienen').toBe(2);
+        await keurGoed(b2, kopie, g);
+        expect(await weekstatus(kopie), '1 van de 2').toBe('pending');
+        expect(await punten(kopie)).toBe(0);
+        await blijftOpen(kopie);
+      },
+      SETUP_TIMEOUT,
+    );
+
+    it(
+      'must-allow: een andere week van hetzelfde doel (zeven dagen ernaast) volgt de groep zoals hij nu is',
+      async () => {
+        const { o, b1, b2, g } = await quorumgroep('her-volgende');
+        const w = await dienWeekIn(o, [g]);
+        await zetEruit(o, g, b1);
+
+        // Zeven dagen eerder en niet later: een week die nog niet begonnen is, kun je niet indienen.
+        const volgende = await dienKopieIn(w, -7);
+        expect(await drempel(volgende, g), 'buiten het venster van de week geen ondergrens').toBe(1);
+        await keurGoed(b2, volgende, g);
+        expect(await weekstatus(volgende)).toBe('approved');
+      },
+      SETUP_TIMEOUT,
+    );
+
+    it(
+      'must-allow: B1 keurt goed en vertrekt zelf, de eigenaar dient opnieuw in: geen stempel',
+      async () => {
+        const { o, b1, b2, g } = await quorumgroep('her-zelfstem');
+        const w = await dienWeekIn(o, [g]);
+        await keurGoed(b1, w, g);
+        await vertrek(b1, g);
+
+        const nieuw = await dienOpnieuwIn(w);
+        expect(await drempel(nieuw, g)).toBe(1);
+        expect(await stempel(w.goalId), 'niemand eruit gezet').toBeNull();
+        await keurGoed(b2, nieuw, g);
+        expect(await weekstatus(nieuw)).toBe('approved');
+      },
+      SETUP_TIMEOUT,
+    );
+    it(
+      'must-allow: de ondergrens bindt in de ene groep, maar de andere kan de week nog goedkeuren: geen stempel',
+      async () => {
+        const { o, b1, g } = await quorumgroep('her-tweede');
+        const b3 = await createTestUser('her-tweede-b3');
+        const a = await maakGroep(o, 'Any-her-tweede');
+        await wordLid(b3, a);
+        const w = await dienWeekIn(o, [g, a]);
+        await keurGoed(b1, w, g);
+        await zetEruit(o, g, b1);
+
+        const nieuw = await dienOpnieuwIn(w);
+        expect(await drempel(nieuw, g), 'in de quorumgroep bindt de ondergrens').toBe(2);
+        expect(await stempel(w.goalId), 'in de andere groep kan B3 nog goedkeuren').toBeNull();
+        await keurGoed(b3, nieuw, a);
+        expect(await weekstatus(nieuw)).toBe('approved');
+      },
+      SETUP_TIMEOUT,
+    );
+    it(
+      'must-allow: een andere beheerder zet B1 eruit, de eigenaar antwoordt op een vraag om toelichting: geen stempel',
+      async () => {
+        const a = await createTestUser('her-ander-a');
+        const o = await createTestUser('her-ander-o');
+        const b1 = await createTestUser('her-ander-b1');
+        const g = await maakGroep(a, 'Quorum-her-ander');
+        await wordLid(o, g);
+        await wordLid(b1, g);
+        await zetRegel(a, g, 'quorum', 2);
+        const w = await dienWeekIn(o, [g]);
+        expect(await drempel(w, g)).toBe(2);
+
+        await zetEruit(a, g, b1);
+        await vraagToelichting(a, w, g);
+        const nieuw = await dienOpnieuwIn(w);
+        expect(await drempel(nieuw, g), 'de eigenaar haalde niemand weg: de groep is echt kleiner').toBe(1);
+        expect(await stempel(w.goalId), 'review ronde 3, K1').toBeNull();
+        await keurGoed(a, nieuw, g);
+        expect(await weekstatus(nieuw)).toBe('approved');
+      },
+      SETUP_TIMEOUT,
+    );
+  });
 });
