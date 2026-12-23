@@ -12,7 +12,7 @@ import {
   useWeekpasVerbruikt,
   type WeekpasBijAdempauze,
 } from '@/schermen/doel';
-import { GevoeligheidBijDoel } from '@/schermen/doel/GevoeligheidBijDoel';
+import { GevoeligheidBijDoel } from '@/schermen/doel/GevoeligheidsVraag';
 import { StrafIntrekken } from '@/schermen/straf';
 import { LosAandeel } from '@/schermen/teamdoel';
 import {

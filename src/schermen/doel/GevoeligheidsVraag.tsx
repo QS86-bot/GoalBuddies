@@ -1,5 +1,8 @@
+import { useState } from 'react';
+
+import { fetchGevoeligheid, zetGevoeligheid, type GevoeligAntwoord } from '@/modules/goals';
 import { t } from '@/shared/i18n';
-import { Choice } from '@/shared/ui';
+import { Button, Caption, Card, Choice, useAsync } from '@/shared/ui';
 
 /** Het antwoord op de vraag. `null` is: nog niet beantwoord. */
 export type Gevoeligheid = 'ja' | 'nee' | null;
@@ -36,5 +39,89 @@ export function GevoeligheidsVraag({
       }}
       disabled={disabled}
     />
+  );
+}
+
+/** `''` is "nog niet gekozen": er wordt niets voorgeselecteerd (QS8-955). */
+export type GevoeligKeuze = '' | GevoeligAntwoord;
+
+export function GevoeligKeuzeVeld({
+  waarde,
+  onKies,
+}: {
+  readonly waarde: GevoeligKeuze;
+  readonly onKies: (keuze: GevoeligKeuze) => void;
+}) {
+  return (
+    <Choice<GevoeligKeuze>
+      label={t('gevoelig.vraag')}
+      hint={t('gevoelig.uitleg_bewaard')}
+      opties={[
+        { waarde: 'ja', label: t('gevoelig.ja') },
+        { waarde: 'nee', label: t('gevoelig.nee') },
+        { waarde: 'liever_niet', label: t('gevoelig.liever_niet') },
+      ]}
+      waarde={waarde}
+      onKies={onKies}
+    />
+  );
+}
+
+/**
+ * Het antwoord bij een bestaand doel: de vraag zolang er geen is, daarna het antwoord met een wijzigknop.
+ *
+ * ⚠️ Bij een leesfout staat er niets: dan is niet bekend of er al geantwoord is, en opnieuw vragen zou een eerder
+ *    antwoord stil kunnen overschrijven.
+ */
+export function GevoeligheidBijDoel({ goalId }: { readonly goalId: string }) {
+  const { data, loading, error, herlaad } = useAsync(() => fetchGevoeligheid(goalId), [goalId]);
+  const [wijzigen, setWijzigen] = useState(false);
+
+  if (loading || error || data === undefined) return null;
+
+  if (data !== null && !wijzigen) {
+    return (
+      <Card>
+        <Caption>{t(`gevoelig.gegeven_${data}`)}</Caption>
+        <Button variant="stil" block onPress={() => setWijzigen(true)}>
+          {t('gevoelig.wijzigen')}
+        </Button>
+      </Card>
+    );
+  }
+
+  return (
+    <Antwoordformulier
+      goalId={goalId}
+      onBewaard={() => {
+        setWijzigen(false);
+        herlaad();
+      }}
+    />
+  );
+}
+
+function Antwoordformulier({ goalId, onBewaard }: { readonly goalId: string; readonly onBewaard: () => void }) {
+  const [keuze, setKeuze] = useState<GevoeligKeuze>('');
+  const [bezig, setBezig] = useState(false);
+  const [fout, setFout] = useState<string | null>(null);
+
+  async function bewaar() {
+    if (keuze === '') return;
+    setBezig(true);
+    const uitkomst = await zetGevoeligheid(goalId, keuze);
+    setBezig(false);
+    setFout(uitkomst.ok ? null : uitkomst.melding);
+    if (uitkomst.ok) onBewaard();
+  }
+
+  return (
+    <Card>
+      <GevoeligKeuzeVeld waarde={keuze} onKies={setKeuze} />
+      {fout === null ? null : <Caption danger>{fout}</Caption>}
+      <Button block busy={bezig} disabled={keuze === ''} onPress={() => void bewaar()}>
+        {t('gevoelig.bewaren')}
+      </Button>
+    </Card>
   );
 }

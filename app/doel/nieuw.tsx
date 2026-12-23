@@ -6,15 +6,14 @@ import {
   categorieKeuzegroepen,
   leesDoelvoorzet,
   maakDoel,
-  zetGevoeligheid,
   naEenNieuwDoel,
   RITMES,
   ritmeLabels,
   ritmeUitleg,
   type Categorie,
   type Ritme,
+  zetGevoeligheid,
 } from '@/modules/goals';
-import { GevoeligKeuzeVeld, type GevoeligKeuze } from '@/schermen/doel/GevoeligheidBijDoel';
 import { t } from '@/shared/i18n';
 import { addDays, localDateIn, now, type Weekday } from '@/shared/time';
 import {
@@ -31,6 +30,7 @@ import {
   Knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
+import { GevoeligKeuzeVeld, type GevoeligKeuze } from '@/schermen/doel/GevoeligheidsVraag';
 import { MetProfiel } from '@/schermen/profiel';
 
 /**
