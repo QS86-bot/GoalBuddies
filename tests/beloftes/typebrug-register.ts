@@ -68,6 +68,11 @@ export interface Vondst {
 // Op 22-12-2026 geleegd (QS8-853): prompt E rolde 0357–0366 uit. Sindsdien alleen de brug van QS8-955.
 export const BRUGGEN: readonly Brug[] = [
   {
+    pad: 'tests/rls/gesloten-week-van-een-ander.test.ts',
+    sleutel: 'groepsgenoot_ziet_weekdoel',
+    reden: 'de migratie van QS8-1041 staat nog niet op productie; na de uitrol `npm run types:db` en de cast weg',
+  },
+  {
     pad: 'src/modules/buddies/porren.tijdelijk.ts',
     sleutel: 'porbare_leden',
     reden: 'de migratie van QS8-928 staat nog niet op productie; na de uitrol `npm run types:db` en de brug weg',

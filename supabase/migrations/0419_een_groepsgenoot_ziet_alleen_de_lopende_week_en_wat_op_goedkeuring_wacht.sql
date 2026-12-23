@@ -65,6 +65,11 @@
 --    eerst het venster (een join op `profiles`, geen geneste definer) en pas dan
 --    `shares_group_with_goal()`.
 --
+-- laat bewust vallen: or (shares_group_with_goal(goal_id)
+--   (vervangen door `groepsgenoot_ziet_weekdoel(id)`, die shares_group_with_goal() zelf aanroept.)
+-- laat bewust vallen: and status <> all (array['missed', 'carried', 'cancelled', 'excused']))
+--   (vervangen door de positieve lijst `status in ('pending', 'todo', 'approved')` plus het venster: het besluit.)
+--
 -- Wat er mee verandert, en gewild is: `completions_select` leest `weekly_goals` als
 -- aanroeper, dus de voltooiingen van een oudere week van een ander verdwijnen ook. En
 -- `goal_dashboard` (security_invoker) telt voor een groepsgenoot alleen nog de zichtbare
