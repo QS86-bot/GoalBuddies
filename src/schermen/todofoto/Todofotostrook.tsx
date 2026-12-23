@@ -18,7 +18,7 @@ const MAAT = 64;
  */
 export function Todofotostrook({ userId }: { readonly userId: string | null }) {
   const router = useRouter();
-  const open = (id: string) => router.push({ pathname: '/todofoto/[id]', params: { id } });
+  const open = (id: string) => router.push(`/todofoto/${id}`);
   const { data, loading, error, herlaad } = useAsync(userId === null ? null : () => fetchTodofotos(userId), [userId]);
   const { bezig, fout, voegToe } = useFototoevoegen(userId, open);
 
@@ -39,7 +39,7 @@ export function Todofotostrook({ userId }: { readonly userId: string | null }) {
       {error === undefined || error === null ? null : (
         <View style={styles.knoppen}>
           <Caption danger>{t('todofoto.laden_mislukt')}</Caption>
-          <Button variant="stil" onPress={herlaad}>
+          <Button symbool="refresh" variant="stil" onPress={herlaad}>
             {t('laden.opnieuw')}
           </Button>
         </View>

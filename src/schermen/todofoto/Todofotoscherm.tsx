@@ -31,7 +31,7 @@ export function Todofotoscherm({ fotoId }: { readonly fotoId: string }) {
         data={scherm.data}
         isEmpty={(blad) => blad === null}
         onRetry={scherm.herlaad}
-        empty={{ title: t('todofoto.weg_titel'), body: t('todofoto.weg_tekst') }}
+        empty={{ symbool: 'onbekend', title: t('todofoto.weg_titel'), body: t('todofoto.weg_tekst') }}
       >
         {(blad) => (blad === null || userId === null ? null : <Fotoblad blad={blad} userId={userId} scherm={scherm} />)}
       </AsyncView>
@@ -62,7 +62,7 @@ function Fotoblad({ blad, userId, scherm }: { readonly blad: Blad; readonly user
         />
       )}
       {stand.soort === 'verplaats' ? (
-        <Button variant="stil" onPress={scherm.rust}>
+        <Button symbool="close" variant="stil" onPress={scherm.rust}>
           {t('todofoto.annuleren')}
         </Button>
       ) : null}

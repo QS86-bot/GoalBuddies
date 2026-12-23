@@ -13,9 +13,8 @@ export function OpFoto({ taak }: { readonly taak: Taak }) {
   return (
     <Pictogramknop
       glyph="map-marker-outline"
-      tekst={t('todofoto.op_foto')}
       accessibilityLabel={t('todofoto.op_foto_label', { titel: taak.body })}
-      onPress={() => router.push({ pathname: '/todofoto/[id]', params: { id: fotoId } })}
+      onPress={() => router.push(`/todofoto/${fotoId}`)}
     />
   );
 }

@@ -1324,7 +1324,6 @@ export const en: Record<Sleutel, string> = {
   'todofoto.verplaatsen': 'Move',
   'todofoto.losmaken': 'Take off the photo',
   'todofoto.verwijderen': 'Delete photo',
-  'todofoto.op_foto': 'On a photo',
   'todofoto.op_foto_label': 'Open the photo with "{titel}"',
   'chat.versturen_mislukt': 'Your message was not sent. Please try again in a moment.',
   'chat.rem_bereikt':

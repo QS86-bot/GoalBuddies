@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { SPELDEN_MAX, type Speld } from '@/modules/todos';
 import { t } from '@/shared/i18n';
 import { space } from '@/shared/theme';
-import { Caption, Card, Pictogramknop, Regel, Regellijst, Subheading } from '@/shared/ui';
+import { Caption, Card, Pictogramknop, Regel, Regellijst, Sectie } from '@/shared/ui';
 
 interface Props {
   readonly spelden: readonly Speld[];
@@ -23,7 +23,7 @@ export function Speldenlijst({ spelden, gekozen, ...rest }: Props) {
 
   return (
     <Card>
-      <Subheading>{t('todofoto.spelden_titel')}</Subheading>
+      <Sectie kop={t('todofoto.spelden_titel')} />
       <Regellijst>
         {volgorde.map(({ speld, n }) => (
           <Speldregel key={speld.taakId} speld={speld} n={n} open={speld.taakId === gekozen} {...rest} />

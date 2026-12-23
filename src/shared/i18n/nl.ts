@@ -1777,7 +1777,6 @@ export const nl = {
   'todofoto.verplaatsen': 'Verplaatsen',
   'todofoto.losmaken': 'Van de foto halen',
   'todofoto.verwijderen': 'Foto verwijderen',
-  'todofoto.op_foto': 'Op foto',
   'todofoto.op_foto_label': 'Open de foto met "{titel}"',
   'chat.versturen_mislukt': 'Je bericht is niet verstuurd. Probeer het zo nog eens.',
   'chat.rem_bereikt':

@@ -5,7 +5,7 @@ import { TAAK_MAX, fetchTaken, type Taak } from '@/modules/todos';
 import { t } from '@/shared/i18n';
 import { telTekens } from '@/shared/tekst';
 import { space } from '@/shared/theme';
-import { AsyncView, Button, Caption, Card, Field, Pictogramknop, Subheading, useBladerlijst } from '@/shared/ui';
+import { AsyncView, Button, Caption, Card, Field, Pictogramknop, Sectie, useBladerlijst } from '@/shared/ui';
 
 interface Props {
   readonly userId: string;
@@ -38,7 +38,6 @@ export function Prikkaart({ userId, bezig, onNieuw, onBestaand, onStop }: Props)
       <View style={styles.knoppen}>
         <Pictogramknop
           glyph="plus"
-          tekst={t('todofoto.prikken')}
           accessibilityLabel={t('todofoto.prikken')}
           laden={bezig}
           disabled={tekens === 0 || tekens > TAAK_MAX}
@@ -47,7 +46,7 @@ export function Prikkaart({ userId, bezig, onNieuw, onBestaand, onStop }: Props)
         <Button variant="stil" disabled={bezig} onPress={() => setUitLijst(true)}>
           {t('todofoto.bestaand_knop')}
         </Button>
-        <Button variant="stil" disabled={bezig} onPress={onStop}>
+        <Button symbool="close" variant="stil" disabled={bezig} onPress={onStop}>
           {t('todofoto.annuleren')}
         </Button>
       </View>
@@ -87,14 +86,14 @@ function Taakkeuze({
 
   return (
     <Card>
-      <Subheading>{t('todofoto.bestaand_titel')}</Subheading>
+      <Sectie kop={t('todofoto.bestaand_titel')} />
       <AsyncView
         loading={lijst.loading}
         error={lijst.error}
         data={lijst.rijen}
         isEmpty={(rijen) => rijen.length === 0 && !lijst.heeftMeer}
         onRetry={lijst.herlaad}
-        empty={{ title: t('todofoto.bestaand_leeg'), body: '' }}
+        empty={{ symbool: 'lijst', title: t('todofoto.bestaand_leeg'), body: '' }}
       >
         {(rijen) => (
           <View style={styles.keuzes}>
@@ -103,14 +102,14 @@ function Taakkeuze({
             ))}
             {lijst.meerFout ? <Caption danger>{t('lijst.laden_mislukt')}</Caption> : null}
             {lijst.heeftMeer ? (
-              <Button variant="stil" busy={lijst.bezig} onPress={() => void lijst.laadMeer()}>
+              <Button symbool="chevron-down" variant="stil" busy={lijst.bezig} onPress={() => void lijst.laadMeer()}>
                 {t('lijst.meer_laden')}
               </Button>
             ) : null}
           </View>
         )}
       </AsyncView>
-      <Button variant="stil" disabled={bezig} onPress={onStop}>
+      <Button symbool="close" variant="stil" disabled={bezig} onPress={onStop}>
         {t('todofoto.annuleren')}
       </Button>
     </Card>

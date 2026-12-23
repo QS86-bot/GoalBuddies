@@ -189,6 +189,15 @@ const TOEGESTAAN: Readonly<Record<string, string>> = {
     '📏 De grendel eronder is `todo_items_select`, die een groepsgenoot alleen ' +
     'de rijen geeft met `visibility = group` én een `shared_group_id` waar hij ' +
     'lid van is — gemeten met een kaal API-verzoek in `tests/rls/taak-delen.test.ts`.',
+  'todofoto.strook_uitleg':
+    'QS8-901. De foto en de plek van de speld zijn van de eigenaar en van niemand anders, ook in een ' +
+    'open groep: `todo_fotos_select` en `todo_details_select` toetsen op `user_id = auth.uid()`, en de ' +
+    'emmer `todofotos` is prive (0368). Gemeten met kale verzoeken van een groepsgenoot en een vreemde ' +
+    'in `tests/rls/todofoto.test.ts`.',
+  'todofoto.prive':
+    'Zelfde grendel als `todofoto.strook_uitleg`. De tweede zin gaat over een gedeelde taak: ' +
+    '`todo_items_select` geeft een groepsgenoot de taak, en `todo_details` (met foto en plek) niet. ' +
+    '**Wordt onwaar zodra foto en taak samen gedeeld kunnen worden.**',
   'lijst.deel_uitleg':
     'Staat boven de deelknop en geldt per taak. De belofte is *de rest van je ' +
     'lijst blijft prive*, en die is smaller dan hij lijkt: `todo_items_select` ' +

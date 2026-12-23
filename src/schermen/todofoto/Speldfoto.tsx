@@ -156,8 +156,8 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: RAAKMAAT_GROF,
     height: RAAKMAAT_GROF,
-    marginLeft: -RAAKMAAT_GROF / 2,
-    marginTop: -RAAKMAAT_GROF / 2,
+    // Het midden van de speld hoort op de plek zelf.
+    transform: [{ translateX: -RAAKMAAT_GROF / 2 }, { translateY: -RAAKMAAT_GROF / 2 }],
     alignItems: 'center',
     justifyContent: 'center',
   },

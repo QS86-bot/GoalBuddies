@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useProfiel, useSession } from '@/modules/auth';
@@ -387,7 +387,7 @@ function TaakWeergave({
         onWissel: () => voer(() => zetAfgevinkt(taak.id, !af)),
       }}
       titel={taak.body}
-      meta={<Taakmeta taak={taak} tz={tz} />}
+      meta={<Afgerond doneAt={taak.done_at} tz={tz} />}
       acties={
         <Regelvoet
           titel={taak.body}
@@ -397,6 +397,7 @@ function TaakWeergave({
           onVerzet={(buurman) => voer(() => verzetTaak(taak, buurman))}
           onHernoem={onHernoem}
           onWeg={() => voer(() => verwijderTaak(taak.id))}
+          foto={<OpFoto taak={taak} />}
         />
       }
     >
@@ -484,6 +485,7 @@ function Regelvoet({
   onVerzet,
   onHernoem,
   onWeg,
+  foto,
 }: {
   readonly titel: string;
   readonly bezig: boolean;
@@ -492,6 +494,7 @@ function Regelvoet({
   readonly onVerzet: (buurman: Taak) => void;
   readonly onHernoem: () => void;
   readonly onWeg: () => void;
+  readonly foto: ReactNode;
 }) {
   const [vraagt, setVraagt] = useState(false);
 
@@ -515,17 +518,8 @@ function Regelvoet({
       onVerzet={onVerzet}
       onHernoem={onHernoem}
       onWeg={() => setVraagt(true)}
+      foto={foto}
     />
-  );
-}
-
-/** De gedempte regels onder een taak: wanneer hij af is, en of hij op een foto staat (QS8-901). */
-function Taakmeta({ taak, tz }: { readonly taak: Taak; readonly tz: TimeZone | null }) {
-  return (
-    <>
-      <Afgerond doneAt={taak.done_at} tz={tz} />
-      <OpFoto taak={taak} />
-    </>
   );
 }
 
@@ -689,6 +683,7 @@ function Regelknoppen({
   onVerzet,
   onHernoem,
   onWeg,
+  foto,
 }: {
   readonly titel: string;
   readonly bezig: boolean;
@@ -697,6 +692,8 @@ function Regelknoppen({
   readonly onVerzet: (buurman: Taak) => void;
   readonly onHernoem: () => void;
   readonly onWeg: () => void;
+  /** Het teken bij een taak die op een foto geprikt is (QS8-901). */
+  readonly foto: ReactNode;
 }) {
   return (
     <View style={styles.knoppen}>
@@ -718,6 +715,7 @@ function Regelknoppen({
         onPress={() => volgende !== null && onVerzet(volgende)}
       />
       <Pictogramknop glyph="pencil-outline" accessibilityLabel={t('lijst.hernoemen_label', { titel })} disabled={bezig} onPress={onHernoem} />
+      {foto}
       <Pictogramknop
         glyph="trash-can-outline"
         variant="gevaar" tekst={t('knop.verwijderen')}
