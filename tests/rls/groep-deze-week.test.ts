@@ -330,7 +330,7 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'groep-d
         pauze(addDays(start, -3)); // een persoonlijke week die in deze groepsweek doorloopt
         expect(await vanBram()).toEqual([]);
         dienIn('now()');
-        // Besluit V3 van 22-12-2026 (QS8-958, 0369): dan staat er alleen "Adempauze". Tot dan stond hier `bezig: true`.
+        // Besluit V3 van 22-12-2026 (QS8-958, 0375): dan staat er alleen "Adempauze". Tot dan stond hier `bezig: true`.
         expect(await vanBram()).toEqual([]);
       } finally {
         psql(`delete from breathers where goal_id = '${doel}'`);

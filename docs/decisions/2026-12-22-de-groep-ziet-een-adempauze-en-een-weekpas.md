@@ -1,6 +1,6 @@
 # De groep ziet een adempauze en een weekpas (QS8-958)
 
-**Datum:** 22-12-2026. **Issue:** QS8-958. **Migratie:** 0369. **Bouwt op:** QS8-925 (0367) en QS8-927 (0368), en rolt samen met
+**Datum:** 22-12-2026. **Issue:** QS8-958. **Migratie:** 0375. **Bouwt op:** QS8-925 (0370) en QS8-927 (0374), en rolt samen met
 die twee uit.
 
 ## Besloten door Quinten op 22-12-2026
@@ -28,7 +28,7 @@ Daarom telt in `groep_deze_week()` nu alleen een pauze die uiterlijk op haar laa
 lid. Wie achteraf een pauze zet, verandert voor de groep niets: beide functies geven ervoor en erna hetzelfde. De test zet die
 pauze met de echte `plan_adempauze()` en vergelijkt de twee antwoorden samen.
 
-⚠️ **Draai je 0369 terug, draai dan beide helften terug.** `groep_pauzes()` zonder die regel is het lek.
+⚠️ **Draai je 0375 terug, draai dan beide helften terug.** `groep_pauzes()` zonder die regel is het lek.
 
 ## De keuzes
 

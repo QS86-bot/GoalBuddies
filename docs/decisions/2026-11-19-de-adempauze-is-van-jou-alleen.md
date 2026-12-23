@@ -5,7 +5,7 @@
 **Status:** gebouwd, migratie wacht op Quintens "backup gedaan" (`docs/PROMPT-SESSIE.md` §12d).
 
 
-⚠️ **Deels verruimd op 22-12-2026 (QS8-958, migratie 0369).** De tabel `breathers` blijft eigenaar-only, zoals hieronder. Een groep ziet
+⚠️ **Deels verruimd op 22-12-2026 (QS8-958, migratie 0375).** De tabel `breathers` blijft eigenaar-only, zoals hieronder. Een groep ziet
 wel dát er een pauze loopt, van wie daar ja op zei en zonder datum of doel. Een pauze achteraf blijft onzichtbaar: precies de
 reden van dit besluit. Zie `docs/decisions/2026-12-22-de-groep-ziet-een-adempauze-en-een-weekpas.md`.
 

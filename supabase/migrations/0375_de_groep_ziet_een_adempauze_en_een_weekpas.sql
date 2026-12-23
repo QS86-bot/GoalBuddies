@@ -1,4 +1,4 @@
--- 0369_de_groep_ziet_een_adempauze_en_een_weekpas.sql — QS8-958: per lid dat ja zei, of er een adempauze loopt of net een weekpas is ingezet.
+-- 0375_de_groep_ziet_een_adempauze_en_een_weekpas.sql — QS8-958: per lid dat ja zei, of er een adempauze loopt of net een weekpas is ingezet.
 --
 -- ⚠️ Stapelt op 0367 (QS8-925) en 0368 (QS8-927) en rolt samen met die twee uit (besluit h4). Wie als tweede merget, hernummert.
 --
@@ -157,7 +157,7 @@ as $$
         -- `ends_cycle` is de eerste dag van de laatste pauzeweek; overlap met de groepsweek is genoeg.
         select 1 from breathers b
         where b.goal_id = go.id and b.starts_cycle <= p_period_start + 6 and b.ends_cycle + 6 >= p_period_start
-          -- ⚠️ 0369: een pauze die pas na afloop is ingesteld telt hier niet. Zou ze een lid laten verdwijnen, dan is een
+          -- ⚠️ 0375: een pauze die pas na afloop is ingesteld telt hier niet. Zou ze een lid laten verdwijnen, dan is een
           --    lid zonder rij én zonder "adempauze" in `groep_pauzes()` iemand met een gemiste week.
           and (b.announced_at at time zone l.tz)::date <= b.ends_cycle + 6
           and b.starts_cycle <= l.vandaag

@@ -6,7 +6,7 @@ import { supabase } from '../../lib/supabase';
 import type { Pauze } from '../../shared/standen';
 
 /**
- * Wie heeft er een adempauze of net een weekpas — QS8-958, migratie 0369.
+ * Wie heeft er een adempauze of net een weekpas — QS8-958, migratie 0375.
  *
  * ⚠️ **Wie niet in de uitkomst staat, heeft niet per se geen pauze.** Een lid zonder ja ontbreekt ook, en dat is niet te zien.
  *    Zeg over een ontbrekend lid dus niets.

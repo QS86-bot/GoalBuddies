@@ -72,7 +72,7 @@ const REGISTER: Readonly<Record<string, string>> = {
   groep_deze_week:
     'SECURITY DEFINER (QS8-927, 0374); leest `breathers` van leden die ja zeiden, alleen om dan níet "nog niet" te zeggen. Geeft geen pauze terug: zo iemand ontbreekt, net als wie geen ja gaf. Een pauze achteraf telt niet mee (0369).',
   groep_pauzes:
-    'SECURITY DEFINER (QS8-958, 0369); leest `breathers` van leden die ja zeiden en geeft alleen dát er nu een pauze loopt: geen datum, geen doel, en niets over een pauze achteraf of een geplande. Benoemde verruiming van 22-12-2026, rij 71 in 002.',
+    'SECURITY DEFINER (QS8-958, 0375); leest `breathers` van leden die ja zeiden en geeft alleen dát er nu een pauze loopt: geen datum, geen doel, en niets over een pauze achteraf of een geplande. Benoemde verruiming van 22-12-2026, rij 77 in 002.',
 };
 
 interface Wereld {

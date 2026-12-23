@@ -2742,7 +2742,7 @@ export const nl = {
     'Je kiest zelf hoe lang, je mag er meerdere naast elkaar hebben, en achteraf mag alleen de ' +
     'afgelopen week nog.',
   // ⚠️ QS8-958 (besluit Quinten 22-12-2026): een groep die meer van je mag zien, ziet dát er een pauze loopt en verder
-  //    niets. `groep_pauzes()` (0369) geeft geen datum en geen doel, en over een pauze achteraf zwijgt ze: die zou een
+  //    niets. `groep_pauzes()` (0375) geeft geen datum en geen doel, en over een pauze achteraf zwijgt ze: die zou een
   //    gemiste week verraden. Verandert daar iets aan, dan is deze zin onwaar. Rij 71 in 002.
   'adempauze.groep_ziet': 'Loopt je adempauze, dan staat er “Adempauze” bij je naam in elke groep die meer van je mag zien (Instellingen, bij Privacy en groepen) en waar dit doel gekoppeld is. Ook als je andere doelen gewoon doorlopen. Data en je reden staan er niet bij. In andere groepen staat het er niet bij; een open groep ziet je weken wel, ook een vrijgestelde. Een adempauze achteraf over een week die al voorbij is, komt er niet bij te staan. Je groep kan wel zien dat je reeks herstelt.',
   'adempauze.week_van': 'Week van {datum}',

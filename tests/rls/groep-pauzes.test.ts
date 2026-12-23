@@ -7,7 +7,7 @@ import { adminDb, anonDb, createTestUser, registreerGroep, removeTestUsers, rlsT
 import { psql, psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * Wie heeft een adempauze of een weekpas — QS8-958, migratie 0369.
+ * Wie heeft een adempauze of een weekpas — QS8-958, migratie 0375.
  *
  * ⚠️ **De belofte is een eigenschap van twee functies samen.** `groep_pauzes()` zwijgt over een pauze achteraf, en
  *    `groep_deze_week()` mag dat stilzwijgen niet verraden door zo iemand weg te laten. Die naad staat hieronder apart.
