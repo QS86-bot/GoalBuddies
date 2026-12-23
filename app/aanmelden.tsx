@@ -11,6 +11,7 @@ import {
   signUpWithEmail,
   type Aanmeldmodus,
   type OAuthProvider,
+  VERGETEN_PAD,
 } from '@/modules/auth';
 import { clientEnv } from '@/lib/env';
 import { proefplanSleutel } from '@/modules/goals';
@@ -126,6 +127,13 @@ export default function Aanmelden() {
           <Button variant="primair" busy={bezig} onPress={() => void verzend()}>
             {nieuw ? t('aanmelden.knop_nieuw') : t('aanmelden.knop_inloggen')}
           </Button>
+
+          {nieuw ? null : (
+            // QS8-1059: alleen in de inlogmodus, want wie een account maakt heeft nog geen wachtwoord om te vergeten.
+            <Button variant="stil" onPress={() => router.push(VERGETEN_PAD)}>
+              {t('auth.herstel.vergeten_link')}
+            </Button>
+          )}
 
           <Button
             variant="stil"

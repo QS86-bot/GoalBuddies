@@ -47,6 +47,17 @@ describe('de routewacht', () => {
     expect(bestemmingVoor(stand({ wortel: 'uitnodiging', isOnboarded: false }))).toBeNull();
   });
 
+  it('laat wachtwoord vergeten staan zonder sessie, en stuurt een ingelogde weg (QS8-1059)', () => {
+    expect(bestemmingVoor(stand({ wortel: 'wachtwoord-vergeten', heeftSessie: false }))).toBeNull();
+    expect(bestemmingVoor(stand({ wortel: 'wachtwoord-vergeten' }))).toBe('/');
+  });
+
+  it('laat het herstelscherm staan: met de sessie uit de link, ook niet onboarded, en zonder sessie (QS8-1059)', () => {
+    expect(bestemmingVoor(stand({ wortel: 'wachtwoord-nieuw' }))).toBeNull();
+    expect(bestemmingVoor(stand({ wortel: 'wachtwoord-nieuw', isOnboarded: false }))).toBeNull();
+    expect(bestemmingVoor(stand({ wortel: 'wachtwoord-nieuw', heeftSessie: false }))).toBeNull();
+  });
+
   it('stuurt een echt nieuwe gebruiker naar de onboarding', () => {
     expect(bestemmingVoor(stand({ isOnboarded: false }))).toBe('/onboarding/uitleg');
     expect(bestemmingVoor(stand({ isOnboarded: false, wortel: 'onboarding' }))).toBeNull();

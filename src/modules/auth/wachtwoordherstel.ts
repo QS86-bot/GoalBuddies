@@ -1,0 +1,205 @@
+import { isAuthRetryableFetchError, isAuthSessionMissingError } from '@supabase/supabase-js';
+
+import { clientEnv } from '../../lib/env';
+import { reportError } from '../../lib/observability';
+import { supabase } from '../../lib/supabase';
+import { invoerfout } from '../../shared/api';
+import { t } from '../../shared/i18n';
+import { now } from '../../shared/time';
+
+import type { Uitkomst } from './api';
+import { emailSchema, wachtwoordSchema } from './schemas';
+
+/**
+ * Wachtwoord vergeten — QS8-1059.
+ *
+ * Twee stappen: een herstelmail aanvragen (`vraagHerstelAan`) en, na de link uit
+ * die mail, een nieuw wachtwoord instellen (`stelNieuwWachtwoordIn`).
+ *
+ * ⚠️⚠️ **Het aanvragen verraadt nooit of een adres een account heeft.** Dat is de
+ *    belofte van dit bestand, en hij is scherper dan "toon dezelfde tekst". GoTrue
+ *    antwoordt voor een onbekend adres met een 200 en stuurt niets; voor een
+ *    bekend adres kán hij falen op manieren die een onbekend adres nooit raakt:
+ *    de rem van zestig seconden per adres (`over_email_send_rate_limit`, een 429)
+ *    en een mislukte verzending (een 500). Wie die fouten doorgeeft, maakt van
+ *    twee klikken een adrestoets. Daarom krijgt **elk antwoord van de server** de
+ *    neutrale bevestiging, en is het enige dat de gebruiker als fout ziet wat
+ *    nooit van het adres afhangt: een ongeldig adres (dat toetst de client zelf)
+ *    en geen verbinding (er kwam geen antwoord). De serverfout gaat naar Sentry,
+ *    niet naar het scherm. De toets staat in `wachtwoordherstel.test.ts`.
+ *
+ * ⚠️ **De prijs daarvan staat in de bevestiging zelf.** De ingebouwde mailer van
+ *    Supabase (gratis tier) verstuurt maar een paar mails per uur voor het hele
+ *    project. Loopt die vol, dan zegt het scherm toch "je krijgt een mail". De
+ *    tweede zin van de bevestiging (`auth.herstel.geen_mail`) zegt daarom wat je
+ *    dan doet, zonder iets over het adres te zeggen.
+ */
+
+/** De route waar de link uit de herstelmail op uitkomt. */
+export const HERSTEL_PAD = '/wachtwoord-nieuw' as const;
+
+/** Het aanvraagscherm, voor de link op het inlogscherm. */
+export const VERGETEN_PAD = '/wachtwoord-vergeten' as const;
+
+/**
+ * De client-rem tegen herhaald klikken (onwrikbare regel 5). Zestig seconden,
+ * gelijk aan de rem die GoTrue per adres houdt: sneller opnieuw aanvragen levert
+ * daar toch niets op.
+ *
+ * ⚠️ Dit is gebruiksgemak en geen grens: wie de bundel omzeilt praat rechtstreeks
+ *    met `/auth/v1/recover`. De grens is de rate limit van Supabase Auth zelf.
+ */
+export const HERSTEL_WACHTTIJD_MS = 60_000;
+
+/**
+ * Waar `redirectTo` naar wijst: het publieke adres van de app plus `HERSTEL_PAD`.
+ *
+ * ⚠️ Supabase volgt dit adres alleen als het in de Redirect-URL-allowlist van het
+ *    dashboard staat (QS8-141, Quinten); anders valt hij terug op de Site URL.
+ */
+export function herstelRedirect(appUrl: string): string {
+  return `${appUrl.replace(/\/+$/, '')}${HERSTEL_PAD}`;
+}
+
+/** Hoeveel milliseconden de knop nog op slot zit, of 0. */
+export function wachttijdOver(laatste: number | null, nu: number): number {
+  if (laatste === null) return 0;
+  return Math.max(0, laatste + HERSTEL_WACHTTIJD_MS - nu);
+}
+
+/**
+ * Het moment van de laatste aanvraag, op moduleniveau en niet in het scherm: wie
+ * terug navigeert en het scherm opnieuw opent, houdt dezelfde rem.
+ */
+let laatsteAanvraag: number | null = null;
+
+/** Alleen voor tests. */
+export function vergeetLaatsteAanvraag(): void {
+  laatsteAanvraag = null;
+}
+
+/** De resterende wachttijd voor de knop. */
+export function herstelWachttijd(nu: number = now().getTime()): number {
+  return wachttijdOver(laatsteAanvraag, nu);
+}
+
+/**
+ * Vraagt een herstelmail aan.
+ *
+ * `ok: true` betekent "het verzoek is afgehandeld", niet "er is een mail
+ * verstuurd" — zie de kop van dit bestand.
+ */
+export async function vraagHerstelAan(email: string, nu: number = now().getTime()): Promise<Uitkomst> {
+  const gevalideerd = emailSchema.safeParse(email);
+  if (!gevalideerd.success) {
+    return { ok: false, melding: invoerfout(gevalideerd.error, t('auth.fout.invoer')), veld: 'email' };
+  }
+
+  if (wachttijdOver(laatsteAanvraag, nu) > 0) {
+    return { ok: false, melding: t('auth.herstel.wacht') };
+  }
+
+  const { error } = await supabase().auth.resetPasswordForEmail(gevalideerd.data, {
+    redirectTo: herstelRedirect(clientEnv().appUrl),
+  });
+
+  if (error) {
+    reportError(error, 'auth.resetPassword');
+    // ⚠️ Alleen "geen antwoord" is een fout voor de gebruiker. Elk antwoord van de
+    //    server, ook een 429 of 500, krijgt de neutrale bevestiging.
+    if (isAuthRetryableFetchError(error)) {
+      return { ok: false, melding: t('auth.fout.geen_verbinding') };
+    }
+  }
+
+  laatsteAanvraag = nu;
+  return { ok: true };
+}
+
+/**
+ * Wat de link uit de mail in de adresbalk achterliet, gelezen bij het laden van
+ * de bundel.
+ *
+ * ⚠️ **Bij het laden en niet in het scherm.** `detectSessionInUrl` leest de hash
+ *    bij de eerste `supabase()`-aanroep en wist hem na een geslaagde link
+ *    (`window.location.hash = ''`). Het scherm komt pas na de routewacht, en dan
+ *    is `type=recovery` weg. Een foute link laat GoTrue wél staan.
+ */
+const HASH_BIJ_START: string =
+  typeof window !== 'undefined' && typeof window.location?.hash === 'string' ? window.location.hash : '';
+
+export interface Herstelsignaal {
+  /** De link kwam als herstellink binnen (`type=recovery`). */
+  readonly herstel: boolean;
+  /** De link was verlopen of ongeldig (`error`, `error_code`). */
+  readonly fout: boolean;
+}
+
+/** Leest een URL-hash of querystring. Puur, zodat de vormen te toetsen zijn. */
+export function herstelsignaalUit(...delen: readonly string[]): Herstelsignaal {
+  let herstel = false;
+  let fout = false;
+  for (const deel of delen) {
+    const params = new URLSearchParams(deel.replace(/^[#?]/, ''));
+    if (params.get('type') === 'recovery') herstel = true;
+    if (params.has('error') || params.has('error_code') || params.has('error_description')) fout = true;
+  }
+  return { herstel, fout };
+}
+
+/** Het signaal van deze paginalading. */
+export function herstelsignaal(): Herstelsignaal {
+  const zoek = typeof window !== 'undefined' && typeof window.location?.search === 'string' ? window.location.search : '';
+  const nu = typeof window !== 'undefined' && typeof window.location?.hash === 'string' ? window.location.hash : '';
+  return herstelsignaalUit(HASH_BIJ_START, nu, zoek);
+}
+
+/** Wat het scherm voor een nieuw wachtwoord toont. */
+export type Herstelstand = 'laden' | 'verlopen' | 'geen_link' | 'formulier';
+
+/**
+ * ⚠️ **Een sessie alleen is niet genoeg voor het formulier.** Zonder het
+ *    herstelsignaal is dit een ingelogde gebruiker die de route met de hand
+ *    opent, en dan is het geen herstel maar een wachtwoordwissel zonder het oude
+ *    wachtwoord. Die staat de API toe, het scherm biedt hem niet aan.
+ */
+export function herstelstand(stand: {
+  readonly laadt: boolean;
+  readonly heeftSessie: boolean;
+  readonly signaal: Herstelsignaal;
+}): Herstelstand {
+  if (stand.signaal.fout) return 'verlopen';
+  if (stand.laadt) return 'laden';
+  if (!stand.signaal.herstel) return 'geen_link';
+  return stand.heeftSessie ? 'formulier' : 'verlopen';
+}
+
+/** Vertaalt een fout van `updateUser`. Puur, net als `vertaal()` in `api.ts`. */
+export function herstelfout(fout: unknown): Omit<Extract<Uitkomst, { ok: false }>, 'ok'> {
+  if (isAuthSessionMissingError(fout)) return { melding: t('auth.herstel.verlopen_tekst') };
+  if (isAuthRetryableFetchError(fout)) return { melding: t('auth.fout.geen_verbinding') };
+  const m = fout instanceof Error ? fout.message.toLowerCase() : '';
+  if (m.includes('different from the old')) return { melding: t('auth.herstel.zelfde'), veld: 'wachtwoord' };
+  if (m.includes('longer than')) return { melding: t('validatie.wachtwoord_lang'), veld: 'wachtwoord' };
+  if (m.includes('session') || m.includes('expired') || m.includes('jwt')) {
+    return { melding: t('auth.herstel.verlopen_tekst') };
+  }
+  if (m.includes('password')) return { melding: t('auth.fout.zwak_wachtwoord'), veld: 'wachtwoord' };
+  if (m.includes('rate limit') || m.includes('too many')) return { melding: t('auth.fout.te_vaak') };
+  return { melding: t('auth.fout.algemeen') };
+}
+
+/** Stelt het nieuwe wachtwoord in, met dezelfde eisen als bij het aanmelden. */
+export async function stelNieuwWachtwoordIn(wachtwoord: string): Promise<Uitkomst> {
+  const gevalideerd = wachtwoordSchema.safeParse(wachtwoord);
+  if (!gevalideerd.success) {
+    return { ok: false, melding: invoerfout(gevalideerd.error, t('auth.fout.invoer')), veld: 'wachtwoord' };
+  }
+
+  const { error } = await supabase().auth.updateUser({ password: gevalideerd.data });
+  if (error) {
+    reportError(error, 'auth.updatePassword');
+    return { ok: false, ...herstelfout(error) };
+  }
+  return { ok: true };
+}

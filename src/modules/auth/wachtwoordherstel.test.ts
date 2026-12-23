@@ -1,0 +1,216 @@
+import { AuthApiError, AuthRetryableFetchError, AuthSessionMissingError, AuthWeakPasswordError } from '@supabase/supabase-js';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { STANDAARDTAAL, zetTaal } from '../../shared/i18n';
+import { en } from '../../shared/i18n/en';
+import { nl } from '../../shared/i18n/nl';
+
+/**
+ * Wachtwoord vergeten — QS8-1059. De naad is de aanroep naar Supabase Auth: wat
+ * gaat erin (`redirectTo`), en wat ziet de gebruiker bij elk antwoord dat
+ * terugkomt.
+ *
+ * IJKING — met de hand gedraaid op 23-12-2026, één mutatie per grendel:
+ *
+ *   A  `redirectTo` weggelaten uit `resetPasswordForEmail`                 → 1 rood ("redirectTo")
+ *   B  een 429 doorgegeven als `auth.fout.te_vaak`                         → 3 rood ("verraadt niet")
+ *   C  de client-rem uit (`wachttijdOver` geeft altijd 0)                  → 2 rood ("rem")
+ *   D  `herstelstand()` opent het formulier op een sessie zonder signaal   → 1 rood ("sessie alleen")
+ *   E  `herstelfout()` zonder de tak voor "different from the old"         → 1 rood ("zelfde")
+ *
+ * De routewacht (in `routewacht.test.ts`), op dezelfde dag:
+ *
+ *   I  `wachtwoord-nieuw` uit `PUBLIEKE_WORTELS`                           → 1 rood
+ *   J  `wachtwoord-vergeten` uit `UITGELOGDE_WORTELS`                      → 1 rood
+ */
+const resetPasswordForEmail = vi.fn();
+const updateUser = vi.fn();
+
+vi.mock('react-native', () => ({ Platform: { OS: 'web' } }));
+vi.mock('../../lib/supabase', () => ({
+  supabase: () => ({ auth: { resetPasswordForEmail, updateUser } }),
+}));
+vi.mock('../../lib/observability', () => ({ reportError: vi.fn() }));
+vi.mock('../../lib/env', () => ({ clientEnv: () => ({ appUrl: 'https://goalbuddies.q-projects.tech/' }) }));
+
+const {
+  HERSTEL_PAD,
+  HERSTEL_WACHTTIJD_MS,
+  herstelRedirect,
+  herstelsignaalUit,
+  herstelstand,
+  stelNieuwWachtwoordIn,
+  vergeetLaatsteAanvraag,
+  vraagHerstelAan,
+  wachttijdOver,
+} = await import('./wachtwoordherstel');
+
+const T0 = 1_800_000_000_000;
+
+beforeEach(() => {
+  vergeetLaatsteAanvraag();
+  resetPasswordForEmail.mockResolvedValue({ data: {}, error: null });
+  updateUser.mockResolvedValue({ data: { user: {} }, error: null });
+});
+
+afterEach(() => {
+  zetTaal(STANDAARDTAAL);
+  resetPasswordForEmail.mockReset();
+  updateUser.mockReset();
+});
+
+describe('herstelmail aanvragen', () => {
+  it('roept resetPasswordForEmail aan met het genormaliseerde adres en redirectTo naar het herstelscherm', async () => {
+    const uitkomst = await vraagHerstelAan('  Iemand@Example.com ', T0);
+
+    expect(uitkomst).toEqual({ ok: true });
+    expect(resetPasswordForEmail).toHaveBeenCalledTimes(1);
+    expect(resetPasswordForEmail).toHaveBeenCalledWith('iemand@example.com', {
+      redirectTo: 'https://goalbuddies.q-projects.tech/wachtwoord-nieuw',
+    });
+  });
+
+  it('de route in redirectTo is het pad van het scherm', () => {
+    expect(HERSTEL_PAD).toBe('/wachtwoord-nieuw');
+    expect(herstelRedirect('https://a.example//')).toBe('https://a.example/wachtwoord-nieuw');
+  });
+
+  it('weigert een ongeldig adres zonder Supabase aan te roepen', async () => {
+    const uitkomst = await vraagHerstelAan('geen-adres', T0);
+    expect(uitkomst).toMatchObject({ ok: false, veld: 'email' });
+    expect(resetPasswordForEmail).not.toHaveBeenCalled();
+  });
+
+  /**
+   * ⚠️ De belofte: geen enkel antwoord van de server is van buiten te
+   *    onderscheiden van een geslaagde aanvraag. Een 429 (de rem per adres) en
+   *    een 500 (verzenden mislukt) raken alleen een bekend adres.
+   */
+  it.each([
+    ['een 429 per adres', new AuthApiError('For security purposes, you can only request this after 59 seconds.', 429, 'over_email_send_rate_limit')],
+    ['een algemene mailrem', new AuthApiError('email rate limit exceeded', 429, 'over_email_send_rate_limit')],
+    ['een mislukte verzending', new AuthApiError('Error sending recovery email', 500, 'unexpected_failure')],
+    ['een onbekend adres (GoTrue geeft 200)', null],
+  ])('verraadt niet of het adres bestaat: %s geeft dezelfde uitkomst', async (_naam, fout) => {
+    resetPasswordForEmail.mockResolvedValue({ data: {}, error: fout });
+    expect(await vraagHerstelAan('iemand@example.com', T0)).toEqual({ ok: true });
+  });
+
+  it('geen verbinding is wél een fout, want die hangt niet van het adres af', async () => {
+    resetPasswordForEmail.mockResolvedValue({ data: {}, error: new AuthRetryableFetchError('Failed to fetch', 0) });
+    const uitkomst = await vraagHerstelAan('iemand@example.com', T0);
+    expect(uitkomst).toEqual({ ok: false, melding: nl['auth.fout.geen_verbinding'] });
+  });
+
+  it('de rem: binnen zestig seconden gaat er geen tweede verzoek de deur uit', async () => {
+    await vraagHerstelAan('iemand@example.com', T0);
+    const tweede = await vraagHerstelAan('ander@example.com', T0 + HERSTEL_WACHTTIJD_MS - 1);
+
+    expect(tweede).toEqual({ ok: false, melding: nl['auth.herstel.wacht'] });
+    expect(resetPasswordForEmail).toHaveBeenCalledTimes(1);
+
+    expect(await vraagHerstelAan('iemand@example.com', T0 + HERSTEL_WACHTTIJD_MS)).toEqual({ ok: true });
+    expect(resetPasswordForEmail).toHaveBeenCalledTimes(2);
+  });
+
+  it('de rem: wachttijdOver telt af tot nul', () => {
+    expect(wachttijdOver(null, T0)).toBe(0);
+    expect(wachttijdOver(T0, T0)).toBe(HERSTEL_WACHTTIJD_MS);
+    expect(wachttijdOver(T0, T0 + 10_000)).toBe(HERSTEL_WACHTTIJD_MS - 10_000);
+    expect(wachttijdOver(T0, T0 + HERSTEL_WACHTTIJD_MS + 5)).toBe(0);
+  });
+
+  it('een mislukte verbinding zet de rem niet: opnieuw proberen mag meteen', async () => {
+    resetPasswordForEmail.mockResolvedValueOnce({ data: {}, error: new AuthRetryableFetchError('Failed to fetch', 0) });
+    await vraagHerstelAan('iemand@example.com', T0);
+    expect(await vraagHerstelAan('iemand@example.com', T0 + 1)).toEqual({ ok: true });
+  });
+});
+
+describe('de bevestigingstekst', () => {
+  it('staat woordelijk zoals het issue hem vraagt, in beide talen', () => {
+    expect(nl['auth.herstel.bevestiging']).toBe('Als dit adres bij ons bekend is, krijg je een mail met een link.');
+    expect(en['auth.herstel.bevestiging']).toBe("If this address is registered, you'll get an email with a link.");
+  });
+
+  it.each([
+    ['nl', nl],
+    ['en', en],
+  ] as const)('zegt in %s niets dat alleen voor een bekend of onbekend adres waar is', (_taal, catalogus) => {
+    for (const sleutel of ['auth.herstel.bevestiging', 'auth.herstel.geen_mail', 'auth.herstel.wacht'] as const) {
+      expect(catalogus[sleutel]).not.toMatch(/niet gevonden|onbekend adres|geen account|not found|no account|unknown/i);
+    }
+  });
+});
+
+describe('herstelstand', () => {
+  const herstel = { herstel: true, fout: false };
+  const niets = { herstel: false, fout: false };
+  const verlopen = { herstel: false, fout: true };
+
+  it('opent het formulier alleen met een herstelsignaal en een sessie', () => {
+    expect(herstelstand({ laadt: false, heeftSessie: true, signaal: herstel })).toBe('formulier');
+  });
+
+  it('een sessie alleen opent het formulier niet', () => {
+    expect(herstelstand({ laadt: false, heeftSessie: true, signaal: niets })).toBe('geen_link');
+  });
+
+  it('een verlopen link wint van alles, ook van een sessie', () => {
+    expect(herstelstand({ laadt: false, heeftSessie: true, signaal: verlopen })).toBe('verlopen');
+    expect(herstelstand({ laadt: true, heeftSessie: false, signaal: verlopen })).toBe('verlopen');
+  });
+
+  it('laadt zolang de sessie laadt', () => {
+    expect(herstelstand({ laadt: true, heeftSessie: false, signaal: herstel })).toBe('laden');
+  });
+
+  it('een herstelsignaal zonder sessie is een link die niet (meer) werkt', () => {
+    expect(herstelstand({ laadt: false, heeftSessie: false, signaal: herstel })).toBe('verlopen');
+  });
+
+  it('leest de vormen die GoTrue in de adresbalk zet', () => {
+    expect(herstelsignaalUit('#access_token=x&refresh_token=y&type=recovery')).toEqual(herstel);
+    expect(herstelsignaalUit('#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid')).toEqual(
+      verlopen,
+    );
+    expect(herstelsignaalUit('', '?error_description=x')).toEqual(verlopen);
+    expect(herstelsignaalUit('#access_token=x&type=signup')).toEqual(niets);
+    expect(herstelsignaalUit('', '')).toEqual(niets);
+  });
+});
+
+describe('nieuw wachtwoord instellen', () => {
+  it('roept updateUser aan met het nieuwe wachtwoord', async () => {
+    expect(await stelNieuwWachtwoordIn('een lange zin als wachtwoord')).toEqual({ ok: true });
+    expect(updateUser).toHaveBeenCalledWith({ password: 'een lange zin als wachtwoord' });
+  });
+
+  it('houdt dezelfde eisen aan als het aanmelden, vóór er een verzoek uitgaat', async () => {
+    expect(await stelNieuwWachtwoordIn('kort')).toEqual({ ok: false, melding: nl['validatie.wachtwoord_kort'], veld: 'wachtwoord' });
+    expect(await stelNieuwWachtwoordIn('😀'.repeat(19))).toMatchObject({ ok: false, veld: 'wachtwoord' });
+    expect(updateUser).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['te zwak', new AuthWeakPasswordError('Password is known to be weak and easy to guess', 422, ['pwned']), nl['auth.fout.zwak_wachtwoord'], 'wachtwoord'],
+    ['verlopen sessie', new AuthSessionMissingError(), nl['auth.herstel.verlopen_tekst'], undefined],
+    ['verlopen token', new AuthApiError('JWT expired', 401, 'bad_jwt'), nl['auth.herstel.verlopen_tekst'], undefined],
+    ['zelfde als het oude', new AuthApiError('New password should be different from the old password.', 422, 'same_password'), nl['auth.herstel.zelfde'], 'wachtwoord'],
+    ['netwerkfout', new AuthRetryableFetchError('Failed to fetch', 0), nl['auth.fout.geen_verbinding'], undefined],
+    ['onbekend', new AuthApiError('Database error saving user', 500, 'unexpected_failure'), nl['auth.fout.algemeen'], undefined],
+  ])('vertaalt %s', async (_naam, fout, melding, veld) => {
+    updateUser.mockResolvedValue({ data: { user: null }, error: fout });
+    const uitkomst = await stelNieuwWachtwoordIn('een lange zin als wachtwoord');
+    expect(uitkomst).toEqual({ ok: false, melding, ...(veld === undefined ? {} : { veld }) });
+  });
+
+  it('volgt de taal van de gebruiker', async () => {
+    zetTaal('en');
+    updateUser.mockResolvedValue({ data: { user: null }, error: new AuthSessionMissingError() });
+    expect(await stelNieuwWachtwoordIn('een lange zin als wachtwoord')).toEqual({
+      ok: false,
+      melding: en['auth.herstel.verlopen_tekst'],
+    });
+  });
+});
