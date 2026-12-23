@@ -46,6 +46,10 @@ const knop = (naam: string) =>
 const terug = () =>
   [...document.querySelectorAll<HTMLElement>('[role="button"]')].filter((k) => (k.getAttribute('aria-label') ?? k.textContent) === 'Toch niet gehaald'); // een symboolknop sinds QS8-1000: de naam staat in aria-label
 const wacht = () => new Promise((r) => setTimeout(r, 20));
+// Batch M: wachten op wat er moet staan, niet op een vaste 20 ms. 📏 Acht runs tegelijk: met alleen `wacht()` vielen alle
+// vier de gevallen om (het scherm had nog niet geladen); in CI één keer, onder de RLS-suite ernaast.
+const tot = (f: () => void) => vi.waitFor(f, { timeout: 5000 });
+const vraagOpen = () => tot(() => expect(vraag()).toBe(true));
 const vraag = () => document.body.textContent?.includes('Deze mijlpaal weggooien?');
 
 beforeEach(() => {
@@ -61,7 +65,7 @@ async function toon() {
   await renderScherm(() =>
     createElement(Mijlpalen as never, { doel, groepen: [], onKlaar: () => {}, onCoach: () => {} } as never),
   );
-  await wacht();
+  await tot(() => expect(knop('Mijlpaal Trainen bewerken')).toBeDefined());
 }
 
 describe('een gehaalde mijlpaal weggooien kan niet (QS8-914)', () => {
@@ -76,14 +80,14 @@ describe('een gehaalde mijlpaal weggooien kan niet (QS8-914)', () => {
   it('elders gehaald: na de weigering is de vraag weg en staat de melding er', async () => {
     await toon();
     knop('Trainen verwijderen')!.click();
-    await wacht();
+    await vraagOpen();
     verwijder.mockImplementationOnce(async () => {
       mijlpalen = mijlpalen.map((m) => ({ ...m, status: 'done' }));
       return { ok: false, melding: 'PROEFMELDING' };
     });
     knop('Weggooien')!.click();
     await wacht();
-    await vi.waitFor(() => expect(knop('Trainen verwijderen')).toBeUndefined());
+    await tot(() => expect(knop('Trainen verwijderen')).toBeUndefined());
     expect(vraag()).toBe(false);
     expect(document.body.textContent).toContain('PROEFMELDING');
   });
@@ -91,10 +95,10 @@ describe('een gehaalde mijlpaal weggooien kan niet (QS8-914)', () => {
   it('bij een gewone fout blijft de vraag open, zodat opnieuw proberen kan', async () => {
     await toon();
     knop('Trainen verwijderen')!.click();
-    await wacht();
+    await vraagOpen();
     verwijder.mockImplementationOnce(async () => ({ ok: false, melding: 'PROEFMELDING' }));
     knop('Weggooien')!.click();
-    await vi.waitFor(() => expect(document.body.textContent).toContain('PROEFMELDING'));
+    await tot(() => expect(document.body.textContent).toContain('PROEFMELDING'));
     await wacht();
     expect(vraag()).toBe(true);
   });
@@ -102,12 +106,12 @@ describe('een gehaalde mijlpaal weggooien kan niet (QS8-914)', () => {
   it('de vraag komt niet terug als je de mijlpaal haalt en weer terugzet', async () => {
     await toon();
     knop('Trainen verwijderen')!.click();
-    await wacht();
+    await vraagOpen();
     knop('Gehaald')!.click();
-    await vi.waitFor(() => expect(knop('Trainen verwijderen')).toBeUndefined());
+    await tot(() => expect(knop('Trainen verwijderen')).toBeUndefined());
     expect(vraag()).toBe(false);
     terug().at(-1)!.click();
-    await vi.waitFor(() => expect(knop('Trainen verwijderen')).toBeDefined());
+    await tot(() => expect(knop('Trainen verwijderen')).toBeDefined());
     expect(vraag()).toBe(false);
   });
 });
