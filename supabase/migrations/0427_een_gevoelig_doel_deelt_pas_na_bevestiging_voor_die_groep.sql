@@ -25,9 +25,9 @@
 --
 -- Besluit Quinten 23-12-2026 (op QS8-962): `zet_weekdeling()` weigert dan, met `not_confirmed`, tot het delen voor
 -- die groep bevestigd is. Dezelfde toets als de CTE `wachtend` in 0373, maar alleen de tak "gevoelig zonder
--- bevestiging": een onbeantwoord doel blokkeert hier niet (dat besluit is niet genomen).
+-- bevestiging": een onbeantwoord doel blokkeert hier niet (besluit Quinten 23-12-2026, M2 van de review).
 --
--- ⚠️ **Ook in `zichtbare_delingen()`, en dat is een conservatieve keuze van de batch en niet van het besluit.** Een
+-- ⚠️ **Ook in `zichtbare_delingen()`** (voorgesteld door de batch, bevestigd door Quinten 23-12-2026 op QS8-962). Een
 --    doel kan gevoelig wórden nadat er al iets gedeeld is. Zonder de toets daar bleef dat zichtbaar. De voorwaarde
 --    staat in die ene functie, dus de lijst en de opslagpolicy van de foto volgen allebei (zie de kop van 0423).
 --    Bevestigen maakt het weer zichtbaar binnen de zeven dagen.

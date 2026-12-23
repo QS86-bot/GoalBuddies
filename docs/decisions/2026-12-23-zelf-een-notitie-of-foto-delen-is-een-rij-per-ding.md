@@ -17,6 +17,17 @@
 7. De toestemmingstekst zegt dat je zelf een notitie of foto kunt delen; de tekstversie blijft 1.
 8. Zonder ja zie je geen schakelaar, wel één zin over waar je dat aanzet.
 9. Bij een gezondheids- of verslavingsdoel mag delen, met een extra zin.
+10. **Een gevoelig doel deelt pas met een groep waarvoor het delen bevestigd is** (besluit Quinten 23-12-2026 op
+    QS8-962, migratie 0427 in de batch van ronde 2). `zet_weekdeling()` weigert dan met `not_confirmed`, en het scherm
+    zegt waar je bevestigt (`delen.niet_bevestigd`; afdrukken in `docs/afdrukken/qs8-962-bevestiging/`).
+11. **Wat al gedeeld was, blijft verborgen tot het doel voor die groep bevestigd is** (besluit Quinten 23-12-2026, op
+    het voorstel van de batch). Een doel kan gevoelig wórden nadat er al gedeeld is; `zichtbare_delingen()` toetst
+    hetzelfde, dus de lijst en de foto sluiten allebei. Bevestigen maakt het weer zichtbaar binnen de zeven dagen.
+12. **Een bevestiging bij "beschermd" dekt geen open groep** (V5, 22-12-2026), ook voor het delen: gaat de groep open,
+    dan sluit het tot je opnieuw bevestigt. Zelfde regel als `koppelvraag()` in de app.
+13. **Een doel zonder antwoord op de gezondheidsvraag mag delen** (besluit Quinten 23-12-2026, op M2 van de
+    security-review van de batch). Alleen "ja, gevoelig" vraagt een bevestiging. De profielkaart (0373) houdt zo'n doel
+    wel dicht; dat verschil is gekozen.
 
 ⚠️ **De tekst van vraag 7 wijkt af van de letter die is voorgelegd.** Die zei "je notities en foto's blijven van jou". Dat
 is niet waar, want een beoordelaar leest ze zolang de week op een oordeel wacht. `src/shared/i18n/beloftes.test.ts` weigert
