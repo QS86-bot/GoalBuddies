@@ -2,7 +2,6 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { datumOver } from './datums';
 import {
-  adminDb,
   createTestUser,
   koppelDoel,
   registreerGroep,
@@ -47,15 +46,23 @@ let bram: TestUser;
 let groep: string;
 let doelen: string[] = [];
 let week: string;
+let doelwit: string;
 
-async function maakWeek(goalId: string): Promise<string> {
-  const w = await adminDb()
-    .from('weekly_goals')
-    .insert({ goal_id: goalId, title: 'ZZ1 week', cycle_start_date: '2026-08-03', status: 'todo' })
-    .select('id')
-    .single();
-  if (w.error) throw new Error(`week: ${w.error.message}`);
-  return w.data.id;
+/**
+ * De week van het doelwit, zonder triggers ingevoegd.
+ *
+ * ⚠️ **Zonder triggers, en het doelwit pas gekozen als Bram leest.** 📏 In de volle suite viel het anker om: andere
+ *    tests laten vrije ruimte achter in de heap, dus een nieuw doel landt niet vanzelf achteraan, en het doel dat als
+ *    eerste aangemaakt werd stond soms al als laatste. Het eerste doel in Brams lijst is per constructie niet het
+ *    laatste. En een invoeging die het doel schrijft (zoals vóór 0420) zou het verplaatsen vóór de meting; zonder
+ *    triggers kan dat niet, en de mutatie valt dan op bij de sluiting.
+ */
+function maakWeek(goalId: string): string {
+  const uit = psql(`set session_replication_role = replica;
+    insert into weekly_goals (goal_id, title, cycle_start_date, status) values ('${goalId}', 'ZZ week', '2026-08-03', 'todo') returning id;`);
+  const id = uit.split('\n').find((r) => /^[0-9a-f-]{36}$/.test(r.trim()));
+  if (!id) throw new Error(`week: ${uit}`);
+  return id.trim();
 }
 
 /**
@@ -98,11 +105,6 @@ describe.skipIf(!beschikbaar)('een gemiste week verschuift het doel niet in de l
       if (koppel.error) throw new Error(`koppelen: ${koppel.error.message}`);
       doelen.push(d.data.id);
 
-      // ⚠️ De week direct na ZZ1, vóór ZZ2 en ZZ3 bestaan. Het invoegen ervan schrijft ZZ1 (de som gaat van 0
-      //    naar het plafond), en kwam het later, dan stond ZZ1 vóór de meting al achteraan en kon de sluiting
-      //    hem niet meer zichtbaar verschuiven. 📏 Zo was de eerste versie van deze toets: groen met de grendel
-      //    eruit. Het anker in de eerste toets bewaakt dat.
-      if (titel === 'ZZ1') week = await maakWeek(d.data.id);
     }
   }, 180_000);
 
@@ -113,11 +115,13 @@ describe.skipIf(!beschikbaar)('een gemiste week verschuift het doel niet in de l
 
     const voor = await volgordeVoorBram();
     expect([...voor].sort(), 'MUST-ALLOW: Bram ziet alle drie de doelen').toEqual([...doelen].sort());
-    // Het anker: staat ZZ1 al achteraan, dan kan een verschuiving niet meer opvallen en bewijst de vergelijking niets.
-    expect(voor.at(-1), 'ZZ1 staat vóór de sluiting niet achteraan').not.toBe(doelen[0]);
+    // Het anker: het doelwit is het eerste in Brams lijst, dus een verschuiving naar achteren valt op.
+    doelwit = voor[0] ?? '';
+    week = maakWeek(doelwit);
+    expect(await volgordeVoorBram(), 'het invoegen van de week verplaatst niets').toEqual(voor);
 
     psql(`select * from sluit_verstreken_weken_af('${anna.id}', date '2026-09-01')`);
-    psql(`select herbereken_reeks('${anna.id}', '${doelen[0]}')`); // zoals de rollover daarna doet
+    psql(`select herbereken_reeks('${anna.id}', '${doelwit}')`); // zoals de rollover daarna doet
 
     // Zonder dit bewijst de vergelijking niets: de week is echt gemist.
     expect(psql(`select status from weekly_goals where id = '${week}'`)).toBe('missed');

@@ -48,7 +48,9 @@ let anna: TestUser;
 let bram: TestUser;
 let groep: string;
 const doelen: string[] = [];
+const weken = new Map<string, string>();
 let week: string;
+let doelwit: string;
 const deze = userCycle({ weekStartDay: 1, tz: 'Europe/Amsterdam' }, now()).startDate;
 const vorige = addDays(deze, -7);
 
@@ -92,22 +94,20 @@ describe.skipIf(!beschikbaar)('het puntenplafond wordt bij het lezen geteld en n
       if (koppel.error) throw new Error(`koppelen: ${koppel.error.message}`);
       doelen.push(d.data.id);
 
-      // ⚠️ De week direct na ZZP2, vóór ZZP3 bestaat: schreef het invoegen het doel (zoals vóór 0420, de som ging
-      //    van 0 naar 2), dan staat ZZP2 nog niet achteraan en kan een latere verschuiving opvallen.
-      if (titel === 'ZZP2') {
-        const w = await adminDb()
-          .from('weekly_goals')
-          .insert({ goal_id: d.data.id, title: 'ZZP2 week', cycle_start_date: deze, status: 'todo', points_ceiling: 2 })
-          .select('id')
-          .single();
-        if (w.error) throw new Error(`week: ${w.error.message}`);
-        week = w.data.id;
-      }
+      // Elk doel een gewone week, met triggers: wat het invoegen schrijft, gebeurt vóór de meting.
+      const w = await adminDb()
+        .from('weekly_goals')
+        .insert({ goal_id: d.data.id, title: `${titel} week`, cycle_start_date: deze, status: 'todo', points_ceiling: 2 })
+        .select('id')
+        .single();
+      if (w.error) throw new Error(`week: ${w.error.message}`);
+      weken.set(d.data.id, w.data.id);
+
     }
-    // De klok: de week een cyclus terug, zoals in de naadtest van QS8-1041.
+    // De klok: de drie weken een cyclus terug, zoals in de naadtest van QS8-1041.
     psql(`
       set session_replication_role = replica;
-      update weekly_goals set cycle_start_date = '${vorige}' where id = '${week}';
+      update weekly_goals set cycle_start_date = '${vorige}' where id in ('${[...weken.values()].join("', '")}');
       set session_replication_role = origin;
     `);
   }, 240_000);
@@ -118,25 +118,31 @@ describe.skipIf(!beschikbaar)('het puntenplafond wordt bij het lezen geteld en n
     expect(psql(`select zichtbaarheid from groups where id = '${groep}'`), 'de groep is beschermd').toBe('beschermd');
 
     const voor = await beeldVanBram();
-    const voorFysiek = fysiek();
     expect(voor, 'MUST-ALLOW: Bram ziet alle drie de doelen').toHaveLength(3);
-    // Het anker: staat ZZP2 al achteraan, dan kan een verschuiving niet opvallen.
-    expect(voor.at(-1)?.startsWith(doelen[1] ?? '-'), 'ZZP2 staat vóór de meting niet achteraan').toBe(false);
-    const plafondVoor = await plafondVanAnna(doelen[1] ?? '');
+
+    // ⚠️ Het doelwit is het eerste doel in Brams lijst, gekozen nádat alle weken er zijn. 📏 In de volle suite viel
+    //    een vast anker om: andere tests laten vrije ruimte in de heap, dus een nieuw doel landt niet vanzelf
+    //    achteraan. Het eerste in de lijst is per constructie niet het laatste. Alle drie de weken gaan door de
+    //    rollover; alleen die van het doelwit krijgt de pauze, dus een schrijfactie die alleen bij een dalende som
+    //    gebeurt (de vorm van 0419, QS8-1022) valt op bij de pauze en niet eerder.
+    doelwit = (voor[0] ?? '').split('@')[0] ?? '';
+    week = weken.get(doelwit) ?? '';
+    const voorFysiek = fysiek();
+    const plafondVoor = await plafondVanAnna(doelwit);
     expect(plafondVoor, 'MUST-ALLOW: de eigenaar leest zijn plafond').toBe(2);
 
     psql(`select sluit_verstreken_weken_af('${anna.id}', date '${deze}')`);
     expect(psql(`select status from weekly_goals where id = '${week}'`), 'de week is echt gemist').toBe('missed');
     expect(await beeldVanBram(), 'na de rollover').toEqual(voor);
 
-    const pauze = await anna.db.rpc('plan_adempauze', { p_goal_id: doelen[1] ?? '', p_starts_cycle: vorige, p_ends_cycle: vorige });
+    const pauze = await anna.db.rpc('plan_adempauze', { p_goal_id: doelwit, p_starts_cycle: vorige, p_ends_cycle: vorige });
     expect(pauze.error).toBeNull();
     expect((pauze.data as { ok?: boolean } | null)?.ok, JSON.stringify(pauze.data)).toBe(true);
     expect(psql(`select status from weekly_goals where id = '${week}'`), 'de week is echt gepauzeerd').toBe('excused');
 
     expect(await beeldVanBram(), 'na de adempauze').toEqual(voor);
     expect(fysiek(), 'geen nieuwe rijversie van een doel').toBe(voorFysiek);
-    expect(await plafondVanAnna(doelen[1] ?? ''), 'MUST-ALLOW: het plafond van de eigenaar volgt de pauze').toBe(0);
+    expect(await plafondVanAnna(doelwit), 'MUST-ALLOW: het plafond van de eigenaar volgt de pauze').toBe(0);
   }, TIJD);
 
   it('Bram leest geen plafond, niet op goals en niet via de view', async () => {
@@ -150,7 +156,7 @@ describe.skipIf(!beschikbaar)('het puntenplafond wordt bij het lezen geteld en n
   it('een wijziging van een weekdoel houdt het doel nog steeds vast (QS8-981)', () => {
     const vast = psql(
       `update weekly_goals set points_ceiling = 3 where id = '${week}';
-       select (xmax::text = pg_current_xact_id()::xid::text) from goals where id = '${doelen[1]}'`,
+       select (xmax::text = pg_current_xact_id()::xid::text) from goals where id = '${doelwit}'`,
     );
     expect(vast).toBe('t');
   }, TIJD);
