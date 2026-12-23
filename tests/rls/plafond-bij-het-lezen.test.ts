@@ -129,7 +129,7 @@ describe.skipIf(!beschikbaar)('het puntenplafond wordt bij het lezen geteld en n
     expect(psql(`select status from weekly_goals where id = '${week}'`), 'de week is echt gemist').toBe('missed');
     expect(await beeldVanBram(), 'na de rollover').toEqual(voor);
 
-    const pauze = await anna.db.rpc('plan_adempauze', { p_goal_id: doelen[1], p_starts_cycle: vorige, p_ends_cycle: vorige });
+    const pauze = await anna.db.rpc('plan_adempauze', { p_goal_id: doelen[1] ?? '', p_starts_cycle: vorige, p_ends_cycle: vorige });
     expect(pauze.error).toBeNull();
     expect((pauze.data as { ok?: boolean } | null)?.ok, JSON.stringify(pauze.data)).toBe(true);
     expect(psql(`select status from weekly_goals where id = '${week}'`), 'de week is echt gepauzeerd').toBe('excused');

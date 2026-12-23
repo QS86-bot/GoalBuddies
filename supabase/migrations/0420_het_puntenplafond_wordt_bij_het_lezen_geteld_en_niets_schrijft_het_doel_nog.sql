@@ -1,7 +1,9 @@
 -- 0420_het_puntenplafond_wordt_bij_het_lezen_geteld_en_niets_schrijft_het_doel_nog.sql — QS8-1040: een wijziging van een weekdoel schrijft het doel niet meer, dus de rij verschuift niet.
 --
 -- ⚠️ Migratienummer VOORLOPIG (ronde 2, 23-12-2026). Deze tak bevat #1054 (QS8-1022), waarvan de 0369 hier 0419
---    heet. De batchsessie zet de definitieve nummers.
+--    heet. De batchsessie zet de definitieve nummers. ⚠️ Deze migratie moet ná die van QS8-1022 blijven: komt
+--    die erna, dan maakt haar `create or replace` `recalc_goal_max_points()` opnieuw aan, met een verwijzing naar
+--    de kolom die hier wegvalt (security-review QS8-1040, L2).
 --
 -- ROLLBACK-PAD (dump vooraf; de kolom is afgeleid en volledig opnieuw te berekenen):
 --   alter table public.goals add column if not exists max_points integer not null default 0;
@@ -10,7 +12,9 @@
 --                     then w.points_floor else w.points_ceiling end)
 --     from public.weekly_goals w where w.goal_id = g.id and w.status <> 'excused'), 0);
 --   create or replace view public.mijn_doelvelden ... (de vorm van 0236, met `g.max_points`);
---   zet recalc_goal_max_points() terug zoals in 0419 (QS8-1022), met zijn trigger:
+--   zet recalc_goal_max_points() terug zoals in 0419 (QS8-1022), met
+--     revoke all on function public.recalc_goal_max_points() from public, anon, authenticated;
+--   (zonder die regel geven de standaardrechten hem aan authenticated) en zijn trigger:
 --     create trigger weekly_goals_recalc_max_points
 --       after insert or update of points_ceiling, points_floor, floor_days, ceiling_days, status, goal_id or delete
 --       on public.weekly_goals for each row execute function public.recalc_goal_max_points();

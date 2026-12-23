@@ -34,7 +34,7 @@ verplaatst.
    en `security_barrier`, zoals in 0236; `max_points` is nu een subquery over `weekly_goals` met dezelfde regel
    als de oude functie (bij een vloer zonder plafond de vloerpunten, `excused` telt niet). Er komt geen functie
    `doel_puntenplafond(goal)` voor `authenticated`: die gaf voor andermans doel precies het getal dat 0236
-   dichtzette. Het werk per lezing is één indexscan op `weekly_goals_goal_cycle_idx` per doel van de eigenaar.
+   dichtzette. Het werk per lezing is één indexscan per doel van de eigenaar op een index die met `goal_id` begint (📏 de planner koos `weekly_goals_vers_idx`).
 3. **De kolom gaat weg.** Laten staan zonder schrijver is een tweede waarheid die stil veroudert. Ze is afgeleid en
    dus terug te rekenen; het rollback-pad in de kop doet dat.
 
