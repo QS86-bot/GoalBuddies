@@ -18,8 +18,8 @@ import {
   type Mijlpaaltip,
   type Weekdoel,
 } from '@/modules/goals';
-import { t, taal } from '@/shared/i18n';
-import type { IsoDate } from '@/shared/time';
+import { t, taal, tAantal } from '@/shared/i18n';
+import { addDays, type IsoDate } from '@/shared/time';
 import {
   bevestigingen,
   Actiekaart,
@@ -77,6 +77,13 @@ type KaartProps = {
    */
   readonly bevestigingsstand: { readonly gedaan: number; readonly nodig: number } | undefined;
   /**
+   * Wat er voor deze week is ingediend — QS8-1016. Verplicht, zodat een tweede plek die deze kaart neerzet hem niet
+   * kan vergeten.
+   *
+   * ⚠️ `undefined` is: niets ingediend, nog niet geladen, of de ophaal mislukte. De kaart zegt dan alleen "Gehaald".
+   */
+  readonly ingediendNiveau: Niveau | undefined;
+  /**
    * Wélke dagen deze week al zijn afgevinkt — QS8-253, en sinds QS8-301 de
    * dagen zelf in plaats van alleen hun aantal.
    *
@@ -89,7 +96,8 @@ type KaartProps = {
    */
   readonly afgevinkteDagen: readonly string[];
   /**
-   * De eerste dag van de cyclus van deze gebruiker, uit `shared/time`.
+   * De eerste dag van de week van dít weekdoel — QS8-942. Niet de lopende week:
+   * in de coulance toont Vandaag de weekdoelen van de vorige week.
    *
    * ⚠️ `null` zolang het profiel nog niet geladen is. Dan is er geen week om te
    *    tekenen — en niet een week die op maandag begint. Welke dag de week
@@ -299,16 +307,26 @@ type Kaart = ReturnType<typeof useKaart>;
 const ritmeLoopt = (p: KaartProps, k: Kaart) => k.telDagen && !k.afgerond && p.localDate !== null;
 
 /**
+ * Valt vandaag nog in de week van dit weekdoel — QS8-942. In de coulance niet:
+ * dan is de kaart van vorige week, en de database weigert een afvinking van
+ * vandaag (`buiten_de_week`).
+ */
+const vandaagInDeWeek = (p: KaartProps) =>
+  p.localDate !== null && p.cyclusStart !== null && p.localDate <= addDays(p.cyclusStart, 6);
+
+/**
  * ⚠️ De regel onder de titel zegt waar je staat ten opzichte van je vlóér, en
  *    niet ten opzichte van je plafond. De vloer is de belofte die telt
  *    (domeinregel 8); het plafond is de bonus. Andersom framen maakt van
  *    elke gehaalde week een half gehaalde week.
  */
-function ritmeStand(p: KaartProps, k: Kaart): string {
+function ritmeStand(p: KaartProps, k: Kaart): string | undefined {
   if (k.afgeleidNiveau === 'ceiling') return t('ritme.plafond_gehaald');
   if (k.afgeleidNiveau === 'floor') return t('ritme.vloer_gehaald');
+  // Besluit Quinten (QS8-942): na de week geen "nog x dagen", je kunt ze niet meer afvinken.
+  if (!vandaagInDeWeek(p)) return undefined;
   const { weekdoel } = p;
-  return t('ritme.vloer_nog_niet', { aantal: (weekdoel.floor_days ?? weekdoel.ceiling_days ?? 0) - k.afgevinkt });
+  return tAantal('ritme.vloer_nog_niet', (weekdoel.floor_days ?? weekdoel.ceiling_days ?? 0) - k.afgevinkt);
 }
 
 /**
@@ -319,17 +337,22 @@ function ritmeStand(p: KaartProps, k: Kaart): string {
  * ⚠️ De cirkel toont het niveau dat de week al heeft (`afgeleidNiveau`) en doet bij
  *    een tik hetzelfde als de knop die er stond: vandaag afvinken of ongedaan maken.
  *    Een nog lege cirkel is neutraal; er bestaat geen "gemist".
+ *
+ * ⚠️ In de coulance is er geen cirkel (besluit Quinten, QS8-942); titel, teller
+ *    en dagstrook blijven.
  */
 function KaartKop({ p, k }: { readonly p: KaartProps; readonly k: Kaart }) {
   const { weekdoel } = p;
   const ritme = ritmeLoopt(p, k);
+  // ⚠️ Zonder vloer is er maar één niveau om te halen; dan geen woord dat er twee suggereert.
+  const achieved = k.heeftVloer ? (p.ingediendNiveau ?? 'none') : 'none';
   const bereik = (
     <FloorCeiling
       title={weekdoel.title}
       floorText={weekdoel.floor_text}
       ceilingText={weekdoel.ceiling_text}
       status={weekdoel.status as WeeklyGoalStatus}
-      achieved="none"
+      achieved={achieved}
       viewer="owner"
       bevestigingen={p.bevestigingsstand}
       zonderTitel={ritme}
@@ -342,17 +365,19 @@ function KaartKop({ p, k }: { readonly p: KaartProps; readonly k: Kaart }) {
       titel={weekdoel.title}
       subtitel={ritmeStand(p, k)}
       actie={
-        <Afvinkcirkel
-          label={
-            p.vandaagAfgevinkt
-              ? t('ritme.maak_ongedaan_label', { titel: weekdoel.title })
-              : t('ritme.vink_af_label', { titel: weekdoel.title })
-          }
-          niveau={k.afgeleidNiveau}
-          vandaagAfgevinkt={p.vandaagAfgevinkt}
-          busy={k.vinkBezig}
-          onPress={() => void k.wisselVandaag()}
-        />
+        vandaagInDeWeek(p) ? (
+          <Afvinkcirkel
+            label={
+              p.vandaagAfgevinkt
+                ? t('ritme.maak_ongedaan_label', { titel: weekdoel.title })
+                : t('ritme.vink_af_label', { titel: weekdoel.title })
+            }
+            niveau={k.afgeleidNiveau}
+            vandaagAfgevinkt={p.vandaagAfgevinkt}
+            busy={k.vinkBezig}
+            onPress={() => void k.wisselVandaag()}
+          />
+        ) : null
       }
     >
       {bereik}
@@ -446,7 +471,7 @@ function RitmeBlok({ p, k }: { readonly p: KaartProps; readonly k: Kaart }) {
   return (
     <View style={styles.afvinken}>
       <Body>
-        {t('ritme.dagen_gehaald', {
+        {tAantal('ritme.dagen_gehaald', weekdoel.ceiling_days ?? 0, {
           gehaald: k.afgevinkt,
           plafond: weekdoel.ceiling_days ?? 0,
         })}
@@ -556,7 +581,6 @@ function BewijsKeuze({ k }: { readonly k: Kaart }) {
       <View style={styles.knoppen}>
         <Pictogramknop
           glyph="camera-outline"
-          tekst={t('bewijsfoto.knop')}
           accessibilityLabel={t('bewijsfoto.knop')}
           onPress={() => void bewijs.kies()}
         />
@@ -597,14 +621,24 @@ function AfrondFormulier({ k }: { readonly k: Kaart }) {
       {k.fout === null ? null : <Caption danger>{k.fout}</Caption>}
 
       <View style={styles.knoppen}>
-        <Button variant="primair" busy={k.bezig} onPress={() => void k.afronden()}>
+        <Button symbool="send" variant="primair" busy={k.bezig} onPress={() => void k.afronden()}>
           {k.wachtOpOordeel ? t('vandaag.opnieuw_indienen') : t('vandaag.indienen')}
         </Button>
-        <Button variant="stil" onPress={() => k.setOpen(false)}>
+        <Button symbool="close" variant="stil" onPress={() => k.setOpen(false)}>
           {t('vandaag.annuleren')}
         </Button>
       </View>
     </View>
+  );
+}
+
+/** ⚠️ Afronden houdt zijn woord (QS8-1000, keuze 7); opnieuw indienen is versturen en dus een symbool. */
+function AfrondKnop({ wacht, onPress }: { readonly wacht: boolean; readonly onPress: () => void }) {
+  if (!wacht) return <Button onPress={onPress}>{t('vandaag.afronden')}</Button>;
+  return (
+    <Button symbool="send" onPress={onPress}>
+      {t('vandaag.opnieuw_indienen')}
+    </Button>
   );
 }
 
@@ -627,9 +661,7 @@ function KaartKnoppen({ p, k }: { readonly p: KaartProps; readonly k: Kaart }) {
         die hetzelfde doen laten de gebruiker zoeken naar het verschil.
       */}
       {acties.afronden && k.vragen.length === 0 ? (
-        <Button onPress={() => k.setOpen(true)}>
-          {k.wachtOpOordeel ? t('vandaag.opnieuw_indienen') : t('vandaag.afronden')}
-        </Button>
+        <AfrondKnop wacht={k.wachtOpOordeel} onPress={() => k.setOpen(true)} />
       ) : null}
 
       {acties.afsluiten ? (
@@ -640,7 +672,9 @@ function KaartKnoppen({ p, k }: { readonly p: KaartProps; readonly k: Kaart }) {
 
       {acties.verwijderen ? (
         <Button
-          variant="stil"
+          symbool="trash-can-outline"
+          metTekst
+          variant="gevaar"
           onPress={() => k.setVraagt('verwijderen')}
           accessibilityLabel={t('vandaag.weggooien_label', { titel: p.weekdoel.title })}
         >

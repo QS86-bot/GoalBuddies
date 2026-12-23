@@ -277,6 +277,15 @@ export {
 } from './interview-schemas';
 
 export {
+  SJABLONEN,
+  sjabloonRijen,
+  sjabloonTeksten,
+  zoekSjablonen,
+  type Sjabloon,
+  type SjabloonId,
+  type SjabloonRijen,
+} from './sjablonen';
+export {
   BESCHERMING_MAX_PAGINAS,
   BESCHERMING_PAGINA,
   fetchEigenBeschermdeWeken,

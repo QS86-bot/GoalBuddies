@@ -8,7 +8,9 @@ import { afstand, radius, space, useTheme, vorm as vormTokens } from '../theme';
 import { focusRing } from './a11y';
 import { heeftGrofteWijzer, raakminimum } from './raakmaat';
 import { abonneerMenu, leesMenuOpen, menuBijNavigatie, wisselMenu } from './menustand';
+import { menusymbool } from './kaartsymbolen';
 import { useMeldingWacht } from './meldingstip';
+import { Symboolrondje } from './Symboolrondje';
 import { Groepskop } from './Text';
 import {
   actiefTabblad,
@@ -208,6 +210,7 @@ function MenuKop({ actief, open, stip, onWissel }: MenuKopProps) {
       ])}
     >
       <View style={styles.inhoud}>
+        <Menurondje sleutel={kopSleutel(actief)} />
         <Text style={[styles.label, { color: c.accent, fontWeight: '700' }]}>{naam}</Text>
         {stip && !open ? (
           <View
@@ -227,6 +230,12 @@ function MenuKop({ actief, open, stip, onWissel }: MenuKopProps) {
       />
     </Pressable>
   );
+}
+
+/** Het rondje van een bestemming (QS8-997). Alleen versiering: het label ernaast is de naam. */
+function Menurondje({ sleutel }: { readonly sleutel: Sleutel }) {
+  const symbool = menusymbool(sleutel);
+  return symbool === undefined ? null : <Symboolrondje {...symbool} />;
 }
 
 interface TabProps {
@@ -290,6 +299,7 @@ function Tab({ pad, sleutel, actief, stip }: TabProps) {
         ])}
       >
         <View style={styles.inhoud}>
+          <Menurondje sleutel={sleutel} />
           <Text
             style={[
               styles.label,
@@ -328,7 +338,7 @@ const styles = StyleSheet.create({
   },
   knop: {
     // De hoogte komt uit `raakminimum()` bij het aanroepen (QS8-909), niet uit een eigen getal.
-    borderRadius: vormTokens.knop,
+    borderRadius: vormTokens.hoek,
     justifyContent: 'center',
     // Zonder minimum (een muis) houdt alleen deze padding de knop op hoogte (review QS8-909).
     paddingVertical: afstand.s,

@@ -26,7 +26,12 @@ const maakDoel = vi.hoisted(() => vi.fn());
 
 vi.mock('@/modules/auth', async (orig) => ({
   ...(await orig<object>()),
-  useProfiel: () => ({ profiel: stand.profiel }),
+  useProfiel: () => ({
+    profiel: stand.profiel,
+    loading: stand.profiel === null,
+    error: null,
+    herlaad: () => undefined,
+  }),
   useSession: () => ({ userId: 'u-1' }),
 }));
 vi.mock('@/modules/goals', async (orig) => ({
@@ -136,10 +141,12 @@ describe('Zelf invullen neemt mee wat je al typte (QS8-946)', () => {
     Object.assign(routeParams, { titel: ZIN, datum: '2026-12-31' });
     stand.profiel = null;
     const nieuw = await opNieuw();
-    expect(veld('Wat wil je bereiken?').value).toBe(ZIN);
+    // Zonder profiel is er nog geen formulier (QS8-950, `MetProfiel`).
+    expect(veld('Wat wil je bereiken?')).toBeNull();
 
     stand.profiel = PROFIEL;
     await nieuw.herrender();
+    expect(veld('Wat wil je bereiken?').value).toBe(ZIN);
     expect(nieuw.tekst()).toContain('31-12-2026');
   });
 

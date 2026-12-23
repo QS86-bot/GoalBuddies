@@ -31,7 +31,7 @@ import {
   type ProfielContextVeld,
 } from '@/modules/goals';
 import { AiPoort } from '@/schermen/doel';
-import { opmaaktaal, t } from '@/shared/i18n';
+import { opmaaktaal, t, tAantal } from '@/shared/i18n';
 import { toonDatum } from '@/shared/time';
 import { space } from '@/shared/theme';
 import {
@@ -46,6 +46,8 @@ import {
   Subheading,
   Wachtbalk,
   Sectie,
+  Toelichting,
+  knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -217,7 +219,7 @@ export default function Doelcoach() {
         isEmpty={() => false}
         onRetry={() => router.replace(`/doel/${id}`)}
         empty={{
-          title: t('coach.leeg_titel'),
+          symbool: 'onbekend', title: t('coach.leeg_titel'),
           body: t('coach.leeg_tekst'),
         }}
       >
@@ -225,7 +227,7 @@ export default function Doelcoach() {
           <View style={styles.blokken}>
             <Card nested>
               <Subheading>{d.title}</Subheading>
-              <Body muted>{t('coach.zes_vragen')}</Body>
+              <Toelichting onderwerp={t('coach.laten_voorstellen')} tekst={t('coach.zes_vragen')} />
               <Caption>{t('coach.alleen_voor_jou')}</Caption>
             </Card>
 
@@ -249,7 +251,7 @@ export default function Doelcoach() {
       </AsyncView>
 
       {/* De instelroute heeft halverwege een uitgang nodig — QS8-211. */}
-      <Button variant="stil" block onPress={() => router.replace('/')}>
+      <Button symbool="arrow-right" variant="stil" block onPress={() => router.replace('/')}>
         {t('nav.naar_overzicht')}
       </Button>
     </Screen>
@@ -358,7 +360,7 @@ function Interview({
         </Button>
       </View>
 
-      <Caption>{t('coach.bewaren_niet_nodig')}</Caption>
+      <Toelichting onderwerp={t('coach.bewaren')} tekst={t('coach.bewaren_niet_nodig')} />
     </Card>
   );
 }
@@ -531,7 +533,7 @@ function Genereren({
         setOvernameFout(
           gelukt === 0
             ? t('coach.geen_overgenomen', { melding: uitkomst.melding })
-            : t('coach.deels_overgenomen', {
+            : tAantal('coach.deels_overgenomen', gelukt, {
                 gelukt,
                 totaal: voorstellen.length,
                 melding: uitkomst.melding,
@@ -571,7 +573,7 @@ function Genereren({
               <Button variant="stil" block onPress={onKlaar}>
                 {t('wachten.liever_zelf')}
               </Button>
-              <Caption>{t('wachten.liever_zelf_uitleg')}</Caption>
+              <Toelichting onderwerp={t('wachten.liever_zelf')} tekst={t('wachten.liever_zelf_uitleg')} />
             </>
           }
         />
@@ -603,7 +605,7 @@ function Genereren({
   if (stand.fase === 'klaar') {
     return (
       <Card nested>
-        <Subheading>{t('coach.n_voorgesteld', { aantal: stand.voorstellen.length })}</Subheading>
+        <Subheading>{tAantal('coach.n_voorgesteld', stand.voorstellen.length)}</Subheading>
 
         {/*
           ⚠️ De tegenspraak staat bóven de voorstellen en niet eronder — laatste
@@ -617,11 +619,11 @@ function Genereren({
           <Card>
             <Subheading>{t('coach.bedenking')}</Subheading>
             <Body muted>{stand.haalbaarheid}</Body>
-            <Caption>{t('coach.bedenking_uitleg')}</Caption>
+            <Toelichting onderwerp={t('coach.bedenking')} tekst={t('coach.bedenking_uitleg')} />
           </Card>
         )}
 
-        <Body muted>{t('coach.neem_over')}</Body>
+        <Toelichting onderwerp={t('coach.laten_voorstellen')} tekst={t('coach.neem_over')} />
 
         <View style={styles.voorstellen}>
           {stand.voorstellen.map((voorstel, i) => (
@@ -643,13 +645,13 @@ function Genereren({
             disabled={overnameFout !== null}
             onPress={() => void neemOver(stand.voorstellen)}
           >
-            {t('coach.alle_overnemen', { aantal: stand.voorstellen.length })}
+            {tAantal('coach.alle_overnemen', stand.voorstellen.length)}
           </Button>
           {/*
             QS8-40. Telt mee in het quotum — dat kan niet anders, want het gaat
             langs dezelfde poort.
           */}
-          <Button
+          <Button symbool="refresh"
             variant="stil"
             disabled={overnemen}
             onPress={() => {
@@ -676,15 +678,15 @@ function Genereren({
           <Caption danger>{t('coach.al_mijlpalen')}</Caption>
         ) : null}
 
-        <Caption>{t('coach.poging_telt')}</Caption>
+        <Toelichting onderwerp={t('coach.laten_voorstellen')} tekst={t('coach.poging_telt')} />
       </Card>
     );
   }
 
   return (
     <Card nested>
-      <Sectie kop={t('coach.laten_voorstellen')} hulp={t('coach.wat_hij_doet')}>
-        <Caption>{t('coach.tien_per_dag')}</Caption>
+      <Sectie kop={t('coach.laten_voorstellen')} toelichting={t('coach.wat_hij_doet')}>
+        <Toelichting onderwerp={t('coach.laten_voorstellen')} tekst={t('coach.tien_per_dag')} />
 
         <AiPoort
           doel={doel}
@@ -714,7 +716,8 @@ function schoon(antwoorden: InterviewInvoer): Record<string, unknown> {
 
 const styles = StyleSheet.create({
   blokken: { gap: space.blokGap + 3 },
-  knoppen: { flexDirection: 'row', flexWrap: 'wrap', gap: space.blokGap - 3, alignItems: 'center' },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  knoppen: knoppenrij,
   voorstellen: { gap: space.blokGap - 4 },
   voorstel: { gap: 2 },
 });

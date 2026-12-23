@@ -284,6 +284,26 @@ export const TIJD_OP_HINT =
   '`net._http_response` (stap 4 van docs/DEPLOY.md §2.11).';
 
 /**
+ * De verdachte als er meer herkansingen zijn dan mislukte runs — QS8-1012.
+ *
+ * ⚠️⚠️ **Een herkansing betekent "het uur stond nog open", en niet "de hoofdrun
+ *    mislukte".** Een afgekapte of mislukte hoofdrun telt als mislukt
+ *    (`oogst_uurjob_antwoorden()`, 0345), dus elke herkansing daarna heeft een
+ *    mislukte run naast zich. Zijn er méér herkansingen dan mislukte runs, dan volgde
+ *    er een op een hoofdrun die slaagde en zijn venster niet sloot. (Aan de rand van
+ *    de 24 uur kan de telling één schelen; het blijft een verdachte en geen diagnose.)
+ *    📏 Op 22-12-2026 stonden 0349 en 0350 twaalf uur op productie vóór de functies
+ *    die `sluit_uurjob_venster()` aanroepen: 13 herkansingen, 0 mislukt, geen uur
+ *    gemist. De melding zei toen "de hoofdrun haalt zijn uur niet", en dat was onwaar.
+ *
+ * ⚠️ Het blijft rood: zolang het venster open blijft, draait de job elk uur dubbel.
+ */
+export const VENSTERHINT =
+  '    ↳ Meer herkansingen dan mislukte runs: een geslaagde hoofdrun sluit zijn uurvenster niet, en de job ' +
+  'draait dan dubbel. Kijk eerst of de Edge Function ouder is dan migratie 0349 (deploy na de migratie, ' +
+  'docs/DEPLOY.md §2.10), en dan in Sentry naar `…_venster_fout`.';
+
+/**
  * Wat de hartslag van `pg_cron` zegt, per job.
  *
  * @param {{ job: string, aangevraagd: number, geslaagd: number, mislukt: number, open: number, laatste_geslaagd: string | null, herkansingen?: number }[]} rijen
@@ -313,7 +333,7 @@ export function beoordeelHartslag(rijen, nu, herkansingenVerplicht = false) {
       rood = true;
       const waarom = [
         teWeinig ? `minder dan ${MIN_GESLAAGD_PER_24U} geslaagde runs` : null,
-        teVaakHerkanst ? `meer dan ${MAX_HERKANSINGEN_PER_24U} herkansingen: de hoofdrun haalt zijn uur niet` : null,
+        teVaakHerkanst ? `meer dan ${MAX_HERKANSINGEN_PER_24U} herkansingen: het uur stond na de hoofdrun nog open` : null,
         herkansingenWeg ? `de hartslag mist de kolom herkansingen terwijl ${HERKANSING_MIGRATIE} uitgerold is` : null,
         teOud
           ? leeftijd === null
@@ -322,6 +342,7 @@ export function beoordeelHartslag(rijen, nu, herkansingenVerplicht = false) {
           : null,
       ].filter(Boolean);
       regels.push(`✗ pg_cron/${job}: ${waarom.join(' en ')} — ${telling}.`);
+      if (teVaakHerkanst && herkansingen > r.mislukt) regels.push(VENSTERHINT);
       if (teOud && r.mislukt > 0) regels.push(ROTATIEHINT);
       if (job === 'koppelen' && r.mislukt > 0) regels.push(TIJD_OP_HINT);
     } else {

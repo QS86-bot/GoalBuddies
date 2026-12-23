@@ -4,7 +4,7 @@ import { useSession } from '@/modules/auth';
 import { useTeBeoordelen } from '@/modules/completions';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { toonDatum } from '@/shared/time';
-import { Paginakop, Screen, TeBeoordelenKaart } from '@/shared/ui';
+import { Opkomst, Paginakop, Screen, TeBeoordelenKaart } from '@/shared/ui';
 import {
   BadgeBlok,
   Beginschermbanner,
@@ -24,6 +24,7 @@ import {
   WeekstrookBlok,
 } from '@/schermen/vandaag';
 import { doelMetAdempauze } from '@/schermen/doel';
+import { MetProfiel } from '@/schermen/profiel';
 import { useVolgTaal } from '@/shared/i18n/react';
 
 /**
@@ -42,6 +43,15 @@ import { useVolgTaal } from '@/shared/i18n/react';
  */
 export default function Vandaag() {
   useVolgTaal();
+  // QS8-1002: de kaarten van dit scherm komen zacht op, en alleen hier.
+  return (
+    <Opkomst>
+      <VandaagInhoud />
+    </Opkomst>
+  );
+}
+
+function VandaagInhoud() {
   const router = useRouter();
   const { userId } = useSession();
   const teBeoordelen = useTeBeoordelen(userId);
@@ -77,45 +87,47 @@ export default function Vandaag() {
       */}
       <TeBeoordelenKaart stand={teBeoordelen} onOpen={() => router.push('/beoordelen')} />
 
-      <Beginschermbanner />
+      <MetProfiel>
+        <Beginschermbanner />
 
-      <WeekstrookBlok v={v} />
+        <WeekstrookBlok v={v} />
 
-      <TellersBlok v={v} />
+        <TellersBlok v={v} />
 
-      <Vragenlijstkaart />
+        <Vragenlijstkaart />
 
-      <Meldingen v={v} />
+        <Meldingen v={v} />
 
-      <NachtuilKaart v={v} />
+        <NachtuilKaart v={v} />
 
-      <KaartenLijst v={v} />
+        <KaartenLijst v={v} />
 
-      <ToevoegKnoppen
-        onWeekdoel={() => router.push('/doelen')}
-        onOverzicht={() => router.push('/overzicht')}
-      />
+        <ToevoegKnoppen
+          onWeekdoel={() => router.push('/doelen')}
+          onOverzicht={() => router.push('/overzicht')}
+        />
 
-      <OpenstaandBlok weekdoelen={v.openstaand} klok={v.klok} onKlaar={v.herlaad} />
+        <OpenstaandBlok weekdoelen={v.openstaand} klok={v.klok} onKlaar={v.herlaad} />
 
-      <VandaagStandBlok v={v} onAdempauzeAchteraf={(id, week) => router.push(doelMetAdempauze(id, week))} />
+        <VandaagStandBlok v={v} onAdempauzeAchteraf={(id, week) => router.push(doelMetAdempauze(id, week))} />
 
-      <HeldBlok
-        verschijning={v.verschijning ?? null}
-        vandaag={v.vandaagLokaal}
-        tz={v.profiel?.tz ?? null}
-      />
+        <HeldBlok
+          verschijning={v.verschijning ?? null}
+          vandaag={v.vandaagLokaal}
+          tz={v.profiel?.tz ?? null}
+        />
 
-      <GetuigenisBlok getuigenissen={v.getuigenissen ?? []} />
+        <GetuigenisBlok getuigenissen={v.getuigenissen ?? []} />
 
-      <BadgeBlok badges={v.badges ?? []} />
+        <BadgeBlok badges={v.badges ?? []} />
 
-      <DagzetBlok
-        userId={v.userId ?? ''}
-        localDate={v.vandaagLokaal}
-        zetten={v.dagzetten}
-        onKlaar={v.herlaad}
-      />
+        <DagzetBlok
+          userId={v.userId ?? ''}
+          localDate={v.vandaagLokaal}
+          zetten={v.dagzetten}
+          onKlaar={v.herlaad}
+        />
+      </MetProfiel>
     </Screen>
   );
 }

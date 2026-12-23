@@ -39,7 +39,7 @@ De naad met een echte browser staat in `tests/browser/offline.test.ts`. Die kijk
 ## 3. Versies: een nieuwe export vervangt de oude schil
 
 - **Het bouw-id volgt uit de inhoud.** `sw-lijst.mjs` neemt de SHA-256 van elk schilbestand en van het sjabloon `public/sw.js`. Een export zonder wijziging geeft dezelfde `sw.js` en dus geen nieuwe installatie. Een gewijzigd bestand geeft een andere `sw.js`, en dus een nieuwe worker met een eigen cache `gb-schil-<bouw>`.
-- **Een halve upload installeert niet.** De worker installeert alleen als `sw-lijst.json` zijn eigen bouw noemt en elk bestand op zijn som klopt. Mislukt dat, dan blijft de vorige worker met zijn cache, en de halve cache van de poging gaat weg. Een captive portal of de SPA-terugval van de `.htaccess` (HTML voor een bestand dat er niet is) komt er zo ook niet in.
+- **Een halve upload installeert niet.** De worker installeert alleen als `sw-lijst.json` zijn eigen bouw noemt en elk bestand op zijn som klopt (sinds QS8-1003 behalve een afbeelding, zie `docs/decisions/2026-12-23-een-afbeelding-in-de-schil-heeft-geen-som.md`). Mislukt dat, dan blijft de vorige worker met zijn cache, en de halve cache van de poging gaat weg. Een captive portal of de SPA-terugval van de `.htaccess` (HTML voor een bestand dat er niet is) komt er zo ook niet in.
 - **De deploy schrijft de lijst ná het strippen van de source maps**, want dat verandert de bundel. `npm run build` schrijft hem ook; de stap is idempotent.
 
 ## 4. De update-strategie: geen oude JS na een deploy

@@ -7,7 +7,7 @@
  *    laat een puntentotaal of een percentage "dat deze week zakte" er zo in
  *    glijden, en dan toont de streep een gemiste week. Het merk hieronder is
  *    uitsluitend te krijgen via `alsVoortgang()`, en die weigert alles buiten
- *    0..1. `milestoneProgress()` (metrics.ts) is de bron waar het in de praktijk
+ *    0..1. `mijlpaalProcent()` (metrics.ts) is de bron waar het in de praktijk
  *    vandaan komt: aantal behaalde mijlpalen gedeeld door het aantal mijlpalen.
  *
  * ⚠️ Er is nergens een prop voor punten, en dat is met opzet geen omissie.

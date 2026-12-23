@@ -2,7 +2,7 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { BIJLAGE_BEWAARDAGEN } from '../bewaartermijn';
 import { t } from '../i18n';
-import { radius, space, useTheme } from '../theme';
+import { space, useTheme, vorm } from '../theme';
 
 import { Body, Caption } from './Text';
 
@@ -104,7 +104,7 @@ export function Document({
 const styles = StyleSheet.create({
   blok: {
     borderWidth: 1,
-    borderRadius: radius.md,
+    borderRadius: vorm.hoek,
     paddingVertical: 8,
     paddingHorizontal: 10,
     gap: 4,
