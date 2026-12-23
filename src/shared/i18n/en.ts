@@ -1435,6 +1435,7 @@ export const en: Record<Sleutel, string> = {
 
   'lijst.taak_leeg': 'Write down what you want to do.',
   'lijst.taak_lang': 'Keep it short: at most 500 characters.',
+  'lijst.omschrijving_lang': 'Keep the description to at most 2000 characters.',
   'lijst.patch_leeg': 'Nothing was changed.',
   'lijst.titel': 'The List',
   'lijst.veld_label': 'New task',
@@ -1469,6 +1470,7 @@ export const en: Record<Sleutel, string> = {
     'These two tasks share the same spot in the list. Move another one out from ' +
     'between them first.',
   'lijst.delen_mislukt': 'Sharing failed.',
+  'lijst.omschrijving_delen_mislukt': 'Sharing the description failed. Reload your list and try again.',
   'lijst.geen_groepsgenoot': 'You are no longer a member of that group.',
   'lijst.deel_aan': 'Shared with {groep}',
   'lijst.deel_aan_onbekend': 'Shared with a group that is no longer in your list',

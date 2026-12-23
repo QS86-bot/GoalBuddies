@@ -186,6 +186,13 @@ const REGISTER: Readonly<Record<string, string>> = {
     'Hij groeit wél, maar alleen onder `service_role`. Komt er ooit een ' +
     'clientroute bij, dan meldt de test hierboven hem vanzelf als bevinding — ' +
     'en dan is een dagplafond het antwoord, niet een regel hier.',
+  todo_details:
+    'PRIMARY KEY (todo_id, user_id), en de insert-policy zoekt de taak op eigen naam: hoogstens één rij per eigen ' +
+    'taak, en taken hebben een dagplafond. 📏 Gemeten 23-12-2026 (QS8-906, 0367): een verzonnen taak-id geeft 42501, ' +
+    'een tweede rij bij dezelfde taak 23505.',
+  todo_omschrijvingen:
+    'Dezelfde sleutel en policy als `todo_details`, plus een rem van twintig rijen per verzoek (`omschrijvingen_rem`). ' +
+    '📏 Gemeten 23-12-2026 (QS8-906, 0367), zie `tests/rls/taakdetails.test.ts`.',
   groep_demping:
     'PRIMARY KEY (user_id, group_id) en een composite FK naar `group_members` — ' +
     'hoogstens één rij per lidmaatschap, en een niet-lid krijgt 42501 van de policy (de FK is de tweede grendel). 📏 Gemeten op ' +
@@ -374,7 +381,9 @@ describe.skipIf(!beschikbaar)('elke groeibare tabel heeft een plafond of een red
     //    (QS8-654, 0319), om dezelfde reden.
     // ⚠️ En eenenveertig werd tweeënveertig met `week_pass_events` (QS8-861, 0353), die via
     //    `plan_adempauze()` een `returned`-rij krijgt. De grens is de data, zie REGISTER.
-    expect(gevonden.length, 'het aantal groeibare tabellen is veranderd').toBe(42);
+    // ⚠️ En tweeënveertig werd vierenveertig met `todo_details` en `todo_omschrijvingen` (QS8-906, 0367): hoogstens
+    //    één rij per eigen taak.
+    expect(gevonden.length, 'het aantal groeibare tabellen is veranderd').toBe(44);
     // ⚠️ En zeventien werd achttien met `user_blocks` (QS8-496, 0276). Die tabel
     //    stond hierboven in REGISTER met de reden *"begrensd door het aantal
     //    mensen dat je kunt noemen"* — en die reden verviel toen `zoek_mensen()`

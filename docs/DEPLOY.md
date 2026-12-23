@@ -1186,6 +1186,8 @@ dán `npm run deploy`.
 - **Bewust tóch uitrollen** (de bundel raakt geen van de ontbrekende migraties):
   `npm run deploy -- --migraties-lopen-achter`. De deploy noemt dan de migraties
   en gaat door.
+- ⚠️ **Niet voor 0367 (QS8-906).** `fetchTaken()` vraagt `todo_details` en `todo_omschrijvingen` mee op; zonder die
+  tabellen laadt De Lijst niet. Bij een rollback van 0367 gaat de webversie eerst terug.
 - ⚠️ **De workflow (`deploy-web.yml`) geeft die vlag niet door.** Vanuit GitHub
   rol je pas uit als de bijgewerkte `supabase/uitgerold.json` op `main` staat.
   Dat is met opzet: wie vanaf een telefoon uitrolt, kan de bundel niet naast
