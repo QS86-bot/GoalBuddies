@@ -1,4 +1,4 @@
--- 0384_een_gevoelig_doel_deel_je_pas_na_bevestiging_per_groep.sql — QS8-977: een gezondheids- of verslavingsdoel komt pas bij een groep na een uitdrukkelijke bevestiging voor díe groep, en nooit bij een teamgroep
+-- 0368_een_gevoelig_doel_deel_je_pas_na_bevestiging_per_groep.sql — QS8-977: een gezondheids- of verslavingsdoel komt pas bij een groep na een uitdrukkelijke bevestiging voor díe groep, en nooit bij een teamgroep
 --
 -- ⚠️ **Draait na 0367 en direct ná de webclient die de vraag stelt** (besluit Quinten 22-12-2026). Zie `docs/DEPLOY.md`
 --    §2.5f voor wat er in het venster ertussen niet werkt.
@@ -641,7 +641,7 @@ begin
     return jsonb_build_object('ok', false, 'reason', 'ongeldige_tekst');
   end if;
 
-  -- ⚠️ QS8-977 (0384): een aandeel hangt meteen aan een teamgroep, dus de vraag komt vóór het doel bestaat. Bij "ja"
+  -- ⚠️ QS8-977 (0368): een aandeel hangt meteen aan een teamgroep, dus de vraag komt vóór het doel bestaat. Bij "ja"
   --    komt er niets: geen doel, geen aandeel en ook geen opgeslagen antwoord (besluit Quinten 22-12, V2).
   if p_antwoord is null or p_antwoord not in ('ja', 'nee', 'liever_niet') then
     return jsonb_build_object('ok', false, 'reason', 'niet_beantwoord');
