@@ -15,7 +15,7 @@ import { opmaaktaal, t } from '@/shared/i18n';
 import { useVolgTaal } from '@/shared/i18n/react';
 import { kapAf } from '@/shared/tekst';
 import { addDays, localDateIn, now, toonDatum, type IsoDate } from '@/shared/time';
-import { Body, Button, Caption, EmptyState, Field, Pictogramknop, Regel, Regellijst, Screen } from '@/shared/ui';
+import { Body, Button, Caption, EmptyState, Field, Pictogramknop, Regel, Regellijst, Screen, Knoppenrij } from '@/shared/ui';
 
 /**
  * Kant-en-klare doelen in een lijst met zoekbalk — QS8-934.
@@ -130,12 +130,14 @@ function GeenResultaat({ term }: { readonly term: string }) {
         title={t('sjablonen.geen_resultaat_titel')}
         body={t('sjablonen.geen_resultaat_tekst', { term: kapAf(term.trim(), 40) })}
       />
-      <Button variant="secundair" block onPress={() => router.push('/doel/plan')}>
-        {t('sjablonen.naar_coach')}
-      </Button>
-      <Button variant="stil" block onPress={() => router.push('/doel/nieuw')}>
-        {t('sjablonen.zelf')}
-      </Button>
+      <Knoppenrij>
+        <Button variant="secundair" onPress={() => router.push('/doel/plan')}>
+          {t('sjablonen.naar_coach')}
+        </Button>
+        <Button variant="stil" onPress={() => router.push('/doel/nieuw')}>
+          {t('sjablonen.zelf')}
+        </Button>
+      </Knoppenrij>
     </>
   );
 }

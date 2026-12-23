@@ -32,6 +32,7 @@ import {
   Subheading,
   useAsync,
   Kopregel,
+  Knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -287,19 +288,19 @@ function LidKaart({
           onAnnuleer={() => onOpen(null)}
         />
       ) : (
-        <>
-          <Button variant="stil" block onPress={() => onOpen('melden')}>
+        <Knoppenrij>
+          <Button variant="stil" onPress={() => onOpen('melden')}>
             {t('melden.persoon_knop')}
           </Button>
-          <Button variant="stil" block onPress={() => onOpen('blokkeren')}>
+          <Button variant="stil" onPress={() => onOpen('blokkeren')}>
             {t('melden.blokkeer_knop')}
           </Button>
           {beheerder ? (
-            <Button variant="stil" block onPress={() => onOpen('weg')}>
+            <Button variant="stil" onPress={() => onOpen('weg')}>
               {t('melden.verwijder_knop')}
             </Button>
           ) : null}
-        </>
+        </Knoppenrij>
       )}
 
       {open === null && fout !== null ? <Caption danger>{fout}</Caption> : null}

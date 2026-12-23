@@ -3,7 +3,7 @@ import { useCallback } from 'react';
 
 import { fetchBelofteBegunstigden } from '@/modules/commitments';
 import { t } from '@/shared/i18n';
-import { Body, Button, Card, useAsync } from '@/shared/ui';
+import { Body, Button, Card, useAsync, Knoppenrij } from '@/shared/ui';
 
 import { toonBelofteverwijzing } from './verwijzing';
 import { VERWIJZING_PARAM, verwijzingAangevraagd } from './verwijzingsparameter';
@@ -52,12 +52,14 @@ export function Belofteverwijzing({ doelId }: { readonly doelId: string | null }
   return (
     <Card flat>
       <Body>{t('belofte.verwijzing.tekst')}</Body>
-      <Button variant="primair" onPress={() => router.push(`/doel/belofte/${doelId}`)}>
-        {t('belofte.verwijzing.link')}
-      </Button>
-      <Button variant="stil" onPress={sluit}>
-        {t('belofte.verwijzing.sluit')}
-      </Button>
+      <Knoppenrij>
+        <Button variant="primair" onPress={() => router.push(`/doel/belofte/${doelId}`)}>
+          {t('belofte.verwijzing.link')}
+        </Button>
+        <Button variant="stil" onPress={sluit}>
+          {t('belofte.verwijzing.sluit')}
+        </Button>
+      </Knoppenrij>
     </Card>
   );
 }

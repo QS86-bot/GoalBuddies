@@ -70,7 +70,7 @@ export function Ketting({ stand, toonSchakels = true }: Props) {
   return (
     <View style={styles.blok}>
       {/* De kop staat buiten de progressbar: een kop in een progressbar is voor een schermlezer presentatief. */}
-      <Sectie symbool="ketting" kop={t('ketting.kop')} hulp={kettingLabel(stand)} />
+      <Sectie symbool="ketting" kop={t('ketting.kop')} toelichting={kettingLabel(stand)} />
     <View
       style={styles.blok}
       accessibilityRole="progressbar"

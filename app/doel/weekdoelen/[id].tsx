@@ -30,6 +30,8 @@ import {
   useAsync,
   Wachtbalk,
   Knoppenrij,
+  Toelichting,
+  knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 import { MetProfiel } from '@/schermen/profiel';
@@ -104,8 +106,8 @@ export default function Weekdoelcoach() {
             <View style={styles.blokken}>
               <Card nested>
                 <Subheading>{s.mijlpaal.title}</Subheading>
-                <Body muted>{t('weekcoach.uitleg', { doel: s.doel.title })}</Body>
-                <Caption>{t('weekcoach.zelfde_tien')}</Caption>
+                <Toelichting onderwerp={t('weekcoach.genereer')} tekst={t('weekcoach.uitleg', { doel: s.doel.title })} />
+                <Toelichting onderwerp={t('weekcoach.genereer')} tekst={t('weekcoach.zelfde_tien')} />
               </Card>
 
               <GenererenMetProfiel doel={s.doel} mijlpaal={s.mijlpaal} antwoorden={s.antwoorden} />
@@ -364,7 +366,7 @@ function Genereren({
               <Button variant="stil" block onPress={() => router.replace(`/doel/${doel.id}`)}>
                 {t('wachten.liever_zelf')}
               </Button>
-              <Caption>{t('wachten.liever_zelf_uitleg')}</Caption>
+              <Toelichting onderwerp={t('wachten.liever_zelf')} tekst={t('wachten.liever_zelf_uitleg')} />
             </>
           }
         />
@@ -408,7 +410,7 @@ function Genereren({
         <Card nested>
           <Sectie
             kop={tAantal('weekcoach.voorstellen', stand.voorstellen.length)}
-            hulp={t('weekcoach.een_per_week')}
+            toelichting={t('weekcoach.een_per_week')}
           >
           {/*
             ⚠️ Deze zin legde tot QS8-203 uit waarom er géén verzamelknop stond.
@@ -438,7 +440,7 @@ function Genereren({
               >
                 {t('weekplan.neem_over')}
               </Button>
-              <Caption>{t('weekplan.neem_over_uitleg')}</Caption>
+              <Toelichting onderwerp={t('weekplan.neem_over')} tekst={t('weekplan.neem_over_uitleg')} />
             </>
           )}
           </Sectie>
@@ -488,7 +490,7 @@ function Genereren({
 
   return (
     <Card nested>
-      <Body muted>{t('weekcoach.wat_gebeurt_er')}</Body>
+      <Toelichting onderwerp={t('weekcoach.genereer')} tekst={t('weekcoach.wat_gebeurt_er')} />
       <Button variant="primair" block onPress={() => void start()}>
         {t('weekcoach.genereer')}
       </Button>
@@ -578,5 +580,6 @@ async function laad(goalId: string, mijlpaalId: string | null): Promise<Geladen>
 
 const styles = StyleSheet.create({
   blokken: { gap: space.blokGap },
-  knoppen: { flexDirection: 'row', flexWrap: 'wrap', gap: space.blokGap - 3, alignItems: 'center' },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  knoppen: knoppenrij,
 });
