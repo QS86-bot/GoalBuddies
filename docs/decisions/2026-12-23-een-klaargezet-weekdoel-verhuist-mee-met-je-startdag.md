@@ -42,3 +42,18 @@ een mutatie tegelijk, samen met `tests/rls/weekstart-adempauze.test.ts` (98 toet
 | statusfilter weg | 7 |
 | eigenaarsfilter weg | 2 |
 | ook de vorige week | 4 |
+
+## Security-review
+
+Akkoord, geen nieuwe route om een misser te ontlopen: 7000 willekeurige wissels gaven geen foute datum en geen verloren
+pauze, en met de functie van 0367 zag dezelfde proef de fout wel. Twee dingen bestonden al. Een weekplanstap schuift na
+een wissel een tweede keer in dezelfde week (`activated_cycle` verhuist niet mee); dat krijgt een eigen issue. En vaak
+wisselen spreidt weekdoelen over meer weken; dat staat in `docs/ENGINEER-REVIEW.md`.
+
+## "Loopt nu" tot en met de laatste dag
+
+De lijst met adempauzes vergeleek `ends_cycle` met vandaag. Dat is de eerste dag van de laatste week, dus een pauze van
+een week heette al op haar tweede dag "Voorbij". Besluit Quinten, 23-12-2026: "Loopt nu" tot en met de laatste dag, pas
+daarna "Voorbij". `pauzeVoorbij()` staat naast `achterafIngesteld()` in `src/schermen/doel/adempauze-uitkomst.ts` en
+deelt daarmee de laatste dag. De toets loopt het echte doelscherm na met twee week-starts; met de oude vergelijking
+terug worden er vier rood.

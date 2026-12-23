@@ -23,6 +23,20 @@ export function bevestigingNaInplannen(uitkomst: { readonly hersteld: number; re
  *    correctheidsregel 7). De laatste dag van de pauze is de zesde dag na de start van zijn laatste cyclus.
  */
 export function achterafIngesteld(pauze: { readonly ends_cycle: string; readonly announced_at: string }, tz: string): boolean {
-  const laatsteDag = addDays(pauze.ends_cycle as IsoDate, 6);
-  return localDateOf(pauze.announced_at, tz) > laatsteDag;
+  return localDateOf(pauze.announced_at, tz) > laatsteDagVan(pauze);
+}
+
+/** ⚠️ `ends_cycle` is de éérste dag van de laatste week, niet het einde van de pauze. */
+function laatsteDagVan(pauze: { readonly ends_cycle: string }): IsoDate {
+  return addDays(pauze.ends_cycle as IsoDate, 6);
+}
+
+/**
+ * Is deze pauze voorbij? Pas ná haar laatste dag — QS8-1009, besluit Quinten 23-12-2026.
+ *
+ * ⚠️ De lijst vergeleek `ends_cycle` met vandaag, en noemde een pauze van een week dus al op haar tweede dag "Voorbij"
+ *    terwijl ze nog liep.
+ */
+export function pauzeVoorbij(pauze: { readonly ends_cycle: string }, vandaag: string): boolean {
+  return laatsteDagVan(pauze) < vandaag;
 }

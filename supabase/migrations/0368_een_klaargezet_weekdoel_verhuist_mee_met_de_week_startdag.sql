@@ -12,6 +12,16 @@
 -- Alleen `zet_week_startdag()` verandert, op twee plekken (`v_blijft` en de `update` van `weekly_goals`); de rest van
 -- het lichaam is woordelijk dat van 0367. Uitleg en grenzen in
 -- `docs/decisions/2026-12-23-een-klaargezet-weekdoel-verhuist-mee-met-je-startdag.md`.
+--
+-- Deze regels uit 0367 gaan bewust weg; ze kenden alleen de lopende week:
+-- laat bewust vallen: -- elk open weekdoel dat hieronder niet meeverhuist (`pending`, `cancelled`,
+-- laat bewust vallen: -- of al klaargezet voor volgende week). ⚠️ Ook een van vóór de lopende week:
+-- laat bewust vallen: -- na een eerdere wissel staat die naast het raster, en `p_oude_start - 7` dekt
+-- laat bewust vallen: -- hem dan niet.
+-- laat bewust vallen: and not (w.status = 'todo' and w.cycle_start_date = p_oude_start)
+-- laat bewust vallen: set cycle_start_date = p_nieuwe_start
+-- laat bewust vallen: and w.cycle_start_date = p_oude_start
+-- laat bewust vallen: -- Alleen `todo`. Zie de kop voor de reden per status.
 
 CREATE OR REPLACE FUNCTION public.zet_week_startdag(p_dag smallint, p_oude_start date, p_nieuwe_start date)
  RETURNS jsonb
@@ -247,3 +257,8 @@ $function$;
 revoke all on function public.zet_week_startdag(smallint, date, date) from public, anon, authenticated;
 grant execute on function public.zet_week_startdag(smallint, date, date) to authenticated;
 
+
+comment on function public.zet_week_startdag(smallint, date, date) is
+  'Verzet je week-startdag en verhuist de todo-weekdoelen van de lopende en de volgende cyclus mee (QS8-138, QS8-1009), '
+  'net als een lopende of geplande adempauze (QS8-978). Weigert als de cycli vandaag niet bevatten, als een datum niet '
+  'op zijn startdag valt, of zolang een weekbelofte loopt.';
