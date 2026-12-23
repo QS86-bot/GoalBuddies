@@ -112,3 +112,4 @@ jobs:
           OFFLINE_EXPORT: dist
           STARTMELDING_EXPORT: dist
           TABBLADEN_EXPORT: dist
+          INSTELLINGEN_EXPORT: dist
