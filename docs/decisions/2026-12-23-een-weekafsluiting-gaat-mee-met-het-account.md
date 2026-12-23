@@ -70,5 +70,5 @@ de uitrol al naamloos zijn, blijven staan; `docs/DEPLOY.md` §2.5e zegt hoe je z
 ## Aannames, niet gemeten
 
 - Een back-up bevat gewiste weekafsluitingen nog tot 30 dagen. Dat staat al op het verwijderscherm.
-- De Engelse zin zegt "weekly reviews", zoals goedgekeurd. Het scherm zelf heet in het Engels "The weekly wrap-up", en
-  op enkele plekken staat "week review". Die afwijking ligt als vraag bij Quinten.
+- De Engelse teksten zeggen "weekly wrap-ups", naar de naam van het scherm ("The weekly wrap-up"). Besluit van Quinten
+  van 23-12-2026. Op enkele andere plekken in de Engelse app staat nog "week review"; die vallen buiten dit issue.

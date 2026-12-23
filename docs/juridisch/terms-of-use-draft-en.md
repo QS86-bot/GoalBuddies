@@ -119,8 +119,8 @@ other members, you must first make someone else an admin.
 * A copy in our backup is deleted after 30 days.
 
 [NOT YET BUILT, QS8-987]
-* **Also removed:** your weekly reviews with all replies to them, and the replies you wrote on other people's weekly
-  reviews.
+* **Also removed:** your weekly wrap-ups with all replies to them, and the replies you wrote on other people's weekly
+  wrap-ups.
 [/NOT YET BUILT, QS8-987]
 
 [NOT YET BUILT]

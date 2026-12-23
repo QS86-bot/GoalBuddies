@@ -31,8 +31,8 @@ organisation, or both. [TO BE DETERMINED BY THE LAWYER]
 * **What you do:** completed and missed weeks, daily check-offs, notes, proof photos, Daily Moves, tasks, points, XP,
   achievements, week passes and breathers.
 * **Agreements with yourself:** penalties, weekly promises and rewards, with what you write in them.
-* **Your groups:** membership, approvals, chat messages, photos and documents in the chat, your weekly review (what you
-  did, what got in the way and what you will do next) and your replies to reviews.
+* **Your groups:** membership, approvals, chat messages, photos and documents in the chat, your weekly wrap-up (what you
+  did, what got in the way and what you will do next) and your replies to wrap-ups.
 * **Reports and blocks:** who you report or block, your explanation and a copy of the reported message.
 * **Push notifications**, if you turn them on: the address and keys your browser or device provides for them.
 * **Technical data:** error reports, counters that limit abuse and which notifications you received. On every visit our
@@ -47,7 +47,7 @@ The app currently contains no advertising and no service that measures your clic
 ## 3. Health, addiction and other sensitive data
 
 Data about your health or an addiction is a **special category of personal data**. It can end up in any free text field: a
-goal title, an answer to the Goal Coach, a note, a photo, a weekly review or a chat message. You decide what you enter. We
+goal title, an answer to the Goal Coach, a note, a photo, a weekly wrap-up or a chat message. You decide what you enter. We
 do not detect such data automatically.
 
 The app does not currently store per goal whether it is about your health, and does not shield such a goal separately. If
@@ -173,8 +173,8 @@ someone else admin.
 * **Stays, without your name:** approvals you gave with your explanation, your chat messages, other system messages, your
   share in The Chain and the group's log. What you wrote in a text yourself stays, even if it contains a name or something
   about your health.
-* **Stays, without your name:** your weekly reviews (what you did, what got in the way, what you were going to do) and your
-  replies to reviews.
+* **Stays, without your name:** your weekly wrap-ups (what you did, what got in the way, what you were going to do) and your
+  replies to wrap-ups.
 * **Stays, with a number:** counters that limit abuse. They contain the number of your old account, a type and a count. No
   name and no text.
 * **Stays, without you, your goal or your text:** what the Goal Coach cost.
@@ -182,8 +182,8 @@ someone else admin.
 * A copy in our backup is erased after 30 days.
 
 [NOT YET BUILT, QS8-987]
-* **Also removed:** your weekly reviews with all replies to them, and the replies you wrote on other people's weekly
-  reviews.
+* **Also removed:** your weekly wrap-ups with all replies to them, and the replies you wrote on other people's weekly
+  wrap-ups.
 [/NOT YET BUILT, QS8-987]
 
 [NOT YET BUILT, QS8-988]

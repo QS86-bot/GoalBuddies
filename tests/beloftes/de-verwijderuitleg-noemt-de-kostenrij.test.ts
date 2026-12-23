@@ -54,8 +54,8 @@ describe('profiel.verwijder_uitleg noemt de kostenrij die na verwijderen blijft'
     expect(nl[sleutel]).toMatch(/weekafsluitingen[^.]*verdwijnen/);
     expect(nl[sleutel]).toMatch(/reacties onder jouw weekafsluitingen gaan weg/);
     expect(nl[sleutel]).toMatch(/reacties die jij onder die van anderen schreef/);
-    expect(en[sleutel]).toMatch(/weekly reviews[^.]*disappear/);
-    expect(en[sleutel]).toMatch(/replies to your weekly reviews go too/);
+    expect(en[sleutel]).toMatch(/weekly wrap-ups[^.]*disappear/);
+    expect(en[sleutel]).toMatch(/replies to your weekly wrap-ups go too/);
     expect(en[sleutel]).toMatch(/replies you wrote on other people/);
   });
 
