@@ -75,7 +75,13 @@ function openingstag(bron: string, vanaf: number): string {
   return bron.slice(vanaf);
 }
 
-const sleutelsIn = (s: string): string[] => [...s.matchAll(/\bt\('([\w.]+)'/g)].map((m) => m[1]!);
+const sleutelsIn = (s: string): string[] => [...s.matchAll(/\bt(?:Aantal)?\('([\w.]+)'/g)].map((m) => m[1]!);
+
+/** De teksten achter een sleutel. `tAantal` noemt de stam, de catalogus draagt `_een` en `_meer` (QS8-985). */
+const tekstenVan = (s: string): string[] => {
+  const teksten = nl as Record<string, string>;
+  return [s, `${s}_een`, `${s}_meer`].flatMap((k) => (teksten[k] === undefined ? [] : [teksten[k]]));
+};
 
 /** Elke knop die alleen een symbool toont, met de sleutels die zijn naam vormen. */
 export function kaleSymboolknoppen(bron: string): Knop[] {
@@ -95,9 +101,8 @@ export function kaleSymboolknoppen(bron: string): Knop[] {
 }
 
 export function fouteKnoppen(bron: string): string[] {
-  const teksten = nl as Record<string, string>;
   return kaleSymboolknoppen(bron).flatMap((k) =>
-    k.sleutels.filter((s) => HOUDT_TEKST.has(s) || (WOORDEN.test(teksten[s] ?? '') && MAG[s] === undefined)),
+    k.sleutels.filter((s) => HOUDT_TEKST.has(s) || (tekstenVan(s).some((t) => WOORDEN.test(t)) && MAG[s] === undefined)),
   );
 }
 
@@ -118,7 +123,7 @@ describe('welke knoppen hun woorden houden (QS8-1000)', () => {
 
   it('leest de schermen echt: er zijn veel symboolknoppen en elke sleutel op de lijst bestaat', () => {
     expect(BRONNEN.flatMap(({ bron }) => kaleSymboolknoppen(bron)).length).toBeGreaterThan(120);
-    for (const s of [...HOUDT_TEKST, ...Object.keys(MAG)]) expect(nl as Record<string, string>, s).toHaveProperty([s]);
+    for (const s of [...HOUDT_TEKST, ...Object.keys(MAG)]) expect(tekstenVan(s), s).not.toEqual([]);
   });
 
   it('rond een straf of belofte staat geen enkele knop met alleen een symbool', () => {
@@ -159,6 +164,7 @@ describe('de zoeker zelf (ijking)', () => {
     ['achter een vergelijking', `<Button symbool="check" disabled={n > 0} onPress={() => y()}>{t('beoordeling.goedkeuren')}</Button>`],
     ['in één tak van een keuze', `<Button symbool={a ? 'send' : undefined} onPress={x}>{a ? t('lijst.toevoegen') : t('beoordeling.goedkeuren')}</Button>`],
     ['via het label', `<Pictogramknop glyph="check" accessibilityLabel={t('beoordeling.goedkeuren')} onPress={x} />`],
+    ['met een telzin', `<Button symbool="check" onPress={x}>{tAantal('coach.alle_overnemen', n)}</Button>`],
     ['alleen op zijn woord', `<Button symbool="close" onPress={x}>{t('bevestiging.weekdoel_verwijderen.knop')}</Button>`],
   ])('vindt %s', (_, bron) => {
     expect(fouteKnoppen(bron)).toHaveLength(1);
