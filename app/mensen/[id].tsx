@@ -29,6 +29,8 @@ import {
   Regellijst,
   Subheading,
   useAsync,
+  Kopregel,
+  Toelichting,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -70,7 +72,7 @@ export default function LidProfielScherm() {
         isEmpty={() => kop.data === null}
         onRetry={kop.herlaad}
         empty={{
-          title: t('profiel_ander.niet_beschikbaar_titel'),
+          symbool: 'onbekend', title: t('profiel_ander.niet_beschikbaar_titel'),
           body: t('profiel_ander.niet_beschikbaar_tekst'),
         }}
       >
@@ -83,6 +85,7 @@ export default function LidProfielScherm() {
               waarde={actief}
               onKies={setTab}
               subtiel
+              altijdKnoppen
             />
             {id === undefined ? null : <TabInhoud tab={actief} id={id} />}
           </View>
@@ -99,7 +102,10 @@ function Kop({ profiel, ikZelf }: { readonly profiel: LidProfiel; readonly ikZel
         <Avatar name={profiel.naam} url={profiel.avatarUrl} size={48} />
         <Subheading>{profiel.naam}</Subheading>
       </View>
-      <Caption>{ikZelf ? t('profiel_ander.uitleg_zelf') : t('profiel_ander.uitleg_ander')}</Caption>
+      <Toelichting
+        onderwerp={profiel.naam}
+        tekst={ikZelf ? t('profiel_ander.uitleg_zelf') : t('profiel_ander.uitleg_ander')}
+      />
     </Card>
   );
 }
@@ -113,14 +119,9 @@ function EigenTab({ tab }: { readonly tab: ProfielTab }) {
   const router = useRouter();
   return (
     <Card>
-      <Caption>{t('profiel_ander.eigen_tab_uitleg')}</Caption>
-      <Button
-        variant="stil"
-        block
-        onPress={() => router.push(tab === 'statistieken' ? '/statistiek' : '/prestaties')}
-      >
-        {t('profiel_ander.eigen_tab_open')}
-      </Button>
+      <Kopregel acties={<Button symbool="arrow-right" onPress={() => router.push(tab === 'statistieken' ? '/statistiek' : '/prestaties')}>{t('profiel_ander.eigen_tab_open')}</Button>}>
+        <Caption>{t('profiel_ander.eigen_tab_uitleg')}</Caption>
+      </Kopregel>
     </Card>
   );
 }
@@ -135,7 +136,7 @@ function VoltooiingenTab({ id }: { readonly id: string }) {
       isEmpty={(rijen) => rijen.length === 0}
       onRetry={herlaad}
       empty={{
-        title: t('profiel_ander.leeg_doelen_titel'),
+        symbool: 'doelen', title: t('profiel_ander.leeg_doelen_titel'),
         body: t('profiel_ander.leeg_doelen_tekst'),
       }}
     >
@@ -179,7 +180,7 @@ function GroepenTab({ id }: { readonly id: string }) {
       isEmpty={(rijen: readonly GedeeldeGroep[]) => rijen.length === 0}
       onRetry={herlaad}
       empty={{
-        title: t('profiel_ander.leeg_groepen_titel'),
+        symbool: 'mensen', title: t('profiel_ander.leeg_groepen_titel'),
         body: t('profiel_ander.leeg_groepen_tekst'),
       }}
     >

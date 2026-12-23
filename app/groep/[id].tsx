@@ -63,6 +63,8 @@ import {
   Screen,
   Sectie,
   Regel,
+  knoppenrij,
+  Knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -132,7 +134,7 @@ export default function GroepDetail() {
 
   return (
     <Screen
-      terug={{ naar: '/groep' }}
+      terug={{ naar: '/groep' }} acties={stand?.beheerder ? <Pictogramknop glyph="cog-outline" accessibilityLabel={t('groepdetail.beheren')} onPress={() => router.push(`/groep/beheer/${id}`)} /> : undefined}
       title={kopVan(stand)}
       eyebrow={
         stand?.groep
@@ -161,7 +163,7 @@ export default function GroepDetail() {
         isEmpty={(s) => s.overzicht.rijen.length === 0}
         onRetry={herlaad}
         empty={{
-          title: t('groepdetail.geen_lid_titel'),
+          symbool: 'onbekend', title: t('groepdetail.geen_lid_titel'),
           body: t('groepdetail.geen_lid_tekst'),
         }}
       >
@@ -262,7 +264,7 @@ export default function GroepDetail() {
                    niet: MemberRow laat een leeg vak zien in plaats van een grijs
                    kruisje.
               */}
-              <Sectie kop={t('groepscherm.wie_meedoen')} hulp={t('groepdetail.bolletje_uitleg')} />
+              <Sectie symbool="leden" kop={t('groepscherm.wie_meedoen')} toelichting={t('groepdetail.bolletje_uitleg')} acties={<Pictogramknop glyph="account-multiple-outline" accessibilityLabel={t('groepdetail.naar_leden')} onPress={() => router.push(`/groep/leden/${id}`)} />} />
 
               {s.overzicht.rijen.map((lid) => (
                 <MemberRow
@@ -289,7 +291,6 @@ export default function GroepDetail() {
                    achter de beheerderinstellingen: die zijn onbereikbaar voor
                    precies de leden die dit nodig hebben.
               */}
-              <Pictogramknop glyph="account-multiple-outline" block tekst={t('groepdetail.naar_leden')} accessibilityLabel={t('groepdetail.naar_leden')} onPress={() => router.push(`/groep/leden/${id}`)} />
             </Card>
 
             {/*
@@ -339,15 +340,10 @@ export default function GroepDetail() {
                  van 7.5 uitsluit.
             */}
             <Card>
-              <Sectie kop={t('groepdetail.gesprek')} hulp={t('groepdetail.gesprek_uitleg')} />
-              <Button
-                variant="secundair"
-                block
-                onPress={() => router.push(`/groep/weekafsluiting/${id}`)}
-              >
-                {t('groepdetail.naar_weekafsluiting')}
-              </Button>
-              <Pictogramknop glyph="chat-outline" block tekst={t('groepdetail.naar_chat')} accessibilityLabel={t('groepdetail.naar_chat')} onPress={() => router.push(`/groep/chat/${id}`)} />
+              <Sectie symbool="gesprek" kop={t('groepdetail.gesprek')} toelichting={t('groepdetail.gesprek_uitleg')} acties={<>
+                <Button symbool="calendar-check" onPress={() => router.push(`/groep/weekafsluiting/${id}`)}>{t('groepdetail.naar_weekafsluiting')}</Button>
+                <Pictogramknop glyph="chat-outline" accessibilityLabel={t('groepdetail.naar_chat')} onPress={() => router.push(`/groep/chat/${id}`)} />
+              </>} />
             </Card>
 
             <TeamdoelenIngang groupId={id} />
@@ -374,10 +370,6 @@ export default function GroepDetail() {
               onGekoppeld={herlaad}
             />
 
-            {s.beheerder ? (
-              <Pictogramknop glyph="cog-outline" block tekst={t('groepdetail.beheren')} accessibilityLabel={t('groepdetail.beheren')} onPress={() => router.push(`/groep/beheer/${id}`)} />
-            ) : null}
-
             {/*
               ⚠️ **Hier en niet op het beheerscherm.** Dat scherm is alleen voor
                  beheerders, en juist een gewoon lid moet kunnen vertrekken.
@@ -392,7 +384,7 @@ export default function GroepDetail() {
         )}
       </AsyncView>
 
-      <Button variant="stil" block onPress={() => router.replace('/groep')}>
+      <Button symbool="arrow-left" variant="stil" block onPress={() => router.replace('/groep')}>
         {t('groepdetail.naar_groepen')}
       </Button>
     </Screen>
@@ -466,7 +458,7 @@ function VerlaatGroep({
 
   return (
     <Card>
-      <Sectie kop={t('verlaten.titel')} hulp={t('verlaten.uitleg')} />
+      <Sectie symbool="verlaten" kop={t('verlaten.titel')} hulp={t('verlaten.uitleg')} />
       <Caption>{t('verlaten.blijft')}</Caption>
 
       {laatsteLid ? <Caption>{t('verlaten.laatste_lid')}</Caption> : null}
@@ -621,7 +613,7 @@ function DeadlineVerzoeken({
 
   return (
     <Card>
-      <Sectie kop={t('groepscherm.meer_tijd')} />
+      <Sectie symbool="meerTijd" kop={t('groepscherm.meer_tijd')} />
 
       <AsyncView
         loading={loading}
@@ -689,26 +681,28 @@ function DeadlineVerzoeken({
                       multiline
                       maxLength={1000}
                       placeholder={t('deadlineverzoek.reden_voorbeeld')}
+                      knoppen={
+                        <>
+                          <Button symbool="send"
+                            variant="secundair"
+                            busy={bezig === verzoek.id}
+                            onPress={() => void beslis(verzoek.id, false)}
+                          >
+                            {t('deadlineverzoek.versturen')}
+                          </Button>
+                          <Button
+                            variant="stil"
+                            disabled={bezig !== null}
+                            onPress={() => {
+                              setAfwijzen(null);
+                              setReden('');
+                            }}
+                          >
+                            {t('deadlineverzoek.toch_niet')}
+                          </Button>
+                        </>
+                      }
                     />
-                    <View style={styles.knoppen}>
-                      <Button
-                        variant="secundair"
-                        busy={bezig === verzoek.id}
-                        onPress={() => void beslis(verzoek.id, false)}
-                      >
-                        {t('deadlineverzoek.versturen')}
-                      </Button>
-                      <Button
-                        variant="stil"
-                        disabled={bezig !== null}
-                        onPress={() => {
-                          setAfwijzen(null);
-                          setReden('');
-                        }}
-                      >
-                        {t('deadlineverzoek.toch_niet')}
-                      </Button>
-                    </View>
                   </>
                 ) : (
                   <View style={styles.knoppen}>
@@ -886,7 +880,7 @@ function KoppelDoel({
 
   return (
     <Card>
-      <Sectie kop={t('koppel.titel')} hulp={zichtbaarheid === 'open' ? t('koppel.uitleg_open') : t('koppel.uitleg_beschermd')} />
+      <Sectie symbool="doelDelen" kop={t('koppel.titel')} hulp={zichtbaarheid === 'open' ? t('koppel.uitleg_open') : t('koppel.uitleg_beschermd')} />
 
       <AsyncView
         loading={loading}
@@ -899,19 +893,18 @@ function KoppelDoel({
         }}
       >
         {(lijst) => (
-          <>
+          <Knoppenrij>
             {lijst.map((doel) => (
               <Button
                 key={doel.id}
                 variant="secundair"
-                block
                 busy={bezig === doel.id}
                 onPress={() => void koppel(doel.id)}
               >
                 {doel.title}
               </Button>
             ))}
-          </>
+          </Knoppenrij>
         )}
       </AsyncView>
 
@@ -921,7 +914,7 @@ function KoppelDoel({
            toevalligheid in plaats van de weg.
       */}
       {doelen !== undefined && doelen.length === 0 ? (
-        <Button variant="secundair" block onPress={() => router.push('/doel/plan')}>
+        <Button symbool="plus" variant="secundair" block onPress={() => router.push('/doel/plan')}>
           {t('koppel.nieuw_doel')}
         </Button>
       ) : null}
@@ -974,7 +967,7 @@ function GroepsklassementKaart({
 
   return (
     <Card>
-      <Sectie kop={t('klassement.kop')} hulp={t('klassement.uitleg')} />
+      <Sectie symbool="klassement" kop={t('klassement.kop')} hulp={t('klassement.uitleg')} acties={<AlleKlassementenKnop />} />
 
       {iedereenOpNul ? (
         <Body muted>{t('klassement.leeg')}</Body>
@@ -985,7 +978,6 @@ function GroepsklassementKaart({
       {meer ? (
         <Caption>{t('klassement.van_totaal', { getoond: rijen.length, totaal })}</Caption>
       ) : null}
-      <AlleKlassementenKnop />
     </Card>
   );
 }
@@ -1039,14 +1031,14 @@ function HeldenKaart({
 
     return (
       <Card>
-        <Sectie kop={t('groepshelden.kop')} hulp={t('groepshelden.leeg')} />
+        <Sectie symbool="helden" kop={t('groepshelden.kop')} hulp={t('groepshelden.leeg')} />
       </Card>
     );
   }
 
   return (
     <Card>
-      <Sectie kop={t('groepshelden.kop')} hulp={t('groepshelden.uitleg')} />
+      <Sectie symbool="helden" kop={t('groepshelden.kop')} toelichting={t('groepshelden.uitleg')} />
 
       {rijen.map((rij) => (
         <HeldenRij key={rij.userId} rij={rij} />
@@ -1234,14 +1226,7 @@ function TeamdoelenIngang({ groupId }: { readonly groupId: string }) {
 
   return (
     <Card>
-      <Sectie kop={t('teamdoel.ingang_kop')} hulp={t('teamdoel.ingang_uitleg')} />
-      <Button
-        variant="secundair"
-        block
-        onPress={() => router.push(`/groep/teamdoelen/${groupId}`)}
-      >
-        {t('teamdoel.ingang_knop')}
-      </Button>
+      <Sectie symbool="teamdoelen" kop={t('teamdoel.ingang_kop')} toelichting={t('teamdoel.ingang_uitleg')} acties={<Button symbool="bullseye-arrow" onPress={() => router.push(`/groep/teamdoelen/${groupId}`)}>{t('teamdoel.ingang_knop')}</Button>} />
     </Card>
   );
 }
@@ -1252,7 +1237,8 @@ const styles = StyleSheet.create({
   //    80 tekens zijn (`profiles.display_name`) en duwde de held anders van het
   //    scherm. Gevonden in de gebruikersreview.
   heldenRij: { flexDirection: 'row' },
-  knoppen: { flexDirection: 'row', gap: space.blokGap - 3, flexWrap: 'wrap' },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  knoppen: knoppenrij,
 });
 
 // ⚠️ QS8-705: "Naar mijn groepen" stond op dit scherm, en een renderfout hier gaf

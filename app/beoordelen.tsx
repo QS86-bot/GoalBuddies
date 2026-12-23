@@ -28,6 +28,7 @@ import {
   Screen,
   Subheading,
   useTerug,
+  knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -139,7 +140,7 @@ export default function Beoordelen() {
         isEmpty={(w) => w.rijen.length === 0}
         onRetry={herlaad}
         empty={{
-          title: t('beoordeling.leeg_titel'),
+          symbool: 'beoordelen', title: t('beoordeling.leeg_titel'),
           body: t('beoordeling.leeg_tekst'),
         }}
       >
@@ -188,7 +189,7 @@ export default function Beoordelen() {
             {w.meer || pagina > 0 ? (
               <View style={styles.acties}>
                 {pagina > 0 ? (
-                  <Button onPress={() => setCursors((c) => c.slice(0, -1))}>
+                  <Button symbool="arrow-left" onPress={() => setCursors((c) => c.slice(0, -1))}>
                     {t('beoordelen.vorige')}
                   </Button>
                 ) : null}
@@ -200,7 +201,7 @@ export default function Beoordelen() {
                      `null` als grens doorgeeft, laadt de eerste pagina opnieuw.
                 */}
                 {w.meer && w.cursor !== null ? (
-                  <Button onPress={() => setCursors((c) => [...c, w.cursor])}>
+                  <Button symbool="chevron-down" onPress={() => setCursors((c) => [...c, w.cursor])}>
                     {t('beoordelen.meer_laden')}
                   </Button>
                 ) : null}
@@ -210,7 +211,7 @@ export default function Beoordelen() {
         )}
       </AsyncView>
 
-      <Button variant="stil" block onPress={naarVandaag}>
+      <Button symbool="arrow-left" variant="stil" block onPress={naarVandaag}>
         {t('beoordeling.terug')}
       </Button>
     </Screen>
@@ -418,18 +419,21 @@ function BeoordeelKaart({
             multiline
             maxLength={1000}
             placeholder={t('beoordeling.vraag_hint')}
+            knoppen={
+              <>
+                <Button symbool="send"
+                  variant="primair"
+                  busy={bezig === 'meer'}
+                  onPress={() => void verstuur('more_info')}
+                >
+                  {t('beoordeling.vraag_versturen')}
+                </Button>
+                <Button variant="stil" onPress={() => zetVraagt(false)}>
+                  {t('beoordeling.toch_niet')}
+                </Button>
+              </>
+            }
           />
-          <Button
-            variant="primair"
-            block
-            busy={bezig === 'meer'}
-            onPress={() => void verstuur('more_info')}
-          >
-            {t('beoordeling.vraag_versturen')}
-          </Button>
-          <Button variant="stil" block onPress={() => zetVraagt(false)}>
-            {t('beoordeling.toch_niet')}
-          </Button>
         </>
       ) : (
         /*
@@ -458,5 +462,6 @@ const styles = StyleSheet.create({
   lijst: { gap: space.blokGap },
   kop: { flexDirection: 'row', alignItems: 'center', gap: 11 },
   kopTekst: { flex: 1, gap: 2 },
-  acties: { flexDirection: 'row', gap: space.blokGap - 3, flexWrap: 'wrap' },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  acties: knoppenrij,
 });

@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PROFIEL_RPC_KOLOMMEN } from '../../src/modules/buddies/profiel-kolommen';
 
 import {
+  koppelDoel,
   adminDb,
   anonDb,
   createTestUser,
@@ -71,7 +72,7 @@ async function maakDoel(titel: string, groepen: readonly Groep[], status = 'acti
     .single();
   if (doel.error || doel.data === null) throw new Error(`doel ${titel}: ${doel.error?.message}`);
   for (const g of groepen) {
-    const k = await anna.db.from('goal_group_links').insert({ goal_id: doel.data.id, group_id: g.id });
+    const k = await koppelDoel(anna.db, { goal_id: doel.data.id, group_id: g.id });
     if (k.error) throw new Error(`koppelen: ${k.error.message}`);
   }
   if (status !== 'active') {

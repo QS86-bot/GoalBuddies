@@ -7,6 +7,7 @@ import {
   fetchAfgevinktOp,
   fetchAfvinkingenPerWeekdoel,
   fetchBevestigingsstanden,
+  fetchIngediendeNiveaus,
   fetchDagzetten,
   type DagZet,
 } from '@/modules/completions';
@@ -296,6 +297,34 @@ function useLosseBlokken(userId: string | null, tijd: Tijd, ronde: number) {
 }
 
 /**
+ * Welke dagen al afgevinkt zijn, per ritme-weekdoel — QS8-253, en sinds QS8-301
+ * de dagen zelf in plaats van alleen hun aantal.
+ *
+ * ⚠️ **Twee weken, en ze zijn niet dezelfde in de coulance — QS8-942.** De
+ *    kaarten tonen de weekdoelen van `afTeSluiten`, dus hun dagen horen uit die
+ *    week te komen. De weekstrook toont de lopende week (`cyclus`). Lazen de
+ *    kaarten de lopende week, dan stond een kaart van vorige week op "0 van 5".
+ *
+ * ⚠️ Buiten de coulance is het één en dezelfde week, en dan is er ook maar één
+ *    verzoek.
+ */
+function useAfvinkingen(tijd: Tijd, ronde: number) {
+  const { cyclus, cyclusStart, afTeSluiten, afTeSluitenStart } = tijd;
+  const andereWeek = cyclusStart !== afTeSluitenStart;
+
+  const { data: afvinkingen } = useAsync(
+    afTeSluiten ? () => fetchAfvinkingenPerWeekdoel(afTeSluiten) : null,
+    [afTeSluitenStart, ronde],
+  );
+  const { data: lopendeWeek } = useAsync(
+    cyclus && andereWeek ? () => fetchAfvinkingenPerWeekdoel(cyclus) : null,
+    [cyclusStart, andereWeek, ronde],
+  );
+
+  return { afvinkingen, weekAfvinkingen: andereWeek ? lopendeWeek : afvinkingen };
+}
+
+/**
  * Wat de weekkaarten naast de weekdoelen zelf nodig hebben — QS8-203, QS8-253,
  * QS8-174.
  *
@@ -327,18 +356,17 @@ function useKaartdata(tijd: Tijd, weekdoelen: readonly Weekdoel[], ronde: number
     [cyclusStart, ronde],
   );
 
-  /**
-   * Welke dagen van deze cyclus al afgevinkt zijn, per weekdoel — QS8-253, en
-   * sinds QS8-301 de dagen zelf in plaats van alleen hun aantal.
-   */
-  const { data: afvinkingen } = useAsync(
-    cyclus ? () => fetchAfvinkingenPerWeekdoel(cyclus) : null,
-    [cyclusStart, ronde],
-  );
+  const { afvinkingen, weekAfvinkingen } = useAfvinkingen(tijd, ronde);
 
   /** Hoeveel bevestigingen elke week nog nodig heeft — QS8-174. */
   const { data: bevestigingsstanden } = useAsync(
     weekdoelen.length === 0 ? null : () => fetchBevestigingsstanden(weekdoelen.map((w) => w.id)),
+    [weekdoelen, ronde],
+  );
+
+  /** Wat er per week is ingediend, vloer of plafond — QS8-1016. */
+  const { data: ingediendeNiveaus } = useAsync(
+    weekdoelen.length === 0 ? null : () => fetchIngediendeNiveaus(weekdoelen.map((w) => w.id)),
     [weekdoelen, ronde],
   );
 
@@ -354,7 +382,7 @@ function useKaartdata(tijd: Tijd, weekdoelen: readonly Weekdoel[], ronde: number
     [vandaagLokaal, ronde],
   );
 
-  return { ingeschoven, afvinkingen, bevestigingsstanden, vandaagAf };
+  return { ingeschoven, afvinkingen, weekAfvinkingen, bevestigingsstanden, ingediendeNiveaus, vandaagAf };
 }
 
 /**

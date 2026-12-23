@@ -65,7 +65,10 @@ vi.mock('@/modules/auth', async (orig) => ({
 vi.mock('@/modules/goals', async (orig) => ({ ...(await orig<object>()), fetchMijlpalen: async () => rijen }));
 
 const knop = () =>
-  [...document.querySelectorAll<HTMLElement>('[role="button"]')].find((k) => k.textContent === nl['mijlpalenblok.toch_niet']);
+  // Sinds QS8-1000 is dit een symboolknop: de tekst is dan zijn naam (aria-label) en niet zijn inhoud.
+  [...document.querySelectorAll<HTMLElement>('[role="button"]')].find(
+    (k) => k.textContent === nl['mijlpalenblok.toch_niet'] || k.getAttribute('aria-label') === nl['mijlpalenblok.toch_niet'],
+  );
 const wacht = () => new Promise((r) => setTimeout(r, 0));
 const tekst = () => document.body.textContent ?? '';
 

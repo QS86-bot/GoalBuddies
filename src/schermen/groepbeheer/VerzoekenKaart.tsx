@@ -4,7 +4,7 @@ import { useProfiel } from '@/modules/auth';
 import { beslisVerzoek, fetchOpenstaandeVerzoeken, type Verleden } from '@/modules/buddies';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { toonKlokDatum, type TimeZone } from '@/shared/time';
-import { Body, Button, Caption, Card, Sectie, useAsync } from '@/shared/ui';
+import { Body, Button, Caption, Card, Sectie, useAsync, Knoppenrij } from '@/shared/ui';
 
 import type { BeheerContext } from './context';
 
@@ -66,7 +66,7 @@ function Fout({ onRetry }: { readonly onRetry: () => void }) {
   return (
     <>
       <Caption danger>{t('laden.kop_mislukt')}</Caption>
-      <Button variant="stil" onPress={onRetry}>
+      <Button symbool="refresh" variant="stil" onPress={onRetry}>
         {t('laden.opnieuw')}
       </Button>
     </>
@@ -77,11 +77,15 @@ function Fout({ onRetry }: { readonly onRetry: () => void }) {
  * ⚠️ **Deze kaart staat er ook als de groep niet meer vindbaar is.** Wie zich verbergt houdt de aanvragen die al binnen
  *    waren, en dat staat in de bevestigingstekst. Zou de kaart met de schakelaar meeverdwijnen, dan is die belofte niet
  *    waar te maken.
+ *
+ * ⚠️ **En ze staat er zolang het laden mislukt is (QS8-1023, besluit Quinten 23-12-2026).** Een mislukte lading is een
+ *    lege lijst, en bij een groep die niet vindbaar is verdween de kaart dan met fout en al: de beheerder zag niets en
+ *    wist niet dat er aanvragen konden zijn.
  */
 export function VerzoekenKaart({ ctx }: { readonly ctx: BeheerContext }) {
   const { profiel } = useProfiel();
   const { aanvragen, verzoeken, bezig, beslis } = useVerzoeken(ctx);
-  if (verzoeken.length === 0 && !ctx.groep.ontdekbaar) return null;
+  if (verzoeken.length === 0 && aanvragen.error === null && !ctx.groep.ontdekbaar) return null;
   return (
     <Card>
       <Sectie kop={t('ontdek.verzoeken_titel')} hulp={t('ontdek.verzoeken_uitleg')}>
@@ -95,12 +99,14 @@ export function VerzoekenKaart({ ctx }: { readonly ctx: BeheerContext }) {
             {/* ⚠️ Alleen voor de zone waarin een datum getoond wordt; zonder profiel de zin zónder datum (regel 7). */}
             <EerderLid eerder={verzoek.eerder} tz={profiel?.tz ?? null} />
             <Body muted>{verzoek.bericht ?? t('ontdek.zonder_bericht')}</Body>
-            <Button variant="primair" block busy={bezig} onPress={() => void beslis(verzoek.id, 'accepted')}>
-              {t('ontdek.aannemen')}
-            </Button>
-            <Button variant="stil" block busy={bezig} onPress={() => void beslis(verzoek.id, 'declined')}>
-              {t('ontdek.afwijzen')}
-            </Button>
+            <Knoppenrij>
+              <Button variant="primair" busy={bezig} onPress={() => void beslis(verzoek.id, 'accepted')}>
+                {t('ontdek.aannemen')}
+              </Button>
+              <Button variant="stil" busy={bezig} onPress={() => void beslis(verzoek.id, 'declined')}>
+                {t('ontdek.afwijzen')}
+              </Button>
+            </Knoppenrij>
           </Card>
         ))}
       </Sectie>

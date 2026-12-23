@@ -86,12 +86,16 @@ const STIJL_VOOR = [
   //    vulling `panelDark`), en de gekozen optie verschilt alleen in de randkleur, die hier niet gemeten wordt. Daardoor
   //    is hij 30 hoog in plaats van 40 en schuift alles eronder 10 op. Opnieuw gemeten op 14-12-2026, met hetzelfde
   //    vaste lettertype; de rest van de rij is ongewijzigd.
-  'Optie A | DIV | 16,44,73.88,30 | flex | 6px 12px | 1px | 2px | 16px Harnaslettertype | pointer | rgb(238, 240, 245)',
-  'Optie B | DIV | 96.88,44,73.91,30 | flex | 6px 12px | 1px | 2px | 16px Harnaslettertype | pointer | rgb(238, 240, 245)',
-  'Schakelaar | DIV | 16,90,52,30 | flex | 0px | 1px | 999px | 16px Harnaslettertype | pointer | rgb(238, 240, 245)',
-  'Uitgeschakeld | DIV | 16,136,52,30 | flex | 0px | 1px | 999px | 16px Harnaslettertype | auto | rgb(238, 240, 245)',
-  'Afvinken. Plafond gehaald. | DIV | 16,182,52,52 | flex | 0px | 2px | 999px | 16px Harnaslettertype | pointer | rgba(0, 0, 0, 0)',
-  'Bezig. Plafond gehaald. | DIV | 16,250,52,52 | flex | 0px | 2px | 999px | 16px Harnaslettertype | auto | rgba(0, 0, 0, 0)',
+  // ⚠️ QS8-1026: de keuzeknop heeft sinds 23-12-2026 de hoek van het blok, 4 in plaats van 2 (`vorm.hoek`). Alleen die
+  //    kolom veranderde; opnieuw gemeten met hetzelfde lettertype.
+  'Optie A | DIV | 16,44,73.88,30 | flex | 6px 12px | 1px | 4px | 16px Harnaslettertype | pointer | rgb(238, 240, 245)',
+  'Optie B | DIV | 96.88,44,73.91,30 | flex | 6px 12px | 1px | 4px | 16px Harnaslettertype | pointer | rgb(238, 240, 245)',
+  // ⚠️ QS8-1001: de rol zit op het tikvlak (52 × 32, zonder rand of vulling); de baan van 30 × 16 is zijn kind en
+  //    wordt hieronder apart gemeten. Alles eronder schuift daardoor per schakelaar 2 op.
+  'Schakelaar | DIV | 16,90,52,32 | flex | 0px | 0px | 0px | 16px Harnaslettertype | pointer | rgba(0, 0, 0, 0)',
+  'Uitgeschakeld | DIV | 16,138,52,32 | flex | 0px | 0px | 0px | 16px Harnaslettertype | auto | rgba(0, 0, 0, 0)',
+  'Afvinken. Plafond gehaald. | DIV | 16,186,52,52 | flex | 0px | 2px | 999px | 16px Harnaslettertype | pointer | rgba(0, 0, 0, 0)',
+  'Bezig. Plafond gehaald. | DIV | 16,254,52,52 | flex | 0px | 2px | 999px | 16px Harnaslettertype | auto | rgba(0, 0, 0, 0)',
 ];
 
 describe.skipIf(pw === null)('spatiebalk in een echte browser (QS8-804)', () => {
@@ -172,6 +176,20 @@ describe.skipIf(pw === null)('spatiebalk in een echte browser (QS8-804)', () => 
     expect([n.uit, n.bezig]).toStrictEqual([0, 0]);
     expect(await page.getAttribute(SEL.bezig, 'aria-disabled')).toBe('true');
     expect(await scrollY()).toBe(0);
+  });
+
+  it('de schuifknop tekent een baan van 30 × 16 rechts in het tikvlak, met een bolletje van 12 dat verschuift', async () => {
+    const meet = () =>
+      page.$$eval(SEL.schakelaar, ([el]) => {
+        const vlak = el!.getBoundingClientRect();
+        const baan = el!.firstElementChild!.getBoundingClientRect();
+        const knop = el!.firstElementChild!.firstElementChild!.getBoundingClientRect();
+        return { baan: [baan.width, baan.height, vlak.right - baan.right], knop: [knop.width, knop.height, knop.x - baan.x] };
+      });
+    expect(await meet()).toStrictEqual({ baan: [30, 16, 0], knop: [12, 12, 2] });
+    await page.focus(SEL.schakelaar);
+    await druk(' ');
+    expect((await meet()).knop).toStrictEqual([12, 12, 16]);
   });
 
   it('rol en element blijven: drie rollen, elk een div', async () => {

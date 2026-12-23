@@ -23,11 +23,11 @@ export function MijlpaalStatusknop({
   onZet,
 }: Eigenschappen & { readonly onZet: (status: 'todo' | 'done') => void }) {
   if (mijlpaal.status !== 'done') {
-    return <Button onPress={() => onZet('done')}>{t('mijlpalenblok.zet_gehaald')}</Button>;
+    return <Button symbool="check" onPress={() => onZet('done')}>{t('mijlpalenblok.zet_gehaald')}</Button>;
   }
   if (terugzetstand(mijlpaal, doelstatus) !== 'kan') return null;
   return (
-    <Button variant="stil" onPress={() => onZet('todo')}>
+    <Button symbool="undo" variant="stil" onPress={() => onZet('todo')}>
       {t('mijlpalenblok.toch_niet')}
     </Button>
   );

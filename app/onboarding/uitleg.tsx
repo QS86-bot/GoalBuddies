@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { t } from '@/shared/i18n';
 import { radius, space, useTheme } from '@/shared/theme';
-import { Body, Button, Card, FloorCeiling, Screen, Subheading } from '@/shared/ui';
+import { Body, Button, Card, FloorCeiling, Screen, Subheading, knoppenrij } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
 /**
@@ -124,22 +124,20 @@ export default function Uitleg() {
       </Card>
 
       <View style={styles.knoppen}>
-        <Button variant="primair" block onPress={verder}>
+        <Button variant="primair" onPress={verder}>
           {laatste ? t('onboarding.aan_de_slag') : t('onboarding.verder')}
         </Button>
 
         {/*
-          ⚠️ Op stap 0 is er geen vorige, en dan staat er ook geen knop — een
-             knop die niets doet is erger dan geen knop. Zelfde voorwaarde als
-             in `vragenlijst.tsx`.
+          ⚠️ Op stap 0 is er geen vorige, en dan staat de knop uit en niet weg (QS8-1024, MC 2a van Quinten): een
+             pijl aan de rand blijft staan, zodat "Overslaan" op elke stap op dezelfde plek staat. Tot dat issue
+             stond hier dat een knop die niets doet erger is dan geen knop.
         */}
-        {stap === 0 ? null : (
-          <Button variant="stil" block onPress={vorige}>
-            {t('onboarding.vorige')}
-          </Button>
-        )}
+        <Button symbool="arrow-left" variant="stil" disabled={stap === 0} onPress={vorige}>
+          {t('onboarding.vorige')}
+        </Button>
 
-        <Button variant="stil" block onPress={() => router.replace('/onboarding/profiel')}>
+        <Button variant="stil" onPress={() => router.replace('/onboarding/profiel')}>
           {t('onboarding.overslaan')}
         </Button>
       </View>
@@ -154,5 +152,6 @@ const styles = StyleSheet.create({
   // ⚠️ Gestapeld sinds QS8-438 en niet meer op een rij: er staan nu drie
   //    knoppen, en drie tekstlabels naast elkaar passen niet op een smalle
   //    telefoon. Zelfde vorm als `vragenlijst.tsx`, dat de maat is.
-  knoppen: { gap: space.blokGap - 4 },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  knoppen: knoppenrij,
 });

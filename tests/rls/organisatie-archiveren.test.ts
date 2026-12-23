@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { userCycle, type UserClock } from '../../src/shared/time';
 import {
+  koppelDoel,
   adminDb,
   createTestUser,
   registreerGroep,
@@ -260,7 +261,7 @@ describe.runIf(rlsTestsConfigured)('een organisatie archiveren (QS8-880)', () =>
   }, SETUP_TIMEOUT);
 
   it('vóór het archiveren: het aandeel hangt alleen aan het team, en een buddy ziet het niet (tegenproef)', async () => {
-    const poging = await bert.db.from('goal_group_links').insert({ goal_id: aandeel, group_id: vrienden } as never);
+    const poging = await koppelDoel(bert.db, { goal_id: aandeel, group_id: vrienden } as never);
     expect(poging.error?.code).toBe('23514');
     expect(await tel(dirk, 'goals', 'id', aandeel)).toBe(0);
     expect(await als(bert, () => organisaties.isLosAandeel(aandeel))).toBe(false);
@@ -394,7 +395,7 @@ describe.runIf(rlsTestsConfigured)('een organisatie archiveren (QS8-880)', () =>
     // Een teamgenoot leest het niet ineens: zijn team is gearchiveerd en het hangt er niet meer aan.
     expect(await tel(cleo, 'goals', 'id', aandeel)).toBe(0);
 
-    expect((await bert.db.from('goal_group_links').insert({ goal_id: aandeel, group_id: vrienden } as never)).error).toBeNull();
+    expect((await koppelDoel(bert.db, { goal_id: aandeel, group_id: vrienden } as never)).error).toBeNull();
     expect(await tel(dirk, 'goals', 'id', aandeel)).toBe(1);
     const goedkeuring = await dirk.db.from('completion_approvals').insert({
       completion_id: voltooiing,
@@ -413,7 +414,7 @@ describe.runIf(rlsTestsConfigured)('een organisatie archiveren (QS8-880)', () =>
       const { data: links } = await adminDb().from('goal_group_links').select('group_id').eq('goal_id', doel);
       expect(links).toEqual([]);
       expect(await als(bert, () => organisaties.isLosAandeel(doel))).toBe(true);
-      expect((await bert.db.from('goal_group_links').insert({ goal_id: doel, group_id: vrienden } as never)).error).toBeNull();
+      expect((await koppelDoel(bert.db, { goal_id: doel, group_id: vrienden } as never)).error).toBeNull();
     }
     // Een afgerond teamdoel blijft afgerond (0326).
     const { data: af } = await adminDb()
@@ -438,7 +439,7 @@ describe.runIf(rlsTestsConfigured)('een organisatie archiveren (QS8-880)', () =>
       .insert({ group_id: team, organization_id: org, title: 'Spookdoel', target_date: datum(30) } as never);
     expect(nieuwDoel.error?.message).toContain('geen nieuw teamdoel');
     // `neem_aandeel()` die net vóór het archiveren las: een aandeel komt niet (opnieuw) in het archief.
-    const terugInHetArchief = await adminDb().from('goal_group_links').insert({ goal_id: afgerondAandeel, group_id: team } as never);
+    const terugInHetArchief = await koppelDoel(adminDb(), { goal_id: afgerondAandeel, group_id: team } as never);
     expect(terugInHetArchief.error?.message).toContain('gearchiveerde teamgroep');
   }, TEST_TIMEOUT);
 
