@@ -1225,7 +1225,7 @@ export const nl = {
   'mensen.uitleg': 'Je zoekt op het begin van de naam. Je ziet alleen mensen die dit zelf hebben aangezet.',
   'meldingsoort.titel': 'Welke meldingen wil je?',
   'meldingsoort.uitleg':
-    'De dagelijkse herinnering zet je hierboven aan of uit. Deze vier staan los ' +
+    'De dagelijkse herinnering zet je hierboven aan of uit. Deze meldingen staan los ' +
     'daarvan.',
   'meldingsoort.approval_request': 'Een buddy wacht op jouw oordeel',
   'meldingsoort.approval_received': 'Iemand heeft jouw week goedgekeurd',

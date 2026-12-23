@@ -857,7 +857,7 @@ export const en: Record<Sleutel, string> = {
   'mensen.uitleg': 'You search the start of the name. You only see people who switched this on themselves.',
   'meldingsoort.titel': 'Which notifications do you want?',
   'meldingsoort.uitleg':
-    'The daily reminder is switched on or off above. These four are separate.',
+    'The daily reminder is switched on or off above. These are separate.',
   'meldingsoort.approval_request': 'A buddy is waiting on your review',
   'meldingsoort.approval_received': 'Someone approved your week',
   'meldingsoort.cycle_summary': 'Your week in review',

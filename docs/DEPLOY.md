@@ -628,6 +628,8 @@ schakelaar is niet te zien en er gaat geen melding uit. Aanzetten is een eigen m
 functie op `true` zet, na een besluit van Quinten; uitzetten is dezelfde migratie met `false`.
 ⚠️ **Eerst de privacytekst:** porren staan daar nog niet in
 (`docs/juridisch/open-punten-voor-de-jurist.md`), en deze melding loopt via Expo of de pushdienst van de browser.
+⚠️ **En `meldingsrust.nog_niet`:** die zin zegt dat er bij Samenvatting niets verandert aan wat je krijgt. Met de vlag
+aan klopt dat niet meer, want de por-melding stopt daar wél.
 Beslisdocument: `docs/decisions/2026-12-23-een-por-belt-hooguit-een-keer-en-zegt-niet-wie.md`.
 
 ### 2.5c Meldingsrust (QS8-933, migratie 0369) — volgorde
