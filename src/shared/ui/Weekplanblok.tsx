@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { t, tAantal } from '../i18n';
+import { knoppenrij } from './Knoppenrij';
 import { Pictogramknop } from './Pictogramknop';
 import { Regel, Regellijst } from './Regel';
 import { Sectie } from './Sectie';
@@ -163,7 +164,8 @@ function dagenregel(plafond: number | null, vloer: number | null): string | null
 }
 
 const styles = StyleSheet.create({
-  knoppen: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  knoppen: knoppenrij,
 });
 
 /**
@@ -205,28 +207,24 @@ function Stapknoppen({
         <Pictogramknop
           glyph="play"
           disabled={bezig}
-          tekst={t('weekplan.start_nu')}
           accessibilityLabel={t('weekplan.start_nu_label', { titel: stap.title })}
           onPress={() => onStartNu(stap.id)}
         />
 
-        {eerste ? null : (
-          <Pictogramknop
-            glyph="arrow-up"
-            disabled={bezig}
-            accessibilityLabel={t('weekplan.omhoog_label', { titel: stap.title })}
-            onPress={() => onSchuif(stap.id, 'omhoog')}
-          />
-        )}
+        {/* ⚠️ Aan de rand uit en niet weg (QS8-1024, MC 2a): anders staan potlood en kruis per stap elders. */}
+        <Pictogramknop
+          glyph="arrow-up"
+          disabled={bezig || eerste}
+          accessibilityLabel={t('weekplan.omhoog_label', { titel: stap.title })}
+          onPress={() => onSchuif(stap.id, 'omhoog')}
+        />
 
-        {laatste ? null : (
-          <Pictogramknop
-            glyph="arrow-down"
-            disabled={bezig}
-            accessibilityLabel={t('weekplan.omlaag_label', { titel: stap.title })}
-            onPress={() => onSchuif(stap.id, 'omlaag')}
-          />
-        )}
+        <Pictogramknop
+          glyph="arrow-down"
+          disabled={bezig || laatste}
+          accessibilityLabel={t('weekplan.omlaag_label', { titel: stap.title })}
+          onPress={() => onSchuif(stap.id, 'omlaag')}
+        />
 
         <Pictogramknop
           glyph="pencil-outline"
