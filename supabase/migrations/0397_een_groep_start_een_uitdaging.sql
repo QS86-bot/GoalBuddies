@@ -23,7 +23,7 @@
 --    groepstotaal van goedgekeurde weekdoelen, zonder naam, zonder doel ("n van m") en zonder
 --    tussenstand. Zolang de uitdaging loopt geeft de database geen getal terug, en een uitslag van nul komt terug als
 --    "afgerond" zonder getal. ⚠️ Wie dat weet te lezen, weet dan dat niemand iets haalde, en in een groep van twee
---    dus ook de ander niet. Dat restrisico staat in rij 74 van 002 en ligt bij Quinten. (2) De tabel is met één API-verzoek niet te lezen: geen
+--    dus ook de ander niet. Dat restrisico staat in rij 88 van 002 en ligt bij Quinten. (2) De tabel is met één API-verzoek niet te lezen: geen
 --    grant, vier policies op `false`; de enige lezer is `groepsuitdaging()`. Rij in 002.
 --
 -- ⚠️ **De app houdt de regels niet bij.** `regels` is vrije tekst van de beheerder. Er hangt geen punt, geen straf en
