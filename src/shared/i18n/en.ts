@@ -328,6 +328,10 @@ export const en: Record<Sleutel, string> = {
   'mijlpalen.voortgang_een': '{done} of {total} milestone',
   'mijlpalen.voortgang_meer': '{done} of {total} milestones',
 
+  'keuzelijst.kies': 'Choose',
+  'keuzelijst.niets_gekozen': 'nothing chosen yet',
+  'keuzelijst.veld': '{label}: {keuze}',
+
   'datumkeuze.kies': 'Pick a date',
   'datumkeuze.niets_gekozen': 'no date yet',
   'datumkeuze.wissen': 'No date',
