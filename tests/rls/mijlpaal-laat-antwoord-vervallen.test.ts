@@ -4,7 +4,7 @@ import { proefCode, proefId } from './proefid';
 import { psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * Een nieuwe of bewerkte mijlpaal laat "nee" en "liever niet" op de gezondheidsvraag vervallen — QS8-1049, migratie 0419.
+ * Een nieuwe of bewerkte mijlpaal laat "nee" en "liever niet" op de gezondheidsvraag vervallen — QS8-1049, migratie 0435.
  * Besluit van Quinten, 23-12-2026 (reactie e6107a97 op QS8-974): M2 uit de security-review van #1074, optie (b).
  *
  * De belofte staat op de naad: **na een nieuwe of andere mijlpaaltekst staat er geen "nee" meer**, en dan krijgt het doel
@@ -66,7 +66,7 @@ function weigert(...stappen: string[]): string {
   return 'er werd niets geweigerd';
 }
 
-describe.skipIf(!STACK)('een nieuwe of bewerkte mijlpaal laat het antwoord vervallen (0419)', () => {
+describe.skipIf(!STACK)('een nieuwe of bewerkte mijlpaal laat het antwoord vervallen (0435)', () => {
   it.each(['nee', 'liever_niet'])('"%s" vervalt bij een nieuwe mijlpaal, ook voor de server', (keuze) => {
     expect(speel(als(A), antwoord(keuze), SERVER_ZIET)).toEqual([`server=${keuze}`]);
     expect(speel(als(A), antwoord(keuze), nieuweMijlpaal('Afbouwen antidepressiva met huisarts'), SERVER_ZIET)).toEqual([
