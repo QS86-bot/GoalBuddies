@@ -1,4 +1,4 @@
--- 0367_een_herberekening_van_de_reeks_neemt_eerst_het_doel.sql — een herberekening van de
+-- 0368_een_herberekening_van_de_reeks_neemt_eerst_het_doel.sql — een herberekening van de
 -- reeks wacht op wie hetzelfde doel aan het wijzigen is, zodat ze geen weekpas of
 -- goedkeuring overschrijft met een oude stand (QS8-981).
 --
@@ -69,7 +69,7 @@ declare
   laatste  date;
   r        record;
 begin
-  -- ⚠️⚠️ QS8-981 (0367): **eerst het profiel, dan het doel, dan pas lezen.** Zonder het
+  -- ⚠️⚠️ QS8-981 (0368): **eerst het profiel, dan het doel, dan pas lezen.** Zonder het
   --    slot op het doel las een herberekening van de rollover de reeks terwijl een
   --    weekpas of een goedkeuring nog niet gecommit was, en schreef ze daarna met de
   --    oude stand over de nieuwe heen. In READ COMMITTED leest de lus hieronder na het
@@ -77,7 +77,7 @@ begin
   --
   --    Het profiel staat voorop omdat een accountverwijdering die volgorde heeft. De
   --    eerste rij in `user_streaks` vraagt het profiel via haar foreign key, en met
-  --    alleen het doel in handen geeft dat 40P01. De uitleg staat in de kop van 0367.
+  --    alleen het doel in handen geeft dat 40P01. De uitleg staat in de kop van 0368.
   perform 1 from profiles where id = p_user_id for key share;
   perform 1 from goals where id = p_goal_id for no key update;
 

@@ -10,7 +10,7 @@ import { PSQL_OMGEVING, psql, psqlBasisArgumenten, stackBeschikbaarOfFaal } from
  *
  * De naad: de rollover roept `herbereken_reeks()` rechtstreeks aan, terwijl een weekpas of een goedkeuring dezelfde
  * reeks in haar eigen transactie herrekent. Op 0354 las de rollover eerst en wachtte ze daarna pas, op de rij in
- * `user_streaks`. Dan schreef ze haar oude uitkomst over de nieuwe heen. Sinds 0367 neemt de functie eerst het profiel
+ * `user_streaks`. Dan schreef ze haar oude uitkomst over de nieuwe heen. Sinds 0368 neemt de functie eerst het profiel
  * en het doel, en leest ze pas daarna.
  *
  * ⚠️ **De andere helft is dat er geen nieuwe 40P01 bij komt.** Vijf SQL-functies roepen haar aan. Ze houden profiel en
