@@ -1,6 +1,7 @@
 import { t } from '../../shared/i18n';
 
 import { reportError } from '../../lib/observability';
+import type { Tables } from '../../lib/database.types';
 import { supabase } from '../../lib/supabase';
 import { type Gebruikerscyclus, type UserClock } from '../../shared/time';
 import { invoerfout, type Resultaat } from '../../shared/api';
@@ -15,7 +16,6 @@ import {
   type PlanstapWijziging,
   type WeekplanInvoer,
 } from './weekplan-schemas';
-import { weekplanDb, type Weekplanstap } from './weekplan.tijdelijk';
 
 /**
  * Het weekplan — QS8-203, migratie 0138.
@@ -35,7 +35,7 @@ import { weekplanDb, type Weekplanstap } from './weekplan.tijdelijk';
  *    de afdwinging zit in RLS.
  */
 
-export type { Weekplanstap };
+export type Weekplanstap = Tables<'weekly_plan_steps'>;
 
 /**
  * ⚠️ Sorteren op drie kolommen en niet op één. `order_index` is niet uniek per
@@ -59,7 +59,7 @@ function opVolgorde<T extends { order_index: number; created_at: string; id: str
  * ingeschoven worden.
  */
 export async function fetchWeekplan(goalId: string): Promise<readonly Weekplanstap[]> {
-  const { data, error } = await weekplanDb()
+  const { data, error } = await supabase()
     .from('weekly_plan_steps')
     .select('*')
     .eq('goal_id', goalId)
@@ -93,7 +93,7 @@ export async function fetchWeekplan(goalId: string): Promise<readonly Weekplanst
 export async function fetchIngeschovenDezeCyclus(
   cyclus: Gebruikerscyclus,
 ): Promise<ReadonlySet<string>> {
-  const { data, error } = await weekplanDb()
+  const { data, error } = await supabase()
     .from('weekly_plan_steps')
     .select('weekly_goal_id')
     .eq('activated_cycle', cyclus.startDate)
@@ -152,7 +152,7 @@ export async function maakWeekplan(
     ai_generated: vanAi,
   }));
 
-  const { data, error } = await weekplanDb().from('weekly_plan_steps').insert(rijen).select('*');
+  const { data, error } = await supabase().from('weekly_plan_steps').insert(rijen).select('*');
 
   if (error) {
     reportError(error, 'weekplan.create', { goal_id: goalId });
@@ -166,7 +166,7 @@ export async function maakWeekplan(
 
 /** Het hoogste volgnummer dat dit doel al gebruikt; 0 als er nog niets ligt. */
 async function hoogsteVolgnummer(goalId: string): Promise<number> {
-  const { data, error } = await weekplanDb()
+  const { data, error } = await supabase()
     .from('weekly_plan_steps')
     .select('order_index')
     .eq('goal_id', goalId)
@@ -200,7 +200,7 @@ export async function stelWeekplanstapBij(
     return { ok: false, melding: invoerfout(gevalideerd.error, t('doel.invoer')) };
   }
 
-  const { data, error } = await weekplanDb()
+  const { data, error } = await supabase()
     .from('weekly_plan_steps')
     .update({
       title: gevalideerd.data.title,
@@ -231,7 +231,7 @@ export async function stelWeekplanstapBij(
 
 /** Gooit een geplande stap weg. Een verbruikte stap weigert RLS. */
 export async function verwijderWeekplanstap(id: string): Promise<Resultaat<true>> {
-  const { data, error } = await weekplanDb()
+  const { data, error } = await supabase()
     .from('weekly_plan_steps')
     .delete()
     .eq('id', id)

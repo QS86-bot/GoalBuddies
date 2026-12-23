@@ -118,10 +118,8 @@ other members, you must first make someone else an admin.
   afterwards.
 * A copy in our backup is deleted after 30 days.
 
-[NOT YET BUILT, QS8-987]
-* **Also removed:** your weekly wrap-ups with all replies to them, and the replies you wrote on other people's weekly
-  wrap-ups.
-[/NOT YET BUILT, QS8-987]
+* **Also removed:** your weekly wrap-ups (what you did, what got in the way, what you were going to do) with all replies to
+  them, including other people's, and the replies you wrote on other people's weekly wrap-ups.
 
 [NOT YET BUILT]
 Your profile photo is deleted after you delete your account, usually within an hour.

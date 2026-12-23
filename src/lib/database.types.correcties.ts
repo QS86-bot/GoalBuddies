@@ -134,9 +134,11 @@ type GecorrigeerdeTabellen = Met<
  * | `vraag_lidmaatschap_aan` | `p_bericht` | `DEFAULT NULL::text` |
  * | `weekafsluiting_reacties` | `p_na_at`, `p_na_id` | `DEFAULT NULL` — de cursor van de eerste pagina |
  * | `zet_taakzichtbaarheid` | `p_group_id` | geen default, en `null` ís de handeling: `case when p_group_id is null then 'private'` |
+ * | `zet_dagzet_voorkeur` | `p_group_id` | geen default, en `null` ís de handeling ("alleen ik"): `if p_group_id is not null and not lid_deelt_met_groep(…)`, daarna `insert … values (v_ik, p_group_id, now())` (0372, gemeten 23-12-2026) |
  * | `verzoekers_eerder_lid` | `op` | komt uit een `left join lateral`, dus leeg als de gebeurtenis ontbreekt |
  * | `zichtbare_reeksen_van_groep` | `best_streak`, `last_cycle_start` | `case when … then … end` **zonder `else`** — de maskering van `0078` |
  * | `zoek_mensen` | `avatar_url` | `profiles.avatar_url` is `is_nullable = YES` |
+ * | `mijn_porren` | `avatar_url` | `pr.avatar_url` uit `join profiles pr`; `profiles.avatar_url` is `is_nullable = YES` (gemeten 23-12-2026) |
  * | `openstaande_meldingen` | `toelichting`, `bericht_kopie` | `reports.toelichting` en `reports.bericht_kopie` zijn `is_nullable = YES` |
  * | `group_overview` | acht kolommen, zie hieronder | drie oorzaken tegelijk |
  *
@@ -200,6 +202,7 @@ type GecorrigeerdeFuncties = Met<
       { p_na_at?: string | null; p_na_id?: string | null }
     >;
     zet_taakzichtbaarheid: MetArgs<'zet_taakzichtbaarheid', { p_group_id: string | null }>;
+    zet_dagzet_voorkeur: MetArgs<'zet_dagzet_voorkeur', { p_group_id: string | null }>;
     group_overview: MetRij<
       'group_overview',
       {
@@ -239,6 +242,7 @@ type GecorrigeerdeFuncties = Met<
       { best_streak: number | null; last_cycle_start: string | null }
     >;
     zoek_mensen: MetRij<'zoek_mensen', { avatar_url: string | null }>;
+    mijn_porren: MetRij<'mijn_porren', { avatar_url: string | null }>;
   }
 >;
 

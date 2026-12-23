@@ -10,7 +10,7 @@ import {
   type ApplausRij,
   type ApplausWeigergrond,
 } from './applaus-schemas';
-import { applausDb } from './applaus.tijdelijk';
+import { supabase } from '../../lib/supabase';
 
 /**
  * Applaus op een goedgekeurde voltooiing — QS8-932, migratie 0382.
@@ -49,7 +49,7 @@ export async function geefApplaus(invoer: ApplausInvoer): Promise<Resultaat<true
     return { ok: false, melding: invoerfout(gevalideerd.error, t('applaus.fout_algemeen')) };
   }
 
-  const { data, error } = await applausDb().rpc('geef_applaus', {
+  const { data, error } = await supabase().rpc('geef_applaus', {
     p_completion_id: gevalideerd.data.completionId,
     p_group_id: gevalideerd.data.groupId,
     p_soort: gevalideerd.data.soort,
@@ -76,7 +76,7 @@ export async function fetchApplaus(
   if (ids.length === 0) return { ok: true, waarde: [] };
   // ⚠️ Via de RPC en niet via de tabel: de ontvanger ziet geen applaus van iemand die hij zelf
   //    blokkeerde, en dat filter kan alleen een definer-functie zetten (0382, H1 en N1).
-  const { data, error } = await applausDb().rpc('applaus_bij', { p_completion_ids: ids });
+  const { data, error } = await supabase().rpc('applaus_bij', { p_completion_ids: ids });
 
   if (error) {
     reportError(error, 'applaus.lees', { aantal: ids.length });

@@ -4,7 +4,7 @@ import { reportError } from '../../lib/observability';
 import { type Resultaat } from '../../shared/api';
 import { t } from '../../shared/i18n';
 
-import { goedkeuringDb } from './goedkeuring.tijdelijk';
+import { supabase } from '../../lib/supabase';
 
 /**
  * Een beheerder zet goedkeuring door een buddy aan of uit voor zijn groep — QS8-926 (B66), migratie 0387.
@@ -88,7 +88,7 @@ export async function zetGroepsgoedkeuring(
     return { ok: false, melding: t('groep.actie_mislukt_kort') };
   }
 
-  const { data, error } = await goedkeuringDb().rpc('zet_groepsgoedkeuring', {
+  const { data, error } = await supabase().rpc('zet_groepsgoedkeuring', {
     p_group_id: invoer.data.groupId,
     p_aan: invoer.data.aan,
     p_bevestigd: invoer.data.bevestigd,
