@@ -77,6 +77,10 @@ iemand te verwijderen uit een gearchiveerde groep. **Wordt toetsbaar zodra** er 
   is iets anders dan een kopie van een oude.
 - Een nieuw doel maken in plaats van een nieuw weekdoel valt hier buiten: dat doel heeft geen stempel en is solo.
 - Uit de security-review van 23-12-2026, als rij in `docs/ENGINEER-REVIEW.md`: een deadlock met de organisatiepaden, een oude
-  stempel die nooit gewist wordt, en het quorumgeval hieronder.
+  stempel die nooit gewist wordt, en het quorumgeval.
+- **Het quorumgeval (besluit Quinten 23-12: 4a, een eigen issue, QS8-1027).** In een groep met quorum 2 zet de eigenaar na
+  één stem de buddy die nog niet stemde eruit. Er komt geen stempel, want de buddy die al stemde telt nog als beoordelaar,
+  ook in `groep_had_beoordelaar()`. Na de termijn is de week `approved`. Gemeten door de reviewer; bestond sinds 0147. Op
+  productie zijn er geen quorumgroepen. De reparatie kijkt per open voltooiing wie nog niet gestemd heeft.
 - De twee Laag-rijen van QS8-1015 (een deel van een quorum, een tweede groep met een inactieve buddy) staan nog in
   `docs/ENGINEER-REVIEW.md`.
