@@ -9,7 +9,7 @@ import { GeenOpkomst, useKaartOpkomst } from './Opkomst';
  *
  * Exact het paneel van de Status Tracker (QS8-897, `index.css:892-897`): een rand van 1px, padding 10/13, een
  * hoek van 4 en 11 ruimte tussen de blokken. Een kaart in een kaart (`nested`) is een kaart in de zin van de
- * tracker: dieper vlak, hoek 3, padding 9/12.
+ * tracker: dieper vlak, padding 9/12, en sinds QS8-1026 dezelfde hoek als het paneel.
  *
  * **Het hoofdpaneel (QS8-898, `.panel.breed`, `index.css:7356-7358`):** `hoofd` zet een lijn van 2 in de accentkleur
  * bovenlangs. ⚠️ **Ten hoogste één per scherm**, het paneel waar het scherm om draait; `tests/beloftes/geen-eigen-inspringing.test.ts`
@@ -61,12 +61,12 @@ const styles = StyleSheet.create({
     gap: space.blokGap,
   },
   paneel: {
-    borderRadius: vorm.paneel,
+    borderRadius: vorm.hoek,
     paddingVertical: space.paneel.paddingVertical,
     paddingHorizontal: space.paneel.paddingHorizontal,
   },
   kaart: {
-    borderRadius: vorm.kaart,
+    borderRadius: vorm.hoek,
     paddingVertical: space.kaart.paddingVertical,
     paddingHorizontal: space.kaart.paddingHorizontal,
   },

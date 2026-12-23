@@ -155,7 +155,7 @@ vi.mock('react-native-svg', () => {
 export interface GerenderdScherm {
   /** Alle tekst die op het scherm staat, aan elkaar. */
   readonly tekst: () => string;
-  /** De tekst van elke knop (`role="button"`), in schermvolgorde. */
+  /** De naam van elke knop (`role="button"`), in schermvolgorde: zijn tekst, of bij een symboolknop (QS8-1000) zijn label. */
   readonly knoppen: () => readonly string[];
   /**
    * Drukt op de eerste knop met precies deze tekst.
@@ -177,6 +177,19 @@ export interface GerenderdScherm {
 const gerenderd: Root[] = [];
 
 /**
+ * Klapt elke uitleg achter een i open (`Toelichting`, QS8-920), zodat `tekst()` ook leest wat daarachter staat.
+ *
+ * ⚠️ Een test die zegt "deze zin staat er niet" moet dit ook doen: een dichtgeklapte uitleg staat niet in de boom, dus
+ *    "niet aanwezig" zou anders altijd waar zijn en de test zou niets meer bewaken.
+ */
+export async function openToelichtingen(): Promise<void> {
+  const knoppen = [...document.querySelectorAll<HTMLElement>('[data-testid="toelichting"] [role="button"]')];
+  await act(async () => {
+    for (const knop of knoppen) knop.click();
+  });
+}
+
+/**
  * ⚠️ Zet `IS_REACT_ACT_ENVIRONMENT`; `ruimAllesOp()` haalt hem weer weg. Roep dat aan
  *    in een `afterEach`.
  */
@@ -196,17 +209,18 @@ export async function renderScherm(scherm: ComponentType): Promise<GerenderdSche
   // Een symboolknop heeft geen tekst maar een label (QS8-912): beide tellen als de naam van de knop.
   const heet = (naam: string) => (e: HTMLElement) =>
     e.textContent === naam || (e.textContent === '' && e.getAttribute('aria-label') === naam);
+  const naamVan = (e: HTMLElement) => (e.textContent === '' ? null : e.textContent) ?? e.getAttribute('aria-label') ?? '';
   const knopEls = () => [...houder.querySelectorAll<HTMLElement>('[role="button"]')];
 
   return {
     tekst: () => houder.textContent ?? '',
-    knoppen: () => knopEls().map((e) => e.textContent ?? ''),
+    knoppen: () => knopEls().map(naamVan),
     klik: async (tekst) => {
       const knop = knopEls().find(heet(tekst));
       if (!knop) {
         throw new Error(
           `Geen knop met de tekst "${tekst}". Wel aanwezig: ${JSON.stringify(
-            knopEls().map((e) => e.textContent),
+            knopEls().map(naamVan),
           )}`,
         );
       }
