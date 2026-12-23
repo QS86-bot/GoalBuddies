@@ -6,7 +6,6 @@ import {
   INSTELLINGEN_ITEM,
   kopSleutel,
   MENU_BESTEMMINGEN,
-  MENUGROEPEN,
   TABBLADEN,
 } from '../../src/shared/ui/tabbladen';
 
@@ -23,7 +22,7 @@ import {
  *    (paginakop-overal, tabblad-foutstaat en taakbalk-overal leunen daarop).
  *
  * IJKING — met de hand, 14-12-2026, een mutatie per grendel:
- *   a  INSTELLINGEN_ITEM uit MENUGROEPEN halen -> rood: 'staat direct na Profiel', 'routetabel'
+ *   a  INSTELLINGEN_ITEM uit MENU_BESTEMMINGEN halen -> rood: 'staat direct na Profiel', 'routetabel'
  *   b  `actiefTabblad` weer over TABBLADEN laten zoeken -> rood: 'routetabel'
  *   c  `'/instellingen': '/profiel'` terug in ONDER -> rood: 'routetabel' (dan licht Profiel op)
  *   d  `kopSleutel` weer over TABBLADEN -> rood: 'de kop van het ingeklapte menu'
@@ -83,12 +82,5 @@ describe('de lijst van het menu', () => {
   it('TABBLADEN blijft de vijf routes in app/(tabs)', () => {
     expect(TABBLADEN).toHaveLength(5);
     expect(TABBLADEN.map((t) => t.pad)).not.toContain('/instellingen');
-  });
-
-  it('elke groep heeft een kop en minstens één item', () => {
-    for (const groep of MENUGROEPEN) {
-      expect(groep.kop).toBeTruthy();
-      expect(groep.items.length).toBeGreaterThan(0);
-    }
   });
 });
