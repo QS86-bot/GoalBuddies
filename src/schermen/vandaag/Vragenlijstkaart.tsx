@@ -30,7 +30,7 @@ export function Vragenlijstkaart() {
 
   return (
     <Card>
-      <Sectie kop={t('vandaag.vragenlijst_kaart_titel')}>
+      <Sectie symbool="vragenlijst" kop={t('vandaag.vragenlijst_kaart_titel')}>
         <Body muted>{t('vandaag.vragenlijst_kaart_tekst')}</Body>
         <Button variant="primair" block onPress={() => router.push('/onboarding/vragenlijst')}>
           {t('vandaag.vragenlijst_kaart_knop')}
