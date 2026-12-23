@@ -115,6 +115,44 @@ describe('rangeState — wat de eigenaar ziet', () => {
   });
 });
 
+describe('rangeState — zonder iemand die kan goedkeuren (QS8-1035)', () => {
+  it('het plafond zegt dat niemand nu kan goedkeuren', () => {
+    const state = rangeState({ status: 'pending', achieved: 'ceiling', hasFloor: true, zonderBeoordelaar: true, ...owner });
+    expect(state.label).toBe('Plafond gehaald: niemand kan nu goedkeuren');
+    expect(state.label).not.toContain('wacht op je buddy');
+  });
+
+  it('wint niet van een telling: het besluit gaat alleen over "wacht op je buddy"', () => {
+    const state = rangeState({
+      status: 'pending', achieved: 'ceiling', hasFloor: true, zonderBeoordelaar: true,
+      bevestigingen: { gedaan: 1, nodig: 2 }, ...owner,
+    });
+    expect(state.label).toBe('Plafond gehaald: 1 van de 2 bevestigd');
+  });
+
+  // ⚠️ Vloer en "Gehaald" zijn niet besloten (correctie van Orchestrator B op QS8-1035): ze blijven zoals ze waren.
+  for (const [achieved, hasFloor, label] of [
+    ['floor', true, 'Vloer gehaald: wacht op je buddy'],
+    ['none', true, 'Gehaald: wacht op je buddy'],
+    ['none', false, 'Gehaald: wacht op je buddy'],
+  ] as const) {
+    it(`${achieved} (vloer ${String(hasFloor)}) blijft "${label}"`, () => {
+      const state = rangeState({ status: 'pending', achieved, hasFloor, zonderBeoordelaar: true, ...owner });
+      expect(state.label).toBe(label);
+    });
+  }
+
+  it('een goedgekeurde week zegt niets over goedkeuren', () => {
+    const state = rangeState({ status: 'approved', achieved: 'ceiling', hasFloor: true, zonderBeoordelaar: true, ...owner });
+    expect(state.label).toBe('Plafond gehaald');
+  });
+
+  it('de groep ziet het nooit', () => {
+    const state = rangeState({ status: 'pending', achieved: 'ceiling', hasFloor: true, zonderBeoordelaar: true, ...group });
+    expect(state.label).not.toContain('niemand');
+  });
+});
+
 describe('mijlpaalProcent', () => {
   it('telt mijlpalen en niets anders', () => {
     expect(mijlpaalProcent(3, 12)).toBe(25);

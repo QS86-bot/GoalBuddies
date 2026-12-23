@@ -84,6 +84,11 @@ type KaartProps = {
    */
   readonly ingediendNiveau: Niveau | undefined;
   /**
+   * Of er bij dit doel nu niemand is die kan goedkeuren — QS8-1035, uit `doelenZonderBeoordelaar()`. Verplicht om
+   * dezelfde reden als `ingediendNiveau`: een plek die de kaart neerzet, mag dit niet vergeten.
+   */
+  readonly zonderBeoordelaar: boolean;
+  /**
    * Wélke dagen deze week al zijn afgevinkt — QS8-253, en sinds QS8-301 de
    * dagen zelf in plaats van alleen hun aantal.
    *
@@ -362,6 +367,7 @@ function KaartKop({ p, k }: { readonly p: KaartProps; readonly k: Kaart }) {
       achieved={achieved}
       viewer="owner"
       bevestigingen={p.bevestigingsstand}
+      zonderBeoordelaar={p.zonderBeoordelaar}
       zonderTitel={ritme}
     />
   );

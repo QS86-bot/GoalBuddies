@@ -86,8 +86,17 @@ export function rangeState(input: {
    *    grendel, en wegvallen mag nooit een leeg scherm opleveren.
    */
   readonly bevestigingen?: { readonly gedaan: number; readonly nodig: number } | undefined;
+  /**
+   * Of er bij dit doel nu niemand is die deze week kan goedkeuren — QS8-1035, uit `doelenZonderBeoordelaar()`,
+   * de spiegel van `heeft_nog_beoordelaar()` (0147).
+   *
+   * ⚠️ Alleen voor de eigenaar, net als `bevestigingen`. En alleen het plafond krijgt een eigen tekst: dat is wat
+   *    Quinten op 23-12-2026 besloot. Vloer en "Gehaald" houden "wacht op je buddy" tot er een besluit over is.
+   */
+  readonly zonderBeoordelaar?: boolean | undefined;
 }): RangeState {
   const { status, achieved, hasFloor, viewer, bevestigingen } = input;
+  const zonderBeoordelaar = viewer === 'owner' && input.zonderBeoordelaar === true;
 
   const positive = status === 'approved' || status === 'pending';
 
@@ -112,7 +121,7 @@ export function rangeState(input: {
       hidden: false,
       tone: status === 'pending' ? 'pending' : 'progress',
       fill: ceiling ? 1 : hasFloor ? FLOOR_MARK : 1,
-      label: labelFor(achieved, hasFloor, status === 'pending', viewer === 'owner' ? bevestigingen : undefined),
+      label: labelFor(achieved, hasFloor, status === 'pending', viewer === 'owner' ? bevestigingen : undefined, zonderBeoordelaar),
       awaitingApproval: status === 'pending',
     };
   }
@@ -166,6 +175,7 @@ function labelFor(
   hasFloor: boolean,
   pending: boolean,
   bevestigingen?: { readonly gedaan: number; readonly nodig: number } | undefined,
+  zonderBeoordelaar = false,
 ): string {
   // ⚠️ `none` is "niveau onbekend" (nog niet geladen of de ophaal mislukte), en dan geen woord over vloer of
   //    plafond: beweer niet wat we niet weten (QS8-1016, besluit Quinten 23-12-2026).
@@ -189,6 +199,9 @@ function labelFor(
       nodig: String(bevestigingen.nodig),
     });
   }
+
+  // ⚠️ QS8-1035: niemand die kan goedkeuren, dan wacht je niet op een buddy. Alleen het plafond (besluit Quinten).
+  if (zonderBeoordelaar && achieved === 'ceiling') return t('weekdoel.plafond_niemand_kan_goedkeuren');
 
   return t('weekdoel.wacht_op_buddy', { wat });
 }

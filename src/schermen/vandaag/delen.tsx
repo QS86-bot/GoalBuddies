@@ -68,6 +68,7 @@ export function KaartenLijst({ v }: { readonly v: Gegevens }) {
               cyclusStart={weekdoel.cycle_start_date as IsoDate}
               bevestigingsstand={v.bevestigingsstanden?.get(weekdoel.id)}
               ingediendNiveau={v.ingediendeNiveaus?.get(weekdoel.id)}
+              zonderBeoordelaar={v.zonderBeoordelaar?.has(weekdoel.goal_id) ?? false}
               vandaagAfgevinkt={(v.vandaagAf ?? new Set()).has(weekdoel.id)}
               localDate={v.vandaagLokaal}
               userId={v.userId ?? ''}
@@ -119,6 +120,7 @@ export function WachtendBlok({
               cyclusStart={weekdoel.cycle_start_date as IsoDate}
               bevestigingsstand={standen.get(weekdoel.id)}
               ingediendNiveau={niveaus.get(weekdoel.id)}
+              zonderBeoordelaar={zonderBeoordelaar.has(weekdoel.goal_id)}
               vandaagAfgevinkt={false}
               localDate={v.vandaagLokaal}
               userId={v.userId ?? ''}

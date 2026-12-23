@@ -432,6 +432,8 @@ export const nl = {
   'weekdoel.vloer_gehaald': 'Vloer gehaald',
   'weekdoel.gehaald': 'Gehaald',
   'weekdoel.wacht_op_buddy': '{wat}: wacht op je buddy',
+  // ⚠️ QS8-1035, besluit Quinten 23-12-2026: alleen het plafond. Vloer en "Gehaald" liggen als MC voor.
+  'weekdoel.plafond_niemand_kan_goedkeuren': 'Plafond gehaald: niemand kan nu goedkeuren',
   'weekdoel.wacht_op_bevestigingen': '{wat}: {gedaan} van de {nodig} bevestigd',
 
   // ---------------------------------------------------------------------------
