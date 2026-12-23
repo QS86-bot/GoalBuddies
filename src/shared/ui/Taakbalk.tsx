@@ -338,7 +338,7 @@ const styles = StyleSheet.create({
   },
   knop: {
     // De hoogte komt uit `raakminimum()` bij het aanroepen (QS8-909), niet uit een eigen getal.
-    borderRadius: vormTokens.knop,
+    borderRadius: vormTokens.hoek,
     justifyContent: 'center',
     // Zonder minimum (een muis) houdt alleen deze padding de knop op hoogte (review QS8-909).
     paddingVertical: afstand.s,
