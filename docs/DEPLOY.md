@@ -10,9 +10,9 @@
 daarna.** Andersom gaat het antwoord op die vraag mee naar de AI-provider en is er geen grendel. Uitleg in
 `docs/decisions/2026-12-22-eerst-de-vraag-dan-de-ai.md`.
 
-## ⚠️ QS8-952: eerst migratie 0367, dan de app
+## ⚠️ QS8-952: eerst migratie 0396, dan de app
 
-De bewaarknop op `/proefplan` roept `bewaar_proefplan()` aan, en Vandaag roept `mijn_proefplan()` aan. Zonder 0367 mislukt
+De bewaarknop op `/proefplan` roept `bewaar_proefplan()` aan, en Vandaag roept `mijn_proefplan()` aan. Zonder 0396 mislukt
 het bewaren met een melding en gaat er bij elke opening van Vandaag een fout naar Sentry. **Na de migratie:** `npm run
 types:db`, daarna `src/modules/goals/proefplan-mee.tijdelijk.ts` weg. Meet met `select jobname from cron.job` dat
 `wis-verlopen-proefplannen` er staat. De adviseur meldt daarna twee

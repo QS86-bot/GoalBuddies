@@ -1,6 +1,6 @@
 # Een proefplan gaat tijdelijk mee naar het account (QS8-952)
 
-Datum: 23-12-2026. Migratie 0367. Vervangt besluit 1 en 2 van
+Datum: 23-12-2026. Migratie 0396. Vervangt besluit 1 en 2 van
 `docs/decisions/2026-12-21-een-publieke-route-zonder-opslag.md` voor wie op de bewaarknop tikt.
 
 ## Besluiten van Quinten

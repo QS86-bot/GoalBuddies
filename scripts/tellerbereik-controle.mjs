@@ -75,7 +75,7 @@ const MAP = 'tests/rls';
 export const SCHRIJFACTIE = /\b(delete\s+from|update)\s+(?:public\.)?dagtellers\b/gi;
 
 const GEDEELDE_PROEFPLANREM =
-  'De rem op `bewaar_proefplan()` is er één voor alle bezoekers samen (0367, QS8-952): er is geen sleutel per run om op te ' +
+  'De rem op `bewaar_proefplan()` is er één voor alle bezoekers samen (0396, QS8-952): er is geen sleutel per run om op te ' +
   'filteren. `tests/rls/proefplan-mee.test.ts` is het enige bestand dat dit domein aanraakt.';
 
 /**

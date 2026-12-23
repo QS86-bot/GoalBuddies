@@ -114,7 +114,7 @@ export const ALLOWLIST = [
   {
     sleutel: 'rls_enabled_no_policy_public_proefplannen',
     reden:
-      'Bewust en getest — 0367, QS8-952. De inhoud kan een gezondheidsgegeven zijn, dus ook de eigenaar ' +
+      'Bewust en getest — 0396, QS8-952. De inhoud kan een gezondheidsgegeven zijn, dus ook de eigenaar ' +
       'leest de tabel niet rechtstreeks; alleen de drie proefplanfuncties. Onder test in ' +
       'tests/rls/proefplan-mee.test.ts en tests/rls/anonleesrecht.test.ts.',
   },
@@ -122,7 +122,7 @@ export const ALLOWLIST = [
     regel: 'anon_security_definer_function_executable',
     hoogstens: 1,
     reden:
-      '⚠️ Ná de uitrol van 0367 worden het er drie, en dan gaat dit plafond mee omhoog (docs/DEPLOY.md). ' +
+      '⚠️ Ná de uitrol van 0396 worden het er drie, en dan gaat dit plafond mee omhoog (docs/DEPLOY.md). ' +
       '`wis_proefplan` trekt een bewaard proefplan weer in, alleen met de sleutel. `bewaar_proefplan` is het besluit van Quinten van 22-12-2026 (QS8-952, optie b): een ' +
       'bezoeker zonder account laat zijn proefplan zeven dagen staan. Een rem van 120 per uur voor iedereen ' +
       'samen, geen leesrecht, getest in tests/rls/proefplan-mee.test.ts. ' +

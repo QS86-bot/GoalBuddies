@@ -258,8 +258,8 @@ describe.skipIf(!rlsTestsConfigured)('de uitnodiging noemt de stand van het klas
   it(
     'anon kan precies drie security-definer-functies uitvoeren: deze, en de twee van het proefplan',
     () => {
-      // ⚠️ Sinds 0367 (QS8-952) drie: een bezoeker bewaart een proefplan en trekt het in. Een vierde is een besluit.
-      // ⚠️ Hetzelfde plafond als `scripts/adviseur-controle.mjs` (na de uitrol van 0367), maar
+      // ⚠️ Sinds 0396 (QS8-952) drie: een bezoeker bewaart een proefplan en trekt het in. Een vierde is een besluit.
+      // ⚠️ Hetzelfde plafond als `scripts/adviseur-controle.mjs` (na de uitrol van 0396), maar
       //    hier op de catalogus en niet op de adviseur: 0341 is een
       //    `create or replace` en hoort geen tweede functie of grant te maken.
       const rijen = psql(

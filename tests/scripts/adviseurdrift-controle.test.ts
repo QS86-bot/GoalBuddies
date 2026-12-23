@@ -50,7 +50,7 @@ describe('objectenUitDeMap — de afleiding tegen de echte map', () => {
     ]);
   });
 
-  it('geeft exact de tabellen met RLS zonder policy: de drie van productie en die van 0367', () => {
+  it('geeft exact de tabellen met RLS zonder policy: de drie van productie en die van 0396', () => {
     expect(objectenUitDeMap().rlsZonderPolicy).toEqual([
       'dagtellers',
       'invite_events',

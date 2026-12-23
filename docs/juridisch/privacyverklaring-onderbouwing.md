@@ -86,7 +86,7 @@ Dat is niet in de tekst opgenomen; de app zegt het vóór het versturen.
 | 21 dagen voor foto's en documenten in de chat | Migratie 0251, `src/shared/bewaartermijn/index.ts` |
 | AI-teksten tot het account weg is, daarna alleen kosten | Migratie 0344 |
 | AI-teksten na 30 dagen gewist | Besluit bij QS8-971; niet gebouwd op `main` |
-| Een proefplan 7 dagen, of korter | Migratie 0367, `docs/decisions/2026-12-23-een-proefplan-gaat-tijdelijk-mee-naar-het-account.md`; niet live |
+| Een proefplan 7 dagen, of korter | Migratie 0396, `docs/decisions/2026-12-23-een-proefplan-gaat-tijdelijk-mee-naar-het-account.md`; niet live |
 | Back-up na 30 dagen | `docs/DEPLOY.md` §2.1 en `profiel.backup_termijn`. Handwerk, geen techniek |
 | Laatste beheerder draagt eerst over | Migratie 0322 |
 | Wat verdwijnt | `verwijder_mijn_account()` (0322), op productie dezelfde functie; systeemberichten 0247 en 0309 |

@@ -6,7 +6,7 @@ import { supabase } from '../../lib/supabase';
 /**
  * De typebrug van het meegenomen proefplan — QS8-952.
  *
- * ⚠️ **Tijdelijk.** 0367 is niet uitgerold.
+ * ⚠️ **Tijdelijk.** 0396 is niet uitgerold.
  *    Haar functies staan nog niet in de gegenereerde typen. Dat bestand werk je niet met de hand bij (CLAUDE.md, QS8-569). `tests/beloftes/typebrug-register.ts` wordt
  *    rood zodra de typen `bewaar_proefplan` kennen; dan `npm run types:db`, dit bestand weg, en `supabase()` in
  *    `proefplan-mee.ts`.

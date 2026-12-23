@@ -6,7 +6,7 @@ Besluit Quinten 22-12: afdrukken akkoord (`docs/afdrukken/qs8-937/`), PR #945 bl
 gebouwd ("Begin met een account"), en het proefplan gaat later mee naar het account via
 tijdelijke opslag op de server met een bewaartermijn (optie (b), QS8-952).
 
-⚠️ **Sinds 23-12-2026 gebouwd (QS8-952, migratie 0367).** Besluit 1 en 2 hieronder gelden nog voor alles vóór de tik op
+⚠️ **Sinds 23-12-2026 gebouwd (QS8-952, migratie 0396).** Besluit 1 en 2 hieronder gelden nog voor alles vóór de tik op
 de bewaarknop. Daarna geldt
 `docs/decisions/2026-12-23-een-proefplan-gaat-tijdelijk-mee-naar-het-account.md`.
 

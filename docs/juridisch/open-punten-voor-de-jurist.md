@@ -136,5 +136,5 @@ de bewijzen in `docs/juridisch/privacyverklaring-onderbouwing.md`. De nummers hi
 
 ## Passages die wachten op bouw of uitrol
 
-QS8-965 (gemerged, niet live), QS8-952 (migratie 0367, niet live), het vormen van groepen uit de wachtrij (gemerged, de Edge Function staat niet op
+QS8-965 (gemerged, niet live), QS8-952 (migratie 0396, niet live), het vormen van groepen uit de wachtrij (gemerged, de Edge Function staat niet op
 productie), QS8-954, QS8-955, QS8-970, QS8-971, QS8-974, QS8-977, QS8-987 en QS8-988.

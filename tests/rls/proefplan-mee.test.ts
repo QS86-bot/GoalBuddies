@@ -8,7 +8,7 @@ import { anonDb, createTestUser, doelsoort, removeTestUsers, type TestDb, type T
 import { psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * Een proefplan gaat tijdelijk mee naar het account — 0367, QS8-952.
+ * Een proefplan gaat tijdelijk mee naar het account — 0396, QS8-952.
  *
  * De belofte: een bezoeker zonder account zet één plan weg, alleen wie de sleutel heeft én is ingelogd haalt het op,
  * precies één account krijgt het, en na de termijn is het weg.
@@ -46,7 +46,7 @@ async function haal(wie: TestUser, sleutel: string | null) {
 
 const aantal = () => Number(psql('select count(*) from proefplannen'));
 
-describe.skipIf(!beschikbaar)('een proefplan gaat mee naar het account (0367)', () => {
+describe.skipIf(!beschikbaar)('een proefplan gaat mee naar het account (0396)', () => {
   let alice: TestUser;
   let bob: TestUser;
 

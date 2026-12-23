@@ -1,4 +1,4 @@
--- 0367_een_proefplan_gaat_tijdelijk_mee_naar_het_account.sql — een bezoeker zonder
+-- 0396_een_proefplan_gaat_tijdelijk_mee_naar_het_account.sql — een bezoeker zonder
 -- account laat zijn proefplan tijdelijk op de server staan en haalt het op na het
 -- aanmelden (QS8-952, besluit Quinten 22-12-2026, optie b).
 --
