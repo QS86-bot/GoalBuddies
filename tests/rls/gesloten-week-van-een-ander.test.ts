@@ -42,6 +42,12 @@ interface Uitslag {
   data: Rij[] | null;
   error: { code: string; message: string } | null;
 }
+/** De helper staat (nog) niet in `database.types.ts`, dat productie volgt. */
+interface RpcDb {
+  rpc(functie: string, argumenten: object): PromiseLike<{ data: unknown; error: { code: string } | null }>;
+}
+const rpc = (wie: TestUser, argumenten: object) =>
+  (wie.db as unknown as RpcDb).rpc('groepsgenoot_ziet_weekdoel', argumenten);
 interface LosDb {
   from(tabel: string): {
     select(kolommen: string): { in(kolom: string, waarden: string[]): PromiseLike<Uitslag> };
@@ -66,7 +72,9 @@ function id<T>(m: Map<Soort, T>, s: Soort): T {
 
 async function lees(wie: TestUser, tabel: 'weekly_goals' | 'completions' | 'goal_dashboard', kolom: string, ids: string[]) {
   const db = wie.db as unknown as LosDb;
-  const { data, error } = await db.from(tabel).select(CENSUS[tabel].kolommen).in(kolom, ids);
+  const census = CENSUS[tabel];
+  if (!census) throw new Error(`geen CENSUS voor ${tabel}`);
+  const { data, error } = await db.from(tabel).select(census.kolommen).in(kolom, ids);
   if (error) throw new Error(`${tabel}: ${error.code} ${error.message}`);
   return data ?? [];
 }
@@ -222,10 +230,10 @@ describe.skipIf(!beschikbaar)('een gesloten week van een ander verdwijnt altijd,
       .single();
     if (w.error) throw new Error(`deze week: ${w.error.message}`);
     const vreemde = await createTestUser('gesloten-vreemde');
-    const antwoord = await vreemde.db.rpc('groepsgenoot_ziet_weekdoel', { p_weekly_goal_id: w.data.id });
+    const antwoord = await rpc(vreemde, { p_weekly_goal_id: w.data.id });
     expect(antwoord.error).toBeNull();
     expect(antwoord.data).toBe(false);
-    const vanBram = await bram.db.rpc('groepsgenoot_ziet_weekdoel', { p_weekly_goal_id: w.data.id });
+    const vanBram = await rpc(bram, { p_weekly_goal_id: w.data.id });
     expect(vanBram.data, 'tegenproef: voor Bram is hetzelfde antwoord true').toBe(true);
   }, TIJD);
 
@@ -236,13 +244,9 @@ describe.skipIf(!beschikbaar)('een gesloten week van een ander verdwijnt altijd,
    *    weekdoel-id aan. Een verzonnen id zegt niets, en een datum doorgeven kan niet meer.
    */
   it('de helper neemt geen datum aan, en een verzonnen id zegt niets', async () => {
-    const metDatum = await bram.db.rpc('groepsgenoot_ziet_weekdoel', {
-      p_goal_id: id(doel, 'gemist'),
-      p_cycle_start: deze,
-      p_status: 'todo',
-    } as never);
+    const metDatum = await rpc(bram, { p_goal_id: id(doel, 'gemist'), p_cycle_start: deze, p_status: 'todo' });
     expect(metDatum.error, 'de vorm met een datum bestaat niet meer').not.toBeNull();
-    const verzonnen = await bram.db.rpc('groepsgenoot_ziet_weekdoel', { p_weekly_goal_id: crypto.randomUUID() });
+    const verzonnen = await rpc(bram, { p_weekly_goal_id: crypto.randomUUID() });
     expect(verzonnen.error).toBeNull();
     expect(verzonnen.data).toBe(false);
   }, TIJD);

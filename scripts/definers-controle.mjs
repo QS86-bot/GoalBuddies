@@ -731,6 +731,12 @@ const LEESREGISTER = new Map([
   ['lid_van_open_groep', 'Predicaat op `m.user_id = auth.uid()` plus `zichtbaarheid = open`. Draagt de grendel van A54.'],
   ['lid_van_levende_groep', 'Predicaat op `m.user_id = auth.uid()`, actief lid van een groep die niet gearchiveerd is (A57, 0333). Zelfde lichaam als is_group_member() (0329); een eigen naam zodat een latere versoepeling daarvan het klassement niet meeneemt.'],
   ['shares_group_with_user', 'Predicaat op `mine.user_id = auth.uid()`; béíde kanten moeten actief lid zijn.'],
+  [
+    'groepsgenoot_ziet_weekdoel',
+    'Predicaat van `weekly_goals_select` (QS8-1041, 0419). Poort: `shares_group_with_goal(w.goal_id)`, dus de kijker is actief lid ' +
+      'van een groep met de eigenaar. Neemt alleen een bestaand weekdoel-id aan en leest datum en status zelf, zodat hij geen orakel ' +
+      'is op `profiles.tz` (security-review). Getoetst in `tests/rls/gesloten-week-van-een-ander.test.ts`.',
+  ],
   ['shares_group_with_goal', 'Predicaat op `m.user_id = auth.uid()`; de kijker én de eigenaar moeten actief lid zijn en de groep niet gearchiveerd.'],
   [
     'straf_groepsband_klopt_voor_mij',
