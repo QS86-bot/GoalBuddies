@@ -1,7 +1,6 @@
 -- 0429_een_aanvrager_trekt_zijn_aanvraag_in.sql — wie lidmaatschap aanvroeg, kan dat terugnemen, en dan verdwijnt zijn naam bij de beheerder (QS8-1028)
 --
--- ⚠️ VOORLOPIG NUMMER, net als 0425 op deze tak. De batch hernummert
---    (`npm run migratie:hernummer`).
+-- ⚠️ Nummer van de batch van ronde 2 (was 0421). Leunt op 0425 (zelfde issue).
 --
 -- ROLLBACK-PAD:
 --   drop function if exists public.trek_lidmaatschapsaanvraag_in(uuid);
