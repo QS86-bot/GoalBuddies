@@ -119,6 +119,12 @@ const VRAAG = `
  * @type {Record<string, { bestand: string, reden: string }>}
  */
 export const GEEN_AANROEPER_STUURT_NULL = {
+  'mijn_groepstoestemmingen.p_group_id': {
+    bestand: 'src/modules/buddies/toestemming.ts',
+    reden:
+      'Alle groepen is het weglaten van de sleutel en geen `null`: ' +
+      '`...(groupId === undefined ? {} : { p_group_id: groupId })` (QS8-925).',
+  },
   'beslis_deadline_verzoek.p_note': {
     bestand: 'src/modules/goals/deadline.ts',
     reden:
