@@ -1,4 +1,4 @@
-import { Platform, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { inspringing, space } from '../theme';
 
@@ -6,15 +6,18 @@ import { Button } from './Button';
 import { EmptyState } from './EmptyState';
 import { Kopregel } from './Kopregel';
 import type { Kaartsymbool } from './kaartsymbolen';
-import { heeftGrofteWijzer, sectieInspringing } from './raakmaat';
 import { MetSymbool } from './Symboolrondje';
 import { Body, Caption, Sectiekop } from './Text';
 import { Toelichting } from './Toelichting';
 
 /**
- * Een sectie in een detailscherm (QS8-898): de kop springt 19 in, op een aanraakscherm 36, zoals
- * `.detail-sectie > .sectie-titel` in de Status Tracker (`index.css:2729-2731`, `:2849-2852`). De hulptekst en de
- * lege staat staan op dezelfde x, en niet tegen de kaartrand.
+ * Een sectie in een detailscherm. De hulptekst, de fout, de actie en de lege staat staan op de x van de kop.
+ *
+ * ⚠️ **Zonder rondje springt de kop niet in** (QS8-1034, besluit Quinten 23-12-2026, optie (a)). Tot dan sprong hij 19
+ *    in (36 op een aanraakscherm), zoals `.sectie-titel` in de Status Tracker (QS8-898), terwijl de tekst eronder op de
+ *    kaartrand stond: de kop stond dan niet gelijk met zijn eigen tekst. Nu staan kop, hulptekst en tekst op één x.
+ *    **Met een rondje** staat het rondje op die x en de kop 36 verder (QS8-996). `tests/browser/kaartkop.test.ts`
+ *    meet beide in een browser.
  *
  * ⚠️ De regels eronder springen niet mee: die staan op hun eigen x (`Regel.tsx`), net als in de tracker.
  * ⚠️ Is `leeg` gezet, dan worden `children` niet gerenderd: een sectie is leeg of vol, niet allebei.
@@ -22,8 +25,8 @@ import { Toelichting } from './Toelichting';
 interface Props {
   readonly kop: string;
   /**
-   * Het rondje links van de kop (QS8-996). Het staat in de inspringing: op een aanraakscherm verschuift de kop niet, met
-   * een muis springt de hele sectie dan 36 in in plaats van 19.
+   * Het rondje links van de kop (QS8-996), op de x van de tekst eronder; de kop en de hulptekst staan 36 verder.
+   * Zonder rondje springt niets in (QS8-1034).
    */
   readonly symbool?: Kaartsymbool | undefined;
   readonly hulp?: string | undefined;
@@ -65,11 +68,11 @@ function Kop({ kop, symbool }: Pick<Props, 'kop' | 'symbool'>) {
 }
 
 export function Sectie({ kop, symbool, hulp, hulpNormaal = false, toelichting, fout, actie, leeg, acties, children }: Props) {
-  const inspring = symbool === undefined ? sectieInspringing(Platform.OS, heeftGrofteWijzer()) : inspringing.grof;
+  const inspring = symbool === undefined ? 0 : inspringing.grof;
   return (
     <View testID="sectie" style={styles.sectie}>
       {toelichting === undefined ? (
-        <View testID="sectie-kop" style={{ paddingLeft: symbool === undefined ? inspring : 0 }}>
+        <View testID="sectie-kop">
           <Kopregel acties={acties}>
             <Kop kop={kop} symbool={symbool} />
           </Kopregel>
@@ -80,7 +83,7 @@ export function Sectie({ kop, symbool, hulp, hulpNormaal = false, toelichting, f
           tekst={toelichting}
           kop={<Kop kop={kop} symbool={symbool} />}
           inspring={inspring}
-          kopInspring={symbool === undefined ? inspring : 0}
+          kopInspring={0}
           acties={acties}
         />
       )}
