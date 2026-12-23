@@ -12,7 +12,7 @@ import {
   type Risico,
 } from '@/modules/goals';
 import { Belofteverwijzing, verwijzingsdoel } from '@/schermen/belofte';
-import { opmaaktaal, t } from '@/shared/i18n';
+import { opmaaktaal, t, tAantal } from '@/shared/i18n';
 import { space } from '@/shared/theme';
 import { localDateIn, now, toonDatum } from '@/shared/time';
 import {
@@ -32,6 +32,7 @@ import {
   Screen,
   type Markering,
   type StipVorm,
+  Knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -114,7 +115,7 @@ export default function Doelen() {
   const vandaag = profiel ? localDateIn(profiel.tz, now()) : null;
 
   return (
-    <Screen title={t('doelen.titel')} kop={<Paginakop titel={t('doelen.titel')} />}>
+    <Screen title={t('doelen.titel')} kop={<Paginakop titel={t('doelen.titel')} acties={<Doelacties />} />}>
       {/*
         ⚠️ **Boven de lijst en niet eronder** — QS8-226, punt 2. Hij stond
            onderaan, ónder de paginering: bij drie doelen moest je ervoor
@@ -143,14 +144,6 @@ export default function Doelen() {
         doelId={verwijzingsdoel({ paginaNr, totaal: pagina?.totaal, doelIds: rijen.map((d) => d.id) })}
       />
 
-      <Pictogramknop
-        glyph="plus"
-        block
-        tekst={t('doelen.nieuw')}
-        accessibilityLabel={t('doelen.nieuw')}
-        onPress={() => router.push('/doel/plan')}
-      />
-
       {/*
         ⚠️ **Het formulier blijft, als bewuste tweede keuze.** De kop van
            `plan.tsx` schrijft het zelf voor: *"`/doel/nieuw` blijft bestaan als
@@ -169,7 +162,7 @@ export default function Doelen() {
         isEmpty={() => rijen.length === 0}
         onRetry={herlaad}
         empty={{
-          title: t('doelen.leeg_titel'),
+          symbool: 'doelen', title: t('doelen.leeg_titel'),
           body: t('doelen.leeg_tekst'),
         }}
       >
@@ -194,7 +187,7 @@ export default function Doelen() {
                 <Caption>
                   {t('doelen.van_totaal', { aantal: rijen.length, totaal: pagina?.totaal ?? 0 })}
                 </Caption>
-                <Button
+                <Button symbool="chevron-down"
                   variant="secundair"
                   block
                   onPress={() => {
@@ -268,7 +261,7 @@ function DoelKaart({
               {t('doelen.datum_verstreken')}
             </Caption>
           ) : (
-            <Caption>{t('doelen.weken_afgerond', { n: doel.weekly_approved ?? 0 })}</Caption>
+            <Caption>{tAantal('doelen.weken_afgerond', doel.weekly_approved ?? 0)}</Caption>
           )}
         </>
       }
@@ -285,3 +278,14 @@ const styles = StyleSheet.create({
 // ⚠️ QS8-705: een renderfout op dit tabblad is een foutstaat met herstelknop en
 //    geen wit scherm. Zie `src/shared/ui/TabFout.tsx`.
 export { TabFout as ErrorBoundary } from '@/shared/ui';
+
+/** Naast de paginatitel (QS8-1000): een nieuw doel met de Doelcoach, en een kant-en-klaar doel zoeken. */
+function Doelacties() {
+  const router = useRouter();
+  return (
+    <Knoppenrij>
+      <Pictogramknop glyph="magnify" accessibilityLabel={t('doelen.sjablonen')} onPress={() => router.push('/doel/sjablonen')} />
+      <Pictogramknop glyph="plus" accessibilityLabel={t('doelen.nieuw')} onPress={() => router.push('/doel/plan')} />
+    </Knoppenrij>
+  );
+}

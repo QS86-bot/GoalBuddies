@@ -30,7 +30,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { addDays, now, userCycle } from '../../src/shared/time';
-import { adminDb, createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import { koppelDoel, adminDb, createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 
 const SETUP_TIMEOUT = 240_000;
 const TEST_TIMEOUT = 60_000;
@@ -69,9 +69,7 @@ describe.runIf(rlsTestsConfigured)('het model bepaalt de punten, niet de client'
     if (doel.error) throw new Error(`doel: ${doel.error.message}`);
     doelId = doel.data.id;
 
-    const link = await anna.db
-      .from('goal_group_links')
-      .insert({ goal_id: doelId, group_id: groep.id });
+    const link = await koppelDoel(anna.db, { goal_id: doelId, group_id: groep.id });
     if (link.error) throw new Error(`koppeling: ${link.error.message}`);
   }, SETUP_TIMEOUT);
 

@@ -7,7 +7,7 @@ import {
   kettingVulling,
   dezeWeekLabel,
   ledenrijLabel,
-  milestoneProgress,
+  mijlpaalProcent,
   rangeState,
   besteReeksLabel,
   streakLabel,
@@ -116,18 +116,28 @@ describe('rangeState — wat de eigenaar ziet', () => {
   });
 });
 
-describe('milestoneProgress', () => {
-  it('rekent mijlpalen om naar een deel van 1', () => {
-    expect(milestoneProgress(3, 12)).toBe(0.25);
+describe('mijlpaalProcent', () => {
+  it('telt mijlpalen en niets anders', () => {
+    expect(mijlpaalProcent(3, 12)).toBe(25);
   });
 
-  it('geeft 0 als er nog geen mijlpalen zijn — niet NaN', () => {
-    expect(milestoneProgress(0, 0)).toBe(0);
+  it('rondt naar beneden af, zodat 100 alleen bij alles gehaald staat', () => {
+    expect(mijlpaalProcent(2, 3)).toBe(66);
+    expect(mijlpaalProcent(199, 200)).toBe(99);
+    expect(mijlpaalProcent(5, 5)).toBe(100);
   });
 
-  it('kan niet boven 1 of onder 0 uitkomen', () => {
-    expect(milestoneProgress(15, 12)).toBe(1);
-    expect(milestoneProgress(-3, 12)).toBe(0);
+  it('verliest geen procent aan de komma (29 van 100 is 29)', () => {
+    expect(mijlpaalProcent(29, 100)).toBe(29);
+  });
+
+  it('geeft 0 bij een doel zonder mijlpalen in plaats van NaN', () => {
+    expect(mijlpaalProcent(0, 0)).toBe(0);
+  });
+
+  it('blijft binnen 0 en 100', () => {
+    expect(mijlpaalProcent(15, 12)).toBe(100);
+    expect(mijlpaalProcent(-3, 12)).toBe(0);
   });
 });
 

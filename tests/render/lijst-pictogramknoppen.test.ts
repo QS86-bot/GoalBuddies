@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { t } from '../../src/shared/i18n';
 import { renderScherm, ruimAllesOp } from './scherm';
 
 /**
@@ -81,11 +82,13 @@ describe('De acties onder een To-do-regel', () => {
     for (const naam of NAMEN) expect(namen, naam).toContain(naam);
   });
 
-  it('er staat geen zichtbare tekst meer in de regel, behalve de taak zelf', async () => {
+  // QS8-1000 (keuze 11): alleen de prullenbak draagt een woord.
+  it('er staat geen zichtbare tekst in de regel, behalve de taak zelf en het woord bij de prullenbak', async () => {
     const kolom = await toonLijst();
     for (const knop of kolom.querySelectorAll('[role="button"]')) {
       if (!NAMEN.includes(knop.getAttribute('aria-label') ?? '')) continue;
-      expect(knop.textContent, knop.getAttribute('aria-label') ?? '').toBe('');
+      const naam = knop.getAttribute('aria-label') ?? '';
+      expect(knop.textContent, naam).toBe(naam === t('lijst.verwijderen_label', { titel: 'Brood halen' }) ? t('knop.verwijderen') : '');
     }
     for (const naam of NAMEN) expect(kolom.textContent ?? '').not.toContain(naam);
   });

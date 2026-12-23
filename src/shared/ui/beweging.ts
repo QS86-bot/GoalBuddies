@@ -50,3 +50,6 @@ export function bewegingsStijl(reduced: boolean, web: boolean, ms: number): Bewe
 export function bewegingsDuur(reduced: boolean, ms: number): number {
   return reduced ? 0 : ms;
 }
+
+/** De zachte opkomst van de kaarten op Vandaag (QS8-1002): duur in ms en hoeveel punten ze van onderen komen. */
+export const OPKOMST = { ms: 280, van: 6 } as const;
