@@ -9,7 +9,9 @@ const shareAsync = vi.fn<(uri: string, opties: unknown) => Promise<void>>();
 const captureRef = vi.fn<(ref: unknown, opties: unknown) => Promise<string>>();
 
 vi.mock('expo-sharing', () => ({ isAvailableAsync, shareAsync }));
-vi.mock('react-native-view-shot', () => ({ captureRef }));
+const releaseCapture = vi.fn<(uri: string) => void>();
+
+vi.mock('react-native-view-shot', () => ({ captureRef, releaseCapture }));
 
 const { deelKaart } = await import('../../src/schermen/groepbeheer/deelkaart-delen.native');
 
@@ -27,6 +29,14 @@ describe('deelKaart op de telefoon', () => {
     expect(await deelKaart(kaart)).toBe('gedeeld');
     expect(captureRef).toHaveBeenCalledWith(kaart, { format: 'png', result: 'tmpfile' });
     expect(shareAsync).toHaveBeenCalledWith('file:///tmp/kaart.png', { mimeType: 'image/png', UTI: 'public.png' });
+  });
+
+  it('ruimt het vorige bestand pas bij de volgende deelactie op', async () => {
+    captureRef.mockResolvedValueOnce('file:///tmp/een.png').mockResolvedValueOnce('file:///tmp/twee.png');
+    await deelKaart(kaart);
+    releaseCapture.mockClear();
+    await deelKaart(kaart);
+    expect(releaseCapture.mock.calls).toEqual([['file:///tmp/een.png']]);
   });
 
   it('legt niets vast als het toestel niet kan delen', async () => {

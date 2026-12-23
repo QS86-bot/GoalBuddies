@@ -14,7 +14,8 @@
       "supportsTablet": true,
       "bundleIdentifier": "nl.qprojects.goalbuddies",
       "infoPlist": {
-        "CFBundleAllowMixedLocalizations": true
+        "CFBundleAllowMixedLocalizations": true,
+        "NSPhotoLibraryAddUsageDescription": "GoalBuddies asks for access to save the share card to your photos."
       }
     },
     "android": {

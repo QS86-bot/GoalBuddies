@@ -12,6 +12,12 @@ De kaart komt alleen op het scherm als `deelbareKaart()` hem geeft, dus de voorw
 
 Besluit van Quinten, 23-12-2026 (via orchestrator B): de knop heet "Deel als afbeelding" en de regel over de schermafbeelding vervalt; na het delen komt geen bevestiging, omdat het deelvenster niet meldt of er echt gedeeld is; bij een mislukking staat er "Delen lukt hier niet. Maak een schermafbeelding". Ook de twee pakketten en de nieuwe native build zijn akkoord. Er is geen afdruk: de wijziging is alleen op de telefoon zichtbaar en die is hier niet na te bootsen.
 
+Besluit van Quinten, 23-12-2026 (MC6): `NSPhotoLibraryAddUsageDescription` staat in `app.json` en `locales/nl.json`, omdat het deelvenster op iOS "Bewaar afbeelding" aanbiedt.
+
+## De controle op hoofdletters
+
+`casing:controle` vouwde `.native` in de stam en meldde daardoor `deelkaart-delen.ts` naast `deelkaart-delen.native.ts`. Een platformpaar met precies dezelfde hoofdletters breekt op geen enkel bestandssysteem en mag nu; een verschil in hoofdletters en twee extensies zonder suffix blijven rood.
+
 ## De twee dependencies
 
 | | `react-native-view-shot` | `expo-sharing` |
@@ -34,3 +40,4 @@ De webbouw (`npm run build`) bevat geen `html2canvas`, `RNViewShot` of `ExpoShar
 
 - Op een toestel of simulator is niets gedraaid. Dat de PNG er goed uitziet en dat het deelvenster opent, is niet gezien.
 - Beide pakketten hebben native code: er is een nieuwe native build nodig.
+- Dat de app zonder de toestemmingstekst sluit bij "Bewaar afbeelding" is bekend iOS-gedrag en hier niet gemeten.
