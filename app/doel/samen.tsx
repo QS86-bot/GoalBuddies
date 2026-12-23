@@ -28,7 +28,7 @@ import {
 } from '@/modules/buddies';
 import { categorieLabels, fetchDoel } from '@/modules/goals';
 import { type Categorie } from '@/shared/categorieen';
-import { opmaaktaal, t } from '@/shared/i18n';
+import { opmaaktaal, t, tAantal } from '@/shared/i18n';
 import { localDateIn, now, type TimeZone } from '@/shared/time';
 import {
   AsyncView,
@@ -651,7 +651,7 @@ function Aanmelden({
              wég in plaats van "je mag niets meer" te beweren op grond van een
              mislukte aanroep. De database blijft de rem.
         */}
-        {over === null ? null : <Caption>{t('buddyzoek.over_vandaag', { aantal: String(over) })}</Caption>}
+        {over === null || over === undefined ? null : <Caption>{tAantal('buddyzoek.over_vandaag', over)}</Caption>}
       </>
     );
   }

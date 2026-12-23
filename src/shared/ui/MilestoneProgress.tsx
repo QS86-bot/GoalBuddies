@@ -1,6 +1,6 @@
 import { Platform, StyleSheet, View } from 'react-native';
 
-import { t } from '../i18n';
+import { t, tAantal } from '../i18n';
 
 import { radius, useTheme } from '../theme';
 
@@ -40,7 +40,7 @@ export function MilestoneProgress({ done, total, showCount = true }: Props) {
     <View
       style={styles.blok}
       accessibilityRole="progressbar"
-      accessibilityLabel={t('mijlpaal.voortgang_label', { gehaald: done, totaal: total })}
+      accessibilityLabel={tAantal('mijlpaal.voortgang_label', total, { gehaald: done, totaal: total })}
       accessibilityValue={{ min: 0, max: 100, now: percentage }}
     >
       <View style={[styles.spoor, { backgroundColor: theme.colors.panelDark }]}>
@@ -58,7 +58,7 @@ export function MilestoneProgress({ done, total, showCount = true }: Props) {
 
       {showCount ? (
         <Caption>
-          {total === 0 ? t('mijlpalen.geen') : t('mijlpalen.voortgang', { done, total })}
+          {total === 0 ? t('mijlpalen.geen') : tAantal('mijlpalen.voortgang', total, { done, total })}
         </Caption>
       ) : null}
     </View>
