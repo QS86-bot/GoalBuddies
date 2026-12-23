@@ -87,7 +87,7 @@ export default function Deelnemen() {
         <Body muted>{t('deelnemen.werkt_niet_uitleg')}</Body>
       </Card>
 
-      <Button variant="stil" block onPress={terug}>
+      <Button symbool="arrow-left" variant="stil" block onPress={terug}>
         {t('deelnemen.terug')}
       </Button>
     </Screen>

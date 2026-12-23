@@ -44,7 +44,6 @@ export function Beginschermbanner() {
       <Sectie kop={t('installeren.ios_titel')} hulp={t('installeren.ios_stappen')}>
         <Pictogramknop
           glyph="close"
-          tekst={t('installeren.ios_sluit')}
           accessibilityLabel={t('installeren.ios_sluit')}
           onPress={sluit}
         />
