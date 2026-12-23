@@ -132,7 +132,8 @@ export const LANGSTE = Object.freeze({
   'app/': 259, // 260 tot QS8-1024 de beloning van het doel in `knoppen` van het veld zette.
   // ⚠️ Stond op 70 (`Weekplanblok`) tot QS8-912 de vier tekstknoppen per stap door symbolen verving; 68 tot QS8-912 de weghaal- en meldknop van ChatRegel verving.
   // ⚠️ 66 → 65 op 22-12-2026 (QS8-926): `rangeState()` (66) zakte onder de vijftig; de langste is nu `ChatRegel`.
-  'src/shared/ui/': 65,
+  //    Terug op 66 bij de merge van main op 23-12-2026: de functie op `src/shared/ui/risico.ts:86` is daar 66 (QS8-1008).
+  'src/shared/ui/': 66,
   'scripts/': 205,
   // ⚠️ Stond op 280 (`draaiRollover`) tot QS8-424 die functie splitste.
   // ⚠️ Stond op 115 (de handler van `doelcoach`) tot QS8-965 het weigeren en claimen eruit haalde.
