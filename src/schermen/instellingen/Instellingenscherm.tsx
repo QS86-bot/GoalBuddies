@@ -242,8 +242,8 @@ function Lijst({
     />
   );
   if (!breed) {
-    // ⚠️ Smal (en op Profiel) is elke rij een eigen kaart, met dezelfde tussenruimte als tussen de kaarten op
-    //    Profiel en in een paneel (`space.blokGap + 3`) — verzoek Quinten 23-12-2026 op #1061.
+    // ⚠️ Smal (en op Profiel) is elke rij een eigen kaart, met `KAARTAFSTAND` ertussen — verzoek Quinten
+    //    23-12-2026 op #1061.
     return (
       <View style={styles.losseLijst} accessibilityLabel={t('instellingen.lijst_label')}>
         {ONDERDELEN.map((o) => (
@@ -334,14 +334,25 @@ export function Instellingenscherm({ onderdeel }: { readonly onderdeel?: string 
   return gekozen === null ? <Lijst actief={null} breed={false} /> : <Paneel onderdeel={gekozen} />;
 }
 
+/**
+ * De ruimte tussen twee kaarten op Profiel en op elke profielsubpagina — verzoek Quinten 23-12-2026 op #1061:
+ * "ruimte tussen deze blokken, net als in de InfluCoach app".
+ *
+ * 📏 Gemeten in InfluCoach (a0c86c8, `src/styles.css`): een kaart op een profielsubpagina heeft
+ *    `margin: 0 0 11px`, en dat is precies `space.blokGap`. Geen eigen getal: één token, op één plek, zodat de lijst
+ *    op Profiel, de naamkaart en de panelen niet uit elkaar lopen. `Uiterlijkscherm` volgt zijn eigen dichtheid
+ *    (`afstand.l`) en valt hier bewust buiten.
+ */
+export const KAARTAFSTAND = space.blokGap;
+
 const styles = StyleSheet.create({
   naast: { flexDirection: 'row', gap: space.blokGap, alignItems: 'flex-start' },
   lijst: { borderWidth: 1, borderRadius: vorm.hoek, overflow: 'hidden' },
   lijstBreed: { width: 220, flexShrink: 0 },
-  losseLijst: { gap: space.blokGap + 3 },
+  losseLijst: { gap: KAARTAFSTAND },
   // De rij draagt zelf de binnenruimte; de kaart levert rand, hoek (`vorm.hoek`), vlak en schaduw.
   rijkaart: { paddingVertical: 0, paddingHorizontal: 0, gap: 0, overflow: 'hidden' },
-  paneel: { gap: space.blokGap + 3, flex: 1 },
+  paneel: { gap: KAARTAFSTAND, flex: 1 },
   rij: {
     flexDirection: 'row',
     alignItems: 'center',

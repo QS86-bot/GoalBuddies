@@ -25,7 +25,7 @@ import {
   Sectie,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
-import { Onderdelenlijst } from '@/schermen/instellingen';
+import { KAARTAFSTAND, Onderdelenlijst } from '@/schermen/instellingen';
 
 /**
  * Profiel — jezelf, en daaronder de acht onderdelen die tot QS8-1038 Instellingen waren (besluit Quinten 23-12-2026).
@@ -154,7 +154,8 @@ function MeldingenIngang() {
 }
 
 const styles = StyleSheet.create({
-  blokken: { gap: space.blokGap + 3 },
+  // Dezelfde afstand als tussen de rijen eronder en de kaarten op een subpagina (#1061).
+  blokken: { gap: KAARTAFSTAND },
   kop: { flexDirection: 'row', gap: space.blokGap, alignItems: 'center' },
   kopTekst: { gap: 2, flex: 1 },
 });
