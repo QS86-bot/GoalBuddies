@@ -1042,6 +1042,11 @@ verschil uit de fout.
 3. De twee functies deployen. Meting: geen `…_venster_onbekend` of `…_venster_fout` in Sentry, en een
    tweede aanroep in hetzelfde uur antwoordt `{"ok":true,"overgeslagen":"loopt_al"}`.
 
+⚠️ **Stap 2 en 3 in dezelfde ronde, zeker als 0350 meegaat** (QS8-1012). Een functie van vóór 0349 sluit het
+venster niet, en `herkans_uurjob()` roept de job dan elk uur een tweede keer aan. 📏 Op 22-12-2026 zat er twaalf
+uur tussen: 13 herkansingen van `rollover` en 12 van `notificaties`, alle hoofdruns geslaagd, geen punt of melding
+dubbel. `uurjobs:controle` is dan rood en blijft dat tot ongeveer een etmaal na de deploy.
+
 Andersom (eerst de functies) werkt ook: `PGRST202` geeft `zonder_venster` en de run gaat door, maar elke
 volledige run meldt dan `…_venster_onbekend`. Rollback: de `ROLLBACK-PAD`-kop van 0349.
 

@@ -19,9 +19,18 @@ export type Symboolglyph = React.ComponentProps<typeof MaterialCommunityIcons>['
 
 const RONDJE = 30;
 const GLYPH = 18;
+/** De grote maat, boven een lege staat (QS8-998). */
+const GROOT = 44;
+const GLYPH_GROOT = 24;
 const TUSSENRUIMTE = inspringing.grof - RONDJE;
 
-export function Symboolrondje({ glyph, toon }: { readonly glyph: Symboolglyph; readonly toon: Symbooltoon }) {
+interface RondjeProps {
+  readonly glyph: Symboolglyph;
+  readonly toon: Symbooltoon;
+  readonly groot?: boolean;
+}
+
+export function Symboolrondje({ glyph, toon, groot = false }: RondjeProps) {
   const theme = useTheme();
   const kleur = rondjekleuren(toon, theme.colors, theme.dark);
   return (
@@ -30,9 +39,9 @@ export function Symboolrondje({ glyph, toon }: { readonly glyph: Symboolglyph; r
       aria-hidden
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={[styles.rondje, { backgroundColor: kleur.vlak }]}
+      style={[styles.rondje, groot ? styles.groot : null, { backgroundColor: kleur.vlak }]}
     >
-      <MaterialCommunityIcons name={glyph} size={GLYPH} color={kleur.symbool} />
+      <MaterialCommunityIcons name={glyph} size={groot ? GLYPH_GROOT : GLYPH} color={kleur.symbool} />
     </View>
   );
 }
@@ -58,6 +67,7 @@ export function Kaartkop({ symbool, children }: { readonly symbool: Kaartsymbool
 
 const styles = StyleSheet.create({
   rondje: { width: RONDJE, height: RONDJE, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  groot: { width: GROOT, height: GROOT },
   rij: { flexDirection: 'row', alignItems: 'center', gap: TUSSENRUIMTE },
   titel: { flexShrink: 1 },
 });

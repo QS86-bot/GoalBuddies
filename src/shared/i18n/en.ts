@@ -257,7 +257,9 @@ export const en: Record<Sleutel, string> = {
 
   'risico.on_track.geen_geschiedenis':
     'No history to go on yet, and that is fine. A new goal starts on track.',
-  'risico.on_track.tempo':
+  'risico.on_track.tempo_een':
+    'You made last week, with {mijlpalen} to go in {weken}. That will work out.',
+  'risico.on_track.tempo_meer':
     'You made {gehaald} of your last {weken_bekeken}, with {mijlpalen} to go in {weken}. That will work out.',
   'risico.on_track.kaal': 'Your pace is enough for what is left.',
 
@@ -325,6 +327,10 @@ export const en: Record<Sleutel, string> = {
   'mijlpalen.geen': 'No milestones yet',
   'mijlpalen.voortgang_een': '{done} of {total} milestone',
   'mijlpalen.voortgang_meer': '{done} of {total} milestones',
+
+  'keuzelijst.kies': 'Choose',
+  'keuzelijst.niets_gekozen': 'nothing chosen yet',
+  'keuzelijst.veld': '{label}: {keuze}',
 
   'datumkeuze.kies': 'Pick a date',
   'datumkeuze.niets_gekozen': 'no date yet',
@@ -501,6 +507,8 @@ export const en: Record<Sleutel, string> = {
   'onboarding.overslaan': 'Skip',
 
   // Navigation — QS8-211. Deliberately separate from any one screen.
+  'knop.verwijderen': 'Delete',
+  'knop.weghalen': 'Remove',
   'nav.terug': 'Back',
   'nav.naar_overzicht': 'Done, to my overview',
   'onboarding.profiel_titel': 'A bit about you',
@@ -2383,7 +2391,6 @@ export const en: Record<Sleutel, string> = {
   'weekplan.eerstvolgende': 'Slides in first',
   'weekplan.over_weken_een': 'In 1 week',
   'weekplan.over_weken_meer': 'In {weken} weeks',
-  'weekplan.start_nu': 'Start this one now',
   'weekplan.start_nu_label': 'Start "{titel}" this week',
   'weekplan.verwijder_label': 'Remove "{titel}" from the plan',
   'weekplan.bijstellen_label': 'Adjust "{titel}"',
@@ -3296,6 +3303,7 @@ export const en: Record<Sleutel, string> = {
     'Name of the team',
   'organisatie.team_naam_hint':
     'At least two characters, 60 at most.',
+  'organisatie.team_annuleren': 'Cancel',
   'organisatie.team_opslaan':
     'Create',
   'organisatie.team_aanmaken_mislukt':
@@ -3539,6 +3547,7 @@ export const en: Record<Sleutel, string> = {
   'nietgevonden.tekst': 'The address is wrong, or the page is no longer there.',
   'nietgevonden.naar_begin': 'Go to the start',
   'verbinding.offline_kop': 'No connection',
+  'toelichting.label': 'Explanation about {onderwerp}',
   'verbinding.offline_tekst': 'GoalBuddies opens without internet, but your goals, groups and messages only load once you are back online.',
   'verbinding.nieuwe_versie': 'A new version of GoalBuddies is available.',
   'verbinding.vernieuwen': 'Refresh',
