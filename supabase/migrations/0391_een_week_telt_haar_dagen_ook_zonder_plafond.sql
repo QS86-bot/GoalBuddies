@@ -2,10 +2,10 @@
 --
 -- ROLLBACK-PAD, in deze volgorde:
 --   Zet `niveau_uit_dagen()` terug naar de vorige versie (0140 §7, of die van QS8-983 als die geland is),
---   `recalc_goal_max_points()` naar 0002 §5 en `weekplanstap_heeft_dagen()` naar 0367 §2 (create or replace).
+--   `recalc_goal_max_points()` naar 0002 §5 en `weekplanstap_heeft_dagen()` naar 0390 §2 (create or replace).
 --   Zet `herbereken_risico()` terug naar 0163.
 --   Zet de trigger `weekly_goals_recalc_max_points` terug naar `update of points_ceiling, status, goal_id`.
---   Zet de CHECK `weekly_plan_steps_dagen_geordend` terug naar 0367 §1.
+--   Zet de CHECK `weekly_plan_steps_dagen_geordend` terug naar 0390 §1.
 --   ⚠️ Die laatste stap faalt zolang er planstappen met een vloer zonder plafond zijn. Laat `weekly_goals_dagen_geordend`
 --      staan: de vorm uit 0140 is ruimer en liet ook vloer 99 door.
 --   ⚠️ Met de oude `niveau_uit_dagen()` is elke week met vloer zonder plafond weer +2 waard zonder afvinking.
@@ -189,7 +189,7 @@ create trigger weekly_goals_recalc_max_points
 -- 4. Een planstap op een ritme-doel heeft een vloer óf een plafond
 -- ---------------------------------------------------------------------------
 --
--- Woordelijk 0367 §2; alleen de eerste regel is anders.
+-- Woordelijk 0390 §2; alleen de eerste regel is anders.
 
 create or replace function public.weekplanstap_heeft_dagen()
   returns trigger

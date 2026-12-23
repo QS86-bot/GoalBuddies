@@ -210,8 +210,8 @@ begin
         'huddle_day',     g.huddle_day,
         'zichtbaarheid',  g.zichtbaarheid,
         'klassement_aan', g.klassement_aan,
-        -- QS8-925 (0370), in de batch erbij: de kale kaart noemt de ruimere standaard nooit.
-        'ruim_standaard', false,
+        -- QS8-925 (0370), in de batch erbij: dezelfde boolean over de groep als op de kale kaart hieronder.
+        'ruim_standaard', g.ruim_standaard,
         'teamgroep',      false,
         'detailed',       false,
         'members',        '[]'::jsonb
@@ -245,8 +245,9 @@ begin
       'huddle_day',     g.huddle_day,
       'zichtbaarheid',  g.zichtbaarheid,
       'klassement_aan', g.klassement_aan,
-      -- QS8-925: een teamgroep heeft deze standaard nooit.
-      'ruim_standaard', false,
+      -- QS8-925: een niet-lid is wie de uitnodiging opent, dus de uitleg en het ja horen juist hier. Eén boolean over de
+      --    groep, zoals `zichtbaarheid`. Een teamgroep heeft hem nooit: CHECK `groups_ruim_standaard_alleen_bekenden` (0370).
+      'ruim_standaard', g.ruim_standaard,
       'teamgroep',      teamlid,
       'member_count',   aantal,
       'detailed',       false,

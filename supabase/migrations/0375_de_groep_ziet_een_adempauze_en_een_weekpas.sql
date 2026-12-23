@@ -1,10 +1,10 @@
 -- 0375_de_groep_ziet_een_adempauze_en_een_weekpas.sql — QS8-958: per lid dat ja zei, of er een adempauze loopt of net een weekpas is ingezet.
 --
--- ⚠️ Stapelt op 0367 (QS8-925) en 0368 (QS8-927) en rolt samen met die twee uit (besluit h4). Wie als tweede merget, hernummert.
+-- ⚠️ Stapelt op 0370 (QS8-925) en 0374 (QS8-927) en rolt samen met die twee uit (besluit h4). Wie als tweede merget, hernummert.
 --
--- ROLLBACK-PAD (geen gegevens verloren: alleen functies; vóór het rollback-pad van 0368):
+-- ROLLBACK-PAD (geen gegevens verloren: alleen functies; vóór het rollback-pad van 0374):
 --   drop function if exists public.groep_pauzes(uuid);
---   -- en `groep_deze_week()` terug naar het lichaam van 0368 (`create or replace`, dus grants en comment blijven staan).
+--   -- en `groep_deze_week()` terug naar het lichaam van 0374 (`create or replace`, dus grants en comment blijven staan).
 --   -- ⚠️ Laat `groep_pauzes()` nooit staan zonder de `announced_at`-regel hieronder: samen zijn ze dicht, los niet.
 --
 -- ---------------------------------------------------------------------------
@@ -40,10 +40,10 @@
 --    `groep_pauzes()` zou "geen rij en ook geen adempauze" dan een pauze achteraf betekenen, dus een gemiste week.
 --    Een geplande pauze telt pas als ze begonnen is: anders verdwijnt "nog niet" zodra iemand een pauze inplant.
 --    En wie nu een adempauze heeft, staat er niet in: de RPC geeft dan niet meer dan het scherm (besluit V3).
---    Het lichaam is verder dat van 0368.
+--    Het lichaam is verder dat van 0374.
 --
 -- ⚠️ `breathers` en `week_pass_events` blijven alleen voor de eigenaar leesbaar (0307, 0122).
--- ⚠️ De toetsen op organisatie, automatisch en vindbaar staan óók in `groep_deelleden()`: het tweede slot, zoals in 0368.
+-- ⚠️ De toetsen op organisatie, automatisch en vindbaar staan óók in `groep_deelleden()`: het tweede slot, zoals in 0374.
 
 -- laat bewust vallen: select d.user_id, d.sinds, w.grens, w.verzet_op
 -- laat bewust vallen: where s.bezig or (s.hele_week and s.heeft_doel)

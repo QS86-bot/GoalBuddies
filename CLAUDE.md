@@ -468,7 +468,7 @@ Voordat er één feature gebouwd wordt:
    onverkort, en bij twijfel is het antwoord nee.
 
    ⚠️⚠️ **Een derde benoemde verruiming (QS8-958, besluit Quinten 22-12-2026,
-   migratie 0369): de weekpas en de adempauze.** De groep ziet "Weekpas" bij je naam
+   migratie 0375): de weekpas en de adempauze.** De groep ziet "Weekpas" bij je naam
    in de week na een gemiste week, en weet daarmee dát je een week gemist hebt. Ze
    ziet "Adempauze" zolang er op minstens één doel een pauze loopt. **Alleen van wie
    ja zei op "meer laten zien"**, nooit in een teamgroep, een automatisch gevormde
@@ -478,7 +478,7 @@ Voordat er één feature gebouwd wordt:
    ⚠️ **Deze twee functies verraden een adempauze achteraf niet**, en dat is een
    eigenschap van allebei samen: `groep_pauzes()` zwijgt erover en `groep_deze_week()`
    mag zo iemand dan niet weglaten. (De reeks herstelt wel zichtbaar, zoals altijd.) Wie een van de twee herdefinieert, leest eerst
-   `docs/decisions/2026-12-22-de-groep-ziet-een-adempauze-en-een-weekpas.md` (rij 71
+   `docs/decisions/2026-12-22-de-groep-ziet-een-adempauze-en-een-weekpas.md` (rij 77
    in 002).
 
    ⚠️⚠️ **Besloten 21-12-2026 (QS8-923): Habit Huddle-niveau, een benoemde
@@ -658,7 +658,7 @@ Voordat er één feature gebouwd wordt:
    de groep.** Bestaande Dagzetten blijven privé. Wat blijft: geen punten en geen
    goedkeuring, een dag overslaan heeft geen gevolg, nooit standaard publiek,
    teamgroepen streng en groepen van onbekenden beschermd. **Gebouwd in QS8-956
-   (0371): de schrijver kiest één groep; zonder keuze is een Dagzet privé.** De groep
+   (0372): de schrijver kiest één groep; zonder keuze is een Dagzet privé.** De groep
    leest alleen via `groep_dagzetten()`. Uitleg in
    `docs/decisions/2026-12-23-een-dagzet-heeft-een-gekozen-groep.md`.
 
@@ -705,9 +705,9 @@ Voordat er één feature gebouwd wordt:
       automatisch gevormde groep of een gearchiveerde groep). Een nieuwe groep zonder organisatie begint met het
       klassement aan, ook een beschermde (besluit 42/43). Gebouwd in vier PR's; PR 1 en 2 gaan samen uit.
 
-      ⚠️ **Sinds 23-12-2026 (QS8-959, migratie 0371, besluit Quinten MC1 tot en met MC4): in het klassement staat alleen
+      ⚠️ **Sinds 23-12-2026 (QS8-959, migratie 0377, besluit Quinten MC1 tot en met MC4): in het klassement staat alleen
       wie ja zei op de toestemming per lid (QS8-925), met de punten vanaf dat ja.** Ook in een nieuwe groep. Uit en weer aan
-      kost niemand punten; intrekken en opnieuw ja zeggen begint opnieuw. Een groep die vóór 0371 al een klassement had,
+      kost niemand punten; intrekken en opnieuw ja zeggen begint opnieuw. Een groep die vóór 0377 al een klassement had,
       houdt de oude regel. ⚠️⚠️ **MC3 vervangt het besluit van 21-11-2026: een groep die vindbaar is of ooit was, kan geen
       klassement meer hebben, ook niet door een beheerder en ook niet nadat ze weer verborgen is** (CHECK
       `groups_vindbaar_geen_klassement`). Wie erin staat en met hoeveel punten staat op één plek, `klassement_standen()`;
@@ -744,7 +744,7 @@ Voordat er één feature gebouwd wordt:
     klassement standaard aan is nog niet gebouwd (QS8-929).
 
     ⚠️⚠️ **Benoemde verruiming van "XP nooit voor een groepslid" (QS8-957, besluiten
-    Quinten 21-12, 22-12 en 23-12-2026, migratie 0370).** Een groepsgenoot ziet het
+    Quinten 21-12, 22-12 en 23-12-2026, migratie 0376).** Een groepsgenoot ziet het
     **XP-totaal en het niveau**, en "rang" is dat niveau. **Alleen van wie ja zei op
     "meer laten zien"**, nooit in een teamgroep, een automatisch gevormde groep of een
     groep die vindbaar is of was. `groep_xp()` is de enige deur: `xp_grootboek` en

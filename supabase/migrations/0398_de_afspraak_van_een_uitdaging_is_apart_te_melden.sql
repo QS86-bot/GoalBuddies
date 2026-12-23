@@ -7,7 +7,7 @@
 --   drop trigger if exists group_challenges_schrijver on public.group_challenges;
 --   drop function if exists public.zet_uitdagingsschrijver();
 --   drop function if exists public.openstaande_meldingen(integer, timestamptz, uuid);  -- en 0297 opnieuw draaien
---   -- `groepsuitdaging()` terug uit 0367 en `handel_melding_af()` uit 0297, en daarna:
+--   -- `groepsuitdaging()` terug uit 0397 en `handel_melding_af()` uit 0297, en daarna:
 --   drop function if exists public.mag_melding_als_afspraak(uuid, text, uuid, uuid);
 --   alter table public.reports drop constraint if exists reports_soort_geldig;
 --   alter table public.reports drop column if exists soort;   -- ⚠️ meldingen over een afspraak heten dan weer "lid"

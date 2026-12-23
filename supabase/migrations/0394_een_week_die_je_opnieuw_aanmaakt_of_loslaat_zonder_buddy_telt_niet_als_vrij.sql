@@ -1,8 +1,8 @@
 -- 0394_een_week_die_je_opnieuw_aanmaakt_of_loslaat_zonder_buddy_telt_niet_als_vrij.sql
--- — drie vervolggaten van ontkoppelen na 0367 (QS8-1021).
+-- — drie vervolggaten van ontkoppelen na 0393 (QS8-1021).
 --
 -- ROLLBACK-PAD (geen gegevens; alleen functielichamen en twee helpers):
---   `vastgelopen_goedkeuringen()` met het lichaam uit 0367, en
+--   `vastgelopen_goedkeuringen()` met het lichaam uit 0393, en
 --   `noteer_ontkoppeling()`, `noteer_beoordelaar_weg_groep()` en
 --   `noteer_beoordelaar_weg_lid()` met de lichamen uit 0147; daarna
 --   drop function if exists public.groep_had_beoordelaar(uuid, uuid);
@@ -15,7 +15,7 @@
 -- Waar dit vandaan komt
 -- ---------------------------------------------------------------------------
 --
--- 📏 Gemeten op 23-12-2026 op de lokale stack, met echte JWT's, op 0367:
+-- 📏 Gemeten op 23-12-2026 op de lokale stack, met echte JWT's, op 0393:
 --
 --   A. ontkoppelen, acht dagen wachten, in hetzelfde doel een nieuw weekdoel met
 --      dezelfde `cycle_start_date` maken en indienen   -> approved, +2, nul stemmen
@@ -210,7 +210,7 @@ grant execute on function public.vastgelopen_goedkeuringen() to service_role;
 comment on function public.vastgelopen_goedkeuringen() is
   'Voltooiingen waar niemand meer op kan reageren. `beurt_bij_eigenaar` is waar als '
   'de eigenaar zélf de beoordelaars weghaalde (0147), gerekend vanaf de eerste '
-  'indiening van die week in dat doel, over alle weekdoelen van die week (0367, 0394), '
+  'indiening van die week in dat doel, over alle weekdoelen van die week (0393, 0394), '
   'of als een actieve buddy op zijn antwoord wacht; '
   'keur_vastgelopen_goedkeuringen_goed() slaat die rijen over. Vertrekt de buddy uit '
   'zichzelf, dan blijft de auto-goedkeuring van 0135 gewoon werken.';

@@ -1,8 +1,8 @@
 -- 0374_de_groep_ziet_wie_deze_week_al_bezig_is.sql — QS8-927: per lid dat ja zei, of het deze groepsweek al iets deed.
 --
--- ⚠️ Stapelt op 0367 (QS8-925) en landt daarna, na prompt E. Wie als tweede merget, hernummert.
+-- ⚠️ Stapelt op 0370 (QS8-925) en landt daarna, na prompt E. Wie als tweede merget, hernummert.
 --
--- ROLLBACK-PAD (voegt alleen een functie toe, er gaan geen gegevens verloren; vóór het rollback-pad van 0367):
+-- ROLLBACK-PAD (voegt alleen een functie toe, er gaan geen gegevens verloren; vóór het rollback-pad van 0370):
 --   drop function if exists public.groep_deze_week(uuid, date);
 --
 -- ---------------------------------------------------------------------------
