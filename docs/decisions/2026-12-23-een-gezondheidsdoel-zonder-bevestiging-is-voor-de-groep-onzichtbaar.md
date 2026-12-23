@@ -227,5 +227,6 @@ dan verschuift er niets terug.
 doel. Een beheerder van een groep waarin het lid geen zichtbaar doel heeft, krijgt die reden dan wel, en bij een
 ontkoppeld doel niet: dat verraadt een verborgen doel, in een groep van twee ook van wie. Het is een uitbreiding van het
 lek dat Quinten op 22-12 bewust accepteerde (domeinregel 11, derde verruiming). Een filter erbij zou de garantie breken
-dat een straf nooit aan een doel in een groep zonder goedkeuring hangt. Niet gebouwd; alleen in de code gelezen, niet
-gemeten.
+dat een straf nooit aan een doel in een groep zonder goedkeuring hangt. Niet gebouwd. 📏 Gemeten in de laatste review: `straf_loopt` bij een verborgen doel, `ok` bij ontkoppeld.
+
+**Besluit Quinten 23-12-2026 (L-b, antwoord A): zo laten.** Het is een benoemde uitzondering, rij 87 in 002.
