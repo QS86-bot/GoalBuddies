@@ -1,6 +1,6 @@
 # Een andere titel vraagt de gezondheidsvraag opnieuw
 
-**Datum:** 23-12-2026 · **Issue:** QS8-980 · **Migratie:** 0370 · **Besluit:** Quinten, 23-12-2026, via Orchestrator B (T1 t/m T8 en V1, telkens optie a; afdrukken 1 t/m 3 akkoord)
+**Datum:** 23-12-2026 · **Issue:** QS8-980 · **Migratie:** 0370 · **Besluit:** Quinten, 23-12-2026, via Orchestrator B (T1 t/m T8 en V1, telkens optie a; afdrukken 1 t/m 4 akkoord)
 
 Iemand antwoordt "nee" op de gezondheidsvraag en maakt er daarna "Stoppen met drinken" van. Het "nee" ging over een
 andere titel, maar gold door voor de groepskoppeling en het buddy zoeken.
