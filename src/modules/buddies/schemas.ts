@@ -4,7 +4,7 @@ import { CATEGORIEEN } from '../../shared/categorieen';
 import { t, weekdagNaam } from '../../shared/i18n';
 import { bevatLinkAchtigeTekst, schoneNaam, telTekens, schoneVrijeTekst } from '../../shared/tekst';
 
-import type { Weekday } from '../../shared/time';
+import { isGeldigeIsoDatum, type Weekday } from '../../shared/time';
 
 /**
  * De invoer van de groepsschermen, plus het formaat van de uitnodigingscode.
@@ -458,6 +458,30 @@ export const groepPatchSchema = groepSchema
   );
 
 export type GroepPatch = z.infer<typeof groepPatchSchema>;
+
+/** De regels van een uitdaging (0367, `group_challenges_regels_len`). Codepunten, net als `char_length`. */
+export const UITDAGING_REGELS_MAX = 280;
+/** Idem voor `group_challenges_regels_leesbaar`: hoogstens tien regeleinden, anders duwt de afspraak de pagina weg. */
+const UITDAGING_REGELEINDEN_MAX = 10;
+export const UITDAGING_WEKEN_MIN = 4;
+export const UITDAGING_WEKEN_MAX = 13;
+
+/** Wat een beheerder invult om een uitdaging te starten — QS8-935. De database toetst alles opnieuw. */
+export const uitdagingInvoerSchema = z.object({
+  start: z.string().refine(isGeldigeIsoDatum, { error: () => t('uitdaging.start_ongeldig') }),
+  weken: z
+    .number()
+    .int()
+    .min(UITDAGING_WEKEN_MIN, { error: () => t('uitdaging.duur_ongeldig') })
+    .max(UITDAGING_WEKEN_MAX, { error: () => t('uitdaging.duur_ongeldig') }),
+  regels: z
+    .string()
+    .transform(schoneVrijeTekst)
+    .refine((v) => telTekens(v) <= UITDAGING_REGELS_MAX && v.split('\n').length - 1 <= UITDAGING_REGELEINDEN_MAX, { error: () => t('uitdaging.regels_ongeldig') })
+    .transform((v) => (v === '' ? null : v)),
+});
+
+export type UitdagingInvoer = z.input<typeof uitdagingInvoerSchema>;
 
 export const codeSchema = z
   .string()

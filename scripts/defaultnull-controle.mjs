@@ -142,6 +142,12 @@ export const GEEN_AANROEPER_STUURT_NULL = {
       'Zonder bewaard plan in het geheugen van de pagina gaat er een leeg object mee (QS8-952). De server ' +
       'zoekt dan zelf in de aanmelding en in de plannen die al aan het account hangen.',
   },
+  'start_groepsuitdaging.p_regels': {
+    bestand: 'src/modules/buddies/uitdaging.ts',
+    reden:
+      'Een uitdaging zonder afspraak laat de sleutel weg: `uitdagingInvoerSchema` strijkt de tekst eerst en maakt ' +
+      'van leeg `null`, en daarna `...(schoon.data.regels === null ? {} : { p_regels: schoon.data.regels })` (QS8-935).',
+  },
   'beslis_deadline_verzoek.p_note': {
     bestand: 'src/modules/goals/deadline.ts',
     reden:

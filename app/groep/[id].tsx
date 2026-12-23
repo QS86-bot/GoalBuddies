@@ -57,6 +57,7 @@ import {
   KlassementNiemand,
   KlassementUitnodiging,
   ToestemmingVraag,
+  UitdagingBanner,
   type DagzettenUitkomst,
 } from '@/schermen/groep';
 import { AlleKlassementenKnop, KlassementRegel } from '@/schermen/klassementen';
@@ -251,6 +252,9 @@ export default function GroepDetail() {
                 <Body muted>{t('groepdetail.slaapt')}</Body>
               </Card>
             ) : null}
+
+            {/* De aftelling van een uitdaging (QS8-935). Teamgroep, automatische groep en archief: de database geeft niets. */}
+            {s.groep === null ? null : <UitdagingBanner groep={s.groep} />}
 
             {/*
               ⚠️ Bovenaan, vóór de ledenlijst. QS8-80 vraagt De Ketting als "de

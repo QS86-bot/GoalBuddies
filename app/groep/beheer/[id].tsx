@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 
 import { useSession } from '@/modules/auth';
-import { GoedkeuringSchakelaar, KlassementSchakelaar, OntdekKaart } from '@/schermen/groep';
+import { GoedkeuringSchakelaar, KlassementSchakelaar, OntdekKaart, UitdagingBeheer } from '@/schermen/groep';
 import {
   BeheerFormulier,
   LinkKaart,
@@ -48,6 +48,7 @@ function BeheerInhoud({ ctx }: { readonly ctx: BeheerContext }) {
       <ZichtbaarheidKaart ctx={ctx} />
       <KlassementSchakelaar groep={groep} beheerder onGewijzigd={(aan) => bijwerken({ klassement_aan: aan })} />
       <GoedkeuringSchakelaar groep={groep} beheerder />
+      <UitdagingBeheer groep={groep} />
       <OntdekKaart groep={groep} onGewijzigd={bijwerken} />
       <VerzoekenKaart ctx={ctx} />
       <LinkKaart ctx={ctx} />

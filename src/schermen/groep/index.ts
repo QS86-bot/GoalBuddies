@@ -8,6 +8,8 @@ export { OntdekKaart } from './OntdekKaart';
 export { ToestemmingUitleg } from './ToestemmingUitleg';
 export { ToestemmingVraag } from './ToestemmingVraag';
 export { GroepstakenKaart, Groepstaaklijst } from './Groepstaken';
+export { UitdagingBanner, UitdagingKaart } from './UitdagingBanner';
+export { UitdagingBeheer } from './UitdagingBeheer';
 export { groepInhoud } from './inhoud';
 export { laadGroepenlijst } from './laden';
 export { type Groepsectie } from './secties';

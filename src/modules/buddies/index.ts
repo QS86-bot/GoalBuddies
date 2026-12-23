@@ -313,6 +313,7 @@ export {
   seizoenscadansLabels,
   OMSCHRIJVING_MAX,
   toonCode,
+  UITDAGING_REGELS_MAX,
   uitnodigingsLink,
   voertaalLabels,
   VOERTALEN,
@@ -373,3 +374,6 @@ export {
   type KlassementenRij,
   type Klassementregel,
 } from './klassementen-vorm';
+export { fetchUitdaging, startUitdaging, stopUitdaging } from './uitdaging';
+export { bannervorm, type Bannervorm, type Uitdaging, type Uitdagingstand } from './uitdaging-vorm';
+export { uitdagingseinde, uitdagingsstarten } from './periods';

@@ -620,6 +620,16 @@ Staat de tabel er nog niet, dan toont de webclient de vraag niet; er valt niets 
 Alleen een trigger op `goals`, na de migraties van §2.5f en §2.5g. Komt hij later dan de webclient, dan stelt *Doel bewerken* de vraag
 al wel, maar houdt een oude app zijn oude antwoord. Er zijn geen nieuwe typen nodig.
 
+### 2.5i De uitdaging van een groep (QS8-935, migratie 0397) — volgorde
+
+1. Dump, dan 0397 toepassen (§2.2b), **vóór** de deploy: de banner en de kaart in Groepsbeheer vragen `groepsuitdaging()` op.
+2. `select jobname, schedule from cron.job where jobname = 'dagjob-uitdagingen';` geeft één rij, `20 3 * * *`. Ontbreekt
+   hij, dan blijft de afspraak van een afgelopen uitdaging staan: draai het laatste blok van 0397 opnieuw.
+   Kijk de volgende ochtend of hij ook geslaagd is: `select status, start_time from cron.job_run_details d join cron.job j
+   using (jobid) where j.jobname = 'dagjob-uitdagingen' order by start_time desc limit 1;` geeft `succeeded`.
+3. `npm run types:db`, daarna de tijdelijke typebrug weg (kop van `src/modules/buddies/uitdaging.tijdelijk.ts`), en in
+   `scripts/adviseur-controle.mjs` het plafond van aanroepbare definer-functies met drie omhoog.
+
 ### 2.5d Een adempauze geeft een verbruikte weekpas terug (QS8-861, migratie 0353) — volgorde
 
 ⚠️ **Pas na de uitrol van 0344–0348, en 0353 vóór `deploy-web`.** De bundel van QS8-861 zegt in

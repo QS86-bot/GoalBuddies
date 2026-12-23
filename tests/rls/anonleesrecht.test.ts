@@ -119,6 +119,9 @@ const GEEN_CLIENTLEZER: Readonly<Record<string, string>> = {
   proefplannen:
     'Proefplannen van bezoekers (0396, QS8-952). De inhoud kan over gezondheid gaan. Lezen kan alleen via ' +
     '`mijn_proefplan()`, met de sleutel en een account.',
+  group_challenges:
+    'De uitdagingen van een groep (0397, QS8-935). Alleen leesbaar via `groepsuitdaging()`: een leesbare rij geeft de ' +
+    'uitslag nul als getal en het tijdstip van vastleggen, en die twee houdt de functie achter.',
   uurjob_aanroepen:
     'Het logboek van de uurjobs op `pg_cron` (0345, QS8-835). Hoe vaak een job liep is geen ' +
     'gegeven voor een gebruiker; de hartslag loopt via `uurjob_hartslag()`, alleen voor `service_role`.',

@@ -162,6 +162,21 @@ export const BRUGGEN: readonly Brug[] = [
     pad: 'src/modules/goals/proefplan-mee.tijdelijk.ts',
     sleutel: 'bewaar_proefplan',
     reden: 'QS8-952: de drie proefplanfuncties staan pas na de uitrol van 0396 in de gegenereerde typen.',
+  },] = [
+  {
+    pad: 'src/modules/buddies/uitdaging.tijdelijk.ts',
+    sleutel: 'groepsuitdaging',
+    reden: 'migratie 0397 (QS8-935) staat nog niet op productie; na de uitrol `npm run types:db` en de brug weg',
+  },
+  {
+    pad: 'src/modules/buddies/uitdaging.tijdelijk.ts',
+    sleutel: 'start_groepsuitdaging',
+    reden: 'migratie 0397 (QS8-935) staat nog niet op productie; na de uitrol `npm run types:db` en de brug weg',
+  },
+  {
+    pad: 'src/modules/buddies/uitdaging.tijdelijk.ts',
+    sleutel: 'stop_groepsuitdaging',
+    reden: 'migratie 0397 (QS8-935) staat nog niet op productie; na de uitrol `npm run types:db` en de brug weg',
   },
 ];
 

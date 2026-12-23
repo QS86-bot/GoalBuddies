@@ -198,6 +198,9 @@ export function bevestigingen(): Record<BevestigingsNaam, BevestigingsTekst> {
     //    verandert: een straf of weekbelofte vraagt altijd een buddy.
     goedkeuringAanzetten: bouw('bevestiging.goedkeuring_aanzetten'),
     goedkeuringUitzetten: bouw('bevestiging.goedkeuring_uitzetten'),
+    // QS8-935 (0397). Raakt álle leden; na de start staan datums en tekst vast, en de uitleg zegt dat.
+    uitdagingStarten: bouw('bevestiging.uitdaging_starten'),
+    uitdagingStoppen: bouw('bevestiging.uitdaging_stoppen'),
   };
 }
 
@@ -223,6 +226,8 @@ export type BevestigingsNaam =
   | 'klassementUitzetten'
   | 'goedkeuringAanzetten'
   | 'goedkeuringUitzetten'
+  | 'uitdagingStarten'
+  | 'uitdagingStoppen'
   | 'taakVerwijderen'
   | 'todofotoVerwijderen'
   | 'mijlpaalVerwijderen'

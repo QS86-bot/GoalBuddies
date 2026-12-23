@@ -688,6 +688,24 @@ const LEESREGISTER = new Map([
       'lidmaatschapstoets → rood in `tests/rls/groepstaken.test.ts`.',
   ],
   [
+    'groepsuitdaging',
+    'Poort: `lid_van_levende_groep(p_group_id)`, en een teamgroep en een automatische groep geven hetzelfde lege ' +
+      'antwoord als een niet-lid (0397, QS8-935). Geeft geen persoon terug: datums, de tekst van de ' +
+      'beheerder en ná veertien dagen één groepstotaal van goedgekeurde weekdoelen, zonder naam, zonder noemer en ' +
+      'zonder tussenstand; nul komt terug zonder getal, en wie dat ' +
+      'weet leest het als nul voor iedereen (restrisico in rij 74 van 002). Bewaakt door `tests/rls/groepsuitdaging.test.ts`.',
+  ],
+  [
+    'start_groepsuitdaging',
+    'Beheerderspoort: `is_group_admin(p_group_id)`. Leest `groups` alleen voor de soort groep, de status en de ' +
+      'huddledag; een buitenstaander krijgt altijd `not_admin` (0397, QS8-935). Bewaakt door `tests/rls/groepsuitdaging.test.ts`.',
+  ],
+  [
+    'stop_groepsuitdaging',
+    'Beheerderspoort: `is_group_admin(p_group_id)`. Leest `groups` alleen voor de status; een buitenstaander krijgt ' +
+      'altijd `not_admin` (0397, QS8-935). Bewaakt door `tests/rls/groepsuitdaging.test.ts`.',
+  ],
+  [
     'organisatieteams',
     'Poort: `is_organisatielid(p_organization_id)` (QS8-657, 0324), als one-time filter vóór de scan. ' +
       'Geeft id en naam van de teams van je eigen organisatie, aan elk actief lid hetzelfde (besluit 6); ' +

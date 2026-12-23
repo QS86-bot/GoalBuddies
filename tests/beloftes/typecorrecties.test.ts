@@ -315,6 +315,11 @@ const ZONDER_TOETS = new Map<string, string>([
     'QS8-952: leent dezelfde typebrug van de harnas-client; gaat samen met het bestand hierboven weg.',
   ],
   [
+    join('src', 'modules', 'buddies', 'uitdaging.tijdelijk.ts'),
+    'QS8-935: tijdelijke typebrug; `UitdagingDatabase` is de correctielaag mét de drie RPC\'s van 0397 erbij. ' +
+      'De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0397 gedraaid is.',
+  ],
+  [
     join('src', 'modules', 'goals', 'weekpas-achteraf.tijdelijk.ts'),
     'QS8-874: tijdelijke typebrug; `AchterafDatabase` is de correctielaag mét één naam erbij die 0357 nog niet in de ' +
       'gegenereerde typen heeft. De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0357 gedraaid is.',

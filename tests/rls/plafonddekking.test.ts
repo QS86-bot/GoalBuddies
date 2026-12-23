@@ -165,6 +165,10 @@ const REGISTER: Readonly<Record<string, string>> = {
     '`spent` ligt alleen op een gemiste week (`verbruik_weekpas()`), dus er komen er nooit meer ' +
     'bij dan er weken gemist zijn. 📏 Gemeten in `tests/rls/weekpas-teruggave.test.ts`: een ' +
     'tweede adempauze geeft `overlapt`, annuleren `al_begonnen`, en er blijft één `returned`.',
+  group_challenges:
+    '⚠️ **Nieuw sinds QS8-935/0367.** `start_groepsuitdaging()` is de enige route, alleen voor een beheerder, en ' +
+    'laat er nooit twee tegelijk lopen. Een nieuwe vraagt dus eerst een stop, en elke start en elke stop schrijft ' +
+    'een rij in `group_events`, met het dagplafond van 500 per persoon (0214): hoogstens 250 starts per etmaal.',
   goal_match_queue:
     '⚠️ **Geen `_dagplafond`-trigger, en drie grenzen die het werk doen** ' +
     '(QS8-233, 0299 en 0302). `goal_match_queue_insert` staat op `false`, dus ' +
@@ -424,7 +428,8 @@ describe.skipIf(!beschikbaar)('elke groeibare tabel heeft een plafond of een red
     // ⚠️ En vijftig met `completion_applause` (QS8-932, 0382): alleen via `geef_applaus()`, met de grens in die RPC.
     // ⚠️ En tweeënvijftig met `todo_details` en `todo_omschrijvingen` (QS8-906, 0383): hoogstens één rij per eigen taak.
     // ⚠️ En drieënvijftig met `todo_fotos` (QS8-901, 0386): een trigger telt per gebruiker.
-    expect(gevonden.length, 'het aantal groeibare tabellen is veranderd').toBe(53);
+    // ⚠️ En vierenvijftig met `group_challenges` (QS8-935, 0397).
+    expect(gevonden.length, 'het aantal groeibare tabellen is veranderd').toBe(54);
     // ⚠️ En zeventien werd achttien met `user_blocks` (QS8-496, 0276). Die tabel
     //    stond hierboven in REGISTER met de reden *"begrensd door het aantal
     //    mensen dat je kunt noemen"* — en die reden verviel toen `zoek_mensen()`
