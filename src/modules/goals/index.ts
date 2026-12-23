@@ -7,12 +7,21 @@ export {
   maakProefplan,
   PROEFPLAN_WEKEN,
   proefplanInvoerSchema,
+  type ProefplanInvoer,
   type Drukte,
   type Ervaring,
   type ProefWeek,
   type Proefplan,
-  type ProefplanInvoer,
 } from './proefplan';
+export {
+  bewaarProefplan,
+  fetchMijnProefplan,
+  proefplanSleutel,
+  PROEFPLAN_BEWAARDAGEN,
+  wisMijnProefplan,
+  type WachtendProefplan,
+} from './proefplan-mee';
+export { maakDoelVanProefplan } from './proefplan-toepassen';
 
 export {
   dagenUitKeuze,

@@ -129,6 +129,8 @@ export async function maakWeekplan(
   goalId: string,
   milestoneId: string | null,
   stappen: WeekplanInvoer,
+  /** Kwam dit plan van de AI? Het proefplan (QS8-952) is rekenwerk en dus niet. */
+  vanAi = true,
 ): Promise<Resultaat<readonly Weekplanstap[]>> {
   const gevalideerd = weekplanSchema.safeParse(stappen);
   if (!gevalideerd.success) {
@@ -144,7 +146,7 @@ export async function maakWeekplan(
     title: stap.title,
     floor_text: stap.floor_text,
     ceiling_text: stap.ceiling_text,
-    ai_generated: true,
+    ai_generated: vanAi,
   }));
 
   const { data, error } = await supabase().from('weekly_plan_steps').insert(rijen).select('*');
