@@ -4,10 +4,10 @@
 > de database komt. Houd het actueel tíjdens het bouwen. Straks is dit ook de
 > migratiehandleiding naar Vercel.
 
-## ⚠️ QS8-1049: migratie 0419 mee met QS8-974
+## ⚠️ QS8-1049: migratie 0433 mee met QS8-974
 
-0419 laat een "nee" op de gezondheidsvraag vervallen zodra er een mijlpaal bij komt of een mijlpaaltekst verandert. Zonder
-0419 stuurt de automatische mijlpaaltip van QS8-974 die tekst zonder tik naar de AI-provider. **Speel 0419 af vóór of samen
+0433 laat een "nee" op de gezondheidsvraag vervallen zodra er een mijlpaal bij komt of een mijlpaaltekst verandert. Zonder
+0433 stuurt de automatische mijlpaaltip van QS8-974 die tekst zonder tik naar de AI-provider. **Speel 0433 af vóór of samen
 met de `doelcoach`-deploy van QS8-974.** De app heeft geen volgorde nodig. Uitleg in
 `docs/decisions/2026-12-23-een-nieuwe-mijlpaal-vraagt-opnieuw.md`.
 

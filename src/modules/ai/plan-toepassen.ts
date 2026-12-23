@@ -55,7 +55,7 @@ export interface PlanUitkomst {
  *    en is dat een gewone fout. Faalt er iets daarná, dan staat het doel er wél
  *    en zegt de uitkomst dat.
  *
- * ⚠️ **Het antwoord op de gezondheidsvraag gaat ná de mijlpalen mee** (QS8-1007, QS8-1049). Sinds 0419 laat elke nieuwe
+ * ⚠️ **Het antwoord op de gezondheidsvraag gaat ná de mijlpalen mee** (QS8-1007, QS8-1049). Sinds 0433 laat elke nieuwe
  *    mijlpaal een "nee" of "liever niet" vervallen; stond het antwoord ervóór, dan was het meteen weer weg. Het weekdoel
  *    raakt het antwoord niet, en komt daarom na het antwoord.
  *    `null` is: op deze weg is niet gevraagd (sjablonen); dan blijft de vraag bij het doel staan.

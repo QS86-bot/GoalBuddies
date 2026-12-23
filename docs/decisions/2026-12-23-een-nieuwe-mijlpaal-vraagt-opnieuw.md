@@ -1,6 +1,6 @@
 # Een nieuwe of bewerkte mijlpaal vraagt de gezondheidsvraag opnieuw
 
-**Datum:** 23-12-2026 · **Issue:** QS8-1049 (vervolg op QS8-974) · **Migratie:** 0419 (voorlopig nummer) · **Besluit:** Quinten,
+**Datum:** 23-12-2026 · **Issue:** QS8-1049 (vervolg op QS8-974) · **Migratie:** 0433 (voorlopig nummer) · **Besluit:** Quinten,
 23-12-2026, reactie e6107a97 op QS8-974: M2 uit de security-review van #1074, optie (b).
 
 Met QS8-974 krijgt een doel met "nee" op de gezondheidsvraag een automatische mijlpaaltip. `doelcoach` stuurt dan de titel
@@ -34,8 +34,8 @@ Zelfde reden als 0395: "geen rij is niet beantwoord" (0367), en elke lezer leest
 
 ## Volgorde bij het uitrollen
 
-Voor de app geen. Zonder 0419 werkt de app zoals vóór dit issue (het lek van M2 staat dan open); de nieuwe volgorde in
-`plan-toepassen.ts` is zonder 0419 onschuldig. Wel: 0419 hoort mee met of vóór QS8-974 live gaat, anders is M2 open.
+Voor de app geen. Zonder 0433 werkt de app zoals vóór dit issue (het lek van M2 staat dan open); de nieuwe volgorde in
+`plan-toepassen.ts` is zonder 0433 onschuldig. Wel: 0433 hoort mee met of vóór QS8-974 live gaat, anders is M2 open.
 
 ## IJking
 
@@ -49,10 +49,10 @@ Met de hand gebroken op de lokale stack, en elk geval wordt rood waar het hoort 
 | `when` zonder normalisatie | 2: hoofdletters/spaties in titel en omschrijving |
 | ook `doel_deelbevestiging` wissen, zoals 0395 | 1: "bij een ja blijft ook de bevestiging per groep staan" |
 
-Herstel door 0419 nog eens af te spelen: 19 groen, wat ook de idempotentie toont. De test staat in
+Herstel door 0433 nog eens af te spelen: 19 groen, wat ook de idempotentie toont. De test staat in
 `tests/rls/mijlpaal-laat-antwoord-vervallen.test.ts`.
 
-## Wat 0419 niet doet (security-review)
+## Wat 0433 niet doet (security-review)
 
 - **Oude antwoorden vervallen niet met terugwerkende kracht.** Een eenmalige wis van "nee" bij doelen met mijlpalen is een
   bulkdelete op gebruikersdata (grens 2) en is voorgelegd, niet gebouwd. 📏 Productie heeft op 23-12-2026 **0** rijen in

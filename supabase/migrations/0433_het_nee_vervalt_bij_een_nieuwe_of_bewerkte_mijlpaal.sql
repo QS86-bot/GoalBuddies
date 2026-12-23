@@ -1,4 +1,4 @@
--- 0419_het_nee_vervalt_bij_een_nieuwe_of_bewerkte_mijlpaal.sql — QS8-1049: een nieuwe mijlpaal, of een mijlpaal met een andere titel of omschrijving, laat "nee" of "liever niet" op de gezondheidsvraag vervallen; een "ja" blijft staan
+-- 0433_het_nee_vervalt_bij_een_nieuwe_of_bewerkte_mijlpaal.sql — QS8-1049: een nieuwe mijlpaal, of een mijlpaal met een andere titel of omschrijving, laat "nee" of "liever niet" op de gezondheidsvraag vervallen; een "ja" blijft staan
 --
 -- ⚠️ **Het nummer is voorlopig**: wie als tweede merget, hernummert (QS8-318).
 --
