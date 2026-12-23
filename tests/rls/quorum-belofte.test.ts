@@ -1,5 +1,5 @@
 /**
- * Een quorum is een belofte over de week (QS8-1048, besluit A van Quinten, migratie 0432).
+ * Een quorum is een belofte over de week (QS8-1048, besluit A van Quinten, migratie 0438).
  *
  * 📏 **Gemeten door de security-review (ronde 3) van QS8-1027**, en hier nagespeeld met de JWT van elke gebruiker:
  *
@@ -380,6 +380,38 @@ describe.skipIf(!rlsTestsConfigured)('een quorum is een belofte over de week (QS
 
       await keurGoed(b3, w, k);
       expect(await weekstatus(w), 'één stem in K haalt de belofte niet').toBe('pending');
+    },
+    SETUP_TIMEOUT,
+  );
+
+  it(
+    'R6: een groep die de belofte kreeg, verbergt een eigen uitzetting bij opnieuw indienen niet',
+    async () => {
+      // Security-review ronde 6 (Hoog). G wordt een `belofte`-groep via ontkoppelen, zonder G indienen en weer
+      // koppelen. Daarna de K1-route van 0432: B1 keurt goed, de eigenaar zet B1 eruit, en opnieuw indienen laat de
+      // stem van B1 vervallen. Zonder stempel keurde de termijn goed met 1 van 2.
+      const { o, bs, g } = await quorumgroep('r6', 2);
+      const [b1, b2] = bs as [TestUser, TestUser];
+      const b3 = await createTestUser('r6-b3');
+      const k = await maakGroep(o, 'Belofte-r6-K');
+      await wordLid(b3, k);
+      const w1 = await dienWeekIn(o, [g, k]);
+      await ontkoppel(w1, g);
+      await vraagToelichting(b3, w1, k);
+      const w2 = await dienOpnieuwIn(w1);
+      await koppel(w2, g);
+      await vraagToelichting(b3, w2, k);
+      const w3 = await dienOpnieuwIn(w2);
+      expect(await drempel(w3, g)).toBe(2);
+      await vertrek(b3, k);
+
+      await keurGoed(b1, w3, g);
+      await zetEruit(o, g, b1);
+      expect(await stempel(w3.goalId), 'de stem van B1 telt nog').toBeNull();
+      await vraagToelichting(b2, w3, g);
+      const w4 = await dienOpnieuwIn(w3);
+      await keurGoed(b2, w4, g);
+      await blijftOpen(w4);
     },
     SETUP_TIMEOUT,
   );

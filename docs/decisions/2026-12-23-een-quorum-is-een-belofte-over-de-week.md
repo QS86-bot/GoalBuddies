@@ -5,8 +5,9 @@
 **Besluit:** Quinten, 23-12-2026, als reactie op het issue: **A.** De drempel die bij het indienen gold, blijft voor die
 voltooiing gelden. Dat geldt ook voor een groep die later gekoppeld wordt, voor opnieuw indienen na ontkoppelen, en voor
 een verlaagde `approval_rule`. Een wijziging van de regel laat een rij in `group_events` en een systeembericht na.
-**Migratie:** `0432_een_quorum_is_een_belofte_over_de_week.sql`. ⚠️ Het nummer is voorlopig. QS8-1050 draagt op zijn
-eigen tak ook 0432. Wie als tweede landt, hernummert (QS8-318).
+**Migratie:** `0438_een_quorum_is_een_belofte_over_de_week.sql`, gebouwd op de ronde-3-tak (`1ce47843`) plus QS8-1050
+(0437). ⚠️ `bevries_goedkeuringsdrempel()` en `beoordelaar_valt_weg()` komen van hun laatste definitie,
+`0432_een_eigen_uitzetting_in_de_keten_telt_mee.sql` (QS8-1027, "ja, meetellen"), en niet van 0428.
 
 ## Wat er mis was
 
@@ -94,24 +95,31 @@ Ronde 4 vond er nog één. K4 en V1b waren toen dicht.
   sloeg een goedgekeurde week over, en `trek_goedkeuring_in()` zet de week terug op `pending` zonder nieuwe indiening.
   Hij koppelt nu ook aan een goedgekeurde week.
 
+Ronde 6, op de ronde-3-basis, vond er nog één:
+
+- **R6 (Hoog):** zodra een groep de belofte kreeg (`bron = 'belofte'`), was de belofte even hoog als de ondergrens van
+  een eruit gezette buddy, en zag de stempeltoets bij opnieuw indienen die buddy niet meer als oorzaak. Via ontkoppelen,
+  opnieuw indienen en weer koppelen, daarna de K1-route van 0432, keurde de termijn goed met 1 van 2. De stempeltoets
+  vraagt nu óók `drempel_haalbaar(..., p_spoken => true)`: alleen te halen dankzij een eigen uitzetting is een stempel.
+
 Laag en blijft liggen (zie ENGINEER-REVIEW):
 
 - het aantal regelwijzigingen per beheerder heeft geen grens;
 - een buddy uit een later gekoppelde groep die de belofte niet kon halen, kan zonder stempel weg, ook als hij om
   toelichting vroeg (zonder die groep loopt de week via pad 3 net zo af);
-- een koppeling van vóór 0432 op een open week krijgt achteraf geen drempel (productie: alleen `any`);
+- een koppeling van vóór 0438 op een open week krijgt achteraf geen drempel (productie: alleen `any`);
 - de belofte kan een eerlijke week laten wachten op een tweede stem of op de termijn van zeven dagen, waar de week op
   `main` meteen goedgekeurd was.
 
 ## Hoe het getoetst is
 
-`tests/rls/quorum-belofte.test.ts`, eenentwintig tests met echte JWT's:
+`tests/rls/quorum-belofte.test.ts`, tweeëntwintig tests met echte JWT's:
 
 - **must-deny:**
   - scenario 1, 2, 2b en 3;
   - M1 en M1b;
   - K1, K3 en K4, elk in twee varianten;
-  - K5;
+  - K5 en R6;
   - V1b;
   - K2;
   - de lege groep.
@@ -134,9 +142,19 @@ Laag en blijft liggen (zie ENGINEER-REVIEW):
 | een rij die de belofte optilde heet `indiening` | K4 (beide) |
 | de V1-uitzondering telt de leden ná het weghalen | V1b |
 | de koppeltrigger alleen voor een week op `pending` | K5 |
-| de stempel telt de belofte als "eruit gezet" | H1 |
-| `weekvloer_voor_groep()` altijd 0 | scenario 1, 2, 2b, 3, K2, lege groep, H1, must-allow later gekoppeld |
-| `bron = 'indiening'` weg in `weekvloer_voor_groep()` | scenario 2, 2b, H1 |
-| het meeneemblok in `bevroren_drempel()` weg | K1 (beide), M1, M1b |
-| trigger `groups_goedkeuringsregel_gemeld` weg | M1 |
-| trigger `goal_group_links_weekvloer` weg | scenario 1, 2b, 3, K1 (beide), K2, lege groep, must-allow later gekoppeld |
+| de spooktoets weg uit de stempel bij opnieuw indienen (ronde 6) | R6 |
+
+📏 **Opnieuw gemeten op de ronde-3-basis (0438, na 0432 en 0437).** Elke breuk hierboven geeft dezelfde rode tests, op
+twee na. Die twee hebben nu een dubbel net:
+
+- **De V1b-telling** (de leden van vóór het weghalen): `noteer_uitzetting_in_de_keten()` uit 0432 zet in dat scenario
+  dezelfde stempel. Breek je die trigger er ook bij, dan wordt V1b rood. Elk van de twee vangt het geval alleen.
+- **`p_zelf = false` in de stempeltoets** (H1): sinds K4 heet de eigen rij `belofte`, en die stelt niet vrij. Breek je
+  ook die naam, dan worden H1 en K4 rood.
+
+Wat 0438 uit 0432 overneemt, staat ook onder een rode test in `tests/rls/quorumgat.test.ts`:
+
+| Breuk | Wat rood wordt |
+|---|---|
+| `not stempel_dekt_week(new.id)` weg uit `bevries_goedkeuringsdrempel()` | herreview ronde 9 (m2): een vastzittende week opnieuw indienen |
+| de tak "ja, meetellen" weg uit `beoordelaar_valt_weg()` | maskering over twee groepen, en dan de groep met de nieuwkomer ontkoppelen |

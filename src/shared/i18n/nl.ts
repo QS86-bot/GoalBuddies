@@ -124,7 +124,7 @@ export const nl = {
   // ⚠️ Migratie 0387 (QS8-926, B66). Over de groep: geen {naam}, geen titel, geen week.
   'systeembericht.approval_required_on': 'Een voltooiing in deze groep vraagt weer om goedkeuring van een buddy.',
   'systeembericht.approval_required_off': 'Een voltooiing in deze groep vraagt niet meer om goedkeuring van een buddy.',
-  // ⚠️ Migratie 0432 (QS8-1048, besluit A). De persoon en de gebeurtenis: geen regel, geen getal, geen week.
+  // ⚠️ Migratie 0438 (QS8-1048, besluit A). De persoon en de gebeurtenis: geen regel, geen getal, geen week.
   'systeembericht.approval_rule_changed':
     '{naam} heeft de goedkeuringsregel van deze groep veranderd. Een week die al ingediend is, houdt de regel van toen.',
   'systeembericht.organisatie_gearchiveerd': '{actor} heeft de organisatie gearchiveerd.',
@@ -2243,6 +2243,8 @@ export const nl = {
   'deadline.geen_lid': 'Je bent geen lid van deze groep.',
   'deadline.niet_gekoppeld': 'Dit doel is niet aan deze groep gekoppeld.',
   'deadline.argument_leeg': 'Schrijf één zin over wat er veranderd is.',
+  'deadline.bevestiging_nodig':
+    'Bevestig eerst dat je dit doel met deze groep deelt. Tot dan ziet je groep het niet, en kan niemand erop beslissen.',
   'deadline.geen_beslisser':
     'Je bent het enige lid van deze groep, dus niemand kan dit verzoek goedkeuren. ' +
     'Nodig eerst iemand uit, of kies een groep waar een buddy in zit. ' +
@@ -3491,6 +3493,8 @@ export const nl = {
   'groepstaken.meer_laden': 'Meer laden',
   'groepstaken.leeg_titel': 'Nog niets gedeeld',
   'groepstaken.leeg_tekst': 'Deel een to-do met deze groep vanaf To-do, dan staat hij hier.',
+  'groepstaken.leeg_team_titel': 'Hier staan geen to-do\'s',
+  'groepstaken.leeg_team_tekst': 'Je to-do\'s staan in je eigen lijst, bij To-do.',
   'groepstaken.laden_mislukt': 'De gedeelde to-do\'s laden lukte niet.',
   'groepshelden.kop': 'Welke held er langskwam',
   'groepshelden.uitleg':

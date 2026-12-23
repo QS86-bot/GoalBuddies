@@ -325,7 +325,8 @@ describe.skipIf(!rlsTestsConfigured)('een gevoelig doel delen (0368)', () => {
       expect(await gekoppeld(doel)).toEqual([apart]);
       // ⚠️ Gelijk, en niet alleen "zonder titel": elk verschil zegt een buitenstaander dat dit doel gevoelig is.
       expect(await ziet(collega)).toBe(bijNee);
-      expect(await ziet(baas)).toContain('Kaartdoel');
+      // QS8-1052 (0436): ook een lid ziet de titel van een gezondheidsdoel pas na een bevestiging voor die groep.
+      expect(await ziet(baas)).not.toContain('Kaartdoel');
     });
 
     it('geeft een buitenstaander en anon bij een gewone groep bij elk antwoord dezelfde kaart', async () => {

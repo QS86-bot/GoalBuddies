@@ -1,16 +1,18 @@
--- 0432_een_quorum_is_een_belofte_over_de_week.sql — de drempel die bij het indienen gold, blijft voor die week gelden,
+-- 0438_een_quorum_is_een_belofte_over_de_week.sql — de drempel die bij het indienen gold, blijft voor die week gelden,
 -- en een wijziging van de goedkeuringsregel laat een spoor na (QS8-1048, besluit A van Quinten, 23-12-2026).
 --
--- ⚠️ Nummer voorlopig: de tak staat op de ronde-2-tak (2c2e8e04) en landt in ronde 3. QS8-1050 draagt op zijn eigen tak
---    óók 0432; wie als tweede landt, hernummert (QS8-318). De twee raken geen gedeeld functielichaam.
+-- ⚠️ Gebouwd op de ronde-3-tak (1ce47843) plus QS8-1050 (0437). `bevries_goedkeuringsdrempel()` en
+--    `beoordelaar_valt_weg()` komen van de laatste definitie, 0432 (QS8-1027, "ja, meetellen"), en niet van 0428:
+--    een kopie van 0428 haalde de uitzetting in de keten en `stempel_dekt_week()` zonder melding weg. 0437 raakt geen
+--    van deze functies.
 --
 -- ROLLBACK-PAD:
 --   drop trigger if exists groups_goedkeuringsregel_gemeld on public.groups;
 --   drop function if exists public.meld_goedkeuringsregel();
 --   drop trigger if exists goal_group_links_weekvloer on public.goal_group_links;
 --   drop function if exists public.koppeling_krijgt_weekvloer();
---   `beoordelaar_valt_weg()` met het lichaam uit 0428;
---   `bevries_goedkeuringsdrempel()` met het lichaam uit 0428, daarna
+--   `beoordelaar_valt_weg()` met het lichaam uit 0432;
+--   `bevries_goedkeuringsdrempel()` met het lichaam uit 0432, daarna
 --   drop function if exists public.bevroren_drempel(uuid, uuid, boolean);
 --   drop function if exists public.weekvloer_voor_groep(uuid, uuid, boolean);
 --   drop function if exists public.weekvloer(uuid, boolean);
@@ -224,7 +226,7 @@ as $$
         (
           select least(
             max(vorig.approvals_required)::int,
-            -- ⚠️ 0432 (QS8-1048, besluit A, M1): alleen het aantal wie nog kan stemmen begrenst de ondergrens, en
+            -- ⚠️ 0438 (QS8-1048, besluit A, M1): alleen het aantal wie nog kan stemmen begrenst de ondergrens, en
             --    niet meer de regel van de groep van nu. Met de regel erbij liet een verlaagde `approval_rule` een al
             --    ingediende week bij opnieuw indienen zakken (gemeten: quorum 2 naar `any`, drempel 1, `approved`).
             --    Een buddy die uit zichzelf vertrok, maakt de groep voor deze week nog steeds kleiner (pad 3).
@@ -244,28 +246,34 @@ as $$
               --    K1: anders kreeg een eerlijke eigenaar die op een vraag om toelichting antwoordde de stempel).
               and (
                 m.status <> 'inactive'
-                or m.joined_at <= (
-                  -- Een nieuwkomer die er bij geen enkele eerdere indiening van deze week was, bepaalde de drempel
-                  -- niet (security-review ronde 4) en telt na een uitzetting niet mee in de ondergrens. De laatste
-                  -- eerdere indiening telt, niet de eerste (ronde 5): wie vóór een opnieuw indienen toetrad, verhoogde
-                  -- die drempel wél.
-                  select max(e2.submitted_at)
-                  from completions  e2
-                  join weekly_goals w2 on w2.id = e2.weekly_goal_id
-                  where w2.goal_id = doel
-                    and w2.cycle_start_date > cyclus - 7
-                    and w2.cycle_start_date < cyclus + 7
-                    and e2.id <> p_completion
-                )
-                and (
-                  select e.actor_id
+                -- Een eruit gezet lid telt alleen als het lid was bij een eerdere indiening van deze week en ná die
+                -- indiening door de eigenaar eruit gezet is (security-review ronde 4 en 5; herreview ronde 9). 📏 Ronde 9
+                -- mat dat zonder de tweede helft een uitzetting uit een eerdere week meetelde (M3), en dat met alleen
+                -- "toegetreden vóór de laatste eerdere indiening" een vreemde die tussen twee indieningen kwam en ging
+                -- meetelde (M1). Allebei zetten ze een eerlijke eigenaar vast.
+                or exists (
+                  select 1
                   from group_events e
                   where e.group_id   = m.group_id
                     and e.subject_id = m.user_id
                     and e.event_type = 'member_removed'
-                  order by e.created_at desc
-                  limit 1
-                ) = eigenaar
+                    and e.actor_id   = eigenaar
+                    and e.created_at = (
+                      select max(e3.created_at) from group_events e3
+                      where e3.group_id = m.group_id and e3.subject_id = m.user_id and e3.event_type = 'member_removed'
+                    )
+                    and exists (
+                      select 1
+                      from completions  e2
+                      join weekly_goals w2 on w2.id = e2.weekly_goal_id
+                      where w2.goal_id = doel
+                        and w2.cycle_start_date > cyclus - 7
+                        and w2.cycle_start_date < cyclus + 7
+                        and e2.id <> p_completion
+                        and m.joined_at <= e2.submitted_at
+                        and e2.submitted_at < e.created_at
+                    )
+                )
               )
           ) n
           where vorig.group_id = p_groep
@@ -318,19 +326,31 @@ begin
   -- ⚠️ Stempel bij opnieuw indienen (QS8-1027, security-review ronde 2, K1). Houdt de ondergrens de drempel hoger dan
   --    de groep van nu vraagt, dan komt dat door een buddy die eruit gezet is. Is hij daardoor nergens meer te
   --    halen, dan maakte de eigenaar hem onbereikbaar. Alleen als de eigenaar het zelf doet.
-  -- ⚠️ 0432 (QS8-1048, security-review H1): de belofte van de week telt hier niet als "eruit gezet". Een later
+  -- ⚠️ 0438 (QS8-1048, security-review H1): de belofte van de week telt hier niet als "eruit gezet". Een later
   --    gekoppelde groep met te weinig leden voor die belofte is geen handeling van de eigenaar, en anders kreeg een
   --    eerlijke eigenaar die op een vraag om toelichting antwoordde een stempel en bleef zijn week voorgoed open.
+  -- ⚠️ Security-review ronde 6 (Hoog): zodra een groep de belofte kreeg (`bron = 'belofte'`), was de belofte even hoog
+  --    als de ondergrens van een eruit gezette buddy, en zag de eerste toets die buddy niet meer als oorzaak. 📏 Gemeten:
+  --    via ontkoppelen, opnieuw indienen en weer koppelen werd G een `belofte`-groep, daarna zette de eigenaar B1 eruit
+  --    en diende opnieuw in: geen stempel, en de termijn keurde goed met 1 van 2. Daarom stempelt het óók als de week
+  --    alleen dankzij wie de eigenaar in deze week zelf eruit zette nog te halen is ("ja, meetellen", 0432). Zonder
+  --    zo'n uitzetting geeft die toets onwaar, dus H1 blijft gedekt.
   if auth.uid() = eigenaar
-     and exists (
-       select 1 from completion_approval_rules r
-       where r.completion_id = new.id
-         and r.approvals_required > greatest(
-               vereiste_goedkeuringen(r.group_id, eigenaar),
-               weekvloer_voor_groep(new.id, r.group_id, false)
-             )
+     and (
+       exists (
+         select 1 from completion_approval_rules r
+         where r.completion_id = new.id
+           and r.approvals_required > greatest(
+                 vereiste_goedkeuringen(r.group_id, eigenaar),
+                 weekvloer_voor_groep(new.id, r.group_id, false)
+               )
+       )
+       or drempel_haalbaar(new.id, eigenaar, null, null, true)
      )
      and not drempel_haalbaar(new.id, eigenaar, null, null)
+     -- ⚠️ Herreview ronde 9 van QS8-1027 (m2, uit 0432): een week die de stempel al dekt, zit al vast. Opnieuw
+     --    stempelen schoof de stempel naar nu en nam een latere week zonder eigen uitzetting mee.
+     and not stempel_dekt_week(new.id)
   then
     update goals set beoordelaar_weggehaald_op = now() where id = doel;
   end if;
@@ -355,7 +375,7 @@ begin
   -- indiening. Een groep die tijdens `approved` gekoppeld werd, volgde dan de regel van nu (gemeten: `approved` met
   -- één stem in een `any`-groep terwijl de quorumgroep op 1 van 2 stond). Een rij op een goedgekeurde week doet verder
   -- niets: wie de stand leest, leest alleen `pending`. Een rij die er al is, blijft (`on conflict do nothing`).
-  -- Een week zonder belofte krijgt geen rij: daar volgt de groep zijn regel van nu, zoals vóór 0432.
+  -- Een week zonder belofte krijgt geen rij: daar volgt de groep zijn regel van nu, zoals vóór 0438.
   insert into completion_approval_rules (completion_id, group_id, approvals_required, bron)
   select c.id, new.group_id, bevroren_drempel(c.id, new.group_id, true)::smallint, 'koppeling'
   from completions  c
@@ -467,7 +487,7 @@ comment on function public.meld_goedkeuringsregel() is
   'systeembericht met alleen de persoon en de gebeurtenis (QS8-1048, besluit A, M1).';
 
 -- 7. Een groep die de belofte nooit kon halen, neemt bij weghalen geen stem weg ----------------------------------
--- Het lichaam uit 0428 (QS8-1027), met één voorwaarde erbij in de tweede tak (security-review ronde 2, V1).
+-- Het lichaam uit 0432 (QS8-1027, "ja, meetellen"), met één voorwaarde erbij in de derde tak, `exists weg` (security-review ronde 2, V1).
 create or replace function public.beoordelaar_valt_weg(
   p_goal_id uuid,
   p_owner   uuid,
@@ -515,6 +535,8 @@ as $$
       where not drempel_haalbaar(c.id, p_owner, null, null)
         and (
           drempel_haalbaar(c.id, p_owner, p_groep, p_lid)
+          -- Besluit "ja, meetellen": met de eerdere eigen uitzettingen (en wie nu wegvalt) was hij te halen.
+          or (drempel_haalbaar(c.id, p_owner, p_groep, p_lid, true) and not stempel_dekt_week(c.id))
           or exists (
             select 1
             from weg u
@@ -523,7 +545,7 @@ as $$
             --    voorgoed laten hangen. Anders kan een vreemde in een vindbare groep een eigenaar zo vastzetten.
             join group_members gm on gm.group_id = p_groep and gm.user_id = u.user_id
             where gm.joined_at <= (select cc.submitted_at from completions cc where cc.id = c.id)
-              -- ⚠️ 0432 (QS8-1048, security-review ronde 2, V1): een groep die na het indienen gekoppeld werd en
+              -- ⚠️ 0438 (QS8-1048, security-review ronde 2, V1): een groep die na het indienen gekoppeld werd en
               --    door de belofte van de week meer stemmen vraagt dan hij buddies heeft, kon de week nooit halen.
               --    Een lid ervan weghalen, of de groep ontkoppelen, neemt dus geen stem weg die nog kon komen. Zonder
               --    deze regel kreeg een eerlijke eigenaar die zo'n nutteloze groep ontkoppelde een stempel, en bleef

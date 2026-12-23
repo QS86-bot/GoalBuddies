@@ -22,12 +22,12 @@ const TIMEOUT = 180_000;
 describe.skipIf(!rlsTestsConfigured)('het antwoord op de gevoeligheidsvraag (0367)', () => {
   let eigenaar: TestUser;
   let genoot: TestUser;
+  let groepId: string;
   let doel: string;
 
-  // `as never`: zie de typebrug `gevoeligheid.tijdelijk.ts`.
-  const tabel = (wie: TestUser) => wie.db.from('doel_gevoeligheid' as never);
+  const tabel = (wie: TestUser) => wie.db.from('doel_gevoeligheid');
   const rijenVan = async (wie: TestUser) => {
-    const { data, error } = await tabel(wie).select('gevoelig').eq('goal_id' as never, doel as never);
+    const { data, error } = await tabel(wie).select('gevoelig').eq('goal_id', doel);
     expect(error).toBeNull();
     return data as unknown as { gevoelig: boolean }[];
   };
@@ -38,6 +38,7 @@ describe.skipIf(!rlsTestsConfigured)('het antwoord op de gevoeligheidsvraag (036
     const gemaakt = await eigenaar.db.rpc('create_group', { group_name: 'gevoelig' });
     const groep = (gemaakt.data as unknown as { group: { id: string; invite_code: string } }).group;
     registreerGroep(groep.id);
+    groepId = groep.id;
     await genoot.db.rpc('join_group_with_code', { code: groep.invite_code });
     const { data } = await eigenaar.db
       .from('goals')
@@ -47,7 +48,7 @@ describe.skipIf(!rlsTestsConfigured)('het antwoord op de gevoeligheidsvraag (036
     doel = data!.id;
     await koppelDoel(eigenaar.db, { goal_id: doel, group_id: groep.id });
     // `koppelDoel()` antwoordt "nee"; deze tests beginnen bij een gekoppeld doel van vóór de vraag.
-    await adminDb().from('doel_gevoeligheid' as never).delete().eq('goal_id' as never, doel as never);
+    await adminDb().from('doel_gevoeligheid' as never).delete().eq('goal_id', doel);
   }, TIMEOUT);
 
   afterAll(async () => {
@@ -72,6 +73,13 @@ describe.skipIf(!rlsTestsConfigured)('het antwoord op de gevoeligheidsvraag (036
   });
 
   it('geeft een groepsgenoot die het doel ziet nul antwoorden', async () => {
+    // ⚠️ Sinds 0436 (QS8-1052) ziet de groep een gezondheidsdoel pas na een bevestiging voor die groep. Zonder die
+    //    bevestiging toetst deze test niets meer: wie het doel niet ziet, leest ook geen antwoord.
+    const { data: zonder } = await genoot.db.from('goals').select('id').eq('id', doel);
+    expect(zonder).toHaveLength(0);
+    const b = await adminDb().from('doel_deelbevestiging' as never)
+      .insert({ goal_id: doel, group_id: groepId, user_id: eigenaar.id, zichtbaarheid: 'beschermd' } as never);
+    expect(b.error).toBeNull();
     const { data: zietDoel } = await genoot.db.from('goals').select('id').eq('id', doel);
     expect(zietDoel).toHaveLength(1);
     expect(await rijenVan(genoot)).toEqual([]);
@@ -80,7 +88,7 @@ describe.skipIf(!rlsTestsConfigured)('het antwoord op de gevoeligheidsvraag (036
   // `doelcoach` leest hier met de service-role-sleutel of een doel naar de AI mag (QS8-974). Kan hij het niet, dan weigert hij alles.
   it('laat de server het antwoord lezen, op doel én eigenaar', async () => {
     const lees = (wie: string) =>
-      adminDb().from('doel_gevoeligheid' as never).select('antwoord').eq('goal_id' as never, doel as never).eq('user_id' as never, wie as never);
+      adminDb().from('doel_gevoeligheid' as never).select('antwoord').eq('goal_id', doel).eq('user_id' as never, wie as never);
     expect(await lees(eigenaar.id)).toMatchObject({ error: null, data: [{ antwoord: 'ja' }] });
     expect(await lees(genoot.id)).toMatchObject({ error: null, data: [] });
   });
@@ -90,7 +98,7 @@ describe.skipIf(!rlsTestsConfigured)('het antwoord op de gevoeligheidsvraag (036
       tabel(eigenaar).upsert({ goal_id: doel, antwoord } as never, { onConflict: 'goal_id' });
 
     expect((await zet('liever_niet')).error).toBeNull();
-    const { data } = await tabel(eigenaar).select('antwoord, gevoelig').eq('goal_id' as never, doel as never);
+    const { data } = await tabel(eigenaar).select('antwoord, gevoelig').eq('goal_id', doel);
     expect(data).toEqual([{ antwoord: 'liever_niet', gevoelig: false }]);
     expect((await zet('misschien')).error?.code).toBe('23514');
 
@@ -111,15 +119,15 @@ describe.skipIf(!rlsTestsConfigured)('het antwoord op de gevoeligheidsvraag (036
       .single();
     const verhuis = await tabel(eigenaar)
       .update({ goal_id: vreemd!.id } as never)
-      .eq('goal_id' as never, doel as never);
+      .eq('goal_id', doel);
     expect(verhuis.error?.code).toBe('42501');
     expect(await rijenVan(eigenaar)).toEqual([{ gevoelig: true }]);
   });
 
   it('laat een ander het antwoord niet wijzigen of weghalen', async () => {
-    await tabel(genoot).update({ antwoord: 'nee' } as never).eq('goal_id' as never, doel as never);
-    await tabel(genoot).delete().eq('goal_id' as never, doel as never);
-    await tabel(eigenaar).delete().eq('goal_id' as never, doel as never);
+    await tabel(genoot).update({ antwoord: 'nee' } as never).eq('goal_id', doel);
+    await tabel(genoot).delete().eq('goal_id', doel);
+    await tabel(eigenaar).delete().eq('goal_id', doel);
     expect(await rijenVan(eigenaar)).toEqual([{ gevoelig: true }]);
   });
 });

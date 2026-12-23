@@ -4,9 +4,41 @@
 > de database komt. Houd het actueel tíjdens het bouwen. Straks is dit ook de
 > migratiehandleiding naar Vercel.
 
+## ⚠️ QS8-1054: `doelcoach` leest het antwoord vlak vóór de tip nog een keer
+
+Alleen de Edge Function verandert: `npm run edge:sync && npx supabase functions deploy doelcoach`. Geen migratie en geen
+volgorde met de app. Mee met of na QS8-974, en pas zinvol met de migratie `…_het_nee_vervalt_bij_een_nieuwe_of_bewerkte_mijlpaal.sql` (QS8-1049; in de batch van ronde 3 0435, eerder 0419 en 0433) op productie: zonder die migratie wist niemand het "nee". ⚠️ **Controleer op de bestandsnaam en niet op het nummer**: het nummer 0419 is inmiddels van een andere migratie.
+Controleer na de deploy dat de gedeployde code per byte gelijk is aan `main`. Uitleg in
+`docs/decisions/2026-12-23-de-mijlpaaltip-volgt-het-bewaarde-antwoord.md` §3a.
+
+## ⚠️ QS8-974 (vervolg): de mijlpaaltip gaat aan — eerst `doelcoach`, dan de app
+
+De vlag `TIP_ZONDER_TIK` staat aan. `doelcoach` laat een mijlpaaltip alleen door bij een bewaard "nee" in `doel_gevoeligheid`.
+**Deploy de functie eerst en de webexport direct daarna:** `npm run edge:sync && npx supabase functions deploy doelcoach`. Andersom
+vraagt de app tips aan die de oude functie weigert, en elke weigering kost een plek uit het dagbudget. ⚠️ **Erger:** `vraag_ai_job()`
+telt die weigeringen als poging, en na drie geeft hij voor die mijlpaal **voorgoed** `opgegeven` (0400). Een doel raakt zo zijn tip
+kwijt, ook nadat de goede functie live staat (security-review van QS8-974, M1). Voor de privacy is het in beide volgordes veilig. Controleer na de deploy dat
+de gedeployde code per byte gelijk is aan `main`. Uitleg in `docs/decisions/2026-12-23-de-mijlpaaltip-volgt-het-bewaarde-antwoord.md`.
+
+## ⚠️ QS8-1049: migratie 0435 mee met QS8-974
+
+0435 laat een "nee" op de gezondheidsvraag vervallen zodra er een mijlpaal bij komt of een mijlpaaltekst verandert. Zonder
+0435 stuurt de automatische mijlpaaltip van QS8-974 die tekst zonder tik naar de AI-provider. **Speel 0435 af vóór of samen
+met de `doelcoach`-deploy van QS8-974.** De app heeft geen volgorde nodig. Uitleg in
+`docs/decisions/2026-12-23-een-nieuwe-mijlpaal-vraagt-opnieuw.md`.
+
+⚠️ **0435 wist niets met terugwerkende kracht (besluit Quinten, 23-12-2026, H1).** Tel daarom vlak vóór de uitrol:
+
+```sql
+select count(*) from doel_gevoeligheid d
+ where d.antwoord <> 'ja' and exists (select 1 from milestones m where m.goal_id = d.goal_id);
+```
+
+**Is dat meer dan 0, dan eerst een melding aan Quinten en niet uitrollen.** Op 23-12-2026 was het 0 (de tabel was leeg).
+
 ## ⚠️ QS8-965: eerst `doelcoach`, dan de app
 
-`doelcoach` weigert sinds QS8-965 een plan zonder antwoord op de gezondheidsvraag, en elke mijlpaaltip. **Deploy de functie eerst en de app direct
+`doelcoach` weigert sinds QS8-965 een plan zonder antwoord op de gezondheidsvraag, en sinds QS8-974 een mijlpaaltip zonder bewaard "nee". **Deploy de functie eerst en de app direct
 daarna.** Andersom gaat het antwoord op die vraag mee naar de AI-provider en is er geen grendel. Uitleg in
 `docs/decisions/2026-12-22-eerst-de-vraag-dan-de-ai.md`.
 
@@ -14,7 +46,7 @@ daarna.** Andersom gaat het antwoord op die vraag mee naar de AI-provider en is 
 
 De bewaarknop op `/proefplan` roept `bewaar_proefplan()` aan, en Vandaag roept `mijn_proefplan()` aan. Zonder 0396 mislukt
 het bewaren met een melding en gaat er bij elke opening van Vandaag een fout naar Sentry. **Na de migratie:** `npm run
-types:db`, daarna `src/modules/goals/proefplan-mee.tijdelijk.ts` weg. Meet met `select jobname from cron.job` dat
+types:db` (gedaan op 23-12-2026 in QS8-990; de typebrug is weg). Meet met `select jobname from cron.job` dat
 `wis-verlopen-proefplannen` er staat. De adviseur meldt daarna twee
 oningelogde functies meer (`bewaar_proefplan`, `wis_proefplan`) en twee ingelogde (`mijn_proefplan`,
 `wis_mijn_proefplan`); zet de plafonds in `scripts/adviseur-controle.mjs` dan mee omhoog.
@@ -622,8 +654,7 @@ uitnodigingskaart "Werkt nog niet aan een gedeeld doel", ook bij wie wel deelt. 
 vast voor wie al "ja" zei, maar niet voor "nee", dan een straf, dan "ja": het moment van het "ja" is nergens bewaard. Loopt
 0367 al een tijd zonder deze migratie, dan krijgen die gebruikers de vraag nooit en leest hun getuige later wel de tekst.
 
-Staat de tabel er nog niet, dan toont de webclient de vraag niet; er valt niets om. Na de uitrol: `npm run types:db`, en dan
-`src/modules/commitments/strafvraag.tijdelijk.ts` weg.
+Staat de tabel er nog niet, dan toont de webclient de vraag niet; er valt niets om. Na de uitrol: `npm run types:db` (gedaan op 23-12-2026 in QS8-990; de typebrug is weg).
 
 ### 2.5h Een andere titel laat het "nee" vervallen (QS8-980)
 
@@ -637,8 +668,8 @@ al wel, maar houdt een oude app zijn oude antwoord. Er zijn geen nieuwe typen no
    hij, dan blijft de afspraak van een afgelopen uitdaging staan: draai het laatste blok van 0397 opnieuw.
    Kijk de volgende ochtend of hij ook geslaagd is: `select status, start_time from cron.job_run_details d join cron.job j
    using (jobid) where j.jobname = 'dagjob-uitdagingen' order by start_time desc limit 1;` geeft `succeeded`.
-3. `npm run types:db`, daarna de tijdelijke typebrug weg (kop van `src/modules/buddies/uitdaging.tijdelijk.ts`, en de
-   regel `soort` bij `OpenstaandeMelding` in `veiligheid.ts`), en in `scripts/adviseur-controle.mjs` het plafond van
+3. `npm run types:db`, daarna de tijdelijke typebrug weg (gedaan op 23-12-2026 in QS8-990, met de regel `soort` bij
+   `OpenstaandeMelding` in `veiligheid.ts`), en in `scripts/adviseur-controle.mjs` het plafond van
    aanroepbare definer-functies met vier omhoog.
 4. 0398 (QS8-948, meldpad voor de afspraak) gaat in dezelfde ronde, direct na 0397 en vóór de deploy.
 
@@ -705,7 +736,6 @@ in stap 3, direct na 0419 en 0420 (en 0421 en 0422), zodat die laadfout alleen i
 | 0429 | QS8-1028 | na 0425 | de knop "aanvraag intrekken" geeft een fout; de rest van de zoeklijst werkt |
 | 0430 | QS8-989 | na 0370 | niets: alleen `groep_helden()` wordt strenger |
 | 0431 | QS8-1053 | na 0428 (`drempel_haalbaar()`) | Vandaag toont de zin `vandaag.wachtend_zonder_termijn` niet; de client vangt de fout op met een `reportError` en toont de week zoals vóór QS8-1053 |
-| 0432 | QS8-1048 | na 0431 (herdefinieert `bevries_goedkeuringsdrempel()` en `beoordelaar_valt_weg()` uit 0428 en de allowlists uit 0397) | een oude client kent `approval_rule_changed` niet en toont de opgeslagen zin ("Iemand heeft de goedkeuringsregel…"). ⚠️ Nummer voorlopig, botst met QS8-1050 (ook 0432); wie als tweede landt hernummert |
 
 Allemaal in stap 3 van §2.5e, direct na 0423, in de volgorde van hun nummer. 0426 werkt `groups.name` bij; de trigger
 `groups_beoordelaar_weg` die QS8-1027 (0428) herdefinieert vuurt alleen bij `update of status` (📏 `pg_get_triggerdef`
@@ -717,6 +747,35 @@ op de lokale stack), dus de volgorde tussen die twee maakt niet uit. Daarna `npm
 `gedeeld_in_groep`, `aanvragers_van_groep`, `trek_lidmaatschapsaanvraag_in` en `mijn_weken_zonder_termijn` (0431) (📏 lokaal nagelopen op 0431, met
 `has_function_privilege` en `prosecdef`; `groep_had_beoordelaar`, die 0428 dropt, had geen grant). Na de uitrol wordt
 de controle tegen productie dus rood op 152 (143 + 9). Zet het plafond dan in een eigen PR op wat de controle tegen productie meet, met deze negen namen als reden. ⚠️ Lokaal tel ik op 0431 **153**; de negen namen zijn per naam nagelopen, dus het verschil van één ligt niet in deze batch. Waar het wel ligt, is niet gemeten. Eerder kan niet: de ratel slaat twee kanten op.
+
+### 2.5n De batch van ronde 3 (migraties 0432 tot en met 0438): na ronde 2
+
+Alle zeven na 0419–0431 van ronde 2, in de volgorde van hun nummer, en elk met `psql --single-transaction`: 0432 dropt
+de oude `drempel_haalbaar()` voordat hij hem opnieuw maakt, en zonder transactie kan niemand een groep meer verlaten
+als hij halverwege faalt. Geen ervan vraagt een andere volgorde met
+`deploy-web`: de webclient van ronde 3 werkt op het schema van vóór 0432, en geen ervan trekt een leesrecht in dat de
+oude bundel gebruikt.
+
+| Migratie | Issue | Wat ervoor moet | Als de client er eerder staat |
+|---|---|---|---|
+| 0432 | QS8-1027 (vervolg, "ja, meetellen") | na 0428 en 0431. Speelt het hele lichaam van 0428 opnieuw af; `drempel_haalbaar()` krijgt een vijfde argument met `default false`, en 0431 roept hem met vier aan | niets: alleen triggerfuncties en interne helpers |
+| 0433 | QS8-1040 | ⚠️⚠️ **destructief: `alter table goals drop column max_points`.** Eerst `pg_dump --data-only -t public.goals`, daarna pas de migratie. **Akkoord van Quinten op 23-12-2026 (grens 2), op voorwaarde van die dump vooraf**: reactie op QS8-1040 van 19:03 UTC. De kolom is afgeleid (de som van de plafondpunten), en het rollback-pad in de kop rekent hem opnieuw uit. Na 0424 | niets: de client leest het plafond al uit `mijn_doelvelden` |
+| 0434 | QS8-1041 | na 0420 (die dezelfde policy herdefinieert) | niets: alleen `weekly_goals_select` wordt strenger |
+| 0435 | QS8-1049 | na 0368; vóór of samen met de doelcoach van QS8-974, en de telling van de sectie bovenaan dit document vlak ervoor | niets: alleen twee triggers op `milestones` |
+| 0436 | QS8-1052 | na 0373 | niets: de vorm van `profiel_doelen_van_lid()` blijft gelijk |
+| 0437 | QS8-1050 | na 0432 (herdefinieert `drempel_haalbaar()` met vijf argumenten en de vier stempeltriggers vanuit de lichamen van 0432, niet van 0428) | niets: alleen interne functies en triggers |
+| 0438 | QS8-1048 | na 0432 en 0437 (herdefinieert `bevries_goedkeuringsdrempel()` en `beoordelaar_valt_weg()` vanuit de lichamen van 0432, en de allowlists uit 0397) | een oude client kent `approval_rule_changed` niet en toont de opgeslagen zin ("Iemand heeft de goedkeuringsregel…"). ⚠️ Nummer voorlopig, botst met QS8-1050 (ook 0432); wie als tweede landt hernummert |
+
+⚠️⚠️ **0435 en 0436 samen: open fout, niet uitrollen zoals hij nu is.** Een nieuwe of bewerkte mijlpaal laat "nee"
+vervallen (0435 wist de rij), en 0436 toont dan het héle profiel niet, ook bij een gewoon doel: de leeg-regel telt een
+onbeantwoord doel mee (`a.goal_id is null`). Dat gaat in tegen het besluit van Quinten van 23-12-2026 19:25 op QS8-960
+("een doel zonder antwoord telt hier niet mee"); 0436 is van vóór dat besluit. Terug naar QS8-1052 voor reparatie.
+
+⚠️ **De definer-ratel (`adviseur:controle`) gaat na ronde 3 nog twee omhoog**, naar **155** tegen productie (153 na
+ronde 2, per naam gemeten op 23-12-2026, #1085): `groepsgenoot_zichtbare_weekdoelen` (0434, nieuw) en
+`profiel_doelen_van_lid` (0436, van invoker naar definer). 📏 Lokaal op 0436: 155. De nieuwe functies van 0432, 0433 en 0435 krijgen
+geen grant voor `authenticated`. Na de uitrol: `npm run types:db`, en de typebruggen van ronde 2 en 3 weg
+(`npm run poort` zegt welke).
 
 ### 2.5d Een adempauze geeft een verbruikte weekpas terug (QS8-861, migratie 0353) — volgorde
 
@@ -815,9 +874,7 @@ Volgorde op productie:
    `select public.applaus_melding_aan()` geeft `t`, en `pg_get_functiondef()` van
    `applaus_melding_voor` en `notifications_sent_applaus_grens` komt overeen met 0382.
    Het eerste mogelijke verzendmoment is 19:00 lokaal op de dag van de uitrol.
-3. **`npm run types:db`**. Haal daarna de typebrug
-   `src/modules/completions/applaus.tijdelijk.ts` weg, met zijn rijen in
-   `tests/beloftes/typebrug-register.ts` en `tests/beloftes/typecorrecties.test.ts`.
+3. **`npm run types:db`**, en daarna de typebrug van applaus weg (gedaan op 23-12-2026 in QS8-990).
 4. **`deploy-web`**. Vóór 0382 geven de knoppen onder een bevestigde week een fout
    (`geef_applaus` bestaat niet), en is de applausregel leeg.
 

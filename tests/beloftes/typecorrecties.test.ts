@@ -145,6 +145,19 @@ const CORRECTIES = {
     true satisfies Eis<GenFuncties['zet_taakzichtbaarheid']['Args']['p_group_id'], string>,
   'zet_taakzichtbaarheid.p_group_id — laag':
     true satisfies Eis<CorFuncties['zet_taakzichtbaarheid']['Args']['p_group_id'], string | null>,
+  'zet_weekdeling.p_notitie — generator':
+    true satisfies Eis<GenFuncties['zet_weekdeling']['Args']['p_notitie'], boolean>,
+  'zet_weekdeling.p_notitie — laag':
+    true satisfies Eis<CorFuncties['zet_weekdeling']['Args']['p_notitie'], boolean | null>,
+  'zet_weekdeling.p_foto — generator':
+    true satisfies Eis<GenFuncties['zet_weekdeling']['Args']['p_foto'], boolean>,
+  'zet_weekdeling.p_foto — laag':
+    true satisfies Eis<CorFuncties['zet_weekdeling']['Args']['p_foto'], boolean | null>,
+
+  'zet_dagzet_voorkeur.p_group_id — generator':
+    true satisfies Eis<GenFuncties['zet_dagzet_voorkeur']['Args']['p_group_id'], string>,
+  'zet_dagzet_voorkeur.p_group_id — laag':
+    true satisfies Eis<CorFuncties['zet_dagzet_voorkeur']['Args']['p_group_id'], string | null>,
 
   // ── Klasse 3: een RETURNS TABLE-kolom die NULL kan zijn ───────────────────
   'group_overview.closed_this_period — generator':
@@ -219,6 +232,10 @@ const CORRECTIES = {
     true satisfies Eis<Rij<GenFuncties['zoek_mensen']>['avatar_url'], string>,
   'zoek_mensen.avatar_url — laag':
     true satisfies Eis<Rij<CorFuncties['zoek_mensen']>['avatar_url'], string | null>,
+  'mijn_porren.avatar_url — generator':
+    true satisfies Eis<Rij<GenFuncties['mijn_porren']>['avatar_url'], string>,
+  'mijn_porren.avatar_url — laag':
+    true satisfies Eis<Rij<CorFuncties['mijn_porren']>['avatar_url'], string | null>,
 } as const;
 
 /**
@@ -234,6 +251,8 @@ const ONGEMOEID = {
     true satisfies Eis<CorFuncties['meld']['Args']['p_group_id'], string>,
   'zoek_mensen.display_name blijft niet-nullable':
     true satisfies Eis<Rij<CorFuncties['zoek_mensen']>['display_name'], string>,
+  'mijn_porren.display_name blijft niet-nullable':
+    true satisfies Eis<Rij<CorFuncties['mijn_porren']>['display_name'], string>,
   'group_overview.display_name blijft niet-nullable':
     true satisfies Eis<Rij<CorFuncties['group_overview']>['display_name'], string>,
   'group_overview.total_members blijft niet-nullable':
@@ -291,57 +310,13 @@ const BOMEN = ['src', 'app', 'tests', 'scripts'];
  */
 const ZONDER_TOETS = new Map<string, string>([
   [
-    join('src', 'modules', 'commitments', 'strafvraag.tijdelijk.ts'),
-    'QS8-982: tijdelijke typebrug; `StrafvraagDatabase` is de correctielaag mét één tabel en één functie erbij. De rij ' +
-      'gaat weg met het bestand, zodra `types:db` na de uitrol van 0369 gedraaid is.',
-  ],
-  [
-    join('src', 'modules', 'buddies', 'deelbevestiging.tijdelijk.ts'),
-    'QS8-977: tijdelijke typebrug; `DeelbevestigingDatabase` is de correctielaag mét één tabel en één functie erbij. De ' +
-      'rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0368 gedraaid is.',
-  ],
-  [
-    join('src', 'modules', 'goals', 'gevoeligheid.tijdelijk.ts'),
-    'QS8-955: tijdelijke typebrug; `GevoeligDatabase` is de correctielaag mét één tabel erbij. De rij gaat weg met ' +
-      'het bestand, zodra `types:db` na de uitrol van 0382 gedraaid is.',
-  ],
-  [
-    join('src', 'modules', 'goals', 'proefplan-mee.tijdelijk.ts'),
-    'QS8-952: tijdelijke typebrug; `ProefplanDatabase` is de correctielaag mét de drie functies van 0396 erbij. De rij gaat ' +
-      'weg met het bestand, zodra `types:db` na de uitrol van 0396 gedraaid is.',
-  ],
-  [
-    join('tests', 'rls', 'proefplan-mee.test.ts'),
-    'QS8-952: leent dezelfde typebrug van de harnas-client; gaat samen met het bestand hierboven weg.',
-  ],
-  [
-    join('src', 'modules', 'buddies', 'uitdaging.tijdelijk.ts'),
-    'QS8-935: tijdelijke typebrug; `UitdagingDatabase` is de correctielaag mét de drie RPC\'s van 0397 erbij. ' +
-      'De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0397 gedraaid is.',
-  ],
-  [
     join('src', 'modules', 'goals', 'weekpas-achteraf.tijdelijk.ts'),
     'QS8-874: tijdelijke typebrug; `AchterafDatabase` is de correctielaag mét één naam erbij die 0357 nog niet in de ' +
       'gegenereerde typen heeft. De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0357 gedraaid is.',
   ],
   [
-    join('src', 'modules', 'goals', 'weekplan.tijdelijk.ts'),
-    'QS8-990: tijdelijke typebrug; `WeekplanDatabase` is de correctielaag mét de twee dagkolommen van 0390 op ' +
-      '`weekly_plan_steps`. De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0390 gedraaid is.',
-  ],
-  [
     join('tests', 'beloftes', 'typecorrecties.test.ts'),
     'draagt de ijkingsvormen van deze zeef als tekenreeks',
-  ],
-  [
-    join('src', 'modules', 'buddies', 'aanvragers.tijdelijk.ts'),
-    'QS8-1028: tijdelijke typebrug; `AanvragersDatabase` is de correctielaag met `aanvragers_van_groep` uit 0425. ' +
-      'De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0425 gedraaid is.',
-  ],
-  [
-    join('src', 'modules', 'buddies', 'porren.tijdelijk.ts'),
-    'QS8-928: tijdelijke typebrug; `PorrenDatabase` is de correctielaag met de vier por-functies erbij. ' +
-      'De rij gaat weg met het bestand, zodra `types:db` na de uitrol van de por-migratie gedraaid is.',
   ],
   [
     join('src', 'modules', 'buddies', 'klassementen.tijdelijk.ts'),
@@ -354,19 +329,9 @@ const ZONDER_TOETS = new Map<string, string>([
       'niet in de gegenereerde typen heeft. De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0359 gedraaid is.',
   ],
   [
-    join('src', 'modules', 'completions', 'applaus.tijdelijk.ts'),
-    'QS8-932: tijdelijke typebrug; `ApplausDatabase` is de correctielaag mét de twee RPC\'s van 0382 erbij, die de ' +
-      'gegenereerde typen pas na de uitrol kennen. De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0382 gedraaid is.',
-  ],
-  [
     join('src', 'modules', 'organisaties', 'archiveren.tijdelijk.ts'),
     'QS8-880: tijdelijke typebrug; `ArchiveerDatabase` is de correctielaag mét de twee RPC\'s van 0364 erbij, die de ' +
       'gegenereerde typen pas na de uitrol kennen. De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0364 gedraaid is.',
-  ],
-  [
-    join('src', 'modules', 'buddies', 'goedkeuring.tijdelijk.ts'),
-    'QS8-926: tijdelijke typebrug; `GoedkeuringDatabase` is de correctielaag mét `zet_groepsgoedkeuring` erbij, die 0387 nog niet ' +
-      'in de gegenereerde typen heeft. De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0387 gedraaid is.',
   ],
 ]);
 
@@ -404,8 +369,8 @@ export function herkomst(bron: string, naam: string): string | null {
 }
 
 describe('de correcties op de gegenereerde types', () => {
-  it('telt vijfentwintig correcties, elk twee kanten op', () => {
-    expect(Object.keys(CORRECTIES)).toHaveLength(50);
+  it('telt negenentwintig correcties, elk twee kanten op', () => {
+    expect(Object.keys(CORRECTIES)).toHaveLength(58);
     expect(Object.values(CORRECTIES).every((waarde) => waarde === true)).toBe(true);
   });
 

@@ -11,7 +11,7 @@ Linear of naar een beslisdocument.
 
 | Vraag | Besluit |
 |---|---|
-| Weekafsluitingen na verwijderen | Worden gewist, met de reacties eronder en je reacties bij anderen: QS8-987, migratie 0408. Tot de uitrol zegt de tekst dat ze blijven |
+| Weekafsluitingen na verwijderen | Worden gewist, met de reacties eronder (ook die van anderen) en je reacties bij anderen: QS8-987, migratie 0408. Uitgerold op 23-12-2026; productie gemeten (alleen lezen): vier foreign keys op `on delete cascade`, de trigger `profielen_weekreacties_vooraf` aanwezig, 0 naamloze rijen. Tekst in artikel 8 en in artikel 10 van de voorwaarden overgenomen op besluit van Quinten (23-12-2026) |
 | Tellers met een oud accountnummer | Worden gewist: gebouwd in QS8-988 (migratie 0407, nummer voorlopig). De tekst klopt vanaf de uitrol daarvan |
 | Grondslagen | Per doel, gemarkeerd als "VOORSTEL, jurist beslist" |
 | Inzage en kopie | Per e-mail, met de hand, binnen een maand |
