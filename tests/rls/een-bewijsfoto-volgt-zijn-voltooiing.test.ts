@@ -35,7 +35,7 @@ import { randomUUID } from 'node:crypto';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { psql as psqlKaal, stackBeschikbaarOfFaal } from './psql-stack';
+import { ANTWOORD_NEE, psql as psqlKaal, stackBeschikbaarOfFaal } from './psql-stack';
 
 const psql = (sql: string) => psqlKaal(sql, { verbose: true });
 
@@ -127,7 +127,8 @@ describe.runIf(beschikbaar)('een bewijsfoto volgt zijn voltooiing', () => {
        values ('${alice}', 'Doel in A', current_date + 60) returning id`,
     );
     psql(
-      `insert into public.goal_group_links (goal_id, group_id)
+      `${ANTWOORD_NEE}
+       insert into public.goal_group_links (goal_id, group_id)
        values ('${doelA}', '${groepA}') on conflict do nothing`,
     );
 
@@ -347,12 +348,11 @@ describe.runIf(beschikbaar)('een bewijsfoto volgt zijn voltooiing', () => {
     //    belofte van 0230, die met 0315 bewust is vervangen.
     const voor = psql(`select count(*) from storage.objects where name = '${pad}'`);
     psql(`begin; set local storage.allow_delete_query = 'false';
-          delete from public.profiles where id = '${vertrekker}'; commit;`);
+          delete from auth.users where id = '${vertrekker}'; commit;`);
     const naObject = psql(`select count(*) from storage.objects where name = '${pad}'`);
     const naRij = psql(`select count(*) from public.completions where attachment_url = '${pad}'`);
     const wees = psql(`select count(*) from public.verlopen_bewijsfotos(500) where pad = '${pad}'`);
 
-    psql(`delete from auth.users where id = '${vertrekker}'`);
     psql(`delete from storage.objects where name = '${pad}'`);
 
     expect({ voor, naObject, naRij, wees }).toEqual({ voor: '1', naObject: '1', naRij: '0', wees: '1' });

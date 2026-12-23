@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { klassementPlek, toonKlassementUitnodiging, type KlassementGroep } from '../../src/modules/buddies/klassement-poort';
 
 import { laatOrganisatieAanmaken } from './organisatie-toelating';
-import { adminDb, createTestUser, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import { adminDb, createTestUser, oudeKlassementregel, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 
 /**
  * De uitnodigingskaart staat er precies waar de database het aanzetten zou accepteren — QS8-666 (A57), deel 3b.
@@ -28,6 +28,7 @@ async function nieuweGroep(eigenaar: TestUser, naam: string): Promise<{ id: stri
   const d = g.data as unknown as { ok?: boolean; group?: { id: string; invite_code: string } };
   if (d.ok !== true || !d.group) throw new Error(`groep ${naam}: ${JSON.stringify(g.data)}`);
   registreerGroep(d.group.id);
+  await oudeKlassementregel(d.group.id);
   return { id: d.group.id, code: d.group.invite_code };
 }
 

@@ -135,6 +135,13 @@ describe('met antwoord', () => {
     expect(spies.rpc.mock.calls[0]![1]).toMatchObject({ p_kind: 'plan', p_input: { zin: ZIN, toestemming: 'niet_gevoelig' } });
   });
 
+  it('liever niet telt als een gewoon doel: de AI mag zonder extra toestemming', async () => {
+    const s = await ingevuld();
+    await antwoord(t('gevoelig.liever_niet'));
+    await s.klik(t('plan.maak'));
+    expect(spies.rpc.mock.calls[0]![1]).toMatchObject({ p_input: { toestemming: 'niet_gevoelig' } });
+  });
+
   it('ja met de eigen knop: de job draagt de toestemming', async () => {
     const s = await ingevuld();
     await antwoord(t('gevoelig.ja'));

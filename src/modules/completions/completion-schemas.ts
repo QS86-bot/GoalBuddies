@@ -11,10 +11,10 @@ import { telTekens, schoneVrijeTekst } from '../../shared/tekst';
  *    in Node draait. Zelfde reden als `chat-schemas.ts`, `weekafsluiting-
  *    schemas.ts` en `deadline-schemas.ts`.
  *
- * ⚠️ `dagzetSchema.visibility` bepaalt of een Dagzet de groep bereikt en raakt
- *    daarmee domeinregel 7 én 9. De standaard is privé; die keuze hoort bij de
- *    aanroeper te liggen en niet hier, maar dat er maar twee waarden bestaan
- *    staat vast — hier én als CHECK `daily_moves_visibility_valid`.
+ * ⚠️ `dagzetSchema.group_id` bepaalt welke ene groep een Dagzet mag lezen en raakt
+ *    daarmee domeinregel 7 én 9 (QS8-956). `null` is alleen de schrijver. Er is
+ *    geen `visibility` meer in de invoer: die kolom volgt in de database uit de
+ *    groep (0371), zodat de twee niet uiteen kunnen lopen.
  */
 
 export const afrondSchema = z.object({
@@ -32,12 +32,12 @@ export type AfrondInvoer = z.infer<typeof afrondSchema>;
 export const dagzetSchema = z.object({
   body: z
     .string()
-    // ⚠️ Zichtbaar voor de groep zodra `visibility = 'group'` — QS8-507, 0284.
+    // ⚠️ Zichtbaar voor de groep zodra er een `group_id` op staat — QS8-507, QS8-956.
     .transform(schoneVrijeTekst)
     .refine((v) => telTekens(v) >= 1, { error: () => t('validatie.dagzet_leeg') })
     .refine((v) => telTekens(v) <= 2000, { error: () => t('validatie.notitie_lang') }),
   weekly_goal_id: z.uuid().nullable(),
-  visibility: z.enum(['private', 'group']),
+  group_id: z.uuid().nullable(),
 });
 
 export type DagzetInvoer = z.infer<typeof dagzetSchema>;

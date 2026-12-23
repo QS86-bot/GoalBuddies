@@ -132,6 +132,11 @@ export const BEKENDE_ONBEREIKBAAR = {
     'een, dan is er een afnemer die de module níét gebruikt, en dát is de ' +
     'bevinding — niet deze rij.',
 
+  // QS8-907/908: het scherm toont de volgorde van de server en sorteert niet zelf.
+  taakVolgorde:
+    'De client-spiegel van de servervolgorde (QS8-907), onder een naadtest tegen de stack in ' +
+    '`tests/rls/taakdetails.test.ts`. Het scherm van QS8-908 toont de rijen zoals de server ze levert. ' +
+    '⚠️ Krijgt de client ooit een eigen volgorde (bv. na een optimistische wijziging), dan is dit de enige.',
 };
 
 /**
@@ -142,7 +147,13 @@ export const BEKENDE_ONBEREIKBAAR = {
  *    verhoging in dezelfde wijziging als de rij en zijn reden — en dat is het
  *    hele verschil met een register dat stil kan groeien.
  */
-export const PLAFOND = 3;
+export const PLAFOND = 4;
+
+// ⚠️ Van 3 naar 4 op 23-12-2026 (QS8-907 en QS8-908): `taakVolgorde` is de spiegel van de server en heeft bewust
+//    geen aanroeper in de app.
+
+// ⚠️ Van 3 naar 5 op 22-12-2026, bij QS8-926: `zetGroepsgoedkeuring()` en `goedkeuringMeldingen()` landden vóór het scherm van
+//    de schakelaar. Weer naar 3 op dezelfde dag, bij het scherm zelf: `GoedkeuringSchakelaar` is de aanroeper.
 
 // ⚠️ Van 3 naar 14 op 19-11-2026, bij QS8-729: `src/modules/uiterlijk` landde vóór het
 //    scherm Uiterlijk. Weer naar 3 op dezelfde dag, bij QS8-731: het scherm en `UiterlijkProvider` zijn de

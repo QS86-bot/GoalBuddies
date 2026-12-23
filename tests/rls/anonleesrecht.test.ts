@@ -106,6 +106,25 @@ const REGISTER: Readonly<Record<string, string>> = {};
  *    zweeg — en dan bewaakt hij de kant die stuk kán gaan niet meer.
  */
 const GEEN_CLIENTLEZER: Readonly<Record<string, string>> = {
+  porren:
+    'Porren (0378, QS8-928). Alleen de ontvanger leest ze, via `mijn_porren()`; een leesbare tabel zou de gever ' +
+    'vertellen of de ander keek (`gezien_op`).',
+  por_uit:
+    'Wie porren uitzette (0378, QS8-928). Alleen `porren_uit()` over jezelf: de gever mag niet zien waarom een por ' +
+    'niet kan.',
+  goedkeuring_ontkoppelingen:
+    'Het spoor van een ontkoppeling van een groep met goedkeuren aan (0387, QS8-926, H2). Alleen ' +
+    '`zet_goedkeuring_vereist_bij_insert()` leest hem; een leesbare rij zegt wanneer iemand een groep losliet, ' +
+    'en een client heeft daar niets aan.',
+  proefplannen:
+    'Proefplannen van bezoekers (0396, QS8-952). De inhoud kan over gezondheid gaan. Lezen kan alleen via ' +
+    '`mijn_proefplan()`, met de sleutel en een account.',
+  group_challenges:
+    'De uitdagingen van een groep (0397, QS8-935). Alleen leesbaar via `groepsuitdaging()`: een leesbare rij geeft de ' +
+    'uitslag nul als getal en het tijdstip van vastleggen, en die twee houdt de functie achter.',
+  milestone_announcements:
+    'Wat er al gemeld is per mijlpaal en groep (0409, QS8-986). Alleen `meld_mijlpaal()` schrijft ' +
+    'hier; wie de rij kan wissen, krijgt zijn tweede bericht terug.',
   uurjob_aanroepen:
     'Het logboek van de uurjobs op `pg_cron` (0345, QS8-835). Hoe vaak een job liep is geen ' +
     'gegeven voor een gebruiker; de hartslag loopt via `uurjob_hartslag()`, alleen voor `service_role`.',

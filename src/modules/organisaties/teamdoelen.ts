@@ -4,6 +4,8 @@ import { invoerfout, type Resultaat } from '../../shared/api';
 import { t } from '../../shared/i18n';
 import { daysBetween, type IsoDate } from '../../shared/time';
 
+import type { GevoeligAntwoord } from '../goals';
+
 import { volgendeCursor, type Bladzijde } from './api';
 import {
   teamdoelBeschrijvingSchema,
@@ -279,6 +281,8 @@ function meldingen(): Readonly<Record<string, string>> {
     niet_actief: t('teamdoel.niet_actief'),
     al_aandeel: t('teamdoel.al_aandeel'),
     streefdatum_verstreken: t('teamdoel.streefdatum_verstreken'),
+    niet_beantwoord: t('gevoelig.eerst_beantwoorden'),
+    gevoelig: t('teamdoel.gevoelig'),
   };
 }
 
@@ -331,14 +335,19 @@ export async function maakTeamdoel(
 /**
  * Een aandeel nemen: de server maakt een nieuw persoonlijk doel en koppelt het.
  *
+ * ⚠️ Een aandeel staat meteen in een team, dus het antwoord op de gevoeligheidsvraag gaat mee. Bij "ja" komt er geen
+ *    aandeel, en het antwoord wordt niet bewaard (QS8-977).
+ *
  * ⚠️ **De uitkomst bevat het doel en nooit een balk.** Het scherm herlaadt daarna
  *    `laadTeamdoel()`; er is hier geen getal om lokaal op te tellen.
  */
-export async function neemAandeel(teamGoalId: string): Promise<Resultaat<string>> {
+export async function neemAandeel(teamGoalId: string, antwoord: GevoeligAntwoord): Promise<Resultaat<string>> {
   const terugval = t('teamdoel.aandeel_mislukt');
   if (!uuidSchema.safeParse(teamGoalId).success) return { ok: false, melding: terugval };
 
-  const { data, error } = await supabase().rpc('neem_aandeel', { p_team_goal_id: teamGoalId });
+  const invoer = { p_team_goal_id: teamGoalId, p_antwoord: antwoord };
+  // `as never`: `p_antwoord` (0368) staat nog niet in de gegenereerde typen; zie `deelbevestiging.tijdelijk.ts`.
+  const { data, error } = await supabase().rpc('neem_aandeel', invoer as never);
   if (error) {
     reportError(error, 'teamdoelen.aandeel', { team_goal_id: teamGoalId });
     return { ok: false, melding: terugval };

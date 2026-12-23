@@ -169,8 +169,8 @@ describe.runIf(rlsTestsConfigured)('een organisatie archiveren (QS8-880)', () =>
     teamdoel = ((await rpc(bert, 'maak_teamdoel', { p_group_id: team, p_titel: 'Kwartaal', p_streefdatum: datum(90) })).data as {
       team_goal_id: string;
     }).team_goal_id;
-    aandeel = ((await rpc(bert, 'neem_aandeel', { p_team_goal_id: teamdoel })).data as { goal_id: string }).goal_id;
-    expect(uitkomst(await rpc(cleo, 'neem_aandeel', { p_team_goal_id: teamdoel }))).toBe('ok');
+    aandeel = ((await rpc(bert, 'neem_aandeel', { p_team_goal_id: teamdoel, p_antwoord: 'nee' })).data as { goal_id: string }).goal_id;
+    expect(uitkomst(await rpc(cleo, 'neem_aandeel', { p_team_goal_id: teamdoel, p_antwoord: 'nee' }))).toBe('ok');
     const { data: m, error: mf } = await bert.db
       .from('milestones')
       .insert({ goal_id: aandeel, title: 'Stap', order_index: 0 } as never)
@@ -185,7 +185,7 @@ describe.runIf(rlsTestsConfigured)('een organisatie archiveren (QS8-880)', () =>
     const afgerond = ((await rpc(bert, 'maak_teamdoel', { p_group_id: team, p_titel: 'Al af', p_streefdatum: datum(90) })).data as {
       team_goal_id: string;
     }).team_goal_id;
-    afgerondAandeel = ((await rpc(bert, 'neem_aandeel', { p_team_goal_id: afgerond })).data as { goal_id: string }).goal_id;
+    afgerondAandeel = ((await rpc(bert, 'neem_aandeel', { p_team_goal_id: afgerond, p_antwoord: 'nee' })).data as { goal_id: string }).goal_id;
     expect(
       (
         await adminDb()
@@ -200,7 +200,7 @@ describe.runIf(rlsTestsConfigured)('een organisatie archiveren (QS8-880)', () =>
     const oudDoel = ((await rpc(bert, 'maak_teamdoel', { p_group_id: oudTeam, p_titel: 'Oud', p_streefdatum: datum(90) })).data as {
       team_goal_id: string;
     }).team_goal_id;
-    oudAandeel = ((await rpc(bert, 'neem_aandeel', { p_team_goal_id: oudDoel })).data as { goal_id: string }).goal_id;
+    oudAandeel = ((await rpc(bert, 'neem_aandeel', { p_team_goal_id: oudDoel, p_antwoord: 'nee' })).data as { goal_id: string }).goal_id;
     expect(uitkomst(await rpc(anna, 'archiveer_groep', { p_group_id: oudTeam, p_bevestigd: true }))).toBe('ok');
 
     // Een gewoon doel van bert, ter vergelijking voor `isLosAandeel()`.
@@ -389,6 +389,9 @@ describe.runIf(rlsTestsConfigured)('een organisatie archiveren (QS8-880)', () =>
     expect(links).toEqual([]);
     expect(await als(bert, () => organisaties.isLosAandeel(aandeel))).toBe(true);
     expect(await als(bert, () => organisaties.isLosAandeel(gewoon))).toBe(false);
+    // QS8-919: ook los blijft het een aandeel, en dus zonder groepsbericht (0321).
+    expect(await als(bert, () => organisaties.isAandeel(aandeel))).toBe(true);
+    expect(await als(bert, () => organisaties.isAandeel(gewoon))).toBe(false);
     // Een teamgenoot leest het niet ineens: zijn team is gearchiveerd en het hangt er niet meer aan.
     expect(await tel(cleo, 'goals', 'id', aandeel)).toBe(0);
 

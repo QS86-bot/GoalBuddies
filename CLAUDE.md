@@ -467,6 +467,20 @@ Voordat er één feature gebouwd wordt:
    plekken; ze schaffen hem niet af. Voor élk ander oppervlak geldt hij
    onverkort, en bij twijfel is het antwoord nee.
 
+   ⚠️⚠️ **Een derde benoemde verruiming (QS8-958, besluit Quinten 22-12-2026,
+   migratie 0375): de weekpas en de adempauze.** De groep ziet "Weekpas" bij je naam
+   in de week na een gemiste week, en weet daarmee dát je een week gemist hebt. Ze
+   ziet "Adempauze" zolang er op minstens één doel een pauze loopt. **Alleen van wie
+   ja zei op "meer laten zien"**, nooit in een teamgroep, een automatisch gevormde
+   groep of een groep die vindbaar is of was. Geen datum, geen doel, geen voorraad,
+   geen systeembericht en geen melding.
+
+   ⚠️ **Deze twee functies verraden een adempauze achteraf niet**, en dat is een
+   eigenschap van allebei samen: `groep_pauzes()` zwijgt erover en `groep_deze_week()`
+   mag zo iemand dan niet weglaten. (De reeks herstelt wel zichtbaar, zoals altijd.) Wie een van de twee herdefinieert, leest eerst
+   `docs/decisions/2026-12-22-de-groep-ziet-een-adempauze-en-een-weekpas.md` (rij 77
+   in 002).
+
    ⚠️⚠️ **Besloten 21-12-2026 (QS8-923): Habit Huddle-niveau, een benoemde
    verruiming.** De groep ziet per lid wie deze week al iets gedaan heeft en wie nog
    niet. Ze ziet de reeks, ook een terugval. Porren mag. De groep ziet "pauze" bij een
@@ -500,8 +514,8 @@ Voordat er één feature gebouwd wordt:
 
    ⚠️ **"Open" betekent nooit "alles open".** Zes oppervlakken blijven dicht óók
    in een open groep: systeemberichten over tegenslag, realtime, ingetrokken
-   goedkeuringen, de weekpassen, de teller van De Ketting en de
-   mijlpaalaankondiging. Het waren er zeven tot 01-09-2026; A54 haalde de punten
+   goedkeuringen, de weekpassen (wél van wie daar zelf ja op zei, QS8-958), de teller
+   van De Ketting en de mijlpaalaankondiging. Het waren er zeven tot 01-09-2026; A54 haalde de punten
    eruit, en alléén het groepstotaal per lid — die grens staat bij domeinregel 10.
    Wie er nog een wil verruimen, leest eerst de rij en de reden in
    `docs/decisions/002-domeinregel7-oppervlakken.md` §6b.
@@ -607,6 +621,18 @@ Voordat er één feature gebouwd wordt:
      QS8-649 geland is én zijn eigen besluit er ruimte voor maakt. **Verleg ook deze
      grens niet als bijvangst.**
 
+     ⚠️ **Een derde benoemde uitzondering, besloten 22 en 23-12-2026 (QS8-987,
+     migratie 0408): de weekafsluiting.** Anders dan de eerste twee gaat deze over
+     **gebruikerstekst** en niet over een systeembericht. Wie zijn account opzegt,
+     neemt drie dingen mee: zijn weekafsluitingen, **de reacties van anderen
+     daaronder**, en zijn eigen reacties onder die van anderen. Het loopt via de
+     foreign keys (`on delete cascade`) en niet via `verwijder_mijn_account()`, dus
+     ook als een account buiten de app om verwijderd wordt. Dit draait 0035 bewust
+     terug: "wat zat tegen" kan over gezondheid gaan. Chatberichten, goedkeuringen
+     en De Ketting blijven zoals ze zijn. Uitleg in
+     `docs/decisions/2026-12-23-een-weekafsluiting-gaat-mee-met-het-account.md`.
+     **Verleg ook deze grens niet als bijvangst.**
+
    - **⚠️ Nooit `REPLICA IDENTITY FULL` op een tabel in de realtime-publicatie**
      (`completions`, `weekly_goals`, `chat_messages`). Supabase past RLS toe op
      INSERT en UPDATE, maar **niet op DELETE**: met `FULL` gaat bij een
@@ -631,9 +657,10 @@ Voordat er één feature gebouwd wordt:
    ⚠️ **Besloten 21-12-2026 (QS8-923): een nieuwe Dagzet is standaard zichtbaar voor
    de groep.** Bestaande Dagzetten blijven privé. Wat blijft: geen punten en geen
    goedkeuring, een dag overslaan heeft geen gevolg, nooit standaard publiek,
-   teamgroepen streng en groepen van onbekenden beschermd. Welke groep een nieuwe
-   Dagzet ziet bij een gebruiker in meer groepen, is een open vraag in `docs/decisions/2026-12-21-habit-huddle-niveau.md` §5. Nog
-   niet gebouwd (QS8-929).
+   teamgroepen streng en groepen van onbekenden beschermd. **Gebouwd in QS8-956
+   (0372): de schrijver kiest één groep; zonder keuze is een Dagzet privé.** De groep
+   leest alleen via `groep_dagzetten()`. Uitleg in
+   `docs/decisions/2026-12-23-een-dagzet-heeft-een-gekozen-groep.md`.
 
 10. **Het puntenmodel.** Plafond gehaald `+2`, vloer gehaald `+1`, week gemist `−1`,
     adempauze `0`. Elk doel heeft een puntenplafond: de som van de plafondpunten van
@@ -678,14 +705,31 @@ Voordat er één feature gebouwd wordt:
       automatisch gevormde groep of een gearchiveerde groep). Een nieuwe groep zonder organisatie begint met het
       klassement aan, ook een beschermde (besluit 42/43). Gebouwd in vier PR's; PR 1 en 2 gaan samen uit.
 
+      ⚠️ **Sinds 23-12-2026 (QS8-959, migratie 0377, besluit Quinten MC1 tot en met MC4): in het klassement staat alleen
+      wie ja zei op de toestemming per lid (QS8-925), met de punten vanaf dat ja.** Ook in een nieuwe groep. Uit en weer aan
+      kost niemand punten; intrekken en opnieuw ja zeggen begint opnieuw. Een groep die vóór 0377 al een klassement had,
+      houdt de oude regel. ⚠️⚠️ **MC3 vervangt het besluit van 21-11-2026: een groep die vindbaar is of ooit was, kan geen
+      klassement meer hebben, ook niet door een beheerder en ook niet nadat ze weer verborgen is** (CHECK
+      `groups_vindbaar_geen_klassement`). Wie erin staat en met hoeveel punten staat op één plek, `klassement_standen()`;
+      bouw er geen tweede naast. Uitleg in `docs/decisions/2026-12-23-het-klassement-telt-vanaf-je-ja.md`.
+
     - **Score en voortgang zijn twee dingen.** Voortgang is mijlpaalgebaseerd en loopt
       alleen omhoog; de score kan dalen. Nooit in één balk tonen.
+
+      ⚠️ **Eén benoemde uitzondering op "alleen omhoog" (besluit Quinten 22-12-2026,
+      QS8-919, migratie 0388): het herstel van een mis-tik.** Een gehaalde mijlpaal
+      mag tot 24 uur na het afvinken terug naar open. Daarna niet meer, onder een
+      afgerond doel ook niet, en naar "laten vallen" nooit. De database dwingt het af, voor elke rol. Badge, XP,
+      teambalk en het groepsbericht draaien niet mee terug. **Verruim het venster
+      niet als bijvangst.** Uitleg in
+      `docs/decisions/2026-12-22-een-gehaalde-mijlpaal-mag-een-dag-terug.md`.
 
     ⚠️ **XP is een tweede, aparte teller (besloten 19-11-2026, QS8-722 en QS8-734):
     hij raakt het puntenmodel hierboven niet.** Hij telt alleen op en daalt nooit
     (een gemiste week en een adempauze boeken geen negatieve rij), is alleen voor de
     eigenaar leesbaar, en staat alleen op het Prestatiescherm en je eigen profiel:
-    nooit in het menu, nooit voor een groepslid, nooit in één element met je punten.
+    nooit in het menu, nooit in één element met je punten, en voor een groepslid
+    alleen via de verruiming hieronder.
     Bedragen, drempels en de terugwerkende migratie staan in
     `docs/decisions/2026-11-19-de-nieuwe-huisstijl-vervangt-a55-en-rustig-gereedschap.md`.
 
@@ -696,8 +740,19 @@ Voordat er één feature gebouwd wordt:
     blijft privé**: `points_ledger` eigenaar-only, en de CHECK
     `points_ledger_gemist_is_niet_van_een_groep` blijft. Wat ook blijft: XP telt
     alleen op, nooit in één element met je punten, geen klassement in een teamgroep of
-    een automatisch gevormde groep. Wat "rang" is, is een open vraag in `docs/decisions/2026-12-21-habit-huddle-niveau.md` §5. Nog
-    niet gebouwd (QS8-929).
+    een automatisch gevormde groep. Het
+    klassement standaard aan is nog niet gebouwd (QS8-929).
+
+    ⚠️⚠️ **Benoemde verruiming van "XP nooit voor een groepslid" (QS8-957, besluiten
+    Quinten 21-12, 22-12 en 23-12-2026, migratie 0376).** Een groepsgenoot ziet het
+    **XP-totaal en het niveau**, en "rang" is dat niveau. **Alleen van wie ja zei op
+    "meer laten zien"**, nooit in een teamgroep, een automatisch gevormde groep of een
+    groep die vindbaar is of was. `groep_xp()` is de enige deur: `xp_grootboek` en
+    `points_ledger` blijven eigenaar-only, en er gaat geen bron, bedrag of datum mee.
+    Twee dingen laat de functie met opzet weg: wie nog geen niveau heeft (een nul zou
+    verraden wie ja zei), en **XP uit teamdoelen van het werk**. Wie steeds opnieuw
+    kijkt, ziet aan de stap dat er een week bij kwam; dat is voorgelegd en gekozen.
+    Uitleg in `docs/decisions/2026-12-23-de-groep-ziet-xp-en-niveau.md` (rij 55 in 002).
 
     ⚠️ **De teambonus (besluit 28, 30 en 35, 04-11-2026): een uitzondering op
     "missen is niet gratis".** Bij een afgerond teamdoel (een lid rondt af, een
@@ -776,6 +831,29 @@ Voordat er één feature gebouwd wordt:
     **Verruim de definitie van gebroken niet als bijvangst**: elke strengere lezing
     is een besluit onder grens 1.
 
+    ⚠️ **Een derde benoemde verruiming, besloten door Quinten op 22-12-2026
+    (QS8-926, migratie 0387): `straf_loopt`.** Een groep kan goedkeuren uitzetten.
+    Zolang er aan die groep een doel van een actief lid hangt met een straf of
+    belofte op `set`, of met een doelstraf op `due`, weigert
+    `zet_groepsgoedkeuring()` dat met de reden `straf_loopt`. Een
+    straf kan namelijk nooit aan een doel in een groep zonder goedkeuring hangen.
+    Dat geeft één ding vrij, en dat zeggen we eerlijk: **een beheerder kan door
+    op uitzetten te drukken stil peilen dát er in zijn groep een straf of belofte
+    loopt.** Een weigering laat geen spoor na. **In een groep van twee weet hij dan
+    ook van wie.** ⚠️ **En hij kan er meer uit afleiden dan "er loopt iets".** De
+    streefdatum is zichtbaar voor de groep. Krijgt hij na een verstreken
+    streefdatum nog steeds `straf_loopt`, dan weet hij in de praktijk dat een
+    deadline gemist is en dat de straf verschuldigd is. Dat ligt aan het
+    mechanisme: telde de reden alleen `set`, dan verried de omslag rond de
+    deadline hetzelfde. In een groep van twee, of als maar één doel over
+    zijn streefdatum is, weet hij ook wélk doel. 📏 Gemeten in de slotreview van
+    QS8-926; herbevestigd door Quinten op 22-12-2026 (ronde 2). De tekst van de straf ziet hij nooit, en
+    het lid ziet de geweigerde poging niet; Quinten koos dat zo. Een variant zonder dit lek is
+    overwogen en afgewezen (QS8-951, geannuleerd). **Verruim ook deze grens niet
+    als bijvangst**: een reden die een persoon of doel noemt, of een kanaal waarin
+    de weigering zichtbaar wordt, is een nieuw besluit. Uitleg in
+    `docs/decisions/2026-12-22-een-groep-kiest-of-een-voltooiing-goedkeuring-vraagt.md`.
+
     ⚠️⚠️ **Benoemde uitzondering op "vervalt alleen na buddy-goedkeuring" (besluit
     Quinten 22-12-2026, QS8-941, optie (b): zo laten).** Het besluit van 21-12
     (domeinregel 3) geldt op deze drie paden niet:
@@ -794,6 +872,11 @@ Voordat er één feature gebouwd wordt:
        (`keur_vastgelopen_goedkeuringen_goed()`, 0267). Waarom: zonder beoordelaar
        blijft hij anders voorgoed `pending`, door iets wat de eigenaar niet in de
        hand heeft.
+       Een al ingediende week waarvan de eigenaar daarna zelf de buddy weghaalde, valt
+       hier niet onder en blijft open, ook na opnieuw indienen of een kopie van die
+       week (besluit Quinten 23-12-2026, QS8-1015 en QS8-1021, 0393 en 0394).
+       "Zelf weggehaald" telt alleen als er vóór de handeling nog een actieve buddy
+       was; vertrok die al uit zichzelf, dan valt de week hier wél onder.
 
     **Dit zijn er drie en niet meer.** Een vierde pad is een nieuw besluit onder
     grens 1. Meting in

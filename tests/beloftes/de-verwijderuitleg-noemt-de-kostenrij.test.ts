@@ -48,6 +48,17 @@ describe('profiel.verwijder_uitleg noemt de kostenrij die na verwijderen blijft'
     expect(en[sleutel]).toMatch(/messages/);
   });
 
+  // QS8-987: ook tekst van een ander verdwijnt. Dat hoort hier te staan, vóór de knop.
+  // IJKING 23-12-2026: elk van de drie zinsdelen uit nl of en gehaald -> deze test rood.
+  it('noemt dat weekafsluitingen verdwijnen, met de reacties aan beide kanten', () => {
+    expect(nl[sleutel]).toMatch(/weekafsluitingen[^.]*verdwijnen/);
+    expect(nl[sleutel]).toMatch(/reacties onder jouw weekafsluitingen gaan weg/);
+    expect(nl[sleutel]).toMatch(/reacties die jij onder die van anderen schreef/);
+    expect(en[sleutel]).toMatch(/weekly wrap-ups[^.]*disappear/);
+    expect(en[sleutel]).toMatch(/replies to your weekly wrap-ups go too/);
+    expect(en[sleutel]).toMatch(/replies you wrote on other people/);
+  });
+
   it('belooft niet te veel: geen "anoniem" en geen "alleen het bedrag"', () => {
     for (const zin of [nl[sleutel], en[sleutel]]) {
       expect(zin).not.toMatch(/anoniem|anonymous|alleen het bedrag|only the (amount|cost)/i);

@@ -18,6 +18,18 @@ export {
   type Voltooiing,
 } from './api';
 
+export {
+  fetchDagzetVoorkeur,
+  fetchGedeeldeDagzetten,
+  fetchGroepsdagzetten,
+  trekDagzetTerug,
+  zetDagzetVoorkeur,
+  type Groepsdagzet,
+  type Groepsdagzetten,
+} from './dagzet-groep';
+
+export { dagzetkeuze, metGedeelde, type Dagzetgroep, type Dagzetkeuze, type Dagzetvoorkeur } from './dagzet-vorm';
+
 export { oordeelSchema, type OordeelInvoer } from './approval-schemas';
 
 export {
@@ -56,6 +68,8 @@ export {
   type Dagafvinking,
 } from './afvinken';
 
+export { fetchZelfBevestigd, isZelfBevestigd } from './zelf-bevestigd';
+
 export { useTeBeoordelen } from './useTeBeoordelen';
 
 export {
@@ -70,3 +84,20 @@ export {
   uploadBewijsfoto,
   verwijderBewijsfoto,
 } from './bewijsfoto';
+
+export {
+  APPLAUS_PER_OPVRAAG,
+  applausMelding,
+  fetchApplaus,
+  geefApplaus,
+} from './applaus';
+
+export {
+  APPLAUS_PLAFOND,
+  APPLAUS_SOORTEN,
+  groepeerApplaus,
+  type ApplausRij,
+  type ApplausSoort,
+} from './applaus-schemas';
+
+export { geverNamen, metEigenSoort, nieuwePorties } from './applaus-weergave';

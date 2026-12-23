@@ -106,6 +106,20 @@ import { psql, stackBeschikbaarOfFaal } from './psql-stack';
  * `pg_get_functiondef()`.
  */
 const REGISTER: Readonly<Record<string, string>> = {
+  dagzet_voorkeur:
+    'PRIMARY KEY (user_id): hoogstens één rij per gebruiker. Geen clientgrant om in te voegen; alleen zet_dagzet_voorkeur() ' +
+    '(QS8-956, 0372) schrijft, en die werkt de bestaande rij bij.',
+  groep_toestemming:
+    'PRIMARY KEY (user_id, group_id) en alleen voor een actief lidmaatschap, waarvan iemand er hoogstens tien heeft. ' +
+    'Geen clientgrant om in te voegen; alleen zet_groepstoestemming() (0370) schrijft.',
+  groep_toestemming_events:
+    'Alleen zet_groepstoestemming() en het vervallen schrijven (0370). `ja` is geremd op 20 per groep per etmaal, ' +
+    'een `nee` schrijft alleen als de stand verandert en kan dus niet vaker dan `ja`, en `unchanged` schrijft niets.',
+  porren:
+    'Alleen por() (0378) voegt toe: ten hoogste 5 per gever per dag en 10 per 24 uur, en de pg_cron-taak ' +
+    '`porren-opruimen` wist na zeven dagen. Geen clientgrant op de tabel.',
+  por_uit:
+    'PRIMARY KEY (user_id): hoogstens één rij per gebruiker. Geen clientgrant; alleen zet_porren_uit() (0378) schrijft.',
   ai_jobs:
     'vraag_ai_job() weigert boven de 3 lopende jobs en houdt daarnaast een ' +
     'dagbudget bij over het laatste etmaal.',
@@ -137,6 +151,11 @@ const REGISTER: Readonly<Record<string, string>> = {
     '`service_role`, en daaronder draaien de rollover en `maak_straffen_' +
     'verschuldigd()`. Dat is precies de reden die 0083 destijds opschreef om ' +
     'géén trigger te kiezen.',
+  completion_applause:
+    'geef_applaus() weigert vanaf applaus_plafond() = 60 rijen per gever in het laatste ' +
+    'etmaal, onder een advisory lock per gever (het patroon van 0090), en UNIQUE ' +
+    '(completion_id, giver_id, soort) houdt het per voltooiing op drie. 📏 Getoetst in ' +
+    "tests/rls/applaus.test.ts ('begrenst applaus per gever per etmaal'), QS8-932/0382.",
   deadline_requests: 'vraag_deadline_verschuiving() weigert vanaf 5 verzoeken in het laatste etmaal.',
   week_pass_events:
     '⚠️ **Nieuw sinds QS8-861/0353.** `plan_adempauze()` is een definer die `authenticated` mag ' +
@@ -146,6 +165,10 @@ const REGISTER: Readonly<Record<string, string>> = {
     '`spent` ligt alleen op een gemiste week (`verbruik_weekpas()`), dus er komen er nooit meer ' +
     'bij dan er weken gemist zijn. 📏 Gemeten in `tests/rls/weekpas-teruggave.test.ts`: een ' +
     'tweede adempauze geeft `overlapt`, annuleren `al_begonnen`, en er blijft één `returned`.',
+  group_challenges:
+    '⚠️ **Nieuw sinds QS8-935/0397.** `start_groepsuitdaging()` is de enige route, alleen voor een beheerder, en ' +
+    'laat er nooit twee tegelijk lopen. Een nieuwe vraagt dus eerst een stop, en elke start en elke stop schrijft ' +
+    'een rij in `group_events`, met het dagplafond van 500 per persoon (0214): hoogstens 250 starts per etmaal.',
   goal_match_queue:
     '⚠️ **Geen `_dagplafond`-trigger, en drie grenzen die het werk doen** ' +
     '(QS8-233, 0299 en 0302). `goal_match_queue_insert` staat op `false`, dus ' +
@@ -186,6 +209,27 @@ const REGISTER: Readonly<Record<string, string>> = {
     'Hij groeit wél, maar alleen onder `service_role`. Komt er ooit een ' +
     'clientroute bij, dan meldt de test hierboven hem vanzelf als bevinding — ' +
     'en dan is een dagplafond het antwoord, niet een regel hier.',
+  doel_deelbevestiging:
+    'Groeit alleen via `bevestig_delen()`. Begrensd door de primaire sleutel (goal_id, group_id) en de foreign key naar ' +
+    '`goal_group_links`: hoogstens één rij per koppeling, en koppelingen hebben een dagplafond. 📏 Gemeten op 22-12-2026 ' +
+    '(QS8-977, 0368, lokale stack): twee keer bevestigen op dezelfde groep geeft één rij, een rij zonder koppeling ' +
+    'weigert met 23503.',
+  doel_gevoeligheid:
+    'Begrensd door de primaire sleutel op `goal_id`: hoogstens één antwoord per doel, en de insert-policy eist een eigen ' +
+    'doel. De doelen zelf hebben een dagplafond. 📏 Gemeten op 22-12-2026 (QS8-955, 0367, lokale stack): een tweede ' +
+    'insert op hetzelfde doel weigert met 23505, een insert op andermans doel met 42501. ⚠️ Verdwijnt de sleutel, dan ' +
+    'heeft deze tabel een rem nodig.',
+  todo_details:
+    'PRIMARY KEY (todo_id, user_id), en de insert-policy zoekt de taak op eigen naam: hoogstens één rij per eigen ' +
+    'taak, en taken hebben een dagplafond. 📏 Gemeten 23-12-2026 (QS8-906, 0383): een verzonnen taak-id geeft 42501, ' +
+    'een tweede rij bij dezelfde taak 23505.',
+  todo_fotos:
+    'begrens_todo_fotos() telt per gebruiker en weigert boven de tien; een rij kan alleen bij een bestand in de eigen ' +
+    'map, en dat staat onder een dagrem. 📏 Gemeten 23-12-2026 (QS8-901, 0386): met het plafond op elf werd ' +
+    '`tests/rls/todofoto.test.ts` rood.',
+  todo_omschrijvingen:
+    'Dezelfde sleutel en policy als `todo_details`, plus een rem van twintig rijen per verzoek (`omschrijvingen_rem`). ' +
+    '📏 Gemeten 23-12-2026 (QS8-906, 0383), zie `tests/rls/taakdetails.test.ts`.',
   groep_demping:
     'PRIMARY KEY (user_id, group_id) en een composite FK naar `group_members` — ' +
     'hoogstens één rij per lidmaatschap, en een niet-lid krijgt 42501 van de policy (de FK is de tweede grendel). 📏 Gemeten op ' +
@@ -351,6 +395,8 @@ describe.skipIf(!beschikbaar)('elke groeibare tabel heeft een plafond of een red
     //    INSERT-kolomgrant op. Dat verschil is de hele opzet van die migratie —
     //    de ene tabel schrijf je zelf, de andere schrijft de server — en dat het
     //    hier als één in plaats van twee telt, is de meting die dat bevestigt.
+    // ⚠️ En drieënveertig werd vierenveertig met `doel_deelbevestiging` (QS8-977, 0368): één rij per koppeling, via RPC.
+    // ⚠️ En tweeënveertig werd drieënveertig met `doel_gevoeligheid` (QS8-955, 0367): de sleutel is het doel.
     // ⚠️ En veertig werd eenenveertig met `klassement_uitnodiging_weg` (QS8-784): primaire sleutel plus composite FK
     //    op het lidmaatschap, de vorm van `groep_demping`. Botst dit getal bij een merge, tel dan beide tabellen mee.
     // ⚠️ En vierendertig werd vijfendertig met `groep_demping` (QS8-752, 0305): primaire
@@ -374,7 +420,16 @@ describe.skipIf(!beschikbaar)('elke groeibare tabel heeft een plafond of een red
     //    (QS8-654, 0319), om dezelfde reden.
     // ⚠️ En eenenveertig werd tweeënveertig met `week_pass_events` (QS8-861, 0353), die via
     //    `plan_adempauze()` een `returned`-rij krijgt. De grens is de data, zie REGISTER.
-    expect(gevonden.length, 'het aantal groeibare tabellen is veranderd').toBe(42);
+    // ⚠️ En daarna twee erbij, samen zesenveertig, met `groep_toestemming` en `groep_toestemming_events` (QS8-925, 0370):
+    //    alleen via `zet_groepstoestemming()` te laten groeien, zie REGISTER.
+    // ⚠️ En zevenenveertig met `dagzet_voorkeur` (QS8-956, 0372): één rij per gebruiker via `zet_dagzet_voorkeur()`.
+    // ⚠️ En negenenveertig met `porren` en `por_uit` (QS8-928, 0378): alleen via definer-functies te laten groeien,
+    //    zie REGISTER.
+    // ⚠️ En vijftig met `completion_applause` (QS8-932, 0382): alleen via `geef_applaus()`, met de grens in die RPC.
+    // ⚠️ En tweeënvijftig met `todo_details` en `todo_omschrijvingen` (QS8-906, 0383): hoogstens één rij per eigen taak.
+    // ⚠️ En drieënvijftig met `todo_fotos` (QS8-901, 0386): een trigger telt per gebruiker.
+    // ⚠️ En vierenvijftig met `group_challenges` (QS8-935, 0397).
+    expect(gevonden.length, 'het aantal groeibare tabellen is veranderd').toBe(54);
     // ⚠️ En zeventien werd achttien met `user_blocks` (QS8-496, 0276). Die tabel
     //    stond hierboven in REGISTER met de reden *"begrensd door het aantal
     //    mensen dat je kunt noemen"* — en die reden verviel toen `zoek_mensen()`

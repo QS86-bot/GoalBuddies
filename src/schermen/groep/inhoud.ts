@@ -20,6 +20,8 @@ export function groepInhoud(stand: {
   /** Een open groep van vrienden. Een teamgroep is nooit "open" in deze zin: er is daar nooit een heldenlijst (besluit 22). */
   readonly helden: boolean;
   readonly kanUitnodigen: boolean;
+  /** Deelde iemand hier de laatste zeven dagen een Dagzet (QS8-956)? Zonder is er geen kaart en dus ook geen vermelding. */
+  readonly dagzetten: boolean;
 }): readonly Sleutel[] {
   return [
     'ketting.kop',
@@ -27,6 +29,7 @@ export function groepInhoud(stand: {
     // Groepskaart bovenaan, vóór de ledenlijst.
     ...(stand.kanUitnodigen ? (['groepskaart.uitnodigen'] as const) : []),
     'groepscherm.wie_meedoen',
+    ...(stand.dagzetten ? (['dagzet.groep_kop'] as const) : []),
     ...(stand.klassement ? (['klassement.kop'] as const) : []),
     ...(stand.helden ? (['groepshelden.kop'] as const) : []),
     'groepdetail.gesprek',

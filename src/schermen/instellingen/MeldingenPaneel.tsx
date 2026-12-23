@@ -22,6 +22,10 @@ import {
   meldingsoortVelden,
   stilleUrenVelden,
   uurUit,
+  meldingsrustVelden,
+  MELDINGSRUST,
+  STANDAARD_MELDINGSRUST,
+  type Meldingsrust,
 } from '@/modules/notifications';
 import { clientEnv } from '@/lib/env';
 import { huidigInstallatieadvies } from '@/shared/pwa';
@@ -29,6 +33,8 @@ import { opmaaktaal, t, type Sleutel } from '@/shared/i18n';
 
 import { toonTijd, verschovenUur } from '@/shared/time';
 import { Body, Button, Caption, Card, Choice, Field, Subheading, Sectie, Toelichting } from '@/shared/ui';
+
+import { PorMeldingRij } from './PorMeldingRij';
 
 /** Het opslaan van de herinnering: bezig, fout en "bewaard" op één plek. */
 function useHerinneringBewaren(userId: string, onOpgeslagen: (profiel: ProfielRij) => void) {
@@ -293,8 +299,30 @@ export function HerinneringInstelling({
  *    in een vervolgissue, samen met het moment waarop Quinten de vlag aanzet. Let
  *    op: die kolom staat standaard UIT, en `!== false` hieronder zou een
  *    ontbrekend veld als aan tonen.
+ *
+ * ⚠️ `por_received` valt af omdat hij zijn eigen rij heeft (`PorMeldingRij`): opt-in, achter een vlag, en grijs bij
+ *    Samenvatting (QS8-976).
  */
-type Zichtbaar = Exclude<Melding, 'nudge' | 'commitment_reverted' | 'group_digest'>;
+/**
+ * ⚠️ `applause_digest` (QS8-932) valt hier ook af: hij deelt zijn kolom met
+ *    `approval_received`, en twee schakelaars voor één kolom overschrijven elkaar
+ *    (zelfde reden als `commitment_reverted`).
+ */
+type Zichtbaar = Exclude<
+  Melding,
+  'nudge' | 'commitment_reverted' | 'group_digest' | 'por_received' | 'group_summary' | 'applause_digest'
+>;
+
+function isZichtbaar(s: Melding): s is Zichtbaar {
+  return (
+    s !== 'nudge' &&
+    s !== 'commitment_reverted' &&
+    s !== 'group_digest' &&
+    s !== 'por_received' &&
+    s !== 'group_summary' &&
+    s !== 'applause_digest'
+  );
+}
 
 const MELDINGSOORT_TEKST: Readonly<Record<Zichtbaar, Sleutel>> = {
   approval_request: 'meldingsoort.approval_request',
@@ -381,9 +409,7 @@ export function MeldingsoortenInstelling({
             `commitment_witness`, en twee schakelaars voor één kolom overschrijven
             elkaar (QS8-321). De uitsluiting staat in `Zichtbaar` hierboven, zodat
             `tsc` klaagt zodra iemand hem tóch als eigen soort wil tonen. */}
-        {MELDINGSOORTEN.filter(
-          (s): s is Zichtbaar => s !== 'nudge' && s !== 'commitment_reverted' && s !== 'group_digest',
-        ).map((soort) => {
+        {MELDINGSOORTEN.filter(isZichtbaar).map((soort) => {
           // `Zichtbaar` sluit group_digest uit; de kolom ontbreekt in de types tot 0310 is uitgerold.
           const kolom = VOORKEUR_PER_SOORT[soort] as Exclude<
             (typeof VOORKEUR_PER_SOORT)[Melding],
@@ -401,6 +427,7 @@ export function MeldingsoortenInstelling({
         })}
 
         <Caption>{t('meldingsoort.getuige_uitleg')}</Caption>
+        <PorMeldingRij profiel={profiel} userId={userId} onOpgeslagen={onOpgeslagen} />
         {fout === null ? null : <Caption danger>{fout}</Caption>}
       </Sectie>
     </Card>
@@ -687,6 +714,66 @@ export function StilleUrenInstelling({
           />
         ) : null}
 
+        {fout === null ? null : <Caption danger>{fout}</Caption>}
+      </Sectie>
+    </Card>
+  );
+}
+
+/**
+ * Hoe groepsnieuws binnenkomt — QS8-933, deel A van functie 6 van QS8-923.
+ *
+ * ⚠️ **Geen optimistic update**, zelfde reden als `useVensterOpslag`: de getoonde
+ *    keuze komt uit het opgeslagen profiel en verandert pas als de database hem
+ *    bevestigt.
+ *
+ * ⚠️ **Dit is een voorkeur en geen toestemming.** Of je groepsnieuws krijgt staat
+ *    in `notify_group_digest` (opt-in) en zit nergens in dit paneel. De samenvatting
+ *    zelf is QS8-938; tot die er is zegt het scherm dat, in plaats van een keuze aan
+ *    te bieden die iets belooft wat nog niets doet.
+ */
+export function MeldingsrustInstelling({
+  profiel,
+  userId,
+  onOpgeslagen,
+}: {
+  readonly profiel: ProfielRij;
+  readonly userId: string;
+  readonly onOpgeslagen: (profiel: ProfielRij) => void;
+}) {
+  const [bezig, setBezig] = useState(false);
+  const [fout, setFout] = useState<string | null>(null);
+  const keuze: Meldingsrust = profiel.meldingsrust === 'samenvatting' ? 'samenvatting' : STANDAARD_MELDINGSRUST;
+
+  async function bewaar(nieuw: Meldingsrust) {
+    setBezig(true);
+    setFout(null);
+
+    const uitkomst = await updateProfiel(userId, meldingsrustVelden(nieuw));
+
+    if (uitkomst.ok) onOpgeslagen(uitkomst.profiel);
+    else setFout(uitkomst.melding);
+
+    setBezig(false);
+  }
+
+  return (
+    <Card>
+      <Sectie kop={t('meldingsrust.titel')} hulp={t('meldingsrust.uitleg')}>
+        <Choice
+          label={t('meldingsrust.label')}
+          opties={MELDINGSRUST.map((waarde) => ({
+            waarde,
+            label: waarde === 'direct' ? t('meldingsrust.direct') : t('meldingsrust.samenvatting'),
+          }))}
+          waarde={keuze}
+          onKies={(v) => void bewaar(v)}
+          disabled={bezig}
+        />
+        <Caption>
+          {keuze === 'direct' ? t('meldingsrust.direct_uitleg') : t('meldingsrust.samenvatting_uitleg')}
+        </Caption>
+        {keuze === 'samenvatting' ? <Caption>{t('meldingsrust.nog_niet')}</Caption> : null}
         {fout === null ? null : <Caption danger>{fout}</Caption>}
       </Sectie>
     </Card>

@@ -70,6 +70,8 @@ export {
   type Intrekspoor,
 } from './weekbelofte';
 
+export { fetchStrafvraag, houdStraf } from './strafvraag';
+
 export { fetchStrafKeuzes, GEEN_STRAFKEUZES } from './strafkeuzes';
 
 export { strafGroepen, type MijnGroep, type StrafGroep, type StrafKeuzes } from './strafgroepen';

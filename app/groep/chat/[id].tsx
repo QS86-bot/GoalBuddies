@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 
 import { useProfiel, useSession } from '@/modules/auth';
@@ -55,6 +55,8 @@ import {
   useDocumentOpenen,
   type Documentopener,
 } from '@/modules/buddies/react';
+import { useApplaus } from '@/schermen/chat/useApplaus';
+import { ApplausOnderBericht, sprekersUit } from '@/schermen/chat/ApplausOnderBericht';
 import { useVolgTaal } from '@/shared/i18n/react';
 
 /** De vijf redenen met hun labels; een functie, want de taal ligt niet vast op importtijd. */
@@ -330,6 +332,12 @@ export default function GroepChat() {
   }
 
   const tz = profiel?.tz ?? groep?.tz ?? 'UTC';
+  const applaus = useApplaus(
+    userId ?? null,
+    id ?? '',
+    (berichten ?? []).map((b) => b.completion_id),
+  );
+  const sprekers = useMemo(() => sprekersUit(berichten ?? []), [berichten]);
 
   return (
     <Screen
@@ -368,6 +376,8 @@ export default function GroepChat() {
             ) : null}
 
             {wegFout === null ? null : <Caption danger>{wegFout}</Caption>}
+            {applaus.fout === null ? null : <Caption danger>{applaus.fout}</Caption>}
+            {applaus.beschikbaar === 'fout' ? <Caption>{t('applaus.niet_beschikbaar')}</Caption> : null}
 
             <FlatList
               ref={lijst}
@@ -424,7 +434,15 @@ export default function GroepChat() {
                   //    maar alleen als terugval; het rechtstreeks tonen zou de
                   //    Nederlandse zin uit de database vastzetten in het scherm,
                   //    en dat is precies wat vertalen straks onmogelijk maakt.
-                  <ChatRegel body={systeemberichtTekst(regel.bericht)} />
+                  <View style={styles.systeem}>
+                    <ChatRegel body={systeemberichtTekst(regel.bericht)} />
+                    <ApplausOnderBericht
+                      bericht={regel.bericht}
+                      userId={userId ?? null}
+                      stand={applaus}
+                      namen={sprekers}
+                    />
+                  </View>
                 ) : (
                   <ChatRegel
                     body={regel.bericht.body}
@@ -651,6 +669,7 @@ function Bijlageknoppen({ keuze }: { readonly keuze: Chatbijlagekeuze }) {
 
 const styles = StyleSheet.create({
   vult: { flex: 1 },
+  systeem: { alignItems: 'center', gap: space.blokGap - 6 },
   rijen: { gap: space.blokGap - 6, paddingBottom: space.blokGap },
   invoer: { gap: space.blokGap - 6, paddingTop: space.blokGap - 6 },
   // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.

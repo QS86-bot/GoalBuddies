@@ -87,7 +87,7 @@ describe.runIf(rlsTestsConfigured)('afronden van een teamdoel en de teambonus (Q
   const aandelen: Record<string, string> = {};
 
   async function aandeel(wie: TestUser, td: string): Promise<void> {
-    const a = await rpc(wie, 'neem_aandeel', { p_team_goal_id: td });
+    const a = await rpc(wie, 'neem_aandeel', { p_team_goal_id: td, p_antwoord: 'nee' });
     expect(uitkomst(a)).toBe('ok');
     aandelen[`${wie.id}:${td}`] = (a.data as { goal_id: string }).goal_id;
   }

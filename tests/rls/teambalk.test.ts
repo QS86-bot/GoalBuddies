@@ -105,7 +105,7 @@ describe.runIf(rlsTestsConfigured)('de teambalk telt alleen op (QS8-655)', () =>
     expect(uitkomst(td)).toBe('ok');
     teamdoel = (td.data as { team_goal_id: string }).team_goal_id;
     for (const wie of [bert, cleo]) {
-      const a = await rpc(wie, 'neem_aandeel', { p_team_goal_id: teamdoel });
+      const a = await rpc(wie, 'neem_aandeel', { p_team_goal_id: teamdoel, p_antwoord: 'nee' });
       expect(uitkomst(a)).toBe('ok');
       aandeel[wie.id] = (a.data as { goal_id: string }).goal_id;
     }
@@ -146,7 +146,7 @@ describe.runIf(rlsTestsConfigured)('de teambalk telt alleen op (QS8-655)', () =>
     return (data as { id: string }).id;
   }
 
-  async function zet(wie: TestUser, id: string, status: 'done' | 'todo'): Promise<void> {
+  async function zet(wie: TestUser, id: string, status: 'done' | 'todo' | 'dropped'): Promise<void> {
     const { error } = await wie.db.from('milestones').update({ status } as never).eq('id', id);
     expect(error).toBeNull();
   }
@@ -215,8 +215,12 @@ describe.runIf(rlsTestsConfigured)('de teambalk telt alleen op (QS8-655)', () =>
     expect(await balk(cleo)).toBe(3);
     const weg = await bert.db.from('milestones').delete().eq('id', id);
     expect(weg.error?.code).toBe('23514');
-    const { error } = await bert.db.from('milestones').update({ status: 'dropped' } as never).eq('id', id);
-    expect(error).toBeNull();
+    // Sinds 0388 (QS8-919) gaat een gehaalde mijlpaal niet rechtstreeks op dropped.
+    // De omweg via open kan binnen 24 uur, en dan is hij nog steeds geteld.
+    const direct = await bert.db.from('milestones').update({ status: 'dropped' } as never).eq('id', id);
+    expect(direct.error?.code).toBe('23514');
+    await zet(bert, id, 'todo');
+    await zet(bert, id, 'dropped');
     const nogEens = await bert.db.from('milestones').delete().eq('id', id);
     expect(nogEens.error?.code).toBe('23514');
     // Een mijlpaal die nooit geteld is, gaat gewoon weg.

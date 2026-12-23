@@ -128,6 +128,17 @@ export const FUNCTIE_UITLEG_ZICHTBAAR: readonly { readonly naam: string; readonl
 
 /** Altijd in beeld: elke `hulpNormaal` plus de overige teksten met een gevolg, uit de lijst "Zichtbaar houden". */
 export const ALTIJD_ZICHTBAAR: readonly string[] = [
+  // Batch M (23-12-2026, code-critic): uitleg bij toestemming, zichtbaarheid of een gezondheidsdoel. Wat de groep van je
+  // ziet, hoort in beeld (domeinregel 5 en 7) en niet achter een tik.
+  'toestemming.vraag_uitleg',
+  'toestemming.standaard_uitleg',
+  'toestemming.instelling_uitleg',
+  'koppel.uitleg_beschermd_ruim',
+  'deelkaart.uitleg',
+  'dagzet.groep_uitleg',
+  'dagzet.uitleg_groep',
+  'porren.instelling_uitleg',
+  'teamdoel.gevoelig_uitleg',
   // Een berekende uitkomst en geen uitleg ("ongeveer {uren} uur, dat vullen we straks voor je in"): de app vult iets in
   // dat de gebruiker niet gaf, dus het hoort in beeld (besluit Quinten 16-12 op QS8-920; de code-comment in `Tijd.tsx`).
   'vragenlijst.uren_per_week',
@@ -280,6 +291,24 @@ export const HULP_NORMAAL: readonly string[] = [
  *    (besluit Quinten 23-12-2026), en toets 7d wordt rood zodra er weer een staat.
  */
 export const ZONDER_I: Readonly<Record<string, string>> = {
+  // ⚠️ Batch M (23-12-2026): deze rijen kwamen uit takken die vóór QS8-1020 gebouwd zijn. Ze staan hier met de
+  //    reden en niet stil achter de i, want omzetten verandert wat de gebruiker ziet; dat is vervolgwerk.
+  'groepdetail.deze_week_uitleg': 'batch M (23-12-2026): app/groep/[id].tsx is gebouwd vóór QS8-1020 landde; naar de i is vervolgwerk',
+  'groepdetail.pauze_uitleg': 'batch M (23-12-2026): app/groep/[id].tsx is gebouwd vóór QS8-1020 landde; naar de i is vervolgwerk',
+  'klassement.uitleg_ja': 'batch M (23-12-2026): app/groep/[id].tsx is gebouwd vóór QS8-1020 landde; naar de i is vervolgwerk',
+  'groepstaken.uitleg': 'batch M (23-12-2026): app/groep/taken/[id].tsx is gebouwd vóór QS8-1020 landde; naar de i is vervolgwerk',
+  'uitdaging.meld_uitleg': 'batch M (23-12-2026): src/schermen/groep/AfspraakMelden.tsx is gebouwd vóór QS8-1020 landde; naar de i is vervolgwerk',
+  'uitdaging.meld_toelichting_hint': 'veldhint',
+  'uitdaging.beheer_uitleg': 'batch M (23-12-2026): src/schermen/groep/UitdagingBeheer.tsx is gebouwd vóór QS8-1020 landde; naar de i is vervolgwerk',
+  'meldingsrust.uitleg': 'batch M (23-12-2026): src/schermen/instellingen/MeldingenPaneel.tsx is gebouwd vóór QS8-1020 landde; naar de i is vervolgwerk',
+  'meldingsrust.direct_uitleg': 'batch M (23-12-2026): src/schermen/instellingen/MeldingenPaneel.tsx is gebouwd vóór QS8-1020 landde; naar de i is vervolgwerk',
+  'meldingsrust.samenvatting_uitleg': 'batch M (23-12-2026): src/schermen/instellingen/MeldingenPaneel.tsx is gebouwd vóór QS8-1020 landde; naar de i is vervolgwerk',
+  'proefplan.over_uitleg': 'batch M (23-12-2026): src/schermen/proefplan/Meegenomen.tsx is gebouwd vóór QS8-1020 landde; naar de i is vervolgwerk',
+  'todovoorstel.vraag_uitleg': 'veldhint',
+  'todovoorstel.kop_uitleg': 'batch M (23-12-2026): src/schermen/todo/Voorstellenlijst.tsx is gebouwd vóór QS8-1020 landde; naar de i is vervolgwerk',
+  'todofoto.verplaats_uitleg': 'batch M (23-12-2026): src/schermen/todofoto/Todofotoscherm.tsx is gebouwd vóór QS8-1020 landde; naar de i is vervolgwerk',
+  'todofoto.tik_uitleg': 'batch M (23-12-2026): src/schermen/todofoto/Todofotoscherm.tsx is gebouwd vóór QS8-1020 landde; naar de i is vervolgwerk',
+  'todofoto.strook_uitleg': 'batch M (23-12-2026): src/schermen/todofoto/Todofotostrook.tsx is gebouwd vóór QS8-1020 landde; naar de i is vervolgwerk',
   // Een veldhint staat onder het veld waar hij bij hoort; dat is de vorm van `Field`, geen losse uitleg.
   'beoordeling.vraag_uitleg': 'veldhint',
   'gevoelig.uitleg': 'veldhint',

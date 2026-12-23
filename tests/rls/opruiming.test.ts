@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { psql, stackBeschikbaarOfFaal } from './psql-stack';
+import { koppelAlsSysteem, psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
  * Een account is te verwijderen, hoe oud zijn rijen ook zijn — QS8-359,
@@ -93,6 +93,11 @@ import { psql, stackBeschikbaarOfFaal } from './psql-stack';
  *        detail: een verse rij loopt door de vensterttoets heen zonder iets te
  *        bewijzen. Precies de val die het issue noemt.
  *
+ * ⚠️⚠️ **Sinds QS8-987 (0408) maakt mutatie A niets meer rood.** `week_reviews.user_id`
+ *    staat op `cascade`, dus een accountverwijdering is hier geen UPDATE meer en de
+ *    vroege uitgang wordt langs die weg niet geraakt. De eerste test bewaakt de
+ *    belofte nog wel; wat hem voor deze tabel laat slagen is nu de foreign key.
+ *
  * ⚠️⚠️ **Bij het ijken bleek de must-allow eerst niets waard.** De periodestart
  *    stond op `date_trunc('week', …) + 6 dagen`, en dat is voor `dagenOud = 0`
  *    de kómende zondag — 2026-09-13 op een dag dat het 2026-09-08 was. Die rij
@@ -147,7 +152,7 @@ function verwijderNaOpbouw(dagenOud: number): string {
     -- hem met last_admin. Dat is terecht gedrag en niet wat deze test meet.
     insert into group_members (group_id, user_id, role, status)
       select gid, buddy, 'admin', 'active' from o;
-    insert into goal_group_links (goal_id, group_id) select goal, gid from o;
+    ${koppelAlsSysteem('insert into goal_group_links (goal_id, group_id) select goal, gid from o;')}
 
     -- ⚠️ De weekafsluiting moet écht oud zijn, en met de trigger aan kan dat
     --    niet — dat is meteen het bewijs dat een geldige rij vanzelf ongeldig
@@ -178,7 +183,7 @@ function verwijderNaOpbouw(dagenOud: number): string {
     insert into goals (owner_id, title, target_date)
       select buddy, 'Buddydoel', current_date + 90 from o;
     update o set buddy_goal = (select id from goals where owner_id = (select buddy from o) limit 1);
-    insert into goal_group_links (goal_id, group_id) select buddy_goal, gid from o;
+    ${koppelAlsSysteem('insert into goal_group_links (goal_id, group_id) select buddy_goal, gid from o;')}
     insert into weekly_goals (goal_id, title, cycle_start_date)
       select buddy_goal, 'Buddyweek', date_trunc('week', current_date)::date from o;
     update o set buddy_wg =
@@ -348,7 +353,8 @@ const BLOKKERENDE_VERWIJZINGEN_SQL = `
          -- set null op een kolom die geen null verdraagt ook.
          or (c.confdeltype = 'n' and exists (
                select 1
-                 from unnest(c.conkey) k
+                 -- Noemt de verwijzing zelf kolommen (set null (kolom)), dan worden alleen die null (0386).
+                 from unnest(case when cardinality(c.confdelsetcols) > 0 then c.confdelsetcols else c.conkey end) k
                  join pg_attribute a
                    on a.attrelid = c.conrelid and a.attnum = k
                 where a.attnotnull
@@ -543,7 +549,7 @@ describe.skipIf(!beschikbaar)('een vertrokken goedkeurder laat niets na', () => 
         update r set goal = (select id from goals where owner_id = (select bob from r) limit 1);
         -- Zie de opmerking bij verwijderNaOpbouw: zonder deze koppeling is de
         -- goedkeuring hieronder een rij die via de policies niet kan ontstaan.
-        insert into goal_group_links (goal_id, group_id) select goal, gid from r;
+        ${koppelAlsSysteem('insert into goal_group_links (goal_id, group_id) select goal, gid from r;')}
         insert into weekly_goals (goal_id, title, cycle_start_date)
           select goal, 'Bobweek', date_trunc('week', current_date)::date from r;
         update r set wg = (select id from weekly_goals where goal_id = (select goal from r) limit 1);
