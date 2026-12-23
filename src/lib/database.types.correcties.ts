@@ -134,6 +134,7 @@ type GecorrigeerdeTabellen = Met<
  * | `vraag_lidmaatschap_aan` | `p_bericht` | `DEFAULT NULL::text` |
  * | `weekafsluiting_reacties` | `p_na_at`, `p_na_id` | `DEFAULT NULL` — de cursor van de eerste pagina |
  * | `zet_taakzichtbaarheid` | `p_group_id` | geen default, en `null` ís de handeling: `case when p_group_id is null then 'private'` |
+ * | `zet_weekdeling` | `p_notitie`, `p_foto` | geen default, en `null` ís de handeling ("laat dit deel staan"): alleen `p_x is false` wist en alleen `case when p_x` voegt toe, dus `null` doet geen van beide (0423 en 0427, gemeten 23-12-2026 na de uitrol van ronde 2; `zetWeekdeling()` stuurt `null` voor wat de knop niet raakt) |
  * | `zet_dagzet_voorkeur` | `p_group_id` | geen default, en `null` ís de handeling ("alleen ik"): `if p_group_id is not null and not lid_deelt_met_groep(…)`, daarna `insert … values (v_ik, p_group_id, now())` (0372, gemeten 23-12-2026) |
  * | `verzoekers_eerder_lid` | `op` | komt uit een `left join lateral`, dus leeg als de gebeurtenis ontbreekt |
  * | `zichtbare_reeksen_van_groep` | `best_streak`, `last_cycle_start` | `case when … then … end` **zonder `else`** — de maskering van `0078` |
@@ -203,6 +204,7 @@ type GecorrigeerdeFuncties = Met<
     >;
     zet_taakzichtbaarheid: MetArgs<'zet_taakzichtbaarheid', { p_group_id: string | null }>;
     zet_dagzet_voorkeur: MetArgs<'zet_dagzet_voorkeur', { p_group_id: string | null }>;
+    zet_weekdeling: MetArgs<'zet_weekdeling', { p_notitie: boolean | null; p_foto: boolean | null }>;
     group_overview: MetRij<
       'group_overview',
       {

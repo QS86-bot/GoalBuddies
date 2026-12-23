@@ -7,7 +7,7 @@ import { meld } from '../_shared/melden.ts';
 import { metCors } from '../_shared/cors.ts';
 import {
   doelVoorDeAi,
-  gaatOverBestaandDoel,
+  leestHetAntwoord,
   planVoorDeAi,
   weigering,
   type BewaardAntwoord,
@@ -811,7 +811,7 @@ async function vraagClaude(
  * ⚠️ `alsSysteem` omzeilt RLS, dus de eigenaar staat hier als filter: het antwoord van een ander telt niet.
  */
 async function leesAntwoord(alsSysteem: Systeemclient, job: AiJob): Promise<BewaardAntwoord> {
-  if (!gaatOverBestaandDoel(job.kind) || job.goal_id === null) return { gelezen: true, antwoord: null };
+  if (!leestHetAntwoord(job.kind) || job.goal_id === null) return { gelezen: true, antwoord: null };
 
   const { data, error } = await alsSysteem
     .from('doel_gevoeligheid')
@@ -898,6 +898,40 @@ async function meldBudgetOp(alsSysteem: Systeemclient, job: AiJob): Promise<Resp
   return json({ ok: false, job_id: job.id, reason: 'quota_reached' }, 200);
 }
 
+/**
+ * Leest het antwoord opnieuw, ná de mijlpaaltekst en vlak vóór de aanroep van Anthropic — QS8-1054. `null`: de tip mag.
+ *
+ * ⚠️⚠️ **De eerste lezing in `weigerOfClaim()` is niet genoeg.** Daartussen zitten de claim, het profiel en `laadTipGegevens()`,
+ *    elk een eigen transactie. Slaat de gebruiker in dat venster een nieuwe mijlpaaltekst op, dan wist de migratie van QS8-1049 (`…_het_nee_vervalt_bij_een_nieuwe_of_bewerkte_mijlpaal.sql`) het "nee", maar
+ *    had deze functie het al gelezen en ging de nieuwe tekst mee. Hierna gaat er alleen tekst mee die er al stond toen het
+ *    "nee" nog gold: een tekstwijziging en het wissen van het antwoord committen samen (QS8-1049), en dit leest read committed.
+ *
+ * ⚠️ De job staat hier al op `running`, dus de voorwaarde is `running`. De weigering zelf is geen fout en gaat niet naar
+ *    `meld()`; een mislukte update wel.
+ */
+async function weigerTipVlakVoorHetVersturen(alsSysteem: Systeemclient, job: AiJob): Promise<Response | null> {
+  if (job.kind !== 'milestone_tip') return null;
+  const nee = weigering(job.kind, job.input, await leesAntwoord(alsSysteem, job));
+  if (nee === null) return null;
+
+  const { error } = await alsSysteem
+    .from('ai_jobs')
+    .update({ status: 'failed', error: nee.melding, cost_cents: 0, finished_at: new Date().toISOString() })
+    .eq('id', job.id)
+    .eq('status', 'running');
+  // ⚠️ Een mislukte update wél melden: dan blijft de job tot een uur `running` en wacht de app op niets (0400).
+  if (error) await meld(error, 'doelcoach.tip_weigeren', { code: 'job_failed', jobId: job.id });
+  return json({ ok: false, job_id: job.id, reason: nee.reden }, 200);
+}
+
+/** De gegevens van een tip-job, of de weigering als het antwoord intussen geen "nee" meer is — QS8-1054. */
+async function laadTipOfWeiger(alsSysteem: Systeemclient, job: AiJob) {
+  const gegevens = await laadTipGegevens(alsSysteem, job);
+  if (gegevens === null) throw new Error('De mijlpaal van deze tip-job bestaat niet, of hoort niet bij dit doel.');
+  // ⚠️ Ná de mijlpaaltekst en vóór Anthropic, en dat is de hele grendel.
+  return (await weigerTipVlakVoorHetVersturen(alsSysteem, job)) ?? gegevens;
+}
+
 /** Weigert de job, of zet hem op `running`. `null` betekent: hij is van deze aanroep en mag lopen. */
 async function weigerOfClaim(
   alsSysteem: Systeemclient,
@@ -911,8 +945,8 @@ async function weigerOfClaim(
   //    invoer terug, en dan bleef de gebruiker op een job hangen die nooit loopt. `cost_cents: 0` is de werkelijke
   //    prijs; het quotum telt een 0 als voorschot (`ai_jobkosten_cent()`), en dat is hier de rem op herhalen.
   //
-  // ⚠️ **Een mijlpaaltip gaat nu helemaal niet**, ook niet van een oud tabblad of een eigen aanroep van `vraag_ai_job()`:
-  //    er wordt nergens een AI-toestemming voor bewaard. De vlag en de voorwaarden staan bij `TIP_ZONDER_TIK`.
+  // ⚠️ **Een mijlpaaltip gaat alleen bij een bewaard "nee"** (QS8-974), ook van een oud tabblad of een eigen aanroep van
+  //    `vraag_ai_job()`: dit leest `doel_gevoeligheid` zelf. De vlag en de voorwaarden staan bij `TIP_ZONDER_TIK`.
   const nee = weigering(job.kind, job.input, await leesAntwoord(alsSysteem, job));
   if (nee !== null) {
     const { error: weigerfout } = await alsSysteem
@@ -1032,12 +1066,9 @@ Deno.serve(metCors(async (verzoek: Request) => {
     //    weigert het ook — en mijlpalen is de veilige terugval.
     // ⚠️ Voor een tip-job komen de gegevens uit de database en niet uit de job.
     //    Zie `laadTipGegevens()` voor waarom.
-    const tipgegevens =
-      job.kind === 'milestone_tip' ? await laadTipGegevens(alsSysteem, job) : null;
-
-    if (job.kind === 'milestone_tip' && tipgegevens === null) {
-      throw new Error('De mijlpaal van deze tip-job bestaat niet, of hoort niet bij dit doel.');
-    }
+    //    Daarna leest `laadTipOfWeiger()` het antwoord opnieuw, vóór Anthropic: dat is de grendel van QS8-1054.
+    const tipgegevens = job.kind === 'milestone_tip' ? await laadTipOfWeiger(alsSysteem, job) : null;
+    if (tipgegevens instanceof Response) return tipgegevens;
 
     const opdracht =
       job.kind === 'plan'
