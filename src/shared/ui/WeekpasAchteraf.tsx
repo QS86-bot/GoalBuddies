@@ -8,6 +8,7 @@ import { ouderDan, toonMoment } from '../time';
 import { Bevestiging } from './Bevestiging';
 import { Button } from './Button';
 import { Body, Caption } from './Text';
+import { Toelichting } from './Toelichting';
 import { knoppenrij } from './Knoppenrij';
 
 /**
@@ -163,7 +164,7 @@ function Aanbod({
   return (
     <View style={[styles.blok, styles.aanbod, { borderColor: theme.roles.brand }]}>
       <Body>{aanbodTekst(aanbod.reeks)}</Body>
-      <Caption>{t('weekpas.achteraf_twee_routes')}</Caption>
+      <Toelichting onderwerp={t('weekpas.achteraf_knop')} tekst={t('weekpas.achteraf_twee_routes')} />
       {/* ⚠️ De termijn noemt de weekpas (QS8-850): alleen die zit aan het venster vast. Een adempauze achteraf kan tot
              het einde van de lopende week (0330), en die termijn gold er onder beide knoppen voor. */}
       <Caption>{weekpasRegel(voorraad, aanbod.tot, aanbod.tz)}</Caption>
