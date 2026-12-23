@@ -99,6 +99,10 @@ die test, niet alleen de regel die deze week gekozen wordt.
 
 ## A49 — een bewaarde uitnodigingscode verloopt ✅ gebouwd
 
+⚠️ **Deels vervangen op 22-12-2026 (QS8-964, besluit Quinten 22-12).** Er wordt niets meer vanzelf verzilverd, ook geen verse code voor een
+beschermde groep: zie `docs/decisions/2026-12-22-lid-worden-vraagt-een-eigen-tik.md`. Wat hieronder staat is de stand
+van toen.
+
 **Besluit: variant 2 én 3.** Een bewaarde code wordt na **24 uur** niet meer
 vanzelf verzilverd, en een **open** groep wordt nooit automatisch betreden.
 

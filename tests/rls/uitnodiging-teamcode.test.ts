@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import {
+  koppelDoel,
   adminDb,
   anonDb,
   createTestUser,
@@ -188,7 +189,7 @@ describe.skipIf(!rlsTestsConfigured)('een teamcode toont buitenstaanders geen na
       .select('id')
       .single();
     expect(gewoonInTeam.error, gewoonInTeam.error?.message).toBeNull();
-    const k = await medelid.db.from('goal_group_links').insert({
+    const k = await koppelDoel(medelid.db, {
       goal_id: (gewoonInTeam.data as { id: string }).id,
       group_id: team,
     } as never);
@@ -227,7 +228,7 @@ describe.skipIf(!rlsTestsConfigured)('een teamcode toont buitenstaanders geen na
       .select('id')
       .single();
     expect(doel.error, doel.error?.message).toBeNull();
-    const koppel = await gewoneEigenaar.db.from('goal_group_links').insert({
+    const koppel = await koppelDoel(gewoneEigenaar.db, {
       goal_id: (doel.data as { id: string }).id,
       group_id: groep.id,
     } as never);

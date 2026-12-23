@@ -1,5 +1,6 @@
 import type { Database } from '../../lib/database.types';
 import { reportError } from '../../lib/observability';
+import { eigenKanaal, gedeeldAbonnement } from '../../lib/realtime';
 import { supabase } from '../../lib/supabase';
 import { t } from '../../shared/i18n';
 import { schoneVrijeTekst } from '../../shared/tekst';
@@ -540,24 +541,24 @@ export async function fetchBuddyBijdrage(userId: string): Promise<number> {
  *    `approved` gaat. Zonder dat signaal blijft een al goedgekeurde week in de
  *    lijst staan tot iemand het scherm ververst.
  *
+ * ⚠️ Vandaag, Groep en Beoordelen luisteren alle drie, en ze kunnen tegelijk
+ *    gemount zijn. Ze delen daarom één kanaal (QS8-940, zie `src/lib/realtime.ts`).
+ *
  * Geeft een opzegfunctie terug. Die moet aangeroepen worden bij het opruimen van
  * het scherm; een abonnement dat blijft hangen, telt door op een gratis tier.
  */
-export function volgBeoordelingen(opWijziging: () => void): () => void {
-  const kanaal = supabase()
-    .channel('beoordelingen')
-    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'completions' }, () =>
-      opWijziging(),
-    )
-    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'weekly_goals' }, () =>
-      opWijziging(),
-    )
-    .subscribe();
+export const volgBeoordelingen = gedeeldAbonnement((meld, dicht) => {
+  const kanaal = eigenKanaal('beoordelingen')
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'completions' }, () => meld())
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'weekly_goals' }, () => meld())
+    .subscribe((stand) => {
+      if (stand === 'CLOSED') dicht();
+    });
 
   return () => {
     void supabase().removeChannel(kanaal);
   };
-}
+});
 
 /**
  * Hoeveel bevestigingen elke eigen week nog nodig heeft — QS8-174.

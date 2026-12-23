@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import {
+  koppelDoel,
   adminDb,
   anonDb,
   createTestUser,
@@ -114,9 +115,7 @@ describe.skipIf(!rlsTestsConfigured)('de uitnodigingskaart na een vertrek', () =
       .select('id')
       .single();
     if (doel.error) throw new Error(`doel aanmaken: ${doel.error.message}`);
-    await adminDb()
-      .from('goal_group_links')
-      .insert({ goal_id: doel.data.id, group_id: groupId });
+    await koppelDoel(adminDb(), { goal_id: doel.data.id, group_id: groupId });
 
     // ⚠⚠ **Weggestuurd via de échte knop en niet met een `update` — dat is de
     //    naad.** Zou de opstelling `status = 'inactive'` met de hand zetten, dan

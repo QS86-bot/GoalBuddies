@@ -57,7 +57,7 @@ export function Deelknop({ tekst, titel, label }: Props) {
     stand === 'gekopieerd' ? t('delen.gekopieerd') : stand === 'mislukt' ? t('delen.mislukt') : null;
 
   return (
-    // ⚠️ De terugmelding blijft tekst (QS8-912): naast het symbool en als label. De omhulling is een live region,
+    // ⚠️ Delen is een symbool met de tekst ernaast (QS8-1000, keuze 9), en de terugmelding ook (QS8-912): naast het symbool en als label. De omhulling is een live region,
     //    omdat een schermlezer een gewijzigd label van een knop die al focus heeft meestal niet opnieuw voorleest;
     //    de zichtbare tekst die erin verschijnt wel. Niet gemeten in een echte schermlezer.
     <View accessibilityLiveRegion="polite" style={styles.omhulling}>
@@ -65,7 +65,7 @@ export function Deelknop({ tekst, titel, label }: Props) {
         glyph="share-variant-outline"
         accessibilityLabel={terugmelding ?? label}
         onPress={() => void deel()}
-        {...(terugmelding === null ? {} : { tekst: terugmelding })}
+        tekst={terugmelding ?? label}
       />
     </View>
   );

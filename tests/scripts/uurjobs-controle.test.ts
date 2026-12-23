@@ -10,6 +10,7 @@ import {
   HARTSLAG_MIGRATIE,
   HERKANSING_MIGRATIE,
   herkansingenVerplicht,
+  VENSTERHINT,
   GETOLEREERDE_VERTRAGING_RESERVE_UUR,
   MAX_HERKANSINGEN_PER_24U,
   MAX_LEEFTIJD_PG_CRON_UUR,
@@ -71,6 +72,10 @@ function hartslagRij(job: string, geslaagd: number, laatsteUur: number | null, e
   };
 }
 const gezondeHartslag = () => PG_CRON_JOBS.map((job) => hartslagRij(job, 24, 0.5));
+// Een gezonde hartslag zoals productie hem sinds de uitrol van 0350 geeft (prompt E, 22-12):
+// mét de kolom `herkansingen`. Zonder die kolom is hoofd() terecht rood (security-review
+// QS8-847, L1), want herkansingenVerplicht() leest de echte supabase/uitgerold.json.
+const gezondeHartslagNa0350 = () => PG_CRON_JOBS.map((job) => hartslagRij(job, 24, 0.5, { herkansingen: 0 }));
 
 describe('uurjobsUit', () => {
   it('vindt precies de uurjobs in de echte map', () => {
@@ -449,7 +454,7 @@ describe('hoofd — de uitslag voor de echte workflows', () => {
     lees: Parameters<typeof hoofd>[0],
     haal: Parameters<typeof hoofd>[1],
     nu: number,
-    hartslag: Parameters<typeof hoofd>[3] = async () => gezondeHartslag(),
+    hartslag: Parameters<typeof hoofd>[3] = async () => gezondeHartslagNa0350(),
   ) => hoofd(lees, haal, nu, hartslag);
 
   it('is groen als elke uurjob recent gelopen heeft', async () => {
@@ -725,6 +730,33 @@ describe('beoordeelHartslag — herkansingen, QS8-847', () => {
     expect(boven.rood).toBe(true);
   });
 
+  it('wijst naar het open venster als de hoofdruns slagen, en blijft rood (QS8-1012)', () => {
+    // De hartslag van productie op 23-12-2026 02:57 UTC.
+    const h = beoordeelHartslag(
+      [
+        hartslagRij('koppelen', 24, 0.5, { herkansingen: 0 }),
+        hartslagRij('notificaties', 36, 0.5, { herkansingen: 12 }),
+        hartslagRij('rollover', 37, 0.9, { herkansingen: 13 }),
+      ],
+      NU,
+    );
+    expect(h.rood).toBe(true);
+    expect(h.regels.filter((r: string) => r === VENSTERHINT)).toHaveLength(2);
+    expect(h.regels.join('\n')).not.toContain('haalt zijn uur niet');
+  });
+
+  it('wijst niet naar het venster als elke herkansing een mislukte run naast zich heeft, of onder de grens', () => {
+    const regels = (mislukt: number, herkansingen: number) =>
+      beoordeelHartslag(PG_CRON_JOBS.map((j) => hartslagRij(j, 24, 0.5, { mislukt, herkansingen })), NU).regels;
+    expect(regels(13, 13)).not.toContain(VENSTERHINT);
+    expect(regels(12, 13)).toContain(VENSTERHINT);
+    expect(regels(0, 3)).not.toContain(VENSTERHINT);
+    // Rood om een andere reden, met herkansingen onder de grens: geen vals spoor.
+    const teWeinig = beoordeelHartslag(PG_CRON_JOBS.map((j) => hartslagRij(j, 5, 0.5, { herkansingen: 3 })), NU);
+    expect(teWeinig.rood).toBe(true);
+    expect(teWeinig.regels).not.toContain(VENSTERHINT);
+  });
+
   it('zegt onbekend, niet nul, als de hartslag de kolom nog niet kent (vóór 0350)', () => {
     const h = beoordeelHartslag(gezondeHartslag(), NU);
     expect(h.rood).toBe(false);
@@ -808,7 +840,7 @@ describe('hoofd — de hartslag van pg_cron, QS8-835', () => {
   const vers = async () => [succes(2)];
 
   it('is groen met een gezonde hartslag en noemt de frequentiegrens', async () => {
-    expect(await hoofd(echteWorkflows, vers, NU, async () => gezondeHartslag())).toBe(0);
+    expect(await hoofd(echteWorkflows, vers, NU, async () => gezondeHartslagNa0350())).toBe(0);
     expect(uit.join('\n')).toContain('pg_cron: koppelen, notificaties, rollover (≥ 20 per 24 u)');
   });
 
@@ -844,7 +876,7 @@ describe('hoofd — de hartslag van pg_cron, QS8-835', () => {
 
   it('vraagt de vlag niet als de hartslag te lezen is', async () => {
     const verplicht = vi.fn(() => true);
-    expect(await hoofd(echteWorkflows, vers, NU, async () => gezondeHartslag(), verplicht)).toBe(0);
+    expect(await hoofd(echteWorkflows, vers, NU, async () => gezondeHartslagNa0350(), verplicht)).toBe(0);
     expect(verplicht).not.toHaveBeenCalled();
   });
 });

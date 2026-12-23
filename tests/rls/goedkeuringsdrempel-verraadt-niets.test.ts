@@ -29,6 +29,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { userCycle } from '../../src/shared/time';
 
 import {
+  koppelDoel,
   adminDb,
   createTestUser,
   removeTestUsers,
@@ -144,9 +145,7 @@ describe.skipIf(!rlsTestsConfigured)('vereiste_goedkeuringen verraadt geen lidma
         .single();
       if (doel.error || doel.data === null) throw new Error(`doel: ${doel.error?.message}`);
 
-      const koppel = await dave.db
-        .from('goal_group_links')
-        .insert({ goal_id: doel.data.id, group_id: groupId });
+      const koppel = await koppelDoel(dave.db, { goal_id: doel.data.id, group_id: groupId });
       if (koppel.error) throw new Error(`koppelen: ${koppel.error.message}`);
 
       const week = await dave.db

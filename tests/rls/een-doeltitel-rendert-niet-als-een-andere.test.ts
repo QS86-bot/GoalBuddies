@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import {
+  koppelDoel,
   adminDb,
   createTestUser,
   registreerGroep,
@@ -108,9 +109,7 @@ describe.skipIf(!rlsTestsConfigured)('een doeltitel rendert niet als een andere'
       expect(doel.error, `de opstelling zelf mislukte: ${doel.error?.message}`).toBeNull();
       const doelId = (doel.data as { id: string }).id;
 
-      const koppel = await eigenaar.db
-        .from('goal_group_links')
-        .insert({ goal_id: doelId, group_id: groepId });
+      const koppel = await koppelDoel(eigenaar.db, { goal_id: doelId, group_id: groepId });
       expect(koppel.error, `koppelen mislukte: ${koppel.error?.message}`).toBeNull();
 
       // QS8-947 (0367): alleen een lid krijgt nog een doeltitel te zien, dus de eigenaar leest mee.
