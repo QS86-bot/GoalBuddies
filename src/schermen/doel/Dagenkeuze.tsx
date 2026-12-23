@@ -8,8 +8,9 @@ import {
   type Dagvelden,
   type Ritme,
 } from '@/modules/goals';
-import { t } from '@/shared/i18n';
+import { t, tAantal } from '@/shared/i18n';
 import { Caption, Choice } from '@/shared/ui';
+import { dagenUitleg } from '@/shared/ui/dagenuitleg';
 
 /**
  * Op hoeveel dagen, en hoeveel op je slechtste week — QS8-260 en QS8-990.
@@ -43,7 +44,7 @@ export function Dagenkeuze({ ritme, keuze, onKies, fout = null }: Props) {
         <Choice
           label={t('weekdoelform.plafond_dagen')}
           hint={t('weekdoelform.plafond_dagen_hint')}
-          opties={dagopties((aantal) => t('weekdoelform.dagen_aantal', { aantal }))}
+          opties={dagopties((aantal) => tAantal('weekdoelform.dagen_aantal', aantal))}
           waarde={keuze.plafond}
           onKies={(gekozen) => onKies({ ...keuze, plafond: gekozen })}
         />
@@ -60,7 +61,7 @@ export function Dagenkeuze({ ritme, keuze, onKies, fout = null }: Props) {
           <Choice
             label={t('weekdoelform.vloer_dagen')}
             hint={t('weekdoelform.vloer_dagen_hint')}
-            opties={dagopties((aantal) => t('weekdoelform.dagen_aantal', { aantal }), {
+            opties={dagopties((aantal) => tAantal('weekdoelform.dagen_aantal', aantal), {
               tot: plafond,
               metGeen: true,
               geenLabel: t('weekdoelform.geen_vloer'),
@@ -68,11 +69,7 @@ export function Dagenkeuze({ ritme, keuze, onKies, fout = null }: Props) {
             waarde={keuze.vloer}
             onKies={(gekozen) => onKies({ ...keuze, vloer: gekozen })}
           />
-          <Caption>
-            {vloer === null
-              ? t('weekdoelform.dagen_zonder_vloer', { plafond })
-              : t('weekdoelform.dagen_met_vloer', { vloer, plafond })}
-          </Caption>
+          <Caption>{dagenUitleg(plafond, vloer)}</Caption>
         </>
       )}
 

@@ -105,7 +105,10 @@ jobs:
       - name: Browsertests
         run: npm run test:browser
         env:
+          ACCOUNTWISSEL_EXPORT: dist
+          UITNODIGING_EXPORT: dist
           PROFIEL_EXPORT: dist
           ONBEKENDE_ROUTE_EXPORT: dist
           OFFLINE_EXPORT: dist
+          STARTMELDING_EXPORT: dist
           TABBLADEN_EXPORT: dist

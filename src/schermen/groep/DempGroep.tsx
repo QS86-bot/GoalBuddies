@@ -47,7 +47,7 @@ export function DempGroep({
 
   return (
     <Card>
-      <Sectie kop={t('demping.titel')}>
+      <Sectie symbool="dempen" kop={t('demping.titel')}>
         <AsyncView
           loading={stand.loading}
           error={stand.error}

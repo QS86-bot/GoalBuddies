@@ -96,7 +96,7 @@ export default function Meldingen() {
         data={data}
         isEmpty={(rijen) => rijen.length === 0}
         onRetry={herlaad}
-        empty={{ title: t('meldingen.leeg_titel'), body: t('meldingen.leeg_tekst') }}
+        empty={{ symbool: 'meldingen', title: t('meldingen.leeg_titel'), body: t('meldingen.leeg_tekst') }}
       >
         {(rijen) => (
           <View style={styles.lijst}>
@@ -161,9 +161,9 @@ function Bladeren({
 
   return (
     <View style={styles.acties}>
-      {terug === null ? null : <Button onPress={terug}>{t('beoordelen.vorige')}</Button>}
+      {terug === null ? null : <Button symbool="arrow-left" onPress={terug}>{t('beoordelen.vorige')}</Button>}
       {verder === null ? null : (
-        <Button onPress={verder}>{t('meldingen.meer_laden')}</Button>
+        <Button symbool="chevron-down" onPress={verder}>{t('meldingen.meer_laden')}</Button>
       )}
     </View>
   );

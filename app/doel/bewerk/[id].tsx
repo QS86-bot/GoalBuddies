@@ -69,7 +69,7 @@ export default function DoelBewerken() {
         isEmpty={(d) => d === null}
         onRetry={herlaad}
         empty={{
-          title: t('doelbewerken.leeg_titel'),
+          symbool: 'onbekend', title: t('doelbewerken.leeg_titel'),
           body: t('doelbewerken.leeg_tekst'),
         }}
       >
@@ -83,7 +83,7 @@ export default function DoelBewerken() {
         }
       </AsyncView>
 
-      <Button variant="stil" block onPress={terug}>
+      <Button symbool="close" variant="stil" block onPress={terug}>
         {t('doelbewerken.annuleren')}
       </Button>
     </Screen>
@@ -151,9 +151,7 @@ function Formulier({ doel, onKlaar }: FormulierProps) {
       <Card>
         {/*
           ⚠️ Twaalf gebieden in drie families — QS8-224, en drie families sinds
-             A58. Een enkele `Choice` met twaalf knoppen is geen keuze maar een
-             muur; zie de kop van
-             `GegroepeerdeKeuze`.
+             A58. Eén uitklaplijst met kopjes; zie `GegroepeerdeKeuze`.
         */}
         <GegroepeerdeKeuze
           label={t('nieuwdoel.categorie')}
@@ -189,7 +187,7 @@ function Formulier({ doel, onKlaar }: FormulierProps) {
 
       {fout === null ? null : <Caption danger>{fout}</Caption>}
 
-      <Button variant="primair" block busy={bezig} onPress={() => void bewaar()}>
+      <Button symbool="content-save-outline" variant="primair" block busy={bezig} onPress={() => void bewaar()}>
         {t('doelbewerken.bewaren')}
       </Button>
     </>

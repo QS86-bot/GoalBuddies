@@ -29,6 +29,7 @@ import {
   Regellijst,
   Subheading,
   useAsync,
+  Kopregel,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -70,7 +71,7 @@ export default function LidProfielScherm() {
         isEmpty={() => kop.data === null}
         onRetry={kop.herlaad}
         empty={{
-          title: t('profiel_ander.niet_beschikbaar_titel'),
+          symbool: 'onbekend', title: t('profiel_ander.niet_beschikbaar_titel'),
           body: t('profiel_ander.niet_beschikbaar_tekst'),
         }}
       >
@@ -83,6 +84,7 @@ export default function LidProfielScherm() {
               waarde={actief}
               onKies={setTab}
               subtiel
+              altijdKnoppen
             />
             {id === undefined ? null : <TabInhoud tab={actief} id={id} />}
           </View>
@@ -113,14 +115,9 @@ function EigenTab({ tab }: { readonly tab: ProfielTab }) {
   const router = useRouter();
   return (
     <Card>
-      <Caption>{t('profiel_ander.eigen_tab_uitleg')}</Caption>
-      <Button
-        variant="stil"
-        block
-        onPress={() => router.push(tab === 'statistieken' ? '/statistiek' : '/prestaties')}
-      >
-        {t('profiel_ander.eigen_tab_open')}
-      </Button>
+      <Kopregel acties={<Button symbool="arrow-right" onPress={() => router.push(tab === 'statistieken' ? '/statistiek' : '/prestaties')}>{t('profiel_ander.eigen_tab_open')}</Button>}>
+        <Caption>{t('profiel_ander.eigen_tab_uitleg')}</Caption>
+      </Kopregel>
     </Card>
   );
 }
@@ -135,7 +132,7 @@ function VoltooiingenTab({ id }: { readonly id: string }) {
       isEmpty={(rijen) => rijen.length === 0}
       onRetry={herlaad}
       empty={{
-        title: t('profiel_ander.leeg_doelen_titel'),
+        symbool: 'doelen', title: t('profiel_ander.leeg_doelen_titel'),
         body: t('profiel_ander.leeg_doelen_tekst'),
       }}
     >
@@ -179,7 +176,7 @@ function GroepenTab({ id }: { readonly id: string }) {
       isEmpty={(rijen: readonly GedeeldeGroep[]) => rijen.length === 0}
       onRetry={herlaad}
       empty={{
-        title: t('profiel_ander.leeg_groepen_titel'),
+        symbool: 'mensen', title: t('profiel_ander.leeg_groepen_titel'),
         body: t('profiel_ander.leeg_groepen_tekst'),
       }}
     >
