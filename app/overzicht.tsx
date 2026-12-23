@@ -97,7 +97,7 @@ export default function Overzicht() {
           // ⚠️ De lege staat is hier het nórmale geval bij een vers account, en
           //    niet een randgeval. Vandaar een uitnodiging en geen storing.
           isEmpty={(s) => s.balken.length === 0}
-          empty={{ title: t('overzicht.weken_kop'), body: t('overzicht.weken_leeg') }}
+          empty={{ symbool: 'overzicht', title: t('overzicht.weken_kop'), body: t('overzicht.weken_leeg') }}
         >
           {(s) => (
             <View style={styles.blokken}>
@@ -167,11 +167,7 @@ export default function Overzicht() {
               </Card>
 
               <Card nested>
-                <Sectie kop={t('overzicht.groep_kop')} hulp={t('overzicht.groep_uitleg')}>
-                  <Button variant="stil" onPress={() => router.push('/groep')}>
-                    {t('overzicht.groep_open')}
-                  </Button>
-                </Sectie>
+                <Sectie kop={t('overzicht.groep_kop')} toelichting={t('overzicht.groep_uitleg')} acties={<Button symbool="account-group-outline" onPress={() => router.push('/groep')}>{t('overzicht.groep_open')}</Button>} />
               </Card>
             </View>
           )}

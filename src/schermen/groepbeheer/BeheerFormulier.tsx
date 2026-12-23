@@ -20,7 +20,7 @@ import { categorieLabels } from '@/modules/goals';
 import { CATEGORIEEN, type Categorie } from '@/shared/categorieen';
 import { t } from '@/shared/i18n';
 import { telTekens } from '@/shared/tekst';
-import { Bevestiging, bevestigingen, Button, Caption, Card, Choice, Field } from '@/shared/ui';
+import { Bevestiging, bevestigingen, Button, Caption, Card, Choice, Field, Toelichting } from '@/shared/ui';
 
 import type { BeheerContext } from './context';
 import { useFormulier, type FormulierWaarden, type ZetVeld } from './formulier';
@@ -48,7 +48,7 @@ function BasisVelden({ w, zet }: VeldenProps) {
         waarde={w.huddledag}
         onKies={(v) => zet('huddledag', v)}
       />
-      <Caption>{t('beheer.huddledag_uitleg')}</Caption>
+      <Toelichting onderwerp={t('beheer.huddledag_label')} tekst={t('beheer.huddledag_uitleg')} />
       {/*
         ⚠️ **De bijlage-optie is er in 0150 uit** (QS8-261): hij bestond overal behalve waar hij afgedwongen moest worden.
            Hij komt terug samen met het uploadpad.
@@ -97,14 +97,14 @@ function GoedkeuringVelden({ w, zet }: VeldenProps) {
           maxLength={2}
         />
       ) : null}
-      <Caption>{t('goedkeuringsregel.niet_terugwerkend')}</Caption>
+      <Toelichting onderwerp={t('goedkeuringsregel.kop')} tekst={t('goedkeuringsregel.niet_terugwerkend')} />
       <Choice
         label={t('seizoen.kop')}
         opties={SEIZOENSCADANSEN.map((c) => ({ waarde: c, label: seizoenscadansLabels()[c] }))}
         waarde={w.cadans}
         onKies={(v) => zet('cadans', v as Seizoenscadans)}
       />
-      <Caption>{t('seizoen.uitleg')}</Caption>
+      <Toelichting onderwerp={t('seizoen.kop')} tekst={t('seizoen.uitleg')} />
     </>
   );
 }
@@ -167,7 +167,7 @@ export function BeheerFormulier({ ctx }: { readonly ctx: BeheerContext }) {
           onAnnuleer={opslaan.annuleer}
         />
       ) : (
-        <Button
+        <Button symbool="content-save-outline"
           variant="primair"
           block
           busy={opslaan.bezig}
