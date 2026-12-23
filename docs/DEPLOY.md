@@ -748,9 +748,9 @@ op de lokale stack), dus de volgorde tussen die twee maakt niet uit. Daarna `npm
 `has_function_privilege` en `prosecdef`; `groep_had_beoordelaar`, die 0428 dropt, had geen grant). Na de uitrol wordt
 de controle tegen productie dus rood op 152 (143 + 9). Zet het plafond dan in een eigen PR op wat de controle tegen productie meet, met deze negen namen als reden. ⚠️ Lokaal tel ik op 0431 **153**; de negen namen zijn per naam nagelopen, dus het verschil van één ligt niet in deze batch. Waar het wel ligt, is niet gemeten. Eerder kan niet: de ratel slaat twee kanten op.
 
-### 2.5n De batch van ronde 3 (migraties 0432 tot en met 0436): na ronde 2
+### 2.5n De batch van ronde 3 (migraties 0432 tot en met 0437): na ronde 2
 
-Alle vijf na 0419–0431 van ronde 2, in de volgorde van hun nummer, en elk met `psql --single-transaction`: 0432 dropt
+Alle zes na 0419–0431 van ronde 2, in de volgorde van hun nummer, en elk met `psql --single-transaction`: 0432 dropt
 de oude `drempel_haalbaar()` voordat hij hem opnieuw maakt, en zonder transactie kan niemand een groep meer verlaten
 als hij halverwege faalt. Geen ervan vraagt een andere volgorde met
 `deploy-web`: de webclient van ronde 3 werkt op het schema van vóór 0432, en geen ervan trekt een leesrecht in dat de
@@ -763,6 +763,7 @@ oude bundel gebruikt.
 | 0434 | QS8-1041 | na 0420 (die dezelfde policy herdefinieert) | niets: alleen `weekly_goals_select` wordt strenger |
 | 0435 | QS8-1049 | na 0368; vóór of samen met de doelcoach van QS8-974, en de telling van de sectie bovenaan dit document vlak ervoor | niets: alleen twee triggers op `milestones` |
 | 0436 | QS8-1052 | na 0373 | niets: de vorm van `profiel_doelen_van_lid()` blijft gelijk |
+| 0437 | QS8-1050 | na 0432 (herdefinieert `drempel_haalbaar()` met vijf argumenten en de vier stempeltriggers vanuit de lichamen van 0432, niet van 0428) | niets: alleen interne functies en triggers |
 
 ⚠️⚠️ **0435 en 0436 samen: open fout, niet uitrollen zoals hij nu is.** Een nieuwe of bewerkte mijlpaal laat "nee"
 vervallen (0435 wist de rij), en 0436 toont dan het héle profiel niet, ook bij een gewoon doel: de leeg-regel telt een
