@@ -22,6 +22,10 @@ import {
   meldingsoortVelden,
   stilleUrenVelden,
   uurUit,
+  meldingsrustVelden,
+  MELDINGSRUST,
+  STANDAARD_MELDINGSRUST,
+  type Meldingsrust,
 } from '@/modules/notifications';
 import { clientEnv } from '@/lib/env';
 import { huidigInstallatieadvies } from '@/shared/pwa';
@@ -687,6 +691,66 @@ export function StilleUrenInstelling({
           />
         ) : null}
 
+        {fout === null ? null : <Caption danger>{fout}</Caption>}
+      </Sectie>
+    </Card>
+  );
+}
+
+/**
+ * Hoe groepsnieuws binnenkomt — QS8-933, deel A van functie 6 van QS8-923.
+ *
+ * ⚠️ **Geen optimistic update**, zelfde reden als `useVensterOpslag`: de getoonde
+ *    keuze komt uit het opgeslagen profiel en verandert pas als de database hem
+ *    bevestigt.
+ *
+ * ⚠️ **Dit is een voorkeur en geen toestemming.** Of je groepsnieuws krijgt staat
+ *    in `notify_group_digest` (opt-in) en zit nergens in dit paneel. De samenvatting
+ *    zelf is QS8-938; tot die er is zegt het scherm dat, in plaats van een keuze aan
+ *    te bieden die iets belooft wat nog niets doet.
+ */
+export function MeldingsrustInstelling({
+  profiel,
+  userId,
+  onOpgeslagen,
+}: {
+  readonly profiel: ProfielRij;
+  readonly userId: string;
+  readonly onOpgeslagen: (profiel: ProfielRij) => void;
+}) {
+  const [bezig, setBezig] = useState(false);
+  const [fout, setFout] = useState<string | null>(null);
+  const keuze: Meldingsrust = profiel.meldingsrust === 'samenvatting' ? 'samenvatting' : STANDAARD_MELDINGSRUST;
+
+  async function bewaar(nieuw: Meldingsrust) {
+    setBezig(true);
+    setFout(null);
+
+    const uitkomst = await updateProfiel(userId, meldingsrustVelden(nieuw));
+
+    if (uitkomst.ok) onOpgeslagen(uitkomst.profiel);
+    else setFout(uitkomst.melding);
+
+    setBezig(false);
+  }
+
+  return (
+    <Card>
+      <Sectie kop={t('meldingsrust.titel')} hulp={t('meldingsrust.uitleg')}>
+        <Choice
+          label={t('meldingsrust.label')}
+          opties={MELDINGSRUST.map((waarde) => ({
+            waarde,
+            label: waarde === 'direct' ? t('meldingsrust.direct') : t('meldingsrust.samenvatting'),
+          }))}
+          waarde={keuze}
+          onKies={(v) => void bewaar(v)}
+          disabled={bezig}
+        />
+        <Caption>
+          {keuze === 'direct' ? t('meldingsrust.direct_uitleg') : t('meldingsrust.samenvatting_uitleg')}
+        </Caption>
+        {keuze === 'samenvatting' ? <Caption>{t('meldingsrust.nog_niet')}</Caption> : null}
         {fout === null ? null : <Caption danger>{fout}</Caption>}
       </Sectie>
     </Card>

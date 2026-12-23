@@ -640,6 +640,16 @@ belofte kon niet vastgelegd worden"). Dezelfde volgorde dus: de drie migraties, 
 `src/modules/commitments/api.ts` vereenvoudigen), dan pas `deploy-web`.
 Beslisdocument: `docs/decisions/2026-11-20-het-beloftescherm-vraagt-elke-keuze-en-toont-wat-het-opslaat.md`.
 
+### 2.5c Meldingsrust (QS8-933, migratie 0367) — volgorde
+
+⚠️ **Migratie 0367 vóór `deploy-web`.** De instelling schrijft `profiles.meldingsrust`;
+bestaat de kolom nog niet, dan faalt het bewaren van de keuze met een databasefout. Er is
+geen deploy van `notificaties` nodig: de job leest de kolom niet (dat is QS8-938). Na de
+migratie: `npm run types:db` (de zes regels in `src/lib/database.types.ts` zijn met de hand
+in de vorm van de generator gezet, omdat er hier geen database met 0367 was). Wacht op
+prompt E en op Quintens "backup gedaan".
+Beslisdocument: `docs/decisions/2026-12-21-meldingsrust-is-een-voorkeur-en-geen-toestemming.md`.
+
 ### 2.5b Hoe wil je je voelen (QS8-733, migratie 0311) — volgorde
 
 ⚠️ **Migratie 0311 vóór `functions deploy notificaties`.** De profielquery van de job
