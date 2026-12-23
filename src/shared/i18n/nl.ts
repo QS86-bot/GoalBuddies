@@ -3483,6 +3483,7 @@ export const nl = {
   'profiel_ander.leeg_groepen_tekst': 'Hier staan de groepen waar jullie allebei in zitten.',
   'profiel_ander.niet_beschikbaar_titel': 'Dit profiel is niet te zien',
   'profiel_ander.niet_beschikbaar_tekst': 'Je kunt alleen het profiel zien van mensen met wie je een groep deelt.',
+  'profiel_ander.deze_week': 'Deze week',
   'profiel_ander.voltooid': 'Afgerond',
   'profiel_ander.laden_mislukt': 'Laden lukte niet. Probeer het zo nog eens.',
   'profiel_ander.eigen_tab_uitleg': 'Dit staat op een eigen scherm.',

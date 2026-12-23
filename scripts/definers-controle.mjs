@@ -628,8 +628,14 @@ const LEESREGISTER = new Map([
   ],
   [
     'zet_groepstoestemming',
-    'Poort: actief lidmaatschap van `auth.uid()`, anders `not_member` (QS8-925, 0370). Leest en schrijft alleen de ' +
+    'Poort: actief lidmaatschap van `auth.uid()`, anders `not_member` (QS8-925, 0369). Leest en schrijft alleen de ' +
       'eigen rij en het eigen spoor; er is geen parameter voor een ander lid.',
+  ],
+  [
+    'bevestig_delen',
+    'Poort: `g.owner_id = auth.uid()` én actief lid van een levende groep; anders `not_found`, ook voor een verzonnen ' +
+      'id (QS8-977, 0368). Geeft alleen een reden terug, geen rij, dus geen gemiste week af te leiden. Getoetst in ' +
+      '`tests/rls/doel-deelbevestiging.test.ts`.',
   ],
   [
     'organisatieteams',
@@ -698,6 +704,7 @@ const LEESREGISTER = new Map([
   // ⚠️ Dit is de klasse waar domeinregel 7 aan hangt. Bij élk van deze negen geldt
   //    de vraag uit CLAUDE.md: kan hieruit iemands gemiste week worden afgeleid,
   //    en kan iemand dat met één API-verzoek uitlezen buiten de UI om?
+  ['profiel_weekdoelen_van_lid', 'Poort op `lid_deelt_met_groep(l.group_id, p_user)` per koppeling (0370, QS8-960): beiden lid van dezelfde groep, het lid zei ja, geen team, archief, automatische of ooit vindbare groep en geen blokkade. Geeft titel, vloer en plafond, niets zolang één doel van dit lid op een bevestiging of antwoord wacht in een groep met een ja (anders wijst de lege plek het gevoelige doel aan), en nooit een week die `weekly_goals_select` voor een groepsgenoot verbergt: anders zegt het verschil tussen de twee dat de week misging. Getoetst door tests/rls/profiel-weekdoelen.test.ts.'],
   ['groep_teller', 'Lidmaatschapspoort: `where is_group_member(p_group_id)` — geen lid, nul rijen. Telt alleen omhoog (domeinregel 7).'],
   ['ketting_stand', 'Lidmaatschapspoort: `where is_group_member(p_group_id)`. Geeft `{schakels, in_aanmerking, voltallig}` en nooit een naam.'],
   ['deel_prestatie', 'Poort op `badges.user_id = auth.uid()` (alleen een prestatie die je zelf hebt) en op `is_group_member(p_group_id)`; schrijft één systeembericht zonder naam, titel of niveau. Getoetst door tests/rls/prestatie-delen.test.ts met echte JWT\'s.'],
