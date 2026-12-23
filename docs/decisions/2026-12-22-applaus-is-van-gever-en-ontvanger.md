@@ -1,6 +1,6 @@
 # Applaus is van gever en ontvanger, niet van de groep
 
-**Datum:** 22-12-2026 · **Issue:** QS8-932 (functie 5 van EPIC QS8-923, variant b) · **Migratie:** 0367
+**Datum:** 22-12-2026 · **Issue:** QS8-932 (functie 5 van EPIC QS8-923, variant b) · **Migratie:** 0382
 
 ## Wat er gebouwd is
 
@@ -11,7 +11,7 @@ aantal. De push gaat aan bij de uitrol (besluit Quinten 22-12-2026).
 
 | Onderdeel | Waar |
 |---|---|
-| Tabel, RLS, RPC, grens op de melding | `supabase/migrations/0367_applaus_op_een_goedgekeurde_voltooiing.sql` |
+| Tabel, RLS, RPC, grens op de melding | `supabase/migrations/0382_applaus_op_een_goedgekeurde_voltooiing.sql` |
 | Allowlist-kopie en weigergronden | `src/modules/completions/applaus-schemas.ts` |
 | Client | `src/modules/completions/applaus.ts`, `src/schermen/chat/useApplaus.ts` |
 | Scherm | `src/shared/ui/Applausrij.tsx`, `src/schermen/chat/ApplausOnderBericht.tsx`, `app/groep/chat/[id].tsx` |
@@ -122,7 +122,7 @@ meldingsuur is 19:00 lokaal, verschoven door de stille uren.
 - **Besluit Quinten 22-12: aan bij uitrol** (reactie op QS8-932, keuze b, via de
   keuzepagina). Het advies was standaard uit, omdat het een eerste uitgaande stroom naar
   echte mensen is; Quinten koos uitdrukkelijk anders. `applaus_melding_aan()` geeft in
-  0367 `true`. De grenzen hangen niet aan de vlag. In de database (index, trigger en RPC):
+  0382 `true`. De grenzen hangen niet aan de vlag. In de database (index, trigger en RPC):
   hoogstens één melding per lokale dag, en alleen met `notify_approval_received`. In de
   vaste tekst: geen naam en geen aantal. **Alleen in de job**, zoals bij elke pushsoort:
   de stille uren (`meldingPoortReden()` in `stuur()`) en het uur van 19:00 lokaal.
@@ -179,7 +179,7 @@ gedraaid. De rij noemt de test die omviel.
 | M18 filter van `applaus_melding_voor()` in twee richtingen | laat een blokkade alleen in de richting van de ontvanger tellen |
 | M18b filter van `applaus_melding_voor()` weg | dezelfde |
 | M19 voorkeurstoets uit `applaus_melding_voor()` | stuurt niets aan wie de voorkeur heeft uitgezet, ook met de vlag aan |
-| M20 vlag in 0367 terug naar `false` | staat aan zoals 0367 hem uitrolt |
+| M20 vlag in 0382 terug naar `false` | staat aan zoals 0382 hem uitrolt |
 | M21 voorkeurstoets uit de trigger | stuurt niets aan wie de voorkeur heeft uitgezet (de handmatige rij); als gevolg ook "één keer ja", want de dag is dan bezet |
 
 📏 De eerste ronde liet M5a, M5b, M8 en M13 groen: twee grendels die elkaar overlappen

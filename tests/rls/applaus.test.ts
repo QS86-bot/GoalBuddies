@@ -19,7 +19,7 @@ import { laatOrganisatieAanmaken } from './organisatie-toelating';
 import { psql as psqlKaal, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * Applaus op een goedgekeurde voltooiing — QS8-932, migratie 0367, rij 71 in 002.
+ * Applaus op een goedgekeurde voltooiing — QS8-932, migratie 0382, rij 71 in 002.
  *
  * ⚠️ **Elke aanroep loopt met een echt JWT via PostgREST**, dezelfde weg als de
  *    knop in de chat. Alleen opbouw en controle van wat er fysiek staat gaan via
@@ -441,7 +441,7 @@ describe.skipIf(!beschikbaar)('de gebundelde applausmelding: hoogstens één per
   }, SETUP_TIMEOUT);
 
   afterAll(async () => {
-    // ⚠️ Terug naar de stand van 0367: aan (besluit Quinten 22-12-2026).
+    // ⚠️ Terug naar de stand van 0382: aan (besluit Quinten 22-12-2026).
     vlag(true);
     psql(`delete from public.user_blocks where blocker_id in ('${gever.id}', '${blokkeertGever.id}')`);
     await adminDb().from('group_members').delete().in('group_id', groepen);
@@ -449,7 +449,7 @@ describe.skipIf(!beschikbaar)('de gebundelde applausmelding: hoogstens één per
     await removeTestUsers();
   }, SETUP_TIMEOUT);
 
-  it('staat aan zoals 0367 hem uitrolt (besluit Quinten 22-12-2026)', () => {
+  it('staat aan zoals 0382 hem uitrolt (besluit Quinten 22-12-2026)', () => {
     // ⚠️ Vóór de eerste `vlag()`-aanroep: dit leest de migratie en niet een override.
     expect(psql(`select public.applaus_melding_aan()`)).toBe('t');
   });

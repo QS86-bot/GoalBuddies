@@ -303,7 +303,7 @@ const ZONDER_TOETS = new Map<string, string>([
   [
     join('src', 'modules', 'goals', 'gevoeligheid.tijdelijk.ts'),
     'QS8-955: tijdelijke typebrug; `GevoeligDatabase` is de correctielaag mét één tabel erbij. De rij gaat weg met ' +
-      'het bestand, zodra `types:db` na de uitrol van 0367 gedraaid is.',
+      'het bestand, zodra `types:db` na de uitrol van 0382 gedraaid is.',
   ],
   [
     join('src', 'modules', 'goals', 'weekpas-achteraf.tijdelijk.ts'),
@@ -331,8 +331,8 @@ const ZONDER_TOETS = new Map<string, string>([
   ],
   [
     join('src', 'modules', 'completions', 'applaus.tijdelijk.ts'),
-    'QS8-932: tijdelijke typebrug; `ApplausDatabase` is de correctielaag mét de twee RPC\'s van 0367 erbij, die de ' +
-      'gegenereerde typen pas na de uitrol kennen. De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0367 gedraaid is.',
+    'QS8-932: tijdelijke typebrug; `ApplausDatabase` is de correctielaag mét de twee RPC\'s van 0382 erbij, die de ' +
+      'gegenereerde typen pas na de uitrol kennen. De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0382 gedraaid is.',
   ],
   [
     join('src', 'modules', 'organisaties', 'archiveren.tijdelijk.ts'),

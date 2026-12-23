@@ -13,7 +13,7 @@ import {
 import { applausDb } from './applaus.tijdelijk';
 
 /**
- * Applaus op een goedgekeurde voltooiing — QS8-932, migratie 0367.
+ * Applaus op een goedgekeurde voltooiing — QS8-932, migratie 0382.
  *
  * ⚠️ **Lezen en schrijven gaan allebei via een RPC.** `applaus_bij()` geeft gever en
  *    ontvanger hun rijen (de ontvanger zonder die van wie hij zelf blokkeerde) en verder
@@ -75,7 +75,7 @@ export async function fetchApplaus(
   const ids = [...new Set(completionIds)].slice(0, APPLAUS_PER_OPVRAAG);
   if (ids.length === 0) return { ok: true, waarde: [] };
   // ⚠️ Via de RPC en niet via de tabel: de ontvanger ziet geen applaus van iemand die hij zelf
-  //    blokkeerde, en dat filter kan alleen een definer-functie zetten (0367, H1 en N1).
+  //    blokkeerde, en dat filter kan alleen een definer-functie zetten (0382, H1 en N1).
   const { data, error } = await applausDb().rpc('applaus_bij', { p_completion_ids: ids });
 
   if (error) {

@@ -155,7 +155,7 @@ const REGISTER: Readonly<Record<string, string>> = {
     'geef_applaus() weigert vanaf applaus_plafond() = 60 rijen per gever in het laatste ' +
     'etmaal, onder een advisory lock per gever (het patroon van 0090), en UNIQUE ' +
     '(completion_id, giver_id, soort) houdt het per voltooiing op drie. 📏 Getoetst in ' +
-    "tests/rls/applaus.test.ts ('begrenst applaus per gever per etmaal'), QS8-932/0367.",
+    "tests/rls/applaus.test.ts ('begrenst applaus per gever per etmaal'), QS8-932/0382.",
   deadline_requests: 'vraag_deadline_verschuiving() weigert vanaf 5 verzoeken in het laatste etmaal.',
   week_pass_events:
     '⚠️ **Nieuw sinds QS8-861/0353.** `plan_adempauze()` is een definer die `authenticated` mag ' +

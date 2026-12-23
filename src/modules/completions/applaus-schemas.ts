@@ -8,7 +8,7 @@ import { z } from 'zod';
  *    Native. Zelfde vorm als `push-redenen.ts` en `chat-schemas.ts`.
  *
  * ⚠️⚠️ **`APPLAUS_SOORTEN` is een kopie van de CHECK
- *    `completion_applause_soort_bekend`** (migratie 0367). `tests/rls/applaus.test.ts`
+ *    `completion_applause_soort_bekend`** (migratie 0382). `tests/rls/applaus.test.ts`
  *    vergelijkt beide kanten; een soort erbij is een migratie en een rode test,
  *    nooit alleen een regel hier.
  *

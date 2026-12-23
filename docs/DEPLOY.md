@@ -682,31 +682,31 @@ uit `meldingsrust.nog_niet` in nl en en: die klopt dan niet meer.
 
 Terugdraaien: eerst de job, dan 0381, dan pas 0379 (en 0380 ertussen, zie §2.5d van de por). Beslisdocument:
 `docs/decisions/2026-12-23-een-avondsamenvatting-over-al-je-groepen.md`.
-### 2.5c Applaus op een voltooiing (QS8-932, migratie 0367) — volgorde
+### 2.5c Applaus op een voltooiing (QS8-932, migratie 0382) — volgorde
 
 ⚠️ **De applausmelding gaat aan bij de uitrol: besluit van Quinten, 22-12-2026.**
-`applaus_melding_aan()` geeft in 0367 `true`. Er is dus geen aparte stap om hem aan te
-zetten: zodra 0367 én de nieuwe `notificaties` draaien, kan wie die dag applaus kreeg
+`applaus_melding_aan()` geeft in 0382 `true`. Er is dus geen aparte stap om hem aan te
+zetten: zodra 0382 én de nieuwe `notificaties` draaien, kan wie die dag applaus kreeg
 om 19:00 lokale tijd één melding krijgen ("Je groep gaf je applaus."). Dat geldt alleen
 voor wie `notify_approval_received` aan heeft, en hooguit één keer per lokale dag.
 
 Volgorde op productie:
 
-1. **`pg_dump`, dan migratie 0367** (wacht op Quintens "backup gedaan"). Deze stap
+1. **`pg_dump`, dan migratie 0382** (wacht op Quintens "backup gedaan"). Deze stap
    maakt de tabel, de RPC's en de trigger op `notifications_sent`, en breidt de
    CHECK `notifications_sent_kind_bekend` uit met `applause_digest`.
 2. **`npx supabase functions deploy notificaties`.** De job roept
-   `applaus_melding_voor()` aan. Draait de nieuwe functie vóór 0367, dan faalt die
+   `applaus_melding_voor()` aan. Draait de nieuwe functie vóór 0382, dan faalt die
    aanroep elk uur voor elk profiel. Dat stopt de rest van het verkeer niet, want een
    fout geeft `false` en `stuur()` wordt dan niet bereikt, maar het vult de logs.
    Controleer na deze stap dat productie draait wat de migratie belooft:
    `select public.applaus_melding_aan()` geeft `t`, en `pg_get_functiondef()` van
-   `applaus_melding_voor` en `notifications_sent_applaus_grens` komt overeen met 0367.
+   `applaus_melding_voor` en `notifications_sent_applaus_grens` komt overeen met 0382.
    Het eerste mogelijke verzendmoment is 19:00 lokaal op de dag van de uitrol.
 3. **`npm run types:db`**. Haal daarna de typebrug
    `src/modules/completions/applaus.tijdelijk.ts` weg, met zijn rijen in
    `tests/beloftes/typebrug-register.ts` en `tests/beloftes/typecorrecties.test.ts`.
-4. **`deploy-web`**. Vóór 0367 geven de knoppen onder een bevestigde week een fout
+4. **`deploy-web`**. Vóór 0382 geven de knoppen onder een bevestigde week een fout
    (`geef_applaus` bestaat niet), en is de applausregel leeg.
 
 Uitzetten kan altijd met een migratie van één regel: `applaus_melding_aan()` naar

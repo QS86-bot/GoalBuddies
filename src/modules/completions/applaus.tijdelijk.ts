@@ -7,11 +7,11 @@ import { supabase } from '../../lib/supabase';
 /**
  * De typebrug van `geef_applaus()` en `applaus_bij()` — QS8-932.
  *
- * ⚠️ **Tijdelijk.** Migratie 0367 staat nog niet op productie, dus de twee RPC's staan nog niet in de gegenereerde typen
+ * ⚠️ **Tijdelijk.** Migratie 0382 staat nog niet op productie, dus de twee RPC's staan nog niet in de gegenereerde typen
  *    (`src/lib/database.types.ts`). Dat bestand werk je niet met de hand bij (CLAUDE.md, QS8-569); de brug staat hier,
  *    en `tests/beloftes/typebrug-register.ts` wordt rood zodra de typen de naam wél kennen.
  *
- * ⚠️ **Vervolgstap na de uitrol van 0367:** `npm run types:db`, dan dit bestand weg en `applausDb()` vervangen door
+ * ⚠️ **Vervolgstap na de uitrol van 0382:** `npm run types:db`, dan dit bestand weg en `applausDb()` vervangen door
  *    `supabase()` in `applaus.ts`, de ingangen uit `BRUGGEN`, en de rij voor dit bestand uit `ZONDER_TOETS` in
  *    `tests/beloftes/typecorrecties.test.ts`.
  *
@@ -38,7 +38,7 @@ export type ApplausDatabase = Omit<Gecorrigeerd, 'public'> & {
 
 export type ApplausDb = SupabaseClient<ApplausDatabase>;
 
-/** Dezelfde client als `supabase()`, met de twee RPC's van 0367 erbij. */
+/** Dezelfde client als `supabase()`, met de twee RPC's van 0382 erbij. */
 export function applausDb(): ApplausDb {
   return supabase() as unknown as ApplausDb;
 }

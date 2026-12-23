@@ -667,7 +667,7 @@ const LEESREGISTER = new Map([
   [
     'geef_applaus',
     'Poort: `lid_van_levende_groep(p_group_id)` (de aanroeper is actief lid van een levende groep), daarna ' +
-      '`is_teamgroep` en een eigenaar die actief lid is van díe groep (QS8-932, 0367). Leest `completions`, ' +
+      '`is_teamgroep` en een eigenaar die actief lid is van díe groep (QS8-932, 0382). Leest `completions`, ' +
       '`weekly_goals`, `goals` en `goal_group_links` alleen om de eigenaar te vinden van een voltooiing op ' +
       '`approved` die `goedkeuringsdrempel_gehaald()` haalt: precies de voltooiingen waarover ' +
       '`completion_approved` al in de chat staat. Geeft alleen `ok` of een vaste reden terug, nooit een stand ' +

@@ -7,7 +7,7 @@ import { Pictogramknop, type PictogramknopGlyph } from './Pictogramknop';
 /**
  * De drie vaste reacties onder een bevestigde week — QS8-932.
  *
- * ⚠️ **De soorten zijn een kopie van `APPLAUS_SOORTEN` in `modules/completions`** (en van de CHECK uit migratie 0367);
+ * ⚠️ **De soorten zijn een kopie van `APPLAUS_SOORTEN` in `modules/completions`** (en van de CHECK uit migratie 0382);
  *    `shared/ui` importeert geen module. Een soort erbij is een migratie en een rode test, nooit alleen een regel hier.
  *
  * ⚠️ **Geen emoji en geen vrije tekst:** een vector uit de pictogramknop en een label uit de catalogus. Een gegeven soort

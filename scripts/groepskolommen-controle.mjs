@@ -155,7 +155,7 @@ export const CENSUS = {
     kolommen: 'id, user_id, goal_id, kind, status, input, input_hash, output, error, model, input_tokens, output_tokens, cost_cents, created_at, finished_at',
   },
   completion_applause: {
-    // QS8-932, 0367. SELECT-policy `giver_id = auth.uid()`: alleen de gever leest de tabel
+    // QS8-932, 0382. SELECT-policy `giver_id = auth.uid()`: alleen de gever leest de tabel
     // rechtstreeks; de ontvanger leest via de definer `applaus_bij()`, een derde lid nooit.
     groepszichtbaar: false,
     kolommen: 'id, completion_id, giver_id, receiver_id, group_id, soort, created_at',

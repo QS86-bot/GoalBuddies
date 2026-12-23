@@ -1,4 +1,4 @@
--- 0367_applaus_op_een_goedgekeurde_voltooiing.sql — drie vaste reacties op een
+-- 0382_applaus_op_een_goedgekeurde_voltooiing.sql — drie vaste reacties op een
 -- goedgekeurde voltooiing van een ander, en hoogstens één melding per dag (QS8-932)
 --
 -- ROLLBACK-PAD (pas na een pg_dump; stap 1 is een delete van ontdubbelrijen):
@@ -17,7 +17,8 @@
 --     drop constraint if exists notifications_sent_kind_bekend,
 --     add constraint notifications_sent_kind_bekend check (kind in ('nudge',
 --       'approval_request','approval_received','cycle_summary',
---       'commitment_witness','commitment_reverted','group_digest'));
+--       'commitment_witness','commitment_reverted','group_digest',
+--       'por_received','group_summary'));  -- de stand van 0381
 --
 -- ⚠️ **Wacht op Quintens "backup gedaan"** (docs/PROMPT-SESSIE.md §12d): een
 --    CHECK-wissel op een gevulde tabel en een trigger. Een bouwsessie zet dit
@@ -282,7 +283,9 @@ alter table public.notifications_sent drop constraint if exists notifications_se
 alter table public.notifications_sent add constraint notifications_sent_kind_bekend
   check (kind in ('nudge', 'approval_request', 'approval_received', 'cycle_summary',
                   'commitment_witness', 'commitment_reverted', 'group_digest',
-                  'applause_digest'));
+                  'por_received', 'group_summary', 'applause_digest'));
+-- ⚠️ Batch M: 'por_received' (0380, QS8-976) en 'group_summary' (0381, QS8-938) herdefiniëren
+--    dezelfde CHECK; de hoogste migratie wint, dus deze neemt ze alle drie op.
 
 -- ⚠️ Zonder ref_id valt de rij onder de bestaande partiële unieke index
 --    `notifications_sent_per_dag (user_id, kind, local_date) where ref_id is null`.
