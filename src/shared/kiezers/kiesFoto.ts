@@ -2,6 +2,8 @@ import * as ImagePicker from 'expo-image-picker';
 
 import { base64NaarBytes, herkenFormaat, ontdoeVanMetadata } from '../afbeelding';
 
+import { verkleinInBrowser } from './verklein';
+
 /**
  * Een foto kiezen — QS8-71 (groepschat) en QS8-391 (bewijs bij een voltooiing).
  *
@@ -33,12 +35,27 @@ import { base64NaarBytes, herkenFormaat, ontdoeVanMetadata } from '../afbeelding
  *    aanroeper bij, en dan is "welke sleutels mogen hier staan" precies de vraag
  *    die het type hoort te beantwoorden.
  */
-export type Fotofoutsleutel = 'chatfoto.kiezen_mislukt' | 'bewijsfoto.kiezen_mislukt';
+export type Fotofoutsleutel =
+  | 'chatfoto.kiezen_mislukt'
+  | 'bewijsfoto.kiezen_mislukt'
+  | 'todofoto.kiezen_mislukt';
 
 export type Fotokeuze =
   | { readonly soort: 'afgebroken' }
   | { readonly soort: 'fout'; readonly sleutel: Fotofoutsleutel }
   | { readonly soort: 'gekozen'; readonly data: Uint8Array; readonly mime: string };
+
+export interface Fotokeuzeopties {
+  /**
+   * Verklein de foto in de browser tot hij onder deze grens past (QS8-901).
+   *
+   * ⚠️ `quality` hieronder doet op web niets: `ExponentImagePicker.web.ts` leest die optie niet. Een telefoonfoto van
+   *    een paar MB loopt daar dus vast op de grens van de emmer. Op native doet `quality` het werk en doet dit niets.
+   */
+  readonly verkleinTotBytes?: number;
+  /** `camera`: meteen een foto maken in plaats van er een kiezen. Alles na de opname is hetzelfde. */
+  readonly bron?: 'bibliotheek' | 'camera';
+}
 
 /**
  * ⚠️ **Geen `aspect` en geen vierkante uitsnede**, anders dan bij de avatar. Een
@@ -111,21 +128,31 @@ export type Fotokeuze =
  *    voorvertoning, niet een foto die het toch probeert: de faalstand valt dicht
  *    (QS8-395).
  */
-export async function kiesFoto(sleutel: Fotofoutsleutel): Promise<Fotokeuze> {
-  const toestemming = await ImagePicker.requestMediaLibraryPermissionsAsync();
+export async function kiesFoto(
+  sleutel: Fotofoutsleutel,
+  opties: Fotokeuzeopties = {},
+): Promise<Fotokeuze> {
+  const camera = opties.bron === 'camera';
+  const toestemming = camera
+    ? await ImagePicker.requestCameraPermissionsAsync()
+    : await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (!toestemming.granted) return { soort: 'fout', sleutel };
 
-  const keuze = await ImagePicker.launchImageLibraryAsync({
-    mediaTypes: ['images'],
-    quality: 0.6,
-    base64: true,
-  });
+  const instelling = { mediaTypes: ['images' as const], quality: 0.6, base64: true };
+  const keuze = camera
+    ? await ImagePicker.launchCameraAsync(instelling)
+    : await ImagePicker.launchImageLibraryAsync(instelling);
 
   const gekozen = keuze.canceled ? null : (keuze.assets[0] ?? null);
   if (gekozen === null) return { soort: 'afgebroken' };
 
+  // ⚠️ Verkleinen komt voor het knippen: de browser draait de foto recht met de EXIF-stand die de knip weghaalt.
+  const kleiner =
+    opties.verkleinTotBytes === undefined
+      ? null
+      : await verkleinInBrowser(gekozen.uri, opties.verkleinTotBytes);
   const base64 = gekozen.base64 ?? null;
-  const bytes = base64 === null ? null : base64NaarBytes(base64);
+  const bytes = kleiner ?? (base64 === null ? null : base64NaarBytes(base64));
   if (bytes === null) return { soort: 'fout', sleutel };
 
   // ⚠️⚠️ **Het formaat komt uit de bytes en niet uit `gekozen.mimeType`** —

@@ -126,6 +126,8 @@ export function bevestigingen(): Record<BevestigingsNaam, BevestigingsTekst> {
     //    verwijderen onomkeerbaar is, en de uitleg noemt daarom de zachtere weg:
     //    afvinken laat de regel staan.
     taakVerwijderen: bouw('bevestiging.taak_verwijderen'),
+    // De taken op de foto blijven staan (besluit MC4 op QS8-901), en de uitleg zegt dat.
+    todofotoVerwijderen: bouw('bevestiging.todofoto_verwijderen'),
     // ⚠️ QS8-912, besluit van Quinten: een mijlpaal verdwijnt niet meer met één tik op het prullenbaksymbool.
     mijlpaalVerwijderen: bouw('bevestiging.mijlpaal_verwijderen'),
     // ⚠️ QS8-912: een eigen chatbericht weghalen vraagt eerst om bevestiging, zoals taak en mijlpaal.
@@ -216,6 +218,7 @@ export type BevestigingsNaam =
   | 'klassementAanzettenOud'
   | 'klassementUitzetten'
   | 'taakVerwijderen'
+  | 'todofotoVerwijderen'
   | 'mijlpaalVerwijderen'
   | 'berichtWeghalen'
   | 'dagzetTerugtrekken';

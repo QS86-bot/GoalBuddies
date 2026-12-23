@@ -137,7 +137,7 @@ describe('het register in dit script', () => {
     }
   });
 
-  it('staat vandaag op de zes tabellen die door iets anders begrensd zijn', () => {
+  it('staat vandaag op de zeven tabellen die door iets anders begrensd zijn', () => {
     expect(Object.keys(ZONDER_REM).sort()).toEqual([
       'doel_gevoeligheid',
       'gebruikersvoorkeuren',
@@ -145,6 +145,7 @@ describe('het register in dit script', () => {
       'hero_profiles',
       'klassement_uitnodiging_weg',
       'todo_details',
+      'todo_fotos',
       'week_reviews',
     ]);
   });

@@ -72,6 +72,10 @@ import { neemUurjobSlot, slotAntwoord, toegangVan, type Slot } from '../_shared/
  */
 const BIJLAGE_PAS_LIMIET = 500;
 
+/** De emmers die de opruimpas langsloopt. */
+const EMMERS = ['chatfotos', 'chatdocs', 'bewijsfotos', 'todofotos'] as const;
+type Emmer = (typeof EMMERS)[number];
+
 interface Profiel {
   id: string;
   week_start_day: number;
@@ -794,25 +798,17 @@ async function ruimVerlopenBijlagenOp(db: Db): Promise<{ opgeruimd: number; misl
   //    de cascade wordt op productie met 42501 geweigerd — en deze pas haalt hem
   //    met `storage.remove()` weg. De RPC geeft alleen objecten waarvan de
   //    eigenaar geen profiel meer heeft.
-  async function verlopenPaden(emmer: 'chatfotos' | 'chatdocs' | 'bewijsfotos') {
-    if (emmer === 'bewijsfotos') return await db.rpc('verlopen_bewijsfotos', { p_limiet: BIJLAGE_PAS_LIMIET });
-    return emmer === 'chatfotos'
-      ? await db.rpc('verlopen_chatfotos', { p_limiet: BIJLAGE_PAS_LIMIET })
-      : await db.rpc('verlopen_chatdocs', { p_limiet: BIJLAGE_PAS_LIMIET });
-  }
-
-  const emmers = ['chatfotos', 'chatdocs', 'bewijsfotos'] as const;
-
   let opgeruimd = 0;
   let mislukt = 0;
-  const misluktPerEmmer: Record<(typeof emmers)[number], number> = {
+  const misluktPerEmmer: Record<Emmer, number> = {
     chatfotos: 0,
     chatdocs: 0,
     bewijsfotos: 0,
+    todofotos: 0,
   };
 
-  for (const emmer of emmers) {
-    const { data: verlopen, error: verlopenFout } = await verlopenPaden(emmer);
+  for (const emmer of EMMERS) {
+    const { data: verlopen, error: verlopenFout } = await verlopenPaden(db, emmer);
 
     if (verlopenFout) {
       console.error(`verlopen ${emmer} ophalen mislukte: ${verlopenFout.message}`);
@@ -853,7 +849,7 @@ async function ruimVerlopenBijlagenOp(db: Db): Promise<{ opgeruimd: number; misl
   //    op `chatdocs` vastloopt was uit geen enkel gestructureerd signaal af te
   //    leiden. Dat is de "één → meer dan één"-verschuiving van regel 18 vraag 6,
   //    en de aggregatie is precies de plek waar hij lekt.
-  for (const emmer of emmers) {
+  for (const emmer of EMMERS) {
     if (misluktPerEmmer[emmer] === 0) continue;
     await meld(new Error(`${emmer} wissen mislukte`), 'rollover.bijlagen', {
       code: 'bijlagen_wissen_mislukt',
@@ -863,6 +859,20 @@ async function ruimVerlopenBijlagenOp(db: Db): Promise<{ opgeruimd: number; misl
   }
 
   return { opgeruimd, mislukt };
+}
+
+/**
+ * Wat er uit deze emmer weg mag; per emmer een letterlijke RPC-naam, zie de uitleg in `ruimVerlopenBijlagenOp()`.
+ *
+ * ⚠️ `todofotos` sinds QS8-901 (0368): een foto uit To-do van een verwijderd account, of een bestand dat al een dag geen
+ *    rij in `todo_fotos` heeft. Een foto die iemand bewaart, noemt die functie nooit.
+ */
+async function verlopenPaden(db: Db, emmer: Emmer) {
+  if (emmer === 'todofotos') return await db.rpc('verlopen_todofotos', { p_limiet: BIJLAGE_PAS_LIMIET });
+  if (emmer === 'bewijsfotos') return await db.rpc('verlopen_bewijsfotos', { p_limiet: BIJLAGE_PAS_LIMIET });
+  return emmer === 'chatfotos'
+    ? await db.rpc('verlopen_chatfotos', { p_limiet: BIJLAGE_PAS_LIMIET })
+    : await db.rpc('verlopen_chatdocs', { p_limiet: BIJLAGE_PAS_LIMIET });
 }
 
 /**
@@ -878,7 +888,7 @@ async function ruimVerlopenBijlagenOp(db: Db): Promise<{ opgeruimd: number; misl
  */
 async function wisBlokgewijs(
   db: Db,
-  emmer: 'chatfotos' | 'chatdocs' | 'bewijsfotos',
+  emmer: Emmer,
   paden: readonly string[],
 ): Promise<{ opgeruimd: number; mislukt: number }> {
   let opgeruimd = 0;

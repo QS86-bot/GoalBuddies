@@ -392,7 +392,11 @@ export const CENSUS = {
   },
   todo_details: {
     groepszichtbaar: false,
-    kolommen: 'todo_id, user_id, afhandeldatum, created_at, updated_at',
+    kolommen: 'todo_id, user_id, afhandeldatum, created_at, updated_at, foto_id, speld_x, speld_y, geprikt_op',
+  },
+  todo_fotos: {
+    groepszichtbaar: false,
+    kolommen: 'id, user_id, pad, created_at',
   },
   // ⚠️ **`todo_items` stond hier tot 0383 (QS8-906) en hoort er niet meer in**, en `todo_omschrijvingen` kwam er nooit
   //    bij. Allebei leesbaar per kolom: een tabelbrede SELECT gaf de groep ook `xmin` en `xmax`, en daaruit was af te

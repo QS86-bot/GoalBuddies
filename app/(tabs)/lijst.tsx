@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useProfiel, useSession } from '@/modules/auth';
@@ -23,7 +23,8 @@ import { TaakBewerken } from '@/schermen/todo/TaakBewerken';
 import { ExtraVelden, omschrijvingTeLang } from '@/schermen/todo/Velden';
 import { bewaarTaak } from '@/schermen/todo/bewaar';
 import { useInvoer } from '@/schermen/todo/useInvoer';
-import { t } from '@/shared/i18n';
+import { OpFoto, Todofotostrook } from '@/schermen/todofoto';
+import { opmaaktaal, t } from '@/shared/i18n';
 import { telTekens } from '@/shared/tekst';
 import { space } from '@/shared/theme';
 import type { TimeZone, Weekday } from '@/shared/time';
@@ -85,6 +86,8 @@ export default function Lijst() {
       <Caption>{t('lijst.prive_uitleg')}</Caption>
 
       <Invoer userId={userId} tz={profiel?.tz ?? null} startDag={startDagVan(profiel)} onKlaar={lijst.opnieuw} onFout={setMelding} />
+
+      <Todofotostrook key={userId} userId={userId} />
 
       {melding === null ? null : <Caption danger>{melding}</Caption>}
 
@@ -422,6 +425,7 @@ function TaakWeergave({
           onVerzet={(buurman) => voer(() => verzetTaak(taak, buurman))}
           onHernoem={onHernoem}
           onWeg={() => voer(() => verwijderTaak(taak.id))}
+          foto={<OpFoto taak={taak} />}
         />
       }
     >
@@ -449,6 +453,7 @@ function Regelvoet({
   onVerzet,
   onHernoem,
   onWeg,
+  foto,
 }: {
   readonly titel: string;
   readonly schuifbaar: boolean;
@@ -458,6 +463,7 @@ function Regelvoet({
   readonly onVerzet: (buurman: Taak) => void;
   readonly onHernoem: () => void;
   readonly onWeg: () => void;
+  readonly foto: ReactNode;
 }) {
   const [vraagt, setVraagt] = useState(false);
 
@@ -482,6 +488,7 @@ function Regelvoet({
       onVerzet={onVerzet}
       onHernoem={onHernoem}
       onWeg={() => setVraagt(true)}
+      foto={foto}
     />
   );
 }
@@ -629,6 +636,7 @@ function Regelknoppen({
   onVerzet,
   onHernoem,
   onWeg,
+  foto,
 }: {
   readonly titel: string;
   /** Alleen open taken zonder datum krijgen omhoog en omlaag. */
@@ -639,6 +647,8 @@ function Regelknoppen({
   readonly onVerzet: (buurman: Taak) => void;
   readonly onHernoem: () => void;
   readonly onWeg: () => void;
+  /** Het teken bij een taak die op een foto geprikt is (QS8-901). */
+  readonly foto: ReactNode;
 }) {
   return (
     <View style={styles.knoppen}>
@@ -664,6 +674,7 @@ function Regelknoppen({
         </>
       ) : null}
       <Pictogramknop glyph="pencil-outline" accessibilityLabel={t('lijst.hernoemen_label', { titel })} disabled={bezig} onPress={onHernoem} />
+      {foto}
       <Pictogramknop
         glyph="trash-can-outline"
         variant="gevaar" tekst={t('knop.verwijderen')}

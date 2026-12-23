@@ -596,7 +596,7 @@ describe.skipIf(!rlsTestsConfigured || !STACK)('de datum en de omschrijving van 
     expect(lijst.error).toBeNull();
     expect(lijst.count).toBe(4);
     expect((lijst.data ?? []).map((r) => r.body)).toEqual(['eerder', 'later', 'zonder', 'klaar']);
-    expect(lijst.data?.[0]?.todo_details).toEqual({ afhandeldatum: '2027-03-01' });
+    expect(lijst.data?.[0]?.todo_details).toEqual({ afhandeldatum: '2027-03-01', foto_id: null });
     expect(lijst.data?.[2]?.todo_details, 'geen rij is null en geen lijst').toBeNull();
 
     await taak(alice, 'ZZ voor de groep', samen);
@@ -660,7 +660,7 @@ describe.skipIf(!rlsTestsConfigured || !STACK)('de datum en de omschrijving van 
 /** Zonder database: de datalaag leest de twee velden echt mee. */
 it('de select van De Lijst noemt beide tabellen', () => {
   const api = readFileSync(fileURLToPath(new URL('../../src/modules/todos/api.ts', import.meta.url)), 'utf8');
-  expect(TAAKSELECT).toContain('todo_details(afhandeldatum)');
+  expect(TAAKSELECT).toContain('todo_details(afhandeldatum, foto_id)');
   expect(TAAKSELECT).toContain('todo_omschrijvingen(tekst, gedeeld_met)');
   expect(api, 'fetchTaken() gaat niet meer langs leesTaken()').toMatch(/await leesTaken\(/);
 });

@@ -148,7 +148,8 @@ describe('de census zelf', () => {
     //    rechtstreeks, de ontvanger via `applaus_bij()`; rij 83 in 002.
     // ⚠️ **Nog steeds 55 sinds 0383 (QS8-906), en dat is een wissel.** `todo_details` erbij, eigenaar-only. `todo_items`
     //    eraf: die heeft geen tabelbrede SELECT meer.
-    expect(Object.keys(CENSUS)).toHaveLength(55);
+    // ⚠️ `todo_fotos` erbij (QS8-901, 0386): de foto's in To-do, eigenaar-only.
+    expect(Object.keys(CENSUS)).toHaveLength(56);
   });
 
   it('heeft de vier views erin', () => {
@@ -176,6 +177,7 @@ describe('de census zelf', () => {
     // ⚠️ 20 sinds 0383: `todo_items` is nog groepszichtbaar, maar per kolom (QS8-906). `todo_details` is van de eigenaar.
     expect(groeps).toHaveLength(20);
     expect(groeps).not.toContain('todo_details');
+    expect(groeps).not.toContain('todo_fotos');
     expect(groeps).not.toContain('breathers');
     expect(groeps).toContain('groups');
     expect(groeps).toContain('weekly_goals');

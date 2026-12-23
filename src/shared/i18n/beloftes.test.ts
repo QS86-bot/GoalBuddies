@@ -187,6 +187,15 @@ const TOEGESTAAN: Readonly<Record<string, string>> = {
     'Staat bij een to-do die je met een teamgroep, een automatisch gevormde groep of een groep die vindbaar is of was deelt (QS8-908). ' +
     'De database weigert daar het delen van de omschrijving (besluiten 23-12-2026, migratie van QS8-906); ' +
     'de naad staat in `tests/rls/taakdetails.test.ts`. De taak zelf ziet die groep wel.',
+  'todofoto.strook_uitleg':
+    'QS8-901. De foto en de plek van de speld zijn van de eigenaar en van niemand anders, ook in een ' +
+    'open groep: `todo_fotos_select` en `todo_details_select` toetsen op `user_id = auth.uid()`, en de ' +
+    'emmer `todofotos` is prive (0368). Gemeten met kale verzoeken van een groepsgenoot en een vreemde ' +
+    'in `tests/rls/todofoto.test.ts`.',
+  'todofoto.prive':
+    'Zelfde grendel als `todofoto.strook_uitleg`. De tweede zin gaat over een gedeelde taak: ' +
+    '`todo_items_select` geeft een groepsgenoot de taak, en `todo_details` (met foto en plek) niet. ' +
+    '**Wordt onwaar zodra foto en taak samen gedeeld kunnen worden.**',
   'lijst.deel_uitleg':
     'Staat boven de deelknop en geldt per taak. De belofte is *de rest van je ' +
     'lijst blijft prive*, en die is smaller dan hij lijkt: `todo_items_select` ' +

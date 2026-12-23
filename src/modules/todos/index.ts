@@ -36,3 +36,18 @@ export { WAARSCHUWING_DAGEN, afhandellabel, type Afhandellabel } from './afhande
 export { taakVolgorde, verschuifbaar } from './volgorde';
 
 export { fetchGroepstaken, type Groepstaak } from './groepstaken';
+
+export { SPELDEN_MAX, type Plek } from './fotovelden';
+export { plekVanTik } from './speldplek';
+export {
+  TODOFOTO_MAX_BYTES,
+  bewaarTodofoto,
+  fetchSpelden,
+  fetchTodofotos,
+  haalVanFoto,
+  prikNieuw,
+  prikTaak,
+  verwijderTodofoto,
+  type Speld,
+  type Todofoto,
+} from './todofoto';

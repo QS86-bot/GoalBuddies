@@ -132,6 +132,11 @@ export const BRUGGEN: readonly Brug[] = [
     sleutel: 'vraag_todo_voorstel',
     reden: 'dezelfde functies van QS8-902, in de toets die ze aanroept',
   },
+  {
+    pad: 'src/modules/todos/fotovelden.ts',
+    sleutel: 'todo_fotos',
+    reden: 'de verzoeken van QS8-901 nemen dezelfde ongetypeerde client tot 0368 uitgerold is',
+  },
 ];
 
 const BEWERINGEN = [

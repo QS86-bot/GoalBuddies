@@ -78,6 +78,11 @@ import { psqlArgumenten, verbindingsmelding } from './psql.mjs';
  * @type {Record<string, string>}
  */
 export const ZONDER_REM = {
+  todo_fotos:
+    'Begrensd door de insert-policy, die een bestand op dat pad in de eigen map eist, en door `begrens_todo_fotos()`, die ' +
+    'bij elke rij telt en boven de tien werpt. 📏 Gemeten 23-12-2026 (QS8-901): 5000 rijen zonder bestand weigerden op de ' +
+    'eerste met 42501 en lieten de tabel op 40 kB; met tien echte bestanden weigerde de elfde rij en werd het 80 kB. ' +
+    '⚠️ Verdwijnt de trigger, dan is een rem nodig.',
   week_reviews:
     'Begrensd door `week_reviews_one_per_period` (uniek op groep, gebruiker, periode). ' +
     'Die index weigert al bij de twééde rij, dus een verzoek kan er geen stapel in ' +

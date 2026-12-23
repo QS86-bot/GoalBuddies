@@ -219,6 +219,10 @@ const REGISTER: Readonly<Record<string, string>> = {
     'PRIMARY KEY (todo_id, user_id), en de insert-policy zoekt de taak op eigen naam: hoogstens één rij per eigen ' +
     'taak, en taken hebben een dagplafond. 📏 Gemeten 23-12-2026 (QS8-906, 0383): een verzonnen taak-id geeft 42501, ' +
     'een tweede rij bij dezelfde taak 23505.',
+  todo_fotos:
+    'begrens_todo_fotos() telt per gebruiker en weigert boven de tien; een rij kan alleen bij een bestand in de eigen ' +
+    'map, en dat staat onder een dagrem. 📏 Gemeten 23-12-2026 (QS8-901, 0368): met het plafond op elf werd ' +
+    '`tests/rls/todofoto.test.ts` rood.',
   todo_omschrijvingen:
     'Dezelfde sleutel en policy als `todo_details`, plus een rem van twintig rijen per verzoek (`omschrijvingen_rem`). ' +
     '📏 Gemeten 23-12-2026 (QS8-906, 0383), zie `tests/rls/taakdetails.test.ts`.',
@@ -419,7 +423,8 @@ describe.skipIf(!beschikbaar)('elke groeibare tabel heeft een plafond of een red
     //    zie REGISTER.
     // ⚠️ En vijftig met `completion_applause` (QS8-932, 0382): alleen via `geef_applaus()`, met de grens in die RPC.
     // ⚠️ En tweeënvijftig met `todo_details` en `todo_omschrijvingen` (QS8-906, 0383): hoogstens één rij per eigen taak.
-    expect(gevonden.length, 'het aantal groeibare tabellen is veranderd').toBe(52);
+    // ⚠️ En drieënvijftig met `todo_fotos` (QS8-901, 0386): een trigger telt per gebruiker.
+    expect(gevonden.length, 'het aantal groeibare tabellen is veranderd').toBe(53);
     // ⚠️ En zeventien werd achttien met `user_blocks` (QS8-496, 0276). Die tabel
     //    stond hierboven in REGISTER met de reden *"begrensd door het aantal
     //    mensen dat je kunt noemen"* — en die reden verviel toen `zoek_mensen()`
