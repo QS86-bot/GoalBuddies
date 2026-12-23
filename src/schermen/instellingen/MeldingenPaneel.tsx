@@ -127,7 +127,7 @@ function HerinneringBewaren({
 }) {
   return (
     <>
-      <Button variant="primair" busy={bezig} onPress={onBewaar}>
+      <Button symbool="content-save-outline" variant="primair" busy={bezig} onPress={onBewaar}>
         {t('profiel.herinnering_bewaren')}
       </Button>
 
@@ -771,7 +771,7 @@ export function Meldingen({ userId }: { readonly userId: string }) {
     <Card>
       <Sectie kop={t('profiel.meldingen')} hulp={uitlegBij(stand)}>
         {stand === 'uit' ? (
-          <Button busy={bezig} onPress={() => void zetAan()}>
+          <Button symbool="bell-outline" busy={bezig} onPress={() => void zetAan()}>
             {t('profiel.meldingen_aanzetten')}
           </Button>
         ) : null}

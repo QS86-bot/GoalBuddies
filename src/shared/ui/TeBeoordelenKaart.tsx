@@ -1,6 +1,7 @@
 import type { Beoordeelstand } from '../standen';
 import { Button } from './Button';
 import { Card } from './Card';
+import { Kopregel } from './Kopregel';
 import { Kaartkop } from './Symboolrondje';
 import { Body } from './Text';
 import { beoordeelkopSleutel, toonBeoordeelkaart } from './tebeoordelen';
@@ -37,11 +38,16 @@ export function TeBeoordelenKaart({
 
   return (
     <Card>
-      <Kaartkop symbool="beoordelen">{t(beoordeelkopSleutel(stand), { n: stand.aantal })}</Kaartkop>
+      <Kopregel
+        acties={
+          <Button symbool="checkbox-marked-circle-outline" onPress={onOpen}>
+            {t('groepen.beoordelen')}
+          </Button>
+        }
+      >
+        <Kaartkop symbool="beoordelen">{t(beoordeelkopSleutel(stand), { n: stand.aantal })}</Kaartkop>
+      </Kopregel>
       <Body muted>{stand.mislukt ? t('groepen.ophalen_mislukt') : t('groepen.week_afgerond')}</Body>
-      <Button variant="primair" block onPress={onOpen}>
-        {t('groepen.beoordelen')}
-      </Button>
     </Card>
   );
 }

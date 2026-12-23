@@ -94,7 +94,7 @@ function Gevonden({ personen, meer, opMeer }: {
           </View>
         </Card>
       ))}
-      {meer ? <Button onPress={opMeer}>{t('mensen.meer')}</Button> : null}
+      {meer ? <Button symbool="chevron-down" onPress={opMeer}>{t('mensen.meer')}</Button> : null}
     </View>
   );
 }
@@ -127,7 +127,7 @@ export default function MensenZoeken() {
     <Screen title={t('mensen.titel')} terug={{ naar: '/groep' }}>
       <Card>
         <Field label={t('mensen.veld')} value={term} onChangeText={setTerm} />
-        <Button onPress={zoek} disabled={!termIsLangGenoeg(term)}>
+        <Button symbool="magnify" onPress={zoek} disabled={!termIsLangGenoeg(term)}>
           {t('mensen.titel')}
         </Button>
         <Caption>{t('mensen.uitleg')}</Caption>
