@@ -41,6 +41,8 @@ export interface TaakMetVelden {
 }
 
 const AL_AANWEZIG = '23505';
+/** RLS of een grant zegt nee. */
+const GEWEIGERD = '42501';
 
 export interface Schrijffout {
   readonly code?: string;
@@ -122,7 +124,16 @@ export async function schrijfOmschrijving(
     .update({ tekst: tekst })
     .eq('todo_id', sleutel.taakId)
     .select('todo_id');
-  return naBijwerken(bij);
+  if (bij.error?.code !== GEWEIGERD) return naBijwerken(bij);
+
+  // ⚠️ De policy toetst de hele rij, dus een achtergebleven deling die niet meer mag, houdt ook de tekst tegen. Hij
+  //    was toch al onleesbaar; hij gaat weg en de tekst wordt bewaard.
+  const dicht = await db
+    .from('todo_omschrijvingen')
+    .update({ tekst: tekst, gedeeld_met: null })
+    .eq('todo_id', sleutel.taakId)
+    .select('todo_id');
+  return naBijwerken(dicht);
 }
 
 /** De enige schrijver van `gedeeld_met`. De database weigert elke andere groep dan die van de taak (42501). */

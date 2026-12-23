@@ -21,6 +21,7 @@ import {
   rlsTestsConfigured,
   type TestUser,
 } from './harness';
+import { laatOrganisatieAanmaken } from './organisatie-toelating';
 import { proefId } from './proefid';
 import { psql, stackBeschikbaarOfFaal } from './psql-stack';
 
@@ -54,7 +55,12 @@ import { psql, stackBeschikbaarOfFaal } from './psql-stack';
  *   R  een trigger die `todo_items.updated_at` meebeweegt -> 'een datum of omschrijving raakt de taak … niet'
  *   S  de taaktoets uit de insert-policy -> 'een ander krijgt bij elke taak dezelfde weigering' (23503 in plaats van 42501)
  *   T  een tabelbrede SELECT op `todo_items`, en op `todo_omschrijvingen` -> 'een groepsgenoot leest geen systeemkolommen'
- *   U  de rem weg, en de rem op elke UPDATE -> 'een verzoek schrijft hoogstens twintig …', elk op een eigen regel
+ *   U  de rem weg, de rem alleen op `tekst`, en de rem zonder `pg_trigger_depth()` -> 'een verzoek schrijft hoogstens
+ *      twintig …', elk op een eigen regel
+ *   V  de statistiek terug naar de standaard -> 'de schatting van de planner …'
+ *   X  de tweede poging uit `schrijfOmschrijving()` -> 'een achtergebleven deling …', op 'bewerken loopt vast'
+ *   W  de teamtoets, en de automatisch-toets, uit de UPDATE-policy en uit de SELECT-policy: vier mutaties ->
+ *      'een teamgroep' of 'een automatisch gevormde groep', elk op de regel van de gebroken policy
  *
  * ⚠️ **Twee mutaties bleven groen, en dat is een redundantie en geen gat.** `mag_groep_lezen(gedeeld_met)` weg uit de
  *    SELECT-policy: de subquery leest `todo_items` onder dezelfde RLS, en `todo_items_select` stelt die vraag al. Hij
@@ -223,6 +229,29 @@ describe.skipIf(!rlsTestsConfigured || !STACK)('de datum en de omschrijving van 
     expect(alles.data?.length, 'MUST-ALLOW: select=* werkt nog').toBe(1);
   }, TIJD);
 
+  it('de schatting van de planner verraadt niet hoeveel datums en omschrijvingen iemand heeft', async () => {
+    const wie = await createTestUser('details-schatting');
+    const lijst = Array.from({ length: 20 }, (_, i) => ({ user_id: wie.id, body: `ZZ ${i}` }));
+    const { data } = await wie.db.from('todo_items').insert(lijst).select('id');
+    const sleutels = (data ?? []).map((r) => ({ todo_id: r.id, user_id: wie.id }));
+    const db = los(wie);
+    expect((await db.from('todo_details').insert(sleutels.map((s) => ({ ...s, afhandeldatum: DATUM })))).error).toBeNull();
+    expect((await db.from('todo_omschrijvingen').insert(sleutels.map((s) => ({ ...s, tekst: 'ZZ' })))).error).toBeNull();
+    psql('analyze public.todo_details; analyze public.todo_omschrijvingen;');
+
+    const schatting = async (tabel: string, kolom: string, waarde: string): Promise<number | null> => {
+      const uit = await los(bob).from(tabel).select('*', { count: 'planned', head: true }).eq(kolom, waarde);
+      expect(uit.error).toBeNull();
+      return uit.count;
+    };
+    for (const tabel of ['todo_details', 'todo_omschrijvingen']) {
+      expect(await schatting(tabel, 'user_id', wie.id), tabel).toBe(await schatting(tabel, 'user_id', vreemde.id));
+    }
+    expect(await schatting('todo_details', 'afhandeldatum', DATUM), 'welke datum').toBe(
+      await schatting('todo_details', 'afhandeldatum', '2031-07-09'),
+    );
+  }, TIJD);
+
   it('een verzoek schrijft hoogstens twintig omschrijvingen, en sluiten telt daar niet in mee', async () => {
     const wie = await createTestUser('details-veel');
     const groep = await maakGroep(wie, 'Veel', []);
@@ -234,8 +263,10 @@ describe.skipIf(!rlsTestsConfigured || !STACK)('de datum en de omschrijving van 
     expect((await db.from('todo_omschrijvingen').insert(rijenVoor)).error?.code).toBe('23514');
     expect((await db.from('todo_omschrijvingen').insert(rijenVoor.slice(0, 20))).error, 'MUST-ALLOW').toBeNull();
     expect((await db.from('todo_omschrijvingen').insert(rijenVoor.slice(20))).error).toBeNull();
-    const alles = await db.from('todo_omschrijvingen').update({ tekst: 'ZZ nieuw' }).eq('user_id', wie.id);
-    expect(alles.error?.code, 'een klein verzoek dat alles herschrijft').toBe('23514');
+    for (const wijziging of [{ tekst: 'ZZ nieuw' }, { gedeeld_met: null }]) {
+      const alles = await db.from('todo_omschrijvingen').update(wijziging).eq('user_id', wie.id);
+      expect(alles.error?.code, `een klein verzoek dat alles herschrijft: ${Object.keys(wijziging)[0]}`).toBe('23514');
+    }
 
     for (const r of rijenVoor) {
       await zetGroep(wie, r.todo_id, groep);
@@ -286,6 +317,49 @@ describe.skipIf(!rlsTestsConfigured || !STACK)('de datum en de omschrijving van 
       expect([gedeeldMet(id), gedeeldMet(prive)]).toEqual(['null', 'null']);
     }, TIJD);
 
+    describe('niet in een teamgroep en niet in een automatisch gevormde groep (besluit Quinten 23-12-2026)', () => {
+      /** Delen wordt geweigerd, een deling die er toch staat leest niemand, en de taak zelf blijft deelbaar. */
+      async function weigertOmschrijving(groep: string): Promise<void> {
+        const id = await volleTaak(alice, groep, false);
+        const vanBob = await bob.db.from('todo_items').select('body').eq('id', id);
+        expect(vanBob.data?.length, 'MUST-ALLOW: de taak zelf delen kan daar').toBe(1);
+
+        expect(code(await schrijfDeling(los(alice), id, groep)), 'de UPDATE-policy').toBe('42501');
+        psql(`update todo_omschrijvingen set gedeeld_met = '${groep}' where todo_id = '${id}'`);
+        expect(gedeeldMet(id)).toBe(groep);
+        expect(await omschrijvingen(bob, id), 'de SELECT-policy').toBe(0);
+        expect(await omschrijvingen(alice, id), 'MUST-ALLOW: de eigenaar').toBe(1);
+        expect(code(await schrijfDeling(los(alice), id, null)), 'MUST-ALLOW: weghalen').toBe('ok');
+      }
+
+      it('een teamgroep', async () => {
+        await laatOrganisatieAanmaken(alice);
+        const { organization_id: org } = (await rpc(alice, 'maak_organisatie', { p_naam: 'ZZ Details BV' })) as {
+          organization_id: string;
+        };
+        try {
+          const { group_id: team } = (await rpc(alice, 'maak_teamgroep', {
+            p_organization_id: org,
+            p_naam: 'ZZ Team',
+          })) as { group_id: string };
+          registreerGroep(team);
+          psql(`insert into organization_members (organization_id, user_id) values ('${org}', '${bob.id}');
+                insert into group_members (group_id, user_id) values ('${team}', '${alice.id}'), ('${team}', '${bob.id}');`);
+          await weigertOmschrijving(team);
+        } finally {
+          psql(`delete from groups where organization_id = '${org}';
+                delete from organization_members where organization_id = '${org}';
+                delete from organizations where id = '${org}';`);
+        }
+      }, TIJD);
+
+      it('een automatisch gevormde groep', async () => {
+        const groep = await maakGroep(alice, 'Automatisch', [bob]);
+        psql(`update groups set klassement_aan = false, automatisch = true where id = '${groep}'`);
+        await weigertOmschrijving(groep);
+      }, TIJD);
+    });
+
     it('een vreemde en een lid van een andere groep van de eigenaar lezen niets', async () => {
       const id = await volleTaak(alice, samen, true);
       for (const wie of [carla, vreemde]) {
@@ -333,6 +407,11 @@ describe.skipIf(!rlsTestsConfigured || !STACK)('de datum en de omschrijving van 
       await zetGroep(alice, id, null);
       psql(`update todo_omschrijvingen set gedeeld_met = '${samen}' where todo_id = '${id}'`);
       expect(await omschrijvingen(bob, id), 'de policy leunt alleen op gedeeld_met').toBe(0);
+
+      const sleutel = { taakId: id, userId: alice.id };
+      expect(code(await schrijfOmschrijving(los(alice), sleutel, 'ZZ later')), 'bewerken loopt vast').toBe('ok');
+      expect(gedeeldMet(id)).toBe('null');
+      psql(`update todo_omschrijvingen set gedeeld_met = '${samen}' where todo_id = '${id}'`);
 
       await zetGroep(alice, id, samen);
       expect(gedeeldMet(id), 'de deling ging open zonder handeling').toBe('null');
