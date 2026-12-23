@@ -143,7 +143,8 @@ export const LANGSTE = Object.freeze({
   // ⚠️ Stond op 280 (`draaiRollover`) tot QS8-424 die functie splitste.
   // ⚠️ Stond op 115 (de handler van `doelcoach`) tot QS8-965 het weigeren en claimen eruit haalde.
   // ⚠️ En op 110 tot QS8-1004 het wegschrijven van een mislukking eruit haalde (`boekMislukt()`).
-  'supabase/functions/': 103,
+  // ⚠️ En op 103 tot QS8-1054 het laden van de tip en de tweede lezing samen in `laadTipOfWeiger()` zette.
+  'supabase/functions/': 100,
 });
 
 export const LAGEN = Object.freeze(Object.keys(PLAFOND));

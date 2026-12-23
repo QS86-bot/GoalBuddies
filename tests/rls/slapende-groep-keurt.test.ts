@@ -1,5 +1,5 @@
 /**
- * Een slapende groep kan nog keuren (QS8-1050, besluit A van Quinten, migratie 0432).
+ * Een slapende groep kan nog keuren (QS8-1050, besluit A van Quinten, migratie 0437).
  *
  * 📏 **Gemeten door de security-review (ronde 4) van QS8-1027:** `slaap_stille_groepen()` zet een groep na dertig
  *    dagen stilte op `sleeping`, en de keten telde die groep daarna als "geen beoordelaar". Twee scenario's:
@@ -119,7 +119,7 @@ describe.skipIf(!rlsTestsConfigured)('een slapende groep kan nog keuren (QS8-105
   );
 
   it(
-    'archiveren vanuit een slapende groep stempelt (de omweg van de groepstrigger, 0432)',
+    'archiveren vanuit een slapende groep stempelt (de omweg van de groepstrigger, 0437)',
     async () => {
       const { o, g } = await quorumgroep('s-arch', 2);
       const w = await dienWeekIn(o, [g]);
@@ -134,7 +134,7 @@ describe.skipIf(!rlsTestsConfigured)('een slapende groep kan nog keuren (QS8-105
   );
 
   it(
-    'ontkoppelen van een slapende groep stempelt (de omweg van de koppeltrigger, 0432)',
+    'ontkoppelen van een slapende groep stempelt (de omweg van de koppeltrigger, 0437)',
     async () => {
       const { o, g } = await quorumgroep('s-los', 2);
       const w = await dienWeekIn(o, [g]);
@@ -174,7 +174,7 @@ describe.skipIf(!rlsTestsConfigured)('een slapende groep kan nog keuren (QS8-105
   );
 
   /**
-   * ⚠️ Security-review van 0432 (Middel, 📏 gemeten): de wachtrij koos de oudste koppeling, ook als die groep
+   * ⚠️ Security-review van 0437 (Middel, 📏 gemeten): de wachtrij koos de oudste koppeling, ook als die groep
    *    gearchiveerd was. De goedkeuring faalde dan op RLS, en nu een slapende groep kan keuren, lag de week nergens
    *    vast: ze bleef voorgoed open. De buddy keurt hier met precies de groep die zijn wachtrij hem geeft.
    */
@@ -203,6 +203,64 @@ describe.skipIf(!rlsTestsConfigured)('een slapende groep kan nog keuren (QS8-105
 
       await keurGoed(b, w, { id: rij?.group_id ?? '', code: '' });
       expect(await weekstatus(w)).toBe('approved');
+    },
+    SETUP_TIMEOUT,
+  );
+
+  /**
+   * ⚠️ `noteer_uitzetting_in_de_keten()` (0432, QS8-1027, "ja, meetellen") heeft dezelfde poort op `groups`, en 0437
+   *    trekt hem mee. Twee kanten: slapen neemt niemand weg en stempelt dus ook met een eigen uitzetting in de keten
+   *    niet (de L5-rij van 0432), en archiveren vanuit `sleeping` stempelt wél (anders was dat de omweg).
+   */
+  it(
+    'must-allow: een eigen uitzetting in de keten en daarna slaapt de groep: geen stempel, en de week telt nog',
+    async () => {
+      const { o, bs, g } = await quorumgroep('s-l5', 3);
+      const [b1, b2, b3] = bs as [TestUser, TestUser, TestUser];
+      const w = await dienWeekIn(o, [g]);
+      await zetEruit(o, g, b1);
+      expect(await stempel(w.goalId), 'B2 en B3 halen de 2 nog').toBeNull();
+
+      await laatSlapen(g);
+      expect(await stempel(w.goalId), 'slapen neemt niemand weg').toBeNull();
+
+      await keurGoed(b2, w, g);
+      await keurGoed(b3, w, g);
+      expect(await weekstatus(w)).toBe('approved');
+    },
+    SETUP_TIMEOUT,
+  );
+
+  it(
+    'een eigen uitzetting in de keten en daarna archiveert een ander de slapende groep: dat stempelt',
+    async () => {
+      const o = await createTestUser('s-ua-o');
+      const a = await createTestUser('s-ua-a');
+      const [b1, b2, n] = await Promise.all([
+        createTestUser('s-ua-b1'),
+        createTestUser('s-ua-b2'),
+        createTestUser('s-ua-n'),
+      ]);
+      const g = await maakGroep(o, 'Slaap-ua-G');
+      await wordLid(b1, g);
+      await wordLid(b2, g);
+      await zetRegel(o, g, 'quorum', 2);
+      // H is van een ander: archiveert de eigenaar zelf, dan stempelt de groepstrigger al en toetst dit niets.
+      const h = await maakGroep(a, 'Slaap-ua-H');
+      await wordLid(o, h);
+      await wordLid(n, h);
+      const w = await dienWeekIn(o, [g, h]);
+
+      await zetEruit(o, g, b1);
+      expect(await stempel(w.goalId), 'N in H kan nog goedkeuren').toBeNull();
+      await laatSlapen(h);
+      expect(await stempel(w.goalId), 'N in de slapende groep H kan nog goedkeuren').toBeNull();
+
+      const { data, error } = await a.db.rpc('archiveer_groep', { p_group_id: h.id, p_bevestigd: true });
+      if (error) throw new Error(`archiveren: ${error.message}`);
+      expect((data ?? {}) as { ok?: boolean }).toMatchObject({ ok: true });
+      await keurGoed(b2, w, g);
+      await blijftOpen(w);
     },
     SETUP_TIMEOUT,
   );

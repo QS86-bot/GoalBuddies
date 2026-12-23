@@ -31,6 +31,8 @@ function groep(id: string, extra: Partial<Tables<'groups'>> = {}): Tables<'group
     evidence_policy: 'none',
     // QS8-231 — een groep die zich niet laat vinden, en dat is de standaard.
     ontdekbaar: false,
+    // QS8-959 (0377) — nooit vindbaar geweest.
+    ooit_vindbaar: false,
     // QS8-233 — niet door de matcher samengesteld; dat is hier de standaard én
     // de stand van elke groep die een mens oprichtte.
     automatisch: false,
@@ -38,15 +40,20 @@ function groep(id: string, extra: Partial<Tables<'groups'>> = {}): Tables<'group
     omschrijving: null,
     voertaal: null,
     huddle_day: 0,
+    // QS8-926 — een groep vraagt standaard goedkeuring van een buddy.
+    goedkeuring_verplicht: true,
     icon: null,
     invite_code: `code-${id}`,
     // QS8-666 (0333) — het klassement staat uit tot een beheerder het aanzet. De
     // fixture gaat over het delen van een doel en niet over het klassement.
     klassement_aan: false,
+    // QS8-959 (0377) — het klassement telt vanaf je ja.
+    klassement_vanaf_ja: true,
     // Een groep zonder organisatie; `isTeamgroep` leest deze kolom en elke test
     // die een teamgroep wil, zet hem zelf via `extra`.
     organization_id: null,
     invite_revoked: false,
+    ruim_standaard: false,
     last_activity_at: '2026-01-01T00:00:00Z',
     season_cadence: 'none',
     status: 'active',

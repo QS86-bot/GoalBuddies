@@ -70,6 +70,12 @@ interface Model {
 
 interface Rij extends Model {
   readonly reden: string;
+  /**
+   * Hoeveel van de `= 'active'`-toetsen over de status van een **doel** gaan en niet over een lidmaatschap. Alleen
+   * die tellen niet mee in de toets op gemengde afknijpvormen; het model hierboven telt ze gewoon, zodat een extra
+   * toets op een lidmaatschap ook hier rood wordt.
+   */
+  readonly doelActief?: number;
 }
 
 /**
@@ -190,6 +196,17 @@ const REGISTER: Readonly<Record<string, Rij>> = {
       'gearchiveerd is, ongeacht zichtbaarheid. Zelfde lichaam als is_group_member() op het ' +
       'moment van schrijven; een eigen naam zodat een latere versoepeling van die helper het ' +
       'klassement niet stil meeneemt.',
+  },
+  lid_heeft_onbevestigd_gezondheidsdoel: {
+    nietInactief: 2,
+    alleenActief: 1,
+    doelActief: 1,
+    archief: true,
+    open: false,
+    reden:
+      'QS8-1052, review ronde 3 (F2, 0436): het lege profiel telt alleen een groep waar de kijker en het lid ' +
+      'allebei niet-inactief lid zijn, in een groep die niet gearchiveerd is; dezelfde vorm als ' +
+      'shares_group_with_goal(). De ene `= active` is `goals.status`: alleen een lopend doel houdt het profiel tegen.',
   },
   shares_group_with_goal: {
     nietInactief: 2,
@@ -315,7 +332,7 @@ const REGISTER: Readonly<Record<string, Rij>> = {
       'hij is de spiegel van vastgelopen_goedkeuringen() (0147) en moet exact dezelfde ' +
       'verzameling opleveren. Gevolg is wél dat een adempauze niet als beoordelaar telt, ' +
       'anders dan overal elders. Staat als open vraag in docs/ENGINEER-REVIEW.md (04-09). ' +
-      'Sinds 0432 (QS8-1050, besluit A) telt een slapende groep mee: `gr.status in (active, sleeping)`, dus nog één ' +
+      'Sinds 0437 (QS8-1050, besluit A) telt een slapende groep mee: `gr.status in (active, sleeping)`, dus nog één ' +
       '`= active`, op het lid.',
   },
   beoordelaar_valt_weg: {
@@ -337,7 +354,7 @@ const REGISTER: Readonly<Record<string, Rij>> = {
       'Is de bevroren drempel nog te halen (0428, QS8-1027, besluit (a))? Wie nog kan stemmen is een actief lid ' +
       'van een actieve groep, `= active` op beide, de verzameling van vastgelopen_goedkeuringen(). Een adempauze ' +
       'telt dus niet, net als daar; vereiste_goedkeuringen() telt `<> inactive` en blijft de bron van de drempel. ' +
-      'Sinds 0432 (QS8-1050, besluit A) telt een slapende groep mee, dus nog één `= active`, op het lid.',
+      'Sinds 0437 (QS8-1050, besluit A) telt een slapende groep mee, dus nog één `= active`, op het lid.',
   },
 };
 
@@ -454,7 +471,8 @@ describe.skipIf(!beschikbaar)('het model van de lidmaatschapshulpfuncties', () =
   it('houdt de twee afknijpvormen uit elkaar in plaats van er één te verbieden', () => {
     const vormen = [...functies().entries()].map(([naam, bron]) => {
       const m = modelVan(bron);
-      return { naam, streng: m.alleenActief > 0, mild: m.nietInactief > 0 };
+      const doel = REGISTER[naam]?.doelActief ?? 0;
+      return { naam, streng: m.alleenActief - doel > 0, mild: m.nietInactief > 0 };
     });
 
     // Geen enkele functie hoort ze te míschen: dan is per rij niet meer te zien

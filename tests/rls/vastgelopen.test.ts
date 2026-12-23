@@ -899,7 +899,7 @@ describe.skipIf(!rlsTestsConfigured)('een week die zijn beoordelaars kwijtraakt'
     );
 
     /**
-     * ⚠️⚠️ **Omgedraaid door 0432 (QS8-1050, besluit A van Quinten, 23-12-2026).** Tot 0432 was een groep die
+     * ⚠️⚠️ **Omgedraaid door 0437 (QS8-1050, besluit A van Quinten, 23-12-2026).** Tot 0437 was een groep die
      *    vanzelf in slaap viel een gewone vastloper, en deze twee tests eisten `approved`. Dat was het gat: de
      *    leden zijn er nog en de goedkeurknop werkt, dus een slapende groep kan nog keuren, en de termijn keurt de
      *    week niet meer vanzelf goed. `slaap_stille_groepen()` draait zonder JWT en stempelt niets; de week blijft
@@ -912,11 +912,11 @@ describe.skipIf(!rlsTestsConfigured)('een week die zijn beoordelaars kwijtraakt'
       await handeling(o);
       await draaiTermijn(7);
 
-      expect(await weekstatus(o.completionId), `${label}: een slapende groep kan nog keuren (0432)`).toBe('pending');
+      expect(await weekstatus(o.completionId), `${label}: een slapende groep kan nog keuren (0437)`).toBe('pending');
     }
 
     it(
-      'het systeem legt de groep slapen, en de week blijft open (0432)',
+      'het systeem legt de groep slapen, en de week blijft open (0437)',
       () =>
         blijftOpenInSlaap('slaap-blijft-open', async (o) => {
           const { error } = await adminDb()
@@ -929,7 +929,7 @@ describe.skipIf(!rlsTestsConfigured)('een week die zijn beoordelaars kwijtraakt'
     );
 
     it(
-      'de buddy vroeg om toelichting en daarna viel de groep in slaap: de week blijft open (0432)',
+      'de buddy vroeg om toelichting en daarna viel de groep in slaap: de week blijft open (0437)',
       () =>
         blijftOpenInSlaap('vraag-en-slaap-blijft-open', async (o) => {
           const gevraagd = await o.beoordelaar.db.from('completion_approvals').insert({

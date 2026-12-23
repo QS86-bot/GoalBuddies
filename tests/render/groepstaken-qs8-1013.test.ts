@@ -19,6 +19,8 @@ import { renderScherm, routeParams, router, ruimAllesOp } from './scherm';
  *   E  `oud_lid` door een lege tekst vervangen -> 'noemt wie de taak deelt …'
  *   F  `isEmpty` op het eigen scherm op `false` -> 'leeg zegt dat er niets gedeeld is'
  *   G  `key={id}` op het eigen scherm weg -> 'een andere groep begint leeg …'
+ *   H  `team` op het eigen scherm op `false` -> 'leeg in een teamgroep nodigt niet uit tot delen'
+ *   I  `team` op het eigen scherm op `true` -> 'leeg zegt dat er niets gedeeld is' en 'laadt de groep niet …'
  */
 vi.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
 (globalThis as { __DEV__?: boolean }).__DEV__ = false;
@@ -26,7 +28,11 @@ vi.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
 const ophalen = vi.hoisted(() => vi.fn());
 vi.mock('@/modules/todos', () => ({ fetchGroepstaken: ophalen }));
 vi.mock('@/modules/auth', () => ({ useSession: () => ({ userId: 'ik' }) }));
-vi.mock('@/modules/buddies', () => ({}));
+const groepOphalen = vi.hoisted(() => vi.fn());
+vi.mock('@/modules/buddies', async () => ({
+  fetchGroep: groepOphalen,
+  isTeamgroep: (await vi.importActual<typeof import('../../src/modules/buddies/deling')>('../../src/modules/buddies/deling')).isTeamgroep,
+}));
 vi.mock('@/schermen/groep', async () => await import('../../src/schermen/groep/Groepstaken'));
 
 const taak = (id: string, extra: Record<string, unknown> = {}) => ({
@@ -51,6 +57,8 @@ async function eigenScherm() {
 
 beforeEach(() => {
   ophalen.mockReset();
+  groepOphalen.mockReset();
+  groepOphalen.mockResolvedValue({ id: 'g', organization_id: null });
   routeParams.id = 'g';
 });
 afterEach(() => ruimAllesOp());
@@ -104,7 +112,31 @@ describe('de kaart op de groepspagina', () => {
 describe('het eigen scherm', () => {
   it('leeg zegt dat er niets gedeeld is', async () => {
     ophalen.mockResolvedValue(bladzijde([]));
-    expect((await eigenScherm()).tekst()).toContain(t('groepstaken.leeg_titel'));
+    const scherm = await eigenScherm();
+    await scherm.wacht();
+    expect(scherm.tekst()).toContain(t('groepstaken.leeg_titel'));
+    expect(scherm.tekst()).not.toContain(t('groepstaken.leeg_team_tekst'));
+  });
+
+  it('leeg in een teamgroep nodigt niet uit tot delen (V7=B)', async () => {
+    groepOphalen.mockResolvedValue({ id: 'g', organization_id: 'org' });
+    ophalen.mockResolvedValue(bladzijde([]));
+    const scherm = await eigenScherm();
+    await scherm.wacht();
+    const tekst = scherm.tekst();
+    expect(tekst).toContain(t('groepstaken.leeg_team_titel'));
+    expect(tekst).toContain(t('groepstaken.leeg_team_tekst'));
+    expect(tekst).not.toContain(t('groepstaken.leeg_tekst'));
+    expect(tekst).not.toContain(t('groepstaken.leeg_titel'));
+  });
+
+  it('laadt de groep niet, dan blijft het de gewone lege tekst', async () => {
+    groepOphalen.mockRejectedValue(new Error('stuk'));
+    ophalen.mockResolvedValue(bladzijde([]));
+    const scherm = await eigenScherm();
+    await scherm.wacht();
+    expect(scherm.tekst()).toContain(t('groepstaken.leeg_tekst'));
+    expect(scherm.tekst()).not.toContain(t('groepstaken.leeg_team_tekst'));
   });
 
   it('een storing is een fout met een herstelknop', async () => {

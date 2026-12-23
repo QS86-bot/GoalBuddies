@@ -151,7 +151,7 @@ export interface KoppelingMetLeden {
  * Welke van deze doelen nu niemand hebben die een week kan goedkeuren — QS8-1017.
  *
  * ⚠️ **Dezelfde toets als `heeft_nog_beoordelaar()` (0147)**: een koppeling met een actieve of slapende groep waarin
- *    een actief lid zit dat niet de eigenaar is. Een slapende groep telt mee sinds 0432 (QS8-1050, besluit A): haar
+ *    een actief lid zit dat niet de eigenaar is. Een slapende groep telt mee sinds 0437 (QS8-1050, besluit A): haar
  *    leden kunnen nog keuren. Wijkt deze kopie af, dan zegt het blok "er is niemand" terwijl de database een buddy
  *    ziet, of andersom. `tests/rls/wachtende-weken.test.ts` legt de twee naast elkaar.
  *

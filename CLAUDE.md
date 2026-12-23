@@ -872,7 +872,7 @@ Voordat er één feature gebouwd wordt:
        (`keur_vastgelopen_goedkeuringen_goed()`, 0267). Waarom: zonder beoordelaar
        blijft hij anders voorgoed `pending`, door iets wat de eigenaar niet in de
        hand heeft. Een slapende groep met leden kan nog keuren en valt hier dus niet onder
-       (besluit Quinten 23-12-2026, QS8-1050, 0432).
+       (besluit Quinten 23-12-2026, QS8-1050, 0437).
        Een al ingediende week waarvan de eigenaar daarna zelf de buddy weghaalde, valt
        hier niet onder en blijft open, ook na opnieuw indienen of een kopie van die
        week (besluit Quinten 23-12-2026, QS8-1015 en QS8-1021, 0393 en 0394).

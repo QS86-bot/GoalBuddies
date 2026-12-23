@@ -138,9 +138,25 @@ export const ALLOWLIST = [
   },
   {
     regel: 'authenticated_security_definer_function_executable',
-    hoogstens: 143,
+    hoogstens: 153,
     reden:
-      'Bekend en open — QS8-181. 📏 Gemeten op 23-12-2026 om 16:39 UTC (execute_sql op productie, alleen ' +
+      'Bekend en open — QS8-181. 📏 Gemeten op 23-12-2026 om 20:27 UTC (execute_sql op productie, alleen lezen, ' +
+      'na de uitrol van ronde 2, 0419–0431, door U om 20:18 UTC): **153**, per naam vergeleken met de 143 hieronder: ' +
+      'precies tien erbij en geen weg. Negen nieuwe functies, elk met `revoke … from public, anon, authenticated` en ' +
+      'een eigen `grant execute … to authenticated`: ' +
+      '0419 `voltooiing_bewijs(p_completion_id uuid)`; ' +
+      '0420 `mag_open_week_zien(p_weekly_goal_id uuid)`; ' +
+      '0420 `mijn_voltooiingsmomenten(p_vanaf timestamptz)`; ' +
+      '0423 `gedeeld_in_groep(p_group_id uuid, p_limit integer, p_voor timestamptz, p_voor_id uuid)`; ' +
+      '0423 `mijn_weekdelingen(p_weekly_goal_id uuid)`; ' +
+      '0423 `zet_weekdeling(p_weekly_goal_id uuid, p_group_id uuid, p_notitie boolean, p_foto boolean, ' +
+      'p_completion_id uuid)`; ' +
+      '0425 `aanvragers_van_groep(p_group_id uuid)`; ' +
+      '0429 `trek_lidmaatschapsaanvraag_in(p_group_id uuid)`; ' +
+      '0431 `mijn_weken_zonder_termijn(p_weekly_goal_ids uuid[])`. ' +
+      'En één die van invoker naar definer ging: 0419 `mag_bewijsfoto_lezen(pad text)` (QS8-954; sinds 0227 ' +
+      'invoker). De uitroltabel staat in docs/DEPLOY.md §2.5e tot en met §2.5m. ' +
+      'Daarvóór: 📏 gemeten op 23-12-2026 om 16:39 UTC (execute_sql op productie, alleen ' +
       'lezen, na de uitrol van 0367–0418; QS8-1046): **143**, per naam vergeleken met de 109 van 10-12: ' +
       'precies 34 erbij en geen weg. Elke van de 34 doet in haar migratie `revoke … from public, anon, ' +
       'authenticated` en daarna `grant execute … to authenticated`; geen enkel recht is geërfd (de toets ' +

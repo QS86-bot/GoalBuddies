@@ -31,7 +31,7 @@ describe('doelenZonderBeoordelaar', () => {
     expect(doelenZonderBeoordelaar(['a', 'b', 'c'], k, 'ik')).toEqual(new Set(['a', 'b', 'c']));
   });
 
-  it('een slapende groep met een buddy kan nog keuren (0432, QS8-1050, besluit A)', () => {
+  it('een slapende groep met een buddy kan nog keuren (0437, QS8-1050, besluit A)', () => {
     const k = [koppeling('d', 'sleeping', [lid('ik'), lid('x')]), koppeling('e', 'sleeping', [lid('ik')])];
     expect(doelenZonderBeoordelaar(['d', 'e'], k, 'ik')).toEqual(new Set(['e']));
   });

@@ -5,8 +5,10 @@
 **Besluit:** Quinten, 23-12-2026, via MC bij Orchestrator B, als reactie op het issue: **A.** Een slapende groep met
 leden telt als een groep waarin nog gekeurd kan worden. Indienen en goedkeuren wekken de groep **niet** (optie B is
 afgewezen).
-**Migratie:** `0432_een_slapende_groep_kan_nog_keuren.sql`. ⚠️ Het nummer is voorlopig: de tak staat op de ronde-2-tak
-(`2c2e8e04`) en landt in ronde 3, waar hij hernummerd wordt.
+**Migratie:** `0437_een_slapende_groep_kan_nog_keuren.sql`, gebouwd op de ronde-3-tak (`1ce47843`). ⚠️ Hij
+herdefinieert `drempel_haalbaar()` en de vier stempeltriggers vanuit de lichamen van
+`0432_een_eigen_uitzetting_in_de_keten_telt_mee.sql` (QS8-1027, "ja, meetellen"), niet vanuit 0428: anders verdween
+"een eigen uitzetting telt mee" zonder melding, en kwam er een tweede `drempel_haalbaar()` met vier argumenten bij.
 
 ## Wat er mis was
 
@@ -36,12 +38,13 @@ gearchiveerde groep heeft geen beoordelaars meer.
 | `noteer_beoordelaar_weg_lid()` | iemand eruit zetten in een slapende groep stempelt zoals in een actieve |
 | `noteer_ontkoppeling()` | ⚠️ aanname: ontkoppelen van een slapende groep stempelt zoals van een actieve |
 | `noteer_beoordelaar_weg_groep()` | ⚠️ aanname: stempelt bij elke overgang naar `archived`, ook vanuit `sleeping`; `active` → `sleeping` stempelt niet |
+| `noteer_uitzetting_in_de_keten()` (van 0432, QS8-1027) | dezelfde poort op `groups`: stempelt bij elke overgang naar `archived`, ook vanuit `sleeping`. Slapen stempelt niet meer, ook niet met een eigen uitzetting in de keten. Dat lost de L5-rij van 0432 in `docs/ENGINEER-REVIEW.md` op |
 | `openstaande_beoordelingen()` | de wachtrij van de buddy kiest de groep waarin hij keurt nooit meer uit een gearchiveerde groep. Gevonden in de security-review van deze tak: hing een doel aan een gearchiveerde groep én een slapende, dan wees de wachtrij soms naar de gearchiveerde. Goedkeuren met die groep werd geweigerd, en de week bleef voorgoed open omdat de termijn hem nu niet meer oppakt |
 | `doelenZonderBeoordelaar()` (client, `src/modules/goals/weekly.ts`) | de kopie van `heeft_nog_beoordelaar()` voor het blok op Vandaag telt een slapende groep mee; anders zegt het blok "er is niemand" terwijl de database een buddy ziet (`tests/rls/wachtende-weken.test.ts`, geval 15, legt ze naast elkaar) |
 
 ## Aannames van de bouw
 
-- **De laatste twee rijen staan niet in het besluit.** Ze hebben dezelfde poort. Zonder deze twee blijft het gat open via
+- **`noteer_ontkoppeling()`, de groepstrigger en `noteer_uitzetting_in_de_keten()` staan niet in het besluit.** Ze hebben dezelfde poort. Zonder deze twee blijft het gat open via
   een omweg: laat de groep slapen en ontkoppel of archiveer hem dan. Er komt geen stempel, en de termijn keurt goed met
   `geen_koppeling` of `geen_actieve_groep`. Dat is precies het pad dat het besluit sluit, dus de bouw sluit het mee. 📏
   Beide omwegen hebben een test, en die wordt rood met het oude lichaam.
@@ -54,13 +57,26 @@ gearchiveerde groep heeft geen beoordelaars meer.
 
 ## Hoe het getoetst is
 
-`tests/rls/slapende-groep-keurt.test.ts`, zeven tests: de twee meetscenario's, de twee omwegen (archiveren en ontkoppelen),
-een must-allow waarin een buddy eruit gaat in groep H terwijl de slapende groep G nog kan keuren (geen stempel), een
-must-allow waarin twee buddies in een slapende groep goedkeuren (de week telt, de groep blijft slapen), en een
-must-allow dat de wachtrij naar de slapende groep wijst en niet naar een gearchiveerde.
+`tests/rls/slapende-groep-keurt.test.ts`, negen tests:
 
-📏 Elke grendel is apart met de hand gebroken door het lichaam van vóór 0432 terug te zetten. Elke breuk maakt precies
-één test rood: `vastgelopen_goedkeuringen()` scenario 1, de lid-trigger scenario 2, `noteer_ontkoppeling()` en de
-groepstrigger hun omweg, `heeft_nog_beoordelaar()` en `drempel_haalbaar()` allebei de must-allow met groep H, en `openstaande_beoordelingen()` met het lichaam uit 0420 de wachtrijtest.
+- de twee meetscenario's;
+- de twee omwegen, archiveren en ontkoppelen;
+- een must-allow waarin een buddy eruit gaat in groep H terwijl de slapende groep G nog kan keuren (geen stempel);
+- een must-allow waarin twee buddies in een slapende groep goedkeuren (de week telt, de groep blijft slapen);
+- een must-allow dat de wachtrij naar de slapende groep wijst en niet naar een gearchiveerde;
+- de uitzetting in de keten van 0432: daarna slapen geeft geen stempel (must-allow), en daarna archiveert een ander de
+  slapende groep, wat wél stempelt.
+
+📏 Elke grendel is apart met de hand gebroken door het lichaam van vóór 0437 terug te zetten, op de ronde-3-stack:
+
+| Breuk | Wat rood wordt |
+|---|---|
+| `vastgelopen_goedkeuringen()` | scenario 1 |
+| `heeft_nog_beoordelaar()` of `drempel_haalbaar()` | de must-allow met groep H |
+| `noteer_ontkoppeling()` | de omweg via ontkoppelen |
+| de groepstrigger | de omweg via archiveren |
+| `noteer_uitzetting_in_de_keten()` | archiveren vanuit `sleeping` door een ander |
+| `openstaande_beoordelingen()` met het lichaam uit 0420 | de wachtrijtest |
+| de lid-trigger | ⚠️ niets: de ledentrigger van 0432 (`noteer_uitzetting_in_de_keten()`) zet in scenario 2 dezelfde stempel. Breek je die er ook bij, dan wordt scenario 2 rood. Elk van de twee vangt het geval alleen |
 
 Productie (alleen gelezen, 23-12-2026): drie groepen, alle drie op `approval_rule = 'any'`. Niemand is geraakt.

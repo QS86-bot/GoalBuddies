@@ -1,11 +1,11 @@
--- 0432_een_slapende_groep_kan_nog_keuren.sql — een slapende groep met leden telt als een groep waarin nog gekeurd
+-- 0437_een_slapende_groep_kan_nog_keuren.sql — een slapende groep met leden telt als een groep waarin nog gekeurd
 -- kan worden (QS8-1050, besluit A van Quinten, 23-12-2026).
 --
 -- ROLLBACK-PAD (geen gegevens; alleen functielichamen):
 --   `heeft_nog_beoordelaar()` en `vastgelopen_goedkeuringen()` met het lichaam uit 0394,
---   `drempel_haalbaar()`, `noteer_beoordelaar_weg_lid()`, `noteer_ontkoppeling()` en
---   `noteer_beoordelaar_weg_groep()` met het lichaam uit 0428, en `openstaande_beoordelingen()` met het lichaam uit
---   0420. Signaturen, triggers en grants blijven gelijk.
+--   `drempel_haalbaar(uuid, uuid, uuid, uuid, boolean)`, `noteer_beoordelaar_weg_lid()`, `noteer_ontkoppeling()`,
+--   `noteer_beoordelaar_weg_groep()` en `noteer_uitzetting_in_de_keten()` met het lichaam uit 0432, en
+--   `openstaande_beoordelingen()` met het lichaam uit 0420. Signaturen, triggers en grants blijven gelijk.
 --   Stempels die deze migratie al zette, blijven staan (`goals.beoordelaar_weggehaald_op` wordt nooit gewist).
 --   ⚠️ Dat zet het gat terug: een week in een slapende groep keurt na zeven dagen goed zonder één stem.
 --
@@ -13,6 +13,7 @@
 -- `noteer_beoordelaar_weg_groep()` "alleen een archivering stempelt". Het commentaar eromheen is herschreven:
 --   -- laat bewust vallen: gr.status = 'active'
 --   -- laat bewust vallen: if auth.uid() is null or new.status = 'active' or old.status <> 'active' then
+--   -- laat bewust vallen: if new.status = 'active' or old.status <> 'active' then
 --   -- laat bewust vallen: actieve groep zit die net iets terúg heeft gevraagd. dat is geen
 --   -- laat bewust vallen: **actief** lid is van een actieve groep waar dit doel aan hangt.
 --   -- laat bewust vallen: alleen als de eigenaar het zelf doet, uit een actieve groep, en daarmee de laatste wegnam die dit
@@ -54,6 +55,14 @@
 --     niet-actief; nu bij elke overgang naar `archived`. Van `active` naar `sleeping` stempelt hij niet meer,
 --     want een slapende groep kan nog keuren (en `slaap_stille_groepen()` draait zonder `auth.uid()`, dus die
 --     overgang stempelde ook vóór deze migratie nooit).
+--   * ⚠️ **`noteer_uitzetting_in_de_keten()` van 0432 (QS8-1027): dezelfde poort op `groups`.** Hij stempelde bij
+--     `active` → niet-actief; nu bij elke overgang naar `archived`. Slapen stempelt dus niet meer, ook niet met een
+--     eigen uitzetting in de keten: de leden van een slapende groep kunnen nog stemmen. Dat lost de L5-rij van 0432
+--     op in docs/ENGINEER-REVIEW.md. Archiveren vanuit `sleeping` stempelt wél, anders was dat de omweg.
+--
+-- ⚠️ **Gebouwd op de lichamen van 0432 (QS8-1027, "ja, meetellen"), niet op die van 0428.** Wie deze functies
+--    herdefinieert, kopieert ze van de laatste definitie: een kopie van 0428 haalde de uitzetting in de keten
+--    zonder melding weg, en een `drempel_haalbaar()` met vier argumenten maakte elke aanroep dubbelzinnig.
 --
 -- ⚠️ **Wat hier bewust níet verandert:** `te_beoordelen_voor()`. Die voedt de herinneringen (de digest), en een
 --    slapende groep krijgt geen herinneringen meer, zo staat het in het systeembericht `group_sleeping`. Dat
@@ -66,7 +75,7 @@
 --
 -- ⚠️ **`openstaande_beoordelingen()` kiest geen gearchiveerde groep meer** (security-review van deze migratie, Middel,
 --    📏 gemeten): hing het doel eerst aan groep A en daarna aan G, met de buddy in beide, en werd A gearchiveerd, dan
---    koos de wachtrij A (de oudste koppeling) en faalde de goedkeuring op RLS. Vóór 0432 kwam zo'n week na zeven dagen
+--    koos de wachtrij A (de oudste koppeling) en faalde de goedkeuring op RLS. Vóór 0437 kwam zo'n week na zeven dagen
 --    los via het gat; nu G slapend kan keuren, bleef hij voorgoed open. Rechten blijven: invoker, `authenticated`.
 --
 -- ---------------------------------------------------------------------------
@@ -123,7 +132,7 @@ AS $function$
       --    buddy om toelichting, of trok hij zijn goedkeuring in, dan telt hij
       --    hieronder als "heeft gestemd" en viel deze rij door naar
       --    `geen_beoordelaar` — terwijl er een actieve beoordelaar in een
-      --    actieve of slapende groep (0432) zit die net iets terúg heeft gevraagd. Dat is geen
+      --    actieve of slapende groep (0437) zit die net iets terúg heeft gevraagd. Dat is geen
       --    verloren beoordelaar maar een beurt.
       when exists (
         select 1
@@ -187,7 +196,7 @@ AS $function$
       --    `wacht_op_indiener`, rollover 0, week `pending`, nul punten, en dat
       --    bleef zo na zestig dagen. Dat is precies het geval waarvoor 0135
       --    bestaat. De beurt ligt dus bij de eigenaar zolang de vrager nog een
-      --    **actief** lid is van een actieve of slapende groep (0432) waar dit doel aan hangt.
+      --    **actief** lid is van een actieve of slapende groep (0437) waar dit doel aan hangt.
       --
       -- ⚠️ **`m.status = 'active'` is vandaag niet te breken, en dat staat hier
       --    in plaats van dat het verzwegen wordt.** `gr.status` wél: de test
@@ -229,7 +238,7 @@ AS $function$
     --    functie deze voltooiing zou teruggeven? Zo niet, dan ligt hij vast.
     --    Bewust dezelfde vier voorwaarden, want twee lijsten die hetzelfde
     --    horen te zeggen lopen uiteen — dat is de fout die 0032/0034 maakte.
-    -- ⚠️⚠️ **Op één voorwaarde na, sinds 0432 (QS8-1050, besluit A).** Hier telt
+    -- ⚠️⚠️ **Op één voorwaarde na, sinds 0437 (QS8-1050, besluit A).** Hier telt
     --    ook een slapende groep: haar leden kunnen nog stemmen, dus de week ligt
     --    niet vast. `te_beoordelen_voor()` laat een slapende groep weg, want die
     --    krijgt geen herinneringen meer. Dat verschil is bewust: de ene vraagt
@@ -253,86 +262,134 @@ $function$
 
 ;
 
-CREATE OR REPLACE FUNCTION public.drempel_haalbaar(p_completion_id uuid, p_owner uuid, p_groep uuid, p_lid uuid)
- RETURNS boolean
- LANGUAGE sql
- stable
- security definer
- SET search_path TO 'public', 'pg_temp'
-AS $function$
-  with groepen as (
+-- ⚠️ De vijf functies hieronder komen woordelijk uit 0432 (QS8-1027, "ja, meetellen"), met alleen de
+--    `sleeping`-uitbreiding erbij. `drempel_haalbaar()` houdt zijn vijf argumenten: er komt geen vorm met vier terug.
+
+create or replace function public.drempel_haalbaar(
+  p_completion_id uuid,
+  p_owner         uuid,
+  p_groep         uuid,
+  p_lid           uuid,
+  p_spoken        boolean default false
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path to 'public', 'pg_temp'
+as $$
+  -- De indiening die deze drempel bevroor: de voltooiing zelf (security-review ronde 5; niet de eerste van de week,
+  -- want na opnieuw indienen bepaalde wie er tussendoor bij kwam de drempel wél).
+  with eerste as (
+    select c.submitted_at as op
+    from completions c
+    where c.id = p_completion_id
+  ),
+  -- Elke indiening in het weekvenster. ⚠️ Herreview ronde 9 (M1): een spook moet lid geweest zijn bij een indiening
+  --    in dit venster, en ná die indiening eruit gezet zijn. 📏 Met alleen "toegetreden vóór deze indiening" en
+  --    "eruit gezet na de eerste" telde een vreemde die tussen twee indieningen kwam en ging als spook, en zette het
+  --    opnieuw indienen een eerlijke eigenaar voorgoed vast. Dat was de regressie van ronde 4 en 5 opnieuw.
+  venster as (
+    select e.submitted_at as op
+    from completions  c
+    join weekly_goals w  on w.id = c.weekly_goal_id
+    join weekly_goals we on we.goal_id = w.goal_id
+                        and we.cycle_start_date > w.cycle_start_date - 7
+                        and we.cycle_start_date < w.cycle_start_date + 7
+    join completions  e  on e.weekly_goal_id = we.id
+    where c.id = p_completion_id
+      and e.submitted_at is not null
+  ),
+  -- De groepen waarin een spook kan zitten: elke groep die nu gekoppeld is (ook gearchiveerd of slapend), en elke
+  -- groep die bij deze indiening een bevroren drempel kreeg. ⚠️ Security-review ronde 8 (M1) mat dat de eigenaar
+  -- anders de groep van het spook ontkoppelt of archiveert terwijl een tweede groep de week openhoudt, en dat de
+  -- uitzetting dan uit de keten valt: +2 met nul stemmen. Zo'n groep telt hieronder alleen mee als er een spook in zit.
+  kring as (
+    select l.group_id
+    from completions      c
+    join weekly_goals     w on w.id = c.weekly_goal_id
+    join goal_group_links l on l.goal_id = w.goal_id
+    where p_spoken and c.id = p_completion_id
+    union
+    -- ⚠️ De regels van élke indiening in het weekvenster, niet alleen van deze: herreview ronde 8 (M1') mat dat
+    --    opnieuw indienen na het ontkoppelen anders de groep van het spook uit de kring haalde (+2, nul stemmen).
+    select r.group_id
+    from completions  c
+    join weekly_goals w  on w.id = c.weekly_goal_id
+    join weekly_goals we on we.goal_id = w.goal_id
+                        and we.cycle_start_date > w.cycle_start_date - 7
+                        and we.cycle_start_date < w.cycle_start_date + 7
+    join completions  e  on e.weekly_goal_id = we.id
+    join completion_approval_rules r on r.completion_id = e.id
+    where p_spoken and c.id = p_completion_id
+  ),
+  -- ⚠️⚠️ **Besluit Quinten 23-12-2026, "ja, meetellen"** (na security-review ronde 7; vervangt de ronde-6- en
+  --    ronde-7-tak). Met `p_spoken` telt ook elk lid dat de eigenaar zelf eruit zette ná de eerste indiening van
+  --    deze week en dat er bij deze indiening al was, in élke gekoppelde groep. Zat er zo'n uitzetting in de keten
+  --    en is de drempel daarna nergens te halen, dan is dat een stempel: ook als een ander daarna zelf vertrok, en
+  --    ook bij maskering over twee groepen. Wie zelf vertrok heeft geen rij meer en telt nooit. `kan_nog` filtert
+  --    daarna op wie nog kon stemmen of reageren.
+  spoken as (
+    select m.group_id, m.user_id
+    from group_members m
+    where p_spoken
+      and m.group_id in (select k.group_id from kring k)
+      and m.status   = 'inactive'
+      and m.user_id <> p_owner
+      and exists (
+        select 1
+        from group_events e
+        where e.group_id   = m.group_id
+          and e.subject_id = m.user_id
+          and e.event_type = 'member_removed'
+          and e.actor_id   = p_owner
+          and exists (select 1 from venster v where m.joined_at <= v.op and v.op < e.created_at)
+          and e.created_at = (
+            select max(e2.created_at) from group_events e2
+            where e2.group_id = m.group_id and e2.subject_id = m.user_id and e2.event_type = 'member_removed'
+          )
+      )
+  ),
+  groepen as (
     select l.group_id
     from completions      c
     join weekly_goals     w  on w.id = c.weekly_goal_id
     join goal_group_links l  on l.goal_id = w.goal_id
     join groups           gr on gr.id = l.group_id
     where c.id = p_completion_id
+      -- ⚠️ 0437 (QS8-1050, besluit A): een slapende groep kan nog keuren. Alleen `archived` heeft geen beoordelaars.
       and gr.status in ('active', 'sleeping')
     union
     select p_groep where p_groep is not null
-  ),
-  -- De indiening die deze drempel bevroor: de voltooiing zelf (security-review ronde 5; niet de eerste van de week,
-  -- want na opnieuw indienen bepaalde wie er tussendoor bij kwam de drempel wél).
-  eerste as (
-    select c.submitted_at as op
-    from completions c
-    where c.id = p_completion_id
+    union
+    select distinct s.group_id from spoken s
   ),
   -- ⚠️ In de toestand ervóór (met `p_groep`) telt uit die groep alleen wie er bij deze indiening al was
   --    (security-review ronde 4). Een nieuwkomer bepaalde de bevroren drempel niet; hem eruit zetten mag een week
   --    die zonder hem al niet te halen was niet voorgoed laten hangen. Erna (zonder `p_groep`) telt iedereen die
   --    nu actief is, ook een nieuwkomer: die kán stemmen.
   kandidaten as (
-    select m.group_id, m.user_id
+    select m.group_id, m.user_id, false as spook
     from group_members m
     join groepen g on g.group_id = m.group_id
     where m.status   = 'active'
       and m.user_id <> p_owner
       and (p_groep is null or m.group_id <> p_groep or m.joined_at <= (select op from eerste))
     union
-    select m.group_id, m.user_id
+    select m.group_id, m.user_id, false
     from group_members m
     where p_groep is not null and p_lid is not null and p_lid <> p_owner
       and m.group_id = p_groep
       and m.user_id  = p_lid
       and m.joined_at <= (select op from eerste)
     union
-    -- ⚠️ Ervóór telt ook wie de eigenaar eerder zelf eruit zette en er bij deze indiening al was (security-review
-    --    ronde 6). Anders maskeert een nieuwkomer een eerdere uitzetting: eerst B1 eruit (geen stempel, de
-    --    nieuwkomer kan nog), dan de nieuwkomer (geen stempel, hij is nieuw), en de termijn keurt goed met 1 van 2.
-    --    Wie zelf vertrok heeft geen rij meer, dus pad 3 blijft. `kan_nog` filtert daarna op wie nog kon stemmen.
-    --    ⚠️ Alleen in de groep van de handeling, en alleen als wie nu wegviel nog kon stemmen of reageren (ronde 7):
-    --    anders zet een latere, losse handeling (een buddy eruit die al goedkeurde, een lege groep ontkoppelen) een
-    --    eerlijke eigenaar vast op een spook dat er niets mee te maken heeft.
-    select m.group_id, m.user_id
-    from group_members m
-    where p_groep is not null and p_lid is not null
-      and m.group_id = p_groep
-      and m.status   = 'inactive'
-      and m.user_id <> p_owner
-      and m.user_id <> p_lid
-      and m.joined_at <= (select op from eerste)
-      and (
-        not exists (select 1 from completion_approvals a
-                    where a.completion_id = p_completion_id and a.approver_id = p_lid)
-        or exists (select 1 from completion_approvals a
-                   where a.completion_id = p_completion_id and a.approver_id = p_lid
-                     and (a.status = 'more_info'
-                          or exists (select 1 from approval_withdrawals x where x.approval_id = a.id)))
-      )
-      and (
-        select e.actor_id
-        from group_events e
-        where e.group_id   = m.group_id
-          and e.subject_id = m.user_id
-          and e.event_type = 'member_removed'
-        order by e.created_at desc
-        limit 1
-      ) = p_owner
+    select s.group_id, s.user_id, true from spoken s
   ),
   -- (a) nog niet gestemd, of (b) om toelichting gevraagd of ingetrokken: kan (na opnieuw indienen) nog stemmen.
   kan_nog as (
-    select k.group_id, count(*)::int as n
+    select k.group_id,
+           count(*)::int                                as n,
+           (count(*) filter (where not k.spook))::int   as n_zonder
     from kandidaten k
     where not exists (
             select 1 from completion_approvals a
@@ -345,41 +402,133 @@ AS $function$
                    or exists (select 1 from approval_withdrawals x where x.approval_id = a.id))
           )
     group by k.group_id
-  )
-  select exists (
-    select 1
-    from groepen g
-    left join kan_nog k on k.group_id = g.group_id
-    where
-      -- `gedaan` precies zoals bevestigingsstand() (0180).
+  ),
+  per_groep as (
+    select
       (select count(*)::int
          from completion_approvals a
         where a.completion_id = p_completion_id
           and a.group_id      = g.group_id
           and a.status        = 'approved'
-          and not exists (select 1 from approval_withdrawals x where x.approval_id = a.id))
-      + coalesce(k.n, 0)
-      >=
-      -- `nodig` precies zoals bevestigingsstand(): de bevroren drempel.
+          and not exists (select 1 from approval_withdrawals x where x.approval_id = a.id)) as gedaan,
+      coalesce(k.n, 0)        as kan_nog,
+      coalesce(k.n_zonder, 0) as kan_nog_zonder_spoken,
       coalesce(
         (select r.approvals_required
            from completion_approval_rules r
           where r.completion_id = p_completion_id
             and r.group_id      = g.group_id),
+        -- ⚠️ Met `p_spoken`, voor een groep zonder regel voor déze indiening (ontkoppeld vóór het opnieuw indienen):
+        --    de hoogste bevroren regel van de week. 📏 Herreview ronde 8 (M1'): anders gold `vereiste_goedkeuringen()`
+        --    met alleen wie er over is (1 in plaats van 2), leek de groep zonder het spook haalbaar, en was het spook
+        --    geen oorzaak meer.
+        (select max(r.approvals_required)::int
+           from completions  c
+           join weekly_goals w  on w.id = c.weekly_goal_id
+           join weekly_goals we on we.goal_id = w.goal_id
+                               and we.cycle_start_date > w.cycle_start_date - 7
+                               and we.cycle_start_date < w.cycle_start_date + 7
+           join completions  e  on e.weekly_goal_id = we.id
+           join completion_approval_rules r on r.completion_id = e.id
+          where p_spoken
+            and c.id       = p_completion_id
+            and r.group_id = g.group_id),
         vereiste_goedkeuringen(g.group_id, p_owner),
         1
-      )
-  );
-$function$
+      ) as nodig
+    from groepen g
+    left join kan_nog k on k.group_id = g.group_id
+  )
+  -- ⚠️ Met `p_spoken`: het spook moet de oorzaak zijn. Herreview ronde 8 (R1) mat dat een groep die alleen via een
+  --    spook meetelt, anders met al haar actieve leden terugkwam: een overbodige uitzetting (G bleef haalbaar via B2)
+  --    gevolgd door G ontkoppelen zette een eerlijke eigenaar vast. Dus: te halen mét de spoken, en met dezelfde
+  --    groepen zónder de spoken nergens.
+  select
+    exists (select 1 from per_groep p where p.gedaan + p.kan_nog >= p.nodig)
+    and not (p_spoken and exists (select 1 from per_groep p where p.gedaan + p.kan_nog_zonder_spoken >= p.nodig))
+$$;
 
-;
+comment on function public.drempel_haalbaar(uuid, uuid, uuid, uuid, boolean) is
+  'Is de bevroren drempel van deze voltooiing in een gekoppelde actieve of slapende groep nog te halen: gedaan plus wie nog '
+  'kan stemmen (niet gestemd, of om toelichting gevraagd) tegen approvals_required. Met p_groep/p_lid de toestand '
+  'vóór de handeling; met p_spoken: alleen te halen dankzij wie de eigenaar in deze week zelf eruit zette (0432, QS8-1027). Een slapende groep telt mee sinds 0437 (QS8-1050).';
 
-CREATE OR REPLACE FUNCTION public.noteer_beoordelaar_weg_lid()
- RETURNS trigger
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public', 'pg_temp'
-AS $function$
+revoke all on function public.drempel_haalbaar(uuid, uuid, uuid, uuid, boolean) from public, anon, authenticated;
+
+create or replace function public.noteer_ontkoppeling()
+returns trigger
+language plpgsql
+security definer
+set search_path to 'public', 'pg_temp'
+as $$
+declare
+  v_owner uuid;
+begin
+  select g.owner_id into v_owner from goals g where g.id = old.goal_id;
+
+  if v_owner is not null and auth.uid() = v_owner then
+    perform wacht_op_eigen_beoordelaarshandelingen();
+  end if;
+
+  update goals
+     set losgekoppeld_op = now(),
+         -- ⚠️ Alleen als de eigenaar het zelf doet, uit een groep die nog kon keuren (actief of slapend, 0437), en
+         --    daarmee de laatste wegnam die dit
+         --    doel of een open week ervan nog kon beoordelen (0428). Vertrok de buddy al uit zichzelf, of had
+         --    iedereen in deze groep al gestemd terwijl er elders nog een stem kan komen, dan nam de eigenaar
+         --    niemand weg.
+         beoordelaar_weggehaald_op =
+           case
+             when auth.uid() = owner_id
+              and exists (select 1 from groups gr where gr.id = old.group_id and gr.status in ('active', 'sleeping'))
+              and beoordelaar_valt_weg(id, owner_id, old.group_id, null)
+               then now()
+             else beoordelaar_weggehaald_op
+           end
+   where id = old.goal_id;
+
+  return old;
+end;
+$$;
+
+revoke all on function public.noteer_ontkoppeling() from public, anon, authenticated;
+
+create or replace function public.noteer_beoordelaar_weg_groep()
+returns trigger
+language plpgsql
+security definer
+set search_path to 'public', 'pg_temp'
+as $$
+begin
+  -- ⚠️ 0437 (QS8-1050, besluit A): alleen archiveren neemt beoordelaars weg. Een slapende groep kan nog keuren,
+  --    dus archiveren vanuit `sleeping` stempelt ook, en `active` → `sleeping` stempelt niet.
+  if auth.uid() is null or new.status <> 'archived' or old.status = 'archived' then
+    return new;
+  end if;
+
+  perform wacht_op_eigen_beoordelaarshandelingen();
+
+  update goals g
+     set beoordelaar_weggehaald_op = now()
+   where g.owner_id = auth.uid()
+     and exists (select 1 from goal_group_links l
+                  where l.goal_id = g.id and l.group_id = new.id)
+     -- ⚠️ 0428: de leden van deze groep vallen weg; stempel als dat de laatste waren die dit doel of een open
+     --    week ervan nog konden beoordelen.
+     and beoordelaar_valt_weg(g.id, g.owner_id, new.id, null);
+
+  return new;
+end;
+$$;
+
+revoke all on function public.noteer_beoordelaar_weg_groep() from public, anon, authenticated;
+
+create or replace function public.noteer_beoordelaar_weg_lid()
+returns trigger
+language plpgsql
+security definer
+set search_path to 'public', 'pg_temp'
+as $$
 declare
   v_lid   uuid := coalesce(new.user_id, old.user_id);
   v_groep uuid := coalesce(new.group_id, old.group_id);
@@ -409,78 +558,45 @@ begin
 
   return coalesce(new, old);
 end;
-$function$
+$$;
 
-;
+revoke all on function public.noteer_beoordelaar_weg_lid() from public, anon, authenticated;
 
-CREATE OR REPLACE FUNCTION public.noteer_ontkoppeling()
- RETURNS trigger
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public', 'pg_temp'
-AS $function$
+create or replace function public.noteer_uitzetting_in_de_keten()
+returns trigger
+language plpgsql
+security definer
+set search_path to 'public', 'pg_temp'
+as $$
 declare
-  v_owner uuid;
+  v_groep uuid;
 begin
-  select g.owner_id into v_owner from goals g where g.id = old.goal_id;
-
-  if v_owner is not null and auth.uid() = v_owner then
-    perform wacht_op_eigen_beoordelaarshandelingen();
+  if tg_table_name = 'groups' then
+    -- ⚠️ 0437 (QS8-1050, besluit A): alleen archiveren neemt beoordelaars weg, ook vanuit `sleeping`. Slapen zelf
+    --    neemt niemand weg en stempelt dus niet meer (de L5-rij van 0432 in docs/ENGINEER-REVIEW.md).
+    if new.status <> 'archived' or old.status = 'archived' then
+      return new;
+    end if;
+    v_groep := new.id;
+  else
+    if old.status <> 'active' or (tg_op = 'UPDATE' and new.status = 'active') then
+      return coalesce(new, old);
+    end if;
+    v_groep := old.group_id;
   end if;
-
-  update goals
-     set losgekoppeld_op = now(),
-         -- ⚠️ Alleen als de eigenaar het zelf doet, uit een actieve of slapende groep (0432), en daarmee de laatste wegnam die dit
-         --    doel of een open week ervan nog kon beoordelen (0428). Vertrok de buddy al uit zichzelf, of had
-         --    iedereen in deze groep al gestemd terwijl er elders nog een stem kan komen, dan nam de eigenaar
-         --    niemand weg.
-         beoordelaar_weggehaald_op =
-           case
-             when auth.uid() = owner_id
-              and exists (select 1 from groups gr where gr.id = old.group_id and gr.status in ('active', 'sleeping'))
-              and beoordelaar_valt_weg(id, owner_id, old.group_id, null)
-               then now()
-             else beoordelaar_weggehaald_op
-           end
-   where id = old.goal_id;
-
-  return old;
-end;
-$function$
-
-;
-
-CREATE OR REPLACE FUNCTION public.noteer_beoordelaar_weg_groep()
- RETURNS trigger
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public', 'pg_temp'
-AS $function$
-begin
-  -- ⚠️ 0432 (QS8-1050, besluit A): alleen archiveren neemt beoordelaars weg. Een slapende groep kan nog keuren,
-  --    dus archiveren vanuit `sleeping` stempelt ook, en `active` → `sleeping` stempelt niet.
-  if auth.uid() is null or new.status <> 'archived' or old.status = 'archived' then
-    return new;
-  end if;
-
-  perform wacht_op_eigen_beoordelaarshandelingen();
 
   update goals g
      set beoordelaar_weggehaald_op = now()
-   where g.owner_id = auth.uid()
-     and exists (select 1 from goal_group_links l
-                  where l.goal_id = g.id and l.group_id = new.id)
-     -- ⚠️ 0428: de leden van deze groep vallen weg; stempel als dat de laatste waren die dit doel of een open
-     --    week ervan nog konden beoordelen.
-     and beoordelaar_valt_weg(g.id, g.owner_id, new.id, null);
+   where exists (select 1 from goal_group_links l where l.goal_id = g.id and l.group_id = v_groep)
+     and uitzetting_in_de_keten(g.id, g.owner_id);
 
-  return new;
+  return coalesce(new, old);
 end;
-$function$
+$$;
 
-;
+revoke all on function public.noteer_uitzetting_in_de_keten() from public, anon, authenticated;
 
--- De wachtrij van de buddy (security-review van 0432, Middel): de groep waarin hij keurt is nooit een gearchiveerde.
+-- De wachtrij van de buddy (security-review van deze migratie, Middel): de groep waarin hij keurt is nooit een gearchiveerde.
 CREATE OR REPLACE FUNCTION public.openstaande_beoordelingen(p_limit integer DEFAULT 20, p_na_at timestamp with time zone DEFAULT NULL::timestamp with time zone, p_na_id uuid DEFAULT NULL::uuid)
  RETURNS TABLE(completion_id uuid, weekly_goal_id uuid, group_id uuid, owner_id uuid, owner_name text, owner_avatar text, goal_title text, weekly_title text, floor_text text, ceiling_text text, achieved_level text, note text, attachment_url text, submitted_at timestamp with time zone, approvals_done integer, approvals_required integer, total_open bigint)
  LANGUAGE sql
@@ -516,7 +632,7 @@ AS $function$
       where l.goal_id = g.id
         and m.user_id = auth.uid()
         and m.status <> 'inactive'
-        -- ⚠️ 0432 (QS8-1050, security-review): nooit een gearchiveerde groep. Hing het doel eerst aan een groep die
+        -- ⚠️ 0437 (QS8-1050, security-review): nooit een gearchiveerde groep. Hing het doel eerst aan een groep die
         --    later gearchiveerd werd, dan koos de wachtrij die (de oudste koppeling), faalde de goedkeuring op RLS, en
         --    bleef de week voorgoed open zodra de andere groep sliep: niet vastgelopen, want er kan nog iemand stemmen.
         and gr.status <> 'archived'
@@ -588,7 +704,8 @@ $function$
 revoke all on function public.heeft_nog_beoordelaar(uuid, uuid) from public, anon, authenticated;
 revoke all on function public.vastgelopen_goedkeuringen() from public, anon, authenticated;
 grant execute on function public.vastgelopen_goedkeuringen() to service_role;
-revoke all on function public.drempel_haalbaar(uuid, uuid, uuid, uuid) from public, anon, authenticated;
+revoke all on function public.drempel_haalbaar(uuid, uuid, uuid, uuid, boolean) from public, anon, authenticated;
+revoke all on function public.noteer_uitzetting_in_de_keten() from public, anon, authenticated;
 revoke all on function public.noteer_beoordelaar_weg_lid() from public, anon, authenticated;
 revoke all on function public.noteer_ontkoppeling() from public, anon, authenticated;
 revoke all on function public.noteer_beoordelaar_weg_groep() from public, anon, authenticated;

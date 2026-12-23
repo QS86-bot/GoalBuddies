@@ -1,4 +1,3 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 
 import { reportError } from '../../lib/observability';
@@ -15,13 +14,9 @@ import type { Dagzetvoorkeur } from './dagzet-vorm';
  *
  * ⚠️ **De database beslist.** Een groep leest een Dagzet uitsluitend via `groep_dagzetten()`; de tabel is eigenaar-only.
  *    Terugtrekken gaat één kant op: er is geen functie die een Dagzet alsnog naar een groep tilt (V1).
- *
- * ⚠️ De functies en kolommen van 0371 staan nog niet in de gegenereerde typen. Tot dan loopt de aanroep via een
- *    ongetypeerde rand en controleert Zod het antwoord; `tests/beloftes/typebrug-register.ts` wordt rood zodra ze er zijn.
+
  */
 export const DAGZETTEN_PER_PAGINA = 20;
-
-export const dagzetDb = (): SupabaseClient => supabase() as unknown as SupabaseClient;
 
 const rijSchema = z.object({
   id: z.string(),
@@ -46,7 +41,7 @@ export interface Groepsdagzetten {
 
 /** Je opgeslagen keuze; `null` als je nog nooit koos. Werpt bij een fout: een mislukte lezing is geen "nog niet gekozen". */
 export async function fetchDagzetVoorkeur(userId: string): Promise<Dagzetvoorkeur | null> {
-  const { data, error } = await dagzetDb()
+  const { data, error } = await supabase()
     .from('dagzet_voorkeur')
     .select('group_id')
     .eq('user_id', userId)
@@ -64,7 +59,7 @@ export async function fetchDagzetVoorkeur(userId: string): Promise<Dagzetvoorkeu
  * ziet. Zonder deze lijst is zo'n Dagzet nergens meer terug te trekken, terwijl een nieuw ja hem weer opent (V2).
  */
 export async function fetchGedeeldeDagzetten(userId: string, vandaag: IsoDate): Promise<readonly DagZet[]> {
-  const { data, error } = await dagzetDb()
+  const { data, error } = await supabase()
     .from('daily_moves')
     .select('*')
     .eq('user_id', userId)
@@ -81,7 +76,7 @@ export async function fetchGedeeldeDagzetten(userId: string, vandaag: IsoDate): 
 
 /** Bewaar de groep die voortaan voorgeselecteerd staat; `null` is alleen ik. */
 export async function zetDagzetVoorkeur(groupId: string | null): Promise<Resultaat<true>> {
-  return handeling(dagzetDb().rpc('zet_dagzet_voorkeur', { p_group_id: groupId }), {
+  return handeling(supabase().rpc('zet_dagzet_voorkeur', { p_group_id: groupId }), {
     context: 'moves.preference_write',
     melding: (reden) => (reden === 'not_shareable' ? t('dagzet.groep_kan_niet') : t('dagzet.keuze_mislukt')),
   });
@@ -89,7 +84,7 @@ export async function zetDagzetVoorkeur(groupId: string | null): Promise<Resulta
 
 /** Maak een eigen, gedeelde Dagzet weer alleen van jou. Terug kan niet. */
 export async function trekDagzetTerug(dagzetId: string): Promise<Resultaat<true>> {
-  return handeling(dagzetDb().rpc('trek_dagzet_terug', { p_dagzet_id: dagzetId }), {
+  return handeling(supabase().rpc('trek_dagzet_terug', { p_dagzet_id: dagzetId }), {
     context: 'moves.withdraw',
     // `not_found`: hij is al teruggetrokken, bijvoorbeeld in een tweede tabblad. De gewenste stand staat er dus.
     gelukt: (reden) => reden === 'not_found',
@@ -122,7 +117,7 @@ async function handeling(
  *    hoort zo (domeinregel 9). Toon er dus ook geen lege plek voor.
  */
 export async function fetchGroepsdagzetten(groupId: string, na?: string): Promise<Groepsdagzetten> {
-  const { data, error } = await dagzetDb().rpc('groep_dagzetten', {
+  const { data, error } = await supabase().rpc('groep_dagzetten', {
     p_group_id: groupId,
     p_limiet: DAGZETTEN_PER_PAGINA + 1,
     ...(na === undefined ? {} : { p_na: na }),
