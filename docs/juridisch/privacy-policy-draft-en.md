@@ -130,7 +130,8 @@ Which parties we have a data processing agreement with: [TO BE CHECKED].
 **Anthropic.** If you ask the Goal Coach for help, this is sent:
 * for a plan: your sentence and your date;
 * for milestones and weekly steps: the title of your goal, the date, the title of the milestone and the answers you gave to
-  the coach's questions.
+  the coach's questions;
+* with "Split with AI" on The List: the text you spoke or typed. We delete it as soon as the suggestions are ready.
 
 The app does not add your name or email address. If you type a name or something about your health in those fields, it is
 sent too.

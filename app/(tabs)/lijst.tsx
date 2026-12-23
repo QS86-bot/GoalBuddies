@@ -14,6 +14,7 @@ import {
   zetAfgevinkt,
   type Taak,
 } from '@/modules/todos';
+import { TodoVoorstel } from '@/schermen/todo';
 import { inBlokken } from '@/schermen/todo/blokken';
 import type { Regelcontext } from '@/schermen/todo/context';
 import { DeelOmschrijving, lezendeGroep } from '@/schermen/todo/DeelOmschrijving';
@@ -183,6 +184,8 @@ function Invoer({
 }) {
   const { tekst, setTekst, extra, setExtra, open, toon, bezig, voegToe } = useInvoer(userId, onKlaar, onFout);
   const tekens = telTekens(tekst.trim());
+  // QS8-902 (batch M): het voorstel krijgt dezelfde klok als de datumvelden van QS8-908.
+  const klok = tz !== null && startDag !== null ? { tz, startDag } : null;
 
   return (
     <Card>
@@ -211,6 +214,16 @@ function Invoer({
         onKies={setExtra}
         tz={tz}
         startDag={startDag}
+      />
+      <TodoVoorstel
+        userId={userId}
+        tekst={tekst}
+        klok={klok}
+        onKlaar={(verwerkt) => {
+          // ⚠️ Wie intussen verder typte, houdt wat er nu staat.
+          setTekst((nu) => (nu === verwerkt ? '' : nu));
+          onKlaar();
+        }}
       />
     </Card>
   );

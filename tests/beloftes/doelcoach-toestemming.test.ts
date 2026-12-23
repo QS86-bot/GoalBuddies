@@ -103,6 +103,15 @@ describe('een plan-job met antwoord', () => {
   });
 });
 
+describe('een soort die niet van de Doelcoach is (QS8-902)', () => {
+  it.each(['todos', 'iets_nieuws'])('%s: niets naar de provider, en de job staat op failed zonder kosten', async (soort) => {
+    const uit = await roepAan(soort, { tekst: ZIN, toestemming: 'gevoelig_met_toestemming' });
+    expect(provider).not.toHaveBeenCalled();
+    expect(uit).toMatchObject({ ok: false, reason: 'onbekende_soort' });
+    expect(db.updates).toEqual([expect.objectContaining({ status: 'failed', cost_cents: 0 })]);
+  });
+});
+
 describe('een mijlpaaltip', () => {
   // ⚠️ De wekker is `tip-staat-uit-tot-qs8-955.test.ts`: gaat de vlag aan, dan hoort hier het bewaarde antwoord getoetst te worden.
   it.each([

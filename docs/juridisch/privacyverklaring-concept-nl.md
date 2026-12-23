@@ -130,7 +130,8 @@ Met welke partijen een verwerkersovereenkomst is gesloten: [TE CONTROLEREN].
 **Anthropic.** Vraag je de Doelcoach om hulp, dan gaat dit mee:
 * bij een plan: je zin en je datum;
 * bij mijlpalen en weekstappen: de titel van je doel, de datum, de titel van de mijlpaal en de antwoorden die je op de
-  vragen van de coach gaf.
+  vragen van de coach gaf;
+* bij "Splits met AI" op De Lijst: de tekst die je insprak of typte. Die wissen wij zodra de voorstellen klaar zijn.
 
 De app voegt je naam en e-mailadres niet toe. Typ je zelf een naam of iets over je gezondheid in die velden, dan gaat dat
 wel mee.

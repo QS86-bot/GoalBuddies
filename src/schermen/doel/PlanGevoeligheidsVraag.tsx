@@ -11,21 +11,26 @@ export type Gevoeligheid = 'ja' | 'nee' | null;
  *    gevraagd" te lezen en nooit als nee.
  *
  * ⚠️ Een eigen component naast `GevoeligheidsVraag` (QS8-955): hier bestaat het doel nog niet, dus is er niets om het antwoord
- *    bij te bewaren. Het gaat alleen met de job mee.
+ *    bij te bewaren. Het gaat alleen met de job mee. Sinds QS8-902 ook voor een to-do die nog niet bestaat (batch M).
  */
 export function PlanGevoeligheidsVraag({
   waarde,
   onKies,
   disabled = false,
+  vraag = t('gevoelig.vraag'),
+  uitleg = t('plan.gevoelig_uitleg'),
 }: {
   readonly waarde: Gevoeligheid;
   readonly onKies: (antwoord: 'ja' | 'nee') => void;
   readonly disabled?: boolean;
+  /** Voor een tekst die geen doel is, zoals een to-do (QS8-902). */
+  readonly vraag?: string;
+  readonly uitleg?: string;
 }) {
   return (
     <Choice<'ja' | 'nee' | ''>
-      label={t('gevoelig.vraag')}
-      hint={t('plan.gevoelig_uitleg')}
+      label={vraag}
+      hint={uitleg}
       opties={[
         { waarde: 'ja', label: t('gevoelig.ja') },
         { waarde: 'nee', label: t('gevoelig.nee') },

@@ -122,6 +122,16 @@ export const BRUGGEN: readonly Brug[] = [
     sleutel: 'todo_omschrijvingen',
     reden: 'de verzoeken van QS8-906 nemen een ongetypeerde client tot 0383 uitgerold is',
   },
+  {
+    pad: 'src/modules/ai/todo-voorstellen.ts',
+    sleutel: 'neem_todo_voorstel',
+    reden: 'de twee functies van QS8-902 lopen via een ongetypeerde client tot 0368 uitgerold is',
+  },
+  {
+    pad: 'tests/rls/todo-voorstel.test.ts',
+    sleutel: 'vraag_todo_voorstel',
+    reden: 'dezelfde functies van QS8-902, in de toets die ze aanroept',
+  },
 ];
 
 const BEWERINGEN = [

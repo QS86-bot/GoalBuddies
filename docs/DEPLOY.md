@@ -1873,7 +1873,7 @@ Zet één variabele en dat is voorbij:
 
 ```bash
 npx supabase secrets set SENTRY_DSN='https://<sleutel>@<host>/<project-id>'
-npm run edge:sync && npx supabase functions deploy rollover notificaties doelcoach koppelen
+npm run edge:sync && npx supabase functions deploy rollover notificaties doelcoach koppelen todo-voorstellen
 ```
 
 **Zonder `SENTRY_DSN` gebeurt er niets.** `meldEdgeFout()` doet dan geen enkele
