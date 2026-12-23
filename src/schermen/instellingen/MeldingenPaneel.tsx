@@ -28,7 +28,7 @@ import { huidigInstallatieadvies } from '@/shared/pwa';
 import { opmaaktaal, t, type Sleutel } from '@/shared/i18n';
 
 import { toonTijd, verschovenUur } from '@/shared/time';
-import { Body, Button, Caption, Card, Choice, Field, Subheading, Sectie } from '@/shared/ui';
+import { Body, Button, Caption, Card, Choice, Field, Subheading, Sectie, Toelichting } from '@/shared/ui';
 
 /** Het opslaan van de herinnering: bezig, fout en "bewaard" op één plek. */
 function useHerinneringBewaren(userId: string, onOpgeslagen: (profiel: ProfielRij) => void) {
@@ -123,7 +123,7 @@ function HerinneringBewaren({
 }) {
   return (
     <>
-      <Button variant="primair" busy={bezig} onPress={onBewaar}>
+      <Button symbool="content-save-outline" variant="primair" busy={bezig} onPress={onBewaar}>
         {t('profiel.herinnering_bewaren')}
       </Button>
 
@@ -139,7 +139,7 @@ function HerinneringKop({ motto }: { readonly motto: string | null }) {
   return (
     <>
       <Subheading>{t('profiel.herinnering_titel')}</Subheading>
-      <Body muted>{t('profiel.herinnering_uitleg')}</Body>
+      <Toelichting onderwerp={t('profiel.herinnering_titel')} tekst={t('profiel.herinnering_uitleg')} />
       {motto === null ? null : <Body>{t('profiel.motto', { tekst: motto })}</Body>}
     </>
   );
@@ -238,7 +238,7 @@ export function HerinneringInstelling({
           onToon={(v) => wijzig(() => setWilToon(v))}
         />
       ) : (
-        <Body muted>{t('profiel.herinnering_uit_blijft_uit')}</Body>
+        <Toelichting onderwerp={t('profiel.herinnering_titel')} tekst={t('profiel.herinnering_uit_blijft_uit')} />
       )}
 
       <HerinneringBewaren
@@ -389,7 +389,7 @@ export function MeldingsoortenInstelling({
 
   return (
     <Card>
-      <Sectie kop={t('meldingsoort.titel')} hulp={t('meldingsoort.uitleg')}>
+      <Sectie kop={t('meldingsoort.titel')} toelichting={t('meldingsoort.uitleg')}>
 
         {/* ⚠️ `commitment_reverted` valt hier ook af: hij deelt zijn kolom met
             `commitment_witness`, en twee schakelaars voor één kolom overschrijven
@@ -669,7 +669,7 @@ export function StilleUrenInstelling({
 
   return (
     <Card>
-      <Sectie kop={t('stilteuren.titel')} hulp={t('stilteuren.uitleg')}>
+      <Sectie kop={t('stilteuren.titel')} toelichting={t('stilteuren.uitleg')}>
 
         <Choice
           label={t('stilteuren.label')}
@@ -717,12 +717,12 @@ export function Meldingen({ userId }: { readonly userId: string }) {
   return (
     <Card>
       <Sectie kop={t('profiel.meldingen')} hulp={uitlegBij(stand)}>
+        {/* Eén van de twee tegelijk, en daarom één keuze en niet twee losse (QS8-1024). */}
         {stand === 'uit' ? (
-          <Button busy={bezig} onPress={() => void zetAan()}>
+          <Button symbool="bell-outline" busy={bezig} onPress={() => void zetAan()}>
             {t('profiel.meldingen_aanzetten')}
           </Button>
-        ) : null}
-        {stand === 'aan' ? (
+        ) : stand === 'aan' ? (
           <Button busy={bezig} onPress={() => void zetUit()}>
             {t('profiel.meldingen_uitzetten')}
           </Button>

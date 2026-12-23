@@ -18,7 +18,7 @@ import { applausDb } from './applaus.tijdelijk';
  * ⚠️ **Lezen en schrijven gaan allebei via een RPC.** `applaus_bij()` geeft gever en
  *    ontvanger hun rijen (de ontvanger zonder die van wie hij zelf blokkeerde) en verder
  *    niemand; dit bestand voegt daar niets aan toe en haalt er niets af. Een derde
- *    lid krijgt nul rijen terug, en dat is de belofte van rij 69 in 002 — niet een
+ *    lid krijgt nul rijen terug, en dat is de belofte van rij 71 in 002 — niet een
  *    filter hier.
  */
 

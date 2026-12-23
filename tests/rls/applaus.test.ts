@@ -19,7 +19,7 @@ import { laatOrganisatieAanmaken } from './organisatie-toelating';
 import { psql as psqlKaal, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * Applaus op een goedgekeurde voltooiing — QS8-932, migratie 0367, rij 69 in 002.
+ * Applaus op een goedgekeurde voltooiing — QS8-932, migratie 0367, rij 71 in 002.
  *
  * ⚠️ **Elke aanroep loopt met een echt JWT via PostgREST**, dezelfde weg als de
  *    knop in de chat. Alleen opbouw en controle van wat er fysiek staat gaan via

@@ -17,7 +17,7 @@ aantal. De push gaat aan bij de uitrol (besluit Quinten 22-12-2026).
 | Scherm | `src/shared/ui/Applausrij.tsx`, `src/schermen/chat/ApplausOnderBericht.tsx`, `app/groep/chat/[id].tsx` |
 | Push | `src/modules/notifications/regels.ts`, `supabase/functions/notificaties/index.ts` |
 | Tests | `tests/rls/applaus.test.ts`, `src/modules/notifications/regels.test.ts` |
-| Oppervlak | rij 69 in `docs/decisions/002-domeinregel7-oppervlakken.md` (§2 en §6b) |
+| Oppervlak | rij 71 in `docs/decisions/002-domeinregel7-oppervlakken.md` (§2 en §6b) |
 
 ## De keuzes
 
@@ -29,7 +29,7 @@ aantal. De push gaat aan bij de uitrol (besluit Quinten 22-12-2026).
    zetten, en dat zou een orakel zijn op wie jou blokkeert. Schrijven gaat alleen via `geef_applaus()`;
    INSERT, UPDATE en DELETE staan op `false` en de tabel heeft alleen een SELECT-grant. Daardoor is applaus geen nieuw groepsoppervlak
    en geen teller. Wie er een teller op het bericht van wil maken, opent een
-   DR7-oppervlak en neemt een besluit onder rij 69.
+   DR7-oppervlak en neemt een besluit onder rij 71.
 2. **Alleen op een positief signaal.** De voltooiing moet nog gelden
    (`superseded_by is null`), het weekdoel moet op `approved` staan, én de voltooiing
    moet de drempel gehaald hebben (`goedkeuringsdrempel_gehaald()`, die ingetrokken

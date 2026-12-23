@@ -139,7 +139,7 @@ describe('de census zelf', () => {
     // ⚠️ **48 sinds 0346, en dat was 47.** `weekpas_vensters` erbij (QS8-756): het achteraf-venster van de
     //    weekpas, eigenaar-only, want een open venster is een gemiste week.
     // ⚠️ **49 sinds 0367, en dat was 48.** `completion_applause` erbij (QS8-932): alleen de gever
-    //    leest de tabel rechtstreeks, de ontvanger via `applaus_bij()`; rij 69 in 002.
+    //    leest de tabel rechtstreeks, de ontvanger via `applaus_bij()`; rij 71 in 002.
     expect(Object.keys(CENSUS)).toHaveLength(49);
   });
 

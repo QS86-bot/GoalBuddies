@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { userCycle } from '../../src/shared/time';
 
 import {
+  koppelDoel,
   adminDb,
   anonDb,
   createTestUser,
@@ -93,7 +94,7 @@ describe.skipIf(!rlsTestsConfigured)('groep_demping', () => {
         .single();
       if (doel.error || !doel.data) throw new Error(`doel: ${doel.error?.message}`);
       for (const g of groepen) {
-        const k = await alice.db.from('goal_group_links').insert({ goal_id: doel.data.id, group_id: g });
+        const k = await koppelDoel(alice.db, { goal_id: doel.data.id, group_id: g });
         if (k.error) throw new Error(`koppelen: ${k.error.message}`);
       }
       const week = await alice.db

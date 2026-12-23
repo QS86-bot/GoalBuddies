@@ -159,6 +159,13 @@ export const HISTORISCH_JUIST = [
       'het document beschrijft de tijdelijke stand van 20-11.',
   },
   {
+    pad: 'src/modules/buddies/useAutomatischToetreden.ts',
+    in: 'docs/decisions/2026-11-18-een-effect-dat-niemand-rendert-is-een-effect-dat-niemand-bewaakt.md',
+    reden:
+      'De hook die vanzelf toetrad is weg sinds QS8-964 (22-12-2026): lid worden vraagt altijd een eigen tik. ' +
+      'Het document beschrijft de stand van 18-11.',
+  },
+  {
     pad: 'tests/beloftes/teamtypes-typebrug.test.ts',
     in: 'docs/decisions/2026-11-20-tijdelijk-typebestand-voor-het-strafscherm.md',
     reden:

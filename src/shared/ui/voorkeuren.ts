@@ -239,3 +239,44 @@ export function useVragenlijstkaartWeg(userId: string | null): {
 
   return { weg, geladen, verberg };
 }
+
+const SLEUTEL_NACHTUIL = 'goalbuddies.nachtuil-weg';
+
+/**
+ * Tikte deze gebruiker op "Nee" bij de nachtuilvraag over `gisteren`? — QS8-930.
+ *
+ * ⚠️ **Eén sleutel per gebruiker, en de waarde is de datum.** Een "Nee" geldt voor
+ *    die ene gisteren: de volgende ochtend is het een andere dag en komt de vraag
+ *    terug. Zo groeit er niets aan op het apparaat.
+ *
+ * ⚠️ Op het apparaat, net als de vragenlijstkaart: een schermvoorkeur is geen
+ *    migratie waard, en hij rekent niets. Op een tweede toestel komt de vraag dus
+ *    nog een keer.
+ *
+ * ⚠️ Zolang `geladen` onwaar is, weet je het niet en toon je de vraag niet.
+ */
+export function useNachtuilWeg(
+  userId: string | null,
+  gisteren: string | null,
+): { readonly weg: boolean; readonly geladen: boolean; readonly verberg: () => void } {
+  const gelezen = useAsync(
+    userId === null
+      ? null
+      : async () => ({ voor: userId, datum: await AsyncStorage.getItem(`${SLEUTEL_NACHTUIL}.${userId}`) }),
+    [userId],
+  );
+  const [weggeklikt, setWeggeklikt] = useState<string | null>(null);
+
+  // Een fout bij het lezen telt als gelezen en niet weggeklikt.
+  const geladen = userId !== null && (gelezen.data?.voor === userId || gelezen.error !== null);
+  const opgeslagen = gelezen.data?.voor === userId ? gelezen.data.datum : null;
+  const weg = gisteren !== null && (weggeklikt === `${userId}|${gisteren}` || opgeslagen === gisteren);
+
+  const verberg = useCallback(() => {
+    if (userId === null || gisteren === null) return;
+    setWeggeklikt(`${userId}|${gisteren}`);
+    void AsyncStorage.setItem(`${SLEUTEL_NACHTUIL}.${userId}`, gisteren);
+  }, [userId, gisteren]);
+
+  return { weg, geladen, verberg };
+}
