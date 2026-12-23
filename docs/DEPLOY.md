@@ -705,6 +705,7 @@ in stap 3, direct na 0419 en 0420 (en 0421 en 0422), zodat die laadfout alleen i
 | 0429 | QS8-1028 | na 0425 | de knop "aanvraag intrekken" geeft een fout; de rest van de zoeklijst werkt |
 | 0430 | QS8-989 | na 0370 | niets: alleen `groep_helden()` wordt strenger |
 | 0431 | QS8-1053 | na 0428 (`drempel_haalbaar()`) | Vandaag toont de zin `vandaag.wachtend_zonder_termijn` niet; de client vangt de fout op met een `reportError` en toont de week zoals vóór QS8-1053 |
+| 0432 | QS8-1050 | na 0431 (herdefinieert `drempel_haalbaar()` en de drie stempeltriggers uit 0428) | niets: alleen interne functies en triggers. ⚠️ Nummer voorlopig, landt in ronde 3 |
 
 Allemaal in stap 3 van §2.5e, direct na 0423, in de volgorde van hun nummer. 0426 werkt `groups.name` bij; de trigger
 `groups_beoordelaar_weg` die QS8-1027 (0428) herdefinieert vuurt alleen bij `update of status` (📏 `pg_get_triggerdef`

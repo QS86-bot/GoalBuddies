@@ -22,14 +22,18 @@ describe('doelenZonderBeoordelaar', () => {
     expect(doelenZonderBeoordelaar(['g'], [koppeling('g', 'active', [lid('ik'), lid('b')])], 'ik')).toEqual(new Set());
   });
 
-  it('alleen jezelf, een inactief lid, of een groep die niet actief is: niemand', () => {
+  it('alleen jezelf, een inactief lid, of een gearchiveerde groep: niemand', () => {
     const k = [
       koppeling('a', 'active', [lid('ik')]),
       koppeling('b', 'active', [lid('ik'), lid('x', 'inactive')]),
       koppeling('c', 'archived', [lid('ik'), lid('x')]),
-      koppeling('d', 'sleeping', [lid('ik'), lid('x')]),
     ];
-    expect(doelenZonderBeoordelaar(['a', 'b', 'c', 'd'], k, 'ik')).toEqual(new Set(['a', 'b', 'c', 'd']));
+    expect(doelenZonderBeoordelaar(['a', 'b', 'c'], k, 'ik')).toEqual(new Set(['a', 'b', 'c']));
+  });
+
+  it('een slapende groep met een buddy kan nog keuren (0432, QS8-1050, besluit A)', () => {
+    const k = [koppeling('d', 'sleeping', [lid('ik'), lid('x')]), koppeling('e', 'sleeping', [lid('ik')])];
+    expect(doelenZonderBeoordelaar(['d', 'e'], k, 'ik')).toEqual(new Set(['e']));
   });
 
   it('één groep met een buddy volstaat, ook naast een lege', () => {

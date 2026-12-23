@@ -899,15 +899,26 @@ describe.skipIf(!rlsTestsConfigured)('een week die zijn beoordelaars kwijtraakt'
     );
 
     /**
-     * ⚠️ `slaap_stille_groepen()` draait in de rollover zonder JWT, dus
-     *    `auth.uid()` is daar NULL en er wordt niets gestempeld. Dat is de tak
-     *    die deze test bewaakt: een groep die vanzelf in slaap valt, is geen
-     *    handeling van de eigenaar.
+     * ⚠️⚠️ **Omgedraaid door 0432 (QS8-1050, besluit A van Quinten, 23-12-2026).** Tot 0432 was een groep die
+     *    vanzelf in slaap viel een gewone vastloper, en deze twee tests eisten `approved`. Dat was het gat: de
+     *    leden zijn er nog en de goedkeurknop werkt, dus een slapende groep kan nog keuren, en de termijn keurt de
+     *    week niet meer vanzelf goed. `slaap_stille_groepen()` draait zonder JWT en stempelt niets; de week blijft
+     *    open omdat ze niet vastligt, niet omdat de eigenaar iets deed. De meetscenario's en de omwegen staan in
+     *    `slapende-groep-keurt.test.ts`.
      */
+    async function blijftOpenInSlaap(label: string, handeling: (o: Opstelling) => Promise<void>): Promise<void> {
+      const o = await bouwOpstelling(label);
+      await verouder(o.completionId, 20);
+      await handeling(o);
+      await draaiTermijn(7);
+
+      expect(await weekstatus(o.completionId), `${label}: een slapende groep kan nog keuren (0432)`).toBe('pending');
+    }
+
     it(
-      'het systeem legt de groep slapen',
+      'het systeem legt de groep slapen, en de week blijft open (0432)',
       () =>
-        wordtAlsnogGoedgekeurd('mustallow-slaap', async (o) => {
+        blijftOpenInSlaap('slaap-blijft-open', async (o) => {
           const { error } = await adminDb()
             .from('groups')
             .update({ status: 'sleeping' })
@@ -917,16 +928,10 @@ describe.skipIf(!rlsTestsConfigured)('een week die zijn beoordelaars kwijtraakt'
       SETUP_TIMEOUT,
     );
 
-    /**
-     * ⚠️ **De vraag stond nog open en de groep viel in slaap.** Dit toetst de
-     *    `gr.status = 'active'`-helft van de vlag: de buddy staat nog wél als
-     *    actief lid in `group_members`, maar zijn groep is er niet meer om in te
-     *    antwoorden. Dan wacht er niemand en is dit een gewone vastloper.
-     */
     it(
-      'de buddy vroeg om toelichting en daarna viel de groep in slaap',
+      'de buddy vroeg om toelichting en daarna viel de groep in slaap: de week blijft open (0432)',
       () =>
-        wordtAlsnogGoedgekeurd('mustallow-vraag-en-slaap', async (o) => {
+        blijftOpenInSlaap('vraag-en-slaap-blijft-open', async (o) => {
           const gevraagd = await o.beoordelaar.db.from('completion_approvals').insert({
             completion_id: o.completionId,
             approver_id: o.beoordelaar.id,

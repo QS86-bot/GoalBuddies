@@ -307,14 +307,16 @@ const REGISTER: Readonly<Record<string, Rij>> = {
   },
   heeft_nog_beoordelaar: {
     nietInactief: 0,
-    alleenActief: 2,
+    alleenActief: 1,
     archief: false,
     open: false,
     reden:
       '⚠️ De enige die `= active` schrijft, en dat is een gepaard besluit en geen slip: ' +
       'hij is de spiegel van vastgelopen_goedkeuringen() (0147) en moet exact dezelfde ' +
       'verzameling opleveren. Gevolg is wél dat een adempauze niet als beoordelaar telt, ' +
-      'anders dan overal elders. Staat als open vraag in docs/ENGINEER-REVIEW.md (04-09).',
+      'anders dan overal elders. Staat als open vraag in docs/ENGINEER-REVIEW.md (04-09). ' +
+      'Sinds 0432 (QS8-1050, besluit A) telt een slapende groep mee: `gr.status in (active, sleeping)`, dus nog één ' +
+      '`= active`, op het lid.',
   },
   beoordelaar_valt_weg: {
     nietInactief: 0,
@@ -328,13 +330,14 @@ const REGISTER: Readonly<Record<string, Rij>> = {
   },
   drempel_haalbaar: {
     nietInactief: 0,
-    alleenActief: 2,
+    alleenActief: 1,
     archief: false,
     open: false,
     reden:
       'Is de bevroren drempel nog te halen (0428, QS8-1027, besluit (a))? Wie nog kan stemmen is een actief lid ' +
       'van een actieve groep, `= active` op beide, de verzameling van vastgelopen_goedkeuringen(). Een adempauze ' +
-      'telt dus niet, net als daar; vereiste_goedkeuringen() telt `<> inactive` en blijft de bron van de drempel.',
+      'telt dus niet, net als daar; vereiste_goedkeuringen() telt `<> inactive` en blijft de bron van de drempel. ' +
+      'Sinds 0432 (QS8-1050, besluit A) telt een slapende groep mee, dus nog één `= active`, op het lid.',
   },
 };
 
