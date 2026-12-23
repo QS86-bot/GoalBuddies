@@ -379,7 +379,12 @@ as $function$
             from public.reports a
            where a.group_id = r.group_id
              and a.subject_id = r.subject_id
-             and a.status = 'open'),
+             and a.status = 'open'
+             -- ⚠️ Alleen wat deze lezer zelf mag zien: anders verraadt het getal via route (c) hoeveel andere
+             --    klachten er lopen die de groep zelf afhandelt (security-review QS8-948).
+             and (public.mag_melding_als_beheerder(a.group_id)
+                  or public.mag_melding_als_escalatie(a.group_id, a.subject_id)
+                  or public.mag_melding_als_afspraak(a.group_id, a.soort, a.subject_id, a.reporter_id))),
          not public.mag_melding_als_beheerder(r.group_id),
          r.soort
   from public.reports r

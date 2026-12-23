@@ -167,7 +167,7 @@ describe.runIf(rlsTestsConfigured)('de afspraak van een uitdaging melden (0368)'
   }
 
   const open = async (wie: TestUser, groep: Groep) =>
-    (await roep<{ id: string; group_id: string; soort: string }[]>(wie, 'openstaande_meldingen', { p_limit: 100 })).filter(
+    (await roep<{ id: string; group_id: string; soort: string; meldingen_over_onderwerp: number }[]>(wie, 'openstaande_meldingen', { p_limit: 100 })).filter(
       (r) => r.group_id === groep.id,
     );
 
@@ -204,6 +204,29 @@ describe.runIf(rlsTestsConfigured)('de afspraak van een uitdaging melden (0368)'
     await roep(dirk, 'meld', { p_group_id: g.id, p_subject_id: anna.id, p_reden: 'other' });
     await roep(dirk, 'meld', { p_group_id: g.id, p_subject_id: bram.id, p_reden: 'other' });
     expect(await open(p, g)).toEqual([]);
+    // Ook de afhandeling niet: de lezer en de schrijver hebben elk hun eigen tak.
+    for (const rij of await open(dirk, g)) {
+      expect(await roep(p, 'handel_melding_af', { p_report_id: rij.id, p_status: 'dismissed' })).toMatchObject({ ok: false });
+    }
+  });
+
+  it('telt voor de platformbeheerder alleen de meldingen die hij zelf mag zien', async () => {
+    const g = await groep('Meld-teller');
+    const p = await platform();
+    await start(anna, g);
+    await roep(bram, 'meld', { p_group_id: g.id, p_subject_id: anna.id, p_reden: 'other' });
+    await meld(dirk, g, (await actief(dirk, g)).id);
+    expect(await open(p, g)).toMatchObject([{ soort: 'uitdaging', meldingen_over_onderwerp: 1 }]);
+    expect((await open(dirk, g))[0]).toMatchObject({ meldingen_over_onderwerp: 2 });
+  });
+
+  it('brengt hem ook bij de platformbeheerder als de schrijver de groep verliet', async () => {
+    const g = await groep('Meld-weg');
+    const p = await platform();
+    await start(anna, g);
+    expect(await roep(anna, 'verlaat_groep', { p_group_id: g.id, p_bevestigd: true })).toMatchObject({ ok: true });
+    await meld(dirk, g, (await actief(dirk, g)).id);
+    expect(await open(p, g)).toMatchObject([{ soort: 'uitdaging' }]);
   });
 
   it('weigert de schrijver, een buitenstaander en een uitdaging van een andere groep', async () => {
