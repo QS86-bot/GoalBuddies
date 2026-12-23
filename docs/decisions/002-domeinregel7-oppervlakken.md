@@ -474,6 +474,7 @@ oppervlak. Deze tabel is de beoordeling van alle twintig, met de stand van
 | 67 | Een organisatie gearchiveerd (`archiveer_organisatie()`, QS8-880) | Niets. Eén bericht per team met de beheerder en de gebeurtenis, gelijk in beschermd en open; varieert niet op `groups.zichtbaarheid` (0364) | Gebouwd (QS8-880, migratie 0364 wacht op de uitrol) |
 | 68 | Het label "wacht op goedkeuring" in de lijst (`teamdoelen_wachtend()`, QS8-883) | Niets. Gelijk in beide standen; varieert niet op `groups.zichtbaarheid`, en noemt nooit een persoon (0365) | ✅ **0365** |
 | 69 | De nachtuilvraag op Vandaag (`nachtuilVenster()`, QS8-930) | Niets. Alleen de eigenaar, gelijk in beschermd en open; geen migratie, het afvinken is rij 27 | Gebouwd (QS8-930, geen migratie) |
+| 70 | De keuze hoe groepsnieuws binnenkomt (`profiles.meldingsrust`, QS8-933) | Niets. Eigenaar-only via `mijn_profiel`, geen select-grant op `profiles`, geen groepstak, geen bericht; niets in de database of de job leest de kolom nog. Zie `docs/decisions/2026-12-21-meldingsrust-is-een-voorkeur-en-geen-toestemming.md` | Gebouwd (QS8-933, migratie 0367 wacht op prompt E) |
 
 **Zes oppervlakken staan bewust dicht, ook in een open groep.** Dat is geen
 halfheid maar de kern van het besluit: "open" betekent dat de groep jouw
