@@ -1,6 +1,6 @@
 # Een andere titel vraagt de gezondheidsvraag opnieuw
 
-**Datum:** 23-12-2026 · **Issue:** QS8-980 · **Migratie:** 0370 · **Stand:** voorstel; T1 t/m T8 liggen bij Quinten
+**Datum:** 23-12-2026 · **Issue:** QS8-980 · **Migratie:** 0370 · **Besluit:** Quinten, 23-12-2026, via Orchestrator B (T1 t/m T8, telkens optie a; afdrukken akkoord)
 
 Iemand antwoordt "nee" op de gezondheidsvraag en maakt er daarna "Stoppen met drinken" van. Het "nee" ging over een
 andere titel, maar gold door voor de groepskoppeling, het buddy zoeken en de AI.
@@ -13,6 +13,9 @@ andere titel, maar gold door voor de groepskoppeling, het buddy zoeken en de AI.
 - Een bestaande koppeling blijft staan. Kies je "ja", dan zegt het scherm vóór het bewaren welke groepen de nieuwe titel zien,
   en daarna vraagt het doelscherm per groep of het zo mag blijven (QS8-977).
 - Hoofdletters en extra spaties tellen niet als een andere titel.
+
+Niet gekozen: de vraag pas na het bewaren stellen (T1 b), ook de omschrijving meetellen (T3 b), een "ja" opnieuw vragen (T4 b),
+het doel bij "ja" uit elke groep halen (T5 b) en het oude antwoord als "verlopen" bewaren (T6 b).
 
 ## Waarom de rij weggaat
 
