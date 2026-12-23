@@ -28,12 +28,13 @@ const VOORBEREIDING = `
   begin;
   insert into auth.users (id, email) values
     ('${WEG}', '${WEG}@test.invalid'), ('${BLIJFT}', '${BLIJFT}@test.invalid'), ('${HALF}', '${HALF}@test.invalid');
-  delete from public.profiles where id = '${HALF}';
   insert into storage.objects (bucket_id, name, owner) values
     ('avatars', '${WEG}/a.jpg', '${WEG}'),
     ('avatars', '${BLIJFT}/oud.jpg', '${BLIJFT}'),
     ('avatars', '${HALF}/a.jpg', '${HALF}'),
     ('avatars', 'geen-uuid/a.jpg', null);
+  -- Batch M: ná de foto's. Sinds 0407 (QS8-988) weigert de dagteller een upload van een account zonder profielrij.
+  delete from public.profiles where id = '${HALF}';
   set local storage.allow_delete_query = 'false';
   select set_config('request.jwt.claims', '{"sub":"${WEG}","role":"authenticated"}', true),
          set_config('request.jwt.claim.sub', '${WEG}', true);

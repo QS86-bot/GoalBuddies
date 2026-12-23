@@ -447,7 +447,11 @@ describe.skipIf(!rlsTestsConfigured || !STACK)('een foto in To-do met spelden', 
         `insert into storage.objects (bucket_id, name) values ('${emmer}', '${naam}');`;
       expect(reden(pad, zetIn('todofotos', pad) + oud(pad))).toBe('blijft');
       expect(reden(ander, zetIn('bewijsfotos', ander) + oud(ander))).toBe('blijft');
-      expect(reden(ander, zetIn('todofotos', ander))).toBe('wees');
+      // Batch M: sinds 0407 (QS8-988) weigert de dagteller een upload op naam van een account dat er niet is. Een wees is
+      //    dus een foto van vóór de verwijdering: zonder triggers erin gezet, en die toestand toetst dit.
+      const alsWees = (naam: string) =>
+        `set local session_replication_role = replica; ${zetIn('todofotos', naam)} set local session_replication_role = origin;`;
+      expect(reden(ander, alsWees(ander))).toBe('wees');
     });
 
     it('alleen de server roept de pas aan', () => {

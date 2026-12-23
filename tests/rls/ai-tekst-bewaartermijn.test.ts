@@ -150,9 +150,12 @@ describe.skipIf(!beschikbaar)('QS8-971 — AI-tekst heeft een bewaartermijn', ()
     const oud = job({ naam: 'oud', oud: '31 days', status: 'queued' });
     expect(() => rijen(`${oud} ${WIS} ${CLAIM}`)).toThrow(/ai_vraag_is_leeg/);
     // Dezelfde claim vóór het wissen lukt, en een oude tip draagt zijn id nog.
-    expect(rijen(`${oud} ${CLAIM} ${RIJ('oud', 'j.status')}`)).toEqual(['R:running']);
+    // Batch M: sinds 0399 (QS8-979) start geen job die ouder is dan een uur. Wat hieronder telt is of déze poort precies
+    //    is, dus de job wordt vóór de claim weer jong gemaakt; het wissen is dan al gebeurd.
+    const VERS = `update ai_jobs set created_at = now() where id = current_setting('t.oud')::uuid;`;
+    expect(rijen(`${oud} ${VERS} ${CLAIM} ${RIJ('oud', 'j.status')}`)).toEqual(['R:running']);
     const tip = job({ naam: 'oud', oud: '31 days', status: 'queued', kind: 'milestone_tip', input: TIP });
-    expect(rijen(`${tip} ${WIS} ${CLAIM} ${RIJ('oud', 'j.status')}`)).toEqual(['R:running']);
+    expect(rijen(`${tip} ${WIS} ${VERS} ${CLAIM} ${RIJ('oud', 'j.status')}`)).toEqual(['R:running']);
   });
 
   it('boekt het bedrag van een laat afgeronde job, en wist zijn antwoord bij de volgende run', () => {

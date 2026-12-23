@@ -200,7 +200,10 @@ describe.skipIf(!rlsTestsConfigured)('het dagbudget bij de start van een AI-job'
       const los = await adminDb().from('ai_jobs').update({ user_id: null }).eq('id', id!);
       expect(los.error).toBeNull();
 
-      expect(await claim(id!)).toEqual({ gestart: false, reden: 'ai_job_zonder_persoon' });
+      // Batch M: een job zonder persoon draagt sinds 0344 nooit een vraag (CHECK ai_jobs_zonder_persoon_zonder_tekst), dus
+      //    de poort van 0401 (QS8-971, `ai_vraag_is_leeg`) weigert hem eerst: triggers gaan op naam. De weigering is de
+      //    belofte; de reden `ai_job_zonder_persoon` van 0402 is in dit schema niet meer te bereiken.
+      expect(await claim(id!)).toEqual({ gestart: false, reden: 'ai_vraag_is_leeg' });
       await adminDb().from('ai_jobs').delete().eq('id', id!);
     },
     TEST_TIMEOUT,

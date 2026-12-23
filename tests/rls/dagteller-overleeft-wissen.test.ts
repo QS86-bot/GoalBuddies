@@ -76,8 +76,9 @@ const EMMERS = ['bewijsfotos', 'chatfotos', 'avatars', 'todofotos'] as const;
 const GROEP = proefId(0);
 
 /** Elke uuid die dit bestand zelf schrijft — en dus als enige mag opruimen. */
-const UPLOADERS = [proefId(1), proefId(2), proefId(3), proefId(10)];
-const ALLE_PROEF_IDS = [GROEP, ...UPLOADERS, proefId(4)];
+// Batch M: proefId(4) is de uploader van de vierde emmer, `todofotos` (QS8-901), en hoort hier dus ook bij.
+const UPLOADERS = [proefId(1), proefId(2), proefId(3), proefId(4), proefId(10)];
+const ALLE_PROEF_IDS = [GROEP, ...UPLOADERS];
 
 /**
  * De `where` waarmee dit bestand zijn eigen sleutels aanwijst — en niets anders.
