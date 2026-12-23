@@ -124,6 +124,9 @@ export const nl = {
   // ⚠️ Migratie 0387 (QS8-926, B66). Over de groep: geen {naam}, geen titel, geen week.
   'systeembericht.approval_required_on': 'Een voltooiing in deze groep vraagt weer om goedkeuring van een buddy.',
   'systeembericht.approval_required_off': 'Een voltooiing in deze groep vraagt niet meer om goedkeuring van een buddy.',
+  // ⚠️ Migratie 0432 (QS8-1048, besluit A). De persoon en de gebeurtenis: geen regel, geen getal, geen week.
+  'systeembericht.approval_rule_changed':
+    '{naam} heeft de goedkeuringsregel van deze groep veranderd. Een week die al ingediend is, houdt de regel van toen.',
   'systeembericht.organisatie_gearchiveerd': '{actor} heeft de organisatie gearchiveerd.',
   'systeembericht.organisatie_gearchiveerd_zonder_naam': 'Een beheerder heeft de organisatie gearchiveerd.',
 
