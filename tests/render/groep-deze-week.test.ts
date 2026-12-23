@@ -189,25 +189,27 @@ describe('de adempauze en de weekpas op het groepsscherm (QS8-958)', () => {
 
 describe('niveau en XP op het groepsscherm (QS8-957)', () => {
   const zin = (niveau: number, xp: number) => t('lid.niveau', { niveau, xp });
+  // Met een getal ervoor: de uitleg bij het koppelen noemt "je niveau en je XP" ook.
+  const standen = (tekst: string) => tekst.match(/\d+ XP/g) ?? [];
 
   it('staat bij wie het deelt, en bij wie ontbreekt staat er niets', async () => {
     net.xp.data = [{ user_id: 'u-bram', totaal: 210, niveau: 4 }];
     const tekst = (await scherm()).tekst();
     expect(tekst).toMatch(new RegExp(`Bram(?:(?!Cor).)*${zin(4, 210)}(?:(?!Cor).)*Cor`));
-    expect(keer(tekst, 'XP'), 'bij Cor en Dee geen woord over niveau').toBe(1);
+    expect(standen(tekst), 'bij Cor en Dee geen woord over niveau').toEqual(['210 XP']);
   });
 
   it('zwijgt bij een storing, en meldt die wel', async () => {
     net.xp = { data: null, error: { message: 'weg' } };
     const tekst = (await scherm()).tekst();
     expect(tekst).toContain('Bram');
-    expect(tekst).not.toContain('XP');
+    expect(standen(tekst)).toEqual([]);
     expect(net.gemeld).toEqual(['groups.xp']);
   });
 
   it('toont niets als het antwoord een andere vorm heeft dan afgesproken', async () => {
     net.xp.data = [{ user_id: 'u-bram', totaal: '210', niveau: 4 }];
-    expect((await scherm()).tekst()).not.toContain('XP');
+    expect(standen((await scherm()).tekst())).toEqual([]);
     expect(net.gemeld).toEqual(['groups.xp']);
   });
 });
