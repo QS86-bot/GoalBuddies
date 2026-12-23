@@ -692,4 +692,213 @@ describe.skipIf(!rlsTestsConfigured)('de eigenaar haalt de stem weg die nog kon 
       SETUP_TIMEOUT,
     );
   });
+  /**
+   * ⚠️ **Besluit Quinten 23-12, vraag 1 = (b)** (security-review ronde 3). Na een vrijwillig vertrek was de drempel al
+   *    niet te halen, en dan stempelde tak 2 niet: de eigenaar zette een buddy eruit die om toelichting vroeg, en de
+   *    termijn keurde de week goed met één stem van de drie. Nu stempelt het zodra wie wegviel nog kon stemmen of
+   *    reageren en de drempel daarna nergens te halen is.
+   */
+  describe('na een vrijwillig vertrek is een buddy die nog kon reageren eruit zetten ook een stempel (besluit (b))', () => {
+    async function quorumDrie(label: string) {
+      const o = await createTestUser(`${label}-o`);
+      const [b1, b2, b3] = await Promise.all([
+        createTestUser(`${label}-b1`),
+        createTestUser(`${label}-b2`),
+        createTestUser(`${label}-b3`),
+      ]);
+      const g = await maakGroep(o, `Quorum3-${label}`);
+      await wordLid(b1, g);
+      await wordLid(b2, g);
+      await wordLid(b3, g);
+      await zetRegel(o, g, 'quorum', 3);
+      const w = await dienWeekIn(o, [g]);
+      expect(await drempel(w, g)).toBe(3);
+      await vertrek(b3, g);
+      expect(await stempel(w.goalId), 'B3 vertrok zelf').toBeNull();
+      return { o, b1, b2, g, w };
+    }
+
+    it(
+      'quorum 3: B3 vertrekt zelf, B1 vraagt om toelichting, de eigenaar zet B1 eruit: stempel, en B2 alleen is te weinig',
+      async () => {
+        const { o, b1, b2, g, w } = await quorumDrie('vb-toel');
+        await vraagToelichting(b1, w, g);
+        await zetEruit(o, g, b1);
+        expect(await stempel(w.goalId)).not.toBeNull();
+        await keurGoed(b2, w, g);
+        expect(await weekstatus(w), '1 van de 3').toBe('pending');
+        await blijftOpen(w);
+      },
+      SETUP_TIMEOUT,
+    );
+
+    it(
+      'quorum 3: B3 vertrekt zelf, de eigenaar zet B1 eruit die nog niet stemde: stempel',
+      async () => {
+        const { o, b1, b2, g, w } = await quorumDrie('vb-nog');
+        await zetEruit(o, g, b1);
+        expect(await stempel(w.goalId)).not.toBeNull();
+        await keurGoed(b2, w, g);
+        await blijftOpen(w);
+      },
+      SETUP_TIMEOUT,
+    );
+
+    it(
+      'must-allow: B3 vertrekt zelf, de eigenaar zet B1 eruit die al goedkeurde: geen stempel, pad 3',
+      async () => {
+        const { o, b1, b2, g, w } = await quorumDrie('vb-stemde');
+        await keurGoed(b1, w, g);
+        await keurGoed(b2, w, g);
+        await zetEruit(o, g, b1);
+        expect(await stempel(w.goalId), 'B1 kon niets meer doen').toBeNull();
+        await termijnKeurtGoed(w);
+      },
+      SETUP_TIMEOUT,
+    );
+    it(
+      'must-allow: een nieuwkomer die na het indienen toetrad eruit zetten, zet geen stempel en tilt de drempel niet op',
+      async () => {
+        const { o, b1, b2, g } = await quorumgroep('vb-nieuw');
+        const w = await dienWeekIn(o, [g]);
+        await keurGoed(b2, w, g);
+        await vertrek(b1, g);
+        // De week was nu al niet te halen: pad 3. Dan treedt een vreemde toe die nooit stemt (security-review ronde 4).
+        const s = await createTestUser('vb-nieuw-s');
+        await wordLid(s, g);
+        await zetEruit(o, g, s);
+        expect(await stempel(w.goalId), 'de nieuwkomer bepaalde de bevroren drempel niet').toBeNull();
+
+        const nieuw = await dienOpnieuwIn(w);
+        expect(await drempel(nieuw, g), 'de nieuwkomer telt niet mee in de ondergrens').toBe(1);
+        expect(await stempel(w.goalId)).toBeNull();
+      },
+      SETUP_TIMEOUT,
+    );
+    it(
+      'must-allow: een groep met een nieuwkomer ontkoppelen terwijl de week al nergens te halen was: geen stempel, pad 3',
+      async () => {
+        const o = await createTestUser('vb-ont-o');
+        const [b1, b2, c, d] = await Promise.all([
+          createTestUser('vb-ont-b1'),
+          createTestUser('vb-ont-b2'),
+          createTestUser('vb-ont-c'),
+          createTestUser('vb-ont-d'),
+        ]);
+        const g = await maakGroep(o, 'Quorum-vb-ont-g');
+        await wordLid(b1, g);
+        await wordLid(b2, g);
+        await zetRegel(o, g, 'quorum', 2);
+        const h = await maakGroep(o, 'Quorum-vb-ont-h');
+        await wordLid(c, h);
+        await wordLid(d, h);
+        await zetRegel(o, h, 'quorum', 2);
+        const w = await dienWeekIn(o, [g, h]);
+        await keurGoed(b2, w, g);
+        await keurGoed(c, w, h);
+        await vertrek(b1, g);
+        await vertrek(d, h);
+        const s = await createTestUser('vb-ont-s');
+        await wordLid(s, g);
+
+        const { error } = await o.db.from('goal_group_links').delete().eq('goal_id', w.goalId).eq('group_id', g.id);
+        if (error) throw new Error(`ontkoppelen: ${error.message}`);
+        expect(await stempel(w.goalId), 'de nieuwkomer in G maakte de drempel niet te halen').toBeNull();
+        await termijnKeurtGoed(w);
+      },
+      SETUP_TIMEOUT,
+    );
+    it(
+      'quorum 2: B2 trad toe vóór het opnieuw indienen en verhoogde zo de drempel; hem eruit zetten is een stempel (review ronde 5)',
+      async () => {
+        const o = await createTestUser('vb-tussen-o');
+        const b1 = await createTestUser('vb-tussen-b1');
+        const g = await maakGroep(o, 'Quorum-vb-tussen');
+        await wordLid(b1, g);
+        await zetRegel(o, g, 'quorum', 2);
+        const w = await dienWeekIn(o, [g]);
+        expect(await drempel(w, g), 'alleen B1 is lid').toBe(1);
+        await vraagToelichting(b1, w, g);
+
+        const b2 = await createTestUser('vb-tussen-b2');
+        await wordLid(b2, g);
+        const nieuw = await dienOpnieuwIn(w);
+        expect(await drempel(nieuw, g), 'B2 bepaalde deze drempel').toBe(2);
+        await keurGoed(b1, nieuw, g);
+        await vraagToelichting(b2, nieuw, g);
+        await zetEruit(o, g, b2);
+        expect(await stempel(w.goalId)).not.toBeNull();
+
+        // Vóór `blijftOpen()`: die zet `submitted_at` twintig dagen terug, en dan lijkt B2 een nieuwkomer.
+        const derde = await dienOpnieuwIn(nieuw);
+        expect(await drempel(derde, g), 'de ondergrens telt B2, die vóór de vorige indiening toetrad').toBe(2);
+        await keurGoed(b1, derde, g);
+        await blijftOpen(derde);
+      },
+      SETUP_TIMEOUT,
+    );
+    it(
+      'quorum 2: een nieuwkomer maskeert geen eerdere uitzetting: B1 eruit, dan de nieuwkomer eruit, is een stempel (review ronde 6)',
+      async () => {
+        const { o, b1, b2, g } = await quorumgroep('vb-masker');
+        const w = await dienWeekIn(o, [g]);
+        const n = await createTestUser('vb-masker-n');
+        await wordLid(n, g);
+
+        await zetEruit(o, g, b1);
+        expect(await stempel(w.goalId), 'B2 en de nieuwkomer kunnen nog').toBeNull();
+        await zetEruit(o, g, n);
+        expect(await stempel(w.goalId), 'zonder B1, die de eigenaar zelf eruit zette, is 2 niet te halen').not.toBeNull();
+        await keurGoed(b2, w, g);
+        expect(await weekstatus(w), '1 van de 2').toBe('pending');
+        await blijftOpen(w);
+      },
+      SETUP_TIMEOUT,
+    );
+    it(
+      'must-allow: twee nieuwkomers na elkaar eruit zetten terwijl de week al niet te halen was: geen stempel, pad 3',
+      async () => {
+        const { o, b1, b2, g } = await quorumgroep('vb-twee-nieuw');
+        const w = await dienWeekIn(o, [g]);
+        await keurGoed(b2, w, g);
+        await vertrek(b1, g);
+        const m = await createTestUser('vb-twee-nieuw-m');
+        await wordLid(m, g);
+        await zetEruit(o, g, m);
+        const n = await createTestUser('vb-twee-nieuw-n');
+        await wordLid(n, g);
+        await zetEruit(o, g, n);
+        expect(await stempel(w.goalId), 'geen van beide bepaalde de bevroren drempel').toBeNull();
+        await termijnKeurtGoed(w);
+      },
+      SETUP_TIMEOUT,
+    );
+    it(
+      'must-allow: na een eigen uitzetting en een vrijwillig vertrek een lege groep ontkoppelen zet geen stempel (review ronde 7)',
+      async () => {
+        const o = await createTestUser('vb-leeg-o');
+        const [b1, b2, b3] = await Promise.all([
+          createTestUser('vb-leeg-b1'),
+          createTestUser('vb-leeg-b2'),
+          createTestUser('vb-leeg-b3'),
+        ]);
+        const g = await maakGroep(o, 'Quorum-vb-leeg-g');
+        await wordLid(b1, g);
+        await wordLid(b2, g);
+        await wordLid(b3, g);
+        await zetRegel(o, g, 'quorum', 2);
+        const h = await maakGroep(o, 'Quorum-vb-leeg-h');
+        const w = await dienWeekIn(o, [g, h]);
+
+        await zetEruit(o, g, b1);
+        expect(await stempel(w.goalId), 'B2 en B3 kunnen nog').toBeNull();
+        await vertrek(b3, g);
+        await keurGoed(b2, w, g);
+        const { error } = await o.db.from('goal_group_links').delete().eq('goal_id', w.goalId).eq('group_id', h.id);
+        if (error) throw new Error(`ontkoppelen: ${error.message}`);
+        expect(await stempel(w.goalId), 'de lege groep haalde niemand weg; B1 heeft er niets mee te maken').toBeNull();
+      },
+      SETUP_TIMEOUT,
+    );
+  });
 });
