@@ -31,7 +31,11 @@ export type { Resultaat };
  *    voltooiing is.
  */
 
-export type Voltooiing = Tables<'completions'>;
+// ⚠️ Zonder `note` en `attachment_url`: die zijn niet uit de tabel leesbaar (0367,
+//    QS8-954). Een `select('*')` op deze tabel wordt geweigerd.
+export type Voltooiing = Omit<Tables<'completions'>, 'note' | 'attachment_url'>;
+const VOLTOOIING_KOLOMMEN =
+  'id,weekly_goal_id,user_id,achieved_level,cycle_start_date,superseded_by,submitted_at';
 /** `group_id` is de ene groep die hem mag lezen (QS8-956); hij komt met 0372 in de tabel. */
 export type DagZet = Tables<'daily_moves'> & { readonly group_id?: string | null };
 
@@ -158,7 +162,8 @@ export async function rondAf(
       // verplicht (NOT NULL); wat je stuurt maakt niet uit.
       cycle_start_date: '1970-01-01',
     })
-    .select('*')
+    // ⚠️ Geen `*`: `note` en `attachment_url` zijn niet uit de tabel leesbaar (0367).
+    .select(VOLTOOIING_KOLOMMEN)
     .single();
 
   if (error) {

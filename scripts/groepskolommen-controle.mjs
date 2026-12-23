@@ -218,14 +218,6 @@ export const CENSUS = {
     groepszichtbaar: false,
     kolommen: 'goal_id, user_id, antwoord, gevoelig, aangemaakt_op',
   },
-  completions: {
-    groepszichtbaar: true,
-    // ⚠️ `zelf_bevestigd` erbij op 22-12-2026 (QS8-926, 0387). **Kan hieruit iemands gemiste week worden afgeleid?** Nee:
-    //    de kolom bestaat alleen op een voltooiing, dus op een gehaalde week, en zegt dat die week zonder buddy telt (een
-    //    positief signaal; wie het niet is, is niet zichtbaar anders dan voorheen). Geen client schrijft hem (geen
-    //    kolomgrant, en een before-trigger overschrijft elke meegestuurde waarde).
-    kolommen: 'id, weekly_goal_id, user_id, achieved_level, note, attachment_url, cycle_start_date, submitted_at, superseded_by, zelf_bevestigd',
-  },
   // ⚠️ Niet meer groepszichtbaar sinds 0372 (QS8-956): `daily_moves_select` is eigenaar-only en de groep leest alleen via
   //    `groep_dagzetten()`. Rij 74 in 002.
   daily_moves: {

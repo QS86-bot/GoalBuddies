@@ -4,8 +4,8 @@
  * ⚠️ Dit is de ónderdeeltest. De belofte — "een bewijsfoto volgt zijn
  *    voltooiing" — staat in `een-bewijsfoto-volgt-zijn-voltooiing.test.ts`, en
  *    die kan groen blijven terwijl deze rood wordt en andersom. 📏 Dat is
- *    gemeten: met de leesfunctie op `security definer` blijft déze suite
- *    volledig groen en gaat de naadtest op één geval rood.
+ *    gemeten (bij 0227): met een leesfunctie die de status niet toetst blijft
+ *    déze suite volledig groen en gaat alleen de naadtest rood.
  */
 import { randomUUID } from 'node:crypto';
 
@@ -369,18 +369,17 @@ describe.runIf(beschikbaar)('de bewijsfoto-bucket (0227) en de kolomgrens (0229)
   });
 
   describe('de grendels die geen enkel scherm laat zien', () => {
-    it('houdt beide hulpfuncties op security invoker', () => {
-      // ⚠️⚠️ **Dit is de grendel van deze branch.** `mag_bewijsfoto_lezen()` moet
-      //    invoker blijven: met `definer` valt de RLS van `completions` weg en
-      //    daarmee het statusfilter dat die transitief erft van
-      //    `weekly_goals_select`. 📏 Gemeten: dan leest een groepsgenoot het
-      //    bewijs van een gemiste week.
+    it('houdt de schrijfhulp op invoker en de leeshulp op definer', () => {
+      // ⚠️ `mag_bewijsfoto_lezen()` was invoker tot 0367: sinds `attachment_url`
+      //    niet meer in de kolomgrant staat, kan de opzoeking op pad niet anders
+      //    dan als definer. Het statusfilter dat ze van de RLS erfde, staat nu in
+      //    `mag_bewijs_zien()`; de naadtest toetst het op een gemiste week.
       const definers = psql(
-        `select count(*) from pg_proc
+        `select string_agg(proname, ',' order by proname) from pg_proc
           where proname in ('mag_bewijsfoto_lezen', 'mag_weekdoel_van_mij')
             and prosecdef`,
       );
-      expect(definers).toBe('0');
+      expect(definers).toBe('mag_bewijsfoto_lezen');
     });
 
     it('pint pg_temp achteraan in het zoekpad van elke nieuwe functie', () => {
@@ -389,6 +388,7 @@ describe.runIf(beschikbaar)('de bewijsfoto-bucket (0227) en de kolomgrens (0229)
       const zonder = psql(
         `select count(*) from pg_proc
           where proname in ('mag_bewijsfoto_lezen', 'mag_weekdoel_van_mij',
+                            'mag_bewijs_zien', 'voltooiing_bewijs',
                             'bewaak_bewijsfoto_aantal', 'wis_bewijsfotos_van_vertrekker')
             and not (coalesce(array_to_string(proconfig, ','), '') like '%pg_temp%')`,
       );

@@ -97,7 +97,7 @@ describe('ontleed', () => {
 });
 
 describe('de census zelf', () => {
-  it('draagt de negenenveertig relaties met een tabelbrede SELECT-grant', () => {
+  it('draagt de vijfenvijftig relaties met een tabelbrede SELECT-grant', () => {
     // 📏 Gemeten op 14-09-2026 tegen een verse opbouw (269 migraties): 40
     //    tabellen én 4 views. Die views ontbraken tot de security-ronde —
     //    `relkind in ('r','p')` sloot ze uit terwijl `pg_default_acl` objtype
@@ -149,7 +149,9 @@ describe('de census zelf', () => {
     // ⚠️ **Nog steeds 55 sinds 0383 (QS8-906), en dat is een wissel.** `todo_details` erbij, eigenaar-only. `todo_items`
     //    eraf: die heeft geen tabelbrede SELECT meer.
     // ⚠️ `todo_fotos` erbij (QS8-901, 0386): de foto's in To-do, eigenaar-only.
-    expect(Object.keys(CENSUS)).toHaveLength(56);
+    // ⚠️ **55 na de batch van ronde 2, en dat was 56.** `completions` eruit (QS8-954): `note` en
+    //    `attachment_url` zijn niet meer tabelbreed leesbaar.
+    expect(Object.keys(CENSUS)).toHaveLength(55);
   });
 
   it('heeft de vier views erin', () => {
@@ -175,7 +177,8 @@ describe('de census zelf', () => {
     // ⚠️ 22 sinds 0307: `breathers_select` is eigenaar-only (besluit 19-11-2026).
     // ⚠️ 21 sinds 0372: `daily_moves_select` is eigenaar-only (QS8-956).
     // ⚠️ 20 sinds 0383: `todo_items` is nog groepszichtbaar, maar per kolom (QS8-906). `todo_details` is van de eigenaar.
-    expect(groeps).toHaveLength(20);
+    // ⚠️ 19 na ronde 2: `completions` heeft geen tabelbrede grant meer (QS8-954).
+    expect(groeps).toHaveLength(19);
     expect(groeps).not.toContain('todo_details');
     expect(groeps).not.toContain('todo_fotos');
     expect(groeps).not.toContain('breathers');
