@@ -7,8 +7,8 @@ import {
   pasPlanToe,
   planUit,
   rijenUitPlan,
+  startAlsHijWacht,
   vraagPlan,
-  werkJobAf,
   type VoorstelPlan,
 } from '@/modules/ai';
 import { useProfiel, useSession, userClock } from '@/modules/auth';
@@ -123,7 +123,7 @@ export default function PlanUitEenZin() {
     // ⚠️ Aanzetten en dan pas kijken, en de uitkomst hiervan wordt niet
     //    afgewacht — `kijk()` onderscheidt `done` van `failed` zelf. Zelfde
     //    volgorde als in het coachscherm.
-    await werkJobAf(aanvraag.waarde.jobId);
+    await startAlsHijWacht(aanvraag.waarde);
     void kijk(aanvraag.waarde.jobId);
   }
 
