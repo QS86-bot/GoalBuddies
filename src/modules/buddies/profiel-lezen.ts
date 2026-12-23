@@ -48,7 +48,7 @@ export interface ProfielDoel {
 }
 
 /**
- * Waar iemand deze week voor gaat — QS8-960, migratie 0368.
+ * Waar iemand deze week voor gaat — QS8-960, migratie 0370.
  *
  * ⚠️ Zonder status, datum of week-id: het scherm kan er dus geen stand van maken. Een doel zonder rij kan van alles
  *    betekenen (geen ja, geen weekdoel, afgesloten, niets gekoppeld) en het scherm zegt daar niets over.

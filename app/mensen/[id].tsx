@@ -47,7 +47,7 @@ import { useVolgTaal } from '@/shared/i18n/react';
  *    bevat ze niet, ze zijn dus geen verborgen tab maar afwezig. Voor jezelf
  *    openen ze de eigen schermen; die lezen de sessie en negeren parameters.
  *
- * ⚠️ Bij een doel staan titel, vloer en plafond van de lopende week, alleen van wie ja zei (QS8-960, 0368). Staat er niets,
+ * ⚠️ Bij een doel staan titel, vloer en plafond van de lopende week, alleen van wie ja zei (QS8-960, 0370). Staat er niets,
  *    dan zegt het scherm daar ook niets over: "geen weekdoel" zou verraden wie nee zei.
  *
  * ⚠️ Geen reeks, punten, datums of weekstatus op dit scherm, ook in een open

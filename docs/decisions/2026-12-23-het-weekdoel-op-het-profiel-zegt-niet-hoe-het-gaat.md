@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Gebouwd 23-12-2026 (QS8-960), migratie 0368. Landt na QS8-925 (0367) |
+| **Status** | Gebouwd 23-12-2026 (QS8-960), migratie 0370. Landt na QS8-925 (0369) |
 | **Besluit** | Quinten: DR4 "half" (21-12-2026), h7 (a) en h1 (a) (22-12-2026) |
 | **Raakt** | `002-domeinregel7-oppervlakken.md` rij 73 en §7b |
 
@@ -21,7 +21,7 @@ gedeelde groep hangt en van iemand die in díe groep ja zei. Verder niets.
    of hem blokkeerde. Dat volgt uit h7 en toestemming per lid samen; oplossen kan alleen door een van die twee los te laten.
 3. **Het ja en de koppeling gelden voor dezelfde groep.** Een ja in groep A opent niets via groep B.
 4. **Een RPC en geen policy.** RLS kan geen kolommen beperken, en `lid_deelt_met_groep()` heeft met opzet geen
-   client-grant (0367).
+   client-grant (0369).
 5. **Je eigen profiel toont wat je groep ziet.** Zonder ja staat het weekdoel daar dus niet.
 6. **Alleen de laatste cyclusstart in het venster van zeven dagen.** Na het verzetten van de startdag vallen er soms
    twee in; dan is alleen de laatste de lopende week. Die week wordt bepaald zonder op de stand te letten.

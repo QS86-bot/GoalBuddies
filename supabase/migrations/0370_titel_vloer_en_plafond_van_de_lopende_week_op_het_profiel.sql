@@ -1,6 +1,6 @@
--- 0368_titel_vloer_en_plafond_van_de_lopende_week_op_het_profiel.sql — QS8-960: een groepsgenoot ziet op het profiel waar je deze week voor gaat, als je ja zei.
+-- 0370_titel_vloer_en_plafond_van_de_lopende_week_op_het_profiel.sql — QS8-960: een groepsgenoot ziet op het profiel waar je deze week voor gaat, als je ja zei.
 --
--- ⚠️ Stapelt op 0367 (QS8-925). Voorlopig nummer: wie als tweede merget, hernummert.
+-- ⚠️ Stapelt op 0369 (QS8-925). Voorlopig nummer: wie als tweede merget, hernummert.
 --
 -- ROLLBACK-PAD (geen gegevens; eerst de webclient terug, want die roept de functie aan):
 --   drop function if exists public.profiel_weekdoelen_van_lid(uuid);

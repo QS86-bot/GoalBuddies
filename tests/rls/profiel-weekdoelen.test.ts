@@ -15,7 +15,7 @@ import {
 import { psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * Titel, vloer en plafond van de lopende week op het profiel — QS8-960, migratie 0368.
+ * Titel, vloer en plafond van de lopende week op het profiel — QS8-960, migratie 0370.
  *
  * ⚠️ De belofte: met een ja precies die velden, en zonder ja, buiten de groep of na intrekken niets, ook niet met één
  *    verzoek. En het antwoord naast `weekly_goals` verraadt nooit dat een week misging of is opgegeven.

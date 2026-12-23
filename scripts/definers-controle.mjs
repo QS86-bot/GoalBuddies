@@ -603,13 +603,13 @@ export function beoordeel(gevonden, register = REGISTER, soort = undefined) {
 const LEESREGISTER = new Map([
   [
     'mijn_groepstoestemmingen',
-    'Poort: `m.user_id = auth.uid()` op `group_members` (QS8-925, 0367). Geeft je eigen actieve groepen met je eigen ' +
+    'Poort: `m.user_id = auth.uid()` op `group_members` (QS8-925, 0369). Geeft je eigen actieve groepen met je eigen ' +
       'antwoord; de parameter kiest een groep en nooit een persoon. Niemands week is eruit af te leiden. ' +
       '`tests/rls/groepstoestemming.test.ts`: een ander krijgt zijn eigen rij, een buitenstaander nul rijen.',
   ],
   [
     'zet_groepstoestemming',
-    'Poort: actief lidmaatschap van `auth.uid()`, anders `not_member` (QS8-925, 0367). Leest en schrijft alleen de ' +
+    'Poort: actief lidmaatschap van `auth.uid()`, anders `not_member` (QS8-925, 0369). Leest en schrijft alleen de ' +
       'eigen rij en het eigen spoor; er is geen parameter voor een ander lid.',
   ],
   [
@@ -679,7 +679,7 @@ const LEESREGISTER = new Map([
   // ⚠️ Dit is de klasse waar domeinregel 7 aan hangt. Bij élk van deze negen geldt
   //    de vraag uit CLAUDE.md: kan hieruit iemands gemiste week worden afgeleid,
   //    en kan iemand dat met één API-verzoek uitlezen buiten de UI om?
-  ['profiel_weekdoelen_van_lid', 'Poort op `lid_deelt_met_groep(l.group_id, p_user)` per koppeling (0368, QS8-960): beiden lid van dezelfde groep, het lid zei ja, geen team, archief, automatische of ooit vindbare groep en geen blokkade. Geeft titel, vloer en plafond, en nooit een week die `weekly_goals_select` voor een groepsgenoot verbergt: anders zegt het verschil tussen de twee dat de week misging. Getoetst door tests/rls/profiel-weekdoelen.test.ts.'],
+  ['profiel_weekdoelen_van_lid', 'Poort op `lid_deelt_met_groep(l.group_id, p_user)` per koppeling (0370, QS8-960): beiden lid van dezelfde groep, het lid zei ja, geen team, archief, automatische of ooit vindbare groep en geen blokkade. Geeft titel, vloer en plafond, en nooit een week die `weekly_goals_select` voor een groepsgenoot verbergt: anders zegt het verschil tussen de twee dat de week misging. Getoetst door tests/rls/profiel-weekdoelen.test.ts.'],
   ['groep_teller', 'Lidmaatschapspoort: `where is_group_member(p_group_id)` — geen lid, nul rijen. Telt alleen omhoog (domeinregel 7).'],
   ['ketting_stand', 'Lidmaatschapspoort: `where is_group_member(p_group_id)`. Geeft `{schakels, in_aanmerking, voltallig}` en nooit een naam.'],
   ['deel_prestatie', 'Poort op `badges.user_id = auth.uid()` (alleen een prestatie die je zelf hebt) en op `is_group_member(p_group_id)`; schrijft één systeembericht zonder naam, titel of niveau. Getoetst door tests/rls/prestatie-delen.test.ts met echte JWT\'s.'],

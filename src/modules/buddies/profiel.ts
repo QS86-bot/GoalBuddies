@@ -51,7 +51,7 @@ export {
 } from './profiel-lezen';
 export { PROFIEL_RPC_KOLOMMEN } from './profiel-kolommen';
 
-// Nieuw in 0368; `types:db` kent hem pas na de uitrol.
+// Nieuw in 0370; `types:db` kent hem pas na de uitrol.
 const rpcDb = (): SupabaseClient => supabase() as unknown as SupabaseClient;
 
 /** Het antwoord van een RPC, of een leesbare fout; de technische fout gaat naar `reportError`. */

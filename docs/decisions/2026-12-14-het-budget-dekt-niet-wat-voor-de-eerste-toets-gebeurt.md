@@ -12,7 +12,7 @@ De toets staat tussen twee bakken, en op is op: `tijd_op: true` en geen fout.
 `koppelen` laat het uur open bij `tijd_op` (QS8-865), en het commentaar over `BAKKEN_PER_RONDE`
 was al weg.
 
-**Besluit: géén migratie 0367.** De opdracht vroeg om het budget in 0367 te verlagen. Het staat al
+**Besluit: géén migratie 0369.** De opdracht vroeg om het budget in 0369 te verlagen. Het staat al
 op 6 s, en de meting hieronder vraagt geen andere waarde. Een migratie die een functie woordelijk
 opnieuw definieert, kost een uitrol en een kans op registerdrift, en levert niets op. Dit is een
 afwijking van de opdracht, op grond van wat er op `main` stond. Hij staat in het issue en in de

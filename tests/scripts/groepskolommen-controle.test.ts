@@ -138,7 +138,7 @@ describe('de census zelf', () => {
     //    klassementuitnodiging, eigenaar-only zoals `groep_demping`.
     // ⚠️ **48 sinds 0346, en dat was 47.** `weekpas_vensters` erbij (QS8-756): het achteraf-venster van de
     //    weekpas, eigenaar-only, want een open venster is een gemiste week.
-    // ⚠️ **50 sinds 0367, en dat was 48.** `groep_toestemming` en `groep_toestemming_events` erbij (QS8-925):
+    // ⚠️ **50 sinds 0369, en dat was 48.** `groep_toestemming` en `groep_toestemming_events` erbij (QS8-925):
     //    eigenaar-only; rij 69 in `docs/decisions/002-domeinregel7-oppervlakken.md`.
     expect(Object.keys(CENSUS)).toHaveLength(50);
   });
