@@ -447,7 +447,7 @@ describe('wat Beschermd belooft en wat het niet belooft (QS8-798, A57)', () => {
   });
 
   it('zegt bij elke koppeluitleg wanneer de groep je notities en foto\u2019s ziet (QS8-992)', () => {
-    // 0367: `note` en de bewijsfoto zijn voor een groepsgenoot alleen leesbaar zolang de week `pending` is.
+    // 0419: `note` en de bewijsfoto zijn voor een groepsgenoot alleen leesbaar zolang de week `pending` is.
     const sleutels = [
       'koppel.uitleg_beschermd',
       'koppel.uitleg_open',
@@ -456,10 +456,10 @@ describe('wat Beschermd belooft en wat het niet belooft (QS8-798, A57)', () => {
     ] as const;
     for (const sleutel of sleutels) {
       expect(nl[sleutel], `nl:${sleutel}`).toContain(
-        'Je notities en foto\u2019s alleen zolang een week op een oordeel wacht.',
+        'Je notities en foto\u2019s alleen zolang een week op een oordeel wacht, of als je er zelf een deelt.',
       );
       expect(en[sleutel], `en:${sleutel}`).toContain(
-        'Your notes and photos only while a week is waiting for a verdict.',
+        'Your notes and photos only while a week is waiting for a verdict, or when you share one yourself.',
       );
     }
   });

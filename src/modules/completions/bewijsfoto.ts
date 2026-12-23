@@ -47,6 +47,12 @@ export const BEWIJSFOTO_BUCKET = 'bewijsfotos';
 export const BEWIJSFOTO_GELDIGHEID_S = 900;
 
 /**
+ * Een foto die je zelf met je groep deelde: één minuut (QS8-962). Intrekken hoort direct te sluiten, en een URL die al
+ * getekend is, volgt de policy niet meer. Een minuut is genoeg om hem te laden.
+ */
+export const GEDEELDE_FOTO_GELDIGHEID_S = 60;
+
+/**
  * De beeldtypes die de bucket accepteert.
  *
  * ⚠️ Een kopie van `allowed_mime_types` in migratie 0227 — de bucket is de
@@ -151,13 +157,14 @@ export async function verwijderBewijsfoto(pad: string): Promise<void> {
  */
 export async function tekenBewijsfotos(
   paden: readonly (string | null)[],
+  geldigheid: number = BEWIJSFOTO_GELDIGHEID_S,
 ): Promise<ReadonlyMap<string, string>> {
   const uniek = [...new Set(paden.filter((p): p is string => typeof p === 'string' && p !== ''))];
   if (uniek.length === 0) return new Map();
 
   const { data, error } = await supabase()
     .storage.from(BEWIJSFOTO_BUCKET)
-    .createSignedUrls(uniek, BEWIJSFOTO_GELDIGHEID_S);
+    .createSignedUrls(uniek, geldigheid);
 
   if (error) {
     reportError(error, 'bewijsfoto.tekenen', { aantal: uniek.length });
@@ -191,11 +198,12 @@ export async function tekenBewijsfotos(
 export async function metGetekendeBewijsfotos<T, K extends keyof T>(
   rijen: readonly T[],
   veld: K,
+  geldigheid: number = BEWIJSFOTO_GELDIGHEID_S,
 ): Promise<readonly T[]> {
   if (rijen.length === 0) return rijen;
 
   const paden = rijen.map((r) => r[veld] as unknown as string | null);
-  const getekend = await tekenBewijsfotos(paden);
+  const getekend = await tekenBewijsfotos(paden, geldigheid);
 
   return rijen.map((rij) => {
     const pad = rij[veld] as unknown as string | null;

@@ -101,3 +101,12 @@ export {
 } from './applaus-schemas';
 
 export { geverNamen, metEigenSoort, nieuwePorties } from './applaus-weergave';
+
+export {
+  fetchDeelkeuzes,
+  fetchGedeeld,
+  zetWeekdeling,
+  type Deelkeuze,
+  type GedeeldePagina,
+  type GedeeldItem,
+} from './delen';

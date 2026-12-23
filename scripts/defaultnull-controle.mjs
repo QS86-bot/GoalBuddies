@@ -136,6 +136,18 @@ export const GEEN_AANROEPER_STUURT_NULL = {
       'De hele geschiedenis is het weglaten van de sleutel en geen `null`: ' +
       '`vanaf === null ? {} : { p_vanaf: vanaf }` (QS8-969).',
   },
+  'zet_weekdeling.p_completion_id': {
+    bestand: 'src/modules/completions/delen.ts',
+    reden: 'Zonder bekende indiening gaat de sleutel weg: `...(completionId === null ? {} : { p_completion_id: … })` (QS8-962).',
+  },
+  'gedeeld_in_groep.p_voor': {
+    bestand: 'src/modules/completions/delen.ts',
+    reden: 'De eerste pagina laat de cursor weg: `...(na === null ? {} : { p_voor: …, p_voor_id: … })` (QS8-962).',
+  },
+  'gedeeld_in_groep.p_voor_id': {
+    bestand: 'src/modules/completions/delen.ts',
+    reden: 'De eerste pagina laat de cursor weg: `...(na === null ? {} : { p_voor: …, p_voor_id: … })` (QS8-962).',
+  },
   'mijn_groepstoestemmingen.p_group_id': {
     bestand: 'src/modules/buddies/toestemming.ts',
     reden:

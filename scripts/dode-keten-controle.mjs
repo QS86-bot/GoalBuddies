@@ -334,7 +334,7 @@ export const WACHT_OP_EEN_BESLUIT = {
   //    (`vraagTeamafronding()` en `keurTeamafrondingGoed()`, de kaart op `app/teamdoel/[id].tsx`).
   // ⚠️ `mijn_klassementen()` (0338) stond hier tot 06-12-2026: de migratie landde vóór zijn scherm (QS8-666, 3c-db). 3c-ui heeft de aanroeper gebouwd
   //    (`fetchMijnKlassementen()` in de route `app/groep/klassementen.tsx`) en de rij is weg.
-  // ⚠️ `lid_deelt_met_groep()` (0370, QS8-925) stond hier tot 23-12-2026: `profiel_weekdoelen_van_lid()` (0373, QS8-960) en `mag_open_week_zien()` (0420, QS8-969) lezen hem.
+  // ⚠️ `lid_deelt_met_groep()` (0370, QS8-925) stond hier tot 23-12-2026: `profiel_weekdoelen_van_lid()` (0373, QS8-960), `mag_open_week_zien()` (0420, QS8-969) en `zet_weekdeling()` (0423, QS8-962) lezen hem.
 };
 
 /** Bestanden waarin een aanroep als "productie" telt. Tests en scripts niet. */
@@ -718,6 +718,10 @@ export const GEDEELDE_WAARDEN = {
   //    schrijft `keur_teamdoel_goed()` sinds QS8-662 (0326). `archived` schrijft
   //    `archiveer_organisatie()` sinds QS8-880 (0364), als enige.
   active: ['goals', 'group_members', 'groups', 'organization_members', 'organizations', 'team_goals'],
+  // QS8-925 (0370) en QS8-955 (0367), met de hand nagelopen: de app schrijft beide waarden in beide tabellen, via
+  // `zet_groepstoestemming()` en via de insert in `src/modules/goals/gevoeligheid.ts`.
+  ja: ['doel_gevoeligheid', 'groep_toestemming'],
+  nee: ['doel_gevoeligheid', 'groep_toestemming'],
   // QS8-835 (0345): de jobnamen van `pg_cron`. `uurjob_aanroepen` en `uurjob_slot`
   // dragen dezelfde CHECK-lijst; `roep_uurjob_aan()` en `neem_uurjob_slot()` schrijven
   // ze, en `tests/scripts/uurjobs-controle.test.ts` legt ze naast `PG_CRON_JOBS`.

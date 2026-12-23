@@ -75,7 +75,7 @@ export const BRUGGEN: readonly Brug[] = [
   {
     pad: 'src/modules/goals/gevoeligheid.tijdelijk.ts',
     sleutel: 'doel_gevoeligheid',
-    reden: 'migratie 0367 (QS8-955) staat nog niet op productie; het antwoord op de gevoeligheidsvraag',
+    reden: 'migratie 0369 (QS8-955) staat nog niet op productie; het antwoord op de gevoeligheidsvraag',
   },
   {
     pad: 'src/modules/buddies/deelbevestiging.tijdelijk.ts',

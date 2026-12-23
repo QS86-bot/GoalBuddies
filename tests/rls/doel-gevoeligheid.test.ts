@@ -11,7 +11,7 @@ import {
 } from './harness';
 
 /**
- * Het antwoord op de gevoeligheidsvraag is van de eigenaar alleen — migratie 0367, QS8-955.
+ * Het antwoord op de gevoeligheidsvraag is van de eigenaar alleen — migratie 0369, QS8-955.
  *
  * ⚠️ De belofte: "alleen jij ziet je antwoord". Een groepsgenoot die het doel wél ziet, is de toets die telt; een
  *    vreemde die niets ziet bewijst weinig.
@@ -19,7 +19,7 @@ import {
 
 const TIMEOUT = 180_000;
 
-describe.skipIf(!rlsTestsConfigured)('het antwoord op de gevoeligheidsvraag (0367)', () => {
+describe.skipIf(!rlsTestsConfigured)('het antwoord op de gevoeligheidsvraag (0369)', () => {
   let eigenaar: TestUser;
   let genoot: TestUser;
   let doel: string;

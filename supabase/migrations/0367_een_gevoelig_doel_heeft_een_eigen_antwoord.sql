@@ -1,4 +1,4 @@
--- 0367_een_gevoelig_doel_heeft_een_eigen_antwoord.sql — QS8-955: of een doel over gezondheid of een verslaving gaat, staat apart en alleen bij de eigenaar
+-- 0369_een_gevoelig_doel_heeft_een_eigen_antwoord.sql — QS8-955: of een doel over gezondheid of een verslaving gaat, staat apart en alleen bij de eigenaar
 --
 -- ROLLBACK-PAD (voegt alleen toe; na uitrol staan er antwoorden van gebruikers in, dus eerst `pg_dump`):
 --   drop table if exists public.doel_gevoeligheid;

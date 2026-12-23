@@ -348,6 +348,11 @@ export const CENSUS = {
   },
   // ⚠️ Niet groepszichtbaar (0370, rij 73 in 002): vier policies op `user_id = auth.uid()`. Een groepsgenoot die hier
   //    iets leest, weet wie nee zei.
+  // Niet groepszichtbaar (0423, rij 93 in 002): de groep leest de uitkomst via `gedeeld_in_groep()`, nooit de keuze zelf.
+  week_delingen: {
+    groepszichtbaar: false,
+    kolommen: 'completion_id, group_id, soort, user_id, goal_id, zichtbaar_vanaf, gedeeld_op',
+  },
   groep_toestemming: {
     groepszichtbaar: false,
     kolommen: 'user_id, group_id, antwoord, tekstversie, beantwoord_op',

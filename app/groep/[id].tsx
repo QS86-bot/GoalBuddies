@@ -51,6 +51,7 @@ import { fetchIsTeamgroep } from '@/modules/organisaties';
 import { DeelStap } from '@/schermen/doel/DeelBevestiging';
 import {
   DempGroep,
+  GedeeldBlok,
   GroepsDagzetten,
   groepInhoud,
   GroepstakenKaart,
@@ -408,6 +409,9 @@ export default function GroepDetail() {
             </Card>
 
             {isTeamgroep(s.groep) ? null : <GroepstakenKaart key={id} groupId={id ?? ''} userId={userId ?? ''} />}
+            {s.groep === null || isTeamgroep(s.groep) || !userId ? null : (
+              <GedeeldBlok groupId={s.groep.id} userId={userId} />
+            )}
 
             <TeamdoelenIngang groupId={id} />
 

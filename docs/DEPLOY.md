@@ -684,6 +684,15 @@ Speel hem af **in één transactie** (`psql --single-transaction -f …`), en da
 dropt `goal_dashboard` en `koppelbare_doelen()` en maakt ze opnieuw; breekt hij halverwege af, dan laadt geen doelenlijst.
 Nameten: `select has_column_privilege('authenticated','public.goals','updated_at','select');` geeft `f`.
 
+### 2.5l Zelf een notitie of foto delen (QS8-962, migratie 0423): na 0419, in hetzelfde venster
+
+0423 leest `mag_bewijs_zien()` uit 0419, de poort uit 0370 en `doel_gevoeligheid` uit 0367, dus hij komt na die drie. De
+webclient van QS8-962 roept drie functies uit 0423 aan. Staat die client er eerder, dan tonen het deelblok bij het afronden
+en het blok op de groepspagina een laadfout. Afronden zelf blijft werken.
+
+In de batch van ronde 2 zit QS8-962 in dezelfde bundel als QS8-954, dus in de webclient van stap 2 van §2.5e. Pas 0423 toe
+in stap 3, direct na 0419 en 0420 (en 0421 en 0422), zodat die laadfout alleen in dat korte venster staat.
+
 ### 2.5d Een adempauze geeft een verbruikte weekpas terug (QS8-861, migratie 0353) — volgorde
 
 ⚠️ **Pas na de uitrol van 0344–0348, en 0353 vóór `deploy-web`.** De bundel van QS8-861 zegt in

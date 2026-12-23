@@ -119,6 +119,11 @@ Je notitie en bewijsfoto bij een week zijn voor groepsgenoten alleen te lezen zo
 database dwingt dat af.
 [/NOG NIET GEBOUWD, QS8-954]
 
+[NOG NIET LIVE, QS8-962]
+Je kunt per week zelf je notitie of je bewijsfoto met een groep delen. Dat staat standaard uit. Je groep ziet het zodra je
+week is goedgekeurd, 7 dagen lang. Je kunt het altijd weer uitzetten; wat iemand al gezien heeft, haal je niet terug.
+[/NOG NIET LIVE, QS8-962]
+
 ## 6. Welke andere partijen je gegevens krijgen
 
 | Partij | Waarvoor | Waar |

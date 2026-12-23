@@ -152,6 +152,21 @@ const SLEUTELS_VOOR_DE_SPLITSING: readonly string[] = [
   // QS8-1017, bewust erbij: de regel en de knop onder een week waar niemand meer kan goedkeuren.
   'vandaag.wachtend_zonder_buddy',
   'vandaag.wachtend_naar_doel',
+  // QS8-962, bewust erbij: zelf een notitie of foto delen.
+  'delen.dicht',
+  'delen.eerst',
+  'delen.geen_groep',
+  'delen.geen_ja',
+  'delen.gevoelig',
+  'delen.kop',
+  'delen.laden_mislukt',
+  'delen.met',
+  'delen.niets',
+  'delen.open',
+  'delen.opnieuw',
+  'delen.terug',
+  'delen.uitleg',
+  'delen.vooraf_mislukt',
 ];
 
 const WORTEL = join(__dirname, '..', '..');
