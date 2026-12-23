@@ -88,6 +88,7 @@ describe('elke manier om een doel te maken eindigt bij de vraag wie meedoet', ()
     expect(schermen.map((s) => s.pad).sort()).toEqual([
       'app/doel/nieuw.tsx',
       'app/doel/plan.tsx',
+      'app/doel/sjablonen.tsx',
     ]);
   });
 

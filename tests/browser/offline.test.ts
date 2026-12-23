@@ -3,6 +3,7 @@ import { createServer, type Server } from 'node:http';
 import { createRequire } from 'node:module';
 import type { AddressInfo } from 'node:net';
 import { extname, join, relative, resolve, sep } from 'node:path';
+import { crc32 } from 'node:zlib';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
@@ -108,7 +109,21 @@ function laadPlaywright(): Pw | null {
   }
 }
 
-/** Serveert de export zoals Hostinger: via de gegenereerde `.htaccess`. */
+/**
+ * Wat de CDN van Hostinger met elke PNG doet (QS8-1003, gemeten 23-12-2026): een
+ * geldige PNG met andere bytes. Hier een `tEXt`-blok vlak vóór `IEND`; met een
+ * worker die de som van een PNG toetst, installeert de schil hierop niet.
+ */
+function hercodeer(png: Buffer): Buffer {
+  const data = Buffer.from('tEXtComment\0hcdn', 'latin1');
+  const blok = Buffer.alloc(data.length + 8);
+  blok.writeUInt32BE(data.length - 4, 0);
+  data.copy(blok, 4);
+  blok.writeUInt32BE(crc32(data), data.length + 4);
+  return Buffer.concat([png.subarray(0, -12), blok, png.subarray(-12)]);
+}
+
+/** Serveert de export zoals Hostinger: via de gegenereerde `.htaccess`, en met hercodeerde PNG's. */
 function startServer(poort = 0): Server {
   const bestanden = bestandenIn(EXPORT).map((pad) => relative(EXPORT, pad).split(sep).join('/'));
   const htaccess = htaccessInhoud(bestanden.filter((pad) => /\[[^/]+\]\.html$/.test(pad)));
@@ -121,7 +136,7 @@ function startServer(poort = 0): Server {
     }
     const pad = join(EXPORT, uitkomst.bestand.replace(/^\//, ''));
     antwoord.writeHead(200, { 'content-type': TYPES[extname(pad)] ?? 'application/octet-stream' });
-    antwoord.end(readFileSync(pad));
+    antwoord.end(extname(pad) === '.png' ? hercodeer(readFileSync(pad)) : readFileSync(pad));
   }).listen(poort, '127.0.0.1');
 }
 

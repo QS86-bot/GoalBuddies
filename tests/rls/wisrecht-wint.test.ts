@@ -59,6 +59,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { addDays, localDateIn, now, type IsoDate, type TimeZone } from '../../src/shared/time';
 import {
+  koppelDoel,
   adminDb,
   createTestUser,
   removeTestUsers,
@@ -101,9 +102,7 @@ async function eigenaarMetVerschuldigdeStraf(
   if (doel.error) throw new Error(`doel ${naam}: ${doel.error.message}`);
   const doelId = doel.data.id as string;
 
-  const koppel = await adminDb()
-    .from('goal_group_links')
-    .insert({ goal_id: doelId, group_id: w.groupId });
+  const koppel = await koppelDoel(adminDb(), { goal_id: doelId, group_id: w.groupId });
   if (koppel.error) throw new Error(`koppelen ${naam}: ${koppel.error.message}`);
 
   const c = await eigenaar.db

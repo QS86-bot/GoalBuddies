@@ -1,8 +1,8 @@
+import { MetProfiel } from '@/schermen/profiel';
 import { HELDVRAGEN } from '@/modules/helden';
 import { type Categorie, type Gevoel, type Minuten, type Moment, type Valkuil } from '@/modules/goals';
-import { useProfiel } from '@/modules/auth';
 import { t } from '@/shared/i18n';
-import { AsyncView, Caption, Voortgangsstreep } from '@/shared/ui';
+import { Caption, Voortgangsstreep } from '@/shared/ui';
 
 import { Samenvatting } from './Samenvatting';
 import { Stapnavigatie } from './Stapnavigatie';
@@ -44,19 +44,10 @@ import { Voorbeeld } from './vragen/Voorbeeld';
  *    geen `if` erin, zodat de hooks-volgorde niet breekt.
  */
 export function Vragenlijstscherm() {
-  const { profiel, loading, error, herlaad } = useProfiel();
-
   return (
-    <AsyncView
-      loading={loading}
-      error={error}
-      data={profiel ?? undefined}
-      isEmpty={() => false}
-      onRetry={herlaad}
-      empty={{ title: t('onboarding.profiel_leeg_titel'), body: t('onboarding.profiel_leeg_tekst') }}
-    >
-      {() => <Formulier />}
-    </AsyncView>
+    <MetProfiel>
+      <Formulier />
+    </MetProfiel>
   );
 }
 

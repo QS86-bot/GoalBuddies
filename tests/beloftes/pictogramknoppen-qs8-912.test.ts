@@ -32,7 +32,7 @@ interface Rij {
 
 export const RIJEN: readonly Rij[] = [
   { gebied: 'Overal', bestand: 'src/shared/ui/Screen.tsx', bevat: "t('nav.terug')", glyph: 'arrow-left' },
-  { gebied: 'Overal', bestand: 'src/shared/ui/Paginakop.tsx', bevat: "t('paginakop.meldingen'", glyph: 'bell-outline' },
+  { gebied: 'Overal', bestand: 'src/shared/ui/Paginakop.tsx', bevat: "tAantal('paginakop.meldingen'", glyph: 'bell-outline' },
   { gebied: 'Overal', bestand: 'src/shared/ui/Field.tsx', bevat: 'knopSleutel(zichtbaar)', glyph: 'eye-outline' },
   { gebied: 'Overal', bestand: 'src/shared/ui/Field.tsx', bevat: 'knopSleutel(zichtbaar)', glyph: 'eye-off-outline' },
   { gebied: 'Overal', bestand: 'src/shared/ui/Microfoon.tsx', bevat: 'microfoonSleutel(spraak.luistert)', glyph: 'microphone' },
@@ -189,13 +189,14 @@ describe('Delen en bewijs (QS8-912)', () => {
 
   it('de terugmelding van Deelknop blijft tekst en is ook het label', () => {
     const b = blokken(lees('src/shared/ui/Deelknop.tsx'))[0]!;
-    expect(b).toContain('tekst: terugmelding');
+    expect(b).toContain('tekst={terugmelding ?? label}');
     expect(b).toContain('accessibilityLabel={terugmelding ?? label}');
   });
 
-  it('de profielingangen en de avatarknoppen zijn alleen een symbool', () => {
+  // QS8-1000 (keuze 11): de prullenbak draagt overal het woord ernaast, dus ook bij de profielfoto.
+  it('de profielingangen en de avatarknoppen zijn alleen een symbool, behalve de prullenbak', () => {
     for (const f of ['app/(tabs)/profiel.tsx', 'src/shared/ui/AvatarKeuze.tsx']) {
-      for (const b of blokken(lees(f))) expect(b, `${f}: ${b}`).not.toContain('tekst=');
+      for (const b of blokken(lees(f))) expect(b.includes('tekst='), `${f}: ${b}`).toBe(b.includes('trash-can-outline'));
     }
   });
 });

@@ -63,7 +63,7 @@ export function AvatarKeuze({
           {heeftFoto ? (
             <Pictogramknop
               glyph="trash-can-outline"
-              variant="gevaar"
+              variant="gevaar" tekst={t('avatar.verwijderen')}
               disabled={bezig}
               accessibilityLabel={t('avatar.verwijderen')}
               onPress={onWeghalen}

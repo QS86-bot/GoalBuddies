@@ -23,6 +23,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { groepsperiodeVan } from '../../src/modules/buddies/periods';
 import { now, userCycle } from '../../src/shared/time';
 import {
+  koppelDoel,
   adminDb,
   createTestUser,
   removeTestUsers,
@@ -150,9 +151,7 @@ async function buildFixture(): Promise<Fixture> {
   );
 
   mustOk(
-    await alice.db
-      .from('goal_group_links')
-      .insert({ goal_id: goalId, group_id: groep.id })
+    await koppelDoel(alice.db, { goal_id: goalId, group_id: groep.id })
       .select('goal_id')
       .single(),
     'koppeling doel',
@@ -992,9 +991,7 @@ describe.runIf(rlsTestsConfigured)('Q-TODO besluiten', () => {
           expect(uit(data).reason).toBe('recent_ontkoppeld');
         } finally {
           // Stap 3 — de koppeling terug, hoe dit ook afliep.
-          await f.alice.db
-            .from('goal_group_links')
-            .insert({ goal_id: f.goalId, group_id: f.groupId });
+          await koppelDoel(f.alice.db, { goal_id: f.goalId, group_id: f.groupId });
         }
 
         const na = await admin.from('goals').select('target_date').eq('id', f.goalId).single();

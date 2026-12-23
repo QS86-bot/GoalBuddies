@@ -6,6 +6,7 @@ import type { Database } from '../../src/lib/database.types';
 import { addDays, localDateIn, now, type IsoDate, type TimeZone } from '../../src/shared/time';
 
 import {
+  koppelDoel,
   adminDb,
   createTestUser,
   magNietLanden,
@@ -271,9 +272,7 @@ describe.skipIf(!rlsTestsConfigured)('wat de client alleen mag lezen, blijft all
     if (doel.error || doel.data === null) throw new Error(`doel: ${doel.error?.message}`);
     const goalId = doel.data.id;
 
-    const koppel = await eigenaar.db
-      .from('goal_group_links')
-      .insert({ goal_id: goalId, group_id: groupId });
+    const koppel = await koppelDoel(eigenaar.db, { goal_id: goalId, group_id: groupId });
     if (koppel.error) throw new Error(`koppeling: ${koppel.error.message}`);
 
     const week = await admin
