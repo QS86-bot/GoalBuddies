@@ -630,8 +630,8 @@ export const en: Record<Sleutel, string> = {
     'We could not check whether this goal carries a penalty.',
   'koppel.ontkoppel': 'Stop sharing with this group',
   'koppel.titel': 'Share your goal with this group',
-  'koppel.uitleg_beschermd': 'As long as you link nothing, nobody here sees what you are working on. Linking shares the title, your milestone progress, your current and approved weeks and your current streak. Not your notes and not your personal point total. The app does not show the group a missed or carried week, unless this group sees more of you (Settings, under Privacy and groups). Then it also sees whether you have ticked off or submitted something this week, whether you have a breather and whether a week pass was used after a missed week. It then sees your level and XP too. The group does see a streak that stands at zero. If the group has a leaderboard, the points you earn in this group can appear there. You can always undo it.',
-  'koppel.uitleg_open': 'As long as you link nothing, nobody here sees what you are working on. This group is open: linking shares the title, your milestone progress and your weeks, including the weeks you did not make. Your notes and your personal point total stay yours. You can always undo it.',
+  'koppel.uitleg_beschermd': 'As long as you link nothing, nobody here sees what you are working on. Linking shares the title, your milestone progress, your current and approved weeks and your current streak. Your notes and photos only while a week is waiting for a verdict. Not your personal point total. The app does not show the group a missed or carried week, unless this group sees more of you (Settings, under Privacy and groups). Then it also sees whether you have ticked off or submitted something this week, whether you have a breather and whether a week pass was used after a missed week. It then sees your level and XP too. The group does see a streak that stands at zero. If the group has a leaderboard, the points you earn in this group can appear there. You can always undo it.',
+  'koppel.uitleg_open': 'As long as you link nothing, nobody here sees what you are working on. This group is open: linking shares the title, your milestone progress and your weeks, including the weeks you did not make. Your notes and photos only while a week is waiting for a verdict. Your personal point total stays yours. You can always undo it.',
   'koppel.geen_doel_titel': 'You do not have a goal to share yet',
   'koppel.geen_doel_tekst': 'Start with one goal with a date on it. After that you can link it to this group here.',
   'koppel.nieuw_doel': 'New goal',
@@ -647,13 +647,13 @@ export const en: Record<Sleutel, string> = {
   'deling.koppel': 'Share with {naam}',
   'deling.uitleg_beschermd':
     'Protected. This group sees the title, your milestone progress, your current and approved weeks and your current streak. ' +
-    'Not your notes and not your personal point total. ' +
+    'Your notes and photos only while a week is waiting for a verdict. Not your personal point total. ' +
     'The app does not show the group a missed or carried week, unless this group sees more of you (Settings, under Privacy and groups). Then it also sees whether you have ticked off or submitted something this week, whether you have a breather and whether a week pass was used after a missed week. It then sees your level and XP too. ' +
     'The group does see a streak that stands at zero. ' +
     'If the group has a leaderboard, it can see points there that you earn in this group.',
   'deling.uitleg_open':
     'Open. This group sees the title, your milestone progress and your weeks, including the ' +
-    'weeks you did not make. Your notes and your personal point total stay yours.',
+    'weeks you did not make. Your notes and photos only while a week is waiting for a verdict. Your personal point total stays yours.',
   'deling.welke_groep': 'Which group decides?',
   'deling.welke_groep_hint':
     'This goal sits in more than one group. Only the group you pick here reads your ' +
@@ -4035,5 +4035,5 @@ export const en: Record<Sleutel, string> = {
   'toestemming.te_vaak': 'You have switched this too often today. You can again tomorrow.',
   'toestemming.niet_hier': 'That is not possible in this group.',
   'zichtbaarheid.beschermd_uitleg_ruim': 'The group sees the title and progress of what you link, your current and approved weeks and your current streak. It also sees whether you have done something this week, whether you have a breather, whether a week pass was used after a missed week and whether your streak drops; the group does see a streak that stands at zero. It sees your level and XP too. The app sends no message about a missed week. If the group has a leaderboard, everyone sees the points you earned in this group from the moment you share this, never your personal total.',
-  'koppel.uitleg_beschermd_ruim': 'Until you link something, nobody here sees what you are working on. Linking shares the title, floor and ceiling, your milestone progress, your current and approved weeks, whether you have ticked off or submitted something this week, whether you have a breather, whether a week pass was used after a missed week, and your current streak. The group does see a streak that stands at zero. It then sees your level and XP too. If the group has a leaderboard, the points you earn in this group are on it for as long as you share this. Not your notes and not your personal total. You can always undo it.',
+  'koppel.uitleg_beschermd_ruim': 'Until you link something, nobody here sees what you are working on. Linking shares the title, floor and ceiling, your milestone progress, your current and approved weeks, whether you have ticked off or submitted something this week, whether you have a breather, whether a week pass was used after a missed week, and your current streak. The group does see a streak that stands at zero. It then sees your level and XP too. If the group has a leaderboard, the points you earn in this group are on it for as long as you share this. Your notes and photos only while a week is waiting for a verdict. Not your personal total. You can always undo it.',
 };
