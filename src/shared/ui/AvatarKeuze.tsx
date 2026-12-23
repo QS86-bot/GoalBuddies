@@ -6,6 +6,7 @@ import { Avatar } from './Avatar';
 import { Pictogramknop } from './Pictogramknop';
 import { Card } from './Card';
 import { Body, Caption } from './Text';
+import { knoppenrij } from './Knoppenrij';
 
 /**
  * De kaart waarmee je je profielfoto zet of weghaalt — QS8-196.
@@ -63,7 +64,7 @@ export function AvatarKeuze({
           {heeftFoto ? (
             <Pictogramknop
               glyph="trash-can-outline"
-              variant="gevaar"
+              variant="gevaar" tekst={t('avatar.verwijderen')}
               disabled={bezig}
               accessibilityLabel={t('avatar.verwijderen')}
               onPress={onWeghalen}
@@ -82,5 +83,6 @@ export function AvatarKeuze({
 
 const styles = StyleSheet.create({
   avatarRij: { alignItems: 'center', flexDirection: 'row', gap: 12 },
-  avatarKnoppen: { flexDirection: 'row', gap: 8 },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  avatarKnoppen: knoppenrij,
 });

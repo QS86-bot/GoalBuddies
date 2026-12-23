@@ -29,6 +29,9 @@ type Props = Omit<TextProps, 'style'> & {
   readonly doorgestreept?: boolean;
 };
 
+/** Midden uitgelijnd, alleen onder het grote rondje van een lege staat (QS8-998). Hier en niet in het scherm, zoals de rest. */
+type Centreerbaar = Props & { readonly gecentreerd?: boolean };
+
 /** Schermtitel. Eén per scherm. */
 export function Heading({ children, muted, ...rest }: Props) {
   const c = useTheme().colors;
@@ -44,17 +47,20 @@ export function Heading({ children, muted, ...rest }: Props) {
 }
 
 /** Kop boven een blok of kaart. */
-export function Subheading({ children, muted, ...rest }: Props) {
+export function Subheading({ children, muted, gecentreerd = false, ...rest }: Centreerbaar) {
   const c = useTheme().colors;
   return (
-    <RNText style={[styles.subheading, { color: muted ? c.textSecondary : c.text }]} {...rest}>
+    <RNText
+      style={[styles.subheading, { color: muted ? c.textSecondary : c.text }, gecentreerd ? styles.gecentreerd : null]}
+      {...rest}
+    >
       {children}
     </RNText>
   );
 }
 
 /** Gewone lopende tekst. */
-export function Body({ children, muted, doorgestreept = false, ...rest }: Props) {
+export function Body({ children, muted, doorgestreept = false, gecentreerd = false, ...rest }: Centreerbaar) {
   const c = useTheme().colors;
   return (
     <RNText
@@ -62,6 +68,7 @@ export function Body({ children, muted, doorgestreept = false, ...rest }: Props)
         styles.body,
         { color: muted ? c.textSecondary : c.text },
         doorgestreept ? styles.doorgestreept : null,
+        gecentreerd ? styles.gecentreerd : null,
       ]}
       {...rest}
     >
@@ -152,6 +159,7 @@ export function Veldlabel({ children, ...rest }: Omit<Props, 'muted'>) {
 }
 
 const styles = StyleSheet.create({
+  gecentreerd: { textAlign: 'center' },
   doorgestreept: { textDecorationLine: 'line-through' },
   heading: { fontSize: 26, fontWeight: '700', lineHeight: 32 },
   subheading: { fontSize: 17, fontWeight: '600', lineHeight: 23 },
