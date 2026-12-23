@@ -23,7 +23,7 @@ import { beoordeel, CENSUS, ontleed } from '../../scripts/groepskolommen-control
 
 const CENSUSRIJ = { groepszichtbaar: true, kolommen: 'id, user_id, status' };
 
-describe('beoordeel — de vier kanten', () => {
+describe('beoordeel — de vijf kanten', () => {
   it('meldt niets als de database gelijk is aan de census', () => {
     const uitslag = beoordeel([{ tabel: 'weekly_goals', kolommen: 'id, user_id, status' }], {
       weekly_goals: CENSUSRIJ,
@@ -83,11 +83,36 @@ describe('beoordeel — de vier kanten', () => {
   });
 });
 
+describe('beoordeel — systeemkolommen (QS8-1014)', () => {
+  const open = (rij: object, groepszichtbaar = true) =>
+    beoordeel([{ tabel: 't', kolommen: 'id', soort: 'r', vorm: 'breed', ...rij }], {
+      t: { groepszichtbaar, kolommen: 'id' },
+    }).systeemkolommenOpen;
+
+  it('meldt een groepszichtbare tabel die tabelbreed leest', () => {
+    expect(open({})).toEqual(['t']);
+  });
+
+  it('meldt ook een materialized view, want die heeft systeemkolommen', () => {
+    expect(open({ soort: 'm' })).toEqual(['t']);
+  });
+
+  it('meldt hem ook als de vraag geen vorm teruggeeft', () => {
+    expect(open({ vorm: undefined, soort: undefined })).toEqual(['t']);
+  });
+
+  it('laat kolomrechten, een view en een eigenaar-only tabel met rust', () => {
+    expect(open({ vorm: 'kolom' })).toEqual([]);
+    expect(open({ soort: 'v' })).toEqual([]);
+    expect(open({}, false)).toEqual([]);
+  });
+});
+
 describe('ontleed', () => {
-  it('splitst tabel en kolommen op de eerste streep', () => {
-    expect(ontleed('weekly_goals|id, user_id\ngroups|id, name\n')).toEqual([
-      { tabel: 'weekly_goals', kolommen: 'id, user_id' },
-      { tabel: 'groups', kolommen: 'id, name' },
+  it('splitst tabel, kolommen, soort en vorm', () => {
+    expect(ontleed('weekly_goals|id, user_id|r|kolom\ngroups|id, name|r|breed\n')).toEqual([
+      { tabel: 'weekly_goals', kolommen: 'id, user_id', soort: 'r', vorm: 'kolom' },
+      { tabel: 'groups', kolommen: 'id, name', soort: 'r', vorm: 'breed' },
     ]);
   });
 
@@ -97,7 +122,7 @@ describe('ontleed', () => {
 });
 
 describe('de census zelf', () => {
-  it('draagt de vierenveertig relaties met een tabelbrede SELECT-grant', () => {
+  it('draagt de zesenvijftig relaties met een SELECT-grant', () => {
     // 📏 Gemeten op 14-09-2026 tegen een verse opbouw (269 migraties): 40
     //    tabellen én 4 views. Die views ontbraken tot de security-ronde —
     //    `relkind in ('r','p')` sloot ze uit terwijl `pg_default_acl` objtype
@@ -138,7 +163,9 @@ describe('de census zelf', () => {
     //    klassementuitnodiging, eigenaar-only zoals `groep_demping`.
     // ⚠️ **48 sinds 0346, en dat was 47.** `weekpas_vensters` erbij (QS8-756): het achteraf-venster van de
     //    weekpas, eigenaar-only, want een open venster is een gemiste week.
-    expect(Object.keys(CENSUS)).toHaveLength(48);
+    // ⚠️ **56 sinds 0367, en dat was 48.** De census telt sinds QS8-1014 ook leesrecht per kolom, dus de acht
+    //    tabellen die er eerder om die reden uit gingen of nooit in stonden, zijn terug.
+    expect(Object.keys(CENSUS)).toHaveLength(56);
   });
 
   it('heeft de vier views erin', () => {
@@ -149,7 +176,7 @@ describe('de census zelf', () => {
     }
   });
 
-  it('merkt er tweeëntwintig als groepszichtbaar', () => {
+  it('merkt er zevenentwintig als groepszichtbaar', () => {
     // ⚠️ `groups` is makkelijk te missen: `groups_select` is
     //    `mag_groep_lezen(id)` en delegeert naar een functie.
     const groeps = Object.entries(CENSUS)
@@ -162,7 +189,8 @@ describe('de census zelf', () => {
     // ⚠️ 23 sinds 0298: `reports` stond als groepszichtbaar in de census en
     //    heeft geen tabelbrede grant meer. Zie de toets hierboven.
     // ⚠️ 22 sinds 0307: `breathers_select` is eigenaar-only (besluit 19-11-2026).
-    expect(groeps).toHaveLength(22);
+    // ⚠️ 27 sinds 0367 (QS8-1014): `goals`, `profiles`, `commitments`, `team_goals` en `organizations` erbij.
+    expect(groeps).toHaveLength(27);
     expect(groeps).not.toContain('breathers');
     expect(groeps).toContain('groups');
     expect(groeps).toContain('weekly_goals');
