@@ -48,3 +48,6 @@ backups/
 
 # Het herstelspoor van `npm run rls:dekking` — zie de kop van dat script.
 .rls-dekking-herstel.json
+
+# De afdrukken van de schermatlas (QS8-1043): horen niet in de repo.
+.schermatlas/

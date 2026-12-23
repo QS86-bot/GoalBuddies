@@ -18,6 +18,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run --project unit",
+    "atlas": "node scripts/schermatlas.mjs",
     "test:browser": "BROWSER_TEST=1 vitest run --project browser",
     "tellers": "node scripts/tellers.mjs",
     "test:watch": "vitest",

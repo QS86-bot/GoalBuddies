@@ -20,7 +20,7 @@ import { bouwIsOuderDanBron } from '../../scripts/prerender-controle.mjs';
  *    terug, dan wacht het antwoord daarop: zo komt het van een vorig account te laat (QS8-961).
  */
 
-const WORTEL = resolve(__dirname, '..', '..');
+const WORTEL = resolve(import.meta.dirname, '..', '..');
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript',
