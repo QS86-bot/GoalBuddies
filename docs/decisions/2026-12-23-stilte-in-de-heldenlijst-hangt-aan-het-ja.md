@@ -35,7 +35,7 @@ was. Handtekening en grant blijven gelijk; er verandert geen rij en geen kolom.
   of niet antwoordt, laat sinds 0421 minder zien dan daarvoor.
 - **[AANNAME] Een mijlpaal blijft zichtbaar zonder ja.** Het besluit noemt alleen stilte.
 
-## Wat open staat (voorgelegd aan Orchestrator B, met afdrukken)
+## De teksten (besloten 23-12-2026, gebouwd in QS8-1045)
 
 Drie teksten kloppen niet meer helemaal en zijn in deze tak **niet** gewijzigd:
 
@@ -45,5 +45,6 @@ Drie teksten kloppen niet meer helemaal en zijn in deze tak **niet** gewijzigd:
 - `toestemming.afleiden` en `toestemming.vraag_uitleg` zeggen dat nee zeggen "niets verandert aan wat de groep
   nu ziet". In een open groep is dat sinds 0421 niet meer waar: de stilteheld verdwijnt.
 
-Het advies en de voorgestelde zinnen staan in het MC aan Orchestrator B; de tekst wordt pas vastgelegd na
-antwoord (grens 1: wat de app over een mens aan zijn groep vertelt).
+Quinten koos op 23-12-2026 tekstkeuze A (reactie op QS8-989): de vier zinnen noemen de stilteheld, in NL en EN, en
+tekstversie 1 blijft. Gebouwd in QS8-1045, met afdrukken vóór en na in `docs/afdrukken/qs8-1045/` en de belofte onder
+test in `tests/beloftes/stilteheld-in-de-uitleg.test.ts`.
