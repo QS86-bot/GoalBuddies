@@ -124,10 +124,11 @@ function kopVan(stand: { readonly groep: { readonly name: string } | null } | un
  * De hulptekst bij de ledenlijst. De uitleg over "deze week" staat er alleen als er iemand is die het deelt: in een
  * teamgroep of een groep zonder ja zou ze een regel uitleggen die nergens staat.
  */
-function ledenHulp(groep: Groep | null, dezeWeek: DezeWeekPerLid | null): string {
-  const bolletje = t('groepdetail.bolletje_uitleg');
-  if (groep === null || dezeWeek === null || dezeWeek.size === 0) return bolletje;
-  return `${bolletje} ${t('groepdetail.deze_week_uitleg', { dag: huddledagLabel(groep.huddle_day).toLowerCase() })}`;
+function ledenHulp(groep: Groep | null, dezeWeek: DezeWeekPerLid | null): string | undefined {
+  // ⚠️ Deze uitleg gaat over wat de groep ziet en blijft dus in beeld (register van QS8-920); de uitleg van het
+  //    bolletje staat sinds QS8-920 achter de i.
+  if (groep === null || dezeWeek === null || dezeWeek.size === 0) return undefined;
+  return t('groepdetail.deze_week_uitleg', { dag: huddledagLabel(groep.huddle_day).toLowerCase() });
 }
 
 export default function GroepDetail() {
@@ -278,7 +279,7 @@ export default function GroepDetail() {
                    niet: MemberRow laat een leeg vak zien in plaats van een grijs
                    kruisje.
               */}
-              <Sectie symbool="leden" kop={t('groepscherm.wie_meedoen')} toelichting={ledenHulp(s.groep, s.dezeWeek)} acties={<Pictogramknop glyph="account-multiple-outline" accessibilityLabel={t('groepdetail.naar_leden')} onPress={() => router.push(`/groep/leden/${id}`)} />} />
+              <Sectie symbool="leden" kop={t('groepscherm.wie_meedoen')} hulp={ledenHulp(s.groep, s.dezeWeek)} toelichting={t('groepdetail.bolletje_uitleg')} acties={<Pictogramknop glyph="account-multiple-outline" accessibilityLabel={t('groepdetail.naar_leden')} onPress={() => router.push(`/groep/leden/${id}`)} />} />
 
               {s.overzicht.rijen.map((lid) => (
                 <MemberRow
