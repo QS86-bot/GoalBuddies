@@ -185,8 +185,14 @@ Getoetst met Cor, die alleen in H zit.
 ⚠️ **Wat F2 níet raakt: de weken (0373).** Daar telt de wachtend-regel nog elke groep waar het lid ja zei, voor elke
 kijker. Dat is zo ontworpen ("wacht er één doel, dan staat er in geen enkele groep nog een week, voor welke kijker
 ook", V7), en `tests/rls/profiel-weekdoelen.test.ts` legt het vast. Wie alleen in H zit, ziet dus nog steeds de weken
-verdwijnen door een doel in G, maar niet meer de doelen. Of de weken dezelfde inperking moeten krijgen, is een besluit
-voor Quinten; het verandert wat V7 belooft.
+verdwijnen door een doel in G, maar niet meer de doelen. Of de weken dezelfde inperking moesten krijgen, is aan Quinten
+voorgelegd.
+
+**Besluit Quinten 23-12-2026 (V7, antwoord A):** ja. De weken tellen nu ook alleen een groep die kijker en lid allebei
+delen, dezelfde join als de doelen. "Voor welke kijker ook" vervalt. Een gearchiveerde groep telt voor de weken wel mee
+(0373: archiveren haalt de stop er niet af), en zoals altijd alleen een groep waar het lid ja zei. Getoetst met Cor
+(alleen in K en H, niet in G) in `tests/rls/profiel-weekdoelen.test.ts`; de mutatie zonder de join (W) maakt die toets
+rood.
 
 ## Security-review ronde 3, tweede deel: K1, M1, L1
 

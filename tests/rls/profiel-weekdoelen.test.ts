@@ -240,7 +240,7 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'profiel
       psql(`delete from goals where id = '${d}'`);
     }, TEST_TIMEOUT);
 
-    it('wacht er één doel, dan staat er in geen enkele groep nog een week, voor welke kijker ook', async () => {
+    it('wacht er één doel, dan staat er voor wie die groep deelt in geen enkele groep nog een week (0436, besluit V7-A)', async () => {
       const K = await groep('Pweek K', anna, [bram, cor]);
       await antwoord(anna, K, 'ja');
       const inBeide = await doel('In beide', [G, K]);
@@ -254,7 +254,9 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'profiel
 
       // Bleef "alleen K" staan terwijl "in beide" verdween, dan was uit te rekenen dat er in G iets wacht, en wat.
       psql(`set session_replication_role = replica; update doel_gevoeligheid set antwoord = 'ja' where goal_id = '${enige}'`);
-      for (const kijker of [bram, cor, anna]) expect(await titels(kijker, anna)).toEqual([]);
+      for (const kijker of [bram, anna]) expect(await titels(kijker, anna), 'wie G deelt: niets').toEqual([]);
+      // Besluit Quinten 23-12-2026 (V7, antwoord A): Cor zit niet in G en ziet dus niets veranderen.
+      expect((await titels(cor, anna)).sort(), 'Cor deelt G niet').toEqual(['alleen K', 'in beide']);
 
       psql(`delete from goals where id in ('${inBeide}', '${alleenK}', '${enige}')`);
     }, TEST_TIMEOUT);

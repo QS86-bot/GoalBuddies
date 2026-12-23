@@ -1042,6 +1042,12 @@ as $$
     join goal_group_links l on l.goal_id = o.id
     join doel_gevoeligheid a on a.goal_id = o.id
     left join doel_deelbevestiging b on b.goal_id = o.id and b.group_id = l.group_id
+    -- QS8-1052, besluit Quinten 23-12-2026 (V7, antwoord A): alleen een groep die de kijker met het lid deelt, dezelfde join
+    --    als `lid_heeft_onbevestigd_gezondheidsdoel()` (review ronde 3, F2). "Voor welke kijker ook" vervalt: wie alleen in H
+    --    zit, ziet de weken niet meer verdwijnen door een doel in G. Een gearchiveerde groep telt hier wél (0373: archiveren
+    --    haalt de stop er niet af).
+    join group_members mk on mk.group_id = l.group_id and mk.user_id = auth.uid() and mk.status <> 'inactive'
+    join group_members ml on ml.group_id = l.group_id and ml.user_id = p_user and ml.status <> 'inactive'
     where o.owner_id = p_user
       and o.status = 'active'
       -- QS8-1052, besluit Quinten 23-12-2026 (1): alleen een gevoelig doel zonder bevestiging, niet een onbeantwoord doel.

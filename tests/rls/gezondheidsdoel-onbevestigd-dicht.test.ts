@@ -53,6 +53,8 @@ import { psql, stackBeschikbaarOfFaal } from './psql-stack';
  *  R. de onbeantwoord-tak terug in `lid_heeft_onbevestigd_gezondheidsdoel()`: rood op "de naad met 0435", op F1 en op
  *     K1 in tests/rls/aandeel-dicht.test.ts.
  *  S. dezelfde functie zonder de join op de kijker (review ronde 3, F2): rood op F2.
+ *  W. `profiel_weekdoelen_van_lid()` zonder de join op de kijker (besluit V7-A): rood op F2 (de weken van Cor) en op
+ *     "voor wie die groep deelt" in tests/rls/profiel-weekdoelen.test.ts.
  *  T. `mag_open_week_zien()` uit 0420: rood op K1. U. `geef_applaus()` uit 0382: rood op M1/L1 (applaus).
  *  V. `groep_teller()` uit 0141: rood op M1/L1 (teller). `groepsuitdaging()` (zelfde regel) is niet geijkt.
  * ⚠️ Niet geijkt: `groep_pauzes()` (zelfde regel als N, geen eigen test; rij in docs/ENGINEER-REVIEW.md).
@@ -404,8 +406,15 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'gezondh
     }, TEST_TIMEOUT);
 
     it('F2: wie het verborgen doel niet zou zien, ziet het profiel ook niet leeg worden (ronde 3)', async () => {
+      await antwoord(anna, H.id, 'ja');
       const lezen = await doel('Lezen', [H.id], 'nee');
       const alleenG = await doel('Minder drinken in G', [G.id], 'nee');
+      // De weken op het profiel (0373), met het besluit V7-A: dezelfde inperking als de doelen.
+      const weken = async (wie: TestUser) =>
+        ((await db(wie).rpc('profiel_weekdoelen_van_lid', { p_user: anna.id })).data as { titel: string }[])
+          .map((r) => r.titel).sort();
+      const wekenVoor = await weken(cor);
+      expect(wekenVoor, 'must-allow: Cor ziet de week van Lezen').toContain('Week van Lezen');
       const corVoor = await profiel(cor);
       expect(corVoor, 'must-allow').toContain('Lezen');
       const u = await db(anna).from('doel_gevoeligheid')
@@ -413,10 +422,15 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'gezondh
       expect(u.data).toHaveLength(1);
       expect(await tabel(cor), 'de tabel toont Cor Lezen nog').toContain('Lezen');
       expect(await profiel(cor), 'Cor zit alleen in H: het profiel blijft gelijk').toEqual(corVoor);
+      expect(await weken(cor), 'en de weken ook (besluit V7-A)').toEqual(wekenVoor);
+      // ⚠️ Bram (G en H) ziet de week van Lezen nog: de weken tellen alleen een groep met een ja (0373), en in G zei Anna
+      //    geen ja. Dat is de reikwijdte van 0373, niet een gat.
+      expect(await weken(bram)).toContain('Week van Lezen');
       expect(await profiel(dirk), 'Dirk zit in G, waar het doel wacht: leeg, zoals de weken').toEqual([]);
       expect(await profiel(anna), 'Anna zelf: leeg').toEqual([]);
       weg(lezen);
       weg(alleenG);
+      await antwoord(anna, H.id, 'nee');
     }, TEST_TIMEOUT);
 
     it('K1: een todo-week in een open groep met een ja is ook dicht (review ronde 3)', async () => {
