@@ -40,6 +40,11 @@ import { datumOver } from './datums';
  *    wijziging hier een eigen `reason` invoeren, dan wordt blokkeren — dat stil
  *    hoort te zijn (0145) — afleesbaar, en dan hoort deze toets om te vallen.
  *
+ * ⚠️ De teller-toets hieronder is op 22-12-2026 vervangen (QS8-975, 0368): de groepsteller kan niemand
+ *    meer buitensluiten, dus hij toetst nu dat wie eruit is in geen van beide tellers een spoor achterlaat.
+ *    📏 Opnieuw geijkt: de wachttak ná de tellers geeft 1 rood, op "weggestuurd liet een spoor achter".
+ *    De aantallen hieronder zijn van vóór die vervanging.
+ *
  * IJKING — met de hand gedraaid op 16-09-2026, mutatie per grendel:
  *
  *   A  de hele wachttak uit `invite_preview()` gehaald
@@ -69,9 +74,6 @@ import { datumOver } from './datums';
 
 const SETUP_TIMEOUT = 180_000;
 const TEST_TIMEOUT = 120_000;
-
-/** Het plafond uit migratie 0131. */
-const LIMIET = 60;
 
 interface Opstelling {
   eigenaar: TestUser;
@@ -172,18 +174,22 @@ describe.skipIf(!rlsTestsConfigured)('de uitnodigingskaart na een vertrek', () =
 
   describe('een gewone genodigde ziet de kaart waar hij voor bedoeld is', () => {
     it(
-      'toont de ledennaam én de doeltitel aan wie nog geen lid is',
+      'toont wie nog geen lid is alleen de groepsnaam en het aantal, een lid de namen en doeltitel (QS8-947)',
       async () => {
         const uit = await kaart(f.genodigde);
 
         expect(uit, 'de genodigde kreeg geen kaart').not.toBeNull();
-        expect(uit?.detailed, 'een ingelogde genodigde hoort de detailkaart te zien').toBe(true);
+        expect(uit?.detailed, 'een niet-lid krijgt de kale kaart').toBe(false);
+        expect(uit?.members as unknown[]).toHaveLength(0);
+        expect(Number(uit?.member_count)).toBeGreaterThan(0);
+        expect(JSON.stringify(uit)).not.toContain('Stoppen met drinken');
 
-        const leden = uit?.members as { display_name?: string; goal_title?: string }[];
+        const lid = await kaart(f.eigenaar);
+        const leden = lid?.members as { display_name?: string; goal_title?: string }[];
         expect(leden.length, 'de kaart noemt geen leden').toBeGreaterThan(0);
         expect(
           leden.some((m) => m.goal_title === 'Stoppen met drinken'),
-          'de doeltitel staat niet op de kaart — dát is waar hij voor is',
+          'een lid ziet de doeltitel niet meer',
         ).toBe(true);
       },
       TEST_TIMEOUT,
@@ -234,6 +240,9 @@ describe.skipIf(!rlsTestsConfigured)('de uitnodigingskaart na een vertrek', () =
 
         const uit = await kaart(f.eigenaar);
         expect(uit, 'een actief lid ziet de kaart van zijn eigen groep niet meer').not.toBeNull();
+        // Sinds 0367 bestaat er ook een kale kaart: een blokkade mag die niet afdwingen.
+        expect(uit?.detailed, 'een blokkade maakt de kaart kaal').toBe(true);
+        expect((uit?.members as unknown[]).length).toBeGreaterThan(0);
       },
       TEST_TIMEOUT,
     );
@@ -248,9 +257,9 @@ describe.skipIf(!rlsTestsConfigured)('de uitnodigingskaart na een vertrek', () =
 
         expect(uit, 'de anonieme kaart is weg').not.toBeNull();
         expect(uit?.detailed).toBe(false);
-        expect((uit?.members as unknown[]).length, 'anoniem ziet geen leden meer').toBeGreaterThan(
-          0,
-        );
+        // QS8-947 (0367): ook anon krijgt geen ledenlijst meer, alleen het aantal.
+        expect((uit?.members as unknown[]).length).toBe(0);
+        expect(Number(uit?.member_count)).toBeGreaterThan(0);
       },
       TEST_TIMEOUT,
     );
@@ -289,48 +298,39 @@ describe.skipIf(!rlsTestsConfigured)('de uitnodigingskaart na een vertrek', () =
     );
 
     it(
-      'laat een INGELOGD weggestuurd lid de uitnodigingsteller niet volstoken',
+      'laat van iemand die eruit is in geen van beide tellers een spoor achter',
       async () => {
         /**
-         * ⚠️⚠️ **Dit is de reden dat de wachttak vóór de teller staat en niet
-         *    erna, en het is een eigen belofte en geen bijvangst.** De teller van
-         *    0131 is per gróép: raakt hij vol, dan krijgt iedereen met die code
-         *    `{limiet_bereikt: true}`. 📏 Gemeten vóór 0277: een weggestuurd lid
-         *    maakte hem met 61 aanroepen vol, waarna een échte genodigde de kaart
-         *    niet meer kreeg — het uitnodigen van de hele groep lag een uur stil.
+         * ⚠️⚠️ **De wachttak staat vóór allebei de tellers, en dit is waarom.** Een
+         *    onbekende code laat geen tellerrij achter. Doet een geldige code dat wél
+         *    voor wie uitgesloten is, dan is het verschil tussen "deze code bestaat
+         *    niet" en "jij bent eruit" af te lezen aan wat er achterblijft: zijn eigen
+         *    limiet zou eerder vollopen.
          *
-         * ⚠️ De toets telt tot boven het plafond en kijkt daarna of een ánder er
-         *    nog bij kan. Dat is de belofte; "de weggestuurde kreeg null" is het
-         *    onderdeel, en dat staat hierboven al.
-         *
-         * ⚠⚠ **INGELOGD staat met opzet in de naam, want verder reikt deze toets
-         *    niet.** 📏 Gemeten in de security-review: de wachttak begint met
-         *    `auth.uid() is not null`, en `invite_preview()` is
-         *    `anon`-uitvoerbaar. Dezelfde weggestuurde persoon die uitlogt,
-         *    krijgt de kaart wél én hoogt de teller wél op — die DoS bestaat dus
-         *    nog steeds, voor iedereen die de code heeft. Hij hoort bij 0131 en
-         *    niet bij 0277, en staat als rij in `docs/ENGINEER-REVIEW.md`.
-         *
-         *    Deze toets dékt dat niet, en de naam zegt dat nu. Een toets die
-         *    "de teller wordt niet volgestookt" heet terwijl hij alleen de
-         *    ingelogde helft meet, bewaakt een andere zin dan hij draagt.
+         * ⚠️ Tot 0368 (QS8-975) toetste dit geval of een ánder nog een kaart kreeg na
+         *    61 aanroepen. Dat kan sindsdien niet meer misgaan (ingelogd telt niet op
+         *    de groep), dus die vorm zou altijd groen zijn en niets bewaken.
          */
-        // ⚠️ **De lus toetst met opzet niets.** Dat de weggestuurde `null` krijgt,
-        //    staat hierboven al; zou deze lus dat nóg eens beweren, dan valt de
-        //    toets om op de weigering in plaats van op zijn eigen belofte — en
-        //    dan bewaakt hij die belofte niet. 📏 Gezien bij het ijken: met de
-        //    wachttak ná de teller viel hij om op "aanroep 57 gaf een kaart",
-        //    wat over de weigering gaat en niet over de genodigde.
-        for (let n = 0; n < LIMIET + 1; n += 1) {
-          await kaart(f.weggestuurd);
-        }
+        const teller = (wie: string) =>
+          psql(
+            `select count(*) from dagtellers where domein = 'uitnodigingskaart' ` +
+              `and soort = 'gebruiker' and sleutel = '${wie}'`,
+          ).trim();
+        const groepsteller = () =>
+          psql(
+            `select coalesce(max(aantal), 0) from invite_preview_limits where group_id = '${f.groupId}'`,
+          ).trim();
+        const vooraf = groepsteller();
 
-        const uit = await kaart(f.genodigde);
-        expect(uit, 'de genodigde kreeg geen kaart meer').not.toBeNull();
-        expect(
-          uit?.limiet_bereikt,
-          'een weggestuurd lid heeft de teller van de groep volgestookt',
-        ).toBeUndefined();
+        await kaart(f.weggestuurd);
+        await kaart(f.geblokkeerd);
+        expect(teller(f.weggestuurd.id), 'weggestuurd liet een spoor achter').toBe('0');
+        expect(teller(f.geblokkeerd.id), 'geblokkeerd liet een spoor achter').toBe('0');
+        expect(groepsteller()).toBe(vooraf);
+
+        // Tegenproef: wie wél mag kijken, telt wél. Anders is een teller die nergens telt hier groen.
+        await kaart(f.genodigde);
+        expect(teller(f.genodigde.id), 'de teller telt helemaal niet').toBe('1');
       },
       TEST_TIMEOUT,
     );

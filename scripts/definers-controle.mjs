@@ -701,9 +701,9 @@ const LEESREGISTER = new Map([
   [
     'invite_preview',
     'Géén lidmaatschapspoort: de uitnodigingscode ís de sleutel. Drie grendels dragen dat — één antwoord (`null`) voor ' +
-      'ingetrokken, verlopen én onbestaand zodat de functie geen orakel is (0019), een teller van 60 per groep per uur ' +
-      'in hetzelfde statement als de lezing, en `avatar_url` altijd `null` omdat dat pad sinds 0126 de `auth.uid()` ' +
-      'van elk lid draagt (0128). Een niet-ingelogde kijker krijgt alleen voornamen en geen doeltitels.',
+      'ingetrokken, verlopen én onbestaand zodat de functie geen orakel is (0019), een teller van 60 per uur in ' +
+      'hetzelfde statement als de lezing (ingelogd per gebruiker, anders per groep met een zuinige kaart erboven, 0368), en `avatar_url` altijd `null` omdat dat pad sinds 0126 de `auth.uid()` ' +
+      'van elk lid draagt (0128). Wie geen lid is, krijgt geen namen en geen doeltitels (0367).',
   ],
 
   // --- De twee die geen poort hádden, en dat was de opbrengst van deze ronde -

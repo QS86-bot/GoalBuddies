@@ -2039,7 +2039,8 @@ describe.skipIf(!rlsTestsConfigured)('RLS-policies met echte JWTs', () => {
           expect(preview.group_name).toBe('Buddygroep');
           expect(preview.member_count).toBe(2);
           expect(preview.detailed).toBe(false);
-          expect(preview.members).toHaveLength(2);
+          // QS8-947 (0367): ook anon krijgt geen ledenlijst meer, alleen het aantal.
+          expect(preview.members).toHaveLength(0);
         },
         TEST_TIMEOUT,
       );
@@ -2072,13 +2073,17 @@ describe.skipIf(!rlsTestsConfigured)('RLS-policies met echte JWTs', () => {
       // beeld. Zonder deze test zou het dichtzetten van de anonieme kant
       // ongemerkt ook de feature zelf kunnen slopen.
       it(
-        'toont een ingelogde bezoeker wél de doeltitels',
+        'toont een lid wél de doeltitels en een ingelogde buitenstaander niet (QS8-947)',
         async () => {
+          const lid = (await g.lid.db.rpc('invite_preview', { code: g.code })).data as unknown as Preview;
+          expect(lid.detailed).toBe(true);
+          expect(lid.members.map((m) => m.goal_title)).toContain('Gekoppeld doel');
+
           const { data } = await g.buitenstaander.db.rpc('invite_preview', { code: g.code });
           const preview = data as unknown as Preview;
-
-          expect(preview.detailed).toBe(true);
-          expect(preview.members.map((m) => m.goal_title)).toContain('Gekoppeld doel');
+          expect(preview.detailed).toBe(false);
+          expect(preview.members).toHaveLength(0);
+          expect(JSON.stringify(preview)).not.toContain('Gekoppeld doel');
         },
         TEST_TIMEOUT,
       );

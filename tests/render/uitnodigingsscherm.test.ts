@@ -28,6 +28,8 @@ const mocks = vi.hoisted(() => ({
     onboarded_at: string | null;
   } | null,
   uitnodiging: undefined as unknown,
+  /** Gezet: het scherm krijgt dit databaseantwoord via de échte `fetchUitnodiging()`. */
+  rpcAntwoord: undefined as unknown,
   uitnodigingFout: false,
   lidmaatschap: null as { status: string; user_id: string } | null,
   lidmaatschapFout: false,
@@ -43,6 +45,10 @@ vi.mock('@/modules/auth', () => ({
   useProfiel: () => ({ profiel: mocks.profiel }),
 }));
 
+vi.mock('@/lib/supabase', () => ({
+  supabase: () => ({ rpc: async () => ({ data: mocks.rpcAntwoord, error: null }) }),
+}));
+
 vi.mock('@/modules/buddies', async () => {
   const stand = await vi.importActual<object>('@/modules/buddies/uitnodiging-stand');
   const toetreden = await vi.importActual<typeof import('@/modules/buddies/uitnodiging-toetreden')>(
@@ -54,6 +60,9 @@ vi.mock('@/modules/buddies', async () => {
     zichtbaarheidUitleg: unknown;
     uitnodigingKlassementTekst: unknown;
   }>('@/modules/buddies/schemas');
+  const api = await vi.importActual<{ fetchUitnodiging: (c: string) => Promise<unknown> }>(
+    '@/modules/buddies/api',
+  );
   return {
     ...stand,
     ...toetreden,
@@ -71,9 +80,10 @@ vi.mock('@/modules/buddies', async () => {
     bewaarOpenstaandeUitnodiging: async (...a: unknown[]) => mocks.bewaar(...a),
     bewaarToegetredenGroep: async () => {},
     vergeetOpenstaandeUitnodiging: async (...a: unknown[]) => mocks.vergeet(...a),
-    fetchUitnodiging: async () => {
+    fetchUitnodiging: async (code: string) => {
       if (mocks.uitnodigingFout) throw new Error('netwerk');
-      return mocks.uitnodiging;
+      if (mocks.rpcAntwoord === undefined) return mocks.uitnodiging;
+      return api.fetchUitnodiging(code);
     },
     fetchMijnLidmaatschap: async () => {
       if (mocks.lidmaatschapFout) throw new Error('netwerk');
@@ -114,6 +124,7 @@ beforeEach(() => {
   mocks.sessieLaadt = false;
   mocks.profiel = { display_name: 'Jan', onboarded_at: '2026-01-01' };
   mocks.uitnodiging = GROEP;
+  mocks.rpcAntwoord = undefined;
   mocks.uitnodigingFout = false;
   mocks.lidmaatschap = null;
   mocks.lidmaatschapFout = false;
@@ -186,6 +197,40 @@ describe('de uitnodigingspagina — de vier gevallen van QS8-708', () => {
     expect(s.tekst()).toContain(t('uitnodiging.leeg_titel'));
     expect(s.knoppen()).not.toContain(t('uitnodiging.deelnemen'));
     expect(mocks.neemDeel).not.toHaveBeenCalled();
+  });
+});
+
+describe('de uitnodigingspagina — een vaak geopende link (QS8-975, 0368)', () => {
+  // ⚠️ De naad tussen databaseantwoord en scherm. De RLS-suite bewijst dat er een kaart zonder
+  //    ledental komt; hier staat dat de bezoeker daar ook echt iets mee kan.
+  const ZUINIG = {
+    group_id: 'g-1',
+    group_name: 'Woensdagclub',
+    icon: null,
+    huddle_day: 3,
+    zichtbaarheid: 'open',
+    klassement_aan: true,
+    teamgroep: false,
+    detailed: false,
+    members: [],
+  };
+
+  it('toont zonder ledental de groep, de waarschuwing en de knop om een account te maken', async () => {
+    mocks.rpcAntwoord = ZUINIG;
+
+    const s = await open();
+
+    expect(s.tekst()).toContain('Woensdagclub');
+    expect(s.tekst()).toContain(t('uitnodiging.open_waarschuwing'));
+    expect(s.tekst()).toContain(t('uitnodiging.leden_onbekend', { dag: 'woensdag' }));
+    expect(s.tekst()).not.toMatch(/null|undefined|NaN|\{n\}/);
+    expect(s.knoppen()).toContain(t('uitnodiging.inloggen'));
+  });
+
+  it('toont het ledental zodra de server het wel meestuurt', async () => {
+    mocks.rpcAntwoord = { ...ZUINIG, member_count: 4 };
+
+    expect((await open()).tekst()).toContain(t('uitnodiging.leden_meer', { n: 4, dag: 'woensdag' }));
   });
 });
 
