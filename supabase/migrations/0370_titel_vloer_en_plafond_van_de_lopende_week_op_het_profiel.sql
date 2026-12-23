@@ -25,9 +25,10 @@
 --
 -- ⚠️ **Het ja en de koppeling gelden voor dezelfde groep.** Een ja in groep A opent niets via groep B.
 --
--- ⚠️⚠️ **Een gezondheids- of verslavingsdoel vraagt meer dan het ja** (besluit V1, 23-12-2026): alleen in een groep waarvoor de
---    eigenaar het delen bevestigde. Bevestigd bij "beschermd" telt niet meer zodra de groep open is, dezelfde regel als
---    `koppelvraag()` (QS8-977). Een doel zonder antwoord op de vraag telt als nog niet bekend en staat er dus ook niet.
+-- ⚠️⚠️ **Eén onbevestigd gezondheids- of verslavingsdoel verbergt alle weken van dat lid voor die groep** (besluiten V1, V5 en
+--    V6, 23-12-2026). Alleen dat ene doel weglaten zou het aanwijzen: een beheerder zet de groep open, de bevestiging bij
+--    "beschermd" telt niet meer (zelfde regel als `koppelvraag()`, QS8-977), en precies dat doel verliest zijn week. Een doel
+--    zonder antwoord op de vraag telt hetzelfde. Hangt een doel ook aan een tweede groep, dan opent die het niet alsnog.
 --
 -- ⚠️ `lid_deelt_met_groep()` toetst lidmaatschap van beiden, archief, organisatie, automatisch, ooit vindbaar en blokkades.
 --    Voor jezelf geldt dezelfde toets: je eigen profiel toont wat je groep ziet.
@@ -53,9 +54,25 @@ stable
 security definer
 set search_path = public, pg_temp
 as $$
-  -- De poort één keer per groep en niet per koppeling: met veel doelen in veel groepen scheelt dat een factor honderd.
+  -- Eén keer per groep en niet per koppeling: met veel doelen in veel groepen scheelt dat een factor honderd.
+  -- `bevestigd`: geen enkel lopend doel van dit lid in die groep wacht nog op een antwoord of een bevestiging.
   with groepen as materialized (
-    select m.group_id, gr.zichtbaarheid
+    select m.group_id,
+           not exists (
+             select 1
+             from goal_group_links l
+             join goals o on o.id = l.goal_id and o.owner_id = p_user and o.status = 'active'
+             left join doel_gevoeligheid a on a.goal_id = o.id
+             where l.group_id = m.group_id
+               and (
+                 a.goal_id is null
+                 or (a.gevoelig and not exists (
+                   select 1 from doel_deelbevestiging b
+                   where b.goal_id = o.id and b.group_id = l.group_id
+                     and (b.zichtbaarheid = 'open' or gr.zichtbaarheid = 'beschermd')
+                 ))
+               )
+           ) as bevestigd
     from group_members m
     join groups gr on gr.id = m.group_id
     where m.user_id = p_user
@@ -67,19 +84,12 @@ as $$
     where g.owner_id = p_user
       and g.status = 'active'
       and exists (
-        select 1
-        from goal_group_links l
-        join groepen k on k.group_id = l.group_id
-        join doel_gevoeligheid a on a.goal_id = l.goal_id
+        select 1 from goal_group_links l join groepen k on k.group_id = l.group_id
         where l.goal_id = g.id
-          and (
-            not a.gevoelig
-            or exists (
-              select 1 from doel_deelbevestiging b
-              where b.goal_id = l.goal_id and b.group_id = l.group_id
-                and (b.zichtbaarheid = 'open' or k.zichtbaarheid = 'beschermd')
-            )
-          )
+      )
+      and not exists (
+        select 1 from goal_group_links l join groepen k on k.group_id = l.group_id
+        where l.goal_id = g.id and not k.bevestigd
       )
       -- Dubbel slot: een aandeel hangt aan zijn teamgroep, en die komt nooit door de poort hierboven.
       and not exists (select 1 from team_goal_shares s where s.goal_id = g.id)

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Gebouwd 23-12-2026 (QS8-960), migratie 0370. Landt na QS8-955 (0367), QS8-977 (0368) en QS8-925 (0369) |
-| **Besluit** | Quinten: V1, V2 en V3 (23-12-2026), DR4 "half" (21-12-2026), h7 (a) en h1 (a) (22-12-2026) |
+| **Besluit** | Quinten: V1 t/m V6 (23-12-2026), DR4 "half" (21-12-2026), h7 (a) en h1 (a) (22-12-2026) |
 | **Raakt** | `002-domeinregel7-oppervlakken.md` rij 73 en §7b |
 
 Een groepsgenoot ziet op het profiel de titel, de vloer en het plafond van de lopende week, bij een doel dat aan een
@@ -30,13 +30,18 @@ gedeelde groep hangt en van iemand die in díe groep ja zei. Verder niets.
    lijken. Eén uitzondering: bestaat de functie nog niet, dan staat het profiel er zoals het was. In de uitrol gaat de
    webclient voor (`docs/DEPLOY.md` §2.5f).
 
-9. **Een gezondheids- of verslavingsdoel staat er pas na bevestiging voor die groep** (V1, Quinten, 23-12-2026). Bevestigd
-   bij "beschermd" telt niet meer als de groep daarna open ging, dezelfde regel als `koppelvraag()`.
-10. **Een doel zonder antwoord op de gezondheidsvraag staat er ook niet.** Aanname, voorgelegd aan Quinten (V5).
+9. **Eén onbevestigd gezondheids- of verslavingsdoel verbergt alle weken van dat lid voor die groep** (V1 en V6, Quinten,
+   23-12-2026). Eerst verdween alleen dat doel, en daarmee wees het profiel het aan: een beheerder zet de groep open, de
+   bevestiging bij "beschermd" telt niet meer, en precies één doel verliest zijn week. Gevonden door de security-review.
+10. **Een doel zonder antwoord op de gezondheidsvraag telt hetzelfde** (V5, Quinten, 23-12-2026). De prijs: het profiel blijft
+    leeg tot iemand de vraag voor al zijn lopende doelen in die groep beantwoordde.
+11. **Een doel in twee groepen blijft dicht zolang één ervan wacht.** Opende de tweede groep het wel, dan bleef in de eerste
+    juist het gevoelige doel als enige over zonder week.
+12. **Een afgesloten week verdwijnt ook hier** (V4, Quinten, 23-12-2026), zie keuze 1.
 
-⚠️ **Wat overblijft:** van iemand die ja zei, kan een groepsgenoot via `weekly_goals` een week zien die hier ontbreekt. Dan is
-dat doel gevoelig en niet bevestigd, of nog niet beantwoord. Keuze 10 houdt die twee door elkaar; tonen zolang er geen
-antwoord is, zou van de ontbrekende week een aanwijzing voor een gezondheidsdoel maken.
+⚠️ **Wat overblijft:** wordt het tegenhoudende doel ontkoppeld, afgerond of gestopt, dan komen de andere weken op dat moment
+terug. Wie dat ziet gebeuren, kan een verband vermoeden. Een doel dat gestopt is laten tegenhouden zou de weken voorgoed
+verbergen.
 
 ## Wat dit niet verandert
 

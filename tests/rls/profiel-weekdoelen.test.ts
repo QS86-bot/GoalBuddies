@@ -189,39 +189,73 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'profiel
       psql(`delete from goals where id = '${d}'`);
     }, TEST_TIMEOUT);
 
-    it('een gezondheidsdoel staat er pas na bevestiging voor díe groep, en een onbeantwoord doel niet', async () => {
+    it('één onbevestigd of onbeantwoord doel verbergt alle weken voor die groep, en wijst dus niets aan', async () => {
       const d = await doel('Gevoelig', [G, H]);
       week(d, 'gevoelig');
       const zet = (sql: string) => psql(`set session_replication_role = replica; ${sql}`);
-      const zietHet = async () => (await titels(bram, anna)).includes('gevoelig');
+      const alles = ['deze week', 'gevoelig'];
+      const ziet = async () => {
+        const bijBram = (await titels(bram, anna)).sort();
+        expect((await titels(anna, anna)).sort(), 'je eigen profiel toont wat de groep ziet').toEqual(bijBram);
+        return bijBram;
+      };
       const bevestig = async (groepId: string, zichtbaarheid: string) => {
         const { data } = await db(anna).rpc('bevestig_delen', {
           p_goal_id: d, p_group_id: groepId, p_zichtbaarheid: zichtbaarheid, p_bevestigd: true,
         });
         expect(data).toEqual({ ok: true });
       };
-      expect(await zietHet(), 'antwoord nee').toBe(true);
+      expect(await ziet(), 'antwoord nee').toEqual(alles);
 
       zet(`delete from doel_gevoeligheid where goal_id = '${d}'`);
-      expect(await zietHet(), 'nog geen antwoord').toBe(false);
+      expect(await ziet(), 'nog geen antwoord').toEqual([]);
 
       zet(`insert into doel_gevoeligheid (goal_id, user_id, antwoord) values ('${d}', '${anna.id}', 'ja')`);
-      expect(await zietHet(), 'ja, niet bevestigd').toBe(false);
-      expect(await titels(anna, anna)).not.toContain('gevoelig');
+      expect(await ziet(), 'een later ja').toEqual([]);
 
       await bevestig(H, 'open');
-      expect(await zietHet(), 'alleen bevestigd voor een groep zonder ja').toBe(false);
+      expect(await ziet(), 'alleen bevestigd voor een groep zonder ja').toEqual([]);
 
       await bevestig(G, 'beschermd');
-      expect(await zietHet(), 'bevestigd').toBe(true);
+      expect(await ziet(), 'bevestigd').toEqual(alles);
 
       zet(`update groups set zichtbaarheid = 'open' where id = '${G}'`);
-      expect(await zietHet(), 'groep ging daarna open').toBe(false);
+      expect(await ziet(), 'groep ging daarna open').toEqual([]);
       await bevestig(G, 'open');
-      expect(await zietHet(), 'opnieuw bevestigd').toBe(true);
+      expect(await ziet(), 'opnieuw bevestigd').toEqual(alles);
       zet(`update groups set zichtbaarheid = 'beschermd' where id = '${G}'`);
-      expect(await zietHet(), 'bevestigd bij open, nu beschermd').toBe(true);
+      expect(await ziet(), 'bevestigd bij open, nu beschermd').toEqual(alles);
+
+      zet(`delete from doel_deelbevestiging where goal_id = '${d}'; update goals set status = 'archived' where id = '${d}'`);
+      expect(await ziet(), 'een gestopt doel houdt niets tegen').toEqual(['deze week']);
       psql(`delete from goals where id = '${d}'`);
+    }, TEST_TIMEOUT);
+
+    it('een tweede groep met een ja opent niet wat de eerste verbergt, en houdt zijn eigen doelen', async () => {
+      const K = await groep('Pweek K', anna, [bram]);
+      await antwoord(anna, K, 'ja');
+      const inBeide = await doel('In beide', [G, K]);
+      const alleenK = await doel('Alleen in K', [K]);
+      const gevoelig = await doel('Alleen in G', [G]);
+      week(inBeide, 'in beide');
+      week(alleenK, 'alleen K');
+      week(gevoelig, 'gevoelig');
+      expect((await titels(bram, anna)).sort()).toEqual(['alleen K', 'deze week', 'gevoelig', 'in beide']);
+
+      // Bleef "in beide" staan via K, dan was "gevoelig" het doel dat eruit gelicht werd.
+      psql(`set session_replication_role = replica; update doel_gevoeligheid set antwoord = 'ja' where goal_id = '${gevoelig}'`);
+      expect(await titels(bram, anna)).toEqual(['alleen K']);
+      psql(`delete from goals where id in ('${inBeide}', '${alleenK}', '${gevoelig}')`);
+    }, TEST_TIMEOUT);
+
+    it('een onbevestigd doel van een ander lid verbergt niets van jou', async () => {
+      const d = await bram.db.from('goals')
+        .insert({ owner_id: bram.id, title: 'Van Bram', target_date: '2027-12-30' }).select('id').single();
+      if (d.error) throw new Error(d.error.message);
+      expect((await koppelDoel(bram.db, { goal_id: d.data.id, group_id: G })).error).toBeNull();
+      psql(`set session_replication_role = replica; update doel_gevoeligheid set antwoord = 'ja' where goal_id = '${d.data.id}'`);
+      expect(await titels(bram, anna)).toEqual(['deze week']);
+      psql(`delete from goals where id = '${d.data.id}'`);
     }, TEST_TIMEOUT);
 
     it('een aandeel in een teamdoel blijft weg, ook als het aan een gewone groep zou hangen', async () => {
