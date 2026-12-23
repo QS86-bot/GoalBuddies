@@ -112,8 +112,13 @@ describe.skipIf(!beschikbaar)('een gemiste week verschuift het doel niet in de l
 
     const voor = await volgordeVoorBram();
     expect([...voor].sort(), 'MUST-ALLOW: Bram ziet alle drie de doelen').toEqual([...doelen].sort());
-    // Het anker: staat ZZ1 al achteraan, dan kan een verschuiving niet meer opvallen en bewijst de vergelijking niets.
-    expect(voor.at(-1), 'ZZ1 staat vóór de sluiting niet achteraan').not.toBe(doelen[0]);
+    // ⚠️ **Het anker is de rijversie, niet de plek.** Staat ZZ1 al achteraan, dan kan een verschuiving in de lijst niet
+    //    opvallen. Of hij daar staat, hangt aan de vrije ruimte die eerdere testbestanden achterlieten: 📏 in CI stond
+    //    hij er (batch ronde 2, run 51404561634), lokaal niet. Een rij die niet geschreven wordt, houdt zijn `xmin`,
+    //    en zonder schrijven kan hij niet verschuiven. Dat bewijst de belofte, waar ZZ1 ook staat; de volgorde
+    //    hieronder is wat Bram er via de API van ziet.
+    const versie = () => psql(`select xmin::text || ' ' || ctid::text from goals where id = '${doelen[0]}'`);
+    const versieVoor = versie();
 
     psql(`select * from sluit_verstreken_weken_af('${anna.id}', date '2026-09-01')`);
     psql(`select herbereken_reeks('${anna.id}', '${doelen[0]}')`); // zoals de rollover daarna doet
@@ -121,6 +126,7 @@ describe.skipIf(!beschikbaar)('een gemiste week verschuift het doel niet in de l
     // Zonder dit bewijst de vergelijking niets: de week is echt gemist.
     expect(psql(`select status from weekly_goals where id = '${week}'`)).toBe('missed');
 
+    expect(versie(), 'de sluiting schrijft het doel niet: dezelfde rijversie').toBe(versieVoor);
     expect(await volgordeVoorBram()).toEqual(voor);
   }, TIJD);
 
