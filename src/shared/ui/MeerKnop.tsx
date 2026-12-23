@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Platform, Pressable, StyleSheet } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
-import { RAAKMAAT_GROF, radius, useTheme } from '../theme';
+import { RAAKMAAT_GROF, useTheme, vorm } from '../theme';
 
 import { focusRing } from './a11y';
 import { standEigenschappen } from './keuze-aria';
@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
     width: RAAKMAAT_GROF,
     height: RAAKMAAT_GROF,
     borderWidth: 1,
-    borderRadius: radius.sm,
+    borderRadius: vorm.hoek,
     alignItems: 'center',
     justifyContent: 'center',
   },

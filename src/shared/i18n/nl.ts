@@ -503,6 +503,11 @@ export const nl = {
   'mijlpalen.voortgang_een': '{done} van {total} mijlpaal',
   'mijlpalen.voortgang_meer': '{done} van {total} mijlpalen',
 
+  // De uitklaplijst — QS8-1018. `niets_gekozen` is alleen voor een schermlezer; in beeld staat `kies`.
+  'keuzelijst.kies': 'Kies',
+  'keuzelijst.niets_gekozen': 'nog niets gekozen',
+  'keuzelijst.veld': '{label}: {keuze}',
+
   // ---------------------------------------------------------------------------
   // De datumkiezer — QS8-223
   // ---------------------------------------------------------------------------
@@ -693,6 +698,8 @@ export const nl = {
   // Navigatie — QS8-211. Deze staan bewust apart van elk scherm: de terugknop en
   // de uitgang uit de instelroute horen bij `Screen` en niet bij het scherm dat
   // ze toevallig als eerste nodig had.
+  'knop.verwijderen': 'Verwijderen',
+  'knop.weghalen': 'Weghalen',
   'nav.terug': 'Terug',
   'nav.naar_overzicht': 'Klaar, naar mijn overzicht',
   'onboarding.profiel_titel': 'Even over jou',
@@ -2961,7 +2968,6 @@ export const nl = {
   'weekplan.eerstvolgende': 'Schuift als eerste in',
   'weekplan.over_weken_een': 'Over 1 week',
   'weekplan.over_weken_meer': 'Over {weken} weken',
-  'weekplan.start_nu': 'Start deze nu',
   'weekplan.start_nu_label': 'Start "{titel}" deze week',
   'weekplan.bijstellen_label': 'Stel "{titel}" bij',
   'weekplan.bewerken_kop': 'Deze stap bijstellen',
@@ -3929,6 +3935,7 @@ export const nl = {
     'Naam van het team',
   'organisatie.team_naam_hint':
     'Minstens twee tekens, maximaal 60.',
+  'organisatie.team_annuleren': 'Annuleren',
   'organisatie.team_opslaan':
     'Aanmaken',
   'organisatie.team_aanmaken_mislukt':
@@ -4173,6 +4180,7 @@ export const nl = {
   'nietgevonden.tekst': 'Het adres klopt niet, of de pagina is er niet meer.',
   'nietgevonden.naar_begin': 'Naar het begin',
   // QS8-916: de balk bovenaan als de app zonder verbinding opent of er een nieuwe versie is.
+  'toelichting.label': 'Uitleg over {onderwerp}',
   'verbinding.offline_kop': 'Geen verbinding',
   'verbinding.offline_tekst': 'GoalBuddies opent zonder internet, maar je doelen, groepen en berichten laden pas als je weer online bent.',
   'verbinding.nieuwe_versie': 'Er is een nieuwe versie van GoalBuddies.',

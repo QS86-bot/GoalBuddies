@@ -13,7 +13,7 @@ import { Button } from '@/shared/ui';
 export function AlleKlassementenKnop() {
   const router = useRouter();
   return (
-    <Button variant="stil" onPress={() => router.push('/groep/klassementen')}>
+    <Button symbool="trophy-outline" variant="stil" onPress={() => router.push('/groep/klassementen')}>
       {t('klassementen.titel')}
     </Button>
   );

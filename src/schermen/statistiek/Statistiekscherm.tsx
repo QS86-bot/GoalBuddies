@@ -5,12 +5,12 @@ import { useRouter } from 'expo-router';
 import { opmaaktaal, t, tAantal } from '@/shared/i18n';
 import { radius, space, useTheme } from '@/shared/theme';
 import { toonDatumLang } from '@/shared/time';
-import { Arcering, AsyncView, Body, Caption, Card, Choice, Sectie } from '@/shared/ui';
+import { Arcering, AsyncView, Body, Caption, Card, Choice, Sectie, Toelichting } from '@/shared/ui';
 
 import { PERIODES, type Periode } from './periode-vorm';
 import type { Weekcel } from './weekkalender-vorm';
 import { DAGDELEN, type Dagdeelstand } from './tijdstip-vorm';
-import { useStatistiek, type Statistiek } from './useStatistiek';
+import { standVoor, useStatistiek, type Statistiek } from './useStatistiek';
 
 /**
  * Je statistieken — QS8-749. Alleen voor jezelf (patroon V7): geen groep, geen percentage,
@@ -21,7 +21,8 @@ export function Statistiekscherm() {
   const [periode, setPeriode] = useState<Periode>('30');
   const { afstand } = useTheme();
   const router = useRouter();
-  const { data, loading, error, herlaad } = useStatistiek(periode);
+  const { herlaad, ...ruw } = useStatistiek(periode);
+  const { data, loading, error } = standVoor(periode, ruw);
 
   return (
     <View style={{ gap: afstand.l }}>
@@ -34,9 +35,9 @@ export function Statistiekscherm() {
         />
       </Card>
       <AsyncView
-        loading={loading || data?.periode !== periode}
+        loading={loading}
         error={error}
-        data={data?.periode === periode ? data : undefined}
+        data={data}
         isEmpty={(s) => !s.weken.some((w) => w.staat === 'actief')}
         onRetry={herlaad}
         empty={{
@@ -55,17 +56,17 @@ function Inhoud({ s }: { readonly s: Statistiek }) {
   return (
     <>
       <Card>
-        <Sectie kop={t('statistiek.weken_kop')} hulp={t('statistiek.weken_uitleg')}>
+        <Sectie kop={t('statistiek.weken_kop')} toelichting={t('statistiek.weken_uitleg')}>
           <Weekkalender weken={s.weken} />
           <Legenda />
         </Sectie>
       </Card>
       <Card>
-        <Sectie kop={t('statistiek.tijdstip_kop')} hulp={t('statistiek.tijdstip_uitleg')}>
+        <Sectie kop={t('statistiek.tijdstip_kop')} toelichting={t('statistiek.tijdstip_uitleg')}>
           <Tijdstippen stand={s.tijdstippen} />
         </Sectie>
       </Card>
-      {s.afgekapt ? <Caption>{t('statistiek.afgekapt')}</Caption> : null}
+      {s.afgekapt ? <Toelichting onderwerp={t('statistiek.tijdstip_kop')} tekst={t('statistiek.afgekapt')} /> : null}
       <Caption>{t('statistiek.privacy')}</Caption>
     </>
   );
@@ -128,7 +129,7 @@ function weekLabel(week: Weekcel, datum: string, staat: string): string {
 function Legenda() {
   return (
     <View style={styles.legenda}>
-      <Caption>{t('statistiek.legenda_actief')}</Caption>
+      <Toelichting onderwerp={t('statistiek.weken_kop')} tekst={t('statistiek.legenda_actief')} />
       <Caption>{t('statistiek.legenda_pauze')}</Caption>
       <Caption>{t('statistiek.legenda_rustig')}</Caption>
     </View>

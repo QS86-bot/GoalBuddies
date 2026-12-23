@@ -39,6 +39,7 @@ import {
   useAsync,
   useBladerlijst,
   type BevestigingsTekst,
+  knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -136,7 +137,7 @@ function MeerLaden({
   return (
     <View style={styles.blok}>
       {fout ? <Caption danger>{t('organisatie.meer_mislukt')}</Caption> : null}
-      <Button variant="secundair" busy={bezig} onPress={onPress}>
+      <Button symbool="chevron-down" variant="secundair" busy={bezig} onPress={onPress}>
         {t('organisatie.meer_laden')}
       </Button>
     </View>
@@ -447,7 +448,7 @@ function TeamAanmaken({
   return (
     <View style={styles.blok}>
       {gemaakt ? <Caption>{t('organisatie.team_gemaakt')}</Caption> : null}
-      <Button variant="secundair" onPress={() => setOpen(true)}>
+      <Button symbool="plus" variant="secundair" onPress={() => setOpen(true)}>
         {t('organisatie.team_nieuw_knop')}
       </Button>
     </View>
@@ -473,24 +474,26 @@ function TeamFormulier({
         onChangeText={setNaam}
         autoCorrect={false}
         {...(handeling.fout === null ? {} : { error: handeling.fout })}
+        knoppen={
+          <>
+            <Button symbool="check"
+              variant="primair"
+              busy={handeling.bezig}
+              onPress={() =>
+                void handeling.voerUit(
+                  () => maakTeam(organisatieId, naam),
+                  () => onKlaar(true),
+                )
+              }
+            >
+              {t('organisatie.team_opslaan')}
+            </Button>
+            <Button symbool="close" variant="stil" disabled={handeling.bezig} onPress={() => onKlaar(false)}>
+              {t('organisatie.team_annuleren')}
+            </Button>
+          </>
+        }
       />
-      <View style={styles.rij}>
-        <Button
-          variant="primair"
-          busy={handeling.bezig}
-          onPress={() =>
-            void handeling.voerUit(
-              () => maakTeam(organisatieId, naam),
-              () => onKlaar(true),
-            )
-          }
-        >
-          {t('organisatie.team_opslaan')}
-        </Button>
-        <Button variant="stil" disabled={handeling.bezig} onPress={() => onKlaar(false)}>
-          {t('bevestiging.annuleren')}
-        </Button>
-      </View>
     </View>
   );
 }
@@ -718,5 +721,6 @@ const styles = StyleSheet.create({
   // Vaste hoogte: geen wrap en een knop van 32, zodat een rij met en zonder knop even hoog is.
   ledenrij: { flexDirection: 'row', gap: space.blokGap, alignItems: 'center', minHeight: 48 },
   naam: { flex: 1, minWidth: 0 },
-  rij: { flexDirection: 'row', gap: space.blokGap, alignItems: 'center', flexWrap: 'wrap' },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  rij: knoppenrij,
 });

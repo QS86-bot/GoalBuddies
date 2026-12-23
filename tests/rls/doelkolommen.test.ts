@@ -232,7 +232,7 @@ describe.skipIf(!rlsTestsConfigured)('wat de groep van een doel te zien krijgt',
             target_date: datumOver(60),
             identity_statement: 'ZZ tweede zin',
           })
-          .select('id, owner_id, title, description, category, target_date, status, created_at, updated_at, ritme')
+          .select('id, owner_id, title, description, category, target_date, status, created_at, ritme')
           .single();
 
         expect(error, 'de kolomlijst van maakDoel() klopt niet meer met de grant').toBeNull();
