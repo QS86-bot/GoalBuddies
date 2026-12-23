@@ -39,6 +39,7 @@ export function KlassementKaart({
           )}
         </View>
       )}
+      {kaart.jijErin ? null : <Caption>{t('klassement.jij_niet')}</Caption>}
       {toonAlleLeden(kaart) ? (
         <Button variant="stil" onPress={() => onAlleLeden(kaart.groupId)}>
           {t('klassementen.alle_leden', { n: kaart.ledental })}

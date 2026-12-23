@@ -776,7 +776,7 @@ export const nl = {
    *    kijkt eerst of hij nog klopt. `beloftes.test.ts` wordt rood bij een nieuwe
    *    onvoorwaardelijke onzichtbaarheidsbelofte.
    */
-  'koppel.uitleg_beschermd': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Koppelen deelt de titel, je mijlpaalvoortgang, je lopende en goedgekeurde weken en je huidige reeks. Niet je notities, niet een gemiste of doorgeschoven week en niet je persoonlijke puntentotaal. Een reeks die op nul staat, ziet de groep wel. Heeft de groep een klassement, dan staan de punten die je in deze groep verdient daar wel in. Je kunt het altijd weer ongedaan maken.',
+  'koppel.uitleg_beschermd': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Koppelen deelt de titel, je mijlpaalvoortgang, je lopende en goedgekeurde weken en je huidige reeks. Niet je notities, niet een gemiste of doorgeschoven week en niet je persoonlijke puntentotaal. Een reeks die op nul staat, ziet de groep wel. Heeft de groep een klassement, dan kunnen de punten die je in deze groep verdient daar wel in staan. Je kunt het altijd weer ongedaan maken.',
   'koppel.uitleg_open': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Deze groep staat open: koppelen deelt de titel, je mijlpaalvoortgang én je weken, ook de weken die je niet gehaald hebt. Je notities en je persoonlijke puntentotaal blijven van jou. Je kunt het altijd weer ongedaan maken.',
   'koppel.geen_doel_titel': 'Je hebt nog geen doel om te delen',
   'koppel.geen_doel_tekst': 'Begin met één doel met een datum erop. Daarna kun je het hier aan deze groep koppelen.',
@@ -815,7 +815,7 @@ export const nl = {
     'Beschermd. Deze groep ziet de titel, je mijlpaalvoortgang, je lopende en goedgekeurde weken en je huidige reeks. ' +
     'Niet je notities, niet een gemiste of doorgeschoven week en niet je persoonlijke puntentotaal. ' +
     'Een reeks die op nul staat, ziet de groep wel. ' +
-    'Heeft de groep een klassement, dan ziet ze de punten die je in deze groep verdient.',
+    'Heeft de groep een klassement, dan kan ze daar punten zien die je in deze groep verdient.',
   'deling.uitleg_open':
     'Open. Deze groep ziet de titel, je mijlpaalvoortgang én je weken, ook de weken die je ' +
     'niet gehaald hebt. Je notities en je persoonlijke puntentotaal blijven van jou.',
@@ -855,9 +855,9 @@ export const nl = {
   'zichtbaarheid.open': 'Open',
   'zichtbaarheid.beschermd_uitleg':
     'De groep ziet de titel en voortgang van wat je koppelt, je lopende en goedgekeurde weken en je huidige reeks. Een gemiste of doorgeschoven week ziet niemand, tenzij je hem zelf deelt. ' +
-    'Een reeks die op nul staat, ziet de groep wel. Heeft de groep een klassement, dan ziet iedereen de punten die je in deze groep verdiende, maar nooit een gemiste week of je persoonlijke totaal.',
+    'Een reeks die op nul staat, ziet de groep wel. Heeft de groep een klassement, dan kan iedereen daar punten zien die je in deze groep verdiende, maar nooit een gemiste week of je persoonlijke totaal.',
   'zichtbaarheid.open_uitleg':
-    'De groep ziet ook wat er niet lukt: gemiste en doorgeschoven weken, elkaars beste reeks, wie er in welke week meedeed, elkaars punten uit deze groep (als de groep een klassement heeft), en welke held er de afgelopen week bij wie langs is geweest. Dat is ook de held die na een gemiste week komt. Kies dit alleen als iedereen dat wil.',
+    'De groep ziet ook wat er niet lukt: gemiste en doorgeschoven weken, elkaars beste reeks, wie er in welke week meedeed, het klassement met punten uit deze groep (als de groep dat heeft), en welke held er de afgelopen week bij wie langs is geweest. Dat is ook de held die na een gemiste week komt. Kies dit alleen als iedereen dat wil.',
   'zichtbaarheid.niet_bevestigd': 'Bevestig eerst: dit verandert wat de groep over anderen ziet.',
   'zichtbaarheid.onbekend': 'Die instelling bestaat niet.',
   'zichtbaarheid.ongewijzigd': 'Zo stond hij al.',
@@ -870,14 +870,14 @@ export const nl = {
   'groepnieuw.zichtbaarheid': 'Wat ziet de groep van elkaar?',
   // QS8-798, besluit Quinten 23-11-2026: een nieuwe groep zonder organisatie begint met het klassement aan (0336).
   'groepnieuw.klassement_standaard':
-    'Een nieuwe groep begint met een klassement: iedereen in de groep ziet de punten die ieder in deze groep verdient, ook in een beschermde groep. Een gemiste week komt er nooit in voor. Een beheerder kan het klassement uitzetten.',
+    'Een nieuwe groep begint met een klassement: iedereen in de groep ziet de punten van wie ze deelt, ook in een beschermde groep. Een gemiste week komt er nooit in voor. Een beheerder kan het klassement uitzetten.',
   'uitnodiging.klassement_standaard':
-    'Een groep begint standaard met een klassement: iedereen in de groep ziet de punten die ieder in deze groep verdient. Een gemiste week komt er nooit in voor. Een beheerder kan het uitzetten.',
+    'Een groep begint standaard met een klassement: iedereen in de groep kan daar punten zien die je in deze groep verdient. Een gemiste week komt er nooit in voor. Een beheerder kan het uitzetten.',
   // QS8-801 (0341): de echte stand uit `invite_preview()`.
   'uitnodiging.klassement_aan':
-    'In deze groep staat het klassement aan: iedereen in de groep ziet de punten die ieder in deze groep verdient. Een gemiste week komt er nooit in voor. Een beheerder kan het uitzetten.',
+    'In deze groep staat het klassement aan: iedereen in de groep kan daar punten zien die je in deze groep verdient. Een gemiste week komt er nooit in voor. Een beheerder kan het uitzetten.',
   'uitnodiging.klassement_uit':
-    'In deze groep staat het klassement uit. Gaat het later aan, dan ziet iedereen in de groep de punten die ieder in deze groep verdiend heeft, ook die van daarvóór. Een gemiste week komt er nooit in voor.',
+    'In deze groep staat het klassement uit. Gaat het later aan, dan kan iedereen in de groep daar punten zien die je in deze groep verdiend hebt, ook die van daarvóór. Een gemiste week komt er nooit in voor.',
   // Besluit Quinten 23-11-2026: een teamgroep kan nooit een klassement hebben (groups_team_geen_klassement).
   'uitnodiging.klassement_team': 'Deze groep heeft geen klassement.',
   'groepnieuw.zichtbaarheid_hint':
@@ -894,7 +894,7 @@ export const nl = {
 
   'bevestiging.groep_openzetten.titel': 'Deze groep openzetten?',
   'bevestiging.groep_openzetten.uitleg':
-    'Vanaf nu ziet iedereen in deze groep ook elkaars gemiste en doorgeschoven weken, elkaars beste reeks ooit, van elke week wie er meedeed, een klassement met de punten die ieder in deze groep verdiend heeft, en welke held er de afgelopen week bij wie langs is geweest. Dat is ook de held die na een gemiste week komt, en het geldt ook voor de weken die er al staan. Het klassement gaat aan, als het nog uit stond. Dit gaat dus niet alleen over jou. Iedereen krijgt een bericht in de groepschat, zodat wie dat niet wil zijn doel kan ontkoppelen. Dat werkt voor alles wat aan een doel hangt; de heldenlijst hangt aan je lidmaatschap en blijft dus staan zolang je in de groep zit. Terugzetten kan altijd en meteen.',
+    'Vanaf nu ziet iedereen in deze groep ook elkaars gemiste en doorgeschoven weken, elkaars beste reeks ooit, van elke week wie er meedeed, een klassement met punten uit deze groep, en welke held er de afgelopen week bij wie langs is geweest. Dat is ook de held die na een gemiste week komt, en het geldt ook voor de weken die er al staan. Het klassement gaat aan als het nog uit stond, behalve in een groep die ooit vindbaar was. Dit gaat dus niet alleen over jou. Iedereen krijgt een bericht in de groepschat, zodat wie dat niet wil zijn doel kan ontkoppelen. Dat werkt voor alles wat aan een doel hangt; de heldenlijst hangt aan je lidmaatschap en blijft dus staan zolang je in de groep zit. Terugzetten kan altijd en meteen.',
   'bevestiging.groep_openzetten.knop': 'Ja, zet hem open',
   'bevestiging.groep_beschermen.titel': 'Deze groep weer beschermen?',
   'bevestiging.groep_beschermen.uitleg':
@@ -902,22 +902,21 @@ export const nl = {
   'bevestiging.groep_beschermen.knop': 'Ja, bescherm hem',
   'bevestiging.groep_ontdekbaar_maken.titel': 'Deze groep vindbaar maken?',
   'bevestiging.groep_ontdekbaar_maken.uitleg':
-    'Mensen die je nog niet kent kunnen deze groep dan vinden en lidmaatschap aanvragen. Zij zien de naam, het onderwerp, je omschrijving, de voertaal, de huddledag en hoeveel leden er zijn. Zij zien niet wie erin zitten, welke doelen erin staan, de chat, De Ketting of iemands reeks. Aanvragen komen bij jou binnen en je hoeft er geen enkele aan te nemen. Iedereen in de groep krijgt er een bericht van. Staat het klassement aan, dan gaat het uit; een beheerder kan het daarna apart weer aanzetten. Terugzetten kan altijd en meteen.',
+    'Mensen die je nog niet kent kunnen deze groep dan vinden en lidmaatschap aanvragen. Zij zien de naam, het onderwerp, je omschrijving, de voertaal, de huddledag en hoeveel leden er zijn. Zij zien niet wie erin zitten, welke doelen erin staan, de chat, De Ketting of iemands reeks. Aanvragen komen bij jou binnen en je hoeft er geen enkele aan te nemen. Iedereen in de groep krijgt er een bericht van. Een vindbare groep heeft geen klassement: staat het aan, dan gaat het uit, en het kan daarna nooit meer aan, ook niet als je de groep weer verbergt. Verbergen kan altijd en meteen.',
   'bevestiging.groep_ontdekbaar_maken.knop': 'Ja, maak hem vindbaar',
-  // ⚠️ QS8-666 (A57, 0336). Aanzetten maakt ook de al verdiende punten zichtbaar (`points_ledger` bewaart de groep
-  //    altijd), en de uitleg zegt dat met zoveel woorden (domeinregel 10). Er staat bewust niet "een punt dat je
+  // ⚠️ QS8-959 (0368): in het klassement staat wie ja zei, vanaf dat ja. `_oud` is de tekst van 0336 voor een groep die toen al
+  //    een klassement had: daar komen ook de punten van vóór vandaag erin (domeinregel 10). Er staat bewust niet "een punt dat je
   //    verliest komt er ook niet in": een ingetrokken goedkeuring boekt correcties mét groep, dus de stand kan binnen
   //    het venster van vijftien minuten dalen. Alleen de gemiste week is een belofte die de database houdt.
   'bevestiging.klassement_aanzetten.titel': 'Het klassement aanzetten?',
   'bevestiging.klassement_aanzetten.uitleg':
-    'Vanaf nu ziet iedereen in deze groep elkaars plek en de punten die in deze groep verdiend zijn, ook die van vóór vandaag. Een gemiste week komt er nooit in voor. Dit geldt voor alle leden: niemand kan er voor zichzelf tussenuit. Iedereen krijgt een bericht in de groepschat. Uitzetten kan altijd en meteen.',
+    'In het klassement staat wie zegt dat de groep meer mag zien, met de punten die diegene vanaf dat moment in deze groep verdiende. Iedereen in de groep ziet die lijst. Een gemiste week komt er nooit in voor. Wie er niet in wil staan, zet het delen uit in Instellingen, bij Privacy en groepen. Iedereen krijgt een bericht in de groepschat. Uitzetten kan altijd en meteen.',
   'bevestiging.klassement_aanzetten.knop': 'Ja, zet het aan',
-  // In een vindbare groep komt er één zin bij: wie er later bij komt, leest het klassement ook (QS8-230, besluit
-  // Quinten 22-11-2026: 'uit bij vindbaar' maakt het aanzetten een bewuste handeling van de beheerder).
-  'bevestiging.klassement_aanzetten_vindbaar.titel': 'Het klassement aanzetten?',
-  'bevestiging.klassement_aanzetten_vindbaar.uitleg':
-    'Vanaf nu ziet iedereen in deze groep elkaars plek en de punten die in deze groep verdiend zijn, ook die van vóór vandaag. Een gemiste week komt er nooit in voor. Deze groep is vindbaar: wie er later bij komt, ziet het klassement ook. Dit geldt voor alle leden: niemand kan er voor zichzelf tussenuit. Iedereen krijgt een bericht in de groepschat. Uitzetten kan altijd en meteen.',
-  'bevestiging.klassement_aanzetten_vindbaar.knop': 'Ja, zet het aan',
+  // QS8-959 (besluit h10): een groep die vóór 0368 al een klassement had, houdt de oude regel en dus deze tekst.
+  'bevestiging.klassement_aanzetten_oud.titel': 'Het klassement aanzetten?',
+  'bevestiging.klassement_aanzetten_oud.uitleg':
+    'Vanaf nu ziet iedereen in deze groep elkaars plek en de punten die in deze groep verdiend zijn, ook die van vóór vandaag. Een gemiste week komt er nooit in voor. Dit geldt voor alle leden: niemand kan er voor zichzelf tussenuit. Iedereen krijgt een bericht in de groepschat. Uitzetten kan altijd en meteen.',
+  'bevestiging.klassement_aanzetten_oud.knop': 'Ja, zet het aan',
   'bevestiging.klassement_uitzetten.titel': 'Het klassement uitzetten?',
   'bevestiging.klassement_uitzetten.uitleg':
     'Het klassement verdwijnt voor iedereen in deze groep. De punten blijven bewaard en komen terug als je het weer aanzet. Iedereen krijgt een bericht in de groepschat.',
@@ -3036,6 +3035,13 @@ export const nl = {
   'klassement.kop': 'Het klassement',
   'klassement.uitleg':
     'De punten die ieder in deze groep verdiend heeft. Een gemiste week kost hier geen punten.',
+  // QS8-959 (0368): erin staat wie ja zei, vanaf dat ja. `jij_niet` is de zin van besluit MC4 en gaat alleen over de lezer zelf.
+  'klassement.uitleg_ja':
+    'Punten uit deze groep van wie ze deelt, geteld vanaf het moment van delen. Een gemiste week kost hier geen punten.',
+  'klassement.jij_niet': 'Jij staat er niet in, want je deelt dit niet met de groep.',
+  'klassement.niemand':
+    'Het klassement staat aan, maar er staat nog niemand in. Wie zegt dat de groep meer mag zien, komt erin met de punten vanaf dat moment.',
+  'klassement.vindbaar': 'Een groep die vindbaar is of was, kan geen klassement hebben.',
   'klassement.punten_een': '1 punt',
   'klassement.punten_meer': '{n} punten',
   'klassement.rij_label': 'Plek {positie}: {naam}, {punten}',
@@ -3043,7 +3049,7 @@ export const nl = {
   //    er nooit in voor". De punten van vóór vandaag staan in het bevestigingsblad van de schakelaar, niet hier.
   'klassement.uitnodiging_titel': 'Een klassement voor deze groep',
   'klassement.uitnodiging_tekst':
-    'Het klassement staat uit. Zet je het aan, dan zien leden elkaars punten uit deze groep. Een gemiste week komt er nooit in voor.',
+    'Het klassement staat uit. Zet je het aan, dan zien leden een lijst met punten uit deze groep. Een gemiste week komt er nooit in voor.',
   'klassement.uitnodiging_knop': 'Zet het klassement aan',
   // ⚠️ QS8-666 (A57b, 3c-ui): het scherm "Alle klassementen". Niets over verlies, dalen of laatste plaats, en geen tekst over een gemiste week: dat staat
   //    in de bevestiging van de schakelaar en op de groepspagina, niet hier.
@@ -3053,12 +3059,12 @@ export const nl = {
   'klassementen.filter_alle': 'Alle ({n})',
   'klassementen.jij': 'jij',
   'klassementen.rij_label_jij': 'Plek {positie}: {naam} (jij), {punten}',
-  'klassementen.alle_leden': 'Alle {n} leden',
+  'klassementen.alle_leden': 'Alle {n} op de lijst',
   // ⚠️ QS8-851: de lege staat belooft niets. Een teamgroep en een automatisch samengestelde groep krijgen nooit een klassement (CHECK's
   //    `groups_team_geen_klassement` en `groups_automatisch_geen_klassement`); voor de rest zegt hij wie het aanzet en waar.
   'klassementen.leeg_titel': 'Geen klassement om te tonen',
   'klassementen.leeg_tekst':
-    'Een beheerder van een groep kan het klassement aanzetten op de pagina van die groep. Een groep van een organisatie en een groep die automatisch is samengesteld hebben nooit een klassement.',
+    'Een beheerder van een groep kan het klassement aanzetten op de pagina van die groep. Erin staat wie zegt dat de groep meer mag zien. Een groep van een organisatie, een groep die automatisch is samengesteld en een groep die ooit vindbaar was, hebben nooit een klassement.',
   'klassementen.naar_groepen': 'Naar je groepen',
   'klassementen.laden_mislukt': 'De klassementen konden niet geladen worden.',
   'klassementen.meer_groepen': 'Meer groepen laden',
@@ -3068,14 +3074,14 @@ export const nl = {
   'klassement.uitnodiging_weg_knop': 'Niet meer tonen',
   'klassement.uitnodiging_weg_uitleg': 'Alleen voor jou. Zet iemand het klassement aan en weer uit, dan komt deze kaart terug.',
   'klassement.uitnodiging_weg_mislukt': 'De kaart kon niet weggeklikt worden. Probeer het opnieuw.',
-  'klassement.leeg': 'Er zijn hier nog geen punten verdiend. De eerste afgeronde week zet hem in gang.',
-  'klassement.van_totaal': '{getoond} van {totaal} leden',
+  'klassement.leeg': 'Er staan hier nog geen punten. De eerste afgeronde week zet hem in gang.',
+  'klassement.van_totaal': '{getoond} van {totaal} op de lijst',
   'klassement.laden_mislukt': 'Het klassement kon niet geladen worden.',
   'klassement.teller_mislukt': 'De teller kon niet geladen worden.',
   'klassement.opnieuw': 'Opnieuw proberen',
   // De schakelaar in Groepsbeheer en zijn weigerredenen — QS8-666 (A57, 0336).
   'klassement.beheer_titel': 'Klassement',
-  'klassement.beheer_aan': 'Staat aan. Leden zien elkaars punten uit deze groep.',
+  'klassement.beheer_aan': 'Staat aan. Leden zien een lijst met punten uit deze groep.',
   'klassement.beheer_uit': 'Staat uit. Leden zien geen punten van elkaar.',
   'klassement.beheer_label': 'Klassement',
   'klassement.melding_aan': 'Het klassement staat nu aan.',
@@ -4278,8 +4284,8 @@ export const nl = {
   'toestemming.opslaan_mislukt': 'Je antwoord is niet opgeslagen. Probeer het opnieuw.',
   'toestemming.te_vaak': 'Je hebt dit vandaag te vaak omgezet. Morgen kan het weer.',
   'toestemming.niet_hier': 'In deze groep kan dat niet.',
-  'zichtbaarheid.beschermd_uitleg_ruim': 'De groep ziet de titel en voortgang van wat je koppelt, je lopende en goedgekeurde weken en je huidige reeks. Ze ziet ook of je deze week al iets gedaan hebt en of je reeks terugvalt; een reeks die op nul staat, ziet de groep wel. De app stuurt geen bericht over een gemiste week. Heeft de groep een klassement, dan ziet iedereen de punten die je in deze groep verdiende, nooit je persoonlijke totaal.',
-  'koppel.uitleg_beschermd_ruim': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Koppelen deelt de titel, vloer en plafond, je mijlpaalvoortgang, je lopende en goedgekeurde weken en je huidige reeks. Een reeks die op nul staat, ziet de groep wel. Heeft de groep een klassement, dan staan de punten die je in deze groep verdient daarin. Niet je notities en niet je persoonlijke puntentotaal. Je kunt het altijd weer ongedaan maken.',
+  'zichtbaarheid.beschermd_uitleg_ruim': 'De groep ziet de titel en voortgang van wat je koppelt, je lopende en goedgekeurde weken en je huidige reeks. Ze ziet ook of je deze week al iets gedaan hebt en of je reeks terugvalt; een reeks die op nul staat, ziet de groep wel. De app stuurt geen bericht over een gemiste week. Heeft de groep een klassement, dan ziet iedereen de punten die je in deze groep verdiende vanaf het moment dat je dit deelt, nooit je persoonlijke totaal.',
+  'koppel.uitleg_beschermd_ruim': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Koppelen deelt de titel, vloer en plafond, je mijlpaalvoortgang, je lopende en goedgekeurde weken en je huidige reeks. Een reeks die op nul staat, ziet de groep wel. Heeft de groep een klassement, dan staan de punten die je in deze groep verdient daarin zolang je dit deelt. Niet je notities en niet je persoonlijke puntentotaal. Je kunt het altijd weer ongedaan maken.',
 } as const;
 
 export type Sleutel = keyof typeof nl;

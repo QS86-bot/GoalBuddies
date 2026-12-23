@@ -101,6 +101,10 @@ export function topniveauDml(sql) {
  * @type {Record<string, { bevat: string, reden: string }[]>}
  */
 export const DML_MET_REDEN = {
+  '0368': [
+    { bevat: 'update public.groups set klassement_aan = false where (ontdekbaar or ooit_vindbaar)',
+      reden: '`where … and klassement_aan` — na de run staat de kolom op false voor elke rij die erin valt, dus de tweede run matcht niets' },
+  ],
   '0367': [
     { bevat: 'update public.groups g set ooit_vindbaar = true',
       reden: '`where not g.ooit_vindbaar and …` — na de run staat de kolom op true voor elke rij die erin valt, dus de tweede run matcht niets' },

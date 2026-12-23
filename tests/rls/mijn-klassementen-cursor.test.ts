@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { klassementenCursor, leesKlassementenCursor, naarKlassementenRij, type KlassementenRij } from '../../src/modules/buddies/klassementen-vorm';
 
-import { adminDb, createTestUser, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import { adminDb, createTestUser, oudeKlassementregel, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 
 /**
  * "Alle klassementen" bladert op een waarde: wie tussen twee bladzijden een groep kwijtraakt, mist er geen — QS8-869 (0358).
@@ -39,6 +39,7 @@ async function maakGroep(eigenaar: TestUser, naam: string): Promise<Groep> {
   const d = g.data as unknown as { ok?: boolean; group?: { id: string; invite_code: string } };
   if (d.ok !== true || !d.group) throw new Error(`groep ${naam}: ${JSON.stringify(g.data)}`);
   registreerGroep(d.group.id);
+  await oudeKlassementregel(d.group.id);
   return { id: d.group.id, code: d.group.invite_code };
 }
 

@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { adminDb, anonDb, createTestUser, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import { adminDb, anonDb, createTestUser, oudeKlassementregel, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 
 /**
  * Alle klassementen in één verzoek — QS8-666 (A57), deel 3c-db: `mijn_klassementen()`.
@@ -53,6 +53,7 @@ async function maakGroep(eigenaar: TestUser, naam: string, zichtbaarheid: 'besch
   const d = g.data as unknown as { ok?: boolean; group?: { id: string; invite_code: string } };
   if (d.ok !== true || !d.group) throw new Error(`groep ${naam}: ${JSON.stringify(g.data)}`);
   registreerGroep(d.group.id);
+  await oudeKlassementregel(d.group.id);
   if (!klassementAan) await zetKlassement(d.group.id, false);
   return { id: d.group.id, code: d.group.invite_code };
 }

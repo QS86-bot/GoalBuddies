@@ -565,7 +565,7 @@ export const en: Record<Sleutel, string> = {
     'We could not check whether this goal carries a penalty.',
   'koppel.ontkoppel': 'Stop sharing with this group',
   'koppel.titel': 'Share your goal with this group',
-  'koppel.uitleg_beschermd': 'As long as you link nothing, nobody here sees what you are working on. Linking shares the title, your milestone progress, your current and approved weeks and your current streak. Not your notes, not a missed or carried week and not your personal point total. The group does see a streak that stands at zero. If the group has a leaderboard, the points you earn in this group do appear there. You can always undo it.',
+  'koppel.uitleg_beschermd': 'As long as you link nothing, nobody here sees what you are working on. Linking shares the title, your milestone progress, your current and approved weeks and your current streak. Not your notes, not a missed or carried week and not your personal point total. The group does see a streak that stands at zero. If the group has a leaderboard, the points you earn in this group can appear there. You can always undo it.',
   'koppel.uitleg_open': 'As long as you link nothing, nobody here sees what you are working on. This group is open: linking shares the title, your milestone progress and your weeks, including the weeks you did not make. Your notes and your personal point total stay yours. You can always undo it.',
   'koppel.geen_doel_titel': 'You do not have a goal to share yet',
   'koppel.geen_doel_tekst': 'Start with one goal with a date on it. After that you can link it to this group here.',
@@ -584,7 +584,7 @@ export const en: Record<Sleutel, string> = {
     'Protected. This group sees the title, your milestone progress, your current and approved weeks and your current streak. ' +
     'Not your notes, not a missed or carried week and not your personal point total. ' +
     'The group does see a streak that stands at zero. ' +
-    'If the group has a leaderboard, it sees the points you earn in this group.',
+    'If the group has a leaderboard, it can see points there that you earn in this group.',
   'deling.uitleg_open':
     'Open. This group sees the title, your milestone progress and your weeks, including the ' +
     'weeks you did not make. Your notes and your personal point total stay yours.',
@@ -2171,9 +2171,9 @@ export const en: Record<Sleutel, string> = {
   'zichtbaarheid.open': 'Open',
   'zichtbaarheid.beschermd_uitleg':
     'The group sees the title and progress of what you link, your current and approved weeks and your current streak. Nobody sees a missed or carried week unless you share it yourself. ' +
-    'The group does see a streak that stands at zero. If the group has a leaderboard, everyone sees the points you earned in this group, but never a missed week or your personal total.',
+    'The group does see a streak that stands at zero. If the group has a leaderboard, everyone can see points there that you earned in this group, but never a missed week or your personal total.',
   'zichtbaarheid.open_uitleg':
-    'The group also sees what does not work out: each other’s missed and carried weeks, each other’s best streak, who took part in which week, each other’s points from this group (if the group has a leaderboard), and which hero last visited whom in the past week. That includes the hero who turns up after a missed week. Only pick this if everyone wants it.',
+    'The group also sees what does not work out: each other’s missed and carried weeks, each other’s best streak, who took part in which week, the leaderboard with points from this group (if the group has one), and which hero last visited whom in the past week. That includes the hero who turns up after a missed week. Only pick this if everyone wants it.',
   'zichtbaarheid.niet_bevestigd': 'Confirm first: this changes what the group sees about other people.',
   'bevestiging.huddledag_verzetten.titel': 'Move the huddle day?',
   'bevestiging.huddledag_verzetten.uitleg':
@@ -2182,7 +2182,7 @@ export const en: Record<Sleutel, string> = {
 
   'bevestiging.groep_openzetten.titel': 'Open up this group?',
   'bevestiging.groep_openzetten.uitleg':
-    'From now on everyone in this group also sees each other’s missed and carried weeks, each other’s best streak ever, who took part in each week, a leaderboard of the points each member earned in this group, and which hero last visited whom in the past week. That includes the hero who turns up after a missed week, and it covers the weeks already there too. The leaderboard turns on, if it was off. So this is not only about you. Everyone gets a message in the group chat, so anyone who would rather not can unlink their goal. That works for everything tied to a goal; the hero list is tied to your membership, so it stays as long as you are in the group. You can switch back at any time, immediately.',
+    'From now on everyone in this group also sees each other’s missed and carried weeks, each other’s best streak ever, who took part in each week, a leaderboard with points from this group, and which hero last visited whom in the past week. That includes the hero who turns up after a missed week, and it covers the weeks already there too. The leaderboard turns on if it was off, except in a group that was ever discoverable. So this is not only about you. Everyone gets a message in the group chat, so anyone who would rather not can unlink their goal. That works for everything tied to a goal; the hero list is tied to your membership, so it stays as long as you are in the group. You can switch back at any time, immediately.',
   'bevestiging.groep_openzetten.knop': 'Yes, open it up',
   'bevestiging.groep_beschermen.titel': 'Protect this group again?',
   'bevestiging.groep_beschermen.uitleg':
@@ -2190,7 +2190,7 @@ export const en: Record<Sleutel, string> = {
   'bevestiging.groep_beschermen.knop': 'Yes, protect it',
   'bevestiging.groep_ontdekbaar_maken.titel': 'Make this group discoverable?',
   'bevestiging.groep_ontdekbaar_maken.uitleg':
-    'People you don’t know yet will be able to find this group and ask to join. They see the name, the topic, your description, the language, the huddle day and how many members there are. They do not see who is in it, which goals are in it, the chat, The Chain or anyone’s streak. Requests come to you and you do not have to accept a single one. Everyone in the group gets a message about it. If the leaderboard is on, it turns off; an admin can turn it back on separately afterwards. You can undo this at any time, immediately.',
+    'People you don’t know yet will be able to find this group and ask to join. They see the name, the topic, your description, the language, the huddle day and how many members there are. They do not see who is in it, which goals are in it, the chat, The Chain or anyone’s streak. Requests come to you and you do not have to accept a single one. Everyone in the group gets a message about it. A discoverable group has no leaderboard: if it is on, it turns off, and it can never be turned on again, not even if you hide the group again. You can hide it at any time, immediately.',
   'bevestiging.groep_ontdekbaar_maken.knop': 'Yes, make it discoverable',
   // QS8-666 (A57, 0336). Turning it on also reveals the points already earned in this group (`points_ledger` always
   // keeps the group), and the text says so (domain rule 10). It deliberately does not say "a point you lose is not
@@ -2198,12 +2198,13 @@ export const en: Record<Sleutel, string> = {
   // fifteen-minute window. Only a missed week is a promise the database keeps.
   'bevestiging.klassement_aanzetten.titel': 'Turn the leaderboard on?',
   'bevestiging.klassement_aanzetten.uitleg':
-    'From now on everyone in this group sees each other\'s rank and the points earned in this group, including those from before today. A missed week never appears in it. This applies to all members: nobody can opt out for themselves. Everyone gets a message in the group chat. You can turn it off at any time, right away.',
+    'The leaderboard lists members who say the group may see more, with the points they earned in this group from that moment on. Everyone in the group sees that list. A missed week never appears in it. Anyone who does not want to be on it turns sharing off in Settings, under Privacy and groups. Everyone gets a message in the group chat. You can turn it off at any time, right away.',
   'bevestiging.klassement_aanzetten.knop': 'Yes, turn it on',
-  'bevestiging.klassement_aanzetten_vindbaar.titel': 'Turn the leaderboard on?',
-  'bevestiging.klassement_aanzetten_vindbaar.uitleg':
-    'From now on everyone in this group sees each other\'s rank and the points earned in this group, including those from before today. A missed week never appears in it. This group is discoverable: whoever joins later sees the leaderboard too. This applies to all members: nobody can opt out for themselves. Everyone gets a message in the group chat. You can turn it off at any time, right away.',
-  'bevestiging.klassement_aanzetten_vindbaar.knop': 'Yes, turn it on',
+  // QS8-959 (besluit h10): een groep die vóór 0368 al een klassement had, houdt de oude regel en dus deze tekst.
+  'bevestiging.klassement_aanzetten_oud.titel': 'Turn the leaderboard on?',
+  'bevestiging.klassement_aanzetten_oud.uitleg':
+    'From now on everyone in this group sees each other\'s rank and the points earned in this group, including those from before today. A missed week never appears in it. This applies to all members: nobody can opt out for themselves. Everyone gets a message in the group chat. You can turn it off at any time, right away.',
+  'bevestiging.klassement_aanzetten_oud.knop': 'Yes, turn it on',
   'bevestiging.klassement_uitzetten.titel': 'Turn the leaderboard off?',
   'bevestiging.klassement_uitzetten.uitleg':
     'The leaderboard disappears for everyone in this group. The points are kept and come back if you turn it on again. Everyone gets a message in the group chat.',
@@ -2263,14 +2264,14 @@ export const en: Record<Sleutel, string> = {
 
   'groepnieuw.zichtbaarheid': 'What does the group see of each other?',
   'groepnieuw.klassement_standaard':
-    'A new group starts with a leaderboard: everyone in the group sees the points each member earns in this group, in a protected group too. A missed week never appears in it. An admin can turn the leaderboard off.',
+    'A new group starts with a leaderboard: everyone in the group sees the points of members who share them, in a protected group too. A missed week never appears in it. An admin can turn the leaderboard off.',
   'uitnodiging.klassement_standaard':
-    'A group starts with a leaderboard by default: everyone in the group sees the points each member earns in this group. A missed week never appears in it. An admin can turn it off.',
+    'A group starts with a leaderboard by default: everyone in the group can see points there that you earn in this group. A missed week never appears in it. An admin can turn it off.',
   // QS8-801 (0341): de echte stand uit `invite_preview()`.
   'uitnodiging.klassement_aan':
-    'This group has its leaderboard on: everyone in the group sees the points each member earns in this group. A missed week never appears in it. An admin can turn it off.',
+    'This group has its leaderboard on: everyone in the group can see points there that you earn in this group. A missed week never appears in it. An admin can turn it off.',
   'uitnodiging.klassement_uit':
-    'This group has its leaderboard off. If it is turned on later, everyone in the group sees the points each member earned in this group, including points from before then. A missed week never appears in it.',
+    'This group has its leaderboard off. If it is turned on later, everyone in the group can see points there that you earned in this group, including points from before then. A missed week never appears in it.',
   // Besluit Quinten 23-11-2026: een teamgroep kan nooit een klassement hebben (groups_team_geen_klassement).
   'uitnodiging.klassement_team': 'This group has no leaderboard.',
   'groepnieuw.zichtbaarheid_hint':
@@ -2476,6 +2477,13 @@ export const en: Record<Sleutel, string> = {
   'klassement.kop': 'The leaderboard',
   'klassement.uitleg':
     'The points each member has earned in this group. A missed week costs no points here.',
+  // QS8-959 (0368): lists who said yes, from that yes on. `jij_niet` is about the reader only (MC4).
+  'klassement.uitleg_ja':
+    'Points from this group of members who share them, counted from the moment they started sharing. A missed week costs no points here.',
+  'klassement.jij_niet': 'You are not on it, because you do not share this with the group.',
+  'klassement.niemand':
+    'The leaderboard is on, but nobody is on it yet. Whoever says the group may see more joins it, with the points from that moment on.',
+  'klassement.vindbaar': 'A group that is or was discoverable cannot have a leaderboard.',
   'klassement.punten_een': '1 point',
   'klassement.punten_meer': '{n} points',
   'klassement.rij_label': 'Place {positie}: {naam}, {punten}',
@@ -2483,7 +2491,7 @@ export const en: Record<Sleutel, string> = {
   // in it". The points from before today are in the switch's confirmation, not here.
   'klassement.uitnodiging_titel': 'A leaderboard for this group',
   'klassement.uitnodiging_tekst':
-    'The leaderboard is off. If you turn it on, members see each other’s points from this group. A missed week never shows up in it.',
+    'The leaderboard is off. If you turn it on, members see a list with points from this group. A missed week never shows up in it.',
   'klassement.uitnodiging_knop': 'Turn on the leaderboard',
   // QS8-666 (A57b, 3c-ui): the "All leaderboards" screen. Nothing about losing, dropping or last place, and nothing about a missed week: that is in
   // the switch's confirmation and on the group page, not here.
@@ -2493,12 +2501,12 @@ export const en: Record<Sleutel, string> = {
   'klassementen.filter_alle': 'All ({n})',
   'klassementen.jij': 'you',
   'klassementen.rij_label_jij': 'Place {positie}: {naam} (you), {punten}',
-  'klassementen.alle_leden': 'All {n} members',
+  'klassementen.alle_leden': 'All {n} on the list',
   // ⚠️ QS8-851: the empty state promises nothing. A team group and an automatically formed group never get a leaderboard (CHECKs
   //    `groups_team_geen_klassement` and `groups_automatisch_geen_klassement`); for the rest it says who turns it on and where.
   'klassementen.leeg_titel': 'No leaderboards to show',
   'klassementen.leeg_tekst':
-    'An admin of a group can turn the leaderboard on from that group’s page. A group that belongs to an organisation or was put together automatically never has a leaderboard.',
+    'An admin of a group can turn the leaderboard on from that group’s page. It lists members who say the group may see more. A group that belongs to an organisation, was put together automatically or was ever discoverable never has a leaderboard.',
   'klassementen.naar_groepen': 'Go to your groups',
   'klassementen.laden_mislukt': 'The leaderboards could not be loaded.',
   'klassementen.meer_groepen': 'Load more groups',
@@ -2506,14 +2514,14 @@ export const en: Record<Sleutel, string> = {
   'klassement.uitnodiging_weg_knop': "Don't show again",
   'klassement.uitnodiging_weg_uitleg': 'Only for you. If someone turns the leaderboard on and off again, this card comes back.',
   'klassement.uitnodiging_weg_mislukt': 'The card could not be dismissed. Please try again.',
-  'klassement.leeg': 'No points have been earned here yet. The first wrapped-up week gets it going.',
-  'klassement.van_totaal': '{getoond} of {totaal} members',
+  'klassement.leeg': 'There are no points here yet. The first wrapped-up week gets it going.',
+  'klassement.van_totaal': '{getoond} of {totaal} on the list',
   'klassement.laden_mislukt': 'The leaderboard could not be loaded.',
   'klassement.teller_mislukt': 'The counter could not be loaded.',
   'klassement.opnieuw': 'Try again',
   // The switch in group settings and its refusal reasons — QS8-666 (A57, 0336).
   'klassement.beheer_titel': 'Leaderboard',
-  'klassement.beheer_aan': 'Is on. Members see each other\'s points from this group.',
+  'klassement.beheer_aan': 'Is on. Members see a list with points from this group.',
   'klassement.beheer_uit': 'Is off. Members do not see each other\'s points.',
   'klassement.beheer_label': 'Leaderboard',
   'klassement.melding_aan': 'The leaderboard is now on.',
@@ -3631,6 +3639,6 @@ export const en: Record<Sleutel, string> = {
   'toestemming.opslaan_mislukt': 'Your answer was not saved. Try again.',
   'toestemming.te_vaak': 'You have switched this too often today. You can again tomorrow.',
   'toestemming.niet_hier': 'That is not possible in this group.',
-  'zichtbaarheid.beschermd_uitleg_ruim': 'The group sees the title and progress of what you link, your current and approved weeks and your current streak. It also sees whether you have done something this week and whether your streak drops; the group does see a streak that stands at zero. The app sends no message about a missed week. If the group has a leaderboard, everyone sees the points you earned in this group, never your personal total.',
-  'koppel.uitleg_beschermd_ruim': 'Until you link something, nobody here sees what you are working on. Linking shares the title, floor and ceiling, your milestone progress, your current and approved weeks and your current streak. The group does see a streak that stands at zero. If the group has a leaderboard, the points you earn in this group are on it. Not your notes and not your personal total. You can always undo it.',
+  'zichtbaarheid.beschermd_uitleg_ruim': 'The group sees the title and progress of what you link, your current and approved weeks and your current streak. It also sees whether you have done something this week and whether your streak drops; the group does see a streak that stands at zero. The app sends no message about a missed week. If the group has a leaderboard, everyone sees the points you earned in this group from the moment you share this, never your personal total.',
+  'koppel.uitleg_beschermd_ruim': 'Until you link something, nobody here sees what you are working on. Linking shares the title, floor and ceiling, your milestone progress, your current and approved weeks and your current streak. The group does see a streak that stands at zero. If the group has a leaderboard, the points you earn in this group are on it for as long as you share this. Not your notes and not your personal total. You can always undo it.',
 };

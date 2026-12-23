@@ -678,6 +678,14 @@ Voordat er één feature gebouwd wordt:
       automatisch gevormde groep of een gearchiveerde groep). Een nieuwe groep zonder organisatie begint met het
       klassement aan, ook een beschermde (besluit 42/43). Gebouwd in vier PR's; PR 1 en 2 gaan samen uit.
 
+      ⚠️ **Sinds 23-12-2026 (QS8-959, migratie 0368, besluit Quinten MC1 tot en met MC4): in het klassement staat alleen
+      wie ja zei op de toestemming per lid (QS8-925), met de punten vanaf dat ja.** Ook in een nieuwe groep. Uit en weer aan
+      kost niemand punten; intrekken en opnieuw ja zeggen begint opnieuw. Een groep die vóór 0368 al een klassement had,
+      houdt de oude regel. ⚠️⚠️ **MC3 vervangt het besluit van 21-11-2026: een groep die vindbaar is of ooit was, kan geen
+      klassement meer hebben, ook niet door een beheerder en ook niet nadat ze weer verborgen is** (CHECK
+      `groups_vindbaar_geen_klassement`). Wie erin staat en met hoeveel punten staat op één plek, `klassement_standen()`;
+      bouw er geen tweede naast. Uitleg in `docs/decisions/2026-12-23-het-klassement-telt-vanaf-je-ja.md`.
+
     - **Score en voortgang zijn twee dingen.** Voortgang is mijlpaalgebaseerd en loopt
       alleen omhoog; de score kan dalen. Nooit in één balk tonen.
 

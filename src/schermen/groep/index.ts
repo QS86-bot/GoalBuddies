@@ -1,5 +1,6 @@
 export { DempGroep } from './DempGroep';
 export { KlassementSchakelaar, leesKlassementTerug } from './KlassementSchakelaar';
+export { KlassementNiemand } from './KlassementNiemand';
 export { KlassementUitnodiging } from './KlassementUitnodiging';
 export { OntdekKaart } from './OntdekKaart';
 export { ToestemmingUitleg } from './ToestemmingUitleg';

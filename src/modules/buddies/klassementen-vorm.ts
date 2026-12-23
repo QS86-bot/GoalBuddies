@@ -57,6 +57,8 @@ export interface Klassementkaart {
   readonly ledental: number;
   /** Staat iedereen op nul? Dan toont de kaart de bestaande lege tekst en geen vijf nullen. */
   readonly iedereenOpNul: boolean;
+  /** Staat de kijker in dit klassement? De RPC geeft zijn rij altijd mee, dus ontbreekt die, dan deelt hij niet (0368). */
+  readonly jijErin: boolean;
 }
 
 /** De RPC knipt op vijf regels per groep; een zesde is de eigen regel. */
@@ -159,6 +161,7 @@ export function groepeerKlassementen(rijen: readonly KlassementenRij[], mijnId: 
       eigen: zesde !== undefined && zesde.userId === mijnId ? naarRegel(zesde, mijnId) : null,
       ledental: eerste?.ledental ?? 0,
       iedereenOpNul: lijst.every((r) => r.punten === 0),
+      jijErin: lijst.some((r) => r.userId === mijnId),
     };
   });
 }

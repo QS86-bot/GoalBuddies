@@ -85,7 +85,11 @@ describe('Groepspagina: de rij noemt wat er in deze groep staat', () => {
   });
 
   it('klassement hangt aan de lijst en niet aan de zichtbaarheid, en de uitnodiging staat op de plek van de kaart (A57)', () => {
-    expect(pagina).toMatch(/klassement: klassementPlek\(s\.klassement, s\.groep, s\.beheerder, s\.uitnodigingWeg\) === 'lijst'/);
+    // QS8-959: ook de kaart 'niemand' draagt de kop Klassement, dus de rij noemt hem dan ook.
+    expect(pagina).toMatch(/klassement: \['lijst', 'niemand'\]\.includes\(\s*klassementPlek\(s\.klassement, s\.groep, s\.beheerder, s\.uitnodigingWeg\),?\s*\)/);
+    expect(pagina).toMatch(/=== 'niemand' \?[\s\S]*?<KlassementNiemand \/>[\s\S]*?<GroepsklassementKaart/);
+    // MC4: wie er niet in staat, leest waarom. Alleen voor zichzelf.
+    expect(pagina).toMatch(/kijkerOntbreekt\([\s\S]*?mijnId\)[\s\S]*?t\('klassement\.jij_niet'\)/);
     expect(pagina).toMatch(/klassementPlek\(s\.klassement, s\.groep, s\.beheerder, s\.uitnodigingWeg\) === 'uitnodiging' \?[\s\S]*?<KlassementUitnodiging[\s\S]*?<GroepsklassementKaart/);
     // De kaart tekent zijn eigen kop met dezelfde sleutel als de rij.
     expect(pagina).toMatch(/t\('klassement\.kop'\)/);
