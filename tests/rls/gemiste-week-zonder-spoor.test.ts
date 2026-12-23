@@ -131,9 +131,12 @@ describe.skipIf(!beschikbaar)('een gemiste week laat geen spoor na bij een groep
     psql(`select * from sluit_verstreken_weken_af('${anna.id}', date '2026-09-01')`);
     psql(`select herbereken_reeks('${anna.id}', '${doel}')`); // zoals de rollover daarna doet
 
-    // Zonder deze twee regels bewijst de rest niets: de week is echt gemist, en het doel is echt bijgewerkt.
+    // Zonder deze regel bewijst de rest niets: de week is echt gemist.
     expect(psql(`select status from weekly_goals where id = '${week}'`).trim()).toBe('missed');
-    expect(versie(), 'de sluiting schrijft het doel').not.toBe(versieVoor);
+    // ⚠️ Omgezet in de batch van ronde 2 (QS8-1022, 0424). Hier stond dat de sluiting het doel schrijft; sinds 0424 schrijft
+    //    `recalc_goal_max_points()` het doel alleen als de som verandert, en `todo` naar `missed` verandert hem niet. Er komt
+    //    dus geen nieuwe rijversie, en dat is nu zelf de belofte (`tests/rls/rijvolgorde-na-sluiting.test.ts`).
+    expect(versie(), 'de sluiting schrijft het doel niet').toBe(versieVoor);
 
     expect(voor.goal_dashboard?.[0]?.weekly_total, 'het dashboard telt dezelfde weken als `weekly_goals` (0420)').toBe(0);
     expect(await leesAlles(bram)).toEqual(verwachtNa(voor));
