@@ -64,9 +64,24 @@ export interface Vondst {
   readonly tekst: string;
 }
 
-// Leeg sinds 22-12-2026 (QS8-853): prompt E rolde 0357–0366 uit en `npm run types:db` kent
-// alle zeven sleutels nu zelf, dus de vier bruggen zijn weg.
-export const BRUGGEN: readonly Brug[] = [];
+// Prompt E (22-12-2026, QS8-853) haalde de eerdere bruggen weg; deze drie zijn van 0367.
+export const BRUGGEN: readonly Brug[] = [
+  {
+    pad: 'src/modules/buddies/uitdaging.tijdelijk.ts',
+    sleutel: 'groepsuitdaging',
+    reden: 'migratie 0367 (QS8-935) staat nog niet op productie; na de uitrol `npm run types:db` en de brug weg',
+  },
+  {
+    pad: 'src/modules/buddies/uitdaging.tijdelijk.ts',
+    sleutel: 'start_groepsuitdaging',
+    reden: 'migratie 0367 (QS8-935) staat nog niet op productie; na de uitrol `npm run types:db` en de brug weg',
+  },
+  {
+    pad: 'src/modules/buddies/uitdaging.tijdelijk.ts',
+    sleutel: 'stop_groepsuitdaging',
+    reden: 'migratie 0367 (QS8-935) staat nog niet op productie; na de uitrol `npm run types:db` en de brug weg',
+  },
+];
 
 const BEWERINGEN = [
   /\bNogNietInTypes\b/,

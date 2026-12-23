@@ -39,7 +39,7 @@ import {
   type DeadlineVerzoek,
 } from '@/modules/goals';
 import { fetchIsTeamgroep } from '@/modules/organisaties';
-import { DempGroep, groepInhoud, KlassementUitnodiging } from '@/schermen/groep';
+import { DempGroep, groepInhoud, KlassementUitnodiging, UitdagingBanner } from '@/schermen/groep';
 import { AlleKlassementenKnop, KlassementRegel } from '@/schermen/klassementen';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { toonDatum } from '@/shared/time';
@@ -209,6 +209,9 @@ export default function GroepDetail() {
                 <Body muted>{t('groepdetail.slaapt')}</Body>
               </Card>
             ) : null}
+
+            {/* De aftelling van een uitdaging (QS8-935). Teamgroep, automatische groep en archief: de database geeft niets. */}
+            {s.groep === null ? null : <UitdagingBanner groep={s.groep} />}
 
             {/*
               ⚠️ Bovenaan, vóór de ledenlijst. QS8-80 vraagt De Ketting als "de
