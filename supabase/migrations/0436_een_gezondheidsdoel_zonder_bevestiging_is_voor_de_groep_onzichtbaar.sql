@@ -18,7 +18,8 @@
 --   tweede met `requester_id = auth.uid() or`), `vraag_deadline_verschuiving()` uit 0288, `beslis_deadline_verzoek()`
 --   uit 0312, `plaats_systeembericht_in_doelgroepen()` en `straffen_bij_uitstelverzoek()` uit 0321,
 --   `profiel_doelen_van_lid()` uit 0308, `profiel_weekdoelen_van_lid()` uit 0373, `groep_deze_week()` en
---   `groep_pauzes()` uit 0375 en `meld_mijlpaal()` uit 0409 opnieuw afspelen; de triggers
+--   `groep_pauzes()` uit 0375, `meld_mijlpaal()` uit 0409, `mag_open_week_zien()` uit 0420, `geef_applaus()` uit
+--   0382, `groep_teller()` uit 0141 en `groepsuitdaging()` uit 0398 opnieuw afspelen; de triggers
 --   `doel_gevoeligheid_trekt_verzoek_in` en `doel_deelbevestiging_trekt_verzoek_in` droppen; daarna
 --   `drop function if exists` op `verborgen_doel_trekt_verzoek_in()`, `lid_heeft_onbevestigd_gezondheidsdoel(uuid)`,
 --   `koppeling_leesbaar(uuid, uuid)` en `doel_wacht_op_bevestiging(uuid, uuid)`.
@@ -106,6 +107,7 @@
 -- dragen nu elk een voorwaarde erbij.
 -- laat bewust vallen: if r.id is null then
 -- laat bewust vallen: security invoker
+-- laat bewust vallen: and (l.linked_at at time zone g.tz)::date <= w.cycle_start_date + 6),
 -- laat bewust vallen: and (a.goal_id is null or (a.gevoelig and b.goal_id is null))
 -- laat bewust vallen: left join doel_gevoeligheid a on a.goal_id = o.id
 -- laat bewust vallen: for r in select l.group_id from goal_group_links l where l.goal_id = p_goal_id loop
@@ -1357,6 +1359,234 @@ begin
   end;
 
   return new;
+end;
+$function$;
+
+-- ---------------------------------------------------------------------------
+-- 9. Vier lezers die de review van ronde 3 vond (K1, M1, L1)
+-- ---------------------------------------------------------------------------
+--
+-- ⚠️⚠️ **K1, kritiek.** De `todo`-tak van `weekly_goals_select` (0434) loopt via `mag_open_week_zien()` (0420), en die kende
+--    de rijbeperking niet. In een open groep met een ja op "meer laten zien" las een groepsgenoot de weektitel van een
+--    gezondheidsdoel zonder bevestiging, en aan een week zonder doelrij en zonder koppeling zag hij dat het er een was.
+--    Gemeten in de review; nu getoetst. ⚠️ Productie draait 0420 al: tot dit uitrolt, staat het daar open.
+-- M1: `geef_applaus()` (0382) gaf `ok` op een voltooiing van een verborgen doel, en `not_found` na ontkoppelen.
+-- L1: `groep_teller()` (0141) en de uitslag van `groepsuitdaging()` (0398) telden zo'n doel mee. Nu daalt de teller net
+--     als bij ontkoppelen, zodat de twee gevallen er hetzelfde uitzien. Een uitslag die al vastligt, blijft staan.
+
+create or replace function public.mag_open_week_zien(p_weekly_goal_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select exists (
+    select 1
+    from weekly_goals w
+    join goals g on g.id = w.goal_id
+    join goal_group_links l on l.goal_id = g.id
+    join groups gr on gr.id = l.group_id
+    where w.id = p_weekly_goal_id
+      and w.status = 'todo'
+      and gr.zichtbaarheid = 'open'
+      -- Lidmaatschap van beiden, archief, organisatie, automatisch, ooit vindbaar en blokkades: allemaal in de poort.
+      and public.lid_deelt_met_groep(gr.id, g.owner_id)
+      -- Dubbel slot: een aandeel blijft in zijn teamgroep, en die komt nooit door de poort hierboven.
+      and not public.is_aandeel_van_een_ander(g.id)
+      -- QS8-1052 (review ronde 3, K1): niet voor een doel dat deze groep niet ziet.
+      and not public.doel_wacht_op_bevestiging(g.id, gr.id)
+  );
+$$;
+
+create or replace function public.geef_applaus(p_completion_id uuid, p_group_id uuid, p_soort text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  mij       uuid := (select auth.uid());
+  eigenaar  uuid;
+  ingevoegd uuid;
+begin
+  if mij is null then
+    return jsonb_build_object('ok', false, 'reason', 'not_signed_in');
+  end if;
+
+  if p_soort is null or not (p_soort = any (public.applaus_soorten())) then
+    return jsonb_build_object('ok', false, 'reason', 'onbekende_soort');
+  end if;
+
+  -- Punt 3 van B: de bestaande helper (actief lid, niet-gearchiveerde groep).
+  if not public.lid_van_levende_groep(p_group_id) then
+    return jsonb_build_object('ok', false, 'reason', 'not_member');
+  end if;
+
+  if public.is_teamgroep(p_group_id) then
+    return jsonb_build_object('ok', false, 'reason', 'team_off');
+  end if;
+
+  -- ⚠️ Eén reden voor alles wat niet klopt, zodat de RPC geen orakel is voor de
+  --    stand van andermans voltooiing.
+  select g.owner_id into eigenaar
+  from completions c
+  join weekly_goals w     on w.id = c.weekly_goal_id
+  join goals g            on g.id = w.goal_id
+  join goal_group_links l on l.goal_id = g.id and l.group_id = p_group_id
+  where c.id = p_completion_id
+    and c.superseded_by is null
+    and w.status = 'approved'
+    and not exists (select 1 from team_goal_shares s where s.goal_id = g.id)
+    -- ⚠️ Dezelfde poort als `meld_goedkeuring()`, die het bericht plaatst: de drempel
+    --    in een willekeurige gekoppelde groep, niet per `p_group_id`. Per groep toetsen
+    --    liet een intrekking in één van twee groepen uitlekken (oppervlak 17, dicht) en
+    --    gaf knoppen die altijd faalden (security-review M1 en M2).
+    and public.goedkeuringsdrempel_gehaald(c.id)
+    -- QS8-1052 (review ronde 3, M1): niet voor een doel dat deze groep niet ziet.
+    and not public.doel_wacht_op_bevestiging(g.id, p_group_id)
+    -- De ontvanger is nog lid van deze groep (zelfde toestand als lid_van_levende_groep).
+    and exists (select 1 from group_members m
+                where m.group_id = p_group_id and m.user_id = g.owner_id
+                  and m.status <> 'inactive');
+
+  -- ⚠️ **Geen weigering bij een blokkade** (security-review H1): een eigen uitkomst
+  --    vertelt de geblokkeerde dat hij geblokkeerd is, en dat verbiedt 0145. De rij
+  --    wordt geschreven. Heeft de ontvanger de gever zelf geblokkeerd, dan verbergt
+  --    `applaus_bij()` hem voor de ontvanger en telt de push hem niet (N1: één richting).
+  if eigenaar is null then
+    return jsonb_build_object('ok', false, 'reason', 'not_found');
+  end if;
+
+  if eigenaar = mij then
+    return jsonb_build_object('ok', false, 'reason', 'eigen_voltooiing');
+  end if;
+
+  -- Regel 5: één slot per gever, dan tellen. Zonder slot passeren twee gelijk-
+  -- tijdige verzoeken op dezelfde telling.
+  perform pg_advisory_xact_lock(hashtextextended('applaus:' || mij::text, 0));
+  if (select count(*) from completion_applause a
+      where a.giver_id = mij and a.created_at > now() - interval '24 hours')
+     >= public.applaus_plafond() then
+    return jsonb_build_object('ok', false, 'reason', 'rate_limited');
+  end if;
+
+  insert into completion_applause (completion_id, giver_id, receiver_id, group_id, soort)
+  values (p_completion_id, mij, eigenaar, p_group_id, p_soort)
+  on conflict (completion_id, giver_id, soort) do nothing
+  returning id into ingevoegd;
+
+  if ingevoegd is null then
+    return jsonb_build_object('ok', false, 'reason', 'already');
+  end if;
+
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+create or replace function public.groep_teller(p_group_id uuid)
+  returns jsonb
+  language sql
+  stable
+  security definer
+  set search_path = public, pg_temp
+as $$
+  select jsonb_build_object(
+    'weken', (
+      select count(*)::int
+      from weekly_goals w
+      join goal_group_links l on l.goal_id = w.goal_id
+      where l.group_id = p_group_id
+        and w.status = 'approved'
+        -- QS8-1052 (review ronde 3, L1): niet voor een doel dat deze groep niet ziet.
+        and not public.doel_wacht_op_bevestiging(l.goal_id, l.group_id)
+    ),
+    'mijlpalen', (
+      select count(*)::int
+      from milestones m
+      join goal_group_links l on l.goal_id = m.goal_id
+      where l.group_id = p_group_id
+        and m.status = 'done'
+        and m.completed_at is not null
+        and not public.doel_wacht_op_bevestiging(l.goal_id, l.group_id)
+    )
+  )
+  where is_group_member(p_group_id);
+$$;
+
+create or replace function public.groepsuitdaging(p_group_id uuid)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = public, pg_temp
+as $function$
+declare
+  v_vandaag date;
+  v_actief  jsonb;
+  v_laatste jsonb;
+begin
+  -- Niet-lid, uitgezet lid, archief, teamgroep en automatische groep: hetzelfde lege antwoord, dus niets te leren.
+  if not lid_van_levende_groep(p_group_id)
+     or exists (select 1 from groups g
+                where g.id = p_group_id and (g.organization_id is not null or g.automatisch)) then
+    return jsonb_build_object('actief', null, 'laatste', null);
+  end if;
+
+  v_vandaag := groepsdatum(p_group_id);
+
+  update group_challenges c
+     set result_weken = (
+           -- ⚠️ Niet `seizoensrecap_cijfers()`: die telt elke week van een doel dat nú gekoppeld is, ook van wie na
+           --    afloop lid werd. Hier telt een week alleen als het doel uiterlijk op haar laatste dag gekoppeld was.
+           select count(*)::integer
+             from weekly_goals w
+             join goal_group_links l on l.goal_id = w.goal_id
+             join groups g on g.id = l.group_id
+            where l.group_id = c.group_id
+              and w.status = 'approved'
+              and w.cycle_start_date between c.starts_on and c.ends_on
+              and (l.linked_at at time zone g.tz)::date <= w.cycle_start_date + 6
+              -- QS8-1052 (review ronde 3, L1): niet voor een doel dat deze groep niet ziet.
+              and not public.doel_wacht_op_bevestiging(l.goal_id, l.group_id)),
+         result_at    = now()
+   where c.group_id = p_group_id
+     and c.result_at is null
+     and c.ends_on + 14 < v_vandaag;
+
+  -- Een tweede net naast `ruim_uitdagingen_op()`: valt die taak uit, dan wist de eerste lezer de afspraak.
+  update group_challenges c set regels = null
+   where c.group_id = p_group_id and c.regels is not null and c.ends_on < v_vandaag;
+
+  -- ⚠️ De naam alleen als er een afspraak is (besluit Quinten 23-12, QS8-948): zonder tekst is er niets om over te
+  --    weten wie hem schreef. `van_mij` houdt de meldknop weg bij de schrijver zelf.
+  select jsonb_build_object(
+           'id',        c.id,
+           'starts_on', c.starts_on,
+           'ends_on',   c.ends_on,
+           'regels',    c.regels,
+           'schrijver', case when c.regels is not null
+                             then (select p.display_name from profiles p where p.id = c.started_by) end,
+           'van_mij',   coalesce(c.started_by = (select auth.uid()), false))
+    into v_actief
+  from group_challenges c
+  where c.group_id = p_group_id and c.ends_on >= v_vandaag
+  order by c.starts_on desc
+  limit 1;
+
+  -- ⚠️ Een uitslag van nul wordt bewaard maar niet genoemd: "0 weekdoelen" is een publieke mislukking.
+  select jsonb_build_object(
+           'starts_on', c.starts_on,
+           'ends_on',   c.ends_on,
+           'stand',     case when c.result_at is null then 'wordt_geteld' else 'afgerond' end,
+           'weken',     nullif(c.result_weken, 0))
+    into v_laatste
+  from group_challenges c
+  where c.group_id = p_group_id and c.ends_on < v_vandaag and c.ends_on + 42 >= v_vandaag
+  order by c.starts_on desc
+  limit 1;
+
+  return jsonb_build_object('actief', v_actief, 'laatste', v_laatste);
 end;
 $function$;
 

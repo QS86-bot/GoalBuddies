@@ -53,6 +53,8 @@ import { psql, stackBeschikbaarOfFaal } from './psql-stack';
  *  R. de onbeantwoord-tak terug in `lid_heeft_onbevestigd_gezondheidsdoel()`: rood op "de naad met 0435", op F1 en op
  *     K1 in tests/rls/aandeel-dicht.test.ts.
  *  S. dezelfde functie zonder de join op de kijker (review ronde 3, F2): rood op F2.
+ *  T. `mag_open_week_zien()` uit 0420: rood op K1. U. `geef_applaus()` uit 0382: rood op M1/L1 (applaus).
+ *  V. `groep_teller()` uit 0141: rood op M1/L1 (teller). `groepsuitdaging()` (zelfde regel) is niet geijkt.
  * ⚠️ Niet geijkt: `groep_pauzes()` (zelfde regel als N, geen eigen test; rij in docs/ENGINEER-REVIEW.md).
  * ⚠️ Niet geijkt: de regel in `aandeel_wacht_op_teamgenoot()` (het goedkeurvenster van een aandeel in een teamgroep).
  *    Er is geen test die een gevoelig aandeel met een week op `pending` maakt; de regel staat er voor de vorm van de drie.
@@ -415,6 +417,55 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'gezondh
       expect(await profiel(anna), 'Anna zelf: leeg').toEqual([]);
       weg(lezen);
       weg(alleenG);
+    }, TEST_TIMEOUT);
+
+    it('K1: een todo-week in een open groep met een ja is ook dicht (review ronde 3)', async () => {
+      await antwoord(anna, H.id, 'ja');
+      const d = await doel('Geen wijn doordeweeks', [H.id], 'nee');
+      psql(`set session_replication_role = replica;
+            insert into weekly_goals (goal_id, title, cycle_start_date, status)
+            values ('${d}', 'Open week', public.eigenaarsdatum('${anna.id}'), 'todo')`);
+      const weken = async () => {
+        const { data, error } = await db(cor).from('weekly_goals').select('title').eq('goal_id', d);
+        expect(error).toBeNull();
+        return (data as { title: string }[]).map((r) => r.title).sort();
+      };
+      expect(await weken(), 'must-allow: de todo-week via mag_open_week_zien()').toContain('Open week');
+      const u = await db(anna).from('doel_gevoeligheid')
+        .upsert({ goal_id: d, antwoord: 'ja' } as never, { onConflict: 'goal_id' }).select('goal_id');
+      expect(u.data).toHaveLength(1);
+      expect(await weken(), 'K1').toEqual([]);
+      await bevestig(d, H.id, 'open');
+      expect(await weken(), 'must-allow na de bevestiging').toContain('Open week');
+      weg(d);
+      await antwoord(anna, H.id, 'nee');
+    }, TEST_TIMEOUT);
+
+    it('M1 en L1: applaus en de teller zien een verborgen doel als een ontkoppeld doel (review ronde 3)', async () => {
+      const d = await doel('Elke dag wandelen', [G.id], 'nee');
+      const c = psql(`set session_replication_role = replica;
+        update weekly_goals set status = 'approved' where goal_id = '${d}';
+        with w as (select id, cycle_start_date from weekly_goals where goal_id = '${d}' limit 1),
+        c as (insert into completions (weekly_goal_id, user_id, achieved_level, cycle_start_date)
+              select id, '${anna.id}', 'ceiling', cycle_start_date from w returning id),
+        a as (insert into completion_approvals (completion_id, approver_id, subject_id, group_id, status)
+              select id, '${bram.id}', '${anna.id}', '${G.id}', 'approved' from c returning completion_id)
+        select completion_id from a`).split('\n').pop()!.trim();
+      const teller = async () =>
+        ((await db(dirk).rpc('groep_teller', { p_group_id: G.id })).data as { weken: number }).weken;
+      const applaus = async () => (await db(dirk).rpc('geef_applaus', {
+        p_completion_id: c, p_group_id: G.id, p_soort: 'applaus',
+      })).data as { ok: boolean; reason?: string };
+      const tellerVoor = await teller();
+      const u = await db(anna).from('doel_gevoeligheid')
+        .upsert({ goal_id: d, antwoord: 'ja' } as never, { onConflict: 'goal_id' }).select('goal_id');
+      expect(u.data).toHaveLength(1);
+      expect(await applaus(), 'M1: zoals na ontkoppelen').toEqual({ ok: false, reason: 'not_found' });
+      expect(await teller(), 'L1: de teller daalt zoals na ontkoppelen').toBe(tellerVoor - 1);
+      await bevestig(d, G.id, 'beschermd');
+      expect(await teller(), 'must-allow na de bevestiging').toBe(tellerVoor);
+      expect((await applaus()).ok, 'must-allow: applaus na de bevestiging').toBe(true);
+      weg(d);
     }, TEST_TIMEOUT);
 
     it('must-deny: een niet-lid ziet niets, een uitgelogde krijgt geen rij', async () => {

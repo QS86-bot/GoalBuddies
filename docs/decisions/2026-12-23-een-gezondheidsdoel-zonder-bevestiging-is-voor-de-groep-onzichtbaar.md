@@ -187,3 +187,21 @@ kijker. Dat is zo ontworpen ("wacht er één doel, dan staat er in geen enkele g
 ook", V7), en `tests/rls/profiel-weekdoelen.test.ts` legt het vast. Wie alleen in H zit, ziet dus nog steeds de weken
 verdwijnen door een doel in G, maar niet meer de doelen. Of de weken dezelfde inperking moeten krijgen, is een besluit
 voor Quinten; het verandert wat V7 belooft.
+
+## Security-review ronde 3, tweede deel: K1, M1, L1
+
+**K1 (Kritiek).** De `todo`-tak van `weekly_goals_select` (0434) loopt via `mag_open_week_zien()` (0420), en die kende de
+rijbeperking niet. In een open groep met een ja op "meer laten zien" las een groepsgenoot de weektitel van een
+gezondheidsdoel zonder bevestiging, en aan een week zonder doelrij en zonder koppeling zag hij dat het er een was. Eén
+regel erbij (blok 9), getoetst en geijkt. ⚠️ **Productie draait 0420 al:** tot 0436 uitrolt, staat dit daar open voor
+elk gekoppeld doel dat van nee naar ja ging.
+
+**M1 (Middel).** `geef_applaus()` gaf `ok` op een voltooiing van een verborgen doel, en `not_found` na ontkoppelen. Nu
+`not_found` in beide gevallen, getoetst.
+
+**L1 (Laag).** `groep_teller()` en de uitslag van `groepsuitdaging()` telden een verborgen doel mee. De teller daalt nu
+zoals bij ontkoppelen, dus de twee gevallen zien er hetzelfde uit. Een vastgelegde uitslag blijft staan. `groep_teller()`
+is getoetst; `groepsuitdaging()` draagt dezelfde regel maar is niet geijkt.
+
+⚠️ Dat de teller daalt, botst niet met "alleen optellen" (domeinregel 10): ontkoppelen deed dat al, en zonder de daling
+was het verschil met ontkoppelen het orakel.
