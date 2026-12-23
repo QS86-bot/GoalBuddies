@@ -675,6 +675,15 @@ kolom terug bij het afronden. ⚠️ Tussen stap 2 en 3 geeft Statistiek een fou
 
 Een tab die de oude bundel nog open heeft, kan tot een herlaadbeurt niet afronden.
 
+### 2.5k `updated_at` van een doel dicht voor de groep (QS8-1019, migratie 0422) — volgorde
+
+⚠️⚠️ **0422 pas ná `deploy-web`, andersom dan gewoonlijk.** De oude bundel vraagt `updated_at` terug bij het aanmaken
+en wijzigen van een doel. Op het nieuwe schema weigert Postgres dat, en het doel wordt niet opgeslagen. De nieuwe
+bundel werkt ook zonder 0422. Een tabblad dat nog open staat, moet eerst herladen. Na de migratie: `npm run types:db`.
+Speel hem af **in één transactie** (`psql --single-transaction -f …`), en daarna `notify pgrst, 'reload schema';`. Hij
+dropt `goal_dashboard` en `koppelbare_doelen()` en maakt ze opnieuw; breekt hij halverwege af, dan laadt geen doelenlijst.
+Nameten: `select has_column_privilege('authenticated','public.goals','updated_at','select');` geeft `f`.
+
 ### 2.5d Een adempauze geeft een verbruikte weekpas terug (QS8-861, migratie 0353) — volgorde
 
 ⚠️ **Pas na de uitrol van 0344–0348, en 0353 vóór `deploy-web`.** De bundel van QS8-861 zegt in

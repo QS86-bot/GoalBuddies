@@ -28,8 +28,8 @@
  * hij rood en is het bijwerken van het register het moment waarop de vraag
  * gesteld wordt. Zelfde vorm als `regel15:controle` en `levend:controle`.
  *
- * ⚠️⚠️ **Hij dekt alle veertig tabellen met een tabelbrede SELECT-grant en niet
- *    alleen de eenentwintig groepszichtbare.** De classificatie staat in het
+ * ⚠️⚠️ **Hij dekt elke relatie met een SELECT-grant en niet
+ *    alleen de groepszichtbare.** De classificatie staat in het
  *    register en niet in de logica van dit script, en dat is een besluit:
  *    📏 een eerste versie leidde "groepszichtbaar" af uit `polqual` met een regex,
  *    en miste `groups` — want `groups_select` is `mag_groep_lezen(id)` en
@@ -46,6 +46,10 @@
  *    een toets erop is per constructie blind — dezelfde val waar QS8-457 zelf bij
  *    het meten in liep.
  *
+ * ⚠️⚠️ **Sinds QS8-1014 telt hij elk leesrecht en niet alleen het tabelbrede.** Een groepszichtbare tabel mag niet
+ *    meer tabelbreed lezen, want dan zijn ook `xmin` en `xmax` leesbaar. Die tabellen lezen dus per kolom, en
+ *    zonder deze verbreding vielen ze uit de census en stelde niemand de vraag nog bij een nieuwe kolom.
+ *
  * ## Wat hij niet is
  *
  * ⚠️ Geen oordeel over óf een kolom gedeeld mag worden. Dat blijft handwerk; deze
@@ -60,12 +64,8 @@
  *    SELECT-grants aan `PUBLIC`, en `authenticated` erft van geen enkele rol.
  *    Dat is een eigenschap van de huidige stand en niet van de query.
  *
- * ⚠️ **En hij ziet niet dat een tabelbrede `REVOKE` de kolomgrants eronder
- *    meeneemt.** 📏 `revoke select on public.profiles from authenticated` haalde
- *    ook de drie kolomgrants van 0089 weg; deze controle blijft dan groen, want
- *    `profiles` valt daarmee juist búiten de census. `kolomrechten:controle`
- *    vangt dát geval wél. De twee dekken elkaars blinde vlek: de een ziet een
- *    grant die erbij komt, de ander een kolomrecht dat verdwijnt.
+ * ⚠️ Een tabelbrede `REVOKE` neemt de kolomgrants eronder mee. Tot QS8-1014 bleef deze controle dan groen, omdat
+ *    een tabel met kolomgrants buiten de census viel. Nu meldt hij hem als rij zonder grant.
  */
 
 import { execFileSync } from 'node:child_process';
@@ -74,8 +74,8 @@ import { pathToFileURL } from 'node:url';
 import { psqlArgumenten, verbindingsmelding } from './psql.mjs';
 
 /**
- * De census: per tabel met een tabelbrede SELECT-grant aan `authenticated`, welke
- * kolommen er zijn en of de rij groepszichtbaar is.
+ * De census: per relatie met een SELECT-grant aan `authenticated`, tabelbreed of per kolom, welke
+ * kolommen leesbaar zijn en of de rij groepszichtbaar is.
  *
  * ⚠️⚠️ **`groepszichtbaar: true` betekent: de lezer kán een ánder zijn dan het
  *    onderwerp van de rij.** Voeg je hier een kolom toe, beantwoord dan eerst de
@@ -125,7 +125,7 @@ export const CENSUS = {
     // `goals_select` is `owner_id = auth.uid() or shares_group_with_goal(id)`.
     groepszichtbaar: true,
     kolommen:
-      'id, owner_id, title, description, category, target_date, status, created_at, updated_at, ' +
+      'id, owner_id, title, description, category, target_date, status, created_at, ' +
       'milestones_total, milestones_done, weekly_total, weekly_approved, ritme',
   },
   group_visible_streaks: {
@@ -136,7 +136,7 @@ export const CENSUS = {
   mijn_doelvelden: {
     // `where owner_id = auth.uid()`. Eigenaar-only ondanks `security_invoker = false`.
     groepszichtbaar: false,
-    kolommen: 'id, identity_statement, available_hours_per_week, max_points',
+    kolommen: 'id, identity_statement, available_hours_per_week, max_points, updated_at',
   },
   mijn_profiel: {
     // `where id = auth.uid()`. Eigenaar-only; `profiles` zelf is sinds 0089
@@ -149,6 +149,45 @@ export const CENSUS = {
       'notify_approval_request, notify_approval_received, notify_cycle_summary, ' +
       'notify_commitment_witness, quiet_from, quiet_to, vindbaar, platform_beheerder, ' +
       'notify_group_digest, feeling, feeling_own, meldingsrust, notify_por',
+  },
+  // De acht die al per kolom lazen. Ze staan hier sinds QS8-1014, want sindsdien telt deze census elk leesrecht
+  // en niet alleen het tabelbrede. Een kolom die hier niet staat, is met opzet dicht (`profiles`, `goals`,
+  // `commitments.tz`, `reports.reporter_id`).
+  commitments: {
+    groepszichtbaar: true,
+    kolommen:
+      'id, goal_id, type, body, image_url, beneficiary_group_id, status, confirmed_at, created_at, ' +
+      'beneficiary_user_id, periode_start, periode_einde',
+  },
+  goals: {
+    groepszichtbaar: true,
+    kolommen: 'id, owner_id, title, description, category, target_date, status, created_at, ritme',
+  },
+  organization_members: {
+    groepszichtbaar: false,
+    kolommen: 'organization_id, user_id, role, status, joined_at',
+  },
+  organizations: {
+    groepszichtbaar: true,
+    kolommen: 'id, name, status, created_at',
+  },
+  profiles: {
+    groepszichtbaar: true,
+    kolommen: 'id, display_name, avatar_url',
+  },
+  reports: {
+    groepszichtbaar: false,
+    kolommen:
+      'id, subject_id, group_id, message_id, bericht_kopie, reden, toelichting, status, created_at, ' +
+      'afgehandeld_op',
+  },
+  team_goal_shares: {
+    groepszichtbaar: false,
+    kolommen: 'goal_id, team_goal_id, user_id, created_at',
+  },
+  team_goals: {
+    groepszichtbaar: true,
+    kolommen: 'id, organization_id, group_id, title, description, target_date, status, created_at',
   },
   ai_jobs: {
     groepszichtbaar: false,
@@ -188,16 +227,19 @@ export const CENSUS = {
     groepszichtbaar: false,
     kolommen: 'id, commitment_id, actor_id, event_type, payload, created_at, seq',
   },
-  // ⚠️ `commitments` stond hier tot 0280 met een tabelbrede SELECT. Die is
-  //    ingetrokken en per kolom teruggegeven, juist omdat `tz` er níet bij hoort:
-  //    de begunstigde groep leest deze rij zodra een straf `unlocked`, `due` of
-  //    `resolved` is, en een tabelbrede grant zou elke nieuwe kolom meegeven.
-  //    Een rij hier houden die zijn grant kwijt is, dekt ooit stilletjes een
-  //    tabel die hem wél heeft — vandaar dat deze controle daar zelf rood op
-  //    wordt.
+  completion_approval_rules: {
+    groepszichtbaar: true,
+    kolommen: 'completion_id, group_id, approvals_required',
+  },
   completion_approvals: {
     groepszichtbaar: true,
     kolommen: 'id, completion_id, approver_id, subject_id, group_id, status, comment, created_at',
+  },
+  // ⚠️ Per kolom sinds 0419 (QS8-954) en 0420 (QS8-969): zonder `note`, `attachment_url` en `submitted_at`. Die komen
+  //    alleen via `voltooiing_bewijs()` en `mijn_voltooiingsmomenten()`. `zelf_bevestigd` (0387) staat erin.
+  completions: {
+    groepszichtbaar: true,
+    kolommen: 'id, weekly_goal_id, user_id, achieved_level, cycle_start_date, superseded_by, zelf_bevestigd',
   },
   // QS8-977: alleen de eigenaar leest zijn bevestigingen; dat er een is, zegt dat het doel gevoelig is.
   doel_deelbevestiging: {
@@ -375,14 +417,6 @@ export const CENSUS = {
     groepszichtbaar: false,
     kolommen: 'id, user_id, token, platform, created_at, last_seen_at, p256dh, auth',
   },
-  // ⚠️ **`reports` stond hier en hoort er niet meer in — QS8-586, 0298.** De
-  //    tabel heeft geen tabelbrede SELECT-grant meer voor `authenticated`, maar
-  //    een kolomgrant zónder `reporter_id` en zonder `afgehandeld_door`, met
-  //    `reports_select` teruggebracht tot `reporter_id = auth.uid()`. Beoordelen
-  //    loopt uitsluitend via `openstaande_meldingen()`, die zijn eigen
-  //    kolomlijst draagt. Een rij laten staan die niets meer dekt is precies wat
-  //    deze controle zelf meldt: hij zou ooit stilletjes een tabel met dezelfde
-  //    naam dekken die de grant wél heeft.
   season_recaps: {
     groepszichtbaar: true,
     kolommen: 'group_id, season_start, season_end, weken, mijlpalen, schakels, created_at',
@@ -443,16 +477,25 @@ export const CENSUS = {
  *    daarna is het register de waarheid en deze query alleen de teller.
  */
 const VRAAG = `
-with tabelbreed as (
-  select c.oid, c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
+with relaties as (
+  select c.oid, c.relname, c.relkind,
+         exists (select 1 from aclexplode(c.relacl) a
+                 where a.grantee in ('authenticated'::regrole, 0) and a.privilege_type = 'SELECT') as tabelbreed,
+         -- ⚠️ De belofte zelf, en niet de vorm van de grant: \`has_column_privilege\` telt ook \`PUBLIC\`, een
+         --    geërfde rol en \`grant select (xmin)\` mee. Een view heeft geen \`xmin\`, dus daar niet vragen.
+         case when c.relkind = 'v' then false
+              else has_column_privilege('authenticated', c.oid, 'xmin', 'SELECT') end as systeem
+  from pg_class c join pg_namespace n on n.oid = c.relnamespace
   where n.nspname = 'public' and c.relkind in ('r','p','v','m','f')
-    and exists (select 1 from aclexplode(c.relacl) a
-                where a.grantee = 'authenticated'::regrole and a.privilege_type = 'SELECT')
 )
 select t.relname || '|' || string_agg(a.attname, ', ' order by a.attnum)
-from tabelbreed t
+       || '|' || t.relkind::text || '|' || case when t.systeem then 'breed' else 'kolom' end
+from relaties t
 join pg_attribute a on a.attrelid = t.oid and a.attnum > 0 and not a.attisdropped
-group by t.relname
+where t.tabelbreed or t.systeem
+   or exists (select 1 from aclexplode(a.attacl) x
+              where x.grantee in ('authenticated'::regrole, 0) and x.privilege_type = 'SELECT')
+group by t.relname, t.relkind, t.systeem
 order by t.relname;
 `;
 
@@ -481,17 +524,18 @@ export function ontleed(uitvoer) {
     .map((r) => r.trim())
     .filter((r) => r !== '')
     .map((rij) => {
-      const streep = rij.indexOf('|');
-      return { tabel: rij.slice(0, streep), kolommen: rij.slice(streep + 1) };
+      const [tabel, kolommen, soort, vorm] = rij.split('|');
+      return { tabel, kolommen, soort, vorm };
     });
 }
 
 /**
  * Wat er afwijkt van de census.
  *
- * ⚠️ **Vier kanten en niet één.** Een nieuwe tabel met een tabelbrede grant, een
- *    registerrij waarvan de grant weg is, een nieuwe kolom en een verdwenen
- *    kolom. Alle vier zijn een reden om te kijken; de eerste drie omdat er iets
+ * ⚠️ **Vijf kanten en niet één.** Een nieuwe tabel met leesrecht, een
+ *    registerrij waarvan de grant weg is, een nieuwe kolom, een verdwenen
+ *    kolom, en een groepszichtbare tabel die tabelbreed leest (QS8-1014). De
+ *    eerste vier zijn een reden om te kijken; de eerste drie omdat er iets
  *    bij komt dat gelezen kan worden, de vierde omdat een register dat naar iets
  *    wijst dat er niet meer is, stilletjes de volgende kolom met dezelfde naam
  *    dekt.
@@ -511,7 +555,13 @@ export function beoordeel(gevonden, census = CENSUS) {
     }))
     .filter((v) => v.erbij.length > 0 || v.eraf.length > 0);
 
-  return { nieuweTabellen, verdwenenTabellen, kolomverschillen };
+  // ⚠️ `soort` en `vorm` komen uit de database en niet uit het register: een view heeft geen systeemkolommen,
+  //    en elke andere relatie wel. Een onbekende vorm telt als breed, zodat een kapotte vraag rood is.
+  const systeemkolommenOpen = gevonden
+    .filter((t) => census[t.tabel]?.groepszichtbaar && t.soort !== 'v' && t.vorm !== 'kolom')
+    .map((t) => t.tabel);
+
+  return { nieuweTabellen, verdwenenTabellen, kolomverschillen, systeemkolommenOpen };
 }
 
 function verschil(a, b) {
@@ -573,6 +623,18 @@ function meldKolommen(verschillen) {
   }
 }
 
+/** QS8-1014: een groepsgenoot leest `xmin` en `xmax` zodra de SELECT tabelbreed is. */
+function meldSysteemkolommen(tabellen) {
+  if (tabellen.length === 0) return;
+  console.error(
+    `✗ ${tabellen.length} groepszichtbare tabel(len) met leesbare systeemkolommen, meestal door een tabelbrede SELECT: ${tabellen.join(', ')}\n\n` +
+      '  Dan zijn ook `xmin` en `xmax` leesbaar, en daaruit volgt wanneer iemand iets prive deed.\n' +
+      '  Geef het leesrecht per kolom, in de migratie die de tabel of de grant maakt:\n' +
+      '    revoke select on table public.<tabel> from authenticated;\n' +
+      '    grant select (<kolommen>) on table public.<tabel> to authenticated;\n',
+  );
+}
+
 function hoofd() {
   let gevonden;
   try {
@@ -590,13 +652,13 @@ function hoofd() {
 
   if (meldOnbekendeSoort(psql(ONBEKENDE_SOORTEN).trim())) return 1;
 
-  const { nieuweTabellen, verdwenenTabellen, kolomverschillen } = beoordeel(gevonden);
+  const { nieuweTabellen, verdwenenTabellen, kolomverschillen, systeemkolommenOpen } = beoordeel(gevonden);
 
   if (nieuweTabellen.length > 0) {
     console.error(
-      `✗ ${nieuweTabellen.length} relatie(s) met een tabelbrede SELECT-grant aan\n` +
+      `✗ ${nieuweTabellen.length} relatie(s) met een SELECT-grant aan\n` +
         `\`authenticated\` staan niet in CENSUS: ${nieuweTabellen.join(', ')}\n\n` +
-        '  Elke kolom erop is leesbaar voor wie de rij mag zien. Zet de tabel in\n' +
+        '  Elke kolom met leesrecht is leesbaar voor wie de rij mag zien. Zet de tabel in\n' +
         '  CENSUS met zijn kolommen en met `groepszichtbaar`, en beantwoord bij\n' +
         '  `true` eerst:\n\n' +
         `${DE_VRAAG}\n`,
@@ -605,7 +667,7 @@ function hoofd() {
 
   if (verdwenenTabellen.length > 0) {
     console.error(
-      `✗ ${verdwenenTabellen.length} rij(en) in CENSUS hebben geen tabelbrede\n` +
+      `✗ ${verdwenenTabellen.length} rij(en) in CENSUS hebben geen\n` +
         `SELECT-grant meer: ${verdwenenTabellen.join(', ')}\n\n` +
         '  Dat is goed nieuws en toch rood: haal de rij weg, anders dekt hij ooit\n' +
         '  stilletjes een tabel met dezelfde naam die de grant wél heeft.\n',
@@ -613,15 +675,17 @@ function hoofd() {
   }
 
   if (kolomverschillen.length > 0) meldKolommen(kolomverschillen);
+  meldSysteemkolommen(systeemkolommenOpen);
 
-  if (nieuweTabellen.length + verdwenenTabellen.length + kolomverschillen.length > 0) return 1;
+  const bevindingen = [nieuweTabellen, verdwenenTabellen, kolomverschillen, systeemkolommenOpen];
+  if (bevindingen.some((b) => b.length > 0)) return 1;
 
   const tabellen = Object.keys(CENSUS).length;
   const groeps = Object.values(CENSUS).filter((t) => t.groepszichtbaar).length;
   const kolommen = Object.values(CENSUS).reduce((n, t) => n + splits(t.kolommen).length, 0);
   console.log(
     `groepskolommen-controle: ${kolommen} kolommen op ${tabellen} relaties (tabellen en ` +
-      `views) met een tabelbrede SELECT-grant, waarvan ${groeps} groepszichtbaar; geen ` +
+      `views) met een SELECT-grant, waarvan ${groeps} groepszichtbaar; geen ` +
       'enkele erbij of eraf sinds de laatste census.',
   );
   return 0;
