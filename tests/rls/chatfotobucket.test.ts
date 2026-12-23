@@ -158,6 +158,8 @@ describe.runIf(beschikbaar)('de chatfoto-bucket (0222) en de kolomgrens (0223)',
       [alice, 'Alice'],
       [bob, 'Bob'],
       [carol, 'Carol'],
+      // Sinds QS8-988 telt een uploader zonder account niet mee.
+      ...uploaders.map((id) => [id, 'Uploader'] as const),
     ] as const) {
       psql(
         `insert into auth.users (id, email) values ('${id}', '${id}@chatfoto.local')
@@ -231,8 +233,8 @@ describe.runIf(beschikbaar)('de chatfoto-bucket (0222) en de kolomgrens (0223)',
     psql(`delete from public.chat_messages where group_id in ('${groepA}', '${groepB}', '${groepArchief}')`);
     psql(`delete from public.group_members where group_id in ('${groepA}', '${groepB}', '${groepArchief}')`);
     psql(`delete from public.groups where id in ('${groepA}', '${groepB}', '${groepArchief}')`);
-    psql(`delete from public.profiles where id in ('${alice}', '${bob}', '${carol}')`);
-    psql(`delete from auth.users where id in ('${alice}', '${bob}', '${carol}')`);
+    psql(`delete from public.profiles where id in (${[alice, bob, carol, ...uploaders].map((id) => `'${id}'`).join(', ')})`);
+    psql(`delete from auth.users where id in (${[alice, bob, carol, ...uploaders].map((id) => `'${id}'`).join(', ')})`);
   });
 
   // -------------------------------------------------------------------------

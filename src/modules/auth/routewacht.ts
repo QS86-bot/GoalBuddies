@@ -34,8 +34,9 @@
  * Wortels die zonder sessie bereikbaar zijn, en ook met.
  *
  * ⚠️ **Dit is een allowlist: een wortel toevoegen maakt een scherm publiek.**
- *    `proefplan` (QS8-937) haalt niets op en bewaart niets; `uitnodiging` leest
- *    alleen een code. Voeg er alleen een toe als het scherm dat ook is, en laat
+ *    `proefplan` (QS8-937) haalt niets op en stuurt pas iets weg na een tik op de
+ *    bewaarknop (QS8-952: `bewaar_proefplan()`, met een rem); `uitnodiging` leest
+ *    alleen een code. Voeg er alleen een toe met een even smalle reden, en laat
  *    `security-reviewer` ernaar kijken.
  */
 export const PUBLIEKE_WORTELS: readonly string[] = ['uitnodiging', 'proefplan'];

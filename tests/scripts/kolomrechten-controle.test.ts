@@ -1339,6 +1339,11 @@ describe('de echte codebase', () => {
     expect(van('weekly_goals', 'insert')[0]?.kolommen).toContain(kolom);
   });
 
+  it.each(['floor_days', 'ceiling_days'])('schrijft %s naar weekly_plan_steps, nieuw en bijgesteld — QS8-990', (kolom) => {
+    expect(van('weekly_plan_steps', 'insert')[0]?.kolommen).toContain(kolom);
+    expect(van('weekly_plan_steps', 'update').some((a) => a.kolommen?.includes(kolom))).toBe(true);
+  });
+
   /**
    * ⚠️ De lijst is uitputtend en geen ondergrens: komt er een derde onleesbare
    *    vorm bij, dan hoort die beoordeeld te worden en niet meegeteld.

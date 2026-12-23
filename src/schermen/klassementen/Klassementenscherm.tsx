@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { useSession } from '@/modules/auth';
 import { t } from '@/shared/i18n';
 import { space } from '@/shared/theme';
-import { AsyncView, Button, Caption, useTaakbalkVorm } from '@/shared/ui';
+import { AsyncView, Button, Caption, Toelichting, useTaakbalkVorm } from '@/shared/ui';
 
 import { Filterchips } from './Filterchips';
 import { KlassementenRaster } from './KlassementenRaster';
@@ -41,7 +41,8 @@ export function Klassementenscherm({ laad }: { readonly laad: (na: string | null
     >
       {() => (
         <View style={styles.scherm}>
-          <Caption>{t('klassementen.uitleg')}</Caption>
+          {/* QS8-1031, besluit Quinten 23-12-2026: achter de i. */}
+          <Toelichting onderwerp={t('klassementen.titel')} tekst={t('klassementen.uitleg')} />
           <Filterchips kaarten={lijst.kaarten} totaalGroepen={lijst.totaalGroepen} filter={lijst.filter} onKies={lijst.kies} />
           <KlassementenRaster
             kaarten={lijst.zichtbaar}

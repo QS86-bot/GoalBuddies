@@ -24,8 +24,8 @@ vi.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
 (globalThis as { __DEV__?: boolean }).__DEV__ = false;
 
 const TAKEN = [
-  { id: 'a', body: 'Brood halen', done_at: null, order_index: 1, created_at: '2026-12-01T10:00:00Z', visibility: 'private', shared_group_id: null },
-  { id: 'b', body: 'Tandarts bellen', done_at: null, order_index: 2, created_at: '2026-12-01T10:00:00Z', visibility: 'private', shared_group_id: null },
+  { id: 'a', body: 'Brood halen', done_at: null, order_index: 1, created_at: '2026-12-01T10:00:00Z', visibility: 'private', shared_group_id: null, afhandeldatum: null, omschrijving: null, omschrijving_gedeeld_met: null, foto_id: null },
+  { id: 'b', body: 'Tandarts bellen', done_at: null, order_index: 2, created_at: '2026-12-01T10:00:00Z', visibility: 'private', shared_group_id: null, afhandeldatum: null, omschrijving: null, omschrijving_gedeeld_met: null, foto_id: null },
 ];
 
 vi.mock('@/modules/auth', () => ({
@@ -38,9 +38,17 @@ vi.mock('@/modules/buddies', () => ({
 }));
 const verzetTaak = vi.fn(async () => ({ ok: true }));
 const verwijderTaak = vi.fn(async () => ({ ok: true }));
-vi.mock('@/modules/todos', () => ({
+// De fotokiezer laadt expo-image-picker, en dat bestaat alleen in een app of browser.
+vi.mock('@/shared/kiezers', () => ({ kiesFoto: async () => ({ soort: 'afgebroken' }) }));
+vi.mock('@/modules/todos', async () => ({
+  // De pure functies zijn de echte: alleen de netwerkgrens is vervangen.
+  ...(await vi.importActual('../../src/modules/todos/volgorde')),
+  ...(await vi.importActual('../../src/modules/todos/afhandellabel')),
+  TAAK_OMSCHRIJVING_MAX: 2000,
+  fetchGeslotenGroepen: async () => [],
   TAAK_MAX: 200,
   fetchTaken: async () => ({ rijen: TAKEN, totaal: TAKEN.length, meer: false }),
+  fetchTodofotos: async () => [],
   maakTaak: async () => ({ ok: true }),
   deelTaak: async () => ({ ok: true }),
   verwijderTaak: (...a: unknown[]) => (verwijderTaak as (...x: unknown[]) => unknown)(...a),

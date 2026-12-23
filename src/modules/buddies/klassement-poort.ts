@@ -9,21 +9,68 @@ export interface KlassementGroep {
   readonly automatisch: boolean;
   readonly klassement_aan: boolean;
   readonly organization_id: string | null;
+  /** Is of was de groep vindbaar? Dan nooit een klassement (MC3, QS8-959). Ontbreekt bij een server van vóór 0367. */
+  readonly ooit_vindbaar?: boolean;
+  readonly ontdekbaar?: boolean;
+  /** Staat alleen wie ja zei erin, vanaf zijn ja (0371)? Ontbreekt bij een server van vóór 0371: dan de oude regel. */
+  readonly klassement_vanaf_ja?: boolean;
+}
+
+/** Telt dit klassement per lid vanaf zijn ja? Bij twijfel de oude regel: die belooft de lezer niets extra. */
+export function leesVanafJa(groep: KlassementGroep | null): boolean {
+  return groep?.klassement_vanaf_ja === true;
+}
+
+/** Kan deze groep nooit (meer) een klassement hebben omdat vreemden haar konden vinden? */
+export function vindbaarZonderKlassement(groep: KlassementGroep): boolean {
+  return groep.ooit_vindbaar === true || groep.ontdekbaar === true;
 }
 
 /**
  * Mag deze gebruiker de schakelaar zien? Een weergavehint, geen grens.
  *
- * ⚠️ **Dezelfde vier toetsen als de database, in dezelfde volgorde van belang:**
- *    een teamgroep, een automatisch gevormde groep en een gearchiveerde groep hebben
- *    geen schakelaar, ook niet voor een beheerder. De RPC weigert ze met een eigen
+ * ⚠️ **Dezelfde toetsen als de database:** een teamgroep, een automatisch gevormde groep, een
+ *    gearchiveerde groep en een groep die vindbaar is of was (QS8-959) hebben geen schakelaar, ook niet voor een beheerder. De RPC weigert ze met een eigen
  *    reden; dit voorkomt dat het scherm een knop toont die gegarandeerd faalt.
  */
 export function kanKlassementZetten(groep: KlassementGroep, beheerder: boolean): boolean {
   if (!beheerder) return false;
   if (typeof groep.organization_id === 'string') return false;
   if (groep.automatisch) return false;
+  if (vindbaarZonderKlassement(groep)) return false;
   return groep.status !== 'archived';
+}
+
+/**
+ * Staat in Groepsbeheer de zin dat er geen klassement kan, op de plek van de schakelaar? Alleen waar de schakelaar anders
+ * wél gestaan had (MC3, QS8-959).
+ */
+export function toonVindbaarZin(groep: KlassementGroep, beheerder: boolean): boolean {
+  return vindbaarZonderKlassement(groep) && kanKlassementZetten({ ...groep, ontdekbaar: false, ooit_vindbaar: false }, beheerder);
+}
+
+/**
+ * Wat vervalt er als deze groep gearchiveerd en teruggehaald wordt (MC6, QS8-959)? Ieders antwoord op "mag de groep meer
+ * zien" (0367), en daarmee de stand in een klassement dat vanaf het ja telt. Een klassement met de oude regel loopt door,
+ * en een groep waar niemand een ja kan geven verliest niets: daar hoort de zin niet.
+ */
+export function vervaltBijArchiveren(groep: KlassementGroep): 'antwoord_en_stand' | 'antwoord' | null {
+  if (typeof groep.organization_id === 'string' || groep.automatisch || groep.ooit_vindbaar !== false) return null;
+  return leesVanafJa(groep) ? 'antwoord_en_stand' : 'antwoord';
+}
+
+/**
+ * Staat elk lid in dit klassement, ook wie nee zegt (h10, MC7 van QS8-959)? Alleen waar het klassement al bestond en aan staat.
+ */
+export function iedereenInKlassement(groep: { klassement_aan: boolean; klassement_vanaf_ja?: boolean | undefined }): boolean {
+  return groep.klassement_aan && groep.klassement_vanaf_ja !== true;
+}
+
+/**
+ * Staat de kijker zelf niet in een lijst die hij wel ziet (MC4, QS8-959)? Bij een afgekapte lijst is dat niet te zeggen.
+ */
+export function kijkerOntbreekt(leden: readonly string[], volledig: boolean, mijnId: string): boolean {
+  return volledig && mijnId !== '' && leden.length > 0 && !leden.includes(mijnId);
 }
 
 /**
@@ -52,7 +99,7 @@ export type KlassementUitkomstVorm =
   | { readonly staat: 'ok'; readonly pagina: { readonly rijen: readonly unknown[] } }
   | { readonly staat: 'fout' };
 
-export type KlassementPlek = 'lijst' | 'fout' | 'uitnodiging' | 'niets';
+export type KlassementPlek = 'lijst' | 'fout' | 'uitnodiging' | 'niemand' | 'niets';
 
 /**
  * ⚠️ `weggeklikt` (QS8-784) is de eigen rij in `klassement_uitnodiging_weg`. Hij verbergt alleen de uitnodiging: een
@@ -66,6 +113,8 @@ export function klassementPlek(
 ): KlassementPlek {
   if (uitkomst.staat === 'ok' && uitkomst.pagina.rijen.length > 0) return 'lijst';
   if (uitkomst.staat === 'fout') return 'fout';
+  // Aan, maar er staat nog niemand in: sinds 0371 begint een klassement leeg tot iemand ja zegt.
+  if (groep?.klassement_aan === true && groep.klassement_vanaf_ja === true) return 'niemand';
   if (weggeklikt) return 'niets';
   if (groep !== null && toonKlassementUitnodiging(groep, beheerder)) return 'uitnodiging';
   return 'niets';

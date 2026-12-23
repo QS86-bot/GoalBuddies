@@ -13,6 +13,9 @@
  *    `docs/decisions/`, het besluitdocument bij QS8-92.
  */
 
+import type { IsoDate, TimeZone } from './types';
+import { etmaalTot } from './zoned';
+
 /**
  * Ligt `uur` binnen het stille venster `[van, tot)`?
  *
@@ -81,4 +84,30 @@ export function verschovenUur(
 ): number | null {
   if (uur === null) return null;
   return inStilteVenster(uur, van, tot) ? (eersteLuideUur(van, tot) ?? uur) : uur;
+}
+
+/**
+ * Het etmaal waar een dagbericht over gaat, of `null` als het nu niet gaat — QS8-938.
+ *
+ * Het bericht hoort op `uur` lokale tijd. Valt dat in de stille uren, dan gaat het
+ * direct erna, en dan eindigt ook het etmaal daar.
+ *
+ * ⚠️ Het etmaal eindigt op het **geplande** uur en niet op nu. Wat later komt hoort
+ *    bij de volgende keer, dus een run die een uur later opnieuw probeert vertelt
+ *    precies hetzelfde als de run die mislukte.
+ */
+export function dagberichtEtmaal(
+  klok: {
+    readonly tz: TimeZone;
+    readonly datum: IsoDate;
+    readonly lokaalUur: number;
+    readonly stilVan: number | null;
+    readonly stilTot: number | null;
+  },
+  uur: number,
+): { van: Date; tot: Date } | null {
+  const { stilVan, stilTot } = klok;
+  const gepland = verschovenUur(uur, stilVan, stilTot) ?? uur;
+  if (klok.lokaalUur < gepland || inStilteVenster(klok.lokaalUur, stilVan, stilTot)) return null;
+  return etmaalTot(klok.tz, klok.datum, gepland);
 }

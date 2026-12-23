@@ -77,6 +77,20 @@ jobs:
           else
             echo "::warning::De hartslag van pg_cron gaf HTTP ${status}; de volgende stap beslist of dat ongemeten of rood is."
           fi
+          # QS8-971: hoeveel AI-aanvragen dragen tekst van voorbij de bewaartermijn?
+          # Een getal, geen gebruikersgegevens. In deze stap om dezelfde reden: de sleutel.
+          status=$(curl -s -S -o /tmp/ai-tekst-ruw.json -w '%{http_code}' --max-time 30 \
+            -X POST "${SUPABASE_URL}/rest/v1/rpc/ai_teksten_over_termijn" \
+            -H "apikey: ${SERVICE_ROLE_KEY}" \
+            -H "Authorization: Bearer ${SERVICE_ROLE_KEY}" \
+            -H 'Content-Type: application/json' \
+            -d '{}') || status=000
+          echo "HTTP ${status}"
+          if [ "${status}" = "200" ]; then
+            mv /tmp/ai-tekst-ruw.json "${RUNNER_TEMP}/ai-tekst.json"
+          else
+            echo "::warning::De telling van oude AI-tekst gaf HTTP ${status}; de volgende stap beslist of dat ongemeten of rood is."
+          fi
 
       - name: Hebben de uurjobs gelopen?
         env:
@@ -85,4 +99,5 @@ jobs:
           HARTSLAG_VERPLICHT: '1'
         run: |
           if [ -f "${RUNNER_TEMP}/hartslag.json" ]; then export HARTSLAG_BESTAND="${RUNNER_TEMP}/hartslag.json"; fi
+          if [ -f "${RUNNER_TEMP}/ai-tekst.json" ]; then export AI_TEKST_BESTAND="${RUNNER_TEMP}/ai-tekst.json"; fi
           node scripts/uurjobs-controle.mjs

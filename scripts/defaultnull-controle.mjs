@@ -119,6 +119,39 @@ const VRAAG = `
  * @type {Record<string, { bestand: string, reden: string }>}
  */
 export const GEEN_AANROEPER_STUURT_NULL = {
+  'groep_dagzetten.p_na': {
+    bestand: 'src/modules/completions/dagzet-groep.ts',
+    reden:
+      'De eerste bladzijde laat de sleutel weg: `...(na === undefined ? {} : { p_na: na })` (QS8-956, 0372).',
+  },
+  'neem_aandeel.p_antwoord': {
+    bestand: 'src/modules/organisaties/teamdoelen.ts',
+    reden:
+      'QS8-977 (0368). `neemAandeel()` eist een antwoord van het type `GevoeligAntwoord` en stuurt het altijd mee; ' +
+      'zonder antwoord weigert de functie met `niet_beantwoord`.',
+  },
+  'mijn_groepstoestemmingen.p_group_id': {
+    bestand: 'src/modules/buddies/toestemming.ts',
+    reden:
+      'Alle groepen is het weglaten van de sleutel en geen `null`: ' +
+      '`...(groupId === undefined ? {} : { p_group_id: groupId })` (QS8-925).',
+  },
+  'mijn_proefplan.p_sleutel': {
+    bestand: 'src/modules/goals/proefplan-mee.ts',
+    reden:
+      'Zonder bewaard plan in het geheugen van de pagina gaat er een leeg object mee (QS8-952). De server ' +
+      'zoekt dan zelf in de aanmelding en in de plannen die al aan het account hangen.',
+  },
+  'meld_uitdaging.p_toelichting': {
+    bestand: 'src/modules/buddies/uitdaging.ts',
+    reden: 'Zonder toelichting gaat de sleutel niet mee: `...(schoon === \'\' ? {} : { p_toelichting: schoon })` (QS8-948).',
+  },
+  'start_groepsuitdaging.p_regels': {
+    bestand: 'src/modules/buddies/uitdaging.ts',
+    reden:
+      'Een uitdaging zonder afspraak laat de sleutel weg: `uitdagingInvoerSchema` strijkt de tekst eerst en maakt ' +
+      'van leeg `null`, en daarna `...(schoon.data.regels === null ? {} : { p_regels: schoon.data.regels })` (QS8-935).',
+  },
   'beslis_deadline_verzoek.p_note': {
     bestand: 'src/modules/goals/deadline.ts',
     reden:

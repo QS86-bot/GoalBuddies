@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { adminDb, createTestUser, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import { adminDb, createTestUser, oudeKlassementregel, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 import { laatOrganisatieAanmaken } from './organisatie-toelating';
 
 /**
@@ -29,6 +29,7 @@ async function maakGroep(eigenaar: TestUser, naam: string, zichtbaarheid: 'besch
   const d = g.data as unknown as { ok?: boolean; group?: { id: string; invite_code: string } };
   if (d.ok !== true || !d.group) throw new Error(`groep ${naam}: ${JSON.stringify(g.data)}`);
   registreerGroep(d.group.id);
+  await oudeKlassementregel(d.group.id);
   // Sinds 0336 (A57 PR 2) begint een nieuwe groep met het klassement aan. Een bestaande beschermde groep staat uit
   // (besluit 42); die stand zetten we hier, behalve voor `nieuw`.
   if (zichtbaarheid === 'beschermd' && !nieuw) {

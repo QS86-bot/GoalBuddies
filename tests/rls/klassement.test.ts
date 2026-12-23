@@ -6,7 +6,7 @@ import {
   koppelDoel,
   adminDb,
   createTestUser,
-  removeTestUsers,
+  oudeKlassementregel, removeTestUsers,
   rlsTestsConfigured,
   type TestUser,
 } from './harness';
@@ -120,6 +120,7 @@ async function maakGroep(eigenaar: TestUser, naam: string, zicht: string): Promi
   if (gelezen.ok !== true || !gelezen.group) {
     throw new Error(`groep ${naam} mislukte: ${JSON.stringify(data)}`);
   }
+  await oudeKlassementregel(gelezen.group.id);
   // ⚠️ Sinds 0336 (A57 PR 2) begint een nieuwe beschermde groep met het klassement aan. Deze toetsen gaan over een
   //    beschermde groep zónder klassement (een bestaande groep, besluit 42), dus die stand wordt hier gezet.
   if (zicht === 'beschermd') {

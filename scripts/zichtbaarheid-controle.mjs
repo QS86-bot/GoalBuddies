@@ -142,6 +142,11 @@ export const OPPERVLAKKEN = new Map([
  *    een nieuwe naam valt in geen van beide en komt bovendrijven.
  */
 export const GEEN_OPPERVLAK = new Map([
+  [
+    'functie:bevestig_delen',
+    'Vergelijkt de stand die de eigenaar op zijn scherm las met `groups.zichtbaarheid` en legt hem vast (QS8-977, ' +
+      '0368). Varieert niets wat een ander lid ziet: een andere stand is een weigering, en de rij is eigenaar-only.',
+  ],
   ['functie:lid_van_open_groep', 'De hulpfunctie zelf — dit ís het mechanisme.'],
   [
     'functie:vorm_een_buddygroep',

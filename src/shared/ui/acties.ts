@@ -126,10 +126,14 @@ export function bevestigingen(): Record<BevestigingsNaam, BevestigingsTekst> {
     //    verwijderen onomkeerbaar is, en de uitleg noemt daarom de zachtere weg:
     //    afvinken laat de regel staan.
     taakVerwijderen: bouw('bevestiging.taak_verwijderen'),
+    // De taken op de foto blijven staan (besluit MC4 op QS8-901), en de uitleg zegt dat.
+    todofotoVerwijderen: bouw('bevestiging.todofoto_verwijderen'),
     // ⚠️ QS8-912, besluit van Quinten: een mijlpaal verdwijnt niet meer met één tik op het prullenbaksymbool.
     mijlpaalVerwijderen: bouw('bevestiging.mijlpaal_verwijderen'),
     // ⚠️ QS8-912: een eigen chatbericht weghalen vraagt eerst om bevestiging, zoals taak en mijlpaal.
     berichtWeghalen: bouw('bevestiging.bericht_weghalen'),
+    // ⚠️ QS8-956 (V1): terugtrekken gaat één kant op, dus de uitleg noemt dat eerst.
+    dagzetTerugtrekken: bouw('bevestiging.dagzet_terugtrekken'),
     // ⚠️ Besluit A41 (QS8-132). Deze twee zijn de enige bevestigingen in dit
     //    bestand die niet over je eigen geschiedenis of punten gaan maar over die
     //    van ánderen — en dat is precies waarom ze hier horen: de uitleg noemt de
@@ -185,12 +189,18 @@ export function bevestigingen(): Record<BevestigingsNaam, BevestigingsTekst> {
     //    wat hij ís — dus is de prijs iets om te noemen en niet om weg te nemen.
     //    De database weigert zonder `p_bevestigd`; dit scherm is de tweede rem.
     huddledagVerzetten: bouw('bevestiging.huddledag_verzetten'),
-    // ⚠️ QS8-666 (A57, 0336). Het klassement raakt álle leden, en aanzetten maakt ook de punten van vóór vandaag
-    //    zichtbaar: de uitleg noemt dat met zoveel woorden (domeinregel 10). In een vindbare groep komt er een zin
-    //    bij, want wie er later bij komt leest het klassement ook (QS8-230).
+    // ⚠️ QS8-959 (0377). In het klassement staat wie ja zei, vanaf dat ja. Een groep die al een klassement had vóór 0377 houdt
+    //    de oude regel (besluit h10): elk lid, ook met de punten van vóór vandaag. Vandaar twee teksten.
     klassementAanzetten: bouw('bevestiging.klassement_aanzetten'),
-    klassementAanzettenVindbaar: bouw('bevestiging.klassement_aanzetten_vindbaar'),
+    klassementAanzettenOud: bouw('bevestiging.klassement_aanzetten_oud'),
     klassementUitzetten: bouw('bevestiging.klassement_uitzetten'),
+    // ⚠️ QS8-926 (B66, 0387). Uitzetten verandert voor álle leden wanneer een week telt, en de uitleg noemt wat nooit
+    //    verandert: een straf of weekbelofte vraagt altijd een buddy.
+    goedkeuringAanzetten: bouw('bevestiging.goedkeuring_aanzetten'),
+    goedkeuringUitzetten: bouw('bevestiging.goedkeuring_uitzetten'),
+    // QS8-935 (0397). Raakt álle leden; na de start staan datums en tekst vast, en de uitleg zegt dat.
+    uitdagingStarten: bouw('bevestiging.uitdaging_starten'),
+    uitdagingStoppen: bouw('bevestiging.uitdaging_stoppen'),
   };
 }
 
@@ -212,8 +222,14 @@ export type BevestigingsNaam =
   | 'weekStartVerzetten'
   | 'huddledagVerzetten'
   | 'klassementAanzetten'
-  | 'klassementAanzettenVindbaar'
+  | 'klassementAanzettenOud'
   | 'klassementUitzetten'
+  | 'goedkeuringAanzetten'
+  | 'goedkeuringUitzetten'
+  | 'uitdagingStarten'
+  | 'uitdagingStoppen'
   | 'taakVerwijderen'
+  | 'todofotoVerwijderen'
   | 'mijlpaalVerwijderen'
-  | 'berichtWeghalen';
+  | 'berichtWeghalen'
+  | 'dagzetTerugtrekken';

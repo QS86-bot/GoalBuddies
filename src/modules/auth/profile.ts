@@ -18,7 +18,15 @@ import { invoerfout } from '../../shared/api';
  *    iets mee gaat rekenen (CLAUDE.md, correctheidsregel 7).
  */
 
-export type Profiel = Tables<'profiles'>;
+/**
+ * TODO(types): `notify_por` komt pas na de uitrol van QS8-976 in `database.types.ts`. Afwezig betekent uit.
+ * `tests/beloftes/typebrug-register.ts` wordt rood zodra de typen de kolom kennen; dan gaat dit weg.
+ */
+interface NogNietInTypes {
+  notify_por: boolean;
+}
+
+export type Profiel = Tables<'profiles'> & Partial<NogNietInTypes>;
 
 /**
  * Je eigen profiel.
@@ -101,7 +109,7 @@ export async function fetchProfiel(userId: string): Promise<Profiel | null> {
  *    `notify_*`-velden.
  */
 function naarKolommen(velden: ProfielPatch): TablesUpdate<'profiles'> {
-  const update: TablesUpdate<'profiles'> = {};
+  const update: TablesUpdate<'profiles'> & Partial<NogNietInTypes> = {};
   if (velden.display_name !== undefined) update.display_name = velden.display_name;
   if (velden.tz !== undefined) update.tz = velden.tz;
   if (velden.reminder_time !== undefined) update.reminder_time = velden.reminder_time;
@@ -156,6 +164,12 @@ function naarKolommen(velden: ProfielPatch): TablesUpdate<'profiles'> {
   // Hoe wil je je voelen — QS8-733. Zelfde regel: alleen wat er echt in de patch zit.
   if (velden.feeling !== undefined) update.feeling = velden.feeling;
   if (velden.feeling_own !== undefined) update.feeling_own = velden.feeling_own;
+
+  // Meldingsrust — QS8-933. Zelfde regel: alleen wat er echt in de patch zit.
+  if (velden.meldingsrust !== undefined) update.meldingsrust = velden.meldingsrust;
+
+  // De pushmelding bij een por — QS8-976. Zelfde regel.
+  if (velden.notify_por !== undefined) update.notify_por = velden.notify_por;
 
   return update;
 }

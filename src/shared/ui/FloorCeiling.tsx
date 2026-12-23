@@ -35,6 +35,8 @@ interface Props {
    * en `rangeState()` dwingt dat af in plaats van dit scherm.
    */
   readonly bevestigingen?: { readonly gedaan: number; readonly nodig: number } | undefined;
+  /** Heeft de eigenaar deze week zelf bevestigd (de groep vraagt geen goedkeuring)? Zie `rangeState()`. */
+  readonly zelfBevestigd?: boolean | undefined;
   /**
    * De titel staat al elders op de kaart (een `Actiekaart`) — QS8-727. De titel
    * vervalt zichtbaar én uit het label, zodat een schermlezer hem niet driemaal hoort.
@@ -61,13 +63,14 @@ export function FloorCeiling({
   achieved,
   viewer,
   bevestigingen,
+  zelfBevestigd,
   zonderTitel = false,
 }: Props) {
   const theme = useTheme();
   const reduced = useReducedMotion();
 
   const hasFloor = Boolean(floorText);
-  const state = rangeState({ status, achieved, hasFloor, viewer, bevestigingen });
+  const state = rangeState({ status, achieved, hasFloor, viewer, bevestigingen, zelfBevestigd });
 
   // ⚠️ Niets renderen, niet "leeg renderen". Een lege plek naast drie gevulde
   //    plekken is óók een mededeling over iemands week.

@@ -36,6 +36,18 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const WORTEL = fileURLToPath(new URL('..', import.meta.url));
 
 /**
+ * `x.ts` naast `x.native.ts` met precies dezelfde hoofdletters is de gewone platformsplitsing van Metro (QS8-953) en
+ * breekt op geen enkel filesystem. Elke suffix hoogstens eens: `Foo.ts` naast `Foo.tsx` blijft een botsing.
+ */
+function isPlatformpaar(groep) {
+  const delen = groep.map((pad) => /^(.*?)(\.web|\.native|\.ios|\.android)?\.[^./]+$/.exec(pad.normalize('NFC')));
+  if (delen.some((d) => d === null)) return false;
+  const stammen = new Set(delen.map((d) => d[1]));
+  const suffixen = new Set(delen.map((d) => d[2] ?? ''));
+  return stammen.size === 1 && suffixen.size === groep.length;
+}
+
+/**
  * De groepen paden die alleen in hoofdletters verschillen.
  *
  * ⚠️ Geëxporteerd zodat hij te ijken is: een controle die je niet kunt voeden,
@@ -64,7 +76,9 @@ export function casingBotsingen(paden) {
       mapgroepen.set(map.toLowerCase(), set);
     }
   }
-  const bestanden = [...bestandsgroepen.values()].filter((g) => g.length > 1).map((g) => g.sort());
+  const bestanden = [...bestandsgroepen.values()]
+    .filter((g) => g.length > 1 && !isPlatformpaar(g))
+    .map((g) => g.sort());
   // Mappen die alleen in hoofdletters verschillen, ook met verschillende bestanden erin.
   const mappen = [...mapgroepen.values()].filter((g) => g.size > 1).map((g) => [...g].sort());
   return [...bestanden, ...mappen].sort((a, b) => a[0].localeCompare(b[0]));

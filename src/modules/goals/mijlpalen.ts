@@ -1,12 +1,13 @@
-import { t } from '../../shared/i18n';
+import { t, type Sleutel } from '../../shared/i18n';
 
 import { reportError } from '../../lib/observability';
 import { supabase } from '../../lib/supabase';
 
 import { mijlpaalSchema, type MijlpaalInvoer, type MijlpaalStatus } from './mijlpaal-schemas';
-import type { Mijlpaal, Resultaat } from './weekly';
+import type { Mijlpaal, MijlpaalOpDoel, Resultaat } from './weekly';
 import { invoerfout } from '../../shared/api';
 import { IDS_PER_VERZOEK } from '../../shared/idlijst';
+import { ouderDan } from '../../shared/time';
 
 /**
  * Mijlpalen met de hand beheren — QS8-39, migratie 0049.
@@ -101,6 +102,40 @@ export async function wijzigMijlpaal(
 }
 
 /**
+ * Hoe lang een gehaalde mijlpaal terug mag naar open — QS8-919.
+ *
+ * ⚠️ De database beslist (0388); dit getal bepaalt alleen of het scherm de knop
+ *    aanbiedt. `tests/beloftes/mijlpaal-terugzetten.test.ts` legt de twee naast
+ *    elkaar.
+ */
+export const MIJLPAAL_TERUG_UREN = 24;
+
+/** Of een gehaalde mijlpaal terug mag, en zo niet: waarom niet. */
+export type Terugzetstand = 'kan' | 'verlopen' | 'doel_afgerond';
+
+export function terugzetstand(
+  mijlpaal: Pick<MijlpaalOpDoel, 'completed_at'>,
+  doelstatus: string,
+): Terugzetstand {
+  if (doelstatus === 'completed') return 'doel_afgerond';
+  return ouderDan(MIJLPAAL_TERUG_UREN, mijlpaal.completed_at) ? 'verlopen' : 'kan';
+}
+
+/**
+ * De weigeringen van 0388, herkend aan de tekst van de `raise`: ze delen de code
+ * 23514. Verandert de tekst daar, dan wordt de belofte-test rood.
+ */
+export const TERUGZET_WEIGERINGEN: readonly { readonly fragment: string; readonly sleutel: Sleutel }[] = [
+  { fragment: 'tot 24 uur', sleutel: 'mijlpaal.terug_verlopen' },
+  { fragment: 'afgerond doel', sleutel: 'mijlpaal.terug_doel_afgerond' },
+];
+
+function terugzetWeigering(fout: { readonly code?: string; readonly message?: string }): Sleutel | null {
+  if (fout.code !== '23514') return null;
+  return TERUGZET_WEIGERINGEN.find((w) => (fout.message ?? '').includes(w.fragment))?.sleutel ?? null;
+}
+
+/**
  * Zet de status van een mijlpaal.
  *
  * ⚠️ **Op `done` zetten plaatst een systeembericht in elke gekoppelde groep**,
@@ -113,6 +148,10 @@ export async function wijzigMijlpaal(
  * ⚠️ `dropped` is de nette manier om een mijlpaal te laten vallen zonder
  *    geschiedenis weg te gooien (domeinregel 6). `verwijderMijlpaal()` bestaat
  *    ernaast voor de vergissing.
+ *
+ * ⚠️ **Dat geldt voor een open mijlpaal.** Een gehaalde gaat alleen terug naar
+ *    `todo`, en dat tot 24 uur na het afvinken (QS8-919, migratie 0388). De
+ *    database weigert al het andere met een 23514.
  */
 export async function zetMijlpaalStatus(
   id: string,
@@ -128,6 +167,10 @@ export async function zetMijlpaalStatus(
   const { error } = await supabase().from('milestones').update({ status }).eq('id', id);
 
   if (error) {
+    // ⚠️ Een weigering uit 0388 is geen storing: het venster kan aflopen terwijl
+    //    het scherm openstaat. Alleen wat we niet kennen, wordt gemeld.
+    const weigering = terugzetWeigering(error);
+    if (weigering !== null) return { ok: false, melding: t(weigering) };
     reportError(error, 'milestones.status', {  name: status });
     return { ok: false, melding: t('mijlpaal.status_mislukt') };
   }
@@ -135,8 +178,12 @@ export async function zetMijlpaalStatus(
   return { ok: true, waarde: true };
 }
 
+/** De tekst van de `raise` in 0389; 0320 weigert met dezelfde code maar om een andere reden. */
+const GEHAALD_BLIJFT = 'gehaalde mijlpaal blijft staan';
+
 /**
- * Verwijdert een mijlpaal.
+ * Verwijdert een open mijlpaal. Een gehaalde blijft staan (QS8-914): de database
+ * weigert hem met een 23514, ook als het scherm de knop nog toonde.
  *
  * ⚠️ Alleen zinvol voor een mijlpaal waar niets aan hangt. Weekdoelen verwijzen
  *    ernaar via `milestone_id`; die verwijzing is `on delete set null`, dus het
@@ -147,6 +194,9 @@ export async function verwijderMijlpaal(id: string): Promise<Resultaat<true>> {
   const { error } = await supabase().from('milestones').delete().eq('id', id);
 
   if (error) {
+    if (error.code === '23514' && error.message.includes(GEHAALD_BLIJFT)) {
+      return { ok: false, melding: t('mijlpaal.gehaald_blijft') };
+    }
     reportError(error, 'milestones.delete');
     return { ok: false, melding: t('mijlpaal.verwijderen_mislukt') };
   }

@@ -34,15 +34,15 @@ const SLEUTELS_VOOR_DE_SPLITSING: readonly string[] = [
   'bewijsfoto.weghalen',
   'commitment.begunstigde.naamloos',
   'dagzet.alleen_ik',
-  'dagzet.deel_groep',
   'dagzet.titel',
   'dagzet.uitleg',
   'dagzet.vandaag',
   'dagzet.vastleggen',
   'dagzet.voorbeeld',
-  'dagzet.zichtbaarheid',
-  'dagzet.zichtbaarheid_hint',
+  // `dagzet.zichtbaarheid`, `dagzet.zichtbaarheid_hint` en `dagzet.deel_groep` vervielen met QS8-956: de vraag is nu welke groep.
+  'dagzet.wie_leest',
   'dashboard.week_van',
+  'eenheid.dag',
   'getuigenis.afgehandeld',
   'getuigenis.titel',
   'getuigenis.uitleg',
@@ -50,6 +50,8 @@ const SLEUTELS_VOOR_DE_SPLITSING: readonly string[] = [
   'getuigenis.verschuldigd',
   'overzicht.open',
   'ritme.dagen_gehaald',
+  // Erbij in QS8-991: een week met een vloer en zonder plafond.
+  'ritme.dagen_zonder_plafond',
   'ritme.maak_ongedaan_label',
   'ritme.plafond_gehaald',
   'ritme.vink_af_label',
@@ -131,6 +133,25 @@ const SLEUTELS_VOOR_DE_SPLITSING: readonly string[] = [
   'installeren.ios_titel',
   'installeren.ios_sluit',
   'installeren.ios_stappen',
+  // QS8-956, bewust erbij: welke groep een nieuwe Dagzet leest, en hem weer alleen voor jezelf maken.
+  'dagzet.andere_groep',
+  'dagzet.gedeeld_met',
+  'dagzet.gedeeld_rust',
+  'dagzet.geen_groep',
+  'dagzet.keuze_blijft',
+  'dagzet.keuze_laden',
+  'dagzet.keuze_mislukt',
+  'dagzet.keuze_opnieuw',
+  'dagzet.nog_geen_keuze',
+  'dagzet.toch_groep',
+  'dagzet.uitleg_groep',
+  // QS8-926, bewust erbij: de zin na het afronden in een groep zonder goedkeuring, uit wat de database teruggaf.
+  'goedkeuring.telt_meteen',
+  // QS8-1011, bewust erbij: het blok met je eerdere ingediende weken.
+  'vandaag.wachtend',
+  // QS8-1017, bewust erbij: de regel en de knop onder een week waar niemand meer kan goedkeuren.
+  'vandaag.wachtend_zonder_buddy',
+  'vandaag.wachtend_naar_doel',
 ];
 
 const WORTEL = join(__dirname, '..', '..');

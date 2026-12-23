@@ -110,6 +110,7 @@ describe('groepeerKlassementen', () => {
   it('markeert een groep waar iedereen op nul staat', () => {
     const kaarten = groepeerKlassementen([rij('g', 'a', 0, 1), rij('g', 'ik', 0, 1)], 'ik');
     expect(kaarten[0]?.iedereenOpNul).toBe(true);
+    expect(kaarten[0]?.jijErin).toBe(true);
   });
 });
 
@@ -144,5 +145,13 @@ describe('ontdubbelRijen', () => {
     const rijen = [rij('g', 'a', 9, 1, 2), rij('g', 'ik', 5, 2, 2), rij('g', 'a', 8, 1, 2)];
     expect(groepeerKlassementen(rijen, 'ik')[0]?.bovenste.filter((r) => r.userId === 'a')).toHaveLength(2);
     expect(groepeerKlassementen(ontdubbelRijen(rijen), 'ik')[0]?.bovenste.filter((r) => r.userId === 'a')).toHaveLength(1);
+  });
+});
+
+describe('jijErin (MC4, QS8-959)', () => {
+  it('is onwaar als de RPC geen eigen rij gaf', () => {
+    const rij = { groupId: 'g', groepnaam: 'G', userId: 'ander', naam: 'Ander', punten: 2, positie: 1, ledental: 1, totaalGroepen: 1, cursorAt: 'x' };
+    expect(groepeerKlassementen([rij], 'ik')[0]?.jijErin).toBe(false);
+    expect(groepeerKlassementen([rij], 'ander')[0]?.jijErin).toBe(true);
   });
 });

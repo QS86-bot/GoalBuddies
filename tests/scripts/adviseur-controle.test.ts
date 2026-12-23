@@ -51,6 +51,8 @@ const BEKENDE_SLEUTELS = [
   'rls_enabled_no_policy_public_invite_events',
   'rls_enabled_no_policy_public_invite_preview_limits',
   'rls_enabled_no_policy_public_dagtellers',
+  // Uit 0396 (QS8-952); de adviseur meldt hem pas na de uitrol.
+  'rls_enabled_no_policy_public_proefplannen',
 ];
 
 /**
