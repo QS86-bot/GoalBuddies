@@ -407,7 +407,11 @@ export const nl = {
 
   'risico.on_track.geen_geschiedenis':
     'Nog geen geschiedenis om iets uit af te leiden, en dat is prima. Een nieuw doel begint op koers.',
-  'risico.on_track.tempo':
+  // QS8-1008: bij één beoordeelde, gehaalde week geen "1 van je laatste 1 week". Niet "je eerste week": het
+  // venster kan na een pauze ook maar één week tellen.
+  'risico.on_track.tempo_een':
+    'Je haalde de afgelopen week, met {mijlpalen} in {weken} te gaan. Dat gaat lukken.',
+  'risico.on_track.tempo_meer':
     'Je haalde {gehaald} van je laatste {weken_bekeken}, met {mijlpalen} in {weken} te gaan. Dat gaat lukken.',
   'risico.on_track.kaal': 'Je tempo is genoeg voor wat er nog ligt.',
 
@@ -689,6 +693,8 @@ export const nl = {
   // Navigatie — QS8-211. Deze staan bewust apart van elk scherm: de terugknop en
   // de uitgang uit de instelroute horen bij `Screen` en niet bij het scherm dat
   // ze toevallig als eerste nodig had.
+  'knop.verwijderen': 'Verwijderen',
+  'knop.weghalen': 'Weghalen',
   'nav.terug': 'Terug',
   'nav.naar_overzicht': 'Klaar, naar mijn overzicht',
   'onboarding.profiel_titel': 'Even over jou',
@@ -2918,7 +2924,6 @@ export const nl = {
   'weekplan.eerstvolgende': 'Schuift als eerste in',
   'weekplan.over_weken_een': 'Over 1 week',
   'weekplan.over_weken_meer': 'Over {weken} weken',
-  'weekplan.start_nu': 'Start deze nu',
   'weekplan.start_nu_label': 'Start "{titel}" deze week',
   'weekplan.bijstellen_label': 'Stel "{titel}" bij',
   'weekplan.bewerken_kop': 'Deze stap bijstellen',
@@ -3886,6 +3891,7 @@ export const nl = {
     'Naam van het team',
   'organisatie.team_naam_hint':
     'Minstens twee tekens, maximaal 60.',
+  'organisatie.team_annuleren': 'Annuleren',
   'organisatie.team_opslaan':
     'Aanmaken',
   'organisatie.team_aanmaken_mislukt':
