@@ -582,6 +582,13 @@ noemt.
 
 ---
 
+### 2.5e `updated_at` van een doel dicht voor de groep (QS8-1019, migratie 0368) — volgorde
+
+⚠️⚠️ **0368 pas ná `deploy-web`, andersom dan gewoonlijk.** De oude bundel vraagt `updated_at` terug bij het aanmaken
+en wijzigen van een doel. Op het nieuwe schema weigert Postgres dat, en het doel wordt niet opgeslagen. De nieuwe
+bundel werkt ook zonder 0368. Een tabblad dat nog open staat, moet eerst herladen. Na de migratie: `npm run types:db`.
+Nameten: `select has_column_privilege('authenticated','public.goals','updated_at','select');` geeft `f`.
+
 ### 2.5d Een adempauze geeft een verbruikte weekpas terug (QS8-861, migratie 0353) — volgorde
 
 ⚠️ **Pas na de uitrol van 0344–0348, en 0353 vóór `deploy-web`.** De bundel van QS8-861 zegt in

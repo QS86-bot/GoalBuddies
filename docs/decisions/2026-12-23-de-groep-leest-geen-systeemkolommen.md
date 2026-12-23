@@ -81,7 +81,7 @@ zet, krijgt geen melding over systeemkolommen.
 
 ## 6. Wat open blijft
 
-**`goals.updated_at`** (§3) weegt zwaarder dan wat hier dichtging, want het raakt een gemiste week. Het vraagt een
+✅ Gesloten op 23-12-2026 in migratie 0368 (QS8-1019): **`goals.updated_at`** (§3) weegt zwaarder dan wat hier dichtging, want het raakt een gemiste week. Het vraagt een
 eigen wijziging: de kolom uit de grant van `goals` en uit `goal_dashboard`, en de app die hem nu opvraagt.
 
 Realtime stuurt bij een update van `weekly_goals`, `completions` of `chat_messages` het tijdstip mee aan wie de rij mag

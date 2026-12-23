@@ -125,7 +125,7 @@ export const CENSUS = {
     // `goals_select` is `owner_id = auth.uid() or shares_group_with_goal(id)`.
     groepszichtbaar: true,
     kolommen:
-      'id, owner_id, title, description, category, target_date, status, created_at, updated_at, ' +
+      'id, owner_id, title, description, category, target_date, status, created_at, ' +
       'milestones_total, milestones_done, weekly_total, weekly_approved, ritme',
   },
   group_visible_streaks: {
@@ -136,7 +136,7 @@ export const CENSUS = {
   mijn_doelvelden: {
     // `where owner_id = auth.uid()`. Eigenaar-only ondanks `security_invoker = false`.
     groepszichtbaar: false,
-    kolommen: 'id, identity_statement, available_hours_per_week, max_points',
+    kolommen: 'id, identity_statement, available_hours_per_week, max_points, updated_at',
   },
   mijn_profiel: {
     // `where id = auth.uid()`. Eigenaar-only; `profiles` zelf is sinds 0089
@@ -161,7 +161,7 @@ export const CENSUS = {
   },
   goals: {
     groepszichtbaar: true,
-    kolommen: 'id, owner_id, title, description, category, target_date, status, created_at, updated_at, ritme',
+    kolommen: 'id, owner_id, title, description, category, target_date, status, created_at, ritme',
   },
   organization_members: {
     groepszichtbaar: false,
