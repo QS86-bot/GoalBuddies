@@ -1,12 +1,13 @@
 # Afdrukken van de schakelregel (QS8-1030)
 
-Gemaakt op 23-12-2026 in Chromium, 390 breed en schaal 2, in uiterlijk B en C-baai, donker en licht.
+Gemaakt op 23-12-2026 in Chromium, schaal 2, in uiterlijk B en C-baai, donker en licht, 390 breed. Eén afdruk is 320 breed (B donker).
 
 ## `klassement-voor-na-*.png`: het Klassement in Groepsbeheer, de enige schakelaar op `main`
 
-Links staat de stand vóór (`main` @ `d76558de`), rechts na (deze tak, met `main` erin gemerged). Dit is de echte
+Links staat de stand vóór (`main` @ `784607cd`, met #1042), rechts na (deze tak, met diezelfde `main` erin gemerged). Dit is de echte
 webexport met een nagebootste Supabase erachter. Afgedrukt is alleen de strook rond de schakelaar. Na staat de schakelaar
-op de regel van de kop "Klassement" en niet meer in het midden van het blok.
+op de regel van de kop "Klassement" en niet meer in het midden van het blok. Op 320 staan tekst en schakelaar nog
+naast elkaar (`klassement-voor-na-B-donker-320.png`). Dit is het besluit van Quinten: (a)1, (b)1, (c)1 en (d)1.
 
 ## `mc/`: de MC voor Quinten, met zes plekken
 
