@@ -354,7 +354,7 @@ describe('wat Beschermd belooft en wat het niet belooft (QS8-798, A57)', () => {
   });
 
   it('zegt in elke beschermde tekst dat de groep kan zien of je deze week al iets deed (QS8-927)', () => {
-    // Sinds 0368 is op de laatste dag van de groepsweek "nog niet" af te lezen van wie ja zei. Een tekst die zwijgt of
+    // Sinds 0374 (QS8-927) is op de laatste dag van de groepsweek "nog niet" af te lezen van wie ja zei. Een tekst die zwijgt of
     // "niemand ziet een gemiste week" belooft, is voor dat lid onwaar.
     for (const sleutel of BESCHERMD) {
       expect(nl[sleutel], `nl:${sleutel}`).toMatch(/deze week al iets (gedaan|hebt afgevinkt|is afgevinkt)/i);

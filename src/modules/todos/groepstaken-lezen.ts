@@ -43,7 +43,7 @@ export async function leesGroepstaken(
 
 /**
  * Of een omschrijving in deze groep leesbaar kan zijn: geen teamgroep, geen automatisch gevormde groep, en niet
- * vindbaar of ooit vindbaar geweest. Dezelfde vraag als de policy `todo_omschrijvingen_select` (0367).
+ * vindbaar of ooit vindbaar geweest. Dezelfde vraag als de policy `todo_omschrijvingen_select` (0383).
  *
  * ⚠️ **Dit is geen grendel, die staat in de database.** Het is er voor de eigenaar: hij leest zijn eigen omschrijving
  *    altijd, ook als de policy hem voor de groep gesloten heeft. Zonder dit antwoord ziet hij hem op de groepspagina

@@ -161,7 +161,7 @@ export interface Deelgroep {
 }
 
 /**
- * De groepen waar geen omschrijving heen gaat — dezelfde vier vragen als de policy van 0367: een teamgroep, een
+ * De groepen waar geen omschrijving heen gaat — dezelfde vier vragen als de policy van 0383: een teamgroep, een
  * automatisch gevormde groep, een vindbare groep, en een groep die ooit vindbaar was (`group_events`).
  *
  * ⚠️ De database is de grendel; dit is alleen wat het scherm aanbiedt en belooft. `null` is *niet te zeggen*, en dan
