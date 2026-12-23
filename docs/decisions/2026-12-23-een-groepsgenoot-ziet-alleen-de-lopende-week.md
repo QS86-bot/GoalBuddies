@@ -114,9 +114,37 @@ Geen scherm toont oude weken van een ander, dus er was geen scherm te vervangen.
 | de vorm met een datum (drie argumenten) teruggezet | "de helper neemt geen datum aan" |
 
 ⚠️ **De stack-probe van de naadtest telt alleen de vorm met één argument.** 📏 De eerste ijking van de laatste
-mutatie werd rood op de probe en niet op de toets; daarom staat `pronargs = 1` in de probe.
+mutatie werd rood op de probe en niet op de toets; daarom stond `pronargs = 1` in de probe. Sinds de batch van ronde 2 telt de probe `groepsgenoot_zichtbare_weekdoelen` met `pronargs = 0`.
 
 **Prestatie.** 📏 Gemeten op 5000 rijen (100 doelen × 50 weken, Bram leest alles zonder filter): 0321 deed het in
 564 ms, de eerste versie van deze helper in 4033 ms, deze in 2812 ms. Een eigenaar leest in 2,8 ms (de eerste tak
 sluit kort). De rest zit in de aanroepen per rij: een week die de helper afwijst, gaat daarna nog langs
 `deelt_open_groep_met_doel()`. Dat staat als Laag in `docs/ENGINEER-REVIEW.md`, met wanneer het zwaarder wordt.
+
+### In de batch van ronde 2: aangesloten op 0420, en de prestatie terug
+
+QS8-1041 is gebouwd zonder 0420 (QS8-969), die dezelfde policy herdefinieert. In de batch geldt het strengste van
+beide, in 0432:
+
+- `pending` ziet een groepsgenoot altijd, `approved` alleen in het lopende venster van de eigenaar;
+- `todo` ziet hij langs deze tak nooit, ook niet in het venster. Alleen `mag_open_week_zien()` (open groep, met een
+  ja; 0420) laat hem zien;
+- de open-groepstak geldt voor alles behalve `todo`, zoals 0420 hem liet.
+
+De helper per id is vervangen door `groepsgenoot_zichtbare_weekdoelen()`: één verzameling id's per query, die de
+planner als *hashed SubPlan* één keer uitrekent, in plaats van een definer-aanroep per rij. Hij neemt niets aan en
+geeft alleen id's van weken die de policy toch al laat zien, dus hij is geen orakel op `profiles.tz`.
+
+📏 Gemeten op de lokale stack (Postgres 16), dezelfde 5000 rijen, Bram leest alles zonder filter (twee runs):
+
+| vorm | tijd |
+|---|---|
+| 0420 (de policy vóór 0432) | 499 ms |
+| QS8-1041 zoals afgeleverd, op 0420 | 4267 ms |
+| deze vorm | 92 ms |
+
+Eén doel van een ander (50 rijen): 17 ms. De eigenaar: 0,7 ms. ⚠️ De verzameling groeit met wat de kijker van zijn
+groepsgenoten ziet (alle weken op `pending` en de weken in het venster), niet met hun archief.
+
+IJking, met de hand: `todo` terug in de verzameling maakt de naadtest rood ("een lopende week op todo: niet in een
+beschermde groep"), en het venster eruit maakt "een goedgekeurde gesloten week is weg" rood.

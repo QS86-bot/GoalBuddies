@@ -34,7 +34,7 @@ import { psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 const TIJD = 120_000;
 const beschikbaar =
-  stackBeschikbaarOfFaal("select count(*) from pg_proc where proname = 'groepsgenoot_ziet_weekdoel' and pronargs = 1", import.meta.url) &&
+  stackBeschikbaarOfFaal("select count(*) from pg_proc where proname = 'groepsgenoot_zichtbare_weekdoelen' and pronargs = 0", import.meta.url) &&
   rlsTestsConfigured;
 
 type Rij = Record<string, unknown>;
@@ -46,8 +46,9 @@ interface Uitslag {
 interface RpcDb {
   rpc(functie: string, argumenten: object): PromiseLike<{ data: unknown; error: { code: string } | null }>;
 }
+// Batch ronde 2: de helper per id is vervangen door één verzameling per query (prestatie, zie 0432).
 const rpc = (wie: TestUser, argumenten: object) =>
-  (wie.db as unknown as RpcDb).rpc('groepsgenoot_ziet_weekdoel', argumenten);
+  (wie.db as unknown as RpcDb).rpc('groepsgenoot_zichtbare_weekdoelen', argumenten);
 interface LosDb {
   from(tabel: string): {
     select(kolommen: string): { in(kolom: string, waarden: string[]): PromiseLike<Uitslag> };
@@ -164,8 +165,10 @@ describe.skipIf(!beschikbaar)('een gesloten week van een ander verdwijnt altijd,
     // Vóór: de lopende week is zichtbaar, met haar status (MUST-ALLOW).
     const voor = Object.fromEntries(await Promise.all(SOORTEN.map(async (s) => [s, await beeldVanBram(s)])));
     expect(voor.gehaald.weken, 'MUST-ALLOW: een goedgekeurde lopende week').toEqual(['approved']);
-    expect(voor.gemist.weken, 'MUST-ALLOW: een lopende week').toEqual(['todo']);
-    expect(voor.gepauzeerd.weken).toEqual(['todo']);
+    // ⚠️ In de batch van ronde 2 samen met 0420 (QS8-969): een week op `todo` ziet een groepsgenoot in een beschermde
+    //    groep ook in het venster niet ("nog niets ingediend"). Zie `open-week-alleen-met-ja.test.ts`.
+    expect(voor.gemist.weken, 'een lopende week op todo: niet in een beschermde groep (0420)').toEqual([]);
+    expect(voor.gepauzeerd.weken).toEqual([]);
     expect(voor.wachtend.weken, 'MUST-ALLOW: een week die op goedkeuring wacht').toEqual(['pending']);
 
     // De klok: de vier weken een cyclus terug, de pauze over die week, en dan de echte rollover.
@@ -225,29 +228,33 @@ describe.skipIf(!beschikbaar)('een gesloten week van een ander verdwijnt altijd,
   it('de helper is geen orakel: wie het doel niet deelt, krijgt altijd false', async () => {
     const w = await adminDb()
       .from('weekly_goals')
-      .insert({ goal_id: id(doel, 'gemist'), title: 'Deze week', cycle_start_date: deze, status: 'todo' })
+      // `approved` en niet `todo`: een week op `todo` gaat sinds 0420 niet langs deze helper (batch ronde 2).
+      .insert({ goal_id: id(doel, 'gemist'), title: 'Deze week', cycle_start_date: deze, status: 'approved' })
       .select('id')
       .single();
     if (w.error) throw new Error(`deze week: ${w.error.message}`);
     const vreemde = await createTestUser('gesloten-vreemde');
-    const antwoord = await rpc(vreemde, { p_weekly_goal_id: w.data.id });
+    const antwoord = await rpc(vreemde, {});
     expect(antwoord.error).toBeNull();
-    expect(antwoord.data).toBe(false);
-    const vanBram = await rpc(bram, { p_weekly_goal_id: w.data.id });
-    expect(vanBram.data, 'tegenproef: voor Bram is hetzelfde antwoord true').toBe(true);
+    expect(antwoord.data).toEqual([]);
+    const vanBram = await rpc(bram, {});
+    expect(vanBram.data, 'tegenproef: voor Bram staat dezelfde week erin').toContain(w.data.id);
   }, TIJD);
 
   /**
    * ⚠️⚠️ **Geen orakel op de tijdzone (security-review QS8-1041).** De eerste versie nam een datum aan, en Bram las
    *    met verzonnen datums de lokale datum van Anna uit, en door elk uur te vragen haar UTC-offset (`profiles.tz` en
-   *    `eigenaarsdatum()` zijn juist niet aan `authenticated` gegeven, 0134). Nu neemt de helper alleen een bestaand
-   *    weekdoel-id aan. Een verzonnen id zegt niets, en een datum doorgeven kan niet meer.
+   *    `eigenaarsdatum()` zijn juist niet aan `authenticated` gegeven, 0134). Sinds de batch van ronde 2 neemt de helper
+   *    niets aan en geeft hij alleen id's van bestaande weken die de policy toch al laat zien: geen datum erin, geen
+   *    datum eruit.
    */
-  it('de helper neemt geen datum aan, en een verzonnen id zegt niets', async () => {
+  it('de helper neemt geen datum en geen id aan, en geeft alleen id\'s', async () => {
     const metDatum = await rpc(bram, { p_goal_id: id(doel, 'gemist'), p_cycle_start: deze, p_status: 'todo' });
     expect(metDatum.error, 'de vorm met een datum bestaat niet meer').not.toBeNull();
-    const verzonnen = await rpc(bram, { p_weekly_goal_id: crypto.randomUUID() });
-    expect(verzonnen.error).toBeNull();
-    expect(verzonnen.data).toBe(false);
+    const perId = await rpc(bram, { p_weekly_goal_id: crypto.randomUUID() });
+    expect(perId.error, 'de vorm per id bestaat niet meer').not.toBeNull();
+    const alles = await rpc(bram, {});
+    expect(alles.error).toBeNull();
+    for (const waarde of alles.data as unknown[]) expect(String(waarde)).toMatch(/^[0-9a-f-]{36}$/);
   }, TIJD);
 });

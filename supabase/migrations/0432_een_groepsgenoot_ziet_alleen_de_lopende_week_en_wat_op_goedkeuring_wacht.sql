@@ -9,12 +9,30 @@
 --     using ((exists (select 1 from goals g
 --                      where g.id = weekly_goals.goal_id and g.owner_id = (select auth.uid())))
 --            or (shares_group_with_goal(goal_id)
---                and status <> all (array['missed', 'carried', 'cancelled', 'excused']))
---            or deelt_open_groep_met_doel(goal_id)
+--                and status <> all (array['todo', 'missed', 'carried', 'cancelled', 'excused']))
+--            or (status <> 'todo' and deelt_open_groep_met_doel(goal_id))
+--            or (status = 'todo' and mag_open_week_zien(id))
 --            or (status = 'pending' and aandeel_wacht_op_teamgenoot(goal_id)));
---   drop function if exists public.groepsgenoot_ziet_weekdoel(uuid);
---   (Dat is de policy van 0321 §3, woordelijk.) Er gaan geen gegevens verloren: deze
+--   drop function if exists public.groepsgenoot_zichtbare_weekdoelen();
+--   (Dat is de policy van 0420 §1, woordelijk.) Er gaan geen gegevens verloren: deze
 --   migratie wijzigt geen enkele rij.
+--
+-- ---------------------------------------------------------------------------
+-- In de batch van ronde 2: aangesloten op 0420, en sneller
+-- ---------------------------------------------------------------------------
+--
+-- QS8-1041 is gebouwd zonder 0420 (QS8-969), die dezelfde policy herdefinieert. Samen geldt het
+-- strengste van beide: een groepsgenoot ziet van een ander `pending` altijd, `approved` alleen in
+-- het lopende venster, en `todo` nooit langs deze tak. `todo` blijft alleen te zien langs
+-- `mag_open_week_zien()` (open groep, met een ja; 0420), en de open-groepstak blijft voor alles
+-- behalve `todo` zoals 0420 hem liet.
+--
+-- 📏 Prestatie, gemeten op de lokale stack (Postgres 16): Bram leest 5000 weekdoelen van Anna
+-- (100 doelen × 50 weken) zonder filter. 0420: 499 ms. De vorm van QS8-1041 (een definer per rij):
+-- 4267 ms. Deze vorm: zie het beslisdocument; de groepsgenotentak is één verzameling per query
+-- (`groepsgenoot_zichtbare_weekdoelen()`, een *hashed SubPlan*) in plaats van een aanroep per rij.
+-- Die functie geeft alleen id's terug die de policy toch al laat zien: geen datum, geen status.
+-- De helper per id (`groepsgenoot_ziet_weekdoel(uuid)`) vervalt: niets roept hem nog aan.
 --
 -- ---------------------------------------------------------------------------
 -- Waar dit vandaan komt
@@ -66,9 +84,11 @@
 --    `shares_group_with_goal()`.
 --
 -- laat bewust vallen: or (shares_group_with_goal(goal_id)
---   (vervangen door `groepsgenoot_ziet_weekdoel(id)`, die shares_group_with_goal() zelf aanroept.)
+--   (vervangen door `groepsgenoot_zichtbare_weekdoelen()`, die shares_group_with_goal() zelf aanroept.)
 -- laat bewust vallen: and status <> all (array['missed', 'carried', 'cancelled', 'excused']))
---   (vervangen door de positieve lijst `status in ('pending', 'todo', 'approved')` plus het venster: het besluit.)
+-- laat bewust vallen: and status <> all (array['todo', 'missed', 'carried', 'cancelled', 'excused']))
+--   (0420, batch ronde 2: vervangen door de verzameling plus de status-tak voor `todo` hieronder.)
+--   (vervangen door de positieve lijst `status in ('pending', 'approved')` plus het venster: het besluit, en `todo` alleen met een ja, 0420.)
 --
 -- Wat er mee verandert, en gewild is: `completions_select` leest `weekly_goals` als
 -- aanroeper, dus de voltooiingen van een oudere week van een ander verdwijnen ook. En
@@ -80,45 +100,50 @@
 drop policy if exists weekly_goals_select on public.weekly_goals;
 drop function if exists public.groepsgenoot_ziet_weekdoel(uuid, date, text);
 
-create or replace function public.groepsgenoot_ziet_weekdoel(p_weekly_goal_id uuid)
-returns boolean
+create or replace function public.groepsgenoot_zichtbare_weekdoelen()
+returns setof uuid
 language sql
 stable
 security definer
 set search_path = public, pg_temp
 as $$
-  select exists (
-    select 1
-    from weekly_goals w
-    join goals g    on g.id = w.goal_id
-    join profiles p on p.id = g.owner_id
-    where w.id = p_weekly_goal_id
-      and (
-        w.status = 'pending'
-        or (
-          w.status in ('todo', 'approved')
+  -- Eerst de doelen die de kijker met een groep deelt (begrensd door zijn lidmaatschappen), dan hun weken.
+  with doelen as (
+    select distinct l.goal_id, d.owner_id
+      from group_members m
+      join goal_group_links l on l.group_id = m.group_id
+      join goals d            on d.id = l.goal_id
+     where m.user_id = auth.uid()
+       and m.status <> 'inactive'
+       and public.shares_group_with_goal(l.goal_id)
+  )
+  select w.id
+    from doelen d
+    join profiles p     on p.id = d.owner_id
+    join weekly_goals w on w.goal_id = d.goal_id
+   where w.status = 'pending'
+      or (w.status = 'approved'
           and w.cycle_start_date between (now() at time zone p.tz)::date - 6
-                                     and (now() at time zone p.tz)::date
-        )
-      )
-      and public.shares_group_with_goal(w.goal_id)
-  );
+                                     and (now() at time zone p.tz)::date);
 $$;
 
-revoke all on function public.groepsgenoot_ziet_weekdoel(uuid) from public, anon, authenticated;
-grant execute on function public.groepsgenoot_ziet_weekdoel(uuid) to authenticated;
+revoke all on function public.groepsgenoot_zichtbare_weekdoelen() from public, anon, authenticated;
+grant execute on function public.groepsgenoot_zichtbare_weekdoelen() to authenticated;
 
-comment on function public.groepsgenoot_ziet_weekdoel(uuid) is
-  'QS8-1041: of een groepsgenoot dit bestaande weekdoel van een ander mag zien. Alleen als hij het '
-  'doel met een groep deelt, en dan alleen een week die op goedkeuring wacht, of een week '
-  'in het lopende venster van de eigenaar (zijn lokale datum - 6 .. zijn lokale datum) met '
-  'status todo of approved. Neemt alleen een id aan: geen orakel op de tijdzone (security-review).';
+comment on function public.groepsgenoot_zichtbare_weekdoelen() is
+  'QS8-1041, batch ronde 2: de weekdoelen van een ander die een groepsgenoot langs de groepsgenotentak van '
+  'weekly_goals_select ziet: elke week op pending, en approved in het lopende venster van de eigenaar. Alleen '
+  'id''s, die de policy toch al laat zien. Eén verzameling per query in plaats van een definer per rij.';
+
+-- De vorm per id van QS8-1041 gaat ook weg: de policy leest de verzameling hierboven (batch ronde 2).
+drop function if exists public.groepsgenoot_ziet_weekdoel(uuid);
 
 drop policy if exists weekly_goals_select on public.weekly_goals;
 create policy weekly_goals_select on public.weekly_goals
   for select to authenticated
   using ((exists (select 1 from goals g
                    where g.id = weekly_goals.goal_id and g.owner_id = (select auth.uid())))
-         or (status in ('pending', 'todo', 'approved') and public.groepsgenoot_ziet_weekdoel(id))
-         or deelt_open_groep_met_doel(goal_id)
+         or (status in ('pending', 'approved') and id in (select public.groepsgenoot_zichtbare_weekdoelen()))
+         or (status <> 'todo' and deelt_open_groep_met_doel(goal_id))
+         or (status = 'todo' and mag_open_week_zien(id))
          or (status = 'pending' and aandeel_wacht_op_teamgenoot(goal_id)));

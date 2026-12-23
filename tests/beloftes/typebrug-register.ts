@@ -84,7 +84,7 @@ export const BRUGGEN: readonly Brug[] = [
   },
   {
     pad: 'tests/rls/gesloten-week-van-een-ander.test.ts',
-    sleutel: 'groepsgenoot_ziet_weekdoel',
+    sleutel: 'groepsgenoot_zichtbare_weekdoelen',
     reden: 'de migratie van QS8-1041 staat nog niet op productie; na de uitrol `npm run types:db` en de cast weg',
   },
   {
