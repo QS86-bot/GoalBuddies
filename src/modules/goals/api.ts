@@ -59,7 +59,6 @@ export type DoelKern = Pick<
   | 'target_date'
   | 'status'
   | 'created_at'
-  | 'updated_at'
   | 'ritme'
 >;
 
@@ -403,7 +402,7 @@ export async function maakDoel(
   const { data, error } = await supabase()
     .from('goals')
     .insert({ ...gevalideerd.data, owner_id: userId })
-    .select('id, owner_id, title, description, category, target_date, status, created_at, updated_at, ritme')
+    .select('id, owner_id, title, description, category, target_date, status, created_at, ritme')
     .single();
 
   if (error) {
@@ -461,7 +460,7 @@ export async function wijzigDoel(
     .from('goals')
     .update(update)
     .eq('id', doelId)
-    .select('id, owner_id, title, description, category, target_date, status, created_at, updated_at, ritme')
+    .select('id, owner_id, title, description, category, target_date, status, created_at, ritme')
     .single();
 
   if (error) {

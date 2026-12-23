@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { getal, t } from '@/shared/i18n';
-import { radius, space, useTheme } from '@/shared/theme';
+import { space, useTheme, vorm } from '@/shared/theme';
 import { Caption, Subheading } from '@/shared/ui';
 
 import { tellers } from './tellers-vorm';
@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
   wacht: { opacity: 0.5 },
   teller: {
     flex: 1,
-    borderRadius: radius.base,
+    borderRadius: vorm.hoek,
     borderWidth: 1,
     padding: 12,
     gap: 2,

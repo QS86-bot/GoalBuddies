@@ -5,7 +5,7 @@ import { radius, useTheme } from '../theme';
 
 import { focusRing } from './a11y';
 import { spatieActiveert, standEigenschappen } from './keuze-aria';
-import { heeftGrofteWijzer, raakminimum } from './raakmaat';
+import { BAAN, KNOP, knopKleur, knopLinks, RAAKVLAK } from './schakelaar-vorm';
 
 /**
  * Een aan-uitschakelaar voor een instelling van de groep — QS8-666 (A57), keuze B1 van Quinten.
@@ -30,16 +30,10 @@ interface Props {
   readonly disabled?: boolean;
 }
 
-const BAAN = { breed: 52, hoog: 30 } as const;
-const KNOP = 22;
-const RAND = 3;
-
 export function Schakelaar({ aan, onPress, label, disabled = false }: Props) {
   const theme = useTheme();
   const c = theme.colors;
   const [heeftFocus, setFocus] = useState(false);
-
-  const slop = Math.max(0, ((raakminimum(Platform.OS, heeftGrofteWijzer()) ?? 0) - BAAN.hoog) / 2);
 
   return (
     <Pressable
@@ -52,30 +46,24 @@ export function Schakelaar({ aan, onPress, label, disabled = false }: Props) {
       accessibilityState={{ checked: aan, disabled }}
       {...standEigenschappen({ checked: aan }, Platform.OS === 'web').aria}
       {...spatieActiveert(onPress, disabled, Platform.OS === 'web')}
-      // De baan is 30 hoog; de rest van `raakminimum()` (32 op een aanraakscherm) is raakvlak.
-      hitSlop={{ top: slop, bottom: slop, left: 0, right: 0 }}
-      style={[
-        styles.baan,
-        {
-          backgroundColor: aan ? c.green : c.panelDark,
-          borderColor: aan ? c.green : c.border,
-          opacity: disabled ? 0.45 : 1,
-        },
-        focusRing(theme, heeftFocus),
-      ]}
+      style={[styles.raakvlak, { opacity: disabled ? 0.45 : 1 }]}
     >
       <View
         style={[
-          styles.knop,
-          { backgroundColor: aan ? c.text : c.grey },
-          aan ? styles.knopAan : styles.knopUit,
+          styles.baan,
+          { backgroundColor: aan ? c.green : c.panelDark, borderColor: aan ? c.green : c.border },
+          focusRing(theme, heeftFocus),
         ]}
-      />
+      >
+        <View style={[styles.knop, { backgroundColor: knopKleur(aan, c), left: knopLinks(aan) }]} />
+      </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
+  // De baan staat rechts in het tikvlak: hij houdt zo dezelfde rechterrand als de baan van 52 ervoor.
+  raakvlak: { width: RAAKVLAK.breed, height: RAAKVLAK.hoog, alignItems: 'flex-end', justifyContent: 'center' },
   baan: {
     width: BAAN.breed,
     height: BAAN.hoog,
@@ -83,12 +71,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     justifyContent: 'center',
   },
-  knop: {
-    position: 'absolute',
-    width: KNOP,
-    height: KNOP,
-    borderRadius: radius.pill,
-  },
-  knopUit: { left: RAND },
-  knopAan: { left: BAAN.breed - KNOP - RAND - 2 },
+  knop: { position: 'absolute', width: KNOP, height: KNOP, borderRadius: radius.pill },
 });

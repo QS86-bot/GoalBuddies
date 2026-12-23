@@ -81,7 +81,12 @@ function HeropenKaart({ ctx }: { readonly ctx: BeheerContext }) {
 
   return (
     <Card>
-      <Sectie kop={t('beheer.heropen_titel')} hulp={t('beheer.heropen_uitleg')} hulpNormaal>
+      <Sectie
+        kop={t('beheer.heropen_titel')}
+        hulp={t('beheer.heropen_uitleg')}
+        hulpNormaal
+        acties={vraag ? null : <Button symbool="archive-arrow-up-outline" onPress={() => setVraag(true)}>{t('beheer.heropenen')}</Button>}
+      >
         {vraag ? (
           <Bevestiging
             tekst={bevestigingen().groepHeropenen}
@@ -89,11 +94,7 @@ function HeropenKaart({ ctx }: { readonly ctx: BeheerContext }) {
             onBevestig={() => void heropen()}
             onAnnuleer={() => setVraag(false)}
           />
-        ) : (
-          <Button variant="secundair" block onPress={() => setVraag(true)}>
-            {t('beheer.heropenen')}
-          </Button>
-        )}
+        ) : null}
       </Sectie>
     </Card>
   );

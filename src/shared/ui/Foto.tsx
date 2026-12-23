@@ -3,7 +3,7 @@ import { ActivityIndicator, Image, StyleSheet, View } from 'react-native';
 
 import { BIJLAGE_BEWAARDAGEN } from '../bewaartermijn';
 import { t } from '../i18n';
-import { radius, space, useTheme } from '../theme';
+import { space, useTheme, vorm } from '../theme';
 
 import { Caption } from './Text';
 
@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
     // ⚠️ Een vaste hoogte, want de echte afmeting is pas ná het laden bekend en
     //    een springende lijst leest als een storing.
     height: 180,
-    borderRadius: radius.md,
+    borderRadius: vorm.hoek,
     overflow: 'hidden',
     marginBottom: space.blokGap - 6,
   },

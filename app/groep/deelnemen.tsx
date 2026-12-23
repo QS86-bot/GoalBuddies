@@ -4,14 +4,13 @@ import { useState } from 'react';
 import { neemDeel, toonCode } from '@/modules/buddies';
 import { t } from '@/shared/i18n';
 import {
-  Body,
   Button,
-  Caption,
   Card,
   Field,
   Screen,
   Subheading,
   useTerug,
+  Toelichting,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -62,32 +61,32 @@ export default function Deelnemen() {
           autoCorrect={false}
           placeholder="VYHC-2X9G-SRVH"
           {...(fout === null ? {} : { error: fout })}
+          /*
+            ⚠️ Hier stond een gedachtestreepje als plaatshouder (QS8-218). Een
+               leesteken dat "nog niets" moet betekenen, is voor een schermlezer
+               een streepje en verder niets; een zin zegt het wel.
+          */
+          onderschrift={
+            invoer.trim() === ''
+              ? undefined
+              : toonCode(invoer) === ''
+                ? t('deelnemen.nog_niet_herkend')
+                : t('deelnemen.herkend', { code: toonCode(invoer) })
+          }
+          knoppen={
+            <Button variant="primair" busy={bezig} onPress={() => void verzend()}>
+              {t('deelnemen.knop')}
+            </Button>
+          }
         />
-
-        {/*
-          ⚠️ Hier stond een gedachtestreepje als plaatshouder (QS8-218). Een
-             leesteken dat "nog niets" moet betekenen, is voor een schermlezer
-             een streepje en verder niets; een zin zegt het wel.
-        */}
-        {invoer.trim() === '' ? null : (
-          <Caption>
-            {toonCode(invoer) === ''
-              ? t('deelnemen.nog_niet_herkend')
-              : t('deelnemen.herkend', { code: toonCode(invoer) })}
-          </Caption>
-        )}
-
-        <Button variant="primair" block busy={bezig} onPress={() => void verzend()}>
-          {t('deelnemen.knop')}
-        </Button>
       </Card>
 
       <Card nested>
         <Subheading>{t('deelnemen.werkt_niet')}</Subheading>
-        <Body muted>{t('deelnemen.werkt_niet_uitleg')}</Body>
+        <Toelichting onderwerp={t('deelnemen.werkt_niet')} tekst={t('deelnemen.werkt_niet_uitleg')} />
       </Card>
 
-      <Button variant="stil" block onPress={terug}>
+      <Button symbool="arrow-left" variant="stil" block onPress={terug}>
         {t('deelnemen.terug')}
       </Button>
     </Screen>
