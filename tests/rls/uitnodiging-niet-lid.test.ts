@@ -4,12 +4,11 @@ import {
   adminDb,
   anonDb,
   createTestUser,
-  koppelDoel as koppelAanGroep,
+  koppelDoel,
   registreerGroep,
   removeTestUsers,
   rlsTestsConfigured,
   type TestUser,
-  koppelDoel,
 } from './harness';
 import { laatOrganisatieAanmaken } from './organisatie-toelating';
 

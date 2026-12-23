@@ -107,7 +107,7 @@ as $$
       (
         g.beoordelaar_weggehaald_op is not null
         and c.submitted_at is not null
-        -- ⚠️ **De eerste indiening van deze week, niet de actieve** (0367, QS8-1015).
+        -- ⚠️ **De eerste indiening van deze week, niet de actieve** (0393, QS8-1015).
         --    `dien_opnieuw_in()` geeft een nieuwe `submitted_at`; met `c.submitted_at`
         --    schoof de eigenaar zijn eigen handeling zo het venster uit.
         -- ⚠️⚠️ **Van de wéék en niet van het weekdoel** (0394, QS8-1021, besluit A).

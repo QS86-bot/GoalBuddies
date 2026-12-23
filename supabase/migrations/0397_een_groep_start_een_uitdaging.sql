@@ -9,7 +9,7 @@
 --   drop table if exists public.group_challenges;
 --   delete from public.group_events where event_type in ('challenge_started', 'challenge_stopped');
 --   alter table public.group_events drop constraint group_events_type_valid;
---   -- en daarna de constraint van 0333 terug, zonder de twee nieuwe waarden.
+--   -- en daarna de constraint van 0387 terug (in de batch; vóór de batch die van 0333), zonder de twee nieuwe waarden.
 --   ⚠️ De tabel en de spoorregels zijn gebruikersgegevens: eerst een pg_dump.
 --
 -- ---------------------------------------------------------------------------
@@ -97,7 +97,8 @@ create policy group_challenges_delete on public.group_challenges
 -- 2. Het spoor
 -- ---------------------------------------------------------------------------
 --
--- De lijst van 0333 (de laatste herdefinitie op main op 22-12-2026, nagelezen met pg_get_constraintdef) plus twee.
+-- De lijst van 0333 (de laatste herdefinitie op main op 22-12-2026, nagelezen met pg_get_constraintdef) plus twee. In de
+-- batch (M) staat 0387 ervoor, dus ook zijn `approval_required_changed` (QS8-926).
 -- 📏 `groepsgebeurtenissen_telt_mee()` telt een onbekend type mee, dus beide vallen onder het dagplafond van 500 per
 -- persoon. Dat begrenst ook hoe vaak iemand kan starten en stoppen, en dus deze tabel.
 
@@ -111,6 +112,8 @@ alter table public.group_events
       'group_reopened',
       'huddle_day_changed',
       'leaderboard_changed',
+      -- QS8-926 (0387), in de batch erbij: die lijst was de laatste vóór deze.
+      'approval_required_changed',
       'challenge_started', 'challenge_stopped'
     ])
   );

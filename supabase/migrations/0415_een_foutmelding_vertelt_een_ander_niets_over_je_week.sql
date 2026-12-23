@@ -6,6 +6,14 @@
 --   drop function if exists public.weekdoel_van_een_ander(uuid);
 --   Er gaan geen gegevens verloren: deze migratie wijzigt geen enkele rij.
 --
+-- In de batch (M) stond 0391 (QS8-991) vóór deze migratie. Zijn `v_ander` wordt hier `weekdoel_van_een_ander()`:
+-- laat bewust vallen: v_ander    boolean;
+-- laat bewust vallen: -- Er is een sessie, en het weekdoel is niet van die gebruiker of bestaat niet.
+-- laat bewust vallen: v_ander := (select auth.uid()) is not null
+-- laat bewust vallen: and not exists (
+-- laat bewust vallen: select 1 from goals g where g.id = w.goal_id and g.owner_id = (select auth.uid())
+-- laat bewust vallen: if v_ander then return new; end if;
+--
 -- ---------------------------------------------------------------------------
 -- Waar dit vandaan komt
 -- ---------------------------------------------------------------------------
@@ -106,8 +114,8 @@ begin
       using errcode = 'check_violation';
   end if;
 
-  -- ⚠️ Zonder plafond is `gehaald >= null` NULL en valt `case` op `else` (QS8-991, 0391). Dat staat hier met zoveel
-  --    woorden, want een vergelijking met NULL die toevallig goed uitvalt, is de fout waar 0391 voor bestaat.
+  -- ⚠️ Zonder plafond is `gehaald >= null` NULL en valt `case` op `else`. Dat staat hier met zoveel woorden, want een
+  --    vergelijking met NULL die toevallig goed uitvalt, is de fout waar deze migratie voor bestaat.
   new.achieved_level := case
     when w.ceiling_days is not null and gehaald >= w.ceiling_days then 'ceiling'
     else 'floor'

@@ -50,8 +50,6 @@ export const TIP_ZONDER_TIK: boolean = false;
 /** De reden in `ai_jobs.error` bij een geweigerde tip. Geen scherm toont hem: een tip is stilzwijgend. */
 export const TIP_STAAT_UIT = 'De tip bij een mijlpaal staat uit. Er is niets naar de AI gestuurd.';
 
-const DOELCOACH_SOORTEN = new Set(['milestones', 'weekly_goals', 'plan', 'milestone_tip']);
-
 /** Draagt deze jobinvoer een geldig antwoord? */
 export function magNaarDeAi(invoer: unknown): boolean {
   if (typeof invoer !== 'object' || invoer === null) return false;

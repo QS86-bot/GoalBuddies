@@ -32,7 +32,7 @@
 -- Laat bewust vallen: new.achieved_level := case when gehaald >= w.ceiling_days then 'ceiling' else 'floor' end;
 -- Laat bewust vallen: select sum(w.points_ceiling)
 -- Laat bewust vallen: if new.ceiling_days is not null then return new; end if;
--- Laat bewust vallen: hint = 'Vul ceiling_days (en eventueel floor_days); zie 0367.';
+-- Laat bewust vallen: hint = 'Vul ceiling_days (en eventueel floor_days); zie 0390.';
 -- ---------------------------------------------------------------------------
 
 begin;

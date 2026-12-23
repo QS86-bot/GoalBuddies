@@ -1,7 +1,7 @@
 -- 0417_een_volle_voorvertoningsteller_sluit_niemand_buiten.sql — `invite_preview()` weigert niemand meer door andermans aanroepen. QS8-975.
 --
 -- ⚠️ VOORLOPIG NUMMER 0417 (22-12-2026, `npm run migratie:nieuw`). Wie als tweede merget, hernummert (QS8-318).
--- ⚠️ Landt ná 0371 (QS8-947, #956): het lichaam hieronder is dat van 0371, met alleen het tellerblok vervangen. In de batch (M) kwamen de drie regels `'ruim_standaard'` van 0370 (QS8-925, #1039) er weer bij: M2 kopieerde 0371 van vóór die merge.
+-- ⚠️ Landt ná 0371 (QS8-947, #956): het lichaam hieronder is dat van 0371, met alleen het tellerblok vervangen. In de batch (M) kwamen de drie regels `'ruim_standaard'` van 0370 (QS8-925, #1039) en de V8-poort op de doeltitel van 0368 (QS8-977) er weer bij: M2 kopieerde 0371 van vóór die merges.
 --    Landt QS8-925 (#957, `ruim_standaard`) eerder, neem dat veld dan over in élke kaart hieronder, ook in de zuinige.
 --
 -- ROLLBACK-PAD:
@@ -269,7 +269,11 @@ begin
       --    de signed URL. Het scherm toont initialen, en dat is de terugval waar
       --    `Avatar` voor gemaakt is.
       'avatar_url', null,
+      -- ⚠️⚠️ QS8-977 (0368), besluit Quinten 22-12 (V8): wie geen lid van de groep is, krijgt nooit een doeltitel, van
+      --    geen enkel doel, ook een collega met de teamcode niet. Alleen de gevoelige titel weglaten verried juist welk
+      --    doel gevoelig is. Zet hier dus nooit een voorwaarde op `doel_gevoeligheid`.
       'goal_title', case
+        when not public.mag_groep_lezen(g.id) then null
         when ingelogd then (
           select gg.title
           from goals gg
