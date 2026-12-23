@@ -10,6 +10,7 @@ import {
   type TestUser,
 } from './harness';
 import { datumOver } from './datums';
+import { now, userCycle } from '../../src/shared/time';
 
 /**
  * Welke kolommen van een doel de groep níet krijgt — QS8-392 en QS8-393,
@@ -288,7 +289,10 @@ describe.skipIf(!rlsTestsConfigured)('wat de groep van een doel te zien krijgt',
             .insert({
               goal_id: doelId,
               title: titel,
-              cycle_start_date: status === 'missed' ? '2026-08-03' : '2026-08-10',
+              // ⚠️ De zichtbare week staat in de lopende week van Anna: sinds QS8-1041
+              //    (0432) ziet een groepsgenoot van een gesloten week niets meer.
+              cycle_start_date:
+                status === 'missed' ? '2026-08-03' : userCycle({ weekStartDay: 1, tz: 'Europe/Amsterdam' }, now()).startDate,
               status,
             });
           if (error) throw new Error(`weekdoel ${titel}: ${error.message}`);

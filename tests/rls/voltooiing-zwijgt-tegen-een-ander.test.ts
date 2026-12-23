@@ -128,7 +128,8 @@ describe.skipIf(!rlsTestsConfigured)('een foutmelding over de week van een ander
   it('elke week van een ander geeft hetzelfde antwoord', async () => {
     const zichtbaar = await bob.db.from('weekly_goals').select('id').in('id', Object.values(weken));
     // De gemiste week leest hij niet: de groep is beschermd. ⚠️ Sinds 0420 (QS8-969, batch ronde 2) leest hij in een
-    //    beschermde groep ook geen week op `todo` meer, dus alleen de ingediende. De pogingen hieronder krijgen alle
+    //    beschermde groep ook geen week op `todo` meer, dus alleen de ingediende; de week die nog moet beginnen
+    //    valt sinds 0432 (QS8-1041) ook buiten het venster. De pogingen hieronder krijgen alle
     //    id's toch, uit `adminDb()`: de belofte is dat het antwoord niets zegt, ook als je het id kent.
     expect(zichtbaar.data?.map((w) => w.id).sort(), 'Bob leest alleen de ingediende week').toEqual([week('al ingediend')]);
     const dagen = await bob.db.from('day_checkins').select('id').in('weekly_goal_id', Object.values(weken));
