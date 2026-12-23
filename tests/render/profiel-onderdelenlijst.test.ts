@@ -18,6 +18,8 @@ import { renderScherm, router, ruimAllesOp } from './scherm';
  *   a  'voortgang' en 'uiterlijk' omwisselen in ONDERDELEN -> rood: 'volgorde', 'symbolen'
  *   b  `<Symboolrondje …/>` uit `Lijstrij` -> rood: 'rondje en pijl'
  *   c  `router.push` in `Lijst` naar `/profiel/${o.id}` -> rood: 'opent het adres'
+ *   d  smal weer één `View` met alle rijen in plaats van een `Card` per rij -> rood: 'losse kaarten'
+ *   e  `losseLijst` zonder `gap` -> rood: 'losse kaarten' (ruimte tussen)
  */
 vi.hoisted(() => {
   (globalThis as { __DEV__?: boolean }).__DEV__ = false;
@@ -86,5 +88,21 @@ describe('Profiel: de lijst met onderdelen (QS8-1038)', () => {
     const rij = rijen()[BESLUIT.findIndex(([b]) => b === id)]!;
     await act(async () => rij.click());
     expect(router.push).toHaveBeenCalledWith(`/instellingen/${id}`);
+  });
+
+  // Verzoek Quinten 23-12-2026 op #1061: de blokken mogen niet tegen elkaar aan zitten, net als elders in de app.
+  it('losse kaarten: elke rij is een eigen kaart met rand en hoek, met ruimte tussen de kaarten', async () => {
+    await toon();
+    const kaarten = rijen().map((r) => r.parentElement!);
+    expect(new Set(kaarten).size, 'elke rij een eigen kaart').toBe(BESLUIT.length);
+    for (const [i, kaart] of kaarten.entries()) {
+      const stijl = getComputedStyle(kaart);
+      expect(kaart.querySelectorAll('[role="button"], button'), BESLUIT[i]![1]).toHaveLength(1);
+      expect(parseFloat(stijl.borderTopWidth), `rand ${BESLUIT[i]![1]}`).toBeGreaterThan(0);
+      expect(parseFloat(stijl.borderTopLeftRadius), `hoek ${BESLUIT[i]![1]}`).toBeGreaterThan(0);
+    }
+    const lijst = kaarten[0]!.parentElement!;
+    expect(kaarten.every((k) => k.parentElement === lijst)).toBe(true);
+    expect(parseFloat(getComputedStyle(lijst).rowGap || getComputedStyle(lijst).gap), 'ruimte tussen').toBeGreaterThan(0);
   });
 });

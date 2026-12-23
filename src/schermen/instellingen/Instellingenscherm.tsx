@@ -6,7 +6,7 @@ import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'reac
 import { useProfiel, type Profiel } from '@/modules/auth';
 import { t } from '@/shared/i18n';
 import { space, useTheme, vorm } from '@/shared/theme';
-import { AsyncView, Body, Caption, focusRing, Subheading } from '@/shared/ui';
+import { AsyncView, Body, Caption, Card, focusRing, Subheading } from '@/shared/ui';
 import { Symboolrondje } from '@/shared/ui/Symboolrondje';
 import { heeftGrofteWijzer, raakminimum } from '@/shared/ui/raakmaat';
 import { Uiterlijkscherm } from '@/schermen/uiterlijk';
@@ -172,8 +172,11 @@ function Lijstrij({
   actief,
   onKies,
   kort,
+  los,
 }: {
   readonly kort: boolean;
+  /** Een eigen kaart (smal): dan geen scheidingslijn onderaan, de ruimte tussen de kaarten scheidt al. */
+  readonly los: boolean;
   readonly onderdeel: Onderdeel;
   readonly actief: boolean;
   readonly onKies: () => void;
@@ -194,6 +197,7 @@ function Lijstrij({
       accessibilityLabel={t(onderdeel.titel)}
       style={({ pressed }) => [
         styles.rij,
+        los ? styles.rijLos : null,
         {
           minHeight: raakminimum(Platform.OS, heeftGrofteWijzer()),
           borderLeftColor: actief ? theme.colors.accent : 'transparent',
@@ -224,27 +228,42 @@ function Lijst({
 }) {
   const router = useRouter();
   const theme = useTheme();
+  const rij = (o: Onderdeel) => (
+    <Lijstrij
+      key={o.id}
+      onderdeel={o}
+      actief={o.id === actief}
+      // Breed vervangt een klik het paneel: anders loopt de terugknop al je klikken na.
+      onKies={() =>
+        breed ? router.replace(`/instellingen/${o.id}`) : router.push(`/instellingen/${o.id}`)
+      }
+      kort={breed}
+      los={!breed}
+    />
+  );
+  if (!breed) {
+    // ⚠️ Smal (en op Profiel) is elke rij een eigen kaart, met dezelfde tussenruimte als tussen de kaarten op
+    //    Profiel en in een paneel (`space.blokGap + 3`) — verzoek Quinten 23-12-2026 op #1061.
+    return (
+      <View style={styles.losseLijst} accessibilityLabel={t('instellingen.lijst_label')}>
+        {ONDERDELEN.map((o) => (
+          <Card key={o.id} style={styles.rijkaart}>
+            {rij(o)}
+          </Card>
+        ))}
+      </View>
+    );
+  }
   return (
     <View
       style={[
         styles.lijst,
-        breed ? styles.lijstBreed : null,
+        styles.lijstBreed,
         { backgroundColor: theme.colors.panel, borderColor: theme.colors.border },
       ]}
       accessibilityLabel={t('instellingen.lijst_label')}
     >
-      {ONDERDELEN.map((o) => (
-        <Lijstrij
-          key={o.id}
-          onderdeel={o}
-          actief={o.id === actief}
-          // Breed vervangt een klik het paneel: anders loopt de terugknop al je klikken na.
-          onKies={() =>
-            breed ? router.replace(`/instellingen/${o.id}`) : router.push(`/instellingen/${o.id}`)
-          }
-          kort={breed}
-        />
-      ))}
+      {ONDERDELEN.map(rij)}
     </View>
   );
 }
@@ -319,6 +338,9 @@ const styles = StyleSheet.create({
   naast: { flexDirection: 'row', gap: space.blokGap, alignItems: 'flex-start' },
   lijst: { borderWidth: 1, borderRadius: vorm.hoek, overflow: 'hidden' },
   lijstBreed: { width: 220, flexShrink: 0 },
+  losseLijst: { gap: space.blokGap + 3 },
+  // De rij draagt zelf de binnenruimte; de kaart levert rand, hoek (`vorm.hoek`), vlak en schaduw.
+  rijkaart: { paddingVertical: 0, paddingHorizontal: 0, gap: 0, overflow: 'hidden' },
   paneel: { gap: space.blokGap + 3, flex: 1 },
   rij: {
     flexDirection: 'row',
@@ -328,5 +350,6 @@ const styles = StyleSheet.create({
     borderLeftWidth: 2,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
+  rijLos: { borderBottomWidth: 0 },
   rijtekst: { flex: 1, gap: 2 },
 });
