@@ -1,6 +1,6 @@
 -- 0433_het_nee_vervalt_bij_een_nieuwe_of_bewerkte_mijlpaal.sql — QS8-1049: een nieuwe mijlpaal, of een mijlpaal met een andere titel of omschrijving, laat "nee" of "liever niet" op de gezondheidsvraag vervallen; een "ja" blijft staan
 --
--- ⚠️ **Het nummer is voorlopig**: wie als tweede merget, hernummert (QS8-318).
+-- ⚠️ Nummer van de batch van ronde 2 (was 0419).
 --
 -- ROLLBACK-PAD (voegt alleen twee triggers toe; een vervallen antwoord komt niet terug, de gebruiker geeft het opnieuw):
 --   drop trigger if exists milestones_nieuw_laat_antwoord_vervallen on public.milestones;
