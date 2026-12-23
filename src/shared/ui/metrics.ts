@@ -60,6 +60,11 @@ export interface RangeState {
  */
 export const FLOOR_MARK = 0.55;
 
+/** Een stand zonder vulling en zonder wachtende buddy: adempauze, meegenomen of afgesloten. */
+function neutraal(label: string): RangeState {
+  return { hidden: false, tone: 'neutral', fill: 0, label, awaitingApproval: false };
+}
+
 /**
  * De stand van een weekdoel als bereik tussen vloer en plafond.
  *
@@ -86,8 +91,15 @@ export function rangeState(input: {
    *    grendel, en wegvallen mag nooit een leeg scherm opleveren.
    */
   readonly bevestigingen?: { readonly gedaan: number; readonly nodig: number } | undefined;
+  /**
+   * Heeft de eigenaar deze week zelf bevestigd, omdat zijn groep geen goedkeuring vraagt — QS8-926 (B66)?
+   *
+   * ⚠️ Alleen voor de eigenaar en alleen bij `approved`, zoals `bevestigingen`: een groepslid dat toekijkt hoort niet
+   *    hoe een week tot stand kwam. Het label zegt dan "zelf bevestigd" in plaats van een telling die er niet is.
+   */
+  readonly zelfBevestigd?: boolean | undefined;
 }): RangeState {
-  const { status, achieved, hasFloor, viewer, bevestigingen } = input;
+  const { status, achieved, hasFloor, viewer, bevestigingen, zelfBevestigd } = input;
 
   const positive = status === 'approved' || status === 'pending';
 
@@ -97,13 +109,7 @@ export function rangeState(input: {
   }
 
   if (status === 'excused') {
-    return {
-      hidden: false,
-      tone: 'neutral',
-      fill: 0,
-      label: t('weekdoel.adempauze'),
-      awaitingApproval: false,
-    };
+    return neutraal(t('weekdoel.adempauze'));
   }
 
   if (positive) {
@@ -112,19 +118,13 @@ export function rangeState(input: {
       hidden: false,
       tone: status === 'pending' ? 'pending' : 'progress',
       fill: ceiling ? 1 : hasFloor ? FLOOR_MARK : 1,
-      label: labelFor(achieved, hasFloor, status === 'pending', viewer === 'owner' ? bevestigingen : undefined),
+      label: labelFor(achieved, hasFloor, status === 'pending', viewer === 'owner' ? { bevestigingen, zelfBevestigd } : {}),
       awaitingApproval: status === 'pending',
     };
   }
 
   if (status === 'carried') {
-    return {
-      hidden: false,
-      tone: 'neutral',
-      fill: 0,
-      label: t('weekdoel.meegenomen'),
-      awaitingApproval: false,
-    };
+    return neutraal(t('weekdoel.meegenomen'));
   }
 
   if (status === 'cancelled') {
@@ -132,13 +132,7 @@ export function rangeState(input: {
     //    dat deze week niet doorgaat; dat is een keuze en geen mislukking. Dat
     //    het als gemiste week gaat tellen zodra de cyclus verstrijkt, hoort in
     //    het scherm dat de knop aanbiedt te staan — niet als verwijt achteraf.
-    return {
-      hidden: false,
-      tone: 'neutral',
-      fill: 0,
-      label: t('weekdoel.afgesloten'),
-      awaitingApproval: false,
-    };
+    return neutraal(t('weekdoel.afgesloten'));
   }
 
   if (status === 'missed') {
@@ -165,8 +159,12 @@ function labelFor(
   achieved: Achieved,
   hasFloor: boolean,
   pending: boolean,
-  bevestigingen?: { readonly gedaan: number; readonly nodig: number } | undefined,
+  eigenaar: {
+    readonly bevestigingen?: { readonly gedaan: number; readonly nodig: number } | undefined;
+    readonly zelfBevestigd?: boolean | undefined;
+  },
 ): string {
+  const { bevestigingen, zelfBevestigd } = eigenaar;
   // ⚠️ `none` is "niveau onbekend" (nog niet geladen of de ophaal mislukte), en dan geen woord over vloer of
   //    plafond: beweer niet wat we niet weten (QS8-1016, besluit Quinten 23-12-2026).
   const wat =
@@ -176,6 +174,7 @@ function labelFor(
         ? t('weekdoel.vloer_gehaald')
         : t('weekdoel.gehaald');
 
+  if (zelfBevestigd === true && !pending) return t('goedkeuring.zelf_bevestigd', { wat });
   if (!pending) return wat;
 
   // ⚠️ **Alleen tellen als er iets te tellen valt.** Staat de drempel op één —

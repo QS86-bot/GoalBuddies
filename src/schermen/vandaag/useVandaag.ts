@@ -7,6 +7,7 @@ import {
   fetchAfgevinktOp,
   fetchAfvinkingenPerWeekdoel,
   fetchBevestigingsstanden,
+  fetchZelfBevestigd,
   fetchIngediendeNiveaus,
   fetchDagzetten,
   type DagZet,
@@ -364,6 +365,12 @@ function useKaartdata(tijd: Tijd, weekdoelen: readonly Weekdoel[], ronde: number
     [weekdoelen, ronde],
   );
 
+  /** Welke weken meteen telden omdat de groep geen goedkeuring vraagt — QS8-926. */
+  const { data: zelfBevestigd } = useAsync(
+    weekdoelen.length === 0 ? null : () => fetchZelfBevestigd(weekdoelen.map((w) => w.id)),
+    [weekdoelen, ronde],
+  );
+
   /** Wat er per week is ingediend, vloer of plafond — QS8-1016. */
   const { data: ingediendeNiveaus } = useAsync(
     weekdoelen.length === 0 ? null : () => fetchIngediendeNiveaus(weekdoelen.map((w) => w.id)),
@@ -382,7 +389,7 @@ function useKaartdata(tijd: Tijd, weekdoelen: readonly Weekdoel[], ronde: number
     [vandaagLokaal, ronde],
   );
 
-  return { ingeschoven, afvinkingen, weekAfvinkingen, bevestigingsstanden, ingediendeNiveaus, vandaagAf };
+  return { ingeschoven, afvinkingen, weekAfvinkingen, bevestigingsstanden, zelfBevestigd, ingediendeNiveaus, vandaagAf };
 }
 
 /**

@@ -190,6 +190,19 @@ export {
 export { fetchKettingStand } from './ketting';
 
 export {
+  GOEDKEURING_REDENEN,
+  goedkeuringMeldingen,
+  zetGroepsgoedkeuring,
+  type GoedkeuringReden,
+} from './goedkeuring-zet';
+export {
+  goedkeuringPoort,
+  leesGoedkeuringVerplicht,
+  type GoedkeuringGroep,
+  type GoedkeuringPoort,
+} from './goedkeuring-poort';
+
+export {
   fetchGroepsteller,
   fetchKlassement,
   fetchUitnodigingWeg,

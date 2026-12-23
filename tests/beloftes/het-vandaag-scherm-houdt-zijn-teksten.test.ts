@@ -142,6 +142,8 @@ const SLEUTELS_VOOR_DE_SPLITSING: readonly string[] = [
   'dagzet.nog_geen_keuze',
   'dagzet.toch_groep',
   'dagzet.uitleg_groep',
+  // QS8-926, bewust erbij: de zin na het afronden in een groep zonder goedkeuring, uit wat de database teruggaf.
+  'goedkeuring.telt_meteen',
 ];
 
 const WORTEL = join(__dirname, '..', '..');

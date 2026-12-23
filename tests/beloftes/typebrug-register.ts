@@ -137,6 +137,21 @@ export const BRUGGEN: readonly Brug[] = [
     sleutel: 'todo_fotos',
     reden: 'de verzoeken van QS8-901 nemen dezelfde ongetypeerde client tot 0386 uitgerold is',
   },
+  {
+    pad: 'src/modules/buddies/goedkeuring.tijdelijk.ts',
+    sleutel: 'zet_groepsgoedkeuring',
+    reden: 'migratie 0387 (QS8-926) staat nog niet op productie; de schakelaar "goedkeuring door een buddy"',
+  },
+  {
+    pad: 'src/modules/buddies/goedkeuring-poort.ts',
+    sleutel: 'goedkeuring_verplicht',
+    reden: 'migratie 0387 (QS8-926) staat nog niet op productie; de kolom wordt ongetypeerd gelezen voor de schakelaar',
+  },
+  {
+    pad: 'src/modules/completions/zelf-bevestigd.ts',
+    sleutel: 'zelf_bevestigd',
+    reden: 'migratie 0387 (QS8-926) staat nog niet op productie; de kolom wordt ongetypeerd gelezen voor het label "zelf bevestigd"',
+  },
 ];
 
 const BEWERINGEN = [

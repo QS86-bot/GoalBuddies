@@ -1,5 +1,6 @@
 export { DempGroep } from './DempGroep';
 export { GroepsDagzetten, type DagzettenUitkomst } from './GroepsDagzetten';
+export { GoedkeuringSchakelaar } from './GoedkeuringSchakelaar';
 export { KlassementSchakelaar, leesKlassementTerug } from './KlassementSchakelaar';
 export { KlassementNiemand } from './KlassementNiemand';
 export { KlassementUitnodiging } from './KlassementUitnodiging';

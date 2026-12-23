@@ -163,6 +163,9 @@ describe('domeinregel 7: falen is nooit publiek', () => {
       'leaderboard_disabled',
       // ⚠️ QS8-880 (migratie 0364, V5). De beheerder en de gebeurtenis; geen naam van de organisatie, geen aantal.
       'organisatie_gearchiveerd',
+      // ⚠️ QS8-926 (migratie 0367, B66). De beheerder en de gebeurtenis; geen titel, geen week, geen lid.
+      'approval_required_on',
+      'approval_required_off',
     ]);
   });
 

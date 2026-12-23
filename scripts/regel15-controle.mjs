@@ -74,7 +74,9 @@ export const PLAFOND = Object.freeze({
   // 8 → 7 op 14-09-2026 (QS8-472): `TijdzoneKeuze.tsx` is verwijderd toen de
   // tijdzone uit het apparaat ging komen. De ratel zakt mee, anders staat er
   // ruimte open voor een lange functie die niemand ziet terugkomen.
-  'src/shared/ui/': 7,
+  // 7 → 6 op 22-12-2026 (QS8-926): `rangeState()` kreeg een hulpfunctie voor de drie neutrale standen en zakte onder de
+  // vijftig, terwijl de nieuwe vlag `zelfBevestigd` erbij kwam.
+  'src/shared/ui/': 6,
   // ⚠️ **`scripts/` telt mee sinds 06-09-2026** (QS8-291). Die map viel
   //    structureel buiten de linter — 57 bestanden, 14.170 regels — en de
   //    vijftig kan er om dezelfde reden als in `app/` geen lintregel zijn:
@@ -129,6 +131,8 @@ export const LANGSTE = Object.freeze({
   // ⚠️ Stond op 511 (`GroepBeheer`) tot QS8-917 dat scherm splitste; de langste is nu `app/doel/[id].tsx`.
   'app/': 259, // 260 tot QS8-1024 de beloning van het doel in `knoppen` van het veld zette.
   // ⚠️ Stond op 70 (`Weekplanblok`) tot QS8-912 de vier tekstknoppen per stap door symbolen verving; 68 tot QS8-912 de weghaal- en meldknop van ChatRegel verving.
+  // ⚠️ 66 → 65 op 22-12-2026 (QS8-926): `rangeState()` (66) zakte onder de vijftig; de langste is nu `ChatRegel`.
+  //    Terug op 66 bij de merge van main op 23-12-2026: de functie op `src/shared/ui/risico.ts:86` is daar 66 (QS8-1008).
   'src/shared/ui/': 66,
   'scripts/': 205,
   // ⚠️ Stond op 280 (`draaiRollover`) tot QS8-424 die functie splitste.

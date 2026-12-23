@@ -194,6 +194,10 @@ export function bevestigingen(): Record<BevestigingsNaam, BevestigingsTekst> {
     klassementAanzetten: bouw('bevestiging.klassement_aanzetten'),
     klassementAanzettenOud: bouw('bevestiging.klassement_aanzetten_oud'),
     klassementUitzetten: bouw('bevestiging.klassement_uitzetten'),
+    // ⚠️ QS8-926 (B66, 0367). Uitzetten verandert voor álle leden wanneer een week telt, en de uitleg noemt wat nooit
+    //    verandert: een straf of weekbelofte vraagt altijd een buddy.
+    goedkeuringAanzetten: bouw('bevestiging.goedkeuring_aanzetten'),
+    goedkeuringUitzetten: bouw('bevestiging.goedkeuring_uitzetten'),
   };
 }
 
@@ -217,6 +221,8 @@ export type BevestigingsNaam =
   | 'klassementAanzetten'
   | 'klassementAanzettenOud'
   | 'klassementUitzetten'
+  | 'goedkeuringAanzetten'
+  | 'goedkeuringUitzetten'
   | 'taakVerwijderen'
   | 'todofotoVerwijderen'
   | 'mijlpaalVerwijderen'

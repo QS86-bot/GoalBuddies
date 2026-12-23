@@ -1199,6 +1199,11 @@ export async function koppelDoelAanGroep(
     if (weigering !== null) return { ok: false, melding: weigering, vraagtBevestiging: true };
 
     reportError(error, 'groups.link', { group_id: groupId, goal_id: goalId });
+    // ⚠️ QS8-926 (0367): een doel met een straf of belofte past niet bij een groep zonder goedkeuring; zelfde fragment als
+    //    in `commitments/weekbelofte.ts`, dat bij het aangaan dezelfde weigering vertaalt.
+    if (error.code === '23514' && error.message.includes('zonder goedkeuring')) {
+      return { ok: false, melding: t('goedkeuring.straf_zonder_goedkeuring') };
+    }
     return { ok: false, melding: t('groep.koppelen_mislukt') };
   }
 

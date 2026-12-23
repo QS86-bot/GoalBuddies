@@ -155,6 +155,9 @@ export const PLAFOND = 4;
 // ⚠️ Van 3 naar 4 op 23-12-2026 (QS8-907 en QS8-908): `taakVolgorde` is de spiegel van de server en heeft bewust
 //    geen aanroeper in de app.
 
+// ⚠️ Van 3 naar 5 op 22-12-2026, bij QS8-926: `zetGroepsgoedkeuring()` en `goedkeuringMeldingen()` landden vóór het scherm van
+//    de schakelaar. Weer naar 3 op dezelfde dag, bij het scherm zelf: `GoedkeuringSchakelaar` is de aanroeper.
+
 // ⚠️ Van 3 naar 14 op 19-11-2026, bij QS8-729: `src/modules/uiterlijk` landde vóór het
 //    scherm Uiterlijk. Weer naar 3 op dezelfde dag, bij QS8-731: het scherm en `UiterlijkProvider` zijn de
 //    aanroepers, en de elf rijen zijn eruit.

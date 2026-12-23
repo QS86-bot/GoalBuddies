@@ -193,6 +193,18 @@ const REGISTER = new Map([
       'gelijktijdige aanroepen niet allebei een auditrij schrijven.',
   ],
   [
+    'zet_groepsgoedkeuring',
+    'Beheerderspoort: `is_group_admin(p_group_id)`, ná de teamgroep- en de automatisch-toets en vóór de bevestiging (0367, QS8-926). Elke weigering laat de schakelaar en het spoor ongewijzigd en elke wissel precies één `group_events`-rij en één bericht. Bewaakt door `tests/rls/goedkeuring-zet.test.ts`, waar de beheerderstoets en de bevestiging met de hand gebroken zijn.',
+  ],
+  [
+    'ververs_goedkeuring_vereist',
+    'Geen aanroeper onder `authenticated` (geen grant, 0367): enige aanroepers zijn `zet_groepsgoedkeuring()` en de koppeltriggers op `goal_group_links`, en die bepalen de doelen. Schrijft alleen `weekly_goals.goedkeuring_vereist` van open weken; omlaag alleen voor een week die nog niet begonnen is. Bewaakt door `tests/rls/zelf-bevestigen.test.ts` (8 en 9), met de monotone regel met de hand gebroken.',
+  ],
+  [
+    'bevestig_week_zelf',
+    'Triggerhulp zonder grant (0367, QS8-926): alleen `mark_weekly_goal_pending()` roept hem aan, na de beslissing van `zet_zelf_bevestigd()` die elke door de client meegestuurde waarde overschrijft. Boekt precies wat `award_points_on_approval()` boekt, zonder goedkeurder. Bewaakt door `tests/rls/zelf-bevestigen.test.ts` (5, 13).',
+  ],
+  [
     'zet_groepsklassement',
     'Beheerderspoort: `is_group_admin(p_group_id)`, ná de teamgroep- en de automatisch-toets en vóór de bevestiging (0336, QS8-666). Elke weigering laat de schakelaar en het spoor ongewijzigd en elke wissel precies één `group_events`-rij en één bericht. Bewaakt door `tests/rls/klassement-zet.test.ts`.',
   ],

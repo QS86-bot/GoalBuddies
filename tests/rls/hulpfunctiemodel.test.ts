@@ -86,6 +86,18 @@ const REGISTER: Readonly<Record<string, Rij>> = {
       'De schrijfkant. 0092 zette de archieftoets hier omdat tien schrijfpolicies ' +
       'hierlangs lopen; 0153 splitste de leeskant af als mag_groep_lezen().',
   },
+  goedkeuring_nodig: {
+    nietInactief: 0,
+    alleenActief: 1,
+    archief: true,
+    open: false,
+    reden:
+      'Geen autorisatiepoort maar een beslissing (0367, QS8-926): vraagt een voltooiing een buddy? Het lidmaatschap hier is ' +
+      'van de **eigenaar** van het doel, en `= \'active\'` is met opzet de strenge vorm: wie niet meer actief lid is van een ' +
+      'levende groep (geen `inactive`, geen gearchiveerde groep) heeft niemand die zijn week bevestigt, en dan is het antwoord ' +
+      '"ja, goedkeuring nodig" en dus het bestaande gedrag. Geen grant aan een client; bewaakt door ' +
+      '`tests/rls/zelf-bevestigen.test.ts` (15).',
+  },
   mag_melding_als_beheerder: {
     nietInactief: 1,
     alleenActief: 0,

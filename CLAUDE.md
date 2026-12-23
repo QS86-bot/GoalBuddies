@@ -811,6 +811,29 @@ Voordat er één feature gebouwd wordt:
     **Verruim de definitie van gebroken niet als bijvangst**: elke strengere lezing
     is een besluit onder grens 1.
 
+    ⚠️ **Een derde benoemde verruiming, besloten door Quinten op 22-12-2026
+    (QS8-926, migratie 0367): `straf_loopt`.** Een groep kan goedkeuren uitzetten.
+    Zolang er aan die groep een doel van een actief lid hangt met een straf of
+    belofte op `set`, of met een doelstraf op `due`, weigert
+    `zet_groepsgoedkeuring()` dat met de reden `straf_loopt`. Een
+    straf kan namelijk nooit aan een doel in een groep zonder goedkeuring hangen.
+    Dat geeft één ding vrij, en dat zeggen we eerlijk: **een beheerder kan door
+    op uitzetten te drukken stil peilen dát er in zijn groep een straf of belofte
+    loopt.** Een weigering laat geen spoor na. **In een groep van twee weet hij dan
+    ook van wie.** ⚠️ **En hij kan er meer uit afleiden dan "er loopt iets".** De
+    streefdatum is zichtbaar voor de groep. Krijgt hij na een verstreken
+    streefdatum nog steeds `straf_loopt`, dan weet hij in de praktijk dat een
+    deadline gemist is en dat de straf verschuldigd is. Dat ligt aan het
+    mechanisme: telde de reden alleen `set`, dan verried de omslag rond de
+    deadline hetzelfde. In een groep van twee, of als maar één doel over
+    zijn streefdatum is, weet hij ook wélk doel. 📏 Gemeten in de slotreview van
+    QS8-926; herbevestigd door Quinten op 22-12-2026 (ronde 2). De tekst van de straf ziet hij nooit, en
+    het lid ziet de geweigerde poging niet; Quinten koos dat zo. Een variant zonder dit lek is
+    overwogen en afgewezen (QS8-951, geannuleerd). **Verruim ook deze grens niet
+    als bijvangst**: een reden die een persoon of doel noemt, of een kanaal waarin
+    de weigering zichtbaar wordt, is een nieuw besluit. Uitleg in
+    `docs/decisions/2026-12-22-een-groep-kiest-of-een-voltooiing-goedkeuring-vraagt.md`.
+
     ⚠️⚠️ **Benoemde uitzondering op "vervalt alleen na buddy-goedkeuring" (besluit
     Quinten 22-12-2026, QS8-941, optie (b): zo laten).** Het besluit van 21-12
     (domeinregel 3) geldt op deze drie paden niet:

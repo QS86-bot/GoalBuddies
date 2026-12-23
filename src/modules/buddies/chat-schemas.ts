@@ -191,6 +191,13 @@ export const SYSTEEM_GEBEURTENISSEN = [
    *    als voor een lid dat de naam niet mag lezen (`systeemberichtTekst()`, securityreview M2).
    */
   'organisatie_gearchiveerd',
+  /**
+   * ⚠️ **Toegevoegd in migratie 0367 (QS8-926, B66).** Een beheerder zet goedkeuring door een buddy aan of uit voor de
+   *    groep. Over de gróép en over de beheerder (`subject_id`), nooit over een titel, een week of een lid: de tekst
+   *    zegt alleen wat er voortaan geldt. Geen enkel bericht noemt wie een week zelf bevestigde (domeinregel 7).
+   */
+  'approval_required_on',
+  'approval_required_off',
 ] as const;
 
 export type SysteemGebeurtenis = (typeof SYSTEEM_GEBEURTENISSEN)[number];
