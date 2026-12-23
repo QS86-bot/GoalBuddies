@@ -3,10 +3,10 @@ import { useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
 import { t } from '../i18n';
-import { space } from '../theme';
 
 import { Button } from './Button';
 import { Card } from './Card';
+import { Knoppenrij } from './Knoppenrij';
 import { magSpraak, microfoonSleutel, voegAan, type Veldvorm } from './spraakveld';
 import { Pictogramknop } from './Pictogramknop';
 import { Caption } from './Text';
@@ -47,14 +47,14 @@ function SpraakUitleg({ opAkkoord, opAnnuleer }: {
     <Card nested>
       <Sectie kop={t('spraak.uitleg_titel')} hulp={t('spraak.uitleg_body')} hulpNormaal>
 
-        <View style={styles.knoppen}>
+        <Knoppenrij>
           <Button variant="secundair" onPress={opAkkoord}>
             {t('spraak.uitleg_akkoord')}
           </Button>
           <Button variant="stil" onPress={opAnnuleer}>
             {t('spraak.uitleg_annuleren')}
           </Button>
-        </View>
+        </Knoppenrij>
       </Sectie>
     </Card>
   );
@@ -75,9 +75,14 @@ interface Props {
   };
   /** Het label van het veld, zodat een schermlezer weet waar de knop bij hoort. */
   readonly veldlabel: string;
+  /**
+   * De knoppen van dit veld, zoals opslaan en annuleren (QS8-1024). Ze staan in één `Knoppenrij` met de microfoon
+   * vooraan. Past de microfoon niet, dan staat de rij er wel, zonder microfoon.
+   */
+  readonly knoppen?: React.ReactNode;
 }
 
-export function Microfoon({ veld, veldlabel }: Props) {
+export function Microfoon({ veld, veldlabel, knoppen }: Props) {
   // ⚠️ **Aanvullen en niet overschrijven.** `voegAan()` plakt het herkende
   //    fragment achter wat er al staat, zodat wie halverwege een zin de knop
   //    pakt zijn eerste helft terugziet.
@@ -92,9 +97,9 @@ export function Microfoon({ veld, veldlabel }: Props) {
   const uitleg = useSpraakUitlegGezien(past);
   const [uitlegOpen, setUitlegOpen] = useState(false);
 
-  // ⚠️ En zolang de voorkeur nog laadt ook niets — anders knippert de uitleg een
-  //    frame lang voorbij bij wie hem allang gezien heeft.
-  if (!past || !uitleg.geladen) return null;
+  // ⚠️ En zolang de voorkeur nog laadt ook geen microfoon — anders knippert de uitleg een
+  //    frame lang voorbij bij wie hem allang gezien heeft. De knoppen van het veld staan er dan al wel.
+  if (!past || !uitleg.geladen) return knoppen === undefined ? null : <Knoppenrij>{knoppen}</Knoppenrij>;
 
   function drukken() {
     if (spraak.luistert) {
@@ -113,9 +118,10 @@ export function Microfoon({ veld, veldlabel }: Props) {
     spraak.start();
   }
 
+  // ⚠️ De microfoon staat vooraan in de rij van het veld, en links (QS8-1024, MC 1a).
   return (
     <View style={styles.blok}>
-      <View style={styles.knop}>
+      <Knoppenrij>
         <Pictogramknop
           glyph={spraak.luistert ? 'stop-circle-outline' : 'microphone'}
           onPress={drukken}
@@ -127,7 +133,8 @@ export function Microfoon({ veld, veldlabel }: Props) {
           gekozen={Platform.OS === 'web' ? spraak.luistert : undefined}
           bezig={spraak.luistert}
         />
-      </View>
+        {knoppen}
+      </Knoppenrij>
 
       {!spraak.luistert ? null : <Caption>{t('spraak.luistert')}</Caption>}
       {spraak.fout === null ? null : <Caption danger>{t(spraak.fout)}</Caption>}
@@ -140,11 +147,7 @@ export function Microfoon({ veld, veldlabel }: Props) {
 }
 
 const styles = StyleSheet.create({
-  // Rechts uitgelijnd onder het veld, net als de spiekknop van het
-  // wachtwoordveld: dicht bij wat hij bedient, en hij duwt de foutmelding van
-  // het veld niet opzij.
-  blok: { alignSelf: 'stretch', alignItems: 'flex-end', gap: 2 },
-  // `Pictogramknop` staat zelf links; deze wikkel houdt hem rechts, zoals de oude knop.
-  knop: { alignSelf: 'flex-end', paddingVertical: 2 },
-  knoppen: { flexDirection: 'row', gap: space.blokGap - 3, alignItems: 'center' },
+  // Links onder het veld, zoals elk knoppenblok (QS8-1024). Tot dat issue stond hij rechts, en de opslaanknop
+  // van het formulier links eronder: twee knoppen van één blok die nooit in één lijn stonden.
+  blok: { alignSelf: 'stretch', gap: 2 },
 });

@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
   blok: { gap: 5 },
   rij: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   knop: {
-    borderRadius: vorm.chip,
+    borderRadius: vorm.hoek,
     borderWidth: knopmaat.norm.borderWidth,
     paddingVertical: knopmaat.norm.paddingVertical,
     paddingHorizontal: knopmaat.norm.paddingHorizontal,
