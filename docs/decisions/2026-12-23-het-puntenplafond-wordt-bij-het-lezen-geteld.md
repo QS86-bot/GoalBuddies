@@ -1,6 +1,6 @@
 # Het puntenplafond wordt bij het lezen geteld, en niets schrijft het doel nog
 
-**Datum:** 23-12-2026 · **Issue:** QS8-1040 · **Migratie:** 0431 (nummer voorlopig, ronde 2) ·
+**Datum:** 23-12-2026 · **Issue:** QS8-1040 · **Migratie:** 0433 (nummer voorlopig, ronde 2) ·
 **Besluit:** Quinten, 23-12-2026, optie C (reactie op QS8-1040; MC van B177, onderdeel 3) ·
 **Bouwt voort op:** #1054 (QS8-1022), waarvan de migratie op deze tak 0424 heet
 
@@ -43,7 +43,7 @@ niets.
 
 ## 4. Aannames
 
-- **`src/lib/database.types.ts` is niet hergegenereerd.** Het afschrift volgt productie, en daar staat 0431 nog niet.
+- **`src/lib/database.types.ts` is niet hergegenereerd.** Het afschrift volgt productie, en daar staat 0433 nog niet.
   `goals.Row` draagt dus nog `max_points`. Geen code leest dat veld van `goals` (de client leest de view); na de
   deploy hoort `npm run types:db` het weg te halen. Met de hand bijwerken mag niet (QS8-569).
 - **Wat het doel zélf schrijft, verschuift het nog steeds.** Nagelopen in `pg_proc`: `zet_doelstatus`,

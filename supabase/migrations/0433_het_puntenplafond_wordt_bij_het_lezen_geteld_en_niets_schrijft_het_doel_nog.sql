@@ -1,4 +1,4 @@
--- 0431_het_puntenplafond_wordt_bij_het_lezen_geteld_en_niets_schrijft_het_doel_nog.sql — QS8-1040: een wijziging van een weekdoel schrijft het doel niet meer, dus de rij verschuift niet.
+-- 0433_het_puntenplafond_wordt_bij_het_lezen_geteld_en_niets_schrijft_het_doel_nog.sql — QS8-1040: een wijziging van een weekdoel schrijft het doel niet meer, dus de rij verschuift niet.
 --
 -- ⚠️ Nummer van de batch van ronde 2 (was 0420). Bevat #1054 (QS8-1022, batch 0424). ⚠️ Deze migratie moet ná
 --    0424 blijven: komt
@@ -111,7 +111,7 @@ from goals g
 where g.owner_id = (select auth.uid());
 
 comment on view public.mijn_doelvelden is
-  'De velden van een doel die alleen de eigenaar leest (0236). max_points wordt sinds QS8-1040 (0431) bij het '
+  'De velden van een doel die alleen de eigenaar leest (0236). max_points wordt sinds QS8-1040 (0433) bij het '
   'lezen geteld: de plafondpunten (bij een vloer zonder plafond de vloerpunten) van alle weekdoelen behalve '
   'excused. Geen kolom op goals, dus geen schrijfactie die de rij verplaatst.';
 

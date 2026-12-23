@@ -14,7 +14,7 @@ import {
 import { psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * Een adempauze achteraf verschuift het doel niet en raakt zijn `updated_at` niet — QS8-1040, migratie 0431.
+ * Een adempauze achteraf verschuift het doel niet en raakt zijn `updated_at` niet — QS8-1040, migratie 0433.
  *
  * ⚠️⚠️ **De naad.** `plan_adempauze()` zet een gemiste week op `excused`. Die telt niet mee in het puntenplafond, dus
  *    de som daalde, `recalc_goal_max_points()` schreef het doel, `goals_touch` zette `updated_at` op `now()`, en de

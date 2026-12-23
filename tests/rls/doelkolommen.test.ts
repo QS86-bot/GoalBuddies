@@ -41,7 +41,7 @@ import { datumOver } from './datums';
  *      -> 1 rood: 'de groepsgenoot leest de interviewantwoorden niet'
  *   B  `grant select (max_points) on goals to authenticated`
  *      -> 1 rood: 'de groepsgenoot kan de gemiste weken niet uitrekenen'
- *      ⚠️ Sinds 0431 (QS8-1040) heeft `goals` geen `max_points` meer: het plafond wordt in `mijn_doelvelden`
+ *      ⚠️ Sinds 0433 (QS8-1040) heeft `goals` geen `max_points` meer: het plafond wordt in `mijn_doelvelden`
  *         geteld. Deze mutatie kan dus niet meer; de toets kijkt nu dat de kolom weg is én dat de view een ander
  *         niets geeft (C).
  *   C  de `where owner_id = auth.uid()` uit `mijn_doelvelden`
@@ -144,7 +144,7 @@ describe.skipIf(!rlsTestsConfigured)('wat de groep van een doel te zien krijgt',
     it(
       'de groepsgenoot kan de gemiste weken niet uitrekenen',
       async () => {
-        // Sinds 0431 (QS8-1040) staat het getal niet meer op `goals`; het wordt in `mijn_doelvelden` geteld.
+        // Sinds 0433 (QS8-1040) staat het getal niet meer op `goals`; het wordt in `mijn_doelvelden` geteld.
         expect(await leesKolom(bram, 'max_points')).toMatch(/^geweigerd /);
         const viaView = await bram.db.from('mijn_doelvelden').select('max_points').eq('id', doelId);
         expect(viaView.error).toBeNull();

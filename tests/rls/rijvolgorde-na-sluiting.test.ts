@@ -13,7 +13,7 @@ import { psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
  * Sluit een week als gemist, dan verschuift het doel niet in de lijst van een groepsgenoot — QS8-1022 (0424) en
- * QS8-1040 (0431): sinds 0431 schrijft een wijziging van een weekdoel het doel helemaal niet meer.
+ * QS8-1040 (0433): sinds 0433 schrijft een wijziging van een weekdoel het doel helemaal niet meer.
  *
  * ⚠️⚠️ **De naad.** `sluit_verstreken_weken_af()` zet een weekdoel op `missed`, de trigger roept
  *    `recalc_goal_max_points()` aan, en die schreef het doel ook als de som gelijk bleef. Een UPDATE zet een nieuwe
@@ -54,7 +54,7 @@ let doelwit: string;
  * ⚠️ **Zonder triggers, en het doelwit pas gekozen als Bram leest.** 📏 In de volle suite viel het anker om: andere
  *    tests laten vrije ruimte achter in de heap, dus een nieuw doel landt niet vanzelf achteraan, en het doel dat als
  *    eerste aangemaakt werd stond soms al als laatste. Het eerste doel in Brams lijst is per constructie niet het
- *    laatste. En een invoeging die het doel schrijft (zoals vóór 0431) zou het verplaatsen vóór de meting; zonder
+ *    laatste. En een invoeging die het doel schrijft (zoals vóór 0433) zou het verplaatsen vóór de meting; zonder
  *    triggers kan dat niet, en de mutatie valt dan op bij de sluiting.
  */
 function maakWeek(goalId: string): string {
@@ -144,7 +144,7 @@ describe.skipIf(!beschikbaar)('een gemiste week verschuift het doel niet in de l
   }, TIJD);
 
   /**
-   * ⚠️⚠️ **Sinds 0431 (QS8-1040, besluit C) schrijft niets het doel nog, ook niet als de som verandert.** Tot dan
+   * ⚠️⚠️ **Sinds 0433 (QS8-1040, besluit C) schrijft niets het doel nog, ook niet als de som verandert.** Tot dan
    *    schreef `recalc_goal_max_points()` het doel bij een andere som, en dat was precies het pad van de adempauze met
    *    terugwerkende kracht: `missed` naar `excused` laat de som dalen. Het plafond wordt nu bij het lezen geteld, in
    *    `mijn_doelvelden`. De ctid is het bewijs: een rijslot maakt geen nieuwe rijversie, een UPDATE wel.
