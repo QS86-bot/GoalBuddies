@@ -96,7 +96,7 @@ describe('het meldingenpaneel — QS8-858', () => {
     await renderPaneel();
 
     const knop = [...document.querySelectorAll<HTMLElement>('[role="button"]')].find(
-      (e) => e.textContent === t('profiel.meldingen_aanzetten'),
+      (e) => e.getAttribute('aria-label') === t('profiel.meldingen_aanzetten'),
     );
     expect(knop).toBeDefined();
 

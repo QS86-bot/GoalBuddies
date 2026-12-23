@@ -187,7 +187,6 @@ function Invoer({
         <Caption>{t('lijst.teller', { n: tekens, max: TAAK_MAX })}</Caption>
         <Pictogramknop
           glyph="plus"
-          tekst={t('lijst.toevoegen')}
           accessibilityLabel={t('lijst.toevoegen')}
           laden={bezig}
           disabled={tekens === 0 || tekens > TAAK_MAX}
@@ -254,7 +253,7 @@ function Takenlijst({
       {meer ? (
         <>
           <Caption>{t('lijst.van_totaal', { aantal: rijen.length, totaal })}</Caption>
-          <Button variant="secundair" block onPress={onMeer}>
+          <Button symbool="chevron-down" variant="secundair" block onPress={onMeer}>
             {t('lijst.meer_laden')}
           </Button>
         </>
@@ -451,10 +450,10 @@ function Hernoemen({
       <View style={styles.voet}>
         <Caption>{t('lijst.teller', { n: tekens, max: TAAK_MAX })}</Caption>
         <View style={styles.knoppen}>
-          <Button variant="stil" disabled={bezig} onPress={onStop}>
+          <Button symbool="close" variant="stil" disabled={bezig} onPress={onStop}>
             {t('lijst.hernoem_annuleer')}
           </Button>
-          <Button
+          <Button symbool="content-save-outline"
             variant="primair"
             busy={bezig}
             disabled={tekens === 0 || tekens > TAAK_MAX || gelijk}
@@ -721,7 +720,7 @@ function Regelknoppen({
       <Pictogramknop glyph="pencil-outline" accessibilityLabel={t('lijst.hernoemen_label', { titel })} disabled={bezig} onPress={onHernoem} />
       <Pictogramknop
         glyph="trash-can-outline"
-        variant="gevaar"
+        variant="gevaar" tekst={t('knop.verwijderen')}
         accessibilityLabel={t('lijst.verwijderen_label', { titel })}
         disabled={bezig}
         onPress={onWeg}

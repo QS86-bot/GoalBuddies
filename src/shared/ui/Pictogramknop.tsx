@@ -66,6 +66,21 @@ export const PICTOGRAMKNOP_GLYPHS = [
   'chat-outline',
   'account-multiple-outline',
   'cog-outline',
+  // QS8-1000: de knoppen die van tekst een symbool werden.
+  'check',
+  'undo',
+  'arrow-right',
+  'content-save-outline',
+  'calendar-edit',
+  'calendar-week',
+  'calendar-check',
+  'pause',
+  'bullseye-arrow',
+  'account-outline',
+  'account-group-outline',
+  'archive-arrow-up-outline',
+  'view-dashboard-outline',
+  'checkbox-marked-circle-outline',
 ] as const;
 
 export type PictogramknopGlyph = (typeof PICTOGRAMKNOP_GLYPHS)[number];
@@ -75,6 +90,8 @@ interface Props {
   readonly onPress: () => void;
   /** Verplicht, uit de catalogus. Ook de tooltip op web. */
   readonly accessibilityLabel: string;
+  /** Waarom de knop uit staat of wat hij doet, voor wie het scherm niet ziet. */
+  readonly accessibilityHint?: string | undefined;
   /**
    * `accent`: de hoofdactie naast gewone symboolknoppen (de verstuurknop in de chat). Dezelfde omlijnde vorm, maar de
    * rand is de accentkleur van het palet; er komt geen eigen kleur bij en geen vulling (er is geen gevulde knop, QS8-897).
@@ -170,6 +187,7 @@ export function Pictogramknop({
   glyph,
   onPress,
   accessibilityLabel,
+  accessibilityHint,
   variant = 'stil',
   disabled = false,
   tekst,
@@ -198,6 +216,7 @@ export function Pictogramknop({
       onHoverOut={() => setHover(false)}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
+      {...(accessibilityHint === undefined ? {} : { accessibilityHint })}
       accessibilityState={{ disabled: disabled || laden, ...(bezig === undefined && !laden ? {} : { busy: laden || bezig === true }), ...keuzeAria?.state }}
       {...keuzeAria?.aria}
       style={({ pressed }) =>

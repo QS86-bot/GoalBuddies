@@ -29,6 +29,7 @@ import {
   Regellijst,
   Subheading,
   useAsync,
+  Kopregel,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -113,14 +114,9 @@ function EigenTab({ tab }: { readonly tab: ProfielTab }) {
   const router = useRouter();
   return (
     <Card>
-      <Caption>{t('profiel_ander.eigen_tab_uitleg')}</Caption>
-      <Button
-        variant="stil"
-        block
-        onPress={() => router.push(tab === 'statistieken' ? '/statistiek' : '/prestaties')}
-      >
-        {t('profiel_ander.eigen_tab_open')}
-      </Button>
+      <Kopregel acties={<Button symbool="arrow-right" onPress={() => router.push(tab === 'statistieken' ? '/statistiek' : '/prestaties')}>{t('profiel_ander.eigen_tab_open')}</Button>}>
+        <Caption>{t('profiel_ander.eigen_tab_uitleg')}</Caption>
+      </Kopregel>
     </Card>
   );
 }

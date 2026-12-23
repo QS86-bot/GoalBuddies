@@ -134,7 +134,7 @@ export default function Uitleg() {
              in `vragenlijst.tsx`.
         */}
         {stap === 0 ? null : (
-          <Button variant="stil" block onPress={vorige}>
+          <Button symbool="arrow-left" variant="stil" block onPress={vorige}>
             {t('onboarding.vorige')}
           </Button>
         )}
