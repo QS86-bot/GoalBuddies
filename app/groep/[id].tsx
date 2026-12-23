@@ -63,6 +63,8 @@ import {
   Screen,
   Sectie,
   Regel,
+  knoppenrij,
+  Knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -262,7 +264,7 @@ export default function GroepDetail() {
                    niet: MemberRow laat een leeg vak zien in plaats van een grijs
                    kruisje.
               */}
-              <Sectie symbool="leden" kop={t('groepscherm.wie_meedoen')} hulp={t('groepdetail.bolletje_uitleg')} acties={<Pictogramknop glyph="account-multiple-outline" accessibilityLabel={t('groepdetail.naar_leden')} onPress={() => router.push(`/groep/leden/${id}`)} />} />
+              <Sectie symbool="leden" kop={t('groepscherm.wie_meedoen')} toelichting={t('groepdetail.bolletje_uitleg')} acties={<Pictogramknop glyph="account-multiple-outline" accessibilityLabel={t('groepdetail.naar_leden')} onPress={() => router.push(`/groep/leden/${id}`)} />} />
 
               {s.overzicht.rijen.map((lid) => (
                 <MemberRow
@@ -338,7 +340,7 @@ export default function GroepDetail() {
                  van 7.5 uitsluit.
             */}
             <Card>
-              <Sectie symbool="gesprek" kop={t('groepdetail.gesprek')} hulp={t('groepdetail.gesprek_uitleg')} acties={<>
+              <Sectie symbool="gesprek" kop={t('groepdetail.gesprek')} toelichting={t('groepdetail.gesprek_uitleg')} acties={<>
                 <Button symbool="calendar-check" onPress={() => router.push(`/groep/weekafsluiting/${id}`)}>{t('groepdetail.naar_weekafsluiting')}</Button>
                 <Pictogramknop glyph="chat-outline" accessibilityLabel={t('groepdetail.naar_chat')} onPress={() => router.push(`/groep/chat/${id}`)} />
               </>} />
@@ -681,26 +683,28 @@ function DeadlineVerzoeken({
                       multiline
                       maxLength={1000}
                       placeholder={t('deadlineverzoek.reden_voorbeeld')}
+                      knoppen={
+                        <>
+                          <Button symbool="send"
+                            variant="secundair"
+                            busy={bezig === verzoek.id}
+                            onPress={() => void beslis(verzoek.id, false)}
+                          >
+                            {t('deadlineverzoek.versturen')}
+                          </Button>
+                          <Button
+                            variant="stil"
+                            disabled={bezig !== null}
+                            onPress={() => {
+                              setAfwijzen(null);
+                              setReden('');
+                            }}
+                          >
+                            {t('deadlineverzoek.toch_niet')}
+                          </Button>
+                        </>
+                      }
                     />
-                    <View style={styles.knoppen}>
-                      <Button symbool="send"
-                        variant="secundair"
-                        busy={bezig === verzoek.id}
-                        onPress={() => void beslis(verzoek.id, false)}
-                      >
-                        {t('deadlineverzoek.versturen')}
-                      </Button>
-                      <Button
-                        variant="stil"
-                        disabled={bezig !== null}
-                        onPress={() => {
-                          setAfwijzen(null);
-                          setReden('');
-                        }}
-                      >
-                        {t('deadlineverzoek.toch_niet')}
-                      </Button>
-                    </View>
                   </>
                 ) : (
                   <View style={styles.knoppen}>
@@ -891,19 +895,18 @@ function KoppelDoel({
         }}
       >
         {(lijst) => (
-          <>
+          <Knoppenrij>
             {lijst.map((doel) => (
               <Button
                 key={doel.id}
                 variant="secundair"
-                block
                 busy={bezig === doel.id}
                 onPress={() => void koppel(doel.id)}
               >
                 {doel.title}
               </Button>
             ))}
-          </>
+          </Knoppenrij>
         )}
       </AsyncView>
 
@@ -1037,7 +1040,7 @@ function HeldenKaart({
 
   return (
     <Card>
-      <Sectie symbool="helden" kop={t('groepshelden.kop')} hulp={t('groepshelden.uitleg')} />
+      <Sectie symbool="helden" kop={t('groepshelden.kop')} toelichting={t('groepshelden.uitleg')} />
 
       {rijen.map((rij) => (
         <HeldenRij key={rij.userId} rij={rij} />
@@ -1225,7 +1228,7 @@ function TeamdoelenIngang({ groupId }: { readonly groupId: string }) {
 
   return (
     <Card>
-      <Sectie symbool="teamdoelen" kop={t('teamdoel.ingang_kop')} hulp={t('teamdoel.ingang_uitleg')} acties={<Button symbool="bullseye-arrow" onPress={() => router.push(`/groep/teamdoelen/${groupId}`)}>{t('teamdoel.ingang_knop')}</Button>} />
+      <Sectie symbool="teamdoelen" kop={t('teamdoel.ingang_kop')} toelichting={t('teamdoel.ingang_uitleg')} acties={<Button symbool="bullseye-arrow" onPress={() => router.push(`/groep/teamdoelen/${groupId}`)}>{t('teamdoel.ingang_knop')}</Button>} />
     </Card>
   );
 }
@@ -1236,7 +1239,8 @@ const styles = StyleSheet.create({
   //    80 tekens zijn (`profiles.display_name`) en duwde de held anders van het
   //    scherm. Gevonden in de gebruikersreview.
   heldenRij: { flexDirection: 'row' },
-  knoppen: { flexDirection: 'row', gap: space.blokGap - 3, flexWrap: 'wrap' },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  knoppen: knoppenrij,
 });
 
 // ⚠️ QS8-705: "Naar mijn groepen" stond op dit scherm, en een renderfout hier gaf

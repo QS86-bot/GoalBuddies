@@ -151,9 +151,7 @@ function Formulier({ doel, onKlaar }: FormulierProps) {
       <Card>
         {/*
           ⚠️ Twaalf gebieden in drie families — QS8-224, en drie families sinds
-             A58. Een enkele `Choice` met twaalf knoppen is geen keuze maar een
-             muur; zie de kop van
-             `GegroepeerdeKeuze`.
+             A58. Eén uitklaplijst met kopjes; zie `GegroepeerdeKeuze`.
         */}
         <GegroepeerdeKeuze
           label={t('nieuwdoel.categorie')}
@@ -164,7 +162,7 @@ function Formulier({ doel, onKlaar }: FormulierProps) {
         />
 
         {/* ⚠️ Geen datumveld, maar wel uitleg. Zie de kop van dit bestand. */}
-        <Sectie kop={t('doelbewerken.streefdatum_kop')} hulp={t('doelbewerken.streefdatum_uitleg', { datum: toonDatum(doel.target_date, opmaaktaal()) })} />
+        <Sectie kop={t('doelbewerken.streefdatum_kop')} toelichting={t('doelbewerken.streefdatum_uitleg', { datum: toonDatum(doel.target_date, opmaaktaal()) })} />
       </Card>
 
       <Card nested>
