@@ -369,33 +369,62 @@ export const GEEN_HARTSLAG =
  * @param {(pad: string, codering: 'utf8') => string} lees
  */
 export async function haalHartslag(omgeving = process.env, haalOp = fetch, lees = (pad, codering) => readFileSync(pad, codering)) {
-  let json;
-  if (omgeving.HARTSLAG_BESTAND) {
-    const tekst = lees(omgeving.HARTSLAG_BESTAND, 'utf8');
-    try {
-      json = JSON.parse(tekst);
-    } catch {
-      throw new Error(`HARTSLAG_BESTAND is geen JSON: ${tekst.slice(0, 200)}`);
-    }
-  } else if (omgeving.SUPABASE_URL && omgeving.SUPABASE_SERVICE_ROLE_KEY) {
-    const antwoord = await haalOp(`${omgeving.SUPABASE_URL}/rest/v1/rpc/uurjob_hartslag`, {
-      method: 'POST',
-      headers: {
-        apikey: omgeving.SUPABASE_SERVICE_ROLE_KEY,
-        Authorization: `Bearer ${omgeving.SUPABASE_SERVICE_ROLE_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ p_uren: 24 }),
-      signal: AbortSignal.timeout(30_000),
-    });
-    json = await antwoord.json().catch(() => ({}));
-    if (!antwoord.ok) throw new Error(`HTTP ${antwoord.status}: ${json?.message ?? 'geen hartslag in het antwoord'}`);
-  } else {
-    throw new Error(GEEN_HARTSLAG);
-  }
+  const vraag = { bestand: 'HARTSLAG_BESTAND', rpc: 'uurjob_hartslag', body: { p_uren: 24 }, wat: 'hartslag' };
+  const json = await haalRpc(vraag, omgeving, haalOp, lees);
   if (!Array.isArray(json)) throw new Error(`de hartslag is geen lijst: ${JSON.stringify(json).slice(0, 200)}`);
   return json;
 }
+
+/** Het antwoord van een RPC: uit het bestand van de curl-stap, of lokaal met de sleutel. */
+async function haalRpc({ bestand, rpc, body, wat }, omgeving, haalOp, lees) {
+  if (omgeving[bestand]) {
+    const tekst = lees(omgeving[bestand], 'utf8');
+    try {
+      return JSON.parse(tekst);
+    } catch {
+      throw new Error(`${bestand} is geen JSON: ${tekst.slice(0, 200)}`);
+    }
+  }
+  if (!omgeving.SUPABASE_URL || !omgeving.SUPABASE_SERVICE_ROLE_KEY) {
+    throw new Error(GEEN_HARTSLAG.replace('HARTSLAG_BESTAND', bestand));
+  }
+  const antwoord = await haalOp(`${omgeving.SUPABASE_URL}/rest/v1/rpc/${rpc}`, {
+    method: 'POST',
+    headers: {
+      apikey: omgeving.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${omgeving.SUPABASE_SERVICE_ROLE_KEY}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(30_000),
+  });
+  const json = await antwoord.json().catch(() => ({}));
+  if (!antwoord.ok) throw new Error(`HTTP ${antwoord.status}: ${json?.message ?? `geen ${wat} in het antwoord`}`);
+  return json;
+}
+
+/**
+ * Hoeveel AI-aanvragen dragen langer tekst dan de bewaartermijn? — QS8-971, 0401.
+ *
+ * ⚠️⚠️ **Het resultaat en niet de run.** `wis-oude-ai-teksten` is een `pg_cron`-job
+ *    in pure SQL: hij roept geen Edge Function aan en staat dus niet in
+ *    `uurjob_hartslag()`. Een geslaagde run bewijst bovendien niet dat er gewist
+ *    is. Deze telling is de belofte zelf: na 30 dagen (plus drie uur speling)
+ *    staat er geen tekst meer. Alles boven nul is rood.
+ *
+ * @param {Record<string, string | undefined>} omgeving
+ * @param {typeof fetch} haalOp
+ * @param {(pad: string, codering: 'utf8') => string} lees
+ */
+export async function haalTekstenOverTermijn(omgeving = process.env, haalOp = fetch, lees = (pad, codering) => readFileSync(pad, codering)) {
+  const vraag = { bestand: 'AI_TEKST_BESTAND', rpc: 'ai_teksten_over_termijn', body: {}, wat: 'telling' };
+  const json = await haalRpc(vraag, omgeving, haalOp, lees);
+  if (!Number.isInteger(json)) throw new Error(`de telling is geen getal: ${JSON.stringify(json).slice(0, 200)}`);
+  return json;
+}
+
+/** De migratie die `ai_teksten_over_termijn()` neerzet. */
+export const AI_TEKST_MIGRATIE = '0401';
 
 /** De migratie die `uurjob_hartslag()` neerzet; vóór haar uitrol bestaat de RPC niet. */
 export const HARTSLAG_MIGRATIE = '0345';
@@ -448,11 +477,12 @@ function leesUitrolstand() {
  *
  * @param {Record<string, string | undefined>} omgeving
  * @param {() => string} leesStand  geeft `hoogste` terug
+ * @param {string} migratie  de migratie die de gevraagde RPC neerzet
  */
-export function hartslagVerplicht(omgeving = process.env, leesStand = leesUitrolstand) {
+export function hartslagVerplicht(omgeving = process.env, leesStand = leesUitrolstand, migratie = HARTSLAG_MIGRATIE) {
   if (omgeving.HARTSLAG_VERPLICHT !== '1') return false;
   try {
-    return Number(leesStand()) >= Number(HARTSLAG_MIGRATIE);
+    return Number(leesStand()) >= Number(migratie);
   } catch {
     return true;
   }
@@ -721,6 +751,36 @@ async function meetHartslag(hartslag, nu, verplicht, herkVerplicht) {
 }
 
 /**
+ * De bewaartermijn van AI-tekst meten (QS8-971). Zelfde drie uitkomsten als de
+ * hartslag: boven nul is rood, onleesbaar is ongemeten, en in `uurjobs.yml` ná de
+ * uitrol van 0401 is onleesbaar rood.
+ *
+ * @returns {Promise<{ rood: boolean, regels: string[], ongemeten?: string }>}
+ */
+async function meetBewaartermijn({ haal, verplicht }) {
+  try {
+    const aantal = await haal();
+    if (aantal === 0) return { rood: false, regels: ['  ai-tekst: geen aanvraag draagt tekst van voorbij de bewaartermijn.'] };
+    return {
+      rood: true,
+      regels: [
+        `✗ ai-tekst: ${aantal} AI-aanvraag/aanvragen dragen nog tekst na de bewaartermijn van 30 dagen. ` +
+          'Kijk of `wis-oude-ai-teksten` loopt: docs/DEPLOY.md §2.12.',
+      ],
+    };
+  } catch (fout) {
+    const reden = fout instanceof Error ? fout.message : String(fout);
+    if (!verplicht()) return { rood: false, regels: [], ongemeten: reden };
+    return { rood: true, regels: [`✗ ai-tekst: de telling is niet te lezen (${reden}), en ${AI_TEKST_MIGRATIE} is uitgerold.`] };
+  }
+}
+
+const BEWAARTERMIJN = {
+  haal: haalTekstenOverTermijn,
+  verplicht: () => hartslagVerplicht(process.env, leesUitrolstand, AI_TEKST_MIGRATIE),
+};
+
+/**
  * Drie uitkomsten, en rood weegt zwaarder dan ongemeten — QS8-810.
  *
  * ⚠️ Tot QS8-810 gaf de eerste job waarvan geen lijst op te halen was meteen
@@ -739,6 +799,7 @@ export async function hoofd(
   hartslag = haalHartslag,
   verplicht = hartslagVerplicht,
   herkVerplicht = herkansingenVerplicht,
+  bewaartermijn = BEWAARTERMIJN,
 ) {
   const bestanden = leesBestanden();
   const jobs = bewaakteJobsUit(bestanden);
@@ -764,9 +825,11 @@ export async function hoofd(
 
   // ⚠️ De hartslag van `pg_cron` (QS8-835): de bron die er sinds 0345 toe doet.
   const h = await meetHartslag(hartslag, nu, verplicht, herkVerplicht);
-  rood ||= h.rood;
-  regels.push(...h.regels);
+  const t = await meetBewaartermijn(bewaartermijn);
+  rood ||= h.rood || t.rood;
+  regels.push(...h.regels, ...t.regels);
   if (h.ongemeten !== undefined) ongemeten.push({ naam: 'pg_cron', reden: h.ongemeten });
+  if (t.ongemeten !== undefined) ongemeten.push({ naam: 'ai-tekst', reden: t.ongemeten });
 
   for (const r of regels) (r.startsWith('✗') ? console.error : console.log)(r);
   for (const w of waarschuwingen) console.error(w);

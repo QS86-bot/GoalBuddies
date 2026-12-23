@@ -152,7 +152,7 @@ describe.runIf(rlsTestsConfigured)('teamdoelen en aandelen (QS8-654)', () => {
     teamdoel = (td.data as { team_goal_id: string }).team_goal_id;
 
     for (const wie of [bert, cleo, dirk]) {
-      const a = await rpc(wie, 'neem_aandeel', { p_team_goal_id: teamdoel });
+      const a = await rpc(wie, 'neem_aandeel', { p_team_goal_id: teamdoel, p_antwoord: 'nee' });
       expect(uitkomst(a)).toBe('ok');
       aandeel[wie.id] = (a.data as { goal_id: string }).goal_id;
     }
@@ -257,9 +257,9 @@ describe.runIf(rlsTestsConfigured)('teamdoelen en aandelen (QS8-654)', () => {
     }, TEST_TIMEOUT);
 
     it('kan maar één keer per persoon, en niet door wie geen teamlid is', async () => {
-      expect(uitkomst(await rpc(cleo, 'neem_aandeel', { p_team_goal_id: teamdoel }))).toBe('al_aandeel');
-      expect(uitkomst(await rpc(anna, 'neem_aandeel', { p_team_goal_id: teamdoel }))).toBe('niet_toegestaan');
-      expect(uitkomst(await rpc(zoe, 'neem_aandeel', { p_team_goal_id: teamdoel }))).toBe('niet_toegestaan');
+      expect(uitkomst(await rpc(cleo, 'neem_aandeel', { p_team_goal_id: teamdoel, p_antwoord: 'nee' }))).toBe('al_aandeel');
+      expect(uitkomst(await rpc(anna, 'neem_aandeel', { p_team_goal_id: teamdoel, p_antwoord: 'nee' }))).toBe('niet_toegestaan');
+      expect(uitkomst(await rpc(zoe, 'neem_aandeel', { p_team_goal_id: teamdoel, p_antwoord: 'nee' }))).toBe('niet_toegestaan');
     }, TEST_TIMEOUT);
 
     it('leest alleen zijn eigen aandeel', async () => {

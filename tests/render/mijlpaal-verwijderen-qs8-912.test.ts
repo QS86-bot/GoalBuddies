@@ -48,7 +48,7 @@ afterEach(() => ruimAllesOp());
 async function toon() {
   const { Mijlpalen } = await import('../../app/doel/[id]');
   const doel = { id: 'g-1', owner_id: 'u-1', title: 'Doel', target_date: '2027-04-15' };
-  await renderScherm(() => createElement(Mijlpalen, { doel: doel as never, onKlaar: () => {}, onCoach: () => {} }));
+  await renderScherm(() => createElement(Mijlpalen, { doel: doel as never, groepen: [], onKlaar: () => {}, onCoach: () => {} }));
   await wacht();
 }
 

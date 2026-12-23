@@ -1,5 +1,6 @@
 {
   "ios": {
-    "NSPhotoLibraryUsageDescription": "GoalBuddies vraagt toegang tot je foto's zodat je er een profielfoto uit kunt kiezen."
+    "NSPhotoLibraryUsageDescription": "GoalBuddies vraagt toegang tot je foto's zodat je er een profielfoto uit kunt kiezen.",
+    "NSPhotoLibraryAddUsageDescription": "GoalBuddies vraagt toegang om de deelkaart in je foto's te bewaren."
   }
 }

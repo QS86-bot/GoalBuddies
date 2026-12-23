@@ -6,6 +6,7 @@ import {
   fetchVragen,
   maakAfvinkingOngedaan,
   opnieuwMetBewijs,
+  isZelfBevestigd,
   rondAf,
   vinkDagAf,
   type Bewijseis,
@@ -13,6 +14,7 @@ import {
 import { useBewijsfotokeuze } from '@/modules/completions/react';
 import {
   niveauUitDagen,
+  teltDagen,
   sluitWeekdoelAf,
   verwijderWeekdoel,
   type Mijlpaaltip,
@@ -77,6 +79,12 @@ type KaartProps = {
    */
   readonly bevestigingsstand: { readonly gedaan: number; readonly nodig: number } | undefined;
   /**
+   * Telde deze week meteen omdat de groep geen goedkeuring vraagt — QS8-926 (B66)?
+   *
+   * ⚠️ `false` is de normale stand en ook wat een mislukte ophaal geeft: dan staat er het bestaande label.
+   */
+  readonly zelfBevestigd: boolean;
+  /**
    * Wat er voor deze week is ingediend — QS8-1016. Verplicht, zodat een tweede plek die deze kaart neerzet hem niet
    * kan vergeten.
    *
@@ -132,10 +140,10 @@ function useAfleiding(weekdoel: Weekdoel, afgevinkteDagen: readonly string[]) {
    *    te kunnen tónen wat je gaat indienen. De database is de waarheid; de test
    *    in `tests/rls/ritme.test.ts` legt de twee naast elkaar.
    */
-  const telDagen = weekdoel.ceiling_days !== null;
+  const telDagen = teltDagen(weekdoel);
   const afgevinkt = afgevinkteDagen.length;
   const afgeleidNiveau = telDagen
-    ? niveauUitDagen(afgevinkt, weekdoel.floor_days, weekdoel.ceiling_days ?? 0)
+    ? niveauUitDagen(afgevinkt, weekdoel.floor_days, weekdoel.ceiling_days)
     : null;
   const afgerond = weekdoel.status !== 'todo';
   const wachtOpOordeel = weekdoel.status === 'pending';
@@ -186,6 +194,9 @@ function useAfronden(p: KaartProps, melding: Melding, afl: Afleiding, eis: Bewij
   const [open, setOpen] = useState(false);
   const [niveau, setNiveau] = useState<Niveau>('ceiling');
   const [notitie, setNotitie] = useState('');
+  // ⚠️ De zin na het afronden komt uit wat de database teruggaf (`completions.zelf_bevestigd`), niet uit een aanname over
+  //    de groep: de trigger beslist of de week meteen telt of op een buddy wacht (QS8-926).
+  const [teltMeteen, setTeltMeteen] = useState(false);
   const bewijs = useBewijsfotokeuze();
 
   async function afronden() {
@@ -221,13 +232,15 @@ function useAfronden(p: KaartProps, melding: Melding, afl: Afleiding, eis: Bewij
     else {
       setOpen(false);
       setNotitie('');
+      // Opnieuw indienen geeft een pad terug en geen rij: dat pad gaat altijd naar een buddy.
+      setTeltMeteen(typeof uitkomst.waarde === 'object' && isZelfBevestigd(uitkomst.waarde));
       bewijs.wis();
       p.onKlaar();
     }
     melding.setBezig(false);
   }
 
-  return { open, setOpen, niveau, setNiveau, notitie, setNotitie, bewijs, afronden };
+  return { open, setOpen, niveau, setNiveau, notitie, setNotitie, teltMeteen, bewijs, afronden };
 }
 
 /**
@@ -283,11 +296,18 @@ function useKaart(p: KaartProps) {
 
   // De vragen die buddy's gesteld hebben — zonder dit is "vertel me meer" een
   // dood spoor en denkt de beoordelaar dat hij iets gedaan heeft.
+  // ⚠️ `ingediend` in de deps: na opnieuw indienen blijven status en id gelijk, en dan bleef de beantwoorde vraag staan
+  //    alsof er niets gebeurd was (QS8-1011).
+  const [ingediend, setIngediend] = useState(0);
   const vragen = useAsyncMetTerugval(
     afl.wachtOpOordeel ? () => fetchVragen(p.weekdoel.id) : null,
     GEEN_VRAGEN,
-    [afl.wachtOpOordeel, p.weekdoel.id],
+    [afl.wachtOpOordeel, p.weekdoel.id, ingediend],
   );
+  const naIndienen = () => {
+    setIngediend((n) => n + 1);
+    p.onKlaar();
+  };
 
   return {
     ...afl,
@@ -297,7 +317,7 @@ function useKaart(p: KaartProps) {
     fout,
     setFout,
     ...useWisselVandaag(p, melding),
-    ...useAfronden(p, melding, afl, eis),
+    ...useAfronden({ ...p, onKlaar: naIndienen }, melding, afl, eis),
     ...useAfsluiten(p, melding),
   };
 }
@@ -313,6 +333,13 @@ const ritmeLoopt = (p: KaartProps, k: Kaart) => k.telDagen && !k.afgerond && p.l
  */
 const vandaagInDeWeek = (p: KaartProps) =>
   p.localDate !== null && p.cyclusStart !== null && p.localDate <= addDays(p.cyclusStart, 6);
+
+/** "2 van 5 dagen", of zonder plafond "2 dagen afgevinkt. Je vloer is 3." (QS8-991). */
+function dagenteller(weekdoel: Weekdoel, gehaald: number): string {
+  return weekdoel.ceiling_days === null
+    ? t('ritme.dagen_zonder_plafond', { dagen: tAantal('eenheid.dag', gehaald), vloer: weekdoel.floor_days ?? 0 })
+    : tAantal('ritme.dagen_gehaald', weekdoel.ceiling_days, { gehaald, plafond: weekdoel.ceiling_days });
+}
 
 /**
  * ⚠️ De regel onder de titel zegt waar je staat ten opzichte van je vlóér, en
@@ -355,6 +382,7 @@ function KaartKop({ p, k }: { readonly p: KaartProps; readonly k: Kaart }) {
       achieved={achieved}
       viewer="owner"
       bevestigingen={p.bevestigingsstand}
+      zelfBevestigd={p.zelfBevestigd}
       zonderTitel={ritme}
     />
   );
@@ -389,8 +417,9 @@ function KaartKop({ p, k }: { readonly p: KaartProps; readonly k: Kaart }) {
 /**
  * Eén weekdoel, met de mogelijkheid het af te ronden — QS8-46.
  *
- * ⚠️ De status wordt `pending`, nooit direct `approved`. Zelf afvinken is geen
- *    goedkeuring, ook niet als je alleen werkt.
+ * ⚠️ De status wordt `pending`, tenzij de groep goedkeuring door een buddy heeft uitgezet (QS8-926): dan zet de database
+ *    de week zelf op `approved` en staat `completions.zelf_bevestigd` aan. Het scherm beslist dat nooit; het toont wat de
+ *    database teruggeeft.
  */
 export function WeekdoelKaart(p: KaartProps) {
   const [gevierd, setGevierd] = useState(false);
@@ -408,17 +437,20 @@ export function WeekdoelKaart(p: KaartProps) {
         ⚠️ Het feestje hangt aan `approved` en niet aan het indienen. Zelf
            afvinken is geen goedkeuring (domeinregel 3), dus vieren op het moment
            dat jíj op "Indienen" drukt zou de peer-goedkeuring in de UI
-           wegpoetsen — precies de grens die dit product overeind houdt.
+           wegpoetsen — precies de grens die dit product overeind houdt. In een
+           groep die goedkeuring heeft uitgezet (QS8-926) zet de database de
+           week zelf op `approved`; dan telt hij echt en mag het feestje.
 
         ⚠️ `gevierd` zorgt dat het één keer gebeurt en niet bij elke render van
            een week die al goedgekeurd is. Het is bewust componentstate en geen
            opslag: het feestje hoort bij dit bezoek aan het scherm.
       */}
       {weekdoel.status === 'approved' && magVieren({ aan: vieringenAan, alGezien: gevierd }) ? (
-        <Viering soort="weekdoel" onKlaar={() => setGevierd(true)} />
+        <Viering soort={p.zelfBevestigd ? 'zelfbevestigd' : 'weekdoel'} onKlaar={() => setGevierd(true)} />
       ) : null}
 
       <KaartKop p={p} k={k} />
+      {k.teltMeteen ? <Caption>{t('goedkeuring.telt_meteen')}</Caption> : null}
 
       <RitmeBlok p={p} k={k} />
       <WeekTip p={p} />
@@ -470,12 +502,7 @@ function RitmeBlok({ p, k }: { readonly p: KaartProps; readonly k: Kaart }) {
 
   return (
     <View style={styles.afvinken}>
-      <Body>
-        {tAantal('ritme.dagen_gehaald', weekdoel.ceiling_days ?? 0, {
-          gehaald: k.afgevinkt,
-          plafond: weekdoel.ceiling_days ?? 0,
-        })}
-      </Body>
+      <Body>{dagenteller(weekdoel, k.afgevinkt)}</Body>
 
       {/*
         ⚠️ **De strook zegt wat de teller niet kan** — QS8-301. "3 van 5" is

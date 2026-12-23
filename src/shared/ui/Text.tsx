@@ -16,6 +16,8 @@ type Props = Omit<TextProps, 'style'> & {
   readonly muted?: boolean;
   /** Alleen voor een invoerfout. Zie de opmerking bij `Caption`. */
   readonly danger?: boolean;
+  /** Een deadline die dichtbij is (QS8-908, het datumlabel van een to-do). Alleen eigen gegevens. */
+  readonly waarschuwing?: boolean;
   readonly numberOfLines?: number;
   /**
    * Streept de tekst door — voor iets dat af is (QS8-380).
@@ -86,9 +88,9 @@ export function Body({ children, muted, doorgestreept = false, gecentreerd = fal
  *    ander. Rood is in dit stelsel deadline-risico en formulierfout, meer niet
  *    (domeinregel 7).
  */
-export function Caption({ children, muted = true, danger = false, ...rest }: Props) {
+export function Caption({ children, muted = true, danger = false, waarschuwing = false, ...rest }: Props) {
   const c = useTheme().colors;
-  const kleur = danger ? c.red : muted ? c.textSecondary : c.text;
+  const kleur = danger ? c.red : waarschuwing ? c.orange : muted ? c.textSecondary : c.text;
 
   return (
     <RNText style={[styles.caption, { color: kleur }]} {...rest}>
@@ -107,22 +109,6 @@ export function Eyebrow({ children, ...rest }: Omit<Props, 'muted'>) {
   const c = useTheme().colors;
   return (
     <RNText style={[styles.eyebrow, { color: c.accent }]} {...rest}>
-      {children}
-    </RNText>
-  );
-}
-
-/**
- * De kop boven een groep in het menu — QS8-899, de groepskop van de zijbalk van de Status Tracker.
- *
- * ⚠️ 11 punten, hoofdletters en `textSecondary`. De hoofdletters komen uit `textTransform` en niet uit de
- *    catalogus: de tekst blijft gewone tekst voor een schermlezer en voor de vertaler. De letterafstand
- *    (0.9, de .08em van de Status Tracker op 11 punten) heeft geen token en is hier gemeten overgenomen.
- */
-export function Groepskop({ children, ...rest }: Omit<Props, 'muted'>) {
-  const c = useTheme().colors;
-  return (
-    <RNText accessibilityRole="header" style={[styles.groepskop, { color: c.textSecondary }]} {...rest}>
       {children}
     </RNText>
   );
@@ -169,5 +155,4 @@ const styles = StyleSheet.create({
   eyebrow: { fontSize: 11, lineHeight: 14, letterSpacing: 1.1, textTransform: 'uppercase' },
   sectiekop: { fontSize: 12, lineHeight: 16, letterSpacing: 1.2, textTransform: 'uppercase' },
   veldlabel: { fontSize: 10.5, lineHeight: 14, letterSpacing: 0.74, textTransform: 'uppercase' },
-  groepskop: { fontSize: 11, letterSpacing: 0.9, textTransform: 'uppercase' },
 });

@@ -9,10 +9,20 @@ import {
   achterafIngesteld,
   adempauzeWeekUit,
   bevestigingNaInplannen,
+  Dagenkeuze,
+  meldingBijKeuze,
+  NIETS_GEKOZEN,
+  useVerplichteDagen,
+  pauzeVoorbij,
   useWeekpasVerbruikt,
   type WeekpasBijAdempauze,
+  MijlpaalStatusknop,
+  MijlpaalTerugUitleg,
+  useMeldtInGroep,
 } from '@/schermen/doel';
-import { StrafIntrekken } from '@/schermen/straf';
+import { Koppelactie, Koppelvraag, laadDeelstand } from '@/schermen/doel/DeelBevestiging';
+import { GevoeligheidsVraag } from '@/schermen/doel/GevoeligheidsVraag';
+import { StrafIntrekken, StrafVraag } from '@/schermen/straf';
 import { LosAandeel } from '@/schermen/teamdoel';
 import {
   beslissendeGroep,
@@ -69,8 +79,6 @@ import {
   herordenMijlpalen,
   herordenWeekplan,
   dagenUitKeuze,
-  dagopties,
-  GEEN_DAGEN,
   leesRitme,
   maakMijlpaal,
   maakWeekdoel,
@@ -99,16 +107,17 @@ import {
   type BerichtGroep,
   type BerichtUitkomst,
   type Categorie,
+  type Dagvelden,
   type DeadlineVerzoek,
   type DoelMetVoortgang,
   type Mijlpaal,
+  type MijlpaalOpDoel,
   type Weekplanstap,
   type Risico,
   type Ritme,
   uitstelGevraagd,
 } from '@/modules/goals';
 import { opmaaktaal, t, tAantal } from '@/shared/i18n';
-import { dagenUitleg } from '@/shared/ui/dagenuitleg';
 import { schoneEneRegel, telTekens } from '@/shared/tekst';
 import { space } from '@/shared/theme';
 import {
@@ -165,7 +174,7 @@ import { useVolgTaal } from '@/shared/i18n/react';
  *    render een nieuwe array; die hook houdt de terugval daarom buiten `deps`,
  *    en dan hoort de waarde ook echt constant te zijn.
  */
-const LEGE_MIJLPALEN: readonly Mijlpaal[] = [];
+const LEGE_MIJLPALEN: readonly MijlpaalOpDoel[] = [];
 
 /** Zelfde reden als hierboven: `useAsyncMetTerugval` houdt de terugval buiten `deps`. */
 const GEEN_BEGUNSTIGDEN: readonly MogelijkeBegunstigde[] = [];
@@ -360,6 +369,17 @@ export default function DoelDetail() {
 
             <LosAandeel goalId={d.id} />
 
+            {d.owner_id === userId ? <GevoeligheidsVraag key={d.id} goalId={d.id} onGewijzigd={herlaad} /> : null}
+
+            {d.owner_id === userId ? (
+              <StrafVraag
+                goalId={d.id}
+                commitments={commitments}
+                metUitstelverzoek={uitstelGevraagd(verzoek, besluit)}
+                onKlaar={herlaad}
+              />
+            ) : null}
+
             <GedeeldMet
               goalId={d.id}
               gekoppeld={doelGroepen}
@@ -399,6 +419,7 @@ export default function DoelDetail() {
 
             <Mijlpalen
               doel={d}
+              groepen={doelGroepen}
               onKlaar={herlaad}
               onCoach={() => router.push(`/doel/coach/${d.id}`)}
             />
@@ -885,6 +906,9 @@ function GedeeldMet({
 
   const koppelbaar = koppelbareGroepen(mijnGroepen, gekoppeld);
   const labels = zichtbaarheidLabels();
+  // `gekoppeld` is na elke herlaadronde een nieuwe lijst, dus een nieuw antwoord of een nieuwe koppeling leest opnieuw.
+  const { data: stand, loading } = useAsync(() => laadDeelstand(goalId), [goalId, gekoppeld]);
+  const deel = { goalId, stand, laden: loading, onKlaar, onVerouderd: onKlaar };
 
   async function voer(groupId: string, handeling: () => Promise<Resultaat<true>>) {
     setBezig(groupId);
@@ -917,16 +941,18 @@ function GedeeldMet({
                 ? t('deling.uitleg_open')
                 : t('deling.uitleg_beschermd')}
             </Body>
-            <Button
-              variant="stil"
-              busy={bezig === groep.group_id}
-              disabled={bezig !== null && bezig !== groep.group_id}
-              onPress={() =>
-                void voer(groep.group_id, () => ontkoppelDoelVanGroep(goalId, groep.group_id))
-              }
-            >
-              {t('koppel.ontkoppel')}
-            </Button>
+            <Koppelvraag {...deel} groep={groep}>
+              <Button
+                variant="stil"
+                busy={bezig === groep.group_id}
+                disabled={bezig !== null && bezig !== groep.group_id}
+                onPress={() =>
+                  void voer(groep.group_id, () => ontkoppelDoelVanGroep(goalId, groep.group_id))
+                }
+              >
+                {t('koppel.ontkoppel')}
+              </Button>
+            </Koppelvraag>
           </Card>
         ))
       )}
@@ -953,15 +979,17 @@ function GedeeldMet({
                 ? t('deling.uitleg_open')
                 : t('deling.uitleg_beschermd')}
             </Body>
-            <Button symbool="share-variant-outline" metTekst
-              busy={bezig === groep.group_id}
-              disabled={bezig !== null && bezig !== groep.group_id}
-              onPress={() =>
-                void voer(groep.group_id, () => koppelDoelAanGroep(goalId, groep.group_id))
-              }
-            >
-              {t('deling.koppel', { naam: groep.name })}
-            </Button>
+            <Koppelactie {...deel} groep={groep}>
+              <Button symbool="share-variant-outline" metTekst
+                busy={bezig === groep.group_id}
+                disabled={bezig !== null && bezig !== groep.group_id}
+                onPress={() =>
+                  void voer(groep.group_id, () => koppelDoelAanGroep(goalId, groep.group_id))
+                }
+              >
+                {t('deling.koppel', { naam: groep.name })}
+              </Button>
+            </Koppelactie>
           </Card>
         ))
       )}
@@ -2077,10 +2105,13 @@ function Spoor({ commitmentId }: { readonly commitmentId: string }) {
  */
 export function Mijlpalen({
   doel,
+  groepen,
   onKlaar,
   onCoach,
 }: {
   readonly doel: DoelMetVoortgang;
+  /** De groepen waar dit doel aan hangt; de uitleg bij terugzetten noemt hun bericht. */
+  readonly groepen: readonly DoelGroep[];
   readonly onKlaar: () => void;
   readonly onCoach: () => void;
 }) {
@@ -2108,10 +2139,8 @@ export function Mijlpalen({
   const [fout, setFout] = useState<string | null>(null);
   const [ronde, setRonde] = useState(0);
 
-  const mijlpalen = useAsyncMetTerugval(() => fetchMijlpalen(doel.id), LEGE_MIJLPALEN, [
-    doel.id,
-    ronde,
-  ]);
+  const meldtInGroep = useMeldtInGroep(doel.id, groepen.length > 0);
+  const mijlpalen = useAsyncMetTerugval(() => fetchMijlpalen(doel.id), LEGE_MIJLPALEN, [doel.id, ronde]);
 
   const ververs = () => {
     setRonde((n) => n + 1);
@@ -2161,11 +2190,11 @@ export function Mijlpalen({
   }
 
   async function zetStatus(id: string, status: 'todo' | 'done' | 'dropped') {
+    setVraagt(null);
     const uitkomst = await zetMijlpaalStatus(id, status);
-    if (!uitkomst.ok) {
-      setFout(uitkomst.melding);
-      return;
-    }
+    // ⚠️ Ook na een weigering verversen: loopt het venster af terwijl het scherm
+    //    openstaat, dan hoort de knop daarna weg te zijn (QS8-919).
+    setFout(uitkomst.ok ? null : uitkomst.melding);
     ververs();
   }
 
@@ -2173,11 +2202,10 @@ export function Mijlpalen({
     setBezig(true);
     const uitkomst = await verwijderMijlpaal(id);
     setBezig(false);
-    if (!uitkomst.ok) {
-      setFout(uitkomst.melding);
-      return;
-    }
-    setVraagt(null);
+    if (uitkomst.ok) setVraagt(null);
+    else setFout(uitkomst.melding);
+    // ⚠️ Ook na een fout: is de mijlpaal elders op gehaald gezet, dan verdwijnt de
+    //    vraag hier doordat de verse status hem verbergt (QS8-914).
     ververs();
   }
 
@@ -2225,6 +2253,7 @@ export function Mijlpalen({
                 <Caption>{t('mijlpalenblok.streefdatum', { datum: toonDatum(m.target_date, opmaaktaal()) })}</Caption>
               )}
 
+              <MijlpaalTerugUitleg mijlpaal={m} doelstatus={doel.status} meldtInGroep={meldtInGroep} />
                 </>
               }
               acties={
@@ -2232,18 +2261,14 @@ export function Mijlpalen({
                 {/*
                   ⚠️ Op "gehaald" zetten plaatst een systeembericht in elke
                      gekoppelde groep, en een chatbericht is een onveranderlijke
-                     kopie. Terugzetten haalt dat bericht niet weg. De knop zegt
-                     dat, want anders ontdekt iemand het pas in de groepschat.
+                     kopie. Terugzetten haalt dat bericht niet weg, en de uitleg
+                     hierboven zegt dat. Terugzetten kan tot 24 uur (QS8-919).
                 */}
-                {m.status === 'done' ? (
-                  <Button symbool="undo" variant="stil" onPress={() => void zetStatus(m.id, 'todo')}>
-                    {t('mijlpalenblok.toch_niet')}
-                  </Button>
-                ) : (
-                  <Button symbool="check" onPress={() => void zetStatus(m.id, 'done')}>
-                    {t('mijlpalenblok.zet_gehaald')}
-                  </Button>
-                )}
+                <MijlpaalStatusknop
+                  mijlpaal={m}
+                  doelstatus={doel.status}
+                  onZet={(status) => void zetStatus(m.id, status)}
+                />
 
                 {/*
                   ⚠️ **QS8-41, en dit is de knop die de keten levend maakt.** Een
@@ -2297,19 +2322,22 @@ export function Mijlpalen({
                   }}
                 />
 
-                <Pictogramknop
-                  glyph="trash-can-outline"
-                  variant="gevaar" tekst={t('knop.verwijderen')}
-                  accessibilityLabel={t('mijlpalenblok.verwijderen_label', { titel: m.title })}
-                  onPress={() => {
-                    setFout(null);
-                    setVraagt(m.id);
-                  }}
-                />
+                {/* Een gehaalde mijlpaal blijft staan (QS8-914); de database weigert het ook, 0389. */}
+                {m.status === 'done' ? null : (
+                  <Pictogramknop
+                    glyph="trash-can-outline"
+                    variant="gevaar" tekst={t('knop.verwijderen')}
+                    accessibilityLabel={t('mijlpalenblok.verwijderen_label', { titel: m.title })}
+                    onPress={() => {
+                      setFout(null);
+                      setVraagt(m.id);
+                    }}
+                  />
+                )}
                 </View>
               }
             >
-              {vraagt !== m.id ? null : (
+              {vraagt !== m.id || m.status === 'done' ? null : (
                 <Bevestiging
                   tekst={bevestigingen().mijlpaalVerwijderen}
                   bezig={bezig}
@@ -2537,13 +2565,21 @@ function MijlpaalBewerken({
  * ⚠️ De cyclus wordt hier niet berekend. `startWeekplanstapNu()` haalt hem uit
  *    de klok van de gebruiker (correctheidsregel 7).
  */
+interface PlanstapBewerkenProps {
+  readonly stap: Weekplanstap;
+  /** Van het doel: op een ritme-doel heeft elke stap dagen (QS8-990). */
+  readonly ritme: Ritme;
+  readonly onKlaar: () => void;
+  readonly onAnnuleer: () => void;
+}
+
 /**
  * Eén geplande stap bijstellen — de knop die bij `stelWeekplanstapBij()` ontbrak
  * (QS8-301, gevonden door `exports:controle`).
  *
- * ⚠️ **Alle drie de velden staan erin, en dat is dezelfde grendel als bij
- *    `MijlpaalBewerken`.** `stelWeekplanstapBij()` stuurt titel, vloer én
- *    plafond in één UPDATE. Zou dit formulier de vloer niet kennen, dan wiste
+ * ⚠️ **Alle velden staan erin, en dat is dezelfde grendel als bij
+ *    `MijlpaalBewerken`.** `stelWeekplanstapBij()` stuurt titel, vloer,
+ *    plafond én dagen in één UPDATE. Zou dit formulier de vloer niet kennen, dan wiste
  *    elke titelcorrectie hem stilzwijgend — precies de val die bij de mijlpalen
  *    al een keer is opgeschreven.
  *
@@ -2551,25 +2587,20 @@ function MijlpaalBewerken({
  *    is geen stijl maar coderegel 15: `app/` staat op zijn plafond van lange
  *    functies, en dit component moet eronder blijven.
  */
-function WeekplanstapBewerken({
-  stap,
-  onKlaar,
-  onAnnuleer,
-}: {
-  readonly stap: Weekplanstap;
-  readonly onKlaar: () => void;
-  readonly onAnnuleer: () => void;
-}) {
+function WeekplanstapBewerken({ stap, ritme, onKlaar, onAnnuleer }: PlanstapBewerkenProps) {
   const [titel, setTitel] = useState(stap.title);
   const [vloer, setVloer] = useState(stap.floor_text ?? '');
   const [plafond, setPlafond] = useState(stap.ceiling_text ?? '');
+  const dagen = useVerplichteDagen(ritme, stap);
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<string | null>(null);
 
   const bewaar = async (): Promise<void> => {
+    const gekozen = dagen.eis();
+    if (gekozen === null) return;
     setBezig(true);
     setFout(null);
-    const melding = await bewaarWeekplanstap(stap.id, { titel, vloer, plafond });
+    const melding = await bewaarWeekplanstap(stap.id, { titel, vloer, plafond, dagen: gekozen });
     setBezig(false);
     setFout(melding);
     if (melding === null) onKlaar();
@@ -2580,23 +2611,19 @@ function WeekplanstapBewerken({
       <Sectie kop={t('weekplan.bewerken_kop')} />
       <Field label={t('weekplan.titel')} value={titel} onChangeText={setTitel} />
       <Field label={t('weekplan.vloer')} value={vloer} onChangeText={setVloer} multiline />
-      <Field
-        label={t('weekplan.plafond')}
-        value={plafond}
-        onChangeText={setPlafond}
-        multiline
-        knoppen={
-          <>
-            <Button symbool="content-save-outline" variant="primair" busy={bezig} disabled={titel.trim().length < 3} onPress={() => void bewaar()}>
-              {t('weekplan.bewaren')}
-            </Button>
-            <Button variant="stil" disabled={bezig} onPress={onAnnuleer}>
-              {t('weekplan.annuleren')}
-            </Button>
-          </>
-        }
-      />
+      <Field label={t('weekplan.plafond')} value={plafond} onChangeText={setPlafond} multiline />
+      {/* Onder de tekstvelden en boven de knoppen, zoals in het weekdoelformulier (QS8-991 naast QS8-1024). */}
+      <Dagenkeuze {...dagen.velden} />
       {fout === null ? null : <Caption danger>{fout}</Caption>}
+      {/* Niet in `knoppen` van het plafondveld zoals op main (QS8-1024): de dagen staan tussen het plafond en Bewaren (QS8-990). */}
+      <Knoppenrij>
+        <Button symbool="content-save-outline" variant="primair" busy={bezig} disabled={titel.trim().length < 3} onPress={() => void bewaar()}>
+          {t('weekplan.bewaren')}
+        </Button>
+        <Button variant="stil" disabled={bezig} onPress={onAnnuleer}>
+          {t('weekplan.annuleren')}
+        </Button>
+      </Knoppenrij>
     </View>
   );
 }
@@ -2611,18 +2638,26 @@ function WeekplanstapBewerken({
  */
 async function bewaarWeekplanstap(
   id: string,
-  velden: { readonly titel: string; readonly vloer: string; readonly plafond: string },
+  velden: {
+    readonly titel: string;
+    readonly vloer: string;
+    readonly plafond: string;
+    readonly dagen: Dagvelden;
+  },
 ): Promise<string | null> {
   const uitkomst = await stelWeekplanstapBij(id, {
     title: velden.titel,
     floor_text: velden.vloer.trim() === '' ? null : velden.vloer,
     ceiling_text: velden.plafond.trim() === '' ? null : velden.plafond,
+    floor_days: velden.dagen.floor_days,
+    ceiling_days: velden.dagen.ceiling_days,
   });
 
   return uitkomst.ok ? null : uitkomst.melding;
 }
 
-function Weekplan({
+/** Uitgevoerd voor `tests/render/planstap-dagen.test.ts`. */
+export function Weekplan({
   doel,
   klok,
   onKlaar,
@@ -2743,7 +2778,11 @@ function Weekplan({
       />
       {teBewerken === undefined ? null : (
         <WeekplanstapBewerken
+          // ⚠️ Zonder `key` houdt het formulier de velden van de vorige stap vast als je van potlood wisselt, en bewaart
+          //    het de titel en de dagen van stap A op stap B.
+          key={teBewerken.id}
           stap={teBewerken}
+          ritme={leesRitme(doel.ritme)}
           onKlaar={() => {
             setBewerkt(null);
             laad();
@@ -2768,7 +2807,7 @@ function Weekplan({
  *    klok van de gebruiker (correctheidsregel 7); dit formulier levert alleen
  *    tekst en een keuze aan.
  */
-function WeekdoelToevoegen({
+export function WeekdoelToevoegen({
   doel,
   klok,
   onKlaar,
@@ -2810,8 +2849,8 @@ function WeekdoelToevoegen({
    *    teruggeschreven. Wie zijn voorkeur wil wijzigen, doet dat bij het doel.
    */
   const [ritme, setRitme] = useState<Ritme>(leesRitme(doel.ritme));
-  const [plafondDagen, setPlafondDagen] = useState<string>(GEEN_DAGEN);
-  const [vloerDagen, setVloerDagen] = useState<string>(GEEN_DAGEN);
+  const [dagen, setDagen] = useState(NIETS_GEKOZEN);
+  const [dagenFout, setDagenFout] = useState<string | null>(null);
 
   // ⚠️ `daily` betekent zeven, en dan is een plafondkeuze een vraag met één
   //    antwoord. `times_per_week` vraagt het wél — dat is precies het verschil
@@ -2822,8 +2861,8 @@ function WeekdoelToevoegen({
   //    juist de vraag wanneer een week in dagen telt onder test hoort te staan.
   const { floor_days: dagenVloer, ceiling_days: dagenPlafond } = dagenUitKeuze(
     ritme,
-    plafondDagen,
-    vloerDagen,
+    dagen.plafond,
+    dagen.vloer,
   );
 
   // De mijlpalen pas ophalen als het formulier open is: dit blok staat op een
@@ -2832,6 +2871,10 @@ function WeekdoelToevoegen({
 
   async function bewaar() {
     if (!klok) return;
+    // ⚠️ "Geen plafond" zonder vloer werd anders stil een week die geen dagen telt (QS8-991, besluit V2).
+    const watMist = meldingBijKeuze(ritme, dagen, false);
+    setDagenFout(watMist);
+    if (watMist !== null) return;
     setBezig(true);
     setFout(null);
 
@@ -2865,8 +2908,7 @@ function WeekdoelToevoegen({
     setTitel('');
     setVloer('');
     setPlafond('');
-    setPlafondDagen(GEEN_DAGEN);
-    setVloerDagen(GEEN_DAGEN);
+    setDagen(NIETS_GEKOZEN);
     setMijlpaalId(LOS_VAN_MIJLPAAL);
     onKlaar();
   }
@@ -2928,46 +2970,22 @@ function WeekdoelToevoegen({
         hint={t('weekdoelform.ritme_hint')}
         opties={RITMES.map((r) => ({ waarde: r, label: ritmeLabels()[r] }))}
         waarde={ritme}
-        onKies={(gekozen) => setRitme(gekozen as Ritme)}
+        onKies={(gekozen) => {
+          setRitme(gekozen as Ritme);
+          setDagenFout(null);
+        }}
       />
       <Caption>{ritmeUitleg()[ritme]}</Caption>
 
-      {ritme === 'times_per_week' ? (
-        <Choice
-          label={t('weekdoelform.plafond_dagen')}
-          hint={t('weekdoelform.plafond_dagen_hint')}
-          opties={dagopties((aantal) => tAantal('weekdoelform.dagen_aantal', aantal))}
-          waarde={plafondDagen}
-          onKies={setPlafondDagen}
-        />
-      ) : null}
-
-      {/*
-        ⚠️ **De vloer in dagen is optioneel en wordt actief aangemoedigd**, net
-           als de vloer in tekst hierboven — domeinregel 8. Hij verschijnt pas
-           zodra er een plafond is: een vloer zonder plafond bestaat niet, en dat
-           staat als `.refine()` in `weekdoelSchema` én als CHECK in 0140. Een
-           veld tonen dat de database gaat weigeren, is een formulier dat je
-           laat falen.
-      */}
-      {dagenPlafond === null ? null : (
-        <>
-          <Choice
-            label={t('weekdoelform.vloer_dagen')}
-            hint={t('weekdoelform.vloer_dagen_hint')}
-            opties={dagopties((aantal) => tAantal('weekdoelform.dagen_aantal', aantal), {
-              tot: dagenPlafond,
-              metGeen: true,
-              geenLabel: t('weekdoelform.geen_vloer'),
-            })}
-            waarde={vloerDagen}
-            onKies={setVloerDagen}
-          />
-          <Caption>
-            {dagenUitleg(dagenPlafond, dagenVloer)}
-          </Caption>
-        </>
-      )}
+      <Dagenkeuze
+        ritme={ritme}
+        keuze={dagen}
+        onKies={(keuze) => {
+          setDagen(keuze);
+          setDagenFout(null);
+        }}
+        fout={dagenFout}
+      />
 
       {/*
         Alleen tonen als er iets te kiezen valt. Eén optie ("los van een
@@ -3157,7 +3175,7 @@ function Adempauzes({
         <View style={styles.pauzes}>
           {pauzes.map((p) => {
             const begonnen = p.starts_cycle <= vandaag;
-            const voorbij = p.ends_cycle < vandaag;
+            const voorbij = pauzeVoorbij(p, vandaag);
 
             return (
               <View key={p.id} style={styles.pauze}>

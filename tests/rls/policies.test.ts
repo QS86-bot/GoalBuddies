@@ -615,13 +615,18 @@ describe.skipIf(!rlsTestsConfigured)('RLS-policies met echte JWTs', () => {
     );
 
     it(
-      'houdt een privé-dagzet privé en een gedeelde zichtbaar',
+      // ⚠️ Tot 0372 was de tweede leesbaar via zijn weekdoel, in élke groep van dat doel. QS8-956 sloot die weg: een groep
+      //    leest een Dagzet alleen via `groep_dagzetten()`. Zie `dagzet-in-een-groep.test.ts`.
+      'houdt elke Dagzet privé in de tabel, ook een met een gekoppeld weekdoel en `visibility = group`',
       async () => {
         const privately = await rowCount(f.bob.db.from('daily_moves').select('id').eq('id', f.privateMoveId));
         const shared = await rowCount(f.bob.db.from('daily_moves').select('id').eq('id', f.sharedMoveId));
 
+        const eigen = await rowCount(f.alice.db.from('daily_moves').select('id').eq('id', f.sharedMoveId));
+
         expect(privately).toBe(0);
-        expect(shared).toBe(1);
+        expect(shared).toBe(0);
+        expect(eigen).toBe(1);
       },
       TEST_TIMEOUT,
     );
@@ -2039,7 +2044,8 @@ describe.skipIf(!rlsTestsConfigured)('RLS-policies met echte JWTs', () => {
           expect(preview.group_name).toBe('Buddygroep');
           expect(preview.member_count).toBe(2);
           expect(preview.detailed).toBe(false);
-          expect(preview.members).toHaveLength(2);
+          // QS8-947 (0371): ook anon krijgt geen ledenlijst meer, alleen het aantal.
+          expect(preview.members).toHaveLength(0);
         },
         TEST_TIMEOUT,
       );
@@ -2068,17 +2074,20 @@ describe.skipIf(!rlsTestsConfigured)('RLS-policies met echte JWTs', () => {
         TEST_TIMEOUT,
       );
 
-      // De toelating die daarbij hoort: wie ingelogd is, ziet wél het volledige
-      // beeld. Zonder deze test zou het dichtzetten van de anonieme kant
+      // De toelating die daarbij hoort: een lid ziet de doeltitels wel. Zonder deze test zou het dichtzetten van de anonieme kant
       // ongemerkt ook de feature zelf kunnen slopen.
       it(
-        'toont een ingelogde bezoeker wél de doeltitels',
+        'toont een lid wél de doeltitels en een ingelogde buitenstaander niet (QS8-947)',
         async () => {
+          const lid = (await g.lid.db.rpc('invite_preview', { code: g.code })).data as unknown as Preview;
+          expect(lid.detailed).toBe(true);
+          expect(lid.members.map((m) => m.goal_title)).toContain('Gekoppeld doel');
+
           const { data } = await g.buitenstaander.db.rpc('invite_preview', { code: g.code });
           const preview = data as unknown as Preview;
-
-          expect(preview.detailed).toBe(true);
-          expect(preview.members.map((m) => m.goal_title)).toContain('Gekoppeld doel');
+          expect(preview.detailed).toBe(false);
+          expect(preview.members).toHaveLength(0);
+          expect(JSON.stringify(preview)).not.toContain('Gekoppeld doel');
         },
         TEST_TIMEOUT,
       );
@@ -3335,20 +3344,31 @@ describe.skipIf(!rlsTestsConfigured)('RLS-policies met echte JWTs', () => {
    *    herkent uit `fill_approval_subject()` (0262). 📏 Van vijf rijen naar
    *    **negen**, alle negen met een grendel — dus deze lijst is leeg omdat er
    *    niets kaals ís, en niet omdat er niet gekeken wordt.
+   *    (Sinds 0386 staat er één rij in, met zijn reden.)
    *
    * ⚠️ **Blijft een register en wordt geen lege array zonder kop.** Komt er ooit
    *    weer een kale toewijzing bij, dan hoort daar een naam én een reden te
    *    staan — niet een stilzwijgend uitgebreide lijst.
    */
-  const KAAL_MET_REDEN: readonly string[] = [];
+  const KAAL_MET_REDEN: readonly string[] = [
+    // QS8-901 (0386): deze trigger zet niets terug en werpt niet. Hij kijkt of de foto anders is om het nummer van de
+    // speld te bepalen, en bij `null` ruimt hij de rest van de speld op. Dat een foto met een speld te verwijderen is,
+    // staat in `tests/rls/todofoto.test.ts`; zonder die tak werden daar 23 tests rood.
+    'todo_details.foto_id (zet_speldmoment)',
+  ];
 
   /**
    * ⚠️⚠️ **Hoeveel rijen de teller vindt, is zelf een bewaking — QS8-488.**
    *    Zonder dit getal is "niets kaals" ook waar zodra de detector versmalt, en
    *    dat is precies hoe deze suite groen bleef toen `groups` eruit viel. 📏 Op
    *    14-09-2026 zijn het er negen, over zes tabellen.
+   *
+   * ⚠️ **Acht sinds 0408 (QS8-987), en dat is wél een opruiming.** 📏 Met alleen
+   *    die ene foreign key terug op `set null` komt precies één rij terug:
+   *    `week_reviews.user_id`. Die kolom staat nu op `cascade`, dus er is niets
+   *    meer om door te laten.
    */
-  const MINSTENS_BEWAAKT = 9;
+  const MINSTENS_BEWAAKT = 8;
 
   describe('onveranderlijkheid tegenover on delete set null', () => {
     it(
@@ -3370,7 +3390,7 @@ describe.skipIf(!rlsTestsConfigured)('RLS-policies met echte JWTs', () => {
         //    Zie MINSTENS_BEWAAKT hierboven.
         expect(
           rijen.length,
-          'De teller vindt minder set-null-kolommen dan op 14-09-2026. Dat is ' +
+          'De teller vindt minder set-null-kolommen dan op 23-12-2026. Dat is ' +
             'geen opruiming maar blindheid: een trigger die van `:=` naar ' +
             '`raise` gaat, valt zonder deze regel stilzwijgend uit beeld — ' +
             'QS8-488.',

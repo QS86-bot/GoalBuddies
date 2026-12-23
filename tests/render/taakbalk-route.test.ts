@@ -6,6 +6,7 @@ import { act, createElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { t } from '@/shared/i18n';
+import { MENU_BESTEMMINGEN } from '@/shared/ui/tabbladen';
 
 import { renderScherm, routePad, ruimAllesOp } from './scherm';
 
@@ -16,9 +17,11 @@ import { renderScherm, routePad, ruimAllesOp } from './scherm';
  *    `schermingang:controle` bewijst hier niets (zie `tests/beloftes/menu-instellingen.test.ts`).
  *
  * IJKING — met de hand, 14-12-2026:
- *   a  `INSTELLINGEN_ITEM` uit `MENUGROEPEN` halen -> rood: 'volgorde', 'licht op'
+ *   a  `INSTELLINGEN_ITEM` uit `MENU_BESTEMMINGEN` halen -> rood: 'volgorde', 'licht op'
  *   d  `Taakbalk` weer over `TABBLADEN` laten lopen -> rood: 'volgorde', 'licht op' (AC1 blijft groen)
  *   f  `usePathname` in het harnas vast op '/' -> rood: 'licht op'
+ *   g  (QS8-1037, 23-12-2026) een `<Text accessibilityRole="header">Dagelijks</Text>` terug boven de items in
+ *      `Taakbalk` -> rood: 'geen groepskop'
  */
 vi.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
 (globalThis as { __DEV__?: boolean }).__DEV__ = false;
@@ -88,5 +91,21 @@ describe('Taakbalk: volgorde en bestemming', () => {
     const kop = document.querySelector<HTMLElement>('button[aria-expanded]');
     expect(kop?.getAttribute('aria-label')).toContain(t('tab.instellingen'));
     expect(kop?.getAttribute('aria-label')).not.toContain(t('tab.profiel'));
+  });
+});
+
+describe('Taakbalk: geen groepskoppen (QS8-1037)', () => {
+  it.each([390, 1280])('op %i breed staat er geen kop en geen "Dagelijks" of "Jij" in het menu', async (breedte) => {
+    // react-native-web leest de breedte uit `documentElement.clientWidth` (zie instellingenpanelen.test.ts).
+    Object.defineProperty(document.documentElement, 'clientWidth', { value: breedte, configurable: true });
+    window.dispatchEvent(new Event('resize'));
+    await toon('/');
+    await opendMenu();
+    const menu = document.querySelector<HTMLElement>('[role="navigation"]');
+    expect(menu).not.toBeNull();
+    expect(menu!.querySelectorAll('[role="heading"], h1, h2, h3, h4, h5, h6')).toHaveLength(0);
+    expect(menu!.textContent).not.toMatch(/Dagelijks|DAGELIJKS|\bJij\b|JIJ/);
+    expect(volgorde()).toEqual(MENU_BESTEMMINGEN.map((tab) => t(tab.sleutel)));
+    delete (document.documentElement as { clientWidth?: number }).clientWidth;
   });
 });

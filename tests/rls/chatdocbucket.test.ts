@@ -112,6 +112,8 @@ describe.runIf(beschikbaar)('de chatdoc-emmer (0240) en de twee remmen (0241)', 
       [alice, 'Alice'],
       [bob, 'Bob'],
       [carol, 'Carol'],
+      // Sinds QS8-988 telt een uploader zonder account niet mee.
+      ...uploaders.map((id) => [id, 'Uploader'] as const),
     ] as const) {
       psql(
         `insert into auth.users (id, email) values ('${id}', '${id}@chatdoc.local')
@@ -189,8 +191,8 @@ describe.runIf(beschikbaar)('de chatdoc-emmer (0240) en de twee remmen (0241)', 
       `delete from public.group_members where group_id in ('${groepA}', '${groepB}', '${groepArchief}')`,
     );
     psql(`delete from public.groups where id in ('${groepA}', '${groepB}', '${groepArchief}')`);
-    psql(`delete from public.profiles where id in ('${alice}', '${bob}', '${carol}')`);
-    psql(`delete from auth.users where id in ('${alice}', '${bob}', '${carol}')`);
+    psql(`delete from public.profiles where id in (${[alice, bob, carol, ...uploaders].map((id) => `'${id}'`).join(', ')})`);
+    psql(`delete from auth.users where id in (${[alice, bob, carol, ...uploaders].map((id) => `'${id}'`).join(', ')})`);
   });
 
   // -------------------------------------------------------------------------

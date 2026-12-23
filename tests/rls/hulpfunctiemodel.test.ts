@@ -86,6 +86,18 @@ const REGISTER: Readonly<Record<string, Rij>> = {
       'De schrijfkant. 0092 zette de archieftoets hier omdat tien schrijfpolicies ' +
       'hierlangs lopen; 0153 splitste de leeskant af als mag_groep_lezen().',
   },
+  goedkeuring_nodig: {
+    nietInactief: 0,
+    alleenActief: 1,
+    archief: true,
+    open: false,
+    reden:
+      'Geen autorisatiepoort maar een beslissing (0387, QS8-926): vraagt een voltooiing een buddy? Het lidmaatschap hier is ' +
+      'van de **eigenaar** van het doel, en `= \'active\'` is met opzet de strenge vorm: wie niet meer actief lid is van een ' +
+      'levende groep (geen `inactive`, geen gearchiveerde groep) heeft niemand die zijn week bevestigt, en dan is het antwoord ' +
+      '"ja, goedkeuring nodig" en dus het bestaande gedrag. Geen grant aan een client; bewaakt door ' +
+      '`tests/rls/zelf-bevestigen.test.ts` (15).',
+  },
   mag_melding_als_beheerder: {
     nietInactief: 1,
     alleenActief: 0,
@@ -121,6 +133,16 @@ const REGISTER: Readonly<Record<string, Rij>> = {
       'alleenActief: 0 en archief: false. Getoetst in ' +
       '`tests/rls/melding-komt-aan.test.ts`, met een groep die de échte matcher vormt ' +
       'en een fixture die zichzelf toetst op nul beheerders.',
+  },
+  mag_melding_als_afspraak: {
+    nietInactief: 1,
+    alleenActief: 0,
+    archief: false,
+    open: false,
+    reden:
+      'Route (c) voor een melding over een uitdagingsafspraak (0398, QS8-948): de platformbeheerder als er naast ' +
+      'schrijver en melder geen actieve beheerder is. Eén toets, `not exists`, en net als de andere routes zonder ' +
+      'archieftoets. Getoetst in tests/rls/uitdaging-melden.test.ts.',
   },
   moderatiepoort: {
     nietInactief: 1,
@@ -273,6 +295,16 @@ const REGISTER: Readonly<Record<string, Rij>> = {
       'Vraagt of iemand in deze groep een blokkade heeft met de aangeboden gebruiker ' +
       '(0145). Geen archieftoets: een blokkade geldt ook in een archief.',
   },
+  porpush_voor: {
+    nietInactief: 2,
+    alleenActief: 0,
+    archief: false,
+    open: false,
+    reden:
+      'Vraagt of de ontvanger een pushmelding over een por mag krijgen (0380, QS8-976). Twee lidmaatschapstoetsen, ' +
+      'gever en ontvanger, precies zoals `mijn_porren()`: wat de kaart op Vandaag niet toont, mag ook niet bellen. ' +
+      'Geen archieftoets, om dezelfde reden: het gaat om een por die er al ligt. Alleen voor `service_role`.',
+  },
   heeft_nog_beoordelaar: {
     nietInactief: 0,
     alleenActief: 2,
@@ -283,6 +315,17 @@ const REGISTER: Readonly<Record<string, Rij>> = {
       'hij is de spiegel van vastgelopen_goedkeuringen() (0147) en moet exact dezelfde ' +
       'verzameling opleveren. Gevolg is wél dat een adempauze niet als beoordelaar telt, ' +
       'anders dan overal elders. Staat als open vraag in docs/ENGINEER-REVIEW.md (04-09).',
+  },
+  groep_had_beoordelaar: {
+    nietInactief: 0,
+    alleenActief: 1,
+    archief: false,
+    open: false,
+    reden:
+      'De vraag vóór de handeling naast heeft_nog_beoordelaar() erna (0394, QS8-1021 B), ' +
+      'en daarom `= active` zoals die. Geen archieftoets: de groepsstatus toetsen de ' +
+      'twee triggers die hem aanroepen zelf, want bij archiveren is de groep op dat ' +
+      'moment al niet meer actief.',
   },
 };
 

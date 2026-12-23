@@ -108,7 +108,7 @@ function bevestigTekst(voorraad: number) {
     // ⚠️ QS8-861: hier stond sinds QS8-848 "Kies je liever een adempauze, doe dat dan eerst." Sinds 0353 geeft een
     //    adempauze ná de pas die pas terug, dus de volgorde doet er niet meer toe, en de zin stuurde de gebruiker weg
     //    van een route die punt én pas oplevert (naadreview 08-12-2026, B1).
-    uitleg: `${t('weekpas.achteraf_bevestig_reeks')} ${t('weekpas.achteraf_punt_eraf')} ${na} ${t('weekpas.achteraf_groep_ziet_niets')}`,
+    uitleg: `${t('weekpas.achteraf_bevestig_reeks')} ${t('weekpas.achteraf_punt_eraf')} ${na} ${t('weekpas.achteraf_wat_groep_ziet')}`,
     bevestig: t('weekpas.achteraf_bevestig_knop'),
   };
 }

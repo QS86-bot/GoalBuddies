@@ -7,9 +7,11 @@ import { t } from '@/shared/i18n';
 import { space, useTheme, vorm } from '@/shared/theme';
 import { AsyncView, Body, Caption, focusRing, Subheading } from '@/shared/ui';
 import { heeftGrofteWijzer, raakminimum } from '@/shared/ui/raakmaat';
+import { PorInstelling } from '@/schermen/porren/PorInstelling';
 import { Uiterlijkscherm } from '@/schermen/uiterlijk';
 
 import { AccountVerwijderen, Avatarkaart, Naamkaart } from './AccountPaneel';
+import { GroepstoestemmingPaneel } from './GroepstoestemmingPaneel';
 import { InstallerenPaneel } from './InstallerenPaneel';
 import { Blokkades, BuddyBijdrage, VindbaarInstelling } from './PrivacyPaneel';
 import {
@@ -17,6 +19,7 @@ import {
   Meldingen,
   MeldingsoortenInstelling,
   StilleUrenInstelling,
+  MeldingsrustInstelling,
 } from './MeldingenPaneel';
 import {
   TaalInstelling,
@@ -71,6 +74,7 @@ function MeldingenPaneel({ p, zet }: PaneelProps) {
         onOpgeslagen={zet}
       />
       <MeldingsoortenInstelling profiel={p} userId={p.id} onOpgeslagen={zet} />
+      <MeldingsrustInstelling profiel={p} userId={p.id} onOpgeslagen={zet} />
       <StilleUrenInstelling profiel={p} userId={p.id} onOpgeslagen={zet} />
     </>
   );
@@ -80,6 +84,8 @@ function PrivacyPaneel({ p, zet }: PaneelProps) {
   return (
     <>
       <VindbaarInstelling profiel={p} userId={p.id} onOpgeslagen={zet} />
+      <GroepstoestemmingPaneel />
+      <PorInstelling />
       <BuddyBijdrage userId={p.id} />
       <Blokkades />
     </>

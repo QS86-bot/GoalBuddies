@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { wordtZichtbaarBijUitstelverzoek } from '../../src/modules/commitments/stand';
-import { psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
+import { ANTWOORD_NEE, psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
  * Een weekbelofte in het datamodel, en de strafpaden slaan haar over —
@@ -67,7 +67,7 @@ begin
     values (v_a, 'Doel met een streefdatum', (now() at time zone '${tz}')::date - ${dagenTerug})
     returning id into v_g;
 
-  ${gekoppeld ? 'insert into goal_group_links (goal_id, group_id) values (v_g, v_grp);' : '-- niet gekoppeld'}
+  ${gekoppeld ? `${ANTWOORD_NEE} insert into goal_group_links (goal_id, group_id) values (v_g, v_grp);` : '-- niet gekoppeld'}
 
   create temp table proef (a uuid, b uuid, grp uuid, g uuid);
   insert into proef values (v_a, v_b, v_grp, v_g);

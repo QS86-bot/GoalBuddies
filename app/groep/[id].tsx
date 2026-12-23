@@ -6,8 +6,13 @@ import { StyleSheet, View } from 'react-native';
 import { clientEnv } from '@/lib/env';
 import { useProfiel, useSession } from '@/modules/auth';
 import {
+  fetchDezeWeek,
+  fetchPauzes,
+  fetchGroepXp,
   fetchGroep,
   klassementPlek,
+  kijkerOntbreekt,
+  leesVanafJa,
   fetchGroepsoverzicht,
   fetchGroepsteller,
   fetchKettingStand,
@@ -19,6 +24,9 @@ import {
   isHuddledagVandaag,
   koppelDoelAanGroep,
   ontkoppelDoelVanGroep,
+  type DezeWeekPerLid,
+  type PauzePerLid,
+  type NiveauPerLid,
   type Groep,
   type Groepslid,
   type Groepsteller,
@@ -31,6 +39,7 @@ import {
   zichtbaarheidLabels,
 } from '@/modules/buddies';
 import { fetchStrafDoelen } from '@/modules/commitments';
+import { fetchGroepsdagzetten } from '@/modules/completions';
 import { fetchGroepshelden, heldTekstSleutel, type Groepsheldrij } from '@/modules/helden';
 import {
   beslisDeadlineVerzoek,
@@ -39,7 +48,18 @@ import {
   type DeadlineVerzoek,
 } from '@/modules/goals';
 import { fetchIsTeamgroep } from '@/modules/organisaties';
-import { DempGroep, groepInhoud, KlassementUitnodiging } from '@/schermen/groep';
+import { DeelStap } from '@/schermen/doel/DeelBevestiging';
+import {
+  DempGroep,
+  GroepsDagzetten,
+  groepInhoud,
+  GroepstakenKaart,
+  KlassementNiemand,
+  KlassementUitnodiging,
+  ToestemmingVraag,
+  UitdagingBanner,
+  type DagzettenUitkomst,
+} from '@/schermen/groep';
 import { AlleKlassementenKnop, KlassementRegel } from '@/schermen/klassementen';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { toonDatum } from '@/shared/time';
@@ -63,6 +83,7 @@ import {
   Screen,
   Sectie,
   Regel,
+  Subheading,
   knoppenrij,
   Knoppenrij,
 } from '@/shared/ui';
@@ -118,6 +139,21 @@ function kopVan(stand: { readonly groep: { readonly name: string } | null } | un
     : t('groepdetail.titel_naam', { naam: stand.groep.name });
 }
 
+/**
+ * De hulptekst bij de ledenlijst. De uitleg over "deze week" staat er alleen als er iemand is die het deelt: in een
+ * teamgroep of een groep zonder ja zou ze een regel uitleggen die nergens staat.
+ */
+function ledenHulp({ groep, dezeWeek, pauzes }: Pick<Stand, 'groep' | 'dezeWeek' | 'pauzes'>): string | undefined {
+  // ⚠️ Deze uitleg gaat over wat de groep ziet en blijft dus in beeld (register van QS8-920); de uitleg van het
+  //    bolletje staat sinds QS8-920 achter de i. Batch M: de pauzezin van QS8-958 hoort bij wat de groep ziet.
+  const zinnen: string[] = [];
+  if (groep !== null && dezeWeek !== null && dezeWeek.size > 0) {
+    zinnen.push(t('groepdetail.deze_week_uitleg', { dag: huddledagLabel(groep.huddle_day).toLowerCase() }));
+  }
+  if (pauzes.size > 0) zinnen.push(t('groepdetail.pauze_uitleg'));
+  return zinnen.length === 0 ? undefined : zinnen.join(' ');
+}
+
 export default function GroepDetail() {
   useVolgTaal();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -169,6 +205,8 @@ export default function GroepDetail() {
       >
         {(s) => (
           <View style={styles.lijst}>
+            {/* QS8-925: bovenaan, want het is een vraag aan jou. Verdwijnt zodra je ja of nee zei. */}
+            <ToestemmingVraag groupId={id ?? ''} />
             {/*
               ⚠️ **De stand hoort hier te staan en niet alleen op het beheerscherm.**
                  Tot 24-08 kon een gewoon lid nergens zien of zijn groep open of
@@ -195,8 +233,11 @@ export default function GroepDetail() {
               <Caption>
                 {t('groepdetail.inhoud', {
                   onderdelen: groepInhoud({
-                    klassement: klassementPlek(s.klassement, s.groep, s.beheerder, s.uitnodigingWeg) === 'lijst',
+                    klassement: ['lijst', 'niemand'].includes(
+                      klassementPlek(s.klassement, s.groep, s.beheerder, s.uitnodigingWeg),
+                    ),
                     helden: s.groep.zichtbaarheid === 'open' && !isTeamgroep(s.groep),
+                    dagzetten: s.dagzetten.staat === 'ok' && s.dagzetten.pagina.rijen.length > 0,
                     kanUitnodigen:
                       deelbaarBericht(s.groep, clientEnv().appUrl, profiel?.display_name) !== null,
                   })
@@ -211,6 +252,9 @@ export default function GroepDetail() {
                 <Body muted>{t('groepdetail.slaapt')}</Body>
               </Card>
             ) : null}
+
+            {/* De aftelling van een uitdaging (QS8-935). Teamgroep, automatische groep en archief: de database geeft niets. */}
+            {s.groep === null ? null : <UitdagingBanner groep={s.groep} />}
 
             {/*
               ⚠️ Bovenaan, vóór de ledenlijst. QS8-80 vraagt De Ketting als "de
@@ -264,7 +308,7 @@ export default function GroepDetail() {
                    niet: MemberRow laat een leeg vak zien in plaats van een grijs
                    kruisje.
               */}
-              <Sectie symbool="leden" kop={t('groepscherm.wie_meedoen')} toelichting={t('groepdetail.bolletje_uitleg')} acties={<Pictogramknop glyph="account-multiple-outline" accessibilityLabel={t('groepdetail.naar_leden')} onPress={() => router.push(`/groep/leden/${id}`)} />} />
+              <Sectie symbool="leden" kop={t('groepscherm.wie_meedoen')} hulp={ledenHulp(s)} toelichting={t('groepdetail.bolletje_uitleg')} acties={<Pictogramknop glyph="account-multiple-outline" accessibilityLabel={t('groepdetail.naar_leden')} onPress={() => router.push(`/groep/leden/${id}`)} />} />
 
               {s.overzicht.rijen.map((lid) => (
                 <MemberRow
@@ -273,8 +317,15 @@ export default function GroepDetail() {
                   streak={lid.current_streak ?? 0}
                   closedThisPeriod={lid.closed_this_period}
                   bestStreak={lid.best_streak}
+                  // ⚠️ `?? null` en nooit een standaard: wie er niet in staat, deelt dit niet of nog niet (QS8-927).
+                  dezeWeek={s.dezeWeek?.get(lid.user_id) ?? null}
+                  pauze={s.pauzes.get(lid.user_id) ?? null}
+                  niveau={s.niveaus.get(lid.user_id) ?? null}
                 />
               ))}
+
+              {/* Eén regel over de lijst en niet per lid: bij een storing weten we van niemand iets. */}
+              {s.dezeWeek === null ? <Caption>{t('groepdetail.deze_week_mislukt')}</Caption> : null}
 
               {s.overzicht.meer ? (
                 <Caption>
@@ -293,6 +344,9 @@ export default function GroepDetail() {
               */}
             </Card>
 
+            {/* QS8-956: alleen als iemand er een deelde. Een lege kaart zou zeggen dat er iets ontbreekt (domeinregel 9). */}
+            <GroepsDagzetten groupId={id ?? ''} uitkomst={s.dagzetten} onHerlaad={herlaad} />
+
             {/*
               ⚠️ **Ná de ledenlijst en niet ervoor.** Het eerste wat je op dit
                  scherm ziet hoort te zijn wat jullie sámen hebben en wie er
@@ -309,8 +363,15 @@ export default function GroepDetail() {
             */}
             {klassementPlek(s.klassement, s.groep, s.beheerder, s.uitnodigingWeg) === 'uitnodiging' ? (
               <KlassementUitnodiging groupId={s.groep?.id ?? ''} userId={userId ?? ''} onTerug={herlaad} />
+            ) : klassementPlek(s.klassement, s.groep, s.beheerder, s.uitnodigingWeg) === 'niemand' ? (
+              <KlassementNiemand />
             ) : (
-              <GroepsklassementKaart uitkomst={s.klassement} onOpnieuw={herlaad} />
+              <GroepsklassementKaart
+                uitkomst={s.klassement}
+                vanafJa={leesVanafJa(s.groep)}
+                mijnId={userId ?? ''}
+                onOpnieuw={herlaad}
+              />
             )}
 
             {/*
@@ -346,6 +407,8 @@ export default function GroepDetail() {
               </>} />
             </Card>
 
+            {isTeamgroep(s.groep) ? null : <GroepstakenKaart key={id} groupId={id ?? ''} userId={userId ?? ''} />}
+
             <TeamdoelenIngang groupId={id} />
 
             {userId ? (
@@ -366,6 +429,8 @@ export default function GroepDetail() {
 
             <KoppelDoel
               groupId={id ?? ''}
+              naam={s.groep?.name ?? ''}
+              organisatie={s.groep?.organization_id ?? null}
               zichtbaarheid={(s.groep?.zichtbaarheid ?? 'beschermd') as Zichtbaarheid}
               onGekoppeld={herlaad}
             />
@@ -813,10 +878,14 @@ function DoelKaart({
  */
 function KoppelDoel({
   groupId,
+  naam,
+  organisatie,
   zichtbaarheid,
   onGekoppeld,
 }: {
   readonly groupId: string;
+  readonly naam: string;
+  readonly organisatie: string | null;
   /**
    * ⚠️ **Deze prop bestaat omdat de uitleg erboven anders liegt.** Tot 24-08 stond
    *    er onvoorwaardelijk "niet je weken"; sinds migratie 0077 deelt koppelen in
@@ -834,6 +903,9 @@ function KoppelDoel({
 
   const [bezig, setBezig] = useState<string | null>(null);
   const [fout, setFout] = useState<string | null>(null);
+  /** Het doel waarvoor de database eerst een antwoord of een bevestiging wil (QS8-977). */
+  const [gevraagd, setGevraagd] = useState<string | null>(null);
+  const groep = { group_id: groupId, name: naam, zichtbaarheid, organization_id: organisatie };
 
   // ⚠️ **Eén vraag die serverzijdig uitsluit, en geen aftrekking op pagina 0 —
   //    QS8-342.** Hier stond `fetchDoelen(userId)` met de gekoppelde doelen
@@ -850,6 +922,13 @@ function KoppelDoel({
     [userId, groupId],
   );
 
+  /** Na een bevestiging: dezelfde verversing als na een gewone koppeling. */
+  function gedeeld() {
+    setGevraagd(null);
+    herlaadLijst();
+    onGekoppeld();
+  }
+
   async function koppel(goalId: string) {
     setBezig(goalId);
     setFout(null);
@@ -858,9 +937,11 @@ function KoppelDoel({
     setBezig(null);
 
     if (!uitkomst.ok) {
-      setFout(uitkomst.melding);
+      if (uitkomst.vraagtBevestiging) setGevraagd(goalId);
+      else setFout(uitkomst.melding);
       return;
     }
+
 
     // ⚠️ **Deze lijst herlaadt zichzelf, en dat is niet dubbelop — QS8-342
     //    criterium 3.** `onGekoppeld` is de `herlaad` van het gróepsscherm, en die
@@ -893,18 +974,33 @@ function KoppelDoel({
         }}
       >
         {(lijst) => (
-          <Knoppenrij>
-            {lijst.map((doel) => (
-              <Button
-                key={doel.id}
-                variant="secundair"
-                busy={bezig === doel.id}
-                onPress={() => void koppel(doel.id)}
-              >
-                {doel.title}
-              </Button>
-            ))}
-          </Knoppenrij>
+          <>
+            <Knoppenrij>
+              {lijst.filter((doel) => doel.id !== gevraagd).map((doel) => (
+                <Button
+                  key={doel.id}
+                  variant="secundair"
+                  busy={bezig === doel.id}
+                  onPress={() => void koppel(doel.id)}
+                >
+                  {doel.title}
+                </Button>
+              ))}
+            </Knoppenrij>
+            {/* De deelvraag van QS8-977 staat onder de rij, in een eigen kaart (de rij van main draagt alleen knoppen). */}
+            {lijst
+              .filter((doel) => doel.id === gevraagd)
+              .map((doel) => (
+                <Card nested key={doel.id}>
+                  <Subheading>{doel.title}</Subheading>
+                  <DeelStap goalId={doel.id} groep={groep} onKlaar={gedeeld} onVerouderd={onGekoppeld}>
+                    <Button variant="secundair" busy={bezig === doel.id} onPress={() => void koppel(doel.id)}>
+                      {doel.title}
+                    </Button>
+                  </DeelStap>
+                </Card>
+              ))}
+          </>
         )}
       </AsyncView>
 
@@ -943,9 +1039,14 @@ function KoppelDoel({
  */
 function GroepsklassementKaart({
   uitkomst,
+  vanafJa,
+  mijnId,
   onOpnieuw,
 }: {
   readonly uitkomst: KlassementUitkomst;
+  /** Kiest alleen de uitleg erboven (0371); wie erin staat beslist de RPC. */
+  readonly vanafJa: boolean;
+  readonly mijnId: string;
   readonly onOpnieuw: () => void;
 }) {
   if (uitkomst.staat === 'fout') {
@@ -967,13 +1068,19 @@ function GroepsklassementKaart({
 
   return (
     <Card>
-      <Sectie symbool="klassement" kop={t('klassement.kop')} hulp={t('klassement.uitleg')} acties={<AlleKlassementenKnop />} />
+      <Sectie
+        symbool="klassement"
+        kop={t('klassement.kop')}
+        hulp={vanafJa ? t('klassement.uitleg_ja') : t('klassement.uitleg')}
+        acties={<AlleKlassementenKnop />}
+      />
 
       {iedereenOpNul ? (
         <Body muted>{t('klassement.leeg')}</Body>
       ) : (
         rijen.map((rij) => <KlassementRegel key={rij.userId} rij={rij} />)
       )}
+      {kijkerOntbreekt(rijen.map((r) => r.userId), !meer, mijnId) ? <Caption>{t('klassement.jij_niet')}</Caption> : null}
 
       {meer ? (
         <Caption>{t('klassement.van_totaal', { getoond: rijen.length, totaal })}</Caption>
@@ -1120,11 +1227,48 @@ interface Stand {
   readonly overzicht: Pagina<Groepslid>;
   readonly beheerder: boolean;
   readonly ketting: KettingUitkomst;
+  /** Wie deze groepsweek al iets deed, van wie dat deelt (QS8-927). `null` is een storing. */
+  readonly dezeWeek: DezeWeekPerLid | null;
+  /** Wie een adempauze of een weekpas heeft, van wie dat deelt (QS8-958). */
+  readonly pauzes: PauzePerLid;
+  /** Niveau en XP van wie dat deelt (QS8-957). Leeg bij een storing. */
+  readonly niveaus: NiveauPerLid;
   readonly teller: TellerUitkomst;
   readonly klassement: KlassementUitkomst;
   readonly helden: HeldenUitkomst;
+  readonly dagzetten: DagzettenUitkomst;
   /** QS8-784: heeft deze beheerder de uitnodigingskaart hier weggeklikt? Een mislukte lezing is `false`. */
   readonly uitnodigingWeg: boolean;
+}
+
+/** De stand als de groep niet bestaat of niet van jou is. */
+const GEEN_GROEP: Stand = {
+  groep: null,
+  overzicht: { rijen: [], totaal: 0, meer: false },
+  beheerder: false,
+  ketting: { staat: 'geen-lid' },
+  dezeWeek: new Map(),
+  pauzes: new Map(),
+  niveaus: new Map(),
+  teller: { staat: 'geen-lid' },
+  klassement: { staat: 'ok', pagina: { rijen: [], totaal: 0, meer: false } },
+  helden: { staat: 'ok', pagina: { rijen: [], totaal: 0, meer: false } },
+  dagzetten: { staat: 'ok', pagina: { rijen: [], meer: false } },
+  uitnodigingWeg: false,
+};
+
+/**
+ * Wat er per lid over nu te zeggen is: iets gedaan (QS8-927) en een adempauze of weekpas (QS8-958). Werpt niet.
+ *
+ * ⚠️ `periode` is die van het overzicht: de database accepteert alleen de lopende groepsweek.
+ * ⚠️ Weten we niet wie er pauzeert, dan zeggen we van niemand "nog niet": dat kan iemand met een adempauze zijn.
+ */
+async function laadWeekrijen(
+  groupId: string,
+  periode: ReturnType<typeof huidigeGroepsperiode>,
+): Promise<Pick<Stand, 'dezeWeek' | 'pauzes'>> {
+  const [dezeWeek, pauzes] = await Promise.all([fetchDezeWeek(groupId, periode), fetchPauzes(groupId)]);
+  return pauzes === null ? { dezeWeek: null, pauzes: new Map() } : { dezeWeek, pauzes };
 }
 
 /**
@@ -1142,16 +1286,7 @@ async function laadGroep(groupId: string, userId: string): Promise<Stand> {
   const groep = await fetchGroep(groupId);
 
   if (groep === null) {
-    return {
-      groep: null,
-      overzicht: { rijen: [], totaal: 0, meer: false },
-      beheerder: false,
-      ketting: { staat: 'geen-lid' },
-      teller: { staat: 'geen-lid' },
-      klassement: { staat: 'ok', pagina: { rijen: [], totaal: 0, meer: false } },
-      helden: { staat: 'ok', pagina: { rijen: [], totaal: 0, meer: false } },
-      uitnodigingWeg: false,
-    };
+    return GEEN_GROEP;
   }
 
   // ⚠️ Dezelfde periode voor het overzicht én voor De Ketting. Zou elk zijn
@@ -1163,7 +1298,7 @@ async function laadGroep(groupId: string, userId: string): Promise<Stand> {
   //    kaal in deze `Promise.all`, dan zette één hik in `ketting_stand()` het
   //    hele groepsoverzicht in de foutstand — ledenlijst, chat en al. Bevinding
   //    van de security- en de gebruikersreview, allebei.
-  const [overzicht, lidmaatschap, ketting, teller, klassement, helden, uitnodigingWeg] = await Promise.all([
+  const [overzicht, lidmaatschap, ketting, teller, klassement, helden, dagzetten, uitnodigingWeg, weekrijen, niveaus] = await Promise.all([
     fetchGroepsoverzicht(groupId, periode),
     fetchMijnLidmaatschap(groupId, userId),
     fetchKettingStand(groupId, periode)
@@ -1186,9 +1321,14 @@ async function laadGroep(groupId: string, userId: string): Promise<Stand> {
     fetchGroepshelden(groupId)
       .then((pagina): HeldenUitkomst => ({ staat: 'ok', pagina }))
       .catch((): HeldenUitkomst => ({ staat: 'fout' })),
+    fetchGroepsdagzetten(groupId)
+      .then((pagina): DagzettenUitkomst => ({ staat: 'ok', pagina }))
+      .catch((): DagzettenUitkomst => ({ staat: 'fout' })),
     // ⚠️ QS8-784: één opzoeking op de primaire sleutel, voor elk lid; een niet-beheerder heeft er nooit een rij.
     //    Werpt niet: een mislukte lezing is `false`, en dan staat de kaart er (zie `fetchUitnodigingWeg`).
     fetchUitnodigingWeg(groupId, userId),
+    laadWeekrijen(groupId, periode),
+    fetchGroepXp(groupId),
   ]);
 
   return {
@@ -1196,9 +1336,12 @@ async function laadGroep(groupId: string, userId: string): Promise<Stand> {
     overzicht,
     beheerder: lidmaatschap?.role === 'admin',
     ketting,
+    ...weekrijen,
+    niveaus,
     teller,
     klassement,
     helden,
+    dagzetten,
     uitnodigingWeg,
   };
 }
@@ -1233,6 +1376,7 @@ function TeamdoelenIngang({ groupId }: { readonly groupId: string }) {
 
 const styles = StyleSheet.create({
   lijst: { gap: space.blokGap },
+  volleBreedte: { width: '100%' },
   // ⚠️ Eén zin en geen twee kolommen, dus geen `space-between`: een naam mag
   //    80 tekens zijn (`profiles.display_name`) en duwde de held anders van het
   //    scherm. Gevonden in de gebruikersreview.

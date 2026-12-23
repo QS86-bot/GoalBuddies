@@ -1,10 +1,15 @@
 import {
+  addDays,
+  daysBetween,
   groupPeriod,
+  isGeldigeIsoDatum,
   isGeldigeTijdzone,
   localDateIn,
+  nextCycle,
   now,
   type GroupClock,
   type Groepsperiode,
+  type IsoDate,
   type Weekday,
 } from '../../shared/time';
 import { reportError } from '../../lib/observability';
@@ -117,4 +122,73 @@ export function isHuddledagVandaag(groep: {
   readonly tz: string;
 }): boolean {
   return isHuddledagOp(groep, now());
+}
+
+// ---------------------------------------------------------------------------
+// De aftelling van een uitdaging — QS8-935
+// ---------------------------------------------------------------------------
+
+/** De twee startdatums die een beheerder kan kiezen: de lopende of de volgende groepsperiode. */
+export function uitdagingsstarten(
+  groep: { readonly huddle_day: number; readonly tz: string },
+  moment: Date,
+): { readonly lopend: IsoDate; readonly volgend: IsoDate } {
+  const periode = groepsperiodeVan(groep, moment);
+  return { lopend: periode.startDate, volgend: nextCycle(periode).startDate };
+}
+
+/** De laatste dag van een uitdaging van `weken` groepsperioden. Die dag telt mee, zoals `ends_on` in de database. */
+export function uitdagingseinde(start: IsoDate, weken: number): IsoDate {
+  return addDays(start, weken * 7 - 1);
+}
+
+export type Aftelling =
+  /** Hij begint over `dagen` dagen. */
+  | { readonly fase: 'gepland'; readonly dagen: number }
+  /** Hij loopt nog `dagen` dagen, vandaag meegeteld: op de laatste dag is dat 1. */
+  | { readonly fase: 'loopt'; readonly dagen: number; readonly week: number; readonly weken: number }
+  | { readonly fase: 'voorbij' };
+
+/**
+ * Hoe ver is de uitdaging, op de klok van de groep?
+ *
+ * ⚠️ **"Vandaag" is de dag van de gróép en niet van het toestel.** Leden in twee tijdzones zien dus hetzelfde getal.
+ *
+ * ⚠️ **De week telt terug vanaf het einde**, in groepsperioden die ná de lopende nog komen. Verzet een beheerder de
+ *    huddledag, dan blijven de datums van de uitdaging staan (ze zijn al aan de groep getoond) en vallen de perioden er
+ *    niet meer precies op. Vooruit tellen gaf dan "week 5 van 4"; terugtellen eindigt altijd op de laatste week.
+ *
+ * Geeft `null` bij een zone die dit toestel niet kent of een datum die er geen is: geen aftelling is beter dan een
+ * RangeError op het renderpad (QS8-705).
+ */
+export function aftellingVan(
+  groep: { readonly huddle_day: number; readonly tz: string },
+  uitdaging: { readonly starts_on: string; readonly ends_on: string },
+  moment: Date,
+): Aftelling | null {
+  const { starts_on: van, ends_on: tot } = uitdaging;
+  if (!isGeldigeIsoDatum(van) || !isGeldigeIsoDatum(tot)) return null;
+  if (!isGeldigeTijdzone(groep.tz)) {
+    meldOnbekendeZoneEenmaal(groep.tz);
+    return null;
+  }
+
+  const periode = groepsperiodeVan(groep, moment);
+  const vandaag = localDateIn(periode.tz, moment);
+  const start = van as IsoDate;
+  const einde = tot as IsoDate;
+
+  if (vandaag < start) return { fase: 'gepland', dagen: daysBetween(vandaag, start) };
+  if (vandaag > einde) return { fase: 'voorbij' };
+
+  const weken = Math.round((daysBetween(start, einde) + 1) / 7);
+  let nogTeGaan = 0;
+  for (let p = nextCycle(periode); p.startDate <= einde; p = nextCycle(p)) nogTeGaan += 1;
+
+  return {
+    fase: 'loopt',
+    dagen: daysBetween(vandaag, einde) + 1,
+    week: Math.max(1, weken - nogTeGaan),
+    weken,
+  };
 }

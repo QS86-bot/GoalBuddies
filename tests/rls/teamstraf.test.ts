@@ -111,7 +111,7 @@ describe.runIf(rlsTestsConfigured)('een teamstraf blijft in het team (QS8-660)',
     // op aandeel[1] staat dan al een open straf van de M1-toets.
     for (const titel of ['Kwartaal', 'Halfjaar', 'Jaar']) {
       const td = await rpc(bert, 'maak_teamdoel', { p_group_id: team, p_titel: titel, p_streefdatum: datum(90) });
-      const a = await rpc(bert, 'neem_aandeel', { p_team_goal_id: (td.data as { team_goal_id: string }).team_goal_id });
+      const a = await rpc(bert, 'neem_aandeel', { p_team_goal_id: (td.data as { team_goal_id: string }).team_goal_id, p_antwoord: 'nee' });
       expect(uitkomst(a)).toBe('ok');
       aandeel.push((a.data as { goal_id: string }).goal_id);
     }
@@ -332,5 +332,20 @@ describe.runIf(rlsTestsConfigured)('een teamstraf blijft in het team (QS8-660)',
     expect(uitkomst(getuige)).toBe('getuige_leest_hem_niet');
     const af = await rpc(bert, 'herstel_stuurloze_straf', { p_commitment_id: id, p_actie: 'afwikkelen', p_bevestigd: true });
     expect(uitkomst(af)).toBe('ok');
+  }, TEST_TIMEOUT);
+
+  // ⚠️ QS8-994 (0416): bert zit hier niet meer in het team en houdt zijn aandeel. Rood gemaakt
+  //    door blok 1c uit `bewaak_teamstraf()` te halen: dan krijgt anna 42501 en de rest de hint.
+  it('verraadt een eigenaar die het team verliet niet wie er nog in zit', async () => {
+    // ⚠️ Anna maakte het team maar zat er zelf niet in. Zonder deze regels is het team leeg en
+    //    meet de toets niets: gemeten, hij bleef groen zonder blok 1c.
+    const { data: g } = await adminDb().from('groups').select('invite_code').eq('id', team).single();
+    expect(uitkomst(await rpc(anna, 'join_group_with_code', { code: (g as { invite_code: string }).invite_code }))).toBe('ok');
+    const getuigen = { teamlid: anna.id, oudTeamlid: cleo.id, onbekend: crypto.randomUUID() };
+    // Cleo deelt nog een vriendengroep met bert; anna deelt niets meer met hem.
+    for (const [wie, persoon] of Object.entries(getuigen)) {
+      const r = await leg(bert, straf(aandeel[2]!, { persoon }));
+      expect([wie, r.error?.code, r.error?.hint]).toEqual([wie, '23514', TEAMSTRAF_HINT]);
+    }
   }, TEST_TIMEOUT);
 });

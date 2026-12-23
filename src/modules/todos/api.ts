@@ -6,7 +6,22 @@ import { t } from '../../shared/i18n';
 import { now } from '../../shared/time';
 
 import {
+  KOLOMMEN,
+  leesTaken,
+  schrijfAfhandeldatum,
+  schrijfDeling,
+  schrijfOmschrijving,
+  wisOmschrijving,
+  type Schrijfuitkomst,
+  type TaakMetVelden,
+  type TaakveldenDb,
+  leesGeslotenGroepen,
+  type Deelgroep,
+} from './taakvelden';
+import {
   VOLGORDE_MAX,
+  afhandeldatumSchema,
+  omschrijvingSchema,
   taakInvoerSchema,
   taakPatchSchema,
   type TaakInvoer,
@@ -21,16 +36,27 @@ import {
  *    telt. Er staat hier dus met opzet geen enkele aanroep naar `points_ledger`,
  *    `user_streaks` of `completion_approvals`.
  *
- * ⚠️ **Alles is eigenaar-only.** De RLS-policies van 0246 filteren op
- *    `user_id = (select auth.uid())`; deze functies leunen daarop en niet op een
- *    filter dat ze zelf meesturen. Het `eq('user_id', …)` in `fetchTaken()` is
- *    er voor de índex en niet voor de autorisatie — zie de aantekening daar.
+ * ⚠️ **Schrijven is eigenaar-only; lezen niet meer sinds 0248.** De policies zijn
+ *    de grens. Het `eq('user_id', …)` bij het lezen houdt de gedeelde taken van
+ *    een ander uit je eigen lijst — zie de aantekening bij `fetchTaken()`.
  */
 
-export type Taak = Pick<
+/** De taak zelf, zoals een schrijfactie hem teruggeeft. */
+export type Taakrij = Pick<
   Tables<'todo_items'>,
   'id' | 'body' | 'done_at' | 'order_index' | 'created_at' | 'visibility' | 'shared_group_id'
 >;
+
+/** Een taak uit De Lijst, met wat er sinds QS8-906 bij hoort. */
+export type Taak = Taakrij & {
+  /** ISO-datum. Alleen de eigenaar leest hem, ook bij een gedeelde taak. */
+  readonly afhandeldatum: string | null;
+  readonly omschrijving: string | null;
+  /** De groep die de omschrijving leest, of `null`. Staat los van `shared_group_id`. */
+  readonly omschrijving_gedeeld_met: string | null;
+  /** De foto waar deze taak op geprikt is, of `null`. Alleen van de eigenaar (QS8-901). */
+  readonly foto_id: string | null;
+};
 
 /**
  * ⚠️ Gepagineerd, altijd — CLAUDE.md schaalbaarheidsregel 10. Een to-do lijst
@@ -39,7 +65,20 @@ export type Taak = Pick<
  */
 export const TAKEN_PER_PAGINA = 20;
 
-const KOLOMMEN = 'id, body, done_at, order_index, created_at, visibility, shared_group_id';
+/** Zie de typebrug in `taakvelden.ts`. */
+function db(): TaakveldenDb {
+  return supabase() as unknown as TaakveldenDb;
+}
+
+function naarTaak({ todo_details, todo_omschrijvingen, ...rij }: TaakMetVelden): Taak {
+  return {
+    ...rij,
+    afhandeldatum: todo_details?.afhandeldatum ?? null,
+    omschrijving: todo_omschrijvingen?.tekst ?? null,
+    omschrijving_gedeeld_met: todo_omschrijvingen?.gedeeld_met ?? null,
+    foto_id: todo_details?.foto_id ?? null,
+  };
+}
 
 /**
  * Eén pagina van je eigen lijst: open taken eerst, afgevinkte eronder.
@@ -50,8 +89,9 @@ const KOLOMMEN = 'id, body, done_at, order_index, created_at, visibility, shared
  *    de groepering klopt dan per pagina en niet voor de lijst.
  *
  * ⚠️ `done_at` nulls first is de eerste sleutel: `null` betekent "nog te doen".
+ *    Daarna de afhandeldatum, met de taken zonder datum achteraan (QS8-906).
  *    Daarna de volgorde die de gebruiker zelf zet, en `created_at` als
- *    tiebreak — zonder die derde sleutel is de volgorde van twee taken met
+ *    tiebreak — zonder die laatste sleutel is de volgorde van twee taken met
  *    hetzelfde `order_index` niet vastgelegd, en dan springt de lijst tussen
  *    twee ronden.
  *
@@ -85,21 +125,17 @@ export async function fetchTaken(
   const pagina = opties.pagina ?? 0;
   const van = pagina * TAKEN_PER_PAGINA;
 
-  const { data, error, count } = await supabase()
-    .from('todo_items')
-    .select(KOLOMMEN, { count: 'exact' })
-    .eq('user_id', userId)
-    .order('done_at', { ascending: true, nullsFirst: true })
-    .order('order_index', { ascending: true })
-    .order('created_at', { ascending: true })
-    .range(van, van + TAKEN_PER_PAGINA - 1);
+  const { data, error, count } = await leesTaken(db(), userId, {
+    van,
+    tot: van + TAKEN_PER_PAGINA - 1,
+  });
 
   if (error) {
     reportError(error, 'todos.list', { user_id: userId });
     throw new Error(t('lijst.laden_mislukt'));
   }
 
-  const rijen = data ?? [];
+  const rijen = (data ?? []).map(naarTaak);
   const totaal = count ?? rijen.length;
 
   return { rijen, totaal, meer: van + rijen.length < totaal };
@@ -119,7 +155,7 @@ export async function fetchTaken(
  *    `verzetTaak()` hieronder kan zo'n paar niet uit elkaar halen, en die zegt
  *    dat ook.
  */
-export async function maakTaak(userId: string, invoer: TaakInvoer): Promise<Resultaat<Taak>> {
+export async function maakTaak(userId: string, invoer: TaakInvoer): Promise<Resultaat<Taakrij>> {
   const gevalideerd = taakInvoerSchema.safeParse(invoer);
   if (!gevalideerd.success) {
     return { ok: false, melding: invoerfout(gevalideerd.error, t('lijst.invoer')) };
@@ -175,7 +211,7 @@ export async function maakTaak(userId: string, invoer: TaakInvoer): Promise<Resu
  *    gaan hangen, dan hoort dit een RPC te worden met `now()` van de database —
  *    want dan is een verzette systeemklok een scoregat.
  */
-export async function zetAfgevinkt(id: string, af: boolean): Promise<Resultaat<Taak>> {
+export async function zetAfgevinkt(id: string, af: boolean): Promise<Resultaat<Taakrij>> {
   // ⚠️ **Geen `{ done_at }`-verkorting, en dat is geen stijl.**
   //    `scripts/kolomrechten-controle.mjs` leest de kolomnamen uit deze aanroep
   //    om ze naast de kolomgrant te leggen, en een verkorte sleutel is voor die
@@ -221,7 +257,7 @@ export async function zetAfgevinkt(id: string, af: boolean): Promise<Resultaat<T
  *    die de database doorlaat; sinds 4.6 telt hij codepunten (QS8-673), maar
  *    `telTekens()` volgt de database en niet de dependency. QS8-118.
  */
-export async function zetTekst(id: string, tekst: string): Promise<Resultaat<Taak>> {
+export async function zetTekst(id: string, tekst: string): Promise<Resultaat<Taakrij>> {
   const gevalideerd = taakPatchSchema.safeParse({ body: tekst });
   if (!gevalideerd.success) {
     return { ok: false, melding: invoerfout(gevalideerd.error, t('lijst.invoer')) };
@@ -268,7 +304,7 @@ export async function zetTekst(id: string, tekst: string): Promise<Resultaat<Taa
  *    functie met zoveel woorden in plaats van stil te slagen. Dat gebeurt alleen
  *    als twee toestellen tegelijk een taak toevoegden — zie `maakTaak()`.
  */
-export async function verzetTaak(deze: Taak, die: Taak): Promise<Resultaat<true>> {
+export async function verzetTaak(deze: Taakrij, die: Taakrij): Promise<Resultaat<true>> {
   if (deze.order_index === die.order_index) {
     return { ok: false, melding: t('lijst.verzetten_gelijk') };
   }
@@ -293,7 +329,7 @@ export async function verzetTaak(deze: Taak, die: Taak): Promise<Resultaat<true>
  *    versie bouwde de patch met voorwaardelijke spreads, en de controle meldde
  *    `body`, `done_at` en `order_index` alle drie als grant zonder gebruiker.
  */
-async function zetVolgorde(id: string, plek: number): Promise<Resultaat<Taak>> {
+async function zetVolgorde(id: string, plek: number): Promise<Resultaat<Taakrij>> {
   const gevalideerd = taakPatchSchema.safeParse({ order_index: plek });
   if (!gevalideerd.success) {
     return { ok: false, melding: invoerfout(gevalideerd.error, t('lijst.invoer')) };
@@ -319,10 +355,10 @@ async function zetVolgorde(id: string, plek: number): Promise<Resultaat<Taak>> {
  *    stille terugzetting van QS8-314.
  */
 function naSchrijf(
-  data: Taak | null,
+  data: Taakrij | null,
   error: { readonly code?: string } | null,
   bron: string,
-): Resultaat<Taak> {
+): Resultaat<Taakrij> {
   if (error) {
     reportError(error, bron);
     return { ok: false, melding: t('lijst.opslaan_mislukt') };
@@ -379,7 +415,95 @@ export async function deelTaak(id: string, groupId: string | null): Promise<Resu
 function deelmelding(reden: string | undefined): string {
   if (reden === 'not_found') return t('lijst.bestaat_niet');
   if (reden === 'geen_groepsgenoot') return t('lijst.geen_groepsgenoot');
+  if (reden === 'teamgroep') return t('lijst.niet_in_teamgroep');
   return t('lijst.delen_mislukt');
+}
+
+/**
+ * Zet de afhandeldatum van een taak, of haalt hem weg met `null` — QS8-906.
+ *
+ * ⚠️ Een datum in het verleden mag. De groep ziet hem nooit (besluit V1).
+ */
+export async function zetDetails(
+  userId: string,
+  taakId: string,
+  afhandeldatum: string | null,
+): Promise<Resultaat<true>> {
+  const gevalideerd = afhandeldatumSchema.safeParse(afhandeldatum);
+  if (!gevalideerd.success) {
+    return { ok: false, melding: invoerfout(gevalideerd.error, t('lijst.invoer')) };
+  }
+  const uit = await schrijfAfhandeldatum(db(), { taakId, userId }, gevalideerd.data);
+  return naVeld(uit, 'todos.details', veldmelding(uit));
+}
+
+/**
+ * Bewaart de omschrijving van een taak; een lege tekst haalt hem weg — QS8-906.
+ *
+ * ⚠️ **Bewaren deelt niet, maar wat al gedeeld is, blijft gedeeld.** Een nieuwe
+ *    omschrijving is prive. Wie een gedeelde omschrijving aanpast, laat de groep
+ *    de nieuwe tekst lezen; wie hem leegmaakt en later opnieuw schrijft, deelt
+ *    hem niet meer.
+ */
+export async function zetOmschrijving(
+  userId: string,
+  taakId: string,
+  tekst: string,
+  gezien: string | null,
+): Promise<Resultaat<true>> {
+  const gevalideerd = omschrijvingSchema.safeParse(tekst);
+  if (!gevalideerd.success) {
+    return { ok: false, melding: invoerfout(gevalideerd.error, t('lijst.invoer')) };
+  }
+  const schoon = gevalideerd.data;
+  const uit =
+    schoon === ''
+      ? await wisOmschrijving(db(), taakId)
+      : await schrijfOmschrijving(db(), { taakId, userId }, schoon, gezien);
+  // Nul rijen bij een bestaande rij: de deelstand is elders veranderd. Zie `schrijfOmschrijving()`.
+  if (!uit.ok && uit.fout === null) return { ok: false, melding: t('lijst.elders_gewijzigd') };
+  return naVeld(uit, 'todos.description', veldmelding(uit));
+}
+
+/**
+ * Deelt de omschrijving met de groep waar de taak al mee gedeeld is, of haalt
+ * die deling weg met `null` — QS8-906, besluit V2.
+ *
+ * ⚠️ **De aanroeper geeft de groep die het scherm noemde, en geen `true`.** Is de
+ *    taak intussen op een ander toestel met een andere groep gedeeld, dan weigert
+ *    de database. Met een `true` zou de omschrijving opengaan voor een groep die
+ *    de gebruiker niet gezien heeft.
+ */
+export async function deelOmschrijving(
+  taakId: string,
+  groupId: string | null,
+): Promise<Resultaat<true>> {
+  const uit = await schrijfDeling(db(), taakId, groupId);
+  return naVeld(uit, 'todos.shareDescription', t('lijst.omschrijving_delen_mislukt'));
+}
+
+/** De groepen waar geen omschrijving heen gaat, of `null` als dat niet te lezen is. Zie `leesGeslotenGroepen()`. */
+export async function fetchGeslotenGroepen(groepen: readonly Deelgroep[]): Promise<readonly string[] | null> {
+  return leesGeslotenGroepen(db(), groepen);
+}
+
+/**
+ * `42501` komt van de insert-policy en `23503` van de foreign key: de taak
+ * bestaat niet (meer), of is niet van jou.
+ */
+function veldmelding(uit: Schrijfuitkomst): string {
+  const code = uit.ok ? undefined : uit.fout?.code;
+  return code === '42501' || code === '23503'
+    ? t('lijst.bestaat_niet')
+    : t('lijst.opslaan_mislukt');
+}
+
+/** ⚠️ Nul rijen (`fout === null`) is een fout en geen stilte — zie `naSchrijf()`. */
+function naVeld(uit: Schrijfuitkomst, bron: string, melding: string): Resultaat<true> {
+  if (uit.ok) return { ok: true, waarde: true };
+  if (uit.fout === null) return { ok: false, melding: t('lijst.bestaat_niet') };
+  reportError(uit.fout, bron);
+  return { ok: false, melding };
 }
 
 /**

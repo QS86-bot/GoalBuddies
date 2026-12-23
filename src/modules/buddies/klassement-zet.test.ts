@@ -4,6 +4,8 @@ import {
   kanKlassementZetten,
   klassementMeldingen,
   toonKlassementUitnodiging,
+  toonVindbaarZin,
+  kijkerOntbreekt,
   zetGroepsklassement,
   type KlassementGroep,
 } from './klassement';
@@ -52,6 +54,30 @@ describe('kanKlassementZetten', () => {
 
   it('biedt hem nooit voor een gearchiveerde groep', () => {
     expect(kanKlassementZetten(groep({ status: 'archived' }), true)).toBe(false);
+  });
+});
+
+describe('een groep die vindbaar is of was (MC3, QS8-959)', () => {
+  it.each([{ ontdekbaar: true }, { ooit_vindbaar: true }])('heeft geen schakelaar, wel de zin: %o', (extra) => {
+    expect(kanKlassementZetten(groep(extra), true)).toBe(false);
+    expect(toonVindbaarZin(groep(extra), true)).toBe(true);
+    expect(toonVindbaarZin(groep(extra), false)).toBe(false);
+  });
+
+  it('toont de zin niet waar er om een andere reden geen schakelaar is, en niet in een gewone groep', () => {
+    expect(toonVindbaarZin(groep(), true)).toBe(false);
+    expect(toonVindbaarZin(groep({ automatisch: true, ooit_vindbaar: true }), true)).toBe(false);
+    expect(toonVindbaarZin(groep({ status: 'archived', ooit_vindbaar: true }), true)).toBe(false);
+  });
+});
+
+describe('kijkerOntbreekt (MC4, QS8-959)', () => {
+  it('alleen bij een volledige, niet-lege lijst waar jij niet in staat', () => {
+    expect(kijkerOntbreekt(['a', 'b'], true, 'ik')).toBe(true);
+    expect(kijkerOntbreekt(['a', 'ik'], true, 'ik')).toBe(false);
+    expect(kijkerOntbreekt(['a'], false, 'ik')).toBe(false);
+    expect(kijkerOntbreekt([], true, 'ik')).toBe(false);
+    expect(kijkerOntbreekt(['a'], true, '')).toBe(false);
   });
 });
 

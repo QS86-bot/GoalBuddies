@@ -27,6 +27,9 @@ import { MAX_DAGEN_PER_WEEK } from './schemas';
 
 export const PROEFPLAN_WEKEN = 4;
 
+/** Hoe lang de server een meegenomen plan bewaart. `tests/rls/proefplan-mee.test.ts` legt dit naast de database. */
+export const PROEFPLAN_BEWAARDAGEN = 7;
+
 export const DRUKTES = ['rustig', 'gewoon', 'vol'] as const;
 export const ERVARINGEN = ['nieuw', 'opnieuw', 'gewend'] as const;
 

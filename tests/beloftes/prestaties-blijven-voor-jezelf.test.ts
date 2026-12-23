@@ -14,8 +14,9 @@ import { zonderCommentaar } from './roept-aan';
  * ⚠️ **De belofte is een eigenschap van het geheel:** `badges.ts` zegt "geef dit type nooit
  *    aan een groepscomponent", en een zin in een comment houdt niemand tegen. Een
  *    badgemuur naast een ledenlijst is het signaal dat domeinregel 7 beschrijft: de badge
- *    die er níét staat, is de gemiste week. Voor XP en niveau geldt hetzelfde (domeinregel
- *    10). Deze test leest dus elk bestand dat een groep kan tonen en weigert elke verwijzing
+ *    die er níét staat, is de gemiste week. Voor de eigen XP-stand geldt hetzelfde
+ *    (domeinregel 10), met één benoemde uitzondering sinds QS8-957: het totaal en het niveau
+ *    van wie ja zei, via `groep_xp()`. Dat heeft één lezer, en die staat hieronder. Deze test leest dus elk bestand dat een groep kan tonen en weigert elke verwijzing
  *    naar het scherm, de XP-module of de bron van zeldzaamheid en XP per badge.
  */
 
@@ -57,6 +58,9 @@ const XP_PATRONEN = [
   /\bBADGE_WAARDE\b/,
   /badge-zeldzaamheid/,
 ];
+/** De ene deur waardoor XP een groep bereikt, en wie hem aanroept. */
+export const LEEST_GROEP_XP = ['src/modules/buddies/groep-xp.ts'];
+
 const BADGE_PATRONEN = [/\bVerdiendeBadge\b/, /goals\/badges/, /\bfetchBadges\b/];
 const VERBODEN = [...XP_PATRONEN, ...BADGE_PATRONEN];
 
@@ -120,6 +124,21 @@ describe('XP en niveau staan alleen op hun eigen plek', () => {
       .filter((pad) => !MAG_XP_LEZEN.some((ok) => pad === ok || pad.startsWith(ok)))
       .filter((pad) => xpVerwijzingen(readFileSync(join(WORTEL, pad), 'utf8')).length > 0);
     expect(fouten).toEqual([]);
+  });
+});
+
+describe('XP bereikt een groep langs één deur (QS8-957)', () => {
+  const bron = (pad: string) => zonderCommentaar(readFileSync(join(WORTEL, pad), 'utf8'));
+
+  it('alleen groep-xp.ts roept groep_xp() aan', () => {
+    const roept = [...bronbestanden('app'), ...bronbestanden('src')]
+      .map((pad) => metSchuineStrepen(relative(WORTEL, pad)))
+      .filter((pad) => /rpc\(\s*['"`]groep_xp['"`]/.test(bron(pad)));
+    expect(roept).toEqual(LEEST_GROEP_XP);
+  });
+
+  it('die lezer raakt het grootboek en de eigen stand niet aan', () => {
+    expect(bron(LEEST_GROEP_XP[0]!)).not.toMatch(/xp_grootboek|points_ledger|mijn_xp/);
   });
 });
 

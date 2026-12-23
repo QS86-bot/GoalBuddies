@@ -37,6 +37,11 @@ export interface MeldpaneelProps {
   readonly onAnnuleer: () => void;
   /** Zoveel meldingen mag je vandaag nog. `null` = niet te bepalen. */
   readonly over?: number | null;
+  /**
+   * Eigen uitleg in plaats van de twee standaardzinnen, met de hint bij de toelichting (QS8-948). Bij een gemelde
+   * beheerder klopt "gaat naar de beheerder van deze groep" niet.
+   */
+  readonly uitleg?: { readonly tekst: string; readonly toelichtingHint: string };
 }
 
 /** Dezelfde grens als `reports_toelichting_len`. */
@@ -49,6 +54,7 @@ export function Meldpaneel({
   onVerstuur,
   onAnnuleer,
   over = null,
+  uitleg,
 }: MeldpaneelProps) {
   const [reden, setReden] = useState(redenen[0]?.waarde ?? 'other');
   const [toelichting, setToelichting] = useState('');
@@ -57,8 +63,8 @@ export function Meldpaneel({
 
   return (
     <Card nested>
-      <Body muted>{t('melden.wat_gebeurt_er')}</Body>
-      <Caption>{t('melden.niet_zichtbaar')}</Caption>
+      <Body muted>{uitleg?.tekst ?? t('melden.wat_gebeurt_er')}</Body>
+      {uitleg === undefined ? <Caption>{t('melden.niet_zichtbaar')}</Caption> : null}
 
       <Choice
         label={t('melden.reden_label')}
@@ -69,7 +75,7 @@ export function Meldpaneel({
 
       <Field
         label={t('melden.toelichting_label')}
-        hint={t('melden.toelichting_hint')}
+        hint={uitleg?.toelichtingHint ?? t('melden.toelichting_hint')}
         value={toelichting}
         onChangeText={setToelichting}
         multiline

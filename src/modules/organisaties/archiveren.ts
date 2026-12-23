@@ -64,3 +64,21 @@ export async function isLosAandeel(goalId: string): Promise<boolean> {
   }
   return data === true;
 }
+
+/**
+ * Hoort dit doel bij een teamdoel? Over een aandeel plaatst de database geen groepsbericht (0321), ook niet als het aan
+ * een eigen groep hangt (0364).
+ *
+ * ⚠️ **De soort groep zegt dit niet.** Een gewoon doel mag aan een teamgroep hangen, en dan komt het bericht er wél
+ *    (securityreview QS8-919, M1). Een fout geeft `false`: dan wordt een bericht aangekondigd dat er misschien niet is,
+ *    en nooit een bericht verzwegen dat er wel staat.
+ */
+export async function isAandeel(goalId: string): Promise<boolean> {
+  if (!uuidSchema.safeParse(goalId).success) return false;
+  const { data, error } = await supabase().from('team_goal_shares').select('goal_id').eq('goal_id', goalId).limit(1);
+  if (error) {
+    reportError(error, 'organisaties.is_aandeel');
+    return false;
+  }
+  return data.length > 0;
+}

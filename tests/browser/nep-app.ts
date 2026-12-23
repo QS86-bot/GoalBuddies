@@ -39,7 +39,7 @@ export interface Pagina {
   goto: (url: string, o?: { waitUntil?: string }) => Promise<unknown>;
   url: () => string;
   getByText: (t: string, o?: { exact: boolean }) => Plek;
-  getByRole: (rol: 'button' | 'progressbar', o?: { name: string; exact: boolean }) => Plek;
+  getByRole: (rol: 'button' | 'progressbar' | 'link', o?: { name: string; exact: boolean }) => Plek;
   screenshot: (o: { path: string }) => Promise<unknown>;
   waitForTimeout: (ms: number) => Promise<void>;
   evaluate: <A, R>(f: (a: A) => R, arg: A) => Promise<R>;
@@ -184,6 +184,9 @@ export function nepprofiel(wie: string): Record<string, unknown> {
     vindbaar: false,
     platform_beheerder: false,
     notify_group_digest: false,
+    // Batch M: meldingsrust (0379, QS8-933) en de por-push (0380, QS8-976), met hun standaardwaarde.
+    meldingsrust: 'direct',
+    notify_por: false,
     feeling: null,
     feeling_own: null,
   };

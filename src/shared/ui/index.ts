@@ -13,6 +13,7 @@
 
 export { AsyncView } from './AsyncView';
 export { laad, terugvalZetters, useAsync, useAsyncMetTerugval } from './useAsync';
+export { heeftGrofteWijzer } from './raakmaat';
 export { useBladerlijst, type Bladzijde } from './useBladerlijst';
 export { bindVertrekwacht, vertrekstap } from './vertrekwacht';
 export type { Terugknop, Venster, Vertrekstap, Vertrekwacht, VertrekGebeurtenis } from './vertrekwacht';
@@ -30,6 +31,7 @@ export { Button, type ButtonVariant } from './Button';
 export { Schakelaar } from './Schakelaar';
 export { Schakelregel } from './Schakelregel';
 export { MeerKnop } from './MeerKnop';
+export { Applausrij, type ApplausKnopSoort } from './Applausrij';
 export { Pictogramknop, PICTOGRAMKNOP_GLYPHS, type PictogramknopGlyph } from './Pictogramknop';
 export { Actiekaart } from './Actiekaart';
 export { Afvinkcirkel } from './Afvinkcirkel';
@@ -51,7 +53,9 @@ export { DAGEN_IN_STROOK, ritmestrook, type Strookdag } from './strookdagen';
 export { Weekbalken, type WeekbalkRegel } from './Weekbalken';
 export { CATEGORIEMERKEN, categoriemerk, type Categoriemerk, type Familie } from './merken';
 export { GegroepeerdeKeuze, type Keuzegroep } from './GegroepeerdeKeuze';
+export { Meerkeuzelijst } from './Meerkeuzelijst';
 export { Deelknop } from './Deelknop';
+export { QrCode } from './QrCode';
 export { Groepskaart } from './Groepskaart';
 export { BEWIJSFOTO_TEKSTEN, CHATFOTO_TEKSTEN, Foto, type FotoProps } from './Foto';
 export { CHATDOC_TEKSTEN, Document, type DocumentProps } from './Document';
