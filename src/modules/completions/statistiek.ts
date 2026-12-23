@@ -1,4 +1,3 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { reportError } from '../../lib/observability';
 import { supabase } from '../../lib/supabase';
@@ -20,10 +19,6 @@ export interface Voltooiingsmoment {
   readonly submitted_at: string;
   readonly superseded_by: string | null;
 }
-
-// TODO(types): `mijn_voltooiingsmomenten()` (0420) staat nog niet in de gegenereerde typen; de rijvorm is hier met de
-// hand gelegd. Weg zodra `npm run types:db` hem kent.
-const rpcDb = (): SupabaseClient => supabase() as unknown as SupabaseClient;
 
 export const STATISTIEK_PAGINA = 500;
 export const STATISTIEK_MAX_PAGINAS = 10;
@@ -49,7 +44,7 @@ export async function fetchEigenVoltooiingsmomenten(
   try {
     for await (const blok of paginas(
       async (start, aantal) => {
-        const { data, error } = await rpcDb()
+        const { data, error } = await supabase()
           .rpc('mijn_voltooiingsmomenten', vanaf === null ? {} : { p_vanaf: vanaf })
           .order('submitted_at', { ascending: false })
           .range(start, start + aantal - 1);

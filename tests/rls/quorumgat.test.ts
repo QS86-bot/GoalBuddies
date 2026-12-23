@@ -1315,16 +1315,8 @@ describe.skipIf(!rlsTestsConfigured)('de eigenaar haalt de stem weg die nog kon 
    *    staat hij er niet, dan is de week nog te halen of is er geen stempel.
    */
   describe('de eigenaar leest welke week niet vanzelf wordt goedgekeurd (QS8-1053)', () => {
-    // Typebrug tot 0431 op productie staat: de functie staat nog niet in `database.types.ts` (QS8-569).
-    interface LosRpc {
-      rpc(
-        f: string,
-        a: object,
-      ): PromiseLike<{ data: { weekly_goal_id: string }[] | null; error: { message: string } | null }>;
-    }
-    const los = (db: unknown) => db as LosRpc;
     async function zonderTermijn(wie: TestUser, ids: string[]): Promise<string[]> {
-      const { data, error } = await los(wie.db).rpc('mijn_weken_zonder_termijn', { p_weekly_goal_ids: ids });
+      const { data, error } = await wie.db.rpc('mijn_weken_zonder_termijn', { p_weekly_goal_ids: ids });
       if (error) throw new Error(`zonder termijn: ${error.message}`);
       return (data ?? []).map((r) => r.weekly_goal_id);
     }
@@ -1356,7 +1348,7 @@ describe.skipIf(!rlsTestsConfigured)('de eigenaar haalt de stem weg die nog kon 
         expect(await zonderTermijn(o, [w.weeklyGoalId]), 'de ijking: de eigenaar ziet hem wel').toEqual([w.weeklyGoalId]);
         expect(await zonderTermijn(b2, [w.weeklyGoalId]), 'groepsgenoot').toEqual([]);
         expect(await zonderTermijn(vreemde, [w.weeklyGoalId]), 'vreemde').toEqual([]);
-        const anoniem = await los(anonDb()).rpc('mijn_weken_zonder_termijn', { p_weekly_goal_ids: [w.weeklyGoalId] });
+        const anoniem = await anonDb().rpc('mijn_weken_zonder_termijn', { p_weekly_goal_ids: [w.weeklyGoalId] });
         expect(anoniem.error, 'anon mag de functie niet uitvoeren').not.toBeNull();
       },
       SETUP_TIMEOUT,
@@ -1398,7 +1390,7 @@ describe.skipIf(!rlsTestsConfigured)('de eigenaar haalt de stem weg die nog kon 
       async () => {
         const o = await createTestUser('zt-veel');
         const ids = Array.from({ length: 101 }, () => crypto.randomUUID());
-        const { error } = await los(o.db).rpc('mijn_weken_zonder_termijn', { p_weekly_goal_ids: ids });
+        const { error } = await o.db.rpc('mijn_weken_zonder_termijn', { p_weekly_goal_ids: ids });
         expect(error?.message).toContain('te_veel_weekdoelen');
       },
       SETUP_TIMEOUT,

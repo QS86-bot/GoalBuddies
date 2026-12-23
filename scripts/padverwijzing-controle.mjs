@@ -145,6 +145,13 @@ const VANAF = '2026-09-24';
  */
 export const HISTORISCH_JUIST = [
   {
+    pad: 'src/modules/buddies/aanvragers.tijdelijk.ts',
+    in: 'docs/decisions/2026-12-23-de-beheerder-ziet-de-naam-van-wie-aanklopt.md',
+    reden:
+      'De typebrug van 0425 en 0429 (QS8-1028) is weg sinds de uitrol van ronde 2 (23-12-2026 20:18 UTC): `types:db` ' +
+      'maakte hem overbodig, precies zoals punt 7 van het document hem aankondigt.',
+  },
+  {
     pad: 'src/modules/buddies/goedkeuring.tijdelijk.ts',
     in: 'docs/decisions/2026-12-22-een-groep-kiest-of-een-voltooiing-goedkeuring-vraagt.md',
     reden:

@@ -1,4 +1,3 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 
 import { reportError } from '../../lib/observability';
@@ -17,10 +16,7 @@ import { GEDEELDE_FOTO_GELDIGHEID_S, metGetekendeBewijsfotos } from './bewijsfot
  *    leespolicy van de foto volgt dezelfde voorwaarde. Dit bestand is de knop.
  *
  * ⚠️ Standaard uit: geen rij is niet gedeeld, en opnieuw indienen begint weer bij niets.
- *
- * TODO(types): de RPC's van 0423 staan nog niet in de gegenereerde typen; tot de uitrol controleert Zod het antwoord.
  */
-const rpcDb = (): SupabaseClient => supabase() as unknown as SupabaseClient;
 
 const keuzeSchema = z.object({
   group_id: z.string(),
@@ -56,7 +52,7 @@ export interface Deelkeuze {
 
 /** De groepen waar dit weekdoel aan hangt en wat je er van deze week deelt. Werpt bij een fout. */
 export async function fetchDeelkeuzes(weeklyGoalId: string): Promise<readonly Deelkeuze[]> {
-  const { data, error } = await rpcDb().rpc('mijn_weekdelingen', { p_weekly_goal_id: weeklyGoalId });
+  const { data, error } = await supabase().rpc('mijn_weekdelingen', { p_weekly_goal_id: weeklyGoalId });
   if (error) {
     reportError(error, 'completions.share_read', { weekly_goal_id: weeklyGoalId });
     throw new Error(t('delen.laden_mislukt'));
@@ -87,7 +83,7 @@ export async function zetWeekdeling(
   wat: { readonly notitie?: boolean; readonly foto?: boolean },
   completionId: string | null = null,
 ): Promise<Resultaat<true>> {
-  const { data, error } = await rpcDb().rpc('zet_weekdeling', {
+  const { data, error } = await supabase().rpc('zet_weekdeling', {
     p_weekly_goal_id: weeklyGoalId,
     p_group_id: groupId,
     p_notitie: wat.notitie ?? null,
@@ -139,7 +135,7 @@ export interface GedeeldePagina {
 
 /** Wat leden van deze groep zelf gedeeld hebben, nieuwste eerst; `na` is het laatste item dat je al hebt. Werpt bij een fout. */
 export async function fetchGedeeld(groupId: string, na: GedeeldItem | null = null): Promise<GedeeldePagina> {
-  const { data, error } = await rpcDb().rpc('gedeeld_in_groep', {
+  const { data, error } = await supabase().rpc('gedeeld_in_groep', {
     p_group_id: groupId,
     p_limit: GEDEELD_PER_PAGINA,
     ...(na === null ? {} : { p_voor: na.gedeeldOp, p_voor_id: na.weeklyGoalId }),
