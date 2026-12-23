@@ -191,7 +191,7 @@ export default function UitnodigingScherm() {
         isEmpty={() => false}
         onRetry={herlaad}
         empty={{
-          title: t('uitnodiging.leeg_titel'),
+          symbool: 'onbekend', title: t('uitnodiging.leeg_titel'),
           body: t('uitnodiging.leeg_tekst'),
         }}
       >

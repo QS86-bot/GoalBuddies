@@ -72,7 +72,7 @@ export default function GroepBeheer() {
         error={geladen.error}
         data={geladen.groep ?? undefined}
         isEmpty={() => false}
-        empty={{ title: t('beheer.leeg_titel'), body: t('beheer.leeg_tekst') }}
+        empty={{ symbool: 'onbekend', title: t('beheer.leeg_titel'), body: t('beheer.leeg_tekst') }}
       >
         {(g) =>
           /*

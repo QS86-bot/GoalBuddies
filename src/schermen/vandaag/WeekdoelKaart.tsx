@@ -18,7 +18,7 @@ import {
   type Mijlpaaltip,
   type Weekdoel,
 } from '@/modules/goals';
-import { t, taal } from '@/shared/i18n';
+import { t, taal, tAantal } from '@/shared/i18n';
 import { addDays, type IsoDate } from '@/shared/time';
 import {
   bevestigingen,
@@ -319,7 +319,7 @@ function ritmeStand(p: KaartProps, k: Kaart): string | undefined {
   // Besluit Quinten (QS8-942): na de week geen "nog x dagen", je kunt ze niet meer afvinken.
   if (!vandaagInDeWeek(p)) return undefined;
   const { weekdoel } = p;
-  return t('ritme.vloer_nog_niet', { aantal: (weekdoel.floor_days ?? weekdoel.ceiling_days ?? 0) - k.afgevinkt });
+  return tAantal('ritme.vloer_nog_niet', (weekdoel.floor_days ?? weekdoel.ceiling_days ?? 0) - k.afgevinkt);
 }
 
 /**
@@ -462,7 +462,7 @@ function RitmeBlok({ p, k }: { readonly p: KaartProps; readonly k: Kaart }) {
   return (
     <View style={styles.afvinken}>
       <Body>
-        {t('ritme.dagen_gehaald', {
+        {tAantal('ritme.dagen_gehaald', weekdoel.ceiling_days ?? 0, {
           gehaald: k.afgevinkt,
           plafond: weekdoel.ceiling_days ?? 0,
         })}

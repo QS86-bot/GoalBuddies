@@ -147,7 +147,7 @@ function schermBronnen(): readonly string[] {
 
 /** Elke letterlijke sleutel in `t('…')`, ook als de aanroep over twee regels loopt. */
 function sleutelsIn(bron: string): ReadonlySet<string> {
-  return new Set([...bron.matchAll(/\bt\(\s*'([a-z_.0-9]+)'/g)].map((m) => m[1] as string));
+  return new Set([...bron.matchAll(/\bt(?:Aantal)?\(\s*'([a-z_.0-9]+)'/g)].map((m) => m[1] as string));
 }
 
 describe('het Vandaag-scherm na de splitsing (QS8-748)', () => {

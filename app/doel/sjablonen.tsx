@@ -126,6 +126,7 @@ function GeenResultaat({ term }: { readonly term: string }) {
   return (
     <>
       <EmptyState
+        symbool="zoeken"
         title={t('sjablonen.geen_resultaat_titel')}
         body={t('sjablonen.geen_resultaat_tekst', { term: kapAf(term.trim(), 40) })}
       />
