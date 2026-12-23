@@ -1,6 +1,6 @@
 # Een automatische groep heet naar haar Nederlandse categorie, en geen datum is geen verstreken datum
 
-**Issue:** QS8-1029 · **Migratie:** 0419 (voorlopig nummer) · **Besluit:** Quinten, 23-12-2026 (F1 = A, F2 = A)
+**Issue:** QS8-1029 · **Migratie:** 0426 (batch ronde 2; was 0419) · **Besluit:** Quinten, 23-12-2026 (F1 = A, F2 = A)
 
 ## Wat er mis was
 
@@ -39,7 +39,7 @@ B155 vond twee dingen bij het lezen van de matcher, voor het testplan van #855.
    vindt niets, en een groep die sindsdien anders heet, blijft staan.
 4. **Het rollback-pad** heeft geen opgeslagen oude naam nodig: beide catalogi
    zijn injectief, dus elke nieuwe naam hoort bij precies één oude. De
-   omgekeerde `update` staat in de kop van 0419 en is met de hand gemeten (drie
+   omgekeerde `update` staat in de kop van 0426 en is met de hand gemeten (drie
    groepen terug naar "Buddygroep Fitness", "Other" en "Self Care"). Een dump
    van `groups` vóór productie blijft de regel (docs/DEPLOY.md); een tabel met
    oude namen erbij was een tabel met RLS, vier policies en een opruimvraag voor
@@ -60,6 +60,6 @@ B155 vond twee dingen bij het lezen van de matcher, voor het testplan van #855.
   geen titel en geen tegenslag.
 - **Eén grens die we laten staan** (security-review, laag). Een automatische
   groep kan een beheerder krijgen (opvolging bij vertrek), en die kan de naam
-  wijzigen. Zette hij hem vóór 0419 met de hand op exact "Buddygroep Fitness",
+  wijzigen. Zette hij hem vóór 0426 met de hand op exact "Buddygroep Fitness",
   dan wordt dat ook "Buddygroep Sport". Dat is precies de gegenereerde tekst en
   lekt niets; de omgekeerde rollback heeft dezelfde grens.

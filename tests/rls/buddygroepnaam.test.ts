@@ -9,7 +9,7 @@ import { createTestUser, registreerGroep, removeTestUsers, rlsTestsConfigured, t
 import { psql, psqlMetInvoer } from './psql-stack';
 
 /**
- * De naam van een automatisch gevormde groep, en een doel zonder streefdatum — QS8-1029, migratie 0419.
+ * De naam van een automatisch gevormde groep, en een doel zonder streefdatum — QS8-1029, migratie 0426.
  *
  * ⚠️⚠️ **De beloftes (besluit Quinten 23-12-2026):**
  *    F1. Een automatisch gevormde groep heet "Buddygroep <categorie>" met de Nederlandse categorienaam uit `nl.ts`,
@@ -21,10 +21,10 @@ import { psql, psqlMetInvoer } from './psql-stack';
  *    1. de catalogus in SQL (`buddygroepnaam()`) tegen de catalogus in `nl.ts`, voor élke categorie die
  *       `goals_category_valid` kent. Een categorie erbij of een label dat verandert, is hier rood;
  *    2. de matcher tegen de catalogus: wat `vorm_een_buddygroep()` echt in `groups` zet;
- *    3. de hernoeming in 0419 tegen dezelfde lijst categorieën: per categorie een groep met de oude naam, en de
+ *    3. de hernoeming in 0426 tegen dezelfde lijst categorieën: per categorie een groep met de oude naam, en de
  *       migratie twee keer afgespeeld (idempotent), met twee groepen die hij met rust moet laten.
  *
- * IJKING (23-12-2026), mutatie per grendel, tegen de lokale stack met 0419:
+ * IJKING (23-12-2026), mutatie per grendel, tegen de lokale stack met 0426:
  *   - in `buddygroepnaam()` `'Sport'` → `'Fitness'`: "elke categorie heet zoals in nl.ts", "de matcher zet de
  *     Nederlandse naam" en "elke oude naam wordt omgezet" vallen om; de twee over de streefdatum blijven groen.
  *   - in de hernoeming `self_care` uit de array gehaald: precies "elke oude naam wordt omgezet" valt om.
@@ -38,7 +38,7 @@ const TEST_TIMEOUT = 240_000;
 
 const MIGRATIE = join(
   __dirname,
-  '../../supabase/migrations/0419_een_automatische_groep_heet_naar_haar_nederlandse_categorie.sql',
+  '../../supabase/migrations/0426_een_automatische_groep_heet_naar_haar_nederlandse_categorie.sql',
 );
 
 const gebruikers: TestUser[] = [];
@@ -64,7 +64,7 @@ function nederlands(categorie: string): string {
   return `Buddygroep ${label}`;
 }
 
-/** De naam zoals de matcher hem vóór 0419 maakte. */
+/** De naam zoals de matcher hem vóór 0426 maakte. */
 function oudeNaam(categorie: string): string {
   return psql(`select 'Buddygroep ' || initcap(replace('${categorie}', '_', ' '))`);
 }

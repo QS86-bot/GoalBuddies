@@ -235,8 +235,8 @@ export const DML_MET_REDEN = {
     { bevat: 'update public.commitments c set tz =',
       reden: '`where c.tz is null` — na de run is de kolom gevuld, dus de bevroren zone wordt niet opnieuw gekozen' },
   ],
-  // QS8-1029. Voorlopig nummer; hernummert 0419, dan verhuist deze sleutel mee.
-  '0419': [
+  // QS8-1029 (batch ronde 2: was 0419).
+  '0426': [
     { bevat: 'update public.groups g set name = public.buddygroepnaam(c.cat)',
       reden: '`where g.name = <oude gegenereerde naam>` — na de run draagt geen rij die vorm meer (de nieuwe namen vallen nooit samen met een oude), dus de tweede run matcht niets; `tests/rls/buddygroepnaam.test.ts` draait hem twee keer' },
   ],

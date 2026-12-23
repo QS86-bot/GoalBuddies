@@ -1,4 +1,5 @@
--- 0419_een_automatische_groep_heet_naar_haar_nederlandse_categorie.sql — een automatisch gevormde groep heet "Buddygroep Sport" en niet "Buddygroep Fitness", en een doel zonder streefdatum krijgt een eigen weigering.
+-- 0426_een_automatische_groep_heet_naar_haar_nederlandse_categorie.sql — een automatisch gevormde groep heet "Buddygroep Sport" en niet "Buddygroep Fitness", en een doel zonder streefdatum krijgt een eigen weigering.
+-- ⚠️ Nummer van de batch van ronde 2 (was 0419).
 --
 -- ⚠️ VOORLOPIG NUMMER. Er werken sessies parallel; wie als tweede merget, hernummert (`npm run migratie:hernummer`).
 --
@@ -193,7 +194,7 @@ begin
   --    moet door alle zeven naam-CHECKs van `groups` en een vast punt van
   --    `schone_naam()` zijn. `create_group()` doet die normalisatie, en dit pad
   --    komt daar niet langs.
-  -- ⚠️⚠️ **De catalogus is `buddygroepnaam()` en niet de sleutel** (0419, QS8-1029). Hier stond
+  -- ⚠️⚠️ **De catalogus is `buddygroepnaam()` en niet de sleutel** (0426, QS8-1029). Hier stond
   --    `initcap(category)`, en dan heette een sportgroep "Buddygroep Fitness".
   insert into groups (name, created_by, invite_code, invite_revoked,
                       huddle_day, tz, zichtbaarheid, ontdekbaar, automatisch)
@@ -321,7 +322,7 @@ begin
   --    `eigenaarsdatum()` is de bestaande helper daarvoor en geen nieuwe
   --    berekening: `(now() at time zone profiles.tz)::date`. `authenticated` mag
   --    hem niet aanroepen; deze functie is definer en komt er wel langs.
-  -- ⚠️ QS8-1029 (0419): geen datum is iets anders dan een verstreken datum. Beide weigeren, want de matcher zoekt
+  -- ⚠️ QS8-1029 (0426): geen datum is iets anders dan een verstreken datum. Beide weigeren, want de matcher zoekt
   --    op een vergelijkbare streefdatum; alleen de reden, en dus de melding, verschilt (besluit Quinten 23-12, F2 = A).
   if v_target is null then
     return jsonb_build_object('ok', false, 'reason', 'no_target_date');

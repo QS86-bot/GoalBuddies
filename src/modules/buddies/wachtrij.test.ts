@@ -131,7 +131,7 @@ describe('verloopdatumTekst — een datum, geen tijdstempel', () => {
 });
 
 /**
- * QS8-1029, migratie 0419: geen streefdatum is iets anders dan een verstreken streefdatum. Dat de database
+ * QS8-1029, migratie 0426: geen streefdatum is iets anders dan een verstreken streefdatum. Dat de database
  * `no_target_date` teruggeeft, toetst `tests/rls/buddygroepnaam.test.ts`; hier staat de andere kant van die naad.
  */
 describe('zoekBuddies — de reden wordt de juiste zin', () => {
