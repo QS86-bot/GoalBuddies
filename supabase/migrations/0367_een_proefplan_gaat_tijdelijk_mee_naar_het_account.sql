@@ -10,7 +10,7 @@
 --   drop function if exists public.wis_mijn_proefplan();
 --   drop function if exists public.wis_verlopen_proefplannen(integer);
 --   drop table if exists public.proefplannen;
---   drop function if exists public.proefplan_bewaartermijn();
+--   drop function if exists public.proefplan_termijn();
 --   en `definer_bewaking()` terug naar de versie van 0249: anders meldt haar vijfde tak twee
 --   uitzonderingen die niets meer dekken.
 --   delete from public.dagtellers where soort = 'iedereen';
@@ -45,17 +45,17 @@
 
 -- 1. De termijn, op één plek. Het scherm noemt hetzelfde getal
 --    (`PROEFPLAN_BEWAARDAGEN`); een test legt de twee naast elkaar.
-create or replace function public.proefplan_bewaartermijn()
+create or replace function public.proefplan_termijn()
 returns interval
 language sql
 stable
 set search_path to 'pg_catalog', 'pg_temp'
 as $$ select interval '7 days' $$;
 
-comment on function public.proefplan_bewaartermijn() is
+comment on function public.proefplan_termijn() is
   'Hoe lang een proefplan van een bezoeker op de server blijft (QS8-952). Het scherm en de privacyverklaring noemen dit getal.';
 
-revoke all on function public.proefplan_bewaartermijn() from public, anon, authenticated;
+revoke all on function public.proefplan_termijn() from public, anon, authenticated;
 
 -- 2. De tabel.
 create table if not exists public.proefplannen (
@@ -115,7 +115,7 @@ begin
     insert into proefplannen (sleutel_hash, doel, dagen, drukte, ervaring, verloopt_op)
     values (
       encode(sha256(convert_to(v_sleutel, 'UTF8')), 'hex'),
-      p_doel, p_dagen, p_drukte, p_ervaring, now() + proefplan_bewaartermijn()
+      p_doel, p_dagen, p_drukte, p_ervaring, now() + proefplan_termijn()
     );
   exception when check_violation or not_null_violation then
     -- ⚠️ Zonder de foutmelding van Postgres: die draagt de rij, en dus het doel.
@@ -238,7 +238,7 @@ end;
 $$;
 
 comment on function public.wis_verlopen_proefplannen(integer) is
-  'Wist proefplannen na proefplan_bewaartermijn(). Alleen pg_cron roept hem aan (QS8-952).';
+  'Wist proefplannen na proefplan_termijn(). Alleen pg_cron roept hem aan (QS8-952).';
 
 revoke all on function public.wis_verlopen_proefplannen(integer)
   from public, anon, authenticated, service_role;

@@ -123,7 +123,7 @@ describe.skipIf(!beschikbaar)('een proefplan gaat mee naar het account (0367)', 
       ['wis_proefplan(text)', 't', 'f'],
       ['wis_mijn_proefplan()', 'f', 't'],
       ['wis_verlopen_proefplannen(integer)', 'f', 'f'],
-      ['proefplan_bewaartermijn()', 'f', 'f'],
+      ['proefplan_termijn()', 'f', 'f'],
     ])('%s: anon %s, authenticated %s', (functie, anon, ingelogd) => {
       expect(psql(`select has_function_privilege('anon', '${functie}', 'EXECUTE')`).trim()).toBe(anon);
       expect(psql(`select has_function_privilege('authenticated', '${functie}', 'EXECUTE')`).trim()).toBe(ingelogd);
@@ -186,9 +186,9 @@ describe.skipIf(!beschikbaar)('een proefplan gaat mee naar het account (0367)', 
   describe('de termijn', () => {
     it('is hetzelfde getal als het scherm noemt', async () => {
       await sleutelVan();
-      expect(psql('select extract(epoch from proefplan_bewaartermijn())::int').trim()).toBe(String(PROEFPLAN_BEWAARDAGEN * 86_400));
+      expect(psql('select extract(epoch from proefplan_termijn())::int').trim()).toBe(String(PROEFPLAN_BEWAARDAGEN * 86_400));
       expect(
-        psql("select verloopt_op between now() + proefplan_bewaartermijn() - interval '1 minute' and now() + proefplan_bewaartermijn() from proefplannen").trim(),
+        psql("select verloopt_op between now() + proefplan_termijn() - interval '1 minute' and now() + proefplan_termijn() from proefplannen").trim(),
       ).toBe('t');
     });
 
