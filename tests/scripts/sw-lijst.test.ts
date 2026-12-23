@@ -13,7 +13,7 @@ import { describe, expect, it } from 'vitest';
 
 // ⚠️ Een `.mjs` zonder eigen typings — zelfde patroon als `pwa-controle.test.ts`.
 import { beoordeelSchil } from '../../scripts/pwa-controle.mjs';
-import { PLAATSHOUDER, schrijfSchil, swMetBouw } from '../../scripts/sw-lijst.mjs';
+import { BEELD_GRENS, PLAATSHOUDER, schrijfSchil, swMetBouw } from '../../scripts/sw-lijst.mjs';
 
 const SJABLOON = `var BOUW = '${PLAATSHOUDER}';\n`;
 
@@ -85,6 +85,26 @@ describe('sw-lijst', () => {
     expect(schrijfSchil(c.map, c.bron).bouw).toBe(bouwA);
   });
 
+  it('een gewijzigde afbeelding geeft een andere bouw, ook al toetst de worker haar som niet (QS8-1003)', () => {
+    const a = maakDist(EXPORT);
+    const b = maakDist({ ...EXPORT, 'icon-192.png': 'png v2' });
+    expect(schrijfSchil(b.map, b.bron).bouw).not.toBe(schrijfSchil(a.map, a.bron).bouw);
+  });
+
+  it('een lege afbeelding, of een van meer dan de halve grens, stopt de bouw', () => {
+    const leeg = maakDist({ ...EXPORT, 'icon-192.png': '' });
+    expect(() => schrijfSchil(leeg.map, leeg.bron)).toThrow(/icon-192\.png is 0 bytes/);
+    const groot = maakDist({ ...EXPORT, 'icon-192.png': 'x'.repeat(BEELD_GRENS / 2 + 1) });
+    expect(() => schrijfSchil(groot.map, groot.bron)).toThrow(/icon-192\.png is \d+ bytes/);
+    const net = maakDist({ ...EXPORT, 'icon-192.png': 'x'.repeat(BEELD_GRENS / 2) });
+    expect(schrijfSchil(net.map, net.bron).bestanden).toContain('/icon-192.png');
+  });
+
+  it('een bestandsnaam die de browser codeert, stopt de bouw: de worker zou de lijst weigeren', () => {
+    const { map, bron } = maakDist({ ...EXPORT, 'assets/een beeld.png': 'png' });
+    expect(() => schrijfSchil(map, bron)).toThrow(/een beeld\.png heeft een teken/);
+  });
+
   it('een sjabloon zonder of met twee plaatshouders gooit, en schrijft dan niets', () => {
     expect(() => swMetBouw('var BOUW = "x";', 'abc')).toThrow(/precies één keer/);
     expect(() => swMetBouw(`${PLAATSHOUDER}${PLAATSHOUDER}`, 'abc')).toThrow(/precies één keer/);
@@ -98,7 +118,7 @@ describe('sw-lijst', () => {
   // De naad met de live controle na de deploy: die leest de bouw uit de échte worker.
   it('de live controle vindt de bouw terug in het echte public/sw.js', () => {
     const echt = swMetBouw(readFileSync(join(import.meta.dirname, '..', '..', 'public', 'sw.js'), 'utf8'), 'abc123');
-    const lijst = { versie: 1, bouw: 'abc123', bestanden: [], sommen: {} };
-    expect(beoordeelSchil({ lijst, swTekst: echt, sommen: {} })).toEqual([]);
+    const lijst = { versie: 1, bouw: 'abc123', bestanden: ['/index.html'], sommen: { '/index.html': 'x' } };
+    expect(beoordeelSchil({ lijst, swTekst: echt, antwoorden: { '/index.html': { som: 'x', type: 'text/html', grootte: 1 } } })).toEqual([]);
   });
 });

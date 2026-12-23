@@ -105,7 +105,7 @@ export function Naamkaart({
         />
         <Caption>{`${telTekens(wil)}/80`}</Caption>
 
-        <Button variant="primair" busy={bezig} onPress={() => void bewaar()}>
+        <Button symbool="content-save-outline" variant="primair" busy={bezig} onPress={() => void bewaar()}>
           {t('profiel.naam_bewaren')}
         </Button>
 
@@ -257,7 +257,7 @@ export function AccountVerwijderen() {
     return (
       <Card nested>
         <Sectie kop={t('profiel.verwijder_titel')} hulp={t('profiel.verwijder_uitleg')} hulpNormaal>
-          <Button variant="stil" onPress={() => setOpen(true)}>
+          <Button symbool="trash-can-outline" metTekst variant="gevaar" onPress={() => setOpen(true)}>
             {t('profiel.verwijder_knop')}
           </Button>
         </Sectie>

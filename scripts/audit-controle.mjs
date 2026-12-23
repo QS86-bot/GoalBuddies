@@ -329,6 +329,30 @@ export const NAGEKEKEN = {
       '(`css-what@^8`) meeneemt. Uitleg in ' +
       '`docs/decisions/2026-12-10-css-what-nagekeken-geen-override-naar-een-esm-major.md`.',
   },
+  domutils: {
+    ernst: 'high',
+    advisories: [1254456, 1254457, 1254458, 1254459, 1254460, 1254538],
+    reparatie: 'brekend',
+    in_bundel: false,
+    marker: 'media:content',
+    reden:
+      'Nieuw op 23-12-2026 (QS8-1006), `<=4.0.2`: CPU-uitputting en stackoverflow bij diep ' +
+      'geneste of brede documenten. ' +
+      '📏 Pad: `react-native-svg@15.15.4 > css-select@5.2.2 > domutils@3.2.2`, en alleen daar. ' +
+      '`css-select` wordt alleen door `react-native-svg/css` geladen, en niemand in `src/` of ' +
+      '`app/` importeert dat (`tests/beloftes/svg-css-komt-niet-binnen.test.ts`). ' +
+      '📏 Verse export met source maps, web en Android (dummy-EXPO_PUBLIC-waarden): geen enkele ' +
+      'bron uit `domutils`, `css-select` of `react-native-svg/src/css` in de bundel, en **nul** ' +
+      'treffers op de marker uit `domutils/lib/feeds.js`, tegen 331 op de controlegrep ' +
+      '`supabase`. ' +
+      '📏 Geen reparatie binnen bereik: 3.2.2 is de laatste 3.x en de eerste vaste versie is ' +
+      '4.1.0, een ESM-only major (`type: module`) met `domhandler@^6`, terwijl `css-select@5` ' +
+      '`domutils@^3` vraagt. `react-native-svg@15.16.2` vraagt nog `css-select@^5.1.0`. ' +
+      '**Wordt zwaarder als:** eigen code `react-native-svg/css` (`SvgCss`, `SvgCssUri`) gaat ' +
+      'gebruiken met SVG van buiten. De rij valt weg zodra react-native-svg een `css-select` ' +
+      'meeneemt die `domutils` ≥4.1.0 gebruikt. Uitleg in ' +
+      '`docs/decisions/2026-12-23-domutils-nagekeken-geen-override-naar-een-esm-major.md`.',
+  },
   plist: {
     ernst: 'high',
     advisories: [1253785],
