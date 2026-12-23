@@ -746,9 +746,10 @@ oude bundel gebruikt.
 | 0435 | QS8-1049 | na 0368; vóór of samen met de doelcoach van QS8-974, en de telling van de sectie bovenaan dit document vlak ervoor | niets: alleen twee triggers op `milestones` |
 | 0436 | QS8-1052 | na 0373 | niets: de vorm van `profiel_doelen_van_lid()` blijft gelijk |
 
-⚠️ **0435 en 0436 samen:** een nieuwe of bewerkte mijlpaal laat "nee" vervallen (0435), en zolang een doel van iemand
-geen antwoord heeft, toont zijn profiel geen enkel doel (0436). Dat is de strengste lezing van allebei de besluiten en
-geen fout: het profiel komt terug zodra hij opnieuw antwoordt.
+⚠️⚠️ **0435 en 0436 samen: open fout, niet uitrollen zoals hij nu is.** Een nieuwe of bewerkte mijlpaal laat "nee"
+vervallen (0435 wist de rij), en 0436 toont dan het héle profiel niet, ook bij een gewoon doel: de leeg-regel telt een
+onbeantwoord doel mee (`a.goal_id is null`). Dat gaat in tegen het besluit van Quinten van 23-12-2026 19:25 op QS8-960
+("een doel zonder antwoord telt hier niet mee"); 0436 is van vóór dat besluit. Terug naar QS8-1052 voor reparatie.
 
 ⚠️ **De definer-ratel (`adviseur:controle`) gaat na ronde 3 nog twee omhoog**, naar **154** tegen productie (152 na
 ronde 2): `groepsgenoot_zichtbare_weekdoelen` (0434, nieuw) en `profiel_doelen_van_lid` (0436, van invoker naar
