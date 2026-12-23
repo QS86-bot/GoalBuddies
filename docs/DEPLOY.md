@@ -705,7 +705,7 @@ Beslisdocument: `docs/decisions/2026-12-23-een-por-belt-hooguit-een-keer-en-zegt
 
 ### 2.5c Meldingsrust (QS8-933, migratie 0379) — volgorde
 
-⚠️ **Migratie 0369 vóór `deploy-web`.** De instelling schrijft `profiles.meldingsrust`;
+⚠️ **Migratie 0379 vóór `deploy-web`.** De instelling schrijft `profiles.meldingsrust`;
 bestaat de kolom nog niet, dan faalt het bewaren van de keuze met een databasefout. Er is
 geen deploy van `notificaties` nodig voor 0379 alleen; de job leest de kolom sinds QS8-976 (§2.5d) en QS8-938 (0381). Na de
 migratie: `npm run types:db` (de zes regels in `src/lib/database.types.ts` zijn met de hand
