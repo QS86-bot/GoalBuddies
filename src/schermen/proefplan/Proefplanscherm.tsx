@@ -14,7 +14,7 @@ import {
 } from '@/modules/goals';
 import { t } from '@/shared/i18n';
 import { useTheme } from '@/shared/theme';
-import { Body, Button, Caption, Card, Choice, Field, Pictogram, Sectie, Subheading } from '@/shared/ui';
+import { Body, Button, Caption, Card, Choice, Field, Pictogram, Sectie, Subheading, Toelichting } from '@/shared/ui';
 
 /**
  * De gratis proeftool — QS8-937. Alles leeft in React-state en verdwijnt met het
@@ -46,7 +46,7 @@ export function Proefplanscherm() {
 
   return (
     <View style={{ gap: afstand.l }}>
-      <Body muted>{t('proefplan.intro')}</Body>
+      <Toelichting onderwerp={t('proefplan.titel')} tekst={t('proefplan.intro')} />
       <Card>
         <Field
           label={t('proefplan.doel_label')}
@@ -110,7 +110,7 @@ function Keuzes({ dagen, setDagen, drukte, setDrukte, ervaring, setErvaring }: K
 function Plan({ plan }: { readonly plan: ReturnType<typeof maakProefplan> }) {
   const { afstand } = useTheme();
   return (
-    <Sectie kop={t('proefplan.plan_kop', { doel: plan.doel })}>
+    <Sectie kop={t('proefplan.plan_kop', { doel: plan.doel })} toelichting={t('proefplan.vloer_uitleg')}>
       {plan.weken.map((w) => (
         <Card key={w.week}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: afstand.m }}>
@@ -123,7 +123,6 @@ function Plan({ plan }: { readonly plan: ReturnType<typeof maakProefplan> }) {
           </View>
         </Card>
       ))}
-      <Caption>{t('proefplan.vloer_uitleg')}</Caption>
     </Sectie>
   );
 }

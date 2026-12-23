@@ -15,7 +15,7 @@ import { opmaaktaal, t } from '@/shared/i18n';
 import { useVolgTaal } from '@/shared/i18n/react';
 import { kapAf } from '@/shared/tekst';
 import { addDays, localDateIn, now, toonDatum, type IsoDate } from '@/shared/time';
-import { Body, Button, Caption, EmptyState, Field, Pictogramknop, Regel, Regellijst, Screen, Knoppenrij } from '@/shared/ui';
+import { Button, Caption, EmptyState, Field, Pictogramknop, Regel, Regellijst, Screen, Knoppenrij, Toelichting } from '@/shared/ui';
 
 /**
  * Kant-en-klare doelen in een lijst met zoekbalk — QS8-934.
@@ -55,7 +55,7 @@ export default function Sjablonen() {
 
   return (
     <Screen title={t('sjablonen.titel')} eyebrow={t('sjablonen.eyebrow')} terug={{ naar: '/doelen' }}>
-      <Body>{t('sjablonen.uitleg')}</Body>
+      <Toelichting onderwerp={t('sjablonen.titel')} tekst={t('sjablonen.uitleg')} />
       <Field label={t('sjablonen.zoek')} hint={t('sjablonen.zoek_hint')} value={term} onChangeText={setTerm} />
       {profiel === null ? <Caption>{t('sjablonen.wacht')}</Caption> : null}
       {fout === null ? null : <Caption danger>{fout}</Caption>}

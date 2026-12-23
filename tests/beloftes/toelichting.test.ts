@@ -20,6 +20,18 @@
  *   C  `hulp={t('beloning.uitleg')}` terug in `app/doel/[id].tsx` → toets 4a rood
  *   D  de `toelichting=` van `beloning.uitleg` weg zonder hem terug te zetten → toets 4a (niet achter de i) rood
  *   F  `hulp={uitlegBij(stand)}` in `MeldingenPaneel.tsx` naar `toelichting={uitlegBij(stand)}` → toets 6 rood
+ *
+ * Toets 7 (QS8-1020): **een nieuwe uitlegtekst gebruikt de i, tenzij iemand iets anders kiest.** Elke gerenderde
+ * sleutel met `uitleg` of `toelichting` in de naam staat in één van de vier lijsten. De i is de standaard. Een
+ * open uitleg zonder rij in `ZONDER_I` is rood, en een rij in `ZONDER_I` die niet meer gerenderd wordt ook.
+ *
+ * IJKING toets 7 — met de hand, 23-12-2026:
+ *   G  `<Caption>{t('proefplan.vloer_uitleg')}</Caption>` terug in `Proefplanscherm.tsx` en de sleutel uit
+ *      `ACHTER_DE_I` → toets 7a rood met `proefplan.vloer_uitleg` in de melding (en toets 4a groen: die kent hem niet)
+ *   H  een nieuwe sleutel `<Caption>{t('sjablonen.nieuw_uitleg')}</Caption>` in `app/doel/sjablonen.tsx` → toets 7a rood
+ *   I  de rij `'klassementen.uitleg'` uit `ZONDER_I` → toets 7a rood; een verzonnen rij `'bestaat.niet_uitleg'`
+ *      in `ZONDER_I` → toets 7b rood
+ *   J  `'sjablonen.uitleg'` ook in `ZONDER_I` → toets 7c rood
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -29,7 +41,14 @@ import { describe, expect, it } from 'vitest';
 
 import { zonderCommentaar } from '../../scripts/zonder-commentaar.mjs';
 
-import { ACHTER_DE_I, ACHTER_DE_I_FUNCTIES, ALTIJD_ZICHTBAAR, HULP_NORMAAL, FUNCTIE_UITLEG_ZICHTBAAR } from './toelichting-register';
+import {
+  ACHTER_DE_I,
+  ACHTER_DE_I_FUNCTIES,
+  ALTIJD_ZICHTBAAR,
+  HULP_NORMAAL,
+  FUNCTIE_UITLEG_ZICHTBAAR,
+  ZONDER_I,
+} from './toelichting-register';
 
 const WORTEL = fileURLToPath(new URL('../..', import.meta.url));
 
@@ -196,5 +215,44 @@ describe('de verhuizing is af (naad: verstopt én weg uit beeld)', () => {
       const bron = BRONNEN.find((b) => b.pad === bestand);
       expect(bron?.tekst, `${bestand} gebruikt ${naam}( niet meer als hulp`).toMatch(new RegExp(`hulp=\\{${naam}\\(`));
     }
+  });
+});
+
+describe('een nieuwe uitlegtekst gebruikt de i (QS8-1020)', () => {
+  /** Het laatste deel van de sleutel heeft `uitleg` of `toelichting` als woord tussen de lage streepjes. */
+  const UITLEGNAAM = /(?:^|\.)(?:[a-z0-9]+_)*(?:uitleg|toelichting)(?:_[a-z0-9]+)*$/;
+  const gerenderd = new Map<string, string>();
+  for (const b of BRONNEN) {
+    for (const m of b.tekst.matchAll(SLEUTEL)) {
+      const k = m[1] as string;
+      if (UITLEGNAAM.test(k) && !gerenderd.has(k)) gerenderd.set(k, b.pad);
+    }
+  }
+  const zonderI = new Set(Object.keys(ZONDER_I));
+
+  it('de naam wordt herkend en er wordt echt iets gevonden', () => {
+    expect(UITLEGNAAM.test('sjablonen.uitleg')).toBe(true);
+    expect(UITLEGNAAM.test('profiel.reeks_uitleg')).toBe(true);
+    expect(UITLEGNAAM.test('vragenlijst.focus.toelichting')).toBe(true);
+    expect(UITLEGNAAM.test('profiel.uitleggen_kop')).toBe(false);
+    expect(UITLEGNAAM.test('proefplan.intro')).toBe(false);
+    expect(UITLEGNAAM.test('toelichting.label')).toBe(false);
+    expect(gerenderd.size).toBeGreaterThan(60);
+  });
+
+  it('7a: elke gerenderde uitlegsleutel staat achter de i of heeft een rij met reden', () => {
+    const bekend = new Set([...ACHTER_DE_I, ...ALTIJD_ZICHTBAAR, ...HULP_NORMAAL, ...zonderI]);
+    const vrij = [...gerenderd].filter(([k]) => !bekend.has(k)).map(([k, pad]) => `${k} in ${pad}: zet hem achter de i, of in ZONDER_I met reden`);
+    expect(vrij).toEqual([]);
+  });
+
+  it('7b: elke rij in ZONDER_I wordt nog gerenderd', () => {
+    expect([...zonderI].filter((k) => !gerenderd.has(k))).toEqual([]);
+  });
+
+  it('7c: ZONDER_I spreekt de andere lijsten niet tegen, en elke rij heeft een reden', () => {
+    const elders = new Set([...ACHTER_DE_I, ...ALTIJD_ZICHTBAAR, ...HULP_NORMAAL]);
+    expect([...zonderI].filter((k) => elders.has(k))).toEqual([]);
+    expect(Object.entries(ZONDER_I).filter(([, reden]) => reden.trim().length < 5)).toEqual([]);
   });
 });
