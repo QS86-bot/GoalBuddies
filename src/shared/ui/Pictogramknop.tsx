@@ -6,7 +6,7 @@ import { knopkleuren, knopmaat, vorm, useTheme } from '../theme';
 
 import { focusRing } from './a11y';
 import { keuzeEigenschappen, standEigenschappen } from './keuze-aria';
-import { heeftGrofteWijzer, raakminimum } from './raakmaat';
+import { heeftGrofteWijzer, raakminimum, VELD_EEN_REGEL } from './raakmaat';
 
 /**
  * De knop met één symbool in plaats van een tekst — QS8-911.
@@ -110,6 +110,11 @@ interface Props {
   readonly uitgeklapt?: boolean | undefined;
   /** Alleen native-schermlezerstand `busy` (de microfoon, QS8-803). Zet geen `aria-busy` op web: dat doet `gekozen` niet en dit ook niet. */
   readonly bezig?: boolean;
+  /**
+   * Staat naast een invoerveld (de microfoon, QS8-1042): even hoog en breed als een veld van één regel
+   * (`VELD_EEN_REGEL`), en op een aanraakscherm nooit kleiner dan de raakmaat.
+   */
+  readonly naastVeld?: boolean;
   /** Een lopende handeling: de knop toont een spinner in plaats van het symbool en neemt geen tik meer aan. Zet `busy`. */
   readonly laden?: boolean;
 }
@@ -132,9 +137,11 @@ function knopStijl(o: {
   readonly heeftFocus: boolean;
   readonly metTekst: boolean;
   readonly block: boolean;
+  readonly naastVeld: boolean;
 }) {
   const kleur = kleurenVan(o.theme.colors, o.variant);
-  const minimum = raakminimum(Platform.OS, heeftGrofteWijzer());
+  const raak = raakminimum(Platform.OS, heeftGrofteWijzer());
+  const minimum = o.naastVeld ? Math.max(raak ?? 0, VELD_EEN_REGEL) : raak;
   return [
     styles.knop,
     {
@@ -197,6 +204,7 @@ export function Pictogramknop({
   uitgeklapt,
   bezig,
   laden = false,
+  naastVeld = false,
 }: Props) {
   const theme = useTheme();
   const [heeftFocus, setFocus] = useState(false);
@@ -224,7 +232,7 @@ export function Pictogramknop({
       {...keuzeAria?.aria}
       {...klapAria?.aria}
       style={({ pressed }) =>
-        knopStijl({ theme, variant, disabled: disabled || laden, actief: !(disabled || laden) && hover, pressed, heeftFocus, metTekst: tekst !== undefined, block })
+        knopStijl({ theme, variant, disabled: disabled || laden, actief: !(disabled || laden) && hover, pressed, heeftFocus, metTekst: tekst !== undefined, block, naastVeld })
       }
     >
       <Inhoud glyph={glyph} tekst={tekst} laden={laden} kleur={kleur.tekst} />

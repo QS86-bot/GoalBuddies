@@ -6,7 +6,7 @@ import { space, useTheme, vorm } from '../theme';
 
 import { focusRing } from './a11y';
 import { Microfoon } from './Microfoon';
-import { heeftGrofteWijzer, raakminimum } from './raakmaat';
+import { heeftGrofteWijzer, raakminimum, VELD_REGELHOOGTE } from './raakmaat';
 import { Pictogramknop } from './Pictogramknop';
 import { Caption, Veldlabel } from './Text';
 import { invoerProps, knopSleutel } from './wachtwoordveld';
@@ -47,8 +47,8 @@ interface Props extends Omit<TextInputProps, 'style' | 'placeholderTextColor'> {
   /** Geen microfoon bij dit veld: voor een scherm dat belooft dat er niets wordt verstuurd (QS8-937). */
   readonly zonderSpraak?: boolean | undefined;
   /**
-   * De knoppen van dit veld, zoals opslaan en annuleren (QS8-1024). Ze staan in één rij onder het veld, met de
-   * microfoon vooraan; zie `Knoppenrij`. Zonder `knoppen` staat de microfoon alleen, ook links.
+   * De knoppen van dit veld, zoals opslaan en annuleren (QS8-1024). Ze staan in één rij onder het veld; zie
+   * `Knoppenrij`. De microfoon staat daar niet in maar rechts naast het veld (QS8-1042).
    */
   readonly knoppen?: React.ReactNode;
   /** Een korte regel direct onder het veld, zoals een tekenteller. Staat boven de knoppen. */
@@ -68,26 +68,35 @@ export function Field({ label, hint, error, wachtwoord = false, zonderSpraak = f
       <Veldlabel>{label}</Veldlabel>
       {hint === undefined ? null : <Caption>{hint}</Caption>}
 
-      <TextInput
-        onFocus={() => setFocus(true)}
-        onBlur={() => setFocus(false)}
-        placeholderTextColor={c.grey}
-        accessibilityLabel={label}
-        {...(error === undefined ? {} : { accessibilityHint: error })}
-        style={[styles.veld, veldKleur(c, error !== undefined), focusRing(theme, heeftFocus)]}
-        {...invoerProps({ wachtwoord, zichtbaar, opgegeven: rest })}
-      />
-
       {/*
         ⚠️ **De microfoon beslist zelf of hij past** (QS8-250) — zie `magSpraak()`
            in `spraakveld.ts`. Bij een wachtwoord-, e-mail- of getalveld, op een
-           browser zonder herkenner en op native tekent hij niets.
+           browser zonder herkenner en op native tekent hij niets. Past hij, dan staat
+           hij rechts naast het veld (QS8-1042); de knoppen staan eronder.
       */}
-      {onderschrift === undefined ? null : <Caption>{onderschrift}</Caption>}
-      {/* ⚠️ De fout staat bij het veld en vóór de knoppen (QS8-1024): wie op opslaan drukt, leest hem erboven. */}
-      {error === undefined ? null : <Caption danger>{error}</Caption>}
-
-      <Microfoon veldlabel={label} veld={{ wachtwoord, zonderSpraak, ...rest }} knoppen={knoppen} />
+      <Microfoon
+        veldlabel={label}
+        veld={{ wachtwoord, zonderSpraak, ...rest }}
+        knoppen={knoppen}
+        invoer={
+          <TextInput
+            onFocus={() => setFocus(true)}
+            onBlur={() => setFocus(false)}
+            placeholderTextColor={c.grey}
+            accessibilityLabel={label}
+            {...(error === undefined ? {} : { accessibilityHint: error })}
+            style={[styles.veld, veldKleur(c, error !== undefined), focusRing(theme, heeftFocus)]}
+            {...invoerProps({ wachtwoord, zichtbaar, opgegeven: rest })}
+          />
+        }
+        onder={
+          <>
+            {onderschrift === undefined ? null : <Caption>{onderschrift}</Caption>}
+            {/* ⚠️ De fout staat bij het veld en vóór de knoppen (QS8-1024): wie op opslaan drukt, leest hem erboven. */}
+            {error === undefined ? null : <Caption danger>{error}</Caption>}
+          </>
+        }
+      />
 
       {/*
         ⚠️ **Niet automatisch weer verbergen na een paar seconden.** Dat is
@@ -132,6 +141,6 @@ const styles = StyleSheet.create({
     paddingVertical: space.veld.paddingVertical,
     paddingHorizontal: space.veld.paddingHorizontal,
     fontSize: 14,
-    lineHeight: 18,
+    lineHeight: VELD_REGELHOOGTE,
   },
 });

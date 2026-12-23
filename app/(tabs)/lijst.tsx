@@ -438,7 +438,7 @@ function Hernoemen({
 
   return (
     <Card>
-      {/* ⚠️ Microfoon, opslaan en annuleren in één rij, in die volgorde (QS8-1024, MC 1a). */}
+      {/* ⚠️ Opslaan en annuleren in één rij onder het veld (QS8-1024); de microfoon staat naast het veld (QS8-1042). */}
       <Field
         label={t('lijst.hernoem_label')}
         hint={t('lijst.hernoem_hint')}
