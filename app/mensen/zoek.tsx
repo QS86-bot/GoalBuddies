@@ -126,10 +126,16 @@ export default function MensenZoeken() {
   return (
     <Screen title={t('mensen.titel')} terug={{ naar: '/groep' }}>
       <Card>
-        <Field label={t('mensen.veld')} value={term} onChangeText={setTerm} />
-        <Button symbool="magnify" onPress={zoek} disabled={!termIsLangGenoeg(term)}>
-          {t('mensen.titel')}
-        </Button>
+        <Field
+          label={t('mensen.veld')}
+          value={term}
+          onChangeText={setTerm}
+          knoppen={
+            <Button symbool="magnify" onPress={zoek} disabled={!termIsLangGenoeg(term)}>
+              {t('mensen.titel')}
+            </Button>
+          }
+        />
         <Caption>{t('mensen.uitleg')}</Caption>
         {term !== '' && !termIsLangGenoeg(term) ? (
           <Caption>{t('mensen.te_kort', { aantal: ZOEKTERM_MIN })}</Caption>
