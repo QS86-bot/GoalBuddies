@@ -3219,7 +3219,7 @@ export const nl = {
   'valkuil.bekijk': 'Laat zien',
 
   'vragenlijst.samenvatting.kop': 'Dit heb je me verteld',
-  'vragenlijst.samenvatting.uitleg': 'Tik een antwoord aan om het te wijzigen.',
+  'vragenlijst.samenvatting.uitleg': 'Tik een antwoord aan om het hier te wijzigen.',
   'vragenlijst.samenvatting.leeg': 'Je hebt alles overgeslagen. Dat mag, en je kunt het later alsnog invullen.',
   'vragenlijst.samenvatting.niets': 'Overgeslagen',
   'vragenlijst.samenvatting.bewaren': 'Bewaren en verder',

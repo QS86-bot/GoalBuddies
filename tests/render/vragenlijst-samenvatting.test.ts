@@ -42,6 +42,7 @@ function toon(focus: readonly Categorie[]) {
       null,
       createElement(Samenvatting, {
         invoer,
+        antwoorden: { zet: noop, wisselFocus: noop, wisselValkuil: noop },
         keuze: { soort: 'geen' },
         bestaandeHeld: { soort: 'geen' },
         onKiesHeld: noop,
@@ -70,11 +71,11 @@ describe('Samenvatting: het focusgebied staat er één keer', () => {
     for (const g of GEBIEDEN) expect(vermeldingen(categorieLabels()[g])).toBe(1);
   });
 
-  it('de regel blijft een knop terug naar de vraag', async () => {
+  it('de regel is een uitklapveld dat de gebieden noemt (QS8-1036)', async () => {
     await toon(GEBIEDEN);
     const tekst = GEBIEDEN.map((g) => categorieLabels()[g]).join(' · ');
     const knoppen = [...document.querySelectorAll('button, [role="button"]')];
-    expect(knoppen.some((k) => k.textContent === tekst)).toBe(true);
+    expect(knoppen.some((k) => k.textContent === tekst && k.getAttribute('aria-expanded') === 'false')).toBe(true);
   });
 
   it('niets gekozen: de regel zegt dat, en geen gebied verschijnt', async () => {
