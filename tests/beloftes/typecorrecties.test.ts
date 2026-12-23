@@ -312,8 +312,8 @@ const ZONDER_TOETS = new Map<string, string>([
   ],
   [
     join('src', 'modules', 'goals', 'weekplan.tijdelijk.ts'),
-    'QS8-990: tijdelijke typebrug; `WeekplanDatabase` is de correctielaag mét de twee dagkolommen van 0367 op ' +
-      '`weekly_plan_steps`. De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0367 gedraaid is.',
+    'QS8-990: tijdelijke typebrug; `WeekplanDatabase` is de correctielaag mét de twee dagkolommen van 0390 op ' +
+      '`weekly_plan_steps`. De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0390 gedraaid is.',
   ],
   [
     join('tests', 'beloftes', 'typecorrecties.test.ts'),

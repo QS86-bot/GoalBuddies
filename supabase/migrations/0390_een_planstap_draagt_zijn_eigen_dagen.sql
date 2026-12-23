@@ -1,4 +1,4 @@
--- 0367_een_planstap_draagt_zijn_eigen_dagen.sql — een geplande week op een ritme-doel telt dagen (QS8-990)
+-- 0390_een_planstap_draagt_zijn_eigen_dagen.sql — een geplande week op een ritme-doel telt dagen (QS8-990)
 --
 -- ROLLBACK-PAD, in deze volgorde:
 --   Zet `weekplanstap_naar_weekdoel(uuid, date)` terug uit 0185 §2 (create or replace, zelfde handtekening).
@@ -98,7 +98,7 @@ begin
   if v_ritme is not null and v_ritme <> 'weekly' then
     raise exception 'Een planstap op een ritme-doel heeft dagen nodig'
       using errcode = 'check_violation',
-            hint = 'Vul ceiling_days (en eventueel floor_days); zie 0367.';
+            hint = 'Vul ceiling_days (en eventueel floor_days); zie 0390.';
   end if;
 
   return new;
@@ -127,7 +127,7 @@ begin
   where s.activated_cycle is null and s.ceiling_days is null and g.ritme <> 'weekly';
 
   if v_aantal > 0 then
-    raise warning '0367: % open planstappen op een ritme-doel hebben geen dagen', v_aantal;
+    raise warning '0390: % open planstappen op een ritme-doel hebben geen dagen', v_aantal;
   end if;
 end;
 $$;

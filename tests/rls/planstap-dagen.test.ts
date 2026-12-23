@@ -1,5 +1,5 @@
 /**
- * Een weekplanweek op een ritme-doel telt haar dagen — QS8-990, migratie 0367.
+ * Een weekplanweek op een ritme-doel telt haar dagen — QS8-990, migratie 0390.
  *
  * ⚠️⚠️ **De belofte is de geboekte punt en niet de kolomwaarde.** Een planstap had geen dagen. `weekplanstap_naar_weekdoel()`
  *    maakte er dus een week zonder `ceiling_days` van, en dan doet `niveau_uit_dagen()` (0140) niets: plafond claimen
@@ -26,7 +26,7 @@ const TZ = 'Europe/Amsterdam';
 const ZONDER: Dagvelden = { floor_days: null, ceiling_days: null };
 const VLOER_EEN: Dagvelden = { floor_days: 1, ceiling_days: 5 };
 
-/** De typen kennen de dagkolommen pas na de uitrol van 0367; zie `weekplan.tijdelijk.ts`. */
+/** De typen kennen de dagkolommen pas na de uitrol van 0390; zie `weekplan.tijdelijk.ts`. */
 const stappenVan = (db: TestDb) =>
   (db as unknown as WeekplanClient).from('weekly_plan_steps');
 

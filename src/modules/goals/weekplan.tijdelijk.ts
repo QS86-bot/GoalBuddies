@@ -8,7 +8,7 @@ import type { Dagvelden } from './ritme-invoer';
 /**
  * De typebrug van de dagen op een planstap — QS8-990.
  *
- * ⚠️ **Tijdelijk.** Migratie 0367 (QS8-990) staat nog niet op productie, dus `floor_days` en `ceiling_days` van
+ * ⚠️ **Tijdelijk.** Migratie 0390 (QS8-990) staat nog niet op productie, dus `floor_days` en `ceiling_days` van
  *    `weekly_plan_steps` staan nog niet in de gegenereerde typen. Dat bestand werk je niet met de hand bij (CLAUDE.md,
  *    QS8-569); `tests/beloftes/typebrug-register.ts` wordt rood zodra de typen de kolommen wél kennen.
  *
@@ -39,7 +39,7 @@ export type WeekplanDatabase = Omit<Gecorrigeerd, 'public'> & {
 
 export type WeekplanClient = SupabaseClient<WeekplanDatabase>;
 
-/** Dezelfde client als `supabase()`, met de twee kolommen van 0367 erbij. */
+/** Dezelfde client als `supabase()`, met de twee kolommen van 0390 erbij. */
 export function weekplanDb(): WeekplanClient {
   return supabase() as unknown as WeekplanClient;
 }

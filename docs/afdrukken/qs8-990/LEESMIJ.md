@@ -10,7 +10,7 @@ per week".
 - `4-potlood-*`: één stap bijstellen.
 
 **Wat dit is:** de echte webexport van deze branch in Chromium, met echte klikken, tegen een lokale database met alle
-migraties tot en met 0367. Na elke reeks stonden de dagen in de database: 3/5 op het weekdoel van deze week, 3/5 op de
+migraties tot en met 0390. Na elke reeks stonden de dagen in de database: 3/5 op het weekdoel van deze week, 3/5 op de
 laatste stap en 3/4 op de stap die met het potlood is bijgesteld.
 
 **Wat dit niet is:** de Doelcoach is nagebootst (vaste voorstellen) en het inloggen ook. De afdruk toont het zichtbare

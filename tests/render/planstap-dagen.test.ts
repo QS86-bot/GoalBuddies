@@ -7,7 +7,7 @@ import { renderScherm, routeParams, ruimAllesOp, type GerenderdScherm } from './
 /**
  * De gekozen dagen bereiken élke stap van het weekplan — QS8-990, besluiten V1, V2 en V4.
  *
- * ⚠️ De database weigert een stap zonder dagen op een ritme-doel (0367). Vraagt een van deze knoppen er niet om, dan
+ * ⚠️ De database weigert een stap zonder dagen op een ritme-doel (0390). Vraagt een van deze knoppen er niet om, dan
  *    kan de gebruiker daar niets meer bewaren; geeft hij ze niet door, dan telt de week geen dagen. Geen van beide is
  *    te zien aan de datalaag alleen.
  *

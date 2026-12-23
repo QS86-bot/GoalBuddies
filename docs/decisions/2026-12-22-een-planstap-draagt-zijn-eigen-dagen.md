@@ -1,6 +1,6 @@
 # Een planstap draagt zijn eigen dagen
 
-**22-12-2026 (QS8-990, migratie 0367).** Besluit van Quinten; de uitwerking eronder is besloten onder
+**22-12-2026 (QS8-990, migratie 0390).** Besluit van Quinten; de uitwerking eronder is besloten onder
 *Beslisbevoegdheid*.
 
 ## Wat er aan de hand was

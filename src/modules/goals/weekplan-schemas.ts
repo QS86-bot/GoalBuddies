@@ -56,7 +56,7 @@ const stapvelden = z.object({
     .nullable(),
 
   /**
-   * De vloer en het plafond in dagen — QS8-990, migratie 0367.
+   * De vloer en het plafond in dagen — QS8-990, migratie 0390.
    *
    * ⚠️ Geen `.default(null)`, anders dan bij `weekdoelSchema`. Met een default wist een aanroeper die alleen de titel
    *    bijstelt de dagen, zonder dat iets rood wordt.
@@ -65,7 +65,7 @@ const stapvelden = z.object({
   ceiling_days: dagveld,
 });
 
-/** Dezelfde ordening als de CHECK `weekly_plan_steps_dagen_geordend` in 0367. */
+/** Dezelfde ordening als de CHECK `weekly_plan_steps_dagen_geordend` in 0390. */
 function metDagorde<S extends z.ZodType<Dagvelden>>(schema: S) {
   return schema
     .refine((v) => v.floor_days === null || v.ceiling_days === null || v.floor_days <= v.ceiling_days, {
@@ -163,7 +163,7 @@ export function meldingBijReden(reden: unknown): string {
 /**
  * De melding bij een stap zonder dagen op een ritme-doel, of `null` — QS8-990.
  *
- * ⚠️ `23514` heeft op `weekly_plan_steps` meer dan één oorzaak; alleen de zin uit 0367 houdt ze uit elkaar.
+ * ⚠️ `23514` heeft op `weekly_plan_steps` meer dan één oorzaak; alleen de zin uit 0390 houdt ze uit elkaar.
  *    `tests/rls/planstap-dagen.test.ts` voert de échte databasefout door deze functie, zodat een andere zin in de
  *    trigger rood wordt.
  */
