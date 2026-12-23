@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
-import { opmaaktaal, t } from '@/shared/i18n';
+import { opmaaktaal, t, tAantal } from '@/shared/i18n';
 import { radius, space, useTheme } from '@/shared/theme';
 import { toonDatumLang } from '@/shared/time';
 import { Arcering, AsyncView, Body, Caption, Card, Choice, Sectie } from '@/shared/ui';
@@ -40,7 +40,7 @@ export function Statistiekscherm() {
         isEmpty={(s) => !s.weken.some((w) => w.staat === 'actief')}
         onRetry={herlaad}
         empty={{
-          title: t('statistiek.leeg_titel'),
+          symbool: 'statistiek', title: t('statistiek.leeg_titel'),
           body: t('statistiek.leeg_tekst'),
           action: { label: t('statistiek.leeg_actie'), onPress: () => router.push('/') },
         }}
@@ -148,7 +148,7 @@ function Tijdstippen({ stand }: { readonly stand: readonly Dagdeelstand[] }) {
             key={dagdeel}
             accessible
             accessibilityRole="text"
-            accessibilityLabel={t('statistiek.dagdeel_regel', { naam, aantal })}
+            accessibilityLabel={tAantal('statistiek.dagdeel_regel', aantal, { naam })}
             style={styles.tijdRegel}
           >
             <Body>{naam}</Body>

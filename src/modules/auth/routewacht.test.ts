@@ -27,6 +27,21 @@ describe('de routewacht', () => {
     expect(bestemmingVoor(stand({ profielLaadt: true, isOnboarded: false }))).toBeNull();
   });
 
+  it('laat de proeftool staan: zonder sessie, ingelogd en niet onboarded', () => {
+    expect(bestemmingVoor(stand({ wortel: 'proefplan', heeftSessie: false }))).toBeNull();
+    expect(bestemmingVoor(stand({ wortel: 'proefplan', isOnboarded: false }))).toBeNull();
+    expect(bestemmingVoor(stand({ wortel: 'proefplan' }))).toBeNull();
+  });
+
+  it('laat een route ónder proefplan niet automatisch publiek zijn', () => {
+    expect(bestemmingVoor(stand({ wortel: 'proefplan', tak: 'x', heeftSessie: false }))).toBe('/aanmelden');
+  });
+
+  it('stuurt een andere wortel zonder sessie nog steeds naar aanmelden', () => {
+    expect(bestemmingVoor(stand({ wortel: 'proefplannen', heeftSessie: false }))).toBe('/aanmelden');
+    expect(bestemmingVoor(stand({ wortel: 'doelen', heeftSessie: false }))).toBe('/aanmelden');
+  });
+
   it('laat een uitnodigingslink altijd staan, ingelogd of niet', () => {
     expect(bestemmingVoor(stand({ wortel: 'uitnodiging', heeftSessie: false }))).toBeNull();
     expect(bestemmingVoor(stand({ wortel: 'uitnodiging', isOnboarded: false }))).toBeNull();

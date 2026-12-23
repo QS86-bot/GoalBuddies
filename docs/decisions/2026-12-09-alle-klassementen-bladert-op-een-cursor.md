@@ -50,5 +50,5 @@ Een ledendatum (`lm.joined_at`) of een datum uit `points_ledger` in de uitvoer m
 ## De client
 
 De cursor is tekst (`<group_id>|<cursor_at>`) en gaat nooit door een `Date`: Postgres heeft microseconden en `Date` milliseconden.
-Een onleesbare cursor begint vooraan (herhalen, nooit overslaan). Tot de uitrol van 0358 loopt de aanroep via de typebrug
-`src/modules/buddies/klassementen.tijdelijk.ts`, onder de wekker van `tests/beloftes/typebrug-register.ts`.
+Een onleesbare cursor begint vooraan (herhalen, nooit overslaan). Tot de uitrol van 0358 liep de aanroep via een tijdelijke typebrug (`klassementen.tijdelijk.ts`), onder de wekker van
+`tests/beloftes/typebrug-register.ts`. Na prompt E (22-12-2026, register 0366) kennen de gegenereerde typen `cursor_at` zelf en is de brug weg (QS8-853).
