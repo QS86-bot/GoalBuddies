@@ -65,6 +65,13 @@ Quinten op 23-12-2026 (optie B). De taak zelf delen kan daar wel. De
 UPDATE-policy weigert het delen, en de SELECT-policy stelt dezelfde vraag: een
 deling die er toch staat, blijft dicht.
 
+**Ook niet in een groep die vindbaar is of ooit was.** Tweede besluit van Quinten
+op 23-12-2026. 📏 In de security-review las een onbekende na toelating een
+omschrijving die eerder met vrienden gedeeld was. Een eerdere deling gaat dus
+dicht zodra de groep vindbaar wordt, en blijft dat als de beheerder het weer
+uitzet: de toegelaten leden blijven. "Ooit" komt uit `group_events`, waar elke
+wissel een `discoverable_changed` schrijft; er is geen nieuwe kolom bij gekomen.
+
 **De trigger sluit bij elke wissel van groep, ook van prive naar een groep.**
 📏 Nagespeeld met twee sessies: loopt het intrekken van de taak nog terwijl het
 delen van de omschrijving binnenkomt, dan blijft `gedeeld_met` staan op een prive
@@ -82,9 +89,6 @@ bijwerken.
 
 ## Wat er nog open staat
 
-- **Vraag aan Quinten:** een groep die vindbaar wordt en onbekenden toelaat. De
-  nieuwe leden lezen dan ook een omschrijving die eerder gedeeld is. De regel van
-  23-12 noemt alleen teamgroepen en automatisch gevormde groepen.
 - In een gearchiveerde groep kan een al gedeelde taak nog zijn omschrijving
   delen; een nieuwe taak delen kan daar niet. Het publiek wordt niet groter.
 - `src/lib/database.types.ts` kent de tabellen pas na de uitrol. Tot dan leest
@@ -92,5 +96,5 @@ bijwerken.
   `tests/beloftes/typebrug-register.ts`.
 - Er is nog geen scherm waarop een groepsgenoot een gedeelde taak ziet; dat is
   QS8-1013. Tot dan heeft een gedeelde omschrijving geen lezer in de app.
-- QS8-908 toont de schakelaar niet bij een teamgroep of een automatisch gevormde
-  groep. De database weigert daar met 42501.
+- QS8-908 toont de schakelaar niet bij een teamgroep, een automatisch gevormde
+  groep of een groep die vindbaar is of was. De database weigert daar met 42501.
