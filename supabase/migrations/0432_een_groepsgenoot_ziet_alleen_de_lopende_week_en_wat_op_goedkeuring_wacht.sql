@@ -1,4 +1,4 @@
--- 0419_een_groepsgenoot_ziet_alleen_de_lopende_week_en_wat_op_goedkeuring_wacht.sql — QS8-1041
+-- 0432_een_groepsgenoot_ziet_alleen_de_lopende_week_en_wat_op_goedkeuring_wacht.sql — QS8-1041
 --
 -- ⚠️ Migratienummer VOORLOPIG (ronde 2, 23-12-2026). De batchsessie zet het definitieve nummer.
 --

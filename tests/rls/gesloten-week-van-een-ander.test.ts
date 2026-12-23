@@ -15,10 +15,10 @@ import {
 import { psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * Een gesloten week van een ander verdwijnt altijd, gehaald of niet — QS8-1041, migratie 0419.
+ * Een gesloten week van een ander verdwijnt altijd, gehaald of niet — QS8-1041, migratie 0432.
  *
  * ⚠️⚠️ **De belofte is een eigenschap van het verschil tussen twee momenten**, en daarom toetst deze test geen
- *    status en geen policy-tak maar wat Bram leest vóór en na de rollover. Tot 0419 verdween een week alleen als ze
+ *    status en geen policy-tak maar wat Bram leest vóór en na de rollover. Tot 0432 verdween een week alleen als ze
  *    gemist of gepauzeerd was; wie twee keer keek, wist het. Besluit Quinten 23-12-2026 (optie B): een groepsgenoot
  *    ziet alleen de lopende week van de eigenaar en wat op goedkeuring wacht. Ook een goedgekeurde oudere week is dus
  *    weg: dat is de MUST-ALLOW van het issue, bewust aangepast.
