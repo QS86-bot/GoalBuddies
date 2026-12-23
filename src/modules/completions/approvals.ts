@@ -603,6 +603,29 @@ export async function fetchBevestigingsstanden(
 }
 
 /**
+ * Welke van deze eigen open weken niet vanzelf goedgekeurd worden — QS8-1053, voor tekst A op Vandaag.
+ *
+ * ⚠️ **De database beslist, hier wordt niets nagebouwd.** `mijn_weken_zonder_termijn()` (0420) toetst de stempel in het
+ *    venster van de week én dat de bevroren drempel nu nergens te halen is (`drempel_haalbaar()`, 0419). De stempel
+ *    zelf is voor geen client leesbaar (0236); dit geeft alleen ids terug.
+ *
+ * ⚠️ Werpt niet, zoals `fetchBevestigingsstanden()`: dit is een bijschrift onder een week. Valt het weg, dan staat er
+ *    wat er vóór dit issue stond.
+ */
+export async function fetchWekenZonderTermijn(weekdoelIds: readonly string[]): Promise<ReadonlySet<string>> {
+  if (weekdoelIds.length === 0) return new Set();
+  // De grens staat hier en niet bij de aanroeper: de RPC weigert meer dan IDS_PER_VERZOEK.
+  const ids = weekdoelIds.slice(0, IDS_PER_VERZOEK);
+
+  const { data, error } = await supabase().rpc('mijn_weken_zonder_termijn', { p_weekly_goal_ids: [...ids] });
+  if (error) {
+    reportError(error, 'approvals.zonderTermijn');
+    return new Set();
+  }
+  return new Set((data ?? []).map((rij) => rij.weekly_goal_id));
+}
+
+/**
  * Wat er per week is ingediend, vloer of plafond — QS8-1016.
  *
  * ⚠️ `superseded_by` overslaan: wie opnieuw indient, laat de oude rij staan (domeinregel 6), en die kan een ander

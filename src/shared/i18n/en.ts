@@ -991,6 +991,8 @@ export const en: Record<Sleutel, string> = {
   'vandaag.wachtend_zonder_buddy':
     'Right now nobody can approve this week. Share the goal with a group again, and a buddy can still approve it.',
   'vandaag.wachtend_naar_doel': 'Go to the goal',
+  'vandaag.wachtend_zonder_termijn':
+    'Because of a change in your group, this week can no longer get enough approvals. That is why it will not be approved automatically. Ask a new buddy to join, or let the group ask for fewer approvals.',
   'vandaag.openstaand': 'Still open from earlier weeks',
   'vandaag.meenemen_uitleg': 'You can carry these into the week that is running now. The week itself stays missed: carrying moves the work, it does not restore your streak.',
   'vandaag.antwoord_opnieuw': 'Answer and submit again',

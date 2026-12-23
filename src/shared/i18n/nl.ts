@@ -1384,6 +1384,9 @@ export const nl = {
   'vandaag.wachtend_zonder_buddy':
     'Er is nu niemand die deze week kan goedkeuren. Deel het doel weer met een groep, dan kan een buddy hem alsnog goedkeuren.',
   'vandaag.wachtend_naar_doel': 'Naar het doel',
+  // QS8-1053, tekst A (besluit Quinten 23-12-2026): de drempel is door een eigen handeling niet meer te halen.
+  'vandaag.wachtend_zonder_termijn':
+    'Door een wijziging in je groep kan deze week niet meer genoeg goedkeuringen krijgen. Hij wordt daarom niet vanzelf goedgekeurd. Vraag een nieuwe buddy erbij of laat de groep minder goedkeuringen vragen.',
   'vandaag.openstaand': 'Nog open van eerdere weken',
   'vandaag.meenemen_uitleg': 'Je kunt deze meenemen naar de week die nu loopt. De week zelf blijft gemist: meenemen verhuist het werk, het herstelt je reeks niet.',
   'vandaag.antwoord_opnieuw': 'Antwoorden en opnieuw indienen',

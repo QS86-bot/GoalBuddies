@@ -4238,6 +4238,12 @@ export type Database = {
           user_id: string
         }[]
       }
+      mijn_weken_zonder_termijn: {
+        Args: { p_weekly_goal_ids: string[] }
+        Returns: {
+          weekly_goal_id: string
+        }[]
+      }
       mijn_xp: {
         Args: never
         Returns: {

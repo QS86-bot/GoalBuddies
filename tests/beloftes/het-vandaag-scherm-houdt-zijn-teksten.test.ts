@@ -152,6 +152,8 @@ const SLEUTELS_VOOR_DE_SPLITSING: readonly string[] = [
   // QS8-1017, bewust erbij: de regel en de knop onder een week waar niemand meer kan goedkeuren.
   'vandaag.wachtend_zonder_buddy',
   'vandaag.wachtend_naar_doel',
+  // QS8-1053, bewust erbij: tekst A onder een week die niet vanzelf goedgekeurd wordt (besluit Quinten 23-12-2026).
+  'vandaag.wachtend_zonder_termijn',
 ];
 
 const WORTEL = join(__dirname, '..', '..');
