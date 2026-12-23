@@ -129,18 +129,11 @@ const TOEGESTAAN: Readonly<Record<string, string>> = {
     '`groups.zichtbaarheid` (rij 61 in 002: beschermd en open geven hetzelfde), en ' +
     '`straffen_bij_uitstelverzoek()` slaat een belofte over (0312). Getoetst met een tweede JWT in ' +
     '`tests/rls/weekbelofte-aangaan.test.ts` (criterium 4). Geen `_open`-tegenhanger nodig.',
-  'prestaties.ingang_uitleg':
-    'QS8-735. De zin gaat over het eigen Prestatiescherm en is onvoorwaardelijk waar, ook in een ' +
-    'open groep: `badges_select` en `xp_grootboek` zijn eigenaar-only (`user_id = auth.uid()`, ' +
-    'geen groepstak), en geen groepscomponent kan het scherm importeren ' +
-    '(`tests/beloftes/prestaties-blijven-voor-jezelf.test.ts`). Er is geen `_open`-tegenhanger ' +
-    'nodig, want er is geen groepsoppervlak dat varieert.',
   'prestaties.privacy':
-    'QS8-735. De zin gaat over het eigen Prestatiescherm en is onvoorwaardelijk waar, ook in een ' +
-    'open groep: `badges_select` en `xp_grootboek` zijn eigenaar-only (`user_id = auth.uid()`, ' +
-    'geen groepstak), en geen groepscomponent kan het scherm importeren ' +
-    '(`tests/beloftes/prestaties-blijven-voor-jezelf.test.ts`). Er is geen `_open`-tegenhanger ' +
-    'nodig, want er is geen groepsoppervlak dat varieert.',
+    'QS8-735, herzien in QS8-957. "Alleen jij" gaat nog over je prestaties: `badges_select` is eigenaar-only, en het delen ' +
+    'dat de zin zelf noemt is `deel_prestatie()`. Niveau en XP vallen er sinds 0370 buiten en staan er met hun uitzondering ' +
+    'bij: `groep_xp()` geeft ze aan een groep waar het lid ja zei. Dat hangt aan het ja en niet aan `groups.zichtbaarheid`, ' +
+    'dus er is geen `_open`-tegenhanger (`tests/rls/groep-xp.test.ts`).',
   'demping.privacy':
     'QS8-752. De zin gaat over de eigen demping en is onvoorwaardelijk waar, ook in een open ' +
     'groep: `groep_demping` heeft vier policies op `user_id = (select auth.uid())` zonder ' +
@@ -498,6 +491,12 @@ describe('een gemiste week in een beschermde groep: de week niet, de reeks wel (
     expect(nl['toestemming.standaard_missen_ruim']).not.toMatch(/ziet de week niet|niemand/i);
     expect(en['toestemming.standaard_missen_ruim']).toMatch(/will see whether/i);
     expect(en['toestemming.standaard_missen_ruim']).not.toMatch(/does not see|nobody|no one/i);
+  });
+
+  it('zegt in de toestemmingsvraag welke XP niet meetelt (QS8-957, V9)', () => {
+    // `groep_xp()` laat XP uit teamdoelen weg (0370); zonder deze zin is "al je doelen" onwaar.
+    expect(nl['toestemming.punt_reeks']).toMatch(/al je doelen mee.*Teamdoelen van je werk tellen daar niet mee/);
+    expect(en['toestemming.punt_reeks']).toMatch(/all your goals.*Team goals from your work do not count there/);
   });
 
   it('belooft nergens dat niemand een gemiste week opmerkt', () => {

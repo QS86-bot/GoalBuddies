@@ -8,6 +8,7 @@ import { useProfiel, useSession } from '@/modules/auth';
 import {
   fetchDezeWeek,
   fetchPauzes,
+  fetchGroepXp,
   fetchGroep,
   klassementPlek,
   fetchGroepsoverzicht,
@@ -23,6 +24,7 @@ import {
   ontkoppelDoelVanGroep,
   type DezeWeekPerLid,
   type PauzePerLid,
+  type NiveauPerLid,
   type Groep,
   type Groepslid,
   type Groepsteller,
@@ -301,6 +303,7 @@ export default function GroepDetail() {
                   // ⚠️ `?? null` en nooit een standaard: wie er niet in staat, deelt dit niet of nog niet (QS8-927).
                   dezeWeek={s.dezeWeek?.get(lid.user_id) ?? null}
                   pauze={s.pauzes.get(lid.user_id) ?? null}
+                  niveau={s.niveaus.get(lid.user_id) ?? null}
                 />
               ))}
 
@@ -1191,6 +1194,8 @@ interface Stand {
   readonly dezeWeek: DezeWeekPerLid | null;
   /** Wie een adempauze of een weekpas heeft, van wie dat deelt (QS8-958). */
   readonly pauzes: PauzePerLid;
+  /** Niveau en XP van wie dat deelt (QS8-957). Leeg bij een storing. */
+  readonly niveaus: NiveauPerLid;
   readonly teller: TellerUitkomst;
   readonly klassement: KlassementUitkomst;
   readonly helden: HeldenUitkomst;
@@ -1207,6 +1212,7 @@ const GEEN_GROEP: Stand = {
   ketting: { staat: 'geen-lid' },
   dezeWeek: new Map(),
   pauzes: new Map(),
+  niveaus: new Map(),
   teller: { staat: 'geen-lid' },
   klassement: { staat: 'ok', pagina: { rijen: [], totaal: 0, meer: false } },
   helden: { staat: 'ok', pagina: { rijen: [], totaal: 0, meer: false } },
@@ -1255,7 +1261,7 @@ async function laadGroep(groupId: string, userId: string): Promise<Stand> {
   //    kaal in deze `Promise.all`, dan zette één hik in `ketting_stand()` het
   //    hele groepsoverzicht in de foutstand — ledenlijst, chat en al. Bevinding
   //    van de security- en de gebruikersreview, allebei.
-  const [overzicht, lidmaatschap, ketting, teller, klassement, helden, dagzetten, uitnodigingWeg, weekrijen] = await Promise.all([
+  const [overzicht, lidmaatschap, ketting, teller, klassement, helden, dagzetten, uitnodigingWeg, weekrijen, niveaus] = await Promise.all([
     fetchGroepsoverzicht(groupId, periode),
     fetchMijnLidmaatschap(groupId, userId),
     fetchKettingStand(groupId, periode)
@@ -1285,6 +1291,7 @@ async function laadGroep(groupId: string, userId: string): Promise<Stand> {
     //    Werpt niet: een mislukte lezing is `false`, en dan staat de kaart er (zie `fetchUitnodigingWeg`).
     fetchUitnodigingWeg(groupId, userId),
     laadWeekrijen(groupId, periode),
+    fetchGroepXp(groupId),
   ]);
 
   return {
@@ -1293,6 +1300,7 @@ async function laadGroep(groupId: string, userId: string): Promise<Stand> {
     beheerder: lidmaatschap?.role === 'admin',
     ketting,
     ...weekrijen,
+    niveaus,
     teller,
     klassement,
     helden,

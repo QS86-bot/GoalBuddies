@@ -570,7 +570,7 @@ export const en: Record<Sleutel, string> = {
     'We could not check whether this goal carries a penalty.',
   'koppel.ontkoppel': 'Stop sharing with this group',
   'koppel.titel': 'Share your goal with this group',
-  'koppel.uitleg_beschermd': 'As long as you link nothing, nobody here sees what you are working on. Linking shares the title, your milestone progress, your current and approved weeks and your current streak. Not your notes and not your personal point total. The app does not show the group a missed or carried week, unless this group sees more of you (Settings, under Privacy and groups). Then it also sees whether you have ticked off or submitted something this week, whether you have a breather and whether a week pass was used after a missed week. The group does see a streak that stands at zero. If the group has a leaderboard, the points you earn in this group do appear there. You can always undo it.',
+  'koppel.uitleg_beschermd': 'As long as you link nothing, nobody here sees what you are working on. Linking shares the title, your milestone progress, your current and approved weeks and your current streak. Not your notes and not your personal point total. The app does not show the group a missed or carried week, unless this group sees more of you (Settings, under Privacy and groups). Then it also sees whether you have ticked off or submitted something this week, whether you have a breather and whether a week pass was used after a missed week. It then sees your level and XP too. The group does see a streak that stands at zero. If the group has a leaderboard, the points you earn in this group do appear there. You can always undo it.',
   'koppel.uitleg_open': 'As long as you link nothing, nobody here sees what you are working on. This group is open: linking shares the title, your milestone progress and your weeks, including the weeks you did not make. Your notes and your personal point total stay yours. You can always undo it.',
   'koppel.geen_doel_titel': 'You do not have a goal to share yet',
   'koppel.geen_doel_tekst': 'Start with one goal with a date on it. After that you can link it to this group here.',
@@ -588,7 +588,7 @@ export const en: Record<Sleutel, string> = {
   'deling.uitleg_beschermd':
     'Protected. This group sees the title, your milestone progress, your current and approved weeks and your current streak. ' +
     'Not your notes and not your personal point total. ' +
-    'The app does not show the group a missed or carried week, unless this group sees more of you (Settings, under Privacy and groups). Then it also sees whether you have ticked off or submitted something this week, whether you have a breather and whether a week pass was used after a missed week. ' +
+    'The app does not show the group a missed or carried week, unless this group sees more of you (Settings, under Privacy and groups). Then it also sees whether you have ticked off or submitted something this week, whether you have a breather and whether a week pass was used after a missed week. It then sees your level and XP too. ' +
     'The group does see a streak that stands at zero. ' +
     'If the group has a leaderboard, it sees the points you earn in this group.',
   'deling.uitleg_open':
@@ -704,7 +704,7 @@ export const en: Record<Sleutel, string> = {
   'statistiek.titel': 'Your statistics',
   'prestaties.titel': 'Your achievements',
   'prestaties.ingang_titel': 'Your achievements',
-  'prestaties.ingang_uitleg': 'Your level, your XP and everything you have earned. Only you can see this.',
+  'prestaties.ingang_uitleg': 'Your level, your XP and everything you have earned.',
   'prestaties.ingang_knop': 'View achievements',
   'prestaties.niveau': 'Level {niveau}',
   'prestaties.niveau_nul': 'No level yet',
@@ -724,7 +724,8 @@ export const en: Record<Sleutel, string> = {
   'prestaties.rij_label': '{naam}. {zeldzaamheid}, {xp} XP. {status}.',
   'prestaties.leeg_titel': 'No achievements yet',
   'prestaties.leeg_tekst': 'Your achievements will show up here. The ones marked "Still to earn" are what you can still earn; your first comes sooner than you think.',
-  'prestaties.privacy': 'Only you can see your achievements, level and XP, except an achievement you share yourself. What you earned stays.',
+  'prestaties.privacy': 
+    'Only you can see your achievements, except an achievement you share yourself. A group you show more to also sees your level and XP. What you earned stays.',
   'prestaties.deel_knop': 'Share with a group',
   'prestaties.deel_knop_label': '{naam}: share with a group',
   'prestaties.deel_uitleg': 'Pick one group. Everyone in that group will then see in the chat that you have this achievement: only its name, no XP or level. You can share each achievement once per group, and only a limited number a day. A shared message cannot be taken back.',
@@ -2202,6 +2203,7 @@ export const en: Record<Sleutel, string> = {
   'ketting.kop': 'The Chain',
   'lid.adempauze': 'Breather',
   'lid.weekpas': 'Week pass',
+  'lid.niveau': 'Level {niveau} · {xp} XP',
   'lid.afgerond': 'closed this period',
   'lid.deze_week_bezig': 'Already did something',
   'lid.deze_week_nog_niet': 'Nothing done yet',
@@ -2239,7 +2241,7 @@ export const en: Record<Sleutel, string> = {
   'zichtbaarheid.beschermd': 'Protected',
   'zichtbaarheid.open': 'Open',
   'zichtbaarheid.beschermd_uitleg':
-    'The group sees the title and progress of what you link, your current and approved weeks and your current streak. The app does not show the group a missed or carried week, unless a member lets the group see more. Then it also sees whether that member has ticked off or submitted something this week, has a breather, or used a week pass after a missed week. ' +
+    'The group sees the title and progress of what you link, your current and approved weeks and your current streak. The app does not show the group a missed or carried week, unless a member lets the group see more. Then it also sees whether that member has ticked off or submitted something this week, has a breather, or used a week pass after a missed week. It then sees that member’s level and XP too. ' +
     'The group does see a streak that stands at zero. If the group has a leaderboard, everyone sees the points you earned in this group, but never a missed week or your personal total.',
   'zichtbaarheid.open_uitleg':
     'The group also sees what does not work out: each other’s missed and carried weeks, each other’s best streak, who took part in which week, each other’s points from this group (if the group has a leaderboard), and which hero last visited whom in the past week. That includes the hero who turns up after a missed week. Only pick this if everyone wants it.',
@@ -3563,6 +3565,10 @@ export const en: Record<Sleutel, string> = {
   'verbinding.nieuwe_versie': 'A new version of GoalBuddies is available.',
   'verbinding.vernieuwen': 'Refresh',
 
+  'toestemming.punt_reeks': 'your streak, also when it drops, and your level and XP. Those count all your goals, including goals this group cannot see. Team goals from your work do not count there',
+  'toestemming.niet': 'Your notes, your photos and your personal points total stay yours. Anyone who joins later sees this too.',
+  'zichtbaarheid.beschermd_uitleg_ruim': 'The group sees the title and progress of what you link, your current and approved weeks and your current streak. It also sees whether you have done something this week, whether you have a breather, whether a week pass was used after a missed week and whether your streak drops; the group does see a streak that stands at zero. It sees your level and XP too. The app sends no message about a missed week. If the group has a leaderboard, everyone sees the points you earned in this group, never your personal total.',
+  'koppel.uitleg_beschermd_ruim': 'Until you link something, nobody here sees what you are working on. Linking shares the title, floor and ceiling, your milestone progress, your current and approved weeks, whether you have ticked off or submitted something this week, whether you have a breather, whether a week pass was used after a missed week, and your current streak. The group does see a streak that stands at zero. It then sees your level and XP too. If the group has a leaderboard, the points you earn in this group are on it. Not your notes and not your personal total. You can always undo it.',
   'doelen.sjablonen': 'Pick a ready-made goal',
   'sjablonen.titel': 'Ready-made goals',
   'sjablonen.eyebrow': 'Templates',

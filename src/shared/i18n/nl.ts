@@ -782,7 +782,7 @@ export const nl = {
    *    kijkt eerst of hij nog klopt. `beloftes.test.ts` wordt rood bij een nieuwe
    *    onvoorwaardelijke onzichtbaarheidsbelofte.
    */
-  'koppel.uitleg_beschermd': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Koppelen deelt de titel, je mijlpaalvoortgang, je lopende en goedgekeurde weken en je huidige reeks. Niet je notities en niet je persoonlijke puntentotaal. De app toont de groep geen gemiste of doorgeschoven week, tenzij deze groep meer van je ziet (Instellingen, bij Privacy en groepen). Dan ziet ze ook of je deze week al iets hebt afgevinkt of ingediend, of je een adempauze hebt en of er na een gemiste week een weekpas is ingezet. Een reeks die op nul staat, ziet de groep wel. Heeft de groep een klassement, dan staan de punten die je in deze groep verdient daar wel in. Je kunt het altijd weer ongedaan maken.',
+  'koppel.uitleg_beschermd': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Koppelen deelt de titel, je mijlpaalvoortgang, je lopende en goedgekeurde weken en je huidige reeks. Niet je notities en niet je persoonlijke puntentotaal. De app toont de groep geen gemiste of doorgeschoven week, tenzij deze groep meer van je ziet (Instellingen, bij Privacy en groepen). Dan ziet ze ook of je deze week al iets hebt afgevinkt of ingediend, of je een adempauze hebt en of er na een gemiste week een weekpas is ingezet. Ook je niveau en je XP ziet ze dan. Een reeks die op nul staat, ziet de groep wel. Heeft de groep een klassement, dan staan de punten die je in deze groep verdient daar wel in. Je kunt het altijd weer ongedaan maken.',
   'koppel.uitleg_open': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Deze groep staat open: koppelen deelt de titel, je mijlpaalvoortgang én je weken, ook de weken die je niet gehaald hebt. Je notities en je persoonlijke puntentotaal blijven van jou. Je kunt het altijd weer ongedaan maken.',
   'koppel.geen_doel_titel': 'Je hebt nog geen doel om te delen',
   'koppel.geen_doel_tekst': 'Begin met één doel met een datum erop. Daarna kun je het hier aan deze groep koppelen.',
@@ -820,7 +820,7 @@ export const nl = {
   'deling.uitleg_beschermd':
     'Beschermd. Deze groep ziet de titel, je mijlpaalvoortgang, je lopende en goedgekeurde weken en je huidige reeks. ' +
     'Niet je notities en niet je persoonlijke puntentotaal. ' +
-    'De app toont de groep geen gemiste of doorgeschoven week, tenzij deze groep meer van je ziet (Instellingen, bij Privacy en groepen). Dan ziet ze ook of je deze week al iets hebt afgevinkt of ingediend, of je een adempauze hebt en of er na een gemiste week een weekpas is ingezet. ' +
+    'De app toont de groep geen gemiste of doorgeschoven week, tenzij deze groep meer van je ziet (Instellingen, bij Privacy en groepen). Dan ziet ze ook of je deze week al iets hebt afgevinkt of ingediend, of je een adempauze hebt en of er na een gemiste week een weekpas is ingezet. Ook je niveau en je XP ziet ze dan. ' +
     'Een reeks die op nul staat, ziet de groep wel. ' +
     'Heeft de groep een klassement, dan ziet ze de punten die je in deze groep verdient.',
   'deling.uitleg_open':
@@ -861,7 +861,7 @@ export const nl = {
   'zichtbaarheid.beschermd': 'Beschermd',
   'zichtbaarheid.open': 'Open',
   'zichtbaarheid.beschermd_uitleg':
-    'De groep ziet de titel en voortgang van wat je koppelt, je lopende en goedgekeurde weken en je huidige reeks. De app toont de groep geen gemiste of doorgeschoven week, tenzij een lid de groep meer laat zien. Dan ziet ze ook of er deze week al iets is afgevinkt of ingediend, of er een adempauze loopt en of er na een gemiste week een weekpas is ingezet. ' +
+    'De groep ziet de titel en voortgang van wat je koppelt, je lopende en goedgekeurde weken en je huidige reeks. De app toont de groep geen gemiste of doorgeschoven week, tenzij een lid de groep meer laat zien. Dan ziet ze ook of er deze week al iets is afgevinkt of ingediend, of er een adempauze loopt en of er na een gemiste week een weekpas is ingezet. Ook het niveau en de XP van dat lid ziet ze dan. ' +
     'Een reeks die op nul staat, ziet de groep wel. Heeft de groep een klassement, dan ziet iedereen de punten die je in deze groep verdiende, maar nooit een gemiste week of je persoonlijke totaal.',
   'zichtbaarheid.open_uitleg':
     'De groep ziet ook wat er niet lukt: gemiste en doorgeschoven weken, elkaars beste reeks, wie er in welke week meedeed, elkaars punten uit deze groep (als de groep een klassement heeft), en welke held er de afgelopen week bij wie langs is geweest. Dat is ook de held die na een gemiste week komt. Kies dit alleen als iedereen dat wil.',
@@ -1069,7 +1069,7 @@ export const nl = {
   'statistiek.titel': 'Je statistieken',
   'prestaties.titel': 'Je prestaties',
   'prestaties.ingang_titel': 'Je prestaties',
-  'prestaties.ingang_uitleg': 'Je niveau, je XP en alles wat je verdiend hebt. Alleen jij ziet dit.',
+  'prestaties.ingang_uitleg': 'Je niveau, je XP en alles wat je verdiend hebt.',
   'prestaties.ingang_knop': 'Prestaties bekijken',
   'prestaties.niveau': 'Niveau {niveau}',
   'prestaties.niveau_nul': 'Nog geen niveau',
@@ -1089,7 +1089,8 @@ export const nl = {
   'prestaties.rij_label': '{naam}. {zeldzaamheid}, {xp} XP. {status}.',
   'prestaties.leeg_titel': 'Nog geen prestaties',
   'prestaties.leeg_tekst': 'Hier komen je prestaties te staan. De vakken met "Nog te behalen" zijn wat je nog kunt verdienen; je eerste komt sneller dan je denkt.',
-  'prestaties.privacy': 'Alleen jij ziet je prestaties, je niveau en je XP, behalve een prestatie die je zelf deelt. Wat je verdiend hebt, blijft staan.',
+  'prestaties.privacy': 
+    'Alleen jij ziet je prestaties, behalve een prestatie die je zelf deelt. Je niveau en je XP ziet ook een groep waaraan je meer laat zien. Wat je verdiend hebt, blijft staan.',
   'prestaties.deel_knop': 'Deel met een groep',
   'prestaties.deel_knop_label': '{naam}: deel met een groep',
   'prestaties.deel_uitleg': 'Kies één groep. Alle leden van die groep zien dan in de chat dat jij deze prestatie hebt: alleen de naam ervan, geen XP of niveau. Elke prestatie kun je één keer per groep delen, en per dag kun je er een beperkt aantal delen. Een gedeeld bericht kun je niet meer terughalen.',
@@ -2813,6 +2814,7 @@ export const nl = {
   'ketting.kop': 'De Ketting',
   'lid.adempauze': 'Adempauze',
   'lid.weekpas': 'Weekpas',
+  'lid.niveau': 'Niveau {niveau} · {xp} XP',
   'lid.afgerond': 'heeft deze periode afgerond',
   'lid.deze_week_bezig': 'Al iets gedaan',
   'lid.deze_week_nog_niet': 'Nog niets gedaan',
@@ -4200,6 +4202,10 @@ export const nl = {
   'verbinding.nieuwe_versie': 'Er is een nieuwe versie van GoalBuddies.',
   'verbinding.vernieuwen': 'Vernieuwen',
 
+  'toestemming.punt_reeks': 'je reeks, ook als die terugvalt, en je niveau en je XP. Die tellen al je doelen mee, ook doelen die deze groep niet ziet. Teamdoelen van je werk tellen daar niet mee',
+  'toestemming.niet': 'Je notities, je foto’s en je persoonlijke puntentotaal blijven van jou. Ook wie later lid wordt, ziet dit.',
+  'zichtbaarheid.beschermd_uitleg_ruim': 'De groep ziet de titel en voortgang van wat je koppelt, je lopende en goedgekeurde weken en je huidige reeks. Ze ziet ook of je deze week al iets gedaan hebt, of je een adempauze hebt, of er na een gemiste week een weekpas is ingezet en of je reeks terugvalt; een reeks die op nul staat, ziet de groep wel. Ook je niveau en je XP ziet ze. De app stuurt geen bericht over een gemiste week. Heeft de groep een klassement, dan ziet iedereen de punten die je in deze groep verdiende, nooit je persoonlijke totaal.',
+  'koppel.uitleg_beschermd_ruim': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Koppelen deelt de titel, vloer en plafond, je mijlpaalvoortgang, je lopende en goedgekeurde weken, of je deze week al iets hebt afgevinkt of ingediend, of je een adempauze hebt, of er na een gemiste week een weekpas is ingezet, en je huidige reeks. Een reeks die op nul staat, ziet de groep wel. Ook je niveau en je XP ziet ze dan. Heeft de groep een klassement, dan staan de punten die je in deze groep verdient daarin. Niet je notities en niet je persoonlijke puntentotaal. Je kunt het altijd weer ongedaan maken.',
   'doelen.sjablonen': 'Kies een kant-en-klaar doel',
   'sjablonen.titel': 'Kant-en-klare doelen',
   'sjablonen.eyebrow': 'Sjablonen',

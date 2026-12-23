@@ -621,6 +621,13 @@ const LEESREGISTER = new Map([
       '`tests/rls/doel-deelbevestiging.test.ts`.',
   ],
   [
+    'groep_xp',
+    'Poort: `lid_van_levende_groep()` en per lid het ja uit `groep_deelleden()` (QS8-957, 0370), met een eigen toets op ' +
+      'team, automatisch en vindbaar. Geeft `user_id`, het XP-totaal en het niveau; geen bron, bedrag of datum, geen XP uit teamdoelen, en geen rij onder ' +
+      'de eerste drempel, zodat een ja zonder XP niet te onderscheiden is van geen ja. ⚠️ Wie steeds opnieuw kijkt, ziet aan de ' +
+      'stap dat er een week bij kwam: benoemde verruiming (Quinten, 21-12 en 23-12-2026). `tests/rls/groep-xp.test.ts`.',
+  ],
+  [
     'groep_pauzes',
     'Poort: `lid_van_levende_groep()` en per lid het ja uit `groep_deelleden()` (QS8-958, 0375), met een eigen toets op ' +
       'team, automatisch en vindbaar. Geeft `user_id` en `soort` (`adempauze` of `weekpas`), geen datum en geen doel. ' +
