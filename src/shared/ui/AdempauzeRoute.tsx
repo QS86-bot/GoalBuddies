@@ -34,7 +34,7 @@ export function AdempauzeRoute({ pasTerug, onOpen }: AdempauzeRouteProps) {
     <View style={styles.blok}>
       <Caption>{adempauzeRouteTekst(pasTerug)}</Caption>
       <View style={styles.knoppen}>
-        <Button variant="secundair" onPress={onOpen}>
+        <Button symbool="pause" variant="secundair" onPress={onOpen}>
           {t('weekpas.achteraf_adempauze_knop')}
         </Button>
       </View>
