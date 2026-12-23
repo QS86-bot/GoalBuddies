@@ -95,7 +95,7 @@ describe.skipIf(pw === null)('het profiel laadt niet', () => {
 
   it('/groep heeft het profiel niet nodig en blijft gewoon werken', { timeout: 30_000 }, async () => {
     await met('/groep', (url) => (isProfiel(url) ? 500 : null), async (p) => {
-      await p.getByText('Nog geen buddy-groep').filter({ visible: true }).first().waitFor({ timeout: 10_000 });
+      await p.getByText('GROEP-VAN-A').filter({ visible: true }).first().waitFor({ timeout: 10_000 });
       expect(await aantal(p, FOUT)).toBe(0);
     });
   });
