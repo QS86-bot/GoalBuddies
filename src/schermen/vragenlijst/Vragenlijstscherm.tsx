@@ -108,6 +108,7 @@ function Stap({ v }: { readonly v: ReturnType<typeof useVragenlijst> }) {
     return (
       <Samenvatting
         invoer={i}
+        antwoorden={v}
         keuze={v.held.keuze}
         bestaandeHeld={v.held.bestaande}
         onKiesHeld={v.held.kiesGelijkspel}
