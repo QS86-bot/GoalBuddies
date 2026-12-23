@@ -77,6 +77,7 @@ vi.mock('@/modules/buddies', async () => ({
   ...(await vi.importActual<object>('@/modules/buddies/deze-week')),
   ...(await vi.importActual<object>('@/modules/buddies/pauzes')),
   ...(await vi.importActual<object>('@/modules/buddies/groep-xp')),
+  ...(await vi.importActual<object>('@/modules/buddies/klassement-poort')),
   fetchGroep: async () => ({
     id: 'g-1', name: 'Woensdagclub', huddle_day: 3, tz: 'Europe/Amsterdam', zichtbaarheid: 'beschermd', status: 'active',
   }),

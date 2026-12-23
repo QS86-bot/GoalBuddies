@@ -11,6 +11,8 @@ import {
   fetchGroepXp,
   fetchGroep,
   klassementPlek,
+  kijkerOntbreekt,
+  leesVanafJa,
   fetchGroepsoverzicht,
   fetchGroepsteller,
   fetchKettingStand,
@@ -47,7 +49,7 @@ import {
 } from '@/modules/goals';
 import { fetchIsTeamgroep } from '@/modules/organisaties';
 import { DeelStap } from '@/schermen/doel/DeelBevestiging';
-import { DempGroep, GroepsDagzetten, groepInhoud, KlassementUitnodiging, ToestemmingVraag, type DagzettenUitkomst } from '@/schermen/groep';
+import { DempGroep, GroepsDagzetten, groepInhoud, KlassementNiemand, KlassementUitnodiging, ToestemmingVraag, type DagzettenUitkomst } from '@/schermen/groep';
 import { AlleKlassementenKnop, KlassementRegel } from '@/schermen/klassementen';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { toonDatum } from '@/shared/time';
@@ -221,7 +223,9 @@ export default function GroepDetail() {
               <Caption>
                 {t('groepdetail.inhoud', {
                   onderdelen: groepInhoud({
-                    klassement: klassementPlek(s.klassement, s.groep, s.beheerder, s.uitnodigingWeg) === 'lijst',
+                    klassement: ['lijst', 'niemand'].includes(
+                      klassementPlek(s.klassement, s.groep, s.beheerder, s.uitnodigingWeg),
+                    ),
                     helden: s.groep.zichtbaarheid === 'open' && !isTeamgroep(s.groep),
                     dagzetten: s.dagzetten.staat === 'ok' && s.dagzetten.pagina.rijen.length > 0,
                     kanUitnodigen:
@@ -346,8 +350,15 @@ export default function GroepDetail() {
             */}
             {klassementPlek(s.klassement, s.groep, s.beheerder, s.uitnodigingWeg) === 'uitnodiging' ? (
               <KlassementUitnodiging groupId={s.groep?.id ?? ''} userId={userId ?? ''} onTerug={herlaad} />
+            ) : klassementPlek(s.klassement, s.groep, s.beheerder, s.uitnodigingWeg) === 'niemand' ? (
+              <KlassementNiemand />
             ) : (
-              <GroepsklassementKaart uitkomst={s.klassement} onOpnieuw={herlaad} />
+              <GroepsklassementKaart
+                uitkomst={s.klassement}
+                vanafJa={leesVanafJa(s.groep)}
+                mijnId={userId ?? ''}
+                onOpnieuw={herlaad}
+              />
             )}
 
             {/*
@@ -1013,9 +1024,14 @@ function KoppelDoel({
  */
 function GroepsklassementKaart({
   uitkomst,
+  vanafJa,
+  mijnId,
   onOpnieuw,
 }: {
   readonly uitkomst: KlassementUitkomst;
+  /** Kiest alleen de uitleg erboven (0371); wie erin staat beslist de RPC. */
+  readonly vanafJa: boolean;
+  readonly mijnId: string;
   readonly onOpnieuw: () => void;
 }) {
   if (uitkomst.staat === 'fout') {
@@ -1037,13 +1053,19 @@ function GroepsklassementKaart({
 
   return (
     <Card>
-      <Sectie symbool="klassement" kop={t('klassement.kop')} hulp={t('klassement.uitleg')} acties={<AlleKlassementenKnop />} />
+      <Sectie
+        symbool="klassement"
+        kop={t('klassement.kop')}
+        hulp={vanafJa ? t('klassement.uitleg_ja') : t('klassement.uitleg')}
+        acties={<AlleKlassementenKnop />}
+      />
 
       {iedereenOpNul ? (
         <Body muted>{t('klassement.leeg')}</Body>
       ) : (
         rijen.map((rij) => <KlassementRegel key={rij.userId} rij={rij} />)
       )}
+      {kijkerOntbreekt(rijen.map((r) => r.userId), !meer, mijnId) ? <Caption>{t('klassement.jij_niet')}</Caption> : null}
 
       {meer ? (
         <Caption>{t('klassement.van_totaal', { getoond: rijen.length, totaal })}</Caption>

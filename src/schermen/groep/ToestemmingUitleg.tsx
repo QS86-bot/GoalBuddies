@@ -7,8 +7,11 @@ import { Body, Caption } from '@/shared/ui';
  * Wat er opengaat bij een ja — QS8-925. Eén lijst voor de vraag, het aanmaken, de uitnodiging en Instellingen.
  *
  * ⚠️ Dit is tekstversie 1 (`TOESTEMMING_TEKSTVERSIE`). Een punt erbij is een nieuwe versie, met een nieuwe vraag.
+ *
+ * `altijdInKlassement`: in een groep met een klassement van vóór 0371 sta je erin, ook als je nee zegt (MC7, QS8-959). Daar
+ * vervangt die zin het stuk dat juist zegt dat je er dan niet in staat.
  */
-export function ToestemmingUitleg() {
+export function ToestemmingUitleg({ altijdInKlassement = false }: { readonly altijdInKlassement?: boolean }) {
   const punten = [
     t('toestemming.punt_week'),
     t('toestemming.punt_pauze'),
@@ -18,6 +21,7 @@ export function ToestemmingUitleg() {
     t('toestemming.punt_klassement'),
     t('toestemming.punt_porren'),
   ];
+  const klassement = t(altijdInKlassement ? 'toestemming.oud_klassement' : 'toestemming.afleiden_klassement');
   return (
     <View style={{ gap: 4 }}>
       <Body muted>{t('toestemming.lijst_inleiding')}</Body>
@@ -26,7 +30,7 @@ export function ToestemmingUitleg() {
       ))}
       <Caption>{t('toestemming.niet')}</Caption>
       <Caption>{t('toestemming.dagzet_terug')}</Caption>
-      <Caption>{t('toestemming.afleiden')}</Caption>
+      <Caption>{`${t('toestemming.afleiden')} ${klassement}`}</Caption>
     </View>
   );
 }

@@ -60,6 +60,19 @@ describe('klassementPlek', () => {
     expect(klassementPlek({ staat: 'fout' }, groep, true, true)).toBe('fout');
   });
 
+  // QS8-959 (0371): aan, maar nog niemand zei ja. Ook als de uitnodiging ooit weggeklikt is.
+  it('aan en leeg in een groep die per ja telt: de kaart die dat zegt, voor elk lid', () => {
+    const nieuw = { ...groep, klassement_aan: true, klassement_vanaf_ja: true };
+    for (const beheerder of [true, false]) expect(klassementPlek(leeg, nieuw, beheerder, true)).toBe('niemand');
+    expect(klassementPlek(met, nieuw, false, false)).toBe('lijst');
+    expect(klassementPlek(leeg, { ...nieuw, klassement_aan: false }, false, false)).toBe('niets');
+  });
+
+  it('een groep die vindbaar is of was krijgt geen uitnodiging (MC3)', () => {
+    expect(klassementPlek(leeg, { ...groep, ooit_vindbaar: true }, true, false)).toBe('niets');
+    expect(klassementPlek(leeg, { ...groep, ontdekbaar: true }, true, false)).toBe('niets');
+  });
+
   it('zonder groep: niets', () => {
     expect(klassementPlek(leeg, null, true, false)).toBe('niets');
   });

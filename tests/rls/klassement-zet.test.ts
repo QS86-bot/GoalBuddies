@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { adminDb, createTestUser, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import { adminDb, createTestUser, oudeKlassementregel, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 import { laatOrganisatieAanmaken } from './organisatie-toelating';
 
 /**
@@ -38,6 +38,7 @@ async function groep(eigenaar: TestUser, naam: string): Promise<{ id: string; co
   const d = g.data as unknown as { ok?: boolean; group?: { id: string; invite_code: string } };
   if (d.ok !== true || !d.group) throw new Error(`groep ${naam}: ${JSON.stringify(g.data)}`);
   registreerGroep(d.group.id);
+  await oudeKlassementregel(d.group.id);
   return { id: d.group.id, code: d.group.invite_code };
 }
 
@@ -224,7 +225,7 @@ describe.runIf(rlsTestsConfigured)('een beheerder zet het klassement aan of uit 
     expect(await stand(), 'aanzetten gaf niet dezelfde stand terug').toEqual(voor);
   }, TEST_TIMEOUT);
 
-  it('vindbaar maken zet het klassement uit, met één rij en één bericht; weer onvindbaar zet het niet terug (besluit Quinten 21-11)', async () => {
+  it('vindbaar maken zet het klassement uit, met één rij en één bericht, en daarna kan het nooit meer aan (MC3, QS8-959)', async () => {
     const v = await groep(anna, 'Zet-vindbaar');
     const gezet = await anna.db.from('groups').update({ categorie: 'fitness' } as never).eq('id', v.id);
     expect(gezet.error).toBeNull();
@@ -236,13 +237,18 @@ describe.runIf(rlsTestsConfigured)('een beheerder zet het klassement aan of uit 
     expect(await aan(v.id)).toBe(false);
     expect(await sporen(v.id)).toEqual({ events: 1, berichten: 1 });
 
-    // Een beheerder kan het daarna apart weer aanzetten (zet_groepsklassement), en dan staat het aan in een vindbare groep.
-    expect((await rpc(anna, v.id, true, true)).ok).toBe(true);
-    expect(await aan(v.id)).toBe(true);
-    // Onvindbaar maken laat het klassement zoals het is.
+    // MC3 (QS8-959, 23-12-2026) vervangt het besluit van 21-11: in een groep die vindbaar is of was, kan het niet meer aan.
+    expect(await rpc(anna, v.id, true, true)).toMatchObject({ ok: false, reason: 'vindbaar' });
     const weg = await anna.db.rpc('zet_groepsontdekbaarheid', { p_group_id: v.id, p_naar: false, p_bevestigd: true });
     expect(weg.data).toMatchObject({ ok: true, ontdekbaar: false });
-    expect(await aan(v.id)).toBe(true);
+    expect(await rpc(anna, v.id, true, true), 'ook niet nadat ze weer onvindbaar is').toMatchObject({ ok: false, reason: 'vindbaar' });
+    // Ook de omweg via een open groep (besluit 45 zet het klassement daar aan) niet.
+    const open = await anna.db.rpc('zet_groepszichtbaarheid', { p_group_id: v.id, p_naar: 'open', p_bevestigd: true });
+    expect(open.data).toMatchObject({ ok: true });
+    expect(await aan(v.id)).toBe(false);
+    // En de database weigert het zelf, ook voor de servicerol.
+    const direct = await adminDb().from('groups').update({ klassement_aan: true } as never).eq('id', v.id);
+    expect(direct.error?.code).toBe('23514');
   }, TEST_TIMEOUT);
 
   it('vindbaar maken laat geen extra spoor achter als het klassement al uit stond', async () => {

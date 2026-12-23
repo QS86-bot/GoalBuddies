@@ -421,6 +421,18 @@ const RUN_START = new Date().toISOString();
 let andereRunGezien = false;
 
 /**
+ * Zet een groep op de oude klassementregel: elk actief lid, met al zijn punten (QS8-959, 0371).
+ *
+ * ⚠️ Een nieuwe groep telt per lid vanaf zijn ja. Suites die over de poort, de volgorde of het bladeren gaan, toetsen dat op
+ *    een groep van vóór 0371, zodat ze niet stil over de toestemming gaan. De nieuwe regel staat in
+ *    `klassement-vanaf-ja.test.ts`, met dezelfde vergelijking tussen de twee klassementen.
+ */
+export async function oudeKlassementregel(groupId: string): Promise<void> {
+  const { error } = await adminDb().from('groups').update({ klassement_vanaf_ja: false } as never).eq('id', groupId);
+  if (error) throw new Error(`klassement_vanaf_ja: ${error.message}`);
+}
+
+/**
  * Meld dat deze run een groep heeft aangemaakt, zodat het opruimen hem terugvindt
  * ook als het lidmaatschap er onderweg uit valt.
  *

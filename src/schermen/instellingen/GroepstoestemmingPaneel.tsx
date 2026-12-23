@@ -73,6 +73,7 @@ function Groepsregel({ rij, onGewijzigd }: { readonly rij: Groepstoestemming; re
         <Body>{rij.groepsnaam}</Body>
         <Caption>{stand}</Caption>
       </Schakelregel>
+      {rij.altijdInKlassement ? <Caption>{t('toestemming.oud_klassement')}</Caption> : null}
       {fout === null ? null : <Caption danger>{fout}</Caption>}
     </View>
   );

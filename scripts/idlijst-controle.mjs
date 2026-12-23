@@ -59,6 +59,8 @@ export const GRENZEN = {
   'src/modules/commitments/strafvraag.ts#commitment_id':
     '2 — de lijst komt uit `fetchCommitments()` van één doel, alleen op `set`. `commitments_een_open_per_soort` laat één doelstraf toe en ' +
     '`commitments_een_lopende_weekbelofte_per_doel` één weekbelofte.',
+  'src/modules/buddies/toestemming.ts#id':
+    '50 — `groepenMetOudKlassement()` krijgt de groepen uit `mijn_groepstoestemmingen()`, en die functie heeft `limit 50` (0370).',
   'src/modules/goals/api.ts#id':
     '20 — `fetchDoelnamen()` kapt zelf af met `.slice(0, PER_PAGINA)`, ter ' +
     'plekke zichtbaar. Dit is het patroon om te kopiëren.',
