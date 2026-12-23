@@ -271,12 +271,7 @@ function LidKaart({
       {/* QS8-928: de database beslist wie porbaar is; jezelf staat er nooit bij. */}
       {por === null || ikZelf ? null : (
         <PorKnop groupId={groupId} userId={lid.user_id} naam={lid.display_name} alGepord={por.al_gepord} />
-
-      <Button
-        variant="stil"
-        block
-        accessibilityLabel={`${t('profiel_ander.ingang_knop')}: ${lid.display_name}`}
-        onPress={() => router.push(`/mensen/${lid.user_id}`)}
+      )}
 
       {/*
         ⚠️ **Op je eigen rij staat geen knop om te melden of te blokkeren**, en dat is geen weggelaten

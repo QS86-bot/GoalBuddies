@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { fetchGroepstoestemmingen, zetGroepstoestemming, type Toestemmingsantwoord } from '@/modules/buddies';
 import { t } from '@/shared/i18n';
-import { Button, Caption, Card, Knoppenrij, Pictogramknop, Sectie, useAsync } from '@/shared/ui';
+import { Button, Caption, Card, Pictogramknop, Sectie, useAsync } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
 import { ToestemmingUitleg } from './ToestemmingUitleg';
