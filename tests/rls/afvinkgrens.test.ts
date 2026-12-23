@@ -97,7 +97,9 @@ describe.skipIf(!rlsTestsConfigured)('de grens om je eigen afvinkingen', () => {
       .insert({
         goal_id: doel.data.id,
         title: 'AFVINKGRENS week',
-        cycle_start_date: vandaag,
+        // Drie dagen terug, zodat er voorbije dagen in de week zitten: een dag na
+        // vandaag wordt sinds 0367 geweigerd.
+        cycle_start_date: addDays(vandaag, -3),
         ceiling_days: 5,
       })
       .select('id')
@@ -168,7 +170,7 @@ describe.skipIf(!rlsTestsConfigured)('de grens om je eigen afvinkingen', () => {
       //    eigenaarsconjunct niet maar het bestaan van de tabel.
       const poging = await w.alice.db
         .from('day_checkins')
-        .insert({ weekly_goal_id: w.weekdoelId, local_date: addDays(w.vandaag, 2) })
+        .insert({ weekly_goal_id: w.weekdoelId, local_date: addDays(w.vandaag, -2) })
         .select('id');
 
       expect(poging.error).toBeNull();
@@ -208,7 +210,7 @@ describe.skipIf(!rlsTestsConfigured)('de grens om je eigen afvinkingen', () => {
 
         const poging = await w.alice.db
           .from('day_checkins')
-          .insert({ weekly_goal_id: w.weekdoelId, local_date: addDays(w.vandaag, 3) });
+          .insert({ weekly_goal_id: w.weekdoelId, local_date: addDays(w.vandaag, -3) });
 
         expect(poging.error?.code, 'het dagquotum hoort de insert te weigeren').toBe('42501');
       } finally {

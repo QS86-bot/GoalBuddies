@@ -4,6 +4,7 @@ import { supabase } from '../../lib/supabase';
 import { t } from '../../shared/i18n';
 
 import { uploadBewijsfoto, verwijderBewijsfoto } from './bewijsfoto';
+import { meldingNogNietBegonnen } from './nog-niet-begonnen';
 import type { Cycle } from '../../shared/time';
 import { invoerfout, type Resultaat } from '../../shared/api';
 import type { Bewijseis } from '../buddies';
@@ -67,6 +68,11 @@ export type { Bewijseis };
  */
 function afrondFout(error: { code: string; message: string }, weeklyGoalId: string): string {
   reportError(error, 'completions.create', { weekly_goal_id: weeklyGoalId });
+
+  // ⚠️ Vóór de vage zin hieronder: die vraagt om een notitie, en dat helpt niet als de
+  //    week nog moet beginnen.
+  const nietBegonnen = meldingNogNietBegonnen(error);
+  if (nietBegonnen !== null) return nietBegonnen;
 
   if (error.code === '23514') {
     if (/attachment_eigen_pad/.test(error.message)) {

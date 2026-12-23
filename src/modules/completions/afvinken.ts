@@ -6,6 +6,7 @@ import type { Gebruikerscyclus } from '../../shared/time';
 import type { Resultaat } from '../../shared/api';
 
 import { groepeerPerWeekdoel } from './afvinkvorm';
+import { meldingNogNietBegonnen } from './nog-niet-begonnen';
 
 /**
  * Dagafvinkingen bij een ritme-weekdoel — QS8-253, migratie 0140.
@@ -18,7 +19,8 @@ import { groepeerPerWeekdoel } from './afvinkvorm';
  * ⚠️ **Geen enkele functie hier rekent een dag of een week uit.** `localDate`
  *    komt van de aanroeper, die hem uit `shared/time` haalt — welke dag het is,
  *    hangt af van de tijdzone van de gebruiker (correctheidsregel 7). Wat de
- *    server toetst is dat die datum binnen de cyclus van het weekdoel valt.
+ *    server toetst is dat die datum binnen de cyclus van het weekdoel valt en
+ *    niet na vandaag ligt (0367).
  *
  * ⚠️ **Dit is privé en het hoort nergens op een groepsscherm.** `day_checkins`
  *    is eigenaar-only zonder tak voor groepsgenoten, ook in een open groep
@@ -96,7 +98,7 @@ export async function vinkDagAf(
   if (error.code === '23505') return { ok: true, waarde: true };
 
   reportError(error, 'checkins.create', { weekly_goal_id: weeklyGoalId });
-  return { ok: false, melding: meldingBijAfvinkfout(error.code) };
+  return { ok: false, melding: meldingNogNietBegonnen(error) ?? meldingBijAfvinkfout(error.code) };
 }
 
 /**
