@@ -10,6 +10,7 @@ import { heeftGrofteWijzer, raakminimum } from '@/shared/ui/raakmaat';
 import { Uiterlijkscherm } from '@/schermen/uiterlijk';
 
 import { AccountVerwijderen, Avatarkaart, Naamkaart } from './AccountPaneel';
+import { GroepstoestemmingPaneel } from './GroepstoestemmingPaneel';
 import { InstallerenPaneel } from './InstallerenPaneel';
 import { Blokkades, BuddyBijdrage, VindbaarInstelling } from './PrivacyPaneel';
 import {
@@ -80,6 +81,7 @@ function PrivacyPaneel({ p, zet }: PaneelProps) {
   return (
     <>
       <VindbaarInstelling profiel={p} userId={p.id} onOpgeslagen={zet} />
+      <GroepstoestemmingPaneel />
       <BuddyBijdrage userId={p.id} />
       <Blokkades />
     </>
