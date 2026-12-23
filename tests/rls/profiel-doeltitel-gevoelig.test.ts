@@ -15,13 +15,13 @@ import {
 import { psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * De doeltitel van een gezondheidsdoel op het profiel: QS8-1052, migratie 0419 (vervolg op QS8-960).
+ * De doeltitel van een gezondheidsdoel op het profiel: QS8-1052, migratie 0436 (vervolg op QS8-960).
  *
  * ⚠️ De belofte: zolang een gevoelig of onbeantwoord doel van een lid aan een groep hangt waarvoor het niet bevestigd is,
  *    geeft `profiel_doelen_van_lid()` van dat lid geen enkel doel, aan niemand. Geen enkel, en niet alleen dat ene: de tabel
  *    `goals` geeft de titel nog, en het verschil zou het gevoelige doel aanwijzen (security-review K2).
  *
- * IJKING, met de hand op de lokale stack (QS8-1052). De gemuteerde functie is rechtstreeks afgespeeld en daarna is 0419
+ * IJKING, met de hand op de lokale stack (QS8-1052). De gemuteerde functie is rechtstreeks afgespeeld en daarna is 0436
  * teruggezet. Gemeten op dit bestand, tests/rls/profiel-van-een-ander.test.ts en tests/rls/aandeel-dicht.test.ts (32):
  *  A. De toets weggehaald (`if exists ... then return`): 8 rood. Het begint bij "zonder ja: een gevoelig doel zonder
  *     bevestiging". De rest is voor een deel een volgfout: een test die faalt, ruimt zijn doel niet op.

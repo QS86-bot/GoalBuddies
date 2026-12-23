@@ -191,7 +191,7 @@ describe.runIf(rlsTestsConfigured)('een aandeel blijft van zijn eigenaar (QS8-66
   }, TEST_TIMEOUT);
 
   it('ziet het aandeel ook niet op het profiel, en de eigenaar wel (QS8-1052, review K1)', async () => {
-    // ⚠️ `profiel_doelen_van_lid()` is sinds 0419 DEFINER: hij erft het aandeel-slot via `shares_group_with_goal()`.
+    // ⚠️ `profiel_doelen_van_lid()` is sinds 0436 DEFINER: hij erft het aandeel-slot via `shares_group_with_goal()`.
     //    Zonder die regel gaf hij de titel en de mijlpaaltellers van het aandeel terug (gemeten in de review).
     const kijk = async (wie: TestUser) =>
       ((await rpc(wie, 'profiel_doelen_van_lid', { p_user: bert.id })).data as { goal_id: string }[]).map((r) => r.goal_id);

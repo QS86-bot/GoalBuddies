@@ -1,4 +1,4 @@
--- 0419_een_onbevestigd_gezondheidsdoel_staat_niet_met_zijn_titel_op_het_profiel.sql — QS8-1052 (vervolg op QS8-960): het profiel toont de titel van een gezondheidsdoel pas na bevestiging, met dezelfde regel als de weken in 0373.
+-- 0436_een_onbevestigd_gezondheidsdoel_staat_niet_met_zijn_titel_op_het_profiel.sql — QS8-1052 (vervolg op QS8-960): het profiel toont de titel van een gezondheidsdoel pas na bevestiging, met dezelfde regel als de weken in 0373.
 --
 -- ⚠️ Stapelt op 0308 (QS8-750), 0367 en 0368 (QS8-955 en QS8-977), 0370 (QS8-925) en 0373 (QS8-960). Voorlopig nummer
 --    voor batch ronde 2: wie als tweede merget, hernummert.

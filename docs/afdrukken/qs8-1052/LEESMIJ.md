@@ -1,4 +1,4 @@
-# Afdrukken van het profiel van een groepsgenoot na 0419 (QS8-1052, vervolg op QS8-960)
+# Afdrukken van het profiel van een groepsgenoot na 0436 (QS8-1052, vervolg op QS8-960)
 
 Gemaakt op 23-12-2026 met de webexport op 390 px, schaal 2, in Chromium. Stijl B, en stijl C in de variant `baai`, elk licht
 en donker. Er draait een nagebootste Supabase achter. ⚠️ **De app verandert in dit issue niet; alleen het antwoord van
@@ -14,7 +14,7 @@ Sanne heeft drie doelen. Eén daarvan is een gezondheidsdoel: "Stoppen met roken
 | `4-zonder-ja-gezondheidsdoel-onbevestigd-*` | Sanne zei geen ja, en het gezondheidsdoel is niet bevestigd | geen enkel doel: alleen dat doel weglaten zou het aanwijzen (security-review K2) |
 | `5-zonder-ja-bevestigd-*` | Sanne zei geen ja, en het gezondheidsdoel is bevestigd | drie doelen, zonder weken (weken alleen met een ja, 0373) |
 
-Vóór 0419 stond bij stand 3 en 4 de titel "Stoppen met roken" er nog. Zie de afdrukken van B187:
+Vóór 0436 stond bij stand 3 en 4 de titel "Stoppen met roken" er nog. Zie de afdrukken van B187:
 https://claude.ai/artifact/7nsotqxZd7EbdbptpxN1Fu
 
 ⚠️ Bij stand 3 en 4 staat de lege tekst "Doelen die in een groep staan die jullie delen, komen hier." Die tekst zegt niet waarom het
