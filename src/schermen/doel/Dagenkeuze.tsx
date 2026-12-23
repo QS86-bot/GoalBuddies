@@ -10,8 +10,9 @@ import {
   type Dagvelden,
   type Ritme,
 } from '@/modules/goals';
-import { aantalDagen, t } from '@/shared/i18n';
+import { t, tAantal } from '@/shared/i18n';
 import { Caption, Choice } from '@/shared/ui';
+import { dagenUitleg } from '@/shared/ui/dagenuitleg';
 
 /**
  * Op hoeveel dagen, en hoeveel op je slechtste week — QS8-260 en QS8-990.
@@ -80,22 +81,16 @@ export function Dagenkeuze({ ritme, keuze, onKies, fout = null }: Props) {
 }
 
 const dagenlijst = (opties?: Parameters<typeof dagopties>[1]) =>
-  dagopties((aantal) => t('weekdoelform.dagen_aantal', { aantal }), opties);
+  dagopties((aantal) => tAantal('weekdoelform.dagen_aantal', aantal), opties);
 
 /** Wat deze keuze kost en oplevert. Zonder plafond en zonder vloer valt er nog niets te zeggen. */
 function Gevolg({ vloer, plafond }: { readonly vloer: number | null; readonly plafond: number | null }) {
   if (plafond === null) {
     return vloer === null ? null : (
-      <Caption>{t('weekdoelform.dagen_zonder_plafond', { vloer: aantalDagen(vloer) })}</Caption>
+      <Caption>{t('weekdoelform.dagen_zonder_plafond', { vloer: tAantal('eenheid.dag', vloer) })}</Caption>
     );
   }
-  return (
-    <Caption>
-      {vloer === null
-        ? t('weekdoelform.dagen_zonder_vloer', { plafond })
-        : t('weekdoelform.dagen_met_vloer', { vloer, plafond })}
-    </Caption>
-  );
+  return <Caption>{dagenUitleg(plafond, vloer)}</Caption>;
 }
 
 /** De beginstand: nog niets gekozen. */

@@ -70,7 +70,7 @@ export default function GroepTab() {
         isEmpty={(d) => d.groepen.length === 0}
         onRetry={herlaad}
         empty={{
-          title: t('groepen.leeg_titel'),
+          symbool: 'mensen', title: t('groepen.leeg_titel'),
           body: t('groepen.leeg_tekst'),
           // QS8-705: de lege staat draagt zelf de stap die erbij hoort. Zonder
           // deze knop stond "groep maken" onderaan, onder een lege vlakte.

@@ -355,7 +355,7 @@ export default function GroepChat() {
         isEmpty={(s) => s.groep === null}
         onRetry={verversNieuwste}
         empty={{
-          title: t('chat.geen_lid_titel'),
+          symbool: 'onbekend', title: t('chat.geen_lid_titel'),
           body:
             t('chat.geen_lid_tekst'),
         }}

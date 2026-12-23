@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { aantalDagen, t } from '../i18n';
+import { t, tAantal } from '../i18n';
 import { Pictogramknop } from './Pictogramknop';
 import { Regel, Regellijst } from './Regel';
 import { Sectie } from './Sectie';
@@ -143,7 +143,7 @@ function Stapmeta({ stap, volgnummer }: { readonly stap: WeekplanRegel; readonly
   return (
     <>
       <Caption>
-        {volgnummer === 0 ? t('weekplan.eerstvolgende') : t('weekplan.over_weken', { weken: volgnummer })}
+        {volgnummer === 0 ? t('weekplan.eerstvolgende') : tAantal('weekplan.over_weken', volgnummer, { weken: volgnummer })}
       </Caption>
       {stap.floor_text === null ? null : <Caption>{t('weekdoel.vloer_regel', { tekst: stap.floor_text })}</Caption>}
       {stap.ceiling_text === null ? null : (
@@ -156,10 +156,10 @@ function Stapmeta({ stap, volgnummer }: { readonly stap: WeekplanRegel; readonly
 
 /** Hoeveel dagen deze geplande week telt (QS8-990). `null` op een doel dat naar de week kijkt. */
 function dagenregel(plafond: number | null, vloer: number | null): string | null {
-  if (plafond === null) return vloer === null ? null : t('weekplan.dagen_regel_zonder_plafond', { vloer: aantalDagen(vloer) });
+  if (plafond === null) return vloer === null ? null : t('weekplan.dagen_regel_zonder_plafond', { vloer: tAantal('eenheid.dag', vloer) });
   return vloer === null
-    ? t('weekplan.dagen_regel_zonder_vloer', { plafond: aantalDagen(plafond) })
-    : t('weekplan.dagen_regel', { plafond: aantalDagen(plafond), vloer: aantalDagen(vloer) });
+    ? t('weekplan.dagen_regel_zonder_vloer', { plafond: tAantal('eenheid.dag', plafond) })
+    : t('weekplan.dagen_regel', { plafond: tAantal('eenheid.dag', plafond), vloer: tAantal('eenheid.dag', vloer) });
 }
 
 const styles = StyleSheet.create({

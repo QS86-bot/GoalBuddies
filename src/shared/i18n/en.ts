@@ -28,8 +28,8 @@ export const en: Record<Sleutel, string> = {
   'systeembericht.group_sleeping': 'This group has gone quiet. One message wakes it up again.',
   'systeembericht.chain_milestone': 'The Chain of this group now counts {aantal} links.',
   'systeembericht.season_recap':
-    'The season is done. Together you finished {weken} weeks, reached {mijlpalen} ' +
-    'milestones and added {schakels} links to the Chain.',
+    'The season is done. Together you finished {weken}, reached {mijlpalen} ' +
+    'and added {schakels} to the Chain.',
   'systeembericht.group_opened':
     '{naam} opened up this group. From now on members also see each other’s setbacks.',
   'systeembericht.group_protected':
@@ -228,11 +228,19 @@ export const en: Record<Sleutel, string> = {
   'eenheid.dag_meer': '{n} days',
   'eenheid.week_een': '1 week',
   'eenheid.week_meer': '{n} weeks',
+  'eenheid.schakel_een': '1 link',
+  'eenheid.schakel_meer': '{n} links',
 
-  'risico.unreachable.datum_is_er':
+  'risico.unreachable.datum_is_er_een':
     'Your target date is here, and {mijlpalen} is still open. Move your date or take work out.',
-  'risico.unreachable.te_veel_werk':
-    '{mijlpalen} is still open and there are {weken} left. Even at one milestone a week you would not make it.',
+  'risico.unreachable.datum_is_er_meer':
+    'Your target date is here, and {mijlpalen} are still open. Move your date or take work out.',
+  'risico.unreachable.te_veel_werk_een':
+    '{mijlpalen} is still open and {tijd}. Even at one milestone a week you would not make it.',
+  'risico.unreachable.te_veel_werk_meer':
+    '{mijlpalen} are still open and {tijd}. Even at one milestone a week you would not make it.',
+  'risico.tijd_over_een': 'there is 1 week left',
+  'risico.tijd_over_meer': 'there are {n} weeks left',
   'risico.unreachable.kaal': 'There is more work left than there is time until your target date.',
 
   'risico.behind.niets_afgerond':
@@ -251,7 +259,9 @@ export const en: Record<Sleutel, string> = {
 
   'risico.on_track.geen_geschiedenis':
     'No history to go on yet, and that is fine. A new goal starts on track.',
-  'risico.on_track.tempo':
+  'risico.on_track.tempo_een':
+    'You made last week, with {mijlpalen} to go in {weken}. That will work out.',
+  'risico.on_track.tempo_meer':
     'You made {gehaald} of your last {weken_bekeken}, with {mijlpalen} to go in {weken}. That will work out.',
   'risico.on_track.kaal': 'Your pace is enough for what is left.',
 
@@ -267,7 +277,8 @@ export const en: Record<Sleutel, string> = {
   'weekdoel.wacht_op_bevestigingen': '{wat}: {gedaan} of {nodig} confirmed',
 
   'paginakop.voortgang': 'Progress',
-  'paginakop.meldingen': 'Notifications, {aantal} waiting',
+  'paginakop.meldingen_een': 'Notifications, {aantal} waiting',
+  'paginakop.meldingen_meer': 'Notifications, {aantal} waiting',
   'reeks.geen': 'No streak yet',
   'reeks.een': '1 week in a row',
   'reeks.meer': '{n} weeks in a row',
@@ -316,7 +327,8 @@ export const en: Record<Sleutel, string> = {
   'stand.langste_reeks': 'Longest streak',
 
   'mijlpalen.geen': 'No milestones yet',
-  'mijlpalen.voortgang': '{done} of {total} milestones',
+  'mijlpalen.voortgang_een': '{done} of {total} milestone',
+  'mijlpalen.voortgang_meer': '{done} of {total} milestones',
 
   'datumkeuze.kies': 'Pick a date',
   'datumkeuze.niets_gekozen': 'no date yet',
@@ -333,7 +345,8 @@ export const en: Record<Sleutel, string> = {
   'laden.mislukt': 'Something went wrong while loading. Try again; if it keeps failing, it is on us.',
   'laden.opnieuw': 'Try again',
   'mijlpaal.procent': '{procent}%',
-  'mijlpaal.voortgang_label': '{gehaald} of {totaal} milestones reached',
+  'mijlpaal.voortgang_label_een': '{gehaald} of {totaal} milestone reached',
+  'mijlpaal.voortgang_label_meer': '{gehaald} of {totaal} milestones reached',
   'uitnodiging.open_waarschuwing': 'If you join, this group also sees your missed weeks.',
   'uitnodiging.titel': 'You have been invited',
   'uitnodiging.titel_verlopen': 'This link no longer works',
@@ -630,7 +643,8 @@ export const en: Record<Sleutel, string> = {
   'doelen.doel': 'Goal',
   'doelen.streefdatum': 'Target date {datum}',
   'doelen.datum_verstreken': 'Date passed',
-  'doelen.weken_afgerond': '{n} weeks completed',
+  'doelen.weken_afgerond_een': '1 week completed',
+  'doelen.weken_afgerond_meer': '{n} weeks completed',
   'groepen.titel': 'Your groups',
   'groepen.leeg_titel': 'No buddy group yet',
   'groepen.leeg_tekst': 'Three people is the best size: big enough that someone always responds, small enough that you cannot hide. Create a group or use the invite link you were given.',
@@ -749,7 +763,8 @@ export const en: Record<Sleutel, string> = {
   'statistiek.dagdeel_ochtend': 'Morning',
   'statistiek.dagdeel_middag': 'Afternoon',
   'statistiek.dagdeel_avond': 'Evening',
-  'statistiek.dagdeel_regel': '{naam}: submitted {aantal} times',
+  'statistiek.dagdeel_regel_een': '{naam}: submitted 1 time',
+  'statistiek.dagdeel_regel_meer': '{naam}: submitted {aantal} times',
   'statistiek.leeg_titel': 'Nothing in this period yet',
   'statistiek.leeg_tekst': 'Pick a longer period to see earlier weeks. Once you submit a weekly goal, your weeks and your time of day appear here.',
   'statistiek.leeg_actie': 'Go to Today',
@@ -986,7 +1001,8 @@ export const en: Record<Sleutel, string> = {
 
   'coach.bewaard': 'Saved',
   'coach.bewaren': 'Save answers',
-  'coach.alle_overnemen': 'Take all {aantal}',
+  'coach.alle_overnemen_een': 'Take it',
+  'coach.alle_overnemen_meer': 'Take all {aantal}',
   'avatar.kop': 'Profile picture',
   'avatar.uitleg': 'Your buddies see it next to your name. Without one, your initials show.',
   'avatar.kiezen': 'Choose a photo',
@@ -1073,7 +1089,8 @@ export const en: Record<Sleutel, string> = {
   'wachten.duurt_even': 'This takes about twenty seconds.',
   'wachten.duurt_langer': 'This is taking longer than usual. It is still working.',
   'wachten.label': 'Goal Coach progress',
-  'wachten.seconden': '{n} seconds in',
+  'wachten.seconden_een': '{n} second in',
+  'wachten.seconden_meer': '{n} seconds in',
   'wachten.stap_lezen': 'Reading your goal',
   'wachten.stap_bedenken': 'Working out the steps',
   'wachten.stap_nalopen': 'Checking the plan',
@@ -1094,7 +1111,9 @@ export const en: Record<Sleutel, string> = {
   'coach.al_mijlpalen': 'You already have milestones on this goal. Taking these over adds them and does not replace them. Delete what you do not want to keep first.',
   'coach.geen_overgenomen':
     'No milestone was created. {melding} Try again in a moment, or add them yourself on the goal screen.',
-  'coach.deels_overgenomen':
+  'coach.deels_overgenomen_een':
+    'The first milestone is there; the rest were not created. {melding} Close this window to see what is there and add the rest yourself.',
+  'coach.deels_overgenomen_meer':
     'The first {gelukt} of the {totaal} milestones are there; the rest were not created. {melding} Close this window to see what is there and add the rest yourself.',
   'coach.laten_voorstellen': 'Have milestones suggested',
   'coach.wat_hij_doet': 'The Goal Coach cuts your goal into milestones with target dates, based on what you filled in above. You can change everything afterwards.',
@@ -1644,7 +1663,8 @@ export const en: Record<Sleutel, string> = {
   'doelscherm.leeg_titel': 'This goal does not exist',
   'doelscherm.leeg_body': 'Either it was deleted, or it is not yours. Check the link.',
   'doelscherm.streefdatum': 'Target date {datum}',
-  'doelscherm.weekdoelen_afgerond': '{gedaan} of {totaal} weekly goals completed',
+  'doelscherm.weekdoelen_afgerond_een': '{gedaan} of {totaal} weekly goal completed',
+  'doelscherm.weekdoelen_afgerond_meer': '{gedaan} of {totaal} weekly goals completed',
 
   'deadline.verzoek_loopt': 'Your request is pending',
   'deadline.verzoek_uitleg': 'You asked to move {oud} to {nieuw}.',
@@ -1670,7 +1690,8 @@ export const en: Record<Sleutel, string> = {
   'deadline.jouw_groep': 'your group',
   'deadline.argument_voorbeeld':
     'The project at work has run six weeks over and it is eating my evenings.',
-  'deadline.nog_tekens': '{aantal} characters to go.',
+  'deadline.nog_tekens_een': '1 character to go.',
+  'deadline.nog_tekens_meer': '{aantal} characters to go.',
   'deadline.lang_genoeg': 'Long enough.',
   'deadline.straf_wordt_zichtbaar':
     'Your group sees that this goal carries a penalty as soon as you send this request, and '+
@@ -1996,7 +2017,8 @@ export const en: Record<Sleutel, string> = {
   'weekcoach.zelf_toevoegen': 'Make a weekly goal yourself',
   'weekcoach.opnieuw': 'Try again',
   'weekcoach.klaar': 'Done',
-  'weekcoach.voorstellen': '{aantal} weekly steps',
+  'weekcoach.voorstellen_een': '1 weekly step',
+  'weekcoach.voorstellen_meer': '{aantal} weekly steps',
   'weekcoach.een_per_week':
     'These steps are meant for consecutive weeks. Add the step you are working on this week now; next week you come back for the next one.',
   'weekcoach.vloer': 'Floor: {tekst}',
@@ -2027,16 +2049,22 @@ export const en: Record<Sleutel, string> = {
   'weekdoelform.vloer_dagen_hint':
     'The number of days you still manage when things go wrong. Reach that and the week counts.',
   'weekdoelform.geen_vloer': 'No floor',
-  'weekdoelform.dagen_aantal': '{aantal} days',
+  'weekdoelform.dagen_aantal_een': '1 day',
+  'weekdoelform.dagen_aantal_meer': '{aantal} days',
   'weekdoelform.geen_plafond': 'No ceiling',
   'weekdoelform.vloer_dagen_nodig': 'Choose the minimum number of days you want to manage.',
   'weekdoelform.vloer_dagen_minstens': 'How many days do you want to manage at least?',
   'weekdoelform.dagen_zonder_plafond':
     'From {vloer} your week counts and your streak continues. Without a ceiling the week earns 1 point, even if you check off more days.',
-  'weekdoelform.dagen_zonder_vloer':
+  'weekdoelform.dagen_zonder_vloer_een':
+    'You make this week by checking off 1 day. If you check off nothing, it counts as a missed week.',
+  'weekdoelform.dagen_zonder_vloer_meer':
     'You make this week by checking off {plafond} days. One day less counts as a missed week.',
-  'weekdoelform.dagen_met_vloer':
+  'weekdoelform.dagen_met_vloer_een':
+    'From 1 day your week counts and your streak continues; at {plafond} days you reach your ceiling.',
+  'weekdoelform.dagen_met_vloer_meer':
     'From {vloer} days your week counts and your streak continues; at {plafond} days you reach your ceiling.',
+  'weekdoelform.dagen_vloer_en_plafond_een': 'At 1 day you reach your floor and your ceiling.',
 
   'weekdoelform.mijlpaal': 'Does this belong to a milestone?',
   'weekdoelform.mijlpaal_hint': 'It can also hang loose under your goal.',
@@ -2278,7 +2306,8 @@ export const en: Record<Sleutel, string> = {
   'coach.geen_mijlpalen': 'The Goal Coach did not return any usable milestones.',
   'coach.te_lang':
     'That took too long. Try again in a moment, or add your milestones yourself.',
-  'coach.n_voorgesteld': '{aantal} milestones suggested',
+  'coach.n_voorgesteld_een': '1 milestone suggested',
+  'coach.n_voorgesteld_meer': '{aantal} milestones suggested',
   'beheer.melding_opgeslagen': 'Saved. Chain links already earned stay exactly where they are.',
   'beheer.melding_huddledag': 'The huddle day is now {{dag}}. The week that is running moved along with it; anything already closed stays closed.',
   'beheer.huddledag_te_snel': 'The huddle day was already moved today. You can do it again tomorrow.',
@@ -2355,7 +2384,8 @@ export const en: Record<Sleutel, string> = {
   'weekplan.leeg':
     'No plan yet. Have the coach work out weekly steps under a milestone and the rest will show up here.',
   'weekplan.eerstvolgende': 'Slides in first',
-  'weekplan.over_weken': 'In {weken} weeks',
+  'weekplan.over_weken_een': 'In 1 week',
+  'weekplan.over_weken_meer': 'In {weken} weeks',
   'weekplan.start_nu': 'Start this one now',
   'weekplan.start_nu_label': 'Start "{titel}" this week',
   'weekplan.verwijder_label': 'Remove "{titel}" from the plan',
@@ -2411,10 +2441,12 @@ export const en: Record<Sleutel, string> = {
   'ritme.daily_uitleg':
     'For something you do daily. It asks the most of you, so pick this only if it really is every day.',
   'ritme.kop': 'How often will you work on this?',
-  'ritme.dagen_gehaald': '{gehaald} of {plafond} days',
+  'ritme.dagen_gehaald_een': '{gehaald} of {plafond} day',
+  'ritme.dagen_gehaald_meer': '{gehaald} of {plafond} days',
   'ritme.dagen_zonder_plafond': '{dagen} checked off. Your floor is {vloer}.',
   'ritme.vloer_gehaald': "Your floor is met. This week counts.",
-  'ritme.vloer_nog_niet': '{aantal} more days to your floor.',
+  'ritme.vloer_nog_niet_een': '1 more day to your floor.',
+  'ritme.vloer_nog_niet_meer': '{aantal} more days to your floor.',
   'ritme.plafond_gehaald': 'Ceiling reached.',
   'ritme.strook_af': '{datum}: checked off',
   'ritme.strook_open': '{datum}: not checked off yet',
@@ -2642,7 +2674,8 @@ export const en: Record<Sleutel, string> = {
   'ontdek.annuleren': 'Never mind',
   'ontdek.verzonden':
     'Your request is with the admin of this group. Whether and when they reply is up to them.',
-  'ontdek.over_nog': 'You can approach {aantal} more groups today.',
+  'ontdek.over_nog_een': 'You can approach 1 more group today.',
+  'ontdek.over_nog_meer': 'You can approach {aantal} more groups today.',
   'ontdek.over_op': 'You have approached ten groups today. Tomorrow you can again.',
 
   'ontdek.te_veel_aanvragen': 'You have approached ten groups today. Tomorrow you can again.',
@@ -2727,7 +2760,8 @@ export const en: Record<Sleutel, string> = {
   'buddyzoek.stop_knop': 'Stop looking',
   'buddyzoek.gekoppeld': 'You have buddies. Your goal is now in a group.',
   'buddyzoek.naar_groep': 'Go to the group',
-  'buddyzoek.over_vandaag': 'You can search {aantal} more times today.',
+  'buddyzoek.over_vandaag_een': 'You can search 1 more time today.',
+  'buddyzoek.over_vandaag_meer': 'You can search {aantal} more times today.',
 
   'buddyzoek.te_veel': 'You have searched a lot today. Try again tomorrow.',
   'buddyzoek.niet_gevonden': 'This goal does not exist or is not yours.',
@@ -2876,7 +2910,8 @@ export const en: Record<Sleutel, string> = {
   'melden.laatste_beheerder':
     'This is the only admin of this group. Make someone else an admin first.',
   'melden.verwijderd': 'This member is no longer in the group.',
-  'melden.verwijderd_doelen':
+  'melden.verwijderd_doelen_een': 'This member is no longer in the group. 1 goal has been unlinked.',
+  'melden.verwijderd_doelen_meer':
     'This member is no longer in the group. {aantal} goals have been unlinked.',
 
   'bevestiging.lid_verwijderen.titel': 'Remove this member from the group?',

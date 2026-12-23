@@ -19,7 +19,7 @@ import {
   type Mijlpaaltip,
   type Weekdoel,
 } from '@/modules/goals';
-import { aantalDagen, t, taal } from '@/shared/i18n';
+import { t, taal, tAantal } from '@/shared/i18n';
 import { addDays, type IsoDate } from '@/shared/time';
 import {
   bevestigingen,
@@ -311,8 +311,8 @@ const vandaagInDeWeek = (p: KaartProps) =>
 /** "2 van 5 dagen", of zonder plafond "2 dagen afgevinkt. Je vloer is 3." (QS8-991). */
 function dagenteller(weekdoel: Weekdoel, gehaald: number): string {
   return weekdoel.ceiling_days === null
-    ? t('ritme.dagen_zonder_plafond', { dagen: aantalDagen(gehaald), vloer: weekdoel.floor_days ?? 0 })
-    : t('ritme.dagen_gehaald', { gehaald, plafond: weekdoel.ceiling_days });
+    ? t('ritme.dagen_zonder_plafond', { dagen: tAantal('eenheid.dag', gehaald), vloer: weekdoel.floor_days ?? 0 })
+    : tAantal('ritme.dagen_gehaald', weekdoel.ceiling_days, { gehaald, plafond: weekdoel.ceiling_days });
 }
 
 /**
@@ -327,7 +327,7 @@ function ritmeStand(p: KaartProps, k: Kaart): string | undefined {
   // Besluit Quinten (QS8-942): na de week geen "nog x dagen", je kunt ze niet meer afvinken.
   if (!vandaagInDeWeek(p)) return undefined;
   const { weekdoel } = p;
-  return t('ritme.vloer_nog_niet', { aantal: (weekdoel.floor_days ?? weekdoel.ceiling_days ?? 0) - k.afgevinkt });
+  return tAantal('ritme.vloer_nog_niet', (weekdoel.floor_days ?? weekdoel.ceiling_days ?? 0) - k.afgevinkt);
 }
 
 /**

@@ -18,7 +18,7 @@ import {
   type Mijlpaal,
 } from '@/modules/goals';
 import { Dagenkeuze, useVerplichteDagen } from '@/schermen/doel';
-import { t } from '@/shared/i18n';
+import { t, tAantal } from '@/shared/i18n';
 import { space } from '@/shared/theme';
 import {
   AsyncView,
@@ -97,7 +97,7 @@ export default function Weekdoelcoach() {
         isEmpty={(s) => s.doel === null || s.mijlpaal === null}
         onRetry={herlaad}
         empty={{
-          title: t('weekcoach.leeg_titel'),
+          symbool: 'onbekend', title: t('weekcoach.leeg_titel'),
           body: t('weekcoach.leeg_tekst'),
         }}
       >
@@ -410,7 +410,7 @@ function Genereren({
       <View style={styles.blokken}>
         <Card nested>
           <Sectie
-            kop={t('weekcoach.voorstellen', { aantal: stand.voorstellen.length })}
+            kop={tAantal('weekcoach.voorstellen', stand.voorstellen.length)}
             hulp={t('weekcoach.een_per_week')}
           >
           {/*

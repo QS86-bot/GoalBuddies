@@ -143,6 +143,27 @@ export function sjabloonvormen(bron) {
 }
 
 /**
+ * De sleutels die `tAantal()` kiest — QS8-985.
+ *
+ * `tAantal('a.b', n)` roept `a.b_een` en `a.b_meer` aan; geen van beide staat letterlijk in de code.
+ *
+ * ⚠️ Alleen de eerste parameter van een `tAantal(…)`-aanroep. Een losse string `'a.b'` elders houdt
+ *    `a.b_een` niet levend.
+ */
+export function telaanroepen(bron) {
+  const letterlijk = [];
+  const vormen = [];
+
+  for (const m of String(bron ?? '').matchAll(/\btAantal\(\s*(['`])([^'`]*)\1/g)) {
+    for (const staart of ['_een', '_meer']) {
+      if (m[2].includes('${')) vormen.push(`${m[2]}${staart}`.split(/\$\{[^}]*\}/));
+      else letterlijk.push(`${m[2]}${staart}`);
+    }
+  }
+  return { letterlijk, vormen };
+}
+
+/**
  * Of een sleutel ergens vandaan getoond kan worden, en langs welke route.
  *
  * Geeft `'letterlijk'`, `'samengesteld'`, `'prefix'` of `null`.
@@ -183,8 +204,9 @@ export function routeVan(sleutel, { letterlijk, vormen }) {
  * @param {{sleutels: string[], bron: string, uitzonderingen?: Record<string,string>}} invoer
  */
 export function beoordeelCatalogus({ sleutels, bron, uitzonderingen = {} }) {
-  const letterlijk = letterlijkeStrings(bron);
-  const vormen = sjabloonvormen(bron);
+  const telt = telaanroepen(bron);
+  const letterlijk = new Set([...letterlijkeStrings(bron), ...telt.letterlijk]);
+  const vormen = [...sjabloonvormen(bron), ...telt.vormen];
 
   const dood = sleutels.filter((k) => routeVan(k, { letterlijk, vormen }) === null);
   const gedekt = new Set(Object.keys(uitzonderingen));

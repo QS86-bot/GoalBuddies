@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
-import { t } from '../i18n';
+import { t, tAantal } from '../i18n';
 
 import { metDekking, useTheme } from '../theme';
 
@@ -38,7 +38,7 @@ export function MilestoneProgress({ done, total }: Props) {
     <View
       style={styles.blok}
       accessibilityRole="progressbar"
-      accessibilityLabel={t('mijlpaal.voortgang_label', { gehaald: done, totaal: total })}
+      accessibilityLabel={tAantal('mijlpaal.voortgang_label', total, { gehaald: done, totaal: total })}
       accessibilityValue={{ min: 0, max: 100, now: procent }}
       // react-native-web kent `accessibilityValue` niet; zonder deze drie hoort een schermlezer op web geen stand.
       aria-valuemin={0}
@@ -72,7 +72,7 @@ export function MilestoneProgress({ done, total }: Props) {
         <Caption muted={false}>{t('mijlpaal.procent', { procent })}</Caption>
       </View>
 
-      <Caption>{total === 0 ? t('mijlpalen.geen') : t('mijlpalen.voortgang', { done, total })}</Caption>
+      <Caption>{total === 0 ? t('mijlpalen.geen') : tAantal('mijlpalen.voortgang', total, { done, total })}</Caption>
     </View>
   );
 }

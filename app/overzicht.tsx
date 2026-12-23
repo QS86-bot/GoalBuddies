@@ -97,7 +97,7 @@ export default function Overzicht() {
           // ⚠️ De lege staat is hier het nórmale geval bij een vers account, en
           //    niet een randgeval. Vandaar een uitnodiging en geen storing.
           isEmpty={(s) => s.balken.length === 0}
-          empty={{ title: t('overzicht.weken_kop'), body: t('overzicht.weken_leeg') }}
+          empty={{ symbool: 'overzicht', title: t('overzicht.weken_kop'), body: t('overzicht.weken_leeg') }}
         >
           {(s) => (
             <View style={styles.blokken}>

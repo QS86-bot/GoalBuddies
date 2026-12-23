@@ -110,7 +110,7 @@ import {
   type Ritme,
   uitstelGevraagd,
 } from '@/modules/goals';
-import { opmaaktaal, t } from '@/shared/i18n';
+import { opmaaktaal, t, tAantal } from '@/shared/i18n';
 import { schoneEneRegel, telTekens } from '@/shared/tekst';
 import { space } from '@/shared/theme';
 import {
@@ -292,7 +292,7 @@ export default function DoelDetail() {
         isEmpty={() => false}
         onRetry={herlaad}
         empty={{
-          title: t('doelscherm.leeg_titel'),
+          symbool: 'onbekend', title: t('doelscherm.leeg_titel'),
           body: t('doelscherm.leeg_body'),
         }}
       >
@@ -340,7 +340,7 @@ export default function DoelDetail() {
                 total={d.milestones_total ?? 0}
               />
               <Caption>
-                {t('doelscherm.weekdoelen_afgerond', {
+                {tAantal('doelscherm.weekdoelen_afgerond', d.weekly_total ?? 0, {
                   gedaan: d.weekly_approved ?? 0,
                   totaal: d.weekly_total ?? 0,
                 })}
@@ -721,7 +721,7 @@ function DeadlineVerzetten({
           */}
           <Caption>
             {telTekens(argument.trim()) < ARGUMENT_MIN
-              ? t('deadline.nog_tekens', { aantal: ARGUMENT_MIN - telTekens(argument.trim()) })
+              ? tAantal('deadline.nog_tekens', ARGUMENT_MIN - telTekens(argument.trim()))
               : t('deadline.lang_genoeg')}
           </Caption>
           {/*
