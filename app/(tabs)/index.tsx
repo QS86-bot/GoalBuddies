@@ -107,7 +107,7 @@ function VandaagInhoud() {
 
         <KaartenLijst v={v} />
 
-        <WachtendBlok v={v} />
+        <WachtendBlok v={v} onNaarDoel={(goalId) => router.push(`/doel/${goalId}`)} />
 
         <ToevoegKnoppen
           onWeekdoel={() => router.push('/doelen')}

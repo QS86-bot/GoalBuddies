@@ -133,6 +133,9 @@ const SLEUTELS_VOOR_DE_SPLITSING: readonly string[] = [
   'installeren.ios_stappen',
   // QS8-1011, bewust erbij: het blok met je eerdere ingediende weken.
   'vandaag.wachtend',
+  // QS8-1017, bewust erbij: de regel en de knop onder een week waar niemand meer kan goedkeuren.
+  'vandaag.wachtend_zonder_buddy',
+  'vandaag.wachtend_naar_doel',
 ];
 
 const WORTEL = join(__dirname, '..', '..');

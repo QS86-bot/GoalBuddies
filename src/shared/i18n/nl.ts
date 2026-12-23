@@ -1278,6 +1278,10 @@ export const nl = {
   'vandaag.stand': 'Je stand',
   'vandaag.stand_leeg': 'Zodra je eerste week is goedgekeurd, staan je reeks en je punten hier.',
   'vandaag.wachtend': 'Wacht nog op je buddy',
+  // QS8-1017: alleen bij een week waar nu niemand is die kan goedkeuren. Belooft niets over vanzelf goedkeuren.
+  'vandaag.wachtend_zonder_buddy':
+    'Er is nu niemand die deze week kan goedkeuren. Deel het doel weer met een groep, dan kan een buddy hem alsnog goedkeuren.',
+  'vandaag.wachtend_naar_doel': 'Naar het doel',
   'vandaag.openstaand': 'Nog open van eerdere weken',
   'vandaag.meenemen_uitleg': 'Je kunt deze meenemen naar de week die nu loopt. De week zelf blijft gemist: meenemen verhuist het werk, het herstelt je reeks niet.',
   'vandaag.antwoord_opnieuw': 'Antwoorden en opnieuw indienen',

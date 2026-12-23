@@ -19,4 +19,6 @@ export const GEEN_ROUTES: AdempauzeRoutes = new Map();
 export const GEEN_WACHTENDE: {
   readonly weken: readonly Weekdoel[];
   readonly standen: ReadonlyMap<string, { readonly gedaan: number; readonly nodig: number }>;
-} = { weken: [], standen: new Map() };
+  /** De doelen waar nu niemand meer is die kan goedkeuren — QS8-1017. */
+  readonly zonderBeoordelaar: ReadonlySet<string>;
+} = { weken: [], standen: new Map(), zonderBeoordelaar: new Set() };

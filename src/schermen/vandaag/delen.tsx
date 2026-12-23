@@ -88,9 +88,20 @@ export function KaartenLijst({ v }: { readonly v: Gegevens }) {
  * was een week weg zodra je je startdag verzette of zodra ze voorbij was, en kon je niet meer antwoorden.
  *
  * ⚠️ Rendert niets als er niets wacht, net als `OpenstaandBlok`. En alleen je eigen weken: hoort op geen groepsscherm.
+ *
+ * ⚠️ **Is er bij een week niemand meer die kan goedkeuren, dan staat dat eronder, met de weg terug** (QS8-1017). Na het
+ *    ontkoppelen blijft zo'n week open tot je het doel weer deelt (besluit 2a op QS8-1015); zonder die regel wachtte je
+ *    op een buddy die er niet is. De tekst belooft niet dat de week vanzelf wordt goedgekeurd: dat beslist de database,
+ *    en voor een solo-doel gebeurt het wel en na ontkoppelen niet.
  */
-export function WachtendBlok({ v }: { readonly v: Gegevens }) {
-  const { weken, standen } = v.wachtend;
+export function WachtendBlok({
+  v,
+  onNaarDoel,
+}: {
+  readonly v: Gegevens;
+  readonly onNaarDoel: (goalId: string) => void;
+}) {
+  const { weken, standen, zonderBeoordelaar } = v.wachtend;
   if (weken.length === 0) return null;
 
   return (
@@ -113,10 +124,25 @@ export function WachtendBlok({ v }: { readonly v: Gegevens }) {
               userId={v.userId ?? ''}
               onKlaar={v.herlaad}
             />
+            {zonderBeoordelaar.has(weekdoel.goal_id) ? (
+              <ZonderBeoordelaar onNaarDoel={() => onNaarDoel(weekdoel.goal_id)} />
+            ) : null}
           </View>
         ))}
       </View>
     </Card>
+  );
+}
+
+/** De regel en de knop onder een wachtende week waar niemand meer kan goedkeuren — QS8-1017. */
+function ZonderBeoordelaar({ onNaarDoel }: { readonly onNaarDoel: () => void }) {
+  return (
+    <View style={styles.kop}>
+      <Body muted>{t('vandaag.wachtend_zonder_buddy')}</Body>
+      <Button variant="stil" onPress={onNaarDoel}>
+        {t('vandaag.wachtend_naar_doel')}
+      </Button>
+    </View>
   );
 }
 

@@ -16,6 +16,7 @@ import {
   fetchBadges,
   fetchDoelnamen,
   fetchDoelStanden,
+  fetchDoelenZonderBeoordelaar,
   fetchDoorschuifbaar,
   fetchIngeschovenDezeCyclus,
   fetchPuntenDezeWeek,
@@ -381,6 +382,7 @@ function useKaartdata(tijd: Tijd, weekdoelen: readonly Weekdoel[], ronde: number
 
 /**
  * De eerdere ingediende weken met hun bevestigingsstand — QS8-1011. Eén verzoek voor alle standen samen (regel 12).
+ * Sinds QS8-1017 ook welke doelen nu niemand hebben die kan goedkeuren, ook in één verzoek.
  *
  * ⚠️ Wacht tot de gewone lijst er is: zonder die lijst is niet te zeggen welke week daar al staat. Mislukt de lijst,
  *    dan wordt er niets opgehaald; mislukt dit blok, dan blijft de lijst staan.
@@ -393,7 +395,11 @@ function useWachtend(userId: string | null, week: ReturnType<typeof useWeek>, ro
     klaar
       ? async () => {
           const weken = await fetchWachtendeWeken(userId, weekdoelen.map((w) => w.id));
-          return { weken, standen: await fetchBevestigingsstanden(weken.map((w) => w.id)) };
+          const [standen, zonderBeoordelaar] = await Promise.all([
+            fetchBevestigingsstanden(weken.map((w) => w.id)),
+            fetchDoelenZonderBeoordelaar(userId, weken.map((w) => w.goal_id)),
+          ]);
+          return { weken, standen, zonderBeoordelaar };
         }
       : null,
     GEEN_WACHTENDE,
