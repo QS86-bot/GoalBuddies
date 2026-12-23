@@ -855,7 +855,7 @@ describe.skipIf(!rlsTestsConfigured)('QS8-81 — Weekpassen', () => {
         .insert({
           goal_id: f.aliceGoalId,
           title: 'gehaalde week van alice',
-          // ⚠️ In de lopende week van alice: sinds QS8-1041 (0432) ziet een groepsgenoot
+          // ⚠️ In de lopende week van alice: sinds QS8-1041 (0434) ziet een groepsgenoot
           //    een goedgekeurde gesloten week niet meer.
           cycle_start_date: userCycle({ weekStartDay: 1, tz: 'Europe/Amsterdam' }, now()).startDate,
           status: 'approved',

@@ -1,6 +1,6 @@
 # Een groepsgenoot ziet alleen de lopende week en wat op goedkeuring wacht
 
-**Datum:** 23-12-2026 · **Issue:** QS8-1041 · **Migratie:** 0432 (nummer voorlopig, ronde 2) ·
+**Datum:** 23-12-2026 · **Issue:** QS8-1041 · **Migratie:** 0434 (nummer voorlopig, ronde 2) ·
 **Besluit:** Quinten, 23-12-2026, optie B (reactie op QS8-1041; MC van B177, onderdeel 4)
 
 ## 1. Het spoor
@@ -82,11 +82,11 @@ Geen scherm toont oude weken van een ander, dus er was geen scherm te vervangen.
   kijkt, leert daaruit de tijdzone van de eigenaar op een uur nauwkeurig. Dat zit in het besluit zelf (een venster
   op de eigen week, domeinregel 1) en is hier vastgelegd in plaats van opgelost.
 - **Een week die op `todo` stond toen het venster sloot.** Verschijnt er in de coulance daarna geen `pending`, dan
-  is de week waarschijnlijk gemist of gepauzeerd. Dat zag een pollende groepsgenoot vóór 0432 ook al; het is
+  is de week waarschijnlijk gemist of gepauzeerd. Dat zag een pollende groepsgenoot vóór 0434 ook al; het is
   dezelfde klasse als §4 rij 1 van 002 (een week die er is of niet).
 - **`cancelled` verdwijnt halverwege de week.** `sluit_weekdoel_af()` zet binnen het venster `todo` op
   `cancelled`, en dan valt de rij weg. Dat hangt niet van de klok af, maar het is een handeling van de eigenaar zelf,
-  en het was vóór 0432 al zo. **Wordt zwaarder als:** iets anders dan de eigenaar binnen de lopende week op
+  en het was vóór 0434 al zo. **Wordt zwaarder als:** iets anders dan de eigenaar binnen de lopende week op
   `cancelled`, `missed` of `excused` kan zetten.
 
 - **De open groep is niet veranderd.** `deelt_open_groep_met_doel` geeft daar nog elke week met elke status. Het

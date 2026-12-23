@@ -282,7 +282,7 @@ describe.skipIf(!rlsTestsConfigured)('wat de groep van een doel te zien krijgt',
               goal_id: doelId,
               title: titel,
               // ⚠️ De zichtbare week staat in de lopende week van Anna: sinds QS8-1041
-              //    (0432) ziet een groepsgenoot van een gesloten week niets meer.
+              //    (0434) ziet een groepsgenoot van een gesloten week niets meer.
               cycle_start_date:
                 status === 'missed' ? '2026-08-03' : userCycle({ weekStartDay: 1, tz: 'Europe/Amsterdam' }, now()).startDate,
               status,

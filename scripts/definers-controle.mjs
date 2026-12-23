@@ -733,7 +733,7 @@ const LEESREGISTER = new Map([
   ['shares_group_with_user', 'Predicaat op `mine.user_id = auth.uid()`; béíde kanten moeten actief lid zijn.'],
   [
     'groepsgenoot_ziet_weekdoel',
-    'Predicaat van `weekly_goals_select` (QS8-1041, 0432). Poort: `shares_group_with_goal(w.goal_id)`, dus de kijker is actief lid ' +
+    'Predicaat van `weekly_goals_select` (QS8-1041, 0434). Poort: `shares_group_with_goal(w.goal_id)`, dus de kijker is actief lid ' +
       'van een groep met de eigenaar. Neemt alleen een bestaand weekdoel-id aan en leest datum en status zelf, zodat hij geen orakel ' +
       'is op `profiles.tz` (security-review). Getoetst in `tests/rls/gesloten-week-van-een-ander.test.ts`.',
   ],
