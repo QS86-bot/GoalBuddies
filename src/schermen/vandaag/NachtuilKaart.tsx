@@ -53,8 +53,10 @@ export interface NachtuilStand {
 export function NachtuilWeergave({ n, vraag }: { readonly n: NachtuilStand; readonly vraag: NachtuilVraag }) {
   return (
     <Card>
-      <Sectie kop={vraag.soort === 'gisteren' ? t('nachtuil.vraag_gisteren') : t('nachtuil.vraag_vorige_week')}>
-        <Body muted>{t('nachtuil.toelichting', { datum: toonDatumLang(vraag.gisteren, opmaaktaal()) })}</Body>
+      <Sectie
+        kop={vraag.soort === 'gisteren' ? t('nachtuil.vraag_gisteren') : t('nachtuil.vraag_vorige_week')}
+        toelichting={t('nachtuil.toelichting', { datum: toonDatumLang(vraag.gisteren, opmaaktaal()) })}
+      >
         <Afvinkrijen n={n} vraag={vraag} />
         <AfrondVerwijzing doelen={vraag.afTeRonden} />
         {n.melding === null ? null : <Caption>{n.melding}</Caption>}
