@@ -29,8 +29,6 @@ De vlag blijft uit. Aanzetten is een eigen migratie, na een eigen besluit.
 
 ## Aannames
 
-- **De gedempte groep** en **de Engelse teksten** ("A nudge", "A group member is thinking of you.", "Notify me about
-  nudges", "Only works with Right away.") stonden niet in het besluit en zijn voorgelegd aan Quinten.
 - Bezorging op een echt toestel is niet gemeten: de vlag staat uit en er is hier geen toestel.
 
 ## Besluiten op het plan
