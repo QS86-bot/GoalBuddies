@@ -73,6 +73,12 @@ const verzet = ({ oud, nieuw }: Pick<Wissel, 'oud' | 'nieuw'>) => `
   reset role;
   select set_config('request.jwt.claims', '', true);`;
 
+/** Zonder de triggers: hoe een week ingediend of goedgekeurd raakt, is hier niet de vraag. */
+const zetStatus = (status: string) => `
+  set local session_replication_role = replica;
+  update weekly_goals set status = '${status}' where goal_id = (select goal from v);
+  set local session_replication_role = origin;`;
+
 const sluitAf = (grens: IsoDate) => `
   select sluit_verstreken_weken_af((select uid from v), '${grens}');
   update weekpas_vensters set venster_tot = now() - interval '1 minute' where goal_id = (select goal from v);
@@ -112,6 +118,19 @@ describe.skipIf(!beschikbaar)('QS8-1010 — een weekplanstap verhuist mee met de
       expect(uit).toEqual(['stap 1', 'verzet', 'stap 2', `merk 1:${nieuw} 2:${addDays(nieuw, 7)}`]);
     });
 
+    // Besluit Quinten, 23-12-2026: één keer verzetten haalt de volgende stap niet naar voren.
+    it.each([
+      ['ingediend', zetStatus('pending')],
+      ['goedgekeurd', zetStatus('approved')],
+      ['weggegooid', 'delete from weekly_goals where goal_id = (select goal from v);'],
+    ])('is stap 1 al %s, dan komt stap 2 ook pas de week erna', (_naam, handeling) => {
+      const uit = uitkomsten(`
+        ${opzet(wissel)} ${rollover(oud)} ${handeling}
+        ${verzet(wissel)} ${rollover(nieuw)} ${rollover(addDays(nieuw, 7))}
+      `);
+      expect(uit).toEqual(['stap 1', 'verzet', 'al_geactiveerd', 'stap 2']);
+    });
+
     it('een stap die al voor volgende week gestart is, houdt die week bezet', () => {
       const volgende = addDays(nieuw, 7);
       const uit = uitkomsten(`
@@ -122,7 +141,7 @@ describe.skipIf(!beschikbaar)('QS8-1010 — een weekplanstap verhuist mee met de
 
     it('een rollover die het profiel van vóór het verzetten las, start niets op de oude week', () => {
       const uit = uitkomsten(`${opzet(wissel)} ${rollover(oud)} ${verzet(wissel)} ${rollover(oud)} ${OPEN}`);
-      expect(uit).toEqual(['stap 1', 'verzet', 'cyclus_valt_niet_op_startdag', `open stap 1 ${nieuw}`]);
+      expect(uit).toEqual(['stap 1', 'verzet', 'ongeldige_cyclus', `open stap 1 ${nieuw}`]);
     });
 
     it('heen en terug verzetten zet het merkteken terug', () => {
@@ -170,15 +189,18 @@ describe.skipIf(!beschikbaar)('QS8-1010 — een weekplanstap verhuist mee met de
       psql(`delete from public.goals where id = '${id.goal}'; delete from auth.users where id = '${id.uid}';`);
     });
 
+    const maakDoel = (oud: IsoDate) => psql(`
+      insert into auth.users (id, email) values ('${id.uid}', 'wp-${id.uid}@proef.test');
+      update public.profiles set tz = '${TZ}', week_start_day = ${weekdayOf(oud)} where id = '${id.uid}';
+      insert into public.goals (id, owner_id, title, target_date) values ('${id.goal}', '${id.uid}', 'Doel', current_date + 60);
+      insert into public.weekly_plan_steps (goal_id, order_index, title)
+        select '${id.goal}', k, 'stap ' || k from generate_series(1, 2) k;
+    `);
+
     it('een rollover met de oude week wacht op het verzetten en start dan niets', async () => {
       const { oud, nieuw } = LATER;
-      psql(`
-        insert into auth.users (id, email) values ('${id.uid}', 'wp-${id.uid}@proef.test');
-        update public.profiles set tz = '${TZ}', week_start_day = ${weekdayOf(oud)} where id = '${id.uid}';
-        insert into public.goals (id, owner_id, title, target_date) values ('${id.goal}', '${id.uid}', 'Doel', current_date + 60);
-        insert into public.weekly_plan_steps (goal_id, order_index, title) select '${id.goal}', k, 'stap ' || k from generate_series(1, 2) k;
-        select public.activeer_weekplanstap('${id.goal}', '${oud}');
-      `);
+      maakDoel(oud);
+      psql(`select public.activeer_weekplanstap('${id.goal}', '${oud}');`);
       const [verzetten, ronde] = await psqlParallel(
         [
           `begin;
@@ -191,8 +213,27 @@ describe.skipIf(!beschikbaar)('QS8-1010 — een weekplanstap verhuist mee met de
         { gelijktijdig: 2 },
       );
       expect(verzetten).toContain('"ok": true');
-      expect(ronde).toContain('cyclus_valt_niet_op_startdag');
+      expect(ronde).toContain('ongeldige_cyclus');
       expect(psql(`select count(*) from public.weekly_goals where goal_id = '${id.goal}';`).trim()).toBe('1');
+    }, 30_000);
+
+    // De twee sloten van `bevries_belofteperiode()`, in haar volgorde, met een pauze ertussen.
+    it('een stap starten en tegelijk een weekbelofte aangaan wachten niet op elkaar', async () => {
+      const { oud } = LATER;
+      maakDoel(oud);
+      const [belofte, ronde] = await psqlParallel(
+        [
+          `begin;
+           select 1 from public.goals where id = '${id.goal}' for no key update;
+           select pg_sleep(2);
+           select 'profiel' from public.profiles where id = '${id.uid}' for no key update;
+           commit;`,
+          `select pg_sleep(0.7); select public.activeer_weekplanstap('${id.goal}', '${oud}');`,
+        ],
+        { gelijktijdig: 2 },
+      );
+      expect(belofte).toContain('profiel');
+      expect(ronde).toContain('"ok": true');
     }, 30_000);
   });
 });

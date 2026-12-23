@@ -10,6 +10,9 @@
 --    `activeer_weekplanstap()` stap 2 in dezelfde week. Liep die week af, dan kostte dat 42 keer twee punten.
 --    `activated_cycle` bleef op de oude datum staan, en de grendel vergelijkt op die datum.
 --
+-- Het merkteken schuift ook mee als de stap al ingediend, goedgekeurd of weggegooid is: de volgende stap komt aan het
+-- begin van de volgende week, net als zonder verzetten.
+--
 -- Twee functies veranderen, de rest van elk lichaam is woordelijk dat van 0368 en 0185. Uitleg en ijking in
 -- `docs/decisions/2026-12-23-een-weekplanstap-verhuist-mee-met-je-startdag.md`.
 
@@ -240,6 +243,8 @@ begin
     get diagnostics v_verzet = row_count;
 
     -- Het merkteken "in deze week is al een stap gestart" schuift mee (QS8-1010, 0369).
+    -- ⚠️ Ongeacht wat er met die stap gebeurde: ook na indienen, goedkeuren of weggooien
+    --    komt de volgende pas in de volgende week (besluit Quinten 23-12-2026).
     -- ⚠️ De `not exists` is er voor merktekens die vóór 0369 zijn blijven staan: ligt
     --    er al een op de nieuwe datum, dan is die week al gemerkt, en botsen op
     --    `weekly_plan_steps_een_per_cyclus` zou het hele verzetten laten mislukken.
@@ -249,7 +254,6 @@ begin
      where g.id = s.goal_id
        and g.owner_id = v_uid
        and s.activated_cycle in (p_oude_start, p_oude_start + 7)
-       and exists (select 1 from weekly_goals w where w.id = s.weekly_goal_id and w.status = 'todo')
        and not exists (
          select 1 from weekly_plan_steps ander
           where ander.goal_id = s.goal_id
@@ -285,8 +289,13 @@ begin
     return jsonb_build_object('ok', false, 'reason', 'ongeldige_cyclus');
   end if;
 
-  -- ⚠️ QS8-1010 (0369): eerst het slot op het profiel, en vóór dat op de stap: zo neemt
-  --    `zet_week_startdag()` ze ook, en andersom kunnen de twee op elkaar wachten.
+  -- ⚠️ QS8-1010 (0369): de sloten in deze volgorde, doel, profiel, stap. Het doel vóór het
+  --    profiel zoals `bevries_belofteperiode()`, het profiel vóór de stap zoals
+  --    `zet_week_startdag()`. Andersom wachten twee handelingen op elkaar (40P01).
+  perform 1 from goals g
+    where g.id = (select s.goal_id from weekly_plan_steps s where s.id = p_step_id)
+      for no key update;
+
   select p.week_start_day into v_startdag
     from weekly_plan_steps s
     join goals g on g.id = s.goal_id
@@ -315,7 +324,7 @@ begin
   -- Een ronde die het profiel las vlak vóór het verzetten, stuurt nog de oude week mee.
   -- Het merkteken is dan al verhuisd, dus `al_geactiveerd` hieronder ziet niets.
   if extract(dow from p_cycle_start_date)::smallint is distinct from v_startdag then
-    return jsonb_build_object('ok', false, 'reason', 'cyclus_valt_niet_op_startdag');
+    return jsonb_build_object('ok', false, 'reason', 'ongeldige_cyclus');
   end if;
 
   -- De grendel uit de kop, hier als vraag in plaats van als botsing. Twee
