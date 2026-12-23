@@ -11,7 +11,7 @@ Linear of naar een beslisdocument.
 
 | Vraag | Besluit |
 |---|---|
-| Weekafsluitingen na verwijderen | Worden gewist: bouwissue QS8-987. Tot dan zegt de tekst dat ze blijven |
+| Weekafsluitingen na verwijderen | Worden gewist, met de reacties eronder en je reacties bij anderen: QS8-987, migratie 0367. Tot de uitrol zegt de tekst dat ze blijven |
 | Tellers met een oud accountnummer | Worden opgeruimd: QS8-988. Tot dan noemt de tekst ze |
 | Grondslagen | Per doel, gemarkeerd als "VOORSTEL, jurist beslist" |
 | Inzage en kopie | Per e-mail, met de hand, binnen een maand |

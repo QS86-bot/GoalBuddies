@@ -783,7 +783,7 @@ export const en: Record<Sleutel, string> = {
   'profiel.vragenlijst_knop_beantwoorden': 'Answer the questions',
   'profiel.vragenlijst_knop_aanpassen': 'Change your answers',
   'profiel.verwijder_titel': 'Delete account',
-  'profiel.verwijder_uitleg': 'Your goals, weeks, Daily Moves, points and memberships disappear. What stays are the approvals you gave your buddies and your messages in the group chat, without your name on them. Those are theirs. We also keep what the Goal Coach cost, without you, your goal or your text, so we can keep counting our costs.',
+  'profiel.verwijder_uitleg': 'Your goals, weeks, Daily Moves, weekly reviews, points and memberships disappear. The replies to your weekly reviews go too, and so do the replies you wrote on other people’s. What stays are the approvals you gave your buddies and your messages in the group chat, without your name on them. Those are theirs. We also keep what the Goal Coach cost, without you, your goal or your text, so we can keep counting our costs.',
   'profiel.verwijder_knop': 'I want to delete my account',
   'profiel.zeker_weten': 'Are you sure?',
   'profiel.backup_termijn': 'Your data disappears from the app immediately. A copy in our backup is deleted after 30 days.',

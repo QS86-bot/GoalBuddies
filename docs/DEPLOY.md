@@ -582,6 +582,22 @@ noemt.
 
 ---
 
+### 2.5e Een weekafsluiting gaat mee met het account (QS8-987, migratie 0367) — volgorde
+
+⚠️ **0367 vóór `deploy-web`.** Het verwijderscherm zegt dat je weekafsluitingen en de reacties verdwijnen.
+Zonder 0367 blijven ze naamloos staan. Vanaf 0367 wist een accountverwijdering ook tekst van anderen, en die
+komt alleen uit een back-up terug. Tel vlak vóór de migratie de rijen die al naamloos zijn, want 0367 ruimt
+die niet op:
+
+```sql
+select (select count(*) from week_reviews where user_id is null) as afsluitingen,
+       (select count(*) from week_review_replies where author_id is null) as reacties;
+```
+
+📏 Op 23-12-2026 waren dat er 0 en 0. Is het nu meer, dan is wissen een eigen besluit van Quinten. Na de
+uitrol: in `docs/juridisch/` de blokken met `QS8-987` openen, en in artikel 8 van de privacyverklaring de regel
+"Blijft, zonder je naam: je weekafsluitingen" weghalen (NL en EN), en P3 in `open-punten-voor-de-jurist.md` bijwerken.
+
 ### 2.5d Een adempauze geeft een verbruikte weekpas terug (QS8-861, migratie 0353) — volgorde
 
 ⚠️ **Pas na de uitrol van 0344–0348, en 0353 vóór `deploy-web`.** De bundel van QS8-861 zegt in

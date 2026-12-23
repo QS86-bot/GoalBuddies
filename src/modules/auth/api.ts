@@ -149,10 +149,12 @@ function verwijderMelding(reden: string | undefined): string {
  * ⚠️ Wat er gebeurt, volgens het besluit "cascade voor je eigen data, maar
  *    anonimiseren bij goedkeuringen" (migratie 0031):
  *
- *      * weg: je doelen, weekdoelen, voltooiingen, Dagzetten, weekafsluitingen,
- *        punten, reeksen, kettingschakels en lidmaatschappen;
+ *      * weg: je doelen, weekdoelen, voltooiingen, Dagzetten, punten, reeksen en
+ *        lidmaatschappen;
+ *      * ook weg (QS8-987, 0367): je weekafsluitingen met de reacties van anderen
+ *        eronder, en je eigen reacties bij anderen;
  *      * blijft staan zonder je naam: goedkeuringen die jij aan een ander gaf,
- *        en je chatberichten. Die zijn bewijs en gesprek voor iemand anders, en
+ *        je kettingschakels en je chatberichten. Die zijn bewijs en gesprek voor iemand anders, en
  *        die raakt hij niet kwijt omdat jij vertrekt.
  *
  * ⚠️ Na afloop is de sessie waardeloos: het account bestaat niet meer. Uitloggen

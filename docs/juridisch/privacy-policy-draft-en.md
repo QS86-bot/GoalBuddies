@@ -182,7 +182,8 @@ someone else admin.
 * A copy in our backup is erased after 30 days.
 
 [NOT YET BUILT, QS8-987]
-Your weekly reviews are erased along with your account.
+* **Also removed:** your weekly reviews with all replies to them, and the replies you wrote on other people's weekly
+  reviews.
 [/NOT YET BUILT, QS8-987]
 
 [NOT YET BUILT, QS8-988]

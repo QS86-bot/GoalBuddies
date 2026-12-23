@@ -25,7 +25,8 @@
  *      die Carol dan wél ziet, en user_id/group_period_start. Beide must-allows
  *      blijven groen.
  *   B  de NULL-uitzondering uit de pin halen  -> 1 rood: alléén het opruimpad van
- *      een verwijderd profiel. Die uitzondering draagt dus echt iets.
+ *      een verwijderd profiel. ⚠️ Sinds 0367 (QS8-987) maakt B niets meer rood: de
+ *      foreign key staat op `cascade` en gebruikt die uitzondering niet meer.
  *   C  `revoke select on week_review_replies from authenticated` -> was groen,
  *      is nu rood. De belofte-test keek naar een leeg lijstje en niet naar de
  *      fout, dus "niemand ziet iets" las als "Carol ziet niets".
@@ -168,14 +169,13 @@ describe.runIf(rlsTestsConfigured)('een weekafsluiting verhuist niet naar een an
   );
 
   /**
-   * ⚠️⚠️ **De tweede must-allow, en zonder deze breekt het verwijderen van een
-   *    account.** `week_reviews_user_id_fkey` is `on delete set null`, dus
-   *    Postgres doet zélf een UPDATE die `user_id` op NULL zet zodra een profiel
-   *    verdwijnt. Die tak moet langs de pin — het is de foreign key en geen
-   *    client. QS8-359 gaat over precies dat opruimpad.
+   * ⚠️ **De tweede must-allow: een profiel verwijderen botst niet met de pin.** Tot
+   *    0367 (QS8-987) stond de foreign key op `set null`, en was dit een UPDATE die
+   *    langs de NULL-uitzondering in de pin moest. Nu is het een cascade en gaat de
+   *    weekafsluiting mee. Mutatie B uit de kop maakt hier dus niets meer rood.
    */
   it(
-    'laat de foreign key user_id op null zetten als een profiel verdwijnt',
+    'laat de weekafsluiting meegaan als een profiel verdwijnt',
     async () => {
       const dave = await createTestUser('wrverhuis-d');
       const lid = await adminDb()
@@ -193,8 +193,9 @@ describe.runIf(rlsTestsConfigured)('een weekafsluiting verhuist niet naar een an
       const weg = await adminDb().from('profiles').delete().eq('id', dave.id);
       expect(uitkomst(weg.error)).toBe('toegelaten');
 
-      const na = await adminDb().from('week_reviews').select('user_id').eq('id', review.data.id).single();
-      expect(na.data?.user_id).toBeNull();
+      const na = await adminDb().from('week_reviews').select('id').eq('id', review.data.id);
+      expect(na.error).toBeNull();
+      expect(na.data).toEqual([]);
     },
     TIMEOUT,
   );

@@ -93,6 +93,11 @@ import { psql, stackBeschikbaarOfFaal } from './psql-stack';
  *        detail: een verse rij loopt door de vensterttoets heen zonder iets te
  *        bewijzen. Precies de val die het issue noemt.
  *
+ * ⚠️⚠️ **Sinds QS8-987 (0367) maakt mutatie A niets meer rood.** `week_reviews.user_id`
+ *    staat op `cascade`, dus een accountverwijdering is hier geen UPDATE meer en de
+ *    vroege uitgang wordt langs die weg niet geraakt. De eerste test bewaakt de
+ *    belofte nog wel; wat hem voor deze tabel laat slagen is nu de foreign key.
+ *
  * ⚠️⚠️ **Bij het ijken bleek de must-allow eerst niets waard.** De periodestart
  *    stond op `date_trunc('week', …) + 6 dagen`, en dat is voor `dagenOud = 0`
  *    de kómende zondag — 2026-09-13 op een dag dat het 2026-09-08 was. Die rij
