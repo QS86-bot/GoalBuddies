@@ -14,17 +14,17 @@ import { adminDb, createTestUser, registreerGroep, removeTestUsers, rlsTestsConf
  *    heeft getoond: `group_join_requests` wijst twee keer naar `profiles` (`user_id` en `decided_by`), en de kale
  *    `profiles(display_name)` van het scherm weigerde PostgREST met PGRST201. Het onderdeel klopte, het geheel niet.
  *
- * ⚠️ **De naam volgt `profiles_select`, en die is hier niet verruimd.** Een aanvrager die al een andere groep met de
- *    beheerder deelt, komt met zijn naam door; een vreemde als `ontdek.onbekend_lid`. Beide staan hieronder, zodat
- *    deze toets ook rood wordt als iemand de embed op de verkeerde verwijzing zet (`decided_by` is bij een open
- *    aanvraag leeg, en dan krijgt ook de bekende aanvrager geen naam).
+ * ⚠️ **Sinds QS8-1028 (migratie 0425) komt de naam uit `aanvragers_van_groep()`**, niet meer uit een embed op
+ *    `profiles`. Een aanvrager die al een groep met de beheerder deelt én een vreemde krijgen dus allebei hun naam;
+ *    `profiles_select` is daarvoor niet verruimd. De grenzen van die functie staan in
+ *    `tests/rls/naam-van-een-aanvrager.test.ts`; hier staat de keten vanaf de schermfunctie.
  *
  * ⚠️ **Met de hand gebroken vóór hij geloofd werd** (📏 23-12-2026, lokale stack, 369 migraties):
  *
  *    1. De kale `profiles(display_name)` terug in `ontdekken.ts` → alle drie de gevallen rood: de functie werpt
  *       `ontdek.verzoeken_mislukt` (PGRST201).
- *    2. De embed op `profiles!group_join_requests_decided_by_fkey(display_name)` → alleen "met zijn naam" rood: de
- *       lijst laadt, maar de bekende aanvrager heet `Iemand`.
+ *    2. (QS8-1028, 📏 23-12-2026, 422 migraties) De RPC-naam in `namenVanAanvragers()` verkeerd gespeld → beide
+ *       naamgevallen rood (de lijst laadt, iedereen heet `Iemand`), de eerste toets blijft groen.
  */
 
 const SETUP_TIMEOUT = 180_000;
@@ -36,7 +36,13 @@ vi.mock('../../src/lib/supabase', () => ({
   supabase: () => {
     const wie = actief;
     if (wie === null) throw new Error('verzoeken-laden: geen actieve gebruiker');
-    return wie.db;
+    // ⚠️ De testclient draagt het JWT als header en heeft geen sessie; `fetchMijnOpenAanvragen()` leest de id uit
+    //    `auth.getSession()`. Alleen die ene aanroep wordt hier ingevuld, de rest is de echte client.
+    const sessie = { data: { session: { user: { id: wie.id } } }, error: null };
+    return new Proxy(wie.db, {
+      get: (doel, sleutel) =>
+        sleutel === 'auth' ? { getSession: () => Promise.resolve(sessie) } : Reflect.get(doel, sleutel),
+    });
   },
 }));
 
@@ -127,10 +133,22 @@ describe.runIf(rlsTestsConfigured)('de beheerder krijgt de lidmaatschapsaanvrage
   );
 
   it(
-    'toont een vreemde zonder naam, want profiles_select is niet verruimd',
+    'toont ook een vreemde met zijn naam, via aanvragers_van_groep() (QS8-1028)',
     async () => {
       const verzoeken = await als(anna, () => buddies.fetchOpenstaandeVerzoeken(vindbaar.id));
-      expect(verzoeken.find((v) => v.userId === vreemd.id)?.naam).toBe(t('ontdek.onbekend_lid'));
+      expect(verzoeken.find((v) => v.userId === vreemd.id)?.naam).toBe('Test vlaad-vreemd');
+      expect(verzoeken.map((v) => v.naam)).not.toContain(t('ontdek.onbekend_lid'));
+    },
+    TEST_TIMEOUT,
+  );
+
+  it(
+    'mijn open aanvragen: de aanvrager ziet zijn groep, de beheerder niet die van anderen (QS8-1028)',
+    async () => {
+      // ⚠️ Zonder `.eq('user_id', mij)` in `fetchMijnOpenAanvragen()` krijgt anna hier de twee aanvragen bij haar groep
+      //    terug: `group_join_requests_select` laat een beheerder ze lezen. 📏 Met de hand weggehaald → deze toets rood.
+      expect(await als(vreemd, () => buddies.fetchMijnOpenAanvragen())).toEqual([vindbaar.id]);
+      expect(await als(anna, () => buddies.fetchMijnOpenAanvragen())).toEqual([]);
     },
     TEST_TIMEOUT,
   );

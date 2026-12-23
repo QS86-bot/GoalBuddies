@@ -310,6 +310,11 @@ const ZONDER_TOETS = new Map<string, string>([
     'draagt de ijkingsvormen van deze zeef als tekenreeks',
   ],
   [
+    join('src', 'modules', 'buddies', 'aanvragers.tijdelijk.ts'),
+    'QS8-1028: tijdelijke typebrug; `AanvragersDatabase` is de correctielaag met `aanvragers_van_groep` uit 0425. ' +
+      'De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0425 gedraaid is.',
+  ],
+  [
     join('src', 'modules', 'buddies', 'klassementen.tijdelijk.ts'),
     'QS8-869: tijdelijke typebrug; `KlassementenDatabase` is de correctielaag met de handtekening van `mijn_klassementen` uit 0358. ' +
       'De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0358 gedraaid is.',

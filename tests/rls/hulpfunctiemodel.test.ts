@@ -316,16 +316,25 @@ const REGISTER: Readonly<Record<string, Rij>> = {
       'verzameling opleveren. Gevolg is wél dat een adempauze niet als beoordelaar telt, ' +
       'anders dan overal elders. Staat als open vraag in docs/ENGINEER-REVIEW.md (04-09).',
   },
-  groep_had_beoordelaar: {
+  beoordelaar_valt_weg: {
     nietInactief: 0,
     alleenActief: 1,
     archief: false,
     open: false,
     reden:
-      'De vraag vóór de handeling naast heeft_nog_beoordelaar() erna (0394, QS8-1021 B), ' +
-      'en daarom `= active` zoals die. Geen archieftoets: de groepsstatus toetsen de ' +
-      'twee triggers die hem aanroepen zelf, want bij archiveren is de groep op dat ' +
-      'moment al niet meer actief.',
+      'De vraag van de drie stempeltriggers (0428, QS8-1027): wie de handeling weghaalde, `= active` zoals ' +
+      'heeft_nog_beoordelaar() en vastgelopen_goedkeuringen(). De groepsstatus toetsen de triggers zelf, en per open ' +
+      'voltooiing beslist drempel_haalbaar(). Vervangt groep_had_beoordelaar() (0394), die 0428 dropt.',
+  },
+  drempel_haalbaar: {
+    nietInactief: 0,
+    alleenActief: 2,
+    archief: false,
+    open: false,
+    reden:
+      'Is de bevroren drempel nog te halen (0428, QS8-1027, besluit (a))? Wie nog kan stemmen is een actief lid ' +
+      'van een actieve groep, `= active` op beide, de verzameling van vastgelopen_goedkeuringen(). Een adempauze ' +
+      'telt dus niet, net als daar; vereiste_goedkeuringen() telt `<> inactive` en blijft de bron van de drempel.',
   },
 };
 

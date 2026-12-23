@@ -309,6 +309,9 @@ export const ZONDER_I: Readonly<Record<string, string>> = {
   'todofoto.verplaats_uitleg': 'batch M (23-12-2026): src/schermen/todofoto/Todofotoscherm.tsx is gebouwd vóór QS8-1020 landde; naar de i is vervolgwerk',
   'todofoto.tik_uitleg': 'batch M (23-12-2026): src/schermen/todofoto/Todofotoscherm.tsx is gebouwd vóór QS8-1020 landde; naar de i is vervolgwerk',
   'todofoto.strook_uitleg': 'batch M (23-12-2026): src/schermen/todofoto/Todofotostrook.tsx is gebouwd vóór QS8-1020 landde; naar de i is vervolgwerk',
+  // ⚠️ Batch ronde 2 (23-12-2026): QS8-962 (#1029) is gebouwd vóór QS8-1020 landde; zelfde afweging als batch M.
+  'delen.uitleg': 'batch ronde 2 (23-12-2026): src/schermen/vandaag/WeekDelen.tsx is gebouwd vóór QS8-1020 landde; naar de i is vervolgwerk',
+  'delen.blok_uitleg': 'batch ronde 2 (23-12-2026): src/schermen/groep/GedeeldBlok.tsx is gebouwd vóór QS8-1020 landde; naar de i is vervolgwerk',
   // Een veldhint staat onder het veld waar hij bij hoort; dat is de vorm van `Field`, geen losse uitleg.
   'beoordeling.vraag_uitleg': 'veldhint',
   'gevoelig.uitleg': 'veldhint',

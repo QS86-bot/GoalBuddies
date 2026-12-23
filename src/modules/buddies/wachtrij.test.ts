@@ -26,7 +26,8 @@ vi.mock('../../shared/i18n', () => ({
   t: (sleutel: string) => sleutel,
 }));
 
-const { fetchBuddyzoekStand, isVerlopen, kiesAlternatieven, verloopdatumTekst, ALTERNATIEVEN_MAX } = await import('./wachtrij');
+const { fetchBuddyzoekStand, isVerlopen, kiesAlternatieven, verloopdatumTekst, zoekBuddies, ALTERNATIEVEN_MAX } =
+  await import('./wachtrij');
 const { freezeNow, unfreezeNow } = await import('../../shared/time');
 type TimeZone = import('../../shared/time').TimeZone;
 
@@ -126,5 +127,21 @@ describe('verloopdatumTekst — een datum, geen tijdstempel', () => {
 
   it('in de zone van de lezer: half twaalf UTC is in Amsterdam al de volgende dag', () => {
     expect(verloopdatumTekst(stand, 'Europe/Amsterdam' as TimeZone, 'nl-NL')).toBe('16-11-2026');
+  });
+});
+
+/**
+ * QS8-1029, migratie 0426: geen streefdatum is iets anders dan een verstreken streefdatum. Dat de database
+ * `no_target_date` teruggeeft, toetst `tests/rls/buddygroepnaam.test.ts`; hier staat de andere kant van die naad.
+ */
+describe('zoekBuddies — de reden wordt de juiste zin', () => {
+  it('no_target_date zegt dat er eerst een streefdatum nodig is', async () => {
+    rpc.mockResolvedValue({ data: { ok: false, reason: 'no_target_date' }, error: null });
+    expect(await zoekBuddies('doel', true)).toEqual({ ok: false, melding: 'buddyzoek.geen_streefdatum' });
+  });
+
+  it('expired blijft de verstreken datum', async () => {
+    rpc.mockResolvedValue({ data: { ok: false, reason: 'expired' }, error: null });
+    expect(await zoekBuddies('doel', true)).toEqual({ ok: false, melding: 'buddyzoek.datum_verstreken' });
   });
 });

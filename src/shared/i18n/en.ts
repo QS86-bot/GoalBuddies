@@ -631,8 +631,8 @@ export const en: Record<Sleutel, string> = {
     'We could not check whether this goal carries a penalty.',
   'koppel.ontkoppel': 'Stop sharing with this group',
   'koppel.titel': 'Share your goal with this group',
-  'koppel.uitleg_beschermd': 'As long as you link nothing, nobody here sees what you are working on. Linking shares the title, your milestone progress, your current and approved weeks and your current streak. Not your notes and not your personal point total. The app does not show the group a missed or carried week, unless this group sees more of you (Settings, under Privacy and groups). Then it also sees whether you have ticked off or submitted something this week, whether you have a breather and whether a week pass was used after a missed week. It then sees your level and XP too. The group does see a streak that stands at zero. If the group has a leaderboard, the points you earn in this group can appear there. You can always undo it.',
-  'koppel.uitleg_open': 'As long as you link nothing, nobody here sees what you are working on. This group is open: linking shares the title, your milestone progress and your weeks, including the weeks you did not make. Your notes and your personal point total stay yours. You can always undo it.',
+  'koppel.uitleg_beschermd': 'As long as you link nothing, nobody here sees what you are working on. Linking shares the title, your milestone progress, your submitted and approved weeks and your current streak. Your notes and photos only while a week is waiting for a verdict, or when you share one yourself. Not your personal point total. The app does not show the group a missed or carried week, unless this group sees more of you (Settings, under Privacy and groups). Then it also sees whether you have ticked off or submitted something this week, whether you have a breather and whether a week pass was used after a missed week. It then sees your level and XP too. The group does see a streak that stands at zero. If the group has a leaderboard, the points you earn in this group can appear there. You can always undo it.',
+  'koppel.uitleg_open': 'As long as you link nothing, nobody here sees what you are working on. This group is open: linking shares the title, your milestone progress and your weeks, including the weeks you did not make. Your notes and photos only while a week is waiting for a verdict, or when you share one yourself. Your personal point total stays yours. You can always undo it.',
   'koppel.geen_doel_titel': 'You do not have a goal to share yet',
   'koppel.geen_doel_tekst': 'Start with one goal with a date on it. After that you can link it to this group here.',
   'koppel.nieuw_doel': 'New goal',
@@ -647,14 +647,14 @@ export const en: Record<Sleutel, string> = {
   'deling.koppel_kop': 'Also share with',
   'deling.koppel': 'Share with {naam}',
   'deling.uitleg_beschermd':
-    'Protected. This group sees the title, your milestone progress, your current and approved weeks and your current streak. ' +
-    'Not your notes and not your personal point total. ' +
+    'Protected. This group sees the title, your milestone progress, your submitted and approved weeks and your current streak. ' +
+    'Your notes and photos only while a week is waiting for a verdict, or when you share one yourself. Not your personal point total. ' +
     'The app does not show the group a missed or carried week, unless this group sees more of you (Settings, under Privacy and groups). Then it also sees whether you have ticked off or submitted something this week, whether you have a breather and whether a week pass was used after a missed week. It then sees your level and XP too. ' +
     'The group does see a streak that stands at zero. ' +
     'If the group has a leaderboard, it can see points there that you earn in this group.',
   'deling.uitleg_open':
     'Open. This group sees the title, your milestone progress and your weeks, including the ' +
-    'weeks you did not make. Your notes and your personal point total stay yours.',
+    'weeks you did not make. Your notes and photos only while a week is waiting for a verdict, or when you share one yourself. Your personal point total stays yours.',
   'deling.welke_groep': 'Which group decides?',
   'deling.welke_groep_hint':
     'This goal sits in more than one group. Only the group you pick here reads your ' +
@@ -992,6 +992,8 @@ export const en: Record<Sleutel, string> = {
   'vandaag.wachtend_zonder_buddy':
     'Right now nobody can approve this week. Share the goal with a group again, and a buddy can still approve it.',
   'vandaag.wachtend_naar_doel': 'Go to the goal',
+  'vandaag.wachtend_zonder_termijn':
+    'Because of a change in your group, this week can no longer get enough approvals. That is why it will not be approved automatically. Ask a new buddy to join, or let the group ask for fewer approvals.',
   'vandaag.openstaand': 'Still open from earlier weeks',
   'vandaag.meenemen_uitleg': 'You can carry these into the week that is running now. The week itself stays missed: carrying moves the work, it does not restore your streak.',
   'vandaag.antwoord_opnieuw': 'Answer and submit again',
@@ -2459,10 +2461,10 @@ export const en: Record<Sleutel, string> = {
   'zichtbaarheid.beschermd': 'Protected',
   'zichtbaarheid.open': 'Open',
   'zichtbaarheid.beschermd_uitleg':
-    'The group sees the title and progress of what you link, your current and approved weeks and your current streak. The app does not show the group a missed or carried week, unless a member lets the group see more. Then it also sees whether that member has ticked off or submitted something this week, has a breather, or used a week pass after a missed week. It then sees that member’s level and XP too. ' +
+    'The group sees the title and progress of what you link, your submitted and approved weeks and your current streak. The app does not show the group a missed or carried week, unless a member lets the group see more. Then it also sees whether that member has ticked off or submitted something this week, has a breather, or used a week pass after a missed week. It then sees that member’s level and XP too. ' +
     'The group does see a streak that stands at zero. If the group has a leaderboard, everyone can see points there that you earned in this group, but never a missed week or your personal total.',
   'zichtbaarheid.open_uitleg':
-    'The group also sees what does not work out: each other’s missed and carried weeks, each other’s best streak, who took part in which week, the leaderboard with points from this group (if the group has one), and which hero last visited whom in the past week. That includes the hero who turns up after a missed week. Only pick this if everyone wants it.',
+    'The group also sees what does not work out: each other’s missed and carried weeks, each other’s best streak, who took part in which week, the leaderboard with points from this group (if the group has one), and which hero last visited whom in the past week. That includes the hero who turns up after a missed week. The group sees the hero who turns up after three quiet days only for those who share it. Only pick this if everyone wants it.',
   'zichtbaarheid.niet_bevestigd': 'Confirm first: this changes what the group sees about other people.',
   'bevestiging.huddledag_verzetten.titel': 'Move the huddle day?',
   'bevestiging.huddledag_verzetten.uitleg':
@@ -2471,7 +2473,7 @@ export const en: Record<Sleutel, string> = {
 
   'bevestiging.groep_openzetten.titel': 'Open up this group?',
   'bevestiging.groep_openzetten.uitleg':
-    'From now on everyone in this group also sees each other’s missed and carried weeks, each other’s best streak ever, who took part in each week, a leaderboard with points from this group, and which hero last visited whom in the past week. That includes the hero who turns up after a missed week, and it covers the weeks already there too. The leaderboard turns on if it was off, except in a group that was ever discoverable. So this is not only about you. Everyone gets a message in the group chat, so anyone who would rather not can unlink their goal. That works for everything tied to a goal; the hero list is tied to your membership, so it stays as long as you are in the group. You can switch back at any time, immediately.',
+    'From now on everyone in this group also sees each other’s missed and carried weeks, each other’s best streak ever, who took part in each week, a leaderboard with points from this group, and which hero last visited whom in the past week. That includes the hero who turns up after a missed week, and it covers the weeks already there too. The group sees the hero who turns up after three quiet days only for those who share it. The leaderboard turns on if it was off, except in a group that was ever discoverable. So this is not only about you. Everyone gets a message in the group chat, so anyone who would rather not can unlink their goal. That works for everything tied to a goal; the hero list is tied to your membership, so it stays as long as you are in the group. You can switch back at any time, immediately.',
   'bevestiging.groep_openzetten.knop': 'Yes, open it up',
   'bevestiging.groep_beschermen.titel': 'Protect this group again?',
   'bevestiging.groep_beschermen.uitleg':
@@ -3052,7 +3054,7 @@ export const en: Record<Sleutel, string> = {
   'ontdek.aanvragen': 'Ask to join',
   'ontdek.bericht_label': 'Introduce yourself',
   'ontdek.bericht_hint':
-    'Optional. A sentence or two about what you are working on. The admin of this group reads this.',
+    'Optional. A sentence or two about what you are working on. The admin of this group sees your name and reads this.',
   'ontdek.versturen': 'Send',
   'ontdek.annuleren': 'Never mind',
   'ontdek.verzonden':
@@ -3078,6 +3080,13 @@ export const en: Record<Sleutel, string> = {
   'ontdek.mislukt': 'That did not work. Please try again.',
   'ontdek.verzoeken_mislukt': 'The requests could not be loaded.',
   'ontdek.onbekend_lid': 'Someone',
+  // Withdrawing — QS8-1028.
+  'ontdek.intrekken': 'Withdraw request',
+  'ontdek.intrekken_vraag':
+    'The admin will no longer see your name or your message. You can ask again later; that counts as a new request.',
+  'ontdek.intrekken_ja': 'Yes, withdraw',
+  'ontdek.ingetrokken': 'Your request has been withdrawn. The admin no longer sees your name.',
+  'ontdek.niet_meer_open': 'This request is no longer open. The admin may already have decided.',
 
   'ontdek.beheer_titel': 'Being found',
   'ontdek.beheer_aan': 'This group can be found by people you do not know yet.',
@@ -3152,6 +3161,7 @@ export const en: Record<Sleutel, string> = {
   'buddyzoek.niet_gevonden': 'This goal does not exist or is not yours.',
   'buddyzoek.niet_bevestigd': 'Read what happens first, then confirm.',
   'buddyzoek.doel_niet_actief': 'This goal is no longer running, so we will not look for buddies for it.',
+  'buddyzoek.geen_streefdatum': 'This goal has no target date yet. Choose one first: we look for buddies with a similar date.',
   'buddyzoek.datum_verstreken': 'The target date of this goal has passed. Set a new one before looking for buddies.',
   'buddyzoek.te_veel_open': 'You are already searching for three goals at once. Stop one first.',
   'buddyzoek.te_veel_groepen': 'You are already in the maximum number of groups.',
@@ -4006,6 +4016,40 @@ export const en: Record<Sleutel, string> = {
   'sjablonen.instrument_leren.vloer': 'Practise for ten minutes three times',
   'sjablonen.instrument_leren.plafond': 'Practise for fifteen minutes four times',
 
+  // Zelf een notitie of foto van één week delen (QS8-962).
+  'delen.kop': 'Share with your group',
+  'delen.uitleg': 'You share nothing by default. If you turn something on, the group sees it for 7 days, once your week is approved.',
+  'delen.gevoelig': 'This goal is about your health or an addiction. Whatever you turn on here, the members of that group read and see.',
+  'delen.meer_laden': 'Load more',
+  'delen.met': 'With {groep}',
+  'delen.notitie': 'Your note',
+  'delen.foto': 'Your photo',
+  'delen.notitie_label': 'Share your note with {groep}',
+  'delen.foto_label': 'Share your photo with {groep}',
+  'delen.eerst': 'Write a note or choose a photo to be able to share something.',
+  'delen.niets': 'This week has no note or photo to share.',
+  'delen.niet_bevestigd': 'To share with {groep}, first confirm on the goal page that {groep} may see it.',
+  'delen.niet_bevestigd_met_reden':
+    'This goal is about your health or an addiction. To share with {groep}, first confirm on the goal page that {groep} may see it.',
+  'delen.geen_ja': '{groep} does not see more of you. To be able to share, turn that on in Settings, under Privacy and groups.',
+  'delen.geen_groep': 'This goal is not linked to a group you can share with.',
+  'delen.terug': 'Turning it off works right away. You cannot take back what someone has already seen.',
+  'delen.open': 'Share with your group',
+  'delen.dicht': 'Done',
+  'delen.laden_mislukt': 'What you share could not be loaded.',
+  'delen.opslaan_mislukt': 'Your choice to share was not saved. Try again.',
+  'delen.vooraf_mislukt': 'Your week is submitted, but sharing did not fully work. Check at this week what you share now.',
+  'delen.blok_kop': 'Shared in this group',
+  'delen.blok_uitleg': 'Notes and photos members chose to share, from the last 7 days.',
+  'delen.blok_leeg': 'What you share together shows up here.',
+  'delen.blok_mislukt': 'What was shared could not be loaded.',
+  'delen.stop': 'Stop sharing',
+  'delen.stop_label': 'Stop sharing {titel}',
+  'delen.opnieuw': 'Reload',
+  'delen.foto_beeld': 'Photo shared by {naam}',
+  'delen.foto_laden': 'Loading photo',
+  'delen.foto_weg': 'This photo is no longer available.',
+
   // Toestemming per lid (QS8-925). Elk punt hieronder hoort bij tekstversie 1; een nieuw oppervlak is een nieuwe versie.
   'toestemming.titel': 'Can this group see more of you?',
   'toestemming.titel_standaard': 'What this group will see of you',
@@ -4017,10 +4061,10 @@ export const en: Record<Sleutel, string> = {
   'toestemming.punt_dagzet': 'a new daily move of yours',
   'toestemming.punt_klassement': 'your points on the leaderboard, if the group has one',
   'toestemming.punt_porren': 'and they can give you a nudge',
-  'toestemming.afleiden': 'The group sees someone who does not share this no differently than now. After a while others may still guess that you do not share it.',
-  'toestemming.niet': 'The group sees your notes and photos only while a week is waiting for a verdict. Your personal point total always stays yours.',
+  'toestemming.afleiden': 'The group sees someone who does not share this no differently than now. In an open group, only the hero who turned up after three quiet days disappears. After a while others may still guess that you do not share it.',
+  'toestemming.niet': 'The group sees your notes and photos only while a week is waiting for a verdict, or when you share one yourself. Your personal point total always stays yours.',
   'toestemming.dagzet_terug': 'If you say yes again later, the group also sees the daily moves from the last seven days that you shared with it before.',
-  'toestemming.vraag_uitleg': 'If you say no, nothing changes about what the group sees now. The group is not told what you answered. You can withdraw at any time in Settings, under Privacy and groups.',
+  'toestemming.vraag_uitleg': 'If you say no, the group sees nothing extra. In an open group it also no longer sees which hero turned up after three quiet days. The group is not told what you answered. You can withdraw at any time in Settings, under Privacy and groups.',
   'toestemming.standaard_uitleg': 'This comes with this group, on top of the choice above. If you do not want it, turn it off in Settings, under Privacy and groups.',
   'toestemming.standaard_missen_ruim': 'Missing a week costs a point and nothing else. Your group will see whether you have done something this week, where your streak stands, and whether a week pass was used after a missed week.',
   'toestemming.ja': 'Yes, they can',
@@ -4037,6 +4081,6 @@ export const en: Record<Sleutel, string> = {
   'toestemming.opslaan_mislukt': 'Your answer was not saved. Try again.',
   'toestemming.te_vaak': 'You have switched this too often today. You can again tomorrow.',
   'toestemming.niet_hier': 'That is not possible in this group.',
-  'zichtbaarheid.beschermd_uitleg_ruim': 'The group sees the title and progress of what you link, your current and approved weeks and your current streak. It also sees whether you have done something this week, whether you have a breather, whether a week pass was used after a missed week and whether your streak drops; the group does see a streak that stands at zero. It sees your level and XP too. The app sends no message about a missed week. If the group has a leaderboard, everyone sees the points you earned in this group from the moment you share this, never your personal total.',
-  'koppel.uitleg_beschermd_ruim': 'Until you link something, nobody here sees what you are working on. Linking shares the title, floor and ceiling, your milestone progress, your current and approved weeks, whether you have ticked off or submitted something this week, whether you have a breather, whether a week pass was used after a missed week, and your current streak. The group does see a streak that stands at zero. It then sees your level and XP too. If the group has a leaderboard, the points you earn in this group are on it for as long as you share this. Not your notes and not your personal total. You can always undo it.',
+  'zichtbaarheid.beschermd_uitleg_ruim': 'The group sees the title and progress of what you link, your submitted and approved weeks and your current streak. It also sees whether you have done something this week, whether you have a breather, whether a week pass was used after a missed week and whether your streak drops; the group does see a streak that stands at zero. It sees your level and XP too. The app sends no message about a missed week. If the group has a leaderboard, everyone sees the points you earned in this group from the moment you share this, never your personal total.',
+  'koppel.uitleg_beschermd_ruim': 'Until you link something, nobody here sees what you are working on. Linking shares the title, floor and ceiling, your milestone progress, your submitted and approved weeks, whether you have ticked off or submitted something this week, whether you have a breather, whether a week pass was used after a missed week, and your current streak. The group does see a streak that stands at zero. It then sees your level and XP too. If the group has a leaderboard, the points you earn in this group are on it for as long as you share this. Your notes and photos only while a week is waiting for a verdict, or when you share one yourself. Not your personal total. You can always undo it.',
 };

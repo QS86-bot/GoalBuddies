@@ -16,6 +16,11 @@ gedeelde groep hangt en van iemand die in díe groep ja zei. Verder niets.
    wanneer een week misging. Dat was fout: de rij verdween al onder RLS, en wie de twee antwoorden naast elkaar legde,
    zag in één keer welke week was opgegeven. Gevonden door de security-review. Nu geldt hetzelfde filter, en voegt de
    functie geen stand toe aan wat al leesbaar was. De prijs is dat een afgesloten week ook op het profiel verdwijnt.
+   ⚠️ **Eén benoemde uitzondering, besluit Quinten 23-12-2026 (optie (c), reactie op QS8-960).** Sinds 0420 (QS8-969)
+   verbergt de policy een week op `todo` in een beschermde groep, ook bij een ja. Het profiel toont die lopende week bij
+   een ja toch, per doel. De toestemmingstekst belooft dat per lid al ("of je deze week al iets hebt afgevinkt of
+   ingediend, of nog niet"); het verschil is de korrel. Zonder ja geen `todo`, en na de sluiting niets wat 0420
+   verbergt. Gevonden door de batch van ronde 2; rij 94 in 002.
 2. **Nul rijen zegt niet waarom, maar alleen binnen deze functie.** Geen ja, geen weekdoel, afgesloten en niets gekoppeld
    geven hetzelfde antwoord, en het scherm zegt dan niets. Wie ook `weekly_goals` leest, kan zien dat iemand geen ja zei
    of hem blokkeerde. Dat volgt uit h7 en toestemming per lid samen; oplossen kan alleen door een van die twee los te laten.

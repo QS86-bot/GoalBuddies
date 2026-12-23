@@ -30,7 +30,9 @@ export async function fetchZelfBevestigd(weekdoelIds: readonly string[]): Promis
   for (const brok of brokken(weekdoelIds)) {
     const { data, error } = await supabase()
       .from('completions')
-      .select('*')
+      // ⚠️ Geen `*`: sinds 0419 (QS8-954) weigert de database dat, want `note` en `attachment_url` staan niet in de
+      //    kolomgrant.
+      .select('weekly_goal_id,zelf_bevestigd')
       .in('weekly_goal_id', [...brok])
       .is('superseded_by', null);
 
