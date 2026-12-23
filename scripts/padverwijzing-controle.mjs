@@ -145,6 +145,20 @@ const VANAF = '2026-09-24';
  */
 export const HISTORISCH_JUIST = [
   {
+    pad: 'src/modules/buddies/goedkeuring.tijdelijk.ts',
+    in: 'docs/decisions/2026-12-22-een-groep-kiest-of-een-voltooiing-goedkeuring-vraagt.md',
+    reden:
+      'De typebrug van 0387 (QS8-926) is weg sinds QS8-990 (23-12-2026): `types:db` na de uitrol van E2 maakte hem ' +
+      'overbodig. Het document beschrijft de stand van 22-12.',
+  },
+  {
+    pad: 'src/modules/goals/weekplan.tijdelijk.ts',
+    in: 'docs/decisions/2026-12-22-een-planstap-draagt-zijn-eigen-dagen.md',
+    reden:
+      'De typebrug van 0390 is weg sinds de vervolgstap van QS8-990 (23-12-2026), precies zoals het document hem ' +
+      'aankondigt. Het document beschrijft de stand van 22-12.',
+  },
+  {
     pad: 'tests/beloftes/organisatie-typebrug.test.ts',
     in: 'docs/decisions/2026-11-18-organisatieschermen.md',
     reden:

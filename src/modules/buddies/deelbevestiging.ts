@@ -2,7 +2,7 @@ import type { Resultaat } from '../../shared/api';
 import { t } from '../../shared/i18n';
 import { reportError } from '../../lib/observability';
 
-import { deelbevestigingDb } from './deelbevestiging.tijdelijk';
+import { supabase } from '../../lib/supabase';
 import { isTeamgroep, type DoelGroep } from './deling';
 import { leesZichtbaarheid, type Zichtbaarheid } from './schemas';
 
@@ -45,7 +45,7 @@ export function koppelvraag(stand: Deelstand, groep: DoelGroep): 'geen' | 'beves
 
 /** Werpt bij een leesfout: "niet bevestigd" is iets anders dan "niet te lezen". */
 export async function fetchDeelbevestigingen(goalId: string): Promise<ReadonlyMap<string, Zichtbaarheid>> {
-  const { data, error } = await deelbevestigingDb()
+  const { data, error } = await supabase()
     .from('doel_deelbevestiging')
     .select('group_id, zichtbaarheid')
     .eq('goal_id', goalId)
@@ -88,7 +88,7 @@ export function weigeringstekst(reden: string | null | undefined): string | null
  *    database, want dan was het ja op een andere tekst.
  */
 export async function bevestigDelen(goalId: string, groep: DoelGroep): Promise<Resultaat<true>> {
-  const { data, error } = await deelbevestigingDb().rpc('bevestig_delen', {
+  const { data, error } = await supabase().rpc('bevestig_delen', {
     p_goal_id: goalId,
     p_group_id: groep.group_id,
     p_zichtbaarheid: groep.zichtbaarheid,

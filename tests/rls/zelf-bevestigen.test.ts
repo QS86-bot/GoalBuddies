@@ -1,4 +1,3 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { addDays, userCycle, type IsoDate } from '../../src/shared/time';
@@ -40,11 +39,7 @@ interface Wereld {
 
 let w: Wereld;
 
-/**
- * ⚠️ `database.types.ts` kent de vier kolommen van 0387 pas na de uitrol (zie `goedkeuring.tijdelijk.ts`): vandaar de
- *    ongetypeerde rand voor wat ze leest en schrijft.
- */
-const losDb = (): SupabaseClient => adminDb() as unknown as SupabaseClient;
+const losDb = () => adminDb();
 
 async function groep(naam: string, uit: boolean): Promise<string> {
   const r = await w.anna.db.rpc('create_group', { group_name: naam });
@@ -400,7 +395,7 @@ describe.skipIf(!rlsTestsConfigured || !stackErIs)('een groep kiest of een volto
 
     const admin = await losDb()
       .from('completions')
-      .insert(indiening(wk, { zelf_bevestigd: true }))
+      .insert(indiening(wk, { zelf_bevestigd: true }) as never)
       .select('id, zelf_bevestigd')
       .single();
     expect(admin.error).toBeNull();

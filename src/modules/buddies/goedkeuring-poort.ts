@@ -36,9 +36,8 @@ export function goedkeuringPoort(groep: GoedkeuringGroep, beheerder: boolean): G
 /**
  * Vraagt deze groep goedkeuring van een buddy?
  *
- * ⚠️ `groups.goedkeuring_verplicht` staat nog niet in de gegenereerde typen (zie `goedkeuring.tijdelijk.ts`), dus de
- *    rij komt ongetypeerd binnen. **Onbekend is verplicht**: een oudere server of een rij zonder de kolom hoort nooit
- *    "uit" te suggereren, want dat is de kant waarop een week zonder buddy telt.
+ * ⚠️ De rij komt als `object` binnen, zodat ook een gedeeltelijke selectie hier langs kan. **Onbekend is verplicht**:
+ *    een rij zonder de kolom hoort nooit "uit" te suggereren, want dat is de kant waarop een week zonder buddy telt.
  */
 export function leesGoedkeuringVerplicht(groep: object): boolean {
   return (groep as { goedkeuring_verplicht?: unknown }).goedkeuring_verplicht !== false;
