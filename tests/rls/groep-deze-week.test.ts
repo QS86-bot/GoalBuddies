@@ -15,7 +15,7 @@ import {
 import { psql, psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * Wie is deze week al bezig — QS8-927, migratie 0368.
+ * Wie is deze week al bezig — QS8-927, migratie 0374.
  *
  * ⚠️ **De belofte: "nog niet" bestaat alleen over iemand die daar ja op zei, en alleen over de lopende groepsweek.** Geen
  *    rij is iets anders dan `false`; elke weigering hieronder toetst dus op de rij en niet op de waarde.

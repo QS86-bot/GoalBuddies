@@ -7,7 +7,7 @@ import type { Groepsperiode } from '../../shared/time';
 import type { DezeWeek } from '../../shared/standen';
 
 /**
- * Wie is deze week al bezig — QS8-927, migratie 0368.
+ * Wie is deze week al bezig — QS8-927, migratie 0374.
  *
  * ⚠️ **Wie niet in de uitkomst staat, is onbekend en niet "nog niet".** De RPC laat een lid zonder ja, met een vers ja of
  *    zonder doel in deze groep weg, en zegt niet welke van de drie het is. Lees een ontbrekend lid dus met

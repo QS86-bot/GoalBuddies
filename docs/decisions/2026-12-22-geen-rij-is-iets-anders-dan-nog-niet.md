@@ -1,6 +1,6 @@
 # Wie is deze week bezig: geen rij is iets anders dan "nog niet" (QS8-927)
 
-**Datum:** 22-12-2026. **Issue:** QS8-927. **Migratie:** 0368. **Bouwt op:** QS8-925 (0367).
+**Datum:** 22-12-2026. **Issue:** QS8-927. **Migratie:** 0374. **Bouwt op:** QS8-925 (0370).
 
 ## Wat er besloten was
 
