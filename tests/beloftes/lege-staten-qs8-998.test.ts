@@ -29,7 +29,6 @@ const ZONDER: Readonly<Record<string, string>> = {
   'commitmentspoor.leeg_titel': 'een stuk binnen de kaart van de straf',
   'deadlineverzoek.leeg_titel': 'de kaart "meer tijd" heeft al een rondje',
   'koppel.geen_doel_titel': 'de kaart "doel delen" heeft al een rondje',
-  'porren.instelling_titel': 'een stuk binnen de kaart van de porschakelaar',
   'demping.titel': 'de kaart "Groep dempen" heeft al een rondje',
   'teamdoel.afronden_kop': 'een stuk binnen de kaart Afronden',
   'prestaties.deel_geen_groep': 'een stuk binnen de deelkeuze',
