@@ -3,7 +3,7 @@ import { Appearance, Platform, Pressable, StyleSheet, Text, View } from 'react-n
 
 import { reportError } from '../../lib/observability';
 import { t } from '../i18n';
-import { radius, space } from '../theme/tokens';
+import { space, vorm } from '../theme/tokens';
 import { themeFor } from '../theme/themes';
 
 import { heeftGrofteWijzer, raakminimum } from './raakmaat';
@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
   tekst: { fontSize: 15, lineHeight: 22 },
   knop: {
     borderWidth: 1,
-    borderRadius: radius.base,
+    borderRadius: vorm.hoek,
     justifyContent: 'center',
     // Zonder minimum (een muis) houdt alleen deze padding de knop op hoogte (review QS8-909).
     paddingVertical: space.blokGap,

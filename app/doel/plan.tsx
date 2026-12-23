@@ -27,6 +27,8 @@ import {
   useTerug,
   Wachtbalk,
   Sectie,
+  Toelichting,
+  Knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 import { AiToestemming, GevoeligheidsVraag, type Gevoeligheid } from '@/schermen/doel';
@@ -246,7 +248,7 @@ export default function PlanUitEenZin() {
                       <Button variant="stil" block onPress={zelfInvullen}>
                         {t('wachten.liever_zelf')}
                       </Button>
-                      <Caption>{t('wachten.liever_zelf_uitleg')}</Caption>
+                      <Toelichting onderwerp={t('wachten.liever_zelf')} tekst={t('wachten.liever_zelf_uitleg')} />
                     </>
                   }
                 />
@@ -256,7 +258,7 @@ export default function PlanUitEenZin() {
             {stand.fase === 'mislukt' ? (
               <Card nested>
                 <Caption danger>{stand.melding}</Caption>
-                <Body muted>{t('plan.terugval_uitleg')}</Body>
+                <Toelichting onderwerp={t('plan.zelf_invullen')} tekst={t('plan.terugval_uitleg')} />
                 <Button variant="secundair" block onPress={zelfInvullen}>
                   {t('plan.zelf_invullen')}
                 </Button>
@@ -274,7 +276,7 @@ export default function PlanUitEenZin() {
                 {t('plan.maak')}
               </Button>
             )}
-            <Button variant="stil" block onPress={terug}>
+            <Button symbool="close" variant="stil" block onPress={terug}>
               {t('plan.annuleren')}
             </Button>
           </>
@@ -357,12 +359,14 @@ function PlanVoorstel({
         </Sectie>
       </Card>
 
-      <Button variant="primair" block busy={bezig} onPress={bevestig}>
-        {t('plan.goed_zo')}
-      </Button>
-      <Button variant="stil" block onPress={opnieuw}>
-        {t('plan.anders')}
-      </Button>
+      <Knoppenrij>
+        <Button variant="primair" busy={bezig} onPress={bevestig}>
+          {t('plan.goed_zo')}
+        </Button>
+        <Button variant="stil" onPress={opnieuw}>
+          {t('plan.anders')}
+        </Button>
+      </Knoppenrij>
     </>
   );
 }
