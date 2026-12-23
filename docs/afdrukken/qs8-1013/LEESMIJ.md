@@ -11,3 +11,5 @@ lokale PostgREST onder een echt token van Anna, dus de RLS beslist wat er staat.
 | `leeg-B-licht` | het eigen scherm als niemand iets deelt |
 
 Anna's eigen taak "Trainingsschema uitprinten" heeft een omschrijving die ze niet deelt. Die staat er dus niet.
+
+Quinten koos op 23-12-2026 variant A.

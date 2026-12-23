@@ -33,11 +33,46 @@ export async function leesGroepstaken(
   return db
     .from('todo_items')
     .select(GROEPSTAAKSELECT)
-    .eq('visibility', 'group')
     .eq('shared_group_id', groupId)
     .order('done_at', { ascending: false, nullsFirst: true })
     .order('created_at', { ascending: false })
     .order('id', { ascending: true })
     .range(bereik.van, bereik.tot)
     .overrideTypes<GroepstaakRuw[], { merge: false }>();
+}
+
+/**
+ * Of een omschrijving in deze groep leesbaar kan zijn: geen teamgroep, geen automatisch gevormde groep, en niet
+ * vindbaar of ooit vindbaar geweest. Dezelfde vraag als de policy `todo_omschrijvingen_select` (0367).
+ *
+ * ⚠️ **Dit is geen grendel, die staat in de database.** Het is er voor de eigenaar: hij leest zijn eigen omschrijving
+ *    altijd, ook als de policy hem voor de groep gesloten heeft. Zonder dit antwoord ziet hij hem op de groepspagina
+ *    staan en denkt hij dat de groep hem leest.
+ *
+ * ⚠️ Een groep die niet leesbaar is, is niet deelbaar.
+ */
+export async function leesOmschrijvingDeelbaar(db: TaakveldenDb, groupId: string) {
+  const { data, error } = await db
+    .from('groups')
+    .select('organization_id, automatisch, ontdekbaar, group_events(id)')
+    .eq('id', groupId)
+    .eq('group_events.event_type', 'discoverable_changed')
+    .limit(1, { referencedTable: 'group_events' })
+    .maybeSingle()
+    .overrideTypes<GroepRuw, { merge: false }>();
+  if (error) return { deelbaar: false, fout: error };
+  const deelbaar =
+    data !== null &&
+    data.organization_id === null &&
+    !data.automatisch &&
+    !data.ontdekbaar &&
+    data.group_events.length === 0;
+  return { deelbaar, fout: null };
+}
+
+interface GroepRuw {
+  readonly organization_id: string | null;
+  readonly automatisch: boolean;
+  readonly ontdekbaar: boolean;
+  readonly group_events: readonly { readonly id: string }[];
 }

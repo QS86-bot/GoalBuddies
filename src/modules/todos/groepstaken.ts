@@ -2,7 +2,7 @@ import { reportError } from '../../lib/observability';
 import { supabase } from '../../lib/supabase';
 import { t } from '../../shared/i18n';
 
-import { leesGroepstaken, type GroepstaakRuw } from './groepstaken-lezen';
+import { leesGroepstaken, leesOmschrijvingDeelbaar, type GroepstaakRuw } from './groepstaken-lezen';
 import type { TaakveldenDb } from './taakvelden';
 
 /** Een to-do die iemand met deze groep deelt — QS8-1013. */
@@ -21,10 +21,10 @@ export interface Groepstaak {
 export const GROEPSTAKEN_PER_PAGINA = 20;
 
 /**
- * ⚠️ De omschrijving telt alleen als hij met **deze** groep gedeeld is. De eigenaar leest zijn eigen omschrijving altijd,
- *    dus zonder deze toets zag hij hem hier staan terwijl de groep hem niet ziet.
+ * ⚠️ De omschrijving telt alleen als de groep hem leest. De eigenaar leest zijn eigen omschrijving altijd, dus zonder
+ *    deze toetsen zag hij hem hier staan terwijl de groep hem niet ziet.
  */
-export function naarGroepstaak(rij: GroepstaakRuw, groupId: string): Groepstaak {
+export function naarGroepstaak(rij: GroepstaakRuw, groupId: string, deelbaar: boolean): Groepstaak {
   const omschrijving = rij.todo_omschrijvingen;
   return {
     id: rij.id,
@@ -32,7 +32,7 @@ export function naarGroepstaak(rij: GroepstaakRuw, groupId: string): Groepstaak 
     naam: rij.profiles?.display_name ?? null,
     tekst: rij.body,
     klaar: rij.done_at !== null,
-    omschrijving: omschrijving !== null && omschrijving.gedeeld_met === groupId ? omschrijving.tekst : null,
+    omschrijving: deelbaar && omschrijving?.gedeeld_met === groupId ? omschrijving.tekst : null,
   };
 }
 
@@ -42,18 +42,20 @@ export async function fetchGroepstaken(
   na: string | null = null,
   aantal: number = GROEPSTAKEN_PER_PAGINA,
 ): Promise<{ readonly rijen: readonly Groepstaak[]; readonly volgende: string | null }> {
+  const db = supabase() as unknown as TaakveldenDb;
   const van = na === null ? 0 : Number(na);
-  const { data, error } = await leesGroepstaken(supabase() as unknown as TaakveldenDb, groupId, {
-    van,
-    tot: van + aantal,
-  });
-  if (error) {
-    reportError(error, 'todos.groep', { group_id: groupId });
+  const [taken, groep] = await Promise.all([
+    leesGroepstaken(db, groupId, { van, tot: van + aantal }),
+    leesOmschrijvingDeelbaar(db, groupId),
+  ]);
+  const fout = taken.error ?? groep.fout;
+  if (fout) {
+    reportError(fout, 'todos.groep', { group_id: groupId });
     throw new Error(t('groepstaken.laden_mislukt'));
   }
-  const ruw = data ?? [];
+  const ruw = taken.data ?? [];
   return {
-    rijen: ruw.slice(0, aantal).map((rij) => naarGroepstaak(rij, groupId)),
+    rijen: ruw.slice(0, aantal).map((rij) => naarGroepstaak(rij, groupId, groep.deelbaar)),
     volgende: ruw.length > aantal ? String(van + aantal) : null,
   };
 }
