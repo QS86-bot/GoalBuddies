@@ -54,7 +54,7 @@ export function KaartenLijst({ v }: { readonly v: Gegevens }) {
       isEmpty={(d) => d.length === 0}
       onRetry={v.herlaad}
       empty={{
-        title: t('vandaag.leeg_titel'),
+        symbool: 'doelen', title: t('vandaag.leeg_titel'),
         body: t('vandaag.leeg_tekst'),
       }}
     >

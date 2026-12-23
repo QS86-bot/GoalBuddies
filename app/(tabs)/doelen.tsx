@@ -177,7 +177,7 @@ export default function Doelen() {
         isEmpty={() => rijen.length === 0}
         onRetry={herlaad}
         empty={{
-          title: t('doelen.leeg_titel'),
+          symbool: 'doelen', title: t('doelen.leeg_titel'),
           body: t('doelen.leeg_tekst'),
         }}
       >
