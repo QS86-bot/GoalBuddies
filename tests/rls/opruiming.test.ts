@@ -348,7 +348,8 @@ const BLOKKERENDE_VERWIJZINGEN_SQL = `
          -- set null op een kolom die geen null verdraagt ook.
          or (c.confdeltype = 'n' and exists (
                select 1
-                 from unnest(c.conkey) k
+                 -- Noemt de verwijzing zelf kolommen (set null (kolom)), dan worden alleen die null (0368).
+                 from unnest(case when cardinality(c.confdelsetcols) > 0 then c.confdelsetcols else c.conkey end) k
                  join pg_attribute a
                    on a.attrelid = c.conrelid and a.attnum = k
                 where a.attnotnull

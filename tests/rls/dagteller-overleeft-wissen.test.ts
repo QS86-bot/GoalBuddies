@@ -76,7 +76,7 @@ const EMMERS = ['bewijsfotos', 'chatfotos', 'avatars', 'todofotos'] as const;
 const GROEP = proefId(0);
 
 /** Elke uuid die dit bestand zelf schrijft — en dus als enige mag opruimen. */
-const ALLE_PROEF_IDS = [GROEP, proefId(1), proefId(2), proefId(3), proefId(10)];
+const ALLE_PROEF_IDS = [GROEP, proefId(1), proefId(2), proefId(3), proefId(4), proefId(10)];
 
 /**
  * De `where` waarmee dit bestand zijn eigen sleutels aanwijst — en niets anders.

@@ -32,7 +32,26 @@ import { psql, stackBeschikbaarOfFaal } from './psql-stack';
  * ⚠️ **Dit bestand speelt de verzoeken van de datalaag zelf af** (`src/modules/todos/fotovelden.ts`), onder een echte
  *    JWT. De storage-policies lopen via `psql` met dezelfde rol en claims: de lokale stack heeft geen Storage-API.
  *
- * IJKING
+ * IJKING — met de hand gebroken op 23-12-2026; per mutatie wat er rood werd:
+ *   select op `todo_fotos` open                      → groepsgenoot, vreemde
+ *   select op de emmer open                          → groepsgenoot, vreemde, niemand maakt of wijzigt
+ *   `todo_details` leesbaar bij een gedeelde taak    → groepsgenoot
+ *   de bestandstoets uit de insert-policy            → een rij zonder bestand
+ *   de foreign key zonder `user_id`                  → niemand prikt op de foto van een ander
+ *   de CHECK op het pad losser                       → een pad buiten de eigen map
+ *   de insert-policy van de emmer losser             → alleen in de eigen map
+ *   de dagrem uit · het plafond op 11                → de tiende upload · de tiende bewaarde foto
+ *   de CHECK op bereik uit · op een hele speld uit   → een plek buiten de foto · een halve speld
+ *   het moment altijd nieuw · schrijfbaar            → een verzette speld · het moment van prikken
+ *   de trigger ruimt niet op bij null                → bijna alles: een foto met een speld is niet te wissen
+ *   `verlopen_todofotos`: geen dag wachten · geen rijtoets · half account · elke emmer
+ *                                                    → bestand zonder rij · bewaarde foto · half account · andere emmer
+ *   de eigenaartoets uit een van beide telfuncties    → een ander merkt niet dat je aan je grens zit
+ *   `verlopen_todofotos` uitvoerbaar · emmer publiek → alleen de server · prive
+ *
+ * ⚠️ Drie mutaties bleven groen, en dat hoort: de eigenaartoets in de insert-policy (de emmer verbergt het bestand van
+ *    een ander al, en de CHECK op het pad ook) en de twee delete-policies op `true` (een delete met een `where` gaat ook
+ *    door de select-policy). Het zijn dubbele grendels.
  */
 
 const TIJD = 240_000;
@@ -150,7 +169,7 @@ describe.skipIf(!rlsTestsConfigured || !STACK)('een foto in To-do met spelden', 
     psql(`begin; set local storage.allow_delete_query = 'true';
           delete from public.todo_fotos where user_id in ('${alice.id}', '${bob.id}', '${vreemde.id}');
           delete from storage.objects where bucket_id = 'todofotos';
-          delete from public.dagtellers where domein = 'todofotos'; commit;`);
+          delete from public.dagtellers where domein = 'todofotos' and sleutel in ('${alice.id}', '${bob.id}', '${vreemde.id}'); commit;`);
   }
   beforeEach(leeg);
 
@@ -302,7 +321,21 @@ describe.skipIf(!rlsTestsConfigured || !STACK)('een foto in To-do met spelden', 
     it('de tiende bewaarde foto mag en de elfde niet', async () => {
       const wie = await createTestUser('todofoto-vol');
       for (let i = 0; i < 10; i += 1) await foto(wie);
-      await expect(foto(wie)).rejects.toThrow(/Te veel foto/);
+      // ⚠️ De dagteller eerst leeg: anders weigert de upload al, en zegt deze test niets over het plafond.
+      psql(`delete from public.dagtellers where domein = 'todofotos' and sleutel = '${wie.id}'`);
+      await expect(foto(wie)).rejects.toThrow(/plafond 10/);
+    }, TIJD);
+
+    it('een ander merkt niet dat je aan je grens zit', async () => {
+      const wie = await createTestUser('todofoto-orakel');
+      for (let i = 0; i < 10; i += 1) await foto(wie);
+      const pad = nieuwPad(wie);
+      // De trigger draait voor de policy: telt hij ook hier, dan is de code 23514 in plaats van 42501.
+      expect((await schrijfFoto(los(bob), wie.id, pad)).error?.code).toBe('42501');
+      expect(als(bob, `insert into storage.objects (bucket_id, name) values ('todofotos', '${pad}');`)).toBe('42501');
+      // En voor jezelf gelden ze nog, ook onder je eigen token.
+      expect((await schrijfFoto(los(wie), wie.id, pad)).error?.code).toBe('23514');
+      expect(als(wie, `insert into storage.objects (bucket_id, name) values ('todofotos', '${pad}');`)).toMatch(/Te veel foto/);
     }, TIJD);
 
     it('een plek buiten de foto kan niet, de randen wel', async () => {

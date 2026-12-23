@@ -18,7 +18,7 @@ interface Antwoord {
   readonly error: { readonly message: string; readonly code?: string } | null;
 }
 const goed = (data: unknown): Antwoord => ({ data, error: null });
-const fout = (message: string): Antwoord => ({ data: null, error: { message } });
+const fout = (message: string): Antwoord => ({ data: null, error: { message, code: '23514' } });
 
 /** Wat er in volgorde gebeurde, en wat de database daarop antwoordt. */
 let stappen: string[] = [];
@@ -98,6 +98,12 @@ describe('een foto bewaren', () => {
     antwoorden['todo_fotos:insert'] = fout('iets anders');
     expect(await bewaarTodofoto(ME, BEELD)).toEqual({ ok: false, melding: t('todofoto.bewaren_mislukt') });
     expect(stappen.at(-1)).toBe('bestand:remove');
+  });
+
+  it('valt alleen het antwoord weg, dan blijft het bestand staan: de rij kan er zijn', async () => {
+    antwoorden['todo_fotos:insert'] = { data: null, error: { message: 'Failed to fetch', code: '' } };
+    expect((await bewaarTodofoto(ME, BEELD)).ok).toBe(false);
+    expect(stappen).toEqual(['bestand:upload', 'todo_fotos:insert']);
   });
 
   it('zegt welke van de twee grenzen bereikt is', async () => {

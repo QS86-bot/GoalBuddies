@@ -1193,6 +1193,9 @@ dán `npm run deploy`.
   en gaat door.
 - ⚠️ **Niet voor 0367 (QS8-906).** `fetchTaken()` vraagt `todo_details` en `todo_omschrijvingen` mee op; zonder die
   tabellen laadt De Lijst niet. Bij een rollback van 0367 gaat de webversie eerst terug.
+- ⚠️ **Ook niet voor 0368 (QS8-901).** `fetchTaken()` vraagt `todo_details.foto_id` mee op. De volgorde is: migratie
+  0368, dan de Edge Function `rollover` deployen, dan de webversie. Zonder die deploy blijven foto's van een verwijderde
+  foto of een verwijderd account in de emmer staan: alleen `rollover` roept `verlopen_todofotos()` aan.
 - ⚠️ **De workflow (`deploy-web.yml`) geeft die vlag niet door.** Vanuit GitHub
   rol je pas uit als de bijgewerkte `supabase/uitgerold.json` op `main` staat.
   Dat is met opzet: wie vanaf een telefoon uitrolt, kan de bundel niet naast

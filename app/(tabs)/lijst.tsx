@@ -75,7 +75,7 @@ export default function Lijst() {
 
       <Invoer userId={userId} onKlaar={lijst.opnieuw} onFout={setMelding} />
 
-      <Todofotostrook userId={userId} />
+      <Todofotostrook key={userId} userId={userId} />
 
       {melding === null ? null : <Caption danger>{melding}</Caption>}
 

@@ -190,6 +190,10 @@ const REGISTER: Readonly<Record<string, string>> = {
     'PRIMARY KEY (todo_id, user_id), en de insert-policy zoekt de taak op eigen naam: hoogstens één rij per eigen ' +
     'taak, en taken hebben een dagplafond. 📏 Gemeten 23-12-2026 (QS8-906, 0367): een verzonnen taak-id geeft 42501, ' +
     'een tweede rij bij dezelfde taak 23505.',
+  todo_fotos:
+    'begrens_todo_fotos() telt per gebruiker en weigert boven de tien; een rij kan alleen bij een bestand in de eigen ' +
+    'map, en dat staat onder een dagrem. 📏 Gemeten 23-12-2026 (QS8-901, 0368): met het plafond op elf werd ' +
+    '`tests/rls/todofoto.test.ts` rood.',
   todo_omschrijvingen:
     'Dezelfde sleutel en policy als `todo_details`, plus een rem van twintig rijen per verzoek (`omschrijvingen_rem`). ' +
     '📏 Gemeten 23-12-2026 (QS8-906, 0367), zie `tests/rls/taakdetails.test.ts`.',

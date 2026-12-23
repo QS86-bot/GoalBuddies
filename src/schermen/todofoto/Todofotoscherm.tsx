@@ -4,8 +4,7 @@ import { useState } from 'react';
 import { useSession } from '@/modules/auth';
 import { verwijderTodofoto, type Todofoto } from '@/modules/todos';
 import { t } from '@/shared/i18n';
-import { useVolgTaal } from '@/shared/i18n/react';
-import { AsyncView, Bevestiging, Body, Button, Caption, Pictogramknop, Screen, bevestigingen } from '@/shared/ui';
+import { AsyncView, Bevestiging, Body, Button, Caption, Pictogramknop, bevestigingen } from '@/shared/ui';
 
 import { Prikkaart } from './Prikkaart';
 import { Speldenlijst } from './Speldenlijst';
@@ -19,12 +18,15 @@ import { useFotoblad, type Blad } from './useFotoblad';
  *    `tests/rls/todofoto.test.ts`.
  */
 export function Todofotoscherm({ fotoId }: { readonly fotoId: string }) {
-  useVolgTaal();
   const { userId } = useSession();
+  // De sleutel begint opnieuw bij een ander account: anders staat de foto van de vorige er nog even (QS8-961).
+  return <Fotolader key={userId} userId={userId} fotoId={fotoId} />;
+}
+
+function Fotolader({ userId, fotoId }: { readonly userId: string | null; readonly fotoId: string }) {
   const scherm = useFotoblad(userId, fotoId);
 
   return (
-    <Screen title={t('todofoto.titel')} terug={{ naar: '/lijst', label: t('lijst.titel') }}>
       <AsyncView
         loading={scherm.loading && scherm.data === undefined}
         error={scherm.error}
@@ -35,7 +37,6 @@ export function Todofotoscherm({ fotoId }: { readonly fotoId: string }) {
       >
         {(blad) => (blad === null || userId === null ? null : <Fotoblad blad={blad} userId={userId} scherm={scherm} />)}
       </AsyncView>
-    </Screen>
   );
 }
 

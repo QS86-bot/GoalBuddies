@@ -85,6 +85,12 @@ begin
     return new;
   end if;
 
+  -- ⚠️ Een trigger draait voor de policy. Zonder deze regel vertelt de foutcode of een ander aan zijn grens zit; nu
+  --    weigert de policy met dezelfde 42501 als altijd.
+  if (select auth.uid()) is not null and uploader is distinct from (select auth.uid())::text then
+    return new;
+  end if;
+
   -- TODO(paid-tier): tien per etmaal is een rem tegen het vollopen van de gratis tier en geen productkeuze.
   perform tel_dagteller('todofotos', 'uploader', uploader, 10, interval '1 day',
                         'foto''s in To-do vandaag');
@@ -121,6 +127,7 @@ create table if not exists public.todo_fotos (
   -- Hier wijst de samengestelde foreign key van een speld naar.
   constraint todo_fotos_id_user_uniek unique (id, user_id),
   constraint todo_fotos_pad_uniek unique (pad),
+  constraint todo_fotos_pad_lengte check (char_length(pad) <= 200),
   -- ⚠️ Een pad wijst altijd naar je eigen map; een vreemd adres past niet in deze vorm.
   constraint todo_fotos_eigen_pad
     check (pad ~ ('^' || user_id::text || '/[A-Za-z0-9._-]{1,80}\.(jpg|jpeg|png|webp)$'))
@@ -170,8 +177,9 @@ grant delete on table public.todo_fotos to authenticated;
 
 
 -- 4. Hoogstens zoveel foto's tegelijk per persoon.
+-- ⚠️ `stable` en niet `immutable`: anders vouwt het plan hem weg (QS8-433, 0254).
 create or replace function public.todo_fotos_plafond() returns integer
-  language sql immutable
+  language sql stable
   set search_path = public, pg_temp as $$ select 10 $$;
 
 comment on function public.todo_fotos_plafond() is
@@ -188,6 +196,11 @@ security definer
 set search_path = public, pg_temp
 as $$
 begin
+  -- ⚠️ Zelfde reden als in `bewaak_todofoto_aantal()`: over een ander zegt deze trigger niets, de policy weigert.
+  if (select auth.uid()) is not null and new.user_id is distinct from (select auth.uid()) then
+    return new;
+  end if;
+
   perform pg_advisory_xact_lock(hashtextextended('todo_fotos:' || new.user_id::text, 0));
   if (select count(*) from todo_fotos f where f.user_id = new.user_id) >= todo_fotos_plafond() then
     raise exception 'Te veel foto''s in To-do (plafond %)', todo_fotos_plafond()
@@ -237,8 +250,7 @@ alter table public.todo_details add constraint todo_details_op_eigen_foto
   on delete set null (foto_id);
 
 create index if not exists todo_details_foto_idx
-  on public.todo_details (foto_id, user_id)
-  where foto_id is not null;
+  on public.todo_details (foto_id, user_id);
 
 grant insert (foto_id, speld_x, speld_y) on table public.todo_details to authenticated;
 grant update (foto_id, speld_x, speld_y) on table public.todo_details to authenticated;

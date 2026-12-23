@@ -126,7 +126,9 @@ export async function bewaarTodofoto(
 
   const { data, error } = await schrijfFoto(db(), userId, pad);
   if (error || data === null) {
-    await verwijderBestand(pad);
+    // ⚠️ Alleen als de database echt weigerde. Viel het antwoord weg, dan kan de rij er staan; `rollover` ruimt een
+    //    bestand zonder rij na een dag op.
+    if (error?.code) await verwijderBestand(pad);
     const vol = /Te veel foto/.test(error?.message ?? '');
     if (!vol) reportError(error, 'todofoto.rij');
     return { ok: false, melding: vol ? t('todofoto.vol', { max: TODOFOTO_PLAFOND }) : t('todofoto.bewaren_mislukt') };
