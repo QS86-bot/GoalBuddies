@@ -27,13 +27,22 @@ weken, en geeft de groep een lijst die niets zegt.
 
 ## 3. Hoe het gebouwd is
 
-`groepsgenoot_ziet_weekdoel(goal_id, cycle_start_date, status)`, een `security definer`-helper, vervangt in
-`weekly_goals_select` de tak `shares_group_with_goal(goal_id) and status <> all (…)`. Twee keuzes:
+`groepsgenoot_ziet_weekdoel(p_weekly_goal_id)`, een `security definer`-helper, vervangt in `weekly_goals_select`
+de tak `shares_group_with_goal(goal_id) and status <> all (…)`. De policy roept hem aan als
+`status in ('pending', 'todo', 'approved') and groepsgenoot_ziet_weekdoel(id)`. Drie keuzes:
 
-1. **De helper, en geen inline-expressie.** `eigenaarsdatum()` is sinds 0134 niet aan `authenticated` gegeven, en
-   dat blijft zo. De helper geeft alleen `true` als de kijker het doel al met een groep deelt; anders zou hij voor
-   een willekeurig doel-id de weekstart van de eigenaar verraden. Getoetst.
-2. **`pending` buiten het venster blijft.** `completion_approvals_insert` en `openstaande_beoordelingen()` lezen het
+1. **Een helper die alleen een bestaand weekdoel-id aanneemt.** `eigenaarsdatum()` en `profiles.tz` zijn sinds 0134
+   niet aan `authenticated` gegeven, en dat blijft zo. ⚠️ **De eerste versie nam `(goal_id, cycle_start, status)`
+   aan, en dat was een orakel.** 📏 De security-review mat dat Bram, groepsgenoot van een Anna in
+   `Pacific/Auckland`, via `POST /rpc/groepsgenoot_ziet_weekdoel` met de datums 15 tot en met 25-12 precies voor
+   18 tot en met 24-12 `true` kreeg, en daaruit haar lokale datum las (24-12, terwijl het in UTC 23-12 was). Door elk
+   uur te vragen kreeg hij haar UTC-offset. Nu leest de helper datum en status zelf uit de rij. Over een datum
+   waarvoor geen rij bestaat zegt hij niets, en over een bestaande rij zegt hij wat de policy al zegt. Getoetst: de
+   vorm met een datum bestaat niet meer, een verzonnen id geeft `false`, een niet-lid krijgt `false`.
+2. **De statustoets staat in de policy, vóór de helper.** De status is een kolom die de lezer al ziet, dus daar
+   filteren geeft niets weg. In de helper staat eerst het venster (een join op `profiles`, geen geneste definer) en
+   pas dan `shares_group_with_goal()`. Zie §6 voor de prestatie.
+3. **`pending` buiten het venster blijft.** `completion_approvals_insert` en `openstaande_beoordelingen()` lezen het
    weekdoel met de rechten van de beoordelaar. Een wachtende week die daarna goed- óf afgekeurd wordt, verdwijnt
    in beide gevallen.
 
@@ -59,7 +68,26 @@ groepsgenoot alleen de zichtbare weken.
 
 Geen scherm toont oude weken van een ander, dus er was geen scherm te vervangen.
 
-## 5. Aannames
+## 5. Aannames en wat blijft
+
+- ⚠️⚠️ **Het doel zelf verraadde de week ook, en dat kanaal sluit pas met QS8-1040.** 📏 De security-review mat:
+  `sluit_verstreken_weken_af()` zet `todo` op `missed` of `excused`, de trigger van `recalc_goal_max_points()`
+  schrijft het doel, en `goals_touch` zet `updated_at` op `now()`. Een groepsgenoot leest `goals.updated_at`
+  (kolomgrant), dus een sprong op het rollovermoment zei *gemist of gepauzeerd*, ook bij een week die met een
+  weekpas gered was. Dat bestond vóór deze migratie al. QS8-1040 (besluit C) haalt de schrijfactie weg: het
+  puntenplafond wordt bij het lezen geteld en niets schrijft het doel nog bij een wijziging van een weekdoel. **Met
+  alleen QS8-1041 is het spoor dus niet dicht**; dat is de reden voor de blokkeerrelatie in Linear. Getoetst in
+  de naadtest van QS8-1040.
+- **Rijen verdwijnen op de lokale middernacht van de eigenaar,** één keer per week. Een groepsgenoot die elk uur
+  kijkt, leert daaruit de tijdzone van de eigenaar op een uur nauwkeurig. Dat zit in het besluit zelf (een venster
+  op de eigen week, domeinregel 1) en is hier vastgelegd in plaats van opgelost.
+- **Een week die op `todo` stond toen het venster sloot.** Verschijnt er in de coulance daarna geen `pending`, dan
+  is de week waarschijnlijk gemist of gepauzeerd. Dat zag een pollende groepsgenoot vóór 0419 ook al; het is
+  dezelfde klasse als §4 rij 1 van 002 (een week die er is of niet).
+- **`cancelled` verdwijnt halverwege de week.** `sluit_weekdoel_af()` zet binnen het venster `todo` op
+  `cancelled`, en dan valt de rij weg. Dat hangt niet van de klok af, maar het is een handeling van de eigenaar zelf,
+  en het was vóór 0419 al zo. **Wordt zwaarder als:** iets anders dan de eigenaar binnen de lopende week op
+  `cancelled`, `missed` of `excused` kan zetten.
 
 - **De open groep is niet veranderd.** `deelt_open_groep_met_doel` geeft daar nog elke week met elke status. Het
   spoor bestaat in een open groep niet (de groep ziet tegenslag per keuze, A41) en het besluit noemt de open groep
@@ -82,4 +110,13 @@ Geen scherm toont oude weken van een ander, dus er was geen scherm te vervangen.
 | het venster weg (todo en approved altijd) | beide bestanden, 4 toetsen |
 | de `pending`-tak weg | `policies.test.ts`, en de opbouw van de naadtest (Bram kan niet goedkeuren) |
 | het venster te ruim (`- 13`) | de naadtest, 2 toetsen |
-| de helper zonder `shares_group_with_goal` | de orakeltoets |
+| de helper zonder `shares_group_with_goal` | de orakeltoets, en "houdt alles van een vreemde onzichtbaar" in `policies.test.ts` |
+| de vorm met een datum (drie argumenten) teruggezet | "de helper neemt geen datum aan" |
+
+⚠️ **De stack-probe van de naadtest telt alleen de vorm met één argument.** 📏 De eerste ijking van de laatste
+mutatie werd rood op de probe en niet op de toets; daarom staat `pronargs = 1` in de probe.
+
+**Prestatie.** 📏 Gemeten op 5000 rijen (100 doelen × 50 weken, Bram leest alles zonder filter): 0321 deed het in
+564 ms, de eerste versie van deze helper in 4033 ms, deze in 2812 ms. Een eigenaar leest in 2,8 ms (de eerste tak
+sluit kort). De rest zit in de aanroepen per rij: een week die de helper afwijst, gaat daarna nog langs
+`deelt_open_groep_met_doel()`. Dat staat als Laag in `docs/ENGINEER-REVIEW.md`, met wanneer het zwaarder wordt.

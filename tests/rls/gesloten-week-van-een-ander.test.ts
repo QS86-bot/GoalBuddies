@@ -34,7 +34,7 @@ import { psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 const TIJD = 120_000;
 const beschikbaar =
-  stackBeschikbaarOfFaal("select count(*) from pg_proc where proname = 'groepsgenoot_ziet_weekdoel'", import.meta.url) &&
+  stackBeschikbaarOfFaal("select count(*) from pg_proc where proname = 'groepsgenoot_ziet_weekdoel' and pronargs = 1", import.meta.url) &&
   rlsTestsConfigured;
 
 type Rij = Record<string, unknown>;
@@ -215,19 +215,35 @@ describe.skipIf(!beschikbaar)('een gesloten week van een ander verdwijnt altijd,
   }, TIJD);
 
   it('de helper is geen orakel: wie het doel niet deelt, krijgt altijd false', async () => {
+    const w = await adminDb()
+      .from('weekly_goals')
+      .insert({ goal_id: id(doel, 'gemist'), title: 'Deze week', cycle_start_date: deze, status: 'todo' })
+      .select('id')
+      .single();
+    if (w.error) throw new Error(`deze week: ${w.error.message}`);
     const vreemde = await createTestUser('gesloten-vreemde');
-    const antwoord = await vreemde.db.rpc('groepsgenoot_ziet_weekdoel', {
-      p_goal_id: id(doel, 'gemist'),
-      p_cycle_start: deze,
-      p_status: 'todo',
-    });
+    const antwoord = await vreemde.db.rpc('groepsgenoot_ziet_weekdoel', { p_weekly_goal_id: w.data.id });
     expect(antwoord.error).toBeNull();
     expect(antwoord.data).toBe(false);
-    const vanBram = await bram.db.rpc('groepsgenoot_ziet_weekdoel', {
+    const vanBram = await bram.db.rpc('groepsgenoot_ziet_weekdoel', { p_weekly_goal_id: w.data.id });
+    expect(vanBram.data, 'tegenproef: voor Bram is hetzelfde antwoord true').toBe(true);
+  }, TIJD);
+
+  /**
+   * ⚠️⚠️ **Geen orakel op de tijdzone (security-review QS8-1041).** De eerste versie nam een datum aan, en Bram las
+   *    met verzonnen datums de lokale datum van Anna uit, en door elk uur te vragen haar UTC-offset (`profiles.tz` en
+   *    `eigenaarsdatum()` zijn juist niet aan `authenticated` gegeven, 0134). Nu neemt de helper alleen een bestaand
+   *    weekdoel-id aan. Een verzonnen id zegt niets, en een datum doorgeven kan niet meer.
+   */
+  it('de helper neemt geen datum aan, en een verzonnen id zegt niets', async () => {
+    const metDatum = await bram.db.rpc('groepsgenoot_ziet_weekdoel', {
       p_goal_id: id(doel, 'gemist'),
       p_cycle_start: deze,
       p_status: 'todo',
-    });
-    expect(vanBram.data, 'tegenproef: voor Bram is hetzelfde antwoord true').toBe(true);
+    } as never);
+    expect(metDatum.error, 'de vorm met een datum bestaat niet meer').not.toBeNull();
+    const verzonnen = await bram.db.rpc('groepsgenoot_ziet_weekdoel', { p_weekly_goal_id: crypto.randomUUID() });
+    expect(verzonnen.error).toBeNull();
+    expect(verzonnen.data).toBe(false);
   }, TIJD);
 });
