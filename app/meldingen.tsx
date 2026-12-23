@@ -161,9 +161,9 @@ function Bladeren({
 
   return (
     <View style={styles.acties}>
-      {terug === null ? null : <Button onPress={terug}>{t('beoordelen.vorige')}</Button>}
+      {terug === null ? null : <Button symbool="arrow-left" onPress={terug}>{t('beoordelen.vorige')}</Button>}
       {verder === null ? null : (
-        <Button onPress={verder}>{t('meldingen.meer_laden')}</Button>
+        <Button symbool="chevron-down" onPress={verder}>{t('meldingen.meer_laden')}</Button>
       )}
     </View>
   );
