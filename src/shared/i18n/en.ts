@@ -788,8 +788,6 @@ export const en: Record<Sleutel, string> = {
   'instellingen.uiterlijk_titel': 'Appearance',
   'instellingen.uiterlijk_uitleg': 'Style, colour, mode and density.',
   'tab.instellingen': 'Settings',
-  'tab.menukop_dagelijks': 'Daily',
-  'tab.menukop_account': 'You',
   'profiel.leeg_titel': 'No profile found',
   'profiel.leeg_tekst': 'That should not be possible. Sign out and back in; if it keeps failing, it is on us.',
   'profiel.eigen_doel': 'Working on a goal of their own',

@@ -11,18 +11,16 @@ import { abonneerMenu, leesMenuOpen, menuBijNavigatie, wisselMenu } from './menu
 import { menusymbool } from './kaartsymbolen';
 import { useMeldingWacht } from './meldingstip';
 import { Symboolrondje } from './Symboolrondje';
-import { Groepskop } from './Text';
 import {
   actiefTabblad,
   kopSleutel,
   MENU_BEGINSTAND_OPEN,
-  MENUGROEPEN,
+  MENU_BESTEMMINGEN,
   MENU_KOLOMBREEDTE,
   menuKlaptIn,
   taakbalkVorm,
   toontTaakbalk,
   toonMenuknoppen,
-  type Menugroep,
   type Taakbalkvorm,
 } from './tabbladen';
 
@@ -127,42 +125,17 @@ export function Taakbalk() {
         />
       ) : null}
       {toonMenuknoppen(vorm, open)
-        ? MENUGROEPEN.map((groep) => (
-            <MenuGroep
-              key={groep.kop}
-              groep={groep}
-              actief={actief}
-              meldingWacht={meldingWacht}
+        ? MENU_BESTEMMINGEN.map((tab) => (
+            <Tab
+              key={tab.pad}
+              pad={tab.pad}
+              sleutel={tab.sleutel}
+              actief={tab.pad === actief}
+              stip={meldingWacht && tab.sleutel === 'tab.profiel'}
             />
           ))
         : null}
     </View>
-  );
-}
-
-interface MenuGroepProps {
-  readonly groep: Menugroep;
-  readonly actief: string | null;
-  readonly meldingWacht: boolean;
-}
-
-/** Eén groep van het menu: de bestemmingen in volgorde. QS8-899. */
-function MenuGroep({ groep, actief, meldingWacht }: MenuGroepProps) {
-  return (
-    <>
-      <View style={styles.groepskop}>
-        <Groepskop>{t(groep.kop)}</Groepskop>
-      </View>
-      {groep.items.map((tab) => (
-        <Tab
-          key={tab.pad}
-          pad={tab.pad}
-          sleutel={tab.sleutel}
-          actief={tab.pad === actief}
-          stip={meldingWacht && tab.sleutel === 'tab.profiel'}
-        />
-      ))}
-    </>
   );
 }
 
@@ -356,7 +329,6 @@ const styles = StyleSheet.create({
     paddingRight: space.sectie.paddingHorizontal,
     borderLeftWidth: 2,
   },
-  groepskop: { marginTop: afstand.s, marginBottom: afstand.xs, paddingHorizontal: space.sectie.paddingHorizontal },
   inhoud: { flexDirection: 'row', alignItems: 'center', columnGap: afstand.s },
   label: { fontSize: 15 },
   stip: { width: 8, height: 8, borderRadius: radius.pill },

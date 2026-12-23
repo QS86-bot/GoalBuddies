@@ -113,22 +113,6 @@ export function Eyebrow({ children, ...rest }: Omit<Props, 'muted'>) {
 }
 
 /**
- * De kop boven een groep in het menu — QS8-899, de groepskop van de zijbalk van de Status Tracker.
- *
- * ⚠️ 11 punten, hoofdletters en `textSecondary`. De hoofdletters komen uit `textTransform` en niet uit de
- *    catalogus: de tekst blijft gewone tekst voor een schermlezer en voor de vertaler. De letterafstand
- *    (0.9, de .08em van de Status Tracker op 11 punten) heeft geen token en is hier gemeten overgenomen.
- */
-export function Groepskop({ children, ...rest }: Omit<Props, 'muted'>) {
-  const c = useTheme().colors;
-  return (
-    <RNText accessibilityRole="header" style={[styles.groepskop, { color: c.textSecondary }]} {...rest}>
-      {children}
-    </RNText>
-  );
-}
-
-/**
  * De sectiekop, exact zoals de Status Tracker (QS8-897, `.sectie-titel`, `index.css:2882-2908`): 12px in
  * hoofdletters, letter-spacing ,1em, in de secundaire kleur.
  */
@@ -169,5 +153,4 @@ const styles = StyleSheet.create({
   eyebrow: { fontSize: 11, lineHeight: 14, letterSpacing: 1.1, textTransform: 'uppercase' },
   sectiekop: { fontSize: 12, lineHeight: 16, letterSpacing: 1.2, textTransform: 'uppercase' },
   veldlabel: { fontSize: 10.5, lineHeight: 14, letterSpacing: 0.74, textTransform: 'uppercase' },
-  groepskop: { fontSize: 11, letterSpacing: 0.9, textTransform: 'uppercase' },
 });

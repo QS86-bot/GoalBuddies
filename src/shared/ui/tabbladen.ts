@@ -57,29 +57,15 @@ export const TABBLADEN: readonly Tabblad[] = [
  */
 export const INSTELLINGEN_ITEM: Tabblad = { pad: '/instellingen', sleutel: 'tab.instellingen' };
 
-/** Een groep in het menu: een kop en de bestemmingen eronder. */
-export interface Menugroep {
-  readonly kop: Sleutel;
-  readonly items: readonly Tabblad[];
-}
-
-function tabblad(pad: string): Tabblad {
-  const gevonden = TABBLADEN.find((tab) => tab.pad === pad);
-  if (!gevonden) throw new Error(`Geen tabblad met pad ${pad}`);
-  return gevonden;
-}
-
-/** Het menu in volgorde: dagelijks gebruik, dan het account met Instellingen onder Profiel. */
-export const MENUGROEPEN: readonly Menugroep[] = [
-  {
-    kop: 'tab.menukop_dagelijks',
-    items: [tabblad('/'), tabblad('/doelen'), tabblad('/groep'), tabblad('/lijst')],
-  },
-  { kop: 'tab.menukop_account', items: [tabblad('/profiel'), INSTELLINGEN_ITEM] },
-];
-
-/** Alle bestemmingen van het menu, in volgorde. De enige lijst die oplichten en kop lezen. */
-export const MENU_BESTEMMINGEN: readonly Tabblad[] = MENUGROEPEN.flatMap((groep) => groep.items);
+/**
+ * Alle bestemmingen van het menu, in volgorde: de vijf kernschermen en dan Instellingen, direct onder Profiel.
+ * De enige lijst die het menu, oplichten en de kop lezen.
+ *
+ * ⚠️ **Eén lijst zonder groepskoppen — QS8-1037, verzoek Quinten 23-12-2026.** Tot dit issue stonden de items
+ *    in twee groepen onder "Dagelijks" en "Jij" (QS8-899). Die koppen zijn weg; de volgorde niet. Komt er ooit
+ *    weer een kop boven een deel van het menu, dan is dat een eigen besluit en geen terugzetten van dit type.
+ */
+export const MENU_BESTEMMINGEN: readonly Tabblad[] = [...TABBLADEN, INSTELLINGEN_ITEM];
 
 /**
  * Vanaf welke breedte (in punten) het menu een kolom links is — QS8-705.
