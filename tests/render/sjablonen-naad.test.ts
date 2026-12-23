@@ -164,7 +164,7 @@ describe('zoeken op het scherm', () => {
 
   it('toont de hele lijst, filtert, en toont bij niets de lege staat met twee uitwegen', async () => {
     const s = await open();
-    expect(s.knoppen().filter((k) => k === startLabel())).toHaveLength(0);
+    expect(s.knoppen().filter((k) => k === startLabel())).toHaveLength(1);
     for (const x of SJABLONEN) expect(s.tekst()).toContain(sjabloonTeksten(x.id).titel);
 
     await typ('HARDLOPEN');

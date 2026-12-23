@@ -43,6 +43,7 @@ import {
   Subheading,
   useAsync,
   Sectie,
+  Toelichting,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -144,7 +145,7 @@ function SamenScherm() {
         //    zelf. `KiesGroep` heeft hem ook, maar rendert pas als er al een groep
         //    is, en wie hier leeg uitkomt is precies wie er nog geen heeft.
         empty={{
-          title: t('samen.leeg_titel'),
+          symbool: 'mensen', title: t('samen.leeg_titel'),
           body: t('samen.leeg_tekst'),
           action: { label: t('samen.nieuwe_groep'), onPress: nieuweGroep },
         }}
@@ -287,7 +288,7 @@ function KiesGroep({
   return (
     <>
       <Card>
-        <Body muted>{t('samen.uitleg')}</Body>
+        <Toelichting onderwerp={t('samen.titel')} tekst={t('samen.uitleg')} />
       </Card>
 
       <Koppellijst
@@ -306,7 +307,7 @@ function KiesGroep({
            keer onderhouden is precies hoe de ene kopie stiller wordt dan de
            andere.
       */}
-      <Button variant="secundair" block onPress={onNieuweGroep}>
+      <Button symbool="plus" variant="secundair" block onPress={onNieuweGroep}>
         {t('samen.nieuwe_groep')}
       </Button>
     </>
@@ -336,7 +337,7 @@ function Gedeeld({ groupId, onKlaar }: { readonly groupId: string; readonly onKl
         error={error}
         onRetry={herlaad}
         data={groep ?? undefined}
-        empty={{ title: t('samen.groep_weg_titel'), body: t('samen.groep_weg_tekst') }}
+        empty={{ symbool: 'onbekend', title: t('samen.groep_weg_titel'), body: t('samen.groep_weg_tekst') }}
         isEmpty={() => false}
       >
         {(g) => <Uitnodiging naam={g.name} bericht={deelbaarBericht(g, clientEnv().appUrl, profiel?.display_name)} />}
@@ -400,7 +401,7 @@ function KoppelKaart({
           ? t('deling.uitleg_open')
           : t('deling.uitleg_beschermd')}
       </Body>
-      <Button
+      <Button symbool="share-variant-outline" metTekst
         busy={bezig === groep.group_id}
         disabled={bezig !== null && bezig !== groep.group_id}
         onPress={onKoppel}
@@ -498,7 +499,7 @@ function Buddyzoek({
           onRetry={herlaad}
           data={data}
           isEmpty={(stand) => stand === null}
-          empty={{ title: t('buddyzoek.leeg'), body: t('buddyzoek.uitleg') }}
+          empty={{ symbool: 'mensen', title: t('buddyzoek.leeg'), body: t('buddyzoek.uitleg') }}
         >
           {(stand) =>
             stand === null ? null : (
@@ -575,7 +576,7 @@ function Gevonden({
       <>
         <Body>{t('buddyzoek.gekoppeld')}</Body>
         {stand.groupId === null ? null : (
-          <Button block onPress={() => router.push(`/groep/${stand.groupId ?? ''}`)}>
+          <Button symbool="arrow-right" block onPress={() => router.push(`/groep/${stand.groupId ?? ''}`)}>
             {t('buddyzoek.naar_groep')}
           </Button>
         )}
@@ -750,7 +751,7 @@ function Verlopen({
     <>
       <Body>{t('buddyzoek.verlopen', { datum: verloopdatumTekst(stand, tz, opmaaktaal()) })}</Body>
       <Alternatieven doelId={doelId} mijneGroepen={mijneGroepen} />
-      <Button variant="stil" block onPress={() => router.push('/groep/ontdek')}>
+      <Button symbool="account-group-outline" variant="stil" block onPress={() => router.push('/groep/ontdek')}>
         {t('buddyzoek.ontdekken_knop')}
       </Button>
     </>
@@ -792,7 +793,7 @@ function Alternatieven({
     >
       {(groepen) => (
         <>
-          <Caption>{t('buddyzoek.alternatief_uitleg')}</Caption>
+          <Toelichting onderwerp={t('buddyzoek.titel')} tekst={t('buddyzoek.alternatief_uitleg')} />
           {groepen.map((groep) => (
             <OntdekGroepKaart
               key={groep.groupId}

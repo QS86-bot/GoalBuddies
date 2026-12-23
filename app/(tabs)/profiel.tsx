@@ -27,6 +27,7 @@ import {
   useAsync,
   zetMeldingWacht,
   Sectie,
+  knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 import { VragenlijstIngang } from '@/schermen/vragenlijst';
@@ -56,7 +57,7 @@ export default function Profiel() {
         data={profiel ?? undefined}
         isEmpty={() => false}
         onRetry={herlaad}
-        empty={{ title: t('profiel.leeg_titel'), body: t('profiel.leeg_tekst') }}
+        empty={{ symbool: 'onbekend', title: t('profiel.leeg_titel'), body: t('profiel.leeg_tekst') }}
       >
         {(p) => (
           <View style={styles.blokken}>
@@ -111,7 +112,7 @@ export default function Profiel() {
                  die keuze bestaat niet. De uitleg blijft, de tegenspraak gaat weg.
             */}
             <Card>
-              <Sectie symbool="reeks" kop={t('profiel.reeks_titel')} hulp={t('profiel.reeks_uitleg')} />
+              <Sectie symbool="reeks" kop={t('profiel.reeks_titel')} toelichting={t('profiel.reeks_uitleg')} />
             </Card>
 
             {/* ⚠️ QS8-817, besluit Quinten (variant B): voor iedereen, zonder voorwaarde. Sinds QS8-899 staat hij direct onder de kaart Reeks. */}
@@ -161,9 +162,8 @@ function Uitloggen() {
 
   return (
     <Card nested>
-      <Sectie symbool="uitloggen" kop={t('profiel.uitloggen_kop')}>
+      <Sectie symbool="uitloggen" kop={t('profiel.uitloggen_kop')} toelichting={t('profiel.uitloggen_uitleg')}>
         <AccountVanProfiel />
-        <Body muted>{t('profiel.uitloggen_uitleg')}</Body>
         {fout === null ? null : <Caption danger>{fout}</Caption>}
         <Button busy={bezig} onPress={() => void uitloggen()}>
           {t('profiel.uitloggen_knop')}
@@ -204,7 +204,7 @@ function OrganisatieIngang() {
 
   return (
     <Card>
-      <Sectie symbool="organisaties" kop={t('organisatie.ingang_kop')} hulp={t('organisatie.ingang_uitleg')}>
+      <Sectie symbool="organisaties" kop={t('organisatie.ingang_kop')} toelichting={t('organisatie.ingang_uitleg')}>
         {organisatie === 'gearchiveerd' ? <Caption>{t('organisatie.gearchiveerd_melding')}</Caption> : null}
         <AsyncView
           loading={loading}
@@ -230,7 +230,7 @@ function OrganisatieIngang() {
         </AsyncView>
         <View style={styles.keuzes}>
           {ORGANISATIE_AANMAKEN_ZICHTBAAR ? (
-            <Button variant="stil" onPress={() => router.push('/organisatie/nieuw')}>
+            <Button symbool="plus" variant="stil" onPress={() => router.push('/organisatie/nieuw')}>
               {t('organisatie.ingang_aanmaken')}
             </Button>
           ) : null}
@@ -250,11 +250,7 @@ function GroepsProfielIngang() {
   if (!userId) return null;
   return (
     <Card>
-      <Sectie symbool="zoZietJeGroepJe" kop={t('profiel_ander.titel_zelf')} hulp={t('profiel_ander.uitleg_zelf')}>
-        <Button variant="stil" onPress={() => router.push(`/mensen/${userId}`)}>
-          {t('profiel_ander.ingang_zelf')}
-        </Button>
-      </Sectie>
+      <Sectie symbool="zoZietJeGroepJe" kop={t('profiel_ander.titel_zelf')} toelichting={t('profiel_ander.uitleg_zelf')} acties={<Button symbool="eye-outline" onPress={() => router.push(`/mensen/${userId}`)}>{t('profiel_ander.ingang_zelf')}</Button>} />
     </Card>
   );
 }
@@ -264,9 +260,7 @@ function PrestatiesIngang() {
   const router = useRouter();
   return (
     <Card>
-      <Sectie symbool="prestaties" kop={t('prestaties.ingang_titel')} hulp={t('prestaties.ingang_uitleg')}>
-        <Pictogramknop glyph="trophy-outline" accessibilityLabel={t('prestaties.ingang_knop')} onPress={() => router.push('/prestaties')} />
-      </Sectie>
+      <Sectie symbool="prestaties" kop={t('prestaties.ingang_titel')} hulp={t('prestaties.ingang_uitleg')} acties={<Pictogramknop glyph="trophy-outline" accessibilityLabel={t('prestaties.ingang_knop')} onPress={() => router.push('/prestaties')} />} />
     </Card>
   );
 }
@@ -276,9 +270,7 @@ function StatistiekIngang() {
   const router = useRouter();
   return (
     <Card>
-      <Sectie symbool="statistiek" kop={t('statistiek.ingang_titel')} hulp={t('statistiek.ingang_uitleg')}>
-        <Pictogramknop glyph="chart-line" accessibilityLabel={t('statistiek.ingang_knop')} onPress={() => router.push('/statistiek')} />
-      </Sectie>
+      <Sectie symbool="statistiek" kop={t('statistiek.ingang_titel')} toelichting={t('statistiek.ingang_uitleg')} acties={<Pictogramknop glyph="chart-line" accessibilityLabel={t('statistiek.ingang_knop')} onPress={() => router.push('/statistiek')} />} />
     </Card>
   );
 }
@@ -343,9 +335,8 @@ function MeldingenIngang() {
 
   return (
     <Card>
-      <Sectie symbool="meldingen" kop={t('meldingen.ingang_kop')}>
+      <Sectie symbool="meldingen" kop={t('meldingen.ingang_kop')} acties={<Pictogramknop glyph="bell-outline" accessibilityLabel={t('meldingen.ingang_knop')} onPress={() => router.push('/meldingen')} />}>
         <Body muted>{t('meldingen.ingang_tekst')}</Body>
-        <Pictogramknop glyph="bell-outline" accessibilityLabel={t('meldingen.ingang_knop')} onPress={() => router.push('/meldingen')} />
       </Sectie>
     </Card>
   );
@@ -368,7 +359,8 @@ const styles = StyleSheet.create({
   blokken: { gap: space.blokGap + 3 },
   kop: { flexDirection: 'row', gap: space.blokGap, alignItems: 'center' },
   kopTekst: { gap: 2, flex: 1 },
-  keuzes: { flexDirection: 'row', gap: space.blokGap - 3, flexWrap: 'wrap' },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  keuzes: knoppenrij,
 });
 
 // ⚠️ QS8-705: een renderfout op dit tabblad is een foutstaat met herstelknop en
