@@ -6,7 +6,7 @@ import { space } from '@/shared/theme';
 import { localDateIn, now, toonDatum, type TimeZone, type Weekday } from '@/shared/time';
 import { VOORSTEL_TITEL_MAX } from '@/shared/todovoorstel';
 import { telTekens } from '@/shared/tekst';
-import { Body, Button, Caption, Card, DatumKeuze, Field, Pictogramknop, Schakelaar, Sectie } from '@/shared/ui';
+import { Body, Button, Caption, Card, DatumKeuze, Field, Knoppenrij, Pictogramknop, Schakelregel, Sectie } from '@/shared/ui';
 
 import type { Voorstelregel } from './voorstel-toevoegen';
 
@@ -53,12 +53,14 @@ export function Voorstellenlijst({
         <Voorstelkaart key={regel.id} regel={regel} bezig={bezig} klok={klok} onWijzig={onWijzig} />
       ))}
       {melding === null ? null : <Caption danger>{melding}</Caption>}
-      <Button variant="primair" block busy={bezig} disabled={gekozen.length === 0 || !past} onPress={onVoegToe}>
-        {t('todovoorstel.voeg_toe')}
-      </Button>
-      <Button variant="stil" block disabled={bezig} onPress={onWeg}>
-        {t('todovoorstel.weg')}
-      </Button>
+      <Knoppenrij>
+        <Button variant="primair" busy={bezig} disabled={gekozen.length === 0 || !past} onPress={onVoegToe}>
+          {t('todovoorstel.voeg_toe')}
+        </Button>
+        <Button variant="stil" disabled={bezig} onPress={onWeg}>
+          {t('todovoorstel.weg')}
+        </Button>
+      </Knoppenrij>
     </>
   );
 }
@@ -77,24 +79,26 @@ function Voorstelkaart({
   const [open, setOpen] = useState(false);
   return (
     <Card nested>
-      <View style={styles.rij}>
-        <View style={styles.tekst}>
-          <Body>{regel.titel}</Body>
-          {open ? null : <Samenvatting regel={regel} />}
+      <Schakelregel
+        aan={regel.gekozen}
+        disabled={bezig}
+        label={t('todovoorstel.kies_label', { titel: regel.titel })}
+        onPress={() => onWijzig(regel.id, { gekozen: !regel.gekozen })}
+        eersteRegel="body"
+      >
+        <View style={styles.rij}>
+          <View style={styles.tekst}>
+            <Body>{regel.titel}</Body>
+            {open ? null : <Samenvatting regel={regel} />}
+          </View>
+          <Pictogramknop
+            glyph={open ? 'chevron-up' : 'pencil-outline'}
+            accessibilityLabel={t('todovoorstel.aanpassen_label', { titel: regel.titel })}
+            disabled={bezig}
+            onPress={() => setOpen(!open)}
+          />
         </View>
-        <Pictogramknop
-          glyph={open ? 'chevron-up' : 'pencil-outline'}
-          accessibilityLabel={t('todovoorstel.aanpassen_label', { titel: regel.titel })}
-          disabled={bezig}
-          onPress={() => setOpen(!open)}
-        />
-        <Schakelaar
-          aan={regel.gekozen}
-          disabled={bezig}
-          label={t('todovoorstel.kies_label', { titel: regel.titel })}
-          onPress={() => onWijzig(regel.id, { gekozen: !regel.gekozen })}
-        />
-      </View>
+      </Schakelregel>
       {open ? <Voorstelvelden regel={regel} bezig={bezig} klok={klok} onWijzig={onWijzig} /> : null}
     </Card>
   );
@@ -157,6 +161,6 @@ function Voorstelvelden({
 }
 
 const styles = StyleSheet.create({
-  rij: { flexDirection: 'row', alignItems: 'center', gap: space.blokGap },
+  rij: { flexDirection: 'row', alignItems: 'flex-start', gap: space.blokGap },
   tekst: { flex: 1, gap: 3 },
 });

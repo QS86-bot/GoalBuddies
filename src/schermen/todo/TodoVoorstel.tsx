@@ -107,25 +107,22 @@ function Vraag({
         uitleg={t('todovoorstel.vraag_uitleg')}
       />
       {gevoelig === 'ja' ? (
-        <>
-          <Sectie kop={t('todovoorstel.toestemming_kop')} hulp={t('todovoorstel.toestemming_tekst')} hulpNormaal />
-          <Button variant="secundair" block disabled={!magSplitsen} onPress={() => void onSplits('gevoelig_met_toestemming')}>
+        <Sectie kop={t('todovoorstel.toestemming_kop')} hulp={t('todovoorstel.toestemming_tekst')} hulpNormaal />
+      ) : null}
+      <Knoppenrij>
+        {gevoelig === 'ja' ? (
+          <Button variant="secundair" disabled={!magSplitsen} onPress={() => void onSplits('gevoelig_met_toestemming')}>
             {t('todovoorstel.toestemming_ja')}
           </Button>
-        </>
-      ) : (
-        <Button
-          variant="secundair"
-          block
-          disabled={!magSplitsen || gevoelig === null}
-          onPress={() => void onSplits('niet_gevoelig')}
-        >
-          {t('todovoorstel.knop')}
+        ) : (
+          <Button variant="secundair" disabled={!magSplitsen || gevoelig === null} onPress={() => void onSplits('niet_gevoelig')}>
+            {t('todovoorstel.knop')}
+          </Button>
+        )}
+        <Button variant="secundair" onPress={onZelf}>
+          {t('todovoorstel.toestemming_nee')}
         </Button>
-      )}
-      <Button variant="secundair" block onPress={onZelf}>
-        {t('todovoorstel.toestemming_nee')}
-      </Button>
+      </Knoppenrij>
     </Card>
   );
 }
