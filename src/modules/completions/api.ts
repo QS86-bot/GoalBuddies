@@ -252,17 +252,14 @@ export async function zetDagzet(
     return { ok: false, melding: invoerfout(gevalideerd.error, t('voltooiing.invoer')) };
   }
 
-  const { group_id: groupId } = gevalideerd.data;
-  const { data, error } = await dagzetDb()
-    .from('daily_moves')
-    .insert({
-      user_id: userId,
-      body: gevalideerd.data.body,
-      weekly_goal_id: gevalideerd.data.weekly_goal_id,
-      // ⚠️ Alleen meesturen als er een groep is: dan werkt een privé-Dagzet ook op een database zonder 0371.
-      ...(groupId === null ? {} : { group_id: groupId }),
-      local_date: localDate,
-    })
+  const { body, weekly_goal_id, group_id } = gevalideerd.data;
+  const db = dagzetDb();
+  // ⚠️ Twee vormen: zonder groep gaat de sleutel niet mee, zodat een privé-Dagzet ook werkt op een database zonder 0371.
+  const invoeging =
+    group_id === null
+      ? db.from('daily_moves').insert({ user_id: userId, body, weekly_goal_id, local_date: localDate })
+      : db.from('daily_moves').insert({ user_id: userId, body, weekly_goal_id, local_date: localDate, group_id });
+  const { data, error } = await invoeging
     .select('*')
     .single();
 

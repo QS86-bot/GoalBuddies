@@ -247,7 +247,7 @@ describe('het echte register', () => {
     //    `mijn_klassementen` (`p_na_at`, `p_na_id`) kwam erbij.
     // 22-12-2026 (QS8-977, `0368`): `neem_aandeel.p_antwoord` erbij.
     // 📏 22-12-2026 (QS8-925, lokaal schema op `0370`): 27 argumenten, 19 met een reden — `mijn_groepstoestemmingen.p_group_id`.
-    expect(rijen).toHaveLength(20);
+    expect(rijen).toHaveLength(21);
 
     for (const [sleutel, rij] of rijen) {
       expect(existsSync(rij.bestand), `${sleutel} wijst naar ${rij.bestand}`).toBe(true);

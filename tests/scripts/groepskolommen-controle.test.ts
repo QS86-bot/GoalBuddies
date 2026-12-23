@@ -155,7 +155,7 @@ describe('de census zelf', () => {
     }
   });
 
-  it('merkt er tweeëntwintig als groepszichtbaar', () => {
+  it('merkt er eenentwintig als groepszichtbaar', () => {
     // ⚠️ `groups` is makkelijk te missen: `groups_select` is
     //    `mag_groep_lezen(id)` en delegeert naar een functie.
     const groeps = Object.entries(CENSUS)
@@ -168,7 +168,8 @@ describe('de census zelf', () => {
     // ⚠️ 23 sinds 0298: `reports` stond als groepszichtbaar in de census en
     //    heeft geen tabelbrede grant meer. Zie de toets hierboven.
     // ⚠️ 22 sinds 0307: `breathers_select` is eigenaar-only (besluit 19-11-2026).
-    expect(groeps).toHaveLength(22);
+    // ⚠️ 21 sinds 0371: `daily_moves_select` is eigenaar-only (QS8-956).
+    expect(groeps).toHaveLength(21);
     expect(groeps).not.toContain('breathers');
     expect(groeps).toContain('groups');
     expect(groeps).toContain('weekly_goals');

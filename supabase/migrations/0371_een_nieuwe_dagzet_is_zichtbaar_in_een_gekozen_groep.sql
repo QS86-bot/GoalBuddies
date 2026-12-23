@@ -10,6 +10,7 @@
 --   drop table if exists public.dagzet_voorkeur;
 --   drop index if exists public.daily_moves_groep_idx;
 --   alter table public.daily_moves drop column if exists group_id;
+--   (vóór het droppen van de kolom: zet `daily_moves_write` terug op de vorm van 0122, zonder de regel over `group_id`)
 --   Zet `daily_moves_select` NIET terug op de vorm van 0001: die toonde een Dagzet aan elke groep van het doel.
 --
 -- ---------------------------------------------------------------------------
@@ -55,6 +56,22 @@ grant insert (group_id) on table public.daily_moves to authenticated;
 drop policy if exists daily_moves_select on public.daily_moves;
 create policy daily_moves_select on public.daily_moves
   for select to authenticated using (user_id = (select auth.uid()));
+
+-- De vorm van 0122 met de groep erbij: zonder die toets zou alleen de trigger een gearchiveerde of vreemde groep weigeren, en
+-- `archiefleesgat()` noemt een schrijfpolicy zonder archieftoets op een tabel met `group_id` terecht een gat.
+drop policy if exists daily_moves_write on public.daily_moves;
+create policy daily_moves_write on public.daily_moves
+  for all to authenticated
+  using (user_id = (select auth.uid()))
+  with check (
+    user_id = (select auth.uid())
+    and (weekly_goal_id is null or exists (
+      select 1 from public.weekly_goals w
+      join public.goals g on g.id = w.goal_id
+      where w.id = daily_moves.weekly_goal_id and g.owner_id = (select auth.uid())
+    ))
+    and (group_id is null or public.is_group_member(group_id))
+  );
 
 -- Een groep mag er alleen op staan als de schrijver daar nu ja zegt. `visibility` volgt uit de groep, zodat de twee
 -- kolommen niet uiteen kunnen lopen; een oude client die alleen `group` stuurt, schrijft dus privé.

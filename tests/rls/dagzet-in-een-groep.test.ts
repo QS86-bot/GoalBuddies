@@ -172,6 +172,25 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'dagzet-
       }
     }, TEST_TIMEOUT);
 
+    it('een gearchiveerde groep: schrijven en lezen dicht, en de policy weigert ook zonder de trigger', async () => {
+      const groep = await maakGroep(anna, 'Archief', [bram]);
+      await zegJa(anna, groep.id);
+      expect((await schrijf(anna, 'voor het archief', groep.id)).error).toBeNull();
+      psql(`set session_replication_role = replica; update groups set status = 'archived' where id = '${groep.id}'`);
+      expect((await schrijf(anna, 'na het archief', groep.id)).error?.code).toBe('42501');
+      expect(await lees(bram, groep.id)).toEqual([]);
+      const zonderTrigger = psql(
+        'begin; alter table daily_moves disable trigger dagzetten_zichtbaar; ' +
+          `select set_config('request.jwt.claims', '{"sub":"${anna.id}","role":"authenticated"}', true); ` +
+          'set local role authenticated; do $$ begin ' +
+          `insert into daily_moves (user_id, body, local_date, group_id) values ('${anna.id}', 'x', '${DAG}', '${groep.id}'); ` +
+          "perform set_config('app.uit', 'door', true); " +
+          "exception when insufficient_privilege then perform set_config('app.uit', 'dicht', true); end $$; " +
+          "select 'uitslag=' || current_setting('app.uit'); rollback;",
+      );
+      expect(zonderTrigger).toContain('uitslag=dicht');
+    }, TEST_TIMEOUT);
+
     it('een blokkade verbergt hem, in beide richtingen', async () => {
       for (const [van, naar] of [[anna, bram], [bram, anna]] as const) {
         psql(`insert into user_blocks (blocker_id, blocked_id) values ('${van.id}', '${naar.id}')`);
