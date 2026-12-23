@@ -3049,7 +3049,7 @@ export const en: Record<Sleutel, string> = {
   'ontdek.aanvragen': 'Ask to join',
   'ontdek.bericht_label': 'Introduce yourself',
   'ontdek.bericht_hint':
-    'Optional. A sentence or two about what you are working on. The admin of this group reads this.',
+    'Optional. A sentence or two about what you are working on. The admin of this group sees your name and reads this.',
   'ontdek.versturen': 'Send',
   'ontdek.annuleren': 'Never mind',
   'ontdek.verzonden':
