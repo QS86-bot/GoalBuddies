@@ -31,6 +31,7 @@
 -- laat bewust vallen: group by pl.group_id, pl.user_id
 -- laat bewust vallen: join group_members lm on lm.group_id = mj.gid and lm.status <> 'inactive'
 -- laat bewust vallen: left join sommen s on s.gid = mj.gid and s.uid = lm.user_id
+-- laat bewust vallen: select g.klassement_aan, g.status into v_oud, v_status
 -- (de som staat sinds deze migratie op één plek, in `klassement_standen()`; de beginstand kreeg er een voorwaarde bij, dus de
 --  puntkomma schoof een regel op.)
 --
@@ -124,7 +125,9 @@ begin
     alter table public.groups add column klassement_vanaf_ja boolean not null default true;
     -- h10: wat vandaag aanstaat, houdt zijn leden en zijn punten. Binnen de `if`, zodat een tweede run geen groep raakt
     -- die daarna is omgezet.
-    update public.groups set klassement_vanaf_ja = false where klassement_aan;
+    -- ⚠️ `not ruim_standaard`: een groep van tussen 0367 en deze migratie kreeg de uitleg "vanaf het moment dat je dit deelt"
+    --    al te lezen, en hoort dus bij de nieuwe regel (security-review).
+    update public.groups set klassement_vanaf_ja = false where klassement_aan and not ruim_standaard;
   end if;
 end;
 $$;
@@ -505,6 +508,7 @@ AS $function$
 declare
   v_oud    boolean;
   v_status text;
+  v_vindbaar boolean;
 begin
   if auth.uid() is null then
     raise exception 'Niet ingelogd';
@@ -560,7 +564,7 @@ begin
 
   -- ⚠️ `for update`: twee beheerders die tegelijk omzetten zouden anders allebei "was uit" lezen en allebei een bericht
   --    plaatsen, en het spoor zou twee keer dezelfde overgang tonen terwijl er één was.
-  select g.klassement_aan, g.status into v_oud, v_status
+  select g.klassement_aan, g.status, g.ontdekbaar or g.ooit_vindbaar into v_oud, v_status, v_vindbaar
   from groups g
   where g.id = p_group_id
   for update;
@@ -572,6 +576,11 @@ begin
   -- P6 (besluit Quinten 21-11-2026): een gearchiveerde groep is niet te wijzigen.
   if v_status = 'archived' then
     return jsonb_build_object('ok', false, 'reason', 'archived');
+  end if;
+
+  -- Nogmaals onder het slot: maakte iemand de groep intussen vindbaar, dan de reden en geen 23514 van de CHECK.
+  if p_aan and v_vindbaar then
+    return jsonb_build_object('ok', false, 'reason', 'vindbaar');
   end if;
 
   if v_oud = p_aan then

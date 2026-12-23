@@ -24,7 +24,7 @@
    `groep_klassement()` en `mijn_klassementen()` lezen hem allebei. De poort blijft in die twee staan. Geen client roept de
    helper aan.
 2. **De oude regel is een kolom.** `groups.klassement_vanaf_ja` is waar, behalve voor een groep die bij de migratie een
-   klassement had. Die blijft oud, ook na uit en weer aan, want het bevestigingsblad belooft dat de punten terugkomen.
+   klassement had en nog niet met de uitleg van 0367 begon (`not ruim_standaard`). Die blijft oud, ook na uit en weer aan, want het bevestigingsblad belooft dat de punten terugkomen.
 3. **Een correctie telt op het moment van de boeking die ze terugdraait.** Zonder dat verlaagt een intrekking na je ja je stand
    voor een week die nooit meetelde. Vindt ze haar boeking in deze groep niet, dan telt ze niet.
 4. **MC3 is een CHECK** (`groups_vindbaar_geen_klassement`). `zet_groepsklassement()` weigert met `vindbaar`,
