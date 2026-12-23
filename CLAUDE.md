@@ -794,6 +794,9 @@ Voordat er één feature gebouwd wordt:
        (`keur_vastgelopen_goedkeuringen_goed()`, 0267). Waarom: zonder beoordelaar
        blijft hij anders voorgoed `pending`, door iets wat de eigenaar niet in de
        hand heeft.
+       Een al ingediende week waarvan de eigenaar daarna zelf de buddy weghaalde, valt
+       hier niet onder en blijft open, ook na opnieuw indienen (besluit Quinten
+       23-12-2026, QS8-1015, 0367).
 
     **Dit zijn er drie en niet meer.** Een vierde pad is een nieuw besluit onder
     grens 1. Meting in
