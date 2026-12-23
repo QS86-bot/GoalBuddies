@@ -2546,7 +2546,7 @@ export const en: Record<Sleutel, string> = {
   'uitdaging.liep': 'Your challenge ran from {van} through {tot}.',
   'uitdaging.geschreven_door': 'Written by {naam}',
   'uitdaging.melden_knop': 'Report the agreement',
-  'uitdaging.meld_uitleg': 'Your report goes to another admin of this group. If the writer is the only admin, it reaches us. There is no team yet that reviews reports, so we do not say that happens. The writer never sees that you did this.',
+  'uitdaging.meld_uitleg': 'Your report goes to another admin of this group. If there is nobody else who can review it, it reaches us. There is no team yet that reviews reports, so we do not say that happens. The writer never sees that you did this.',
   'uitdaging.meld_toelichting_hint': 'Optional. Whoever reviews the report reads what you write here.',
   'uitdaging.gemeld': 'Your report is in. The writer never sees that you did this.',
   'uitdaging.afspraak': 'Your agreement',
@@ -2926,6 +2926,7 @@ export const en: Record<Sleutel, string> = {
   'meldingen.over': 'About {naam}',
   'meldingen.in_groep': 'In {groep}',
   'meldingen.gemeld_op': 'Reported on {datum}',
+  'meldingen.escalatie_afspraak': 'Nobody else in the group can review this report.',
   'meldingen.escalatie':
     'This report is about an admin of the group, so the group cannot review it itself.',
   'meldingen.toelichting_kop': 'What the reporter wrote',

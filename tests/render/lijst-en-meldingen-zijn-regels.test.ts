@@ -25,7 +25,7 @@ const TAKEN = [
   { id: 'c', body: 'Fiets repareren', done_at: '2026-12-02T10:00:00Z', order_index: 3, created_at: '2026-12-01T10:00:00Z', visibility: 'private', shared_group_id: null },
 ];
 
-const MELDINGEN = ['m1', 'm2'].map((id, i) => ({
+const MELDINGEN: Record<string, unknown>[] = ['m1', 'm2'].map((id, i) => ({
   id,
   onderwerp_naam: `Persoon ${i + 1}`,
   groepsnaam: 'Hardlopers',
@@ -101,5 +101,20 @@ describe('Meldingen', () => {
       expect(kolom.textContent).toContain('Hardlopers');
       expect(kolom.querySelectorAll('[role="button"]').length).toBeGreaterThanOrEqual(2);
     }
+  });
+
+  // QS8-948: de platformbeheerder leest waaróm hij hem ziet, en bij een afspraak is dat niet "over een beheerder".
+  it('zegt bij een doorgestuurde melding over een afspraak dat niemand anders hem kan beoordelen', async () => {
+    const { t } = await import('@/shared/i18n');
+    const eerder = MELDINGEN.map((m) => ({ ...m }));
+    Object.assign(MELDINGEN[0]!, { via_escalatie: true, soort: 'uitdaging' });
+    Object.assign(MELDINGEN[1]!, { via_escalatie: true, soort: 'lid' });
+    const { default: Scherm } = await import('../../app/meldingen');
+    await renderScherm(Scherm);
+    const [afspraak, lid] = ids('regel-tekst');
+    expect(afspraak!.textContent).toContain(t('meldingen.escalatie_afspraak'));
+    expect(afspraak!.textContent).not.toContain(t('meldingen.escalatie'));
+    expect(lid!.textContent).toContain(t('meldingen.escalatie'));
+    MELDINGEN.splice(0, MELDINGEN.length, ...eerder);
   });
 });

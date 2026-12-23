@@ -210,8 +210,8 @@ const TOEGESTAAN: Readonly<Record<string, string>> = {
     'groep_klassement() (sinds A57 aan `klassement_aan` en niet meer aan open), en die geeft wat je in díe groep verdiend hebt — ' +
     'geen totaal, geen delta, geen datum, en cycle_missed boekt zonder group_id.',
   'uitdaging.meld_uitleg':
-    'QS8-948: de schrijver is in beide routes van 0297 uitgesloten als beoordelaar, en dat hij de enige beheerder is ' +
-    'stuurt de melding naar de platformbeheerder. Getoetst in tests/rls/uitdaging-melden.test.ts.',
+    'QS8-948: de schrijver is in alle drie de routes uitgesloten als beoordelaar, en kan niemand anders in de groep ' +
+    'de melding beoordelen, dan gaat hij naar de platformbeheerder. Getoetst in tests/rls/uitdaging-melden.test.ts.',
   'uitdaging.gemeld':
     'QS8-948: een melding ziet alleen de beoordelaar (0297), en de gemelde schrijver is daar in beide routes van ' +
     'uitgesloten. Getoetst in tests/rls/uitdaging-melden.test.ts.',

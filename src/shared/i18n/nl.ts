@@ -3108,7 +3108,7 @@ export const nl = {
   'uitdaging.afspraak': 'Jullie afspraak',
   'uitdaging.geschreven_door': 'Geschreven door {naam}',
   'uitdaging.melden_knop': 'Afspraak melden',
-  'uitdaging.meld_uitleg': 'Je melding gaat naar een andere beheerder van deze groep. Is de schrijver de enige beheerder, dan komt hij bij ons terecht. Er is nog geen team dat meldingen beoordeelt, dus we zeggen niet dat dat gebeurt. De schrijver ziet nooit dat je dit gedaan hebt.',
+  'uitdaging.meld_uitleg': 'Je melding gaat naar een andere beheerder van deze groep. Is er niemand anders die hem kan beoordelen, dan komt hij bij ons terecht. Er is nog geen team dat meldingen beoordeelt, dus we zeggen niet dat dat gebeurt. De schrijver ziet nooit dat je dit gedaan hebt.',
   'uitdaging.meld_toelichting_hint': 'Optioneel. Wat je hier schrijft, leest wie de melding beoordeelt.',
   'uitdaging.gemeld': 'Je melding staat er. De schrijver ziet nooit dat je dit gedaan hebt.',
   'uitdaging.vaste_zin': 'Dit is een afspraak van jullie groep. De app houdt niets bij en dwingt niets af. Zet er geen geldbedrag in.',
@@ -3555,6 +3555,7 @@ export const nl = {
   'meldingen.over': 'Over {naam}',
   'meldingen.in_groep': 'In {groep}',
   'meldingen.gemeld_op': 'Gemeld op {datum}',
+  'meldingen.escalatie_afspraak': 'Niemand anders in de groep kan deze melding beoordelen.',
   'meldingen.escalatie':
     'Deze melding gaat over een beheerder van de groep, dus de groep kan hem niet zelf beoordelen.',
   'meldingen.toelichting_kop': 'Toelichting van de melder',

@@ -36,3 +36,7 @@ terwijl het scherm "gaat naar een andere beheerder" zegt.
 Aanname in de uitwerking: de route geldt alleen voor een melding over een afspraak, en alleen als er naast de schrijver
 en de melder geen andere actieve beheerder is. Met een derde beheerder kijkt de platformbeheerder niet mee (de les van
 0297, K2). Meldingen over een lid of een bericht houden hun twee routes; daar bestaat hetzelfde gat en dat blijft staan.
+
+Daarbij horen twee teksten (besluit Quinten, dezelfde dag): onder de knop "Is er niemand anders die hem kan
+beoordelen, dan komt hij bij ons terecht", en bij de platformbeheerder, alleen bij een melding over een afspraak,
+"Niemand anders in de groep kan deze melding beoordelen".
