@@ -78,6 +78,16 @@ export const BRUGGEN: readonly Brug[] = [
     reden: 'migratie 0420 (QS8-969) staat nog niet op productie; de eigen indienmomenten voor de statistiek',
   },
   {
+    pad: 'tests/rls/quorumgat.test.ts',
+    sleutel: 'mijn_weken_zonder_termijn',
+    reden: 'migratie 0431 (QS8-1053) staat nog niet op productie; de JWT-toetsen van tekst A',
+  },
+  {
+    pad: 'src/modules/completions/approvals.ts',
+    sleutel: 'mijn_weken_zonder_termijn',
+    reden: 'migratie 0431 (QS8-1053) staat nog niet op productie; tekst A op Vandaag. Stond met de hand in database.types.ts (QS8-569)',
+  },
+  {
     pad: 'src/modules/buddies/aanvragers.tijdelijk.ts',
     sleutel: 'aanvragers_van_groep',
     reden: 'migratie 0425 (QS8-1028) staat nog niet op productie; de naam van een onbekende aanvrager',

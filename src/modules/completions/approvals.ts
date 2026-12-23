@@ -1,3 +1,6 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { z } from 'zod';
+
 import type { Database } from '../../lib/database.types';
 import { reportError } from '../../lib/observability';
 import { eigenKanaal, gedeeldAbonnement } from '../../lib/realtime';
@@ -616,17 +619,29 @@ export async function fetchBevestigingsstanden(
  * ⚠️ Werpt niet, zoals `fetchBevestigingsstanden()`: dit is een bijschrift onder een week. Valt het weg, dan staat er
  *    wat er vóór dit issue stond.
  */
+const zonderTermijnSchema = z.array(z.object({ weekly_goal_id: z.string().uuid() }));
+
 export async function fetchWekenZonderTermijn(weekdoelIds: readonly string[]): Promise<ReadonlySet<string>> {
   if (weekdoelIds.length === 0) return new Set();
   // De grens staat hier en niet bij de aanroeper: de RPC weigert meer dan IDS_PER_VERZOEK.
   const ids = weekdoelIds.slice(0, IDS_PER_VERZOEK);
 
-  const { data, error } = await supabase().rpc('mijn_weken_zonder_termijn', { p_weekly_goal_ids: [...ids] });
+  // ⚠️ Typebrug: 0431 staat nog niet op productie, dus de functie staat nog niet in `database.types.ts`, en dat bestand
+  //    werk je niet met de hand bij (QS8-569). Na de uitrol `npm run types:db`, deze cast weg en de ingang uit
+  //    `tests/beloftes/typebrug-register.ts`. Tot dan toetst `zonderTermijnSchema` de rijen.
+  const { data, error } = await (supabase() as unknown as SupabaseClient).rpc('mijn_weken_zonder_termijn', {
+    p_weekly_goal_ids: [...ids],
+  });
   if (error) {
     reportError(error, 'approvals.zonderTermijn');
     return new Set();
   }
-  return new Set((data ?? []).map((rij) => rij.weekly_goal_id));
+  const rijen = zonderTermijnSchema.safeParse(data ?? []);
+  if (!rijen.success) {
+    reportError(rijen.error, 'approvals.zonderTermijn.parse');
+    return new Set();
+  }
+  return new Set(rijen.data.map((rij) => rij.weekly_goal_id));
 }
 
 /**
