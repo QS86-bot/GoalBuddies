@@ -705,12 +705,12 @@ export function Meldingen({ userId }: { readonly userId: string }) {
   return (
     <Card>
       <Sectie kop={t('profiel.meldingen')} hulp={uitlegBij(stand)}>
+        {/* Eén van de twee tegelijk, en daarom één keuze en niet twee losse (QS8-1024). */}
         {stand === 'uit' ? (
           <Button symbool="bell-outline" busy={bezig} onPress={() => void zetAan()}>
             {t('profiel.meldingen_aanzetten')}
           </Button>
-        ) : null}
-        {stand === 'aan' ? (
+        ) : stand === 'aan' ? (
           <Button busy={bezig} onPress={() => void zetUit()}>
             {t('profiel.meldingen_uitzetten')}
           </Button>

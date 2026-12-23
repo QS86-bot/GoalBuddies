@@ -31,6 +31,7 @@ import {
   Wachtbalk,
   Knoppenrij,
   Toelichting,
+  knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 import { MetProfiel } from '@/schermen/profiel';
@@ -579,5 +580,6 @@ async function laad(goalId: string, mijlpaalId: string | null): Promise<Geladen>
 
 const styles = StyleSheet.create({
   blokken: { gap: space.blokGap },
-  knoppen: { flexDirection: 'row', flexWrap: 'wrap', gap: space.blokGap - 3, alignItems: 'center' },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  knoppen: knoppenrij,
 });

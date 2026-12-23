@@ -9,6 +9,7 @@ import { Bevestiging } from './Bevestiging';
 import { Button } from './Button';
 import { Body, Caption } from './Text';
 import { Toelichting } from './Toelichting';
+import { knoppenrij } from './Knoppenrij';
 
 /**
  * Het aanbod om een weekpas achteraf in te zetten — QS8-827, besluit ⚑6/7 van QS8-756.
@@ -209,5 +210,6 @@ export function WeekpasAchteraf({ aanbod, voorraad }: Props) {
 const styles = StyleSheet.create({
   blok: { gap: space.blokGap - 3 },
   aanbod: { borderLeftWidth: 3, paddingLeft: 10 },
-  knoppen: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space.blokGap - 3 },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  knoppen: knoppenrij,
 });

@@ -28,6 +28,7 @@ import {
   Screen,
   Subheading,
   useTerug,
+  knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -418,18 +419,21 @@ function BeoordeelKaart({
             multiline
             maxLength={1000}
             placeholder={t('beoordeling.vraag_hint')}
+            knoppen={
+              <>
+                <Button symbool="send"
+                  variant="primair"
+                  busy={bezig === 'meer'}
+                  onPress={() => void verstuur('more_info')}
+                >
+                  {t('beoordeling.vraag_versturen')}
+                </Button>
+                <Button variant="stil" onPress={() => zetVraagt(false)}>
+                  {t('beoordeling.toch_niet')}
+                </Button>
+              </>
+            }
           />
-          <Button symbool="send"
-            variant="primair"
-            block
-            busy={bezig === 'meer'}
-            onPress={() => void verstuur('more_info')}
-          >
-            {t('beoordeling.vraag_versturen')}
-          </Button>
-          <Button variant="stil" block onPress={() => zetVraagt(false)}>
-            {t('beoordeling.toch_niet')}
-          </Button>
         </>
       ) : (
         /*
@@ -458,5 +462,6 @@ const styles = StyleSheet.create({
   lijst: { gap: space.blokGap },
   kop: { flexDirection: 'row', alignItems: 'center', gap: 11 },
   kopTekst: { flex: 1, gap: 2 },
-  acties: { flexDirection: 'row', gap: space.blokGap - 3, flexWrap: 'wrap' },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  acties: knoppenrij,
 });

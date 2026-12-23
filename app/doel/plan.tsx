@@ -28,6 +28,7 @@ import {
   Wachtbalk,
   Sectie,
   Toelichting,
+  Knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 import { AiToestemming, GevoeligheidsVraag, type Gevoeligheid } from '@/schermen/doel';
@@ -358,12 +359,14 @@ function PlanVoorstel({
         </Sectie>
       </Card>
 
-      <Button variant="primair" block busy={bezig} onPress={bevestig}>
-        {t('plan.goed_zo')}
-      </Button>
-      <Button variant="stil" block onPress={opnieuw}>
-        {t('plan.anders')}
-      </Button>
+      <Knoppenrij>
+        <Button variant="primair" busy={bezig} onPress={bevestig}>
+          {t('plan.goed_zo')}
+        </Button>
+        <Button variant="stil" onPress={opnieuw}>
+          {t('plan.anders')}
+        </Button>
+      </Knoppenrij>
     </>
   );
 }
