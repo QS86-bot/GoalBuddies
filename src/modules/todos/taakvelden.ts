@@ -1,5 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
+import type { Database } from '../../lib/database.types.correcties';
+
 /**
  * De verzoeken rond de afhandeldatum en de omschrijving van een to-do — QS8-906, migratie 0383.
  *
@@ -8,13 +10,10 @@ import type { SupabaseClient } from '@supabase/supabase-js';
  *    de validatie, de melding en `reportError` omheen.
  *
  * ⚠️ **De tabelnamen en de kolommen staan letterlijk in elke keten**: `kolomrechten:controle` leest ze eruit.
- *
- * ⚠️ Typebrug: `todo_details` en `todo_omschrijvingen` staan nog niet in `src/lib/database.types.ts`; ze komen erin met
- *    `npm run types:db` na de uitrol van de migratie. Tot dan neemt deze module een ongetypeerde client, en de wekker
- *    staat in `BRUGGEN` in `tests/beloftes/typebrug-register.ts`.
+
  */
 
-export type TaakveldenDb = Pick<SupabaseClient, 'from'>;
+export type TaakveldenDb = Pick<SupabaseClient<Database>, 'from'>;
 
 /** De kolommen van de taak zelf. */
 export const KOLOMMEN = 'id, body, done_at, order_index, created_at, visibility, shared_group_id';

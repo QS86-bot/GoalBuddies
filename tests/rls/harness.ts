@@ -335,10 +335,9 @@ export async function beantwoordMetNee(goalIds: readonly string[]): Promise<void
 
     const rijen = data.map((g) => ({ goal_id: g.id, user_id: g.owner_id, antwoord: 'nee' }));
     if (rijen.length === 0) continue;
-    // `as never`: de tabel staat nog niet in de gegenereerde typen, zie `gevoeligheid.tijdelijk.ts`.
     const { error: fout } = await admin
-      .from('doel_gevoeligheid' as never)
-      .upsert(rijen as never, { onConflict: 'goal_id', ignoreDuplicates: true });
+      .from('doel_gevoeligheid')
+      .upsert(rijen, { onConflict: 'goal_id', ignoreDuplicates: true });
     if (fout) throw new Error(`antwoord "nee" zetten mislukt: ${fout.message}`);
   }
 }

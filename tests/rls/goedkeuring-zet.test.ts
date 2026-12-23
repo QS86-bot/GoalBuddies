@@ -1,4 +1,3 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { adminDb, createTestUser, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
@@ -48,9 +47,8 @@ async function groep(eigenaar: TestUser, naam: string): Promise<{ id: string; co
   return { id: d.group.id, code: d.group.invite_code };
 }
 
-// ⚠️ `database.types.ts` kent `goedkeuring_verplicht` pas na de uitrol van 0387 (zie `goedkeuring.tijdelijk.ts`).
 async function verplicht(groupId: string): Promise<boolean> {
-  const { data } = await (adminDb() as unknown as SupabaseClient).from('groups').select('goedkeuring_verplicht').eq('id', groupId).single();
+  const { data } = await adminDb().from('groups').select('goedkeuring_verplicht').eq('id', groupId).single();
   return data?.goedkeuring_verplicht === true;
 }
 

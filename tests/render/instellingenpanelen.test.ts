@@ -82,7 +82,7 @@ vi.mock('@/shared/ui/Button', async (orig) => {
   };
 });
 
-const { Instellingenscherm } = await import('@/schermen/instellingen/Instellingenscherm');
+const { Instellingenscherm, KAARTAFSTAND } = await import('@/schermen/instellingen/Instellingenscherm');
 const { UiterlijkProvider } = await import('@/modules/uiterlijk/react');
 const { ONDERDEEL_IDS, ONDERDELEN, paneelNaastLijst } = await import('@/schermen/instellingen/onderdelen');
 
@@ -169,12 +169,15 @@ const primairen = () => [...document.querySelectorAll('[data-variant="primair"]'
 
 /** De bewaarknop van een paneel, voor zover het er een heeft. Alle andere panelen bewaren direct bij het kiezen. */
 const BEWAARKNOP: Record<string, string | null> = {
+  // QS8-1038: naam en foto verhuisden van Account naar Over jou, en daarmee de bewaarknop.
+  'over-jou': t('profiel.naam_bewaren'),
+  voortgang: null,
   voorkeuren: null,
   meldingen: t('profiel.herinnering_bewaren'),
   installeren: null,
   privacy: null,
   uiterlijk: null,
-  account: t('profiel.naam_bewaren'),
+  account: null,
 };
 
 describe('Instellingen: één primaire handeling waar bewaard wordt (QS8-754 AC5)', () => {
@@ -225,6 +228,39 @@ describe('Instellingen: de lijst zegt welk onderdeel getoond wordt (QS8-803)', (
     });
     expect(rijen).toStrictEqual(ONDERDELEN.map((o) => [o.id, o.id === id ? 'page' : null]));
     expect(document.querySelector('[aria-selected]')).toBeNull();
+  });
+});
+
+/**
+ * Ruimte tussen de kaarten van een profielsubpagina, zoals in InfluCoach — verzoek Quinten 23-12-2026 op #1061.
+ *
+ * ⚠️ De belofte: waar in een paneel twee kaarten onder elkaar staan, staat er `KAARTAFSTAND` tussen, en die is
+ *    11, gemeten in InfluCoach (a0c86c8: `.card { margin: 0 0 11px }`). Gemeten aan het DOM: elk element met
+ *    minstens twee kaarten (rand én hoek) als kind.
+ *
+ * IJKING — met de hand, 23-12-2026: `paneel: { gap: 0 }` in `Instellingenscherm` -> rood op elk paneel met
+ *    profiel; `KAARTAFSTAND = space.blokGap + 3` -> rood op 'is gemeten'.
+ */
+describe('Instellingen: ruimte tussen de kaarten van een subpagina (#1061)', () => {
+  it('is gemeten: 11, de kaartafstand van InfluCoach, en dat is space.blokGap', () => {
+    expect(KAARTAFSTAND).toBe(11);
+  });
+
+  const isKaart = (e: Element) => {
+    const s = getComputedStyle(e);
+    return parseFloat(s.borderTopWidth) > 0 && parseFloat(s.borderTopLeftRadius) > 0;
+  };
+
+  // App installeren heeft één kaart: daar is niets tussen. De rest moet er minstens één paar hebben, anders toetst
+  // deze test niets (een detector die niets vindt is groen).
+  const MET_PAAR = MET_PROFIEL.filter((id) => id !== 'installeren');
+  it.each(MET_PAAR)('%s: tussen twee kaarten onder elkaar staat KAARTAFSTAND', async (id) => {
+    await toon(id);
+    const houders = [...document.querySelectorAll('div')].filter(
+      (d) => [...d.children].filter(isKaart).length >= 2 && getComputedStyle(d).flexDirection !== 'row',
+    );
+    expect(houders.length, 'een paneel met minstens twee kaarten').toBeGreaterThan(0);
+    for (const h of houders) expect(parseFloat(getComputedStyle(h).rowGap), h.getAttribute('aria-label') ?? id).toBe(KAARTAFSTAND);
   });
 });
 

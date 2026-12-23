@@ -12,29 +12,29 @@ const lees = (pad: string) => readFileSync(join(WORTEL, pad), 'utf8');
 const zonderJsxCommentaar = (bron: string) => zonderCommentaar(bron).replace(/\{\s*\}/g, ' ');
 
 /**
- * De vaste ingang naar de vragenlijst staat op Profiel, direct onder de kaart Reeks — QS8-899 (was: onder Instellingen, QS8-817).
+ * De vaste ingang naar de vragenlijst staat onder Over jou — QS8-1038 (was: op Profiel onder de kaart Reeks,
+ * QS8-899; daarvoor onder Instellingen, QS8-817).
  *
  * ⚠️ **Besluit Quinten (23-11-2026, 17:06 UTC, variant B).** De kaart staat er **voor iedereen en
  *    altijd**: ook na "Niet nu" op Vandaag en ook na invullen (criterium 2). Een voorwaarde voor
- *    de kaart in het scherm (`cond ? <VragenlijstIngang …/> : null`, `cond && …`) breekt dat, en
- *    deze toets vraagt daarom dat de kaart als kaal element direct na de kaart Reeks staat.
+ *    de kaart (`cond ? <VragenlijstIngang …/> : null`, `cond && …`) breekt dat, en deze toets vraagt
+ *    daarom dat de kaart als kaal element in het paneel Over jou staat, na naam en foto.
  *
- * ⚠️ Dit is een brontoets, en dat is een grens: `app/(tabs)/profiel.tsx` laadt niet onder de
- *    rendermocks (zie de kop van `tests/render/scherm.ts`). Wat de kaart dóét, en dat de
- *    vragenlijst de parameter leest, toetst `tests/render/vragenlijst-ingang.test.ts` met de echte
- *    componenten.
+ * ⚠️ Wat de kaart dóét, en dat de vragenlijst de parameter leest, toetst
+ *    `tests/render/vragenlijst-ingang.test.ts` met de echte componenten.
  */
-describe('de vaste ingang naar de vragenlijst op Profiel', () => {
-  const profiel = zonderJsxCommentaar(lees('app/(tabs)/profiel.tsx'));
+describe('de vaste ingang naar de vragenlijst onder Over jou', () => {
+  const bron = zonderJsxCommentaar(lees('src/schermen/instellingen/Instellingenscherm.tsx'));
+  const begin = bron.indexOf('function OverJouPaneel(');
+  const paneel = bron.slice(begin, bron.indexOf('\n}\n', begin));
 
-  it('staat direct onder de kaart Reeks, zonder voorwaarde', () => {
-    expect(profiel).toMatch(/profiel\.reeks_uitleg[\s\S]*?<\/Card>\s*<VragenlijstIngang\s+profiel=\{p\}\s*\/>/);
+  it('staat in Over jou na de foto, zonder voorwaarde', () => {
+    expect(begin).toBeGreaterThan(-1);
+    expect(paneel).toMatch(/<Avatarkaart[^>]*\/>\s*<VragenlijstIngang\s+profiel=\{p\}\s*\/>/);
   });
 
-  it('is het echte kaartcomponent uit de vragenlijst, en geen kopie in het scherm', () => {
-    expect(profiel).toMatch(
-      /import\s*\{\s*VragenlijstIngang\s*\}\s*from\s*'@\/schermen\/vragenlijst'/,
-    );
-    expect(profiel).not.toMatch(/function\s+VragenlijstIngang\b/);
+  it('is het echte kaartcomponent uit de vragenlijst, en geen kopie', () => {
+    expect(bron).toMatch(/import\s*\{\s*VragenlijstIngang\s*\}\s*from\s*'@\/schermen\/vragenlijst'/);
+    expect(bron).not.toMatch(/function\s+VragenlijstIngang\b/);
   });
 });

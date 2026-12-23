@@ -3,7 +3,7 @@ import type { AddressInfo } from 'node:net';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { ONDERDEEL_IDS } from '../../src/schermen/instellingen/onderdelen';
+import { ONDERDEEL_IDS, vindOnderdeel } from '../../src/schermen/instellingen/onderdelen';
 import { nl } from '../../src/shared/i18n/nl';
 
 import { CHROMIUM_VLAGGEN } from './lettertype';
@@ -55,7 +55,7 @@ describe.skipIf(pw === null)('een onderdeel van Instellingen rechtstreeks geopen
       const pad = `/instellingen/${onderdeel}`;
       await p.goto(`${basis}${pad}`, { waitUntil: 'load' });
       // Smal is dit de titel van het scherm, breed de rij in de lijst: allebei pas als de app draait.
-      await p.getByText(nl[`instellingen.${onderdeel}_titel`], { exact: true }).first().waitFor({ timeout: 15_000 });
+      await p.getByText(nl[vindOnderdeel(onderdeel)!.titel], { exact: true }).first().waitFor({ timeout: 15_000 });
       // De sprong van QS8-1033 kwam ná het laden van het profiel; wacht dus tot de verzoeken binnen zijn.
       await p.waitForTimeout(2_000);
       expect(new URL(p.url()).pathname, 'de app sprong weg van het onderdeel').toBe(pad);
