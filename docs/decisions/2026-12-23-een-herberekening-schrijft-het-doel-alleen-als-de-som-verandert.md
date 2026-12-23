@@ -1,6 +1,6 @@
 # Een herberekening schrijft het doel alleen als de som verandert (QS8-1022)
 
-**Datum:** 23-12-2026 · **Besluit:** Quinten, optie A (MC via Orchestrator B) · **Migratie:** 0369 (voorlopig nummer)
+**Datum:** 23-12-2026 · **Besluit:** Quinten, optie A (MC via Orchestrator B) · **Migratie:** 0424 (nummer van de batch van ronde 2; was 0369)
 
 ## Wat er lekte
 
@@ -36,7 +36,7 @@ weg. De rijvolgorde is een eigenschap van de tabel, dus de reparatie zit in de d
   (een eigen tabel of berekend bij het lezen). Dat is een eigen keuze en staat in `docs/ENGINEER-REVIEW.md`.
 - Een plafond aanpassen of een privéwijziging aan `goals` verschuift de rij ook. Dat doet alleen de eigenaar, en er
   volgt geen gemiste week uit.
-- Het `xmax`-spoor van het slot. Dat dicht QS8-1019 (#1037, 0367 daar), niet deze tak. Op deze tak is ook
+- Het `xmax`-spoor van het slot. Dat dicht QS8-1019 (#1037, 0422 in de batch), niet deze tak. Op deze tak is ook
   `goals.updated_at` nog leesbaar voor de groep; dat sluit #1037.
 - ⚠️ **Een sterker spoor staat er los van:** een week die Bram als `todo` zag, verdwijnt na de rollover uit
   `weekly_goals` als hij `missed` of `excused` werd. Bestond al, en staat ook in `docs/ENGINEER-REVIEW.md`.

@@ -1,10 +1,10 @@
--- 0369_een_herberekening_schrijft_het_doel_alleen_als_de_som_verandert.sql — de rij van een doel verschuift niet meer als een week sluit en de som gelijk blijft (QS8-1022)
+-- 0424_een_herberekening_schrijft_het_doel_alleen_als_de_som_verandert.sql — de rij van een doel verschuift niet meer als een week sluit en de som gelijk blijft (QS8-1022)
 --
--- ⚠️ VOORLOPIG NUMMER. Deze tak stapelt op #1006 (QS8-991, 0367/0368) en #998 (QS8-981, 0367/0368), en landt pas na
+-- ⚠️ Nummer van de batch van ronde 2 (was 0369). Deze tak stapelt op #1006 (QS8-991, 0390/0391) en #998 (QS8-981, 0403/0404), en landt pas na
 --    die twee. Het definitieve nummer volgt bij ronde 2 met `npm run migratie:hernummer`.
 --
 -- ROLLBACK-PAD:
---   Zet `recalc_goal_max_points()` terug naar 0368 van QS8-991 (`een_week_telt_haar_dagen_ook_zonder_plafond`, §2):
+--   Zet `recalc_goal_max_points()` terug naar 0391 van QS8-991 (`een_week_telt_haar_dagen_ook_zonder_plafond`, §2):
 --   create or replace, met daarin de onvoorwaardelijke `update goals g set max_points = … where g.id = target`.
 --   De trigger `weekly_goals_recalc_max_points` verandert hier niet. Geen data om terug te zetten.
 --
@@ -20,10 +20,10 @@
 --
 -- Besluit Quinten, 23-12-2026 (QS8-1022, optie A): alleen schrijven als de som verandert, en het slot op het doel houden.
 --
--- ⚠️ **Het slot blijft, en dat is de helft van deze migratie.** QS8-981 (0368, `herbereken_reeks()`) rekent erop dat
+-- ⚠️ **Het slot blijft, en dat is de helft van deze migratie.** QS8-981 (0404, `herbereken_reeks()`) rekent erop dat
 --    een wijziging van een weekdoel het doel vergrendelt. Dat deed de onvoorwaardelijke UPDATE als bijwerking. Nu het
 --    schrijven voorwaardelijk is, neemt een eigen `for no key update` die taak over, vóór de som gelezen wordt. Dezelfde
---    lock als `verdien_weekpassen()` en 0368. Een slot schrijft geen nieuwe rijversie, dus de volgorde blijft staan.
+--    lock als `verdien_weekpassen()` en 0404. Een slot schrijft geen nieuwe rijversie, dus de volgorde blijft staan.
 --
 -- ⚠️⚠️ **Wat dit níet dicht, en één pad daarvan lekt nog.** Een wijziging die de som wél verandert, verschuift de rij
 --    nog. Een plafond aanpassen of een privéwijziging aan `goals` doet alleen de eigenaar, en daar volgt geen gemiste
@@ -39,7 +39,7 @@
 --
 -- Idempotent: `create or replace`, dezelfde handtekening.
 --
--- De som staat nu in een variabele en de UPDATE heeft een voorwaarde erbij; de som-expressie zelf is die van 0368.
+-- De som staat nu in een variabele en de UPDATE heeft een voorwaarde erbij; de som-expressie zelf is die van 0391.
 -- Laat bewust vallen: set max_points = coalesce((
 -- Laat bewust vallen: ), 0)
 -- Laat bewust vallen: where g.id = target;

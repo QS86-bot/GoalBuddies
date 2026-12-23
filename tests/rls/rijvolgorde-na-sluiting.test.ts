@@ -13,7 +13,7 @@ import {
 import { psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * Sluit een week als gemist, dan verschuift het doel niet in de lijst van een groepsgenoot — QS8-1022, migratie 0369.
+ * Sluit een week als gemist, dan verschuift het doel niet in de lijst van een groepsgenoot — QS8-1022, migratie 0424.
  *
  * ⚠️⚠️ **De naad.** `sluit_verstreken_weken_af()` zet een weekdoel op `missed`, de trigger roept
  *    `recalc_goal_max_points()` aan, en die schreef het doel ook als de som gelijk bleef. Een UPDATE zet een nieuwe
