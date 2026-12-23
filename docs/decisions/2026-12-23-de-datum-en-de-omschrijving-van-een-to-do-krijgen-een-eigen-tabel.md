@@ -87,7 +87,6 @@ bijwerken.
   23-12 noemt alleen teamgroepen en automatisch gevormde groepen.
 - In een gearchiveerde groep kan een al gedeelde taak nog zijn omschrijving
   delen; een nieuwe taak delen kan daar niet. Het publiek wordt niet groter.
-
 - `src/lib/database.types.ts` kent de tabellen pas na de uitrol. Tot dan leest
   `src/modules/todos/taakvelden.ts` ongetypeerd, met een wekker in
   `tests/beloftes/typebrug-register.ts`.
