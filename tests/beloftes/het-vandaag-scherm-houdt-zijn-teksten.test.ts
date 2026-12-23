@@ -34,14 +34,13 @@ const SLEUTELS_VOOR_DE_SPLITSING: readonly string[] = [
   'bewijsfoto.weghalen',
   'commitment.begunstigde.naamloos',
   'dagzet.alleen_ik',
-  'dagzet.deel_groep',
   'dagzet.titel',
   'dagzet.uitleg',
   'dagzet.vandaag',
   'dagzet.vastleggen',
   'dagzet.voorbeeld',
-  'dagzet.zichtbaarheid',
-  'dagzet.zichtbaarheid_hint',
+  // `dagzet.zichtbaarheid`, `dagzet.zichtbaarheid_hint` en `dagzet.deel_groep` vervielen met QS8-956: de vraag is nu welke groep.
+  'dagzet.wie_leest',
   'dashboard.week_van',
   'getuigenis.afgehandeld',
   'getuigenis.titel',
@@ -131,6 +130,18 @@ const SLEUTELS_VOOR_DE_SPLITSING: readonly string[] = [
   'installeren.ios_titel',
   'installeren.ios_sluit',
   'installeren.ios_stappen',
+  // QS8-956, bewust erbij: welke groep een nieuwe Dagzet leest, en hem weer alleen voor jezelf maken.
+  'dagzet.andere_groep',
+  'dagzet.gedeeld_met',
+  'dagzet.gedeeld_rust',
+  'dagzet.geen_groep',
+  'dagzet.keuze_blijft',
+  'dagzet.keuze_laden',
+  'dagzet.keuze_mislukt',
+  'dagzet.keuze_opnieuw',
+  'dagzet.nog_geen_keuze',
+  'dagzet.toch_groep',
+  'dagzet.uitleg_groep',
 ];
 
 const WORTEL = join(__dirname, '..', '..');

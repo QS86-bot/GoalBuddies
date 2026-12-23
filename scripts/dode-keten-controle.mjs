@@ -330,10 +330,6 @@ export const WACHT_OP_EEN_BESLUIT = {
   //    (`vraagTeamafronding()` en `keurTeamafrondingGoed()`, de kaart op `app/teamdoel/[id].tsx`).
   // ⚠️ `mijn_klassementen()` (0338) stond hier tot 06-12-2026: de migratie landde vóór zijn scherm (QS8-666, 3c-db). 3c-ui heeft de aanroeper gebouwd
   //    (`fetchMijnKlassementen()` in de route `app/groep/klassementen.tsx`) en de rij is weg.
-  // ⚠️ QS8-925 (0370): de toestemming landt vóór de oppervlakken die haar lezen.
-  lid_deelt_met_groep:
-    'Leest QS8-927 (porren en de weekrij) of QS8-929 deze poort per lid, of volstaat `groep_deelleden()`? ' +
-    'Gebruikt geen van beide hem, dan hoort de functie weg.',
 };
 
 /** Bestanden waarin een aanroep als "productie" telt. Tests en scripts niet. */
@@ -724,6 +720,10 @@ export const GEDEELDE_WAARDEN = {
   // (`organization_role_events`). Twee CHECK-lijsten, één schrijver.
   organisatie_gearchiveerd: ['chat_messages', 'organization_role_events'],
   rollover: ['uurjob_aanroepen', 'uurjob_slot'],
+  // QS8-925 naast QS8-955 (0370 en 0367). Per tabel nagelopen: `doel_gevoeligheid` schrijft de client zelf
+  // (`src/modules/goals/gevoeligheid.ts`), `groep_toestemming` alleen `zet_groepstoestemming()`.
+  ja: ['doel_gevoeligheid', 'groep_toestemming'],
+  nee: ['doel_gevoeligheid', 'groep_toestemming'],
   admin: ['group_members', 'organization_members'],
   // QS8-736: `badge` is de sleutel in `xp_grootboek` (xp_na_badge) en in de payload van
   // `prestatie_gedeeld`; allebei worden geschreven (deel_prestatie() en de XP-trigger).
@@ -742,8 +742,8 @@ export const GEDEELDE_WAARDEN = {
   inactive: ['group_members', 'organization_members'],
   fitness: ['goals', 'groups', 'profiles'],
   // ⚠️ **Met de hand nagelopen per tabel, zoals de melding vraagt (QS8-379).**
-  //    `daily_moves`: `deelDagzet()` schrijft `group`, de kolom staat in de
-  //    INSERT-grant. `todo_items`: hier stond *"niets schrijft hem"*, met de
+  //    `daily_moves`: de trigger `bewaak_dagzet_groep()` (0371, QS8-956) schrijft
+  //    `group` zodra er een gekozen groep op staat en anders `private`. `todo_items`: hier stond *"niets schrijft hem"*, met de
   //    voorwaarde erbij — *kijk hier opnieuw zodra QS8-381 landt; komt er dan
   //    geen schrijver, dan hoort de waarde uit de CHECK*.
   //    ✅ **Die voorwaarde is ingetreden en de uitkomst is de andere kant op:
@@ -785,7 +785,7 @@ export const GEDEELDE_WAARDEN = {
   open: ['deadline_requests', 'doel_deelbevestiging', 'groups', 'reports'],
   other: ['goals', 'groups', 'profiles', 'reports'],
   pending: ['group_join_requests', 'weekly_goals'],
-  // ⚠️ In beide tabellen de standaard: `daily_moves` via de kolomgrant,
+  // ⚠️ In beide tabellen de standaard: `daily_moves` via `bewaak_dagzet_groep()`,
   //    `todo_items` via de default en de conjunct in `todo_items_insert` (0246).
   //    ⚠️ Sinds 0248 is dit voor `todo_items` niet meer de énige geschreven
   //    waarde: `zet_taakzichtbaarheid()` zet een gedeelde taak ook weer terug op

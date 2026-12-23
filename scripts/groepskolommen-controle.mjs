@@ -216,9 +216,16 @@ export const CENSUS = {
     groepszichtbaar: true,
     kolommen: 'id, weekly_goal_id, user_id, achieved_level, note, attachment_url, cycle_start_date, submitted_at, superseded_by',
   },
+  // ⚠️ Niet meer groepszichtbaar sinds 0371 (QS8-956): `daily_moves_select` is eigenaar-only en de groep leest alleen via
+  //    `groep_dagzetten()`. Rij 74 in 002.
   daily_moves: {
-    groepszichtbaar: true,
-    kolommen: 'id, user_id, weekly_goal_id, body, visibility, local_date, created_at',
+    groepszichtbaar: false,
+    kolommen: 'id, user_id, weekly_goal_id, body, visibility, local_date, created_at, group_id',
+  },
+  // QS8-956: je eigen standaardgroep voor een nieuwe Dagzet. Alleen de eigen rij.
+  dagzet_voorkeur: {
+    groepszichtbaar: false,
+    kolommen: 'user_id, group_id, gekozen_op',
   },
   day_checkins: {
     groepszichtbaar: false,
@@ -280,7 +287,7 @@ export const CENSUS = {
     //    een lid, en voor geen client schrijfbaar.
     kolommen: 'id, name, icon, created_by, invite_code, invite_revoked, huddle_day, tz, evidence_policy, approval_rule, season_cadence, status, last_activity_at, created_at, zichtbaarheid, approval_quorum, ontdekbaar, categorie, omschrijving, voertaal, automatisch, organization_id, klassement_aan, ruim_standaard, ooit_vindbaar',
   },
-  // ⚠️ Niet groepszichtbaar (0370, rij 69 in 002): vier policies op `user_id = auth.uid()`. Een groepsgenoot die hier
+  // ⚠️ Niet groepszichtbaar (0370, rij 73 in 002): vier policies op `user_id = auth.uid()`. Een groepsgenoot die hier
   //    iets leest, weet wie nee zei.
   groep_toestemming: {
     groepszichtbaar: false,

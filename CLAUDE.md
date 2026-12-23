@@ -631,9 +631,10 @@ Voordat er één feature gebouwd wordt:
    ⚠️ **Besloten 21-12-2026 (QS8-923): een nieuwe Dagzet is standaard zichtbaar voor
    de groep.** Bestaande Dagzetten blijven privé. Wat blijft: geen punten en geen
    goedkeuring, een dag overslaan heeft geen gevolg, nooit standaard publiek,
-   teamgroepen streng en groepen van onbekenden beschermd. Welke groep een nieuwe
-   Dagzet ziet bij een gebruiker in meer groepen, is een open vraag in `docs/decisions/2026-12-21-habit-huddle-niveau.md` §5. Nog
-   niet gebouwd (QS8-929).
+   teamgroepen streng en groepen van onbekenden beschermd. **Gebouwd in QS8-956
+   (0371): de schrijver kiest één groep; zonder keuze is een Dagzet privé.** De groep
+   leest alleen via `groep_dagzetten()`. Uitleg in
+   `docs/decisions/2026-12-23-een-dagzet-heeft-een-gekozen-groep.md`.
 
 10. **Het puntenmodel.** Plafond gehaald `+2`, vloer gehaald `+1`, week gemist `−1`,
     adempauze `0`. Elk doel heeft een puntenplafond: de som van de plafondpunten van

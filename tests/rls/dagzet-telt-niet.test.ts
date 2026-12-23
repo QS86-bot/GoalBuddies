@@ -43,16 +43,20 @@ const beschikbaar = stackBeschikbaarOfFaal(
 );
 
 /**
- * De enige twee functies die `daily_moves` mogen noemen, en waarom.
+ * De enige functies die `daily_moves` mogen noemen, en waarom.
  *
- * ⚠️ Allebei zijn het remmen: ze tellen hoeveel Dagzetten er vandaag al staan en
- *    weigeren de volgende. Ze léíden er niets uit af — geen punten, geen
- *    goedkeuring, geen reeks. Komt er een derde naam bij, dan is dat een besluit
+ * ⚠️ Een rem telt hoeveel Dagzetten er vandaag al staan en weigert de volgende; de
+ *    twee van QS8-956 geven de tekst door of trekken hem terug. Ze léíden er niets uit af — geen punten, geen
+ *    goedkeuring, geen reeks. Komt er een naam bij, dan is dat een besluit
  *    over domeinregel 9 en hoort het hier met een reden te staan.
  */
 const MAG_DAGZETTEN_NOEMEN: Readonly<Record<string, string>> = {
   begrens_dagzetten:
     'Triggerfunctie op `daily_moves` zelf: het dagplafond. Telt de rijen van vandaag en weigert de volgende; leidt er niets uit af.',
+  groep_dagzetten:
+    'QS8-956: de lezing door de ene gekozen groep. Geeft de tekst terug en telt niets: geen aantal, geen ontbrekende dag.',
+  trek_dagzet_terug:
+    'QS8-956 (V1): haalt de groep van je eigen Dagzet. Schrijft alleen `daily_moves` zelf.',
 };
 
 describe.skipIf(!rlsTestsConfigured || !beschikbaar)('de Dagzet telt niet mee', () => {

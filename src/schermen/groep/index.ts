@@ -1,4 +1,5 @@
 export { DempGroep } from './DempGroep';
+export { GroepsDagzetten, type DagzettenUitkomst } from './GroepsDagzetten';
 export { KlassementSchakelaar, leesKlassementTerug } from './KlassementSchakelaar';
 export { KlassementUitnodiging } from './KlassementUitnodiging';
 export { OntdekKaart } from './OntdekKaart';

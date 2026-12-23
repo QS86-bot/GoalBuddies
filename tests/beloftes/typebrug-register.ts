@@ -88,6 +88,11 @@ export const BRUGGEN: readonly Brug[] = [
     reden: 'migratie 0368 (QS8-977) staat nog niet op productie; `p_antwoord` van neem_aandeel gaat als `never` mee',
   },
   {
+    pad: 'src/modules/completions/dagzet-groep.ts',
+    sleutel: 'groep_dagzetten',
+    reden: 'migratie 0371 (QS8-956) staat nog niet op productie; de Dagzet met een gekozen groep',
+  },
+  {
     pad: 'tests/rls/harness.ts',
     sleutel: 'doel_gevoeligheid',
     reden: 'migratie 0367 (QS8-955) staat nog niet op productie; `beantwoordMetNee()` schrijft met `as never`',
