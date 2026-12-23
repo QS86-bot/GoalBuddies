@@ -14,18 +14,16 @@ export function PorInstelling() {
 
   return (
     <Card>
-      <Sectie kop={t('porren.instelling_titel')} hulp={t('porren.instelling_uitleg')} hulpNormaal>
-        <AsyncView
-          loading={loading}
-          error={error}
-          data={data}
-          isEmpty={() => false}
-          onRetry={herlaad}
-          empty={{ title: t('porren.instelling_titel'), body: t('porren.instelling_laden_mislukt') }}
-        >
-          {(uit) => <Keuze beginstand={uit} />}
-        </AsyncView>
-      </Sectie>
+      <AsyncView
+        loading={loading}
+        error={error}
+        data={data}
+        isEmpty={() => false}
+        onRetry={herlaad}
+        empty={{ title: t('porren.instelling_titel'), body: t('porren.instelling_laden_mislukt') }}
+      >
+        {(uit) => <Keuze beginstand={uit} />}
+      </AsyncView>
     </Card>
   );
 }
@@ -50,14 +48,14 @@ function Keuze({ beginstand }: { readonly beginstand: boolean }) {
 
   return (
     <>
-      {/* QS8-1030 (batch M): de schakelaar staat rechts, op de regel van de stand. */}
       <Schakelregel
         aan={uit}
         disabled={bezig}
         label={t('porren.instelling_schakel')}
         onPress={() => void wissel()}
-        eersteRegel="caption"
+        eersteRegel="sectiekop"
       >
+        <Sectie kop={t('porren.instelling_titel')} hulp={t('porren.instelling_uitleg')} hulpNormaal />
         <Caption>{t(uit ? 'porren.instelling_aan' : 'porren.instelling_uit')}</Caption>
       </Schakelregel>
       {fout === null ? null : <Caption danger>{fout}</Caption>}
