@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { toonCode } from '@/modules/buddies';
 import { openstaandeWerkcode, vergeetWerkcode, wordOrganisatielid } from '@/modules/organisaties';
 import { t } from '@/shared/i18n';
-import { Button, Caption, Card, Field, Screen } from '@/shared/ui';
+import { Button, Card, Field, Screen } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
 /**
@@ -53,13 +53,13 @@ export default function OrganisatieDeelnemen() {
           autoCorrect={false}
           placeholder="VYHC-2X9G-SRVH"
           {...(fout === null ? {} : { error: fout })}
+          onderschrift={invoer.trim() === '' || toonCode(invoer) === '' ? undefined : toonCode(invoer)}
+          knoppen={
+            <Button variant="primair" busy={bezig} onPress={() => void verzend()}>
+              {t('organisatie.deelnemen_knop')}
+            </Button>
+          }
         />
-        {invoer.trim() === '' || toonCode(invoer) === '' ? null : (
-          <Caption>{toonCode(invoer)}</Caption>
-        )}
-        <Button variant="primair" block busy={bezig} onPress={() => void verzend()}>
-          {t('organisatie.deelnemen_knop')}
-        </Button>
       </Card>
     </Screen>
   );

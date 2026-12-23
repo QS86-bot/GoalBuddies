@@ -8,6 +8,7 @@ import { Button } from './Button';
 import { Choice } from './Choice';
 import { Field } from './Field';
 import { Caption } from './Text';
+import { knoppenrij } from './Knoppenrij';
 
 /**
  * De optionele stap "laat je groep weten dat je even rust neemt" — QS8-753.
@@ -129,5 +130,6 @@ function Keuze({ aan, onAan, tekst, onTekst, groepen, gekozen, onKies, bezig }: 
 
 const styles = StyleSheet.create({
   blok: { gap: space.blokGap - 3 },
-  knoppen: { flexDirection: 'row', flexWrap: 'wrap', gap: space.blokGap - 3 },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  knoppen: knoppenrij,
 });

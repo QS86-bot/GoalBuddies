@@ -5,8 +5,8 @@ description: Wekelijkse gezondheidscheck van de codebase — draai dit elke vrij
 Voer een wekelijkse audit uit. Schrijf zelf geen code; lever een rapport.
 
 <!-- AUDITKOP:BEGIN — gegenereerd door `npm run auditkop` -->
-> De meeste controles draaien in CI, op elke PR en op `main`: **75 van de 88**
-> (58 op de repo, 17 op de database). Deze audit hoeft die
+> De meeste controles draaien in CI, op elke PR en op `main`: **77 van de 90**
+> (60 op de repo, 17 op de database). Deze audit hoeft die
 > niet over te doen; ga er langs als een uitkomst je verbaast, en besteed de tijd
 > aan de **13** die CI niet kan draaien.
 >

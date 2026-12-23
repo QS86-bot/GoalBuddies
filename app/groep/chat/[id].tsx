@@ -46,6 +46,7 @@ import {
   Field,
   Meldpaneel,
   Screen,
+  knoppenrij,
 } from '@/shared/ui';
 import { naarVerzending } from '@/shared/kiezers';
 import {
@@ -652,5 +653,6 @@ const styles = StyleSheet.create({
   vult: { flex: 1 },
   rijen: { gap: space.blokGap - 6, paddingBottom: space.blokGap },
   invoer: { gap: space.blokGap - 6, paddingTop: space.blokGap - 6 },
-  bijlagen: { flexDirection: 'row', gap: space.blokGap - 6 },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  bijlagen: knoppenrij,
 });
