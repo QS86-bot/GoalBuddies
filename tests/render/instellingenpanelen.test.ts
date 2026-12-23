@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { t } from '@/shared/i18n';
 
-import { renderScherm, ruimAllesOp } from './scherm';
+import { renderScherm, routeParams, ruimAllesOp } from './scherm';
 
 /**
  * De panelen van Instellingen, gerenderd zoals een gebruiker ze op een breed scherm ziet — QS8-754 AC4 en AC5.
@@ -370,5 +370,52 @@ describe('Instellingen: melding bij een por (QS8-976)', () => {
     const s = await toon('meldingen');
     await act(async () => optie(t('profiel.aan')).click());
     expect(s.tekst()).toContain('Bewaren lukte niet.');
+  });
+});
+
+/**
+ * De naam van een onderdeel staat smal één keer op het scherm, en niet als titel én als subkop — QS8-1061, punt 5.
+ *
+ * ⚠️ Op de naad: de route (`app/instellingen/[onderdeel].tsx`, die met `Screen` de titel zet) samen met het paneel.
+ *    Elk van de twee los is correct; samen stond de naam twee keer onder elkaar. Breed is de schermtitel "Profiel", en
+ *    daar blijft de subkop de enige plek in het paneel waar de naam staat.
+ */
+describe('Instellingen: de naam van het onderdeel staat er één keer (QS8-1061, punt 5)', () => {
+  const precies = (tekst: string) =>
+    [...document.querySelectorAll('body *')].filter(
+      (e) => e.children.length === 0 && (e.textContent ?? '').trim() === tekst,
+    ).length;
+
+  // ⚠️ Installeren niet: zijn kaart draagt een eigen kop `installeren.titel` met dezelfde tekst als de schermtitel. Dat
+  //    staat niet op de lijst van QS8-1061 en is daar als bevinding gemeld, niet gebouwd. Smal staat de naam er na dit
+  //    issue twee keer (de schermtitel en die kaartkop) in plaats van drie.
+  const SMAL = ONDERDELEN.filter((o) => o.id !== 'installeren');
+
+  it.each(SMAL.map((o) => [o.id, o.titel] as const))('%s: smal staat de naam er één keer', async (id, titel) => {
+    routeParams.onderdeel = id;
+    const { default: Route } = await import('../../app/instellingen/[onderdeel]');
+    await renderScherm(() => createElement(UiterlijkProvider, null, createElement(Route)));
+    expect(precies(t(titel))).toBe(1);
+  });
+
+  describe('breed', () => {
+    beforeEach(() => {
+      Object.defineProperty(document.documentElement, 'clientWidth', { value: 1280, configurable: true });
+      window.dispatchEvent(new Event('resize'));
+    });
+    afterEach(() => {
+      delete (document.documentElement as { clientWidth?: number }).clientWidth;
+      window.dispatchEvent(new Event('resize'));
+    });
+
+    it.each(ONDERDELEN.map((o) => [o.id, o.titel] as const))('%s: het paneel draagt zijn naam als subkop', async (id, titel) => {
+      await toon(id);
+      const paneel = document.querySelector(`[aria-label="${t(titel)}"]:not([role="button"])`);
+      expect(paneel).not.toBeNull();
+      const kop = [...paneel!.querySelectorAll('*')].find(
+        (e) => e.children.length === 0 && (e.textContent ?? '').trim() === t(titel),
+      );
+      expect(kop).toBeDefined();
+    });
   });
 });

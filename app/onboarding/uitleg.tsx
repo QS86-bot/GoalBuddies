@@ -137,9 +137,15 @@ export default function Uitleg() {
           {t('onboarding.vorige')}
         </Button>
 
-        <Button variant="stil" onPress={() => router.replace('/onboarding/profiel')}>
-          {t('onboarding.overslaan')}
-        </Button>
+        {/*
+          ⚠️ Niet op de laatste stap (QS8-1061, punt 12): daar doet "Aan de slag" precies hetzelfde, en twee knoppen
+             met één uitkomst laten de gebruiker raden wat het verschil is.
+        */}
+        {laatste ? null : (
+          <Button variant="stil" onPress={() => router.replace('/onboarding/profiel')}>
+            {t('onboarding.overslaan')}
+          </Button>
+        )}
       </View>
     </Screen>
   );

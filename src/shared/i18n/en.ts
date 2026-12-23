@@ -371,7 +371,7 @@ export const en: Record<Sleutel, string> = {
   'uitnodiging.al_lid': 'You are in the group',
   'uitnodiging.doorsturen': 'You are being taken to the group.',
   'uitnodiging.eerst_profiel': 'Finish your profile first. The group will be waiting for you.',
-  'uitnodiging.naar_groep': 'To the group',
+  'uitnodiging.naar_groep': 'Go to the group',
   'uitnodiging.profiel_afmaken': 'Finish profile',
   'uitnodiging.al_lid_titel': 'You are already in this group',
   'uitnodiging.al_lid_tekst': 'You are already a member with this account. You do not need to join again. To invite someone else, forward this link.',
@@ -613,7 +613,7 @@ export const en: Record<Sleutel, string> = {
   'porren.gezien_knop': 'Got it',
   'porren.opnieuw': 'Try again',
   'groepdetail.beheren': 'Manage group',
-  'groepdetail.naar_groepen': 'To my groups',
+  'groepdetail.naar_groepen': 'Go to my groups',
   'deadlineverzoek.leeg_titel': 'Nothing to decide',
   'deadlineverzoek.leeg_tekst': 'As soon as someone asks for a new target date, it shows up here.',
   'deadlineverzoek.van_naar': 'From {oud} to {nieuw}.',
@@ -751,7 +751,7 @@ export const en: Record<Sleutel, string> = {
   'uiterlijk.dichtheid_ruim': 'Roomy',
   'uiterlijk.dichtheid_compact': 'Compact',
   'uiterlijk.emoji_kop': 'Emoji on achievements',
-  'uiterlijk.emoji_uitleg': 'Applies only to the emoji on achievement cards, which come later. Emoji you type yourself always stay.',
+  'uiterlijk.emoji_uitleg': 'Only affects the emoji on your achievement cards. Emoji you type yourself always stay.',
   'uiterlijk.emoji_aan': 'On',
   'uiterlijk.emoji_uit': 'Off',
   'uiterlijk.voorvertoning_label': 'Preview of your appearance',
@@ -792,7 +792,7 @@ export const en: Record<Sleutel, string> = {
   'prestaties.deel_uitleg': 'Pick one group. Everyone in that group will then see in the chat that you have this achievement: only its name, no XP or level. You can share each achievement once per group, and only a limited number a day. A shared message cannot be taken back.',
   'prestaties.deel_groep': 'Share with {groep}',
   'prestaties.deel_geen_groep': 'You are not in a group to share with yet.',
-  'prestaties.deel_geen_groep_uitleg': 'Create or join a group in the Groups tab first. Then you can share here.',
+  'prestaties.deel_geen_groep_uitleg': 'Create or join a group in the Group tab first. Then you can share here.',
   'prestaties.deel_groep_label': '{naam}: share with {groep}',
   'prestaties.deel_sluiten': 'Close',
   'prestaties.deel_gelukt': 'Shared with {groep}.',
@@ -981,7 +981,7 @@ export const en: Record<Sleutel, string> = {
   'vandaag.eyebrow_week': 'WEEK OF {datum}',
   'vandaag.eyebrow_deze': 'THIS WEEK',
   'vandaag.coulance_titel': 'Your previous week is still running',
-  'vandaag.coulance_tekst': 'Your new week has started, but you can still wrap up the week of {datum}. That window lasts twelve hours: done on Sunday evening, logged on Monday morning.',
+  'vandaag.coulance_tekst': 'Your new week has started, but you can still wrap up the week of {datum} for another twelve hours.',
   'vandaag.leeg_titel': 'No weekly goals yet',
   'vandaag.leeg_tekst': 'A weekly goal is what you want to finish this week. Give it a floor, the version you still manage on your worst week, and a ceiling. Reaching the floor counts: your streak continues. You create it on the goal it belongs to.',
   'vandaag.weekdoel_toevoegen': 'Add weekly goal',
@@ -1057,7 +1057,7 @@ export const en: Record<Sleutel, string> = {
   'weekpas.achteraf_mislukt': 'The week pass was not used. Please try again in a moment.',
   'weekpas.achteraf_niet_ingelogd': 'You are not signed in. Sign in again and try once more.',
   'weekpas.achteraf_buiten_venster': 'The time to protect that week with a week pass has passed. Your week pass is kept for next time.',
-  'weekpas.achteraf_weekbelofte': 'A week promise of yours covers that week, so a week pass cannot be used for it.',
+  'weekpas.achteraf_weekbelofte': 'A weekly promise of yours covers that week, so a week pass cannot be used for it.',
   'weekpas.achteraf_keuring_loopt': 'A weekly goal from that week is still waiting for approval. If it is approved, the week counts. If not, you can still use a week pass afterwards, while there is time.',
   'weekpas.achteraf_week_al_gedekt': 'That week is already protected.',
   'weekpas.achteraf_niet_gemist': 'That week already counts, so you do not need a week pass for it.',
@@ -1144,7 +1144,6 @@ export const en: Record<Sleutel, string> = {
   'coach.woord.unreachable':
     'This is a moment to adjust your target date, not to stop. What you have done so far stays.',
   'coach.titel': 'The Goal Coach',
-  'coach.vastgelopen': 'The Goal Coach got stuck.',
   // A goal from one sentence — QS8-201.
   'plan.titel': 'What do you want to achieve?',
   'plan.eyebrow': 'New goal',
@@ -1154,6 +1153,8 @@ export const en: Record<Sleutel, string> = {
   'plan.wanneer': 'When do you want to have it done?',
   'plan.wanneer_hint': 'A date. You can still move it later.',
   'plan.maak': 'Make my plan',
+  'plan.ontbreekt_zin': 'Write at least three characters.',
+  'plan.ontbreekt_datum': 'Pick a date first.',
   'plan.toestemming_kop': 'May an AI make your plan?',
   'plan.toestemming_tekst':
     'Your sentence and your date then go to Anthropic, the company behind this AI. Because this is about your health, we only make this plan with AI if you agree. We keep your sentence and the plan until you delete your account.',
@@ -1196,6 +1197,11 @@ export const en: Record<Sleutel, string> = {
     'Your goal is saved, but the steps are not. Add them yourself, or let the coach try again.',
   'coach.plan_zonder_weekdoel':
     'Your goal and steps are saved. Only the weekly goal is missing. Pick what you will do this week.',
+  'aifout.vastgelopen': 'The coach got stuck for a moment. Try again, or fill in your goal yourself.',
+  'aifout.zonder_toestemming': 'First say whether this goal is about your health or an addiction. Nothing was sent to the AI.',
+  'aifout.toestemming_nodig': 'This goal is about your health or an addiction. The AI only helps if you agree. Nothing was sent to the AI.',
+  'aifout.antwoord_onleesbaar': 'We could not check whether this goal may go to the AI. Nothing was sent to the AI. Try again later.',
+  'aifout.onbekende_soort': 'This request does not belong to the Goal Coach. Nothing was sent to the AI.',
   'coach.daglimiet': 'The Goal Coach has done enough for you today. It resets tomorrow. In the meantime you can add milestones yourself.',
   'coach.eyebrow': 'SIX QUESTIONS',
   'coach.zes_vragen': 'Six questions, and you may skip every one of them. The more you fill in, the better the milestones fit you, but skipping works fine.',
@@ -1481,7 +1487,7 @@ export const en: Record<Sleutel, string> = {
   'weekafsluiting.v1.label': 'What did you do?',
   'weekafsluiting.v1.hint':
     'Whatever you put here, your group sees.',
-  'weekafsluiting.v1.uit_dagzetten': 'Copy from my daily notes',
+  'weekafsluiting.v1.uit_dagzetten': 'Copy from my Daily Moves',
   'weekafsluiting.v1.uit_dagzetten_uitleg': 'Your daily notes for this week are ready. Copying puts them in the field above; you can edit them or remove them again after that.',
   'weekafsluiting.v1.voorbeeld': 'Wrote three mornings, about four hours in total.',
   'weekafsluiting.v2.label': 'What got in the way?',
@@ -1572,7 +1578,7 @@ export const en: Record<Sleutel, string> = {
   'pictogram.duim': 'Thumbs up',
   'pictogram.vergrendeld': '{naam}, still to earn',
 
-  'categorie.fitness': 'Sport',
+  'categorie.fitness': 'Fitness',
   'categorie.nutrition': 'Nutrition',
   'categorie.self_care': 'Self-care',
   'categorie.mindfulness': 'Meditation',
@@ -2010,7 +2016,7 @@ export const en: Record<Sleutel, string> = {
   'straf.geen_groep':
     'A penalty needs a witness: a group, or one person you share a group with. You are not ' +
     'in any group yet, so start there.',
-  'straf.naar_groepen': 'To your groups',
+  'straf.naar_groepen': 'Go to your groups',
   'straf.datum_voorbij':
     'This goal\u2019s target date has passed, so a penalty would apply straight away. Move your ' +
     'target date first if you still want to work on it.',
@@ -2020,7 +2026,7 @@ export const en: Record<Sleutel, string> = {
     'being done.',
   'straf.dan_geldt': 'Then this applies: {tekst}',
   'straf.tot_dan':
-    'Until that moment nobody sees this, not even your group. You can withdraw it as long ' +
+    'Until that moment nobody sees this, not even your witness. You can withdraw it as long ' +
     'as it has not taken effect.',
   'straf.ja_vastleggen': 'Yes, record this',
   'straf.terug': 'Back',
@@ -2294,7 +2300,6 @@ export const en: Record<Sleutel, string> = {
   'weekcoach.lukte_niet': 'That did not work',
   'weekcoach.geen_weekdoelen':
     'The coach did not come up with usable steps. Every step needs a floor and a ceiling, and those were missing.',
-  'weekcoach.vastgelopen': 'The coach got stuck. Try again in a moment.',
   'weekcoach.te_lang': 'This is taking longer than expected. Try again in a moment.',
   'weekcoach.zelf_toevoegen': 'Make a weekly goal yourself',
   'weekcoach.opnieuw': 'Try again',
@@ -2442,7 +2447,7 @@ export const en: Record<Sleutel, string> = {
   'beoordelen.verouderd': 'Something has changed in the list in the meantime.',
   'beoordelen.verversen': 'Refresh list',
   'beoordelen.vorige': 'Previous',
-  'beoordelen.meer_laden': 'Load more',
+  'beoordelen.meer_laden': 'Next',
   'groepscherm.wie_meedoen': 'Who is taking part',
   'groepscherm.meer_tijd': 'A buddy is asking for more time',
   'coach.poging_telt': 'Every attempt counts towards what the Goal Coach can still do for you today.',
@@ -2763,6 +2768,7 @@ export const en: Record<Sleutel, string> = {
   'tellers.vangnet': 'Safety net',
   'tellers.vangnet_uitleg': 'week passes, across all your goals',
   'tellers.vangnet_uitleg_nul': 'no week pass yet',
+  'tellers.vangnet_uitleg_een': 'week pass, across all your goals',
   'tellers.reeks': 'Streak',
   'tellers.reeks_uitleg': 'weeks in a row',
   'tellers.reeks_uitleg_een': 'week',
