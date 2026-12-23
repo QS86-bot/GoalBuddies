@@ -11,6 +11,7 @@ import { Body, Caption } from '@/shared/ui';
 export function ToestemmingUitleg() {
   const punten = [
     t('toestemming.punt_week'),
+    t('toestemming.punt_pauze'),
     t('toestemming.punt_reeks'),
     t('toestemming.punt_doel'),
     t('toestemming.punt_dagzet'),
@@ -24,6 +25,7 @@ export function ToestemmingUitleg() {
         <Body key={punt}>{`• ${punt}`}</Body>
       ))}
       <Caption>{t('toestemming.niet')}</Caption>
+      <Caption>{t('toestemming.afleiden')}</Caption>
     </View>
   );
 }

@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Gebouwd 22-12-2026 (QS8-925), migratie 0367. Landt na prompt E en QS8-947 |
 | **Besluit** | Quinten, 22-12-2026: q1 (a), q2 (a), q3 (a). Zie de reactie op QS8-925 |
-| **Raakt** | `002-domeinregel7-oppervlakken.md` rij 69 en §7a · `2026-12-21-habit-huddle-niveau.md` |
+| **Raakt** | `002-domeinregel7-oppervlakken.md` rij 72 en §7a · `2026-12-21-habit-huddle-niveau.md` |
 
 ## Wat besloten is
 
@@ -35,12 +35,23 @@
 6. **Intrekken werkt vanaf de volgende lezing.** Wat iemand al gezien heeft, is niet terug te halen. Latere
    oppervlakken maken daarom geen kopie (geen bericht of melding met de gegevens erin).
 
-## Aannames, ter bevestiging bij Quinten
+## Besluit Quinten 22-12 ronde 2
 
-* **Interpretatie van q2 door Orchestrator B, ter bevestiging bij Quinten:** "alles tegelijk" is alles uit 002 §7b, dus
-  ook de Dagzet, het klassement en porren. Tekstversie 1 noemt ze alle drie. Kiest Quinten anders, dan gaan ze er vóór
-  de merge uit. Het klassement houdt daarnaast zijn eigen schakelaar (A57, `klassement_aan`): het ja is een extra
-  voorwaarde, geen vervanging.
+Doorgegeven door Orchestrator B; alles volgt het advies.
+
+* **h1 (a):** één ja dekt alles, ook de Dagzet, het klassement en porren. Het klassement houdt daarnaast zijn eigen
+  schakelaar (A57, `klassement_aan`): het ja is een extra voorwaarde.
+* **h2 (a):** Habit Huddle-niveau geldt alleen als de uitleg echt getoond is. Het juridische risico hieronder blijft staan.
+* **h13 (a):** wie ooit vindbaar of automatisch was, krijgt nooit de vraag.
+* **h14 (a):** archiveren laat het ja vervallen.
+* **h15 (a):** de afdrukken zijn akkoord. Daarna is alleen de zin over afleiden toegevoegd; Quinten is later op 22-12
+  akkoord met die zin en met de nieuwe afdrukken.
+* **QS8-927 h3 (a):** tekstversie 1 zegt letterlijk dat de week vanaf het ja telt en niet daarvoor.
+
+De tekst zegt ook eerlijk dat anderen na een tijd kunnen vermoeden wie niets deelt (review van QS8-927).
+
+## Aannames
+
 * Een vindbare groep krijgt geen vraag en geeft niets. Het issue noemt alleen team en automatisch; dit is strenger.
 * Eén ja geldt per groep, niet voor al je groepen, en is niet wederkerig: wie nee zegt, ziet wel wie ja zei.
 * Dit ja is **geen** uitdrukkelijke toestemming voor gezondheids- of verslavingsdoelen (open vraag 12).

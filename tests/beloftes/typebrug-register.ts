@@ -64,46 +64,12 @@ export interface Vondst {
   readonly tekst: string;
 }
 
+// Prompt E rolde 0357–0366 uit (22-12-2026, QS8-853); de brug hieronder wacht op de uitrol van QS8-928.
 export const BRUGGEN: readonly Brug[] = [
-  {
-    pad: 'src/modules/goals/weekpas-achteraf.tijdelijk.ts',
-    sleutel: 'open_adempauzeroutes',
-    reden: 'migratie 0357 (QS8-874) staat nog niet op productie; de route naar een adempauze achteraf',
-  },
   {
     pad: 'src/modules/buddies/porren.tijdelijk.ts',
     sleutel: 'porbare_leden',
     reden: 'de migratie van QS8-928 staat nog niet op productie; na de uitrol `npm run types:db` en de brug weg',
-  },
-  {
-    pad: 'src/modules/buddies/klassementen.tijdelijk.ts',
-    sleutel: 'cursor_at',
-    reden: 'migratie 0358 (QS8-869) staat nog niet op productie; na de uitrol `npm run types:db` en de brug weg',
-  },
-  {
-    pad: 'src/modules/organisaties/teamafronding.tijdelijk.ts',
-    sleutel: 'teamdoel_afrondstand',
-    reden: 'migratie 0359 (QS8-878) staat nog niet op productie; na de uitrol `npm run types:db` en de brug weg',
-  },
-  {
-    pad: 'src/modules/organisaties/teamafronding.tijdelijk.ts',
-    sleutel: 'trek_teamdoel_afronding_in',
-    reden: 'migratie 0360 (QS8-884) staat nog niet op productie; de intrekking van een afrondaanvraag',
-  },
-  {
-    pad: 'src/modules/organisaties/teamafronding.tijdelijk.ts',
-    sleutel: 'teamdoelen_wachtend',
-    reden: 'migratie 0365 (QS8-883) staat nog niet op productie; het label "wacht op goedkeuring" in de lijst',
-  },
-  {
-    pad: 'src/modules/organisaties/archiveren.tijdelijk.ts',
-    sleutel: 'archiveer_organisatie',
-    reden: 'migratie 0364 (QS8-880) staat nog niet op productie; een organisatie archiveren',
-  },
-  {
-    pad: 'src/modules/organisaties/archiveren.tijdelijk.ts',
-    sleutel: 'mijn_aandeel_is_los',
-    reden: 'migratie 0364 (QS8-880) staat nog niet op productie; de melding bij een los aandeel',
   },
 ];
 
