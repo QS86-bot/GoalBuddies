@@ -56,7 +56,7 @@ describe('eigenAfrondingen', () => {
   });
 
   it('laat tokens, shadowRadius en commentaar met rust', () => {
-    expect(eigenAfrondingen('const s = { borderRadius: radius.md, borderTopRightRadius: vorm.knop };')).toEqual([]);
+    expect(eigenAfrondingen('const s = { borderRadius: radius.md, borderTopRightRadius: vorm.hoek };')).toEqual([]);
     expect(eigenAfrondingen('const s = { shadowRadius: 12 };')).toEqual([]);
     expect(eigenAfrondingen('// borderRadius: 8\nconst s = { borderRadius: radius.sm };')).toEqual([]);
   });
@@ -84,7 +84,7 @@ describe('de hoeken zelf', () => {
     expect(radius).toEqual({ sm: 2, base: 3, md: 4, pill: 999 });
   });
 
-  it('wijzen elk onderdeel de hoek van de tracker toe', () => {
-    expect(vorm).toEqual({ knop: 2, chip: 2, merkteken: 2, veld: 3, kaart: 3, melding: 3, paneel: 4, modal: 4 });
+  it('geven het blok en alles wat je aantikt of invult één hoek, die van het blok (QS8-1026)', () => {
+    expect(vorm).toEqual({ hoek: radius.md });
   });
 });
