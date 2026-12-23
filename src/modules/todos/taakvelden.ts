@@ -107,11 +107,16 @@ export async function schrijfAfhandeldatum(
 /**
  * Bewaart de omschrijving. Deelt nooit: een nieuwe rij is prive, en een bijgewerkte houdt de stand die hij had.
  * Zelfde vorm als `schrijfAfhandeldatum()`, om dezelfde reden.
+ *
+ * ⚠️ **`gezien` is de deelstand die het scherm toonde, en de update eist hem** (QS8-908). Zet een ander toestel het
+ *    delen aan terwijl dit scherm nog "niet gedeeld" toont, dan zou de nieuwe tekst zonder waarschuwing bij de groep
+ *    staan. Nu raakt de update nul rijen.
  */
 export async function schrijfOmschrijving(
   db: TaakveldenDb,
   sleutel: { readonly taakId: string; readonly userId: string },
   tekst: string,
+  gezien: string | null,
 ): Promise<Schrijfuitkomst> {
   const nieuw = await db
     .from('todo_omschrijvingen')
@@ -119,11 +124,8 @@ export async function schrijfOmschrijving(
   if (!nieuw.error) return { ok: true };
   if (nieuw.error.code !== AL_AANWEZIG) return { ok: false, fout: nieuw.error };
 
-  const bij = await db
-    .from('todo_omschrijvingen')
-    .update({ tekst: tekst })
-    .eq('todo_id', sleutel.taakId)
-    .select('todo_id');
+  const basis = db.from('todo_omschrijvingen').update({ tekst: tekst }).eq('todo_id', sleutel.taakId);
+  const bij = await (gezien === null ? basis.is('gedeeld_met', null) : basis.eq('gedeeld_met', gezien)).select('todo_id');
   if (bij.error?.code !== GEWEIGERD) return naBijwerken(bij);
 
   // ⚠️ De policy toetst de hele rij, dus een achtergebleven deling die niet meer mag, houdt ook de tekst tegen. Hij
@@ -148,6 +150,40 @@ export async function schrijfDeling(
     .eq('todo_id', taakId)
     .select('todo_id');
   return naBijwerken(bij);
+}
+
+/** Wat een groep moet laten zien om te weten of een omschrijving erheen kan. */
+export interface Deelgroep {
+  readonly id: string;
+  readonly organization_id: string | null;
+  readonly automatisch: boolean;
+  readonly ontdekbaar: boolean;
+}
+
+/**
+ * De groepen waar geen omschrijving heen gaat — dezelfde vier vragen als de policy van 0367: een teamgroep, een
+ * automatisch gevormde groep, een vindbare groep, en een groep die ooit vindbaar was (`group_events`).
+ *
+ * ⚠️ De database is de grendel; dit is alleen wat het scherm aanbiedt en belooft. `null` is *niet te zeggen*, en dan
+ *    biedt het scherm niets aan.
+ */
+export async function leesGeslotenGroepen(
+  db: TaakveldenDb,
+  groepen: readonly Deelgroep[],
+): Promise<readonly string[] | null> {
+  const nu = groepen.filter((g) => g.organization_id !== null || g.automatisch || g.ontdekbaar).map((g) => g.id);
+  const rest = groepen.map((g) => g.id).filter((id) => !nu.includes(id));
+  if (rest.length === 0) return nu;
+
+  const ooit = await db
+    .from('group_events')
+    .select('group_id')
+    .eq('event_type', 'discoverable_changed')
+    .in('group_id', rest)
+    .limit(1000);
+  if (ooit.error) return null;
+  // Elke wissel schrijft een regel, dus een groep kan er meer dan een keer in staan.
+  return [...new Set([...nu, ...(ooit.data ?? []).map((r) => (r as { group_id: string }).group_id)])];
 }
 
 /** Haalt de omschrijving weg. Nul rijen is goed: dan was er al geen. Staat onderaan, zie `verwijderTaak()`. */

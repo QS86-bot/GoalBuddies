@@ -15,6 +15,8 @@ import {
   type Schrijfuitkomst,
   type TaakMetVelden,
   type TaakveldenDb,
+  leesGeslotenGroepen,
+  type Deelgroep,
 } from './taakvelden';
 import {
   VOLGORDE_MAX,
@@ -443,6 +445,7 @@ export async function zetOmschrijving(
   userId: string,
   taakId: string,
   tekst: string,
+  gezien: string | null,
 ): Promise<Resultaat<true>> {
   const gevalideerd = omschrijvingSchema.safeParse(tekst);
   if (!gevalideerd.success) {
@@ -452,7 +455,9 @@ export async function zetOmschrijving(
   const uit =
     schoon === ''
       ? await wisOmschrijving(db(), taakId)
-      : await schrijfOmschrijving(db(), { taakId, userId }, schoon);
+      : await schrijfOmschrijving(db(), { taakId, userId }, schoon, gezien);
+  // Nul rijen bij een bestaande rij: de deelstand is elders veranderd. Zie `schrijfOmschrijving()`.
+  if (!uit.ok && uit.fout === null) return { ok: false, melding: t('lijst.elders_gewijzigd') };
   return naVeld(uit, 'todos.description', veldmelding(uit));
 }
 
@@ -471,6 +476,11 @@ export async function deelOmschrijving(
 ): Promise<Resultaat<true>> {
   const uit = await schrijfDeling(db(), taakId, groupId);
   return naVeld(uit, 'todos.shareDescription', t('lijst.omschrijving_delen_mislukt'));
+}
+
+/** De groepen waar geen omschrijving heen gaat, of `null` als dat niet te lezen is. Zie `leesGeslotenGroepen()`. */
+export async function fetchGeslotenGroepen(groepen: readonly Deelgroep[]): Promise<readonly string[] | null> {
+  return leesGeslotenGroepen(db(), groepen);
 }
 
 /**

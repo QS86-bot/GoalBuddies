@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   TAAKSELECT,
   leesTaken,
+  leesGeslotenGroepen,
   schrijfAfhandeldatum,
   schrijfDeling,
   schrijfOmschrijving,
@@ -135,7 +136,7 @@ async function volleTaak(
   const id = await taak(eigenaar, 'ZZ taak met alles', groep);
   const sleutel = { taakId: id, userId: eigenaar.id };
   expect(code(await schrijfAfhandeldatum(los(eigenaar), sleutel, DATUM))).toBe('ok');
-  expect(code(await schrijfOmschrijving(los(eigenaar), sleutel, 'ZZ omschrijving'))).toBe('ok');
+  expect(code(await schrijfOmschrijving(los(eigenaar), sleutel, 'ZZ omschrijving', null))).toBe('ok');
   if (deelOmschrijving) expect(code(await schrijfDeling(los(eigenaar), id, groep))).toBe('ok');
   return id;
 }
@@ -331,7 +332,22 @@ describe.skipIf(!rlsTestsConfigured || !STACK)('de datum en de omschrijving van 
         expect(await omschrijvingen(bob, id), 'de SELECT-policy').toBe(0);
         expect(await omschrijvingen(alice, id), 'MUST-ALLOW: de eigenaar').toBe(1);
         expect(code(await schrijfDeling(los(alice), id, null)), 'MUST-ALLOW: weghalen').toBe('ok');
+        // De naad met het scherm (QS8-908): wat de policy weigert, noemt `leesGeslotenGroepen()` dicht.
+        expect(await dicht(groep), 'het scherm biedt hier geen schakelaar aan').toEqual([groep]);
       }
+
+      async function dicht(groep: string): Promise<readonly string[] | null> {
+        const { data } = await alice.db
+          .from('groups')
+          .select('id, organization_id, automatisch, ontdekbaar')
+          .eq('id', groep)
+          .single();
+        return leesGeslotenGroepen(los(alice), [data as Parameters<typeof leesGeslotenGroepen>[1][number]]);
+      }
+
+      it('een gewone groep is niet dicht (MUST-ALLOW)', async () => {
+        expect(await dicht(samen)).toEqual([]);
+      }, TIJD);
 
       it('een teamgroep', async () => {
         await laatOrganisatieAanmaken(alice);
@@ -393,14 +409,24 @@ describe.skipIf(!rlsTestsConfigured || !STACK)('de datum en de omschrijving van 
       expect(await omschrijvingen(bob, id), 'MUST-ALLOW').toBe(1);
     }, TIJD);
 
+    // QS8-908: een scherm dat nog "niet gedeeld" toont, schrijft niets in een omschrijving die intussen gedeeld is.
+    it('bewerken met een verouderde deelstand raakt niets', async () => {
+      const id = await volleTaak(alice, samen, true);
+      const sleutel = { taakId: id, userId: alice.id };
+      const uit = await schrijfOmschrijving(los(alice), sleutel, 'ZZ geheim', null);
+      expect(uit).toEqual({ ok: false, fout: null });
+      const { data } = await los(bob).from('todo_omschrijvingen').select('tekst').eq('todo_id', id).single();
+      expect((data as { tekst: string }).tekst, 'de groep leest de nieuwe tekst niet').toBe('ZZ omschrijving');
+    }, TIJD);
+
     it('bewerken laat de deling staan; leegmaken en opnieuw schrijven niet', async () => {
       const id = await volleTaak(alice, samen, true);
       const sleutel = { taakId: id, userId: alice.id };
-      expect(code(await schrijfOmschrijving(los(alice), sleutel, 'ZZ aangepast'))).toBe('ok');
+      expect(code(await schrijfOmschrijving(los(alice), sleutel, 'ZZ aangepast', samen))).toBe('ok');
       expect(gedeeldMet(id)).toBe(samen);
 
       expect(code(await wisOmschrijving(los(alice), id))).toBe('ok');
-      expect(code(await schrijfOmschrijving(los(alice), sleutel, 'ZZ opnieuw'))).toBe('ok');
+      expect(code(await schrijfOmschrijving(los(alice), sleutel, 'ZZ opnieuw', null))).toBe('ok');
       expect(gedeeldMet(id)).toBe('null');
     }, TIJD);
   });
@@ -433,7 +459,7 @@ describe.skipIf(!rlsTestsConfigured || !STACK)('de datum en de omschrijving van 
       expect(await omschrijvingen(bob, id), 'de policy leunt alleen op gedeeld_met').toBe(0);
 
       const sleutel = { taakId: id, userId: alice.id };
-      expect(code(await schrijfOmschrijving(los(alice), sleutel, 'ZZ later')), 'bewerken loopt vast').toBe('ok');
+      expect(code(await schrijfOmschrijving(los(alice), sleutel, 'ZZ later', samen)), 'bewerken loopt vast').toBe('ok');
       expect(gedeeldMet(id)).toBe('null');
       psql(`update todo_omschrijvingen set gedeeld_met = '${samen}' where todo_id = '${id}'`);
 
@@ -479,7 +505,7 @@ describe.skipIf(!rlsTestsConfigured || !STACK)('de datum en de omschrijving van 
       for (const id of [vol, kaal, proefId(906)]) {
         const sleutel = { taakId: id, userId: bob.id };
         uit.push(code(await schrijfAfhandeldatum(los(bob), sleutel, DATUM)));
-        uit.push(code(await schrijfOmschrijving(los(bob), sleutel, 'ZZ van Bob')));
+        uit.push(code(await schrijfOmschrijving(los(bob), sleutel, 'ZZ van Bob', null)));
       }
       expect(uit).toEqual(Array(6).fill('42501'));
     }, TIJD);
@@ -501,7 +527,7 @@ describe.skipIf(!rlsTestsConfigured || !STACK)('de datum en de omschrijving van 
       const db = los(bob);
       const alsAlice = { taakId: kaal, userId: alice.id };
       expect(code(await schrijfAfhandeldatum(db, alsAlice, DATUM))).toBe('42501');
-      expect(code(await schrijfOmschrijving(db, alsAlice, 'ZZ'))).toBe('42501');
+      expect(code(await schrijfOmschrijving(db, alsAlice, 'ZZ', null))).toBe('42501');
       expect(code(await schrijfDeling(db, id, null))).toBe('nul rijen');
       await wisOmschrijving(db, id);
       const tekst = await db.from('todo_omschrijvingen').update({ tekst: 'ZZ gekaapt' }).eq('todo_id', id).select('todo_id');
@@ -515,7 +541,7 @@ describe.skipIf(!rlsTestsConfigured || !STACK)('de datum en de omschrijving van 
     const db = los(alice);
     const poging = async (tekst: string) => {
       await wisOmschrijving(db, id);
-      return code(await schrijfOmschrijving(db, { taakId: id, userId: alice.id }, tekst));
+      return code(await schrijfOmschrijving(db, { taakId: id, userId: alice.id }, tekst, null));
     };
     expect(await poging('a\u202Eb'), 'bidi').toBe('23514');
     expect(await poging('a\u200Bb'), 'nulpixel').toBe('23514');
@@ -544,8 +570,8 @@ describe.skipIf(!rlsTestsConfigured || !STACK)('de datum en de omschrijving van 
     const sleutel = { taakId: id, userId: alice.id };
     await schrijfAfhandeldatum(los(alice), sleutel, DATUM);
     await schrijfAfhandeldatum(los(alice), sleutel, '2027-02-02');
-    await schrijfOmschrijving(los(alice), sleutel, 'ZZ een');
-    await schrijfOmschrijving(los(alice), sleutel, 'ZZ twee');
+    await schrijfOmschrijving(los(alice), sleutel, 'ZZ een', null);
+    await schrijfOmschrijving(los(alice), sleutel, 'ZZ twee', null);
     await schrijfDeling(los(alice), id, samen);
     expect(stand()).toBe(voor);
   }, TIJD);

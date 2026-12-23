@@ -37,7 +37,7 @@ const SETUP_TIMEOUT = 240_000;
 const TEST_TIMEOUT = 90_000;
 
 // Woordelijk de kolomlijsten van de client. Verandert een van beide daar, dan hoort deze toets mee te veranderen.
-const GROEP_KOLOMMEN = 'id, name, icon, huddle_day, tz, status, created_at, created_by, zichtbaarheid, organization_id';
+const GROEP_KOLOMMEN = 'id, name, icon, huddle_day, tz, status, created_at, created_by, zichtbaarheid, organization_id, automatisch, ontdekbaar';
 const ORGANISATIE_KOLOMMEN = 'id, name';
 
 interface Antwoord {

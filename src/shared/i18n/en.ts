@@ -1507,7 +1507,7 @@ export const en: Record<Sleutel, string> = {
   'lijst.taak_lang': 'Keep it short: at most 500 characters.',
   'lijst.omschrijving_lang': 'Keep the description to at most 2000 characters.',
   'lijst.patch_leeg': 'Nothing was changed.',
-  'lijst.titel': 'The List',
+  'lijst.titel': 'To-do',
   'lijst.veld_label': 'New task',
   'lijst.veld_hint': 'Something small you want to tick off today.',
   'lijst.veld_plaats': 'Call the dentist',
@@ -1530,7 +1530,6 @@ export const en: Record<Sleutel, string> = {
   'lijst.hernoem_hint': 'Change what it says. The rest of the item stays as it is.',
   'lijst.hernoem_opslaan': 'Save',
   'lijst.hernoem_annuleer': 'Cancel',
-  'lijst.afgerond_op': 'Done on {datum}',
   'lijst.laden_mislukt': 'Loading the list failed.',
   'lijst.toevoegen_mislukt': 'Adding the task failed.',
   'lijst.opslaan_mislukt': 'Saving the change failed.',
@@ -1554,7 +1553,28 @@ export const en: Record<Sleutel, string> = {
     'You are not in any group yet, so there is nobody to share anything with.',
   'lijst.deel_uitleg':
     'Only the group you pick sees what you share. The rest of your list stays ' +
-    'private, and you can always undo it.',
+    'private, and you can always undo it. ' +
+    'The group never sees your date.',
+  'lijst.omschrijving_label': 'Description',
+  'lijst.omschrijving_toevoegen': 'Description',
+  'lijst.omschrijving_tonen': 'Show the full description of "{titel}"',
+  'lijst.omschrijving_inklappen': 'Collapse the description of "{titel}"',
+  'lijst.datum_label': 'Date',
+  'lijst.datum_toevoegen': 'Date',
+  'lijst.datum_te_laat': 'Overdue',
+  'lijst.datum_vandaag': 'Today',
+  'lijst.datum_morgen': 'Tomorrow',
+  'lijst.datum_over': 'In {n} days',
+  'lijst.datum_klaar': 'Done on {datum}',
+  'lijst.groep_datum': 'With a date',
+  'lijst.groep_zonder': 'Without a date',
+  'lijst.groep_klaar': 'Done',
+  'lijst.taak_half': 'The task was added, but the date or description was not saved.',
+  'lijst.omschrijving_zichtbaar': '{groep} sees your description, also when you change it later.',
+  'lijst.omschrijving_delen': 'Share description with {groep}',
+  'lijst.omschrijving_prive': 'In this group your description stays private.',
+  'lijst.elders_gewijzigd': 'This task was changed somewhere else. Check what it says now and try again.',
+  'lijst.half_bewaard': 'Part of your change was not saved. Check what it says now.',
   'lijst.invoer': 'Check what you filled in.',
   'bevestiging.taak_verwijderen.titel': 'Throw this task away?',
   'bevestiging.taak_verwijderen.uitleg':
@@ -1573,7 +1593,7 @@ export const en: Record<Sleutel, string> = {
   'bevestiging.dagzet_terugtrekken.titel': 'Make this Daily Move only for you?',
   'bevestiging.dagzet_terugtrekken.uitleg': 'The group will no longer see it. You cannot share it with the group again. Anyone who read it has read it.',
   'bevestiging.dagzet_terugtrekken.knop': 'Only for me',
-  'tab.lijst': 'List',
+  'tab.lijst': 'To-do',
 
   'deadline.argument_kort':
     'Write one sentence about what changed. Your buddies decide on this, ' +
