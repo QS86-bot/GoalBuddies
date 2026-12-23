@@ -140,6 +140,11 @@ export const BEKENDE_ONBEREIKBAAR = {
   zetOmschrijving: 'Zie `zetDetails`: zelfde module en zelfde afnemer, het scherm van QS8-908.',
   deelOmschrijving:
     'Zie `zetDetails`: zelfde module, zelfde afnemer (QS8-908). Dit is de enige schrijver van `gedeeld_met`.',
+  // QS8-907: de pure functies van To-do; het scherm van QS8-908 is de afnemer.
+  afhandellabel: 'Zie `zetDetails`: het scherm van QS8-908 toont hiermee het datumlabel van een to-do.',
+  taakVolgorde:
+    'De client-spiegel van de servervolgorde (QS8-907), onder een naadtest tegen de stack. QS8-908 is de afnemer.',
+  verschuifbaar: 'Zie `zetDetails`: QS8-908 bepaalt hiermee welke regel omhoog en omlaag krijgt.',
 };
 
 /**
@@ -150,10 +155,11 @@ export const BEKENDE_ONBEREIKBAAR = {
  *    verhoging in dezelfde wijziging als de rij en zijn reden — en dat is het
  *    hele verschil met een register dat stil kan groeien.
  */
-export const PLAFOND = 6;
+export const PLAFOND = 9;
 
 // ⚠️ Van 3 naar 6 op 23-12-2026, bij QS8-906: het datamodel van een to-do landde vóór zijn scherm. Weer naar 3 bij
 //    QS8-908, dat de drie functies aanroept.
+// ⚠️ Van 6 naar 9 bij QS8-907: de pure functies landen vóór het scherm. Weer naar 3 bij QS8-908.
 
 // ⚠️ Van 3 naar 14 op 19-11-2026, bij QS8-729: `src/modules/uiterlijk` landde vóór het
 //    scherm Uiterlijk. Weer naar 3 op dezelfde dag, bij QS8-731: het scherm en `UiterlijkProvider` zijn de
