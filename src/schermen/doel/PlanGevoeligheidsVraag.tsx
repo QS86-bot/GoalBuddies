@@ -11,7 +11,10 @@ export type Gevoeligheid = 'ja' | 'nee' | null;
  *    gevraagd" te lezen en nooit als nee.
  *
  * ⚠️ Een eigen component naast `GevoeligheidsVraag` (QS8-955): hier bestaat het doel nog niet, dus is er niets om het antwoord
- *    bij te bewaren. Het gaat alleen met de job mee. Sinds QS8-902 ook voor een to-do die nog niet bestaat (batch M).
+ *    bij te bewaren. Het gaat alleen met de job mee.
+ *
+ * ⚠️ Sinds QS8-1007 vraagt `/doel/plan` met `GevoeligKeuzeVeld` (drie keuzes, bewaard bij het doel). Dit component
+ *    blijft voor het voorstel van een to-do (QS8-902): daar is het antwoord ja of nee en gaat het met de job mee (batch M).
  */
 export function PlanGevoeligheidsVraag({
   waarde,

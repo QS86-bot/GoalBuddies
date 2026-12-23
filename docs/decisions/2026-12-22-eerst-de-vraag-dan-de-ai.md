@@ -20,13 +20,15 @@ een verslaving ging. Het voorbeeld in het veld was zelf een gezondheidsdoel.
 | Antwoord | Wat er kan |
 |---|---|
 | geen | "Maak mijn plan" staat uit; er gaat niets naar de AI |
-| nee | "Maak mijn plan" werkt zoals voorheen |
+| nee, of liever niet (QS8-1007) | "Maak mijn plan" werkt zoals voorheen; liever niet telt als gewoon doel |
 | ja | die knop verdwijnt. Er staat een toestemming met een eigen knop, en een even zware knop "Nee, ik vul het zelf in" |
 
 - Er is geen voorselectie. Een andere zin wist het antwoord.
 - De knop is de toestemming, voor deze ene aanvraag. Er is geen vinkje dat aan blijft staan.
-- De vraag is een eigen component, `src/schermen/doel/PlanGevoeligheidsVraag.tsx`. QS8-955 heeft een eigen component dat het antwoord bewaart. Hier wordt het
-  antwoord niet per doel bewaard; de tabel daarvoor is QS8-955.
+- De vraag is sinds QS8-1007 dezelfde als op `/doel/nieuw` (`GevoeligKeuzeVeld`), met dezelfde keuzes en uitleg (besluit
+  Quinten, 23-12-2026). Sinds QS8-1007 (besluit W2 = a, 23-12-2026) bewaart
+  `pasPlanToe()` het antwoord in `doel_gevoeligheid` zodra het doel er is, met dezelfde `zetGevoeligheid()` als `/doel/nieuw`.
+  Mislukt dat, dan vraagt het doelscherm het opnieuw. `/doel/sjablonen` vraagt niets en geeft `null` mee.
 
 ## De grendel aan de serverkant, zonder migratie
 

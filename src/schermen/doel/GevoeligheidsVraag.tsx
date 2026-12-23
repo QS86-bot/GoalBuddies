@@ -11,8 +11,10 @@ export function GevoeligKeuzeVeld({
   waarde,
   onKies,
   hint,
+  disabled = false,
 }: {
   readonly hint?: string;
+  readonly disabled?: boolean;
   readonly waarde: GevoeligKeuze;
   readonly onKies: (keuze: GevoeligKeuze) => void;
 }) {
@@ -27,6 +29,7 @@ export function GevoeligKeuzeVeld({
       ]}
       waarde={waarde}
       onKies={onKies}
+      disabled={disabled}
     />
   );
 }

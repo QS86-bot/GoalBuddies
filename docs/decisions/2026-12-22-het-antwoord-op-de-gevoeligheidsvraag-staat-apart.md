@@ -25,8 +25,8 @@ De waarde blijft als eigen antwoord bewaard; wie iets weigert leest de afgeleide
 - De vraag staat op *Nieuw doel* (verplicht, niets voorgeselecteerd) en op het doelscherm zolang er geen antwoord is.
 - **Er wordt nog niets geweigerd.** De grens op `goal_group_links`, de bevestiging per groep, de matcher en de
   uitnodigingskaart zijn deel c. De tekst belooft daarom alleen dat het antwoord van de gebruiker alleen is.
-- `/doel/plan` vraagt het hier niet: QS8-965 zet de vraag daar vóór de AI-aanroep. Zulke doelen krijgen haar op het
-  doelscherm.
+- `/doel/plan` stelt de vraag vóór de AI-aanroep (QS8-965) en bewaart het antwoord sinds QS8-1007 bij het nieuwe doel.
+  Doelen uit `/doel/sjablonen` krijgen haar op het doelscherm.
 
 ## Aannames
 
