@@ -1,6 +1,6 @@
 # Een groepsgenoot ziet alleen de lopende week en wat op goedkeuring wacht
 
-**Datum:** 23-12-2026 · **Issue:** QS8-1041 · **Migratie:** 0434 (nummer voorlopig, ronde 2) ·
+**Datum:** 23-12-2026 · **Issue:** QS8-1041 · **Migratie:** 0434 (batch ronde 3) ·
 **Besluit:** Quinten, 23-12-2026, optie B (reactie op QS8-1041; MC van B177, onderdeel 4)
 
 ## 1. Het spoor
@@ -114,14 +114,14 @@ Geen scherm toont oude weken van een ander, dus er was geen scherm te vervangen.
 | de vorm met een datum (drie argumenten) teruggezet | "de helper neemt geen datum aan" |
 
 ⚠️ **De stack-probe van de naadtest telt alleen de vorm met één argument.** 📏 De eerste ijking van de laatste
-mutatie werd rood op de probe en niet op de toets; daarom stond `pronargs = 1` in de probe. Sinds de batch van ronde 2 telt de probe `groepsgenoot_zichtbare_weekdoelen` met `pronargs = 0`.
+mutatie werd rood op de probe en niet op de toets; daarom stond `pronargs = 1` in de probe. Sinds de batch (ronde 3) telt de probe `groepsgenoot_zichtbare_weekdoelen` met `pronargs = 0`.
 
 **Prestatie.** 📏 Gemeten op 5000 rijen (100 doelen × 50 weken, Bram leest alles zonder filter): 0321 deed het in
 564 ms, de eerste versie van deze helper in 4033 ms, deze in 2812 ms. Een eigenaar leest in 2,8 ms (de eerste tak
 sluit kort). De rest zit in de aanroepen per rij: een week die de helper afwijst, gaat daarna nog langs
 `deelt_open_groep_met_doel()`. Dat staat als Laag in `docs/ENGINEER-REVIEW.md`, met wanneer het zwaarder wordt.
 
-### In de batch van ronde 2: aangesloten op 0420, en de prestatie terug
+### In de batch (voorbereid voor ronde 2, geland in ronde 3): aangesloten op 0420, en de prestatie terug
 
 QS8-1041 is gebouwd zonder 0420 (QS8-969), die dezelfde policy herdefinieert. In de batch geldt het strengste van
 beide, in 0434:
