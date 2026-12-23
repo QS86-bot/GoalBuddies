@@ -66,7 +66,14 @@ export interface Vondst {
 
 // Leeg sinds 22-12-2026 (QS8-853): prompt E rolde 0357–0366 uit en `npm run types:db` kent
 // alle zeven sleutels nu zelf, dus de vier bruggen zijn weg.
-export const BRUGGEN: readonly Brug[] = [];
+// Sinds 23-12-2026 (QS8-906) weer een: de twee tabellen van 0367 wachten op de volgende uitrol.
+export const BRUGGEN: readonly Brug[] = [
+  {
+    pad: 'src/modules/todos/taakvelden.ts',
+    sleutel: 'todo_omschrijvingen',
+    reden: 'de verzoeken van QS8-906 nemen een ongetypeerde client tot 0367 uitgerold is',
+  },
+];
 
 const BEWERINGEN = [
   /\bNogNietInTypes\b/,

@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { t } from '../../shared/i18n';
 import { schoneVrijeTekst, telTekens } from '../../shared/tekst';
+import { isGeldigeIsoDatum } from '../../shared/time';
 
 /**
  * De invoerregels van De Lijst — QS8-379, migratie 0246.
@@ -84,6 +85,31 @@ export const taakPatchSchema = z
   .refine((patch) => Object.keys(patch).length > 0, {
     error: () => t('lijst.patch_leeg'),
   });
+
+/** Bovengrens uit de CHECK `todo_omschrijvingen_tekst_aantal` (0367), in codepunten. */
+export const TAAK_OMSCHRIJVING_MAX = 2000;
+
+/** De grenzen uit de CHECK `todo_details_afhandeldatum_bereik` (0367). */
+export const DATUM_VROEGST = '2000-01-01';
+export const DATUM_LAATST = '2100-12-31';
+
+/** ⚠️ Leeg is hier geldig en betekent: haal de omschrijving weg. Zie `zetOmschrijving()`. */
+export const omschrijvingSchema = z
+  .string()
+  .transform(schoneVrijeTekst)
+  .refine((tekst) => telTekens(tekst) <= TAAK_OMSCHRIJVING_MAX, {
+    error: () => t('lijst.omschrijving_lang'),
+  });
+
+/** ⚠️ ISO-datums vergelijken als tekst, en dat mag pas nadat de vorm klopt. */
+export const afhandeldatumSchema = z
+  .string()
+  .trim()
+  .refine(
+    (datum) => isGeldigeIsoDatum(datum) && datum >= DATUM_VROEGST && datum <= DATUM_LAATST,
+    { error: () => t('validatie.datum_vorm') },
+  )
+  .nullable();
 
 export type TaakInvoer = z.infer<typeof taakInvoerSchema>;
 export type TaakPatch = z.infer<typeof taakPatchSchema>;
