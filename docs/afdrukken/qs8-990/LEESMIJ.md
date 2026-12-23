@@ -1,6 +1,7 @@
 # Afdrukken QS8-990
 
-Uiterlijk B, licht en donker, op 390 en 1280 breed, dubbele pixeldichtheid. Het doel heeft het ritme "een aantal keer
+Uiterlijk B en C (kleurvariant baai), licht en donker, op 390 en 1280 breed, dubbele pixeldichtheid. Opnieuw gemaakt op
+23-12-2026, na #1023 (uitklaplijsten) en de symboolknoppen van #992. Het doel heeft het ritme "een aantal keer
 per week".
 
 - `1-zonder-keuze-*`: het weekcoachscherm nadat "Zet het hele plan klaar" is aangetikt zonder dagen te kiezen.
