@@ -399,7 +399,7 @@ regel — net als bij het aantal migraties in §0.
 <!-- STAND:BEGIN — gegenereerd door `npm run stand` -->
 Migraties `0001` t/m `0421` staan in de map: **422 bestanden**,
 waarvan 3 met een letter-achtervoegsel (`0039a`, `0041a`, `0052a`).
-De nummering is aaneengesloten.
+⚠️ **Er ontbreken nummers: 0419, 0420.** Zie `migraties:controle`.
 <!-- STAND:EINDE -->
 
 ⚠️ **Dat blok is gegenereerd; met de hand bijwerken heeft geen zin.** Het was tot
