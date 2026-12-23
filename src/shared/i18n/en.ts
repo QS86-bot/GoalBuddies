@@ -864,6 +864,17 @@ export const en: Record<Sleutel, string> = {
   'meldingsoort.commitment_witness': "A stake you're a witness to",
   'meldingsoort.getuige_uitleg':
     "You'll still see the stake under Witness statements; you just won't be notified.",
+  'meldingsrust.titel': 'How do you get group news?',
+  'meldingsrust.uitleg':
+    'Whether you get group news is a separate setting. Here you only choose how it arrives. ' +
+    'Your quiet hours still apply, and a request for your approval always arrives right away.',
+  'meldingsrust.label': 'Notification calm',
+  'meldingsrust.direct': 'Right away',
+  'meldingsrust.samenvatting': 'Summary',
+  'meldingsrust.direct_uitleg': 'At most one notification per group per day.',
+  'meldingsrust.samenvatting_uitleg': 'One notification each evening about all your groups together.',
+  'meldingsrust.nog_niet':
+    'The summary is not available yet. Your choice is saved; until it exists, nothing changes in what you receive.',
   'stilteuren.titel': 'Quiet hours',
   'stilteuren.uitleg':
     "You get no notifications in this window. Anything that arrives during the quiet " +

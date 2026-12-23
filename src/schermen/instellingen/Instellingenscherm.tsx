@@ -19,6 +19,7 @@ import {
   Meldingen,
   MeldingsoortenInstelling,
   StilleUrenInstelling,
+  MeldingsrustInstelling,
 } from './MeldingenPaneel';
 import {
   TaalInstelling,
@@ -73,6 +74,7 @@ function MeldingenPaneel({ p, zet }: PaneelProps) {
         onOpgeslagen={zet}
       />
       <MeldingsoortenInstelling profiel={p} userId={p.id} onOpgeslagen={zet} />
+      <MeldingsrustInstelling profiel={p} userId={p.id} onOpgeslagen={zet} />
       <StilleUrenInstelling profiel={p} userId={p.id} onOpgeslagen={zet} />
     </>
   );

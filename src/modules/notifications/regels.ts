@@ -821,6 +821,29 @@ export function stilleUrenVelden(keuze: {
 }
 
 /**
+ * Hoe groepsnieuws binnenkomt — QS8-933, migratie 0369. Zoals
+ * `profiles.meldingsrust`.
+ *
+ * ⚠️ **Een voorkeur en geen toestemming.** Of je groepsnieuws krijgt is
+ *    `notify_group_digest` (opt-in); dit bepaalt alleen hóé. `direct` is de stand
+ *    van vóór dit issue: ten hoogste één bericht per groep per lokale dag. De
+ *    samenvatting zelf is QS8-938; tot die er is leest niets deze waarde.
+ *
+ * ⚠️ **Een kopie van de CHECK `profiles_meldingsrust_bekend`**; een test legt ze
+ *    in beide richtingen naast elkaar.
+ */
+export const MELDINGSRUST = ['direct', 'samenvatting'] as const;
+export type Meldingsrust = (typeof MELDINGSRUST)[number];
+
+/** Wat een profiel zonder keuze heeft, en wat elke bestaande rij kreeg. */
+export const STANDAARD_MELDINGSRUST: Meldingsrust = 'direct';
+
+/** Eén schrijver voor de keuze, zoals `stilleUrenVelden()`: het scherm stelt het veld niet zelf samen. */
+export function meldingsrustVelden(keuze: Meldingsrust): { readonly meldingsrust: Meldingsrust } {
+  return { meldingsrust: keuze };
+}
+
+/**
  * Het uur waarop de groepsdagmelding mag vallen — QS8-755. Eén vast uur, zodat
  * "per dag" geen kalenderrekenwerk is (correctheidsregel 7).
  */

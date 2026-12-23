@@ -1235,6 +1235,17 @@ export const nl = {
   //    het haalt alleen de onderbreking weg. Zie domeinregel 5.
   'meldingsoort.getuige_uitleg':
     'Je blijft de inzet zien bij Getuigenissen; je krijgt er alleen geen melding meer van.',
+  'meldingsrust.titel': 'Hoe krijg je groepsnieuws?',
+  'meldingsrust.uitleg':
+    'Of je groepsnieuws krijgt, staat los hiervan. Hier kies je alleen hoe het binnenkomt. ' +
+    'Je stille uren blijven gelden, en een verzoek om jouw oordeel komt altijd direct.',
+  'meldingsrust.label': 'Meldingsrust',
+  'meldingsrust.direct': 'Direct',
+  'meldingsrust.samenvatting': 'Samenvatting',
+  'meldingsrust.direct_uitleg': 'Ten hoogste één melding per groep per dag.',
+  'meldingsrust.samenvatting_uitleg': 'Eén melding per avond over al je groepen samen.',
+  'meldingsrust.nog_niet':
+    'De samenvatting is er nog niet. Je keuze wordt bewaard; tot die er is, verandert er niets aan wat je krijgt.',
   'stilteuren.titel': 'Stille uren',
   'stilteuren.uitleg':
     'In dit venster krijg je geen meldingen. Wat er tijdens de stilte binnenkomt, ' +

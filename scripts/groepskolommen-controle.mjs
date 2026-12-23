@@ -148,7 +148,7 @@ export const CENSUS = {
       'wants_own_goal, locale, focus_areas, minutes_per_day, when_i_do_it, what_breaks_it, ' +
       'notify_approval_request, notify_approval_received, notify_cycle_summary, ' +
       'notify_commitment_witness, quiet_from, quiet_to, vindbaar, platform_beheerder, ' +
-      'notify_group_digest, feeling, feeling_own',
+      'notify_group_digest, feeling, feeling_own, meldingsrust',
   },
   ai_jobs: {
     groepszichtbaar: false,
@@ -265,7 +265,7 @@ export const CENSUS = {
     //    een lid, en voor geen client schrijfbaar.
     kolommen: 'id, name, icon, created_by, invite_code, invite_revoked, huddle_day, tz, evidence_policy, approval_rule, season_cadence, status, last_activity_at, created_at, zichtbaarheid, approval_quorum, ontdekbaar, categorie, omschrijving, voertaal, automatisch, organization_id, klassement_aan, ruim_standaard, ooit_vindbaar',
   },
-  // ⚠️ Niet groepszichtbaar (0367, rij 69 in 002): vier policies op `user_id = auth.uid()`. Een groepsgenoot die hier
+  // ⚠️ Niet groepszichtbaar (0367, rij 70 in 002): vier policies op `user_id = auth.uid()`. Een groepsgenoot die hier
   //    iets leest, weet wie nee zei.
   groep_toestemming: {
     groepszichtbaar: false,
