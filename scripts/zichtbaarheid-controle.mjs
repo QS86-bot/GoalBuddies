@@ -145,6 +145,23 @@ export const OPPERVLAKKEN = new Map([
  */
 export const GEEN_OPPERVLAK = new Map([
   [
+    'functie:zichtbare_delingen',
+    'De ene voorwaarde voor wat een lid van een gedeelde notitie of foto ziet (0423, QS8-962). Sinds 0427 leest hij ' +
+      '`groups.zichtbaarheid` alleen voor V5: een bevestiging bij "beschermd" van een gevoelig doel dekt geen open ' +
+      'groep. Opengaan laat daar dus mínder zien en nooit meer, zodat `zichtbaarheid.open_uitleg` er niets over hoeft ' +
+      'te zeggen. Varieert hij ooit de andere kant op, dan hoort hij in OPPERVLAKKEN.',
+  ],
+  [
+    'functie:zet_weekdeling',
+    'Weigert met `not_confirmed` waar `zichtbare_delingen()` (0427) een gedeelde notitie of foto zou verbergen, met ' +
+      'dezelfde V5-toets. Een weigering aan de eigenaar; varieert niets wat een ander lid ziet.',
+  ],
+  [
+    'functie:mijn_weekdelingen',
+    'Geeft de eigenaar per groep `bevestigd`, met dezelfde V5-toets als `zichtbare_delingen()` (0427). Nul rijen voor ' +
+      'een ander; varieert niets wat een ander lid ziet.',
+  ],
+  [
     'functie:bevestig_delen',
     'Vergelijkt de stand die de eigenaar op zijn scherm las met `groups.zichtbaarheid` en legt hem vast (QS8-977, ' +
       '0368). Varieert niets wat een ander lid ziet: een andere stand is een weigering, en de rij is eigenaar-only.',
