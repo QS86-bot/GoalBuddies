@@ -196,6 +196,12 @@ begin
     return jsonb_build_object('ok', false, 'reason', 'quota_reached');
   end if;
 
+  -- ⚠️ Stuurtekens groeien in JSON. Zonder deze toets weigert de CHECK `ai_jobs_input_len`
+  --    ze, en een CHECK zet het begin van de tekst in de foutmelding en in het log.
+  if char_length(invoer::text) > ai_invoer_max() then
+    return jsonb_build_object('ok', false, 'reason', 'invoer_te_groot');
+  end if;
+
   insert into ai_jobs (user_id, goal_id, kind, input, input_hash)
   values (ik, null, 'todos', invoer, hash)
   returning id into nieuwe;

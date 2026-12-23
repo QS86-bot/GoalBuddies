@@ -188,8 +188,8 @@ function Invoer({
         onChangeText={setTekst}
         multiline
       />
-      <Caption>{t('lijst.teller', { n: tekens, max: TAAK_MAX })}</Caption>
       <TodoVoorstel
+        teller={t('lijst.teller', { n: tekens, max: TAAK_MAX })}
         userId={userId}
         tekst={tekst}
         klok={klok}

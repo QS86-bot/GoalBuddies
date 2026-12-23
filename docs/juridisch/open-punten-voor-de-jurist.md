@@ -85,7 +85,8 @@ de bewijzen in `docs/juridisch/privacyverklaring-onderbouwing.md`. De nummers hi
   Quinten laat dat zo tot de jurist geantwoord heeft (22-12-2026). Is de privacyverklaring hier genoeg, of moet de
   ontvanger ook op het scherm staan? Is die zin over de Doelcoach misleidend?
 * **P9. De bevestiging verdwijnt bij ontkoppelen.** Daardoor is achteraf niet aan te tonen dat iemand toestemming gaf.
-  Moet er een bewijs blijven, en hoe lang?
+  Moet er een bewijs blijven, en hoe lang? Hetzelfde geldt voor een ingesproken to-do (QS8-902): tekst en toestemming
+  worden samen gewist zodra de voorstellen klaar zijn.
 * **P10. Het antwoord op de gezondheidsvraag wordt bewaard bij de AI-aanvraag.** Dat antwoord is zelf een
   gezondheidsgegeven, en de toestemmingstekst in de app noemt dat niet. Die tekst zegt ook dat gegevens bewaard blijven
   tot je je account verwijdert; na QS8-971 klopt dat niet meer.

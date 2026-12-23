@@ -92,6 +92,10 @@ describe.skipIf(!rlsTestsConfigured)('een ingesproken lijst wordt een voorstel',
       expect(await jobs(alice)).toEqual([]);
     });
 
+    it('stuurtekens die in JSON te lang worden: een weigering, en geen fout met de tekst erin', async () => {
+      expect(await vraag(alice, '\u0001'.repeat(VOORSTEL_TEKST_MAX), 'niet_gevoelig')).toMatchObject({ ok: false, reason: 'invoer_te_groot' });
+    });
+
     it('de grens telt codepunten, net als de app', async () => {
       expect(await vraag(alice, '😀'.repeat(VOORSTEL_TEKST_MAX))).toMatchObject({ ok: true });
     });

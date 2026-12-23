@@ -5,7 +5,7 @@ import { t } from '@/shared/i18n';
 import type { AiToestemming } from '@/shared/aitoestemming';
 import { telTekens } from '@/shared/tekst';
 import { VOORSTEL_TEKST_MAX } from '@/shared/todovoorstel';
-import { Button, Caption, Card, Knoppenrij, Sectie, Wachtbalk } from '@/shared/ui';
+import { Body, Button, Caption, Card, Knoppenrij, Kopregel, Subheading, Wachtbalk } from '@/shared/ui';
 
 import { useTodoVoorstel } from './useTodoVoorstel';
 import { Voorstellenlijst, type Kalenderklok } from './Voorstellenlijst';
@@ -23,6 +23,7 @@ export function TodoVoorstel({
   tekst,
   klok,
   onKlaar,
+  teller,
   children,
 }: {
   readonly userId: string | null;
@@ -30,6 +31,8 @@ export function TodoVoorstel({
   readonly klok: Kalenderklok | null;
   /** Er staan nieuwe taken op de lijst; `verwerkt` is de tekst waar ze uit komen. */
   readonly onKlaar: (verwerkt: string) => void;
+  /** Hoeveel tekens er nog passen; staat links van de knoppen. */
+  readonly teller: string;
   readonly children: React.ReactNode;
 }) {
   const voorstel = useTodoVoorstel({ userId, tekst, onKlaar });
@@ -39,14 +42,20 @@ export function TodoVoorstel({
 
   return (
     <>
-      <Knoppenrij>
-        {fase === 'rust' || fase === 'mislukt' ? (
-          <Button variant="secundair" disabled={userId === null || !past} onPress={voorstel.vraag}>
-            {t('todovoorstel.knop')}
-          </Button>
-        ) : null}
-        {children}
-      </Knoppenrij>
+      <Kopregel
+        acties={
+          <Knoppenrij>
+            {fase === 'rust' || fase === 'mislukt' ? (
+              <Button variant="secundair" disabled={userId === null || !past} onPress={voorstel.vraag}>
+                {t('todovoorstel.knop')}
+              </Button>
+            ) : null}
+            {children}
+          </Knoppenrij>
+        }
+      >
+        <Caption>{teller}</Caption>
+      </Kopregel>
       {tekens > VOORSTEL_TEKST_MAX ? <Caption danger>{t('todovoorstel.te_lang')}</Caption> : null}
       <Paneel tekst={tekst} past={past} klok={klok} voorstel={voorstel} />
     </>
@@ -110,7 +119,8 @@ function Vraag({
       />
       {gevoelig === 'ja' ? (
         <>
-          <Sectie kop={t('todovoorstel.toestemming_kop')} hulp={t('todovoorstel.toestemming_tekst')} hulpNormaal />
+          <Subheading>{t('todovoorstel.toestemming_kop')}</Subheading>
+          <Body>{t('todovoorstel.toestemming_tekst')}</Body>
           <Button variant="secundair" block disabled={!magSplitsen} onPress={() => void onSplits('gevoelig_met_toestemming')}>
             {t('todovoorstel.toestemming_ja')}
           </Button>

@@ -10,7 +10,8 @@ import { isGeldigeIsoDatum } from '../../shared/time/zoned';
  *    gaat (`npm run edge:sync` kopieert dit bestand). Drie regels, en alle drie zijn zonder model te toetsen:
  *
  *    1. Elk voorstel noemt het stuk tekst waar het uit komt. Staat dat stuk niet in wat de gebruiker zei, dan vervalt
- *       het voorstel. Zo blijft "alleen wat jij zei" een eigenschap van de code en niet van een prompt.
+ *       het voorstel. Dat houdt een verzonnen taak tegen, geen
+ *       kwaadwillende tekst: het model kiest de woorden van de titel. De echte grens is dat de gebruiker elk voorstel keurt.
  *    2. Een datum bestaat alleen als de woorden ervoor in de tekst staan, en `datumUitWoord()` rekent hem uit.
  *    3. Er zijn er hoogstens `VOORSTELLEN_MAX`. Viel er iets weg, dan zegt `onvolledig` dat.
  *

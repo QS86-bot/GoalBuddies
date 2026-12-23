@@ -6,7 +6,7 @@ import { space } from '@/shared/theme';
 import { localDateIn, now, toonDatum, type TimeZone, type Weekday } from '@/shared/time';
 import { VOORSTEL_TITEL_MAX } from '@/shared/todovoorstel';
 import { telTekens } from '@/shared/tekst';
-import { Body, Button, Caption, Card, DatumKeuze, Field, Pictogramknop, Schakelaar, Sectie } from '@/shared/ui';
+import { Body, Button, Caption, Card, DatumKeuze, Field, Pictogramknop, Schakelaar, Subheading } from '@/shared/ui';
 
 import type { Voorstelregel } from './voorstel-toevoegen';
 
@@ -47,7 +47,8 @@ export function Voorstellenlijst({
 
   return (
     <>
-      <Sectie kop={t('todovoorstel.kop')} hulp={t('todovoorstel.kop_uitleg')} hulpNormaal />
+      <Subheading>{t('todovoorstel.kop')}</Subheading>
+      <Caption>{t('todovoorstel.kop_uitleg')}</Caption>
       {onvolledig ? <Caption>{t('todovoorstel.onvolledig')}</Caption> : null}
       {regels.map((regel) => (
         <Voorstelkaart key={regel.id} regel={regel} bezig={bezig} klok={klok} onWijzig={onWijzig} />
