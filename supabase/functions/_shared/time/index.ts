@@ -69,6 +69,7 @@ export {
   normaliseerZone,
   tijdzones,
   daysBetween,
+  etmaalTot,
   isGeldigeIsoDatum,
   isGeldigeTijdzone,
   localDateIn,

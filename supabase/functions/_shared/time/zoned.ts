@@ -405,3 +405,19 @@ export function daysBetween(from: IsoDate, to: IsoDate): number {
     Date.UTC(b.year, b.month - 1, b.day) - Date.UTC(a.year, a.month - 1, a.day);
   return Math.round(diff / msPerDay);
 }
+
+/**
+ * Het etmaal dat op `datum` om `uur` lokale tijd eindigt — QS8-938.
+ *
+ * Voor een bericht dat één keer per dag over "het nieuws sinds de vorige keer" gaat.
+ * Opeenvolgende datums sluiten precies aan: de `tot` van vandaag is de `van` van
+ * morgen, ook als de klok die nacht verspringt. Een venster van "24 uur terug" doet
+ * dat niet: rond een klokwissel valt er een uur nieuws tussenuit of telt het dubbel.
+ */
+export function etmaalTot(tz: TimeZone, datum: IsoDate, uur: number): { van: Date; tot: Date } {
+  const op = (d: IsoDate): Date => {
+    const { year, month, day } = parseIsoDate(d);
+    return utcFromZoned(tz, year, month, day, uur);
+  };
+  return { van: op(addDays(datum, -1)), tot: op(datum) };
+}
