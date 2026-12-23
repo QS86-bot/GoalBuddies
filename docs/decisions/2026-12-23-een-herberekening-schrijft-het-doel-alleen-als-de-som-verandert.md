@@ -27,10 +27,19 @@ weg. De rijvolgorde is een eigenschap van de tabel, dus de reparatie zit in de d
 
 ## Wat hiermee niet dicht is
 
-- Een wijziging die de som wél verandert (een plafond, een week op `excused`) verschuift de rij nog. Daar volgt geen
-  gemiste week uit: een pauze is sinds QS8-923 zichtbaar, en een plafond wijzigt alleen de eigenaar.
-- Een privéwijziging van de eigenaar aan `goals` verschuift de rij ook. Daar volgt evenmin een gemiste week uit.
-- Het `xmax`-spoor van het slot. Dat dicht QS8-1019 (#1037, 0367 daar), niet deze tak.
+- ⚠️⚠️ **Een week die op `excused` gaat, verschuift de rij nog, en dat lekt.** Een adempauze met terugwerkende kracht
+  (`plan_adempauze()`) zet alleen weken op `missed` of `carried` op `excused`. De som daalt, het doel wordt geschreven
+  en springt achteraan. Een pauze is vandaag níet zichtbaar voor de groep: 0307 (besluit Quinten) draaide dat terug,
+  en QS8-923 is nog niet gebouwd (QS8-929). Een groepsgenoot leest dus nog steeds dát er een gemiste week was.
+  📏 Gevonden door de security-review van deze tak en nagemeten: `weekly_goals_select` verbergt `excused` voor een
+  groepsgenoot, `breathers_select` is eigenaar-only. Dichtzetten vraagt `max_points` buiten het leesrecht van de groep
+  (een eigen tabel of berekend bij het lezen). Dat is een eigen keuze en staat in `docs/ENGINEER-REVIEW.md`.
+- Een plafond aanpassen of een privéwijziging aan `goals` verschuift de rij ook. Dat doet alleen de eigenaar, en er
+  volgt geen gemiste week uit.
+- Het `xmax`-spoor van het slot. Dat dicht QS8-1019 (#1037, 0367 daar), niet deze tak. Op deze tak is ook
+  `goals.updated_at` nog leesbaar voor de groep; dat sluit #1037.
+- ⚠️ **Een sterker spoor staat er los van:** een week die Bram als `todo` zag, verdwijnt na de rollover uit
+  `weekly_goals` als hij `missed` of `excused` werd. Bestond al, en staat ook in `docs/ENGINEER-REVIEW.md`.
 
 ## De meting achter de toets
 

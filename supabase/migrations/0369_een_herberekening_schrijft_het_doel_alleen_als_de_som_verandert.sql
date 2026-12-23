@@ -25,13 +25,17 @@
 --    schrijven voorwaardelijk is, neemt een eigen `for no key update` die taak over, vóór de som gelezen wordt. Dezelfde
 --    lock als `verdien_weekpassen()` en 0368. Een slot schrijft geen nieuwe rijversie, dus de volgorde blijft staan.
 --
--- ⚠️ **Wat dit níet dicht.** Een wijziging die de som wél verandert (een plafond aanpassen, een week op `excused`)
---    verschuift de rij nog. Dat is geen gemiste week: een pauze is sinds QS8-923 zichtbaar voor de groep, en een
---    plafond wijzigt alleen de eigenaar. Een privéwijziging van de eigenaar aan `goals` zelf verschuift de rij ook;
---    daar volgt evenmin een gemiste week uit. Het `xmax`-spoor van het slot dicht QS8-1019 (#1037), niet deze tak.
+-- ⚠️⚠️ **Wat dit níet dicht, en één pad daarvan lekt nog.** Een wijziging die de som wél verandert, verschuift de rij
+--    nog. Een plafond aanpassen of een privéwijziging aan `goals` doet alleen de eigenaar, en daar volgt geen gemiste
+--    week uit. **Maar een week die op `excused` gaat wel:** een adempauze met terugwerkende kracht (`plan_adempauze()`)
+--    zet alleen `missed` of `carried` op `excused`, de som daalt, en het doel springt achteraan. Een pauze is vandaag
+--    níet zichtbaar voor de groep (0307 draaide dat terug; QS8-923 is nog niet gebouwd), dus dat verraadt een gemiste
+--    week. Open, staat in `docs/ENGINEER-REVIEW.md`; dichtzetten vraagt `max_points` buiten het leesrecht van de groep,
+--    en dat is een eigen keuze. Het `xmax`-spoor van het slot dicht QS8-1019 (#1037), niet deze tak.
 --
--- ⚠️ **Geen trigger op `goals` verliest hiermee iets.** `goals_touch` zet alleen `updated_at` (sinds QS8-1019 niet meer
---    leesbaar voor de groep), en `badges_na_doel` en `goals_systeembericht` vuren alleen op een statuswissel van het doel.
+-- ⚠️ **Geen trigger op `goals` verliest hiermee iets.** `goals_touch` zet alleen `updated_at` (pas na QS8-1019, #1037,
+--    niet meer leesbaar voor de groep; op deze tak nog wel), en `badges_na_doel` en `goals_systeembericht` vuren alleen
+--    op een statuswissel van het doel.
 --
 -- Idempotent: `create or replace`, dezelfde handtekening.
 --
