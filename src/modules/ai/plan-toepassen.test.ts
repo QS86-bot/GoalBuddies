@@ -122,6 +122,12 @@ describe('pasPlanToe — het antwoord op de gezondheidsvraag (QS8-1007)', () => 
     expect(zetGevoeligheid).toHaveBeenCalledExactlyOnceWith('doel-1', 'liever_niet');
   });
 
+  it('bewaart het antwoord ná de mijlpalen, anders laat 0419 het meteen vervallen (QS8-1049)', async () => {
+    await pasPlanToe('gebruiker-1', rijen(), KLOK, 'nee');
+    const mijlpalen = insert.mock.invocationCallOrder[0] ?? Infinity;
+    expect(zetGevoeligheid.mock.invocationCallOrder[0]).toBeGreaterThan(mijlpalen);
+  });
+
   it('bewaart niets als er niet gevraagd is', async () => {
     await pasPlanToe('gebruiker-1', rijen(), KLOK, null);
     expect(zetGevoeligheid).not.toHaveBeenCalled();
