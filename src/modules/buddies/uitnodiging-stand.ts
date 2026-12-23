@@ -27,7 +27,7 @@ export type UitnodigingsStand =
   /** Geen antwoord: nog niet binnen, of ophalen mislukt. Dat is géén "ongeldig". */
   | { readonly soort: 'uitnodiging-onbekend' }
   | { readonly soort: 'niet-ingelogd' }
-  /** Ingelogd, het lidmaatschap wordt nog gelezen: geen knop, geen automatische stap. */
+  /** Ingelogd, het lidmaatschap wordt nog gelezen: nog geen knop. */
   | { readonly soort: 'controleren' }
   | { readonly soort: 'al-lid'; readonly groupId: string }
   | { readonly soort: 'kan-deelnemen' };
@@ -79,16 +79,6 @@ export function uitnodigingsStand(invoer: {
     default:
       return { soort: 'kan-deelnemen' };
   }
-}
-
-/**
- * Mag het scherm vanzelf toetreden? Alleen als vaststaat dat je geen lid bent.
- *
- * ⚠️ Elke toetreding kost een poging uit de dagelijkse limiet van twintig, en
- *    voor een lid is hij een no-op die er toch een kost.
- */
-export function magAutomatischToetreden(stand: UitnodigingsStand): boolean {
-  return stand.soort === 'kan-deelnemen';
 }
 
 /** Wat staat er onder de uitnodigingskaart? De enige plek die dit beslist. */

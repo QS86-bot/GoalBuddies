@@ -434,6 +434,16 @@ describe('de grendels bij het ophalen (M4: elk ervan is met de hand rood gemaakt
     expect(r!.status).toBe(404);
   });
 
+  // QS8-945: de server geeft voor een weggehaalde bundel een 404 en geen HTML meer.
+  it('een 404 op een weggehaalde bundel gaat ongewijzigd door en komt niet in de cache', async () => {
+    const w = await geinstalleerd();
+    const voor = w.caches.paden();
+    (w.context as unknown as { fetch: unknown }).fetch = async () => new Response('weg', { status: 404 });
+    const r = await haal(w, verzoek('/_expo/static/js/web/entry-weggehaald.js'));
+    expect(r!.status).toBe(404);
+    expect(w.caches.paden()).toEqual(voor);
+  });
+
   it('een navigatie die blijft hangen krijgt na de grens de bewaarde pagina', async () => {
     const snel = BRON.replace('const NAVIGATIE_GRENS_MS = 5000;', 'const NAVIGATIE_GRENS_MS = 20;');
     expect(snel).not.toBe(BRON);
