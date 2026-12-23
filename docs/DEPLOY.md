@@ -713,6 +713,11 @@ het raakt het hele AVG-verwijderpad:
   uur. ⚠️ **Volgorde van uitrollen: eerst de migratie, dan `rollover`** — de nieuwe
   rollover roept een functie aan die zonder de migratie niet bestaat (een fout per
   uur in Sentry, geen schade);
+  Sinds `0367` (QS8-970) geldt hetzelfde voor de **profielfoto**:
+  `verlopen_avatars()` wijst de foto van een account zonder profiel aan en dezelfde
+  pas wist hem. ⚠️ Ook hier eerst de migratie, dan `rollover`. **De eerste run wist
+  de foto's van álle eerder verwijderde accounts, en dat is niet terug te draaien**
+  (besluit Quinten 22-12-2026). Tel ze vlak vóór de uitrol, alleen-lezend;
 - **een groep verwijderen** laat de objecten volledig als wees achter: de cascade
   raakt alleen `chat_messages`;
 - **een weekdoel of doel verwijderen** doet hetzelfde voor `bewijsfotos`:

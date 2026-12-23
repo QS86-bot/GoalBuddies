@@ -72,6 +72,10 @@ import { neemUurjobSlot, slotAntwoord, toegangVan, type Slot } from '../_shared/
  */
 const BIJLAGE_PAS_LIMIET = 500;
 
+/** De emmers die de opruimpas langsloopt. */
+const EMMERS = ['chatfotos', 'chatdocs', 'bewijsfotos', 'avatars'] as const;
+type Emmer = (typeof EMMERS)[number];
+
 interface Profiel {
   id: string;
   week_start_day: number;
@@ -733,6 +737,34 @@ async function handelVastgelopenGoedkeuringenAf(db: Db): Promise<number> {
   return (alsnogGoedgekeurd as number | null) ?? 0;
 }
 
+// ⚠️⚠️ **De RPC-naam staat hier lettérlijk en komt niet uit de lus, en dat is
+//    een gemeten reparatie.** 📏 De eerste vorm zette de naam in het
+//    emmer-object en riep `db.rpc(emmer.rpc, …)` aan. Dat werkt, en het maakte
+//    `keten:controle` blind: die zoekt naar een letterlijke `.rpc('naam')`, dus
+//    hij meldde **allebei** de passen als functies zonder aanroeper — ook
+//    `verlopen_chatfotos()`, die er vóór deze wijziging gewoon een had. Een
+//    refactor die een grendel uitzet is erger dan de duplicatie die hij
+//    wegneemt; zelfde klasse als `storage-controle.mjs`, dat om dezelfde reden
+//    alleen letterlijke bucketnamen vindt.
+//
+// ⚠️ Wat de lus deelt, blijft de uitvoerende helft. Alleen het opvrágen is per
+//    emmer een eigen regel, en dat is precies één ternary.
+//
+// ⚠️ **`bewijsfotos` erbij sinds QS8-692 (0315).** Een bewijsfoto van een
+//    verwijderd account blijft als wees staan — `delete from storage.objects` in
+//    de cascade wordt op productie met 42501 geweigerd — en deze pas haalt hem
+//    met `storage.remove()` weg. De RPC geeft alleen objecten waarvan de
+//    eigenaar geen profiel meer heeft.
+// ⚠️ **`avatars` erbij sinds QS8-970 (0367)**, met dezelfde toets: alleen de
+//    profielfoto van een eigenaar zonder profiel.
+async function verlopenPaden(db: Db, emmer: Emmer) {
+  if (emmer === 'avatars') return await db.rpc('verlopen_avatars', { p_limiet: BIJLAGE_PAS_LIMIET });
+  if (emmer === 'bewijsfotos') return await db.rpc('verlopen_bewijsfotos', { p_limiet: BIJLAGE_PAS_LIMIET });
+  return emmer === 'chatfotos'
+    ? await db.rpc('verlopen_chatfotos', { p_limiet: BIJLAGE_PAS_LIMIET })
+    : await db.rpc('verlopen_chatdocs', { p_limiet: BIJLAGE_PAS_LIMIET });
+}
+
 /**
  * Ruimt de verlopen chatbijlagen op en geeft terug hoeveel er weg zijn en
  * hoeveel er niet weg konden.
@@ -776,43 +808,19 @@ async function ruimVerlopenBijlagenOp(db: Db): Promise<{ opgeruimd: number; misl
   //
   // ⚠️ Geen cyclusrekenwerk: eenentwintig dagen is een leeftijd en geen week, dus
   //    dit mag in SQL staan (correctheidsregel 7).
-  // ⚠️⚠️ **De RPC-naam staat hier lettérlijk en komt niet uit de lus, en dat is
-  //    een gemeten reparatie.** 📏 De eerste vorm zette de naam in het
-  //    emmer-object en riep `db.rpc(emmer.rpc, …)` aan. Dat werkt, en het maakte
-  //    `keten:controle` blind: die zoekt naar een letterlijke `.rpc('naam')`, dus
-  //    hij meldde **allebei** de passen als functies zonder aanroeper — ook
-  //    `verlopen_chatfotos()`, die er vóór deze wijziging gewoon een had. Een
-  //    refactor die een grendel uitzet is erger dan de duplicatie die hij
-  //    wegneemt; zelfde klasse als `storage-controle.mjs`, dat om dezelfde reden
-  //    alleen letterlijke bucketnamen vindt.
-  //
-  // ⚠️ Wat de lus deelt, blijft de uitvoerende helft. Alleen het opvrágen is per
-  //    emmer een eigen regel, en dat is precies één ternary.
-  //
-  // ⚠️ **`bewijsfotos` erbij sinds QS8-692 (0315).** Een bewijsfoto van een
-  //    verwijderd account blijft als wees staan — `delete from storage.objects` in
-  //    de cascade wordt op productie met 42501 geweigerd — en deze pas haalt hem
-  //    met `storage.remove()` weg. De RPC geeft alleen objecten waarvan de
-  //    eigenaar geen profiel meer heeft.
-  async function verlopenPaden(emmer: 'chatfotos' | 'chatdocs' | 'bewijsfotos') {
-    if (emmer === 'bewijsfotos') return await db.rpc('verlopen_bewijsfotos', { p_limiet: BIJLAGE_PAS_LIMIET });
-    return emmer === 'chatfotos'
-      ? await db.rpc('verlopen_chatfotos', { p_limiet: BIJLAGE_PAS_LIMIET })
-      : await db.rpc('verlopen_chatdocs', { p_limiet: BIJLAGE_PAS_LIMIET });
-  }
-
-  const emmers = ['chatfotos', 'chatdocs', 'bewijsfotos'] as const;
+  const emmers = EMMERS;
 
   let opgeruimd = 0;
   let mislukt = 0;
-  const misluktPerEmmer: Record<(typeof emmers)[number], number> = {
+  const misluktPerEmmer: Record<Emmer, number> = {
     chatfotos: 0,
     chatdocs: 0,
     bewijsfotos: 0,
+    avatars: 0,
   };
 
   for (const emmer of emmers) {
-    const { data: verlopen, error: verlopenFout } = await verlopenPaden(emmer);
+    const { data: verlopen, error: verlopenFout } = await verlopenPaden(db, emmer);
 
     if (verlopenFout) {
       console.error(`verlopen ${emmer} ophalen mislukte: ${verlopenFout.message}`);
@@ -878,7 +886,7 @@ async function ruimVerlopenBijlagenOp(db: Db): Promise<{ opgeruimd: number; misl
  */
 async function wisBlokgewijs(
   db: Db,
-  emmer: 'chatfotos' | 'chatdocs' | 'bewijsfotos',
+  emmer: Emmer,
   paden: readonly string[],
 ): Promise<{ opgeruimd: number; mislukt: number }> {
   let opgeruimd = 0;
