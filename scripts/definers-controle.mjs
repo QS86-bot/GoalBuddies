@@ -404,6 +404,13 @@ const REGISTER = new Map([
   ['noteer_beoordelaar_weg_groep', 'Triggerfunctie op `groups`; autorisatie is de policy en de pin op die tabel.'],
   ['noteer_beoordelaar_weg_lid', 'Triggerfunctie op `group_members`; idem.'],
   [
+    'bevries_goedkeuringsdrempel',
+    'Triggerfunctie op `completions` (0111; stempel sinds QS8-1027). Schrijft alleen ' +
+      '`goals.beoordelaar_weggehaald_op` van het doel van `new.weekly_goal_id`, en alleen als ' +
+      '`auth.uid()` de eigenaar van dat doel is. Autorisatie is de INSERT-policy van `completions` ' +
+      '(alleen de eigenaar dient in) en `dien_opnieuw_in()`.',
+  ],
+  [
     'wek_groep',
     'Triggerfunctie op `chat_messages`, `week_reviews` en `chain_links`. Zet een slapende ' +
       'groep terug op `active`; de waarden zijn hardgecodeerd en de rij komt uit ' +
