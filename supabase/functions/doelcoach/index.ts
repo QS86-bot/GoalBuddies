@@ -7,7 +7,7 @@ import { meld } from '../_shared/melden.ts';
 import { metCors } from '../_shared/cors.ts';
 import {
   doelVoorDeAi,
-  gaatOverBestaandDoel,
+  leestHetAntwoord,
   planVoorDeAi,
   weigering,
   type BewaardAntwoord,
@@ -811,7 +811,7 @@ async function vraagClaude(
  * ⚠️ `alsSysteem` omzeilt RLS, dus de eigenaar staat hier als filter: het antwoord van een ander telt niet.
  */
 async function leesAntwoord(alsSysteem: Systeemclient, job: AiJob): Promise<BewaardAntwoord> {
-  if (!gaatOverBestaandDoel(job.kind) || job.goal_id === null) return { gelezen: true, antwoord: null };
+  if (!leestHetAntwoord(job.kind) || job.goal_id === null) return { gelezen: true, antwoord: null };
 
   const { data, error } = await alsSysteem
     .from('doel_gevoeligheid')
@@ -911,8 +911,8 @@ async function weigerOfClaim(
   //    invoer terug, en dan bleef de gebruiker op een job hangen die nooit loopt. `cost_cents: 0` is de werkelijke
   //    prijs; het quotum telt een 0 als voorschot (`ai_jobkosten_cent()`), en dat is hier de rem op herhalen.
   //
-  // ⚠️ **Een mijlpaaltip gaat nu helemaal niet**, ook niet van een oud tabblad of een eigen aanroep van `vraag_ai_job()`:
-  //    er wordt nergens een AI-toestemming voor bewaard. De vlag en de voorwaarden staan bij `TIP_ZONDER_TIK`.
+  // ⚠️ **Een mijlpaaltip gaat alleen bij een bewaard "nee"** (QS8-974), ook van een oud tabblad of een eigen aanroep van
+  //    `vraag_ai_job()`: dit leest `doel_gevoeligheid` zelf. De vlag en de voorwaarden staan bij `TIP_ZONDER_TIK`.
   const nee = weigering(job.kind, job.input, await leesAntwoord(alsSysteem, job));
   if (nee !== null) {
     const { error: weigerfout } = await alsSysteem
