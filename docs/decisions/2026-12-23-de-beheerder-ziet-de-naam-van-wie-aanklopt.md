@@ -1,6 +1,6 @@
 # De beheerder ziet de naam van wie aanklopt (QS8-1028)
 
-**Datum:** 23-12-2026 · **Besluit:** Quinten, optie A op QS8-1028 · **Migratie:** 0420 (voorlopig nummer)
+**Datum:** 23-12-2026 · **Besluit:** Quinten, optie A op QS8-1028 · **Migratie:** 0425 (nummer van de batch van ronde 2; was 0420)
 
 ## Wat er was
 
@@ -32,7 +32,7 @@ hint onder het berichtveld:
    blokkeert, zijn naam daar anders voorgoed liet staan: aannemen weigert dan met `blocked`, en een aanvraag intrekken
    kan niet. De functie sluit daarom uit wat `blokkade_met_groep()` raakt, dezelfde toets als bij het aannemen. Dat
    versmalt het besluit en verruimt het niet. Open vraag voor Quinten: mag een aanvrager zijn aanvraag zelf intrekken?
-6. **Typebrug** `src/modules/buddies/aanvragers.tijdelijk.ts` tot 0420 op productie staat en `types:db` gedraaid is.
+6. **Typebrug** `src/modules/buddies/aanvragers.tijdelijk.ts` tot 0425 op productie staat en `types:db` gedraaid is.
 
 ## Wat het niet is
 

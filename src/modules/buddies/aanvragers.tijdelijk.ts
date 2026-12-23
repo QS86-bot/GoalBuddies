@@ -6,11 +6,11 @@ import { supabase } from '../../lib/supabase';
 /**
  * De typebrug van `aanvragers_van_groep()` — QS8-1028.
  *
- * ⚠️ **Tijdelijk.** Migratie 0420 staat nog niet op productie, dus de functie staat nog niet in de gegenereerde typen
+ * ⚠️ **Tijdelijk.** Migratie 0425 staat nog niet op productie, dus de functie staat nog niet in de gegenereerde typen
  *    (`src/lib/database.types.ts`). Dat bestand werk je niet met de hand bij (CLAUDE.md, QS8-569);
  *    `tests/beloftes/typebrug-register.ts` wordt rood zodra de typen de naam wél kennen.
  *
- * ⚠️ **Vervolgstap na de uitrol van 0420:** `npm run types:db`, dan dit bestand weg, `aanvragersDb()` vervangen door
+ * ⚠️ **Vervolgstap na de uitrol van 0425:** `npm run types:db`, dan dit bestand weg, `aanvragersDb()` vervangen door
  *    `supabase()` in `ontdekken.ts`, de ingang uit `BRUGGEN` en de rij uit `ZONDER_TOETS` in
  *    `tests/beloftes/typecorrecties.test.ts`.
  *
@@ -32,7 +32,7 @@ export type AanvragersDatabase = Omit<Gecorrigeerd, 'public'> & {
   };
 };
 
-/** Dezelfde client als `supabase()`, met de RPC van 0420 erbij. */
+/** Dezelfde client als `supabase()`, met de RPC van 0425 erbij. */
 export function aanvragersDb(): SupabaseClient<AanvragersDatabase> {
   return supabase() as unknown as SupabaseClient<AanvragersDatabase>;
 }

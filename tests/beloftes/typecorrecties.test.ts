@@ -335,8 +335,8 @@ const ZONDER_TOETS = new Map<string, string>([
   ],
   [
     join('src', 'modules', 'buddies', 'aanvragers.tijdelijk.ts'),
-    'QS8-1028: tijdelijke typebrug; `AanvragersDatabase` is de correctielaag met `aanvragers_van_groep` uit 0420. ' +
-      'De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0420 gedraaid is.',
+    'QS8-1028: tijdelijke typebrug; `AanvragersDatabase` is de correctielaag met `aanvragers_van_groep` uit 0425. ' +
+      'De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0425 gedraaid is.',
   ],
   [
     join('src', 'modules', 'buddies', 'porren.tijdelijk.ts'),

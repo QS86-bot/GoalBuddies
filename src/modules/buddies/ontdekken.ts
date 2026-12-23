@@ -245,7 +245,7 @@ export interface Lidmaatschapsverzoek {
 /**
  * De openstaande aanvragen van een groep.
  *
- * ⚠️ **De naam komt uit `aanvragers_van_groep()` (QS8-1028, migratie 0420).**
+ * ⚠️ **De naam komt uit `aanvragers_van_groep()` (QS8-1028, migratie 0425).**
  *    Een aanvrager deelt nog geen groep met de beheerder, dus `profiles_select`
  *    geeft zijn naam niet; een embed op `profiles` leverde "Iemand" op. Besluit
  *    Quinten 23-12-2026 (optie A): een actieve beheerder ziet de weergavenaam

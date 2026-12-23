@@ -14,7 +14,7 @@ import { adminDb, createTestUser, registreerGroep, removeTestUsers, rlsTestsConf
  *    heeft getoond: `group_join_requests` wijst twee keer naar `profiles` (`user_id` en `decided_by`), en de kale
  *    `profiles(display_name)` van het scherm weigerde PostgREST met PGRST201. Het onderdeel klopte, het geheel niet.
  *
- * ⚠️ **Sinds QS8-1028 (migratie 0420) komt de naam uit `aanvragers_van_groep()`**, niet meer uit een embed op
+ * ⚠️ **Sinds QS8-1028 (migratie 0425) komt de naam uit `aanvragers_van_groep()`**, niet meer uit een embed op
  *    `profiles`. Een aanvrager die al een groep met de beheerder deelt én een vreemde krijgen dus allebei hun naam;
  *    `profiles_select` is daarvoor niet verruimd. De grenzen van die functie staan in
  *    `tests/rls/naam-van-een-aanvrager.test.ts`; hier staat de keten vanaf de schermfunctie.
