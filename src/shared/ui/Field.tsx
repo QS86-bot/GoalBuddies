@@ -116,11 +116,11 @@ const styles = StyleSheet.create({
   // Rechts uitgelijnd onder het veld: dicht bij wat hij bedient, en hij duwt
   // de foutmelding niet opzij.
   spiek: { alignSelf: 'flex-end', paddingVertical: 2 },
-  // Exact het veld van de tracker (QS8-897, `index.css:1681-1700`): 14px, regelhoogte 1,3, padding 6/10, hoek 3.
+  // Exact het veld van de tracker (QS8-897, `index.css:1681-1700`): 14px, regelhoogte 1,3, padding 6/10; de hoek is die van het blok (QS8-1026).
   // Bij focus wordt de rand accentkleurig (`focusRing`). Geen 44 meer; op een aanraakscherm 32 (`raakmaat.ts`).
   veld: {
     borderWidth: 1,
-    borderRadius: vorm.veld,
+    borderRadius: vorm.hoek,
     paddingVertical: space.veld.paddingVertical,
     paddingHorizontal: space.veld.paddingHorizontal,
     fontSize: 14,
