@@ -113,3 +113,4 @@ jobs:
           STARTMELDING_EXPORT: dist
           TABBLADEN_EXPORT: dist
           VRAGENLIJST_EXPORT: dist
+          INSTELLINGEN_EXPORT: dist
