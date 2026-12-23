@@ -11,7 +11,7 @@
 --     select sum(case when w.floor_days is not null and w.ceiling_days is null
 --                     then w.points_floor else w.points_ceiling end)
 --     from public.weekly_goals w where w.goal_id = g.id and w.status <> 'excused'), 0);
---   create or replace view public.mijn_doelvelden ... (de vorm van 0236, met `g.max_points`);
+--   create or replace view public.mijn_doelvelden ... (de vorm van 0422, met `g.max_points` en `g.updated_at`);
 --   zet recalc_goal_max_points() terug zoals in 0424 (QS8-1022), met
 --     revoke all on function public.recalc_goal_max_points() from public, anon, authenticated;
 --   (zonder die regel geven de standaardrechten hem aan authenticated) en zijn trigger:
@@ -106,7 +106,9 @@ select
     from weekly_goals w
     where w.goal_id = g.id
       and w.status <> 'excused'
-  ), 0)::integer as max_points
+  ), 0)::integer as max_points,
+  -- Sinds 0422 (QS8-1019) leest de eigenaar hier ook `updated_at`; `or replace` laat geen kolom vallen (batch ronde 2).
+  g.updated_at
 from goals g
 where g.owner_id = (select auth.uid());
 
