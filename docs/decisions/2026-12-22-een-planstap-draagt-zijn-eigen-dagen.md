@@ -32,7 +32,8 @@ gebruiker per week zelf of hij dagen telt (A53). Dat is een besluit en geen verg
 - **De trigger zwijgt als de invoerder niet de eigenaar is.** Een before-trigger antwoordt vóór de RLS-policy, en zijn
   foutmelding zou een ander vertellen dat het doel een ritme heeft. De policy weigert die rij toch.
 - **De CHECK eist `ceiling_days is not null` naast een vloer.** De vorm van 0140 laat "vloer 3, plafond leeg" door,
-  want een CHECK keurt NULL goed. Op `weekly_goals` is dat QS8-991.
+  want een CHECK keurt NULL goed. ⚠️ **Vervangen op 23-12-2026 (QS8-991, migratie 0368):** een vloer zonder plafond mag,
+  en de week wordt op de vloer beoordeeld. Zie `docs/decisions/2026-12-23-een-vloer-zonder-plafond.md`.
 - **De dagen zijn verplicht in het type van `stelWeekplanstapBij()`**, zonder `.default(null)`. Met een default wist een
   titelcorrectie ze stil.
 - **"Elke dag" is altijd zeven, in de client.** Alleen de vloer is dan een vraag. De database eist dagen en geen zeven:
