@@ -34,7 +34,7 @@ export function Klassementenscherm({ laad }: { readonly laad: (na: string | null
       isEmpty={(kaarten) => kaarten.length === 0}
       onRetry={lijst.herlaad}
       empty={{
-        title: t('klassementen.leeg_titel'),
+        symbool: 'klassementen', title: t('klassementen.leeg_titel'),
         body: t('klassementen.leeg_tekst'),
         action: { label: t('klassementen.naar_groepen'), onPress: () => router.push('/groep') },
       }}

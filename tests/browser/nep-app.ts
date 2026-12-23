@@ -16,7 +16,8 @@ import { bouwIsOuderDanBron } from '../../scripts/prerender-controle.mjs';
  *
  * ⚠️ `antwoord` bepaalt per verzoek wat de server doet: `null` is het gewone antwoord,
  *    een getal is die foutstatus, en `'hangt'` is geen antwoord. Een functie en geen vaste
- *    waarde, zodat een test de server halverwege weer gezond kan maken.
+ *    waarde, zodat een test de server halverwege weer gezond kan maken. Geeft hij een belofte
+ *    terug, dan wacht het antwoord daarop: zo komt het van een vorig account te laat (QS8-961).
  */
 
 const WORTEL = resolve(__dirname, '..', '..');
@@ -29,6 +30,7 @@ const TYPES: Record<string, string> = {
   '.ttf': 'font/ttf',
 };
 export const IK = '11111111-1111-4111-8111-111111111111';
+export const ANDER = '33333333-3333-4333-8333-333333333333';
 
 interface Verzoek { url: () => string; method: () => string; headers: () => Record<string, string> }
 interface Route { request: () => Verzoek; continue: () => Promise<void>; fulfill: (o: { status: number; headers: Record<string, string>; body?: string }) => Promise<void> }
@@ -39,6 +41,7 @@ export interface Pagina {
   getByRole: (rol: 'button' | 'progressbar', o?: { name: string; exact: boolean }) => Plek;
   screenshot: (o: { path: string }) => Promise<unknown>;
   waitForTimeout: (ms: number) => Promise<void>;
+  evaluate: <A, R>(f: (a: A) => R, arg: A) => Promise<R>;
   on: (soort: 'pageerror', f: (e: Error) => void) => void;
 }
 export interface Context {
@@ -100,30 +103,66 @@ export function startServer(map: string): Server {
 }
 
 /** Een verzonnen, niet-ondertekende sessie: geldig voor supabase-js, waardeloos voor elke server. */
-function nepsessie(): string {
+export function nepsessie(wie: string): string {
   const deel = (o: unknown) => Buffer.from(JSON.stringify(o)).toString('base64url');
   const exp = Math.floor(Date.now() / 1000) + 86_400;
   return JSON.stringify({
-    access_token: `${deel({ alg: 'HS256', typ: 'JWT' })}.${deel({ sub: IK, exp, role: 'authenticated' })}.nep`,
+    access_token: `${deel({ alg: 'HS256', typ: 'JWT' })}.${deel({ sub: wie, exp, role: 'authenticated' })}.nep`,
     refresh_token: 'nep',
     token_type: 'bearer',
     expires_in: 86_400,
     expires_at: exp,
-    user: { id: IK, aud: 'authenticated', role: 'authenticated', email: 'test@example.test', app_metadata: {}, user_metadata: {}, created_at: '2026-01-01T00:00:00Z' },
+    user: { id: wie, aud: 'authenticated', role: 'authenticated', email: 'test@example.test', app_metadata: {}, user_metadata: {}, created_at: '2026-01-01T00:00:00Z' },
   });
 }
 
-/** Eén profiel dat de onboarding klaar heeft; al het andere is leeg. */
-function rijenVoor(url: string): unknown[] {
+/** Van wie het token van een verzoek is. */
+function wieVraagt(verzoek: Verzoek): string {
+  const lichaam = verzoek.headers()['authorization']?.split('.')[1];
+  if (lichaam === undefined) return IK;
+  return (JSON.parse(Buffer.from(lichaam, 'base64url').toString()) as { sub?: string }).sub ?? IK;
+}
+
+export const letter = (wie: string): 'A' | 'B' => (wie === IK ? 'A' : 'B');
+
+/** Per account een profiel dat de onboarding klaar heeft, één groep en één week die op een oordeel wacht; al het andere is leeg. */
+function rijenVoor(url: string, wie: string): unknown[] {
+  if (isWachtrij(url)) {
+    const week = `WEEKDOEL-VAN-${letter(wie)}`;
+    return [{ completion_id: wie, weekly_goal_id: wie, group_id: IK, owner_id: IK, owner_name: 'Buddy', goal_title: 'Hardlopen', weekly_title: week, achieved_level: 'ceiling', submitted_at: '2026-01-02T08:00:00Z', approvals_done: 0, approvals_required: 1, total_open: 1 }];
+  }
+  if (isGroepenlijst(url)) {
+    return [{ id: wie, name: `GROEP-VAN-${letter(wie)}`, icon: null, huddle_day: 1, tz: 'Europe/Amsterdam', status: 'active', created_at: '2026-01-01T00:00:00Z', created_by: wie, zichtbaarheid: 'beschermd', organization_id: null }];
+  }
+  if (isUitnodiging(url)) {
+    return [{ group_id: ANDER, group_name: 'GROEP-UIT-DE-LINK', member_count: 1, huddle_day: 1, zichtbaarheid: 'beschermd', detailed: true, members: [] }];
+  }
   if (!isProfiel(url)) return [];
-  return [{ id: IK, display_name: 'Test', avatar_url: null, tz: 'Europe/Amsterdam', week_start_day: 1, locale: 'nl', created_at: '2026-01-01T00:00:00Z', onboarded_at: '2026-01-01T00:00:00Z', wants_own_goal: true }];
+  return [{ id: wie, display_name: `NAAM-${letter(wie)}`, avatar_url: null, tz: 'Europe/Amsterdam', week_start_day: 1, locale: 'nl', created_at: '2026-01-01T00:00:00Z', onboarded_at: '2026-01-01T00:00:00Z', wants_own_goal: true }];
 }
 
 export function isProfiel(url: string): boolean {
   return /\/mijn_profiel\b/.test(url);
 }
 
-export type Antwoord = (url: string) => number | 'hangt' | null;
+export function isWachtrij(url: string): boolean {
+  return url.includes('openstaande_beoordelingen');
+}
+
+export function isUitnodiging(url: string): boolean {
+  return url.includes('/rpc/invite_preview');
+}
+
+export function isToetreding(url: string): boolean {
+  return url.includes('/rpc/join_group_with_code');
+}
+
+export function isGroepenlijst(url: string): boolean {
+  return /\/rest\/v1\/groups\?/.test(url);
+}
+
+type Uitkomst = number | 'hangt' | null;
+export type Antwoord = (url: string, wie: string) => Uitkomst | Promise<Uitkomst>;
 
 export async function bootsSupabaseNa(context: Context, basis: string, antwoord: Antwoord): Promise<void> {
   const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
@@ -132,19 +171,42 @@ export async function bootsSupabaseNa(context: Context, basis: string, antwoord:
     const verzoek = r.request();
     if (verzoek.url().startsWith(basis)) return r.continue();
     if (verzoek.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
-    const uitkomst = antwoord(verzoek.url());
+    const uitkomst = await antwoord(verzoek.url(), wieVraagt(verzoek));
     if (uitkomst === 'hangt') return;
     if (uitkomst !== null) return r.fulfill({ status: uitkomst, headers: json, body: '{"message":"nagebootste storing"}' });
-    const rijen = rijenVoor(verzoek.url());
-    const enkel = (verzoek.headers()['accept'] ?? '').includes('pgrst.object');
+    const rijen = rijenVoor(verzoek.url(), wieVraagt(verzoek));
+    const enkel = isUitnodiging(verzoek.url()) || (verzoek.headers()['accept'] ?? '').includes('pgrst.object');
     return r.fulfill({ status: 200, headers: json, body: JSON.stringify(enkel ? (rijen[0] ?? null) : rijen) });
   });
   await context.routeWebSocket(/./, () => undefined);
-  // De sleutel hangt af van de host in de export; elke `sb-…-auth-token` krijgt daarom deze sessie.
+  // De sleutel hangt af van de host in de export; elke `sb-…-auth-token` krijgt daarom deze sessie,
+  // tot `wisselStil()` er een andere neerzet.
   await context.addInitScript((sessie) => {
     const lees = Storage.prototype.getItem;
     Storage.prototype.getItem = function (sleutel: string) {
-      return /^sb-.*-auth-token$/.test(sleutel) ? sessie : lees.call(this, sleutel);
+      return /^sb-.*-auth-token$/.test(sleutel) ? (lees.call(this, 'test-sessie') ?? sessie) : lees.call(this, sleutel);
     };
-  }, nepsessie());
+  }, nepsessie(IK));
+}
+
+/**
+ * De sessie wordt die van het andere account zonder dat dit tabblad een uitlogbericht krijgt — QS8-961.
+ *
+ * Zo gaat het met een tabblad dat sliep terwijl er in een ander tabblad gewisseld werd: supabase-js
+ * leest de opslag opnieuw zodra het tabblad weer in beeld komt. Elke 16 ms wordt vanaf hier
+ * onthouden welke tekst in beeld stond, want het gaat om een flits.
+ */
+export async function wisselStil(p: Pagina): Promise<void> {
+  await p.evaluate((sessie) => {
+    const gezien: string[] = [];
+    Object.assign(window, { gezien });
+    localStorage.setItem('test-sessie', sessie);
+    window.dispatchEvent(new Event('visibilitychange'));
+    setInterval(() => gezien.push(document.body.innerText), 16);
+  }, nepsessie(ANDER));
+}
+
+/** Hoeveel van de beelden sinds `wisselStil()` deze tekst toonden. */
+export function beeldenMet(p: Pagina, tekst: string): Promise<number> {
+  return p.evaluate((zoek) => (window as unknown as { gezien: string[] }).gezien.filter((b) => b.includes(zoek)).length, tekst);
 }
