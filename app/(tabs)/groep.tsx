@@ -22,7 +22,7 @@ import {
   Paginakop,
   Screen,
   Sectiekop,
-  Subheading,
+  Kaartkop,
   TeBeoordelenKaart,
   useAsync,
 } from '@/shared/ui';
@@ -181,7 +181,7 @@ function GroepKaart({
   return (
     <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={groep.name}>
       <Card>
-        <Subheading>{groep.name}</Subheading>
+        <Kaartkop symbool="groep">{groep.name}</Kaartkop>
 
         {/*
           ⚠️ "Slaapt" is een eigenschap van de groep en niet van een lid. Het

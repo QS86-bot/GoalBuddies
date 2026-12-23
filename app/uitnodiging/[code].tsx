@@ -10,7 +10,6 @@ import {
   fetchUitnodiging,
   huddledagLabel,
   actieVoor,
-  magAutomatischToetreden,
   neemDeel,
   lidmaatschapStand,
   titelIsVerlopen,
@@ -19,7 +18,6 @@ import {
   toetredenMetSlot,
   maakToetredenSlot,
   type ToetredenUitvoer,
-  useAutomatischToetreden,
   vergeetOpenstaandeUitnodiging,
   zichtbaarheidLabels,
   uitnodigingKlassementTekst,
@@ -56,16 +54,13 @@ import { useVolgTaal } from '@/shared/i18n/react';
  *    weg. Dat is niet het randgeval maar het hoofdpad, en het scherm belooft er
  *    letterlijk het tegenovergestelde van.
  *
- * ⚠️ Ingelogd de link openen maakt je níét automatisch lid. Een eerdere versie
- *    deed dat wel, en dan word je lid door alleen maar te kijken — terwijl er
- *    (nog) geen knop is om een groep te verlaten. Toetreden is nu altijd een
- *    druk op de knop, behalve op de ene route waar het de bedoeling is: als de
- *    sessie verschijnt terwijl dit scherm openstaat, want dan kwam je hier via
- *    "account maken en meedoen".
+ * ⚠️ **Toetreden is altijd een tik op de knop, zonder uitzondering — QS8-964.** Ook na
+ *    "account maken" en ook als de sessie verschijnt terwijl dit scherm openstaat: wie
+ *    er dan inlogt, hoeft niet te zijn wie de link opende.
  */
 export default function UitnodigingScherm() {
   useVolgTaal();
-  const { code } = useLocalSearchParams<{ code: string }>();
+  const { code, van } = useLocalSearchParams<{ code: string; van?: string }>();
   const router = useRouter();
   const { session, loading: sessieLaadt } = useSession();
   const { profiel } = useProfiel();
@@ -77,9 +72,17 @@ export default function UitnodigingScherm() {
   // ⚠️ Onthouden vóór alles, en apart van het laden. Gaat de bezoeker hierna
   //    aanmelden, dan overleeft de uitnodiging de bevestigingsmail en de
   //    onboarding — ook als het ophalen mislukt.
+  // ⚠️ QS8-964: pas als vaststaat wie er kijkt, want de link wordt op zijn naam bewaard.
+  //    Van een ander is hij als de wacht dat zei (`van=ander`; dan is hij al vergeten en
+  //    blijft hij dat) of als de opslag een ander account noemt (gewisseld met dit scherm open).
+  const userId = session?.user.id ?? null;
+  const [eigenaar, setEigenaar] = useState<string | null>(null);
   useEffect(() => {
-    if (code) void bewaarOpenstaandeUitnodiging(code);
-  }, [code]);
+    if (!code || sessieLaadt || van === 'ander') return;
+    void bewaarOpenstaandeUitnodiging(code, userId).then(setEigenaar);
+  }, [code, sessieLaadt, van, userId]);
+  const vanAnder =
+    userId !== null && (van === 'ander' || (eigenaar !== null && eigenaar !== userId));
 
   const {
     data: uitnodiging,
@@ -92,7 +95,6 @@ export default function UitnodigingScherm() {
   //    leest de pagina uit zijn eigen lidmaatschapsrij (RLS: alleen de eigen rij
   //    of die van een groepsgenoot). `invite_preview()` blijft ongemoeid: aan een
   //    niet-lid vertelt dat antwoord niets nieuws.
-  const userId = session?.user.id ?? null;
   const groupId = uitnodiging?.group_id ?? null;
   const lidmaatschap = useAsync(
     groupId && userId ? () => fetchMijnLidmaatschap(groupId, userId) : null,
@@ -112,15 +114,16 @@ export default function UitnodigingScherm() {
       gebruiker: userId,
     }),
   });
-  const magToetreden = magAutomatischToetreden(stand);
   const actie = actieVoor(stand, binnen);
   const alLidGroep = stand.soort === 'al-lid' ? stand.groupId : null;
 
-  // Wie al lid is heeft de bewaarde code niet meer nodig; blijft hij staan, dan
-  // probeert de app hem bij de volgende start nog eens te verzilveren.
+  // Wie al lid is, of een code heeft die niet meer werkt, heeft de bewaarde code niet meer
+  // nodig; blijft hij staan, dan stuurt de app hem bij de volgende start weer hierheen.
+  // ⚠️ Na het bewaar-effect hierboven, en op dezelfde afhankelijkheden: vergeten komt als laatste.
+  const uitgewerkt = alLidGroep !== null || stand.soort === 'ongeldig';
   useEffect(() => {
-    if (alLidGroep !== null) void vergeetOpenstaandeUitnodiging();
-  }, [alLidGroep]);
+    if (uitgewerkt && !sessieLaadt) void vergeetOpenstaandeUitnodiging();
+  }, [uitgewerkt, sessieLaadt, userId]);
 
   // ⚠️ QS8-712. Of het scherm er nog is en of het profiel inmiddels binnen is, wordt
   //    bij de afhandeling gevraagd en niet bij het starten van de toetreding: een
@@ -159,7 +162,7 @@ export default function UitnodigingScherm() {
     [router],
   );
 
-  // ⚠️ QS8-716. Eén slot voor de knop én het vanzelf toetreden; `bezig` volgt eruit.
+  // ⚠️ QS8-716. Eén slot, zodat twee tikken geen twee toetredingen zijn; `bezig` volgt eruit.
   //    `useState` en niet `useMemo`: dit slot is een correctheidsgrendel, en React
   //    mag een memo weggooien (Fast Refresh doet dat altijd). Een nieuw slot
   //    midden in een toetreding laat een tweede toe.
@@ -171,15 +174,10 @@ export default function UitnodigingScherm() {
     void toetredenMetSlot(code, { slot, uitvoer, toetreden: neemDeel });
   }, [code, slot, uitvoer]);
 
-  useAutomatischToetreden({
-    sessieLaadt,
-    ingelogd: session !== null,
-    code,
-    magToetreden,
-    uitvoer,
-    slot,
-    toetreden: neemDeel,
-  });
+  // Zonder deze knop zou de app je bij elke start opnieuw hierheen sturen.
+  const nietNu = useCallback(() => {
+    void vergeetOpenstaandeUitnodiging().then(() => router.replace('/'));
+  }, [router]);
 
   return (
     <Screen
@@ -309,9 +307,15 @@ export default function UitnodigingScherm() {
             ) : null}
 
             {actie === 'deelnemen' ? (
-              <Button variant="primair" block busy={bezig} onPress={deelnemen}>
-                {t('uitnodiging.deelnemen')}
-              </Button>
+              <>
+                {vanAnder ? <Body>{t('uitnodiging.van_ander')}</Body> : null}
+                <Button variant="primair" block busy={bezig} onPress={deelnemen}>
+                  {t('uitnodiging.deelnemen')}
+                </Button>
+                <Button variant="secundair" block disabled={bezig} onPress={nietNu}>
+                  {t('uitnodiging.niet_nu')}
+                </Button>
+              </>
             ) : null}
 
             {actie === 'inloggen' ? (

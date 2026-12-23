@@ -1,5 +1,6 @@
 import { t } from '../../shared/i18n';
 
+import type { AiToestemming } from '../../shared/aitoestemming';
 import { reportError } from '../../lib/observability';
 import { supabase } from '../../lib/supabase';
 
@@ -102,12 +103,16 @@ export async function vraagMijlpalen(
  *    uit de cache (`hergebruikt: true`). Dat is goedkoop en snel, maar het
  *    betekent dat "genereer opnieuw" met identieke invoer geen nieuw plan
  *    oplevert — zie de kop van migratie 0136.
+ *
+ * ⚠️ **`toestemming` is verplicht en heeft geen standaard** (QS8-965). Eerst de vraag of het doel over gezondheid of
+ *    een verslaving gaat, dan pas deze aanroep. De Edge Function weigert een plan-job zonder dit veld.
  */
 export async function vraagPlan(
   zin: string,
   streefdatum: string,
+  toestemming: AiToestemming,
 ): Promise<Uitkomst<JobVerwijzing>> {
-  return vraagJob('plan', null, { zin, streefdatum });
+  return vraagJob('plan', null, { zin, streefdatum, toestemming });
 }
 
 /**

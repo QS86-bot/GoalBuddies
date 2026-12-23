@@ -4,6 +4,12 @@
 > de database komt. Houd het actueel tíjdens het bouwen. Straks is dit ook de
 > migratiehandleiding naar Vercel.
 
+## ⚠️ QS8-965: eerst `doelcoach`, dan de app
+
+`doelcoach` weigert sinds QS8-965 een plan zonder antwoord op de gezondheidsvraag, en elke mijlpaaltip. **Deploy de functie eerst en de app direct
+daarna.** Andersom gaat het antwoord op die vraag mee naar de AI-provider en is er geen grendel. Uitleg in
+`docs/decisions/2026-12-22-eerst-de-vraag-dan-de-ai.md`.
+
 ## Huidige omgeving
 
 | | |
@@ -1438,6 +1444,23 @@ done
 Allemaal `200`. Een `301` op `/groep` betekent dat de server `DirectorySlash`
 negeert; de app komt dan nog steeds (via `/groep/`), maar het is een afwijking
 van het model en hoort een rij in `docs/ENGINEER-REVIEW.md`.
+
+### Een statisch bestand dat er niet is, geeft 404 — QS8-945
+
+Alles onder `/_expo/static/`, en elk adres op `.js`, `.css` of `.map`, valt niet terug op de app. Bestaat het bestand
+niet, dan is het antwoord 404. De terugval op `index.html` geldt alleen voor adressen van schermen. Zonder deze regels
+kreeg een oude pagina die naar een weggehaalde bundel wijst HTML als script. De deploy toetst dit vóór de upload.
+
+Na de deploy nameten, want op Hostinger is dit nog niet gemeten:
+
+```bash
+for p in /_expo/static/js/web/entry-bestaat-niet.js /bestaat-niet.js /bestaat-niet.css /groep/bestaat-niet.js; do
+  curl -s -o /dev/null -w "%{http_code} $p\n" "https://goalbuddies.q-projects.tech$p"
+done
+```
+
+Allemaal `404`. Start de app niet, dan toont de pagina na 8 seconden een melding met een herlaadknop, of na 30 seconden
+als de bundel geen antwoord geeft (QS8-949). Uitleg in `docs/decisions/2026-12-22-als-de-app-niet-start.md`.
 
 ⚠️ Er is géén pad-voorvoegsel meer. Het subdomein heeft een eigen documentroot
 (`public_html/goalbuddies`), dus de app staat in de root van dat adres. De oude

@@ -129,7 +129,7 @@ function Intrekken({ belofteId, onKlaar, onIngetrokken }: IntrekProps) {
   }
   return (
     <View style={{ gap: afstand.s }}>
-      <Sectie kop={t('belofte.intrekken_kop')}>
+      <Sectie symbool="straf" kop={t('belofte.intrekken_kop')}>
         <Body>{t('belofte.intrekken_gevolg')}</Body>
         <Body muted>{t('belofte.intrekken_getuige')}</Body>
         <Button variant="primair" busy={bezig} onPress={() => void bevestig()}>

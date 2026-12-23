@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import {
   actieVoor,
   lidmaatschapStand,
-  magAutomatischToetreden,
   titelIsVerlopen,
   toontDoelen,
   uitnodigingsStand,
@@ -35,7 +34,6 @@ describe('uitnodigingsStand — de vier gevallen van QS8-708', () => {
       lidmaatschap: 'actief',
     });
     expect(s).toEqual({ soort: 'al-lid', groupId: 'g-1' });
-    expect(magAutomatischToetreden(s)).toBe(false);
   });
 
   it('een ingelogd niet-lid mag deelnemen', () => {
@@ -45,7 +43,6 @@ describe('uitnodigingsStand — de vier gevallen van QS8-708', () => {
       lidmaatschap: 'geen',
     });
     expect(s.soort).toBe('kan-deelnemen');
-    expect(magAutomatischToetreden(s)).toBe(true);
   });
 
   it('wie niet is ingelogd gaat eerst inloggen, ook als het lidmaatschap onbekend is', () => {
@@ -55,7 +52,6 @@ describe('uitnodigingsStand — de vier gevallen van QS8-708', () => {
       lidmaatschap: 'laden',
     });
     expect(s.soort).toBe('niet-ingelogd');
-    expect(magAutomatischToetreden(s)).toBe(false);
   });
 
   it('een ingetrokken of vervangen code is ongeldig, ook voor een ingelogd lid', () => {
@@ -66,7 +62,6 @@ describe('uitnodigingsStand — de vier gevallen van QS8-708', () => {
         lidmaatschap,
       });
       expect(s.soort).toBe('ongeldig');
-      expect(magAutomatischToetreden(s)).toBe(false);
     }
   });
 });
@@ -81,7 +76,6 @@ describe('uitnodigingsStand — QS8-712', () => {
     });
     expect(s.soort).toBe('uitnodiging-onbekend');
     expect(titelIsVerlopen(s)).toBe(false);
-    expect(magAutomatischToetreden(s)).toBe(false);
   });
 
   it('alleen een antwoord null zegt dat de link niet meer werkt', () => {
@@ -94,7 +88,7 @@ describe('uitnodigingsStand — QS8-712', () => {
     expect(titelIsVerlopen(s)).toBe(true);
   });
 
-  it('zolang de sessie laadt, is er geen inlogknop en geen automatische stap', () => {
+  it('zolang de sessie laadt, is er geen inlogknop', () => {
     const s = stand({
       uitnodiging: groep,
       ingelogd: false,
@@ -152,14 +146,13 @@ describe('actieVoor — elke stand heeft één verwachte knop', () => {
 });
 
 describe('uitnodigingsStand — de naad', () => {
-  it('tijdens het controleren is er geen knop en geen automatische stap', () => {
+  it('tijdens het controleren is er geen knop', () => {
     const s = stand({
       uitnodiging: groep,
       ingelogd: true,
       lidmaatschap: 'laden',
     });
     expect(s.soort).toBe('controleren');
-    expect(magAutomatischToetreden(s)).toBe(false);
   });
 
   it('een lidmaatschap dat niet te lezen was, bewéért niet dat je lid bent', () => {

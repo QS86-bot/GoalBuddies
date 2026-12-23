@@ -95,7 +95,6 @@ export {
 export {
   actieVoor,
   lidmaatschapStand,
-  magAutomatischToetreden,
   titelIsVerlopen,
   toontDoelen,
   uitnodigingsStand,
@@ -109,19 +108,18 @@ export {
   toetredenMetSlot,
   type ToetredenUitvoer,
 } from './uitnodiging-toetreden';
-export { useAutomatischToetreden } from './useAutomatischToetreden';
 
 export {
   bewaarOpenstaandeUitnodiging,
   bewaarToegetredenGroep,
   openstaandeUitnodiging,
-  routeVoorUitnodiging,
+  isVanAnder,
+  padVoorUitnodiging,
   toegetredenGroep,
   UITNODIGING_GELDIG_UREN,
   vergeetOpenstaandeUitnodiging,
   vergeetToegetredenGroep,
   type OpenstaandeUitnodiging,
-  type UitnodigingsRoute,
 } from './pending';
 
 export {
