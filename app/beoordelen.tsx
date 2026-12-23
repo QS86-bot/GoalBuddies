@@ -139,7 +139,7 @@ export default function Beoordelen() {
         isEmpty={(w) => w.rijen.length === 0}
         onRetry={herlaad}
         empty={{
-          title: t('beoordeling.leeg_titel'),
+          symbool: 'beoordelen', title: t('beoordeling.leeg_titel'),
           body: t('beoordeling.leeg_tekst'),
         }}
       >
@@ -188,7 +188,7 @@ export default function Beoordelen() {
             {w.meer || pagina > 0 ? (
               <View style={styles.acties}>
                 {pagina > 0 ? (
-                  <Button onPress={() => setCursors((c) => c.slice(0, -1))}>
+                  <Button symbool="arrow-left" onPress={() => setCursors((c) => c.slice(0, -1))}>
                     {t('beoordelen.vorige')}
                   </Button>
                 ) : null}
@@ -200,7 +200,7 @@ export default function Beoordelen() {
                      `null` als grens doorgeeft, laadt de eerste pagina opnieuw.
                 */}
                 {w.meer && w.cursor !== null ? (
-                  <Button onPress={() => setCursors((c) => [...c, w.cursor])}>
+                  <Button symbool="chevron-down" onPress={() => setCursors((c) => [...c, w.cursor])}>
                     {t('beoordelen.meer_laden')}
                   </Button>
                 ) : null}
@@ -210,7 +210,7 @@ export default function Beoordelen() {
         )}
       </AsyncView>
 
-      <Button variant="stil" block onPress={naarVandaag}>
+      <Button symbool="arrow-left" variant="stil" block onPress={naarVandaag}>
         {t('beoordeling.terug')}
       </Button>
     </Screen>
@@ -419,7 +419,7 @@ function BeoordeelKaart({
             maxLength={1000}
             placeholder={t('beoordeling.vraag_hint')}
           />
-          <Button
+          <Button symbool="send"
             variant="primair"
             block
             busy={bezig === 'meer'}

@@ -3,6 +3,9 @@
 Datum: 23-11-2026. Bouwt voort op QS8-793 (PR #812), zie
 `docs/decisions/2026-11-23-na-klaar-stuurt-de-routewacht-naar-de-vragenlijst.md`.
 
+⚠️ Sinds 22-12-2026 (QS8-964) treedt niets meer vanzelf toe; bij een uitnodiging is de bestemming na Klaar het
+uitnodigingsscherm. Zie `docs/decisions/2026-12-22-lid-worden-vraagt-een-eigen-tik.md`.
+
 ## Wat er gemeten is
 
 Op de web-export, tegen een lokale database (Postgres 16 met 343 migraties, PostgREST 12.2.12) en een

@@ -69,7 +69,7 @@ export default function DoelBewerken() {
         isEmpty={(d) => d === null}
         onRetry={herlaad}
         empty={{
-          title: t('doelbewerken.leeg_titel'),
+          symbool: 'onbekend', title: t('doelbewerken.leeg_titel'),
           body: t('doelbewerken.leeg_tekst'),
         }}
       >
@@ -83,7 +83,7 @@ export default function DoelBewerken() {
         }
       </AsyncView>
 
-      <Button variant="stil" block onPress={terug}>
+      <Button symbool="close" variant="stil" block onPress={terug}>
         {t('doelbewerken.annuleren')}
       </Button>
     </Screen>
@@ -189,7 +189,7 @@ function Formulier({ doel, onKlaar }: FormulierProps) {
 
       {fout === null ? null : <Caption danger>{fout}</Caption>}
 
-      <Button variant="primair" block busy={bezig} onPress={() => void bewaar()}>
+      <Button symbool="content-save-outline" variant="primair" block busy={bezig} onPress={() => void bewaar()}>
         {t('doelbewerken.bewaren')}
       </Button>
     </>

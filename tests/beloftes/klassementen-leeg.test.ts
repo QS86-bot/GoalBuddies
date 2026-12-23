@@ -24,7 +24,7 @@ import { nl } from '../../src/shared/i18n/nl';
  */
 const wortel = join(__dirname, '../..');
 const scherm = zonderCommentaar(readFileSync(join(wortel, 'src/schermen/klassementen/Klassementenscherm.tsx'), 'utf8'));
-const leeg = /empty=\{\{\s*title:\s*t\('([^']+)'\),\s*body:\s*t\('([^']+)'\)/.exec(scherm);
+const leeg = /empty=\{\{\s*(?:symbool:\s*'\w+',\s*)?title:\s*t\('([^']+)'\),\s*body:\s*t\('([^']+)'\)/.exec(scherm);
 type Sleutel = keyof typeof nl & keyof typeof en;
 
 function tekst(sleutel: string): { readonly nl: string; readonly en: string } {

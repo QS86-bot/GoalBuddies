@@ -26,6 +26,8 @@ export function DeelMetGroep({ badge, naam }: { readonly badge: string; readonly
     return (
       <View style={{ gap: space.blokGap }}>
         <Button
+          symbool="share-variant-outline"
+          metTekst
           variant="secundair"
           onPress={() => setOpen(true)}
           accessibilityLabel={t('prestaties.deel_knop_label', { naam })}
@@ -98,6 +100,8 @@ function GroepKeuze({
             {lijst.map((g) => (
               <Button
                 key={g.id}
+                symbool="share-variant-outline"
+                metTekst
                 variant="primair"
                 busy={bezig === g.id}
                 disabled={bezig !== null}

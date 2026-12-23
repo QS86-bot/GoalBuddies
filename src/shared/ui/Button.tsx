@@ -5,6 +5,7 @@ import { knopkleuren, knopmaat, useTheme, vorm, type KnopVariant } from '../them
 
 import { focusRing } from './a11y';
 import { keuzeEigenschappen } from './keuze-aria';
+import { Pictogramknop, type PictogramknopGlyph } from './Pictogramknop';
 import { heeftGrofteWijzer, raakminimum } from './raakmaat';
 
 /**
@@ -39,9 +40,36 @@ interface Props {
    * komt dit als `aria-pressed` in de DOM, op native als `accessibilityState.selected`; zie `keuze-aria.ts`.
    */
   readonly gekozen?: boolean | undefined;
+  /**
+   * Teken alleen dit symbool in plaats van de tekst (QS8-1000). De tekst blijft verplicht: die is de naam voor de
+   * schermlezer en de tooltip, dus een symboolknop zonder naam bestaat niet. Welke knoppen hun tekst houden, bewaakt
+   * `tests/beloftes/symboolknoppen-qs8-1000.test.ts`.
+   */
+  readonly symbool?: PictogramknopGlyph | undefined;
+  /** Het symbool met de tekst ernaast: verwijderen en delen (keuze 9 en 11 van Quinten). */
+  readonly metTekst?: boolean;
 }
 
-export function Button({
+export function Button(props: Props) {
+  return props.symbool === undefined ? <Tekstknop {...props} /> : <Symboolknop {...props} symbool={props.symbool} />;
+}
+
+/** ⚠️ `block` telt alleen met tekst: een symbool alleen wordt nooit een brede balk. */
+function Symboolknop({ symbool, metTekst = false, children, block = false, busy = false, variant, accessibilityLabel, ...rest }: Props & { readonly symbool: PictogramknopGlyph }) {
+  return (
+    <Pictogramknop
+      {...rest}
+      glyph={symbool}
+      variant={variant === 'gevaar' ? 'gevaar' : 'stil'}
+      laden={busy}
+      block={metTekst && block}
+      accessibilityLabel={accessibilityLabel ?? children}
+      {...(metTekst ? { tekst: children } : {})}
+    />
+  );
+}
+
+function Tekstknop({
   children,
   onPress,
   variant = 'secundair',

@@ -28,6 +28,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { addDays, now, userCycle, type IsoDate } from '../../src/shared/time';
 import {
+  koppelDoel,
   adminDb,
   anonDb,
   createTestUser,
@@ -145,9 +146,7 @@ describe.skipIf(!rlsTestsConfigured)('EPIC 13 — open of beschermde groepen', (
     if (terug.error) throw new Error(`streefdatum ${titel}: ${terug.error.message}`);
 
     for (const groep of groepen) {
-      const koppeling = await f.alice.db
-        .from('goal_group_links')
-        .insert({ goal_id: doel.data.id, group_id: groep.id });
+      const koppeling = await koppelDoel(f.alice.db, { goal_id: doel.data.id, group_id: groep.id });
       if (koppeling.error) throw new Error(`koppeling ${titel}: ${koppeling.error.message}`);
     }
 
