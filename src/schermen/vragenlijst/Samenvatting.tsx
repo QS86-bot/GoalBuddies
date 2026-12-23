@@ -2,12 +2,20 @@ import { View } from 'react-native';
 
 import { heldTekstSleutel, type Heldkeuze, type Heldsleutel } from '@/modules/helden';
 import {
+  CATEGORIE_GROEPEN,
   categorieLabels,
   gevoelLabels,
+  GEVOELENS,
+  groepLabels,
+  MAX_EIGEN_GEVOEL,
+  MAX_FOCUSGEBIEDEN,
+  MINUTEN_OPTIES,
   minutenLabels,
   momentLabels,
+  MOMENTEN,
   valkuilAntwoord,
   valkuilLabels,
+  VALKUILEN,
   type Categorie,
   type Gevoel,
   type Minuten,
@@ -16,29 +24,22 @@ import {
   type VragenlijstInvoer,
 } from '@/modules/goals';
 import { t } from '@/shared/i18n';
-import { Body, Button, Caption, Card, Sectie } from '@/shared/ui';
+import { Body, Button, Caption, Card, Choice, Meerkeuzelijst, Sectie } from '@/shared/ui';
 
+import type { Antwoorden } from './antwoorden';
 import { type BestaandeHeld, HeldUitslag } from './HeldUitslag';
-import { EERSTE_HELDVRAAG, FOCUS, GEVOEL, MOMENT, TIJD, VALKUIL, type Stap } from './stappen';
+import { EERSTE_HELDVRAAG, type Stap } from './stappen';
 import { stijlen } from './stijlen';
+import { EigenGevoel, eigenTeLang } from './vragen/Gevoel';
 
 interface Props {
   readonly invoer: VragenlijstInvoer;
+  readonly antwoorden: Pick<Antwoorden, 'zet' | 'wisselFocus' | 'wisselValkuil'>;
   readonly keuze: Heldkeuze;
   readonly bestaandeHeld: BestaandeHeld;
   readonly onKiesHeld: (held: Heldsleutel) => void;
+  /** Alleen nog voor de held: die blijft een eigen stap (QS8-1036, V3 (b)). */
   readonly onWijzig: (naar: Stap) => void;
-}
-
-function Regel({ vraag, antwoord, onWijzig }: { readonly vraag: string; readonly antwoord: string; readonly onWijzig: () => void }) {
-  return (
-    <View style={stijlen.regel}>
-      <Caption>{vraag}</Caption>
-      <Button variant="stil" block onPress={onWijzig}>
-        {antwoord}
-      </Button>
-    </View>
-  );
 }
 
 /** Voorstel, eigen woorden of allebei; "Overgeslagen" alleen als er niets staat. */
@@ -54,48 +55,122 @@ function heldAntwoord(keuze: Heldkeuze, bestaande: BestaandeHeld, niets: string)
 }
 
 /**
- * "Dit heb je me verteld": elke regel is een knop naar zijn eigen vraag.
+ * "Dit heb je me verteld": elk antwoord klapt hier open en wordt hier gewijzigd — QS8-1036.
  *
- * ⚠️ Een antwoord staat hier één keer, als de knop van zijn regel (QS8-828). Er stond
- *    onder de focusregel ook een rij `CategorieMerk`-chips met dezelfde gebieden; die is
- *    weg, want de knop is de route terug naar de vraag en de chip zei niets nieuws.
- *    `tests/render/vragenlijst-samenvatting.test.ts` toetst dat.
+ * ⚠️ **Wijzigen blijft op de samenvatting** (besluit Quinten 23-12-2026, V1 (a), V2 (a), V4 (a)). Focus en valkuil
+ *    zijn een `Meerkeuzelijst`, tijd, moment en gevoel een uitklaplijst. Wat je hier wijzigt staat in dezelfde state
+ *    als de vragen en gaat pas bij "Bewaren en verder" naar het profiel. Alleen de held is nog een knop naar zijn
+ *    vragen (V3 (b)): hij komt uit vier antwoorden en niet uit één keuze. `tests/render/vragenlijst-samenvatting-wijzigen.test.ts`
+ *    toetst dat geen andere regel nog een stap terug zet.
+ *
+ * ⚠️ Een antwoord staat hier één keer, in het veld van zijn regel (QS8-828).
  */
-export function Samenvatting({ invoer, keuze, bestaandeHeld: bestaande, onKiesHeld, onWijzig }: Props) {
+export function Samenvatting({ invoer, antwoorden: a, keuze, bestaandeHeld: bestaande, onKiesHeld, onWijzig }: Props) {
   const gebieden = (invoer.focus_areas ?? []) as Categorie[];
   const valkuilen = (invoer.what_breaks_it ?? []) as Valkuil[];
-  const minuten = (invoer.minutes_per_day ?? null) as Minuten | null;
-  const moment = (invoer.when_i_do_it ?? null) as Moment | null;
-  const gevoel = (invoer.feeling ?? null) as Gevoel | null;
   const niets = t('vragenlijst.samenvatting.niets');
   // ⚠️ Ook de heldenvragen tellen mee voor "je hebt niets ingevuld".
   const alles =
-    gebieden.length === 0 && valkuilen.length === 0 && minuten === null && moment === null &&
-    gevoel === null && (invoer.feeling_own ?? null) === null &&
+    gebieden.length === 0 && valkuilen.length === 0 && (invoer.minutes_per_day ?? null) === null &&
+    (invoer.when_i_do_it ?? null) === null && (invoer.feeling ?? null) === null && (invoer.feeling_own ?? null) === null &&
     keuze.soort === 'geen' && bestaande.soort !== 'held';
-
   return (
     <Card>
       <Sectie kop={t('vragenlijst.samenvatting.kop')} toelichting={t('vragenlijst.samenvatting.uitleg')}>
         {alles ? <Body muted>{t('vragenlijst.samenvatting.leeg')}</Body> : null}
 
-        <Regel vraag={t('vragenlijst.focus.vraag')} onWijzig={() => onWijzig(FOCUS)}
-          antwoord={gebieden.length === 0 ? niets : gebieden.map((g) => categorieLabels()[g]).join(' · ')} />
-        <Regel vraag={t('vragenlijst.tijd.vraag')} onWijzig={() => onWijzig(TIJD)}
-          antwoord={minuten === null ? niets : minutenLabels()[minuten]} />
-        <Regel vraag={t('vragenlijst.moment.vraag')} onWijzig={() => onWijzig(MOMENT)}
-          antwoord={moment === null ? niets : momentLabels()[moment]} />
-        <Regel vraag={t('vragenlijst.valkuil.vraag')} onWijzig={() => onWijzig(VALKUIL)}
-          antwoord={valkuilen.length === 0 ? niets : valkuilen.map((v) => valkuilLabels()[v]).join(' · ')} />
-        <Regel vraag={t('vragenlijst.gevoel.regel')} onWijzig={() => onWijzig(GEVOEL)}
-          antwoord={gevoelAntwoord(gevoel, invoer.feeling_own ?? null, niets)} />
-        <Regel vraag={t('vragenlijst.held.vraag')} onWijzig={() => onWijzig(EERSTE_HELDVRAAG)}
-          antwoord={heldAntwoord(keuze, bestaande, niets)} />
+        <Regels invoer={invoer} antwoorden={a} niets={niets} />
+
+        <View style={stijlen.regel}>
+          <Caption>{t('vragenlijst.held.vraag')}</Caption>
+          <Button variant="stil" block onPress={() => onWijzig(EERSTE_HELDVRAAG)}>
+            {heldAntwoord(keuze, bestaande, niets)}
+          </Button>
+        </View>
 
         <HeldUitslag keuze={keuze} bestaande={bestaande} onKies={onKiesHeld} />
         <DitHelpt valkuilen={valkuilen} />
       </Sectie>
     </Card>
+  );
+}
+
+interface RegelProps {
+  readonly invoer: VragenlijstInvoer;
+  readonly antwoorden: Props['antwoorden'];
+  readonly niets: string;
+}
+
+/** De vijf antwoorden die hier gewijzigd worden: elk een uitklapveld. */
+function Regels({ invoer, antwoorden: a, niets }: RegelProps) {
+  const minuten = (invoer.minutes_per_day ?? null) as Minuten | null;
+  const moment = (invoer.when_i_do_it ?? null) as Moment | null;
+  const groepen = groepLabels();
+
+  return (
+    <>
+      <Meerkeuzelijst
+        subtiel
+        label={t('vragenlijst.focus.vraag')}
+        groepen={CATEGORIE_GROEPEN.map((g) => ({
+          sleutel: g.sleutel,
+          label: groepen[g.sleutel],
+          opties: g.leden.map((gebied) => ({ waarde: gebied as Categorie, label: categorieLabels()[gebied] })),
+        }))}
+        gekozen={(invoer.focus_areas ?? []) as Categorie[]}
+        onWissel={a.wisselFocus}
+        max={MAX_FOCUSGEBIEDEN}
+        vol={t('vragenlijst.focus.vol')}
+        leeg={niets}
+      />
+      {/* ⚠️ Geen gekozen waarde is een waarde die in geen enkele optie staat: de lijst kiest nooit zelf. */}
+      <Choice
+        subtiel
+        label={t('vragenlijst.tijd.vraag')}
+        opties={MINUTEN_OPTIES.map((m) => ({ waarde: m, label: minutenLabels()[m] }))}
+        waarde={minuten ?? (0 as Minuten)}
+        veldtekst={minuten === null ? niets : undefined}
+        onKies={(m) => a.zet({ minutes_per_day: m })}
+      />
+      <Choice
+        subtiel
+        label={t('vragenlijst.moment.vraag')}
+        opties={MOMENTEN.map((m) => ({ waarde: m, label: momentLabels()[m] }))}
+        waarde={moment ?? ('' as Moment)}
+        veldtekst={moment === null ? niets : undefined}
+        onKies={(m) => a.zet({ when_i_do_it: m })}
+      />
+      <Meerkeuzelijst
+        subtiel
+        label={t('vragenlijst.valkuil.vraag')}
+        groepen={[{ sleutel: 'alle', opties: VALKUILEN.map((v) => ({ waarde: v, label: valkuilLabels()[v] })) }]}
+        gekozen={(invoer.what_breaks_it ?? []) as Valkuil[]}
+        onWissel={a.wisselValkuil}
+        leeg={niets}
+      />
+      <GevoelRegel invoer={invoer} antwoorden={a} niets={niets} />
+    </>
+  );
+}
+
+function GevoelRegel({ invoer, antwoorden: a, niets }: RegelProps) {
+  const gevoel = (invoer.feeling ?? null) as Gevoel | null;
+  const eigen = invoer.feeling_own ?? null;
+  return (
+    <>
+      {/* Nog eens op het gekozen voorstel tikken haalt het weg, zoals op de vraag. */}
+      <Choice
+        subtiel
+        label={t('vragenlijst.gevoel.regel')}
+        opties={GEVOELENS.map((g) => ({ waarde: g, label: gevoelLabels()[g] }))}
+        waarde={gevoel ?? ('' as Gevoel)}
+        veldtekst={gevoelAntwoord(gevoel, eigen, niets)}
+        onKies={(g) => a.zet({ feeling: g === gevoel ? null : g })}
+        onder={<EigenGevoel eigen={eigen} onEigen={(tekst) => a.zet({ feeling_own: tekst })} />}
+      />
+      {/* ⚠️ Dicht is het veld weg, de weigering niet: de bewaarknop staat dan uit, en dit zegt waarom. */}
+      {eigenTeLang(eigen) ? <Caption danger>{t('vragenlijst.gevoel.eigen_te_lang', { max: MAX_EIGEN_GEVOEL })}</Caption> : null}
+    </>
   );
 }
 
