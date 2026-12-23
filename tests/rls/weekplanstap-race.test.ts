@@ -139,7 +139,7 @@ describe.skipIf(!METEN)('twee rollover-rondes op dezelfde weekplanstap', () => {
       // ⚠️⚠️ **Het puntenplafond is de reden dat dit meer is dan netheid.**
       //    Domeinregel 10: het plafond van een doel is de som van de
       //    plafondpunten van zijn weekdoelen, en `mijn_doelvelden` telt dat
-      //    sinds 0420 (QS8-1040) bij het lezen als `sum(points_ceiling)`. Eén weekdoel met plafond `+2`
+      //    sinds 0431 (QS8-1040) bij het lezen als `sum(points_ceiling)`. Eén weekdoel met plafond `+2`
       //    geeft dus **2**.
       //
       //    ⚠️ Hier stond eerst `'1'`, en dat was een aanname over het

@@ -1,4 +1,4 @@
--- 0419_een_herberekening_schrijft_het_doel_alleen_als_de_som_verandert.sql — de rij van een doel verschuift niet meer als een week sluit en de som gelijk blijft (QS8-1022)
+-- 0424_een_herberekening_schrijft_het_doel_alleen_als_de_som_verandert.sql — de rij van een doel verschuift niet meer als een week sluit en de som gelijk blijft (QS8-1022)
 --
 -- ⚠️ VOORLOPIG NUMMER. Deze tak stapelt op #1006 (QS8-991, 0367/0368) en #998 (QS8-981, 0367/0368), en landt pas na
 --    die twee. Het definitieve nummer volgt bij ronde 2 met `npm run migratie:hernummer`.

@@ -1,6 +1,6 @@
--- 0420_het_puntenplafond_wordt_bij_het_lezen_geteld_en_niets_schrijft_het_doel_nog.sql — QS8-1040: een wijziging van een weekdoel schrijft het doel niet meer, dus de rij verschuift niet.
+-- 0431_het_puntenplafond_wordt_bij_het_lezen_geteld_en_niets_schrijft_het_doel_nog.sql — QS8-1040: een wijziging van een weekdoel schrijft het doel niet meer, dus de rij verschuift niet.
 --
--- ⚠️ Migratienummer VOORLOPIG (ronde 2, 23-12-2026). Deze tak bevat #1054 (QS8-1022), waarvan de 0369 hier 0419
+-- ⚠️ Migratienummer VOORLOPIG (ronde 2, 23-12-2026). Deze tak bevat #1054 (QS8-1022), waarvan de 0369 hier 0424
 --    heet. De batchsessie zet de definitieve nummers. ⚠️ Deze migratie moet ná die van QS8-1022 blijven: komt
 --    die erna, dan maakt haar `create or replace` `recalc_goal_max_points()` opnieuw aan, met een verwijzing naar
 --    de kolom die hier wegvalt (security-review QS8-1040, L2).
@@ -12,7 +12,7 @@
 --                     then w.points_floor else w.points_ceiling end)
 --     from public.weekly_goals w where w.goal_id = g.id and w.status <> 'excused'), 0);
 --   create or replace view public.mijn_doelvelden ... (de vorm van 0236, met `g.max_points`);
---   zet recalc_goal_max_points() terug zoals in 0419 (QS8-1022), met
+--   zet recalc_goal_max_points() terug zoals in 0424 (QS8-1022), met
 --     revoke all on function public.recalc_goal_max_points() from public, anon, authenticated;
 --   (zonder die regel geven de standaardrechten hem aan authenticated) en zijn trigger:
 --     create trigger weekly_goals_recalc_max_points
@@ -28,7 +28,7 @@
 -- 📏 Gemeten op 23-12-2026 in de security-review van #1054 (QS8-1040): een adempauze met terugwerkende kracht zet
 -- een gemiste week op `excused`. Die telt niet mee in de som, dus `max_points` daalt, `recalc_goal_max_points()`
 -- schrijft het doel, en de nieuwe rijversie staat achteraan. Een groepsgenoot in een beschermde groep die `goals`
--- zonder `order` leest, ziet het doel verschuiven en weet daarmee dát er een gemiste week was. 0419 (QS8-1022)
+-- zonder `order` leest, ziet het doel verschuiven en weet daarmee dát er een gemiste week was. 0424 (QS8-1022)
 -- sloot alleen het pad waarop de som gelijk bleef.
 --
 -- `max_points` zelf leest een groepsgenoot al sinds 0236 niet (kolomgrant). Wat overbleef was dát het doel
@@ -42,7 +42,7 @@
 -- Drie keuzes
 -- ---------------------------------------------------------------------------
 --
--- 1. **Het slot op het doel blijft, en alleen het slot.** QS8-981 (0404) en 0419 leunen erop: een wijziging van
+-- 1. **Het slot op het doel blijft, en alleen het slot.** QS8-981 (0404) en 0424 leunen erop: een wijziging van
 --    een weekdoel neemt het doel `for no key update` vóór de reeks herberekend wordt. Een rijslot maakt geen
 --    nieuwe rijversie, dus de rij verschuift niet (📏 ctid gelijk, getoetst in
 --    tests/rls/plafond-bij-het-lezen.test.ts). De functie heet nu naar wat ze doet.
@@ -111,7 +111,7 @@ from goals g
 where g.owner_id = (select auth.uid());
 
 comment on view public.mijn_doelvelden is
-  'De velden van een doel die alleen de eigenaar leest (0236). max_points wordt sinds QS8-1040 (0420) bij het '
+  'De velden van een doel die alleen de eigenaar leest (0236). max_points wordt sinds QS8-1040 (0431) bij het '
   'lezen geteld: de plafondpunten (bij een vloer zonder plafond de vloerpunten) van alle weekdoelen behalve '
   'excused. Geen kolom op goals, dus geen schrijfactie die de rij verplaatst.';
 

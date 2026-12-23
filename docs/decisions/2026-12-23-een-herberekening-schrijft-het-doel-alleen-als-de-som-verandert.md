@@ -1,6 +1,6 @@
 # Een herberekening schrijft het doel alleen als de som verandert (QS8-1022)
 
-**Datum:** 23-12-2026 · **Besluit:** Quinten, optie A (MC via Orchestrator B) · **Migratie:** 0419 (voorlopig nummer)
+**Datum:** 23-12-2026 · **Besluit:** Quinten, optie A (MC via Orchestrator B) · **Migratie:** 0424 (voorlopig nummer)
 
 ## Wat er lekte
 

@@ -1,18 +1,18 @@
 # Het puntenplafond wordt bij het lezen geteld, en niets schrijft het doel nog
 
-**Datum:** 23-12-2026 · **Issue:** QS8-1040 · **Migratie:** 0420 (nummer voorlopig, ronde 2) ·
+**Datum:** 23-12-2026 · **Issue:** QS8-1040 · **Migratie:** 0431 (nummer voorlopig, ronde 2) ·
 **Besluit:** Quinten, 23-12-2026, optie C (reactie op QS8-1040; MC van B177, onderdeel 3) ·
-**Bouwt voort op:** #1054 (QS8-1022), waarvan de migratie op deze tak 0419 heet
+**Bouwt voort op:** #1054 (QS8-1022), waarvan de migratie op deze tak 0424 heet
 
 ## 1. Het spoor
 
 De security-review van #1054 vond het. `plan_adempauze()` zet een gemiste week op `excused`. Die telt niet mee in
 het puntenplafond, dus de som daalde, `recalc_goal_max_points()` schreef het doel, `goals_touch` zette `updated_at`
 op `now()`, en de nieuwe rijversie stond achteraan. Een groepsgenoot in een beschermde groep die
-`GET /rest/v1/goals?select=id,updated_at` deed, zag het doel verspringen en wist dat er een week gemist was. 0419
+`GET /rest/v1/goals?select=id,updated_at` deed, zag het doel verspringen en wist dat er een week gemist was. 0424
 (QS8-1022) sloot alleen het pad waarop de som gelijk bleef (`todo` naar `missed` bij de rollover).
 
-De security-review van QS8-1041 vond daarna hetzelfde kanaal vanaf de andere kant: zonder 0419 schreef ook elke
+De security-review van QS8-1041 vond daarna hetzelfde kanaal vanaf de andere kant: zonder 0424 schreef ook elke
 rollover het doel, en `updated_at` sprong alleen bij een gemiste of gepauzeerde week.
 
 `max_points` zelf leest een groepsgenoot al sinds 0236 niet (kolomgrant, 002 rij 34). Wat overbleef was dát het doel
@@ -43,7 +43,7 @@ niets.
 
 ## 4. Aannames
 
-- **`src/lib/database.types.ts` is niet hergegenereerd.** Het afschrift volgt productie, en daar staat 0420 nog niet.
+- **`src/lib/database.types.ts` is niet hergegenereerd.** Het afschrift volgt productie, en daar staat 0431 nog niet.
   `goals.Row` draagt dus nog `max_points`. Geen code leest dat veld van `goals` (de client leest de view); na de
   deploy hoort `npm run types:db` het weg te halen. Met de hand bijwerken mag niet (QS8-569).
 - **Wat het doel zélf schrijft, verschuift het nog steeds.** Nagelopen in `pg_proc`: `zet_doelstatus`,
@@ -60,7 +60,7 @@ niets.
 
 | Mutatie | Rood |
 |---|---|
-| de schrijvende herberekening van 0419 (QS8-1022) terug | de naadtest, op "na de adempauze" |
-| een herberekening die altijd schrijft (de vorm van vóór 0419) | de naadtest, al op "na de rollover" |
+| de schrijvende herberekening van 0424 (QS8-1022) terug | de naadtest, op "na de adempauze" |
+| een herberekening die altijd schrijft (de vorm van vóór 0424) | de naadtest, al op "na de rollover" |
 | het slot weg uit `vergrendel_doel_van_weekdoel()` | de QS8-981-toetsen in beide bestanden |
 | `mijn_doelvelden` zonder `where owner_id = auth.uid()` | de naadtest en twee toetsen in `doelkolommen.test.ts` |

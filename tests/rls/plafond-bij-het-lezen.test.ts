@@ -14,13 +14,13 @@ import {
 import { psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * Een adempauze achteraf verschuift het doel niet en raakt zijn `updated_at` niet — QS8-1040, migratie 0420.
+ * Een adempauze achteraf verschuift het doel niet en raakt zijn `updated_at` niet — QS8-1040, migratie 0431.
  *
  * ⚠️⚠️ **De naad.** `plan_adempauze()` zet een gemiste week op `excused`. Die telt niet mee in het puntenplafond, dus
  *    de som daalde, `recalc_goal_max_points()` schreef het doel, `goals_touch` zette `updated_at` op `now()`, en de
  *    nieuwe rijversie stond achteraan. Een groepsgenoot in een beschermde groep die `goals` zonder `order` leest (één
  *    API-verzoek, buiten de app om), zag het doel verspringen en de tijd verschuiven, en wist dat er een week gemist
- *    was. Elk onderdeel klopte: de pauze, de som, de trigger, de kolomgrant. 0419 (QS8-1022) sloot alleen het pad
+ *    was. Elk onderdeel klopte: de pauze, de som, de trigger, de kolomgrant. 0424 (QS8-1022) sloot alleen het pad
  *    waarop de som gelijk bleef. Besluit Quinten 23-12-2026 (optie C): het plafond wordt bij het lezen geteld.
  *
  * ⚠️ **De volgorde is hier het bewijs, en daarom staat er nergens een `order` en geen filter.** Zie
@@ -124,7 +124,7 @@ describe.skipIf(!beschikbaar)('het puntenplafond wordt bij het lezen geteld en n
     //    een vast anker om: andere tests laten vrije ruimte in de heap, dus een nieuw doel landt niet vanzelf
     //    achteraan. Het eerste in de lijst is per constructie niet het laatste. Alle drie de weken gaan door de
     //    rollover; alleen die van het doelwit krijgt de pauze, dus een schrijfactie die alleen bij een dalende som
-    //    gebeurt (de vorm van 0419, QS8-1022) valt op bij de pauze en niet eerder.
+    //    gebeurt (de vorm van 0424, QS8-1022) valt op bij de pauze en niet eerder.
     doelwit = (voor[0] ?? '').split('@')[0] ?? '';
     week = weken.get(doelwit) ?? '';
     const voorFysiek = fysiek();

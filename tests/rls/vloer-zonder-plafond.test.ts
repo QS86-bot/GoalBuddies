@@ -215,7 +215,7 @@ describe.skipIf(!rlsTestsConfigured).each([
       const maximumNa = async (dagen: Dagen) => {
         const uit = await anna.db.from('weekly_goals').insert({ ...week(dagen), goal_id: doel.data.id });
         if (uit.error) throw new Error(`weekdoel: ${uit.error.message}`);
-        // Sinds 0420 (QS8-1040) bij het lezen geteld, in de view van de eigenaar.
+        // Sinds 0431 (QS8-1040) bij het lezen geteld, in de view van de eigenaar.
         const rij = await anna.db.from('mijn_doelvelden').select('max_points').eq('id', doel.data.id).single();
         if (rij.error) throw new Error(`doel lezen: ${rij.error.message}`);
         return rij.data.max_points;
