@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { now, userCycle } from '../../src/shared/time';
 import {
+  koppelDoel,
   adminDb,
   createTestUser,
   magNietLanden,
@@ -119,9 +120,7 @@ describe.skipIf(!rlsTestsConfigured)('QS8-79 — de seizoensrecap', () => {
     if (doel.error || doel.data === null) throw new Error(`doel: ${doel.error?.message}`);
     doelId = doel.data.id;
 
-    const link = await alice.db
-      .from('goal_group_links')
-      .insert({ goal_id: doelId, group_id: groep.id });
+    const link = await koppelDoel(alice.db, { goal_id: doelId, group_id: groep.id });
     if (link.error) throw new Error(`koppeling: ${link.error.message}`);
 
     // Twee afgeronde weken ín Q3, en één ver ervóór — die laatste hoort niet mee

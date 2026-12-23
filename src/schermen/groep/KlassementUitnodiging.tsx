@@ -70,7 +70,7 @@ export function KlassementUitnodiging({
 
   return (
     <Card>
-      <Sectie kop={t('klassement.uitnodiging_titel')} hulp={t('klassement.uitnodiging_tekst')}>
+      <Sectie symbool="klassement" kop={t('klassement.uitnodiging_titel')} hulp={t('klassement.uitnodiging_tekst')}>
         <Button
           variant="secundair"
           block
@@ -81,7 +81,7 @@ export function KlassementUitnodiging({
         >
           {t('klassement.uitnodiging_knop')}
         </Button>
-        <Button variant="stil" block onPress={wegklikken}>
+        <Button symbool="close" variant="stil" block onPress={wegklikken}>
           {t('klassement.uitnodiging_weg_knop')}
         </Button>
         <Caption muted>{t('klassement.uitnodiging_weg_uitleg')}</Caption>

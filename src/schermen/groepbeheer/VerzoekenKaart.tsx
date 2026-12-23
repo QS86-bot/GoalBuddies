@@ -66,7 +66,7 @@ function Fout({ onRetry }: { readonly onRetry: () => void }) {
   return (
     <>
       <Caption danger>{t('laden.kop_mislukt')}</Caption>
-      <Button variant="stil" onPress={onRetry}>
+      <Button symbool="refresh" variant="stil" onPress={onRetry}>
         {t('laden.opnieuw')}
       </Button>
     </>

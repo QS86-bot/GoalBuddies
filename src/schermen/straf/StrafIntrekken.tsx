@@ -64,7 +64,7 @@ export function StrafIntrekken({
   if (fout?.beslist === true) return <Beslist melding={fout.melding} onKlaar={onKlaar} />;
   return (
     <View style={{ gap: afstand.s }}>
-      <Sectie kop={t('straf.intrekken_kop')}>
+      <Sectie symbool="straf" kop={t('straf.intrekken_kop')}>
         <Body>{t('straf.intrekken_gevolg')}</Body>
         <Body muted>{t('straf.intrekken_getuige')}</Body>
         {metUitstelverzoek ? <Body muted>{t('straf.intrekken_uitstel')}</Body> : null}

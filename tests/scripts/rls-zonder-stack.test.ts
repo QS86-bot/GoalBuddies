@@ -11,14 +11,18 @@
  *   B  `describe.skipIf(!beschikbaar)` om de bronlezende test van `bewijsbijschrift` -> "er draaien 30 ... en er zijn er
  *      31 gemeten" (de ondergrens)
  *   C  `'RLS zonder stack'` uit `STAPPEN` halen -> 'de poort draait de database-vrije rls-tests' rood
+ *
+ * IJKING — met de hand, 22-12-2026 (QS8-993), met een draaiende lokale stack:
+ *   D  `uit.PGHOST = GEEN_DATABASE` weghalen -> de stap bereikt de stack en breekt af op de limiet
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
 import { STAPPEN } from '../../scripts/poort.mjs';
-import { ONDERGRENS, beoordeel, schoneOmgeving } from '../../scripts/rls-zonder-stack.mjs';
+import { psqlDoelFout } from '../rls/psql-stack';
+import { GEEN_DATABASE, ONDERGRENS, beoordeel, schoneOmgeving, zonderUitslag } from '../../scripts/rls-zonder-stack.mjs';
 
 const rij = (status: string) => ({ status });
 const bestand = (...statussen: string[]) => ({ assertionResults: statussen.map(rij) });
@@ -62,12 +66,27 @@ describe('schoneOmgeving', () => {
 
   it('haalt elk doel en elke sleutel weg, en laat PATH en HOME staan', () => {
     const uit = schoneOmgeving(bron);
-    expect(Object.keys(uit).sort()).toEqual(['GOALBUDDIES_DOTENV', 'HOME', 'PATH']);
+    expect(Object.keys(uit).sort()).toEqual(['GOALBUDDIES_DOTENV', 'HOME', 'PATH', 'PGHOST']);
+  });
+
+  it('wijst psql naar een socketmap die niet bestaat, en niet naar de standaard van de lokale stack (QS8-993)', () => {
+    const uit = schoneOmgeving(bron);
+    expect(uit.PGHOST).toBe(GEEN_DATABASE);
+    expect(existsSync(GEEN_DATABASE)).toBe(false);
+    // Het productieslot van het psql-pad moet dit doorlaten, anders werpen de tests in plaats van over te slaan.
+    expect(psqlDoelFout({ ...uit, NODE_ENV: 'test' })).toBeNull();
   });
 
   it('laadt .env niet: GOALBUDDIES_DOTENV wijst naar een bestand dat niet bestaat', () => {
     const uit = schoneOmgeving(bron);
     expect(() => readFileSync(uit.GOALBUDDIES_DOTENV ?? '')).toThrow();
+  });
+});
+
+describe('zonderUitslag', () => {
+  it('noemt de tijdslimiet als die afging, en anders niet', () => {
+    expect(zonderUitslag(Object.assign(new Error('x'), { code: 'ETIMEDOUT' }))).toMatch(/tijdslimiet van 300 s/);
+    expect(zonderUitslag(undefined)).toBe('vitest leverde geen uitslag op.');
   });
 });
 
