@@ -6,8 +6,8 @@ import { createClient } from 'jsr:@supabase/supabase-js@2';
 //    de job stilvalt.
 import { localDateOf, partsIn } from '../_shared/time/zoned.ts';
 import { previousCycle, userCycle } from '../_shared/time/cycle.ts';
-import { GRACE_HOURS, type Weekday } from '../_shared/time/types.ts';
-import { inStilteVenster, verschovenUur } from '../_shared/time/stilte.ts';
+import { GRACE_HOURS, type IsoDate, type Weekday } from '../_shared/time/types.ts';
+import { dagberichtEtmaal, inStilteVenster, verschovenUur } from '../_shared/time/stilte.ts';
 import { meld } from '../_shared/melden.ts';
 import { sluitVenster } from '../_shared/uurvenster/index.ts';
 import { metCors } from '../_shared/cors.ts';
@@ -30,6 +30,8 @@ import {
   meldingPoortReden,
   nudgeBericht,
   overzichtsuur,
+  SAMENVATTING_UUR,
+  samenvattingBericht,
   type Taalcode,
   uurUit,
   type Bericht,
@@ -192,6 +194,8 @@ interface Profiel {
   notify_commitment_witness: boolean;
   /** Opt-in groepsdagmelding (migratie 0310, QS8-755); standaard false. */
   notify_group_digest: boolean;
+  /** Hoe groepsnieuws binnenkomt: `direct` of `samenvatting` (migratie 0367). */
+  meldingsrust: string;
   /** Het stille venster in hele uren (migratie 0238, QS8-406). */
   quiet_from: number | null;
   quiet_to: number | null;
@@ -543,7 +547,7 @@ async function profielenPagina(
     //    QS8-688, Laag 4: *wordt zwaarder als er tussen het lezen van de tokens
     //    en het versturen langer gewacht wordt*).
     // deno-fmt-ignore
-    .select('id, tz, week_start_day, reminder_enabled, reminder_time, reminder_tone, feeling, locale, notify_approval_request, notify_approval_received, notify_cycle_summary, notify_commitment_witness, notify_group_digest, quiet_from, quiet_to, push_tokens!inner(user_id)');
+    .select('id, tz, week_start_day, reminder_enabled, reminder_time, reminder_tone, feeling, locale, notify_approval_request, notify_approval_received, notify_cycle_summary, notify_commitment_witness, notify_group_digest, meldingsrust, quiet_from, quiet_to, push_tokens!inner(user_id)');
 
   if (laatste !== null) vraag = vraag.gt('id', laatste);
   else if (grens.vanaf !== null) vraag = vraag.gte('id', grens.vanaf);
@@ -611,6 +615,7 @@ async function meldEenProfiel(
   await stuurGetuigenissen(ronde);
   await stuurTeruggedraaideStraffen(ronde);
   await stuurGroepsdigest(ronde);
+  await stuurGroepssamenvatting(ronde);
 
   return 'gedaan';
 }
@@ -801,7 +806,8 @@ async function stuurNudge(ronde: Meldronde): Promise<void> {
  */
 async function metHeldenstem(
   ronde: Meldronde,
-  soort: Melding,
+  // De avondsamenvatting gaat niet over jouw eigen werk en krijgt nooit een held (QS8-938).
+  soort: Exclude<Melding, 'group_summary'>,
   bericht: Bericht,
   trigger: Trigger | null,
 ): Promise<Bericht> {
@@ -1202,7 +1208,7 @@ function neemSlot(sleutel: string): Promise<Slot> {
 async function stuurGroepsdigest(ronde: Meldronde): Promise<void> {
   const { db, profiel, apparaten, inStilte, nu, lokaleDatum, lokaalUur, tel } = ronde;
 
-  if (profiel.notify_group_digest !== true) return;
+  if (profiel.notify_group_digest !== true || profiel.meldingsrust === 'samenvatting') return;
   const uur = verschovenUur(GROEPSDIGEST_UUR, profiel.quiet_from, profiel.quiet_to) ?? GROEPSDIGEST_UUR;
   if (lokaalUur < uur) return;
 
@@ -1227,6 +1233,54 @@ async function stuurGroepsdigest(ronde: Meldronde): Promise<void> {
     });
     tel(stand);
   }
+}
+
+/**
+ * De avondsamenvatting — QS8-938: één melding over al je groepen, in plaats van de losse.
+ *
+ * ⚠️ **De voorpoort staat vóór de RPC en kost niets**: toestemming, keuze en tijdstip.
+ *
+ * ⚠️ **Het etmaal komt uit `shared/time` en eindigt op het geplande uur**, niet op nu:
+ *    later nieuws hoort bij de volgende avond (besluit Quinten 23-12-2026), en een run
+ *    die opnieuw probeert vertelt hetzelfde.
+ *
+ * ⚠️ **`refId` is `null` met opzet.** Zo valt de rij onder de unieke index per lokale dag.
+ *    De trigger uit 0368 houdt de vlag, de toestemming, de keuze en de tien uur ertussen,
+ *    ook als deze job iets vergeet. Geen held eronder: dit gaat niet over jouw eigen werk.
+ */
+async function stuurGroepssamenvatting(ronde: Meldronde): Promise<void> {
+  const { db, profiel, apparaten, inStilte, nu, lokaleDatum, lokaalUur, tel } = ronde;
+
+  if (profiel.notify_group_digest !== true || profiel.meldingsrust !== 'samenvatting') return;
+  const etmaal = dagberichtEtmaal(
+    {
+      tz: profiel.tz,
+      datum: lokaleDatum as IsoDate,
+      lokaalUur,
+      stilVan: profiel.quiet_from,
+      stilTot: profiel.quiet_to,
+    },
+    SAMENVATTING_UUR,
+  );
+  if (etmaal === null) return;
+
+  const groepen = await groepenVoorSamenvatting(db, profiel.id, etmaal);
+  const bericht = samenvattingBericht(groepen, taalVan(profiel));
+  if (bericht === null) return;
+
+  const stand = await stuur(db, {
+    opruim: ronde.opruim,
+    userId: profiel.id,
+    apparaten,
+    voorkeuren: profiel,
+    inStilte,
+    nu,
+    soort: 'group_summary',
+    bericht,
+    lokaleDatum,
+    refId: null,
+  });
+  tel(stand);
 }
 
 // ---------------------------------------------------------------------------
@@ -1557,6 +1611,31 @@ async function groepenMetNieuws(
 
   if (error) {
     console.error(`groepsnieuws ophalen mislukte voor een gebruiker: ${error.message}`);
+    return [];
+  }
+
+  return ((data ?? []) as { group_id: string; groepsnaam: string }[]).map((r) => ({
+    groupId: r.group_id,
+    groepsnaam: r.groepsnaam,
+  }));
+}
+
+/** Groepen met positief nieuws in dit etmaal, nieuwste eerst, via `groepssamenvatting_voor()` (0368). */
+async function groepenVoorSamenvatting(
+  db: Db,
+  userId: string,
+  etmaal: { readonly van: Date; readonly tot: Date },
+): Promise<{ groupId: string; groepsnaam: string }[]> {
+  const { data, error } = await (db as unknown as {
+    rpc: (n: string, a: object) => Promise<{ data: unknown; error: { message: string } | null }>;
+  }).rpc('groepssamenvatting_voor', {
+    p_user_id: userId,
+    p_van: etmaal.van.toISOString(),
+    p_tot: etmaal.tot.toISOString(),
+  });
+
+  if (error) {
+    console.error(`groepssamenvatting ophalen mislukte voor een gebruiker: ${error.message}`);
     return [];
   }
 

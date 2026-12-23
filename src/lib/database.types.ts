@@ -3970,6 +3970,13 @@ export type Database = {
         Args: { p_type: string }
         Returns: boolean
       }
+      groepssamenvatting_voor: {
+        Args: { p_tot: string; p_user_id: string; p_van: string }
+        Returns: {
+          groepsnaam: string
+          group_id: string
+        }[]
+      }
       group_overview: {
         Args: {
           p_group_id: string

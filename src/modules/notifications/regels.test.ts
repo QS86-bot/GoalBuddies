@@ -12,6 +12,8 @@ import {
   tekstsleutelVoor,
   tijdVoorInvoer,
   uurUit,
+  SAMENVATTING_UUR,
+  samenvattingBericht,
   meldingPoortReden,
   meldingsoortVelden,
   stilleUrenVelden,
@@ -229,7 +231,8 @@ describe('de teksten', () => {
     //    ander maar over de groep, zonder persoon, aantal of titel, en alleen
     //    uit positieve berichten die je al kunt lezen. Hij staat dus niet in
     //    `overEenAnder`; een soort die dat wel nodig had, kwam er niet in.
-    expect(MELDINGSOORTEN).toHaveLength(7);
+    // ⚠️ **Zeven werd acht met QS8-938: `group_summary`**, dezelfde toestemming, één per avond.
+    expect(MELDINGSOORTEN).toHaveLength(8);
 
     const overEenAnder: Melding[] = ['commitment_witness', 'commitment_reverted'];
     expect(overEenAnder).toHaveLength(2);
@@ -765,5 +768,58 @@ describe('meldingsrust (QS8-933)', () => {
   it('is geen meldingsoort en laat approval_request met rust', () => {
     expect(MELDINGSOORTEN).not.toContain('meldingsrust' as never);
     expect(VOORKEUR_PER_SOORT.approval_request).toBe('notify_approval_request');
+  });
+});
+
+describe('group_summary: de avondsamenvatting (QS8-938)', () => {
+  const groepen = (...namen: string[]) => namen.map((groepsnaam, i) => ({ groupId: `g-${i + 1}`, groepsnaam }));
+  const VIJF = groepen('Hardlopers', 'Leesclub', 'Thuis', 'Koor', 'Tuin');
+
+  it('noemt hoogstens drie groepen, in de volgorde die hij krijgt', () => {
+    const body = (n: number, taal: 'nl' | 'en') => samenvattingBericht(VIJF.slice(0, n), taal)?.body;
+    expect(body(1, 'nl')).toBe('Er is iets te vieren in Hardlopers.');
+    expect(body(2, 'nl')).toBe('Er is iets te vieren in Hardlopers en Leesclub.');
+    expect(body(3, 'nl')).toBe('Er is iets te vieren in Hardlopers, Leesclub en Thuis.');
+    expect(body(4, 'nl')).toBe('Er is iets te vieren in Hardlopers, Leesclub, Thuis en nog 1 groep.');
+    expect(body(5, 'nl')).toBe('Er is iets te vieren in Hardlopers, Leesclub, Thuis en nog 2 groepen.');
+    expect(body(1, 'en')).toBe('There is something to celebrate in Hardlopers.');
+    expect(body(3, 'en')).toBe('There is something to celebrate in Hardlopers, Leesclub and Thuis.');
+    expect(body(4, 'en')).toBe('There is something to celebrate in Hardlopers, Leesclub, Thuis and 1 more group.');
+    expect(body(5, 'en')).toBe('There is something to celebrate in Hardlopers, Leesclub, Thuis and 2 more groups.');
+  });
+
+  it('heeft een titel per taal, en Nederlands als de taal onbekend is', () => {
+    expect(samenvattingBericht(VIJF, 'nl')?.titel).toBe('Goed nieuws uit je groepen');
+    expect(samenvattingBericht(VIJF, 'en')?.titel).toBe('Good news from your groups');
+    expect(samenvattingBericht(VIJF)?.titel).toBe('Goed nieuws uit je groepen');
+  });
+
+  it('is er niet zonder nieuws: geen "geen nieuws"-bericht', () => {
+    expect(samenvattingBericht([], 'nl')).toBeNull();
+  });
+
+  it('opent bij één groep de chat en bij meer het tabblad Groep', () => {
+    expect(samenvattingBericht(VIJF.slice(0, 1))?.pad).toBe('/groep/chat/g-1');
+    expect(samenvattingBericht(VIJF.slice(0, 2))?.pad).toBe('/groep');
+  });
+
+  it('zegt niets over tegenslag of over vandaag, want bij stille uren komt hij \'s ochtends', () => {
+    for (const taal of ['nl', 'en'] as const) {
+      for (let n = 1; n <= 5; n += 1) {
+        const b = samenvattingBericht(VIJF.slice(0, n), taal);
+        expect(`${b?.titel} ${b?.body}`).not.toMatch(
+          /gemist|missed|achter|behind|bijna|almost|iedereen|everyone|niemand|nobody|vandaag|vanavond|today|tonight/i,
+        );
+      }
+    }
+  });
+
+  it('hangt aan dezelfde toestemming als de losse melding', () => {
+    expect(VOORKEUR_PER_SOORT.group_summary).toBe('notify_group_digest');
+    expect(meldingPoortReden('group_summary', { ...ALLES_AAN, notify_group_digest: false })).not.toBeNull();
+    expect(meldingPoortReden('group_summary', ALLES_AAN)).toBeNull();
+    expect(meldingPoortReden('group_summary', ALLES_AAN, true)).toBe('stille uren');
+    expect(meldingsoortVelden('group_summary', true)).toEqual({ notify_group_digest: true });
+    expect(SAMENVATTING_UUR).toBe(20);
   });
 });

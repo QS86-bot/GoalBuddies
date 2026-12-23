@@ -131,21 +131,65 @@ describe.skipIf(!beschikbaar)('de avondsamenvatting (0368)', () => {
   }, TEST_TIMEOUT);
 
   it('vertelt na een wissel van keuze hetzelfde nieuws niet nog een keer', () => {
+    // Twaalf en elf uur geleden: buiten de tien uur, zodat alleen "al verteld" hier iets tegenhoudt.
     const u = scenario(`${ALLES_AAN}
-      select pg_temp.bericht(pg_temp.maak_groep('Verteld'), 'completion_approved', 'bob', '4 hours');
-      select pg_temp.bericht(pg_temp.maak_groep('Nieuw'), 'completion_approved', 'bob', '4 hours');
+      select pg_temp.bericht(pg_temp.maak_groep('Verteld'), 'completion_approved', 'bob', '13 hours');
+      select pg_temp.bericht(pg_temp.maak_groep('Nieuw'), 'completion_approved', 'bob', '13 hours');
       update profiles set meldingsrust = 'direct' where id = pg_temp.id('carol');
       insert into notifications_sent (user_id, kind, local_date, ref_type, ref_id, sent_at)
-        values (pg_temp.id('carol'), 'group_digest', current_date, 'group', pg_temp.g('Verteld'), now() - interval '1 hour');
+        values (pg_temp.id('carol'), 'group_digest', current_date - 1, 'group', pg_temp.g('Verteld'), now() - interval '12 hours');
       update profiles set meldingsrust = 'samenvatting' where id = pg_temp.id('carol');
       select pg_temp.zet('naar_samenvatting', pg_temp.voor('carol'));
       insert into notifications_sent (user_id, kind, local_date, sent_at)
-        values (pg_temp.id('carol'), 'group_summary', current_date, now() - interval '1 hour');
+        values (pg_temp.id('carol'), 'group_summary', current_date - 1, now() - interval '11 hours');
       update profiles set meldingsrust = 'direct' where id = pg_temp.id('carol');
       select pg_temp.zet('naar_direct', pg_temp.los('carol'));
     `);
     expect(u.naar_samenvatting).toBe('Nieuw');
     expect(u.naar_direct).toBe('');
+  }, TEST_TIMEOUT);
+
+  it('geeft ook op de avond van een wissel het een of het ander, in beide richtingen', () => {
+    const los = (naam: string) =>
+      `pg_temp.poging(format('insert into notifications_sent (user_id, kind, local_date, ref_type, ref_id) values (%L, ''group_digest'', current_date, ''group'', %L)', pg_temp.id('carol'), pg_temp.g('${naam}')))`;
+    const u = scenario(`${ALLES_AAN}
+      select pg_temp.bericht(pg_temp.maak_groep('Een'), 'completion_approved', 'bob', '2 hours');
+      select pg_temp.bericht(pg_temp.maak_groep('Twee'), 'completion_approved', 'bob', '20 minutes');
+      update profiles set meldingsrust = 'direct' where id = pg_temp.id('carol');
+      select pg_temp.zet('a_los', ${los('Een')});
+      update profiles set meldingsrust = 'samenvatting' where id = pg_temp.id('carol');
+      select pg_temp.zet('a_rpc', pg_temp.voor('carol'));
+      select pg_temp.zet('a_insert', pg_temp.poging('${SAMENVATTING}'));
+      delete from notifications_sent where user_id = pg_temp.id('carol');
+      insert into notifications_sent (user_id, kind, local_date, sent_at)
+        values (pg_temp.id('carol'), 'group_summary', current_date, now() - interval '1 hour');
+      update profiles set meldingsrust = 'direct' where id = pg_temp.id('carol');
+      select pg_temp.zet('b_rpc', pg_temp.los('carol'));
+      select pg_temp.zet('b_insert', ${los('Twee')});
+      select pg_temp.zet('sleutels', count(distinct substring(pg_get_functiondef(oid) from 'hashtextextended\\(''([a-z_]+:)'))::text)
+        from pg_proc where proname in ('notifications_sent_groepssamenvatting_grens', 'notifications_sent_groepsdigest_grens');
+    `);
+    expect(u.a_los).toBe('ok');
+    expect(u.a_rpc).toBe('');
+    expect(u.a_insert).toBe('P0001');
+    expect(u.b_rpc).toBe('');
+    expect(u.b_insert).toBe('P0001');
+    // Eén slot voor beide soorten, anders zien twee gelijktijdige runs elkaar niet.
+    expect(u.sleutels).toBe('1');
+  }, TEST_TIMEOUT);
+
+  it('vertelt een venster dat al verteld is niet nog eens, ook niet na tien uur', () => {
+    // Stille uren tot 08:00: verstuurd om 08:30, en om 19:00 geldt nog steeds hetzelfde venster.
+    const u = scenario(`${ALLES_AAN}
+      select pg_temp.bericht(pg_temp.maak_groep('Ochtend'), 'completion_approved', 'bob', '14 hours');
+      insert into notifications_sent (user_id, kind, local_date, sent_at)
+        values (pg_temp.id('carol'), 'group_summary', current_date, now() - interval '10 hours 30 minutes');
+      select pg_temp.zet('zelfde_venster', pg_temp.voor('carol', '35 hours', '11 hours'));
+      select pg_temp.bericht(pg_temp.g('Ochtend'), 'goal_completed', 'bob', '3 hours');
+      select pg_temp.zet('volgend_venster', pg_temp.voor('carol', '11 hours', '0'));
+    `);
+    expect(u.zelfde_venster).toBe('');
+    expect(u.volgend_venster).toBe('Ochtend');
   }, TEST_TIMEOUT);
 
   it('is er hoogstens één per avond, ook als de lokale datum door een tijdzonewissel verspringt', () => {
@@ -154,11 +198,16 @@ describe.skipIf(!beschikbaar)('de avondsamenvatting (0368)', () => {
       insert into notifications_sent (user_id, kind, local_date) values (pg_temp.id('carol'), 'group_summary', current_date);
       select pg_temp.zet('rpc_na', pg_temp.voor('carol'));
       select pg_temp.zet('andere_datum', pg_temp.poging(replace('${SAMENVATTING}', 'current_date', 'current_date + 1')));
+      -- Twee tijdzones naar het westen: een nieuw venster met nieuw nieuws, twee uur na de vorige.
+      update notifications_sent set sent_at = now() - interval '2 hours' where kind = 'group_summary';
+      select pg_temp.bericht(pg_temp.g('Eenmaal'), 'goal_completed', 'bob', '1 hour');
+      select pg_temp.zet('rpc_westwaarts', pg_temp.voor('carol'));
       update notifications_sent set sent_at = now() - interval '11 hours' where kind = 'group_summary';
       select pg_temp.zet('zelfde_datum', pg_temp.poging('${SAMENVATTING}'));
       select pg_temp.zet('volgende_dag', pg_temp.poging(replace('${SAMENVATTING}', 'current_date', 'current_date + 1')));
     `);
     expect(u.rpc_na).toBe('');
+    expect(u.rpc_westwaarts).toBe('');
     expect(u.andere_datum).toBe('P0001');
     expect(u.zelfde_datum).toBe('23505');
     expect(u.volgende_dag).toBe('ok');

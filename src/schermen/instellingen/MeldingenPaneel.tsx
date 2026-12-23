@@ -298,7 +298,7 @@ export function HerinneringInstelling({
  *    op: die kolom staat standaard UIT, en `!== false` hieronder zou een
  *    ontbrekend veld als aan tonen.
  */
-type Zichtbaar = Exclude<Melding, 'nudge' | 'commitment_reverted' | 'group_digest'>;
+type Zichtbaar = Exclude<Melding, 'nudge' | 'commitment_reverted' | 'group_digest' | 'group_summary'>;
 
 const MELDINGSOORT_TEKST: Readonly<Record<Zichtbaar, Sleutel>> = {
   approval_request: 'meldingsoort.approval_request',
@@ -386,7 +386,8 @@ export function MeldingsoortenInstelling({
             elkaar (QS8-321). De uitsluiting staat in `Zichtbaar` hierboven, zodat
             `tsc` klaagt zodra iemand hem tóch als eigen soort wil tonen. */}
         {MELDINGSOORTEN.filter(
-          (s): s is Zichtbaar => s !== 'nudge' && s !== 'commitment_reverted' && s !== 'group_digest',
+          (s): s is Zichtbaar =>
+            s !== 'nudge' && s !== 'commitment_reverted' && s !== 'group_digest' && s !== 'group_summary',
         ).map((soort) => {
           // `Zichtbaar` sluit group_digest uit; de kolom ontbreekt in de types tot 0310 is uitgerold.
           const kolom = VOORKEUR_PER_SOORT[soort] as Exclude<

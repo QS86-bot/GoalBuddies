@@ -15,6 +15,8 @@
 --   -- en daarna `groepsdigest_voor(uuid, date)` en
 --   -- `notifications_sent_groepsdigest_grens()` opnieuw met het lichaam uit 0310.
 --   -- Draai eerst de Edge Function `notificaties` terug: die roept de RPC aan.
+--   -- ⚠️ En draai 0367 pas terug ná dit bestand: Postgres laat de kolom `meldingsrust` zonder fout
+--   --    vallen terwijl vier functies hem lezen.
 --
 -- ⚠️ **Wacht op Quintens "backup gedaan"** (docs/PROMPT-SESSIE.md §12d): een
 --    CHECK-wissel op een gevulde tabel en een trigger.
@@ -62,10 +64,12 @@ alter table public.notifications_sent add constraint notifications_sent_groepssa
 -- 2. Over welke groepen de samenvatting van dit venster gaat
 -- ---------------------------------------------------------------------------
 --
--- ⚠️ **Het venster komt van de aanroeper** (`dagvenster()` in `shared/time`): welk moment
+-- ⚠️ **Het venster komt van de aanroeper** (`dagberichtEtmaal()` in `shared/time`): welk moment
 --    "20:00 bij jou" is, is een tijdzoneberekening en die hoort daar (correctheidsregel 7).
 -- ⚠️ Beide randen schuiven met het intrekvenster mee. Opeenvolgende vensters sluiten zo
---    aan: een bericht valt in precies één samenvatting en nooit in een gat.
+--    aan: een bericht valt in precies één samenvatting en nooit in een gat. Dat geldt bij een
+--    vaste tijdzone en vaste stille uren; op de dag dat iemand die wijzigt kan een groep één
+--    keer dubbel genoemd worden of één keer wegvallen.
 -- ⚠️ Het nieuwste nieuws eerst, want de melding noemt er hoogstens drie. De volgorde
 --    is alles wat eruit komt; het tijdstip zelf niet.
 create or replace function public.groepssamenvatting_voor(
@@ -114,8 +118,11 @@ as $$
     and not exists (select 1 from groep_demping d
                     where d.user_id = p_user_id and d.group_id = g.id)
     and not exists (select 1 from notifications_sent n
-                    where n.user_id = p_user_id and n.kind = 'group_summary'
-                      and n.sent_at > now() - interval '10 hours')
+                    where n.user_id = p_user_id
+                      -- Een losse melding telt mee: op één avond het een of het ander.
+                      and (n.kind in ('group_summary', 'group_digest') and n.sent_at > now() - interval '10 hours'
+                           -- Dit venster is al verteld (een verschoven samenvatting van 08:30, om 18:31).
+                           or n.kind = 'group_summary' and n.sent_at >= p_tot))
   order by nieuws.laatste desc, g.id
   limit 50;
 $$;
@@ -135,20 +142,25 @@ grant execute on function public.groepssamenvatting_voor(uuid, timestamptz, time
 --    wisselt heeft binnen één avond twee lokale datums, en de index laat er dan twee door.
 --    Tien en geen twintig: na een wissel van je stille uren mag 20:30 gevolgd worden
 --    door 08:30.
+-- ⚠️ **Een losse melding telt mee, en andersom** (§4). De keuze alleen is te weinig: wie om
+--    19:45 van `direct` naar `samenvatting` wisselt, had anders op één avond allebei. Dezelfde
+--    slotsleutel in beide triggers, want met twee sleutels zien gelijktijdige runs elkaar niet.
+-- ⚠️ Wat deze trigger níet bewaakt: of er nieuws is, en uit welke groepen. De rij noemt geen
+--    groep; dat dragen de RPC hierboven en de job, die bij nul groepen niets verstuurt.
 create or replace function public.notifications_sent_groepssamenvatting_grens()
 returns trigger
 language plpgsql
 set search_path = public, pg_temp
 as $$
 begin
-  perform pg_advisory_xact_lock(hashtextextended('group_summary:' || new.user_id::text, 0));
+  perform pg_advisory_xact_lock(hashtextextended('groepsnieuws:' || new.user_id::text, 0));
 
   if not public.groepsdigest_aan()
      or not exists (select 1 from profiles p
                     where p.id = new.user_id and p.notify_group_digest
                       and p.meldingsrust = 'samenvatting')
      or exists (select 1 from notifications_sent n
-                where n.user_id = new.user_id and n.kind = 'group_summary' and n.id <> new.id
+                where n.user_id = new.user_id and n.kind in ('group_summary', 'group_digest') and n.id <> new.id
                   and n.sent_at > now() - interval '10 hours') then
     raise exception using errcode = 'P0001', message = 'group_summary_geweigerd';
   end if;
@@ -169,8 +181,8 @@ create trigger notifications_sent_groepssamenvatting_grens
 -- 4. De losse groepsmelding is er alleen nog voor `direct`
 -- ---------------------------------------------------------------------------
 --
--- Het lichaam van 0310, met twee wijzigingen: `meldingsrust = 'direct'`, en een
--- samenvatting telt als "al verteld".
+-- Het lichaam van 0310, met drie wijzigingen: `meldingsrust = 'direct'`, een
+-- samenvatting telt als "al verteld", en binnen tien uur na een samenvatting komt er geen losse.
 create or replace function public.groepsdigest_voor(p_user_id uuid, p_lokale_datum date)
 returns table (group_id uuid, groepsnaam text)
 language sql stable security definer
@@ -198,6 +210,9 @@ as $$
     and not exists (select 1 from notifications_sent n
                     where n.user_id = p_user_id and n.kind = 'group_digest'
                       and n.ref_id = g.id and n.local_date = p_lokale_datum)
+    and not exists (select 1 from notifications_sent n
+                    where n.user_id = p_user_id and n.kind = 'group_summary'
+                      and n.sent_at > now() - interval '10 hours')
     and exists (
       select 1 from chat_messages m
       where m.group_id = g.id
@@ -229,14 +244,14 @@ $$;
 revoke all on function public.groepsdigest_voor(uuid, date) from public, anon, authenticated;
 grant execute on function public.groepsdigest_voor(uuid, date) to service_role;
 
--- Het lichaam van 0310, met `meldingsrust = 'direct'` erbij.
+-- Het lichaam van 0310, met `meldingsrust = 'direct'`, de samenvatting en de gedeelde slotsleutel.
 create or replace function public.notifications_sent_groepsdigest_grens()
 returns trigger
 language plpgsql
 set search_path = public, pg_temp
 as $$
 begin
-  perform pg_advisory_xact_lock(hashtextextended('group_digest:' || new.user_id::text, 0));
+  perform pg_advisory_xact_lock(hashtextextended('groepsnieuws:' || new.user_id::text, 0));
 
   if not public.groepsdigest_aan() then
     raise exception using errcode = 'P0001', message = 'group_digest_geweigerd';
@@ -252,7 +267,10 @@ begin
      or (select count(*) from group_members x
          where x.group_id = new.ref_id and x.status = 'active') < 3
      or exists (select 1 from groep_demping d
-                where d.user_id = new.user_id and d.group_id = new.ref_id) then
+                where d.user_id = new.user_id and d.group_id = new.ref_id)
+     or exists (select 1 from notifications_sent n
+                where n.user_id = new.user_id and n.kind = 'group_summary'
+                  and n.sent_at > now() - interval '10 hours') then
     raise exception using errcode = 'P0001', message = 'group_digest_geweigerd';
   end if;
 
