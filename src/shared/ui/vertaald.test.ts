@@ -273,3 +273,27 @@ describe('reeks, Ketting en weekpassen volgen de taal', () => {
     expect(tekst).not.toMatch(/expire|lost/i);
   });
 });
+
+describe('de Risico-radar op koers, bij 0, 1 en 2 beoordeelde weken (QS8-1008)', () => {
+  const reden = (bekeken: number, gehaald: number) => ({
+    weken_over: 8,
+    open_mijlpalen: 3,
+    cycli_bekeken: bekeken,
+    cycli_gehaald: gehaald,
+  });
+  const gevallen = [
+    ['nl', 0, 0, 'Nog geen geschiedenis om iets uit af te leiden, en dat is prima. Een nieuw doel begint op koers.'],
+    ['nl', 1, 1, 'Je haalde de afgelopen week, met 3 mijlpalen in 8 weken te gaan. Dat gaat lukken.'],
+    ['nl', 1, 0, 'Je tempo is genoeg voor wat er nog ligt.'],
+    ['nl', 2, 2, 'Je haalde 2 van je laatste 2 weken, met 3 mijlpalen in 8 weken te gaan. Dat gaat lukken.'],
+    ['en', 0, 0, 'No history to go on yet, and that is fine. A new goal starts on track.'],
+    ['en', 1, 1, 'You made last week, with 3 milestones to go in 8 weeks. That will work out.'],
+    ['en', 1, 0, 'Your pace is enough for what is left.'],
+    ['en', 2, 2, 'You made 2 of your last 2 weeks, with 3 milestones to go in 8 weeks. That will work out.'],
+  ] as const;
+
+  it.each(gevallen)('%s: %i bekeken, %i gehaald', (taal, bekeken, gehaald, zin) => {
+    zetTaal(taal);
+    expect(risicoUitleg('on_track', reden(bekeken, gehaald))).toBe(zin);
+  });
+});
