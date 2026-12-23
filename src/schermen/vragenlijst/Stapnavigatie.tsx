@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
 import { t } from '@/shared/i18n';
-import { Button, Caption } from '@/shared/ui';
+import { Button, Caption, Knoppenrij } from '@/shared/ui';
 
 import { FOCUS, isVraag, SAMENVATTING, type Stap } from './stappen';
 import { stijlen } from './stijlen';
@@ -23,29 +23,29 @@ export function Stapnavigatie({ stap, bezig, geblokkeerd, onVolgende, onVorige, 
 
   return (
     <View style={stijlen.knoppen}>
-      {laatste ? (
-        <Button variant="primair" block busy={bezig} onPress={onBewaar}>
-          {t('vragenlijst.samenvatting.bewaren')}
-        </Button>
-      ) : (
-        <Button variant="primair" block disabled={geblokkeerd} busy={bezig} onPress={onVolgende}>
-          {t('vragenlijst.volgende')}
-        </Button>
-      )}
-
-      {stap === FOCUS ? null : (
-        <Button variant="stil" block onPress={onVorige}>
+      <Knoppenrij>
+        {/* ⚠️ Op de eerste vraag uit en niet weg (QS8-1024, MC 2a): dan staat volgende op elke stap op dezelfde plek. */}
+        <Button symbool="arrow-left" variant="stil" disabled={stap === FOCUS} onPress={onVorige}>
           {t('vragenlijst.vorige')}
         </Button>
-      )}
+        {laatste ? (
+          <Button symbool="content-save-outline" variant="primair" busy={bezig} onPress={onBewaar}>
+            {t('vragenlijst.samenvatting.bewaren')}
+          </Button>
+        ) : (
+          <Button symbool="arrow-right" variant="primair" disabled={geblokkeerd} busy={bezig} onPress={onVolgende}>
+            {t('vragenlijst.volgende')}
+          </Button>
+        )}
 
-      {/* ⚠️ Overslaan staat op elke vraag: wie bij vraag drie besluit dat het genoeg is,
-          hoeft niet nog zes schermen door. */}
-      {isVraag(stap) ? (
-        <Button variant="stil" block onPress={onOverslaan}>
-          {t('vragenlijst.overslaan')}
-        </Button>
-      ) : null}
+        {/* ⚠️ Overslaan staat op elke vraag: wie bij vraag drie besluit dat het genoeg is,
+            hoeft niet nog zes schermen door. */}
+        {isVraag(stap) ? (
+          <Button symbool="view-dashboard-outline" variant="stil" onPress={onOverslaan}>
+            {t('vragenlijst.overslaan')}
+          </Button>
+        ) : null}
+      </Knoppenrij>
 
       {isVraag(stap) ? <Caption>{t('vragenlijst.alles_overslaan')}</Caption> : null}
     </View>

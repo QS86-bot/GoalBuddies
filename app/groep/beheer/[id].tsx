@@ -90,7 +90,7 @@ export default function GroepBeheer() {
         }
       </AsyncView>
 
-      <Button variant="stil" block onPress={terug}>
+      <Button symbool="arrow-left" variant="stil" block onPress={terug}>
         {t('beheer.terug')}
       </Button>
     </Screen>
