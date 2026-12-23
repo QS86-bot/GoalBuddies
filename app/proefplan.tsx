@@ -5,7 +5,7 @@ import { Proefplanscherm } from '@/schermen/proefplan';
 
 /**
  * De gratis proeftool zonder account — QS8-937. Publiek via `PUBLIEKE_WORTELS` in
- * de routewacht; het scherm haalt niets op en bewaart niets.
+ * de routewacht; het scherm haalt niets op, en bewaart pas iets na een tik op de bewaarknop (QS8-952).
  */
 export default function Proefplan() {
   useVolgTaal();

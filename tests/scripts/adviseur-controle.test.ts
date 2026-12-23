@@ -168,9 +168,13 @@ describe('beoordeel — wat er gevonden moet worden', () => {
     expect(beoordeel(rijen, ALLOWLIST).onverwacht).toHaveLength(1);
   });
 
-  it('meldt een tweede oningelogde functie — de ratel op hoogstens 1', () => {
+  it('meldt een derde oningelogde functie — de ratel op hoogstens 2', () => {
     const rijen = [
       ...gemetenStand(),
+      bevinding({
+        name: 'anon_security_definer_function_executable',
+        cache_key: 'anon_security_definer_function_executable_public_bewaar_proefplan_',
+      }),
       bevinding({
         name: 'anon_security_definer_function_executable',
         cache_key: 'anon_security_definer_function_executable_public_iets_anders_',
@@ -179,7 +183,7 @@ describe('beoordeel — wat er gevonden moet worden', () => {
     const { onverwacht } = beoordeel(rijen, ALLOWLIST);
     expect(onverwacht).toHaveLength(1);
     expect(onverwacht.at(0)?.niveau).toBe('RATEL');
-    expect(onverwacht.at(0)?.detail).toContain('hoogstens 1');
+    expect(onverwacht.at(0)?.detail).toContain('hoogstens 2');
   });
 
   it('meldt een 110e definer-functie — het plafond staat op 109', () => {

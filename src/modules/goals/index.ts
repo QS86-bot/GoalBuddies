@@ -5,6 +5,7 @@ export {
   DRUKTES,
   ERVARINGEN,
   maakProefplan,
+  PROEFPLAN_BEWAARDAGEN,
   PROEFPLAN_WEKEN,
   proefplanInvoerSchema,
   type ProefplanInvoer,
@@ -17,7 +18,6 @@ export {
   bewaarProefplan,
   fetchMijnProefplan,
   proefplanSleutel,
-  PROEFPLAN_BEWAARDAGEN,
   wisMijnProefplan,
   type WachtendProefplan,
 } from './proefplan-mee';

@@ -112,6 +112,8 @@ vi.mock('expo-router', async () => {
     useLocalSearchParams: () => routeParams,
     usePathname: () => routePad.pad,
     useSegments: () => [],
+    // `import { router }`: dezelfde router, zonder hook (QS8-952).
+    router,
     useFocusEffect: (cb: () => unknown) => {
       useEffect(() => {
         if (!focusStand.aan) return undefined;

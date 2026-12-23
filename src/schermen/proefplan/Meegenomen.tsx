@@ -33,6 +33,7 @@ export function Meegenomen() {
       data={data}
       isEmpty={(plan) => plan === null}
       empty={{
+        symbool: 'onbekend',
         title: t('proefplan.wacht_leeg_titel'),
         body: t('proefplan.wacht_leeg_tekst'),
         action: { label: t('proefplan.wacht_leeg_knop'), onPress: () => router.replace('/doel/plan') },

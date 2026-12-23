@@ -106,6 +106,9 @@ const REGISTER: Readonly<Record<string, string>> = {};
  *    zweeg — en dan bewaakt hij de kant die stuk kán gaan niet meer.
  */
 const GEEN_CLIENTLEZER: Readonly<Record<string, string>> = {
+  proefplannen:
+    'Proefplannen van bezoekers (0367, QS8-952). De inhoud kan over gezondheid gaan. Lezen kan alleen via ' +
+    '`mijn_proefplan()`, met de sleutel en een account.',
   uurjob_aanroepen:
     'Het logboek van de uurjobs op `pg_cron` (0345, QS8-835). Hoe vaak een job liep is geen ' +
     'gegeven voor een gebruiker; de hartslag loopt via `uurjob_hartslag()`, alleen voor `service_role`.',

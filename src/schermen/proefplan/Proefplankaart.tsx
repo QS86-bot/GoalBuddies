@@ -2,10 +2,10 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 
 import { useProfiel } from '@/modules/auth';
-import { fetchMijnProefplan, type WachtendProefplan } from '@/modules/goals';
+import { fetchMijnProefplan } from '@/modules/goals';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { localDateOf, toonDatum } from '@/shared/time';
-import { Body, Button, Card, Sectie } from '@/shared/ui';
+import { Body, Button, Card, Sectie, useAsync } from '@/shared/ui';
 
 /**
  * De kaart op Vandaag voor een plan dat meekwam van de proeftool — QS8-952.
@@ -16,26 +16,12 @@ import { Body, Button, Card, Sectie } from '@/shared/ui';
 export function Proefplankaart() {
   const router = useRouter();
   const { profiel } = useProfiel();
-  const [plan, setPlan] = useState<WachtendProefplan | null>(null);
+  const [beurt, setBeurt] = useState(0);
+  useFocusEffect(useCallback(() => setBeurt((n) => n + 1), []));
+  const { data: plan, error } = useAsync(beurt > 0 ? fetchMijnProefplan : null, [beurt]);
 
-  useFocusEffect(
-    useCallback(() => {
-      let levend = true;
-      fetchMijnProefplan().then(
-        (gevonden) => {
-          if (levend) setPlan(gevonden);
-        },
-        () => {
-          if (levend) setPlan(null);
-        },
-      );
-      return () => {
-        levend = false;
-      };
-    }, []),
-  );
-
-  if (plan === null || profiel === null) return null;
+  // ⚠️ `useAsync` houdt bij een fout de oude waarde vast; een kaart voor een plan dat misschien weg is, tonen we niet.
+  if (!plan || error || profiel === null) return null;
   const datum = toonDatum(localDateOf(plan.verlooptOp, profiel.tz), opmaaktaal());
 
   return (

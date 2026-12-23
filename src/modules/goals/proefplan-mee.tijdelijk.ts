@@ -6,7 +6,7 @@ import { supabase } from '../../lib/supabase';
 /**
  * De typebrug van het meegenomen proefplan — QS8-952.
  *
- * ⚠️ **Tijdelijk.** De migratie van QS8-952 staat nog niet op productie: haar functies staan nog niet in de gegenereerde
+ * ⚠️ **Tijdelijk.** 0367 staat nog niet op productie: haar functies staan nog niet in de gegenereerde
  *    typen. Dat bestand werk je niet met de hand bij (CLAUDE.md, QS8-569). `tests/beloftes/typebrug-register.ts` wordt
  *    rood zodra de typen `bewaar_proefplan` kennen; dan `npm run types:db`, dit bestand weg, en `supabase()` in
  *    `proefplan-mee.ts`.
@@ -20,7 +20,7 @@ export type ProefplanDatabase = Omit<Gecorrigeerd, 'public'> & {
         Args: { p_doel: string; p_dagen: number; p_drukte: string; p_ervaring: string };
         Returns: unknown;
       };
-      readonly mijn_proefplan: { Args: { p_sleutel: string | null }; Returns: unknown };
+      readonly mijn_proefplan: { Args: { p_sleutel?: string }; Returns: unknown };
       readonly wis_mijn_proefplan: { Args: Record<string, never>; Returns: undefined };
     };
   };

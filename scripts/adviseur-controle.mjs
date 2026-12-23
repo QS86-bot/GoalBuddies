@@ -112,12 +112,22 @@ export const ALLOWLIST = [
       'bewaakt dat geen enkele client hem leest.',
   },
   {
-    regel: 'anon_security_definer_function_executable',
-    hoogstens: 1,
+    sleutel: 'rls_enabled_no_policy_public_proefplannen',
     reden:
+      'Bewust en getest — 0367, QS8-952. De inhoud kan een gezondheidsgegeven zijn, dus ook de eigenaar ' +
+      'leest de tabel niet rechtstreeks; alleen de drie proefplanfuncties. Onder test in ' +
+      'tests/rls/proefplan-mee.test.ts en tests/rls/anonleesrecht.test.ts.',
+  },
+  {
+    regel: 'anon_security_definer_function_executable',
+    hoogstens: 2,
+    reden:
+      'Sinds 0367 twee. `bewaar_proefplan` is het besluit van Quinten van 22-12-2026 (QS8-952, optie b): een ' +
+      'bezoeker zonder account laat zijn proefplan zeven dagen staan. Een rem van 120 per uur voor iedereen ' +
+      'samen, geen leesrecht, getest in tests/rls/proefplan-mee.test.ts. ' +
       'invite_preview is met opzet zonder sessie bereikbaar — je moet een ' +
       'uitnodiging kunnen bekijken vóór je een account hebt. Sinds 0131 met een ' +
-      'limiet (QS8-236). ⚠️ Een twééde oningelogde functie is een besluit dat ' +
+      'limiet (QS8-236). ⚠️ Een dérde oningelogde functie is een besluit dat ' +
       'niemand genomen heeft; die hoort hier rood te worden.',
   },
   {

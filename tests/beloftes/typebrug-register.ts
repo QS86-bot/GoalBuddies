@@ -64,9 +64,15 @@ export interface Vondst {
   readonly tekst: string;
 }
 
-// Leeg sinds 22-12-2026 (QS8-853): prompt E rolde 0357–0366 uit en `npm run types:db` kent
+// Leeg geweest sinds 22-12-2026 (QS8-853): prompt E rolde 0357–0366 uit en `npm run types:db` kent
 // alle zeven sleutels nu zelf, dus de vier bruggen zijn weg.
-export const BRUGGEN: readonly Brug[] = [];
+export const BRUGGEN: readonly Brug[] = [
+  {
+    pad: 'src/modules/goals/proefplan-mee.tijdelijk.ts',
+    sleutel: 'bewaar_proefplan',
+    reden: 'QS8-952: de drie proefplanfuncties staan pas na de uitrol van 0367 in de gegenereerde typen.',
+  },
+];
 
 const BEWERINGEN = [
   /\bNogNietInTypes\b/,

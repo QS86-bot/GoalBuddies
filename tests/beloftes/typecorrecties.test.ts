@@ -291,6 +291,15 @@ const BOMEN = ['src', 'app', 'tests', 'scripts'];
  */
 const ZONDER_TOETS = new Map<string, string>([
   [
+    join('src', 'modules', 'goals', 'proefplan-mee.tijdelijk.ts'),
+    'QS8-952: tijdelijke typebrug; `ProefplanDatabase` is de correctielaag mét de drie functies van 0367 erbij. De rij gaat ' +
+      'weg met het bestand, zodra `types:db` na de uitrol van 0367 gedraaid is.',
+  ],
+  [
+    join('tests', 'rls', 'proefplan-mee.test.ts'),
+    'QS8-952: leent dezelfde typebrug van de harnas-client; gaat samen met het bestand hierboven weg.',
+  ],
+  [
     join('src', 'modules', 'goals', 'weekpas-achteraf.tijdelijk.ts'),
     'QS8-874: tijdelijke typebrug; `AchterafDatabase` is de correctielaag mét één naam erbij die 0357 nog niet in de ' +
       'gegenereerde typen heeft. De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0357 gedraaid is.',

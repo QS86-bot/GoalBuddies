@@ -17,7 +17,6 @@ import { proefplanDb } from './proefplan-mee.tijdelijk';
  *
  * ⚠️ **Wat een bezoeker typte komt nooit in een foutmelding**: `reportError()` krijgt hier geen context mee.
  */
-export const PROEFPLAN_BEWAARDAGEN = 7;
 
 let sleutelInGeheugen: string | null = null;
 
@@ -68,7 +67,7 @@ export interface WachtendProefplan {
 
 /** Het plan dat op dit account wacht, of `null`. */
 export async function fetchMijnProefplan(): Promise<WachtendProefplan | null> {
-  const { data, error } = await proefplanDb().rpc('mijn_proefplan', { p_sleutel: sleutelInGeheugen });
+  const { data, error } = await proefplanDb().rpc('mijn_proefplan', sleutelInGeheugen === null ? {} : { p_sleutel: sleutelInGeheugen });
   if (error) {
     reportError(error, 'proefplan.ophalen');
     throw new Error(t('proefplan.wacht_laden'));

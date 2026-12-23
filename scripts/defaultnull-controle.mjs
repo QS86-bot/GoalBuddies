@@ -119,6 +119,12 @@ const VRAAG = `
  * @type {Record<string, { bestand: string, reden: string }>}
  */
 export const GEEN_AANROEPER_STUURT_NULL = {
+  'mijn_proefplan.p_sleutel': {
+    bestand: 'src/modules/goals/proefplan-mee.ts',
+    reden:
+      'Zonder bewaard plan in het geheugen van de pagina gaat er een leeg object mee (QS8-952). De server ' +
+      'zoekt dan zelf in de aanmelding en in de plannen die al aan het account hangen.',
+  },
   'beslis_deadline_verzoek.p_note': {
     bestand: 'src/modules/goals/deadline.ts',
     reden:
