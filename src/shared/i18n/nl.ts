@@ -407,7 +407,11 @@ export const nl = {
 
   'risico.on_track.geen_geschiedenis':
     'Nog geen geschiedenis om iets uit af te leiden, en dat is prima. Een nieuw doel begint op koers.',
-  'risico.on_track.tempo':
+  // QS8-1008: bij één beoordeelde, gehaalde week geen "1 van je laatste 1 week". Niet "je eerste week": het
+  // venster kan na een pauze ook maar één week tellen.
+  'risico.on_track.tempo_een':
+    'Je haalde de afgelopen week, met {mijlpalen} in {weken} te gaan. Dat gaat lukken.',
+  'risico.on_track.tempo_meer':
     'Je haalde {gehaald} van je laatste {weken_bekeken}, met {mijlpalen} in {weken} te gaan. Dat gaat lukken.',
   'risico.on_track.kaal': 'Je tempo is genoeg voor wat er nog ligt.',
 

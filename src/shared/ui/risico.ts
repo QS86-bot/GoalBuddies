@@ -145,8 +145,12 @@ export function risicoUitleg(stand: RisicoStand, reden: RisicoReden | null): str
   if (bekeken === null || bekeken === 0) {
     return t('risico.on_track.geen_geschiedenis');
   }
+  // QS8-1008: op koers kan ook met 0 van 1 (behind en at_risk vragen drie cycli). Dan geen teller.
+  if (bekeken === 1 && gehaald === 0) {
+    return t('risico.on_track.kaal');
+  }
   if (gehaald !== null && open !== null && weken !== null) {
-    return t('risico.on_track.tempo', {
+    return tAantal('risico.on_track.tempo', bekeken, {
       gehaald,
       weken_bekeken: aantal('week', bekeken),
       mijlpalen: aantal('mijlpaal', open),
