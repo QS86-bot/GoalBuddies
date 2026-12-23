@@ -161,7 +161,7 @@ export default function GroepDetail() {
         isEmpty={(s) => s.overzicht.rijen.length === 0}
         onRetry={herlaad}
         empty={{
-          title: t('groepdetail.geen_lid_titel'),
+          symbool: 'onbekend', title: t('groepdetail.geen_lid_titel'),
           body: t('groepdetail.geen_lid_tekst'),
         }}
       >
