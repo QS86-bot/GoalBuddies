@@ -322,7 +322,7 @@ export const en: Record<Sleutel, string> = {
   'delen.uitnodiging_tekst': '{naam} invites you to the group “{groep}” on GoalBuddies, an app for working on your goals together with others. Open the link to see the group and join:\n{link}',
   'delen.uitnodiging_tekst_zonder_naam': 'You are invited to the group “{groep}” on GoalBuddies, an app for working on your goals together with others. Open the link to see the group and join:\n{link}',
   'linkvoorbeeld.titel': 'GoalBuddies',
-  'linkvoorbeeld.beschrijving': 'Work on your goals together with others. GoalBuddies helps you keep going, with a group that cheers you on.',
+  'linkvoorbeeld.beschrijving': 'Work on your goals together.',
 
   'stand.punten': 'Points',
   'stand.langste_reeks': 'Longest streak',
