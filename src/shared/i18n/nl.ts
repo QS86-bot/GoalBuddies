@@ -4158,6 +4158,7 @@ export const nl = {
   'nietgevonden.tekst': 'Het adres klopt niet, of de pagina is er niet meer.',
   'nietgevonden.naar_begin': 'Naar het begin',
   // QS8-916: de balk bovenaan als de app zonder verbinding opent of er een nieuwe versie is.
+  'toelichting.label': 'Uitleg over {onderwerp}',
   'verbinding.offline_kop': 'Geen verbinding',
   'verbinding.offline_tekst': 'GoalBuddies opent zonder internet, maar je doelen, groepen en berichten laden pas als je weer online bent.',
   'verbinding.nieuwe_versie': 'Er is een nieuwe versie van GoalBuddies.',
@@ -4175,7 +4176,7 @@ export const nl = {
   'toestemming.punt_klassement': 'je punten in het klassement, als de groep dat heeft',
   'toestemming.punt_porren': 'en ze mogen je een porretje geven',
   'toestemming.afleiden': 'Wie het niet deelt, ziet de groep niet anders dan nu. Na een tijd kunnen anderen wel vermoeden dat je het niet deelt.',
-  'toestemming.niet': 'Je notities, je foto’s en je persoonlijke puntentotaal blijven van jou. Ook wie later lid wordt, ziet dit.',
+  'toestemming.niet': 'Je notities en foto’s ziet de groep alleen zolang een week op een oordeel wacht. Je persoonlijke puntentotaal blijft altijd van jou.',
   'toestemming.vraag_uitleg': 'Zeg je nee, dan verandert er niets aan wat de groep nu ziet. Je antwoord wordt niet aan de groep gemeld. Intrekken kan altijd in Instellingen, bij Privacy en groepen.',
   'toestemming.standaard_uitleg': 'Dit hoort bij deze groep, bovenop de keuze hierboven. Wil je het niet, zet het dan uit in Instellingen, bij Privacy en groepen.',
   'toestemming.standaard_missen_ruim': 'Een week missen kost een punt en verder niets. Je groepsgenoten gaan wel zien of je deze week al iets gedaan hebt en hoe je reeks staat.',

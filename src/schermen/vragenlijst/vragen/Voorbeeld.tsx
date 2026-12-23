@@ -1,6 +1,6 @@
 import { nudgeBericht, type Toon } from '@/modules/notifications';
 import { t, taal } from '@/shared/i18n';
-import { Body, Caption, Card, Subheading } from '@/shared/ui';
+import { Body, Card, Subheading, Toelichting } from '@/shared/ui';
 
 /**
  * Het voorbeeld van je herinnering — QS8-733, criterium 4.
@@ -25,7 +25,7 @@ export function Voorbeeld({
   return (
     <Card>
       <Subheading>{t('vragenlijst.voorbeeld.vraag')}</Subheading>
-      <Caption>{t('vragenlijst.voorbeeld.toelichting')}</Caption>
+      <Toelichting onderwerp={t('vragenlijst.voorbeeld.vraag')} tekst={t('vragenlijst.voorbeeld.toelichting')} />
 
       <Card nested accessibilityLabel={t('vragenlijst.voorbeeld.a11y')}>
         <Body>{bericht.titel}</Body>

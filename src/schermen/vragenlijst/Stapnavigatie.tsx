@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
 import { t } from '@/shared/i18n';
-import { Button, Caption, Knoppenrij } from '@/shared/ui';
+import { Button, Knoppenrij, Toelichting } from '@/shared/ui';
 
 import { FOCUS, isVraag, SAMENVATTING, type Stap } from './stappen';
 import { stijlen } from './stijlen';
@@ -47,7 +47,9 @@ export function Stapnavigatie({ stap, bezig, geblokkeerd, onVolgende, onVorige, 
         ) : null}
       </Knoppenrij>
 
-      {isVraag(stap) ? <Caption>{t('vragenlijst.alles_overslaan')}</Caption> : null}
+      {isVraag(stap) ? (
+        <Toelichting onderwerp={t('vragenlijst.overslaan')} tekst={t('vragenlijst.alles_overslaan')} />
+      ) : null}
     </View>
   );
 }

@@ -47,6 +47,8 @@ export const UITZONDERINGEN = Object.freeze({
     'Een keuzelijst en geen actieblok: zes helden onder elkaar, elk op volle breedte, zoals Gevoel.',
   'src/shared/ui/DatumKeuze.tsx#maandrij':
     'Een bediening en geen knoppenblok: de maandnaam staat tussen vorige en volgende, en die twee horen aan de randen.',
+  'src/schermen/groep/ToestemmingVraag.tsx#':
+    'Een keuzelijst en geen actieblok: ja en nee staan onder elkaar op volle breedte, even zwaar (besluit Quinten 23-12-2026, QS8-925).',
   'src/shared/ui/ChatRegel.tsx#voet':
     'De voet van een chatbericht: de tijd staat erin, en bij je eigen bericht staat alles rechts, zoals de bel zelf.',
   'src/schermen/groep/ToestemmingVraag.tsx#':

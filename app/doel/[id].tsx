@@ -153,6 +153,7 @@ import {
   useAsync,
   useAsyncMetTerugval,
   Weekplanblok,
+  Toelichting,
   Knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
@@ -821,7 +822,7 @@ function Beloning({
 
   return (
     <Card>
-      <Sectie symbool="beloning" kop={t('beloning.kop')} hulp={t('beloning.uitleg')} />
+      <Sectie symbool="beloning" kop={t('beloning.kop')} toelichting={t('beloning.uitleg')} />
       {/*
         ⚠️ QS8-85: dit moet er letterlijk staan. Iemand die een bedrag invult,
            hoort niet te hoeven raden of de app zijn rekening gaat plunderen.
@@ -1548,7 +1549,7 @@ function Afronden({
   if (doel.status === 'completed') {
     return (
       <Card>
-        <Sectie symbool="afronden" kop={t('afronden.afgerond')} hulp={t('afronden.afgerond_uitleg')} />
+        <Sectie symbool="afronden" kop={t('afronden.afgerond')} toelichting={t('afronden.afgerond_uitleg')} />
       </Card>
     );
   }
@@ -1591,14 +1592,14 @@ function Afronden({
   if (open > 0) {
     return (
       <Card nested>
-        <Sectie symbool="afronden" kop={t('afronden.kop')} hulp={open === 1 ? t('afronden.een_open') : t('afronden.meer_open', { aantal: open })} />
+        <Sectie symbool="afronden" kop={t('afronden.kop')} toelichting={open === 1 ? t('afronden.een_open') : t('afronden.meer_open', { aantal: open })} />
       </Card>
     );
   }
 
   return (
     <Card>
-      <Sectie symbool="afronden" kop={t('afronden.kop')} hulp={t('afronden.alles_af')} />
+      <Sectie symbool="afronden" kop={t('afronden.kop')} toelichting={t('afronden.alles_af')} />
       {fout === null ? null : <Caption danger>{fout}</Caption>}
       <Button
         onPress={() => setVraagt(true)}
@@ -1726,12 +1727,12 @@ function Herplannen({
 
         <View style={styles.uitweg}>
           <Body>{t('herplannen.mijlpalen_kop')}</Body>
-          <Caption>{t('herplannen.mijlpalen_uitleg')}</Caption>
+          <Toelichting onderwerp={t('herplannen.mijlpalen_kop')} tekst={t('herplannen.mijlpalen_uitleg')} />
         </View>
 
         <View style={styles.uitweg}>
           <Body>{t('herplannen.kleiner_kop')}</Body>
-          <Caption>{t('herplannen.kleiner_uitleg')}</Caption>
+          <Toelichting onderwerp={t('herplannen.kleiner_kop')} tekst={t('herplannen.kleiner_uitleg')} />
         </View>
       </View>
 
@@ -1746,7 +1747,7 @@ function Herplannen({
         <Caption danger>{t('herplannen.let_op_straf')}</Caption>
       ) : null}
 
-      <Caption>{t('herplannen.reeks_blijft')}</Caption>
+      <Toelichting onderwerp={t('herplannen.mijlpalen_kop')} tekst={t('herplannen.reeks_blijft')} />
     </Card>
   );
 }
@@ -3141,7 +3142,7 @@ function Adempauzes({
 
   return (
     <Card nested>
-      <Sectie symbool="adempauze" kop={t('adempauze.kop')} hulp={t('adempauze.uitleg')} acties={open ? null : <Button symbool="pause" onPress={() => setOpen(true)}>{t('adempauze.inplannen_knop')}</Button>} />
+      <Sectie symbool="adempauze" kop={t('adempauze.kop')} toelichting={t('adempauze.uitleg')} acties={open ? null : <Button symbool="pause" onPress={() => setOpen(true)}>{t('adempauze.inplannen_knop')}</Button>} />
 
       {/*
         ⚠️ Alleen zeggen dat de groep het ziet als er ook echt een groep is. Bij
@@ -3429,12 +3430,12 @@ function Afronding({
 
       {/* De pauze ligt helemaal in het verleden: dan gebeurt er meer dan
           vooruit plannen, en dat hoort de gebruiker te weten voordat hij drukt. */}
-      {eind.endDate < vandaag ? <Caption>{t('adempauze.terugwerkend')}</Caption> : null}
+      {eind.endDate < vandaag ? <Toelichting onderwerp={t('adempauze.kop')} tekst={t('adempauze.terugwerkend')} /> : null}
       {/* ⚠️ QS8-873: alleen als het ook echt geweigerd gaat worden. Onder een goed ingevulde week las hij als een
              foutmelding, terwijl uitleg en hint de grens al noemen. */}
       {start.startDate < laatstGesloten ? <Caption danger>{t('adempauze.te_ver_terug')}</Caption> : null}
-      {weekpasWeg === 'terug' ? <Caption>{t('adempauze.weekpas_komt_terug')}</Caption> : null}
-      {weekpasWeg === 'niet_terug' ? <Caption>{t('adempauze.weekpas_komt_niet_terug')}</Caption> : null}
+      {weekpasWeg === 'terug' ? <Toelichting onderwerp={t('adempauze.kop')} tekst={t('adempauze.weekpas_komt_terug')} /> : null}
+      {weekpasWeg === 'niet_terug' ? <Toelichting onderwerp={t('adempauze.kop')} tekst={t('adempauze.weekpas_komt_niet_terug')} /> : null}
     </>
   );
 }
