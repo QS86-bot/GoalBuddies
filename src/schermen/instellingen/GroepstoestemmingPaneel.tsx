@@ -27,7 +27,7 @@ export function GroepstoestemmingPaneel() {
           data={kiesbaar}
           isEmpty={(r) => r.length === 0}
           onRetry={herlaad}
-          empty={{ symbool: 'mensen', title: t('toestemming.instelling_titel'), body: t('toestemming.instelling_leeg') }}
+          empty={{ title: t('toestemming.instelling_titel'), body: t('toestemming.instelling_leeg') }}
         >
           {(rijen) => (
             <View style={{ gap: space.blokGap }}>

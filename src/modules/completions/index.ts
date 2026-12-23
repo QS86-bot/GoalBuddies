@@ -20,6 +20,7 @@ export {
 
 export {
   fetchDagzetVoorkeur,
+  fetchGedeeldeDagzetten,
   fetchGroepsdagzetten,
   trekDagzetTerug,
   zetDagzetVoorkeur,
@@ -27,7 +28,7 @@ export {
   type Groepsdagzetten,
 } from './dagzet-groep';
 
-export { dagzetkeuze, type Dagzetgroep, type Dagzetkeuze, type Dagzetvoorkeur } from './dagzet-vorm';
+export { dagzetkeuze, metGedeelde, type Dagzetgroep, type Dagzetkeuze, type Dagzetvoorkeur } from './dagzet-vorm';
 
 export { oordeelSchema, type OordeelInvoer } from './approval-schemas';
 

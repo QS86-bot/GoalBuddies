@@ -3,6 +3,7 @@ import { act, createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { t } from '@/shared/i18n';
+import type { IsoDate } from '@/shared/time';
 
 import { renderScherm, ruimAllesOp } from './scherm';
 
@@ -17,6 +18,8 @@ const db = vi.hoisted(() => ({
   groepen: [] as unknown[],
   voorkeur: null as { group_id: string | null } | null,
   laadfout: false,
+  gedeeld: [] as unknown[],
+  gedeeldFilter: [] as unknown[][],
   weigert: false,
   ingevoegd: [] as Record<string, unknown>[],
   rpc: [] as { naam: string; args: Record<string, unknown> }[],
@@ -36,6 +39,17 @@ vi.mock('@/lib/supabase', () => ({
       tabel === 'dagzet_voorkeur'
         ? { select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: db.voorkeur, error: null }) }) }) }
         : {
+            // Alleen `fetchGedeeldeDagzetten()` leest hier: eigen rijen, met een groep, vanaf een dag.
+            select: () => {
+              const keten = {
+                eq: (...a: unknown[]) => (db.gedeeldFilter.push(['eq', ...a]), keten),
+                not: (...a: unknown[]) => (db.gedeeldFilter.push(['not', ...a]), keten),
+                gte: (...a: unknown[]) => (db.gedeeldFilter.push(['gte', ...a]), keten),
+                order: () => keten,
+                limit: async () => ({ data: db.gedeeld, error: null }),
+              };
+              return keten;
+            },
             insert: (rij: Record<string, unknown>) => ({
               select: () => ({
                 single: async () => {
@@ -70,7 +84,7 @@ const eigen = (extra: object) => ({ id: 'd-9', user_id: 'u', body: 'Eerder', loc
 async function blok(zetten: readonly object[] = []) {
   const { DagzetBlok } = await import('@/schermen/vandaag/Dagzet');
   return renderScherm(() =>
-    createElement(DagzetBlok, { userId: 'u', localDate: '2026-12-23', zetten: zetten as never, onKlaar: () => undefined }),
+    createElement(DagzetBlok, { userId: 'u', localDate: '2026-12-23' as IsoDate, zetten: zetten as never, onKlaar: () => undefined }),
   );
 }
 type Scherm = Awaited<ReturnType<typeof blok>>;
@@ -98,11 +112,38 @@ beforeEach(() => {
   db.groepen = [groep(G1, 'Woensdagclub'), groep(G2, 'Hardlopers')];
   db.voorkeur = null;
   db.laadfout = false;
+  db.gedeeld = [];
+  db.gedeeldFilter = [];
   db.weigert = false;
   db.ingevoegd = [];
   db.rpc = [];
 });
 afterEach(() => ruimAllesOp());
+
+describe('een gedeelde Dagzet van vorige week (M8)', () => {
+  it('staat op Vandaag met de knop, ook als de groep hem nu niet ziet', async () => {
+    db.groepen = [groep(G1, 'Woensdagclub', 'nee')];
+    db.gedeeld = [eigen({ id: 'd-oud', body: 'Van vorige week', local_date: '2026-12-18', group_id: G1 })];
+    const scherm = await blok();
+    expect(scherm.tekst()).toContain('Van vorige week');
+    expect(scherm.tekst()).toContain(t('dagzet.gedeeld_rust'));
+    await scherm.klik(t('dagzet.trek_terug'));
+    await scherm.klik(t('bevestiging.dagzet_terugtrekken.knop'));
+    expect(db.rpc).toEqual([{ naam: 'trek_dagzet_terug', args: { p_dagzet_id: 'd-oud' } }]);
+    expect(db.gedeeldFilter.slice(0, 3)).toEqual([
+      ['eq', 'user_id', 'u'],
+      ['not', 'group_id', 'is', null],
+      ['gte', 'local_date', '2026-12-16'],
+    ]);
+  });
+
+  it('staat er één keer als hij ook van deze week is', async () => {
+    const rij = eigen({ body: 'Deze week', group_id: G1 });
+    db.gedeeld = [rij];
+    const scherm = await blok([rij]);
+    expect(scherm.tekst().split('Deze week')).toHaveLength(2);
+  });
+});
 
 describe('wie leest een nieuwe Dagzet', () => {
   it('de eerste keer: uitleg, alle groepen, niets voorgeselecteerd, en zonder keuze blijft hij privé', async () => {

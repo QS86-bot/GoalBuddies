@@ -42,3 +42,20 @@ export function dagzetkeuze(voorkeur: Dagzetvoorkeur | null, antwoorden: readonl
   const groep = groepen.find((g) => g.groupId === voorkeur.groupId);
   return groep === undefined ? { stand: 'kiezen', groepen } : { stand: 'gekozen', groepen, groep };
 }
+
+interface Zetrij {
+  readonly id: string;
+  readonly local_date: string;
+}
+
+/**
+ * De Dagzetten van deze week met de gedeelde van de laatste zeven dagen erbij, nieuwste dag eerst (M8, besluit Quinten 23-12-2026).
+ *
+ * ⚠️ Een rij van deze week gaat voor: die is na het terugtrekken als eerste ververst.
+ */
+export function metGedeelde<T extends Zetrij>(dezeWeek: readonly T[], gedeeld: readonly T[]): readonly T[] {
+  const bekend = new Set(dezeWeek.map((z) => z.id));
+  return [...dezeWeek, ...gedeeld.filter((z) => !bekend.has(z.id))].sort((a, b) =>
+    a.local_date < b.local_date ? 1 : a.local_date > b.local_date ? -1 : 0,
+  );
+}

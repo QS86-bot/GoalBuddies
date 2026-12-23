@@ -5,7 +5,9 @@ import { reportError } from '../../lib/observability';
 import { supabase } from '../../lib/supabase';
 import type { Resultaat } from '../../shared/api';
 import { t } from '../../shared/i18n';
+import { addDays, type IsoDate } from '../../shared/time';
 
+import type { DagZet } from './api';
 import type { Dagzetvoorkeur } from './dagzet-vorm';
 
 /**
@@ -55,6 +57,26 @@ export async function fetchDagzetVoorkeur(userId: string): Promise<Dagzetvoorkeu
   }
   if (data === null) return null;
   return { groupId: z.object({ group_id: z.string().nullable() }).parse(data).group_id };
+}
+
+/**
+ * Je eigen Dagzetten met een groep, van de laatste zeven dagen — ook die van vorige week, en ook als die groep hem nu niet
+ * ziet. Zonder deze lijst is zo'n Dagzet nergens meer terug te trekken, terwijl een nieuw ja hem weer opent (V2).
+ */
+export async function fetchGedeeldeDagzetten(userId: string, vandaag: IsoDate): Promise<readonly DagZet[]> {
+  const { data, error } = await dagzetDb()
+    .from('daily_moves')
+    .select('*')
+    .eq('user_id', userId)
+    .not('group_id', 'is', null)
+    .gte('local_date', addDays(vandaag, -7))
+    .order('local_date', { ascending: false })
+    .limit(50);
+  if (error) {
+    reportError(error, 'moves.shared_list');
+    throw new Error(t('dagzet.keuze_laden'));
+  }
+  return (data ?? []) as DagZet[];
 }
 
 /** Bewaar de groep die voortaan voorgeselecteerd staat; `null` is alleen ik. */

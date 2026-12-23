@@ -33,6 +33,13 @@ weekdoel lezen in élke groep van dat doel, zonder toestemming. De client schree
 - De dag die de groep leest, ligt hoogstens één dag van je eigen datum. Privé blijft de dag vrij.
 - V1 is `trek_dagzet_terug()`. `authenticated` heeft geen UPDATE (0197), dus een weg terug bestaat niet.
 
+## Schermkeuzes van Quinten (23-12-2026, M1 tot en met M8, alle a)
+
+De uitleg staat op Vandaag en niets is voorgeselecteerd; daarna staat de gekozen groep klaar. Zonder groep met ja is er geen keuze.
+Terugtrekken kan op Vandaag en in het blok op de groepspagina, met bevestiging. Dat blok staat onder de leden en is er niet als er
+niets te lezen valt. De toestemmingstekst zegt dat een nieuw ja eerder gedeelde Dagzetten terugbrengt (M7). Vandaag toont ook
+gedeelde Dagzetten van de laatste zeven dagen, zodat een Dagzet van vorige week terug te trekken blijft (M8).
+
 ## Keuzes van de bouwsessie
 
 1. **De voorkeursgroep staat in een eigen tabel** en niet op `gebruikersvoorkeuren`. Daar zet elke wijziging `bijgewerkt_op`,

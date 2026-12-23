@@ -2,10 +2,19 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { fetchGroepstoestemmingen } from '@/modules/buddies';
-import { dagzetkeuze, fetchDagzetVoorkeur, zetDagzet, zetDagzetVoorkeur, type Dagzetkeuze, type DagZet } from '@/modules/completions';
+import {
+  dagzetkeuze,
+  fetchDagzetVoorkeur,
+  fetchGedeeldeDagzetten,
+  metGedeelde,
+  zetDagzet,
+  zetDagzetVoorkeur,
+  type Dagzetkeuze,
+  type DagZet,
+} from '@/modules/completions';
 import { TerugtrekKnop } from '@/schermen/dagzet';
 import { opmaaktaal, t } from '@/shared/i18n';
-import { toonDatum } from '@/shared/time';
+import { toonDatum, type IsoDate } from '@/shared/time';
 import { Body, Button, Caption, Card, Choice, Field, Pictogramknop, Sectie, useAsync } from '@/shared/ui';
 
 import { styles } from './stijlen';
@@ -28,12 +37,12 @@ export function DagzetBlok({
   onKlaar,
 }: {
   readonly userId: string;
-  readonly localDate: string | null;
+  readonly localDate: IsoDate | null;
   readonly zetten: readonly DagZet[];
   readonly onKlaar: () => void;
 }) {
   const [tekst, setTekst] = useState('');
-  const groepen = useDagzetkeuze(userId);
+  const groepen = useDagzetkeuze(userId, localDate);
   const { bezig, fout, bewaar } = useBewaarDagzet({
     userId,
     localDate,
@@ -61,7 +70,14 @@ export function DagzetBlok({
           {t('dagzet.vastleggen')}
         </Button>
 
-        <Zetten zetten={zetten} keuze={groepen.keuze} onKlaar={onKlaar} />
+        <Zetten
+          zetten={metGedeelde(zetten, groepen.gedeeld)}
+          keuze={groepen.keuze}
+          onKlaar={() => {
+            groepen.herlaad();
+            onKlaar();
+          }}
+        />
       </Sectie>
     </Card>
   );
@@ -73,25 +89,31 @@ export function DagzetBlok({
  * ⚠️ `gekozen` is wat er op het scherm aan staat, en `null` als er niets aan staat. `lezer` is wat er opgeslagen wordt:
  *    zonder keuze is dat niemand.
  */
-function useDagzetkeuze(userId: string) {
+function useDagzetkeuze(userId: string, vandaag: IsoDate | null) {
   const [getikt, setGetikt] = useState<string | null>(null);
   const [opnieuwKiezen, setOpnieuwKiezen] = useState(false);
   const { data, loading, error, herlaad } = useAsync(
-    userId === ''
+    userId === '' || vandaag === null
       ? null
       : async () => {
-          const [voorkeur, antwoorden] = await Promise.all([fetchDagzetVoorkeur(userId), fetchGroepstoestemmingen()]);
-          return dagzetkeuze(voorkeur, antwoorden);
+          const [voorkeur, antwoorden, gedeeld] = await Promise.all([
+            fetchDagzetVoorkeur(userId),
+            fetchGroepstoestemmingen(),
+            fetchGedeeldeDagzetten(userId, vandaag),
+          ]);
+          return { keuze: dagzetkeuze(voorkeur, antwoorden), gedeeld };
         },
-    [userId],
+    [userId, vandaag],
   );
-  const keuze: Dagzetkeuze | null = error === null ? (data ?? null) : null;
+  const keuze: Dagzetkeuze | null = error === null ? (data?.keuze ?? null) : null;
   const standaard = keuze?.stand === 'gekozen' ? (keuze.groep?.groupId ?? ALLEEN_IK) : null;
   const gekozen = getikt ?? standaard;
   const vraagt = keuze?.stand === 'kiezen' || opnieuwKiezen;
 
   return {
     keuze,
+    /** Van de laatste zeven dagen, ook van vorige week: zo blijft elke gedeelde Dagzet terug te trekken (M8). */
+    gedeeld: error === null ? (data?.gedeeld ?? []) : [],
     laden: loading,
     mislukt: error !== null,
     herlaad,
@@ -197,7 +219,7 @@ function Zetten({
 
 function useBewaarDagzet(a: {
   readonly userId: string;
-  readonly localDate: string | null;
+  readonly localDate: IsoDate | null;
   readonly tekst: string;
   readonly groepen: Groepskeuze;
   readonly wis: () => void;
