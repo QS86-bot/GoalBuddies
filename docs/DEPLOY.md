@@ -734,7 +734,9 @@ de controle tegen productie dus rood op 152 (143 + 9). Zet het plafond dan in ee
 
 ### 2.5n De batch van ronde 3 (migraties 0432 tot en met 0436): na ronde 2
 
-Alle vijf na 0419–0431 van ronde 2, in de volgorde van hun nummer. Geen ervan vraagt een andere volgorde met
+Alle vijf na 0419–0431 van ronde 2, in de volgorde van hun nummer, en elk met `psql --single-transaction`: 0432 dropt
+de oude `drempel_haalbaar()` voordat hij hem opnieuw maakt, en zonder transactie kan niemand een groep meer verlaten
+als hij halverwege faalt. Geen ervan vraagt een andere volgorde met
 `deploy-web`: de webclient van ronde 3 werkt op het schema van vóór 0432, en geen ervan trekt een leesrecht in dat de
 oude bundel gebruikt.
 
