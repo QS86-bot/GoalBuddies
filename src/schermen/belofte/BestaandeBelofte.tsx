@@ -13,7 +13,7 @@ import {
 import { opmaaktaal, t } from '@/shared/i18n';
 import { useTheme } from '@/shared/theme';
 import { toonDatumLang, type UserClock } from '@/shared/time';
-import { Body, Button, Caption, Card, Subheading, Sectie } from '@/shared/ui';
+import { Body, Button, Caption, Card, Subheading, Sectie, Knoppenrij } from '@/shared/ui';
 
 import { Uitslagregel } from './Uitslagregel';
 
@@ -138,12 +138,14 @@ export function BelofteIntrekken({ belofteId, meteen = false, onKlaar, onIngetro
       <Sectie symbool="straf" kop={t('belofte.intrekken_kop')}>
         <Body>{t('belofte.intrekken_gevolg')}</Body>
         <Body muted>{t('belofte.intrekken_getuige')}</Body>
-        <Button variant="primair" busy={bezig} onPress={() => void bevestig()}>
-          {t('belofte.intrekken_ja')}
-        </Button>
-        <Button variant="stil" disabled={bezig} onPress={() => setVraagt(false)}>
-          {t('belofte.intrekken_nee')}
-        </Button>
+        <Knoppenrij>
+          <Button variant="primair" busy={bezig} onPress={() => void bevestig()}>
+            {t('belofte.intrekken_ja')}
+          </Button>
+          <Button variant="stil" disabled={bezig} onPress={() => setVraagt(false)}>
+            {t('belofte.intrekken_nee')}
+          </Button>
+        </Knoppenrij>
         {fout === null ? null : <Caption danger>{fout.melding}</Caption>}
       </Sectie>
     </View>

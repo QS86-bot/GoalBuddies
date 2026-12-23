@@ -177,9 +177,7 @@ export default function NieuwDoel() {
 
           {/*
             ⚠️ Twaalf gebieden in drie families — QS8-224, en drie families sinds
-               A58. Een enkele `Choice` met twaalf knoppen is geen keuze maar een
-               muur; zie de kop van
-               `GegroepeerdeKeuze`.
+               A58. Eén uitklaplijst met kopjes; zie `GegroepeerdeKeuze`.
           */}
           <GegroepeerdeKeuze
             label={t('nieuwdoel.categorie')}
@@ -210,7 +208,7 @@ export default function NieuwDoel() {
         </Card>
 
         <Card nested>
-          <Sectie kop={t('nieuwdoel.meer_details')} hulp={t('nieuwdoel.meer_details_uitleg')}>
+          <Sectie kop={t('nieuwdoel.meer_details')} toelichting={t('nieuwdoel.meer_details_uitleg')}>
 
             <Field
               label={t('nieuwdoel.beschrijving')}

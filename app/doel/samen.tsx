@@ -45,6 +45,7 @@ import {
   Subheading,
   useAsync,
   Sectie,
+  Toelichting,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -300,7 +301,7 @@ function KiesGroep({
   return (
     <>
       <Card>
-        <Body muted>{t('samen.uitleg')}</Body>
+        <Toelichting onderwerp={t('samen.titel')} tekst={t('samen.uitleg')} />
       </Card>
 
       <Koppellijst
@@ -843,7 +844,7 @@ function Alternatieven({
     >
       {(groepen) => (
         <>
-          <Caption>{t('buddyzoek.alternatief_uitleg')}</Caption>
+          <Toelichting onderwerp={t('buddyzoek.titel')} tekst={t('buddyzoek.alternatief_uitleg')} />
           {groepen.map((groep) => (
             <OntdekGroepKaart
               key={groep.groupId}

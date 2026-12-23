@@ -503,6 +503,11 @@ export const nl = {
   'mijlpalen.voortgang_een': '{done} van {total} mijlpaal',
   'mijlpalen.voortgang_meer': '{done} van {total} mijlpalen',
 
+  // De uitklaplijst — QS8-1018. `niets_gekozen` is alleen voor een schermlezer; in beeld staat `kies`.
+  'keuzelijst.kies': 'Kies',
+  'keuzelijst.niets_gekozen': 'nog niets gekozen',
+  'keuzelijst.veld': '{label}: {keuze}',
+
   // ---------------------------------------------------------------------------
   // De datumkiezer — QS8-223
   // ---------------------------------------------------------------------------
@@ -4180,6 +4185,7 @@ export const nl = {
   'nietgevonden.tekst': 'Het adres klopt niet, of de pagina is er niet meer.',
   'nietgevonden.naar_begin': 'Naar het begin',
   // QS8-916: de balk bovenaan als de app zonder verbinding opent of er een nieuwe versie is.
+  'toelichting.label': 'Uitleg over {onderwerp}',
   'verbinding.offline_kop': 'Geen verbinding',
   'verbinding.offline_tekst': 'GoalBuddies opent zonder internet, maar je doelen, groepen en berichten laden pas als je weer online bent.',
   'verbinding.nieuwe_versie': 'Er is een nieuwe versie van GoalBuddies.',
