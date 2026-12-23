@@ -7,7 +7,7 @@ import { naarSamen } from '@/modules/goals';
 import { t } from '@/shared/i18n';
 import { space } from '@/shared/theme';
 import { localDateIn, now } from '@/shared/time';
-import { AsyncView, Body, Button, Card, Subheading, useAsync } from '@/shared/ui';
+import { AsyncView, Body, Button, Card, Sectie, useAsync } from '@/shared/ui';
 
 import { buddyzoekregelSleutel } from './regelsleutel';
 
@@ -60,7 +60,7 @@ export function BuddyzoekRegel({
 
   return (
     <Card>
-      <Subheading>{t('buddyzoek.titel')}</Subheading>
+      <Sectie symbool="gedeeldMet" kop={t('buddyzoek.titel')} />
       <View style={styles.rij}>
         <AsyncView
           loading={loading}
