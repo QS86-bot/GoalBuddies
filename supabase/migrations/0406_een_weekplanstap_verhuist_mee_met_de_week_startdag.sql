@@ -2,7 +2,7 @@
 -- tweede weekplanstap in dezelfde week (QS8-1010, besluit Quinten 23-12-2026).
 --
 -- ROLLBACK-PAD:
---   Speel `zet_week_startdag(smallint, date, date)` uit 0368 en `weekplanstap_naar_weekdoel(uuid, date)` uit 0185
+--   Speel `zet_week_startdag(smallint, date, date)` uit 0405 en `weekplanstap_naar_weekdoel(uuid, date)` uit 0390 (batch M; vóór de batch 0185)
 --   opnieuw af (`create or replace`, plus de revokes en de grant eronder). Merktekens die al meeverhuisd zijn
 --   blijven geldig.
 --
@@ -13,7 +13,7 @@
 -- Het merkteken schuift ook mee als de stap al ingediend, goedgekeurd of weggegooid is: de volgende stap komt aan het
 -- begin van de volgende week, net als zonder verzetten.
 --
--- Twee functies veranderen, de rest van elk lichaam is woordelijk dat van 0368 en 0185. Uitleg en ijking in
+-- Twee functies veranderen, de rest van elk lichaam is woordelijk dat van 0405 en 0390 (in de batch: M2 nam 0185, en de dagen van QS8-990 kwamen er weer bij). Uitleg en ijking in
 -- `docs/decisions/2026-12-23-een-weekplanstap-verhuist-mee-met-je-startdag.md`.
 
 CREATE OR REPLACE FUNCTION public.zet_week_startdag(p_dag smallint, p_oude_start date, p_nieuwe_start date)
@@ -162,7 +162,7 @@ begin
   --    dan hoort er geen lege `update` te draaien die `updated_at` aanraakt.
   if p_nieuwe_start <> p_oude_start then
     -- ---------------------------------------------------------------------
-    -- De adempauze verhuist mee — QS8-978 (0367)
+    -- De adempauze verhuist mee — QS8-978 (0392)
     -- ---------------------------------------------------------------------
     --
     -- Lopend én gepland (besluit Quinten 23-12-2026). Geen weekberekening: alles
@@ -349,10 +349,13 @@ begin
 
   insert into weekly_goals (
     goal_id, milestone_id, title, floor_text, ceiling_text,
+    -- QS8-990 (0390), in de batch erbij: een stap draagt zijn eigen dagen.
+    floor_days, ceiling_days,
     cycle_start_date, ai_generated
   )
   values (
     stap.goal_id, stap.milestone_id, stap.title, stap.floor_text, stap.ceiling_text,
+    stap.floor_days, stap.ceiling_days,
     p_cycle_start_date, stap.ai_generated
   )
   returning * into nieuw;

@@ -1,7 +1,7 @@
 -- 0415_een_foutmelding_vertelt_een_ander_niets_over_je_week.sql — een niet-eigenaar krijgt op `completions` altijd hetzelfde antwoord (QS8-983)
 --
 -- ROLLBACK-PAD:
---   Zet `niveau_uit_dagen()` terug naar 0140 §7, `enforce_evidence_policy()` naar 0231 en
+--   Zet `niveau_uit_dagen()` terug naar 0391 (batch M; vóór de batch 0140 §7), `enforce_evidence_policy()` naar 0231 en
 --   `pin_completion_cycle()` naar 0006, en daarna:
 --   drop function if exists public.weekdoel_van_een_ander(uuid);
 --   Er gaan geen gegevens verloren: deze migratie wijzigt geen enkele rij.
@@ -85,7 +85,8 @@ begin
   end if;
 
   -- Een gewoon weekdoel: niets aan de hand, de gebruiker kiest zelf.
-  if w.ceiling_days is null then
+  -- ⚠️ QS8-991 (0391), in de batch erbij: een week met alleen een vloer in dagen telt ook haar dagen.
+  if w.floor_days is null and w.ceiling_days is null then
     return new;
   end if;
 
@@ -105,7 +106,12 @@ begin
       using errcode = 'check_violation';
   end if;
 
-  new.achieved_level := case when gehaald >= w.ceiling_days then 'ceiling' else 'floor' end;
+  -- ⚠️ Zonder plafond is `gehaald >= null` NULL en valt `case` op `else` (QS8-991, 0391). Dat staat hier met zoveel
+  --    woorden, want een vergelijking met NULL die toevallig goed uitvalt, is de fout waar 0391 voor bestaat.
+  new.achieved_level := case
+    when w.ceiling_days is not null and gehaald >= w.ceiling_days then 'ceiling'
+    else 'floor'
+  end;
 
   return new;
 end;

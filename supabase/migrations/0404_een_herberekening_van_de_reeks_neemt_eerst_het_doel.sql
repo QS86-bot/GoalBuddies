@@ -8,7 +8,7 @@
 -- ROLLBACK-PAD:
 --   -- `herbereken_reeks(uuid, uuid)` woordelijk terug uit
 --   -- 0354_een_venster_telt_pas_als_afgehandeld_als_de_reeks_herrekend_is.sql §1, en
---   -- `verwijder_mijn_account()` woordelijk uit 0367, `sluit_verstreken_weken_af()` uit 0354 §2
+--   -- `verwijder_mijn_account()` woordelijk uit 0403, `sluit_verstreken_weken_af()` uit 0354 §2
 --   -- en `keur_vastgelopen_goedkeuringen_goed()` uit 0267. Vier keer `create or replace` met
 --   -- dezelfde handtekening; geen tabel, kolom, grant of rij verandert.
 --
@@ -50,7 +50,7 @@
 --        `noteer_beoordelaar_weg_groep()` op het doel vóór de verwijdering het profiel neemt;
 --      - verdient de herberekening een nieuwe badge, dan vraagt ze `auth.users`, en die rij had
 --        de verwijdering al.
---    Sectie 2 neemt het profiel daarom vooraf, na de groepen van 0367. Dat dekt allebei. ⚠️ Een
+--    Sectie 2 neemt het profiel daarom vooraf, na de groepen van 0403. Dat dekt allebei. ⚠️ Een
 --    slot op `auth.users` erbij is geen verbetering: 📏 dan komt het badgegeval terug.
 --
 -- ⚠️ **En daarmee ook de andere twee stappen van de rollover** (security-review N1).
@@ -72,7 +72,7 @@
 -- aanroeper maakt die test rood tot hij er ook in staat.
 --
 -- ⚠️ **Wat er berekend en gewist wordt, verandert niet.** De lichamen zijn woordelijk die van
---    0354, 0367 en 0267 (de laatste definities) plus de sloten.
+--    0354, 0403 en 0267 (de laatste definities) plus de sloten.
 --
 -- Idempotent: vier keer `create or replace` met dezelfde handtekening; de grants blijven staan.
 -- Reeksen die al fout staan, herstelt dit niet: de volgende herberekening van dat doel wel.
@@ -241,7 +241,7 @@ begin
   --    groep.** Wie een lid uit een groep haalt of een organisatie archiveert,
   --    neemt eerst de organisatie of de groep (`for update`) en daarna een rij
   --    van dat lid. De cascade hieronder deed het andersom en brak met 40P01.
-  --    De uitleg en de meting staan in de kop van 0367.
+  --    De uitleg en de meting staan in de kop van 0403.
   --
   --    `for key share` is wat de foreign keys onderweg toch al nemen. ⚠️ Niet
   --    zwaarder: `slaap_stille_groepen()` houdt meerdere groepen ongeordend vast.

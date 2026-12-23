@@ -1,15 +1,15 @@
 -- 0417_een_volle_voorvertoningsteller_sluit_niemand_buiten.sql — `invite_preview()` weigert niemand meer door andermans aanroepen. QS8-975.
 --
 -- ⚠️ VOORLOPIG NUMMER 0417 (22-12-2026, `npm run migratie:nieuw`). Wie als tweede merget, hernummert (QS8-318).
--- ⚠️ Landt ná 0367 (QS8-947, #956): het lichaam hieronder is dat van 0367, met alleen het tellerblok vervangen.
+-- ⚠️ Landt ná 0371 (QS8-947, #956): het lichaam hieronder is dat van 0371, met alleen het tellerblok vervangen. In de batch (M) kwamen de drie regels `'ruim_standaard'` van 0370 (QS8-925, #1039) er weer bij: M2 kopieerde 0371 van vóór die merge.
 --    Landt QS8-925 (#957, `ruim_standaard`) eerder, neem dat veld dan over in élke kaart hieronder, ook in de zuinige.
 --
 -- ROLLBACK-PAD:
---   create or replace function public.invite_preview(text) … -- het lichaam uit 0367
+--   create or replace function public.invite_preview(text) … -- het lichaam uit 0371
 --   delete from public.dagtellers where domein = 'uitnodigingskaart';
 --   -- Er gaat niets verloren behalve lopende uurtellers. ⚠️ Terugdraaien zet de blokkade weer open.
 --
--- Alleen commentaar van 0367 is vervangen, geen regel code:
+-- Alleen commentaar van 0371 is vervangen, geen regel code:
 -- laat bewust vallen: --    Die DoS is dus echt maar niet van deze migratie: hij hoort bij 0131 en
 -- laat bewust vallen: --    bestaat voor íedereen met de code. Hij staat als rij in
 -- laat bewust vallen: --    `docs/ENGINEER-REVIEW.md`. De volgorde blijft staan om de reden hierboven,
@@ -63,7 +63,7 @@ declare
   ingelogd   boolean := auth.uid() is not null;
   -- QS8-807 (0342): is de aanroeper een actief organisatielid? Bepaalt alleen de vlag `teamgroep`.
   teamlid    boolean;
-  -- QS8-947 (0367): is de aanroeper een actief lid van díe groep? Alleen een lid krijgt namen en doelen.
+  -- QS8-947 (0371): is de aanroeper een actief lid van díe groep? Alleen een lid krijgt namen en doelen.
   lid        boolean;
 begin
   select * into g
@@ -210,6 +210,8 @@ begin
         'huddle_day',     g.huddle_day,
         'zichtbaarheid',  g.zichtbaarheid,
         'klassement_aan', g.klassement_aan,
+        -- QS8-925 (0370), in de batch erbij: de kale kaart noemt de ruimere standaard nooit.
+        'ruim_standaard', false,
         'teamgroep',      false,
         'detailed',       false,
         'members',        '[]'::jsonb
@@ -221,7 +223,7 @@ begin
   from group_members
   where group_id = g.id and status <> 'inactive';
 
-  -- ⚠️⚠️ QS8-947 (0367). Wie geen actief lid van díe groep is, krijgt een kale kaart: groepsnaam, icoon, huddledag,
+  -- ⚠️⚠️ QS8-947 (0371). Wie geen actief lid van díe groep is, krijgt een kale kaart: groepsnaam, icoon, huddledag,
   --    zichtbaarheid, klassement, aantal leden en group_id, en verder niets. `members` is leeg en `detailed` is
   --    false, voor anon én voor elke ingelogde buitenstaander, in een gewone en in een teamgroep, in een beschermde
   --    en in een open groep, BEHALVE voor een actief organisatielid van een teamgroep (besluit d2 hieronder). Een lid ziet wat hij vandaag ziet. `teamgroep` blijft de uitkomst van 0342
@@ -243,6 +245,8 @@ begin
       'huddle_day',     g.huddle_day,
       'zichtbaarheid',  g.zichtbaarheid,
       'klassement_aan', g.klassement_aan,
+      -- QS8-925: een teamgroep heeft deze standaard nooit.
+      'ruim_standaard', false,
       'teamgroep',      teamlid,
       'member_count',   aantal,
       'detailed',       false,
@@ -309,6 +313,8 @@ begin
     -- Sinds 0342 dezelfde uitkomst via `teamlid`: hier is de groep gewoon of is de
     -- aanroeper een actief organisatielid, dus `teamlid` is precies het veld.
     'teamgroep', teamlid,
+    -- QS8-925: krijgt een nieuw lid hier de uitleg van de ruimere standaard? Eén boolean over de groep.
+    'ruim_standaard', g.ruim_standaard,
     'member_count',  aantal,
     'detailed',      ingelogd,
     'members',       leden

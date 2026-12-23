@@ -2,7 +2,7 @@
 -- klaarstaat, verhuist mee als je je week-startdag verzet (QS8-1009, besluit Quinten 23-12-2026).
 --
 -- ROLLBACK-PAD:
---   Speel het lichaam van `zet_week_startdag(smallint, date, date)` uit 0367
+--   Speel het lichaam van `zet_week_startdag(smallint, date, date)` uit 0392
 --   opnieuw af (`create or replace`, plus de revoke en grant eronder). Weekdoelen die
 --   al meeverhuisd zijn blijven op hun nieuwe datum staan en blijven geldig.
 --
@@ -10,10 +10,10 @@
 --    staan, viel buiten elke week die Vandaag opvraagt, en werd daarna `missed`: een minpunt en een gebroken reeks.
 --
 -- Alleen `zet_week_startdag()` verandert, op twee plekken (`v_blijft` en de `update` van `weekly_goals`); de rest van
--- het lichaam is woordelijk dat van 0367. Uitleg en grenzen in
+-- het lichaam is woordelijk dat van 0392. Uitleg en grenzen in
 -- `docs/decisions/2026-12-23-een-klaargezet-weekdoel-verhuist-mee-met-je-startdag.md`.
 --
--- Deze regels uit 0367 gaan bewust weg; ze kenden alleen de lopende week:
+-- Deze regels uit 0392 gaan bewust weg; ze kenden alleen de lopende week:
 -- laat bewust vallen: -- elk open weekdoel dat hieronder niet meeverhuist (`pending`, `cancelled`,
 -- laat bewust vallen: -- of al klaargezet voor volgende week). ⚠️ Ook een van vóór de lopende week:
 -- laat bewust vallen: -- na een eerdere wissel staat die naast het raster, en `p_oude_start - 7` dekt
@@ -169,7 +169,7 @@ begin
   --    dan hoort er geen lege `update` te draaien die `updated_at` aanraakt.
   if p_nieuwe_start <> p_oude_start then
     -- ---------------------------------------------------------------------
-    -- De adempauze verhuist mee — QS8-978 (0367)
+    -- De adempauze verhuist mee — QS8-978 (0392)
     -- ---------------------------------------------------------------------
     --
     -- Lopend én gepland (besluit Quinten 23-12-2026). Geen weekberekening: alles

@@ -1,7 +1,7 @@
 -- 0412_archiveren_laat_een_afrondaanvraag_vervallen.sql — wie een teamgroep
 -- archiveert, laat geen open afrondaanvraag van een teamdoel achter (QS8-892).
 --
--- ⚠️ **Hernummerd op 13-12-2026 van 0354 naar 0367 en op 22-12-2026 naar
+-- ⚠️ **Hernummerd op 13-12-2026 van 0354 naar 0411 en op 22-12-2026 naar
 --    0412**, ná de teamdoelketen
 --    0359–0365 op `main` en QS8-886 (#913, 0411). Het nummer is voorlopig:
 --    wie als tweede merget, hernummert (QS8-318).
