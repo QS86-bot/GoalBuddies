@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { nl } from '../../src/shared/i18n/nl';
 
-import { createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import { createTestUser, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 import { psql, psqlMetInvoer } from './psql-stack';
 
 /**
@@ -81,7 +81,17 @@ function maakGroep(naam: string, automatisch: boolean): string {
     ?.trim();
   if (!id) throw new Error(`groep ${naam} niet gemaakt`);
   groepen.push(id);
+  registreerGroep(id);
+  // ⚠️ Met een lid: `removeTestUsers()` van een bestand dat hiernaast draait, werpt op elke groep zonder leden van na
+  //    zijn start, en ziet deze groepen anders vóór ons eigen `afterAll`.
+  psql(`insert into group_members (group_id, user_id, role, status) values ('${id}', '${lid()}', 'member', 'active')`);
   return id;
+}
+
+function lid(): string {
+  const eerste = gebruikers[0];
+  if (!eerste) throw new Error('geen testgebruiker');
+  return eerste.id;
 }
 
 function naamVan(groupId: string): string {
