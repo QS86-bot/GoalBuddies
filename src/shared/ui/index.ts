@@ -36,6 +36,7 @@ export { Arcering } from './Arcering';
 export { Card } from './Card';
 export { KAARTSYMBOLEN, type Kaartsymbool } from './kaartsymbolen';
 export { Kaartkop } from './Symboolrondje';
+export { Knoppenrij, Kopregel } from './Kopregel';
 export { ChatRegel, type Chatbijlage } from './ChatRegel';
 export { Choice, type Optie } from './Choice';
 export { CategorieMerk } from './CategorieMerk';
@@ -62,6 +63,7 @@ export { FloorCeiling } from './FloorCeiling';
 export { Meldpaneel, type MeldpaneelProps } from './Meldpaneel';
 export { MemberRow } from './MemberRow';
 export { MilestoneProgress } from './MilestoneProgress';
+export { Opkomst } from './Opkomst';
 export { RisicoBadge } from './RisicoBadge';
 export { Taakbalk, useTaakbalkVorm } from './Taakbalk';
 export { useMeldingWacht, zetMeldingWacht } from './meldingstip';
@@ -147,7 +149,7 @@ export {
 } from './wachtvoortgang';
 export {
   FLOOR_MARK,
-  milestoneProgress,
+  mijlpaalProcent,
   rangeState,
   kettingLabel,
   kettingVulling,

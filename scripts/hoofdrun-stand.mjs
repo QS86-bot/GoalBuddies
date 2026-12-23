@@ -60,13 +60,25 @@
  *    regel — aan beide kanten. Deze twee horen bij elkaar: de een houdt het
  *    tegen, de ander merkt het op als het tóch gebeurt.
  *
+ * ⚠️ **Sinds QS8-966 noemt hij ook de laatste uitslag van elke geplande
+ *    workflow**, met een register voor bekend rood. Zie `hoofdrun-workflows.mjs`.
+ *
  * Draaien: `npm run hoofdrun:stand`, meteen na het mergen.
  */
 import { execFile } from 'node:child_process';
-import { pathToFileURL } from 'node:url';
-
-import { GETOLEREERDE_VERTRAGING_UUR } from './uurjobs-controle.mjs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
+
+import {
+  BEKEND_ROOD,
+  geplandeWorkflows,
+  pasRegisterToe,
+  werkstroomStand,
+  workflowRegels,
+  workflowsInOrde,
+} from './hoofdrun-workflows.mjs';
 
 const voerUit = promisify(execFile);
 
@@ -74,24 +86,14 @@ const EIGENAAR = 'QS86-bot';
 const REPO = 'GoalBuddies';
 const WERKSTROOM = 'ci.yml';
 
-/** De geplande run van `audit:controle` — QS8-707. */
-const ADVISORIES = 'advisories.yml';
-
-/**
- * Hoe oud de laatste afgeronde advisories-run mag zijn, in uren: dezelfde grens als
- * de uurjobs (`GETOLEREERDE_VERTRAGING_UUR`, QS8-637). `advisories.yml` draait elk
- * uur en GitHub slaat de meeste ticks over (📏 ~18,5% van het ritme, grootste gat
- * 9 uur), dus een dagelijkse cron met een grens van 26 uur zou structureel
- * ONGEMETEN melden. Eén bron en niet een tweede getal dat kan uiteenlopen.
- * Een uitgezette workflow of een schedule dat niet vuurt valt hier ook onder.
- */
-export const ADVISORIES_MAX_UUR = GETOLEREERDE_VERTRAGING_UUR;
-
 /** Hoe lang we op de API wachten voordat we hem opgeven. */
 const TIJDSLIMIET_MS = 15000;
 
 /** Hoeveel runs op `main` we teruglezen op zoek naar een verloren uitslag. */
 const VENSTER = 20;
+
+/** En per geplande workflow: genoeg om het begin van een rode reeks te zien. */
+const VENSTER_WORKFLOW = 30;
 
 /**
  * De uitslag van één run, ingedeeld.
@@ -139,11 +141,11 @@ export function beoordeel(run) {
 /**
  * @param {string} stand
  * @param {unknown[]} [verloren]
- * @param {{ stand: string } | undefined} [advisories]
+ * @param {{ standen: Array<{ stand: string }> } | undefined} [workflows]
  */
-export function exitcode(stand, verloren = [], advisories = undefined) {
-  const advisoriesGroen = advisories === undefined || advisories.stand === 'groen';
-  return stand === 'groen' && verloren.length === 0 && advisoriesGroen ? 0 : 1;
+export function exitcode(stand, verloren = [], workflows = undefined) {
+  const inOrde = workflows === undefined || workflowsInOrde(workflows.standen);
+  return stand === 'groen' && verloren.length === 0 && inOrde ? 0 : 1;
 }
 
 /**
@@ -161,59 +163,6 @@ function isUitslag(run) {
 
 function looptNog(run) {
   return run?.status !== undefined && run.status !== 'completed';
-}
-
-/**
- * De stand van de geplande advisories-run — QS8-707.
- *
- * ⚠️ **Sinds QS8-707 meet `main` alleen de vorm van het register; de vraag
- *    "staat er iets kwetsbaars dat niemand bekeken heeft" wordt in
- *    `advisories.yml` gesteld.** Zonder dit stuk las niemand die run: een PR die
- *    rood gemerged werd liet `main` groen, en de mail van GitHub was het enige
- *    kanaal. Drie uitkomsten, en alleen `groen` is nul:
- *    `rood` (de nieuwste afgeronde run faalde), `verlopen` (de nieuwste afgeronde
- *    run is ouder dan `ADVISORIES_MAX_UUR`, of er is er geen — de workflow draait
- *    niet) en `groen`.
- *
- * @param {Array<{status?: string, conclusion?: string|null, html_url?: string,
- *                updated_at?: string, run_started_at?: string}>} runs nieuwste eerst
- * @param {number} nu milliseconden sinds epoch
- */
-export function advisoriesStand(runs, nu = Date.now()) {
-  const laatste = (runs ?? []).find(isUitslag);
-  if (laatste === undefined) {
-    return { stand: 'verlopen', reden: 'geen afgeronde run van advisories.yml gevonden' };
-  }
-  const url = laatste.html_url ?? '';
-  if (laatste.conclusion !== 'success') return { stand: 'rood', url };
-  const wanneer = Date.parse(laatste.updated_at ?? laatste.run_started_at ?? '');
-  const uren = (nu - wanneer) / 3_600_000;
-  if (!Number.isFinite(uren) || uren > ADVISORIES_MAX_UUR) {
-    return {
-      stand: 'verlopen',
-      reden: Number.isFinite(uren)
-        ? `de laatste groene run is ${Math.floor(uren)} uur oud (grens ${ADVISORIES_MAX_UUR})`
-        : 'de tijd van de laatste run is onleesbaar',
-      url,
-    };
-  }
-  return { stand: 'groen', url };
-}
-
-/** De regels over `advisories.yml`; leeg als hij groen is. */
-export function advisoriesRegels(a) {
-  if (a === undefined || a.stand === 'groen') return [];
-  const kop =
-    a.stand === 'rood'
-      ? '✗ `advisories.yml` is ROOD: `audit:controle` (strikt) vindt een afwijking van NAGEKEKEN.'
-      : '· ONGEMETEN: `advisories.yml` heeft recent niet groen gedraaid' + (a.reden ? ` (${a.reden}).` : '.');
-  return [
-    '',
-    kop,
-    ...(a.url ? [`    ${a.url}`] : []),
-    '    Draai `npm run audit:controle` en lees `docs/decisions/2026-11-19-de-advisory-database-is-geen-eigenschap-van-main.md`.',
-    '    Een run die niet draait is niet rood: check ook of de workflow aanstaat (QS8-707).',
-  ];
 }
 
 /**
@@ -351,30 +300,62 @@ export function melding(uitslag) {
   }
 
   return regels
-    .concat(verlorenRegels(uitslag.verloren ?? []), advisoriesRegels(uitslag.advisories))
+    .concat(
+      verlorenRegels(uitslag.verloren ?? []),
+      uitslag.workflows ? workflowRegels(uitslag.workflows) : [],
+    )
     .join('\n');
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  let uitslag;
+/** De workflowbestanden van deze repo, naam → inhoud. */
+function leesWorkflows() {
+  const map = fileURLToPath(new URL('../.github/workflows/', import.meta.url));
+  return Object.fromEntries(
+    readdirSync(map)
+      .filter((n) => n.endsWith('.yml') || n.endsWith('.yaml'))
+      .map((n) => [n, readFileSync(join(map, n), 'utf8')]),
+  );
+}
 
+/** De stand van één workflow. Niet te lezen is ongemeten en geen groen. */
+async function meetWorkflow({ naam, interval }, haal) {
+  try {
+    const runs = await haal(naam, `branch=main&per_page=${VENSTER_WORKFLOW}`);
+    return { naam, ...werkstroomStand(runs, interval) };
+  } catch (fout) {
+    const reden = `de runlijst was niet te lezen: ${fout instanceof Error ? fout.message : String(fout)}`;
+    return { naam, stand: 'onleesbaar', reden };
+  }
+}
+
+/**
+ * Alle geplande workflows, met het register eroverheen. Eén API-aanroep per workflow.
+ *
+ * @param {Record<string, string>} bestanden naam → inhoud
+ * @param {(naam: string, zoek: string) => Promise<object[]>} [haal]
+ * @param {Array<{ workflow: string, reden: string, tot: string }>} [register]
+ */
+export async function meetGeplandeWorkflows(bestanden, haal = haalRuns, register = BEKEND_ROOD) {
+  const lijst = geplandeWorkflows(bestanden);
+  const standen = await Promise.all(lijst.map((w) => meetWorkflow(w, haal)));
+  return pasRegisterToe(standen, register);
+}
+
+/** De CI-run op `main`, met de commits zonder uitslag. */
+async function meetCi() {
   try {
     const runs = await haalRuns();
-    uitslag = { ...beoordeel(runs[0] ?? null), verloren: commitsZonderUitslag(runs) };
-    try {
-      uitslag.advisories = advisoriesStand(await haalRuns(ADVISORIES, 'per_page=5'));
-    } catch (fout) {
-      // ⚠️ Niet te lezen is ongemeten en geen groen.
-      uitslag.advisories = {
-        stand: 'verlopen',
-        reden: `de runlijst was niet te lezen: ${fout instanceof Error ? fout.message : String(fout)}`,
-      };
-    }
+    return { ...beoordeel(runs[0] ?? null), verloren: commitsZonderUitslag(runs) };
   } catch (fout) {
-    uitslag = { stand: 'ongemeten', reden: fout instanceof Error ? fout.message : String(fout) };
+    return { stand: 'ongemeten', reden: fout instanceof Error ? fout.message : String(fout) };
   }
+}
 
-  const code = exitcode(uitslag.stand, uitslag.verloren ?? [], uitslag.advisories);
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const uitslag = await meetCi();
+  uitslag.workflows = await meetGeplandeWorkflows(leesWorkflows());
+
+  const code = exitcode(uitslag.stand, uitslag.verloren ?? [], uitslag.workflows);
   const uit = melding(uitslag);
   if (code === 0) process.stdout.write(`${uit}\n`);
   else process.stderr.write(`${uit}\n`);

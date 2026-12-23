@@ -274,7 +274,7 @@ export default function PlanUitEenZin() {
                 {t('plan.maak')}
               </Button>
             )}
-            <Button variant="stil" block onPress={terug}>
+            <Button symbool="close" variant="stil" block onPress={terug}>
               {t('plan.annuleren')}
             </Button>
           </>

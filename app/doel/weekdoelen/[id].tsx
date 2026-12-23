@@ -15,7 +15,7 @@ import {
   type InterviewInvoer,
   type Mijlpaal,
 } from '@/modules/goals';
-import { t } from '@/shared/i18n';
+import { t, tAantal } from '@/shared/i18n';
 import { space } from '@/shared/theme';
 import {
   AsyncView,
@@ -29,6 +29,7 @@ import {
   Subheading,
   useAsync,
   Wachtbalk,
+  Knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 import { MetProfiel } from '@/schermen/profiel';
@@ -94,7 +95,7 @@ export default function Weekdoelcoach() {
         isEmpty={(s) => s.doel === null || s.mijlpaal === null}
         onRetry={herlaad}
         empty={{
-          title: t('weekcoach.leeg_titel'),
+          symbool: 'onbekend', title: t('weekcoach.leeg_titel'),
           body: t('weekcoach.leeg_tekst'),
         }}
       >
@@ -113,14 +114,11 @@ export default function Weekdoelcoach() {
         }
       </AsyncView>
 
-      <Button variant="stil" block onPress={() => router.replace(`/doel/${id}`)}>
-        {t('weekcoach.terug')}
-      </Button>
-
       {/* De instelroute heeft halverwege een uitgang nodig — QS8-211. */}
-      <Button variant="stil" block onPress={() => router.replace('/')}>
-        {t('nav.naar_overzicht')}
-      </Button>
+      <Knoppenrij>
+        <Button symbool="arrow-left" onPress={() => router.replace(`/doel/${id}`)}>{t('weekcoach.terug')}</Button>
+        <Button symbool="arrow-right" onPress={() => router.replace('/')}>{t('nav.naar_overzicht')}</Button>
+      </Knoppenrij>
     </Screen>
   );
 }
@@ -405,7 +403,7 @@ function Genereren({
       <View style={styles.blokken}>
         <Card nested>
           <Sectie
-            kop={t('weekcoach.voorstellen', { aantal: stand.voorstellen.length })}
+            kop={tAantal('weekcoach.voorstellen', stand.voorstellen.length)}
             hulp={t('weekcoach.een_per_week')}
           >
           {/*
@@ -428,7 +426,7 @@ function Genereren({
             <Caption>{t('weekplan.overgenomen')}</Caption>
           ) : (
             <>
-              <Button
+              <Button symbool="calendar-check"
                 variant="primair"
                 block
                 busy={bezig === ALLES}
@@ -451,7 +449,7 @@ function Genereren({
             {toegevoegd.has(index) ? (
               <Caption>{t('weekcoach.toegevoegd')}</Caption>
             ) : (
-              <Button
+              <Button symbool="plus"
                 variant="secundair"
                 block
                 busy={bezig === index}
@@ -466,7 +464,7 @@ function Genereren({
         {fout === null ? null : <Caption danger>{fout}</Caption>}
 
         <View style={styles.knoppen}>
-          <Button
+          <Button symbool="refresh"
             variant="stil"
             onPress={() => {
               const volgende = ronde + 1;
