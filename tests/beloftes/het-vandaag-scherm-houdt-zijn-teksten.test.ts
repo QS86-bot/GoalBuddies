@@ -43,6 +43,7 @@ const SLEUTELS_VOOR_DE_SPLITSING: readonly string[] = [
   'dagzet.zichtbaarheid',
   'dagzet.zichtbaarheid_hint',
   'dashboard.week_van',
+  'eenheid.dag',
   'getuigenis.afgehandeld',
   'getuigenis.titel',
   'getuigenis.uitleg',
