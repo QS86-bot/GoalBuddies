@@ -34,11 +34,11 @@ regels, en toetst op de DOM:
 Met de hand gebroken, op drie manieren (knop terug in de rij, rij als kolom, knop vóór het veld). Elke keer werd de
 bedoelde toets rood. De ijking staat in de kop van de test.
 
-## Aanname
+## Besluit en afdrukken
 
-De varianten zijn op het advies van B173 gekozen (1a, 2a, 3a) tot het besluit van Quinten binnen is. Wijkt het
-besluit af, dan wordt dit document aangepast.
+**Besluit van Quinten, 23-12-2026:** 1a, 2a en 3a, via de MC van Orchestrator B. Dat is ook wat geadviseerd was.
 
 Afdrukken staan in `docs/afdrukken/qs8-1042/` (`mc/` voor de keuze, `voor/` en `na/` voor `Field` in de vormen die
-de schermen gebruiken). Ze zijn gemaakt met de echte componenten in react-native-web op 390 breed. Het zijn geen
-afdrukken van hele schermen.
+de schermen gebruiken), gemaakt met de echte componenten in react-native-web op 390 breed. Daarnaast staan in
+`schermen/voor` en `schermen/na` drie echte schermen (Nieuw doel, Nieuwe groep, De Lijst) uit de webexport met de
+nagebootste Supabase van de browsertest, in B en C-baai, licht en donker, op 390 breed.
