@@ -25,7 +25,7 @@ export const KOLOMMEN = 'id, body, done_at, order_index, created_at, visibility,
  * ⚠️ RLS beslist per tabel mee: voor een groepsgenoot is `todo_details` altijd leeg, en `todo_omschrijvingen` ook tot
  *    de eigenaar hem deelt.
  */
-export const TAAKSELECT = `${KOLOMMEN}, todo_details(afhandeldatum), todo_omschrijvingen(tekst, gedeeld_met)`;
+export const TAAKSELECT = `${KOLOMMEN}, todo_details(afhandeldatum, foto_id), todo_omschrijvingen(tekst, gedeeld_met)`;
 
 /** Een rij zoals `TAAKSELECT` hem teruggeeft. */
 export interface TaakMetVelden {
@@ -36,11 +36,11 @@ export interface TaakMetVelden {
   readonly created_at: string;
   readonly visibility: string;
   readonly shared_group_id: string | null;
-  readonly todo_details: { readonly afhandeldatum: string | null } | null;
+  readonly todo_details: { readonly afhandeldatum: string | null; readonly foto_id: string | null } | null;
   readonly todo_omschrijvingen: { readonly tekst: string; readonly gedeeld_met: string | null } | null;
 }
 
-const AL_AANWEZIG = '23505';
+export const AL_AANWEZIG = '23505';
 
 export interface Schrijffout {
   readonly code?: string;
@@ -145,7 +145,7 @@ export async function wisOmschrijving(db: TaakveldenDb, taakId: string): Promise
   return weg.error ? { ok: false, fout: weg.error } : { ok: true };
 }
 
-function naBijwerken(bij: {
+export function naBijwerken(bij: {
   readonly data: readonly unknown[] | null;
   readonly error: Schrijffout | null;
 }): Schrijfuitkomst {

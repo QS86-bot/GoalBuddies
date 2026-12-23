@@ -14,6 +14,7 @@ import {
   zetTekst,
   type Taak,
 } from '@/modules/todos';
+import { OpFoto, Todofotostrook } from '@/schermen/todofoto';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { telTekens } from '@/shared/tekst';
 import { space } from '@/shared/theme';
@@ -73,6 +74,8 @@ export default function Lijst() {
       <Caption>{t('lijst.prive_uitleg')}</Caption>
 
       <Invoer userId={userId} onKlaar={lijst.opnieuw} onFout={setMelding} />
+
+      <Todofotostrook userId={userId} />
 
       {melding === null ? null : <Caption danger>{melding}</Caption>}
 
@@ -385,7 +388,7 @@ function TaakWeergave({
         onWissel: () => voer(() => zetAfgevinkt(taak.id, !af)),
       }}
       titel={taak.body}
-      meta={<Afgerond doneAt={taak.done_at} tz={tz} />}
+      meta={<Taakmeta taak={taak} tz={tz} />}
       acties={
         <Regelvoet
           titel={taak.body}
@@ -514,6 +517,16 @@ function Regelvoet({
       onHernoem={onHernoem}
       onWeg={() => setVraagt(true)}
     />
+  );
+}
+
+/** De gedempte regels onder een taak: wanneer hij af is, en of hij op een foto staat (QS8-901). */
+function Taakmeta({ taak, tz }: { readonly taak: Taak; readonly tz: TimeZone | null }) {
+  return (
+    <>
+      <Afgerond doneAt={taak.done_at} tz={tz} />
+      <OpFoto taak={taak} />
+    </>
   );
 }
 

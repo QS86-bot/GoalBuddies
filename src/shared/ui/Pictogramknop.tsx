@@ -57,6 +57,8 @@ export const PICTOGRAMKNOP_GLYPHS = [
   'chevron-down',
   'refresh',
   'camera-outline',
+  'map-marker-outline',
+  'map-marker-off-outline',
   'share-variant-outline',
   'magnify',
   'trophy-outline',

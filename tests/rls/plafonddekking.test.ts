@@ -383,7 +383,8 @@ describe.skipIf(!beschikbaar)('elke groeibare tabel heeft een plafond of een red
     //    `plan_adempauze()` een `returned`-rij krijgt. De grens is de data, zie REGISTER.
     // ⚠️ En tweeënveertig werd vierenveertig met `todo_details` en `todo_omschrijvingen` (QS8-906, 0367): hoogstens
     //    één rij per eigen taak.
-    expect(gevonden.length, 'het aantal groeibare tabellen is veranderd').toBe(44);
+    // ⚠️ En vierenveertig werd vijfenveertig met `todo_fotos` (QS8-901, 0368): een trigger telt per gebruiker.
+    expect(gevonden.length, 'het aantal groeibare tabellen is veranderd').toBe(45);
     // ⚠️ En zeventien werd achttien met `user_blocks` (QS8-496, 0276). Die tabel
     //    stond hierboven in REGISTER met de reden *"begrensd door het aantal
     //    mensen dat je kunt noemen"* — en die reden verviel toen `zoek_mensen()`

@@ -146,6 +146,7 @@ const TAAK: Taak = {
   afhandeldatum: null,
   omschrijving: null,
   omschrijving_gedeeld_met: null,
+  foto_id: null,
 };
 
 beforeEach(() => {

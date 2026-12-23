@@ -55,7 +55,7 @@ const beschikbaar = stackBeschikbaarOfFaal(
   import.meta.url,
 );
 
-const EMMERS = ['bewijsfotos', 'chatfotos', 'avatars'] as const;
+const EMMERS = ['bewijsfotos', 'chatfotos', 'avatars', 'todofotos'] as const;
 
 /**
  * De groep waarin dit bestand zijn paden legt — QS8-442.
@@ -106,7 +106,7 @@ function leeg(): void {
 
   psql(
     `delete from storage.objects
-      where bucket_id in ('bewijsfotos','chatfotos','avatars')
+      where bucket_id in ('bewijsfotos','chatfotos','avatars','todofotos')
         and name similar to '%(${mijne})%';
      delete from dagtellers
       where ${MIJN_BEREIK};`,
@@ -147,6 +147,7 @@ const VORM = {
   bewijsfotos: { pad: (u: string, i: number) => `${GROEP}/${u}/f${i}.jpg`, plafond: 10 },
   chatfotos: { pad: (u: string, i: number) => `${GROEP}/${u}/c${i}.jpg`, plafond: 8 },
   avatars: { pad: (u: string, i: number) => `${u}/a${i}.jpg`, plafond: 10 },
+  todofotos: { pad: (u: string, i: number) => `${u}/t${i}.jpg`, plafond: 10 },
 } as const;
 
 describe.runIf(beschikbaar)('wissen zet de dagteller niet terug', () => {

@@ -52,6 +52,8 @@ export type Taak = Taakrij & {
   readonly omschrijving: string | null;
   /** De groep die de omschrijving leest, of `null`. Staat los van `shared_group_id`. */
   readonly omschrijving_gedeeld_met: string | null;
+  /** De foto waar deze taak op geprikt is, of `null`. Alleen van de eigenaar (QS8-901). */
+  readonly foto_id: string | null;
 };
 
 /**
@@ -72,6 +74,7 @@ function naarTaak({ todo_details, todo_omschrijvingen, ...rij }: TaakMetVelden):
     afhandeldatum: todo_details?.afhandeldatum ?? null,
     omschrijving: todo_omschrijvingen?.tekst ?? null,
     omschrijving_gedeeld_met: todo_omschrijvingen?.gedeeld_met ?? null,
+    foto_id: todo_details?.foto_id ?? null,
   };
 }
 
