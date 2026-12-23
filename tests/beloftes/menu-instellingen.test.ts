@@ -1,31 +1,21 @@
 import { describe, expect, it } from 'vitest';
 
 import { ONDERDEEL_IDS } from '../../src/schermen/instellingen/onderdelen';
-import {
-  actiefTabblad,
-  INSTELLINGEN_ITEM,
-  kopSleutel,
-  MENU_BESTEMMINGEN,
-  TABBLADEN,
-} from '../../src/shared/ui/tabbladen';
+import { actiefTabblad, kopSleutel, MENU_BESTEMMINGEN, TABBLADEN } from '../../src/shared/ui/tabbladen';
 
 /**
- * Welk menu-item oplicht bij welke route, en dat Instellingen een eigen item is — QS8-899.
+ * Welk menu-item oplicht bij welke route — QS8-899, herzien in QS8-1038.
  *
- * ⚠️ **De belofte is dat `/instellingen` en alles eronder Instellingen laat oplichten en nooit Profiel.**
- *    Voor die belofte is `schermingang:controle` geen grendel: `/instellingen` heeft al een ingang via
- *    `app/instellingen/[onderdeel].tsx` (die verwijst naar zijn eigen indexpagina). Het menu-item mag dus
- *    verdwijnen en die controle blijft groen. De naad menu <-> route staat in
- *    `tests/render/taakbalk-route.test.ts`; deze toets dekt de pure kant.
+ * ⚠️ **De belofte sinds QS8-1038 (besluit Quinten 23-12-2026): er is geen menu-item Instellingen meer, en
+ *    `/instellingen` en alles eronder laat Profiel oplichten.** De onderdelen staan als rijen op Profiel en houden
+ *    hun adres. De naad menu <-> route staat in `tests/render/taakbalk-route.test.ts`; deze toets dekt de pure kant.
  *
- * ⚠️ `TABBLADEN` blijft de vijf routes in `app/(tabs)`. Instellingen staat er met opzet niet in
- *    (paginakop-overal, tabblad-foutstaat en taakbalk-overal leunen daarop).
+ * ⚠️ `TABBLADEN` blijft de vijf routes in `app/(tabs)`, en het menu is precies die vijf.
  *
- * IJKING — met de hand, 14-12-2026, een mutatie per grendel:
- *   a  INSTELLINGEN_ITEM uit MENU_BESTEMMINGEN halen -> rood: 'staat direct na Profiel', 'routetabel'
- *   b  `actiefTabblad` weer over TABBLADEN laten zoeken -> rood: 'routetabel'
- *   c  `'/instellingen': '/profiel'` terug in ONDER -> rood: 'routetabel' (dan licht Profiel op)
- *   d  `kopSleutel` weer over TABBLADEN -> rood: 'de kop van het ingeklapte menu'
+ * IJKING — met de hand, 23-12-2026, een mutatie per grendel:
+ *   a  `'/instellingen': '/profiel'` uit ONDER halen -> rood: 'routetabel', 'licht Profiel op'
+ *   b  `{ pad: '/instellingen', sleutel: 'tab.profiel' }` achter TABBLADEN in MENU_BESTEMMINGEN -> rood: 'precies de vijf'
+ *   c  `kopSleutel` altijd `tab.navigatie` -> rood: 'de kop van het ingeklapte menu'
  */
 const TABEL: readonly (readonly [string, string | null])[] = [
   ['/', '/'],
@@ -36,12 +26,12 @@ const TABEL: readonly (readonly [string, string | null])[] = [
   ['/groep/chat/7', '/groep'],
   ['/lijst', '/lijst'],
   ['/profiel', '/profiel'],
-  ['/instellingen', '/instellingen'],
-  ['/instellingen/', '/instellingen'],
-  ['/instellingen?x=1', '/instellingen'],
-  ['/instellingen/taal', '/instellingen'],
-  ['/instellingen/account', '/instellingen'],
-  ['/instellingen/uiterlijk', '/instellingen'],
+  ['/instellingen', '/profiel'],
+  ['/instellingen/', '/profiel'],
+  ['/instellingen?x=1', '/profiel'],
+  ['/instellingen/voorkeuren', '/profiel'],
+  ['/instellingen/account', '/profiel'],
+  ['/instellingen/uiterlijk', '/profiel'],
   ['/instellingenx', null],
   ['/prestaties', null],
   ['/statistiek', null],
@@ -50,37 +40,30 @@ const TABEL: readonly (readonly [string, string | null])[] = [
 ];
 
 describe('welk menu-item oplicht', () => {
-  it.each(TABEL)('%s -> %s', (route, verwacht) => {
+  it.each(TABEL)('routetabel: %s -> %s', (route, verwacht) => {
     expect(actiefTabblad(route)).toBe(verwacht);
   });
 
-  it('elk onderdeel van Instellingen licht Instellingen op en nooit Profiel', () => {
+  it('elk onderdeel van Profiel licht Profiel op', () => {
     for (const id of ONDERDEEL_IDS) {
-      expect(actiefTabblad(`/instellingen/${id}`), id).toBe('/instellingen');
+      expect(actiefTabblad(`/instellingen/${id}`), id).toBe('/profiel');
     }
   });
 
-  it('de kop van het ingeklapte menu noemt Instellingen op /instellingen', () => {
-    expect(kopSleutel(actiefTabblad('/instellingen/taal'))).toBe('tab.instellingen');
+  it('de kop van het ingeklapte menu noemt Profiel op /instellingen', () => {
+    expect(kopSleutel(actiefTabblad('/instellingen/voorkeuren'))).toBe('tab.profiel');
     expect(kopSleutel(actiefTabblad('/profiel'))).toBe('tab.profiel');
     expect(kopSleutel(null)).toBe('tab.navigatie');
   });
 });
 
 describe('de lijst van het menu', () => {
-  it('bevat elk tabblad precies één keer en Instellingen er direct na Profiel in', () => {
-    const paden = MENU_BESTEMMINGEN.map((b) => b.pad);
-    for (const tab of TABBLADEN) expect(paden.filter((p) => p === tab.pad), tab.pad).toHaveLength(1);
-    expect(paden.filter((p) => p === '/instellingen')).toHaveLength(1);
-    expect(paden.indexOf('/instellingen')).toBe(paden.indexOf('/profiel') + 1);
-  });
-
-  it('Instellingen is het laatste item van de gedeelde lijst (breed en smal lezen dezelfde)', () => {
-    expect(MENU_BESTEMMINGEN.at(-1)).toBe(INSTELLINGEN_ITEM);
+  it('precies de vijf tabbladen, in volgorde, zonder Instellingen', () => {
+    expect(MENU_BESTEMMINGEN.map((b) => b.pad)).toEqual(TABBLADEN.map((b) => b.pad));
+    expect(MENU_BESTEMMINGEN.map((b) => b.pad)).not.toContain('/instellingen');
   });
 
   it('TABBLADEN blijft de vijf routes in app/(tabs)', () => {
     expect(TABBLADEN).toHaveLength(5);
-    expect(TABBLADEN.map((t) => t.pad)).not.toContain('/instellingen');
   });
 });

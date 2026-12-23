@@ -85,8 +85,9 @@ export const RIJEN: readonly Rij[] = [
   { gebied: 'Tabbladen', bestand: 'app/(tabs)/lijst.tsx', bevat: "t('lijst.deel_met_label'", glyph: 'share-variant-outline' },
   { gebied: 'Tabbladen', bestand: 'app/(tabs)/groep.tsx', bevat: "t('groepen.aanmaken')", glyph: 'plus' },
   { gebied: 'Tabbladen', bestand: 'app/(tabs)/groep.tsx', bevat: "t('groepen.mensen_zoeken')", glyph: 'magnify' },
-  { gebied: 'Profiel', bestand: 'app/(tabs)/profiel.tsx', bevat: "t('prestaties.ingang_knop')", glyph: 'trophy-outline' },
-  { gebied: 'Profiel', bestand: 'app/(tabs)/profiel.tsx', bevat: "t('statistiek.ingang_knop')", glyph: 'chart-line' },
+  // QS8-1038: verhuisd naar het paneel Je voortgang.
+  { gebied: 'Profiel', bestand: 'src/schermen/instellingen/ProfielKaarten.tsx', bevat: "t('prestaties.ingang_knop')", glyph: 'trophy-outline' },
+  { gebied: 'Profiel', bestand: 'src/schermen/instellingen/ProfielKaarten.tsx', bevat: "t('statistiek.ingang_knop')", glyph: 'chart-line' },
   { gebied: 'Profiel', bestand: 'app/(tabs)/profiel.tsx', bevat: "t('meldingen.ingang_knop')", glyph: 'bell-outline' },
   { gebied: 'Profiel', bestand: 'app/(tabs)/profiel.tsx', bevat: "t('meldingen.ingang_opnieuw')", glyph: 'refresh' },
   { gebied: 'Profiel', bestand: 'src/shared/ui/AvatarKeuze.tsx', bevat: "t('avatar.kiezen')", glyph: 'camera-outline' },
@@ -198,7 +199,7 @@ describe('Delen en bewijs (QS8-912)', () => {
 
   // QS8-1000 (keuze 11): de prullenbak draagt overal het woord ernaast, dus ook bij de profielfoto.
   it('de profielingangen en de avatarknoppen zijn alleen een symbool, behalve de prullenbak', () => {
-    for (const f of ['app/(tabs)/profiel.tsx', 'src/shared/ui/AvatarKeuze.tsx']) {
+    for (const f of ['app/(tabs)/profiel.tsx', 'src/schermen/instellingen/ProfielKaarten.tsx', 'src/shared/ui/AvatarKeuze.tsx']) {
       for (const b of blokken(lees(f))) expect(b.includes('tekst='), `${f}: ${b}`).toBe(b.includes('trash-can-outline'));
     }
   });

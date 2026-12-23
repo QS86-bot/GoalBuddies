@@ -6,7 +6,7 @@
  *    De naad met de echte navigator toetst `tests/browser/terug-via-het-menu.test.ts`; dit is de keuze zelf en de
  *    aansluiting in de bron.
  *
- * IJKING, met de hand, 23-12-2026: `vervangtBijMenu` altijd `true` -> de Instellingen-gevallen hier rood; de `Link`
+ * IJKING, met de hand, 23-12-2026: `vervangtBijMenu` altijd `true` -> de gevallen buiten de tabbladen hier rood; de `Link`
  * in `Taakbalk.tsx` terug naar een kale `replace` -> de bronregel rood.
  */
 import { readFileSync } from 'node:fs';
@@ -16,23 +16,25 @@ import { describe, expect, it } from 'vitest';
 
 import { zonderCommentaar } from '../../scripts/zonder-commentaar.mjs';
 import { vervangtBijMenu } from '../../src/shared/ui/menunavigatie';
-import { INSTELLINGEN_ITEM, MENU_BESTEMMINGEN, TABBLADEN } from '../../src/shared/ui/tabbladen';
+import { MENU_BESTEMMINGEN, TABBLADEN } from '../../src/shared/ui/tabbladen';
 
 describe('vervangtBijMenu', () => {
   it('een tabblad als bestemming vervangt: wisselen is geen stap terug', () => {
     for (const tab of TABBLADEN) expect(vervangtBijMenu(tab.pad, false), tab.pad).toBe(true);
   });
-  it('Instellingen zet er een stap bij, zodat terug naar het vorige scherm gaat', () => {
-    expect(vervangtBijMenu(INSTELLINGEN_ITEM.pad, false)).toBe(false);
+  // Sinds QS8-1038 heeft het menu geen bestemming buiten de tabbladen meer: Instellingen hangt onder Profiel. De
+  // regel voor een scherm buiten de tabbladen blijft gelden voor wie er later een toevoegt.
+  it('een bestemming buiten de tabbladen zet een stap bij, zodat terug naar het vorige scherm gaat', () => {
+    expect(vervangtBijMenu('/instellingen', false)).toBe(false);
   });
-  it('het scherm waar je al staat vervangt, ook Instellingen', () => {
-    expect(vervangtBijMenu(INSTELLINGEN_ITEM.pad, true)).toBe(true);
+  it('het scherm waar je al staat vervangt, ook buiten de tabbladen', () => {
+    expect(vervangtBijMenu('/instellingen', true)).toBe(true);
   });
   it('elke menubestemming buiten de tabbladen zet een stap bij', () => {
     const tabs = new Set(TABBLADEN.map((t) => t.pad));
-    const buiten = MENU_BESTEMMINGEN.filter((b) => !tabs.has(b.pad));
-    expect(buiten.length).toBeGreaterThan(0);
-    for (const b of buiten) expect(vervangtBijMenu(b.pad, false), b.pad).toBe(false);
+    for (const b of MENU_BESTEMMINGEN.filter((x) => !tabs.has(x.pad))) {
+      expect(vervangtBijMenu(b.pad, false), b.pad).toBe(false);
+    }
   });
 });
 
