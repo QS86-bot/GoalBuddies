@@ -42,7 +42,7 @@ vi.mock('@/modules/goals', async (orig) => ({
 const knop = (naam: string) =>
   [...document.querySelectorAll<HTMLElement>('[role="button"]')].find((k) => (k.getAttribute('aria-label') ?? k.textContent) === naam);
 const terug = () =>
-  [...document.querySelectorAll<HTMLElement>('[role="button"]')].filter((k) => k.textContent === 'Toch niet gehaald');
+  [...document.querySelectorAll<HTMLElement>('[role="button"]')].filter((k) => (k.getAttribute('aria-label') ?? k.textContent) === 'Toch niet gehaald'); // een symboolknop sinds QS8-1000: de naam staat in aria-label
 const wacht = () => new Promise((r) => setTimeout(r, 20));
 const vraag = () => document.body.textContent?.includes('Deze mijlpaal weggooien?');
 
