@@ -373,3 +373,8 @@ export function t(sleutel: Sleutel, params?: Readonly<Record<string, string | nu
     return waarde === undefined ? heel : String(waarde);
   });
 }
+
+/** "1 dag" of "{n} dagen". Een kaal `{n} dagen` in een zin schrijft bij één dag "1 dagen". */
+export function aantalDagen(n: number): string {
+  return n === 1 ? t('eenheid.dag_een') : t('eenheid.dag_meer', { n });
+}

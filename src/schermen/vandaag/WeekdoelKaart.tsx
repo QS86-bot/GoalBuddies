@@ -13,12 +13,13 @@ import {
 import { useBewijsfotokeuze } from '@/modules/completions/react';
 import {
   niveauUitDagen,
+  teltDagen,
   sluitWeekdoelAf,
   verwijderWeekdoel,
   type Mijlpaaltip,
   type Weekdoel,
 } from '@/modules/goals';
-import { t, taal } from '@/shared/i18n';
+import { aantalDagen, t, taal } from '@/shared/i18n';
 import { addDays, type IsoDate } from '@/shared/time';
 import {
   bevestigingen,
@@ -125,10 +126,10 @@ function useAfleiding(weekdoel: Weekdoel, afgevinkteDagen: readonly string[]) {
    *    te kunnen tónen wat je gaat indienen. De database is de waarheid; de test
    *    in `tests/rls/ritme.test.ts` legt de twee naast elkaar.
    */
-  const telDagen = weekdoel.ceiling_days !== null;
+  const telDagen = teltDagen(weekdoel);
   const afgevinkt = afgevinkteDagen.length;
   const afgeleidNiveau = telDagen
-    ? niveauUitDagen(afgevinkt, weekdoel.floor_days, weekdoel.ceiling_days ?? 0)
+    ? niveauUitDagen(afgevinkt, weekdoel.floor_days, weekdoel.ceiling_days)
     : null;
   const afgerond = weekdoel.status !== 'todo';
   const wachtOpOordeel = weekdoel.status === 'pending';
@@ -307,6 +308,13 @@ const ritmeLoopt = (p: KaartProps, k: Kaart) => k.telDagen && !k.afgerond && p.l
 const vandaagInDeWeek = (p: KaartProps) =>
   p.localDate !== null && p.cyclusStart !== null && p.localDate <= addDays(p.cyclusStart, 6);
 
+/** "2 van 5 dagen", of zonder plafond "2 dagen afgevinkt. Je vloer is 3." (QS8-991). */
+function dagenteller(weekdoel: Weekdoel, gehaald: number): string {
+  return weekdoel.ceiling_days === null
+    ? t('ritme.dagen_zonder_plafond', { dagen: aantalDagen(gehaald), vloer: weekdoel.floor_days ?? 0 })
+    : t('ritme.dagen_gehaald', { gehaald, plafond: weekdoel.ceiling_days });
+}
+
 /**
  * ⚠️ De regel onder de titel zegt waar je staat ten opzichte van je vlóér, en
  *    niet ten opzichte van je plafond. De vloer is de belofte die telt
@@ -461,12 +469,7 @@ function RitmeBlok({ p, k }: { readonly p: KaartProps; readonly k: Kaart }) {
 
   return (
     <View style={styles.afvinken}>
-      <Body>
-        {t('ritme.dagen_gehaald', {
-          gehaald: k.afgevinkt,
-          plafond: weekdoel.ceiling_days ?? 0,
-        })}
-      </Body>
+      <Body>{dagenteller(weekdoel, k.afgevinkt)}</Body>
 
       {/*
         ⚠️ **De strook zegt wat de teller niet kan** — QS8-301. "3 van 5" is

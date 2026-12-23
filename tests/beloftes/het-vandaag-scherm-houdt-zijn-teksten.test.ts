@@ -50,6 +50,8 @@ const SLEUTELS_VOOR_DE_SPLITSING: readonly string[] = [
   'getuigenis.verschuldigd',
   'overzicht.open',
   'ritme.dagen_gehaald',
+  // Erbij in QS8-991: een week met een vloer en zonder plafond.
+  'ritme.dagen_zonder_plafond',
   'ritme.maak_ongedaan_label',
   'ritme.plafond_gehaald',
   'ritme.vink_af_label',

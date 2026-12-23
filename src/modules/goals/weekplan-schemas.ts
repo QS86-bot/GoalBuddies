@@ -65,16 +65,12 @@ const stapvelden = z.object({
   ceiling_days: dagveld,
 });
 
-/** Dezelfde ordening als de CHECK `weekly_plan_steps_dagen_geordend` in 0367. */
+/** Dezelfde ordening als de CHECK `weekly_plan_steps_dagen_geordend` in 0368. */
 function metDagorde<S extends z.ZodType<Dagvelden>>(schema: S) {
   return schema
     .refine((v) => v.floor_days === null || v.ceiling_days === null || v.floor_days <= v.ceiling_days, {
       error: () => t('validatie.vloer_boven_plafond'),
       path: ['floor_days'],
-    })
-    .refine((v) => v.floor_days === null || v.ceiling_days !== null, {
-      error: () => t('validatie.vloer_zonder_plafond'),
-      path: ['ceiling_days'],
     });
 }
 
