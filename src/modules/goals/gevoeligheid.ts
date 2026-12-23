@@ -31,6 +31,23 @@ export async function fetchGevoeligheid(goalId: string): Promise<GevoeligAntwoor
   return data === null ? null : z.enum(GEVOELIG_ANTWOORDEN).parse(data.antwoord);
 }
 
+/**
+ * De bewaarde antwoorden van een rij doelen, in één verzoek — QS8-974, voor de mijlpaaltip op Vandaag.
+ *
+ * ⚠️ Een doel zonder rij staat niet in de kaart: dat is "nog niet beantwoord", en dan vraagt niemand een tip aan.
+ *    Een leesfout werpt, net als bij `fetchGevoeligheid()`, en is dus nooit hetzelfde als "nee".
+ */
+export async function fetchGevoeligheden(goalIds: readonly string[]): Promise<ReadonlyMap<string, GevoeligAntwoord>> {
+  if (goalIds.length === 0) return new Map();
+  const { data, error } = await gevoeligDb()
+    .from('doel_gevoeligheid')
+    .select('goal_id, antwoord')
+    .in('goal_id', [...goalIds]);
+
+  if (error) throw error;
+  return new Map(data.map((rij) => [rij.goal_id, z.enum(GEVOELIG_ANTWOORDEN).parse(rij.antwoord)] as const));
+}
+
 export async function zetGevoeligheid(goalId: string, antwoord: GevoeligAntwoord): Promise<Resultaat<null>> {
   const invoer = antwoordSchema.safeParse({ goal_id: goalId, antwoord });
   if (!invoer.success) return { ok: false, melding: t('gevoelig.opslaan_mislukt') };
