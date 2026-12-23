@@ -17,7 +17,7 @@ import { renderScherm, routePad, ruimAllesOp } from './scherm';
  *    `schermingang:controle` bewijst hier niets (zie `tests/beloftes/menu-instellingen.test.ts`).
  *
  * IJKING — met de hand, 14-12-2026:
- *   a  `INSTELLINGEN_ITEM` uit `MENU_BESTEMMINGEN` halen -> rood: 'volgorde', 'licht op'
+ *   (QS8-1038, 23-12-2026) `'/instellingen': '/profiel'` uit ONDER in `tabbladen.ts` -> rood: 'licht Profiel op'
  *   d  `Taakbalk` weer over `TABBLADEN` laten lopen -> rood: 'volgorde', 'licht op' (AC1 blijft groen)
  *   f  `usePathname` in het harnas vast op '/' -> rood: 'licht op'
  *   g  (QS8-1037, 23-12-2026) een `<Text accessibilityRole="header">Dagelijks</Text>` terug boven de items in
@@ -47,50 +47,43 @@ const volgorde = () => links().map((e) => e.textContent);
 
 afterEach(() => ruimAllesOp());
 
-describe('Taakbalk: wat licht er op', () => {
-  it.each(ONDERDEEL_IDS)('op /instellingen/%s licht alleen Instellingen op', async (id) => {
+describe('Taakbalk: wat licht er op (QS8-1038)', () => {
+  it.each(ONDERDEEL_IDS)('op /instellingen/%s licht Profiel op', async (id) => {
     await toon(`/instellingen/${id}`);
     await opendMenu();
-    expect(actieveLabels()).toEqual([t('tab.instellingen')]);
-    const profiel = links().find((e) => e.textContent === t('tab.profiel'));
-    expect(profiel?.getAttribute('aria-current')).toBeNull();
+    expect(actieveLabels()).toEqual([t('tab.profiel')]);
   });
 
   it('op /instellingen zelf ook', async () => {
     await toon('/instellingen');
     await opendMenu();
-    expect(actieveLabels()).toEqual([t('tab.instellingen')]);
+    expect(actieveLabels()).toEqual([t('tab.profiel')]);
   });
 
-  it('op /profiel licht Profiel op en Instellingen niet', async () => {
+  it('op /profiel licht Profiel op', async () => {
     await toon('/profiel');
     await opendMenu();
     expect(actieveLabels()).toEqual([t('tab.profiel')]);
   });
 });
 
-describe('Taakbalk: volgorde en bestemming', () => {
-  it('Instellingen komt direct na Profiel en is het laatste item', async () => {
+describe('Taakbalk: volgorde en bestemming (QS8-1038)', () => {
+  it('geen item Instellingen: Profiel is het laatste item', async () => {
     await toon('/');
     await opendMenu();
     const namen = volgorde();
-    expect(namen.at(-1)).toBe(t('tab.instellingen'));
-    expect(namen.indexOf(t('tab.instellingen'))).toBe(namen.indexOf(t('tab.profiel')) + 1);
+    expect(namen.at(-1)).toBe(t('tab.profiel'));
+    expect(links().some((e) => e.getAttribute('data-testid') === 'href:/instellingen')).toBe(false);
   });
 
-  it('de knop gaat naar /instellingen en die route bestaat', async () => {
-    await toon('/');
-    await opendMenu();
-    const knop = links().find((e) => e.textContent === t('tab.instellingen'));
-    expect(knop?.getAttribute('data-testid')).toBe('href:/instellingen');
-    expect(existsSync(join(__dirname, '../../app/instellingen/index.tsx'))).toBe(true);
+  it('de onderdelen houden hun adres: de route bestaat nog', () => {
+    expect(existsSync(join(__dirname, '../../app/instellingen/[onderdeel].tsx'))).toBe(true);
   });
 
-  it('de ingeklapte kop noemt Instellingen op een scherm eronder', async () => {
-    await toon('/instellingen/taal');
+  it('de ingeklapte kop noemt Profiel op een scherm eronder', async () => {
+    await toon('/instellingen/voorkeuren');
     const kop = document.querySelector<HTMLElement>('button[aria-expanded]');
-    expect(kop?.getAttribute('aria-label')).toContain(t('tab.instellingen'));
-    expect(kop?.getAttribute('aria-label')).not.toContain(t('tab.profiel'));
+    expect(kop?.getAttribute('aria-label')).toContain(t('tab.profiel'));
   });
 });
 

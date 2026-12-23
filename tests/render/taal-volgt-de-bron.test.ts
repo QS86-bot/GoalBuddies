@@ -98,7 +98,7 @@ describe('F1 — een taalwissel neemt de kop mee', () => {
     const { default: Onderdeel } = await import('../../app/instellingen/[onderdeel]');
     const tekst = await achterDeMuur(Onderdeel);
 
-    const kopNl = [t('instellingen.voorkeuren_titel'), t('instellingen.titel')];
+    const kopNl = [t('instellingen.voorkeuren_titel'), t('profiel.titel')];
     for (const stuk of kopNl) expect(tekst()).toContain(stuk);
 
     await act(async () => {
@@ -106,7 +106,7 @@ describe('F1 — een taalwissel neemt de kop mee', () => {
     });
 
     expect(tekst()).toContain(t('instellingen.voorkeuren_titel'));
-    expect(tekst()).toContain(t('instellingen.titel'));
+    expect(tekst()).toContain(t('profiel.titel'));
     // En de oude taal is echt weg, niet alleen de nieuwe erbij.
     for (const stuk of kopNl) expect(tekst()).not.toContain(stuk);
   });

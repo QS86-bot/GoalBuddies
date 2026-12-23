@@ -11,7 +11,8 @@ import { CHROMIUM_VLAGGEN } from './lettertype';
 import { bootsSupabaseNa, laadPlaywright, startServer, zoekExport, type Browser, type Pagina } from './nep-app';
 
 /**
- * Terug vanuit Instellingen brengt je naar waar je via het menu vandaan kwam — QS8-905, op de echte export.
+ * Terug vanuit Instellingen brengt je naar waar je via het menu vandaan kwam — QS8-905, op de echte export. Sinds
+ * QS8-1038 loopt die weg via Profiel (zie `ROUTES`).
  *
  * 📏 **Live gemeten door U (23-12-2026):** Doelen, via het menu naar Instellingen, terug, en je stond op `/`.
  *    De menuknop navigeerde met `replace`: tussen twee tabbladen is dat juist (een tabwissel is geen stap), maar
@@ -41,37 +42,45 @@ interface Route {
   readonly stappen: readonly (readonly [string, string])[];
 }
 
+/**
+ * Sinds QS8-1038 staat Instellingen niet meer in het menu: de onderdelen hangen onder Profiel, en een rij opent
+ * `/instellingen/<id>` boven op de stapel. Dezelfde belofte als QS8-905, langs de weg die er nu is: menu, rij,
+ * terug, en je staat weer waar je via het menu kwam.
+ */
 const ROUTES: readonly Route[] = [
   {
-    naam: 'Doelen -> Instellingen -> terug',
-    stappen: [
-      ['menu:tab.instellingen', '/instellingen'],
-      ['terug', '/doelen'],
-    ],
-  },
-  {
-    naam: 'Doelen -> Groep -> Instellingen -> terug',
-    stappen: [
-      ['menu:tab.groep', '/groep'],
-      ['menu:tab.instellingen', '/instellingen'],
-      ['terug', '/groep'],
-    ],
-  },
-  {
-    naam: 'Doelen -> Profiel -> Instellingen -> terug',
+    naam: 'Doelen -> Profiel -> Meldingen -> terug',
     stappen: [
       ['menu:tab.profiel', '/profiel'],
-      ['menu:tab.instellingen', '/instellingen'],
+      [`rij:${nl['instellingen.meldingen_titel']}`, '/instellingen/meldingen'],
       ['terug', '/profiel'],
     ],
   },
   {
-    naam: 'Doelen -> Instellingen -> Meldingen -> terug -> terug',
+    naam: 'Doelen -> Groep -> Profiel -> Account -> terug',
     stappen: [
-      ['menu:tab.instellingen', '/instellingen'],
-      [`rij:${nl['instellingen.meldingen_titel']}`, '/instellingen/meldingen'],
-      ['terug', '/instellingen'],
-      ['terug', '/doelen'],
+      ['menu:tab.groep', '/groep'],
+      ['menu:tab.profiel', '/profiel'],
+      [`rij:${nl['instellingen.account_titel']}`, '/instellingen/account'],
+      ['terug', '/profiel'],
+    ],
+  },
+  {
+    naam: 'Doelen -> Profiel -> Over jou -> terug -> Taal en tijd -> terug',
+    stappen: [
+      ['menu:tab.profiel', '/profiel'],
+      [`rij:${nl['instellingen.overjou_titel']}`, '/instellingen/over-jou'],
+      ['terug', '/profiel'],
+      [`rij:${nl['instellingen.voorkeuren_titel']}`, '/instellingen/voorkeuren'],
+      ['terug', '/profiel'],
+    ],
+  },
+  {
+    naam: 'Doelen -> Profiel -> Privacy -> menu Doelen',
+    stappen: [
+      ['menu:tab.profiel', '/profiel'],
+      [`rij:${nl['instellingen.privacy_titel']}`, '/instellingen/privacy'],
+      ['menu:tab.doelen', '/doelen'],
     ],
   },
 ];
@@ -80,10 +89,10 @@ const GEVALLEN = [390, 1280].flatMap((breedte) => ROUTES.map((route) => ({ breed
 
 async function stap(p: Pagina, wat: string): Promise<void> {
   if (wat === 'terug') {
-    // Smal draagt de terugknop van een onderdeel de naam van zijn lijst (`instellingenTerug`), anders "Terug". De
+    // De terugknop van een onderdeel draagt de naam van Profiel (`instellingenTerug`, QS8-1038), anders "Terug". De
     // stapel houdt het vorige scherm gemount, met zijn eigen knop: de bovenste staat als laatste in de DOM.
     const kaal = p.getByRole('button', { name: nl['nav.terug'], exact: true }).filter({ visible: true });
-    const metNaam = p.getByRole('button', { name: nl['instellingen.titel'], exact: true }).filter({ visible: true });
+    const metNaam = p.getByRole('button', { name: nl['profiel.titel'], exact: true }).filter({ visible: true });
     await ((await metNaam.count()) > 0 ? metNaam : kaal).last().click();
     return;
   }

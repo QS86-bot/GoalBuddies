@@ -193,7 +193,7 @@ describe('Microfoon: luisteren is een wisselknop, geen aria-busy', () => {
   it('Microfoon: aria-pressed is false tot hij luistert, dan true, en nooit aria-busy', async () => {
     (globalThis as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition = NepHerkenner;
     const scherm = await toon(
-      createElement(Microfoon, { veldlabel: 'Notitie', veld: { value: '', onChangeText: noop } }),
+      createElement(Microfoon, { veldlabel: 'Notitie', veld: { value: '', onChangeText: noop }, invoer: null }),
     );
     await scherm.wacht();
     const knop = () => een('[aria-label$=": Notitie"]');

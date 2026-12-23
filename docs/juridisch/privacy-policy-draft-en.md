@@ -182,17 +182,13 @@ someone else admin.
 * **Stays, without your name:** approvals you gave with your explanation, your chat messages, other system messages, your
   share in The Chain and the group's log. What you wrote in a text yourself stays, even if it contains a name or something
   about your health.
-* **Stays, without your name:** your weekly wrap-ups (what you did, what got in the way, what you were going to do) and your
-  replies to wrap-ups.
 * **Gone right away:** the counters under your account that limit abuse.
 * **Stays, without you, your goal or your text:** what the Goal Coach cost.
 * **Still stays for now:** your profile photo.
 * A copy in our backup is erased after 30 days.
 
-[NOT YET BUILT, QS8-987]
-* **Also removed:** your weekly wrap-ups with all replies to them, and the replies you wrote on other people's weekly
-  wrap-ups.
-[/NOT YET BUILT, QS8-987]
+* **Also removed:** your weekly wrap-ups (what you did, what got in the way, what you were going to do) with all replies to
+  them, including other people's, and the replies you wrote on other people's weekly wrap-ups.
 
 [NOT YET BUILT, QS8-970]
 After you delete your account, your profile photo is erased by the task that runs every hour.

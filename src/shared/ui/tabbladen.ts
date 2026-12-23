@@ -47,25 +47,18 @@ export const TABBLADEN: readonly Tabblad[] = [
 ];
 
 /**
- * Instellingen: een bestemming van het menu, geen tabblad — QS8-899.
+ * Alle bestemmingen van het menu, in volgorde: de vijf kernschermen. De enige lijst die het menu, oplichten en
+ * de kop lezen.
  *
- * ⚠️ **Met opzet niet in `TABBLADEN`.** Die lijst betekent "de routes in
- *    `app/(tabs)`", en `paginakop-overal`, `tabblad-foutstaat`, `taakbalk-overal`
- *    en `schermingang:controle` leunen daarop. `/instellingen` woont in
- *    `app/instellingen/`; erbij zetten maakt die tests rood of nodigt uit ze op
- *    te rekken. Wat het menu toont en waar het oplicht staat in `MENU_BESTEMMINGEN`.
- */
-export const INSTELLINGEN_ITEM: Tabblad = { pad: '/instellingen', sleutel: 'tab.instellingen' };
-
-/**
- * Alle bestemmingen van het menu, in volgorde: de vijf kernschermen en dan Instellingen, direct onder Profiel.
- * De enige lijst die het menu, oplichten en de kop lezen.
+ * ⚠️ **Geen item Instellingen meer — QS8-1038, besluit Quinten 23-12-2026.** Profiel en Instellingen zijn één
+ *    scherm; de onderdelen staan als rijen op Profiel en houden hun adres `/instellingen/<id>`. Daar licht Profiel
+ *    op (zie `ONDER`).
  *
  * ⚠️ **Eén lijst zonder groepskoppen — QS8-1037, verzoek Quinten 23-12-2026.** Tot dit issue stonden de items
  *    in twee groepen onder "Dagelijks" en "Jij" (QS8-899). Die koppen zijn weg; de volgorde niet. Komt er ooit
  *    weer een kop boven een deel van het menu, dan is dat een eigen besluit en geen terugzetten van dit type.
  */
-export const MENU_BESTEMMINGEN: readonly Tabblad[] = [...TABBLADEN, INSTELLINGEN_ITEM];
+export const MENU_BESTEMMINGEN: readonly Tabblad[] = TABBLADEN;
 
 /**
  * Vanaf welke breedte (in punten) het menu een kolom links is — QS8-705.
@@ -229,6 +222,8 @@ function hoortBij(pad: string, tab: string): boolean {
  */
 const ONDER: Readonly<Record<string, string>> = {
   '/doel': '/doelen',
+  // QS8-1038: de onderdelen van Profiel houden hun oude adres (besluit 3); in het menu licht Profiel op.
+  '/instellingen': '/profiel',
 };
 
 function afgeleid(pad: string): string | null {

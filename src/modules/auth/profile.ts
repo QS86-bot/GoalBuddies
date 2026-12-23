@@ -18,15 +18,7 @@ import { invoerfout } from '../../shared/api';
  *    iets mee gaat rekenen (CLAUDE.md, correctheidsregel 7).
  */
 
-/**
- * TODO(types): `notify_por` komt pas na de uitrol van QS8-976 in `database.types.ts`. Afwezig betekent uit.
- * `tests/beloftes/typebrug-register.ts` wordt rood zodra de typen de kolom kennen; dan gaat dit weg.
- */
-interface NogNietInTypes {
-  notify_por: boolean;
-}
-
-export type Profiel = Tables<'profiles'> & Partial<NogNietInTypes>;
+export type Profiel = Tables<'profiles'>;
 
 /**
  * Je eigen profiel.
@@ -109,7 +101,7 @@ export async function fetchProfiel(userId: string): Promise<Profiel | null> {
  *    `notify_*`-velden.
  */
 function naarKolommen(velden: ProfielPatch): TablesUpdate<'profiles'> {
-  const update: TablesUpdate<'profiles'> & Partial<NogNietInTypes> = {};
+  const update: TablesUpdate<'profiles'> = {};
   if (velden.display_name !== undefined) update.display_name = velden.display_name;
   if (velden.tz !== undefined) update.tz = velden.tz;
   if (velden.reminder_time !== undefined) update.reminder_time = velden.reminder_time;
