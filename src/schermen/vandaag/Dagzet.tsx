@@ -31,7 +31,7 @@ export function DagzetBlok({
 
   return (
     <Card nested>
-      <Sectie symbool="dagzet" kop={t('dagzet.titel')} hulp={t('dagzet.uitleg')}>
+      <Sectie symbool="dagzet" kop={t('dagzet.titel')} toelichting={t('dagzet.uitleg')}>
 
         <Field
           label={t('dagzet.vandaag')}

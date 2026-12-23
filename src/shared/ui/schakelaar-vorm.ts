@@ -24,3 +24,12 @@ export function knopLinks(aan: boolean): number {
 export function knopKleur(aan: boolean, c: { readonly panel: string; readonly grey: string }): string {
   return aan ? c.panel : c.grey;
 }
+
+/**
+ * De regelhoogte van de eerste regel naast een schakelaar (QS8-1030), per letterstijl uit `Text.tsx`.
+ *
+ * ⚠️ **Een kopie, en die staat onder test.** `schakelaar-vorm.test.ts` leest de regelhoogtes uit `Text.tsx` en wordt
+ *    rood zodra ze uiteenlopen. Zonder die toets zakt de schakelaar stil van de eerste regel af.
+ */
+export const EERSTE_REGEL = { sectiekop: 16, body: 22, caption: 18 } as const;
+export type EersteRegel = keyof typeof EERSTE_REGEL;
