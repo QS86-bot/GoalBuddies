@@ -8,6 +8,7 @@ import {
   removeTestUsers,
   rlsTestsConfigured,
   type TestUser,
+  koppelDoel,
 } from './harness';
 import { laatOrganisatieAanmaken } from './organisatie-toelating';
 
@@ -75,7 +76,7 @@ describe.skipIf(!rlsTestsConfigured)('een niet-lid ziet via de uitnodiging allee
     return data as unknown as Kaart;
   }
 
-  async function koppelDoel(wie: TestUser, groepId: string): Promise<void> {
+  async function koppelNieuwDoel(wie: TestUser, groepId: string): Promise<void> {
     const doel = await wie.db
       .from('goals')
       .insert({
@@ -86,10 +87,10 @@ describe.skipIf(!rlsTestsConfigured)('een niet-lid ziet via de uitnodiging allee
       .select('id')
       .single();
     expect(doel.error, doel.error?.message).toBeNull();
-    const k = await wie.db.from('goal_group_links').insert({
+    const k = await koppelDoel(wie.db, {
       goal_id: (doel.data as { id: string }).id,
       group_id: groepId,
-    } as never);
+    });
     expect(k.error, k.error?.message).toBeNull();
   }
 
@@ -120,7 +121,7 @@ describe.skipIf(!rlsTestsConfigured)('een niet-lid ziet via de uitnodiging allee
       const groep = g?.group as { id: string; invite_code: string };
       groepIds.push(groep.id);
       registreerGroep(groep.id);
-      await koppelDoel(eigenaar, groep.id);
+      await koppelNieuwDoel(eigenaar, groep.id);
       groepen[zicht] = { naam: `Groep ${zicht}`, code: groep.invite_code, teamgroep: false };
     }
 
