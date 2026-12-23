@@ -602,6 +602,13 @@ export function beoordeel(gevonden, register = REGISTER, soort = undefined) {
  */
 const LEESREGISTER = new Map([
   [
+    'zet_taakzichtbaarheid',
+    'Poort: `t.user_id = auth.uid()` op de taak en `is_group_member(p_group_id)` op de groep (0248). Leest daarna ' +
+      '`groups.organization_id` (0368, QS8-1013) en geeft alleen `teamgroep` terug aan wie al lid is; een ' +
+      'buitenstaander krijgt eerst `geen_groepsgenoot`. Geen persoon en geen week. Gemeten: de toets vóór de ' +
+      'lidmaatschapstoets → rood in `tests/rls/groepstaken.test.ts`.',
+  ],
+  [
     'organisatieteams',
     'Poort: `is_organisatielid(p_organization_id)` (QS8-657, 0324), als one-time filter vóór de scan. ' +
       'Geeft id en naam van de teams van je eigen organisatie, aan elk actief lid hetzelfde (besluit 6); ' +

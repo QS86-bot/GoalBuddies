@@ -27,6 +27,9 @@ import { psql, stackBeschikbaarOfFaal } from './psql-stack';
  *      `leesOmschrijvingDeelbaar()` -> elk alleen de eigen test onder 'of de omschrijving deelbaar is …'
  *   K  het filter op het type gebeurtenis weg -> 'een gewone groep, ook als er iets anders …'
  *
+ *   L  de teamtoets uit `zet_taakzichtbaarheid()`, M die uit `todo_items_select`, N de teamtoets vóór de
+ *      lidmaatschapstoets -> alle drie 'een teamgroep: nee …', elk op de eigen regel
+ *
  * ⚠️ Een filter op `visibility` stond er eerst ook en bleef bij het weghalen groen: de CHECK
  *    `todo_items_groep_hoort_bij_gedeeld` maakt `shared_group_id` en `visibility` al onlosmakelijk. Het is weg.
  */
@@ -228,7 +231,7 @@ describe.skipIf(!rlsTestsConfigured || !STACK)('de gedeelde to-do\'s van een gro
       expect(await deelbaar(alice, samen), 'MUST-ALLOW').toBe(true);
     }, TIJD);
 
-    it('een teamgroep: nee', async () => {
+    it('een teamgroep: nee, en ook de taak zelf niet (0368)', async () => {
       await laatOrganisatieAanmaken(alice);
       const { organization_id: org } = (await rpc(alice, 'maak_organisatie', { p_naam: 'ZZ Taken BV' })) as {
         organization_id: string;
@@ -241,7 +244,21 @@ describe.skipIf(!rlsTestsConfigured || !STACK)('de gedeelde to-do\'s van een gro
         registreerGroep(team);
         psql(`insert into organization_members (organization_id, user_id) values ('${org}', '${bob.id}');
               insert into group_members (group_id, user_id) values ('${team}', '${alice.id}'), ('${team}', '${bob.id}');`);
-        await vergelijk(team, false);
+        expect(await deelbaar(alice, team), 'het antwoord aan de eigenaar').toBe(false);
+
+        const id = await taak(alice, 'ZZ team', null);
+        const deel = (wie: TestUser) => los(wie).rpc('zet_taakzichtbaarheid', { p_taak: id, p_group_id: team });
+        expect((await deel(alice)).data, 'de RPC').toEqual({ ok: false, reason: 'teamgroep' });
+        expect(await lees(alice, team)).toEqual([]);
+
+        const van = await taak(carla, 'ZZ van Carla', null);
+        const buiten = await los(carla).rpc('zet_taakzichtbaarheid', { p_taak: van, p_group_id: team });
+        expect(buiten.data, 'een buitenstaander hoort niet dat het een team is').toEqual({ ok: false, reason: 'geen_groepsgenoot' });
+
+        psql(`select set_config('app.taak_gedeeld', '${id}', false);
+              update todo_items set visibility = 'group', shared_group_id = '${team}' where id = '${id}';`);
+        expect(await lees(alice, team), 'MUST-ALLOW: de opstelling deelt echt').toHaveLength(1);
+        expect(await lees(bob, team), 'de SELECT-policy').toEqual([]);
       } finally {
         psql(`delete from groups where organization_id = '${org}';
               delete from organization_members where organization_id = '${org}';

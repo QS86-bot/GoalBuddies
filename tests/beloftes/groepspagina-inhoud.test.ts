@@ -23,6 +23,7 @@ import { nl } from '../../src/shared/i18n/nl';
  *   C  `'groepdetail.gesprek'` uit de helper halen -> rood: 'elk genoemd onderdeel staat op de pagina' (volledigheid)
  *   D  `groepdetail.titel_naam` uit de kop halen -> rood: 'kop'
  *   E  `&& !isTeamgroep(s.groep)` bij de rij weg -> rood: 'een teamgroep is nooit open'
+ *   G  `isTeamgroep(s.groep) ? null :` voor `GroepstakenKaart` weg -> rood: 'een teamgroep krijgt geen kaart …'
  */
 const pagina = zonderCommentaar(readFileSync(join(__dirname, '../../app/groep/[id].tsx'), 'utf8'));
 
@@ -95,6 +96,11 @@ describe('Groepspagina: de rij noemt wat er in deze groep staat', () => {
     expect(pagina).toMatch(/helden: s\.groep\.zichtbaarheid === 'open' && !isTeamgroep\(s\.groep\)/);
     // De heldenkaart krijgt dezelfde beslissing als de rij: één regel, niet twee.
     expect(pagina).toMatch(/<HeldenKaart[\s\S]*?open=\{s\.groep\?\.zichtbaarheid === 'open' && !isTeamgroep\(s\.groep\)\}/);
+  });
+
+  it('een teamgroep krijgt geen kaart met gedeelde to-do\'s (QS8-1013, besluit V7)', () => {
+    expect(pagina.match(/<GroepstakenKaart/g)).toHaveLength(1);
+    expect(pagina).toMatch(/isTeamgroep\(s\.groep\) \? null : <GroepstakenKaart/);
   });
 
   it('de pagina geeft deelbaar door en niet iets vasts', () => {

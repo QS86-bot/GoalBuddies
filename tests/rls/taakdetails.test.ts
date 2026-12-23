@@ -318,11 +318,18 @@ describe.skipIf(!rlsTestsConfigured || !STACK)('de datum en de omschrijving van 
     }, TIJD);
 
     describe('niet in een groep waar onbekenden of collega\'s in kunnen zitten (besluiten Quinten 23-12-2026)', () => {
-      /** Delen wordt geweigerd, een deling die er toch staat leest niemand, en de taak zelf blijft deelbaar. */
-      async function weigertOmschrijving(groep: string): Promise<void> {
-        const id = await volleTaak(alice, groep, false);
+      /**
+       * Delen wordt geweigerd, en een deling die er toch staat leest niemand. De taak zelf blijft deelbaar, behalve in
+       * een teamgroep (0368): daar zet deze opstelling hem langs de RPC heen, zodat de omschrijving los getoetst wordt.
+       */
+      async function weigertOmschrijving(groep: string, taakDeelbaar = true): Promise<void> {
+        const id = await volleTaak(alice, taakDeelbaar ? groep : null, false);
+        if (!taakDeelbaar) {
+          psql(`select set_config('app.taak_gedeeld', '${id}', false);
+                update todo_items set visibility = 'group', shared_group_id = '${groep}' where id = '${id}';`);
+        }
         const vanBob = await bob.db.from('todo_items').select('body').eq('id', id);
-        expect(vanBob.data?.length, 'MUST-ALLOW: de taak zelf delen kan daar').toBe(1);
+        expect(vanBob.data?.length, 'de taak zelf').toBe(taakDeelbaar ? 1 : 0);
 
         expect(code(await schrijfDeling(los(alice), id, groep)), 'de UPDATE-policy').toBe('42501');
         psql(`update todo_omschrijvingen set gedeeld_met = '${groep}' where todo_id = '${id}'`);
@@ -345,7 +352,7 @@ describe.skipIf(!rlsTestsConfigured || !STACK)('de datum en de omschrijving van 
           registreerGroep(team);
           psql(`insert into organization_members (organization_id, user_id) values ('${org}', '${bob.id}');
                 insert into group_members (group_id, user_id) values ('${team}', '${alice.id}'), ('${team}', '${bob.id}');`);
-          await weigertOmschrijving(team);
+          await weigertOmschrijving(team, false);
         } finally {
           psql(`delete from groups where organization_id = '${org}';
                 delete from organization_members where organization_id = '${org}';

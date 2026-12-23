@@ -63,6 +63,13 @@ describe('bevestigingstekst bij vindbaar maken', () => {
   });
 });
 
+describe('bevestigingstekst bij vindbaar maken: gedeelde to-do\'s (QS8-1013, besluit V8)', () => {
+  it('zegt in beide talen dat een nieuwkomer ook leest wat al gedeeld is', () => {
+    expect(nl['bevestiging.groep_ontdekbaar_maken.uitleg']).toMatch(/Wie erbij komt, ziet ook de to-do's die al/);
+    expect(en['bevestiging.groep_ontdekbaar_maken.uitleg']).toMatch(/Anyone who joins also sees the to-dos already/);
+  });
+});
+
 describe('bevestigingstekst bij het klassement aanzetten', () => {
   it('belooft alleen de gemiste week en noemt de punten van vóór vandaag', () => {
     const tekst = nl['bevestiging.klassement_aanzetten.uitleg'];
