@@ -602,6 +602,41 @@ export async function fetchBevestigingsstanden(
 }
 
 /**
+ * Wat er per week is ingediend, vloer of plafond — QS8-1016.
+ *
+ * ⚠️ `superseded_by` overslaan: wie opnieuw indient, laat de oude rij staan (domeinregel 6), en die kan een ander
+ *    niveau dragen.
+ *
+ * ⚠️ Werpt niet, zoals `fetchBevestigingsstanden()`: dit is een bijschrift onder een weekdoel.
+ */
+export async function fetchIngediendeNiveaus(
+  weekdoelIds: readonly string[],
+): Promise<ReadonlyMap<string, 'floor' | 'ceiling'>> {
+  if (weekdoelIds.length === 0) return new Map();
+
+  const { data, error } = await supabase()
+    .from('completions')
+    .select('weekly_goal_id, achieved_level')
+    .in('weekly_goal_id', [...weekdoelIds])
+    .is('superseded_by', null)
+    // Eén geldende voltooiing per week; de grens is er voor onwrikbare regel 10.
+    .limit(weekdoelIds.length);
+
+  if (error) {
+    reportError(error, 'completions.levels');
+    return new Map();
+  }
+
+  const niveaus = new Map<string, 'floor' | 'ceiling'>();
+  for (const rij of data ?? []) {
+    if (rij.achieved_level === 'floor' || rij.achieved_level === 'ceiling') {
+      niveaus.set(rij.weekly_goal_id, rij.achieved_level);
+    }
+  }
+  return niveaus;
+}
+
+/**
  * Opnieuw indienen mét bewijs — QS8-391.
  *
  * ⚠️ **Waarom dit naast `dienOpnieuwIn()` staat en er niet in.** Die functie is

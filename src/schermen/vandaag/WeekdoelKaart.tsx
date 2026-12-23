@@ -77,6 +77,13 @@ type KaartProps = {
    */
   readonly bevestigingsstand: { readonly gedaan: number; readonly nodig: number } | undefined;
   /**
+   * Wat er voor deze week is ingediend — QS8-1016. Verplicht, zodat een tweede plek die deze kaart neerzet hem niet
+   * kan vergeten.
+   *
+   * ⚠️ `undefined` is: niets ingediend, nog niet geladen, of de ophaal mislukte.
+   */
+  readonly ingediendNiveau: Niveau | undefined;
+  /**
    * Wélke dagen deze week al zijn afgevinkt — QS8-253, en sinds QS8-301 de
    * dagen zelf in plaats van alleen hun aantal.
    *
@@ -337,13 +344,15 @@ function ritmeStand(p: KaartProps, k: Kaart): string | undefined {
 function KaartKop({ p, k }: { readonly p: KaartProps; readonly k: Kaart }) {
   const { weekdoel } = p;
   const ritme = ritmeLoopt(p, k);
+  // ⚠️ Zonder vloer is er maar één niveau om te halen; dan geen woord dat er twee suggereert.
+  const achieved = k.heeftVloer ? (p.ingediendNiveau ?? 'none') : 'none';
   const bereik = (
     <FloorCeiling
       title={weekdoel.title}
       floorText={weekdoel.floor_text}
       ceilingText={weekdoel.ceiling_text}
       status={weekdoel.status as WeeklyGoalStatus}
-      achieved="none"
+      achieved={achieved}
       viewer="owner"
       bevestigingen={p.bevestigingsstand}
       zonderTitel={ritme}
