@@ -898,6 +898,30 @@ async function meldBudgetOp(alsSysteem: Systeemclient, job: AiJob): Promise<Resp
   return json({ ok: false, job_id: job.id, reason: 'quota_reached' }, 200);
 }
 
+/**
+ * Leest het antwoord opnieuw, ná de mijlpaaltekst en vlak vóór de aanroep van Anthropic — QS8-1054. `null`: de tip mag.
+ *
+ * ⚠️⚠️ **De eerste lezing in `weigerOfClaim()` is niet genoeg.** Daartussen zitten de claim, het profiel en `laadTipGegevens()`,
+ *    elk een eigen transactie. Slaat de gebruiker in dat venster een nieuwe mijlpaaltekst op, dan wist 0419 het "nee", maar
+ *    had deze functie het al gelezen en ging de nieuwe tekst mee. Hierna gaat er alleen tekst mee die er al stond toen het
+ *    "nee" nog gold: een tekstwijziging en het wissen van het antwoord committen samen (0419), en dit leest read committed.
+ *
+ * ⚠️ De job staat hier al op `running`, dus de voorwaarde is `running`. Geen `meld()`: dit is een weigering en geen fout.
+ */
+async function weigerTipVlakVoorHetVersturen(alsSysteem: Systeemclient, job: AiJob): Promise<Response | null> {
+  if (job.kind !== 'milestone_tip') return null;
+  const nee = weigering(job.kind, job.input, await leesAntwoord(alsSysteem, job));
+  if (nee === null) return null;
+
+  const { error } = await alsSysteem
+    .from('ai_jobs')
+    .update({ status: 'failed', error: nee.melding, cost_cents: 0, finished_at: new Date().toISOString() })
+    .eq('id', job.id)
+    .eq('status', 'running');
+  if (error) console.error('De tip die vlak voor het versturen geweigerd werd, kon niet op failed gezet worden.');
+  return json({ ok: false, job_id: job.id, reason: nee.reden }, 200);
+}
+
 /** Weigert de job, of zet hem op `running`. `null` betekent: hij is van deze aanroep en mag lopen. */
 async function weigerOfClaim(
   alsSysteem: Systeemclient,
@@ -1038,6 +1062,10 @@ Deno.serve(metCors(async (verzoek: Request) => {
     if (job.kind === 'milestone_tip' && tipgegevens === null) {
       throw new Error('De mijlpaal van deze tip-job bestaat niet, of hoort niet bij dit doel.');
     }
+
+    // ⚠️ Ná de mijlpaaltekst en vóór Anthropic, en dat is de hele grendel — QS8-1054.
+    const teLaat = await weigerTipVlakVoorHetVersturen(alsSysteem, job);
+    if (teLaat !== null) return teLaat;
 
     const opdracht =
       job.kind === 'plan'
