@@ -69,3 +69,11 @@ export {
   uploadBewijsfoto,
   verwijderBewijsfoto,
 } from './bewijsfoto';
+
+export {
+  fetchDeelkeuzes,
+  fetchGedeeld,
+  zetWeekdeling,
+  type Deelkeuze,
+  type GedeeldItem,
+} from './delen';

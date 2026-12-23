@@ -39,7 +39,7 @@ import {
   type DeadlineVerzoek,
 } from '@/modules/goals';
 import { fetchIsTeamgroep } from '@/modules/organisaties';
-import { DempGroep, groepInhoud, KlassementUitnodiging, ToestemmingVraag } from '@/schermen/groep';
+import { DempGroep, GedeeldBlok, groepInhoud, KlassementUitnodiging, ToestemmingVraag } from '@/schermen/groep';
 import { AlleKlassementenKnop, KlassementRegel } from '@/schermen/klassementen';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { toonDatum } from '@/shared/time';
@@ -351,6 +351,10 @@ export default function GroepDetail() {
               </Button>
               <Pictogramknop glyph="chat-outline" block tekst={t('groepdetail.naar_chat')} accessibilityLabel={t('groepdetail.naar_chat')} onPress={() => router.push(`/groep/chat/${id}`)} />
             </Card>
+
+            {s.groep === null || isTeamgroep(s.groep) || !userId ? null : (
+              <GedeeldBlok groupId={s.groep.id} userId={userId} />
+            )}
 
             <TeamdoelenIngang groupId={id} />
 

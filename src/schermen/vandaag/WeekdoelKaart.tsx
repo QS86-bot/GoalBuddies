@@ -44,6 +44,7 @@ import {
   type WeeklyGoalStatus,
 } from '@/shared/ui';
 
+import { DeelLater, DeelVooraf, useDeelVooraf } from './WeekDelen';
 import { GEEN_VRAGEN, STANDAARD_BEWIJSEIS } from './constanten';
 import { styles } from './stijlen';
 
@@ -180,6 +181,7 @@ function useAfronden(p: KaartProps, melding: Melding, afl: Afleiding, eis: Bewij
   const [niveau, setNiveau] = useState<Niveau>('ceiling');
   const [notitie, setNotitie] = useState('');
   const bewijs = useBewijsfotokeuze();
+  const delen = useDeelVooraf(p.weekdoel.id, open);
 
   async function afronden() {
     melding.setBezig(true);
@@ -212,6 +214,8 @@ function useAfronden(p: KaartProps, melding: Melding, afl: Afleiding, eis: Bewij
 
     if (!uitkomst.ok) melding.setFout(uitkomst.melding);
     else {
+      // De week is dan al ingediend; mislukt het delen, dan is er niets gedeeld en zegt de kaart dat.
+      melding.setFout(await delen.legVast({ notitie: notitie.trim() !== '', foto: bewijs.foto !== null }));
       setOpen(false);
       setNotitie('');
       bewijs.wis();
@@ -220,7 +224,7 @@ function useAfronden(p: KaartProps, melding: Melding, afl: Afleiding, eis: Bewij
     melding.setBezig(false);
   }
 
-  return { open, setOpen, niveau, setNiveau, notitie, setNotitie, bewijs, afronden };
+  return { open, setOpen, niveau, setNiveau, notitie, setNotitie, bewijs, delen, afronden };
 }
 
 /**
@@ -415,6 +419,10 @@ export function WeekdoelKaart(p: KaartProps) {
       <WeekTip p={p} />
       <VragenBlok k={k} />
       <AfrondFormulier k={k} />
+      {k.fout !== null && !k.open && k.afgerond ? <Caption danger>{k.fout}</Caption> : null}
+      {k.open || !['pending', 'approved'].includes(weekdoel.status) ? null : (
+        <DeelLater weeklyGoalId={weekdoel.id} />
+      )}
       <KaartKnoppen p={p} k={k} />
     </Card>
   );
@@ -609,6 +617,8 @@ function AfrondFormulier({ k }: { readonly k: Kaart }) {
       />
 
       <BewijsKeuze k={k} />
+
+      <DeelVooraf delen={k.delen} notitie={k.notitie.trim() !== ''} foto={k.bewijs.foto !== null} />
 
       {k.fout === null ? null : <Caption danger>{k.fout}</Caption>}
 
