@@ -60,4 +60,5 @@ extra naar echte mensen (grens 1 niet geraakt).
 - **Voor QS8-938** (aanname, akkoord Orchestrator B): avonduur 20:00 lokaal, verschoven bij stille uren
   via `verschovenUur()`, ten hoogste drie groepsnamen, achter dezelfde vlag `groepsdigest_aan()` als de
   digest (staat uit), alleen opt-in. Het omzetten van die vlag is grens 1 en niet van dit issue.
-- `tests/beloftes/meldingsrust-verandert-niets.test.ts` is bewust tijdelijk; QS8-938 vervangt hem.
+- De toets dat niets de kolom leest was bewust tijdelijk; QS8-938 verving hem op 23-12-2026 door
+  `tests/beloftes/avondsamenvatting-in-de-job.test.ts`.
