@@ -291,6 +291,21 @@ const BOMEN = ['src', 'app', 'tests', 'scripts'];
  */
 const ZONDER_TOETS = new Map<string, string>([
   [
+    join('src', 'modules', 'commitments', 'strafvraag.tijdelijk.ts'),
+    'QS8-982: tijdelijke typebrug; `StrafvraagDatabase` is de correctielaag mét één tabel en één functie erbij. De rij ' +
+      'gaat weg met het bestand, zodra `types:db` na de uitrol van 0369 gedraaid is.',
+  ],
+  [
+    join('src', 'modules', 'buddies', 'deelbevestiging.tijdelijk.ts'),
+    'QS8-977: tijdelijke typebrug; `DeelbevestigingDatabase` is de correctielaag mét één tabel en één functie erbij. De ' +
+      'rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0368 gedraaid is.',
+  ],
+  [
+    join('src', 'modules', 'goals', 'gevoeligheid.tijdelijk.ts'),
+    'QS8-955: tijdelijke typebrug; `GevoeligDatabase` is de correctielaag mét één tabel erbij. De rij gaat weg met ' +
+      'het bestand, zodra `types:db` na de uitrol van 0367 gedraaid is.',
+  ],
+  [
     join('src', 'modules', 'goals', 'weekpas-achteraf.tijdelijk.ts'),
     'QS8-874: tijdelijke typebrug; `AchterafDatabase` is de correctielaag mét één naam erbij die 0357 nog niet in de ' +
       'gegenereerde typen heeft. De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0357 gedraaid is.',

@@ -602,6 +602,18 @@ export function beoordeel(gevonden, register = REGISTER, soort = undefined) {
  */
 const LEESREGISTER = new Map([
   [
+    'houd_straf',
+    'Poort: `s.user_id = auth.uid()` én `g.owner_id = auth.uid()`; anders `not_found`, met en zonder vraag gelijk (QS8-982, ' +
+      '0369). Geeft alleen een reden terug, geen rij, dus geen gemiste week af te leiden. Getoetst in ' +
+      '`tests/rls/straf-na-later-ja.test.ts`.',
+  ],
+  [
+    'bevestig_delen',
+    'Poort: `g.owner_id = auth.uid()` én actief lid van een levende groep; anders `not_found`, ook voor een verzonnen ' +
+      'id (QS8-977, 0368). Geeft alleen een reden terug, geen rij, dus geen gemiste week af te leiden. Getoetst in ' +
+      '`tests/rls/doel-deelbevestiging.test.ts`.',
+  ],
+  [
     'organisatieteams',
     'Poort: `is_organisatielid(p_organization_id)` (QS8-657, 0324), als one-time filter vóór de scan. ' +
       'Geeft id en naam van de teams van je eigen organisatie, aan elk actief lid hetzelfde (besluit 6); ' +

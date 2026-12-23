@@ -319,16 +319,47 @@ export function anonDb(): TestDb {
   return createClient<Database>(env.url, env.anonKey, opties(env.url));
 }
 
+const PORTIE = 100;
+
+/**
+ * Zet "nee" op elk doel dat nog geen antwoord heeft, als beheerder (QS8-977).
+ *
+ * ⚠️ Een bestaand antwoord blijft staan: een test die "ja" zette, wil juist de weigering zien.
+ */
+export async function beantwoordMetNee(goalIds: readonly string[]): Promise<void> {
+  const admin = adminDb();
+  // In porties: vijfhonderd id's passen niet in één URL.
+  for (let i = 0; i < goalIds.length; i += PORTIE) {
+    const { data, error } = await admin.from('goals').select('id, owner_id').in('id', goalIds.slice(i, i + PORTIE));
+    if (error) throw new Error(`doelen lezen voor het antwoord mislukt: ${error.message}`);
+
+    const rijen = data.map((g) => ({ goal_id: g.id, user_id: g.owner_id, antwoord: 'nee' }));
+    if (rijen.length === 0) continue;
+    // `as never`: de tabel staat nog niet in de gegenereerde typen, zie `gevoeligheid.tijdelijk.ts`.
+    const { error: fout } = await admin
+      .from('doel_gevoeligheid' as never)
+      .upsert(rijen as never, { onConflict: 'goal_id', ignoreDuplicates: true });
+    if (fout) throw new Error(`antwoord "nee" zetten mislukt: ${fout.message}`);
+  }
+}
+
 /**
  * De ene weg waarlangs een RLS-test een doel via de client aan een groep hangt (QS8-967).
  *
- * ⚠️ Schrijf geen eigen `insert` op `goal_group_links`: QS8-955-c laat de database een
- *    koppeling weigeren zonder antwoord op de gevoeligheidsvraag, en dat antwoord komt
- *    hier op één plek. `tests/beloftes/koppelen-via-een-helper.test.ts` bewaakt het.
- *    Geeft de querybouwer terug, dus `.select()` en een verwachte fout werken gewoon.
+ * ⚠️ Schrijf geen eigen `insert` op `goal_group_links`: sinds 0368 weigert de database een
+ *    koppeling zonder antwoord op de gevoeligheidsvraag, en dat antwoord komt hier op één
+ *    plek. `tests/beloftes/koppelen-via-een-helper.test.ts` bewaakt het.
+ *
+ * ⚠️ Geeft de querybouwer terug, dus `.select()` en een verwachte fout werken gewoon. De
+ *    bouwer verstuurt pas bij `await`; het antwoord gaat daar vlak voor.
  */
 export function koppelDoel(db: TestDb, rijen: unknown) {
-  return db.from('goal_group_links').insert(rijen as never);
+  const bouwer = db.from('goal_group_links').insert(rijen as never);
+  const lijst = (Array.isArray(rijen) ? rijen : [rijen]) as { goal_id: string }[];
+  const verstuur = bouwer.then.bind(bouwer);
+  bouwer.then = ((goed: never, fout: never) =>
+    beantwoordMetNee(lijst.map((r) => r.goal_id)).then(() => verstuur(goed, fout), fout)) as typeof bouwer.then;
+  return bouwer;
 }
 
 export interface TestUser {
