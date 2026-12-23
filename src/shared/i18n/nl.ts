@@ -2383,6 +2383,10 @@ export const nl = {
   'gevoelig.wil_delen': 'Ik wil dit doel met {naam} delen',
   'gevoelig.wil_niet_delen': 'Ik wil dit doel niet delen',
   'gevoelig.keuze_vastleggen': 'Mijn keuze vastleggen',
+  // QS8-980: de titel verandert, dus het vorige antwoord geldt niet meer.
+  'titelvraag.uitleg_nee': 'Je verandert de titel. Daarom vragen we dit opnieuw. Je vorige antwoord was "nee". Andere gebruikers zien je antwoord niet.',
+  'titelvraag.uitleg_liever_niet': 'Je verandert de titel. Daarom vragen we dit opnieuw. Je vorige antwoord was "zeg ik liever niet". Andere gebruikers zien je antwoord niet.',
+  'titelvraag.groepen': 'Dit doel staat in {groepen}. De leden zien de nieuwe titel zodra je bewaart. Daarna kies je per groep of je dit doel daar laat staan.',
   // QS8-982 (V5): de straf of belofte liep al toen het doel "ja" kreeg. Zonder reactie blijft ze gelden.
   'strafvraag.straf.kop': 'Op dit doel staat al een straf',
   'strafvraag.straf.uitleg': 'Je hebt aangegeven dat dit doel over je gezondheid of een verslaving gaat. Haal je je streefdatum niet, dan kan {getuige} je naam en deze tekst lezen:',

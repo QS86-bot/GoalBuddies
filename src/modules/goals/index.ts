@@ -132,6 +132,7 @@ export {
 } from './mijlpaal-schemas';
 
 export { fetchGevoeligheid, zetGevoeligheid, type GevoeligAntwoord } from './gevoeligheid';
+export { andereTitel } from './titelwijziging';
 export { bewaarInterview, fetchInterview, type Interview } from './interview';
 
 export {

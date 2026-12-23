@@ -49,10 +49,10 @@ async function antwoord(wie: TestUser, goal_id: string, keuze: string): Promise<
   expect(error).toBeNull();
 }
 
-async function maakDoel(wie: TestUser, keuze?: string): Promise<string> {
+async function maakDoel(wie: TestUser, keuze?: string, title = 'stoppen'): Promise<string> {
   const { data, error } = await wie.db
     .from('goals')
-    .insert({ owner_id: wie.id, title: 'stoppen', category: 'fitness', target_date: '2099-01-01' })
+    .insert({ owner_id: wie.id, title, category: 'fitness', target_date: '2099-01-01' })
     .select('id')
     .single();
   expect(error).toBeNull();
@@ -314,8 +314,7 @@ describe.skipIf(!rlsTestsConfigured)('een gevoelig doel delen (0368)', () => {
       const { data: g } = await adminDb().from('groups').select('invite_code').eq('id', apart).single();
       for (const lid of [anna, baas]) expect((await rpc(lid, 'join_group_with_code', { code: g!.invite_code })).ok).toBe(true);
 
-      const doel = await maakDoel(anna, 'nee');
-      await anna.db.from('goals').update({ title: 'Kaartdoel' }).eq('id', doel);
+      const doel = await maakDoel(anna, 'nee', 'Kaartdoel');
       expect(await knop(anna, doel, apart)).toBeNull();
       const ziet = async (wie: TestUser) => JSON.stringify(await rpc(wie, 'invite_preview', { code: g!.invite_code }));
 
@@ -335,8 +334,7 @@ describe.skipIf(!rlsTestsConfigured)('een gevoelig doel delen (0368)', () => {
       registreerGroep(groep.id);
       groepen.push(groep.id);
       expect((await rpc(anna, 'join_group_with_code', { code: groep.invite_code })).ok).toBe(true);
-      const doel = await maakDoel(anna, 'nee');
-      await anna.db.from('goals').update({ title: 'Buitendoel' }).eq('id', doel);
+      const doel = await maakDoel(anna, 'nee', 'Buitendoel');
       expect(await knop(anna, doel, groep.id)).toBeNull();
 
       const kaarten = async () => {
