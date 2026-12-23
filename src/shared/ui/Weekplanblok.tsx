@@ -70,7 +70,7 @@ export function Weekplanblok({
   //    ⚠️ Onwrikbare regel 16: een lege staat en geen leeg vlak. En hij legt uit wat een plan ís, want dit is het
   //    enige scherm waar dat begrip voorkomt.
   return (
-    <Sectie kop={t('weekplan.kop')} hulp={stappen.length === 0 ? t('weekplan.leeg') : t('weekplan.uitleg')}>
+    <Sectie symbool="weekplan" kop={t('weekplan.kop')} hulp={stappen.length === 0 ? t('weekplan.leeg') : t('weekplan.uitleg')}>
       {stappen.length === 0 ? null : (
         <>
           <Stappenlijst
