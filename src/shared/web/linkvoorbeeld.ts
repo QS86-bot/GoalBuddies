@@ -36,6 +36,10 @@ const LOGO_MAAT = 512;
  * ⚠️ QS8-797: de pagina is één bestand voor alle talen, dus de beschrijving draagt
  *    beide: de Nederlandse zin en de Engelse erachter. Een ontvanger die één van de
  *    twee niet leest, ziet toch een zin die hij begrijpt. Titel is de merknaam.
+ *
+ * ⚠️ QS8-1044 (besluit Quinten 23-12-2026, optie B): elke helft is één korte zin,
+ *    "Werk samen aan je doelen. Work on your goals together." De lange versie werd in
+ *    de kaart afgekapt. De belofte staat in `tests/beloftes/een-linkvoorbeeld-draagt-geen-groep.test.ts`.
  */
 export function linkvoorbeeldBeschrijving(): string {
   return `${nl['linkvoorbeeld.beschrijving']} ${en['linkvoorbeeld.beschrijving']}`;
