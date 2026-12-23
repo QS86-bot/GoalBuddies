@@ -766,15 +766,14 @@ oude bundel gebruikt.
 | 0437 | QS8-1050 | na 0432 (herdefinieert `drempel_haalbaar()` met vijf argumenten en de vier stempeltriggers vanuit de lichamen van 0432, niet van 0428) | niets: alleen interne functies en triggers |
 | 0438 | QS8-1048 | na 0432 en 0437 (herdefinieert `bevries_goedkeuringsdrempel()` en `beoordelaar_valt_weg()` vanuit de lichamen van 0432, en de allowlists uit 0397) | een oude client kent `approval_rule_changed` niet en toont de opgeslagen zin ("Iemand heeft de goedkeuringsregel…"). ⚠️ Nummer voorlopig, botst met QS8-1050 (ook 0432); wie als tweede landt hernummert |
 
-⚠️⚠️ **0435 en 0436 samen: open fout, niet uitrollen zoals hij nu is.** Een nieuwe of bewerkte mijlpaal laat "nee"
-vervallen (0435 wist de rij), en 0436 toont dan het héle profiel niet, ook bij een gewoon doel: de leeg-regel telt een
-onbeantwoord doel mee (`a.goal_id is null`). Dat gaat in tegen het besluit van Quinten van 23-12-2026 19:25 op QS8-960
-("een doel zonder antwoord telt hier niet mee"); 0436 is van vóór dat besluit. Terug naar QS8-1052 voor reparatie.
+✅ **0435 en 0436 samen: in ronde 3 gerepareerd** (QS8-1052, 1ce47843). Een nieuwe of bewerkte mijlpaal laat "nee"
+vervallen (0435), en 0436 telt een onbeantwoord doel niet meer mee (besluit van Quinten van 23-12-2026 19:25 op QS8-960).
+Ook telt het alleen groepen die de kijker en het lid delen. Uitrollen mag dus zoals de tak nu is.
 
-⚠️ **De definer-ratel (`adviseur:controle`) gaat na ronde 3 nog twee omhoog**, naar **155** tegen productie (153 na
-ronde 2, per naam gemeten op 23-12-2026, #1085): `groepsgenoot_zichtbare_weekdoelen` (0434, nieuw) en
-`profiel_doelen_van_lid` (0436, van invoker naar definer). 📏 Lokaal op 0436: 155. De nieuwe functies van 0432, 0433 en 0435 krijgen
-geen grant voor `authenticated`. Na de uitrol: `npm run types:db`, en de typebruggen van ronde 2 en 3 weg
+⚠️ **De definer-ratel (`adviseur:controle`) gaat na ronde 3 drie omhoog**, naar **156** tegen productie (153 na
+ronde 2, per naam gemeten op 23-12-2026, #1085): `groepsgenoot_zichtbare_weekdoelen` (0434, nieuw), `profiel_doelen_van_lid`
+(0436, van invoker naar definer) en `koppeling_leesbaar` (0436, nieuw; een policy roept hem aan als de aanroeper).
+📏 Lokaal op 0438: 156. De andere nieuwe functies van 0432–0438 krijgen geen grant voor `authenticated`. Na de uitrol: `npm run types:db`, en de typebruggen van ronde 2 en 3 weg
 (`npm run poort` zegt welke).
 
 ### 2.5d Een adempauze geeft een verbruikte weekpas terug (QS8-861, migratie 0353) — volgorde
