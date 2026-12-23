@@ -1,4 +1,4 @@
-import type { KettingStand, WeekpasStand } from '../standen';
+import type { DezeWeek, KettingStand, Pauze, WeekpasStand } from '../standen';
 import { getal, t } from '../i18n';
 
 /**
@@ -228,6 +228,25 @@ export function besteReeksLabel(cycles: number): string {
 }
 
 /**
+ * De weekregel van een lid, of `null` als er niets te zeggen valt — QS8-927.
+ *
+ * ⚠️ **`null` in, `null` uit.** Een lid dat niet deelt, krijgt geen regel. Zou hier
+ *    een standaardtekst staan, dan wordt een weigering leesbaar als een lege week.
+ */
+export function dezeWeekLabel(stand: DezeWeek | null | undefined): string | null {
+  if (stand === 'bezig') return t('lid.deze_week_bezig');
+  if (stand === 'nog_niet') return t('lid.deze_week_nog_niet');
+  return null;
+}
+
+/** Het woord naast de naam bij een adempauze of een weekpas, of `null` — QS8-958. */
+export function pauzeLabel(pauze: Pauze | null | undefined): string | null {
+  if (pauze === 'adempauze') return t('lid.adempauze');
+  if (pauze === 'weekpas') return t('lid.weekpas');
+  return null;
+}
+
+/**
  * Wat een schermlezer van één ledenrij hoort — QS8-80, gesloten 25-08-2026.
  *
  * ⚠️ **Dit is de gevaarlijkste zin in de app, en tot vandaag bestond hij niet.**
@@ -241,9 +260,14 @@ export function besteReeksLabel(cycles: number): string {
  *    stil".** Alles wat hier bij komt gaat over iemand ánders (domeinregel 7),
  *    dus deze functie voegt uitsluitend toe wat er wél is: de reeks, een
  *    aangekondigde adempauze, en dát iemand deze periode afrondde. Er is geen tak
- *    die iets zegt over niet-afgerond, en die mag er ook nooit bij komen — "nog
- *    niet" per persoon voorgelezen is precies de presentielijst die De Ketting
- *    niet wil zijn.
+ *    die iets zegt over niet-afgerond, en die mag er ook nooit bij komen.
+ *
+ * ⚠️ **Eén benoemde uitzondering: `dezeWeek`** (QS8-927, besluit van 21-12-2026).
+ *    Alleen van wie daar zelf ja op zei. Ontbreekt de waarde, dan is dit label
+ *    letterlijk gelijk aan dat van vóór QS8-927.
+ *
+ * ⚠️ **En sinds QS8-958 `pauze`** (besluit van 22-12-2026). Een lopende adempauze staat alleen en verdringt de rest; een
+ *    weekpas gaat over de vorige week en staat dus náást wat er deze week gebeurt.
  *
  * ⚠️ Hij staat hier en niet in het component omdat een zin die een domeinregel
  *    draagt te toetsen moet zijn zonder renderer. Zie `metrics.test.ts`.
@@ -258,8 +282,9 @@ export function ledenrijLabel(input: {
    *    wél is, en "de database zei niets" is geen mededeling over een persoon.
    */
   readonly closedThisPeriod: boolean | null;
-  readonly onBreather?: boolean;
+  readonly pauze?: Pauze | null;
   readonly bestStreak?: number | null;
+  readonly dezeWeek?: DezeWeek | null;
 }): string {
   const delen = [input.name, streakLabel(input.streak)];
 
@@ -269,8 +294,13 @@ export function ledenrijLabel(input: {
     delen.push(besteReeksLabel(input.bestStreak));
   }
 
-  if (input.onBreather === true) delen.push(t('lid.adempauze'));
-  else if (input.closedThisPeriod === true) delen.push(t('lid.afgerond'));
+  const pauze = pauzeLabel(input.pauze);
+  if (pauze !== null) delen.push(pauze);
+  if (input.pauze !== 'adempauze') {
+    if (input.closedThisPeriod === true) delen.push(t('lid.afgerond'));
+    const weekregel = dezeWeekLabel(input.dezeWeek);
+    if (weekregel !== null) delen.push(weekregel);
+  }
 
   return delen.join(', ');
 }

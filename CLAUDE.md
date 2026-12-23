@@ -467,6 +467,20 @@ Voordat er één feature gebouwd wordt:
    plekken; ze schaffen hem niet af. Voor élk ander oppervlak geldt hij
    onverkort, en bij twijfel is het antwoord nee.
 
+   ⚠️⚠️ **Een derde benoemde verruiming (QS8-958, besluit Quinten 22-12-2026,
+   migratie 0369): de weekpas en de adempauze.** De groep ziet "Weekpas" bij je naam
+   in de week na een gemiste week, en weet daarmee dát je een week gemist hebt. Ze
+   ziet "Adempauze" zolang er op minstens één doel een pauze loopt. **Alleen van wie
+   ja zei op "meer laten zien"**, nooit in een teamgroep, een automatisch gevormde
+   groep of een groep die vindbaar is of was. Geen datum, geen doel, geen voorraad,
+   geen systeembericht en geen melding.
+
+   ⚠️ **Deze twee functies verraden een adempauze achteraf niet**, en dat is een
+   eigenschap van allebei samen: `groep_pauzes()` zwijgt erover en `groep_deze_week()`
+   mag zo iemand dan niet weglaten. (De reeks herstelt wel zichtbaar, zoals altijd.) Wie een van de twee herdefinieert, leest eerst
+   `docs/decisions/2026-12-22-de-groep-ziet-een-adempauze-en-een-weekpas.md` (rij 71
+   in 002).
+
    ⚠️⚠️ **Besloten 21-12-2026 (QS8-923): Habit Huddle-niveau, een benoemde
    verruiming.** De groep ziet per lid wie deze week al iets gedaan heeft en wie nog
    niet. Ze ziet de reeks, ook een terugval. Porren mag. De groep ziet "pauze" bij een
@@ -500,8 +514,8 @@ Voordat er één feature gebouwd wordt:
 
    ⚠️ **"Open" betekent nooit "alles open".** Zes oppervlakken blijven dicht óók
    in een open groep: systeemberichten over tegenslag, realtime, ingetrokken
-   goedkeuringen, de weekpassen, de teller van De Ketting en de
-   mijlpaalaankondiging. Het waren er zeven tot 01-09-2026; A54 haalde de punten
+   goedkeuringen, de weekpassen (wél van wie daar zelf ja op zei, QS8-958), de teller
+   van De Ketting en de mijlpaalaankondiging. Het waren er zeven tot 01-09-2026; A54 haalde de punten
    eruit, en alléén het groepstotaal per lid — die grens staat bij domeinregel 10.
    Wie er nog een wil verruimen, leest eerst de rij en de reden in
    `docs/decisions/002-domeinregel7-oppervlakken.md` §6b.

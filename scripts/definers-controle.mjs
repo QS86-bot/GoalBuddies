@@ -602,6 +602,31 @@ export function beoordeel(gevonden, register = REGISTER, soort = undefined) {
  */
 const LEESREGISTER = new Map([
   [
+    'groep_pauzes',
+    'Poort: `lid_van_levende_groep()` en per lid het ja uit `groep_deelleden()` (QS8-958, 0369), met een eigen toets op ' +
+      'team, automatisch en vindbaar. Geeft `user_id` en `soort` (`adempauze` of `weekpas`), geen datum en geen doel. ' +
+      '⚠️ Een weekpas zegt dat een week gemist is: benoemde verruiming van domeinregel 7 (Quinten, 22-12-2026), alleen over ' +
+      'wie ja zei en alleen van ná dat ja. Over een pauze achteraf zwijgt ze. `tests/rls/groep-pauzes.test.ts`.',
+  ],
+  [
+    'groep_deze_week',
+    'Poort: `lid_van_levende_groep()` en per lid het ja uit `groep_deelleden()` (QS8-927, 0368), met een eigen toets op ' +
+      'team, automatisch en vindbaar. Geeft `user_id` en `bezig`, alleen voor de lopende groepsweek. ⚠️ Op de laatste dag ' +
+      'van die week is een lege week eruit af te lezen: dat is de verruiming van QS8-923, en alleen over wie ja zei. Een ' +
+      'eerdere week is niet op te vragen. `tests/rls/groep-deze-week.test.ts`, elk slot apart gebroken.',
+  ],
+  [
+    'mijn_groepstoestemmingen',
+    'Poort: `m.user_id = auth.uid()` op `group_members` (QS8-925, 0367). Geeft je eigen actieve groepen met je eigen ' +
+      'antwoord; de parameter kiest een groep en nooit een persoon. Niemands week is eruit af te leiden. ' +
+      '`tests/rls/groepstoestemming.test.ts`: een ander krijgt zijn eigen rij, een buitenstaander nul rijen.',
+  ],
+  [
+    'zet_groepstoestemming',
+    'Poort: actief lidmaatschap van `auth.uid()`, anders `not_member` (QS8-925, 0367). Leest en schrijft alleen de ' +
+      'eigen rij en het eigen spoor; er is geen parameter voor een ander lid.',
+  ],
+  [
     'organisatieteams',
     'Poort: `is_organisatielid(p_organization_id)` (QS8-657, 0324), als one-time filter vóór de scan. ' +
       'Geeft id en naam van de teams van je eigen organisatie, aan elk actief lid hetzelfde (besluit 6); ' +

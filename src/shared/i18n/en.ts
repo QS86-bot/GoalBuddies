@@ -295,11 +295,7 @@ export const en: Record<Sleutel, string> = {
 
   'punten.uitleg': 'Ceiling reached +2, floor reached +1, week missed −1, breather 0.',
 
-  'weekpas.uitleg':
-    'A week pass keeps your streak alive when you miss a week. You still get the minus ' +
-    'point for that week; a pass protects your streak, not your points. You do not have ' +
-    'to do anything: miss a week and we spend one automatically. Week passes are saved per goal. ' +
-    'If your pass arrived later, you can still use it yourself for 48 hours.',
+  'weekpas.uitleg': 'A week pass keeps your streak alive when you miss a week. You still get the minus point for that week; a pass protects your streak, not your points. You do not have to do anything: miss a week and we spend one automatically. Week passes are saved per goal. If your pass arrived later, you can still use it yourself for 48 hours. A group that may see more of you (Settings, under Privacy and groups) sees “Week pass” next to your name in the week after, and then knows you missed a week.',
 
   'weekpas.vol':
     'You have {voorraad}, and you cannot hold more at once. Earn one while you are full and it comes free as soon as you use one.',
@@ -357,7 +353,7 @@ export const en: Record<Sleutel, string> = {
   'uitnodiging.pas_bij_meedoen': 'You will see what they are working on once you join. That is deliberate: what people share here, they share with their group and not with everyone who gets the link.',
   'uitnodiging.wat_je_doet': 'What you will be doing here',
   'uitnodiging.uitleg_kern': 'You pick one goal with a date on it. Each week you decide what you want to finish, and one of your buddies approves that you did. That is all.',
-  'uitnodiging.uitleg_missen_beschermd': 'Missing a week costs one point and nothing else. The group does not see the missed week, only that your streak starts again.',
+  'uitnodiging.uitleg_missen_beschermd': 'Missing a week costs one point and nothing else. The group does not see the missed week, only that your streak starts again, unless you later choose to share more with your group.',
   'uitnodiging.uitleg_missen_open': 'Missing a week costs one point and nothing else. In this group the others do see it. That is what “open” above means.',
   'uitnodiging.al_lid': 'You are in the group',
   'uitnodiging.doorsturen': 'You are being taken to the group.',
@@ -491,7 +487,7 @@ export const en: Record<Sleutel, string> = {
   'onboarding.stap3.c': 'This is the idea the app is built around. Your streak should serve you, not the other way around.',
   'onboarding.stap4.kop': 'A buddy approves it',
   'onboarding.stap4.a': 'Someone from your group confirms that you did it. Approving yourself is not possible.',
-  'onboarding.stap4.b': 'Missing a week costs you one point and nothing else. In a protected group, and that is the default, the group does not see the week, only that your streak starts over. If a group deliberately chooses to be open, you are told before you join.',
+  'onboarding.stap4.b': 'Missing a week costs you one point and nothing else. The app sends your group no message about it. The group does see that your streak starts over and, unless you do not want that, whether you have ticked off or submitted something this week, whether you have a breather and whether a week pass was used after a missed week. If a group deliberately chooses to be open, you are told before you join.',
   'onboarding.stap_van': 'STEP {nu} OF {totaal}',
   'onboarding.zo_ziet_eruit': 'Here is what that looks like',
   'onboarding.voorbeeld_titel': 'Run three times',
@@ -532,6 +528,9 @@ export const en: Record<Sleutel, string> = {
   'groepdetail.ketting_mislukt': 'The Chain could not be loaded.',
   'groepdetail.opnieuw': 'Try again',
   'groepdetail.bolletje_uitleg': 'The dot means: already wrapped up this week. No dot means not yet, nothing more.',
+  'groepdetail.deze_week_uitleg': 'For members who share this with the group, you also see whether they have ticked off or submitted something this week for a goal in this group. It does not say which day or how often. The group week starts on {dag}. If there is nothing next to a name, that says nothing about their week.',
+  'groepdetail.pauze_uitleg': '“Breather” means that at least one goal is on hold right now; there is no dot then. “Week pass” means that a week pass is protecting someone’s streak after a missed week.',
+  'groepdetail.deze_week_mislukt': 'Who has done something this week or is taking a breather could not be loaded.',
   'groepdetail.gesprek': 'The conversation',
   'groepdetail.gesprek_uitleg': 'The weekly wrap-up is the fixed moment on the huddle day: three questions, and everyone’s answers on one card. The chat is for the rest of the week.',
   'groepdetail.naar_weekafsluiting': 'The weekly wrap-up',
@@ -567,7 +566,7 @@ export const en: Record<Sleutel, string> = {
     'We could not check whether this goal carries a penalty.',
   'koppel.ontkoppel': 'Stop sharing with this group',
   'koppel.titel': 'Share your goal with this group',
-  'koppel.uitleg_beschermd': 'As long as you link nothing, nobody here sees what you are working on. Linking shares the title, your milestone progress, your current and approved weeks and your current streak. Not your notes, not a missed or carried week and not your personal point total. The group does see a streak that stands at zero. If the group has a leaderboard, the points you earn in this group do appear there. You can always undo it.',
+  'koppel.uitleg_beschermd': 'As long as you link nothing, nobody here sees what you are working on. Linking shares the title, your milestone progress, your current and approved weeks and your current streak. Not your notes and not your personal point total. The app does not show the group a missed or carried week, unless this group sees more of you (Settings, under Privacy and groups). Then it also sees whether you have ticked off or submitted something this week, whether you have a breather and whether a week pass was used after a missed week. The group does see a streak that stands at zero. If the group has a leaderboard, the points you earn in this group do appear there. You can always undo it.',
   'koppel.uitleg_open': 'As long as you link nothing, nobody here sees what you are working on. This group is open: linking shares the title, your milestone progress and your weeks, including the weeks you did not make. Your notes and your personal point total stay yours. You can always undo it.',
   'koppel.geen_doel_titel': 'You do not have a goal to share yet',
   'koppel.geen_doel_tekst': 'Start with one goal with a date on it. After that you can link it to this group here.',
@@ -584,7 +583,8 @@ export const en: Record<Sleutel, string> = {
   'deling.koppel': 'Share with {naam}',
   'deling.uitleg_beschermd':
     'Protected. This group sees the title, your milestone progress, your current and approved weeks and your current streak. ' +
-    'Not your notes, not a missed or carried week and not your personal point total. ' +
+    'Not your notes and not your personal point total. ' +
+    'The app does not show the group a missed or carried week, unless this group sees more of you (Settings, under Privacy and groups). Then it also sees whether you have ticked off or submitted something this week, whether you have a breather and whether a week pass was used after a missed week. ' +
     'The group does see a streak that stands at zero. ' +
     'If the group has a leaderboard, it sees the points you earn in this group.',
   'deling.uitleg_open':
@@ -948,7 +948,7 @@ export const en: Record<Sleutel, string> = {
   'weekpas.achteraf_bevestig_reeks': 'Your streak then continues.',
   'weekpas.achteraf_na_nul': 'You will have no week pass left afterwards.',
   'weekpas.achteraf_na_over': 'You will have {wat} left.',
-  'weekpas.achteraf_groep_ziet_niets': 'Your group will not see any of this.',
+  'weekpas.achteraf_wat_groep_ziet': 'A group that may see more of you and that this goal is linked to sees “Week pass” next to your name this week, and then knows you missed a week. Other groups are not shown that, but they too can see that your streak continues.',
   'weekpas.achteraf_bevestig_knop': 'Use it',
   'weekpas.achteraf_mislukt': 'The week pass was not used. Please try again in a moment.',
   'weekpas.achteraf_niet_ingelogd': 'You are not signed in. Sign in again and try once more.',
@@ -2075,9 +2075,7 @@ export const en: Record<Sleutel, string> = {
   // ⚠️ QS8-768 (decision by Quinten, 20-11-2026): replaced, the old sentence was untrue
   //    after 0307. The last sentence (the Ketting remainder) is gone since 0329 (QS8-769): the
   //    Ketting counts a member on a pause.
-  'adempauze.groep_ziet':
-    'Your group does not see your breather. If you want to let them know, post a message ' +
-    'yourself.',
+  'adempauze.groep_ziet': 'While your breather is running, “Breather” appears next to your name in every group that may see more of you (Settings, under Privacy and groups) and that this goal is linked to. Even if your other goals simply continue. Dates and your reason are not shown. In other groups it is not shown; an open group does see your weeks, including an excused one. A breather set afterwards for a week that has already passed is not added. Your group may notice that your streak recovers.',
   'adempauze.week_van': 'Week of {datum}',
   'adempauze.tot_en_met': ' up to and including the week of {datum}',
   'adempauze.voorbij': 'Over',
@@ -2137,7 +2135,10 @@ export const en: Record<Sleutel, string> = {
   'laden.kop_mislukt': 'That did not work',
   'ketting.kop': 'The Chain',
   'lid.adempauze': 'Breather',
+  'lid.weekpas': 'Week pass',
   'lid.afgerond': 'closed this period',
+  'lid.deze_week_bezig': 'Already did something',
+  'lid.deze_week_nog_niet': 'Nothing done yet',
   'vandaag.reeks_telt_weken': 'Your streak counts weeks, not days.',
   'vandaag.meenemen_knop': 'Carry over to this week',
   'vandaag.buddy_vraag': 'Your buddy has a question',
@@ -2172,7 +2173,7 @@ export const en: Record<Sleutel, string> = {
   'zichtbaarheid.beschermd': 'Protected',
   'zichtbaarheid.open': 'Open',
   'zichtbaarheid.beschermd_uitleg':
-    'The group sees the title and progress of what you link, your current and approved weeks and your current streak. Nobody sees a missed or carried week unless you share it yourself. ' +
+    'The group sees the title and progress of what you link, your current and approved weeks and your current streak. The app does not show the group a missed or carried week, unless a member lets the group see more. Then it also sees whether that member has ticked off or submitted something this week, has a breather, or used a week pass after a missed week. ' +
     'The group does see a streak that stands at zero. If the group has a leaderboard, everyone sees the points you earned in this group, but never a missed week or your personal total.',
   'zichtbaarheid.open_uitleg':
     'The group also sees what does not work out: each other’s missed and carried weeks, each other’s best streak, who took part in which week, each other’s points from this group (if the group has a leaderboard), and which hero last visited whom in the past week. That includes the hero who turns up after a missed week. Only pick this if everyone wants it.',
@@ -2625,7 +2626,7 @@ export const en: Record<Sleutel, string> = {
   'valkuil.nobody_notices': 'Nobody notices if I stop',
   'valkuil.nobody_notices.antwoord': 'Your week is confirmed by a buddy, not by yourself. That is what this app is built around.',
   'valkuil.life_chaotic': 'My life gets chaotic sometimes',
-  'valkuil.life_chaotic.antwoord': 'Then you set a breather. Your run stays, and your group only sees it if you let them know yourself.',
+  'valkuil.life_chaotic.antwoord': 'Then you set a breather. Your run stays. Your group only sees it if it may see more of you, or if you tell them yourself.',
   'valkuil.bekijk': 'Show me',
 
   'vragenlijst.samenvatting.kop': 'Here is what you told me',
@@ -3602,4 +3603,36 @@ export const en: Record<Sleutel, string> = {
   'sjablonen.instrument_leren.weekdoel': 'Practise for ten minutes twice',
   'sjablonen.instrument_leren.vloer': 'Practise for ten minutes three times',
   'sjablonen.instrument_leren.plafond': 'Practise for fifteen minutes four times',
+
+  // Toestemming per lid (QS8-925). Elk punt hieronder hoort bij tekstversie 1; een nieuw oppervlak is een nieuwe versie.
+  'toestemming.titel': 'Can this group see more of you?',
+  'toestemming.titel_standaard': 'What this group will see of you',
+  'toestemming.lijst_inleiding': 'The others in your group will see this. It arrives in the app step by step:',
+  'toestemming.punt_week': 'From now on your group sees whether you have ticked off or submitted something this week, or not yet. What you did earlier this week does not count here.',
+  'toestemming.punt_pauze': 'whether you have a breather, and whether a week pass was used. A week pass shows your group that you missed a week',
+  'toestemming.punt_reeks': 'your streak, also when it drops, your XP and your rank',
+  'toestemming.punt_doel': 'the title, floor and ceiling of the goals you link to this group',
+  'toestemming.punt_dagzet': 'a new daily move of yours',
+  'toestemming.punt_klassement': 'your points on the leaderboard, if the group has one',
+  'toestemming.punt_porren': 'and they can give you a nudge',
+  'toestemming.niet': 'Your notes, your photos and your personal points total stay yours. Anyone who joins later sees this too.',
+  'toestemming.vraag_uitleg': 'If you say no, nothing changes about what the group sees now. The group is not told what you answered. You can withdraw at any time in Settings, under Privacy and groups.',
+  'toestemming.standaard_uitleg': 'This comes with this group, on top of the choice above. If you do not want it, turn it off in Settings, under Privacy and groups.',
+  'toestemming.standaard_missen_ruim': 'Missing a week costs a point and nothing else. Your group will see whether you have done something this week, where your streak stands, and whether a week pass was used after a missed week.',
+  'toestemming.ja': 'Yes, they can',
+  'toestemming.nee': 'No, keep it as it is',
+  'toestemming.instelling_titel': 'What your groups see of you',
+  'toestemming.instelling_uitleg': 'For each group you choose whether it sees more of you. What someone has already seen cannot be taken back.',
+  'toestemming.instelling_leeg': 'You are not in a group where you can choose this yet.',
+  'toestemming.stand_ja': 'This group sees more of you',
+  'toestemming.stand_nee': 'This group does not see more of you',
+  'toestemming.stand_open': 'Not answered yet. The group does not see more of you.',
+  'toestemming.schakel': 'Show more to {groep}',
+  'toestemming.opnieuw': 'Load again',
+  'toestemming.laden_mislukt': 'Your choices could not be loaded.',
+  'toestemming.opslaan_mislukt': 'Your answer was not saved. Try again.',
+  'toestemming.te_vaak': 'You have switched this too often today. You can again tomorrow.',
+  'toestemming.niet_hier': 'That is not possible in this group.',
+  'zichtbaarheid.beschermd_uitleg_ruim': 'The group sees the title and progress of what you link, your current and approved weeks and your current streak. It also sees whether you have done something this week, whether you have a breather, whether a week pass was used after a missed week and whether your streak drops; the group does see a streak that stands at zero. The app sends no message about a missed week. If the group has a leaderboard, everyone sees the points you earned in this group, never your personal total.',
+  'koppel.uitleg_beschermd_ruim': 'Until you link something, nobody here sees what you are working on. Linking shares the title, floor and ceiling, your milestone progress, your current and approved weeks, whether you have ticked off or submitted something this week, whether you have a breather, whether a week pass was used after a missed week, and your current streak. The group does see a streak that stands at zero. If the group has a leaderboard, the points you earn in this group are on it. Not your notes and not your personal total. You can always undo it.',
 };

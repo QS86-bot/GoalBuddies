@@ -260,7 +260,20 @@ export const CENSUS = {
     //    klassement zelf komt uit `groep_klassement()`. Geen grant om te schrijven (de kolom is
     //    voor geen client schrijfbaar), `pin_groepsklassement()` houdt hem vast, en twee CHECK's
     //    houden een teamgroep en een automatisch gevormde groep eruit.
-    kolommen: 'id, name, icon, created_by, invite_code, invite_revoked, huddle_day, tz, evidence_policy, approval_rule, season_cadence, status, last_activity_at, created_at, zichtbaarheid, approval_quorum, ontdekbaar, categorie, omschrijving, voertaal, automatisch, organization_id, klassement_aan',
+    //
+    // ⚠️ `ruim_standaard` en `ooit_vindbaar` erbij op 22-12-2026 (QS8-925, 0367): eigenschappen van de groep, niet van
+    //    een lid, en voor geen client schrijfbaar.
+    kolommen: 'id, name, icon, created_by, invite_code, invite_revoked, huddle_day, tz, evidence_policy, approval_rule, season_cadence, status, last_activity_at, created_at, zichtbaarheid, approval_quorum, ontdekbaar, categorie, omschrijving, voertaal, automatisch, organization_id, klassement_aan, ruim_standaard, ooit_vindbaar',
+  },
+  // ⚠️ Niet groepszichtbaar (0367, rij 72 in 002): vier policies op `user_id = auth.uid()`. Een groepsgenoot die hier
+  //    iets leest, weet wie nee zei.
+  groep_toestemming: {
+    groepszichtbaar: false,
+    kolommen: 'user_id, group_id, antwoord, tekstversie, beantwoord_op',
+  },
+  groep_toestemming_events: {
+    groepszichtbaar: false,
+    kolommen: 'id, user_id, group_id, soort, tekstversie, herkomst, created_at',
   },
   goal_match_queue: {
     // ⚠️⚠️ **Niet groepszichtbaar, en dat is de hele belofte van deze tabel.**
