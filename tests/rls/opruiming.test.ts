@@ -38,7 +38,7 @@ import { koppelAlsSysteem, psql, stackBeschikbaarOfFaal } from './psql-stack';
  *
  *      archief_blijft_archief      bewaak_week_review_periode  <- het gemeten geval
  *      guard_group_update          noteer_beoordelaar_weg_lid
- *      noteer_ontkoppeling         recalc_goal_max_points
+ *      noteer_ontkoppeling         recalc_goal_max_points (sinds 0420 vergrendel_doel_van_weekdoel)
  *      stamp_chat_message
  *
  *    ⚠️⚠️ **Sinds QS8-371 zijn het er acht, en dat is deze veeg zelf.** De

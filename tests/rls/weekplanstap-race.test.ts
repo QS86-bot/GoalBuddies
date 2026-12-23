@@ -138,16 +138,17 @@ describe.skipIf(!METEN)('twee rollover-rondes op dezelfde weekplanstap', () => {
 
       // ⚠️⚠️ **Het puntenplafond is de reden dat dit meer is dan netheid.**
       //    Domeinregel 10: het plafond van een doel is de som van de
-      //    plafondpunten van zijn weekdoelen, en `recalc_goal_max_points()`
-      //    rekent dat als `sum(points_ceiling)`. Eén weekdoel met plafond `+2`
+      //    plafondpunten van zijn weekdoelen, en `mijn_doelvelden` telt dat
+      //    sinds 0420 (QS8-1040) bij het lezen als `sum(points_ceiling)`. Eén weekdoel met plafond `+2`
       //    geeft dus **2**.
       //
       //    ⚠️ Hier stond eerst `'1'`, en dat was een aanname over het
       //       puntenmodel in plaats van een meting — het plafond is +2 per
       //       weekdoel en niet +1. De toets werd er terecht rood van.
       const plafond = psql(
-        `select coalesce(max_points, -1) from public.goals where id = '${DOEL}';`,
-      ).trim();
+        `select set_config('request.jwt.claims', json_build_object('sub', '${GEBRUIKER}')::text, true);
+         select coalesce(max_points, -1) from public.mijn_doelvelden where id = '${DOEL}';`,
+      ).trim().split('\n').at(-1);
 
       expect(plafond).toBe('2');
     },

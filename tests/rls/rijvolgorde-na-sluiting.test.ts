@@ -13,7 +13,8 @@ import {
 import { psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * Sluit een week als gemist, dan verschuift het doel niet in de lijst van een groepsgenoot — QS8-1022, migratie 0419.
+ * Sluit een week als gemist, dan verschuift het doel niet in de lijst van een groepsgenoot — QS8-1022 (0419) en
+ * QS8-1040 (0420): sinds 0420 schrijft een wijziging van een weekdoel het doel helemaal niet meer.
  *
  * ⚠️⚠️ **De naad.** `sluit_verstreken_weken_af()` zet een weekdoel op `missed`, de trigger roept
  *    `recalc_goal_max_points()` aan, en die schreef het doel ook als de som gelijk bleef. Een UPDATE zet een nieuwe
@@ -138,11 +139,26 @@ describe.skipIf(!beschikbaar)('een gemiste week verschuift het doel niet in de l
     expect(vast).toBe('t');
   }, TIJD);
 
-  it('MUST-ALLOW: verandert de som wél, dan schrijft de herberekening het doel', () => {
-    const voor = psql(`select max_points from goals where id = '${doelen[2]}'`);
+  /**
+   * ⚠️⚠️ **Sinds 0420 (QS8-1040, besluit C) schrijft niets het doel nog, ook niet als de som verandert.** Tot dan
+   *    schreef `recalc_goal_max_points()` het doel bij een andere som, en dat was precies het pad van de adempauze met
+   *    terugwerkende kracht: `missed` naar `excused` laat de som dalen. Het plafond wordt nu bij het lezen geteld, in
+   *    `mijn_doelvelden`. De ctid is het bewijs: een rijslot maakt geen nieuwe rijversie, een UPDATE wel.
+   */
+  it('verandert de som, dan blijft het doel staan, en de eigenaar leest de nieuwe som', () => {
+    const plafond = () =>
+      psql(
+        `select set_config('request.jwt.claims', json_build_object('sub', '${anna.id}')::text, true);
+         select max_points from mijn_doelvelden where id = '${doelen[2]}'`,
+      ).split('\n').at(-1);
+    const rij = () => psql(`select ctid::text || '|' || updated_at::text from goals where id = '${doelen[2]}'`);
+
+    const voorPlafond = Number(plafond());
+    const voorRij = rij();
     psql(
       `insert into weekly_goals (goal_id, title, cycle_start_date, status, points_ceiling) values ('${doelen[2]}', 'ZZ3 week', '2026-08-10', 'todo', 2)`,
     );
-    expect(Number(psql(`select max_points from goals where id = '${doelen[2]}'`))).toBe(Number(voor) + 2);
+    expect(Number(plafond()), 'MUST-ALLOW: de eigenaar leest het nieuwe plafond').toBe(voorPlafond + 2);
+    expect(rij(), 'het doel is niet geschreven: zelfde ctid en zelfde updated_at').toBe(voorRij);
   }, TIJD);
 });

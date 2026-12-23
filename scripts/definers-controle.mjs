@@ -384,7 +384,11 @@ const REGISTER = new Map([
       '`tests/rls/uitstelbeslisser-ziet-de-straf.test.ts` — de trigger weghalen maakt "en ' +
       'ontkoppelen sluit ook de knop" rood.',
   ],
-  ['recalc_goal_max_points', 'Triggerfunctie. Rekent af op `weekly_goals`; autorisatie is de policy op die schrijfactie.'],
+  [
+    'vergrendel_doel_van_weekdoel',
+    'Triggerfunctie op `weekly_goals` (QS8-1040, 0420). Zet alleen een `for no key update`-slot op het doel, ' +
+      'zodat QS8-981 zijn volgorde houdt; schrijft niets. Autorisatie is de policy op de schrijfactie op `weekly_goals`.',
+  ],
   ['koppeling_zet_beoordeelbaar_om', 'Triggerfunctie op `goal_group_links`; autorisatie is de policy op die tabel.'],
   [
     'lid_zet_beoordeelbaar_om',
