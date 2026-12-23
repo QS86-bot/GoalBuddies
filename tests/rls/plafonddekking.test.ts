@@ -215,6 +215,13 @@ const REGISTER: Readonly<Record<string, string>> = {
     'doel. De doelen zelf hebben een dagplafond. 📏 Gemeten op 22-12-2026 (QS8-955, 0367, lokale stack): een tweede ' +
     'insert op hetzelfde doel weigert met 23505, een insert op andermans doel met 42501. ⚠️ Verdwijnt de sleutel, dan ' +
     'heeft deze tabel een rem nodig.',
+  todo_details:
+    'PRIMARY KEY (todo_id, user_id), en de insert-policy zoekt de taak op eigen naam: hoogstens één rij per eigen ' +
+    'taak, en taken hebben een dagplafond. 📏 Gemeten 23-12-2026 (QS8-906, 0367): een verzonnen taak-id geeft 42501, ' +
+    'een tweede rij bij dezelfde taak 23505.',
+  todo_omschrijvingen:
+    'Dezelfde sleutel en policy als `todo_details`, plus een rem van twintig rijen per verzoek (`omschrijvingen_rem`). ' +
+    '📏 Gemeten 23-12-2026 (QS8-906, 0367), zie `tests/rls/taakdetails.test.ts`.',
   groep_demping:
     'PRIMARY KEY (user_id, group_id) en een composite FK naar `group_members` — ' +
     'hoogstens één rij per lidmaatschap, en een niet-lid krijgt 42501 van de policy (de FK is de tweede grendel). 📏 Gemeten op ' +
@@ -411,7 +418,8 @@ describe.skipIf(!beschikbaar)('elke groeibare tabel heeft een plafond of een red
     // ⚠️ En negenenveertig met `porren` en `por_uit` (QS8-928, 0378): alleen via definer-functies te laten groeien,
     //    zie REGISTER.
     // ⚠️ En vijftig met `completion_applause` (QS8-932, 0382): alleen via `geef_applaus()`, met de grens in die RPC.
-    expect(gevonden.length, 'het aantal groeibare tabellen is veranderd').toBe(50);
+    // ⚠️ En tweeënvijftig met `todo_details` en `todo_omschrijvingen` (QS8-906, 0383): hoogstens één rij per eigen taak.
+    expect(gevonden.length, 'het aantal groeibare tabellen is veranderd').toBe(52);
     // ⚠️ En zeventien werd achttien met `user_blocks` (QS8-496, 0276). Die tabel
     //    stond hierboven in REGISTER met de reden *"begrensd door het aantal
     //    mensen dat je kunt noemen"* — en die reden verviel toen `zoek_mensen()`

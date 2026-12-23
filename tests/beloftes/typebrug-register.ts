@@ -117,6 +117,11 @@ export const BRUGGEN: readonly Brug[] = [
     sleutel: 'applaus_bij',
     reden: 'migratie 0382 (QS8-932) staat nog niet op productie; applaus lezen zonder geblokkeerde gevers',
   },
+  {
+    pad: 'src/modules/todos/taakvelden.ts',
+    sleutel: 'todo_omschrijvingen',
+    reden: 'de verzoeken van QS8-906 nemen een ongetypeerde client tot 0367 uitgerold is',
+  },
 ];
 
 const BEWERINGEN = [

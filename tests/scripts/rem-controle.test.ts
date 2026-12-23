@@ -144,6 +144,7 @@ describe('het register in dit script', () => {
       'groep_demping',
       'hero_profiles',
       'klassement_uitnodiging_weg',
+      'todo_details',
       'week_reviews',
     ]);
   });

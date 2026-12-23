@@ -118,6 +118,11 @@ export const ZONDER_REM = {
     'van 5000 rijen weigerde op rij 1 met 23514 en liet de tabel op 32 kB staan. ' +
     '⚠️ Wordt `source` ooit vrije tekst zonder CHECK, dan valt de eerste grendel weg ' +
     'en blijft alleen de primaire sleutel over.',
+  todo_details:
+    'Begrensd door de insert-policy, die de taak op eigen naam zoekt, en de primaire sleutel (todo_id, user_id): ' +
+    'hoogstens één rij per eigen taak, en taken hebben hun eigen rem en dagplafond. 📏 Gemeten 23-12-2026 (QS8-906): ' +
+    'een poging van 5000 rijen met verzonnen taak-ids weigerde op de eerste met 42501 en liet de tabel op 16 kB. ' +
+    '⚠️ De rijen zijn klein; komt er een tekstkolom bij, dan is een rem nodig zoals op `todo_omschrijvingen`. Zonder de taaktoets in de policy weigert pas de foreign key, aan het eind: 16 kB werd toen 792 kB.',
 };
 
 /**
@@ -128,7 +133,12 @@ export const ZONDER_REM = {
  *
  * @type {Record<string, string>}
  */
-export const AFWIJKENDE_GRENS = {};
+export const AFWIJKENDE_GRENS = {
+  todo_omschrijvingen:
+    'Vast op 20 en niet op een dagplafond: een omschrijving is er hoogstens één per taak, en de datalaag schrijft er ' +
+    'altijd precies één. 📏 Gemeten 23-12-2026 (QS8-906) met 200 eigen taken: zonder rem schreef een PATCH van 8 kB ' +
+    'op alle rijen 1,6 MB, en liet een geweigerde INSERT 1,6 MB achter.',
+};
 
 /** De vorm waar achttien van de achttien op stonden toen deze controle er kwam. */
 const STANDAARDGRENS = /^([a-z_]+)_plafond\(\) \* 2$/;

@@ -146,6 +146,8 @@ describe('de census zelf', () => {
     // ⚠️ **54 sinds 0372, en dat was 53.** `dagzet_voorkeur` erbij (QS8-956): eigenaar-only.
     // ⚠️ **55 sinds 0382, en dat was 54.** `completion_applause` erbij (QS8-932): alleen de gever leest de tabel
     //    rechtstreeks, de ontvanger via `applaus_bij()`; rij 83 in 002.
+    // ⚠️ **Nog steeds 55 sinds 0383 (QS8-906), en dat is een wissel.** `todo_details` erbij, eigenaar-only. `todo_items`
+    //    eraf: die heeft geen tabelbrede SELECT meer.
     expect(Object.keys(CENSUS)).toHaveLength(55);
   });
 
@@ -171,7 +173,9 @@ describe('de census zelf', () => {
     //    heeft geen tabelbrede grant meer. Zie de toets hierboven.
     // ⚠️ 22 sinds 0307: `breathers_select` is eigenaar-only (besluit 19-11-2026).
     // ⚠️ 21 sinds 0372: `daily_moves_select` is eigenaar-only (QS8-956).
-    expect(groeps).toHaveLength(21);
+    // ⚠️ 20 sinds 0383: `todo_items` is nog groepszichtbaar, maar per kolom (QS8-906). `todo_details` is van de eigenaar.
+    expect(groeps).toHaveLength(20);
+    expect(groeps).not.toContain('todo_details');
     expect(groeps).not.toContain('breathers');
     expect(groeps).toContain('groups');
     expect(groeps).toContain('weekly_goals');
