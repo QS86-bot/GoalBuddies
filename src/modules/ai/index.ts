@@ -3,12 +3,14 @@
 
 export {
   fetchJob,
+  startAlsHijWacht,
   vraagMijlpaalTip,
   vraagMijlpalen,
   vraagPlan,
   vraagWeekdoelen,
   werkJobAf,
   type Job,
+  type DoelToestemming,
   type JobVerwijzing,
   type Uitkomst,
 } from './jobs';

@@ -1071,7 +1071,8 @@ export interface Uitnodiging {
   readonly teamgroep: boolean;
   /** Migratie 0370: legt de app bij aansluiten via de knop onder de uitleg een ja vast? `false` bij twijfel. */
   readonly ruim_standaard: boolean;
-  readonly member_count: number;
+  /** `null` als de server niet geteld heeft: de link is dit uur vaak geopend zonder account (0368). Toon dan geen aantal. */
+  readonly member_count: number | null;
   /** Ziet deze bezoeker het volledige beeld? Alleen waar voor een actief lid van de groep, of een actief organisatielid bij een teamgroep (0367). */
   readonly detailed: boolean;
   readonly members: readonly UitnodigingLid[];
@@ -1123,6 +1124,8 @@ export async function fetchUitnodiging(code: string): Promise<Uitnodiging | null
 
   if (data === null) return null;
 
+  // ⚠️ Sinds 0368 krijgt alleen een ingelogde dit, op zijn eigen teller. Zonder
+  //    account komt er boven de limiet een kaart zonder ledental.
   // ⚠️ **De limiet uit 0131, en die is met opzet géén `null`.** `null` betekent
   //    hier sinds 0019 "ingetrokken, verlopen of nooit bestaan" — één antwoord
   //    voor drie gevallen, zodat de functie geen orakel is dat vertelt welke
@@ -1139,6 +1142,7 @@ export async function fetchUitnodiging(code: string): Promise<Uitnodiging | null
     klassement_aan?: unknown;
     teamgroep?: unknown;
     ruim_standaard?: unknown;
+    member_count?: unknown;
   };
 
   // ⚠️ **Onbekend is beschermd**, en dat is geen defensieve reflex maar de kant
@@ -1151,6 +1155,7 @@ export async function fetchUitnodiging(code: string): Promise<Uitnodiging | null
     klassement_aan: leesKlassementAan(gelezen.klassement_aan),
     teamgroep: gelezen.teamgroep === true,
     ruim_standaard: gelezen.ruim_standaard === true,
+    member_count: typeof gelezen.member_count === 'number' ? gelezen.member_count : null,
   };
 }
 

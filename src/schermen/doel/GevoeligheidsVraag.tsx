@@ -76,7 +76,7 @@ export function GevoeligheidsVraag({
   );
 }
 
-function Antwoordformulier({ goalId, onBewaard }: { readonly goalId: string; readonly onBewaard: () => void }) {
+export function Antwoordformulier({ goalId, onBewaard }: { readonly goalId: string; readonly onBewaard: (antwoord: GevoeligAntwoord) => void }) {
   const [keuze, setKeuze] = useState<GevoeligKeuze>('');
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<string | null>(null);
@@ -87,7 +87,7 @@ function Antwoordformulier({ goalId, onBewaard }: { readonly goalId: string; rea
     const uitkomst = await zetGevoeligheid(goalId, keuze);
     setBezig(false);
     setFout(uitkomst.ok ? null : uitkomst.melding);
-    if (uitkomst.ok) onBewaard();
+    if (uitkomst.ok) onBewaard(keuze);
   }
 
   return (

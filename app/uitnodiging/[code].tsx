@@ -211,10 +211,7 @@ export default function UitnodigingScherm() {
             <Card>
               <Subheading>{u.group_name}</Subheading>
               <Caption>
-                {t(u.member_count === 1 ? 'uitnodiging.leden_een' : 'uitnodiging.leden_meer', {
-                  n: u.member_count,
-                  dag: huddledagLabel(u.huddle_day).toLowerCase(),
-                })}
+                {ledenregel(u.member_count, u.huddle_day)}
               </Caption>
 
               {u.members.map((lid, i) => (
@@ -372,6 +369,13 @@ async function neemDeelMetStandaard(code: string): ReturnType<typeof neemDeel> {
   const uitkomst = await neemDeel(code);
   if (uitkomst.ok) await legStandaardVast(uitkomst.waarde);
   return uitkomst;
+}
+
+/** Zonder ledental (0368: de link is dit uur vaak geopend) blijft de huddledag over; nooit "null leden". */
+function ledenregel(aantal: number | null, huddledag: number): string {
+  const dag = huddledagLabel(huddledag).toLowerCase();
+  if (aantal === null) return t('uitnodiging.leden_onbekend', { dag });
+  return t(aantal === 1 ? 'uitnodiging.leden_een' : 'uitnodiging.leden_meer', { n: aantal, dag });
 }
 
 /**

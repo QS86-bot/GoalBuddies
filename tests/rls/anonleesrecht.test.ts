@@ -122,6 +122,9 @@ const GEEN_CLIENTLEZER: Readonly<Record<string, string>> = {
   group_challenges:
     'De uitdagingen van een groep (0397, QS8-935). Alleen leesbaar via `groepsuitdaging()`: een leesbare rij geeft de ' +
     'uitslag nul als getal en het tijdstip van vastleggen, en die twee houdt de functie achter.',
+  milestone_announcements:
+    'Wat er al gemeld is per mijlpaal en groep (0367, QS8-986). Alleen `meld_mijlpaal()` schrijft ' +
+    'hier; wie de rij kan wissen, krijgt zijn tweede bericht terug.',
   uurjob_aanroepen:
     'Het logboek van de uurjobs op `pg_cron` (0345, QS8-835). Hoe vaak een job liep is geen ' +
     'gegeven voor een gebruiker; de hartslag loopt via `uurjob_hartslag()`, alleen voor `service_role`.',

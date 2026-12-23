@@ -53,7 +53,8 @@ Dit is een notitie voor de DPIA en geen juridisch oordeel. De jurist toetst de t
 | Bewaren | zin, antwoord en plan staan in `ai_jobs` tot het account verwijderd wordt (0344). Een doel verwijderen wist ze niet |
 | Intrekken | niet mogelijk na versturen, behalve door het account te verwijderen. **Open** |
 
-**Wat dit niet dekt.** Drie andere AI-routes sturen een doel nog zonder deze vraag:
+**Wat QS8-965 niet dekte.** Drie andere AI-routes stuurden een doel nog zonder deze vraag. ⚠️ Punt 1 en 2 vragen het sinds QS8-974 zelf
+ook; zie `docs/decisions/2026-12-22-de-doelcoach-en-de-weekdoelen-vragen-het-ook.md`.
 
 1. de Doelcoach (`milestones`), na een tik;
 2. de weekdoelen (`weekly_goals`), na een tik;
@@ -62,10 +63,8 @@ Dit is een notitie voor de DPIA en geen juridisch oordeel. De jurist toetst de t
 De microfoon bij het zinsveld gebruikt de spraakherkenning van de browser. Die kan de spraak naar de browsermaker sturen, en dat gebeurt
 vóór de vraag. Dat is hier niet gemeten en niet veranderd.
 
-Wie hier nee zegt en zijn doel zelf invult, kan dat doel dus later alsnog naar de provider sturen, maar alleen nog door zelf
-op een AI-knop te tikken. De toestemmingstekst zegt dat
-met zoveel woorden, want zwijgen zou een belofte zijn die de app niet houdt. Echt dichtzetten kan pas met het bewaarde antwoord van
-QS8-955.
+Wie hier nee zegt en zijn doel zelf invult, kan dat doel later alsnog naar de provider sturen, maar alleen door zelf op een AI-knop te
+tikken, en sinds QS8-974 pas na een eigen antwoord en zo nodig een eigen toestemming. De toestemmingstekst op `/doel/plan` zegt dat.
 
 ## De mijlpaaltip staat uit, met een wekker
 

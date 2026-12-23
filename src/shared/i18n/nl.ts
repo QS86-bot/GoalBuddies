@@ -544,6 +544,7 @@ export const nl = {
   'uitnodiging.leeg_tekst': 'De link is ingetrokken of vervangen door een nieuwe. Vraag degene die je uitnodigde om hem nog eens te sturen. Dan krijg je meteen de geldige.',
   'uitnodiging.leden_een': '{n} lid · huddledag {dag}',
   'uitnodiging.leden_meer': '{n} leden · huddledag {dag}',
+  'uitnodiging.leden_onbekend': 'Huddledag {dag}',
   'uitnodiging.geen_gedeeld_doel': 'Werkt nog niet aan een gedeeld doel',
   'uitnodiging.pas_bij_meedoen': 'Wie er meedoet en waar ze aan werken zie je zodra je meedoet. Dat is met opzet: wat mensen hier delen, delen ze met hun groep en niet met iedereen die de link krijgt.',
   'uitnodiging.wat_je_doet': 'Wat je hier gaat doen',
@@ -1247,7 +1248,7 @@ export const nl = {
   'profiel.vragenlijst_knop_beantwoorden': 'Vragen beantwoorden',
   'profiel.vragenlijst_knop_aanpassen': 'Antwoorden aanpassen',
   'profiel.verwijder_titel': 'Account verwijderen',
-  'profiel.verwijder_uitleg': 'Je doelen, weken, Dagzetten, punten en lidmaatschappen verdwijnen. Wat blijft staan zijn de goedkeuringen die jij aan je buddy’s gaf en je berichten in de groepschat, zonder je naam erbij. Die zijn van hen. Ook blijft staan wat de Doelcoach kostte, zonder jou, je doel of je tekst erbij, zodat we onze kosten kunnen blijven tellen.',
+  'profiel.verwijder_uitleg': 'Je doelen, weken, Dagzetten, weekafsluitingen, punten en lidmaatschappen verdwijnen. Ook de reacties onder jouw weekafsluitingen gaan weg, en de reacties die jij onder die van anderen schreef. Wat blijft staan zijn de goedkeuringen die jij aan je buddy’s gaf en je berichten in de groepschat, zonder je naam erbij. Die zijn van hen. Ook blijft staan wat de Doelcoach kostte, zonder jou, je doel of je tekst erbij, zodat we onze kosten kunnen blijven tellen.',
   'profiel.verwijder_knop': 'Ik wil mijn account verwijderen',
   'profiel.zeker_weten': 'Zeker weten?',
   'profiel.backup_termijn': 'Je gegevens verdwijnen direct uit de app. Een kopie in onze back-up wordt na 30 dagen gewist.',
@@ -1462,6 +1463,7 @@ export const nl = {
   //    beoordeelt. Houd dat vast in élke vertaling.
   'voltooiing.notitie_nodig':
     'Schrijf er kort bij wat je gedaan hebt. Je buddy heeft iets nodig om op te reageren.',
+  'voltooiing.week_niet_begonnen': 'Deze week is nog niet begonnen.',
   'voltooiing.geweigerd':
     'Je afronding werd geweigerd. Vraagt je groep om een notitie? Eén zin is genoeg; ' +
     'maximaal 2000 tekens.',
@@ -1557,9 +1559,9 @@ export const nl = {
   'plan.toestemming_kop': 'Mag een AI je plan maken?',
   'plan.toestemming_tekst':
     'Je zin en je datum gaan dan naar Anthropic, het bedrijf achter deze AI. Omdat dit over je gezondheid gaat, maken we dit plan alleen met AI als jij het goedvindt. Je zin en het plan bewaren we tot je je account verwijdert.',
-  // ⚠️ Deze zin staat er zolang het waar is: de Doelcoach en de weekdoelen kennen de vraag nog niet (QS8-955).
+  // Sinds QS8-974 vragen de Doelcoach en de weekdoelen het zelf ook.
   'plan.toestemming_grens':
-    'Je antwoord geldt alleen voor dit plan. Andere AI-hulp in de app, zoals de Doelcoach, kan je doel later wel naar Anthropic sturen als je erom vraagt.',
+    'Je antwoord geldt alleen voor dit plan. Andere AI-hulp in de app, zoals de Doelcoach, vraagt het je opnieuw.',
   'plan.toestemming_zonder': 'Liever niet? Dan vul je je doel zelf in. Wat je hierboven typte, nemen we mee.',
   'plan.toestemming_ja': 'Ja, maak mijn plan met AI',
   'plan.toestemming_nee': 'Nee, ik vul het zelf in',
@@ -1684,7 +1686,7 @@ export const nl = {
   'groep.deelnemen_mislukt_link': 'Deelnemen lukte niet. Vraag je buddy om een nieuwe link.',
   'groep.uitnodiging_laden': 'Deze uitnodiging kon niet geladen worden.',
   'groep.uitnodiging_te_druk':
-    'Deze uitnodiging is het afgelopen uur te vaak geopend. Probeer het straks opnieuw; de link blijft gewoon geldig.',
+    'Je hebt het afgelopen uur te veel uitnodigingen geopend. Probeer het straks opnieuw; de link blijft gewoon geldig.',
   'groep.koppelen_mislukt': 'Koppelen lukte niet. Ben je lid van deze groep?',
   'groep.ontkoppelen_mislukt': 'Ontkoppelen lukte niet.',
   'groep.gekoppelde_groepen_laden': 'De gekoppelde groepen konden niet geladen worden.',
@@ -2400,6 +2402,16 @@ export const nl = {
   'gevoelig.gegeven_nee': 'Je hebt aangegeven dat dit doel niet over je gezondheid of een verslaving gaat.',
   'gevoelig.gegeven_liever_niet': 'Je zei dit liever niet. We behandelen dit als een gewoon doel.',
   'gevoelig.wijzigen': 'Antwoord wijzigen',
+  // QS8-974: de Doelcoach en de weekdoelen vragen het eerst. Tekst akkoord van Quinten, 22-12-2026.
+  'aipoort.kop': 'Mag een AI je hierbij helpen?',
+  'aipoort.coach':
+    'Je doel, je streefdatum en wat je bij dit doel over jezelf hebt ingevuld gaan dan naar Anthropic, het bedrijf achter deze AI.',
+  'aipoort.weekdoelen':
+    'Je doel, je mijlpaal, je streefdatum en wat je bij dit doel over jezelf hebt ingevuld gaan dan naar Anthropic, het bedrijf achter deze AI.',
+  'aipoort.waarom': 'Dit kan over je gezondheid of een verslaving gaan. Daarom doen we dit alleen als jij het goedvindt.',
+  'aipoort.bewaren': 'We bewaren wat we versturen en het antwoord tot je je account verwijdert.',
+  'aipoort.ja': 'Ja, vraag het de AI',
+  'aipoort.nee': 'Nee, ik doe het zelf',
   'gevoelig.kies_eerst': 'Kies eerst of dit doel over je gezondheid of een verslaving gaat.',
   'gevoelig.opslaan_mislukt': 'Je antwoord is niet bewaard. Probeer het opnieuw.',
   'gevoelig.eerst_beantwoorden': 'Beantwoord eerst of dit doel over je gezondheid of een verslaving gaat.',
@@ -3308,6 +3320,7 @@ export const nl = {
   'ritme.vink_af_label': 'Vink vandaag af voor "{titel}"',
   'ritme.maak_ongedaan_label': 'Maak de afvinking van vandaag ongedaan voor "{titel}"',
   'ritme.afvinken_mislukt': 'Dat afvinken lukte niet.',
+  'ritme.dag_niet_begonnen': 'Deze dag is nog niet begonnen.',
   'ritme.buiten_de_week': 'Die dag hoort niet bij deze week.',
   'ritme.onder_de_vloer': 'Deze week haalt de vloer nog niet, dus er valt nog niets af te ronden.',
   'ritme.te_veel_deze_dag': 'Je hebt vandaag te veel afgevinkt. Probeer het morgen weer.',

@@ -553,3 +553,14 @@ describe('de bevestiging bij het zoeken van buddy’s (QS8-233, security-review 
     expect(en['buddyzoek.bevestig_bescherming']).not.toMatch(/broken streak/i);
   });
 });
+
+describe('de melding "te druk" op een uitnodiging (QS8-975, 0368)', () => {
+  // ⚠️ De teller is van de gebruiker en niet van de link: alleen wie zelf boven de 60 per uur zit leest dit.
+  //    Dat `fetchUitnodiging()` precies deze sleutel gebruikt, toetst `uitnodiging-limiet.test.ts`.
+  it('legt het bij de lezer en niet bij de uitnodiging, en zegt dat de link geldig blijft', () => {
+    expect(nl['groep.uitnodiging_te_druk']).toMatch(/^Je hebt het afgelopen uur te veel uitnodigingen geopend\./);
+    expect(en['groep.uitnodiging_te_druk']).toMatch(/^You have opened too many invitations in the past hour\./);
+    expect(nl['groep.uitnodiging_te_druk']).toMatch(/link blijft gewoon geldig/);
+    expect(en['groep.uitnodiging_te_druk']).toMatch(/link is still valid/);
+  });
+});

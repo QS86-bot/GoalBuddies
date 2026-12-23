@@ -19,6 +19,11 @@ types:db`, daarna `src/modules/goals/proefplan-mee.tijdelijk.ts` weg. Meet met `
 oningelogde functies meer (`bewaar_proefplan`, `wis_proefplan`) en twee ingelogde (`mijn_proefplan`,
 `wis_mijn_proefplan`); zet de plafonds in `scripts/adviseur-controle.mjs` dan mee omhoog.
 
+⚠️ **Met QS8-974 erbij is de volgorde: migratie 0367, dan `doelcoach`, dan direct de webexport.** De functie leest dan `doel_gevoeligheid`; zonder
+die tabel weigert ze elke aanvraag van de Doelcoach en de weekdoelen. **Controleer tussen stap 1 en 2 het leesrecht**, want 0367 geeft het niet
+met zoveel woorden: `select has_table_privilege('service_role', 'public.doel_gevoeligheid', 'select');` moet `true` geven. Uitleg in
+`docs/decisions/2026-12-22-de-doelcoach-en-de-weekdoelen-vragen-het-ook.md`.
+
 ## Huidige omgeving
 
 | | |
@@ -632,6 +637,22 @@ al wel, maar houdt een oude app zijn oude antwoord. Er zijn geen nieuwe typen no
    aanroepbare definer-functies met vier omhoog.
 4. 0398 (QS8-948, meldpad voor de afspraak) gaat in dezelfde ronde, direct na 0397 en vóór de deploy.
 
+### 2.5j Een weekafsluiting gaat mee met het account (QS8-987, migratie 0367) — volgorde
+
+⚠️ **0367 vóór `deploy-web`.** Het verwijderscherm zegt dat je weekafsluitingen en de reacties verdwijnen.
+Zonder 0367 blijven ze naamloos staan. Vanaf 0367 wist een accountverwijdering ook tekst van anderen, en die
+komt alleen uit een back-up terug. Tel vlak vóór de migratie de rijen die al naamloos zijn, want 0367 ruimt
+die niet op:
+
+```sql
+select (select count(*) from week_reviews where user_id is null) as afsluitingen,
+       (select count(*) from week_review_replies where author_id is null) as reacties;
+```
+
+📏 Op 23-12-2026 waren dat er 0 en 0. Is het nu meer, dan is wissen een eigen besluit van Quinten. Na de
+uitrol: in `docs/juridisch/` de blokken met `QS8-987` openen, en in artikel 8 van de privacyverklaring de regel
+"Blijft, zonder je naam: je weekafsluitingen" weghalen (NL en EN), en P3 in `open-punten-voor-de-jurist.md` bijwerken.
+
 ### 2.5d Een adempauze geeft een verbruikte weekpas terug (QS8-861, migratie 0353) — volgorde
 
 ⚠️ **Pas na de uitrol van 0344–0348, en 0353 vóór `deploy-web`.** De bundel van QS8-861 zegt in
@@ -816,6 +837,11 @@ het raakt het hele AVG-verwijderpad:
   uur. ⚠️ **Volgorde van uitrollen: eerst de migratie, dan `rollover`** — de nieuwe
   rollover roept een functie aan die zonder de migratie niet bestaat (een fout per
   uur in Sentry, geen schade);
+  Sinds `0367` (QS8-970) geldt hetzelfde voor de **profielfoto**:
+  `verlopen_avatars()` wijst de foto van een account zonder profiel aan en dezelfde
+  pas wist hem. ⚠️ Ook hier eerst de migratie, dan `rollover`. **De eerste run wist
+  de foto's van álle eerder verwijderde accounts, en dat is niet terug te draaien**
+  (besluit Quinten 22-12-2026). Tel ze vlak vóór de uitrol, alleen-lezend;
 - **een groep verwijderen** laat de objecten volledig als wees achter: de cascade
   raakt alleen `chat_messages`;
 - **een weekdoel of doel verwijderen** doet hetzelfde voor `bewijsfotos`:
@@ -1273,6 +1299,49 @@ drie Vault-geheimen en `CRON_SECRET` staan er), en `koppelen` is gedeployd en PR
 **Rollback:** ⚠️ **eerst** de vorige versie van `koppelen` deployen (zonder slot en zonder `CRON_SECRET`), **dan** de `ROLLBACK-PAD`-kop van 0351. Andersom kent het slot `koppelen` niet meer, en de functie van 0351 antwoordt dan elke run `503`, ook aan het reservenet. De SQL: `cron.unschedule('uurjob-koppelen')`,
 en de objecten terug naar hun vorige vorm (`roep_uurjob_aan()` uit 0345, het slot en het venster uit 0349, de hartslag uit 0350). Zet de cron in `koppelen.yml`
 dan terug op elk uur (`45 * * * *`). Die haalt dan het ritme van QS8-835.
+
+## 2.12 AI-tekst wissen na 30 dagen (QS8-971, migratie 0367)
+
+⚠️⚠️ **Toepassen is wissen.** Binnen een uur na 0367, op :20, leegt `pg_cron` de tekst
+van elke AI-aanvraag ouder dan 30 dagen. Dat is alleen terug te halen uit een dump van
+vooraf. Er is geen Edge Function en geen geheim bij nodig.
+
+| # | Stap | Verwachte uitkomst |
+| --- | --- | --- |
+| 1 | Vóór 0367: `select count(*), sum(cost_cents) from public.ai_jobs;` en noteer het | Op 22-12-2026 was dat 2 rijen en 4,4181 cent. |
+| 2 | 0367 toepassen via §2.2b | `select schedule from cron.job where jobname = 'wis-oude-ai-teksten';` geeft `20 * * * *`. |
+| 3 | Na de eerste :20: `select public.ai_teksten_over_termijn();` en de query van stap 1 opnieuw | `0`, en hetzelfde aantal rijen met hetzelfde bedrag. |
+| 4 | `supabase/uitgerold.json` bijwerken en `npm run types:db` | Vanaf dan is een onleesbare telling rood in `uurjobs.yml`. |
+
+**Is `uurjobs:controle` rood op `ai-tekst`?** Kijk eerst of de job loopt:
+`select status, return_message, start_time from cron.job_run_details where jobid = (select jobid from cron.job where jobname = 'wis-oude-ai-teksten') order by start_time desc limit 5;`
+Loopt hij en blijft de telling boven nul, dan is er een achterstand van meer dan 5000
+rijen per uur of draagt een rij tekst die de wisser niet ziet.
+
+**Rollback:** de `ROLLBACK-PAD`-kop van 0367. Die stopt het wissen; gewiste tekst komt
+er niet mee terug.
+## 2.13 De dagtellers van verwijderde accounts — migratie 0367 (QS8-988)
+
+⚠️⚠️ **Deze migratie wist rijen, en dat is onomkeerbaar.** Besluit van Quinten, 23-12-2026: alle wezen gaan weg, ook als
+het er meer dan 43 zijn. Het nummer 0367 is voorlopig (QS8-318).
+
+| # | Stap | Verwachte uitkomst |
+| --- | --- | --- |
+| 0 | `select count(*) from auth.users u where not exists (select 1 from public.profiles p where p.id = u.id);` | `0` (📏 23-12-2026: 0). Is het meer, stop dan: zo'n account kan na deze migratie niet meer zoeken of uploaden. |
+| 1 | Tellen vooraf, met de query hieronder | 📏 Op 23-12-2026: `43`, `44`. Schrijf op wat er nu staat. |
+| 2 | `npm run db:dump` | Een dump van normale grootte. Alleen daar staan de gewiste rijen nog in. |
+| 3 | De migratie toepassen via de route van §2.2b | De melding `QS8-988: … dagtellers zonder account gewist.` met het getal van stap 1. ⚠️ Niet elke route toont een `NOTICE`; stap 4 is het bewijs. |
+| 4 | Dezelfde query nog eens | Eerste getal `0`. Het tweede is gezakt met het getal van stap 1, op nieuwe tellers van echte gebruikers na. |
+
+```sql
+select count(*) filter (where d.soort in ('uploader', 'gebruiker')
+                          and d.sleutel ~ '(^|/)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+                          and not exists (select 1 from auth.users u where u.id::text = right(d.sleutel, 36))) as wezen,
+       count(*) as totaal
+  from public.dagtellers d;
+```
+
+**Rollback:** de kop van de migratie. De gewiste rijen terugzetten hoeft niet: hun account bestaat niet meer.
 
 ---
 

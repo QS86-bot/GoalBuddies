@@ -13,6 +13,7 @@ import {
   meldingBijKeuze,
   NIETS_GEKOZEN,
   useVerplichteDagen,
+  pauzeVoorbij,
   useWeekpasVerbruikt,
   type WeekpasBijAdempauze,
   MijlpaalStatusknop,
@@ -3174,7 +3175,7 @@ function Adempauzes({
         <View style={styles.pauzes}>
           {pauzes.map((p) => {
             const begonnen = p.starts_cycle <= vandaag;
-            const voorbij = p.ends_cycle < vandaag;
+            const voorbij = pauzeVoorbij(p, vandaag);
 
             return (
               <View key={p.id} style={styles.pauze}>

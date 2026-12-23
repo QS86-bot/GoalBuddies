@@ -706,6 +706,12 @@ const LEESREGISTER = new Map([
       'altijd `not_admin` (0397, QS8-935). Bewaakt door `tests/rls/groepsuitdaging.test.ts`.',
   ],
   [
+    'vraag_teamdoel_afronding',
+    'Teamlidpoort: `is_group_member()` vóór en ná de lock (QS8-886, 0367). Leest `groups` alleen om de groep van ' +
+      'het teamdoel `for key share` te vergrendelen (securityreview QS8-892, M1); er gaat niets uit `groups` terug ' +
+      'naar de aanroeper. Gemeten: poort weg → 2 rood in `tests/rls/teamafronding-lidtoets.test.ts`.',
+  ],
+  [
     'organisatieteams',
     'Poort: `is_organisatielid(p_organization_id)` (QS8-657, 0324), als one-time filter vóór de scan. ' +
       'Geeft id en naam van de teams van je eigen organisatie, aan elk actief lid hetzelfde (besluit 6); ' +
@@ -800,9 +806,9 @@ const LEESREGISTER = new Map([
   [
     'invite_preview',
     'Géén lidmaatschapspoort: de uitnodigingscode ís de sleutel. Drie grendels dragen dat — één antwoord (`null`) voor ' +
-      'ingetrokken, verlopen én onbestaand zodat de functie geen orakel is (0019), een teller van 60 per groep per uur ' +
-      'in hetzelfde statement als de lezing, en `avatar_url` altijd `null` omdat dat pad sinds 0126 de `auth.uid()` ' +
-      'van elk lid draagt (0128). Een niet-ingelogde kijker krijgt alleen voornamen en geen doeltitels.',
+      'ingetrokken, verlopen én onbestaand zodat de functie geen orakel is (0019), een teller van 60 per uur in ' +
+      'hetzelfde statement als de lezing (ingelogd per gebruiker, anders per groep met een zuinige kaart erboven, 0368), en `avatar_url` altijd `null` omdat dat pad sinds 0126 de `auth.uid()` ' +
+      'van elk lid draagt (0128). Wie geen lid is, krijgt geen namen en geen doeltitels (0367).',
   ],
 
   // --- De twee die geen poort hádden, en dat was de opbrengst van deze ronde -

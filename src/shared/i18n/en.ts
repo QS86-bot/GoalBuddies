@@ -360,6 +360,7 @@ export const en: Record<Sleutel, string> = {
   'uitnodiging.leeg_tekst': 'The link was withdrawn or replaced by a new one. Ask whoever invited you to send it again. Then you will get the valid one straight away.',
   'uitnodiging.leden_een': '{n} member · huddle day {dag}',
   'uitnodiging.leden_meer': '{n} members · huddle day {dag}',
+  'uitnodiging.leden_onbekend': 'Huddle day {dag}',
   'uitnodiging.geen_gedeeld_doel': 'Not working on a shared goal yet',
   'uitnodiging.pas_bij_meedoen': 'You will see who is in and what they are working on once you join. That is deliberate: what people share here, they share with their group and not with everyone who gets the link.',
   'uitnodiging.wat_je_doet': 'What you will be doing here',
@@ -865,7 +866,7 @@ export const en: Record<Sleutel, string> = {
   'profiel.vragenlijst_knop_beantwoorden': 'Answer the questions',
   'profiel.vragenlijst_knop_aanpassen': 'Change your answers',
   'profiel.verwijder_titel': 'Delete account',
-  'profiel.verwijder_uitleg': 'Your goals, weeks, Daily Moves, points and memberships disappear. What stays are the approvals you gave your buddies and your messages in the group chat, without your name on them. Those are theirs. We also keep what the Goal Coach cost, without you, your goal or your text, so we can keep counting our costs.',
+  'profiel.verwijder_uitleg': 'Your goals, weeks, Daily Moves, weekly wrap-ups, points and memberships disappear. The replies to your weekly wrap-ups go too, and so do the replies you wrote on other people’s. What stays are the approvals you gave your buddies and your messages in the group chat, without your name on them. Those are theirs. We also keep what the Goal Coach cost, without you, your goal or your text, so we can keep counting our costs.',
   'profiel.verwijder_knop': 'I want to delete my account',
   'profiel.zeker_weten': 'Are you sure?',
   'profiel.backup_termijn': 'Your data disappears from the app immediately. A copy in our backup is deleted after 30 days.',
@@ -1061,6 +1062,7 @@ export const en: Record<Sleutel, string> = {
 
   'voltooiing.notitie_nodig':
     'Add a short note about what you did. Your buddy needs something to respond to.',
+  'voltooiing.week_niet_begonnen': "This week hasn't started yet.",
   'voltooiing.geweigerd':
     'Your submission was refused. Does your group ask for a note? One sentence is enough; ' +
     'at most 2000 characters.',
@@ -1153,7 +1155,7 @@ export const en: Record<Sleutel, string> = {
   'plan.toestemming_tekst':
     'Your sentence and your date then go to Anthropic, the company behind this AI. Because this is about your health, we only make this plan with AI if you agree. We keep your sentence and the plan until you delete your account.',
   'plan.toestemming_grens':
-    'Your answer only covers this plan. Other AI help in the app, such as the Goal Coach, can still send your goal to Anthropic later if you ask for it.',
+    'Your answer only covers this plan. Other AI help in the app, such as the Goal Coach, asks you again.',
   'plan.toestemming_zonder': 'Rather not? Then you fill in your goal yourself. We keep what you typed above.',
   'plan.toestemming_ja': 'Yes, make my plan with AI',
   'plan.toestemming_nee': 'No, I will fill it in myself',
@@ -1264,7 +1266,7 @@ export const en: Record<Sleutel, string> = {
   'groep.deelnemen_mislukt_link': 'Joining did not work. Ask your buddy for a new link.',
   'groep.uitnodiging_laden': 'This invitation could not be loaded.',
   'groep.uitnodiging_te_druk':
-    'This invitation has been opened too often in the past hour. Try again shortly; the link is still valid.',
+    'You have opened too many invitations in the past hour. Try again shortly; the link is still valid.',
   'groep.koppelen_mislukt': 'Linking did not work. Are you a member of this group?',
   'groep.ontkoppelen_mislukt': 'Unlinking did not work.',
   'groep.gekoppelde_groepen_laden': 'The linked groups could not be loaded.',
@@ -1885,6 +1887,15 @@ export const en: Record<Sleutel, string> = {
   'gevoelig.gegeven_nee': 'You said this goal is not about your health or an addiction.',
   'gevoelig.gegeven_liever_niet': 'You would rather not say. We treat this as an ordinary goal.',
   'gevoelig.wijzigen': 'Change answer',
+  'aipoort.kop': 'May an AI help you with this?',
+  'aipoort.coach':
+    'Your goal, your target date and what you filled in about yourself for this goal then go to Anthropic, the company behind this AI.',
+  'aipoort.weekdoelen':
+    'Your goal, your milestone, your target date and what you filled in about yourself for this goal then go to Anthropic, the company behind this AI.',
+  'aipoort.waarom': 'This may be about your health or an addiction. That is why we only do this if you agree.',
+  'aipoort.bewaren': 'We keep what we send and the answer until you delete your account.',
+  'aipoort.ja': 'Yes, ask the AI',
+  'aipoort.nee': 'No, I will do it myself',
   'gevoelig.kies_eerst': 'First choose whether this goal is about your health or an addiction.',
   'gevoelig.opslaan_mislukt': 'Your answer was not saved. Please try again.',
   'gevoelig.eerst_beantwoorden': 'First answer whether this goal is about your health or an addiction.',
@@ -2770,6 +2781,7 @@ export const en: Record<Sleutel, string> = {
   'ritme.vink_af_label': 'Tick off today for "{titel}"',
   'ritme.maak_ongedaan_label': "Undo today's tick for \"{titel}\"",
   'ritme.afvinken_mislukt': "That didn't save.",
+  'ritme.dag_niet_begonnen': "This day hasn't started yet.",
   'ritme.buiten_de_week': "That day isn't part of this week.",
   'ritme.onder_de_vloer': "This week hasn't reached its floor yet, so there's nothing to wrap up.",
   'ritme.te_veel_deze_dag': "You've ticked off too much today. Try again tomorrow.",

@@ -348,12 +348,11 @@ describe.runIf(beschikbaar)('een bewijsfoto volgt zijn voltooiing', () => {
     //    belofte van 0230, die met 0315 bewust is vervangen.
     const voor = psql(`select count(*) from storage.objects where name = '${pad}'`);
     psql(`begin; set local storage.allow_delete_query = 'false';
-          delete from public.profiles where id = '${vertrekker}'; commit;`);
+          delete from auth.users where id = '${vertrekker}'; commit;`);
     const naObject = psql(`select count(*) from storage.objects where name = '${pad}'`);
     const naRij = psql(`select count(*) from public.completions where attachment_url = '${pad}'`);
     const wees = psql(`select count(*) from public.verlopen_bewijsfotos(500) where pad = '${pad}'`);
 
-    psql(`delete from auth.users where id = '${vertrekker}'`);
     psql(`delete from storage.objects where name = '${pad}'`);
 
     expect({ voor, naObject, naRij, wees }).toEqual({ voor: '1', naObject: '1', naRij: '0', wees: '1' });

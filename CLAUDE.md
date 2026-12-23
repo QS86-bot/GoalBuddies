@@ -621,6 +621,18 @@ Voordat er één feature gebouwd wordt:
      QS8-649 geland is én zijn eigen besluit er ruimte voor maakt. **Verleg ook deze
      grens niet als bijvangst.**
 
+     ⚠️ **Een derde benoemde uitzondering, besloten 22 en 23-12-2026 (QS8-987,
+     migratie 0367): de weekafsluiting.** Anders dan de eerste twee gaat deze over
+     **gebruikerstekst** en niet over een systeembericht. Wie zijn account opzegt,
+     neemt drie dingen mee: zijn weekafsluitingen, **de reacties van anderen
+     daaronder**, en zijn eigen reacties onder die van anderen. Het loopt via de
+     foreign keys (`on delete cascade`) en niet via `verwijder_mijn_account()`, dus
+     ook als een account buiten de app om verwijderd wordt. Dit draait 0035 bewust
+     terug: "wat zat tegen" kan over gezondheid gaan. Chatberichten, goedkeuringen
+     en De Ketting blijven zoals ze zijn. Uitleg in
+     `docs/decisions/2026-12-23-een-weekafsluiting-gaat-mee-met-het-account.md`.
+     **Verleg ook deze grens niet als bijvangst.**
+
    - **⚠️ Nooit `REPLICA IDENTITY FULL` op een tabel in de realtime-publicatie**
      (`completions`, `weekly_goals`, `chat_messages`). Supabase past RLS toe op
      INSERT en UPDATE, maar **niet op DELETE**: met `FULL` gaat bij een

@@ -77,6 +77,14 @@ describe.skipIf(!rlsTestsConfigured)('het antwoord op de gevoeligheidsvraag (036
     expect(await rijenVan(genoot)).toEqual([]);
   });
 
+  // `doelcoach` leest hier met de service-role-sleutel of een doel naar de AI mag (QS8-974). Kan hij het niet, dan weigert hij alles.
+  it('laat de server het antwoord lezen, op doel én eigenaar', async () => {
+    const lees = (wie: string) =>
+      adminDb().from('doel_gevoeligheid' as never).select('antwoord').eq('goal_id' as never, doel as never).eq('user_id' as never, wie as never);
+    expect(await lees(eigenaar.id)).toMatchObject({ error: null, data: [{ antwoord: 'ja' }] });
+    expect(await lees(genoot.id)).toMatchObject({ error: null, data: [] });
+  });
+
   it('bewaart "liever niet" als eigen waarde die als nee telt, en weigert elke andere', async () => {
     const zet = (antwoord: string) =>
       tabel(eigenaar).upsert({ goal_id: doel, antwoord } as never, { onConflict: 'goal_id' });

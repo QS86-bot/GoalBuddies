@@ -4,6 +4,7 @@ import {
   adminDb,
   anonDb,
   createTestUser,
+  koppelDoel as koppelAanGroep,
   registreerGroep,
   removeTestUsers,
   rlsTestsConfigured,

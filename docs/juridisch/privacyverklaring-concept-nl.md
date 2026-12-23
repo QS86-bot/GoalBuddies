@@ -182,19 +182,15 @@ eerst iemand anders beheerder.
   aandeel in De Ketting en het logboek van de groep. Wat je zelf in een tekst schreef, blijft staan, ook als daar een naam
   of iets over je gezondheid in staat.
 * **Blijft, zonder je naam:** je weekafsluitingen (wat je deed, wat tegenzat, wat je ging doen) en je reacties daarop.
-* **Blijft, met een nummer:** tellers die misbruik begrenzen. Daar staat het nummer van je oude account in, met een soort
-  en een aantal. Geen naam en geen tekst.
+* **Meteen weg:** de tellers van jouw account die misbruik begrenzen.
 * **Blijft, zonder jou, je doel of je tekst:** wat de Doelcoach kostte.
 * **Blijft nog staan:** je profielfoto.
 * Een kopie in onze back-up wordt na 30 dagen gewist.
 
 [NOG NIET GEBOUWD, QS8-987]
-Je weekafsluitingen worden mee gewist als je je account verwijdert.
+* **Ook weg:** je weekafsluitingen met alle reacties eronder, en de reacties die jij op weekafsluitingen van anderen
+  schreef.
 [/NOG NIET GEBOUWD, QS8-987]
-
-[NOG NIET GEBOUWD, QS8-988]
-De tellers met het nummer van je oude account worden mee opgeruimd.
-[/NOG NIET GEBOUWD, QS8-988]
 
 [NOG NIET GEBOUWD, QS8-970]
 Je profielfoto wordt na het verwijderen van je account gewist door de taak die elk uur draait.

@@ -73,7 +73,7 @@ import { neemUurjobSlot, slotAntwoord, toegangVan, type Slot } from '../_shared/
 const BIJLAGE_PAS_LIMIET = 500;
 
 /** De emmers die de opruimpas langsloopt. */
-const EMMERS = ['chatfotos', 'chatdocs', 'bewijsfotos', 'todofotos'] as const;
+const EMMERS = ['chatfotos', 'chatdocs', 'bewijsfotos', 'todofotos', 'avatars'] as const;
 type Emmer = (typeof EMMERS)[number];
 
 interface Profiel {
@@ -737,6 +737,34 @@ async function handelVastgelopenGoedkeuringenAf(db: Db): Promise<number> {
   return (alsnogGoedgekeurd as number | null) ?? 0;
 }
 
+// ⚠️⚠️ **De RPC-naam staat hier lettérlijk en komt niet uit de lus, en dat is
+//    een gemeten reparatie.** 📏 De eerste vorm zette de naam in het
+//    emmer-object en riep `db.rpc(emmer.rpc, …)` aan. Dat werkt, en het maakte
+//    `keten:controle` blind: die zoekt naar een letterlijke `.rpc('naam')`, dus
+//    hij meldde **allebei** de passen als functies zonder aanroeper — ook
+//    `verlopen_chatfotos()`, die er vóór deze wijziging gewoon een had. Een
+//    refactor die een grendel uitzet is erger dan de duplicatie die hij
+//    wegneemt; zelfde klasse als `storage-controle.mjs`, dat om dezelfde reden
+//    alleen letterlijke bucketnamen vindt.
+//
+// ⚠️ Wat de lus deelt, blijft de uitvoerende helft. Alleen het opvrágen is per
+//    emmer een eigen regel, en dat is precies één ternary.
+//
+// ⚠️ **`bewijsfotos` erbij sinds QS8-692 (0315).** Een bewijsfoto van een
+//    verwijderd account blijft als wees staan — `delete from storage.objects` in
+//    de cascade wordt op productie met 42501 geweigerd — en deze pas haalt hem
+//    met `storage.remove()` weg. De RPC geeft alleen objecten waarvan de
+//    eigenaar geen profiel meer heeft.
+// ⚠️ **`avatars` erbij sinds QS8-970 (0367)**, met dezelfde toets: alleen de
+//    profielfoto van een eigenaar zonder profiel.
+async function verlopenPaden(db: Db, emmer: Emmer) {
+  if (emmer === 'avatars') return await db.rpc('verlopen_avatars', { p_limiet: BIJLAGE_PAS_LIMIET });
+  if (emmer === 'bewijsfotos') return await db.rpc('verlopen_bewijsfotos', { p_limiet: BIJLAGE_PAS_LIMIET });
+  return emmer === 'chatfotos'
+    ? await db.rpc('verlopen_chatfotos', { p_limiet: BIJLAGE_PAS_LIMIET })
+    : await db.rpc('verlopen_chatdocs', { p_limiet: BIJLAGE_PAS_LIMIET });
+}
+
 /**
  * Ruimt de verlopen chatbijlagen op en geeft terug hoeveel er weg zijn en
  * hoeveel er niet weg konden.
@@ -805,6 +833,7 @@ async function ruimVerlopenBijlagenOp(db: Db): Promise<{ opgeruimd: number; misl
     chatdocs: 0,
     bewijsfotos: 0,
     todofotos: 0,
+    avatars: 0,
   };
 
   for (const emmer of EMMERS) {
@@ -869,6 +898,7 @@ async function ruimVerlopenBijlagenOp(db: Db): Promise<{ opgeruimd: number; misl
  */
 async function verlopenPaden(db: Db, emmer: Emmer) {
   if (emmer === 'todofotos') return await db.rpc('verlopen_todofotos', { p_limiet: BIJLAGE_PAS_LIMIET });
+  if (emmer === 'avatars') return await db.rpc('verlopen_avatars', { p_limiet: BIJLAGE_PAS_LIMIET });
   if (emmer === 'bewijsfotos') return await db.rpc('verlopen_bewijsfotos', { p_limiet: BIJLAGE_PAS_LIMIET });
   return emmer === 'chatfotos'
     ? await db.rpc('verlopen_chatfotos', { p_limiet: BIJLAGE_PAS_LIMIET })
