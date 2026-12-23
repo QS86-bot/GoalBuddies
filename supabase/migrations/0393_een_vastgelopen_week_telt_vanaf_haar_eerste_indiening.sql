@@ -1,4 +1,4 @@
--- 0367_een_vastgelopen_week_telt_vanaf_haar_eerste_indiening.sql — opnieuw indienen
+-- 0393_een_vastgelopen_week_telt_vanaf_haar_eerste_indiening.sql — opnieuw indienen
 -- maakt een week waarvan je zelf de buddy weghaalde niet meer automatisch
 -- goedgekeurd (QS8-1015).
 --
@@ -98,7 +98,7 @@ as $$
       (
         g.beoordelaar_weggehaald_op is not null
         and c.submitted_at is not null
-        -- ⚠️ **De eerste indiening van deze week, niet de actieve** (0367, QS8-1015).
+        -- ⚠️ **De eerste indiening van deze week, niet de actieve** (0393, QS8-1015).
         --    `dien_opnieuw_in()` geeft een nieuwe `submitted_at`; met `c.submitted_at`
         --    schoof de eigenaar zijn eigen handeling zo het venster uit.
         and g.beoordelaar_weggehaald_op > (
@@ -190,6 +190,6 @@ grant execute on function public.vastgelopen_goedkeuringen() to service_role;
 comment on function public.vastgelopen_goedkeuringen() is
   'Voltooiingen waar niemand meer op kan reageren. `beurt_bij_eigenaar` is waar als '
   'de eigenaar zélf de beoordelaars weghaalde (0147), gerekend vanaf de eerste '
-  'indiening van die week (0367), of als een actieve buddy op zijn antwoord wacht; '
+  'indiening van die week (0393), of als een actieve buddy op zijn antwoord wacht; '
   'keur_vastgelopen_goedkeuringen_goed() slaat die rijen over. Vertrekt de buddy uit '
   'zichzelf, dan blijft de auto-goedkeuring van 0135 gewoon werken.';

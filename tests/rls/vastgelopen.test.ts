@@ -111,7 +111,7 @@ async function verouder(completionId: string, dagen: number): Promise<void> {
     .eq('id', completionId);
   if (ingediend.error) throw new Error(`verouderen: ${ingediend.error.message}`);
 
-  // ⚠️ **Ook de eerdere indieningen van deze week.** Sinds 0367 leest de conditie de
+  // ⚠️ **Ook de eerdere indieningen van deze week.** Sinds 0393 leest de conditie de
   //    eerste ervan. Bleef die staan terwijl de rest terugschoof, dan lag hij ineens
   //    ná de stempel: een tijdlijn die niet bestaat, en gemeten een valse uitkomst.
   const eerdere = await admin
@@ -1162,13 +1162,13 @@ describe.skipIf(!rlsTestsConfigured)('een week die zijn beoordelaars kwijtraakt'
   });
 
   /**
-   * De naad tussen `dien_opnieuw_in()` en de termijn — QS8-1015, migratie 0367.
+   * De naad tussen `dien_opnieuw_in()` en de termijn — QS8-1015, migratie 0393.
    *
    * ⚠️ Beide onderdelen klopten los. Opnieuw indienen geeft een nieuwe
    *    `submitted_at`, en 0147 vergeleek de handeling van de eigenaar daarmee. Zo
    *    schoof hij zijn eigen handeling het venster van zeven dagen uit.
    */
-  describe('opnieuw indienen zet de klok van de eigenaar niet terug (0367)', () => {
+  describe('opnieuw indienen zet de klok van de eigenaar niet terug (0393)', () => {
     async function dienOpnieuwIn(o: Opstelling): Promise<void> {
       const { data, error } = await o.eigenaar.db.rpc('dien_opnieuw_in', {
         p_weekly_goal_id: o.weeklyGoalId,

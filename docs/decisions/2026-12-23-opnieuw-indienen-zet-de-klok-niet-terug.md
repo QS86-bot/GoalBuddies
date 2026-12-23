@@ -3,7 +3,7 @@
 **Datum:** 23-12-2026
 **Issue:** QS8-1015 (gevonden door B124 bij QS8-1011)
 **Besluit:** Quinten, 23-12-2026, reactie op QS8-1015: 1a en 2a.
-**Migratie:** `0367_een_vastgelopen_week_telt_vanaf_haar_eerste_indiening.sql`
+**Migratie:** `0393_een_vastgelopen_week_telt_vanaf_haar_eerste_indiening.sql`
 
 ## Wat er mis was
 
@@ -18,7 +18,7 @@ venster van zeven dagen. Beide onderdelen klopten los; de naad ertussen was niet
 
 Lokale stack, 23-12-2026, echte JWT's, klok teruggezet. "Goedgekeurd" is: door de termijn, +2, nul stemmen.
 
-| Weg | Voor 0367 | Na 0367 |
+| Weg | Voor 0393 | Na 0393 |
 |---|---|---|
 | indienen, zelf ontkoppelen, na 8 dagen opnieuw indienen | goedgekeurd | open, 0 |
 | idem, via de groep archiveren | goedgekeurd | open, 0 |
@@ -61,7 +61,7 @@ de afkoeling van 0147 en staat als rij van 02-09-2026 in `docs/ENGINEER-REVIEW.m
 
 ## Tests en ijking
 
-`tests/rls/vastgelopen.test.ts`, blok "opnieuw indienen zet de klok van de eigenaar niet terug (0367)": 42 tests in het
+`tests/rls/vastgelopen.test.ts`, blok "opnieuw indienen zet de klok van de eigenaar niet terug (0393)": 42 tests in het
 bestand, groen. Met de hand gebroken op 23-12-2026, telkens één mutatie:
 
 | Mutatie | Rood |
@@ -88,6 +88,6 @@ Alle vijf staan in `docs/ENGINEER-REVIEW.md`.
    valt, is een vraag voor Quinten.
 3. **Wie opruimt nadat zijn buddy zelf vertrok, krijgt ook een stempel.** `noteer_ontkoppeling()` kijkt of er ná het ontkoppelen
    nog een beoordelaar is, niet of er ervóór een was. Zonder opnieuw indienen bleef zo'n week al open. Met opnieuw indienen kwam
-   ze er toevallig wel door, en **die uitweg sluit 0367**. Er valt geen minpunt; een nieuwe buddy kan haar nog goedkeuren.
+   ze er toevallig wel door, en **die uitweg sluit 0393**. Er valt geen minpunt; een nieuwe buddy kan haar nog goedkeuren.
 4. **Een deel van een quorum eruit zetten** geeft geen stempel zolang iemand die al stemde lid blijft.
 5. **Een tweede groep met een inactieve buddy** houdt de stempel tegen; valt die groep later in slaap, dan volgt goedkeuring.

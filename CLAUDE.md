@@ -862,7 +862,7 @@ Voordat er één feature gebouwd wordt:
        hand heeft.
        Een al ingediende week waarvan de eigenaar daarna zelf de buddy weghaalde, valt
        hier niet onder en blijft open, ook na opnieuw indienen (besluit Quinten
-       23-12-2026, QS8-1015, 0367).
+       23-12-2026, QS8-1015, 0393).
 
     **Dit zijn er drie en niet meer.** Een vierde pad is een nieuw besluit onder
     grens 1. Meting in

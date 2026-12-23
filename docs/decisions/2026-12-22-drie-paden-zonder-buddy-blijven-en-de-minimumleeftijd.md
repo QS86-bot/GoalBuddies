@@ -59,7 +59,7 @@ beurt bij de eigenaar, dan wordt de week overgeslagen (0147).
 **Waarom het zo is:** anders blijft zo'n week voorgoed `pending`, door iets wat de eigenaar niet in de hand
 heeft (0135).
 
-⚠️ **Smaller sinds 23-12-2026 (QS8-1015, 0367):** opnieuw indienen opent dit pad niet meer voor wie zijn buddy zelf
+⚠️ **Smaller sinds 23-12-2026 (QS8-1015, 0393):** opnieuw indienen opent dit pad niet meer voor wie zijn buddy zelf
 weghaalde. Zie `docs/decisions/2026-12-23-opnieuw-indienen-zet-de-klok-niet-terug.md`.
 
 ⚠️ **Op een weekbelofte verandert dit pad vandaag niets rechtstreeks:** `pending` telt al als gehouden (pad 1).
