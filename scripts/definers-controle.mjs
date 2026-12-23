@@ -407,8 +407,9 @@ const REGISTER = new Map([
     'noteer_uitzetting_in_de_keten',
     'Triggerfunctie op `group_members` en `groups` (QS8-1027, besluit "ja, meetellen"). Schrijft alleen ' +
       '`goals.beoordelaar_weggehaald_op`, ook van een doel van een ánder dan `auth.uid()`: dat is het besluit. ' +
-      'De poort is `uitzetting_in_de_keten()`: alleen als de eigenaar zelf in deze week iemand eruit zette en de ' +
-      'drempel daarna nergens te halen is. Aangetrapt door de policies en RPC\'s op die twee tabellen.',
+      'De poort is `uitzetting_in_de_keten()`: alleen voor een open week die de stempel nog niet dekt, die nergens meer ' +
+      'te halen is, en die het mét de leden die de eigenaar in díe week zelf eruit zette wel was. Aangetrapt door de ' +
+      'policies en RPC\'s op die twee tabellen.',
   ],
   [
     'bevries_goedkeuringsdrempel',

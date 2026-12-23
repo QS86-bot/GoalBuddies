@@ -152,6 +152,9 @@ Daarbij is gekeken **welke** test rood werd, over `quorumgat.test.ts` en `vastge
 | KT4: het spook hoeft er bij de indiening niet al te zijn | 3: de drie nieuwkomertests |
 | KT5: ook een uitzetting door een ander telt als spook | 3: de drie tests met een andere beheerder |
 | KT6: niet alleen de laatste uitzetting telt | 1: telt alleen de laatste uitzetting |
+| R8a: de bevroren regels tellen niet mee in de kring | 1: de groep van het spook ontkoppelen |
+| R8b: een groep met een spook komt niet in de drempelgroepen | 2: de groep van het spook ontkoppelen en archiveren |
+| R8c: de stempel schuift ook op een week die hij al dekt | 1: een oude week die terecht vastzit (eerst 0: verouderen maakte B1 een nieuwkomer; de test zet `joined_at` nu mee terug) |
 | K2b: venster één dag te breed | 1: de must-allow "een andere week van hetzelfde doel volgt de groep zoals hij nu is" |
 
 De mutaties op triggerniveau uit de eerste ronde (elke trigger terug naar per doel, en tak 1 weg) gelden onveranderd. Ze
@@ -268,6 +271,29 @@ eigenaar wat er aan de hand is.
 
 📏 **Wie zelf vertrekt, laat geen rij achter** (`verlaat_groep()`). Wie eruit gezet werd, terugkwam en daarna zelf
 vertrok, kan dus geen spook meer zijn. Een aparte toets op `member_left` bleef bij breken groen en is weggelaten.
+
+### Security-review ronde 8, op het besluit
+
+Ronde 8 vond twee gemeten Middel-bevindingen, en beide zijn gerepareerd in dezelfde 0419:
+
+- **M1, de groep van het spook zelf weghalen.** De eigenaar zet B1 eruit in G terwijl N in H de week openhoudt,
+  ontkoppelt of archiveert daarna G, en N vertrekt. De spooktelling keek alleen naar groepen die nu gekoppeld en actief
+  zijn, dus de uitzetting viel uit de keten: +2 met nul stemmen. Nu zoekt `drempel_haalbaar(…, p_spoken)` een spook in
+  elke groep die nog gekoppeld is (ook gearchiveerd of slapend) en in elke groep die bij de indiening een bevroren
+  drempel kreeg (`completion_approval_rules`, die een ontkoppeling overleeft). Zo'n groep telt alleen mee als er een
+  spook in zit. Dat blijft binnen het besluit: zonder eigen uitzetting telt een weggehaalde groep niet.
+- **M2, de stempel schoof op en nam latere weken mee.** Dit was een regressie van de vorige commit. Zolang één oude
+  week terecht vastzat, zette de trigger bij élke ledenwijziging, ook van een vreemde, de stempel op nu. Omdat
+  `vastgelopen_goedkeuringen()` per doel kijkt, liep daarmee ook een latere week vast waarin de eigenaar niemand eruit
+  zette. Nu slaat `uitzetting_in_de_keten()` een week over die de stempel al dekt (dezelfde toets als in
+  `vastgelopen_goedkeuringen()`).
+
+  ⚠️ Eerst heb ik de voor-en-na-vorm van `beoordelaar_valt_weg()` geprobeerd. Die negeert een nieuwkomer die
+  vertrekt (ronde 4), en juist zo'n nieuwkomer kan de uitzetting maskeren: de M1-tests werden daarmee rood. Het besluit
+  telt de keten, dus de bewaking moest op de stempel zitten en niet op de handeling.
+
+De Laag-bevindingen L1, L2, L3 en L5 staan als rij in de ER, en de bestaande rij over het vertrek uit de organisatie
+(L4) is aangevuld.
 
 Een buddy eruit zetten die al goedkeurde en de laatste actieve buddy is, blijft een stempel. Dat is tak 1 van 0394, en
 besloten in QS8-1015.

@@ -152,6 +152,8 @@
 --    aanroep met vier argumenten blijft werken. De oude handtekening gaat eerst weg: anders zijn er twee functies en
 --    is een aanroep met vier argumenten dubbelzinnig.
 drop function if exists public.drempel_haalbaar(uuid, uuid, uuid, uuid);
+-- ⚠️ Een vorm met zes argumenten bestond kort op deze tak en is nooit uitgerold; de drop houdt een lokale stack schoon.
+drop function if exists public.drempel_haalbaar(uuid, uuid, uuid, uuid, boolean, timestamptz);
 
 create or replace function public.drempel_haalbaar(
   p_completion_id uuid,
@@ -166,20 +168,9 @@ stable
 security definer
 set search_path to 'public', 'pg_temp'
 as $$
-  with groepen as (
-    select l.group_id
-    from completions      c
-    join weekly_goals     w  on w.id = c.weekly_goal_id
-    join goal_group_links l  on l.goal_id = w.goal_id
-    join groups           gr on gr.id = l.group_id
-    where c.id = p_completion_id
-      and gr.status = 'active'
-    union
-    select p_groep where p_groep is not null
-  ),
   -- De indiening die deze drempel bevroor: de voltooiing zelf (security-review ronde 5; niet de eerste van de week,
   -- want na opnieuw indienen bepaalde wie er tussendoor bij kwam de drempel wél).
-  eerste as (
+  with eerste as (
     select c.submitted_at as op
     from completions c
     where c.id = p_completion_id
@@ -195,6 +186,62 @@ as $$
                         and we.cycle_start_date < w.cycle_start_date + 7
     join completions  e  on e.weekly_goal_id = we.id
     where c.id = p_completion_id
+  ),
+  -- De groepen waarin een spook kan zitten: elke groep die nu gekoppeld is (ook gearchiveerd of slapend), en elke
+  -- groep die bij deze indiening een bevroren drempel kreeg. ⚠️ Security-review ronde 8 (M1) mat dat de eigenaar
+  -- anders de groep van het spook ontkoppelt of archiveert terwijl een tweede groep de week openhoudt, en dat de
+  -- uitzetting dan uit de keten valt: +2 met nul stemmen. Zo'n groep telt hieronder alleen mee als er een spook in zit.
+  kring as (
+    select l.group_id
+    from completions      c
+    join weekly_goals     w on w.id = c.weekly_goal_id
+    join goal_group_links l on l.goal_id = w.goal_id
+    where p_spoken and c.id = p_completion_id
+    union
+    select r.group_id
+    from completion_approval_rules r
+    where p_spoken and r.completion_id = p_completion_id
+  ),
+  -- ⚠️⚠️ **Besluit Quinten 23-12-2026, "ja, meetellen"** (na security-review ronde 7; vervangt de ronde-6- en
+  --    ronde-7-tak). Met `p_spoken` telt ook elk lid dat de eigenaar zelf eruit zette ná de eerste indiening van
+  --    deze week en dat er bij deze indiening al was, in élke gekoppelde groep. Zat er zo'n uitzetting in de keten
+  --    en is de drempel daarna nergens te halen, dan is dat een stempel: ook als een ander daarna zelf vertrok, en
+  --    ook bij maskering over twee groepen. Wie zelf vertrok heeft geen rij meer en telt nooit. `kan_nog` filtert
+  --    daarna op wie nog kon stemmen of reageren.
+  spoken as (
+    select m.group_id, m.user_id
+    from group_members m
+    where p_spoken
+      and m.group_id in (select k.group_id from kring k)
+      and m.status   = 'inactive'
+      and m.user_id <> p_owner
+      and m.joined_at <= (select op from eerste)
+      and exists (
+        select 1
+        from group_events e
+        where e.group_id   = m.group_id
+          and e.subject_id = m.user_id
+          and e.event_type = 'member_removed'
+          and e.actor_id   = p_owner
+          and e.created_at > (select op from week_begin)
+          and e.created_at = (
+            select max(e2.created_at) from group_events e2
+            where e2.group_id = m.group_id and e2.subject_id = m.user_id and e2.event_type = 'member_removed'
+          )
+      )
+  ),
+  groepen as (
+    select l.group_id
+    from completions      c
+    join weekly_goals     w  on w.id = c.weekly_goal_id
+    join goal_group_links l  on l.goal_id = w.goal_id
+    join groups           gr on gr.id = l.group_id
+    where c.id = p_completion_id
+      and gr.status = 'active'
+    union
+    select p_groep where p_groep is not null
+    union
+    select distinct s.group_id from spoken s
   ),
   -- ⚠️ In de toestand ervóór (met `p_groep`) telt uit die groep alleen wie er bij deze indiening al was
   --    (security-review ronde 4). Een nieuwkomer bepaalde de bevroren drempel niet; hem eruit zetten mag een week
@@ -215,32 +262,7 @@ as $$
       and m.user_id  = p_lid
       and m.joined_at <= (select op from eerste)
     union
-    -- ⚠️⚠️ **Besluit Quinten 23-12-2026, "ja, meetellen"** (na security-review ronde 7; vervangt de ronde-6- en
-    --    ronde-7-tak). Met `p_spoken` telt ook elk lid dat de eigenaar zelf eruit zette ná de eerste indiening van
-    --    deze week en dat er bij deze indiening al was, in élke gekoppelde groep. Zat er zo'n uitzetting in de keten
-    --    en is de drempel daarna nergens te halen, dan is dat een stempel: ook als een ander daarna zelf vertrok, en
-    --    ook bij maskering over twee groepen. Wie zelf vertrok heeft geen rij meer en telt nooit. `kan_nog` filtert
-    --    daarna op wie nog kon stemmen of reageren.
-    select m.group_id, m.user_id
-    from group_members m
-    join groepen g on g.group_id = m.group_id
-    where p_spoken
-      and m.status   = 'inactive'
-      and m.user_id <> p_owner
-      and m.joined_at <= (select op from eerste)
-      and exists (
-        select 1
-        from group_events e
-        where e.group_id   = m.group_id
-          and e.subject_id = m.user_id
-          and e.event_type = 'member_removed'
-          and e.actor_id   = p_owner
-          and e.created_at > (select op from week_begin)
-          and e.created_at = (
-            select max(e2.created_at) from group_events e2
-            where e2.group_id = m.group_id and e2.subject_id = m.user_id and e2.event_type = 'member_removed'
-          )
-      )
+    select s.group_id, s.user_id from spoken s
   ),
   -- (a) nog niet gestemd, of (b) om toelichting gevraagd of ingetrokken: kan (na opnieuw indienen) nog stemmen.
   kan_nog as (
@@ -500,6 +522,11 @@ revoke all on function public.noteer_beoordelaar_weg_lid() from public, anon, au
 --    mét de eigen uitzettingen van de eigenaar in deze week wel, dan zet hij de stempel van díe eigenaar.
 --    Zonder eigen uitzetting in de keten gebeurt er niets: pad 3 blijft zoals het was.
 
+-- ⚠️ Vormen met vier en vijf argumenten bestonden kort op deze tak en zijn nooit uitgerold; de drops houden een lokale
+--    stack schoon.
+drop function if exists public.uitzetting_in_de_keten(uuid, uuid, uuid, uuid);
+drop function if exists public.uitzetting_in_de_keten(uuid, uuid, uuid, uuid, timestamptz);
+
 create or replace function public.uitzetting_in_de_keten(p_goal_id uuid, p_owner uuid)
 returns boolean
 language sql
@@ -507,22 +534,42 @@ stable
 security definer
 set search_path to 'public', 'pg_temp'
 as $$
+  -- ⚠️ Een week die de stempel al dekt, slaat hij over. Security-review ronde 8 (M2) mat dat de stempel anders bij
+  --    élke ledenwijziging (ook een vreemde die lid wordt en weer vertrekt) naar nu schoof zolang er één oude week
+  --    terecht vastzat, en daarmee een latere week zonder eigen uitzetting meenam: `beurt_bij_eigenaar` kijkt per
+  --    doel. "Dekt" is dezelfde toets als in `vastgelopen_goedkeuringen()`: de stempel valt na de eerste indiening
+  --    van die week min zeven dagen.
+  --    ⚠️ Geen voor-en-na-toets zoals in `beoordelaar_valt_weg()`: die negeert een nieuwkomer die vertrekt (ronde 4),
+  --    en juist zo'n nieuwkomer kan een eigen uitzetting maskeren (M1 van ronde 8). Het besluit telt de keten.
   select exists (
     select 1
     from completions  c
     join weekly_goals w on w.id = c.weekly_goal_id
+    join goals        g on g.id = w.goal_id
     where w.goal_id = p_goal_id
       and c.superseded_by is null
       and w.status = 'pending'
       and c.submitted_at is not null
+      and not (
+        g.beoordelaar_weggehaald_op is not null
+        and g.beoordelaar_weggehaald_op > (
+          select min(e.submitted_at)
+          from completions  e
+          join weekly_goals we on we.id = e.weekly_goal_id
+          where we.goal_id = w.goal_id
+            and we.cycle_start_date > w.cycle_start_date - 7
+            and we.cycle_start_date < w.cycle_start_date + 7
+        ) - interval '7 days'
+      )
       and not drempel_haalbaar(c.id, p_owner, null, null)
       and drempel_haalbaar(c.id, p_owner, null, null, true)
   );
 $$;
 
 comment on function public.uitzetting_in_de_keten(uuid, uuid) is
-  'Is een open week van dit doel nergens meer te halen, terwijl dat wel zo was met de leden die de eigenaar in die '
-  'week zelf eruit zette? Besluit Quinten 23-12-2026, "ja, meetellen" (0419, QS8-1027).';
+  'Is een open week van dit doel die de stempel nog niet dekt nergens meer te halen, terwijl hij mét de leden die '
+  'de eigenaar in die week zelf eruit zette wel te halen is? Besluit Quinten 23-12-2026, "ja, meetellen" (0419, '
+  'QS8-1027).';
 
 revoke all on function public.uitzetting_in_de_keten(uuid, uuid) from public, anon, authenticated;
 
