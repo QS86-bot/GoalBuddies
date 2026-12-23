@@ -120,14 +120,15 @@ export const ALLOWLIST = [
   },
   {
     regel: 'anon_security_definer_function_executable',
-    hoogstens: 2,
+    hoogstens: 1,
     reden:
-      'Sinds 0367 twee. `bewaar_proefplan` is het besluit van Quinten van 22-12-2026 (QS8-952, optie b): een ' +
+      '⚠️ Ná de uitrol van 0367 worden het er drie, en dan gaat dit plafond mee omhoog (docs/DEPLOY.md). ' +
+      '`wis_proefplan` trekt een bewaard proefplan weer in, alleen met de sleutel. `bewaar_proefplan` is het besluit van Quinten van 22-12-2026 (QS8-952, optie b): een ' +
       'bezoeker zonder account laat zijn proefplan zeven dagen staan. Een rem van 120 per uur voor iedereen ' +
       'samen, geen leesrecht, getest in tests/rls/proefplan-mee.test.ts. ' +
       'invite_preview is met opzet zonder sessie bereikbaar — je moet een ' +
       'uitnodiging kunnen bekijken vóór je een account hebt. Sinds 0131 met een ' +
-      'limiet (QS8-236). ⚠️ Een dérde oningelogde functie is een besluit dat ' +
+      'limiet (QS8-236). ⚠️ Elke ándere oningelogde functie is een besluit dat ' +
       'niemand genomen heeft; die hoort hier rood te worden.',
   },
   {

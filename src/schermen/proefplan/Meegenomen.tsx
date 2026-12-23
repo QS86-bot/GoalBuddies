@@ -68,7 +68,8 @@ function Keuze({ plan, profiel, userId }: { plan: WachtendProefplan; profiel: Pr
     doe(async () => {
       const uitkomst = await maakDoelVanProefplan(userId, plan.invoer, { categorie, datum }, userClock(profiel));
       if (!uitkomst.ok) return uitkomst.melding;
-      await wisMijnProefplan();
+      // Het doel staat er; lukt het wissen niet, dan één keer opnieuw. Anders nodigt de kaart uit tot een tweede doel.
+      if (!(await wisMijnProefplan()).ok) await wisMijnProefplan();
       router.replace(naEenNieuwDoel(uitkomst.waarde.goalId, uitkomst.waarde.volledig));
       return null;
     });

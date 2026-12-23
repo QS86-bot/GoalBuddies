@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import { ROUTE_AANMELDEN } from '@/modules/auth';
-import { bewaarProefplan, PROEFPLAN_BEWAARDAGEN, type ProefplanInvoer } from '@/modules/goals';
+import { bewaarProefplan, PROEFPLAN_BEWAARDAGEN, trekProefplanIn, type ProefplanInvoer } from '@/modules/goals';
 import { GevoeligheidsVraag, type Gevoeligheid } from '@/schermen/doel';
 import { t } from '@/shared/i18n';
 import { useTheme } from '@/shared/theme';
@@ -35,6 +35,15 @@ export function Meenemen({ invoer }: { readonly invoer: ProefplanInvoer }) {
     else setFout(uitkomst.melding);
   }
 
+  /** ⚠️ Eerst intrekken: bewaarde de bezoeker eerder een plan, dan hoort "zonder dit plan" dat ook te betekenen. */
+  async function zonder() {
+    if (slot.current) return;
+    slot.current = true;
+    await trekProefplanIn();
+    slot.current = false;
+    router.push(ROUTE_AANMELDEN);
+  }
+
   return (
     <Card>
       <Sectie kop={t('proefplan.mee_kop')}>
@@ -52,7 +61,7 @@ export function Meenemen({ invoer }: { readonly invoer: ProefplanInvoer }) {
           >
             {gevoelig === 'ja' ? t('proefplan.mee_knop_ja') : t('proefplan.mee_knop')}
           </Button>
-          <Button variant="secundair" block disabled={bezig} onPress={() => router.push(ROUTE_AANMELDEN)}>
+          <Button variant="secundair" block disabled={bezig} onPress={() => void zonder()}>
             {t('proefplan.mee_zonder')}
           </Button>
         </View>

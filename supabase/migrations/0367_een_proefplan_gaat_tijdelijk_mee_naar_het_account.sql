@@ -5,11 +5,14 @@
 -- ROLLBACK-PAD (wist de proefplannen die op dat moment wachten; ze zijn tijdelijk):
 --   select cron.unschedule('wis-verlopen-proefplannen');
 --   drop function if exists public.bewaar_proefplan(text, integer, text, text);
+--   drop function if exists public.wis_proefplan(text);
 --   drop function if exists public.mijn_proefplan(text);
 --   drop function if exists public.wis_mijn_proefplan();
 --   drop function if exists public.wis_verlopen_proefplannen(integer);
 --   drop table if exists public.proefplannen;
 --   drop function if exists public.proefplan_bewaartermijn();
+--   en `definer_bewaking()` terug naar de versie van 0249: anders meldt haar vijfde tak twee
+--   uitzonderingen die niets meer dekken.
 --   delete from public.dagtellers where soort = 'iedereen';
 --   alter table public.dagtellers drop constraint if exists dagtellers_soort_check;
 --   alter table public.dagtellers add constraint dagtellers_soort_check
@@ -22,8 +25,9 @@
 --
 -- `/proefplan` (QS8-937) bewaarde niets: wie zich daarna aanmeldde, begon opnieuw.
 --
--- ⚠️⚠️ **Dit is de tweede functie die zonder sessie uitvoerbaar is**, na
---    `invite_preview()`, en de eerste die zonder sessie schríjft. Drie grendels:
+-- ⚠️⚠️ **Dit zijn de tweede en derde functie die zonder sessie uitvoerbaar zijn**, na
+--    `invite_preview()`, en de eerste die zonder sessie schrijven: bewaren en weer
+--    intrekken. Drie grendels:
 --
 --    1. **De rem is van iedereen samen.** Een rem per bezoeker vraagt een kenmerk
 --       van die bezoeker. Een IP-adres bewaren we niet (het besluit), en een header
@@ -35,7 +39,7 @@
 --       krijgt het plan. Daarna geeft dezelfde sleutel een ander niets.
 --
 -- ⚠️ **De inhoud kan een gezondheidsgegeven zijn** ("stoppen met drinken"). Daarom
---    geen enkel leesrecht op de tabel, ook niet voor de eigenaar: alleen de drie
+--    geen enkel leesrecht op de tabel, ook niet voor de eigenaar: alleen de
 --    functies hieronder.
 -- ---------------------------------------------------------------------------
 
@@ -63,7 +67,7 @@ create table if not exists public.proefplannen (
   drukte        text not null,
   ervaring      text not null,
   verloopt_op   timestamptz not null,
-  constraint proefplannen_doel_len check (char_length(doel) between 3 and 200),
+  constraint proefplannen_doel_len check (char_length(btrim(doel)) >= 3 and char_length(doel) <= 200),
   constraint proefplannen_doel_geen_bidi check (doel = public.zonder_bidi(doel)),
   constraint proefplannen_doel_geen_nul_pixels check (doel = public.zonder_onzichtbaar_middenin(doel)),
   constraint proefplannen_doel_een_regel check (doel = public.zonder_regelovergang(doel)),
@@ -76,7 +80,7 @@ create index if not exists proefplannen_user_idx on public.proefplannen (user_id
 create index if not exists proefplannen_verloopt_idx on public.proefplannen (verloopt_op);
 
 comment on table public.proefplannen is
-  'Proefplannen van bezoekers, tijdelijk (QS8-952). Geen policy: alleen de drie proefplanfuncties. Geen IP-adres, geen apparaatkenmerk.';
+  'Proefplannen van bezoekers, tijdelijk (QS8-952). Geen policy: alleen de proefplanfuncties. Geen IP-adres, geen apparaatkenmerk.';
 
 alter table public.proefplannen enable row level security;
 revoke all on table public.proefplannen from public, anon, authenticated;
@@ -127,6 +131,27 @@ comment on function public.bewaar_proefplan(text, integer, text, text) is
 
 revoke all on function public.bewaar_proefplan(text, integer, text, text) from public, anon, authenticated;
 grant execute on function public.bewaar_proefplan(text, integer, text, text) to anon;
+
+-- 4b. Intrekken, zonder account: wie zich bedenkt vóór het aanmelden (security-review).
+--     ⚠️ Altijd hetzelfde antwoord: of de sleutel bestond, is er niet uit af te lezen.
+--     ⚠️ `user_id is null`: hangt het plan aan een account, dan beslist dat account.
+--     Geen rem: hij schrijft alleen met een sleutel die niet te raden is, en zoekt op een unieke index.
+create or replace function public.wis_proefplan(p_sleutel text)
+returns void
+language sql
+security definer
+set search_path to 'public', 'pg_temp'
+as $$
+  delete from proefplannen
+   where user_id is null
+     and sleutel_hash = encode(sha256(convert_to(left(p_sleutel, 100), 'UTF8')), 'hex')
+$$;
+
+comment on function public.wis_proefplan(text) is
+  'Trekt een bewaard proefplan in vóór het aan een account hangt, met de sleutel (QS8-952).';
+
+revoke all on function public.wis_proefplan(text) from public, anon, authenticated;
+grant execute on function public.wis_proefplan(text) to anon;
 
 -- 5. Ophalen, met account. De sleutel komt van de pagina of uit de aanmelding zelf
 --    (`raw_user_meta_data`): een bevestigingsmail opent vaak op een ander toestel.
@@ -226,3 +251,124 @@ begin
   end if;
 end
 $$;
+
+-- 8. De bewaking kent de twee functies die bewust voor `anon` openstaan. Lichaam van 0249,
+--    met alleen twee rijen in het register erbij.
+CREATE OR REPLACE FUNCTION public.definer_bewaking()
+ RETURNS TABLE(naam text, bezwaar text)
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+  with recursive
+  -- Elk lichaam één keer, zonder commentaarregels.
+  lichaam as (
+    select p.oid,
+           p.proname::text as fnaam,
+           regexp_replace(pg_get_functiondef(p.oid), '--[^' || chr(10) || ']*', '', 'g') as body
+    from pg_proc p
+    join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public'
+  ),
+  -- ⚠️⚠️ **Wie de aanroeper toetst, maar dat niet dóórgeeft** — QS8-181.
+  --    De recursie hieronder zegt: wie een toetser aanroept, erft diens toets.
+  --    Dat klopt bij een functie waarvan de hele uitkomst achter `auth.uid()`
+  --    hangt, zoals `is_group_member()`. Het klopt níet bij een functie waarvan
+  --    de toets één tak van een disjunctie is: `vereiste_goedkeuringen()` laat
+  --    sinds 0249 óók door wanneer `auth.uid()` leeg is (de rollover) of gelijk
+  --    aan het subject. Wie hém aanroept, weet daarmee niets over zijn eigen
+  --    aanroeper.
+  --
+  --    📏 Zonder deze lijst werd `goedkeuringsdrempel_gehaald()` stil een
+  --    "toetser" zodra 0249 landde — via `bevestigingsstand()` — en dan meldt
+  --    tak 4 hem niet meer als iemand zijn EXECUTE terugzet. Die stille
+  --    verzwakking is gemeten met de tweede helft van
+  --    `tests/rls/definer-aanroepertoets.test.ts`.
+  geen_delegatie(fnaam) as (
+    values ('vereiste_goedkeuringen')
+  ),
+  -- Wie de aanroeper toetst: zelf, of via een functie die het doet.
+  toetsers as (
+    select l.oid, l.fnaam
+    from lichaam l
+    where l.body like '%auth.uid()%'
+    union
+    select l.oid, l.fnaam
+    from lichaam l
+    join toetsers t on l.oid <> t.oid
+                   and l.body ~ ('\m' || t.fnaam || '[[:space:]]*\(')
+                   and t.fnaam not in (select g.fnaam from geen_delegatie g)
+  ),
+  -- Het register: bekend, benoemd, met reden en datum.
+  --
+  -- ⚠️ Een regel hier is een schuld en geen vrijstelling. Verdwijnt de reden,
+  --    dan hoort de regel weg — en tak 5 wordt rood zodra hij niets meer dekt.
+  uitzonderingen(fnaam, reden, sinds) as (
+    values
+      ('invite_preview',
+       'bewust open voor anon: een uitnodigingslink werkt vóór het inloggen (0019, 0080)',
+       '2026-08-16'),
+      ('bewaar_proefplan',
+       'bewust open voor anon: een bezoeker bewaart een proefplan vóór hij een account heeft, met een rem — QS8-952',
+       '2026-12-23'),
+      ('wis_proefplan',
+       'bewust open voor anon: wie zonder account bewaart, moet het ook zonder account kunnen intrekken; alleen met de sleutel — QS8-952',
+       '2026-12-23'),
+      ('groepsdatum',
+       'zit in group_overview() (INVOKER) en in de policy chain_links_select; een policy draait onder het recht van de aanroeper — QS8-289 deel B',
+       '2026-09-06')
+  )
+  select p.proname::text, 'geen set search_path'
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public'
+    and not exists (select 1 from unnest(coalesce(p.proconfig, '{}')) c where c like 'search\_path=%')
+  union all
+  select p.proname::text, 'pg_temp hoort achteraan in het zoekpad'
+  from pg_proc p
+  join pg_namespace n on n.oid = p.pronamespace
+  cross join lateral (
+    select c from unnest(coalesce(p.proconfig, '{}')) c where c like 'search\_path=%' limit 1
+  ) g(regel)
+  cross join lateral (select btrim(substring(g.regel from 13))) v(pad)
+  cross join lateral (select string_to_array(v.pad, ',')) d(delen)
+  where n.nspname = 'public'
+    and v.pad <> '""'
+    and (
+      coalesce(array_length(d.delen, 1), 0) < 2
+      or btrim(d.delen[array_length(d.delen, 1)]) <> 'pg_temp'
+    )
+  union all
+  select p.proname::text, 'uitvoerbaar door anon'
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public' and p.prosecdef
+    and has_function_privilege('anon', p.oid, 'execute')
+    and p.proname not in (select u.fnaam from uitzonderingen u)
+  union all
+  -- Tak 4 — de klasse van QS8-287/QS8-289.
+  select l.fnaam, 'definer, uitvoerbaar door authenticated, en toetst de aanroeper niet'
+  from lichaam l
+  join pg_proc p on p.oid = l.oid
+  where p.prosecdef
+    and has_function_privilege('authenticated', p.oid, 'execute')
+    and not exists (select 1 from toetsers t where t.oid = l.oid)
+    and l.fnaam not in (select u.fnaam from uitzonderingen u)
+  union all
+  -- Tak 5 — het register mag niet rotten.
+  select u.fnaam, 'staat als uitzondering geregistreerd (' || u.sinds || ') maar is geen bezwaar meer'
+  from uitzonderingen u
+  where not exists (
+    select 1
+    from lichaam l
+    join pg_proc p on p.oid = l.oid
+    where l.fnaam = u.fnaam
+      and p.prosecdef
+      and (
+        has_function_privilege('anon', p.oid, 'execute')
+        or (
+          has_function_privilege('authenticated', p.oid, 'execute')
+          and not exists (select 1 from toetsers t where t.oid = l.oid)
+        )
+      )
+  )
+  order by 1, 2;
+$function$;

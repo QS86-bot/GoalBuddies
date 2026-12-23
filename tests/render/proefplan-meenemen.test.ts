@@ -165,6 +165,25 @@ describe('bewaren op de proeftool', () => {
     expect(aanroepen('bewaar_proefplan')).toHaveLength(1);
   });
 
+  it('"zonder dit plan" trekt een eerder bewaard plan in, en de sleutel gaat niet mee', async () => {
+    const s = await proefscherm();
+    await s.klik(t('proefplan.mee_zonder'));
+    expect(db.rpc).not.toHaveBeenCalled();
+    await kies(t('gevoelig.ja'));
+    await s.klik(t('proefplan.mee_knop_ja'));
+    await s.klik(t('proefplan.mee_zonder'));
+    expect(aanroepen('wis_proefplan')).toEqual([['wis_proefplan', { p_sleutel: SLEUTEL }]]);
+    expect((await import('@/modules/goals')).proefplanSleutel()).toBeNull();
+  });
+
+  it('een tweede keer bewaren trekt het eerste plan in', async () => {
+    const s = await proefscherm();
+    await kies(t('gevoelig.nee'));
+    await s.klik(t('proefplan.mee_knop'));
+    await s.klik(t('proefplan.mee_knop'));
+    expect(db.rpc.mock.calls.map((c) => c[0])).toEqual(['bewaar_proefplan', 'wis_proefplan', 'bewaar_proefplan']);
+  });
+
   it('een ander plan vraagt een nieuw antwoord', async () => {
     const s = await proefscherm();
     await kies(t('gevoelig.nee'));
@@ -184,7 +203,10 @@ describe('bewaren op de proeftool', () => {
     expect(s.tekst()).toContain(t(melding));
     expect(router.push).not.toHaveBeenCalled();
     // ⚠️ `String()`: `JSON.stringify()` maakt van een Error `{}` en ziet de tekst dus nooit.
-    expect(db.meld.mock.calls.flat().map(String).join('|')).not.toContain(ZIN);
+    const gemeld = db.meld.mock.calls.flat().map(String).join('|');
+    expect(gemeld).not.toContain(ZIN);
+    // Een volle rem raakt elke bezoeker, dus die horen we te zien.
+    if (melding === 'proefplan.mee_vol') expect(gemeld).toContain('proefplan.rem');
   });
 });
 
@@ -257,6 +279,14 @@ describe('op het account', () => {
     expect(s.tekst()).not.toContain(ZIN);
   });
 
+  it('een volgende gebruiker van dezelfde pagina erft de sleutel niet', async () => {
+    const { bewaarProefplan, fetchMijnProefplan, proefplanSleutel } = await import('@/modules/goals');
+    await bewaarProefplan({ doel: ZIN, dagenPerWeek: 3, drukte: 'rustig', ervaring: 'nieuw' });
+    expect(proefplanSleutel()).toBe(SLEUTEL);
+    await fetchMijnProefplan();
+    expect(proefplanSleutel()).toBeNull();
+  });
+
   it('een fout bij het opnieuw laden geeft geen kaart meer', async () => {
     const s = await kaart();
     expect(s.tekst()).toContain(ZIN);
@@ -277,6 +307,14 @@ describe('op het account', () => {
     expect(stappen.every((x) => x.ai_generated === false && x.floor_text !== '')).toBe(true);
     expect(aanroepen('wis_mijn_proefplan')).toHaveLength(1);
     expect(String(router.replace.mock.calls[0]?.[0])).toContain(DOEL);
+  });
+
+  it('lukt het wissen niet, dan probeert het scherm het één keer opnieuw', async () => {
+    const s = await open();
+    db.rpc.mockResolvedValue({ data: null, error: { message: 'stuk' } });
+    await s.klik(t('proefplan.over_maak'));
+    expect(aanroepen('wis_mijn_proefplan')).toHaveLength(2);
+    expect(router.replace).toHaveBeenCalledTimes(1);
   });
 
   it('mislukt het doel, dan blijft het plan op de server staan', async () => {

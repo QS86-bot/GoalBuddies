@@ -18,6 +18,7 @@ export {
   bewaarProefplan,
   fetchMijnProefplan,
   proefplanSleutel,
+  trekProefplanIn,
   wisMijnProefplan,
   type WachtendProefplan,
 } from './proefplan-mee';

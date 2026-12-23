@@ -120,6 +120,7 @@ describe.skipIf(!beschikbaar)('een proefplan gaat mee naar het account (0367)', 
     it.each([
       ['bewaar_proefplan(text,integer,text,text)', 't', 'f'],
       ['mijn_proefplan(text)', 'f', 't'],
+      ['wis_proefplan(text)', 't', 'f'],
       ['wis_mijn_proefplan()', 'f', 't'],
       ['wis_verlopen_proefplannen(integer)', 'f', 'f'],
       ['proefplan_bewaartermijn()', 'f', 'f'],
@@ -161,6 +162,7 @@ describe.skipIf(!beschikbaar)('een proefplan gaat mee naar het account (0367)', 
 
   it.each([
     ['een te kort doel', { p_doel: 'ab' }],
+    ['een doel van spaties', { p_doel: '     ' }],
     ['een doel boven de 200', { p_doel: 'a'.repeat(201) }],
     ['een regelovergang', { p_doel: 'regel een\nregel twee' }],
     ['een schrijfrichtingsteken', { p_doel: 'hard\u202elopen' }],
@@ -225,6 +227,22 @@ describe.skipIf(!beschikbaar)('een proefplan gaat mee naar het account (0367)', 
     expect(await haal(alice, null)).toBeNull();
     expect(await haal(bob, null)).toMatchObject({ doel: 'het plan van bob' });
     expect(aantal()).toBe(2);
+  });
+
+  it('de bezoeker trekt zijn plan in zonder account: alleen met zijn sleutel, en niet als het al aan een account hangt', async () => {
+    const trekIn = async (sleutel: string) => {
+      const { data, error } = await met(anonDb()).rpc('wis_proefplan', { p_sleutel: sleutel });
+      expect(error).toBeNull();
+      return data;
+    };
+    const eerste = await sleutelVan({ p_doel: 'ingetrokken' });
+    const tweede = await sleutelVan({ p_doel: 'blijft staan' });
+    const gekoppeld = await sleutelVan({ p_doel: 'van alice' });
+    await haal(alice, gekoppeld);
+    const antwoorden = [await trekIn(eerste), await trekIn('f'.repeat(64)), await trekIn(gekoppeld)];
+    expect(new Set(antwoorden).size).toBe(1); // geen orakel
+    expect(psql("select string_agg(doel, ',' order by doel) from proefplannen").trim()).toBe('blijft staan,van alice');
+    expect(await haal(bob, tweede)).not.toBeNull();
   });
 
   it('gaat mee weg met het account', async () => {
