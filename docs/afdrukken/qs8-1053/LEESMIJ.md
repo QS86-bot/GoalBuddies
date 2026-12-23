@@ -6,14 +6,14 @@ donker.
 Sanne heeft twee weken van 14-12 ingediend:
 
 - **"Drie lessen Duolingo"** hangt aan Taalmaatjes (quorum 2). Femke keurde goed. Daarna zette Sanne Ruben eruit, die nog niet
-  gestemd had. Daarmee is de bevroren drempel niet meer te halen, en 0419 zet de stempel.
+  gestemd had. Daarmee is de bevroren drempel niet meer te halen, en 0428 zet de stempel.
 - **"Twee keer hardlopen"** hangt aan een andere groep en wacht gewoon op Joris.
 
 - `vandaag-*`: de kop van het blok met de eerste week.
 - `regel-*`: dezelfde week. Eronder staan tekst A en de knop "Naar het doel", en daaronder de gewone tweede week, zonder regel.
 
 **Wat dit is:** de echte webexport van deze tak (`expo export --platform web`) in Chromium. De lokale database draait erachter,
-met alle migraties tot en met 0420 en haar RLS. Ruben is eruit gezet met `verwijder_lid()` en het JWT van Sanne. Wat er onder
+met alle migraties tot en met 0431 en haar RLS. Ruben is eruit gezet met `verwijder_lid()` en het JWT van Sanne. Wat er onder
 de week staat, komt uit `mijn_weken_zonder_termijn()`.
 
 **Wat dit niet is:**

@@ -903,7 +903,7 @@ describe.skipIf(!rlsTestsConfigured)('de eigenaar haalt de stem weg die nog kon 
     );
   });
   /**
-   * ⚠️ **QS8-1053: tekst A op Vandaag.** `mijn_weken_zonder_termijn()` (0420) zegt de eigenaar welke van zijn open weken
+   * ⚠️ **QS8-1053: tekst A op Vandaag.** `mijn_weken_zonder_termijn()` (0431) zegt de eigenaar welke van zijn open weken
    *    niet vanzelf goedgekeurd worden. De stempel zelf blijft onleesbaar (0236); dit geeft alleen ids, en alleen aan
    *    de eigenaar. De belofte is dat de tekst zegt wat de termijn doet: staat hij er, dan keurt de termijn niet goed;
    *    staat hij er niet, dan is de week nog te halen of is er geen stempel.

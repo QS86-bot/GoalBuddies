@@ -1,4 +1,4 @@
--- 0420_de_eigenaar_leest_of_zijn_week_niet_vanzelf_wordt_goedgekeurd.sql — de eigenaar leest welke van zijn open weken niet vanzelf goedgekeurd worden, omdat zijn eigen handeling de bevroren drempel onbereikbaar maakte (QS8-1053, tekst A).
+-- 0431_de_eigenaar_leest_of_zijn_week_niet_vanzelf_wordt_goedgekeurd.sql — de eigenaar leest welke van zijn open weken niet vanzelf goedgekeurd worden, omdat zijn eigen handeling de bevroren drempel onbereikbaar maakte (QS8-1053, tekst A).
 --
 -- ROLLBACK-PAD:
 --   drop function if exists public.mijn_weken_zonder_termijn(uuid[]);
@@ -8,7 +8,7 @@
 -- Waar dit vandaan komt
 -- ---------------------------------------------------------------------------
 --
--- QS8-1027 (0419) zet de stempel `goals.beoordelaar_weggehaald_op` zodra een handeling van de eigenaar de bevroren
+-- QS8-1027 (0428) zet de stempel `goals.beoordelaar_weggehaald_op` zodra een handeling van de eigenaar de bevroren
 -- drempel van een open week onbereikbaar maakt. Pad 3 (`keur_vastgelopen_goedkeuringen_goed()`) keurt zo'n week dan
 -- niet meer vanzelf goed. 📏 Gemeten op de afdrukken van QS8-1027 (`docs/afdrukken/qs8-1027/`): Vandaag liet zo'n week
 -- staan onder "Wacht nog op je buddy", met "1 van 2", en zei nergens dat wachten niets meer oplevert. Besluit van
@@ -27,7 +27,7 @@
 -- ⚠️ **Twee voorwaarden, en ze moeten allebei waar zijn.**
 --    1. De stempel valt in het venster van deze week: dezelfde toets als de eerste helft van `beurt_bij_eigenaar` in
 --       `vastgelopen_goedkeuringen()` (0393, 0394), zodat de tekst zegt wat de termijn doet.
---    2. De drempel is nu nergens te halen (`drempel_haalbaar()`, 0419). Komt er na de stempel een nieuwe buddy bij, of
+--    2. De drempel is nu nergens te halen (`drempel_haalbaar()`, 0428). Komt er na de stempel een nieuwe buddy bij, of
 --       verlaagt de groep de regel, dan kan de week wél weer goedgekeurd worden, en dan zou tekst A liegen.
 --    ⚠️ Een doel zonder enige beoordelaar valt hier ook onder; het scherm toont dan de regel van QS8-1017 en niet
 --       deze. Dat onderscheid hoort bij het scherm, niet hier.
@@ -78,4 +78,4 @@ grant  execute on function public.mijn_weken_zonder_termijn(uuid[]) to authentic
 
 comment on function public.mijn_weken_zonder_termijn(uuid[]) is
   'Welke van de opgegeven open weken van de aanroeper niet vanzelf goedgekeurd worden, omdat zijn eigen handeling de '
-  'bevroren drempel onbereikbaar maakte. Alleen een id; de stempel blijft onleesbaar (0236). QS8-1053, zie 0420.';
+  'bevroren drempel onbereikbaar maakte. Alleen een id; de stempel blijft onleesbaar (0236). QS8-1053, zie 0431.';

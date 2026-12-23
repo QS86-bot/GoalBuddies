@@ -8,17 +8,17 @@ De afdrukken van de drie voorstellen staan in `docs/afdrukken/qs8-1027/`.
 
 ## 1. Waarom
 
-QS8-1027 (0419) zet de stempel zodra een handeling van de eigenaar de bevroren drempel van een open week onbereikbaar maakt.
+QS8-1027 (0428) zet de stempel zodra een handeling van de eigenaar de bevroren drempel van een open week onbereikbaar maakt.
 Pad 3 keurt zo'n week dan niet meer vanzelf goed. Op Vandaag bleef zo'n week staan onder "Wacht nog op je buddy", met "1 van
 de 2 bevestigd", en er stond nergens dat wachten niets meer oplevert.
 
 ## 2. Wat er gebouwd is
 
-- **0420, `mijn_weken_zonder_termijn(uuid[])`.** Dit is een security definer. Hij geeft alleen ids terug, alleen van de
+- **0431, `mijn_weken_zonder_termijn(uuid[])`.** Dit is een security definer. Hij geeft alleen ids terug, alleen van de
   aanroeper, en alleen voor open weken die aan twee voorwaarden voldoen:
   - de stempel valt in het venster van die week. Dat is dezelfde toets als de eerste helft van `beurt_bij_eigenaar` in
     `vastgelopen_goedkeuringen()`;
-  - de drempel is nu nergens te halen (`drempel_haalbaar()`, 0419).
+  - de drempel is nu nergens te halen (`drempel_haalbaar()`, 0428).
 
   Daarna volgen `revoke … from public, anon, authenticated` en `grant … to authenticated`. Meer dan honderd ids geeft een fout
   in plaats van een stille afkapping.
@@ -53,5 +53,5 @@ Elke grendel is apart met de hand gebroken. Telkens werd precies de bedoelde tes
 
 ## 5. Landen
 
-Deze tak bevat de tak van QS8-1027, want hij heeft `drempel_haalbaar()` uit 0419 nodig. Hij landt na #1064, en 0420 is een
+Deze tak bevat de tak van QS8-1027, want hij heeft `drempel_haalbaar()` uit 0428 nodig. Hij landt na #1064, en 0431 is een
 voorlopig nummer.

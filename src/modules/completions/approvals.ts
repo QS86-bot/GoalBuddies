@@ -605,8 +605,8 @@ export async function fetchBevestigingsstanden(
 /**
  * Welke van deze eigen open weken niet vanzelf goedgekeurd worden — QS8-1053, voor tekst A op Vandaag.
  *
- * ⚠️ **De database beslist, hier wordt niets nagebouwd.** `mijn_weken_zonder_termijn()` (0420) toetst de stempel in het
- *    venster van de week én dat de bevroren drempel nu nergens te halen is (`drempel_haalbaar()`, 0419). De stempel
+ * ⚠️ **De database beslist, hier wordt niets nagebouwd.** `mijn_weken_zonder_termijn()` (0431) toetst de stempel in het
+ *    venster van de week én dat de bevroren drempel nu nergens te halen is (`drempel_haalbaar()`, 0428). De stempel
  *    zelf is voor geen client leesbaar (0236); dit geeft alleen ids terug.
  *
  * ⚠️ Werpt niet, zoals `fetchBevestigingsstanden()`: dit is een bijschrift onder een week. Valt het weg, dan staat er
