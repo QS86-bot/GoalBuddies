@@ -33,6 +33,8 @@ interface Props {
   readonly inspring?: number;
   /** De inspringing van de rij zelf, als die afwijkt: een kop met een rondje staat ín de inspringing (QS8-996). */
   readonly kopInspring?: number;
+  /** De symboolknoppen van de kop (QS8-1000): rechts in dezelfde rij, na de i. */
+  readonly acties?: ReactNode;
 }
 
 /** Esc sluit de uitleg op web, zolang hij open is. */
@@ -47,7 +49,7 @@ function useEscSluit(open: boolean, sluit: () => void) {
   }, [open, sluit]);
 }
 
-export function Toelichting({ onderwerp, tekst, kop, inspring = 0, kopInspring = inspring }: Props) {
+export function Toelichting({ onderwerp, tekst, kop, inspring = 0, kopInspring = inspring, acties }: Props) {
   const [open, setOpen] = useState(false);
   useEscSluit(open, () => setOpen(false));
   return (
@@ -60,6 +62,7 @@ export function Toelichting({ onderwerp, tekst, kop, inspring = 0, kopInspring =
           uitgeklapt={open}
           onPress={() => setOpen((was) => !was)}
         />
+        {acties === undefined || acties === null || acties === false ? null : <View style={styles.acties}>{acties}</View>}
       </View>
       {open ? (
         <View testID="toelichting-tekst" accessibilityLiveRegion="polite" style={{ paddingLeft: inspring }}>
@@ -77,4 +80,5 @@ const styles = StyleSheet.create({
   rij: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   // Een lange kop breekt af in plaats van de i buiten beeld te duwen.
   kop: { flexShrink: 1 },
+  acties: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.blokGap - 3, marginLeft: 'auto' },
 });

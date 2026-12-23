@@ -236,7 +236,7 @@ export default function Weekafsluiting() {
             />
 
             {s.reactiesMeer ? (
-              <Button variant="secundair" block busy={meerBezig} onPress={() => void laadMeerReacties()}>
+              <Button symbool="chevron-down" variant="secundair" block busy={meerBezig} onPress={() => void laadMeerReacties()}>
                 {t('weekafsluiting.meer_reacties')}
               </Button>
             ) : null}
@@ -267,7 +267,7 @@ export default function Weekafsluiting() {
           </Button>
         </>
       ) : (
-        <Button variant="stil" block onPress={() => verlaat(() => router.replace(`/groep/${id}`))}>
+        <Button symbool="arrow-left" variant="stil" block onPress={() => verlaat(() => router.replace(`/groep/${id}`))}>
           {t('weekafsluiting.terug')}
         </Button>
       )}
@@ -445,7 +445,7 @@ function MijnAntwoorden({
           </>
         ) : (
           <View style={styles.acties}>
-            <Button variant="secundair" onPress={() => setOpen(true)}>
+            <Button symbool="check" variant="secundair" onPress={() => setOpen(true)}>
               {t('weekafsluiting.bijwerken')}
             </Button>
             <Button variant="stil" onPress={() => setWilWeg(true)}>
@@ -502,7 +502,7 @@ function MijnAntwoorden({
         );
       })}
 
-      <Button variant="primair" block busy={bezig === 'opslaan'} onPress={() => void bewaar()}>
+      <Button symbool="share-variant-outline" metTekst variant="primair" block busy={bezig === 'opslaan'} onPress={() => void bewaar()}>
         {t('weekafsluiting.delen')}
       </Button>
 
@@ -644,7 +644,7 @@ function AntwoordBlok({
           </Caption>
           <Body>{r.body}</Body>
           {r.author_id === userId ? (
-            <Button variant="stil" onPress={() => void weg(r.id)}>
+            <Button symbool="trash-can-outline" metTekst variant="gevaar" onPress={() => void weg(r.id)}>
               {t('weekafsluiting.weghalen')}
             </Button>
           ) : null}
@@ -660,7 +660,7 @@ function AntwoordBlok({
         maxLength={1000}
         placeholder={t('weekafsluiting.reactie_voorbeeld')}
       />
-      <Button
+      <Button symbool="send"
         variant="secundair"
         block
         busy={bezig}

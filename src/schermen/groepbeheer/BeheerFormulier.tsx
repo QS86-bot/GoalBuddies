@@ -167,7 +167,7 @@ export function BeheerFormulier({ ctx }: { readonly ctx: BeheerContext }) {
           onAnnuleer={opslaan.annuleer}
         />
       ) : (
-        <Button
+        <Button symbool="content-save-outline"
           variant="primair"
           block
           busy={opslaan.bezig}

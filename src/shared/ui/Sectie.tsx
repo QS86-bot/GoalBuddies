@@ -4,6 +4,7 @@ import { inspringing, space } from '../theme';
 
 import { Button } from './Button';
 import { EmptyState } from './EmptyState';
+import { Kopregel } from './Kopregel';
 import type { Kaartsymbool } from './kaartsymbolen';
 import { heeftGrofteWijzer, sectieInspringing } from './raakmaat';
 import { MetSymbool } from './Symboolrondje';
@@ -49,6 +50,8 @@ interface Props {
       }
     | null
     | undefined;
+  /** Losse symboolknoppen van deze kaart, rechts in de kop (QS8-1000, keuze 10). */
+  readonly acties?: React.ReactNode;
   readonly children?: React.ReactNode;
 }
 
@@ -61,13 +64,15 @@ function Kop({ kop, symbool }: Pick<Props, 'kop' | 'symbool'>) {
   );
 }
 
-export function Sectie({ kop, symbool, hulp, hulpNormaal = false, toelichting, fout, actie, leeg, children }: Props) {
+export function Sectie({ kop, symbool, hulp, hulpNormaal = false, toelichting, fout, actie, leeg, acties, children }: Props) {
   const inspring = symbool === undefined ? sectieInspringing(Platform.OS, heeftGrofteWijzer()) : inspringing.grof;
   return (
     <View testID="sectie" style={styles.sectie}>
       {toelichting === undefined ? (
         <View testID="sectie-kop" style={{ paddingLeft: symbool === undefined ? inspring : 0 }}>
-          <Kop kop={kop} symbool={symbool} />
+          <Kopregel acties={acties}>
+            <Kop kop={kop} symbool={symbool} />
+          </Kopregel>
         </View>
       ) : (
         <Toelichting
@@ -76,6 +81,7 @@ export function Sectie({ kop, symbool, hulp, hulpNormaal = false, toelichting, f
           kop={<Kop kop={kop} symbool={symbool} />}
           inspring={inspring}
           kopInspring={symbool === undefined ? inspring : 0}
+          acties={acties}
         />
       )}
       {hulp === undefined ? null : (

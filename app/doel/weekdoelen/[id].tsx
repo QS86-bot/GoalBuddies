@@ -29,6 +29,7 @@ import {
   Subheading,
   useAsync,
   Wachtbalk,
+  Knoppenrij,
   Toelichting,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
@@ -114,14 +115,11 @@ export default function Weekdoelcoach() {
         }
       </AsyncView>
 
-      <Button variant="stil" block onPress={() => router.replace(`/doel/${id}`)}>
-        {t('weekcoach.terug')}
-      </Button>
-
       {/* De instelroute heeft halverwege een uitgang nodig — QS8-211. */}
-      <Button variant="stil" block onPress={() => router.replace('/')}>
-        {t('nav.naar_overzicht')}
-      </Button>
+      <Knoppenrij>
+        <Button symbool="arrow-left" onPress={() => router.replace(`/doel/${id}`)}>{t('weekcoach.terug')}</Button>
+        <Button symbool="arrow-right" onPress={() => router.replace('/')}>{t('nav.naar_overzicht')}</Button>
+      </Knoppenrij>
     </Screen>
   );
 }
@@ -433,7 +431,7 @@ function Genereren({
             <Caption>{t('weekplan.overgenomen')}</Caption>
           ) : (
             <>
-              <Button
+              <Button symbool="calendar-check"
                 variant="primair"
                 block
                 busy={bezig === ALLES}
@@ -456,7 +454,7 @@ function Genereren({
             {toegevoegd.has(index) ? (
               <Caption>{t('weekcoach.toegevoegd')}</Caption>
             ) : (
-              <Button
+              <Button symbool="plus"
                 variant="secundair"
                 block
                 busy={bezig === index}
@@ -471,7 +469,7 @@ function Genereren({
         {fout === null ? null : <Caption danger>{fout}</Caption>}
 
         <View style={styles.knoppen}>
-          <Button
+          <Button symbool="refresh"
             variant="stil"
             onPress={() => {
               const volgende = ronde + 1;

@@ -87,7 +87,7 @@ export default function Deelnemen() {
         <Toelichting onderwerp={t('deelnemen.werkt_niet')} tekst={t('deelnemen.werkt_niet_uitleg')} />
       </Card>
 
-      <Button variant="stil" block onPress={terug}>
+      <Button symbool="arrow-left" variant="stil" block onPress={terug}>
         {t('deelnemen.terug')}
       </Button>
     </Screen>
