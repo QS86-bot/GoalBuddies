@@ -148,6 +148,7 @@
     "expo-linking": "~57.0.6",
     "expo-notifications": "~57.0.13",
     "expo-router": "~57.0.13",
+    "expo-sharing": "57.0.12",
     "expo-status-bar": "~57.0.1",
     "react": "19.2.3",
     "react-dom": "19.2.3",
@@ -156,6 +157,7 @@
     "react-native-screens": "~4.26.0",
     "react-native-svg": "15.15.4",
     "react-native-url-polyfill": "^4.0.0",
+    "react-native-view-shot": "5.1.0",
     "react-native-web": "^0.21.2",
     "zod": "^4.6.6"
   },
