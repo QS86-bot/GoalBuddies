@@ -78,7 +78,7 @@ async function volleTaak(tekst: string, groep: string, deel: boolean): Promise<s
   const id = await taak(alice, tekst, groep);
   const sleutel = { taakId: id, userId: alice.id };
   expect((await schrijfAfhandeldatum(los(alice), sleutel, '2027-01-15')).ok).toBe(true);
-  expect((await schrijfOmschrijving(los(alice), sleutel, `ZZ bij ${tekst}`)).ok).toBe(true);
+  expect((await schrijfOmschrijving(los(alice), sleutel, `ZZ bij ${tekst}`, null)).ok).toBe(true);
   if (deel) expect((await schrijfDeling(los(alice), id, groep)).ok).toBe(true);
   return id;
 }
