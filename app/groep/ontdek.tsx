@@ -14,7 +14,7 @@ import {
 } from '@/modules/buddies';
 import { categorieLabels } from '@/modules/goals';
 import { CATEGORIEEN, type Categorie } from '@/shared/categorieen';
-import { t } from '@/shared/i18n';
+import { t, tAantal } from '@/shared/i18n';
 import { space } from '@/shared/theme';
 import {
   AsyncView,
@@ -174,7 +174,7 @@ export default function GroepenOntdekken() {
         />
 
         {over === null ? null : (
-          <Caption>{over === 0 ? t('ontdek.over_op') : t('ontdek.over_nog', { aantal: over })}</Caption>
+          <Caption>{over === 0 ? t('ontdek.over_op') : tAantal('ontdek.over_nog', over)}</Caption>
         )}
       </Card>
 
@@ -185,7 +185,7 @@ export default function GroepenOntdekken() {
         isEmpty={(lijst) => lijst.length === 0}
         onRetry={herlaad}
         empty={{
-          title: t('ontdek.leeg_titel'),
+          symbool: 'mensen', title: t('ontdek.leeg_titel'),
           body: t('ontdek.leeg_tekst'),
         }}
       >

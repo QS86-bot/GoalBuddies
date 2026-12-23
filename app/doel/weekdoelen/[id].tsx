@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { type ComponentProps, useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { fetchJob, vraagWeekdoelen, weekdoelenUit, werkJobAf, type VoorstelWeekdoel } from '@/modules/ai';
@@ -15,7 +15,7 @@ import {
   type InterviewInvoer,
   type Mijlpaal,
 } from '@/modules/goals';
-import { t } from '@/shared/i18n';
+import { t, tAantal } from '@/shared/i18n';
 import { space } from '@/shared/theme';
 import {
   AsyncView,
@@ -31,6 +31,7 @@ import {
   Wachtbalk,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
+import { MetProfiel } from '@/schermen/profiel';
 
 /**
  * Weekstappen laten genereren onder één mijlpaal — QS8-41, PRD 3.4.
@@ -93,7 +94,7 @@ export default function Weekdoelcoach() {
         isEmpty={(s) => s.doel === null || s.mijlpaal === null}
         onRetry={herlaad}
         empty={{
-          title: t('weekcoach.leeg_titel'),
+          symbool: 'onbekend', title: t('weekcoach.leeg_titel'),
           body: t('weekcoach.leeg_tekst'),
         }}
       >
@@ -106,7 +107,7 @@ export default function Weekdoelcoach() {
                 <Caption>{t('weekcoach.zelfde_tien')}</Caption>
               </Card>
 
-              <Genereren doel={s.doel} mijlpaal={s.mijlpaal} antwoorden={s.antwoorden} />
+              <GenererenMetProfiel doel={s.doel} mijlpaal={s.mijlpaal} antwoorden={s.antwoorden} />
             </View>
           )
         }
@@ -121,6 +122,15 @@ export default function Weekdoelcoach() {
         {t('nav.naar_overzicht')}
       </Button>
     </Screen>
+  );
+}
+
+/** Zonder profiel is er geen klok, en dan deed de knop om een plan over te nemen stil niets (QS8-950). */
+function GenererenMetProfiel(props: ComponentProps<typeof Genereren>) {
+  return (
+    <MetProfiel>
+      <Genereren {...props} />
+    </MetProfiel>
   );
 }
 
@@ -399,7 +409,7 @@ function Genereren({
       <View style={styles.blokken}>
         <Card nested>
           <Sectie
-            kop={t('weekcoach.voorstellen', { aantal: stand.voorstellen.length })}
+            kop={tAantal('weekcoach.voorstellen', stand.voorstellen.length)}
             hulp={t('weekcoach.een_per_week')}
           >
           {/*

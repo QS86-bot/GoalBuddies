@@ -1,5 +1,6 @@
 import { t } from '@/shared/i18n';
 import { Screen } from '@/shared/ui';
+import { MetProfiel } from '@/schermen/profiel';
 import { Statistiekscherm } from '@/schermen/statistiek';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -8,7 +9,9 @@ export default function Statistiek() {
   useVolgTaal();
   return (
     <Screen title={t('statistiek.titel')} terug={{ naar: '/profiel' }}>
-      <Statistiekscherm />
+      <MetProfiel>
+        <Statistiekscherm />
+      </MetProfiel>
     </Screen>
   );
 }

@@ -3,6 +3,7 @@ import type { PropsWithChildren } from 'react';
 
 import { clientEnv } from '../src/lib/env';
 import { linkvoorbeeldTags } from '../src/shared/web/linkvoorbeeld';
+import { startmeldingScript } from '../src/shared/web/startmelding';
 
 /**
  * De HTML-schil om elke statisch geëxporteerde route — QS8-117.
@@ -66,6 +67,10 @@ export default function Root({ children }: PropsWithChildren) {
              `ScrollView`-gebruik. Weghalen breekt de scroll op web.
         */}
         <ScrollViewStyleReset />
+
+        {/* ⚠️ QS8-949: laadt de bundel niet, dan toont dit een melding met een herlaadknop.
+            Los van de bundel, en pas na een grens die een trage start met rust laat. */}
+        <script dangerouslySetInnerHTML={{ __html: startmeldingScript() }} />
       </head>
       <body>{children}</body>
     </html>
