@@ -77,5 +77,8 @@ bijwerken.
 - `src/lib/database.types.ts` kent de tabellen pas na de uitrol. Tot dan leest
   `src/modules/todos/taakvelden.ts` ongetypeerd, met een wekker in
   `tests/beloftes/typebrug-register.ts`.
+- **Vraag aan Quinten:** mag de omschrijving naar elke groep waarmee je de taak
+  deelt, ook een teamgroep of een automatisch gevormde groep? Vandaag staat er
+  geen extra beperking in. Er is nog geen scherm dat kan delen.
 - Er is nog geen scherm waarop een groepsgenoot een gedeelde taak ziet. Een
   gedeelde omschrijving heeft dus ook na QS8-908 nog geen lezer in de app.

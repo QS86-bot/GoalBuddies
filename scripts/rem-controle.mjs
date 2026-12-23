@@ -129,7 +129,7 @@ export const ZONDER_REM = {
  * @type {Record<string, string>}
  */
 export const AFWIJKENDE_GRENS = {
-  rem_omschrijvingen:
+  todo_omschrijvingen:
     'Vast op 20 en niet op een dagplafond: een omschrijving is er hoogstens één per taak, en de datalaag schrijft er ' +
     'altijd precies één. 📏 Gemeten 23-12-2026 (QS8-906) met 200 eigen taken: zonder rem schreef een PATCH van 8 kB ' +
     'op alle rijen 1,6 MB, en liet een geweigerde INSERT 1,6 MB achter.',

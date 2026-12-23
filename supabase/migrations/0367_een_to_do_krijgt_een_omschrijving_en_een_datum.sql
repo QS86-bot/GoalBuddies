@@ -433,15 +433,15 @@ AS $function$
       --    de taak die hij deelt, en `pin_taak()` leest hem om precies díe rij
       --    door te laten. Twee functies, één sleutel: de zetter en de lezer.
       ('app.taak_gedeeld',             array['zet_taakzichtbaarheid', 'pin_taak']),
+      -- ⚠️ Uit 0367 (QS8-906). De eerste rem zonder dagteller ernaast: een vaste grens van twintig per verzoek.
+      ('app.rem_omschrijvingen',       array['rem_omschrijvingen']),
       -- ⚠️ Uit 0276 (QS8-496). De achttiende dagteller krijgt zijn rem, en dus
       --    zijn sleutel. 📏 Deze regel is er niet uit voorzorg bij gezet maar
       --    omdat de derde tak hieronder rood stond: `rem_blokkades -> noemt
       --    app.rem_blokkades, een app.-sessiesleutel die in geen enkel register
       --    van deze teller staat`, met vier testasserties in drie bestanden
       --    eronder. Precies waar die tak voor gebouwd is.
-      ('app.rem_blokkades',            array['rem_blokkades']),
-      -- ⚠️ Uit 0367 (QS8-906). De eerste rem zonder dagteller ernaast: een vaste grens van twintig per verzoek.
-      ('app.rem_omschrijvingen',       array['rem_omschrijvingen'])
+      ('app.rem_blokkades',            array['rem_blokkades'])
   ),
   bekend as (
     select p.proname::text as naam, s.instelling, s.toegestaan
