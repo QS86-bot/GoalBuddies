@@ -81,6 +81,14 @@ export function vondsten(pad, inhoud) {
  */
 export const BEKEND = [
   {
+    pad: 'tests/rls/dagzet-in-een-groep.test.ts',
+    reden:
+      'In-transactie: de `disable`, één poging als `authenticated` en de `rollback` ' +
+      'zitten in één `psql()`-aanroep, dus er commit niets. Het slot op `daily_moves` ' +
+      'leeft één `insert` lang, zonder wachtmoment en zonder tweede aanroep. Een ' +
+      'gelijktijdige run die daar schrijft, wacht hooguit de `lock_timeout` van 3 s.',
+  },
+  {
     pad: 'tests/rls/lidmaatschapsgrens.test.ts',
     reden:
       'In-transactie: de `disable`, de poging als `authenticated` en de `rollback` ' +

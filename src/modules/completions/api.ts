@@ -255,13 +255,11 @@ export async function zetDagzet(
   const { body, weekly_goal_id, group_id } = gevalideerd.data;
   const db = dagzetDb();
   // ⚠️ Twee vormen: zonder groep gaat de sleutel niet mee, zodat een privé-Dagzet ook werkt op een database zonder 0371.
-  const invoeging =
+  const rij = { user_id: userId, body, weekly_goal_id, local_date: localDate };
+  const { data, error } =
     group_id === null
-      ? db.from('daily_moves').insert({ user_id: userId, body, weekly_goal_id, local_date: localDate })
-      : db.from('daily_moves').insert({ user_id: userId, body, weekly_goal_id, local_date: localDate, group_id });
-  const { data, error } = await invoeging
-    .select('*')
-    .single();
+      ? await db.from('daily_moves').insert(rij).select('*').single()
+      : await db.from('daily_moves').insert({ ...rij, group_id }).select('*').single();
 
   if (error) {
     reportError(error, 'moves.create', { user_id: userId });
