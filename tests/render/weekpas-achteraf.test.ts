@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vite
 
 import { opmaaktaal, t } from '@/shared/i18n';
 
-import { focus, renderScherm, ruimAllesOp } from './scherm';
+import { focus, openToelichtingen, renderScherm, ruimAllesOp } from './scherm';
 
 /**
  * Het aanbod "weekpas achteraf inzetten" in het weekpasblok van Vandaag — QS8-827.
@@ -91,6 +91,7 @@ describe('het aanbod in het weekpasblok', () => {
 
     expect(scherm.knoppen()).toContain(t('weekpas.achteraf_knop'));
     expect(scherm.tekst()).toContain(t('weekpas.achteraf_reeks_meer', { n: 5 }));
+    await openToelichtingen();
     expect(scherm.tekst()).toContain(t('weekpas.achteraf_twee_routes'));
     expect(scherm.knoppen().indexOf(t('weekpas.achteraf_adempauze_knop'))).toBeGreaterThanOrEqual(0);
     expect(scherm.knoppen().indexOf(t('weekpas.achteraf_adempauze_knop'))).toBeLessThan(
@@ -203,7 +204,7 @@ describe('het aanbod in het weekpasblok', () => {
     const scherm = await toon({ standen: new Map([['g-1', doelStand('g-1', {}, 0)]]) });
 
     expect(scherm.knoppen()).not.toContain(t('weekpas.achteraf_knop'));
-    expect(scherm.tekst()).not.toContain(t('weekpas.achteraf_adempauze_knop'));
+    expect(scherm.knoppen()).not.toContain(t('weekpas.achteraf_adempauze_knop'));
   });
 
   it('toont geen aanbod als het venster al voorbij is', async () => {
