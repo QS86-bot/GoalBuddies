@@ -6,7 +6,6 @@ import { t } from '@/shared/i18n';
 import {
   Body,
   Button,
-  Caption,
   Card,
   Field,
   Screen,
@@ -62,24 +61,24 @@ export default function Deelnemen() {
           autoCorrect={false}
           placeholder="VYHC-2X9G-SRVH"
           {...(fout === null ? {} : { error: fout })}
+          /*
+            ⚠️ Hier stond een gedachtestreepje als plaatshouder (QS8-218). Een
+               leesteken dat "nog niets" moet betekenen, is voor een schermlezer
+               een streepje en verder niets; een zin zegt het wel.
+          */
+          onderschrift={
+            invoer.trim() === ''
+              ? undefined
+              : toonCode(invoer) === ''
+                ? t('deelnemen.nog_niet_herkend')
+                : t('deelnemen.herkend', { code: toonCode(invoer) })
+          }
+          knoppen={
+            <Button variant="primair" busy={bezig} onPress={() => void verzend()}>
+              {t('deelnemen.knop')}
+            </Button>
+          }
         />
-
-        {/*
-          ⚠️ Hier stond een gedachtestreepje als plaatshouder (QS8-218). Een
-             leesteken dat "nog niets" moet betekenen, is voor een schermlezer
-             een streepje en verder niets; een zin zegt het wel.
-        */}
-        {invoer.trim() === '' ? null : (
-          <Caption>
-            {toonCode(invoer) === ''
-              ? t('deelnemen.nog_niet_herkend')
-              : t('deelnemen.herkend', { code: toonCode(invoer) })}
-          </Caption>
-        )}
-
-        <Button variant="primair" block busy={bezig} onPress={() => void verzend()}>
-          {t('deelnemen.knop')}
-        </Button>
       </Card>
 
       <Card nested>
@@ -87,7 +86,7 @@ export default function Deelnemen() {
         <Body muted>{t('deelnemen.werkt_niet_uitleg')}</Body>
       </Card>
 
-      <Button variant="stil" block onPress={terug}>
+      <Button symbool="arrow-left" variant="stil" block onPress={terug}>
         {t('deelnemen.terug')}
       </Button>
     </Screen>
