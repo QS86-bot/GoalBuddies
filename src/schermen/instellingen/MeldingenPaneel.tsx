@@ -34,6 +34,8 @@ import { opmaaktaal, t, type Sleutel } from '@/shared/i18n';
 import { toonTijd, verschovenUur } from '@/shared/time';
 import { Body, Button, Caption, Card, Choice, Field, Subheading, Sectie, Toelichting } from '@/shared/ui';
 
+import { PorMeldingRij } from './PorMeldingRij';
+
 /** Het opslaan van de herinnering: bezig, fout en "bewaard" op één plek. */
 function useHerinneringBewaren(userId: string, onOpgeslagen: (profiel: ProfielRij) => void) {
   const [bezig, setBezig] = useState(false);
@@ -297,8 +299,11 @@ export function HerinneringInstelling({
  *    in een vervolgissue, samen met het moment waarop Quinten de vlag aanzet. Let
  *    op: die kolom staat standaard UIT, en `!== false` hieronder zou een
  *    ontbrekend veld als aan tonen.
+ *
+ * ⚠️ `por_received` valt af omdat hij zijn eigen rij heeft (`PorMeldingRij`): opt-in, achter een vlag, en grijs bij
+ *    Samenvatting (QS8-976).
  */
-type Zichtbaar = Exclude<Melding, 'nudge' | 'commitment_reverted' | 'group_digest'>;
+type Zichtbaar = Exclude<Melding, 'nudge' | 'commitment_reverted' | 'group_digest' | 'por_received'>;
 
 const MELDINGSOORT_TEKST: Readonly<Record<Zichtbaar, Sleutel>> = {
   approval_request: 'meldingsoort.approval_request',
@@ -386,7 +391,7 @@ export function MeldingsoortenInstelling({
             elkaar (QS8-321). De uitsluiting staat in `Zichtbaar` hierboven, zodat
             `tsc` klaagt zodra iemand hem tóch als eigen soort wil tonen. */}
         {MELDINGSOORTEN.filter(
-          (s): s is Zichtbaar => s !== 'nudge' && s !== 'commitment_reverted' && s !== 'group_digest',
+          (s): s is Zichtbaar => s !== 'nudge' && s !== 'commitment_reverted' && s !== 'group_digest' && s !== 'por_received',
         ).map((soort) => {
           // `Zichtbaar` sluit group_digest uit; de kolom ontbreekt in de types tot 0310 is uitgerold.
           const kolom = VOORKEUR_PER_SOORT[soort] as Exclude<
@@ -405,6 +410,7 @@ export function MeldingsoortenInstelling({
         })}
 
         <Caption>{t('meldingsoort.getuige_uitleg')}</Caption>
+        <PorMeldingRij profiel={profiel} userId={userId} onOpgeslagen={onOpgeslagen} />
         {fout === null ? null : <Caption danger>{fout}</Caption>}
       </Sectie>
     </Card>

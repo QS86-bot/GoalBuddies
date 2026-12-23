@@ -46,7 +46,8 @@ De schakeltekst zegt de ontvanger dat de knop verdwijnt.
 ## Wat niet gebouwd is
 
 - **De push.** Een nieuwe uitgaande stroom (grens 1). Komt apart, achter een vlag die `false` geeft, met opt-in en
-  alleen bij meldingsrust `direct`.
+  alleen bij meldingsrust `direct`. **Gebouwd in QS8-976 (23-12-2026)**, zie
+  `docs/decisions/2026-12-23-een-por-belt-hooguit-een-keer-en-zegt-niet-wie.md`.
 - **De terugmelding aan de gever** ("die is aan de slag", plus applaus), die het issue wel noemt. Dan wordt het
   uitblijven ervan een signaal over andermans week. Voorgelegd aan Quinten via de orchestrator.
 

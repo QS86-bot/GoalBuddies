@@ -17,11 +17,11 @@ import {
  *    ook niet met één API-verzoek** (domeinregel 7: hoe iemand groepsnieuws wil, zegt iets
  *    over die persoon). RLS kan geen kolommen beperken; de kolomgrant van 0089 houdt het dicht.
  *    Rood gemaakt met de hand: `grant select (meldingsrust) on public.profiles to
- *    authenticated;` in 0367 -> "laat een groepsgenoot de kolom niet lezen" en "…ook niet met
+ *    authenticated;` in 0369 -> "laat een groepsgenoot de kolom niet lezen" en "…ook niet met
  *    een ster" vallen om.
  *
  * ⚠️ **De tweede belofte is dat de bestaande stand niet verandert:** een profiel dat niets
- *    koos, staat op `direct`. Rood gemaakt met de hand: `default 'samenvatting'` in 0367 ->
+ *    koos, staat op `direct`. Rood gemaakt met de hand: `default 'samenvatting'` in 0369 ->
  *    "geeft een nieuw profiel direct" valt om.
  *
  * ⚠️ **De derde is de naad tussen TypeScript en database:** `MELDINGSRUST` is een kopie van de

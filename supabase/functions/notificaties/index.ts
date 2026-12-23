@@ -26,6 +26,7 @@ import { heldregel } from '../_shared/helden/stemteksten.ts';
 import { isHeldsleutel, type Heldsleutel, type Trigger } from '../_shared/helden/helden.ts';
 import {
   berichtVoor,
+  porpushToegestaan,
   GROEPSDIGEST_UUR,
   meldingPoortReden,
   nudgeBericht,
@@ -192,6 +193,10 @@ interface Profiel {
   notify_commitment_witness: boolean;
   /** Opt-in groepsdagmelding (migratie 0310, QS8-755); standaard false. */
   notify_group_digest: boolean;
+  /** Opt-in pushmelding bij een por (migratie 0370, QS8-976); standaard false. */
+  notify_por: boolean;
+  /** `direct` of `samenvatting` (migratie 0369). Alleen de porpush leest dit. */
+  meldingsrust: string;
   /** Het stille venster in hele uren (migratie 0238, QS8-406). */
   quiet_from: number | null;
   quiet_to: number | null;
@@ -543,7 +548,7 @@ async function profielenPagina(
     //    QS8-688, Laag 4: *wordt zwaarder als er tussen het lezen van de tokens
     //    en het versturen langer gewacht wordt*).
     // deno-fmt-ignore
-    .select('id, tz, week_start_day, reminder_enabled, reminder_time, reminder_tone, feeling, locale, notify_approval_request, notify_approval_received, notify_cycle_summary, notify_commitment_witness, notify_group_digest, quiet_from, quiet_to, push_tokens!inner(user_id)');
+    .select('id, tz, week_start_day, reminder_enabled, reminder_time, reminder_tone, feeling, locale, notify_approval_request, notify_approval_received, notify_cycle_summary, notify_commitment_witness, notify_group_digest, notify_por, meldingsrust, quiet_from, quiet_to, push_tokens!inner(user_id)');
 
   if (laatste !== null) vraag = vraag.gt('id', laatste);
   else if (grens.vanaf !== null) vraag = vraag.gte('id', grens.vanaf);
@@ -611,6 +616,7 @@ async function meldEenProfiel(
   await stuurGetuigenissen(ronde);
   await stuurTeruggedraaideStraffen(ronde);
   await stuurGroepsdigest(ronde);
+  await stuurPorpush(ronde);
 
   return 'gedaan';
 }
@@ -1229,6 +1235,39 @@ async function stuurGroepsdigest(ronde: Meldronde): Promise<void> {
   }
 }
 
+/**
+ * De pushmelding bij een por — QS8-976. Hij lift mee met deze uurjob; er is geen eigen verzendroute.
+ *
+ * ⚠️ De job weet niet wie er porde en vraagt het ook niet: `porpush_voor()` geeft alleen ja of nee. Geen
+ *    `metHeldenstem()`, want de tekst ligt vast (besluit Quinten, 23-12-2026).
+ *
+ * ⚠️ **Stille uren stellen uit.** `stuur()` schrijft dan geen rij, dus de eerste ronde erna vraagt het opnieuw. Is de
+ *    por intussen gezien of ouder dan 24 uur, dan zegt de database nee.
+ *
+ * ⚠️⚠️ **Deze soort telt niet mee in `tel()`.** Het antwoord van de job staat bij de reserverun in een openbaar
+ *    Actions-log. Een gever die vlak ervoor porde, zou aan `verstuurd: 1` of `onderdrukt: 1` zien dat de ander de
+ *    melding aan heeft staan (security-review). Mislukt het versturen, dan staat dat al in de console.
+ */
+async function stuurPorpush(ronde: Meldronde): Promise<void> {
+  const { db, profiel, apparaten, inStilte, nu, lokaleDatum } = ronde;
+
+  if (!porpushToegestaan(profiel)) return;
+  if (!(await porpushVoor(db, profiel.id, lokaleDatum))) return;
+
+  await stuur(db, {
+    opruim: ronde.opruim,
+    userId: profiel.id,
+    apparaten,
+    voorkeuren: profiel,
+    inStilte,
+    nu,
+    soort: 'por_received',
+    bericht: berichtVoor('por_received', {}, taalVan(profiel)),
+    lokaleDatum,
+    refId: null,
+  });
+}
+
 // ---------------------------------------------------------------------------
 // De vragen die de regels stellen
 // ---------------------------------------------------------------------------
@@ -1545,6 +1584,19 @@ async function openBeoordelingen(
   return gevonden.map((r) => ({ completionId: r.completion_id, naam: r.owner_name ?? '' }));
 }
 
+/** Hoort deze gebruiker nu een porpush te krijgen, via `porpush_voor()` (0370)? Bij een fout: nee. */
+async function porpushVoor(db: Db, userId: string, lokaleDatum: string): Promise<boolean> {
+  const { data, error } = await (db as unknown as {
+    rpc: (n: string, a: object) => Promise<{ data: unknown; error: { message: string } | null }>;
+  }).rpc('porpush_voor', { p_user_id: userId, p_lokale_datum: lokaleDatum });
+
+  if (error) {
+    console.error(`porpush opvragen mislukte voor een gebruiker: ${error.message}`);
+    return false;
+  }
+  return data === true;
+}
+
 /** Groepen met positief nieuws voor deze gebruiker, via `groepsdigest_voor()` (0310). */
 async function groepenMetNieuws(
   db: Db,
@@ -1855,6 +1907,9 @@ async function stuurExpo(
     // De diepe link. `expo-router` leest dit uit `data.pad`.
     data: { pad: bericht.pad, soort },
     sound: 'default',
+    // Een por van gisteren hoort niet alsnog te bellen op een toestel dat uit stond (besluit 6, QS8-976). Zes uur,
+    // zoals web push. De andere soorten houden Expo's standaard.
+    ...(soort === 'por_received' ? { ttl: 6 * 60 * 60 } : {}),
   }));
 
   try {

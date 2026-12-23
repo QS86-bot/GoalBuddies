@@ -1232,12 +1232,14 @@ export const nl = {
   'mensen.uitleg': 'Je zoekt op het begin van de naam. Je ziet alleen mensen die dit zelf hebben aangezet.',
   'meldingsoort.titel': 'Welke meldingen wil je?',
   'meldingsoort.uitleg':
-    'De dagelijkse herinnering zet je hierboven aan of uit. Deze vier staan los ' +
+    'De dagelijkse herinnering zet je hierboven aan of uit. Deze meldingen staan los ' +
     'daarvan.',
   'meldingsoort.approval_request': 'Een buddy wacht op jouw oordeel',
   'meldingsoort.approval_received': 'Iemand heeft jouw week goedgekeurd',
   'meldingsoort.cycle_summary': 'Je weekoverzicht',
   'meldingsoort.commitment_witness': 'Een inzet waarvan jij getuige bent',
+  'meldingsoort.por_received': 'Melding bij een por',
+  'meldingsoort.por_alleen_direct': 'Werkt alleen bij Direct.',
   // ⚠️ Feitelijk en niet geruststellend: dempen haalt de getuigenis niet weg,
   //    het haalt alleen de onderbreking weg. Zie domeinregel 5.
   'meldingsoort.getuige_uitleg':

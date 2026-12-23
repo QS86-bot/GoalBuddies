@@ -1,7 +1,7 @@
 # Meldingsrust is een voorkeur en geen toestemming — QS8-933
 
 Besluit van de bouwsessie op QS8-933 (functie 6, variant (c), van QS8-923), 21-12-2026,
-met antwoorden van Orchestrator B op drie vragen. Migratie 0367 wacht op prompt E (de
+met antwoorden van Orchestrator B op drie vragen. Migratie 0369 wacht op prompt E (de
 volgende productie-uitrol) en op Quintens backup.
 
 ## Wat er gebouwd is (deel A)
@@ -54,7 +54,7 @@ extra naar echte mensen (grens 1 niet geraakt).
   `direct`, `authenticated` mag `meldingsrust` niet selecteren en wel updaten, `anon` niet, de CHECK
   staat, `mijn_profiel` draagt alle 30 kolommen (ook `feeling`). CI draait de suite.
 - **`database.types.ts` is met de hand bijgewerkt** in de vorm van de generator (zes regels); hergenereren
-  met `npm run types:db` zodra 0367 is uitgerold. Geen correctie nodig: NOT NULL met default.
+  met `npm run types:db` zodra 0369 is uitgerold. Geen correctie nodig: NOT NULL met default.
 - **De cascade van `notifications_sent` bij accountverwijdering is niet nagemeten**; dit issue schrijft
   er niets in. Hoort bij QS8-938.
 - **Voor QS8-938** (aanname, akkoord Orchestrator B): avonduur 20:00 lokaal, verschoven bij stille uren

@@ -23,7 +23,7 @@ vi.mock('@/modules/auth/avatar', async (orig) => ({
 }));
 vi.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
 
-const { geefPor } = await import('@/modules/buddies/porren');
+const { fetchPorpushAan, geefPor } = await import('@/modules/buddies/porren');
 const { PorKaart } = await import('@/schermen/porren/PorKaart');
 const { PorKnop } = await import('@/schermen/porren/PorKnop');
 const { PorInstelling } = await import('@/schermen/porren/PorInstelling');
@@ -40,6 +40,18 @@ describe('geefPor', () => {
   it.each(['ok', 'al_gepord'])('telt %s als gepord', async (antwoord) => {
     rpc.mockResolvedValue({ data: antwoord, error: null });
     expect(await geefPor('g', 'u')).toEqual({ gepord: true });
+  });
+});
+
+describe('fetchPorpushAan (QS8-976)', () => {
+  it.each([
+    ['true', { data: true, error: null }, true],
+    ['false', { data: false, error: null }, false],
+    ['een fout', { data: null, error: { code: 'PGRST202' } }, false],
+  ])('bij %s', async (_naam, antwoord, uit) => {
+    rpc.mockResolvedValue(antwoord);
+    expect(await fetchPorpushAan()).toBe(uit);
+    expect(rpc).toHaveBeenCalledWith('porpush_aan');
   });
 });
 

@@ -102,6 +102,11 @@ export const BRUGGEN: readonly Brug[] = [
     sleutel: 'doel_gevoeligheid',
     reden: 'migratie 0367 (QS8-955) staat nog niet op productie; `beantwoordMetNee()` schrijft met `as never`',
   },
+  {
+    pad: 'src/modules/auth/profile.ts',
+    sleutel: 'notify_por',
+    reden: 'de migratie van QS8-976 staat nog niet op productie; na de uitrol `npm run types:db` en `NogNietInTypes` weg',
+  },
 ];
 
 const BEWERINGEN = [

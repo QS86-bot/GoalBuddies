@@ -36,6 +36,7 @@ const ZONDER: Readonly<Record<string, string>> = {
   'buddyzoek.alternatief_geen_titel': 'een tweede lijst onder een lege staat die al een rondje heeft',
   'toestemming.instelling_titel': 'een stuk binnen het paneel Privacy en groepen in Instellingen',
   'belofte.geen_getuige_titel': 'niet leeg maar een stap die eerst moet (besluit Quinten 22-12-2026)',
+  'porren.instelling_titel': 'komt niet voor: een antwoord is er altijd (`isEmpty` geeft `false`)',
 };
 
 interface Legestaat {

@@ -32,6 +32,8 @@ export type PorrenDatabase = Omit<Gecorrigeerd, 'public'> & {
       readonly mijn_porren: { readonly Args: Record<string, never>; readonly Returns: readonly MijnPorRij[] };
       readonly porren_uit: { readonly Args: Record<string, never>; readonly Returns: boolean };
       readonly zet_porren_uit: { readonly Args: { p_uit: boolean }; readonly Returns: boolean };
+      /** QS8-976. */
+      readonly porpush_aan: { readonly Args: Record<string, never>; readonly Returns: boolean };
       readonly porren_gezien: { readonly Args: { p_ids: string[] }; readonly Returns: undefined };
     };
   };

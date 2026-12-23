@@ -215,7 +215,7 @@ describe('de teksten', () => {
    *    nieuwe soort vanzelf meegroeit, en dan meldt hij niets meer. Wie er een
    *    toevoegt, komt hier langs — en dat is de bedoeling.
    */
-  it('kent precies zeven soorten, en twee ervan gaan over een ander', () => {
+  it('kent precies acht soorten, en twee ervan gaan over een ander', () => {
     // ⚠️ **Vijf werd zes met QS8-321**, en deze test deed precies waarvoor hij
     //    bestaat: hij werd rood en dwong de toevoeger hierlangs.
     //
@@ -229,7 +229,9 @@ describe('de teksten', () => {
     //    ander maar over de groep, zonder persoon, aantal of titel, en alleen
     //    uit positieve berichten die je al kunt lezen. Hij staat dus niet in
     //    `overEenAnder`; een soort die dat wel nodig had, kwam er niet in.
-    expect(MELDINGSOORTEN).toHaveLength(7);
+    // ⚠️ **Zeven werd acht met QS8-976: `por_received`.** Die zegt alleen dát een groepsgenoot aan je denkt, zonder
+    //    naam, groep of week. Zijn tekst staat hieronder onder toets.
+    expect(MELDINGSOORTEN).toHaveLength(8);
 
     const overEenAnder: Melding[] = ['commitment_witness', 'commitment_reverted'];
     expect(overEenAnder).toHaveLength(2);
@@ -578,6 +580,7 @@ const ALLES_AAN: Meldingsvoorkeuren = {
   notify_cycle_summary: true,
   notify_commitment_witness: true,
   notify_group_digest: true,
+  notify_por: true,
 };
 
 describe('VOORKEUR_PER_SOORT — de vorm', () => {

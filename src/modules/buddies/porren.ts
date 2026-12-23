@@ -64,6 +64,20 @@ export async function zetPorrenUit(uit: boolean): Promise<void> {
   if (error) throw mislukt('buddies.zetPorrenUit', error.code, 'porren.mislukt');
 }
 
+/**
+ * Staat de pushmelding bij een por aan voor de app — QS8-976? Bepaalt alleen of de schakelaar te zien is.
+ *
+ * ⚠️ Bij een fout `false`: een schakelaar tonen die niets doet, is een belofte die niet geldt.
+ */
+export async function fetchPorpushAan(): Promise<boolean> {
+  const { data, error } = await porrenDb().rpc('porpush_aan');
+  if (error) {
+    reportError(new Error('Een por-aanroep mislukte'), 'buddies.fetchPorpushAan', { code: error.code ?? null });
+    return false;
+  }
+  return data === true;
+}
+
 function mislukt(
   plek: string,
   code: string | undefined,
