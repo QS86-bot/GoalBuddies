@@ -10,7 +10,7 @@ import {
   zetUitnodigingIngetrokken,
 } from '@/modules/buddies';
 import { t } from '@/shared/i18n';
-import { Button, Caption, Card, Deelknop, Field, Sectie } from '@/shared/ui';
+import { Button, Caption, Card, Deelknop, Field, Sectie, Knoppenrij } from '@/shared/ui';
 
 import type { BeheerContext } from './context';
 
@@ -63,12 +63,14 @@ function LinkKnoppen({ ctx }: { readonly ctx: BeheerContext }) {
   const gesloten = ctx.groep.invite_revoked;
   return (
     <>
-      <Button variant="secundair" block busy={bezig === 'vernieuwen'} onPress={() => void vernieuw()}>
-        {t('beheer.nieuwe_link')}
-      </Button>
-      <Button variant="stil" block busy={bezig === 'sluiten'} onPress={() => void zetGesloten(!gesloten)}>
-        {gesloten ? t('beheer.link_openzetten') : t('beheer.link_sluiten')}
-      </Button>
+      <Knoppenrij>
+        <Button variant="secundair" busy={bezig === 'vernieuwen'} onPress={() => void vernieuw()}>
+          {t('beheer.nieuwe_link')}
+        </Button>
+        <Button variant="stil" busy={bezig === 'sluiten'} onPress={() => void zetGesloten(!gesloten)}>
+          {gesloten ? t('beheer.link_openzetten') : t('beheer.link_sluiten')}
+        </Button>
+      </Knoppenrij>
       <Caption>{t('beheer.sluiten_uitleg')}</Caption>
     </>
   );
