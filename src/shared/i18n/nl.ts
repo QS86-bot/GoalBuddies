@@ -542,7 +542,7 @@ export const nl = {
   'uitnodiging.leden_een': '{n} lid · huddledag {dag}',
   'uitnodiging.leden_meer': '{n} leden · huddledag {dag}',
   'uitnodiging.geen_gedeeld_doel': 'Werkt nog niet aan een gedeeld doel',
-  'uitnodiging.pas_bij_meedoen': 'Waar ze aan werken zie je zodra je meedoet. Dat is met opzet: wat mensen hier delen, delen ze met hun groep en niet met iedereen die de link krijgt.',
+  'uitnodiging.pas_bij_meedoen': 'Wie er meedoet en waar ze aan werken zie je zodra je meedoet. Dat is met opzet: wat mensen hier delen, delen ze met hun groep en niet met iedereen die de link krijgt.',
   'uitnodiging.wat_je_doet': 'Wat je hier gaat doen',
   'uitnodiging.uitleg_kern': 'Je kiest één doel met een datum erop. Elke week bepaal je wat je af wilt hebben, en één van je buddy’s keurt goed dat het gelukt is. Meer niet.',
   'uitnodiging.uitleg_missen_beschermd': 'Een week missen kost een punt en verder niets. De groep ziet de week niet, alleen dat je reeks opnieuw begint.',

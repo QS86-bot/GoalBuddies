@@ -149,7 +149,7 @@ describe.skipIf(!rlsTestsConfigured)('de uitnodiging noemt de stand van het klas
     async () => {
       const uit = await kaart(genodigde);
       expect(Object.keys(uit).sort()).toEqual(SLEUTELS);
-      expect(uit.detailed).toBe(true);
+      expect(uit.detailed, 'een niet-lid krijgt sinds 0367 de kale kaart').toBe(false);
     },
     TEST_TIMEOUT,
   );

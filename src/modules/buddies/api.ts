@@ -1068,7 +1068,7 @@ export interface Uitnodiging {
   /** Migratie 0367: legt de app bij aansluiten via de knop onder de uitleg een ja vast? `false` bij twijfel. */
   readonly ruim_standaard: boolean;
   readonly member_count: number;
-  /** Krijgt deze bezoeker volledige namen? Een doeltitel krijgt alleen een lid (0368), zie `toontDoelen()`. */
+  /** Ziet deze bezoeker het volledige beeld? Alleen waar voor een actief lid van de groep, of een actief organisatielid bij een teamgroep (0367). */
   readonly detailed: boolean;
   readonly members: readonly UitnodigingLid[];
 }
@@ -1077,9 +1077,10 @@ export interface Uitnodiging {
  * De groep achter een uitnodigingslink, zónder account — QS8-59.
  *
  * ⚠️ Dit is het enige eindpunt van de app dat zonder in te loggen bereikbaar is.
- *    Wie niet ingelogd is, krijgt sinds migratie 0019 minder te zien: de naam van
- *    de groep, het aantal leden, de huddledag en voornamen. Volledige namen zijn
- *    voor wie een account heeft, doeltitels alleen voor een lid van de groep (0368).
+ *    Sinds migratie 0367 (QS8-947) krijgt wie geen lid is, met of zonder account,
+ *    alleen de naam van de groep, het aantal leden en de groepsinstellingen.
+ *    Namen en doeltitels zijn voor leden (en bij een teamgroep voor actieve
+ *    organisatieleden).
  *
  *    De reden: koppelen is toestemming voor de gróép, niet voor iedereen aan wie
  *    de link ooit wordt doorgestuurd — en een link is nu juist bedoeld om door te

@@ -100,7 +100,7 @@ describe.skipIf(!rlsTestsConfigured)('een doeltitel rendert niet als een andere'
   // ---------------------------------------------------------------------------
 
   it(
-    'laat geen bidi-stuurteken op de uitnodigingskaart van een medelid komen',
+    'laat geen bidi-stuurteken op de uitnodigingskaart komen',
     async () => {
       // ⚠️⚠️ **Eerst bewijzen dat het kanaal überhaupt open staat.** 📏 Zonder
       //    deze helft bewaakte deze toets níéts: de eerste versie maakte wel een
@@ -117,12 +117,12 @@ describe.skipIf(!rlsTestsConfigured)('een doeltitel rendert niet als een andere'
       const koppel = await koppelDoel(eigenaar.db, { goal_id: doelId, group_id: groepId });
       expect(koppel.error, `koppelen mislukte: ${koppel.error?.message}`).toBeNull();
 
-      // Sinds 0368 (QS8-977, V8) leest alleen een lid doeltitels op de kaart, dus de lezer is een medelid.
-      const vooraf = await medelid.db.rpc('invite_preview', { code });
+      // QS8-947 (0367): alleen een lid krijgt nog een doeltitel te zien, dus de eigenaar leest mee.
+      const vooraf = await eigenaar.db.rpc('invite_preview', { code });
       expect(vooraf.error, `invite_preview viel om: ${vooraf.error?.message}`).toBeNull();
       expect(
         JSON.stringify(vooraf.data ?? {}),
-        'het medelid kreeg de doeltitel niet te zien — dan meet deze toets niets',
+        'de eigenaar kreeg de doeltitel niet te zien — dan meet deze toets niets',
       ).toContain(schoon);
 
       // Het geval, woordelijk zoals het gemeten is.
@@ -131,7 +131,7 @@ describe.skipIf(!rlsTestsConfigured)('een doeltitel rendert niet als een andere'
         .update({ title: `Sparen voor ${RLO}gpj.exe` })
         .eq('id', doelId);
 
-      const uit = await medelid.db.rpc('invite_preview', { code });
+      const uit = await eigenaar.db.rpc('invite_preview', { code });
       expect(uit.error).toBeNull();
 
       // ⚠️ De hele kaart en niet alleen `goal_title`: de belofte gaat over wat
