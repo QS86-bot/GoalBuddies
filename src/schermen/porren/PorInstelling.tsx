@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { fetchPorrenUit, zetPorrenUit } from '@/modules/buddies';
 import { t } from '@/shared/i18n';
-import { AsyncView, Caption, Card, Schakelaar, Sectie, useAsync } from '@/shared/ui';
+import { AsyncView, Caption, Card, Schakelregel, Sectie, useAsync } from '@/shared/ui';
 
 /**
  * "Niet porren" — QS8-928, besluit Quinten 22-12-2026. Voor iedereen, los van blokkeren en van je ja.
@@ -14,18 +14,16 @@ export function PorInstelling() {
 
   return (
     <Card>
-      <Sectie kop={t('porren.instelling_titel')} hulp={t('porren.instelling_uitleg')} hulpNormaal>
-        <AsyncView
-          loading={loading}
-          error={error}
-          data={data}
-          isEmpty={() => false}
-          onRetry={herlaad}
-          empty={{ title: t('porren.instelling_titel'), body: t('porren.instelling_laden_mislukt') }}
-        >
-          {(uit) => <Keuze beginstand={uit} />}
-        </AsyncView>
-      </Sectie>
+      <AsyncView
+        loading={loading}
+        error={error}
+        data={data}
+        isEmpty={() => false}
+        onRetry={herlaad}
+        empty={{ title: t('porren.instelling_titel'), body: t('porren.instelling_laden_mislukt') }}
+      >
+        {(uit) => <Keuze beginstand={uit} />}
+      </AsyncView>
     </Card>
   );
 }
@@ -50,8 +48,16 @@ function Keuze({ beginstand }: { readonly beginstand: boolean }) {
 
   return (
     <>
-      <Schakelaar aan={uit} disabled={bezig} label={t('porren.instelling_schakel')} onPress={() => void wissel()} />
-      <Caption>{t(uit ? 'porren.instelling_aan' : 'porren.instelling_uit')}</Caption>
+      <Schakelregel
+        aan={uit}
+        disabled={bezig}
+        label={t('porren.instelling_schakel')}
+        onPress={() => void wissel()}
+        eersteRegel="sectiekop"
+      >
+        <Sectie kop={t('porren.instelling_titel')} hulp={t('porren.instelling_uitleg')} hulpNormaal />
+        <Caption>{t(uit ? 'porren.instelling_aan' : 'porren.instelling_uit')}</Caption>
+      </Schakelregel>
       {fout === null ? null : <Caption danger>{fout}</Caption>}
     </>
   );
