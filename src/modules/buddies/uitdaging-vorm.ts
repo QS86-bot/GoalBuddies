@@ -5,7 +5,7 @@ import { aftellingVan } from './periods';
 /**
  * Wat de uitdagingsbanner laat zien — QS8-935. Puur: geen client, geen renderer.
  *
- * ⚠️ **De grens zit in de database** (`groepsuitdaging()`, 0367): een niet-lid, een archief, een teamgroep en een
+ * ⚠️ **De grens zit in de database** (`groepsuitdaging()`, 0397): een niet-lid, een archief, een teamgroep en een
  *    automatische groep krijgen daar al een leeg antwoord. Wat hier gebeurt is kiezen wélke van de vormen er staat.
  *
  * ⚠️ **Er is geen vorm voor "niet gehaald".** Een uitslag zonder getal is `weken: null` en leest als "afgerond"
@@ -28,7 +28,7 @@ export interface Uitdagingstand {
   readonly laatste: AfgelopenUitdaging | null;
 }
 
-/** Zoveel dagen na het einde wachten goedkeuringen nog mee; daarna legt de database de uitslag vast (0367). */
+/** Zoveel dagen na het einde wachten goedkeuringen nog mee; daarna legt de database de uitslag vast (0397). */
 export const TELDAGEN = 14;
 /** Zolang blijft een uitslag boven de groep staan. */
 export const UITSLAG_ZICHTBAAR_DAGEN = 28;

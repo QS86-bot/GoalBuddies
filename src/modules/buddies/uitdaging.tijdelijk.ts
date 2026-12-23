@@ -7,11 +7,11 @@ import { supabase } from '../../lib/supabase';
 /**
  * De typebrug van de groepsuitdaging — QS8-935.
  *
- * ⚠️ **Tijdelijk.** Migratie 0367 staat nog niet op productie, dus de drie functies hieronder
+ * ⚠️ **Tijdelijk.** Migratie 0397 staat nog niet op productie, dus de drie functies hieronder
  *    staan nog niet in de gegenereerde typen (`src/lib/database.types.ts`). Dat bestand werk je niet met de hand bij (CLAUDE.md, QS8-569);
  *    `tests/beloftes/typebrug-register.ts` wordt rood zodra de typen de namen wél kennen.
  *
- * ⚠️ **Vervolgstap na de uitrol van 0367:** `npm run types:db`, dan dit bestand weg en `uitdagingDb()` vervangen door
+ * ⚠️ **Vervolgstap na de uitrol van 0397:** `npm run types:db`, dan dit bestand weg en `uitdagingDb()` vervangen door
  *    `supabase()` in `uitdaging.ts`, de ingangen uit `BRUGGEN`, en de rij uit `ZONDER_TOETS` in
  *    `tests/beloftes/typecorrecties.test.ts`.
  *
@@ -44,7 +44,7 @@ export type UitdagingDatabase = Omit<Gecorrigeerd, 'public'> & {
 
 export type UitdagingDb = SupabaseClient<UitdagingDatabase>;
 
-/** Dezelfde client als `supabase()`, met de functies van 0367 erbij. */
+/** Dezelfde client als `supabase()`, met de functies van 0397 erbij. */
 export function uitdagingDb(): UitdagingDb {
   return supabase() as unknown as UitdagingDb;
 }

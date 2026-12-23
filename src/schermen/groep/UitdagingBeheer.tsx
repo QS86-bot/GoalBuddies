@@ -35,7 +35,7 @@ import { useBevestigdeWissel } from './useBevestigdeWissel';
  * ⚠️ **De knop start niets.** Hij opent het bevestigingsblad; pas "Ja" roept de database aan, en die weigert zonder
  *    `p_bevestigd` (domeinregel 5). De uitdaging raakt álle leden.
  *
- * ⚠️ De poort hieronder is een weergavehint: `start_groepsuitdaging()` (0367) weigert een teamgroep, een automatische
+ * ⚠️ De poort hieronder is een weergavehint: `start_groepsuitdaging()` (0397) weigert een teamgroep, een automatische
  *    groep en een archief zelf.
  */
 interface Groep {

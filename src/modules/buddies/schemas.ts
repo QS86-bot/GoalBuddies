@@ -459,7 +459,7 @@ export const groepPatchSchema = groepSchema
 
 export type GroepPatch = z.infer<typeof groepPatchSchema>;
 
-/** De regels van een uitdaging (0367, `group_challenges_regels_len`). Codepunten, net als `char_length`. */
+/** De regels van een uitdaging (0397, `group_challenges_regels_len`). Codepunten, net als `char_length`. */
 export const UITDAGING_REGELS_MAX = 280;
 /** Idem voor `group_challenges_regels_leesbaar`: hoogstens tien regeleinden, anders duwt de afspraak de pagina weg. */
 const UITDAGING_REGELEINDEN_MAX = 10;

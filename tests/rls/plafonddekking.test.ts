@@ -166,7 +166,7 @@ const REGISTER: Readonly<Record<string, string>> = {
     'bij dan er weken gemist zijn. 📏 Gemeten in `tests/rls/weekpas-teruggave.test.ts`: een ' +
     'tweede adempauze geeft `overlapt`, annuleren `al_begonnen`, en er blijft één `returned`.',
   group_challenges:
-    '⚠️ **Nieuw sinds QS8-935/0367.** `start_groepsuitdaging()` is de enige route, alleen voor een beheerder, en ' +
+    '⚠️ **Nieuw sinds QS8-935/0397.** `start_groepsuitdaging()` is de enige route, alleen voor een beheerder, en ' +
     'laat er nooit twee tegelijk lopen. Een nieuwe vraagt dus eerst een stop, en elke start en elke stop schrijft ' +
     'een rij in `group_events`, met het dagplafond van 500 per persoon (0214): hoogstens 250 starts per etmaal.',
   goal_match_queue:

@@ -1,6 +1,6 @@
 # Een uitdaging is een aftelling en één groepstotaal
 
-**Datum:** 22-12-2026 · **Issue:** QS8-935 (EPIC QS8-923, functie 8, variant a) · **Migratie:** 0367
+**Datum:** 22-12-2026 · **Issue:** QS8-935 (EPIC QS8-923, functie 8, variant a) · **Migratie:** 0397
 
 ## Wat er is
 

@@ -1,4 +1,4 @@
--- 0367_een_groep_start_een_uitdaging.sql — een beheerder start een uitdaging van 4 tot 13 weken (QS8-935)
+-- 0397_een_groep_start_een_uitdaging.sql — een beheerder start een uitdaging van 4 tot 13 weken (QS8-935)
 --
 -- ROLLBACK-PAD:
 --   select cron.unschedule('dagjob-uitdagingen');  -- alleen waar pg_cron draait

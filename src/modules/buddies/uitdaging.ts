@@ -9,7 +9,7 @@ import type { Uitdagingstand } from './uitdaging-vorm';
 import { uitdagingDb } from './uitdaging.tijdelijk';
 
 /**
- * De uitdaging van een groep — QS8-935, migratie 0367.
+ * De uitdaging van een groep — QS8-935, migratie 0397.
  *
  * ⚠️ **De grens zit in de database.** `start_groepsuitdaging()` en `stop_groepsuitdaging()` toetsen de beheerder, de
  *    soort groep, de bevestiging en de datums; deze module vertaalt alleen de reden naar een zin.

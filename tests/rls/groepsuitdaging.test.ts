@@ -6,7 +6,7 @@ import { aftellingVan, uitdagingseinde, uitdagingsstarten } from '../../src/modu
 import { addDays, localDateIn, now, type IsoDate, type TimeZone } from '../../src/shared/time';
 
 /**
- * Een beheerder start een uitdaging, en de groep ziet een aftelling en één groepstotaal — QS8-935, migratie 0367.
+ * Een beheerder start een uitdaging, en de groep ziet een aftelling en één groepstotaal — QS8-935, migratie 0397.
  *
  * ⚠️ **De belofte is een eigenschap van het geheel:** alleen een beheerder zet hem, hij valt op de klok van de groep,
  *    en geen enkel antwoord zegt iets over één persoon of over wat er niet gelukt is. Daarom rekent dit bestand de
@@ -95,7 +95,7 @@ async function sporen(groep: Groep, soort: string): Promise<{ actor_id: string; 
   return (r.data ?? []) as { actor_id: string; new_value: unknown }[];
 }
 
-describe.runIf(rlsTestsConfigured)('de groepsuitdaging (0367)', () => {
+describe.runIf(rlsTestsConfigured)('de groepsuitdaging (0397)', () => {
   let anna: TestUser; // beheerder
   let bram: TestUser; // lid
   let cor: TestUser; // geen lid

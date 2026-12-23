@@ -15,7 +15,7 @@ import { Body, Button, Caption, Card, Eyebrow, Heading, Subheading, useAsync } f
  *    groepsscherm niet leeg te maken. Laden is een rustige regel, een fout is een regel met opnieuw proberen, en
  *    leeg is niets: een groep zonder uitdaging hoort daar geen kaart over te zien.
  *
- * ⚠️⚠️ **Er staat nooit een tussenstand, een naam of "n van m".** De database geeft ze niet terug (0367) en deze
+ * ⚠️⚠️ **Er staat nooit een tussenstand, een naam of "n van m".** De database geeft ze niet terug (0397) en deze
  *    kaart heeft er geen plek voor (domeinregel 7).
  *
  * ⚠️ De vaste zin onder de afspraak staat er voor iedereen, niet alleen voor de beheerder: de regels zijn tekst van

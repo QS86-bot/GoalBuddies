@@ -35,7 +35,7 @@ describe('bannervorm', () => {
   });
 
   it('noemt de dag waarop de database de uitslag vastlegt: de eerste dag ná veertien dagen', () => {
-    // 0367: `ends_on + 14 < vandaag`, dus 31 oktober + 15.
+    // 0397: `ends_on + 14 < vandaag`, dus 31 oktober + 15.
     expect(bannervorm(ZONDAG, voorbij('wordt_geteld', null), om('2026-11-05'))).toEqual({ soort: 'geteld', uitslagOp: '2026-11-15' });
   });
 
