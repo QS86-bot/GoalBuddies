@@ -85,6 +85,11 @@ export const ZONDER_REM = {
     'onsamendrukbare tekens liet de tabel van 88 kB naar 144 kB groeien — twee rijen, ' +
     'geen vijfduizend — en eindigde op 23505. ⚠️ Verdwijnt die unieke sleutel ' +
     '(meerdere terugblikken per periode), dan is dit de eerste tabel die een rem nodig heeft.',
+  doel_gevoeligheid:
+    'Begrensd door de primaire sleutel op `goal_id`: hoogstens één antwoord per doel, en de insert-policy eist een eigen ' +
+    'doel. De doelen zelf hebben een dagplafond. 📏 Gemeten op 22-12-2026 (QS8-955, 0369, lokale stack): een tweede ' +
+    'insert op hetzelfde doel weigert met 23505, een insert op andermans doel met 42501. ⚠️ Verdwijnt de sleutel, dan ' +
+    'heeft deze tabel een rem nodig.',
   groep_demping:
     'Begrensd door de primaire sleutel (user_id, group_id) en de composite foreign key naar ' +
     '`group_members (group_id, user_id)`: hoogstens één rij per lidmaatschap, en twaalf ' +

@@ -197,6 +197,11 @@ export const CENSUS = {
     groepszichtbaar: true,
     kolommen: 'id, completion_id, approver_id, subject_id, group_id, status, comment, created_at',
   },
+  // QS8-955: alleen de eigenaar leest zijn antwoord.
+  doel_gevoeligheid: {
+    groepszichtbaar: false,
+    kolommen: 'goal_id, user_id, antwoord, gevoelig, aangemaakt_op',
+  },
   daily_moves: {
     groepszichtbaar: true,
     kolommen: 'id, user_id, weekly_goal_id, body, visibility, local_date, created_at',
