@@ -34,12 +34,12 @@ Zelfde reden als 0395: "geen rij is niet beantwoord" (0367), en elke lezer leest
 
 ## Volgorde bij het uitrollen
 
-Geen. Zonder 0419 werkt de app zoals vóór dit issue (het lek van M2 staat dan open); de nieuwe volgorde in
+Voor de app geen. Zonder 0419 werkt de app zoals vóór dit issue (het lek van M2 staat dan open); de nieuwe volgorde in
 `plan-toepassen.ts` is zonder 0419 onschuldig. Wel: 0419 hoort mee met of vóór QS8-974 live gaat, anders is M2 open.
 
 ## IJking
 
-Met de hand gebroken op de lokale stack, en elk geval wordt rood waar het hoort (16 tests):
+Met de hand gebroken op de lokale stack, en elk geval wordt rood waar het hoort (19 tests):
 
 | Breuk | Rood |
 |---|---|
@@ -47,6 +47,15 @@ Met de hand gebroken op de lokale stack, en elk geval wordt rood waar het hoort 
 | update-trigger weg | 4: andere titel, andere omschrijving, omschrijving erbij, omschrijving weg |
 | ook "ja" wissen | 1: "een ja blijft staan" |
 | `when` zonder normalisatie | 2: hoofdletters/spaties in titel en omschrijving |
+| ook `doel_deelbevestiging` wissen, zoals 0395 | 1: "bij een ja blijft ook de bevestiging per groep staan" |
 
-Herstel door 0419 nog eens af te spelen: 16 groen, wat ook de idempotentie toont. De test staat in
+Herstel door 0419 nog eens af te spelen: 19 groen, wat ook de idempotentie toont. De test staat in
 `tests/rls/mijlpaal-laat-antwoord-vervallen.test.ts`.
+
+## Wat 0419 niet doet (security-review)
+
+- **Oude antwoorden vervallen niet met terugwerkende kracht.** Een eenmalige wis van "nee" bij doelen met mijlpalen is een
+  bulkdelete op gebruikersdata (grens 2) en is voorgelegd, niet gebouwd. 📏 Productie heeft op 23-12-2026 **0** rijen in
+  `doel_gevoeligheid`, dus vandaag raakt het niemand. Tel opnieuw vlak voor de deploy van QS8-974.
+- **`doelcoach` leest het antwoord vóór de mijlpaaltekst.** Dat venster hoort in `doelcoach` gedicht te worden (QS8-974).
+- De rest staat als rijen van 23-12-2026 in `docs/ENGINEER-REVIEW.md`.

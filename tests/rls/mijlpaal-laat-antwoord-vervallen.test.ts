@@ -83,6 +83,15 @@ describe.skipIf(!STACK)('een nieuwe of bewerkte mijlpaal laat het antwoord verva
     expect(speel(als(A), antwoord('nee'), zet(veld), SERVER_ZIET)).toEqual(['server=geen']);
   });
 
+  it('"liever niet" vervalt ook bij een andere titel', () => {
+    expect(speel(als(A), antwoord('liever_niet'), zet("title = 'Anders'"), SERVER_ZIET)).toEqual(['server=geen']);
+  });
+
+  it('meerdere mijlpalen in één insert, zoals /doel/plan ze schrijft', () => {
+    const twee = `insert into milestones (goal_id, title, order_index) values ('${DOEL}', 'Twee', 2), ('${DOEL}', 'Drie', 3);`;
+    expect(speel(als(A), antwoord('nee'), twee, SERVER_ZIET)).toEqual(['server=geen']);
+  });
+
   it('daarna kan het doel niet nieuw naar een groep, en zonder de mijlpaal wel', () => {
     expect(speel(als(A), antwoord('nee'), koppel, "select 'gekoppeld';")).toEqual(['gekoppeld']);
     expect(weigert(als(A), antwoord('nee'), nieuweMijlpaal('Iets nieuws'), koppel)).toContain('nog niet beantwoord');
@@ -96,6 +105,14 @@ describe.skipIf(!STACK)('een nieuwe of bewerkte mijlpaal laat het antwoord verva
     expect(speel(als(A), antwoord('ja'), nieuweMijlpaal('Iets nieuws'), zet("title = 'Anders'"), SERVER_ZIET)).toEqual([
       'server=ja',
     ]);
+  });
+
+  it('bij een "ja" blijft ook de bevestiging per groep staan (anders dan 0395)', () => {
+    // Eerst de bevestiging, dan de koppeling: de koppeltrigger vraagt haar, en de foreign key ernaar is uitgesteld.
+    const bevestig = `reset role; insert into doel_deelbevestiging (goal_id, group_id, user_id, zichtbaarheid) values ('${DOEL}', '${GROEP}', '${A}', 'beschermd');
+      insert into goal_group_links (goal_id, group_id) values ('${DOEL}', '${GROEP}');`;
+    const telling = `reset role; select 'bevestigd=' || count(*) from doel_deelbevestiging where goal_id = '${DOEL}';`;
+    expect(speel(als(A), antwoord('ja'), bevestig, als(A), nieuweMijlpaal('Iets nieuws'), telling)).toEqual(['bevestigd=1']);
   });
 
   it.each([
