@@ -12,7 +12,7 @@ export interface KlassementGroep {
   /** Is of was de groep vindbaar? Dan nooit een klassement (MC3, QS8-959). Ontbreekt bij een server van vóór 0367. */
   readonly ooit_vindbaar?: boolean;
   readonly ontdekbaar?: boolean;
-  /** Staat alleen wie ja zei erin, vanaf zijn ja (0368)? Ontbreekt bij een server van vóór 0368: dan de oude regel. */
+  /** Staat alleen wie ja zei erin, vanaf zijn ja (0371)? Ontbreekt bij een server van vóór 0371: dan de oude regel. */
   readonly klassement_vanaf_ja?: boolean;
 }
 
@@ -113,7 +113,7 @@ export function klassementPlek(
 ): KlassementPlek {
   if (uitkomst.staat === 'ok' && uitkomst.pagina.rijen.length > 0) return 'lijst';
   if (uitkomst.staat === 'fout') return 'fout';
-  // Aan, maar er staat nog niemand in: sinds 0368 begint een klassement leeg tot iemand ja zegt.
+  // Aan, maar er staat nog niemand in: sinds 0371 begint een klassement leeg tot iemand ja zegt.
   if (groep?.klassement_aan === true && groep.klassement_vanaf_ja === true) return 'niemand';
   if (weggeklikt) return 'niets';
   if (groep !== null && toonKlassementUitnodiging(groep, beheerder)) return 'uitnodiging';

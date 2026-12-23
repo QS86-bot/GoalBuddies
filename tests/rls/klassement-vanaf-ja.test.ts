@@ -6,7 +6,7 @@ import { adminDb, createTestUser, koppelDoel, oudeKlassementregel, registreerGro
 import { psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * Het klassement telt per lid vanaf zijn ja — QS8-959 (929-E), migratie 0368.
+ * Het klassement telt per lid vanaf zijn ja — QS8-959 (929-E), migratie 0371.
  *
  * ⚠️ **De punten worden verdiend en ingetrokken langs de echte weg** (goedkeuren door een buddy, `trek_goedkeuring_in()`).
  *    Alleen het tijdstip van de boeking wordt daarna verzet: het intrekvenster is vijftien minuten, en de belofte gaat

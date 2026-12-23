@@ -57,7 +57,7 @@ export interface Klassementkaart {
   readonly ledental: number;
   /** Staat iedereen op nul? Dan toont de kaart de bestaande lege tekst en geen vijf nullen. */
   readonly iedereenOpNul: boolean;
-  /** Staat de kijker in dit klassement? De RPC geeft zijn rij altijd mee, dus ontbreekt die, dan deelt hij niet (0368). */
+  /** Staat de kijker in dit klassement? De RPC geeft zijn rij altijd mee, dus ontbreekt die, dan deelt hij niet (0371). */
   readonly jijErin: boolean;
 }
 

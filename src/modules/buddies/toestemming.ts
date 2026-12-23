@@ -71,7 +71,7 @@ export async function fetchGroepstoestemmingen(groupId?: string): Promise<readon
  * De groepen waar elk lid in het klassement staat, los van zijn antwoord.
  *
  * ⚠️ Mislukt dit, dan werpt het. De vraag tonen zonder die zin laat iemand nee zeggen in de mening dat hij er dan uit is.
- * ⚠️ `select('*')` en geen kolomnaam: een server van vóór 0368 kent `klassement_vanaf_ja` niet, en ontbreken is de oude regel.
+ * ⚠️ `select('*')` en geen kolomnaam: een server van vóór 0371 kent `klassement_vanaf_ja` niet, en ontbreken is de oude regel.
  */
 async function groepenMetOudKlassement(ids: readonly string[]): Promise<ReadonlySet<string>> {
   if (ids.length === 0) return new Set();

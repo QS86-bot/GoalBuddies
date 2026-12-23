@@ -332,7 +332,7 @@ export const WACHT_OP_EEN_BESLUIT = {
   //    (`fetchMijnKlassementen()` in de route `app/groep/klassementen.tsx`) en de rij is weg.
   // ⚠️ QS8-925 (0367): de toestemming landt vóór de oppervlakken die haar lezen.
   lid_deelt_met_groep:
-    'Leest QS8-927 (porren en de weekrij) of QS8-929 deze poort per lid, of volstaat `groep_deelleden()`? ' +
+    'Leest QS8-928 (porren) of QS8-929 deze poort per lid? De weekrij (QS8-927, 0368) doet het met `groep_deelleden()`. ' +
     'Gebruikt geen van beide hem, dan hoort de functie weg.',
 };
 

@@ -467,6 +467,20 @@ Voordat er één feature gebouwd wordt:
    plekken; ze schaffen hem niet af. Voor élk ander oppervlak geldt hij
    onverkort, en bij twijfel is het antwoord nee.
 
+   ⚠️⚠️ **Een derde benoemde verruiming (QS8-958, besluit Quinten 22-12-2026,
+   migratie 0369): de weekpas en de adempauze.** De groep ziet "Weekpas" bij je naam
+   in de week na een gemiste week, en weet daarmee dát je een week gemist hebt. Ze
+   ziet "Adempauze" zolang er op minstens één doel een pauze loopt. **Alleen van wie
+   ja zei op "meer laten zien"**, nooit in een teamgroep, een automatisch gevormde
+   groep of een groep die vindbaar is of was. Geen datum, geen doel, geen voorraad,
+   geen systeembericht en geen melding.
+
+   ⚠️ **Deze twee functies verraden een adempauze achteraf niet**, en dat is een
+   eigenschap van allebei samen: `groep_pauzes()` zwijgt erover en `groep_deze_week()`
+   mag zo iemand dan niet weglaten. (De reeks herstelt wel zichtbaar, zoals altijd.) Wie een van de twee herdefinieert, leest eerst
+   `docs/decisions/2026-12-22-de-groep-ziet-een-adempauze-en-een-weekpas.md` (rij 71
+   in 002).
+
    ⚠️⚠️ **Besloten 21-12-2026 (QS8-923): Habit Huddle-niveau, een benoemde
    verruiming.** De groep ziet per lid wie deze week al iets gedaan heeft en wie nog
    niet. Ze ziet de reeks, ook een terugval. Porren mag. De groep ziet "pauze" bij een
@@ -500,8 +514,8 @@ Voordat er één feature gebouwd wordt:
 
    ⚠️ **"Open" betekent nooit "alles open".** Zes oppervlakken blijven dicht óók
    in een open groep: systeemberichten over tegenslag, realtime, ingetrokken
-   goedkeuringen, de weekpassen, de teller van De Ketting en de
-   mijlpaalaankondiging. Het waren er zeven tot 01-09-2026; A54 haalde de punten
+   goedkeuringen, de weekpassen (wél van wie daar zelf ja op zei, QS8-958), de teller
+   van De Ketting en de mijlpaalaankondiging. Het waren er zeven tot 01-09-2026; A54 haalde de punten
    eruit, en alléén het groepstotaal per lid — die grens staat bij domeinregel 10.
    Wie er nog een wil verruimen, leest eerst de rij en de reden in
    `docs/decisions/002-domeinregel7-oppervlakken.md` §6b.
@@ -678,9 +692,9 @@ Voordat er één feature gebouwd wordt:
       automatisch gevormde groep of een gearchiveerde groep). Een nieuwe groep zonder organisatie begint met het
       klassement aan, ook een beschermde (besluit 42/43). Gebouwd in vier PR's; PR 1 en 2 gaan samen uit.
 
-      ⚠️ **Sinds 23-12-2026 (QS8-959, migratie 0368, besluit Quinten MC1 tot en met MC4): in het klassement staat alleen
+      ⚠️ **Sinds 23-12-2026 (QS8-959, migratie 0371, besluit Quinten MC1 tot en met MC4): in het klassement staat alleen
       wie ja zei op de toestemming per lid (QS8-925), met de punten vanaf dat ja.** Ook in een nieuwe groep. Uit en weer aan
-      kost niemand punten; intrekken en opnieuw ja zeggen begint opnieuw. Een groep die vóór 0368 al een klassement had,
+      kost niemand punten; intrekken en opnieuw ja zeggen begint opnieuw. Een groep die vóór 0371 al een klassement had,
       houdt de oude regel. ⚠️⚠️ **MC3 vervangt het besluit van 21-11-2026: een groep die vindbaar is of ooit was, kan geen
       klassement meer hebben, ook niet door een beheerder en ook niet nadat ze weer verborgen is** (CHECK
       `groups_vindbaar_geen_klassement`). Wie erin staat en met hoeveel punten staat op één plek, `klassement_standen()`;
@@ -693,7 +707,8 @@ Voordat er één feature gebouwd wordt:
     hij raakt het puntenmodel hierboven niet.** Hij telt alleen op en daalt nooit
     (een gemiste week en een adempauze boeken geen negatieve rij), is alleen voor de
     eigenaar leesbaar, en staat alleen op het Prestatiescherm en je eigen profiel:
-    nooit in het menu, nooit voor een groepslid, nooit in één element met je punten.
+    nooit in het menu, nooit in één element met je punten, en voor een groepslid
+    alleen via de verruiming hieronder.
     Bedragen, drempels en de terugwerkende migratie staan in
     `docs/decisions/2026-11-19-de-nieuwe-huisstijl-vervangt-a55-en-rustig-gereedschap.md`.
 
@@ -704,8 +719,19 @@ Voordat er één feature gebouwd wordt:
     blijft privé**: `points_ledger` eigenaar-only, en de CHECK
     `points_ledger_gemist_is_niet_van_een_groep` blijft. Wat ook blijft: XP telt
     alleen op, nooit in één element met je punten, geen klassement in een teamgroep of
-    een automatisch gevormde groep. Wat "rang" is, is een open vraag in `docs/decisions/2026-12-21-habit-huddle-niveau.md` §5. Nog
-    niet gebouwd (QS8-929).
+    een automatisch gevormde groep. Het
+    klassement standaard aan is nog niet gebouwd (QS8-929).
+
+    ⚠️⚠️ **Benoemde verruiming van "XP nooit voor een groepslid" (QS8-957, besluiten
+    Quinten 21-12, 22-12 en 23-12-2026, migratie 0370).** Een groepsgenoot ziet het
+    **XP-totaal en het niveau**, en "rang" is dat niveau. **Alleen van wie ja zei op
+    "meer laten zien"**, nooit in een teamgroep, een automatisch gevormde groep of een
+    groep die vindbaar is of was. `groep_xp()` is de enige deur: `xp_grootboek` en
+    `points_ledger` blijven eigenaar-only, en er gaat geen bron, bedrag of datum mee.
+    Twee dingen laat de functie met opzet weg: wie nog geen niveau heeft (een nul zou
+    verraden wie ja zei), en **XP uit teamdoelen van het werk**. Wie steeds opnieuw
+    kijkt, ziet aan de stap dat er een week bij kwam; dat is voorgelegd en gekozen.
+    Uitleg in `docs/decisions/2026-12-23-de-groep-ziet-xp-en-niveau.md` (rij 55 in 002).
 
     ⚠️ **De teambonus (besluit 28, 30 en 35, 04-11-2026): een uitzondering op
     "missen is niet gratis".** Bij een afgerond teamdoel (een lid rondt af, een

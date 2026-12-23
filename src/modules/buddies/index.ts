@@ -141,6 +141,9 @@ export {
   zoekBuddies,
 } from './wachtrij';
 
+export { fetchDezeWeek, type DezeWeekPerLid } from './deze-week';
+export { fetchPauzes, type PauzePerLid } from './pauzes';
+export { fetchGroepXp, type NiveauPerLid } from './groep-xp';
 export {
   fetchGroepstoestemmingen,
   legStandaardVast,

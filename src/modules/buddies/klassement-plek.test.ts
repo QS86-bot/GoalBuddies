@@ -60,7 +60,7 @@ describe('klassementPlek', () => {
     expect(klassementPlek({ staat: 'fout' }, groep, true, true)).toBe('fout');
   });
 
-  // QS8-959 (0368): aan, maar nog niemand zei ja. Ook als de uitnodiging ooit weggeklikt is.
+  // QS8-959 (0371): aan, maar nog niemand zei ja. Ook als de uitnodiging ooit weggeklikt is.
   it('aan en leeg in een groep die per ja telt: de kaart die dat zegt, voor elk lid', () => {
     const nieuw = { ...groep, klassement_aan: true, klassement_vanaf_ja: true };
     for (const beheerder of [true, false]) expect(klassementPlek(leeg, nieuw, beheerder, true)).toBe('niemand');

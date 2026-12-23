@@ -602,6 +602,27 @@ export function beoordeel(gevonden, register = REGISTER, soort = undefined) {
  */
 const LEESREGISTER = new Map([
   [
+    'groep_xp',
+    'Poort: `lid_van_levende_groep()` en per lid het ja uit `groep_deelleden()` (QS8-957, 0370), met een eigen toets op ' +
+      'team, automatisch en vindbaar. Geeft `user_id`, het XP-totaal en het niveau; geen bron, bedrag of datum, geen XP uit teamdoelen, en geen rij onder ' +
+      'de eerste drempel, zodat een ja zonder XP niet te onderscheiden is van geen ja. ⚠️ Wie steeds opnieuw kijkt, ziet aan de ' +
+      'stap dat er een week bij kwam: benoemde verruiming (Quinten, 21-12 en 23-12-2026). `tests/rls/groep-xp.test.ts`.',
+  ],
+  [
+    'groep_pauzes',
+    'Poort: `lid_van_levende_groep()` en per lid het ja uit `groep_deelleden()` (QS8-958, 0369), met een eigen toets op ' +
+      'team, automatisch en vindbaar. Geeft `user_id` en `soort` (`adempauze` of `weekpas`), geen datum en geen doel. ' +
+      '⚠️ Een weekpas zegt dat een week gemist is: benoemde verruiming van domeinregel 7 (Quinten, 22-12-2026), alleen over ' +
+      'wie ja zei en alleen van ná dat ja. Over een pauze achteraf zwijgt ze. `tests/rls/groep-pauzes.test.ts`.',
+  ],
+  [
+    'groep_deze_week',
+    'Poort: `lid_van_levende_groep()` en per lid het ja uit `groep_deelleden()` (QS8-927, 0368), met een eigen toets op ' +
+      'team, automatisch en vindbaar. Geeft `user_id` en `bezig`, alleen voor de lopende groepsweek. ⚠️ Op de laatste dag ' +
+      'van die week is een lege week eruit af te lezen: dat is de verruiming van QS8-923, en alleen over wie ja zei. Een ' +
+      'eerdere week is niet op te vragen. `tests/rls/groep-deze-week.test.ts`, elk slot apart gebroken.',
+  ],
+  [
     'mijn_groepstoestemmingen',
     'Poort: `m.user_id = auth.uid()` op `group_members` (QS8-925, 0367). Geeft je eigen actieve groepen met je eigen ' +
       'antwoord; de parameter kiest een groep en nooit een persoon. Niemands week is eruit af te leiden. ' +

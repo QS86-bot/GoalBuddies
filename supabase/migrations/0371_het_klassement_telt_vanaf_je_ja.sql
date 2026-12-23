@@ -1,4 +1,4 @@
--- 0368_het_klassement_telt_vanaf_je_ja.sql — QS8-959 (929-E): in een omgezette groep telt het klassement per lid vanaf zijn ja
+-- 0371_het_klassement_telt_vanaf_je_ja.sql — QS8-959 (929-E): in een omgezette groep telt het klassement per lid vanaf zijn ja
 --
 -- ⚠️ Leunt op 0367 van QS8-925 (`groep_deelleden()`, `groups.ooit_vindbaar`) en landt erna. Wie als tweede merget,
 --    hernummert.

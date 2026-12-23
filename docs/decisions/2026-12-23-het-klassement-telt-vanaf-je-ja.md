@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Gebouwd 23-12-2026 (QS8-959), migratie 0368. Landt na 0367 (QS8-925) |
+| **Status** | Gebouwd 23-12-2026 (QS8-959), migratie 0371. Landt na 0367 (QS8-925) |
 | **Besluit** | Quinten, 23-12-2026: MC1 (a), MC2 (a), MC3 (a), MC4 (a), en na de security-review MC5 tot en met MC8, alle vier (a), en akkoord op de afdrukken; doorgegeven door Orchestrator B. Eerder, 22-12-2026 op QS8-929: q8, h1, h9, h10, h13 |
 | **Raakt** | `002-domeinregel7-oppervlakken.md` rij 28, 62, 63 en 71 · domeinregel 10 · `2026-09-03-een-klassement-in-elke-groep.md` besluit 46 |
 
