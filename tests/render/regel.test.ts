@@ -15,7 +15,8 @@ import { renderScherm, ruimAllesOp } from './scherm';
  *   D  `regel.gap` van 8 naar 6 → 'de ruimte tussen vak en tekst is 8' rood
  *   E  de `acties` buiten `kolom` zetten (naast het vak) → 'meta, acties en children staan in de tekstkolom' rood
  *   F  `aria-checked` weghalen uit `Vinkje` → 'een vinkje is een checkbox' rood
- *   G  `hulp` in `Sectie` zonder `paddingLeft` → 'kop, hulp en lege staat dragen dezelfde inspringing' rood
+ *   G  `hulp` in `Sectie` zonder `paddingLeft` → 'met rondje dragen hulp en lege staat de 36 van de kop' rood
+ *      (sinds QS8-1034; daarvoor 'kop, hulp en lege staat dragen dezelfde inspringing', toen nog 19)
  */
 vi.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
 (globalThis as { __DEV__?: boolean }).__DEV__ = false;
@@ -138,7 +139,11 @@ describe('Regel', () => {
 });
 
 describe('Sectie', () => {
-  it('kop, hulp en lege staat dragen dezelfde inspringing: 19 met een muis', async () => {
+  // QS8-1034 (besluit Quinten 23-12-2026, optie (a)): zonder rondje springt niets in, ook niet op een aanraakscherm.
+  // De x zelf, naast de tekst eronder, meet `tests/browser/kaartkop.test.ts`; hier staat de stijl.
+  const geenInspringing = ['', '0px'];
+
+  it('zonder rondje dragen kop, hulp en lege staat geen inspringing', async () => {
     await toon(
       createElement(
         Sectie,
@@ -147,9 +152,18 @@ describe('Sectie', () => {
       ),
     );
     for (const id of ['sectie-kop', 'sectie-hulp', 'sectie-leeg']) {
-      expect(ids(id)[0]!.style.paddingLeft, id).toBe('19px');
+      expect(geenInspringing, id).toContain(ids(id)[0]!.style.paddingLeft);
     }
     expect(document.body.textContent).not.toContain('NIET GETOOND');
+  });
+
+  it('met rondje dragen hulp en lege staat de 36 van de kop', async () => {
+    await toon(
+      createElement(Sectie, { kop: 'Mijlpalen', symbool: 'mijlpalen', hulp: 'Uitleg', leeg: { title: 'Niets.', body: 'Nog niets.' } }),
+    );
+    for (const id of ['sectie-hulp', 'sectie-leeg']) {
+      expect(ids(id)[0]!.style.paddingLeft, id).toBe('36px');
+    }
   });
 
   it('zonder leeg staan de children er wel', async () => {
@@ -157,11 +171,11 @@ describe('Sectie', () => {
     expect(document.body.textContent).toContain('INHOUD');
   });
 
-  it('op een aanraakscherm is het 36', async () => {
+  it('ook op een aanraakscherm springt een kop zonder rondje niet in', async () => {
     vi.stubGlobal('matchMedia', (q: string) => ({ matches: q === '(pointer: coarse)' }));
     await toon(createElement(Sectie, { kop: 'Kop', hulp: 'Hulp' }));
-    expect(ids('sectie-kop')[0]!.style.paddingLeft).toBe('36px');
-    expect(ids('sectie-hulp')[0]!.style.paddingLeft).toBe('36px');
+    expect(geenInspringing).toContain(ids('sectie-kop')[0]!.style.paddingLeft);
+    expect(geenInspringing).toContain(ids('sectie-hulp')[0]!.style.paddingLeft);
     vi.unstubAllGlobals();
   });
 });
