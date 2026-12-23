@@ -43,7 +43,7 @@ describe('geplandeWorkflows', () => {
     expect(geplandeWorkflows(echte())).toEqual([
       { naam: 'advisories.yml', interval: 1 },
       { naam: 'browsertest.yml', interval: 24 },
-      { naam: 'koppelen.yml', interval: 1 },
+      { naam: 'koppelen.yml', interval: 6 },
       { naam: 'netproef.yml', interval: 24 },
       { naam: 'notificaties.yml', interval: 6 },
       { naam: 'rollover.yml', interval: 6 },
