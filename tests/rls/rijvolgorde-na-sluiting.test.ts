@@ -38,7 +38,7 @@ interface Uitslag {
   error: { code: string } | null;
 }
 interface LosDb {
-  from(tabel: string): { select(kolommen: string): { in(kolom: string, waarden: string[]): PromiseLike<Uitslag> } };
+  from(tabel: string): { select(kolommen: string): PromiseLike<Uitslag> };
 }
 
 let anna: TestUser;
@@ -47,12 +47,29 @@ let groep: string;
 let doelen: string[] = [];
 let week: string;
 
-/** Wat Bram ziet, in de volgorde waarin PostgREST het geeft: zonder `order`, met opzet. */
+async function maakWeek(goalId: string): Promise<string> {
+  const w = await adminDb()
+    .from('weekly_goals')
+    .insert({ goal_id: goalId, title: 'ZZ1 week', cycle_start_date: '2026-08-03', status: 'todo' })
+    .select('id')
+    .single();
+  if (w.error) throw new Error(`week: ${w.error.message}`);
+  return w.data.id;
+}
+
+/**
+ * Wat Bram ziet, in de volgorde waarin PostgREST het geeft: zonder `order` en zonder filter, met opzet.
+ *
+ * ⚠️ **Zonder filter, en dat is gemeten.** Met `id=in.(…)` of `owner_id=eq.…` kiest Postgres een indexscan, en na een
+ *    HOT-update wijst de index nog naar de oude plek: de volgorde blijft dan gelijk, ook met de grendel eruit. 📏 Zo
+ *    gaf de eerste versie van deze toets groen op de mutatie. Een kale select loopt langs de policy, die niet te
+ *    indexeren is, dus een seq scan, en dáár verschuift de rij. Dat is precies het verzoek dat een groepsgenoot doet.
+ */
 async function volgordeVoorBram(): Promise<string[]> {
   const db = bram.db as unknown as LosDb;
-  const { data, error } = await db.from('goals').select('id').in('id', doelen);
+  const { data, error } = await db.from('goals').select('id');
   if (error) throw new Error(`goals: ${error.code}`);
-  return (data ?? []).map((r) => r.id);
+  return (data ?? []).map((r) => r.id).filter((id) => doelen.includes(id));
 }
 
 describe.skipIf(!beschikbaar)('een gemiste week verschuift het doel niet in de lijst van een groepsgenoot', () => {
@@ -79,15 +96,13 @@ describe.skipIf(!beschikbaar)('een gemiste week verschuift het doel niet in de l
       const koppel = await koppelDoel(anna.db, { goal_id: d.data.id, group_id: groep });
       if (koppel.error) throw new Error(`koppelen: ${koppel.error.message}`);
       doelen.push(d.data.id);
-    }
 
-    const w = await adminDb()
-      .from('weekly_goals')
-      .insert({ goal_id: doelen[0], title: 'ZZ1 week', cycle_start_date: '2026-08-03', status: 'todo' })
-      .select('id')
-      .single();
-    if (w.error) throw new Error(`week: ${w.error.message}`);
-    week = w.data.id;
+      // ⚠️ De week direct na ZZ1, vóór ZZ2 en ZZ3 bestaan. Het invoegen ervan schrijft ZZ1 (de som gaat van 0
+      //    naar het plafond), en kwam het later, dan stond ZZ1 vóór de meting al achteraan en kon de sluiting
+      //    hem niet meer zichtbaar verschuiven. 📏 Zo was de eerste versie van deze toets: groen met de grendel
+      //    eruit. Het anker in de eerste toets bewaakt dat.
+      if (titel === 'ZZ1') week = await maakWeek(d.data.id);
+    }
   }, 180_000);
 
   afterAll(removeTestUsers, 180_000);
@@ -97,6 +112,8 @@ describe.skipIf(!beschikbaar)('een gemiste week verschuift het doel niet in de l
 
     const voor = await volgordeVoorBram();
     expect([...voor].sort(), 'MUST-ALLOW: Bram ziet alle drie de doelen').toEqual([...doelen].sort());
+    // Het anker: staat ZZ1 al achteraan, dan kan een verschuiving niet meer opvallen en bewijst de vergelijking niets.
+    expect(voor.at(-1), 'ZZ1 staat vóór de sluiting niet achteraan').not.toBe(doelen[0]);
 
     psql(`select * from sluit_verstreken_weken_af('${anna.id}', date '2026-09-01')`);
     psql(`select herbereken_reeks('${anna.id}', '${doelen[0]}')`); // zoals de rollover daarna doet
