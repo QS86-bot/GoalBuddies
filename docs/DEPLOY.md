@@ -602,6 +602,11 @@ Besluit van Quinten, 22-12-2026. De migraties zijn die van QS8-955 (`doel_gevoel
 (`doel_deelbevestiging`); hun nummers staan pas vast bij het mergen. Ze gaan in dezelfde ronde mee als die van QS8-954, en die
 wil de webclient eerst, omdat anders niemand een week kan afronden.
 
+⚠️ **Geldt niet voor E2 (besluit Quinten, 23-12-2026).** QS8-954 (#1029), de reden voor "web eerst", gaat naar ronde 2. In E2
+gaan de migraties van QS8-955 en QS8-977 (0367 en 0368) dus **eerst, en daarna de webclient**, volgens §2.3a. Het venster
+hieronder speelt dan andersom: een tab met de oude bundel, tot hij herlaadt. **Zodra #1029 in ronde 2 meegaat, geldt deze
+paragraaf weer onverkort.**
+
 1. Rol de webclient uit, met dezelfde vlag als bij QS8-954 (`--migraties-lopen-achter`).
 2. Pas direct daarna de migraties toe, die van QS8-955 vóór die van QS8-977.
 
