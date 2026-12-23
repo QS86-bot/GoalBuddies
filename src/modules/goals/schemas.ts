@@ -95,7 +95,7 @@ export const MAX_DAGEN_PER_WEEK = 7;
  * ⚠️ Zonder vloer is het plafond de ondergrens — dat is wat "geen vloer"
  *    betekent: er is één niveau, en dat haal je of niet.
  *
- * ⚠️ Zonder plafond is de vloer het hoogste niveau (QS8-991, migratie 0368), hoeveel
+ * ⚠️ Zonder plafond is de vloer het hoogste niveau (QS8-991, migratie 0391), hoeveel
  *    dagen je ook afvinkt.
  *
  * @returns `'ceiling'` of `'floor'` als de week telt, en `null` als hij de vloer
@@ -114,7 +114,7 @@ export function niveauUitDagen(
 /**
  * Telt deze week dagen? Een vloer óf een plafond is genoeg (QS8-991).
  *
- * ⚠️ Vraag dit nooit aan `ceiling_days` alleen. Dat deed `niveau_uit_dagen()` tot 0368, en een week met alleen een
+ * ⚠️ Vraag dit nooit aan `ceiling_days` alleen. Dat deed `niveau_uit_dagen()` tot 0391, en een week met alleen een
  *    vloer was daardoor +2 waard zonder één afvinking.
  */
 export function teltDagen(week: {

@@ -65,7 +65,7 @@ export const weekdoelSchema = z.object({
    *    niveau daaruit af in plaats van het aan het formulier te vragen. Een vloer
    *    zonder plafond mag (QS8-991).
    *
-   * ⚠️ De grenzen staan ook in `weekly_goals_dagen_geordend` in 0368. Loopt dit
+   * ⚠️ De grenzen staan ook in `weekly_goals_dagen_geordend` in 0391. Loopt dit
    *    schema daarop achter, dan accepteert het formulier iets wat de database
    *    met een `23514` weigert — en die melding zegt de gebruiker niets.
    */
@@ -73,7 +73,7 @@ export const weekdoelSchema = z.object({
   ceiling_days: dagveld.default(null),
 })
   /**
-   * ⚠️ Dezelfde ordening als de CHECK in 0368, en om dezelfde reden als de
+   * ⚠️ Dezelfde ordening als de CHECK in 0391, en om dezelfde reden als de
    *    lengtegrenzen hierboven: wat hier doorkomt en daar niet, is een
    *    storingsmelding in plaats van een invoerfout.
    */

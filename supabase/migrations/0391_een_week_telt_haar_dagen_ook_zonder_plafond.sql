@@ -1,4 +1,4 @@
--- 0368_een_week_telt_haar_dagen_ook_zonder_plafond.sql — een vloer in dagen zonder plafond wordt op de vloer beoordeeld (QS8-991)
+-- 0391_een_week_telt_haar_dagen_ook_zonder_plafond.sql — een vloer in dagen zonder plafond wordt op de vloer beoordeeld (QS8-991)
 --
 -- ROLLBACK-PAD, in deze volgorde:
 --   Zet `niveau_uit_dagen()` terug naar de vorige versie (0140 §7, of die van QS8-983 als die geland is),
@@ -214,7 +214,7 @@ begin
   if v_ritme is not null and v_ritme <> 'weekly' then
     raise exception 'Een planstap op een ritme-doel heeft dagen nodig'
       using errcode = 'check_violation',
-            hint = 'Vul floor_days of ceiling_days; zie 0368.';
+            hint = 'Vul floor_days of ceiling_days; zie 0391.';
   end if;
 
   return new;

@@ -11,7 +11,7 @@ Uiterlijk B en C (kleurvariant Baai), licht en donker, op 390 breed, dubbele pix
 - `6-potlood-*`: de stap zonder plafond bijstellen.
 
 **Wat dit is:** de echte webexport van deze branch in Chromium, tegen een lokale database met alle migraties tot en met
-0368. Het weekdoel is met echte klikken gemaakt; in de database stond daarna vloer 3 en een leeg plafond.
+0391. Het weekdoel is met echte klikken gemaakt; in de database stond daarna vloer 3 en een leeg plafond.
 
 **Wat dit niet is:** het inloggen is nagebootst. De afvinkingen en de twee planstappen zijn rechtstreeks in de database
 gezet. Het scherm van de Doelcoach staat er niet bij; het gebruikt hetzelfde keuzeblok als het formulier, en

@@ -1,7 +1,7 @@
 /**
- * Een vloer in dagen zonder plafond wordt op de vloer beoordeeld — QS8-991, migratie 0368.
+ * Een vloer in dagen zonder plafond wordt op de vloer beoordeeld — QS8-991, migratie 0391.
  *
- * ⚠️⚠️ **De belofte is de geboekte punt en niet de foutcode.** 📏 Tot 0368 liet `weekly_goals_dagen_geordend` "vloer 3,
+ * ⚠️⚠️ **De belofte is de geboekte punt en niet de foutcode.** 📏 Tot 0391 liet `weekly_goals_dagen_geordend` "vloer 3,
  *    plafond leeg" door, want `null between 1 and 7` is NULL en een CHECK keurt NULL goed. `niveau_uit_dagen()` keek
  *    alleen naar `ceiling_days`: nul afvinkingen, plafond claimen, goedkeuren, +2. Elk onderdeel was los verdedigbaar;
  *    het gat zat ertussen. Daarom loopt de keten hier door tot in `points_ledger`, met echte JWT's en twee week-starts.
