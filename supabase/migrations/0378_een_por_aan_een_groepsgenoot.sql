@@ -1,6 +1,6 @@
--- 0368_een_por_aan_een_groepsgenoot.sql — QS8-928 deel A.
+-- 0378_een_por_aan_een_groepsgenoot.sql — QS8-928 deel A.
 --
--- ⚠️ Nummer 0368 uit `npm run migratie:nieuw`, gestapeld op 0367 (QS8-925). Landt pas na QS8-925 en na prompt E; wie
+-- ⚠️ Nummer 0378 uit `npm run migratie:nieuw`, gestapeld op 0367 (QS8-925). Landt pas na QS8-925 en na prompt E; wie
 --    als tweede merget, hernummert.
 --
 -- ROLLBACK-PAD (de rijen zijn vluchtig, na zeven dagen weg; geen dump nodig):

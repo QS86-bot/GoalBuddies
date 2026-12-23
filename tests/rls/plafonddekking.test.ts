@@ -116,7 +116,7 @@ const REGISTER: Readonly<Record<string, string>> = {
     'Alleen zet_groepstoestemming() en het vervallen schrijven (0370). `ja` is geremd op 20 per groep per etmaal, ' +
     'een `nee` schrijft alleen als de stand verandert en kan dus niet vaker dan `ja`, en `unchanged` schrijft niets.',
   porren:
-    'Alleen por() (0368) voegt toe: ten hoogste 5 per gever per dag en 10 per 24 uur, en de pg_cron-taak ' +
+    'Alleen por() (0378) voegt toe: ten hoogste 5 per gever per dag en 10 per 24 uur, en de pg_cron-taak ' +
     '`porren-opruimen` wist na zeven dagen. Geen clientgrant op de tabel.',
   por_uit:
     'PRIMARY KEY (user_id): hoogstens één rij per gebruiker. Geen clientgrant; alleen zet_porren_uit() (0368) schrijft.',

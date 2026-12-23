@@ -643,7 +643,7 @@ const LEESREGISTER = new Map([
   ],
   [
     'mijn_porren',
-    'Poort: `p.ontvanger_id = auth.uid()` (QS8-928, 0368), met actief lidmaatschap van gever en ontvanger, het eigen ja en ' +
+    'Poort: `p.ontvanger_id = auth.uid()` (QS8-928, 0378), met actief lidmaatschap van gever en ontvanger, het eigen ja en ' +
       'zonder blokkades. Geeft alleen wie jou porde; er is geen parameter. Niemands week is eruit af te leiden. ' +
       '`tests/rls/porren.test.ts`: de gever en een groepsgenoot krijgen nul rijen.',
   ],

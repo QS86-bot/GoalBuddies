@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * Porren: een vaste por aan een groepsgenoot die ja zei — QS8-928, migratie 0368.
+ * Porren: een vaste por aan een groepsgenoot die ja zei — QS8-928, migratie 0378.
  *
  * ⚠️ **De belofte is die van de database:** alleen de ontvanger leest een por, niemand schrijft buiten `por()`, een
  *    weigering zegt niet waaróm, en niets hangt af van iemands week.

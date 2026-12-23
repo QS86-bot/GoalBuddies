@@ -1,6 +1,6 @@
 # Een por leest niemands week
 
-**Datum:** 22-12-2026 · **Issue:** QS8-928 · **Migratie:** 0368, gestapeld op 0367 (QS8-925)
+**Datum:** 22-12-2026 · **Issue:** QS8-928 · **Migratie:** 0378, gestapeld op 0370 (QS8-925)
 
 ## Besluit
 
