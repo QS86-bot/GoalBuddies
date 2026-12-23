@@ -402,7 +402,7 @@ export default function GroepChat() {
               keyboardShouldPersistTaps="handled"
               ListHeaderComponent={
                 meer ? (
-                  <Button variant="stil" block busy={ouderBezig} onPress={() => void laadOuder()}>
+                  <Button symbool="chevron-up" variant="stil" block busy={ouderBezig} onPress={() => void laadOuder()}>
                     {t('chat.ouder_laden')}
                   </Button>
                 ) : null
@@ -475,7 +475,7 @@ export default function GroepChat() {
         )}
       </AsyncView>
 
-      <Button variant="stil" block onPress={() => router.replace(`/groep/${id}`)}>
+      <Button symbool="arrow-left" variant="stil" block onPress={() => router.replace(`/groep/${id}`)}>
         {t('chat.terug')}
       </Button>
     </Screen>
