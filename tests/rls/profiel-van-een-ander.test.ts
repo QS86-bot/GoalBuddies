@@ -6,7 +6,6 @@ import {
   koppelDoel,
   adminDb,
   anonDb,
-  beantwoordMetNee,
   createTestUser,
   removeTestUsers,
   rlsTestsConfigured,
@@ -132,9 +131,8 @@ describe.skipIf(!rlsTestsConfigured)('het profiel van een groepsgenoot', () => {
           `values ('${x}', 'PROFIEL mijlpaal ${i}', ${i}, '${status}')`,
       );
     }
-    // ⚠️ Sinds 0435 (QS8-1049) laat een nieuwe mijlpaal "nee" vervallen, en zonder antwoord toont 0436 (QS8-1052) geen
-    //    enkel doel op het profiel. Anna antwoordt dus opnieuw, zoals de app haar dat vraagt (naad van ronde 3).
-    await beantwoordMetNee([x]);
+    // ⚠️ De naad 0435×0436 (ronde 3): een nieuwe mijlpaal wist het "nee", en het profiel blijft toch gevuld, want een
+    //    onbeantwoord doel telt niet mee (besluit Quinten 23-12-2026). Dus géén herantwoord hier: dat maakte de fout groen.
   }, SETUP_TIMEOUT);
 
   afterAll(async () => {
