@@ -1492,7 +1492,7 @@ export const en: Record<Sleutel, string> = {
   'bevestiging.mijlpaal_verwijderen.titel': 'Throw this milestone away?',
   'bevestiging.mijlpaal_verwijderen.uitleg':
     'The milestone disappears and does not come back. Weekly goals attached to it stay and then belong ' +
-    'to the whole goal. If the milestone was reached, it no longer counts towards your progress.',
+    'to the whole goal.',
   'bevestiging.mijlpaal_verwijderen.knop': 'Throw away',
   'bevestiging.bericht_weghalen.titel': 'Remove this message?',
   'bevestiging.bericht_weghalen.uitleg':
@@ -1549,6 +1549,7 @@ export const en: Record<Sleutel, string> = {
   'mijlpaal.wijzigen_mislukt': 'The change could not be saved.',
   'mijlpaal.status_mislukt': 'The status could not be changed.',
   'mijlpaal.verwijderen_mislukt': 'Deleting did not work.',
+  'mijlpaal.gehaald_blijft': 'This milestone has been reached and stays.',
   'mijlpaal.volgorde_mislukt': 'The order could not be saved.',
   'mijlpaal.lijst_veranderd': 'The list has changed in the meantime. Go back to your goal and open the promise again.',
   'validatie.mijlpaaltitel': 'Give your milestone a name.',

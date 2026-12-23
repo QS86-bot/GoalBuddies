@@ -2155,11 +2155,9 @@ export function Mijlpalen({
   }
 
   async function zetStatus(id: string, status: 'todo' | 'done' | 'dropped') {
+    setVraagt(null);
     const uitkomst = await zetMijlpaalStatus(id, status);
-    if (!uitkomst.ok) {
-      setFout(uitkomst.melding);
-      return;
-    }
+    setFout(uitkomst.ok ? null : uitkomst.melding);
     ververs();
   }
 
@@ -2167,11 +2165,10 @@ export function Mijlpalen({
     setBezig(true);
     const uitkomst = await verwijderMijlpaal(id);
     setBezig(false);
-    if (!uitkomst.ok) {
-      setFout(uitkomst.melding);
-      return;
-    }
-    setVraagt(null);
+    if (uitkomst.ok) setVraagt(null);
+    else setFout(uitkomst.melding);
+    // ⚠️ Ook na een fout: is de mijlpaal elders op gehaald gezet, dan verdwijnt de
+    //    vraag hier doordat de verse status hem verbergt (QS8-914).
     ververs();
   }
 
@@ -2292,19 +2289,22 @@ export function Mijlpalen({
                   }}
                 />
 
-                <Pictogramknop
-                  glyph="trash-can-outline"
-                  variant="gevaar"
-                  accessibilityLabel={t('mijlpalenblok.verwijderen_label', { titel: m.title })}
-                  onPress={() => {
-                    setFout(null);
-                    setVraagt(m.id);
-                  }}
-                />
+                {/* Een gehaalde mijlpaal blijft staan (QS8-914); de database weigert het ook, 0367. */}
+                {m.status === 'done' ? null : (
+                  <Pictogramknop
+                    glyph="trash-can-outline"
+                    variant="gevaar"
+                    accessibilityLabel={t('mijlpalenblok.verwijderen_label', { titel: m.title })}
+                    onPress={() => {
+                      setFout(null);
+                      setVraagt(m.id);
+                    }}
+                  />
+                )}
                 </View>
               }
             >
-              {vraagt !== m.id ? null : (
+              {vraagt !== m.id || m.status === 'done' ? null : (
                 <Bevestiging
                   tekst={bevestigingen().mijlpaalVerwijderen}
                   bezig={bezig}

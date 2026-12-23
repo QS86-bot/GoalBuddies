@@ -127,7 +127,8 @@ export const PLAFOND = Object.freeze({
  */
 export const LANGSTE = Object.freeze({
   // ⚠️ Stond op 511 (`GroepBeheer`) tot QS8-917 dat scherm splitste; de langste is nu `app/doel/[id].tsx`.
-  'app/': 267,
+  // 267 → 265 op 23-12-2026 (QS8-914): `zetStatus` heeft geen eigen foutpad meer.
+  'app/': 265,
   // ⚠️ Stond op 70 (`Weekplanblok`) tot QS8-912 de vier tekstknoppen per stap door symbolen verving; 68 tot QS8-912 de weghaal- en meldknop van ChatRegel verving.
   'src/shared/ui/': 66,
   'scripts/': 205,
