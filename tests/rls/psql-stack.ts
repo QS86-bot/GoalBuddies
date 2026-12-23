@@ -59,7 +59,7 @@ export const PSQL_OMGEVING: NodeJS.ProcessEnv = {
  * Zet "nee" op elk doel zonder antwoord op de gevoeligheidsvraag — QS8-977.
  *
  * Zet dit in een SQL-blok vlak vóór een rechtstreekse `insert into goal_group_links` of
- * vóór een rij in de buddywachtrij: sinds 0368 weigert de database een koppeling zonder
+ * vóór een rij in de buddywachtrij: sinds 0394 weigert de database een koppeling zonder
  * antwoord, en slaat de matcher zo'n doel over. Via de client doet `koppelDoel()` dit.
  */
 export const ANTWOORD_NEE =

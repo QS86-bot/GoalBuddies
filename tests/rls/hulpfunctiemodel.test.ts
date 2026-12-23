@@ -312,7 +312,7 @@ const REGISTER: Readonly<Record<string, Rij>> = {
     archief: false,
     open: false,
     reden:
-      'De vraag vóór de handeling naast heeft_nog_beoordelaar() erna (0368, QS8-1021 B), ' +
+      'De vraag vóór de handeling naast heeft_nog_beoordelaar() erna (0394, QS8-1021 B), ' +
       'en daarom `= active` zoals die. Geen archieftoets: de groepsstatus toetsen de ' +
       'twee triggers die hem aanroepen zelf, want bij archiveren is de groep op dat ' +
       'moment al niet meer actief.',

@@ -1544,7 +1544,7 @@ describe.skipIf(!rlsTestsConfigured)('een week die zijn beoordelaars kwijtraakt'
       }
 
       /**
-       * ⚠️ Vijf keer, en dat is geen herhaling voor de zekerheid. Op 0367 was het
+       * ⚠️ Vijf keer, en dat is geen herhaling voor de zekerheid. Op 0393 was het
        *    vijf van de vijf keer zonder stempel; een race die één keer goed gaat,
        *    bewijst niets over het slot.
        */

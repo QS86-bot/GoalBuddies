@@ -1,17 +1,17 @@
 # Een week zonder buddy is niet opnieuw te maken, en vertrekken is geen wegsturen
 
 **Datum:** 23-12-2026
-**Issue:** QS8-1021 (vervolg op QS8-1015; gevonden door de security-review van 0367)
+**Issue:** QS8-1021 (vervolg op QS8-1015; gevonden door de security-review van 0393)
 **Besluit:** Quinten, 23-12-2026. A en B: reactie op QS8-1015. De uitwerking van A en B en de keuze voor C: MC via
 Orchestrator B: 1a, 2a en 3a (reactie op QS8-1021).
-**Migratie:** `0368_een_week_die_je_opnieuw_aanmaakt_of_loslaat_zonder_buddy_telt_niet_als_vrij.sql`
+**Migratie:** `0394_een_week_die_je_opnieuw_aanmaakt_of_loslaat_zonder_buddy_telt_niet_als_vrij.sql`
 
 ## Wat er mis was
 
-0367 sloot opnieuw indienen af. Drie gaten bleven open, en ze stonden in de lijst "Gezien en niet gerepareerd" van
+0393 sloot opnieuw indienen af. Drie gaten bleven open, en ze stonden in de lijst "Gezien en niet gerepareerd" van
 `docs/decisions/2026-12-23-opnieuw-indienen-zet-de-klok-niet-terug.md`.
 
-| | Weg | Op 0367 |
+| | Weg | Op 0393 |
 |---|---|---|
 | A | ontkoppelen, acht dagen wachten, in hetzelfde doel een nieuw weekdoel voor dezelfde week maken en indienen | `approved`, +2, nul stemmen |
 | B | de buddy verlaat zelf de groep, daarna ontkoppelt de eigenaar of archiveert hij de lege groep | stempel, de week blijft open |
@@ -36,7 +36,7 @@ herstellen.
 
 - **A** is één voorwaarde in `vastgelopen_goedkeuringen()`: de subquery voor de eerste indiening loopt via `weekly_goals` op
   `goal_id` en het cyclusvenster, en niet meer op `weekly_goal_id`. Een andere week van hetzelfde doel telt niet mee; dat
-  bewaakt de must-allow van 0367 ("een eerdere week van hetzelfde doel telt niet mee").
+  bewaakt de must-allow van 0393 ("een eerdere week van hetzelfde doel telt niet mee").
 - **B** is de helper `groep_had_beoordelaar(groep, eigenaar)`: was er in die groep een actief lid anders dan de eigenaar?
   Ontkoppelen en archiveren vragen ook of de groep zelf actief was. De lidroute vraagt of het verwijderde lid actief wás; een
   al inactief lid verwijderen neemt niemand weg. `heeft_nog_beoordelaar()` (0147) blijft de vraag naar ná de handeling.
@@ -56,7 +56,7 @@ bestand: 56 tests, groen. Met de hand gebroken op 23-12-2026, telkens één muta
 
 | Mutatie | Rood |
 |---|---|
-| de eerste indiening per weekdoel (0367) | A dezelfde week, A verschoven startdag |
+| de eerste indiening per weekdoel (0393) | A dezelfde week, A verschoven startdag |
 | precies dezelfde `cycle_start_date` in plaats van het venster | A verschoven startdag |
 | `groep_had_beoordelaar` uit `noteer_ontkoppeling()` | B ontkoppelen |
 | `groep_had_beoordelaar` uit `noteer_beoordelaar_weg_groep()` | B archiveren |

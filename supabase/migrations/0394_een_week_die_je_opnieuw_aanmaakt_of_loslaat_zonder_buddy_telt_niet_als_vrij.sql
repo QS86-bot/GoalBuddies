@@ -1,4 +1,4 @@
--- 0368_een_week_die_je_opnieuw_aanmaakt_of_loslaat_zonder_buddy_telt_niet_als_vrij.sql
+-- 0394_een_week_die_je_opnieuw_aanmaakt_of_loslaat_zonder_buddy_telt_niet_als_vrij.sql
 -- — drie vervolggaten van ontkoppelen na 0367 (QS8-1021).
 --
 -- ROLLBACK-PAD (geen gegevens; alleen functielichamen en twee helpers):
@@ -110,7 +110,7 @@ as $$
         -- ⚠️ **De eerste indiening van deze week, niet de actieve** (0367, QS8-1015).
         --    `dien_opnieuw_in()` geeft een nieuwe `submitted_at`; met `c.submitted_at`
         --    schoof de eigenaar zijn eigen handeling zo het venster uit.
-        -- ⚠️⚠️ **Van de wéék en niet van het weekdoel** (0368, QS8-1021, besluit A).
+        -- ⚠️⚠️ **Van de wéék en niet van het weekdoel** (0394, QS8-1021, besluit A).
         --    Er staat geen unieke constraint op `(goal_id, cycle_start_date)` (0083,
         --    0198), dus een tweede weekdoel in dezelfde week was "voor het eerst
         --    ingediend". Een week is hier elk weekdoel van hetzelfde doel waarvan de
@@ -210,7 +210,7 @@ grant execute on function public.vastgelopen_goedkeuringen() to service_role;
 comment on function public.vastgelopen_goedkeuringen() is
   'Voltooiingen waar niemand meer op kan reageren. `beurt_bij_eigenaar` is waar als '
   'de eigenaar zélf de beoordelaars weghaalde (0147), gerekend vanaf de eerste '
-  'indiening van die week in dat doel, over alle weekdoelen van die week (0367, 0368), '
+  'indiening van die week in dat doel, over alle weekdoelen van die week (0367, 0394), '
   'of als een actieve buddy op zijn antwoord wacht; '
   'keur_vastgelopen_goedkeuringen_goed() slaat die rijen over. Vertrekt de buddy uit '
   'zichzelf, dan blijft de auto-goedkeuring van 0135 gewoon werken.';
@@ -242,7 +242,7 @@ $$;
 
 comment on function public.groep_had_beoordelaar(uuid, uuid) is
   'Had deze groep vóór de handeling een actieve buddy voor deze eigenaar? Leest de '
-  'leden, niet de groepsstatus: die toetst elke trigger zelf (0368, QS8-1021 B).';
+  'leden, niet de groepsstatus: die toetst elke trigger zelf (0394, QS8-1021 B).';
 
 revoke all on function public.groep_had_beoordelaar(uuid, uuid) from public, anon, authenticated;
 
@@ -284,7 +284,7 @@ $$;
 
 comment on function public.wacht_op_eigen_beoordelaarshandelingen() is
   'Transactieslot per ingelogde gebruiker voor de drie stempeltriggers van 0147, zodat '
-  'twee gelijktijdige handelingen elkaars resultaat zien (0368, QS8-1021 C).';
+  'twee gelijktijdige handelingen elkaars resultaat zien (0394, QS8-1021 C).';
 
 revoke all on function public.wacht_op_eigen_beoordelaarshandelingen() from public, anon, authenticated;
 
@@ -310,7 +310,7 @@ begin
   update goals
      set losgekoppeld_op = now(),
          -- ⚠️ Alleen als de eigenaar het zelf doet, er vóór het ontkoppelen in déze
-         --    groep nog een actieve buddy was (0368, B), en er daarna niemand meer
+         --    groep nog een actieve buddy was (0394, B), en er daarna niemand meer
          --    over is (0147, sectie 2a). Vertrok de buddy al uit zichzelf, dan nam
          --    de eigenaar niemand weg en loopt de termijn zoals pad 3 bedoelt.
          beoordelaar_weggehaald_op =
@@ -348,7 +348,7 @@ begin
    where g.owner_id = auth.uid()
      and exists (select 1 from goal_group_links l
                   where l.goal_id = g.id and l.group_id = new.id)
-     -- ⚠️ 0368, B: een groep zonder actieve buddy archiveren neemt niemand weg.
+     -- ⚠️ 0394, B: een groep zonder actieve buddy archiveren neemt niemand weg.
      and groep_had_beoordelaar(new.id, g.owner_id)
      -- ⚠️ Zie sectie 2a: een tweede groep met actieve leden houdt het doel
      --    beoordeelbaar, en dan viel er niets weg.
@@ -374,7 +374,7 @@ begin
     return coalesce(new, old);
   end if;
 
-  -- ⚠️ 0368, B: alleen een lid dat vóór de handeling actief wás, is een buddy die
+  -- ⚠️ 0394, B: alleen een lid dat vóór de handeling actief wás, is een buddy die
   --    wegvalt. Een al inactief lid verwijderen neemt niemand weg.
   if old.status <> 'active' or (tg_op = 'UPDATE' and new.status = 'active') then
     return coalesce(new, old);
