@@ -138,6 +138,8 @@ describe('de census zelf', () => {
     //    klassementuitnodiging, eigenaar-only zoals `groep_demping`.
     // ⚠️ **48 sinds 0346, en dat was 47.** `weekpas_vensters` erbij (QS8-756): het achteraf-venster van de
     //    weekpas, eigenaar-only, want een open venster is een gemiste week.
+    // ⚠️ **Nog steeds 48 sinds 0367 (QS8-906), en dat is een wissel.** `todo_details` erbij, eigenaar-only. `todo_items`
+    //    eraf: die heeft geen tabelbrede SELECT meer.
     expect(Object.keys(CENSUS)).toHaveLength(48);
   });
 
@@ -149,7 +151,7 @@ describe('de census zelf', () => {
     }
   });
 
-  it('merkt er tweeëntwintig als groepszichtbaar', () => {
+  it('merkt er eenentwintig als groepszichtbaar', () => {
     // ⚠️ `groups` is makkelijk te missen: `groups_select` is
     //    `mag_groep_lezen(id)` en delegeert naar een functie.
     const groeps = Object.entries(CENSUS)
@@ -162,7 +164,9 @@ describe('de census zelf', () => {
     // ⚠️ 23 sinds 0298: `reports` stond als groepszichtbaar in de census en
     //    heeft geen tabelbrede grant meer. Zie de toets hierboven.
     // ⚠️ 22 sinds 0307: `breathers_select` is eigenaar-only (besluit 19-11-2026).
-    expect(groeps).toHaveLength(22);
+    // ⚠️ 21 sinds 0367: `todo_items` is nog groepszichtbaar, maar per kolom (QS8-906). `todo_details` is van de eigenaar.
+    expect(groeps).toHaveLength(21);
+    expect(groeps).not.toContain('todo_details');
     expect(groeps).not.toContain('breathers');
     expect(groeps).toContain('groups');
     expect(groeps).toContain('weekly_goals');

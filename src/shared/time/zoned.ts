@@ -1,3 +1,4 @@
+import { now } from './clock';
 import type { IsoDate, TimeZone, Weekday } from './types';
 
 /**
@@ -398,4 +399,16 @@ export function daysBetween(from: IsoDate, to: IsoDate): number {
   const diff =
     Date.UTC(b.year, b.month - 1, b.day) - Date.UTC(a.year, a.month - 1, a.day);
   return Math.round(diff / msPerDay);
+}
+
+/**
+ * Hoeveel hele kalenderdagen `datum` van vandaag af ligt in `tz` — QS8-907.
+ *
+ * Positief is in de toekomst, `0` is vandaag, negatief is voorbij. "Vandaag" is de
+ * lokale dag van de gebruiker, dus de uitkomst wisselt precies op zijn
+ * middernacht. ⚠️ Correctheidsregel 7: dit is de enige plek waar dit verschil
+ * wordt berekend.
+ */
+export function dagenTot(datum: IsoDate, tz: TimeZone, at: Date = now()): number {
+  return daysBetween(localDateIn(tz, at), datum);
 }
