@@ -2,6 +2,18 @@
 
 Gemaakt op 23-12-2026 in Chromium, schaal 2, 390 breed, in uiterlijk B en C-baai, donker en licht.
 
+## `<scherm>-voor-na-*-390.png`: het besluit, optie (a)
+
+De echte webexport met een nagebootste Supabase erachter (`tests/browser/nep-app.ts`), in Chromium, schaal 2. Links
+`main` @ `d5557dac`, rechts deze tak. Drie schermen: Privacy en groepen (Vindbaar, Buddy-bijdrage, Geblokkeerd),
+Nieuw doel (Meer details) en Groep beheren. Op Groep beheren is de nagebootste gebruiker geen beheerder, dus daar
+staat de kaart "Alleen een beheerder kan deze groep instellen", ook een `Sectie` zonder rondje. De kaarten voor
+beheerders (Uitnodigingslink, Zichtbaarheid en Archief) staan in het harnas van `mc/`. Het besluit is van Quinten,
+23-12-2026: optie (a). Na staan de kop en de hulptekst op de x van de tekst eronder. De x zelf wordt gemeten in
+`tests/browser/kaartkop.test.ts`.
+
+De afdrukscripts zijn niet gecommit.
+
 ## `mc/overzicht-*-390.png`: de MC voor Quinten
 
 Een harnas (`tests/browser/harnas/kaartkop.tsx`) met de echte `Card` en `Sectie` en de echte teksten van vier
