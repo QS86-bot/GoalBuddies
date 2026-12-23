@@ -41,7 +41,9 @@ Er komt een stempel als de handeling iets omzet van "kan nog" naar "kan niet mee
 
 1. **Het doel.** Er was een actieve buddy en nu is er geen meer. Dit is wat 0394 al deed, en het dekt ook de week
    die pas ná de handeling wordt ingediend.
-2. **Een open voltooiing.** De bevroren drempel was ervóór nog te halen en erna niet meer. Dat is besluit (a). Een
+2. **Een open voltooiing.** De bevroren drempel is erna nergens meer te halen, en de handeling nam iets weg dat nog kon:
+   ervóór was hij nog te halen, óf wie wegviel kon voor deze week nog stemmen of reageren. Het eerste is besluit (a),
+   het tweede besluit (b) op vraag 1 van ronde 3. Een
    eerste vorm vroeg alleen "kan er nog iemand stemmen", en daar glipte de omgekeerde volgorde doorheen (zie onder).
 
 Een lid **kan nog** iets doen als het:
@@ -130,6 +132,20 @@ Daarbij is gekeken **welke** test rood werd, over `quorumgat.test.ts` en `vastge
 | K2: ondergrens alleen via `superseded_by` | 1: de kopie van het weekdoel in dezelfde week |
 | R3: elke uitzetting telt mee in de ondergrens, ook die van een andere beheerder | 1: de must-allow "een andere beheerder zet B1 eruit" |
 | H8 opnieuw (na ronde 3): geen enkel eruit gezet lid telt mee | 4: opnieuw indienen quorum 2, K1, K2 en de must-allow met een tweede groep |
+| B1: tak 2 alleen "ervóór te halen" (zonder (b)) | 2: de twee stempeltests na een vrijwillig vertrek |
+| B2: wie toelichting vroeg telt niet als weggevallen "kan nog" | 1: na vertrek, buddy met toelichting eruit |
+| B3: wie nog niet stemde telt niet als weggevallen "kan nog" | 1: na vertrek, no-show eruit |
+| B4: geen toets of de drempel erna nog te halen is | 8: de must-allows waarin een ander nog kan goedkeuren |
+| N1: ervóór telt een nieuwkomer in de weggehaalde groep mee | 1: een groep met een nieuwkomer ontkoppelen |
+| N2: het eruit gezette lid telt ook als nieuwkomer | 1: een nieuwkomer eruit zetten |
+| N3: de ondergrens telt een eruit gezette nieuwkomer mee | 1: idem |
+| N4: de of-tak (b) telt een nieuwkomer mee | 2: beide nieuwkomertests |
+| R5b: de ondergrens meet nieuwkomers tegen de eerste in plaats van de laatste eerdere indiening | 1: B2 trad toe vóór het opnieuw indienen |
+| R5a: `drempel_haalbaar()` meet tegen de eerste indiening van de week | 0: niet apart te breken, want de of-tak (b) dekt hetzelfde geval. Hij blijft staan, zodat de twee takken dezelfde maat gebruiken. |
+| R6a: ervóór telt een eerder door de eigenaar eruit gezet lid niet mee | 1: een nieuwkomer maskeert een eerdere uitzetting |
+| R6b: ervóór telt ook een lid dat een ander eruit zette | 0, gelezen: in één groep kan de eigenaar alleen iemand eruit zetten als hij beheerder is, en een tweede beheerder komt er niet bij. Alleen over twee groepen te bereiken; niet gemeten. |
+| R6c: ervóór telt ook een eruit gezette nieuwkomer | 1: twee nieuwkomers na elkaar eruit zetten |
+| R7: het spook telt in elke groep, ook zonder weggehaald lid | 1: een lege groep ontkoppelen na een eigen uitzetting |
 | K2b: venster één dag te breed | 1: de must-allow "een andere week van hetzelfde doel volgt de groep zoals hij nu is" |
 
 De mutaties op triggerniveau uit de eerste ronde (elke trigger terug naar per doel, en tak 1 weg) gelden onveranderd. Ze
@@ -178,11 +194,59 @@ keurt goed. Dit staat als must-allow in de test.
 Ronde 3 vond ook twee besluitvragen, die aan Quinten zijn voorgelegd en als rij in `docs/ENGINEER-REVIEW.md` staan:
 
 - **Een kritische buddy eruit zetten nadat een ander zelf vertrok.** Neem quorum 3: B3 vertrekt zelf, B1 vraagt om
-  toelichting, en O zet B1 eruit. Er komt geen stempel, want de drempel was al niet te halen. B2 keurt goed, en de termijn
-  geeft `approved` met +2, terwijl de vraag van B1 de week had tegengehouden. De kop van 0419 sluit dit bewust uit om
-  pad 3 heel te houden.
+  toelichting, en O zet B1 eruit. Er kwam geen stempel, want de drempel was al niet te halen. B2 keurde goed, en de
+  termijn gaf `approved` met +2. ✅ **Quinten koos (b) en dit is dicht**: de stempel volgt nu ook als wie wegviel nog kon
+  stemmen of reageren. Drie tests, waarvan één must-allow (wie al goedkeurde eruit zetten blijft pad 3), en elke grendel
+  apart gebroken (B1–B4 hieronder).
 - **Een groep die na de indiening gekoppeld wordt, heeft geen bevroren drempel.** Wie een eigen `any`-groep koppelt,
-  omzeilt het quorum van de strenge groep. Dat kon al vóór 0419.
+  omzeilt het quorum van de strenge groep. Dat kon al vóór 0419. Quinten liet hiervoor een eigen issue maken, samen met
+  M1: QS8-1048. Ook de "masker"-variant van ronde 3 hoort daarbij: een later gekoppelde groep die eerst een uitzetting maskeert.
+
+**Ronde 4 (na (b)) was blokkerend op één geval, en dat is dicht.** Een nieuwkomer die pas ná de eerste indiening van de
+week toetrad, telde als iemand die nog kon stemmen. 📏 Nagemeten: quorum 2, B2 keurt goed, B1 vertrekt zelf, S treedt toe
+en stemt nooit, en de eigenaar zet S eruit. Dat gaf een stempel en een ondergrens van 2, dus opnieuw indienen hielp niet,
+terwijl de week zonder S via pad 3 was goedgekeurd. Een vreemde in een vindbare groep kon een eigenaar zo vastzetten. Nu
+telt in de toestand ervóór, in de of-tak en in de ondergrens alleen wie er bij de eerste indiening al was. Er zijn twee
+must-allows bij (een nieuwkomer eruit zetten; een groep met een nieuwkomer ontkoppelen), en N1–N4 zijn apart gebroken.
+Dit is een aanname in dezelfde richting als het besluit: het verruimt niets voor wie de drempel mee bepaalde.
+
+**Ronde 5 was blokkerend op die grens, en dat is dicht.** "Nieuwkomer" werd gemeten tegen de **eerste** indiening van de
+week. Maar de drempel wordt per indiening bevroren. 📏 Nagemeten: quorum 2, alleen B1 is lid, en C1 bevriest op 1. B2 treedt
+toe en de eigenaar dient opnieuw in, waardoor C2 op 2 bevriest. B2 vraagt om toelichting en de eigenaar zet hem eruit.
+Gevolg: geen stempel, en een derde indiening bevroor weer op 1, zodat de week meteen `approved` was. Nu meet
+`drempel_haalbaar()` en de of-tak tegen de voltooiing zelf, en de ondergrens tegen de laatste eerdere indiening. Een vreemde
+die vóór een opnieuw indienen toetrad en de drempel zo verhoogde, kan de eigenaar daarmee wel vastzetten. Dat is consistent
+met besluit (a), en het staat in de MC.
+
+**Ronde 6 was blokkerend op een maskering, en die is dicht.** Een nieuwkomer kon een eerdere uitzetting door de eigenaar
+verbergen. 📏 Nagemeten met een tweede account van de eigenaar: quorum 2, een nieuwkomer N treedt toe, de eigenaar zet B1
+eruit (geen stempel, want B2 en N kunnen nog), dan N (geen stempel, want N is nieuw), en na de termijn was de week
+`approved` met 1 van 2 en +2. Nu telt `drempel_haalbaar()` in de toestand ervóór ook wie de eigenaar eerder zelf eruit zette
+en er bij de indiening al was. Dat is dezelfde vorm als de ondergrens. Wie zelf vertrok heeft geen rij meer, dus pad 3 blijft
+(gemeten: twee nieuwkomers na elkaar eruit zetten na een vrijwillig vertrek geeft geen stempel en de termijn keurt goed).
+
+**Ronde 7 vond dat die fix te ruim was, en dat is ingeperkt.** 📏 Gemeten: de eigenaar zet no-show B1 eruit (geen stempel,
+B2 en B3 kunnen nog), B3 vertrekt zelf, B2 keurt goed, en daarna ontkoppelt de eigenaar een lege tweede groep. Dat gaf een
+stempel op het spook B1, terwijl de handeling niemand weghaalde. Nu telt het spook alleen in de groep van de handeling, en
+alleen als het lid dat nu wegvalt nog kon stemmen of reageren. Het geval van ronde 6 blijft dicht.
+
+Twee dingen uit ronde 7 zijn niet gerepareerd en liggen bij Quinten (rijen in `docs/ENGINEER-REVIEW.md`):
+
+- **De volgorde beslist.** Zet de eigenaar B1 eruit terwijl B3 de drempel nog haalbaar houdt, en vertrekt B3 daarna zelf,
+  dan keurt de termijn de week goed met 1 van 2 (gemeten, +2). In de omgekeerde volgorde is het een stempel. Opnieuw
+  indienen geeft in de eerste volgorde wel een stempel, want de ondergrens telt B1. Of pad 3 geldt als er een eigen
+  uitzetting in de keten zit, is een besluit onder grens 1.
+- **Maskering over twee groepen.** Door de inperking telt het spook niet over de groepsgrens heen. B1 eruit in G1 en een
+  nieuwkomer eruit in G2 kan dan nog langs de stempel (gelezen, niet gemeten).
+
+Een buddy eruit zetten die al goedkeurde en de laatste actieve buddy is, blijft een stempel. Dat is tak 1 van 0394, en
+besloten in QS8-1015.
+
+Ronde 4 vond verder een bestaand gat dat niet van 0419 is: **een slapende groep** (`slaap_stille_groepen()`, na 30 dagen
+stilte) telt in de hele keten als "geen beoordelaar", terwijl de leden er nog kunnen stemmen. Een week wordt dan na zeven
+dagen goedgekeurd zonder één stem. Daarnaast kan een eigenaar in een slapende groep een buddy eruit zetten zonder stempel,
+omdat de lid-trigger `gr.status = 'active'` eist. Dit staat als Middel-rij in `docs/ENGINEER-REVIEW.md`, met het advies
+om er een eigen issue van te maken.
 
 ## Gezien en niet gerepareerd
 

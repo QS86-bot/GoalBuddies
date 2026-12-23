@@ -50,8 +50,12 @@
 --
 --   1. het doel in het algemeen: er was een actieve buddy en er is er geen meer. Dat is exact 0394, en het dekt
 --      de week die je pas ná de handeling indient.
---   2. een open voltooiing (`superseded_by is null`, week `pending`): de bevroren drempel was ervóór in een
---      gekoppelde actieve groep nog te halen, en erna in geen enkele meer (`drempel_haalbaar()`).
+--   2. een open voltooiing (`superseded_by is null`, week `pending`): de bevroren drempel is erna in geen enkele
+--      gekoppelde actieve groep meer te halen (`drempel_haalbaar()`), en de handeling nam iets weg dat nog kon:
+--      ervóór was hij nog te halen, óf wie wegviel kon voor deze week nog stemmen of reageren (zie "wie nog kan").
+--      Die tweede helft is besluit Quinten 23-12, vraag 1 = (b): 📏 de security-review (ronde 3) mat quorum 3,
+--      B3 vertrekt zelf, B1 vraagt toelichting, de eigenaar zet B1 eruit, en zonder stempel keurde de termijn
+--      de week goed met één stem van de drie.
 --
 -- **Te halen** is: `gedaan + wie nog kan >= nodig`, per groep, met `gedaan` en `nodig` precies zoals
 -- `bevestigingsstand()` ze telt (de bevroren `approvals_required`). **Wie nog kan** is een actief lid, niet de
@@ -69,8 +73,22 @@
 --
 -- ⚠️ **Wat dit niet is.** Een stem van iemand die eruit gezet is, blijft tellen: `bevestigingsstand()` telt
 --    goedkeuringen zonder naar het lidmaatschap te kijken, dus een buddy die al goedkeurde eruit zetten maakt de
---    drempel niet onbereikbaar. En een week die al niet meer te halen was (de buddy vertrok uit zichzelf) wordt
---    door een volgende handeling niet "onbereikbaar gemaakt": pad 3 van domeinregel 11 blijft.
+--    drempel niet onbereikbaar. Pad 3 van domeinregel 11 blijft: een buddy die zelf vertrekt zet geen stempel, en
+--    wie een buddy eruit zet die niets meer kon doen (hij keurde al goed), ook niet.
+--
+-- ⚠️ **Een nieuwkomer telt niet als "kon nog" in de toestand ervóór** (security-review ronde 4 en 5). Wie na de
+--    indiening toetrad die de drempel bevroor (de open voltooiing zelf; voor de ondergrens de laatste eerdere
+--    indiening van de week), bepaalde die drempel niet. 📏 Ronde 5 mat dat "de eerste indiening van de week" te ruim
+--    was: B2 trad toe na C1, opnieuw indienen bevroor C2 op 2, en B2 eruit zetten gaf geen stempel en +2.
+--    ⚠️ En een nieuwkomer maskeert geen eerdere uitzetting (ronde 6): ervóór telt ook wie de eigenaar eerder zelf
+--    eruit zette en er bij de indiening al was. Anders: N treedt toe, B1 eruit (N kan nog), N eruit (N is nieuw).
+--    Alleen in de groep van de handeling, en alleen als wie nu wegvalt nog kon stemmen (ronde 7): anders zette een
+--    losse latere handeling, zoals een lege groep ontkoppelen, een eerlijke eigenaar vast. Volgorde en maskering
+--    over twee groepen: zie het beslisdocument; een besluit voor Quinten. 📏 Gemeten: quorum 2, B2 keurt goed, B1
+--    vertrekt zelf (pad 3), een vreemde S treedt toe en stemt nooit, de eigenaar zet S eruit, en zonder deze grens
+--    kwam er een stempel en een ondergrens van 2: de eigenaar zat voorgoed vast. Erna telt een nieuwkomer wél,
+--    want hij kán stemmen. `joined_at` gaat bij opnieuw toelaten niet mee; zo iemand telt als "was er al", en dat
+--    is de strenge kant.
 --
 -- ⚠️ `groep_demping` telt niet mee, net als in `vastgelopen_goedkeuringen()`: dempen is een voorkeur voor
 --    meldingen, het neemt niemand de keuring af.
@@ -146,15 +164,64 @@ as $$
     union
     select p_groep where p_groep is not null
   ),
+  -- De indiening die deze drempel bevroor: de voltooiing zelf (security-review ronde 5; niet de eerste van de week,
+  -- want na opnieuw indienen bepaalde wie er tussendoor bij kwam de drempel wél).
+  eerste as (
+    select c.submitted_at as op
+    from completions c
+    where c.id = p_completion_id
+  ),
+  -- ⚠️ In de toestand ervóór (met `p_groep`) telt uit die groep alleen wie er bij deze indiening al was
+  --    (security-review ronde 4). Een nieuwkomer bepaalde de bevroren drempel niet; hem eruit zetten mag een week
+  --    die zonder hem al niet te halen was niet voorgoed laten hangen. Erna (zonder `p_groep`) telt iedereen die
+  --    nu actief is, ook een nieuwkomer: die kán stemmen.
   kandidaten as (
     select m.group_id, m.user_id
     from group_members m
     join groepen g on g.group_id = m.group_id
     where m.status   = 'active'
       and m.user_id <> p_owner
+      and (p_groep is null or m.group_id <> p_groep or m.joined_at <= (select op from eerste))
     union
-    select p_groep, p_lid
+    select m.group_id, m.user_id
+    from group_members m
     where p_groep is not null and p_lid is not null and p_lid <> p_owner
+      and m.group_id = p_groep
+      and m.user_id  = p_lid
+      and m.joined_at <= (select op from eerste)
+    union
+    -- ⚠️ Ervóór telt ook wie de eigenaar eerder zelf eruit zette en er bij deze indiening al was (security-review
+    --    ronde 6). Anders maskeert een nieuwkomer een eerdere uitzetting: eerst B1 eruit (geen stempel, de
+    --    nieuwkomer kan nog), dan de nieuwkomer (geen stempel, hij is nieuw), en de termijn keurt goed met 1 van 2.
+    --    Wie zelf vertrok heeft geen rij meer, dus pad 3 blijft. `kan_nog` filtert daarna op wie nog kon stemmen.
+    --    ⚠️ Alleen in de groep van de handeling, en alleen als wie nu wegviel nog kon stemmen of reageren (ronde 7):
+    --    anders zet een latere, losse handeling (een buddy eruit die al goedkeurde, een lege groep ontkoppelen) een
+    --    eerlijke eigenaar vast op een spook dat er niets mee te maken heeft.
+    select m.group_id, m.user_id
+    from group_members m
+    where p_groep is not null and p_lid is not null
+      and m.group_id = p_groep
+      and m.status   = 'inactive'
+      and m.user_id <> p_owner
+      and m.user_id <> p_lid
+      and m.joined_at <= (select op from eerste)
+      and (
+        not exists (select 1 from completion_approvals a
+                    where a.completion_id = p_completion_id and a.approver_id = p_lid)
+        or exists (select 1 from completion_approvals a
+                   where a.completion_id = p_completion_id and a.approver_id = p_lid
+                     and (a.status = 'more_info'
+                          or exists (select 1 from approval_withdrawals x where x.approval_id = a.id)))
+      )
+      and (
+        select e.actor_id
+        from group_events e
+        where e.group_id   = m.group_id
+          and e.subject_id = m.user_id
+          and e.event_type = 'member_removed'
+        order by e.created_at desc
+        limit 1
+      ) = p_owner
   ),
   -- (a) nog niet gestemd, of (b) om toelichting gevraagd of ingetrokken: kan (na opnieuw indienen) nog stemmen.
   kan_nog as (
@@ -242,12 +309,36 @@ as $$
   select
     -- 1. Het doel in het algemeen (0394).
     (exists (select 1 from weg) and not heeft_nog_beoordelaar(p_goal_id, p_owner))
-    -- 2. Per open voltooiing: ervóór was de bevroren drempel nog te halen, erna niet meer.
+    -- 2. Per open voltooiing: erna is de bevroren drempel nergens meer te halen, en de handeling nam iets weg dat
+    --    nog kon. Dat is: ervóór was hij nog te halen, óf wie wegviel kon voor deze week nog stemmen of reageren
+    --    (besluit Quinten 23-12, vraag 1 = (b), security-review ronde 3: na een vrijwillig vertrek was de drempel
+    --    al niet te halen, en dan zette de eigenaar zonder stempel een buddy eruit die om toelichting vroeg).
     or exists (
       select 1
       from open_weken c
-      where drempel_haalbaar(c.id, p_owner, p_groep, p_lid)
-        and not drempel_haalbaar(c.id, p_owner, null, null)
+      where not drempel_haalbaar(c.id, p_owner, null, null)
+        and (
+          drempel_haalbaar(c.id, p_owner, p_groep, p_lid)
+          or exists (
+            select 1
+            from weg u
+            -- ⚠️ Alleen wie er bij deze indiening al was (security-review ronde 4 en 5): een nieuwkomer
+            --    bepaalde de bevroren drempel niet, en hem eruit zetten mag een week die al niet te halen was niet
+            --    voorgoed laten hangen. Anders kan een vreemde in een vindbare groep een eigenaar zo vastzetten.
+            join group_members gm on gm.group_id = p_groep and gm.user_id = u.user_id
+            where gm.joined_at <= (select cc.submitted_at from completions cc where cc.id = c.id)
+              and (not exists (
+                    select 1 from completion_approvals a
+                    where a.completion_id = c.id and a.approver_id = u.user_id
+                  )
+               or exists (
+                    select 1 from completion_approvals a
+                    where a.completion_id = c.id and a.approver_id = u.user_id
+                      and (a.status = 'more_info'
+                           or exists (select 1 from approval_withdrawals x where x.approval_id = a.id))
+                  ))
+          )
+        )
     );
 $$;
 
@@ -431,7 +522,20 @@ begin
               --    K1: anders kreeg een eerlijke eigenaar die op een vraag om toelichting antwoordde de stempel).
               and (
                 m.status <> 'inactive'
-                or (
+                or m.joined_at <= (
+                  -- Een nieuwkomer die er bij geen enkele eerdere indiening van deze week was, bepaalde de drempel
+                  -- niet (security-review ronde 4) en telt na een uitzetting niet mee in de ondergrens. De laatste
+                  -- eerdere indiening telt, niet de eerste (ronde 5): wie vóór een opnieuw indienen toetrad, verhoogde
+                  -- die drempel wél.
+                  select max(e2.submitted_at)
+                  from completions  e2
+                  join weekly_goals w2 on w2.id = e2.weekly_goal_id
+                  where w2.goal_id = doel
+                    and w2.cycle_start_date > cyclus - 7
+                    and w2.cycle_start_date < cyclus + 7
+                    and e2.id <> new.id
+                )
+                and (
                   select e.actor_id
                   from group_events e
                   where e.group_id   = m.group_id
