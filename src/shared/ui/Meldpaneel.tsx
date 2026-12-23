@@ -73,27 +73,26 @@ export function Meldpaneel({
         value={toelichting}
         onChangeText={setToelichting}
         multiline
+        // ⚠️ `telTekens()` en niet `.length`: Postgres telt codepunten en JavaScript UTF-16-eenheden (CLAUDE.md).
+        onderschrift={`${telTekens(toelichting)}/${TOELICHTING_MAX}`}
+        knoppen={
+          <>
+            <Button symbool="send"
+              variant="primair"
+              busy={bezig}
+              disabled={teLang || over === 0}
+              onPress={() => onVerstuur(reden, toelichting)}
+            >
+              {t('melden.versturen')}
+            </Button>
+            <Button variant="stil" onPress={onAnnuleer}>
+              {t('melden.annuleren')}
+            </Button>
+          </>
+        }
       />
-      {/*
-        ⚠️ `telTekens()` en niet `.length`: Postgres telt codepunten en
-           JavaScript UTF-16-eenheden (CLAUDE.md).
-      */}
-      <Caption>{`${telTekens(toelichting)}/${TOELICHTING_MAX}`}</Caption>
 
       {over === null || over > 3 ? null : <Caption danger>{t('melden.te_veel')}</Caption>}
-
-      <Button
-        variant="primair"
-        block
-        busy={bezig}
-        disabled={teLang || over === 0}
-        onPress={() => onVerstuur(reden, toelichting)}
-      >
-        {t('melden.versturen')}
-      </Button>
-      <Button variant="stil" block onPress={onAnnuleer}>
-        {t('melden.annuleren')}
-      </Button>
 
       {fout === null ? null : <Caption danger>{fout}</Caption>}
     </Card>
