@@ -19,10 +19,10 @@ Gemeten op een lokale stack met alle 42 wissels van startdag, 21 keer later en 2
 - `zet_week_startdag()` schuift `activated_cycle` van de lopende en de volgende week evenveel dagen op, net als de
   weekdoelen in 0368. SQL kent geen eigen weekgrens (correctheidsregel 7).
 - De status van het weekdoel telt niet mee. De volgende stap komt dan net zo laat als zonder verzetten.
-- `weekplanstap_naar_weekdoel()` weigert een week die niet op de startdag van de eigenaar begint, met de reden `ongeldige_cyclus` die de app al kent. De rollover leest de
-  startdag aan het begin van een ronde, en kan dus nog de oude week sturen. Het achtergebleven merkteken hield dat tegen;
-  nu het verhuist, is er een eigen grendel nodig. Het slot op het profiel (`for share`) laat zo'n ronde wachten tot het
-  verzetten klaar is.
+- `weekplanstap_naar_weekdoel()` weigert een week die niet op de startdag van de eigenaar begint, met de reden
+  `ongeldige_cyclus` die de app al kent. De rollover leest de startdag aan het begin van een ronde, en kan dus nog de
+  oude week sturen. Het achtergebleven merkteken hield dat tegen; nu het verhuist, is er een eigen grendel nodig. Het
+  slot op het profiel (`for share`) laat zo'n ronde wachten tot het verzetten klaar is.
 - Ligt er al een merkteken op de nieuwe datum (een rest van vóór 0369), dan blijft het andere staan. Die week is dan al
   gemerkt, en een botsing op de unieke index zou het hele verzetten laten mislukken.
 
