@@ -328,6 +328,10 @@ export const en: Record<Sleutel, string> = {
   'mijlpalen.voortgang_een': '{done} of {total} milestone',
   'mijlpalen.voortgang_meer': '{done} of {total} milestones',
 
+  'keuzelijst.kies': 'Choose',
+  'keuzelijst.niets_gekozen': 'nothing chosen yet',
+  'keuzelijst.veld': '{label}: {keuze}',
+
   'datumkeuze.kies': 'Pick a date',
   'datumkeuze.niets_gekozen': 'no date yet',
   'datumkeuze.wissen': 'No date',
@@ -3490,6 +3494,7 @@ export const en: Record<Sleutel, string> = {
   'nietgevonden.tekst': 'The address is wrong, or the page is no longer there.',
   'nietgevonden.naar_begin': 'Go to the start',
   'verbinding.offline_kop': 'No connection',
+  'toelichting.label': 'Explanation about {onderwerp}',
   'verbinding.offline_tekst': 'GoalBuddies opens without internet, but your goals, groups and messages only load once you are back online.',
   'verbinding.nieuwe_versie': 'A new version of GoalBuddies is available.',
   'verbinding.vernieuwen': 'Refresh',

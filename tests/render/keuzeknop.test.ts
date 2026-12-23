@@ -34,7 +34,9 @@ const { CATEGORIE_GROEPEN } = await import('@/modules/goals');
 
 const toon = (kind: ReturnType<typeof createElement>) =>
   renderScherm(() => createElement(UiterlijkProvider, null, kind));
-const knoppen = () => [...document.querySelectorAll<HTMLElement>('button, [role="radio"]')];
+// De i van `Toelichting` (QS8-920) is een knop die opent en sluit en geen keuze: hij hoort niet bij de wisselknoppen.
+const knoppen = () =>
+  [...document.querySelectorAll<HTMLElement>('button, [role="radio"]')].filter((e) => e.closest('[data-testid="toelichting"]') === null);
 const attr = (e: HTMLElement, naam: string) => e.getAttribute(naam);
 const noop = () => {};
 

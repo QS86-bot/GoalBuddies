@@ -25,6 +25,7 @@ import {
   Kaartkop,
   TeBeoordelenKaart,
   useAsync,
+  Knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -138,11 +139,11 @@ function Sectie({ sectie }: { readonly sectie: Groepsectie }) {
 function Kopacties({ toonAanmaken, toonKlassementen }: { readonly toonAanmaken: boolean; readonly toonKlassementen: boolean }) {
   const router = useRouter();
   return (
-    <>
+    <Knoppenrij>
       {toonKlassementen ? <AlleKlassementenKnop /> : null}
       <Pictogramknop glyph="magnify" accessibilityLabel={t('groepen.mensen_zoeken')} onPress={() => router.push('/mensen/zoek')} />
       {toonAanmaken ? <Pictogramknop glyph="plus" accessibilityLabel={t('groepen.aanmaken')} onPress={() => router.push('/groep/nieuw')} /> : null}
-    </>
+    </Knoppenrij>
   );
 }
 
@@ -154,14 +155,14 @@ function Groepsacties() {
   const router = useRouter();
 
   return (
-    <>
-      <Button variant="secundair" block onPress={() => router.push('/groep/deelnemen')}>
+    <Knoppenrij>
+      <Button variant="secundair" onPress={() => router.push('/groep/deelnemen')}>
         {t('groepen.heb_code')}
       </Button>
-      <Button variant="stil" block onPress={() => router.push('/groep/ontdek')}>
+      <Button variant="stil" onPress={() => router.push('/groep/ontdek')}>
         {t('groepen.ontdekken')}
       </Button>
-    </>
+    </Knoppenrij>
   );
 }
 

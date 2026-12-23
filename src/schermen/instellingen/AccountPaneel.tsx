@@ -12,9 +12,8 @@ import { useAvatarKeuze } from '@/modules/auth/react';
 import { fetchMijnOrganisaties } from '@/modules/organisaties';
 import { t } from '@/shared/i18n';
 import { telTekens } from '@/shared/tekst';
-import { space } from '@/shared/theme';
 
-import { AvatarKeuze, Body, Button, Caption, Card, Field, Subheading, useAsync, Sectie } from '@/shared/ui';
+import { AvatarKeuze, Body, Button, Caption, Card, Field, Subheading, useAsync, Sectie, knoppenrij } from '@/shared/ui';
 
 /**
  * Je weergavenaam wijzigen — QS8-473.
@@ -102,12 +101,13 @@ export function Naamkaart({
           autoComplete="name"
           placeholder={t('onboarding.naam_plaatshouder')}
           editable={!bezig}
+          onderschrift={`${telTekens(wil)}/80`}
+          knoppen={
+            <Button symbool="content-save-outline" variant="primair" busy={bezig} onPress={() => void bewaar()}>
+              {t('profiel.naam_bewaren')}
+            </Button>
+          }
         />
-        <Caption>{`${telTekens(wil)}/80`}</Caption>
-
-        <Button symbool="content-save-outline" variant="primair" busy={bezig} onPress={() => void bewaar()}>
-          {t('profiel.naam_bewaren')}
-        </Button>
 
         {bewaard ? <Caption muted={false}>{t('profiel.naam_bewaard')}</Caption> : null}
         {fout === null ? null : <Caption danger>{fout}</Caption>}
@@ -201,21 +201,23 @@ function VerwijderBevestigen({
         onChangeText={onTyp}
         autoCapitalize="characters"
         placeholder={WOORD}
+        knoppen={
+          <>
+            <Button
+              variant="secundair"
+              busy={bezig}
+              disabled={bevestiging.trim().toUpperCase() !== WOORD}
+              onPress={onDefinitief}
+            >
+              {t('profiel.definitief')}
+            </Button>
+            <Button variant="stil" disabled={bezig} onPress={onAnnuleer}>
+              {t('profiel.toch_niet')}
+            </Button>
+          </>
+        }
       />
       {fout === null ? null : <Caption danger>{fout}</Caption>}
-      <View style={styles.keuzes}>
-        <Button
-          variant="secundair"
-          busy={bezig}
-          disabled={bevestiging.trim().toUpperCase() !== WOORD}
-          onPress={onDefinitief}
-        >
-          {t('profiel.definitief')}
-        </Button>
-        <Button variant="stil" disabled={bezig} onPress={onAnnuleer}>
-          {t('profiel.toch_niet')}
-        </Button>
-      </View>
     </Card>
   );
 }
@@ -282,5 +284,6 @@ export function AccountVerwijderen() {
 }
 
 const styles = StyleSheet.create({
-  keuzes: { flexDirection: 'row', gap: space.blokGap - 3, flexWrap: 'wrap' },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  keuzes: knoppenrij,
 });
