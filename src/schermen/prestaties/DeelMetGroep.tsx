@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { deelPrestatie, fetchMijnGroepen, type DeelUitslag } from '@/modules/buddies';
 import { t } from '@/shared/i18n';
 import { space } from '@/shared/theme';
-import { AsyncView, Body, Button, Caption, Pictogramknop, useAsync } from '@/shared/ui';
+import { AsyncView, Body, Button, Caption, Pictogramknop, useAsync, Knoppenrij } from '@/shared/ui';
 
 import { deelMelding } from './deel-melding';
 
@@ -96,7 +96,7 @@ function GroepKeuze({
         empty={{ title: t('prestaties.deel_geen_groep'), body: t('prestaties.deel_geen_groep_uitleg') }}
       >
         {(lijst) => (
-          <View style={{ gap: space.blokGap }}>
+          <Knoppenrij>
             {lijst.map((g) => (
               <Button
                 key={g.id}
@@ -111,7 +111,7 @@ function GroepKeuze({
                 {t('prestaties.deel_groep', { groep: g.name })}
               </Button>
             ))}
-          </View>
+          </Knoppenrij>
         )}
       </AsyncView>
       <View accessibilityLiveRegion="polite">{fout === null ? null : <Caption>{fout}</Caption>}</View>
