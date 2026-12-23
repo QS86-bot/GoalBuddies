@@ -190,6 +190,16 @@ describe.runIf(rlsTestsConfigured)('een aandeel blijft van zijn eigenaar (QS8-66
     expect(await tel(bert, 'milestones', 'goal_id', aandeel)).toBe(1);
   }, TEST_TIMEOUT);
 
+  it('ziet het aandeel ook niet op het profiel, en de eigenaar wel (QS8-1052, review K1)', async () => {
+    // ⚠️ `profiel_doelen_van_lid()` is sinds 0436 DEFINER: hij erft het aandeel-slot via `shares_group_with_goal()`.
+    //    Zonder die regel gaf hij de titel en de mijlpaaltellers van het aandeel terug (gemeten in de review).
+    const kijk = async (wie: TestUser) =>
+      ((await rpc(wie, 'profiel_doelen_van_lid', { p_user: bert.id })).data as { goal_id: string }[]).map((r) => r.goal_id);
+    expect(await kijk(cleo)).toEqual([gewoon]);
+    expect(await kijk(anna), 'de beheerder van de organisatie zit niet in de teamgroep').toEqual([]);
+    expect((await kijk(bert)).sort()).toEqual([aandeel, gewoon].sort());
+  }, TEST_TIMEOUT);
+
   it('ziet een gemist aandeel niet, ook niet in een open teamgroep (6f)', async () => {
     expect(await tel(cleo, 'weekly_goals', 'id', gemistAandeel)).toBe(0);
     expect(await tel(anna, 'weekly_goals', 'id', gemistAandeel)).toBe(0);
