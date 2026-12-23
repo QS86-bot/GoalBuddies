@@ -2,12 +2,13 @@ import { useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
 import { useSession } from '@/modules/auth';
+import { fetchGroep, isTeamgroep } from '@/modules/buddies';
 import { fetchGroepstaken } from '@/modules/todos';
 import { Groepstaaklijst } from '@/schermen/groep';
 import { t } from '@/shared/i18n';
 import { useVolgTaal } from '@/shared/i18n/react';
 import { space } from '@/shared/theme';
-import { AsyncView, Button, Caption, Card, Screen, useBladerlijst } from '@/shared/ui';
+import { AsyncView, Button, Caption, Card, Screen, useAsync, useBladerlijst } from '@/shared/ui';
 
 /** Alle to-do's die iemand met deze groep deelt — QS8-1013. Een niet-lid krijgt van RLS een lege lijst. */
 export default function Groepstaken() {
@@ -20,6 +21,11 @@ export default function Groepstaken() {
 function GroepstakenVan({ id }: { readonly id: string }) {
   const { userId } = useSession();
   const lijst = useBladerlijst((na) => fetchGroepstaken(id, na), [id]);
+  // ⚠️ In een teamgroep staan nooit gedeelde to-do's (V7=B, 0384), dus daar nodigt de lege staat niet uit tot delen
+  //    (QS8-1013, besluit van Quinten). Laadt de groep niet, dan blijft het de gewone tekst: die klopt voor elke groep
+  //    behalve een teamgroep, en een teamgroep geeft hier toch al nooit rijen.
+  const groep = useAsync(() => fetchGroep(id), [id]);
+  const team = isTeamgroep(groep.data);
 
   return (
     <Screen title={t('groepstaken.titel')} terug={{ naar: `/groep/${id}` }}>
@@ -29,7 +35,11 @@ function GroepstakenVan({ id }: { readonly id: string }) {
         data={lijst.rijen}
         isEmpty={(rijen) => rijen.length === 0}
         onRetry={lijst.herlaad}
-        empty={{ symbool: 'lijst', title: t('groepstaken.leeg_titel'), body: t('groepstaken.leeg_tekst') }}
+        empty={
+          team
+            ? { symbool: 'lijst', title: t('groepstaken.leeg_team_titel'), body: t('groepstaken.leeg_team_tekst') }
+            : { symbool: 'lijst', title: t('groepstaken.leeg_titel'), body: t('groepstaken.leeg_tekst') }
+        }
       >
         {(rijen) => (
           <View style={{ gap: space.blokGap }}>

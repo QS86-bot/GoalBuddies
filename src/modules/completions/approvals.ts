@@ -1,4 +1,3 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 
 import type { Database } from '../../lib/database.types';
@@ -626,10 +625,7 @@ export async function fetchWekenZonderTermijn(weekdoelIds: readonly string[]): P
   // De grens staat hier en niet bij de aanroeper: de RPC weigert meer dan IDS_PER_VERZOEK.
   const ids = weekdoelIds.slice(0, IDS_PER_VERZOEK);
 
-  // ⚠️ Typebrug: 0431 staat nog niet op productie, dus de functie staat nog niet in `database.types.ts`, en dat bestand
-  //    werk je niet met de hand bij (QS8-569). Na de uitrol `npm run types:db`, deze cast weg en de ingang uit
-  //    `tests/beloftes/typebrug-register.ts`. Tot dan toetst `zonderTermijnSchema` de rijen.
-  const { data, error } = await (supabase() as unknown as SupabaseClient).rpc('mijn_weken_zonder_termijn', {
+  const { data, error } = await supabase().rpc('mijn_weken_zonder_termijn', {
     p_weekly_goal_ids: [...ids],
   });
   if (error) {

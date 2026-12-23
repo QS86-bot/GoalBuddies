@@ -93,6 +93,10 @@ export const GRENZEN = {
     'IDS_PER_VERZOEK — de enige die geen bovengrens hád: `doelen.tsx` stapelt ' +
     'de pagina\'s. Gaat sinds QS8-368 door `brokken()`, dus de grens staat hier ' +
     'ter plekke en niet bij een aanroeper.',
+  'src/modules/goals/gevoeligheid.ts#goal_id':
+    'IDS_PER_VERZOEK — `fetchGevoeligheden()` (QS8-974) krijgt de doelen van de ' +
+    'mijlpaaltip op Vandaag en gaat door `brokken()`, zelfde vorm als `risico.ts`; ' +
+    'de grens staat ter plekke en niet bij een aanroeper.',
   'src/modules/completions/zelf-bevestigd.ts#weekly_goal_id':
     'IDS_PER_VERZOEK — `fetchZelfBevestigd()` (QS8-926) krijgt de weekdoelen van ' +
     'het Vandaag-scherm en gaat door `brokken()`, zelfde vorm als `risico.ts`; ' +
