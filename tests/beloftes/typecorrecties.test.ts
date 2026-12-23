@@ -341,8 +341,8 @@ const ZONDER_TOETS = new Map<string, string>([
   ],
   [
     join('src', 'modules', 'buddies', 'goedkeuring.tijdelijk.ts'),
-    'QS8-926: tijdelijke typebrug; `GoedkeuringDatabase` is de correctielaag mét `zet_groepsgoedkeuring` erbij, die 0367 nog niet ' +
-      'in de gegenereerde typen heeft. De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0367 gedraaid is.',
+    'QS8-926: tijdelijke typebrug; `GoedkeuringDatabase` is de correctielaag mét `zet_groepsgoedkeuring` erbij, die 0387 nog niet ' +
+      'in de gegenereerde typen heeft. De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0387 gedraaid is.',
   ],
 ]);
 

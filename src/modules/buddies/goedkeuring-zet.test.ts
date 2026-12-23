@@ -9,7 +9,7 @@ vi.mock('../../lib/supabase', () => ({ supabase: () => ({ rpc }) }));
 vi.mock('../../lib/observability', () => ({ reportError: (...args: unknown[]) => reportError(...args) }));
 
 /**
- * De schakelaar "goedkeuring door een buddy" — QS8-926 (B66), migratie 0367.
+ * De schakelaar "goedkeuring door een buddy" — QS8-926 (B66), migratie 0387.
  *
  * ⚠️ **De belofte is wat de beheerder leest en wat er de deur uit gaat:** de bevestiging gaat mee zoals ze gegeven is, de
  *    stand die terugkomt is die van de database, en elke weigerreden is een eigen zin. Een reden die de module niet kent

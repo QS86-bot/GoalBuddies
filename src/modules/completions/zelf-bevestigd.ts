@@ -3,7 +3,7 @@ import { supabase } from '../../lib/supabase';
 import { brokken } from '../../shared/idlijst';
 
 /**
- * Welke voltooiing telde meteen omdat de groep geen goedkeuring vraagt — QS8-926 (B66), migratie 0367.
+ * Welke voltooiing telde meteen omdat de groep geen goedkeuring vraagt — QS8-926 (B66), migratie 0387.
  *
  * ⚠️ `completions.zelf_bevestigd` staat nog niet in de gegenereerde typen (zie `buddies/goedkeuring.tijdelijk.ts`), dus
  *    de rij wordt ongetypeerd gelezen en niets wordt met de hand in `database.types.ts` gezet. **Onbekend is niet

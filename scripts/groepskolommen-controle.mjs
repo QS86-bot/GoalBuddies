@@ -220,7 +220,7 @@ export const CENSUS = {
   },
   completions: {
     groepszichtbaar: true,
-    // ⚠️ `zelf_bevestigd` erbij op 22-12-2026 (QS8-926, 0367). **Kan hieruit iemands gemiste week worden afgeleid?** Nee:
+    // ⚠️ `zelf_bevestigd` erbij op 22-12-2026 (QS8-926, 0387). **Kan hieruit iemands gemiste week worden afgeleid?** Nee:
     //    de kolom bestaat alleen op een voltooiing, dus op een gehaalde week, en zegt dat die week zonder buddy telt (een
     //    positief signaal; wie het niet is, is niet zichtbaar anders dan voorheen). Geen client schrijft hem (geen
     //    kolomgrant, en een before-trigger overschrijft elke meegestuurde waarde).
@@ -432,7 +432,7 @@ export const CENSUS = {
   },
   weekly_goals: {
     groepszichtbaar: true,
-    // ⚠️ `goedkeuring_vereist` erbij op 22-12-2026 (QS8-926, 0367). **Kan hieruit iemands gemiste week worden afgeleid?**
+    // ⚠️ `goedkeuring_vereist` erbij op 22-12-2026 (QS8-926, 0387). **Kan hieruit iemands gemiste week worden afgeleid?**
     //    Nee: een gemiste week is voor een groepsgenoot al onzichtbaar (`weekly_goals_select`), en de kolom zegt alleen of
     //    een voltooiing van deze week een buddy nodig heeft, vastgelegd bij het aanmaken. **Buiten de UI om uit te
     //    lezen?** Ja, en dat is bedoeld. Schrijven kan niemand: geen kolomgrant en `pin_goedkeuring_vereist()` als tweede net.

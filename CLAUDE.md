@@ -812,7 +812,7 @@ Voordat er één feature gebouwd wordt:
     is een besluit onder grens 1.
 
     ⚠️ **Een derde benoemde verruiming, besloten door Quinten op 22-12-2026
-    (QS8-926, migratie 0367): `straf_loopt`.** Een groep kan goedkeuren uitzetten.
+    (QS8-926, migratie 0387): `straf_loopt`.** Een groep kan goedkeuren uitzetten.
     Zolang er aan die groep een doel van een actief lid hangt met een straf of
     belofte op `set`, of met een doelstraf op `due`, weigert
     `zet_groepsgoedkeuring()` dat met de reden `straf_loopt`. Een

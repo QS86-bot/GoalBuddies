@@ -145,7 +145,7 @@ export const REGISTER = new Map([
   ],
   [
     'zet_groepsgoedkeuring',
-    'Zet alleen `goedkeuring_verplicht` (0367, QS8-926) en raakt geen van de gepinde kolommen aan. Actieve beheerder, ' +
+    'Zet alleen `goedkeuring_verplicht` (0387, QS8-926) en raakt geen van de gepinde kolommen aan. Actieve beheerder, ' +
       'bevestiging, een rij in `group_events` en een systeembericht; nooit een teamgroep, automatisch gevormde, vindbare of ' +
       'gearchiveerde groep; bewaakt door `tests/rls/goedkeuring-zet.test.ts`.',
   ],

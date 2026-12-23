@@ -7,7 +7,7 @@ import { t } from '../../shared/i18n';
 import { goedkeuringDb } from './goedkeuring.tijdelijk';
 
 /**
- * Een beheerder zet goedkeuring door een buddy aan of uit voor zijn groep — QS8-926 (B66), migratie 0367.
+ * Een beheerder zet goedkeuring door een buddy aan of uit voor zijn groep — QS8-926 (B66), migratie 0387.
  *
  * ⚠️ **De database is de grens en deze module is wat de beheerder leest.** `zet_groepsgoedkeuring()` toetst de
  *    beheerder, de bevestiging, het soort groep (nooit een teamgroep, een automatisch gevormde of een gearchiveerde

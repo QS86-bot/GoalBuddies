@@ -27,4 +27,4 @@ De **echte** `GoedkeuringSchakelaar` en `WeekdoelKaart` (met `FloorCeiling`, `Vi
 ## Wat afwijkt van de opdracht
 
 - De viering na een week die meteen telt zei "Een buddy heeft je week goedgekeurd". Dat is hier onwaar, dus er is een eigen viering (`viering.zelfbevestigd.*`) bijgekomen.
-- De bevestiging bij uitzetten noemt straf en weekbelofte anders dan in de opdracht: de backend (0367) staat geen straf of belofte toe in een groep zonder goedkeuring en weigert het uitzetten zolang er een loopt.
+- De bevestiging bij uitzetten noemt straf en weekbelofte anders dan in de opdracht: de backend (0387) staat geen straf of belofte toe in een groep zonder goedkeuring en weigert het uitzetten zolang er een loopt.

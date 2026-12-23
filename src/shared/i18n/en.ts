@@ -42,7 +42,7 @@ export const en: Record<Sleutel, string> = {
   // ⚠️ Migration 0333 (QS8-666, A57). About the group: no {naam}, no points.
   'systeembericht.leaderboard_enabled': 'The leaderboard is on in this group.',
   'systeembericht.leaderboard_disabled': 'The leaderboard is off in this group.',
-  // ⚠️ Migration 0367 (QS8-926, B66). About the group: no {naam}, no title, no week.
+  // ⚠️ Migration 0387 (QS8-926, B66). About the group: no {naam}, no title, no week.
   'systeembericht.approval_required_on': 'A completion in this group needs a buddy to approve it again.',
   'systeembericht.approval_required_off': 'A completion in this group no longer needs a buddy to approve it.',
   'systeembericht.organisatie_gearchiveerd': '{actor} archived the organisation.',
@@ -2442,7 +2442,7 @@ export const en: Record<Sleutel, string> = {
   'bevestiging.klassement_uitzetten.uitleg':
     'The leaderboard disappears for everyone in this group. The points are kept and come back if you turn it on again. Everyone gets a message in the group chat.',
   'bevestiging.klassement_uitzetten.knop': 'Yes, turn it off',
-  // QS8-926 (B66, 0367). Turning it off affects every member; the text also says what never changes (a penalty or weekly
+  // QS8-926 (B66, 0387). Turning it off affects every member; the text also says what never changes (a penalty or weekly
   // promise always needs a buddy).
   'bevestiging.goedkeuring_uitzetten.titel': 'Turn off buddy approval?',
   'bevestiging.goedkeuring_uitzetten.uitleg':
@@ -2777,7 +2777,7 @@ export const en: Record<Sleutel, string> = {
   'klassement.ongewijzigd': 'The leaderboard was already set like that.',
   'klassement.onbekend': 'This group no longer exists.',
 
-  // The "buddy approval" switch — QS8-926 (B66), RPC from 0367.
+  // The "buddy approval" switch — QS8-926 (B66), RPC from 0387.
   'goedkeuring.beheer_titel': 'Buddy approval',
   'goedkeuring.beheer_label': 'Buddy approval',
   'goedkeuring.beheer_aan': 'Is on. A finished week counts once a buddy confirms it.',

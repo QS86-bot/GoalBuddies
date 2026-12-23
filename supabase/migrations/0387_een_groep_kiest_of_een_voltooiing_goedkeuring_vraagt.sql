@@ -1,4 +1,4 @@
--- 0367_een_groep_kiest_of_een_voltooiing_goedkeuring_vraagt.sql — QS8-926 (B66): een groep kiest of een voltooiing goedkeuring vraagt
+-- 0387_een_groep_kiest_of_een_voltooiing_goedkeuring_vraagt.sql — QS8-926 (B66): een groep kiest of een voltooiing goedkeuring vraagt
 --
 -- ⚠️⚠️ **1a/2a, K1, H3 en H5: besloten door Quinten 22-12-2026 (reactie op QS8-926).** V1 (a), V2 (a), K1/H1/H2 in de
 --    strengste vorm zoals hieronder gebouwd, en H5 (a): `straf_loopt` blijft, zonder weergave van de geweigerde poging voor

@@ -63,7 +63,7 @@ describe('de weigeringen van een weekbelofte', () => {
     expect(strafFoutsleutel({ code: '23514', message: 'iets anders' })).toBe('commitment.fout.vastleggen');
   });
 
-  it('een straf in een groep zonder goedkeuring (0367) krijgt zijn eigen zin', () => {
+  it('een straf in een groep zonder goedkeuring (0387) krijgt zijn eigen zin', () => {
     expect(
       strafFoutsleutel({
         code: '23514',

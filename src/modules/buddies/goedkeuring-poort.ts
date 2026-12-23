@@ -15,7 +15,7 @@ export interface GoedkeuringGroep {
  * Wat de beheerder met de schakelaar kan.
  *
  * - `verborgen`: geen beheerder of een gearchiveerde groep: er valt niets te zien of te kiezen.
- * - `team`, `automatisch`, `vindbaar`: de groep vraagt altijd goedkeuring (CHECK's van 0367); de schakelaar staat er
+ * - `team`, `automatisch`, `vindbaar`: de groep vraagt altijd goedkeuring (CHECK's van 0387); de schakelaar staat er
  *   uitgeschakeld met de reden, zodat een beheerder niet raadt waarom hij ontbreekt.
  * - `schakelbaar`: de schakelaar werkt.
  *

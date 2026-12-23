@@ -178,7 +178,7 @@ export function strafFoutsleutel(fout: { readonly code?: string; readonly messag
 }
 
 /**
- * Fragment van de `raise` in 0367 (QS8-926): een straf of belofte past niet bij een groep zonder goedkeuring. Dezelfde
+ * Fragment van de `raise` in 0387 (QS8-926): een straf of belofte past niet bij een groep zonder goedkeuring. Dezelfde
  * woorden staan in de weigering bij het koppelen (`koppelDoelAanGroep()`) en bij het aangaan hieronder.
  */
 export const STRAF_ZONDER_GOEDKEURING = 'zonder goedkeuring';

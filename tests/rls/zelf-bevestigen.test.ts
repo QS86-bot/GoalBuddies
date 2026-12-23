@@ -7,9 +7,9 @@ import { adminDb, createTestUser, koppelDoel, registreerGroep, removeTestUsers, 
 import { psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * Een groep kiest of een voltooiing goedkeuring vraagt — QS8-926 (B66), migratie 0367.
+ * Een groep kiest of een voltooiing goedkeuring vraagt — QS8-926 (B66), migratie 0387.
  *
- * ⚠️ **1a/2a zijn een aanname die op het besluit van Quinten wacht** (zie de kop van 0367): een zelf bevestigde week laat
+ * ⚠️ **1a/2a zijn een aanname die op het besluit van Quinten wacht** (zie de kop van 0387): een zelf bevestigde week laat
  *    nooit een straf of belofte vervallen, en een doel met een straf of belofte op `set` gaat altijd naar `pending`. De
  *    twee naadtests (hieronder, "NAAD") lopen langs de echte weg: de straf of belofte via PostgREST, de voltooiing via
  *    PostgREST, de beslissing via `maak_straffen_verschuldigd()` en `beslis_weekbeloftes()`.
@@ -41,7 +41,7 @@ interface Wereld {
 let w: Wereld;
 
 /**
- * ⚠️ `database.types.ts` kent de vier kolommen van 0367 pas na de uitrol (zie `goedkeuring.tijdelijk.ts`): vandaar de
+ * ⚠️ `database.types.ts` kent de vier kolommen van 0387 pas na de uitrol (zie `goedkeuring.tijdelijk.ts`): vandaar de
  *    ongetypeerde rand voor wat ze leest en schrijft.
  */
 const losDb = (): SupabaseClient => adminDb() as unknown as SupabaseClient;
@@ -185,7 +185,7 @@ function ruimOp(): void {
          where g.id = c.goal_id and g.owner_id = '${w.anna.id}' and c.status = 'set'`);
 }
 
-describe.skipIf(!rlsTestsConfigured || !stackErIs)('een groep kiest of een voltooiing goedkeuring vraagt (0367)', () => {
+describe.skipIf(!rlsTestsConfigured || !stackErIs)('een groep kiest of een voltooiing goedkeuring vraagt (0387)', () => {
   beforeAll(async () => {
     const [anna, bram] = await Promise.all([createTestUser('zb-anna'), createTestUser('zb-bram')]);
     psql(`update profiles set tz = 'UTC', week_start_day = 1 where id = '${anna.id}'`);

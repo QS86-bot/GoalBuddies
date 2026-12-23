@@ -6,7 +6,7 @@ import { laatOrganisatieAanmaken } from './organisatie-toelating';
 import { psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * Een beheerder zet goedkeuring door een buddy aan of uit — QS8-926 (B66), migratie 0367.
+ * Een beheerder zet goedkeuring door een buddy aan of uit — QS8-926 (B66), migratie 0387.
  *
  * ⚠️ **De belofte is dat dit de enige weg is en dat hij niets stilzwijgend doet:** een beheerder, een bevestiging, een rij
  *    in `group_events` en een bericht, in beide richtingen. Geen lid, geen niet-bevestigde aanroep, geen teamgroep, geen
@@ -48,7 +48,7 @@ async function groep(eigenaar: TestUser, naam: string): Promise<{ id: string; co
   return { id: d.group.id, code: d.group.invite_code };
 }
 
-// ⚠️ `database.types.ts` kent `goedkeuring_verplicht` pas na de uitrol van 0367 (zie `goedkeuring.tijdelijk.ts`).
+// ⚠️ `database.types.ts` kent `goedkeuring_verplicht` pas na de uitrol van 0387 (zie `goedkeuring.tijdelijk.ts`).
 async function verplicht(groupId: string): Promise<boolean> {
   const { data } = await (adminDb() as unknown as SupabaseClient).from('groups').select('goedkeuring_verplicht').eq('id', groupId).single();
   return data?.goedkeuring_verplicht === true;
@@ -64,7 +64,7 @@ async function sporen(groupId: string): Promise<{ events: number; berichten: num
   return { events: (e.data ?? []).length, berichten: (m.data ?? []).length };
 }
 
-describe.skipIf(!rlsTestsConfigured || !stackErIs)('een beheerder zet goedkeuring door een buddy aan of uit (0367)', () => {
+describe.skipIf(!rlsTestsConfigured || !stackErIs)('een beheerder zet goedkeuring door een buddy aan of uit (0387)', () => {
   let anna: TestUser; // beheerder
   let bram: TestUser; // lid
   let cor: TestUser; // buitenstaander

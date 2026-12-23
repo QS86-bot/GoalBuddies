@@ -1,6 +1,6 @@
-# Een groep kiest of een voltooiing goedkeuring vraagt — QS8-926 (B66), migratie 0367
+# Een groep kiest of een voltooiing goedkeuring vraagt — QS8-926 (B66), migratie 0387
 
-**Datum:** 22-12-2026 · **Issue:** QS8-926 · **Status:** gebouwd op de lokale stack, wacht op de uitrol van 0367.
+**Datum:** 22-12-2026 · **Issue:** QS8-926 · **Status:** gebouwd op de lokale stack, wacht op de uitrol van 0387.
 
 ## Wat het is
 
@@ -104,7 +104,7 @@ door hem gemeten.
 
 Er komt precies één bevinding `authenticated_security_definer_function_executable` bij: **`zet_groepsgoedkeuring(p_group_id
 uuid, p_aan boolean, p_bevestigd boolean)`**. 📏 Gemeten in de lokale opbouw met `has_function_privilege('authenticated', …)`
-over alle definers die 0367 aanmaakt of herdefinieert. Van die functies zijn er maar twee uitvoerbaar voor `authenticated`.
+over alle definers die 0387 aanmaakt of herdefinieert. Van die functies zijn er maar twee uitvoerbaar voor `authenticated`.
 `zet_groepsontdekbaarheid(uuid, boolean, boolean)` is de tweede, en die stond al in de 109: zijn grant komt uit 0144 en zijn
 handtekening verandert niet. Alle andere nieuwe definers zijn triggerfuncties of interne helpers. Hun `revoke` noemt
 `authenticated`, en `tests/rls/functiegrants.test.ts` legt dat vast.

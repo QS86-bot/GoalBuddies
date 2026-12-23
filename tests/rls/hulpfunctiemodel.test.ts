@@ -92,7 +92,7 @@ const REGISTER: Readonly<Record<string, Rij>> = {
     archief: true,
     open: false,
     reden:
-      'Geen autorisatiepoort maar een beslissing (0367, QS8-926): vraagt een voltooiing een buddy? Het lidmaatschap hier is ' +
+      'Geen autorisatiepoort maar een beslissing (0387, QS8-926): vraagt een voltooiing een buddy? Het lidmaatschap hier is ' +
       'van de **eigenaar** van het doel, en `= \'active\'` is met opzet de strenge vorm: wie niet meer actief lid is van een ' +
       'levende groep (geen `inactive`, geen gearchiveerde groep) heeft niemand die zijn week bevestigt, en dan is het antwoord ' +
       '"ja, goedkeuring nodig" en dus het bestaande gedrag. Geen grant aan een client; bewaakt door ' +

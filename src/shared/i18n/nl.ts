@@ -121,7 +121,7 @@ export const nl = {
   // ⚠️ Migratie 0333 (QS8-666, A57, teksten van Quinten 21-11-2026). Over de groep: geen {naam}, geen punten.
   'systeembericht.leaderboard_enabled': 'Het klassement staat aan in deze groep.',
   'systeembericht.leaderboard_disabled': 'Het klassement staat uit in deze groep.',
-  // ⚠️ Migratie 0367 (QS8-926, B66). Over de groep: geen {naam}, geen titel, geen week.
+  // ⚠️ Migratie 0387 (QS8-926, B66). Over de groep: geen {naam}, geen titel, geen week.
   'systeembericht.approval_required_on': 'Een voltooiing in deze groep vraagt weer om goedkeuring van een buddy.',
   'systeembericht.approval_required_off': 'Een voltooiing in deze groep vraagt niet meer om goedkeuring van een buddy.',
   'systeembericht.organisatie_gearchiveerd': '{actor} heeft de organisatie gearchiveerd.',
@@ -960,7 +960,7 @@ export const nl = {
   'bevestiging.klassement_uitzetten.uitleg':
     'Het klassement verdwijnt voor iedereen in deze groep. De punten blijven bewaard en komen terug als je het weer aanzet. Iedereen krijgt een bericht in de groepschat.',
   'bevestiging.klassement_uitzetten.knop': 'Ja, zet het uit',
-  // QS8-926 (B66, 0367). Uitzetten raakt alle leden: een week telt dan zonder dat een buddy ernaar keek. De uitleg noemt
+  // QS8-926 (B66, 0387). Uitzetten raakt alle leden: een week telt dan zonder dat een buddy ernaar keek. De uitleg noemt
   // ook wat nooit verandert (een straf of weekbelofte vraagt altijd een buddy).
   'bevestiging.goedkeuring_uitzetten.titel': 'Goedkeuring door een buddy uitzetten?',
   'bevestiging.goedkeuring_uitzetten.uitleg':
@@ -3327,7 +3327,7 @@ export const nl = {
   'klassement.ongewijzigd': 'Het klassement stond al zo.',
   'klassement.onbekend': 'Deze groep bestaat niet meer.',
 
-  // De schakelaar "goedkeuring door een buddy" — QS8-926 (B66), RPC uit 0367.
+  // De schakelaar "goedkeuring door een buddy" — QS8-926 (B66), RPC uit 0387.
   'goedkeuring.beheer_titel': 'Goedkeuring door een buddy',
   'goedkeuring.beheer_label': 'Goedkeuring door een buddy',
   'goedkeuring.beheer_aan': 'Staat aan. Een afgeronde week telt zodra een buddy hem bevestigt.',

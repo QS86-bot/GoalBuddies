@@ -14,7 +14,7 @@ import { bevestigingen, Bevestiging, Caption, Card, Schakelregel, Sectie } from 
 import { useBevestigdeWissel } from './useBevestigdeWissel';
 
 /**
- * De schakelaar "goedkeuring door een buddy" in Groepsbeheer — QS8-926 (B66), migratie 0367.
+ * De schakelaar "goedkeuring door een buddy" in Groepsbeheer — QS8-926 (B66), migratie 0387.
  *
  * ⚠️ **De schakelaar springt niet zelf om**, om dezelfde reden als bij `KlassementSchakelaar`: een tik opent het
  *    bevestigingsblad en roept niets aan. Uitzetten verandert voor álle leden wanneer een week telt (domeinregel 5 en 10),
@@ -23,7 +23,7 @@ import { useBevestigdeWissel } from './useBevestigdeWissel';
  * ⚠️ **Geen optimistische update.** Na een geslaagde wissel leest dit onderdeel de groep terug en toont wat de database
  *    nu heeft; het antwoord van de RPC is alleen de terugval als dat teruglezen mislukt.
  *
- * ⚠️ Een teamgroep, een automatisch gevormde groep en een vindbare groep vragen altijd goedkeuring (CHECK's van 0367). De
+ * ⚠️ Een teamgroep, een automatisch gevormde groep en een vindbare groep vragen altijd goedkeuring (CHECK's van 0387). De
  *    schakelaar staat daar uitgeschakeld mét de reden, en een gewoon lid ziet niets: de poort is `goedkeuringPoort()`.
  */
 interface Props {
