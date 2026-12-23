@@ -28,6 +28,7 @@ export { AvatarKeuze } from './AvatarKeuze';
 export { initialen } from './naming';
 export { Button, type ButtonVariant } from './Button';
 export { Schakelaar } from './Schakelaar';
+export { Schakelregel } from './Schakelregel';
 export { MeerKnop } from './MeerKnop';
 export { Pictogramknop, PICTOGRAMKNOP_GLYPHS, type PictogramknopGlyph } from './Pictogramknop';
 export { Actiekaart } from './Actiekaart';
@@ -36,7 +37,8 @@ export { Arcering } from './Arcering';
 export { Card } from './Card';
 export { KAARTSYMBOLEN, type Kaartsymbool } from './kaartsymbolen';
 export { Kaartkop } from './Symboolrondje';
-export { Knoppenrij, Kopregel } from './Kopregel';
+export { Kopregel } from './Kopregel';
+export { Knoppenrij, knoppenrij } from './Knoppenrij';
 export { ChatRegel, type Chatbijlage } from './ChatRegel';
 export { Choice, type Optie } from './Choice';
 export { CategorieMerk } from './CategorieMerk';
@@ -106,6 +108,7 @@ export { Accountregel } from './Accountregel';
 export { Body, Caption, Eyebrow, Heading, Sectiekop, Subheading } from './Text';
 export { Regel, Regellijst, type Markering, type StipToon, type StipVorm } from './Regel';
 export { Sectie } from './Sectie';
+export { Toelichting } from './Toelichting';
 
 export {
   bevestigingen,
