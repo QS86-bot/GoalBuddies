@@ -1231,8 +1231,6 @@ export const nl = {
   'instellingen.uiterlijk_titel': 'Uiterlijk',
   'instellingen.uiterlijk_uitleg': 'Stijl, kleur, weergave en dichtheid.',
   'tab.instellingen': 'Instellingen',
-  'tab.menukop_dagelijks': 'Dagelijks',
-  'tab.menukop_account': 'Jij',
   'profiel.leeg_titel': 'Geen profiel gevonden',
   'profiel.leeg_tekst': 'Dat hoort niet te kunnen. Log uit en opnieuw in; blijft het misgaan, dan ligt het aan ons.',
   'profiel.eigen_doel': 'Werkt aan een eigen doel',
