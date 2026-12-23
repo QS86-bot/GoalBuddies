@@ -718,10 +718,6 @@ export const GEDEELDE_WAARDEN = {
   //    schrijft `keur_teamdoel_goed()` sinds QS8-662 (0326). `archived` schrijft
   //    `archiveer_organisatie()` sinds QS8-880 (0364), als enige.
   active: ['goals', 'group_members', 'groups', 'organization_members', 'organizations', 'team_goals'],
-  // QS8-925 (0370) en QS8-955 (0367), met de hand nagelopen: de app schrijft beide waarden in beide tabellen, via
-  // `zet_groepstoestemming()` en via de insert in `src/modules/goals/gevoeligheid.ts`.
-  ja: ['doel_gevoeligheid', 'groep_toestemming'],
-  nee: ['doel_gevoeligheid', 'groep_toestemming'],
   // QS8-835 (0345): de jobnamen van `pg_cron`. `uurjob_aanroepen` en `uurjob_slot`
   // dragen dezelfde CHECK-lijst; `roep_uurjob_aan()` en `neem_uurjob_slot()` schrijven
   // ze, en `tests/scripts/uurjobs-controle.test.ts` legt ze naast `PG_CRON_JOBS`.

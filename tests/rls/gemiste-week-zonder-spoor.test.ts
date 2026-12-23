@@ -124,7 +124,9 @@ describe.skipIf(!beschikbaar)('een gemiste week laat geen spoor na bij een groep
     const versieVoor = versie();
     expect(voor.goals?.map((r) => r.id), 'MUST-ALLOW: Bram ziet het doel').toEqual([doel]);
     expect(voor.goal_dashboard?.map((r) => r.id), 'MUST-ALLOW: ook in het dashboard').toEqual([doel]);
-    expect(voor.weekly_goals?.map((r) => r.id), 'de week is vóór de sluiting zichtbaar').toEqual([week]);
+    // ⚠️ Sinds 0420 (QS8-969, batch ronde 2) leest een groepsgenoot in een beschermde groep geen week op `todo` meer:
+    //    de week is vóór de sluiting al onzichtbaar, en het verschil op `weekly_goals` vervalt.
+    expect(voor.weekly_goals ?? [], 'de week op todo is vóór de sluiting al dicht').toEqual([]);
 
     psql(`select * from sluit_verstreken_weken_af('${anna.id}', date '2026-09-01')`);
     psql(`select herbereken_reeks('${anna.id}', '${doel}')`); // zoals de rollover daarna doet
@@ -133,7 +135,7 @@ describe.skipIf(!beschikbaar)('een gemiste week laat geen spoor na bij een groep
     expect(psql(`select status from weekly_goals where id = '${week}'`).trim()).toBe('missed');
     expect(versie(), 'de sluiting schrijft het doel').not.toBe(versieVoor);
 
-    expect(voor.goal_dashboard?.[0]?.weekly_total).toBe(1);
+    expect(voor.goal_dashboard?.[0]?.weekly_total, 'het dashboard telt dezelfde weken als `weekly_goals` (0420)').toBe(0);
     expect(await leesAlles(bram)).toEqual(verwachtNa(voor));
   }, TIJD);
 

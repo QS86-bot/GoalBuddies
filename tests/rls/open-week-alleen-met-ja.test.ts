@@ -212,12 +212,12 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'open-we
       }, TEST_TIMEOUT);
 
       it('het doel zelf verklapt het moment niet, ook niet van een gemiste week', async () => {
-        const stempels = async () => {
-          const d = await anna.db.from('goals').select('updated_at').eq('id', doel).single();
-          const v = await anna.db.from('goal_dashboard').select('updated_at').eq('id', doel).single();
-          if (d.error || v.error) throw new Error(JSON.stringify([d.error, v.error]));
-          return [d.data.updated_at, v.data.updated_at];
-        };
+        // ⚠️ Sinds 0422 (QS8-1019, batch ronde 2) leest een groepsgenoot `updated_at` helemaal niet meer, en staat hij
+        //    niet meer in `goal_dashboard`. Dat is strenger dan wat hier eerst stond; de stempel zelf meten we daarom als
+        //    `postgres`, zodat de trigger van 0420 nog steeds onder test staat.
+        const dicht = await anna.db.from('goals').select('updated_at').eq('id', doel);
+        expect(dicht.error?.code).toBe('42501');
+        const stempels = async () => psql(`select updated_at from goals where id = '${doel}'`);
         const voor = await stempels();
         const w = await bram.db
           .from('weekly_goals')

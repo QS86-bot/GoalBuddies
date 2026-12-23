@@ -235,7 +235,7 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal("select count(*) fro
         const uit = psql(
           `begin;
            alter table groups disable trigger user;
-           update groups set ooit_vindbaar = true, ruim_standaard = false where id = '${groep.id}';
+           update groups set ooit_vindbaar = true, ruim_standaard = false, klassement_aan = false where id = '${groep.id}';
            select set_config('request.jwt.claims', '${JSON.stringify({ sub: bob.id, role: 'authenticated' })}', true);
            set local role authenticated;
            select 'lijst=' || count(*) from gedeeld_in_groep('${groep.id}');
@@ -348,8 +348,11 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal("select count(*) fro
           { group_id: groep.id, group_name: 'Delen een', ...basis, deelt_notitie: true, deelt_foto: true },
           { group_id: tweede.id, group_name: 'Delen twee', ...basis, deelt_notitie: false, deelt_foto: false },
         ]);
-        await gelukt((alice.db as SupabaseClient).from('doel_gevoeligheid').insert({ goal_id: doel, antwoord: 'ja' }));
+        // ⚠️ Sinds 0368 (QS8-977) ligt er bij het koppelen al een antwoord, dus dit is een wijziging en geen nieuwe rij
+        //    (batch ronde 2).
+        await gelukt((alice.db as SupabaseClient).from('doel_gevoeligheid').update({ antwoord: 'ja' }).eq('goal_id', doel).select('goal_id'));
         expect(await stand()).toEqual([expect.objectContaining({ gevoelig: true }), expect.objectContaining({ gevoelig: true })]);
+        await gelukt((alice.db as SupabaseClient).from('doel_gevoeligheid').update({ antwoord: 'nee' }).eq('goal_id', doel).select('goal_id'));
       });
 
       it('deelt niet met een groep waar het doel niet aan hangt, en wist ontkoppelen de keuze', async () => {
