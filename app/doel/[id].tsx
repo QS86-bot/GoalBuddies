@@ -2319,7 +2319,7 @@ export function Mijlpalen({
                   }}
                 />
 
-                {/* Een gehaalde mijlpaal blijft staan (QS8-914); de database weigert het ook, 0367. */}
+                {/* Een gehaalde mijlpaal blijft staan (QS8-914); de database weigert het ook, 0389. */}
                 {m.status === 'done' ? null : (
                   <Pictogramknop
                     glyph="trash-can-outline"

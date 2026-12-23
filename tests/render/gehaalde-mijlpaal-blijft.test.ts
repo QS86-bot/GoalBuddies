@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderScherm, ruimAllesOp } from './scherm';
 
 /**
- * Bij een gehaalde mijlpaal staat geen prullenbak — QS8-914 (de database weigert het zelf, 0367).
+ * Bij een gehaalde mijlpaal staat geen prullenbak — QS8-914 (de database weigert het zelf, 0389).
  *
  * IJKING, met de hand op 23-12-2026; zie het beslisdocument:
  *   A  de prullenbak weer altijd tonen                   -> 'alleen de open mijlpaal' rood

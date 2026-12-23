@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { adminDb, createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 
 /**
- * Een gehaalde mijlpaal is niet los te verwijderen — QS8-914, migratie 0367.
+ * Een gehaalde mijlpaal is niet los te verwijderen — QS8-914, migratie 0389.
  *
  * ⚠️ **De naad is "de trigger weigert" tegen "de cascade moet door".** Een grendel
  *    die alles weigert, houdt ook `verwijder_doel()` en accountverwijdering tegen.

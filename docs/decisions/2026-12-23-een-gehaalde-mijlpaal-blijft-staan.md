@@ -1,6 +1,6 @@
 # Een gehaalde mijlpaal blijft staan
 
-**23-12-2026 (QS8-914, migratie 0367).** Besluit van Quinten, 14-12-2026: alleen een open mijlpaal kan weg.
+**23-12-2026 (QS8-914, migratie 0389).** Besluit van Quinten, 14-12-2026: alleen een open mijlpaal kan weg.
 
 ## Waarom
 

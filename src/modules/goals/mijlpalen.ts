@@ -178,7 +178,7 @@ export async function zetMijlpaalStatus(
   return { ok: true, waarde: true };
 }
 
-/** De tekst van de `raise` in 0367; 0320 weigert met dezelfde code maar om een andere reden. */
+/** De tekst van de `raise` in 0389; 0320 weigert met dezelfde code maar om een andere reden. */
 const GEHAALD_BLIJFT = 'gehaalde mijlpaal blijft staan';
 
 /**

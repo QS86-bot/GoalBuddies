@@ -1,4 +1,4 @@
--- 0367_een_gehaalde_mijlpaal_blijft_staan.sql — een gehaalde mijlpaal is niet los
+-- 0389_een_gehaalde_mijlpaal_blijft_staan.sql — een gehaalde mijlpaal is niet los
 -- te verwijderen (QS8-914, besluit Quinten 14-12-2026).
 --
 -- ROLLBACK-PAD:
