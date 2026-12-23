@@ -29,7 +29,6 @@ import { space } from '@/shared/theme';
 import {
   AsyncView,
   Avatar,
-  Body,
   Button,
   Caption,
   Card,
@@ -37,6 +36,7 @@ import {
   Screen,
   Subheading,
   useAsync,
+  Toelichting,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -144,7 +144,7 @@ export default function MensenZoeken() {
 
       {gezocht === '' ? (
         <Card>
-          <Body muted>{t('mensen.begin')}</Body>
+          <Toelichting onderwerp={t('mensen.veld')} tekst={t('mensen.begin')} />
         </Card>
       ) : (
         <AsyncView

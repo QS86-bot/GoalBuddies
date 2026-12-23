@@ -35,9 +35,7 @@ export function Meldingen({ v }: { readonly v: Gegevens }) {
 
       {v.ingeschoven === undefined || v.ingeschoven.size === 0 ? null : (
         <Card nested>
-          <Sectie kop={t('weekplan.ingeschoven_kop')}>
-            <Body muted>{t('weekplan.ingeschoven_tekst')}</Body>
-          </Sectie>
+          <Sectie kop={t('weekplan.ingeschoven_kop')} toelichting={t('weekplan.ingeschoven_tekst')} />
         </Card>
       )}
     </>
@@ -107,7 +105,7 @@ export function ToevoegKnoppen({
       <Sectie
         symbool="weekplan"
         kop={t('vandaag.weekdoel_toevoegen')}
-        hulp={t('vandaag.toevoegen_uitleg')}
+        toelichting={t('vandaag.toevoegen_uitleg')}
         acties={
           <>
             <Button symbool="view-dashboard-outline" onPress={onOverzicht}>
