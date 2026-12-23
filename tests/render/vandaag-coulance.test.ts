@@ -2,7 +2,7 @@
 import { createElement, Fragment } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { t } from '@/shared/i18n';
+import { t, tAantal } from '@/shared/i18n';
 import { addDays, freezeNow, unfreezeNow, type Gebruikerscyclus, type IsoDate } from '@/shared/time';
 
 import { renderScherm, ruimAllesOp } from './scherm';
@@ -184,7 +184,7 @@ describe('een ritme-kaart in de coulance — QS8-942', () => {
       const scherm = await renderScherm(Scherm);
       await scherm.wacht();
 
-      expect(scherm.tekst()).toContain(t('ritme.dagen_gehaald', { gehaald: 2, plafond: 5 }));
+      expect(scherm.tekst()).toContain(tAantal('ritme.dagen_gehaald', 5, { gehaald: 2, plafond: 5 }));
       for (const datum of dagen) expect(labels()).toContain(t('ritme.strook_af', { datum }));
       // De strook op de kaart is die van vorige week, niet de lopende.
       expect(labels()).toContain(t('ritme.strook_open', { datum: addDays(g.vorige as IsoDate, 6) }));
@@ -194,7 +194,7 @@ describe('een ritme-kaart in de coulance — QS8-942', () => {
 
   // Het label van de cirkel eindigt op zijn toestand, dus op het begin zoeken.
   const cirkel = () => labels().some((l) => l?.startsWith(t('ritme.vink_af_label', { titel: 'Hardlopen' })));
-  const nogTotDeVloer = (aantal: number) => t('ritme.vloer_nog_niet', { aantal });
+  const nogTotDeVloer = (aantal: number) => tAantal('ritme.vloer_nog_niet', aantal);
 
   for (const g of gevallen) {
     it(`heeft in de coulance geen dagcirkel en geen "nog x dagen" (startdag ${g.naam})`, async () => {
@@ -209,7 +209,7 @@ describe('een ritme-kaart in de coulance — QS8-942', () => {
       expect(scherm.tekst()).toContain('Hardlopen');
       expect(cirkel()).toBe(false);
       expect(scherm.tekst()).not.toContain(nogTotDeVloer(1));
-      expect(scherm.tekst()).toContain(t('ritme.dagen_gehaald', { gehaald: 1, plafond: 5 }));
+      expect(scherm.tekst()).toContain(tAantal('ritme.dagen_gehaald', 5, { gehaald: 1, plafond: 5 }));
     });
 
     it(`houdt "Vloer gehaald" in de coulance (startdag ${g.naam})`, async () => {
@@ -237,6 +237,18 @@ describe('een ritme-kaart in de coulance — QS8-942', () => {
 
       expect(cirkel()).toBe(true);
       expect(scherm.tekst()).toContain(nogTotDeVloer(2));
+    });
+
+    it(`zegt "1 dag" als er nog één dag tot de vloer is, QS8-985 (startdag ${g.naam})`, async () => {
+      freezeNow(new Date(g.nu));
+      db.profiel = profiel(g.dag, g.vers);
+      db.weekdoelen = [weekdoel(g.week)];
+      db.checkins = [{ weekly_goal_id: 'w1', local_date: g.week }];
+
+      const scherm = await renderScherm(Scherm);
+      await scherm.wacht();
+
+      expect(scherm.tekst()).toContain('Nog 1 dag tot je vloer.');
     });
   }
 

@@ -224,6 +224,12 @@ describe.skipIf(!meetbaar || pw === null)('twee tabbladen tegelijk gemount', () 
     return { pagina, fouten, context, openKanalen };
   }
   const zichtbaar = (p: Pagina, tekst: string) => p.getByText(tekst, { exact: true }).filter({ visible: true }).first();
+  /**
+   * Een knop op zijn toegankelijke naam. ⚠️ Sinds QS8-1000 is "Beoordelen" een symboolknop: de tekst staat niet
+   * meer op het scherm maar is de naam voor de schermlezer en de tooltip (`accessibilityLabel` in `Button.tsx`).
+   * Zoek een knop dus op rol en naam en niet op zichtbare tekst, dan blijft de test staan als een knop van vorm wisselt.
+   */
+  const knop = (p: Pagina, naam: string) => p.getByRole('button', { name: naam, exact: true }).filter({ visible: true }).first();
   /** Het menu-item, en niet de kop met dezelfde naam op een gemount scherm erachter. */
   const menu = (p: Pagina, naam: string) => p.getByRole('link', { name: naam, exact: true }).filter({ visible: true }).first();
   /** Wacht op het scherm óf op de foutstaat, zodat een breuk zegt wat er stuk is en niet alleen dat het te lang duurde. */
@@ -260,7 +266,7 @@ describe.skipIf(!meetbaar || pw === null)('twee tabbladen tegelijk gemount', () 
     const { pagina, fouten, context } = await open('/');
     try {
       await zichtbaar(pagina, 'Een buddy wacht op je').waitFor({ timeout: 15_000 });
-      await zichtbaar(pagina, 'Beoordelen').click();
+      await knop(pagina, 'Beoordelen').click();
       await verwacht(pagina, 'Drie rondjes');
       expect(fouten).toEqual([]);
     } finally {
@@ -268,14 +274,13 @@ describe.skipIf(!meetbaar || pw === null)('twee tabbladen tegelijk gemount', () 
     }
   });
 
-  const knop = (p: Pagina, naam: string) => p.getByRole('button', { name: naam, exact: true }).filter({ visible: true }).first();
   /** Vandaag, Groep en Beoordelen, alle drie gemount als account A. */
   async function openAlleDrie(p: Pagina): Promise<void> {
     await verwacht(p, VANDAAG);
     await menu(p, 'Groep').click({ timeout: 10_000 });
     await verwacht(p, GROEP);
     await menu(p, 'Vandaag').click({ timeout: 10_000 });
-    await zichtbaar(p, 'Beoordelen').click({ timeout: 10_000 });
+    await knop(p, 'Beoordelen').click({ timeout: 10_000 });
     await verwacht(p, 'Drie rondjes');
   }
   async function logInAlsAnder(p: Pagina): Promise<void> {

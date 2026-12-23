@@ -31,7 +31,7 @@ export function Prestatiescherm() {
           data={badges.data}
           isEmpty={() => false}
           onRetry={badges.herlaad}
-          empty={{ title: t('prestaties.leeg_titel'), body: t('prestaties.leeg_tekst') }}
+          empty={{ symbool: 'prestaties', title: t('prestaties.leeg_titel'), body: t('prestaties.leeg_tekst') }}
         >
           {(groepen) => tz === null ? null : (
             <>
