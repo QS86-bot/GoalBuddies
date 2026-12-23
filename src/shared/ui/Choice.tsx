@@ -4,6 +4,8 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { knopkleuren, knopmaat, useTheme, vorm } from '../theme';
 
 import { focusRing } from './a11y';
+import { Keuzelijst } from './Keuzelijst';
+import { wordtKeuzelijst } from './keuzelijst-vorm';
 import { spatieActiveert, standEigenschappen } from './keuze-aria';
 import { heeftGrofteWijzer, raakminimum } from './raakmaat';
 import { Caption, Subheading } from './Text';
@@ -11,10 +13,9 @@ import { Caption, Subheading } from './Text';
 /**
  * Een keuze uit een handjevol vaste opties.
  *
- * ⚠️ Alle opties tegelijk zichtbaar, geen uitklapmenu. Bij zeven weekdagen of
- *    twee tonen is een dropdown een extra tik en een extra scherm om te lezen.
- *    Bovendien werkt een echte `<select>` op web anders dan een picker op
- *    native, en dan heb je twee dingen om te onderhouden in plaats van één.
+ * ⚠️ **Tot en met drie opties knoppen, daarboven een uitklaplijst** (QS8-1018, besluit Quinten 23-12-2026: meer
+ *    overzicht weegt zwaarder dan de extra tik). De grens staat in `keuzelijst-vorm.ts` en geldt dus ook voor een lijst
+ *    die groeit, zoals je groepen. Een scherm kiest niet zelf; `altijdKnoppen` is de benoemde uitzondering.
  */
 
 export interface Optie<T extends string | number> {
@@ -32,13 +33,17 @@ interface Props<T extends string | number> {
   /**
    * Toont het label als bijschrift in plaats van als kop.
    *
-   * ⚠️ Bestaat voor `GegroepeerdeKeuze`, waar deze `Choice` één groep ín een
-   *    grotere keuze is. Twee `Subheading`s onder elkaar zeggen dat er twee
-   *    even belangrijke koppen staan, en dat is dan niet waar. De rol blijft
-   *    `radiogroup` met hetzelfde label — dit is een kwestie van gewicht, niet
-   *    van toegankelijkheid.
+   * ⚠️ Voor een keuze die onder een andere kop hangt. Twee `Subheading`s onder
+   *    elkaar zeggen dat er twee even belangrijke koppen staan, en dat is dan
+   *    niet waar. De rol blijft `radiogroup` met hetzelfde label — dit is een
+   *    kwestie van gewicht, niet van toegankelijkheid.
    */
   readonly subtiel?: boolean;
+  /**
+   * Blijft knoppen, ook boven drie opties. Alleen voor een rij waarmee je van inhoud wisselt en niets invult: de tabs op
+   * een profiel (QS8-1018).
+   */
+  readonly altijdKnoppen?: boolean;
 }
 
 export function Choice<T extends string | number>({
@@ -49,7 +54,13 @@ export function Choice<T extends string | number>({
   onKies,
   disabled = false,
   subtiel = false,
+  altijdKnoppen = false,
 }: Props<T>) {
+  if (wordtKeuzelijst(opties.length, altijdKnoppen)) {
+    const groepen = [{ sleutel: 'alle', opties }];
+    return <Keuzelijst label={label} hint={hint} groepen={groepen} waarde={waarde} onKies={onKies} disabled={disabled} subtiel={subtiel} />;
+  }
+
   return (
     <View style={styles.blok} accessibilityRole="radiogroup" accessibilityLabel={label}>
       {subtiel ? <Caption>{label}</Caption> : <Subheading>{label}</Subheading>}
@@ -120,7 +131,7 @@ const styles = StyleSheet.create({
   blok: { gap: 5 },
   rij: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   knop: {
-    borderRadius: vorm.chip,
+    borderRadius: vorm.hoek,
     borderWidth: knopmaat.norm.borderWidth,
     paddingVertical: knopmaat.norm.paddingVertical,
     paddingHorizontal: knopmaat.norm.paddingHorizontal,

@@ -1,5 +1,3 @@
-import { StyleSheet, View } from 'react-native';
-
 import { reportError } from '@/lib/observability';
 import {
   fetchGroep,
@@ -8,8 +6,7 @@ import {
   type KlassementGroep,
 } from '@/modules/buddies';
 import { t } from '@/shared/i18n';
-import { space } from '@/shared/theme';
-import { bevestigingen, Bevestiging, Caption, Card, Schakelaar, Sectie } from '@/shared/ui';
+import { bevestigingen, Bevestiging, Caption, Card, Schakelregel, Sectie } from '@/shared/ui';
 
 import { useBevestigdeWissel } from './useBevestigdeWissel';
 
@@ -62,20 +59,18 @@ export function KlassementSchakelaar({ groep, beheerder, onGewijzigd }: Props) {
 
   return (
     <Card>
-      <View style={styles.rij}>
-        <View style={styles.tekst}>
-          <Sectie
-            kop={t('klassement.beheer_titel')}
-            hulp={aan ? t('klassement.beheer_aan') : t('klassement.beheer_uit')}
-          />
-        </View>
-        <Schakelaar
-          aan={aan}
-          label={t('klassement.beheer_label')}
-          disabled={wissel.bezig}
-          onPress={wissel.open}
+      <Schakelregel
+        aan={aan}
+        label={t('klassement.beheer_label')}
+        disabled={wissel.bezig}
+        onPress={wissel.open}
+        eersteRegel="sectiekop"
+      >
+        <Sectie
+          kop={t('klassement.beheer_titel')}
+          hulp={aan ? t('klassement.beheer_aan') : t('klassement.beheer_uit')}
         />
-      </View>
+      </Schakelregel>
 
       {wissel.vraag ? (
         <Bevestiging
@@ -92,11 +87,6 @@ export function KlassementSchakelaar({ groep, beheerder, onGewijzigd }: Props) {
     </Card>
   );
 }
-
-const styles = StyleSheet.create({
-  rij: { flexDirection: 'row', alignItems: 'center', gap: space.blokGap },
-  tekst: { flex: 1, minWidth: 0, gap: 4 },
-});
 
 /**
  * Leest de stand van het klassement terug uit de database.
