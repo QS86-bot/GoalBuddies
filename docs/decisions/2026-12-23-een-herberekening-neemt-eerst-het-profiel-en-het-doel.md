@@ -25,6 +25,11 @@ Lokale stack (Postgres 16), twee gelijktijdige sessies. Het lichaam van 0354 is 
 De onderste twee vond de security-review op de eerste versie van deze wijziging. "Goed" onder 0354 is daar door de
 reviewer gemeten, de rest hier.
 
+De herreview vond er nog een: de andere twee stappen van de rollover, `sluit_verstreken_weken_af()` en
+`keur_vastgelopen_goedkeuringen_goed()`, namen het doel vóór het profiel. Tegen de verwijdering van iemand zonder
+sologroep gaf dat al `40P01`; met het profiel vooraf in de verwijdering ook met een sologroep. Nu geven ze het in geen van
+beide gevallen meer.
+
 Het issue noemde alleen het eerste geval. Het tweede heeft geen venster nodig en is dus waarschijnlijker.
 
 ## Besluit
@@ -38,24 +43,28 @@ momentopname.
   doel al.
 - **De accountverwijdering neemt het profiel nu zelf ook vooraf**, na haar groepen. Bij een sologroep schreef ze eerst op
   het doel en vroeg ze pas daarna het profiel. ⚠️ Zonder slot op `auth.users`: daarmee komt het badgegeval terug.
+- **De drie stappen van de rollover nemen allemaal eerst het profiel.** Dat is meer dan het issue vroeg. Zonder de andere
+  twee had deze wijziging een botsing toegevoegd, en het dicht er een die al op productie zit.
 - **Overal eerst het doel is afgewezen.** Een goedkeuring neemt via haar foreign key eerst het profiel (beredeneerd).
 - **Voor de vijf SQL-aanroepers verandert er niets.** 📏 Met een lege `herbereken_reeks()` gemeten: ze houden profiel en
   doel dan al vast. Het slot is alleen nieuw voor de rollover, en die begint met niets in handen en rekent één doel per
   transactie.
-- **Het bouwt op QS8-963.** De hele keten is nu organisatie → verzoek → groep → profiel → doel → reeks → venster. Deze
-  wijziging kan daarom niet eerder landen dan 0367.
+- **Het bouwt op QS8-963.** Voor de verwijdering en de rollover is de keten nu organisatie → verzoek → groep → profiel →
+  doel → reeks → venster. Deze wijziging kan daarom niet eerder landen dan 0367.
 
 📏 Ook onder belasting: twaalf clients die herberekenen, goedkeuren, intrekken, weken afsluiten en weekpassen inzetten
 op negen doelen, vier runs van 13 seconden met 6.300 tot 7.300 transacties. Nul deadlocks, met de herberekening van 0354 en
 met die van 0368. Een
 adempauze en een accountverwijdering zaten niet in die belasting; de verwijdering heeft een eigen test.
 
-Voor een nieuwe functie die `herbereken_reeks()` aanroept: neem eerst het doel, en zet haar in `AANROEPERS` in
+Voor een nieuwe functie die `herbereken_reeks()` aanroept: neem eerst het profiel, dan het doel, en zet haar in `AANROEPERS` in
 `tests/rls/reeks-herberekening-race.test.ts`. Die test is rood tot dat gebeurd is.
 
 ## Wat dit niet oplost
 
 - **Reeksen die al fout staan.** De volgende herberekening van dat doel herstelt ze. Of er op productie zulke reeksen
   staan, is niet gemeten.
+- **Twee kleine botsingen met een accountverwijdering**, zie de rij van 23-12-2026 in `docs/ENGINEER-REVIEW.md`: wie een
+  sologroep vasthoudt en daarna het profiel vraagt, en `bevries_belofteperiode()`.
 - **De melding van de rollover bij een net verwijderd account.** Wint de verwijdering, dan vindt de herberekening geen
   account meer en meldt de rollover één keer `reeks niet herberekend`. Onschuldig, en onder 0354 was het niet anders.

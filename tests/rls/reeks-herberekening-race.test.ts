@@ -15,15 +15,17 @@ import { PSQL_OMGEVING, psql, psqlBasisArgumenten, stackBeschikbaarOfFaal } from
  *
  * ⚠️ **De andere helft is dat er geen nieuwe 40P01 bij komt.** Vijf SQL-functies roepen haar aan. Ze houden profiel en
  *    doel dan al vast, dus voor hen is het geen nieuw slot. Komt er een aanroeper bij, dan wordt de lijst rood en hoort
- *    hij in `AANROEPERS`. `verwijder_mijn_account()` neemt sinds 0368 het profiel ook vóór het doel.
+ *    hij in `AANROEPERS`. De verwijdering en de drie stappen van de rollover nemen sinds 0368 het profiel vóór het doel.
  *
  * ⚠️ **Met de hand gebroken vóór hij geloofd werd** (📏 23-12-2026, lokale stack, telkens daarna het origineel terug):
  *
  *    1. `herbereken_reeks()` van 0354, of alleen het slot op het doel weg → rood: de weekpas (reeks 0 in plaats van 2)
  *       en de goedkeuring (2 in plaats van 3).
- *    2. Alleen het slot op het profiel weg → rood: "in de cascade" en de badge, op `40P01`.
- *    3. De twee regels omgekeerd → rood: "in de cascade", op `40P01`.
- *    4. `verwijder_mijn_account()` van 0367 → rood: "na het archiveren van een sologroep" en de badge, op `40P01`.
+ *    2. Alleen het slot op het profiel weg → rood: `herbereken_reeks()` "in de cascade" en de badge, op `40P01`.
+ *    3. De twee regels omgekeerd → rood: `herbereken_reeks()` "in de cascade", op `40P01`.
+ *    4. `verwijder_mijn_account()` van 0367 → vier rood: de drie "na het archiveren van een sologroep" en de badge.
+ *       `sluit_verstreken_weken_af()` van 0354 of `keur_vastgelopen_goedkeuringen_goed()` van 0267 → rood: telkens haar
+ *       eigen twee gevallen.
  *    5. In de verwijdering ook `auth.users` vooraf op slot → rood: de badge.
  *    6. Een aanroeper die het doel pas ná de herberekening neemt → rood: `zet_weekpas_achteraf_in` ("VRIJ goals").
  *    7. De foreign key van `week_pass_events` naar het profiel weg → rood: `zet_weekpas_achteraf_in` ("VRIJ profiles").
@@ -203,6 +205,50 @@ const AANROEPERS: Readonly<Record<string, { zet: () => Opstelling; roep: (o: Ops
   zet_weekpas_achteraf_in: { zet: () => opzet(), roep: zetWeekpasIn },
 };
 
+/** Wat de rollover voor één eigenaar doet en daarbij zijn doel en zijn profiel vastneemt. */
+const ROLLOVER: readonly { naam: string; zet: (o: Opstelling) => void; roep: (o: Opstelling) => string }[] = [
+  { naam: 'herbereken_reeks()', zet: () => undefined, roep: herbereken },
+  {
+    naam: 'sluit_verstreken_weken_af()',
+    zet: (o) => void psql(`update public.weekly_goals set status = 'todo' where goal_id = '${o.doel}' and status = 'missed'`),
+    roep: (o) => `select public.sluit_verstreken_weken_af('${o.eigenaar}', current_date);`,
+  },
+  {
+    naam: 'keur_vastgelopen_goedkeuringen_goed()',
+    zet: () => undefined,
+    roep: (o) => `select public.keur_vastgelopen_goedkeuringen_goed(7, array['${o.eigenaar}']::uuid[]);`,
+  },
+];
+
+/** De twee plekken waar de verwijdering stilstaat: één zonder het doel in handen, en één met. */
+const REMMEN: readonly {
+  naam: string;
+  gekoppeld: boolean;
+  zet: (o: Opstelling) => void;
+  rijslot: (o: Opstelling) => string;
+}[] = [
+  {
+    // De cascade komt langs group_members vóór goals. Een tabel die later komt (ai_jobs) meet niets: dan is het doel al
+    // weg.
+    naam: 'in de cascade, vóór het doel',
+    gekoppeld: false,
+    zet: () => undefined,
+    rijslot: (o) => `select 1 from public.group_members where user_id = '${o.eigenaar}' for update;`,
+  },
+  {
+    // Het opruimen van de eigen strafberichten zit tussen het archiveren van de sologroep en de delete.
+    naam: 'na het archiveren van een sologroep',
+    gekoppeld: true,
+    zet: (o) =>
+      void psql(`
+        update public.group_members set role = 'admin' where user_id = '${o.eigenaar}';
+        delete from public.group_members where user_id = '${o.buddy}';
+        insert into public.chat_messages (group_id, type, system_event, subject_id, body)
+          values ('${o.groep}', 'system', 'commitment_due', '${o.eigenaar}', 'rem');`),
+    rijslot: (o) => `select 1 from public.chat_messages where subject_id = '${o.eigenaar}' for update;`,
+  },
+];
+
 describe.skipIf(!METEN)('een herberekening van de reeks verliest geen gelijktijdige wijziging (QS8-981)', () => {
   afterAll(() => {
     const lijst = (ids: readonly string[]) => (ids.length > 0 ? ids : [randomUUID()]).map((i) => `'${i}'`).join(',');
@@ -246,40 +292,22 @@ describe.skipIf(!METEN)('een herberekening van de reeks verliest geen gelijktijd
     TIMEOUT,
   );
 
-  // De verwijdering staat stil op `rem` en heeft dan al iets in handen wat de herberekening nodig heeft.
-  it.each<[string, (o: Opstelling) => void, (o: Opstelling) => string]>([
-    [
-      // De cascade komt langs group_members vóór goals. Een tabel die later komt (ai_jobs) meet niets: dan is het doel
-      // al weg.
-      'in de cascade, vóór het doel',
-      () => undefined,
-      (o) => `select 1 from public.group_members where user_id = '${o.eigenaar}' for update;`,
-    ],
-    [
-      // Het opruimen van de eigen strafberichten zit tussen het archiveren van de sologroep en de delete.
-      'na het archiveren van een sologroep',
-      (o) =>
-        void psql(`
-          update public.group_members set role = 'admin' where user_id = '${o.eigenaar}';
-          delete from public.group_members where user_id = '${o.buddy}';
-          insert into public.chat_messages (group_id, type, system_event, subject_id, body)
-            values ('${o.groep}', 'system', 'commitment_due', '${o.eigenaar}', 'rem');`),
-      (o) => `select 1 from public.chat_messages where subject_id = '${o.eigenaar}' for update;`,
-    ],
-  ])(
-    'loopt niet vast op een accountverwijdering %s',
-    async (_naam, bereidVoor, rijslot) => {
-      const o = opzet();
-      bereidVoor(o);
+  // De verwijdering staat stil op een rem en heeft dan al iets in handen wat de rollover nodig heeft.
+  it.each(REMMEN.flatMap((rem) => ROLLOVER.map((stap) => [stap.naam, rem.naam, stap, rem] as const)))(
+    '%s loopt niet vast op een accountverwijdering %s',
+    async (_stap, _rem, stap, plek) => {
+      const o = opzet({ gekoppeld: plek.gekoppeld });
+      stap.zet(o);
+      plek.zet(o);
       const merk = o.doel.slice(0, 8);
       const [rem, weg, rollover] = [`rem-${merk}`, `weg-${merk}`, `rollover-${merk}`];
-      const c = sessie(rem, `begin; ${rijslot(o)}`);
+      const c = sessie(rem, `begin; ${plek.rijslot(o)}`);
       try {
         await wachtTot(houdtVast(rem), 'de rem houdt zijn rij niet vast');
         const a = losse(weg, verwijder(o));
         await wachtTot(wachtOp(weg, rem), 'de verwijdering staat niet stil op de rem');
-        const b = losse(rollover, herbereken(o));
-        await wachtTot(wachtOp(rollover, weg), 'de herberekening wacht niet op de verwijdering');
+        const b = losse(rollover, stap.roep(o));
+        await wachtTot(wachtOp(rollover, weg), 'de rollover wacht niet op de verwijdering');
         await slot(c, 'rollback');
         const [verwijdering, reken] = await Promise.all([a.klaar, b.klaar]);
 
