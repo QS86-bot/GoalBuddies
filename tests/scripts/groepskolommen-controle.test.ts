@@ -140,7 +140,9 @@ describe('de census zelf', () => {
     //    weekpas, eigenaar-only, want een open venster is een gemiste week.
     // ⚠️ **47 sinds 0367, en dat was 48.** `completions` eruit (QS8-954): `note` en
     //    `attachment_url` zijn niet meer tabelbreed leesbaar.
-    expect(Object.keys(CENSUS)).toHaveLength(47);
+    // ⚠️ **49, met `groep_toestemming` en `groep_toestemming_events` erbij (QS8-925)**:
+    //    eigenaar-only; rij 71 in `docs/decisions/002-domeinregel7-oppervlakken.md`.
+    expect(Object.keys(CENSUS)).toHaveLength(49);
   });
 
   it('heeft de vier views erin', () => {
