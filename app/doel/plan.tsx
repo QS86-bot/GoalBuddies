@@ -143,13 +143,15 @@ export default function PlanUitEenZin() {
   }
 
   async function bevestig(plan: VoorstelPlan) {
-    if (!userId || !profiel) return;
+    // ⚠️ `gevoelig` is hier nooit null: zonder antwoord is er geen plan om te bevestigen.
+    if (!userId || !profiel || gevoelig === null) return;
     setBevestigen(true);
 
     const uitkomst = await pasPlanToe(
       userId,
       rijenUitPlan(plan, datum.trim()),
       userClock(profiel),
+      gevoelig,
     );
 
     setBevestigen(false);

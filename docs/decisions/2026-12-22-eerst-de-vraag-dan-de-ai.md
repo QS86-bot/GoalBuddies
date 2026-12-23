@@ -25,8 +25,9 @@ een verslaving ging. Het voorbeeld in het veld was zelf een gezondheidsdoel.
 
 - Er is geen voorselectie. Een andere zin wist het antwoord.
 - De knop is de toestemming, voor deze ene aanvraag. Er is geen vinkje dat aan blijft staan.
-- De vraag is een eigen component, `src/schermen/doel/PlanGevoeligheidsVraag.tsx`. QS8-955 heeft een eigen component dat het antwoord bewaart. Hier wordt het
-  antwoord niet per doel bewaard; de tabel daarvoor is QS8-955.
+- De vraag is een eigen component, `src/schermen/doel/PlanGevoeligheidsVraag.tsx`. Sinds QS8-1007 (besluit W2 = a, 23-12-2026) bewaart
+  `pasPlanToe()` het antwoord in `doel_gevoeligheid` zodra het doel er is, met dezelfde `zetGevoeligheid()` als `/doel/nieuw`.
+  Mislukt dat, dan vraagt het doelscherm het opnieuw. `/doel/sjablonen` vraagt niets en geeft `null` mee.
 
 ## De grendel aan de serverkant, zonder migratie
 

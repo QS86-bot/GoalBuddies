@@ -10,8 +10,8 @@ export type Gevoeligheid = 'ja' | 'nee' | null;
  * ⚠️ **Nooit een voorselectie.** Zonder antwoord is het antwoord `null`, en de aanroeper hoort dat als "nog niet
  *    gevraagd" te lezen en nooit als nee.
  *
- * ⚠️ Een eigen component naast `GevoeligheidsVraag` (QS8-955): hier bestaat het doel nog niet, dus is er niets om het antwoord
- *    bij te bewaren. Het gaat alleen met de job mee.
+ * ⚠️ Een eigen component naast `GevoeligheidsVraag` (QS8-955): hier bestaat het doel nog niet. Het antwoord gaat mee met de
+ *    job, en `pasPlanToe()` bewaart het bij het doel zodra dat er is (QS8-1007).
  */
 export function PlanGevoeligheidsVraag({
   waarde,
