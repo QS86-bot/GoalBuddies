@@ -249,13 +249,20 @@ export interface Lidmaatschapsverzoek {
  *    een groep deelt — en een aanvrager deelt er nog geen. Vandaar de
  *    ingebedde join: die loopt via de policy van `profiles`, en een naam die
  *    niet doorkomt levert een rij zonder naam op in plaats van geen rij.
+ *
+ * ⚠️ **De embed noemt zijn verwijzing bij naam (QS8-1023).** `group_join_requests`
+ *    wijst twee keer naar `profiles`, via `user_id` en via `decided_by`, en een
+ *    kale `profiles(...)` weigert PostgREST dan met PGRST201. 📏 Zo heeft deze
+ *    lijst nooit geladen. De naam die we willen is die van de aanvrager, dus
+ *    `group_join_requests_user_id_fkey`. Getoetst met de echte PostgREST in
+ *    `tests/rls/verzoeken-laden-via-postgrest.test.ts`.
  */
 export async function fetchOpenstaandeVerzoeken(
   groupId: string,
 ): Promise<readonly Lidmaatschapsverzoek[]> {
   const { data, error } = await supabase()
     .from('group_join_requests')
-    .select('id, user_id, bericht, created_at, profiles(display_name)')
+    .select('id, user_id, bericht, created_at, profiles!group_join_requests_user_id_fkey(display_name)')
     .eq('group_id', groupId)
     .eq('status', 'pending')
     .order('created_at', { ascending: true })

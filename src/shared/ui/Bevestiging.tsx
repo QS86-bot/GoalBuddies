@@ -1,12 +1,12 @@
 import { StyleSheet, View } from 'react-native';
 
 import { t } from '../i18n';
-import { space } from '../theme';
 
 import type { BevestigingsTekst } from './acties';
 import { Button } from './Button';
 import { Card } from './Card';
 import { Body, Caption, Subheading } from './Text';
+import { knoppenrij } from './Knoppenrij';
 
 /**
  * De laatste stap vóór iets dat geschiedenis of punten raakt.
@@ -57,5 +57,6 @@ export function Bevestiging({ tekst, onBevestig, onAnnuleer, bezig = false, fout
 }
 
 const styles = StyleSheet.create({
-  knoppen: { flexDirection: 'row', gap: space.blokGap - 3, alignItems: 'center' },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  knoppen: knoppenrij,
 });

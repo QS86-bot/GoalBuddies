@@ -8,6 +8,7 @@ import {
   fetchAfvinkingenPerWeekdoel,
   fetchBevestigingsstanden,
   fetchZelfBevestigd,
+  fetchIngediendeNiveaus,
   fetchDagzetten,
   type DagZet,
 } from '@/modules/completions';
@@ -370,6 +371,12 @@ function useKaartdata(tijd: Tijd, weekdoelen: readonly Weekdoel[], ronde: number
     [weekdoelen, ronde],
   );
 
+  /** Wat er per week is ingediend, vloer of plafond — QS8-1016. */
+  const { data: ingediendeNiveaus } = useAsync(
+    weekdoelen.length === 0 ? null : () => fetchIngediendeNiveaus(weekdoelen.map((w) => w.id)),
+    [weekdoelen, ronde],
+  );
+
   /**
    * Welke weekdoelen vandáág zijn afgevinkt.
    *
@@ -382,7 +389,7 @@ function useKaartdata(tijd: Tijd, weekdoelen: readonly Weekdoel[], ronde: number
     [vandaagLokaal, ronde],
   );
 
-  return { ingeschoven, afvinkingen, weekAfvinkingen, bevestigingsstanden, zelfBevestigd, vandaagAf };
+  return { ingeschoven, afvinkingen, weekAfvinkingen, bevestigingsstanden, zelfBevestigd, ingediendeNiveaus, vandaagAf };
 }
 
 /**

@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { opmaaktaal, t } from '@/shared/i18n';
 import { toonDatum, type IsoDate } from '@/shared/time';
-import { AsyncView, Body, Button, Caption, Card, Pictogramknop, Sectie } from '@/shared/ui';
+import { AsyncView, Body, Button, Card, Pictogramknop, Sectie } from '@/shared/ui';
 
 import { GEEN_DAGEN } from './constanten';
 import { styles } from './stijlen';
@@ -35,9 +35,7 @@ export function Meldingen({ v }: { readonly v: Gegevens }) {
 
       {v.ingeschoven === undefined || v.ingeschoven.size === 0 ? null : (
         <Card nested>
-          <Sectie kop={t('weekplan.ingeschoven_kop')}>
-            <Body muted>{t('weekplan.ingeschoven_tekst')}</Body>
-          </Sectie>
+          <Sectie kop={t('weekplan.ingeschoven_kop')} toelichting={t('weekplan.ingeschoven_tekst')} />
         </Card>
       )}
     </>
@@ -54,7 +52,7 @@ export function KaartenLijst({ v }: { readonly v: Gegevens }) {
       isEmpty={(d) => d.length === 0}
       onRetry={v.herlaad}
       empty={{
-        title: t('vandaag.leeg_titel'),
+        symbool: 'doelen', title: t('vandaag.leeg_titel'),
         body: t('vandaag.leeg_tekst'),
       }}
     >
@@ -70,6 +68,7 @@ export function KaartenLijst({ v }: { readonly v: Gegevens }) {
               cyclusStart={weekdoel.cycle_start_date as IsoDate}
               bevestigingsstand={v.bevestigingsstanden?.get(weekdoel.id)}
               zelfBevestigd={v.zelfBevestigd?.has(weekdoel.id) ?? false}
+              ingediendNiveau={v.ingediendeNiveaus?.get(weekdoel.id)}
               vandaagAfgevinkt={(v.vandaagAf ?? new Set()).has(weekdoel.id)}
               localDate={v.vandaagLokaal}
               userId={v.userId ?? ''}
@@ -103,20 +102,21 @@ export function ToevoegKnoppen({
   readonly onOverzicht: () => void;
 }) {
   return (
-    <View style={styles.toevoegen}>
-      <Pictogramknop
-        glyph="plus"
-        block
-        tekst={t('vandaag.weekdoel_toevoegen')}
-        accessibilityLabel={t('vandaag.weekdoel_toevoegen')}
-        onPress={onWeekdoel}
+    <Card>
+      <Sectie
+        symbool="weekplan"
+        kop={t('vandaag.weekdoel_toevoegen')}
+        toelichting={t('vandaag.toevoegen_uitleg')}
+        acties={
+          <>
+            <Button symbool="view-dashboard-outline" onPress={onOverzicht}>
+              {t('overzicht.open')}
+            </Button>
+            <Pictogramknop glyph="plus" accessibilityLabel={t('vandaag.weekdoel_toevoegen')} onPress={onWeekdoel} />
+          </>
+        }
       />
-      <Caption>{t('vandaag.toevoegen_uitleg')}</Caption>
-
-      <Button variant="stil" block onPress={onOverzicht}>
-        {t('overzicht.open')}
-      </Button>
-    </View>
+    </Card>
   );
 }
 

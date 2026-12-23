@@ -85,6 +85,8 @@ export const GRENZEN = {
     'IDS_PER_VERZOEK — `fetchZelfBevestigd()` (QS8-926) krijgt de weekdoelen van ' +
     'het Vandaag-scherm en gaat door `brokken()`, zelfde vorm als `risico.ts`; ' +
     'de grens staat ter plekke en niet bij een aanroeper.',
+  'src/modules/completions/approvals.ts#weekly_goal_id':
+    'IDS_PER_VERZOEK — `fetchIngediendeNiveaus()` kapt zelf af met `.slice(0, IDS_PER_VERZOEK)`.',
   'src/modules/completions/api.ts#id':
     '20 — de vraag erboven in `bewijseisVoorDoel()` draagt `.limit(20)`.',
   'src/modules/commitments/api.ts#group_id':

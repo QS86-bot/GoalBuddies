@@ -3,7 +3,7 @@ import { useCallback, useRef, useState } from 'react';
 
 import { klikKlassementUitnodigingWeg } from '@/modules/buddies';
 import { t } from '@/shared/i18n';
-import { Button, Caption, Card, Sectie } from '@/shared/ui';
+import { Button, Caption, Card, Sectie, Knoppenrij } from '@/shared/ui';
 
 /**
  * De uitnodigingskaart: "Zet het klassement aan" — QS8-666 (A57), deel 3b, keuze B3 van Quinten.
@@ -70,20 +70,21 @@ export function KlassementUitnodiging({
 
   return (
     <Card>
-      <Sectie kop={t('klassement.uitnodiging_titel')} hulp={t('klassement.uitnodiging_tekst')}>
-        <Button
-          variant="secundair"
-          block
-          onPress={() => {
-            weg.current = true;
-            router.push(`/groep/beheer/${groupId}`);
-          }}
-        >
-          {t('klassement.uitnodiging_knop')}
-        </Button>
-        <Button variant="stil" block onPress={wegklikken}>
-          {t('klassement.uitnodiging_weg_knop')}
-        </Button>
+      <Sectie symbool="klassement" kop={t('klassement.uitnodiging_titel')} hulp={t('klassement.uitnodiging_tekst')}>
+        <Knoppenrij>
+          <Button
+            variant="secundair"
+            onPress={() => {
+              weg.current = true;
+              router.push(`/groep/beheer/${groupId}`);
+            }}
+          >
+            {t('klassement.uitnodiging_knop')}
+          </Button>
+          <Button symbool="close" variant="stil" onPress={wegklikken}>
+            {t('klassement.uitnodiging_weg_knop')}
+          </Button>
+        </Knoppenrij>
         <Caption muted>{t('klassement.uitnodiging_weg_uitleg')}</Caption>
         {fout === null ? null : (
           <Caption danger accessibilityRole="alert">

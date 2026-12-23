@@ -118,7 +118,7 @@ export function rangeState(input: {
       hidden: false,
       tone: status === 'pending' ? 'pending' : 'progress',
       fill: ceiling ? 1 : hasFloor ? FLOOR_MARK : 1,
-      label: labelFor(ceiling, hasFloor, status === 'pending', viewer === 'owner' ? { bevestigingen, zelfBevestigd } : {}),
+      label: labelFor(achieved, hasFloor, status === 'pending', viewer === 'owner' ? { bevestigingen, zelfBevestigd } : {}),
       awaitingApproval: status === 'pending',
     };
   }
@@ -156,7 +156,7 @@ export function rangeState(input: {
 }
 
 function labelFor(
-  ceiling: boolean,
+  achieved: Achieved,
   hasFloor: boolean,
   pending: boolean,
   eigenaar: {
@@ -165,11 +165,14 @@ function labelFor(
   },
 ): string {
   const { bevestigingen, zelfBevestigd } = eigenaar;
-  const wat = ceiling
-    ? t('weekdoel.plafond_gehaald')
-    : hasFloor
-      ? t('weekdoel.vloer_gehaald')
-      : t('weekdoel.gehaald');
+  // ⚠️ `none` is "niveau onbekend" (nog niet geladen of de ophaal mislukte), en dan geen woord over vloer of
+  //    plafond: beweer niet wat we niet weten (QS8-1016, besluit Quinten 23-12-2026).
+  const wat =
+    achieved === 'ceiling'
+      ? t('weekdoel.plafond_gehaald')
+      : achieved === 'floor' && hasFloor
+        ? t('weekdoel.vloer_gehaald')
+        : t('weekdoel.gehaald');
 
   if (zelfBevestigd === true && !pending) return t('goedkeuring.zelf_bevestigd', { wat });
   if (!pending) return wat;
@@ -190,18 +193,20 @@ function labelFor(
 }
 
 /**
- * Voortgang naar een doel, als deel van 1.
+ * Voortgang naar een doel, in hele procenten (0…100).
  *
  * ⚠️ Uitsluitend mijlpaalgebaseerd, en daarom uitsluitend stijgend. Score en
  *    voortgang zijn twee dingen (domeinregel 10): de score kan dalen, voortgang
- *    niet. Worden die twee in één balk gepropt, dan lijkt het alsof je doel
- *    achteruitgaat omdat je één week miste — en dat is het gevoel dat mensen
- *    deze app laat verwijderen.
+ *    niet. Worden die twee in één element gepropt, dan lijkt het alsof je doel
+ *    achteruitgaat omdat je één week miste.
+ *
+ * ⚠️ Naar beneden afgerond (QS8-999): "100%" staat er alleen als alles gehaald is.
+ *    Eerst vermenigvuldigen en dan delen: `29 / 100 * 100` is 28,999… en zou 28 worden.
  */
-export function milestoneProgress(done: number, total: number): number {
+export function mijlpaalProcent(done: number, total: number): number {
   if (total <= 0) return 0;
-  const ratio = done / total;
-  return Math.min(1, Math.max(0, ratio));
+  const gehaald = Math.min(total, Math.max(0, done));
+  return Math.floor((gehaald * 100) / total);
 }
 
 /**
@@ -302,7 +307,7 @@ export function kettingLabel(stand: KettingStand): string {
 /**
  * Hoever de ketting gevuld staat, 0…1.
  *
- * ⚠️ Loopt alleen omhoog binnen een periode, net als `milestoneProgress`. Een
+ * ⚠️ Loopt alleen omhoog binnen een periode, net als `mijlpaalProcent`. Een
  *    lege noemer geeft 0 en niet 1: "voltallig" zonder deelnemers is een
  *    rekenkundige toevalstreffer, geen prestatie.
  */

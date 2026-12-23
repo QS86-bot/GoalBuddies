@@ -38,6 +38,7 @@ import { installeerWerker } from '@/shared/werker';
 import { useInstapwacht } from '@/schermen/onboarding';
 import { useVolgTaal } from '@/shared/i18n/react';
 import { paginatitel } from '@/shared/web/linkvoorbeeld';
+import { meldAppGestart } from '@/shared/web/startmelding';
 
 /**
  * De wortel van de app. Alles wat elk scherm nodig heeft, hangt hier.
@@ -51,6 +52,8 @@ export default function RootLayout() {
   useVolgTaal();
   // QS8-915: `beforeinstallprompt` vuurt één keer en vroeg; de bron moet luisteren vóór Instellingen opent.
   useEffect(() => vangInstallatieaanbod(), []);
+  // QS8-949: hier en niet in `Shell`, zodat ook een app die in `RootVangnet` landt als gestart telt.
+  useEffect(() => meldAppGestart(), []);
   // ⚠️ QS8-710: het vangnet staat BOVEN alle providers en niet erbinnen. Een fout
   //    in `ThemeProvider`, `Screen` of `Taakbalk` valt dan in een foutstaat die
   //    geen van die dingen gebruikt (`RootVangnet`).
@@ -381,21 +384,20 @@ function Routewacht() {
 }
 
 /**
- * Verzilvert een uitnodiging, een werkcode of een al gedane toetreding die op dit
- * apparaat is blijven staan — QS8-805 (eerder ook `Werkcodewacht`, QS8-663).
+ * Brengt je naar de uitnodiging, de werkcode of de groep die op dit apparaat is
+ * blijven staan — QS8-805 (eerder ook `Werkcodewacht`, QS8-663).
  *
  * ⚠️ Waarom dit hier hangt en niet op het uitnodigingsscherm. Iemand tikt een
  *    link aan, drukt op "account maken", krijgt een bevestigingsmail, tikt die
  *    aan — en landt in een verse app-sessie waar dat scherm allang weg is. De
  *    routewacht stuurt hem daarna door de onboarding heen. Zonder deze wacht
  *    komt hij aan het eind op een lege groepenlijst terecht, terwijl de
- *    uitnodigingspagina hem letterlijk beloofde dat hij in de groep zou staan.
+ *    uitnodigingspagina hem beloofde dat hij daar terug zou komen.
  *
  * ⚠️ **Wat hij doet staat in `useInstapwacht()`** (`src/schermen/onboarding`), en
  *    niet hier: dit bestand laadt niet onder jsdom, en de beslissing waarheen is
- *    dezelfde `leesInstap()` die het profielscherm bij Klaar leest. Besluit A49
- *    (verlopen code en open groep gaan nooit vanzelf) en "één poging per start"
- *    staan daar, met de naadtest ernaast.
+ *    dezelfde `leesInstap()` die het profielscherm bij Klaar leest. Hij maakt je
+ *    nergens lid van: dat vraagt een tik (QS8-964).
  */
 function Uitnodigingswacht() {
   const router = useRouter();

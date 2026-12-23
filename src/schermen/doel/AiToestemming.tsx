@@ -1,8 +1,6 @@
-import { View } from 'react-native';
 
 import { t } from '@/shared/i18n';
-import { useTheme } from '@/shared/theme';
-import { Button, Card, Sectie } from '@/shared/ui';
+import { Button, Card, Sectie, Knoppenrij } from '@/shared/ui';
 
 /**
  * De uitdrukkelijke toestemming om een gevoelig doel naar de AI te sturen — QS8-965.
@@ -25,7 +23,6 @@ export function AiToestemming({
   readonly onToestemming: () => void;
   readonly onZelf: () => void;
 }) {
-  const { afstand } = useTheme();
   return (
     <Card>
       <Sectie
@@ -33,14 +30,14 @@ export function AiToestemming({
         hulp={[t('plan.toestemming_tekst'), t('plan.toestemming_grens'), t('plan.toestemming_zonder')].join('\n\n')}
         hulpNormaal
       />
-      <View style={{ gap: afstand.s }}>
-        <Button variant="secundair" block busy={bezig} disabled={!magVragen} onPress={onToestemming}>
+      <Knoppenrij>
+        <Button variant="secundair" busy={bezig} disabled={!magVragen} onPress={onToestemming}>
           {t('plan.toestemming_ja')}
         </Button>
-        <Button variant="secundair" block disabled={bezig} onPress={onZelf}>
+        <Button variant="secundair" disabled={bezig} onPress={onZelf}>
           {t('plan.toestemming_nee')}
         </Button>
-      </View>
+      </Knoppenrij>
     </Card>
   );
 }

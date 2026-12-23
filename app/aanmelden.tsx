@@ -15,8 +15,7 @@ import {
 import { clientEnv } from '@/lib/env';
 import { bewaarWerkcode } from '@/modules/organisaties';
 import { t } from '@/shared/i18n';
-import { space } from '@/shared/theme';
-import { Body, Button, Caption, Card, Field, Screen, Subheading, Sectie } from '@/shared/ui';
+import { Body, Button, Caption, Card, Field, Screen, Subheading, Sectie, knoppenrij, Knoppenrij } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
 /**
@@ -114,21 +113,22 @@ export default function Aanmelden() {
         {fout && fout.veld === undefined ? <Caption danger>{fout.melding}</Caption> : null}
         {gelukt === null ? null : <Caption muted={false}>{gelukt}</Caption>}
 
-        <Button variant="primair" block busy={bezig} onPress={() => void verzend()}>
-          {nieuw ? t('aanmelden.knop_nieuw') : t('aanmelden.knop_inloggen')}
-        </Button>
+        <Knoppenrij>
+          <Button variant="primair" busy={bezig} onPress={() => void verzend()}>
+            {nieuw ? t('aanmelden.knop_nieuw') : t('aanmelden.knop_inloggen')}
+          </Button>
 
-        <Button
-          variant="stil"
-          block
-          onPress={() => {
-            setModus(andereModus);
-            setFout(null);
-            setGelukt(null);
-          }}
-        >
-          {nieuw ? t('aanmelden.heb_al_account') : t('aanmelden.ben_nieuw')}
-        </Button>
+          <Button
+            variant="stil"
+            onPress={() => {
+              setModus(andereModus);
+              setFout(null);
+              setGelukt(null);
+            }}
+          >
+            {nieuw ? t('aanmelden.heb_al_account') : t('aanmelden.ben_nieuw')}
+          </Button>
+        </Knoppenrij>
       </Card>
 
       <Button variant="stil" block onPress={() => router.push('/proefplan')}>
@@ -176,8 +176,7 @@ function WerkIngang() {
 
   return (
     <Card nested>
-      <Sectie kop={t('aanmelden.werk_kop')}>
-        <Body muted>{t('aanmelden.werk_tekst')}</Body>
+      <Sectie kop={t('aanmelden.werk_kop')} toelichting={t('aanmelden.werk_tekst')}>
         <Field
           label={t('organisatie.code_label')}
           value={werkcode}
@@ -185,16 +184,19 @@ function WerkIngang() {
           autoCapitalize="characters"
           autoCorrect={false}
           placeholder="VYHC-2X9G-SRVH"
+          knoppen={
+            <Button variant="secundair" onPress={() => void onthoud()}>
+              {t('aanmelden.werk_knop')}
+            </Button>
+          }
         />
         {melding === null ? null : <Caption muted={false}>{melding}</Caption>}
-        <Button variant="secundair" block onPress={() => void onthoud()}>
-          {t('aanmelden.werk_knop')}
-        </Button>
       </Sectie>
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  providers: { flexDirection: 'row', gap: space.blokGap - 3, flexWrap: 'wrap' },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  providers: knoppenrij,
 });
