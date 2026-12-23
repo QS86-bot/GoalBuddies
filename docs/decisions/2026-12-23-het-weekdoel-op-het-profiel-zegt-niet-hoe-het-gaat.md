@@ -37,12 +37,14 @@ gedeelde groep hangt en van iemand die in díe groep ja zei. Verder niets.
 10. **Een doel zonder antwoord op de gezondheidsvraag telt hetzelfde** (V5, Quinten, 23-12-2026). De prijs: het profiel blijft
     leeg tot iemand de vraag beantwoordde voor al zijn lopende doelen in groepen waar hij ja zei.
 11. **Een eerdere bevestiging blijft op het profiel gelden als een beheerder de groep open zet** (V7). Het profiel toont in een
-    open groep hetzelfde als in een beschermde, nooit een gemiste week. #977 vraagt het lid wel opnieuw. Ook archiveren haalt
-    de stop er niet af: een knop van een ander mag het antwoord niet uitlokken.
+    open groep hetzelfde als in een beschermde, nooit een gemiste week. #977 vraagt het lid wel opnieuw. Ook archiveren
+    en vindbaar maken halen de stop er niet af, hoewel ze het ja wissen: het laatste eigen antwoord uit
+    `groep_toestemming_events` telt, tot het lid het zelf terugneemt. Een knop van een ander mag het antwoord niet uitlokken.
 12. **Een afgesloten week verdwijnt ook hier** (V4, Quinten, 23-12-2026), zie keuze 1.
 
 ⚠️ **Wat overblijft:** wordt het wachtende doel bevestigd, ontkoppeld, afgerond of gestopt, of wordt het lid uit die groep
-gezet, dan komen de weken op dat moment terug. Wie dat ziet gebeuren, kan een verband vermoeden. Een doel dat gestopt is laten
+gezet, dan komen de weken op dat moment terug. Wie dat ziet gebeuren, kan een verband vermoeden, en
+na uitzetten het doel aanwijzen als er maar één alleen in die groep hing. Een doel dat gestopt is laten
 tegenhouden zou de weken voorgoed verbergen.
 
 ## Wat dit niet verandert

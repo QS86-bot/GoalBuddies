@@ -244,11 +244,34 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'profiel
       psql(`set session_replication_role = replica; update doel_gevoeligheid set antwoord = 'ja' where goal_id = '${enige}'`);
       for (const kijker of [bram, cor, anna]) expect(await titels(kijker, anna)).toEqual([]);
 
-      // Archiveren is een knop van een beheerder en haalt de stop er dus niet af.
-      psql(`set session_replication_role = replica; update groups set status = 'archived' where id = '${G}'`);
-      expect(await titels(bram, anna), 'na archiveren').toEqual([]);
-      psql(`set session_replication_role = replica; update groups set status = 'active' where id = '${G}'`);
       psql(`delete from goals where id in ('${inBeide}', '${alleenK}', '${enige}')`);
+    }, TEST_TIMEOUT);
+
+    it('archiveren en vindbaar maken wissen het ja, maar halen de stop er niet af; het lid zelf wel', async () => {
+      // ⚠️ Met de echte RPC's: een kale update zonder triggers laat het ja staan en bewijst hier niets.
+      const knoppen: [string, (id: string) => Promise<unknown>][] = [
+        ['Pweek archief', async (id) => (await db(anna).rpc('archiveer_groep', { p_group_id: id, p_bevestigd: true })).data],
+        ['Pweek vindbaar', async (id) => {
+          psql(`set session_replication_role = replica; update groups set categorie = 'fitness' where id = '${id}'`);
+          return (await db(anna).rpc('zet_groepsontdekbaarheid', { p_group_id: id, p_naar: true, p_bevestigd: true })).data;
+        }],
+      ];
+      for (const [naam, knop] of knoppen) {
+        const L = await groep(naam, anna, [bram]);
+        await antwoord(anna, L, 'ja');
+        const d = await doel(naam, [L]);
+        expect(await titels(bram, anna), naam).toEqual(['deze week']);
+        psql(`set session_replication_role = replica; update doel_gevoeligheid set antwoord = 'ja' where goal_id = '${d}'`);
+        expect(await titels(bram, anna), `${naam}: wacht`).toEqual([]);
+
+        expect(await knop(L), naam).toMatchObject({ ok: true });
+        expect(psql(`select count(*) from groep_toestemming where group_id = '${L}'`).trim(), 'het ja is gewist').toBe('0');
+        expect(await titels(bram, anna), `${naam}: na de knop van een beheerder`).toEqual([]);
+
+        await antwoord(anna, L, 'nee');
+        expect(await titels(bram, anna), `${naam}: zelf nee`).toEqual(['deze week']);
+        psql(`delete from goals where id = '${d}'`);
+      }
     }, TEST_TIMEOUT);
 
     it('een wachtend doel in een groep zonder ja houdt niets tegen', async () => {

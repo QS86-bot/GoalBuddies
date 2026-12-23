@@ -28,7 +28,8 @@
 -- ⚠️⚠️ **Wacht één lopend doel op een antwoord of een bevestiging, in een groep waar dit lid ja zei, dan staat er nergens een
 --    week** (besluiten V1, V5, V6 en V7, 23-12-2026). Minder weglaten wijst het gevoelige doel aan: alleen dat doel, of alleen
 --    die groep, is terug te rekenen door groepen naast elkaar te leggen (security-review). De toets hangt daarom niet aan wie
---    kijkt, en ook niet aan het archief van de groep: anders haalt een beheerder de stop eraf door te archiveren.
+--    kijkt. En het ja telt tot het lid het zelf terugneemt: archiveren of vindbaar maken wist `groep_toestemming` (0369),
+--    en dan haalde een beheerder met één knop de stop eraf.
 --
 -- ⚠️ **Een bevestiging geldt hier ook nadat de groep open ging** (V7), anders dan bij `koppelvraag()` (QS8-977), die het lid
 --    wel opnieuw vraagt. Reageerde het profiel erop, dan kon een beheerder het antwoord uitlokken door de groep open te
@@ -69,12 +70,18 @@ as $$
     select 1
     from goals o
     join goal_group_links l on l.goal_id = o.id
-    join groep_toestemming t on t.group_id = l.group_id and t.user_id = p_user and t.antwoord = 'ja'
     left join doel_gevoeligheid a on a.goal_id = o.id
     left join doel_deelbevestiging b on b.goal_id = o.id and b.group_id = l.group_id
     where o.owner_id = p_user
       and o.status = 'active'
       and (a.goal_id is null or (a.gevoelig and b.goal_id is null))
+      -- Het laatste eigen antwoord uit het spoor, niet de rij in `groep_toestemming`: die vervalt door een beheerder.
+      and (
+        select e.soort from groep_toestemming_events e
+        where e.user_id = p_user and e.group_id = l.group_id and e.soort <> 'vervallen'
+        order by e.created_at desc
+        limit 1
+      ) = 'gegeven'
     limit 1
   ),
   doelen as (
