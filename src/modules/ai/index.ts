@@ -3,6 +3,7 @@
 
 export {
   fetchJob,
+  startAlsHijWacht,
   vraagMijlpaalTip,
   vraagMijlpalen,
   vraagPlan,

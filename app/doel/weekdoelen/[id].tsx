@@ -2,7 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { type ComponentProps, useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { fetchJob, vraagWeekdoelen, weekdoelenUit, werkJobAf, type VoorstelWeekdoel } from '@/modules/ai';
+import { fetchJob, startAlsHijWacht, vraagWeekdoelen, weekdoelenUit, type VoorstelWeekdoel } from '@/modules/ai';
 import { useProfiel, userClock } from '@/modules/auth';
 import {
   fetchDoel,
@@ -215,23 +215,19 @@ function Genereren({
       return;
     }
 
-    // Een hergebruikte job is al klaar; afwerken zou hem afwijzen met
-    // `job_is_done`. Meteen gaan kijken dus.
-    if (!aanvraag.waarde.hergebruikt) {
-      // ⚠️ **Een mislukte aanroep is geen mislukte job, en opgeven is hier de
-      //    duurste fout die er is.** De kop hierboven legt uit dat een verbroken
-      //    verbinding de job gewoon laat doorlopen en dat je hem daarom bevraagt
-      //    — tot 28-08 zette deze tak precies die redding uit. De client brak
-      //    bovendien élke call af na vijftien seconden terwijl er twintig nodig
-      //    zijn (gerepareerd in `src/lib/supabase.ts`), dus dit was het normale
-      //    pad en niet het randgeval.
-      //
-      //    Gevolg was: "Het lukte niet" op een job die op `done` staat, de
-      //    gebruiker drukt op Opnieuw, en dat is een tweede Anthropic-call en
-      //    een tweede plek uit zijn dagquotum voor een antwoord dat al betaald
-      //    en opgeslagen is. `kijk()` onderscheidt `done` van `failed` zelf.
-      await werkJobAf(aanvraag.waarde.jobId);
-    }
+    // ⚠️ **Een mislukte aanroep is geen mislukte job, en opgeven is hier de
+    //    duurste fout die er is.** De kop hierboven legt uit dat een verbroken
+    //    verbinding de job gewoon laat doorlopen en dat je hem daarom bevraagt
+    //    — tot 28-08 zette deze tak precies die redding uit. De client brak
+    //    bovendien élke call af na vijftien seconden terwijl er twintig nodig
+    //    zijn (gerepareerd in `src/lib/supabase.ts`), dus dit was het normale
+    //    pad en niet het randgeval.
+    //
+    //    Gevolg was: "Het lukte niet" op een job die op `done` staat, de
+    //    gebruiker drukt op Opnieuw, en dat is een tweede Anthropic-call en
+    //    een tweede plek uit zijn dagquotum voor een antwoord dat al betaald
+    //    en opgeslagen is. `kijk()` onderscheidt `done` van `failed` zelf.
+    await startAlsHijWacht(aanvraag.waarde);
 
     void kijk(aanvraag.waarde.jobId);
   }

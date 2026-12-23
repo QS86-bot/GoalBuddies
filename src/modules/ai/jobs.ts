@@ -31,7 +31,7 @@ import type { JobStatus } from './job-schemas';
 
 export interface JobVerwijzing {
   readonly jobId: string;
-  /** Kwam dit antwoord uit de cache of stond de job al klaar? */
+  /** Bestond deze job al? Dan is hij klaar, bezig, of hij wacht nog: zie `startAlsHijWacht()`. */
   readonly hergebruikt: boolean;
 }
 
@@ -255,4 +255,25 @@ export async function fetchJob(jobId: string): Promise<Job | null> {
   return data === null
     ? null
     : { id: data.id, status: data.status as JobStatus, output: data.output, error: data.error };
+}
+
+/**
+ * Zet een aangevraagde job aan het werk, ook als hij nog stond te wachten — QS8-1005.
+ *
+ * ⚠️ `hergebruikt` betekent niet "al klaar". Viel de verbinding weg tussen aanvragen
+ *    en starten, dan staat de job nog op `queued` en geeft dezelfde vraag hem terug.
+ *    Starten we hem dan niet, dan wacht de gebruiker op iets dat nooit begint.
+ *
+ * ⚠️ Twee keer starten kost niet twee keer geld: de Doelcoach claimt een job één keer.
+ *    Is de stand niet te lezen, dan proberen we het daarom gewoon. Een job die loopt
+ *    of klaar is, laten we met rust, want die wijst de Doelcoach af met een 409.
+ *
+ * ⚠️ Na een uur geeft `vraag_ai_job()` een vastgelopen job niet meer terug (0367).
+ */
+export async function startAlsHijWacht(aanvraag: JobVerwijzing): Promise<void> {
+  if (aanvraag.hergebruikt) {
+    const job = await fetchJob(aanvraag.jobId);
+    if (job !== null && job.status !== 'queued') return;
+  }
+  await werkJobAf(aanvraag.jobId);
 }

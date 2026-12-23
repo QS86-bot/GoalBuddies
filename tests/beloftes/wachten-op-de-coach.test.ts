@@ -28,6 +28,7 @@ import { zonderCommentaar } from './roept-aan';
  *    2. de `uitweg`-prop weggelaten                → grendel 2 rood.
  *    3. `voortgangsweergave()` uit `Wachtbalk.tsx` → grendel 3 rood.
  *    4. `wachtstand()` uit `Wachtbalk.tsx`         → grendel 3 rood.
+ *    5. `werkJobAf()` terug in elk scherm apart    → grendel 2b rood (QS8-1005).
  */
 const WORTEL = fileURLToPath(new URL('../..', import.meta.url));
 
@@ -93,6 +94,16 @@ describe('een scherm dat op de coach wacht, laat dat zien', () => {
         `De \`Wachtbalk\` in ${pad} heeft geen \`uitweg\`. Zonder knop zit je twintig ` +
           'seconden vast aan een scherm waar je niets kunt.',
       ).toMatch(/<Wachtbalk[\s\S]*?uitweg=/);
+    });
+
+    // Grendel 2b (QS8-1005): wie wacht, zet ook een job aan die nog stond te wachten.
+    it(`${pad} start de job via startAlsHijWacht()`, () => {
+      expect(
+        bron,
+        `${pad} pollt een AI-job maar start hem niet via \`startAlsHijWacht()\`. Een job die ` +
+          'door een weggevallen verbinding op `queued` staat, begint dan nooit.',
+      ).toContain('await startAlsHijWacht(aanvraag.waarde);');
+      expect(bron).not.toContain('werkJobAf(');
     });
   }
 });
