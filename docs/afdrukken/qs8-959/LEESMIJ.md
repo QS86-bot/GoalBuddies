@@ -16,7 +16,7 @@ Elk blad toont dezelfde plek in uiterlijk B donker, B licht, C (baai) donker en 
 | `10-nieuwe-groep` | de zin over het klassement bij een nieuwe groep |
 | `11-uitnodiging` | de zin over het klassement op de uitnodiging |
 
-Ronde 2, na MC5 tot en met MC8 (bladen 1 tot en met 11 zijn akkoord en ongewijzigd):
+Ronde 2, na MC5 tot en met MC8. Quinten is akkoord met alle bladen (23-12-2026):
 
 | blad | wat het laat zien |
 |---|---|

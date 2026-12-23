@@ -28,7 +28,7 @@ Na de security-review koos Quinten vier keer (a). Het zijn alle vier zinnen; het
   zegt."* bij de vraag en in Instellingen.
 * **MC8:** Instellingen zegt dat uit en later weer aan je stand opnieuw laat beginnen.
 
-Drie keuzes bij het bouwen, omdat de zin anders ergens niet klopt:
+Drie keuzes bij het bouwen, omdat de zin anders ergens niet klopt (akkoord van Quinten, 23-12-2026):
 
 * In een groep met de oude regel vervangt de zin van MC7 die van MC5: daar sta je er juist wél in.
 * In zo'n groep zegt de bevestiging van MC6 alleen dat iedereen opnieuw kiest, want dat klassement loopt door.
