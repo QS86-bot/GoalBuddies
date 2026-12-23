@@ -1,4 +1,4 @@
--- 0370_een_andere_titel_laat_het_nee_op_de_gezondheidsvraag_vervallen.sql — QS8-980: krijgt een doel een andere titel, dan vervalt "nee" of "liever niet" op de gezondheidsvraag en is het doel weer onbeantwoord
+-- 0370_een_andere_titel_laat_het_nee_op_de_gezondheidsvraag_vervallen.sql — QS8-980: krijgt een doel een andere titel, dan vervalt "nee" of "liever niet" op de gezondheidsvraag en is het doel weer onbeantwoord; de bevestiging per groep vervalt altijd
 --
 -- ⚠️ **Draait na 0367, 0368 en 0369.** Zie `docs/DEPLOY.md`.
 --
@@ -19,9 +19,8 @@
 --
 -- ⚠️ **Een "ja" blijft staan.** Dat is het strengste antwoord; het laten vervallen zou een doel losser maken.
 --
--- ⚠️ Een bestaande koppeling blijft staan, net als bij 0368. **De bevestiging per groep niet**: wie eerder "ja" zei, een groep
---    bevestigde en daarna "nee" koos, heeft die rij nog. Die ging over de oude titel, en met een nieuw "ja" zou de app dan
---    niets meer vragen. Bij een "ja" dat blijft staan, blijft ook de bevestiging.
+-- ⚠️ Een bestaande koppeling blijft staan, net als bij 0368. **De bevestiging per groep niet**, ook niet bij
+--    een "ja" dat blijft staan (besluit Quinten, 23-12-2026): ze ging over de oude titel. De app vraagt het daarna per groep.
 --
 -- ⚠️ `doelcoach` leest deze tabel nog niet; dat is QS8-974.
 --
@@ -35,12 +34,11 @@ security definer
 set search_path = public, pg_temp
 as $$
 begin
+  -- ⚠️ Eerst het antwoord vast, ook een "ja" dat blijft: `bevestig_delen()` houdt het met `for share` vast. Zonder dit slot ziet
+  --    de laatste delete een bevestiging niet die nog loopt, en geldt die voor de nieuwe titel.
+  perform 1 from doel_gevoeligheid d where d.goal_id = new.id for update;
   delete from doel_gevoeligheid d where d.goal_id = new.id and d.antwoord <> 'ja';
-
-  -- Zelfde volgorde als `bevestig_delen()`: eerst het antwoord, dan de bevestiging. Andersom is een deadlock mogelijk.
-  delete from doel_deelbevestiging b
-  where b.goal_id = new.id
-    and not exists (select 1 from doel_gevoeligheid d where d.goal_id = new.id);
+  delete from doel_deelbevestiging b where b.goal_id = new.id;
   return null;
 end;
 $$;

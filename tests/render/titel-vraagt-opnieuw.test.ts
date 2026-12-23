@@ -136,6 +136,18 @@ describe('een andere titel op Doel bewerken (QS8-980)', () => {
     expect(scherm.tekst()).not.toContain(zin);
   });
 
+  it('zegt dat ook bij een "ja" dat blijft staan, zonder de vraag, en alleen bij een andere titel (V1)', async () => {
+    Object.assign(net, { antwoord: 'ja', groepen: ['Vrienden'] });
+    const zin = t('titelvraag.groepen', { groepen: 'Vrienden' });
+    const scherm = await open();
+    expect(scherm.tekst()).not.toContain(zin);
+    await typTitel('VAKER afspreken');
+    expect(scherm.tekst()).not.toContain(zin);
+    await typTitel('Stoppen met drinken');
+    expect(scherm.tekst()).toContain(zin);
+    expect(scherm.tekst()).not.toContain(t('gevoelig.vraag'));
+  });
+
   it('mislukt het antwoord, dan gaat het scherm door naar het doel, waar de vraag openstaat', async () => {
     net.antwoordFout = { message: 'weg' };
     const scherm = await open();

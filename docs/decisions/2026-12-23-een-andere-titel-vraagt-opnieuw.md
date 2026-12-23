@@ -1,6 +1,6 @@
 # Een andere titel vraagt de gezondheidsvraag opnieuw
 
-**Datum:** 23-12-2026 · **Issue:** QS8-980 · **Migratie:** 0370 · **Besluit:** Quinten, 23-12-2026, via Orchestrator B (T1 t/m T8, telkens optie a; afdrukken akkoord)
+**Datum:** 23-12-2026 · **Issue:** QS8-980 · **Migratie:** 0370 · **Besluit:** Quinten, 23-12-2026, via Orchestrator B (T1 t/m T8 en V1, telkens optie a; afdrukken 1 t/m 3 akkoord)
 
 Iemand antwoordt "nee" op de gezondheidsvraag en maakt er daarna "Stoppen met drinken" van. Het "nee" ging over een
 andere titel, maar gold door voor de groepskoppeling en het buddy zoeken.
@@ -12,8 +12,8 @@ andere titel, maar gold door voor de groepskoppeling en het buddy zoeken.
 - Een "ja" blijft staan. Het is het strengste antwoord, en het laten vervallen zou een doel losser maken.
 - Een bestaande koppeling blijft staan. Kies je "ja", dan zegt het scherm vóór het bewaren welke groepen de nieuwe titel zien,
   en daarna vraagt het doelscherm per groep of het zo mag blijven (QS8-977).
-- Vervalt het antwoord, dan vervalt ook een eerdere bevestiging per groep: die ging over de oude titel, en anders zou de app na
-  een nieuw "ja" niets meer vragen.
+- De bevestiging per groep vervalt altijd, ook bij een "ja" dat blijft (V1): ze ging over de oude titel. Het scherm zegt dan vooraf
+  welke groepen de nieuwe titel zien, en daarna vraagt het doelscherm het per groep.
 - Hoofdletters en extra spaties tellen niet als een andere titel.
 
 Niet gekozen: de vraag pas na het bewaren stellen (T1 b), ook de omschrijving meetellen (T3 b), een "ja" opnieuw vragen (T4 b),
@@ -32,21 +32,21 @@ verlopen is; wie er een vergeet, laat door. Bijkomend: er blijft geen gezondheid
   eigen API-aanroep zegt het niet.
 - **De Doelcoach en de weekdoelen.** `doelcoach` leest het antwoord nergens, dus een tik daarop stuurt de nieuwe titel naar de AI.
   Dat bestond al en is QS8-974.
-- **Een "ja" dat blijft staan, houdt zijn bevestiging per groep.** De groep ziet de nieuwe titel zonder waarschuwing of vraag. Dat
-  volgt uit T4 a; of de bevestiging dan ook moet vervallen, ligt als vraag bij Quinten.
 - **Een straf waarvan je eerder "zo houden" koos,** wordt na een nieuwe titel en een nieuw "ja" niet opnieuw gevraagd (0369).
 - Wie in twee tabbladen tegelijk de titel verandert en "nee" bewaart, kan een "nee" op de nieuwe titel krijgen (gemeten door de
-  security-review).
+  security-review). Voor een bevestiging per groep geldt hetzelfde (beredeneerd): `bevestig_delen()` krijgt de titel niet mee.
 
 ## IJKING
 
-Met de hand, 23-12-2026, elke mutatie apart en teruggezet. Vooraf en achteraf 11 van 11 (database) en 9 van 9 (scherm) groen.
+Met de hand, 23-12-2026, elke mutatie apart en teruggezet. Vooraf en achteraf 12 van 12 (database) en 10 van 10 (scherm) groen.
 
 | Mutatie | Rood |
 |---|---|
 | ook "ja" laten vervallen | "een ja blijft staan" |
 | "liever niet" niet laten vervallen | "liever_niet vervalt" |
-| de bevestiging per groep niet wissen, of altijd wissen | "een oude bevestiging voor een groep …" |
+| de bevestiging per groep niet wissen, of alleen zonder "ja" | "een oude bevestiging voor een groep …" |
+| `for update` op het antwoord weg | "wacht op een bevestiging die nog loopt …" |
+| scherm: geen groepenzin bij een "ja" dat blijft, of ook bij dezelfde titel | "zegt dat ook bij een ja dat blijft staan …" |
 | geen trigger | vijf tests, waaronder "laat een koppeling wachten" |
 | ruwe titelvergelijking, of geen `when` | "dezelfde titel, andere hoofdletters …" |
 | `security invoker` | acht tests |

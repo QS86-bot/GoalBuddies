@@ -21,14 +21,17 @@ export function TitelVraag({
   readonly waarde: GevoeligKeuze;
   readonly onKies: (keuze: GevoeligKeuze) => void;
 }) {
-  const namen = groepen.map((g) => g.name).join(', ');
-
   return (
     <>
       <GevoeligKeuzeVeld waarde={waarde} onKies={onKies} hint={t(`titelvraag.uitleg_${vorig}`)} />
-      {waarde === 'ja' && namen !== '' ? (
-        <Caption>{t('titelvraag.groepen', { groepen: namen })}</Caption>
-      ) : null}
+      {waarde === 'ja' ? <TitelGroepen groepen={groepen} /> : null}
     </>
   );
+}
+
+/** Welke groepen de nieuwe titel zien. Staat er ook bij een "ja" dat blijft: de bevestiging per groep vervalt dan (0370). */
+export function TitelGroepen({ groepen }: { readonly groepen: readonly DoelGroep[] }) {
+  if (groepen.length === 0) return null;
+  const namen = groepen.map((g) => g.name).join(', ');
+  return <Caption>{t('titelvraag.groepen', { groepen: namen })}</Caption>;
 }

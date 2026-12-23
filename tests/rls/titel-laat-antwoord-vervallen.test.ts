@@ -94,7 +94,7 @@ describe.skipIf(!STACK)('een andere titel laat het antwoord vervallen (0370)', (
     ]);
   });
 
-  it('een oude bevestiging voor een groep geldt niet voor de nieuwe titel, en bij een blijvend "ja" wel', () => {
+  it('een oude bevestiging voor een groep geldt niet voor de nieuwe titel, ook niet bij een "ja" dat blijft', () => {
     const bevestig = `select 'ok=' || (bevestig_delen('${DOEL}', '${GROEP}', 'beschermd', true) ->> 'ok');`;
     const BEVESTIGD = `select 'bevestigd=' || count(*) from doel_deelbevestiging where goal_id = '${DOEL}';`;
     const ja = [als(A), antwoord('ja'), bevestig];
@@ -103,7 +103,14 @@ describe.skipIf(!STACK)('een andere titel laat het antwoord vervallen (0370)', (
       'bevestigd=0',
       'gekoppeld=1',
     ]);
-    expect(speel(...ja, titel('Stoppen met drinken'), BEVESTIGD)).toEqual(['ok=true', 'bevestigd=1']);
+    expect(speel(...ja, titel('Stoppen met drinken'), ANTWOORD, BEVESTIGD, GEKOPPELD)).toEqual([
+      'ok=true',
+      'antwoord=ja',
+      'bevestigd=0',
+      'gekoppeld=1',
+    ]);
+    // De app vraagt opnieuw, en dezelfde knop legt het weer vast.
+    expect(speel(...ja, titel('Stoppen met drinken'), bevestig, BEVESTIGD)).toEqual(['ok=true', 'ok=true', 'bevestigd=1']);
     expect(speel(...ja, antwoord('nee'), titel('VAKER afspreken'), BEVESTIGD)).toEqual(['ok=true', 'bevestigd=1']);
   });
 
@@ -150,5 +157,21 @@ describe.skipIf(!STACK)('een titelwijziging die nog loopt (0370)', () => {
       { gelijktijdig: 2 },
     );
     expect(psql(GEKOPPELD).trim()).toBe('gekoppeld=0');
+  }, 20_000);
+
+  it('wacht op een bevestiging die nog loopt, en laat die ook vervallen', async () => {
+    ruimOp();
+    psql(`${OPZET} insert into doel_gevoeligheid (goal_id, user_id, antwoord) values ('${DOEL}', '${A}', 'ja');`);
+    await psqlParallel(
+      [
+        `begin; do $$ begin perform set_config('request.jwt.claims', '{"sub":"${A}","role":"authenticated"}', true);
+           perform bevestig_delen('${DOEL}', '${GROEP}', 'beschermd', true); end $$; select pg_sleep(1.5); commit;`,
+        `select pg_sleep(0.5); ${titel('Stoppen met drinken')}`,
+      ],
+      { gelijktijdig: 2 },
+    );
+    // De koppeling bewijst dat de bevestiging er was.
+    expect(psql(GEKOPPELD).trim()).toBe('gekoppeld=1');
+    expect(psql(`select count(*) from doel_deelbevestiging where goal_id = '${DOEL}';`).trim()).toBe('0');
   }, 20_000);
 });

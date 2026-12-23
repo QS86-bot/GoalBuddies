@@ -15,7 +15,7 @@ import {
   type GevoeligAntwoord,
 } from '@/modules/goals';
 import type { GevoeligKeuze } from '@/schermen/doel/GevoeligheidsVraag';
-import { TitelVraag } from '@/schermen/doel/TitelVraag';
+import { TitelGroepen, TitelVraag } from '@/schermen/doel/TitelVraag';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { toonDatum } from '@/shared/time';
 import {
@@ -141,7 +141,8 @@ function Formulier({ doel, antwoord, groepen, onKlaar }: FormulierProps) {
   const [fout, setFout] = useState<string | null>(null);
 
   // ⚠️ Een "ja" blijft staan, en een doel zonder antwoord krijgt de vraag al op het doelscherm.
-  const vorig = antwoord === 'ja' || !andereTitel(doel.title, titel) ? null : antwoord;
+  const anders = andereTitel(doel.title, titel);
+  const vorig = antwoord === 'ja' || !anders ? null : antwoord;
 
   async function bewaar() {
     if (vorig !== null && gevoelig === '') {
@@ -186,6 +187,7 @@ function Formulier({ doel, antwoord, groepen, onKlaar }: FormulierProps) {
         {vorig === null ? null : (
           <TitelVraag vorig={vorig} groepen={groepen} waarde={gevoelig} onKies={setGevoelig} />
         )}
+        {antwoord === 'ja' && anders ? <TitelGroepen groepen={groepen} /> : null}
 
         <Field
           label={t('nieuwdoel.identiteit')}
