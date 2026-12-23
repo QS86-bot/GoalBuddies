@@ -11,6 +11,15 @@
 met de `doelcoach`-deploy van QS8-974.** De app heeft geen volgorde nodig. Uitleg in
 `docs/decisions/2026-12-23-een-nieuwe-mijlpaal-vraagt-opnieuw.md`.
 
+⚠️ **0419 wist niets met terugwerkende kracht (besluit Quinten, 23-12-2026, H1).** Tel daarom vlak vóór de uitrol:
+
+```sql
+select count(*) from doel_gevoeligheid d
+ where d.antwoord <> 'ja' and exists (select 1 from milestones m where m.goal_id = d.goal_id);
+```
+
+**Is dat meer dan 0, dan eerst een melding aan Quinten en niet uitrollen.** Op 23-12-2026 was het 0 (de tabel was leeg).
+
 ## ⚠️ QS8-965: eerst `doelcoach`, dan de app
 
 `doelcoach` weigert sinds QS8-965 een plan zonder antwoord op de gezondheidsvraag, en elke mijlpaaltip. **Deploy de functie eerst en de app direct

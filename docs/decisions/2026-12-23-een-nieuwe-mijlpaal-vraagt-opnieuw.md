@@ -55,7 +55,9 @@ Herstel door 0419 nog eens af te spelen: 19 groen, wat ook de idempotentie toont
 ## Wat 0419 niet doet (security-review)
 
 - **Oude antwoorden vervallen niet met terugwerkende kracht.** Een eenmalige wis van "nee" bij doelen met mijlpalen is een
-  bulkdelete op gebruikersdata (grens 2) en is voorgelegd, niet gebouwd. 📏 Productie heeft op 23-12-2026 **0** rijen in
-  `doel_gevoeligheid`, dus vandaag raakt het niemand. Tel opnieuw vlak voor de deploy van QS8-974.
-- **`doelcoach` leest het antwoord vóór de mijlpaaltekst.** Dat venster hoort in `doelcoach` gedicht te worden (QS8-974).
+  bulkdelete op gebruikersdata (grens 2). **Besluit Quinten, 23-12-2026: niet wissen.** Vlak vóór de uitrol komt een telling
+  van "nee" en "liever niet" bij doelen met mijlpalen (de query staat in `docs/DEPLOY.md`); is die groter dan 0, dan eerst een
+  melding aan Quinten. 📏 Productie had op 23-12-2026 **0** rijen in `doel_gevoeligheid`.
+- **`doelcoach` leest het antwoord vóór de mijlpaaltekst.** Besluit Quinten: een eigen vervolg-PR na #1074 laat `doelcoach`
+  het antwoord vlak vóór de aanroep van Anthropic opnieuw lezen.
 - De rest staat als rijen van 23-12-2026 in `docs/ENGINEER-REVIEW.md`.
