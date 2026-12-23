@@ -215,7 +215,8 @@ describe.skipIf(!rlsTestsConfigured).each([
       const maximumNa = async (dagen: Dagen) => {
         const uit = await anna.db.from('weekly_goals').insert({ ...week(dagen), goal_id: doel.data.id });
         if (uit.error) throw new Error(`weekdoel: ${uit.error.message}`);
-        const rij = await adminDb().from('goals').select('max_points').eq('id', doel.data.id).single();
+        // Sinds 0431 (QS8-1040) bij het lezen geteld, in de view van de eigenaar.
+        const rij = await anna.db.from('mijn_doelvelden').select('max_points').eq('id', doel.data.id).single();
         if (rij.error) throw new Error(`doel lezen: ${rij.error.message}`);
         return rij.data.max_points;
       };
@@ -227,7 +228,7 @@ describe.skipIf(!rlsTestsConfigured).each([
       // ⚠️ Geen client mag de dagen bijwerken; verandert er toch iets, dan volgt de som.
       const plafondWeg = await adminDb().from('weekly_goals').update({ ceiling_days: null }).eq('goal_id', doel.data.id).eq('ceiling_days', 5).select('id');
       expect(plafondWeg.data).toHaveLength(1);
-      const na = await adminDb().from('goals').select('max_points').eq('id', doel.data.id).single();
+      const na = await anna.db.from('mijn_doelvelden').select('max_points').eq('id', doel.data.id).single();
       expect(na.data?.max_points).toBe(4);
     },
     TEST_TIMEOUT,

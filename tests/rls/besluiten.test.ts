@@ -1185,7 +1185,7 @@ describe.runIf(rlsTestsConfigured)('Q-TODO besluiten', () => {
     );
 
     it(
-      'de client kan max_points niet schrijven',
+      'de client kan max_points niet schrijven (de kolom bestaat sinds 0431 niet meer)',
       async () => {
         const plafond = await f.alice.db
           .from('goals')
