@@ -23,6 +23,7 @@ import {
   Regellijst,
   Screen,
   useAsync,
+  knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -334,5 +335,6 @@ function Sluitknoppen({
 
 const styles = StyleSheet.create({
   lijst: { gap: space.blokGap },
-  acties: { flexDirection: 'row', gap: space.blokGap - 3, flexWrap: 'wrap' },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  acties: knoppenrij,
 });

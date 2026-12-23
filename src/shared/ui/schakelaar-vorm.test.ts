@@ -1,10 +1,13 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
 import { contrastRatio, WCAG } from '../theme/contrast';
 import { RAAKMAAT_GROF } from '../theme/tokens';
 import { allePaletten } from '../theme/uiterlijken';
 
-import { BAAN, KNOP, knopKleur, knopLinks, RAAKVLAK } from './schakelaar-vorm';
+import { BAAN, EERSTE_REGEL, KNOP, knopKleur, knopLinks, RAAKVLAK } from './schakelaar-vorm';
 
 describe('de schuifknop', () => {
   it('heeft een baan van 30 × 16 met een bolletje van 12', () => {
@@ -34,5 +37,15 @@ describe.each(allePaletten())('%s', (_naam, p) => {
 
   it('het bolletje is uit te zien op de baan (3:1)', () => {
     expect(contrastRatio(knopKleur(false, p.colors), p.colors.panelDark)).toBeGreaterThanOrEqual(WCAG.AA_LARGE);
+  });
+});
+
+describe('de eerste regel naast een schakelaar (QS8-1030)', () => {
+  // ⚠️ Bronlezend met opzet: `Text.tsx` trekt `react-native` mee, en de belofte is dat de kopie hier gelijk loopt met
+  //    de stijl daar. IJking 23-12-2026: `body` in `EERSTE_REGEL` op 20 gezet -> deze test rood op body.
+  const bron = readFileSync(resolve(import.meta.dirname, 'Text.tsx'), 'utf8');
+  it.each(Object.entries(EERSTE_REGEL))('%s is %i hoog, zoals in Text.tsx', (stijl, hoogte) => {
+    const m = new RegExp(`\\n\\s*${stijl}: \\{[^}]*lineHeight: (\\d+)`).exec(bron);
+    expect(m?.[1]).toBe(String(hoogte));
   });
 });

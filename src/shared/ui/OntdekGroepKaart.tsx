@@ -123,27 +123,26 @@ function Formulier({
   readonly onAnnuleer: () => void;
 }) {
   return (
-    <>
-      <Field
-        label={t('ontdek.bericht_label')}
-        hint={t('ontdek.bericht_hint')}
-        value={bericht}
-        onChangeText={onBericht}
-        multiline
-      />
-      {/*
-        ⚠️ Geteld met `telTekens()` en niet met `.length`: de database telt
-           codepunten en een emoji kost er in UTF-16 twee (CLAUDE.md).
-      */}
-      <Caption>{`${telTekens(bericht)}/280`}</Caption>
-
-      <Button symbool="send" variant="primair" block busy={bezig} disabled={telTekens(bericht) > 280} onPress={onVerstuur}>
-        {t('ontdek.versturen')}
-      </Button>
-      <Button variant="stil" block onPress={onAnnuleer}>
-        {t('ontdek.annuleren')}
-      </Button>
-    </>
+    <Field
+      label={t('ontdek.bericht_label')}
+      hint={t('ontdek.bericht_hint')}
+      value={bericht}
+      onChangeText={onBericht}
+      multiline
+      // ⚠️ Geteld met `telTekens()` en niet met `.length`: de database telt codepunten en een emoji kost er in UTF-16
+      //    twee (CLAUDE.md).
+      onderschrift={`${telTekens(bericht)}/280`}
+      knoppen={
+        <>
+          <Button symbool="send" variant="primair" busy={bezig} disabled={telTekens(bericht) > 280} onPress={onVerstuur}>
+            {t('ontdek.versturen')}
+          </Button>
+          <Button variant="stil" onPress={onAnnuleer}>
+            {t('ontdek.annuleren')}
+          </Button>
+        </>
+      }
+    />
   );
 }
 
