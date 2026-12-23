@@ -35,3 +35,7 @@ bericht twee keer.
   er ook later geen bericht.
 - Een mijlpaal verwijderen en een nieuwe aanmaken is een andere mijlpaal, en die
   geeft een eigen bericht.
+- De vulstap kent alleen wat bij de uitrol op `done` staat en gekoppeld is. Een
+  mijlpaal die eerder gemeld is en dan teruggezet of ontkoppeld is, kan in die
+  groep nog één keer gemeld worden. Achteraf is dat niet te zien: een
+  chatbericht draagt geen mijlpaal-id.
