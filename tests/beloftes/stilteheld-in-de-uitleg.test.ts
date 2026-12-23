@@ -4,7 +4,7 @@ import { en } from '../../src/shared/i18n/en';
 import { nl } from '../../src/shared/i18n/nl';
 
 /**
- * QS8-1045, vervolg op QS8-989 (migratie 0421): een open groep ziet de held na drie stille dagen alleen nog van een
+ * QS8-1045, vervolg op QS8-989 (migratie 0430): een open groep ziet de held na drie stille dagen alleen nog van een
  * lid dat ja zei. De uitleg die iemand leest vóór hij een groep openzet, en vóór hij ja of nee zegt, hoort dat te
  * zeggen — in beide talen. Besluit Quinten 23-12-2026 (tekstkeuze A); tekstversie 1 van de toestemming blijft.
  *
