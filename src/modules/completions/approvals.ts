@@ -16,6 +16,7 @@ import {
 } from './bewijsfoto';
 import { invoerfout, type Resultaat, type RpcRij } from '../../shared/api';
 
+import { IDS_PER_VERZOEK } from '../../shared/idlijst';
 import { INTREKVENSTER_MINUTEN, oordeelSchema, type OordeelInvoer } from './approval-schemas';
 
 export { INTREKVENSTER_MINUTEN };
@@ -599,6 +600,43 @@ export async function fetchBevestigingsstanden(
   return new Map(
     (data ?? []).map((rij) => [rij.weekly_goal_id, { gedaan: rij.gedaan, nodig: rij.nodig }]),
   );
+}
+
+/**
+ * Wat er per week is ingediend, vloer of plafond — QS8-1016.
+ *
+ * ⚠️ `superseded_by` overslaan: wie opnieuw indient, laat de oude rij staan (domeinregel 6), en die kan een ander
+ *    niveau dragen.
+ *
+ * ⚠️ Werpt niet, zoals `fetchBevestigingsstanden()`: dit is een bijschrift onder een weekdoel.
+ */
+export async function fetchIngediendeNiveaus(
+  weekdoelIds: readonly string[],
+): Promise<ReadonlyMap<string, 'floor' | 'ceiling'>> {
+  if (weekdoelIds.length === 0) return new Map();
+  // De grens staat hier en niet bij de aanroeper: een te lange lijst komt als een lege terug (QS8-368).
+  const ids = weekdoelIds.slice(0, IDS_PER_VERZOEK);
+
+  const { data, error } = await supabase()
+    .from('completions')
+    .select('weekly_goal_id, achieved_level')
+    .in('weekly_goal_id', ids)
+    .is('superseded_by', null)
+    // Eén geldende voltooiing per week; de grens is er voor onwrikbare regel 10.
+    .limit(ids.length);
+
+  if (error) {
+    reportError(error, 'completions.levels');
+    return new Map();
+  }
+
+  const niveaus = new Map<string, 'floor' | 'ceiling'>();
+  for (const rij of data ?? []) {
+    if (rij.achieved_level === 'floor' || rij.achieved_level === 'ceiling') {
+      niveaus.set(rij.weekly_goal_id, rij.achieved_level);
+    }
+  }
+  return niveaus;
 }
 
 /**

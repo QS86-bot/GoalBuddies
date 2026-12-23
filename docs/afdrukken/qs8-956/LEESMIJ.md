@@ -13,3 +13,5 @@ de keuzes van Quinten van 23-12-2026 (M1 tot en met M8, alle a).
 
 De datum op Vandaag stond er eerst als `2026-12-23` en staat nu in de notatie van de rest van de app. Niet bekeken: een breed
 scherm en een echt toestel.
+
+Twee groepen plus "Alleen ik" zijn knoppen. Vanaf drie groepen is het de uitklaplijst van QS8-1018; dat staat niet op deze beelden.
