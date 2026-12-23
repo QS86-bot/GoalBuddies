@@ -27,3 +27,12 @@ Vervolg op bevinding M1 uit de security-review van QS8-935: een beheerder schrij
   van de bestaande zin voor een verdwenen bericht; Quinten heeft ze niet apart gezien.
 - Een beheerder die niet de schrijver is maar de enige andere, beoordeelt de melding. Is de schrijver de
   platformbeheerder en de enige beheerder, dan komt de melding bij niemand aan. Dat gold al voor elke melding (0297).
+
+## Als de melder de enige andere beheerder is
+
+Besluit Quinten, 23-12-2026: zo'n melding gaat ook naar de platformbeheerder. Zonder dat las alleen de melder hem,
+terwijl het scherm "gaat naar een andere beheerder" zegt.
+
+Aanname in de uitwerking: de route geldt alleen voor een melding over een afspraak, en alleen als er naast de schrijver
+en de melder geen andere actieve beheerder is. Met een derde beheerder kijkt de platformbeheerder niet mee (de les van
+0297, K2). Meldingen over een lid of een bericht houden hun twee routes; daar bestaat hetzelfde gat en dat blijft staan.

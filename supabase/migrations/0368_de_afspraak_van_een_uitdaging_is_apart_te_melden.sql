@@ -7,7 +7,8 @@
 --   drop trigger if exists group_challenges_schrijver on public.group_challenges;
 --   drop function if exists public.zet_uitdagingsschrijver();
 --   drop function if exists public.openstaande_meldingen(integer, timestamptz, uuid);  -- en 0297 opnieuw draaien
---   -- `groepsuitdaging()` terug uit 0367.
+--   -- `groepsuitdaging()` terug uit 0367 en `handel_melding_af()` uit 0297, en daarna:
+--   drop function if exists public.mag_melding_als_afspraak(uuid, text, uuid, uuid);
 --   alter table public.reports drop constraint if exists reports_soort_geldig;
 --   alter table public.reports drop column if exists soort;   -- ⚠️ meldingen over een afspraak heten dan weer "lid"
 --   drop index if exists public.group_challenges_schrijver_idx;
@@ -16,7 +17,10 @@
 -- laat bewust vallen: select jsonb_build_object('starts_on', c.starts_on, 'ends_on', c.ends_on, 'regels', c.regels)
 -- laat bewust vallen: via_escalatie boolean
 -- laat bewust vallen: not mag_melding_als_beheerder(r.group_id)
---   Alle drie staan er nog, met een veld erachter: `id`, `schrijver` en `van_mij` in de lezer, `soort` in de melding.
+-- laat bewust vallen: or mag_melding_als_escalatie(r.group_id, r.subject_id))
+-- laat bewust vallen: or mag_melding_als_escalatie(v_rij.group_id, v_rij.subject_id));
+--   Alles staat er nog; de laatste twee krijgen de derde route erachter.
+--   In de eerste drie staat er een veld achter: `id`, `schrijver` en `van_mij` in de lezer, `soort` in de melding.
 --
 -- ---------------------------------------------------------------------------
 -- Waar dit vandaan komt
@@ -29,7 +33,8 @@
 --
 -- ⚠️ **Domeinregel 7.** `group_events` noemt de starter al, als uuid. De naam komt erbij, en het is de naam van nu:
 --    na vertrek uit de groep volgt hij een latere naamswijziging, tot de laatste dag van de uitdaging.
---    Een melding is voor niemand zichtbaar behalve de beoordelaar (0297).
+--    Een melding is voor niemand zichtbaar behalve de beoordelaar (0297), en die kan sinds sectie 6 ook de
+--    platformbeheerder zijn.
 --
 -- ---------------------------------------------------------------------------
 -- 1. Wie de uitdaging startte
@@ -283,7 +288,39 @@ comment on table public.group_challenges is
   'in started_by (0368) en in group_events.';
 
 -- ---------------------------------------------------------------------------
--- 6. De beoordelaar ziet de soort
+-- 6. De derde route: niemand in de groep behalve de melder (besluit Quinten, 23-12-2026)
+-- ---------------------------------------------------------------------------
+--
+-- ⚠️ Meldt de enige andere beheerder de afspraak, dan las tot nu toe alleen de melder zijn eigen melding, terwijl het
+--    scherm "gaat naar een andere beheerder" zegt. Zo'n melding gaat daarom ook naar de platformbeheerder.
+--    **Alleen voor `soort = 'uitdaging'`**: meldingen over een lid of een bericht houden de twee routes van 0297, en
+--    met een derde beheerder kijkt de platformbeheerder niet mee (de les van K2).
+create or replace function public.mag_melding_als_afspraak(
+  p_group_id uuid, p_soort text, p_subject_id uuid, p_reporter_id uuid
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path to 'public', 'pg_temp'
+as $function$
+  select p_soort = 'uitdaging'
+     and public.is_platform_beheerder()
+     and not exists (
+       select 1 from public.group_members m2
+        where m2.group_id = p_group_id and m2.role = 'admin' and m2.status <> 'inactive'
+          and m2.user_id not in (p_subject_id, p_reporter_id)
+     );
+$function$;
+
+revoke all on function public.mag_melding_als_afspraak(uuid, text, uuid, uuid) from public, anon, authenticated;
+
+comment on function public.mag_melding_als_afspraak(uuid, text, uuid, uuid) is
+  'Route (c): platformbeheerder, een melding over een afspraak die niemand in de groep behalve de melder kan '
+  'beoordelen — QS8-948, 0368.';
+
+-- ---------------------------------------------------------------------------
+-- 7. De beoordelaar ziet de soort
 -- ---------------------------------------------------------------------------
 --
 -- ⚠️ Een `drop` omdat het teruggegeven type verandert. Het lichaam is dat van 0297, plus `r.soort`.
@@ -355,7 +392,8 @@ as $function$
     --    onderwerp is, beoordeelt niet.
     and r.subject_id <> (select auth.uid())
     and (public.mag_melding_als_beheerder(r.group_id)
-         or public.mag_melding_als_escalatie(r.group_id, r.subject_id))
+         or public.mag_melding_als_escalatie(r.group_id, r.subject_id)
+         or public.mag_melding_als_afspraak(r.group_id, r.soort, r.subject_id, r.reporter_id))
     -- ⚠️ De cursor, en beide helften of geen van beide — zelfde vorm als
     --    `openstaande_beoordelingen()` (0125).
     and (p_na_at is null or p_na_id is null
@@ -370,3 +408,76 @@ grant execute on function public.openstaande_meldingen(integer, timestamptz, uui
 comment on function public.openstaande_meldingen(integer, timestamptz, uuid) is
   'Openstaande meldingen voor de groepsbeheerder, plus de gevallen die de groep zelf niet kán afhandelen voor de '
   'platformbeheerder — QS8-586, versmald in 0297, met de soort sinds 0368. Zonder reporter_id, en nooit over jezelf.';
+
+-- ---------------------------------------------------------------------------
+-- 8. De afhandeling kent dezelfde derde route
+-- ---------------------------------------------------------------------------
+--
+-- Het lichaam is dat van 0297, met één tak erbij.
+create or replace function public.handel_melding_af(
+  p_report_id uuid,
+  p_status    text
+)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path to 'public', 'pg_temp'
+as $function$
+declare
+  v_mij uuid := (select auth.uid());
+  v_rij public.reports;
+  v_mag boolean;
+begin
+  if v_mij is null then
+    return jsonb_build_object('ok', false, 'reason', 'not_authenticated');
+  end if;
+
+  -- ⚠️ `not_allowed` en niet `not_found` voor een bestaande rij die je niet mag
+  --    zien: anders is deze RPC een orakel dat vertelt of een melding-id bestaat.
+  if p_status is null or p_status not in ('reviewed', 'dismissed') then
+    return jsonb_build_object('ok', false, 'reason', 'status_invalid');
+  end if;
+
+  select * into v_rij from public.reports where id = p_report_id for update;
+  if not found then
+    return jsonb_build_object('ok', false, 'reason', 'not_allowed');
+  end if;
+
+  -- ⚠️ **Dezelfde twee takken als de lezer, uit dezelfde twee functies.** Ze
+  --    stonden in 0296 twee keer uitgeschreven, en dat is precies hoe ze uit
+  --    elkaar gaan lopen: de lezer en de afhandeling moeten het altijd eens zijn
+  --    over wie mag. Nu is er één plek per tak.
+  v_mag := v_rij.subject_id <> v_mij
+       and (public.mag_melding_als_beheerder(v_rij.group_id)
+            or public.mag_melding_als_escalatie(v_rij.group_id, v_rij.subject_id)
+            or public.mag_melding_als_afspraak(v_rij.group_id, v_rij.soort, v_rij.subject_id, v_rij.reporter_id));
+
+  if not v_mag then
+    return jsonb_build_object('ok', false, 'reason', 'not_allowed');
+  end if;
+
+  -- ⚠️ Alleen een openstaande melding is af te handelen. Zonder deze poort kan
+  --    een tweede beheerder een oordeel van de eerste overschrijven, en dan is
+  --    `afgehandeld_door` niet meer wie het besloot. De `for update` hierboven
+  --    draagt de gelijktijdige variant; deze `if` de sequentiële.
+  if v_rij.status <> 'open' then
+    return jsonb_build_object('ok', false, 'reason', 'already_handled');
+  end if;
+
+  update public.reports
+     set status           = p_status,
+         afgehandeld_door = v_mij,
+         afgehandeld_op   = now()
+   where id = p_report_id;
+
+  return jsonb_build_object('ok', true);
+end;
+$function$;
+
+comment on function public.handel_melding_af(uuid, text) is
+  'De enige weg naar een andere meldingsstatus; legt vast wie het besloot en '
+  'wanneer — QS8-586, versmald in 0297, met de derde route sinds 0368. Nooit over jezelf.';
+
+revoke all on function public.handel_melding_af(uuid, text) from public, anon;
+grant execute on function public.handel_melding_af(uuid, text) to authenticated;

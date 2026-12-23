@@ -158,6 +158,54 @@ describe.runIf(rlsTestsConfigured)('de afspraak van een uitdaging melden (0368)'
     expect(await lees(bram)).toEqual([]);
   });
 
+  // Besluit Quinten 23-12-2026: is de melder de enige andere beheerder, dan leest ook de platformbeheerder mee.
+  async function platform(): Promise<TestUser> {
+    const p = await createTestUser('meld-platform');
+    const r = await adminDb().from('profiles').update({ platform_beheerder: true } as never).eq('id', p.id);
+    expect(r.error).toBeNull();
+    return p;
+  }
+
+  const open = async (wie: TestUser, groep: Groep) =>
+    (await roep<{ id: string; group_id: string; soort: string }[]>(wie, 'openstaande_meldingen', { p_limit: 100 })).filter(
+      (r) => r.group_id === groep.id,
+    );
+
+  it('brengt een melding van de enige andere beheerder bij de platformbeheerder, die hem kan afhandelen', async () => {
+    const g = await groep('Meld-platform');
+    const p = await platform();
+    await start(anna, g);
+    await meld(dirk, g, (await actief(dirk, g)).id);
+    const rijen = await open(p, g);
+    expect(rijen).toMatchObject([{ soort: 'uitdaging' }]);
+    expect(await open(anna, g)).toEqual([]);
+    // Een gewone buitenstaander is geen platformbeheerder en komt er niet bij.
+    const id = rijen[0]!.id;
+    expect(await roep(cor, 'handel_melding_af', { p_report_id: id, p_status: 'dismissed' })).toMatchObject({ ok: false });
+    expect(await roep(p, 'handel_melding_af', { p_report_id: rijen[0]!.id, p_status: 'reviewed' })).toEqual({ ok: true });
+  });
+
+  it('houdt de platformbeheerder erbuiten als de groep het zelf kan', async () => {
+    const g = await groep('Meld-kan-zelf');
+    const p = await platform();
+    await start(anna, g);
+    await meld(bram, g, (await actief(bram, g)).id); // dirk kan dit
+    expect(await open(p, g)).toEqual([]);
+    const id = (await open(dirk, g))[0]!.id;
+    expect(await roep(p, 'handel_melding_af', { p_report_id: id, p_status: 'dismissed' })).toMatchObject({ ok: false });
+    await maakBeheerder(g, bram); // derde beheerder
+    await meld(dirk, g, (await actief(dirk, g)).id);
+    expect(await open(p, g)).toEqual([]);
+  });
+
+  it('opent de derde route niet voor een melding over een lid', async () => {
+    const g = await groep('Meld-lid');
+    const p = await platform();
+    await roep(dirk, 'meld', { p_group_id: g.id, p_subject_id: anna.id, p_reden: 'other' });
+    await roep(dirk, 'meld', { p_group_id: g.id, p_subject_id: bram.id, p_reden: 'other' });
+    expect(await open(p, g)).toEqual([]);
+  });
+
   it('weigert de schrijver, een buitenstaander en een uitdaging van een andere groep', async () => {
     const g = await groep('Meld-weiger');
     const ander = await maakGroep(anna, 'Meld-ander');
