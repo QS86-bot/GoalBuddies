@@ -377,7 +377,8 @@ describe('De Lijst', () => {
     expect(bindingen(inhoud, 'enige')).toBe(1);
     expect(bindingen(inhoud, 'gekozen')).toBe(1);
     // De deelknop zonder lijst vraagt met `''` om "de enige"; de lijst geeft de keuze door.
-    expect(argumentenVan(inhoud, 'enigeOfGekozen', 0)).toEqual(['groepen', 'groepen']);
+    // `keuzes` is de lijst zonder teamgroepen (QS8-1013, V7=B); `Groepskeuze` krijgt die als `groepen` binnen.
+    expect(argumentenVan(inhoud, 'enigeOfGekozen', 0)).toEqual(['keuzes', 'groepen']);
     expect(argumentenVan(inhoud, 'enigeOfGekozen', 1)).toEqual(["''", 'keuze']);
     // `onDeel(null)` is "niet meer delen" en hoort erbij; elke andere aanroep
     // deelt met de enige groep. Niets anders.
