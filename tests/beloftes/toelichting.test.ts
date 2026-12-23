@@ -29,9 +29,10 @@
  *   G  `<Caption>{t('proefplan.vloer_uitleg')}</Caption>` terug in `Proefplanscherm.tsx` en de sleutel uit
  *      `ACHTER_DE_I` → toets 7a rood met `proefplan.vloer_uitleg` in de melding (en toets 4a groen: die kent hem niet)
  *   H  een nieuwe sleutel `<Caption>{t('sjablonen.nieuw_uitleg')}</Caption>` in `app/doel/sjablonen.tsx` → toets 7a rood
- *   I  de rij `'klassementen.uitleg'` uit `ZONDER_I` → toets 7a rood; een verzonnen rij `'bestaat.niet_uitleg'`
+ *   I  de rij `'meldingen.toelichting_kop'` uit `ZONDER_I` → toets 7a rood (sinds QS8-1031; was `'klassementen.uitleg'`); een verzonnen rij `'bestaat.niet_uitleg'`
  *      in `ZONDER_I` → toets 7b rood
  *   J  `'sjablonen.uitleg'` ook in `ZONDER_I` → toets 7c rood
+ *   K  een rij `'meldingen.toelichting_kop': 'niet beoordeeld'` terug in `ZONDER_I` → toets 7d rood (QS8-1031, 23-12-2026)
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -254,5 +255,9 @@ describe('een nieuwe uitlegtekst gebruikt de i (QS8-1020)', () => {
     const elders = new Set([...ACHTER_DE_I, ...ALTIJD_ZICHTBAAR, ...HULP_NORMAAL]);
     expect([...zonderI].filter((k) => elders.has(k))).toEqual([]);
     expect(Object.entries(ZONDER_I).filter(([, reden]) => reden.trim().length < 5)).toEqual([]);
+  });
+
+  it('7d: geen rij in ZONDER_I zegt "niet beoordeeld": dat is geen reden maar een open vraag (QS8-1031)', () => {
+    expect(Object.entries(ZONDER_I).filter(([, reden]) => /niet beoordeeld/i.test(reden))).toEqual([]);
   });
 });
