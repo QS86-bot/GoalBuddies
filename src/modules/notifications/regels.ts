@@ -54,7 +54,9 @@ export type Melding =
   /** QS8-976: een groepsgenoot porde je. Zonder naam of groep. Standaard uit (0380). */
   | 'por_received'
   /** QS8-938: één melding per avond over al je groepen. Achter dezelfde vlag (0381). */
-  | 'group_summary';
+  | 'group_summary'
+  /** QS8-932: één bundel per dag voor applaus op een goedgekeurde voltooiing. Aan bij de uitrol, besluit Quinten 22-12-2026 (0382). */
+  | 'applause_digest';
 
 /**
  * De soorten, als waarde — zodat een test ze kan opsommen zonder ze over te
@@ -71,6 +73,7 @@ export const MELDINGSOORTEN: readonly Melding[] = [
   'group_digest',
   'por_received',
   'group_summary',
+  'applause_digest',
 ] as const;
 
 /** Zoals `profiles.reminder_tone`. */
@@ -415,6 +418,13 @@ const SOORTEN: Readonly<Record<Taalcode, Readonly<Record<Tekstsleutel, SoortTeks
       titel: 'Een porretje',
       metNaam: () => 'Een groepsgenoot denkt aan je.',
       zonderNaam: 'Een groepsgenoot denkt aan je.',
+    // ⚠️ Geen naam, geen aantal, geen groep en geen soort reactie (QS8-932): een
+    //    bundel die zegt hoeveel of van wie, is een teller, en een teller is een
+    //    klassement door de achterdeur. Ook geen emoji (CLAUDE.md, Emoji).
+    applause_digest: {
+      titel: 'Applaus',
+      metNaam: () => 'Je groep gaf je applaus.',
+      zonderNaam: 'Je groep gaf je applaus.',
       pad: '/',
     },
     commitment_reverted: {
@@ -465,6 +475,10 @@ const SOORTEN: Readonly<Record<Taalcode, Readonly<Record<Tekstsleutel, SoortTeks
       titel: 'A nudge',
       metNaam: () => 'A group member is thinking of you.',
       zonderNaam: 'A group member is thinking of you.',
+    applause_digest: {
+      titel: 'Applause',
+      metNaam: () => 'Your group gave you applause.',
+      zonderNaam: 'Your group gave you applause.',
       pad: '/',
     },
     commitment_reverted: {
@@ -751,6 +765,9 @@ export const VOORKEUR_PER_SOORT: Readonly<Record<Melding, keyof Meldingsvoorkeur
   por_received: 'notify_por',
   // ⚠️ Dezelfde toestemming: óf je groepsnieuws wilt is één vraag, hóé is `meldingsrust`.
   group_summary: 'notify_group_digest',
+  // ⚠️ Geen eigen kolom (QS8-932): applaus is goed nieuws over jezelf, net als
+  //    een goedgekeurde week, en wie die meldingen uitzet wil ook dit niet.
+  applause_digest: 'notify_approval_received',
 } as const;
 
 /**
@@ -823,6 +840,8 @@ export function meldingsoortVelden(
       return { notify_group_digest: aan };
     case 'por_received':
       return { notify_por: aan };
+    case 'applause_digest':
+      return { notify_approval_received: aan };
   }
 }
 
@@ -958,4 +977,30 @@ export function samenvattingBericht(
     body: tekst.body(delen.length === 0 ? laatste : `${delen.join(', ')} ${tekst.en} ${laatste}`),
     pad: groepen.length === 1 ? `/groep/chat/${eerste.groupId}` : '/groep',
   };
+/**
+ * Het uur waarop de applausbundel mag vallen — QS8-932. Eén vast uur, zodat
+ * "per dag" geen kalenderrekenwerk is (correctheidsregel 7), en gelezen in de
+ * tijdzone van de ontvanger.
+ */
+export const APPLAUS_UUR = 19;
+
+/**
+ * Het lokale uur vanaf wanneer de applausbundel mag, of `null` als de stille
+ * uren hem nooit toelaten.
+ *
+ * ⚠️ Puur: de aanroeper geeft de stille uren en `verschovenUur` mee. Dit
+ *    bestand gaat via `edge:sync` naar Deno en heeft geen imports; de helper
+ *    staat in `shared/time`, nooit hier opnieuw uitgerekend.
+ */
+export function applausMeldUur(
+  verschuif: (uur: number, van: number | null, tot: number | null) => number | null,
+  stilteVan: number | null,
+  stilteTot: number | null,
+): number {
+  return verschuif(APPLAUS_UUR, stilteVan, stilteTot) ?? APPLAUS_UUR;
+}
+
+/** Mag de applausbundel nu, qua klok? Dit is de goedkope poort vóór de database. */
+export function applausIsAanDeBeurt(lokaalUur: number, meldUur: number): boolean {
+  return lokaalUur >= meldUur;
 }

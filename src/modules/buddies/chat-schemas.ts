@@ -260,6 +260,13 @@ export interface ChatBericht {
   /** Wie het veroorzaakte, als dat iemand anders is. Alleen bij `completion_approved`. */
   readonly actor_name: string | null;
   /**
+   * Over wie het systeembericht gaat, als id — QS8-932. Alleen om te weten of een
+   * `completion_approved` over mij gaat (applaus geven of ontvangen); nooit getoond.
+   */
+  readonly subject_id: string | null;
+  /** De voltooiing uit `payload.completion_id`, alleen bij `completion_approved` — QS8-932. */
+  readonly completion_id: string | null;
+  /**
    * Het enige getal dat een systeembericht mag dragen: de bereikte drempel van
    * De Ketting. `null` bij elk ander bericht.
    *

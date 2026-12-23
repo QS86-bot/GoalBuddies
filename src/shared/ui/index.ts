@@ -30,6 +30,7 @@ export { Button, type ButtonVariant } from './Button';
 export { Schakelaar } from './Schakelaar';
 export { Schakelregel } from './Schakelregel';
 export { MeerKnop } from './MeerKnop';
+export { Applausrij, type ApplausKnopSoort } from './Applausrij';
 export { Pictogramknop, PICTOGRAMKNOP_GLYPHS, type PictogramknopGlyph } from './Pictogramknop';
 export { Actiekaart } from './Actiekaart';
 export { Afvinkcirkel } from './Afvinkcirkel';

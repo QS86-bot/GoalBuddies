@@ -303,7 +303,26 @@ export function HerinneringInstelling({
  * ⚠️ `por_received` valt af omdat hij zijn eigen rij heeft (`PorMeldingRij`): opt-in, achter een vlag, en grijs bij
  *    Samenvatting (QS8-976).
  */
-type Zichtbaar = Exclude<Melding, 'nudge' | 'commitment_reverted' | 'group_digest' | 'por_received' | 'group_summary'>;
+/**
+ * ⚠️ `applause_digest` (QS8-932) valt hier ook af: hij deelt zijn kolom met
+ *    `approval_received`, en twee schakelaars voor één kolom overschrijven elkaar
+ *    (zelfde reden als `commitment_reverted`).
+ */
+type Zichtbaar = Exclude<
+  Melding,
+  'nudge' | 'commitment_reverted' | 'group_digest' | 'por_received' | 'group_summary' | 'applause_digest'
+>;
+
+function isZichtbaar(s: Melding): s is Zichtbaar {
+  return (
+    s !== 'nudge' &&
+    s !== 'commitment_reverted' &&
+    s !== 'group_digest' &&
+    s !== 'por_received' &&
+    s !== 'group_summary' &&
+    s !== 'applause_digest'
+  );
+}
 
 const MELDINGSOORT_TEKST: Readonly<Record<Zichtbaar, Sleutel>> = {
   approval_request: 'meldingsoort.approval_request',
@@ -390,10 +409,7 @@ export function MeldingsoortenInstelling({
             `commitment_witness`, en twee schakelaars voor één kolom overschrijven
             elkaar (QS8-321). De uitsluiting staat in `Zichtbaar` hierboven, zodat
             `tsc` klaagt zodra iemand hem tóch als eigen soort wil tonen. */}
-        {MELDINGSOORTEN.filter(
-          (s): s is Zichtbaar =>
-            s !== 'nudge' && s !== 'commitment_reverted' && s !== 'group_digest' && s !== 'por_received' && s !== 'group_summary',
-        ).map((soort) => {
+        {MELDINGSOORTEN.filter(isZichtbaar).map((soort) => {
           // `Zichtbaar` sluit group_digest uit; de kolom ontbreekt in de types tot 0310 is uitgerold.
           const kolom = VOORKEUR_PER_SOORT[soort] as Exclude<
             (typeof VOORKEUR_PER_SOORT)[Melding],

@@ -25,6 +25,8 @@ import {
 import { heldregel } from '../_shared/helden/stemteksten.ts';
 import { isHeldsleutel, type Heldsleutel, type Trigger } from '../_shared/helden/helden.ts';
 import {
+  applausIsAanDeBeurt,
+  applausMeldUur,
   berichtVoor,
   porpushToegestaan,
   GROEPSDIGEST_UUR,
@@ -620,6 +622,7 @@ async function meldEenProfiel(
   await stuurGroepsdigest(ronde);
   await stuurPorpush(ronde);
   await stuurGroepssamenvatting(ronde);
+  await stuurApplaus(ronde);
 
   return 'gedaan';
 }
@@ -1320,9 +1323,64 @@ async function stuurGroepssamenvatting(ronde: Meldronde): Promise<void> {
   tel(stand);
 }
 
+/**
+ * De applausbundel — QS8-932: hoogstens één melding per ontvanger per lokale dag.
+ *
+ * ⚠️ **De tekst noemt niemand en telt niets** (zie `applause_digest` in
+ *    `regels.ts`). Geen groep, geen naam, geen aantal, geen soort reactie.
+ *
+ * ⚠️ **Volgorde: de gratis poort, dan één RPC, dan `stuur()`.** Voorkeur
+ *    (`notify_approval_received`) en uur kosten niets; de RPC (alleen
+ *    service_role) beslist of er na de laatste bundel nog applaus is dat geldt.
+ *    Eén vraag per profiel per uur ná 19:00 lokaal, en alleen voor wie de
+ *    voorkeur aan heeft: niet erger dan `stuurGroepsdigest`.
+ *
+ * ⚠️ **`refId` is `null` met opzet.** Zo valt de rij onder de partiële unieke
+ *    index `notifications_sent_per_dag` (een per dag); 23505 betekent in `stuur()`
+ *    "al gestuurd". De trigger `notifications_sent_applaus_grens` houdt de rest
+ *    (vlag uit, andere dag dan die van de ontvanger, twintig uur) ook als deze
+ *    job iets vergeet. De lokale datum komt uit de ronde (`shared/time`).
+ */
+async function stuurApplaus(ronde: Meldronde): Promise<void> {
+  const { db, profiel, apparaten, inStilte, nu, lokaleDatum, lokaalUur, tel } = ronde;
+
+  if (profiel.notify_approval_received !== true) return;
+  const uur = applausMeldUur(verschovenUur, profiel.quiet_from, profiel.quiet_to);
+  if (!applausIsAanDeBeurt(lokaalUur, uur)) return;
+
+  if (!(await applausOpenstaand(db, profiel.id, lokaleDatum))) return;
+
+  const stand = await stuur(db, {
+    opruim: ronde.opruim,
+    userId: profiel.id,
+    apparaten,
+    voorkeuren: profiel,
+    inStilte,
+    nu,
+    soort: 'applause_digest',
+    bericht: berichtVoor('applause_digest', {}, taalVan(profiel)),
+    lokaleDatum,
+    refId: null,
+  });
+  tel(stand);
+}
+
 // ---------------------------------------------------------------------------
 // De vragen die de regels stellen
 // ---------------------------------------------------------------------------
+
+/** Hoort deze ontvanger vandaag een applausbundel te krijgen? Fout geeft `false`. */
+async function applausOpenstaand(db: Db, userId: string, lokaleDatum: string): Promise<boolean> {
+  const { data, error } = await (db as unknown as {
+    rpc: (n: string, a: object) => Promise<{ data: unknown; error: { message: string } | null }>;
+  }).rpc('applaus_melding_voor', { p_user_id: userId, p_lokale_datum: lokaleDatum });
+
+  if (error) {
+    console.error(`applaus ophalen mislukte voor een gebruiker: ${error.message}`);
+    return false;
+  }
+  return data === true;
+}
 
 // ⚠️ `Db` moet van een échte aanroep komen en niet van `createClient` zelf.
 //    `ReturnType<typeof createClient>` vult de generieke parameters met hun

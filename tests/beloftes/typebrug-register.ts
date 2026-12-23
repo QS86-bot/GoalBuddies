@@ -107,6 +107,16 @@ export const BRUGGEN: readonly Brug[] = [
     sleutel: 'notify_por',
     reden: 'de migratie van QS8-976 staat nog niet op productie; na de uitrol `npm run types:db` en `NogNietInTypes` weg',
   },
+  {
+    pad: 'src/modules/completions/applaus.tijdelijk.ts',
+    sleutel: 'geef_applaus',
+    reden: 'migratie 0382 (QS8-932) staat nog niet op productie; applaus geven',
+  },
+  {
+    pad: 'src/modules/completions/applaus.tijdelijk.ts',
+    sleutel: 'applaus_bij',
+    reden: 'migratie 0382 (QS8-932) staat nog niet op productie; applaus lezen zonder geblokkeerde gevers',
+  },
 ];
 
 const BEWERINGEN = [

@@ -144,7 +144,9 @@ describe('de census zelf', () => {
     // ⚠️ **53 sinds 0370, en dat was 51.** `groep_toestemming` en `groep_toestemming_events` erbij (QS8-925):
     //    eigenaar-only; rij 73 in `docs/decisions/002-domeinregel7-oppervlakken.md`.
     // ⚠️ **54 sinds 0372, en dat was 53.** `dagzet_voorkeur` erbij (QS8-956): eigenaar-only.
-    expect(Object.keys(CENSUS)).toHaveLength(54);
+    // ⚠️ **55 sinds 0382, en dat was 54.** `completion_applause` erbij (QS8-932): alleen de gever leest de tabel
+    //    rechtstreeks, de ontvanger via `applaus_bij()`; rij 83 in 002.
+    expect(Object.keys(CENSUS)).toHaveLength(55);
   });
 
   it('heeft de vier views erin', () => {
