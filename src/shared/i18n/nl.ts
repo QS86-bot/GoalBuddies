@@ -1926,7 +1926,7 @@ export const nl = {
   'lijst.taak_lang': 'Hou het kort: maximaal 500 tekens.',
   'lijst.omschrijving_lang': 'Hou de omschrijving op maximaal 2000 tekens.',
   'lijst.patch_leeg': 'Er is niets gewijzigd.',
-  'lijst.titel': 'De Lijst',
+  'lijst.titel': 'To-do',
   'lijst.veld_label': 'Nieuwe taak',
   'lijst.veld_hint': 'Iets kleins dat je vandaag wilt afvinken.',
   'lijst.veld_plaats': 'Bellen met de tandarts',
@@ -1949,7 +1949,6 @@ export const nl = {
   'lijst.hernoem_hint': 'Pas aan wat er staat. De rest van de regel blijft zoals hij is.',
   'lijst.hernoem_opslaan': 'Opslaan',
   'lijst.hernoem_annuleer': 'Annuleren',
-  'lijst.afgerond_op': 'Afgerond op {datum}',
   'lijst.laden_mislukt': 'De lijst laden lukte niet.',
   'lijst.toevoegen_mislukt': 'De taak toevoegen lukte niet.',
   'lijst.opslaan_mislukt': 'De wijziging opslaan lukte niet.',
@@ -1975,7 +1974,26 @@ export const nl = {
     'Je zit nog in geen enkele groep, dus er is niemand om iets mee te delen.',
   'lijst.deel_uitleg':
     'Wat je deelt, ziet alleen de groep die je kiest. De rest van je lijst blijft ' +
-    'prive, en je kunt het altijd terugdraaien.',
+    'prive, en je kunt het altijd terugdraaien. ' +
+    'Je datum ziet de groep nooit.',
+  'lijst.omschrijving_label': 'Omschrijving',
+  'lijst.omschrijving_toevoegen': 'Omschrijving',
+  'lijst.omschrijving_tonen': 'Omschrijving van "{titel}" helemaal tonen',
+  'lijst.omschrijving_inklappen': 'Omschrijving van "{titel}" inklappen',
+  'lijst.datum_label': 'Datum',
+  'lijst.datum_toevoegen': 'Datum',
+  'lijst.datum_te_laat': 'Te laat',
+  'lijst.datum_vandaag': 'Vandaag',
+  'lijst.datum_morgen': 'Morgen',
+  'lijst.datum_over': 'Over {n} dagen',
+  'lijst.datum_klaar': 'Klaar op {datum}',
+  'lijst.groep_datum': 'Met datum',
+  'lijst.groep_zonder': 'Zonder datum',
+  'lijst.groep_klaar': 'Klaar',
+  'lijst.taak_half': 'De taak staat erbij, maar de datum of omschrijving is niet bewaard.',
+  'lijst.omschrijving_zichtbaar': '{groep} ziet je omschrijving, ook als je hem later wijzigt.',
+  'lijst.omschrijving_delen': 'Omschrijving delen met {groep}',
+  'lijst.omschrijving_prive': 'In deze groep blijft je omschrijving van jou.',
   'lijst.invoer': 'Controleer wat je hebt ingevuld.',
   'bevestiging.taak_verwijderen.titel': 'Deze taak weggooien?',
   'bevestiging.taak_verwijderen.uitleg':
@@ -1991,7 +2009,7 @@ export const nl = {
   'bevestiging.bericht_weghalen.uitleg':
     'Het bericht verdwijnt voor iedereen in de groep en komt niet terug. Wil je iets rechtzetten, stuur dan een nieuw bericht.',
   'bevestiging.bericht_weghalen.knop': 'Weghalen',
-  'tab.lijst': 'Lijst',
+  'tab.lijst': 'To-do',
 
   'deadline.argument_kort':
     'Schrijf één zin over wat er veranderd is. Je buddy’s beslissen hierop, ' +

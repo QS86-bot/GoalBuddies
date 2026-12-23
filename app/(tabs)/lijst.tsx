@@ -10,14 +10,20 @@ import {
   maakTaak,
   verwijderTaak,
   verzetTaak,
+  verschuifbaar,
   zetAfgevinkt,
-  zetTekst,
   type Taak,
 } from '@/modules/todos';
-import { opmaaktaal, t } from '@/shared/i18n';
+import { Datumlabel } from '@/schermen/todo/Datumlabel';
+import { DeelOmschrijving } from '@/schermen/todo/DeelOmschrijving';
+import { Omschrijving } from '@/schermen/todo/Omschrijving';
+import { TaakBewerken } from '@/schermen/todo/TaakBewerken';
+import { ExtraVelden, LEEG, omschrijvingTeLang } from '@/schermen/todo/Velden';
+import { bewaarExtra, bewaarTaak, halfBewaard } from '@/schermen/todo/bewaar';
+import { t } from '@/shared/i18n';
 import { telTekens } from '@/shared/tekst';
 import { space } from '@/shared/theme';
-import { toonMoment, type TimeZone } from '@/shared/time';
+import type { TimeZone, Weekday } from '@/shared/time';
 import {
   AsyncView,
   Bevestiging,
@@ -27,6 +33,7 @@ import {
   Choice,
   Field,
   Paginakop,
+  Sectiekop,
   Pictogramknop,
   Regel,
   Regellijst,
@@ -72,7 +79,7 @@ export default function Lijst() {
     <Screen title={t('lijst.titel')} kop={<Paginakop titel={t('lijst.titel')} />}>
       <Caption>{t('lijst.prive_uitleg')}</Caption>
 
-      <Invoer userId={userId} onKlaar={lijst.opnieuw} onFout={setMelding} />
+      <Invoer userId={userId} tz={profiel?.tz ?? null} startDag={startDagVan(profiel)} onKlaar={lijst.opnieuw} onFout={setMelding} />
 
       {melding === null ? null : <Caption danger>{melding}</Caption>}
 
@@ -89,6 +96,8 @@ export default function Lijst() {
             rijen={lijst.rijen}
             groepen={groepen}
             tz={profiel?.tz ?? null}
+            startDag={startDagVan(profiel)}
+            userId={userId}
             totaal={lijst.pagina?.totaal ?? lijst.rijen.length}
             meer={lijst.pagina?.meer ?? false}
             onGewijzigd={lijst.opnieuw}
@@ -99,6 +108,11 @@ export default function Lijst() {
       </AsyncView>
     </Screen>
   );
+}
+
+/** De week-startdag uit het profiel, of `null` zolang dat laadt (domeinregel 1). */
+function startDagVan(profiel: { readonly week_start_day: number } | null | undefined): Weekday | null {
+  return profiel ? (profiel.week_start_day as Weekday) : null;
 }
 
 /**
@@ -144,14 +158,20 @@ function useTaken(userId: string | null) {
  */
 function Invoer({
   userId,
+  tz,
+  startDag,
   onKlaar,
   onFout,
 }: {
   readonly userId: string | null;
+  readonly tz: TimeZone | null;
+  readonly startDag: Weekday | null;
   readonly onKlaar: () => void;
   readonly onFout: (melding: string | null) => void;
 }) {
   const [tekst, setTekst] = useState('');
+  const [extra, setExtra] = useState(LEEG);
+  const [open, setOpen] = useState({ omschrijving: false, datum: false });
   const [bezig, setBezig] = useState(false);
   const tekens = telTekens(tekst.trim());
 
@@ -159,6 +179,9 @@ function Invoer({
     if (userId === null || bezig) return;
     setBezig(true);
     const uitkomst = await maakTaak(userId, { body: tekst });
+    // ⚠️ Twee verzoeken die niet atomair zijn: de taak staat dan al, dus het veld gaat leeg en de melding zegt
+    //    dat de rest niet bewaard is. Nog eens op toevoegen drukken zou een tweede taak maken.
+    const rest = uitkomst.ok ? await bewaarExtra(userId, { id: uitkomst.waarde.id }, extra) : null;
     setBezig(false);
 
     if (!uitkomst.ok) {
@@ -166,7 +189,9 @@ function Invoer({
       return;
     }
     setTekst('');
-    onFout(null);
+    setExtra(LEEG);
+    setOpen({ omschrijving: false, datum: false });
+    onFout(rest?.ok === false ? halfBewaard() : null);
     onKlaar();
   };
 
@@ -180,13 +205,21 @@ function Invoer({
         onChangeText={setTekst}
         multiline
       />
+      <ExtraVelden
+        extra={extra}
+        open={open}
+        onOpen={(veld) => setOpen((o) => ({ ...o, [veld]: true }))}
+        onKies={setExtra}
+        tz={tz}
+        startDag={startDag}
+      />
       <View style={styles.voet}>
         <Caption>{t('lijst.teller', { n: tekens, max: TAAK_MAX })}</Caption>
         <Pictogramknop
           glyph="plus"
           accessibilityLabel={t('lijst.toevoegen')}
           laden={bezig}
-          disabled={tekens === 0 || tekens > TAAK_MAX}
+          disabled={tekens === 0 || tekens > TAAK_MAX || omschrijvingTeLang(extra.omschrijving)}
           onPress={() => void voegToe()}
         />
       </View>
@@ -195,21 +228,18 @@ function Invoer({
 }
 
 /**
- * De lijst zelf.
+ * De lijst in drie groepen: met datum, zonder datum, klaar. De server levert de rijen al in die volgorde
+ * (`taakVolgorde()`), dus groeperen verandert de volgorde niet.
  *
- * ⚠️ **De buren voor omhoog en omlaag komen uit de open taken en niet uit alle
- *    rijen.** De server sorteert afgevinkte taken onderaan (`done_at` nulls
- *    first), dus een open taak met een afgevinkte buur wisselen zou een
- *    `order_index` verzetten die je nergens ziet — een knop die niets doet.
- *
- * ⚠️ Aan het einde van wat er geladen is, staat de buur op de volgende pagina.
- *    De knop is daar uit, en dat is de zachtere fout: liever geen knop dan een
- *    knop die een taak met zichzelf wisselt.
+ * ⚠️ **Alleen open taken zonder datum zijn met de hand te verschuiven** (`verschuifbaar()`), en de buren komen
+ *    uit die groep. Aan het einde van wat er geladen is, staat de buur op de volgende pagina; de knop is daar uit.
  */
 function Takenlijst({
   rijen,
   groepen,
   tz,
+  startDag,
+  userId,
   totaal,
   meer,
   onGewijzigd,
@@ -220,37 +250,49 @@ function Takenlijst({
   readonly groepen: readonly Lijstgroep[];
   /** De tijdzone van de gebruiker; `null` zolang het profiel nog laadt. */
   readonly tz: TimeZone | null;
+  readonly startDag: Weekday | null;
+  readonly userId: string | null;
   readonly totaal: number;
   readonly meer: boolean;
   readonly onGewijzigd: () => void;
   readonly onFout: (melding: string | null) => void;
   readonly onMeer: () => void;
 }) {
-  const open = rijen.filter((taak) => taak.done_at === null);
+  const schuifbaar = rijen.filter(verschuifbaar);
+  const blokken = [
+    { kop: t('lijst.groep_datum'), taken: rijen.filter((x) => x.done_at === null && x.afhandeldatum !== null) },
+    { kop: t('lijst.groep_zonder'), taken: schuifbaar },
+    { kop: t('lijst.groep_klaar'), taken: rijen.filter((x) => x.done_at !== null) },
+  ].filter((b) => b.taken.length > 0);
 
   return (
     <View style={styles.lijst}>
-      <Card>
-        <Regellijst>
-          {rijen.map((taak) => (
-            <TaakRegel
-              key={taak.id}
-              taak={taak}
-              groepen={groepen}
-              tz={tz}
-              vorige={buur(open, taak, -1)}
-              volgende={buur(open, taak, +1)}
-              onGewijzigd={onGewijzigd}
-              onFout={onFout}
-            />
-          ))}
-        </Regellijst>
-      </Card>
+      {blokken.map((blok) => (
+        <Card key={blok.kop}>
+          <Sectiekop>{blok.kop}</Sectiekop>
+          <Regellijst>
+            {blok.taken.map((taak) => (
+              <TaakRegel
+                key={taak.id}
+                taak={taak}
+                groepen={groepen}
+                tz={tz}
+                startDag={startDag}
+                userId={userId}
+                vorige={buur(schuifbaar, taak, -1)}
+                volgende={buur(schuifbaar, taak, +1)}
+                onGewijzigd={onGewijzigd}
+                onFout={onFout}
+              />
+            ))}
+          </Regellijst>
+        </Card>
+      ))}
 
       {meer ? (
         <>
           <Caption>{t('lijst.van_totaal', { aantal: rijen.length, totaal })}</Caption>
-          <Button symbool="chevron-down" variant="secundair" block onPress={onMeer}>
+          <Button variant="secundair" block onPress={onMeer}>
             {t('lijst.meer_laden')}
           </Button>
         </>
@@ -306,6 +348,8 @@ function TaakRegel({
   taak,
   groepen,
   tz,
+  startDag,
+  userId,
   vorige,
   volgende,
   onGewijzigd,
@@ -314,6 +358,8 @@ function TaakRegel({
   readonly taak: Taak;
   readonly groepen: readonly Lijstgroep[];
   readonly tz: TimeZone | null;
+  readonly startDag: Weekday | null;
+  readonly userId: string | null;
   readonly vorige: Taak | null;
   readonly volgende: Taak | null;
   readonly onGewijzigd: () => void;
@@ -325,13 +371,20 @@ function TaakRegel({
   const voer = (handeling: () => Promise<Uitkomst>) =>
     void voerUit(handeling, { bezig, setBezig, onFout, onGewijzigd });
 
-  const opslaan = (tekst: string) => {
-    setWijzigt(false);
-    voer(() => zetTekst(taak.id, tekst));
-  };
-
-  if (wijzigt) {
-    return <Hernoemen taak={taak} bezig={bezig} onOpslaan={opslaan} onStop={() => setWijzigt(false)} />;
+  if (wijzigt && userId !== null) {
+    return (
+      <TaakBewerken
+        taak={taak}
+        bezig={bezig}
+        tz={tz}
+        startDag={startDag}
+        onStop={() => setWijzigt(false)}
+        onOpslaan={(tekst, extra) => {
+          setWijzigt(false);
+          voer(() => bewaarTaak(userId, taak, tekst, extra));
+        }}
+      />
+    );
   }
 
   return (
@@ -384,10 +437,16 @@ function TaakWeergave({
         onWissel: () => voer(() => zetAfgevinkt(taak.id, !af)),
       }}
       titel={taak.body}
-      meta={<Afgerond doneAt={taak.done_at} tz={tz} />}
+      meta={
+        <>
+          {taak.omschrijving === null ? null : <Omschrijving titel={taak.body} tekst={taak.omschrijving} />}
+          <Datumlabel taak={taak} tz={tz} />
+        </>
+      }
       acties={
         <Regelvoet
           titel={taak.body}
+          schuifbaar={verschuifbaar(taak)}
           bezig={bezig}
           vorige={vorige}
           volgende={volgende}
@@ -398,69 +457,8 @@ function TaakWeergave({
       }
     >
       <Deelblok taak={taak} groepen={groepen} bezig={bezig} onDeel={(g) => voer(() => deelTaak(taak.id, g))} />
+      <DeelOmschrijving taak={taak} groepen={groepen} bezig={bezig} voer={voer} />
     </Regel>
-  );
-}
-
-/**
- * De bewerkstand van één regel — QS8-386.
- *
- * ⚠️ **Hetzelfde gedeelde `Field` als de invoer bovenaan het scherm**, en om
- *    dezelfde reden: QS8-250 hangt de microfoon aan `Field`, dus een taak wordt
- *    straks ook inspreekbaar zonder dat hier iets verandert.
- *    `tests/beloftes/tekstinvoer.test.ts` wordt rood zodra dit scherm zijn eigen
- *    `TextInput` bouwt.
- *
- * ⚠️ **De teller telt codepunten** (`telTekens`) en niet UTF-16-eenheden, want
- *    dat is wat `char_length(btrim(body))` in 0246 telt. Een teller in de ene
- *    eenheid bij een grens in de andere is een nieuwe fout en geen reparatie —
- *    CLAUDE.md, Emoji, en QS8-118.
- *
- * ⚠️ **Onveranderd opslaan is uit en niet stil.** Zou het door mogen, dan meldt
- *    het scherm "opgeslagen" bij een PATCH die niets veranderde, en is de knop
- *    een gok in plaats van een handeling.
- */
-function Hernoemen({
-  taak,
-  bezig,
-  onOpslaan,
-  onStop,
-}: {
-  readonly taak: Taak;
-  readonly bezig: boolean;
-  readonly onOpslaan: (tekst: string) => void;
-  readonly onStop: () => void;
-}) {
-  const [tekst, setTekst] = useState(taak.body);
-  const tekens = telTekens(tekst.trim());
-  const gelijk = tekst.trim() === taak.body.trim();
-
-  return (
-    <Card>
-      <Field
-        label={t('lijst.hernoem_label')}
-        hint={t('lijst.hernoem_hint')}
-        value={tekst}
-        onChangeText={setTekst}
-        multiline
-      />
-      <View style={styles.voet}>
-        <Caption>{t('lijst.teller', { n: tekens, max: TAAK_MAX })}</Caption>
-        <View style={styles.knoppen}>
-          <Button symbool="close" variant="stil" disabled={bezig} onPress={onStop}>
-            {t('lijst.hernoem_annuleer')}
-          </Button>
-          <Button symbool="content-save-outline"
-            variant="primair"
-            busy={bezig}
-            disabled={tekens === 0 || tekens > TAAK_MAX || gelijk}
-            onPress={() => onOpslaan(tekst)}
-          >
-            {t('lijst.hernoem_opslaan')}
-          </Button>
-        </View>
-      </View>
-    </Card>
   );
 }
 
@@ -475,6 +473,7 @@ function Hernoemen({
  */
 function Regelvoet({
   titel,
+  schuifbaar,
   bezig,
   vorige,
   volgende,
@@ -483,6 +482,7 @@ function Regelvoet({
   onWeg,
 }: {
   readonly titel: string;
+  readonly schuifbaar: boolean;
   readonly bezig: boolean;
   readonly vorige: Taak | null;
   readonly volgende: Taak | null;
@@ -506,6 +506,7 @@ function Regelvoet({
   return (
     <Regelknoppen
       titel={titel}
+      schuifbaar={schuifbaar}
       bezig={bezig}
       vorige={vorige}
       volgende={volgende}
@@ -514,24 +515,6 @@ function Regelvoet({
       onWeg={() => setVraagt(true)}
     />
   );
-}
-
-/**
- * Wanneer een taak is afgevinkt, in de tijdzone van de gebruiker.
- *
- * ⚠️ **`toonMoment()` en niet de datum uit de tijdstempel snijden.** `done_at`
- *    staat in UTC; de eerste tien tekens eruit halen geeft de UTC-datum, en die
- *    is voor iemand in Auckland dertien uur van de zijne verwijderd.
- *    Domeinregel 2, en correctheidsregel 7: geen datumberekening buiten
- *    `shared/time`.
- *
- * ⚠️ Zonder tijdzone toont hij niets in plaats van een gok. Het profiel laadt
- *    apart, en een datum in de verkeerde zone is erger dan even geen datum.
- */
-function Afgerond({ doneAt, tz }: { readonly doneAt: string | null; readonly tz: TimeZone | null }) {
-  if (doneAt === null || tz === null) return null;
-
-  return <Caption>{t('lijst.afgerond_op', { datum: toonMoment(doneAt, tz, opmaaktaal()) })}</Caption>;
 }
 
 /**
@@ -670,6 +653,7 @@ function Groepskeuze({
 /** De vier knoppen onder een regel (het vinkje staat in het vak links). Apart, want vier knoppen is geen regel. */
 function Regelknoppen({
   titel,
+  schuifbaar,
   bezig,
   vorige,
   volgende,
@@ -678,6 +662,8 @@ function Regelknoppen({
   onWeg,
 }: {
   readonly titel: string;
+  /** Alleen open taken zonder datum krijgen omhoog en omlaag. */
+  readonly schuifbaar: boolean;
   readonly bezig: boolean;
   readonly vorige: Taak | null;
   readonly volgende: Taak | null;
@@ -692,18 +678,22 @@ function Regelknoppen({
            knop die aan staat geen buur missen: `disabled` en `onPress` lezen
            dezelfde waarde.
       */}
-      <Pictogramknop
-        glyph="arrow-up"
-        accessibilityLabel={t('lijst.omhoog_label', { titel })}
-        disabled={bezig || vorige === null}
-        onPress={() => vorige !== null && onVerzet(vorige)}
-      />
-      <Pictogramknop
-        glyph="arrow-down"
-        accessibilityLabel={t('lijst.omlaag_label', { titel })}
-        disabled={bezig || volgende === null}
-        onPress={() => volgende !== null && onVerzet(volgende)}
-      />
+      {schuifbaar ? (
+        <>
+          <Pictogramknop
+            glyph="arrow-up"
+            accessibilityLabel={t('lijst.omhoog_label', { titel })}
+            disabled={bezig || vorige === null}
+            onPress={() => vorige !== null && onVerzet(vorige)}
+          />
+          <Pictogramknop
+            glyph="arrow-down"
+            accessibilityLabel={t('lijst.omlaag_label', { titel })}
+            disabled={bezig || volgende === null}
+            onPress={() => volgende !== null && onVerzet(volgende)}
+          />
+        </>
+      ) : null}
       <Pictogramknop glyph="pencil-outline" accessibilityLabel={t('lijst.hernoemen_label', { titel })} disabled={bezig} onPress={onHernoem} />
       <Pictogramknop
         glyph="trash-can-outline"

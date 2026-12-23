@@ -189,6 +189,10 @@ const TOEGESTAAN: Readonly<Record<string, string>> = {
     '📏 De grendel eronder is `todo_items_select`, die een groepsgenoot alleen ' +
     'de rijen geeft met `visibility = group` én een `shared_group_id` waar hij ' +
     'lid van is — gemeten met een kaal API-verzoek in `tests/rls/taak-delen.test.ts`.',
+  'lijst.omschrijving_prive':
+    'Staat bij een to-do die je met een teamgroep of een automatisch gevormde groep deelt (QS8-908). ' +
+    'De database weigert daar het delen van de omschrijving (besluit 23-12-2026, migratie van QS8-906); ' +
+    'de naad staat in `tests/rls/taakdetails.test.ts`. De taak zelf ziet die groep wel.',
   'lijst.deel_uitleg':
     'Staat boven de deelknop en geldt per taak. De belofte is *de rest van je ' +
     'lijst blijft prive*, en die is smaller dan hij lijkt: `todo_items_select` ' +

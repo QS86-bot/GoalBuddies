@@ -16,6 +16,8 @@ type Props = Omit<TextProps, 'style'> & {
   readonly muted?: boolean;
   /** Alleen voor een invoerfout. Zie de opmerking bij `Caption`. */
   readonly danger?: boolean;
+  /** Een deadline die dichtbij is (QS8-908, het datumlabel van een to-do). Alleen eigen gegevens. */
+  readonly waarschuwing?: boolean;
   readonly numberOfLines?: number;
   /**
    * Streept de tekst door — voor iets dat af is (QS8-380).
@@ -86,9 +88,9 @@ export function Body({ children, muted, doorgestreept = false, gecentreerd = fal
  *    ander. Rood is in dit stelsel deadline-risico en formulierfout, meer niet
  *    (domeinregel 7).
  */
-export function Caption({ children, muted = true, danger = false, ...rest }: Props) {
+export function Caption({ children, muted = true, danger = false, waarschuwing = false, ...rest }: Props) {
   const c = useTheme().colors;
-  const kleur = danger ? c.red : muted ? c.textSecondary : c.text;
+  const kleur = danger ? c.red : waarschuwing ? c.orange : muted ? c.textSecondary : c.text;
 
   return (
     <RNText style={[styles.caption, { color: kleur }]} {...rest}>

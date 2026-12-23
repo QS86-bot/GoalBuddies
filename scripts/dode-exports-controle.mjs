@@ -132,19 +132,11 @@ export const BEKENDE_ONBEREIKBAAR = {
     'een, dan is er een afnemer die de module níét gebruikt, en dát is de ' +
     'bevinding — niet deze rij.',
 
-  // ⚠️ Drie rijen voor één gat: het datamodel van QS8-906 landt vóór zijn schermen. De reden staat bij de eerste.
-  zetDetails:
-    'De datalaag van een to-do met datum en omschrijving landde (QS8-906) vóór het scherm dat hem invult. ' +
-    'QS8-908 bouwt dat scherm en roept alle drie aan. ⚠️ Staat een van de drie er daarna nog, dan is het scherm ' +
-    'niet af, en dát is de bevinding.',
-  zetOmschrijving: 'Zie `zetDetails`: zelfde module en zelfde afnemer, het scherm van QS8-908.',
-  deelOmschrijving:
-    'Zie `zetDetails`: zelfde module, zelfde afnemer (QS8-908). Dit is de enige schrijver van `gedeeld_met`.',
-  // QS8-907: de pure functies van To-do; het scherm van QS8-908 is de afnemer.
-  afhandellabel: 'Zie `zetDetails`: het scherm van QS8-908 toont hiermee het datumlabel van een to-do.',
+  // QS8-907/908: het scherm toont de volgorde van de server en sorteert niet zelf.
   taakVolgorde:
-    'De client-spiegel van de servervolgorde (QS8-907), onder een naadtest tegen de stack. QS8-908 is de afnemer.',
-  verschuifbaar: 'Zie `zetDetails`: QS8-908 bepaalt hiermee welke regel omhoog en omlaag krijgt.',
+    'De client-spiegel van de servervolgorde (QS8-907), onder een naadtest tegen de stack in ' +
+    '`tests/rls/taakdetails.test.ts`. Het scherm van QS8-908 toont de rijen zoals de server ze levert. ' +
+    '⚠️ Krijgt de client ooit een eigen volgorde (bv. na een optimistische wijziging), dan is dit de enige.',
 };
 
 /**
@@ -155,11 +147,10 @@ export const BEKENDE_ONBEREIKBAAR = {
  *    verhoging in dezelfde wijziging als de rij en zijn reden — en dat is het
  *    hele verschil met een register dat stil kan groeien.
  */
-export const PLAFOND = 9;
+export const PLAFOND = 4;
 
-// ⚠️ Van 3 naar 6 op 23-12-2026, bij QS8-906: het datamodel van een to-do landde vóór zijn scherm. Weer naar 3 bij
-//    QS8-908, dat de drie functies aanroept.
-// ⚠️ Van 6 naar 9 bij QS8-907: de pure functies landen vóór het scherm. Weer naar 3 bij QS8-908.
+// ⚠️ Van 3 naar 4 op 23-12-2026 (QS8-907 en QS8-908): `taakVolgorde` is de spiegel van de server en heeft bewust
+//    geen aanroeper in de app.
 
 // ⚠️ Van 3 naar 14 op 19-11-2026, bij QS8-729: `src/modules/uiterlijk` landde vóór het
 //    scherm Uiterlijk. Weer naar 3 op dezelfde dag, bij QS8-731: het scherm en `UiterlijkProvider` zijn de

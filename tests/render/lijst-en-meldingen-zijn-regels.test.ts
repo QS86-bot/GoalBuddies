@@ -20,9 +20,9 @@ vi.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
 (globalThis as { __DEV__?: boolean }).__DEV__ = false;
 
 const TAKEN = [
-  { id: 'a', body: 'Brood halen', done_at: null, order_index: 1, created_at: '2026-12-01T10:00:00Z', visibility: 'private', shared_group_id: null },
-  { id: 'b', body: 'Tandarts bellen', done_at: null, order_index: 2, created_at: '2026-12-01T10:00:00Z', visibility: 'private', shared_group_id: null },
-  { id: 'c', body: 'Fiets repareren', done_at: '2026-12-02T10:00:00Z', order_index: 3, created_at: '2026-12-01T10:00:00Z', visibility: 'private', shared_group_id: null },
+  { id: 'a', body: 'Brood halen', done_at: null, order_index: 1, created_at: '2026-12-01T10:00:00Z', visibility: 'private', shared_group_id: null, afhandeldatum: null, omschrijving: null, omschrijving_gedeeld_met: null },
+  { id: 'b', body: 'Tandarts bellen', done_at: null, order_index: 2, created_at: '2026-12-01T10:00:00Z', visibility: 'private', shared_group_id: null, afhandeldatum: null, omschrijving: null, omschrijving_gedeeld_met: null },
+  { id: 'c', body: 'Fiets repareren', done_at: '2026-12-02T10:00:00Z', order_index: 3, created_at: '2026-12-01T10:00:00Z', visibility: 'private', shared_group_id: null, afhandeldatum: null, omschrijving: null, omschrijving_gedeeld_met: null },
 ];
 
 const MELDINGEN = ['m1', 'm2'].map((id, i) => ({
@@ -48,7 +48,11 @@ vi.mock('@/modules/buddies', () => ({
   handelMeldingAf: async () => ({ ok: true }),
   meldredenLabels: () => ({ spam: 'Spam' }),
 }));
-vi.mock('@/modules/todos', () => ({
+vi.mock('@/modules/todos', async () => ({
+  // De pure functies zijn de echte: alleen de netwerkgrens is vervangen.
+  ...(await vi.importActual('../../src/modules/todos/volgorde')),
+  ...(await vi.importActual('../../src/modules/todos/afhandellabel')),
+  TAAK_OMSCHRIJVING_MAX: 2000,
   TAAK_MAX: 200,
   fetchTaken: async () => ({ rijen: TAKEN, totaal: TAKEN.length, meer: false }),
   maakTaak: async () => ({ ok: true }),
