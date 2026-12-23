@@ -732,6 +732,30 @@ op de lokale stack), dus de volgorde tussen die twee maakt niet uit. Daarna `npm
 `has_function_privilege` en `prosecdef`; `groep_had_beoordelaar`, die 0428 dropt, had geen grant). Na de uitrol wordt
 de controle tegen productie dus rood op 152 (143 + 9). Zet het plafond dan in een eigen PR op wat de controle tegen productie meet, met deze negen namen als reden. ⚠️ Lokaal tel ik op 0431 **153**; de negen namen zijn per naam nagelopen, dus het verschil van één ligt niet in deze batch. Waar het wel ligt, is niet gemeten. Eerder kan niet: de ratel slaat twee kanten op.
 
+### 2.5n De batch van ronde 3 (migraties 0432 tot en met 0436): na ronde 2
+
+Alle vijf na 0419–0431 van ronde 2, in de volgorde van hun nummer. Geen ervan vraagt een andere volgorde met
+`deploy-web`: de webclient van ronde 3 werkt op het schema van vóór 0432, en geen ervan trekt een leesrecht in dat de
+oude bundel gebruikt.
+
+| Migratie | Issue | Wat ervoor moet | Als de client er eerder staat |
+|---|---|---|---|
+| 0432 | QS8-1027 (vervolg, "ja, meetellen") | na 0428 en 0431. Speelt het hele lichaam van 0428 opnieuw af; `drempel_haalbaar()` krijgt een vijfde argument met `default false`, en 0431 roept hem met vier aan | niets: alleen triggerfuncties en interne helpers |
+| 0433 | QS8-1040 | ⚠️⚠️ **destructief: `alter table goals drop column max_points`.** Eerst `pg_dump --data-only -t public.goals`, daarna pas de migratie. **Akkoord van Quinten op 23-12-2026 (grens 2), op voorwaarde van die dump vooraf**: reactie op QS8-1040 van 19:03 UTC. De kolom is afgeleid (de som van de plafondpunten), en het rollback-pad in de kop rekent hem opnieuw uit. Na 0424 | niets: de client leest het plafond al uit `mijn_doelvelden` |
+| 0434 | QS8-1041 | na 0420 (die dezelfde policy herdefinieert) | niets: alleen `weekly_goals_select` wordt strenger |
+| 0435 | QS8-1049 | na 0368; vóór of samen met de doelcoach van QS8-974, en de telling van de sectie bovenaan dit document vlak ervoor | niets: alleen twee triggers op `milestones` |
+| 0436 | QS8-1052 | na 0373 | niets: de vorm van `profiel_doelen_van_lid()` blijft gelijk |
+
+⚠️ **0435 en 0436 samen:** een nieuwe of bewerkte mijlpaal laat "nee" vervallen (0435), en zolang een doel van iemand
+geen antwoord heeft, toont zijn profiel geen enkel doel (0436). Dat is de strengste lezing van allebei de besluiten en
+geen fout: het profiel komt terug zodra hij opnieuw antwoordt.
+
+⚠️ **De definer-ratel (`adviseur:controle`) gaat na ronde 3 nog twee omhoog**, naar **154** tegen productie (152 na
+ronde 2): `groepsgenoot_zichtbare_weekdoelen` (0434, nieuw) en `profiel_doelen_van_lid` (0436, van invoker naar
+definer). 📏 Lokaal op 0436: 155, twee meer dan de 153 op 0431. De nieuwe functies van 0432, 0433 en 0435 krijgen
+geen grant voor `authenticated`. Na de uitrol: `npm run types:db`, en de typebruggen van ronde 2 en 3 weg
+(`npm run poort` zegt welke).
+
 ### 2.5d Een adempauze geeft een verbruikte weekpas terug (QS8-861, migratie 0353) — volgorde
 
 ⚠️ **Pas na de uitrol van 0344–0348, en 0353 vóór `deploy-web`.** De bundel van QS8-861 zegt in
