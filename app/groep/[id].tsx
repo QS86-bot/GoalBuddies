@@ -7,6 +7,7 @@ import { clientEnv } from '@/lib/env';
 import { useProfiel, useSession } from '@/modules/auth';
 import {
   fetchDezeWeek,
+  fetchPauzes,
   fetchGroep,
   klassementPlek,
   fetchGroepsoverzicht,
@@ -21,6 +22,7 @@ import {
   koppelDoelAanGroep,
   ontkoppelDoelVanGroep,
   type DezeWeekPerLid,
+  type PauzePerLid,
   type Groep,
   type Groepslid,
   type Groepsteller,
@@ -127,11 +129,15 @@ function kopVan(stand: { readonly groep: { readonly name: string } | null } | un
  * De hulptekst bij de ledenlijst. De uitleg over "deze week" staat er alleen als er iemand is die het deelt: in een
  * teamgroep of een groep zonder ja zou ze een regel uitleggen die nergens staat.
  */
-function ledenHulp(groep: Groep | null, dezeWeek: DezeWeekPerLid | null): string | undefined {
+function ledenHulp({ groep, dezeWeek, pauzes }: Pick<Stand, 'groep' | 'dezeWeek' | 'pauzes'>): string | undefined {
   // ⚠️ Deze uitleg gaat over wat de groep ziet en blijft dus in beeld (register van QS8-920); de uitleg van het
-  //    bolletje staat sinds QS8-920 achter de i.
-  if (groep === null || dezeWeek === null || dezeWeek.size === 0) return undefined;
-  return t('groepdetail.deze_week_uitleg', { dag: huddledagLabel(groep.huddle_day).toLowerCase() });
+  //    bolletje staat sinds QS8-920 achter de i. Batch M: de pauzezin van QS8-958 hoort bij wat de groep ziet.
+  const zinnen: string[] = [];
+  if (groep !== null && dezeWeek !== null && dezeWeek.size > 0) {
+    zinnen.push(t('groepdetail.deze_week_uitleg', { dag: huddledagLabel(groep.huddle_day).toLowerCase() }));
+  }
+  if (pauzes.size > 0) zinnen.push(t('groepdetail.pauze_uitleg'));
+  return zinnen.length === 0 ? undefined : zinnen.join(' ');
 }
 
 export default function GroepDetail() {
@@ -283,7 +289,7 @@ export default function GroepDetail() {
                    niet: MemberRow laat een leeg vak zien in plaats van een grijs
                    kruisje.
               */}
-              <Sectie symbool="leden" kop={t('groepscherm.wie_meedoen')} hulp={ledenHulp(s.groep, s.dezeWeek)} toelichting={t('groepdetail.bolletje_uitleg')} acties={<Pictogramknop glyph="account-multiple-outline" accessibilityLabel={t('groepdetail.naar_leden')} onPress={() => router.push(`/groep/leden/${id}`)} />} />
+              <Sectie symbool="leden" kop={t('groepscherm.wie_meedoen')} hulp={ledenHulp(s)} toelichting={t('groepdetail.bolletje_uitleg')} acties={<Pictogramknop glyph="account-multiple-outline" accessibilityLabel={t('groepdetail.naar_leden')} onPress={() => router.push(`/groep/leden/${id}`)} />} />
 
               {s.overzicht.rijen.map((lid) => (
                 <MemberRow
@@ -294,6 +300,7 @@ export default function GroepDetail() {
                   bestStreak={lid.best_streak}
                   // ⚠️ `?? null` en nooit een standaard: wie er niet in staat, deelt dit niet of nog niet (QS8-927).
                   dezeWeek={s.dezeWeek?.get(lid.user_id) ?? null}
+                  pauze={s.pauzes.get(lid.user_id) ?? null}
                 />
               ))}
 
@@ -1182,6 +1189,8 @@ interface Stand {
   readonly ketting: KettingUitkomst;
   /** Wie deze groepsweek al iets deed, van wie dat deelt (QS8-927). `null` is een storing. */
   readonly dezeWeek: DezeWeekPerLid | null;
+  /** Wie een adempauze of een weekpas heeft, van wie dat deelt (QS8-958). */
+  readonly pauzes: PauzePerLid;
   readonly teller: TellerUitkomst;
   readonly klassement: KlassementUitkomst;
   readonly helden: HeldenUitkomst;
@@ -1197,12 +1206,27 @@ const GEEN_GROEP: Stand = {
   beheerder: false,
   ketting: { staat: 'geen-lid' },
   dezeWeek: new Map(),
+  pauzes: new Map(),
   teller: { staat: 'geen-lid' },
   klassement: { staat: 'ok', pagina: { rijen: [], totaal: 0, meer: false } },
   helden: { staat: 'ok', pagina: { rijen: [], totaal: 0, meer: false } },
   dagzetten: { staat: 'ok', pagina: { rijen: [], meer: false } },
   uitnodigingWeg: false,
 };
+
+/**
+ * Wat er per lid over nu te zeggen is: iets gedaan (QS8-927) en een adempauze of weekpas (QS8-958). Werpt niet.
+ *
+ * ⚠️ `periode` is die van het overzicht: de database accepteert alleen de lopende groepsweek.
+ * ⚠️ Weten we niet wie er pauzeert, dan zeggen we van niemand "nog niet": dat kan iemand met een adempauze zijn.
+ */
+async function laadWeekrijen(
+  groupId: string,
+  periode: ReturnType<typeof huidigeGroepsperiode>,
+): Promise<Pick<Stand, 'dezeWeek' | 'pauzes'>> {
+  const [dezeWeek, pauzes] = await Promise.all([fetchDezeWeek(groupId, periode), fetchPauzes(groupId)]);
+  return pauzes === null ? { dezeWeek: null, pauzes: new Map() } : { dezeWeek, pauzes };
+}
 
 /**
  * De groep, zijn overzicht en je eigen rol.
@@ -1231,7 +1255,7 @@ async function laadGroep(groupId: string, userId: string): Promise<Stand> {
   //    kaal in deze `Promise.all`, dan zette één hik in `ketting_stand()` het
   //    hele groepsoverzicht in de foutstand — ledenlijst, chat en al. Bevinding
   //    van de security- en de gebruikersreview, allebei.
-  const [overzicht, lidmaatschap, ketting, teller, klassement, helden, dagzetten, uitnodigingWeg, dezeWeek] = await Promise.all([
+  const [overzicht, lidmaatschap, ketting, teller, klassement, helden, dagzetten, uitnodigingWeg, weekrijen] = await Promise.all([
     fetchGroepsoverzicht(groupId, periode),
     fetchMijnLidmaatschap(groupId, userId),
     fetchKettingStand(groupId, periode)
@@ -1260,8 +1284,7 @@ async function laadGroep(groupId: string, userId: string): Promise<Stand> {
     // ⚠️ QS8-784: één opzoeking op de primaire sleutel, voor elk lid; een niet-beheerder heeft er nooit een rij.
     //    Werpt niet: een mislukte lezing is `false`, en dan staat de kaart er (zie `fetchUitnodigingWeg`).
     fetchUitnodigingWeg(groupId, userId),
-    // ⚠️ Dezelfde `periode`: de database accepteert alleen de lopende groepsweek. Werpt niet; `null` is een storing.
-    fetchDezeWeek(groupId, periode),
+    laadWeekrijen(groupId, periode),
   ]);
 
   return {
@@ -1269,7 +1292,7 @@ async function laadGroep(groupId: string, userId: string): Promise<Stand> {
     overzicht,
     beheerder: lidmaatschap?.role === 'admin',
     ketting,
-    dezeWeek,
+    ...weekrijen,
     teller,
     klassement,
     helden,

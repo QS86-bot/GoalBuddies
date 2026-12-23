@@ -621,6 +621,13 @@ const LEESREGISTER = new Map([
       '`tests/rls/doel-deelbevestiging.test.ts`.',
   ],
   [
+    'groep_pauzes',
+    'Poort: `lid_van_levende_groep()` en per lid het ja uit `groep_deelleden()` (QS8-958, 0369), met een eigen toets op ' +
+      'team, automatisch en vindbaar. Geeft `user_id` en `soort` (`adempauze` of `weekpas`), geen datum en geen doel. ' +
+      '⚠️ Een weekpas zegt dat een week gemist is: benoemde verruiming van domeinregel 7 (Quinten, 22-12-2026), alleen over ' +
+      'wie ja zei en alleen van ná dat ja. Over een pauze achteraf zwijgt ze. `tests/rls/groep-pauzes.test.ts`.',
+  ],
+  [
     'groep_deze_week',
     'Poort: `lid_van_levende_groep()` en per lid het ja uit `groep_deelleden()` (QS8-927, 0374), met een eigen toets op ' +
       'team, automatisch en vindbaar. Geeft `user_id` en `bezig`, alleen voor de lopende groepsweek. ⚠️ Op de laatste dag ' +

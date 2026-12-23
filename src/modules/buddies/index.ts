@@ -153,6 +153,7 @@ export {
 } from './wachtrij';
 
 export { fetchDezeWeek, type DezeWeekPerLid } from './deze-week';
+export { fetchPauzes, type PauzePerLid } from './pauzes';
 export {
   fetchGroepstoestemmingen,
   legStandaardVast,

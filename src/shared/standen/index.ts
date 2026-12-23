@@ -65,6 +65,14 @@ export interface KettingStand {
  */
 export type DezeWeek = 'bezig' | 'nog_niet';
 
+/**
+ * Wat er naast de naam van een lid staat als er een adempauze loopt of net een weekpas is ingezet — QS8-958.
+ *
+ * ⚠️ Een weekpas zegt dat iemand een week gemist heeft. Dat de groep dat ziet, is een benoemde verruiming van domeinregel 7
+ *    en geldt alleen voor wie ja zei. Voor ieder ander is er geen stand.
+ */
+export type Pauze = 'adempauze' | 'weekpas';
+
 // ---------------------------------------------------------------------------
 // Weekpassen — QS8-81
 // ---------------------------------------------------------------------------

@@ -375,6 +375,16 @@ describe('wat Beschermd belooft en wat het niet belooft (QS8-798, A57)', () => {
     }
   });
 
+  it('zegt in elke beschermde tekst dat de groep een adempauze en een weekpas kan zien, en wat die laatste verraadt (QS8-958)', () => {
+    // Verruiming van domeinregel 7: wie een weekpas ziet, weet dat er een week gemist is. Dat staat erbij, of het klopt niet.
+    for (const sleutel of BESCHERMD) {
+      expect(nl[sleutel], `nl:${sleutel}`).toMatch(/adempauze/i);
+      expect(nl[sleutel], `nl:${sleutel}`).toMatch(/na een gemiste week een weekpas is ingezet/i);
+      expect(en[sleutel], `en:${sleutel}`).toMatch(/breather/i);
+      expect(en[sleutel], `en:${sleutel}`).toMatch(/week pass (was used )?after a missed week/i);
+    }
+  });
+
   it('noemt in elke beschermde tekst het klassement, in beide talen', () => {
     for (const sleutel of BESCHERMD) {
       expect(nl[sleutel], `nl:${sleutel}`).toMatch(/klassement/i);

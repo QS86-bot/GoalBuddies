@@ -12,10 +12,14 @@ import { renderScherm, routeParams, ruimAllesOp } from './scherm';
  *    wie erin staat (`tests/rls/groep-deze-week.test.ts`) en `MemberRow` tekent wat hij krijgt; dat het scherm een
  *    ontbrekend lid niet stil als "nog niet" invult, staat alleen hier. Het scherm, `fetchDezeWeek()` en `MemberRow`
  *    zijn de echte; alleen de RPC en de andere bronnen van het scherm zijn een stand in het geheugen.
+ *
+ * Sinds QS8-958 ook de adempauze en de weekpas (`groep_pauzes()`), met `fetchPauzes()` als echte.
  */
 const net = vi.hoisted(() => ({
   antwoord: { data: [] as unknown, error: null as { message: string; code?: string } | null },
   args: [] as unknown[],
+  pauzes: { data: [] as unknown, error: null as { message: string; code?: string } | null },
+  pauzeArgs: [] as unknown[],
 }));
 
 const lid = (user_id: string, display_name: string) => ({
@@ -32,6 +36,10 @@ const lid = (user_id: string, display_name: string) => ({
 vi.mock('@/lib/supabase', () => ({
   supabase: () => ({
     rpc: async (naam: string, args: unknown) => {
+      if (naam === 'groep_pauzes') {
+        net.pauzeArgs.push(args);
+        return net.pauzes;
+      }
       if (naam !== 'groep_deze_week') return { data: null, error: null };
       net.args.push(args);
       return net.antwoord;
@@ -63,6 +71,7 @@ vi.mock('@/modules/buddies', async () => ({
   ...(await vi.importActual<object>('@/modules/buddies/schemas')),
   ...(await vi.importActual<object>('@/modules/buddies/periods')),
   ...(await vi.importActual<object>('@/modules/buddies/deze-week')),
+  ...(await vi.importActual<object>('@/modules/buddies/pauzes')),
   fetchGroep: async () => ({
     id: 'g-1', name: 'Woensdagclub', huddle_day: 3, tz: 'Europe/Amsterdam', zichtbaarheid: 'beschermd', status: 'active',
   }),
@@ -91,6 +100,8 @@ beforeEach(() => {
   routeParams.id = 'g-1';
   net.antwoord = { data: [], error: null };
   net.args = [];
+  net.pauzes = { data: [], error: null };
+  net.pauzeArgs = [];
 });
 afterEach(() => ruimAllesOp());
 
@@ -123,5 +134,48 @@ describe('de weekregel op het groepsscherm', () => {
     expect(tekst).toContain('Bram');
     expect(tekst).toContain(t('groepdetail.deze_week_mislukt'));
     expect(tekst).not.toContain(t('lid.deze_week_nog_niet'));
+  });
+});
+
+describe('de adempauze en de weekpas op het groepsscherm (QS8-958)', () => {
+  it('toont bij een adempauze alleen dat woord, ook als er al iets gedaan is', async () => {
+    net.antwoord.data = [{ user_id: 'u-bram', bezig: true }, { user_id: 'u-cor', bezig: true }];
+    net.pauzes.data = [{ user_id: 'u-bram', soort: 'adempauze' }];
+    const tekst = (await scherm()).tekst();
+    expect(keer(tekst, t('lid.deze_week_bezig')), 'alleen Cor').toBe(1);
+    expect(tekst).toMatch(new RegExp(`Bram(?:(?!Cor).)*${t('lid.adempauze')}(?:(?!Cor).)*Cor`));
+    expect(net.pauzeArgs).toEqual([{ p_group_id: 'g-1' }]);
+  });
+
+  it('toont de adempauze ook bij wie geen rij over deze week heeft', async () => {
+    net.pauzes.data = [{ user_id: 'u-dee', soort: 'adempauze' }];
+    const tekst = (await scherm()).tekst();
+    expect(tekst).toMatch(new RegExp(`Dee.*${t('lid.adempauze')}`));
+  });
+
+  it('zet een weekpas naast wat er deze week gebeurt', async () => {
+    net.antwoord.data = [{ user_id: 'u-dee', bezig: false }];
+    net.pauzes.data = [{ user_id: 'u-dee', soort: 'weekpas' }];
+    const tekst = (await scherm()).tekst();
+    const deel = tekst.slice(tekst.indexOf('Dee'));
+    expect(deel).toContain(t('lid.deze_week_nog_niet'));
+    expect(deel).toContain(t('lid.weekpas'));
+  });
+
+  it('zegt van niemand "nog niet" als de pauzes niet geladen konden worden', async () => {
+    net.antwoord.data = [{ user_id: 'u-bram', bezig: false }];
+    net.pauzes = { data: null, error: { message: 'weg' } };
+    const tekst = (await scherm()).tekst();
+    expect(tekst).toContain('Bram');
+    expect(tekst).toContain(t('groepdetail.deze_week_mislukt'));
+    expect(tekst).not.toContain(t('lid.deze_week_nog_niet'));
+  });
+
+  it('gaat door zonder pauzes zolang de database de functie nog niet kent', async () => {
+    net.antwoord.data = [{ user_id: 'u-bram', bezig: true }];
+    net.pauzes = { data: null, error: { message: 'onbekend', code: 'PGRST202' } };
+    const tekst = (await scherm()).tekst();
+    expect(tekst).toContain(t('lid.deze_week_bezig'));
+    expect(tekst).not.toContain(t('groepdetail.deze_week_mislukt'));
   });
 });

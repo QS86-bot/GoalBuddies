@@ -1,6 +1,7 @@
 import type { WeekpasStand } from '../standen';
 import { describe, expect, it } from 'vitest';
 
+import { t } from '../i18n';
 import {
   FLOOR_MARK,
   kettingLabel,
@@ -350,12 +351,12 @@ describe('ledenrijLabel — de rij die over iemand anders gaat', () => {
     for (const streak of [0, 1, 7]) {
       const kaal = ledenrijLabel({ ...basis, streak });
       for (const closed of [false, true, null]) {
-        for (const breather of [false, true]) {
+        for (const pauze of [null, 'adempauze', 'weekpas'] as const) {
           const label = ledenrijLabel({
             ...basis,
             streak,
             closedThisPeriod: closed,
-            onBreather: breather,
+            pauze,
           });
 
           expect(label.startsWith(kaal), label).toBe(true);
@@ -397,18 +398,27 @@ describe('ledenrijLabel — de rij die over iemand anders gaat', () => {
   });
 
   it('laat de adempauze ook bij "geen antwoord" voorgaan', () => {
-    const label = ledenrijLabel({ ...basis, closedThisPeriod: null, onBreather: true });
+    const label = ledenrijLabel({ ...basis, closedThisPeriod: null, pauze: 'adempauze' });
 
-    expect(label).toBe(ledenrijLabel({ ...basis, onBreather: true }));
+    expect(label).toBe(ledenrijLabel({ ...basis, pauze: 'adempauze' }));
   });
 
   it('laat de adempauze voorgaan op het vinkje, net als de rij zelf', () => {
     // Anders leest een schermlezer twee toestanden voor waar het scherm er één
     // toont, en dan is het label geen weergave meer van wat er staat.
-    const label = ledenrijLabel({ ...basis, closedThisPeriod: true, onBreather: true });
-    const alleenPauze = ledenrijLabel({ ...basis, onBreather: true });
+    const label = ledenrijLabel({ ...basis, closedThisPeriod: true, dezeWeek: 'bezig', pauze: 'adempauze' });
+    const alleenPauze = ledenrijLabel({ ...basis, pauze: 'adempauze' });
 
     expect(label).toBe(alleenPauze);
+    expect(label.endsWith(`, ${t('lid.adempauze')}`)).toBe(true);
+  });
+
+  it('zet een weekpas naast de week van nu, en verdringt die niet (QS8-958)', () => {
+    const label = ledenrijLabel({ ...basis, closedThisPeriod: true, dezeWeek: 'bezig', pauze: 'weekpas' });
+
+    expect(label).toBe(
+      [ledenrijLabel(basis), t('lid.weekpas'), t('lid.afgerond'), t('lid.deze_week_bezig')].join(', '),
+    );
   });
 
   it('noemt de beste reeks alleen als hij hoger is dan de lopende', () => {
@@ -531,7 +541,7 @@ describe('de weekregel van een lid — QS8-927', () => {
   });
 
   it('zwijgt over de week tijdens een adempauze', () => {
-    const pauze = ledenrijLabel({ ...basis, onBreather: true });
-    expect(ledenrijLabel({ ...basis, onBreather: true, dezeWeek: 'nog_niet' })).toBe(pauze);
+    const pauze = ledenrijLabel({ ...basis, pauze: 'adempauze' });
+    expect(ledenrijLabel({ ...basis, pauze: 'adempauze', dezeWeek: 'nog_niet' })).toBe(pauze);
   });
 });

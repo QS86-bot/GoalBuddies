@@ -321,7 +321,7 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'groep-d
       expect(await vanBram()).toEqual([{ user_id: bram.id, bezig: false }]);
     }, TEST_TIMEOUT);
 
-    it('noemt een pauze nooit "nog niet", maar wel "bezig" als er toch iets gebeurde', async () => {
+    it('zegt over iemand met een lopende pauze niets, ook niet als er toch iets gebeurde', async () => {
       const pauze = (van: IsoDate) =>
         psql(`insert into breathers (user_id, goal_id, starts_cycle, ends_cycle) values ('${bram.id}', '${doel}', '${van}', '${van}')`);
       try {
@@ -330,7 +330,8 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'groep-d
         pauze(addDays(start, -3)); // een persoonlijke week die in deze groepsweek doorloopt
         expect(await vanBram()).toEqual([]);
         dienIn('now()');
-        expect(await vanBram()).toEqual([{ user_id: bram.id, bezig: true }]);
+        // Besluit V3 van 22-12-2026 (QS8-958, 0369): dan staat er alleen "Adempauze". Tot dan stond hier `bezig: true`.
+        expect(await vanBram()).toEqual([]);
       } finally {
         psql(`delete from breathers where goal_id = '${doel}'`);
       }
