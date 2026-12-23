@@ -197,10 +197,6 @@ export const CENSUS = {
     groepszichtbaar: true,
     kolommen: 'id, completion_id, approver_id, subject_id, group_id, status, comment, created_at',
   },
-  completions: {
-    groepszichtbaar: true,
-    kolommen: 'id, weekly_goal_id, user_id, achieved_level, note, attachment_url, cycle_start_date, submitted_at, superseded_by',
-  },
   daily_moves: {
     groepszichtbaar: true,
     kolommen: 'id, user_id, weekly_goal_id, body, visibility, local_date, created_at',

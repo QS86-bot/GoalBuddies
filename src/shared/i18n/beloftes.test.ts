@@ -409,6 +409,34 @@ describe('wat Beschermd belooft en wat het niet belooft (QS8-798, A57)', () => {
     expect(en['uitnodiging.klassement_team']).not.toMatch(/later|turn|admin/i);
   });
 
+  it('zegt bij elke koppeluitleg wanneer de groep je notities en foto\u2019s ziet (QS8-992)', () => {
+    // 0367: `note` en de bewijsfoto zijn voor een groepsgenoot alleen leesbaar zolang de week `pending` is.
+    const sleutels = [
+      'koppel.uitleg_beschermd',
+      'koppel.uitleg_open',
+      'deling.uitleg_beschermd',
+      'deling.uitleg_open',
+    ] as const;
+    for (const sleutel of sleutels) {
+      expect(nl[sleutel], `nl:${sleutel}`).toContain(
+        'Je notities en foto\u2019s alleen zolang een week op een oordeel wacht.',
+      );
+      expect(en[sleutel], `en:${sleutel}`).toContain(
+        'Your notes and photos only while a week is waiting for a verdict.',
+      );
+    }
+  });
+
+  it('belooft in geen enkele sleutel dat de groep je notities nooit ziet (QS8-992)', () => {
+    for (const [taal, catalogus] of [['nl', nl], ['en', en]] as const) {
+      for (const [sleutel, zin] of Object.entries(catalogus)) {
+        expect(zin, `${taal}:${sleutel}`).not.toMatch(
+          /niet je notities|je notities[^.]{0,60}(blijven|blijft) van jou|not your notes|your notes[^.]{0,60}stays? (yours|private)/i,
+        );
+      }
+    }
+  });
+
   it('houdt de persoonlijke totaaltelling privé en zegt dat ook', () => {
     for (const sleutel of BESCHERMD) {
       expect(nl[sleutel], `nl:${sleutel}`).toMatch(/persoonlijke (puntentotaal|totaal)/i);
