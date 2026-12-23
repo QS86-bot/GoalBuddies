@@ -27,9 +27,12 @@ import {
   useTerug,
   Wachtbalk,
   Sectie,
+  Toelichting,
+  Knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 import { AiToestemming, GevoeligheidsVraag, type Gevoeligheid } from '@/schermen/doel';
+import { MetProfiel } from '@/schermen/profiel';
 import type { AiToestemming as Toestemming } from '@/shared/aitoestemming';
 
 /**
@@ -171,112 +174,114 @@ export default function PlanUitEenZin() {
 
   return (
     <Screen title={t('plan.titel')} eyebrow={t('plan.eyebrow')} terug={{ naar: '/doelen' }}>
-      {stand.fase === 'klaar' ? (
-        <PlanVoorstel
-          plan={stand.plan}
-          bezig={bevestigen}
-          opnieuw={() => setStand({ fase: 'invoer' })}
-          bevestig={() => void bevestig(stand.plan)}
-        />
-      ) : (
-        <>
-          <Card>
-            <Field
-              label={t('plan.wat')}
-              hint={t('plan.wat_hint')}
-              value={zin}
-              onChangeText={(nieuw) => {
-                setZin(nieuw);
-                // ⚠️ Het antwoord ging over de vorige zin. Een "nee" bij "marathon lopen" is geen "nee" bij wat
-                //    er daarna getypt wordt.
-                setGevoelig(null);
-              }}
-              placeholder={t('plan.wat_voorbeeld')}
-              multiline
-              numberOfLines={2}
-            />
-
-            {/* ⚠️ Zie `app/doel/nieuw.tsx`: kalender, morgen als ondergrens. */}
-            {profiel === null ? null : (
-              <DatumKeuze
-                label={t('plan.wanneer')}
-                hint={t('plan.wanneer_hint')}
-                waarde={datum}
-                onKies={setDatum}
-                startDag={profiel.week_start_day as Weekday}
-                vandaag={localDateIn(profiel.tz, now())}
-                min={addDays(localDateIn(profiel.tz, now()), 1)}
-                optioneel
+      <MetProfiel>
+        {stand.fase === 'klaar' ? (
+          <PlanVoorstel
+            plan={stand.plan}
+            bezig={bevestigen}
+            opnieuw={() => setStand({ fase: 'invoer' })}
+            bevestig={() => void bevestig(stand.plan)}
+          />
+        ) : (
+          <>
+            <Card>
+              <Field
+                label={t('plan.wat')}
+                hint={t('plan.wat_hint')}
+                value={zin}
+                onChangeText={(nieuw) => {
+                  setZin(nieuw);
+                  // ⚠️ Het antwoord ging over de vorige zin. Een "nee" bij "marathon lopen" is geen "nee" bij wat
+                  //    er daarna getypt wordt.
+                  setGevoelig(null);
+                }}
+                placeholder={t('plan.wat_voorbeeld')}
+                multiline
+                numberOfLines={2}
               />
-            )}
-          </Card>
 
-          <Card>
-            <GevoeligheidsVraag waarde={gevoelig} onKies={setGevoelig} disabled={stand.fase === 'bezig'} />
-          </Card>
-
-          {gevoelig === 'ja' ? (
-            <AiToestemming
-              magVragen={magVragen}
-              bezig={stand.fase === 'bezig'}
-              onToestemming={() => void vraag('gevoelig_met_toestemming')}
-              onZelf={zelfInvullen}
-            />
-          ) : null}
-
-          {/*
-            ⚠️ **Ook dit scherm wacht twintig seconden, en het stond niet in
-               QS8-208.** Het issue noemt de Doelcoach en het weekdoelenscherm;
-               `tests/beloftes/wachten-op-de-coach.test.ts` leidt zijn lijst af
-               uit wie `fetchJob()` aanroept en vond er dus drie. Dat is precies
-               waarom die lijst niet uit twee bestandsnamen bestaat.
-          */}
-          {stand.fase === 'bezig' ? (
-            <Card nested>
-              <Wachtbalk
-                stappen={[
-                  t('wachten.stap_zin_lezen'),
-                  t('wachten.stap_doel_bedenken'),
-                  t('wachten.stap_nalopen'),
-                ]}
-                uitweg={
-                  <>
-                    <Button variant="stil" block onPress={zelfInvullen}>
-                      {t('wachten.liever_zelf')}
-                    </Button>
-                    <Caption>{t('wachten.liever_zelf_uitleg')}</Caption>
-                  </>
-                }
-              />
+              {/* ⚠️ Zie `app/doel/nieuw.tsx`: kalender, morgen als ondergrens. */}
+              {profiel === null ? null : (
+                <DatumKeuze
+                  label={t('plan.wanneer')}
+                  hint={t('plan.wanneer_hint')}
+                  waarde={datum}
+                  onKies={setDatum}
+                  startDag={profiel.week_start_day as Weekday}
+                  vandaag={localDateIn(profiel.tz, now())}
+                  min={addDays(localDateIn(profiel.tz, now()), 1)}
+                  optioneel
+                />
+              )}
             </Card>
-          ) : null}
 
-          {stand.fase === 'mislukt' ? (
-            <Card nested>
-              <Caption danger>{stand.melding}</Caption>
-              <Body muted>{t('plan.terugval_uitleg')}</Body>
-              <Button variant="secundair" block onPress={zelfInvullen}>
-                {t('plan.zelf_invullen')}
+            <Card>
+              <GevoeligheidsVraag waarde={gevoelig} onKies={setGevoelig} disabled={stand.fase === 'bezig'} />
+            </Card>
+
+            {gevoelig === 'ja' ? (
+              <AiToestemming
+                magVragen={magVragen}
+                bezig={stand.fase === 'bezig'}
+                onToestemming={() => void vraag('gevoelig_met_toestemming')}
+                onZelf={zelfInvullen}
+              />
+            ) : null}
+
+            {/*
+              ⚠️ **Ook dit scherm wacht twintig seconden, en het stond niet in
+                 QS8-208.** Het issue noemt de Doelcoach en het weekdoelenscherm;
+                 `tests/beloftes/wachten-op-de-coach.test.ts` leidt zijn lijst af
+                 uit wie `fetchJob()` aanroept en vond er dus drie. Dat is precies
+                 waarom die lijst niet uit twee bestandsnamen bestaat.
+            */}
+            {stand.fase === 'bezig' ? (
+              <Card nested>
+                <Wachtbalk
+                  stappen={[
+                    t('wachten.stap_zin_lezen'),
+                    t('wachten.stap_doel_bedenken'),
+                    t('wachten.stap_nalopen'),
+                  ]}
+                  uitweg={
+                    <>
+                      <Button variant="stil" block onPress={zelfInvullen}>
+                        {t('wachten.liever_zelf')}
+                      </Button>
+                      <Toelichting onderwerp={t('wachten.liever_zelf')} tekst={t('wachten.liever_zelf_uitleg')} />
+                    </>
+                  }
+                />
+              </Card>
+            ) : null}
+
+            {stand.fase === 'mislukt' ? (
+              <Card nested>
+                <Caption danger>{stand.melding}</Caption>
+                <Toelichting onderwerp={t('plan.zelf_invullen')} tekst={t('plan.terugval_uitleg')} />
+                <Button variant="secundair" block onPress={zelfInvullen}>
+                  {t('plan.zelf_invullen')}
+                </Button>
+              </Card>
+            ) : null}
+
+            {gevoelig === 'ja' ? null : (
+              <Button
+                variant="primair"
+                block
+                busy={stand.fase === 'bezig'}
+                disabled={!magVragen || gevoelig === null}
+                onPress={() => void vraag('niet_gevoelig')}
+              >
+                {t('plan.maak')}
               </Button>
-            </Card>
-          ) : null}
-
-          {gevoelig === 'ja' ? null : (
-            <Button
-              variant="primair"
-              block
-              busy={stand.fase === 'bezig'}
-              disabled={!magVragen || gevoelig === null}
-              onPress={() => void vraag('niet_gevoelig')}
-            >
-              {t('plan.maak')}
+            )}
+            <Button symbool="close" variant="stil" block onPress={terug}>
+              {t('plan.annuleren')}
             </Button>
-          )}
-          <Button variant="stil" block onPress={terug}>
-            {t('plan.annuleren')}
-          </Button>
-        </>
-      )}
+          </>
+        )}
+      </MetProfiel>
     </Screen>
   );
 }
@@ -354,12 +359,14 @@ function PlanVoorstel({
         </Sectie>
       </Card>
 
-      <Button variant="primair" block busy={bezig} onPress={bevestig}>
-        {t('plan.goed_zo')}
-      </Button>
-      <Button variant="stil" block onPress={opnieuw}>
-        {t('plan.anders')}
-      </Button>
+      <Knoppenrij>
+        <Button variant="primair" busy={bezig} onPress={bevestig}>
+          {t('plan.goed_zo')}
+        </Button>
+        <Button variant="stil" onPress={opnieuw}>
+          {t('plan.anders')}
+        </Button>
+      </Knoppenrij>
     </>
   );
 }

@@ -41,10 +41,9 @@ export function Beginschermbanner() {
 
   return (
     <Card nested>
-      <Sectie kop={t('installeren.ios_titel')} hulp={t('installeren.ios_stappen')}>
+      <Sectie kop={t('installeren.ios_titel')} toelichting={t('installeren.ios_stappen')}>
         <Pictogramknop
           glyph="close"
-          tekst={t('installeren.ios_sluit')}
           accessibilityLabel={t('installeren.ios_sluit')}
           onPress={sluit}
         />

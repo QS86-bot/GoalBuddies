@@ -56,7 +56,8 @@ describe.each(UITERLIJK_IDS.flatMap((id) => MODI.map((m) => [id, m] as const)))(
 describe('de vorm zelf, gelijk voor elk uiterlijk', () => {
   it('heeft de hoeken 2, 3 en 4 en de pil', () => {
     expect(radius).toEqual({ sm: 2, base: 3, md: 4, pill: 999 });
-    expect([vorm.knop, vorm.veld, vorm.kaart, vorm.paneel]).toEqual([2, 3, 3, 4]);
+    // QS8-1026: één hoek voor het blok en alles wat je aantikt of invult, en die hoek is die van het blok.
+    expect(vorm).toEqual({ hoek: radius.md });
   });
 
   it('heeft de ruimte van de tracker: paneel 10/13, veld 6/10, kaart 9/12 en 11 tussen de blokken', () => {
