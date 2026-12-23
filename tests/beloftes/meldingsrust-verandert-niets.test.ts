@@ -19,7 +19,7 @@ import { zonderCommentaar } from '../../scripts/zonder-commentaar.mjs';
  *    zegt zijn eigen foutmelding waarom.
  *
  * ⚠️ **Smaller sinds QS8-976 (23-12-2026):** de pushmelding bij een por komt alleen bij `direct` (besluit Quinten), dus
- *    die ene stap in de job en migratie 0370 lezen de kolom wél. Voor al het andere geldt de belofte onverkort: het
+ *    die ene stap in de job en migratie 0380 lezen de kolom wél. Voor al het andere geldt de belofte onverkort: het
  *    groepsnieuws en de andere soorten zien de kolom niet.
  *
  * IJKING — met de hand, 21-12-2026: `p.meldingsrust` in `groepsdigest_voor()` (0310) of een lezing in
@@ -47,9 +47,9 @@ describe('meldingsrust verandert niets aan wat er verstuurd wordt (QS8-933)', ()
     expect(lezers, 'een verzender leest meldingsrust: QS8-938 hoort die test te vervangen').toEqual([]);
   });
 
-  it('geen migratie behalve 0369 en de por (0370) noemt de kolom', () => {
+  it('geen migratie behalve 0379 en de por (0380) noemt de kolom', () => {
     const noemers = bestanden('supabase/migrations', /\.sql$/)
-      .filter((p) => !p.includes('0369_') && !p.includes('0370_'))
+      .filter((p) => !p.includes('0379_') && !p.includes('0380_'))
       .filter((p) => readFileSync(p, 'utf8').includes('meldingsrust'));
 
     expect(noemers, 'een SQL-functie of trigger leest meldingsrust: QS8-938 hoort die test te vervangen').toEqual([]);
@@ -70,9 +70,9 @@ describe('meldingsrust verandert niets aan wat er verstuurd wordt (QS8-933)', ()
     expect(regels.match(/\.meldingsrust\b/g)).toHaveLength(1);
   });
 
-  it('0370 leest de kolom alleen voor de por en in de view, en raakt de groepsdigest niet aan', () => {
+  it('0380 leest de kolom alleen voor de por en in de view, en raakt de groepsdigest niet aan', () => {
     const sql = readFileSync(
-      join(WORTEL, 'supabase/migrations/0370_een_pushmelding_bij_een_por.sql'), 'utf8',
+      join(WORTEL, 'supabase/migrations/0380_een_pushmelding_bij_een_por.sql'), 'utf8',
     ).replace(/--.*$/gm, '');
     expect(sql.match(/pr\.meldingsrust = 'direct'/g)).toHaveLength(1);
     expect(sql).not.toContain('groepsdigest_');

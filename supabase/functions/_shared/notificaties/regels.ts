@@ -57,7 +57,7 @@ export type Melding =
   | 'commitment_reverted'
   /** QS8-755: één positieve dagmelding per groep. Standaard uit (0310). */
   | 'group_digest'
-  /** QS8-976: een groepsgenoot porde je. Zonder naam of groep. Standaard uit (0370). */
+  /** QS8-976: een groepsgenoot porde je. Zonder naam of groep. Standaard uit (0380). */
   | 'por_received';
 
 /**
@@ -877,7 +877,7 @@ export function meldingsrustVelden(keuze: Meldingsrust): { readonly meldingsrust
 /**
  * Mag er voor dit profiel een pushmelding bij een por — QS8-976. Opt-in, en alleen bij `direct`.
  *
- * ⚠️ De database beslist (`porpush_voor()`, 0370); dit spaart alleen de vraag uit voor wie hem niet wil.
+ * ⚠️ De database beslist (`porpush_voor()`, 0380); dit spaart alleen de vraag uit voor wie hem niet wil.
  */
 export function porpushToegestaan(profiel: {
   readonly notify_por: boolean;

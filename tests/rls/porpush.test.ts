@@ -3,13 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * De pushmelding bij een por houdt zijn beloftes in de database — QS8-976, migratie 0370.
+ * De pushmelding bij een por houdt zijn beloftes in de database — QS8-976, migratie 0380.
  *
  * ⚠️ **De belofte is er een van het geheel:** er gaat niets de deur uit zolang de vlag uit staat, zonder jouw opt-in of
  *    bij Samenvatting, en nooit over een por die je in de app niet zou zien. De job vraagt, `porpush_voor()` beslist en
  *    de trigger op `notifications_sent` houdt dezelfde grens. Elk geval hieronder leest allebei.
  *
- * ⚠️ **De poorten van `mijn_porren()` (0368) zijn hier overgeschreven en kunnen dus uit elkaar lopen.** Daarom leest elk
+ * ⚠️ **De poorten van `mijn_porren()` (0378) zijn hier overgeschreven en kunnen dus uit elkaar lopen.** Daarom leest elk
  *    geval over een por ook `mijn_porren()`: wat de app niet toont, mag niet bellen.
  *
  * ⚠️ Via psql met een rolwissel, zoals `groepsdigest.test.ts`. Elk scenario wordt teruggerold.
@@ -93,7 +93,7 @@ rollback;
 const JA = 'true/ok';
 const NEE = 'false/P0001';
 
-describe.skipIf(!beschikbaar)('de pushmelding bij een por (0370)', () => {
+describe.skipIf(!beschikbaar)('de pushmelding bij een por (0380)', () => {
   it('staat uit zoals de migratie hem achterlaat, ook met opt-in en een verse por', () => {
     const u = scenario(`
       update profiles set notify_por = true where id = pg_temp.id('carol');

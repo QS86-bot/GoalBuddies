@@ -279,7 +279,7 @@ const REGISTER: Readonly<Record<string, Rij>> = {
     archief: false,
     open: false,
     reden:
-      'Vraagt of de ontvanger een pushmelding over een por mag krijgen (0370, QS8-976). Twee lidmaatschapstoetsen, ' +
+      'Vraagt of de ontvanger een pushmelding over een por mag krijgen (0380, QS8-976). Twee lidmaatschapstoetsen, ' +
       'gever en ontvanger, precies zoals `mijn_porren()`: wat de kaart op Vandaag niet toont, mag ook niet bellen. ' +
       'Geen archieftoets, om dezelfde reden: het gaat om een por die er al ligt. Alleen voor `service_role`.',
   },

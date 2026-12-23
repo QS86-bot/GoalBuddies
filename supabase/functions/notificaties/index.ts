@@ -193,9 +193,9 @@ interface Profiel {
   notify_commitment_witness: boolean;
   /** Opt-in groepsdagmelding (migratie 0310, QS8-755); standaard false. */
   notify_group_digest: boolean;
-  /** Opt-in pushmelding bij een por (migratie 0370, QS8-976); standaard false. */
+  /** Opt-in pushmelding bij een por (migratie 0380, QS8-976); standaard false. */
   notify_por: boolean;
-  /** `direct` of `samenvatting` (migratie 0369). Alleen de porpush leest dit. */
+  /** `direct` of `samenvatting` (migratie 0379). Alleen de porpush leest dit. */
   meldingsrust: string;
   /** Het stille venster in hele uren (migratie 0238, QS8-406). */
   quiet_from: number | null;
@@ -1584,7 +1584,7 @@ async function openBeoordelingen(
   return gevonden.map((r) => ({ completionId: r.completion_id, naam: r.owner_name ?? '' }));
 }
 
-/** Hoort deze gebruiker nu een porpush te krijgen, via `porpush_voor()` (0370)? Bij een fout: nee. */
+/** Hoort deze gebruiker nu een porpush te krijgen, via `porpush_voor()` (0380)? Bij een fout: nee. */
 async function porpushVoor(db: Db, userId: string, lokaleDatum: string): Promise<boolean> {
   const { data, error } = await (db as unknown as {
     rpc: (n: string, a: object) => Promise<{ data: unknown; error: { message: string } | null }>;

@@ -1,4 +1,4 @@
--- 0370_een_pushmelding_bij_een_por.sql — een pushmelding als een groepsgenoot je port, achter een vlag die uit staat (QS8-976)
+-- 0380_een_pushmelding_bij_een_por.sql — een pushmelding als een groepsgenoot je port, achter een vlag die uit staat (QS8-976)
 --
 -- ROLLBACK-PAD (eerst de vorige versie van de Edge Function `notificaties` terugzetten: de nieuwe leest `notify_por`):
 --   drop trigger if exists notifications_sent_porpush_grens on public.notifications_sent;
@@ -14,7 +14,7 @@
 --       'commitment_witness','commitment_reverted','group_digest'));
 --   revoke update (notify_por) on public.profiles from authenticated;
 --   -- `create or replace view` kan geen kolom laten vallen: drop view public.mijn_profiel en opnieuw aanmaken met de
---   -- kolommen van 0369, `alter view … owner to postgres` en `grant select … to authenticated`. Pas daarna:
+--   -- kolommen van 0379, `alter view … owner to postgres` en `grant select … to authenticated`. Pas daarna:
 --   alter table public.profiles drop column if exists notify_por;
 --
 -- ⚠️ **Wacht op de volgende productie-uitrol en op Quintens "backup gedaan"** (docs/PROMPT-SESSIE.md §12d): een CHECK en
@@ -27,7 +27,7 @@
 -- Waar dit vandaan komt
 -- ---------------------------------------------------------------------------
 --
--- Een por (0368) zie je alleen als je de app opent. Besluit Quinten, 23-12-2026 op QS8-976: hij mag ook als pushmelding
+-- Een por (0378) zie je alleen als je de app opent. Besluit Quinten, 23-12-2026 op QS8-976: hij mag ook als pushmelding
 -- komen. Die zegt "Een groepsgenoot denkt aan je." en verder niets: geen naam, geen groep.
 --
 -- ⚠️⚠️ **Standaard uit, tweemaal.** `porpush_aan()` geeft `false`: dit is een uitgaande stroom naar echte mensen, dus
@@ -37,7 +37,7 @@
 -- ⚠️ **`porpush_voor()` geeft ja of nee.** Geen gever, geen groep, geen aantal: wat de job niet krijgt, kan niet in een
 --    melding belanden. De gever krijgt nergens te horen of er iets verstuurd is.
 --
--- ⚠️ **Dezelfde poorten als `mijn_porren()` (0368), met 24 in plaats van 48 uur.** Een push over een por die je in de app
+-- ⚠️ **Dezelfde poorten als `mijn_porren()` (0378), met 24 in plaats van 48 uur.** Een push over een por die je in de app
 --    niet ziet, zou een ingetrokken ja, een blokkade of "niet porren" omzeilen. `tests/rls/porpush.test.ts` legt de
 --    twee per poort naast elkaar.
 --
@@ -81,7 +81,7 @@ comment on column public.profiles.notify_por is
 
 grant update (notify_por) on public.profiles to authenticated;
 
--- Kolomlijst van 0369, met de nieuwe kolom achteraan.
+-- Kolomlijst van 0379, met de nieuwe kolom achteraan.
 create or replace view public.mijn_profiel
   with (security_invoker = false, security_barrier = true) as
   select id,

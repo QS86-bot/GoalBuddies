@@ -1,6 +1,6 @@
 # Een por belt hooguit één keer en zegt niet wie
 
-**Datum:** 23-12-2026 · **Issue:** QS8-976 · **Migratie:** 0370, gestapeld op 0367, 0368 en 0369
+**Datum:** 23-12-2026 · **Issue:** QS8-976 · **Migratie:** 0380, gestapeld op 0370, 0378 en 0379
 
 ## Besluiten van Quinten (23-12-2026, op QS8-976)
 

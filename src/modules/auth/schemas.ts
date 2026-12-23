@@ -263,7 +263,7 @@ export const profielSchema = z.object({
    * alleen een tekst, zodat `auth` niet van `notifications` afhangt.
    */
   meldingsrust: z.enum(['direct', 'samenvatting']),
-  /** Pushmelding bij een por — QS8-976, migratie 0370. Opt-in; alleen voor de eigenaar leesbaar. */
+  /** Pushmelding bij een por — QS8-976, migratie 0380. Opt-in; alleen voor de eigenaar leesbaar. */
   notify_por: z.boolean(),
   feeling_own: z
     .string()
