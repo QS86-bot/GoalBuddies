@@ -47,6 +47,7 @@ import { psql, stackBeschikbaarOfFaal } from './psql-stack';
  *   `verlopen_todofotos`: geen dag wachten · geen rijtoets · half account · elke emmer
  *                                                    → bestand zonder rij · bewaarde foto · half account · andere emmer
  *   de eigenaartoets uit een van beide telfuncties    → een ander merkt niet dat je aan je grens zit
+ *   statistiek op `todo_fotos` · op `foto_id`        → de schatting van de planner (elk apart)
  *   `verlopen_todofotos` uitvoerbaar · emmer publiek → alleen de server · prive
  *
  * ⚠️ Drie mutaties bleven groen, en dat hoort: de eigenaartoets in de insert-policy (de emmer verbergt het bestand van
@@ -336,6 +337,26 @@ describe.skipIf(!rlsTestsConfigured || !STACK)('een foto in To-do met spelden', 
       // En voor jezelf gelden ze nog, ook onder je eigen token.
       expect((await schrijfFoto(los(wie), wie.id, pad)).error?.code).toBe('23514');
       expect(als(wie, `insert into storage.objects (bucket_id, name) values ('todofotos', '${pad}');`)).toMatch(/Te veel foto/);
+    }, TIJD);
+
+    it('de schatting van de planner zegt een ander niet hoeveel foto\'s of spelden je hebt', async () => {
+      const wie = await createTestUser('todofoto-schatting');
+      const f = await foto(wie);
+      for (let i = 1; i < 10; i += 1) await foto(wie);
+      const gezet = await schrijfSpeld(los(wie), { taakId: await taak(wie), userId: wie.id }, { fotoId: f.id, ...PLEK });
+      expect(code(gezet)).toBe('ok');
+      psql('analyze public.todo_fotos; analyze public.todo_details;');
+      const schatting = async (tabel: string, kolom: string, waarde: string) => {
+        const uit = await los(bob).from(tabel).select('*', { count: 'planned', head: true }).eq(kolom, waarde);
+        expect(uit.error).toBeNull();
+        return uit.count;
+      };
+      const niets = '00000000-0000-4000-8000-000000000000';
+      expect(await schatting('todo_fotos', 'user_id', wie.id)).toBe(await schatting('todo_fotos', 'user_id', niets));
+      // Voor de spelden verbergt de policy het verschil bij weinig rijen; daarom hier de oorzaak zelf.
+      const kolommen = `select count(*) from pg_statistic
+        where starelid in ('public.todo_fotos'::regclass, 'public.todo_details'::regclass)`;
+      expect(psql(kolommen).trim()).toBe('0');
     }, TIJD);
 
     it('een plek buiten de foto kan niet, de randen wel', async () => {

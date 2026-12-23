@@ -35,6 +35,9 @@ niet onder je handen verdwijnt. ⚠️ Dit werkt pas als `rollover` opnieuw gede
 De twee tellers (dagrem en plafond) kijken eerst of de map van de aanroeper is. Een trigger draait voor de policy, en zonder
 die toets verklapt de foutcode dat een ander aan zijn grens zit (security-review, met de hand gebroken).
 
+Net als bij de datum en de omschrijving (QS8-906) staat de planner-statistiek op `todo_fotos` en de speldkolommen uit:
+met `count=planned` telt Postgres anders andermans rijen mee.
+
 ## Wat niet gemeten is
 
 - De camera en de toestemmingsvraag op een echt toestel.

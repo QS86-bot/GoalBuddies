@@ -252,6 +252,20 @@ alter table public.todo_details add constraint todo_details_op_eigen_foto
 create index if not exists todo_details_foto_idx
   on public.todo_details (foto_id, user_id);
 
+-- ⚠️ Geen statistiek, zoals op de andere kolommen sinds 0367: met `count=planned` telt de planner ook andermans rijen.
+do $$
+declare v_kolom record;
+begin
+  for v_kolom in
+    select a.attrelid::regclass as tabel, a.attname as naam
+      from pg_attribute a
+     where a.attrelid in ('public.todo_details'::regclass, 'public.todo_fotos'::regclass)
+       and a.attnum > 0 and not a.attisdropped
+  loop
+    execute format('alter table %s alter column %I set statistics 0', v_kolom.tabel, v_kolom.naam);
+  end loop;
+end $$;
+
 grant insert (foto_id, speld_x, speld_y) on table public.todo_details to authenticated;
 grant update (foto_id, speld_x, speld_y) on table public.todo_details to authenticated;
 

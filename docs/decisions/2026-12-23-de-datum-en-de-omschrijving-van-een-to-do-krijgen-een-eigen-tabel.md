@@ -46,8 +46,11 @@ omschrijvingen met verzonnen taak-ids lieten de tabel groeien van 24 kB naar
 
 **Een rem van twintig omschrijvingen per verzoek.** De sleutel begrenst de rijen
 en niet het schrijven. 📏 Met 200 eigen taken schreef een PATCH van 8 kB 1,6 MB,
-onbeperkt te herhalen. De rem telt alleen `tekst`, zodat een groep verlaten nooit
-stukloopt op het sluiten van de delingen.
+onbeperkt te herhalen. Ook delen en intrekken tellen mee. Wat een andere trigger
+schrijft telt niet, zodat een groep verlaten nooit stukloopt.
+
+**Geen statistiek op de twee tabellen.** Met `count=planned` las een ander de
+schatting van de planner, en die was precies het aantal datums. 📏 `*/24` bij 24.
 
 **Delen is een kolomgrant met een policy en geen RPC.** Dat wijkt af van de taak
 zelf (`zet_taakzichtbaarheid()`). De policy laat alleen de groep toe waar de taak
@@ -56,6 +59,18 @@ al mee gedeeld is. De vraag staat op de agenda in `docs/ENGINEER-REVIEW.md`.
 **`deelOmschrijving()` krijgt de groep en geen `true`.** Is de taak intussen op
 een ander toestel met een andere groep gedeeld, dan weigert de database. Met een
 `true` zou de tekst opengaan voor een groep die niet op het scherm stond.
+
+**Niet in een teamgroep en niet in een automatisch gevormde groep.** Besluit van
+Quinten op 23-12-2026 (optie B). De taak zelf delen kan daar wel. De
+UPDATE-policy weigert het delen, en de SELECT-policy stelt dezelfde vraag: een
+deling die er toch staat, blijft dicht.
+
+**Ook niet in een groep die vindbaar is of ooit was.** Tweede besluit van Quinten
+op 23-12-2026. 📏 In de security-review las een onbekende na toelating een
+omschrijving die eerder met vrienden gedeeld was. Een eerdere deling gaat dus
+dicht zodra de groep vindbaar wordt, en blijft dat als de beheerder het weer
+uitzet: de toegelaten leden blijven. "Ooit" komt uit `group_events`, waar elke
+wissel een `discoverable_changed` schrijft; er is geen nieuwe kolom bij gekomen.
 
 **De trigger sluit bij elke wissel van groep, ook van prive naar een groep.**
 📏 Nagespeeld met twee sessies: loopt het intrekken van de taak nog terwijl het
@@ -74,11 +89,12 @@ bijwerken.
 
 ## Wat er nog open staat
 
+- In een gearchiveerde groep kan een al gedeelde taak nog zijn omschrijving
+  delen; een nieuwe taak delen kan daar niet. Het publiek wordt niet groter.
 - `src/lib/database.types.ts` kent de tabellen pas na de uitrol. Tot dan leest
   `src/modules/todos/taakvelden.ts` ongetypeerd, met een wekker in
   `tests/beloftes/typebrug-register.ts`.
-- **Vraag aan Quinten:** mag de omschrijving naar elke groep waarmee je de taak
-  deelt, ook een teamgroep of een automatisch gevormde groep? Vandaag staat er
-  geen extra beperking in. Er is nog geen scherm dat kan delen.
-- Er is nog geen scherm waarop een groepsgenoot een gedeelde taak ziet. Een
-  gedeelde omschrijving heeft dus ook na QS8-908 nog geen lezer in de app.
+- Er is nog geen scherm waarop een groepsgenoot een gedeelde taak ziet; dat is
+  QS8-1013. Tot dan heeft een gedeelde omschrijving geen lezer in de app.
+- QS8-908 toont de schakelaar niet bij een teamgroep, een automatisch gevormde
+  groep of een groep die vindbaar is of was. De database weigert daar met 42501.
