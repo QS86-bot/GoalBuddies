@@ -117,11 +117,8 @@ export default function Samen() {
   return <SamenScherm key={bezoek} />;
 }
 
-function SamenScherm() {
-  const { doel, groep: gevraagd } = useLocalSearchParams<{ doel?: string; groep?: string }>();
-  const router = useRouter();
-
-  const doelId = doel ?? '';
+/** Wat het scherm over dit doel leest: de groepen (en of het doel bestaat) en de deelstand. */
+function useSamenLading(doelId: string) {
   const { data, loading, error, herlaad } = useAsync(
     doelId === '' ? null : () => laad(doelId),
     [doelId],
@@ -129,6 +126,16 @@ function SamenScherm() {
 
   // Eén keer gelezen voor de groepen én de buddyzoek-kaart: allebei hangen ze aan hetzelfde antwoord (QS8-977).
   const lading = useDeelstand(doelId, herlaad);
+
+  return { data, loading, error, herlaad, lading };
+}
+
+function SamenScherm() {
+  const { doel, groep: gevraagd } = useLocalSearchParams<{ doel?: string; groep?: string }>();
+  const router = useRouter();
+
+  const doelId = doel ?? '';
+  const { data, loading, error, herlaad, lading } = useSamenLading(doelId);
 
   // ⚠️ `replace` en geen `push`: terugtikken naar het scherm dat net een doel
   //    heeft aangemaakt, levert bij een tweede druk een tweede doel op.
