@@ -1,4 +1,4 @@
--- 0419_een_stem_die_nog_kan_komen_houdt_de_stempel_tegen_per_open_week.sql — de stempel kijkt per open
+-- 0428_een_stem_die_nog_kan_komen_houdt_de_stempel_tegen_per_open_week.sql — de stempel kijkt per open
 -- voltooiing of de eigenaar de laatste stem wegnam die nog kon komen (QS8-1027).
 --
 -- ⚠️ VOORLOPIG NUMMER. Deze migratie is gebouwd op batch #1055 (E2, 0367–0418) en wordt in ronde 2 hernummerd.
@@ -36,7 +36,7 @@
 --    *Een eerlijke eigenaar die iemand verwijdert die nooit reageert, moet ook opnieuw indienen; dat is bewust.*
 --
 -- 📏 De bevinding van de review, nagemeten met echte JWT's: quorum 2, de eigenaar zet B1 eruit **vóór** iemand
---    stemt. Een eerste vorm van 0419 vroeg "kan er nog iemand stemmen" en zag B2: geen stempel. B2 keurt goed,
+--    stemt. Een eerste vorm van 0428 vroeg "kan er nog iemand stemmen" en zag B2: geen stempel. B2 keurt goed,
 --    1 van 2, en na zeven dagen `approved`, +2. En: B1 eruit, opnieuw indienen, en `bevries_goedkeuringsdrempel()`
 --    bevroor `least(2, 1) = 1` — B2 keurt goed en de week is meteen `approved`, zonder termijn.
 --
@@ -201,7 +201,7 @@ $$;
 comment on function public.drempel_haalbaar(uuid, uuid, uuid, uuid) is
   'Is de bevroren drempel van deze voltooiing in een gekoppelde actieve groep nog te halen: gedaan plus wie nog '
   'kan stemmen (niet gestemd, of om toelichting gevraagd) tegen approvals_required. Met p_groep/p_lid de toestand '
-  'vóór de handeling (0419, QS8-1027 (a)).';
+  'vóór de handeling (0428, QS8-1027 (a)).';
 
 revoke all on function public.drempel_haalbaar(uuid, uuid, uuid, uuid) from public, anon, authenticated;
 
@@ -253,7 +253,7 @@ $$;
 
 comment on function public.beoordelaar_valt_weg(uuid, uuid, uuid, uuid) is
   'Maakte deze handeling het doel onbeoordeelbaar, of de bevroren drempel van een open voltooiing onbereikbaar? '
-  'Ervoor = erna plus p_lid (of de actieve leden van p_groep); zie drempel_haalbaar() (0419, QS8-1027 (a)).';
+  'Ervoor = erna plus p_lid (of de actieve leden van p_groep); zie drempel_haalbaar() (0428, QS8-1027 (a)).';
 
 revoke all on function public.beoordelaar_valt_weg(uuid, uuid, uuid, uuid) from public, anon, authenticated;
 
@@ -279,7 +279,7 @@ begin
   update goals
      set losgekoppeld_op = now(),
          -- ⚠️ Alleen als de eigenaar het zelf doet, uit een actieve groep, en daarmee de laatste wegnam die dit
-         --    doel of een open week ervan nog kon beoordelen (0419). Vertrok de buddy al uit zichzelf, of had
+         --    doel of een open week ervan nog kon beoordelen (0428). Vertrok de buddy al uit zichzelf, of had
          --    iedereen in deze groep al gestemd terwijl er elders nog een stem kan komen, dan nam de eigenaar
          --    niemand weg.
          beoordelaar_weggehaald_op =
@@ -316,7 +316,7 @@ begin
    where g.owner_id = auth.uid()
      and exists (select 1 from goal_group_links l
                   where l.goal_id = g.id and l.group_id = new.id)
-     -- ⚠️ 0419: de leden van deze groep vallen weg; stempel als dat de laatste waren die dit doel of een open
+     -- ⚠️ 0428: de leden van deze groep vallen weg; stempel als dat de laatste waren die dit doel of een open
      --    week ervan nog konden beoordelen.
      and beoordelaar_valt_weg(g.id, g.owner_id, new.id, null);
 
@@ -355,7 +355,7 @@ begin
      and exists (select 1 from goal_group_links l
                   join groups gr on gr.id = l.group_id
                   where l.goal_id = g.id and l.group_id = v_groep and gr.status = 'active')
-     -- ⚠️ 0419: per open week. Een lid dat al stemde eruit zetten terwijl er nog een stem kan komen, neemt
+     -- ⚠️ 0428: per open week. Een lid dat al stemde eruit zetten terwijl er nog een stem kan komen, neemt
      --    niemand weg; het lid dat nog kon stemmen wel, ook als er een ander lid blijft dat al stemde.
      and beoordelaar_valt_weg(g.id, g.owner_id, v_groep, v_lid);
 

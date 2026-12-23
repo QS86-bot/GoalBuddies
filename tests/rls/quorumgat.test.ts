@@ -1,5 +1,5 @@
 /**
- * Het quorumgat: de eigenaar zet de buddy die nog niet stemde eruit (QS8-1027, migratie 0419).
+ * Het quorumgat: de eigenaar zet de buddy die nog niet stemde eruit (QS8-1027, migratie 0428).
  *
  * 📏 **Gemeten door de security-review van 0394**, op de lokale stack: quorum 2, B2 keurt goed (1 van 2), de
  *    eigenaar zet B1 eruit, `heeft_nog_beoordelaar()` ziet B2 nog en stempelt niet, en na zeven dagen keurt
@@ -452,7 +452,7 @@ describe.skipIf(!rlsTestsConfigured)('de eigenaar haalt de stem weg die nog kon 
 
   /**
    * ⚠️⚠️ **Besluit (a) van Quinten (23-12, reactie op QS8-1027): de volgorde maakt niet uit.** De security-review
-   *    vond dat een eerste vorm van 0419 alleen "eerst stemmen, dan eruit zetten" dicht had. Een stempel komt er
+   *    vond dat een eerste vorm van 0428 alleen "eerst stemmen, dan eruit zetten" dicht had. Een stempel komt er
    *    zodra het eruit zetten de bevroren drempel onbereikbaar maakt, ook als er daarna nog iemand kan stemmen.
    */
   describe('de volgorde maakt niet uit: eerst eruit zetten, dan stemmen (besluit (a))', () => {
@@ -529,7 +529,7 @@ describe.skipIf(!rlsTestsConfigured)('de eigenaar haalt de stem weg die nog kon 
   /**
    * ⚠️ **De tweede route uit besluit (a): opnieuw indienen.** `bevries_goedkeuringsdrempel()` bevroor bij een
    *    nieuwe indiening `least(quorum, wie er nog is)`, dus na een buddy eruit zetten zakte de drempel en keurde de
-   *    overgebleven buddy de week meteen goed, zonder termijn. 0419 legt een ondergrens: de drempel van de vorige
+   *    overgebleven buddy de week meteen goed, zonder termijn. 0428 legt een ondergrens: de drempel van de vorige
    *    indiening, met eruit gezette leden meegeteld.
    */
   describe('opnieuw indienen laat de drempel niet zakken door een eruit gezette buddy', () => {

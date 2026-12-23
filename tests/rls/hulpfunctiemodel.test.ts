@@ -322,9 +322,9 @@ const REGISTER: Readonly<Record<string, Rij>> = {
     archief: false,
     open: false,
     reden:
-      'De vraag van de drie stempeltriggers (0419, QS8-1027): wie de handeling weghaalde, `= active` zoals ' +
+      'De vraag van de drie stempeltriggers (0428, QS8-1027): wie de handeling weghaalde, `= active` zoals ' +
       'heeft_nog_beoordelaar() en vastgelopen_goedkeuringen(). De groepsstatus toetsen de triggers zelf, en per open ' +
-      'voltooiing beslist drempel_haalbaar(). Vervangt groep_had_beoordelaar() (0394), die 0419 dropt.',
+      'voltooiing beslist drempel_haalbaar(). Vervangt groep_had_beoordelaar() (0394), die 0428 dropt.',
   },
   drempel_haalbaar: {
     nietInactief: 0,
@@ -332,7 +332,7 @@ const REGISTER: Readonly<Record<string, Rij>> = {
     archief: false,
     open: false,
     reden:
-      'Is de bevroren drempel nog te halen (0419, QS8-1027, besluit (a))? Wie nog kan stemmen is een actief lid ' +
+      'Is de bevroren drempel nog te halen (0428, QS8-1027, besluit (a))? Wie nog kan stemmen is een actief lid ' +
       'van een actieve groep, `= active` op beide, de verzameling van vastgelopen_goedkeuringen(). Een adempauze ' +
       'telt dus niet, net als daar; vereiste_goedkeuringen() telt `<> inactive` en blijft de bron van de drempel.',
   },

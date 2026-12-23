@@ -1,7 +1,7 @@
 # Afdrukken QS8-1027
 
 Het blok "Wacht nog op je buddy" op Vandaag, 390 breed, dubbele pixeldichtheid, uiterlijk B en C-baai, licht en donker. Het gaat om
-een week met een stempel (0419, besluit (a)) terwijl er nog wel een buddy in de groep zit.
+een week met een stempel (0428, besluit (a)) terwijl er nog wel een buddy in de groep zit.
 
 - `nu-*`: wat de eigenaar vandaag ziet, namelijk niets bijzonders. De week blijft "wacht op je buddy" zonder uitleg.
 - `A-*`: voorstel A (advies): "Door een wijziging in je groep kan deze week niet meer genoeg goedkeuringen krijgen. Hij wordt

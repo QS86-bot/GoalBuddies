@@ -7,7 +7,7 @@ voltooiing*, en 0394 blijft zoals hij is. Daarna **optie (a)** op de blokkerende
 op QS8-1027, grens 1): *een week krijgt een stempel zodra het uit de groep zetten van een buddy de bevroren drempel
 onbereikbaar maakt. De eigenaar moet dan opnieuw indienen. Een eerlijke eigenaar die iemand verwijdert die nooit
 reageert, moet ook opnieuw indienen; dat is bewust zo gekozen.*
-**Migratie:** `0419_een_stem_die_nog_kan_komen_houdt_de_stempel_tegen_per_open_week.sql`. ⚠️ Het nummer is voorlopig: de
+**Migratie:** `0428_een_stem_die_nog_kan_komen_houdt_de_stempel_tegen_per_open_week.sql`. ⚠️ Het nummer is voorlopig: de
 tak staat op batch #1055 (0367–0418) en landt via ronde 2 van E2, waar hij hernummerd wordt.
 
 ## Wat er mis was
@@ -109,7 +109,7 @@ Daarbij hoort de waarschuwing dat een tekst "dien opnieuw in" in dit geval niet 
 
 ## Ijking
 
-Elke grendel is apart gebroken op de lokale stack, met een gemuteerde kopie van 0419 via `psql` en daarna de echte terug.
+Elke grendel is apart gebroken op de lokale stack, met een gemuteerde kopie van 0428 via `psql` en daarna de echte terug.
 Daarbij is gekeken **welke** test rood werd, over `quorumgat.test.ts` en `vastgelopen.test.ts` samen (72 tests voor H1–H6,
 77 na ronde 2; H7–H9 zijn na ronde 2 opnieuw gedraaid):
 
@@ -179,10 +179,10 @@ Ronde 3 vond ook twee besluitvragen, die aan Quinten zijn voorgelegd en als rij 
 
 - **Een kritische buddy eruit zetten nadat een ander zelf vertrok.** Neem quorum 3: B3 vertrekt zelf, B1 vraagt om
   toelichting, en O zet B1 eruit. Er komt geen stempel, want de drempel was al niet te halen. B2 keurt goed, en de termijn
-  geeft `approved` met +2, terwijl de vraag van B1 de week had tegengehouden. De kop van 0419 sluit dit bewust uit om
+  geeft `approved` met +2, terwijl de vraag van B1 de week had tegengehouden. De kop van 0428 sluit dit bewust uit om
   pad 3 heel te houden.
 - **Een groep die na de indiening gekoppeld wordt, heeft geen bevroren drempel.** Wie een eigen `any`-groep koppelt,
-  omzeilt het quorum van de strenge groep. Dat kon al vóór 0419.
+  omzeilt het quorum van de strenge groep. Dat kon al vóór 0428.
 
 ## Gezien en niet gerepareerd
 
