@@ -37,7 +37,7 @@ const beschikbaar =
   rlsTestsConfigured;
 
 interface Uitslag {
-  data: { id: string; updated_at: string }[] | null;
+  data: { id: string }[] | null;
   error: { code: string } | null;
 }
 interface LosDb {
@@ -54,12 +54,19 @@ let doelwit: string;
 const deze = userCycle({ weekStartDay: 1, tz: 'Europe/Amsterdam' }, now()).startDate;
 const vorige = addDays(deze, -7);
 
-/** Wat Bram van de drie doelen ziet, in de volgorde waarin PostgREST het geeft. */
+/**
+ * Wat Bram van de drie doelen ziet, in de volgorde waarin PostgREST het geeft, met de tijd ernaast.
+ *
+ * ⚠️ Sinds 0422 (QS8-1019) mag Bram `updated_at` niet meer lezen; de volgorde komt dus van hem en de tijd van psql. Dat
+ *    de tijd niet verandert, blijft de belofte: kwam de kolom ooit terug in de grant, dan zou een gewijzigde tijd weer
+ *    een gemiste week verraden.
+ */
 async function beeldVanBram(): Promise<string[]> {
   const db = bram.db as unknown as LosDb;
-  const { data, error } = await db.from('goals').select('id, updated_at');
+  const { data, error } = await db.from('goals').select('id');
   if (error) throw new Error(`goals: ${error.code}`);
-  return (data ?? []).filter((r) => doelen.includes(r.id)).map((r) => `${r.id}@${r.updated_at}`);
+  const tijd = (id: string) => psql(`select updated_at from goals where id = '${id}'`);
+  return (data ?? []).filter((r) => doelen.includes(r.id)).map((r) => `${r.id}@${tijd(r.id)}`);
 }
 
 const fysiek = () => psql(`select string_agg(ctid::text, ',' order by title) from goals where id in ('${doelen.join("', '")}')`);

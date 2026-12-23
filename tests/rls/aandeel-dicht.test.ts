@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { groupPeriod, userCycle } from '../../src/shared/time';
 import type { UserClock } from '../../src/shared/time';
-import { koppelDoel, adminDb, createTestUser, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import { beantwoordMetNee, koppelDoel, adminDb, createTestUser, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 import { laatOrganisatieAanmaken } from './organisatie-toelating';
 
 /**
@@ -156,6 +156,9 @@ describe.runIf(rlsTestsConfigured)('een aandeel blijft van zijn eigenaar (QS8-66
         .insert({ goal_id: doel, title: 'Stap', order_index: 1 } as never);
       expect(error).toBeNull();
     }
+    // ⚠️ Sinds 0435 (QS8-1049) laat een nieuwe mijlpaal "nee" vervallen, en zonder antwoord toont 0436 (QS8-1052) geen
+    //    enkel doel op het profiel. Bert antwoordt dus opnieuw, zoals de app hem dat vraagt (naad van ronde 3).
+    await beantwoordMetNee([aandeel, gewoon]);
     gemistAandeel = await weekdoel(aandeel, 'Gemist aandeel', 'missed', 1);
     gemistGewoon = await weekdoel(gewoon, 'Gemist gewoon', 'missed', 1);
   }, SETUP_TIMEOUT);
