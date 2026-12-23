@@ -24,11 +24,10 @@ export function Stapnavigatie({ stap, bezig, geblokkeerd, onVolgende, onVorige, 
   return (
     <View style={stijlen.knoppen}>
       <Knoppenrij>
-        {stap === FOCUS ? null : (
-          <Button symbool="arrow-left" variant="stil" onPress={onVorige}>
-            {t('vragenlijst.vorige')}
-          </Button>
-        )}
+        {/* ⚠️ Op de eerste vraag uit en niet weg (QS8-1024, MC 2a): dan staat volgende op elke stap op dezelfde plek. */}
+        <Button symbool="arrow-left" variant="stil" disabled={stap === FOCUS} onPress={onVorige}>
+          {t('vragenlijst.vorige')}
+        </Button>
         {laatste ? (
           <Button symbool="content-save-outline" variant="primair" busy={bezig} onPress={onBewaar}>
             {t('vragenlijst.samenvatting.bewaren')}

@@ -63,6 +63,8 @@ import {
   Screen,
   Sectie,
   Regel,
+  knoppenrij,
+  Knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -682,26 +684,28 @@ function DeadlineVerzoeken({
                       multiline
                       maxLength={1000}
                       placeholder={t('deadlineverzoek.reden_voorbeeld')}
+                      knoppen={
+                        <>
+                          <Button symbool="send"
+                            variant="secundair"
+                            busy={bezig === verzoek.id}
+                            onPress={() => void beslis(verzoek.id, false)}
+                          >
+                            {t('deadlineverzoek.versturen')}
+                          </Button>
+                          <Button
+                            variant="stil"
+                            disabled={bezig !== null}
+                            onPress={() => {
+                              setAfwijzen(null);
+                              setReden('');
+                            }}
+                          >
+                            {t('deadlineverzoek.toch_niet')}
+                          </Button>
+                        </>
+                      }
                     />
-                    <View style={styles.knoppen}>
-                      <Button symbool="send"
-                        variant="secundair"
-                        busy={bezig === verzoek.id}
-                        onPress={() => void beslis(verzoek.id, false)}
-                      >
-                        {t('deadlineverzoek.versturen')}
-                      </Button>
-                      <Button
-                        variant="stil"
-                        disabled={bezig !== null}
-                        onPress={() => {
-                          setAfwijzen(null);
-                          setReden('');
-                        }}
-                      >
-                        {t('deadlineverzoek.toch_niet')}
-                      </Button>
-                    </View>
                   </>
                 ) : (
                   <View style={styles.knoppen}>
@@ -892,19 +896,18 @@ function KoppelDoel({
         }}
       >
         {(lijst) => (
-          <>
+          <Knoppenrij>
             {lijst.map((doel) => (
               <Button
                 key={doel.id}
                 variant="secundair"
-                block
                 busy={bezig === doel.id}
                 onPress={() => void koppel(doel.id)}
               >
                 {doel.title}
               </Button>
             ))}
-          </>
+          </Knoppenrij>
         )}
       </AsyncView>
 
@@ -1237,7 +1240,8 @@ const styles = StyleSheet.create({
   //    80 tekens zijn (`profiles.display_name`) en duwde de held anders van het
   //    scherm. Gevonden in de gebruikersreview.
   heldenRij: { flexDirection: 'row' },
-  knoppen: { flexDirection: 'row', gap: space.blokGap - 3, flexWrap: 'wrap' },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  knoppen: knoppenrij,
 });
 
 // ⚠️ QS8-705: "Naar mijn groepen" stond op dit scherm, en een renderfout hier gaf
