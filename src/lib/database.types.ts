@@ -2901,6 +2901,7 @@ export type Database = {
           beantwoord_op: string | null
           fout: string | null
           geslaagd: boolean | null
+          herkansing: boolean
           id: number
           job: string
           request_id: number
@@ -2911,6 +2912,7 @@ export type Database = {
           beantwoord_op?: string | null
           fout?: string | null
           geslaagd?: boolean | null
+          herkansing?: boolean
           id?: never
           job: string
           request_id: number
@@ -2921,6 +2923,7 @@ export type Database = {
           beantwoord_op?: string | null
           fout?: string | null
           geslaagd?: boolean | null
+          herkansing?: boolean
           id?: never
           job?: string
           request_id?: number
@@ -2932,14 +2935,20 @@ export type Database = {
         Row: {
           bezet_tot: string
           job: string
+          venster_af: string | null
+          venster_lopend: string | null
         }
         Insert: {
           bezet_tot: string
           job: string
+          venster_af?: string | null
+          venster_lopend?: string | null
         }
         Update: {
           bezet_tot?: string
           job?: string
+          venster_af?: string | null
+          venster_lopend?: string | null
         }
         Relationships: []
       }
@@ -3676,6 +3685,10 @@ export type Database = {
         Args: { p_bevestigd?: boolean; p_group_id: string }
         Returns: Json
       }
+      archiveer_organisatie: {
+        Args: { p_bevestigd?: boolean; p_organization_id: string }
+        Returns: Json
+      }
       barrierelezers: {
         Args: never
         Returns: {
@@ -3997,6 +4010,7 @@ export type Database = {
         Returns: undefined
       }
       herbereken_risico: { Args: { p_goal_id: string }; Returns: string }
+      herkans_uurjob: { Args: { p_job: string }; Returns: number }
       heropen_groep: {
         Args: { p_bevestigd?: boolean; p_group_id: string }
         Returns: Json
@@ -4185,6 +4199,7 @@ export type Database = {
         }[]
       }
       mijlpalen_plafond: { Args: never; Returns: number }
+      mijn_aandeel_is_los: { Args: { p_goal_id: string }; Returns: boolean }
       mijn_bevestigingsstanden: {
         Args: { p_weekly_goal_ids: string[] }
         Returns: {
@@ -4203,8 +4218,9 @@ export type Database = {
       }
       mijn_datum: { Args: never; Returns: string }
       mijn_klassementen: {
-        Args: { p_limit?: number; p_offset?: number }
+        Args: { p_limit?: number; p_na_at?: string; p_na_id?: string }
         Returns: {
+          cursor_at: string
           display_name: string
           group_id: string
           group_name: string
@@ -4259,6 +4275,14 @@ export type Database = {
         }[]
       }
       oogst_uurjob_antwoorden: { Args: never; Returns: number }
+      open_adempauzeroutes: {
+        Args: never
+        Returns: {
+          cycle_start_date: string
+          goal_id: string
+          pas_terug: boolean
+        }[]
+      }
       open_weekpasvensters: {
         Args: never
         Returns: {
@@ -4309,6 +4333,10 @@ export type Database = {
       or_takken: {
         Args: { p_alleen_dieper?: boolean; p_diepte?: number; p_expr: string }
         Returns: string[]
+      }
+      organisatie_is_gearchiveerd: {
+        Args: { p_organization_id: string }
+        Returns: boolean
       }
       organisatie_uitnodigcode: {
         Args: { p_organization_id: string }
@@ -4465,6 +4493,7 @@ export type Database = {
           naam: string
         }[]
       }
+      sluit_uurjob_venster: { Args: { p_job: string }; Returns: boolean }
       sluit_verstreken_weken_af: {
         Args: { p_grens: string; p_owner_id: string }
         Returns: {
@@ -4522,6 +4551,17 @@ export type Database = {
         }[]
       }
       teambalk: { Args: { p_team_goal_id: string }; Returns: number }
+      teamdoel_afrondstand: {
+        Args: { p_team_goal_id: string }
+        Returns: {
+          door_mij: boolean
+          gevraagd: boolean
+        }[]
+      }
+      teamdoelen_wachtend: {
+        Args: { p_team_goal_ids: string[] }
+        Returns: string[]
+      }
       teamgroep_mag_prestatie_delen: { Args: never; Returns: boolean }
       tegenvaller_woorden: { Args: never; Returns: string[] }
       tekstgrenzen_bewaking: {
@@ -4569,6 +4609,10 @@ export type Database = {
         Returns: Json
       }
       trek_goedkeuring_in: { Args: { p_approval_id: string }; Returns: Json }
+      trek_teamdoel_afronding_in: {
+        Args: { p_team_goal_id: string }
+        Returns: Json
+      }
       triggerfuncties_in_de_api: {
         Args: never
         Returns: {
@@ -4591,6 +4635,7 @@ export type Database = {
         Returns: {
           aangevraagd: number
           geslaagd: number
+          herkansingen: number
           job: string
           laatste_geslaagd: string
           mislukt: number

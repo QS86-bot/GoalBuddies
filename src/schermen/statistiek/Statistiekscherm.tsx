@@ -2,15 +2,15 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
-import { opmaaktaal, t } from '@/shared/i18n';
+import { opmaaktaal, t, tAantal } from '@/shared/i18n';
 import { radius, space, useTheme } from '@/shared/theme';
 import { toonDatumLang } from '@/shared/time';
-import { AsyncView, Body, Caption, Card, Choice, Sectie } from '@/shared/ui';
+import { Arcering, AsyncView, Body, Caption, Card, Choice, Sectie, Toelichting } from '@/shared/ui';
 
 import { PERIODES, type Periode } from './periode-vorm';
 import type { Weekcel } from './weekkalender-vorm';
 import { DAGDELEN, type Dagdeelstand } from './tijdstip-vorm';
-import { useStatistiek, type Statistiek } from './useStatistiek';
+import { standVoor, useStatistiek, type Statistiek } from './useStatistiek';
 
 /**
  * Je statistieken — QS8-749. Alleen voor jezelf (patroon V7): geen groep, geen percentage,
@@ -21,7 +21,8 @@ export function Statistiekscherm() {
   const [periode, setPeriode] = useState<Periode>('30');
   const { afstand } = useTheme();
   const router = useRouter();
-  const { data, loading, error, herlaad } = useStatistiek(periode);
+  const { herlaad, ...ruw } = useStatistiek(periode);
+  const { data, loading, error } = standVoor(periode, ruw);
 
   return (
     <View style={{ gap: afstand.l }}>
@@ -34,13 +35,13 @@ export function Statistiekscherm() {
         />
       </Card>
       <AsyncView
-        loading={loading || data?.periode !== periode}
+        loading={loading}
         error={error}
-        data={data?.periode === periode ? data : undefined}
-        isEmpty={(s) => !s.weken.some((w) => w.actief)}
+        data={data}
+        isEmpty={(s) => !s.weken.some((w) => w.staat === 'actief')}
         onRetry={herlaad}
         empty={{
-          title: t('statistiek.leeg_titel'),
+          symbool: 'statistiek', title: t('statistiek.leeg_titel'),
           body: t('statistiek.leeg_tekst'),
           action: { label: t('statistiek.leeg_actie'), onPress: () => router.push('/') },
         }}
@@ -55,17 +56,17 @@ function Inhoud({ s }: { readonly s: Statistiek }) {
   return (
     <>
       <Card>
-        <Sectie kop={t('statistiek.weken_kop')} hulp={t('statistiek.weken_uitleg')}>
+        <Sectie kop={t('statistiek.weken_kop')} toelichting={t('statistiek.weken_uitleg')}>
           <Weekkalender weken={s.weken} />
           <Legenda />
         </Sectie>
       </Card>
       <Card>
-        <Sectie kop={t('statistiek.tijdstip_kop')} hulp={t('statistiek.tijdstip_uitleg')}>
+        <Sectie kop={t('statistiek.tijdstip_kop')} toelichting={t('statistiek.tijdstip_uitleg')}>
           <Tijdstippen stand={s.tijdstippen} />
         </Sectie>
       </Card>
-      {s.afgekapt ? <Caption>{t('statistiek.afgekapt')}</Caption> : null}
+      {s.afgekapt ? <Toelichting onderwerp={t('statistiek.tijdstip_kop')} tekst={t('statistiek.afgekapt')} /> : null}
       <Caption>{t('statistiek.privacy')}</Caption>
     </>
   );
@@ -81,39 +82,55 @@ function Weekkalender({ weken }: { readonly weken: readonly Weekcel[] }) {
   );
 }
 
-function Week({ week }: { readonly week: Weekcel }) {
-  const theme = useTheme();
-  const datum = toonDatumLang(week.start, opmaaktaal());
-  const staat = week.actief ? t('statistiek.week_actief') : t('statistiek.week_rustig');
-  const label = weekLabel(week, datum, staat);
+/** De zin per staat. Een expliciete tabel: de sleutel van een beschermde week heet niet `_beschermd`, want die naam is voor groepszichtbaarheid. */
+const WEEKSTAAT_TEKST = {
+  actief: 'statistiek.week_actief',
+  beschermd: 'statistiek.week_met_pauze',
+  rustig: 'statistiek.week_rustig',
+} as const;
 
-  // ⚠️ Vorm en niet alleen kleur: een week met een voltooiing is een gevuld vlak, een rustige week
-  //    een kleine open cirkel. De huidige week heeft een dikke rand.
+function Week({ week }: { readonly week: Weekcel }) {
+  const datum = toonDatumLang(week.start, opmaaktaal());
+  const label = weekLabel(week, datum, t(WEEKSTAAT_TEKST[week.staat]));
+
+  // ⚠️ Vorm en niet alleen kleur: actief is een gevuld vlak, beschermd een vierkant met lijnen, rustig een kleine
+  //    open cirkel. De huidige week heeft in elke staat een dikke rand.
   return (
     <View accessible accessibilityRole="text" accessibilityLabel={label} style={styles.cel}>
-      <View
-        style={[
-          week.actief ? styles.gevuld : styles.open,
-          {
-            borderColor: week.isHuidig ? theme.colors.accent : theme.colors.border,
-            borderWidth: week.isHuidig ? 3 : 1.5,
-            backgroundColor: week.actief ? theme.roles.progress : 'transparent',
-          },
-        ]}
-      />
+      <Tegel week={week} />
     </View>
+  );
+}
+
+function Tegel({ week }: { readonly week: Weekcel }) {
+  const theme = useTheme();
+  const rand = {
+    borderColor: week.isHuidig ? theme.colors.accent : week.staat === 'beschermd' ? theme.roles.beschermd : theme.colors.border,
+    borderWidth: week.isHuidig ? 3 : 1.5,
+  };
+  if (week.staat === 'beschermd') {
+    return (
+      <View style={[styles.gevuld, styles.beschermd, rand]}>
+        <Arcering maat={TEGEL} kleur={theme.roles.beschermd} />
+      </View>
+    );
+  }
+  const actief = week.staat === 'actief';
+  return (
+    <View style={[actief ? styles.gevuld : styles.open, rand, { backgroundColor: actief ? theme.roles.progress : 'transparent' }]} />
   );
 }
 
 function weekLabel(week: Weekcel, datum: string, staat: string): string {
   if (!week.isHuidig) return t('statistiek.week', { datum, staat });
-  return week.actief ? t('statistiek.week_huidig', { datum, staat }) : t('statistiek.week_loopt', { datum });
+  return week.staat === 'rustig' ? t('statistiek.week_loopt', { datum }) : t('statistiek.week_huidig', { datum, staat });
 }
 
 function Legenda() {
   return (
     <View style={styles.legenda}>
-      <Caption>{t('statistiek.legenda_actief')}</Caption>
+      <Toelichting onderwerp={t('statistiek.weken_kop')} tekst={t('statistiek.legenda_actief')} />
+      <Caption>{t('statistiek.legenda_pauze')}</Caption>
       <Caption>{t('statistiek.legenda_rustig')}</Caption>
     </View>
   );
@@ -132,7 +149,7 @@ function Tijdstippen({ stand }: { readonly stand: readonly Dagdeelstand[] }) {
             key={dagdeel}
             accessible
             accessibilityRole="text"
-            accessibilityLabel={t('statistiek.dagdeel_regel', { naam, aantal })}
+            accessibilityLabel={tAantal('statistiek.dagdeel_regel', aantal, { naam })}
             style={styles.tijdRegel}
           >
             <Body>{naam}</Body>
@@ -148,10 +165,14 @@ function Tijdstippen({ stand }: { readonly stand: readonly Dagdeelstand[] }) {
   );
 }
 
+/** De zijde van een tegel in px; de arcering vult hem en een rand komt erbuiten. */
+const TEGEL = 20;
+
 const styles = StyleSheet.create({
   raster: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   cel: { width: 22, height: 22, alignItems: 'center', justifyContent: 'center' },
-  gevuld: { width: 20, height: 20, borderRadius: radius.sm },
+  gevuld: { width: TEGEL, height: TEGEL, borderRadius: radius.sm },
+  beschermd: { overflow: 'hidden', backgroundColor: 'transparent' },
   open: { width: 10, height: 10, borderRadius: radius.pill },
   legenda: { gap: 2 },
   tijdstippen: { gap: space.blokGap - 4 },

@@ -29,6 +29,7 @@ import {
   Field,
   Screen,
   WeekStartKeuze,
+  Toelichting,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -75,7 +76,7 @@ export default function OnboardingProfiel() {
       data={profiel ?? undefined}
       isEmpty={() => false}
       onRetry={herlaad}
-      empty={{ title: t('onboarding.profiel_leeg_titel'), body: t('onboarding.profiel_leeg_tekst') }}
+      empty={{ symbool: 'onbekend', title: t('onboarding.profiel_leeg_titel'), body: t('onboarding.profiel_leeg_tekst') }}
     >
       {() => <OnboardingProfielFormulier />}
     </AsyncView>
@@ -212,7 +213,7 @@ function OnboardingProfielFormulier() {
             />
           </View>
         </View>
-        <Caption>{t('onboarding.geen_avatar')}</Caption>
+        <Toelichting onderwerp={t('onboarding.naam')} tekst={t('onboarding.geen_avatar')} />
       </Card>
 
       {/*
