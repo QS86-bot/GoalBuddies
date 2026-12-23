@@ -189,7 +189,7 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'profiel
       psql(`delete from goals where id = '${d}'`);
     }, TEST_TIMEOUT);
 
-    it('één onbevestigd of onbeantwoord doel verbergt alle weken voor die groep, en wijst dus niets aan', async () => {
+    it('één onbevestigd of onbeantwoord doel verbergt alle weken, en wijst dus niets aan', async () => {
       const d = await doel('Gevoelig', [G, H]);
       week(d, 'gevoelig');
       const zet = (sql: string) => psql(`set session_replication_role = replica; ${sql}`);
@@ -220,32 +220,42 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'profiel
       expect(await ziet(), 'bevestigd').toEqual(alles);
 
       zet(`update groups set zichtbaarheid = 'open' where id = '${G}'`);
-      expect(await ziet(), 'groep ging daarna open').toEqual([]);
-      await bevestig(G, 'open');
-      expect(await ziet(), 'opnieuw bevestigd').toEqual(alles);
+      expect(await ziet(), 'een beheerder die de groep open zet, lokt niets uit').toEqual(alles);
       zet(`update groups set zichtbaarheid = 'beschermd' where id = '${G}'`);
-      expect(await ziet(), 'bevestigd bij open, nu beschermd').toEqual(alles);
 
       zet(`delete from doel_deelbevestiging where goal_id = '${d}'; update goals set status = 'archived' where id = '${d}'`);
       expect(await ziet(), 'een gestopt doel houdt niets tegen').toEqual(['deze week']);
       psql(`delete from goals where id = '${d}'`);
     }, TEST_TIMEOUT);
 
-    it('een tweede groep met een ja opent niet wat de eerste verbergt, en houdt zijn eigen doelen', async () => {
-      const K = await groep('Pweek K', anna, [bram]);
+    it('wacht er één doel, dan staat er in geen enkele groep nog een week, voor welke kijker ook', async () => {
+      const K = await groep('Pweek K', anna, [bram, cor]);
       await antwoord(anna, K, 'ja');
       const inBeide = await doel('In beide', [G, K]);
       const alleenK = await doel('Alleen in K', [K]);
-      const gevoelig = await doel('Alleen in G', [G]);
+      const enige = await doel('Alleen in G', [G]);
       week(inBeide, 'in beide');
       week(alleenK, 'alleen K');
-      week(gevoelig, 'gevoelig');
+      week(enige, 'gevoelig');
       expect((await titels(bram, anna)).sort()).toEqual(['alleen K', 'deze week', 'gevoelig', 'in beide']);
+      expect((await titels(cor, anna)).sort(), 'Cor zit alleen in K en H').toEqual(['alleen K', 'in beide']);
 
-      // Bleef "in beide" staan via K, dan was "gevoelig" het doel dat eruit gelicht werd.
-      psql(`set session_replication_role = replica; update doel_gevoeligheid set antwoord = 'ja' where goal_id = '${gevoelig}'`);
-      expect(await titels(bram, anna)).toEqual(['alleen K']);
-      psql(`delete from goals where id in ('${inBeide}', '${alleenK}', '${gevoelig}')`);
+      // Bleef "alleen K" staan terwijl "in beide" verdween, dan was uit te rekenen dat er in G iets wacht, en wat.
+      psql(`set session_replication_role = replica; update doel_gevoeligheid set antwoord = 'ja' where goal_id = '${enige}'`);
+      for (const kijker of [bram, cor, anna]) expect(await titels(kijker, anna)).toEqual([]);
+
+      // Archiveren is een knop van een beheerder en haalt de stop er dus niet af.
+      psql(`set session_replication_role = replica; update groups set status = 'archived' where id = '${G}'`);
+      expect(await titels(bram, anna), 'na archiveren').toEqual([]);
+      psql(`set session_replication_role = replica; update groups set status = 'active' where id = '${G}'`);
+      psql(`delete from goals where id in ('${inBeide}', '${alleenK}', '${enige}')`);
+    }, TEST_TIMEOUT);
+
+    it('een wachtend doel in een groep zonder ja houdt niets tegen', async () => {
+      const d = await doel('Alleen in H', [H]);
+      psql(`set session_replication_role = replica; update doel_gevoeligheid set antwoord = 'ja' where goal_id = '${d}'`);
+      expect(await titels(bram, anna)).toEqual(['deze week']);
+      psql(`delete from goals where id = '${d}'`);
     }, TEST_TIMEOUT);
 
     it('een onbevestigd doel van een ander lid verbergt niets van jou', async () => {

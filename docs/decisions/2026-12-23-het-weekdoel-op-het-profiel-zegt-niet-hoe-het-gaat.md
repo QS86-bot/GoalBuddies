@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Gebouwd 23-12-2026 (QS8-960), migratie 0370. Landt na QS8-955 (0367), QS8-977 (0368) en QS8-925 (0369) |
-| **Besluit** | Quinten: V1 t/m V6 (23-12-2026), DR4 "half" (21-12-2026), h7 (a) en h1 (a) (22-12-2026) |
+| **Besluit** | Quinten: V1 t/m V7 (23-12-2026), DR4 "half" (21-12-2026), h7 (a) en h1 (a) (22-12-2026) |
 | **Raakt** | `002-domeinregel7-oppervlakken.md` rij 73 en §7b |
 
 Een groepsgenoot ziet op het profiel de titel, de vloer en het plafond van de lopende week, bij een doel dat aan een
@@ -30,18 +30,20 @@ gedeelde groep hangt en van iemand die in díe groep ja zei. Verder niets.
    lijken. Eén uitzondering: bestaat de functie nog niet, dan staat het profiel er zoals het was. In de uitrol gaat de
    webclient voor (`docs/DEPLOY.md` §2.5f).
 
-9. **Eén onbevestigd gezondheids- of verslavingsdoel verbergt alle weken van dat lid voor die groep** (V1 en V6, Quinten,
-   23-12-2026). Eerst verdween alleen dat doel, en daarmee wees het profiel het aan: een beheerder zet de groep open, de
-   bevestiging bij "beschermd" telt niet meer, en precies één doel verliest zijn week. Gevonden door de security-review.
+9. **Wacht één gezondheids- of verslavingsdoel op een bevestiging, dan verdwijnen de weken van dat lid in al zijn groepen**
+   (V1, V6 en V7, Quinten, 23-12-2026). Eerst verdween alleen dat doel, daarna alleen die groep. Beide wezen het doel aan:
+   met één doel in de groep is "alles" dat doel, en wie twee groepen deelt kan het uitrekenen. Twee keer gevonden door de
+   security-review.
 10. **Een doel zonder antwoord op de gezondheidsvraag telt hetzelfde** (V5, Quinten, 23-12-2026). De prijs: het profiel blijft
-    leeg tot iemand de vraag voor al zijn lopende doelen in die groep beantwoordde.
-11. **Een doel in twee groepen blijft dicht zolang één ervan wacht.** Opende de tweede groep het wel, dan bleef in de eerste
-    juist het gevoelige doel als enige over zonder week.
+    leeg tot iemand de vraag beantwoordde voor al zijn lopende doelen in groepen waar hij ja zei.
+11. **Een eerdere bevestiging blijft op het profiel gelden als een beheerder de groep open zet** (V7). Het profiel toont in een
+    open groep hetzelfde als in een beschermde, nooit een gemiste week. #977 vraagt het lid wel opnieuw. Ook archiveren haalt
+    de stop er niet af: een knop van een ander mag het antwoord niet uitlokken.
 12. **Een afgesloten week verdwijnt ook hier** (V4, Quinten, 23-12-2026), zie keuze 1.
 
-⚠️ **Wat overblijft:** wordt het tegenhoudende doel ontkoppeld, afgerond of gestopt, dan komen de andere weken op dat moment
-terug. Wie dat ziet gebeuren, kan een verband vermoeden. Een doel dat gestopt is laten tegenhouden zou de weken voorgoed
-verbergen.
+⚠️ **Wat overblijft:** wordt het wachtende doel bevestigd, ontkoppeld, afgerond of gestopt, of wordt het lid uit die groep
+gezet, dan komen de weken op dat moment terug. Wie dat ziet gebeuren, kan een verband vermoeden. Een doel dat gestopt is laten
+tegenhouden zou de weken voorgoed verbergen.
 
 ## Wat dit niet verandert
 

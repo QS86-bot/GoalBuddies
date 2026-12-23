@@ -25,10 +25,14 @@
 --
 -- ⚠️ **Het ja en de koppeling gelden voor dezelfde groep.** Een ja in groep A opent niets via groep B.
 --
--- ⚠️⚠️ **Eén onbevestigd gezondheids- of verslavingsdoel verbergt alle weken van dat lid voor die groep** (besluiten V1, V5 en
---    V6, 23-12-2026). Alleen dat ene doel weglaten zou het aanwijzen: een beheerder zet de groep open, de bevestiging bij
---    "beschermd" telt niet meer (zelfde regel als `koppelvraag()`, QS8-977), en precies dat doel verliest zijn week. Een doel
---    zonder antwoord op de vraag telt hetzelfde. Hangt een doel ook aan een tweede groep, dan opent die het niet alsnog.
+-- ⚠️⚠️ **Wacht één lopend doel op een antwoord of een bevestiging, in een groep waar dit lid ja zei, dan staat er nergens een
+--    week** (besluiten V1, V5, V6 en V7, 23-12-2026). Minder weglaten wijst het gevoelige doel aan: alleen dat doel, of alleen
+--    die groep, is terug te rekenen door groepen naast elkaar te leggen (security-review). De toets hangt daarom niet aan wie
+--    kijkt, en ook niet aan het archief van de groep: anders haalt een beheerder de stop eraf door te archiveren.
+--
+-- ⚠️ **Een bevestiging geldt hier ook nadat de groep open ging** (V7), anders dan bij `koppelvraag()` (QS8-977), die het lid
+--    wel opnieuw vraagt. Reageerde het profiel erop, dan kon een beheerder het antwoord uitlokken door de groep open te
+--    zetten. Deze functie toont in een open groep niets anders dan in een beschermde. Laat de stand van de groep hier dus weg.
 --
 -- ⚠️ `lid_deelt_met_groep()` toetst lidmaatschap van beiden, archief, organisatie, automatisch, ooit vindbaar en blokkades.
 --    Voor jezelf geldt dezelfde toets: je eigen profiel toont wat je groep ziet.
@@ -55,41 +59,33 @@ security definer
 set search_path = public, pg_temp
 as $$
   -- Eén keer per groep en niet per koppeling: met veel doelen in veel groepen scheelt dat een factor honderd.
-  -- `bevestigd`: geen enkel lopend doel van dit lid in die groep wacht nog op een antwoord of een bevestiging.
   with groepen as materialized (
-    select m.group_id,
-           not exists (
-             select 1
-             from goal_group_links l
-             join goals o on o.id = l.goal_id and o.owner_id = p_user and o.status = 'active'
-             left join doel_gevoeligheid a on a.goal_id = o.id
-             where l.group_id = m.group_id
-               and (
-                 a.goal_id is null
-                 or (a.gevoelig and not exists (
-                   select 1 from doel_deelbevestiging b
-                   where b.goal_id = o.id and b.group_id = l.group_id
-                     and (b.zichtbaarheid = 'open' or gr.zichtbaarheid = 'beschermd')
-                 ))
-               )
-           ) as bevestigd
+    select m.group_id
     from group_members m
-    join groups gr on gr.id = m.group_id
     where m.user_id = p_user
       and public.lid_deelt_met_groep(m.group_id, p_user)
+  ),
+  wachtend as materialized (
+    select 1
+    from goals o
+    join goal_group_links l on l.goal_id = o.id
+    join groep_toestemming t on t.group_id = l.group_id and t.user_id = p_user and t.antwoord = 'ja'
+    left join doel_gevoeligheid a on a.goal_id = o.id
+    left join doel_deelbevestiging b on b.goal_id = o.id and b.group_id = l.group_id
+    where o.owner_id = p_user
+      and o.status = 'active'
+      and (a.goal_id is null or (a.gevoelig and b.goal_id is null))
+    limit 1
   ),
   doelen as (
     select g.id, public.eigenaarsdatum(g.owner_id) as vandaag
     from goals g
     where g.owner_id = p_user
       and g.status = 'active'
+      and not exists (select 1 from wachtend)
       and exists (
         select 1 from goal_group_links l join groepen k on k.group_id = l.group_id
         where l.goal_id = g.id
-      )
-      and not exists (
-        select 1 from goal_group_links l join groepen k on k.group_id = l.group_id
-        where l.goal_id = g.id and not k.bevestigd
       )
       -- Dubbel slot: een aandeel hangt aan zijn teamgroep, en die komt nooit door de poort hierboven.
       and not exists (select 1 from team_goal_shares s where s.goal_id = g.id)
