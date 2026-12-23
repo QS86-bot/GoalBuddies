@@ -1,7 +1,15 @@
-# Afdrukken QS8-1018: varianten van de keuzelijst
+# Afdrukken QS8-1018: de uitklaplijst
+
+## Definitief
+
+`definitief-B.png` en `definitief-C.png`: van links naar rechts de dagkeuze, de startdag, de categorie en de stille uren, elk
+dicht en open; boven donker, onder licht. De losse beelden staan in `definitief/`. Gemaakt op 23-12-2026 op de webexport
+van deze tak met een nagebootste Supabase en een verzonnen profiel: 390 px, schaal 2, Chromium.
+
+## De varianten waaruit Quinten koos (hij koos `lijst`)
 
 Gemaakt op 23-12-2026 op het echte scherm `/proefplan` in een webexport: 390 px, schaal 2, Chromium. Stijl C is de
-kleurvariant `baai`. De proefcode staat niet in de repo; dit is nog geen gebouwd component.
+kleurvariant `baai`. De proefcode staat niet in de repo.
 
 Begin bij `overzicht-B.png` en `overzicht-C.png`. Van links naar rechts, boven donker en onder licht:
 
