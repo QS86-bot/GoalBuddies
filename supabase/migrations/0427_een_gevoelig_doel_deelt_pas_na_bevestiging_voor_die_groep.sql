@@ -5,6 +5,11 @@
 -- ⚠️ Uitrolvolgorde: in hetzelfde venster als 0423, direct erna. De client leest `bevestigd` optioneel en valt
 --    zonder deze migratie terug op de oude stand; de database weigert dan nog niet.
 --
+-- De drie regels hieronder staan er nog, verlengd: een `;` werd een vervolgregel, een kolom kreeg een komma.
+-- laat bewust vallen: and (d.user_id = ik.user_id or d.zichtbaar_vanaf >= ik.joined_at);
+-- laat bewust vallen: completion_id  uuid
+-- laat bewust vallen: mijn.completion_id
+--
 -- ROLLBACK-PAD (geen gegevens; er wordt niets geschreven of gewist):
 --   draai `zichtbare_delingen()` en `zet_weekdeling()` uit 0423 opnieuw, en
 --   drop function if exists public.mijn_weekdelingen(uuid);  -- daarna die uit 0423 opnieuw, met zijn grant

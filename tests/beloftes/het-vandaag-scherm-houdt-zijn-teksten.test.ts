@@ -161,6 +161,7 @@ const SLEUTELS_VOOR_DE_SPLITSING: readonly string[] = [
   'delen.kop',
   'delen.laden_mislukt',
   'delen.met',
+  'delen.niet_bevestigd',
   'delen.niets',
   'delen.open',
   'delen.opnieuw',
