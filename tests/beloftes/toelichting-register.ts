@@ -48,6 +48,7 @@ export const ACHTER_DE_I: readonly string[] = [
   'herplannen.mijlpalen_uitleg',
   'herplannen.reeks_blijft',
   'installeren.ios_stappen',
+  'klassementen.uitleg', // QS8-1031
   'meldingsoort.uitleg',
   'mensen.begin',
   'nieuwdoel.meer_details_uitleg',
@@ -75,6 +76,7 @@ export const ACHTER_DE_I: readonly string[] = [
   'statistiek.weken_uitleg',
   'stilteuren.uitleg',
   'taal.uitleg',
+  'teamdoel.afgerond_uitleg', // QS8-1031
   'teamdoel.ingang_uitleg',
   'tijdzone.van_het_apparaat',
   'uiterlijk.alleen_lokaal',
@@ -274,8 +276,8 @@ export const HULP_NORMAAL: readonly string[] = [
  * dat elke gerenderde uitlegsleutel in één van de vier lijsten staat. Een nieuwe uitlegtekst die open in beeld komt,
  * maakt de test dus rood tot iemand kiest: achter de i, of hier met een reden.
  *
- * ⚠️ **"niet beoordeeld" is geen besluit.** Die rijen stonden vóór 16-12 al open en vielen buiten de lijst van
- *    QS8-920 en buiten QS8-1020. Het vervolgissue is QS8-1031.
+ * ⚠️ **"niet beoordeeld" is geen besluit.** Zo'n rij hoort hier niet; QS8-1031 heeft de laatste vijf beoordeeld
+ *    (besluit Quinten 23-12-2026), en toets 7d wordt rood zodra er weer een staat.
  */
 export const ZONDER_I: Readonly<Record<string, string>> = {
   // Een veldhint staat onder het veld waar hij bij hoort; dat is de vorm van `Field`, geen losse uitleg.
@@ -314,10 +316,8 @@ export const ZONDER_I: Readonly<Record<string, string>> = {
   'uitnodiging.uitleg_missen_beschermd': 'wat de groep ziet (domeinregel 7)',
   'uitnodiging.uitleg_missen_open': 'wat de groep ziet (domeinregel 7)',
   'weekafsluiting.terugnemen_uitleg': 'wat een handeling met je gedeelde antwoord doet',
-  // Vóór 16-12 al open, buiten QS8-920 en QS8-1020: niet beoordeeld (QS8-1031).
-  'klassementen.uitleg': 'niet beoordeeld',
-  'meldingen.geen_toelichting': 'niet beoordeeld',
-  'meldingen.toelichting_kop': 'niet beoordeeld',
-  'profiel_ander.eigen_tab_uitleg': 'niet beoordeeld',
-  'teamdoel.afgerond_uitleg': 'niet beoordeeld',
+  // QS8-1031, besluit Quinten 23-12-2026: in beeld zonder i, en het is geen uitleg.
+  'meldingen.geen_toelichting': 'de inhoud van een melding: wat de melder meegaf, of dat hij niets meegaf',
+  'meldingen.toelichting_kop': 'een label: de kop boven de toelichting van de melder',
+  'profiel_ander.eigen_tab_uitleg': 'de inhoud van de tab zelf: zonder deze regel staat er alleen een knop',
 };

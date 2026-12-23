@@ -35,8 +35,6 @@ export function Gevoel({
   readonly onEigen: (tekst: string | null) => void;
 }) {
   const labels = gevoelLabels();
-  const aantal = telTekens((eigen ?? '').trim());
-
   return (
     <Card>
       <Subheading>{t('vragenlijst.gevoel.vraag')}</Subheading>
@@ -56,6 +54,20 @@ export function Gevoel({
         ))}
       </View>
 
+      <EigenGevoel eigen={eigen} onEigen={onEigen} />
+    </Card>
+  );
+}
+
+/**
+ * Je eigen woorden met hun teller: op de vraag en, uitgeklapt, op de samenvatting (QS8-1036, V2 (a)).
+ *
+ * ⚠️ Eén component op twee plekken, zodat de teller en de weigering niet uit elkaar lopen.
+ */
+export function EigenGevoel({ eigen, onEigen }: { readonly eigen: string | null; readonly onEigen: (tekst: string | null) => void }) {
+  const aantal = telTekens((eigen ?? '').trim());
+  return (
+    <View>
       <Field
         label={t('vragenlijst.gevoel.eigen_label')}
         hint={t('vragenlijst.gevoel.eigen_hint')}
@@ -65,6 +77,6 @@ export function Gevoel({
         {...(eigenTeLang(eigen) ? { error: t('vragenlijst.gevoel.eigen_te_lang', { max: MAX_EIGEN_GEVOEL }) } : {})}
       />
       <Caption>{t('vragenlijst.gevoel.eigen_teller', { aantal, max: MAX_EIGEN_GEVOEL })}</Caption>
-    </Card>
+    </View>
   );
 }
