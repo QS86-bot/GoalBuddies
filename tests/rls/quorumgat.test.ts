@@ -873,30 +873,195 @@ describe.skipIf(!rlsTestsConfigured)('de eigenaar haalt de stem weg die nog kon 
       },
       SETUP_TIMEOUT,
     );
-    it(
-      'must-allow: na een eigen uitzetting en een vrijwillig vertrek een lege groep ontkoppelen zet geen stempel (review ronde 7)',
-      async () => {
-        const o = await createTestUser('vb-leeg-o');
-        const [b1, b2, b3] = await Promise.all([
-          createTestUser('vb-leeg-b1'),
-          createTestUser('vb-leeg-b2'),
-          createTestUser('vb-leeg-b3'),
-        ]);
-        const g = await maakGroep(o, 'Quorum-vb-leeg-g');
-        await wordLid(b1, g);
-        await wordLid(b2, g);
-        await wordLid(b3, g);
-        await zetRegel(o, g, 'quorum', 2);
-        const h = await maakGroep(o, 'Quorum-vb-leeg-h');
-        const w = await dienWeekIn(o, [g, h]);
+  });
+  /**
+   * ⚠️⚠️ **Besluit Quinten 23-12-2026, "ja, meetellen"** (security-review ronde 7, M1 en de maskering over twee
+   *    groepen). Zat er in deze week een uitzetting door de eigenaar in de keten en is de drempel daarna nergens te
+   *    halen, dan volgt een stempel, ook als de laatste stap van een ander is.
+   */
+  describe('een eigen uitzetting in de keten telt mee (besluit "ja, meetellen")', () => {
+    async function drieBuddies(label: string) {
+      const o = await createTestUser(`${label}-o`);
+      const [b1, b2, b3] = await Promise.all([
+        createTestUser(`${label}-b1`),
+        createTestUser(`${label}-b2`),
+        createTestUser(`${label}-b3`),
+      ]);
+      const g = await maakGroep(o, `Quorum-${label}`);
+      await wordLid(b1, g);
+      await wordLid(b2, g);
+      await wordLid(b3, g);
+      await zetRegel(o, g, 'quorum', 2);
+      return { o, b1, b2, b3, g };
+    }
 
+    it(
+      'eerst eruit zetten, dan vertrekt een ander zelf: stempel bij het vertrek',
+      async () => {
+        const { o, b1, b2, b3, g } = await drieBuddies('kt-a');
+        const w = await dienWeekIn(o, [g]);
         await zetEruit(o, g, b1);
         expect(await stempel(w.goalId), 'B2 en B3 kunnen nog').toBeNull();
         await vertrek(b3, g);
+        expect(await stempel(w.goalId), 'zonder B1 is de drempel nergens meer te halen').not.toBeNull();
         await keurGoed(b2, w, g);
+        await blijftOpen(w);
+      },
+      SETUP_TIMEOUT,
+    );
+
+    it(
+      'eerst vertrekt een ander zelf, dan eruit zetten: stempel bij het eruit zetten',
+      async () => {
+        const { o, b1, b2, b3, g } = await drieBuddies('kt-b');
+        const w = await dienWeekIn(o, [g]);
+        await vertrek(b3, g);
+        expect(await stempel(w.goalId), 'B3 vertrok zelf').toBeNull();
+        await zetEruit(o, g, b1);
+        await keurGoed(b2, w, g);
+        await blijftOpen(w);
+      },
+      SETUP_TIMEOUT,
+    );
+
+    it(
+      'maskering over twee groepen: een nieuwkomer elders houdt de drempel haalbaar en wordt daarna eruit gezet',
+      async () => {
+        const { o, b1, b2, b3, g } = await drieBuddies('kt-twee');
+        await vertrek(b3, g);
+        const h = await maakGroep(o, 'Quorum-kt-twee-h');
+        const w = await dienWeekIn(o, [g, h]);
+        const n = await createTestUser('kt-twee-n');
+        await wordLid(n, h);
+        await zetEruit(o, g, b1);
+        expect(await stempel(w.goalId), 'de nieuwkomer in H kan nog goedkeuren').toBeNull();
+        await zetEruit(o, h, n);
+        expect(await stempel(w.goalId), 'de uitzetting van B1 in G zat in de keten').not.toBeNull();
+        await keurGoed(b2, w, g);
+        await blijftOpen(w);
+      },
+      SETUP_TIMEOUT,
+    );
+
+    it(
+      'maskering over twee groepen, en dan de groep met de nieuwkomer ontkoppelen: stempel bij het ontkoppelen',
+      async () => {
+        const { o, b1, b2, b3, g } = await drieBuddies('kt-ontk');
+        await vertrek(b3, g);
+        const h = await maakGroep(o, 'Quorum-kt-ontk-h');
+        const w = await dienWeekIn(o, [g, h]);
+        const n = await createTestUser('kt-ontk-n');
+        await wordLid(n, h);
+        await zetEruit(o, g, b1);
+        expect(await stempel(w.goalId), 'de nieuwkomer in H kan nog goedkeuren').toBeNull();
         const { error } = await o.db.from('goal_group_links').delete().eq('goal_id', w.goalId).eq('group_id', h.id);
         if (error) throw new Error(`ontkoppelen: ${error.message}`);
-        expect(await stempel(w.goalId), 'de lege groep haalde niemand weg; B1 heeft er niets mee te maken').toBeNull();
+        expect(await stempel(w.goalId), 'de uitzetting van B1 in G zat in de keten').not.toBeNull();
+        await keurGoed(b2, w, g);
+        await blijftOpen(w);
+      },
+      SETUP_TIMEOUT,
+    );
+
+    it(
+      'must-allow: een uitzetting vóór de eerste indiening van de week zit niet in de keten',
+      async () => {
+        const { o, b1, b2, b3, g } = await drieBuddies('kt-voor');
+        await zetEruit(o, g, b1);
+        const w = await dienWeekIn(o, [g]);
+        await vertrek(b3, g);
+        expect(await stempel(w.goalId), 'B1 telde niet mee in de bevroren drempel').toBeNull();
+        await keurGoed(b2, w, g);
+        await termijnKeurtGoed(w);
+      },
+      SETUP_TIMEOUT,
+    );
+
+    it(
+      'must-allow: een nieuwkomer die eruit gezet wordt, zit niet in de keten',
+      async () => {
+        const { o, b1, b2, b3, g } = await drieBuddies('kt-nieuw');
+        const w = await dienWeekIn(o, [g]);
+        const n = await createTestUser('kt-nieuw-n');
+        await wordLid(n, g);
+        await zetEruit(o, g, n);
+        await vertrek(b1, g);
+        await vertrek(b3, g);
+        expect(await stempel(w.goalId), 'de nieuwkomer hoorde niet bij de bevroren drempel').toBeNull();
+        await keurGoed(b2, w, g);
+        await termijnKeurtGoed(w);
+      },
+      SETUP_TIMEOUT,
+    );
+
+    it(
+      'must-allow: een uitzetting door een andere beheerder zit niet in de keten van de eigenaar',
+      async () => {
+        const { o, b1, b2, b3, g } = await drieBuddies('kt-ander');
+        const beheer = await adminDb()
+          .from('group_members')
+          .update({ role: 'admin' })
+          .eq('group_id', g.id)
+          .eq('user_id', b2.id);
+        if (beheer.error) throw new Error(`beheerder maken: ${beheer.error.message}`);
+        const w = await dienWeekIn(o, [g]);
+        await zetEruit(b2, g, b1);
+        await vertrek(b3, g);
+        expect(await stempel(w.goalId), 'de eigenaar zette niemand eruit').toBeNull();
+        await keurGoed(b2, w, g);
+        await termijnKeurtGoed(w);
+      },
+      SETUP_TIMEOUT,
+    );
+
+    it(
+      'must-allow: telt alleen de laatste uitzetting, en die was van een andere beheerder',
+      async () => {
+        const { o, b1, b2, b3, g } = await drieBuddies('kt-tweemaal');
+        const beheer = await adminDb()
+          .from('group_members')
+          .update({ role: 'admin' })
+          .eq('group_id', g.id)
+          .eq('user_id', b2.id);
+        if (beheer.error) throw new Error(`beheerder maken: ${beheer.error.message}`);
+        const w = await dienWeekIn(o, [g]);
+        await zetEruit(o, g, b1);
+        const terug = await adminDb()
+          .from('group_members')
+          .update({ status: 'active' })
+          .eq('group_id', g.id)
+          .eq('user_id', b1.id);
+        if (terug.error) throw new Error(`terugzetten: ${terug.error.message}`);
+        await zetEruit(b2, g, b1);
+        await vertrek(b3, g);
+        expect(await stempel(w.goalId), 'B1 ging de laatste keer door een ander').toBeNull();
+        await keurGoed(b2, w, g);
+        await termijnKeurtGoed(w);
+      },
+      SETUP_TIMEOUT,
+    );
+
+    it(
+      'must-allow: wie eruit gezet werd, terugkwam en daarna zelf vertrok, zit niet in de keten',
+      async () => {
+        const { o, b1, b2, b3, g } = await drieBuddies('kt-terug');
+        const w = await dienWeekIn(o, [g]);
+        await zetEruit(o, g, b1);
+        // De terugkeer van een aangenomen verzoek (`beslis_lidmaatschapsverzoek()`) laat `joined_at` staan; dat vraagt
+        // een vindbare groep, dus hier zet de beheerdersclient B1 terug. Het vertrek daarna loopt met zijn eigen JWT.
+        // 📏 Bij de ijking: `verlaat_groep()` laat geen rij achter, dus het spook kan er niet meer uit ontstaan. Een
+        //    aparte toets op `member_left` bleef bij breken groen en is daarom niet gebouwd.
+        const terug = await adminDb()
+          .from('group_members')
+          .update({ status: 'active' })
+          .eq('group_id', g.id)
+          .eq('user_id', b1.id);
+        if (terug.error) throw new Error(`terugzetten: ${terug.error.message}`);
+        await vertrek(b1, g);
+        await vertrek(b3, g);
+        expect(await stempel(w.goalId), 'het laatste vertrek van B1 was vrijwillig').toBeNull();
+        await keurGoed(b2, w, g);
+        await termijnKeurtGoed(w);
       },
       SETUP_TIMEOUT,
     );

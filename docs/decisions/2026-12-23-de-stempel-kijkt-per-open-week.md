@@ -145,7 +145,13 @@ Daarbij is gekeken **welke** test rood werd, over `quorumgat.test.ts` en `vastge
 | R6a: ervóór telt een eerder door de eigenaar eruit gezet lid niet mee | 1: een nieuwkomer maskeert een eerdere uitzetting |
 | R6b: ervóór telt ook een lid dat een ander eruit zette | 0, gelezen: in één groep kan de eigenaar alleen iemand eruit zetten als hij beheerder is, en een tweede beheerder komt er niet bij. Alleen over twee groepen te bereiken; niet gemeten. |
 | R6c: ervóór telt ook een eruit gezette nieuwkomer | 1: twee nieuwkomers na elkaar eruit zetten |
-| R7: het spook telt in elke groep, ook zonder weggehaald lid | 1: een lege groep ontkoppelen na een eigen uitzetting |
+| R7: het spook telt in elke groep, ook zonder weggehaald lid | vervallen met het besluit "ja, meetellen"; die test is weg |
+| KT1: `beoordelaar_valt_weg()` zonder `p_spoken` | 1: maskering over twee groepen, via ontkoppelen |
+| KT2: `noteer_uitzetting_in_de_keten()` doet niets | 1: eerst eruit zetten, dan vertrekt een ander zelf |
+| KT3: de uitzetting hoeft niet ná de eerste indiening van de week te zijn | 1: een uitzetting vóór de eerste indiening |
+| KT4: het spook hoeft er bij de indiening niet al te zijn | 3: de drie nieuwkomertests |
+| KT5: ook een uitzetting door een ander telt als spook | 3: de drie tests met een andere beheerder |
+| KT6: niet alleen de laatste uitzetting telt | 1: telt alleen de laatste uitzetting |
 | K2b: venster één dag te breed | 1: de must-allow "een andere week van hetzelfde doel volgt de groep zoals hij nu is" |
 
 De mutaties op triggerniveau uit de eerste ronde (elke trigger terug naar per doel, en tak 1 weg) gelden onveranderd. Ze
@@ -230,14 +236,38 @@ B2 en B3 kunnen nog), B3 vertrekt zelf, B2 keurt goed, en daarna ontkoppelt de e
 stempel op het spook B1, terwijl de handeling niemand weghaalde. Nu telt het spook alleen in de groep van de handeling, en
 alleen als het lid dat nu wegvalt nog kon stemmen of reageren. Het geval van ronde 6 blijft dicht.
 
-Twee dingen uit ronde 7 zijn niet gerepareerd en liggen bij Quinten (rijen in `docs/ENGINEER-REVIEW.md`):
+Twee dingen uit ronde 7 lagen bij Quinten: **de volgorde** (B1 eruit terwijl B3 de drempel nog haalbaar houdt, B3
+vertrekt zelf, en de termijn keurt goed met 1 van 2) en **de maskering over twee groepen**.
 
-- **De volgorde beslist.** Zet de eigenaar B1 eruit terwijl B3 de drempel nog haalbaar houdt, en vertrekt B3 daarna zelf,
-  dan keurt de termijn de week goed met 1 van 2 (gemeten, +2). In de omgekeerde volgorde is het een stempel. Opnieuw
-  indienen geeft in de eerste volgorde wel een stempel, want de ondergrens telt B1. Of pad 3 geldt als er een eigen
-  uitzetting in de keten zit, is een besluit onder grens 1.
-- **Maskering over twee groepen.** Door de inperking telt het spook niet over de groepsgrens heen. B1 eruit in G1 en een
-  nieuwkomer eruit in G2 kan dan nog langs de stempel (gelezen, niet gemeten).
+### Besluit Quinten 23-12-2026: "ja, meetellen"
+
+> Zat er een uitzetting door de eigenaar in de keten en is de drempel daarna nergens te halen, dan volgt een stempel.
+> Dat geldt ook als een ander daarna zelf vertrekt, en ook bij maskering over twee groepen.
+
+Gebouwd als vervolgcommit in 0419:
+
+- `drempel_haalbaar()` krijgt een vijfde argument `p_spoken` (standaard `false`). Daarmee telt "ervóór" ook elk lid dat
+  de eigenaar zelf eruit zette, in élke gekoppelde groep, mits:
+  - de uitzetting ná de eerste indiening van de week was (het venster van `vastgelopen_goedkeuringen()`);
+  - het lid er bij deze indiening al was (`joined_at`);
+  - het de laatste uitzetting van dat lid in die groep was, en die van de eigenaar.
+
+  Dat vervangt de ronde-6- en ronde-7-tak, die alleen in de groep van de handeling telde.
+- `beoordelaar_valt_weg()` stempelt ook als de drempel mét die spoken te halen was. Dat dekt de eigen handelingen:
+  eruit zetten, ontkoppelen en archiveren.
+- **Nieuw: `noteer_uitzetting_in_de_keten()`**, een trigger op `group_members` (status en delete) en op `groups` (status).
+  Hij draait na élke handeling die een lid of groep weghaalt, wie hem ook doet: zelf vertrekken, een andere beheerder,
+  een accountverwijdering, archiveren of slapen. Is een open week daarna nergens te halen, maar mét de eigen
+  uitzettingen van de eigenaar wel, dan zet hij de stempel van díe eigenaar. Zonder eigen uitzetting in de keten gebeurt
+  er niets, en blijft pad 3 zoals het was.
+
+**Wat dit bewust kost:** de eigenaar die een no-show eruit zet terwijl de drempel nog haalbaar is, kan later een stempel
+krijgen door een handeling van een ander. Dat is wat "meetellen" betekent. Hetzelfde geldt voor een lege groep
+ontkoppelen na zo'n uitzetting: die test van ronde 7 (*geen stempel*) is vervallen. Tekst A (QS8-1053) vertelt de
+eigenaar wat er aan de hand is.
+
+📏 **Wie zelf vertrekt, laat geen rij achter** (`verlaat_groep()`). Wie eruit gezet werd, terugkwam en daarna zelf
+vertrok, kan dus geen spook meer zijn. Een aparte toets op `member_left` bleef bij breken groen en is weggelaten.
 
 Een buddy eruit zetten die al goedkeurde en de laatste actieve buddy is, blijft een stempel. Dat is tak 1 van 0394, en
 besloten in QS8-1015.

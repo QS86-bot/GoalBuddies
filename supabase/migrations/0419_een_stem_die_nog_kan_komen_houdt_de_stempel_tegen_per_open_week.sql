@@ -8,7 +8,11 @@
 --   uit 0394, `bevries_goedkeuringsdrempel()` met het lichaam uit 0111, en `groep_had_beoordelaar(uuid, uuid)`
 --   opnieuw zoals in 0394 (met zijn comment en revoke); daarna
 --   drop function if exists public.beoordelaar_valt_weg(uuid, uuid, uuid, uuid);
---   drop function if exists public.drempel_haalbaar(uuid, uuid, uuid, uuid);
+--   drop function if exists public.drempel_haalbaar(uuid, uuid, uuid, uuid, boolean);
+--   drop trigger if exists group_members_uitzetting_in_de_keten on public.group_members;
+--   drop trigger if exists groups_uitzetting_in_de_keten on public.groups;
+--   drop function if exists public.noteer_uitzetting_in_de_keten();
+--   drop function if exists public.uitzetting_in_de_keten(uuid, uuid);
 --   Signaturen, triggers en grants blijven gelijk. Stempels die deze migratie al zette, blijven staan
 --   (`goals.beoordelaar_weggehaald_op` wordt nooit gewist, zie de Laag-rij van 23-12 in docs/ENGINEER-REVIEW.md).
 --   ⚠️ Dat zet het quorumgat terug: de week keurt na zeven dagen goed met te weinig stemmen, +2, en opnieuw
@@ -82,9 +86,12 @@
 --    was: B2 trad toe na C1, opnieuw indienen bevroor C2 op 2, en B2 eruit zetten gaf geen stempel en +2.
 --    ⚠️ En een nieuwkomer maskeert geen eerdere uitzetting (ronde 6): ervóór telt ook wie de eigenaar eerder zelf
 --    eruit zette en er bij de indiening al was. Anders: N treedt toe, B1 eruit (N kan nog), N eruit (N is nieuw).
---    Alleen in de groep van de handeling, en alleen als wie nu wegvalt nog kon stemmen (ronde 7): anders zette een
---    losse latere handeling, zoals een lege groep ontkoppelen, een eerlijke eigenaar vast. Volgorde en maskering
---    over twee groepen: zie het beslisdocument; een besluit voor Quinten. 📏 Gemeten: quorum 2, B2 keurt goed, B1
+--    ⚠️⚠️ **Besluit Quinten 23-12-2026, "ja, meetellen"** (na ronde 7): zo'n spook telt in élke gekoppelde groep en
+--    bij élke handeling, mits de eigenaar hem eruit zette ná de eerste indiening van de week. Zat er zo'n uitzetting
+--    in de keten en is de drempel daarna nergens te halen, dan volgt een stempel, ook als een ander daarna zelf
+--    vertrok (`noteer_uitzetting_in_de_keten()`) of de maskering over twee groepen liep. De inperking van ronde 7
+--    (alleen de groep van de handeling) is daarmee vervallen: een lege groep ontkoppelen na zo'n uitzetting is nu
+--    óók een stempel, en dat is gekozen. 📏 Gemeten: quorum 2, B2 keurt goed, B1
 --    vertrekt zelf (pad 3), een vreemde S treedt toe en stemt nooit, de eigenaar zet S eruit, en zonder deze grens
 --    kwam er een stempel en een ondergrens van 2: de eigenaar zat voorgoed vast. Erna telt een nieuwkomer wél,
 --    want hij kán stemmen. `joined_at` gaat bij opnieuw toelaten niet mee; zo iemand telt als "was er al", en dat
@@ -141,11 +148,17 @@
 -- gekoppeld en actief is (ontkoppelen en archiveren hebben dat net veranderd), en met `p_lid` telt dat lid mee
 -- als actief lid van die groep (eruit zetten heeft hem net op `inactive` gezet).
 
+-- ⚠️ Een vijfde argument sinds het besluit van Quinten van 23-12 ("ja, meetellen"), met een standaard, zodat elke
+--    aanroep met vier argumenten blijft werken. De oude handtekening gaat eerst weg: anders zijn er twee functies en
+--    is een aanroep met vier argumenten dubbelzinnig.
+drop function if exists public.drempel_haalbaar(uuid, uuid, uuid, uuid);
+
 create or replace function public.drempel_haalbaar(
   p_completion_id uuid,
   p_owner         uuid,
   p_groep         uuid,
-  p_lid           uuid
+  p_lid           uuid,
+  p_spoken        boolean default false
 )
 returns boolean
 language sql
@@ -171,6 +184,18 @@ as $$
     from completions c
     where c.id = p_completion_id
   ),
+  -- De eerste indiening van deze week (het venster van `vastgelopen_goedkeuringen()`): een uitzetting daarvóór zat
+  -- niet in de bevroren drempel en is geen spook.
+  week_begin as (
+    select min(e.submitted_at) as op
+    from completions  c
+    join weekly_goals w  on w.id = c.weekly_goal_id
+    join weekly_goals we on we.goal_id = w.goal_id
+                        and we.cycle_start_date > w.cycle_start_date - 7
+                        and we.cycle_start_date < w.cycle_start_date + 7
+    join completions  e  on e.weekly_goal_id = we.id
+    where c.id = p_completion_id
+  ),
   -- ⚠️ In de toestand ervóór (met `p_groep`) telt uit die groep alleen wie er bij deze indiening al was
   --    (security-review ronde 4). Een nieuwkomer bepaalde de bevroren drempel niet; hem eruit zetten mag een week
   --    die zonder hem al niet te halen was niet voorgoed laten hangen. Erna (zonder `p_groep`) telt iedereen die
@@ -190,38 +215,32 @@ as $$
       and m.user_id  = p_lid
       and m.joined_at <= (select op from eerste)
     union
-    -- ⚠️ Ervóór telt ook wie de eigenaar eerder zelf eruit zette en er bij deze indiening al was (security-review
-    --    ronde 6). Anders maskeert een nieuwkomer een eerdere uitzetting: eerst B1 eruit (geen stempel, de
-    --    nieuwkomer kan nog), dan de nieuwkomer (geen stempel, hij is nieuw), en de termijn keurt goed met 1 van 2.
-    --    Wie zelf vertrok heeft geen rij meer, dus pad 3 blijft. `kan_nog` filtert daarna op wie nog kon stemmen.
-    --    ⚠️ Alleen in de groep van de handeling, en alleen als wie nu wegviel nog kon stemmen of reageren (ronde 7):
-    --    anders zet een latere, losse handeling (een buddy eruit die al goedkeurde, een lege groep ontkoppelen) een
-    --    eerlijke eigenaar vast op een spook dat er niets mee te maken heeft.
+    -- ⚠️⚠️ **Besluit Quinten 23-12-2026, "ja, meetellen"** (na security-review ronde 7; vervangt de ronde-6- en
+    --    ronde-7-tak). Met `p_spoken` telt ook elk lid dat de eigenaar zelf eruit zette ná de eerste indiening van
+    --    deze week en dat er bij deze indiening al was, in élke gekoppelde groep. Zat er zo'n uitzetting in de keten
+    --    en is de drempel daarna nergens te halen, dan is dat een stempel: ook als een ander daarna zelf vertrok, en
+    --    ook bij maskering over twee groepen. Wie zelf vertrok heeft geen rij meer en telt nooit. `kan_nog` filtert
+    --    daarna op wie nog kon stemmen of reageren.
     select m.group_id, m.user_id
     from group_members m
-    where p_groep is not null and p_lid is not null
-      and m.group_id = p_groep
+    join groepen g on g.group_id = m.group_id
+    where p_spoken
       and m.status   = 'inactive'
       and m.user_id <> p_owner
-      and m.user_id <> p_lid
       and m.joined_at <= (select op from eerste)
-      and (
-        not exists (select 1 from completion_approvals a
-                    where a.completion_id = p_completion_id and a.approver_id = p_lid)
-        or exists (select 1 from completion_approvals a
-                   where a.completion_id = p_completion_id and a.approver_id = p_lid
-                     and (a.status = 'more_info'
-                          or exists (select 1 from approval_withdrawals x where x.approval_id = a.id)))
-      )
-      and (
-        select e.actor_id
+      and exists (
+        select 1
         from group_events e
         where e.group_id   = m.group_id
           and e.subject_id = m.user_id
           and e.event_type = 'member_removed'
-        order by e.created_at desc
-        limit 1
-      ) = p_owner
+          and e.actor_id   = p_owner
+          and e.created_at > (select op from week_begin)
+          and e.created_at = (
+            select max(e2.created_at) from group_events e2
+            where e2.group_id = m.group_id and e2.subject_id = m.user_id and e2.event_type = 'member_removed'
+          )
+      )
   ),
   -- (a) nog niet gestemd, of (b) om toelichting gevraagd of ingetrokken: kan (na opnieuw indienen) nog stemmen.
   kan_nog as (
@@ -265,12 +284,12 @@ as $$
   );
 $$;
 
-comment on function public.drempel_haalbaar(uuid, uuid, uuid, uuid) is
+comment on function public.drempel_haalbaar(uuid, uuid, uuid, uuid, boolean) is
   'Is de bevroren drempel van deze voltooiing in een gekoppelde actieve groep nog te halen: gedaan plus wie nog '
   'kan stemmen (niet gestemd, of om toelichting gevraagd) tegen approvals_required. Met p_groep/p_lid de toestand '
-  'vóór de handeling (0419, QS8-1027 (a)).';
+  'vóór de handeling; met p_spoken ook wie de eigenaar in deze week zelf eruit zette (0419, QS8-1027).';
 
-revoke all on function public.drempel_haalbaar(uuid, uuid, uuid, uuid) from public, anon, authenticated;
+revoke all on function public.drempel_haalbaar(uuid, uuid, uuid, uuid, boolean) from public, anon, authenticated;
 
 create or replace function public.beoordelaar_valt_weg(
   p_goal_id uuid,
@@ -319,6 +338,8 @@ as $$
       where not drempel_haalbaar(c.id, p_owner, null, null)
         and (
           drempel_haalbaar(c.id, p_owner, p_groep, p_lid)
+          -- Besluit "ja, meetellen": met de eerdere eigen uitzettingen (en wie nu wegvalt) was hij te halen.
+          or drempel_haalbaar(c.id, p_owner, p_groep, p_lid, true)
           or exists (
             select 1
             from weg u
@@ -464,6 +485,89 @@ revoke all on function public.noteer_beoordelaar_weg_lid() from public, anon, au
 --    niets. Bij `dien_opnieuw_in()` draagt de nieuwe rij `superseded_by = oud.id` tot de functie hem rechtzet, en
 --    dan is de drempel per groep minstens `least(vorige drempel, wat de regel geeft als eruit gezette leden nog
 --    meetellen)`. Een lid dat zelf vertrok, heeft geen rij meer en verlaagt de ondergrens dus wel.
+
+-- ---------------------------------------------------------------------------
+-- Een uitzetting door de eigenaar in de keten, en de laatste stap is van een ander
+-- ---------------------------------------------------------------------------
+--
+-- ⚠️⚠️ **Besluit Quinten 23-12-2026, "ja, meetellen"** (security-review ronde 7, M1). 📏 Gemeten: quorum 2, de
+--    eigenaar zet no-show B1 eruit terwijl B3 de drempel nog haalbaar houdt (geen stempel), B3 vertrekt daarna zelf,
+--    B2 keurt goed, en de termijn gaf `approved` met 1 van 2 en +2. In de omgekeerde volgorde was het een stempel. De
+--    laatste stap is hier niet van de eigenaar, dus de drie triggers hierboven zien hem niet.
+--
+--    Deze trigger draait na élke handeling die een lid of groep weghaalt, wie hem ook doet: zelf vertrekken, een
+--    andere beheerder, een accountverwijdering, archiveren of slapen. Is een open week daarna nergens te halen, maar
+--    mét de eigen uitzettingen van de eigenaar in deze week wel, dan zet hij de stempel van díe eigenaar.
+--    Zonder eigen uitzetting in de keten gebeurt er niets: pad 3 blijft zoals het was.
+
+create or replace function public.uitzetting_in_de_keten(p_goal_id uuid, p_owner uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path to 'public', 'pg_temp'
+as $$
+  select exists (
+    select 1
+    from completions  c
+    join weekly_goals w on w.id = c.weekly_goal_id
+    where w.goal_id = p_goal_id
+      and c.superseded_by is null
+      and w.status = 'pending'
+      and c.submitted_at is not null
+      and not drempel_haalbaar(c.id, p_owner, null, null)
+      and drempel_haalbaar(c.id, p_owner, null, null, true)
+  );
+$$;
+
+comment on function public.uitzetting_in_de_keten(uuid, uuid) is
+  'Is een open week van dit doel nergens meer te halen, terwijl dat wel zo was met de leden die de eigenaar in die '
+  'week zelf eruit zette? Besluit Quinten 23-12-2026, "ja, meetellen" (0419, QS8-1027).';
+
+revoke all on function public.uitzetting_in_de_keten(uuid, uuid) from public, anon, authenticated;
+
+create or replace function public.noteer_uitzetting_in_de_keten()
+returns trigger
+language plpgsql
+security definer
+set search_path to 'public', 'pg_temp'
+as $$
+declare
+  v_groep uuid;
+begin
+  if tg_table_name = 'groups' then
+    if new.status = 'active' or old.status <> 'active' then
+      return new;
+    end if;
+    v_groep := new.id;
+  else
+    if old.status <> 'active' or (tg_op = 'UPDATE' and new.status = 'active') then
+      return coalesce(new, old);
+    end if;
+    v_groep := old.group_id;
+  end if;
+
+  update goals g
+     set beoordelaar_weggehaald_op = now()
+   where exists (select 1 from goal_group_links l where l.goal_id = g.id and l.group_id = v_groep)
+     and uitzetting_in_de_keten(g.id, g.owner_id);
+
+  return coalesce(new, old);
+end;
+$$;
+
+revoke all on function public.noteer_uitzetting_in_de_keten() from public, anon, authenticated;
+
+drop trigger if exists group_members_uitzetting_in_de_keten on public.group_members;
+create trigger group_members_uitzetting_in_de_keten
+  after update of status or delete on public.group_members
+  for each row execute function public.noteer_uitzetting_in_de_keten();
+
+drop trigger if exists groups_uitzetting_in_de_keten on public.groups;
+create trigger groups_uitzetting_in_de_keten
+  after update of status on public.groups
+  for each row execute function public.noteer_uitzetting_in_de_keten();
+
 
 create or replace function public.bevries_goedkeuringsdrempel()
   returns trigger
