@@ -1,5 +1,6 @@
 import type { Database } from '../../lib/database.types';
 import { reportError } from '../../lib/observability';
+import { eigenKanaal, gedeeldAbonnement } from '../../lib/realtime';
 import { supabase } from '../../lib/supabase';
 import { t } from '../../shared/i18n';
 import { schoneVrijeTekst } from '../../shared/tekst';
@@ -15,6 +16,7 @@ import {
 } from './bewijsfoto';
 import { invoerfout, type Resultaat, type RpcRij } from '../../shared/api';
 
+import { IDS_PER_VERZOEK } from '../../shared/idlijst';
 import { INTREKVENSTER_MINUTEN, oordeelSchema, type OordeelInvoer } from './approval-schemas';
 
 export { INTREKVENSTER_MINUTEN };
@@ -540,24 +542,24 @@ export async function fetchBuddyBijdrage(userId: string): Promise<number> {
  *    `approved` gaat. Zonder dat signaal blijft een al goedgekeurde week in de
  *    lijst staan tot iemand het scherm ververst.
  *
+ * ⚠️ Vandaag, Groep en Beoordelen luisteren alle drie, en ze kunnen tegelijk
+ *    gemount zijn. Ze delen daarom één kanaal (QS8-940, zie `src/lib/realtime.ts`).
+ *
  * Geeft een opzegfunctie terug. Die moet aangeroepen worden bij het opruimen van
  * het scherm; een abonnement dat blijft hangen, telt door op een gratis tier.
  */
-export function volgBeoordelingen(opWijziging: () => void): () => void {
-  const kanaal = supabase()
-    .channel('beoordelingen')
-    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'completions' }, () =>
-      opWijziging(),
-    )
-    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'weekly_goals' }, () =>
-      opWijziging(),
-    )
-    .subscribe();
+export const volgBeoordelingen = gedeeldAbonnement((meld, dicht) => {
+  const kanaal = eigenKanaal('beoordelingen')
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'completions' }, () => meld())
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'weekly_goals' }, () => meld())
+    .subscribe((stand) => {
+      if (stand === 'CLOSED') dicht();
+    });
 
   return () => {
     void supabase().removeChannel(kanaal);
   };
-}
+});
 
 /**
  * Hoeveel bevestigingen elke eigen week nog nodig heeft — QS8-174.
@@ -598,6 +600,43 @@ export async function fetchBevestigingsstanden(
   return new Map(
     (data ?? []).map((rij) => [rij.weekly_goal_id, { gedaan: rij.gedaan, nodig: rij.nodig }]),
   );
+}
+
+/**
+ * Wat er per week is ingediend, vloer of plafond — QS8-1016.
+ *
+ * ⚠️ `superseded_by` overslaan: wie opnieuw indient, laat de oude rij staan (domeinregel 6), en die kan een ander
+ *    niveau dragen.
+ *
+ * ⚠️ Werpt niet, zoals `fetchBevestigingsstanden()`: dit is een bijschrift onder een weekdoel.
+ */
+export async function fetchIngediendeNiveaus(
+  weekdoelIds: readonly string[],
+): Promise<ReadonlyMap<string, 'floor' | 'ceiling'>> {
+  if (weekdoelIds.length === 0) return new Map();
+  // De grens staat hier en niet bij de aanroeper: een te lange lijst komt als een lege terug (QS8-368).
+  const ids = weekdoelIds.slice(0, IDS_PER_VERZOEK);
+
+  const { data, error } = await supabase()
+    .from('completions')
+    .select('weekly_goal_id, achieved_level')
+    .in('weekly_goal_id', ids)
+    .is('superseded_by', null)
+    // Eén geldende voltooiing per week; de grens is er voor onwrikbare regel 10.
+    .limit(ids.length);
+
+  if (error) {
+    reportError(error, 'completions.levels');
+    return new Map();
+  }
+
+  const niveaus = new Map<string, 'floor' | 'ceiling'>();
+  for (const rij of data ?? []) {
+    if (rij.achieved_level === 'floor' || rij.achieved_level === 'ceiling') {
+      niveaus.set(rij.weekly_goal_id, rij.achieved_level);
+    }
+  }
+  return niveaus;
 }
 
 /**

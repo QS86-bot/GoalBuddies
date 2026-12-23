@@ -31,7 +31,7 @@ export function InstallerenPaneel() {
 
   return (
     <Card>
-      <Sectie kop={t('installeren.titel')} hulp={uitlegBij(weergave)}>
+      <Sectie kop={t('installeren.titel')} toelichting={uitlegBij(weergave)}>
         {weergave === 'knop' ? (
           <Button busy={bezig} onPress={() => void druk()}>
             {t('installeren.knop')}

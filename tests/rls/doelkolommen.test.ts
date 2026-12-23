@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import {
+  koppelDoel,
   adminDb,
   createTestUser,
   registreerGroep,
@@ -112,9 +113,7 @@ describe.skipIf(!rlsTestsConfigured)('wat de groep van een doel te zien krijgt',
     if (error) throw new Error(`doel: ${error.message}`);
     doelId = data.id;
 
-    const { error: koppel } = await anna.db
-      .from('goal_group_links')
-      .insert({ goal_id: doelId, group_id: groep.id });
+    const { error: koppel } = await koppelDoel(anna.db, { goal_id: doelId, group_id: groep.id });
     if (koppel) throw new Error(`koppelen: ${koppel.message}`);
   }, SETUP_TIMEOUT);
 
@@ -233,7 +232,7 @@ describe.skipIf(!rlsTestsConfigured)('wat de groep van een doel te zien krijgt',
             target_date: datumOver(60),
             identity_statement: 'ZZ tweede zin',
           })
-          .select('id, owner_id, title, description, category, target_date, status, created_at, updated_at, ritme')
+          .select('id, owner_id, title, description, category, target_date, status, created_at, ritme')
           .single();
 
         expect(error, 'de kolomlijst van maakDoel() klopt niet meer met de grant').toBeNull();

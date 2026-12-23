@@ -32,7 +32,7 @@ interface Rij {
 
 export const RIJEN: readonly Rij[] = [
   { gebied: 'Overal', bestand: 'src/shared/ui/Screen.tsx', bevat: "t('nav.terug')", glyph: 'arrow-left' },
-  { gebied: 'Overal', bestand: 'src/shared/ui/Paginakop.tsx', bevat: "t('paginakop.meldingen'", glyph: 'bell-outline' },
+  { gebied: 'Overal', bestand: 'src/shared/ui/Paginakop.tsx', bevat: "tAantal('paginakop.meldingen'", glyph: 'bell-outline' },
   { gebied: 'Overal', bestand: 'src/shared/ui/Field.tsx', bevat: 'knopSleutel(zichtbaar)', glyph: 'eye-outline' },
   { gebied: 'Overal', bestand: 'src/shared/ui/Field.tsx', bevat: 'knopSleutel(zichtbaar)', glyph: 'eye-off-outline' },
   { gebied: 'Overal', bestand: 'src/shared/ui/Microfoon.tsx', bevat: 'microfoonSleutel(spraak.luistert)', glyph: 'microphone' },
@@ -147,14 +147,16 @@ describe('De naad: de schermen gebruiken de gedeelde knop (QS8-912)', () => {
 });
 
 describe('De uitlijning van de veldknoppen (QS8-912)', () => {
-  // `Pictogramknop` staat zelf links (`alignSelf: 'flex-start'`); het oog en de microfoon horen rechts onder het veld.
-  it('het oog en de microfoon staan in een wikkel die rechts uitlijnt', () => {
+  // `Pictogramknop` staat zelf links (`alignSelf: 'flex-start'`). Het oog hoort rechts onder het veld. De microfoon
+  // staat sinds QS8-1024 (besluit van Quinten, MC 1a) vooraan in de rij van het veld, links, met de knoppen van het
+  // veld erachter: zie `tests/render/knoppenrij-qs8-1024.test.ts`.
+  it('het oog staat in een wikkel die rechts uitlijnt, de microfoon vooraan in de Knoppenrij', () => {
     const field = lees('src/shared/ui/Field.tsx');
     const mic = lees('src/shared/ui/Microfoon.tsx');
     expect(field).toMatch(/spiek: \{ alignSelf: 'flex-end'/);
     expect(field).toMatch(/<View style=\{styles\.spiek\}>\s*<Pictogramknop/);
-    expect(mic).toMatch(/knop: \{ alignSelf: 'flex-end'/);
-    expect(mic).toMatch(/<View style=\{styles\.knop\}>\s*<Pictogramknop/);
+    expect(mic).not.toMatch(/alignSelf: 'flex-end'/);
+    expect(mic).toMatch(/<Knoppenrij>\s*<Pictogramknop/);
   });
 
   it('de microfoon geeft op native busy en geen selected door (QS8-803)', () => {
@@ -189,13 +191,14 @@ describe('Delen en bewijs (QS8-912)', () => {
 
   it('de terugmelding van Deelknop blijft tekst en is ook het label', () => {
     const b = blokken(lees('src/shared/ui/Deelknop.tsx'))[0]!;
-    expect(b).toContain('tekst: terugmelding');
+    expect(b).toContain('tekst={terugmelding ?? label}');
     expect(b).toContain('accessibilityLabel={terugmelding ?? label}');
   });
 
-  it('de profielingangen en de avatarknoppen zijn alleen een symbool', () => {
+  // QS8-1000 (keuze 11): de prullenbak draagt overal het woord ernaast, dus ook bij de profielfoto.
+  it('de profielingangen en de avatarknoppen zijn alleen een symbool, behalve de prullenbak', () => {
     for (const f of ['app/(tabs)/profiel.tsx', 'src/shared/ui/AvatarKeuze.tsx']) {
-      for (const b of blokken(lees(f))) expect(b, `${f}: ${b}`).not.toContain('tekst=');
+      for (const b of blokken(lees(f))) expect(b.includes('tekst='), `${f}: ${b}`).toBe(b.includes('trash-can-outline'));
     }
   });
 });
