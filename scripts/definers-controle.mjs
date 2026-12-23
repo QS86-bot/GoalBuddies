@@ -602,6 +602,7 @@ export function beoordeel(gevonden, register = REGISTER, soort = undefined) {
  */
 const LEESREGISTER = new Map([
   [
+<<<<<<< HEAD
     'groep_dagzetten',
     'Poort: `groep_deelleden(p_group_id)` (QS8-956, 0372) — de kijker is actief lid van een levende groep, de schrijver zei ' +
       'ja, geen team, niet automatisch, nooit vindbaar, geen blokkade. Daarbovenop: alleen de gekozen groep, zeven dagen, en ' +
@@ -673,6 +674,13 @@ const LEESREGISTER = new Map([
       '`completion_approved` al in de chat staat. Geeft alleen `ok` of een vaste reden terug, nooit een stand ' +
       'of een rij; pending, ingetrokken en onbekend zijn allemaal `not_found`, dus geen gemiste week af te ' +
       'leiden. Gemeten: poort weg → `weigert een niet-lid` rood in `tests/rls/applaus.test.ts`.',
+=======
+    'zet_taakzichtbaarheid',
+    'Poort: `t.user_id = auth.uid()` op de taak en `is_group_member(p_group_id)` op de groep (0248). Leest daarna ' +
+      '`groups.organization_id` (0368, QS8-1013) en geeft alleen `teamgroep` terug aan wie al lid is; een ' +
+      'buitenstaander krijgt eerst `geen_groepsgenoot`. Geen persoon en geen week. Gemeten: de toets vóór de ' +
+      'lidmaatschapstoets → rood in `tests/rls/groepstaken.test.ts`.',
+>>>>>>> a9536b917d26f651c9fb9af9a5cae9a1c47e6a97
   ],
   [
     'organisatieteams',

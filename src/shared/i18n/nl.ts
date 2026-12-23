@@ -927,6 +927,7 @@ export const nl = {
   'bevestiging.groep_ontdekbaar_maken.titel': 'Deze groep vindbaar maken?',
   'bevestiging.groep_ontdekbaar_maken.uitleg':
     'Mensen die je nog niet kent kunnen deze groep dan vinden en lidmaatschap aanvragen. Zij zien de naam, het onderwerp, je omschrijving, de voertaal, de huddledag en hoeveel leden er zijn. Zij zien niet wie erin zitten, welke doelen erin staan, de chat, De Ketting of iemands reeks. Aanvragen komen bij jou binnen en je hoeft er geen enkele aan te nemen. Iedereen in de groep krijgt er een bericht van. Een vindbare groep heeft geen klassement: staat het aan, dan gaat het uit, en het kan daarna nooit meer aan, ook niet als je de groep weer verbergt. Verbergen kan altijd en meteen.',
+    'Mensen die je nog niet kent kunnen deze groep dan vinden en lidmaatschap aanvragen. Zij zien de naam, het onderwerp, je omschrijving, de voertaal, de huddledag en hoeveel leden er zijn. Zij zien niet wie erin zitten, welke doelen erin staan, de chat, De Ketting of iemands reeks. Wie erbij komt, ziet ook de to-do\'s die al met de groep gedeeld zijn. Aanvragen komen bij jou binnen en je hoeft er geen enkele aan te nemen. Iedereen in de groep krijgt er een bericht van. Staat het klassement aan, dan gaat het uit; een beheerder kan het daarna apart weer aanzetten. Terugzetten kan altijd en meteen.',
   'bevestiging.groep_ontdekbaar_maken.knop': 'Ja, maak hem vindbaar',
   // ⚠️ QS8-959 (0377): in het klassement staat wie ja zei, vanaf dat ja. `_oud` is de tekst van 0336 voor een groep die toen al
   //    een klassement had: daar komen ook de punten van vóór vandaag erin (domeinregel 10). Er staat bewust niet "een punt dat je
@@ -2028,6 +2029,7 @@ export const nl = {
   'lijst.delen_mislukt': 'Delen lukte niet.',
   'lijst.omschrijving_delen_mislukt': 'De omschrijving delen lukte niet. Laad je lijst opnieuw en probeer het nog eens.',
   'lijst.geen_groepsgenoot': 'Je bent geen lid meer van die groep.',
+  'lijst.niet_in_teamgroep': 'In een teamgroep deel je geen to-do\'s.',
   'lijst.deel_aan': 'Gedeeld met {groep}',
   'lijst.deel_aan_onbekend': 'Gedeeld met een groep die niet meer in je lijst staat',
   'lijst.deel_uit': 'Niet gedeeld',
@@ -3232,6 +3234,16 @@ export const nl = {
   // ⚠️ De uitleg begint niet met dezelfde bijzin als `klassement.uitleg`. Twee
   //    kaarten onder elkaar die allebei met "Jullie hebben afgesproken open te
   //    zijn" beginnen, lezen als een sjabloon.
+  'groepstaken.titel': 'Gedeelde to-do\'s',
+  'groepstaken.uitleg': 'Hier staat alleen wat iemand zelf met deze groep deelt.',
+  'groepstaken.jij': 'Jij',
+  'groepstaken.oud_lid': 'Een oud-lid',
+  'groepstaken.van_klaar': '{naam} · Klaar',
+  'groepstaken.alles': 'Alles bekijken',
+  'groepstaken.meer_laden': 'Meer laden',
+  'groepstaken.leeg_titel': 'Nog niets gedeeld',
+  'groepstaken.leeg_tekst': 'Deel een to-do met deze groep vanaf To-do, dan staat hij hier.',
+  'groepstaken.laden_mislukt': 'De gedeelde to-do\'s laden lukte niet.',
   'groepshelden.kop': 'Welke held er langskwam',
   'groepshelden.uitleg':
     'In deze groep zie je van elkaar welke held er de afgelopen zeven dagen langskwam.',

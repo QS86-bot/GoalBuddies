@@ -6,6 +6,7 @@ export { KlassementUitnodiging } from './KlassementUitnodiging';
 export { OntdekKaart } from './OntdekKaart';
 export { ToestemmingUitleg } from './ToestemmingUitleg';
 export { ToestemmingVraag } from './ToestemmingVraag';
+export { GroepstakenKaart, Groepstaaklijst } from './Groepstaken';
 export { groepInhoud } from './inhoud';
 export { laadGroepenlijst } from './laden';
 export { type Groepsectie } from './secties';

@@ -1541,6 +1541,7 @@ export const en: Record<Sleutel, string> = {
   'lijst.delen_mislukt': 'Sharing failed.',
   'lijst.omschrijving_delen_mislukt': 'Sharing the description failed. Reload your list and try again.',
   'lijst.geen_groepsgenoot': 'You are no longer a member of that group.',
+  'lijst.niet_in_teamgroep': 'You can’t share to-dos in a team group.',
   'lijst.deel_aan': 'Shared with {groep}',
   'lijst.deel_aan_onbekend': 'Shared with a group that is no longer in your list',
   'lijst.deel_uit': 'Not shared',
@@ -2329,6 +2330,7 @@ export const en: Record<Sleutel, string> = {
   'bevestiging.groep_ontdekbaar_maken.titel': 'Make this group discoverable?',
   'bevestiging.groep_ontdekbaar_maken.uitleg':
     'People you don’t know yet will be able to find this group and ask to join. They see the name, the topic, your description, the language, the huddle day and how many members there are. They do not see who is in it, which goals are in it, the chat, The Chain or anyone’s streak. Requests come to you and you do not have to accept a single one. Everyone in the group gets a message about it. A discoverable group has no leaderboard: if it is on, it turns off, and it can never be turned on again, not even if you hide the group again. You can hide it at any time, immediately.',
+    'People you don’t know yet will be able to find this group and ask to join. They see the name, the topic, your description, the language, the huddle day and how many members there are. They do not see who is in it, which goals are in it, the chat, The Chain or anyone’s streak. Anyone who joins also sees the to-dos already shared with the group. Requests come to you and you do not have to accept a single one. Everyone in the group gets a message about it. If the leaderboard is on, it turns off; an admin can turn it back on separately afterwards. You can undo this at any time, immediately.',
   'bevestiging.groep_ontdekbaar_maken.knop': 'Yes, make it discoverable',
   // QS8-666 (A57, 0336). Turning it on also reveals the points already earned in this group (`points_ledger` always
   // keeps the group), and the text says so (domain rule 10). It deliberately does not say "a point you lose is not
@@ -2676,6 +2678,16 @@ export const en: Record<Sleutel, string> = {
   // ⚠️ The wording follows `bevestiging.groep_openzetten.uitleg`, which is the
   //    text the consent rests on. "seven days" rather than "week": the window is
   //    a rolling UTC one and follows neither the cycle start nor the huddle day.
+  'groepstaken.titel': 'Shared to-dos',
+  'groepstaken.uitleg': 'This only shows what someone chose to share with this group.',
+  'groepstaken.jij': 'You',
+  'groepstaken.oud_lid': 'A former member',
+  'groepstaken.van_klaar': '{naam} · Done',
+  'groepstaken.alles': 'See all',
+  'groepstaken.meer_laden': 'Load more',
+  'groepstaken.leeg_titel': 'Nothing shared yet',
+  'groepstaken.leeg_tekst': 'Share a to-do with this group from To-do and it will show up here.',
+  'groepstaken.laden_mislukt': 'Loading the shared to-dos failed.',
   'groepshelden.kop': 'Which hero came by',
   'groepshelden.uitleg':
     'In this group you can see which hero last visited whom in the past seven days.',

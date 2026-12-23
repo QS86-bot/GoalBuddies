@@ -48,8 +48,12 @@ import {
   type DeadlineVerzoek,
 } from '@/modules/goals';
 import { fetchIsTeamgroep } from '@/modules/organisaties';
+<<<<<<< HEAD
 import { DeelStap } from '@/schermen/doel/DeelBevestiging';
 import { DempGroep, GroepsDagzetten, groepInhoud, KlassementNiemand, KlassementUitnodiging, ToestemmingVraag, type DagzettenUitkomst } from '@/schermen/groep';
+=======
+import { DempGroep, groepInhoud, GroepstakenKaart, KlassementUitnodiging } from '@/schermen/groep';
+>>>>>>> a9536b917d26f651c9fb9af9a5cae9a1c47e6a97
 import { AlleKlassementenKnop, KlassementRegel } from '@/schermen/klassementen';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { toonDatum } from '@/shared/time';
@@ -393,6 +397,8 @@ export default function GroepDetail() {
                 <Pictogramknop glyph="chat-outline" accessibilityLabel={t('groepdetail.naar_chat')} onPress={() => router.push(`/groep/chat/${id}`)} />
               </>} />
             </Card>
+
+            {isTeamgroep(s.groep) ? null : <GroepstakenKaart key={id} groupId={id ?? ''} userId={userId ?? ''} />}
 
             <TeamdoelenIngang groupId={id} />
 

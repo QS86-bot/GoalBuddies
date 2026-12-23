@@ -26,6 +26,7 @@ export const KAARTSYMBOLEN = {
   klassement: { glyph: 'trophy-outline', toon: 'merk' },
   helden: { glyph: 'shield-star-outline', toon: 'blauw' },
   gesprek: { glyph: 'chat-outline', toon: 'blauw' },
+  takenVanDeGroep: { glyph: 'format-list-checks', toon: 'blauw' },
   teamdoelen: { glyph: 'bullseye-arrow', toon: 'groen' },
   meerTijd: { glyph: 'calendar-question', toon: 'oranje' },
   doelDelen: { glyph: 'share-variant-outline', toon: 'merk' },

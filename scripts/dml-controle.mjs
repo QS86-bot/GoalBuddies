@@ -116,6 +116,11 @@ export const DML_MET_REDEN = {
     { bevat: 'update public.groups set klassement_aan = false where (ontdekbaar or ooit_vindbaar)',
       reden: '`where … and klassement_aan` — na de run staat de kolom op false voor elke rij die erin valt, dus de tweede run matcht niets' },
   ],
+  // ⚠️ QS8-1013: het nummer is voorlopig. Hernummerd van 0368 naar 0384 in de batch.
+  '0384': [
+    { bevat: 'update public.todo_items t set visibility = \'private\', shared_group_id = null',
+      reden: '`where g.id = t.shared_group_id` — de run zet precies die kolom op null, dus de tweede run matcht niets' },
+  ],
   // ⚠️ QS8-888: het nummer is voorlopig. Hernummert 0361, dan verhuist deze sleutel mee (`migratie:hernummer` print hem).
   '0361': [
     { bevat: 'update public.team_goals t set afronding_gevraagd_door = null, afronding_gevraagd_op = null',

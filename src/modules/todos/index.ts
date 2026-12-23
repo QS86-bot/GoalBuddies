@@ -34,3 +34,5 @@ export {
 export { WAARSCHUWING_DAGEN, afhandellabel, type Afhandellabel } from './afhandellabel';
 
 export { taakVolgorde, verschuifbaar } from './volgorde';
+
+export { fetchGroepstaken, type Groepstaak } from './groepstaken';

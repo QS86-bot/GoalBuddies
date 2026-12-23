@@ -412,6 +412,7 @@ export async function deelTaak(id: string, groupId: string | null): Promise<Resu
 function deelmelding(reden: string | undefined): string {
   if (reden === 'not_found') return t('lijst.bestaat_niet');
   if (reden === 'geen_groepsgenoot') return t('lijst.geen_groepsgenoot');
+  if (reden === 'teamgroep') return t('lijst.niet_in_teamgroep');
   return t('lijst.delen_mislukt');
 }
 
