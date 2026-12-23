@@ -53,6 +53,7 @@ export { DAGEN_IN_STROOK, ritmestrook, type Strookdag } from './strookdagen';
 export { Weekbalken, type WeekbalkRegel } from './Weekbalken';
 export { CATEGORIEMERKEN, categoriemerk, type Categoriemerk, type Familie } from './merken';
 export { GegroepeerdeKeuze, type Keuzegroep } from './GegroepeerdeKeuze';
+export { Meerkeuzelijst } from './Meerkeuzelijst';
 export { Deelknop } from './Deelknop';
 export { QrCode } from './QrCode';
 export { Groepskaart } from './Groepskaart';

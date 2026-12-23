@@ -70,3 +70,18 @@ export function beginStap(b: Beantwoord): Stap {
   if (!b.gevoel) return GEVOEL;
   return SAMENVATTING;
 }
+
+/** De laatste heldenvraag: daarna komt het voorbeeld. */
+export const LAATSTE_HELDVRAAG = VOORBEELD - 1;
+
+/**
+ * Waar "Volgende" heen gaat — QS8-1036, V3 (b).
+ *
+ * ⚠️ **Wie vanaf de samenvatting zijn held wijzigt, komt na de laatste heldenvraag direct terug op de
+ *    samenvatting**, niet via het voorbeeld van de herinnering. Alle andere antwoorden wijzig je op de samenvatting
+ *    zelf; dit is de enige weg die er nog vandaan loopt, en hij moet er ook weer uitkomen.
+ */
+export function volgendeStap(stap: Stap, vanafSamenvatting: boolean): Stap {
+  if (vanafSamenvatting && stap >= LAATSTE_HELDVRAAG) return SAMENVATTING;
+  return Math.min(stap + 1, SAMENVATTING);
+}

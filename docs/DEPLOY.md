@@ -1412,11 +1412,13 @@ Kun je niet lokaal `npm run deploy` draaien, dan start je de workflow
 vóór de upload, en dezelfde PWA-controle erna. Wat anders is: de waarden komen uit
 GitHub-secrets in plaats van uit `.env`.
 
-De deploy-job draait op een **Windows-runner**: `pakIn()` pakt in met PowerShell's
-`Compress-Archive`, en dat bestaat niet op de Linux-runner (📏 gemeten op
-19-11-2026: een droge run daar stopte op *Inpakken mislukte*, na een schone build
-en secret-scan). Dat kost meer minuten en een tragere `npm ci`; het script blijft
-daardoor ongewijzigd.
+De deploy-job draait op een **Windows-runner**. Dat was nodig zolang `pakIn()` inpakte
+met PowerShell's `Compress-Archive` (📏 gemeten op 19-11-2026: een droge run op de
+Linux-runner stopte op *Inpakken mislukte*). **Sinds 23-12-2026 (QS8-1032) pakt
+`pakIn()` in met gewoon Node** (`scripts/zip-archief.mjs`), en werkt de deploy ook op
+Linux en in een cloudsessie. De runner is nog niet omgezet: dat gebeurt pas na een
+eerste groene droge run. Uitleg in
+`docs/decisions/2026-12-23-de-deploy-pakt-in-zonder-powershell.md`.
 
 **Eenmalig instellen (handelingen van jou; de sessie die dit bouwde heeft niets
 ingesteld en niets gedeployd):**
@@ -1499,7 +1501,7 @@ keuzes staan in
 ⚠️ **Wat hier niet gemeten is.** De echte Hostinger-verbinding en de eerste run op
 GitHub zelf zijn niet gedraaid: een sessie heeft geen productiesleutel en start
 geen deploy. Lokaal zonder echte secrets gemeten tot en met de DSN-controle;
-*Inpakken* (PowerShell op de Windows-runner) en alles daarna is een aanname tot de
+*Inpakken* op de runner van GitHub en alles daarna is een aanname tot de
 eerste droge run op GitHub. Start daarom de eerste keer *droog*.
 
 ### ⚠️ De secret-scan is de belangrijkste stap, en hij staat vóór de upload

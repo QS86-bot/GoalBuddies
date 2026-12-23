@@ -3022,7 +3022,7 @@ export const en: Record<Sleutel, string> = {
   'valkuil.bekijk': 'Show me',
 
   'vragenlijst.samenvatting.kop': 'Here is what you told me',
-  'vragenlijst.samenvatting.uitleg': 'Tap an answer to change it.',
+  'vragenlijst.samenvatting.uitleg': 'Tap an answer to change it here.',
   'vragenlijst.samenvatting.leeg': 'You skipped everything. That is fine, and you can still fill it in later.',
   'vragenlijst.samenvatting.niets': 'Skipped',
   'vragenlijst.samenvatting.bewaren': 'Save and continue',
