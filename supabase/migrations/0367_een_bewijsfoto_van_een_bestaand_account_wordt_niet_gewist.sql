@@ -21,7 +21,7 @@
 -- ---------------------------------------------------------------------------
 --
 -- Het lichaam van 0315 plus één voorwaarde: het account mag ook niet meer in
--- `auth.users` staan. Dezelfde toets als `verlopen_avatars()` (QS8-970). De
+-- `auth.users` staan. Dezelfde toets als `verlopen_avatars()` (QS8-970, #968). De
 -- voorwaarde maakt de verzameling alleen kleiner; er wordt niets gewist dat
 -- eerder bleef staan. `verwijder_mijn_account()` wist de `auth.users`-rij, dus de
 -- foto van een verwijderd account wordt nog steeds aangewezen.
@@ -40,7 +40,7 @@ as $$
     select (storage.foldername(o.name))[2] as eigenaar
   ) s
   where o.bucket_id = 'bewijsfotos'
-    -- Alleen een tweede segment dat een uuid IS; zie de kop van 0315.
+    -- Alleen een tweede segment dat een uuid IS; zie de kop.
     and s.eigenaar ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
     and not exists (
       select 1 from public.profiles p where p.id = s.eigenaar::uuid
