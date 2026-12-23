@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type RefObject, useRef, useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 
 import { clientEnv } from '@/lib/env';
@@ -7,6 +7,7 @@ import { t } from '@/shared/i18n';
 import { deelkaartKleuren as kleur, radius } from '@/shared/theme/tokens';
 import { Button, Caption, QrCode } from '@/shared/ui';
 
+import { deelKaart } from './deelkaart-delen';
 import { bewaarKaart } from './deelkaart-web';
 
 import type { BeheerContext } from './context';
@@ -42,15 +43,60 @@ export function Deelkaart({ ctx }: { readonly ctx: BeheerContext }) {
   return <DeelkaartInhoud key={kaart.link} kaart={kaart} />;
 }
 
-function DeelkaartInhoud({ kaart }: { readonly kaart: { readonly groepsnaam: string; readonly link: string } }) {
-  const [open, setOpen] = useState(false);
+type KaartGegevens = { readonly groepsnaam: string; readonly link: string };
+
+/** ⚠️ `collapsable={false}` houdt de view op Android in de boom, anders valt er niets vast te leggen (QS8-953). */
+function Kaart({ kaart, ref }: { readonly kaart: KaartGegevens; readonly ref: RefObject<View | null> }) {
+  return (
+    <View ref={ref} collapsable={false} style={styles.kaart}>
+      <Text numberOfLines={4} style={styles.naam}>{kaart.groepsnaam}</Text>
+      <QrCode
+        tekst={kaart.link}
+        grootte={190}
+        voorgrond={kleur.inkt}
+        achtergrond={kleur.papier}
+        label={t('deelkaart.qr_label', { groep: kaart.groepsnaam })}
+      />
+      <Text style={styles.naam}>{t('deelkaart.doe_mee')}</Text>
+    </View>
+  );
+}
+
+/** Op het web de PNG zoals voorheen; op de telefoon de kaart van het scherm via het deelvenster (QS8-953). */
+function BewaarKnop({ kaart, weergave }: { readonly kaart: KaartGegevens; readonly weergave: RefObject<View | null> }) {
   const [stand, setStand] = useState<'rust' | 'bewaard' | 'mislukt'>('rust');
+  // ⚠️ Een tweede tik terwijl het deelvenster open is, laat expo-sharing weigeren en zou "lukt niet" tonen.
+  const bezig = useRef(false);
   const web = Platform.OS === 'web';
 
   async function bewaar() {
     const uitkomst = await bewaarKaart(kaart.groepsnaam, kaart.link);
     setStand(uitkomst === 'mislukt' ? 'mislukt' : uitkomst === 'afgebroken' ? 'rust' : 'bewaard');
   }
+
+  async function deel() {
+    if (bezig.current) return;
+    bezig.current = true;
+    setStand('rust');
+    // Geen bevestiging na delen: het deelvenster meldt niet of er echt gedeeld is.
+    if ((await deelKaart(weergave)) === 'mislukt') setStand('mislukt');
+    bezig.current = false;
+  }
+
+  return (
+    <>
+      <Button variant="secundair" block onPress={() => void (web ? bewaar() : deel())}>
+        {web ? t('deelkaart.bewaar') : t('deelkaart.deel')}
+      </Button>
+      {stand === 'bewaard' ? <Caption>{t('deelkaart.bewaard')}</Caption> : null}
+      {stand === 'mislukt' ? <Caption danger>{web ? t('deelkaart.mislukt') : t('deelkaart.deel_mislukt')}</Caption> : null}
+    </>
+  );
+}
+
+function DeelkaartInhoud({ kaart }: { readonly kaart: KaartGegevens }) {
+  const [open, setOpen] = useState(false);
+  const weergave = useRef<View>(null);
 
   return (
     <View>
@@ -59,24 +105,8 @@ function DeelkaartInhoud({ kaart }: { readonly kaart: { readonly groepsnaam: str
       </Button>
       {open ? (
         <View style={{ gap: 12, marginTop: 12 }}>
-          <View style={styles.kaart}>
-            <Text numberOfLines={4} style={styles.naam}>{kaart.groepsnaam}</Text>
-            <QrCode
-              tekst={kaart.link}
-              grootte={190}
-              voorgrond={kleur.inkt}
-              achtergrond={kleur.papier}
-              label={t('deelkaart.qr_label', { groep: kaart.groepsnaam })}
-            />
-            <Text style={styles.naam}>{t('deelkaart.doe_mee')}</Text>
-          </View>
-          {web ? (
-            <Button variant="secundair" block onPress={() => void bewaar()}>{t('deelkaart.bewaar')}</Button>
-          ) : (
-            <Caption>{t('deelkaart.native_hulp')}</Caption>
-          )}
-          {stand === 'bewaard' ? <Caption>{t('deelkaart.bewaard')}</Caption> : null}
-          {stand === 'mislukt' ? <Caption danger>{t('deelkaart.mislukt')}</Caption> : null}
+          <Kaart kaart={kaart} ref={weergave} />
+          <BewaarKnop kaart={kaart} weergave={weergave} />
           <Caption>{t('deelkaart.uitleg')}</Caption>
         </View>
       ) : null}

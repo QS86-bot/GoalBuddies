@@ -72,6 +72,22 @@ describe('de kaart bouwt zijn link nooit zelf', () => {
   });
 });
 
+describe('op de telefoon gaat de kaart van het scherm mee (QS8-953)', () => {
+  const scherm = bron('src/schermen/groepbeheer/Deelkaart.tsx');
+
+  it('de vastgelegde ref hangt aan de kaartview zelf, en Android haalt die niet weg', () => {
+    expect(scherm).toMatch(/<View ref=\{ref\} collapsable=\{false\} style=\{styles\.kaart\}>/u);
+    expect(scherm).toMatch(/<Kaart kaart=\{kaart\} ref=\{weergave\} \/>/u);
+    expect(scherm).toMatch(/deelKaart\(weergave\)/u);
+  });
+
+  it('de webhelft haalt de native pakketten niet binnen', () => {
+    for (const pad of ['src/schermen/groepbeheer/deelkaart-delen.ts', 'src/schermen/groepbeheer/Deelkaart.tsx']) {
+      expect(bron(pad)).not.toMatch(/react-native-view-shot|expo-sharing|delen\.native/u);
+    }
+  });
+});
+
 describe('de afbeelding breekt een naam met emoji niet stuk', () => {
   const naam = 'Ochtendploeg 👨‍👩‍👧‍👦 en de allerlangstegroepsnaamzonderspatiesdiemoetbreken a🏃🏃🏃🏃🏃🏃🏃🏃🏃🏃🏃🏃';
   const regels = breekNaam(naam, (t) => [...t].length <= 12);
@@ -109,7 +125,7 @@ describe('de teksten', () => {
   it('bestaan in beide talen, zonder emoji, en de QR-label noemt de groep', () => {
     for (const cat of [nl, en] as Record<string, string>[]) {
       const sleutels = Object.keys(cat).filter((k) => k.startsWith('deelkaart.'));
-      expect(sleutels.length).toBe(9);
+      expect(sleutels.length).toBe(10);
       sleutels.forEach((k) => expect(cat[k]).not.toMatch(/\p{Extended_Pictographic}/u));
       expect(cat['deelkaart.qr_label']).toContain('{groep}');
     }
