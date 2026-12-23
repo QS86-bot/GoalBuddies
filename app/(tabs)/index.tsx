@@ -4,7 +4,7 @@ import { useSession } from '@/modules/auth';
 import { useTeBeoordelen } from '@/modules/completions';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { toonDatum } from '@/shared/time';
-import { Paginakop, Screen, TeBeoordelenKaart } from '@/shared/ui';
+import { Opkomst, Paginakop, Screen, TeBeoordelenKaart } from '@/shared/ui';
 import {
   BadgeBlok,
   Beginschermbanner,
@@ -43,6 +43,15 @@ import { useVolgTaal } from '@/shared/i18n/react';
  */
 export default function Vandaag() {
   useVolgTaal();
+  // QS8-1002: de kaarten van dit scherm komen zacht op, en alleen hier.
+  return (
+    <Opkomst>
+      <VandaagInhoud />
+    </Opkomst>
+  );
+}
+
+function VandaagInhoud() {
   const router = useRouter();
   const { userId } = useSession();
   const teBeoordelen = useTeBeoordelen(userId);

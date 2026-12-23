@@ -215,7 +215,7 @@ export default function Doelcoach() {
         isEmpty={() => false}
         onRetry={() => router.replace(`/doel/${id}`)}
         empty={{
-          title: t('coach.leeg_titel'),
+          symbool: 'onbekend', title: t('coach.leeg_titel'),
           body: t('coach.leeg_tekst'),
         }}
       >
