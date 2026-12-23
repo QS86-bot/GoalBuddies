@@ -4,8 +4,8 @@ Gemaakt op 23-12-2026. Elk bestand heeft vier kolommen: uiterlijk B donker, B li
 schaal 2, Chromium. Bijgesneden tot het deel waar het om gaat.
 
 De negen keuzes zijn op 23-12-2026 besloten. Deze afdrukken zijn van de gebouwde app; de antwoorden van de server, de mensen,
-de groepen en de foto zijn verzonnen. ⚠️ Nog niet door Quinten gezien: de twee nieuwe teksten in `gevoelig-doel.png` en
-`toestemming.png`.
+de groepen en de foto zijn verzonnen. ⚠️ Nog niet door Quinten gezien: de zin in `gevoelig-doel.png`. De tekst in
+`toestemming.png` is besloten.
 
 | Bestand | Wat je ziet |
 |---|---|

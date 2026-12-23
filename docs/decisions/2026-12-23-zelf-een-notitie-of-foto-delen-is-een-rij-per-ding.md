@@ -21,7 +21,8 @@
 ⚠️ **De tekst van vraag 7 wijkt af van de letter die is voorgelegd.** Die zei "je notities en foto's blijven van jou". Dat
 is niet waar, want een beoordelaar leest ze zolang de week op een oordeel wacht. `src/shared/i18n/beloftes.test.ts` weigert
 die zin ook. Er staat nu: "Je notities en foto's ziet de groep alleen zolang een week op een oordeel wacht, of als je er
-zelf een deelt." Dat is als nieuwe vraag aan Quinten voorgelegd.
+zelf een deelt. Je persoonlijke puntentotaal blijft altijd van jou." Besluit Quinten, 23-12-2026, tweede ronde. De zin
+"Ook wie later lid wordt, ziet dit" is er op zijn besluit uit.
 
 ## Wat hier gekozen is
 
