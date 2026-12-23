@@ -3617,6 +3617,7 @@ export const en: Record<Sleutel, string> = {
   'toestemming.punt_dagzet': 'a new daily move of yours',
   'toestemming.punt_klassement': 'your points on the leaderboard, if the group has one',
   'toestemming.punt_porren': 'and they can give you a nudge',
+  'toestemming.afleiden': 'The group sees someone who does not share this no differently than now. After a while others may still guess that you do not share it.',
   'toestemming.niet': 'Your notes, your photos and your personal points total stay yours. Anyone who joins later sees this too.',
   'toestemming.vraag_uitleg': 'If you say no, nothing changes about what the group sees now. The group is not told what you answered. You can withdraw at any time in Settings, under Privacy and groups.',
   'toestemming.standaard_uitleg': 'This comes with this group, on top of the choice above. If you do not want it, turn it off in Settings, under Privacy and groups.',
