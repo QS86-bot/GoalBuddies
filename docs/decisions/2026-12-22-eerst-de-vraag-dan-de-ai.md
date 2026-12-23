@@ -25,7 +25,7 @@ een verslaving ging. Het voorbeeld in het veld was zelf een gezondheidsdoel.
 
 - Er is geen voorselectie. Een andere zin wist het antwoord.
 - De knop is de toestemming, voor deze ene aanvraag. Er is geen vinkje dat aan blijft staan.
-- De vraag is een eigen component, `src/schermen/doel/GevoeligheidVoorAi.tsx`. QS8-955 heeft een eigen component dat het antwoord bewaart. Hier wordt het
+- De vraag is een eigen component, `src/schermen/doel/PlanGevoeligheidsVraag.tsx`. QS8-955 heeft een eigen component dat het antwoord bewaart. Hier wordt het
   antwoord niet per doel bewaard; de tabel daarvoor is QS8-955.
 
 ## De grendel aan de serverkant, zonder migratie
@@ -70,9 +70,9 @@ QS8-955.
 `TIP_ZONDER_TIK` in `src/shared/aitoestemming/index.ts` staat op `false`, voor de app en voor `doelcoach` tegelijk. Tips die er al zijn blijven
 zichtbaar, want lezen kost geen aanroep. Zonder tip toont de kaart de vaste regel die er al was.
 
-De wekker is `tests/beloftes/tip-staat-uit-tot-qs8-955.test.ts`. Hij wordt rood als de vlag aangaat zonder de tabel
-`doel_gevoeligheid`, en als die tabel er is terwijl de tip nog uit staat. Wie hem dan aanzet, laat `laadTips()` en
-`weigerOfClaim()` eerst het bewaarde antwoord lezen. Dat laatste meet de wekker niet.
+De wekker is `tests/beloftes/tip-staat-uit-tot-qs8-955.test.ts`. Hij keek tot QS8-955 of de tabel `doel_gevoeligheid` bestond. Die
+is er nu, maar een AI-toestemming wordt nergens bewaard, en die is ook nodig (besluit van Quinten, 22-12-2026). De wekker eist nu dat
+de vlag uit staat. Wie hem aanzet, laat `laadTips()` en `weigering()` eerst allebei lezen.
 
 **Ook de server is dicht** (besluit van Quinten, 22-12-2026, na de tweede security-review). `doelcoach` zet elke `milestone_tip`-job op
 `failed`, vóór er een doeltitel opgehaald wordt. Een oud tabblad of een eigen aanroep van `vraag_ai_job()` stuurt dus niets meer weg.
@@ -111,7 +111,6 @@ Elke grendel met de hand gebroken op een groene basis, 22-12-2026.
 | de weigering schrijft geen reden | beide gevallen zonder geldig antwoord |
 | de tip-vlag aan | `vandaag-vraagt-geen-ai`: "vraagt geen AI-job aan…" en de wekker |
 | de tip-vlag wordt genegeerd | "vraagt geen AI-job aan…" |
-| de tabel `doel_gevoeligheid` bestaat | de wekker |
 | de servergrendel voor de tip weg, of alleen op de server aan | `doelcoach-toestemming`: beide gevallen "een mijlpaaltip" |
 
 📏 De voorselectie bleef eerst groen: de test typte de zin vóór hij keek, en typen wist het antwoord. De test kijkt nu eerst.

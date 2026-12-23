@@ -10,10 +10,10 @@ export type Gevoeligheid = 'ja' | 'nee' | null;
  * ⚠️ **Nooit een voorselectie.** Zonder antwoord is het antwoord `null`, en de aanroeper hoort dat als "nog niet
  *    gevraagd" te lezen en nooit als nee.
  *
- * ⚠️ **Niet dezelfde als `GevoeligheidsVraag` (QS8-955).** Die bewaart het antwoord bij een bestaand doel. Hier is er nog
- *    geen doel, dus wordt er niets bewaard: het antwoord beslist alleen of deze ene zin naar de AI mag.
+ * ⚠️ Een eigen component naast `GevoeligheidsVraag` (QS8-955): hier bestaat het doel nog niet, dus is er niets om het antwoord
+ *    bij te bewaren. Het gaat alleen met de job mee.
  */
-export function GevoeligheidVoorAi({
+export function PlanGevoeligheidsVraag({
   waarde,
   onKies,
   disabled = false,
