@@ -216,7 +216,7 @@ export const CENSUS = {
     groepszichtbaar: true,
     kolommen: 'id, weekly_goal_id, user_id, achieved_level, note, attachment_url, cycle_start_date, submitted_at, superseded_by',
   },
-  // ⚠️ Niet meer groepszichtbaar sinds 0371 (QS8-956): `daily_moves_select` is eigenaar-only en de groep leest alleen via
+  // ⚠️ Niet meer groepszichtbaar sinds 0372 (QS8-956): `daily_moves_select` is eigenaar-only en de groep leest alleen via
   //    `groep_dagzetten()`. Rij 74 in 002.
   daily_moves: {
     groepszichtbaar: false,

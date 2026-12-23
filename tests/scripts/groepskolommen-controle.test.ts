@@ -143,7 +143,7 @@ describe('de census zelf', () => {
     // ⚠️ **51 sinds 0369, en dat was 50.** `doel_strafvraag` erbij (QS8-982): eigenaar-only.
     // ⚠️ **53 sinds 0370, en dat was 51.** `groep_toestemming` en `groep_toestemming_events` erbij (QS8-925):
     //    eigenaar-only; rij 73 in `docs/decisions/002-domeinregel7-oppervlakken.md`.
-    // ⚠️ **54 sinds 0371, en dat was 53.** `dagzet_voorkeur` erbij (QS8-956): eigenaar-only.
+    // ⚠️ **54 sinds 0372, en dat was 53.** `dagzet_voorkeur` erbij (QS8-956): eigenaar-only.
     expect(Object.keys(CENSUS)).toHaveLength(54);
   });
 
@@ -168,7 +168,7 @@ describe('de census zelf', () => {
     // ⚠️ 23 sinds 0298: `reports` stond als groepszichtbaar in de census en
     //    heeft geen tabelbrede grant meer. Zie de toets hierboven.
     // ⚠️ 22 sinds 0307: `breathers_select` is eigenaar-only (besluit 19-11-2026).
-    // ⚠️ 21 sinds 0371: `daily_moves_select` is eigenaar-only (QS8-956).
+    // ⚠️ 21 sinds 0372: `daily_moves_select` is eigenaar-only (QS8-956).
     expect(groeps).toHaveLength(21);
     expect(groeps).not.toContain('breathers');
     expect(groeps).toContain('groups');

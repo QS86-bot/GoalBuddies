@@ -13,7 +13,7 @@ import {
 import { psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * Een nieuwe Dagzet is te lezen in één gekozen groep — QS8-956, migratie 0371.
+ * Een nieuwe Dagzet is te lezen in één gekozen groep — QS8-956, migratie 0372.
  *
  * ⚠️ **De belofte is een eigenschap van het geheel:** wie wat leest volgt uit de Dagzet, het ja van de schrijver
  *    (QS8-925), het lidmaatschap van de kijker en de groep samen. Elke toets hieronder loopt daarom via PostgREST met een

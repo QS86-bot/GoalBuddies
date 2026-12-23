@@ -122,7 +122,7 @@ export const GEEN_AANROEPER_STUURT_NULL = {
   'groep_dagzetten.p_na': {
     bestand: 'src/modules/completions/dagzet-groep.ts',
     reden:
-      'De eerste bladzijde laat de sleutel weg: `...(na === undefined ? {} : { p_na: na })` (QS8-956, 0371).',
+      'De eerste bladzijde laat de sleutel weg: `...(na === undefined ? {} : { p_na: na })` (QS8-956, 0372).',
   },
   'neem_aandeel.p_antwoord': {
     bestand: 'src/modules/organisaties/teamdoelen.ts',

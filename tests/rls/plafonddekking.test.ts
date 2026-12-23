@@ -108,7 +108,7 @@ import { psql, stackBeschikbaarOfFaal } from './psql-stack';
 const REGISTER: Readonly<Record<string, string>> = {
   dagzet_voorkeur:
     'PRIMARY KEY (user_id): hoogstens één rij per gebruiker. Geen clientgrant om in te voegen; alleen zet_dagzet_voorkeur() ' +
-    '(QS8-956, 0371) schrijft, en die werkt de bestaande rij bij.',
+    '(QS8-956, 0372) schrijft, en die werkt de bestaande rij bij.',
   groep_toestemming:
     'PRIMARY KEY (user_id, group_id) en alleen voor een actief lidmaatschap, waarvan iemand er hoogstens tien heeft. ' +
     'Geen clientgrant om in te voegen; alleen zet_groepstoestemming() (0370) schrijft.',
@@ -397,7 +397,7 @@ describe.skipIf(!beschikbaar)('elke groeibare tabel heeft een plafond of een red
     //    `plan_adempauze()` een `returned`-rij krijgt. De grens is de data, zie REGISTER.
     // ⚠️ En daarna twee erbij, samen zesenveertig, met `groep_toestemming` en `groep_toestemming_events` (QS8-925, 0370):
     //    alleen via `zet_groepstoestemming()` te laten groeien, zie REGISTER.
-    // ⚠️ En zevenenveertig met `dagzet_voorkeur` (QS8-956, 0371): één rij per gebruiker via `zet_dagzet_voorkeur()`.
+    // ⚠️ En zevenenveertig met `dagzet_voorkeur` (QS8-956, 0372): één rij per gebruiker via `zet_dagzet_voorkeur()`.
     expect(gevonden.length, 'het aantal groeibare tabellen is veranderd').toBe(47);
     // ⚠️ En zeventien werd achttien met `user_blocks` (QS8-496, 0276). Die tabel
     //    stond hierboven in REGISTER met de reden *"begrensd door het aantal

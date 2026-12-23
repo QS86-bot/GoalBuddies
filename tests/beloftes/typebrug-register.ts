@@ -90,7 +90,7 @@ export const BRUGGEN: readonly Brug[] = [
   {
     pad: 'src/modules/completions/dagzet-groep.ts',
     sleutel: 'groep_dagzetten',
-    reden: 'migratie 0371 (QS8-956) staat nog niet op productie; de Dagzet met een gekozen groep',
+    reden: 'migratie 0372 (QS8-956) staat nog niet op productie; de Dagzet met een gekozen groep',
   },
   {
     pad: 'tests/rls/harness.ts',

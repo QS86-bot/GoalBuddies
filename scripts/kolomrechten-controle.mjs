@@ -1092,7 +1092,7 @@ export const GEEN_SCHRIJFPAD = [
     soort: 'INSERT',
     kolom: 'visibility',
     reden:
-      'sinds 0371 (QS8-956) leidt `bewaak_dagzet_groep()` de waarde af en stuurt de app haar niet meer mee. De grant ' +
+      'sinds 0372 (QS8-956) leidt `bewaak_dagzet_groep()` de waarde af en stuurt de app haar niet meer mee. De grant ' +
       'blijft zolang een oude, nog openstaande versie van de app haar wel stuurt; zonder grant weigert die hele rij.',
   },
   {

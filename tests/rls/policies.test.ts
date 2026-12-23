@@ -615,7 +615,7 @@ describe.skipIf(!rlsTestsConfigured)('RLS-policies met echte JWTs', () => {
     );
 
     it(
-      // ⚠️ Tot 0371 was de tweede leesbaar via zijn weekdoel, in élke groep van dat doel. QS8-956 sloot die weg: een groep
+      // ⚠️ Tot 0372 was de tweede leesbaar via zijn weekdoel, in élke groep van dat doel. QS8-956 sloot die weg: een groep
       //    leest een Dagzet alleen via `groep_dagzetten()`. Zie `dagzet-in-een-groep.test.ts`.
       'houdt elke Dagzet privé in de tabel, ook een met een gekoppeld weekdoel en `visibility = group`',
       async () => {

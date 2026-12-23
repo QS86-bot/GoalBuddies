@@ -31,7 +31,7 @@ export type { Resultaat };
  */
 
 export type Voltooiing = Tables<'completions'>;
-/** `group_id` is de ene groep die hem mag lezen (QS8-956); hij komt met 0371 in de tabel. */
+/** `group_id` is de ene groep die hem mag lezen (QS8-956); hij komt met 0372 in de tabel. */
 export type DagZet = Tables<'daily_moves'> & { readonly group_id?: string | null };
 
 

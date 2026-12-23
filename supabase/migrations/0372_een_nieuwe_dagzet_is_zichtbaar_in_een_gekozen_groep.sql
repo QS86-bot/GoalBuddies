@@ -1,4 +1,4 @@
--- 0371_een_nieuwe_dagzet_is_zichtbaar_in_een_gekozen_groep.sql — een nieuwe Dagzet is te lezen in één gekozen groep, en in
+-- 0372_een_nieuwe_dagzet_is_zichtbaar_in_een_gekozen_groep.sql — een nieuwe Dagzet is te lezen in één gekozen groep, en in
 -- geen enkele andere (QS8-956)
 --
 -- ROLLBACK-PAD (⚠️ gooit weg in welke groep een Dagzet gedeeld is; de Dagzetten zelf blijven staan, en zijn dan privé):

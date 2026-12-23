@@ -100,17 +100,17 @@ const ONZICHTBAARHEID = [
  */
 const TOEGESTAAN: Readonly<Record<string, string>> = {
   'bevestiging.dagzet_terugtrekken.titel':
-    'QS8-956 (0371). Sinds die migratie leest niemand anders een Dagzet zonder gekozen groep: `daily_moves_select` is ' +
+    'QS8-956 (0372). Sinds die migratie leest niemand anders een Dagzet zonder gekozen groep: `daily_moves_select` is ' +
     'eigenaar-only en `groep_dagzetten()` geeft alleen rijen met een `group_id`. Dat varieert niet op ' +
     '`groups.zichtbaarheid`. Getoetst in `tests/rls/dagzet-in-een-groep.test.ts`.',
   'dagzet.nog_geen_keuze':
-    'Zelfde reden (QS8-956, 0371): zonder `group_id` leest niemand anders hem, in elke groep.',
+    'Zelfde reden (QS8-956, 0372): zonder `group_id` leest niemand anders hem, in elke groep.',
   'dagzet.keuze_laden':
-    'Zelfde reden (QS8-956, 0371): zonder `group_id` leest niemand anders hem, in elke groep.',
+    'Zelfde reden (QS8-956, 0372): zonder `group_id` leest niemand anders hem, in elke groep.',
   'dagzet.geen_groep_kan_aan':
-    'Zelfde reden (QS8-956, 0371): zonder `group_id` leest niemand anders hem, in elke groep.',
+    'Zelfde reden (QS8-956, 0372): zonder `group_id` leest niemand anders hem, in elke groep.',
   'dagzet.geen_groep':
-    'Zelfde reden (QS8-956, 0371): zonder `group_id` leest niemand anders hem, in elke groep.',
+    'Zelfde reden (QS8-956, 0372): zonder `group_id` leest niemand anders hem, in elke groep.',
   'teamdoel.gevoelig':
     'QS8-977. De zin gaat over een eigen doel zonder koppeling, en de zichtbaarheid van een groep speelt daar niet: ' +
     '`goals_select` geeft een ander pas leesrecht via `goal_group_links`, en een gevoelig doel krijgt die alleen na een ' +

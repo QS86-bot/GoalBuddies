@@ -742,7 +742,7 @@ export const GEDEELDE_WAARDEN = {
   inactive: ['group_members', 'organization_members'],
   fitness: ['goals', 'groups', 'profiles'],
   // ⚠️ **Met de hand nagelopen per tabel, zoals de melding vraagt (QS8-379).**
-  //    `daily_moves`: de trigger `bewaak_dagzet_groep()` (0371, QS8-956) schrijft
+  //    `daily_moves`: de trigger `bewaak_dagzet_groep()` (0372, QS8-956) schrijft
   //    `group` zodra er een gekozen groep op staat en anders `private`. `todo_items`: hier stond *"niets schrijft hem"*, met de
   //    voorwaarde erbij — *kijk hier opnieuw zodra QS8-381 landt; komt er dan
   //    geen schrijver, dan hoort de waarde uit de CHECK*.

@@ -11,7 +11,7 @@ import type { DagZet } from './api';
 import type { Dagzetvoorkeur } from './dagzet-vorm';
 
 /**
- * De Dagzet en de ene groep die hem mag lezen — QS8-956, migratie 0371.
+ * De Dagzet en de ene groep die hem mag lezen — QS8-956, migratie 0372.
  *
  * ⚠️ **De database beslist.** Een groep leest een Dagzet uitsluitend via `groep_dagzetten()`; de tabel is eigenaar-only.
  *    Terugtrekken gaat één kant op: er is geen functie die een Dagzet alsnog naar een groep tilt (V1).

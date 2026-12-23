@@ -603,7 +603,7 @@ export function beoordeel(gevonden, register = REGISTER, soort = undefined) {
 const LEESREGISTER = new Map([
   [
     'groep_dagzetten',
-    'Poort: `groep_deelleden(p_group_id)` (QS8-956, 0371) — de kijker is actief lid van een levende groep, de schrijver zei ' +
+    'Poort: `groep_deelleden(p_group_id)` (QS8-956, 0372) — de kijker is actief lid van een levende groep, de schrijver zei ' +
       'ja, geen team, niet automatisch, nooit vindbaar, geen blokkade. Daarbovenop: alleen de gekozen groep, zeven dagen, en ' +
       'alleen van na de aansluiting van de kijker. Geeft naam, dag en tekst; wie niets schreef komt er niet in voor, dus ' +
       'geen gemiste dag of week af te leiden. Getoetst in `tests/rls/dagzet-in-een-groep.test.ts`.',
