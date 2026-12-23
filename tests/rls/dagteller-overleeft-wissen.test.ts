@@ -45,7 +45,7 @@
  *    zou een vierde emmer niet zien. D geeft er drie, één per emmer, en dat is de
  *    grendel die "altijd weigeren" uitsluit.
  */
-import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { proefId } from './proefid';
 import { psql, stackBeschikbaarOfFaal } from './psql-stack';
@@ -76,7 +76,8 @@ const EMMERS = ['bewijsfotos', 'chatfotos', 'avatars'] as const;
 const GROEP = proefId(0);
 
 /** Elke uuid die dit bestand zelf schrijft — en dus als enige mag opruimen. */
-const ALLE_PROEF_IDS = [GROEP, proefId(1), proefId(2), proefId(3), proefId(10)];
+const UPLOADERS = [proefId(1), proefId(2), proefId(3), proefId(10)];
+const ALLE_PROEF_IDS = [GROEP, ...UPLOADERS];
 
 /**
  * De `where` waarmee dit bestand zijn eigen sleutels aanwijst — en niets anders.
@@ -150,8 +151,16 @@ const VORM = {
 } as const;
 
 describe.runIf(beschikbaar)('wissen zet de dagteller niet terug', () => {
+  // Sinds QS8-988 telt alleen een bestaand account mee; de emmers uploaden hier onder deze id's.
+  beforeAll(() => {
+    const rijen = UPLOADERS.map((id) => `('${id}', '${id}@dagteller.local')`).join(', ');
+    psql(`insert into auth.users (id, email) values ${rijen} on conflict (id) do nothing;`);
+  });
   beforeEach(leeg);
-  afterAll(leeg);
+  afterAll(() => {
+    leeg();
+    psql(`delete from auth.users where id in (${UPLOADERS.map((id) => `'${id}'`).join(', ')});`);
+  });
 
   for (const emmer of EMMERS) {
     const { pad, plafond } = VORM[emmer];

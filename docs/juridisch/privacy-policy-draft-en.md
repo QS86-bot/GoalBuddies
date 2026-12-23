@@ -175,8 +175,7 @@ someone else admin.
   about your health.
 * **Stays, without your name:** your weekly reviews (what you did, what got in the way, what you were going to do) and your
   replies to reviews.
-* **Stays, with a number:** counters that limit abuse. They contain the number of your old account, a type and a count. No
-  name and no text.
+* **Gone right away:** the counters under your account that limit abuse.
 * **Stays, without you, your goal or your text:** what the Goal Coach cost.
 * **Still stays for now:** your profile photo.
 * A copy in our backup is erased after 30 days.
@@ -184,10 +183,6 @@ someone else admin.
 [NOT YET BUILT, QS8-987]
 Your weekly reviews are erased along with your account.
 [/NOT YET BUILT, QS8-987]
-
-[NOT YET BUILT, QS8-988]
-The counters with the number of your old account are cleaned up as well.
-[/NOT YET BUILT, QS8-988]
 
 [NOT YET BUILT, QS8-970]
 After you delete your account, your profile photo is erased by the task that runs every hour.

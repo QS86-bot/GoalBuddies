@@ -1175,6 +1175,28 @@ rijen per uur of draagt een rij tekst die de wisser niet ziet.
 
 **Rollback:** de `ROLLBACK-PAD`-kop van 0367. Die stopt het wissen; gewiste tekst komt
 er niet mee terug.
+## 2.13 De dagtellers van verwijderde accounts — migratie 0367 (QS8-988)
+
+⚠️⚠️ **Deze migratie wist rijen, en dat is onomkeerbaar.** Besluit van Quinten, 23-12-2026: alle wezen gaan weg, ook als
+het er meer dan 43 zijn. Het nummer 0367 is voorlopig (QS8-318).
+
+| # | Stap | Verwachte uitkomst |
+| --- | --- | --- |
+| 0 | `select count(*) from auth.users u where not exists (select 1 from public.profiles p where p.id = u.id);` | `0` (📏 23-12-2026: 0). Is het meer, stop dan: zo'n account kan na deze migratie niet meer zoeken of uploaden. |
+| 1 | Tellen vooraf, met de query hieronder | 📏 Op 23-12-2026: `43`, `44`. Schrijf op wat er nu staat. |
+| 2 | `npm run db:dump` | Een dump van normale grootte. Alleen daar staan de gewiste rijen nog in. |
+| 3 | De migratie toepassen via de route van §2.2b | De melding `QS8-988: … dagtellers zonder account gewist.` met het getal van stap 1. ⚠️ Niet elke route toont een `NOTICE`; stap 4 is het bewijs. |
+| 4 | Dezelfde query nog eens | Eerste getal `0`. Het tweede is gezakt met het getal van stap 1, op nieuwe tellers van echte gebruikers na. |
+
+```sql
+select count(*) filter (where d.soort in ('uploader', 'gebruiker')
+                          and d.sleutel ~ '(^|/)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+                          and not exists (select 1 from auth.users u where u.id::text = right(d.sleutel, 36))) as wezen,
+       count(*) as totaal
+  from public.dagtellers d;
+```
+
+**Rollback:** de kop van de migratie. De gewiste rijen terugzetten hoeft niet: hun account bestaat niet meer.
 
 ---
 
