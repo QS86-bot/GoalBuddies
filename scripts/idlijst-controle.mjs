@@ -56,6 +56,8 @@ const MAPPEN = ['src', 'app'];
  *    met een grens boven de 100 hoort door `brokken()` te gaan.
  */
 export const GRENZEN = {
+  'src/modules/todos/taakvelden.ts#group_id':
+    '50 — de groepen komen uit `fetchMijnGroepen()` (`src/modules/buddies/api.ts`), en die draagt `.limit(50)`.',
   'src/modules/goals/api.ts#id':
     '20 — `fetchDoelnamen()` kapt zelf af met `.slice(0, PER_PAGINA)`, ter ' +
     'plekke zichtbaar. Dit is het patroon om te kopiëren.',

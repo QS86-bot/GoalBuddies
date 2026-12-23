@@ -8,19 +8,20 @@ import {
   deelTaak,
   fetchGeslotenGroepen,
   fetchTaken,
-  maakTaak,
   verwijderTaak,
   verzetTaak,
   verschuifbaar,
   zetAfgevinkt,
   type Taak,
 } from '@/modules/todos';
-import { Datumlabel } from '@/schermen/todo/Datumlabel';
+import { inBlokken } from '@/schermen/todo/blokken';
+import type { Regelcontext } from '@/schermen/todo/context';
 import { DeelOmschrijving, lezendeGroep } from '@/schermen/todo/DeelOmschrijving';
-import { Omschrijving } from '@/schermen/todo/Omschrijving';
+import { Regelmeta } from '@/schermen/todo/Regelmeta';
 import { TaakBewerken } from '@/schermen/todo/TaakBewerken';
-import { ExtraVelden, LEEG, omschrijvingTeLang } from '@/schermen/todo/Velden';
-import { bewaarExtra, bewaarTaak, halfBewaard } from '@/schermen/todo/bewaar';
+import { ExtraVelden, omschrijvingTeLang } from '@/schermen/todo/Velden';
+import { bewaarTaak } from '@/schermen/todo/bewaar';
+import { useInvoer } from '@/schermen/todo/useInvoer';
 import { t } from '@/shared/i18n';
 import { telTekens } from '@/shared/tekst';
 import { space } from '@/shared/theme';
@@ -96,15 +97,17 @@ export default function Lijst() {
         {() => (
           <Takenlijst
             rijen={lijst.rijen}
-            groepen={groepen}
-            gesloten={gesloten}
-            tz={profiel?.tz ?? null}
-            startDag={startDagVan(profiel)}
-            userId={userId}
+            context={{
+              groepen,
+              gesloten,
+              tz: profiel?.tz ?? null,
+              startDag: startDagVan(profiel),
+              userId,
+              onGewijzigd: lijst.opnieuw,
+              onFout: setMelding,
+            }}
             totaal={lijst.pagina?.totaal ?? lijst.rijen.length}
             meer={lijst.pagina?.meer ?? false}
-            onGewijzigd={lijst.opnieuw}
-            onFout={setMelding}
             onMeer={lijst.volgendePagina}
           />
         )}
@@ -177,31 +180,8 @@ function Invoer({
   readonly onKlaar: () => void;
   readonly onFout: (melding: string | null) => void;
 }) {
-  const [tekst, setTekst] = useState('');
-  const [extra, setExtra] = useState(LEEG);
-  const [open, setOpen] = useState({ omschrijving: false, datum: false });
-  const [bezig, setBezig] = useState(false);
+  const { tekst, setTekst, extra, setExtra, open, toon, bezig, voegToe } = useInvoer(userId, onKlaar, onFout);
   const tekens = telTekens(tekst.trim());
-
-  const voegToe = async () => {
-    if (userId === null || bezig) return;
-    setBezig(true);
-    const uitkomst = await maakTaak(userId, { body: tekst });
-    // ⚠️ Twee verzoeken die niet atomair zijn: de taak staat dan al, dus het veld gaat leeg en de melding zegt
-    //    dat de rest niet bewaard is. Nog eens op toevoegen drukken zou een tweede taak maken.
-    const rest = uitkomst.ok ? await bewaarExtra(userId, { id: uitkomst.waarde.id }, extra) : null;
-    setBezig(false);
-
-    if (!uitkomst.ok) {
-      onFout(uitkomst.melding);
-      return;
-    }
-    setTekst('');
-    setExtra(LEEG);
-    setOpen({ omschrijving: false, datum: false });
-    onFout(rest?.ok === false ? halfBewaard() : null);
-    onKlaar();
-  };
 
   return (
     <Card>
@@ -216,7 +196,7 @@ function Invoer({
       <ExtraVelden
         extra={extra}
         open={open}
-        onOpen={(veld) => setOpen((o) => ({ ...o, [veld]: true }))}
+        onOpen={toon}
         onKies={setExtra}
         tz={tz}
         startDag={startDag}
@@ -244,36 +224,19 @@ function Invoer({
  */
 function Takenlijst({
   rijen,
-  groepen,
-  gesloten,
-  tz,
-  startDag,
-  userId,
+  context,
   totaal,
   meer,
-  onGewijzigd,
-  onFout,
   onMeer,
 }: {
   readonly rijen: readonly Taak[];
-  readonly groepen: readonly Lijstgroep[];
-  readonly gesloten: readonly string[] | null;
-  /** De tijdzone van de gebruiker; `null` zolang het profiel nog laadt. */
-  readonly tz: TimeZone | null;
-  readonly startDag: Weekday | null;
-  readonly userId: string | null;
+  readonly context: Regelcontext;
   readonly totaal: number;
   readonly meer: boolean;
-  readonly onGewijzigd: () => void;
-  readonly onFout: (melding: string | null) => void;
   readonly onMeer: () => void;
 }) {
   const schuifbaar = rijen.filter(verschuifbaar);
-  const blokken = [
-    { kop: t('lijst.groep_datum'), taken: rijen.filter((x) => x.done_at === null && x.afhandeldatum !== null) },
-    { kop: t('lijst.groep_zonder'), taken: schuifbaar },
-    { kop: t('lijst.groep_klaar'), taken: rijen.filter((x) => x.done_at !== null) },
-  ].filter((b) => b.taken.length > 0);
+  const blokken = inBlokken(rijen);
 
   return (
     <View style={styles.lijst}>
@@ -285,15 +248,9 @@ function Takenlijst({
               <TaakRegel
                 key={taak.id}
                 taak={taak}
-                groepen={groepen}
-                gesloten={gesloten}
-                tz={tz}
-                startDag={startDag}
-                userId={userId}
+                context={context}
                 vorige={buur(schuifbaar, taak, -1)}
                 volgende={buur(schuifbaar, taak, +1)}
-                onGewijzigd={onGewijzigd}
-                onFout={onFout}
               />
             ))}
           </Regellijst>
@@ -359,27 +316,16 @@ async function voerUit(
  */
 function TaakRegel({
   taak,
-  groepen,
-  gesloten,
-  tz,
-  startDag,
-  userId,
+  context,
   vorige,
   volgende,
-  onGewijzigd,
-  onFout,
 }: {
   readonly taak: Taak;
-  readonly groepen: readonly Lijstgroep[];
-  readonly gesloten: readonly string[] | null;
-  readonly tz: TimeZone | null;
-  readonly startDag: Weekday | null;
-  readonly userId: string | null;
+  readonly context: Regelcontext;
   readonly vorige: Taak | null;
   readonly volgende: Taak | null;
-  readonly onGewijzigd: () => void;
-  readonly onFout: (melding: string | null) => void;
 }) {
+  const { groepen, gesloten, tz, startDag, userId, onGewijzigd, onFout } = context;
   const [wijzigt, setWijzigt] = useState(false);
   const [bezig, setBezig] = useState(false);
 
@@ -406,9 +352,7 @@ function TaakRegel({
   return (
     <TaakWeergave
       taak={taak}
-      groepen={groepen}
-      gesloten={gesloten}
-      tz={tz}
+      context={context}
       bezig={bezig}
       vorige={vorige}
       volgende={volgende}
@@ -426,9 +370,7 @@ function TaakRegel({
  */
 function TaakWeergave({
   taak,
-  groepen,
-  gesloten,
-  tz,
+  context,
   bezig,
   vorige,
   volgende,
@@ -436,15 +378,14 @@ function TaakWeergave({
   onHernoem,
 }: {
   readonly taak: Taak;
-  readonly groepen: readonly Lijstgroep[];
-  readonly gesloten: readonly string[] | null;
-  readonly tz: TimeZone | null;
+  readonly context: Regelcontext;
   readonly bezig: boolean;
   readonly vorige: Taak | null;
   readonly volgende: Taak | null;
   readonly voer: (handeling: () => Promise<Uitkomst>) => void;
   readonly onHernoem: () => void;
 }) {
+  const { groepen, gesloten, tz } = context;
   const af = taak.done_at !== null;
 
   return (
@@ -456,12 +397,7 @@ function TaakWeergave({
         onWissel: () => voer(() => zetAfgevinkt(taak.id, !af)),
       }}
       titel={taak.body}
-      meta={
-        <>
-          {taak.omschrijving === null ? null : <Omschrijving titel={taak.body} tekst={taak.omschrijving} />}
-          <Datumlabel taak={taak} tz={tz} />
-        </>
-      }
+      meta={<Regelmeta taak={taak} tz={tz} />}
       acties={
         <Regelvoet
           titel={taak.body}
