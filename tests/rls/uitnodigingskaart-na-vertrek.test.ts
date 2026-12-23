@@ -255,7 +255,7 @@ describe.skipIf(!rlsTestsConfigured)('de uitnodigingskaart na een vertrek', () =
 
         expect(uit, 'de anonieme kaart is weg').not.toBeNull();
         expect(uit?.detailed).toBe(false);
-        // QS8-947 (0367): ook anon krijgt geen ledenlijst meer, alleen het aantal.
+        // QS8-947 (0371): ook anon krijgt geen ledenlijst meer, alleen het aantal.
         expect((uit?.members as unknown[]).length).toBe(0);
         expect(Number(uit?.member_count)).toBeGreaterThan(0);
       },

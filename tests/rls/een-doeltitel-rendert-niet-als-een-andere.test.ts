@@ -117,7 +117,7 @@ describe.skipIf(!rlsTestsConfigured)('een doeltitel rendert niet als een andere'
       const koppel = await koppelDoel(eigenaar.db, { goal_id: doelId, group_id: groepId });
       expect(koppel.error, `koppelen mislukte: ${koppel.error?.message}`).toBeNull();
 
-      // QS8-947 (0367): alleen een lid krijgt nog een doeltitel te zien, dus de eigenaar leest mee.
+      // QS8-947 (0371): alleen een lid krijgt nog een doeltitel te zien, dus de eigenaar leest mee.
       const vooraf = await eigenaar.db.rpc('invite_preview', { code });
       expect(vooraf.error, `invite_preview viel om: ${vooraf.error?.message}`).toBeNull();
       expect(

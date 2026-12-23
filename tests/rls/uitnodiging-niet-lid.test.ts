@@ -13,7 +13,7 @@ import {
 import { laatOrganisatieAanmaken } from './organisatie-toelating';
 
 /**
- * Een niet-lid ziet via de uitnodiging alleen de groepsnaam en het aantal leden — QS8-947, migratie 0367
+ * Een niet-lid ziet via de uitnodiging alleen de groepsnaam en het aantal leden — QS8-947, migratie 0371
  * (voorlopig nummer; wacht op het besluit van Quinten, optie b).
  *
  * ⚠️⚠️ **De belofte is niet "`detailed` is false" maar: wie geen actief lid van díe groep is, leest in het héle

@@ -1077,7 +1077,7 @@ export interface Uitnodiging {
  * De groep achter een uitnodigingslink, zónder account — QS8-59.
  *
  * ⚠️ Dit is het enige eindpunt van de app dat zonder in te loggen bereikbaar is.
- *    Sinds migratie 0367 (QS8-947) krijgt wie geen lid is, met of zonder account,
+ *    Sinds migratie 0371 (QS8-947) krijgt wie geen lid is, met of zonder account,
  *    alleen de naam van de groep, het aantal leden en de groepsinstellingen.
  *    Namen en doeltitels zijn voor leden (en bij een teamgroep voor actieve
  *    organisatieleden).

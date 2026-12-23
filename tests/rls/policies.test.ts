@@ -2039,7 +2039,7 @@ describe.skipIf(!rlsTestsConfigured)('RLS-policies met echte JWTs', () => {
           expect(preview.group_name).toBe('Buddygroep');
           expect(preview.member_count).toBe(2);
           expect(preview.detailed).toBe(false);
-          // QS8-947 (0367): ook anon krijgt geen ledenlijst meer, alleen het aantal.
+          // QS8-947 (0371): ook anon krijgt geen ledenlijst meer, alleen het aantal.
           expect(preview.members).toHaveLength(0);
         },
         TEST_TIMEOUT,

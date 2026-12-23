@@ -1,6 +1,6 @@
 # Een niet-lid ziet via de uitnodiging alleen de groepsnaam en het aantal leden
 
-**QS8-947, migratie 0367 (voorlopig nummer; wie als tweede merget, hernummert). Besluit Quinten 22-12: d1 b, d2 b, d3 a. Landt na prompt E.**
+**QS8-947, migratie 0371 (voorlopig nummer; wie als tweede merget, hernummert). Besluit Quinten 22-12: d1 b, d2 b, d3 a. Landt na prompt E.**
 
 ## Waarom
 

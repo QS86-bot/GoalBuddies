@@ -1,10 +1,13 @@
--- 0367_een_niet_lid_ziet_via_de_uitnodiging_alleen_de_groepsnaam_en_het_aantal_leden.sql — `invite_preview()` toont een niet-lid geen namen en geen doeltitels meer. QS8-947.
+-- 0371_een_niet_lid_ziet_via_de_uitnodiging_alleen_de_groepsnaam_en_het_aantal_leden.sql — `invite_preview()` toont een niet-lid geen namen en geen doeltitels meer. QS8-947.
 --
--- ⚠️ VOORLOPIG NUMMER 0367 (22-12-2026, `npm run migratie:nieuw`). Wie als tweede merget, hernummert (QS8-318).
+-- ⚠️ VOORLOPIG NUMMER 0371 (22-12-2026, `npm run migratie:nieuw`). Wie als tweede merget, hernummert (QS8-318).
 -- ⚠️ Besluit Quinten 22-12-2026: d1 b (voorvertoning ingeperkt), d2 b (organisatielid buiten de teamgroep houdt de volle
 --    kaart), d3 a (anon alleen naam en aantal). Landt pas na prompt E; niet op productie draaien vóór de uitrol.
 --
 -- ROLLBACK-PAD:
+--   ⚠️ Batch M (23-12-2026): in de batch staat het lichaam van 0368 (QS8-977, V8: geen doeltitel voor een niet-lid) en
+--   de twee regels `'ruim_standaard', …` van 0370 (QS8-925) hier al in. Terugdraaien is dan: het lichaam van 0370
+--   terugzetten, niet dat van 0342. De tekst hieronder beschrijft het verschil met 0342 zoals de bouwsessie het schreef.
 --   create or replace function public.invite_preview(text) … -- terug naar de definitie uit 0342: hetzelfde lichaam
 --     met de variabele `kaal` in plaats van `lid`, `kaal := g.organization_id is not null and not teamlid;`, het blok
 --     `if kaal then … 'teamgroep', false … end if;` en zonder `lid := …`. Kopieer dat lichaam uit 0342.
@@ -25,7 +28,7 @@
 --
 -- ⚠️ Eén `create or replace`, geen `drop`: handtekening (`code text`) en returntype (`jsonb`) blijven gelijk, dus de
 --    grant van 0131 (anon, authenticated) blijft staan en er komt geen functie bij. Idempotent: opnieuw draaien geeft
---    dezelfde functie. Het lichaam is gekopieerd van 0342, de nieuwste definitie (`pg_get_functiondef` op de lokale
+--    dezelfde functie. Het lichaam is gekopieerd van 0342 en in de batch samengevoegd met 0368 en 0370, de nieuwste definitie (`pg_get_functiondef` op de lokale
 --    stack, 22-12-2026).
 --
 -- ---------------------------------------------------------------------------
@@ -60,7 +63,7 @@ declare
   ingelogd   boolean := auth.uid() is not null;
   -- QS8-807 (0342): is de aanroeper een actief organisatielid? Bepaalt alleen de vlag `teamgroep`.
   teamlid    boolean;
-  -- QS8-947 (0367): is de aanroeper een actief lid van díe groep? Alleen een lid krijgt namen en doelen.
+  -- QS8-947 (0371): is de aanroeper een actief lid van díe groep? Alleen een lid krijgt namen en doelen.
   lid        boolean;
 begin
   select * into g
@@ -187,7 +190,7 @@ begin
   from group_members
   where group_id = g.id and status <> 'inactive';
 
-  -- ⚠️⚠️ QS8-947 (0367). Wie geen actief lid van díe groep is, krijgt een kale kaart: groepsnaam, icoon, huddledag,
+  -- ⚠️⚠️ QS8-947 (0371). Wie geen actief lid van díe groep is, krijgt een kale kaart: groepsnaam, icoon, huddledag,
   --    zichtbaarheid, klassement, aantal leden en group_id, en verder niets. `members` is leeg en `detailed` is
   --    false, voor anon én voor elke ingelogde buitenstaander, in een gewone en in een teamgroep, in een beschermde
   --    en in een open groep, BEHALVE voor een actief organisatielid van een teamgroep (besluit d2 hieronder). Een lid ziet wat hij vandaag ziet. `teamgroep` blijft de uitkomst van 0342
