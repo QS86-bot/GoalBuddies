@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { fetchDeelkeuzes, zetWeekdeling, type Deelkeuze } from '@/modules/completions';
 import { t } from '@/shared/i18n';
 import { space } from '@/shared/theme';
-import { Body, Button, Caption, Card, Pictogramknop, Schakelaar, Subheading, useAsync } from '@/shared/ui';
+import { Body, Button, Caption, Card, Pictogramknop, Schakelregel, Subheading, useAsync } from '@/shared/ui';
 
 /**
  * Zelf kiezen of een groep je notitie of foto van deze week ziet — QS8-962.
@@ -150,15 +150,16 @@ function GroepKeuze({
     <View>
       <Body>{t('delen.met', { groep: groep.groepsnaam })}</Body>
       {(['notitie', 'foto'] as const).map((soort) => (
-        <View key={soort} style={styles.regel}>
+        <Schakelregel
+          key={soort}
+          aan={nu[soort]}
+          disabled={bezig || !kan[soort]}
+          label={t(`delen.${soort}_label`, { groep: groep.groepsnaam })}
+          onPress={() => onKies({ [soort]: !nu[soort] })}
+          eersteRegel="body"
+        >
           <Body muted>{t(`delen.${soort}`)}</Body>
-          <Schakelaar
-            aan={nu[soort]}
-            disabled={bezig || !kan[soort]}
-            label={t(`delen.${soort}_label`, { groep: groep.groepsnaam })}
-            onPress={() => onKies({ [soort]: !nu[soort] })}
-          />
-        </View>
+        </Schakelregel>
       ))}
     </View>
   );
@@ -179,6 +180,5 @@ function Laadfout({ opnieuw }: { readonly opnieuw: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  regel: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.blokGap },
   knop: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.blokGap },
 });
