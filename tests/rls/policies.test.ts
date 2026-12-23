@@ -776,7 +776,7 @@ describe.skipIf(!rlsTestsConfigured)('RLS-policies met echte JWTs', () => {
         expect(deleted.data ?? []).toHaveLength(0);
 
         // En de rij staat er nog, onveranderd. ⚠️ Als beheerder gelezen: `note`
-        // staat sinds 0367 niet in de kolomgrant van `authenticated`.
+        // staat sinds 0419 niet in de kolomgrant van `authenticated`.
         const { data } = await adminDb()
           .from('completions')
           .select('note')

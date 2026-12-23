@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Gebouwd 22-12-2026 (QS8-954), nog niet op productie |
-| **Migratie** | 0367 |
+| **Migratie** | 0419 |
 | **Raakt** | domeinregel 4 en 7 · rij 4 en 5 van `002-domeinregel7-oppervlakken.md` |
 
 ## Wat er mis was
@@ -40,7 +40,7 @@ de nieuwe test ging vóór de reparatie op 8 van de 11 gevallen rood.
 
 ## Uitrolvolgorde
 
-**Eerst de webclient, dan migratie 0367.** De oude client rondt een week af met `insert … returning *`, en
+**Eerst de webclient, dan migratie 0419.** De oude client rondt een week af met `insert … returning *`, en
 dat weigert de database na 0367 (gemeten door de security-review). De nieuwe client werkt ook op het oude
 schema. Een tab die nog de oude bundel draait, kan tot een herlaadbeurt niet afronden.
 

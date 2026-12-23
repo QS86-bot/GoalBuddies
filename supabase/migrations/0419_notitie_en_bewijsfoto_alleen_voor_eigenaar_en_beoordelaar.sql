@@ -1,4 +1,4 @@
--- 0367_notitie_en_bewijsfoto_alleen_voor_eigenaar_en_beoordelaar.sql — een groepsgenoot leest de notitie en de bewijsfoto niet meer
+-- 0419_notitie_en_bewijsfoto_alleen_voor_eigenaar_en_beoordelaar.sql — een groepsgenoot leest de notitie en de bewijsfoto niet meer
 --
 -- ROLLBACK-PAD:
 --   grant select on public.completions to authenticated;
@@ -38,8 +38,12 @@
 --
 -- ---------------------------------------------------------------------------
 
+-- ⚠️ `zelf_bevestigd` erbij in de batch van ronde 2 (23-12-2026). Die kolom kwam met 0387 (QS8-926) in de tabel,
+--    vóór dit nummer, en precies de klasse van de waarschuwing hierboven: zonder hem in de grant las de app na het
+--    afronden nooit meer "telt meteen" en bleef elke zelf bevestigde week op "wacht op bevestiging" staan. Hij mag in de
+--    grant: 0387 legt uit dat hij alleen op een gehaalde week bestaat en een positief signaal is.
 revoke select on public.completions from public, anon, authenticated;
-grant select (id, weekly_goal_id, user_id, achieved_level, cycle_start_date, superseded_by, submitted_at)
+grant select (id, weekly_goal_id, user_id, achieved_level, cycle_start_date, superseded_by, submitted_at, zelf_bevestigd)
   on public.completions to authenticated;
 
 -- ---------------------------------------------------------------------------

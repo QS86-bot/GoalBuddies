@@ -891,12 +891,12 @@ const LEESREGISTER = new Map([
   [
     'voltooiing_bewijs',
     'Geeft alleen `note` en `attachment_url`, en alleen als `mag_bewijs_zien()` ja zegt: de eigenaar (`g.owner_id = auth.uid()`), ' +
-      'of een groeps- of teamgenoot zolang het weekdoel `pending` is en de voltooiing niet vervangen (QS8-954, 0367). ' +
+      'of een groeps- of teamgenoot zolang het weekdoel `pending` is en de voltooiing niet vervangen (QS8-954, 0419). ' +
       'Getoetst in `tests/rls/bewijs-alleen-voor-eigenaar-en-beoordelaar.test.ts`.',
   ],
   [
     'mag_bewijsfoto_lezen',
-    'Poort is `mag_bewijs_zien()` op de voltooiing die aan dit pad hangt; geeft een boolean over de aanroeper (0367). ' +
+    'Poort is `mag_bewijs_zien()` op de voltooiing die aan dit pad hangt; geeft een boolean over de aanroeper (0419). ' +
       'Definer omdat `attachment_url` niet meer in de kolomgrant staat.',
   ],
 ]);

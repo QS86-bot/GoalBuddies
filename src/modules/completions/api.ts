@@ -31,11 +31,15 @@ export type { Resultaat };
  *    voltooiing is.
  */
 
-// ⚠️ Zonder `note` en `attachment_url`: die zijn niet uit de tabel leesbaar (0367,
+// ⚠️ Zonder `note` en `attachment_url`: die zijn niet uit de tabel leesbaar (0419,
 //    QS8-954). Een `select('*')` op deze tabel wordt geweigerd.
 export type Voltooiing = Omit<Tables<'completions'>, 'note' | 'attachment_url'>;
 const VOLTOOIING_KOLOMMEN =
   'id,weekly_goal_id,user_id,achieved_level,cycle_start_date,superseded_by,submitted_at';
+// ⚠️ `zelf_bevestigd` (0387) gaat mee in wat de insert teruggeeft: `WeekdoelKaart` leest er "telt meteen" uit
+//    (`isZelfBevestigd()`). Hij staat nog niet in de gegenereerde typen, dus de lijst wordt hier getypeerd als de lijst
+//    zonder hem; `isZelfBevestigd()` leest de waarde ongetypeerd, zelfde vorm als `zelf-bevestigd.ts`.
+const VOLTOOIING_TERUG = `${VOLTOOIING_KOLOMMEN},zelf_bevestigd` as typeof VOLTOOIING_KOLOMMEN;
 /** `group_id` is de ene groep die hem mag lezen (QS8-956); hij komt met 0372 in de tabel. */
 export type DagZet = Tables<'daily_moves'> & { readonly group_id?: string | null };
 
@@ -162,8 +166,8 @@ export async function rondAf(
       // verplicht (NOT NULL); wat je stuurt maakt niet uit.
       cycle_start_date: '1970-01-01',
     })
-    // ⚠️ Geen `*`: `note` en `attachment_url` zijn niet uit de tabel leesbaar (0367).
-    .select(VOLTOOIING_KOLOMMEN)
+    // ⚠️ Geen `*`: `note` en `attachment_url` zijn niet uit de tabel leesbaar (0419).
+    .select(VOLTOOIING_TERUG)
     .single();
 
   if (error) {
