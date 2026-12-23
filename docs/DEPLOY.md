@@ -706,6 +706,13 @@ Allemaal in stap 3 van §2.5e, direct na 0423, in de volgorde van hun nummer. �
 daarmee de trigger `noteer_beoordelaar_weg_groep` vuren: staat QS8-1027 (die hem herdefinieert) in dezelfde uitrol,
 dan gaat die eerst. Daarna `npm run types:db` en de typebruggen weg (`npm run poort` zegt welke).
 
+⚠️ **De definer-ratel (`adviseur:controle`, QS8-1046) staat op 143 voor `authenticated`, gemeten vóór deze batch.**
+0419–0427 voegen er zeven toe die `authenticated` mag uitvoeren, alle zeven besloten met een eigen `grant`:
+`voltooiing_bewijs`, `mag_open_week_zien`, `mijn_voltooiingsmomenten`, `mijn_weekdelingen`, `zet_weekdeling`,
+`gedeeld_in_groep` en `aanvragers_van_groep` (📏 lokaal geteld op 0427, met `has_function_privilege` en `prosecdef`).
+Na de uitrol wordt de controle tegen productie dus rood op 150. Zet het plafond dan in een eigen PR op 150, met deze
+zeven namen als reden. Eerder kan niet: de ratel slaat twee kanten op.
+
 ### 2.5d Een adempauze geeft een verbruikte weekpas terug (QS8-861, migratie 0353) — volgorde
 
 ⚠️ **Pas na de uitrol van 0344–0348, en 0353 vóór `deploy-web`.** De bundel van QS8-861 zegt in
