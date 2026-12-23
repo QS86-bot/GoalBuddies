@@ -16,7 +16,15 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { closableUserCycleSince, localDateIn, now, addDays, weekdayOf, type IsoDate, type UserClock } from '../../src/shared/time';
 
 import { datumOver } from './datums';
-import { adminDb, createTestUser, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import {
+  adminDb,
+  createTestUser,
+  koppelDoel,
+  registreerGroep,
+  removeTestUsers,
+  rlsTestsConfigured,
+  type TestUser,
+} from './harness';
 import { proefCode } from './proefid';
 
 const OPZET_TIMEOUT = 180_000;
@@ -89,7 +97,7 @@ async function proef(naam: string, nr: number, begonnen: number): Promise<Proef>
     { onConflict: 'group_id,user_id' },
   );
   if (lid.error) throw new Error(lid.error.message);
-  const koppel = await db.from('goal_group_links').insert({ goal_id: doel.id, group_id: groep.id });
+  const koppel = await koppelDoel(db, { goal_id: doel.id, group_id: groep.id });
   if (koppel.error) throw new Error(koppel.error.message);
 
   const week = moet(

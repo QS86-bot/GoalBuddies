@@ -131,6 +131,8 @@ const SLEUTELS_VOOR_DE_SPLITSING: readonly string[] = [
   'installeren.ios_titel',
   'installeren.ios_sluit',
   'installeren.ios_stappen',
+  // QS8-1011, bewust erbij: het blok met je eerdere ingediende weken.
+  'vandaag.wachtend',
 ];
 
 const WORTEL = join(__dirname, '..', '..');
