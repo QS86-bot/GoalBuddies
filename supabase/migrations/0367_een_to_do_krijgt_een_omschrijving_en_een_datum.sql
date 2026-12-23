@@ -23,7 +23,8 @@
 --   V2  de omschrijving deel je met een aparte schakelaar per to-do, standaard
 --       uit, en de database dwingt dat af;
 --   en op 23-12-2026: de omschrijving gaat niet naar een teamgroep en niet naar
---       een automatisch gevormde groep. De taak zelf delen blijft daar kunnen.
+--       een automatisch gevormde groep, en ook niet naar een groep die vindbaar is
+--       of ooit was. De taak zelf delen blijft daar kunnen.
 --   V4  dit bestand is het datamodel; het scherm volgt in QS8-907 en QS8-908.
 --
 -- ⚠️⚠️ **Twee eigen tabellen en geen twee kolommen op `todo_items`.** Die tabel
@@ -216,6 +217,11 @@ create policy todo_omschrijvingen_select on public.todo_omschrijvingen
          where g.id = todo_omschrijvingen.gedeeld_met
            and g.organization_id is null
            and not g.automatisch
+           and not g.ontdekbaar
+           and not exists (
+             select 1 from public.group_events e
+              where e.group_id = g.id and e.event_type = 'discoverable_changed'
+           )
       )
     )
   );
@@ -234,8 +240,13 @@ create policy todo_omschrijvingen_insert on public.todo_omschrijvingen
 
 -- ⚠️ Delen kan alleen met de groep waar de taak zelf al mee gedeeld is. Zo kan de
 --    omschrijving nooit een ander publiek krijgen dan de taak.
--- ⚠️ En niet met een teamgroep of een automatisch gevormde groep. De SELECT-policy
---    stelt die vraag ook, zodat een deling die er toch staat dicht blijft.
+-- ⚠️ En niet met een teamgroep, een automatisch gevormde groep, of een groep die
+--    vindbaar is of ooit was: daar kunnen onbekenden in zitten. De SELECT-policy
+--    stelt die vraag ook, zodat een eerdere deling dichtgaat zodra de groep
+--    vindbaar wordt, en dicht blijft als hij dat niet meer is.
+-- ⚠️ "Ooit" leest `group_events`: `zet_groepsontdekbaarheid()` schrijft bij elke
+--    wissel een `discoverable_changed`, en geen client kan die rij wissen. De
+--    kolom zelf staat er ook bij, voor een stand die zonder die functie gezet is.
 drop policy if exists todo_omschrijvingen_update on public.todo_omschrijvingen;
 create policy todo_omschrijvingen_update on public.todo_omschrijvingen
   for update to authenticated
@@ -257,6 +268,11 @@ create policy todo_omschrijvingen_update on public.todo_omschrijvingen
            where g.id = todo_omschrijvingen.gedeeld_met
              and g.organization_id is null
              and not g.automatisch
+             and not g.ontdekbaar
+             and not exists (
+               select 1 from public.group_events e
+                where e.group_id = g.id and e.event_type = 'discoverable_changed'
+             )
         )
       )
     )
