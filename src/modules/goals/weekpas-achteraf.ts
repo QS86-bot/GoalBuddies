@@ -3,7 +3,6 @@ import { t } from '../../shared/i18n';
 import { reportError } from '../../lib/observability';
 import { supabase } from '../../lib/supabase';
 
-import { achterafDb } from './weekpas-achteraf.tijdelijk';
 
 /**
  * De weekpas achteraf inzetten — QS8-827 (scherm), migratie 0346 (QS8-756, database).
@@ -100,7 +99,7 @@ export type AdempauzeRoutes = ReadonlyMap<string, AdempauzeRoute>;
  * ⚠️ **Privé.** Een route verraadt een gemiste week (domeinregel 7); niets hieruit hoort op een groepsscherm.
  */
 export async function fetchAdempauzeRoutes(): Promise<AdempauzeRoutes> {
-  const { data, error } = await achterafDb().rpc('open_adempauzeroutes');
+  const { data, error } = await supabase().rpc('open_adempauzeroutes');
 
   if (error) {
     reportError(error, 'adempauze.routes', { sqlstate: error.code });

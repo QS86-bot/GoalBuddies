@@ -2,7 +2,7 @@ import { View } from 'react-native';
 
 
 import { opmaaktaal, t } from '@/shared/i18n';
-import { toonDatum } from '@/shared/time';
+import { toonDatum, type IsoDate } from '@/shared/time';
 import { AsyncView, Body, Button, Caption, Card, Pictogramknop, Sectie } from '@/shared/ui';
 
 import { GEEN_DAGEN } from './constanten';
@@ -54,7 +54,7 @@ export function KaartenLijst({ v }: { readonly v: Gegevens }) {
       isEmpty={(d) => d.length === 0}
       onRetry={v.herlaad}
       empty={{
-        title: t('vandaag.leeg_titel'),
+        symbool: 'doelen', title: t('vandaag.leeg_titel'),
         body: t('vandaag.leeg_tekst'),
       }}
     >
@@ -67,7 +67,7 @@ export function KaartenLijst({ v }: { readonly v: Gegevens }) {
               categorie={v.doelcategorieen.get(weekdoel.goal_id) ?? ''}
               mijlpaaltip={v.mijlpaaltips?.get(weekdoel.goal_id) ?? null}
               afgevinkteDagen={v.afvinkingen?.get(weekdoel.id) ?? GEEN_DAGEN}
-              cyclusStart={v.cyclus?.startDate ?? null}
+              cyclusStart={weekdoel.cycle_start_date as IsoDate}
               bevestigingsstand={v.bevestigingsstanden?.get(weekdoel.id)}
               vandaagAfgevinkt={(v.vandaagAf ?? new Set()).has(weekdoel.id)}
               localDate={v.vandaagLokaal}

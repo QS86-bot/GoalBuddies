@@ -195,7 +195,7 @@ function ProfielPaneel({ id }: { readonly id: OnderdeelId }) {
       data={profiel ?? undefined}
       isEmpty={() => false}
       onRetry={herlaad}
-      empty={{ title: t('profiel.leeg_titel'), body: t('profiel.leeg_tekst') }}
+      empty={{ symbool: 'onbekend', title: t('profiel.leeg_titel'), body: t('profiel.leeg_tekst') }}
     >
       {(p) => (
         <View style={styles.paneel}>

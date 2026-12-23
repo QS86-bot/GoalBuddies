@@ -32,7 +32,7 @@ interface Rij {
 
 export const RIJEN: readonly Rij[] = [
   { gebied: 'Overal', bestand: 'src/shared/ui/Screen.tsx', bevat: "t('nav.terug')", glyph: 'arrow-left' },
-  { gebied: 'Overal', bestand: 'src/shared/ui/Paginakop.tsx', bevat: "t('paginakop.meldingen'", glyph: 'bell-outline' },
+  { gebied: 'Overal', bestand: 'src/shared/ui/Paginakop.tsx', bevat: "tAantal('paginakop.meldingen'", glyph: 'bell-outline' },
   { gebied: 'Overal', bestand: 'src/shared/ui/Field.tsx', bevat: 'knopSleutel(zichtbaar)', glyph: 'eye-outline' },
   { gebied: 'Overal', bestand: 'src/shared/ui/Field.tsx', bevat: 'knopSleutel(zichtbaar)', glyph: 'eye-off-outline' },
   { gebied: 'Overal', bestand: 'src/shared/ui/Microfoon.tsx', bevat: 'microfoonSleutel(spraak.luistert)', glyph: 'microphone' },
