@@ -11,7 +11,7 @@ import { renderScherm, routeParams, ruimAllesOp } from './scherm';
  * ⚠️ Alleen de netwerkgrens is vervangen: elke RPC antwoordt met rijen zoals de database ze geeft. Module, parsers en scherm
  *    zijn de echte. Wat de database afdwingt staat in `tests/rls/profiel-weekdoelen.test.ts`.
  */
-const db = vi.hoisted(() => ({ weekdoelen: [] as unknown[], weekFout: false }));
+const db = vi.hoisted(() => ({ weekdoelen: [] as unknown[], weekFout: null as { code?: string; message: string } | null }));
 
 vi.mock('@/modules/auth', () => ({ useSession: () => ({ userId: 'ik' }) }));
 vi.mock('@/modules/auth/avatar', () => ({ metGetekendeAvatars: async (rijen: unknown) => rijen }));
@@ -27,7 +27,7 @@ vi.mock('@/lib/supabase', () => ({
       }
       if (naam === 'profiel_doelen_van_lid') return { data: [doel('d-1', 'Marathon'), doel('d-2', 'Spaans')], error: null };
       if (naam !== 'profiel_weekdoelen_van_lid') throw new Error(`onverwachte RPC ${naam}`);
-      return db.weekFout ? { data: null, error: { message: 'weg' } } : { data: db.weekdoelen, error: null };
+      return db.weekFout ? { data: null, error: db.weekFout } : { data: db.weekdoelen, error: null };
     },
   }),
 }));
@@ -42,7 +42,7 @@ async function profiel(): Promise<string> {
 
 beforeEach(() => {
   db.weekdoelen = [];
-  db.weekFout = false;
+  db.weekFout = null;
   routeParams.id = 'anna';
 });
 afterEach(() => ruimAllesOp());
@@ -75,9 +75,16 @@ describe('het weekdoel op het profiel', () => {
   });
 
   it('toont een fout als het weekdoel niet laadt, en geen lijst die er volledig uitziet', async () => {
-    db.weekFout = true;
+    db.weekFout = { code: 'PGRST202', message: 'Could not find the function public.iets_anders' };
     const tekst = await profiel();
     expect(tekst).toContain(t('laden.kop_mislukt'));
     expect(tekst).not.toContain('Marathon');
+  });
+
+  it('werkt als voorheen zolang de migratie er nog niet is: de webclient gaat in de uitrol voor', async () => {
+    db.weekFout = { code: 'PGRST202', message: 'Could not find the function public.profiel_weekdoelen_van_lid(p_user)' };
+    const tekst = await profiel();
+    expect(tekst).toContain('Marathon');
+    expect(tekst).not.toContain(t('laden.kop_mislukt'));
   });
 });

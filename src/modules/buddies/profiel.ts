@@ -31,6 +31,7 @@ import {
   leesGroepen,
   leesProfiel,
   leesWeekdoelen,
+  weekdoelfunctieOntbreekt,
   PROFIEL_DOELEN_PER_PAGINA,
   type GedeeldeGroep,
   type LidProfiel,
@@ -108,7 +109,7 @@ export async function fetchProfielGroepen(userId: string): Promise<readonly Gede
 
 /** Titel, vloer en plafond van de lopende week, voor zover dit lid dat met een groep van jullie deelt (QS8-960). */
 export async function fetchProfielWeekdoelen(userId: string): Promise<readonly ProfielWeekdoel[]> {
-  return leesWeekdoelen(
-    uitkomst(await rpcDb().rpc('profiel_weekdoelen_van_lid', { p_user: userId }), 'profiel.weekdoelen'),
-  );
+  const antwoord = await rpcDb().rpc('profiel_weekdoelen_van_lid', { p_user: userId });
+  if (weekdoelfunctieOntbreekt(antwoord.error)) return [];
+  return leesWeekdoelen(uitkomst(antwoord, 'profiel.weekdoelen'));
 }

@@ -27,7 +27,8 @@ gedeelde groep hangt en van iemand die in díe groep ja zei. Verder niets.
    twee in; dan is alleen de laatste de lopende week. Die week wordt bepaald zonder op de stand te letten.
 7. **De poort loopt één keer per groep.** Per koppeling kostte een groot profiel zonder ja ruim een seconde per aanroep.
 8. **Laadt het weekdoel niet, dan toont de tab een fout met een herstelknop.** Een lijst zonder weekdoelen zou volledig
-   lijken. Daarom gaat de migratie vóór de webclient.
+   lijken. Eén uitzondering: bestaat de functie nog niet, dan staat het profiel er zoals het was. In de uitrol gaat de
+   webclient voor (`docs/DEPLOY.md` §2.5f).
 
 9. **Een gezondheids- of verslavingsdoel staat er pas na bevestiging voor die groep** (V1, Quinten, 23-12-2026). Bevestigd
    bij "beschermd" telt niet meer als de groep daarna open ging, dezelfde regel als `koppelvraag()`.

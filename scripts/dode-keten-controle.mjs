@@ -697,6 +697,10 @@ export function zonderChecks(sql) {
  * @type {Record<string, string[]>}
  */
 export const GEDEELDE_WAARDEN = {
+  // QS8-925 naast QS8-955 (0369 en 0367). Per tabel nagelopen: `doel_gevoeligheid` schrijft de client zelf
+  // (`src/modules/goals/gevoeligheid.ts`), `groep_toestemming` alleen `zet_groepstoestemming()`.
+  ja: ['doel_gevoeligheid', 'groep_toestemming'],
+  nee: ['doel_gevoeligheid', 'groep_toestemming'],
   // ⚠️ **`organizations` en `organization_members` — QS8-652, migratie 0316.**
   //    Met de hand nagelopen per tabel: `active` is op beide de default en
   //    wordt door `maak_organisatie()` en `word_organisatielid()` geschreven;

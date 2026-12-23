@@ -124,6 +124,16 @@ export function leesDoelen(data: unknown): readonly ProfielDoel[] {
 
 const alsTekst = (x: unknown): string | null => (typeof x === 'string' && x.trim() !== '' ? x : null);
 
+/**
+ * Staat 0370 nog niet op de database? In de uitrol gaat de webclient voor (`docs/DEPLOY.md` §2.5f), en dan hoort het
+ * profiel te doen wat het deed.
+ *
+ * ⚠️ Alleen `PGRST202` mét de functienaam, zoals `weekpas-achteraf.ts`: elke andere fout blijft een fout op het scherm.
+ */
+export function weekdoelfunctieOntbreekt(fout: { code?: string; message?: string } | null): boolean {
+  return fout?.code === 'PGRST202' && (fout.message ?? '').includes('profiel_weekdoelen_van_lid');
+}
+
 export function leesWeekdoelen(data: unknown): readonly ProfielWeekdoel[] {
   if (!Array.isArray(data)) return [];
   const uit: ProfielWeekdoel[] = [];
