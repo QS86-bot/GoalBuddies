@@ -53,7 +53,7 @@ export function Toelichting({ onderwerp, tekst, kop, inspring = 0, kopInspring =
   return (
     <View testID="toelichting" style={styles.blok}>
       <View style={[styles.rij, { paddingLeft: kopInspring }]}>
-        {kop}
+        {kop === undefined ? null : <View style={styles.kop}>{kop}</View>}
         <Pictogramknop
           glyph="information-outline"
           accessibilityLabel={t('toelichting.label', { onderwerp })}
@@ -75,4 +75,6 @@ export function Toelichting({ onderwerp, tekst, kop, inspring = 0, kopInspring =
 const styles = StyleSheet.create({
   blok: { gap: space.rij.paddingVertical },
   rij: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  // Een lange kop breekt af in plaats van de i buiten beeld te duwen.
+  kop: { flexShrink: 1 },
 });
