@@ -178,8 +178,12 @@ export async function zetMijlpaalStatus(
   return { ok: true, waarde: true };
 }
 
+/** De tekst van de `raise` in 0367; 0320 weigert met dezelfde code maar om een andere reden. */
+const GEHAALD_BLIJFT = 'gehaalde mijlpaal blijft staan';
+
 /**
- * Verwijdert een mijlpaal.
+ * Verwijdert een open mijlpaal. Een gehaalde blijft staan (QS8-914): de database
+ * weigert hem met een 23514, ook als het scherm de knop nog toonde.
  *
  * ⚠️ Alleen zinvol voor een mijlpaal waar niets aan hangt. Weekdoelen verwijzen
  *    ernaar via `milestone_id`; die verwijzing is `on delete set null`, dus het
@@ -190,6 +194,9 @@ export async function verwijderMijlpaal(id: string): Promise<Resultaat<true>> {
   const { error } = await supabase().from('milestones').delete().eq('id', id);
 
   if (error) {
+    if (error.code === '23514' && error.message.includes(GEHAALD_BLIJFT)) {
+      return { ok: false, melding: t('mijlpaal.gehaald_blijft') };
+    }
     reportError(error, 'milestones.delete');
     return { ok: false, melding: t('mijlpaal.verwijderen_mislukt') };
   }

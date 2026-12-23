@@ -130,7 +130,8 @@ export const PLAFOND = Object.freeze({
 export const LANGSTE = Object.freeze({
   // ⚠️ Stond op 511 (`GroepBeheer`) tot QS8-917 dat scherm splitste; de langste is nu `app/doel/[id].tsx`.
   // 260 tot QS8-1024 de beloning van het doel in `knoppen` van het veld zette; 259 → 253 op 23-12-2026 (QS8-919):
-  // de statusknop van een mijlpaal staat in `src/schermen/doel/MijlpaalStatus.tsx`.
+  // de statusknop van een mijlpaal staat in `src/schermen/doel/MijlpaalStatus.tsx`. In batch M samen met QS8-914
+  // (`zetStatus` heeft geen eigen foutpad meer).
   'app/': 253,
   // ⚠️ Stond op 70 (`Weekplanblok`) tot QS8-912 de vier tekstknoppen per stap door symbolen verving; 68 tot QS8-912 de weghaal- en meldknop van ChatRegel verving.
   // ⚠️ 66 → 65 op 22-12-2026 (QS8-926): `rangeState()` (66) zakte onder de vijftig; de langste is nu `ChatRegel`.

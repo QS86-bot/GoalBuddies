@@ -2178,7 +2178,7 @@ export const nl = {
   'bevestiging.mijlpaal_verwijderen.titel': 'Deze mijlpaal weggooien?',
   'bevestiging.mijlpaal_verwijderen.uitleg':
     'De mijlpaal verdwijnt en komt niet terug. Weekdoelen die eraan hangen blijven bestaan en ' +
-    'horen daarna bij het hele doel. Is de mijlpaal gehaald, dan telt hij niet meer mee in je voortgang.',
+    'horen daarna bij het hele doel.',
   'bevestiging.mijlpaal_verwijderen.knop': 'Weggooien',
   'bevestiging.bericht_weghalen.titel': 'Dit bericht weghalen?',
   'bevestiging.bericht_weghalen.uitleg':
@@ -2246,6 +2246,7 @@ export const nl = {
     'Verkeerd getikt? Terugzetten kan tot 24 uur na het afvinken. Het bericht in je groep blijft staan.',
   'mijlpaal.status_mislukt': 'De status kon niet worden aangepast.',
   'mijlpaal.verwijderen_mislukt': 'Verwijderen lukte niet.',
+  'mijlpaal.gehaald_blijft': 'Deze mijlpaal is gehaald en blijft staan.',
   'mijlpaal.volgorde_mislukt': 'De volgorde kon niet worden opgeslagen.',
   'mijlpaal.lijst_veranderd':
     'De lijst is ondertussen veranderd. Ga terug naar je doel en open de belofte opnieuw.',
