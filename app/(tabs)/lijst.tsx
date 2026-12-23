@@ -82,7 +82,7 @@ export default function Lijst() {
         data={lijst.pagina}
         isEmpty={() => lijst.rijen.length === 0}
         onRetry={lijst.herlaad}
-        empty={{ title: t('lijst.leeg_titel'), body: t('lijst.leeg_tekst') }}
+        empty={{ symbool: 'lijst', title: t('lijst.leeg_titel'), body: t('lijst.leeg_tekst') }}
       >
         {() => (
           <Takenlijst

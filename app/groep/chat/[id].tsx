@@ -237,8 +237,8 @@ export default function GroepChat() {
     if (!id) return;
     // ⚠️ De opzegfunctie moet echt aangeroepen worden: een abonnement dat blijft
     //    hangen, telt door op een gratis tier.
-    return volgChat(id, verversNieuwste);
-  }, [id, verversNieuwste]);
+    return volgChat(userId, id, verversNieuwste);
+  }, [userId, id, verversNieuwste]);
 
   // ---------------------------------------------------------------------------
   // Terug in de tijd
@@ -355,7 +355,7 @@ export default function GroepChat() {
         isEmpty={(s) => s.groep === null}
         onRetry={verversNieuwste}
         empty={{
-          title: t('chat.geen_lid_titel'),
+          symbool: 'onbekend', title: t('chat.geen_lid_titel'),
           body:
             t('chat.geen_lid_tekst'),
         }}
