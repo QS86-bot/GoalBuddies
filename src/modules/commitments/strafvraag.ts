@@ -4,7 +4,7 @@ import { reportError } from '../../lib/observability';
 
 import type { Commitment } from './api';
 import { isDoelstraf, isOpenstaand, isWeekbelofte } from './stand';
-import { strafvraagDb } from './strafvraag.tijdelijk';
+import { supabase } from '../../lib/supabase';
 
 /**
  * "Zo houden of intrekken" bij een straf of weekbelofte die al liep toen het doel als gezondheids- of verslavingsdoel
@@ -22,7 +22,7 @@ export async function fetchStrafvraag(commitments: readonly Commitment[]): Promi
   const lopend = commitments.filter((c) => (isDoelstraf(c) || isWeekbelofte(c)) && isOpenstaand(c));
   if (lopend.length === 0) return null;
 
-  const { data, error } = await strafvraagDb()
+  const { data, error } = await supabase()
     .from('doel_strafvraag')
     .select('commitment_id')
     .in(
@@ -38,7 +38,7 @@ export async function fetchStrafvraag(commitments: readonly Commitment[]): Promi
 
 /** Legt "zo houden" vast. Is de straf intussen beslist, dan is er niets meer te kiezen en telt dat als klaar. */
 export async function houdStraf(commitmentId: string): Promise<Resultaat<null>> {
-  const { data, error } = await strafvraagDb().rpc('houd_straf', { p_commitment_id: commitmentId, p_bevestigd: true });
+  const { data, error } = await supabase().rpc('houd_straf', { p_commitment_id: commitmentId, p_bevestigd: true });
 
   // Zonder id: deze vraag bestaat alleen bij een gevoelig doel.
   if (error) reportError(error, 'commitments.houd_straf');

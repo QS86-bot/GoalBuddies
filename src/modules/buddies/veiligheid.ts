@@ -263,11 +263,7 @@ export async function verwijderLid(
  *    `null` staat is hier geen typedetail maar de plek waar een beheerder leest
  *    waaróm er gemeld is.
  */
-export type OpenstaandeMelding = Database['public']['Functions']['openstaande_meldingen']['Returns'][number] & {
-  // ⚠️ Tijdelijk: 0398 staat nog niet op productie, dus de gegenereerde typen kennen `soort` niet. Na de uitrol
-  //    `npm run types:db` en deze regel weg.
-  readonly soort?: string;
-};
+export type OpenstaandeMelding = Database['public']['Functions']['openstaande_meldingen']['Returns'][number];
 
 /** Waar de volgende pagina begint. Beide helften of geen van beide. */
 export interface Meldingcursor {

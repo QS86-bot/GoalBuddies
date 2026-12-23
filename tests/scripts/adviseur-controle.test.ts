@@ -56,9 +56,16 @@ const BEKENDE_SLEUTELS = [
 ];
 
 /**
- * De gemeten stand van 10-12-2026: alles verklaard, niets te ruim.
+ * De gemeten stand van 23-12-2026: alles verklaard, niets te ruim.
  *
- * 📏 Zes bevindingen met een eigen sleutel, één oningelogde definer-functie
+ * 📏 Drie oningelogde definer-functies (`invite_preview`, en `bewaar_proefplan` en
+ *    `wis_proefplan` uit 0396) en **143** die `authenticated` mag aanroepen —
+ *    gemeten op productie op 23-12-2026 om 16:39 UTC, na de uitrol van 0367–0418
+ *    (QS8-1046). Per naam vergeleken met de 109 van 10-12: precies de 34 van
+ *    `ERBIJ_SINDS_10_12` erbij, geen weg; zie
+ *    `docs/decisions/2026-12-23-het-plafond-van-de-definer-ratel-staat-op-143.md`.
+ *
+ * 📏 Daarvóór: zes bevindingen met een eigen sleutel, één oningelogde definer-functie
  *    (`invite_preview`) en **109** die `authenticated` mag aanroepen — gemeten met
  *    `get_advisors` op productie (op 0348) op 10-12-2026 om 14:06 UTC. Per naam
  *    vergeleken met de 107 van 06-12: precies `zet_weekpas_achteraf_in(uuid, date)`
@@ -88,7 +95,18 @@ function gemetenStand() {
       cache_key: 'anon_security_definer_function_executable_public_invite_preview_code text',
     }),
   );
-  for (let i = 0; i < 109; i += 1) {
+  for (const sleutel of [
+    'bewaar_proefplan_p_doel text, p_dagen integer, p_drukte text, p_ervaring text',
+    'wis_proefplan_p_sleutel text',
+  ]) {
+    rijen.push(
+      bevinding({
+        name: 'anon_security_definer_function_executable',
+        cache_key: `anon_security_definer_function_executable_public_${sleutel}`,
+      }),
+    );
+  }
+  for (let i = 0; i < 143; i += 1) {
     rijen.push(
       bevinding({
         name: 'authenticated_security_definer_function_executable',
@@ -128,7 +146,7 @@ describe('normaliseer', () => {
 });
 
 describe('beoordeel — wat er met rust gelaten moet worden', () => {
-  it('meldt niets bij de gemeten stand van 10-12-2026', () => {
+  it('meldt niets bij de gemeten stand van 23-12-2026', () => {
     const { onverwacht, verouderd } = beoordeel(gemetenStand(), ALLOWLIST);
     expect(onverwacht).toEqual([]);
     expect(verouderd).toEqual([]);
@@ -170,7 +188,7 @@ describe('beoordeel — wat er gevonden moet worden', () => {
     expect(beoordeel(rijen, ALLOWLIST).onverwacht).toHaveLength(1);
   });
 
-  it('meldt een tweede oningelogde functie — de ratel op hoogstens 1', () => {
+  it('meldt een vierde oningelogde functie — de ratel op hoogstens 3', () => {
     const rijen = [
       ...gemetenStand(),
       bevinding({
@@ -181,22 +199,22 @@ describe('beoordeel — wat er gevonden moet worden', () => {
     const { onverwacht } = beoordeel(rijen, ALLOWLIST);
     expect(onverwacht).toHaveLength(1);
     expect(onverwacht.at(0)?.niveau).toBe('RATEL');
-    expect(onverwacht.at(0)?.detail).toContain('hoogstens 1');
+    expect(onverwacht.at(0)?.detail).toContain('hoogstens 3');
   });
 
-  it('meldt een 110e definer-functie — het plafond staat op 109', () => {
+  it('meldt een 144e definer-functie — het plafond staat op 143', () => {
     const rijen = [
       ...gemetenStand(),
       bevinding({
         name: 'authenticated_security_definer_function_executable',
-        cache_key: 'authenticated_security_definer_function_executable_public_f99_',
+        cache_key: 'authenticated_security_definer_function_executable_public_f999_',
       }),
     ];
     const { onverwacht } = beoordeel(rijen, ALLOWLIST);
     expect(onverwacht).toHaveLength(1);
     expect(onverwacht.at(0)?.niveau).toBe('RATEL');
-    expect(onverwacht.at(0)?.detail).toContain('hoogstens 109');
-    expect(onverwacht.at(0)?.detail).toContain('110 keer');
+    expect(onverwacht.at(0)?.detail).toContain('hoogstens 143');
+    expect(onverwacht.at(0)?.detail).toContain('144 keer');
   });
 });
 
@@ -253,30 +271,96 @@ describe('de reden van het definer-plafond — elke functie bij naam', () => {
     'open_weekpasvensters()',
   ];
 
+  /**
+   * 📏 Uit 0357 t/m 0398. Op productie gemeten op 23-12-2026 (na de uitrol van
+   *    0367–0418) en per naam vergeleken met de 109 van 10-12: precies deze 34
+   *    erbij, geen weg. Elk met een expliciete grant in zijn migratie (QS8-1046).
+   */
+  const ERBIJ_SINDS_10_12 = [
+    'open_adempauzeroutes()',
+    'teamdoel_afrondstand(p_team_goal_id uuid)',
+    'trek_teamdoel_afronding_in(p_team_goal_id uuid)',
+    'archiveer_organisatie(p_organization_id uuid, p_bevestigd boolean)',
+    'mijn_aandeel_is_los(p_goal_id uuid)',
+    'teamdoelen_wachtend(p_team_goal_ids uuid[])',
+    'bevestig_delen(p_goal_id uuid, p_group_id uuid, p_zichtbaarheid text, p_bevestigd boolean)',
+    'houd_straf(p_commitment_id uuid, p_bevestigd boolean)',
+    'mijn_groepstoestemmingen(p_group_id uuid)',
+    'zet_groepstoestemming(p_group_id uuid, p_antwoord text, p_tekstversie integer, p_herkomst text)',
+    'groep_dagzetten(p_group_id uuid, p_na uuid, p_limiet integer)',
+    'trek_dagzet_terug(p_dagzet_id uuid)',
+    'zet_dagzet_voorkeur(p_group_id uuid)',
+    'profiel_weekdoelen_van_lid(p_user uuid)',
+    'groep_deze_week(p_group_id uuid, p_period_start date)',
+    'groep_pauzes(p_group_id uuid)',
+    'groep_xp(p_group_id uuid, p_limit integer, p_offset integer)',
+    'por(p_group_id uuid, p_ontvanger uuid)',
+    'porbare_leden(p_group_id uuid)',
+    'mijn_porren()',
+    'porren_gezien(p_ids uuid[])',
+    'porren_uit()',
+    'zet_porren_uit(p_uit boolean)',
+    'applaus_bij(p_completion_ids uuid[])',
+    'geef_applaus(p_completion_id uuid, p_group_id uuid, p_soort text)',
+    'vraag_todo_voorstel(p_tekst text, p_toestemming text)',
+    'neem_todo_voorstel(p_job_id uuid)',
+    'zet_groepsgoedkeuring(p_group_id uuid, p_aan boolean, p_bevestigd boolean)',
+    'mijn_proefplan(p_sleutel text)',
+    'wis_mijn_proefplan()',
+    'groepsuitdaging(p_group_id uuid)',
+    'start_groepsuitdaging(p_group_id uuid, p_start date, p_weken integer, p_regels text, p_bevestigd boolean)',
+    'stop_groepsuitdaging(p_group_id uuid, p_bevestigd boolean)',
+    'meld_uitdaging(p_group_id uuid, p_uitdaging_id uuid, p_reden text, p_toelichting text)',
+  ];
+
   const rij = ALLOWLIST.find(
     (r) => r.regel === 'authenticated_security_definer_function_executable',
   );
 
-  it('telt 24 + 2 + 2 functies, het verschil tussen 81 en 109', () => {
+  it('telt 24 + 2 + 2 + 34 functies, het verschil tussen 81 en 143', () => {
     expect(new Set(ERBIJ_SINDS_18_11).size).toBe(24);
     expect(new Set(ERBIJ_SINDS_22_11).size).toBe(2);
     expect(new Set(ERBIJ_SINDS_06_12).size).toBe(2);
+    expect(new Set(ERBIJ_SINDS_10_12).size).toBe(34);
     expect(rij?.hoogstens).toBe(
-      81 + ERBIJ_SINDS_18_11.length + ERBIJ_SINDS_22_11.length + ERBIJ_SINDS_06_12.length,
+      81 +
+        ERBIJ_SINDS_18_11.length +
+        ERBIJ_SINDS_22_11.length +
+        ERBIJ_SINDS_06_12.length +
+        ERBIJ_SINDS_10_12.length,
     );
+  });
+
+  it('noemt de productiemeting van 143', () => {
+    expect(rij?.reden).toContain('Gemeten op 23-12-2026');
+    expect(rij?.reden).toContain('**143**');
   });
 
   it('noemt de productiemeting van 109, en niet meer de afleiding', () => {
     // ⚠️ Tot 10-12 hield deze toets de zin "afgeleid uit 0346, nog niet gemeten
     //    op productie" vast; die is nu vervangen door de meting. Komt de oude
     //    zin terug, dan zegt de reden iets wat niet meer waar is.
-    expect(rij?.reden).toContain('Gemeten op 10-12-2026');
+    expect(rij?.reden).toContain('gemeten op 10-12-2026');
     expect(rij?.reden).toContain('**109**');
     expect(rij?.reden).not.toContain('nog niet gemeten op');
   });
 
-  it.each([...ERBIJ_SINDS_18_11, ...ERBIJ_SINDS_22_11, ...ERBIJ_SINDS_06_12])('noemt %s in de reden', (handtekening) => {
-    expect(rij?.reden).toContain(handtekening);
+  it.each([...ERBIJ_SINDS_18_11, ...ERBIJ_SINDS_22_11, ...ERBIJ_SINDS_06_12, ...ERBIJ_SINDS_10_12])(
+    'noemt %s in de reden',
+    (handtekening) => {
+      expect(rij?.reden).toContain(handtekening);
+    },
+  );
+
+  const anon = ALLOWLIST.find((r) => r.regel === 'anon_security_definer_function_executable');
+
+  it.each([
+    'invite_preview(code text)',
+    'bewaar_proefplan(p_doel text, p_dagen integer, p_drukte text, p_ervaring text)',
+    'wis_proefplan(p_sleutel text)',
+  ])('noemt de oningelogde %s in de reden', (handtekening) => {
+    expect(anon?.hoogstens).toBe(3);
+    expect(anon?.reden).toContain(handtekening);
   });
 });
 
@@ -292,8 +376,8 @@ describe('beoordeel — de lijst rot ook de andere kant op', () => {
     ]);
   });
 
-  it('meldt een daling van 109 naar 108 — het plafond moet mee omlaag', () => {
-    // ⚠️ De ratel slaat twee kanten op: 109 mag, 110 niet (hierboven), en 108 is
+  it('meldt een daling van 143 naar 142 — het plafond moet mee omlaag', () => {
+    // ⚠️ De ratel slaat twee kanten op: 143 mag, 144 niet (hierboven), en 142 is
     //    "te ruim" zodat de vrijgekomen plek niet stil door de volgende
     //    definer-functie wordt opgevuld.
     const rijen = gemetenStand().slice(0, -1);
@@ -303,7 +387,7 @@ describe('beoordeel — de lijst rot ook de andere kant op', () => {
       expect.objectContaining({
         soort: 'te-ruim',
         sleutel: 'authenticated_security_definer_function_executable',
-        reden: expect.stringContaining('hoogstens 109 en komt nog 108 keer voor'),
+        reden: expect.stringContaining('hoogstens 143 en komt nog 142 keer voor'),
       }),
     ]);
   });

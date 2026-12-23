@@ -5,7 +5,7 @@ import type { Resultaat } from '../../shared/api';
 import { t } from '../../shared/i18n';
 
 import { proefplanInvoerSchema, type ProefplanInvoer } from './proefplan';
-import { proefplanDb } from './proefplan-mee.tijdelijk';
+import { supabase } from '../../lib/supabase';
 
 /**
  * Het proefplan meenemen naar het account — QS8-952, besluit Quinten 22-12-2026 (optie b).
@@ -41,14 +41,14 @@ export async function trekProefplanIn(): Promise<void> {
   const sleutel = sleutelInGeheugen;
   if (sleutel === null) return;
   sleutelInGeheugen = null;
-  const { error } = await proefplanDb().rpc('wis_proefplan', { p_sleutel: sleutel });
+  const { error } = await supabase().rpc('wis_proefplan', { p_sleutel: sleutel });
   if (error) reportError(error, 'proefplan.intrekken');
 }
 
 /** Zet het plan tijdelijk op de server. Alleen aanroepen na een tik op de bewaarknop. */
 export async function bewaarProefplan(invoer: ProefplanInvoer): Promise<Resultaat<null>> {
   await trekProefplanIn();
-  const { data, error } = await proefplanDb().rpc('bewaar_proefplan', {
+  const { data, error } = await supabase().rpc('bewaar_proefplan', {
     p_doel: invoer.doel,
     p_dagen: invoer.dagenPerWeek,
     p_drukte: invoer.drukte,
@@ -85,7 +85,7 @@ export interface WachtendProefplan {
 
 /** Het plan dat op dit account wacht, of `null`. */
 export async function fetchMijnProefplan(): Promise<WachtendProefplan | null> {
-  const { data, error } = await proefplanDb().rpc('mijn_proefplan', sleutelInGeheugen === null ? {} : { p_sleutel: sleutelInGeheugen });
+  const { data, error } = await supabase().rpc('mijn_proefplan', sleutelInGeheugen === null ? {} : { p_sleutel: sleutelInGeheugen });
   if (error) {
     reportError(error, 'proefplan.ophalen');
     throw new Error(t('proefplan.wacht_laden'));
@@ -103,7 +103,7 @@ export async function fetchMijnProefplan(): Promise<WachtendProefplan | null> {
 
 /** Wist het plan van de server: na het aanmaken van het doel, of als de gebruiker het weggooit. */
 export async function wisMijnProefplan(): Promise<Resultaat<null>> {
-  const { error } = await proefplanDb().rpc('wis_mijn_proefplan');
+  const { error } = await supabase().rpc('wis_mijn_proefplan');
   if (error) {
     reportError(error, 'proefplan.wissen');
     return { ok: false, melding: t('proefplan.wacht_wissen_mislukt') };

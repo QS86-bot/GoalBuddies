@@ -11,7 +11,7 @@ describe('Organisatie aanmaken is niet voor iedereen zichtbaar (besluit 33, QS8-
   // De belofte is dat er geen knop is, niet dat de constante bestaat: de ingang
   // in het profiel mag de route alleen achter de constante openen.
   it('de profielingang opent /organisatie/nieuw alleen achter de constante', () => {
-    const bron = readFileSync('app/(tabs)/profiel.tsx', 'utf8');
+    const bron = readFileSync('src/schermen/instellingen/ProfielKaarten.tsx', 'utf8');
     const regels = bron.split('\n');
     const i = regels.findIndex((r) => r.includes("router.push('/organisatie/nieuw')"));
     expect(i).toBeGreaterThan(0);
