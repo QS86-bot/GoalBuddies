@@ -11,6 +11,9 @@ import {
   bevestigingNaInplannen,
   useWeekpasVerbruikt,
   type WeekpasBijAdempauze,
+  MijlpaalStatusknop,
+  MijlpaalTerugUitleg,
+  useMeldtInGroep,
 } from '@/schermen/doel';
 import { Koppelactie, Koppelvraag, laadDeelstand } from '@/schermen/doel/DeelBevestiging';
 import { GevoeligheidsVraag } from '@/schermen/doel/GevoeligheidsVraag';
@@ -104,6 +107,7 @@ import {
   type DeadlineVerzoek,
   type DoelMetVoortgang,
   type Mijlpaal,
+  type MijlpaalOpDoel,
   type Weekplanstap,
   type Risico,
   type Ritme,
@@ -167,7 +171,7 @@ import { useVolgTaal } from '@/shared/i18n/react';
  *    render een nieuwe array; die hook houdt de terugval daarom buiten `deps`,
  *    en dan hoort de waarde ook echt constant te zijn.
  */
-const LEGE_MIJLPALEN: readonly Mijlpaal[] = [];
+const LEGE_MIJLPALEN: readonly MijlpaalOpDoel[] = [];
 
 /** Zelfde reden als hierboven: `useAsyncMetTerugval` houdt de terugval buiten `deps`. */
 const GEEN_BEGUNSTIGDEN: readonly MogelijkeBegunstigde[] = [];
@@ -412,6 +416,7 @@ export default function DoelDetail() {
 
             <Mijlpalen
               doel={d}
+              groepen={doelGroepen}
               onKlaar={herlaad}
               onCoach={() => router.push(`/doel/coach/${d.id}`)}
             />
@@ -2097,10 +2102,13 @@ function Spoor({ commitmentId }: { readonly commitmentId: string }) {
  */
 export function Mijlpalen({
   doel,
+  groepen,
   onKlaar,
   onCoach,
 }: {
   readonly doel: DoelMetVoortgang;
+  /** De groepen waar dit doel aan hangt; de uitleg bij terugzetten noemt hun bericht. */
+  readonly groepen: readonly DoelGroep[];
   readonly onKlaar: () => void;
   readonly onCoach: () => void;
 }) {
@@ -2128,10 +2136,8 @@ export function Mijlpalen({
   const [fout, setFout] = useState<string | null>(null);
   const [ronde, setRonde] = useState(0);
 
-  const mijlpalen = useAsyncMetTerugval(() => fetchMijlpalen(doel.id), LEGE_MIJLPALEN, [
-    doel.id,
-    ronde,
-  ]);
+  const meldtInGroep = useMeldtInGroep(doel.id, groepen.length > 0);
+  const mijlpalen = useAsyncMetTerugval(() => fetchMijlpalen(doel.id), LEGE_MIJLPALEN, [doel.id, ronde]);
 
   const ververs = () => {
     setRonde((n) => n + 1);
@@ -2180,12 +2186,11 @@ export function Mijlpalen({
     ververs();
   }
 
-  async function zetStatus(id: string, status: 'todo' | 'done' | 'dropped') {
+  async function zetStatus(id: string, status: 'todo' | 'done') {
     const uitkomst = await zetMijlpaalStatus(id, status);
-    if (!uitkomst.ok) {
-      setFout(uitkomst.melding);
-      return;
-    }
+    // ⚠️ Ook na een weigering verversen: loopt het venster af terwijl het scherm
+    //    openstaat, dan hoort de knop daarna weg te zijn (QS8-919).
+    setFout(uitkomst.ok ? null : uitkomst.melding);
     ververs();
   }
 
@@ -2245,6 +2250,7 @@ export function Mijlpalen({
                 <Caption>{t('mijlpalenblok.streefdatum', { datum: toonDatum(m.target_date, opmaaktaal()) })}</Caption>
               )}
 
+              <MijlpaalTerugUitleg mijlpaal={m} doelstatus={doel.status} meldtInGroep={meldtInGroep} />
                 </>
               }
               acties={
@@ -2252,18 +2258,14 @@ export function Mijlpalen({
                 {/*
                   ⚠️ Op "gehaald" zetten plaatst een systeembericht in elke
                      gekoppelde groep, en een chatbericht is een onveranderlijke
-                     kopie. Terugzetten haalt dat bericht niet weg. De knop zegt
-                     dat, want anders ontdekt iemand het pas in de groepschat.
+                     kopie. Terugzetten haalt dat bericht niet weg, en de uitleg
+                     hierboven zegt dat. Terugzetten kan tot 24 uur (QS8-919).
                 */}
-                {m.status === 'done' ? (
-                  <Button symbool="undo" variant="stil" onPress={() => void zetStatus(m.id, 'todo')}>
-                    {t('mijlpalenblok.toch_niet')}
-                  </Button>
-                ) : (
-                  <Button symbool="check" onPress={() => void zetStatus(m.id, 'done')}>
-                    {t('mijlpalenblok.zet_gehaald')}
-                  </Button>
-                )}
+                <MijlpaalStatusknop
+                  mijlpaal={m}
+                  doelstatus={doel.status}
+                  onZet={(status) => void zetStatus(m.id, status)}
+                />
 
                 {/*
                   ⚠️ **QS8-41, en dit is de knop die de keten levend maakt.** Een

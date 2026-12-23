@@ -111,11 +111,13 @@ export {
   fetchVolgendeMijlpalen,
   herordenMijlpalen,
   maakMijlpaal,
+  terugzetstand,
   volgendeMijlpaal,
   verwijderMijlpaal,
   wijzigMijlpaal,
   zetMijlpaalStatus,
   type Mijlpaaltip,
+  type Terugzetstand,
 } from './mijlpalen';
 
 export {
@@ -155,6 +157,7 @@ export {
   sluitWeekdoelAf,
   verwijderWeekdoel,
   type Mijlpaal,
+  type MijlpaalOpDoel,
   type Weekdoel,
 } from './weekly';
 
