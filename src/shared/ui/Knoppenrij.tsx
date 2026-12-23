@@ -14,8 +14,8 @@ import { space } from '../theme';
  *    tussenruimte van 5, 6, 8 of 11 en soms zonder `alignItems`. `npm run knoppenrij:controle` telt elk blok met
  *    twee of meer knoppen buiten dit component, en dat aantal mag alleen dalen.
  *
- * ⚠️ **De microfoon staat vooraan in de rij van zijn veld**, niet rechts eronder. Dat doet `Field` met `knoppen`; zie
- *    `Microfoon.tsx`. Een pijl die aan de rand niet kan, wordt uitgezet en niet verborgen (MC 2a): een verborgen knop
+ * ⚠️ **De microfoon staat niet in deze rij** maar rechts naast zijn veld (QS8-1042); de knoppen van een veld gaan
+ *    via `knoppen` van `Field` hierin. Zie `Microfoon.tsx`. Een pijl die aan de rand niet kan, wordt uitgezet en niet verborgen (MC 2a): een verborgen knop
  *    laat de knoppen erachter per regel op een andere plek staan.
  */
 export function Knoppenrij({ children }: { readonly children: React.ReactNode }) {

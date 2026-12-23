@@ -5,9 +5,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderScherm, ruimAllesOp } from './scherm';
 
 /**
- * De naad van QS8-1024 (besluit van Quinten, MC 1a): **de microfoon en de knoppen van een veld staan in één rij**,
- * met de microfoon vooraan. `Field` geeft `knoppen` door aan `Microfoon`, en `Microfoon` zet ze in de `Knoppenrij`
- * achter zijn eigen knop. Elk onderdeel kan apart kloppen terwijl de knoppen toch in een tweede rij belanden; dat
+ * De naad van QS8-1024 (besluit van Quinten, MC 1a): **de knoppen van een veld staan in één rij**. Tot QS8-1042
+ * stond de microfoon daar vooraan; nu staat hij naast het veld. `Field` geeft `knoppen` door aan `Microfoon`, en `Microfoon` zet ze in de `Knoppenrij`
+ * onder het veld. Elk onderdeel kan apart kloppen terwijl de knoppen toch in een tweede rij belanden; dat
  * toetst deze test, op wat er in de DOM staat.
  *
  * IJKING: met de hand, 23-12-2026:
@@ -33,16 +33,15 @@ async function toonVeld() {
 const rijen = () => [...document.querySelectorAll<HTMLElement>('[data-testid="knoppenrij"]')];
 
 describe('Een veld met knoppen (QS8-1024)', () => {
-  it('de microfoon en de knoppen staan in één rij, met de microfoon vooraan', async () => {
+  // ⚠️ Sinds QS8-1042 staat de microfoon niet meer vooraan in deze rij maar rechts naast het veld; dat toetst
+  //    `microfoon-naast-veld-qs8-1042.test.ts`. Wat hier blijft: de knoppen van het veld staan in één rij.
+  it('met een microfoon staan de knoppen van het veld in één rij, zonder de microfoon', async () => {
     (window as { SpeechRecognition?: unknown }).SpeechRecognition = function SpeechRecognition() {};
     await toonVeld();
     const alle = rijen();
     expect(alle).toHaveLength(1);
     const knoppen = [...alle[0]!.querySelectorAll<HTMLElement>('[role="button"]')];
-    expect(knoppen.map((k) => k.getAttribute('aria-label') ?? k.textContent)).toEqual([
-      expect.stringContaining('Naam'),
-      'Opslaan',
-    ]);
+    expect(knoppen.map((k) => k.getAttribute('aria-label') ?? k.textContent)).toEqual(['Opslaan']);
   });
 
   it('zonder microfoon staat de rij er nog, met alleen de knoppen', async () => {
