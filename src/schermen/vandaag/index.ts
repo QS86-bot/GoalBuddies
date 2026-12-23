@@ -1,6 +1,6 @@
 export { Beginschermbanner } from './Beginschermbanner';
 export { DagzetBlok } from './Dagzet';
-export { KaartenLijst, Meldingen, ToevoegKnoppen } from './delen';
+export { KaartenLijst, Meldingen, ToevoegKnoppen, WachtendBlok } from './delen';
 export { BadgeBlok, GetuigenisBlok, HeldBlok, OpenstaandBlok } from './blokken';
 export { VandaagStandBlok } from './StandBlok';
 export { useVandaag } from './useVandaag';

@@ -148,6 +148,10 @@ export {
 export {
   fetchDoorschuifbaar,
   fetchMijlpalen,
+  fetchWachtendeWeken,
+  fetchDoelenZonderBeoordelaar,
+  doelenZonderBeoordelaar,
+  type KoppelingMetLeden,
   fetchWeekdoelen,
   maakWeekdoel,
   schuifDoor,

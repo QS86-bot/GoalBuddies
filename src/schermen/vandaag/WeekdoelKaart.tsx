@@ -283,11 +283,18 @@ function useKaart(p: KaartProps) {
 
   // De vragen die buddy's gesteld hebben — zonder dit is "vertel me meer" een
   // dood spoor en denkt de beoordelaar dat hij iets gedaan heeft.
+  // ⚠️ `ingediend` in de deps: na opnieuw indienen blijven status en id gelijk, en dan bleef de beantwoorde vraag staan
+  //    alsof er niets gebeurd was (QS8-1011).
+  const [ingediend, setIngediend] = useState(0);
   const vragen = useAsyncMetTerugval(
     afl.wachtOpOordeel ? () => fetchVragen(p.weekdoel.id) : null,
     GEEN_VRAGEN,
-    [afl.wachtOpOordeel, p.weekdoel.id],
+    [afl.wachtOpOordeel, p.weekdoel.id, ingediend],
   );
+  const naIndienen = () => {
+    setIngediend((n) => n + 1);
+    p.onKlaar();
+  };
 
   return {
     ...afl,
@@ -297,7 +304,7 @@ function useKaart(p: KaartProps) {
     fout,
     setFout,
     ...useWisselVandaag(p, melding),
-    ...useAfronden(p, melding, afl, eis),
+    ...useAfronden({ ...p, onKlaar: naIndienen }, melding, afl, eis),
     ...useAfsluiten(p, melding),
   };
 }
