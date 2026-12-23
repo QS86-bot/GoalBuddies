@@ -3,6 +3,8 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { zonderCommentaar } from '../../scripts/zonder-commentaar.mjs';
+
 /**
  * De schermen van wachtwoord vergeten stellen hun beslissingen niet zelf — QS8-1059.
  *
@@ -22,10 +24,7 @@ const WORTEL = join(__dirname, '..', '..');
 function lees(pad: string): string {
   const vol = join(WORTEL, pad);
   expect(existsSync(vol), `${pad} bestaat niet meer: verhuisd? neem deze test mee`).toBe(true);
-  return readFileSync(vol, 'utf8')
-    .replace(/\/\*[\s\S]*?\*\//g, ' ')
-    .replace(/(^|[^:])\/\/.*$/gm, '$1 ')
-    .replace(/\s+/g, ' ');
+  return zonderCommentaar(readFileSync(vol, 'utf8')).replace(/\s+/g, ' ');
 }
 
 describe('wachtwoord vergeten op de schermen', () => {

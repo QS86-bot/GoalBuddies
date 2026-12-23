@@ -164,6 +164,7 @@ export const nl = {
   'auth.herstel.terug_inloggen': 'Terug naar inloggen',
   'auth.herstel.nieuw_titel': 'Nieuw wachtwoord',
   'auth.herstel.nieuw_uitleg': 'Kies een nieuw wachtwoord voor je account.',
+  'auth.herstel.voor_account': 'Voor het account {email}.',
   'auth.herstel.nieuw_label': 'Nieuw wachtwoord',
   'auth.herstel.nieuw_knop': 'Wachtwoord opslaan',
   'auth.herstel.gelukt': 'Je wachtwoord is gewijzigd. Je bent ingelogd.',

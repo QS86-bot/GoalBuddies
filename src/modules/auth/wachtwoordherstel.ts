@@ -89,7 +89,37 @@ export function herstelWachttijd(nu: number = now().getTime()): number {
  * `ok: true` betekent "het verzoek is afgehandeld", niet "er is een mail
  * verstuurd" — zie de kop van dit bestand.
  */
-export async function vraagHerstelAan(email: string, nu: number = now().getTime()): Promise<Uitkomst> {
+/**
+ * Hoe lang een verzoek mag duren voordat een mislukking geen "geen verbinding" meer
+ * is maar een neutrale bevestiging — security-review QS8-1059.
+ *
+ * ⚠️ GoTrue verstuurt de mail binnen het verzoek, en alleen voor een bekend adres.
+ *    Een trage mailer laat dus alleen een bekend adres tegen de timeout van
+ *    `fetchMetTimeout` (15 s) lopen, en dat komt hier terug als status 0, precies
+ *    als een verbroken verbinding. Echt offline faalt `fetch` vrijwel meteen; een
+ *    mislukking na deze tijd behandelen we daarom als een antwoord.
+ */
+export const SNEL_MISLUKT_MS = 5_000;
+
+/**
+ * Of een mislukte aanvraag als "geen verbinding" getoond mag worden. Alleen als er
+ * gegarandeerd geen antwoord van de server was: status 0, en snel.
+ *
+ * ⚠️⚠️ **Niet `isAuthRetryableFetchError()` alleen.** auth-js maakt van élke 500–504
+ *    en 520–530 een `AuthRetryableFetchError` met die status (`lib/fetch.js`,
+ *    `NETWORK_ERROR_CODES`). "Error sending recovery email" is een 500 die alleen
+ *    een bekend adres raakt; met de kale toets werd dat "geen verbinding", en
+ *    daarmee een adrestoets. Gevonden door de security-review van QS8-1059.
+ */
+export function isZekerGeenVerbinding(fout: unknown, duurMs: number): boolean {
+  return isAuthRetryableFetchError(fout) && fout.status === 0 && duurMs < SNEL_MISLUKT_MS;
+}
+
+export async function vraagHerstelAan(
+  email: string,
+  nu: number = now().getTime(),
+  klok: () => number = () => now().getTime(),
+): Promise<Uitkomst> {
   const gevalideerd = emailSchema.safeParse(email);
   if (!gevalideerd.success) {
     return { ok: false, melding: invoerfout(gevalideerd.error, t('auth.fout.invoer')), veld: 'email' };
@@ -99,6 +129,7 @@ export async function vraagHerstelAan(email: string, nu: number = now().getTime(
     return { ok: false, melding: t('auth.herstel.wacht') };
   }
 
+  const begin = klok();
   const { error } = await supabase().auth.resetPasswordForEmail(gevalideerd.data, {
     redirectTo: herstelRedirect(clientEnv().appUrl),
   });
@@ -107,7 +138,7 @@ export async function vraagHerstelAan(email: string, nu: number = now().getTime(
     reportError(error, 'auth.resetPassword');
     // ⚠️ Alleen "geen antwoord" is een fout voor de gebruiker. Elk antwoord van de
     //    server, ook een 429 of 500, krijgt de neutrale bevestiging.
-    if (isAuthRetryableFetchError(error)) {
+    if (isZekerGeenVerbinding(error, klok() - begin)) {
       return { ok: false, melding: t('auth.fout.geen_verbinding') };
     }
   }
@@ -115,18 +146,6 @@ export async function vraagHerstelAan(email: string, nu: number = now().getTime(
   laatsteAanvraag = nu;
   return { ok: true };
 }
-
-/**
- * Wat de link uit de mail in de adresbalk achterliet, gelezen bij het laden van
- * de bundel.
- *
- * ⚠️ **Bij het laden en niet in het scherm.** `detectSessionInUrl` leest de hash
- *    bij de eerste `supabase()`-aanroep en wist hem na een geslaagde link
- *    (`window.location.hash = ''`). Het scherm komt pas na de routewacht, en dan
- *    is `type=recovery` weg. Een foute link laat GoTrue wél staan.
- */
-const HASH_BIJ_START: string =
-  typeof window !== 'undefined' && typeof window.location?.hash === 'string' ? window.location.hash : '';
 
 export interface Herstelsignaal {
   /** De link kwam als herstellink binnen (`type=recovery`). */
@@ -147,11 +166,30 @@ export function herstelsignaalUit(...delen: readonly string[]): Herstelsignaal {
   return { herstel, fout };
 }
 
+function adresdeel(deel: 'hash' | 'search'): string {
+  if (typeof window === 'undefined') return '';
+  const waarde: unknown = window.location?.[deel];
+  return typeof waarde === 'string' ? waarde : '';
+}
+
+/**
+ * Wat de link uit de mail in de adresbalk achterliet, gelezen bij het laden van
+ * de bundel.
+ *
+ * ⚠️ **Bij het laden en niet in het scherm.** `detectSessionInUrl` leest de hash
+ *    bij de eerste `supabase()`-aanroep en wist hem na een geslaagde link
+ *    (`window.location.hash = ''`). Het scherm komt pas na de routewacht, en dan
+ *    is `type=recovery` weg. Een foute link laat GoTrue wél staan.
+ *
+ * ⚠️ Alleen het afgeleide signaal, nooit de hash zelf: die draagt het access- en
+ *    refresh-token, en een moduleconstante leeft zo lang als de app (security-review).
+ */
+const SIGNAAL_BIJ_START: Herstelsignaal = herstelsignaalUit(adresdeel('hash'));
+
 /** Het signaal van deze paginalading. */
 export function herstelsignaal(): Herstelsignaal {
-  const zoek = typeof window !== 'undefined' && typeof window.location?.search === 'string' ? window.location.search : '';
-  const nu = typeof window !== 'undefined' && typeof window.location?.hash === 'string' ? window.location.hash : '';
-  return herstelsignaalUit(HASH_BIJ_START, nu, zoek);
+  const nu = herstelsignaalUit(adresdeel('hash'), adresdeel('search'));
+  return { herstel: SIGNAAL_BIJ_START.herstel || nu.herstel, fout: SIGNAAL_BIJ_START.fout || nu.fout };
 }
 
 /** Wat het scherm voor een nieuw wachtwoord toont. */
@@ -201,5 +239,12 @@ export async function stelNieuwWachtwoordIn(wachtwoord: string): Promise<Uitkoms
     reportError(error, 'auth.updatePassword');
     return { ok: false, ...herstelfout(error) };
   }
+
+  // ⚠️ Wie zijn wachtwoord herstelt, doet dat vaak omdat iemand anders erin zat, en
+  //    `updateUser` trekt geen refresh tokens in. Dus de andere sessies eruit; deze
+  //    blijft (security-review QS8-1059). Mislukt dat, dan staat het wachtwoord
+  //    wél: dat melden we niet als mislukt, maar wel aan Sentry.
+  const { error: uitlogfout } = await supabase().auth.signOut({ scope: 'others' });
+  if (uitlogfout) reportError(uitlogfout, 'auth.signOutOthers');
   return { ok: true };
 }

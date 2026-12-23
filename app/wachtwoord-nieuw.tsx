@@ -53,13 +53,18 @@ export default function WachtwoordNieuw() {
               }
         }
       >
-        {() => <Formulier />}
+        {() => <Formulier email={session?.user.email ?? null} />}
       </AsyncView>
     </Screen>
   );
 }
 
-function Formulier() {
+/**
+ * ⚠️ Het adres van de sessie staat erboven (security-review QS8-1059): een link met de
+ *    tokens van een ánder account neemt via `detectSessionInUrl` stil die sessie over, en
+ *    dan zie je hier tenminste in wiens account je een wachtwoord zet.
+ */
+function Formulier({ email }: { readonly email: string | null }) {
   const [wachtwoord, setWachtwoord] = useState('');
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<{ melding: string; veld?: 'email' | 'wachtwoord' } | null>(null);
@@ -90,6 +95,7 @@ function Formulier() {
   return (
     <Card>
       <Body muted>{t('auth.herstel.nieuw_uitleg')}</Body>
+      {email === null ? null : <Caption>{t('auth.herstel.voor_account', { email })}</Caption>}
       <Field
         label={t('auth.herstel.nieuw_label')}
         hint={t('aanmelden.wachtwoord_hint')}

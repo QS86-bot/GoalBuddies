@@ -142,6 +142,19 @@ export const ZONDER_TAAKBALK: readonly Uitzondering[] = [
       'die niets doen.',
   },
   {
+    pad: '/wachtwoord-vergeten',
+    reden:
+      'Zelfde reden als /aanmelden: er is geen sessie, en de routewacht stuurt ' +
+      'een ingelogde gebruiker hier weg (QS8-1059).',
+  },
+  {
+    pad: '/wachtwoord-nieuw',
+    reden:
+      'Een stap in een flow uit de herstelmail (QS8-1059). Wie hier zonder ' +
+      'nieuw wachtwoord vertrekt, laat zijn herstel half af; de knop "Naar de ' +
+      'app" is de bedoelde volgende stap.',
+  },
+  {
     pad: '/onboarding/',
     reden:
       'Een stap in een flow, en de routewacht stuurt je hier terug tot ' +

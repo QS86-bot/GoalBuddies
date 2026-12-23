@@ -77,6 +77,7 @@ export const en: Record<Sleutel, string> = {
   'auth.herstel.terug_inloggen': 'Back to sign in',
   'auth.herstel.nieuw_titel': 'New password',
   'auth.herstel.nieuw_uitleg': 'Choose a new password for your account.',
+  'auth.herstel.voor_account': 'For the account {email}.',
   'auth.herstel.nieuw_label': 'New password',
   'auth.herstel.nieuw_knop': 'Save password',
   'auth.herstel.gelukt': 'Your password has been changed. You are signed in.',

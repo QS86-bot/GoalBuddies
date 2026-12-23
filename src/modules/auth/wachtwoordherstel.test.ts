@@ -17,6 +17,9 @@ import { nl } from '../../shared/i18n/nl';
  *   C  de client-rem uit (`wachttijdOver` geeft altijd 0)                  → 2 rood ("rem")
  *   D  `herstelstand()` opent het formulier op een sessie zonder signaal   → 1 rood ("sessie alleen")
  *   E  `herstelfout()` zonder de tak voor "different from the old"         → 1 rood ("zelfde")
+ *   K  `isZekerGeenVerbinding()` zonder `status === 0` (de oude, kale toets) → 3 rood (500, 504, timeout)
+ *   L  `isZekerGeenVerbinding()` zonder de duur                             → 1 rood ("timeout")
+ *   M  `signOut({ scope: 'others' })` weggehaald                           → 1 rood ("andere sessies")
  *
  * De routewacht (in `routewacht.test.ts`), op dezelfde dag:
  *
@@ -25,10 +28,11 @@ import { nl } from '../../shared/i18n/nl';
  */
 const resetPasswordForEmail = vi.fn();
 const updateUser = vi.fn();
+const signOut = vi.fn();
 
 vi.mock('react-native', () => ({ Platform: { OS: 'web' } }));
 vi.mock('../../lib/supabase', () => ({
-  supabase: () => ({ auth: { resetPasswordForEmail, updateUser } }),
+  supabase: () => ({ auth: { resetPasswordForEmail, updateUser, signOut } }),
 }));
 vi.mock('../../lib/observability', () => ({ reportError: vi.fn() }));
 vi.mock('../../lib/env', () => ({ clientEnv: () => ({ appUrl: 'https://goalbuddies.q-projects.tech/' }) }));
@@ -43,6 +47,7 @@ const {
   vergeetLaatsteAanvraag,
   vraagHerstelAan,
   wachttijdOver,
+  SNEL_MISLUKT_MS,
 } = await import('./wachtwoordherstel');
 
 const T0 = 1_800_000_000_000;
@@ -51,12 +56,14 @@ beforeEach(() => {
   vergeetLaatsteAanvraag();
   resetPasswordForEmail.mockResolvedValue({ data: {}, error: null });
   updateUser.mockResolvedValue({ data: { user: {} }, error: null });
+  signOut.mockResolvedValue({ error: null });
 });
 
 afterEach(() => {
   zetTaal(STANDAARDTAAL);
   resetPasswordForEmail.mockReset();
   updateUser.mockReset();
+  signOut.mockReset();
 });
 
 describe('herstelmail aanvragen', () => {
@@ -89,7 +96,11 @@ describe('herstelmail aanvragen', () => {
   it.each([
     ['een 429 per adres', new AuthApiError('For security purposes, you can only request this after 59 seconds.', 429, 'over_email_send_rate_limit')],
     ['een algemene mailrem', new AuthApiError('email rate limit exceeded', 429, 'over_email_send_rate_limit')],
-    ['een mislukte verzending', new AuthApiError('Error sending recovery email', 500, 'unexpected_failure')],
+    // ⚠️ De vorm die auth-js écht oplevert: een 500 is een AuthRetryableFetchError mét status
+    //    (`lib/fetch.js`, NETWORK_ERROR_CODES). Hier stond eerst een AuthApiError, en daarmee
+    //    bleef deze test groen terwijl het scherm "geen verbinding" toonde (security-review).
+    ['een mislukte verzending (500)', new AuthRetryableFetchError('Error sending recovery email', 500)],
+    ['een gateway-fout (504)', new AuthRetryableFetchError('HTTP 504', 504)],
     ['een onbekend adres (GoTrue geeft 200)', null],
   ])('verraadt niet of het adres bestaat: %s geeft dezelfde uitkomst', async (_naam, fout) => {
     resetPasswordForEmail.mockResolvedValue({ data: {}, error: fout });
@@ -100,6 +111,13 @@ describe('herstelmail aanvragen', () => {
     resetPasswordForEmail.mockResolvedValue({ data: {}, error: new AuthRetryableFetchError('Failed to fetch', 0) });
     const uitkomst = await vraagHerstelAan('iemand@example.com', T0);
     expect(uitkomst).toEqual({ ok: false, melding: nl['auth.fout.geen_verbinding'] });
+  });
+
+  it('een timeout is geen "geen verbinding": een trage mailer raakt alleen een bekend adres', async () => {
+    resetPasswordForEmail.mockResolvedValue({ data: {}, error: new AuthRetryableFetchError('signal timed out', 0) });
+    let tik = T0;
+    const klok = () => (tik += SNEL_MISLUKT_MS);
+    expect(await vraagHerstelAan('iemand@example.com', T0, klok)).toEqual({ ok: true });
   });
 
   it('de rem: binnen zestig seconden gaat er geen tweede verzoek de deur uit', async () => {
@@ -184,6 +202,22 @@ describe('nieuw wachtwoord instellen', () => {
   it('roept updateUser aan met het nieuwe wachtwoord', async () => {
     expect(await stelNieuwWachtwoordIn('een lange zin als wachtwoord')).toEqual({ ok: true });
     expect(updateUser).toHaveBeenCalledWith({ password: 'een lange zin als wachtwoord' });
+  });
+
+  it('zet daarna de andere sessies uit, en houdt deze', async () => {
+    await stelNieuwWachtwoordIn('een lange zin als wachtwoord');
+    expect(signOut).toHaveBeenCalledWith({ scope: 'others' });
+  });
+
+  it('een mislukt uitloggen van de andere sessies maakt het herstel niet mislukt', async () => {
+    signOut.mockResolvedValue({ error: new AuthRetryableFetchError('Failed to fetch', 0) });
+    expect(await stelNieuwWachtwoordIn('een lange zin als wachtwoord')).toEqual({ ok: true });
+  });
+
+  it('een mislukt updateUser zet niemand uit', async () => {
+    updateUser.mockResolvedValue({ data: { user: null }, error: new AuthSessionMissingError() });
+    await stelNieuwWachtwoordIn('een lange zin als wachtwoord');
+    expect(signOut).not.toHaveBeenCalled();
   });
 
   it('houdt dezelfde eisen aan als het aanmelden, vóór er een verzoek uitgaat', async () => {
