@@ -13,6 +13,11 @@ import { AsyncView, Button, Caption, Card, Screen, useBladerlijst } from '@/shar
 export default function Groepstaken() {
   useVolgTaal();
   const { id } = useLocalSearchParams<{ id: string }>();
+  // De sleutel: bij een andere groep begint de lijst leeg en niet met de rijen van de vorige.
+  return <GroepstakenVan key={id} id={id} />;
+}
+
+function GroepstakenVan({ id }: { readonly id: string }) {
   const { userId } = useSession();
   const lijst = useBladerlijst((na) => fetchGroepstaken(id, na), [id]);
 

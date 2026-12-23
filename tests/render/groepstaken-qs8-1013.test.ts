@@ -17,7 +17,8 @@ import { renderScherm, routeParams, router, ruimAllesOp } from './scherm';
  *   C  de knop altijd tonen -> 'noemt de volledige lijst alleen als er meer is'
  *   D  `numberOfLines={1}` weg -> 'de omschrijving is één afgekapte regel …'
  *   E  `oud_lid` door een lege tekst vervangen -> 'noemt wie de taak deelt …'
- *   F  `isEmpty` op het eigen scherm op `false` -> 'het eigen scherm: leeg, fout en meer laden'
+ *   F  `isEmpty` op het eigen scherm op `false` -> 'leeg zegt dat er niets gedeeld is'
+ *   G  `key={id}` op het eigen scherm weg -> 'een andere groep begint leeg …'
  */
 vi.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
 (globalThis as { __DEV__?: boolean }).__DEV__ = false;
@@ -121,5 +122,15 @@ describe('het eigen scherm', () => {
     expect(ophalen).toHaveBeenLastCalledWith('g', '1');
     expect(scherm.tekst()).toMatch(/Taak 1.*Taak 2/);
     expect(scherm.knoppen()).not.toContain(t('groepstaken.meer_laden'));
+  });
+
+  it('een andere groep begint leeg, en niet met de rijen van de vorige', async () => {
+    ophalen.mockResolvedValueOnce(bladzijde([taak('1')])).mockReturnValueOnce(new Promise(() => {}));
+    const scherm = await eigenScherm();
+    expect(scherm.tekst()).toContain('Taak 1');
+    routeParams.id = 'h';
+    await scherm.herrender();
+    expect(ophalen).toHaveBeenLastCalledWith('h', null);
+    expect(scherm.tekst()).not.toContain('Taak 1');
   });
 });

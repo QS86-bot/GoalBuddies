@@ -147,13 +147,21 @@ describe.skipIf(!rlsTestsConfigured || !STACK)('de gedeelde to-do\'s van een gro
     }
   }, TIJD);
 
-  it('een vreemde, een lid van een andere groep en een oud-lid lezen niets', async () => {
+  it('een vreemde, een lid van een andere groep en een verwijderd lid lezen niets', async () => {
     const groep = await maakGroep('Weg', [bob]);
     await volleTaak('ZZ weg', groep, true);
     expect(await lees(bob, groep), 'MUST-ALLOW: een lid').toHaveLength(1);
     for (const wie of [carla, vreemde]) expect(await lees(wie, groep)).toEqual([]);
-    psql(`delete from group_members where group_id = '${groep}' and user_id = '${bob.id}'`);
-    expect(await lees(bob, groep), 'een oud-lid').toEqual([]);
+    await rpc(alice, 'verwijder_lid', { p_group_id: groep, p_user_id: bob.id, p_bevestigd: true });
+    expect(await lees(bob, groep), 'een verwijderd lid').toEqual([]);
+  }, TIJD);
+
+  it('vertrekt wie de taak deelde, dan leest de groep hem niet meer', async () => {
+    const groep = await maakGroep('Vertrek', [bob, carla]);
+    await taak(bob, 'ZZ van Bob', groep);
+    expect(await lees(carla, groep), 'MUST-ALLOW').toHaveLength(1);
+    await rpc(alice, 'verwijder_lid', { p_group_id: groep, p_user_id: bob.id, p_bevestigd: true });
+    expect(await lees(carla, groep)).toEqual([]);
   }, TIJD);
 
   it('open eerst, daarbinnen het nieuwste bovenaan, en twee bladzijden overlappen niet', async () => {

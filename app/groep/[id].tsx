@@ -344,7 +344,7 @@ export default function GroepDetail() {
               </>} />
             </Card>
 
-            <GroepstakenKaart groupId={id ?? ''} userId={userId ?? ''} />
+            <GroepstakenKaart key={id} groupId={id ?? ''} userId={userId ?? ''} />
 
             <TeamdoelenIngang groupId={id} />
 
