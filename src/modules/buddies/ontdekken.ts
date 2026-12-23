@@ -1,5 +1,6 @@
 import { reportError } from '../../lib/observability';
 import { supabase } from '../../lib/supabase';
+import { aanvragersDb } from './aanvragers.tijdelijk';
 import { type Pagina, type Resultaat, type RpcRij } from '../../shared/api';
 import { t } from '../../shared/i18n';
 import { schoneVrijeTekst } from '../../shared/tekst';
@@ -244,25 +245,25 @@ export interface Lidmaatschapsverzoek {
 /**
  * De openstaande aanvragen van een groep.
  *
- * ⚠️ Eén verzoek met de naam ingebed en geen lus over aanvragers
- *    (onwrikbare regel 12). `profiles_select` laat `display_name` toe voor wie
- *    een groep deelt — en een aanvrager deelt er nog geen. Vandaar de
- *    ingebedde join: die loopt via de policy van `profiles`, en een naam die
- *    niet doorkomt levert een rij zonder naam op in plaats van geen rij.
+ * ⚠️ **De naam komt uit `aanvragers_van_groep()` (QS8-1028, migratie 0425).**
+ *    Een aanvrager deelt nog geen groep met de beheerder, dus `profiles_select`
+ *    geeft zijn naam niet; een embed op `profiles` leverde "Iemand" op. Besluit
+ *    Quinten 23-12-2026 (optie A): een actieve beheerder ziet de weergavenaam
+ *    zolang de aanvraag openstaat, en de aanvrager leest dat vooraf
+ *    (`ontdek.bericht_hint`). De functie geeft alleen `request_id` en
+ *    `display_name`; de tabel `profiles` blijft dicht.
  *
- * ⚠️ **De embed noemt zijn verwijzing bij naam (QS8-1023).** `group_join_requests`
- *    wijst twee keer naar `profiles`, via `user_id` en via `decided_by`, en een
- *    kale `profiles(...)` weigert PostgREST dan met PGRST201. 📏 Zo heeft deze
- *    lijst nooit geladen. De naam die we willen is die van de aanvrager, dus
- *    `group_join_requests_user_id_fkey`. Getoetst met de echte PostgREST in
- *    `tests/rls/verzoeken-laden-via-postgrest.test.ts`.
+ * ⚠️ Twee verzoeken voor de hele lijst en geen lus over aanvragers
+ *    (onwrikbare regel 12). Getoetst met de echte PostgREST in
+ *    `tests/rls/verzoeken-laden-via-postgrest.test.ts` en
+ *    `tests/rls/naam-van-een-aanvrager.test.ts`.
  */
 export async function fetchOpenstaandeVerzoeken(
   groupId: string,
 ): Promise<readonly Lidmaatschapsverzoek[]> {
   const { data, error } = await supabase()
     .from('group_join_requests')
-    .select('id, user_id, bericht, created_at, profiles!group_join_requests_user_id_fkey(display_name)')
+    .select('id, user_id, bericht, created_at')
     .eq('group_id', groupId)
     .eq('status', 'pending')
     .order('created_at', { ascending: true })
@@ -273,14 +274,13 @@ export async function fetchOpenstaandeVerzoeken(
     throw new Error(t('ontdek.verzoeken_mislukt'));
   }
 
-  const verleden = await verledenVanVerzoekers(groupId);
+  const [verleden, namen] = await Promise.all([verledenVanVerzoekers(groupId), namenVanAanvragers(groupId)]);
 
   return (data ?? []).map((rij) => {
-    const profiel = rij.profiles as unknown as { display_name?: string } | null;
     return {
       id: rij.id,
       userId: rij.user_id,
-      naam: profiel?.display_name ?? t('ontdek.onbekend_lid'),
+      naam: namen.get(rij.id) ?? t('ontdek.onbekend_lid'),
       bericht: rij.bericht,
       aangevraagdOp: rij.created_at,
       eerder: verleden.get(rij.user_id) ?? null,
@@ -300,6 +300,19 @@ export async function fetchOpenstaandeVerzoeken(
  *    krijgt de beheerder de verzoeken zónder verleden, in plaats van een leeg
  *    scherm. Wat hij dan mist is een waarschuwing, niet zijn werk.
  */
+async function namenVanAanvragers(groupId: string): Promise<ReadonlyMap<string, string>> {
+  const { data, error } = await aanvragersDb().rpc('aanvragers_van_groep', { p_group_id: groupId });
+
+  // ⚠️ Zelfde afweging als bij het verleden hieronder: zonder naam kan de
+  //    beheerder nog steeds beslissen op het bericht, met een leeg scherm niet.
+  if (error) {
+    reportError(error, 'groups.join_requests.namen', { group_id: groupId });
+    return new Map();
+  }
+
+  return new Map((data ?? []).map((rij) => [rij.request_id, rij.display_name]));
+}
+
 async function verledenVanVerzoekers(groupId: string): Promise<ReadonlyMap<string, Verleden>> {
   const { data, error } = await supabase().rpc('verzoekers_eerder_lid', { p_group_id: groupId });
 

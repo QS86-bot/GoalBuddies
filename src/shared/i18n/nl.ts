@@ -3643,7 +3643,7 @@ export const nl = {
   'ontdek.aanvragen': 'Vraag lidmaatschap aan',
   'ontdek.bericht_label': 'Stel jezelf voor',
   'ontdek.bericht_hint':
-    'Optioneel. Eén of twee zinnen over waar je aan werkt. De beheerder van deze groep leest dit.',
+    'Optioneel. Eén of twee zinnen over waar je aan werkt. De beheerder van deze groep ziet je naam en leest dit.',
   'ontdek.versturen': 'Versturen',
   'ontdek.annuleren': 'Laat maar',
   /**
