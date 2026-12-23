@@ -132,14 +132,9 @@ export const BEKENDE_ONBEREIKBAAR = {
     'een, dan is er een afnemer die de module níét gebruikt, en dát is de ' +
     'bevinding — niet deze rij.',
 
-  // ⚠️ Drie rijen voor één gat: het datamodel van QS8-906 landt vóór zijn schermen. De reden staat bij de eerste.
-  zetDetails:
-    'De datalaag van een to-do met datum en omschrijving landde (QS8-906) vóór het scherm dat hem invult. ' +
-    'QS8-908 bouwt dat scherm en roept alle drie aan. ⚠️ Staat een van de drie er daarna nog, dan is het scherm ' +
-    'niet af, en dát is de bevinding.',
-  zetOmschrijving: 'Zie `zetDetails`: zelfde module en zelfde afnemer, het scherm van QS8-908.',
   deelOmschrijving:
-    'Zie `zetDetails`: zelfde module, zelfde afnemer (QS8-908). Dit is de enige schrijver van `gedeeld_met`.',
+    'De omschrijving van een to-do delen met de groep landde (QS8-906) vóór het scherm met die knop: dat bouwt QS8-908. ' +
+    '⚠️ Staat hij er daarna nog, dan is het scherm niet af, en dát is de bevinding. Dit is de enige schrijver van `gedeeld_met`.',
 };
 
 /**
@@ -150,7 +145,7 @@ export const BEKENDE_ONBEREIKBAAR = {
  *    verhoging in dezelfde wijziging als de rij en zijn reden — en dat is het
  *    hele verschil met een register dat stil kan groeien.
  */
-export const PLAFOND = 6;
+export const PLAFOND = 4;
 
 // ⚠️ Van 3 naar 6 op 23-12-2026, bij QS8-906: het datamodel van een to-do landde vóór zijn scherm. Weer naar 3 bij
 //    QS8-908, dat de drie functies aanroept.

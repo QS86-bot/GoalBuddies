@@ -5,7 +5,7 @@ import { t } from '@/shared/i18n';
 import type { AiToestemming } from '@/shared/aitoestemming';
 import { telTekens } from '@/shared/tekst';
 import { VOORSTEL_TEKST_MAX } from '@/shared/todovoorstel';
-import { Body, Button, Caption, Card, Knoppenrij, Kopregel, Subheading, Wachtbalk } from '@/shared/ui';
+import { Button, Caption, Card, Knoppenrij, Kopregel, Sectie, Wachtbalk } from '@/shared/ui';
 
 import { useTodoVoorstel } from './useTodoVoorstel';
 import { Voorstellenlijst, type Kalenderklok } from './Voorstellenlijst';
@@ -119,8 +119,7 @@ function Vraag({
       />
       {gevoelig === 'ja' ? (
         <>
-          <Subheading>{t('todovoorstel.toestemming_kop')}</Subheading>
-          <Body>{t('todovoorstel.toestemming_tekst')}</Body>
+          <Sectie kop={t('todovoorstel.toestemming_kop')} hulp={t('todovoorstel.toestemming_tekst')} hulpNormaal />
           <Button variant="secundair" block disabled={!magSplitsen} onPress={() => void onSplits('gevoelig_met_toestemming')}>
             {t('todovoorstel.toestemming_ja')}
           </Button>

@@ -97,7 +97,7 @@ create index if not exists ai_jobs_todos_open_idx on public.ai_jobs (created_at)
 create or replace function public.todo_voorstel_dag_limiet()
 returns integer
 language sql
-immutable
+stable
 set search_path to 'pg_catalog', 'pg_temp'
 as $$ select 5; $$;
 
@@ -110,7 +110,7 @@ revoke all on function public.todo_voorstel_dag_limiet() from public, anon, auth
 create or replace function public.todo_voorstel_tekst_max()
 returns integer
 language sql
-immutable
+stable
 set search_path to 'pg_catalog', 'pg_temp'
 as $$ select 2000; $$;
 

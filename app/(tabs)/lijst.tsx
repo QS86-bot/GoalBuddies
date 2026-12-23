@@ -140,25 +140,14 @@ function useTaken(userId: string | null) {
   return { pagina, rijen, loading, error, herlaad, opnieuw, volgendePagina };
 }
 
-/**
- * Het invoerveld en de knop.
- *
- * ⚠️ **De teller telt in codepunten en niet met `.length`.** `telTekens()` is de
- *    eenheid die de database telt (`char_length`); een teller in
- *    UTF-16-eenheden toont bij emoji een andere grens dan de grens die geldt.
- *    Zie CLAUDE.md, Emoji.
- */
-function Invoer({
-  userId,
-  klok,
-  onKlaar,
-  onFout,
-}: {
+interface InvoerProps {
   readonly userId: string | null;
   readonly klok: Kalenderklok | null;
   readonly onKlaar: () => void;
   readonly onFout: (melding: string | null) => void;
-}) {
+}
+
+function useNieuweTaak({ userId, onKlaar, onFout }: Pick<InvoerProps, 'userId' | 'onKlaar' | 'onFout'>) {
   const [tekst, setTekst] = useState('');
   const [bezig, setBezig] = useState(false);
   const tekens = telTekens(tekst.trim());
@@ -177,6 +166,20 @@ function Invoer({
     onFout(null);
     onKlaar();
   };
+
+  return { tekst, setTekst, bezig, tekens, voegToe };
+}
+
+/**
+ * Het invoerveld en de knop.
+ *
+ * ⚠️ **De teller telt in codepunten en niet met `.length`.** `telTekens()` is de
+ *    eenheid die de database telt (`char_length`); een teller in
+ *    UTF-16-eenheden toont bij emoji een andere grens dan de grens die geldt.
+ *    Zie CLAUDE.md, Emoji.
+ */
+function Invoer({ userId, klok, onKlaar, onFout }: InvoerProps) {
+  const { tekst, setTekst, bezig, tekens, voegToe } = useNieuweTaak({ userId, onKlaar, onFout });
 
   return (
     <Card>
