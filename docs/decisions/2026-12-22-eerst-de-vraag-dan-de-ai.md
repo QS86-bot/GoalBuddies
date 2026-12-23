@@ -68,10 +68,13 @@ tikken, en sinds QS8-974 pas na een eigen antwoord en zo nodig een eigen toestem
 
 ## De mijlpaaltip staat uit, met een wekker
 
+> ⚠️ **Achterhaald sinds QS8-974 (23-12-2026):** de vlag staat aan, en de tip volgt het bewaarde antwoord. Zie
+> `docs/decisions/2026-12-23-de-mijlpaaltip-volgt-het-bewaarde-antwoord.md`. De wekker hieronder is verwijderd.
+
 `TIP_ZONDER_TIK` in `src/shared/aitoestemming/index.ts` staat op `false`, voor de app en voor `doelcoach` tegelijk. Tips die er al zijn blijven
 zichtbaar, want lezen kost geen aanroep. Zonder tip toont de kaart de vaste regel die er al was.
 
-De wekker is `tests/beloftes/tip-staat-uit-tot-qs8-955.test.ts`. Hij keek tot QS8-955 of de tabel `doel_gevoeligheid` bestond. Die
+De wekker was `tip-staat-uit-tot-qs8-955.test.ts` in `tests/beloftes/`. Hij keek tot QS8-955 of de tabel `doel_gevoeligheid` bestond. Die
 is er nu, maar een AI-toestemming wordt nergens bewaard, en die is ook nodig (besluit van Quinten, 22-12-2026). De wekker eist nu dat
 de vlag uit staat. Wie hem aanzet, laat `laadTips()` en `weigering()` eerst allebei lezen.
 

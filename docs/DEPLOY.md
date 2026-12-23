@@ -4,9 +4,18 @@
 > de database komt. Houd het actueel tíjdens het bouwen. Straks is dit ook de
 > migratiehandleiding naar Vercel.
 
+## ⚠️ QS8-974 (vervolg): de mijlpaaltip gaat aan — eerst `doelcoach`, dan de app
+
+De vlag `TIP_ZONDER_TIK` staat aan. `doelcoach` laat een mijlpaaltip alleen door bij een bewaard "nee" in `doel_gevoeligheid`.
+**Deploy de functie eerst en de webexport direct daarna:** `npm run edge:sync && npx supabase functions deploy doelcoach`. Andersom
+vraagt de app tips aan die de oude functie weigert, en elke weigering kost een plek uit het dagbudget. ⚠️ **Erger:** `vraag_ai_job()`
+telt die weigeringen als poging, en na drie geeft hij voor die mijlpaal **voorgoed** `opgegeven` (0400). Een doel raakt zo zijn tip
+kwijt, ook nadat de goede functie live staat (security-review van QS8-974, M1). Voor de privacy is het in beide volgordes veilig. Controleer na de deploy dat
+de gedeployde code per byte gelijk is aan `main`. Uitleg in `docs/decisions/2026-12-23-de-mijlpaaltip-volgt-het-bewaarde-antwoord.md`.
+
 ## ⚠️ QS8-965: eerst `doelcoach`, dan de app
 
-`doelcoach` weigert sinds QS8-965 een plan zonder antwoord op de gezondheidsvraag, en elke mijlpaaltip. **Deploy de functie eerst en de app direct
+`doelcoach` weigert sinds QS8-965 een plan zonder antwoord op de gezondheidsvraag, en sinds QS8-974 een mijlpaaltip zonder bewaard "nee". **Deploy de functie eerst en de app direct
 daarna.** Andersom gaat het antwoord op die vraag mee naar de AI-provider en is er geen grendel. Uitleg in
 `docs/decisions/2026-12-22-eerst-de-vraag-dan-de-ai.md`.
 

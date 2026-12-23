@@ -4,13 +4,13 @@ import {
   AI_TOESTEMMINGEN,
   ANTWOORD_ONLEESBAAR,
   MET_TOESTEMMING,
-  TIP_STAAT_UIT,
+  TIP_ZONDER_NEE,
   TOESTEMMING_NODIG,
   ZONDER_TOESTEMMING,
 } from '../../src/shared/aitoestemming';
 
 /**
- * `doelcoach` stuurt een plan-job zonder antwoord op de gezondheidsvraag, en elke mijlpaaltip, niet naar de provider — QS8-965.
+ * `doelcoach` stuurt een plan-job zonder antwoord op de gezondheidsvraag, en een mijlpaaltip zonder bewaard "nee", niet naar de provider — QS8-965.
  * Bij de Doelcoach en de weekdoelen leest hij het antwoord zelf uit `doel_gevoeligheid` — QS8-974.
  *
  * ⚠️ De echte handler, met een nagemaakte database en een spy op `fetch`. De spy is de belofte: gaat er een verzoek naar
@@ -216,16 +216,16 @@ it('een onbekende soort job gaat nergens heen', async () => {
   expect(provider).not.toHaveBeenCalled();
 });
 
-describe('een mijlpaaltip', () => {
-  // ⚠️ Ook met "nee" als bewaard antwoord: er is ook een AI-toestemming nodig, en die wordt nergens bewaard.
-  beforeEach(() => void bewaard('nee'));
+describe('een mijlpaaltip (QS8-974)', () => {
+  // ⚠️ Ook met een toestemming in de invoer: een tip vertrekt zonder tik, dus alleen een bewaard "nee" telt.
   it.each([
-    ['de vorm die `vraag_ai_job()` doorlaat', { milestone_id: 'm-1' }],
-    ['met een antwoord erbij', { milestone_id: 'm-1', toestemming: 'niet_gevoelig' }],
-  ])('%s: niets naar de provider, en de job staat op failed zonder kosten', async (_naam, input) => {
-    const uit = await roepAan('milestone_tip', input);
+    ['bij "ja"', 'ja'],
+    ['bij "zeg ik liever niet"', 'liever_niet'],
+  ])('%s: niets naar de provider, en de job staat op failed zonder kosten', async (_naam, antwoord) => {
+    bewaard(antwoord);
+    const uit = await roepAan('milestone_tip', { milestone_id: 'm-1', toestemming: MET_TOESTEMMING });
     expect(provider).not.toHaveBeenCalled();
-    expect(uit).toMatchObject({ ok: false, reason: 'tip_staat_uit' });
-    expect(db.updates).toEqual([expect.objectContaining({ status: 'failed', error: TIP_STAAT_UIT, cost_cents: 0 })]);
+    expect(uit).toMatchObject({ ok: false, reason: 'tip_zonder_nee' });
+    expect(db.updates).toEqual([expect.objectContaining({ status: 'failed', error: TIP_ZONDER_NEE, cost_cents: 0 })]);
   });
 });
