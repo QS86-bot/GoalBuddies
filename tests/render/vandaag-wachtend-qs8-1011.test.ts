@@ -47,6 +47,8 @@ vi.mock('@/modules/completions', async (echt) => ({
   ...(await echt<typeof import('@/modules/completions')>()),
   fetchAfvinkingenPerWeekdoel: () => Promise.resolve(new Map()),
   fetchAfgevinktOp: () => Promise.resolve(new Set()),
+  // Sinds QS8-1016 vraagt het blok ook wat er is ingediend; de echte functie praat met de database.
+  fetchIngediendeNiveaus: () => Promise.resolve(new Map()),
   fetchBevestigingsstanden: (ids: readonly string[]) => {
     db.standen.push(ids);
     return Promise.resolve(new Map(ids.map((id) => [id, { gedaan: 1, nodig: 2 }])));

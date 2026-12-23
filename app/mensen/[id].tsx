@@ -29,6 +29,8 @@ import {
   Regellijst,
   Subheading,
   useAsync,
+  Kopregel,
+  Toelichting,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -83,6 +85,7 @@ export default function LidProfielScherm() {
               waarde={actief}
               onKies={setTab}
               subtiel
+              altijdKnoppen
             />
             {id === undefined ? null : <TabInhoud tab={actief} id={id} />}
           </View>
@@ -99,7 +102,10 @@ function Kop({ profiel, ikZelf }: { readonly profiel: LidProfiel; readonly ikZel
         <Avatar name={profiel.naam} url={profiel.avatarUrl} size={48} />
         <Subheading>{profiel.naam}</Subheading>
       </View>
-      <Caption>{ikZelf ? t('profiel_ander.uitleg_zelf') : t('profiel_ander.uitleg_ander')}</Caption>
+      <Toelichting
+        onderwerp={profiel.naam}
+        tekst={ikZelf ? t('profiel_ander.uitleg_zelf') : t('profiel_ander.uitleg_ander')}
+      />
     </Card>
   );
 }
@@ -113,14 +119,9 @@ function EigenTab({ tab }: { readonly tab: ProfielTab }) {
   const router = useRouter();
   return (
     <Card>
-      <Caption>{t('profiel_ander.eigen_tab_uitleg')}</Caption>
-      <Button
-        variant="stil"
-        block
-        onPress={() => router.push(tab === 'statistieken' ? '/statistiek' : '/prestaties')}
-      >
-        {t('profiel_ander.eigen_tab_open')}
-      </Button>
+      <Kopregel acties={<Button symbool="arrow-right" onPress={() => router.push(tab === 'statistieken' ? '/statistiek' : '/prestaties')}>{t('profiel_ander.eigen_tab_open')}</Button>}>
+        <Caption>{t('profiel_ander.eigen_tab_uitleg')}</Caption>
+      </Kopregel>
     </Card>
   );
 }

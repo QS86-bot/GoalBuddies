@@ -3,8 +3,7 @@
 **Datum:** 23-12-2026
 **Issue:** QS8-1017 (gevonden door B126 bij QS8-1015)
 **Bouwt op:** #1016 (QS8-1011), en het besluit 2a op QS8-1015 en QS8-1021.
-**Tekst:** voorgelegd als MC aan Quinten via Orchestrator B. Gebouwd is het advies (vraag 1a, vraag 2a). Zie het issue voor
-het antwoord.
+**Tekst:** besluit van Quinten, 23-12-2026, via MC bij Orchestrator B: vraag 1 = a, 2 = a en 3 = a.
 
 ## Wat er mis was
 
@@ -54,4 +53,4 @@ Met de hand gebroken op 23-12-2026, telkens één mutatie:
 ## Buiten bereik
 
 - De week van déze week staat in de gewone lijst en niet in dit blok. Die krijgt de regel niet.
-- Op de weekkaart zelf staat nog "Gehaald: wacht op je buddy".
+- Op de weekkaart zelf staat nog "Gehaald: wacht op je buddy". Vraag 3 = a van Quinten: zo laten in deze PR; vervolgissue QS8-1035.

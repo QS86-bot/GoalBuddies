@@ -7,6 +7,7 @@ import {
   fetchAfgevinktOp,
   fetchAfvinkingenPerWeekdoel,
   fetchBevestigingsstanden,
+  fetchIngediendeNiveaus,
   fetchDagzetten,
   type DagZet,
 } from '@/modules/completions';
@@ -365,6 +366,12 @@ function useKaartdata(tijd: Tijd, weekdoelen: readonly Weekdoel[], ronde: number
     [weekdoelen, ronde],
   );
 
+  /** Wat er per week is ingediend, vloer of plafond — QS8-1016. */
+  const { data: ingediendeNiveaus } = useAsync(
+    weekdoelen.length === 0 ? null : () => fetchIngediendeNiveaus(weekdoelen.map((w) => w.id)),
+    [weekdoelen, ronde],
+  );
+
   /**
    * Welke weekdoelen vandáág zijn afgevinkt.
    *
@@ -377,7 +384,7 @@ function useKaartdata(tijd: Tijd, weekdoelen: readonly Weekdoel[], ronde: number
     [vandaagLokaal, ronde],
   );
 
-  return { ingeschoven, afvinkingen, weekAfvinkingen, bevestigingsstanden, vandaagAf };
+  return { ingeschoven, afvinkingen, weekAfvinkingen, bevestigingsstanden, ingediendeNiveaus, vandaagAf };
 }
 
 /**
@@ -395,11 +402,13 @@ function useWachtend(userId: string | null, week: ReturnType<typeof useWeek>, ro
     klaar
       ? async () => {
           const weken = await fetchWachtendeWeken(userId, weekdoelen.map((w) => w.id));
-          const [standen, zonderBeoordelaar] = await Promise.all([
-            fetchBevestigingsstanden(weken.map((w) => w.id)),
+          const ids = weken.map((w) => w.id);
+          const [standen, niveaus, zonderBeoordelaar] = await Promise.all([
+            fetchBevestigingsstanden(ids),
+            fetchIngediendeNiveaus(ids),
             fetchDoelenZonderBeoordelaar(userId, weken.map((w) => w.goal_id)),
           ]);
-          return { weken, standen, zonderBeoordelaar };
+          return { weken, standen, niveaus, zonderBeoordelaar };
         }
       : null,
     GEEN_WACHTENDE,

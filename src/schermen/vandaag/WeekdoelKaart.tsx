@@ -77,6 +77,13 @@ type KaartProps = {
    */
   readonly bevestigingsstand: { readonly gedaan: number; readonly nodig: number } | undefined;
   /**
+   * Wat er voor deze week is ingediend — QS8-1016. Verplicht, zodat een tweede plek die deze kaart neerzet hem niet
+   * kan vergeten.
+   *
+   * ⚠️ `undefined` is: niets ingediend, nog niet geladen, of de ophaal mislukte. De kaart zegt dan alleen "Gehaald".
+   */
+  readonly ingediendNiveau: Niveau | undefined;
+  /**
    * Wélke dagen deze week al zijn afgevinkt — QS8-253, en sinds QS8-301 de
    * dagen zelf in plaats van alleen hun aantal.
    *
@@ -344,13 +351,15 @@ function ritmeStand(p: KaartProps, k: Kaart): string | undefined {
 function KaartKop({ p, k }: { readonly p: KaartProps; readonly k: Kaart }) {
   const { weekdoel } = p;
   const ritme = ritmeLoopt(p, k);
+  // ⚠️ Zonder vloer is er maar één niveau om te halen; dan geen woord dat er twee suggereert.
+  const achieved = k.heeftVloer ? (p.ingediendNiveau ?? 'none') : 'none';
   const bereik = (
     <FloorCeiling
       title={weekdoel.title}
       floorText={weekdoel.floor_text}
       ceilingText={weekdoel.ceiling_text}
       status={weekdoel.status as WeeklyGoalStatus}
-      achieved="none"
+      achieved={achieved}
       viewer="owner"
       bevestigingen={p.bevestigingsstand}
       zonderTitel={ritme}
@@ -579,7 +588,6 @@ function BewijsKeuze({ k }: { readonly k: Kaart }) {
       <View style={styles.knoppen}>
         <Pictogramknop
           glyph="camera-outline"
-          tekst={t('bewijsfoto.knop')}
           accessibilityLabel={t('bewijsfoto.knop')}
           onPress={() => void bewijs.kies()}
         />
@@ -620,14 +628,24 @@ function AfrondFormulier({ k }: { readonly k: Kaart }) {
       {k.fout === null ? null : <Caption danger>{k.fout}</Caption>}
 
       <View style={styles.knoppen}>
-        <Button variant="primair" busy={k.bezig} onPress={() => void k.afronden()}>
+        <Button symbool="send" variant="primair" busy={k.bezig} onPress={() => void k.afronden()}>
           {k.wachtOpOordeel ? t('vandaag.opnieuw_indienen') : t('vandaag.indienen')}
         </Button>
-        <Button variant="stil" onPress={() => k.setOpen(false)}>
+        <Button symbool="close" variant="stil" onPress={() => k.setOpen(false)}>
           {t('vandaag.annuleren')}
         </Button>
       </View>
     </View>
+  );
+}
+
+/** ⚠️ Afronden houdt zijn woord (QS8-1000, keuze 7); opnieuw indienen is versturen en dus een symbool. */
+function AfrondKnop({ wacht, onPress }: { readonly wacht: boolean; readonly onPress: () => void }) {
+  if (!wacht) return <Button onPress={onPress}>{t('vandaag.afronden')}</Button>;
+  return (
+    <Button symbool="send" onPress={onPress}>
+      {t('vandaag.opnieuw_indienen')}
+    </Button>
   );
 }
 
@@ -650,9 +668,7 @@ function KaartKnoppen({ p, k }: { readonly p: KaartProps; readonly k: Kaart }) {
         die hetzelfde doen laten de gebruiker zoeken naar het verschil.
       */}
       {acties.afronden && k.vragen.length === 0 ? (
-        <Button onPress={() => k.setOpen(true)}>
-          {k.wachtOpOordeel ? t('vandaag.opnieuw_indienen') : t('vandaag.afronden')}
-        </Button>
+        <AfrondKnop wacht={k.wachtOpOordeel} onPress={() => k.setOpen(true)} />
       ) : null}
 
       {acties.afsluiten ? (
@@ -663,7 +679,9 @@ function KaartKnoppen({ p, k }: { readonly p: KaartProps; readonly k: Kaart }) {
 
       {acties.verwijderen ? (
         <Button
-          variant="stil"
+          symbool="trash-can-outline"
+          metTekst
+          variant="gevaar"
           onPress={() => k.setVraagt('verwijderen')}
           accessibilityLabel={t('vandaag.weggooien_label', { titel: p.weekdoel.title })}
         >

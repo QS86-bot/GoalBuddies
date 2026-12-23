@@ -50,7 +50,7 @@ export function Klassementenscherm({ laad }: { readonly laad: (na: string | null
           />
           {lijst.meerFout ? <Caption danger>{t('klassementen.meer_mislukt')}</Caption> : null}
           {lijst.heeftMeer ? (
-            <Button variant="secundair" block disabled={lijst.bezig} onPress={() => void lijst.laadMeer()}>
+            <Button symbool="chevron-down" variant="secundair" block disabled={lijst.bezig} onPress={() => void lijst.laadMeer()}>
               {t('klassementen.meer_groepen')}
             </Button>
           ) : null}
