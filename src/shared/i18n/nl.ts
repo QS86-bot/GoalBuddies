@@ -2240,6 +2240,8 @@ export const nl = {
   'deadline.geen_lid': 'Je bent geen lid van deze groep.',
   'deadline.niet_gekoppeld': 'Dit doel is niet aan deze groep gekoppeld.',
   'deadline.argument_leeg': 'Schrijf één zin over wat er veranderd is.',
+  'deadline.bevestiging_nodig':
+    'Bevestig eerst dat je dit doel met deze groep deelt. Tot dan ziet je groep het niet, en kan niemand erop beslissen.',
   'deadline.geen_beslisser':
     'Je bent het enige lid van deze groep, dus niemand kan dit verzoek goedkeuren. ' +
     'Nodig eerst iemand uit, of kies een groep waar een buddy in zit. ' +

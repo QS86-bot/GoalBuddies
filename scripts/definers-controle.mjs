@@ -373,6 +373,13 @@ const REGISTER = new Map([
   ['award_points_on_approval', 'Triggerfunctie. Autorisatie is de policy op de goedkeuring die hem aftrapt.'],
   ['mark_weekly_goal_pending', 'Triggerfunctie. Autorisatie is `completions_insert`.'],
   [
+    'verborgen_doel_trekt_verzoek_in',
+    'Triggerfunctie (0436, QS8-1052). Autorisatie is de policy op de schrijfactie die hem aftrapt: ' +
+      '`doel_gevoeligheid` en `doel_deelbevestiging` schrijft alleen de eigenaar van het doel. ' +
+      'Zet uitsluitend een openstaand verzoek van dát doel op `withdrawn`, en alleen voor een groep ' +
+      'die het doel niet meer ziet. Getoetst door tests/rls/gezondheidsdoel-onbevestigd-dicht.test.ts.',
+  ],
+  [
     'ontkoppelen_trekt_verzoek_in',
     'Triggerfunctie. Autorisatie is `goal_group_links_delete` — alleen de eigenaar van het ' +
       'doel of een beheerder van de groep mag die rij weghalen, en dat is precies wie het ' +
@@ -828,8 +835,9 @@ const LEESREGISTER = new Map([
   // ⚠️ Dit is de klasse waar domeinregel 7 aan hangt. Bij élk van deze negen geldt
   //    de vraag uit CLAUDE.md: kan hieruit iemands gemiste week worden afgeleid,
   //    en kan iemand dat met één API-verzoek uitlezen buiten de UI om?
-  ['profiel_doelen_van_lid', 'DEFINER sinds 0436 (QS8-1052): hij moet `doel_gevoeligheid` en `doel_deelbevestiging` van een ander lezen, en een invoker leest die als leeg. Poort: ingelogd, jezelf of `shares_group_with_user()`, voor een ander `shares_group_with_goal()` per doel (daarmee erft hij elke grendel van `goals_select`, ook het aandeel-slot van QS8-661), en een gedeelde, niet-gearchiveerde groep waarin beiden lid zijn. Vaste kolomlijst uit 0308, zonder datum of weekstatus. Geen enkel doel zolang een gevoelig of onbeantwoord doel van dit lid aan een groep hangt waarvoor het niet bevestigd is (anders wijst het verschil met `goals` het doel aan). Getoetst door tests/rls/profiel-doeltitel-gevoelig.test.ts en tests/rls/aandeel-dicht.test.ts.'],
-  ['profiel_weekdoelen_van_lid', 'Poort op `lid_deelt_met_groep(l.group_id, p_user)` per koppeling (0373, QS8-960): beiden lid van dezelfde groep, het lid zei ja, geen team, archief, automatische of ooit vindbare groep en geen blokkade. Geeft titel, vloer en plafond, niets zolang één doel van dit lid op een bevestiging of antwoord wacht in een groep met een ja (anders wijst de lege plek het gevoelige doel aan), en nooit een week die `weekly_goals_select` voor een groepsgenoot verbergt: anders zegt het verschil tussen de twee dat de week misging. Getoetst door tests/rls/profiel-weekdoelen.test.ts.'],
+  ['profiel_doelen_van_lid', 'Poort op `p_user = auth.uid() or shares_group_with_user(p_user)` en per doel `owner_id = auth.uid() or shares_group_with_goal(d.id)` (0436, QS8-1052): wat `goals_select` de invoker van 0308 gaf, expliciet, met het aandeel-slot en de rijbeperking voor een gezondheidsdoel zonder bevestiging. Leeg zolang het lid een lopend gezondheidsdoel heeft dat voor een niet-gearchiveerde groep niet bevestigd is (besluit Quinten 23-12-2026), zoals de weken. Getoetst door tests/rls/gezondheidsdoel-onbevestigd-dicht.test.ts en tests/rls/aandeel-dicht.test.ts.'],
+  ['koppeling_leesbaar', 'Poort op `mag_groep_lezen(p_group)` (0436, QS8-1052), plus: de eigenaar, of het doel wacht voor die groep niet op een bevestiging. Geeft alleen een boolean over een koppeling die de aanroeper via `goal_group_links_select` al zou zien; rechtstreeks aangeroepen is een verborgen doel niet te onderscheiden van een ontkoppeld doel. Getoetst door tests/rls/gezondheidsdoel-onbevestigd-dicht.test.ts.'],
+  ['profiel_weekdoelen_van_lid', 'Poort op `lid_deelt_met_groep(l.group_id, p_user)` per koppeling (0373, QS8-960): beiden lid van dezelfde groep, het lid zei ja, geen team, archief, automatische of ooit vindbare groep en geen blokkade. Geeft titel, vloer en plafond, niets zolang één gezondheidsdoel van dit lid op een bevestiging wacht in een groep met een ja (sinds 0436 telt een onbeantwoord doel niet mee, besluit Quinten 23-12-2026) (anders wijst de lege plek het gevoelige doel aan), en nooit een week die `weekly_goals_select` voor een groepsgenoot verbergt: anders zegt het verschil tussen de twee dat de week misging. Getoetst door tests/rls/profiel-weekdoelen.test.ts.'],
   ['groep_teller', 'Lidmaatschapspoort: `where is_group_member(p_group_id)` — geen lid, nul rijen. Telt alleen omhoog (domeinregel 7).'],
   ['ketting_stand', 'Lidmaatschapspoort: `where is_group_member(p_group_id)`. Geeft `{schakels, in_aanmerking, voltallig}` en nooit een naam.'],
   ['deel_prestatie', 'Poort op `badges.user_id = auth.uid()` (alleen een prestatie die je zelf hebt) en op `is_group_member(p_group_id)`; schrijft één systeembericht zonder naam, titel of niveau. Getoetst door tests/rls/prestatie-delen.test.ts met echte JWT\'s.'],

@@ -200,7 +200,7 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'profiel
       psql(`delete from goals where id = '${d}'`);
     }, TEST_TIMEOUT);
 
-    it('één onbevestigd of onbeantwoord doel verbergt alle weken, en wijst dus niets aan', async () => {
+    it('één gezondheidsdoel zonder bevestiging verbergt alle weken, een onbeantwoord doel niet (0436)', async () => {
       const d = await doel('Gevoelig', [G, H]);
       week(d, 'gevoelig');
       const zet = (sql: string) => psql(`set session_replication_role = replica; ${sql}`);
@@ -219,7 +219,8 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'profiel
       expect(await ziet(), 'antwoord nee').toEqual(alles);
 
       zet(`delete from doel_gevoeligheid where goal_id = '${d}'`);
-      expect(await ziet(), 'nog geen antwoord').toEqual([]);
+      // QS8-1052, besluit Quinten 23-12-2026 (1): een onbeantwoord doel telt niet mee (0436). Tot dan verborg het alles.
+      expect(await ziet(), 'nog geen antwoord').toEqual(alles);
 
       zet(`insert into doel_gevoeligheid (goal_id, user_id, antwoord) values ('${d}', '${anna.id}', 'ja')`);
       expect(await ziet(), 'een later ja').toEqual([]);
