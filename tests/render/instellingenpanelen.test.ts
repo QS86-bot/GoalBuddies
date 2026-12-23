@@ -173,7 +173,7 @@ describe('Instellingen: één primaire handeling waar bewaard wordt (QS8-754 AC5
   it.each(ONDERDEEL_IDS)('%s: de primaire knop is de bewaarknop, of er is geen', async (id) => {
     await toon(id);
     const bewaar = BEWAARKNOP[id];
-    expect(primairen().map((e) => e.textContent)).toEqual(bewaar === null ? [] : [bewaar]);
+    expect(primairen().map((e) => e.textContent || e.querySelector('[aria-label]')?.getAttribute('aria-label'))).toEqual(bewaar === null ? [] : [bewaar]);
   });
 });
 

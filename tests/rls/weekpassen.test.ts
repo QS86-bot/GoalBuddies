@@ -23,6 +23,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { addDays, now, userCycle, type IsoDate } from '../../src/shared/time';
 import {
+  koppelDoel,
   adminDb,
   anonDb,
   createTestUser,
@@ -145,9 +146,7 @@ describe.skipIf(!rlsTestsConfigured)('QS8-81 — Weekpassen', () => {
       throw new Error(`bob werd geen lid: ${uitkomst(meedoen.data).reason ?? 'geen reden'}`);
     }
 
-    const koppeling = await admin
-      .from('goal_group_links')
-      .insert({ goal_id: aliceGoalId, group_id: groupId });
+    const koppeling = await koppelDoel(admin, { goal_id: aliceGoalId, group_id: groupId });
     if (koppeling.error) throw new Error(`koppeling: ${koppeling.error.message}`);
 
     // Zes voltooide cycli voor alice. De cyclus komt uit `shared/time` en wordt

@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { userCycle } from '../../src/shared/time';
 
-import { adminDb, createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import { koppelDoel, adminDb, createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 
 const SETUP_TIMEOUT = 180_000;
 const TEST_TIMEOUT = 30_000;
@@ -158,9 +158,7 @@ describe.skipIf(!rlsTestsConfigured)('te_beoordelen_voor — de grens zit in de 
       if (doel.error || doel.data === null) throw new Error(`doel ${titel}: ${doel.error?.message}`);
 
       if (groepId !== null) {
-        const koppel = await alice.db
-          .from('goal_group_links')
-          .insert({ goal_id: doel.data.id, group_id: groepId });
+        const koppel = await koppelDoel(alice.db, { goal_id: doel.data.id, group_id: groepId });
         if (koppel.error) throw new Error(`koppelen ${titel}: ${koppel.error.message}`);
       }
 
