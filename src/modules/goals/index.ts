@@ -15,9 +15,12 @@ export {
 } from './proefplan';
 
 export {
+  dagenOntbreken,
   dagenUitKeuze,
   dagopties,
   GEEN_DAGEN,
+  GEEN_PLAFOND,
+  vloerOntbreekt,
   type Dagoptie,
   type Dagvelden,
 } from './ritme-invoer';
@@ -187,6 +190,7 @@ export {
   DOELGEBEURTENISSEN,
   MAX_DAGEN_PER_WEEK,
   niveauUitDagen,
+  teltDagen,
   leesRitme,
   RITMES,
   ritmeLabels,
@@ -219,10 +223,13 @@ export {
   isPlanstapReden,
   MAX_PLANSTAPPEN,
   meldingBijReden,
+  meldingZonderDagen,
   PLANSTAP_REDENEN,
+  planstapWijzigSchema,
   weekplanSchema,
   weekplanstapSchema,
   type PlanstapReden,
+  type PlanstapWijziging,
   type WeekplanInvoer,
   type WeekplanstapInvoer,
 } from './weekplan-schemas';

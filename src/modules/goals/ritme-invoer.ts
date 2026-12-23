@@ -1,4 +1,4 @@
-import { MAX_DAGEN_PER_WEEK, type Ritme } from './schemas';
+import { MAX_DAGEN_PER_WEEK, teltDagen, type Ritme } from './schemas';
 
 /**
  * Van een ritmekeuze naar de twee dagvelden van een weekdoel — QS8-260,
@@ -28,6 +28,14 @@ import { MAX_DAGEN_PER_WEEK, type Ritme } from './schemas';
  */
 export const GEEN_DAGEN = 'geen';
 
+/**
+ * De keuzewaarde voor "Geen plafond" — QS8-991.
+ *
+ * ⚠️ Iets anders dan `GEEN_DAGEN`. Dat is "nog niets gekozen", en dan telt de week geen dagen; dit is een keuze, en dan
+ *    telt alleen de vloer.
+ */
+export const GEEN_PLAFOND = 'geen_plafond';
+
 export interface Dagvelden {
   readonly floor_days: number | null;
   readonly ceiling_days: number | null;
@@ -52,11 +60,9 @@ function getal(waarde: string): number | null {
  *    gewoon weekdoel, dat zich gedraagt zoals vóór A53. Zonder deze tak zou het
  *    omzetten van het ritme een oud weekdoel ineens in dagen laten tellen.
  *
- * ⚠️ **Een vloer zonder plafond bestaat niet**, en dat wordt hier weggegooid in
- *    plaats van doorgegeven. `weekdoelSchema` weigert hem met een zin en
- *    `weekly_goals_dagen_geordend` met een `23514` — maar geen van beide hoort
- *    een gebruiker te bereiken voor een toestand die dit formulier zelf kan
- *    maken door de vloer te laten staan na het terugzetten naar `weekly`.
+ * ⚠️ **Een vloer zonder plafond bestaat alleen na de keuze "Geen plafond"**
+ *    (QS8-991). Is er bij het plafond nog niets gekozen, dan wordt een
+ *    achtergebleven vloer weggegooid: het formulier toont hem dan ook niet.
  *
  * ⚠️ **Een vloer boven het plafond wordt afgekapt en niet geweigerd**, om
  *    dezelfde reden: hij ontstaat door het plafond te verlagen nadat de vloer al
@@ -69,6 +75,9 @@ export function dagenUitKeuze(
   vloerKeuze: string,
 ): Dagvelden {
   if (ritme === 'weekly') return { floor_days: null, ceiling_days: null };
+  if (ritme === 'times_per_week' && plafondKeuze === GEEN_PLAFOND) {
+    return { floor_days: getal(vloerKeuze), ceiling_days: null };
+  }
 
   const plafond = ritme === 'daily' ? MAX_DAGEN_PER_WEEK : getal(plafondKeuze);
   if (plafond === null) return { floor_days: null, ceiling_days: null };
@@ -78,6 +87,25 @@ export function dagenUitKeuze(
     floor_days: vloer === null ? null : Math.min(vloer, plafond),
     ceiling_days: plafond,
   };
+}
+
+/**
+ * Zijn er dagen nodig die er nog niet zijn? — QS8-990.
+ *
+ * ⚠️ Dezelfde regel als de trigger `weekplanstap_heeft_dagen()` in 0367. Hier is het een zin bij het veld in plaats
+ *    van een weigering na het opslaan. `tests/rls/planstap-dagen.test.ts` legt de twee naast elkaar.
+ */
+export function dagenOntbreken(ritme: Ritme, dagen: Dagvelden): boolean {
+  return ritme !== 'weekly' && !teltDagen(dagen);
+}
+
+/**
+ * "Geen plafond" gekozen, en nog geen vloer — QS8-991, besluit V2.
+ *
+ * ⚠️ Zonder deze toets werd zo'n week stil een gewone week die geen dagen telt.
+ */
+export function vloerOntbreekt(ritme: Ritme, plafondKeuze: string, dagen: Dagvelden): boolean {
+  return ritme === 'times_per_week' && plafondKeuze === GEEN_PLAFOND && dagen.floor_days === null;
 }
 
 export interface Dagoptie {

@@ -4,7 +4,9 @@ import {
   isPlanstapReden,
   MAX_PLANSTAPPEN,
   meldingBijReden,
+  meldingZonderDagen,
   PLANSTAP_REDENEN,
+  planstapWijzigSchema,
   weekplanSchema,
   weekplanstapSchema,
 } from './weekplan-schemas';
@@ -31,7 +33,52 @@ const STAP = {
   title: 'Drie keer hardlopen',
   floor_text: 'Eén keer',
   ceiling_text: 'Drie keer',
+  floor_days: null as number | null,
+  ceiling_days: null as number | null,
 };
+
+describe('de dagen van een planstap — QS8-990', () => {
+  const { goal_id: _doel, milestone_id: _mijlpaal, ...week } = STAP;
+  /** Elke afgeleide draagt de regels zelf: Zod weigert `.omit()` en `.pick()` op een schema met verfijningen. */
+  const schemas = {
+    weekplanstapSchema: (dagen: object) => weekplanstapSchema.safeParse({ ...STAP, ...dagen }).success,
+    planstapWijzigSchema: (dagen: object) => planstapWijzigSchema.safeParse({ ...week, ...dagen }).success,
+    weekplanSchema: (dagen: object) => weekplanSchema.safeParse([{ ...week, ...dagen }]).success,
+    weekdoelSchema: (dagen: object) => weekdoelSchema.safeParse({ ...STAP, ...dagen }).success,
+  };
+  const gevallen: readonly [number | null, number | null, boolean][] = [
+    [null, null, true],
+    [null, 7, true],
+    [3, 5, true],
+    [4, 4, true],
+    [5, 4, false],
+    [3, null, true],
+    [99, null, false],
+    [0, null, false],
+    [0, 3, false],
+    [null, 8, false],
+    [1.5, 3, false],
+  ];
+
+  it.each(Object.keys(schemas) as (keyof typeof schemas)[])('%s kent dezelfde regels', (naam) => {
+    for (const [floor_days, ceiling_days, mag] of gevallen) {
+      expect(schemas[naam]({ floor_days, ceiling_days }), `${floor_days}/${ceiling_days}`).toBe(mag);
+    }
+  });
+
+  it('eist de dagen bij het bijstellen, zodat een titelcorrectie ze niet stil wist', () => {
+    const { floor_days: _v, ceiling_days: _p, ...zonder } = week;
+    expect(planstapWijzigSchema.safeParse(zonder).success).toBe(false);
+  });
+
+  it('herkent alleen de weigering van de trigger, niet elke 23514', () => {
+    const zin = 'Een planstap op een ritme-doel heeft dagen nodig';
+    expect(meldingZonderDagen({ code: '23514', message: zin })).toBe('Kies op hoeveel dagen je hieraan werkt.');
+    expect(meldingZonderDagen({ code: '23514', message: 'weekly_plan_steps_dagen_geordend' })).toBeNull();
+    expect(meldingZonderDagen({ code: '42501', message: zin })).toBeNull();
+    expect(meldingZonderDagen(null)).toBeNull();
+  });
+});
 
 describe('weekplanstapSchema', () => {
   it('accepteert een gewone stap', () => {
@@ -92,7 +139,13 @@ describe('weekplanstapSchema', () => {
 });
 
 describe('weekplanSchema', () => {
-  const kaal = { title: 'Drie keer hardlopen', floor_text: null, ceiling_text: null };
+  const kaal = {
+    title: 'Drie keer hardlopen',
+    floor_text: null,
+    ceiling_text: null,
+    floor_days: null,
+    ceiling_days: null,
+  };
 
   it('accepteert een plan van één stap', () => {
     expect(weekplanSchema.safeParse([kaal]).success).toBe(true);

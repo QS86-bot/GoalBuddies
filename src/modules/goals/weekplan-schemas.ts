@@ -3,6 +3,9 @@ import { z } from 'zod';
 import { t } from '../../shared/i18n';
 import { schoneEneRegel, schoneVrijeTekst, telTekens } from '../../shared/tekst';
 
+import type { Dagvelden } from './ritme-invoer';
+import { dagveld } from './weekly-schemas';
+
 /**
  * Geplande weekstappen — QS8-203, migratie 0138.
  *
@@ -26,10 +29,13 @@ import { schoneEneRegel, schoneVrijeTekst, telTekens } from '../../shared/tekst'
  */
 export const MAX_PLANSTAPPEN = 52;
 
-export const weekplanstapSchema = z.object({
-  goal_id: z.uuid({ error: () => t('validatie.kies_doel') }),
-  /** Hangt de stap onder een mijlpaal, of los onder het hoofddoel? */
-  milestone_id: z.uuid().nullable(),
+/**
+ * Wat een stap over zijn eigen week zegt.
+ *
+ * ⚠️ Een kaal object zonder `.refine()`: Zod weigert `.omit()`, `.pick()` en `.extend()` op een schema met
+ *    verfijningen. De regels komen er per afgeleide op, in `metDagorde()`.
+ */
+const stapvelden = z.object({
   title: z
     .string()
     // ⚠️ Eerst schoonmaken, dán oordelen — QS8-506. Zie `schoneVrijeTekst()`.
@@ -48,7 +54,38 @@ export const weekplanstapSchema = z.object({
     .transform(schoneVrijeTekst)
     .refine((v) => telTekens(v) <= 200, { error: () => t('validatie.vloer_plafond_kort') })
     .nullable(),
+
+  /**
+   * De vloer en het plafond in dagen — QS8-990, migratie 0367.
+   *
+   * ⚠️ Geen `.default(null)`, anders dan bij `weekdoelSchema`. Met een default wist een aanroeper die alleen de titel
+   *    bijstelt de dagen, zonder dat iets rood wordt.
+   */
+  floor_days: dagveld,
+  ceiling_days: dagveld,
 });
+
+/** Dezelfde ordening als de CHECK `weekly_plan_steps_dagen_geordend` in 0368. */
+function metDagorde<S extends z.ZodType<Dagvelden>>(schema: S) {
+  return schema
+    .refine((v) => v.floor_days === null || v.ceiling_days === null || v.floor_days <= v.ceiling_days, {
+      error: () => t('validatie.vloer_boven_plafond'),
+      path: ['floor_days'],
+    });
+}
+
+export const weekplanstapSchema = metDagorde(
+  stapvelden.extend({
+    goal_id: z.uuid({ error: () => t('validatie.kies_doel') }),
+    /** Hangt de stap onder een mijlpaal, of los onder het hoofddoel? */
+    milestone_id: z.uuid().nullable(),
+  }),
+);
+
+/** Een stap bijstellen: alleen de velden die over de week zelf gaan. */
+export const planstapWijzigSchema = metDagorde(stapvelden);
+
+export type PlanstapWijziging = z.infer<typeof planstapWijzigSchema>;
 
 export type WeekplanstapInvoer = z.infer<typeof weekplanstapSchema>;
 
@@ -60,7 +97,7 @@ export type WeekplanstapInvoer = z.infer<typeof weekplanstapSchema>;
  *    0091 leegtrekt met één druk op de knop.
  */
 export const weekplanSchema = z
-  .array(weekplanstapSchema.omit({ goal_id: true, milestone_id: true }))
+  .array(metDagorde(stapvelden))
   .min(1, { error: () => t('validatie.weekplan_leeg') })
   .max(MAX_PLANSTAPPEN, { error: () => t('validatie.weekplan_lang') });
 
@@ -117,4 +154,19 @@ export function meldingBijReden(reden: unknown): string {
   };
 
   return zinnen[reden];
+}
+
+/**
+ * De melding bij een stap zonder dagen op een ritme-doel, of `null` — QS8-990.
+ *
+ * ⚠️ `23514` heeft op `weekly_plan_steps` meer dan één oorzaak; alleen de zin uit 0367 houdt ze uit elkaar.
+ *    `tests/rls/planstap-dagen.test.ts` voert de échte databasefout door deze functie, zodat een andere zin in de
+ *    trigger rood wordt.
+ */
+export function meldingZonderDagen(
+  fout: { readonly code?: string; readonly message?: string } | null,
+): string | null {
+  return fout?.code === '23514' && /ritme-doel heeft dagen nodig/.test(fout.message ?? '')
+    ? t('weekplan.dagen_nodig')
+    : null;
 }
