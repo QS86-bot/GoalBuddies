@@ -112,7 +112,7 @@ export function rangeState(input: {
       hidden: false,
       tone: status === 'pending' ? 'pending' : 'progress',
       fill: ceiling ? 1 : hasFloor ? FLOOR_MARK : 1,
-      label: labelFor(ceiling, hasFloor, status === 'pending', viewer === 'owner' ? bevestigingen : undefined),
+      label: labelFor(achieved, hasFloor, status === 'pending', viewer === 'owner' ? bevestigingen : undefined),
       awaitingApproval: status === 'pending',
     };
   }
@@ -162,16 +162,19 @@ export function rangeState(input: {
 }
 
 function labelFor(
-  ceiling: boolean,
+  achieved: Achieved,
   hasFloor: boolean,
   pending: boolean,
   bevestigingen?: { readonly gedaan: number; readonly nodig: number } | undefined,
 ): string {
-  const wat = ceiling
-    ? t('weekdoel.plafond_gehaald')
-    : hasFloor
-      ? t('weekdoel.vloer_gehaald')
-      : t('weekdoel.gehaald');
+  // ⚠️ `none` is "niveau onbekend" (nog niet geladen of de ophaal mislukte), en dan geen woord over vloer of
+  //    plafond: beweer niet wat we niet weten (QS8-1016, besluit Quinten 23-12-2026).
+  const wat =
+    achieved === 'ceiling'
+      ? t('weekdoel.plafond_gehaald')
+      : achieved === 'floor' && hasFloor
+        ? t('weekdoel.vloer_gehaald')
+        : t('weekdoel.gehaald');
 
   if (!pending) return wat;
 

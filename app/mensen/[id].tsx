@@ -84,6 +84,7 @@ export default function LidProfielScherm() {
               waarde={actief}
               onKies={setTab}
               subtiel
+              altijdKnoppen
             />
             {id === undefined ? null : <TabInhoud tab={actief} id={id} />}
           </View>
