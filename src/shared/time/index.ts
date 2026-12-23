@@ -21,7 +21,7 @@ export { GRACE_HOURS } from './types';
 
 export { freezeNow, now, ouderDan, unfreezeNow } from './clock';
 
-export { eersteLuideUur, inStilteVenster, verschovenUur } from './stilte';
+export { dagberichtEtmaal, eersteLuideUur, inStilteVenster, verschovenUur } from './stilte';
 
 export type { Periodeband } from './periode';
 export { doelperiodeBand } from './periode';
@@ -60,6 +60,7 @@ export {
 export {
   addDays,
   apparaatTijdzone,
+  dagenTot,
   normaliseerZone,
   tijdzones,
   daysBetween,

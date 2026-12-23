@@ -9,9 +9,10 @@ import { z } from 'zod';
  *    moment dat iemand een drempel bijstelt. Deze module valideert alleen wat
  *    `mijn_xp()` teruggeeft.
  *
- * ⚠️ **XP is privé voor de eigenaar** (domeinregel 10): alleen het Prestatiescherm
- *    en het eigen profiel tonen dit, nooit een groepscomponent, nooit een menu,
- *    en nooit in één element met de punten.
+ * ⚠️ **Deze stand is van de eigenaar** (domeinregel 10): alleen het Prestatiescherm
+ *    en het eigen profiel lezen hem, nooit een groepscomponent of een menu, en hij
+ *    staat nooit in één element met de punten. Wat een groepsgenoot ziet, loopt via
+ *    `modules/buddies/groep-xp.ts` en geeft alleen het totaal en het niveau (QS8-957).
  */
 export const xpStandSchema = z.object({
   totaal: z.number().int().min(0),

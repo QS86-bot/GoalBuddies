@@ -2,6 +2,7 @@ import { reportError } from '@/lib/observability';
 import {
   fetchGroep,
   kanKlassementZetten,
+  toonVindbaarZin,
   zetGroepsklassement,
   type KlassementGroep,
 } from '@/modules/buddies';
@@ -26,16 +27,26 @@ import { useBevestigdeWissel } from './useBevestigdeWissel';
  *    antwoord van de database, niet de gevraagde stand.
  */
 interface Props {
-  readonly groep: KlassementGroep & { readonly id: string; readonly ontdekbaar: boolean };
+  readonly groep: KlassementGroep & { readonly id: string };
   /** Is de kijker actief beheerder van déze groep? Een weergavehint; de database beslist. */
   readonly beheerder: boolean;
   readonly onGewijzigd: (aan: boolean) => void;
 }
 
 export function KlassementSchakelaar({ groep, beheerder, onGewijzigd }: Props) {
-  const wissel = useBevestigdeWissel();
-
+  if (toonVindbaarZin(groep, beheerder)) {
+    return (
+      <Card>
+        <Sectie kop={t('klassement.beheer_titel')} hulp={t('klassement.vindbaar')} />
+      </Card>
+    );
+  }
   if (!kanKlassementZetten(groep, beheerder)) return null;
+  return <Wissel groep={groep} onGewijzigd={onGewijzigd} />;
+}
+
+function Wissel({ groep, onGewijzigd }: Omit<Props, 'beheerder'>) {
+  const wissel = useBevestigdeWissel();
 
   const aan = groep.klassement_aan;
 
@@ -53,9 +64,9 @@ export function KlassementSchakelaar({ groep, beheerder, onGewijzigd }: Props) {
   const teksten = bevestigingen();
   const tekst = aan
     ? teksten.klassementUitzetten
-    : groep.ontdekbaar
-      ? teksten.klassementAanzettenVindbaar
-      : teksten.klassementAanzetten;
+    : groep.klassement_vanaf_ja === true
+      ? teksten.klassementAanzetten
+      : teksten.klassementAanzettenOud;
 
   return (
     <Card>

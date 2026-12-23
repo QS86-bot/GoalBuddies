@@ -64,6 +64,19 @@ describe('aantalDeeltjes', () => {
   });
 });
 
+describe('de week die meteen telt (QS8-926)', () => {
+  it('zegt nooit dat een buddy goedkeurde, en heeft dezelfde vorm als het gewone weekfeest', () => {
+    const zelf = viering('zelfbevestigd');
+    const gewoon = viering('weekdoel');
+
+    expect(zelf.titel).not.toBe(gewoon.titel);
+    expect(zelf.tekst).not.toBe(gewoon.tekst);
+    expect(zelf.tekst.length).toBeGreaterThan(20);
+    expect(zelf.niveau).toBe(gewoon.niveau);
+    expect(zelf.duurMs).toBe(gewoon.duurMs);
+  });
+});
+
 describe('magVieren', () => {
   it('viert alleen wat aan staat en nog niet gezien is', () => {
     expect(magVieren({ aan: true, alGezien: false })).toBe(true);

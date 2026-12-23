@@ -65,6 +65,8 @@ function zetOpDeWachtrij(
       select g.u, '${label}-' || c || '-' || b, c, current_date + b
       from gebruiker g, unnest(array[${cats}]) as c, unnest(array[${banden.join(',')}]) as b
       returning id, owner_id
+    ), antwoord as (
+      insert into doel_gevoeligheid (goal_id, user_id, antwoord) select id, owner_id, 'nee' from nieuw
     )
     insert into goal_match_queue (goal_id, user_id, status, created_at, expires_at)
     select n.id, n.owner_id, 'wachtend',

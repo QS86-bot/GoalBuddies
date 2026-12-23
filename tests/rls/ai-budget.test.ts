@@ -431,4 +431,98 @@ describe.skipIf(!rlsTestsConfigured)('het AI-dagbudget telt cent', () => {
       TEST_TIMEOUT,
     );
   });
+
+  /**
+   * QS8-979, migratie 0399. Het budget telt op `created_at` over 24 uur, dus een
+   * job die een dag op `queued` stond telt niet meer mee. Hij hoort dan ook niet
+   * meer te starten.
+   *
+   * ⚠️ De naad: aanvragen als gebruiker, en claimen met precies de update van
+   *    `weigerOfClaim()` in `doelcoach/index.ts`, als `service_role`. Dat de
+   *    Doelcoach bij een geweigerde claim het model niet aanroept, staat in
+   *    `tests/beloftes/doelcoach-claim.test.ts`.
+   */
+  describe('een job die te lang op queued stond', () => {
+    const MINUUT = 60_000;
+
+    const verouder = async (jobId: string, minuten: number): Promise<void> => {
+      const { error } = await adminDb()
+        .from('ai_jobs')
+        .update({ created_at: new Date(now().getTime() - minuten * MINUUT).toISOString() })
+        .eq('id', jobId);
+      expect(error).toBeNull();
+    };
+
+    const zet = (jobId: string, van: string, naar: string) =>
+      adminDb().from('ai_jobs').update({ status: naar }).eq('id', jobId).eq('status', van).select('id');
+
+    const aanvraag = async (merk: string): Promise<string> => {
+      const uit = await vraag(f.alice, f.aliceGoal, merk);
+      expect(uit.reason).toBe('queued');
+      return uit.job_id as string;
+    };
+
+    it(
+      'telt een dag later niet meer mee, en start dan ook niet meer',
+      async () => {
+        const jobs = [await aanvraag('gespaard-1'), await aanvraag('gespaard-2')];
+        for (const id of jobs) await verouder(id, 25 * 60);
+
+        // Zonder deze regel kan het geval groen zijn terwijl de job gewoon meetelt.
+        expect(verbruik((await f.alice.db.rpc('ai_verbruik')).data).gebruikt).toBe(0);
+
+        for (const id of jobs) {
+          const { data, error } = await zet(id, 'queued', 'running');
+          expect(data).toBeNull();
+          expect(error?.message).toBe('ai_job_te_oud');
+        }
+      },
+      TEST_TIMEOUT,
+    );
+
+    /**
+     * ⚠️ De grens ligt ver binnen het venster van 24 uur. Lag hij erop, dan start
+     *    je op 23:59 en telt de job een minuut later niet meer mee.
+     */
+    it(
+      'start na vijfenvijftig minuten nog wel, en na vijfenzestig niet meer',
+      async () => {
+        const jong = await aanvraag('jong');
+        const oud = await aanvraag('oud');
+        await verouder(jong, 55);
+        await verouder(oud, 65);
+
+        expect((await zet(jong, 'queued', 'running')).data).toHaveLength(1);
+        expect((await zet(oud, 'queued', 'running')).error?.message).toBe('ai_job_te_oud');
+      },
+      TEST_TIMEOUT,
+    );
+
+    it(
+      'mag nog wel op failed, en een job die al loopt mag nog afronden',
+      async () => {
+        const geweigerd = await aanvraag('geweigerd');
+        const lopend = await aanvraag('lopend');
+        await verouder(geweigerd, 25 * 60);
+        expect((await zet(lopend, 'queued', 'running')).data).toHaveLength(1);
+        await verouder(lopend, 25 * 60);
+
+        expect((await zet(geweigerd, 'queued', 'failed')).data).toHaveLength(1);
+        expect((await zet(lopend, 'running', 'done')).data).toHaveLength(1);
+      },
+      TEST_TIMEOUT,
+    );
+
+    it.each(['failed', 'done'])(
+      'een oude job op %s start niet opnieuw',
+      async (stand) => {
+        const id = await aanvraag(`opnieuw-${stand}`);
+        expect((await zet(id, 'queued', stand)).data).toHaveLength(1);
+        await verouder(id, 25 * 60);
+
+        expect((await zet(id, stand, 'running')).error?.message).toBe('ai_job_te_oud');
+      },
+      TEST_TIMEOUT,
+    );
+  });
 });

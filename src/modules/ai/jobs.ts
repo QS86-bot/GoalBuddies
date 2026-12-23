@@ -1,6 +1,6 @@
 import { t } from '../../shared/i18n';
 
-import type { AiToestemming } from '../../shared/aitoestemming';
+import type { AiToestemming, MET_TOESTEMMING } from '../../shared/aitoestemming';
 import { reportError } from '../../lib/observability';
 import { supabase } from '../../lib/supabase';
 
@@ -31,7 +31,7 @@ import type { JobStatus } from './job-schemas';
 
 export interface JobVerwijzing {
   readonly jobId: string;
-  /** Kwam dit antwoord uit de cache of stond de job al klaar? */
+  /** Bestond deze job al? Dan is hij klaar, bezig, of hij wacht nog: zie `startAlsHijWacht()`. */
   readonly hergebruikt: boolean;
 }
 
@@ -67,11 +67,25 @@ export async function vraagMijlpaalTip(
   return vraagJob('milestone_tip', goalId, { milestone_id: milestoneId });
 }
 
+/**
+ * De toestemming bij een aanvraag over een bestaand doel — QS8-974. `null` betekent: het bewaarde antwoord vraagt er geen.
+ *
+ * ⚠️ Verplicht en zonder standaard, zodat elke aanroeper erover moet nadenken. Met `null` bij een gevoelig doel weigert de Edge
+ *    Function; die leest het antwoord zelf.
+ */
+export type DoelToestemming = typeof MET_TOESTEMMING | null;
+
+/** ⚠️ Zonder toestemming geen veld: zo houdt een gewoon doel dezelfde cachesleutel. */
+function metToestemming(invoer: Record<string, unknown>, toestemming: DoelToestemming): Record<string, unknown> {
+  return toestemming === null ? invoer : { ...invoer, toestemming };
+}
+
 export async function vraagWeekdoelen(
   goalId: string,
   invoer: Record<string, unknown>,
+  toestemming: DoelToestemming,
 ): Promise<Uitkomst<JobVerwijzing>> {
-  return vraagJob('weekly_goals', goalId, invoer);
+  return vraagJob('weekly_goals', goalId, metToestemming(invoer, toestemming));
 }
 
 /**
@@ -80,8 +94,9 @@ export async function vraagWeekdoelen(
 export async function vraagMijlpalen(
   goalId: string,
   invoer: Record<string, unknown>,
+  toestemming: DoelToestemming,
 ): Promise<Uitkomst<JobVerwijzing>> {
-  return vraagJob('milestones', goalId, invoer);
+  return vraagJob('milestones', goalId, metToestemming(invoer, toestemming));
 }
 
 /**
@@ -255,4 +270,25 @@ export async function fetchJob(jobId: string): Promise<Job | null> {
   return data === null
     ? null
     : { id: data.id, status: data.status as JobStatus, output: data.output, error: data.error };
+}
+
+/**
+ * Zet een aangevraagde job aan het werk, ook als hij nog stond te wachten — QS8-1005.
+ *
+ * ⚠️ `hergebruikt` betekent niet "al klaar". Viel de verbinding weg tussen aanvragen
+ *    en starten, dan staat de job nog op `queued` en geeft dezelfde vraag hem terug.
+ *    Starten we hem dan niet, dan wacht de gebruiker op iets dat nooit begint.
+ *
+ * ⚠️ Twee keer starten kost niet twee keer geld: de Doelcoach claimt een job één keer.
+ *    Is de stand niet te lezen, dan proberen we het daarom gewoon. Een job die loopt
+ *    of klaar is, laten we met rust, want die wijst de Doelcoach af met een 409.
+ *
+ * ⚠️ Na een uur geeft `vraag_ai_job()` een vastgelopen job niet meer terug (0400).
+ */
+export async function startAlsHijWacht(aanvraag: JobVerwijzing): Promise<void> {
+  if (aanvraag.hergebruikt) {
+    const job = await fetchJob(aanvraag.jobId);
+    if (job !== null && job.status !== 'queued') return;
+  }
+  await werkJobAf(aanvraag.jobId);
 }

@@ -1,5 +1,8 @@
 # Het enige oningelogde eindpunt krijgt een teller
 
+> ⚠️ **Deels vervangen op 22-12-2026 (QS8-975, 0417).** Een bereikte limiet weigert niemand meer: zie
+> `docs/decisions/2026-12-22-een-gedeelde-limiet-die-weigert-is-zelf-de-aanval.md`. De afwijzing van een limiet per IP blijft staan.
+
 **Datum:** 31-08-2026
 **Aanleiding:** QS8-236, uit de beveiligingsdoorlichting van 31-08
 **Raakt:** migratie 0131, `src/modules/buddies/api.ts`, twee nieuwe testbestanden

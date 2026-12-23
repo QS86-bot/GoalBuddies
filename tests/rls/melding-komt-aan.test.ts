@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { psql, psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
+import { ANTWOORD_NEE, psql, psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
  * Een melding komt aan — QS8-586, migratie 0296.
@@ -481,6 +481,7 @@ describe.skipIf(!beschikbaar)('een melding komt aan', () => {
         "  (gen_random_uuid(), current_setting('p.a')::uuid, 'M233A', current_date + 100, 'fitness'),",
         "  (gen_random_uuid(), current_setting('p.b')::uuid, 'M233B', current_date + 101, 'fitness'),",
         "  (gen_random_uuid(), current_setting('p.c')::uuid, 'M233C', current_date + 102, 'fitness');",
+        ANTWOORD_NEE,
         'insert into public.goal_match_queue (goal_id, user_id, status, created_at, expires_at)',
         "  select id, owner_id, 'wachtend', now(), now() + interval '14 days'",
         "  from public.goals where title like 'M233%';",

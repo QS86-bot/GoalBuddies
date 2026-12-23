@@ -78,6 +78,8 @@ function zetBakOpDeWachtrij(i: number, wie: readonly TestUser[]): void {
       select u, 'budget-${i}', '${categorie}', current_date + ${dagen}
       from unnest(array[${lijst(wie)}]) u
       returning id, owner_id
+    ), antwoord as (
+      insert into doel_gevoeligheid (goal_id, user_id, antwoord) select id, owner_id, 'nee' from nieuw
     )
     insert into goal_match_queue (goal_id, user_id, status, created_at, expires_at)
     select n.id, n.owner_id, 'wachtend', now() - interval '10 days' + make_interval(mins => ${i}),

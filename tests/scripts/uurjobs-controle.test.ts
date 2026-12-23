@@ -21,6 +21,8 @@ import {
   ROTATIEHINT,
   TIJD_OP_HINT,
   haalHartslag,
+  haalTekstenOverTermijn,
+  AI_TEKST_MIGRATIE,
   hartslagVerplicht,
   reservejobsUit,
   GETOLEREERDE_VERTRAGING_NACHTJOB_UUR,
@@ -35,6 +37,9 @@ import {
   samenvoegen,
   uurjobsUit,
 } from '../../scripts/uurjobs-controle.mjs';
+
+/** Geen AI-tekst voorbij de bewaartermijn (QS8-971): de andere blokken gaan over iets anders. */
+const SCHOON = { haal: async () => 0, verplicht: () => false };
 
 /**
  * `npm run uurjobs:controle` — QS8-637.
@@ -455,7 +460,7 @@ describe('hoofd — de uitslag voor de echte workflows', () => {
     haal: Parameters<typeof hoofd>[1],
     nu: number,
     hartslag: Parameters<typeof hoofd>[3] = async () => gezondeHartslagNa0350(),
-  ) => hoofd(lees, haal, nu, hartslag);
+  ) => hoofd(lees, haal, nu, hartslag, undefined, undefined, SCHOON);
 
   it('is groen als elke uurjob recent gelopen heeft', async () => {
     const code = await meetHoofd(echteWorkflows, vers, NU);
@@ -779,8 +784,8 @@ describe('beoordeelHartslag — herkansingen, QS8-847', () => {
     const vers = async () => [{ conclusion: 'success', status: 'completed', created_at: uurGeleden(2), event: 'schedule', head_branch: 'main' }];
     const lees = () => Object.fromEntries(readdirSync(join(__dirname, '..', '..', '.github', 'workflows')).map((n) => [n, readFileSync(join(__dirname, '..', '..', '.github', 'workflows', n), 'utf8')]));
     const zonder = async () => gezondeHartslag();
-    expect(await hoofd(lees, vers, NU, zonder, () => false, () => false)).toBe(0);
-    expect(await hoofd(lees, vers, NU, zonder, () => false, () => true)).toBe(1);
+    expect(await hoofd(lees, vers, NU, zonder, () => false, () => false, SCHOON)).toBe(0);
+    expect(await hoofd(lees, vers, NU, zonder, () => false, () => true, SCHOON)).toBe(1);
     expect(fout.join('\n')).toContain('mist de kolom herkansingen');
     vi.restoreAllMocks();
   });
@@ -840,13 +845,13 @@ describe('hoofd — de hartslag van pg_cron, QS8-835', () => {
   const vers = async () => [succes(2)];
 
   it('is groen met een gezonde hartslag en noemt de frequentiegrens', async () => {
-    expect(await hoofd(echteWorkflows, vers, NU, async () => gezondeHartslagNa0350())).toBe(0);
+    expect(await hoofd(echteWorkflows, vers, NU, async () => gezondeHartslagNa0350(), undefined, undefined, SCHOON)).toBe(0);
     expect(uit.join('\n')).toContain('pg_cron: koppelen, notificaties, rollover (≥ 20 per 24 u)');
   });
 
   it('wordt rood bij te weinig runs, ook als elke GitHub-run vers is', async () => {
     const dun = async () => PG_CRON_JOBS.map((j) => hartslagRij(j, 2, 0.2));
-    expect(await hoofd(echteWorkflows, vers, NU, dun)).toBe(1);
+    expect(await hoofd(echteWorkflows, vers, NU, dun, undefined, undefined, SCHOON)).toBe(1);
     expect(fout.join('\n')).toContain('✗ pg_cron/rollover');
   });
 
@@ -859,14 +864,14 @@ describe('hoofd — de hartslag van pg_cron, QS8-835', () => {
   // hij toetst: exitcode 0 met OVERGESLAGEN, en alleen zolang de hartslag niet
   // verplicht is.
   it('geeft exitcode 0 met OVERGESLAGEN als de hartslag onleesbaar is en niet verplicht', async () => {
-    expect(await hoofd(echteWorkflows, vers, NU, weg, () => false)).toBe(0);
+    expect(await hoofd(echteWorkflows, vers, NU, weg, () => false, undefined, SCHOON)).toBe(0);
     expect(fout.join('\n')).toMatch(/OVERGESLAGEN/);
     expect(fout.join('\n')).toContain(`pg_cron: ${GEEN_HARTSLAG}`);
     expect(uit.join('\n')).not.toContain('hebben binnen');
   });
 
   it('wordt rood als de hartslag onleesbaar is en verplicht, ook als elke GitHub-run vers is (QS8-841)', async () => {
-    expect(await hoofd(echteWorkflows, vers, NU, weg, () => true)).toBe(1);
+    expect(await hoofd(echteWorkflows, vers, NU, weg, () => true, undefined, SCHOON)).toBe(1);
     const tekst = fout.join('\n');
     expect(tekst).toContain('✗ pg_cron: de hartslag is niet te lezen');
     expect(tekst).toContain(GEEN_HARTSLAG);
@@ -876,8 +881,71 @@ describe('hoofd — de hartslag van pg_cron, QS8-835', () => {
 
   it('vraagt de vlag niet als de hartslag te lezen is', async () => {
     const verplicht = vi.fn(() => true);
-    expect(await hoofd(echteWorkflows, vers, NU, async () => gezondeHartslagNa0350(), verplicht)).toBe(0);
+    expect(await hoofd(echteWorkflows, vers, NU, async () => gezondeHartslagNa0350(), verplicht, undefined, SCHOON)).toBe(0);
     expect(verplicht).not.toHaveBeenCalled();
+  });
+});
+
+describe('de bewaartermijn van AI-tekst — QS8-971', () => {
+  let uit: string[];
+  let fout: string[];
+  beforeEach(() => {
+    uit = [];
+    fout = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => void uit.push(a.join(' ')));
+    vi.spyOn(console, 'error').mockImplementation((...a) => void fout.push(a.join(' ')));
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  const vers = async () => [succes(2)];
+  const met = (bewaartermijn: { haal: () => Promise<number>; verplicht: () => boolean }) =>
+    hoofd(echteWorkflows, vers, NU, async () => gezondeHartslagNa0350(), undefined, undefined, bewaartermijn);
+  const onleesbaar = async () => {
+    throw new Error('HTTP 404: geen functie');
+  };
+
+  it('is groen bij nul, en rood vanaf één, ook als elke job gezond is', async () => {
+    expect(await met(SCHOON)).toBe(0);
+    expect(await met({ haal: async () => 1, verplicht: () => false })).toBe(1);
+    expect(fout.join('\n')).toContain('✗ ai-tekst: 1');
+  });
+
+  it('is ongemeten als hij onleesbaar en niet verplicht is, en rood als hij dat wel is', async () => {
+    expect(await met({ haal: onleesbaar, verplicht: () => false })).toBe(0);
+    expect(fout.join('\n')).toMatch(/OVERGESLAGEN[\s\S]*ai-tekst: HTTP 404/);
+    expect(uit.join('\n')).not.toContain('hebben binnen');
+    expect(await met({ haal: onleesbaar, verplicht: () => true })).toBe(1);
+    expect(fout.join('\n')).toContain('✗ ai-tekst: de telling is niet te lezen');
+  });
+
+  it('leest het bestand van de curl-stap, en neemt niets anders dan een getal aan', async () => {
+    const omgeving = { AI_TEKST_BESTAND: '/x' };
+    const lees = (inhoud: string) => () => inhoud;
+    expect(await haalTekstenOverTermijn(omgeving, fetch, lees('3'))).toBe(3);
+    await expect(haalTekstenOverTermijn(omgeving, fetch, lees('null'))).rejects.toThrow(/geen getal/);
+    await expect(haalTekstenOverTermijn(omgeving, fetch, lees('[]'))).rejects.toThrow(/geen getal/);
+    await expect(haalTekstenOverTermijn(omgeving, fetch, lees('<html>'))).rejects.toThrow(/AI_TEKST_BESTAND is geen JSON/);
+    await expect(haalTekstenOverTermijn({})).rejects.toThrow(/geen AI_TEKST_BESTAND/);
+  });
+
+  it('is pas verplicht vanaf zijn eigen migratie', () => {
+    const vlag = { HARTSLAG_VERPLICHT: '1' };
+    expect(hartslagVerplicht(vlag, () => '0366', AI_TEKST_MIGRATIE)).toBe(false);
+    expect(hartslagVerplicht(vlag, () => AI_TEKST_MIGRATIE, AI_TEKST_MIGRATIE)).toBe(true);
+  });
+
+  it('noemt de migratie die de RPC echt neerzet (een hernummering breekt dit)', () => {
+    const map = join(__dirname, '..', '..', 'supabase', 'migrations');
+    const eigen = readdirSync(map).find((n) => n.startsWith(`${AI_TEKST_MIGRATIE}_`));
+    expect(eigen).toBeDefined();
+    expect(readFileSync(join(map, eigen!), 'utf8')).toMatch(/function public\.ai_teksten_over_termijn\(\)/);
+  });
+
+  it('krijgt in de workflow dezelfde RPC, en geeft het antwoord door aan het script', () => {
+    const tekst = echteWorkflows()[BEWAKER]!;
+    expect(tekst).toContain('/rest/v1/rpc/ai_teksten_over_termijn');
+    expect(tekst).toMatch(/mv \/tmp\/ai-tekst-ruw\.json "\$\{RUNNER_TEMP\}\/ai-tekst\.json"/);
+    expect(tekst).toMatch(/export AI_TEKST_BESTAND="\$\{RUNNER_TEMP\}\/ai-tekst\.json"/);
   });
 });
 

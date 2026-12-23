@@ -2242,6 +2242,7 @@ export type Database = {
           focus_areas: string[]
           id: string
           locale: string | null
+          meldingsrust: string
           minutes_per_day: number | null
           notify_approval_received: boolean
           notify_approval_request: boolean
@@ -2273,6 +2274,7 @@ export type Database = {
           focus_areas?: string[]
           id: string
           locale?: string | null
+          meldingsrust?: string
           minutes_per_day?: number | null
           notify_approval_received?: boolean
           notify_approval_request?: boolean
@@ -2304,6 +2306,7 @@ export type Database = {
           focus_areas?: string[]
           id?: string
           locale?: string | null
+          meldingsrust?: string
           minutes_per_day?: number | null
           notify_approval_received?: boolean
           notify_approval_request?: boolean
@@ -3536,6 +3539,7 @@ export type Database = {
           focus_areas: string[] | null
           id: string | null
           locale: string | null
+          meldingsrust: string | null
           minutes_per_day: number | null
           notify_approval_received: boolean | null
           notify_approval_request: boolean | null
@@ -3567,6 +3571,7 @@ export type Database = {
           focus_areas?: string[] | null
           id?: string | null
           locale?: string | null
+          meldingsrust?: string | null
           minutes_per_day?: number | null
           notify_approval_received?: boolean | null
           notify_approval_request?: boolean | null
@@ -3598,6 +3603,7 @@ export type Database = {
           focus_areas?: string[] | null
           id?: string | null
           locale?: string | null
+          meldingsrust?: string | null
           minutes_per_day?: number | null
           notify_approval_received?: boolean | null
           notify_approval_request?: boolean | null
@@ -3963,6 +3969,13 @@ export type Database = {
       groepsgebeurtenissen_telt_mee: {
         Args: { p_type: string }
         Returns: boolean
+      }
+      groepssamenvatting_voor: {
+        Args: { p_tot: string; p_user_id: string; p_van: string }
+        Returns: {
+          groepsnaam: string
+          group_id: string
+        }[]
       }
       group_overview: {
         Args: {

@@ -184,6 +184,9 @@ export function nepprofiel(wie: string): Record<string, unknown> {
     vindbaar: false,
     platform_beheerder: false,
     notify_group_digest: false,
+    // Batch M: meldingsrust (0379, QS8-933) en de por-push (0380, QS8-976), met hun standaardwaarde.
+    meldingsrust: 'direct',
+    notify_por: false,
     feeling: null,
     feeling_own: null,
   };

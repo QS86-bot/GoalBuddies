@@ -71,7 +71,7 @@ productie in twee rondes)
   - #945 (QS8-937): gratis weekplan-tool zonder account op `/proefplan`.
   - #951 (QS8-946): `/doel/nieuw` neemt titel en datum van `/doel/plan` over.
   - #947 (QS8-930): de nachtuilvraag op Vandaag.
-- **Vervolg dat op Quinten wacht:** QS8-952 (het proefplan meenemen naar het account). Bewaartermijn en vorm zijn nog niet besloten.
+- **QS8-952 (het proefplan meenemen naar het account) is gebouwd** met migratie 0396 en wacht op de volgende uitrol; de volgorde staat in `docs/DEPLOY.md`.
 
 ⚠️ **De uitrolstand staat sinds 17-09-2026 (QS8-517) in
 `supabase/uitgerold.json` en niet meer als getal in deze alinea.** Draai
@@ -397,7 +397,7 @@ schemaname = 'public'` gaf `41|41`. Vraag het aan de database en niet aan deze
 regel — net als bij het aantal migraties in §0.
 
 <!-- STAND:BEGIN — gegenereerd door `npm run stand` -->
-Migraties `0001` t/m `0366` staan in de map: **369 bestanden**,
+Migraties `0001` t/m `0418` staan in de map: **421 bestanden**,
 waarvan 3 met een letter-achtervoegsel (`0039a`, `0041a`, `0052a`).
 De nummering is aaneengesloten.
 <!-- STAND:EINDE -->

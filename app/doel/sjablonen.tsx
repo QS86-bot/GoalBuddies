@@ -43,7 +43,7 @@ export default function Sjablonen() {
     slot.current = true;
     setBezigId(sjabloon.id);
     setFout(null);
-    const uitkomst = await pasPlanToe(userId, sjabloonRijen(sjabloon, vandaag), userClock(profiel));
+    const uitkomst = await pasPlanToe(userId, sjabloonRijen(sjabloon, vandaag), userClock(profiel), null);
     if (!uitkomst.ok) {
       setFout(uitkomst.melding);
       slot.current = false;
