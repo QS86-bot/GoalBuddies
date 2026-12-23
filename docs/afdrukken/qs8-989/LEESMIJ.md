@@ -9,6 +9,6 @@ werkelijkheid in de keuze voor zichtbaarheid (`zichtbaarheid.open_uitleg`) en in
 `src/schermen/groep/ToestemmingVraag.tsx`). Het afdrukscript is niet gecommit: dit zijn afdrukken voor een review en geen
 test.
 
-Waarom: sinds 0421 ziet een open groep de held na drie stille dagen alleen van wie ja zei. De huidige zinnen beloven
+Waarom: sinds 0430 ziet een open groep de held na drie stille dagen alleen van wie ja zei. De huidige zinnen beloven
 dat zonder voorbehoud, en zeggen dat nee zeggen "niets verandert". Zie
 `docs/decisions/2026-12-23-stilte-in-de-heldenlijst-hangt-aan-het-ja.md`.
