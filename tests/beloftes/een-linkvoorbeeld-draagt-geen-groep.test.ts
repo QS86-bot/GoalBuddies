@@ -81,6 +81,18 @@ describe('linkvoorbeeldTags', () => {
     expect(vreemd).toEqual([]);
   });
 
+  /**
+   * ⚠️ QS8-1044 (besluit Quinten 23-12-2026, optie B): de beschrijving is kort en
+   *    tweetalig, letterlijk deze zin. De lange versie werd in de kaart van WhatsApp
+   *    en Outlook afgekapt. Een andere tekst is een nieuw besluit, geen opmaakkeuze.
+   */
+  it('draagt in alle drie de beschrijvingstags de korte tweetalige zin (QS8-1044)', () => {
+    const zin = 'Werk samen aan je doelen. Work on your goals together.';
+    for (const sleutel of ['og:description', 'twitter:description', 'description']) {
+      expect(tags.filter((tag) => tag.sleutel === sleutel).map((tag) => tag.inhoud)).toEqual([zin]);
+    }
+  });
+
   it('heeft og:image als absoluut adres op het adres van de app', () => {
     const logo = tags.find((tag) => tag.sleutel === 'og:image');
     expect(logo?.inhoud).toBe(`${APP}/icon-512.png`);
