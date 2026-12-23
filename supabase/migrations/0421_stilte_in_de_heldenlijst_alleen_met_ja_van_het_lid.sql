@@ -1,8 +1,8 @@
--- 0419_stilte_in_de_heldenlijst_alleen_met_ja_van_het_lid.sql — `groep_helden()` toont `stilte` alleen nog van een lid
+-- 0421_stilte_in_de_heldenlijst_alleen_met_ja_van_het_lid.sql — `groep_helden()` toont `stilte` alleen nog van een lid
 -- dat ja zei op "meer laten zien". QS8-989.
 --
--- ⚠️ Voorlopig nummer voor ronde 2 van E2 (op sein van Orchestrator B, 23-12-2026). Leunt op 0370
---    (`lid_deelt_met_groep()`), dat in batch #1055 zit en nog niet op `main` staat. Wie als tweede merget, hernummert.
+-- ⚠️ Voorlopig nummer voor ronde 2 van E2 (op sein van Orchestrator B, 23-12-2026; 0419 en 0420 zijn van QS8-1027 en
+--    QS8-1028). Leunt op 0370 (`lid_deelt_met_groep()`, batch #1055). BATCH-R2 merget en hernummert.
 --
 -- ROLLBACK-PAD:
 --   create or replace function public.groep_helden(uuid, integer, integer) … met het lichaam van 0321, dus zonder de
