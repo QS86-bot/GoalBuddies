@@ -31,7 +31,7 @@ vlag zet beide soorten tegelijk aan; omzetten is een besluit van Quinten over al
 
 ## IJking, 23-12-2026, met de hand
 
-Elke grendel is apart gebroken en de suite werd rood op de bedoelde test: 37 mutaties in de database (RPC's,
+Elke grendel is apart gebroken en de suite werd rood op de bedoelde test: 36 mutaties in de database (RPC's,
 triggers, CHECK, index, grant) en 17 in de job, de tekst en de tijd. Eén overleefde eerst: de tien uur in de RPC,
 omdat de vensterregel hetzelfde geval afving. Daar is het geval "twee tijdzones naar het westen" voor bijgekomen.
 
