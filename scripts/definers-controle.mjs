@@ -607,7 +607,7 @@ const LEESREGISTER = new Map([
       'antwoord als een niet-lid (0367, QS8-935). Geeft geen persoon terug: datums, de tekst van de ' +
       'beheerder en ná veertien dagen één groepstotaal van goedgekeurde weekdoelen, zonder naam, zonder noemer en ' +
       'zonder tussenstand; nul komt terug zonder getal, en wie dat ' +
-      'weet leest het als nul voor iedereen (restrisico in rij 69 van 002). Bewaakt door `tests/rls/groepsuitdaging.test.ts`.',
+      'weet leest het als nul voor iedereen (restrisico in rij 74 van 002). Bewaakt door `tests/rls/groepsuitdaging.test.ts`.',
   ],
   [
     'start_groepsuitdaging',
