@@ -34,7 +34,7 @@
 -- ⚠️⚠️ **Twee lezers, één schrijver, geen groepstak.** De ontvanger ziet wie welke
 --    reactie gaf; de gever ziet alleen zijn eigen reacties; een derde lid ziet
 --    niets. Daarmee is applaus geen nieuw groepsoppervlak en geen teller. Wie er
---    een teller op het bericht van wil maken, opent een DR7-oppervlak (rij 69).
+--    een teller op het bericht van wil maken, opent een DR7-oppervlak (rij 71).
 --
 -- ⚠️ **Alleen op een positief signaal.** Applaus kan alleen op een voltooiing die
 --    nog geldt (`superseded_by is null`), waarvan het weekdoel op `approved`
