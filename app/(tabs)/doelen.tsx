@@ -32,6 +32,7 @@ import {
   Screen,
   type Markering,
   type StipVorm,
+  Knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -282,9 +283,9 @@ export { TabFout as ErrorBoundary } from '@/shared/ui';
 function Doelacties() {
   const router = useRouter();
   return (
-    <>
+    <Knoppenrij>
       <Pictogramknop glyph="magnify" accessibilityLabel={t('doelen.sjablonen')} onPress={() => router.push('/doel/sjablonen')} />
       <Pictogramknop glyph="plus" accessibilityLabel={t('doelen.nieuw')} onPress={() => router.push('/doel/plan')} />
-    </>
+    </Knoppenrij>
   );
 }
