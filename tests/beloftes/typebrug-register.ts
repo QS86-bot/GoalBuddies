@@ -71,6 +71,22 @@ export const BRUGGEN: readonly Brug[] = [
     sleutel: 'doel_gevoeligheid',
     reden: 'migratie 0367 (QS8-955) staat nog niet op productie; het antwoord op de gevoeligheidsvraag',
   },
+  {
+    pad: 'src/modules/buddies/deelbevestiging.tijdelijk.ts',
+    sleutel: 'doel_deelbevestiging',
+    reden: 'migratie 0368 (QS8-977) staat nog niet op productie; de bevestiging per groep',
+  },
+  {
+    pad: 'src/modules/organisaties/teamdoelen.ts',
+    // Niet `p_antwoord`: die naam komt al met `zet_gevoeligheid()` (0367) in de typen.
+    sleutel: 'bevestig_delen',
+    reden: 'migratie 0368 (QS8-977) staat nog niet op productie; `p_antwoord` van neem_aandeel gaat als `never` mee',
+  },
+  {
+    pad: 'tests/rls/harness.ts',
+    sleutel: 'doel_gevoeligheid',
+    reden: 'migratie 0367 (QS8-955) staat nog niet op productie; `beantwoordMetNee()` schrijft met `as never`',
+  },
 ];
 
 const BEWERINGEN = [

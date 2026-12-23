@@ -23,6 +23,7 @@ const stand = vi.hoisted(() => ({
   profiel: { tz: 'Europe/Amsterdam', week_start_day: 1 } as { tz: string; week_start_day: number } | null,
 }));
 const maakDoel = vi.hoisted(() => vi.fn());
+const zetGevoeligheid = vi.hoisted(() => vi.fn());
 
 vi.mock('@/modules/auth', async (orig) => ({
   ...(await orig<object>()),
@@ -34,11 +35,7 @@ vi.mock('@/modules/auth', async (orig) => ({
   }),
   useSession: () => ({ userId: 'u-1' }),
 }));
-vi.mock('@/modules/goals', async (orig) => ({
-  ...(await orig<object>()),
-  maakDoel,
-  zetGevoeligheid: async () => ({ ok: true, waarde: null }),
-}));
+vi.mock('@/modules/goals', async (orig) => ({ ...(await orig<object>()), maakDoel, zetGevoeligheid }));
 vi.mock('@/modules/ai', async (orig) => ({
   ...(await orig<object>()),
   vraagPlan: async () => ({ ok: false, melding: 'De Doelcoach is er even niet.' }),
@@ -66,6 +63,13 @@ async function klikLabel(label: string) {
   await act(async () => knop.click());
 }
 
+/** De gezondheidsvraag, op allebei de schermen zonder voorselectie (QS8-965 en QS8-955). */
+async function kiesNee() {
+  const nee = [...document.querySelectorAll<HTMLElement>('[role="radio"]')].find((k) => k.textContent === 'Nee');
+  if (!nee) throw new Error('Geen antwoord "Nee" op de gezondheidsvraag.');
+  await act(async () => nee.click());
+}
+
 /** Wat de router doet: het adres van de laatste `push` wordt de route van het volgende scherm. */
 async function volgAdres(): Promise<GerenderdScherm> {
   const adres = new URL(router.push.mock.lastCall![0] as string, 'https://voorbeeld.test');
@@ -88,19 +92,10 @@ async function vanPlanNaarNieuw(): Promise<GerenderdScherm> {
   await klikLabel('Wanneer wil je het bereikt hebben?: nog geen datum');
   await klikLabel('31-12-2026');
   // Sinds QS8-965 is de AI-knop er pas na een antwoord op de gezondheidsvraag.
-  await antwoordNee();
+  await kiesNee();
   await plan.klik('Maak mijn plan');
   await plan.klik('Zelf invullen');
-  const nieuw = await volgAdres();
-  await antwoordNee();
-  return nieuw;
-}
-
-/** *Nieuw doel* stelt de vraag zelf nog een keer (QS8-955); zonder antwoord wordt er niets bewaard. */
-async function antwoordNee(): Promise<void> {
-  const nee = [...document.querySelectorAll<HTMLElement>('[role="radio"]')].find((k) => k.textContent === 'Nee');
-  if (!nee) throw new Error('Geen antwoord "Nee" op de gezondheidsvraag.');
-  await act(async () => nee.click());
+  return volgAdres();
 }
 
 beforeEach(async () => {
@@ -110,6 +105,7 @@ beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-22T09:00:00Z') });
   stand.profiel = PROFIEL;
   maakDoel.mockReset().mockResolvedValue({ ok: true, waarde: { id: 'g-1' } });
+  zetGevoeligheid.mockReset().mockResolvedValue({ ok: true, waarde: null });
 });
 afterEach(() => {
   ruimAllesOp();
@@ -124,8 +120,14 @@ describe('Zelf invullen neemt mee wat je al typte (QS8-946)', () => {
     expect(veld('Wat wil je bereiken?').value).toBe(ZIN);
     expect(nieuw.tekst()).toContain('31-12-2026');
 
+    // Het antwoord van /doel/plan komt niet mee: dit formulier vraagt het zelf, want hier wordt het bewaard.
+    await nieuw.klik('Doel aanmaken');
+    expect(maakDoel).not.toHaveBeenCalled();
+
+    await kiesNee();
     await nieuw.klik('Doel aanmaken');
     expect(maakDoel.mock.lastCall![1]).toMatchObject({ title: ZIN, target_date: '2026-12-31' });
+    expect(zetGevoeligheid).toHaveBeenCalledWith('g-1', 'nee');
   });
 
   it('wat je op het formulier wijzigt, wint van de voorzet, ook leeggemaakt', async () => {
@@ -134,6 +136,7 @@ describe('Zelf invullen neemt mee wat je al typte (QS8-946)', () => {
     expect(veld('Wat wil je bereiken?').value).toBe('');
 
     await typ(veld('Wat wil je bereiken?'), 'Iets anders');
+    await kiesNee();
     await nieuw.klik('Doel aanmaken');
     expect(maakDoel.mock.lastCall![1]).toMatchObject({ title: 'Iets anders' });
   });

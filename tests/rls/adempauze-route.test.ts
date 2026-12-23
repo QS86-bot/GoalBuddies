@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { addDays, now, userCycle, type IsoDate, type Weekday } from '../../src/shared/time';
 
 import { proefCode } from './proefid';
-import { psql, stackBeschikbaarOfFaal } from './psql-stack';
+import { ANTWOORD_NEE, psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
  * De route naar een adempauze achteraf op Vandaag — QS8-874, migratie 0357 (`open_adempauzeroutes()`).
@@ -43,6 +43,7 @@ function opzet(startdag: Weekday, week: IsoDate, status: string, volgnummer: num
       select grp, 'Route', uid, '${proefCode('ar', volgnummer)}', '${TZ}', null, true from v;
     insert into group_members (group_id, user_id, role, status)
       select grp, uid, 'admin', 'active' from v union all select grp, buddy, 'member', 'active' from v;
+    ${ANTWOORD_NEE}
     insert into goal_group_links (goal_id, group_id) select goal, grp from v;
     insert into weekly_goals (goal_id, title, cycle_start_date, status)
       select goal, 'w', date '${week}', '${status}' from v;

@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import {
+  adminDb,
   createTestUser,
   koppelDoel,
   registreerGroep,
@@ -45,6 +46,8 @@ describe.skipIf(!rlsTestsConfigured)('het antwoord op de gevoeligheidsvraag (036
       .single();
     doel = data!.id;
     await koppelDoel(eigenaar.db, { goal_id: doel, group_id: groep.id });
+    // `koppelDoel()` antwoordt "nee"; deze tests beginnen bij een gekoppeld doel van vóór de vraag.
+    await adminDb().from('doel_gevoeligheid' as never).delete().eq('goal_id' as never, doel as never);
   }, TIMEOUT);
 
   afterAll(async () => {

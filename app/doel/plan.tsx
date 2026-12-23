@@ -31,7 +31,7 @@ import {
   Knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
-import { AiToestemming, GevoeligheidsVraag, type Gevoeligheid } from '@/schermen/doel';
+import { AiToestemming, PlanGevoeligheidsVraag, type Gevoeligheid } from '@/schermen/doel';
 import { MetProfiel } from '@/schermen/profiel';
 import type { AiToestemming as Toestemming } from '@/shared/aitoestemming';
 
@@ -216,7 +216,7 @@ export default function PlanUitEenZin() {
             </Card>
 
             <Card>
-              <GevoeligheidsVraag waarde={gevoelig} onKies={setGevoelig} disabled={stand.fase === 'bezig'} />
+              <PlanGevoeligheidsVraag waarde={gevoelig} onKies={setGevoelig} disabled={stand.fase === 'bezig'} />
             </Card>
 
             {gevoelig === 'ja' ? (

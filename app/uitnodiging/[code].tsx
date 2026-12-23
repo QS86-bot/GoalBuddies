@@ -13,6 +13,7 @@ import {
   neemDeel,
   lidmaatschapStand,
   titelIsVerlopen,
+  toontDoelen,
   uitnodigingsStand,
   toetredenMetSlot,
   maakToetredenSlot,
@@ -218,17 +219,17 @@ export default function UitnodigingScherm() {
                     <Body>{lid.display_name}</Body>
                     {/*
                       Geen doel gekoppeld is geen tekortkoming: het betekent
-                      alleen dat deze persoon niets met de groep deelt. En zonder
-                      account staat er sowieso geen doel — zie migratie 0019.
+                      alleen dat deze persoon niets met de groep deelt. Wie geen lid
+                      is, krijgt nooit een doel te zien (migratie 0368).
                     */}
-                    {u.detailed ? (
+                    {toontDoelen(stand, u.detailed) ? (
                       <Caption>{lid.goal_title ?? t('uitnodiging.geen_gedeeld_doel')}</Caption>
                     ) : null}
                   </View>
                 </View>
               ))}
 
-              {u.detailed ? null : <Caption>{t('uitnodiging.pas_bij_meedoen')}</Caption>}
+              {toontDoelen(stand, u.detailed) ? null : <Caption>{t('uitnodiging.pas_bij_meedoen')}</Caption>}
             </Card>
 
             {/*
