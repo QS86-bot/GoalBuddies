@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Gebouwd 23-12-2026 (QS8-960), migratie 0370. Landt na QS8-955 (0367), QS8-977 (0368) en QS8-925 (0369) |
+| **Status** | Gebouwd 23-12-2026 (QS8-960), migratie 0373. Landt na QS8-955 (0367), QS8-977 (0368) en QS8-925 (0370) |
 | **Besluit** | Quinten: V1 t/m V7 (23-12-2026), DR4 "half" (21-12-2026), h7 (a) en h1 (a) (22-12-2026) |
 | **Raakt** | `002-domeinregel7-oppervlakken.md` rij 73 en §7b |
 

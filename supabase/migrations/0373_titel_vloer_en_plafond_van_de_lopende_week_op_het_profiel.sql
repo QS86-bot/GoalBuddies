@@ -1,6 +1,6 @@
--- 0370_titel_vloer_en_plafond_van_de_lopende_week_op_het_profiel.sql — QS8-960: een groepsgenoot ziet op het profiel waar je deze week voor gaat, als je ja zei.
+-- 0373_titel_vloer_en_plafond_van_de_lopende_week_op_het_profiel.sql — QS8-960: een groepsgenoot ziet op het profiel waar je deze week voor gaat, als je ja zei.
 --
--- ⚠️ Stapelt op 0369 (QS8-925) en op 0367 en 0368 (QS8-955 en QS8-977). Voorlopig nummer: wie als tweede merget, hernummert.
+-- ⚠️ Stapelt op 0370 (QS8-925) en op 0367 en 0368 (QS8-955 en QS8-977). Voorlopig nummer: wie als tweede merget, hernummert.
 --
 -- ROLLBACK-PAD (geen gegevens; eerst de webclient terug, want die roept de functie aan):
 --   drop function if exists public.profiel_weekdoelen_van_lid(uuid);
@@ -28,7 +28,7 @@
 -- ⚠️⚠️ **Wacht één lopend doel op een antwoord of een bevestiging, in een groep waar dit lid ja zei, dan staat er nergens een
 --    week** (besluiten V1, V5, V6 en V7, 23-12-2026). Minder weglaten wijst het gevoelige doel aan: alleen dat doel, of alleen
 --    die groep, is terug te rekenen door groepen naast elkaar te leggen (security-review). De toets hangt daarom niet aan wie
---    kijkt. En het ja telt tot het lid het zelf terugneemt: archiveren of vindbaar maken wist `groep_toestemming` (0369),
+--    kijkt. En het ja telt tot het lid het zelf terugneemt: archiveren of vindbaar maken wist `groep_toestemming` (0370),
 --    en dan haalde een beheerder met één knop de stop eraf.
 --
 -- ⚠️ **Een bevestiging geldt hier ook nadat de groep open ging** (V7), anders dan bij `koppelvraag()` (QS8-977), die het lid

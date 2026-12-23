@@ -483,7 +483,7 @@ oppervlak. Deze tabel is de beoordeling van alle twintig, met de stand van
 | 70 | Het antwoord op de gevoeligheidsvraag (`doel_gevoeligheid`, QS8-955) | Niets. Alleen de eigenaar leest het, gelijk in beschermd en open; varieert niet op `groups.zichtbaarheid` | — |
 | 71 | De bevestiging per groep (`doel_deelbevestiging`, QS8-977) | Niets. Alleen de eigenaar leest haar. Gaat de groep open, dan telt een bevestiging bij "beschermd" niet meer en vraagt de app het opnieuw (V5) | ✅ **0368** |
 | 72 | De vraag "zo houden of intrekken" bij een straf van vóór een later "ja" (`doel_strafvraag`, QS8-982) | Niets. Alleen de eigenaar leest haar, gelijk in beschermd en open | ✅ **0369** |
-| 75 | Titel, vloer en plafond van de lopende week (`profiel_weekdoelen_van_lid()`, QS8-960) | Niets extra. Varieert niet op `groups.zichtbaarheid` maar op het ja van het lid (rij 72), en geeft nooit een stand (0370) | Gebouwd (QS8-960, migratie 0370 wacht op de uitrol) |
+| 75 | Titel, vloer en plafond van de lopende week (`profiel_weekdoelen_van_lid()`, QS8-960) | Niets extra. Varieert niet op `groups.zichtbaarheid` maar op het ja van het lid (rij 72), en geeft nooit een stand (0373) | Gebouwd (QS8-960, migratie 0373 wacht op de uitrol) |
 
 **Zes oppervlakken staan bewust dicht, ook in een open groep.** Dat is geen
 halfheid maar de kern van het besluit: "open" betekent dat de groep jouw

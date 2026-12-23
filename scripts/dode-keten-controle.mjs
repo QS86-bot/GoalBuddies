@@ -330,7 +330,7 @@ export const WACHT_OP_EEN_BESLUIT = {
   //    (`vraagTeamafronding()` en `keurTeamafrondingGoed()`, de kaart op `app/teamdoel/[id].tsx`).
   // ⚠️ `mijn_klassementen()` (0338) stond hier tot 06-12-2026: de migratie landde vóór zijn scherm (QS8-666, 3c-db). 3c-ui heeft de aanroeper gebouwd
   //    (`fetchMijnKlassementen()` in de route `app/groep/klassementen.tsx`) en de rij is weg.
-  // ⚠️ `lid_deelt_met_groep()` (0369, QS8-925) stond hier tot 23-12-2026: `profiel_weekdoelen_van_lid()` (0370, QS8-960) leest hem.
+  // ⚠️ `lid_deelt_met_groep()` (0370, QS8-925) stond hier tot 23-12-2026: `profiel_weekdoelen_van_lid()` (0373, QS8-960) leest hem.
 };
 
 /** Bestanden waarin een aanroep als "productie" telt. Tests en scripts niet. */
@@ -697,7 +697,7 @@ export function zonderChecks(sql) {
  * @type {Record<string, string[]>}
  */
 export const GEDEELDE_WAARDEN = {
-  // QS8-925 naast QS8-955 (0369 en 0367). Per tabel nagelopen: `doel_gevoeligheid` schrijft de client zelf
+  // QS8-925 naast QS8-955 (0370 en 0367). Per tabel nagelopen: `doel_gevoeligheid` schrijft de client zelf
   // (`src/modules/goals/gevoeligheid.ts`), `groep_toestemming` alleen `zet_groepstoestemming()`.
   ja: ['doel_gevoeligheid', 'groep_toestemming'],
   nee: ['doel_gevoeligheid', 'groep_toestemming'],
