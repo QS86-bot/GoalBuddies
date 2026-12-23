@@ -49,6 +49,8 @@ export const UITZONDERINGEN = Object.freeze({
     'Een bediening en geen knoppenblok: de maandnaam staat tussen vorige en volgende, en die twee horen aan de randen.',
   'src/shared/ui/ChatRegel.tsx#voet':
     'De voet van een chatbericht: de tijd staat erin, en bij je eigen bericht staat alles rechts, zoals de bel zelf.',
+  'src/schermen/groep/ToestemmingVraag.tsx#':
+    'Een keuzelijst en geen actieblok: ja en nee onder elkaar op volle breedte, even zwaar en niets voorgekozen (QS8-925).',
 });
 
 /** De naam van de eerste stijl van een blok: `styles.voet` en `[styles.voet, …]` geven allebei `voet`. */
