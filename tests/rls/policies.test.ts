@@ -615,13 +615,18 @@ describe.skipIf(!rlsTestsConfigured)('RLS-policies met echte JWTs', () => {
     );
 
     it(
-      'houdt een privé-dagzet privé en een gedeelde zichtbaar',
+      // ⚠️ Tot 0371 was de tweede leesbaar via zijn weekdoel, in élke groep van dat doel. QS8-956 sloot die weg: een groep
+      //    leest een Dagzet alleen via `groep_dagzetten()`. Zie `dagzet-in-een-groep.test.ts`.
+      'houdt elke Dagzet privé in de tabel, ook een met een gekoppeld weekdoel en `visibility = group`',
       async () => {
         const privately = await rowCount(f.bob.db.from('daily_moves').select('id').eq('id', f.privateMoveId));
         const shared = await rowCount(f.bob.db.from('daily_moves').select('id').eq('id', f.sharedMoveId));
 
+        const eigen = await rowCount(f.alice.db.from('daily_moves').select('id').eq('id', f.sharedMoveId));
+
         expect(privately).toBe(0);
-        expect(shared).toBe(1);
+        expect(shared).toBe(0);
+        expect(eigen).toBe(1);
       },
       TEST_TIMEOUT,
     );

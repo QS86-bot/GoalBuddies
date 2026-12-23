@@ -1065,7 +1065,7 @@ export interface Uitnodiging {
    * kop van 0341 en `join_group_with_code()` (0317). Ontbreekt hij, dan `false`.
    */
   readonly teamgroep: boolean;
-  /** Migratie 0367: legt de app bij aansluiten via de knop onder de uitleg een ja vast? `false` bij twijfel. */
+  /** Migratie 0370: legt de app bij aansluiten via de knop onder de uitleg een ja vast? `false` bij twijfel. */
   readonly ruim_standaard: boolean;
   readonly member_count: number;
   /** Ziet deze bezoeker het volledige beeld? Alleen waar voor een actief lid van de groep, of een actief organisatielid bij een teamgroep (0367). */

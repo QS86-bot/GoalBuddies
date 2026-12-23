@@ -14,6 +14,7 @@ import {
   type AfrondInvoer,
   type DagzetInvoer,
 } from './completion-schemas';
+import { dagzetDb } from './dagzet-groep';
 
 // ⚠️ Opnieuw geëxporteerd zodat de aanroepers via `modules/<naam>/index.ts`
 //    ongemoeid blijven. De definitie staat sinds 25-08-2026 in `shared/api`;
@@ -30,7 +31,8 @@ export type { Resultaat };
  */
 
 export type Voltooiing = Tables<'completions'>;
-export type DagZet = Tables<'daily_moves'>;
+/** `group_id` is de ene groep die hem mag lezen (QS8-956); hij komt met 0371 in de tabel. */
+export type DagZet = Tables<'daily_moves'> & { readonly group_id?: string | null };
 
 
 /**
@@ -231,7 +233,8 @@ export async function bewijseisVoorDoel(goalId: string): Promise<Bewijseis> {
 /**
  * Legt een Dagzet vast.
  *
- * ⚠️ Domeinregel 9: standaard privé, nooit punten, nooit goedkeuring. De Dagzet
+ * ⚠️ Domeinregel 9: nooit punten, nooit goedkeuring. Zonder gekozen groep is hij
+ *    alleen van jou (QS8-956). De Dagzet
  *    is aanwezigheid en geen prestatie — een dagboekregel die je desgewenst
  *    deelt. Een dag overslaan heeft geen enkel gevolg, en er is dus ook geen
  *    reeks en geen inhaalactie.
@@ -249,24 +252,30 @@ export async function zetDagzet(
     return { ok: false, melding: invoerfout(gevalideerd.error, t('voltooiing.invoer')) };
   }
 
-  const { data, error } = await supabase()
-    .from('daily_moves')
-    .insert({
-      user_id: userId,
-      body: gevalideerd.data.body,
-      weekly_goal_id: gevalideerd.data.weekly_goal_id,
-      visibility: gevalideerd.data.visibility,
-      local_date: localDate,
-    })
-    .select('*')
-    .single();
+  const { body, weekly_goal_id, group_id } = gevalideerd.data;
+  const db = dagzetDb();
+  // ⚠️ Twee vormen: zonder groep gaat de sleutel niet mee, zodat een privé-Dagzet ook werkt op een database zonder 0371.
+  const { data, error } =
+    group_id === null
+      ? await db
+          .from('daily_moves')
+          .insert({ user_id: userId, body, weekly_goal_id, local_date: localDate })
+          .select('*')
+          .single()
+      : await db
+          .from('daily_moves')
+          .insert({ user_id: userId, body, weekly_goal_id, local_date: localDate, group_id })
+          .select('*')
+          .single();
 
   if (error) {
     reportError(error, 'moves.create', { user_id: userId });
-    return { ok: false, melding: t('voltooiing.opslaan_mislukt') };
+    // De trigger van 0371 weigert een groep die hem niet (meer) mag lezen. Er is dan niets opgeslagen.
+    const geweigerd = /dagzet_groep_mag_niet/.test(error.message);
+    return { ok: false, melding: geweigerd ? t('dagzet.groep_kan_niet') : t('voltooiing.opslaan_mislukt') };
   }
 
-  return { ok: true, waarde: data };
+  return { ok: true, waarde: data as DagZet };
 }
 
 /**

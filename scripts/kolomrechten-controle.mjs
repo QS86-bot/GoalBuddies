@@ -1088,6 +1088,14 @@ export function beoordeelSchrijven({ acties, rechten, schrijvers = {} }) {
  */
 export const GEEN_SCHRIJFPAD = [
   {
+    tabel: 'daily_moves',
+    soort: 'INSERT',
+    kolom: 'visibility',
+    reden:
+      'sinds 0371 (QS8-956) leidt `bewaak_dagzet_groep()` de waarde af en stuurt de app haar niet meer mee. De grant ' +
+      'blijft zolang een oude, nog openstaande versie van de app haar wel stuurt; zonder grant weigert die hele rij.',
+  },
+  {
     tabel: 'chat_messages',
     soort: 'INSERT',
     kolom: 'system_event',

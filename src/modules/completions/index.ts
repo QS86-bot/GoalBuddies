@@ -18,6 +18,18 @@ export {
   type Voltooiing,
 } from './api';
 
+export {
+  fetchDagzetVoorkeur,
+  fetchGedeeldeDagzetten,
+  fetchGroepsdagzetten,
+  trekDagzetTerug,
+  zetDagzetVoorkeur,
+  type Groepsdagzet,
+  type Groepsdagzetten,
+} from './dagzet-groep';
+
+export { dagzetkeuze, metGedeelde, type Dagzetgroep, type Dagzetkeuze, type Dagzetvoorkeur } from './dagzet-vorm';
+
 export { oordeelSchema, type OordeelInvoer } from './approval-schemas';
 
 export {

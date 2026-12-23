@@ -31,6 +31,7 @@ import {
   zichtbaarheidLabels,
 } from '@/modules/buddies';
 import { fetchStrafDoelen } from '@/modules/commitments';
+import { fetchGroepsdagzetten } from '@/modules/completions';
 import { fetchGroepshelden, heldTekstSleutel, type Groepsheldrij } from '@/modules/helden';
 import {
   beslisDeadlineVerzoek,
@@ -40,7 +41,7 @@ import {
 } from '@/modules/goals';
 import { fetchIsTeamgroep } from '@/modules/organisaties';
 import { DeelStap } from '@/schermen/doel/DeelBevestiging';
-import { DempGroep, groepInhoud, KlassementUitnodiging, ToestemmingVraag } from '@/schermen/groep';
+import { DempGroep, GroepsDagzetten, groepInhoud, KlassementUitnodiging, ToestemmingVraag, type DagzettenUitkomst } from '@/schermen/groep';
 import { AlleKlassementenKnop, KlassementRegel } from '@/schermen/klassementen';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { toonDatum } from '@/shared/time';
@@ -201,6 +202,7 @@ export default function GroepDetail() {
                   onderdelen: groepInhoud({
                     klassement: klassementPlek(s.klassement, s.groep, s.beheerder, s.uitnodigingWeg) === 'lijst',
                     helden: s.groep.zichtbaarheid === 'open' && !isTeamgroep(s.groep),
+                    dagzetten: s.dagzetten.staat === 'ok' && s.dagzetten.pagina.rijen.length > 0,
                     kanUitnodigen:
                       deelbaarBericht(s.groep, clientEnv().appUrl, profiel?.display_name) !== null,
                   })
@@ -296,6 +298,9 @@ export default function GroepDetail() {
                    precies de leden die dit nodig hebben.
               */}
             </Card>
+
+            {/* QS8-956: alleen als iemand er een deelde. Een lege kaart zou zeggen dat er iets ontbreekt (domeinregel 9). */}
+            <GroepsDagzetten groupId={id ?? ''} uitkomst={s.dagzetten} onHerlaad={herlaad} />
 
             {/*
               ⚠️ **Ná de ledenlijst en niet ervoor.** Het eerste wat je op dit
@@ -1160,9 +1165,23 @@ interface Stand {
   readonly teller: TellerUitkomst;
   readonly klassement: KlassementUitkomst;
   readonly helden: HeldenUitkomst;
+  readonly dagzetten: DagzettenUitkomst;
   /** QS8-784: heeft deze beheerder de uitnodigingskaart hier weggeklikt? Een mislukte lezing is `false`. */
   readonly uitnodigingWeg: boolean;
 }
+
+/** De stand als de groep niet bestaat of niet van jou is. */
+const GEEN_GROEP: Stand = {
+  groep: null,
+  overzicht: { rijen: [], totaal: 0, meer: false },
+  beheerder: false,
+  ketting: { staat: 'geen-lid' },
+  teller: { staat: 'geen-lid' },
+  klassement: { staat: 'ok', pagina: { rijen: [], totaal: 0, meer: false } },
+  helden: { staat: 'ok', pagina: { rijen: [], totaal: 0, meer: false } },
+  dagzetten: { staat: 'ok', pagina: { rijen: [], meer: false } },
+  uitnodigingWeg: false,
+};
 
 /**
  * De groep, zijn overzicht en je eigen rol.
@@ -1179,16 +1198,7 @@ async function laadGroep(groupId: string, userId: string): Promise<Stand> {
   const groep = await fetchGroep(groupId);
 
   if (groep === null) {
-    return {
-      groep: null,
-      overzicht: { rijen: [], totaal: 0, meer: false },
-      beheerder: false,
-      ketting: { staat: 'geen-lid' },
-      teller: { staat: 'geen-lid' },
-      klassement: { staat: 'ok', pagina: { rijen: [], totaal: 0, meer: false } },
-      helden: { staat: 'ok', pagina: { rijen: [], totaal: 0, meer: false } },
-      uitnodigingWeg: false,
-    };
+    return GEEN_GROEP;
   }
 
   // ⚠️ Dezelfde periode voor het overzicht én voor De Ketting. Zou elk zijn
@@ -1200,7 +1210,7 @@ async function laadGroep(groupId: string, userId: string): Promise<Stand> {
   //    kaal in deze `Promise.all`, dan zette één hik in `ketting_stand()` het
   //    hele groepsoverzicht in de foutstand — ledenlijst, chat en al. Bevinding
   //    van de security- en de gebruikersreview, allebei.
-  const [overzicht, lidmaatschap, ketting, teller, klassement, helden, uitnodigingWeg] = await Promise.all([
+  const [overzicht, lidmaatschap, ketting, teller, klassement, helden, dagzetten, uitnodigingWeg] = await Promise.all([
     fetchGroepsoverzicht(groupId, periode),
     fetchMijnLidmaatschap(groupId, userId),
     fetchKettingStand(groupId, periode)
@@ -1223,6 +1233,9 @@ async function laadGroep(groupId: string, userId: string): Promise<Stand> {
     fetchGroepshelden(groupId)
       .then((pagina): HeldenUitkomst => ({ staat: 'ok', pagina }))
       .catch((): HeldenUitkomst => ({ staat: 'fout' })),
+    fetchGroepsdagzetten(groupId)
+      .then((pagina): DagzettenUitkomst => ({ staat: 'ok', pagina }))
+      .catch((): DagzettenUitkomst => ({ staat: 'fout' })),
     // ⚠️ QS8-784: één opzoeking op de primaire sleutel, voor elk lid; een niet-beheerder heeft er nooit een rij.
     //    Werpt niet: een mislukte lezing is `false`, en dan staat de kaart er (zie `fetchUitnodigingWeg`).
     fetchUitnodigingWeg(groupId, userId),
@@ -1236,6 +1249,7 @@ async function laadGroep(groupId: string, userId: string): Promise<Stand> {
     teller,
     klassement,
     helden,
+    dagzetten,
     uitnodigingWeg,
   };
 }
@@ -1270,6 +1284,7 @@ function TeamdoelenIngang({ groupId }: { readonly groupId: string }) {
 
 const styles = StyleSheet.create({
   lijst: { gap: space.blokGap },
+  volleBreedte: { width: '100%' },
   // ⚠️ Eén zin en geen twee kolommen, dus geen `space-between`: een naam mag
   //    80 tekens zijn (`profiles.display_name`) en duwde de held anders van het
   //    scherm. Gevonden in de gebruikersreview.

@@ -16,7 +16,7 @@ import type { Resultaat } from './api';
  * ⚠️ **De tekstversie hoort bij de tekst op het scherm** (`ToestemmingUitleg`). Komt er een oppervlak bij dat die
  *    tekst niet noemt, dan is dat een nieuwe versie en een nieuwe vraag, geen stilzwijgende uitbreiding van een oud ja.
  *
- * TODO(types): de twee RPC's komen pas na de uitrol van 0367 in `database.types.ts`; tot dan loopt de aanroep via
+ * TODO(types): de twee RPC's komen pas na de uitrol van 0370 in `database.types.ts`; tot dan loopt de aanroep via
  *    een ongetypeerde rand en controleert Zod het antwoord.
  */
 export const TOESTEMMING_TEKSTVERSIE = 1;

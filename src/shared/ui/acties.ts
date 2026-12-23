@@ -130,6 +130,8 @@ export function bevestigingen(): Record<BevestigingsNaam, BevestigingsTekst> {
     mijlpaalVerwijderen: bouw('bevestiging.mijlpaal_verwijderen'),
     // ⚠️ QS8-912: een eigen chatbericht weghalen vraagt eerst om bevestiging, zoals taak en mijlpaal.
     berichtWeghalen: bouw('bevestiging.bericht_weghalen'),
+    // ⚠️ QS8-956 (V1): terugtrekken gaat één kant op, dus de uitleg noemt dat eerst.
+    dagzetTerugtrekken: bouw('bevestiging.dagzet_terugtrekken'),
     // ⚠️ Besluit A41 (QS8-132). Deze twee zijn de enige bevestigingen in dit
     //    bestand die niet over je eigen geschiedenis of punten gaan maar over die
     //    van ánderen — en dat is precies waarom ze hier horen: de uitleg noemt de
@@ -216,4 +218,5 @@ export type BevestigingsNaam =
   | 'klassementUitzetten'
   | 'taakVerwijderen'
   | 'mijlpaalVerwijderen'
-  | 'berichtWeghalen';
+  | 'berichtWeghalen'
+  | 'dagzetTerugtrekken';
