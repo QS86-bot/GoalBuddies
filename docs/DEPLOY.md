@@ -4,6 +4,22 @@
 > de database komt. Houd het actueel tíjdens het bouwen. Straks is dit ook de
 > migratiehandleiding naar Vercel.
 
+## ⚠️ QS8-1049: migratie 0435 mee met QS8-974
+
+0435 laat een "nee" op de gezondheidsvraag vervallen zodra er een mijlpaal bij komt of een mijlpaaltekst verandert. Zonder
+0435 stuurt de automatische mijlpaaltip van QS8-974 die tekst zonder tik naar de AI-provider. **Speel 0435 af vóór of samen
+met de `doelcoach`-deploy van QS8-974.** De app heeft geen volgorde nodig. Uitleg in
+`docs/decisions/2026-12-23-een-nieuwe-mijlpaal-vraagt-opnieuw.md`.
+
+⚠️ **0435 wist niets met terugwerkende kracht (besluit Quinten, 23-12-2026, H1).** Tel daarom vlak vóór de uitrol:
+
+```sql
+select count(*) from doel_gevoeligheid d
+ where d.antwoord <> 'ja' and exists (select 1 from milestones m where m.goal_id = d.goal_id);
+```
+
+**Is dat meer dan 0, dan eerst een melding aan Quinten en niet uitrollen.** Op 23-12-2026 was het 0 (de tabel was leeg).
+
 ## ⚠️ QS8-965: eerst `doelcoach`, dan de app
 
 `doelcoach` weigert sinds QS8-965 een plan zonder antwoord op de gezondheidsvraag, en elke mijlpaaltip. **Deploy de functie eerst en de app direct
