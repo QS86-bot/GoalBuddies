@@ -1425,16 +1425,13 @@ export const nl = {
   'plan.wanneer_hint': 'Een datum. Je kunt hem later nog verzetten.',
   'plan.maak': 'Maak mijn plan',
   // QS8-965: eerst de vraag, dan pas de AI.
-  'gevoelig.vraag': 'Gaat dit doel over je gezondheid of een verslaving?',
-  'gevoelig.uitleg': 'Bijvoorbeeld afvallen, stoppen met roken of minder drinken.',
-  'gevoelig.ja': 'Ja',
-  'gevoelig.nee': 'Nee',
+  'plan.gevoelig_uitleg': 'Bijvoorbeeld afvallen, stoppen met roken of minder drinken.',
   'plan.toestemming_kop': 'Mag een AI je plan maken?',
   'plan.toestemming_tekst':
     'Je zin en je datum gaan dan naar Anthropic, het bedrijf achter deze AI. Omdat dit over je gezondheid gaat, maken we dit plan alleen met AI als jij het goedvindt. Je zin en het plan bewaren we tot je je account verwijdert.',
-  // ⚠️ Deze zin staat er zolang het waar is: de Doelcoach en de weekdoelen kennen de vraag nog niet (QS8-955).
+  // Sinds QS8-974 vragen de Doelcoach en de weekdoelen het zelf ook.
   'plan.toestemming_grens':
-    'Je antwoord geldt alleen voor dit plan. Andere AI-hulp in de app, zoals de Doelcoach, kan je doel later wel naar Anthropic sturen als je erom vraagt.',
+    'Je antwoord geldt alleen voor dit plan. Andere AI-hulp in de app, zoals de Doelcoach, vraagt het je opnieuw.',
   'plan.toestemming_zonder': 'Liever niet? Dan vul je je doel zelf in. Wat je hierboven typte, nemen we mee.',
   'plan.toestemming_ja': 'Ja, maak mijn plan met AI',
   'plan.toestemming_nee': 'Nee, ik vul het zelf in',
@@ -2154,6 +2151,28 @@ export const nl = {
   'doelbewerken.streefdatum_uitleg':
     'Je streefdatum staat op {datum} en verandert hier niet. Een datum verschuiven vraag je aan een buddy; anders is een afspraak eenzijdig op te rekken. Dat doe je op het doel zelf.',
   'doelbewerken.knop': 'Doel bewerken',
+  'gevoelig.vraag': 'Gaat dit doel over je gezondheid of een verslaving?',
+  'gevoelig.uitleg': 'Andere gebruikers zien je antwoord niet. Het verandert nog niets aan wat je groep ziet als je dit doel deelt. Kies je "liever niet", dan behandelen we het als een gewoon doel.',
+  'gevoelig.ja': 'Ja',
+  'gevoelig.nee': 'Nee',
+  'gevoelig.liever_niet': 'Zeg ik liever niet',
+  'gevoelig.bewaren': 'Antwoord bewaren',
+  'gevoelig.gegeven_ja': 'Je hebt aangegeven dat dit doel over je gezondheid of een verslaving gaat.',
+  'gevoelig.gegeven_nee': 'Je hebt aangegeven dat dit doel niet over je gezondheid of een verslaving gaat.',
+  'gevoelig.gegeven_liever_niet': 'Je zei dit liever niet. We behandelen dit als een gewoon doel.',
+  'gevoelig.wijzigen': 'Antwoord wijzigen',
+  // QS8-974: de Doelcoach en de weekdoelen vragen het eerst. Tekst akkoord van Quinten, 22-12-2026.
+  'aipoort.kop': 'Mag een AI je hierbij helpen?',
+  'aipoort.coach':
+    'Je doel, je streefdatum en wat je bij dit doel over jezelf hebt ingevuld gaan dan naar Anthropic, het bedrijf achter deze AI.',
+  'aipoort.weekdoelen':
+    'Je doel, je mijlpaal, je streefdatum en wat je bij dit doel over jezelf hebt ingevuld gaan dan naar Anthropic, het bedrijf achter deze AI.',
+  'aipoort.waarom': 'Dit kan over je gezondheid of een verslaving gaan. Daarom doen we dit alleen als jij het goedvindt.',
+  'aipoort.bewaren': 'We bewaren wat we versturen en het antwoord tot je je account verwijdert.',
+  'aipoort.ja': 'Ja, vraag het de AI',
+  'aipoort.nee': 'Nee, ik doe het zelf',
+  'gevoelig.kies_eerst': 'Kies eerst of dit doel over je gezondheid of een verslaving gaat.',
+  'gevoelig.opslaan_mislukt': 'Je antwoord is niet bewaard. Probeer het opnieuw.',
   'nieuwdoel.aanmaken': 'Doel aanmaken',
   'nieuwdoel.annuleren': 'Annuleren',
 

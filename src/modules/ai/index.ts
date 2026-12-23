@@ -10,6 +10,7 @@ export {
   vraagWeekdoelen,
   werkJobAf,
   type Job,
+  type DoelToestemming,
   type JobVerwijzing,
   type Uitkomst,
 } from './jobs';

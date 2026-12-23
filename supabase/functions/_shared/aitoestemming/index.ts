@@ -5,7 +5,10 @@
 // verloren en, erger, laat de app en de jobs met verschillende regels werken.
 
 /**
- * Mag de tekst van een doelplan naar de AI-provider? — QS8-965, besluit h16 (a) van Quinten.
+ * Mag de tekst van een doel naar de AI-provider? — QS8-965 en QS8-974, besluit h16 (a) van Quinten.
+ *
+ * Bij een doelplan bestaat het doel nog niet en komt het antwoord op de gezondheidsvraag met de job mee. Bij de Doelcoach en de
+ * weekdoelen staat het in `doel_gevoeligheid`, en dan telt alleen wat dáár staat: de client kan het niet in de job zetten.
  *
  * ⚠️ **De regel staat hier één keer en geldt aan twee kanten.** `/doel/plan` vraagt het antwoord en stuurt het met de
  *    job mee; `doelcoach` leest dit bestand via `npm run edge:sync` en weigert een plan-job zonder antwoord, vóór er
@@ -22,6 +25,19 @@ export type AiToestemming = (typeof AI_TOESTEMMINGEN)[number];
 export const ZONDER_TOESTEMMING =
   'Geef eerst aan of dit doel over je gezondheid of een verslaving gaat. Er is niets naar de AI gestuurd.';
 
+/** De uitdrukkelijke toestemming bij een gevoelig doel, voor één aanvraag. */
+export const MET_TOESTEMMING = 'gevoelig_met_toestemming' satisfies AiToestemming;
+
+/** Bij een bestaand doel met "ja" en zonder toestemming in de job. */
+export const TOESTEMMING_NODIG =
+  'Dit doel gaat over je gezondheid of een verslaving. De AI helpt alleen als jij dat goedvindt. Er is niets naar de AI gestuurd.';
+
+/** Het bewaarde antwoord was niet te lezen. Dan weten we niet of het mag, en dan gebeurt het niet. */
+export const ANTWOORD_ONLEESBAAR =
+  'We konden niet nakijken of dit doel naar de AI mag. Er is niets naar de AI gestuurd. Probeer het later opnieuw.';
+
+const ONBEKENDE_SOORT = 'Deze aanvraag kennen we niet. Er is niets naar de AI gestuurd.';
+
 /**
  * Mag er een mijlpaaltip bij de AI aangevraagd worden?
  *
@@ -31,8 +47,8 @@ export const ZONDER_TOESTEMMING =
  * ⚠️ **Eén vlag voor twee kanten.** Vandaag vraagt hem niet aan (`src/schermen/vandaag/tips.ts`), en `doelcoach` weigert de job:
  *    een oud tabblad of een eigen aanroep van `vraag_ai_job()` komt langs de app-kant.
  *
- * ⚠️ **De wekker is QS8-955** (`doel_gevoeligheid`). Aanzetten mag pas als allebei de kanten het bewaarde antwoord lezen, en
- *    alleen bij "nee" én een AI-toestemming. `tests/beloftes/tip-staat-uit-tot-qs8-955.test.ts` gaat af zodra die tabel er is.
+ * ⚠️ **Aanzetten mag alleen bij het antwoord "nee" (`doel_gevoeligheid`) én een AI-toestemming**, en die laatste wordt nergens
+ *    bewaard. "Zeg ik liever niet" is hier geen tip. `tests/beloftes/tip-staat-uit-tot-qs8-955.test.ts` wordt rood bij omzetten.
  */
 export const TIP_ZONDER_TIK: boolean = false;
 
@@ -46,11 +62,43 @@ export function magNaarDeAi(invoer: unknown): boolean {
   return AI_TOESTEMMINGEN.some((t) => t === antwoord);
 }
 
-/** Waarom deze job niet naar de provider mag, of `null` als hij mag. De reden gaat naar de app, de melding naar `ai_jobs.error`. */
-export function weigering(kind: string, invoer: unknown): { readonly reden: string; readonly melding: string } | null {
-  if (kind === 'plan' && !magNaarDeAi(invoer)) return { reden: 'toestemming_ontbreekt', melding: ZONDER_TOESTEMMING };
-  if (kind === 'milestone_tip' && !TIP_ZONDER_TIK) return { reden: 'tip_staat_uit', melding: TIP_STAAT_UIT };
-  return null;
+/** Wat er over een bestaand doel bekend is: het bewaarde antwoord, `null` voor geen antwoord, of een mislukte lezing. */
+export type BewaardAntwoord = { readonly gelezen: true; readonly antwoord: string | null } | { readonly gelezen: false };
+
+/** De jobs over een bestaand doel. Hiervoor leest `doelcoach` eerst `doel_gevoeligheid`. */
+export function gaatOverBestaandDoel(kind: string): boolean {
+  return kind === 'milestones' || kind === 'weekly_goals';
+}
+
+export interface Weigering {
+  /** Voor de app. */
+  readonly reden: string;
+  /** Voor `ai_jobs.error`; het scherm toont hem. */
+  readonly melding: string;
+}
+
+/**
+ * Waarom een job over een bestaand doel niet naar de provider mag — QS8-974.
+ *
+ * ⚠️ **"Zeg ik liever niet" telt hier als nee** (besluit van Quinten, 22-12-2026): de gewone knop werkt. Bij de mijlpaaltip is dat
+ *    anders; daar betekent het geen tip.
+ *
+ * ⚠️ **Dicht tenzij.** Een mislukte lezing, geen antwoord en een onbekende waarde zijn allemaal een weigering.
+ */
+function doelWeigering(invoer: unknown, bewaard: BewaardAntwoord): Weigering | null {
+  if (!bewaard.gelezen) return { reden: 'antwoord_onleesbaar', melding: ANTWOORD_ONLEESBAAR };
+  if (bewaard.antwoord === 'nee' || bewaard.antwoord === 'liever_niet') return null;
+  if (bewaard.antwoord !== 'ja') return { reden: 'toestemming_ontbreekt', melding: ZONDER_TOESTEMMING };
+  const toestemming = (invoer as { toestemming?: unknown } | null)?.toestemming;
+  return toestemming === MET_TOESTEMMING ? null : { reden: 'toestemming_ontbreekt', melding: TOESTEMMING_NODIG };
+}
+
+/** Waarom deze job niet naar de provider mag, of `null` als hij mag. Een soort die hier niet staat, mag niet. */
+export function weigering(kind: string, invoer: unknown, bewaard: BewaardAntwoord): Weigering | null {
+  if (gaatOverBestaandDoel(kind)) return doelWeigering(invoer, bewaard);
+  if (kind === 'plan') return magNaarDeAi(invoer) ? null : { reden: 'toestemming_ontbreekt', melding: ZONDER_TOESTEMMING };
+  if (kind === 'milestone_tip') return TIP_ZONDER_TIK ? null : { reden: 'tip_staat_uit', melding: TIP_STAAT_UIT };
+  return { reden: 'onbekende_soort', melding: ONBEKENDE_SOORT };
 }
 
 /**
@@ -60,4 +108,12 @@ export function weigering(kind: string, invoer: unknown): { readonly reden: stri
  */
 export function planVoorDeAi(invoer: Record<string, unknown>): Record<string, unknown> {
   return { zin: invoer.zin, streefdatum: invoer.streefdatum };
+}
+
+/** De velden die de Doelcoach en de weekdoelen aan de prompt meegeven. */
+const DOELVELDEN = ['doel', 'streefdatum', 'mijlpaal', 'poging', 'interview'] as const;
+
+/** Hetzelfde voor een job over een bestaand doel: alleen bekende velden, dus nooit de toestemming. */
+export function doelVoorDeAi(invoer: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(DOELVELDEN.filter((veld) => veld in invoer).map((veld) => [veld, invoer[veld]]));
 }

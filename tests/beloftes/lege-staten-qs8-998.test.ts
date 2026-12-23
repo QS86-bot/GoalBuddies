@@ -34,6 +34,7 @@ const ZONDER: Readonly<Record<string, string>> = {
   'prestaties.deel_geen_groep': 'een stuk binnen de deelkeuze',
   'buddyzoek.alternatief_geen_titel': 'een tweede lijst onder een lege staat die al een rondje heeft',
   'belofte.geen_getuige_titel': 'niet leeg maar een stap die eerst moet (besluit Quinten 22-12-2026)',
+  'gevoelig.vraag': 'nooit getoond: de AI-poort zet isEmpty op false, geen antwoord is de vraag zelf (QS8-974)',
 };
 
 interface Legestaat {
