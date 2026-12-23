@@ -52,6 +52,7 @@ export {
 export {
   beginfase,
   deelbaarBericht,
+  deelbareKaart,
   deelbareUitnodiging,
   uitnodigingsBericht,
   type Beginfase,

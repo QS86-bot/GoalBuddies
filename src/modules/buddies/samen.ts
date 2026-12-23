@@ -145,3 +145,21 @@ export function deelbaarBericht(
   const link = deelbareUitnodiging(groep, appUrl);
   return link === null ? null : uitnodigingsBericht(link, groep.name, afzender);
 }
+
+/**
+ * Wat de staande deelkaart draagt — QS8-931: de groepsnaam en de uitnodigingslink, en niets anders.
+ *
+ * ⚠️ **De enige bron voor de kaart.** De link komt van `deelbareUitnodiging()`, dus een gesloten of lege link geeft
+ *    `null` en dan is er geen kaart; het scherm en de afbeelding bouwen de link nooit zelf. Er staan geen ledennamen,
+ *    aantallen of standen in, want dit type kent ze niet: de kaart kan niets tonen wat hier niet doorheen komt.
+ */
+export function deelbareKaart(
+  groep: Parameters<typeof deelbareUitnodiging>[0] & { readonly name: string; readonly status?: string | null | undefined },
+  appUrl: string,
+): { readonly groepsnaam: string; readonly link: string } | null {
+  // ⚠️ Een gearchiveerde groep opent niets (`invite_preview` weigert hem): geen kaart met een dode QR (QS8-931, L3).
+  if (groep.status === 'archived') return null;
+  const link = deelbareUitnodiging(groep, appUrl);
+  const groepsnaam = groep.name.trim();
+  return link === null || groepsnaam === '' ? null : { groepsnaam, link };
+}
