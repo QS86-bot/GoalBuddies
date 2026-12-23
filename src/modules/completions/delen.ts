@@ -5,6 +5,7 @@ import { reportError } from '../../lib/observability';
 import { supabase } from '../../lib/supabase';
 import { t } from '../../shared/i18n';
 
+import { metGetekendeAvatars } from '../auth/avatar';
 import type { Resultaat } from '../goals';
 
 import { GEDEELDE_FOTO_GELDIGHEID_S, metGetekendeBewijsfotos } from './bewijsfoto';
@@ -29,6 +30,8 @@ const keuzeSchema = z.object({
   heeft_foto: z.boolean(),
   deelt_notitie: z.boolean(),
   deelt_foto: z.boolean(),
+  gevoelig: z.boolean(),
+  completion_id: z.string().nullable(),
 });
 
 export interface Deelkeuze {
@@ -41,6 +44,10 @@ export interface Deelkeuze {
   readonly heeftFoto: boolean;
   readonly notitie: boolean;
   readonly foto: boolean;
+  /** Zei je dat dit doel over je gezondheid of een verslaving gaat (QS8-955)? Dan staat er een extra zin bij. */
+  readonly gevoelig: boolean;
+  /** De indiening die hierbij hoort; `null` zolang er niets ingediend is. */
+  readonly completionId: string | null;
 }
 
 /** De groepen waar dit weekdoel aan hangt en wat je er van deze week deelt. Werpt bij een fout. */
@@ -58,20 +65,29 @@ export async function fetchDeelkeuzes(weeklyGoalId: string): Promise<readonly De
     heeftFoto: r.heeft_foto,
     notitie: r.deelt_notitie,
     foto: r.deelt_foto,
+    gevoelig: r.gevoelig,
+    completionId: r.completion_id,
   }));
 }
 
-/** Zet wat je van deze week met één groep deelt. Allebei uit is intrekken. */
+/**
+ * Zet wat je van deze week met één groep deelt; `false` trekt in.
+ *
+ * ⚠️ Laat weg wat de gebruiker niet aanraakte: een paneel dat nog openstond, zet anders een elders ingetrokken foto weer
+ *    aan. `completionId` is de indiening die het scherm toonde; is er intussen een nieuwe, dan gaat er niets aan.
+ */
 export async function zetWeekdeling(
   weeklyGoalId: string,
   groupId: string,
-  wat: { readonly notitie: boolean; readonly foto: boolean },
+  wat: { readonly notitie?: boolean; readonly foto?: boolean },
+  completionId: string | null = null,
 ): Promise<Resultaat<true>> {
   const { data, error } = await rpcDb().rpc('zet_weekdeling', {
     p_weekly_goal_id: weeklyGoalId,
     p_group_id: groupId,
-    p_notitie: wat.notitie,
-    p_foto: wat.foto,
+    p_notitie: wat.notitie ?? null,
+    p_foto: wat.foto ?? null,
+    ...(completionId === null ? {} : { p_completion_id: completionId }),
   });
   const uitkomst = z.object({ ok: z.boolean(), reason: z.string().optional() }).safeParse(data);
   if (!error && uitkomst.success && uitkomst.data.ok) return { ok: true, waarde: true };
@@ -83,7 +99,8 @@ export async function zetWeekdeling(
   return { ok: false, melding: t('delen.opslaan_mislukt') };
 }
 
-const itemSchema = z.object({
+// Een eigen blok, zodat `avatar:controle` ziet dat `fetchGedeeld()` deze avatar tekent.
+const itemVelden = {
   weekly_goal_id: z.string(),
   user_id: z.string(),
   display_name: z.string(),
@@ -92,8 +109,7 @@ const itemSchema = z.object({
   gedeeld_op: z.string(),
   note: z.string().nullable(),
   attachment_url: z.string().nullable(),
-  heeft_foto: z.boolean(),
-});
+};
 
 export interface GedeeldItem {
   readonly weeklyGoalId: string;
@@ -108,24 +124,40 @@ export interface GedeeldItem {
   readonly heeftFoto: boolean;
 }
 
-/** Wat leden van deze groep zelf gedeeld hebben, nieuwste eerst. Werpt bij een fout. */
-export async function fetchGedeeld(groupId: string): Promise<readonly GedeeldItem[]> {
-  const { data, error } = await rpcDb().rpc('gedeeld_in_groep', { p_group_id: groupId });
+export const GEDEELD_PER_PAGINA = 20;
+
+export interface GedeeldePagina {
+  readonly items: readonly GedeeldItem[];
+  /** Er kwam een volle pagina terug, dus misschien is er meer. */
+  readonly meer: boolean;
+}
+
+/** Wat leden van deze groep zelf gedeeld hebben, nieuwste eerst; `na` is het laatste item dat je al hebt. Werpt bij een fout. */
+export async function fetchGedeeld(groupId: string, na: GedeeldItem | null = null): Promise<GedeeldePagina> {
+  const { data, error } = await rpcDb().rpc('gedeeld_in_groep', {
+    p_group_id: groupId,
+    p_limit: GEDEELD_PER_PAGINA,
+    ...(na === null ? {} : { p_voor: na.gedeeldOp, p_voor_id: na.weeklyGoalId }),
+  });
   if (error) {
     reportError(error, 'completions.shared_list', { group_id: groupId });
     throw new Error(t('delen.blok_mislukt'));
   }
-  const rijen = z.array(itemSchema).parse(data ?? []);
-  const getekend = await metGetekendeBewijsfotos(rijen, 'attachment_url', GEDEELDE_FOTO_GELDIGHEID_S);
-  return getekend.map((r) => ({
+  const rijen = z.array(z.object(itemVelden)).parse(data ?? []);
+  const [metFoto, metAvatar] = await Promise.all([
+    metGetekendeBewijsfotos(rijen, 'attachment_url', GEDEELDE_FOTO_GELDIGHEID_S),
+    metGetekendeAvatars(rijen, 'avatar_url'),
+  ]);
+  const items = rijen.map((r, i) => ({
     weeklyGoalId: r.weekly_goal_id,
     userId: r.user_id,
     naam: r.display_name,
-    avatarUrl: r.avatar_url,
+    avatarUrl: metAvatar[i]?.avatar_url ?? null,
     titel: r.weekly_title,
     gedeeldOp: r.gedeeld_op,
     notitie: r.note,
-    fotoUrl: r.attachment_url,
-    heeftFoto: r.heeft_foto,
+    fotoUrl: metFoto[i]?.attachment_url ?? null,
+    heeftFoto: r.attachment_url !== null,
   }));
+  return { items, meer: rijen.length === GEDEELD_PER_PAGINA };
 }

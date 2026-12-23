@@ -75,5 +75,6 @@ export {
   fetchGedeeld,
   zetWeekdeling,
   type Deelkeuze,
+  type GedeeldePagina,
   type GedeeldItem,
 } from './delen';

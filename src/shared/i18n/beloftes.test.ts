@@ -425,10 +425,10 @@ describe('wat Beschermd belooft en wat het niet belooft (QS8-798, A57)', () => {
     ] as const;
     for (const sleutel of sleutels) {
       expect(nl[sleutel], `nl:${sleutel}`).toContain(
-        'Je notities en foto\u2019s alleen zolang een week op een oordeel wacht.',
+        'Je notities en foto\u2019s alleen zolang een week op een oordeel wacht, of als je er zelf een deelt.',
       );
       expect(en[sleutel], `en:${sleutel}`).toContain(
-        'Your notes and photos only while a week is waiting for a verdict.',
+        'Your notes and photos only while a week is waiting for a verdict, or when you share one yourself.',
       );
     }
   });

@@ -567,8 +567,8 @@ export const en: Record<Sleutel, string> = {
     'We could not check whether this goal carries a penalty.',
   'koppel.ontkoppel': 'Stop sharing with this group',
   'koppel.titel': 'Share your goal with this group',
-  'koppel.uitleg_beschermd': 'As long as you link nothing, nobody here sees what you are working on. Linking shares the title, your milestone progress, your current and approved weeks and your current streak. Your notes and photos only while a week is waiting for a verdict. Not a missed or carried week and not your personal point total. The group does see a streak that stands at zero. If the group has a leaderboard, the points you earn in this group do appear there. You can always undo it.',
-  'koppel.uitleg_open': 'As long as you link nothing, nobody here sees what you are working on. This group is open: linking shares the title, your milestone progress and your weeks, including the weeks you did not make. Your notes and photos only while a week is waiting for a verdict. Your personal point total stays yours. You can always undo it.',
+  'koppel.uitleg_beschermd': 'As long as you link nothing, nobody here sees what you are working on. Linking shares the title, your milestone progress, your current and approved weeks and your current streak. Your notes and photos only while a week is waiting for a verdict, or when you share one yourself. Not a missed or carried week and not your personal point total. The group does see a streak that stands at zero. If the group has a leaderboard, the points you earn in this group do appear there. You can always undo it.',
+  'koppel.uitleg_open': 'As long as you link nothing, nobody here sees what you are working on. This group is open: linking shares the title, your milestone progress and your weeks, including the weeks you did not make. Your notes and photos only while a week is waiting for a verdict, or when you share one yourself. Your personal point total stays yours. You can always undo it.',
   'koppel.geen_doel_titel': 'You do not have a goal to share yet',
   'koppel.geen_doel_tekst': 'Start with one goal with a date on it. After that you can link it to this group here.',
   'koppel.nieuw_doel': 'New goal',
@@ -584,12 +584,12 @@ export const en: Record<Sleutel, string> = {
   'deling.koppel': 'Share with {naam}',
   'deling.uitleg_beschermd':
     'Protected. This group sees the title, your milestone progress, your current and approved weeks and your current streak. ' +
-    'Your notes and photos only while a week is waiting for a verdict. Not a missed or carried week and not your personal point total. ' +
+    'Your notes and photos only while a week is waiting for a verdict, or when you share one yourself. Not a missed or carried week and not your personal point total. ' +
     'The group does see a streak that stands at zero. ' +
     'If the group has a leaderboard, it sees the points you earn in this group.',
   'deling.uitleg_open':
     'Open. This group sees the title, your milestone progress and your weeks, including the ' +
-    'weeks you did not make. Your notes and photos only while a week is waiting for a verdict. Your personal point total stays yours.',
+    'weeks you did not make. Your notes and photos only while a week is waiting for a verdict, or when you share one yourself. Your personal point total stays yours.',
   'deling.welke_groep': 'Which group decides?',
   'deling.welke_groep_hint':
     'This goal sits in more than one group. Only the group you pick here reads your ' +
@@ -3615,6 +3615,8 @@ export const en: Record<Sleutel, string> = {
   // Zelf een notitie of foto van één week delen (QS8-962).
   'delen.kop': 'Share with your group',
   'delen.uitleg': 'You share nothing by default. If you turn something on, the group sees it for 7 days, once your week is approved.',
+  'delen.gevoelig': 'This goal is about your health or an addiction. Whatever you turn on here, the members of that group read and see.',
+  'delen.meer_laden': 'Load more',
   'delen.met': 'With {groep}',
   'delen.notitie': 'Your note',
   'delen.foto': 'Your photo',
@@ -3653,7 +3655,7 @@ export const en: Record<Sleutel, string> = {
   'toestemming.punt_klassement': 'your points on the leaderboard, if the group has one',
   'toestemming.punt_porren': 'and they can give you a nudge',
   'toestemming.afleiden': 'The group sees someone who does not share this no differently than now. After a while others may still guess that you do not share it.',
-  'toestemming.niet': 'Your notes, your photos and your personal points total stay yours. Anyone who joins later sees this too.',
+  'toestemming.niet': 'The group sees your notes and photos only while a week is waiting for a verdict, or when you share one yourself. Your personal point total always stays yours. Anyone who joins later sees this too.',
   'toestemming.vraag_uitleg': 'If you say no, nothing changes about what the group sees now. The group is not told what you answered. You can withdraw at any time in Settings, under Privacy and groups.',
   'toestemming.standaard_uitleg': 'This comes with this group, on top of the choice above. If you do not want it, turn it off in Settings, under Privacy and groups.',
   'toestemming.standaard_missen_ruim': 'Missing a week costs a point and nothing else. Your group will see whether you have done something this week and where your streak stands.',
@@ -3672,5 +3674,5 @@ export const en: Record<Sleutel, string> = {
   'toestemming.te_vaak': 'You have switched this too often today. You can again tomorrow.',
   'toestemming.niet_hier': 'That is not possible in this group.',
   'zichtbaarheid.beschermd_uitleg_ruim': 'The group sees the title and progress of what you link, your current and approved weeks and your current streak. It also sees whether you have done something this week and whether your streak drops; the group does see a streak that stands at zero. The app sends no message about a missed week. If the group has a leaderboard, everyone sees the points you earned in this group, never your personal total.',
-  'koppel.uitleg_beschermd_ruim': 'Until you link something, nobody here sees what you are working on. Linking shares the title, floor and ceiling, your milestone progress, your current and approved weeks and your current streak. The group does see a streak that stands at zero. If the group has a leaderboard, the points you earn in this group are on it. Not your notes and not your personal total. You can always undo it.',
+  'koppel.uitleg_beschermd_ruim': 'Until you link something, nobody here sees what you are working on. Linking shares the title, floor and ceiling, your milestone progress, your current and approved weeks and your current streak. The group does see a streak that stands at zero. If the group has a leaderboard, the points you earn in this group are on it. Your notes and photos only while a week is waiting for a verdict, or when you share one yourself. Not your personal total. You can always undo it.',
 };

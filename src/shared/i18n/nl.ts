@@ -778,8 +778,8 @@ export const nl = {
    *    kijkt eerst of hij nog klopt. `beloftes.test.ts` wordt rood bij een nieuwe
    *    onvoorwaardelijke onzichtbaarheidsbelofte.
    */
-  'koppel.uitleg_beschermd': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Koppelen deelt de titel, je mijlpaalvoortgang, je lopende en goedgekeurde weken en je huidige reeks. Je notities en foto\u2019s alleen zolang een week op een oordeel wacht. Niet een gemiste of doorgeschoven week en niet je persoonlijke puntentotaal. Een reeks die op nul staat, ziet de groep wel. Heeft de groep een klassement, dan staan de punten die je in deze groep verdient daar wel in. Je kunt het altijd weer ongedaan maken.',
-  'koppel.uitleg_open': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Deze groep staat open: koppelen deelt de titel, je mijlpaalvoortgang én je weken, ook de weken die je niet gehaald hebt. Je notities en foto\u2019s alleen zolang een week op een oordeel wacht. Je persoonlijke puntentotaal blijft van jou. Je kunt het altijd weer ongedaan maken.',
+  'koppel.uitleg_beschermd': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Koppelen deelt de titel, je mijlpaalvoortgang, je lopende en goedgekeurde weken en je huidige reeks. Je notities en foto\u2019s alleen zolang een week op een oordeel wacht, of als je er zelf een deelt. Niet een gemiste of doorgeschoven week en niet je persoonlijke puntentotaal. Een reeks die op nul staat, ziet de groep wel. Heeft de groep een klassement, dan staan de punten die je in deze groep verdient daar wel in. Je kunt het altijd weer ongedaan maken.',
+  'koppel.uitleg_open': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Deze groep staat open: koppelen deelt de titel, je mijlpaalvoortgang én je weken, ook de weken die je niet gehaald hebt. Je notities en foto\u2019s alleen zolang een week op een oordeel wacht, of als je er zelf een deelt. Je persoonlijke puntentotaal blijft van jou. Je kunt het altijd weer ongedaan maken.',
   'koppel.geen_doel_titel': 'Je hebt nog geen doel om te delen',
   'koppel.geen_doel_tekst': 'Begin met één doel met een datum erop. Daarna kun je het hier aan deze groep koppelen.',
   'koppel.nieuw_doel': 'Nieuw doel',
@@ -815,12 +815,12 @@ export const nl = {
    */
   'deling.uitleg_beschermd':
     'Beschermd. Deze groep ziet de titel, je mijlpaalvoortgang, je lopende en goedgekeurde weken en je huidige reeks. ' +
-    'Je notities en foto\u2019s alleen zolang een week op een oordeel wacht. Niet een gemiste of doorgeschoven week en niet je persoonlijke puntentotaal. ' +
+    'Je notities en foto\u2019s alleen zolang een week op een oordeel wacht, of als je er zelf een deelt. Niet een gemiste of doorgeschoven week en niet je persoonlijke puntentotaal. ' +
     'Een reeks die op nul staat, ziet de groep wel. ' +
     'Heeft de groep een klassement, dan ziet ze de punten die je in deze groep verdient.',
   'deling.uitleg_open':
     'Open. Deze groep ziet de titel, je mijlpaalvoortgang én je weken, ook de weken die je ' +
-    'niet gehaald hebt. Je notities en foto\u2019s alleen zolang een week op een oordeel wacht. Je persoonlijke puntentotaal blijft van jou.',
+    'niet gehaald hebt. Je notities en foto\u2019s alleen zolang een week op een oordeel wacht, of als je er zelf een deelt. Je persoonlijke puntentotaal blijft van jou.',
   'deelnemen.titel': 'Deelnemen',
   'deelnemen.eyebrow': 'MET EEN CODE',
   'deelnemen.code_label': 'Uitnodigingscode of -link',
@@ -4262,6 +4262,8 @@ export const nl = {
   // Zelf een notitie of foto van één week delen (QS8-962).
   'delen.kop': 'Delen met je groep',
   'delen.uitleg': 'Standaard deel je niets. Zet je iets aan, dan ziet de groep het 7 dagen, zodra je week is goedgekeurd.',
+  'delen.gevoelig': 'Dit doel gaat over je gezondheid of een verslaving. Wat je hier aanzet, lezen en zien de leden van die groep.',
+  'delen.meer_laden': 'Meer laden',
   'delen.met': 'Met {groep}',
   'delen.notitie': 'Je notitie',
   'delen.foto': 'Je foto',
@@ -4300,7 +4302,7 @@ export const nl = {
   'toestemming.punt_klassement': 'je punten in het klassement, als de groep dat heeft',
   'toestemming.punt_porren': 'en ze mogen je een porretje geven',
   'toestemming.afleiden': 'Wie het niet deelt, ziet de groep niet anders dan nu. Na een tijd kunnen anderen wel vermoeden dat je het niet deelt.',
-  'toestemming.niet': 'Je notities, je foto’s en je persoonlijke puntentotaal blijven van jou. Ook wie later lid wordt, ziet dit.',
+  'toestemming.niet': 'Je notities en foto’s ziet de groep alleen zolang een week op een oordeel wacht, of als je er zelf een deelt. Je persoonlijke puntentotaal blijft altijd van jou. Ook wie later lid wordt, ziet dit.',
   'toestemming.vraag_uitleg': 'Zeg je nee, dan verandert er niets aan wat de groep nu ziet. Je antwoord wordt niet aan de groep gemeld. Intrekken kan altijd in Instellingen, bij Privacy en groepen.',
   'toestemming.standaard_uitleg': 'Dit hoort bij deze groep, bovenop de keuze hierboven. Wil je het niet, zet het dan uit in Instellingen, bij Privacy en groepen.',
   'toestemming.standaard_missen_ruim': 'Een week missen kost een punt en verder niets. Je groepsgenoten gaan wel zien of je deze week al iets gedaan hebt en hoe je reeks staat.',
@@ -4319,7 +4321,7 @@ export const nl = {
   'toestemming.te_vaak': 'Je hebt dit vandaag te vaak omgezet. Morgen kan het weer.',
   'toestemming.niet_hier': 'In deze groep kan dat niet.',
   'zichtbaarheid.beschermd_uitleg_ruim': 'De groep ziet de titel en voortgang van wat je koppelt, je lopende en goedgekeurde weken en je huidige reeks. Ze ziet ook of je deze week al iets gedaan hebt en of je reeks terugvalt; een reeks die op nul staat, ziet de groep wel. De app stuurt geen bericht over een gemiste week. Heeft de groep een klassement, dan ziet iedereen de punten die je in deze groep verdiende, nooit je persoonlijke totaal.',
-  'koppel.uitleg_beschermd_ruim': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Koppelen deelt de titel, vloer en plafond, je mijlpaalvoortgang, je lopende en goedgekeurde weken en je huidige reeks. Een reeks die op nul staat, ziet de groep wel. Heeft de groep een klassement, dan staan de punten die je in deze groep verdient daarin. Niet je notities en niet je persoonlijke puntentotaal. Je kunt het altijd weer ongedaan maken.',
+  'koppel.uitleg_beschermd_ruim': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Koppelen deelt de titel, vloer en plafond, je mijlpaalvoortgang, je lopende en goedgekeurde weken en je huidige reeks. Een reeks die op nul staat, ziet de groep wel. Heeft de groep een klassement, dan staan de punten die je in deze groep verdient daarin. Je notities en foto’s alleen zolang een week op een oordeel wacht, of als je er zelf een deelt. Niet je persoonlijke puntentotaal. Je kunt het altijd weer ongedaan maken.',
 } as const;
 
 export type Sleutel = keyof typeof nl;

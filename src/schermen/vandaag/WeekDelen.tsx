@@ -20,8 +20,8 @@ export function useDeelVooraf(weeklyGoalId: string, open: boolean) {
   const { data, error, herlaad } = useAsync(open ? () => fetchDeelkeuzes(weeklyGoalId) : null, [open, weeklyGoalId]);
   const [gekozen, setGekozen] = useState<Readonly<Record<string, Wat>>>({});
 
-  function kies(groupId: string, wat: Wat) {
-    setGekozen((oud) => ({ ...oud, [groupId]: wat }));
+  function kies(groupId: string, wat: Partial<Wat>) {
+    setGekozen((oud) => ({ ...oud, [groupId]: { ...NIETS, ...oud[groupId], ...wat } }));
   }
 
   /** Na het indienen. Geeft een melding als het delen mislukte, anders `null`. */
@@ -54,6 +54,7 @@ export function DeelVooraf({
     <Card nested>
       <Subheading>{t('delen.kop')}</Subheading>
       <Caption>{t('delen.uitleg')}</Caption>
+      <GevoeligeZin groepen={delen.groepen} />
       {delen.groepen.map((g) => (
         <GroepKeuze
           key={g.groupId}
@@ -89,18 +90,20 @@ function DeelPaneel({ weeklyGoalId, onDicht }: { readonly weeklyGoalId: string; 
   const [fout, setFout] = useState<string | null>(null);
 
   // ⚠️ Geen optimistische stand: "uit" tonen terwijl het intrekken mislukte, is liegen over wie wat ziet.
-  async function zet(groupId: string, wat: Wat) {
+  async function zet(groep: Deelkeuze, wat: Partial<Wat>) {
     setBezig(true);
-    const uit = await zetWeekdeling(weeklyGoalId, groupId, wat);
+    const uit = await zetWeekdeling(weeklyGoalId, groep.groupId, wat, groep.completionId);
     setBezig(false);
     setFout(uit.ok ? null : uit.melding);
-    if (uit.ok) herlaad();
+    // Ook na een weigering: dan liep dit paneel achter.
+    herlaad();
   }
 
   return (
     <Card nested>
       <Subheading>{t('delen.kop')}</Subheading>
       <Caption>{t('delen.uitleg')}</Caption>
+      <GevoeligeZin groepen={data ?? []} />
       {error === null ? null : <Laadfout opnieuw={herlaad} />}
       {loading && !data ? <Caption>{t('algemeen.laden')}</Caption> : null}
       {data?.length === 0 ? <Caption>{t('delen.geen_groep')}</Caption> : null}
@@ -111,7 +114,7 @@ function DeelPaneel({ weeklyGoalId, onDicht }: { readonly weeklyGoalId: string; 
           wat={g}
           kan={{ notitie: g.heeftNotitie, foto: g.heeftFoto }}
           bezig={bezig}
-          onKies={(wat) => void zet(g.groupId, wat)}
+          onKies={(wat) => void zet(g, wat)}
         />
       ))}
       {data?.some((g) => g.magDelen && !g.heeftNotitie && !g.heeftFoto) ? <Caption>{t('delen.niets')}</Caption> : null}
@@ -137,7 +140,8 @@ function GroepKeuze({
   readonly wat: Wat;
   readonly kan: Wat;
   readonly bezig?: boolean;
-  readonly onKies: (wat: Wat) => void;
+  /** Alleen de schakelaar die is aangeraakt. */
+  readonly onKies: (wat: Partial<Wat>) => void;
 }) {
   if (!groep.magDelen) return <Caption>{t('delen.geen_ja', { groep: groep.groepsnaam })}</Caption>;
   const nu: Wat = { notitie: wat.notitie && kan.notitie, foto: wat.foto && kan.foto };
@@ -152,12 +156,17 @@ function GroepKeuze({
             aan={nu[soort]}
             disabled={bezig || !kan[soort]}
             label={t(`delen.${soort}_label`, { groep: groep.groepsnaam })}
-            onPress={() => onKies({ ...nu, [soort]: !nu[soort] })}
+            onPress={() => onKies({ [soort]: !nu[soort] })}
           />
         </View>
       ))}
     </View>
   );
+}
+
+/** Alleen als de eigenaar zelf zei dat dit doel over gezondheid of een verslaving gaat, en er ook iets te delen valt. */
+function GevoeligeZin({ groepen }: { readonly groepen: readonly Deelkeuze[] }) {
+  return groepen.some((g) => g.gevoelig && g.magDelen) ? <Body>{t('delen.gevoelig')}</Body> : null;
 }
 
 function Laadfout({ opnieuw }: { readonly opnieuw: () => void }) {

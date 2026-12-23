@@ -602,6 +602,22 @@ export function beoordeel(gevonden, register = REGISTER, soort = undefined) {
  */
 const LEESREGISTER = new Map([
   [
+    'mijn_weekdelingen',
+    'Poort: `g.owner_id = auth.uid()` op het doel van de week (QS8-962, 0370). Geeft je eigen deelkeuzes per groep; voor de ' +
+      'week van een ander nul rijen. Gemeten: poort weg → rood in `tests/rls/week-delen.test.ts`.',
+  ],
+  [
+    'zet_weekdeling',
+    'Poort: `g.owner_id = v_ik`, anders `not_found` (QS8-962, 0370). Schrijft alleen de eigen deelkeuze; aanzetten vraagt ' +
+      'daarnaast `lid_deelt_met_groep()`. Gemeten: poort weg → rood in `tests/rls/week-delen.test.ts`.',
+  ],
+  [
+    'gedeeld_in_groep',
+    'Poort: `zichtbare_delingen()`, dus `groep_deelleden()` (0368): actief lid van een levende groep, en een ja van de ' +
+      'eigenaar (QS8-962, 0370). Geeft alleen wat de eigenaar zelf aanzette van een goedgekeurde week; wie niets deelt komt ' +
+      'er niet in voor. Gemeten: poort weg → rood in `tests/rls/week-delen.test.ts`.',
+  ],
+  [
     'mijn_groepstoestemmingen',
     'Poort: `m.user_id = auth.uid()` op `group_members` (QS8-925, 0368). Geeft je eigen actieve groepen met je eigen ' +
       'antwoord; de parameter kiest een groep en nooit een persoon. Niemands week is eruit af te leiden. ' +

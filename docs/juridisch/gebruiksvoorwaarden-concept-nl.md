@@ -51,8 +51,9 @@ weken en je huidige reeks, ook als die op nul staat.
 
 * In een **beschermde** groep (de standaard) zien anderen niet welke week je gemist hebt en niet je persoonlijke
   puntentotaal.
-* Je notities en foto's bij een week zien de leden van je groep alleen zolang die week op goedkeuring wacht.
-  [NOG NIET LIVE — QS8-954/#958]
+* Je notities en foto's bij een week zien de leden van je groep alleen zolang die week op goedkeuring
+  wacht, of als je er zelf een met die groep deelt.
+  [NOG NIET LIVE — QS8-954/#958, en het zelf delen QS8-962]
 * In een **open** groep ziet de groep ook tegenslag. Een beheerder kan een groep openzetten; iedereen krijgt daar
   bericht van, en het geldt ook voor wat er al was. Ben je het daar niet mee eens, ontkoppel dan je doel of verlaat de
   groep.

@@ -97,7 +97,7 @@ describe('ontleed', () => {
 });
 
 describe('de census zelf', () => {
-  it('draagt de vijftig relaties met een tabelbrede SELECT-grant', () => {
+  it('draagt de eenenvijftig relaties met een tabelbrede SELECT-grant', () => {
     // 📏 Gemeten op 14-09-2026 tegen een verse opbouw (269 migraties): 40
     //    tabellen én 4 views. Die views ontbraken tot de security-ronde —
     //    `relkind in ('r','p')` sloot ze uit terwijl `pg_default_acl` objtype
@@ -143,7 +143,8 @@ describe('de census zelf', () => {
     // ⚠️ **49, met `groep_toestemming` en `groep_toestemming_events` erbij (QS8-925)**:
     //    eigenaar-only; rij 71 in `docs/decisions/002-domeinregel7-oppervlakken.md`.
       // ⚠️ **50, met `doel_gevoeligheid` erbij (QS8-955)**: eigenaar-only.
-    expect(Object.keys(CENSUS)).toHaveLength(50);
+      // ⚠️ **51, met `week_delingen` erbij (QS8-962)**: eigenaar-only; rij 73 in 002.
+    expect(Object.keys(CENSUS)).toHaveLength(51);
   });
 
   it('heeft de vier views erin', () => {

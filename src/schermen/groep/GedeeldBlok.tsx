@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useProfiel } from '@/modules/auth';
-import { fetchGedeeld, zetWeekdeling, type GedeeldItem } from '@/modules/completions';
+import { fetchGedeeld, zetWeekdeling, type GedeeldePagina, type GedeeldItem } from '@/modules/completions';
 import { t, taal } from '@/shared/i18n';
 import { space } from '@/shared/theme';
 import { toonKlokDatum } from '@/shared/time';
@@ -26,20 +26,64 @@ export function GedeeldBlok({ groupId, userId }: { readonly groupId: string; rea
           onRetry={herlaad}
           empty={{ title: t('delen.blok_kop'), body: t('delen.blok_leeg') }}
         >
-          {(items) =>
-            items.length === 0 ? (
-              <Caption>{t('delen.blok_leeg')}</Caption>
-            ) : (
-              <View style={styles.lijst}>
-                {items.map((i) => (
-                  <Item key={i.weeklyGoalId} item={i} groupId={groupId} vanMij={i.userId === userId} onWeg={herlaad} />
-                ))}
-              </View>
-            )
-          }
+          {(eerste) => (
+            <Lijst
+              key={eerste.items.map((i) => i.weeklyGoalId).join()}
+              eerste={eerste}
+              groupId={groupId}
+              userId={userId}
+            />
+          )}
         </AsyncView>
       </Sectie>
     </Card>
+  );
+}
+
+/** De eerste pagina plus wat erbij geladen is. Een ingetrokken item gaat hier weg, ook als het op een latere pagina stond. */
+function Lijst({
+  eerste,
+  groupId,
+  userId,
+}: {
+  readonly eerste: GedeeldePagina;
+  readonly groupId: string;
+  readonly userId: string;
+}) {
+  const [{ items, meer }, setStand] = useState(eerste);
+  const [bezig, setBezig] = useState(false);
+  const [fout, setFout] = useState(false);
+
+  async function laadMeer() {
+    setBezig(true);
+    try {
+      const volgende = await fetchGedeeld(groupId, items[items.length - 1] ?? null);
+      setStand({ items: [...items, ...volgende.items], meer: volgende.meer });
+      setFout(false);
+    } catch {
+      // `fetchGedeeld()` heeft de fout al gemeld; hier alleen de zin erbij.
+      setFout(true);
+    }
+    setBezig(false);
+  }
+
+  function haalWeg(id: string) {
+    setStand((s) => ({ ...s, items: s.items.filter((i) => i.weeklyGoalId !== id) }));
+  }
+
+  if (items.length === 0) return <Caption>{t('delen.blok_leeg')}</Caption>;
+  return (
+    <View style={styles.lijst}>
+      {items.map((i) => (
+        <Item key={i.weeklyGoalId} item={i} groupId={groupId} vanMij={i.userId === userId} onWeg={() => haalWeg(i.weeklyGoalId)} />
+      ))}
+      {fout ? <Caption danger>{t('delen.blok_mislukt')}</Caption> : null}
+      {meer ? (
+        <Button symbool="chevron-down" variant="secundair" busy={bezig} onPress={() => void laadMeer()}>
+          {t('delen.meer_laden')}
+        </Button>
+      ) : null}
+    </View>
   );
 }
 

@@ -81,6 +81,12 @@ export function vondsten(pad, inhoud) {
  */
 export const BEKEND = [
   {
+    pad: 'tests/rls/week-delen.test.ts',
+    reden:
+      'In-transactie, twee keer (QS8-962): de `disable`, één `update`, het lezen en de `rollback` zitten in één ' +
+      '`psql()`-aanroep. Er commit niets, en het slot leeft zolang die ene aanroep duurt.',
+  },
+  {
     pad: 'tests/rls/lidmaatschapsgrens.test.ts',
     reden:
       'In-transactie: de `disable`, de poging als `authenticated` en de `rollback` ' +
