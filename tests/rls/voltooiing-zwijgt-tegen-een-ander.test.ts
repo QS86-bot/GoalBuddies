@@ -127,9 +127,13 @@ describe.skipIf(!rlsTestsConfigured)('een foutmelding over de week van een ander
 
   it('elke week van een ander geeft hetzelfde antwoord', async () => {
     const zichtbaar = await bob.db.from('weekly_goals').select('id').in('id', Object.values(weken));
-    // De gemiste week leest hij niet: de groep is beschermd. De andere wel.
+    // De gemiste week leest hij niet: de groep is beschermd. De week die nog moet beginnen ook niet: sinds QS8-1041
+    // (0419) ziet een groepsgenoot alleen de lopende week. De andere wel.
     expect(zichtbaar.data?.map((w) => w.id).sort(), 'Bob hoort de id’s te kunnen lezen, anders meet dit niets').toEqual(
-      Object.entries(weken).filter(([titel]) => titel !== 'gemist').map(([, id]) => id).sort(),
+      Object.entries(weken)
+        .filter(([titel]) => titel !== 'gemist' && titel !== 'nog niet begonnen')
+        .map(([, id]) => id)
+        .sort(),
     );
     const dagen = await bob.db.from('day_checkins').select('id').in('weekly_goal_id', Object.values(weken));
     expect(dagen.data).toEqual([]);
