@@ -8,6 +8,10 @@ Besluit van Quinten, 22-12-2026: op iOS en Android wordt de deelkaart als PNG ge
 
 De kaart komt alleen op het scherm als `deelbareKaart()` hem geeft, dus de voorwaarden zijn die van de tekstdeling.
 
+## Wat de gebruiker ziet
+
+Besluit van Quinten, 23-12-2026 (via orchestrator B): de knop heet "Deel als afbeelding" en de regel over de schermafbeelding vervalt; na het delen komt geen bevestiging, omdat het deelvenster niet meldt of er echt gedeeld is; bij een mislukking staat er "Delen lukt hier niet. Maak een schermafbeelding". Ook de twee pakketten en de nieuwe native build zijn akkoord. Er is geen afdruk: de wijziging is alleen op de telefoon zichtbaar en die is hier niet na te bootsen.
+
 ## De twee dependencies
 
 | | `react-native-view-shot` | `expo-sharing` |
@@ -21,6 +25,10 @@ De kaart komt alleen op het scherm als `deelbareKaart()` hem geeft, dus de voorw
 `expo-sharing` staat exact op 57.0.12. De nieuwste 57.0.x vraagt een nieuwere `@expo/config-plugins` en trekt daarmee de Expo-boom mee omhoog, wat de nagekeken uitslag van `audit:controle` verlegt. Met deze versies blijft die controle groen.
 
 `expo install` werkte in de bouwsessie niet (api.expo.dev is geblokkeerd); de versies komen uit `node_modules/expo/bundledNativeModules.json`.
+
+## Gemeten
+
+De webbouw (`npm run build`) bevat geen `html2canvas`, `RNViewShot` of `ExpoSharing`.
 
 ## Aannames, niet gemeten
 
