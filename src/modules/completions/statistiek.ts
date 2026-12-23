@@ -21,7 +21,8 @@ export interface Voltooiingsmoment {
   readonly superseded_by: string | null;
 }
 
-// TODO: weg zodra `npm run types:db` 0420 kent; de rijvorm is hier met de hand gelegd.
+// TODO(types): `mijn_voltooiingsmomenten()` (0420) staat nog niet in de gegenereerde typen; de rijvorm is hier met de
+// hand gelegd. Weg zodra `npm run types:db` hem kent.
 const rpcDb = (): SupabaseClient => supabase() as unknown as SupabaseClient;
 
 export const STATISTIEK_PAGINA = 500;

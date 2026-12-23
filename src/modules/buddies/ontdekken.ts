@@ -288,18 +288,7 @@ export async function fetchOpenstaandeVerzoeken(
   });
 }
 
-/**
- * Wie van de aanvragers eerder lid was — één verzoek voor de hele lijst.
- *
- * ⚠️ **Eén aanroep en geen lus over de aanvragers** (onwrikbare regel 12). De
- *    lijst haalt er hooguit vijftig op; een RPC per rij zou de klassieke N+1 in
- *    een groepsoverzicht zijn.
- *
- * ⚠️ **Een mislukking hier mag de lijst niet omgooien.** De beslislijst is de
- *    hoofdzaak en dit is de context erbij: valt de RPC om, dan meldt hij dat en
- *    krijgt de beheerder de verzoeken zónder verleden, in plaats van een leeg
- *    scherm. Wat hij dan mist is een waarschuwing, niet zijn werk.
- */
+/** De naam van elke open aanvrager, via `aanvragers_van_groep()` (0425, QS8-1028). Eén verzoek voor de lijst. */
 async function namenVanAanvragers(groupId: string): Promise<ReadonlyMap<string, string>> {
   const { data, error } = await aanvragersDb().rpc('aanvragers_van_groep', { p_group_id: groupId });
 
@@ -313,6 +302,18 @@ async function namenVanAanvragers(groupId: string): Promise<ReadonlyMap<string, 
   return new Map((data ?? []).map((rij) => [rij.request_id, rij.display_name]));
 }
 
+/**
+ * Wie van de aanvragers eerder lid was — één verzoek voor de hele lijst.
+ *
+ * ⚠️ **Eén aanroep en geen lus over de aanvragers** (onwrikbare regel 12). De
+ *    lijst haalt er hooguit vijftig op; een RPC per rij zou de klassieke N+1 in
+ *    een groepsoverzicht zijn.
+ *
+ * ⚠️ **Een mislukking hier mag de lijst niet omgooien.** De beslislijst is de
+ *    hoofdzaak en dit is de context erbij: valt de RPC om, dan meldt hij dat en
+ *    krijgt de beheerder de verzoeken zónder verleden, in plaats van een leeg
+ *    scherm. Wat hij dan mist is een waarschuwing, niet zijn werk.
+ */
 async function verledenVanVerzoekers(groupId: string): Promise<ReadonlyMap<string, Verleden>> {
   const { data, error } = await supabase().rpc('verzoekers_eerder_lid', { p_group_id: groupId });
 

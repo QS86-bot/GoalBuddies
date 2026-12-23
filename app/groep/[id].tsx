@@ -39,7 +39,7 @@ import {
   zichtbaarheidLabels,
 } from '@/modules/buddies';
 import { fetchStrafDoelen } from '@/modules/commitments';
-import { fetchGroepsdagzetten } from '@/modules/completions';
+import { fetchGroepsdagzetten, kanDelenIn } from '@/modules/completions';
 import { fetchGroepshelden, heldTekstSleutel, type Groepsheldrij } from '@/modules/helden';
 import {
   beslisDeadlineVerzoek,
@@ -409,7 +409,7 @@ export default function GroepDetail() {
             </Card>
 
             {isTeamgroep(s.groep) ? null : <GroepstakenKaart key={id} groupId={id ?? ''} userId={userId ?? ''} />}
-            {s.groep === null || isTeamgroep(s.groep) || !userId ? null : (
+            {s.groep === null || !kanDelenIn(s.groep) || !userId ? null : (
               <GedeeldBlok groupId={s.groep.id} userId={userId} />
             )}
 

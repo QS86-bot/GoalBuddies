@@ -68,6 +68,16 @@ export interface Vondst {
 // Op 22-12-2026 geleegd (QS8-853): prompt E rolde 0357–0366 uit. Sindsdien alleen de brug van QS8-955.
 export const BRUGGEN: readonly Brug[] = [
   {
+    pad: 'src/modules/completions/delen.ts',
+    sleutel: 'gedeeld_in_groep',
+    reden: 'migratie 0423 (QS8-962) staat nog niet op productie; zelf een notitie of foto van een week delen',
+  },
+  {
+    pad: 'src/modules/completions/statistiek.ts',
+    sleutel: 'mijn_voltooiingsmomenten',
+    reden: 'migratie 0420 (QS8-969) staat nog niet op productie; de eigen indienmomenten voor de statistiek',
+  },
+  {
     pad: 'src/modules/buddies/aanvragers.tijdelijk.ts',
     sleutel: 'aanvragers_van_groep',
     reden: 'migratie 0425 (QS8-1028) staat nog niet op productie; de naam van een onbekende aanvrager',
@@ -80,7 +90,7 @@ export const BRUGGEN: readonly Brug[] = [
   {
     pad: 'src/modules/goals/gevoeligheid.tijdelijk.ts',
     sleutel: 'doel_gevoeligheid',
-    reden: 'migratie 0369 (QS8-955) staat nog niet op productie; het antwoord op de gevoeligheidsvraag',
+    reden: 'migratie 0367 (QS8-955) staat nog niet op productie; het antwoord op de gevoeligheidsvraag',
   },
   {
     pad: 'src/modules/buddies/deelbevestiging.tijdelijk.ts',

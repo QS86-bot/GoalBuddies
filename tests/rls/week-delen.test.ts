@@ -343,7 +343,9 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal("select count(*) fro
 
       it('zegt de eigen stand per groep, en of het doel gevoelig is', async () => {
         const stand = () => gelukt(rpc(alice, 'mijn_weekdelingen', { p_weekly_goal_id: week }));
-        const basis = { mag_delen: true, heeft_notitie: true, heeft_foto: true, gevoelig: false, completion_id: voltooiing };
+        const basis = {
+          mag_delen: true, heeft_notitie: true, heeft_foto: true, gevoelig: false, completion_id: voltooiing, bevestigd: true,
+        };
         expect(await stand()).toEqual([
           { group_id: groep.id, group_name: 'Delen een', ...basis, deelt_notitie: true, deelt_foto: true },
           { group_id: tweede.id, group_name: 'Delen twee', ...basis, deelt_notitie: false, deelt_foto: false },
@@ -353,6 +355,38 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal("select count(*) fro
         await gelukt((alice.db as SupabaseClient).from('doel_gevoeligheid').update({ antwoord: 'ja' }).eq('goal_id', doel).select('goal_id'));
         expect(await stand()).toEqual([expect.objectContaining({ gevoelig: true }), expect.objectContaining({ gevoelig: true })]);
         await gelukt((alice.db as SupabaseClient).from('doel_gevoeligheid').update({ antwoord: 'nee' }).eq('goal_id', doel).select('goal_id'));
+      });
+
+      // ⚠️ 0427, besluit Quinten 23-12-2026 (QS8-962): een gevoelig doel zonder `doel_deelbevestiging` voor die groep deelt
+      //    niets. Hier wordt het doel gevoelig nádat er al gedeeld is: dat is precies de toestand zonder bevestiging.
+      it('deelt een gevoelig doel pas met een groep die het bevestigd heeft, en verbergt wat er al gedeeld was', async () => {
+        const gevoelig = (antwoord: 'ja' | 'nee') => gelukt(
+          (alice.db as SupabaseClient).from('doel_gevoeligheid').update({ antwoord }).eq('goal_id', doel).select('goal_id'),
+        );
+        const stand = async () => (await gelukt(rpc(alice, 'mijn_weekdelingen', { p_weekly_goal_id: week })) as
+          { group_id: string; bevestigd: boolean }[]).map((r) => [r.group_id, r.bevestigd]);
+        expect(await ziet(bob)).toEqual(FOTO_EN_NOTITIE);
+        await gevoelig('ja');
+        try {
+          expect(await ziet(bob), 'al gedeeld, nu gevoelig zonder bevestiging').toEqual(NIETS);
+          expect(await zet(true, null, tweede.id)).toEqual({ ok: false, reason: 'not_confirmed' });
+          expect(await stand()).toEqual([[groep.id, false], [tweede.id, false]]);
+          // Uitzetten gaat altijd door.
+          expect(await zet(false, null)).toEqual({ ok: true });
+
+          await gelukt(rpc(alice, 'bevestig_delen', {
+            p_goal_id: doel, p_group_id: groep.id, p_zichtbaarheid: 'beschermd', p_bevestigd: true,
+          }));
+          expect(await stand()).toEqual([[groep.id, true], [tweede.id, false]]);
+          expect(await zet(true, null)).toEqual({ ok: true });
+          expect(await ziet(bob), 'na bevestiging weer zichtbaar').toEqual(FOTO_EN_NOTITIE);
+          expect(await zet(true, null, tweede.id), 'een bevestiging geldt voor één groep').toEqual(
+            { ok: false, reason: 'not_confirmed' },
+          );
+        } finally {
+          psql(`delete from doel_deelbevestiging where goal_id = '${doel}'`);
+          await gevoelig('nee');
+        }
       });
 
       it('deelt niet met een groep waar het doel niet aan hangt, en wist ontkoppelen de keuze', async () => {

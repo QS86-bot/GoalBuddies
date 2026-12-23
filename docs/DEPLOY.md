@@ -693,6 +693,19 @@ en het blok op de groepspagina een laadfout. Afronden zelf blijft werken.
 In de batch van ronde 2 zit QS8-962 in dezelfde bundel als QS8-954, dus in de webclient van stap 2 van §2.5e. Pas 0423 toe
 in stap 3, direct na 0419 en 0420 (en 0421 en 0422), zodat die laadfout alleen in dat korte venster staat.
 
+### 2.5m De rest van de batch van ronde 2 (migraties 0424 tot en met 0427): in hetzelfde venster, na 0423
+
+| Migratie | Issue | Wat ervoor moet | Als de client er eerder staat |
+|---|---|---|---|
+| 0424 | QS8-1022 | na 0391 en 0404 (die staan er al) | niets: de client roept hem niet aan |
+| 0425 | QS8-1028 | niets | de beheerder ziet "Iemand" in plaats van de naam, met een `reportError`; beslissen blijft werken |
+| 0426 | QS8-1029 | ⚠️ **eerst `pg_dump --data-only -t public.groups`**: de migratie hernoemt bestaande automatische groepen | de melding bij een doel zonder streefdatum is de oude ("verstreken") |
+| 0427 | QS8-962 | na 0423 en 0368 | `bevestigd` ontbreekt, de client valt terug op "ja"; de database weigert dan ook nog niet, dus 0427 hoort direct na 0423 |
+
+Allemaal in stap 3 van §2.5e, direct na 0423, in de volgorde van hun nummer. ⚠️ 0426 werkt `groups` bij en laat
+daarmee de trigger `noteer_beoordelaar_weg_groep` vuren: staat QS8-1027 (die hem herdefinieert) in dezelfde uitrol,
+dan gaat die eerst. Daarna `npm run types:db` en de typebruggen weg (`npm run poort` zegt welke).
+
 ### 2.5d Een adempauze geeft een verbruikte weekpas terug (QS8-861, migratie 0353) — volgorde
 
 ⚠️ **Pas na de uitrol van 0344–0348, en 0353 vóór `deploy-web`.** De bundel van QS8-861 zegt in

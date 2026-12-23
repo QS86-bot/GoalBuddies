@@ -65,6 +65,10 @@ export interface TeBeoordelen {
    *    getekend kon worden, wordt `null`. Zie `metGetekendeBewijsfotos()`.
    */
   readonly attachment_url: string | null;
+  /**
+   * ⚠️ Sinds 0420 (QS8-969) **het begin van de week** (`cycle_start_date`) en niet meer het indienmoment: dat
+   *    tijdstip leest de beoordelaar niet meer. De naam is die van de RPC-kolom; de volgorde en de cursor kloppen.
+   */
   readonly submitted_at: string;
   /**
    * ⚠️ **Hoeveel bevestigingen deze week al heeft en er nodig zijn, in de groep
@@ -218,7 +222,7 @@ export async function fetchBeoordelingen(
  *
  * ⚠️ **Kan de laatste rij zélf geen cursor leveren, dan is er geen cursor.** Het
  *    bladeren stopt dan, en dat is de goede kant om op te leunen: `completion_id`
- *    is een primaire sleutel en `submitted_at` staat op `not null`, dus dit kán
+ *    is een primaire sleutel en `submitted_at` (sinds 0420 de weekstart) is nooit leeg, dus dit kán
  *    alleen als de functie iets anders gaat teruggeven dan haar handtekening
  *    zegt. Doorgaan zou betekenen dat je gokt waar je bent.
  *

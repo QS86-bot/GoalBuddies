@@ -678,7 +678,8 @@ const LEESREGISTER = new Map([
   [
     'zet_weekdeling',
     'Poort: `g.owner_id = v_ik`, anders `not_found` (QS8-962, 0423). Schrijft alleen de eigen deelkeuze; aanzetten vraagt ' +
-      'daarnaast `lid_deelt_met_groep()`. Gemeten: poort weg → rood in `tests/rls/week-delen.test.ts`.',
+      'daarnaast `lid_deelt_met_groep()`, en bij een gevoelig doel een `doel_deelbevestiging` voor die groep (0427). ' +
+      'Gemeten: elke poort weg → rood in `tests/rls/week-delen.test.ts`.',
   ],
   [
     'gedeeld_in_groep',

@@ -6,7 +6,7 @@ import { supabase } from '../../lib/supabase';
 /**
  * De typebrug van het antwoord op de gevoeligheidsvraag — QS8-955.
  *
- * ⚠️ **Tijdelijk.** Migratie 0369 (QS8-955) staat nog niet op productie, dus de tabel `doel_gevoeligheid`
+ * ⚠️ **Tijdelijk.** Migratie 0367 (QS8-955) staat nog niet op productie, dus de tabel `doel_gevoeligheid`
  *    ontbreekt daar: hij staat nog niet in de gegenereerde typen. Dat bestand werk je niet met de hand bij (CLAUDE.md, QS8-569); de brug staat hier,
  *    en `tests/beloftes/typebrug-register.ts` wordt rood zodra de typen de naam wél kennen.
  *
@@ -32,7 +32,7 @@ export type GevoeligDatabase = Omit<Gecorrigeerd, 'public'> & {
 
 export type GevoeligDb = SupabaseClient<GevoeligDatabase>;
 
-/** Dezelfde client als `supabase()`, met de tabel van 0369 erbij. */
+/** Dezelfde client als `supabase()`, met de tabel van 0367 erbij. */
 export function gevoeligDb(): GevoeligDb {
   return supabase() as unknown as GevoeligDb;
 }

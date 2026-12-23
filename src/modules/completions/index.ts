@@ -110,3 +110,4 @@ export {
   type GedeeldePagina,
   type GedeeldItem,
 } from './delen';
+export { kanDelenIn, type Deelgroep } from './deelpoort';

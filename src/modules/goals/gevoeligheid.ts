@@ -13,7 +13,7 @@ import { gevoeligDb } from './gevoeligheid.tijdelijk';
  *    leest, en het gaat nooit mee in een foutmelding.
  */
 
-/** "Liever niet zeggen" telt overal als nee; de database leidt `gevoelig` daaruit af (0369). */
+/** "Liever niet zeggen" telt overal als nee; de database leidt `gevoelig` daaruit af (0367). */
 export const GEVOELIG_ANTWOORDEN = ['ja', 'nee', 'liever_niet'] as const;
 export type GevoeligAntwoord = (typeof GEVOELIG_ANTWOORDEN)[number];
 

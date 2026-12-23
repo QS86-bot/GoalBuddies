@@ -92,7 +92,7 @@ export const ZONDER_REM = {
     '(meerdere terugblikken per periode), dan is dit de eerste tabel die een rem nodig heeft.',
   doel_gevoeligheid:
     'Begrensd door de primaire sleutel op `goal_id`: hoogstens één antwoord per doel, en de insert-policy eist een eigen ' +
-    'doel. De doelen zelf hebben een dagplafond. 📏 Gemeten op 22-12-2026 (QS8-955, 0369, lokale stack): een tweede ' +
+    'doel. De doelen zelf hebben een dagplafond. 📏 Gemeten op 22-12-2026 (QS8-955, 0367, lokale stack): een tweede ' +
     'insert op hetzelfde doel weigert met 23505, een insert op andermans doel met 42501. ⚠️ Verdwijnt de sleutel, dan ' +
     'heeft deze tabel een rem nodig.',
   groep_demping:

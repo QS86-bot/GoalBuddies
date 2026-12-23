@@ -18,7 +18,7 @@ import { GEDEELDE_FOTO_GELDIGHEID_S, metGetekendeBewijsfotos } from './bewijsfot
  *
  * ⚠️ Standaard uit: geen rij is niet gedeeld, en opnieuw indienen begint weer bij niets.
  *
- * TODO(types): de RPC's komen pas na de uitrol in `database.types.ts`; tot dan controleert Zod het antwoord.
+ * TODO(types): de RPC's van 0423 staan nog niet in de gegenereerde typen; tot de uitrol controleert Zod het antwoord.
  */
 const rpcDb = (): SupabaseClient => supabase() as unknown as SupabaseClient;
 
@@ -32,6 +32,8 @@ const keuzeSchema = z.object({
   deelt_foto: z.boolean(),
   gevoelig: z.boolean(),
   completion_id: z.string().nullable(),
+  // 0427: zolang die migratie niet uitgerold is, ontbreekt de kolom; de database weigert dan ook nog niet.
+  bevestigd: z.boolean().optional(),
 });
 
 export interface Deelkeuze {
@@ -48,6 +50,8 @@ export interface Deelkeuze {
   readonly gevoelig: boolean;
   /** De indiening die hierbij hoort; `null` zolang er niets ingediend is. */
   readonly completionId: string | null;
+  /** Onwaar bij een gevoelig doel dat je voor deze groep nog niet bevestigd hebt (0427): dan kan delen niet. */
+  readonly bevestigd: boolean;
 }
 
 /** De groepen waar dit weekdoel aan hangt en wat je er van deze week deelt. Werpt bij een fout. */
@@ -67,6 +71,7 @@ export async function fetchDeelkeuzes(weeklyGoalId: string): Promise<readonly De
     foto: r.deelt_foto,
     gevoelig: r.gevoelig,
     completionId: r.completion_id,
+    bevestigd: r.bevestigd ?? true,
   }));
 }
 

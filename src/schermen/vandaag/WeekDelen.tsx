@@ -144,6 +144,7 @@ function GroepKeuze({
   readonly onKies: (wat: Partial<Wat>) => void;
 }) {
   if (!groep.magDelen) return <Caption>{t('delen.geen_ja', { groep: groep.groepsnaam })}</Caption>;
+  if (!groep.bevestigd) return <Caption>{t('delen.niet_bevestigd', { groep: groep.groepsnaam })}</Caption>;
   const nu: Wat = { notitie: wat.notitie && kan.notitie, foto: wat.foto && kan.foto };
 
   return (
@@ -167,7 +168,7 @@ function GroepKeuze({
 
 /** Alleen als de eigenaar zelf zei dat dit doel over gezondheid of een verslaving gaat, en er ook iets te delen valt. */
 function GevoeligeZin({ groepen }: { readonly groepen: readonly Deelkeuze[] }) {
-  return groepen.some((g) => g.gevoelig && g.magDelen) ? <Body>{t('delen.gevoelig')}</Body> : null;
+  return groepen.some((g) => g.gevoelig && g.magDelen && g.bevestigd) ? <Body>{t('delen.gevoelig')}</Body> : null;
 }
 
 function Laadfout({ opnieuw }: { readonly opnieuw: () => void }) {
