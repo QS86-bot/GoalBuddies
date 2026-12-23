@@ -753,9 +753,9 @@ vervallen (0435 wist de rij), en 0436 toont dan het héle profiel niet, ook bij 
 onbeantwoord doel mee (`a.goal_id is null`). Dat gaat in tegen het besluit van Quinten van 23-12-2026 19:25 op QS8-960
 ("een doel zonder antwoord telt hier niet mee"); 0436 is van vóór dat besluit. Terug naar QS8-1052 voor reparatie.
 
-⚠️ **De definer-ratel (`adviseur:controle`) gaat na ronde 3 nog twee omhoog**, naar **154** tegen productie (152 na
-ronde 2): `groepsgenoot_zichtbare_weekdoelen` (0434, nieuw) en `profiel_doelen_van_lid` (0436, van invoker naar
-definer). 📏 Lokaal op 0436: 155, twee meer dan de 153 op 0431. De nieuwe functies van 0432, 0433 en 0435 krijgen
+⚠️ **De definer-ratel (`adviseur:controle`) gaat na ronde 3 nog twee omhoog**, naar **155** tegen productie (153 na
+ronde 2, per naam gemeten op 23-12-2026, #1085): `groepsgenoot_zichtbare_weekdoelen` (0434, nieuw) en
+`profiel_doelen_van_lid` (0436, van invoker naar definer). 📏 Lokaal op 0436: 155. De nieuwe functies van 0432, 0433 en 0435 krijgen
 geen grant voor `authenticated`. Na de uitrol: `npm run types:db`, en de typebruggen van ronde 2 en 3 weg
 (`npm run poort` zegt welke).
 
