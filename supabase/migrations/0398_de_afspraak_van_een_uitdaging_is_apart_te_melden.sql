@@ -485,5 +485,5 @@ comment on function public.handel_melding_af(uuid, text) is
   'De enige weg naar een andere meldingsstatus; legt vast wie het besloot en '
   'wanneer — QS8-586, versmald in 0297, met de derde route sinds 0398. Nooit over jezelf.';
 
-revoke all on function public.handel_melding_af(uuid, text) from public, anon;
+revoke all on function public.handel_melding_af(uuid, text) from public, anon, authenticated;
 grant execute on function public.handel_melding_af(uuid, text) to authenticated;
