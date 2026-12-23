@@ -130,6 +130,12 @@ export const GEEN_AANROEPER_STUURT_NULL = {
       'QS8-977 (0368). `neemAandeel()` eist een antwoord van het type `GevoeligAntwoord` en stuurt het altijd mee; ' +
       'zonder antwoord weigert de functie met `niet_beantwoord`.',
   },
+  'mijn_voltooiingsmomenten.p_vanaf': {
+    bestand: 'src/modules/completions/statistiek.ts',
+    reden:
+      'De hele geschiedenis is het weglaten van de sleutel en geen `null`: ' +
+      '`vanaf === null ? {} : { p_vanaf: vanaf }` (QS8-969).',
+  },
   'mijn_groepstoestemmingen.p_group_id': {
     bestand: 'src/modules/buddies/toestemming.ts',
     reden:

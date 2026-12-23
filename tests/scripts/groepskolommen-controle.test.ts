@@ -97,7 +97,7 @@ describe('ontleed', () => {
 });
 
 describe('de census zelf', () => {
-  it('draagt de vijfenvijftig relaties met een tabelbrede SELECT-grant', () => {
+  it('draagt de vierenvijftig relaties met een tabelbrede SELECT-grant', () => {
     // 📏 Gemeten op 14-09-2026 tegen een verse opbouw (269 migraties): 40
     //    tabellen én 4 views. Die views ontbraken tot de security-ronde —
     //    `relkind in ('r','p')` sloot ze uit terwijl `pg_default_acl` objtype
@@ -151,7 +151,8 @@ describe('de census zelf', () => {
     // ⚠️ `todo_fotos` erbij (QS8-901, 0386): de foto's in To-do, eigenaar-only.
     // ⚠️ **55 na de batch van ronde 2, en dat was 56.** `completions` eruit (QS8-954): `note` en
     //    `attachment_url` zijn niet meer tabelbreed leesbaar.
-    expect(Object.keys(CENSUS)).toHaveLength(55);
+    // ⚠️ **54 sinds 0420, en dat was 55.** `completion_approval_rules` eruit (QS8-969): `created_at` is het indienmoment.
+    expect(Object.keys(CENSUS)).toHaveLength(54);
   });
 
   it('heeft de vier views erin', () => {
@@ -162,7 +163,7 @@ describe('de census zelf', () => {
     }
   });
 
-  it('merkt er eenentwintig als groepszichtbaar', () => {
+  it('merkt er twintig als groepszichtbaar', () => {
     // ⚠️ `groups` is makkelijk te missen: `groups_select` is
     //    `mag_groep_lezen(id)` en delegeert naar een functie.
     const groeps = Object.entries(CENSUS)
@@ -178,7 +179,8 @@ describe('de census zelf', () => {
     // ⚠️ 21 sinds 0372: `daily_moves_select` is eigenaar-only (QS8-956).
     // ⚠️ 20 sinds 0383: `todo_items` is nog groepszichtbaar, maar per kolom (QS8-906). `todo_details` is van de eigenaar.
     // ⚠️ 19 na ronde 2: `completions` heeft geen tabelbrede grant meer (QS8-954).
-    expect(groeps).toHaveLength(19);
+    // ⚠️ 18 sinds 0420: `completion_approval_rules` heeft geen tabelbrede grant meer (QS8-969).
+    expect(groeps).toHaveLength(18);
     expect(groeps).not.toContain('todo_details');
     expect(groeps).not.toContain('todo_fotos');
     expect(groeps).not.toContain('breathers');

@@ -31,11 +31,10 @@ export type { Resultaat };
  *    voltooiing is.
  */
 
-// ⚠️ Zonder `note` en `attachment_url`: die zijn niet uit de tabel leesbaar (0419,
-//    QS8-954). Een `select('*')` op deze tabel wordt geweigerd.
-export type Voltooiing = Omit<Tables<'completions'>, 'note' | 'attachment_url'>;
-const VOLTOOIING_KOLOMMEN =
-  'id,weekly_goal_id,user_id,achieved_level,cycle_start_date,superseded_by,submitted_at';
+// ⚠️ Zonder `note` en `attachment_url` (0419, QS8-954) en zonder `submitted_at` (0420, QS8-969): die zijn niet uit de
+//    tabel leesbaar. Een `select('*')` op deze tabel wordt geweigerd. Je eigen momenten: `statistiek.ts`.
+export type Voltooiing = Omit<Tables<'completions'>, 'note' | 'attachment_url' | 'submitted_at'>;
+const VOLTOOIING_KOLOMMEN = 'id,weekly_goal_id,user_id,achieved_level,cycle_start_date,superseded_by';
 // ⚠️ `zelf_bevestigd` (0387) gaat mee in wat de insert teruggeeft: `WeekdoelKaart` leest er "telt meteen" uit
 //    (`isZelfBevestigd()`). Hij staat nog niet in de gegenereerde typen, dus de lijst wordt hier getypeerd als de lijst
 //    zonder hem; `isZelfBevestigd()` leest de waarde ongetypeerd, zelfde vorm als `zelf-bevestigd.ts`.

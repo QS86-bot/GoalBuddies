@@ -147,6 +147,12 @@ export const GEEN_OPPERVLAK = new Map([
     'Vergelijkt de stand die de eigenaar op zijn scherm las met `groups.zichtbaarheid` en legt hem vast (QS8-977, ' +
       '0368). Varieert niets wat een ander lid ziet: een andere stand is een weigering, en de rij is eigenaar-only.',
   ],
+  [
+    'functie:mag_open_week_zien',
+    'De poort voor de `todo`-tak van `weekly_goals_select` (0420, QS8-969): een openstaande week alleen in een open ' +
+      'groep waar de eigenaar zelf ja zei. Mechanisme en geen oppervlak; het oppervlak is de policy, en wat een ja ' +
+      'opent staat in `toestemming.punt_week` en niet in `zichtbaarheid.open_uitleg`.',
+  ],
   ['functie:lid_van_open_groep', 'De hulpfunctie zelf — dit ís het mechanisme.'],
   [
     'functie:vorm_een_buddygroep',

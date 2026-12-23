@@ -244,7 +244,7 @@ describe.skipIf(!rlsTestsConfigured)('de leesgrenzen van domeinregel 7', () => {
     kolom: string,
     waarde: string,
   ): Promise<number> {
-    const { data, error } = await wie.db.from(tabel).select('*').eq(kolom, waarde);
+    const { data, error } = await wie.db.from(tabel).select(kolom).eq(kolom, waarde);
     if (error) throw new Error(`${tabel} lezen: ${error.message}`);
     return (data ?? []).length;
   }

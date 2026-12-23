@@ -195,10 +195,6 @@ export const CENSUS = {
   //    Een rij hier houden die zijn grant kwijt is, dekt ooit stilletjes een
   //    tabel die hem wél heeft — vandaar dat deze controle daar zelf rood op
   //    wordt.
-  completion_approval_rules: {
-    groepszichtbaar: true,
-    kolommen: 'completion_id, group_id, approvals_required, created_at',
-  },
   completion_approvals: {
     groepszichtbaar: true,
     kolommen: 'id, completion_id, approver_id, subject_id, group_id, status, comment, created_at',

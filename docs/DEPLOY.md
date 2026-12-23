@@ -657,7 +657,7 @@ select (select count(*) from week_reviews where user_id is null) as afsluitingen
 📏 Op 23-12-2026 waren dat er 0 en 0. Is het nu meer, dan is wissen een eigen besluit van Quinten. Na de
 uitrol: in `docs/juridisch/` de blokken met `QS8-987` openen, en in artikel 8 van de privacyverklaring de regel
 "Blijft, zonder je naam: je weekafsluitingen" weghalen (NL en EN), en P3 in `open-punten-voor-de-jurist.md` bijwerken.
-### 2.5e ⚠️ De notitie en de bewijsfoto (QS8-954, migratie 0419) — eerst de webclient, dan de migratie
+### 2.5e ⚠️ De notitie, de bewijsfoto en het indienmoment (QS8-954 en QS8-969, migraties 0419 en 0420) — eerst de webclient, dan de migraties
 
 **Dit is de omgekeerde volgorde van §2.3a, en dat is met opzet.** 0419 trekt het leesrecht op
 `completions.note` en `completions.attachment_url` in. De oude webclient rondt een week af met
@@ -666,8 +666,12 @@ nieuwe client noemt zijn kolommen en werkt ook op het schema van vóór 0419.
 
 1. Pas eerst alle migraties vóór 0419 toe (§2.2b) en werk `supabase/uitgerold.json` bij.
 2. Rol de webclient uit met `npm run deploy -- --migraties-lopen-achter`. De vlag is hier nodig omdat
-   0419 dan als enige nog ontbreekt; de GitHub-workflow geeft hem niet door (§3).
-3. Pas 0419 toe, en draai `npm run register:controle -- --streng`.
+   0419 en 0420 dan nog ontbreken; de GitHub-workflow geeft hem niet door (§3).
+3. Pas 0419 en direct daarna 0420 toe, en draai `npm run register:controle -- --streng`.
+
+**0420 heeft dezelfde volgorde nodig:** hij trekt `completions.submitted_at` in, en de oude client vraagt die
+kolom terug bij het afronden. ⚠️ Tussen stap 2 en 3 geeft Statistiek een foutmelding: de nieuwe client leest
+`mijn_voltooiingsmomenten()`, en die komt pas met 0420. Houd die tijd kort.
 
 Een tab die de oude bundel nog open heeft, kan tot een herlaadbeurt niet afronden.
 

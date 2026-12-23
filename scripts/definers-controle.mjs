@@ -660,6 +660,17 @@ const LEESREGISTER = new Map([
       '`tests/rls/porren.test.ts`: de gever en een groepsgenoot krijgen nul rijen.',
   ],
   [
+    'mag_open_week_zien',
+    'Poort: `lid_deelt_met_groep()` in dezelfde open groep (QS8-969, 0420). Geeft een boolean over een week-id, alleen ' +
+      '`true` bij een week op `todo` van wie voor die groep ja zei. `false` zegt niet wie geen ja gaf. ' +
+      '`tests/rls/open-week-alleen-met-ja.test.ts`.',
+  ],
+  [
+    'mijn_voltooiingsmomenten',
+    'Poort: `c.user_id = auth.uid()` (QS8-969, 0420). Alleen je eigen indienmomenten; de parameter kiest een periode ' +
+      'en nooit een persoon. `tests/rls/statistiek-eigen-voltooiingen.test.ts`.',
+  ],
+  [
     'mijn_groepstoestemmingen',
     'Poort: `m.user_id = auth.uid()` op `group_members` (QS8-925, 0370). Geeft je eigen actieve groepen met je eigen ' +
       'antwoord; de parameter kiest een groep en nooit een persoon. Niemands week is eruit af te leiden. ' +
