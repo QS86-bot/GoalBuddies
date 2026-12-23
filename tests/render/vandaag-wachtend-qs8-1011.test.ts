@@ -31,7 +31,11 @@ const db = vi.hoisted(() => ({
   wachtendStuk: false,
   gevraagd: [] as (readonly string[])[],
   standen: [] as (readonly string[])[],
+  /** QS8-1017: de doelen waar niemand meer kan goedkeuren, en welke doelen het blok daarvoor vroeg. */
+  zonder: new Set<string>(),
+  zonderGevraagd: [] as (readonly string[])[],
 }));
+const naarDoel = vi.hoisted(() => vi.fn());
 const opnieuw = vi.hoisted(() => vi.fn());
 
 vi.mock('@/modules/auth', async (echt) => ({
@@ -65,6 +69,10 @@ vi.mock('@/modules/goals', async (echt) => ({
       ? Promise.reject(new Error('stuk'))
       : Promise.resolve(db.ingediend.filter((w) => !inBeeld.includes(w.id)));
   },
+  fetchDoelenZonderBeoordelaar: (_wie: string, ids: readonly string[]) => {
+    db.zonderGevraagd.push(ids);
+    return Promise.resolve(new Set(ids.filter((id) => db.zonder.has(id))));
+  },
   fetchDoelStanden: () => Promise.resolve(new Map()),
   fetchDoelnamen: () => Promise.resolve(new Map()),
   fetchBadges: () => Promise.resolve([]),
@@ -87,12 +95,12 @@ const { useVandaag, KaartenLijst, WachtendBlok } = await import('@/schermen/vand
 
 function Scherm() {
   const v = useVandaag();
-  return createElement(Fragment, null, createElement(KaartenLijst, { v }), createElement(WachtendBlok, { v }));
+  return createElement(Fragment, null, createElement(KaartenLijst, { v }), createElement(WachtendBlok, { v, onNaarDoel: naarDoel }));
 }
 
-const week = (id: string, start: string, status = 'pending') => ({
+const week = (id: string, start: string, status = 'pending', goal_id = 'g1') => ({
   id,
-  goal_id: 'g1',
+  goal_id,
   title: `Titel ${id}`,
   status,
   floor_text: null,
@@ -120,7 +128,8 @@ const gevallen = [
 
 beforeEach(async () => {
   freezeNow(new Date('2026-11-25T11:00:00Z'));
-  Object.assign(db, { wachtendStuk: false, gevraagd: [], standen: [], ingediend: [] });
+  Object.assign(db, { wachtendStuk: false, gevraagd: [], standen: [], ingediend: [], zonder: new Set(), zonderGevraagd: [] });
+  naarDoel.mockReset();
   opnieuw.mockReset().mockResolvedValue({ ok: true, waarde: 'c2' });
   // jsdom kent geen `matchMedia`, en dan geeft react-native-web geen abonnement terug.
   const { AccessibilityInfo } = await import('react-native');
@@ -214,10 +223,52 @@ describe('het blok en de gewone lijst slepen elkaar niet mee', () => {
   });
 });
 
+/**
+ * QS8-1017: een week waar niemand meer kan goedkeuren zegt dat, met de weg terug. Na ontkoppelen blijft zo'n week open
+ * tot je het doel weer deelt (besluit 2a op QS8-1015), dus zonder deze regel wacht je op een buddy die er niet is.
+ */
+describe('een wachtende week zonder iemand die kan goedkeuren', () => {
+  const zonderBuddy = () => t('vandaag.wachtend_zonder_buddy');
+
+  beforeEach(() => {
+    db.profiel = { week_start_day: 1, tz: 'Europe/Amsterdam', created_at: '2026-01-01T00:00:00Z' };
+    db.lijst = () => Promise.resolve([]);
+    db.ingediend = [week('los', '2026-11-19', 'pending', 'g-los'), week('mee', '2026-11-12', 'pending', 'g-mee')];
+    db.zonder = new Set(['g-los']);
+  });
+
+  it('zet de regel alleen onder de week van het doel zonder buddy, en de kop blijft', async () => {
+    const tekst = (await open()).tekst();
+    expect(aantal(tekst, kop())).toBe(1);
+    expect(aantal(tekst, zonderBuddy())).toBe(1);
+    expect(tekst.indexOf(zonderBuddy())).toBeGreaterThan(tekst.indexOf('Titel los'));
+    expect(tekst.indexOf(zonderBuddy())).toBeLessThan(tekst.indexOf('Titel mee'));
+  });
+
+  it('opent het doel van díe week', async () => {
+    const scherm = await open();
+    await scherm.klik(t('vandaag.wachtend_naar_doel'));
+    expect(naarDoel).toHaveBeenCalledTimes(1);
+    expect(naarDoel).toHaveBeenCalledWith('g-los');
+  });
+
+  it('vraagt het voor alle wachtende weken in één verzoek, en zonder de weken uit de lijst', async () => {
+    db.lijst = () => Promise.resolve([week('nu', '2026-11-23', 'pending', 'g-nu')]);
+    db.ingediend = [week('nu', '2026-11-23', 'pending', 'g-nu'), ...db.ingediend];
+    await open();
+    expect(db.zonderGevraagd.at(-1)).toEqual(['g-los', 'g-mee']);
+  });
+
+  it('zegt niets als elke week een buddy heeft', async () => {
+    db.zonder = new Set();
+    expect((await open()).tekst()).not.toContain(zonderBuddy());
+  });
+});
+
 describe('het scherm Vandaag', () => {
   it('zet het blok onder de lijst', async () => {
     const { readFileSync } = await import('node:fs');
     const bron = readFileSync('app/(tabs)/index.tsx', 'utf8');
-    expect(bron).toMatch(/<KaartenLijst v=\{v\} \/>\s*<WachtendBlok v=\{v\} \/>/);
+    expect(bron).toMatch(/<KaartenLijst v=\{v\} \/>\s*<WachtendBlok v=\{v\} onNaarDoel=/);
   });
 });

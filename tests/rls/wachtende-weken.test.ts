@@ -222,3 +222,89 @@ describe.runIf(rlsTestsConfigured)('een ingediende week blijft te beantwoorden �
     expect((await als(p.eigenaar, () => fetchWachtendeWeken(p.eigenaar.id, []))).map((w) => w.id)).toEqual([p.weekId]);
   }, TEST_TIMEOUT);
 });
+
+/**
+ * Wie er nog kan goedkeuren — QS8-1017.
+ *
+ * ⚠️ **De naad:** `fetchDoelenZonderBeoordelaar()` leest met het JWT van de eigenaar wat hij mag zien, en
+ *    `heeft_nog_beoordelaar()` (0147) is wat de database zelf gebruikt om te stempelen. Het blok op Vandaag zegt
+ *    "er is nu niemand die deze week kan goedkeuren" op grond van de eerste; klopt die niet met de tweede, dan zegt het
+ *    dat terwijl er een buddy is, of zwijgt het terwijl er niemand is. Per geval worden de twee naast elkaar gelegd.
+ */
+describe.runIf(rlsTestsConfigured)('wie er nog kan goedkeuren — QS8-1017', () => {
+  afterAll(async () => {
+    actief = null;
+    await removeTestUsers();
+  }, OPZET_TIMEOUT);
+
+  async function beide(p: Proef) {
+    const { fetchDoelenZonderBeoordelaar } = await import('../../src/modules/goals');
+    const app = await als(p.eigenaar, () => fetchDoelenZonderBeoordelaar(p.eigenaar.id, [p.doelId]));
+    const db = moet(
+      await adminDb().rpc('heeft_nog_beoordelaar', { p_goal_id: p.doelId, p_owner: p.eigenaar.id }),
+      'heeft_nog_beoordelaar',
+    );
+    return { appZegtNiemand: app.has(p.doelId), databaseZietBuddy: db };
+  }
+
+  const gevallen: readonly { naam: string; nr: number; doe: (p: Proef) => Promise<void>; niemand: boolean }[] = [
+    { naam: 'een actieve buddy', nr: 11, doe: async () => undefined, niemand: false },
+    {
+      naam: 'zelf ontkoppeld',
+      nr: 12,
+      doe: async (p) => {
+        const { ontkoppelDoelVanGroep } = await import('../../src/modules/buddies');
+        const uit = await als(p.eigenaar, () => ontkoppelDoelVanGroep(p.doelId, p.groepId));
+        if (!uit.ok) throw new Error(uit.melding);
+      },
+      niemand: true,
+    },
+    {
+      naam: 'de buddy is niet meer actief',
+      nr: 13,
+      doe: async (p) => {
+        const uit = await adminDb().from('group_members').update({ status: 'inactive' }).eq('group_id', p.groepId).eq('user_id', p.buddy.id);
+        if (uit.error) throw new Error(uit.error.message);
+      },
+      niemand: true,
+    },
+    {
+      naam: 'de groep is gearchiveerd',
+      nr: 14,
+      doe: async (p) => {
+        const uit = await adminDb().from('groups').update({ status: 'archived' }).eq('id', p.groepId);
+        if (uit.error) throw new Error(uit.error.message);
+      },
+      niemand: true,
+    },
+    {
+      naam: 'de groep slaapt',
+      nr: 15,
+      doe: async (p) => {
+        const uit = await adminDb().from('groups').update({ status: 'sleeping' }).eq('id', p.groepId);
+        if (uit.error) throw new Error(uit.error.message);
+      },
+      niemand: true,
+    },
+  ];
+
+  for (const g of gevallen) {
+    it(`${g.naam}: de app zegt wat de database ziet`, async () => {
+      const p = await proef(`wb${g.nr}`, g.nr, 2);
+      await g.doe(p);
+      expect(await beide(p)).toEqual({ appZegtNiemand: g.niemand, databaseZietBuddy: !g.niemand });
+    }, TEST_TIMEOUT);
+  }
+
+  it('een doel dat nooit gedeeld is: niemand, en zonder verzoek als er geen doelen zijn', async () => {
+    const { fetchDoelenZonderBeoordelaar } = await import('../../src/modules/goals');
+    const p = await proef('wb16', 16, 2);
+    const solo = moet(
+      await adminDb().from('goals').insert({ owner_id: p.eigenaar.id, title: 'Solo', target_date: datumOver(300) }).select('id').single(),
+      'solo',
+    );
+    const uit = await als(p.eigenaar, () => fetchDoelenZonderBeoordelaar(p.eigenaar.id, [solo.id, p.doelId]));
+    expect([...uit]).toEqual([solo.id]);
+    expect(await als(p.eigenaar, () => fetchDoelenZonderBeoordelaar(p.eigenaar.id, []))).toEqual(new Set());
+  }, TEST_TIMEOUT);
+});

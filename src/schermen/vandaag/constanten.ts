@@ -20,4 +20,6 @@ export const GEEN_WACHTENDE: {
   readonly weken: readonly Weekdoel[];
   readonly standen: ReadonlyMap<string, { readonly gedaan: number; readonly nodig: number }>;
   readonly niveaus: ReadonlyMap<string, 'floor' | 'ceiling'>;
-} = { weken: [], standen: new Map(), niveaus: new Map() };
+  /** De doelen waar nu niemand meer is die kan goedkeuren — QS8-1017. */
+  readonly zonderBeoordelaar: ReadonlySet<string>;
+} = { weken: [], standen: new Map(), niveaus: new Map(), zonderBeoordelaar: new Set() };

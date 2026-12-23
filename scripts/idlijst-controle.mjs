@@ -72,6 +72,11 @@ export const GRENZEN = {
     'aanroeper voegt er iets aan toe, en de functie heeft geen parameter die ' +
     'dat aantal stuurt. Een derde erbij is een wijziging in dát bestand, en ' +
     'die hoort deze regel mee te veranderen.',
+  'src/modules/goals/weekly.ts#goal_id':
+    '20 — `fetchDoelenZonderBeoordelaar()` krijgt de doelen van de weken uit ' +
+    '`fetchWachtendeWeken()` in ditzelfde bestand, en die draagt ' +
+    '`.limit(MAX_WACHTENDE_WEKEN)` (20). De enige aanroeper is `useWachtend()` ' +
+    'in `src/schermen/vandaag/useVandaag.ts` (QS8-1017).',
   'src/modules/goals/deadline.ts#status':
     '2 — een literal `[\'approved\', \'rejected\']` in `deadline.ts`. Kan per ' +
     'definitie niet groeien; er is geen aanroeper die er iets aan toevoegt.',
