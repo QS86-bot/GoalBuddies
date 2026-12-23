@@ -173,6 +173,40 @@ describe.skipIf(!rlsTestsConfigured)('een slapende groep kan nog keuren (QS8-105
     SETUP_TIMEOUT,
   );
 
+  /**
+   * ⚠️ Security-review van 0432 (Middel, 📏 gemeten): de wachtrij koos de oudste koppeling, ook als die groep
+   *    gearchiveerd was. De goedkeuring faalde dan op RLS, en nu een slapende groep kan keuren, lag de week nergens
+   *    vast: ze bleef voorgoed open. De buddy keurt hier met precies de groep die zijn wachtrij hem geeft.
+   */
+  it(
+    'must-allow: de wachtrij van de buddy wijst naar de slapende groep en niet naar een gearchiveerde',
+    async () => {
+      const o = await createTestUser('s-rij-o');
+      const b = await createTestUser('s-rij-b');
+      const a = await maakGroep(o, 'Oud-A');
+      const g = await maakGroep(o, 'Slaap-rij-G');
+      await wordLid(b, a);
+      await wordLid(b, g);
+      const w = await dienWeekIn(o, [a, g]);
+
+      const { data: arch, error: archFout } = await o.db.rpc('archiveer_groep', { p_group_id: a.id, p_bevestigd: true });
+      if (archFout) throw new Error(`archiveren: ${archFout.message}`);
+      expect((arch ?? {}) as { ok?: boolean }).toMatchObject({ ok: true });
+      await laatSlapen(g);
+
+      const { data, error } = await b.db.rpc('openstaande_beoordelingen', { p_limit: 20 });
+      if (error) throw new Error(`wachtrij: ${error.message}`);
+      const rij = ((data ?? []) as { completion_id: string; group_id: string }[]).find(
+        (r) => r.completion_id === w.completionId,
+      );
+      expect(rij?.group_id, 'de groep waarin de buddy nog kan keuren').toBe(g.id);
+
+      await keurGoed(b, w, { id: rij?.group_id ?? '', code: '' });
+      expect(await weekstatus(w)).toBe('approved');
+    },
+    SETUP_TIMEOUT,
+  );
+
   it(
     'must-allow: in een slapende groep keuren twee buddies goed, de week telt, en de groep blijft slapen',
     async () => {

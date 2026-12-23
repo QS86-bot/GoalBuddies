@@ -36,6 +36,7 @@ gearchiveerde groep heeft geen beoordelaars meer.
 | `noteer_beoordelaar_weg_lid()` | iemand eruit zetten in een slapende groep stempelt zoals in een actieve |
 | `noteer_ontkoppeling()` | ⚠️ aanname: ontkoppelen van een slapende groep stempelt zoals van een actieve |
 | `noteer_beoordelaar_weg_groep()` | ⚠️ aanname: stempelt bij elke overgang naar `archived`, ook vanuit `sleeping`; `active` → `sleeping` stempelt niet |
+| `openstaande_beoordelingen()` | de wachtrij van de buddy kiest de groep waarin hij keurt nooit meer uit een gearchiveerde groep. Gevonden in de security-review van deze tak: hing een doel aan een gearchiveerde groep én een slapende, dan wees de wachtrij soms naar de gearchiveerde. Goedkeuren met die groep werd geweigerd, en de week bleef voorgoed open omdat de termijn hem nu niet meer oppakt |
 | `doelenZonderBeoordelaar()` (client, `src/modules/goals/weekly.ts`) | de kopie van `heeft_nog_beoordelaar()` voor het blok op Vandaag telt een slapende groep mee; anders zegt het blok "er is niemand" terwijl de database een buddy ziet (`tests/rls/wachtende-weken.test.ts`, geval 15, legt ze naast elkaar) |
 
 ## Aannames van de bouw
@@ -45,7 +46,7 @@ gearchiveerde groep heeft geen beoordelaars meer.
   `geen_koppeling` of `geen_actieve_groep`. Dat is precies het pad dat het besluit sluit, dus de bouw sluit het mee. 📏
   Beide omwegen hebben een test, en die wordt rood met het oude lichaam.
 - **`te_beoordelen_voor()` blijft zoals hij is.** Die voedt de herinneringen, en een slapende groep krijgt geen
-  herinneringen meer (zo staat het in het systeembericht `group_sleeping`). Daarmee is de spiegel tussen die functie en
+  herinneringen meer (die functie toetst `gr.status = 'active'`). Daarmee is de spiegel tussen die functie en
   `vastgelopen_goedkeuringen()` bewust gebroken op één voorwaarde. Dat staat in het commentaar van de functie.
 - **Een week in een slapende groep waar niemand stemt, blijft dus open** tot iemand stemt of de eigenaar iets doet. Er
   komt geen herinnering. Dat volgt uit het besluit: zo'n week keurt niet meer vanzelf goed.
@@ -53,12 +54,13 @@ gearchiveerde groep heeft geen beoordelaars meer.
 
 ## Hoe het getoetst is
 
-`tests/rls/slapende-groep-keurt.test.ts`, zes tests: de twee meetscenario's, de twee omwegen (archiveren en ontkoppelen),
-een must-allow waarin een buddy eruit gaat in groep H terwijl de slapende groep G nog kan keuren (geen stempel), en een
-must-allow waarin twee buddies in een slapende groep goedkeuren (de week telt, de groep blijft slapen).
+`tests/rls/slapende-groep-keurt.test.ts`, zeven tests: de twee meetscenario's, de twee omwegen (archiveren en ontkoppelen),
+een must-allow waarin een buddy eruit gaat in groep H terwijl de slapende groep G nog kan keuren (geen stempel), een
+must-allow waarin twee buddies in een slapende groep goedkeuren (de week telt, de groep blijft slapen), en een
+must-allow dat de wachtrij naar de slapende groep wijst en niet naar een gearchiveerde.
 
 📏 Elke grendel is apart met de hand gebroken door het lichaam van vóór 0432 terug te zetten. Elke breuk maakt precies
 één test rood: `vastgelopen_goedkeuringen()` scenario 1, de lid-trigger scenario 2, `noteer_ontkoppeling()` en de
-groepstrigger hun omweg, en `heeft_nog_beoordelaar()` en `drempel_haalbaar()` allebei de must-allow met groep H.
+groepstrigger hun omweg, `heeft_nog_beoordelaar()` en `drempel_haalbaar()` allebei de must-allow met groep H, en `openstaande_beoordelingen()` met het lichaam uit 0420 de wachtrijtest.
 
 Productie (alleen gelezen, 23-12-2026): drie groepen, alle drie op `approval_rule = 'any'`. Niemand is geraakt.
