@@ -22,7 +22,7 @@ import { createContext, runInContext } from 'node:vm';
 import { describe, expect, it, vi } from 'vitest';
 
 // ⚠️ Een `.mjs` zonder eigen typings — zelfde patroon als `pwa-controle.test.ts`.
-import { schilBestand, swMetBouw } from '../../scripts/sw-lijst.mjs';
+import { BEELD_GRENS, beeldKlopt, isBeeld, schilBestand, swMetBouw } from '../../scripts/sw-lijst.mjs';
 import { zonderCommentaar } from '../../scripts/zonder-commentaar.mjs';
 
 const BRON = readFileSync(join(import.meta.dirname, '..', '..', 'public', 'sw.js'), 'utf8');
@@ -390,6 +390,11 @@ describe('versies: een nieuwe bouw vervangt de oude', () => {
       '/rest/v1/a.html',
       '//evil.example/a.html',
       '/\\evil.example/a.html',
+      // QS8-1003: lijkt een afbeelding (geen somtoets), maar is een pagina, de bundel of een Supabase-pad.
+      '/assets/../index.html#.png',
+      '/assets/%2e%2e/index.html#.png',
+      '/assets/../_expo/static/js/web/e.js#.png',
+      '/assets/../rest/v1/x?a=.png',
     ]) {
       const lijst = lijstVoor('aaaa000000000001', SCHIL);
       lijst.bestanden.push(vreemd);
@@ -467,6 +472,67 @@ describe('de grendels bij het ophalen (M4: elk ervan is met de hand rood gemaakt
     const blokken = zonderCommentaar(BRON).split(/^(?=function |if \(|self\.addEventListener)/m);
     const metPut = blokken.filter((b) => b.includes('.put(')).map((b) => /^function (\w+)/.exec(b)?.[1] ?? b.slice(0, 30));
     expect(metPut.sort()).toEqual(['bewaar', 'installeer']);
+  });
+});
+
+/** QS8-1003: de CDN van Hostinger codeert elke PNG opnieuw, en met de somtoets installeerde de schil bij niemand. */
+describe('een afbeelding wordt op type en grootte getoetst, al het andere op zijn som', () => {
+  const BOUW = 'aaaa000000000001';
+  /** De lijst hoort bij SCHIL; de server geeft op de gewijzigde paden iets anders. */
+  function hostinger(wijziging: Bestanden, caches?: ReturnType<typeof maakCaches>) {
+    const lijst = { inhoud: JSON.stringify(lijstVoor(BOUW, SCHIL)), type: 'application/json' };
+    return laadWorker({ bouw: BOUW, server: { ...SCHIL, ...wijziging, '/sw-lijst.json': lijst }, ...(caches ? { caches } : {}) });
+  }
+
+  it.each(['image/png', 'image/webp'])('een hercodeerde PNG (%s) installeert, en komt offline uit de cache', async (type) => {
+    const w = hostinger({ '/icon-192.png': { inhoud: 'PNG met eXIf', type } });
+    await levenscyclus(w, 'install');
+    w.staat.offline = true;
+    const r = await haal(w, verzoek('/icon-192.png'));
+    expect(await r!.text()).toBe('PNG met eXIf');
+  });
+
+  it.each(['/index.html', '/_expo/static/js/web/entry-abc.js', '/assets/node_modules/x/Font.123.ttf', '/manifest.json'])(
+    'een gewijzigd %s installeert niet, ook niet met een beeldtype',
+    async (pad) => {
+      const w = hostinger({ [pad]: { inhoud: 'anders', type: SCHIL[pad]!.type } });
+      await expect(levenscyclus(w, 'install')).rejects.toThrow(/does not match this build/);
+      expect(w.caches.paden()).toEqual({});
+      const beeld = hostinger({ [pad]: { inhoud: 'anders', type: 'image/png' } });
+      await expect(levenscyclus(beeld, 'install')).rejects.toThrow();
+    },
+  );
+
+  it.each([
+    ['een ander type', { inhoud: 'PNG', type: 'application/octet-stream' }],
+    ['niets', { inhoud: '', type: 'image/png' }],
+    ['te veel', { inhoud: 'x'.repeat(BEELD_GRENS + 1), type: 'image/png' }],
+  ])('een afbeelding met %s installeert niet', async (_naam, bestand) => {
+    const w = hostinger({ '/icon-192.png': bestand });
+    await expect(levenscyclus(w, 'install')).rejects.toThrow(/does not match this build/);
+    expect(w.caches.paden()).toEqual({});
+  });
+
+  // Een SVG als document kan script uitvoeren, en haar som is niet getoetst.
+  it.each(['/icon-192.png', '/assets/a.svg'])('een navigatie naar %s krijgt het netwerk, en offline de startpagina', async (pad) => {
+    const w = await geinstalleerd(BOUW, { ...SCHIL, '/assets/a.svg': { inhoud: '<svg/>', type: 'image/svg+xml' } });
+    const voor = w.netwerk.length;
+    await haal(w, verzoek(pad, { mode: 'navigate' }));
+    expect(w.netwerk.slice(voor)).toEqual([`${ORIGIN}${pad}`]);
+    w.staat.offline = true;
+    const r = await haal(w, verzoek(pad, { mode: 'navigate' }));
+    expect(await r!.text()).toContain('<title>GB</title>');
+  });
+
+  it('een afwijkende afbeelding komt nooit uit een oudere cache, een ongewijzigd JS-bestand wel', async () => {
+    const caches = maakCaches();
+    await geinstalleerd('0000000000000000', { ...SCHIL, '/icon-192.png': { inhoud: 'OUD', type: 'image/png' } }, caches);
+    const w = hostinger({}, caches);
+    await levenscyclus(w, 'install');
+    expect(w.netwerk).toContain(`${ORIGIN}/icon-192.png`);
+    expect(w.netwerk).not.toContain(`${ORIGIN}/_expo/static/js/web/entry-abc.js`);
+    w.staat.offline = true;
+    expect(await (await haal(w, verzoek('/icon-192.png')))!.text()).toBe('PNG');
   });
 });
 
@@ -556,6 +622,13 @@ describe('de regel staat twee keer, en ze zeggen hetzelfde', () => {
     '/assets/a.png',
     '/assets/a.json',
     '/icon-192.png',
+    '/badge-72.png',
+    '/assets/a.svg',
+    '/assets/a.JPEG',
+    '/assets/a.ico',
+    '/assets/a.webp',
+    '/elders/a.png',
+    '/a.png.html',
     '/manifest.json',
     '/sw.js',
     '/sw-lijst.json',
@@ -565,7 +638,22 @@ describe('de regel staat twee keer, en ze zeggen hetzelfde', () => {
 
   it.each(PADEN)('%s', (pad) => {
     const w = laadWorker({ bouw: 'x', server: {} });
-    const { magUitCache, isHtml } = w.context as unknown as { magUitCache: (p: string) => boolean; isHtml: (p: string) => boolean };
-    expect(magUitCache(pad) || isHtml(pad)).toBe(schilBestand(pad));
+    const sw = w.context as unknown as Record<'magUitCache' | 'isHtml' | 'isBeeld', (p: string) => boolean>;
+    expect(sw.magUitCache(pad) || sw.isHtml(pad)).toBe(schilBestand(pad));
+    expect(sw.isBeeld(pad)).toBe(isBeeld(pad));
+  });
+
+  it.each([
+    ['image/png', 1],
+    ['IMAGE/WEBP', BEELD_GRENS],
+    ['image/png', BEELD_GRENS + 1],
+    ['image/png', 0],
+    ['text/html', 10],
+    ['text/html; x=image/png', 10],
+    [null, 10],
+  ] as const)('beeldKlopt(%s, %i)', (type, grootte) => {
+    const w = laadWorker({ bouw: 'x', server: {} });
+    const sw = w.context as unknown as { beeldKlopt: (t: string | null, n: number) => boolean };
+    expect(sw.beeldKlopt(type, grootte)).toBe(beeldKlopt(type, grootte));
   });
 });

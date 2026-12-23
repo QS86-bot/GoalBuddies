@@ -29,7 +29,7 @@ export function MetProfiel({ children }: { readonly children: ReactNode }) {
       isEmpty={() => true}
       onRetry={herlaad}
       empty={{
-        title: t('onboarding.profiel_leeg_titel'),
+        symbool: 'onbekend', title: t('onboarding.profiel_leeg_titel'),
         body: t('onboarding.profiel_leeg_tekst'),
         action: { label: t('laden.opnieuw'), onPress: herlaad },
       }}
