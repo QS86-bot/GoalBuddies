@@ -1,7 +1,7 @@
 -- 0431_het_puntenplafond_wordt_bij_het_lezen_geteld_en_niets_schrijft_het_doel_nog.sql — QS8-1040: een wijziging van een weekdoel schrijft het doel niet meer, dus de rij verschuift niet.
 --
--- ⚠️ Migratienummer VOORLOPIG (ronde 2, 23-12-2026). Deze tak bevat #1054 (QS8-1022), waarvan de 0369 hier 0424
---    heet. De batchsessie zet de definitieve nummers. ⚠️ Deze migratie moet ná die van QS8-1022 blijven: komt
+-- ⚠️ Nummer van de batch van ronde 2 (was 0420). Bevat #1054 (QS8-1022, batch 0424). ⚠️ Deze migratie moet ná
+--    0424 blijven: komt
 --    die erna, dan maakt haar `create or replace` `recalc_goal_max_points()` opnieuw aan, met een verwijzing naar
 --    de kolom die hier wegvalt (security-review QS8-1040, L2).
 --
