@@ -27,6 +27,7 @@ import {
   useTerug,
   Wachtbalk,
   Sectie,
+  Toelichting,
   Knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
@@ -247,7 +248,7 @@ export default function PlanUitEenZin() {
                       <Button variant="stil" block onPress={zelfInvullen}>
                         {t('wachten.liever_zelf')}
                       </Button>
-                      <Caption>{t('wachten.liever_zelf_uitleg')}</Caption>
+                      <Toelichting onderwerp={t('wachten.liever_zelf')} tekst={t('wachten.liever_zelf_uitleg')} />
                     </>
                   }
                 />
@@ -257,7 +258,7 @@ export default function PlanUitEenZin() {
             {stand.fase === 'mislukt' ? (
               <Card nested>
                 <Caption danger>{stand.melding}</Caption>
-                <Body muted>{t('plan.terugval_uitleg')}</Body>
+                <Toelichting onderwerp={t('plan.zelf_invullen')} tekst={t('plan.terugval_uitleg')} />
                 <Button variant="secundair" block onPress={zelfInvullen}>
                   {t('plan.zelf_invullen')}
                 </Button>
