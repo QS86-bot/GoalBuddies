@@ -6,6 +6,7 @@ import { reportError } from '../../lib/observability';
 import { t } from '../../shared/i18n';
 
 import type { Resultaat } from './api';
+import { iedereenInKlassement } from './klassement-poort';
 
 /**
  * De toestemming per lid: mag de groep meer van je zien — QS8-925, migratie 0367.
@@ -39,6 +40,8 @@ export interface Groepstoestemming {
   readonly beantwoordOp: string | null;
   /** Zou een ja in deze groep mogen? `false` voor een teamgroep en een groep met onbekenden. */
   readonly kanVragen: boolean;
+  /** Sta je hier in het klassement, ook als je nee zegt (MC7, QS8-959)? */
+  readonly altijdInKlassement: boolean;
 }
 
 const rpcDb = (): SupabaseClient => supabase() as unknown as SupabaseClient;
@@ -53,13 +56,34 @@ export async function fetchGroepstoestemmingen(groupId?: string): Promise<readon
     throw new Error(t('toestemming.laden_mislukt'));
   }
   const rijen = z.array(rijSchema).parse(data ?? []);
+  const altijd = await groepenMetOudKlassement(rijen.map((r) => r.group_id));
   return rijen.map((r) => ({
     groupId: r.group_id,
     groepsnaam: r.group_name,
     antwoord: r.antwoord,
     beantwoordOp: r.beantwoord_op,
     kanVragen: r.kan_vragen,
+    altijdInKlassement: altijd.has(r.group_id),
   }));
+}
+
+/**
+ * De groepen waar elk lid in het klassement staat, los van zijn antwoord.
+ *
+ * ⚠️ Mislukt dit, dan werpt het. De vraag tonen zonder die zin laat iemand nee zeggen in de mening dat hij er dan uit is.
+ * ⚠️ `select('*')` en geen kolomnaam: een server van vóór 0368 kent `klassement_vanaf_ja` niet, en ontbreken is de oude regel.
+ */
+async function groepenMetOudKlassement(ids: readonly string[]): Promise<ReadonlySet<string>> {
+  if (ids.length === 0) return new Set();
+  const { data, error } = await rpcDb().from('groups').select('*').in('id', [...ids]).eq('klassement_aan', true).limit(ids.length);
+  if (error) {
+    reportError(error, 'groups.consent_read');
+    throw new Error(t('toestemming.laden_mislukt'));
+  }
+  const rijen = z
+    .array(z.object({ id: z.string(), klassement_aan: z.boolean(), klassement_vanaf_ja: z.boolean().optional() }))
+    .parse(data ?? []);
+  return new Set(rijen.filter(iedereenInKlassement).map((r) => r.id));
 }
 
 /** Leg je antwoord vast. `unchanged` telt als gelukt: de gewenste stand staat er al. */

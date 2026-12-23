@@ -185,6 +185,7 @@ export {
   toonVindbaarZin,
   kijkerOntbreekt,
   leesVanafJa,
+  vervaltBijArchiveren,
   klassementPlek,
   type KlassementPlek,
   type KlassementUitkomstVorm,

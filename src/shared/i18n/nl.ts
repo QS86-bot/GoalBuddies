@@ -952,6 +952,8 @@ export const nl = {
   'bevestiging.groep_archiveren.uitleg':
     'Niemand kan er daarna nog iets in doen: geen berichten, geen weekafsluitingen, geen nieuwe leden. Lezen kan wel: de chat en de weekafsluitingen blijven voor de leden gewoon te openen, en de reeksen van je buddies blijven kloppen. Als beheerder kun je de groep later weer terughalen.',
   'bevestiging.groep_archiveren.knop': 'Ja, archiveer deze groep',
+  'beheer.archief_opnieuw': 'Iedereen kiest daarna opnieuw of de groep meer mag zien, en het klassement begint opnieuw.',
+  'beheer.archief_opnieuw_oud': 'Iedereen kiest daarna opnieuw of de groep meer mag zien.',
   'beheer.archief_titel': 'Groep archiveren',
   'beheer.archief_uitleg':
     'Is deze groep klaar, dan sluit je hem hiermee af. Niemand kan er nog iets in doen; teruglezen blijft voor alle leden mogelijk.',
@@ -4266,6 +4268,7 @@ export const nl = {
   'toestemming.punt_klassement': 'je punten in het klassement, als de groep dat heeft',
   'toestemming.punt_porren': 'en ze mogen je een porretje geven',
   'toestemming.afleiden': 'Wie het niet deelt, ziet de groep niet anders dan nu. Na een tijd kunnen anderen wel vermoeden dat je het niet deelt.',
+  'toestemming.afleiden_klassement': 'Heeft de groep een klassement, dan zien anderen meteen dat je er niet in staat.',
   'toestemming.niet': 'Je notities, je foto’s en je persoonlijke puntentotaal blijven van jou. Ook wie later lid wordt, ziet dit.',
   'toestemming.vraag_uitleg': 'Zeg je nee, dan verandert er niets aan wat de groep nu ziet. Je antwoord wordt niet aan de groep gemeld. Intrekken kan altijd in Instellingen, bij Privacy en groepen.',
   'toestemming.standaard_uitleg': 'Dit hoort bij deze groep, bovenop de keuze hierboven. Wil je het niet, zet het dan uit in Instellingen, bij Privacy en groepen.',
@@ -4273,7 +4276,8 @@ export const nl = {
   'toestemming.ja': 'Ja, dat mag',
   'toestemming.nee': 'Nee, houd het zo',
   'toestemming.instelling_titel': 'Wat je groepen van je zien',
-  'toestemming.instelling_uitleg': 'Per groep kies je of de groep meer van je ziet. Wat iemand al gezien heeft, kun je niet terughalen.',
+  'toestemming.instelling_uitleg': 'Per groep kies je of de groep meer van je ziet. Wat iemand al gezien heeft, kun je niet terughalen. Zet je het uit en later weer aan, dan begint je stand in het klassement opnieuw.',
+  'toestemming.oud_klassement': 'Het klassement van deze groep bestond al. Daar sta je in, ook als je nee zegt.',
   'toestemming.instelling_leeg': 'Je zit nog in geen groep waarvoor je dit kunt kiezen.',
   'toestemming.stand_ja': 'Deze groep ziet meer van je',
   'toestemming.stand_nee': 'Deze groep ziet niet meer van je',

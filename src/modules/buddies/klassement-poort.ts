@@ -50,6 +50,23 @@ export function toonVindbaarZin(groep: KlassementGroep, beheerder: boolean): boo
 }
 
 /**
+ * Wat vervalt er als deze groep gearchiveerd en teruggehaald wordt (MC6, QS8-959)? Ieders antwoord op "mag de groep meer
+ * zien" (0367), en daarmee de stand in een klassement dat vanaf het ja telt. Een klassement met de oude regel loopt door,
+ * en een groep waar niemand een ja kan geven verliest niets: daar hoort de zin niet.
+ */
+export function vervaltBijArchiveren(groep: KlassementGroep): 'antwoord_en_stand' | 'antwoord' | null {
+  if (typeof groep.organization_id === 'string' || groep.automatisch || groep.ooit_vindbaar !== false) return null;
+  return leesVanafJa(groep) ? 'antwoord_en_stand' : 'antwoord';
+}
+
+/**
+ * Staat elk lid in dit klassement, ook wie nee zegt (h10, MC7 van QS8-959)? Alleen waar het klassement al bestond en aan staat.
+ */
+export function iedereenInKlassement(groep: { klassement_aan: boolean; klassement_vanaf_ja?: boolean | undefined }): boolean {
+  return groep.klassement_aan && groep.klassement_vanaf_ja !== true;
+}
+
+/**
  * Staat de kijker zelf niet in een lijst die hij wel ziet (MC4, QS8-959)? Bij een afgekapte lijst is dat niet te zeggen.
  */
 export function kijkerOntbreekt(leden: readonly string[], volledig: boolean, mijnId: string): boolean {

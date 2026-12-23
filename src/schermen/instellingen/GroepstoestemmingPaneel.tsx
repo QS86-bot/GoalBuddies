@@ -66,6 +66,7 @@ function Groepsregel({ rij, onGewijzigd }: { readonly rij: Groepstoestemming; re
       <Body>{rij.groepsnaam}</Body>
       <Schakelaar aan={aan} disabled={bezig} label={t('toestemming.schakel', { groep: rij.groepsnaam })} onPress={() => void wissel()} />
       <Caption>{stand}</Caption>
+      {rij.altijdInKlassement ? <Caption>{t('toestemming.oud_klassement')}</Caption> : null}
       {fout === null ? null : <Caption danger>{fout}</Caption>}
     </View>
   );

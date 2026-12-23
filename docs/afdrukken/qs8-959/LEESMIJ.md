@@ -16,5 +16,16 @@ Elk blad toont dezelfde plek in uiterlijk B donker, B licht, C (baai) donker en 
 | `10-nieuwe-groep` | de zin over het klassement bij een nieuwe groep |
 | `11-uitnodiging` | de zin over het klassement op de uitnodiging |
 
+Ronde 2, na MC5 tot en met MC8 (bladen 1 tot en met 11 zijn akkoord en ongewijzigd):
+
+| blad | wat het laat zien |
+|---|---|
+| `12-vraag-nieuwe-regel` | de vraag op de groepspagina, met de zin van MC5 |
+| `13-vraag-oude-regel` | dezelfde vraag in een groep waar het klassement al bestond: de zin van MC7 op die plek |
+| `14-instellingen-boven` | Instellingen, Privacy en groepen: de zin van MC8 in de uitleg |
+| `14-instellingen` | dezelfde kaart verder naar beneden: MC5, en MC7 alleen bij "Al jaren samen" |
+| `15-archiveren-bevestigen` | archiveren met de zin van MC6 |
+| `16-terughalen-bevestigen` | terughalen met de zin van MC6 |
+
 De echte app (webexport) met echte rijen uit een lokale database waarop alle migraties staan; de namen zijn verzonnen. Alleen de
 inlogsessie en de uiterlijkvoorkeur zijn nagebootst. Niet bekeken: een breed scherm, Engels, en een echt toestel.

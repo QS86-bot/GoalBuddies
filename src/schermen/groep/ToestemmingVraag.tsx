@@ -35,7 +35,7 @@ export function ToestemmingVraag({ groupId }: { readonly groupId: string }) {
   return (
     <Card>
       <Sectie kop={t('toestemming.titel')}>
-        <ToestemmingUitleg />
+        <ToestemmingUitleg altijdInKlassement={stand.altijdInKlassement} />
         <Caption>{t('toestemming.vraag_uitleg')}</Caption>
         <Button variant="secundair" block busy={bezig === 'ja'} disabled={bezig !== null} onPress={() => void antwoord('ja')}>
           {t('toestemming.ja')}

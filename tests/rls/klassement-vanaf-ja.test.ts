@@ -219,6 +219,28 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'klassem
       expect(await standen(bram, g)).toEqual({ [anna.id]: 5, [bram.id]: 0 });
     }, TEST_TIMEOUT);
 
+    it('archiveren en terughalen: ieder antwoord vervalt en de stand begint opnieuw; de oude regel houdt haar punten (h14, MC6)', async () => {
+      const nieuw = await maakGroep(anna, 'Vanaf-ja-archief', [bram]);
+      const oud = await maakGroep(anna, 'Vanaf-ja-archief-oud', [bram]);
+      await oudeKlassementregel(oud);
+      for (const g of [nieuw, oud]) {
+        await antwoord(anna, g, 'ja');
+        await antwoord(bram, g, 'nee');
+        jaVan(anna, g, '5 days');
+        boek(anna, g, 2, '1 day');
+        for (const naam of ['archiveer_groep', 'heropen_groep'] as const) {
+          const { data, error } = await anna.db.rpc(naam, { p_group_id: g, p_bevestigd: true });
+          expect(error).toBeNull();
+          expect((data as Uitkomst).ok, JSON.stringify(data)).toBe(true);
+        }
+        expect(psql(`select count(*) from groep_toestemming where group_id = '${g}'`)).toBe('0');
+      }
+      expect(await standen(bram, nieuw)).toEqual({});
+      await antwoord(anna, nieuw, 'ja');
+      expect(await standen(bram, nieuw)).toEqual({ [anna.id]: 0 });
+      expect(await standen(bram, oud)).toEqual({ [anna.id]: 2, [bram.id]: 0 });
+    }, TEST_TIMEOUT);
+
     it('een groep die vindbaar begint of wordt heeft geen klassement, en een beheerder zet de regel niet zelf (MC3)', async () => {
       const g = await maakGroep(anna, 'Vanaf-ja-regel', []);
       const zelf = await anna.db.from('groups').update({ klassement_vanaf_ja: false } as never).eq('id', g);

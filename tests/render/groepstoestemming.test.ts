@@ -18,11 +18,26 @@ const db = vi.hoisted(() => ({
   antwoord: null as 'ja' | 'nee' | null,
   kanVragen: true,
   faalt: false,
+  groepen: [] as Record<string, unknown>[],
+  groepenFaalt: false,
   aanroepen: [] as unknown[],
 }));
 
 vi.mock('@/lib/supabase', () => ({
   supabase: () => ({
+    // Alleen de groepen waar het klassement aan staat, zoals de query vraagt.
+    from: () => ({
+      select: () => ({
+        in: (_kolom: string, ids: string[]) => ({
+          eq: (kolom: string, waarde: unknown) => ({
+            limit: async () =>
+              db.groepenFaalt
+                ? { data: null, error: { message: 'weg' } }
+                : { data: db.groepen.filter((g) => ids.includes(String(g.id)) && g[kolom] === waarde), error: null },
+          }),
+        }),
+      }),
+    }),
     rpc: async (naam: string, args: Record<string, unknown>) => {
       if (db.faalt) return { data: null, error: { message: 'weg' } };
       if (naam === 'mijn_groepstoestemmingen') {
@@ -55,6 +70,8 @@ beforeEach(() => {
   db.antwoord = null;
   db.kanVragen = true;
   db.faalt = false;
+  db.groepen = [];
+  db.groepenFaalt = false;
   db.aanroepen = [];
 });
 afterEach(() => ruimAllesOp());
@@ -83,6 +100,34 @@ describe('de vraag en de instelling', () => {
     ruimAllesOp();
 
     expect((await vraag()).tekst()).toBe('');
+  });
+
+  // MC5 en MC7 van QS8-959. IJKING (met de hand, 23-12-2026): `iedereenInKlassement` altijd onwaar -> 'oude regel' rood; altijd
+  // waar bij aan -> 'nieuwe regel' rood; de `throw` in `groepenMetOudKlassement` weg -> 'mislukt de vraag' rood.
+  it('klassement met de nieuwe regel, uit of er niet: zonder ja sta je er niet in, en dat zegt de vraag', async () => {
+    for (const groepen of [[], [{ id: 'g-1', klassement_aan: true, klassement_vanaf_ja: true }], [{ id: 'g-1', klassement_aan: false, klassement_vanaf_ja: false }]]) {
+      db.groepen = groepen;
+      const kaart = await vraag();
+      expect(kaart.tekst()).toContain(t('toestemming.afleiden_klassement'));
+      expect(kaart.tekst()).not.toContain(t('toestemming.oud_klassement'));
+      ruimAllesOp();
+    }
+  });
+
+  it.each([{ klassement_vanaf_ja: false }, {}])('klassement met de oude regel (%j): je staat erin, ook bij nee, in de vraag en in Instellingen', async (regel) => {
+    db.groepen = [{ id: 'g-1', klassement_aan: true, ...regel }];
+    const kaart = await vraag();
+    expect(kaart.tekst()).toContain(t('toestemming.oud_klassement'));
+    expect(kaart.tekst()).not.toContain(t('toestemming.afleiden_klassement'));
+    ruimAllesOp();
+    expect((await paneel()).tekst()).toContain(t('toestemming.oud_klassement'));
+  });
+
+  it('is niet te lezen welke regel geldt, dan mislukt de vraag in plaats van de zin weg te laten', async () => {
+    db.groepenFaalt = true;
+    const kaart = await vraag();
+    expect(kaart.tekst()).toContain(t('toestemming.laden_mislukt'));
+    expect(kaart.tekst()).not.toContain(t('toestemming.nee'));
   });
 
   it('zonder antwoord staat de schakelaar uit', async () => {

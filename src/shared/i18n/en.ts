@@ -2240,6 +2240,8 @@ export const en: Record<Sleutel, string> = {
   'bevestiging.groep_archiveren.uitleg':
     'Nobody can do anything in it afterwards: no messages, no week reviews, no new members. Reading still works: the chat and the week reviews stay open to members, and your buddies\u2019 streaks remain correct. As an admin you can bring the group back later.',
   'bevestiging.groep_archiveren.knop': 'Yes, archive this group',
+  'beheer.archief_opnieuw': 'After that, everyone chooses again whether the group may see more, and the leaderboard starts over.',
+  'beheer.archief_opnieuw_oud': 'After that, everyone chooses again whether the group may see more.',
   'beheer.archief_titel': 'Archive group',
   'beheer.archief_uitleg':
     'If this group is finished, this is how you close it. Nobody can do anything in it any more; every member can still read back through it.',
@@ -3621,6 +3623,7 @@ export const en: Record<Sleutel, string> = {
   'toestemming.punt_klassement': 'your points on the leaderboard, if the group has one',
   'toestemming.punt_porren': 'and they can give you a nudge',
   'toestemming.afleiden': 'The group sees someone who does not share this no differently than now. After a while others may still guess that you do not share it.',
+  'toestemming.afleiden_klassement': 'If the group has a leaderboard, others see right away that you are not on it.',
   'toestemming.niet': 'Your notes, your photos and your personal points total stay yours. Anyone who joins later sees this too.',
   'toestemming.vraag_uitleg': 'If you say no, nothing changes about what the group sees now. The group is not told what you answered. You can withdraw at any time in Settings, under Privacy and groups.',
   'toestemming.standaard_uitleg': 'This comes with this group, on top of the choice above. If you do not want it, turn it off in Settings, under Privacy and groups.',
@@ -3628,7 +3631,8 @@ export const en: Record<Sleutel, string> = {
   'toestemming.ja': 'Yes, they can',
   'toestemming.nee': 'No, keep it as it is',
   'toestemming.instelling_titel': 'What your groups see of you',
-  'toestemming.instelling_uitleg': 'For each group you choose whether it sees more of you. What someone has already seen cannot be taken back.',
+  'toestemming.instelling_uitleg': 'For each group you choose whether it sees more of you. What someone has already seen cannot be taken back. If you turn it off and on again later, your place on the leaderboard starts over.',
+  'toestemming.oud_klassement': 'This group already had its leaderboard. You are on it, even if you say no.',
   'toestemming.instelling_leeg': 'You are not in a group where you can choose this yet.',
   'toestemming.stand_ja': 'This group sees more of you',
   'toestemming.stand_nee': 'This group does not see more of you',

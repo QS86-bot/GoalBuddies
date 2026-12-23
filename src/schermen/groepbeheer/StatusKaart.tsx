@@ -1,11 +1,19 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
-import { archiveerGroep, heropenGroep } from '@/modules/buddies';
+import { archiveerGroep, heropenGroep, vervaltBijArchiveren } from '@/modules/buddies';
 import { t } from '@/shared/i18n';
 import { Bevestiging, bevestigingen, Button, Caption, Card, Sectie } from '@/shared/ui';
 
 import type { BeheerContext } from './context';
+
+/** De prijs van archiveren en terughalen, in allebei de bevestigingen (MC6, QS8-959). */
+function metVervalt(tekst: ReturnType<typeof bevestigingen>['groepArchiveren'], ctx: BeheerContext) {
+  const wat = vervaltBijArchiveren(ctx.groep);
+  if (wat === null) return tekst;
+  const zin = t(wat === 'antwoord' ? 'beheer.archief_opnieuw_oud' : 'beheer.archief_opnieuw');
+  return { ...tekst, uitleg: `${tekst.uitleg} ${zin}` };
+}
 
 /**
  * Archiveren, met het tegenovergestelde eronder voor een gearchiveerde groep.
@@ -40,7 +48,7 @@ function ArchiefKaart({ ctx }: { readonly ctx: BeheerContext }) {
         <Caption>{t('beheer.archief_waarschuwing')}</Caption>
         {vraag ? (
           <Bevestiging
-            tekst={bevestigingen().groepArchiveren}
+            tekst={metVervalt(bevestigingen().groepArchiveren, ctx)}
             bezig={bezig}
             onBevestig={() => void archiveer()}
             onAnnuleer={() => setVraag(false)}
@@ -84,7 +92,7 @@ function HeropenKaart({ ctx }: { readonly ctx: BeheerContext }) {
       <Sectie kop={t('beheer.heropen_titel')} hulp={t('beheer.heropen_uitleg')} hulpNormaal>
         {vraag ? (
           <Bevestiging
-            tekst={bevestigingen().groepHeropenen}
+            tekst={metVervalt(bevestigingen().groepHeropenen, ctx)}
             bezig={bezig}
             onBevestig={() => void heropen()}
             onAnnuleer={() => setVraag(false)}
