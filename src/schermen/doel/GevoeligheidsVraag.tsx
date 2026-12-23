@@ -55,7 +55,7 @@ export function GevoeligKeuzeVeld({
   return (
     <Choice<GevoeligKeuze>
       label={t('gevoelig.vraag')}
-      hint={t('gevoelig.uitleg')}
+      hint={t('gevoelig.uitleg_bewaard')}
       opties={[
         { waarde: 'ja', label: t('gevoelig.ja') },
         { waarde: 'nee', label: t('gevoelig.nee') },
