@@ -19,10 +19,10 @@ import { zoekExport } from '../browser/nep-app';
  * Met de hand gebroken (23-12-2026), één mutatie per grendel:
  *   - `EXPO_PUBLIC_SENTRY_DSN: ''` uit `browsertest.yml` → alleen "de workflow bouwt" rood;
  *   - `globalSetup` uit de groep `browser` → alleen "de groep browser draait de controle" rood;
- *   - de sleutel niet meer zoeken → "de standaardsleutel" rood;
+ *   - de sleutel niet meer zoeken → "de standaardsleutel", "de setup werpt" en "zoekExport weigert" rood;
  *   - het DSN-patroon weg → "een eigen DSN" rood;
  *   - `_EXPORT`-mappen niet meer meenemen in de setup → "de setup werpt" rood;
- *   - `reden ??= dsnReden(map)` uit `zoekExport` → "zoekExport weigert" rood;
+ *   - `reden ??= dsnReden(map)` uit `zoekExport` → "zoekExport weigert" en "elke eigen opzoeking" rood;
  *   - `dsnReden(EXPORT)` uit `tabbladen.test.ts` → "elke eigen opzoeking" rood.
  */
 
