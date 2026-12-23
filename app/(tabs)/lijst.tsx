@@ -21,13 +21,15 @@ import { toonMoment, type TimeZone } from '@/shared/time';
 import {
   AsyncView,
   Bevestiging,
-  Body,
   Button,
   Caption,
   Card,
   Choice,
   Field,
   Paginakop,
+  Pictogramknop,
+  Regel,
+  Regellijst,
   Screen,
   bevestigingen,
   useAsync,
@@ -80,7 +82,7 @@ export default function Lijst() {
         data={lijst.pagina}
         isEmpty={() => lijst.rijen.length === 0}
         onRetry={lijst.herlaad}
-        empty={{ title: t('lijst.leeg_titel'), body: t('lijst.leeg_tekst') }}
+        empty={{ symbool: 'lijst', title: t('lijst.leeg_titel'), body: t('lijst.leeg_tekst') }}
       >
         {() => (
           <Takenlijst
@@ -180,14 +182,14 @@ function Invoer({
       />
       <View style={styles.voet}>
         <Caption>{t('lijst.teller', { n: tekens, max: TAAK_MAX })}</Caption>
-        <Button
-          variant="primair"
-          busy={bezig}
+        <Pictogramknop
+          glyph="plus"
+          tekst={t('lijst.toevoegen')}
+          accessibilityLabel={t('lijst.toevoegen')}
+          laden={bezig}
           disabled={tekens === 0 || tekens > TAAK_MAX}
           onPress={() => void voegToe()}
-        >
-          {t('lijst.toevoegen')}
-        </Button>
+        />
       </View>
     </Card>
   );
@@ -229,18 +231,22 @@ function Takenlijst({
 
   return (
     <View style={styles.lijst}>
-      {rijen.map((taak) => (
-        <TaakRegel
-          key={taak.id}
-          taak={taak}
-          groepen={groepen}
-          tz={tz}
-          vorige={buur(open, taak, -1)}
-          volgende={buur(open, taak, +1)}
-          onGewijzigd={onGewijzigd}
-          onFout={onFout}
-        />
-      ))}
+      <Card>
+        <Regellijst>
+          {rijen.map((taak) => (
+            <TaakRegel
+              key={taak.id}
+              taak={taak}
+              groepen={groepen}
+              tz={tz}
+              vorige={buur(open, taak, -1)}
+              volgende={buur(open, taak, +1)}
+              onGewijzigd={onGewijzigd}
+              onFout={onFout}
+            />
+          ))}
+        </Regellijst>
+      </Card>
 
       {meer ? (
         <>
@@ -316,7 +322,6 @@ function TaakRegel({
 }) {
   const [wijzigt, setWijzigt] = useState(false);
   const [bezig, setBezig] = useState(false);
-  const af = taak.done_at !== null;
 
   const voer = (handeling: () => Promise<Uitkomst>) =>
     void voerUit(handeling, { bezig, setBezig, onFout, onGewijzigd });
@@ -331,23 +336,70 @@ function TaakRegel({
   }
 
   return (
-    <Card>
-      <Body muted={af} doorgestreept={af}>
-        {taak.body}
-      </Body>
-      <Afgerond doneAt={taak.done_at} tz={tz} />
+    <TaakWeergave
+      taak={taak}
+      groepen={groepen}
+      tz={tz}
+      bezig={bezig}
+      vorige={vorige}
+      volgende={volgende}
+      voer={voer}
+      onHernoem={() => setWijzigt(true)}
+    />
+  );
+}
+
+/**
+ * De regel zelf, los van de bewerkstand.
+ *
+ * ⚠️ QS8-898: het vinkje staat in het vak links (`Regel`) en is geen knop meer in de rij eronder. De staat blijft
+ *    in woorden staan (de datum in `meta`) en in `aria-checked`; een streep alleen is voor een schermlezer niets.
+ */
+function TaakWeergave({
+  taak,
+  groepen,
+  tz,
+  bezig,
+  vorige,
+  volgende,
+  voer,
+  onHernoem,
+}: {
+  readonly taak: Taak;
+  readonly groepen: readonly Lijstgroep[];
+  readonly tz: TimeZone | null;
+  readonly bezig: boolean;
+  readonly vorige: Taak | null;
+  readonly volgende: Taak | null;
+  readonly voer: (handeling: () => Promise<Uitkomst>) => void;
+  readonly onHernoem: () => void;
+}) {
+  const af = taak.done_at !== null;
+
+  return (
+    <Regel
+      markering={{
+        soort: 'vinkje',
+        aan: af,
+        bezig,
+        onWissel: () => voer(() => zetAfgevinkt(taak.id, !af)),
+      }}
+      titel={taak.body}
+      meta={<Afgerond doneAt={taak.done_at} tz={tz} />}
+      acties={
+        <Regelvoet
+          titel={taak.body}
+          bezig={bezig}
+          vorige={vorige}
+          volgende={volgende}
+          onVerzet={(buurman) => voer(() => verzetTaak(taak, buurman))}
+          onHernoem={onHernoem}
+          onWeg={() => voer(() => verwijderTaak(taak.id))}
+        />
+      }
+    >
       <Deelblok taak={taak} groepen={groepen} bezig={bezig} onDeel={(g) => voer(() => deelTaak(taak.id, g))} />
-      <Regelvoet
-        af={af}
-        bezig={bezig}
-        vorige={vorige}
-        volgende={volgende}
-        onAfvinken={() => voer(() => zetAfgevinkt(taak.id, !af))}
-        onVerzet={(buurman) => voer(() => verzetTaak(taak, buurman))}
-        onHernoem={() => setWijzigt(true)}
-        onWeg={() => voer(() => verwijderTaak(taak.id))}
-      />
-    </Card>
+    </Regel>
   );
 }
 
@@ -423,20 +475,18 @@ function Hernoemen({
  *    werd `regel15:controle` rood.
  */
 function Regelvoet({
-  af,
+  titel,
   bezig,
   vorige,
   volgende,
-  onAfvinken,
   onVerzet,
   onHernoem,
   onWeg,
 }: {
-  readonly af: boolean;
+  readonly titel: string;
   readonly bezig: boolean;
   readonly vorige: Taak | null;
   readonly volgende: Taak | null;
-  readonly onAfvinken: () => void;
   readonly onVerzet: (buurman: Taak) => void;
   readonly onHernoem: () => void;
   readonly onWeg: () => void;
@@ -456,11 +506,10 @@ function Regelvoet({
 
   return (
     <Regelknoppen
-      af={af}
+      titel={titel}
       bezig={bezig}
       vorige={vorige}
       volgende={volgende}
-      onAfvinken={onAfvinken}
       onVerzet={onVerzet}
       onHernoem={onHernoem}
       onWeg={() => setVraagt(true)}
@@ -559,13 +608,19 @@ function Deelblok({
     return (
       <View style={styles.knoppen}>
         <Caption>{t('lijst.deel_uit')}</Caption>
-        <Button
-          variant="stil"
+        {/*
+          ⚠️ **Symbool met tekst, en bij één groep noemt de tekst de groep vóór de tik** (QS8-912, besluit van Quinten,
+             domeinregel 7). Bij één groep deelt deze tik meteen — er is geen bevestiging bijgekomen — en dan staat
+             er "Gedeeld met {groep}" met een knop om het terug te draaien. Bij meerdere groepen opent de tik
+             `Groepskeuze`, met de uitleg wat de groep ziet.
+        */}
+        <Pictogramknop
+          glyph="share-variant-outline"
+          tekst={enige === undefined ? t('lijst.deel_knop') : t('lijst.deel_met_label', { groep: enige.name })}
           disabled={bezig}
+          accessibilityLabel={enige === undefined ? t('lijst.deel_knop') : t('lijst.deel_met_label', { groep: enige.name })}
           onPress={() => (enige !== undefined ? onDeel(enige.id) : setKiest(true))}
-        >
-          {t('lijst.deel_knop')}
-        </Button>
+        />
       </View>
     );
   }
@@ -599,70 +654,65 @@ function Groepskeuze({
         disabled={bezig}
         hint={gekozen === undefined ? t('lijst.deel_kies_eerst') : undefined}
       />
-      <Button
-        variant="secundair"
-        busy={bezig}
+      <Pictogramknop
+        glyph="share-variant-outline"
+        tekst={gekozen === undefined ? t('lijst.deel_knop') : t('lijst.deel_met_label', { groep: gekozen.name })}
+        laden={bezig}
         disabled={gekozen === undefined}
+        accessibilityLabel={gekozen === undefined ? t('lijst.deel_knop') : t('lijst.deel_met_label', { groep: gekozen.name })}
         onPress={() => {
           if (gekozen !== undefined) onKies(gekozen.id);
         }}
-      >
-        {t('lijst.deel_knop')}
-      </Button>
+      />
     </Card>
   );
 }
 
-/** De vier knoppen onder een regel. Apart, want vier knoppen is geen regel. */
+/** De vier knoppen onder een regel (het vinkje staat in het vak links). Apart, want vier knoppen is geen regel. */
 function Regelknoppen({
-  af,
+  titel,
   bezig,
   vorige,
   volgende,
-  onAfvinken,
   onVerzet,
   onHernoem,
   onWeg,
 }: {
-  readonly af: boolean;
+  readonly titel: string;
   readonly bezig: boolean;
   readonly vorige: Taak | null;
   readonly volgende: Taak | null;
-  readonly onAfvinken: () => void;
   readonly onVerzet: (buurman: Taak) => void;
   readonly onHernoem: () => void;
   readonly onWeg: () => void;
 }) {
   return (
     <View style={styles.knoppen}>
-      <Button variant="secundair" busy={bezig} onPress={onAfvinken}>
-        {af ? t('lijst.ontvinken') : t('lijst.afvinken')}
-      </Button>
       {/*
         ⚠️ De buur gaat mee in de aanroep en niet als vlag ernaast. Zo kan een
            knop die aan staat geen buur missen: `disabled` en `onPress` lezen
            dezelfde waarde.
       */}
-      <Button
-        variant="stil"
+      <Pictogramknop
+        glyph="arrow-up"
+        accessibilityLabel={t('lijst.omhoog_label', { titel })}
         disabled={bezig || vorige === null}
         onPress={() => vorige !== null && onVerzet(vorige)}
-      >
-        {t('lijst.omhoog')}
-      </Button>
-      <Button
-        variant="stil"
+      />
+      <Pictogramknop
+        glyph="arrow-down"
+        accessibilityLabel={t('lijst.omlaag_label', { titel })}
         disabled={bezig || volgende === null}
         onPress={() => volgende !== null && onVerzet(volgende)}
-      >
-        {t('lijst.omlaag')}
-      </Button>
-      <Button variant="stil" disabled={bezig} onPress={onHernoem}>
-        {t('lijst.hernoemen')}
-      </Button>
-      <Button variant="stil" disabled={bezig} onPress={onWeg}>
-        {t('lijst.verwijderen')}
-      </Button>
+      />
+      <Pictogramknop glyph="pencil-outline" accessibilityLabel={t('lijst.hernoemen_label', { titel })} disabled={bezig} onPress={onHernoem} />
+      <Pictogramknop
+        glyph="trash-can-outline"
+        variant="gevaar"
+        accessibilityLabel={t('lijst.verwijderen_label', { titel })}
+        disabled={bezig}
+        onPress={onWeg}
+      />
     </View>
   );
 }

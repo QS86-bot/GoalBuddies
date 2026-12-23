@@ -18,6 +18,7 @@ import { radius, space, useTheme } from '../theme';
 import { focusRing } from './a11y';
 import { Button } from './Button';
 import { keuzeEigenschappen } from './keuze-aria';
+import { Pictogramknop } from './Pictogramknop';
 import { Caption, Subheading } from './Text';
 
 /**
@@ -241,21 +242,17 @@ function Maandkop({
 }) {
   return (
     <View style={styles.maandrij}>
-      <Button
-        variant="stil"
+      <Pictogramknop
+        glyph="chevron-left"
         onPress={() => onMaand(maandErbij(maand, -1))}
         accessibilityLabel={t('datumkeuze.vorige_maand')}
-      >
-        {'<'}
-      </Button>
+      />
       <Subheading>{toonMaand(maand, taal)}</Subheading>
-      <Button
-        variant="stil"
+      <Pictogramknop
+        glyph="chevron-right"
         onPress={() => onMaand(maandErbij(maand, 1))}
         accessibilityLabel={t('datumkeuze.volgende_maand')}
-      >
-        {'>'}
-      </Button>
+      />
     </View>
   );
 }
@@ -315,9 +312,13 @@ function Kalenderpaneel({
            verplicht veld leegmaakt, levert een foutmelding op en geen keuze.
       */}
       {!optioneel ? null : (
-        <Button variant="stil" block onPress={() => onKies('')}>
-          {t('datumkeuze.wissen')}
-        </Button>
+        <Pictogramknop
+          glyph="close-circle-outline"
+          block
+          tekst={t('datumkeuze.wissen')}
+          accessibilityLabel={t('datumkeuze.wissen')}
+          onPress={() => onKies('')}
+        />
       )}
     </View>
   );

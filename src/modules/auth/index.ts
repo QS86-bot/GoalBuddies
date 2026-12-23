@@ -11,6 +11,8 @@ export {
   type Uitkomst,
 } from './api';
 
+export { OAUTH_GOOGLE_VLAG, oauthProviders } from './oauth-aanbod';
+
 export {
   AVATAR_BUCKET,
   AVATAR_GELDIGHEID_S,
@@ -25,6 +27,7 @@ export {
 } from './avatar';
 
 export { SessionProvider, useSession } from './SessionProvider';
+export { PerAccount } from './PerAccount';
 export { ProfielProvider, useProfiel, type AfrondOpties } from './ProfielProvider';
 export { useTijdzoneSync } from './useTijdzoneSync';
 export { moetSynchroniseren } from './tijdzonesync-regel';

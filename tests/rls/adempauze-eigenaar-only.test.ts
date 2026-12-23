@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { addDays, localDateIn, now, type IsoDate, type TimeZone } from '../../src/shared/time';
 
 import {
+  koppelDoel,
   adminDb,
   anonDb,
   createTestUser,
@@ -66,6 +67,8 @@ const REGISTER: Readonly<Record<string, string>> = {
     'SECURITY DEFINER, alleen service_role (0335, QS8-687); leest `breathers` van de eigenaar die hij afsluit, om een verstreken week vrij te stellen in plaats van gemist te boeken, en geeft geen rij terug.',
   annuleer_adempauze:
     'SECURITY DEFINER; leest en verwijdert alleen de eigen rij (`user_id = v_uid`).',
+  open_adempauzeroutes:
+    'SECURITY DEFINER (QS8-874, 0357); leest alleen eigen rijen (`user_id = v_uid`, op een eigen doel) voor dezelfde overlapcontrole als `plan_adempauze()`, en geeft per doel alleen terug óf er nog een route is, nooit een pauze.',
 };
 
 interface Wereld {
@@ -116,7 +119,7 @@ describe.skipIf(!rlsTestsConfigured)('een adempauze is van jou alleen', () => {
         .select('id')
         .single();
       if (d.error || d.data === null) throw new Error(`doel ${titel}: ${d.error?.message}`);
-      const k = await eigenaar.db.from('goal_group_links').insert({ goal_id: d.data.id, group_id: groep });
+      const k = await koppelDoel(eigenaar.db, { goal_id: d.data.id, group_id: groep });
       if (k.error) throw new Error(`koppeling ${titel}: ${k.error.message}`);
       return d.data.id;
     };

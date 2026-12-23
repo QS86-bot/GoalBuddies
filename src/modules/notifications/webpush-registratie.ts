@@ -1,6 +1,7 @@
 import { naarBase64url, vanBase64url } from './webpush-crypto';
 import type { PushBron } from './tokens';
-import { ABONNEER_TERMIJN_MS, binnenTermijn, LEES_TERMIJN_MS, REGISTREER_TERMIJN_MS } from './termijn';
+import { binnenTermijn } from '../../shared/termijn';
+import { ABONNEER_TERMIJN_MS, LEES_TERMIJN_MS, REGISTREER_TERMIJN_MS } from './termijn';
 
 /**
  * Web push aanzetten en het abonnement omzetten naar een pushtoken — QS8-124.
@@ -131,9 +132,37 @@ async function registreerWorker(): Promise<ServiceWorkerRegistration | null> {
   try {
     // ⚠️ Met een termijn (QS8-857): bleef `register()` hangen, dan draaide de knop
     //    eeuwig "bezig", terwijl de toestemming al gegeven was.
-    return await binnenTermijn(navigator.serviceWorker.register(SERVICE_WORKER_PAD), REGISTREER_TERMIJN_MS, null);
+    // ⚠️ QS8-916: dezelfde opties als `installeerWerker()` in `src/shared/werker`. Het is één
+    //    registratie; zonder ze zette deze aanroep `updateViaCache` terug naar de standaard.
+    return await binnenTermijn(
+      navigator.serviceWorker.register(SERVICE_WORKER_PAD, { scope: '/', updateViaCache: 'none' }),
+      REGISTREER_TERMIJN_MS,
+      null,
+    );
   } catch {
     return null;
+  }
+}
+
+/**
+ * Wacht tot de worker actief is, met een termijn — QS8-916 (security-review, M1).
+ *
+ * ⚠️ Sinds de worker ook de app-schil installeert, kan een eerste installatie
+ *    seconden duren (alle schilbestanden op zijn som getoetst). `subscribe()`
+ *    zonder actieve worker weigert. Wie bij het eerste bezoek meteen op
+ *    "meldingen aanzetten" drukt, viel daar vóór deze wacht in. Mislukt de
+ *    installatie, dan komt er geen actieve worker en zegt de termijn `mislukt`.
+ *
+ *    Een registratie zonder `installing` of `waiting` heeft niets om op te
+ *    wachten: dan is hij actief, of de browser zegt het zelf bij `subscribe()`.
+ */
+async function wachtOpActieveWorker(registratie: ServiceWorkerRegistration): Promise<boolean> {
+  if (registratie.active || !(registratie.installing || registratie.waiting)) return true;
+  try {
+    const klaar = navigator.serviceWorker.ready.then(() => true);
+    return await binnenTermijn(klaar, REGISTREER_TERMIJN_MS, false);
+  } catch {
+    return false;
   }
 }
 
@@ -180,6 +209,7 @@ export async function zetMeldingenAan(sleutel: string | undefined): Promise<Aanz
 
   const registratie = await registreerWorker();
   if (registratie === null) return { ok: false, reden: 'mislukt' };
+  if (!(await wachtOpActieveWorker(registratie))) return { ok: false, reden: 'mislukt' };
 
   try {
     const abonnement = await binnenTermijn(

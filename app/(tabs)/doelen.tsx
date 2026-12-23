@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useProfiel, useSession } from '@/modules/auth';
 import {
@@ -12,22 +12,26 @@ import {
   type Risico,
 } from '@/modules/goals';
 import { Belofteverwijzing, verwijzingsdoel } from '@/schermen/belofte';
-import { opmaaktaal, t } from '@/shared/i18n';
-import { space, useTheme } from '@/shared/theme';
+import { opmaaktaal, t, tAantal } from '@/shared/i18n';
+import { space } from '@/shared/theme';
 import { localDateIn, now, toonDatum } from '@/shared/time';
 import {
   AsyncView,
   useAsync,
-  Body,
   Button,
+  Pictogramknop,
   Caption,
   CategorieMerk,
   Card,
   MilestoneProgress,
   RisicoBadge,
+  risicoToon,
   Paginakop,
+  Regel,
+  Regellijst,
   Screen,
-  Subheading,
+  type Markering,
+  type StipVorm,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -139,9 +143,21 @@ export default function Doelen() {
         doelId={verwijzingsdoel({ paginaNr, totaal: pagina?.totaal, doelIds: rijen.map((d) => d.id) })}
       />
 
-      <Button variant="primair" block onPress={() => router.push('/doel/plan')}>
-        {t('doelen.nieuw')}
-      </Button>
+      <Pictogramknop
+        glyph="plus"
+        block
+        tekst={t('doelen.nieuw')}
+        accessibilityLabel={t('doelen.nieuw')}
+        onPress={() => router.push('/doel/plan')}
+      />
+
+      <Pictogramknop
+        glyph="magnify"
+        block
+        tekst={t('doelen.sjablonen')}
+        accessibilityLabel={t('doelen.sjablonen')}
+        onPress={() => router.push('/doel/sjablonen')}
+      />
 
       {/*
         ⚠️ **Het formulier blijft, als bewuste tweede keuze.** De kop van
@@ -161,21 +177,25 @@ export default function Doelen() {
         isEmpty={() => rijen.length === 0}
         onRetry={herlaad}
         empty={{
-          title: t('doelen.leeg_titel'),
+          symbool: 'doelen', title: t('doelen.leeg_titel'),
           body: t('doelen.leeg_tekst'),
         }}
       >
         {() => (
           <View style={styles.lijst}>
-            {rijen.map((doel) => (
-              <DoelKaart
-                key={doel.id}
-                doel={doel}
-                vandaag={vandaag}
-                risico={risicos.get(doel.id) ?? null}
-                onOpen={() => router.push(`/doel/${doel.id}`)}
-              />
-            ))}
+            <Card>
+              <Regellijst>
+                {rijen.map((doel) => (
+                  <DoelKaart
+                    key={doel.id}
+                    doel={doel}
+                    vandaag={vandaag}
+                    risico={risicos.get(doel.id) ?? null}
+                    onOpen={() => router.push(`/doel/${doel.id}`)}
+                  />
+                ))}
+              </Regellijst>
+            </Card>
 
             {meer ? (
               <>
@@ -201,6 +221,14 @@ export default function Doelen() {
   );
 }
 
+/** De vorm van de stip bij een risicostand: vier vormen, zodat kleur niet de enige drager is. */
+const RISICOVORM: Record<Risico['stand'], StipVorm> = {
+  on_track: 'cirkel',
+  at_risk: 'ring',
+  behind: 'driehoek',
+  unreachable: 'ruit',
+};
+
 function DoelKaart({
   doel,
   vandaag,
@@ -213,65 +241,53 @@ function DoelKaart({
   readonly risico: Risico | null;
   readonly onOpen: () => void;
 }) {
-  const theme = useTheme();
-
   const categorie = categorieLabels()[(doel.category ?? 'other') as Categorie];
   const verstreken = vandaag !== null && doel.target_date !== null && doel.target_date < vandaag;
 
+  // ⚠️ Zonder rij tonen we niets (een leeg vak). Een doel dat vanmorgen is aangemaakt heeft nog geen stand — de
+  //    radar draait bij de rollover en bij een goedkeuring — en een groene stip die niets gemeten heeft is erger
+  //    dan geen stip. De stip is eigenaar-only, net als `goal_risk`: dit is het eigen doelenscherm.
+  const markering: Markering =
+    risico === null
+      ? { soort: 'leeg' }
+      : { soort: 'stip', toon: risicoToon(risico.stand), vorm: RISICOVORM[risico.stand] };
+
   return (
-    <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={doel.title ?? t('doelen.doel')}>
-      <Card>
-        <View style={styles.kop}>
-          <Subheading>{doel.title}</Subheading>
+    <Regel
+      markering={markering}
+      titel={doel.title ?? t('doelen.doel')}
+      // ⚠️ Prominent en niet weggestopt (QS8-36). Bij een doel van zes maanden is identiteit de enige brandstof
+      //    die zo lang meegaat.
+      omschrijving={doel.identity_statement ? `\u201C${doel.identity_statement}\u201D` : null}
+      onPress={onOpen}
+      meta={
+        <>
           {/*
-            ⚠️ Het gebied als pictogram in de kleur van zijn familie — QS8-255.
-               De kleur groepeert, het pictogram onderscheidt, en het label staat
-               er nog steeds in tekst bij: de kleur draagt niets dat niet ook te
-               lezen is.
+            ⚠️ Het gebied als pictogram in de kleur van zijn familie — QS8-255. De kleur groepeert, het
+               pictogram onderscheidt, en het label staat er nog steeds in tekst bij.
           */}
           <CategorieMerk categorie={doel.category ?? 'other'} label={categorie} />
-        </View>
-
-        {doel.identity_statement ? (
-          // ⚠️ Prominent en niet weggestopt (QS8-36). Bij een doel van zes
-          //    maanden is identiteit de enige brandstof die zo lang meegaat.
-          <Body muted>&ldquo;{doel.identity_statement}&rdquo;</Body>
-        ) : null}
-
-        <MilestoneProgress done={doel.milestones_done ?? 0} total={doel.milestones_total ?? 0} />
-
-        {/*
-          ⚠️ Zonder rij tonen we niets. Een doel dat vanmorgen is aangemaakt
-             heeft nog geen stand — de radar draait bij de rollover en bij een
-             goedkeuring — en een groen vinkje dat niets gemeten heeft is erger
-             dan geen vinkje.
-        */}
-        {risico === null ? null : <RisicoBadge stand={risico.stand} />}
-
-        <View style={styles.voet}>
+          {risico === null ? null : <RisicoBadge stand={risico.stand} />}
           <Caption>{t('doelen.streefdatum', { datum: toonDatum(doel.target_date ?? '', opmaaktaal()) })}</Caption>
           {verstreken ? (
-            // Rood mag hier: dit is deadline-risico, het enige waar die kleur
-            // voor is. Niet voor een gemiste week (domeinregel 7).
+            // Rood mag hier: dit is deadline-risico, het enige waar die kleur voor is. Niet voor een gemiste
+            // week (domeinregel 7).
             <Caption muted={false} danger>
               {t('doelen.datum_verstreken')}
             </Caption>
           ) : (
-            <Caption>{t('doelen.weken_afgerond', { n: doel.weekly_approved ?? 0 })}</Caption>
+            <Caption>{tAantal('doelen.weken_afgerond', doel.weekly_approved ?? 0)}</Caption>
           )}
-        </View>
-
-        <View style={[styles.streep, { backgroundColor: theme.colors.border }]} />
-      </Card>
-    </Pressable>
+        </>
+      }
+    >
+      <MilestoneProgress done={doel.milestones_done ?? 0} total={doel.milestones_total ?? 0} />
+    </Regel>
   );
 }
 
 const styles = StyleSheet.create({
   lijst: { gap: space.blokGap },
-  kop: { gap: 2 },
-  voet: { flexDirection: 'row', justifyContent: 'space-between', gap: space.blokGap },
-  streep: { height: 1, marginTop: 2 },
 });
 
 // ⚠️ QS8-705: een renderfout op dit tabblad is een foutstaat met herstelknop en

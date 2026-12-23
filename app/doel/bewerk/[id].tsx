@@ -12,16 +12,15 @@ import { opmaaktaal, t } from '@/shared/i18n';
 import { toonDatum } from '@/shared/time';
 import {
   AsyncView,
-  Body,
   Button,
   Caption,
   Card,
   GegroepeerdeKeuze,
   Field,
   Screen,
-  Subheading,
   useAsync,
   useTerug,
+  Sectie,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -70,7 +69,7 @@ export default function DoelBewerken() {
         isEmpty={(d) => d === null}
         onRetry={herlaad}
         empty={{
-          title: t('doelbewerken.leeg_titel'),
+          symbool: 'onbekend', title: t('doelbewerken.leeg_titel'),
           body: t('doelbewerken.leeg_tekst'),
         }}
       >
@@ -165,8 +164,7 @@ function Formulier({ doel, onKlaar }: FormulierProps) {
         />
 
         {/* ⚠️ Geen datumveld, maar wel uitleg. Zie de kop van dit bestand. */}
-        <Subheading>{t('doelbewerken.streefdatum_kop')}</Subheading>
-        <Body muted>{t('doelbewerken.streefdatum_uitleg', { datum: toonDatum(doel.target_date, opmaaktaal()) })}</Body>
+        <Sectie kop={t('doelbewerken.streefdatum_kop')} hulp={t('doelbewerken.streefdatum_uitleg', { datum: toonDatum(doel.target_date, opmaaktaal()) })} />
       </Card>
 
       <Card nested>

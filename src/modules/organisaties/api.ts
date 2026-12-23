@@ -349,6 +349,58 @@ export async function zetLidUit(organisatieId: string, userId: string): Promise<
   return weigering(data, t('organisatie.uitzetten_mislukt')) ?? { ok: true, waarde: true };
 }
 
+/**
+ * Een lid tot beheerder benoemen (0318, QS8-879). De server toetst de rol; elke
+ * weigering behalve de dagteller is `niet_toegestaan`.
+ */
+export async function benoemBeheerder(organisatieId: string, userId: string): Promise<Resultaat<true>> {
+  const ids = uuidSchema.safeParse(organisatieId).success && uuidSchema.safeParse(userId).success;
+  if (!ids) return { ok: false, melding: t('organisatie.benoemen_mislukt') };
+
+  const { data, error } = await supabase().rpc('benoem_organisatiebeheerder', {
+    p_organization_id: organisatieId,
+    p_user_id: userId,
+  });
+  if (error) {
+    reportError(error, 'organisaties.benoemen', { organization_id: organisatieId });
+    return { ok: false, melding: t('organisatie.benoemen_mislukt') };
+  }
+  return (
+    weigering(data, t('organisatie.benoemen_mislukt'), t('organisatie.rate_limited_rollen')) ?? {
+      ok: true,
+      waarde: true,
+    }
+  );
+}
+
+/**
+ * Zelf terugtreden als beheerder (0318, QS8-879).
+ *
+ * ⚠️ `laatste_beheerder` krijgt hier een eigen zin met de uitweg: de gedeelde
+ *    zin in `meldingen()` gaat over verlaten en klopt hier niet.
+ */
+export async function treedTerugAlsBeheerder(organisatieId: string): Promise<Resultaat<true>> {
+  if (!uuidSchema.safeParse(organisatieId).success) {
+    return { ok: false, melding: t('organisatie.terugtreden_mislukt') };
+  }
+  const { data, error } = await supabase().rpc('treed_terug_als_organisatiebeheerder', {
+    p_organization_id: organisatieId,
+  });
+  if (error) {
+    reportError(error, 'organisaties.terugtreden', { organization_id: organisatieId });
+    return { ok: false, melding: t('organisatie.terugtreden_mislukt') };
+  }
+  if (uitkomstVan(data).reason === 'laatste_beheerder') {
+    return { ok: false, melding: t('organisatie.terugtreden_laatste_beheerder') };
+  }
+  return (
+    weigering(data, t('organisatie.terugtreden_mislukt'), t('organisatie.rate_limited_rollen')) ?? {
+      ok: true,
+      waarde: true,
+    }
+  );
+}
+
 export async function verlaatOrganisatie(organisatieId: string): Promise<Resultaat<true>> {
   const { data, error } = await supabase().rpc('verlaat_organisatie', {
     p_organization_id: organisatieId,

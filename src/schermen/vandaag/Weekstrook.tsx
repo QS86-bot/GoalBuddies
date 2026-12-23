@@ -41,7 +41,7 @@ export function WeekstrookBlok({ v }: { readonly v: Gegevens }) {
     );
   }
 
-  const dagen = weekstrook(start, v.vandaagLokaal, actieveDagen(v.afvinkingen, v.dagzetten));
+  const dagen = weekstrook(start, v.vandaagLokaal, actieveDagen(v.weekAfvinkingen, v.dagzetten));
   const leeg = !dagen.some((d) => d.actief);
 
   return (
@@ -53,7 +53,7 @@ export function WeekstrookBlok({ v }: { readonly v: Gegevens }) {
       </View>
       {v.error !== null && v.error !== undefined ? (
         <Caption>{t('weekstrook.fout')}</Caption>
-      ) : leeg && !v.loading && v.afvinkingen !== undefined ? (
+      ) : leeg && !v.loading && v.weekAfvinkingen !== undefined ? (
         <Caption>{t('weekstrook.leeg')}</Caption>
       ) : null}
     </View>
@@ -93,5 +93,5 @@ const styles = StyleSheet.create({
   rij: { flexDirection: 'row', justifyContent: 'space-between', gap: 4 },
   dag: { alignItems: 'center', gap: 4, flex: 1 },
   cirkel: { width: 30, height: 30, borderRadius: radius.pill, borderWidth: 1.5 },
-  streepje: { width: 14, height: 3, borderRadius: 2 },
+  streepje: { width: 14, height: 3, borderRadius: radius.sm },
 });

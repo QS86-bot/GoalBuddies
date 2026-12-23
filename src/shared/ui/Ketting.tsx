@@ -7,7 +7,8 @@ import { radius, useTheme } from '../theme';
 import { useReducedMotion } from './a11y';
 import { bewegingsStijl } from './beweging';
 import { kettingLabel, kettingVulling } from './metrics';
-import { Caption, Subheading } from './Text';
+import { Sectie } from './Sectie';
+import { Caption } from './Text';
 
 /**
  * De Ketting — QS8-80. De gedeelde teller van de groep.
@@ -67,6 +68,9 @@ export function Ketting({ stand, toonSchakels = true }: Props) {
   const bolletjes = toonSchakels && stand.inAanmerking > 0 && stand.inAanmerking <= MAX_BOLLETJES;
 
   return (
+    <View style={styles.blok}>
+      {/* De kop staat buiten de progressbar: een kop in een progressbar is voor een schermlezer presentatief. */}
+      <Sectie symbool="ketting" kop={t('ketting.kop')} hulp={kettingLabel(stand)} />
     <View
       style={styles.blok}
       accessibilityRole="progressbar"
@@ -76,10 +80,6 @@ export function Ketting({ stand, toonSchakels = true }: Props) {
       accessibilityLabel={t('ketting.a11y', { stand: kettingLabel(stand) })}
       accessibilityValue={{ min: 0, max: 100, now: percentage }}
     >
-      <View style={styles.kop}>
-        <Subheading>{t('ketting.kop')}</Subheading>
-        <Caption>{kettingLabel(stand)}</Caption>
-      </View>
 
       {bolletjes ? (
         <View style={styles.schakels}>
@@ -125,12 +125,12 @@ export function Ketting({ stand, toonSchakels = true }: Props) {
         <Caption>{t('ketting.opdagen_uitleg')}</Caption>
       )}
     </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   blok: { gap: 7 },
-  kop: { gap: 2 },
   schakels: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
   schakel: { width: 22, height: 10, borderRadius: radius.pill },
   spoor: { height: 10, borderRadius: radius.pill, overflow: 'hidden' },

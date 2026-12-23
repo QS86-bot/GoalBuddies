@@ -16,7 +16,7 @@ import {
 } from '@/modules/goals';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { localDateOf, toonDatum, type IsoDate, type UserClock } from '@/shared/time';
-import { Bevestiging, bevestigingen, Body, Button, Caption, Card, Subheading } from '@/shared/ui';
+import { Bevestiging, bevestigingen, Body, Button, Caption, Card, Kaartkop, Subheading, Sectie } from '@/shared/ui';
 
 import { styles } from './stijlen';
 
@@ -109,20 +109,20 @@ export function GetuigenisBlok({ getuigenissen }: { readonly getuigenissen: read
 
   return (
     <Card>
-      <Subheading>{t('getuigenis.titel')}</Subheading>
-      <Body muted>{t('getuigenis.uitleg')}</Body>
+      <Sectie symbool="getuigenis" kop={t('getuigenis.titel')} hulp={t('getuigenis.uitleg')}>
 
-      {getuigenissen.map((g) => (
-        <Card nested key={g.id}>
-          <Subheading>
-            {t('getuigenis.van', { naam: g.eigenaar_naam || t('commitment.begunstigde.naamloos') })}
-          </Subheading>
-          <Body>{g.body}</Body>
-          <Caption>
-            {g.status === 'resolved' ? t('getuigenis.afgehandeld') : t('getuigenis.verschuldigd')}
-          </Caption>
-        </Card>
-      ))}
+        {getuigenissen.map((g) => (
+          <Card nested key={g.id}>
+            <Subheading>
+              {t('getuigenis.van', { naam: g.eigenaar_naam || t('commitment.begunstigde.naamloos') })}
+            </Subheading>
+            <Body>{g.body}</Body>
+            <Caption>
+              {g.status === 'resolved' ? t('getuigenis.afgehandeld') : t('getuigenis.verschuldigd')}
+            </Caption>
+          </Card>
+        ))}
+      </Sectie>
     </Card>
   );
 }
@@ -133,27 +133,28 @@ export function BadgeBlok({ badges }: { readonly badges: readonly VerdiendeBadge
 
   return (
     <Card>
-      <Subheading>{t('badge.kop')}</Subheading>
+      <Sectie symbool="gedaan" kop={t('badge.kop')}>
 
-      {badges.length === 0 ? (
-        <Body muted>{t('badge.nog_geen')}</Body>
-      ) : (
-        <>
-          {badges.map((verdiend) => (
-            <Card nested key={verdiend.badge}>
-              <Subheading>{namen[verdiend.badge]}</Subheading>
-              <Caption>{uitleg[verdiend.badge]}</Caption>
-            </Card>
-          ))}
+        {badges.length === 0 ? (
+          <Body muted>{t('badge.nog_geen')}</Body>
+        ) : (
+          <>
+            {badges.map((verdiend) => (
+              <Card nested key={verdiend.badge}>
+                <Subheading>{namen[verdiend.badge]}</Subheading>
+                <Caption>{uitleg[verdiend.badge]}</Caption>
+              </Card>
+            ))}
 
-          {/*
-            ⚠️ Onderaan en alleen als er iets staat. Deze zin legt uit waaróm een
-               badge blijft staan als een reeks breekt — precies het moment waarop
-               iemand anders zou denken dat hij hem kwijt is.
-          */}
-          <Caption>{t('badge.blijven_staan')}</Caption>
-        </>
-      )}
+            {/*
+              ⚠️ Onderaan en alleen als er iets staat. Deze zin legt uit waaróm een
+                 badge blijft staan als een reeks breekt — precies het moment waarop
+                 iemand anders zou denken dat hij hem kwijt is.
+            */}
+            <Caption>{t('badge.blijven_staan')}</Caption>
+          </>
+        )}
+      </Sectie>
     </Card>
   );
 }
@@ -183,7 +184,7 @@ export function OpenstaandBlok({
 
   return (
     <Card nested>
-      <Subheading>{t('vandaag.openstaand')}</Subheading>
+      <Kaartkop symbool="openstaand">{t('vandaag.openstaand')}</Kaartkop>
       {/*
         ⚠️ De tekst zegt wat doorschuiven wél en níét doet. Vóór migratie 0045
            repareerde doorschuiven je reeks, en wie dat nog denkt, komt bedrogen

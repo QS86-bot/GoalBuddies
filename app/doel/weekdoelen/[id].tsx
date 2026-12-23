@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { type ComponentProps, useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { fetchJob, vraagWeekdoelen, weekdoelenUit, werkJobAf, type VoorstelWeekdoel } from '@/modules/ai';
@@ -15,20 +15,23 @@ import {
   type InterviewInvoer,
   type Mijlpaal,
 } from '@/modules/goals';
-import { t } from '@/shared/i18n';
+import { t, tAantal } from '@/shared/i18n';
 import { space } from '@/shared/theme';
 import {
   AsyncView,
   Body,
   Button,
+  Pictogramknop,
   Caption,
   Card,
   Screen,
+  Sectie,
   Subheading,
   useAsync,
   Wachtbalk,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
+import { MetProfiel } from '@/schermen/profiel';
 
 /**
  * Weekstappen laten genereren onder één mijlpaal — QS8-41, PRD 3.4.
@@ -91,7 +94,7 @@ export default function Weekdoelcoach() {
         isEmpty={(s) => s.doel === null || s.mijlpaal === null}
         onRetry={herlaad}
         empty={{
-          title: t('weekcoach.leeg_titel'),
+          symbool: 'onbekend', title: t('weekcoach.leeg_titel'),
           body: t('weekcoach.leeg_tekst'),
         }}
       >
@@ -104,7 +107,7 @@ export default function Weekdoelcoach() {
                 <Caption>{t('weekcoach.zelfde_tien')}</Caption>
               </Card>
 
-              <Genereren doel={s.doel} mijlpaal={s.mijlpaal} antwoorden={s.antwoorden} />
+              <GenererenMetProfiel doel={s.doel} mijlpaal={s.mijlpaal} antwoorden={s.antwoorden} />
             </View>
           )
         }
@@ -119,6 +122,15 @@ export default function Weekdoelcoach() {
         {t('nav.naar_overzicht')}
       </Button>
     </Screen>
+  );
+}
+
+/** Zonder profiel is er geen klok, en dan deed de knop om een plan over te nemen stil niets (QS8-950). */
+function GenererenMetProfiel(props: ComponentProps<typeof Genereren>) {
+  return (
+    <MetProfiel>
+      <Genereren {...props} />
+    </MetProfiel>
   );
 }
 
@@ -365,8 +377,7 @@ function Genereren({
   if (stand.fase === 'mislukt') {
     return (
       <Card nested>
-        <Subheading>{t('weekcoach.lukte_niet')}</Subheading>
-        <Body muted>{stand.melding}</Body>
+        <Sectie kop={t('weekcoach.lukte_niet')} hulp={stand.melding} hulpNormaal>
 
         {/*
           ⚠️ Een weg terug naar handmatig, en niet alleen een foutmelding.
@@ -378,17 +389,17 @@ function Genereren({
           <Button variant="primair" onPress={() => router.replace(`/doel/${doel.id}`)}>
             {t('weekcoach.zelf_toevoegen')}
           </Button>
-          <Button
-            variant="stil"
+          <Pictogramknop
+            glyph="refresh"
+            accessibilityLabel={t('weekcoach.opnieuw')}
             onPress={() => {
               const volgende = ronde + 1;
               setRonde(volgende);
               void start(volgende);
             }}
-          >
-            {t('weekcoach.opnieuw')}
-          </Button>
+          />
         </View>
+        </Sectie>
       </Card>
     );
   }
@@ -397,14 +408,16 @@ function Genereren({
     return (
       <View style={styles.blokken}>
         <Card nested>
-          <Subheading>{t('weekcoach.voorstellen', { aantal: stand.voorstellen.length })}</Subheading>
+          <Sectie
+            kop={tAantal('weekcoach.voorstellen', stand.voorstellen.length)}
+            hulp={t('weekcoach.een_per_week')}
+          >
           {/*
             ⚠️ Deze zin legde tot QS8-203 uit waarom er géén verzamelknop stond.
                Hij staat er nog, maar nu als uitleg bij de knop eronder: de
                stappen zijn nog steeds voor opeenvolgende weken, alleen hoef je er
                niet meer elke week voor terug te komen.
           */}
-          <Body muted>{t('weekcoach.een_per_week')}</Body>
 
           {/*
             ⚠️ **De knop die tot 31-08-2026 met opzet niet bestond** — QS8-203,
@@ -430,6 +443,7 @@ function Genereren({
               <Caption>{t('weekplan.neem_over_uitleg')}</Caption>
             </>
           )}
+          </Sectie>
         </Card>
 
         {stand.voorstellen.map((voorstel, index) => (

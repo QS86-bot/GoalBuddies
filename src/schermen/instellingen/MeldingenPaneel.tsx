@@ -28,7 +28,7 @@ import { huidigInstallatieadvies } from '@/shared/pwa';
 import { opmaaktaal, t, type Sleutel } from '@/shared/i18n';
 
 import { toonTijd, verschovenUur } from '@/shared/time';
-import { Body, Button, Caption, Card, Choice, Field, Subheading } from '@/shared/ui';
+import { Body, Button, Caption, Card, Choice, Field, Subheading, Sectie } from '@/shared/ui';
 
 /** Het opslaan van de herinnering: bezig, fout en "bewaard" op één plek. */
 function useHerinneringBewaren(userId: string, onOpgeslagen: (profiel: ProfielRij) => void) {
@@ -375,34 +375,34 @@ export function MeldingsoortenInstelling({
 
   return (
     <Card>
-      <Subheading>{t('meldingsoort.titel')}</Subheading>
-      <Body muted>{t('meldingsoort.uitleg')}</Body>
+      <Sectie kop={t('meldingsoort.titel')} hulp={t('meldingsoort.uitleg')}>
 
-      {/* ⚠️ `commitment_reverted` valt hier ook af: hij deelt zijn kolom met
-          `commitment_witness`, en twee schakelaars voor één kolom overschrijven
-          elkaar (QS8-321). De uitsluiting staat in `Zichtbaar` hierboven, zodat
-          `tsc` klaagt zodra iemand hem tóch als eigen soort wil tonen. */}
-      {MELDINGSOORTEN.filter(
-        (s): s is Zichtbaar => s !== 'nudge' && s !== 'commitment_reverted' && s !== 'group_digest',
-      ).map((soort) => {
-        // `Zichtbaar` sluit group_digest uit; de kolom ontbreekt in de types tot 0310 is uitgerold.
-        const kolom = VOORKEUR_PER_SOORT[soort] as Exclude<
-          (typeof VOORKEUR_PER_SOORT)[Melding],
-          'notify_group_digest'
-        >;
-        return (
-          <MeldingsoortRij
-            key={soort}
-            sleutel={MELDINGSOORT_TEKST[soort]}
-            aan={profiel[kolom] !== false}
-            bezig={bezig === soort}
-            onZet={(nieuw) => void zet(soort, nieuw)}
-          />
-        );
-      })}
+        {/* ⚠️ `commitment_reverted` valt hier ook af: hij deelt zijn kolom met
+            `commitment_witness`, en twee schakelaars voor één kolom overschrijven
+            elkaar (QS8-321). De uitsluiting staat in `Zichtbaar` hierboven, zodat
+            `tsc` klaagt zodra iemand hem tóch als eigen soort wil tonen. */}
+        {MELDINGSOORTEN.filter(
+          (s): s is Zichtbaar => s !== 'nudge' && s !== 'commitment_reverted' && s !== 'group_digest',
+        ).map((soort) => {
+          // `Zichtbaar` sluit group_digest uit; de kolom ontbreekt in de types tot 0310 is uitgerold.
+          const kolom = VOORKEUR_PER_SOORT[soort] as Exclude<
+            (typeof VOORKEUR_PER_SOORT)[Melding],
+            'notify_group_digest'
+          >;
+          return (
+            <MeldingsoortRij
+              key={soort}
+              sleutel={MELDINGSOORT_TEKST[soort]}
+              aan={profiel[kolom] !== false}
+              bezig={bezig === soort}
+              onZet={(nieuw) => void zet(soort, nieuw)}
+            />
+          );
+        })}
 
-      <Caption>{t('meldingsoort.getuige_uitleg')}</Caption>
-      {fout === null ? null : <Caption danger>{fout}</Caption>}
+        <Caption>{t('meldingsoort.getuige_uitleg')}</Caption>
+        {fout === null ? null : <Caption danger>{fout}</Caption>}
+      </Sectie>
     </Card>
   );
 }
@@ -657,38 +657,38 @@ export function StilleUrenInstelling({
 
   return (
     <Card>
-      <Subheading>{t('stilteuren.titel')}</Subheading>
-      <Body muted>{t('stilteuren.uitleg')}</Body>
+      <Sectie kop={t('stilteuren.titel')} hulp={t('stilteuren.uitleg')}>
 
-      <Choice
-        label={t('stilteuren.label')}
-        opties={[
-          { waarde: 'aan', label: t('profiel.aan') },
-          { waarde: 'uit', label: t('profiel.uit') },
-        ]}
-        waarde={aan ? 'aan' : 'uit'}
-        onKies={(v) => void bewaar({ aan: v === 'aan', van, tot })}
-        disabled={bezig}
-      />
-
-      {aan ? (
-        <StilteVenster
-          van={van}
-          tot={tot}
-          bezig={bezig}
-          onKies={(keuze) => void bewaar({ aan: true, ...keuze })}
+        <Choice
+          label={t('stilteuren.label')}
+          opties={[
+            { waarde: 'aan', label: t('profiel.aan') },
+            { waarde: 'uit', label: t('profiel.uit') },
+          ]}
+          waarde={aan ? 'aan' : 'uit'}
+          onKies={(v) => void bewaar({ aan: v === 'aan', van, tot })}
+          disabled={bezig}
         />
-      ) : null}
 
-      {aan ? (
-        <HerinneringVerschoven
-          tijd={profiel.reminder_time}
-          van={profiel.quiet_from}
-          tot={profiel.quiet_to}
-        />
-      ) : null}
+        {aan ? (
+          <StilteVenster
+            van={van}
+            tot={tot}
+            bezig={bezig}
+            onKies={(keuze) => void bewaar({ aan: true, ...keuze })}
+          />
+        ) : null}
 
-      {fout === null ? null : <Caption danger>{fout}</Caption>}
+        {aan ? (
+          <HerinneringVerschoven
+            tijd={profiel.reminder_time}
+            van={profiel.quiet_from}
+            tot={profiel.quiet_to}
+          />
+        ) : null}
+
+        {fout === null ? null : <Caption danger>{fout}</Caption>}
+      </Sectie>
     </Card>
   );
 }
@@ -704,26 +704,26 @@ export function Meldingen({ userId }: { readonly userId: string }) {
 
   return (
     <Card>
-      <Subheading>{t('profiel.meldingen')}</Subheading>
-      <Body muted>{uitlegBij(stand)}</Body>
-      {stand === 'uit' ? (
-        <Button busy={bezig} onPress={() => void zetAan()}>
-          {t('profiel.meldingen_aanzetten')}
-        </Button>
-      ) : null}
-      {stand === 'aan' ? (
-        <Button busy={bezig} onPress={() => void zetUit()}>
-          {t('profiel.meldingen_uitzetten')}
-        </Button>
-      ) : null}
-      {melding === null ? null : <Caption muted={false}>{melding}</Caption>}
-      {/* ⚠️ De verse fout wint van de onthouden weigering: wie net op de knop
-          drukte, hoort te lezen wat er nét gebeurde en niet wat er bij het
-          opstarten misging. */}
-      {(fout ?? stilleWeigering) === null ? null : (
-        <Caption danger>{fout ?? stilleWeigering}</Caption>
-      )}
-      <Beginschermuitleg />
+      <Sectie kop={t('profiel.meldingen')} hulp={uitlegBij(stand)}>
+        {stand === 'uit' ? (
+          <Button busy={bezig} onPress={() => void zetAan()}>
+            {t('profiel.meldingen_aanzetten')}
+          </Button>
+        ) : null}
+        {stand === 'aan' ? (
+          <Button busy={bezig} onPress={() => void zetUit()}>
+            {t('profiel.meldingen_uitzetten')}
+          </Button>
+        ) : null}
+        {melding === null ? null : <Caption muted={false}>{melding}</Caption>}
+        {/* ⚠️ De verse fout wint van de onthouden weigering: wie net op de knop
+            drukte, hoort te lezen wat er nét gebeurde en niet wat er bij het
+            opstarten misging. */}
+        {(fout ?? stilleWeigering) === null ? null : (
+          <Caption danger>{fout ?? stilleWeigering}</Caption>
+        )}
+        <Beginschermuitleg />
+      </Sectie>
     </Card>
   );
 }

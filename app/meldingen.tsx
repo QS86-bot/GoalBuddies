@@ -19,8 +19,9 @@ import {
   Button,
   Caption,
   Card,
+  Regel,
+  Regellijst,
   Screen,
-  Subheading,
   useAsync,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
@@ -95,20 +96,13 @@ export default function Meldingen() {
         data={data}
         isEmpty={(rijen) => rijen.length === 0}
         onRetry={herlaad}
-        empty={{ title: t('meldingen.leeg_titel'), body: t('meldingen.leeg_tekst') }}
+        empty={{ symbool: 'meldingen', title: t('meldingen.leeg_titel'), body: t('meldingen.leeg_tekst') }}
       >
         {(rijen) => (
           <View style={styles.lijst}>
             <Caption>{t('meldingen.melder_onbekend')}</Caption>
 
-            {rijen.map((melding) => (
-              <MeldingKaart
-                key={melding.id}
-                melding={melding}
-                tz={(profiel?.tz ?? null) as TimeZone | null}
-                onAfgehandeld={herlaad}
-              />
-            ))}
+            <Meldingrijen rijen={rijen} tz={(profiel?.tz ?? null) as TimeZone | null} onAfgehandeld={herlaad} />
 
             <Bladeren
               terug={pagina === 0 ? null : () => setCursors((c) => c.slice(0, -1))}
@@ -122,6 +116,27 @@ export default function Meldingen() {
         )}
       </AsyncView>
     </Screen>
+  );
+}
+
+/** De openstaande meldingen: één vlak met een `Regel` per melding. */
+function Meldingrijen({
+  rijen,
+  tz,
+  onAfgehandeld,
+}: {
+  readonly rijen: readonly OpenstaandeMelding[];
+  readonly tz: TimeZone | null;
+  readonly onAfgehandeld: () => void;
+}) {
+  return (
+    <Card>
+      <Regellijst>
+        {rijen.map((melding) => (
+          <MeldingKaart key={melding.id} melding={melding} tz={tz} onAfgehandeld={onAfgehandeld} />
+        ))}
+      </Regellijst>
+    </Card>
   );
 }
 
@@ -190,12 +205,31 @@ function MeldingKaart({
     onAfgehandeld();
   }
 
+
+  // ⚠️ QS8-898: een melding is een `Regel`: de oranje ring in het vak links zegt "wacht op actie" (vorm en tekst
+  //    dragen het, kleur versterkt), en alles wat erbij hoort staat in de tekstkolom op dezelfde x.
+  return (
+    <Regel
+      markering={{ soort: 'stip', toon: 'pending', vorm: 'ring' }}
+      titel={t('meldingen.over', { naam: melding.onderwerp_naam })}
+      omschrijving={meldredenLabels()[melding.reden as Meldreden] ?? melding.reden}
+      meta={<Meldingmeta melding={melding} tz={tz} />}
+    >
+      <Aanleiding melding={melding} />
+
+      <Sluitknoppen bezig={bezig} onSluit={(status) => void sluit(status)} />
+
+      {fout === null ? null : <Caption danger>{fout}</Caption>}
+    </Regel>
+  );
+}
+
+/** De gedempte regels onder de titel van een melding: groep, datum en eventueel de escalatie. */
+function Meldingmeta({ melding, tz }: { readonly melding: OpenstaandeMelding; readonly tz: TimeZone | null }) {
   const datum = tz === null ? '' : toonKlokDatum(melding.created_at, tz, opmaaktaal());
-  const reden = meldredenLabels()[melding.reden as Meldreden] ?? melding.reden;
 
   return (
-    <Card>
-      <Subheading>{t('meldingen.over', { naam: melding.onderwerp_naam })}</Subheading>
+    <>
       <Caption>{t('meldingen.in_groep', { groep: melding.groepsnaam })}</Caption>
       {/*
         ⚠️ Een eigen regel en niet achter de groepsnaam met een streepje ertussen.
@@ -203,22 +237,13 @@ function MeldingKaart({
            losse feiten aan elkaar plakken leest slechter dan twee regels.
       */}
       {datum === '' ? null : <Caption>{t('meldingen.gemeld_op', { datum })}</Caption>}
-
-      <Body>{reden}</Body>
-
       {/*
         ⚠️ De escalatie staat er met zoveel woorden bij. Zonder deze regel leest
            een platformbeheerder een melding uit een groep waar hij niets mee te
            maken heeft, zonder te weten waaróm hij hem ziet.
       */}
       {melding.via_escalatie ? <Caption>{t('meldingen.escalatie')}</Caption> : null}
-
-      <Aanleiding melding={melding} />
-
-      <Sluitknoppen bezig={bezig} onSluit={(status) => void sluit(status)} />
-
-      {fout === null ? null : <Caption danger>{fout}</Caption>}
-    </Card>
+    </>
   );
 }
 

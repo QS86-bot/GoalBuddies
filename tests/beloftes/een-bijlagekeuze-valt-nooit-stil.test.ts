@@ -269,7 +269,7 @@ const SCHERM = 'app/groep/chat/[id].tsx';
 const HOOK = 'src/modules/buddies/useChatbijlage.ts';
 
 describe('de laadstand bereikt allebei de knoppen', () => {
-  it('elke kiesknop draagt een `busy` die van `keuze.bezig` komt', () => {
+  it('elke kiesknop draagt een laadstand (`laden`, sinds QS8-912 de spinner van `Pictogramknop`) die van `keuze.bezig` komt', () => {
     const bron = zonderCommentaar(readFileSync(SCHERM, 'utf8'));
 
     for (const [knop, soort] of [
@@ -278,7 +278,7 @@ describe('de laadstand bereikt allebei de knoppen', () => {
     ] as const) {
       expect(bron, `${SCHERM} roept ${knop} niet meer aan`).toContain(`keuze.${knop}()`);
       expect(bron, `de knop van ${knop} heeft geen laadstand`).toContain(
-        `busy={keuze.bezig === '${soort}'}`,
+        `laden={keuze.bezig === '${soort}'}`,
       );
     }
   });

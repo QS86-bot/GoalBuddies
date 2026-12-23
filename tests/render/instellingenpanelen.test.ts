@@ -159,6 +159,7 @@ const primairen = () => [...document.querySelectorAll('[data-variant="primair"]'
 const BEWAARKNOP: Record<string, string | null> = {
   voorkeuren: null,
   meldingen: t('profiel.herinnering_bewaren'),
+  installeren: null,
   privacy: null,
   uiterlijk: null,
   account: t('profiel.naam_bewaren'),

@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 
 import { useProfiel, useSession } from '@/modules/auth';
 import { t } from '@/shared/i18n';
-import { Body, Button, Card, Subheading, useVragenlijstkaartWeg } from '@/shared/ui';
+import { Body, Button, Card, useVragenlijstkaartWeg, Sectie } from '@/shared/ui';
 
 import { toonVragenlijstkaart } from './vragenlijstkaart-vorm';
 
@@ -30,14 +30,15 @@ export function Vragenlijstkaart() {
 
   return (
     <Card>
-      <Subheading>{t('vandaag.vragenlijst_kaart_titel')}</Subheading>
-      <Body muted>{t('vandaag.vragenlijst_kaart_tekst')}</Body>
-      <Button variant="primair" block onPress={() => router.push('/onboarding/vragenlijst')}>
-        {t('vandaag.vragenlijst_kaart_knop')}
-      </Button>
-      <Button variant="stil" block onPress={verberg}>
-        {t('vandaag.vragenlijst_kaart_niet_nu')}
-      </Button>
+      <Sectie symbool="vragenlijst" kop={t('vandaag.vragenlijst_kaart_titel')}>
+        <Body muted>{t('vandaag.vragenlijst_kaart_tekst')}</Body>
+        <Button variant="primair" block onPress={() => router.push('/onboarding/vragenlijst')}>
+          {t('vandaag.vragenlijst_kaart_knop')}
+        </Button>
+        <Button variant="stil" block onPress={verberg}>
+          {t('vandaag.vragenlijst_kaart_niet_nu')}
+        </Button>
+      </Sectie>
     </Card>
   );
 }

@@ -47,6 +47,41 @@ export const TABBLADEN: readonly Tabblad[] = [
 ];
 
 /**
+ * Instellingen: een bestemming van het menu, geen tabblad — QS8-899.
+ *
+ * ⚠️ **Met opzet niet in `TABBLADEN`.** Die lijst betekent "de routes in
+ *    `app/(tabs)`", en `paginakop-overal`, `tabblad-foutstaat`, `taakbalk-overal`
+ *    en `schermingang:controle` leunen daarop. `/instellingen` woont in
+ *    `app/instellingen/`; erbij zetten maakt die tests rood of nodigt uit ze op
+ *    te rekken. Wat het menu toont en waar het oplicht staat in `MENU_BESTEMMINGEN`.
+ */
+export const INSTELLINGEN_ITEM: Tabblad = { pad: '/instellingen', sleutel: 'tab.instellingen' };
+
+/** Een groep in het menu: een kop en de bestemmingen eronder. */
+export interface Menugroep {
+  readonly kop: Sleutel;
+  readonly items: readonly Tabblad[];
+}
+
+function tabblad(pad: string): Tabblad {
+  const gevonden = TABBLADEN.find((tab) => tab.pad === pad);
+  if (!gevonden) throw new Error(`Geen tabblad met pad ${pad}`);
+  return gevonden;
+}
+
+/** Het menu in volgorde: dagelijks gebruik, dan het account met Instellingen onder Profiel. */
+export const MENUGROEPEN: readonly Menugroep[] = [
+  {
+    kop: 'tab.menukop_dagelijks',
+    items: [tabblad('/'), tabblad('/doelen'), tabblad('/groep'), tabblad('/lijst')],
+  },
+  { kop: 'tab.menukop_account', items: [tabblad('/profiel'), INSTELLINGEN_ITEM] },
+];
+
+/** Alle bestemmingen van het menu, in volgorde. De enige lijst die oplichten en kop lezen. */
+export const MENU_BESTEMMINGEN: readonly Tabblad[] = MENUGROEPEN.flatMap((groep) => groep.items);
+
+/**
  * Vanaf welke breedte (in punten) het menu een kolom links is — QS8-705.
  *
  * ⚠️ **900 en niet 600.** De inhoud van `Screen` is 620 breed; een kolom van 220
@@ -115,6 +150,12 @@ interface Uitzondering {
  */
 export const ZONDER_TAAKBALK: readonly Uitzondering[] = [
   {
+    pad: '/proefplan',
+    reden:
+      'Een bezoeker zonder sessie heeft hier geen account; de balk wijst naar vijf ' +
+      'schermen die de routewacht meteen terugstuurt (QS8-937).',
+  },
+  {
     pad: '/aanmelden',
     reden:
       'Er is nog geen sessie. Een balk wijst hier naar vijf schermen die de ' +
@@ -181,7 +222,7 @@ export function actiefTabblad(pad: string): string | null {
   const kaal = normaliseerPad(pad);
   if (kaal === '/') return '/';
 
-  const treffers = TABBLADEN.filter(({ pad: tab }) => tab !== '/' && hoortBij(kaal, tab));
+  const treffers = MENU_BESTEMMINGEN.filter(({ pad: tab }) => tab !== '/' && hoortBij(kaal, tab));
   const langste = treffers.sort((a, b) => b.pad.length - a.pad.length)[0];
 
   return langste?.pad ?? afgeleid(kaal);
@@ -195,14 +236,13 @@ function hoortBij(pad: string, tab: string): boolean {
 /**
  * De detailroutes die enkelvoud heten waar hun tabblad meervoud heet.
  *
- * ⚠️ Een kaart met twee rijen en geen patroon: `/doel/123` hoort bij *Doelen*,
+ * ⚠️ Een kaart met één rij en geen patroon: `/doel/123` hoort bij *Doelen*,
  *    en dat is niet uit de padnaam af te leiden zonder te gokken. Wie hier iets
  *    aan toevoegt, zegt onder welk tabblad dat scherm valt — en dat is een
  *    ontwerpuitspraak, geen tekstbewerking.
  */
 const ONDER: Readonly<Record<string, string>> = {
   '/doel': '/doelen',
-  '/instellingen': '/profiel',
 };
 
 function afgeleid(pad: string): string | null {
@@ -218,5 +258,5 @@ function afgeleid(pad: string): string | null {
  *    QS8-728); `null` is geen reden om de kop leeg te laten.
  */
 export function kopSleutel(actief: string | null): Sleutel {
-  return TABBLADEN.find((tab) => tab.pad === actief)?.sleutel ?? 'tab.navigatie';
+  return MENU_BESTEMMINGEN.find((tab) => tab.pad === actief)?.sleutel ?? 'tab.navigatie';
 }

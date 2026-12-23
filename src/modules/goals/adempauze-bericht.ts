@@ -27,13 +27,13 @@ export interface BerichtKeuze {
 
 export type BerichtUitkomst = 'niet_gevraagd' | 'verstuurd' | { readonly mislukt: string };
 
-export interface PauzeMetBerichtUitkomst {
-  readonly pauze: Resultaat<string>;
+export interface PauzeMetBerichtUitkomst<T = string> {
+  readonly pauze: Resultaat<T>;
   readonly bericht: BerichtUitkomst;
 }
 
-export interface PauzeMetBerichtDeps {
-  readonly plan: () => Promise<Resultaat<string>>;
+export interface PauzeMetBerichtDeps<T = string> {
+  readonly plan: () => Promise<Resultaat<T>>;
   readonly stuur: (groupId: string, tekst: string) => Promise<Resultaat<string>>;
 }
 
@@ -51,10 +51,10 @@ export function berichtOmTeSturen(keuze: BerichtKeuze): { groupId: string; tekst
   return { groupId: keuze.groupId, tekst };
 }
 
-export async function pauzeMetBericht(
-  deps: PauzeMetBerichtDeps,
+export async function pauzeMetBericht<T>(
+  deps: PauzeMetBerichtDeps<T>,
   bericht: BerichtKeuze,
-): Promise<PauzeMetBerichtUitkomst> {
+): Promise<PauzeMetBerichtUitkomst<T>> {
   const pauze = await deps.plan();
   if (!pauze.ok) return { pauze, bericht: 'niet_gevraagd' };
 

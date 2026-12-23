@@ -1,13 +1,14 @@
 import { useState } from 'react';
-import { Platform, Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { Platform, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { t } from '../i18n';
-import { radius, space, useTheme } from '../theme';
+import { space, useTheme, vorm } from '../theme';
 
 import { focusRing } from './a11y';
-import { keuzeEigenschappen } from './keuze-aria';
 import { Microfoon } from './Microfoon';
-import { Caption, Subheading } from './Text';
+import { heeftGrofteWijzer, raakminimum } from './raakmaat';
+import { Pictogramknop } from './Pictogramknop';
+import { Caption, Veldlabel } from './Text';
 import { invoerProps, knopSleutel } from './wachtwoordveld';
 
 /**
@@ -43,9 +44,11 @@ interface Props extends Omit<TextInputProps, 'style' | 'placeholderTextColor'> {
    *    wordt daar rood van.
    */
   readonly wachtwoord?: boolean | undefined;
+  /** Geen microfoon bij dit veld: voor een scherm dat belooft dat er niets wordt verstuurd (QS8-937). */
+  readonly zonderSpraak?: boolean | undefined;
 }
 
-export function Field({ label, hint, error, wachtwoord = false, ...rest }: Props) {
+export function Field({ label, hint, error, wachtwoord = false, zonderSpraak = false, ...rest }: Props) {
   const theme = useTheme();
   const [heeftFocus, setFocus] = useState(false);
 
@@ -55,7 +58,7 @@ export function Field({ label, hint, error, wachtwoord = false, ...rest }: Props
 
   return (
     <View style={styles.blok}>
-      <Subheading>{label}</Subheading>
+      <Veldlabel>{label}</Veldlabel>
       {hint === undefined ? null : <Caption>{hint}</Caption>}
 
       <TextInput
@@ -64,15 +67,7 @@ export function Field({ label, hint, error, wachtwoord = false, ...rest }: Props
         placeholderTextColor={c.grey}
         accessibilityLabel={label}
         {...(error === undefined ? {} : { accessibilityHint: error })}
-        style={[
-          styles.veld,
-          {
-            backgroundColor: c.panelDark,
-            borderColor: error === undefined ? c.border : c.red,
-            color: c.text,
-          },
-          focusRing(theme, heeftFocus),
-        ]}
+        style={[styles.veld, veldKleur(c, error !== undefined), focusRing(theme, heeftFocus)]}
         {...invoerProps({ wachtwoord, zichtbaar, opgegeven: rest })}
       />
 
@@ -81,7 +76,7 @@ export function Field({ label, hint, error, wachtwoord = false, ...rest }: Props
            in `spraakveld.ts`. Bij een wachtwoord-, e-mail- of getalveld, op een
            browser zonder herkenner en op native tekent hij niets.
       */}
-      <Microfoon veldlabel={label} veld={{ wachtwoord, ...rest }} />
+      <Microfoon veldlabel={label} veld={{ wachtwoord, zonderSpraak, ...rest }} />
 
       {/*
         ⚠️ **Niet automatisch weer verbergen na een paar seconden.** Dat is
@@ -89,17 +84,14 @@ export function Field({ label, hint, error, wachtwoord = false, ...rest }: Props
            staan tot je hem zelf omzet.
       */}
       {!wachtwoord ? null : (
-        <Pressable
-          onPress={() => setZichtbaar((z) => !z)}
-          accessibilityRole="button"
-          accessibilityLabel={t(knopSleutel(zichtbaar))}
-          accessibilityState={{ selected: zichtbaar }}
-          {...keuzeEigenschappen(zichtbaar, Platform.OS === 'web').aria}
-          hitSlop={8}
-          style={styles.spiek}
-        >
-          <Caption>{t(knopSleutel(zichtbaar))}</Caption>
-        </Pressable>
+        <View style={styles.spiek}>
+          <Pictogramknop
+            glyph={zichtbaar ? 'eye-off-outline' : 'eye-outline'}
+            onPress={() => setZichtbaar((z) => !z)}
+            accessibilityLabel={t(knopSleutel(zichtbaar))}
+            gekozen={zichtbaar}
+          />
+        </View>
       )}
 
       {error === undefined ? null : (
@@ -109,17 +101,29 @@ export function Field({ label, hint, error, wachtwoord = false, ...rest }: Props
   );
 }
 
+/** Vulling, rand en tekst van het veld, met de raakmaat van een aanraakscherm (QS8-897). Een fout kleurt de rand. */
+function veldKleur(c: ReturnType<typeof useTheme>['colors'], fout: boolean) {
+  return {
+    backgroundColor: c.panelDark,
+    borderColor: fout ? c.red : c.border,
+    color: c.text,
+    minHeight: raakminimum(Platform.OS, heeftGrofteWijzer()),
+  };
+}
+
 const styles = StyleSheet.create({
   blok: { gap: 5 },
   // Rechts uitgelijnd onder het veld: dicht bij wat hij bedient, en hij duwt
   // de foutmelding niet opzij.
   spiek: { alignSelf: 'flex-end', paddingVertical: 2 },
+  // Exact het veld van de tracker (QS8-897, `index.css:1681-1700`): 14px, regelhoogte 1,3, padding 6/10, hoek 3.
+  // Bij focus wordt de rand accentkleurig (`focusRing`). Geen 44 meer; op een aanraakscherm 32 (`raakmaat.ts`).
   veld: {
     borderWidth: 1,
-    borderRadius: radius.base,
-    paddingVertical: space.veld.paddingVertical + 4,
+    borderRadius: vorm.veld,
+    paddingVertical: space.veld.paddingVertical,
     paddingHorizontal: space.veld.paddingHorizontal,
-    fontSize: 15,
-    minHeight: 44,
+    fontSize: 14,
+    lineHeight: 18,
   },
 });

@@ -20,6 +20,7 @@
  *    met bestanden en een `.htaccess`. Zie `docs/DEPLOY.md` voor wat er moet
  *    veranderen als het ooit Vercel wordt.
  */
+import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import {
   existsSync,
@@ -44,8 +45,10 @@ import {
   standaardDsnUit,
 } from './dsn-controle.mjs';
 import { bezwaren as prerenderBezwaren, kanarieFaalt, leesPaginas, zichtbareTekst } from './prerender-controle.mjs';
-import { routeringsbezwaren } from './htaccess-routering.mjs';
-import { beoordeelAntwoorden, VERPLICHTE_PADEN } from './pwa-controle.mjs';
+import { routeringsbezwaren, statischeBezwaren } from './htaccess-routering.mjs';
+import { isBeeld, schrijfSchil } from './sw-lijst.mjs';
+import { beoordeel as beoordeelUitrolstand, STANDBESTAND, versiesInMap } from './uitrolstand-controle.mjs';
+import { beoordeelAntwoorden, beoordeelSchil, VERPLICHTE_PADEN } from './pwa-controle.mjs';
 
 config({ path: '.env', quiet: true });
 
@@ -404,6 +407,13 @@ export function eisWerkendeRouting(htaccess, bestanden) {
       'Een route en een map met dezelfde naam gaven op Hostinger een 403 (QS8-789). Pas htaccessInhoud() aan, niet dist/.htaccess.',
     );
   }
+  const zonder404 = statischeBezwaren(htaccess, bestanden);
+  if (zonder404.length > 0) {
+    fail(
+      `Een statisch bestand dat er niet is, geeft geen 404: ${zonder404.map((b) => b.adres).join(', ')}. Er is niets geüpload.`,
+      'Een browser die HTML als script krijgt, toont een leeg scherm (QS8-945). Pas htaccessInhoud() aan, niet dist/.htaccess.',
+    );
+  }
   console.log(`    ${bestanden.filter((p) => p.endsWith('.html')).length} pagina's: elk adres geeft direct een pagina.`);
 }
 
@@ -448,6 +458,12 @@ export function htaccessInhoud(dynamisch) {
   # Bestaat het bestand echt? Dan dat, en verder niets doen.
   RewriteCond %{REQUEST_FILENAME} -f
   RewriteRule ^ - [L]
+
+  # ⚠️ QS8-945: een statisch bestand dat er niet is, is een 404 en nooit de app.
+  #    Een oude pagina die naar een weggehaalde bundel wijst, kreeg anders 200 met
+  #    HTML als script. "-" laat het adres staan; Apache vindt niets en geeft 404.
+  RewriteRule ^_expo/static(/|$) - [L]
+  RewriteRule \\.(js|css|map)$ - [L]
 
   # ⚠️ De eerste voorwaarde van de twee regels hieronder eist dat het adres
   #    ($1) het einde van %{REQUEST_FILENAME} is. Bij /doelen/x vult Apache die
@@ -497,6 +513,13 @@ ${regels.join('\n')}
   <Files "sw.js">
     Header set Cache-Control "no-cache, no-store, must-revalidate"
   </Files>
+
+  # ⚠️ QS8-916: de lijst van de app-schil hoort bij precies één sw.js (het
+  #    bouw-id). Een lijst uit de HTTP-cache naast een verse worker laat de
+  #    installatie mislukken, en dan blijft de vorige bouw hangen.
+  <Files "sw-lijst.json">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+  </Files>
 </IfModule>
 
 # ⚠️ Sommige Apache-installaties kennen manifest.json niet en sturen
@@ -525,6 +548,9 @@ ${regels.join('\n')}
 #    dit is het ene bestand waarvoor dat niet mag misgaan.
 <Files "sw.js">
   ForceType text/javascript
+</Files>
+<Files "sw-lijst.json">
+  ForceType application/json
 </Files>
 `;
 
@@ -966,6 +992,88 @@ async function zetLive(token) {
 }
 
 // ---------------------------------------------------------------------------
+// De uitrolstand — QS8-853
+// ---------------------------------------------------------------------------
+
+/**
+ * De vlag waarmee een echte deploy tóch doorgaat terwijl de migratiemap vóórloopt.
+ *
+ * ⚠️ Een lange naam met opzet: hij moet in de opdrachtregel staan als een zin die
+ *    je leest voordat je hem typt, niet als een afkorting die in de geschiedenis
+ *    van je shell blijft hangen. Dezelfde vorm als `--vervolg` van `npm run claim`.
+ */
+export const VLAG_ACHTER = '--migraties-lopen-achter';
+
+/**
+ * Mag de webbundel live, gegeven de opgeschreven productiestand? — QS8-853.
+ *
+ * ⚠️⚠️ **Waarom weigeren en niet alleen waarschuwen.** De bundel van `main`
+ *    leunt op elke migratie in de map: een scherm dat een RPC aanroept die
+ *    productie nog niet kent, krijgt `PGRST202`. Met een stille terugval is dat
+ *    Sentry-ruis bij elke laadbeurt (`open_weekpasvensters` vóór 0346); zonder
+ *    terugval is het een kapot scherm. Een waarschuwing in de uitvoer van een
+ *    deploy die daarna gewoon slaagt, leest niemand — de regel "migratie eerst,
+ *    deploy daarna" stond al als zin in `docs/DEPLOY.md` en hield niets tegen.
+ *
+ * ⚠️ **Elk gat telt, niet alleen een gat met een RPC erin.** Welke migratie de
+ *    bundel nodig heeft is niet uit de bundel af te lezen zonder een tweede
+ *    register (RPC-naam → migratie) dat zelf kan verouderen. Het conservatieve
+ *    antwoord is het hele gat, met een uitweg die je moet uitschrijven.
+ *
+ * ⚠️ **De droge run weigert nooit**, alleen luid. Hij draait in CI op elke PR,
+ *    en tussen twee uitrollen loopt de map vóór: dat is de normale toestand
+ *    (`uitrolstand-controle.mjs`). Rood in de normale toestand leer je negeren.
+ *
+ * ⚠️ **Wat dit níet bewijst:** dat productie op `hoogste` staat. Het bestand is
+ *    een opgeschreven meting. Geen gat betekent "productie was minstens zo ver",
+ *    en dat is de veilige kant: een migratie rolt niet vanzelf terug.
+ *
+ * @param {ReturnType<typeof beoordeelUitrolstand>} uitslag
+ * @param {{ droog: boolean, achterOk: boolean }} opties
+ * @returns {{ weiger: boolean, luid: boolean, regels: string[] }}
+ */
+export function uitrolpoort(uitslag, { droog, achterOk }) {
+  if (uitslag.fouten.length > 0) {
+    const regels = [
+      `${STANDBESTAND} klopt niet met de map, dus de uitrolstand is onbekend:`,
+      ...uitslag.fouten.map((f) => `  • ${f}`),
+      'Draai `npm run register:controle -- --streng` op een plek mét de productiesleutel.',
+    ];
+    return { weiger: !droog && !achterOk, luid: true, regels };
+  }
+  if (uitslag.gat.length === 0) {
+    return { weiger: false, luid: false, regels: [`productie draagt elke migratie uit de map (${uitslag.leeftijd?.zin ?? ''}).`] };
+  }
+  const regels = [
+    `De migratiemap loopt ${uitslag.gat.length} bestand(en) vóór op productie: ${uitslag.gat.join(', ')}.`,
+    `Volgens ${STANDBESTAND} (${uitslag.leeftijd?.zin ?? ''}).`,
+    'Deze bundel kan een RPC aanroepen die productie nog niet kent: een Sentry-event of een kapot scherm per laadbeurt.',
+    'Rol eerst de migraties uit (docs/DEPLOY.md) en ververs de stand met `npm run register:controle -- --streng`.',
+  ];
+  if (droog) regels.push('Droge run: er gaat niets live, dus dit is een melding. Een echte deploy weigert hier.');
+  else if (achterOk) regels.push(`${VLAG_ACHTER} staat erbij: de deploy gaat door, op jouw verantwoordelijkheid.`);
+  else regels.push(`Weet je wat je doet (bijvoorbeeld: de bundel raakt geen van deze migraties), herhaal dan met \`npm run deploy -- ${VLAG_ACHTER}\`.`);
+  return { weiger: !droog && !achterOk, luid: true, regels };
+}
+
+/** Leest de stand van schijf en past `uitrolpoort()` toe. */
+function eisDeUitrolstand(droog) {
+  let stand = null;
+  try {
+    stand = JSON.parse(readFileSync(STANDBESTAND, 'utf8'));
+  } catch (fout) {
+    console.error(`    ${STANDBESTAND} is niet te lezen: ${fout instanceof Error ? fout.message : String(fout)}`);
+  }
+  const uitslag = beoordeelUitrolstand(stand, versiesInMap('.'), new Date().toISOString().slice(0, 10));
+  const poort = uitrolpoort(uitslag, { droog, achterOk: process.argv.includes(VLAG_ACHTER) });
+  const schrijf = poort.luid ? console.error : console.log;
+  const [eerste, ...rest] = poort.regels;
+  if (poort.weiger) fail(eerste, rest.join('\n    '));
+  schrijf(`    ${poort.luid ? '⚠ ' : ''}${eerste}`);
+  for (const regel of rest) schrijf(`      ${regel}`);
+}
+
+// ---------------------------------------------------------------------------
 
 async function main() {
   // ⚠️ `--droog` doet alles behalve uploaden: bouwen, de routing schrijven en de
@@ -984,6 +1092,10 @@ async function main() {
 
   stap('Env controleren');
   controleerEnv();
+
+  // ⚠️ QS8-853: vóór het bouwen, want een weigering hoort niets te kosten.
+  stap('Uitrolstand van productie lezen');
+  eisDeUitrolstand(droog);
 
   // ⚠️ `--geen-build` gebruikt `dist/` zoals het er staat. Twee redenen om te
   //    bestaan: opnieuw scannen zonder een minuut te wachten, en — de echte —
@@ -1034,6 +1146,14 @@ async function main() {
   //    broncode. Dit is de enige stap hier die de deploy afbreekt.
   stap('Source maps uit de bundel halen');
   eisEenSchoneBundel();
+
+  // ⚠️ QS8-916: ná het strippen van de source maps, want dat verandert de bundel,
+  //    en elk bestand in de lijst draagt zijn SHA-256. Ervoor zou de worker bij
+  //    elke bezoeker weigeren te installeren (de som klopt niet). Idempotent:
+  //    `npm run build` deed dit al één keer, op een bundel die toen nog anders was.
+  stap('App-schil voor de service worker (sw-lijst.json)');
+  const schil = schrijfSchil(DIST);
+  console.log(`    bouw ${schil.bouw}, ${schil.bestanden.length} bestanden in de schil.`);
 
 /**
  * Eist dat de Sentry-DSN daadwerkelijk in de gebouwde bundel staat.
@@ -1129,7 +1249,74 @@ function leesOfLeeg(pad) {
   stap('De PWA-paden natrekken');
   await controleerPwa();
 
+  stap('De app-schil natrekken zoals een browser hem installeert');
+  await controleerSchil();
+
   console.log(`\n  ✓ https://${DOMEIN} is bijgewerkt.\n`);
+}
+
+/**
+ * Haalt `/sw-lijst.json`, `/sw.js` en elk bestand uit de lijst op en legt ze
+ * langs `beoordeelSchil()` — QS8-916 (security-review, M1).
+ *
+ * `haal` is een argument, zodat de naad tussen ophalen en oordelen te voeden is
+ * zonder netwerk (QS8-1003). `hercodeerd` zijn de afbeeldingen die live andere
+ * bytes hebben dan de export: geen fout, wel iets om te melden.
+ */
+export async function trekSchilNa(haal) {
+  let lijst = null;
+  let swTekst = '';
+  try {
+    lijst = await (await haal('/sw-lijst.json')).json();
+    swTekst = await (await haal('/sw.js')).text();
+  } catch (fout) {
+    console.error(`    De lijst of de worker is live niet op te halen: ${String(fout)}`);
+  }
+  const antwoorden = {};
+  for (const pad of Array.isArray(lijst?.bestanden) ? lijst.bestanden : []) {
+    try {
+      antwoorden[pad] = await leesAntwoord(await haal(pad));
+    } catch {
+      antwoorden[pad] = null;
+    }
+  }
+  const fouten = beoordeelSchil({ lijst, swTekst, antwoorden });
+  const hercodeerd = Object.keys(antwoorden).filter((pad) => isBeeld(pad) && antwoorden[pad] && antwoorden[pad].som !== lijst.sommen?.[pad]);
+  return { lijst, fouten, hercodeerd };
+}
+
+async function leesAntwoord(r) {
+  if (r.status !== 200) return null;
+  const inhoud = new Uint8Array(await r.arrayBuffer());
+  return { som: createHash('sha256').update(inhoud).digest('hex'), type: r.headers.get('content-type'), grootte: inhoud.length };
+}
+
+/**
+ * De nameting na het live zetten.
+ *
+ * ⚠️ Zonder querystring en met `redirect: 'error'`, precies zoals de worker het
+ *    vraagt. Geeft een cache van de host hier een oud bestand, dan krijgt een
+ *    bezoeker dat ook, en dat is wat deze stap hoort te zien.
+ */
+async function controleerSchil() {
+  const { lijst, fouten, hercodeerd } = await trekSchilNa((pad) =>
+    fetch(`https://${DOMEIN}${pad}`, { redirect: 'error', cache: 'no-store' }),
+  );
+  if (fouten.length === 0) {
+    console.log(`    bouw ${lijst.bouw}: alle ${lijst.bestanden.length} schilbestanden kloppen live.`);
+    if (hercodeerd.length > 0) {
+      console.log(`    ${hercodeerd.length} afbeeldingen zijn door de host hercodeerd; die zijn op type en grootte getoetst.`);
+    }
+    return;
+  }
+  console.error('\n  ✗ De bundel staat live, maar een browser installeert de app-schil niet:');
+  for (const fout of fouten.slice(0, 20)) console.error(`      ${fout}`);
+  console.error(
+    '\n    Bezoekers houden hun vorige bouw; wie nog nooit een worker had, kan geen\n' +
+      '    meldingen aanzetten. Zie docs/DEPLOY.md, *De app-schil offline*: los het op\n' +
+      '    of zet de noodschakelaar aan.\n',
+  );
+  throw new DeployAfgebroken('app-schil');
 }
 
 /**
@@ -1167,7 +1354,7 @@ async function controleerPwa() {
 
   const fouten = beoordeelAntwoorden(antwoorden);
   if (fouten.length === 0) {
-    console.log('    /manifest.json en /sw.js geven 200 met het juiste content-type.');
+    console.log('    /manifest.json, /sw.js en /sw-lijst.json geven 200 met het juiste content-type.');
     return;
   }
 

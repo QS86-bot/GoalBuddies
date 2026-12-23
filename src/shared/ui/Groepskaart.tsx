@@ -2,11 +2,12 @@ import { StyleSheet, View } from 'react-native';
 
 import { t } from '../i18n';
 
-import { Button } from './Button';
+import { Pictogramknop } from './Pictogramknop';
 import { Card } from './Card';
 import { Deelknop } from './Deelknop';
 import { groepskaartTeksten } from './groepskaartTeksten';
-import { Body, Caption, Subheading } from './Text';
+import { Sectie } from './Sectie';
+import { Body, Caption } from './Text';
 
 /**
  * De Groepskaart — QS8-751, patroon V6: het sociale oppervlak compact, in één
@@ -56,46 +57,44 @@ export function Groepskaart({ teller, onOpnieuw, leden, uitnodiging }: Props) {
 
   return (
     <Card accessible accessibilityLabel={tekst.a11y} testID="groepskaart">
-      <Subheading>{t('groepskaart.kop')}</Subheading>
+      <Sectie symbool="groep" kop={t('groepskaart.kop')}>
 
-      <View style={styles.rij}>
-        <View style={styles.vak}>
-          {teller === 'fout' ? (
-            <>
-              <Body muted>{t('klassement.teller_mislukt')}</Body>
-              <Button variant="stil" onPress={onOpnieuw}>
-                {t('klassement.opnieuw')}
-              </Button>
-            </>
-          ) : (
-            <>
-              <Body muted={tekst.nogNiets}>{tekst.teller}</Body>
-              {tekst.mijlpalen === null ? null : <Caption>{tekst.mijlpalen}</Caption>}
-            </>
-          )}
+        <View style={styles.rij}>
+          <View style={styles.vak}>
+            {teller === 'fout' ? (
+              <>
+                <Body muted>{t('klassement.teller_mislukt')}</Body>
+                <Pictogramknop glyph="refresh" accessibilityLabel={t('klassement.opnieuw')} onPress={onOpnieuw} />
+              </>
+            ) : (
+              <>
+                <Body muted={tekst.nogNiets}>{tekst.teller}</Body>
+                {tekst.mijlpalen === null ? null : <Caption>{tekst.mijlpalen}</Caption>}
+              </>
+            )}
+          </View>
+          <Caption>{tekst.leden}</Caption>
         </View>
-        <Caption>{tekst.leden}</Caption>
-      </View>
 
-      {tekst.uitnodiging === null ? null : <Body muted>{tekst.uitnodiging}</Body>}
+        {tekst.uitnodiging === null ? null : <Body muted>{tekst.uitnodiging}</Body>}
 
-      {uitnodiging === null ? null : (
-        <Deelknop
-          label={t('groepskaart.uitnodigen')}
-          titel={uitnodiging.onderwerp}
-          tekst={uitnodiging.tekst}
-          variant={tekst.uitnodiging === null ? 'secundair' : 'primair'}
-        />
-      )}
+        {uitnodiging === null ? null : (
+          <Deelknop
+            label={t('groepskaart.uitnodigen')}
+            titel={uitnodiging.onderwerp}
+            tekst={uitnodiging.tekst}
+          />
+        )}
 
-      {uitnodiging === null ? (
-        // ⚠️ Een ingetrokken (of ontbrekende) uitnodiging geeft geen knop maar wel
-        //    een zin: een link die gegarandeerd niet werkt is erger dan geen link,
-        //    en een kaart zonder uitleg laat de lezer raden waar hij is.
-        <Caption>{t('groepskaart.uitnodigen_uit')}</Caption>
-      ) : (
-        <Caption>{t('groepdetail.link_uitleg')}</Caption>
-      )}
+        {uitnodiging === null ? (
+          // ⚠️ Een ingetrokken (of ontbrekende) uitnodiging geeft geen knop maar wel
+          //    een zin: een link die gegarandeerd niet werkt is erger dan geen link,
+          //    en een kaart zonder uitleg laat de lezer raden waar hij is.
+          <Caption>{t('groepskaart.uitnodigen_uit')}</Caption>
+        ) : (
+          <Caption>{t('groepdetail.link_uitleg')}</Caption>
+        )}
+      </Sectie>
     </Card>
   );
 }

@@ -1,8 +1,8 @@
 {
   "$toelichting": "De migratiestand van het productieproject, geschreven door `npm run register:controle` (dat is de kant die de service-role-key heeft). Met de hand bijwerken mag, maar dan meet je het ook echt — zie docs/decisions/2026-09-17-de-uitrolstand-is-een-gegeven-en-geen-alinea.md.",
   "project": "wehgocadxehottiiyvsc",
-  "hoogste": "0343",
-  "registerrijen": 346,
-  "gemeten": "2026-12-06",
-  "bron": "register:controle --streng, lokaal door Quinten 06-12"
+  "hoogste": "0366",
+  "registerrijen": 369,
+  "gemeten": "2026-12-22",
+  "bron": "prompt E door orchestrator U (cloud, 22-12, besluit Quinten: zonder pg_dump, met logisch afschrift); nagemeten door orchestrator B via de MCP, alleen-lezend: max(version)=0366, count(*)=369 in supabase_migrations.schema_migrations (22-12 ~11:08 UTC)"
 }

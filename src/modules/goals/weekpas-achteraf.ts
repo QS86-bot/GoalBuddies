@@ -1,8 +1,8 @@
 import { t } from '../../shared/i18n';
 
 import { reportError } from '../../lib/observability';
+import { supabase } from '../../lib/supabase';
 
-import { achterafDb } from './weekpas-achteraf.tijdelijk';
 
 /**
  * De weekpas achteraf inzetten — QS8-827 (scherm), migratie 0346 (QS8-756, database).
@@ -29,6 +29,21 @@ export interface WeekpasVenster {
 /** De open vensters per doel-id. Bij meer dan één per doel wint het eerst verlopende. */
 export type WeekpasVensters = ReadonlyMap<string, WeekpasVenster>;
 
+/** De RPC achter het aanbod; vóór 0346 bestaat hij niet. ⚠️ De aanroep zelf schrijft de naam letterlijk: `keten:controle` zoekt `.rpc('…')` en ziet een constante niet. */
+const VENSTERFUNCTIE = 'open_weekpasvensters';
+
+/**
+ * Is dit de fout "deze functie bestaat (nog) niet" voor `open_weekpasvensters`? — QS8-853.
+ *
+ * ⚠️ **Alleen `PGRST202` én de functienaam in de melding**, dezelfde smalle vorm als `slotUit()` in
+ *    `src/shared/aanroeper/index.ts` (QS8-842, M2). Vóór de uitrol van 0346 gaf elke Vandaag-load anders een
+ *    Sentry-event, en op de gratis tier verdringt die ruis echte fouten. Elke andere fout (een hapering, `42501`)
+ *    blijft gemeld: die betekent dat de functie er is en faalt.
+ */
+export function rpcOntbreekt(fout: { readonly code?: string; readonly message?: string }): boolean {
+  return fout.code === 'PGRST202' && (fout.message ?? '').includes(VENSTERFUNCTIE);
+}
+
 /**
  * De open vensters van deze gebruiker, in één verzoek via `open_weekpasvensters()`.
  *
@@ -38,13 +53,13 @@ export type WeekpasVensters = ReadonlyMap<string, WeekpasVenster>;
  *
  * ⚠️ **Faalt stil en geeft een lege Map.** Dit is een aanbod bovenop het weekpasblok; een storing hier hoort Vandaag
  *    niet mee te slepen. Vóór de uitrol van 0346 bestaat de tabel niet, en dan is "geen aanbod" precies goed.
- *    De fout gaat wel naar `reportError`.
+ *    Elke andere fout gaat naar `reportError`; de ontbrekende functie niet (QS8-853, zie `rpcOntbreekt()`).
  */
 export async function fetchWeekpasVensters(): Promise<WeekpasVensters> {
-  const { data, error } = await achterafDb().rpc('open_weekpasvensters');
+  const { data, error } = await supabase().rpc('open_weekpasvensters');
 
   if (error) {
-    reportError(error, 'weekpas.vensters', { sqlstate: error.code });
+    if (!rpcOntbreekt(error)) reportError(error, 'weekpas.vensters', { sqlstate: error.code });
     return new Map();
   }
 
@@ -53,6 +68,47 @@ export async function fetchWeekpasVensters(): Promise<WeekpasVensters> {
     if (!kaart.has(rij.goal_id)) {
       kaart.set(rij.goal_id, { cycleStart: rij.cycle_start_date, tot: rij.venster_tot });
     }
+  }
+  return kaart;
+}
+
+/** Een gemiste week die nog als adempauze achteraf kan (QS8-874). */
+export interface AdempauzeRoute {
+  /** `cycle_start_date` van de laatst gesloten week. */
+  readonly cycleStart: string;
+  /**
+   * Geeft de adempauze een weekpas terug? Alleen als er op die week een is verbruikt, hij nog niet terug is, en de
+   * voorraad niet al vol is: dezelfde toetsen als `plan_adempauze()` (0356). Een volle voorraad zegt hier `false`.
+   */
+  readonly pasTerug: boolean;
+}
+
+/** De routes per doel-id. Hoogstens één per doel: alleen de laatst gesloten week kan nog (0330). */
+export type AdempauzeRoutes = ReadonlyMap<string, AdempauzeRoute>;
+
+/**
+ * De gemiste weken die Vandaag nog als adempauze achteraf mag aanbieden — QS8-874, `open_adempauzeroutes()` (0357).
+ *
+ * ⚠️ **De database beslist welke routes er zijn**, ook buiten het weekpasvenster en zonder voorraad: alleen eigen doelen,
+ *    alleen de laatst gesloten week, geen overlap met een pauze, geen weekbelofte, en alleen zolang de reeks nog niet
+ *    gevallen is (een verbruikte pas of een open venster). De keuze staat in de kop van 0357.
+ *
+ * ⚠️ **Faalt stil en geeft een lege Map**, net als `fetchWeekpasVensters()`: een route is een aanbod, geen voorwaarde
+ *    om Vandaag te zien. Vóór de uitrol van 0357 bestaat de functie niet, en dan is "geen route" precies goed.
+ *
+ * ⚠️ **Privé.** Een route verraadt een gemiste week (domeinregel 7); niets hieruit hoort op een groepsscherm.
+ */
+export async function fetchAdempauzeRoutes(): Promise<AdempauzeRoutes> {
+  const { data, error } = await supabase().rpc('open_adempauzeroutes');
+
+  if (error) {
+    reportError(error, 'adempauze.routes', { sqlstate: error.code });
+    return new Map();
+  }
+
+  const kaart = new Map<string, AdempauzeRoute>();
+  for (const rij of data ?? []) {
+    kaart.set(rij.goal_id, { cycleStart: rij.cycle_start_date, pasTerug: rij.pas_terug });
   }
   return kaart;
 }
@@ -92,7 +148,13 @@ const DEFINITIEF = new Set([
 /** `definitief`: opnieuw proberen helpt niet; het aanbod verdwijnt en de tekst staat er neutraal. */
 export type AchterafUitkomst =
   | { readonly ok: true }
-  | { readonly ok: false; readonly melding: string; readonly definitief: boolean };
+  | {
+      readonly ok: false;
+      readonly melding: string;
+      readonly definitief: boolean;
+      /** Zegt de melding dat een adempauze achteraf nog kan? Dan hoort de knop erbij (naadreview 08-12-2026). */
+      readonly adempauzeKan: boolean;
+    };
 
 /**
  * Zet een weekpas in op een gemiste week binnen het venster.
@@ -102,14 +164,14 @@ export type AchterafUitkomst =
  *    database over die week.
  */
 export async function zetWeekpasAchterafIn(goalId: string, cycleStart: string): Promise<AchterafUitkomst> {
-  const { data, error } = await achterafDb().rpc('zet_weekpas_achteraf_in', {
+  const { data, error } = await supabase().rpc('zet_weekpas_achteraf_in', {
     p_goal_id: goalId,
     p_cycle_start_date: cycleStart,
   });
 
   if (error) {
     reportError(error, 'weekpas.achteraf', { goal_id: goalId, sqlstate: error.code });
-    return { ok: false, melding: t('weekpas.achteraf_mislukt'), definitief: false };
+    return { ok: false, melding: t('weekpas.achteraf_mislukt'), definitief: false, adempauzeKan: false };
   }
 
   const uitkomst = (data ?? {}) as { ok?: boolean; reason?: string };
@@ -120,5 +182,8 @@ export async function zetWeekpasAchterafIn(goalId: string, cycleStart: string): 
     ok: false,
     melding: weekpasAchterafMeldingen()[reden] ?? t('weekpas.achteraf_mislukt'),
     definitief: DEFINITIEF.has(reden),
+    // ⚠️ Alleen `geen_weekpas` zegt "Een adempauze achteraf kan nog wel." Een melding die dat belooft zonder knop
+    //    stuurde de gebruiker naar Doelen om zelf een datum te typen.
+    adempauzeKan: reden === 'geen_weekpas',
   };
 }

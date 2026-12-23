@@ -90,8 +90,11 @@ jobs:
       #    export kost 52 s en de browsertests 16 s in plaats van 10 s; de job gaat van
       #    80 s naar 137 s. GitHub rekent per job in hele minuten: 2 → 3 per run, dus
       #    ~30 minuten per maand extra zodra de repo privé is (QS8-126).
+      # ⚠️ QS8-916: `npm run build` en niet de kale export: die schrijft ook
+      #    `sw-lijst.json` en het bouw-id in `sw.js`, en zonder die twee meet
+      #    `tests/browser/offline.test.ts` niets.
       - name: Webexport voor de browsertest
-        run: npx expo export --platform web
+        run: npm run build
         env:
           EXPO_PUBLIC_SUPABASE_URL: https://droog.invalid
           EXPO_PUBLIC_SUPABASE_ANON_KEY: droog-anon-sleutel-geen-echte-waarde
@@ -102,4 +105,10 @@ jobs:
       - name: Browsertests
         run: npm run test:browser
         env:
+          ACCOUNTWISSEL_EXPORT: dist
+          UITNODIGING_EXPORT: dist
+          PROFIEL_EXPORT: dist
           ONBEKENDE_ROUTE_EXPORT: dist
+          OFFLINE_EXPORT: dist
+          STARTMELDING_EXPORT: dist
+          TABBLADEN_EXPORT: dist

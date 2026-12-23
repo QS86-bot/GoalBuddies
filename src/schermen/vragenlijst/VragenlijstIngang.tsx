@@ -2,12 +2,12 @@ import { useRouter } from 'expo-router';
 
 import { heeftVragenlijstAntwoord, type VragenlijstVelden } from '@/modules/goals';
 import { t } from '@/shared/i18n';
-import { Body, Button, Card, Subheading } from '@/shared/ui';
+import { Body, Button, Card, Sectie } from '@/shared/ui';
 
 import { vragenlijstVanafProfiel } from './herkomst';
 
 /**
- * De vaste ingang naar de vragenlijst, op Profiel onder Instellingen — QS8-817.
+ * De vaste ingang naar de vragenlijst, op Profiel onder de kaart Reeks — QS8-817, QS8-899.
  *
  * ⚠️ **Besluit Quinten (23-11-2026, 17:06 UTC, variant B).** De vragenlijst belooft
  *    "je kunt het later invullen", en na "Niet nu" op de kaart van Vandaag was er
@@ -27,13 +27,14 @@ export function VragenlijstIngang({ profiel }: { readonly profiel: VragenlijstVe
   const ingevuld = heeftVragenlijstAntwoord(profiel);
   return (
     <Card>
-      <Subheading>{t('profiel.vragenlijst_titel')}</Subheading>
-      <Body muted>
-        {ingevuld ? t('profiel.vragenlijst_tekst_ingevuld') : t('profiel.vragenlijst_tekst_leeg')}
-      </Body>
-      <Button onPress={() => router.push(vragenlijstVanafProfiel())}>
-        {ingevuld ? t('profiel.vragenlijst_knop_aanpassen') : t('profiel.vragenlijst_knop_beantwoorden')}
-      </Button>
+      <Sectie symbool="vragenlijst" kop={t('profiel.vragenlijst_titel')}>
+        <Body muted>
+          {ingevuld ? t('profiel.vragenlijst_tekst_ingevuld') : t('profiel.vragenlijst_tekst_leeg')}
+        </Body>
+        <Button onPress={() => router.push(vragenlijstVanafProfiel())}>
+          {ingevuld ? t('profiel.vragenlijst_knop_aanpassen') : t('profiel.vragenlijst_knop_beantwoorden')}
+        </Button>
+      </Sectie>
     </Card>
   );
 }

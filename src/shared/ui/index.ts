@@ -29,9 +29,13 @@ export { initialen } from './naming';
 export { Button, type ButtonVariant } from './Button';
 export { Schakelaar } from './Schakelaar';
 export { MeerKnop } from './MeerKnop';
+export { Pictogramknop, PICTOGRAMKNOP_GLYPHS, type PictogramknopGlyph } from './Pictogramknop';
 export { Actiekaart } from './Actiekaart';
 export { Afvinkcirkel } from './Afvinkcirkel';
+export { Arcering } from './Arcering';
 export { Card } from './Card';
+export { KAARTSYMBOLEN, type Kaartsymbool } from './kaartsymbolen';
+export { Kaartkop } from './Symboolrondje';
 export { ChatRegel, type Chatbijlage } from './ChatRegel';
 export { Choice, type Optie } from './Choice';
 export { CategorieMerk } from './CategorieMerk';
@@ -49,6 +53,7 @@ export { Groepskaart } from './Groepskaart';
 export { BEWIJSFOTO_TEKSTEN, CHATFOTO_TEKSTEN, Foto, type FotoProps } from './Foto';
 export { CHATDOC_TEKSTEN, Document, type DocumentProps } from './Document';
 export { DoelStandKaart } from './DoelStandKaart';
+export { AdempauzeRoute, adempauzeRouteTekst, type AdempauzeRouteProps } from './AdempauzeRoute';
 export { EmptyState } from './EmptyState';
 export { Field } from './Field';
 export { OntdekGroepKaart, type OntdekGroepKaartGegevens } from './OntdekGroepKaart';
@@ -57,6 +62,7 @@ export { FloorCeiling } from './FloorCeiling';
 export { Meldpaneel, type MeldpaneelProps } from './Meldpaneel';
 export { MemberRow } from './MemberRow';
 export { MilestoneProgress } from './MilestoneProgress';
+export { Opkomst } from './Opkomst';
 export { RisicoBadge } from './RisicoBadge';
 export { Taakbalk, useTaakbalkVorm } from './Taakbalk';
 export { useMeldingWacht, zetMeldingWacht } from './meldingstip';
@@ -70,13 +76,14 @@ export {
 export type { Tabblad, Taakbalkvorm } from './tabbladen';
 export { TabFout } from './TabFout';
 export { RootVangnet } from './RootVangnet';
+export { Verbindingsbalk } from './Verbindingsbalk';
 export { useGehydrateerd } from './useGehydrateerd';
 export { Screen, useTerug, type Terug } from './Screen';
 export { Paginakop, Streep as Voortgangsstreep, type Paginameldingen } from './Paginakop';
 export { alsVoortgang, type Voortgang } from './paginakop-vorm';
 export { StreakCounter } from './StreakCounter';
 export { Weekpas } from './Weekpas';
-export type { WeekpasAanbod } from './WeekpasAchteraf';
+export type { WeekpasAanbod, WeekpasWeigering } from './WeekpasAchteraf';
 export { Weekplanblok, type WeekplanRegel } from './Weekplanblok';
 export { Viering } from './Viering';
 export { TaalKeuze } from './TaalKeuze';
@@ -94,7 +101,9 @@ export {
 } from './tips';
 export { WeekStartKeuze } from './WeekStartKeuze';
 export { Accountregel } from './Accountregel';
-export { Body, Caption, Eyebrow, Heading, Subheading } from './Text';
+export { Body, Caption, Eyebrow, Heading, Sectiekop, Subheading } from './Text';
+export { Regel, Regellijst, type Markering, type StipToon, type StipVorm } from './Regel';
+export { Sectie } from './Sectie';
 
 export {
   bevestigingen,
@@ -124,7 +133,7 @@ export {
   risicoUitleg,
 } from './risico';
 
-export { useHulpvraagVerborgen, useVieringenAan, useVragenlijstkaartWeg } from './voorkeuren';
+export { useHulpvraagVerborgen, useNachtuilWeg, useVieringenAan, useVragenlijstkaartWeg } from './voorkeuren';
 
 export { focusRing, motionDuration, useReducedMotion } from './a11y';
 export { bewegingsDuur, bewegingsStijl, type BewegingsStijl } from './beweging';
@@ -139,7 +148,7 @@ export {
 } from './wachtvoortgang';
 export {
   FLOOR_MARK,
-  milestoneProgress,
+  mijlpaalProcent,
   rangeState,
   kettingLabel,
   kettingVulling,

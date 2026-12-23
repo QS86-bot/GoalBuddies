@@ -13,7 +13,7 @@ import {
 import { opmaaktaal, t } from '@/shared/i18n';
 import { useTheme } from '@/shared/theme';
 import { toonDatumLang, type UserClock } from '@/shared/time';
-import { Body, Button, Caption, Card, Subheading } from '@/shared/ui';
+import { Body, Button, Caption, Card, Subheading, Sectie } from '@/shared/ui';
 
 import { Uitslagregel } from './Uitslagregel';
 
@@ -129,16 +129,17 @@ function Intrekken({ belofteId, onKlaar, onIngetrokken }: IntrekProps) {
   }
   return (
     <View style={{ gap: afstand.s }}>
-      <Subheading>{t('belofte.intrekken_kop')}</Subheading>
-      <Body>{t('belofte.intrekken_gevolg')}</Body>
-      <Body muted>{t('belofte.intrekken_getuige')}</Body>
-      <Button variant="primair" busy={bezig} onPress={() => void bevestig()}>
-        {t('belofte.intrekken_ja')}
-      </Button>
-      <Button variant="stil" disabled={bezig} onPress={() => setVraagt(false)}>
-        {t('belofte.intrekken_nee')}
-      </Button>
-      {fout === null ? null : <Caption danger>{fout.melding}</Caption>}
+      <Sectie symbool="straf" kop={t('belofte.intrekken_kop')}>
+        <Body>{t('belofte.intrekken_gevolg')}</Body>
+        <Body muted>{t('belofte.intrekken_getuige')}</Body>
+        <Button variant="primair" busy={bezig} onPress={() => void bevestig()}>
+          {t('belofte.intrekken_ja')}
+        </Button>
+        <Button variant="stil" disabled={bezig} onPress={() => setVraagt(false)}>
+          {t('belofte.intrekken_nee')}
+        </Button>
+        {fout === null ? null : <Caption danger>{fout.melding}</Caption>}
+      </Sectie>
     </View>
   );
 }

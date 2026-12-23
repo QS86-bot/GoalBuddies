@@ -7,7 +7,8 @@ import { radius, useTheme } from '../theme';
 
 import { weekpasLabel, weekpasVoortgang } from './metrics';
 import { Body, Caption, Subheading } from './Text';
-import { WeekpasAchteraf, type WeekpasAanbod } from './WeekpasAchteraf';
+import { AdempauzeRoute, type AdempauzeRouteProps } from './AdempauzeRoute';
+import { Weigering, WeekpasAchteraf, type WeekpasAanbod, type WeekpasWeigering } from './WeekpasAchteraf';
 
 /**
  * De weekpasteller — QS8-81. De vertaling van Habit Huddle's streak freezes.
@@ -48,6 +49,16 @@ interface Props {
    * `weekpasAanbod()` het toestaat; zonder is dit blok zoals het was.
    */
   readonly aanbod?: WeekpasAanbod | null;
+  /**
+   * De definitieve weigering van een eerdere inzet — QS8-850. Na die weigering laadt het scherm opnieuw, en dan is er
+   * geen aanbod meer: zonder deze prop verdween de melding met het aanbod. Het scherm houdt hem vast.
+   */
+  readonly weigering?: WeekpasWeigering | null;
+  /**
+   * De route naar een adempauze achteraf, als er geen aanbod is dat hem al noemt — QS8-874. Het scherm beslist
+   * (`routeVoor()` in `StandBlok`); staat er een aanbod of een weigering mét adempauzeknop, dan is dit `null`.
+   */
+  readonly route?: AdempauzeRouteProps | null;
 }
 
 /**
@@ -57,7 +68,7 @@ interface Props {
  */
 const MAX_BOLLETJES = 6;
 
-export function Weekpas({ stand, reddeVorigeWeek = false, aanbod = null }: Props) {
+export function Weekpas({ stand, reddeVorigeWeek = false, aanbod = null, weigering = null, route = null }: Props) {
   const theme = useTheme();
 
   const kleur = stand.voorraad > 0 ? theme.roles.brand : theme.colors.grey;
@@ -112,7 +123,13 @@ export function Weekpas({ stand, reddeVorigeWeek = false, aanbod = null }: Props
         </View>
       ) : null}
 
-      {aanbod === null ? null : <WeekpasAchteraf aanbod={aanbod} voorraad={stand.voorraad} />}
+      {aanbod !== null ? (
+        <WeekpasAchteraf aanbod={aanbod} voorraad={stand.voorraad} />
+      ) : weigering !== null ? (
+        <Weigering weigering={weigering} />
+      ) : null}
+
+      {aanbod === null && route !== null ? <AdempauzeRoute {...route} /> : null}
 
       <Caption>{weekpasVoortgang(stand)}</Caption>
     </View>

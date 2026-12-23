@@ -41,7 +41,7 @@
  *    Na 1 en 2 is het schema opnieuw opgebouwd; een teruggezette mutatie is geen
  *    gemeten schema.
  */
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
@@ -109,16 +109,30 @@ describe.skipIf(!beschikbaar)('het bijschrift onder de bewijseis', () => {
   });
 });
 
+/**
+ * De bron van wat het beheerscherm toont: het scherm zelf plus de componenten die hij uit `@/schermen/groepbeheer`
+ * haalt (QS8-917). De zin moet **vanaf het scherm** getoond worden; in welk bestand hij staat is geen belofte. Een
+ * component uit die map telt alleen mee als het scherm hem ook echt rendert (`<Naam`), anders is een zin in een
+ * ongebruikt bestand een zin die niemand ziet.
+ */
+function bronVanBeheerscherm(): string {
+  const scherm = readFileSync(SCHERM, 'utf8');
+  const map = 'src/schermen/groepbeheer';
+  const gerenderd = readdirSync(map)
+    .filter((f) => /\.tsx$/.test(f))
+    .filter((f) => scherm.includes(`<${f.replace(/\.tsx$/, '')}`));
+  return [scherm, ...gerenderd.map((f) => readFileSync(`${map}/${f}`, 'utf8'))].join('\n');
+}
+
 describe('de zin die dat belooft', () => {
   it('staat in beide catalogi en wordt getoond', () => {
     expect(nl[SLEUTEL], `${SLEUTEL} ontbreekt in nl.ts`).toBeTruthy();
     expect(en[SLEUTEL], `${SLEUTEL} ontbreekt in en.ts`).toBeTruthy();
 
-    const scherm = readFileSync(SCHERM, 'utf8');
     expect(
-      scherm.includes(`t('${SLEUTEL}')`),
-      `${SCHERM} toont ${SLEUTEL} niet meer. Staat de zin er bewust uit, haal ` +
-        `dan ook dit bestand weg — een grendel op een zin die niemand ziet, ` +
+      bronVanBeheerscherm().includes(`t('${SLEUTEL}')`),
+      `${SCHERM} toont ${SLEUTEL} niet meer, ook niet in een component uit src/schermen/groepbeheer dat het scherm ` +
+        `rendert. Staat de zin er bewust uit, haal dan ook dit bestand weg: een grendel op een zin die niemand ziet, ` +
         `bewaakt niets.`,
     ).toBe(true);
   });

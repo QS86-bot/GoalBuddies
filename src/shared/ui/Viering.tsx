@@ -123,5 +123,5 @@ const styles = StyleSheet.create({
   // Geen `StyleSheet.absoluteFillObject`: die staat niet in de typedefinities
   // van deze RN-versie. Vier nullen doen exact hetzelfde.
   stipjes: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
-  stip: { position: 'absolute', width: 4, height: 4, borderRadius: 2, opacity: 0.5 },
+  stip: { position: 'absolute', width: 4, height: 4, borderRadius: radius.sm, opacity: 0.5 },
 });

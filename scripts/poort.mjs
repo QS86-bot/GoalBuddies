@@ -50,6 +50,11 @@ export const STAPPEN = [
   //    meer mee. Zonder Chromium is deze stap *ongemeten*, niet groen en niet
   //    rood: zie `geenBrowser()`.
   { naam: 'browser', commando: 'test:browser', soort: 'suite', browser: true },
+  // ⚠️ **De database-vrije tests uit `tests/rls/`, ook zonder stack (QS8-918).** Zonder deze stap telde de poort de hele
+  //    rls-groep als ongemeten en liet hij ook de tests lopen die alleen bronbestanden lezen: zo ging #934 lokaal groen
+  //    en in CI rood. De stap kan nooit een database bereiken (zie `scripts/rls-zonder-stack.mjs`); hij is dus nooit
+  //    `ongemeten`, en een test die stil gaat skippen maakt hem rood via een ondergrens.
+  { naam: 'RLS zonder stack', commando: 'rls:zonderstack', soort: 'suite' },
   { naam: 'RLS-suite', commando: 'rls:lokaal', soort: 'suite', database: true },
 ];
 
@@ -105,6 +110,9 @@ export const HEEFT_DATABASE_NODIG = new Set([
   //    lijst die je met de hand bijhoudt, handhaaf je op de vorm die je
   //    toevallig intypt.
   'jobbereik:controle',
+  // ⚠️ Leest `pg_proc` en `pg_get_viewdef()`: welke functie of view buiten `net`
+  //    `net.*` noemt en voor anon of authenticated bruikbaar is (QS8-893).
+  'netaanroep:controle',
 ]);
 
 /**

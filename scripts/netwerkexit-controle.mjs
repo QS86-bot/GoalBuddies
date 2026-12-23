@@ -77,11 +77,12 @@ export const UITGEZONDERD = {
   },
   'deploy-web.mjs': {
     exits: 5,
-    fetches: 5,
+    fetches: 6,
     reden:
       'de exit alleen in de preflight (scanOpGeheimen 3×, eisEenSchoneBundel, ' +
       'eisDeDsnInDeBundel), die in main() vóór upload() en zetLive() draait; ná de ' +
-      'fetches wordt er geworpen en zet het entrypoint process.exitCode. Gelezen op 18-11-2026.',
+      'fetches wordt er geworpen en zet het entrypoint process.exitCode. Gelezen op 18-11-2026; ' +
+      'opnieuw op 14-12-2026 (QS8-916): de zesde fetch is controleerSchil(), die ook werpt.',
   },
 };
 

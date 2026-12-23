@@ -7,7 +7,8 @@ import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { localDateIn } from '../_shared/time/zoned.ts';
 import { meld } from '../_shared/melden.ts';
 import { metCors } from '../_shared/cors.ts';
-import { toegangVan } from '../_shared/aanroeper/index.ts';
+import { neemUurjobSlot, pauzebesluit, toegangVan, type Slot } from '../_shared/aanroeper/index.ts';
+import { sluitVenster } from '../_shared/uurvenster/index.ts';
 
 /**
  * De koppelpas — QS8-233, migraties 0299 en 0300.
@@ -95,6 +96,11 @@ interface Vormuitkomst {
   readonly bakken?: number;
   readonly gevormd?: number;
   readonly leden?: number;
+  /**
+   * De matcher stopte op zijn tijdsbudget (QS8-854, #880) en liet bakken liggen.
+   * Ontbreekt de sleutel (vóór #880), dan telt hij als `false`.
+   */
+  readonly tijd_op?: boolean;
 }
 
 // ⚠️ `metCors` ook hier, terwijl deze functie server-side wordt aangeroepen en
@@ -103,16 +109,33 @@ interface Vormuitkomst {
 //    web probeert twee minuten zoeken.
 Deno.serve(metCors(async (req: Request) => {
   const toegang = toegangVan(req.headers, {
-    // ⚠️ Bewust geen cron-geheim (security-review QS8-835, punt 4): de koppelpas
-    //    staat niet in de planning van `pg_cron`, dus het geheim hoeft hier de
-    //    deur niet te openen. Komt hij erin, dan in dezelfde migratie als de
-    //    planning, en dan pas `Deno.env.get('CRON_SECRET')` hier.
-    cronGeheim: undefined,
+    // ⚠️⚠️ **Sinds QS8-839 opent het cron-geheim ook deze deur** (migratie 0351).
+    //    De security-review van QS8-835 (punt 4) hield hem dicht zolang de pas
+    //    niet op `pg_cron` stond; nu wel, en dus komt het geheim er in dezelfde
+    //    wijziging bij als de planning. Wat het hier extra opent ten opzichte van
+    //    rollover: vaker draaien maakt kleinere groepen (`vorm_buddygroepen()`
+    //    vormt bij drie). Daarom is het slot van deze job een minimumpauze van
+    //    50 minuten, en sluit een slot dat niet te nemen is de cron-weg (`pauzebesluit()`).
+    //    Uitleg in `docs/decisions/2026-12-06-koppelen-loopt-op-pg-cron-met-een-minimumpauze.md`.
+    cronGeheim: Deno.env.get('CRON_SECRET'),
     serviceRoleKey: Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'),
   });
   if (!toegang.toegang) {
     return new Response(JSON.stringify({ error: toegang.code }), {
       status: toegang.status,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  // ⚠️⚠️ **Eén run per 50 minuten en per UTC-uur, wie er ook aanroept** (QS8-839,
+  //    0351, bovenop het uurvenster van 0349). `pg_cron` op :45, het reservenet van
+  //    GitHub en een handmatige run delen het slot. Een overgeslagen run antwoordt
+  //    `ok: true`, want de pas die al liep deed het werk.
+  const besluit = pauzebesluit(toegang.aanroeper, await neemSlot(toegang.sleutel));
+  if (!besluit.draai) {
+    const body = besluit.status === 200 ? { ok: true, overgeslagen: besluit.overgeslagen } : { error: besluit.code };
+    return new Response(JSON.stringify(body), {
+      status: besluit.status,
       headers: { 'Content-Type': 'application/json' },
     });
   }
@@ -130,6 +153,16 @@ Deno.serve(metCors(async (req: Request) => {
     });
   }
 }));
+
+/**
+ * Neemt het slot van de koppelpas (`neem_uurjob_slot`, 0349 en 0351), via
+ * `neemUurjobSlot()` (QS8-871), dezelfde weg als rollover en notificaties. Wat
+ * ermee gebeurt, beslist `pauzebesluit()`: voor de cron-weg is alles behalve
+ * `vrij` dicht.
+ */
+function neemSlot(sleutel: string): Promise<Slot> {
+  return neemUurjobSlot(maakClient(sleutel), 'koppelen', (fout, code) => meld(fout, 'koppelen', { code }));
+}
 
 async function draaiKoppelpas(sleutel: string): Promise<Response> {
   const db = maakClient(sleutel);
@@ -159,6 +192,44 @@ async function draaiKoppelpas(sleutel: string): Promise<Response> {
 
   const uit = (gevormd.data ?? {}) as Vormuitkomst;
 
+  // ⚠️⚠️ **`tijd_op` gaat niet verloren** (QS8-865). Stopte de matcher op zijn
+  //    tijdsbudget, dan liggen er bakken achter die niet aan de beurt kwamen. Staan
+  //    er vooraan meer onvormbare bakken dan in het budget passen, dan gebeurt dat
+  //    elke run, en verhongeren de bakken erachter terwijl elke run `ok: true,
+  //    gevormd: 0` zegt. Daarom drie dingen, en geen ervan mag weg:
+  //    1. het antwoord zegt `tijd_op: true` én `volledig: false`;
+  //    2. `oogst_uurjob_antwoorden()` (0345) telt een antwoord met `"volledig":false`
+  //       als mislukt, dus de hartslag ziet het, en `uurjobs:controle` wordt rood
+  //       zodra het vaker gebeurt dan de frequentiegrens toelaat (zie
+  //       `MIN_GESLAAGD_PER_24U` en `MAX_LEEFTIJD_PG_CRON_UUR`);
+  //    3. een melding (`koppelen_tijd_op`), met alleen tellingen.
+  const tijdOp = uit.tijd_op === true;
+  if (tijdOp) {
+    await meld(new Error('koppelen_tijd_op'), 'koppelen', {
+      code: 'koppelen_tijd_op',
+      bakken: uit.bakken ?? 0,
+      gevormd: uit.gevormd ?? 0,
+    });
+  }
+
+  // ⚠️⚠️ **Het uurvenster sluiten, en pas hier** (QS8-839, 0349 en 0351). Een
+  //    koppelpas die beide stappen zonder fout haalde én niet op het tijdsbudget
+  //    stopte, is volledig en sluit zijn uur. Stopte hij op het budget (QS8-865),
+  //    dan blijft het uur open, zoals bij een afgekapte rollover; de huur van 50
+  //    minuten houdt een tweede start in dit uur toch tegen, en wat bleef liggen
+  //    staat nog `wachtend` voor het volgende uur. Een stap die faalde, laat het
+  //    uur ook open.
+  //
+  // ⚠️ **Het budget moet onder de `statement_timeout` van PostgREST liggen.**
+  //    📏 Een service_role-RPC krijgt de 8 s van `authenticator` (QS8-862). Loopt
+  //    de matcher daar overheen, dan is dat een `57014` en dus een fout hierboven
+  //    (`vormen_mislukt`, 500).
+  //
+  //    Een fout bij het sluiten breekt de run niet; zie `_shared/uurvenster`.
+  await sluitVenster(db, 'koppelen', !tijdOp, async (fout, code) => {
+    await meld(fout, 'koppelen', { code });
+  });
+
   return antwoord({
     ok: true,
     peildag: vandaag,
@@ -166,6 +237,8 @@ async function draaiKoppelpas(sleutel: string): Promise<Response> {
     bakken: uit.bakken ?? 0,
     gevormd: uit.gevormd ?? 0,
     leden: uit.leden ?? 0,
+    tijd_op: tijdOp,
+    volledig: !tijdOp,
   });
 }
 

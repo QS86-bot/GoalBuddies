@@ -1,12 +1,14 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { t } from '../i18n';
+import { kapAf } from '../tekst';
 
 import { radius, space, useTheme } from '../theme';
 
 import { Avatar } from './Avatar';
 import { CHATDOC_TEKSTEN, Document } from './Document';
 import { CHATFOTO_TEKSTEN, Foto } from './Foto';
+import { Pictogramknop } from './Pictogramknop';
 import { Body, Caption } from './Text';
 
 /**
@@ -162,18 +164,15 @@ export function ChatRegel({
           <View style={[styles.voet, vanMij ? styles.tijdRechts : null]}>
             {tijd === undefined ? null : <Caption>{tijd}</Caption>}
             {onWeghalen === undefined ? null : (
-              <Pressable onPress={onWeghalen} accessibilityRole="button">
-                <Caption>{t('chat.weghalen')}</Caption>
-              </Pressable>
+              <Pictogramknop
+                glyph="trash-can-outline"
+                variant="gevaar"
+                accessibilityLabel={t('chat.weghalen_label', { tekst: kapAf(bubbeltekst(body, bijlage), WEGHAAL_LABEL_MAX) })}
+                onPress={onWeghalen}
+              />
             )}
             {onMelden === undefined ? null : (
-              <Pressable
-                onPress={onMelden}
-                accessibilityRole="button"
-                accessibilityLabel={t('melden.bericht_knop')}
-              >
-                <Caption>{t('melden.titel')}</Caption>
-              </Pressable>
+              <Pictogramknop glyph="flag-outline" accessibilityLabel={t('melden.bericht_knop')} onPress={onMelden} />
             )}
           </View>
         )}
@@ -218,6 +217,9 @@ function Bijlage({ bijlage }: { readonly bijlage: Chatbijlage }) {
  *    onderscheidt drie bijlagen van elkaar. Is hij leeg, dan valt hij terug op de
  *    soort — nooit op het pad, want dat noemt twee uuid's.
  */
+/** Het label van de weghaalknop is ook de tooltip op web: een lang bericht wordt daar niet voluit herhaald. */
+const WEGHAAL_LABEL_MAX = 40;
+
 function bubbeltekst(body: string, bijlage: Chatbijlage | undefined): string {
   if (body !== '') return body;
   if (bijlage === undefined) return body;
@@ -236,11 +238,11 @@ const styles = StyleSheet.create({
   },
   bubbelLinks: {
     borderRadius: radius.base,
-    borderBottomLeftRadius: 4,
+    borderBottomLeftRadius: radius.sm,
   },
   bubbelRechts: {
     borderRadius: radius.base,
-    borderBottomRightRadius: 4,
+    borderBottomRightRadius: radius.sm,
     alignSelf: 'flex-end',
   },
   voet: { flexDirection: 'row', alignItems: 'center', gap: 10 },

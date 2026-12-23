@@ -9,7 +9,7 @@ import {
 } from '@/modules/buddies';
 import { t } from '@/shared/i18n';
 import { space } from '@/shared/theme';
-import { bevestigingen, Bevestiging, Body, Caption, Card, Schakelaar, Subheading } from '@/shared/ui';
+import { bevestigingen, Bevestiging, Caption, Card, Schakelaar, Sectie } from '@/shared/ui';
 
 import { useBevestigdeWissel } from './useBevestigdeWissel';
 
@@ -64,8 +64,10 @@ export function KlassementSchakelaar({ groep, beheerder, onGewijzigd }: Props) {
     <Card>
       <View style={styles.rij}>
         <View style={styles.tekst}>
-          <Subheading>{t('klassement.beheer_titel')}</Subheading>
-          <Body muted>{aan ? t('klassement.beheer_aan') : t('klassement.beheer_uit')}</Body>
+          <Sectie
+            kop={t('klassement.beheer_titel')}
+            hulp={aan ? t('klassement.beheer_aan') : t('klassement.beheer_uit')}
+          />
         </View>
         <Schakelaar
           aan={aan}

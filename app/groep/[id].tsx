@@ -49,6 +49,7 @@ import {
   useAsync,
   Body,
   Button,
+  Pictogramknop,
   bevestigingen,
   Bevestiging,
   Caption,
@@ -60,7 +61,8 @@ import {
   MemberRow,
   MilestoneProgress,
   Screen,
-  Subheading,
+  Sectie,
+  Regel,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -159,7 +161,7 @@ export default function GroepDetail() {
         isEmpty={(s) => s.overzicht.rijen.length === 0}
         onRetry={herlaad}
         empty={{
-          title: t('groepdetail.geen_lid_titel'),
+          symbool: 'onbekend', title: t('groepdetail.geen_lid_titel'),
           body: t('groepdetail.geen_lid_tekst'),
         }}
       >
@@ -229,9 +231,7 @@ export default function GroepDetail() {
             {s.ketting.staat === 'fout' ? (
               <Card nested>
                 <Body muted>{t('groepdetail.ketting_mislukt')}</Body>
-                <Button variant="stil" onPress={herlaad}>
-                  {t('groepdetail.opnieuw')}
-                </Button>
+                <Pictogramknop glyph="refresh" accessibilityLabel={t('groepdetail.opnieuw')} onPress={herlaad} />
               </Card>
             ) : null}
 
@@ -257,13 +257,12 @@ export default function GroepDetail() {
             )}
 
             <Card>
-              <Subheading>{t('groepscherm.wie_meedoen')}</Subheading>
               {/*
                 ⚠️ "Nog niets deze week" is geen oordeel en de rij zegt dat ook
                    niet: MemberRow laat een leeg vak zien in plaats van een grijs
                    kruisje.
               */}
-              <Caption>{t('groepdetail.bolletje_uitleg')}</Caption>
+              <Sectie symbool="leden" kop={t('groepscherm.wie_meedoen')} hulp={t('groepdetail.bolletje_uitleg')} />
 
               {s.overzicht.rijen.map((lid) => (
                 <MemberRow
@@ -290,9 +289,7 @@ export default function GroepDetail() {
                    achter de beheerderinstellingen: die zijn onbereikbaar voor
                    precies de leden die dit nodig hebben.
               */}
-              <Button variant="stil" block onPress={() => router.push(`/groep/leden/${id}`)}>
-                {t('groepdetail.naar_leden')}
-              </Button>
+              <Pictogramknop glyph="account-multiple-outline" block tekst={t('groepdetail.naar_leden')} accessibilityLabel={t('groepdetail.naar_leden')} onPress={() => router.push(`/groep/leden/${id}`)} />
             </Card>
 
             {/*
@@ -342,8 +339,7 @@ export default function GroepDetail() {
                  van 7.5 uitsluit.
             */}
             <Card>
-              <Subheading>{t('groepdetail.gesprek')}</Subheading>
-              <Body muted>{t('groepdetail.gesprek_uitleg')}</Body>
+              <Sectie symbool="gesprek" kop={t('groepdetail.gesprek')} hulp={t('groepdetail.gesprek_uitleg')} />
               <Button
                 variant="secundair"
                 block
@@ -351,9 +347,7 @@ export default function GroepDetail() {
               >
                 {t('groepdetail.naar_weekafsluiting')}
               </Button>
-              <Button variant="secundair" block onPress={() => router.push(`/groep/chat/${id}`)}>
-                {t('groepdetail.naar_chat')}
-              </Button>
+              <Pictogramknop glyph="chat-outline" block tekst={t('groepdetail.naar_chat')} accessibilityLabel={t('groepdetail.naar_chat')} onPress={() => router.push(`/groep/chat/${id}`)} />
             </Card>
 
             <TeamdoelenIngang groupId={id} />
@@ -381,9 +375,7 @@ export default function GroepDetail() {
             />
 
             {s.beheerder ? (
-              <Button variant="secundair" block onPress={() => router.push(`/groep/beheer/${id}`)}>
-                {t('groepdetail.beheren')}
-              </Button>
+              <Pictogramknop glyph="cog-outline" block tekst={t('groepdetail.beheren')} accessibilityLabel={t('groepdetail.beheren')} onPress={() => router.push(`/groep/beheer/${id}`)} />
             ) : null}
 
             {/*
@@ -474,8 +466,7 @@ function VerlaatGroep({
 
   return (
     <Card>
-      <Subheading>{t('verlaten.titel')}</Subheading>
-      <Body muted>{t('verlaten.uitleg')}</Body>
+      <Sectie symbool="verlaten" kop={t('verlaten.titel')} hulp={t('verlaten.uitleg')} />
       <Caption>{t('verlaten.blijft')}</Caption>
 
       {laatsteLid ? <Caption>{t('verlaten.laatste_lid')}</Caption> : null}
@@ -630,7 +621,7 @@ function DeadlineVerzoeken({
 
   return (
     <Card>
-      <Subheading>{t('groepscherm.meer_tijd')}</Subheading>
+      <Sectie symbool="meerTijd" kop={t('groepscherm.meer_tijd')} />
 
       <AsyncView
         loading={loading}
@@ -781,8 +772,7 @@ function DoelKaart({
 
   return (
     <Card nested>
-      <Subheading>{lid.display_name}</Subheading>
-      <Body>{lid.goal_title}</Body>
+      <Regel markering={{ soort: 'leeg' }} titel={lid.display_name} meta={<Body muted>{lid.goal_title}</Body>}>
 
       {/*
         ⚠️ MilestoneProgress en geen scorebalk. Voortgang is mijlpaalgebaseerd en
@@ -810,6 +800,7 @@ function DoelKaart({
           {fout === null ? null : <Caption danger>{fout}</Caption>}
         </>
       ) : null}
+      </Regel>
     </Card>
   );
 }
@@ -895,10 +886,7 @@ function KoppelDoel({
 
   return (
     <Card>
-      <Subheading>{t('koppel.titel')}</Subheading>
-      <Body muted>
-        {zichtbaarheid === 'open' ? t('koppel.uitleg_open') : t('koppel.uitleg_beschermd')}
-      </Body>
+      <Sectie symbool="doelDelen" kop={t('koppel.titel')} hulp={zichtbaarheid === 'open' ? t('koppel.uitleg_open') : t('koppel.uitleg_beschermd')} />
 
       <AsyncView
         loading={loading}
@@ -971,9 +959,7 @@ function GroepsklassementKaart({
     return (
       <Card nested>
         <Body muted>{t('klassement.laden_mislukt')}</Body>
-        <Button variant="stil" onPress={onOpnieuw}>
-          {t('klassement.opnieuw')}
-        </Button>
+        <Pictogramknop glyph="refresh" accessibilityLabel={t('klassement.opnieuw')} onPress={onOpnieuw} />
       </Card>
     );
   }
@@ -988,8 +974,7 @@ function GroepsklassementKaart({
 
   return (
     <Card>
-      <Subheading>{t('klassement.kop')}</Subheading>
-      <Caption>{t('klassement.uitleg')}</Caption>
+      <Sectie symbool="klassement" kop={t('klassement.kop')} hulp={t('klassement.uitleg')} />
 
       {iedereenOpNul ? (
         <Body muted>{t('klassement.leeg')}</Body>
@@ -1025,9 +1010,7 @@ function HeldenKaart({
     return (
       <Card nested>
         <Body muted>{t('groepshelden.laden_mislukt')}</Body>
-        <Button variant="stil" onPress={onOpnieuw}>
-          {t('groepshelden.opnieuw')}
-        </Button>
+        <Pictogramknop glyph="refresh" accessibilityLabel={t('groepshelden.opnieuw')} onPress={onOpnieuw} />
       </Card>
     );
   }
@@ -1056,16 +1039,14 @@ function HeldenKaart({
 
     return (
       <Card>
-        <Subheading>{t('groepshelden.kop')}</Subheading>
-        <Body muted>{t('groepshelden.leeg')}</Body>
+        <Sectie symbool="helden" kop={t('groepshelden.kop')} hulp={t('groepshelden.leeg')} />
       </Card>
     );
   }
 
   return (
     <Card>
-      <Subheading>{t('groepshelden.kop')}</Subheading>
-      <Caption>{t('groepshelden.uitleg')}</Caption>
+      <Sectie symbool="helden" kop={t('groepshelden.kop')} hulp={t('groepshelden.uitleg')} />
 
       {rijen.map((rij) => (
         <HeldenRij key={rij.userId} rij={rij} />
@@ -1245,9 +1226,7 @@ function TeamdoelenIngang({ groupId }: { readonly groupId: string }) {
     return (
       <View style={styles.knoppen}>
         <Caption danger>{t('teamdoel.ingang_storing')}</Caption>
-        <Button variant="stil" onPress={teamgroep.herlaad}>
-          {t('laden.opnieuw')}
-        </Button>
+        <Pictogramknop glyph="refresh" accessibilityLabel={t('laden.opnieuw')} onPress={teamgroep.herlaad} />
       </View>
     );
   }
@@ -1255,8 +1234,7 @@ function TeamdoelenIngang({ groupId }: { readonly groupId: string }) {
 
   return (
     <Card>
-      <Subheading>{t('teamdoel.ingang_kop')}</Subheading>
-      <Body muted>{t('teamdoel.ingang_uitleg')}</Body>
+      <Sectie symbool="teamdoelen" kop={t('teamdoel.ingang_kop')} hulp={t('teamdoel.ingang_uitleg')} />
       <Button
         variant="secundair"
         block

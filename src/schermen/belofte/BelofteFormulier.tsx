@@ -1,7 +1,7 @@
 import { COMMITMENT_MAX, COMMITMENT_MIN, type BelofteBegunstigden } from '@/modules/commitments';
 import { t } from '@/shared/i18n';
 import { schoneEneRegel, telTekens } from '@/shared/tekst';
-import { Body, Button, Caption, Card, Choice, Field, Subheading } from '@/shared/ui';
+import { Button, Caption, Card, Choice, Field, Sectie } from '@/shared/ui';
 
 import { soortVan, type Keuze, type Soort } from './keuze';
 
@@ -31,32 +31,32 @@ export function BelofteFormulier({
 
   return (
     <Card>
-      <Subheading>{t('belofte.titel')}</Subheading>
-      <Body muted>{t('belofte.uitleg')}</Body>
-      <Caption>{t('straf.geen_geld')}</Caption>
-      <Field
-        label={t('belofte.veld')}
-        value={keuze.tekst}
-        onChangeText={(tekst) => onKeuze({ ...keuze, tekst })}
-        placeholder={t('belofte.voorbeeld')}
-      />
-      <Lengte tekst={keuze.tekst} />
-      {beide ? (
-        <Choice<Soort | ''>
-          label={t('straf.wie_getuige')}
-          opties={[
-            { waarde: 'groep', label: t('straf.een_groep') },
-            { waarde: 'persoon', label: t('straf.een_persoon') },
-          ]}
-          waarde={keuze.soort ?? ''}
-          onKies={(s) => onKeuze({ ...keuze, soort: s === '' ? null : s })}
-          hint={keuze.soort === null ? t('belofte.kies_soort_eerst') : undefined}
+      <Sectie symbool="straf" kop={t('belofte.titel')} hulp={t('belofte.uitleg')} hulpNormaal>
+        <Caption>{t('straf.geen_geld')}</Caption>
+        <Field
+          label={t('belofte.veld')}
+          value={keuze.tekst}
+          onChangeText={(tekst) => onKeuze({ ...keuze, tekst })}
+          placeholder={t('belofte.voorbeeld')}
         />
-      ) : null}
-      <Getuigekeuze soort={soort} keuze={keuze} lijsten={lijsten} onKeuze={onKeuze} />
-      <Button disabled={!kanVerder} onPress={onVerder}>
-        {t('straf.verder')}
-      </Button>
+        <Lengte tekst={keuze.tekst} />
+        {beide ? (
+          <Choice<Soort | ''>
+            label={t('straf.wie_getuige')}
+            opties={[
+              { waarde: 'groep', label: t('straf.een_groep') },
+              { waarde: 'persoon', label: t('straf.een_persoon') },
+            ]}
+            waarde={keuze.soort ?? ''}
+            onKies={(s) => onKeuze({ ...keuze, soort: s === '' ? null : s })}
+            hint={keuze.soort === null ? t('belofte.kies_soort_eerst') : undefined}
+          />
+        ) : null}
+        <Getuigekeuze soort={soort} keuze={keuze} lijsten={lijsten} onKeuze={onKeuze} />
+        <Button disabled={!kanVerder} onPress={onVerder}>
+          {t('straf.verder')}
+        </Button>
+      </Sectie>
     </Card>
   );
 }

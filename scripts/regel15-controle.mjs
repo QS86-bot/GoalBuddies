@@ -68,7 +68,9 @@ export const PLAFOND = Object.freeze({
   // verwijderen, herinnering, meldingen en het scherm zelf) verhuisden naar `src/schermen/instellingen/`
   // en `app/onboarding/vragenlijst.tsx` (795 regels) is gesplitst in `src/schermen/vragenlijst/`; allebei
   // onder de harde lintgrens van 50.
-  'app/': 55,
+  // 55 → 53 op 14-12-2026 (QS8-917): het beheerscherm van een groep (`app/groep/beheer/[id].tsx`, twee functies boven de
+  // vijftig, de langste 511) is gesplitst in `src/schermen/groepbeheer/`, waar de lintregel van 50 hard geldt.
+  'app/': 53,
   // 8 → 7 op 14-09-2026 (QS8-472): `TijdzoneKeuze.tsx` is verwijderd toen de
   // tijdzone uit het apparaat ging komen. De ratel zakt mee, anders staat er
   // ruimte open voor een lange functie die niemand ziet terugkomen.
@@ -124,11 +126,14 @@ export const PLAFOND = Object.freeze({
  *    vrijgekomen ruimte, precies zoals bij het aantal.
  */
 export const LANGSTE = Object.freeze({
-  'app/': 511,
-  'src/shared/ui/': 70,
+  // ⚠️ Stond op 511 (`GroepBeheer`) tot QS8-917 dat scherm splitste; de langste is nu `app/doel/[id].tsx`.
+  'app/': 267,
+  // ⚠️ Stond op 70 (`Weekplanblok`) tot QS8-912 de vier tekstknoppen per stap door symbolen verving; 68 tot QS8-912 de weghaal- en meldknop van ChatRegel verving.
+  'src/shared/ui/': 66,
   'scripts/': 205,
   // ⚠️ Stond op 280 (`draaiRollover`) tot QS8-424 die functie splitste.
-  'supabase/functions/': 115,
+  // ⚠️ Stond op 115 (de handler van `doelcoach`) tot QS8-965 het weigeren en claimen eruit haalde.
+  'supabase/functions/': 110,
 });
 
 export const LAGEN = Object.freeze(Object.keys(PLAFOND));

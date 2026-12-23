@@ -12,6 +12,7 @@ import { BREED_VANAF } from '@/shared/ui/tabbladen';
 export const ONDERDEEL_IDS = [
   'voorkeuren',
   'meldingen',
+  'installeren',
   'privacy',
   'uiterlijk',
   'account',
@@ -39,6 +40,11 @@ export const ONDERDELEN: readonly Onderdeel[] = [
     id: 'meldingen',
     titel: 'instellingen.meldingen_titel',
     uitleg: 'instellingen.meldingen_uitleg',
+  },
+  {
+    id: 'installeren',
+    titel: 'instellingen.installeren_titel',
+    uitleg: 'instellingen.installeren_uitleg',
   },
   {
     id: 'privacy',

@@ -92,8 +92,15 @@ const WORTEL = join(dirname(fileURLToPath(import.meta.url)), '..');
 const API = 'https://api.supabase.com';
 const TIMEOUT_MS = 30_000;
 
-/** De functies die dit project deployt. */
-export const FUNCTIES = ['rollover', 'notificaties', 'doelcoach'];
+/**
+ * De functies die dit project deployt.
+ *
+ * ⚠️ `koppelen` staat erin sinds QS8-790: vanaf dan staat hij op productie en
+ *    vuurt `koppelen.yml` elk uur. Elke map in `supabase/functions/` behalve
+ *    `_shared` hoort hier te staan; `tests/scripts/edge-gedeployd.test.ts` wordt
+ *    rood zodra een functie wel in de repo staat en hier niet.
+ */
+export const FUNCTIES = ['rollover', 'notificaties', 'doelcoach', 'koppelen'];
 
 /** Wat er ontbreekt, in de bewoording die de lezer naar het goede token stuurt. */
 export const TOKEN_ONTBREEKT = [

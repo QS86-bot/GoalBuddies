@@ -20,6 +20,7 @@ import {
   TaalKeuze,
   useVieringenAan,
   WeekStartKeuze,
+  Sectie,
 } from '@/shared/ui';
 
 /**
@@ -215,22 +216,22 @@ export function VieringKeuze() {
 
   return (
     <Card>
-      <Subheading>{t('profiel.viering_titel')}</Subheading>
-      <Body muted>{t('profiel.viering_uitleg')}</Body>
+      <Sectie kop={t('profiel.viering_titel')} hulp={t('profiel.viering_uitleg')}>
 
-      <Choice
-        label={t('profiel.viering_titel')}
-        subtiel
-        opties={[
-          { waarde: 'aan', label: t('profiel.aan') },
-          { waarde: 'uit', label: t('profiel.uit') },
-        ]}
-        waarde={aan ? 'aan' : 'uit'}
-        onKies={(v) => zet(v === 'aan')}
-        disabled={!geladen}
-      />
+        <Choice
+          label={t('profiel.viering_titel')}
+          subtiel
+          opties={[
+            { waarde: 'aan', label: t('profiel.aan') },
+            { waarde: 'uit', label: t('profiel.uit') },
+          ]}
+          waarde={aan ? 'aan' : 'uit'}
+          onKies={(v) => zet(v === 'aan')}
+          disabled={!geladen}
+        />
 
-      <Caption>{t('profiel.viering_beweging')}</Caption>
+        <Caption>{t('profiel.viering_beweging')}</Caption>
+      </Sectie>
     </Card>
   );
 }

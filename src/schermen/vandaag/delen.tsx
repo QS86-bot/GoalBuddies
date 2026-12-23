@@ -2,8 +2,8 @@ import { View } from 'react-native';
 
 
 import { opmaaktaal, t } from '@/shared/i18n';
-import { toonDatum } from '@/shared/time';
-import { AsyncView, Body, Button, Caption, Card, Subheading } from '@/shared/ui';
+import { toonDatum, type IsoDate } from '@/shared/time';
+import { AsyncView, Body, Button, Caption, Card, Pictogramknop, Sectie } from '@/shared/ui';
 
 import { GEEN_DAGEN } from './constanten';
 import { styles } from './stijlen';
@@ -25,17 +25,19 @@ export function Meldingen({ v }: { readonly v: Gegevens }) {
     <>
       {v.coulance && v.afTeSluiten ? (
         <Card nested>
-          <Subheading>{t('vandaag.coulance_titel')}</Subheading>
-          <Body muted>
-            {t('vandaag.coulance_tekst', { datum: toonDatum(v.afTeSluiten.startDate, opmaaktaal()) })}
-          </Body>
+          <Sectie kop={t('vandaag.coulance_titel')}>
+            <Body muted>
+              {t('vandaag.coulance_tekst', { datum: toonDatum(v.afTeSluiten.startDate, opmaaktaal()) })}
+            </Body>
+          </Sectie>
         </Card>
       ) : null}
 
       {v.ingeschoven === undefined || v.ingeschoven.size === 0 ? null : (
         <Card nested>
-          <Subheading>{t('weekplan.ingeschoven_kop')}</Subheading>
-          <Body muted>{t('weekplan.ingeschoven_tekst')}</Body>
+          <Sectie kop={t('weekplan.ingeschoven_kop')}>
+            <Body muted>{t('weekplan.ingeschoven_tekst')}</Body>
+          </Sectie>
         </Card>
       )}
     </>
@@ -52,7 +54,7 @@ export function KaartenLijst({ v }: { readonly v: Gegevens }) {
       isEmpty={(d) => d.length === 0}
       onRetry={v.herlaad}
       empty={{
-        title: t('vandaag.leeg_titel'),
+        symbool: 'doelen', title: t('vandaag.leeg_titel'),
         body: t('vandaag.leeg_tekst'),
       }}
     >
@@ -65,7 +67,7 @@ export function KaartenLijst({ v }: { readonly v: Gegevens }) {
               categorie={v.doelcategorieen.get(weekdoel.goal_id) ?? ''}
               mijlpaaltip={v.mijlpaaltips?.get(weekdoel.goal_id) ?? null}
               afgevinkteDagen={v.afvinkingen?.get(weekdoel.id) ?? GEEN_DAGEN}
-              cyclusStart={v.cyclus?.startDate ?? null}
+              cyclusStart={weekdoel.cycle_start_date as IsoDate}
               bevestigingsstand={v.bevestigingsstanden?.get(weekdoel.id)}
               vandaagAfgevinkt={(v.vandaagAf ?? new Set()).has(weekdoel.id)}
               localDate={v.vandaagLokaal}
@@ -101,9 +103,13 @@ export function ToevoegKnoppen({
 }) {
   return (
     <View style={styles.toevoegen}>
-      <Button variant="primair" block onPress={onWeekdoel}>
-        {t('vandaag.weekdoel_toevoegen')}
-      </Button>
+      <Pictogramknop
+        glyph="plus"
+        block
+        tekst={t('vandaag.weekdoel_toevoegen')}
+        accessibilityLabel={t('vandaag.weekdoel_toevoegen')}
+        onPress={onWeekdoel}
+      />
       <Caption>{t('vandaag.toevoegen_uitleg')}</Caption>
 
       <Button variant="stil" block onPress={onOverzicht}>

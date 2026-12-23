@@ -9,7 +9,8 @@ import { puntenUitleg, streakLabel, weekpasReddeDezeCyclus } from './metrics';
 import { StreakCounter } from './StreakCounter';
 import { Caption, Subheading } from './Text';
 import { Weekpas } from './Weekpas';
-import type { WeekpasAanbod } from './WeekpasAchteraf';
+import { AdempauzeRoute, type AdempauzeRouteProps } from './AdempauzeRoute';
+import type { WeekpasAanbod, WeekpasWeigering } from './WeekpasAchteraf';
 
 /**
  * Reeks, punten en weekpassen van één doel — QS8-75.
@@ -45,6 +46,10 @@ interface Props {
   readonly afgeslotenCyclus: string | null;
   /** Het aanbod om een weekpas achteraf in te zetten, of `null` — QS8-827. */
   readonly aanbod?: WeekpasAanbod | null;
+  /** De definitieve weigering die na de herlading blijft staan, of `null` — QS8-850. */
+  readonly weigering?: WeekpasWeigering | null;
+  /** De route naar een adempauze achteraf, of `null` — QS8-874. */
+  readonly route?: AdempauzeRouteProps | null;
 }
 
 export function DoelStandKaart({
@@ -55,9 +60,9 @@ export function DoelStandKaart({
   weekpas,
   afgeslotenCyclus,
   aanbod = null,
+  weigering = null,
+  route = null,
 }: Props) {
-  const theme = useTheme();
-
   // ⚠️ `huidigeReeks > 0` staat er om een reden die niet cosmetisch is. Zijn er
   //    in één rollover twee weken afgesloten en was er maar één pas, dan is er
   //    wél een pas verbruikt op de zojuist afgesloten week, maar breekt de
@@ -115,13 +120,38 @@ export function DoelStandKaart({
       */}
       <Caption>{puntenUitleg()}</Caption>
 
-      {weekpas === null ? null : (
-        <View style={[styles.scheiding, { borderTopColor: theme.colors.border }]}>
-          <Weekpas stand={weekpas} reddeVorigeWeek={gered} aanbod={aanbod} />
-        </View>
-      )}
+      <WeekpasDeel weekpas={weekpas} gered={gered} aanbod={aanbod} weigering={weigering} route={route} />
     </View>
   );
+}
+
+/**
+ * Het weekpasblok onder de punten, of alleen de route als er (nog) geen weekpasstand is — QS8-874. Apart, omdat
+ * `DoelStandKaart` anders over de vijftig regels gaat (regel 15).
+ */
+function WeekpasDeel({
+  weekpas,
+  gered,
+  aanbod,
+  weigering,
+  route,
+}: {
+  readonly weekpas: WeekpasStand | null;
+  readonly gered: boolean;
+  readonly aanbod: WeekpasAanbod | null;
+  readonly weigering: WeekpasWeigering | null;
+  readonly route: AdempauzeRouteProps | null;
+}) {
+  const theme = useTheme();
+  // ⚠️ QS8-874: zonder weekpasstand staat de route los, anders verdween hij met het blok.
+  const inhoud =
+    weekpas !== null ? (
+      <Weekpas stand={weekpas} reddeVorigeWeek={gered} aanbod={aanbod} weigering={weigering} route={route} />
+    ) : route !== null ? (
+      <AdempauzeRoute {...route} />
+    ) : null;
+  if (inhoud === null) return null;
+  return <View style={[styles.scheiding, { borderTopColor: theme.colors.border }]}>{inhoud}</View>;
 }
 
 const styles = StyleSheet.create({

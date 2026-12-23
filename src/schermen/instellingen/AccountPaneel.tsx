@@ -14,7 +14,7 @@ import { t } from '@/shared/i18n';
 import { telTekens } from '@/shared/tekst';
 import { space } from '@/shared/theme';
 
-import { AvatarKeuze, Body, Button, Caption, Card, Field, Subheading, useAsync } from '@/shared/ui';
+import { AvatarKeuze, Body, Button, Caption, Card, Field, Subheading, useAsync, Sectie } from '@/shared/ui';
 
 /**
  * Je weergavenaam wijzigen — QS8-473.
@@ -91,27 +91,27 @@ export function Naamkaart({
 
   return (
     <Card>
-      <Subheading>{t('profiel.naam_titel')}</Subheading>
-      <Body muted>{t('profiel.naam_uitleg')}</Body>
+      <Sectie kop={t('profiel.naam_titel')} hulp={t('profiel.naam_uitleg')}>
 
-      <Field
-        label={t('profiel.naam_label')}
-        hint={t('profiel.naam_hint')}
-        value={wil}
-        onChangeText={typ}
-        autoCapitalize="words"
-        autoComplete="name"
-        placeholder={t('onboarding.naam_plaatshouder')}
-        editable={!bezig}
-      />
-      <Caption>{`${telTekens(wil)}/80`}</Caption>
+        <Field
+          label={t('profiel.naam_label')}
+          hint={t('profiel.naam_hint')}
+          value={wil}
+          onChangeText={typ}
+          autoCapitalize="words"
+          autoComplete="name"
+          placeholder={t('onboarding.naam_plaatshouder')}
+          editable={!bezig}
+        />
+        <Caption>{`${telTekens(wil)}/80`}</Caption>
 
-      <Button variant="primair" busy={bezig} onPress={() => void bewaar()}>
-        {t('profiel.naam_bewaren')}
-      </Button>
+        <Button variant="primair" busy={bezig} onPress={() => void bewaar()}>
+          {t('profiel.naam_bewaren')}
+        </Button>
 
-      {bewaard ? <Caption muted={false}>{t('profiel.naam_bewaard')}</Caption> : null}
-      {fout === null ? null : <Caption danger>{fout}</Caption>}
+        {bewaard ? <Caption muted={false}>{t('profiel.naam_bewaard')}</Caption> : null}
+        {fout === null ? null : <Caption danger>{fout}</Caption>}
+      </Sectie>
     </Card>
   );
 }
@@ -193,7 +193,7 @@ function VerwijderBevestigen({
   return (
     <Card nested>
       <Subheading>{t('profiel.zeker_weten')}</Subheading>
-      <Body>{t('profiel.geen_backup')}</Body>
+      <Body>{t('profiel.backup_termijn')}</Body>
       <OrganisatieWaarschuwing />
       <Field
         label={t('profiel.typ_woord', { woord: WOORD })}
@@ -256,11 +256,11 @@ export function AccountVerwijderen() {
   if (!open) {
     return (
       <Card nested>
-        <Subheading>{t('profiel.verwijder_titel')}</Subheading>
-        <Body muted>{t('profiel.verwijder_uitleg')}</Body>
-        <Button variant="stil" onPress={() => setOpen(true)}>
-          {t('profiel.verwijder_knop')}
-        </Button>
+        <Sectie kop={t('profiel.verwijder_titel')} hulp={t('profiel.verwijder_uitleg')} hulpNormaal>
+          <Button variant="stil" onPress={() => setOpen(true)}>
+            {t('profiel.verwijder_knop')}
+          </Button>
+        </Sectie>
       </Card>
     );
   }

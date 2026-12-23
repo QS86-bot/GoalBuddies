@@ -4,7 +4,8 @@ import type { Resultaat } from '../../shared/api';
 import { t } from '../../shared/i18n';
 
 import { pushWeigerMelding } from './push-redenen';
-import { binnenTermijn, LEES_TERMIJN_MS } from './termijn';
+import { binnenTermijn } from '../../shared/termijn';
+import { LEES_TERMIJN_MS } from './termijn';
 
 /**
  * Het pushtoken van dit apparaat — EPIC 11, QS8-91.

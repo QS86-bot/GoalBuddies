@@ -80,16 +80,61 @@ export function installatieadvies(omgeving: Omgeving): Installatieadvies {
  * native is er niets te installeren.
  */
 export function huidigInstallatieadvies(): Installatieadvies {
-  if (typeof navigator === 'undefined' || typeof window === 'undefined') return 'verbergen';
+  const omgeving = huidigeOmgeving();
+  return omgeving === null ? 'verbergen' : installatieadvies(omgeving);
+}
+
+/** De omgeving van deze browser, of `null` buiten een browser. */
+export function huidigeOmgeving(): Omgeving | null {
+  if (typeof navigator === 'undefined' || typeof window === 'undefined') return null;
 
   const nav = navigator as Navigator & { standalone?: boolean };
 
-  return installatieadvies({
+  return {
     userAgent: nav.userAgent,
     navigatorStandalone: nav.standalone,
     displayModeStandalone:
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(display-mode: standalone)').matches,
     maxTouchPoints: nav.maxTouchPoints ?? 0,
-  });
+  };
+}
+
+/**
+ * Wat het scherm laat zien — QS8-915.
+ *
+ * ⚠️ **`installatieadvies()` blijft zoals het was** (alleen iOS, QS8-117): Android heeft geen deelmenu om uit te
+ *    leggen, en `Meldingen` leunt op die uitkomst. Dit is de bredere vraag "wat bieden we hier aan", met het
+ *    `beforeinstallprompt`-aanbod erbij.
+ */
+export type Installatieweergave =
+  /** De browser doet het aanbod: een knop die `prompt()` aanroept. */
+  | 'knop'
+  /** iOS-Safari, nog niet geïnstalleerd: Deel, dan Zet op beginscherm. */
+  | 'ios-uitleg'
+  /** iOS in Chrome of Firefox: doorverwijzen naar Safari. */
+  | 'open-in-safari'
+  /** De app draait al zelfstandig, of is net in deze sessie geïnstalleerd. */
+  | 'geinstalleerd'
+  /** Deze browser doet geen aanbod (en het is geen iOS). */
+  | 'niet-beschikbaar';
+
+export interface Installatiestand {
+  /** Is er een bewaarde `beforeinstallprompt`? Alleen dan kan een knop iets doen. */
+  readonly aanbod: boolean;
+  /** `appinstalled` of een geaccepteerde keuze in deze sessie. */
+  readonly geinstalleerd: boolean;
+}
+
+/**
+ * ⚠️ **Standalone wint van alles, en de knop hangt aan het aanbod en niet aan de browsernaam.** Een knop zonder
+ *    aanbod doet niets bij een tik; een aanbod verbergen omdat de user-agent "onbekend" is, laat Edge en Samsung
+ *    Internet zonder knop.
+ */
+export function installatieweergave(omgeving: Omgeving, stand: Installatiestand): Installatieweergave {
+  if (stand.geinstalleerd || draaitZelfstandig(omgeving)) return 'geinstalleerd';
+  if (isIos(omgeving)) {
+    return isSafari(omgeving.userAgent) ? 'ios-uitleg' : 'open-in-safari';
+  }
+  return stand.aanbod ? 'knop' : 'niet-beschikbaar';
 }

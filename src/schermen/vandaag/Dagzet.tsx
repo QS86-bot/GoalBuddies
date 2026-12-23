@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { zetDagzet, type DagZet } from '@/modules/completions';
 import { t } from '@/shared/i18n';
-import { Body, Button, Caption, Card, Choice, Field, Subheading } from '@/shared/ui';
+import { Body, Button, Caption, Card, Choice, Field, Sectie } from '@/shared/ui';
 
 import { styles } from './stijlen';
 
@@ -31,34 +31,34 @@ export function DagzetBlok({
 
   return (
     <Card nested>
-      <Subheading>{t('dagzet.titel')}</Subheading>
-      <Body muted>{t('dagzet.uitleg')}</Body>
+      <Sectie symbool="dagzet" kop={t('dagzet.titel')} hulp={t('dagzet.uitleg')}>
 
-      <Field
-        label={t('dagzet.vandaag')}
-        value={tekst}
-        onChangeText={setTekst}
-        placeholder={t('dagzet.voorbeeld')}
-      />
+        <Field
+          label={t('dagzet.vandaag')}
+          value={tekst}
+          onChangeText={setTekst}
+          placeholder={t('dagzet.voorbeeld')}
+        />
 
-      <Choice
-        label={t('dagzet.zichtbaarheid')}
-        hint={t('dagzet.zichtbaarheid_hint')}
-        opties={[
-          { waarde: 'prive', label: t('dagzet.alleen_ik') },
-          { waarde: 'groep', label: t('dagzet.deel_groep') },
-        ]}
-        waarde={delen ? 'groep' : 'prive'}
-        onKies={(v) => setDelen(v === 'groep')}
-      />
+        <Choice
+          label={t('dagzet.zichtbaarheid')}
+          hint={t('dagzet.zichtbaarheid_hint')}
+          opties={[
+            { waarde: 'prive', label: t('dagzet.alleen_ik') },
+            { waarde: 'groep', label: t('dagzet.deel_groep') },
+          ]}
+          waarde={delen ? 'groep' : 'prive'}
+          onKies={(v) => setDelen(v === 'groep')}
+        />
 
-      {fout === null ? null : <Caption danger>{fout}</Caption>}
+        {fout === null ? null : <Caption danger>{fout}</Caption>}
 
-      <Button disabled={tekst.trim() === ''} busy={bezig} onPress={() => void bewaar()}>
-        {t('dagzet.vastleggen')}
-      </Button>
+        <Button disabled={tekst.trim() === ''} busy={bezig} onPress={() => void bewaar()}>
+          {t('dagzet.vastleggen')}
+        </Button>
 
-      <Zetten zetten={zetten} />
+        <Zetten zetten={zetten} />
+      </Sectie>
     </Card>
   );
 }

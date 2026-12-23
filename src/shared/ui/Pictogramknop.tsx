@@ -1,0 +1,212 @@
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { useEffect, useRef, useState, type RefObject } from 'react';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, type View } from 'react-native';
+
+import { knopkleuren, knopmaat, vorm, useTheme } from '../theme';
+
+import { focusRing } from './a11y';
+import { keuzeEigenschappen } from './keuze-aria';
+import { heeftGrofteWijzer, raakminimum } from './raakmaat';
+
+/**
+ * De knop met één symbool in plaats van een tekst — QS8-911.
+ *
+ * Dezelfde vorm als `Button` (QS8-897): omlijnd, pictogramkleur `knop` (`gevaar` is rood omlijnd), de hoek uit
+ * `vorm.knop` en de raakmaat uit `raakminimum()`. Geen scherm verzint een eigen icoonknop.
+ *
+ * ⚠️ **Het label is verplicht en komt uit de catalogus.** Een symbool zegt een schermlezer niets; de aanroeper
+ *    geeft `t(...)` mee, en waar een `*_label`-sleutel met `{titel}` bestaat gaat die voor. Dezelfde tekst is op
+ *    web de tooltip.
+ *
+ * ⚠️ **`title` komt niet door `Pressable` heen.** Gemeten in react-native-web 0.21: `forwardedProps` kent geen
+ *    `title`, dus hij valt weg. De tooltip wordt daarom op de DOM-knoop gezet (alleen op web).
+ *
+ * ⚠️ **`close` en `trash-can-outline` blijven gescheiden.** `close` is "uit dit plan of dit voorbeeld halen",
+ *    `trash-can-outline` is "echt weg" en hoort bij de gevaarvariant.
+ *
+ * Breidt `Pictogram.tsx` niet uit: dat is de meerkleurige catalogus met de toets `betekenis` (domeinregel 7).
+ */
+
+/**
+ * De glyphs uit MaterialCommunityIcons die een pictogramknop mag dragen (QS8-912: de keuze van Quinten per knop).
+ * De lijst volgt de keuze van Quinten voor alle drie de PR's van QS8-912; een glyph die na de laatste PR nog geen
+ * aanroeper heeft, gaat eruit. Een nieuwe glyph komt erbij met zijn eerste aanroeper.
+ */
+export const PICTOGRAMKNOP_GLYPHS = [
+  'arrow-up',
+  'arrow-down',
+  'arrow-left',
+  'pencil-outline',
+  'trash-can-outline',
+  'close',
+  'close-circle-outline',
+  'plus',
+  'play',
+  'send',
+  'image-plus',
+  'paperclip',
+  'flag-outline',
+  'microphone',
+  'stop-circle-outline',
+  'bell-outline',
+  'eye-outline',
+  'eye-off-outline',
+  'chevron-left',
+  'chevron-right',
+  'chevron-up',
+  'chevron-down',
+  'refresh',
+  'camera-outline',
+  'share-variant-outline',
+  'magnify',
+  'trophy-outline',
+  'chart-line',
+  'chat-outline',
+  'account-multiple-outline',
+  'cog-outline',
+] as const;
+
+export type PictogramknopGlyph = (typeof PICTOGRAMKNOP_GLYPHS)[number];
+
+interface Props {
+  readonly glyph: PictogramknopGlyph;
+  readonly onPress: () => void;
+  /** Verplicht, uit de catalogus. Ook de tooltip op web. */
+  readonly accessibilityLabel: string;
+  /**
+   * `accent`: de hoofdactie naast gewone symboolknoppen (de verstuurknop in de chat). Dezelfde omlijnde vorm, maar de
+   * rand is de accentkleur van het palet; er komt geen eigen kleur bij en geen vulling (er is geen gevulde knop, QS8-897).
+   */
+  readonly variant?: 'stil' | 'gevaar' | 'accent';
+  readonly disabled?: boolean;
+  /**
+   * De variant met tekst: het symbool staat links van een korte tekst. Het `accessibilityLabel` blijft verplicht en
+   * mag meer zeggen dan de tekst (bv. met de titel erbij).
+   */
+  readonly tekst?: string;
+  /** Vult de beschikbare breedte (zoals `Button`). */
+  readonly block?: boolean;
+  /** Een knop met een stand (microfoon, oog): aan of uit. Op web `aria-pressed`, op native `selected`. */
+  readonly gekozen?: boolean | undefined;
+  /** Alleen native-schermlezerstand `busy` (de microfoon, QS8-803). Zet geen `aria-busy` op web: dat doet `gekozen` niet en dit ook niet. */
+  readonly bezig?: boolean;
+  /** Een lopende handeling: de knop toont een spinner in plaats van het symbool en neemt geen tik meer aan. Zet `busy`. */
+  readonly laden?: boolean;
+}
+
+const GLYPHGROOTTE = 18;
+
+/** De kleuren per variant: `accent` is de stille knop met de accentkleur van het palet als rand. */
+function kleurenVan(c: ReturnType<typeof useTheme>['colors'], variant: 'stil' | 'gevaar' | 'accent') {
+  const k = knopkleuren(c, variant === 'accent' ? 'stil' : variant);
+  return variant === 'accent' ? { ...k, rand: c.accent } : k;
+}
+
+/** De vorm van één stand van de knop; apart van het component zodat dat onder de vijftig regels blijft (regel 15). */
+function knopStijl(o: {
+  readonly theme: ReturnType<typeof useTheme>;
+  readonly variant: 'stil' | 'gevaar' | 'accent';
+  readonly disabled: boolean;
+  readonly actief: boolean;
+  readonly pressed: boolean;
+  readonly heeftFocus: boolean;
+  readonly metTekst: boolean;
+  readonly block: boolean;
+}) {
+  const kleur = kleurenVan(o.theme.colors, o.variant);
+  const minimum = raakminimum(Platform.OS, heeftGrofteWijzer());
+  return [
+    styles.knop,
+    {
+      borderRadius: vorm.knop,
+      borderWidth: knopmaat.norm.borderWidth,
+      minHeight: minimum ?? GLYPHGROOTTE + 12,
+      minWidth: minimum ?? GLYPHGROOTTE + 12,
+      ...(o.metTekst ? { paddingHorizontal: knopmaat.norm.paddingHorizontal, gap: 8, flexDirection: 'row' as const } : {}),
+      ...(o.block ? { alignSelf: 'stretch' as const } : {}),
+      backgroundColor: o.actief ? kleur.achtergrondActief : kleur.achtergrond,
+      borderColor: o.actief || o.pressed ? kleur.randActief : kleur.rand,
+      opacity: o.disabled ? 0.55 : o.pressed ? 0.82 : 1,
+    },
+    focusRing(o.theme, o.heeftFocus),
+  ];
+}
+
+/** De tooltip op web: `Pressable` geeft `title` niet door, dus hij gaat op de DOM-knoop. */
+function useTooltip(ref: RefObject<View | null>, label: string) {
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    (ref.current as unknown as HTMLElement | null)?.setAttribute('title', label);
+  }, [ref, label]);
+}
+
+/** Het symbool (of de spinner) met de tekst eronder of ernaast; apart voor regel 15. */
+function Inhoud({ glyph, tekst, laden, kleur }: { readonly glyph: PictogramknopGlyph; readonly tekst: string | undefined; readonly laden: boolean; readonly kleur: string }) {
+  return (
+    <>
+      {laden ? (
+        <ActivityIndicator size="small" color={kleur} />
+      ) : (
+        <MaterialCommunityIcons
+          name={glyph}
+          size={GLYPHGROOTTE}
+          color={kleur}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        />
+      )}
+      {tekst === undefined ? null : (
+        <Text style={{ color: kleur, fontSize: knopmaat.norm.fontSize, lineHeight: knopmaat.norm.lineHeight, letterSpacing: knopmaat.norm.letterSpacing }}>
+          {tekst}
+        </Text>
+      )}
+    </>
+  );
+}
+
+export function Pictogramknop({
+  glyph,
+  onPress,
+  accessibilityLabel,
+  variant = 'stil',
+  disabled = false,
+  tekst,
+  block = false,
+  gekozen,
+  bezig,
+  laden = false,
+}: Props) {
+  const theme = useTheme();
+  const [heeftFocus, setFocus] = useState(false);
+  const [hover, setHover] = useState(false);
+  const ref = useRef<View>(null);
+  const kleur = kleurenVan(theme.colors, variant);
+  const keuzeAria = gekozen === undefined ? undefined : keuzeEigenschappen(gekozen, Platform.OS === 'web');
+
+  useTooltip(ref, accessibilityLabel);
+
+  return (
+    <Pressable
+      ref={ref}
+      onPress={onPress}
+      disabled={disabled || laden}
+      onFocus={() => setFocus(true)}
+      onBlur={() => setFocus(false)}
+      onHoverIn={() => setHover(true)}
+      onHoverOut={() => setHover(false)}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ disabled: disabled || laden, ...(bezig === undefined && !laden ? {} : { busy: laden || bezig === true }), ...keuzeAria?.state }}
+      {...keuzeAria?.aria}
+      style={({ pressed }) =>
+        knopStijl({ theme, variant, disabled: disabled || laden, actief: !(disabled || laden) && hover, pressed, heeftFocus, metTekst: tekst !== undefined, block })
+      }
+    >
+      <Inhoud glyph={glyph} tekst={tekst} laden={laden} kleur={kleur.tekst} />
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  knop: { alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start' },
+});

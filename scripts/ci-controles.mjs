@@ -93,6 +93,12 @@ export const ZONDER_CI = {
     'Leest `realtime_bewaking()` van het échte project om te zien of een ' +
     'realtime-tabel REPLICA IDENTITY FULL draagt. Vraagt de productiesleutel, ' +
     'en meet iets dat per definitie over productie gaat.',
+  'netblootstelling:controle':
+    'Leest de exposed schemas van het échte project via de Management API, of ' +
+    'doet een REST-proef met `Accept-Profile: net`. Vraagt een token of de ' +
+    'anon-sleutel, en een netwerkaanroep maakt de uitslag afhankelijk van ' +
+    'bereikbaarheid. Dagelijks draait de halve REST-proef in `netproef.yml`; ' +
+    'het volle meten (met het extra zoekpad) is stap 23c van `/audit` (QS8-893).',
   'pgversie:controle':
     'Legt de Postgres-major van productie naast die van de opstelling. De ' +
     'runner draait een andere major dan productie, dus hier meet hij niets.',

@@ -19,13 +19,14 @@ import { space } from '@/shared/theme';
 import {
   AsyncView,
   Avatar,
-  Body,
   Button,
   Caption,
   Card,
   Choice,
   MilestoneProgress,
   Screen,
+  Regel,
+  Regellijst,
   Subheading,
   useAsync,
 } from '@/shared/ui';
@@ -69,7 +70,7 @@ export default function LidProfielScherm() {
         isEmpty={() => kop.data === null}
         onRetry={kop.herlaad}
         empty={{
-          title: t('profiel_ander.niet_beschikbaar_titel'),
+          symbool: 'onbekend', title: t('profiel_ander.niet_beschikbaar_titel'),
           body: t('profiel_ander.niet_beschikbaar_tekst'),
         }}
       >
@@ -134,31 +135,37 @@ function VoltooiingenTab({ id }: { readonly id: string }) {
       isEmpty={(rijen) => rijen.length === 0}
       onRetry={herlaad}
       empty={{
-        title: t('profiel_ander.leeg_doelen_titel'),
+        symbool: 'doelen', title: t('profiel_ander.leeg_doelen_titel'),
         body: t('profiel_ander.leeg_doelen_tekst'),
       }}
     >
       {(rijen) => (
         <View style={styles.lijst}>
-          {rijen.map((doel) => (
-            <DoelKaart key={doel.goalId} doel={doel} />
-          ))}
+          <Card>
+            <Regellijst>
+              {rijen.map((doel) => (
+                <DoelRegel key={doel.goalId} doel={doel} />
+              ))}
+            </Regellijst>
+          </Card>
         </View>
       )}
     </AsyncView>
   );
 }
 
-function DoelKaart({ doel }: { readonly doel: ProfielDoel }) {
+function DoelRegel({ doel }: { readonly doel: ProfielDoel }) {
   return (
-    <Card>
-      <Subheading>{doel.titel}</Subheading>
-      {doel.voltooid ? <Caption muted={false}>{t('profiel_ander.voltooid')}</Caption> : null}
+    <Regel
+      markering={{ soort: 'leeg' }}
+      titel={doel.titel}
+      meta={doel.voltooid ? <Caption muted={false}>{t('profiel_ander.voltooid')}</Caption> : undefined}
+    >
       <MilestoneProgress
         done={doel.voltooid ? doel.mijlpalenTotaal : doel.mijlpalenKlaar}
         total={doel.mijlpalenTotaal}
       />
-    </Card>
+    </Regel>
   );
 }
 
@@ -172,17 +179,19 @@ function GroepenTab({ id }: { readonly id: string }) {
       isEmpty={(rijen: readonly GedeeldeGroep[]) => rijen.length === 0}
       onRetry={herlaad}
       empty={{
-        title: t('profiel_ander.leeg_groepen_titel'),
+        symbool: 'mensen', title: t('profiel_ander.leeg_groepen_titel'),
         body: t('profiel_ander.leeg_groepen_tekst'),
       }}
     >
       {(rijen) => (
         <View style={styles.lijst}>
-          {rijen.map((g) => (
-            <Card key={g.groupId}>
-              <Body>{g.naam}</Body>
-            </Card>
-          ))}
+          <Card>
+            <Regellijst>
+              {rijen.map((g) => (
+                <Regel key={g.groupId} markering={{ soort: 'leeg' }} titel={g.naam} />
+              ))}
+            </Regellijst>
+          </Card>
         </View>
       )}
     </AsyncView>

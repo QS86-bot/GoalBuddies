@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Platform, Pressable, StyleSheet } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
-import { radius, useTheme } from '../theme';
+import { RAAKMAAT_GROF, radius, useTheme } from '../theme';
 
 import { focusRing } from './a11y';
 import { standEigenschappen } from './keuze-aria';
@@ -15,7 +15,7 @@ import { standEigenschappen } from './keuze-aria';
  *    niet te bedienen. De aanroeper geeft dus per rij zijn eigen zin mee
  *    ("Acties voor Daan Bakker").
  *
- * ⚠️ **Het raakvlak is 44 punten, het teken klein.** De rij blijft daardoor even
+ * ⚠️ **Het raakvlak is `RAAKMAAT_GROF` (32), het teken klein.** De rij blijft daardoor even
  *    hoog als een rij zonder knop (de reden van QS8-773) en de knop is toch te
  *    raken. De kleur komt uit het palet, nooit uit een eigen waarde.
  */
@@ -58,10 +58,10 @@ export function MeerKnop({ onPress, accessibilityLabel, open }: Props) {
 
 const styles = StyleSheet.create({
   knop: {
-    width: 44,
-    height: 44,
+    width: RAAKMAAT_GROF,
+    height: RAAKMAAT_GROF,
     borderWidth: 1,
-    borderRadius: radius.base,
+    borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -3,8 +3,9 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { t } from '../i18n';
 import { space, useTheme } from '../theme';
 
-import { Button } from './Button';
+import { Pictogramknop } from './Pictogramknop';
 import { EmptyState } from './EmptyState';
+import type { Leegsymbool } from './kaartsymbolen';
 import { Body, Subheading } from './Text';
 
 /**
@@ -23,6 +24,8 @@ interface Props<T> {
   /** Bepaalt of `data` als leeg telt. Een lege lijst is geen "geen data". */
   readonly isEmpty: (data: T) => boolean;
   readonly empty: {
+    /** Het grote rondje boven een leeg scherm of een lege lijst (QS8-998). Weglaten binnen een kaart: dan is het één regel. */
+    readonly symbool?: Leegsymbool | undefined;
     readonly title: string;
     readonly body: string;
     readonly action?: { readonly label: string; readonly onPress: () => void } | undefined;
@@ -61,16 +64,14 @@ export function AsyncView<T>({
         */}
         <Body muted>{t('laden.mislukt')}</Body>
         {onRetry ? (
-          <Button variant="secundair" onPress={onRetry}>
-            {t('laden.opnieuw')}
-          </Button>
+          <Pictogramknop glyph="refresh" accessibilityLabel={t('laden.opnieuw')} onPress={onRetry} />
         ) : null}
       </View>
     );
   }
 
   if (data === undefined || isEmpty(data)) {
-    return <EmptyState title={empty.title} body={empty.body} action={empty.action} />;
+    return <EmptyState symbool={empty.symbool} title={empty.title} body={empty.body} action={empty.action} />;
   }
 
   return <>{children(data)}</>;

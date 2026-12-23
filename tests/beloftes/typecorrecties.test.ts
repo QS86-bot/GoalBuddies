@@ -291,13 +291,28 @@ const BOMEN = ['src', 'app', 'tests', 'scripts'];
  */
 const ZONDER_TOETS = new Map<string, string>([
   [
+    join('src', 'modules', 'goals', 'weekpas-achteraf.tijdelijk.ts'),
+    'QS8-874: tijdelijke typebrug; `AchterafDatabase` is de correctielaag mét één naam erbij die 0357 nog niet in de ' +
+      'gegenereerde typen heeft. De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0357 gedraaid is.',
+  ],
+  [
     join('tests', 'beloftes', 'typecorrecties.test.ts'),
     'draagt de ijkingsvormen van deze zeef als tekenreeks',
   ],
   [
-    join('src', 'modules', 'goals', 'weekpas-achteraf.tijdelijk.ts'),
-    'QS8-827: tijdelijke typebrug; `AchterafDatabase` is de correctielaag mét twee namen erbij die 0346 nog niet in de ' +
-      'gegenereerde typen heeft. De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0346 gedraaid is.',
+    join('src', 'modules', 'buddies', 'klassementen.tijdelijk.ts'),
+    'QS8-869: tijdelijke typebrug; `KlassementenDatabase` is de correctielaag met de handtekening van `mijn_klassementen` uit 0358. ' +
+      'De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0358 gedraaid is.',
+  ],
+  [
+    join('src', 'modules', 'organisaties', 'teamafronding.tijdelijk.ts'),
+    'QS8-878: tijdelijke typebrug; `AfrondDatabase` is de correctielaag mét `teamdoel_afrondstand` erbij, die 0359 nog ' +
+      'niet in de gegenereerde typen heeft. De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0359 gedraaid is.',
+  ],
+  [
+    join('src', 'modules', 'organisaties', 'archiveren.tijdelijk.ts'),
+    'QS8-880: tijdelijke typebrug; `ArchiveerDatabase` is de correctielaag mét de twee RPC\'s van 0364 erbij, die de ' +
+      'gegenereerde typen pas na de uitrol kennen. De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0364 gedraaid is.',
   ],
 ]);
 

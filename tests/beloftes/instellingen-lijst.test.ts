@@ -12,7 +12,7 @@ import {
   paneelNaastLijst,
   vindOnderdeel,
 } from '../../src/schermen/instellingen/onderdelen';
-import { BREED_VANAF } from '../../src/shared/ui/tabbladen';
+import { BREED_VANAF, MENU_BESTEMMINGEN } from '../../src/shared/ui/tabbladen';
 
 /**
  * Instellingen als lijst met paneel — QS8-754.
@@ -46,6 +46,7 @@ const INSTELLINGEN = [
   'BuddyBijdrage',
   'Blokkades',
   'Uiterlijkscherm',
+  'InstallerenPaneel',
 ];
 
 describe('Instellingen: lijst met paneel', () => {
@@ -77,8 +78,9 @@ describe('Instellingen: lijst met paneel', () => {
     expect(paneelNaastLijst(BREED_VANAF - 1)).toBe(false);
   });
 
-  it('Profiel heeft de ingang en de routes bestaan', () => {
-    expect(bron('app/(tabs)/profiel.tsx')).toMatch(/router\.push\('\/instellingen'\)/);
+  it('het menu heeft de ingang (QS8-899), Profiel niet meer, en de routes bestaan', () => {
+    expect(MENU_BESTEMMINGEN.map((b) => b.pad)).toContain('/instellingen');
+    expect(bron('app/(tabs)/profiel.tsx')).not.toMatch(/router\.push\('\/instellingen'\)/);
     expect(existsSync(join(__dirname, '../../app/instellingen/index.tsx'))).toBe(true);
     expect(existsSync(join(__dirname, '../../app/instellingen/[onderdeel].tsx'))).toBe(true);
   });

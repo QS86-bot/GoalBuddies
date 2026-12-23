@@ -29,6 +29,9 @@ type Props = Omit<TextProps, 'style'> & {
   readonly doorgestreept?: boolean;
 };
 
+/** Midden uitgelijnd, alleen onder het grote rondje van een lege staat (QS8-998). Hier en niet in het scherm, zoals de rest. */
+type Centreerbaar = Props & { readonly gecentreerd?: boolean };
+
 /** Schermtitel. Eén per scherm. */
 export function Heading({ children, muted, ...rest }: Props) {
   const c = useTheme().colors;
@@ -44,17 +47,20 @@ export function Heading({ children, muted, ...rest }: Props) {
 }
 
 /** Kop boven een blok of kaart. */
-export function Subheading({ children, muted, ...rest }: Props) {
+export function Subheading({ children, muted, gecentreerd = false, ...rest }: Centreerbaar) {
   const c = useTheme().colors;
   return (
-    <RNText style={[styles.subheading, { color: muted ? c.textSecondary : c.text }]} {...rest}>
+    <RNText
+      style={[styles.subheading, { color: muted ? c.textSecondary : c.text }, gecentreerd ? styles.gecentreerd : null]}
+      {...rest}
+    >
       {children}
     </RNText>
   );
 }
 
 /** Gewone lopende tekst. */
-export function Body({ children, muted, doorgestreept = false, ...rest }: Props) {
+export function Body({ children, muted, doorgestreept = false, gecentreerd = false, ...rest }: Centreerbaar) {
   const c = useTheme().colors;
   return (
     <RNText
@@ -62,6 +68,7 @@ export function Body({ children, muted, doorgestreept = false, ...rest }: Props)
         styles.body,
         { color: muted ? c.textSecondary : c.text },
         doorgestreept ? styles.doorgestreept : null,
+        gecentreerd ? styles.gecentreerd : null,
       ]}
       {...rest}
     >
@@ -105,11 +112,62 @@ export function Eyebrow({ children, ...rest }: Omit<Props, 'muted'>) {
   );
 }
 
+/**
+ * De kop boven een groep in het menu — QS8-899, de groepskop van de zijbalk van de Status Tracker.
+ *
+ * ⚠️ 11 punten, hoofdletters en `textSecondary`. De hoofdletters komen uit `textTransform` en niet uit de
+ *    catalogus: de tekst blijft gewone tekst voor een schermlezer en voor de vertaler. De letterafstand
+ *    (0.9, de .08em van de Status Tracker op 11 punten) heeft geen token en is hier gemeten overgenomen.
+ */
+export function Groepskop({ children, ...rest }: Omit<Props, 'muted'>) {
+  const c = useTheme().colors;
+  return (
+    <RNText accessibilityRole="header" style={[styles.groepskop, { color: c.textSecondary }]} {...rest}>
+      {children}
+    </RNText>
+  );
+}
+
+/**
+ * De sectiekop, exact zoals de Status Tracker (QS8-897, `.sectie-titel`, `index.css:2882-2908`): 12px in
+ * hoofdletters, letter-spacing ,1em, in de secundaire kleur.
+ */
+export function Sectiekop({ children, ...rest }: Omit<Props, 'muted'>) {
+  const c = useTheme().colors;
+  return (
+    <RNText accessibilityRole="header" style={[styles.sectiekop, { color: c.textSecondary }]} {...rest}>
+      {children}
+    </RNText>
+  );
+}
+
+/**
+ * Het label boven een veld, exact zoals de tracker (`.field-label`, `index.css:1668-1677`): 10,5px in
+ * hoofdletters, letter-spacing ,07em.
+ *
+ * ⚠️ De tracker kleurt het `--bp-accent-dim`. Hier is dat `knop`, dezelfde accenttint als de tekst van een knop:
+ *    `accentDim` haalt in C-avondgloed, C-pruim en C-koraal (donker) op het paneel geen 4,5 (laagste 3,98, gemeten
+ *    14-12-2026), en de kleuren van de uiterlijken blijven. `vormtaal.test.ts` toetst `knop` op het paneel.
+ */
+export function Veldlabel({ children, ...rest }: Omit<Props, 'muted'>) {
+  const c = useTheme().colors;
+  return (
+    <RNText style={[styles.veldlabel, { color: c.knop }]} {...rest}>
+      {children}
+    </RNText>
+  );
+}
+
 const styles = StyleSheet.create({
+  gecentreerd: { textAlign: 'center' },
   doorgestreept: { textDecorationLine: 'line-through' },
   heading: { fontSize: 26, fontWeight: '700', lineHeight: 32 },
   subheading: { fontSize: 17, fontWeight: '600', lineHeight: 23 },
   body: { fontSize: 15, lineHeight: 22 },
   caption: { fontSize: 13, lineHeight: 18 },
-  eyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.6 },
+  // De paneeltitel van de tracker (QS8-897, `.paneel-titel`, `index.css:4031-4041`): 11px, hoofdletters, ,1em.
+  eyebrow: { fontSize: 11, lineHeight: 14, letterSpacing: 1.1, textTransform: 'uppercase' },
+  sectiekop: { fontSize: 12, lineHeight: 16, letterSpacing: 1.2, textTransform: 'uppercase' },
+  veldlabel: { fontSize: 10.5, lineHeight: 14, letterSpacing: 0.74, textTransform: 'uppercase' },
+  groepskop: { fontSize: 11, letterSpacing: 0.9, textTransform: 'uppercase' },
 });

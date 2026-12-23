@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import type { Sleutel } from '@/shared/i18n';
 import { t } from '@/shared/i18n';
 import { useTheme } from '@/shared/theme';
-import { AsyncView, Body, Caption, Card, Subheading } from '@/shared/ui';
+import { AsyncView, Body, Caption, Card, Sectie } from '@/shared/ui';
 
 import { BelofteMaken } from './BelofteMaken';
 import { BestaandeBelofte } from './BestaandeBelofte';
@@ -54,7 +54,7 @@ export function Beloftescherm({ goalId }: { readonly goalId: string }) {
         onRetry={herlaad}
         empty={
           nietGevonden
-            ? { title: t('belofte.niet_gevonden_titel'), body: t('belofte.niet_gevonden') }
+            ? { symbool: 'onbekend', title: t('belofte.niet_gevonden_titel'), body: t('belofte.niet_gevonden') }
             : {
                 title: t('belofte.geen_getuige_titel'),
                 body: t('belofte.geen_getuige'),
@@ -155,8 +155,9 @@ function Inhoud({
     <>
       {vorige}
       <Card nested>
-        <Subheading>{t('belofte.titel')}</Subheading>
-        {sleutel === undefined ? <Caption>{t('belofte.fout.laden')}</Caption> : <Body muted>{t(sleutel)}</Body>}
+        <Sectie symbool="straf" kop={t('belofte.titel')}>
+          {sleutel === undefined ? <Caption>{t('belofte.fout.laden')}</Caption> : <Body muted>{t(sleutel)}</Body>}
+        </Sectie>
       </Card>
     </>
   );

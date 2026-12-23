@@ -132,6 +132,11 @@ describe('het echte register', () => {
     //    "draait in CI" terwijl hij daar niets meet: ongemeten als groen. De grens
     //    is dus één opgehoogd, bewust, en zakt weer zodra `ci.yml` een exportstap
     //    krijgt (een besluit van Quinten, zie `docs/decisions/2026-11-19-de-prerender-controle-en-de-openbare-routes.md`).
-    expect(Object.keys(ZONDER_CI).length).toBeLessThan(13);
+    //
+    // ⚠️ 12 werd 13 met QS8-893 (`netblootstelling:controle`): hij meet de Data API
+    //    van productie met een token of de anon-sleutel, en CI heeft geen van beide.
+    //    In CI zou hij altijd OVERGESLAGEN printen. Een geplande run met een secret
+    //    is een wijziging aan `.github/` en dus een besluit van Quinten.
+    expect(Object.keys(ZONDER_CI).length).toBeLessThan(14);
   });
 });

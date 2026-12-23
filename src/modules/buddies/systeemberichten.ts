@@ -1,4 +1,4 @@
-import { getal, t, type Sleutel } from '../../shared/i18n';
+import { getal, t, type Sleutel, tAantal } from '../../shared/i18n';
 
 import { SYSTEEM_GEBEURTENISSEN, type SysteemGebeurtenis } from './chat-schemas';
 
@@ -163,6 +163,13 @@ export function systeemberichtTekst(invoer: SysteembericthInvoer): string {
 
   if (invoer.system_event === 'prestatie_gedeeld') return prestatieZin(invoer);
 
+  // ⚠️ QS8-880 (securityreview M2, gemeten): de beheerder die archiveerde is meestal geen lid van het team, dus
+  //    `groepschat()` kan zijn naam niet lezen. "Een oud-lid" zou dan suggereren dat er iemand vertrok. Zonder naam
+  //    is het dus "een beheerder", ook na een accountverwijdering.
+  if (invoer.system_event === 'organisatie_gearchiveerd' && (invoer.actor_name ?? '').trim() === '') {
+    return t('systeembericht.organisatie_gearchiveerd_zonder_naam');
+  }
+
   return t(`systeembericht.${invoer.system_event}` as Sleutel, {
     naam: naam(invoer.subject_name),
     actor: naam(invoer.actor_name),
@@ -173,9 +180,15 @@ export function systeemberichtTekst(invoer: SysteembericthInvoer): string {
     //    een lege string op in plaats van `undefined` — dat laatste zou als
     //    "undefined" in een groepschat belanden.
     ...Object.fromEntries(
-      (vereist ?? []).map((sleutel) => [sleutel, getal(invoer.getallen?.[sleutel] ?? 0, 0)]),
+      (vereist ?? []).map((sleutel) => [sleutel, telwoord(sleutel, invoer.getallen?.[sleutel] ?? 0)]),
     ),
   });
+}
+
+/** Een getal van een seizoensrecap mét zijn woord: "1 week", "1.000 schakels". */
+function telwoord(sleutel: string, n: number): string {
+  const woord = sleutel === 'weken' ? 'week' : sleutel === 'mijlpalen' ? 'mijlpaal' : 'schakel';
+  return tAantal(`eenheid.${woord}`, n, { n: getal(n, 0) });
 }
 
 /** De zin van een gedeelde prestatie: met de naam van de prestatie als we hem kennen, anders zonder. */

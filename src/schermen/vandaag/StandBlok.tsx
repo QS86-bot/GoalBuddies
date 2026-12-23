@@ -1,16 +1,19 @@
+import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 
-import { zetWeekpasAchterafIn, type DoelStand, type WeekpasVensters } from '@/modules/goals';
+import { zetWeekpasAchterafIn, type AdempauzeRoutes, type DoelStand, type WeekpasVensters } from '@/modules/goals';
 import { t, vergelijkTekst } from '@/shared/i18n';
 import {
   Body,
   Caption,
   Card,
   DoelStandKaart,
-  Subheading,
+  Kaartkop,
   weekpasAanbod,
   weekpasUitleg,
+  type AdempauzeRouteProps,
   type WeekpasAanbod,
+  type WeekpasWeigering,
 } from '@/shared/ui';
 
 import { styles } from './stijlen';
@@ -44,28 +47,66 @@ export function StandBlok({
   readonly loading: boolean;
 } & AanbodHulp) {
   const rijen = rijenMetTitel(standen, titels);
+  const weigeringen = useWeigeringen();
 
   if (loading || rijen.length === 0) return null;
 
   if (nogNietsTeTellen(rijen)) {
     return (
       <Card nested>
-        <Subheading>{t('vandaag.stand')}</Subheading>
+        <Kaartkop symbool="stand">{t('vandaag.stand')}</Kaartkop>
         <Body muted>{t('vandaag.stand_leeg')}</Body>
       </Card>
     );
   }
 
-  return <StandKaarten rijen={rijen} afgeslotenCyclus={afgeslotenCyclus} {...aanbod} />;
+  return (
+    <StandKaarten
+      rijen={rijen}
+      afgeslotenCyclus={afgeslotenCyclus}
+      {...aanbod}
+      weigeringen={weigeringen.lijst}
+      onWeigering={weigeringen.zet}
+    />
+  );
+}
+
+/**
+ * De definitieve weigeringen per doel — QS8-850.
+ *
+ * ⚠️ **Een niveau boven het aanbod, en boven de `loading`-tak.** Na een definitieve weigering laadt het scherm opnieuw,
+ *    en dan geeft `open_weekpasvensters()` het venster niet meer terug: het aanbod verdwijnt, en met hem de melding
+ *    in zijn eigen state. Hier overleeft ze de herlading. Ze verdwijnt als het scherm opnieuw focus krijgt, want dan
+ *    zet `VandaagStandBlok` een nieuwe `key` (zie `useVandaag`).
+ */
+function useWeigeringen() {
+  const [lijst, setLijst] = useState<ReadonlyMap<string, WeekpasWeigering>>(new Map());
+  const zet = useCallback(
+    (goalId: string, weigering: WeekpasWeigering) => setLijst((oud) => new Map(oud).set(goalId, weigering)),
+    [],
+  );
+  return { lijst, zet };
 }
 
 /** Wat het aanbod "weekpas achteraf" van buiten nodig heeft. */
 interface AanbodHulp {
   readonly vensters: WeekpasVensters;
+  /** De routes naar een adempauze achteraf per doel — QS8-874, `open_adempauzeroutes()`. */
+  readonly routes: AdempauzeRoutes;
   /** De tijdzone van de gebruiker; `null` zolang het profiel er niet is, en dan is er geen aanbod. */
   readonly tz: string | null;
   readonly onKlaar: () => void;
-  readonly onOpenDoel: (goalId: string) => void;
+  /**
+   * Naar het adempauzeformulier van het doel, ingevuld voor de gemiste week — QS8-849. De week gaat mee; zonder week
+   * stond er een leeg formulier met vandaag als voorbeeld, en dat zet een pauze op de verkeerde week.
+   */
+  readonly onAdempauzeAchteraf: (goalId: string, week: string) => void;
+}
+
+/** Wat `StandKaarten` er voor de weigeringen bij krijgt (QS8-850). */
+interface Weigeringen {
+  readonly weigeringen: ReadonlyMap<string, WeekpasWeigering>;
+  readonly onWeigering: (goalId: string, weigering: WeekpasWeigering) => void;
 }
 
 /**
@@ -74,9 +115,11 @@ interface AanbodHulp {
  * ⚠️ De vier voorwaarden staan in `weekpasAanbod()`; hier komt alleen bij wat het component nodig heeft. Geen
  *    aanbod zonder tijdzone: het moment waarop het venster sluit zonder zone is een verkeerd uur.
  */
-function aanbodVoor(stand: DoelStand, hulp: AanbodHulp): WeekpasAanbod | null {
+function aanbodVoor(stand: DoelStand, hulp: AanbodHulp & Weigeringen): WeekpasAanbod | null {
   const venster = weekpasAanbod(stand.weekpas, hulp.vensters.get(stand.goalId), stand.huidigeReeks);
   if (venster === null || hulp.tz === null) return null;
+
+  const adempauze = () => hulp.onAdempauzeAchteraf(stand.goalId, venster.cycleStart);
 
   return {
     tot: venster.tot,
@@ -84,11 +127,37 @@ function aanbodVoor(stand: DoelStand, hulp: AanbodHulp): WeekpasAanbod | null {
     reeks: stand.huidigeReeks,
     zetIn: async () => {
       const uitkomst = await zetWeekpasAchterafIn(stand.goalId, venster.cycleStart);
-      return uitkomst.ok ? null : { tekst: uitkomst.melding, definitief: uitkomst.definitief };
+      if (uitkomst.ok) return null;
+      if (uitkomst.definitief) {
+        hulp.onWeigering(stand.goalId, {
+          tekst: uitkomst.melding,
+          onAdempauze: uitkomst.adempauzeKan ? adempauze : null,
+        });
+      }
+      return { tekst: uitkomst.melding, definitief: uitkomst.definitief, adempauzeKan: uitkomst.adempauzeKan };
     },
     onKlaar: hulp.onKlaar,
-    onOpenDoel: () => hulp.onOpenDoel(stand.goalId),
+    onOpenDoel: adempauze,
   };
+}
+
+/**
+ * De route naar een adempauze achteraf voor één doel — QS8-874.
+ *
+ * ⚠️ **Eén knop naar het formulier, niet twee.** Staat er een aanbod, dan noemt dat de adempauze al; staat er een
+ *    weigering mét adempauzeknop, dan ook. Alleen anders komt de route erbij. Welke week, en óf het nog kan, beslist
+ *    `open_adempauzeroutes()` (0357); hier wordt niets gerekend.
+ */
+export function routeVoor(
+  goalId: string,
+  routes: AdempauzeRoutes,
+  aanbod: WeekpasAanbod | null,
+  weigering: WeekpasWeigering | null,
+  onOpen: (goalId: string, week: string) => void,
+): AdempauzeRouteProps | null {
+  const route = routes.get(goalId);
+  if (route === undefined || aanbod !== null || weigering?.onAdempauze) return null;
+  return { pasTerug: route.pasTerug, onOpen: () => onOpen(goalId, route.cycleStart) };
 }
 
 function rijenMetTitel(
@@ -126,10 +195,11 @@ function StandKaarten({
 }: {
   readonly rijen: readonly Rij[];
   readonly afgeslotenCyclus: string | null;
-} & AanbodHulp) {
+} & AanbodHulp &
+  Weigeringen) {
   return (
     <Card nested>
-      <Subheading>{t('vandaag.stand')}</Subheading>
+      <Kaartkop symbool="stand">{t('vandaag.stand')}</Kaartkop>
       {/*
         ⚠️ Niet meer "een week telt zodra je vloer gehaald is". Dat gebruikt
            "vloer" als bekend woord, en het klopte bovendien niet voor een
@@ -138,18 +208,24 @@ function StandKaarten({
       <Body muted>{t('vandaag.reeks_telt_weken')}</Body>
 
       <View style={styles.standen}>
-        {rijen.map(({ stand, titel }) => (
-          <DoelStandKaart
-            key={stand.goalId}
-            titel={titel}
-            huidigeReeks={stand.huidigeReeks}
-            besteReeks={stand.besteReeks}
-            punten={stand.punten}
-            weekpas={stand.weekpas}
-            afgeslotenCyclus={afgeslotenCyclus}
-            aanbod={aanbodVoor(stand, aanbod)}
-          />
-        ))}
+        {rijen.map(({ stand, titel }) => {
+          const doelAanbod = aanbodVoor(stand, aanbod);
+          const weigering = aanbod.weigeringen.get(stand.goalId) ?? null;
+          return (
+            <DoelStandKaart
+              key={stand.goalId}
+              titel={titel}
+              huidigeReeks={stand.huidigeReeks}
+              besteReeks={stand.besteReeks}
+              punten={stand.punten}
+              weekpas={stand.weekpas}
+              afgeslotenCyclus={afgeslotenCyclus}
+              aanbod={doelAanbod}
+              weigering={weigering}
+              route={routeVoor(stand.goalId, aanbod.routes, doelAanbod, weigering, aanbod.onAdempauzeAchteraf)}
+            />
+          );
+        })}
       </View>
 
       {/*
@@ -170,21 +246,27 @@ function StandKaarten({
  */
 export function VandaagStandBlok({
   v,
-  onOpenDoel,
+  onAdempauzeAchteraf,
 }: {
   readonly v: ReturnType<typeof useVandaag>;
-  readonly onOpenDoel: (goalId: string) => void;
+  readonly onAdempauzeAchteraf: (goalId: string, week: string) => void;
 }) {
   return (
     <StandBlok
+      key={v.focusRonde}
       standen={v.standen}
       titels={v.doeltitels}
       afgeslotenCyclus={v.geslotenStart}
       loading={v.loading}
       vensters={v.vensters}
+      routes={v.adempauzeRoutes}
       tz={v.klok?.tz ?? null}
       onKlaar={v.herlaad}
-      onOpenDoel={onOpenDoel}
+      // ⚠️ Het vertrek via het aanbod markeren, zodat Vandaag bij terugkomst herlaadt (besluit Quinten 08-12-2026).
+      onAdempauzeAchteraf={(goalId, week) => {
+        v.markeerVertrek();
+        onAdempauzeAchteraf(goalId, week);
+      }}
     />
   );
 }

@@ -1,23 +1,28 @@
 import { Link, usePathname } from 'expo-router';
 import { useLayoutEffect, useState, useSyncExternalStore } from 'react';
-import { Dimensions, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Dimensions, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { t, type Sleutel } from '../i18n';
-import { afstand, radius, useTheme } from '../theme';
+import { afstand, radius, space, useTheme, vorm as vormTokens } from '../theme';
 
 import { focusRing } from './a11y';
+import { heeftGrofteWijzer, raakminimum } from './raakmaat';
 import { abonneerMenu, leesMenuOpen, menuBijNavigatie, wisselMenu } from './menustand';
+import { menusymbool } from './kaartsymbolen';
 import { useMeldingWacht } from './meldingstip';
+import { Symboolrondje } from './Symboolrondje';
+import { Groepskop } from './Text';
 import {
   actiefTabblad,
   kopSleutel,
   MENU_BEGINSTAND_OPEN,
+  MENUGROEPEN,
   MENU_KOLOMBREEDTE,
   menuKlaptIn,
-  TABBLADEN,
   taakbalkVorm,
   toontTaakbalk,
   toonMenuknoppen,
+  type Menugroep,
   type Taakbalkvorm,
 } from './tabbladen';
 
@@ -69,7 +74,8 @@ export function useTaakbalkVorm(): Taakbalkvorm {
  * ⚠️ **Vijf knoppen en geen lap tekst — QS8-705.** Tot dat issue was dit één
  *    horizontaal scrollende rij van twaalf punten tekst zonder rand of
  *    tikvlak, en dat las Quinten als "geen knoppen". Elke bestemming is nu een
- *    knop met een rand en een tikvlak van minstens 44 punten.
+ *    knop met een rand en een tikvlak van `RAAKMAAT_GROF` (32) op een aanraakscherm, geen minimum met een muis.
+ *    QS8-909 (besluit Quinten 14-12) vervangt voor het menu de 44 van QS8-705.
  *
  * ⚠️ **Twee vormen, en welke bepaalt `taakbalkVorm()`.** Breed: een kolom links,
  *    onder elkaar van boven naar beneden. Smal: dezelfde kolom, gestapeld
@@ -102,7 +108,8 @@ export function Taakbalk() {
       style={[
         zijkant ? styles.zijkant : styles.bovenrand,
         {
-          backgroundColor: theme.colors.panel,
+          // QS8-899: de kolom is `panelDark`, zoals de zijbalk van de Status Tracker.
+          backgroundColor: theme.colors.panelDark,
           // ⚠️ Per kant en niet `borderColor`: de lijn hoort onder de rij (smal)
           //    of rechts van de kolom (breed), nooit boven — de breedte in de
           //    stijl bepaalt welke van de twee er getekend wordt.
@@ -120,18 +127,42 @@ export function Taakbalk() {
         />
       ) : null}
       {toonMenuknoppen(vorm, open)
-        ? TABBLADEN.map((tab) => (
-            <Tab
-              key={tab.pad}
-              pad={tab.pad}
-              sleutel={tab.sleutel}
-              actief={tab.pad === actief}
-              zijkant={zijkant}
-              stip={meldingWacht && tab.sleutel === 'tab.profiel'}
+        ? MENUGROEPEN.map((groep) => (
+            <MenuGroep
+              key={groep.kop}
+              groep={groep}
+              actief={actief}
+              meldingWacht={meldingWacht}
             />
           ))
         : null}
     </View>
+  );
+}
+
+interface MenuGroepProps {
+  readonly groep: Menugroep;
+  readonly actief: string | null;
+  readonly meldingWacht: boolean;
+}
+
+/** Eén groep van het menu: de bestemmingen in volgorde. QS8-899. */
+function MenuGroep({ groep, actief, meldingWacht }: MenuGroepProps) {
+  return (
+    <>
+      <View style={styles.groepskop}>
+        <Groepskop>{t(groep.kop)}</Groepskop>
+      </View>
+      {groep.items.map((tab) => (
+        <Tab
+          key={tab.pad}
+          pad={tab.pad}
+          sleutel={tab.sleutel}
+          actief={tab.pad === actief}
+          stip={meldingWacht && tab.sleutel === 'tab.profiel'}
+        />
+      ))}
+    </>
   );
 }
 
@@ -173,11 +204,13 @@ function MenuKop({ actief, open, stip, onWissel }: MenuKopProps) {
       style={StyleSheet.flatten([
         styles.knop,
         styles.kop,
+        { minHeight: raakminimum(Platform.OS, heeftGrofteWijzer()) },
         { backgroundColor: c.panel, borderColor: c.accent, borderWidth: 2 },
         focusRing(theme, heeftFocus),
       ])}
     >
       <View style={styles.inhoud}>
+        <Menurondje sleutel={kopSleutel(actief)} />
         <Text style={[styles.label, { color: c.accent, fontWeight: '700' }]}>{naam}</Text>
         {stip && !open ? (
           <View
@@ -199,11 +232,16 @@ function MenuKop({ actief, open, stip, onWissel }: MenuKopProps) {
   );
 }
 
+/** Het rondje van een bestemming (QS8-997). Alleen versiering: het label ernaast is de naam. */
+function Menurondje({ sleutel }: { readonly sleutel: Sleutel }) {
+  const symbool = menusymbool(sleutel);
+  return symbool === undefined ? null : <Symboolrondje {...symbool} />;
+}
+
 interface TabProps {
   readonly pad: string;
   readonly sleutel: Sleutel;
   readonly actief: boolean;
-  readonly zijkant: boolean;
   /** Er wacht iets op dit tabblad (QS8-777): een stip naast het label en de zin in het label voor een schermlezer. */
   readonly stip: boolean;
 }
@@ -213,7 +251,8 @@ interface TabProps {
  *    actieve tabblad is voor een ziend oog goud en voor een schermlezer niets,
  *    tenzij de stand er met zoveel woorden bij staat. Kleur is nooit de enige
  *    drager — ook niet voor wie de kleuren niet uit elkaar houdt: de actieve
- *    knop heeft ook een dikkere rand en een zwaarder label (QS8-728).
+ *    tab heeft ook een linkerrand van 2 punten, een andere achtergrond en een zwaarder
+ *    label (QS8-728, QS8-899); het inactieve label is 500 zodat dat gewichtsverschil iets draagt.
  *
  * ⚠️ **Rol `link` en niet `button`.** Dit zijn bestemmingen met een adres
  *    (`Link` tekent een `<a href>`), en een schermlezer die "link, huidige
@@ -223,7 +262,7 @@ interface TabProps {
  * ⚠️ Alleen themakleuren, en geen `grey` voor een inactief label: dat is voor
  *    bijschriften, en een label dat je moet raken hoort leesbaar te zijn.
  */
-function Tab({ pad, sleutel, actief, zijkant, stip }: TabProps) {
+function Tab({ pad, sleutel, actief, stip }: TabProps) {
   const theme = useTheme();
   const [heeftFocus, setFocus] = useState(false);
   const [ingedrukt, setIngedrukt] = useState(false);
@@ -247,22 +286,24 @@ function Tab({ pad, sleutel, actief, zijkant, stip }: TabProps) {
         //    Slot naar de DOM en gooit "Failed to set an indexed property" —
         //    dat was een wit scherm op elk tabblad, gemeten.
         style={StyleSheet.flatten([
-          styles.knop,
-          zijkant ? styles.knopZijkant : styles.knopRij,
+          styles.tab,
           {
-            backgroundColor: c.panel,
-            borderColor: actief ? c.accent : c.border,
-            borderWidth: actief ? 2 : 1,
+            minHeight: raakminimum(Platform.OS, heeftGrofteWijzer()),
+            // QS8-899: de actieve stand is een linkerrand van 2 punten in accent, een andere achtergrond en een
+            // vet label. Inactief is de rand er ook, maar in de kleur van de kolom, zodat het label niet schuift.
+            backgroundColor: actief ? c.panel : c.panelDark,
+            borderLeftColor: actief ? c.accent : c.panelDark,
             opacity: ingedrukt ? 0.7 : 1,
           },
           focusRing(theme, heeftFocus),
         ])}
       >
         <View style={styles.inhoud}>
+          <Menurondje sleutel={sleutel} />
           <Text
             style={[
               styles.label,
-              { color: actief ? c.accent : c.text, fontWeight: actief ? '700' : '600' },
+              { color: actief ? c.accent : c.textSecondary, fontWeight: actief ? '700' : '500' },
             ]}
           >
             {t(sleutel)}
@@ -285,30 +326,40 @@ const styles = StyleSheet.create({
   // ernaast. Besluit van Quinten 18-11-2026: ook op een telefoon onder elkaar.
   bovenrand: {
     flexDirection: 'column',
-    gap: afstand.s,
+    gap: afstand.xs,
     padding: afstand.m,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   zijkant: {
     width: MENU_KOLOMBREEDTE,
-    gap: afstand.s,
+    gap: afstand.xs,
     padding: afstand.m,
     borderRightWidth: StyleSheet.hairlineWidth,
   },
   knop: {
-    // 44 punten is de kleinste maat die op een telefoon betrouwbaar te raken is
-    // (zelfde reden als in `Button`).
-    minHeight: 44,
-    borderRadius: radius.md,
+    // De hoogte komt uit `raakminimum()` bij het aanroepen (QS8-909), niet uit een eigen getal.
+    borderRadius: vormTokens.knop,
     justifyContent: 'center',
+    // Zonder minimum (een muis) houdt alleen deze padding de knop op hoogte (review QS8-909).
+    paddingVertical: afstand.s,
     paddingHorizontal: afstand.l,
   },
-  // Smal: vijf gelijke knoppen die een regel delen en omslaan als het niet past.
-  knopRij: { alignItems: 'flex-start' },
-  knopZijkant: { alignItems: 'flex-start' },
-  inhoud: { flexDirection: 'row', alignItems: 'center' },
+  // QS8-899: een tab van de zijbalk van de Status Tracker. Padding 12 links en 14 rechts (7 boven en onder is daar
+  // een tikvlak van 30 punten; hier komt het tikvlak uit `raakminimum()`, QS8-909, en `afstand.s` is de dichtstbijzijnde
+  // waarde). Alleen links een rand van 2 punten.
+  tab: {
+    justifyContent: 'center',
+    alignItems: 'flex-start',
+    paddingVertical: afstand.s,
+    // Links en rechts uit de tokens, zonder een eigen linkermarge (QS8-910): eerst beide kanten, dan rechts apart.
+    paddingHorizontal: afstand.m,
+    paddingRight: space.sectie.paddingHorizontal,
+    borderLeftWidth: 2,
+  },
+  groepskop: { marginTop: afstand.s, marginBottom: afstand.xs, paddingHorizontal: space.sectie.paddingHorizontal },
+  inhoud: { flexDirection: 'row', alignItems: 'center', columnGap: afstand.s },
   label: { fontSize: 15 },
-  stip: { width: 8, height: 8, borderRadius: 4, marginLeft: afstand.s },
+  stip: { width: 8, height: 8, borderRadius: radius.pill },
   // De ingeklapte kop: label links, chevron rechts, dezelfde maat als een knop.
   kop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   chevron: {

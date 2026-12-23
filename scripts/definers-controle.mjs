@@ -284,6 +284,14 @@ const REGISTER = new Map([
       'teamlid is").',
   ],
   [
+    'archiveer_organisatie',
+    'Organisatiebeheerderspoort (QS8-880, besluit 13): alleen een actieve beheerder van een actieve ' +
+      'organisatie, en pas na een expliciete bevestiging. Schrijft in `groups`, `team_goals`, ' +
+      '`goal_group_links`, `chat_messages`, `group_events`, `organizations` en `organization_role_events`, ' +
+      'alleen voor de teams van díe organisatie. Gemeten: de bevestiging vóór de autorisatie gezet → 1 rood, ' +
+      'de bevestigingstoets weg → 2 rood (`tests/rls/organisatie-archiveren.test.ts`).',
+  ],
+  [
     'maak_teamgroep',
     'Organisatiebeheerderspoort (QS8-653, besluit 13): alleen een beheerder van de organisatie ' +
       'maakt er een team in, en de groepsrij krijgt die organisatie mee. Gemeten: poort weg → 1 rood ' +
@@ -643,6 +651,12 @@ const LEESREGISTER = new Map([
       'Geeft alleen eigen vensters terug (doel, cyclus, eindtijd); een ander krijgt nul rijen. ' +
       'Gemeten: `tests/rls/weekpas-achteraf.test.ts` (de buddy ziet 0).',
   ],
+  [
+    'open_adempauzeroutes',
+    'Scoping in de `where`: `g.owner_id = auth.uid()`, en elke deelquery hangt aan dat doel en aan `user_id = auth.uid()` ' +
+      '(QS8-874, 0357). Geeft alleen eigen routes terug (doel, cyclus, of de pas terugkomt); een groepslid krijgt nul ' +
+      'rijen, en zonder sessie stopt de functie vooraan. Gemeten: `tests/rls/adempauze-route.test.ts` (privé: de buddy ziet geen).',
+  ],
   ['weekpas_standen', 'Scoping in de `where`: `auth.uid() is not null and g.owner_id = auth.uid()`.'],
   ['mijn_bevestigingsstanden', 'Scoping in de `where`: `g.owner_id = auth.uid()`. Geeft per weekdoel alleen `gedaan`/`nodig`, geen namen.'],
   ['verwijder_mijn_account', 'Alles hangt aan `mij := auth.uid()`; leest `group_members` alleen om de laatste-beheerder-toets te doen.'],
@@ -657,8 +671,8 @@ const LEESREGISTER = new Map([
   ['groep_teller', 'Lidmaatschapspoort: `where is_group_member(p_group_id)` — geen lid, nul rijen. Telt alleen omhoog (domeinregel 7).'],
   ['ketting_stand', 'Lidmaatschapspoort: `where is_group_member(p_group_id)`. Geeft `{schakels, in_aanmerking, voltallig}` en nooit een naam.'],
   ['deel_prestatie', 'Poort op `badges.user_id = auth.uid()` (alleen een prestatie die je zelf hebt) en op `is_group_member(p_group_id)`; schrijft één systeembericht zonder naam, titel of niveau. Getoetst door tests/rls/prestatie-delen.test.ts met echte JWT\'s.'],
-  ['groep_klassement', 'Poort op `lid_van_levende_groep(p_group_id)` plus de schakelaar `groups.klassement_aan` en een teamtoets (A57, 0333): nul rijen voor een niet-lid, een uitgezet lid, een gearchiveerde groep, een groep zonder klassement en een teamgroep. Geen delta en geen datum, dus geen gemiste week af te leiden.'],
-  ['mijn_klassementen', 'Poort op `lid_van_levende_groep(g.id)` plus `m.user_id = auth.uid()`, de schakelaar `groups.klassement_aan`, een teamtoets en een expliciete toets op automatisch gevormde groepen (A57, 0338): per groep de bovenste vijf plus de eigen plek, gepagineerd op groepen. Nul rijen voor een niet-lid, een uitgezet lid, een gearchiveerde groep, een groep zonder klassement, een teamgroep en een automatisch gevormde groep. Geen delta en geen datum, dus geen gemiste week af te leiden.'],
+  ['groep_klassement', 'Poort op `lid_van_levende_groep(p_group_id)` plus de schakelaar `groups.klassement_aan` en een teamtoets (A57, 0333): nul rijen voor een niet-lid, een uitgezet lid, een gearchiveerde groep, een groep zonder klassement en een teamgroep. Geen delta en geen datum over punten; de enige tijdkolom, `cursor_at`, is de eigen `joined_at` van de aanroeper en al leesbaar via `group_members_select`. Geen gemiste week af te leiden.'],
+  ['mijn_klassementen', 'Poort op `lid_van_levende_groep(g.id)` plus `m.user_id = auth.uid()`, de schakelaar `groups.klassement_aan`, een teamtoets en een expliciete toets op automatisch gevormde groepen (A57, 0338): per groep de bovenste vijf plus de eigen plek, gepagineerd op groepen met een cursor op de eigen (joined_at, group_id) (QS8-869, 0358). Nul rijen voor een niet-lid, een uitgezet lid, een gearchiveerde groep, een groep zonder klassement, een teamgroep en een automatisch gevormde groep. Geen delta en geen datum over punten; de enige tijdkolom, `cursor_at`, is de eigen `joined_at` van de aanroeper en al leesbaar via `group_members_select`. Geen gemiste week af te leiden.'],
   // ⚠️ **De enige rij in dit register waar het antwoord op de eerste vraag "ja"
   //    is, en dat is geen bezwaar maar het oppervlak zelf** (0268, QS8-477).
   //    `trigger = 'misser'` zégt dat er iets gemist is. Besluit A41 staat dat toe

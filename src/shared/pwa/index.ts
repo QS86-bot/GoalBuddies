@@ -4,7 +4,24 @@
 
 export {
   huidigInstallatieadvies,
+  huidigeOmgeving,
   installatieadvies,
+  installatieweergave,
   type Installatieadvies,
+  type Installatiestand,
+  type Installatieweergave,
   type Omgeving,
 } from './installatie';
+export {
+  maakInstallatiebron,
+  type Installatiebron,
+  type Installatieuitkomst,
+} from './installatiebron';
+export {
+  onthoudUitlegGezien,
+  toestelopslag,
+  UITLEG_GEZIEN_SLEUTEL,
+  uitlegGezien,
+  type Opslag,
+} from './uitleg-onthouden';
+export { useInstalleren, vangInstallatieaanbod } from './useInstalleren';

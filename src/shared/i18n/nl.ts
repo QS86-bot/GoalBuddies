@@ -70,8 +70,8 @@ export const nl = {
    *    helemaal niet verstuurd — zie `maak_seizoensrecaps()`.
    */
   'systeembericht.season_recap':
-    'Het seizoen zit erop. Samen hebben jullie {weken} weken afgerond, {mijlpalen} ' +
-    'mijlpalen gehaald en {schakels} schakels aan De Ketting toegevoegd.',
+    'Het seizoen zit erop. Samen hebben jullie {weken} afgerond, {mijlpalen} gehaald ' +
+    'en {schakels} aan De Ketting toegevoegd.',
 
   /**
    * ⚠️ Besluit A41 (QS8-132). De zin zegt wat er verandert en niet wat iemand
@@ -121,6 +121,8 @@ export const nl = {
   // ⚠️ Migratie 0333 (QS8-666, A57, teksten van Quinten 21-11-2026). Over de groep: geen {naam}, geen punten.
   'systeembericht.leaderboard_enabled': 'Het klassement staat aan in deze groep.',
   'systeembericht.leaderboard_disabled': 'Het klassement staat uit in deze groep.',
+  'systeembericht.organisatie_gearchiveerd': '{actor} heeft de organisatie gearchiveerd.',
+  'systeembericht.organisatie_gearchiveerd_zonder_naam': 'Een beheerder heeft de organisatie gearchiveerd.',
 
   /** Iemand die er niet meer is. Zie oppervlak 18 in beslisdocument 002. */
   'algemeen.oud_lid': 'Een oud-lid',
@@ -158,7 +160,7 @@ export const nl = {
   'auth.verwijder.mislukt_kort': 'Je account verwijderen lukte niet.',
 
   'auth.oauth.alleen_browser':
-    'Inloggen met Apple of Google werkt nu alleen in de browser. Gebruik voorlopig je e-mailadres.',
+    'Inloggen met Google werkt nu alleen in de browser. Gebruik voorlopig je e-mailadres.',
   'auth.oauth.mislukt': 'Inloggen via deze aanbieder lukte niet. Probeer je e-mailadres.',
 
   'profiel.laden_mislukt': 'Je profiel kon niet geladen worden.',
@@ -364,11 +366,19 @@ export const nl = {
   'eenheid.mijlpaal_meer': '{n} mijlpalen',
   'eenheid.week_een': '1 week',
   'eenheid.week_meer': '{n} weken',
+  'eenheid.schakel_een': '1 schakel',
+  'eenheid.schakel_meer': '{n} schakels',
 
-  'risico.unreachable.datum_is_er':
+  'risico.unreachable.datum_is_er_een':
     'Je streefdatum is er, en er staat nog {mijlpalen} open. Verschuif je datum of haal er werk uit.',
-  'risico.unreachable.te_veel_werk':
-    'Er staat nog {mijlpalen} open en er zijn nog {weken}. Zelfs met één mijlpaal per week red je dat niet.',
+  'risico.unreachable.datum_is_er_meer':
+    'Je streefdatum is er, en er staan nog {mijlpalen} open. Verschuif je datum of haal er werk uit.',
+  'risico.unreachable.te_veel_werk_een':
+    'Er staat nog {mijlpalen} open en {tijd}. Zelfs met één mijlpaal per week red je dat niet.',
+  'risico.unreachable.te_veel_werk_meer':
+    'Er staan nog {mijlpalen} open en {tijd}. Zelfs met één mijlpaal per week red je dat niet.',
+  'risico.tijd_over_een': 'er is nog 1 week',
+  'risico.tijd_over_meer': 'er zijn nog {n} weken',
   'risico.unreachable.kaal': 'Er is meer werk over dan er tijd is tot je streefdatum.',
 
   'risico.behind.niets_afgerond':
@@ -397,7 +407,11 @@ export const nl = {
 
   'risico.on_track.geen_geschiedenis':
     'Nog geen geschiedenis om iets uit af te leiden, en dat is prima. Een nieuw doel begint op koers.',
-  'risico.on_track.tempo':
+  // QS8-1008: bij één beoordeelde, gehaalde week geen "1 van je laatste 1 week". Niet "je eerste week": het
+  // venster kan na een pauze ook maar één week tellen.
+  'risico.on_track.tempo_een':
+    'Je haalde de afgelopen week, met {mijlpalen} in {weken} te gaan. Dat gaat lukken.',
+  'risico.on_track.tempo_meer':
     'Je haalde {gehaald} van je laatste {weken_bekeken}, met {mijlpalen} in {weken} te gaan. Dat gaat lukken.',
   'risico.on_track.kaal': 'Je tempo is genoeg voor wat er nog ligt.',
 
@@ -424,8 +438,8 @@ export const nl = {
   // Reeks, Ketting en weekpassen — QS8-75, QS8-80, QS8-81
   // ---------------------------------------------------------------------------
   'paginakop.voortgang': 'Voortgang',
-  'paginakop.meldingen': 'Meldingen, {aantal} wachten',
-  'paginakop.meldingen_knop': 'Meldingen {aantal}',
+  'paginakop.meldingen_een': 'Meldingen, {aantal} wacht',
+  'paginakop.meldingen_meer': 'Meldingen, {aantal} wachten',
   'reeks.geen': 'Nog geen reeks',
   'reeks.een': '1 week op rij',
   'reeks.meer': '{n} weken op rij',
@@ -468,7 +482,7 @@ export const nl = {
   // ---------------------------------------------------------------------------
   'chat.van_jou': 'Jij: {tekst}',
   'chat.van_ander': '{naam}: {tekst}',
-  'chat.weghalen': 'Weghalen',
+  'chat.weghalen_label': 'Bericht weghalen: {tekst}',
 
   // ⚠️ Geen van beide is een foutmelding met een uitroepteken. Delen dat niet
   //    lukt is een eigenschap van de browser en niet iets dat de gebruiker fout
@@ -486,7 +500,8 @@ export const nl = {
   'stand.langste_reeks': 'Langste reeks',
 
   'mijlpalen.geen': 'Nog geen mijlpalen',
-  'mijlpalen.voortgang': '{done} van {total} mijlpalen',
+  'mijlpalen.voortgang_een': '{done} van {total} mijlpaal',
+  'mijlpalen.voortgang_meer': '{done} van {total} mijlpalen',
 
   // ---------------------------------------------------------------------------
   // De datumkiezer — QS8-223
@@ -510,7 +525,9 @@ export const nl = {
   'weekpas.punt_toch_af': 'Vorige week is niet afgerond, maar je reeks loopt gewoon door. Voor die week is er wel één punt afgegaan.',
   'laden.mislukt': 'Er ging iets mis bij het ophalen. Probeer het opnieuw; blijft het misgaan, dan ligt het aan ons.',
   'laden.opnieuw': 'Opnieuw proberen',
-  'mijlpaal.voortgang_label': '{gehaald} van {totaal} mijlpalen gehaald',
+  'mijlpaal.procent': '{procent}%',
+  'mijlpaal.voortgang_label_een': '{gehaald} van {totaal} mijlpaal gehaald',
+  'mijlpaal.voortgang_label_meer': '{gehaald} van {totaal} mijlpalen gehaald',
   'uitnodiging.open_waarschuwing': 'Doe je mee, dan ziet deze groep ook jouw gemiste weken.',
   'uitnodiging.titel': 'Je bent uitgenodigd',
   'uitnodiging.titel_verlopen': 'Deze link werkt niet meer',
@@ -540,7 +557,9 @@ export const nl = {
   'account.verkeerd_account': 'Klopt dit niet? Log uit op je profiel en open de link opnieuw met het juiste account.',
   'uitnodiging.deelnemen': 'Deelnemen aan deze groep',
   'uitnodiging.inloggen': 'Inloggen of account maken',
-  'uitnodiging.blijft_bewaard': 'Je uitnodiging blijft op dit apparaat bewaard. Ook als je eerst je e-mail moet bevestigen, sta je daarna gewoon in de groep.',
+  'uitnodiging.blijft_bewaard': 'Je uitnodiging blijft op dit apparaat bewaard. Ook als je eerst je e-mail moet bevestigen, kom je daarna hier terug. Je doet pas mee als je zelf op Deelnemen tikt.',
+  'uitnodiging.van_ander': 'Deze uitnodiging is op dit apparaat geopend met een ander account. Meedoen doe je alleen als je dat zelf wilt.',
+  'uitnodiging.niet_nu': 'Niet nu',
   'uitnodiging.rondkijken': 'Toch even rondkijken',
   'uitnodiging.deelnemen_mislukt': 'Deelnemen lukte niet. Probeer het zo nog eens.',
   'veld.wachtwoord_tonen': 'Tonen',
@@ -567,8 +586,36 @@ export const nl = {
   'aanmelden.knop_inloggen': 'Inloggen',
   'aanmelden.heb_al_account': 'Ik heb al een account',
   'aanmelden.ben_nieuw': 'Ik ben nieuw hier',
+  'proefplan.titel': 'Maak je weekplan',
+  'proefplan.eyebrow': 'Gratis, zonder account',
+  'proefplan.intro': 'Typ een doel en kies hoe je week eruitziet. Je krijgt direct een plan van vier weken met een plafond en een vloer. De vloer is de versie die je ook op je slechtste week nog haalt.',
+  'proefplan.doel_label': 'Jouw doel',
+  'proefplan.doel_placeholder': 'Bijvoorbeeld: elke week hardlopen',
+  'proefplan.dagen_label': 'Op hoeveel dagen per week wil je ermee bezig zijn?',
+  'proefplan.dagen_optie': '{aantal}',
+  'proefplan.drukte_label': 'Hoe druk is je leven nu?',
+  'proefplan.drukte_rustig': 'Rustig',
+  'proefplan.drukte_gewoon': 'Gewoon',
+  'proefplan.drukte_vol': 'Vol',
+  'proefplan.ervaring_label': 'Hoe vaak lukte dit je eerder?',
+  'proefplan.ervaring_nieuw': 'Nog nooit',
+  'proefplan.ervaring_opnieuw': 'Een paar keer',
+  'proefplan.ervaring_gewend': 'Het is een gewoonte',
+  'proefplan.leeg': 'Vul je doel in en je plan verschijnt hier.',
+  'proefplan.plan_kop': 'Je plan voor {doel}',
+  'proefplan.week': 'Week {nummer}',
+  'proefplan.plafond': 'Plafond: {aantal} dagen',
+  'proefplan.plafond_een': 'Plafond: 1 dag',
+  'proefplan.vloer': 'Vloer: {aantal} dagen',
+  'proefplan.vloer_een': 'Vloer: 1 dag',
+  'proefplan.vloer_uitleg': 'Haal je de vloer, dan telt de week gewoon mee.',
+  'proefplan.privacy': 'Er wordt niets opgeslagen of verstuurd. Sluit je dit scherm, dan is je invoer weg.',
+  'proefplan.knop': 'Begin met een account',
+  'proefplan.knop_ingelogd': 'Maak dit plan in de app',
+  'proefplan.eerlijk': 'Dit voorbeeld gaat niet mee naar je account. In de app typ je je doel opnieuw in en pas je het naar wens aan.',
+  'aanmelden.proef_ingang': 'Probeer eerst zonder account',
   'aanmelden.bestaand_account': 'Of gebruik een bestaand account',
-  'aanmelden.alleen_browser': 'Inloggen met Apple of Google werkt op dit moment alleen in de browser.',
+  'aanmelden.alleen_browser': 'Inloggen met Google werkt op dit moment alleen in de browser.',
   // Tweede ingang: zakelijk — QS8-663
   'aanmelden.positionering': 'Samen doelen halen, zonder dat iemand zich beoordeeld voelt. Voor kleine teams tot 25 mensen en voor vriendengroepen.',
   'aanmelden.werk_kop': 'Ik kom via mijn werk',
@@ -653,7 +700,7 @@ export const nl = {
   'onboarding.naam': 'Hoe heet je?',
   'onboarding.naam_hint': 'Dit zien je buddy’s. Een voornaam is genoeg.',
   'onboarding.naam_plaatshouder': 'Quinten',
-  'onboarding.geen_avatar': 'Geen foto? Dan tonen we je initialen. Je kunt er hier een kiezen, of later bij Profiel, onder Instellingen.',
+  'onboarding.geen_avatar': 'Geen foto? Dan tonen we je initialen. Je kunt er hier een kiezen, of later via Instellingen in het menu.',
   'onboarding.tijdzone_van_telefoon': 'Tijdzone: {zone}, van je telefoon.',
   'onboarding.waarvoor': 'Waarvoor kom je?',
   'onboarding.waarvoor_hint': 'Kwam je binnen om een vriend te helpen? Dan hoef je zelf geen doel. Je kunt er altijd later een maken.',
@@ -934,6 +981,10 @@ export const nl = {
   'tab.profiel': 'Profiel',
   'tab.melding_wacht': 'er wacht een melding',
   'tab.navigatie': 'Hoofdmenu',
+  // QS8-949: getoond door een los script in `+html.tsx`, als de app zelf niet start.
+  'startmelding.kop': 'De app is nog niet gestart',
+  'startmelding.tekst': 'Laad de pagina opnieuw. Helpt dat niet, controleer dan je internetverbinding.',
+  'startmelding.knop': 'Opnieuw laden',
   'vangnet.kop': 'De app kon niet verder',
   'vangnet.tekst': 'Er ging iets mis bij het opbouwen van dit scherm. Ga terug naar het beginscherm. Blijft het misgaan, start de app dan opnieuw.',
   'vangnet.opnieuw': 'Naar het beginscherm',
@@ -950,7 +1001,8 @@ export const nl = {
   'doelen.doel': 'Doel',
   'doelen.streefdatum': 'Streefdatum {datum}',
   'doelen.datum_verstreken': 'Datum verstreken',
-  'doelen.weken_afgerond': '{n} weken afgerond',
+  'doelen.weken_afgerond_een': '1 week afgerond',
+  'doelen.weken_afgerond_meer': '{n} weken afgerond',
   'groepen.titel': 'Je groepen',
   'groepen.leeg_titel': 'Nog geen buddy-groep',
   'groepen.leeg_tekst': 'Drie mensen is de beste maat: groot genoeg dat er altijd iemand reageert, klein genoeg dat je je niet kunt verstoppen. Maak een groep aan of gebruik de uitnodigingslink die je hebt gekregen.',
@@ -1057,13 +1109,15 @@ export const nl = {
   'statistiek.periode_jaar': 'Een jaar',
   'statistiek.periode_alles': 'Alles',
   'statistiek.weken_kop': 'Je weken',
-  'statistiek.weken_uitleg': 'Eén teken per week, volgens jouw week-start. Een gevuld vlak is een week waarin je iets indiende; een klein open rondje is een week zonder indiening.',
+  'statistiek.weken_uitleg': 'Eén teken per week, volgens jouw week-start. Een gevuld vlak is een week waarin je iets indiende; een klein open rondje is een week zonder indiening. Een gearceerd vlak is een beschermde week.',
   'statistiek.week': 'Week van {datum}: {staat}',
   'statistiek.week_huidig': 'Deze week, vanaf {datum}: {staat}',
   'statistiek.week_actief': 'iets ingediend',
+  'statistiek.week_met_pauze': 'beschermd',
   'statistiek.week_rustig': 'rustig',
   'statistiek.week_loopt': 'Deze week, vanaf {datum}: loopt nog',
   'statistiek.legenda_actief': 'Gevuld vlak: een week met een indiening. Een dikke rand is de huidige week.',
+  'statistiek.legenda_pauze': 'Gearceerd vlak: een beschermde week, door een adempauze of een weekpas. Die telt niet als indiening.',
   'statistiek.legenda_rustig': 'Klein open rondje: een rustige week.',
   'statistiek.tijdstip_kop': 'Wanneer je indient',
   'statistiek.tijdstip_uitleg': 'Hoeveel voltooiingen je op welk deel van de dag indiende, in jouw tijdzone. Nacht is 0-6 uur, ochtend 6-12, middag 12-18 en avond 18-24.',
@@ -1071,11 +1125,12 @@ export const nl = {
   'statistiek.dagdeel_ochtend': 'Ochtend',
   'statistiek.dagdeel_middag': 'Middag',
   'statistiek.dagdeel_avond': 'Avond',
-  'statistiek.dagdeel_regel': '{naam}: {aantal} keer ingediend',
+  'statistiek.dagdeel_regel_een': '{naam}: 1 keer ingediend',
+  'statistiek.dagdeel_regel_meer': '{naam}: {aantal} keer ingediend',
   'statistiek.leeg_titel': 'Nog niets in deze periode',
   'statistiek.leeg_tekst': 'Kies een langere periode om eerdere weken te zien. Zodra je een weekdoel indient, verschijnen je weken en je tijdstip hier.',
   'statistiek.leeg_actie': 'Naar Vandaag',
-  'statistiek.afgekapt': 'Dit zijn je meest recente voltooiingen; oudere staan hier niet bij.',
+  'statistiek.afgekapt': 'Dit is je meest recente geschiedenis; oudere weken staan hier niet volledig bij.',
   'statistiek.privacy': 'Deze pagina laat alleen jouw eigen weken zien, zonder vergelijking met anderen.',
   'statistiek.laden_mislukt': 'Je statistieken konden niet geladen worden.',
   'profiel.titel': 'Profiel',
@@ -1090,16 +1145,16 @@ export const nl = {
   'instellingen.privacy_uitleg': "Of je te vinden bent, je bijdrage aan buddy's en wie je geblokkeerd hebt.",
   'instellingen.uiterlijk_titel': 'Uiterlijk',
   'instellingen.uiterlijk_uitleg': 'Stijl, kleur, weergave en dichtheid.',
-  'instellingen.ingang_titel': 'Instellingen',
-  'instellingen.ingang_uitleg': 'Account, taal en tijd, meldingen, privacy en uiterlijk.',
-  'instellingen.ingang_knop': 'Instellingen openen',
+  'tab.instellingen': 'Instellingen',
+  'tab.menukop_dagelijks': 'Dagelijks',
+  'tab.menukop_account': 'Jij',
   'profiel.leeg_titel': 'Geen profiel gevonden',
   'profiel.leeg_tekst': 'Dat hoort niet te kunnen. Log uit en opnieuw in; blijft het misgaan, dan ligt het aan ons.',
   'profiel.eigen_doel': 'Werkt aan een eigen doel',
   'profiel.als_buddy': 'Doet mee als buddy',
   'profiel.reeks_titel': 'Jouw reeks',
   'profiel.reeks_uitleg': 'Je reeks telt weken en staat per doel bij “Je stand” op Vandaag. Een weekpas beschermt je reeks als je een week mist. Het punt niet, want anders zegt de score niets meer.',
-  // QS8-817: de vaste ingang naar de vragenlijst, op Profiel onder Instellingen.
+  // QS8-817: de vaste ingang naar de vragenlijst, op Profiel onder de kaart Reeks.
   'profiel.vragenlijst_titel': 'Zodat de app je kent',
   'profiel.vragenlijst_tekst_leeg':
     'Een paar korte vragen: waar je je op wilt richten, hoeveel tijd je hebt en wanneer het je uitkomt. Je kunt ze altijd later invullen.',
@@ -1111,7 +1166,7 @@ export const nl = {
   'profiel.verwijder_uitleg': 'Je doelen, weken, Dagzetten, punten en lidmaatschappen verdwijnen. Wat blijft staan zijn de goedkeuringen die jij aan je buddy’s gaf en je berichten in de groepschat, zonder je naam erbij. Die zijn van hen. Ook blijft staan wat de Doelcoach kostte, zonder jou, je doel of je tekst erbij, zodat we onze kosten kunnen blijven tellen.',
   'profiel.verwijder_knop': 'Ik wil mijn account verwijderen',
   'profiel.zeker_weten': 'Zeker weten?',
-  'profiel.geen_backup': 'Dit kan niet ongedaan gemaakt worden. Er is geen back-up en geen hersteltermijn.',
+  'profiel.backup_termijn': 'Je gegevens verdwijnen direct uit de app. Een kopie in onze back-up wordt na 30 dagen gewist.',
   'profiel.typ_woord': 'Typ {woord} om te bevestigen',
   'profiel.definitief': 'Definitief verwijderen',
   'profiel.toch_niet': 'Toch niet',
@@ -1202,6 +1257,15 @@ export const nl = {
   'profiel.beginscherm_safari': 'Op iPhone en iPad werken meldingen alleen vanuit Safari. Open goalbuddies.q-projects.tech in Safari en zet hem daar op je beginscherm.',
   'vandaag.titel': 'Vandaag',
   // QS8-805: de kaart op Vandaag voor wie de vragenlijst oversloeg.
+  'nachtuil.vraag_gisteren': 'Heb je gisteren nog iets gedaan?',
+  'nachtuil.vraag_vorige_week': 'Heb je vorige week nog iets gedaan?',
+  'nachtuil.toelichting': 'Tot 08:00 telt gisteren nog mee. Gisteren was {datum}.',
+  'nachtuil.ja_afvinken': 'Ja, gisteren afvinken',
+  'nachtuil.ja_afvinken_label': 'Gisteren afvinken voor {doel}',
+  'nachtuil.afgevinkt': 'Gisteren staat afgevinkt.',
+  'nachtuil.afronden': 'Deze weekdoelen van vorige week kun je nog afronden, op hun kaart hieronder:',
+  'nachtuil.nee': 'Nee, niets gedaan',
+  'nachtuil.klaar': 'Klaar',
   'vandaag.vragenlijst_kaart_titel': 'Zodat de app je kent',
   'vandaag.vragenlijst_kaart_tekst':
     'Een paar korte vragen: waar je je op wilt richten, hoeveel tijd je hebt en wanneer het je uitkomt. Overslaan mag; alles blijft werken.',
@@ -1245,10 +1309,10 @@ export const nl = {
   'dagzet.vastleggen': 'Vastleggen',
   'weekpas.titel': 'Weekpassen',
   'weekpas.gered': 'Een weekpas heeft je reeks gered.',
-  'weekpas.achteraf_reeks_een': 'Vorige week is niet afgerond. Je hebt een weekpas over: zet je die in, dan loopt je reeks van 1 week gewoon door.',
-  'weekpas.achteraf_reeks_meer': 'Vorige week is niet afgerond. Je hebt een weekpas over: zet je die in, dan loopt je reeks van {n} weken gewoon door.',
+  'weekpas.achteraf_reeks_een': 'Vorige week is niet afgerond. Met een adempauze achteraf of een weekpas blijft je reeks van 1 week staan.',
+  'weekpas.achteraf_reeks_meer': 'Vorige week is niet afgerond. Met een adempauze achteraf of een weekpas blijft je reeks van {n} weken staan.',
   'weekpas.achteraf_punt_eraf': 'Het punt voor die week blijft eraf.',
-  'weekpas.achteraf_tot': 'Dit kan nog tot {moment}.',
+  'weekpas.achteraf_tot': 'Je hebt nog {wat}. Een weekpas inzetten kan nog tot {moment}.',
   'weekpas.achteraf_twee_routes': 'Twee manieren om die week te beschermen. Adempauze achteraf: kost geen weekpas en je krijgt het punt terug. Weekpas: je reeks loopt door, maar het punt blijft eraf.',
   'weekpas.achteraf_knop': 'Weekpas inzetten',
   'weekpas.achteraf_adempauze_knop': 'Adempauze achteraf instellen',
@@ -1320,7 +1384,8 @@ export const nl = {
   // ---------------------------------------------------------------------------
   'coach.bewaard': 'Bewaard',
   'coach.bewaren': 'Antwoorden bewaren',
-  'coach.alle_overnemen': 'Alle {aantal} overnemen',
+  'coach.alle_overnemen_een': 'Overnemen',
+  'coach.alle_overnemen_meer': 'Alle {aantal} overnemen',
   'avatar.kop': 'Profielfoto',
   'avatar.uitleg': 'Je groepsgenoten zien hem naast je naam. Zonder foto staan je initialen er.',
   'avatar.kiezen': 'Foto kiezen',
@@ -1352,6 +1417,20 @@ export const nl = {
   'plan.wanneer': 'Wanneer wil je het bereikt hebben?',
   'plan.wanneer_hint': 'Een datum. Je kunt hem later nog verzetten.',
   'plan.maak': 'Maak mijn plan',
+  // QS8-965: eerst de vraag, dan pas de AI.
+  'gevoelig.vraag': 'Gaat dit doel over je gezondheid of een verslaving?',
+  'gevoelig.uitleg': 'Bijvoorbeeld afvallen, stoppen met roken of minder drinken.',
+  'gevoelig.ja': 'Ja',
+  'gevoelig.nee': 'Nee',
+  'plan.toestemming_kop': 'Mag een AI je plan maken?',
+  'plan.toestemming_tekst':
+    'Je zin en je datum gaan dan naar Anthropic, het bedrijf achter deze AI. Omdat dit over je gezondheid gaat, maken we dit plan alleen met AI als jij het goedvindt. Je zin en het plan bewaren we tot je je account verwijdert.',
+  // ⚠️ Deze zin staat er zolang het waar is: de Doelcoach en de weekdoelen kennen de vraag nog niet (QS8-955).
+  'plan.toestemming_grens':
+    'Je antwoord geldt alleen voor dit plan. Andere AI-hulp in de app, zoals de Doelcoach, kan je doel later wel naar Anthropic sturen als je erom vraagt.',
+  'plan.toestemming_zonder': 'Liever niet? Dan vul je je doel zelf in. Wat je hierboven typte, nemen we mee.',
+  'plan.toestemming_ja': 'Ja, maak mijn plan met AI',
+  'plan.toestemming_nee': 'Nee, ik vul het zelf in',
   'plan.annuleren': 'Annuleren',
   'plan.geen_plan': 'De coach kwam er niet uit met deze zin. Probeer het iets concreter te zeggen.',
   'plan.terugval_uitleg': 'Je kunt je doel ook zelf invullen. Wat je hierboven typte, nemen we mee.',
@@ -1397,7 +1476,8 @@ export const nl = {
   'wachten.duurt_even': 'Dit duurt ongeveer twintig seconden.',
   'wachten.duurt_langer': 'Dit duurt langer dan gewoonlijk. Hij is nog bezig.',
   'wachten.label': 'Voortgang van de Doelcoach',
-  'wachten.seconden': '{n} seconden bezig',
+  'wachten.seconden_een': '{n} seconde bezig',
+  'wachten.seconden_meer': '{n} seconden bezig',
   'wachten.stap_lezen': 'Je doel lezen',
   'wachten.stap_bedenken': 'Stappen bedenken',
   'wachten.stap_nalopen': 'De planning nalopen',
@@ -1418,7 +1498,9 @@ export const nl = {
   'coach.al_mijlpalen': 'Je hebt al mijlpalen bij dit doel. Overnemen zet deze erbij en vervangt ze niet. Schrap eerst wat je niet wilt houden.',
   'coach.geen_overgenomen':
     'Er is geen enkele mijlpaal aangemaakt. {melding} Probeer het zo nog eens, of voeg ze zelf toe op het doelscherm.',
-  'coach.deels_overgenomen':
+  'coach.deels_overgenomen_een':
+    'De eerste mijlpaal staat er; de rest is niet aangemaakt. {melding} Sluit dit venster om te zien wat er staat en vul de rest zelf aan.',
+  'coach.deels_overgenomen_meer':
     'De eerste {gelukt} van de {totaal} mijlpalen staan er; de rest is niet aangemaakt. {melding} Sluit dit venster om te zien wat er staat en vul de rest zelf aan.',
   'coach.laten_voorstellen': 'Mijlpalen laten voorstellen',
   'coach.wat_hij_doet': 'De Doelcoach knipt je doel op in mijlpalen met streefdata, op basis van wat je hierboven hebt ingevuld. Je kunt daarna alles aanpassen.',
@@ -1856,12 +1938,10 @@ export const nl = {
     'je groep.',
   'lijst.van_totaal': '{aantal} van {totaal}',
   'lijst.meer_laden': 'Meer laden',
-  'lijst.afvinken': 'Afvinken',
-  'lijst.ontvinken': 'Weer openzetten',
-  'lijst.omhoog': 'Naar boven',
-  'lijst.omlaag': 'Naar beneden',
-  'lijst.verwijderen': 'Verwijderen',
-  'lijst.hernoemen': 'Tekst wijzigen',
+  'lijst.omhoog_label': 'Zet "{titel}" hoger in de lijst',
+  'lijst.omlaag_label': 'Zet "{titel}" lager in de lijst',
+  'lijst.hernoemen_label': 'Tekst van "{titel}" wijzigen',
+  'lijst.verwijderen_label': '"{titel}" verwijderen',
   'lijst.hernoem_label': 'Taak',
   'lijst.hernoem_hint': 'Pas aan wat er staat. De rest van de regel blijft zoals hij is.',
   'lijst.hernoem_opslaan': 'Opslaan',
@@ -1881,6 +1961,7 @@ export const nl = {
   'lijst.deel_aan_onbekend': 'Gedeeld met een groep die niet meer in je lijst staat',
   'lijst.deel_uit': 'Niet gedeeld',
   'lijst.deel_knop': 'Delen',
+  'lijst.deel_met_label': 'Delen met {groep}',
   'lijst.deel_terug': 'Niet meer delen',
   'lijst.deel_kies': 'Met welke groep?',
   // ⚠️ QS8-651: geen voorgeselecteerde groep; de deelknop staat uit tot er
@@ -1897,6 +1978,15 @@ export const nl = {
     'De taak verdwijnt en komt niet terug. Wil je hem alleen uit je zicht, vink ' +
     'hem dan af. Dan zakt hij naar onderen en blijft hij staan.',
   'bevestiging.taak_verwijderen.knop': 'Weggooien',
+  'bevestiging.mijlpaal_verwijderen.titel': 'Deze mijlpaal weggooien?',
+  'bevestiging.mijlpaal_verwijderen.uitleg':
+    'De mijlpaal verdwijnt en komt niet terug. Weekdoelen die eraan hangen blijven bestaan en ' +
+    'horen daarna bij het hele doel. Is de mijlpaal gehaald, dan telt hij niet meer mee in je voortgang.',
+  'bevestiging.mijlpaal_verwijderen.knop': 'Weggooien',
+  'bevestiging.bericht_weghalen.titel': 'Dit bericht weghalen?',
+  'bevestiging.bericht_weghalen.uitleg':
+    'Het bericht verdwijnt voor iedereen in de groep en komt niet terug. Wil je iets rechtzetten, stuur dan een nieuw bericht.',
+  'bevestiging.bericht_weghalen.knop': 'Weghalen',
   'tab.lijst': 'Lijst',
 
   'deadline.argument_kort':
@@ -2033,7 +2123,6 @@ export const nl = {
     'Optioneel. Leeg laten mag; deze datum is van jou en verschuift zonder overleg.',
   'mijlpaalbewerken.bewaren': 'Bewaren',
   'mijlpaalbewerken.annuleren': 'Annuleren',
-  'mijlpalenblok.bewerken': 'Bewerken',
   'mijlpalenblok.bewerken_label': 'Mijlpaal {titel} bewerken',
   'commitmentspoor.toon': 'Toon het spoor',
   'commitmentspoor.verberg': 'Verberg het spoor',
@@ -2076,7 +2165,8 @@ export const nl = {
   'doelscherm.buddyzoek_verlopen': 'We zijn gestopt met zoeken. Bekijk wat je nu kunt doen.',
   'doelscherm.buddyzoek_knop': 'Bekijk',
   'doelscherm.streefdatum': 'Streefdatum {datum}',
-  'doelscherm.weekdoelen_afgerond': '{gedaan} van {totaal} weekdoelen afgerond',
+  'doelscherm.weekdoelen_afgerond_een': '{gedaan} van {totaal} weekdoel afgerond',
+  'doelscherm.weekdoelen_afgerond_meer': '{gedaan} van {totaal} weekdoelen afgerond',
 
   'deadline.verzoek_loopt': 'Je verzoek loopt',
   'deadline.verzoek_uitleg': 'Je vroeg om {oud} te verzetten naar {nieuw}.',
@@ -2114,7 +2204,8 @@ export const nl = {
   'deling.kies_eerst': 'Kies eerst welke groep erover beslist.',
   'deadline.argument_voorbeeld':
     'Het project op mijn werk is met zes weken uitgelopen en dat eet mijn avonden op.',
-  'deadline.nog_tekens': 'Nog {aantal} tekens te gaan.',
+  'deadline.nog_tekens_een': 'Nog 1 teken te gaan.',
+  'deadline.nog_tekens_meer': 'Nog {aantal} tekens te gaan.',
   'deadline.lang_genoeg': 'Lang genoeg.',
   // ⚠️ QS8-370. Staat vlak boven de verzendknop. Het verzoek opent een
   //    oppervlak dat niet meer sluit, en dat hoor je te weten vóór je drukt.
@@ -2475,9 +2566,6 @@ export const nl = {
   'mijlpalenblok.zet_gehaald': 'Gehaald',
   'mijlpalenblok.weekstappen': 'Weekstappen',
   'mijlpalenblok.weekstappen_label': 'Laat de coach weekstappen bedenken voor {titel}',
-  'mijlpalenblok.omhoog': 'Omhoog',
-  'mijlpalenblok.omlaag': 'Omlaag',
-  'mijlpalenblok.verwijderen': 'Verwijderen',
   'mijlpalenblok.omhoog_label': '{titel} omhoog',
   'mijlpalenblok.omlaag_label': '{titel} omlaag',
   'mijlpalenblok.verwijderen_label': '{titel} verwijderen',
@@ -2516,7 +2604,8 @@ export const nl = {
   'weekcoach.zelf_toevoegen': 'Zelf een weekdoel maken',
   'weekcoach.opnieuw': 'Opnieuw proberen',
   'weekcoach.klaar': 'Klaar',
-  'weekcoach.voorstellen': '{aantal} weekstappen',
+  'weekcoach.voorstellen_een': '1 weekstap',
+  'weekcoach.voorstellen_meer': '{aantal} weekstappen',
   'weekcoach.een_per_week':
     'Deze stappen zijn bedoeld voor opeenvolgende weken. Voeg nu de stap toe waar je deze week aan werkt; volgende week kom je terug voor de volgende.',
   'weekcoach.vloer': 'Vloer: {tekst}',
@@ -2557,17 +2646,23 @@ export const nl = {
   'weekdoelform.vloer_dagen_hint':
     'Het aantal dagen dat je ook haalt als het tegenzit. Haal je dat, dan telt de week gewoon mee.',
   'weekdoelform.geen_vloer': 'Geen vloer',
-  'weekdoelform.dagen_aantal': '{aantal} dagen',
+  'weekdoelform.dagen_aantal_een': '1 dag',
+  'weekdoelform.dagen_aantal_meer': '{aantal} dagen',
   /**
    * ⚠️ **Deze twee zinnen zeggen wat het kóst en niet wat het is.** Zonder vloer
    *    is één dag te weinig een gemiste week, en dat is precies de situatie
    *    waarvoor domeinregel 8 bestaat. De gebruiker hoort dat te lezen vóórdat
    *    hij op toevoegen drukt, niet op zondagavond.
    */
-  'weekdoelform.dagen_zonder_vloer':
+  'weekdoelform.dagen_zonder_vloer_een':
+    'Je haalt deze week als je 1 dag afvinkt. Vink je niets af, dan telt het als een gemiste week.',
+  'weekdoelform.dagen_zonder_vloer_meer':
     'Je haalt deze week als je {plafond} dagen afvinkt. Eén dag minder telt als een gemiste week.',
-  'weekdoelform.dagen_met_vloer':
+  'weekdoelform.dagen_met_vloer_een':
+    'Vanaf 1 dag telt je week mee en loopt je reeks door; bij {plafond} dagen haal je je plafond.',
+  'weekdoelform.dagen_met_vloer_meer':
     'Vanaf {vloer} dagen telt je week mee en loopt je reeks door; bij {plafond} dagen haal je je plafond.',
+  'weekdoelform.dagen_vloer_en_plafond_een': 'Bij 1 dag haal je je vloer en je plafond.',
 
   'weekdoelform.mijlpaal': 'Hoort dit bij een mijlpaal?',
   'weekdoelform.mijlpaal_hint': 'Mag ook los onder je doel hangen.',
@@ -2601,6 +2696,12 @@ export const nl = {
   'adempauze.week_van': 'Week van {datum}',
   'adempauze.tot_en_met': ' tot en met de week van {datum}',
   'adempauze.voorbij': 'Voorbij',
+  'adempauze.achteraf_ingesteld': 'Achteraf ingesteld',
+  'adempauze.gelukt': 'Je adempauze staat.',
+  'adempauze.route': 'Die week kun je nog als adempauze instellen. Dan gaat het minpunt eraf.',
+  'adempauze.route_pas_terug': 'Die week kun je nog als adempauze instellen. Dan gaat het minpunt eraf en krijg je de weekpas terug.',
+  'adempauze.gelukt_minpunt_terug': 'Het minpunt voor die week is teruggedraaid.',
+  'adempauze.gelukt_weekpas_terug': 'De weekpas die voor die week gebruikt is, heb je terug.',
   'adempauze.loopt': 'Loopt nu',
   'adempauze.ingepland': 'Ingepland',
   'adempauze.annuleren': 'Annuleren',
@@ -2612,10 +2713,13 @@ export const nl = {
   //    per hele week, dus wat je intypt wordt afgerond. Zonder dat hier te
   //    tonen doet het scherm stilzwijgend iets anders dan je vroeg, en dan is
   //    de eerste keer dat je het merkt je puntentotaal.
+  'adempauze.weekpas_komt_terug': 'De weekpas die voor die week gebruikt is, krijg je terug.',
+  'adempauze.weekpas_komt_niet_terug': 'De weekpas voor die week komt niet terug: je hebt er al het maximum.',
   'adempauze.wordt_een_week': 'Dit wordt de week van {van}.',
   'adempauze.wordt_meer_weken': 'Dit wordt {weken} weken: van {van} tot en met de week van {tot}.',
   // ⚠️ QS8-770 (besluit Quinten, 20-11-2026): de rem op een pauze achteraf, tekst van hem.
   'adempauze.te_ver_terug': 'Een adempauze achteraf kan alleen de afgelopen week dekken.',
+  'adempauze.niets_vrij': 'In die week staat geen gemist weekdoel, dus een adempauze zou niets doen. Er is niets ingesteld.',
   'adempauze.terugwerkend':
     'Deze weken zijn al voorbij. Gemiste weken erin worden alsnog vrijgesteld en het minpunt ' +
     'wordt teruggedraaid.',
@@ -2715,7 +2819,8 @@ export const nl = {
   'coach.geen_mijlpalen': 'De Doelcoach gaf geen bruikbare mijlpalen terug.',
   'coach.te_lang':
     'Het duurde te lang. Probeer het zo nog eens, of voeg je mijlpalen zelf toe.',
-  'coach.n_voorgesteld': '{aantal} mijlpalen voorgesteld',
+  'coach.n_voorgesteld_een': '1 mijlpaal voorgesteld',
+  'coach.n_voorgesteld_meer': '{aantal} mijlpalen voorgesteld',
   'beheer.melding_opgeslagen': 'Opgeslagen. Lopende kettingschakels blijven staan waar ze staan.',
   'beheer.melding_huddledag': 'De huddledag staat nu op {{dag}}. De week die nu loopt is meeverhuisd; wat er al afgesloten was blijft afgesloten.',
   'beheer.huddledag_te_snel': 'De huddledag is vandaag al verzet. Morgen kan het weer.',
@@ -2819,11 +2924,10 @@ export const nl = {
   'weekplan.leeg':
     'Er staat nog geen plan klaar. Laat de coach weekstappen bedenken onder een mijlpaal, dan komt de rest hier te staan.',
   'weekplan.eerstvolgende': 'Schuift als eerste in',
-  'weekplan.over_weken': 'Over {weken} weken',
+  'weekplan.over_weken_een': 'Over 1 week',
+  'weekplan.over_weken_meer': 'Over {weken} weken',
   'weekplan.start_nu': 'Start deze nu',
   'weekplan.start_nu_label': 'Start "{titel}" deze week',
-  'weekplan.verwijder': 'Weg uit het plan',
-  'weekplan.bijstellen': 'Bijstellen',
   'weekplan.bijstellen_label': 'Stel "{titel}" bij',
   'weekplan.bewerken_kop': 'Deze stap bijstellen',
   'weekplan.titel': 'Wat ga je doen?',
@@ -2832,9 +2936,7 @@ export const nl = {
   'weekplan.bewaren': 'Bewaren',
   'weekplan.annuleren': 'Laat maar',
   'weekplan.verwijder_label': 'Haal "{titel}" uit het plan',
-  'weekplan.omhoog': 'Eerder',
   'weekplan.omhoog_label': 'Zet "{titel}" eerder in het plan',
-  'weekplan.omlaag': 'Later',
   'weekplan.omlaag_label': 'Zet "{titel}" later in het plan',
   'weekplan.laden_mislukt': 'Het plan kon niet geladen worden.',
   'weekplan.opslaan_mislukt': 'Het plan kon niet opgeslagen worden.',
@@ -2879,9 +2981,11 @@ export const nl = {
   'ritme.daily_uitleg':
     'Voor iets wat je dagelijks doet. Vraagt het meest van je, dus kies dit alleen als het echt elke dag is.',
   'ritme.kop': 'Hoe vaak werk je hieraan?',
-  'ritme.dagen_gehaald': '{gehaald} van {plafond} dagen',
+  'ritme.dagen_gehaald_een': '{gehaald} van {plafond} dag',
+  'ritme.dagen_gehaald_meer': '{gehaald} van {plafond} dagen',
   'ritme.vloer_gehaald': 'Je vloer is gehaald. Deze week telt.',
-  'ritme.vloer_nog_niet': 'Nog {aantal} dagen tot je vloer.',
+  'ritme.vloer_nog_niet_een': 'Nog 1 dag tot je vloer.',
+  'ritme.vloer_nog_niet_meer': 'Nog {aantal} dagen tot je vloer.',
   'ritme.plafond_gehaald': 'Plafond gehaald.',
   'ritme.strook_af': '{datum}: afgevinkt',
   'ritme.strook_open': '{datum}: nog niet afgevinkt',
@@ -2954,8 +3058,11 @@ export const nl = {
   'klassementen.jij': 'jij',
   'klassementen.rij_label_jij': 'Plek {positie}: {naam} (jij), {punten}',
   'klassementen.alle_leden': 'Alle {n} leden',
-  'klassementen.leeg_titel': 'Nog geen klassement',
-  'klassementen.leeg_tekst': 'Zodra een van je groepen een klassement heeft, staat het hier.',
+  // ⚠️ QS8-851: de lege staat belooft niets. Een teamgroep en een automatisch samengestelde groep krijgen nooit een klassement (CHECK's
+  //    `groups_team_geen_klassement` en `groups_automatisch_geen_klassement`); voor de rest zegt hij wie het aanzet en waar.
+  'klassementen.leeg_titel': 'Geen klassement om te tonen',
+  'klassementen.leeg_tekst':
+    'Een beheerder van een groep kan het klassement aanzetten op de pagina van die groep. Een groep van een organisatie en een groep die automatisch is samengesteld hebben nooit een klassement.',
   'klassementen.naar_groepen': 'Naar je groepen',
   'klassementen.laden_mislukt': 'De klassementen konden niet geladen worden.',
   'klassementen.meer_groepen': 'Meer groepen laden',
@@ -3164,7 +3271,8 @@ export const nl = {
    *    is erger dan geen belofte. De zin zegt precies wat er gebeurd is.
    */
   'ontdek.verzonden': 'Je aanvraag staat bij de beheerder van deze groep. Of en wanneer die reageert, bepaalt die zelf.',
-  'ontdek.over_nog': 'Je kunt vandaag nog {aantal} groepen aanschrijven.',
+  'ontdek.over_nog_een': 'Je kunt vandaag nog 1 groep aanschrijven.',
+  'ontdek.over_nog_meer': 'Je kunt vandaag nog {aantal} groepen aanschrijven.',
   'ontdek.over_op': 'Je hebt vandaag tien groepen aangeschreven. Morgen kan het weer.',
 
   'ontdek.te_veel_aanvragen': 'Je hebt vandaag tien groepen aangeschreven. Morgen kan het weer.',
@@ -3238,12 +3346,15 @@ export const nl = {
   'buddyzoek.wachtend': 'We zoeken buddy\u2019s voor je.',
   'buddyzoek.nog_nodig_een': 'Er is nog \u00e9\u00e9n iemand nodig.',
   'buddyzoek.nog_nodig_meer': 'Er zijn nog {aantal} mensen nodig.',
-  'buddyzoek.nog_nodig_genoeg': 'Er zijn genoeg mensen. Je groep wordt binnenkort gemaakt.',
+  // ⚠️ QS8-852: geen tijdsbelofte. `nog_nodig` telt blokkades niet mee (0306), en dat mag hij ook niet: anders verraadt een getal wie wie
+  //    geblokkeerd heeft. Dus kan "genoeg" waar zijn zonder dat er ooit een groep met jou komt.
+  'buddyzoek.nog_nodig_genoeg': 'Er zijn mogelijk genoeg mensen. We maken een groep zodra het past.',
   'buddyzoek.zoeken_tot': 'We zoeken tot {datum}.',
   'buddyzoek.stop_knop': 'Stop met zoeken',
   'buddyzoek.gekoppeld': 'Je hebt buddy\u2019s. Je doel staat nu in een groep.',
   'buddyzoek.naar_groep': 'Naar de groep',
-  'buddyzoek.over_vandaag': 'Je kunt vandaag nog {aantal} keer zoeken.',
+  'buddyzoek.over_vandaag_een': 'Je kunt vandaag nog 1 keer zoeken.',
+  'buddyzoek.over_vandaag_meer': 'Je kunt vandaag nog {aantal} keer zoeken.',
 
   'buddyzoek.te_veel': 'Je hebt vandaag al vaak gezocht. Probeer het morgen opnieuw.',
   'buddyzoek.niet_gevonden': 'Dit doel bestaat niet of is niet van jou.',
@@ -3316,7 +3427,6 @@ export const nl = {
   'profiel_ander.ingang_zelf': 'Bekijk je profiel',
   'groepdetail.naar_leden': 'Alle leden',
 
-  'melden.titel': 'Melden',
   'melden.persoon_knop': 'Deze persoon melden',
   'melden.bericht_knop': 'Dit bericht melden',
   'melden.reden_label': 'Wat is er aan de hand?',
@@ -3358,6 +3468,18 @@ export const nl = {
   'melden.geblokkeerd_opnieuw': 'Opnieuw proberen',
   'melden.geblokkeerd_leeg': 'Je hebt niemand geblokkeerd.',
   'instellingen.meldingen_titel': 'Meldingen en herinneringen',
+  'instellingen.installeren_titel': 'App installeren',
+  'instellingen.installeren_uitleg': 'GoalBuddies als app op je beginscherm of startmenu.',
+  'installeren.titel': 'App installeren',
+  'installeren.uitleg_knop': 'Installeer GoalBuddies als app. Je opent hem dan vanaf je beginscherm of startmenu, zonder adresbalk.',
+  'installeren.knop': 'App installeren',
+  'installeren.afgebroken': 'Je hebt het installeren afgebroken. Open dit onderdeel later opnieuw om het nog eens te proberen.',
+  'installeren.mislukt': 'Installeren is niet gelukt. Probeer het later opnieuw.',
+  'installeren.geinstalleerd': 'GoalBuddies staat al als app op dit toestel.',
+  'installeren.niet_beschikbaar': 'Je browser biedt op dit moment geen installatie aan. Staat de app al op je toestel, open hem dan vanaf je beginscherm of startmenu.',
+  'installeren.ios_titel': 'Zet GoalBuddies op je beginscherm',
+  'installeren.ios_stappen': 'Tik op Deel en kies Zet op beginscherm. Open GoalBuddies daarna vanaf je beginscherm.',
+  'installeren.ios_sluit': 'Uitleg sluiten',
   'melden.geblokkeerd_titel': 'Geblokkeerd',
   'melden.blokkades_mislukt': 'Je blokkades konden niet geladen worden.',
   // ⚠️ Een eigen zin en niet `melden.te_veel`: die noemt twintig meldingen, en
@@ -3411,7 +3533,8 @@ export const nl = {
   'melden.laatste_beheerder':
     'Dit is de enige beheerder van deze groep. Maak eerst iemand anders beheerder.',
   'melden.verwijderd': 'Dit lid zit niet meer in de groep.',
-  'melden.verwijderd_doelen': 'Dit lid zit niet meer in de groep. {aantal} doelen zijn ontkoppeld.',
+  'melden.verwijderd_doelen_een': 'Dit lid zit niet meer in de groep. 1 doel is ontkoppeld.',
+  'melden.verwijderd_doelen_meer': 'Dit lid zit niet meer in de groep. {aantal} doelen zijn ontkoppeld.',
 
   'bevestiging.lid_verwijderen.titel': 'Dit lid uit de groep zetten?',
   'bevestiging.lid_verwijderen.uitleg':
@@ -3729,6 +3852,32 @@ export const nl = {
     'Ja, zet {naam} uit',
   'organisatie.uitzetten_mislukt':
     'Uitzetten lukte niet. Probeer het opnieuw.',
+  'organisatie.benoemen_knop':
+    'Beheerder maken',
+  'organisatie.benoemen_label': '{naam} beheerder maken',
+  'organisatie.benoemen_titel':
+    'Dit lid beheerder maken?',
+  'organisatie.benoemen_uitleg':
+    '{naam} kan daarna hetzelfde als jij: leden uitnodigen en uitzetten, de code beheren en teams aanmaken, en beheert ook elk team van de organisatie. Jij kunt dat daarna niet meer terugdraaien; alleen {naam} kan zelf terugtreden. Van de voortgang van collega’s ziet een beheerder niets meer dan een lid.',
+  'organisatie.benoemen_bevestig':
+    'Ja, maak beheerder',
+  'organisatie.benoemen_mislukt':
+    'Beheerder maken lukte niet. Probeer het opnieuw.',
+  'organisatie.rate_limited_rollen':
+    'Vandaag zijn de rollen in deze organisatie al twintig keer gewijzigd. Morgen kan het weer.',
+  'organisatie.eigen_acties_label': 'Acties voor jezelf',
+  'organisatie.terugtreden_knop':
+    'Terugtreden als beheerder',
+  'organisatie.terugtreden_titel':
+    'Terugtreden als beheerder?',
+  'organisatie.terugtreden_uitleg':
+    'Je wordt weer gewoon lid. Je kunt dan geen leden meer uitnodigen of uitzetten, de code niet meer zien, geen teams meer aanmaken en de teams van de organisatie niet meer beheren. Alleen een andere beheerder kan je opnieuw beheerder maken.',
+  'organisatie.terugtreden_bevestig':
+    'Ja, treed terug',
+  'organisatie.terugtreden_mislukt':
+    'Terugtreden lukte niet. Probeer het opnieuw.',
+  'organisatie.terugtreden_laatste_beheerder':
+    'Je bent de enige beheerder, dus terugtreden kan nu niet. Maak eerst een ander lid beheerder met de knop met drie puntjes naast de naam; daarna kun je terugtreden. Is er nog niemand anders, nodig dan eerst een collega uit met de code.',
   'organisatie.teams_kop':
     'Teams',
   'organisatie.teams_laden':
@@ -3797,12 +3946,31 @@ export const nl = {
     'Ja, verlaten',
   'organisatie.verlaten_mislukt':
     'Verlaten lukte niet. Probeer het opnieuw.',
+  // Een organisatie archiveren — QS8-880
+  'organisatie.archief_kop':
+    'Organisatie archiveren',
+  'organisatie.archief_uitleg':
+    'Stopt deze organisatie? Dan sluit je haar hiermee af voor iedereen. Er wordt niets gewist.',
+  'organisatie.archiveren_knop':
+    'Deze organisatie archiveren',
+  'organisatie.archiveren_titel':
+    '{naam} archiveren?',
+  'organisatie.archiveren_uitleg':
+    'Dit kun je niet terugdraaien. Daarna gebeurt dit:\n- De organisatie verdwijnt voor iedereen, ook voor jou. De code werkt niet meer.\n- De teams gaan het archief in. Leden kunnen de chat en de weekafsluitingen nog teruglezen, maar er niets meer in doen.\n- Lopende teamdoelen stoppen. Een afronding die nog op goedkeuring wacht, vervalt, en er komt geen teambonus voor.\n- Ieders eigen aandeel blijft een eigen doel en kan aan een buddygroep worden gekoppeld.\n- Verdiende punten blijven staan.\nIn elk team komt een bericht dat jij de organisatie hebt gearchiveerd.',
+  'organisatie.archiveren_bevestig':
+    'Ja, archiveer {naam}',
+  'organisatie.archiveren_mislukt':
+    'Archiveren lukte niet. Probeer het opnieuw.',
+  'organisatie.gearchiveerd_melding':
+    'De organisatie is gearchiveerd. De teams staan in het archief.',
+  'teamdoel.los_aandeel':
+    'Het teamdoel waar dit doel bij hoorde, is gearchiveerd. Je doel en je weken blijven van jou. Koppel het hieronder aan een buddygroep, dan kan een buddy je weken weer goedkeuren.',
   'organisatie.laatste_beheerder':
-    'Je bent de enige beheerder van deze organisatie, dus je kunt hem niet verlaten.',
+    'Je bent de enige beheerder van deze organisatie, dus je kunt hem nog niet verlaten. Maak eerst een ander lid beheerder met de knop met drie puntjes naast de naam; daarna kun je vertrekken. Stopt de organisatie, archiveer haar dan.',
   'organisatie.verwijder_waarschuwing':
-    'Ben je de enige beheerder van {naam}? Dan kan na het verwijderen niemand daar nog nieuwe leden uitnodigen. Wie er al in zit, houdt alles.',
+    'Ben je de enige beheerder van {naam}? Maak dan eerst een ander lid beheerder: open de organisatie en kies Beheerder maken bij de naam. Anders kan na het verwijderen niemand daar nog nieuwe leden uitnodigen. Wie er al in zit, houdt alles.',
   'organisatie.verwijder_waarschuwing_storing':
-    'We konden niet nagaan of je beheerder bent van een organisatie. Ben je dat en ben je de enige, draag het beheer dan eerst over. Anders kan daarna niemand nog nieuwe leden uitnodigen.',
+    'We konden niet nagaan of je beheerder bent van een organisatie. Ben je dat en ben je de enige, maak dan eerst een ander lid beheerder: open de organisatie en kies Beheerder maken bij de naam. Anders kan daarna niemand nog nieuwe leden uitnodigen.',
   // Teamdoelen en de teambalk — QS8-658
   'teamdoel.ingang_kop':
     'Teamdoelen',
@@ -3824,6 +3992,9 @@ export const nl = {
     'Elk lid van het team kan een teamdoel aanmaken.',
   'teamdoel.meer_laden':
     'Meer teamdoelen tonen',
+  // QS8-883: het label in de lijst met teamdoelen (0365). Noemt niemand.
+  'teamdoel.wacht_op_goedkeuring':
+    'Wacht op goedkeuring',
   'teamdoel.meer_mislukt':
     'Meer teamdoelen laden lukte niet. Probeer het opnieuw.',
   'teamdoel.aanmaken_knop':
@@ -3904,11 +4075,182 @@ export const nl = {
     'Je hebt al een aandeel in dit teamdoel.',
   'teamdoel.streefdatum_verstreken':
     'De streefdatum van dit teamdoel is voorbij, dus je kunt er geen aandeel meer in nemen.',
+  // QS8-878: een teamdoel afronden en goedkeuren (0326, 0359).
+  'teamdoel.afronden_kop':
+    'Afronden',
+  'teamdoel.afronden_uitleg':
+    'Is het teamdoel af? Vraag de afronding aan. Een teamgenoot keurt hem goed; je eigen aanvraag goedkeuren kan niet.',
+  'teamdoel.afronden_bonus':
+    'Wie bij de afronding een gekoppeld aandeel heeft, krijgt eenmalig 2 punten, hoogstens één keer per kwartaal.',
+  'teamdoel.afronden_aanvragen':
+    'Afronding aanvragen',
+  'teamdoel.afronden_geen_stap':
+    'Afronden kan zodra het team een eerste mijlpaal heeft behaald.',
+  'teamdoel.afronden_gevraagd':
+    'Je hebt de afronding aangevraagd.',
+  'teamdoel.afronden_wacht':
+    'Een teamgenoot keurt hem goed. Je eigen aanvraag goedkeuren kan niet. Daarna is het teamdoel afgerond.',
+  'teamdoel.afronden_ander':
+    'Een teamgenoot vraagt om dit teamdoel af te ronden.',
+  'teamdoel.afronden_definitief':
+    'Keur je goed, dan is het teamdoel afgerond. Dat is definitief.',
+  'teamdoel.afronden_goedkeuren':
+    'Afronding goedkeuren',
+  'teamdoel.afronden_bevestig_titel':
+    'Teamdoel afronden?',
+  'teamdoel.afronden_bevestig_uitleg':
+    'Na je goedkeuring is het teamdoel afgerond voor het hele team. Terugdraaien kan niet.',
+  'teamdoel.afronden_bevestig_knop':
+    'Goedkeuren en afronden',
+  'teamdoel.afronden_eigen':
+    'Dit is je eigen aanvraag. Een teamgenoot keurt hem goed, niet jij.',
+  'teamdoel.afronden_niet_actief':
+    'Dit teamdoel loopt niet meer. Afronden kan alleen bij een lopend teamdoel.',
+  'teamdoel.afronden_al_gevraagd':
+    'Een teamgenoot heeft de afronding al aangevraagd.',
+  'teamdoel.afronden_niet_gevraagd':
+    'Er staat geen aanvraag meer open. Vraag de afronding opnieuw aan.',
+  'teamdoel.afronden_mislukt':
+    'De afronding aanvragen lukte niet. Probeer het opnieuw.',
+  'teamdoel.goedkeuren_mislukt':
+    'Goedkeuren lukte niet. Probeer het opnieuw.',
+  'teamdoel.afgerond_kop':
+    'Afgerond',
+  'teamdoel.afgerond_tekst':
+    'Het team heeft dit teamdoel afgerond.',
+  'teamdoel.afgerond_uitleg':
+    'Een teamgenoot keurde de afronding goed.',
+  'teamdoel.intrekken':
+    'Aanvraag intrekken',
+  'teamdoel.intrekken_titel':
+    'Aanvraag intrekken?',
+  'teamdoel.intrekken_uitleg':
+    'Je teamgenoten kunnen de afronding dan niet meer goedkeuren. Je kunt later opnieuw aanvragen.',
+  'teamdoel.intrekken_knop':
+    'Intrekken',
+  'teamdoel.intrekken_niet_eigen':
+    'Alleen wie de afronding aanvroeg, kan de aanvraag intrekken.',
+  'teamdoel.intrekken_mislukt':
+    'Intrekken lukte niet. Probeer het opnieuw.',
   // QS8-825: het scherm voor een adres dat niet bestaat (app/+not-found.tsx).
   'nietgevonden.titel': 'Niet gevonden',
   'nietgevonden.kop': 'Deze pagina bestaat niet',
   'nietgevonden.tekst': 'Het adres klopt niet, of de pagina is er niet meer.',
   'nietgevonden.naar_begin': 'Naar het begin',
+  // QS8-916: de balk bovenaan als de app zonder verbinding opent of er een nieuwe versie is.
+  'verbinding.offline_kop': 'Geen verbinding',
+  'verbinding.offline_tekst': 'GoalBuddies opent zonder internet, maar je doelen, groepen en berichten laden pas als je weer online bent.',
+  'verbinding.nieuwe_versie': 'Er is een nieuwe versie van GoalBuddies.',
+  'verbinding.vernieuwen': 'Vernieuwen',
+  'doelen.sjablonen': 'Kies een kant-en-klaar doel',
+  'sjablonen.titel': 'Kant-en-klare doelen',
+  'sjablonen.eyebrow': 'Sjablonen',
+  'sjablonen.zoek': 'Zoek een doel',
+  'sjablonen.zoek_hint': 'Zoek op een woord uit de titel, de omschrijving, de vloer of het plafond.',
+  'sjablonen.start_label': 'Start het doel {titel}',
+  'sjablonen.streef': 'Streefdatum {datum}',
+  'sjablonen.geen_resultaat_titel': 'Niets gevonden',
+  'sjablonen.geen_resultaat_tekst': 'Geen kant-en-klaar doel past bij "{term}". Laat de Doelcoach een plan maken of vul zelf een doel in.',
+  'sjablonen.naar_coach': 'Laat de Doelcoach een plan maken',
+  'sjablonen.zelf': 'Liever zelf invullen',
+  'sjablonen.wacht': 'Je profiel wordt geladen.',
+  'sjablonen.uitleg': 'Eén tik maakt een gewoon doel met drie mijlpalen en een eerste weekdoel. Je kunt daarna alles aanpassen.',
+  'sjablonen.hardlopen_5k.titel': 'Je eerste 5 kilometer hardlopen',
+  'sjablonen.hardlopen_5k.omschrijving': 'Van de bank naar een rustige 5 kilometer, in kleine stappen.',
+  'sjablonen.hardlopen_5k.mijlpaal_1': 'Drie keer per week 20 minuten wisselen tussen lopen en rennen',
+  'sjablonen.hardlopen_5k.mijlpaal_2': 'Twee keer per week 30 minuten aaneengesloten rennen',
+  'sjablonen.hardlopen_5k.mijlpaal_3': 'Een rustige 5 kilometer uitlopen',
+  'sjablonen.hardlopen_5k.weekdoel': 'Drie keer per week hardlopen',
+  'sjablonen.hardlopen_5k.vloer': 'Eén keer rustig 20 minuten buiten bewegen',
+  'sjablonen.hardlopen_5k.plafond': 'Drie keer hardlopen, samen minstens 90 minuten',
+  'sjablonen.groente_dagelijks.titel': 'Elke dag groente bij de warme maaltijd',
+  'sjablonen.groente_dagelijks.omschrijving': 'Een bord waar groente een vaste plek op heeft.',
+  'sjablonen.groente_dagelijks.mijlpaal_1': 'Twee weken lang een vaste groente per dag',
+  'sjablonen.groente_dagelijks.mijlpaal_2': 'Drie nieuwe groentegerechten uitproberen',
+  'sjablonen.groente_dagelijks.mijlpaal_3': 'Groente staat bij bijna elke warme maaltijd',
+  'sjablonen.groente_dagelijks.weekdoel': 'Groente bij je warme maaltijd',
+  'sjablonen.groente_dagelijks.vloer': 'Groente bij vier warme maaltijden',
+  'sjablonen.groente_dagelijks.plafond': 'Groente bij elke warme maaltijd',
+  'sjablonen.slaapritme.titel': 'Een vast slaapritme',
+  'sjablonen.slaapritme.omschrijving': 'Elke dag rond dezelfde tijd naar bed en weer op.',
+  'sjablonen.slaapritme.mijlpaal_1': 'Een vaste opstaftijd, zeven dagen op rij',
+  'sjablonen.slaapritme.mijlpaal_2': 'Een avondroutine zonder scherm van een half uur',
+  'sjablonen.slaapritme.mijlpaal_3': 'Je slaaptijd schommelt minder dan een uur',
+  'sjablonen.slaapritme.weekdoel': 'Vier avonden voor middernacht naar bed',
+  'sjablonen.slaapritme.vloer': 'Twee avonden een half uur zonder scherm voor het slapen',
+  'sjablonen.slaapritme.plafond': 'Alle zeven avonden op je vaste tijd naar bed',
+  'sjablonen.meditatie.titel': 'Dagelijks een paar minuten stilte',
+  'sjablonen.meditatie.omschrijving': 'Een korte, vaste ademruimte in je dag.',
+  'sjablonen.meditatie.mijlpaal_1': 'Een week lang elke dag vijf minuten zitten',
+  'sjablonen.meditatie.mijlpaal_2': 'Een vast moment in de dag voor stilte kiezen',
+  'sjablonen.meditatie.mijlpaal_3': 'Tien minuten zitten zonder afleiding',
+  'sjablonen.meditatie.weekdoel': 'Drie dagen vijf minuten stilte',
+  'sjablonen.meditatie.vloer': 'Vijf dagen vijf minuten stilte',
+  'sjablonen.meditatie.plafond': 'Zeven dagen tien minuten stilte',
+  'sjablonen.schrijfgewoonte.titel': 'Elke week schrijven',
+  'sjablonen.schrijfgewoonte.omschrijving': 'Een schrijfgewoonte waar je blijvend zin in houdt.',
+  'sjablonen.schrijfgewoonte.mijlpaal_1': 'Vier weken lang elke week één pagina schrijven',
+  'sjablonen.schrijfgewoonte.mijlpaal_2': 'Eén tekst van een paar pagina\'s afmaken',
+  'sjablonen.schrijfgewoonte.mijlpaal_3': 'Een tekst aan iemand laten lezen',
+  'sjablonen.schrijfgewoonte.weekdoel': 'Eén keer een halve pagina schrijven',
+  'sjablonen.schrijfgewoonte.vloer': 'Twee keer een halve pagina schrijven',
+  'sjablonen.schrijfgewoonte.plafond': 'Drie keer een hele pagina schrijven',
+  'sjablonen.weekplanning.titel': 'Een vaste weekplanning',
+  'sjablonen.weekplanning.omschrijving': 'Elke week je drie belangrijkste dingen vooraf kiezen.',
+  'sjablonen.weekplanning.mijlpaal_1': 'Vier weken lang een planmoment op een vaste dag',
+  'sjablonen.weekplanning.mijlpaal_2': 'Drie dingen per week uit je planning afronden',
+  'sjablonen.weekplanning.mijlpaal_3': 'Je planning past in een kwartier',
+  'sjablonen.weekplanning.weekdoel': 'Eén planmoment van tien minuten',
+  'sjablonen.weekplanning.vloer': 'Een planmoment en twee dingen afgerond',
+  'sjablonen.weekplanning.plafond': 'Een planmoment en drie dingen afgerond',
+  'sjablonen.vrienden_contact.titel': 'Vaste aandacht voor vrienden',
+  'sjablonen.vrienden_contact.omschrijving': 'Contact met mensen die je belangrijk vindt, zonder dat het een klus wordt.',
+  'sjablonen.vrienden_contact.mijlpaal_1': 'Vijf mensen kiezen die je wilt blijven spreken',
+  'sjablonen.vrienden_contact.mijlpaal_2': 'Elke twee weken een afspraak of een belletje',
+  'sjablonen.vrienden_contact.mijlpaal_3': 'Drie keer samen iets gedaan hebben',
+  'sjablonen.vrienden_contact.weekdoel': 'Eén bericht aan iemand sturen',
+  'sjablonen.vrienden_contact.vloer': 'Twee mensen spreken of zien',
+  'sjablonen.vrienden_contact.plafond': 'Vier mensen spreken of zien, waarvan één live',
+  'sjablonen.boek_per_maand.titel': 'Een boek per maand',
+  'sjablonen.boek_per_maand.omschrijving': 'Elke dag een stukje lezen, tot het boek uit is.',
+  'sjablonen.boek_per_maand.mijlpaal_1': 'Twee weken lang elke dag tien pagina\'s',
+  'sjablonen.boek_per_maand.mijlpaal_2': 'Het eerste boek uit hebben',
+  'sjablonen.boek_per_maand.mijlpaal_3': 'Drie boeken in drie maanden',
+  'sjablonen.boek_per_maand.weekdoel': 'Twee keer twintig minuten lezen',
+  'sjablonen.boek_per_maand.vloer': 'Vier keer twintig minuten lezen',
+  'sjablonen.boek_per_maand.plafond': 'Zes keer twintig minuten lezen',
+  'sjablonen.nieuwe_taal.titel': 'Een nieuwe taal leren',
+  'sjablonen.nieuwe_taal.omschrijving': 'Genoeg woorden en zinnen voor een eenvoudig gesprek.',
+  'sjablonen.nieuwe_taal.mijlpaal_1': 'De eerste driehonderd woorden kennen',
+  'sjablonen.nieuwe_taal.mijlpaal_2': 'Een eerste gesprek van vijf minuten voeren',
+  'sjablonen.nieuwe_taal.mijlpaal_3': 'Een eenvoudig gesprek van een kwartier',
+  'sjablonen.nieuwe_taal.weekdoel': 'Twee keer tien minuten oefenen',
+  'sjablonen.nieuwe_taal.vloer': 'Vier keer tien minuten oefenen',
+  'sjablonen.nieuwe_taal.plafond': 'Vijf keer tien minuten oefenen en één keer hardop praten',
+  'sjablonen.eerste_klant.titel': 'Je eerste betalende klant',
+  'sjablonen.eerste_klant.omschrijving': 'Van idee naar iemand die voor je werk wil betalen.',
+  'sjablonen.eerste_klant.mijlpaal_1': 'Het aanbod in drie zinnen opschrijven',
+  'sjablonen.eerste_klant.mijlpaal_2': 'Met tien mensen over je aanbod praten',
+  'sjablonen.eerste_klant.mijlpaal_3': 'De eerste opdracht afgerond hebben',
+  'sjablonen.eerste_klant.weekdoel': 'Je aanbod in drie zinnen opschrijven',
+  'sjablonen.eerste_klant.vloer': 'Twee mensen over je aanbod spreken',
+  'sjablonen.eerste_klant.plafond': 'Vijf mensen over je aanbod spreken',
+  'sjablonen.project_afmaken.titel': 'Dat ene project afmaken',
+  'sjablonen.project_afmaken.omschrijving': 'Een project dat al te lang half af ligt eindelijk klaar.',
+  'sjablonen.project_afmaken.mijlpaal_1': 'Alles wat nog moet in een lijst van tien stappen zetten',
+  'sjablonen.project_afmaken.mijlpaal_2': 'De helft van de stappen afronden',
+  'sjablonen.project_afmaken.mijlpaal_3': 'Het project afronden en laten zien',
+  'sjablonen.project_afmaken.weekdoel': 'Eén stap uit de lijst afronden',
+  'sjablonen.project_afmaken.vloer': 'Twee stappen uit de lijst afronden',
+  'sjablonen.project_afmaken.plafond': 'Vier stappen uit de lijst afronden',
+  'sjablonen.instrument_leren.titel': 'Een instrument leren spelen',
+  'sjablonen.instrument_leren.omschrijving': 'Een eerste nummer dat je helemaal kunt spelen.',
+  'sjablonen.instrument_leren.mijlpaal_1': 'Elke week drie keer oefenen op de basis',
+  'sjablonen.instrument_leren.mijlpaal_2': 'Een eerste liedje in stukken kunnen spelen',
+  'sjablonen.instrument_leren.mijlpaal_3': 'Een eerste liedje van begin tot eind spelen',
+  'sjablonen.instrument_leren.weekdoel': 'Twee keer tien minuten oefenen',
+  'sjablonen.instrument_leren.vloer': 'Drie keer tien minuten oefenen',
+  'sjablonen.instrument_leren.plafond': 'Vier keer vijftien minuten oefenen',
 } as const;
 
 export type Sleutel = keyof typeof nl;

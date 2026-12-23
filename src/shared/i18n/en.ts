@@ -28,8 +28,8 @@ export const en: Record<Sleutel, string> = {
   'systeembericht.group_sleeping': 'This group has gone quiet. One message wakes it up again.',
   'systeembericht.chain_milestone': 'The Chain of this group now counts {aantal} links.',
   'systeembericht.season_recap':
-    'The season is done. Together you finished {weken} weeks, reached {mijlpalen} ' +
-    'milestones and added {schakels} links to the Chain.',
+    'The season is done. Together you finished {weken}, reached {mijlpalen} ' +
+    'and added {schakels} to the Chain.',
   'systeembericht.group_opened':
     '{naam} opened up this group. From now on members also see each other’s setbacks.',
   'systeembericht.group_protected':
@@ -42,6 +42,8 @@ export const en: Record<Sleutel, string> = {
   // ⚠️ Migration 0333 (QS8-666, A57). About the group: no {naam}, no points.
   'systeembericht.leaderboard_enabled': 'The leaderboard is on in this group.',
   'systeembericht.leaderboard_disabled': 'The leaderboard is off in this group.',
+  'systeembericht.organisatie_gearchiveerd': '{actor} archived the organisation.',
+  'systeembericht.organisatie_gearchiveerd_zonder_naam': 'An admin archived the organisation.',
   'systeembericht.team_goal_completed': 'The team completed a team goal.',
 
   'systeembericht.prestatie_gedeeld': '{naam} shares an achievement: {prestatie}.',
@@ -71,7 +73,7 @@ export const en: Record<Sleutel, string> = {
   'auth.verwijder.mislukt_kort': 'Deleting your account did not work.',
 
   'auth.oauth.alleen_browser':
-    'Signing in with Apple or Google only works in the browser for now. Use your email address for the time being.',
+    'Signing in with Google only works in the browser for now. Use your email address for the time being.',
   'auth.oauth.mislukt': 'Signing in with this provider did not work. Try your email address.',
 
   'profiel.laden_mislukt': 'Your profile could not be loaded.',
@@ -224,11 +226,19 @@ export const en: Record<Sleutel, string> = {
   'eenheid.mijlpaal_meer': '{n} milestones',
   'eenheid.week_een': '1 week',
   'eenheid.week_meer': '{n} weeks',
+  'eenheid.schakel_een': '1 link',
+  'eenheid.schakel_meer': '{n} links',
 
-  'risico.unreachable.datum_is_er':
+  'risico.unreachable.datum_is_er_een':
     'Your target date is here, and {mijlpalen} is still open. Move your date or take work out.',
-  'risico.unreachable.te_veel_werk':
-    '{mijlpalen} is still open and there are {weken} left. Even at one milestone a week you would not make it.',
+  'risico.unreachable.datum_is_er_meer':
+    'Your target date is here, and {mijlpalen} are still open. Move your date or take work out.',
+  'risico.unreachable.te_veel_werk_een':
+    '{mijlpalen} is still open and {tijd}. Even at one milestone a week you would not make it.',
+  'risico.unreachable.te_veel_werk_meer':
+    '{mijlpalen} are still open and {tijd}. Even at one milestone a week you would not make it.',
+  'risico.tijd_over_een': 'there is 1 week left',
+  'risico.tijd_over_meer': 'there are {n} weeks left',
   'risico.unreachable.kaal': 'There is more work left than there is time until your target date.',
 
   'risico.behind.niets_afgerond':
@@ -247,7 +257,9 @@ export const en: Record<Sleutel, string> = {
 
   'risico.on_track.geen_geschiedenis':
     'No history to go on yet, and that is fine. A new goal starts on track.',
-  'risico.on_track.tempo':
+  'risico.on_track.tempo_een':
+    'You made last week, with {mijlpalen} to go in {weken}. That will work out.',
+  'risico.on_track.tempo_meer':
     'You made {gehaald} of your last {weken_bekeken}, with {mijlpalen} to go in {weken}. That will work out.',
   'risico.on_track.kaal': 'Your pace is enough for what is left.',
 
@@ -263,8 +275,8 @@ export const en: Record<Sleutel, string> = {
   'weekdoel.wacht_op_bevestigingen': '{wat}: {gedaan} of {nodig} confirmed',
 
   'paginakop.voortgang': 'Progress',
-  'paginakop.meldingen': 'Notifications, {aantal} waiting',
-  'paginakop.meldingen_knop': 'Notifications {aantal}',
+  'paginakop.meldingen_een': 'Notifications, {aantal} waiting',
+  'paginakop.meldingen_meer': 'Notifications, {aantal} waiting',
   'reeks.geen': 'No streak yet',
   'reeks.een': '1 week in a row',
   'reeks.meer': '{n} weeks in a row',
@@ -298,7 +310,7 @@ export const en: Record<Sleutel, string> = {
 
   'chat.van_jou': 'You: {tekst}',
   'chat.van_ander': '{naam}: {tekst}',
-  'chat.weghalen': 'Remove',
+  'chat.weghalen_label': 'Remove message: {tekst}',
 
   'delen.gekopieerd': 'Copied. Paste it into your chat',
   'delen.mislukt': 'Sharing does not work here. Select the link above',
@@ -313,7 +325,8 @@ export const en: Record<Sleutel, string> = {
   'stand.langste_reeks': 'Longest streak',
 
   'mijlpalen.geen': 'No milestones yet',
-  'mijlpalen.voortgang': '{done} of {total} milestones',
+  'mijlpalen.voortgang_een': '{done} of {total} milestone',
+  'mijlpalen.voortgang_meer': '{done} of {total} milestones',
 
   'datumkeuze.kies': 'Pick a date',
   'datumkeuze.niets_gekozen': 'no date yet',
@@ -329,7 +342,9 @@ export const en: Record<Sleutel, string> = {
   'weekpas.punt_toch_af': 'Last week was not completed, but your streak continues. One point did come off for that week.',
   'laden.mislukt': 'Something went wrong while loading. Try again; if it keeps failing, it is on us.',
   'laden.opnieuw': 'Try again',
-  'mijlpaal.voortgang_label': '{gehaald} of {totaal} milestones reached',
+  'mijlpaal.procent': '{procent}%',
+  'mijlpaal.voortgang_label_een': '{gehaald} of {totaal} milestone reached',
+  'mijlpaal.voortgang_label_meer': '{gehaald} of {totaal} milestones reached',
   'uitnodiging.open_waarschuwing': 'If you join, this group also sees your missed weeks.',
   'uitnodiging.titel': 'You have been invited',
   'uitnodiging.titel_verlopen': 'This link no longer works',
@@ -359,7 +374,9 @@ export const en: Record<Sleutel, string> = {
   'account.verkeerd_account': 'Not right? Sign out on your profile and open the link again with the correct account.',
   'uitnodiging.deelnemen': 'Join this group',
   'uitnodiging.inloggen': 'Sign in or create an account',
-  'uitnodiging.blijft_bewaard': 'Your invitation is kept on this device. Even if you have to confirm your email first, you will be in the group afterwards.',
+  'uitnodiging.blijft_bewaard': 'Your invitation is kept on this device. Even if you have to confirm your email first, you will come back here afterwards. You only join when you tap Join yourself.',
+  'uitnodiging.van_ander': 'This invitation was opened on this device with a different account. You only join if you want to.',
+  'uitnodiging.niet_nu': 'Not now',
   'uitnodiging.rondkijken': 'Just have a look around',
   'uitnodiging.deelnemen_mislukt': 'Joining did not work. Please try again in a moment.',
   'veld.wachtwoord_tonen': 'Show',
@@ -386,8 +403,36 @@ export const en: Record<Sleutel, string> = {
   'aanmelden.knop_inloggen': 'Sign in',
   'aanmelden.heb_al_account': 'I already have an account',
   'aanmelden.ben_nieuw': 'I am new here',
+  'proefplan.titel': 'Build your weekly plan',
+  'proefplan.eyebrow': 'Free, no account needed',
+  'proefplan.intro': 'Type a goal and say what your week looks like. You get a four-week plan with a ceiling and a floor straight away. The floor is the version you can still reach in your worst week.',
+  'proefplan.doel_label': 'Your goal',
+  'proefplan.doel_placeholder': 'For example: run every week',
+  'proefplan.dagen_label': 'On how many days a week do you want to work on it?',
+  'proefplan.dagen_optie': '{aantal}',
+  'proefplan.drukte_label': 'How busy is your life right now?',
+  'proefplan.drukte_rustig': 'Calm',
+  'proefplan.drukte_gewoon': 'Normal',
+  'proefplan.drukte_vol': 'Packed',
+  'proefplan.ervaring_label': 'How often did this work for you before?',
+  'proefplan.ervaring_nieuw': 'Never yet',
+  'proefplan.ervaring_opnieuw': 'A few times',
+  'proefplan.ervaring_gewend': 'It is a habit',
+  'proefplan.leeg': 'Fill in your goal and your plan appears here.',
+  'proefplan.plan_kop': 'Your plan for {doel}',
+  'proefplan.week': 'Week {nummer}',
+  'proefplan.plafond': 'Ceiling: {aantal} days',
+  'proefplan.plafond_een': 'Ceiling: 1 day',
+  'proefplan.vloer': 'Floor: {aantal} days',
+  'proefplan.vloer_een': 'Floor: 1 day',
+  'proefplan.vloer_uitleg': 'Reach the floor and the week still counts.',
+  'proefplan.privacy': 'Nothing is stored or sent. Close this screen and your input is gone.',
+  'proefplan.knop': 'Start with an account',
+  'proefplan.knop_ingelogd': 'Make this plan in the app',
+  'proefplan.eerlijk': 'This example does not carry over to your account. In the app you type your goal again and adjust it as you like.',
+  'aanmelden.proef_ingang': 'Try it without an account first',
   'aanmelden.bestaand_account': 'Or use an existing account',
-  'aanmelden.alleen_browser': 'Signing in with Apple or Google currently only works in the browser.',
+  'aanmelden.alleen_browser': 'Signing in with Google currently only works in the browser.',
   // Second entry: work — QS8-663
   'aanmelden.positionering': 'Reach goals together, without anyone feeling judged. For small teams of up to 25 people and for groups of friends.',
   'aanmelden.werk_kop': 'I am here through work',
@@ -465,7 +510,7 @@ export const en: Record<Sleutel, string> = {
   'onboarding.naam': 'What is your name?',
   'onboarding.naam_hint': 'This is what your buddies see. A first name is enough.',
   'onboarding.naam_plaatshouder': 'Quinten',
-  'onboarding.geen_avatar': 'No photo? Then we show your initials. You can pick one here, or later under Profile, in Settings.',
+  'onboarding.geen_avatar': 'No photo? Then we show your initials. You can pick one here, or later under Settings in the menu.',
   'onboarding.tijdzone_van_telefoon': 'Time zone: {zone}, from your phone.',
   'onboarding.waarvoor': 'What brings you here?',
   'onboarding.waarvoor_hint': 'Did you come in to help a friend? Then you do not need a goal yourself. You can always make one later.',
@@ -577,6 +622,9 @@ export const en: Record<Sleutel, string> = {
   'tab.profiel': 'Profile',
   'tab.melding_wacht': 'a report is waiting',
   'tab.navigatie': 'Main menu',
+  'startmelding.kop': 'The app has not started yet',
+  'startmelding.tekst': 'Reload the page. If that does not help, check your internet connection.',
+  'startmelding.knop': 'Reload',
   'vangnet.kop': 'The app could not continue',
   'vangnet.tekst': 'Something went wrong while building this screen. Go back to the start screen. If it keeps failing, restart the app.',
   'vangnet.opnieuw': 'Go to the start screen',
@@ -593,7 +641,8 @@ export const en: Record<Sleutel, string> = {
   'doelen.doel': 'Goal',
   'doelen.streefdatum': 'Target date {datum}',
   'doelen.datum_verstreken': 'Date passed',
-  'doelen.weken_afgerond': '{n} weeks completed',
+  'doelen.weken_afgerond_een': '1 week completed',
+  'doelen.weken_afgerond_meer': '{n} weeks completed',
   'groepen.titel': 'Your groups',
   'groepen.leeg_titel': 'No buddy group yet',
   'groepen.leeg_tekst': 'Three people is the best size: big enough that someone always responds, small enough that you cannot hide. Create a group or use the invite link you were given.',
@@ -696,13 +745,15 @@ export const en: Record<Sleutel, string> = {
   'statistiek.periode_jaar': 'A year',
   'statistiek.periode_alles': 'All time',
   'statistiek.weken_kop': 'Your weeks',
-  'statistiek.weken_uitleg': 'One mark per week, following your week start. A filled block is a week in which you submitted something; a small open circle is a week without a submission.',
+  'statistiek.weken_uitleg': 'One mark per week, following your week start. A filled block is a week in which you submitted something; a small open circle is a week without a submission. A hatched block is a protected week.',
   'statistiek.week': 'Week of {datum}: {staat}',
   'statistiek.week_huidig': 'This week, from {datum}: {staat}',
   'statistiek.week_actief': 'something submitted',
+  'statistiek.week_met_pauze': 'protected',
   'statistiek.week_rustig': 'quiet',
   'statistiek.week_loopt': 'This week, from {datum}: still running',
   'statistiek.legenda_actief': 'Filled block: a week with a submission. A thick border is the current week.',
+  'statistiek.legenda_pauze': 'Hatched block: a protected week, covered by a breather or a week pass. It does not count as a submission.',
   'statistiek.legenda_rustig': 'Small open circle: a quiet week.',
   'statistiek.tijdstip_kop': 'When you submit',
   'statistiek.tijdstip_uitleg': 'How many completions you submitted in which part of the day, in your time zone. Night is 0-6, morning 6-12, afternoon 12-18 and evening 18-24.',
@@ -710,11 +761,12 @@ export const en: Record<Sleutel, string> = {
   'statistiek.dagdeel_ochtend': 'Morning',
   'statistiek.dagdeel_middag': 'Afternoon',
   'statistiek.dagdeel_avond': 'Evening',
-  'statistiek.dagdeel_regel': '{naam}: submitted {aantal} times',
+  'statistiek.dagdeel_regel_een': '{naam}: submitted 1 time',
+  'statistiek.dagdeel_regel_meer': '{naam}: submitted {aantal} times',
   'statistiek.leeg_titel': 'Nothing in this period yet',
   'statistiek.leeg_tekst': 'Pick a longer period to see earlier weeks. Once you submit a weekly goal, your weeks and your time of day appear here.',
   'statistiek.leeg_actie': 'Go to Today',
-  'statistiek.afgekapt': 'These are your most recent completions; older ones are not included.',
+  'statistiek.afgekapt': 'This is your most recent history; older weeks are not fully shown here.',
   'statistiek.privacy': 'This page shows only your own weeks, with no comparison to others.',
   'statistiek.laden_mislukt': 'Your statistics could not be loaded.',
   'profiel.titel': 'Profile',
@@ -729,9 +781,9 @@ export const en: Record<Sleutel, string> = {
   'instellingen.privacy_uitleg': 'Whether you can be found, your contribution to buddies and who you blocked.',
   'instellingen.uiterlijk_titel': 'Appearance',
   'instellingen.uiterlijk_uitleg': 'Style, colour, mode and density.',
-  'instellingen.ingang_titel': 'Settings',
-  'instellingen.ingang_uitleg': 'Account, language and time, notifications, privacy and appearance.',
-  'instellingen.ingang_knop': 'Open settings',
+  'tab.instellingen': 'Settings',
+  'tab.menukop_dagelijks': 'Daily',
+  'tab.menukop_account': 'You',
   'profiel.leeg_titel': 'No profile found',
   'profiel.leeg_tekst': 'That should not be possible. Sign out and back in; if it keeps failing, it is on us.',
   'profiel.eigen_doel': 'Working on a goal of their own',
@@ -750,7 +802,7 @@ export const en: Record<Sleutel, string> = {
   'profiel.verwijder_uitleg': 'Your goals, weeks, Daily Moves, points and memberships disappear. What stays are the approvals you gave your buddies and your messages in the group chat, without your name on them. Those are theirs. We also keep what the Goal Coach cost, without you, your goal or your text, so we can keep counting our costs.',
   'profiel.verwijder_knop': 'I want to delete my account',
   'profiel.zeker_weten': 'Are you sure?',
-  'profiel.geen_backup': 'This cannot be undone. There is no backup and no recovery period.',
+  'profiel.backup_termijn': 'Your data disappears from the app immediately. A copy in our backup is deleted after 30 days.',
   'profiel.typ_woord': 'Type {woord} to confirm',
   'profiel.definitief': 'Delete permanently',
   'profiel.toch_niet': 'Never mind',
@@ -831,6 +883,15 @@ export const en: Record<Sleutel, string> = {
   'profiel.beginscherm_safari': 'On iPhone and iPad, notifications only work from Safari. Open goalbuddies.q-projects.tech in Safari and add it to your home screen there.',
   'vandaag.titel': 'Today',
   // QS8-805: the card on Today for whoever skipped the questionnaire.
+  'nachtuil.vraag_gisteren': 'Did you do anything yesterday?',
+  'nachtuil.vraag_vorige_week': 'Did you do anything last week?',
+  'nachtuil.toelichting': 'Until 08:00, yesterday still counts. Yesterday was {datum}.',
+  'nachtuil.ja_afvinken': 'Yes, check off yesterday',
+  'nachtuil.ja_afvinken_label': 'Check off yesterday for {doel}',
+  'nachtuil.afgevinkt': 'Yesterday is checked off.',
+  'nachtuil.afronden': 'You can still finish these weekly goals from last week, on their card below:',
+  'nachtuil.nee': 'No, nothing',
+  'nachtuil.klaar': 'Done',
   'vandaag.vragenlijst_kaart_titel': 'So the app knows you',
   'vandaag.vragenlijst_kaart_tekst':
     'A few short questions: what you want to focus on, how much time you have and when it suits you. Skipping is fine; everything keeps working.',
@@ -874,10 +935,10 @@ export const en: Record<Sleutel, string> = {
   'dagzet.vastleggen': 'Record',
   'weekpas.titel': 'Week passes',
   'weekpas.gered': 'A week pass saved your streak.',
-  'weekpas.achteraf_reeks_een': 'Last week was not completed. You have a week pass left: use it and your 1-week streak keeps going.',
-  'weekpas.achteraf_reeks_meer': 'Last week was not completed. You have a week pass left: use it and your {n}-week streak keeps going.',
+  'weekpas.achteraf_reeks_een': 'Last week was not completed. A breather or a week pass keeps your 1-week streak intact.',
+  'weekpas.achteraf_reeks_meer': 'Last week was not completed. A breather or a week pass keeps your {n}-week streak intact.',
   'weekpas.achteraf_punt_eraf': 'You still lose the point for that week.',
-  'weekpas.achteraf_tot': 'You can do this until {moment}.',
+  'weekpas.achteraf_tot': 'You have {wat} left. You can use a week pass until {moment}.',
   'weekpas.achteraf_twee_routes': 'Two ways to protect that week. A breather for last week: costs no week pass and you get the point back. A week pass: your streak keeps going, but you still lose the point.',
   'weekpas.achteraf_knop': 'Use a week pass',
   'weekpas.achteraf_adempauze_knop': 'Set a breather for last week',
@@ -938,7 +999,8 @@ export const en: Record<Sleutel, string> = {
 
   'coach.bewaard': 'Saved',
   'coach.bewaren': 'Save answers',
-  'coach.alle_overnemen': 'Take all {aantal}',
+  'coach.alle_overnemen_een': 'Take it',
+  'coach.alle_overnemen_meer': 'Take all {aantal}',
   'avatar.kop': 'Profile picture',
   'avatar.uitleg': 'Your buddies see it next to your name. Without one, your initials show.',
   'avatar.kiezen': 'Choose a photo',
@@ -970,6 +1032,18 @@ export const en: Record<Sleutel, string> = {
   'plan.wanneer': 'When do you want to have it done?',
   'plan.wanneer_hint': 'A date. You can still move it later.',
   'plan.maak': 'Make my plan',
+  'gevoelig.vraag': 'Is this goal about your health or an addiction?',
+  'gevoelig.uitleg': 'For example losing weight, quitting smoking or drinking less.',
+  'gevoelig.ja': 'Yes',
+  'gevoelig.nee': 'No',
+  'plan.toestemming_kop': 'May an AI make your plan?',
+  'plan.toestemming_tekst':
+    'Your sentence and your date then go to Anthropic, the company behind this AI. Because this is about your health, we only make this plan with AI if you agree. We keep your sentence and the plan until you delete your account.',
+  'plan.toestemming_grens':
+    'Your answer only covers this plan. Other AI help in the app, such as the Goal Coach, can still send your goal to Anthropic later if you ask for it.',
+  'plan.toestemming_zonder': 'Rather not? Then you fill in your goal yourself. We keep what you typed above.',
+  'plan.toestemming_ja': 'Yes, make my plan with AI',
+  'plan.toestemming_nee': 'No, I will fill it in myself',
   'plan.annuleren': 'Cancel',
   'plan.geen_plan': 'The coach could not work with that sentence. Try saying it a bit more concretely.',
   'plan.terugval_uitleg': 'You can also fill in your goal yourself. What you typed above comes along.',
@@ -1013,7 +1087,8 @@ export const en: Record<Sleutel, string> = {
   'wachten.duurt_even': 'This takes about twenty seconds.',
   'wachten.duurt_langer': 'This is taking longer than usual. It is still working.',
   'wachten.label': 'Goal Coach progress',
-  'wachten.seconden': '{n} seconds in',
+  'wachten.seconden_een': '{n} second in',
+  'wachten.seconden_meer': '{n} seconds in',
   'wachten.stap_lezen': 'Reading your goal',
   'wachten.stap_bedenken': 'Working out the steps',
   'wachten.stap_nalopen': 'Checking the plan',
@@ -1034,7 +1109,9 @@ export const en: Record<Sleutel, string> = {
   'coach.al_mijlpalen': 'You already have milestones on this goal. Taking these over adds them and does not replace them. Delete what you do not want to keep first.',
   'coach.geen_overgenomen':
     'No milestone was created. {melding} Try again in a moment, or add them yourself on the goal screen.',
-  'coach.deels_overgenomen':
+  'coach.deels_overgenomen_een':
+    'The first milestone is there; the rest were not created. {melding} Close this window to see what is there and add the rest yourself.',
+  'coach.deels_overgenomen_meer':
     'The first {gelukt} of the {totaal} milestones are there; the rest were not created. {melding} Close this window to see what is there and add the rest yourself.',
   'coach.laten_voorstellen': 'Have milestones suggested',
   'coach.wat_hij_doet': 'The Goal Coach cuts your goal into milestones with target dates, based on what you filled in above. You can change everything afterwards.',
@@ -1376,12 +1453,10 @@ export const en: Record<Sleutel, string> = {
     'what you do not share.',
   'lijst.van_totaal': '{aantal} of {totaal}',
   'lijst.meer_laden': 'Load more',
-  'lijst.afvinken': 'Tick off',
-  'lijst.ontvinken': 'Reopen',
-  'lijst.omhoog': 'Move up',
-  'lijst.omlaag': 'Move down',
-  'lijst.verwijderen': 'Delete',
-  'lijst.hernoemen': 'Edit text',
+  'lijst.omhoog_label': 'Move "{titel}" up the list',
+  'lijst.omlaag_label': 'Move "{titel}" down the list',
+  'lijst.hernoemen_label': 'Edit the text of "{titel}"',
+  'lijst.verwijderen_label': 'Delete "{titel}"',
   'lijst.hernoem_label': 'Task',
   'lijst.hernoem_hint': 'Change what it says. The rest of the item stays as it is.',
   'lijst.hernoem_opslaan': 'Save',
@@ -1401,6 +1476,7 @@ export const en: Record<Sleutel, string> = {
   'lijst.deel_aan_onbekend': 'Shared with a group that is no longer in your list',
   'lijst.deel_uit': 'Not shared',
   'lijst.deel_knop': 'Share',
+  'lijst.deel_met_label': 'Share with {groep}',
   'lijst.deel_terug': 'Stop sharing',
   'lijst.deel_kies': 'With which group?',
   'lijst.deel_kies_eerst': 'First pick which group you share with.',
@@ -1415,6 +1491,15 @@ export const en: Record<Sleutel, string> = {
     'The task disappears and does not come back. If you only want it out of ' +
     'sight, tick it off. Then it sinks to the bottom and stays.',
   'bevestiging.taak_verwijderen.knop': 'Throw away',
+  'bevestiging.mijlpaal_verwijderen.titel': 'Throw this milestone away?',
+  'bevestiging.mijlpaal_verwijderen.uitleg':
+    'The milestone disappears and does not come back. Weekly goals attached to it stay and then belong ' +
+    'to the whole goal. If the milestone was reached, it no longer counts towards your progress.',
+  'bevestiging.mijlpaal_verwijderen.knop': 'Throw away',
+  'bevestiging.bericht_weghalen.titel': 'Remove this message?',
+  'bevestiging.bericht_weghalen.uitleg':
+    'The message disappears for everyone in the group and does not come back. To put something right, send a new message.',
+  'bevestiging.bericht_weghalen.knop': 'Remove',
   'tab.lijst': 'List',
 
   'deadline.argument_kort':
@@ -1542,7 +1627,6 @@ export const en: Record<Sleutel, string> = {
     'Optional. Leaving it empty is fine; this date is yours and moves without asking anyone.',
   'mijlpaalbewerken.bewaren': 'Save',
   'mijlpaalbewerken.annuleren': 'Cancel',
-  'mijlpalenblok.bewerken': 'Edit',
   'mijlpalenblok.bewerken_label': 'Edit milestone {titel}',
   'commitmentspoor.toon': 'Show the trail',
   'commitmentspoor.verberg': 'Hide the trail',
@@ -1581,7 +1665,8 @@ export const en: Record<Sleutel, string> = {
   'doelscherm.buddyzoek_verlopen': 'We stopped looking. See what you can do now.',
   'doelscherm.buddyzoek_knop': 'Open',
   'doelscherm.streefdatum': 'Target date {datum}',
-  'doelscherm.weekdoelen_afgerond': '{gedaan} of {totaal} weekly goals completed',
+  'doelscherm.weekdoelen_afgerond_een': '{gedaan} of {totaal} weekly goal completed',
+  'doelscherm.weekdoelen_afgerond_meer': '{gedaan} of {totaal} weekly goals completed',
 
   'deadline.verzoek_loopt': 'Your request is pending',
   'deadline.verzoek_uitleg': 'You asked to move {oud} to {nieuw}.',
@@ -1607,7 +1692,8 @@ export const en: Record<Sleutel, string> = {
   'deadline.jouw_groep': 'your group',
   'deadline.argument_voorbeeld':
     'The project at work has run six weeks over and it is eating my evenings.',
-  'deadline.nog_tekens': '{aantal} characters to go.',
+  'deadline.nog_tekens_een': '1 character to go.',
+  'deadline.nog_tekens_meer': '{aantal} characters to go.',
   'deadline.lang_genoeg': 'Long enough.',
   'deadline.straf_wordt_zichtbaar':
     'Your group sees that this goal carries a penalty as soon as you send this request, and '+
@@ -1895,9 +1981,6 @@ export const en: Record<Sleutel, string> = {
   'mijlpalenblok.zet_gehaald': 'Done',
   'mijlpalenblok.weekstappen': 'Weekly steps',
   'mijlpalenblok.weekstappen_label': 'Let the coach think up weekly steps for {titel}',
-  'mijlpalenblok.omhoog': 'Up',
-  'mijlpalenblok.omlaag': 'Down',
-  'mijlpalenblok.verwijderen': 'Delete',
   'mijlpalenblok.omhoog_label': 'Move {titel} up',
   'mijlpalenblok.omlaag_label': 'Move {titel} down',
   'mijlpalenblok.verwijderen_label': 'Delete {titel}',
@@ -1936,7 +2019,8 @@ export const en: Record<Sleutel, string> = {
   'weekcoach.zelf_toevoegen': 'Make a weekly goal yourself',
   'weekcoach.opnieuw': 'Try again',
   'weekcoach.klaar': 'Done',
-  'weekcoach.voorstellen': '{aantal} weekly steps',
+  'weekcoach.voorstellen_een': '1 weekly step',
+  'weekcoach.voorstellen_meer': '{aantal} weekly steps',
   'weekcoach.een_per_week':
     'These steps are meant for consecutive weeks. Add the step you are working on this week now; next week you come back for the next one.',
   'weekcoach.vloer': 'Floor: {tekst}',
@@ -1967,11 +2051,17 @@ export const en: Record<Sleutel, string> = {
   'weekdoelform.vloer_dagen_hint':
     'The number of days you still manage when things go wrong. Reach that and the week counts.',
   'weekdoelform.geen_vloer': 'No floor',
-  'weekdoelform.dagen_aantal': '{aantal} days',
-  'weekdoelform.dagen_zonder_vloer':
+  'weekdoelform.dagen_aantal_een': '1 day',
+  'weekdoelform.dagen_aantal_meer': '{aantal} days',
+  'weekdoelform.dagen_zonder_vloer_een':
+    'You make this week by checking off 1 day. If you check off nothing, it counts as a missed week.',
+  'weekdoelform.dagen_zonder_vloer_meer':
     'You make this week by checking off {plafond} days. One day less counts as a missed week.',
-  'weekdoelform.dagen_met_vloer':
+  'weekdoelform.dagen_met_vloer_een':
+    'From 1 day your week counts and your streak continues; at {plafond} days you reach your ceiling.',
+  'weekdoelform.dagen_met_vloer_meer':
     'From {vloer} days your week counts and your streak continues; at {plafond} days you reach your ceiling.',
+  'weekdoelform.dagen_vloer_en_plafond_een': 'At 1 day you reach your floor and your ceiling.',
 
   'weekdoelform.mijlpaal': 'Does this belong to a milestone?',
   'weekdoelform.mijlpaal_hint': 'It can also hang loose under your goal.',
@@ -1993,6 +2083,12 @@ export const en: Record<Sleutel, string> = {
   'adempauze.week_van': 'Week of {datum}',
   'adempauze.tot_en_met': ' up to and including the week of {datum}',
   'adempauze.voorbij': 'Over',
+  'adempauze.achteraf_ingesteld': 'Set after the fact',
+  'adempauze.gelukt': 'Your breather is set.',
+  'adempauze.route': 'You can still set that week as a breather. The minus point is then reversed.',
+  'adempauze.route_pas_terug': 'You can still set that week as a breather. The minus point is then reversed and you get the week pass back.',
+  'adempauze.gelukt_minpunt_terug': 'The minus point for that week has been reversed.',
+  'adempauze.gelukt_weekpas_terug': 'You have the week pass used for that week back.',
   'adempauze.loopt': 'Running now',
   'adempauze.ingepland': 'Scheduled',
   'adempauze.annuleren': 'Cancel',
@@ -2000,11 +2096,14 @@ export const en: Record<Sleutel, string> = {
   'adempauze.vanaf_hint': 'As yyyy-mm-dd. Afterwards, only the past week works.',
   'adempauze.tot': 'Up to and including',
   'adempauze.tot_hint': 'Leaving this empty means one week.',
+  'adempauze.weekpas_komt_terug': 'You get back the week pass that was used for that week.',
+  'adempauze.weekpas_komt_niet_terug': 'The week pass for that week will not come back: you already have the maximum.',
   'adempauze.wordt_een_week': 'This becomes the week of {van}.',
   'adempauze.wordt_meer_weken':
     'This becomes {weken} weeks: from {van} up to and including the week of {tot}.',
   // ⚠️ QS8-770 (decision by Quinten, 20-11-2026): the brake on a breather set afterwards.
   'adempauze.te_ver_terug': 'A breather set afterwards can only cover the past week.',
+  'adempauze.niets_vrij': 'There is no missed weekly goal in that week, so a breather would do nothing. Nothing has been set.',
   'adempauze.terugwerkend':
     'These weeks are already over. Missed weeks inside them are excused after all and the ' +
     'minus point is reversed.',
@@ -2204,7 +2303,8 @@ export const en: Record<Sleutel, string> = {
   'coach.geen_mijlpalen': 'The Goal Coach did not return any usable milestones.',
   'coach.te_lang':
     'That took too long. Try again in a moment, or add your milestones yourself.',
-  'coach.n_voorgesteld': '{aantal} milestones suggested',
+  'coach.n_voorgesteld_een': '1 milestone suggested',
+  'coach.n_voorgesteld_meer': '{aantal} milestones suggested',
   'beheer.melding_opgeslagen': 'Saved. Chain links already earned stay exactly where they are.',
   'beheer.melding_huddledag': 'The huddle day is now {{dag}}. The week that is running moved along with it; anything already closed stays closed.',
   'beheer.huddledag_te_snel': 'The huddle day was already moved today. You can do it again tomorrow.',
@@ -2281,11 +2381,11 @@ export const en: Record<Sleutel, string> = {
   'weekplan.leeg':
     'No plan yet. Have the coach work out weekly steps under a milestone and the rest will show up here.',
   'weekplan.eerstvolgende': 'Slides in first',
-  'weekplan.over_weken': 'In {weken} weeks',
+  'weekplan.over_weken_een': 'In 1 week',
+  'weekplan.over_weken_meer': 'In {weken} weeks',
   'weekplan.start_nu': 'Start this one now',
   'weekplan.start_nu_label': 'Start "{titel}" this week',
-  'weekplan.verwijder': 'Remove from plan',
-  'weekplan.bijstellen': 'Adjust',
+  'weekplan.verwijder_label': 'Remove "{titel}" from the plan',
   'weekplan.bijstellen_label': 'Adjust "{titel}"',
   'weekplan.bewerken_kop': 'Adjust this step',
   'weekplan.titel': 'What are you going to do?',
@@ -2293,10 +2393,7 @@ export const en: Record<Sleutel, string> = {
   'weekplan.plafond': 'The ceiling: what you are aiming for',
   'weekplan.bewaren': 'Save',
   'weekplan.annuleren': 'Never mind',
-  'weekplan.verwijder_label': 'Remove "{titel}" from the plan',
-  'weekplan.omhoog': 'Earlier',
   'weekplan.omhoog_label': 'Move "{titel}" earlier in the plan',
-  'weekplan.omlaag': 'Later',
   'weekplan.omlaag_label': 'Move "{titel}" later in the plan',
   'weekplan.laden_mislukt': "The plan couldn't be loaded.",
   'weekplan.opslaan_mislukt': "The plan couldn't be saved.",
@@ -2337,9 +2434,11 @@ export const en: Record<Sleutel, string> = {
   'ritme.daily_uitleg':
     'For something you do daily. It asks the most of you, so pick this only if it really is every day.',
   'ritme.kop': 'How often will you work on this?',
-  'ritme.dagen_gehaald': '{gehaald} of {plafond} days',
+  'ritme.dagen_gehaald_een': '{gehaald} of {plafond} day',
+  'ritme.dagen_gehaald_meer': '{gehaald} of {plafond} days',
   'ritme.vloer_gehaald': "Your floor is met. This week counts.",
-  'ritme.vloer_nog_niet': '{aantal} more days to your floor.',
+  'ritme.vloer_nog_niet_een': '1 more day to your floor.',
+  'ritme.vloer_nog_niet_meer': '{aantal} more days to your floor.',
   'ritme.plafond_gehaald': 'Ceiling reached.',
   'ritme.strook_af': '{datum}: checked off',
   'ritme.strook_open': '{datum}: not checked off yet',
@@ -2399,8 +2498,11 @@ export const en: Record<Sleutel, string> = {
   'klassementen.jij': 'you',
   'klassementen.rij_label_jij': 'Place {positie}: {naam} (you), {punten}',
   'klassementen.alle_leden': 'All {n} members',
-  'klassementen.leeg_titel': 'No leaderboards yet',
-  'klassementen.leeg_tekst': 'Once one of your groups has a leaderboard, it shows up here.',
+  // ⚠️ QS8-851: the empty state promises nothing. A team group and an automatically formed group never get a leaderboard (CHECKs
+  //    `groups_team_geen_klassement` and `groups_automatisch_geen_klassement`); for the rest it says who turns it on and where.
+  'klassementen.leeg_titel': 'No leaderboards to show',
+  'klassementen.leeg_tekst':
+    'An admin of a group can turn the leaderboard on from that group’s page. A group that belongs to an organisation or was put together automatically never has a leaderboard.',
   'klassementen.naar_groepen': 'Go to your groups',
   'klassementen.laden_mislukt': 'The leaderboards could not be loaded.',
   'klassementen.meer_groepen': 'Load more groups',
@@ -2564,7 +2666,8 @@ export const en: Record<Sleutel, string> = {
   'ontdek.annuleren': 'Never mind',
   'ontdek.verzonden':
     'Your request is with the admin of this group. Whether and when they reply is up to them.',
-  'ontdek.over_nog': 'You can approach {aantal} more groups today.',
+  'ontdek.over_nog_een': 'You can approach 1 more group today.',
+  'ontdek.over_nog_meer': 'You can approach {aantal} more groups today.',
   'ontdek.over_op': 'You have approached ten groups today. Tomorrow you can again.',
 
   'ontdek.te_veel_aanvragen': 'You have approached ten groups today. Tomorrow you can again.',
@@ -2642,12 +2745,15 @@ export const en: Record<Sleutel, string> = {
   'buddyzoek.wachtend': 'We are looking for buddies for you.',
   'buddyzoek.nog_nodig_een': 'One more person is needed.',
   'buddyzoek.nog_nodig_meer': '{aantal} more people are needed.',
-  'buddyzoek.nog_nodig_genoeg': 'There are enough people. Your group will be created shortly.',
+  // ⚠️ QS8-852: no promise about time. `nog_nodig` does not count blocks (0306), and must not: a number would then reveal who blocked whom.
+  //    So "enough" can be true while a group with you never forms.
+  'buddyzoek.nog_nodig_genoeg': 'There may be enough people. We’ll form a group once it works out.',
   'buddyzoek.zoeken_tot': 'We will keep looking until {datum}.',
   'buddyzoek.stop_knop': 'Stop looking',
   'buddyzoek.gekoppeld': 'You have buddies. Your goal is now in a group.',
   'buddyzoek.naar_groep': 'Go to the group',
-  'buddyzoek.over_vandaag': 'You can search {aantal} more times today.',
+  'buddyzoek.over_vandaag_een': 'You can search 1 more time today.',
+  'buddyzoek.over_vandaag_meer': 'You can search {aantal} more times today.',
 
   'buddyzoek.te_veel': 'You have searched a lot today. Try again tomorrow.',
   'buddyzoek.niet_gevonden': 'This goal does not exist or is not yours.',
@@ -2704,7 +2810,6 @@ export const en: Record<Sleutel, string> = {
   'profiel_ander.ingang_zelf': 'View your profile',
   'groepdetail.naar_leden': 'All members',
 
-  'melden.titel': 'Report',
   'melden.persoon_knop': 'Report this person',
   'melden.bericht_knop': 'Report this message',
   'melden.reden_label': 'What is going on?',
@@ -2739,6 +2844,18 @@ export const en: Record<Sleutel, string> = {
   'melden.geblokkeerd_opnieuw': 'Try again',
   'melden.geblokkeerd_leeg': "You haven't blocked anyone.",
   'instellingen.meldingen_titel': 'Notifications and reminders',
+  'instellingen.installeren_titel': 'Install the app',
+  'instellingen.installeren_uitleg': 'GoalBuddies as an app on your home screen or start menu.',
+  'installeren.titel': 'Install the app',
+  'installeren.uitleg_knop': 'Install GoalBuddies as an app. You then open it from your home screen or start menu, without the address bar.',
+  'installeren.knop': 'Install the app',
+  'installeren.afgebroken': 'You cancelled the installation. Open this section again later to try once more.',
+  'installeren.mislukt': 'Installing did not work. Try again later.',
+  'installeren.geinstalleerd': 'GoalBuddies is already installed as an app on this device.',
+  'installeren.niet_beschikbaar': 'Your browser does not offer installing right now. If the app is already on your device, open it from your home screen or start menu.',
+  'installeren.ios_titel': 'Put GoalBuddies on your home screen',
+  'installeren.ios_stappen': 'Tap Share and choose Add to Home Screen. Then open GoalBuddies from your home screen.',
+  'installeren.ios_sluit': 'Close this tip',
   'melden.geblokkeerd_titel': 'Blocked',
   'melden.blokkades_mislukt': 'Your blocked list could not be loaded.',
   // ⚠️ A sentence of its own rather than `melden.te_veel`: that one names twenty
@@ -2785,7 +2902,8 @@ export const en: Record<Sleutel, string> = {
   'melden.laatste_beheerder':
     'This is the only admin of this group. Make someone else an admin first.',
   'melden.verwijderd': 'This member is no longer in the group.',
-  'melden.verwijderd_doelen':
+  'melden.verwijderd_doelen_een': 'This member is no longer in the group. 1 goal has been unlinked.',
+  'melden.verwijderd_doelen_meer':
     'This member is no longer in the group. {aantal} goals have been unlinked.',
 
   'bevestiging.lid_verwijderen.titel': 'Remove this member from the group?',
@@ -3089,6 +3207,32 @@ export const en: Record<Sleutel, string> = {
     'Yes, remove {naam}',
   'organisatie.uitzetten_mislukt':
     'Removing did not work. Please try again.',
+  'organisatie.benoemen_knop':
+    'Make admin',
+  'organisatie.benoemen_label': 'Make {naam} an admin',
+  'organisatie.benoemen_titel':
+    'Make this member an admin?',
+  'organisatie.benoemen_uitleg':
+    '{naam} will be able to do what you can: invite and remove members, manage the code and create teams, and will also manage every team of the organisation. You cannot undo this afterwards; only {naam} can step down. An admin sees no more of colleagues’ progress than a member does.',
+  'organisatie.benoemen_bevestig':
+    'Yes, make admin',
+  'organisatie.benoemen_mislukt':
+    'Making them an admin did not work. Please try again.',
+  'organisatie.rate_limited_rollen':
+    'The roles in this organisation have already changed twenty times today. Try again tomorrow.',
+  'organisatie.eigen_acties_label': 'Actions for yourself',
+  'organisatie.terugtreden_knop':
+    'Step down as admin',
+  'organisatie.terugtreden_titel':
+    'Step down as admin?',
+  'organisatie.terugtreden_uitleg':
+    'You become a regular member again. You can no longer invite or remove members, see the code, create teams or manage the organisation’s teams. Only another admin can make you an admin again.',
+  'organisatie.terugtreden_bevestig':
+    'Yes, step down',
+  'organisatie.terugtreden_mislukt':
+    'Stepping down did not work. Please try again.',
+  'organisatie.terugtreden_laatste_beheerder':
+    'You are the only admin, so you can’t step down yet. First make another member an admin with the three-dot button next to their name; then you can step down. If there is nobody else yet, invite a colleague with the code first.',
   'organisatie.teams_kop':
     'Teams',
   'organisatie.teams_laden':
@@ -3157,12 +3301,31 @@ export const en: Record<Sleutel, string> = {
     'Yes, leave',
   'organisatie.verlaten_mislukt':
     'Leaving did not work. Please try again.',
+  // Een organisatie archiveren — QS8-880
+  'organisatie.archief_kop':
+    'Archive organisation',
+  'organisatie.archief_uitleg':
+    'Is this organisation stopping? Then close it here for everyone. Nothing is deleted.',
+  'organisatie.archiveren_knop':
+    'Archive this organisation',
+  'organisatie.archiveren_titel':
+    'Archive {naam}?',
+  'organisatie.archiveren_uitleg':
+    'You cannot undo this. After that:\n- The organisation disappears for everyone, including you. The code stops working.\n- The teams move to the archive. Members can still read back the chat and the weekly reviews, but cannot do anything in them.\n- Running team goals stop. A completion that is still waiting for approval lapses, and no team bonus is given for it.\n- Everyone\u2019s own share stays their own goal and can be linked to a buddy group.\n- Points already earned stay.\nEvery team gets a message that you archived the organisation.',
+  'organisatie.archiveren_bevestig':
+    'Yes, archive {naam}',
+  'organisatie.archiveren_mislukt':
+    'Archiving did not work. Please try again.',
+  'organisatie.gearchiveerd_melding':
+    'The organisation has been archived. The teams are in the archive.',
+  'teamdoel.los_aandeel':
+    'The team goal this goal belonged to has been archived. Your goal and your weeks stay yours. Link it to a buddy group below, and a buddy can approve your weeks again.',
   'organisatie.laatste_beheerder':
-    'You are the only admin of this organisation, so you cannot leave it.',
+    'You are the only admin of this organisation, so you cannot leave it yet. First make another member an admin with the three-dot button next to their name; then you can leave. If the organisation is stopping, archive it instead.',
   'organisatie.verwijder_waarschuwing':
-    'Are you the only admin of {naam}? Then nobody can invite new members there after you delete your account. Everyone already in keeps everything.',
+    'Are you the only admin of {naam}? Then first make another member an admin: open the organisation and choose Make admin next to their name. Otherwise nobody can invite new members there after you delete your account. Everyone already in keeps everything.',
   'organisatie.verwijder_waarschuwing_storing':
-    'We could not check whether you are an admin of an organisation. If you are, and you are the only one, hand over the admin role first. Otherwise nobody can invite new members afterwards.',
+    'We could not check whether you are an admin of an organisation. If you are, and you are the only one, first make another member an admin: open the organisation and choose Make admin next to their name. Otherwise nobody can invite new members afterwards.',
   // Teamdoelen en de teambalk — QS8-658
   'teamdoel.ingang_kop':
     'Team goals',
@@ -3184,6 +3347,9 @@ export const en: Record<Sleutel, string> = {
     'Any member of the team can create a team goal.',
   'teamdoel.meer_laden':
     'Show more team goals',
+  // QS8-883: het label in de lijst met teamdoelen (0365). Noemt niemand.
+  'teamdoel.wacht_op_goedkeuring':
+    'Awaiting approval',
   'teamdoel.meer_mislukt':
     'Loading more team goals failed. Try again.',
   'teamdoel.aanmaken_knop':
@@ -3264,8 +3430,178 @@ export const en: Record<Sleutel, string> = {
     'You already have a share in this team goal.',
   'teamdoel.streefdatum_verstreken':
     'The target date of this team goal has passed, so you can no longer take a share in it.',
+  // QS8-878: completing and approving a team goal (0326, 0359).
+  'teamdoel.afronden_kop':
+    'Complete',
+  'teamdoel.afronden_uitleg':
+    'Is the team goal done? Request completion. A teammate approves it; you cannot approve your own request.',
+  'teamdoel.afronden_bonus':
+    'Everyone with a linked share at completion gets 2 points once, at most once per quarter.',
+  'teamdoel.afronden_aanvragen':
+    'Request completion',
+  'teamdoel.afronden_geen_stap':
+    'Completing is possible once the team has reached a first milestone.',
+  'teamdoel.afronden_gevraagd':
+    'You requested completion.',
+  'teamdoel.afronden_wacht':
+    'A teammate approves it. You cannot approve your own request. Then the team goal is completed.',
+  'teamdoel.afronden_ander':
+    'A teammate asks to complete this team goal.',
+  'teamdoel.afronden_definitief':
+    'If you approve, the team goal is completed. This is final.',
+  'teamdoel.afronden_goedkeuren':
+    'Approve completion',
+  'teamdoel.afronden_bevestig_titel':
+    'Complete the team goal?',
+  'teamdoel.afronden_bevestig_uitleg':
+    'After your approval the team goal is completed for the whole team. This cannot be undone.',
+  'teamdoel.afronden_bevestig_knop':
+    'Approve and complete',
+  'teamdoel.afronden_eigen':
+    'This is your own request. A teammate approves it, not you.',
+  'teamdoel.afronden_niet_actief':
+    'This team goal is no longer running. Only a running team goal can be completed.',
+  'teamdoel.afronden_al_gevraagd':
+    'A teammate has already requested completion.',
+  'teamdoel.afronden_niet_gevraagd':
+    'There is no open request anymore. Request completion again.',
+  'teamdoel.afronden_mislukt':
+    'Requesting completion failed. Try again.',
+  'teamdoel.goedkeuren_mislukt':
+    'Approving failed. Try again.',
+  'teamdoel.afgerond_kop':
+    'Completed',
+  'teamdoel.afgerond_tekst':
+    'The team has completed this team goal.',
+  'teamdoel.afgerond_uitleg':
+    'A teammate approved the completion.',
+  'teamdoel.intrekken':
+    'Withdraw request',
+  'teamdoel.intrekken_titel':
+    'Withdraw the request?',
+  'teamdoel.intrekken_uitleg':
+    'Your teammates can then no longer approve the completion. You can request it again later.',
+  'teamdoel.intrekken_knop':
+    'Withdraw',
+  'teamdoel.intrekken_niet_eigen':
+    'Only the person who requested completion can withdraw the request.',
+  'teamdoel.intrekken_mislukt':
+    'Withdrawing failed. Try again.',
   'nietgevonden.titel': 'Not found',
   'nietgevonden.kop': 'This page does not exist',
   'nietgevonden.tekst': 'The address is wrong, or the page is no longer there.',
   'nietgevonden.naar_begin': 'Go to the start',
+  'verbinding.offline_kop': 'No connection',
+  'verbinding.offline_tekst': 'GoalBuddies opens without internet, but your goals, groups and messages only load once you are back online.',
+  'verbinding.nieuwe_versie': 'A new version of GoalBuddies is available.',
+  'verbinding.vernieuwen': 'Refresh',
+  'doelen.sjablonen': 'Pick a ready-made goal',
+  'sjablonen.titel': 'Ready-made goals',
+  'sjablonen.eyebrow': 'Templates',
+  'sjablonen.zoek': 'Search for a goal',
+  'sjablonen.zoek_hint': 'Search on a word from the title, the description, the floor or the ceiling.',
+  'sjablonen.start_label': 'Start the goal {titel}',
+  'sjablonen.streef': 'Target date {datum}',
+  'sjablonen.geen_resultaat_titel': 'Nothing found',
+  'sjablonen.geen_resultaat_tekst': 'No ready-made goal matches "{term}". Let the Goal Coach make a plan or fill in a goal yourself.',
+  'sjablonen.naar_coach': 'Let the Goal Coach make a plan',
+  'sjablonen.zelf': 'Rather fill it in myself',
+  'sjablonen.wacht': 'Your profile is loading.',
+  'sjablonen.uitleg': 'One tap creates an ordinary goal with three milestones and a first weekly goal. You can change everything afterwards.',
+  'sjablonen.hardlopen_5k.titel': 'Run your first 5 kilometres',
+  'sjablonen.hardlopen_5k.omschrijving': 'From the couch to a relaxed 5 kilometres, in small steps.',
+  'sjablonen.hardlopen_5k.mijlpaal_1': 'Alternate walking and running for 20 minutes, three times a week',
+  'sjablonen.hardlopen_5k.mijlpaal_2': 'Run 30 minutes without stopping, twice a week',
+  'sjablonen.hardlopen_5k.mijlpaal_3': 'Finish a relaxed 5 kilometres',
+  'sjablonen.hardlopen_5k.weekdoel': 'Go running three times a week',
+  'sjablonen.hardlopen_5k.vloer': 'Move outside for 20 minutes once, at an easy pace',
+  'sjablonen.hardlopen_5k.plafond': 'Run three times, at least 90 minutes in total',
+  'sjablonen.groente_dagelijks.titel': 'Vegetables with every hot meal',
+  'sjablonen.groente_dagelijks.omschrijving': 'A plate where vegetables have a fixed place.',
+  'sjablonen.groente_dagelijks.mijlpaal_1': 'Eat one set vegetable every day for two weeks',
+  'sjablonen.groente_dagelijks.mijlpaal_2': 'Try three new vegetable dishes',
+  'sjablonen.groente_dagelijks.mijlpaal_3': 'Vegetables are on the plate at almost every hot meal',
+  'sjablonen.groente_dagelijks.weekdoel': 'Vegetables with your hot meal',
+  'sjablonen.groente_dagelijks.vloer': 'Vegetables with four hot meals',
+  'sjablonen.groente_dagelijks.plafond': 'Vegetables with every hot meal',
+  'sjablonen.slaapritme.titel': 'A steady sleep rhythm',
+  'sjablonen.slaapritme.omschrijving': 'Go to bed and get up at about the same time every day.',
+  'sjablonen.slaapritme.mijlpaal_1': 'A set wake-up time, seven days in a row',
+  'sjablonen.slaapritme.mijlpaal_2': 'A screen-free wind-down of half an hour',
+  'sjablonen.slaapritme.mijlpaal_3': 'Your bedtime varies by less than an hour',
+  'sjablonen.slaapritme.weekdoel': 'Go to bed before midnight on four evenings',
+  'sjablonen.slaapritme.vloer': 'Half an hour without screens before bed on two evenings',
+  'sjablonen.slaapritme.plafond': 'Go to bed at your set time on all seven evenings',
+  'sjablonen.meditatie.titel': 'A few minutes of quiet every day',
+  'sjablonen.meditatie.omschrijving': 'A short, steady breathing space in your day.',
+  'sjablonen.meditatie.mijlpaal_1': 'Sit for five minutes every day for a week',
+  'sjablonen.meditatie.mijlpaal_2': 'Pick a fixed time of day for quiet',
+  'sjablonen.meditatie.mijlpaal_3': 'Sit for ten minutes without distraction',
+  'sjablonen.meditatie.weekdoel': 'Five minutes of quiet on three days',
+  'sjablonen.meditatie.vloer': 'Five minutes of quiet on five days',
+  'sjablonen.meditatie.plafond': 'Ten minutes of quiet on seven days',
+  'sjablonen.schrijfgewoonte.titel': 'Write every week',
+  'sjablonen.schrijfgewoonte.omschrijving': 'A writing habit you keep enjoying.',
+  'sjablonen.schrijfgewoonte.mijlpaal_1': 'Write one page every week for four weeks',
+  'sjablonen.schrijfgewoonte.mijlpaal_2': 'Finish one text of a few pages',
+  'sjablonen.schrijfgewoonte.mijlpaal_3': 'Let someone read a text',
+  'sjablonen.schrijfgewoonte.weekdoel': 'Write half a page once',
+  'sjablonen.schrijfgewoonte.vloer': 'Write half a page twice',
+  'sjablonen.schrijfgewoonte.plafond': 'Write a full page three times',
+  'sjablonen.weekplanning.titel': 'A fixed weekly plan',
+  'sjablonen.weekplanning.omschrijving': 'Choose your three most important things ahead of time, every week.',
+  'sjablonen.weekplanning.mijlpaal_1': 'Plan on the same day for four weeks',
+  'sjablonen.weekplanning.mijlpaal_2': 'Finish three planned things each week',
+  'sjablonen.weekplanning.mijlpaal_3': 'Your planning fits in a quarter of an hour',
+  'sjablonen.weekplanning.weekdoel': 'One planning moment of ten minutes',
+  'sjablonen.weekplanning.vloer': 'One planning moment and two things finished',
+  'sjablonen.weekplanning.plafond': 'One planning moment and three things finished',
+  'sjablonen.vrienden_contact.titel': 'Regular time for friends',
+  'sjablonen.vrienden_contact.omschrijving': 'Stay in touch with people who matter, without it becoming a chore.',
+  'sjablonen.vrienden_contact.mijlpaal_1': 'Choose five people you want to keep talking to',
+  'sjablonen.vrienden_contact.mijlpaal_2': 'A meetup or a call every two weeks',
+  'sjablonen.vrienden_contact.mijlpaal_3': 'Do something together three times',
+  'sjablonen.vrienden_contact.weekdoel': 'Send one message to someone',
+  'sjablonen.vrienden_contact.vloer': 'Talk to or see two people',
+  'sjablonen.vrienden_contact.plafond': 'Talk to or see four people, one of them in person',
+  'sjablonen.boek_per_maand.titel': 'One book a month',
+  'sjablonen.boek_per_maand.omschrijving': 'Read a little every day, until the book is finished.',
+  'sjablonen.boek_per_maand.mijlpaal_1': 'Read ten pages every day for two weeks',
+  'sjablonen.boek_per_maand.mijlpaal_2': 'Finish the first book',
+  'sjablonen.boek_per_maand.mijlpaal_3': 'Three books in three months',
+  'sjablonen.boek_per_maand.weekdoel': 'Read for twenty minutes twice',
+  'sjablonen.boek_per_maand.vloer': 'Read for twenty minutes four times',
+  'sjablonen.boek_per_maand.plafond': 'Read for twenty minutes six times',
+  'sjablonen.nieuwe_taal.titel': 'Learn a new language',
+  'sjablonen.nieuwe_taal.omschrijving': 'Enough words and sentences for a simple conversation.',
+  'sjablonen.nieuwe_taal.mijlpaal_1': 'Know the first three hundred words',
+  'sjablonen.nieuwe_taal.mijlpaal_2': 'Hold a first five-minute conversation',
+  'sjablonen.nieuwe_taal.mijlpaal_3': 'Hold a simple conversation of fifteen minutes',
+  'sjablonen.nieuwe_taal.weekdoel': 'Practise for ten minutes twice',
+  'sjablonen.nieuwe_taal.vloer': 'Practise for ten minutes four times',
+  'sjablonen.nieuwe_taal.plafond': 'Practise for ten minutes five times and speak aloud once',
+  'sjablonen.eerste_klant.titel': 'Your first paying customer',
+  'sjablonen.eerste_klant.omschrijving': 'From an idea to someone who wants to pay for your work.',
+  'sjablonen.eerste_klant.mijlpaal_1': 'Write your offer in three sentences',
+  'sjablonen.eerste_klant.mijlpaal_2': 'Talk to ten people about your offer',
+  'sjablonen.eerste_klant.mijlpaal_3': 'Have the first job completed',
+  'sjablonen.eerste_klant.weekdoel': 'Write your offer in three sentences',
+  'sjablonen.eerste_klant.vloer': 'Talk to two people about your offer',
+  'sjablonen.eerste_klant.plafond': 'Talk to five people about your offer',
+  'sjablonen.project_afmaken.titel': 'Finish that one project',
+  'sjablonen.project_afmaken.omschrijving': 'Get a project that has been half-done for too long finished.',
+  'sjablonen.project_afmaken.mijlpaal_1': 'Put everything still to do in a list of ten steps',
+  'sjablonen.project_afmaken.mijlpaal_2': 'Complete half of the steps',
+  'sjablonen.project_afmaken.mijlpaal_3': 'Finish the project and show it',
+  'sjablonen.project_afmaken.weekdoel': 'Complete one step from the list',
+  'sjablonen.project_afmaken.vloer': 'Complete two steps from the list',
+  'sjablonen.project_afmaken.plafond': 'Complete four steps from the list',
+  'sjablonen.instrument_leren.titel': 'Learn to play an instrument',
+  'sjablonen.instrument_leren.omschrijving': 'A first song you can play all the way through.',
+  'sjablonen.instrument_leren.mijlpaal_1': 'Practise the basics three times a week',
+  'sjablonen.instrument_leren.mijlpaal_2': 'Play a first song in parts',
+  'sjablonen.instrument_leren.mijlpaal_3': 'Play a first song from start to finish',
+  'sjablonen.instrument_leren.weekdoel': 'Practise for ten minutes twice',
+  'sjablonen.instrument_leren.vloer': 'Practise for ten minutes three times',
+  'sjablonen.instrument_leren.plafond': 'Practise for fifteen minutes four times',
 };

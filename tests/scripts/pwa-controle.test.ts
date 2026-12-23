@@ -1,11 +1,16 @@
+import { createHash } from 'node:crypto';
+
 import { describe, expect, it } from 'vitest';
 
 // ⚠️ Een `.mjs` zonder eigen typings — zelfde patroon als `edge-tijd.test.ts`.
 import {
   beoordeelAntwoorden,
   beoordeelManifest,
+  beoordeelSchil,
   padVan,
 } from '../../scripts/pwa-controle.mjs';
+import { trekSchilNa } from '../../scripts/deploy-web.mjs';
+import { BEELD_GRENS } from '../../scripts/sw-lijst.mjs';
 
 /**
  * De ijking van `npm run pwa:controle`.
@@ -99,14 +104,16 @@ describe('wat de server na een deploy moet zeggen', () => {
   const goed = [
     { pad: '/manifest.json', status: 200, contentType: 'application/manifest+json' },
     { pad: '/sw.js', status: 200, contentType: 'application/javascript; charset=utf-8' },
+    // QS8-916: zonder de lijst installeert de worker de app-schil niet.
+    { pad: '/sw-lijst.json', status: 200, contentType: 'application/json' },
   ];
 
-  it('twee keer 200 met het juiste type is goed', () => {
+  it('drie keer 200 met het juiste type is goed', () => {
     expect(beoordeelAntwoorden(goed)).toEqual([]);
   });
 
   it('een 404 op de servicewormer', () => {
-    const fouten = beoordeelAntwoorden([goed[0]!, { pad: '/sw.js', status: 404 }]);
+    const fouten = beoordeelAntwoorden([goed[0]!, { pad: '/sw.js', status: 404 }, goed[2]!]);
 
     expect(fouten).toEqual(['/sw.js gaf 404 in plaats van 200.']);
   });
@@ -118,6 +125,7 @@ describe('wat de server na een deploy moet zeggen', () => {
     const fouten = beoordeelAntwoorden([
       goed[0]!,
       { pad: '/sw.js', status: 200, contentType: 'application/octet-stream' },
+      goed[2]!,
     ]);
 
     expect(fouten).toHaveLength(1);
@@ -127,6 +135,142 @@ describe('wat de server na een deploy moet zeggen', () => {
   it('een pad dat helemaal niet opgevraagd is, telt als fout', () => {
     // Anders bewijst een lege lijst "alles goed", en dat is de vorm van een
     // controle die nul meldt omdat hij nergens keek.
-    expect(beoordeelAntwoorden([])).toHaveLength(2);
+    expect(beoordeelAntwoorden([])).toHaveLength(3);
+  });
+
+  it('een lijst die de SPA-terugval als HTML gaf, telt als fout', () => {
+    const fouten = beoordeelAntwoorden([goed[0]!, goed[1]!, { pad: '/sw-lijst.json', status: 200, contentType: 'text/html' }]);
+    expect(fouten).toHaveLength(1);
+    expect(fouten[0]).toContain('/sw-lijst.json');
+  });
+});
+
+/**
+ * `beoordeelSchil()` — QS8-916, security-review M1: de live schil zoals de worker hem installeert.
+ *
+ * De beeldtak (QS8-1003) is op 23-12-2026 geijkt; zie het beslisdocument van die datum.
+ *
+ * IJking (14-12-2026), per grendel met de hand gebroken in `scripts/pwa-controle.mjs`:
+ *   bouwtoets weg        → "een sw.js van een andere bouw" rood
+ *   somtoets weg         → "een bestand dat live anders is" rood
+ *   `null`-tak weg       → "een bestand dat geen 200 gaf" rood
+ */
+describe('beoordeelSchil', () => {
+  const bestanden = ['/index.html', '/a.js', '/icon-192.png'];
+  const lijst = { versie: 1, bouw: 'abc', bestanden, sommen: { '/index.html': 'x1', '/a.js': 'x2', '/icon-192.png': 'x3' } };
+  const sw = "const NOODSCHAKELAAR = false;\nconst BOUW = 'abc';\n";
+  const goed = {
+    '/index.html': { som: 'x1', type: 'text/html', grootte: 10 },
+    '/a.js': { som: 'x2', type: 'text/javascript', grootte: 10 },
+    '/icon-192.png': { som: 'x3', type: 'image/png', grootte: 10 },
+  };
+
+  it('alles gelijk is goed', () => {
+    expect(beoordeelSchil({ lijst, swTekst: sw, antwoorden: goed })).toEqual([]);
+  });
+
+  it('een sw.js van een andere bouw', () => {
+    const fouten = beoordeelSchil({ lijst, swTekst: "const BOUW = 'oud';", antwoorden: goed });
+    expect(fouten).toHaveLength(1);
+    expect(fouten[0]).toContain('oud');
+  });
+
+  it('een bestand dat live anders is (cache van de host)', () => {
+    const antwoorden = { ...goed, '/a.js': { ...goed['/a.js'], som: 'anders' } };
+    expect(beoordeelSchil({ lijst, swTekst: sw, antwoorden })).toEqual([
+      '/a.js is live een ander bestand dan de lijst noemt (cache van de host?).',
+    ]);
+  });
+
+  it('een bestand dat geen 200 gaf, of niet opgevraagd is', () => {
+    expect(beoordeelSchil({ lijst, swTekst: sw, antwoorden: { '/index.html': null, '/icon-192.png': null } })).toEqual([
+      '/index.html gaf geen 200.',
+      '/a.js is niet opgevraagd.',
+      '/icon-192.png gaf geen 200.',
+    ]);
+  });
+
+  it('een door de CDN hercodeerde afbeelding is geen fout, ook niet als WebP (QS8-1003)', () => {
+    for (const type of ['image/png', 'image/webp']) {
+      const antwoorden = { ...goed, '/icon-192.png': { som: 'anders', type, grootte: 1104 } };
+      expect(beoordeelSchil({ lijst, swTekst: sw, antwoorden })).toEqual([]);
+    }
+  });
+
+  it.each([
+    ['HTML', { type: 'text/html', grootte: 10 }],
+    ['zonder type', { type: null, grootte: 10 }],
+    ['leeg', { type: 'image/png', grootte: 0 }],
+    ['boven de grens', { type: 'image/png', grootte: BEELD_GRENS + 1 }],
+  ])('een afbeelding die %s is, is wel een fout', (_naam, vorm) => {
+    const antwoorden = { ...goed, '/icon-192.png': { som: 'x3', ...vorm } };
+    const fouten = beoordeelSchil({ lijst, swTekst: sw, antwoorden });
+    expect(fouten).toHaveLength(1);
+    expect(fouten[0]).toContain('/icon-192.png');
+  });
+
+  it('HTML met de juiste som maar een ander type is een fout: de worker weigert dat ook', () => {
+    const antwoorden = { ...goed, '/index.html': { ...goed['/index.html'], type: 'text/plain' } };
+    expect(beoordeelSchil({ lijst, swTekst: sw, antwoorden })).toHaveLength(1);
+  });
+
+  it.each([
+    ['versie 2', { ...lijst, versie: 2 }],
+    ['zonder index.html', { ...lijst, bestanden: ['/a.js'] }],
+    ['een pad dat ergens anders uitkomt', { ...lijst, bestanden: [...bestanden, '/assets/../b.png'] }],
+  ])('een lijst met %s is een fout', (_naam, anders) => {
+    const antwoorden = { ...goed, '/assets/../b.png': goed['/icon-192.png'] };
+    expect(beoordeelSchil({ lijst: anders, swTekst: sw, antwoorden })).toEqual([expect.stringContaining('een vorm die de worker weigert')]);
+  });
+
+  it('geen lijst is één fout, geen stilte', () => {
+    expect(beoordeelSchil({ lijst: null, swTekst: sw, antwoorden: {} })).toHaveLength(1);
+  });
+});
+
+/** De naad: ophalen én oordelen, zoals de deploy het na het live zetten doet (QS8-1003). */
+describe('trekSchilNa: de nameting van de deploy', () => {
+  const som = (t: string) => createHash('sha256').update(t).digest('hex');
+  const EXPORT: Record<string, readonly [string, string]> = {
+    '/index.html': ['<!doctype html>', 'text/html'],
+    '/_expo/static/js/web/entry-abc.js': ['app', 'text/javascript'],
+    '/_expo/static/css/a.css': ['body{}', 'text/css'],
+    '/badge-72.png': ['PNG', 'image/png'],
+  };
+  const lijst = {
+    versie: 1,
+    bouw: 'abc',
+    bestanden: Object.keys(EXPORT),
+    sommen: Object.fromEntries(Object.entries(EXPORT).map(([p, [t]]) => [p, som(t)])),
+  };
+  const live = (wijziging: Record<string, readonly [string, string]>) => async (pad: string) => {
+    if (pad === '/sw-lijst.json') return new Response(JSON.stringify(lijst));
+    if (pad === '/sw.js') return new Response("const BOUW = 'abc';\n");
+    const b = wijziging[pad] ?? EXPORT[pad];
+    return b ? new Response(b[0], { headers: { 'content-type': b[1] } }) : new Response('weg', { status: 404 });
+  };
+
+  it('groen op een herschreven PNG, en hij noemt hem', async () => {
+    const r = await trekSchilNa(live({ '/badge-72.png': ['PNG met eXIf', 'image/png'] }));
+    expect(r.fouten).toEqual([]);
+    expect(r.hercodeerd).toEqual(['/badge-72.png']);
+  });
+
+  it.each(['/index.html', '/_expo/static/js/web/entry-abc.js', '/_expo/static/css/a.css'])('rood op een gewijzigd %s', async (pad) => {
+    const r = await trekSchilNa(live({ [pad]: ['anders', EXPORT[pad]![1]] }));
+    expect(r.fouten).toEqual([`${pad} is live een ander bestand dan de lijst noemt (cache van de host?).`]);
+  });
+
+  it('rood op een PNG die geen 200 geeft, ook als het antwoord een afbeelding is', async () => {
+    const haal = live({});
+    const r = await trekSchilNa(async (pad: string) =>
+      pad === '/badge-72.png' ? new Response('PNG', { status: 404, headers: { 'content-type': 'image/png' } }) : haal(pad),
+    );
+    expect(r.fouten).toEqual(['/badge-72.png gaf geen 200.']);
+  });
+
+  it('rood op een PNG die als HTML terugkomt', async () => {
+    const r = await trekSchilNa(live({ '/badge-72.png': ['<!doctype html>', 'text/html'] }));
+    expect(r.fouten).toHaveLength(1);
   });
 });

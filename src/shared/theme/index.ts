@@ -16,13 +16,21 @@ export {
   heldkleurenNavyLight,
   afstand,
   afstandVoor,
+  arcering,
   cijfer,
   HELDPALETSLEUTELS,
   PALETSLEUTELS,
   radius,
+  RAAKMAAT_GROF,
+  RAND_HOOFDPANEEL,
+  regel,
+  inspringing,
   roles,
   space,
+  vorm,
 } from './tokens';
+export { knopkleuren, knopmaat, KNOPVARIANTEN, metDekking, type Knopkleuren, type KnopVariant } from './knop';
+export { rondjekleuren, RONDJE_DEKKING, SYMBOOLTONEN, type Rondjekleuren, type Symbooltoon } from './symbooltoon';
 export { contrastRatio, WCAG } from './contrast';
 export { pictogramkleurenDonker, pictogramkleurenLicht, type Pictogramkleuren } from './pictogramkleuren';
 export { heldVlak, type HeldVlak } from './heldenbord';

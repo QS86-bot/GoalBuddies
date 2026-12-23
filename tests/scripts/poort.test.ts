@@ -205,6 +205,7 @@ describe('de opstelling zelf', () => {
       'lint',
       'test',
       'test:browser',
+      'rls:zonderstack',
       'rls:lokaal',
     ]);
   });

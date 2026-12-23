@@ -12,6 +12,7 @@ import {
 } from '@/modules/completions';
 import {
   doelIdsInBeeld,
+  fetchAdempauzeRoutes,
   fetchBadges,
   fetchDoelnamen,
   fetchDoelStanden,
@@ -26,8 +27,9 @@ import {
 } from '@/modules/goals';
 import { useAsync, useAsyncMetTerugval } from '@/shared/ui';
 
-import { GEEN_VENSTERS, GEEN_WEEKDOELEN } from './constanten';
+import { GEEN_ROUTES, GEEN_VENSTERS, GEEN_WEEKDOELEN } from './constanten';
 import { tijdVan } from './tijd-vorm';
+import { useHerlaadNaVertrek } from './herlaad-bij-terugkeer';
 import { laadTips } from './tips';
 
 /**
@@ -280,7 +282,45 @@ function useLosseBlokken(userId: string | null, tijd: Tijd, ronde: number) {
     [userId, ronde],
   );
 
-  return { badges, getuigenissen, verschijning, openstaand, vensters };
+  /**
+   * De routes naar een adempauze achteraf per doel — QS8-874. Ook buiten het venster en zonder voorraad; de database
+   * beslist (0357). Apart falend en met `ronde` herladen, net als de vensters.
+   */
+  const adempauzeRoutes = useAsyncMetTerugval(
+    userId ? () => fetchAdempauzeRoutes() : null,
+    GEEN_ROUTES,
+    [userId, ronde],
+  );
+
+  return { badges, getuigenissen, verschijning, openstaand, vensters, adempauzeRoutes };
+}
+
+/**
+ * Welke dagen al afgevinkt zijn, per ritme-weekdoel — QS8-253, en sinds QS8-301
+ * de dagen zelf in plaats van alleen hun aantal.
+ *
+ * ⚠️ **Twee weken, en ze zijn niet dezelfde in de coulance — QS8-942.** De
+ *    kaarten tonen de weekdoelen van `afTeSluiten`, dus hun dagen horen uit die
+ *    week te komen. De weekstrook toont de lopende week (`cyclus`). Lazen de
+ *    kaarten de lopende week, dan stond een kaart van vorige week op "0 van 5".
+ *
+ * ⚠️ Buiten de coulance is het één en dezelfde week, en dan is er ook maar één
+ *    verzoek.
+ */
+function useAfvinkingen(tijd: Tijd, ronde: number) {
+  const { cyclus, cyclusStart, afTeSluiten, afTeSluitenStart } = tijd;
+  const andereWeek = cyclusStart !== afTeSluitenStart;
+
+  const { data: afvinkingen } = useAsync(
+    afTeSluiten ? () => fetchAfvinkingenPerWeekdoel(afTeSluiten) : null,
+    [afTeSluitenStart, ronde],
+  );
+  const { data: lopendeWeek } = useAsync(
+    cyclus && andereWeek ? () => fetchAfvinkingenPerWeekdoel(cyclus) : null,
+    [cyclusStart, andereWeek, ronde],
+  );
+
+  return { afvinkingen, weekAfvinkingen: andereWeek ? lopendeWeek : afvinkingen };
 }
 
 /**
@@ -315,14 +355,7 @@ function useKaartdata(tijd: Tijd, weekdoelen: readonly Weekdoel[], ronde: number
     [cyclusStart, ronde],
   );
 
-  /**
-   * Welke dagen van deze cyclus al afgevinkt zijn, per weekdoel — QS8-253, en
-   * sinds QS8-301 de dagen zelf in plaats van alleen hun aantal.
-   */
-  const { data: afvinkingen } = useAsync(
-    cyclus ? () => fetchAfvinkingenPerWeekdoel(cyclus) : null,
-    [cyclusStart, ronde],
-  );
+  const { afvinkingen, weekAfvinkingen } = useAfvinkingen(tijd, ronde);
 
   /** Hoeveel bevestigingen elke week nog nodig heeft — QS8-174. */
   const { data: bevestigingsstanden } = useAsync(
@@ -342,7 +375,7 @@ function useKaartdata(tijd: Tijd, weekdoelen: readonly Weekdoel[], ronde: number
     [vandaagLokaal, ronde],
   );
 
-  return { ingeschoven, afvinkingen, bevestigingsstanden, vandaagAf };
+  return { ingeschoven, afvinkingen, weekAfvinkingen, bevestigingsstanden, vandaagAf };
 }
 
 /**
@@ -368,6 +401,7 @@ export function useVandaag() {
   const { profiel } = useProfiel();
   const [ronde, setRonde] = useState(0);
   const herlaad = useCallback(() => setRonde((n) => n + 1), []);
+  const { focusRonde, markeerVertrek } = useHerlaadNaVertrek(herlaad);
 
   const tijd = useTijd(profiel);
   const week = useWeek(userId, tijd, ronde);
@@ -376,6 +410,8 @@ export function useVandaag() {
     userId,
     profiel,
     herlaad,
+    focusRonde,
+    markeerVertrek,
     ...tijd,
     ...week,
     ...useStanden(userId, ronde, week.weekdoelen),

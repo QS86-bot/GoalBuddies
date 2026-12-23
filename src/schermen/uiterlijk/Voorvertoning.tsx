@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { t } from '@/shared/i18n';
-import { radius, useTheme, type Theme } from '@/shared/theme';
+import { knopkleuren, knopmaat, radius, useTheme, vorm, type Theme } from '@/shared/theme';
 import { Caption, Subheading } from '@/shared/ui';
 import { Verloop } from '@/shared/ui/Verloop';
 
@@ -20,7 +20,7 @@ import { uiterlijkNaam } from './keuzes';
 export function Voorvertoning() {
   const theme = useTheme();
   const { colors: c, afstand: a } = theme;
-  const rand = { borderColor: c.border, borderRadius: radius.md, padding: a.l, gap: a.m };
+  const rand = { borderColor: c.border, borderRadius: vorm.paneel, padding: a.l, gap: a.m };
 
   return (
     <View
@@ -34,10 +34,30 @@ export function Voorvertoning() {
         <Chip kleur={theme.roles.progress} tekst={t('uiterlijk.voorvertoning_gehaald')} theme={theme} />
         <Chip kleur={theme.roles.pending} tekst={t('uiterlijk.voorvertoning_bezig')} theme={theme} />
       </View>
-      <View style={[styles.knop, { backgroundColor: c.knop, paddingVertical: a.s, paddingHorizontal: a.l }]}>
-        <Text style={[styles.knopTekst, { color: c.knopTekst }]}>{t('uiterlijk.voorvertoning_knop')}</Text>
-      </View>
+      <Knop theme={theme} />
       <Caption>{t('uiterlijk.voorvertoning_stijl', { naam: uiterlijkNaam(theme.uiterlijk) })}</Caption>
+    </View>
+  );
+}
+
+/**
+ * Een knop zoals `Button` hem tekent (QS8-897): omlijnd, `panelDark`, accenttekst. Uit dezelfde `knopkleuren()` en
+ * `knopmaat`, zodat de voorvertoning niet een gevulde knop laat zien die de app niet meer heeft.
+ */
+function Knop({ theme }: { readonly theme: Theme }) {
+  const k = knopkleuren(theme.colors, 'primair');
+  const m = knopmaat.norm;
+  return (
+    <View
+      style={[
+        styles.knop,
+        { backgroundColor: k.achtergrond, borderColor: k.rand, borderWidth: m.borderWidth },
+        { paddingVertical: m.paddingVertical, paddingHorizontal: m.paddingHorizontal },
+      ]}
+    >
+      <Text style={{ color: k.tekst, fontSize: m.fontSize, lineHeight: m.lineHeight, letterSpacing: m.letterSpacing }}>
+        {t('uiterlijk.voorvertoning_knop')}
+      </Text>
     </View>
   );
 }
@@ -75,6 +95,5 @@ const styles = StyleSheet.create({
   spoor: { height: 8, borderRadius: radius.pill, overflow: 'hidden' },
   vulling: { height: 8, width: '60%', borderRadius: radius.pill },
   chip: { borderWidth: 2, borderRadius: radius.pill },
-  knop: { borderRadius: radius.base, alignSelf: 'flex-start' },
-  knopTekst: { fontSize: 14, fontWeight: '700' },
+  knop: { borderRadius: vorm.knop, alignSelf: 'flex-start' },
 });

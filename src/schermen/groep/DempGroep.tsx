@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { fetchGroepGedempt, zetGroepGedempt } from '@/modules/buddies';
 import { t } from '@/shared/i18n';
-import { AsyncView, Body, Button, Caption, Card, Subheading, useAsync } from '@/shared/ui';
+import { AsyncView, Body, Button, Caption, Card, Sectie, useAsync } from '@/shared/ui';
 
 /**
  * De demping van één groep — QS8-752 (domeinregel 7).
@@ -47,37 +47,38 @@ export function DempGroep({
 
   return (
     <Card>
-      <Subheading>{t('demping.titel')}</Subheading>
-      <AsyncView
-        loading={stand.loading}
-        error={stand.error}
-        onRetry={stand.herlaad}
-        data={stand.data}
-        isEmpty={() => false}
-        empty={{ title: t('demping.titel'), body: t('demping.laden_mislukt') }}
-      >
-        {(gedempt) => (
-          <>
-            <Body muted>{t(gedempt ? 'demping.uitleg_aan' : 'demping.uitleg_uit')}</Body>
-            <Caption>{t('demping.blijft')}</Caption>
-            <Caption>{t('demping.privacy')}</Caption>
-            <Button
-              variant="secundair"
-              block
-              busy={bezig}
-              onPress={() => void zet(!gedempt)}
-              accessibilityLabel={t(gedempt ? 'demping.opheffen_label' : 'demping.dempen_label')}
-            >
-              {t(gedempt ? 'demping.opheffen' : 'demping.dempen')}
-            </Button>
-            {fout ? (
-              <Caption danger accessibilityLiveRegion="polite">
-                {fout}
-              </Caption>
-            ) : null}
-          </>
-        )}
-      </AsyncView>
+      <Sectie symbool="dempen" kop={t('demping.titel')}>
+        <AsyncView
+          loading={stand.loading}
+          error={stand.error}
+          onRetry={stand.herlaad}
+          data={stand.data}
+          isEmpty={() => false}
+          empty={{ title: t('demping.titel'), body: t('demping.laden_mislukt') }}
+        >
+          {(gedempt) => (
+            <>
+              <Body muted>{t(gedempt ? 'demping.uitleg_aan' : 'demping.uitleg_uit')}</Body>
+              <Caption>{t('demping.blijft')}</Caption>
+              <Caption>{t('demping.privacy')}</Caption>
+              <Button
+                variant="secundair"
+                block
+                busy={bezig}
+                onPress={() => void zet(!gedempt)}
+                accessibilityLabel={t(gedempt ? 'demping.opheffen_label' : 'demping.dempen_label')}
+              >
+                {t(gedempt ? 'demping.opheffen' : 'demping.dempen')}
+              </Button>
+              {fout ? (
+                <Caption danger accessibilityLiveRegion="polite">
+                  {fout}
+                </Caption>
+              ) : null}
+            </>
+          )}
+        </AsyncView>
+      </Sectie>
     </Card>
   );
 }

@@ -4,6 +4,12 @@
 > de database komt. Houd het actueel tíjdens het bouwen. Straks is dit ook de
 > migratiehandleiding naar Vercel.
 
+## ⚠️ QS8-965: eerst `doelcoach`, dan de app
+
+`doelcoach` weigert sinds QS8-965 een plan zonder antwoord op de gezondheidsvraag, en elke mijlpaaltip. **Deploy de functie eerst en de app direct
+daarna.** Andersom gaat het antwoord op die vraag mee naar de AI-provider en is er geen grendel. Uitleg in
+`docs/decisions/2026-12-22-eerst-de-vraag-dan-de-ai.md`.
+
 ## Huidige omgeving
 
 | | |
@@ -100,6 +106,43 @@ npm run db:dump
 Het script weigert door te gaan bij een ontbrekende `SUPABASE_DB_URL`, een
 ontbrekende `pg_dump`, of een dump die verdacht klein is. Een half bestand is
 gevaarlijker dan geen bestand, want daar vertrouw je op.
+
+#### Bewaartermijn: na 30 dagen wissen — QS8-859
+
+**Een dump wordt na 30 dagen gewist.** Dat is een belofte aan de gebruiker, geen
+huishouding: wie zijn account verwijdert, leest *"Een kopie in onze back-up wordt na
+30 dagen gewist"* (`profiel.backup_termijn`). Een dump bevat een verwijderd account
+volledig.
+
+- **Waar ze staan:** in `backups/` van de werkmap waarin `npm run db:dump` draaide,
+  met de naam `goalbuddies-JJJJ-MM-DD-UU-MM.sql` (UTC). De map staat in `.gitignore`.
+  Er is geen andere plek. ⚠️ Kopieer een dump nooit naar een cloudmap, een
+  synchronisatieschijf of een chat: een kopie buiten `backups/` valt buiten deze
+  controle, en dan klopt de belofte niet meer.
+- **Wie wist:** wie de dump maakte. Vandaag is dat Quinten, op de eigen machine.
+- **Wanneer:** bij elke nieuwe dump. `npm run db:dump` meldt na afloop op stderr welke
+  dumps ouder zijn dan 30 dagen (op de tijdstempel in de naam, niet op de
+  bestandsdatum). Hij wist ze **niet** zelf: dit is een procesregel. Wissen:
+
+  ```bash
+  rm backups/goalbuddies-2026-11-01-09-15.sql   # de namen die db:dump noemde
+  ```
+
+  Dumpt er langer dan 30 dagen niemand, kijk dan aan het begin van elke maand.
+- **Controleren dat het gebeurd is:** `ls backups/`. Elke naam moet een datum dragen
+  van minder dan 30 dagen geleden. Is de map leeg of bestaat hij niet, dan is er niets
+  te wissen.
+- ⚠️ **Een terugzet uit een dump** brengt elk account terug dat ná die dump verwijderd
+  is, en maakt dat wisverzoek ongedaan. Er is vandaag geen lijst van verwijderde
+  accounts, en `verwijder_mijn_account()` werkt alleen voor de ingelogde gebruiker
+  zelf. Zet een dump dus nooit terug over een productie met echte gebruikers zonder
+  eerst te besluiten hoe die accounts weer verdwijnen (grens 2 van de
+  *Beslisbevoegdheid*).
+
+Het getal staat op drie plekken: hier, in `BEWAARTERMIJN_DAGEN` in
+`scripts/db-dump.mjs` en in de catalogus (nl en en).
+`tests/beloftes/de-backuptermijn-staat-op-drie-plekken-gelijk.test.ts` wordt rood
+zodra die drie uit elkaar lopen.
 
 ### 2.2 Een migratie toepassen — QS8-122
 
@@ -437,7 +480,9 @@ migratie ligt daar gegarandeerd nog niet.
 **De regel die hier dus geldt is: migratie eerst, deploy daarna — altijd.** De
 wrapper maakt alleen dat je tussen die twee mag ádemen; hij maakt de volgorde
 niet vrij. Draai `npm run uitrolstand:controle` vóór een deploy om te zien of de
-map vóórloopt, en land eerst de migraties.
+map vóórloopt, en land eerst de migraties. Voor de **webbundel** is dat sinds
+QS8-853 een grendel en geen zin meer: `npm run deploy` weigert zolang de map
+vóórloopt (§3). Voor `npx supabase functions deploy` is het nog steeds een zin.
 
 ### 2.4 Volgorde van de bestaande migraties
 
@@ -536,6 +581,15 @@ aanmaken en verwijderen van een testgebruiker.
 noemt.
 
 ---
+
+### 2.5d Een adempauze geeft een verbruikte weekpas terug (QS8-861, migratie 0353) — volgorde
+
+⚠️ **Pas na de uitrol van 0344–0348, en 0353 vóór `deploy-web`.** De bundel van QS8-861 zegt in
+het adempauzeformulier "De weekpas die je voor die week inzette, krijg je terug." Zonder 0353
+houdt de database die pas. 0353 verandert de CHECK op `week_pass_events` (er komt `returned` bij)
+en herdefinieert `plan_adempauze()` en `weekpas_standen()`; wacht dus op Quintens "backup gedaan".
+Het nummer is **0353** (na #868, #869, #864 en #880), hernummerd op 13-12-2026. Beslisdocument:
+`docs/decisions/2026-12-06-een-weekpas-achteraf-binnen-een-venster.md`.
 
 ### 2.5c De weekbelofte in het datamodel (QS8-758, migratie 0312) — volgorde
 
@@ -952,7 +1006,7 @@ lokaal aan en plakt het alleen in het dashboard of de CLI.
 | 3 | `rollover` en `notificaties` deployen, **zonder** `--no-verify-jwt` (`koppelen` niet, zie QS8-790). `verify_jwt = true` komt sinds QS8-831 uit `supabase/config.toml`; zie §"`verify_jwt` staat in `supabase/config.toml`". De `pg_cron`-route stuurt de anon-key mee als JWT en heeft die controle dus ook nodig | `list_edge_functions`: beide een nieuwe versie, `verify_jwt: true`. Een handmatige GitHub-run van `rollover.yml` blijft groen. Tot stap 5 meldt de functie in Sentry `rollover_slot_onbekend`: het slot bestaat dan nog niet. Hij draait gewoon door. |
 | 4 | In de SQL-editor van het dashboard (niet via de MCP, dan blijft het geheim uit elk transcript): `select vault.create_secret('https://wehgocadxehottiiyvsc.supabase.co', 'uurjobs_project_url');` `select vault.create_secret('<anon-key, de legacy JWT>', 'uurjobs_anon_key');` `select vault.create_secret('<geheim uit stap 1>', 'uurjobs_cron_geheim');` | `select name from vault.secrets where name like 'uurjobs_%' order by 1;` geeft 3 rijen. |
 | 5 | Dump, dan 0345 toepassen via de route van §2.2b | `select jobname, schedule from cron.job order by 1;` geeft `uurjob-notificaties \| 30 * * * *` en `uurjob-rollover \| 0 * * * *`. |
-| 6 | **Rechten op `pg_net` meten** (aanname 2 van het beslisdocument): `select has_schema_privilege('authenticated','net','usage'), has_function_privilege('authenticated','net.http_post(text,jsonb,jsonb,jsonb,integer)','execute'), has_table_privilege('authenticated','net.http_request_queue','select');` en hetzelfde voor `anon` | Zes keer `false`. Is één `true`, dan heeft de event-trigger na 0345 opnieuw rechten uitgedeeld. Dat is een bevinding: niet doorgaan, melden. |
+| 6 | **Rechten op `pg_net` meten** (aanname 2 van het beslisdocument): `select has_schema_privilege('authenticated','net','usage'), has_function_privilege('authenticated','net.http_post(text,jsonb,jsonb,jsonb,integer)','execute'), has_table_privilege('authenticated','net.http_request_queue','select');` en hetzelfde voor `anon` | ⚠️ **Zes keer `true`, en dat is bekend (QS8-893).** 📏 Gemeten op 10-12-2026: de grants zijn van `supabase_admin` (ook aan PUBLIC), en de revoke van 0345 draait als `postgres`. Die trekt ze niet in, en zonder `supabase_admin` kan dat ook niet. Besluit van Quinten: niet via Supabase-support, maar bewaken. De grendels zijn `npm run netblootstelling:controle` (`net` staat niet in de exposed schemas of het extra zoekpad) en `npm run netaanroep:controle` (niets buiten `net` dat `net` raakt, direct of via een aanroep, en dat een client bereikt). Draai die eerste hier; hij moet groen zijn. Uitleg in `docs/decisions/2026-12-10-de-grants-op-net-blijven-en-worden-bewaakt.md`. |
 | 7 | Na de eerste :00 en :30, **alleen lezend**: `select job, request_id, aangevraagd_op, status_code, geslaagd, fout from public.uurjob_aanroepen order by aangevraagd_op desc limit 4;` | Per job een rij. `geslaagd = true` zodra het antwoord is overgenomen. Staat hij nog op `null`, dan is het antwoord er nog niet uit `net._http_response` uit gehaald: dat gebeurt bij de volgende aanroep of in stap 10. ⚠️ **Gebruik hier niet `uurjob_hartslag()`.** Die roept `oogst_uurjob_antwoorden()` aan, en die doet een `update` (antwoorden overnemen, en wat na 6 u nog open staat op mislukt zetten) en een `delete` (rijen ouder dan 30 dagen). Dat is onschadelijk, maar het is geen meting. De hartslag zelf leest `uurjobs.yml` in stap 10. |
 | 8 | **De eerste meting van aanname 1:** `select id, status_code, left(content, 120), error_msg from net._http_response order by created desc limit 4;` naast `function_edge_logs` voor dezelfde minuut | Status 200 met `"ok":true`, en in de logs geen `shutdown` vóór het antwoord. Een rollover van ~120 s past ruim in de timeout van 240 s. |
 | 9 | `select status, return_message from cron.job_run_details order by start_time desc limit 4;` | `succeeded`. Een `failed` met "Vault-geheim ontbreekt" betekent dat stap 4 niet klopt. |
@@ -967,8 +1021,64 @@ niet. De functie draait dan zonder slot en meldt `rollover_slot_onbekend` of
 hartslag telt een mislukte run. Er is niets om om te zetten; de functie leest het
 verschil uit de fout.
 
-**Rollback:** de `ROLLBACK-PAD`-kop van 0345. In het kort: `cron.unschedule` voor
-beide jobs, en de drie functies, `uurjob_aanroepen` en `uurjob_slot` laten vallen.
+**Het uurvenster (QS8-846, migratie 0349).** ⚠️ De kop van 0345 (§5b) zegt dat zijn slot de vraag naar dubbel draaien "overbodig" maakt. Dat is achterhaald: dat slot hield alleen gelijktijdige runs tegen, en 0349 dicht het gat van een tweede run in hetzelfde uur. 0345 gaat ongewijzigd uit. Na 0345, en **vóór** de deploy van
+`rollover` en `notificaties` met `sluitVenster()`:
+
+1. `pg_dump` vooraf, zoals bij elke migratie.
+2. 0349 afspelen. Meting: `select job, bezet_tot, venster_lopend, venster_af from public.uurjob_slot;`
+   geeft na de eerste volledige run per job een `venster_af` gelijk aan het UTC-uur van die run.
+3. De twee functies deployen. Meting: geen `…_venster_onbekend` of `…_venster_fout` in Sentry, en een
+   tweede aanroep in hetzelfde uur antwoordt `{"ok":true,"overgeslagen":"loopt_al"}`.
+
+⚠️ **Stap 2 en 3 in dezelfde ronde, zeker als 0350 meegaat** (QS8-1012). Een functie van vóór 0349 sluit het
+venster niet, en `herkans_uurjob()` roept de job dan elk uur een tweede keer aan. 📏 Op 22-12-2026 zat er twaalf
+uur tussen: 13 herkansingen van `rollover` en 12 van `notificaties`, alle hoofdruns geslaagd, geen punt of melding
+dubbel. `uurjobs:controle` is dan rood en blijft dat tot ongeveer een etmaal na de deploy.
+
+Andersom (eerst de functies) werkt ook: `PGRST202` geeft `zonder_venster` en de run gaat door, maar elke
+volledige run meldt dan `…_venster_onbekend`. Rollback: de `ROLLBACK-PAD`-kop van 0349.
+
+**De herkansing (QS8-847, migratie 0350).** Na 0349; er hoort geen Edge-deploy bij.
+
+1. `pg_dump` vooraf.
+2. 0350 afspelen **in één transactie** (`psql --single-transaction -f …`). De migratie dropt en maakt
+   `uurjob_hartslag()` opnieuw; in autocommit bestaat de RPC daartussen even niet (security-review
+   QS8-847, L3). Daarna `notify pgrst, 'reload schema';`. Meting: `select jobname, schedule, command from cron.job order by jobname;` geeft
+   vier jobs: `uurjob-notificaties` (`30 * * * *`), `uurjob-notificaties-herkansing` (`45 * * * *`),
+   `uurjob-rollover` (`0 * * * *`) en `uurjob-rollover-herkansing` (`15 * * * *`).
+3. Na een uur: `select status, count(*) from cron.job_run_details where command like '%herkans_uurjob%' group by 1;`
+   geeft `succeeded`, en `select count(*) from public.uurjob_aanroepen where herkansing;` blijft 0 zolang
+   de hoofdruns volledig zijn. Een herkansing in een dicht uur schrijft geen rij.
+4. `uurjobs:controle` toont per job `… herkansing(en)` in plaats van `herkansingen onbekend (vóór 0350)`.
+
+Rollback: de `ROLLBACK-PAD`-kop van 0350.
+
+**Rollback van de uurjobs als geheel (QS8-863):** **nieuwste migratie eerst**, elk volgens
+zijn eigen `ROLLBACK-PAD`-kop:
+
+1. 0351 (koppelen, QS8-839): ⚠️ **eerst** de vorige versie van `koppelen` deployen
+   (zonder slot en zonder `CRON_SECRET`, zie §2.11). Dan `cron.unschedule` voor
+   `uurjob-koppelen` (er is geen `uurjob-koppelen-herkansing`), de rijen met
+   `job = 'koppelen'` uit `uurjob_aanroepen` en `uurjob_slot` wissen, en de CHECK's
+   `uurjob_aanroepen_job_bekend` en `uurjob_slot_job_bekend` terug zonder 'koppelen'.
+   `roep_uurjob_aan()` terug naar de vorm van 0345, `neem_uurjob_slot()` en
+   `sluit_uurjob_venster()` naar die van 0349, `uurjob_hartslag()` naar die van 0350.
+   `herkans_uurjob()` raakt 0351 niet;
+2. 0350: `cron.unschedule` voor `uurjob-rollover-herkansing` en
+   `uurjob-notificaties-herkansing`, `herkans_uurjob()` laten vallen, `uurjob_hartslag()`
+   terug naar de vorm van 0345, de kolom `herkansing` laten vallen;
+3. 0349: `sluit_uurjob_venster()` laten vallen, `neem_uurjob_slot()` terug naar de vorm
+   van 0345, de kolommen `venster_lopend` en `venster_af` laten vallen;
+4. 0345: `cron.unschedule` voor `uurjob-rollover` en `uurjob-notificaties`, daarna de
+   vier functies (`uurjob_hartslag`, `roep_uurjob_aan`, `oogst_uurjob_antwoorden`,
+   `neem_uurjob_slot`), `uurjob_aanroepen` en `uurjob_slot` laten vallen.
+
+⚠️ **Eerst de planning eraf, dan pas de functies.** Een plpgsql-lichaam legt geen
+afhankelijkheid vast, dus Postgres houdt een `drop function` niet tegen terwijl een
+cron-job hem nog aanroept. Dan staat `cron.job_run_details` elk uur op `failed`.
+Meting na afloop: `select jobname from cron.job where jobname like 'uurjob-%';` geeft
+geen rijen.
+
 De extensies blijven staan. Daarna de drie Vault-geheimen en `CRON_SECRET`
 weghalen. Het reservenet van GitHub draait door, maar haalt dan weer het ritme
 van QS8-835 (~14 per week). Zet de cron in `rollover.yml` en `notificaties.yml`
@@ -1012,6 +1122,34 @@ andere JWT laten meesturen. Zet die keuze niet als bijvangst om: §"`verify_jwt`
 in `supabase/config.toml`" verbiedt `--no-verify-jwt`, en die regel geldt tot er
 anders besloten is.
 
+## 2.11 De koppelpas op `pg_cron` (QS8-839, migratie 0351) — stappenlijst voor Quinten
+
+Vanaf 0351 roept `pg_cron` ook `koppelen` elk uur aan, op :45, met hetzelfde
+cron-geheim als §2.10. `koppelen.yml` blijft elk uur draaien tot stap 6; daarna
+wordt hij een reservenet dat elke zes uur draait.
+Het slot van `koppelen` is ook een **minimumpauze van 50 minuten**, bovenop het
+uurvenster van 0349: een tweede start binnen 50 minuten, of in een UTC-uur dat al
+volledig gedraaid heeft, antwoordt `{"ok":true,"overgeslagen":"te_vroeg"}`, ook bij
+een handmatige run. Koppelen krijgt **geen herkansing** (0350 kent hem niet). Het waarom staat in
+`docs/decisions/2026-12-06-koppelen-loopt-op-pg-cron-met-een-minimumpauze.md`.
+
+**Voorwaarden:** §2.10 is helemaal doorlopen (0345, 0349 en 0350 op productie, de
+drie Vault-geheimen en `CRON_SECRET` staan er), en `koppelen` is gedeployd en PR
+#841 gemerged (QS8-790). Er komt geen nieuw geheim bij. ⚠️ De versie van `koppelen` die `tijd_op` doorgeeft (QS8-865) bewaakt alleen iets als #880 (QS8-854, het tijdsbudget van de matcher) ook uitgerold is; zonder die migratie ontbreekt de sleutel en telt elke run als volledig.
+
+| # | Stap | Verwachte uitkomst |
+| --- | --- | --- |
+| 1 | Dump, dan 0351 toepassen via de route van §2.2b, **vóór** de deploy van stap 2 | `select jobname, schedule from cron.job order by 1;` geeft er vijf: de twee hoofdruns en twee herkansingen van §2.10, en `uurjob-koppelen \| 45 * * * *`. Er is géén `uurjob-koppelen-herkansing`. Tot stap 2 krijgt de cron-aanroep van de oude functie een 403 (die leest het geheim nog niet); de hartslag toont dat als `mislukt`. Een GitHub-run draait gewoon door: de oude functie neemt geen slot. |
+| 2 | `koppelen` deployen, **zonder** `--no-verify-jwt`, met de versie die `CRON_SECRET` leest | `list_edge_functions`: nieuwe versie, `verify_jwt: true`. ⚠️ Niet vóór stap 1: zonder 0351 kent `neem_uurjob_slot()` `koppelen` niet, en dat is een fout en geen ontbrekende RPC (QS8-842). Dan krijgt elke run `503 slot_onbekend` met de melding `koppelen_slot_fout`, ook die van GitHub, en vormt niemand groepen. |
+| 3 | De pauze meten: `select public.neem_uurjob_slot('koppelen');` twee keer achter elkaar, en daarna `select bezet_tot - now() from public.uurjob_slot where job = 'koppelen';` | `true`, dan `false`, en een termijn van ~50 minuten. Daarna `select venster_lopend, venster_af from public.uurjob_slot where job = 'koppelen';`: het lopende uur, en `venster_af` leeg (er is nog niets gesloten). ⚠️ Daarmee is de pas de komende 50 minuten bezet; doe het niet vlak voor :45, of reken op één `te_vroeg`. |
+| 4 | Na de eerste :45: `select * from public.uurjob_hartslag(1) where job = 'koppelen';` en `select status_code, left(content, 160) from net._http_response order by created desc limit 1;` | `geslaagd = 1`, `herkansingen = 0`, status 200 met `"ok":true`. Het antwoord bevat alleen tellingen. Staat er `"tijd_op":true` en `"volledig":false` in, dan stopte de matcher op zijn budget en telt de hartslag de run als mislukt (QS8-865); één keer is geen bevinding, elke run wel (verhongering achter onvormbare bakken). `select venster_af = venster_lopend from public.uurjob_slot where job = 'koppelen';` geeft `true`: de run sloot zijn uur. |
+| 5 | De volgende run van `uurjobs.yml` | De regel `pg_cron/koppelen`. ⚠️ De frequentiegrens (≥ 20 per 24 u) haalt hij pas 20 uur na stap 2. Tot dan is hij **terecht rood**. |
+| 6 | **Pas als stap 5 groen is**, in een eigen PR: het reservenet op `*/6` zetten. In `.github/workflows/koppelen.yml` wordt de cron `'45 */6 * * *'`, met de tijdelijke kop weg. In `tests/scripts/uurjobs-controle.test.ts` komt hij dan onder `reservejobsUit` (72 u) in plaats van `uurjobsUit`. Zelfde vorm als stap 11 van §2.10. | `uurjobs:controle` groen: `pg_cron/koppelen` ≥ 20 per 24 u, `koppelen.yml` als reservejob. ⚠️ Niet eerder: zonder `pg_cron` zou de wachtrij dan maar vier keer per dag leeglopen. |
+
+**Rollback:** ⚠️ **eerst** de vorige versie van `koppelen` deployen (zonder slot en zonder `CRON_SECRET`), **dan** de `ROLLBACK-PAD`-kop van 0351. Andersom kent het slot `koppelen` niet meer, en de functie van 0351 antwoordt dan elke run `503`, ook aan het reservenet. De SQL: `cron.unschedule('uurjob-koppelen')`,
+en de objecten terug naar hun vorige vorm (`roep_uurjob_aan()` uit 0345, het slot en het venster uit 0349, de hartslag uit 0350). Zet de cron in `koppelen.yml`
+dan terug op elk uur (`45 * * * *`). Die haalt dan het ritme van QS8-835.
+
 ---
 
 
@@ -1023,7 +1161,7 @@ anders besloten is.
 npm run deploy
 ```
 
-Dat doet, in deze volgorde: env controleren, bouwen, de `.htaccess` schrijven
+Dat doet, in deze volgorde: env controleren, **de uitrolstand lezen** (QS8-853), bouwen, de `.htaccess` schrijven
 en de routering ervan tegen `dist/` meten (QS8-789), **de bundel op geheimen scannen**, inpakken, uploaden en live zetten op
 `goalbuddies.q-projects.tech`.
 
@@ -1032,6 +1170,33 @@ Alleen kijken wat er zóu vertrekken, zonder iets live te zetten:
 ```bash
 npm run deploy:droog
 ```
+
+### De deploy weigert zolang de migratiemap vóórloopt — QS8-853
+
+`npm run deploy` leest `supabase/uitgerold.json` naast `supabase/migrations/`,
+met dezelfde `beoordeel()` als `npm run uitrolstand:controle`. Staat er in de
+map een migratie die productie volgens dat bestand nog niet draagt, of klopt
+het bestand zelf niet, dan **weigert een echte deploy vóór het bouwen**. De
+bundel van `main` kan een RPC aanroepen die productie nog niet kent, en dat is
+een Sentry-event of een kapot scherm per laadbeurt (`open_weekpasvensters` vóór
+0346).
+
+De volgorde is dus: migraties uitrollen (§2), `npm run register:controle -- --streng`
+op een plek mét de productiesleutel (die schrijft `supabase/uitgerold.json`), en
+dán `npm run deploy`.
+
+- **`npm run deploy:droog` weigert nooit.** Hij draait in CI op elke PR, en
+  tussen twee uitrollen is een gat de normale toestand. Hij meldt het gat wel
+  luid, op stderr.
+- **Bewust tóch uitrollen** (de bundel raakt geen van de ontbrekende migraties):
+  `npm run deploy -- --migraties-lopen-achter`. De deploy noemt dan de migraties
+  en gaat door.
+- ⚠️ **De workflow (`deploy-web.yml`) geeft die vlag niet door.** Vanuit GitHub
+  rol je pas uit als de bijgewerkte `supabase/uitgerold.json` op `main` staat.
+  Dat is met opzet: wie vanaf een telefoon uitrolt, kan de bundel niet naast
+  de migraties leggen.
+
+Uitleg in `docs/decisions/2026-12-06-de-webdeploy-weigert-zolang-de-map-voorloopt.md`.
 
 ### Wat je eenmalig nodig hebt
 
@@ -1269,6 +1434,23 @@ done
 Allemaal `200`. Een `301` op `/groep` betekent dat de server `DirectorySlash`
 negeert; de app komt dan nog steeds (via `/groep/`), maar het is een afwijking
 van het model en hoort een rij in `docs/ENGINEER-REVIEW.md`.
+
+### Een statisch bestand dat er niet is, geeft 404 — QS8-945
+
+Alles onder `/_expo/static/`, en elk adres op `.js`, `.css` of `.map`, valt niet terug op de app. Bestaat het bestand
+niet, dan is het antwoord 404. De terugval op `index.html` geldt alleen voor adressen van schermen. Zonder deze regels
+kreeg een oude pagina die naar een weggehaalde bundel wijst HTML als script. De deploy toetst dit vóór de upload.
+
+Na de deploy nameten, want op Hostinger is dit nog niet gemeten:
+
+```bash
+for p in /_expo/static/js/web/entry-bestaat-niet.js /bestaat-niet.js /bestaat-niet.css /groep/bestaat-niet.js; do
+  curl -s -o /dev/null -w "%{http_code} $p\n" "https://goalbuddies.q-projects.tech$p"
+done
+```
+
+Allemaal `404`. Start de app niet, dan toont de pagina na 8 seconden een melding met een herlaadknop, of na 30 seconden
+als de bundel geen antwoord geeft (QS8-949). Uitleg in `docs/decisions/2026-12-22-als-de-app-niet-start.md`.
 
 ⚠️ Er is géén pad-voorvoegsel meer. Het subdomein heeft een eigen documentroot
 (`public_html/goalbuddies`), dus de app staat in de root van dat adres. De oude
@@ -1591,7 +1773,7 @@ Zet één variabele en dat is voorbij:
 
 ```bash
 npx supabase secrets set SENTRY_DSN='https://<sleutel>@<host>/<project-id>'
-npm run edge:sync && npx supabase functions deploy rollover notificaties doelcoach
+npm run edge:sync && npx supabase functions deploy rollover notificaties doelcoach koppelen
 ```
 
 **Zonder `SENTRY_DSN` gebeurt er niets.** `meldEdgeFout()` doet dan geen enkele
@@ -1690,6 +1872,86 @@ het live zetten `/manifest.json` en `/sw.js` na op status én content-type — e
 200 met `application/octet-stream` laat een browser de wormer weigeren, stil.
 
 De herhaalbare deploy zelf is QS8-100 en staat nog open.
+
+### De app-schil offline — QS8-916
+
+Sinds QS8-916 bewaart `public/sw.js` naast de push ook de **app-schil**: HTML,
+JS, CSS, lettertypen en pictogrammen. Zonder netwerk opent de app daaruit, met de
+balk *"Geen verbinding"* bovenaan. **Gegevens komen nooit in de cache**: geen
+Supabase-antwoord, geen token, geen foto. Het waarom staat in
+`docs/decisions/2026-12-14-de-app-schil-wel-de-gegevens-nooit.md`.
+
+**Wat de deploy erbij doet.** Na het strippen van de source maps schrijft
+`scripts/sw-lijst.mjs` twee bestanden in `dist/`:
+
+| Bestand | Wat erin staat |
+|---|---|
+| `sw-lijst.json` | elk schilbestand met zijn SHA-256, en een `bouw` die uit die inhoud volgt. Een afbeelding boven 512 KiB stopt de bouw |
+| `sw.js` | `public/sw.js` met diezelfde `bouw` ingevuld |
+
+`npm run build` doet het ook, zodat elke lokale export dezelfde vorm heeft. De
+stap is idempotent: hij leest het sjabloon uit `public/`, niet uit `dist/`.
+
+**De cache-headers (in de gegenereerde `.htaccess`).**
+
+| Bestand | Cache-Control | Waarom |
+|---|---|---|
+| `sw.js` | `no-cache, no-store, must-revalidate` | een oude worker blijft anders draaien |
+| `sw-lijst.json` | `no-cache, no-store, must-revalidate` | hoort bij precies één `sw.js`; een lijst uit de HTTP-cache laat de installatie mislukken |
+| `*.html` | `no-cache, must-revalidate` | zoals voorheen |
+| `*.js`, fonts, beelden | `public, max-age=31536000, immutable` | de naam draagt een hash |
+
+`pwa:controle` en de controle na het live zetten eisen nu ook `/sw-lijst.json`
+met status 200 en `application/json`.
+
+**Na het live zetten haalt de deploy de schil op zoals een browser.** Hij
+vraagt `/sw-lijst.json`, `/sw.js` en elk bestand uit de lijst live op, en toetst
+het bouw-id en de SHA-256 per bestand (`beoordeelSchil()` in
+`scripts/pwa-controle.mjs`). Een afbeelding toetst hij op type en grootte, want
+de CDN van Hostinger codeert elke PNG opnieuw (QS8-1003); hij noemt hoeveel dat
+er zijn, en dat is geen fout. Uitleg in
+`docs/decisions/2026-12-23-een-afbeelding-in-de-schil-heeft-geen-som.md`. Wordt dat rood, dan installeert geen enkele browser
+de nieuwe worker. Bezoekers met een worker houden dan hun vorige bouw. Wie nog
+nooit een worker had, opent niet offline en kan geen meldingen aanzetten.
+⚠️ **Herstel het binnen een uur (vaak: een cache van de host legen en opnieuw
+deployen), of zet de noodschakelaar hieronder aan.** Wacht niet: een uitrol die
+een fout in de client dicht, bereikt zo niemand die de vorige bouw uit de cache
+krijgt.
+
+**Hoe een nieuwe versie aankomt.**
+
+1. Een nieuwe export geeft (bij gewijzigde inhoud) een nieuwe `bouw`, dus een
+   ándere `sw.js`. De browser ziet dat bij de volgende navigatie, en de app
+   vraagt er ook om bij terugkeer naar het tabblad (hoogstens eens per uur).
+2. De nieuwe worker installeert alleen als `sw-lijst.json` dezelfde `bouw`
+   draagt en elk bestand op zijn som klopt (een afbeelding: op type en
+   grootte). Een halve upload installeert dus
+   niet; de vorige worker en zijn cache blijven staan.
+3. Lukt het, dan neemt hij meteen over (`skipWaiting` en `clients.claim`). Een
+   tabblad dat al open stond krijgt de balk *"Er is een nieuwe versie"* met
+   **Vernieuwen**; het draait tot dan zijn eigen bouw door.
+4. Bij het activeren blijft de cache van de vorige bouw staan (voor zo'n open
+   tabblad) en gaat alles daarvoor weg. Er staan dus hoogstens twee schillen.
+
+Een navigatie gaat altijd **netwerk eerst**. De bewaarde HTML komt alleen
+zonder netwerk, bij een 5xx, of na vijf seconden zonder antwoord. Wie online is,
+krijgt dus nooit oude HTML en dus nooit oude JS.
+
+**De noodschakelaar.** Gaat er iets mis met de schil, zet dan in `public/sw.js`
+
+```js
+const NOODSCHAKELAAR = true;
+```
+
+en deploy. De worker wist dan bij elke bezoeker zijn caches en onderschept niets
+meer; de app werkt zoals vóór QS8-916. ⚠️ **Hij schrijft zich níét uit**, anders
+dan de worker van de Status Tracker: deze registratie draagt ook het
+pushabonnement, en uitschrijven zou bij iedereen de meldingen uitzetten.
+Terugzetten is de regel weer op `false` en opnieuw deployen.
+
+⚠️ **Een worker met scope `/` is niet met een git-revert weg te halen.** Een
+revert van deze PR laat de geregistreerde worker bij bezoekers gewoon staan; de
+noodschakelaar is de weg terug.
 
 ---
 

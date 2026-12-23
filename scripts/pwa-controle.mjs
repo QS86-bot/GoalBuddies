@@ -35,12 +35,16 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { beeldKlopt, isBeeld, isCanoniek } from './sw-lijst.mjs';
+
 const WORTEL = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 /** De paden die een PWA in de root nodig heeft, met wat de server moet zeggen. */
 export const VERPLICHTE_PADEN = [
   { pad: '/manifest.json', type: /application\/(manifest\+json|json)/ },
   { pad: '/sw.js', type: /(application|text)\/javascript/ },
+  // QS8-916: zonder de lijst installeert de worker niet, en opent de app niet offline.
+  { pad: '/sw-lijst.json', type: /application\/json/ },
 ];
 
 /**
@@ -132,6 +136,44 @@ export function beoordeelAntwoorden(antwoorden) {
     }
   }
 
+  return fouten;
+}
+
+/**
+ * Klopt de live schil met de lijst? — QS8-916 (security-review, M1).
+ *
+ * De worker installeert alleen als `sw.js` en `sw-lijst.json` hetzelfde bouw-id
+ * dragen en élk bestand door de toets komt: een afbeelding op type en grootte
+ * (de CDN hercodeert haar, QS8-1003), al het andere op zijn SHA-256. Lukt dat bij een bezoeker niet,
+ * dan zie je dat alleen in de console van die bezoeker: geen offline openen, en
+ * wie nog nooit een worker had kan geen meldingen aanzetten. Deze functie
+ * oordeelt over wat de deploy live ophaalde, op dezelfde manier als de worker.
+ *
+ * @param {{ lijst: unknown, swTekst: string, antwoorden: Record<string, { som: string, type: string | null, grootte: number } | null> }} live
+ *   `antwoorden` is per pad wat er live kwam, of `null` als dat geen 200 gaf.
+ */
+export function beoordeelSchil({ lijst, swTekst, antwoorden }) {
+  if (!lijst || typeof lijst !== 'object' || !Array.isArray(lijst.bestanden) || typeof lijst.bouw !== 'string') {
+    return ['/sw-lijst.json is geen lijst van de app-schil.'];
+  }
+  const fouten = [];
+  if (lijst.versie !== 1 || !lijst.bestanden.includes('/index.html') || !lijst.bestanden.every(isCanoniek)) {
+    fouten.push('/sw-lijst.json heeft een vorm die de worker weigert (versie, /index.html of een afwijkend pad).');
+  }
+  const bouwInSw = /^const BOUW = '([^']*)';$/m.exec(swTekst)?.[1];
+  if (bouwInSw !== lijst.bouw) {
+    fouten.push(`/sw.js draagt bouw "${bouwInSw ?? '(geen)'}", /sw-lijst.json bouw "${lijst.bouw}": geen enkele browser installeert.`);
+  }
+  for (const pad of lijst.bestanden) {
+    const live = antwoorden[pad];
+    if (live === undefined) fouten.push(`${pad} is niet opgevraagd.`);
+    else if (live === null) fouten.push(`${pad} gaf geen 200.`);
+    else if (/\.html$/i.test(pad) !== /text\/html/i.test(live.type ?? '')) {
+      fouten.push(`${pad} komt live als "${live.type ?? 'geen type'}"; de worker weigert dat.`);
+    } else if (isBeeld(pad)) {
+      if (!beeldKlopt(live.type, live.grootte)) fouten.push(`${pad} is live geen bruikbare afbeelding (${live.type ?? 'geen type'}, ${live.grootte} bytes).`);
+    } else if (live.som !== lijst.sommen?.[pad]) fouten.push(`${pad} is live een ander bestand dan de lijst noemt (cache van de host?).`);
+  }
   return fouten;
 }
 

@@ -20,6 +20,7 @@ import {
   BEWIJSFOTO_TEKSTEN,
   Body,
   Button,
+  Pictogramknop,
   Caption,
   Card,
   Field,
@@ -122,12 +123,12 @@ export default function Beoordelen() {
    *    hangen, telt door op een gratis tier.
    */
   useEffect(() => {
-    const stop = volgBeoordelingen(() => {
+    const stop = volgBeoordelingen(userId, () => {
       if (aanHetTypen) setVerouderd(true);
       else herlaad();
     });
     return stop;
-  }, [herlaad, aanHetTypen]);
+  }, [userId, herlaad, aanHetTypen]);
 
   return (
     <Screen title={t('beoordeling.titel')} terug={{ naar: '/' }}>
@@ -138,7 +139,7 @@ export default function Beoordelen() {
         isEmpty={(w) => w.rijen.length === 0}
         onRetry={herlaad}
         empty={{
-          title: t('beoordeling.leeg_titel'),
+          symbool: 'beoordelen', title: t('beoordeling.leeg_titel'),
           body: t('beoordeling.leeg_tekst'),
         }}
       >
@@ -152,7 +153,7 @@ export default function Beoordelen() {
             {verouderd ? (
               <Card nested>
                 <Body muted>{t('beoordelen.verouderd')}</Body>
-                <Button onPress={herlaad}>{t('beoordelen.verversen')}</Button>
+                <Pictogramknop glyph="refresh" accessibilityLabel={t('beoordelen.verversen')} onPress={herlaad} />
               </Card>
             ) : null}
 

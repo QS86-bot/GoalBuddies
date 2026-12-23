@@ -1,14 +1,16 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { useProfiel, type Profiel } from '@/modules/auth';
 import { t } from '@/shared/i18n';
 import { radius, space, useTheme } from '@/shared/theme';
 import { AsyncView, Body, Caption, focusRing, Subheading } from '@/shared/ui';
+import { heeftGrofteWijzer, raakminimum } from '@/shared/ui/raakmaat';
 import { Uiterlijkscherm } from '@/schermen/uiterlijk';
 
 import { AccountVerwijderen, Avatarkaart, Naamkaart } from './AccountPaneel';
+import { InstallerenPaneel } from './InstallerenPaneel';
 import { Blokkades, BuddyBijdrage, VindbaarInstelling } from './PrivacyPaneel';
 import {
   HerinneringInstelling,
@@ -100,6 +102,8 @@ function PaneelInhoud({ id, p, zet }: PaneelProps & { readonly id: OnderdeelId }
       return <VoorkeurenPaneel p={p} zet={zet} />;
     case 'meldingen':
       return <MeldingenPaneel p={p} zet={zet} />;
+    case 'installeren':
+      return <InstallerenPaneel />;
     case 'privacy':
       return <PrivacyPaneel p={p} zet={zet} />;
     case 'uiterlijk':
@@ -141,6 +145,7 @@ function Lijstrij({
       style={({ pressed }) => [
         styles.rij,
         {
+          minHeight: raakminimum(Platform.OS, heeftGrofteWijzer()),
           borderColor: actief ? theme.colors.accent : theme.colors.border,
           backgroundColor: theme.colors.panel,
           opacity: pressed ? 0.7 : 1,
@@ -190,7 +195,7 @@ function ProfielPaneel({ id }: { readonly id: OnderdeelId }) {
       data={profiel ?? undefined}
       isEmpty={() => false}
       onRetry={herlaad}
-      empty={{ title: t('profiel.leeg_titel'), body: t('profiel.leeg_tekst') }}
+      empty={{ symbool: 'onbekend', title: t('profiel.leeg_titel'), body: t('profiel.leeg_tekst') }}
     >
       {(p) => (
         <View style={styles.paneel}>
@@ -248,6 +253,5 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     padding: space.blokGap,
     gap: 2,
-    minHeight: 44,
   },
 });

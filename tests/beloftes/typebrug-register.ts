@@ -20,9 +20,10 @@
  *      3. een ingang waarvan het bestand de bewering niet meer draagt is rood (het register
  *         is verouderd; de ingang hoort weg).
  *
- * `BRUGGEN` was sinds 06-12-2026 leeg (de brug van QS8-784 verviel met de types na 0343) en draagt sinds QS8-827 de brug van
- * de weekpas achteraf, die wacht op de uitrol van 0346. Een ingang is `{ pad, sleutel, reden }`, en de sleutel
- * is een naam (functie, tabel of kolom) die de typen nog NIET kennen.
+ * `BRUGGEN` was sinds 10-12-2026 weer leeg: de brug van de weekpas achteraf (QS8-827) verviel met de types na de
+ * uitrol van 0344–0348 (de brug van QS8-784 verviel eerder, met de types na 0343). Sinds QS8-874 draagt hij de brug
+ * van de route naar een adempauze achteraf, die wacht op de uitrol van 0357. Een ingang is
+ * `{ pad, sleutel, reden }`, en de sleutel is een naam (functie, tabel of kolom) die de typen nog NIET kennen.
  *
  * Draait mee in `npm test` (`tests/beloftes/geen-verouderde-typebrug.test.ts`), en bewust niet
  * als eigen `*:controle`: die zou het poortstand-blok in `docs/WERKVOORRAAD.md` en het auditkop-blok
@@ -63,18 +64,9 @@ export interface Vondst {
   readonly tekst: string;
 }
 
-export const BRUGGEN: readonly Brug[] = [
-  {
-    pad: 'src/modules/goals/weekpas-achteraf.tijdelijk.ts',
-    sleutel: 'zet_weekpas_achteraf_in',
-    reden: 'migratie 0346 (QS8-756) staat nog niet op productie; na de uitrol `npm run types:db` en de brug weg (QS8-827)',
-  },
-  {
-    pad: 'src/modules/goals/weekpas-achteraf.tijdelijk.ts',
-    sleutel: 'open_weekpasvensters',
-    reden: 'migratie 0346 (QS8-756) staat nog niet op productie; de lezing van de open vensters (QS8-827)',
-  },
-];
+// Leeg sinds 22-12-2026 (QS8-853): prompt E rolde 0357–0366 uit en `npm run types:db` kent
+// alle zeven sleutels nu zelf, dus de vier bruggen zijn weg.
+export const BRUGGEN: readonly Brug[] = [];
 
 const BEWERINGEN = [
   /\bNogNietInTypes\b/,

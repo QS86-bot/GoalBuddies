@@ -1,6 +1,6 @@
 import { zetOntdekbaar, type Groep } from '@/modules/buddies';
 import { t } from '@/shared/i18n';
-import { Bevestiging, bevestigingen, Body, Button, Caption, Card, Subheading } from '@/shared/ui';
+import { Bevestiging, bevestigingen, Body, Button, Caption, Card, Sectie } from '@/shared/ui';
 
 import { useBevestigdeWissel } from './useBevestigdeWissel';
 
@@ -43,39 +43,39 @@ export function OntdekKaart({ groep, onGewijzigd }: Props) {
 
   return (
     <Card>
-      <Subheading>{t('ontdek.beheer_titel')}</Subheading>
-      <Body muted>{groep.ontdekbaar ? t('ontdek.beheer_aan') : t('ontdek.beheer_uit')}</Body>
-      <Body muted>{t('ontdek.beheer_uitleg')}</Body>
+      <Sectie kop={t('ontdek.beheer_titel')} hulp={t('ontdek.beheer_uitleg')}>
+        <Body muted>{groep.ontdekbaar ? t('ontdek.beheer_aan') : t('ontdek.beheer_uit')}</Body>
 
-      {/*
-        ⚠️ De twee voorwaarden staan hier als zin en in de database als CHECK (`groups_ontdekbaar_is_beschermd`,
-           `groups_ontdekbaar_heeft_categorie`). Dit scherm legt uit waarom de knop niets doet; het is niet wat
-           het tegenhoudt.
-      */}
-      {nietBeschermd ? <Caption danger>{t('ontdek.beheer_moet_beschermd_zijn')}</Caption> : null}
-      {groep.categorie === null ? <Caption danger>{t('ontdek.geen_categorie')}</Caption> : null}
+        {/*
+          ⚠️ De twee voorwaarden staan hier als zin en in de database als CHECK (`groups_ontdekbaar_is_beschermd`,
+             `groups_ontdekbaar_heeft_categorie`). Dit scherm legt uit waarom de knop niets doet; het is niet wat
+             het tegenhoudt.
+        */}
+        {nietBeschermd ? <Caption danger>{t('ontdek.beheer_moet_beschermd_zijn')}</Caption> : null}
+        {groep.categorie === null ? <Caption danger>{t('ontdek.geen_categorie')}</Caption> : null}
 
-      {wissel.vraag ? (
-        <Bevestiging
-          tekst={groep.ontdekbaar ? bevestigingen().groepVerbergen : bevestigingen().groepOntdekbaarMaken}
-          bezig={wissel.bezig}
-          fout={wissel.fout}
-          onBevestig={() => void zet(!groep.ontdekbaar)}
-          onAnnuleer={wissel.annuleer}
-        />
-      ) : (
-        <Button
-          variant="secundair"
-          block
-          disabled={!groep.ontdekbaar && (nietBeschermd || groep.categorie === null)}
-          onPress={wissel.open}
-        >
-          {groep.ontdekbaar ? t('ontdek.beheer_uitzetten') : t('ontdek.beheer_aanzetten')}
-        </Button>
-      )}
+        {wissel.vraag ? (
+          <Bevestiging
+            tekst={groep.ontdekbaar ? bevestigingen().groepVerbergen : bevestigingen().groepOntdekbaarMaken}
+            bezig={wissel.bezig}
+            fout={wissel.fout}
+            onBevestig={() => void zet(!groep.ontdekbaar)}
+            onAnnuleer={wissel.annuleer}
+          />
+        ) : (
+          <Button
+            variant="secundair"
+            block
+            disabled={!groep.ontdekbaar && (nietBeschermd || groep.categorie === null)}
+            onPress={wissel.open}
+          >
+            {groep.ontdekbaar ? t('ontdek.beheer_uitzetten') : t('ontdek.beheer_aanzetten')}
+          </Button>
+        )}
 
-      {!wissel.vraag && wissel.fout !== null ? <Caption danger>{wissel.fout}</Caption> : null}
-      {wissel.melding === null ? null : <Caption>{wissel.melding}</Caption>}
+        {!wissel.vraag && wissel.fout !== null ? <Caption danger>{wissel.fout}</Caption> : null}
+        {wissel.melding === null ? null : <Caption>{wissel.melding}</Caption>}
+      </Sectie>
     </Card>
   );
 }

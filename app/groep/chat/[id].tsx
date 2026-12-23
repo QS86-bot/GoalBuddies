@@ -35,7 +35,10 @@ import { toonKlokTijd, type TimeZone } from '@/shared/time';
 import {
   AsyncView,
   Body,
+  Bevestiging,
+  bevestigingen,
   Button,
+  Pictogramknop,
   Caption,
   Card,
   ChatRegel,
@@ -234,8 +237,8 @@ export default function GroepChat() {
     if (!id) return;
     // ⚠️ De opzegfunctie moet echt aangeroepen worden: een abonnement dat blijft
     //    hangen, telt door op een gratis tier.
-    return volgChat(id, verversNieuwste);
-  }, [id, verversNieuwste]);
+    return volgChat(userId, id, verversNieuwste);
+  }, [userId, id, verversNieuwste]);
 
   // ---------------------------------------------------------------------------
   // Terug in de tijd
@@ -276,6 +279,8 @@ export default function GroepChat() {
    *    donker. Vandaar één geopend bericht tegelijk in de state.
    */
   const [meldId, setMeldId] = useState<string | null>(null);
+  /** Het eigen bericht waar de weghaalvraag bij openstaat (QS8-912: niets verdwijnt zonder bevestiging). */
+  const [wegId, setWegId] = useState<string | null>(null);
   const [meldBezig, setMeldBezig] = useState(false);
   const [meldFout, setMeldFout] = useState<string | null>(null);
   const [gemeld, setGemeld] = useState<readonly string[]>([]);
@@ -350,7 +355,7 @@ export default function GroepChat() {
         isEmpty={(s) => s.groep === null}
         onRetry={verversNieuwste}
         empty={{
-          title: t('chat.geen_lid_titel'),
+          symbool: 'onbekend', title: t('chat.geen_lid_titel'),
           body:
             t('chat.geen_lid_tekst'),
         }}
@@ -428,7 +433,7 @@ export default function GroepChat() {
                     vanMij={regel.bericht.sender_id === userId}
                     tijd={toonKlokTijd(regel.bericht.created_at, tz, opmaaktaal())}
                     {...(regel.bericht.sender_id === userId
-                      ? { onWeghalen: () => void haalWeg(regel.bericht.id) }
+                      ? { onWeghalen: () => setWegId(regel.bericht.id) }
                       : { onMelden: () => setMeldId(regel.bericht.id) })}
                   />
                 )
@@ -445,6 +450,17 @@ export default function GroepChat() {
                   setMeldId(null);
                   setMeldFout(null);
                 }}
+              />
+            )}
+
+            {wegId === null ? null : (
+              <Bevestiging
+                tekst={bevestigingen().berichtWeghalen}
+                onBevestig={() => {
+                  void haalWeg(wegId);
+                  setWegId(null);
+                }}
+                onAnnuleer={() => setWegId(null)}
               />
             )}
 
@@ -536,17 +552,17 @@ function Invoer({
 
       <Bijlageknoppen keuze={keuze} />
 
-      <Button
-        variant="primair"
-        block
-        busy={bezig}
+      <Pictogramknop
+        glyph="send"
+        accessibilityLabel={t('chat.versturen')}
+        variant="accent"
+        laden={bezig}
         // ⚠️ Een bijlage zonder onderschrift is een volwaardig bericht — spiegel
         //    van `chat_messages_inhoud_vereist` (0024) en van `berichtSchema`.
+        //    Tijdens het versturen toont hij een spinner en neemt hij geen tik aan (`laden`).
         disabled={tekst.trim() === '' && keuze.bijlage === null}
         onPress={() => void verstuur()}
-      >
-        {t('chat.versturen')}
-      </Button>
+      />
     </View>
   );
 }
@@ -579,22 +595,22 @@ function Bijlageknoppen({ keuze }: { readonly keuze: Chatbijlagekeuze }) {
              iCloud of Drive moet komen. Zonder deze `busy` gebeurt er in die tijd
              niets zichtbaars en tikt de gebruiker nog eens.
         */}
-        <Button
-          variant="stil"
-          block
-          busy={keuze.bezig === 'foto'}
-          onPress={() => void keuze.kiesEenFoto()}
-        >
-          {t('chatfoto.knop')}
-        </Button>
-        <Button
-          variant="stil"
-          block
-          busy={keuze.bezig === 'doc'}
-          onPress={() => void keuze.kiesEenDocument()}
-        >
-          {t('chatdoc.knop')}
-        </Button>
+        <View style={styles.bijlagen}>
+          <Pictogramknop
+            glyph="image-plus"
+            accessibilityLabel={t('chatfoto.knop')}
+            laden={keuze.bezig === 'foto'}
+            disabled={keuze.bezig !== null}
+            onPress={() => void keuze.kiesEenFoto()}
+          />
+          <Pictogramknop
+            glyph="paperclip"
+            accessibilityLabel={t('chatdoc.knop')}
+            laden={keuze.bezig === 'doc'}
+            disabled={keuze.bezig !== null}
+            onPress={() => void keuze.kiesEenDocument()}
+          />
+        </View>
       </>
     );
   }
@@ -623,9 +639,11 @@ function Bijlageknoppen({ keuze }: { readonly keuze: Chatbijlagekeuze }) {
            je koos, dus hij klopt voor beide.
       */}
       <Caption>{t('bijlage.bewaartermijn', { dagen: BIJLAGE_BEWAARDAGEN })}</Caption>
-      <Button variant="stil" block onPress={keuze.haalWeg}>
-        {gekozen.soort === 'foto' ? t('chatfoto.weghalen') : t('chatdoc.weghalen')}
-      </Button>
+      <Pictogramknop
+        glyph="close"
+        accessibilityLabel={gekozen.soort === 'foto' ? t('chatfoto.weghalen') : t('chatdoc.weghalen')}
+        onPress={keuze.haalWeg}
+      />
     </>
   );
 }
@@ -634,4 +652,5 @@ const styles = StyleSheet.create({
   vult: { flex: 1 },
   rijen: { gap: space.blokGap - 6, paddingBottom: space.blokGap },
   invoer: { gap: space.blokGap - 6, paddingTop: space.blokGap - 6 },
+  bijlagen: { flexDirection: 'row', gap: space.blokGap - 6 },
 });

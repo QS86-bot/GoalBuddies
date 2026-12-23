@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { t } from '@/shared/i18n';
-import { space, useTheme } from '@/shared/theme';
+import { radius, space, useTheme } from '@/shared/theme';
 import { Body, Button, Card, FloorCeiling, Screen, Subheading } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -149,7 +149,7 @@ export default function Uitleg() {
 
 const styles = StyleSheet.create({
   balk: { flexDirection: 'row', gap: 5 },
-  segment: { flex: 1, height: 3, borderRadius: 2 },
+  segment: { flex: 1, height: 3, borderRadius: radius.sm },
   voorbeeld: { gap: 7, paddingTop: space.blokGap - 4 },
   // ⚠️ Gestapeld sinds QS8-438 en niet meer op een rij: er staan nu drie
   //    knoppen, en drie tekstlabels naast elkaar passen niet op een smalle

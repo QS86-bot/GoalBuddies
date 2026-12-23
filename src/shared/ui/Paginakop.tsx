@@ -1,12 +1,11 @@
-import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { getal, t } from '../i18n';
+import { getal, t, tAantal } from '../i18n';
 import { radius, space, useTheme } from '../theme';
 
-import { focusRing } from './a11y';
 import { streakLabel } from './metrics';
 import { streepProcent, type Voortgang } from './paginakop-vorm';
+import { Pictogramknop } from './Pictogramknop';
 import { Caption, Eyebrow, Heading } from './Text';
 
 /**
@@ -81,25 +80,14 @@ export function Streep({ voortgang }: { readonly voortgang: Voortgang }) {
 }
 
 function MeldingenKnop({ aantal, onOpen }: Paginameldingen) {
-  const theme = useTheme();
-  const [heeftFocus, setFocus] = useState(false);
-
+  // De bel met het getal ernaast; het getal draagt de stand, het label zegt het voluit (QS8-912).
   return (
-    <Pressable
+    <Pictogramknop
+      glyph="bell-outline"
+      tekst={String(getal(aantal, 0))}
       onPress={onOpen}
-      accessibilityRole="button"
-      accessibilityLabel={t('paginakop.meldingen', { aantal: getal(aantal, 0) })}
-      onFocus={() => setFocus(true)}
-      onBlur={() => setFocus(false)}
-      hitSlop={space.blokGap}
-      style={({ pressed }) => [
-        styles.knop,
-        { borderColor: theme.colors.border, opacity: pressed ? 0.6 : 1 },
-        focusRing(theme, heeftFocus),
-      ]}
-    >
-      <Caption muted={false}>{t('paginakop.meldingen_knop', { aantal: getal(aantal, 0) })}</Caption>
-    </Pressable>
+      accessibilityLabel={tAantal('paginakop.meldingen', aantal, { aantal: getal(aantal, 0) })}
+    />
   );
 }
 
@@ -110,10 +98,4 @@ const styles = StyleSheet.create({
   rechts: { flexDirection: 'row', alignItems: 'center', gap: space.blokGap },
   spoor: { height: 4, borderRadius: radius.pill, overflow: 'hidden' },
   vulling: { height: 4, borderRadius: radius.pill },
-  knop: {
-    borderWidth: 1,
-    borderRadius: radius.pill,
-    paddingVertical: 4,
-    paddingHorizontal: space.blokGap,
-  },
 });

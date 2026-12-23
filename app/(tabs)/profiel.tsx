@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -18,6 +18,7 @@ import {
   Avatar,
   Body,
   Button,
+  Pictogramknop,
   Caption,
   Card,
   Paginakop,
@@ -25,12 +26,13 @@ import {
   Subheading,
   useAsync,
   zetMeldingWacht,
+  Sectie,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 import { VragenlijstIngang } from '@/schermen/vragenlijst';
 
 /**
- * Profiel — jezelf, je ingangen naar statistieken en prestaties, en de ingang naar Instellingen.
+ * Profiel — jezelf en je ingangen naar statistieken en prestaties. Instellingen heeft sinds QS8-899 een eigen knop in het menu.
  *
  * ⚠️ Dit is de enige plek waar punten mogen staan. `points_ledger` en het
  *    puntentotaal zijn uitsluitend voor de eigenaar leesbaar (domeinregel 10):
@@ -54,7 +56,7 @@ export default function Profiel() {
         data={profiel ?? undefined}
         isEmpty={() => false}
         onRetry={herlaad}
-        empty={{ title: t('profiel.leeg_titel'), body: t('profiel.leeg_tekst') }}
+        empty={{ symbool: 'onbekend', title: t('profiel.leeg_titel'), body: t('profiel.leeg_tekst') }}
       >
         {(p) => (
           <View style={styles.blokken}>
@@ -85,7 +87,7 @@ export default function Profiel() {
 
                  Het kostte bovendien echt iets: `routewacht.ts` stuurt je van
                  `/aanmelden` naar `/` zodra je een sessie hebt, en het
-                 aanmeldscherm is de enige plek met de Apple- en Google-knop.
+                 aanmeldscherm is de enige plek met de Google-knop (zodra die aanstaat).
                  Uitloggen is dus de enige route daarheen, en die route was niet
                  te vinden.
 
@@ -109,13 +111,10 @@ export default function Profiel() {
                  die keuze bestaat niet. De uitleg blijft, de tegenspraak gaat weg.
             */}
             <Card>
-              <Subheading>{t('profiel.reeks_titel')}</Subheading>
-              <Caption>{t('profiel.reeks_uitleg')}</Caption>
+              <Sectie symbool="reeks" kop={t('profiel.reeks_titel')} hulp={t('profiel.reeks_uitleg')} />
             </Card>
 
-            <InstellingenIngang />
-
-            {/* ⚠️ QS8-817, besluit Quinten (variant B): direct onder Instellingen, voor iedereen. */}
+            {/* ⚠️ QS8-817, besluit Quinten (variant B): voor iedereen, zonder voorwaarde. Sinds QS8-899 staat hij direct onder de kaart Reeks. */}
             <VragenlijstIngang profiel={p} />
 
             <Ingangen />
@@ -123,18 +122,6 @@ export default function Profiel() {
         )}
       </AsyncView>
     </Screen>
-  );
-}
-
-/** De ingang naar Instellingen — QS8-754. De onderdelen staan in `src/schermen/instellingen`. */
-function InstellingenIngang() {
-  const router = useRouter();
-  return (
-    <Card>
-      <Subheading>{t('instellingen.ingang_titel')}</Subheading>
-      <Body muted>{t('instellingen.ingang_uitleg')}</Body>
-      <Button onPress={() => router.push('/instellingen')}>{t('instellingen.ingang_knop')}</Button>
-    </Card>
   );
 }
 
@@ -174,13 +161,14 @@ function Uitloggen() {
 
   return (
     <Card nested>
-      <Subheading>{t('profiel.uitloggen_kop')}</Subheading>
-      <AccountVanProfiel />
-      <Body muted>{t('profiel.uitloggen_uitleg')}</Body>
-      {fout === null ? null : <Caption danger>{fout}</Caption>}
-      <Button busy={bezig} onPress={() => void uitloggen()}>
-        {t('profiel.uitloggen_knop')}
-      </Button>
+      <Sectie symbool="uitloggen" kop={t('profiel.uitloggen_kop')}>
+        <AccountVanProfiel />
+        <Body muted>{t('profiel.uitloggen_uitleg')}</Body>
+        {fout === null ? null : <Caption danger>{fout}</Caption>}
+        <Button busy={bezig} onPress={() => void uitloggen()}>
+          {t('profiel.uitloggen_knop')}
+        </Button>
+      </Sectie>
     </Card>
   );
 }
@@ -210,44 +198,47 @@ function Ingangen() {
  */
 function OrganisatieIngang() {
   const router = useRouter();
+  // QS8-880: na het archiveren komt de beheerder hier, met één algemene zin. De parameter draagt geen naam.
+  const { organisatie } = useLocalSearchParams<{ organisatie?: string }>();
   const { data, loading, error, herlaad } = useAsync(() => fetchMijnOrganisaties(), []);
 
   return (
     <Card>
-      <Subheading>{t('organisatie.ingang_kop')}</Subheading>
-      <Body muted>{t('organisatie.ingang_uitleg')}</Body>
-      <AsyncView
-        loading={loading}
-        error={error}
-        data={data}
-        isEmpty={(rijen) => rijen.length === 0}
-        onRetry={herlaad}
-        empty={{ title: t('organisatie.ingang_kop'), body: t('organisatie.ingang_leeg') }}
-      >
-        {(rijen) => (
-          <View style={styles.keuzes}>
-            {rijen.map((organisatie) => (
-              <Button
-                key={organisatie.id}
-                variant="secundair"
-                onPress={() => router.push(`/organisatie/${organisatie.id}`)}
-              >
-                {organisatie.naam}
-              </Button>
-            ))}
-          </View>
-        )}
-      </AsyncView>
-      <View style={styles.keuzes}>
-        {ORGANISATIE_AANMAKEN_ZICHTBAAR ? (
-          <Button variant="stil" onPress={() => router.push('/organisatie/nieuw')}>
-            {t('organisatie.ingang_aanmaken')}
+      <Sectie symbool="organisaties" kop={t('organisatie.ingang_kop')} hulp={t('organisatie.ingang_uitleg')}>
+        {organisatie === 'gearchiveerd' ? <Caption>{t('organisatie.gearchiveerd_melding')}</Caption> : null}
+        <AsyncView
+          loading={loading}
+          error={error}
+          data={data}
+          isEmpty={(rijen) => rijen.length === 0}
+          onRetry={herlaad}
+          empty={{ title: t('organisatie.ingang_kop'), body: t('organisatie.ingang_leeg') }}
+        >
+          {(rijen) => (
+            <View style={styles.keuzes}>
+              {rijen.map((organisatie) => (
+                <Button
+                  key={organisatie.id}
+                  variant="secundair"
+                  onPress={() => router.push(`/organisatie/${organisatie.id}`)}
+                >
+                  {organisatie.naam}
+                </Button>
+              ))}
+            </View>
+          )}
+        </AsyncView>
+        <View style={styles.keuzes}>
+          {ORGANISATIE_AANMAKEN_ZICHTBAAR ? (
+            <Button variant="stil" onPress={() => router.push('/organisatie/nieuw')}>
+              {t('organisatie.ingang_aanmaken')}
+            </Button>
+          ) : null}
+          <Button variant="stil" onPress={() => router.push('/organisatie/deelnemen')}>
+            {t('organisatie.ingang_deelnemen')}
           </Button>
-        ) : null}
-        <Button variant="stil" onPress={() => router.push('/organisatie/deelnemen')}>
-          {t('organisatie.ingang_deelnemen')}
-        </Button>
-      </View>
+        </View>
+      </Sectie>
     </Card>
   );
 }
@@ -259,11 +250,11 @@ function GroepsProfielIngang() {
   if (!userId) return null;
   return (
     <Card>
-      <Subheading>{t('profiel_ander.titel_zelf')}</Subheading>
-      <Body muted>{t('profiel_ander.uitleg_zelf')}</Body>
-      <Button variant="stil" onPress={() => router.push(`/mensen/${userId}`)}>
-        {t('profiel_ander.ingang_zelf')}
-      </Button>
+      <Sectie symbool="zoZietJeGroepJe" kop={t('profiel_ander.titel_zelf')} hulp={t('profiel_ander.uitleg_zelf')}>
+        <Button variant="stil" onPress={() => router.push(`/mensen/${userId}`)}>
+          {t('profiel_ander.ingang_zelf')}
+        </Button>
+      </Sectie>
     </Card>
   );
 }
@@ -273,9 +264,9 @@ function PrestatiesIngang() {
   const router = useRouter();
   return (
     <Card>
-      <Subheading>{t('prestaties.ingang_titel')}</Subheading>
-      <Body muted>{t('prestaties.ingang_uitleg')}</Body>
-      <Button onPress={() => router.push('/prestaties')}>{t('prestaties.ingang_knop')}</Button>
+      <Sectie symbool="prestaties" kop={t('prestaties.ingang_titel')} hulp={t('prestaties.ingang_uitleg')}>
+        <Pictogramknop glyph="trophy-outline" accessibilityLabel={t('prestaties.ingang_knop')} onPress={() => router.push('/prestaties')} />
+      </Sectie>
     </Card>
   );
 }
@@ -285,9 +276,9 @@ function StatistiekIngang() {
   const router = useRouter();
   return (
     <Card>
-      <Subheading>{t('statistiek.ingang_titel')}</Subheading>
-      <Body muted>{t('statistiek.ingang_uitleg')}</Body>
-      <Button onPress={() => router.push('/statistiek')}>{t('statistiek.ingang_knop')}</Button>
+      <Sectie symbool="statistiek" kop={t('statistiek.ingang_titel')} hulp={t('statistiek.ingang_uitleg')}>
+        <Pictogramknop glyph="chart-line" accessibilityLabel={t('statistiek.ingang_knop')} onPress={() => router.push('/statistiek')} />
+      </Sectie>
     </Card>
   );
 }
@@ -340,11 +331,10 @@ function MeldingenIngang() {
   if (error !== null) {
     return (
       <Card>
-        <Subheading>{t('meldingen.ingang_kop')}</Subheading>
-        <Body muted>{t('meldingen.ingang_storing')}</Body>
-        <Button variant="stil" onPress={herlaad}>
-          {t('meldingen.ingang_opnieuw')}
-        </Button>
+        <Sectie symbool="meldingen" kop={t('meldingen.ingang_kop')}>
+          <Body muted>{t('meldingen.ingang_storing')}</Body>
+          <Pictogramknop glyph="refresh" accessibilityLabel={t('meldingen.ingang_opnieuw')} onPress={herlaad} />
+        </Sectie>
       </Card>
     );
   }
@@ -353,9 +343,10 @@ function MeldingenIngang() {
 
   return (
     <Card>
-      <Subheading>{t('meldingen.ingang_kop')}</Subheading>
-      <Body muted>{t('meldingen.ingang_tekst')}</Body>
-      <Button onPress={() => router.push('/meldingen')}>{t('meldingen.ingang_knop')}</Button>
+      <Sectie symbool="meldingen" kop={t('meldingen.ingang_kop')}>
+        <Body muted>{t('meldingen.ingang_tekst')}</Body>
+        <Pictogramknop glyph="bell-outline" accessibilityLabel={t('meldingen.ingang_knop')} onPress={() => router.push('/meldingen')} />
+      </Sectie>
     </Card>
   );
 }

@@ -1,8 +1,10 @@
 import { StyleSheet, View } from 'react-native';
 
-import { t } from '../i18n';
-import { Button } from './Button';
-import { Body, Caption, Subheading } from './Text';
+import { t, tAantal } from '../i18n';
+import { Pictogramknop } from './Pictogramknop';
+import { Regel, Regellijst } from './Regel';
+import { Sectie } from './Sectie';
+import { Caption } from './Text';
 
 /**
  * Het weekplan onder een doel — QS8-203, migratie 0138.
@@ -61,47 +63,22 @@ export function Weekplanblok({
   onVerwijder,
   onSchuif,
 }: Props) {
+  // ⚠️ QS8-898: de kop, de uitleg en de lege staat staan op één ingesprongen x (`Sectie`), en elke stap is een
+  //    `Regel` met een open ring in het vak links: een geplande stap is nog geen weekdoel en heeft geen stand.
+  //    ⚠️ Onwrikbare regel 16: een lege staat en geen leeg vlak. En hij legt uit wat een plan ís, want dit is het
+  //    enige scherm waar dat begrip voorkomt.
   return (
-    <View style={styles.blok}>
-      <Subheading>{t('weekplan.kop')}</Subheading>
-
-      {stappen.length === 0 ? (
-        // ⚠️ Onwrikbare regel 16: een lege staat en geen leeg vlak. En hij legt
-        //    uit wat een plan ís, want dit is het enige scherm waar dat begrip
-        //    voorkomt.
-        <Body muted>{t('weekplan.leeg')}</Body>
-      ) : (
+    <Sectie symbool="weekplan" kop={t('weekplan.kop')} hulp={stappen.length === 0 ? t('weekplan.leeg') : t('weekplan.uitleg')}>
+      {stappen.length === 0 ? null : (
         <>
-          <Caption>{t('weekplan.uitleg')}</Caption>
-
-          {stappen.map((stap, i) => (
-            <View key={stap.id} style={styles.stap}>
-              <Body>{stap.title}</Body>
-              <Caption>
-                {i === 0
-                  ? t('weekplan.eerstvolgende')
-                  : t('weekplan.over_weken', { weken: i })}
-              </Caption>
-
-              {stap.floor_text === null ? null : (
-                <Caption>{t('weekdoel.vloer_regel', { tekst: stap.floor_text })}</Caption>
-              )}
-              {stap.ceiling_text === null ? null : (
-                <Caption>{t('weekdoel.plafond_regel', { tekst: stap.ceiling_text })}</Caption>
-              )}
-
-              <Stapknoppen
-                stap={stap}
-                eerste={i === 0}
-                laatste={i === stappen.length - 1}
-                bezig={bezig !== null}
-                onStartNu={onStartNu}
-                onBewerk={onBewerk}
-                onVerwijder={onVerwijder}
-                onSchuif={onSchuif}
-              />
-            </View>
-          ))}
+          <Stappenlijst
+            stappen={stappen}
+            bezig={bezig !== null}
+            onStartNu={onStartNu}
+            onBewerk={onBewerk}
+            onVerwijder={onVerwijder}
+            onSchuif={onSchuif}
+          />
 
           {/*
             ⚠️ Deze zin is de kern van het ontwerp en niet een geruststelling.
@@ -111,13 +88,68 @@ export function Weekplanblok({
           <Caption>{t('weekplan.kost_niets')}</Caption>
         </>
       )}
-    </View>
+    </Sectie>
+  );
+}
+
+/** De geplande stappen: elke stap is een `Regel` met een open ring in het vak links. */
+function Stappenlijst({
+  stappen,
+  bezig,
+  onStartNu,
+  onBewerk,
+  onVerwijder,
+  onSchuif,
+}: {
+  readonly stappen: readonly WeekplanRegel[];
+  readonly bezig: boolean;
+  readonly onStartNu: (id: string) => void;
+  readonly onBewerk: (id: string) => void;
+  readonly onVerwijder: (id: string) => void;
+  readonly onSchuif: (id: string, richting: 'omhoog' | 'omlaag') => void;
+}) {
+  return (
+    <Regellijst>
+      {stappen.map((stap, i) => (
+        <Regel
+          key={stap.id}
+          markering={{ soort: 'stip', toon: 'neutral', vorm: 'ring' }}
+          titel={stap.title}
+          meta={<Stapmeta stap={stap} volgnummer={i} />}
+          acties={
+            <Stapknoppen
+              stap={stap}
+              eerste={i === 0}
+              laatste={i === stappen.length - 1}
+              bezig={bezig}
+              onStartNu={onStartNu}
+              onBewerk={onBewerk}
+              onVerwijder={onVerwijder}
+              onSchuif={onSchuif}
+            />
+          }
+        />
+      ))}
+    </Regellijst>
+  );
+}
+
+/** De gedempte regels onder een stap: wanneer, en de vloer en het plafond als die er zijn. */
+function Stapmeta({ stap, volgnummer }: { readonly stap: WeekplanRegel; readonly volgnummer: number }) {
+  return (
+    <>
+      <Caption>
+        {volgnummer === 0 ? t('weekplan.eerstvolgende') : tAantal('weekplan.over_weken', volgnummer, { weken: volgnummer })}
+      </Caption>
+      {stap.floor_text === null ? null : <Caption>{t('weekdoel.vloer_regel', { tekst: stap.floor_text })}</Caption>}
+      {stap.ceiling_text === null ? null : (
+        <Caption>{t('weekdoel.plafond_regel', { tekst: stap.ceiling_text })}</Caption>
+      )}
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  blok: { gap: 7 },
-  stap: { gap: 3 },
   knoppen: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
 });
 
@@ -157,54 +189,45 @@ function Stapknoppen({
              op te hoeven wachten. De rest schuift niet op; alleen deze
              rij is verbruikt.
         */}
-        <Button
-          variant="stil"
+        <Pictogramknop
+          glyph="play"
           disabled={bezig}
+          tekst={t('weekplan.start_nu')}
           accessibilityLabel={t('weekplan.start_nu_label', { titel: stap.title })}
           onPress={() => onStartNu(stap.id)}
-        >
-          {t('weekplan.start_nu')}
-        </Button>
+        />
 
         {eerste ? null : (
-          <Button
-            variant="stil"
+          <Pictogramknop
+            glyph="arrow-up"
             disabled={bezig}
             accessibilityLabel={t('weekplan.omhoog_label', { titel: stap.title })}
             onPress={() => onSchuif(stap.id, 'omhoog')}
-          >
-            {t('weekplan.omhoog')}
-          </Button>
+          />
         )}
 
         {laatste ? null : (
-          <Button
-            variant="stil"
+          <Pictogramknop
+            glyph="arrow-down"
             disabled={bezig}
             accessibilityLabel={t('weekplan.omlaag_label', { titel: stap.title })}
             onPress={() => onSchuif(stap.id, 'omlaag')}
-          >
-            {t('weekplan.omlaag')}
-          </Button>
+          />
         )}
 
-        <Button
-          variant="stil"
+        <Pictogramknop
+          glyph="pencil-outline"
           disabled={bezig}
           accessibilityLabel={t('weekplan.bijstellen_label', { titel: stap.title })}
           onPress={() => onBewerk(stap.id)}
-        >
-          {t('weekplan.bijstellen')}
-        </Button>
+        />
 
-        <Button
-          variant="stil"
+        <Pictogramknop
+          glyph="close"
           disabled={bezig}
           accessibilityLabel={t('weekplan.verwijder_label', { titel: stap.title })}
           onPress={() => onVerwijder(stap.id)}
-        >
-          {t('weekplan.verwijder')}
-        </Button>
+        />
       </View>
   );
 }
