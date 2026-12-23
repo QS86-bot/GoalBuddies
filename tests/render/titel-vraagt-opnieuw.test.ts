@@ -8,7 +8,7 @@ import { renderScherm, routeParams, router, ruimAllesOp, type GerenderdScherm } 
  * Doel bewerken stelt de gezondheidsvraag opnieuw als de titel verandert — QS8-980.
  *
  * ⚠️ Het echte scherm met de echte datalaag; alleen de client is nagebootst. Zo is te zien wat er in welke volgorde naar de
- *    database gaat, en dat is de belofte: eerst de titel (die wist het oude antwoord, 0370), dan pas het nieuwe antwoord.
+ *    database gaat, en dat is de belofte: eerst de titel (die wist het oude antwoord, 0395), dan pas het nieuwe antwoord.
  *
  * IJKING: zie de tabel in `docs/decisions/2026-12-23-een-andere-titel-vraagt-opnieuw.md`.
  */

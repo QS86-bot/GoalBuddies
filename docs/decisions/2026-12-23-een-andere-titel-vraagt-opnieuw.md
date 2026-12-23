@@ -1,6 +1,6 @@
 # Een andere titel vraagt de gezondheidsvraag opnieuw
 
-**Datum:** 23-12-2026 · **Issue:** QS8-980 · **Migratie:** 0370 · **Besluit:** Quinten, 23-12-2026, via Orchestrator B (T1 t/m T8 en V1, telkens optie a; afdrukken 1 t/m 4 akkoord)
+**Datum:** 23-12-2026 · **Issue:** QS8-980 · **Migratie:** 0395 · **Besluit:** Quinten, 23-12-2026, via Orchestrator B (T1 t/m T8 en V1, telkens optie a; afdrukken 1 t/m 4 akkoord)
 
 Iemand antwoordt "nee" op de gezondheidsvraag en maakt er daarna "Stoppen met drinken" van. Het "nee" ging over een
 andere titel, maar gold door voor de groepskoppeling en het buddy zoeken.
@@ -41,7 +41,7 @@ verlopen is; wie er een vergeet, laat door. Bijkomend: er blijft geen gezondheid
 ## Ontkoppelen pakt nu eerst het doel
 
 De titelwijziging houdt `goals` vast en wist dan de bevestiging. Ontkoppelen deed het andersom: de cascade wiste de bevestiging,
-en `noteer_ontkoppeling()` raakte daarna `goals`. Dat gaf een deadlock (gevonden door de security-review, daarna gemeten). 0370 zet
+en `noteer_ontkoppeling()` raakte daarna `goals`. Dat gaf een deadlock (gevonden door de security-review, daarna gemeten). 0395 zet
 bij ontkoppelen daarom eerst het doel vast.
 
 ## IJKING

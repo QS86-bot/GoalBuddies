@@ -11,6 +11,6 @@ De gezondheidsvraag komt terug als de titel van een doel verandert. 390 breed, d
 
 Afdruk 1 en 2 zijn na de merge van main pixelgelijk. Afdruk 3 verschilt nu alleen in de kaart Deadline eronder (QS8-1000).
 
-**Wat dit is:** de webexport van deze branch in Chromium, tegen de lokale database met alle migraties t/m 0370.
+**Wat dit is:** de webexport van deze branch in Chromium, tegen de lokale database met alle migraties t/m 0395.
 
 **Wat dit niet is:** de aanmelding is nagebootst. iOS en Android zijn niet gemeten.

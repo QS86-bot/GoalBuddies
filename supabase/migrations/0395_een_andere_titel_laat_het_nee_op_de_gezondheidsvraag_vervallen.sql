@@ -1,4 +1,4 @@
--- 0370_een_andere_titel_laat_het_nee_op_de_gezondheidsvraag_vervallen.sql — QS8-980: krijgt een doel een andere titel, dan vervalt "nee" of "liever niet" op de gezondheidsvraag en is het doel weer onbeantwoord; de bevestiging per groep vervalt altijd
+-- 0395_een_andere_titel_laat_het_nee_op_de_gezondheidsvraag_vervallen.sql — QS8-980: krijgt een doel een andere titel, dan vervalt "nee" of "liever niet" op de gezondheidsvraag en is het doel weer onbeantwoord; de bevestiging per groep vervalt altijd
 --
 -- ⚠️ **Draait na 0367, 0368 en 0369.** Zie `docs/DEPLOY.md`.
 --

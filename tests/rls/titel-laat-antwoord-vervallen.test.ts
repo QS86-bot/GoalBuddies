@@ -4,7 +4,7 @@ import { proefCode, proefId } from './proefid';
 import { psql, psqlMetInvoer, psqlParallel, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * Een andere titel laat "nee" en "liever niet" op de gezondheidsvraag vervallen — QS8-980, migratie 0370.
+ * Een andere titel laat "nee" en "liever niet" op de gezondheidsvraag vervallen — QS8-980, migratie 0395.
  *
  * De belofte staat op de naad en niet op de tabel: **na een andere titel komt het doel bij niemand nieuw terecht tot er
  * opnieuw geantwoord is.** Daarom vragen de tests het aan de koppeling, de zoekrij en de matcher zelf.
@@ -60,7 +60,7 @@ function weigert(...stappen: string[]): string {
   return 'er werd niets geweigerd';
 }
 
-describe.skipIf(!STACK)('een andere titel laat het antwoord vervallen (0370)', () => {
+describe.skipIf(!STACK)('een andere titel laat het antwoord vervallen (0395)', () => {
   it.each(['nee', 'liever_niet'])('"%s" vervalt, en daarna kan het doel niet nieuw naar een groep', (keuze) => {
     expect(speel(als(A), antwoord(keuze), titel('Stoppen met drinken'), ANTWOORD)).toEqual(['antwoord=geen']);
     // Zonder de titelwijziging lukt dezelfde koppeling wel: de weigering komt dus van de titel.
@@ -141,7 +141,7 @@ describe.skipIf(!STACK)('een andere titel laat het antwoord vervallen (0370)', (
   });
 });
 
-describe.skipIf(!STACK)('een titelwijziging die nog loopt (0370)', () => {
+describe.skipIf(!STACK)('een titelwijziging die nog loopt (0395)', () => {
   const ruimOp = () => psql(`delete from auth.users where id in ('${A}', '${B}'); delete from groups where id = '${GROEP}';`);
   afterAll(ruimOp);
 

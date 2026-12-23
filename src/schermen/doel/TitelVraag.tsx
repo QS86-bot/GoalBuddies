@@ -29,7 +29,7 @@ export function TitelVraag({
   );
 }
 
-/** Welke groepen de nieuwe titel zien. Staat er ook bij een "ja" dat blijft: de bevestiging per groep vervalt dan (0370). */
+/** Welke groepen de nieuwe titel zien. Staat er ook bij een "ja" dat blijft: de bevestiging per groep vervalt dan (0395). */
 export function TitelGroepen({ groepen }: { readonly groepen: readonly DoelGroep[] }) {
   if (groepen.length === 0) return null;
   const namen = groepen.map((g) => g.name).join(', ');
