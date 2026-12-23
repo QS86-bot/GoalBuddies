@@ -19,7 +19,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { addDays, localDateIn, now, userCycle } from '../../src/shared/time';
 import type { Tables } from '../../src/lib/database.types';
-import { adminDb, createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import { adminDb, createTestUser, koppelDoel, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 
 const SETUP_TIMEOUT = 240_000;
 const TEST_TIMEOUT = 60_000;
@@ -90,9 +90,7 @@ describe.skipIf(!rlsTestsConfigured).each([
     if (doel.error) throw new Error(`doel: ${doel.error.message}`);
     doelId = doel.data.id;
 
-    const link = await anna.db
-      .from('goal_group_links')
-      .insert({ goal_id: doelId, group_id: groepId });
+    const link = await koppelDoel(anna.db, { goal_id: doelId, group_id: groepId });
     if (link.error) throw new Error(`koppeling: ${link.error.message}`);
   }, SETUP_TIMEOUT);
 
