@@ -45,6 +45,8 @@ export const en: Record<Sleutel, string> = {
   // ⚠️ Migration 0387 (QS8-926, B66). About the group: no {naam}, no title, no week.
   'systeembericht.approval_required_on': 'A completion in this group needs a buddy to approve it again.',
   'systeembericht.approval_required_off': 'A completion in this group no longer needs a buddy to approve it.',
+  'systeembericht.approval_rule_changed':
+    "{naam} changed this group's approval rule. A week that was already submitted keeps the rule it had then.",
   'systeembericht.organisatie_gearchiveerd': '{actor} archived the organisation.',
   'systeembericht.organisatie_gearchiveerd_zonder_naam': 'An admin archived the organisation.',
   'systeembericht.team_goal_completed': 'The team completed a team goal.',
