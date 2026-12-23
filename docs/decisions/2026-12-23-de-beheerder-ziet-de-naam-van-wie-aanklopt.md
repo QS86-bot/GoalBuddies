@@ -1,6 +1,6 @@
 # De beheerder ziet de naam van wie aanklopt (QS8-1028)
 
-**Datum:** 23-12-2026 · **Besluit:** Quinten, optie A op QS8-1028 · **Migratie:** 0420 (voorlopig nummer)
+**Datum:** 23-12-2026 · **Besluit:** Quinten, optie A op QS8-1028 · **Migratie:** 0425 (voorlopig nummer)
 
 ## Wat er was
 
@@ -32,7 +32,7 @@ hint onder het berichtveld:
    blokkeert, zijn naam daar anders voorgoed liet staan: aannemen weigert dan met `blocked`. De functie sluit daarom
    uit wat `blokkade_met_groep()` raakt, dezelfde toets als bij het aannemen. Dat versmalt het besluit en verruimt het
    niet.
-6. **Een aanvrager trekt zijn aanvraag zelf in** (besluit Quinten 23-12-2026, reactie op QS8-1028; migratie 0421,
+6. **Een aanvrager trekt zijn aanvraag zelf in** (besluit Quinten 23-12-2026, reactie op QS8-1028; migratie 0429,
    voorlopig nummer). Er was geen route: `group_join_requests` heeft geen update- of deletepolicy voor de aanvrager.
    `trek_lidmaatschapsaanvraag_in(p_group_id)` zet zijn eigen openstaande aanvraag op de nieuwe status `withdrawn`;
    daarmee valt ze buiten `aanvragers_van_groep()` en ziet de beheerder de naam meteen niet meer. **Geen delete**: de
@@ -41,7 +41,7 @@ hint onder het berichtveld:
    aanvraag is niet in te trekken (`not_pending`), en `beslis_lidmaatschapsverzoek()` op een ingetrokken aanvraag geeft
    `already_decided`. De knop staat in twee stappen op de kaart in de zoeklijst; de tekst gaat eerst met afdrukken
    langs Quinten.
-7. **Typebrug** `src/modules/buddies/aanvragers.tijdelijk.ts` tot 0420 en 0421 op productie staan en `types:db` gedraaid is.
+7. **Typebrug** `src/modules/buddies/aanvragers.tijdelijk.ts` tot 0425 en 0429 op productie staan en `types:db` gedraaid is.
 
 ## Wat het niet is
 

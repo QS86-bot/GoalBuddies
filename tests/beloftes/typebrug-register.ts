@@ -70,7 +70,7 @@ export const BRUGGEN: readonly Brug[] = [
   {
     pad: 'src/modules/buddies/aanvragers.tijdelijk.ts',
     sleutel: 'aanvragers_van_groep',
-    reden: 'migratie 0420 (QS8-1028) staat nog niet op productie; de naam van een onbekende aanvrager',
+    reden: 'migratie 0425 (QS8-1028) staat nog niet op productie; de naam van een onbekende aanvrager',
   },
   {
     pad: 'src/modules/buddies/porren.tijdelijk.ts',

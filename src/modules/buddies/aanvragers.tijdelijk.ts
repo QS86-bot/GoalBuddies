@@ -5,13 +5,13 @@ import type { Json } from '../../lib/database.types';
 import { supabase } from '../../lib/supabase';
 
 /**
- * De typebrug van `aanvragers_van_groep()` (0420) en `trek_lidmaatschapsaanvraag_in()` (0421) — QS8-1028.
+ * De typebrug van `aanvragers_van_groep()` (0425) en `trek_lidmaatschapsaanvraag_in()` (0429) — QS8-1028.
  *
- * ⚠️ **Tijdelijk.** Migraties 0420 en 0421 staan nog niet op productie, dus de functies staan nog niet in de gegenereerde typen
+ * ⚠️ **Tijdelijk.** Migraties 0425 en 0429 staan nog niet op productie, dus de functies staan nog niet in de gegenereerde typen
  *    (`src/lib/database.types.ts`). Dat bestand werk je niet met de hand bij (CLAUDE.md, QS8-569);
  *    `tests/beloftes/typebrug-register.ts` wordt rood zodra de typen de naam wél kennen.
  *
- * ⚠️ **Vervolgstap na de uitrol van 0420:** `npm run types:db`, dan dit bestand weg, `aanvragersDb()` vervangen door
+ * ⚠️ **Vervolgstap na de uitrol van 0425:** `npm run types:db`, dan dit bestand weg, `aanvragersDb()` vervangen door
  *    `supabase()` in `ontdekken.ts`, de ingang uit `BRUGGEN` en de rij uit `ZONDER_TOETS` in
  *    `tests/beloftes/typecorrecties.test.ts`.
  *
@@ -29,7 +29,7 @@ export type AanvragersDatabase = Omit<Gecorrigeerd, 'public'> & {
         readonly Args: { p_group_id: string };
         readonly Returns: readonly AanvragerRij[];
       };
-      /** Migratie 0421. */
+      /** Migratie 0429. */
       readonly trek_lidmaatschapsaanvraag_in: {
         readonly Args: { p_group_id: string };
         readonly Returns: Json;
@@ -38,7 +38,7 @@ export type AanvragersDatabase = Omit<Gecorrigeerd, 'public'> & {
   };
 };
 
-/** Dezelfde client als `supabase()`, met de RPC van 0420 erbij. */
+/** Dezelfde client als `supabase()`, met de RPC van 0425 erbij. */
 export function aanvragersDb(): SupabaseClient<AanvragersDatabase> {
   return supabase() as unknown as SupabaseClient<AanvragersDatabase>;
 }

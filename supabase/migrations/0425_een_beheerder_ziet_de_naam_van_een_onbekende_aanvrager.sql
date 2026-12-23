@@ -1,4 +1,4 @@
--- 0420_een_beheerder_ziet_de_naam_van_een_onbekende_aanvrager.sql — de naam van wie aanklopt, voor de beheerder, zolang de aanvraag openstaat (QS8-1028)
+-- 0425_een_beheerder_ziet_de_naam_van_een_onbekende_aanvrager.sql — de naam van wie aanklopt, voor de beheerder, zolang de aanvraag openstaat (QS8-1028)
 --
 -- ⚠️ VOORLOPIG NUMMER. B175 heeft 0419; de batchsessie hernummert zo nodig
 --    (`npm run migratie:hernummer`).

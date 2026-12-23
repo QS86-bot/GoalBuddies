@@ -1,6 +1,6 @@
--- 0421_een_aanvrager_trekt_zijn_aanvraag_in.sql — wie lidmaatschap aanvroeg, kan dat terugnemen, en dan verdwijnt zijn naam bij de beheerder (QS8-1028)
+-- 0429_een_aanvrager_trekt_zijn_aanvraag_in.sql — wie lidmaatschap aanvroeg, kan dat terugnemen, en dan verdwijnt zijn naam bij de beheerder (QS8-1028)
 --
--- ⚠️ VOORLOPIG NUMMER, net als 0420 op deze tak. De batch hernummert
+-- ⚠️ VOORLOPIG NUMMER, net als 0425 op deze tak. De batch hernummert
 --    (`npm run migratie:hernummer`).
 --
 -- ROLLBACK-PAD:
@@ -31,7 +31,7 @@
 --    kost een nieuwe aanvraag, anders is de dagrem met twee tikken te omzeilen.
 --
 -- ⚠️ **"Meteen weg bij de beheerder" volgt uit wat er al staat.**
---    `aanvragers_van_groep()` (0420) en de lijst in de app lezen alleen
+--    `aanvragers_van_groep()` (0425) en de lijst in de app lezen alleen
 --    `pending`; `beslis_lidmaatschapsverzoek()` weigert alles wat niet `pending`
 --    is met `already_decided`. Er hoeft daar niets te veranderen, en de test op
 --    de naad bewijst het.

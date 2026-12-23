@@ -11,7 +11,7 @@ import {
 } from './harness';
 
 /**
- * Een beheerder ziet de naam van een onbekende aanvrager — QS8-1028, migratie 0420 (regel 18, de naad).
+ * Een beheerder ziet de naam van een onbekende aanvrager — QS8-1028, migratie 0425 (regel 18, de naad).
  *
  * Besluit Quinten 23-12-2026 (optie A): alleen zolang de aanvraag `pending` is, alleen voor een actieve beheerder, en via
  * `aanvragers_van_groep()` die alleen `request_id` en `display_name` teruggeeft. Elke toets loopt met een echt JWT door de
@@ -259,7 +259,7 @@ describe.runIf(rlsTestsConfigured)('aanvragers_van_groep: de naam van een onbeke
 });
 
 /**
- * Intrekken — QS8-1028, besluit Quinten 23-12-2026, migratie 0421: "zijn naam verdwijnt dan meteen bij de beheerder".
+ * Intrekken — QS8-1028, besluit Quinten 23-12-2026, migratie 0429: "zijn naam verdwijnt dan meteen bij de beheerder".
  *
  * ⚠️ **Met de hand gebroken** (📏 23-12-2026, lokale stack), één mutatie per grendel, daarna hersteld:
  *    A. `and user_id = (select auth.uid())` weg in `trek_lidmaatschapsaanvraag_in()` → "een ander kan hem niet intrekken" rood.
