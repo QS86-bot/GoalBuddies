@@ -1,6 +1,6 @@
 # Het AI-budget geldt ook bij de start van een job
 
-QS8-1004, migratie `0367`. De poort werkt zonder deploy van de Doelcoach.
+QS8-1004, migratie `0367`. ⚠️ Er hoort een deploy bij: **Edge Function `doelcoach` deployen bij E2**. De poort in de database werkt ook met de oude versie; de melding en het boeken bij een mislukking niet.
 
 ## 1. Wat er misging
 
@@ -30,15 +30,24 @@ Het is dus niet alleen een race: ook na elkaar starten kwam op 88 cent uit.
 
 **Afgewezen: het voorschot verhogen naar 8,8 cent.** Dan passen er nog vier aanvragen in een dag, ook voor wie gewone jobs draait.
 
+**Twee besluiten van Quinten, 23-12-2026** (doorgegeven via orchestrator B):
+
+- **Bij een geweigerde start leest de gebruiker meteen de bestaande budgetzin.** De Doelcoach zet de job op `failed` met de tekst van `coach.daglimiet`, in de taal van het profiel. Zonder dat keek het scherm twee minuten naar een job die nooit loopt.
+- **Een mislukte maar betaalde job boekt zijn echte bedrag** als Anthropic het verbruik meestuurt: een afgekapt antwoord, een weigering, een antwoord zonder tekst of zonder geldige JSON. Bij een time-out of een storing is er geen bedrag en telt hij voor 3 cent.
+
+**Gevonden door de security-review: de invoer was in de prompt niet begrensd.** De database begrenst de invoer op 8.000 tekens, maar de Doelcoach zette hem met inspringing in de prompt. 📏 Nagemeten: een diep geneste invoer van 7.801 tekens werd 7.820.502 tekens. De invoer gaat nu zonder inspringing mee. ⚠️ Dit deel werkt pas na de deploy.
+
+⚠️ Een geweigerde start telt daarna zelf voor 3 cent, net als een job die op de gezondheidsvraag geweigerd is. Dat remt het herhalen.
+
 ## 3. Wat dit niet dicht
 
 - **Een job ouder dan een dag** valt buiten het venster en telt na de start niet mee. Dat dicht QS8-979. Die moet eerst of tegelijk landen.
-- **Een betaalde job die op `failed` eindigt** telt voor 3 cent, ook als Anthropic het verbruik meestuurde. Gelezen in de code, niet gemeten. Dit ligt als vraag bij Quinten.
-- **Wat iemand ziet bij een geweigerde start.** De Doelcoach antwoordt met 409 en de job blijft op `queued`. Het scherm wacht dan ongeveer twee minuten en zegt dat het te lang duurt. Ook dit ligt bij Quinten.
-- **8,8 cent is een berekening en geen meting.** De uitvoer is begrensd door `MAX_TOKENS`; de invoer is op 4.000 tokens geschat (0182).
+- **Een aanroep die op de time-out van 30 seconden stukloopt** kan betaald zijn zonder dat we het bedrag kennen. Hij telt voor 3 cent.
+- **8,8 cent is een schatting en geen harde grens.** De uitvoer is begrensd door `MAX_TOKENS`; de invoer is op 4.000 tokens geschat (0182). Een invoer vol emoji kan er meer zijn. Een job kan dan iets duurder uitvallen dan zijn reservering.
+- **Een job die op `running` blijft hangen** reserveert 8,8 cent tot hij 24 uur oud is. Vier zulke jobs sluiten die gebruiker een dag af. Zie `docs/ENGINEER-REVIEW.md`.
 
 ## 4. Hoe het getoetst is
 
-`tests/rls/ai-budget-start.test.ts` toetst de naad tussen aanvragen en starten, met een race in drie rondes. `tests/beloftes/doelcoach-reservering.test.ts` legt de 8,8 cent naast `MAX_TOKENS` en de prijs in de Doelcoach.
+`tests/rls/ai-budget-start.test.ts` toetst de naad tussen aanvragen en starten, met een race in drie rondes. `tests/beloftes/doelcoach-reservering.test.ts` legt de 8,8 cent naast `MAX_TOKENS` en de prijs in de Doelcoach. `tests/beloftes/doelcoach-budget.test.ts` draait de echte handler: bij een vol budget gaat er niets naar de provider, en een mislukte job boekt zijn bedrag.
 
-📏 Met de hand gebroken, en telkens werd de bedoelde toets rood: het slot weg, een lopende job op het voorschot, wachtende jobs meetellen, het filter op gebruiker weg, het venster weg, de persoonstoets weg, elke statusstap bewaken, stil op `failed` zetten, een klare job op het voorschot, de trigger weg, `MAX_TOKENS` verdubbeld en de prijs verhoogd.
+📏 Met de hand gebroken, en telkens werd de bedoelde toets rood: het slot weg, een lopende job op het voorschot, wachtende jobs meetellen, het filter op gebruiker weg, het venster weg, de persoonstoets weg, elke statusstap bewaken, stil op `failed` zetten, een klare job op het voorschot, de trigger weg, `MAX_TOKENS` verdubbeld en de prijs verhoogd. In de Doelcoach: de budgetfout niet herkennen, elke fout als budget lezen, altijd Nederlands, een afwijkende zin, het bedrag niet of te laat onthouden, bij een storing nul boeken, en de invoer weer laten inspringen.

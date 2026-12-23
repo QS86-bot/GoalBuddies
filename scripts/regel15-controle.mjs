@@ -100,7 +100,8 @@ export const PLAFOND = Object.freeze({
   //    `stuur()` in de notificatiejob (61, bestond al) en drie functies in
   //    `doelcoach/`. Die vier vielen buiten dat issue en staan hier als het
   //    getal dat verder omlaag hoort.
-  'supabase/functions/': 4,
+  // 4 → 3 op 23-12-2026 (QS8-1004): `vraagClaude()` zakte onder de grens toen `tekstUit()` eruit ging.
+  'supabase/functions/': 3,
 });
 
 /** De lagen die deze ratel telt, in de volgorde waarin ze gemeld worden. */
@@ -133,7 +134,8 @@ export const LANGSTE = Object.freeze({
   'scripts/': 205,
   // ⚠️ Stond op 280 (`draaiRollover`) tot QS8-424 die functie splitste.
   // ⚠️ Stond op 115 (de handler van `doelcoach`) tot QS8-965 het weigeren en claimen eruit haalde.
-  'supabase/functions/': 110,
+  // ⚠️ En op 110 tot QS8-1004 het wegschrijven van een mislukking eruit haalde (`boekMislukt()`).
+  'supabase/functions/': 103,
 });
 
 export const LAGEN = Object.freeze(Object.keys(PLAFOND));

@@ -27,7 +27,8 @@
 --    Zijn bedrag is pas bekend als hij klaar is, en dan is hij betaald. Is hij
 --    klaar, dan telt zijn echte bedrag. Wie jobs na elkaar draait, houdt daarom
 --    tien gewone jobs per dag; tegelijk passen er vier.
---    Bovengrens: het budget plus één dure job, 38,8 cent.
+--    Plafond: het budget plus één dure job, 38,8 cent. ⚠️ Dat is een schatting: de
+--    uitvoer is begrensd door MAX_TOKENS, de invoer is op 4.000 tokens geschat.
 --
 -- ⚠️⚠️ **Zonder het slot is dit een suggestie.** 📏 Zonder slot kwamen er bij tien
 --    gelijktijdige starts vijf tot zeven door in plaats van vier. Het is hetzelfde
@@ -40,13 +41,15 @@
 -- ⚠️⚠️ **De trigger gooit een fout en zet de job niet stil op `failed`.** De
 --    Doelcoach claimt met `update … set status = 'running'` en leest of er een rij
 --    terugkomt. Bij een stille omzetting komt die rij terug en roept hij het model
---    alsnog aan. Bij een fout stopt hij met 409. Dit werkt dus zonder deploy.
+--    alsnog aan. Bij een fout stopt hij. De poort werkt dus ook met de oude
+--    Doelcoach. De nieuwe herkent `ai_budget_op` en zegt de gebruiker waarom;
+--    verander die tekst niet zonder `doelcoach/index.ts`.
 --
 -- ⚠️ **`vraag_ai_job()` en `ai_verbruik()` veranderen niet.** De meter toont een
 --    lopende job dus nog als 3 cent.
 --
 -- ⚠️ Wat dit niet dicht: een job ouder dan een dag valt buiten het venster
---    (QS8-979), en een betaalde job die op `failed` eindigt telt voor 3 cent. Zie
+--    (QS8-979). Zie
 --    `docs/decisions/2026-12-23-het-ai-budget-geldt-ook-bij-de-start.md`.
 
 -- 1. Wat een lopende job hoogstens kost. `stable` en niet `immutable`: zie 0254.
@@ -104,7 +107,7 @@ end;
 $$;
 
 comment on function public.weiger_ai_start_boven_budget() is
-  'Weigert een AI-job te starten als wat vandaag al gestart is het dagbudget vult. '
+  'Weigert een AI-job te starten als de al gestarte jobs, aangevraagd in de laatste 24 uur, het dagbudget vullen. '
   'Een lopende job telt voor ai_job_reservering_cent(). Serialiseert per gebruiker '
   'met hetzelfde slot als vraag_ai_job() (QS8-1004).';
 

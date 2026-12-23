@@ -8,8 +8,8 @@
  * ⚠️ `claim()` is letterlijk de update van `weigerOfClaim()` in
  *    `supabase/functions/doelcoach/index.ts`, als `service_role` en door PostgREST:
  *    elk verzoek is zijn eigen transactie, en alleen dan is er iets te racen.
- *    Dat de Doelcoach bij een geweigerde claim niets naar de provider stuurt, toetst
- *    de claimtest van QS8-979 op de echte handler.
+ *    Dat de Doelcoach bij een geweigerde claim niets naar de provider stuurt, staat in
+ *    `tests/beloftes/doelcoach-budget.test.ts`.
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
