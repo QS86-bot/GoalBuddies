@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { trekStrafIn } from '@/modules/commitments';
 import { t } from '@/shared/i18n';
 import { useTheme } from '@/shared/theme';
-import { Body, Button, Caption, Sectie } from '@/shared/ui';
+import { Body, Button, Caption, Sectie, Knoppenrij } from '@/shared/ui';
 
 /**
  * Een straf op een doel intrekken, in twee stappen — QS8-814, in de vorm van
@@ -64,16 +64,18 @@ export function StrafIntrekken({
   if (fout?.beslist === true) return <Beslist melding={fout.melding} onKlaar={onKlaar} />;
   return (
     <View style={{ gap: afstand.s }}>
-      <Sectie kop={t('straf.intrekken_kop')}>
+      <Sectie symbool="straf" kop={t('straf.intrekken_kop')}>
         <Body>{t('straf.intrekken_gevolg')}</Body>
         <Body muted>{t('straf.intrekken_getuige')}</Body>
         {metUitstelverzoek ? <Body muted>{t('straf.intrekken_uitstel')}</Body> : null}
-        <Button variant="primair" busy={bezig} onPress={() => void bevestig()}>
-          {t('straf.intrekken_ja')}
-        </Button>
-        <Button variant="stil" disabled={bezig} onPress={() => setVraagt(false)}>
-          {t('straf.intrekken_nee')}
-        </Button>
+        <Knoppenrij>
+          <Button variant="primair" busy={bezig} onPress={() => void bevestig()}>
+            {t('straf.intrekken_ja')}
+          </Button>
+          <Button variant="stil" disabled={bezig} onPress={() => setVraagt(false)}>
+            {t('straf.intrekken_nee')}
+          </Button>
+        </Knoppenrij>
         {fout === null ? null : <Caption danger>{fout.melding}</Caption>}
       </Sectie>
     </View>

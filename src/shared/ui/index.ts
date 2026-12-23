@@ -28,11 +28,17 @@ export { AvatarKeuze } from './AvatarKeuze';
 export { initialen } from './naming';
 export { Button, type ButtonVariant } from './Button';
 export { Schakelaar } from './Schakelaar';
+export { Schakelregel } from './Schakelregel';
 export { MeerKnop } from './MeerKnop';
 export { Pictogramknop, PICTOGRAMKNOP_GLYPHS, type PictogramknopGlyph } from './Pictogramknop';
 export { Actiekaart } from './Actiekaart';
 export { Afvinkcirkel } from './Afvinkcirkel';
+export { Arcering } from './Arcering';
 export { Card } from './Card';
+export { KAARTSYMBOLEN, type Kaartsymbool } from './kaartsymbolen';
+export { Kaartkop } from './Symboolrondje';
+export { Kopregel } from './Kopregel';
+export { Knoppenrij, knoppenrij } from './Knoppenrij';
 export { ChatRegel, type Chatbijlage } from './ChatRegel';
 export { Choice, type Optie } from './Choice';
 export { CategorieMerk } from './CategorieMerk';
@@ -59,6 +65,7 @@ export { FloorCeiling } from './FloorCeiling';
 export { Meldpaneel, type MeldpaneelProps } from './Meldpaneel';
 export { MemberRow } from './MemberRow';
 export { MilestoneProgress } from './MilestoneProgress';
+export { Opkomst } from './Opkomst';
 export { RisicoBadge } from './RisicoBadge';
 export { Taakbalk, useTaakbalkVorm } from './Taakbalk';
 export { useMeldingWacht, zetMeldingWacht } from './meldingstip';
@@ -100,6 +107,7 @@ export { Accountregel } from './Accountregel';
 export { Body, Caption, Eyebrow, Heading, Sectiekop, Subheading } from './Text';
 export { Regel, Regellijst, type Markering, type StipToon, type StipVorm } from './Regel';
 export { Sectie } from './Sectie';
+export { Toelichting } from './Toelichting';
 
 export {
   bevestigingen,
@@ -129,7 +137,7 @@ export {
   risicoUitleg,
 } from './risico';
 
-export { useHulpvraagVerborgen, useVieringenAan, useVragenlijstkaartWeg } from './voorkeuren';
+export { useHulpvraagVerborgen, useNachtuilWeg, useVieringenAan, useVragenlijstkaartWeg } from './voorkeuren';
 
 export { focusRing, motionDuration, useReducedMotion } from './a11y';
 export { bewegingsDuur, bewegingsStijl, type BewegingsStijl } from './beweging';
@@ -144,7 +152,7 @@ export {
 } from './wachtvoortgang';
 export {
   FLOOR_MARK,
-  milestoneProgress,
+  mijlpaalProcent,
   rangeState,
   kettingLabel,
   kettingVulling,

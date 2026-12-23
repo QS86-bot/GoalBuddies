@@ -5,14 +5,14 @@ import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, type View } f
 import { knopkleuren, knopmaat, vorm, useTheme } from '../theme';
 
 import { focusRing } from './a11y';
-import { keuzeEigenschappen } from './keuze-aria';
+import { keuzeEigenschappen, standEigenschappen } from './keuze-aria';
 import { heeftGrofteWijzer, raakminimum } from './raakmaat';
 
 /**
  * De knop met één symbool in plaats van een tekst — QS8-911.
  *
  * Dezelfde vorm als `Button` (QS8-897): omlijnd, pictogramkleur `knop` (`gevaar` is rood omlijnd), de hoek uit
- * `vorm.knop` en de raakmaat uit `raakminimum()`. Geen scherm verzint een eigen icoonknop.
+ * `vorm.hoek` en de raakmaat uit `raakminimum()`. Geen scherm verzint een eigen icoonknop.
  *
  * ⚠️ **Het label is verplicht en komt uit de catalogus.** Een symbool zegt een schermlezer niets; de aanroeper
  *    geeft `t(...)` mee, en waar een `*_label`-sleutel met `{titel}` bestaat gaat die voor. Dezelfde tekst is op
@@ -64,6 +64,22 @@ export const PICTOGRAMKNOP_GLYPHS = [
   'chat-outline',
   'account-multiple-outline',
   'cog-outline',
+  'information-outline',
+  // QS8-1000: de knoppen die van tekst een symbool werden.
+  'check',
+  'undo',
+  'arrow-right',
+  'content-save-outline',
+  'calendar-edit',
+  'calendar-week',
+  'calendar-check',
+  'pause',
+  'bullseye-arrow',
+  'account-outline',
+  'account-group-outline',
+  'archive-arrow-up-outline',
+  'view-dashboard-outline',
+  'checkbox-marked-circle-outline',
 ] as const;
 
 export type PictogramknopGlyph = (typeof PICTOGRAMKNOP_GLYPHS)[number];
@@ -73,6 +89,8 @@ interface Props {
   readonly onPress: () => void;
   /** Verplicht, uit de catalogus. Ook de tooltip op web. */
   readonly accessibilityLabel: string;
+  /** Waarom de knop uit staat of wat hij doet, voor wie het scherm niet ziet. */
+  readonly accessibilityHint?: string | undefined;
   /**
    * `accent`: de hoofdactie naast gewone symboolknoppen (de verstuurknop in de chat). Dezelfde omlijnde vorm, maar de
    * rand is de accentkleur van het palet; er komt geen eigen kleur bij en geen vulling (er is geen gevulde knop, QS8-897).
@@ -88,6 +106,8 @@ interface Props {
   readonly block?: boolean;
   /** Een knop met een stand (microfoon, oog): aan of uit. Op web `aria-pressed`, op native `selected`. */
   readonly gekozen?: boolean | undefined;
+  /** Een knop die iets open- en dichtklapt (de i van `Toelichting`, QS8-920): op web `aria-expanded`, op native `expanded`. */
+  readonly uitgeklapt?: boolean | undefined;
   /** Alleen native-schermlezerstand `busy` (de microfoon, QS8-803). Zet geen `aria-busy` op web: dat doet `gekozen` niet en dit ook niet. */
   readonly bezig?: boolean;
   /** Een lopende handeling: de knop toont een spinner in plaats van het symbool en neemt geen tik meer aan. Zet `busy`. */
@@ -118,7 +138,7 @@ function knopStijl(o: {
   return [
     styles.knop,
     {
-      borderRadius: vorm.knop,
+      borderRadius: vorm.hoek,
       borderWidth: knopmaat.norm.borderWidth,
       minHeight: minimum ?? GLYPHGROOTTE + 12,
       minWidth: minimum ?? GLYPHGROOTTE + 12,
@@ -168,11 +188,13 @@ export function Pictogramknop({
   glyph,
   onPress,
   accessibilityLabel,
+  accessibilityHint,
   variant = 'stil',
   disabled = false,
   tekst,
   block = false,
   gekozen,
+  uitgeklapt,
   bezig,
   laden = false,
 }: Props) {
@@ -182,6 +204,7 @@ export function Pictogramknop({
   const ref = useRef<View>(null);
   const kleur = kleurenVan(theme.colors, variant);
   const keuzeAria = gekozen === undefined ? undefined : keuzeEigenschappen(gekozen, Platform.OS === 'web');
+  const klapAria = uitgeklapt === undefined ? undefined : standEigenschappen({ expanded: uitgeklapt }, Platform.OS === 'web');
 
   useTooltip(ref, accessibilityLabel);
 
@@ -196,8 +219,10 @@ export function Pictogramknop({
       onHoverOut={() => setHover(false)}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ disabled: disabled || laden, ...(bezig === undefined && !laden ? {} : { busy: laden || bezig === true }), ...keuzeAria?.state }}
+      {...(accessibilityHint === undefined ? {} : { accessibilityHint })}
+      accessibilityState={{ disabled: disabled || laden, ...(bezig === undefined && !laden ? {} : { busy: laden || bezig === true }), ...keuzeAria?.state, ...klapAria?.state }}
       {...keuzeAria?.aria}
+      {...klapAria?.aria}
       style={({ pressed }) =>
         knopStijl({ theme, variant, disabled: disabled || laden, actief: !(disabled || laden) && hover, pressed, heeftFocus, metTekst: tekst !== undefined, block })
       }
