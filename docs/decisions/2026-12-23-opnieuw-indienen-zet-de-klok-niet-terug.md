@@ -29,6 +29,8 @@ Lokale stack, 23-12-2026, echte JWT's, klok teruggezet. "Goedgekeurd" is: door d
 | doel zonder groep | goedgekeurd | goedgekeurd |
 | ontkoppeld, 8 dagen later voor het eerst ingediend | goedgekeurd | goedgekeurd |
 | de buddy vertrekt zelf, met of zonder opnieuw indienen | goedgekeurd | goedgekeurd |
+| de buddy vertrekt zelf, de eigenaar ontkoppelt daarna, niets meer | open, 0 | open, 0 |
+| idem, en na 8 dagen opnieuw indienen | goedgekeurd | **open, 0** |
 | de groep valt in slaap | goedgekeurd | goedgekeurd |
 | een actieve buddy die niets doet | open, 0 | open, 0 |
 
@@ -72,3 +74,20 @@ bestand, groen. Met de hand gebroken op 23-12-2026, telkens één mutatie:
 
 ⚠️ **De testhulp `verouder()` spoelde alleen de laatste voltooiing terug.** De eerste indiening bleef dan op haar oude plek, na
 de handeling die er in het echt op volgde. De eerste proef leek daardoor te mislukken. Hij spoelt nu de hele week terug.
+
+## Gezien en niet gerepareerd
+
+Uit de security-review van 23-12-2026. De eerste drie zijn daarna zelf nagespeeld; de laatste twee alleen door de reviewer.
+Alle vijf staan in `docs/ENGINEER-REVIEW.md`.
+
+1. **Twee koppelingen tegelijk loslaten zet geen stempel.** Hangt het doel aan twee groepen en stuurt de eigenaar twee verzoeken
+   tegelijk, dan ziet elk de koppeling van het andere nog staan. Gemeten via PostgREST: 40 van 40 keer geen stempel; na elkaar,
+   of in één verzoek, 0 van 40. De week wordt dan goedgekeurd zonder opnieuw indienen. Bestond al sinds 0147.
+2. **Dezelfde week een tweede keer aanmaken.** Na het ontkoppelen en acht dagen wachten maakt de eigenaar in hetzelfde doel en
+   dezelfde week een nieuw weekdoel. Dat is dan "voor het eerst ingediend" en wordt goedgekeurd. Bestond al. Of dit onder 1a
+   valt, is een vraag voor Quinten.
+3. **Wie opruimt nadat zijn buddy zelf vertrok, krijgt ook een stempel.** `noteer_ontkoppeling()` kijkt of er ná het ontkoppelen
+   nog een beoordelaar is, niet of er ervóór een was. Zonder opnieuw indienen bleef zo'n week al open. Met opnieuw indienen kwam
+   ze er toevallig wel door, en **die uitweg sluit 0367**. Er valt geen minpunt; een nieuwe buddy kan haar nog goedkeuren.
+4. **Een deel van een quorum eruit zetten** geeft geen stempel zolang iemand die al stemde lid blijft.
+5. **Een tweede groep met een inactieve buddy** houdt de stempel tegen; valt die groep later in slaap, dan volgt goedkeuring.
