@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { t } from '../i18n';
 import { space, useTheme } from '../theme';
 
+import { Kopregel } from './Kopregel';
 import { Pictogramknop } from './Pictogramknop';
 import { Taakbalk, useTaakbalkVorm } from './Taakbalk';
 import { MAX_INHOUDSBREEDTE, toontTaakbalk } from './tabbladen';
@@ -61,6 +62,8 @@ interface Props {
    *    zonder kop.
    */
   readonly kop?: React.ReactNode;
+  /** Losse symboolknoppen van dit scherm, naast de titel (QS8-1000, keuze 10). Met een `kop` horen ze daar. */
+  readonly acties?: React.ReactNode;
 }
 
 /**
@@ -97,7 +100,7 @@ function TerugKnop({ naar, label, vast }: Terug) {
   );
 }
 
-export function Screen({ title, eyebrow, children, scroll = true, terug, kop }: Props) {
+export function Screen({ title, eyebrow, children, scroll = true, terug, kop, acties }: Props) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
 
@@ -132,10 +135,10 @@ export function Screen({ title, eyebrow, children, scroll = true, terug, kop }: 
       <View style={styles.kop}>
         {terug === undefined ? null : <TerugKnop {...terug} />}
         {kop ?? (
-          <>
+          <Kopregel acties={acties}>
             {eyebrow === undefined ? null : <Eyebrow>{eyebrow}</Eyebrow>}
             <Heading>{title}</Heading>
-          </>
+          </Kopregel>
         )}
       </View>
       {children}

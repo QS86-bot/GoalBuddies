@@ -8,6 +8,7 @@ import { ouderDan, toonMoment } from '../time';
 import { Bevestiging } from './Bevestiging';
 import { Button } from './Button';
 import { Body, Caption } from './Text';
+import { knoppenrij } from './Knoppenrij';
 
 /**
  * Het aanbod om een weekpas achteraf in te zetten — QS8-827, besluit ⚑6/7 van QS8-756.
@@ -66,7 +67,7 @@ export function Weigering({ weigering }: { readonly weigering: WeekpasWeigering 
       <Caption>{weigering.tekst}</Caption>
       {weigering.onAdempauze === null ? null : (
         <View style={styles.knoppen}>
-          <Button variant="secundair" onPress={weigering.onAdempauze}>
+          <Button symbool="pause" variant="secundair" onPress={weigering.onAdempauze}>
             {t('weekpas.achteraf_adempauze_knop')}
           </Button>
         </View>
@@ -167,7 +168,7 @@ function Aanbod({
              het einde van de lopende week (0330), en die termijn gold er onder beide knoppen voor. */}
       <Caption>{weekpasRegel(voorraad, aanbod.tot, aanbod.tz)}</Caption>
       <View style={styles.knoppen}>
-        <Button variant="secundair" onPress={aanbod.onOpenDoel}>
+        <Button symbool="pause" variant="secundair" onPress={aanbod.onOpenDoel}>
           {t('weekpas.achteraf_adempauze_knop')}
         </Button>
         <Button variant="secundair" onPress={onZetIn}>
@@ -208,5 +209,6 @@ export function WeekpasAchteraf({ aanbod, voorraad }: Props) {
 const styles = StyleSheet.create({
   blok: { gap: space.blokGap - 3 },
   aanbod: { borderLeftWidth: 3, paddingLeft: 10 },
-  knoppen: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space.blokGap - 3 },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  knoppen: knoppenrij,
 });

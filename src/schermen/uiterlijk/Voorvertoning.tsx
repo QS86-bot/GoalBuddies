@@ -20,7 +20,7 @@ import { uiterlijkNaam } from './keuzes';
 export function Voorvertoning() {
   const theme = useTheme();
   const { colors: c, afstand: a } = theme;
-  const rand = { borderColor: c.border, borderRadius: vorm.paneel, padding: a.l, gap: a.m };
+  const rand = { borderColor: c.border, borderRadius: vorm.hoek, padding: a.l, gap: a.m };
 
   return (
     <View
@@ -95,5 +95,5 @@ const styles = StyleSheet.create({
   spoor: { height: 8, borderRadius: radius.pill, overflow: 'hidden' },
   vulling: { height: 8, width: '60%', borderRadius: radius.pill },
   chip: { borderWidth: 2, borderRadius: radius.pill },
-  knop: { borderRadius: vorm.knop, alignSelf: 'flex-start' },
+  knop: { borderRadius: vorm.hoek, alignSelf: 'flex-start' },
 });

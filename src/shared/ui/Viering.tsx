@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 
-import { radius, space, useTheme } from '../theme';
+import { radius, space, useTheme, vorm } from '../theme';
 
 import { useReducedMotion } from './a11y';
 import { bewegingsDuur } from './beweging';
@@ -114,7 +114,7 @@ export function Viering({ soort, onKlaar }: Props) {
 const styles = StyleSheet.create({
   kader: {
     borderWidth: 1,
-    borderRadius: radius.md,
+    borderRadius: vorm.hoek,
     paddingVertical: space.kaart.paddingVertical + 4,
     paddingHorizontal: space.kaart.paddingHorizontal,
     gap: space.blokGap - 5,

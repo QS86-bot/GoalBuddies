@@ -44,6 +44,7 @@ import {
   Subheading,
   Wachtbalk,
   Sectie,
+  knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -247,7 +248,7 @@ export default function Doelcoach() {
       </AsyncView>
 
       {/* De instelroute heeft halverwege een uitgang nodig — QS8-211. */}
-      <Button variant="stil" block onPress={() => router.replace('/')}>
+      <Button symbool="arrow-right" variant="stil" block onPress={() => router.replace('/')}>
         {t('nav.naar_overzicht')}
       </Button>
     </Screen>
@@ -649,7 +650,7 @@ function Genereren({
             QS8-40. Telt mee in het quotum — dat kan niet anders, want het gaat
             langs dezelfde poort.
           */}
-          <Button
+          <Button symbool="refresh"
             variant="stil"
             disabled={overnemen}
             onPress={() => {
@@ -710,7 +711,8 @@ function schoon(antwoorden: InterviewInvoer): Record<string, unknown> {
 
 const styles = StyleSheet.create({
   blokken: { gap: space.blokGap + 3 },
-  knoppen: { flexDirection: 'row', flexWrap: 'wrap', gap: space.blokGap - 3, alignItems: 'center' },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  knoppen: knoppenrij,
   voorstellen: { gap: space.blokGap - 4 },
   voorstel: { gap: 2 },
 });

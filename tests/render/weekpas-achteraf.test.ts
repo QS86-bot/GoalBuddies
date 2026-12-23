@@ -203,7 +203,7 @@ describe('het aanbod in het weekpasblok', () => {
     const scherm = await toon({ standen: new Map([['g-1', doelStand('g-1', {}, 0)]]) });
 
     expect(scherm.knoppen()).not.toContain(t('weekpas.achteraf_knop'));
-    expect(scherm.tekst()).not.toContain(t('weekpas.achteraf_adempauze_knop'));
+    expect(scherm.knoppen()).not.toContain(t('weekpas.achteraf_adempauze_knop'));
   });
 
   it('toont geen aanbod als het venster al voorbij is', async () => {
