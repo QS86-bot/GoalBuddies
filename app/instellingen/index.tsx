@@ -7,7 +7,7 @@ import { useVolgTaal } from '@/shared/i18n/react';
 export default function Instellingen() {
   useVolgTaal();
   return (
-    <Screen title={t('instellingen.titel')} terug={instellingenTerug('lijst')}>
+    <Screen title={t('profiel.titel')} terug={instellingenTerug('lijst')}>
       <Instellingenscherm />
     </Screen>
   );

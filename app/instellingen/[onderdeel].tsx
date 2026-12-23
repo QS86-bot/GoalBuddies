@@ -18,8 +18,8 @@ export default function InstellingenOnderdeel() {
   const gekozen = vindOnderdeel(onderdeel);
   return (
     <Screen
-      title={!breed && gekozen !== null ? t(gekozen.titel) : t('instellingen.titel')}
-      terug={instellingenTerug('onderdeel', breed)}
+      title={!breed && gekozen !== null ? t(gekozen.titel) : t('profiel.titel')}
+      terug={instellingenTerug('onderdeel')}
     >
       <Instellingenscherm onderdeel={onderdeel} />
     </Screen>

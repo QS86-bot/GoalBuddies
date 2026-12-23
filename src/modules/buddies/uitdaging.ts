@@ -7,7 +7,7 @@ import { schoneVrijeTekst } from '../../shared/tekst';
 
 import { uitdagingInvoerSchema, type UitdagingInvoer } from './schemas';
 import type { Uitdagingstand } from './uitdaging-vorm';
-import { uitdagingDb } from './uitdaging.tijdelijk';
+import { supabase } from '../../lib/supabase';
 import { meldingBijReden } from './veiligheid';
 import type { Meldreden } from './veiligheid-schemas';
 
@@ -42,7 +42,7 @@ const standSchema = z.object({
 
 /** Werpt bij een storing: de banner en de beheerkaart tekenen dan hun eigen foutstand. */
 export async function fetchUitdaging(groupId: string): Promise<Uitdagingstand> {
-  const { data, error } = await uitdagingDb().rpc('groepsuitdaging', { p_group_id: groupId });
+  const { data, error } = await supabase().rpc('groepsuitdaging', { p_group_id: groupId });
   if (error) {
     reportError(error, 'groups.challenge_read', { group_id: groupId });
     throw new Error('De uitdaging kon niet gelezen worden');
@@ -91,7 +91,7 @@ export async function startUitdaging(
   if (!schoon.success) {
     return { ok: false, melding: schoon.error.issues[0]?.message ?? t('groep.actie_mislukt_kort') };
   }
-  const { data, error } = await uitdagingDb().rpc('start_groepsuitdaging', {
+  const { data, error } = await supabase().rpc('start_groepsuitdaging', {
     p_group_id: groupId,
     p_start: schoon.data.start,
     p_weken: schoon.data.weken,
@@ -107,7 +107,7 @@ export async function startUitdaging(
 
 /** Stopt de lopende of geplande uitdaging. Er komt dan geen uitslag. */
 export async function stopUitdaging(groupId: string, bevestigd: boolean): Promise<Resultaat<true>> {
-  const { data, error } = await uitdagingDb().rpc('stop_groepsuitdaging', {
+  const { data, error } = await supabase().rpc('stop_groepsuitdaging', {
     p_group_id: groupId,
     p_bevestigd: bevestigd,
   });
@@ -131,7 +131,7 @@ export async function meldUitdaging(
   toelichting: string,
 ): Promise<Resultaat<true>> {
   const schoon = schoneVrijeTekst(toelichting);
-  const { data, error } = await uitdagingDb().rpc('meld_uitdaging', {
+  const { data, error } = await supabase().rpc('meld_uitdaging', {
     p_group_id: groupId,
     p_uitdaging_id: uitdagingId,
     p_reden: reden,

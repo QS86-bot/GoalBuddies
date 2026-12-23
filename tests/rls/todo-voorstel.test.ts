@@ -20,12 +20,8 @@ const TEKST = 'Morgen de huisarts bellen over mijn knie';
 const VOORSTEL = { voorstellen: [{ titel: 'Huisarts bellen', omschrijving: null, datum: null, moment: null }], onvolledig: false };
 
 type Uit = { ok?: boolean; reason?: string; job_id?: string; hergebruikt?: boolean; stand?: string; reden?: string; voorstel?: unknown };
-type Rpc = { rpc: (naam: string, args?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { code?: string } | null }> };
 
 const geleden = (uren: number): string => new Date(now().getTime() - uren * 3_600_000).toISOString();
-
-/** ⚠️ De functies van 0385 staan nog niet in de typen; de wekker staat in `typebrug-register.ts`. */
-const kaal = (db: unknown): Rpc => db as Rpc;
 
 const PSQL = stackBeschikbaarOfFaal("select count(*) from pg_proc where proname = 'neem_todo_voorstel'", import.meta.url);
 
@@ -51,9 +47,10 @@ describe.skipIf(!rlsTestsConfigured)('een ingesproken lijst wordt een voorstel',
   let bob: TestUser;
 
   const vraag = async (u: TestUser, tekst: string | null = TEKST, toestemming: string | null = 'niet_gevoelig'): Promise<Uit> =>
-    (await kaal(u.db).rpc('vraag_todo_voorstel', { p_tekst: tekst, p_toestemming: toestemming })).data as Uit;
+    // De toets stuurt bewust ook `null`, om te zien dat de server hem weigert; de typen staan dat terecht niet toe.
+    (await u.db.rpc('vraag_todo_voorstel', { p_tekst: tekst, p_toestemming: toestemming } as { p_tekst: string; p_toestemming: string })).data as Uit;
   const neem = async (u: TestUser, id: string): Promise<Uit> =>
-    (await kaal(u.db).rpc('neem_todo_voorstel', { p_job_id: id })).data as Uit;
+    (await u.db.rpc('neem_todo_voorstel', { p_job_id: id })).data as Uit;
   const rij = async (id: string) => (await adminDb().from('ai_jobs').select('*').eq('id', id).single()).data;
   const jobs = async (u: TestUser) => (await adminDb().from('ai_jobs').select('id').eq('user_id', u.id)).data ?? [];
   const zet = async (id: string, velden: Record<string, unknown>) => {
@@ -114,7 +111,7 @@ describe.skipIf(!rlsTestsConfigured)('een ingesproken lijst wordt een voorstel',
     });
 
     it('zonder inloggen kan niemand erbij', async () => {
-      const { error } = await kaal(anonDb()).rpc('vraag_todo_voorstel', { p_tekst: TEKST, p_toestemming: 'niet_gevoelig' });
+      const { error } = await anonDb().rpc('vraag_todo_voorstel', { p_tekst: TEKST, p_toestemming: 'niet_gevoelig' });
       expect(error?.code).toBe('42501');
     });
   });
@@ -220,7 +217,7 @@ describe.skipIf(!rlsTestsConfigured)('een ingesproken lijst wordt een voorstel',
       await zet(oudKlaar, { created_at: geleden(2) });
       await klaar(versKlaar);
 
-      expect((await kaal(adminDb()).rpc('ruim_todo_voorstellen_op')).error).toBeNull();
+      expect((await adminDb().rpc('ruim_todo_voorstellen_op')).error).toBeNull();
       expect(await rij(oudLopend)).toMatchObject({ status: 'failed', input: {}, error: 'verlopen' });
       expect(await rij(oudKlaar)).toMatchObject({ status: 'done', output: null });
       expect(await rij(versLopend)).toMatchObject({ status: 'queued', input: { tekst: 'vers lopend', toestemming: 'niet_gevoelig' } });
@@ -228,7 +225,7 @@ describe.skipIf(!rlsTestsConfigured)('een ingesproken lijst wordt een voorstel',
     });
 
     it('een gebruiker mag hem niet aanroepen', async () => {
-      expect((await kaal(alice.db).rpc('ruim_todo_voorstellen_op')).error?.code).toBe('42501');
+      expect((await alice.db.rpc('ruim_todo_voorstellen_op')).error?.code).toBe('42501');
     });
   });
 });

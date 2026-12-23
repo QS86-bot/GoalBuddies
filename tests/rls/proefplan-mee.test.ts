@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import type { ProefplanDatabase } from '../../src/modules/goals/proefplan-mee.tijdelijk';
+import type { Database } from '../../src/lib/database.types.correcties';
 import { DRUKTES, ERVARINGEN, PROEFPLAN_BEWAARDAGEN } from '../../src/modules/goals/proefplan';
 
 import { anonDb, createTestUser, doelsoort, removeTestUsers, type TestDb, type TestUser } from './harness';
@@ -17,7 +17,7 @@ import { psql, stackBeschikbaarOfFaal } from './psql-stack';
  */
 const LIMIET = 120;
 
-type Db = SupabaseClient<ProefplanDatabase>;
+type Db = SupabaseClient<Database>;
 const met = (db: TestDb): Db => db as unknown as Db;
 
 const beschikbaar =

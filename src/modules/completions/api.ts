@@ -15,7 +15,6 @@ import {
   type AfrondInvoer,
   type DagzetInvoer,
 } from './completion-schemas';
-import { dagzetDb } from './dagzet-groep';
 
 // ⚠️ Opnieuw geëxporteerd zodat de aanroepers via `modules/<naam>/index.ts`
 //    ongemoeid blijven. De definitie staat sinds 25-08-2026 in `shared/api`;
@@ -259,7 +258,7 @@ export async function zetDagzet(
   }
 
   const { body, weekly_goal_id, group_id } = gevalideerd.data;
-  const db = dagzetDb();
+  const db = supabase();
   // ⚠️ Twee vormen: zonder groep gaat de sleutel niet mee, zodat een privé-Dagzet ook werkt op een database zonder 0371.
   const { data, error } =
     group_id === null

@@ -30,7 +30,7 @@ daarna.** Andersom gaat het antwoord op die vraag mee naar de AI-provider en is 
 
 De bewaarknop op `/proefplan` roept `bewaar_proefplan()` aan, en Vandaag roept `mijn_proefplan()` aan. Zonder 0396 mislukt
 het bewaren met een melding en gaat er bij elke opening van Vandaag een fout naar Sentry. **Na de migratie:** `npm run
-types:db`, daarna `src/modules/goals/proefplan-mee.tijdelijk.ts` weg. Meet met `select jobname from cron.job` dat
+types:db` (gedaan op 23-12-2026 in QS8-990; de typebrug is weg). Meet met `select jobname from cron.job` dat
 `wis-verlopen-proefplannen` er staat. De adviseur meldt daarna twee
 oningelogde functies meer (`bewaar_proefplan`, `wis_proefplan`) en twee ingelogde (`mijn_proefplan`,
 `wis_mijn_proefplan`); zet de plafonds in `scripts/adviseur-controle.mjs` dan mee omhoog.
@@ -638,8 +638,7 @@ uitnodigingskaart "Werkt nog niet aan een gedeeld doel", ook bij wie wel deelt. 
 vast voor wie al "ja" zei, maar niet voor "nee", dan een straf, dan "ja": het moment van het "ja" is nergens bewaard. Loopt
 0367 al een tijd zonder deze migratie, dan krijgen die gebruikers de vraag nooit en leest hun getuige later wel de tekst.
 
-Staat de tabel er nog niet, dan toont de webclient de vraag niet; er valt niets om. Na de uitrol: `npm run types:db`, en dan
-`src/modules/commitments/strafvraag.tijdelijk.ts` weg.
+Staat de tabel er nog niet, dan toont de webclient de vraag niet; er valt niets om. Na de uitrol: `npm run types:db` (gedaan op 23-12-2026 in QS8-990; de typebrug is weg).
 
 ### 2.5h Een andere titel laat het "nee" vervallen (QS8-980)
 
@@ -653,8 +652,8 @@ al wel, maar houdt een oude app zijn oude antwoord. Er zijn geen nieuwe typen no
    hij, dan blijft de afspraak van een afgelopen uitdaging staan: draai het laatste blok van 0397 opnieuw.
    Kijk de volgende ochtend of hij ook geslaagd is: `select status, start_time from cron.job_run_details d join cron.job j
    using (jobid) where j.jobname = 'dagjob-uitdagingen' order by start_time desc limit 1;` geeft `succeeded`.
-3. `npm run types:db`, daarna de tijdelijke typebrug weg (kop van `src/modules/buddies/uitdaging.tijdelijk.ts`, en de
-   regel `soort` bij `OpenstaandeMelding` in `veiligheid.ts`), en in `scripts/adviseur-controle.mjs` het plafond van
+3. `npm run types:db`, daarna de tijdelijke typebrug weg (gedaan op 23-12-2026 in QS8-990, met de regel `soort` bij
+   `OpenstaandeMelding` in `veiligheid.ts`), en in `scripts/adviseur-controle.mjs` het plafond van
    aanroepbare definer-functies met vier omhoog.
 4. 0398 (QS8-948, meldpad voor de afspraak) gaat in dezelfde ronde, direct na 0397 en vóór de deploy.
 
@@ -771,9 +770,7 @@ Volgorde op productie:
    `select public.applaus_melding_aan()` geeft `t`, en `pg_get_functiondef()` van
    `applaus_melding_voor` en `notifications_sent_applaus_grens` komt overeen met 0382.
    Het eerste mogelijke verzendmoment is 19:00 lokaal op de dag van de uitrol.
-3. **`npm run types:db`**. Haal daarna de typebrug
-   `src/modules/completions/applaus.tijdelijk.ts` weg, met zijn rijen in
-   `tests/beloftes/typebrug-register.ts` en `tests/beloftes/typecorrecties.test.ts`.
+3. **`npm run types:db`**, en daarna de typebrug van applaus weg (gedaan op 23-12-2026 in QS8-990).
 4. **`deploy-web`**. Vóór 0382 geven de knoppen onder een bevestigde week een fout
    (`geef_applaus` bestaat niet), en is de applausregel leeg.
 
