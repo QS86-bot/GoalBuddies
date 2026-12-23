@@ -86,10 +86,10 @@ export const taakPatchSchema = z
     error: () => t('lijst.patch_leeg'),
   });
 
-/** Bovengrens uit de CHECK `todo_omschrijvingen_tekst_aantal` (0367), in codepunten. */
+/** Bovengrens uit de CHECK `todo_omschrijvingen_tekst_aantal` (0383), in codepunten. */
 export const TAAK_OMSCHRIJVING_MAX = 2000;
 
-/** De grenzen uit de CHECK `todo_details_afhandeldatum_bereik` (0367). */
+/** De grenzen uit de CHECK `todo_details_afhandeldatum_bereik` (0383). */
 export const DATUM_VROEGST = '2000-01-01';
 export const DATUM_LAATST = '2100-12-31';
 

@@ -217,11 +217,11 @@ const REGISTER: Readonly<Record<string, string>> = {
     'heeft deze tabel een rem nodig.',
   todo_details:
     'PRIMARY KEY (todo_id, user_id), en de insert-policy zoekt de taak op eigen naam: hoogstens één rij per eigen ' +
-    'taak, en taken hebben een dagplafond. 📏 Gemeten 23-12-2026 (QS8-906, 0367): een verzonnen taak-id geeft 42501, ' +
+    'taak, en taken hebben een dagplafond. 📏 Gemeten 23-12-2026 (QS8-906, 0383): een verzonnen taak-id geeft 42501, ' +
     'een tweede rij bij dezelfde taak 23505.',
   todo_omschrijvingen:
     'Dezelfde sleutel en policy als `todo_details`, plus een rem van twintig rijen per verzoek (`omschrijvingen_rem`). ' +
-    '📏 Gemeten 23-12-2026 (QS8-906, 0367), zie `tests/rls/taakdetails.test.ts`.',
+    '📏 Gemeten 23-12-2026 (QS8-906, 0383), zie `tests/rls/taakdetails.test.ts`.',
   groep_demping:
     'PRIMARY KEY (user_id, group_id) en een composite FK naar `group_members` — ' +
     'hoogstens één rij per lidmaatschap, en een niet-lid krijgt 42501 van de policy (de FK is de tweede grendel). 📏 Gemeten op ' +

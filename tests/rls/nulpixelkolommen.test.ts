@@ -95,7 +95,7 @@ const KOLOMMEN: readonly (readonly [string, string])[] = [
   ['commitments', 'body'],
   ['deadline_requests', 'decision_note'],
   ['reports', 'toelichting'],
-  // De omschrijving van een to-do uit 0367 (QS8-906).
+  // De omschrijving van een to-do uit 0383 (QS8-906).
   ['todo_omschrijvingen', 'tekst'],
 ];
 

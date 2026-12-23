@@ -394,7 +394,7 @@ export const CENSUS = {
     groepszichtbaar: false,
     kolommen: 'todo_id, user_id, afhandeldatum, created_at, updated_at',
   },
-  // ⚠️ **`todo_items` stond hier tot 0367 (QS8-906) en hoort er niet meer in**, en `todo_omschrijvingen` kwam er nooit
+  // ⚠️ **`todo_items` stond hier tot 0383 (QS8-906) en hoort er niet meer in**, en `todo_omschrijvingen` kwam er nooit
   //    bij. Allebei leesbaar per kolom: een tabelbrede SELECT gaf de groep ook `xmin` en `xmax`, en daaruit was af te
   //    lezen wanneer iemand iets prive aan zijn taak toevoegde.
   user_blocks: {

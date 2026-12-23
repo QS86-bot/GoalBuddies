@@ -120,7 +120,7 @@ export const BRUGGEN: readonly Brug[] = [
   {
     pad: 'src/modules/todos/taakvelden.ts',
     sleutel: 'todo_omschrijvingen',
-    reden: 'de verzoeken van QS8-906 nemen een ongetypeerde client tot 0367 uitgerold is',
+    reden: 'de verzoeken van QS8-906 nemen een ongetypeerde client tot 0383 uitgerold is',
   },
 ];
 

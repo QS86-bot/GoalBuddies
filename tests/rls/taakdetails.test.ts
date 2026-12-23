@@ -26,7 +26,7 @@ import { proefId } from './proefid';
 import { psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * De afhandeldatum blijft van jou, en de omschrijving deel je per taak — QS8-906, migratie 0367.
+ * De afhandeldatum blijft van jou, en de omschrijving deel je per taak — QS8-906, migratie 0383.
  *
  * ⚠️ **Dit bestand speelt de verzoeken van de datalaag zelf af** (`src/modules/todos/taakvelden.ts`), onder een
  *    echte JWT. Een kopie van de query zou groen blijven als de datalaag morgen iets anders vraagt.

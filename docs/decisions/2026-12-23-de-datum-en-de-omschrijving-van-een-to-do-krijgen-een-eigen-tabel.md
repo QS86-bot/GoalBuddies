@@ -1,7 +1,7 @@
 # De datum en de omschrijving van een to-do krijgen elk een eigen tabel
 
 **Datum:** 23-12-2026
-**Issue:** QS8-906 (deel 1 van QS8-900). **Migratie:** 0367.
+**Issue:** QS8-906 (deel 1 van QS8-900). **Migratie:** 0383.
 **Status:** datamodel en datalaag gebouwd. Het scherm volgt in QS8-907 en QS8-908.
 
 ## Wat Quinten besloot (14-12-2026, op QS8-900)

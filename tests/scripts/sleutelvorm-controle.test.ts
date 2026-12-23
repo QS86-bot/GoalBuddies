@@ -219,7 +219,7 @@ describe('het register zelf', () => {
   it('draagt de negentien numerieke lezers, elk met een reden', () => {
     const rijen = Object.entries(NUMERIEKE_LEZERS);
 
-    // ⚠️ Achttien werd negentien met `rem_omschrijvingen` (QS8-906, 0367).
+    // ⚠️ Achttien werd negentien met `rem_omschrijvingen` (QS8-906, 0383).
     // ⚠️ Zeventien werd achttien met `rem_blokkades` (QS8-496, 0276), de rem bij
     //    de achttiende dagteller. 📏 De controle vond hem zelf: hij stond rood met
     //    `numerieke leesplek zonder registerrij` vóórdat deze regel er was. Dat

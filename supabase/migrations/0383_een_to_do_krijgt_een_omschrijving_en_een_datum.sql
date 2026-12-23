@@ -1,4 +1,4 @@
--- 0367_een_to_do_krijgt_een_omschrijving_en_een_datum.sql — een to-do krijgt een
+-- 0383_een_to_do_krijgt_een_omschrijving_en_een_datum.sql — een to-do krijgt een
 -- afhandeldatum die niemand anders leest, en een omschrijving die je per taak
 -- kunt delen (QS8-906, deel 1 van QS8-900).
 --
@@ -490,7 +490,7 @@ AS $function$
       --    de taak die hij deelt, en `pin_taak()` leest hem om precies díe rij
       --    door te laten. Twee functies, één sleutel: de zetter en de lezer.
       ('app.taak_gedeeld',             array['zet_taakzichtbaarheid', 'pin_taak']),
-      -- ⚠️ Uit 0367 (QS8-906). De eerste rem zonder dagteller ernaast: een vaste grens van twintig per verzoek.
+      -- ⚠️ Uit 0383 (QS8-906). De eerste rem zonder dagteller ernaast: een vaste grens van twintig per verzoek.
       ('app.rem_omschrijvingen',       array['rem_omschrijvingen']),
       -- ⚠️ Uit 0276 (QS8-496). De achttiende dagteller krijgt zijn rem, en dus
       --    zijn sleutel. 📏 Deze regel is er niet uit voorzorg bij gezet maar

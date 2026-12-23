@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 /**
- * De verzoeken rond de afhandeldatum en de omschrijving van een to-do — QS8-906, migratie 0367.
+ * De verzoeken rond de afhandeldatum en de omschrijving van een to-do — QS8-906, migratie 0383.
  *
  * ⚠️ **Alleen type-imports**, zodat `tests/rls/taakdetails.test.ts` precies deze verzoeken onder een echte JWT
  *    afspeelt: de toets raakt de naad tussen de datalaag en de RLS, en niet een kopie van de query. `api.ts` legt er
