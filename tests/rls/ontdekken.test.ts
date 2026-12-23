@@ -4,6 +4,7 @@ import { VOERTALEN } from '../../src/modules/buddies/schemas';
 import { CATEGORIEEN } from '../../src/shared/categorieen';
 
 import {
+  koppelDoel,
   adminDb,
   createTestUser,
   removeTestUsers,
@@ -193,9 +194,7 @@ describe.skipIf(!rlsTestsConfigured)('een groep die zich laat vinden', () => {
       .single();
     if (doel.error || doel.data === null) throw new Error(`doel: ${doel.error?.message}`);
 
-    const koppel = await anna.db
-      .from('goal_group_links')
-      .insert({ goal_id: doel.data.id, group_id: vindbaar.id });
+    const koppel = await koppelDoel(anna.db, { goal_id: doel.data.id, group_id: vindbaar.id });
     if (koppel.error) throw new Error(`koppelen: ${koppel.error.message}`);
 
     f = { anna, bram, cor, vindbaar, open, verborgen, doelId: doel.data.id };

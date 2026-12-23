@@ -32,6 +32,7 @@ import {
   Sectie,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
+import { MetProfiel } from '@/schermen/profiel';
 
 /**
  * Je eigen terugblik — QS8-256.
@@ -87,93 +88,95 @@ export default function Overzicht() {
       eyebrow={t('overzicht.eyebrow')}
       terug={{ naar: '/' }}
     >
-      <AsyncView
-        data={data}
-        loading={loading}
-        error={error}
-        onRetry={herlaad}
-        // ⚠️ De lege staat is hier het nórmale geval bij een vers account, en
-        //    niet een randgeval. Vandaar een uitnodiging en geen storing.
-        isEmpty={(s) => s.balken.length === 0}
-        empty={{ title: t('overzicht.weken_kop'), body: t('overzicht.weken_leeg') }}
-      >
-        {(s) => (
-          <View style={styles.blokken}>
-            <Card>
-              <Sectie kop={t('overzicht.weken_kop')}>
-                <Weekbalken regels={s.balken} />
-              </Sectie>
-            </Card>
-
-            {/*
-              ⚠️ Een blok dat bij dit ritme niets betekent, wordt niet getoond in
-                 plaats van leeg getekend — acceptatiecriterium van QS8-256. Wie
-                 geen enkel ritme-doel heeft, heeft geen afvinkingen, en een leeg
-                 raster van vierentachtig vakjes zou dan suggereren dat hij iets
-                 verzuimd heeft.
-            */}
-            {s.dagen.length === 0 ? null : (
+      <MetProfiel>
+        <AsyncView
+          data={data}
+          loading={loading}
+          error={error}
+          onRetry={herlaad}
+          // ⚠️ De lege staat is hier het nórmale geval bij een vers account, en
+          //    niet een randgeval. Vandaar een uitnodiging en geen storing.
+          isEmpty={(s) => s.balken.length === 0}
+          empty={{ symbool: 'overzicht', title: t('overzicht.weken_kop'), body: t('overzicht.weken_leeg') }}
+        >
+          {(s) => (
+            <View style={styles.blokken}>
               <Card>
-                <Sectie kop={t('overzicht.kalender_kop')}>
-                  <Kalender dagen={s.dagen} />
+                <Sectie kop={t('overzicht.weken_kop')}>
+                  <Weekbalken regels={s.balken} />
                 </Sectie>
               </Card>
-            )}
 
-            <View style={styles.tegels}>
-              <Card nested>
-                <Caption>{t('overzicht.reeks_kop')}</Caption>
-                <Subheading>
-                  {s.besteReeks === 1
-                    ? t('overzicht.reeks_week')
-                    : t('overzicht.reeks_weken', { n: s.besteReeks })}
-                </Subheading>
-                <Caption>{t('overzicht.reeks_nu', { n: s.huidigeReeks })}</Caption>
+              {/*
+                ⚠️ Een blok dat bij dit ritme niets betekent, wordt niet getoond in
+                   plaats van leeg getekend — acceptatiecriterium van QS8-256. Wie
+                   geen enkel ritme-doel heeft, heeft geen afvinkingen, en een leeg
+                   raster van vierentachtig vakjes zou dan suggereren dat hij iets
+                   verzuimd heeft.
+              */}
+              {s.dagen.length === 0 ? null : (
+                <Card>
+                  <Sectie kop={t('overzicht.kalender_kop')}>
+                    <Kalender dagen={s.dagen} />
+                  </Sectie>
+                </Card>
+              )}
+
+              <View style={styles.tegels}>
+                <Card nested>
+                  <Caption>{t('overzicht.reeks_kop')}</Caption>
+                  <Subheading>
+                    {s.besteReeks === 1
+                      ? t('overzicht.reeks_week')
+                      : t('overzicht.reeks_weken', { n: s.besteReeks })}
+                  </Subheading>
+                  <Caption>{t('overzicht.reeks_nu', { n: s.huidigeReeks })}</Caption>
+                </Card>
+
+                <Card nested>
+                  <Caption>{t('overzicht.punten_kop')}</Caption>
+                  <Subheading>{s.punten}</Subheading>
+                  {/*
+                    ⚠️ Het scherm zegt zélf dat dit privé is. Domeinregel 10 maakt
+                       `points_ledger` eigenaar-only, en een gebruiker die dat niet
+                       weet, houdt zich in over wat hij hier neerzet.
+                  */}
+                  <Caption>{t('overzicht.punten_prive')}</Caption>
+                </Card>
+              </View>
+
+              <Card>
+                <Sectie kop={t('overzicht.gebieden_kop')}>
+                  {s.perGebied.length === 0 ? (
+                    <Body muted>{t('overzicht.gebieden_leeg')}</Body>
+                  ) : (
+                    <View style={styles.gebieden}>
+                      {s.perGebied.map((rij) => (
+                        <CategorieMerk
+                          key={rij.categorie}
+                          categorie={rij.categorie}
+                          label={t('overzicht.gebied_label', {
+                            gebied: categorieLabels()[rij.categorie as Categorie] ?? rij.categorie,
+                            aantal: rij.aantal,
+                          })}
+                        />
+                      ))}
+                    </View>
+                  )}
+                </Sectie>
               </Card>
 
               <Card nested>
-                <Caption>{t('overzicht.punten_kop')}</Caption>
-                <Subheading>{s.punten}</Subheading>
-                {/*
-                  ⚠️ Het scherm zegt zélf dat dit privé is. Domeinregel 10 maakt
-                     `points_ledger` eigenaar-only, en een gebruiker die dat niet
-                     weet, houdt zich in over wat hij hier neerzet.
-                */}
-                <Caption>{t('overzicht.punten_prive')}</Caption>
+                <Sectie kop={t('overzicht.groep_kop')} toelichting={t('overzicht.groep_uitleg')}>
+                  <Button variant="stil" onPress={() => router.push('/groep')}>
+                    {t('overzicht.groep_open')}
+                  </Button>
+                </Sectie>
               </Card>
             </View>
-
-            <Card>
-              <Sectie kop={t('overzicht.gebieden_kop')}>
-                {s.perGebied.length === 0 ? (
-                  <Body muted>{t('overzicht.gebieden_leeg')}</Body>
-                ) : (
-                  <View style={styles.gebieden}>
-                    {s.perGebied.map((rij) => (
-                      <CategorieMerk
-                        key={rij.categorie}
-                        categorie={rij.categorie}
-                        label={t('overzicht.gebied_label', {
-                          gebied: categorieLabels()[rij.categorie as Categorie] ?? rij.categorie,
-                          aantal: rij.aantal,
-                        })}
-                      />
-                    ))}
-                  </View>
-                )}
-              </Sectie>
-            </Card>
-
-            <Card nested>
-              <Sectie kop={t('overzicht.groep_kop')} toelichting={t('overzicht.groep_uitleg')}>
-                <Button variant="stil" onPress={() => router.push('/groep')}>
-                  {t('overzicht.groep_open')}
-                </Button>
-              </Sectie>
-            </Card>
-          </View>
-        )}
-      </AsyncView>
+          )}
+        </AsyncView>
+      </MetProfiel>
     </Screen>
   );
 }

@@ -44,9 +44,11 @@ interface Props extends Omit<TextInputProps, 'style' | 'placeholderTextColor'> {
    *    wordt daar rood van.
    */
   readonly wachtwoord?: boolean | undefined;
+  /** Geen microfoon bij dit veld: voor een scherm dat belooft dat er niets wordt verstuurd (QS8-937). */
+  readonly zonderSpraak?: boolean | undefined;
 }
 
-export function Field({ label, hint, error, wachtwoord = false, ...rest }: Props) {
+export function Field({ label, hint, error, wachtwoord = false, zonderSpraak = false, ...rest }: Props) {
   const theme = useTheme();
   const [heeftFocus, setFocus] = useState(false);
 
@@ -74,7 +76,7 @@ export function Field({ label, hint, error, wachtwoord = false, ...rest }: Props
            in `spraakveld.ts`. Bij een wachtwoord-, e-mail- of getalveld, op een
            browser zonder herkenner en op native tekent hij niets.
       */}
-      <Microfoon veldlabel={label} veld={{ wachtwoord, ...rest }} />
+      <Microfoon veldlabel={label} veld={{ wachtwoord, zonderSpraak, ...rest }} />
 
       {/*
         ⚠️ **Niet automatisch weer verbergen na een paar seconden.** Dat is

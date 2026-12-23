@@ -1,10 +1,12 @@
 import { Platform, StyleSheet, View } from 'react-native';
 
-import { space } from '../theme';
+import { inspringing, space } from '../theme';
 
 import { Button } from './Button';
 import { EmptyState } from './EmptyState';
+import type { Kaartsymbool } from './kaartsymbolen';
 import { heeftGrofteWijzer, sectieInspringing } from './raakmaat';
+import { MetSymbool } from './Symboolrondje';
 import { Body, Caption, Sectiekop } from './Text';
 import { Toelichting } from './Toelichting';
 
@@ -18,6 +20,11 @@ import { Toelichting } from './Toelichting';
  */
 interface Props {
   readonly kop: string;
+  /**
+   * Het rondje links van de kop (QS8-996). Het staat in de inspringing: op een aanraakscherm verschuift de kop niet, met
+   * een muis springt de hele sectie dan 36 in in plaats van 19.
+   */
+  readonly symbool?: Kaartsymbool | undefined;
   readonly hulp?: string | undefined;
   /**
    * De hulptekst op normale grootte (`Body`) in plaats van als bijschrift (`Caption`). Voor een tekst die een
@@ -45,16 +52,31 @@ interface Props {
   readonly children?: React.ReactNode;
 }
 
-export function Sectie({ kop, hulp, hulpNormaal = false, toelichting, fout, actie, leeg, children }: Props) {
-  const inspring = sectieInspringing(Platform.OS, heeftGrofteWijzer());
+function Kop({ kop, symbool }: Pick<Props, 'kop' | 'symbool'>) {
+  if (symbool === undefined) return <Sectiekop>{kop}</Sectiekop>;
+  return (
+    <MetSymbool symbool={symbool}>
+      <Sectiekop>{kop}</Sectiekop>
+    </MetSymbool>
+  );
+}
+
+export function Sectie({ kop, symbool, hulp, hulpNormaal = false, toelichting, fout, actie, leeg, children }: Props) {
+  const inspring = symbool === undefined ? sectieInspringing(Platform.OS, heeftGrofteWijzer()) : inspringing.grof;
   return (
     <View testID="sectie" style={styles.sectie}>
       {toelichting === undefined ? (
-        <View testID="sectie-kop" style={{ paddingLeft: inspring }}>
-          <Sectiekop>{kop}</Sectiekop>
+        <View testID="sectie-kop" style={{ paddingLeft: symbool === undefined ? inspring : 0 }}>
+          <Kop kop={kop} symbool={symbool} />
         </View>
       ) : (
-        <Toelichting onderwerp={kop} tekst={toelichting} kop={<Sectiekop>{kop}</Sectiekop>} inspring={inspring} />
+        <Toelichting
+          onderwerp={kop}
+          tekst={toelichting}
+          kop={<Kop kop={kop} symbool={symbool} />}
+          inspring={inspring}
+          kopInspring={symbool === undefined ? inspring : 0}
+        />
       )}
       {hulp === undefined ? null : (
         <View testID="sectie-hulp" style={{ paddingLeft: inspring }}>

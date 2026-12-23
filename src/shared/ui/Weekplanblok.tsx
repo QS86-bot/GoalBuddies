@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { t } from '../i18n';
+import { t, tAantal } from '../i18n';
 import { Pictogramknop } from './Pictogramknop';
 import { Regel, Regellijst } from './Regel';
 import { Sectie } from './Sectie';
@@ -69,7 +69,7 @@ export function Weekplanblok({
   //    ⚠️ Onwrikbare regel 16: een lege staat en geen leeg vlak. En hij legt uit wat een plan ís, want dit is het
   //    enige scherm waar dat begrip voorkomt.
   return (
-    <Sectie kop={t('weekplan.kop')} hulp={stappen.length === 0 ? t('weekplan.leeg') : undefined}
+    <Sectie symbool="weekplan" kop={t('weekplan.kop')} hulp={stappen.length === 0 ? t('weekplan.leeg') : undefined}
       toelichting={stappen.length === 0 ? undefined : t('weekplan.uitleg')}
     >
       {stappen.length === 0 ? null : (
@@ -142,7 +142,7 @@ function Stapmeta({ stap, volgnummer }: { readonly stap: WeekplanRegel; readonly
   return (
     <>
       <Caption>
-        {volgnummer === 0 ? t('weekplan.eerstvolgende') : t('weekplan.over_weken', { weken: volgnummer })}
+        {volgnummer === 0 ? t('weekplan.eerstvolgende') : tAantal('weekplan.over_weken', volgnummer, { weken: volgnummer })}
       </Caption>
       {stap.floor_text === null ? null : <Caption>{t('weekdoel.vloer_regel', { tekst: stap.floor_text })}</Caption>}
       {stap.ceiling_text === null ? null : (

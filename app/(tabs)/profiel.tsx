@@ -56,7 +56,7 @@ export default function Profiel() {
         data={profiel ?? undefined}
         isEmpty={() => false}
         onRetry={herlaad}
-        empty={{ title: t('profiel.leeg_titel'), body: t('profiel.leeg_tekst') }}
+        empty={{ symbool: 'onbekend', title: t('profiel.leeg_titel'), body: t('profiel.leeg_tekst') }}
       >
         {(p) => (
           <View style={styles.blokken}>
@@ -111,7 +111,7 @@ export default function Profiel() {
                  die keuze bestaat niet. De uitleg blijft, de tegenspraak gaat weg.
             */}
             <Card>
-              <Sectie kop={t('profiel.reeks_titel')} toelichting={t('profiel.reeks_uitleg')} />
+              <Sectie symbool="reeks" kop={t('profiel.reeks_titel')} toelichting={t('profiel.reeks_uitleg')} />
             </Card>
 
             {/* ⚠️ QS8-817, besluit Quinten (variant B): voor iedereen, zonder voorwaarde. Sinds QS8-899 staat hij direct onder de kaart Reeks. */}
@@ -161,7 +161,7 @@ function Uitloggen() {
 
   return (
     <Card nested>
-      <Sectie kop={t('profiel.uitloggen_kop')} toelichting={t('profiel.uitloggen_uitleg')}>
+      <Sectie symbool="uitloggen" kop={t('profiel.uitloggen_kop')} toelichting={t('profiel.uitloggen_uitleg')}>
         <AccountVanProfiel />
         {fout === null ? null : <Caption danger>{fout}</Caption>}
         <Button busy={bezig} onPress={() => void uitloggen()}>
@@ -203,7 +203,7 @@ function OrganisatieIngang() {
 
   return (
     <Card>
-      <Sectie kop={t('organisatie.ingang_kop')} toelichting={t('organisatie.ingang_uitleg')}>
+      <Sectie symbool="organisaties" kop={t('organisatie.ingang_kop')} toelichting={t('organisatie.ingang_uitleg')}>
         {organisatie === 'gearchiveerd' ? <Caption>{t('organisatie.gearchiveerd_melding')}</Caption> : null}
         <AsyncView
           loading={loading}
@@ -249,7 +249,7 @@ function GroepsProfielIngang() {
   if (!userId) return null;
   return (
     <Card>
-      <Sectie kop={t('profiel_ander.titel_zelf')} toelichting={t('profiel_ander.uitleg_zelf')}>
+      <Sectie symbool="zoZietJeGroepJe" kop={t('profiel_ander.titel_zelf')} toelichting={t('profiel_ander.uitleg_zelf')}>
         <Button variant="stil" onPress={() => router.push(`/mensen/${userId}`)}>
           {t('profiel_ander.ingang_zelf')}
         </Button>
@@ -263,7 +263,7 @@ function PrestatiesIngang() {
   const router = useRouter();
   return (
     <Card>
-      <Sectie kop={t('prestaties.ingang_titel')} hulp={t('prestaties.ingang_uitleg')}>
+      <Sectie symbool="prestaties" kop={t('prestaties.ingang_titel')} hulp={t('prestaties.ingang_uitleg')}>
         <Pictogramknop glyph="trophy-outline" accessibilityLabel={t('prestaties.ingang_knop')} onPress={() => router.push('/prestaties')} />
       </Sectie>
     </Card>
@@ -275,7 +275,7 @@ function StatistiekIngang() {
   const router = useRouter();
   return (
     <Card>
-      <Sectie kop={t('statistiek.ingang_titel')} toelichting={t('statistiek.ingang_uitleg')}>
+      <Sectie symbool="statistiek" kop={t('statistiek.ingang_titel')} toelichting={t('statistiek.ingang_uitleg')}>
         <Pictogramknop glyph="chart-line" accessibilityLabel={t('statistiek.ingang_knop')} onPress={() => router.push('/statistiek')} />
       </Sectie>
     </Card>
@@ -330,7 +330,7 @@ function MeldingenIngang() {
   if (error !== null) {
     return (
       <Card>
-        <Sectie kop={t('meldingen.ingang_kop')}>
+        <Sectie symbool="meldingen" kop={t('meldingen.ingang_kop')}>
           <Body muted>{t('meldingen.ingang_storing')}</Body>
           <Pictogramknop glyph="refresh" accessibilityLabel={t('meldingen.ingang_opnieuw')} onPress={herlaad} />
         </Sectie>
@@ -342,7 +342,7 @@ function MeldingenIngang() {
 
   return (
     <Card>
-      <Sectie kop={t('meldingen.ingang_kop')}>
+      <Sectie symbool="meldingen" kop={t('meldingen.ingang_kop')}>
         <Body muted>{t('meldingen.ingang_tekst')}</Body>
         <Pictogramknop glyph="bell-outline" accessibilityLabel={t('meldingen.ingang_knop')} onPress={() => router.push('/meldingen')} />
       </Sectie>

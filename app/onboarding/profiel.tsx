@@ -76,7 +76,7 @@ export default function OnboardingProfiel() {
       data={profiel ?? undefined}
       isEmpty={() => false}
       onRetry={herlaad}
-      empty={{ title: t('onboarding.profiel_leeg_titel'), body: t('onboarding.profiel_leeg_tekst') }}
+      empty={{ symbool: 'onbekend', title: t('onboarding.profiel_leeg_titel'), body: t('onboarding.profiel_leeg_tekst') }}
     >
       {() => <OnboardingProfielFormulier />}
     </AsyncView>

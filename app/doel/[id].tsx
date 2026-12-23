@@ -107,7 +107,8 @@ import {
   type Ritme,
   uitstelGevraagd,
 } from '@/modules/goals';
-import { opmaaktaal, t } from '@/shared/i18n';
+import { opmaaktaal, t, tAantal } from '@/shared/i18n';
+import { dagenUitleg } from '@/shared/ui/dagenuitleg';
 import { schoneEneRegel, telTekens } from '@/shared/tekst';
 import { space } from '@/shared/theme';
 import {
@@ -290,7 +291,7 @@ export default function DoelDetail() {
         isEmpty={() => false}
         onRetry={herlaad}
         empty={{
-          title: t('doelscherm.leeg_titel'),
+          symbool: 'onbekend', title: t('doelscherm.leeg_titel'),
           body: t('doelscherm.leeg_body'),
         }}
       >
@@ -338,7 +339,7 @@ export default function DoelDetail() {
                 total={d.milestones_total ?? 0}
               />
               <Caption>
-                {t('doelscherm.weekdoelen_afgerond', {
+                {tAantal('doelscherm.weekdoelen_afgerond', d.weekly_total ?? 0, {
                   gedaan: d.weekly_approved ?? 0,
                   totaal: d.weekly_total ?? 0,
                 })}
@@ -608,7 +609,7 @@ function DeadlineVerzetten({
     return (
       <Card nested>
         <Sectie
-          kop={t('deadline.verzoek_loopt')}
+          symbool="deadline" kop={t('deadline.verzoek_loopt')}
           hulp={t('deadline.verzoek_uitleg', { oud: verzoek.old_date, nieuw: verzoek.new_date })}
           hulpNormaal
         />
@@ -627,7 +628,7 @@ function DeadlineVerzetten({
   if (!open) {
     return (
       <Card nested>
-        <Sectie kop={t('deadline.kop')} />
+        <Sectie symbool="deadline" kop={t('deadline.kop')} />
 
         {/*
           ⚠️ Een afgewezen verzoek moet je te zien krijgen. Zonder dit verdwijnt
@@ -667,7 +668,7 @@ function DeadlineVerzetten({
 
   return (
     <Card nested>
-      <Sectie kop={t('deadline.nieuwe_datum')} />
+      <Sectie symbool="deadline" kop={t('deadline.nieuwe_datum')} />
       {/*
         ⚠️ Een kalender en geen tekstveld — QS8-223. `min` is morgen en niet
            vandaag: `zetStreefdatum()` eist een datum in de toekomst, en die
@@ -719,7 +720,7 @@ function DeadlineVerzetten({
           */}
           <Caption>
             {telTekens(argument.trim()) < ARGUMENT_MIN
-              ? t('deadline.nog_tekens', { aantal: ARGUMENT_MIN - telTekens(argument.trim()) })
+              ? tAantal('deadline.nog_tekens', ARGUMENT_MIN - telTekens(argument.trim()))
               : t('deadline.lang_genoeg')}
           </Caption>
           {/*
@@ -791,7 +792,7 @@ function Beloning({
 
     return (
       <Card>
-        <Sectie kop={t('beloning.jouw')} />
+        <Sectie symbool="beloning" kop={t('beloning.jouw')} />
         <Body>{bestaand.body}</Body>
         <Caption>{t('commitment.stand', { titel: stand.titel, uitleg: stand.uitleg })}</Caption>
         <Caption>
@@ -822,7 +823,7 @@ function Beloning({
 
   return (
     <Card>
-      <Sectie kop={t('beloning.kop')} toelichting={t('beloning.uitleg')} />
+      <Sectie symbool="beloning" kop={t('beloning.kop')} toelichting={t('beloning.uitleg')} />
       {/*
         ⚠️ QS8-85: dit moet er letterlijk staan. Iemand die een bedrag invult,
            hoort niet te hoeven raden of de app zijn rekening gaat plunderen.
@@ -901,7 +902,7 @@ function GedeeldMet({
 
   return (
     <Card>
-      <Sectie kop={t('deling.kop')} hulp={t('deling.uitleg')} />
+      <Sectie symbool="gedeeldMet" kop={t('deling.kop')} hulp={t('deling.uitleg')} />
 
       {gekoppeld.length === 0 ? (
         <Body muted>{t('deling.nergens')}</Body>
@@ -935,7 +936,7 @@ function GedeeldMet({
            lege ruimte — terwijl het tegenovergestelde antwoorden zijn op de vraag
            waarom je hier niets kunt.
       */}
-      <Sectie kop={t('deling.koppel_kop')} />
+      <Sectie symbool="ookDelenMet" kop={t('deling.koppel_kop')} />
 
       {mijnGroepen.length === 0 ? (
         <Body muted>{t('deling.geen_groepen')}</Body>
@@ -1024,7 +1025,7 @@ function StuurlozeStrafBevestiging({
 }) {
   return (
     <Card nested>
-      <Sectie kop={t('stuurloos.zeker')} hulp={t('stuurloos.afwikkelen_uitleg')} hulpNormaal />
+      <Sectie symbool="straf" kop={t('stuurloos.zeker')} hulp={t('stuurloos.afwikkelen_uitleg')} hulpNormaal />
       {fout === null ? null : <Caption danger>{fout}</Caption>}
       <View style={styles.knoppen}>
         <Button variant="primair" busy={bezig} onPress={onBevestig}>
@@ -1065,7 +1066,7 @@ function StuurlozeStrafKeuze({
 }) {
   return (
     <Card nested>
-      <Sectie kop={t(reden === 'groep_verlaten' ? 'stuurloos.kop_groep' : 'stuurloos.kop')} hulp={t(reden === 'groep_verlaten' ? 'stuurloos.uitleg_groep' : 'stuurloos.uitleg')} />
+      <Sectie symbool="straf" kop={t(reden === 'groep_verlaten' ? 'stuurloos.kop_groep' : 'stuurloos.kop')} hulp={t(reden === 'groep_verlaten' ? 'stuurloos.uitleg_groep' : 'stuurloos.uitleg')} />
       {mensen.length > 0 ? (
         <>
           <Choice
@@ -1196,7 +1197,7 @@ function TeamStrafBevestiging({
   return (
     <Card>
       <Sectie
-        kop={t('straf.team.kop')}
+        symbool="straf" kop={t('straf.team.kop')}
         hulp={teamGroep ? t('straf.team.haal_niet_groep', { groep: naam }) : t('straf.team.haal_niet_persoon', { naam })}
         hulpNormaal
       />
@@ -1332,7 +1333,7 @@ function Straf({
 
     return (
       <Card>
-        <Sectie kop={t('straf.jouw')} />
+        <Sectie symbool="straf" kop={t('straf.jouw')} />
         <Body>{bestaand.body}</Body>
         {/* ⚠️ QS8-333 en QS8-820: de stand, de getuige en de stuurloze kaart staan hierin. */}
         <StrafBegunstigde straf={straf} stand={stand} vanMij={vanMij} onKlaar={onKlaar} />
@@ -1366,7 +1367,7 @@ function Straf({
   if (streefdatumVoorbij) {
     return (
       <Card nested>
-        <Sectie kop={t('straf.kop')} hulp={t('straf.datum_voorbij')} />
+        <Sectie symbool="straf" kop={t('straf.kop')} hulp={t('straf.datum_voorbij')} />
       </Card>
     );
   }
@@ -1376,7 +1377,7 @@ function Straf({
   if (groepen.length === 0 && mensen.length === 0) {
     return (
       <Card nested>
-        <Sectie kop={t('straf.kop')} hulp={t('straf.geen_groep')} />
+        <Sectie symbool="straf" kop={t('straf.kop')} hulp={t('straf.geen_groep')} />
         <Button onPress={() => router.push('/(tabs)/groep')}>{t('straf.naar_groepen')}</Button>
       </Card>
     );
@@ -1419,7 +1420,7 @@ function Straf({
     return (
       <Card>
         <Sectie
-          kop={t('straf.zeker')}
+          symbool="straf" kop={t('straf.zeker')}
           hulp={t('straf.bevestig_uitleg', { groep: getuige ?? t('straf.jouw_groep') })}
           hulpNormaal
         />
@@ -1453,7 +1454,7 @@ function Straf({
 
   return (
     <Card>
-      <Sectie kop={t('straf.kop')} hulp={t('straf.uitleg')} />
+      <Sectie symbool="straf" kop={t('straf.kop')} hulp={t('straf.uitleg')} />
       <Caption>{t('straf.geen_geld')}</Caption>
 
       <Field
@@ -1543,7 +1544,7 @@ function Afronden({
   if (doel.status === 'completed') {
     return (
       <Card>
-        <Sectie kop={t('afronden.afgerond')} toelichting={t('afronden.afgerond_uitleg')} />
+        <Sectie symbool="afronden" kop={t('afronden.afgerond')} toelichting={t('afronden.afgerond_uitleg')} />
       </Card>
     );
   }
@@ -1586,14 +1587,14 @@ function Afronden({
   if (open > 0) {
     return (
       <Card nested>
-        <Sectie kop={t('afronden.kop')} toelichting={open === 1 ? t('afronden.een_open') : t('afronden.meer_open', { aantal: open })} />
+        <Sectie symbool="afronden" kop={t('afronden.kop')} toelichting={open === 1 ? t('afronden.een_open') : t('afronden.meer_open', { aantal: open })} />
       </Card>
     );
   }
 
   return (
     <Card>
-      <Sectie kop={t('afronden.kop')} toelichting={t('afronden.alles_af')} />
+      <Sectie symbool="afronden" kop={t('afronden.kop')} toelichting={t('afronden.alles_af')} />
       {fout === null ? null : <Caption danger>{fout}</Caption>}
       <Button
         onPress={() => setVraagt(true)}
@@ -1643,7 +1644,7 @@ function Archiveren({
 
   return (
     <Card nested>
-      <Sectie kop={gearchiveerd ? t('archief.terughalen_kop') : t('archief.kop')} hulp={gearchiveerd ? t('archief.terughalen_uitleg') : t('archief.uitleg')} />
+      <Sectie symbool="archiveren" kop={gearchiveerd ? t('archief.terughalen_kop') : t('archief.kop')} hulp={gearchiveerd ? t('archief.terughalen_uitleg') : t('archief.uitleg')} />
       {fout === null ? null : <Caption danger>{fout}</Caption>}
       <Button busy={bezig} onPress={() => void schakel()}>
         {gearchiveerd ? t('archief.terughalen') : t('archief.archiveren')}
@@ -1704,7 +1705,7 @@ function Herplannen({
 
   return (
     <Card nested>
-      <Sectie kop={t('herplannen.kop')} />
+      <Sectie symbool="herplannen" kop={t('herplannen.kop')} />
 
       <Body muted>
         {stand}
@@ -1800,7 +1801,7 @@ function HulpVragen({
   if (verstuurd) {
     return (
       <Card nested>
-        <Sectie kop={t('hulpvraag.verstuurd_kop')} hulp={t('hulpvraag.verstuurd_uitleg')} />
+        <Sectie symbool="hulp" kop={t('hulpvraag.verstuurd_kop')} hulp={t('hulpvraag.verstuurd_uitleg')} />
       </Card>
     );
   }
@@ -1825,7 +1826,7 @@ function HulpVragen({
   if (!open) {
     return (
       <Card nested>
-        <Sectie kop={t('hulpvraag.kop')} hulp={t('hulpvraag.uitleg')} />
+        <Sectie symbool="hulp" kop={t('hulpvraag.kop')} hulp={t('hulpvraag.uitleg')} />
 
         <View style={styles.knoppen}>
           <Button
@@ -1852,7 +1853,7 @@ function HulpVragen({
 
   return (
     <Card nested>
-      <Sectie kop={t('hulpvraag.wat_vragen')} />
+      <Sectie symbool="hulp" kop={t('hulpvraag.wat_vragen')} />
 
       <Field
         label={t('hulpvraag.bericht')}
@@ -1921,7 +1922,7 @@ function Risicoradar({ risico }: { readonly risico: Risico | null }) {
 
   return (
     <Card nested>
-      <Sectie kop={t('radar.kop')} />
+      <Sectie symbool="haalbaarheid" kop={t('radar.kop')} />
 
       <RisicoBadge
         stand={risico.stand}
@@ -2183,7 +2184,7 @@ export function Mijlpalen({
            blijven bestaan (QS8-39, criterium 1). QS8-898: de lege staat en de coachknop staan op de x van de kop.
       */}
       <Sectie
-        kop={t('mijlpalenblok.kop')}
+        symbool="mijlpalen" kop={t('mijlpalenblok.kop')}
         hulp={mijlpalen.length === 0 ? t('mijlpalenblok.leeg') : undefined}
         actie={mijlpalen.length === 0 ? { label: t('mijlpalenblok.coach'), onPress: onCoach } : undefined}
       >
@@ -2708,7 +2709,7 @@ function Weekplan({
   if (laadt) {
     return (
       <Card nested>
-        <Sectie kop={t('weekplan.kop')} />
+        <Sectie symbool="weekplan" kop={t('weekplan.kop')} />
       </Card>
     );
   }
@@ -2721,7 +2722,7 @@ function Weekplan({
     return (
       <Card nested>
         <Sectie
-          kop={t('weekplan.kop')}
+          symbool="weekplan" kop={t('weekplan.kop')}
           fout={t('weekplan.laden_mislukt')}
           actie={{ label: t('laden.opnieuw'), onPress: laad }}
         />
@@ -2885,7 +2886,7 @@ function WeekdoelToevoegen({
 
   return (
     <Card nested>
-      <Sectie kop={t('weekdoelform.kop')} />
+      <Sectie symbool="weekplan" kop={t('weekdoelform.kop')} />
 
       <Field
         label={t('weekdoelform.titel')}
@@ -2940,7 +2941,7 @@ function WeekdoelToevoegen({
         <Choice
           label={t('weekdoelform.plafond_dagen')}
           hint={t('weekdoelform.plafond_dagen_hint')}
-          opties={dagopties((aantal) => t('weekdoelform.dagen_aantal', { aantal }))}
+          opties={dagopties((aantal) => tAantal('weekdoelform.dagen_aantal', aantal))}
           waarde={plafondDagen}
           onKies={setPlafondDagen}
         />
@@ -2959,7 +2960,7 @@ function WeekdoelToevoegen({
           <Choice
             label={t('weekdoelform.vloer_dagen')}
             hint={t('weekdoelform.vloer_dagen_hint')}
-            opties={dagopties((aantal) => t('weekdoelform.dagen_aantal', { aantal }), {
+            opties={dagopties((aantal) => tAantal('weekdoelform.dagen_aantal', aantal), {
               tot: dagenPlafond,
               metGeen: true,
               geenLabel: t('weekdoelform.geen_vloer'),
@@ -2968,9 +2969,7 @@ function WeekdoelToevoegen({
             onKies={setVloerDagen}
           />
           <Caption>
-            {dagenVloer === null
-              ? t('weekdoelform.dagen_zonder_vloer', { plafond: dagenPlafond })
-              : t('weekdoelform.dagen_met_vloer', { vloer: dagenVloer, plafond: dagenPlafond })}
+            {dagenUitleg(dagenPlafond, dagenVloer)}
           </Caption>
         </>
       )}
@@ -3148,7 +3147,7 @@ function Adempauzes({
 
   return (
     <Card nested>
-      <Sectie kop={t('adempauze.kop')} toelichting={t('adempauze.uitleg')} />
+      <Sectie symbool="adempauze" kop={t('adempauze.kop')} toelichting={t('adempauze.uitleg')} />
 
       {/*
         ⚠️ Alleen zeggen dat de groep het ziet als er ook echt een groep is. Bij

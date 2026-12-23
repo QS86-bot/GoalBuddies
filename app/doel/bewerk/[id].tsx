@@ -69,7 +69,7 @@ export default function DoelBewerken() {
         isEmpty={(d) => d === null}
         onRetry={herlaad}
         empty={{
-          title: t('doelbewerken.leeg_titel'),
+          symbool: 'onbekend', title: t('doelbewerken.leeg_titel'),
           body: t('doelbewerken.leeg_tekst'),
         }}
       >

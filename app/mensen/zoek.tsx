@@ -146,7 +146,7 @@ export default function MensenZoeken() {
           error={error}
           data={eerste}
           isEmpty={() => rijen.length === 0}
-          empty={{ title: t('mensen.niets_gevonden'), body: t('mensen.uitleg') }}
+          empty={{ symbool: 'mensen', title: t('mensen.niets_gevonden'), body: t('mensen.uitleg') }}
           onRetry={herlaad}
         >
           {() => <Gevonden personen={rijen} meer={meer} opMeer={() => void volgende.laadMeer()} />}

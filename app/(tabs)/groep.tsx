@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { useSession } from '@/modules/auth';
 import {
   huddledagLabel,
   isHuddledagVandaag,
@@ -21,7 +22,7 @@ import {
   Paginakop,
   Screen,
   Sectiekop,
-  Subheading,
+  Kaartkop,
   TeBeoordelenKaart,
   useAsync,
 } from '@/shared/ui';
@@ -47,7 +48,8 @@ import { useVolgTaal } from '@/shared/i18n/react';
 export default function GroepTab() {
   useVolgTaal();
   const router = useRouter();
-  const teBeoordelen = useTeBeoordelen();
+  const { userId } = useSession();
+  const teBeoordelen = useTeBeoordelen(userId);
 
   const { data, loading, error, herlaad } = useAsync(() => laadGroepenlijst(), []);
   const groepen = data?.groepen;
@@ -68,7 +70,7 @@ export default function GroepTab() {
         isEmpty={(d) => d.groepen.length === 0}
         onRetry={herlaad}
         empty={{
-          title: t('groepen.leeg_titel'),
+          symbool: 'mensen', title: t('groepen.leeg_titel'),
           body: t('groepen.leeg_tekst'),
           // QS8-705: de lege staat draagt zelf de stap die erbij hoort. Zonder
           // deze knop stond "groep maken" onderaan, onder een lege vlakte.
@@ -179,7 +181,7 @@ function GroepKaart({
   return (
     <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={groep.name}>
       <Card>
-        <Subheading>{groep.name}</Subheading>
+        <Kaartkop symbool="groep">{groep.name}</Kaartkop>
 
         {/*
           ⚠️ "Slaapt" is een eigenschap van de groep en niet van een lid. Het

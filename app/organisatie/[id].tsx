@@ -77,7 +77,7 @@ export default function OrganisatieScherm() {
         isEmpty={() => false}
         onRetry={mijn.herlaad}
         empty={{
-          title: t('organisatie.niet_gevonden_titel'),
+          symbool: 'onbekend', title: t('organisatie.niet_gevonden_titel'),
           body: t('organisatie.niet_gevonden_tekst'),
         }}
       >

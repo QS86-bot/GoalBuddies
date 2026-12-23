@@ -308,8 +308,19 @@ export function roles(p: Palette) {
     pending: p.orange,
     atRisk: p.red,
     neutral: p.grey,
+    /**
+     * Een beschermde week (QS8-936): een lijn en geen vulling, dus hij moet 3:1 halen tegen `panel` en `bg`
+     * (WCAG 1.4.11). Eigen rol, zodat "wat betekent beschermd" op één plek staat en niet `neutral` leent.
+     */
+    beschermd: p.grey,
   } as const;
 }
+
+/**
+ * De arcering van een beschermde week — QS8-936. Hoek in graden, lijndikte en tussenruimte in px.
+ * ⚠️ De arcering staat hier en nooit in een scherm: `Arcering` leest alleen dit token.
+ */
+export const arcering = { hoek: 45, lijndikte: 1.5, tussenruimte: 5 } as const;
 
 /**
  * De afronding, exact zoals de Status Tracker (QS8-897, besluit Quinten 14-12-2026).

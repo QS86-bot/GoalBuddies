@@ -31,6 +31,8 @@ interface Props {
   readonly tekst: string;
   readonly kop?: ReactNode;
   readonly inspring?: number;
+  /** De inspringing van de rij zelf, als die afwijkt: een kop met een rondje staat ín de inspringing (QS8-996). */
+  readonly kopInspring?: number;
 }
 
 /** Esc sluit de uitleg op web, zolang hij open is. */
@@ -45,12 +47,12 @@ function useEscSluit(open: boolean, sluit: () => void) {
   }, [open, sluit]);
 }
 
-export function Toelichting({ onderwerp, tekst, kop, inspring = 0 }: Props) {
+export function Toelichting({ onderwerp, tekst, kop, inspring = 0, kopInspring = inspring }: Props) {
   const [open, setOpen] = useState(false);
   useEscSluit(open, () => setOpen(false));
   return (
     <View testID="toelichting" style={styles.blok}>
-      <View style={[styles.rij, { paddingLeft: inspring }]}>
+      <View style={[styles.rij, { paddingLeft: kopInspring }]}>
         {kop}
         <Pictogramknop
           glyph="information-outline"

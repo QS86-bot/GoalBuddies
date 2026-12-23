@@ -28,7 +28,7 @@ import {
 } from '@/modules/buddies';
 import { categorieLabels, fetchDoel } from '@/modules/goals';
 import { type Categorie } from '@/shared/categorieen';
-import { opmaaktaal, t } from '@/shared/i18n';
+import { opmaaktaal, t, tAantal } from '@/shared/i18n';
 import { localDateIn, now, type TimeZone } from '@/shared/time';
 import {
   AsyncView,
@@ -145,7 +145,7 @@ function SamenScherm() {
         //    zelf. `KiesGroep` heeft hem ook, maar rendert pas als er al een groep
         //    is, en wie hier leeg uitkomt is precies wie er nog geen heeft.
         empty={{
-          title: t('samen.leeg_titel'),
+          symbool: 'mensen', title: t('samen.leeg_titel'),
           body: t('samen.leeg_tekst'),
           action: { label: t('samen.nieuwe_groep'), onPress: nieuweGroep },
         }}
@@ -337,7 +337,7 @@ function Gedeeld({ groupId, onKlaar }: { readonly groupId: string; readonly onKl
         error={error}
         onRetry={herlaad}
         data={groep ?? undefined}
-        empty={{ title: t('samen.groep_weg_titel'), body: t('samen.groep_weg_tekst') }}
+        empty={{ symbool: 'onbekend', title: t('samen.groep_weg_titel'), body: t('samen.groep_weg_tekst') }}
         isEmpty={() => false}
       >
         {(g) => <Uitnodiging naam={g.name} bericht={deelbaarBericht(g, clientEnv().appUrl, profiel?.display_name)} />}
@@ -499,7 +499,7 @@ function Buddyzoek({
           onRetry={herlaad}
           data={data}
           isEmpty={(stand) => stand === null}
-          empty={{ title: t('buddyzoek.leeg'), body: t('buddyzoek.uitleg') }}
+          empty={{ symbool: 'mensen', title: t('buddyzoek.leeg'), body: t('buddyzoek.uitleg') }}
         >
           {(stand) =>
             stand === null ? null : (
@@ -652,7 +652,7 @@ function Aanmelden({
              wég in plaats van "je mag niets meer" te beweren op grond van een
              mislukte aanroep. De database blijft de rem.
         */}
-        {over === null ? null : <Caption>{t('buddyzoek.over_vandaag', { aantal: String(over) })}</Caption>}
+        {over === null || over === undefined ? null : <Caption>{tAantal('buddyzoek.over_vandaag', over)}</Caption>}
       </>
     );
   }
