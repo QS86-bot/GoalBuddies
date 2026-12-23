@@ -1,13 +1,11 @@
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
-import { View } from 'react-native';
 
 import { ROUTE_AANMELDEN } from '@/modules/auth';
 import { bewaarProefplan, PROEFPLAN_BEWAARDAGEN, trekProefplanIn, type ProefplanInvoer } from '@/modules/goals';
 import { GevoeligheidsVraag, type Gevoeligheid } from '@/schermen/doel';
 import { t } from '@/shared/i18n';
-import { useTheme } from '@/shared/theme';
-import { Body, Button, Caption, Card, Sectie } from '@/shared/ui';
+import { Body, Button, Caption, Card, Knoppenrij, Sectie } from '@/shared/ui';
 
 /**
  * Het plan meenemen naar een account — QS8-952.
@@ -16,7 +14,6 @@ import { Body, Button, Caption, Card, Sectie } from '@/shared/ui';
  *    gezondheidsvraag. Dezelfde vorm als `/doel/plan` (besluit h16 (a), QS8-965): bij ja is de knop zelf de toestemming.
  */
 export function Meenemen({ invoer }: { readonly invoer: ProefplanInvoer }) {
-  const { afstand } = useTheme();
   const [gevoelig, setGevoelig] = useState<Gevoeligheid>(null);
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<string | null>(null);
@@ -51,20 +48,19 @@ export function Meenemen({ invoer }: { readonly invoer: ProefplanInvoer }) {
         <GevoeligheidsVraag waarde={gevoelig} onKies={setGevoelig} disabled={bezig} />
         {gevoelig === 'ja' ? <Body>{t('proefplan.mee_toestemming')}</Body> : null}
         {fout === null ? null : <Caption danger>{fout}</Caption>}
-        <View style={{ gap: afstand.s }}>
+        <Knoppenrij>
           <Button
             variant={gevoelig === 'ja' ? 'secundair' : 'primair'}
-            block
             busy={bezig}
             disabled={gevoelig === null}
             onPress={() => void bewaar()}
           >
             {gevoelig === 'ja' ? t('proefplan.mee_knop_ja') : t('proefplan.mee_knop')}
           </Button>
-          <Button variant="secundair" block disabled={bezig} onPress={() => void zonder()}>
+          <Button variant="secundair" disabled={bezig} onPress={() => void zonder()}>
             {t('proefplan.mee_zonder')}
           </Button>
-        </View>
+        </Knoppenrij>
       </Sectie>
     </Card>
   );

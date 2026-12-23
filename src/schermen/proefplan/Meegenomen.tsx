@@ -15,7 +15,7 @@ import {
 } from '@/modules/goals';
 import { t } from '@/shared/i18n';
 import { addDays, localDateIn, now, type IsoDate, type Weekday } from '@/shared/time';
-import { AsyncView, Body, Button, Caption, Card, DatumKeuze, GegroepeerdeKeuze, useAsync } from '@/shared/ui';
+import { AsyncView, Body, Button, Caption, Card, DatumKeuze, GegroepeerdeKeuze, Knoppenrij, useAsync } from '@/shared/ui';
 
 import { Weken } from './Weken';
 
@@ -90,12 +90,14 @@ function Keuze({ plan, profiel, userId }: { plan: WachtendProefplan; profiel: Pr
         <Doelvelden profiel={profiel} vandaag={vandaag} datum={datum} onDatum={setDatum} categorie={categorie} onCategorie={setCategorie} />
       </Card>
       {fout === null ? null : <Caption danger>{fout}</Caption>}
-      <Button variant="primair" block busy={bezig} onPress={() => void maak()}>
-        {t('proefplan.over_maak')}
-      </Button>
-      <Button variant="stil" block disabled={bezig} onPress={() => void gooiWeg()}>
-        {t('proefplan.over_weg')}
-      </Button>
+      <Knoppenrij>
+        <Button variant="primair" busy={bezig} onPress={() => void maak()}>
+          {t('proefplan.over_maak')}
+        </Button>
+        <Button variant="stil" disabled={bezig} onPress={() => void gooiWeg()}>
+          {t('proefplan.over_weg')}
+        </Button>
+      </Knoppenrij>
     </>
   );
 }
