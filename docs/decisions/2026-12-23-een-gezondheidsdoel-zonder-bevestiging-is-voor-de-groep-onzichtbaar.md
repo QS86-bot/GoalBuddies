@@ -170,3 +170,20 @@ Deze versie telt alleen een gezondheidsdoel zonder bevestiging, conform besluit 
 
 `aandeel-dicht` hoeft daarvoor niet meer opnieuw te antwoorden. Met de onbeantwoord-tak terug in de toets (mutatie R)
 worden de naadtest en K1 allebei rood.
+
+## Security-review ronde 3: F1 en F2
+
+**F1 (Middel).** Met de onbeantwoord-tak kon een groepsgenoot de gezondheidsvlag aflezen: een mijlpaal op een nee-doel
+maakte het profiel leeg (0435 wist het nee), een mijlpaal op een bevestigd ja-doel niet. De tak is weg. Getoetst: een
+mijlpaal op een ja-doel en een mijlpaal op een nee-doel geven exact hetzelfde profiel.
+
+**F2 (Middel, na F1 Hoog).** De leeg-regel keek niet naar de kijker. Wie alleen in H zit, zag het profiel leeg worden
+door een doel dat alleen in G hangt, terwijl `goals` hem de andere doelen nog toonde. De toets telt nu alleen een groep
+die niet gearchiveerd is en waarin de kijker en het lid allebei lid zijn: dezelfde join als `shares_group_with_goal()`.
+Getoetst met Cor, die alleen in H zit.
+
+⚠️ **Wat F2 níet raakt: de weken (0373).** Daar telt de wachtend-regel nog elke groep waar het lid ja zei, voor elke
+kijker. Dat is zo ontworpen ("wacht er één doel, dan staat er in geen enkele groep nog een week, voor welke kijker
+ook", V7), en `tests/rls/profiel-weekdoelen.test.ts` legt het vast. Wie alleen in H zit, ziet dus nog steeds de weken
+verdwijnen door een doel in G, maar niet meer de doelen. Of de weken dezelfde inperking moeten krijgen, is een besluit
+voor Quinten; het verandert wat V7 belooft.

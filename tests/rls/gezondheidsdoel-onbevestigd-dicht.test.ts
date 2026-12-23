@@ -50,6 +50,9 @@ import { psql, stackBeschikbaarOfFaal } from './psql-stack';
  *  O. `meld_mijlpaal()` uit 0409: idem (M-a).
  *  P. de trigger `doel_gevoeligheid_trekt_verzoek_in` gedropt: rood op "geen blind uitstelverzoek" (M-b).
  *  Q. `lid_heeft_onbevestigd_gezondheidsdoel()` weer aan `authenticated`: rood op "nee naar ja" (H-c).
+ *  R. de onbeantwoord-tak terug in `lid_heeft_onbevestigd_gezondheidsdoel()`: rood op "de naad met 0435", op F1 en op
+ *     K1 in tests/rls/aandeel-dicht.test.ts.
+ *  S. dezelfde functie zonder de join op de kijker (review ronde 3, F2): rood op F2.
  * ⚠️ Niet geijkt: `groep_pauzes()` (zelfde regel als N, geen eigen test; rij in docs/ENGINEER-REVIEW.md).
  * ⚠️ Niet geijkt: de regel in `aandeel_wacht_op_teamgenoot()` (het goedkeurvenster van een aandeel in een teamgroep).
  *    Er is geen test die een gevoelig aandeel met een week op `pending` maakt; de regel staat er voor de vorm van de drie.
@@ -377,6 +380,41 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'gezondh
       expect(await tabel(dirk), 'de tabel blijft open').toContain('Elke week zwemmen');
       expect(await telRijen(dirk, 'weekly_goals', d), 'en de week ook').toBe(1);
       weg(d);
+    }, TEST_TIMEOUT);
+
+    it('F1: een mijlpaal op een ja-doel en op een nee-doel geven hetzelfde profiel (ronde 3)', async () => {
+      const ja = await doel('Minder suiker', [G.id], 'ja');
+      await bevestig(ja, G.id, 'beschermd');
+      const nee = await doel('Elke week fietsen', [G.id], 'nee');
+      const voor = await profiel(dirk);
+      expect(voor, 'must-allow: allebei zichtbaar').toEqual(expect.arrayContaining(['Minder suiker', 'Elke week fietsen']));
+      const mijlpaal = async (d: string) => {
+        const m = await db(anna).from('milestones').insert({ goal_id: d, title: 'Een stap', order_index: 9 } as never);
+        expect(m.error).toBeNull();
+        return profiel(dirk);
+      };
+      const naJa = await mijlpaal(ja);
+      const naNee = await mijlpaal(nee);
+      expect(naJa, 'mijlpaal op het ja-doel').toEqual(voor);
+      expect(naNee, 'mijlpaal op het nee-doel: niet af te lezen welk doel ja is').toEqual(naJa);
+      weg(ja);
+      weg(nee);
+    }, TEST_TIMEOUT);
+
+    it('F2: wie het verborgen doel niet zou zien, ziet het profiel ook niet leeg worden (ronde 3)', async () => {
+      const lezen = await doel('Lezen', [H.id], 'nee');
+      const alleenG = await doel('Minder drinken in G', [G.id], 'nee');
+      const corVoor = await profiel(cor);
+      expect(corVoor, 'must-allow').toContain('Lezen');
+      const u = await db(anna).from('doel_gevoeligheid')
+        .upsert({ goal_id: alleenG, antwoord: 'ja' } as never, { onConflict: 'goal_id' }).select('goal_id');
+      expect(u.data).toHaveLength(1);
+      expect(await tabel(cor), 'de tabel toont Cor Lezen nog').toContain('Lezen');
+      expect(await profiel(cor), 'Cor zit alleen in H: het profiel blijft gelijk').toEqual(corVoor);
+      expect(await profiel(dirk), 'Dirk zit in G, waar het doel wacht: leeg, zoals de weken').toEqual([]);
+      expect(await profiel(anna), 'Anna zelf: leeg').toEqual([]);
+      weg(lezen);
+      weg(alleenG);
     }, TEST_TIMEOUT);
 
     it('must-deny: een niet-lid ziet niets, een uitgelogde krijgt geen rij', async () => {

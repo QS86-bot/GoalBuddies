@@ -896,8 +896,10 @@ $$;
 -- ⚠️ **Reikwijdte, smaller gemaakt na review ronde 2 (M-c):** een lopend doel, in een groep die niet gearchiveerd is.
 --    Een afgerond doel of een doel in een archief maakt het profiel niet leeg (de tabel verbergt zo'n doel wel per stuk).
 --    Anders dan de weken (0373) telt elke groep en niet alleen een groep met een ja, omdat de doelen van 0308 ook zonder
---    ja op het profiel staan. ⚠️ Gevolg dat Quinten moet kennen: een lid van G ziet het profiel leeg worden door een doel
---    in H, en ook het lid zelf ziet zijn eigen profiel leeg, net als bij de weken.
+--    ja op het profiel staan. ⚠️⚠️ **Alleen een groep die de kijker met het lid deelt** (security-review ronde 3, F2): wie
+--    alleen in H zit, ziet het profiel niet leeg worden door een doel in G. Wie in G zit wel: dat is het signaal "er wacht
+--    hier iets" van de weken (V7), binnen een groep die het doel zou zien. Het lid zelf ziet zijn eigen profiel leeg zolang
+--    er in een van zijn groepen een gezondheidsdoel wacht.
 
 create or replace function public.lid_heeft_onbevestigd_gezondheidsdoel(p_user uuid)
 returns boolean
@@ -911,6 +913,11 @@ as $$
       from goals o
       join goal_group_links l on l.goal_id = o.id
       join groups gr          on gr.id = l.group_id and gr.status <> 'archived'
+      -- Ronde 3, review F2: alleen een groep die de kijker en het lid delen, dezelfde join als `shares_group_with_goal()`.
+      --    Anders zag een lid van H het profiel leeg worden door een doel dat alleen in G hangt, terwijl `goals` hem de
+      --    andere doelen nog toonde: dat verschil zegt dat er ergens een verborgen gezondheidsdoel is.
+      join group_members m    on m.group_id = l.group_id and m.user_id = auth.uid() and m.status <> 'inactive'
+      join group_members w    on w.group_id = l.group_id and w.user_id = p_user and w.status <> 'inactive'
      where o.owner_id = p_user
        and o.status = 'active'
        and public.doel_wacht_op_bevestiging(o.id, l.group_id)
@@ -919,7 +926,8 @@ $$;
 revoke all on function public.lid_heeft_onbevestigd_gezondheidsdoel(uuid) from public, anon, authenticated;
 
 comment on function public.lid_heeft_onbevestigd_gezondheidsdoel(uuid) is
-  'QS8-1052: heeft dit lid een lopend gezondheidsdoel dat voor een niet-gearchiveerde groep niet bevestigd is? Alleen '
+  'QS8-1052: heeft dit lid een lopend gezondheidsdoel dat niet bevestigd is voor een niet-gearchiveerde groep die de '
+  'aanroeper met hem deelt? Alleen '
   'voor profiel_doelen_van_lid(); niet aanroepbaar voor authenticated (security-review ronde 2, H-c).';
 
 create or replace function public.profiel_doelen_van_lid(
