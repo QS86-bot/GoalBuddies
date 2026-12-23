@@ -38,12 +38,15 @@ const SEGMENTEN: Readonly<Record<string, string>> = {
   '/groep/beheer/[id]': ID.groep,
   '/groep/chat/[id]': ID.groep,
   '/groep/leden/[id]': ID.groep,
+  '/groep/taken/[id]': ID.groep,
   '/groep/teamdoelen/[id]': ID.teamgroep,
   '/groep/weekafsluiting/[id]': ID.groep,
   '/mensen/[id]': ID.buddy,
   '/organisatie/[id]': ID.organisatie,
   '/teamdoel/[id]': ID.teamdoel,
   '/uitnodiging/[code]': 'ABCD2345',
+  // Nieuw op main (QS8-1013 e.a.): de wereld heeft nog geen to-dofoto, dus dit scherm toont zijn lege of foutstand.
+  '/todofoto/[id]': '99999999-9999-4999-8999-999999999991',
 };
 
 /**
