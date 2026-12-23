@@ -265,7 +265,7 @@ export const CENSUS = {
     //    een lid, en voor geen client schrijfbaar.
     kolommen: 'id, name, icon, created_by, invite_code, invite_revoked, huddle_day, tz, evidence_policy, approval_rule, season_cadence, status, last_activity_at, created_at, zichtbaarheid, approval_quorum, ontdekbaar, categorie, omschrijving, voertaal, automatisch, organization_id, klassement_aan, ruim_standaard, ooit_vindbaar',
   },
-  // ⚠️ Niet groepszichtbaar (0367, rij 70 in 002): vier policies op `user_id = auth.uid()`. Een groepsgenoot die hier
+  // ⚠️ Niet groepszichtbaar (0367, rij 72 in 002): vier policies op `user_id = auth.uid()`. Een groepsgenoot die hier
   //    iets leest, weet wie nee zei.
   groep_toestemming: {
     groepszichtbaar: false,
