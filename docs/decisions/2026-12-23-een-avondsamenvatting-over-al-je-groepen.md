@@ -1,7 +1,7 @@
 # Eén avondsamenvatting over al je groepen — QS8-938
 
 Besluiten van Quinten op 23-12-2026 (zes keuzes, doorgegeven door Orchestrator B), uitgewerkt door de
-bouwsessie. Migratie 0368 bouwt op 0367 (QS8-933) en wacht op de volgende uitrol en op Quintens backup.
+bouwsessie. Migratie 0381 bouwt op 0379 (QS8-933) en 0380 (QS8-976) en wacht op de volgende uitrol en op Quintens backup.
 
 ## Wat Quinten koos
 

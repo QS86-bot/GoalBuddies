@@ -59,7 +59,7 @@ export type Melding =
   | 'group_digest'
   /** QS8-976: een groepsgenoot porde je. Zonder naam of groep. Standaard uit (0380). */
   | 'por_received'
-  /** QS8-938: één melding per avond over al je groepen. Achter dezelfde vlag (0368). */
+  /** QS8-938: één melding per avond over al je groepen. Achter dezelfde vlag (0381). */
   | 'group_summary';
 
 /**
@@ -869,7 +869,7 @@ export function stilleUrenVelden(keuze: {
  * ⚠️ **Een voorkeur en geen toestemming.** Of je groepsnieuws krijgt is
  *    `notify_group_digest` (opt-in); dit bepaalt alleen hóé. `direct` is de stand
  *    van vóór dit issue: ten hoogste één bericht per groep per lokale dag. Bij
- *    `samenvatting` komt er één per avond over al je groepen (0368, QS8-938).
+ *    `samenvatting` komt er één per avond over al je groepen (0381, QS8-938).
  *
  * ⚠️ **Eén uitzondering sinds QS8-976:** de pushmelding bij een por komt alleen bij
  *    `direct`. Zie `porpushToegestaan()`.

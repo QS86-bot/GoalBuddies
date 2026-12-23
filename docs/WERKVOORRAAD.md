@@ -397,11 +397,7 @@ schemaname = 'public'` gaf `41|41`. Vraag het aan de database en niet aan deze
 regel — net als bij het aantal migraties in §0.
 
 <!-- STAND:BEGIN — gegenereerd door `npm run stand` -->
-<<<<<<< HEAD
 Migraties `0001` t/m `0371` staan in de map: **374 bestanden**,
-=======
-Migraties `0001` t/m `0368` staan in de map: **371 bestanden**,
->>>>>>> 2fbe6e7adec4206c8fa9529773d6e93e6cda428f
 waarvan 3 met een letter-achtervoegsel (`0039a`, `0041a`, `0052a`).
 De nummering is aaneengesloten.
 <!-- STAND:EINDE -->

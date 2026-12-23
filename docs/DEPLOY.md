@@ -660,31 +660,27 @@ Beslisdocument: `docs/decisions/2026-12-23-een-por-belt-hooguit-een-keer-en-zegt
 
 ⚠️ **Migratie 0369 vóór `deploy-web`.** De instelling schrijft `profiles.meldingsrust`;
 bestaat de kolom nog niet, dan faalt het bewaren van de keuze met een databasefout. Er is
-<<<<<<< HEAD
-geen deploy van `notificaties` nodig voor deze migratie zelf; de job leest de kolom pas sinds QS8-976 (§2.5d). Na de
-=======
-geen deploy van `notificaties` nodig voor 0367 alleen; met QS8-938 wel (§2.5d). Na de
->>>>>>> 2fbe6e7adec4206c8fa9529773d6e93e6cda428f
+geen deploy van `notificaties` nodig voor 0379 alleen; de job leest de kolom sinds QS8-976 (§2.5d) en QS8-938 (0381). Na de
 migratie: `npm run types:db` (de zes regels in `src/lib/database.types.ts` zijn met de hand
 in de vorm van de generator gezet, omdat er hier geen database met 0379 was). Wacht op
 prompt E en op Quintens "backup gedaan".
 Beslisdocument: `docs/decisions/2026-12-21-meldingsrust-is-een-voorkeur-en-geen-toestemming.md`.
 
-### 2.5d De avondsamenvatting (QS8-938, migratie 0368) — volgorde
+### 2.5d De avondsamenvatting (QS8-938, migratie 0381) — volgorde
 
-⚠️ **0367, dan 0368, dan `functions deploy notificaties`.** De profielquery van de job leest
-sinds dit issue ook `meldingsrust` (0367); ontbreekt die kolom, dan faalt élke profielpagina en
-staat het hele meldingenverkeer stil. 0368 wisselt een CHECK op `notifications_sent` en wacht op
+⚠️ **0379, 0380 en dan 0381, daarna `functions deploy notificaties`.** De profielquery van de job leest
+sinds dit issue ook `meldingsrust` (0379); ontbreekt die kolom, dan faalt élke profielpagina en
+staat het hele meldingenverkeer stil. 0381 wisselt een CHECK op `notifications_sent` en wacht op
 Quintens "backup gedaan". Zonder de deploy krijgt wie `samenvatting` koos niets: dat faalt dicht.
 
 ⚠️ **QS8-932 (applaus) herdefinieert dezelfde CHECK `notifications_sent_kind_bekend`.** Wie als
-tweede landt, neemt beide soorten op; git ziet dat conflict niet.
+tweede landt, neemt beide soorten op; git ziet dat conflict niet. In batch M staat ook `por_received` (0380) erin.
 
 ⚠️ **Aanzetten is één vlag voor allebei**, de losse melding en de samenvatting (§2.5a), en dus één
 besluit van Quinten over beide. Haal in diezelfde release de zin "De samenvatting is er nog niet"
 uit `meldingsrust.nog_niet` in nl en en: die klopt dan niet meer.
 
-Terugdraaien: eerst de job, dan 0368, dan pas 0367. Beslisdocument:
+Terugdraaien: eerst de job, dan 0381, dan pas 0379 (en 0380 ertussen, zie §2.5d van de por). Beslisdocument:
 `docs/decisions/2026-12-23-een-avondsamenvatting-over-al-je-groepen.md`.
 
 ### 2.5b Hoe wil je je voelen (QS8-733, migratie 0311) — volgorde

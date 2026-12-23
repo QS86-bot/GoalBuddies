@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { psql, psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * De avondsamenvatting houdt haar beloftes in de database — QS8-938, migratie 0368.
+ * De avondsamenvatting houdt haar beloftes in de database — QS8-938, migratie 0381.
  *
  * ⚠️ **De belofte is een eigenschap van het geheel:** wie `samenvatting` koos krijgt hoogstens één
  *    melding per avond, nooit een losse ernaast, alleen met toestemming, en er is nooit een gemiste
@@ -78,7 +78,7 @@ rollback;
   return uit;
 }
 
-describe.skipIf(!beschikbaar)('de avondsamenvatting (0368)', () => {
+describe.skipIf(!beschikbaar)('de avondsamenvatting (0381)', () => {
   it('staat uit zolang de vlag uit staat, ook met toestemming en keuze', () => {
     const u = scenario(`
       update profiles set notify_group_digest = true, meldingsrust = 'samenvatting' where id in (select id from w);

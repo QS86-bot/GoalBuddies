@@ -1282,7 +1282,7 @@ async function stuurPorpush(ronde: Meldronde): Promise<void> {
  *    die opnieuw probeert vertelt hetzelfde.
  *
  * ⚠️ **`refId` is `null` met opzet.** Zo valt de rij onder de unieke index per lokale dag.
- *    De trigger uit 0368 houdt de vlag, de toestemming, de keuze en de tien uur ertussen,
+ *    De trigger uit 0381 houdt de vlag, de toestemming, de keuze en de tien uur ertussen,
  *    ook als deze job iets vergeet. Geen held eronder: dit gaat niet over jouw eigen werk.
  */
 async function stuurGroepssamenvatting(ronde: Meldronde): Promise<void> {
@@ -1670,7 +1670,7 @@ async function groepenMetNieuws(
   }));
 }
 
-/** Groepen met positief nieuws in dit etmaal, nieuwste eerst, via `groepssamenvatting_voor()` (0368). */
+/** Groepen met positief nieuws in dit etmaal, nieuwste eerst, via `groepssamenvatting_voor()` (0381). */
 async function groepenVoorSamenvatting(
   db: Db,
   userId: string,

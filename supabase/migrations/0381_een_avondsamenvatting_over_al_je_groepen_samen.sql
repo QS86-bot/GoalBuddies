@@ -1,4 +1,4 @@
--- 0368_een_avondsamenvatting_over_al_je_groepen_samen.sql — één melding per avond over
+-- 0381_een_avondsamenvatting_over_al_je_groepen_samen.sql — één melding per avond over
 -- al je groepen, voor wie `meldingsrust = 'samenvatting'` koos (QS8-938)
 --
 -- ROLLBACK-PAD (pas na een pg_dump; stap 1 is een delete van ontdubbelrijen):
@@ -11,16 +11,16 @@
 --     drop constraint if exists notifications_sent_kind_bekend,
 --     add constraint notifications_sent_kind_bekend check (kind in ('nudge',
 --       'approval_request','approval_received','cycle_summary',
---       'commitment_witness','commitment_reverted','group_digest'));
+--       'commitment_witness','commitment_reverted','group_digest','por_received'));  -- de stand van 0380
 --   -- en daarna `groepsdigest_voor(uuid, date)` en
 --   -- `notifications_sent_groepsdigest_grens()` opnieuw met het lichaam uit 0310.
 --   -- Draai eerst de Edge Function `notificaties` terug: die roept de RPC aan.
---   -- ⚠️ En draai 0367 pas terug ná dit bestand: Postgres laat de kolom `meldingsrust` zonder fout
+--   -- ⚠️ En draai 0379 pas terug ná dit bestand: Postgres laat de kolom `meldingsrust` zonder fout
 --   --    vallen terwijl vier functies hem lezen.
 --
 -- ⚠️ **Wacht op Quintens "backup gedaan"** (docs/PROMPT-SESSIE.md §12d): een
 --    CHECK-wissel op een gevulde tabel en een trigger.
--- ⚠️ **Uitrolvolgorde: 0367, 0368, en daarna de deploy van `notificaties`.**
+-- ⚠️ **Uitrolvolgorde: 0379, 0380, 0381, en daarna de deploy van `notificaties`.**
 -- ⚠️ **QS8-932 (applaus) herdefinieert dezelfde CHECK `notifications_sent_kind_bekend`.**
 --    Wie als tweede landt, neemt de soort van de ander op; git ziet dat conflict niet.
 --
@@ -28,7 +28,7 @@
 -- Wat dit is, en wat het niet is
 -- ---------------------------------------------------------------------------
 --
--- 0367 bewaart hoe iemand groepsnieuws wil krijgen, en niets las die kolom. Deze
+-- 0379 bewaart hoe iemand groepsnieuws wil krijgen, en niets las die kolom. Deze
 -- migratie laat de keuze werken: wie `samenvatting` koos krijgt geen losse
 -- groepsmelding meer (`group_digest`), maar één melding per avond met namen van groepen.
 --
@@ -59,7 +59,7 @@ alter table public.notifications_sent drop constraint if exists notifications_se
 alter table public.notifications_sent add constraint notifications_sent_kind_bekend
   check (kind in ('nudge', 'approval_request', 'approval_received', 'cycle_summary',
                   'commitment_witness', 'commitment_reverted', 'group_digest',
-                  'group_summary'));
+                  'por_received', 'group_summary'));
 
 -- ⚠️ Zonder ref_id valt de rij onder `notifications_sent_per_dag (user_id, kind,
 --    local_date) where ref_id is null`. Die index ís "hoogstens één per avond"; deze
@@ -205,7 +205,7 @@ as $$
     and g.status = 'active'
     and not public.is_teamgroep(g.id)
     -- ⚠️ De opt-in staat óók hier en in de trigger, en niet alleen in de job (security-review M2).
-    -- ⚠️ En sinds 0368 alleen voor wie `direct` koos: de samenvatting is dan een ander bericht.
+    -- ⚠️ En sinds 0381 alleen voor wie `direct` koos: de samenvatting is dan een ander bericht.
     and exists (select 1 from profiles p where p.id = p_user_id and p.notify_group_digest
                   and p.meldingsrust = 'direct')
     -- ⚠️ Vanaf drie actieve leden (security-review M3): in een groep van twee zou
@@ -233,7 +233,7 @@ as $$
         and m.created_at >= gm.joined_at
         and m.created_at <= now() - make_interval(mins => public.intrekvenster_minuten() + 5)
         and m.created_at > greatest(
-              -- 0368: ook wat de samenvatting al vertelde, telt (wissel samenvatting -> direct).
+              -- 0381: ook wat de samenvatting al vertelde, telt (wissel samenvatting -> direct).
               coalesce((select max(n.sent_at) from notifications_sent n
                 where n.user_id = p_user_id
                   and ((n.kind = 'group_digest' and n.ref_id = g.id) or n.kind = 'group_summary')),
