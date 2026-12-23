@@ -494,7 +494,7 @@ describe('een gemiste week in een beschermde groep: de week niet, de reeks wel (
   });
 
   it('zegt in de toestemmingsvraag welke XP niet meetelt (QS8-957, V9)', () => {
-    // `groep_xp()` laat XP uit teamdoelen weg (0370); zonder deze zin is "al je doelen" onwaar.
+    // `groep_xp()` laat XP uit teamdoelen weg (0376); zonder deze zin is "al je doelen" onwaar.
     expect(nl['toestemming.punt_reeks']).toMatch(/al je doelen mee.*Teamdoelen van je werk tellen daar niet mee/);
     expect(en['toestemming.punt_reeks']).toMatch(/all your goals.*Team goals from your work do not count there/);
   });

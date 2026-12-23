@@ -6,7 +6,7 @@ import { supabase } from '../../lib/supabase';
 import type { NiveauVanLid } from '../../shared/standen';
 
 /**
- * XP en niveau van wie dat met de groep deelt — QS8-957, migratie 0370.
+ * XP en niveau van wie dat met de groep deelt — QS8-957, migratie 0376.
  *
  * ⚠️ **Wie niet in de uitkomst staat, heeft niet per se geen XP.** Een lid zonder ja ontbreekt, en een lid onder de eerste
  *    drempel ook; welke het is, is niet te zien. Zeg over een ontbrekend lid dus niets.

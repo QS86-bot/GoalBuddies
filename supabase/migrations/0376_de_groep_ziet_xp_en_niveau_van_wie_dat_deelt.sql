@@ -1,4 +1,4 @@
--- 0370_de_groep_ziet_xp_en_niveau_van_wie_dat_deelt.sql — QS8-957: per lid dat ja zei, het XP-totaal en het niveau.
+-- 0376_de_groep_ziet_xp_en_niveau_van_wie_dat_deelt.sql — QS8-957: per lid dat ja zei, het XP-totaal en het niveau.
 --
 -- ⚠️ Stapelt op 0367 (QS8-925) en landt daarna. Wie als tweede merget, hernummert.
 --

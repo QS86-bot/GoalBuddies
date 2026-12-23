@@ -1,6 +1,6 @@
 # De groep ziet je XP en je niveau (QS8-957)
 
-**Datum:** 23-12-2026. **Issue:** QS8-957. **Migratie:** 0370. **Bouwt op:** QS8-925 (0367), en rolt samen met QS8-927 (0368) en
+**Datum:** 23-12-2026. **Issue:** QS8-957. **Migratie:** 0376. **Bouwt op:** QS8-925 (0370), en rolt samen met QS8-927 (0374) en
 QS8-958 (0369) uit.
 
 ## Besloten door Quinten

@@ -5,7 +5,7 @@ import { anonDb, createTestUser, registreerGroep, removeTestUsers, rlsTestsConfi
 import { psql, psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * XP en niveau van wie dat deelt — QS8-957, migratie 0370.
+ * XP en niveau van wie dat deelt — QS8-957, migratie 0376.
  *
  * ⚠️ **De belofte is tweeledig:** de groep krijgt een totaal en een niveau van wie ja zei, en het grootboek erachter blijft
  *    dicht. Met één losse rij is per week af te lezen of ze gehaald is, en of het de vloer of het plafond was.
