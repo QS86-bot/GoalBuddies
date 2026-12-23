@@ -1,5 +1,5 @@
 /**
- * De poort, de uitgifte en het wissen van een ingesproken to-do-lijst — QS8-902, migratie 0368.
+ * De poort, de uitgifte en het wissen van een ingesproken to-do-lijst — QS8-902, migratie 0385.
  *
  * ⚠️ Drie beloften, en ze horen alle drie bij de database en niet bij een scherm: zonder antwoord op de gezondheidsvraag
  *    of boven een grens ontstaat er geen rij, wat iemand insprak staat er na afloop niet meer, en er ontstaat nergens een
@@ -24,7 +24,7 @@ type Rpc = { rpc: (naam: string, args?: Record<string, unknown>) => PromiseLike<
 
 const geleden = (uren: number): string => new Date(now().getTime() - uren * 3_600_000).toISOString();
 
-/** ⚠️ De functies van 0368 staan nog niet in de typen; de wekker staat in `typebrug-register.ts`. */
+/** ⚠️ De functies van 0385 staan nog niet in de typen; de wekker staat in `typebrug-register.ts`. */
 const kaal = (db: unknown): Rpc => db as Rpc;
 
 const PSQL = stackBeschikbaarOfFaal("select count(*) from pg_proc where proname = 'neem_todo_voorstel'", import.meta.url);

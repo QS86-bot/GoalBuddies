@@ -13,7 +13,7 @@ import {
 } from '../_shared/todovoorstel/index.ts';
 
 /**
- * Splitst een ingesproken tekst in voorstellen voor De Lijst — QS8-902, migratie 0368.
+ * Splitst een ingesproken tekst in voorstellen voor De Lijst — QS8-902, migratie 0385.
  *
  * ⚠️ **Deze functie maakt geen taken.** Ze schrijft een voorstel in `ai_jobs.output`; `neem_todo_voorstel()` geeft het
  *    één keer uit, en de gebruiker keurt elk voorstel zelf goed.

@@ -7,7 +7,7 @@ import { supabase } from '../../lib/supabase';
 import type { JobVerwijzing, Uitkomst } from './jobs';
 
 /**
- * Een ingesproken tekst laten splitsen in voorstellen voor De Lijst — QS8-902, migratie 0368.
+ * Een ingesproken tekst laten splitsen in voorstellen voor De Lijst — QS8-902, migratie 0385.
  *
  * ⚠️ **Hier ontstaat geen taak.** De voorstellen gaan naar het scherm, en alleen wat de gebruiker aanvinkt wordt met
  *    `maakTaak()` een taak.

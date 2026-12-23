@@ -125,7 +125,7 @@ export const BRUGGEN: readonly Brug[] = [
   {
     pad: 'src/modules/ai/todo-voorstellen.ts',
     sleutel: 'neem_todo_voorstel',
-    reden: 'de twee functies van QS8-902 lopen via een ongetypeerde client tot 0368 uitgerold is',
+    reden: 'de twee functies van QS8-902 lopen via een ongetypeerde client tot 0385 uitgerold is',
   },
   {
     pad: 'tests/rls/todo-voorstel.test.ts',

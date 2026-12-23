@@ -55,6 +55,6 @@ export async function voegVoorstellenToe(
 async function bewaarVelden(userId: string, taakId: string, regel: Voorstelregel): Promise<boolean> {
   const datum = regel.datum === '' || (await zetDetails(userId, taakId, regel.datum)).ok;
   const tekst = regel.omschrijving?.trim() ?? '';
-  const omschrijving = tekst === '' || (await zetOmschrijving(userId, taakId, tekst)).ok;
+  const omschrijving = tekst === '' || (await zetOmschrijving(userId, taakId, tekst, null)).ok;
   return datum && omschrijving;
 }
