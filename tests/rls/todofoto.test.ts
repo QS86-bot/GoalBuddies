@@ -200,7 +200,7 @@ describe.skipIf(!rlsTestsConfigured || !STACK)('een foto in To-do met spelden', 
       const p = await geprikt(alice, samen);
       const sleutel = { taakId: p.taakId, userId: alice.id };
       expect(code(await schrijfAfhandeldatum(los(alice), sleutel, '2027-01-15'))).toBe('ok');
-      expect(code(await schrijfOmschrijving(los(alice), sleutel, 'ZZ omschrijving'))).toBe('ok');
+      expect(code(await schrijfOmschrijving(los(alice), sleutel, 'ZZ omschrijving', null))).toBe('ok');
       expect(code(await schrijfDeling(los(alice), p.taakId, samen))).toBe('ok');
 
       const db = los(bob);

@@ -25,7 +25,15 @@ const todos = vi.hoisted(() => ({
   zetDetails: vi.fn(),
   zetOmschrijving: vi.fn(),
 }));
-vi.mock('@/modules/todos', () => ({
+// De fotokiezer van QS8-901 laadt expo-image-picker, en dat bestaat alleen in een app of browser.
+vi.mock('@/shared/kiezers', () => ({ kiesFoto: async () => ({ soort: 'afgebroken' }) }));
+vi.mock('@/modules/todos', async () => ({
+  // De pure functies zijn de echte (QS8-908): alleen de netwerkgrens is vervangen.
+  ...(await vi.importActual('../../src/modules/todos/volgorde')),
+  ...(await vi.importActual('../../src/modules/todos/afhandellabel')),
+  TAAK_OMSCHRIJVING_MAX: 2000,
+  fetchGeslotenGroepen: async () => [],
+  fetchTodofotos: async () => [],
   TAAK_MAX: 500,
   fetchTaken: async () => ({ rijen: [], totaal: 0, meer: false }),
   ...todos,
@@ -173,7 +181,7 @@ describe('er komt niets bij zonder keuze', () => {
     await scherm.wacht();
     expect(todos.maakTaak.mock.calls).toEqual([['u-1', { body: 'Huisarts bellen' }]]);
     expect(todos.zetDetails.mock.calls).toEqual([['u-1', 't-1', '2026-12-24']]);
-    expect(todos.zetOmschrijving.mock.calls).toEqual([['u-1', 't-1', 'Over mijn knie']]);
+    expect(todos.zetOmschrijving.mock.calls).toEqual([['u-1', 't-1', 'Over mijn knie', null]]);
     expect(document.querySelectorAll('[role="switch"]')).toHaveLength(2);
     expect(veld().value).toBe('');
   });

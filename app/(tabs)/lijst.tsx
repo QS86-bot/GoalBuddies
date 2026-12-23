@@ -24,7 +24,7 @@ import { ExtraVelden, omschrijvingTeLang } from '@/schermen/todo/Velden';
 import { bewaarTaak } from '@/schermen/todo/bewaar';
 import { useInvoer } from '@/schermen/todo/useInvoer';
 import { OpFoto, Todofotostrook } from '@/schermen/todofoto';
-import { opmaaktaal, t } from '@/shared/i18n';
+import { t } from '@/shared/i18n';
 import { telTekens } from '@/shared/tekst';
 import { space } from '@/shared/theme';
 import type { TimeZone, Weekday } from '@/shared/time';
