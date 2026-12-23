@@ -1,6 +1,8 @@
-import { StyleSheet, View, type ViewProps } from 'react-native';
+import { Animated, StyleSheet, View, type ViewProps } from 'react-native';
 
 import { RAND_HOOFDPANEEL, space, useTheme, vorm } from '../theme';
+
+import { GeenOpkomst, useKaartOpkomst } from './Opkomst';
 
 /**
  * Het vlak waar inhoud op staat. De ondergrond van vrijwel elk scherm.
@@ -28,9 +30,12 @@ interface Props extends ViewProps {
 export function Card({ children, nested = false, flat = false, hoofd = false, style, ...rest }: Props) {
   const theme = useTheme();
   const c = theme.colors;
+  const opkomst = useKaartOpkomst();
+  // ⚠️ Vast per kaart: het type verandert niet na de eerste render, dus de inhoud wordt niet opnieuw opgebouwd.
+  const Vlak = opkomst === null ? View : Animated.View;
 
   return (
-    <View
+    <Vlak
       style={[
         styles.card,
         nested ? styles.kaart : styles.paneel,
@@ -41,11 +46,12 @@ export function Card({ children, nested = false, flat = false, hoofd = false, st
         flat ? styles.flat : theme.shadow,
         hoofd && !nested ? { borderTopWidth: RAND_HOOFDPANEEL, borderTopColor: c.accent } : null,
         style,
+        opkomst,
       ]}
       {...rest}
     >
-      {children}
-    </View>
+      {opkomst === null ? children : <GeenOpkomst>{children}</GeenOpkomst>}
+    </Vlak>
   );
 }
 

@@ -20,7 +20,17 @@ import { bewegingsDuur } from './beweging';
  *    week opent. React Native Web vertaalt dit naar `prefers-reduced-motion`.
  */
 export function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(false);
+  return useReducedMotionStand() ?? false;
+}
+
+/**
+ * Zoals `useReducedMotion`, maar met `null` zolang de voorkeur nog niet gelezen is — QS8-1002.
+ *
+ * ⚠️ Voor een animatie die bij het verschijnen begint: "nog onbekend" is geen "mag bewegen". Wie dat als
+ *    `false` leest, beweegt al vóór hij weet dat de gebruiker er om vroeg dat niet te doen.
+ */
+export function useReducedMotionStand(): boolean | null {
+  const [reduced, setReduced] = useState<boolean | null>(null);
 
   useEffect(() => {
     let levend = true;
@@ -40,7 +50,8 @@ export function useReducedMotion(): boolean {
 
     return () => {
       levend = false;
-      abonnement.remove();
+      // ⚠️ react-native-web geeft niets terug als de browser geen `matchMedia` heeft.
+      abonnement?.remove();
     };
   }, []);
 
