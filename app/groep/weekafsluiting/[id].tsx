@@ -181,7 +181,7 @@ export default function Weekafsluiting() {
         isEmpty={(s) => s.groep === null}
         onRetry={herlaad}
         empty={{
-          title: t('weekafsluiting.geen_lid_titel'),
+          symbool: 'onbekend', title: t('weekafsluiting.geen_lid_titel'),
           body: t('weekafsluiting.geen_lid_tekst'),
         }}
       >
