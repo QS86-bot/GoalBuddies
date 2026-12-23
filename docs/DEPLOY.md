@@ -4,6 +4,13 @@
 > de database komt. Houd het actueel tíjdens het bouwen. Straks is dit ook de
 > migratiehandleiding naar Vercel.
 
+## ⚠️ QS8-1054: `doelcoach` leest het antwoord vlak vóór de tip nog een keer
+
+Alleen de Edge Function verandert: `npm run edge:sync && npx supabase functions deploy doelcoach`. Geen migratie en geen
+volgorde met de app. Mee met of na QS8-974, en pas zinvol met de migratie `…_het_nee_vervalt_bij_een_nieuwe_of_bewerkte_mijlpaal.sql` (QS8-1049; in de batch 0433, eerder 0419) op productie: zonder die migratie wist niemand het "nee". ⚠️ **Controleer op de bestandsnaam en niet op het nummer**: het nummer 0419 is inmiddels van een andere migratie.
+Controleer na de deploy dat de gedeployde code per byte gelijk is aan `main`. Uitleg in
+`docs/decisions/2026-12-23-de-mijlpaaltip-volgt-het-bewaarde-antwoord.md` §3a.
+
 ## ⚠️ QS8-974 (vervolg): de mijlpaaltip gaat aan — eerst `doelcoach`, dan de app
 
 De vlag `TIP_ZONDER_TIK` staat aan. `doelcoach` laat een mijlpaaltip alleen door bij een bewaard "nee" in `doel_gevoeligheid`.
