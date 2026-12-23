@@ -100,6 +100,7 @@ export const NUMERIEKE_LEZERS = Object.fromEntries(
     'rem_goedkeuringen',
     'rem_groepsgebeurtenissen',
     'rem_mijlpalen',
+    'rem_omschrijvingen',
     'rem_pushtokens',
     'rem_taken',
     'rem_voltooiingen',
