@@ -107,7 +107,8 @@ import {
   type Ritme,
   uitstelGevraagd,
 } from '@/modules/goals';
-import { opmaaktaal, t } from '@/shared/i18n';
+import { opmaaktaal, t, tAantal } from '@/shared/i18n';
+import { dagenUitleg } from '@/shared/ui/dagenuitleg';
 import { schoneEneRegel, telTekens } from '@/shared/tekst';
 import { space } from '@/shared/theme';
 import {
@@ -337,7 +338,7 @@ export default function DoelDetail() {
                 total={d.milestones_total ?? 0}
               />
               <Caption>
-                {t('doelscherm.weekdoelen_afgerond', {
+                {tAantal('doelscherm.weekdoelen_afgerond', d.weekly_total ?? 0, {
                   gedaan: d.weekly_approved ?? 0,
                   totaal: d.weekly_total ?? 0,
                 })}
@@ -715,7 +716,7 @@ function DeadlineVerzetten({
           */}
           <Caption>
             {telTekens(argument.trim()) < ARGUMENT_MIN
-              ? t('deadline.nog_tekens', { aantal: ARGUMENT_MIN - telTekens(argument.trim()) })
+              ? tAantal('deadline.nog_tekens', ARGUMENT_MIN - telTekens(argument.trim()))
               : t('deadline.lang_genoeg')}
           </Caption>
           {/*
@@ -2925,7 +2926,7 @@ function WeekdoelToevoegen({
         <Choice
           label={t('weekdoelform.plafond_dagen')}
           hint={t('weekdoelform.plafond_dagen_hint')}
-          opties={dagopties((aantal) => t('weekdoelform.dagen_aantal', { aantal }))}
+          opties={dagopties((aantal) => tAantal('weekdoelform.dagen_aantal', aantal))}
           waarde={plafondDagen}
           onKies={setPlafondDagen}
         />
@@ -2944,7 +2945,7 @@ function WeekdoelToevoegen({
           <Choice
             label={t('weekdoelform.vloer_dagen')}
             hint={t('weekdoelform.vloer_dagen_hint')}
-            opties={dagopties((aantal) => t('weekdoelform.dagen_aantal', { aantal }), {
+            opties={dagopties((aantal) => tAantal('weekdoelform.dagen_aantal', aantal), {
               tot: dagenPlafond,
               metGeen: true,
               geenLabel: t('weekdoelform.geen_vloer'),
@@ -2953,9 +2954,7 @@ function WeekdoelToevoegen({
             onKies={setVloerDagen}
           />
           <Caption>
-            {dagenVloer === null
-              ? t('weekdoelform.dagen_zonder_vloer', { plafond: dagenPlafond })
-              : t('weekdoelform.dagen_met_vloer', { vloer: dagenVloer, plafond: dagenPlafond })}
+            {dagenUitleg(dagenPlafond, dagenVloer)}
           </Caption>
         </>
       )}

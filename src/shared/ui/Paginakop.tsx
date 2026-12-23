@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { getal, t } from '../i18n';
+import { getal, t, tAantal } from '../i18n';
 import { radius, space, useTheme } from '../theme';
 
 import { streakLabel } from './metrics';
@@ -89,7 +89,7 @@ function MeldingenKnop({ aantal, onOpen }: Paginameldingen) {
       glyph="bell-outline"
       tekst={String(getal(aantal, 0))}
       onPress={onOpen}
-      accessibilityLabel={t('paginakop.meldingen', { aantal: getal(aantal, 0) })}
+      accessibilityLabel={tAantal('paginakop.meldingen', aantal, { aantal: getal(aantal, 0) })}
     />
   );
 }

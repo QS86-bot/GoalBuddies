@@ -12,7 +12,7 @@ import {
   type Risico,
 } from '@/modules/goals';
 import { Belofteverwijzing, verwijzingsdoel } from '@/schermen/belofte';
-import { opmaaktaal, t } from '@/shared/i18n';
+import { opmaaktaal, t, tAantal } from '@/shared/i18n';
 import { space } from '@/shared/theme';
 import { localDateIn, now, toonDatum } from '@/shared/time';
 import {
@@ -260,7 +260,7 @@ function DoelKaart({
               {t('doelen.datum_verstreken')}
             </Caption>
           ) : (
-            <Caption>{t('doelen.weken_afgerond', { n: doel.weekly_approved ?? 0 })}</Caption>
+            <Caption>{tAantal('doelen.weken_afgerond', doel.weekly_approved ?? 0)}</Caption>
           )}
         </>
       }

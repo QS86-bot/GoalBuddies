@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
-import { t } from '../i18n';
+import { t, tAantal } from '../i18n';
 import { radius, space, useTheme } from '../theme';
 import { now } from '../time';
 
@@ -103,7 +103,7 @@ export function Wachtbalk({ stappen, uitweg }: Props) {
            hem valt "verminder beweging" terug op niets, en dat is precies de
            gebruiker die het minst aan een animatie heeft.
       */}
-      {weergave.teller ? <Caption>{t('wachten.seconden', { n: stand.seconden })}</Caption> : null}
+      {weergave.teller ? <Caption>{tAantal('wachten.seconden', stand.seconden)}</Caption> : null}
 
       {uitweg}
     </View>

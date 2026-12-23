@@ -10,11 +10,20 @@
  *    `hero-key-draagt-de-trigger`, `naamnormalisatie` en `organisatie-aanmaken`); de overige **256** slaan zich
  *    volledig over. Keuze en afweging: `docs/decisions/2026-12-16-de-poort-draait-de-database-vrije-rls-tests.md`.
  *
- * ⚠️ **De omgeving is schoon, met opzet.** `RLS_DOEL` en `RLS_TEST_ALLOW_PROD` zijn weg, elke Supabase-sleutel ook, en
- *    `.env` wordt niet geladen (`GOALBUDDIES_DOTENV` wijst naar een bestand dat niet bestaat). Dit script kan dus nooit
- *    een database bereiken, en `tests/rls/doel.ts` weigert ook niet op "sleutels zonder doel" (QS8-702): er zijn geen
+ * ⚠️ **De omgeving is schoon, met opzet.** `RLS_DOEL` en `RLS_TEST_ALLOW_PROD` zijn weg, elke Supabase-sleutel ook,
+ *    `.env` wordt niet geladen (`GOALBUDDIES_DOTENV` wijst naar een bestand dat niet bestaat) en `PGHOST` wijst naar een
+ *    socketmap die niet bestaat. Dit script kan dus nooit een database bereiken, en `tests/rls/doel.ts` weigert ook niet op "sleutels zonder doel" (QS8-702): er zijn geen
  *    sleutels. Een test die zonder stack tóch een database nodig heeft, slaat zich over (`stackBeschikbaarOfFaal()` zwijgt
  *    zonder `RLS_DOEL`) en telt hier niet mee.
+ *
+ * ⚠️⚠️ **Weghalen van de `PG*`-variabelen is niet genoeg (QS8-993).** De psql-tests vallen dan terug op hun eigen
+ *    standaard, `127.0.0.1:5433`, en dat is de lokale stack. Draaide die, dan liepen ruim 900 databasetests hier mee:
+ *    de stap deed er 285 s of langer over en viel om op zijn eigen limiet, terwijl er niets mis was. Zonder stack duurt
+ *    hij 67 s (gemeten 22-12-2026, vier cores, 31 tests). Die databasetests horen bij de stap `RLS-suite`; hier liepen
+ *    ze dubbel. Uitleg in `docs/decisions/2026-12-22-de-stap-zonder-stack-bereikte-de-stack.md`.
+ *
+ * ⚠️ **De limiet van 300 s blijft**, met ruim vier keer de gemeten duur aan ruimte. Gaat hij weer af, meet dan eerst of
+ *    de stap een database bereikt (het aantal gedraaide tests staat in de uitvoer) vóór je hem verruimt.
  *
  * ⚠️ **Een ondergrens en geen vinkje.** Zonder getal is "0 tests, 0 rood" groen: een test die stil is gaan skippen, of
  *    een bestand dat verhuisd is, laat de stap leeg draaien. `ONDERGRENS` is het aantal dat gemeten is; de stap wordt
@@ -32,6 +41,12 @@ const WORTEL = fileURLToPath(new URL('..', import.meta.url));
 /** Het aantal database-vrije tests in `tests/rls/` op 16-12-2026 (QS8-918). Alleen een bodem. */
 export const ONDERGRENS = 31;
 
+/** Na hoeveel tijd de stap wordt afgebroken. Zie de kop voor de meting. */
+export const LIMIET_MS = 300_000;
+
+/** Een socketmap die niet bestaat: een lokaal doel (QS8-703) waar niets luistert. */
+export const GEEN_DATABASE = '/nonexistent/goalbuddies-geen-database';
+
 /** Welke omgevingsvariabelen een database of een doel kunnen aanwijzen. */
 const DOELVARIABELEN = /^(?:RLS_DOEL|RLS_TEST_ALLOW_PROD|PSQL_.*|PG.*|DATABASE_URL|(?:EXPO_PUBLIC_)?SUPABASE.*)$/;
 
@@ -48,6 +63,7 @@ export function schoneOmgeving(env) {
     if (waarde !== undefined && !DOELVARIABELEN.test(sleutel)) uit[sleutel] = waarde;
   }
   uit.GOALBUDDIES_DOTENV = join(tmpdir(), 'goalbuddies-geen-dotenv-bestaat-niet');
+  uit.PGHOST = GEEN_DATABASE;
   return uit;
 }
 
@@ -86,6 +102,17 @@ export function beoordeel(json, ondergrens = ONDERGRENS) {
   return { oordeel: 'groen', ...basis, reden: null };
 }
 
+/**
+ * Waarom er geen uitslag is. De limiet noemt zichzelf, anders leest een hangende test als een kapotte vitest.
+ *
+ * @param {(Error & { code?: string }) | undefined} fout
+ * @returns {string}
+ */
+export function zonderUitslag(fout) {
+  if (fout?.code === 'ETIMEDOUT') return `afgebroken op de tijdslimiet van ${LIMIET_MS / 1000} s: een test hangt of de stap is te traag.`;
+  return 'vitest leverde geen uitslag op.';
+}
+
 function draai() {
   const map = mkdtempSync(join(tmpdir(), 'rls-zonder-stack-'));
   const uitvoer = join(map, 'uitslag.json');
@@ -93,14 +120,14 @@ function draai() {
     const kind = spawnSync(
       'npx',
       ['vitest', 'run', '--project', 'rls', '--reporter=json', `--outputFile=${uitvoer}`],
-      { cwd: WORTEL, env: schoneOmgeving(process.env), encoding: 'utf8', timeout: 300_000 },
+      { cwd: WORTEL, env: schoneOmgeving(process.env), encoding: 'utf8', timeout: LIMIET_MS },
     );
     let json;
     try {
       json = JSON.parse(readFileSync(uitvoer, 'utf8'));
     } catch {
       console.error(kind.stdout ?? '', kind.stderr ?? '');
-      console.error('rls-zonder-stack: vitest leverde geen uitslag op.');
+      console.error(`rls-zonder-stack: ${zonderUitslag(kind.error)}`);
       return 1;
     }
     const uitslag = beoordeel(json);
