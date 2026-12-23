@@ -1,12 +1,13 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import type { Database as Gecorrigeerd } from '../../lib/database.types.correcties';
+import type { Json } from '../../lib/database.types';
 import { supabase } from '../../lib/supabase';
 
 /**
- * De typebrug van `aanvragers_van_groep()` — QS8-1028.
+ * De typebrug van `aanvragers_van_groep()` (0420) en `trek_lidmaatschapsaanvraag_in()` (0421) — QS8-1028.
  *
- * ⚠️ **Tijdelijk.** Migratie 0420 staat nog niet op productie, dus de functie staat nog niet in de gegenereerde typen
+ * ⚠️ **Tijdelijk.** Migraties 0420 en 0421 staan nog niet op productie, dus de functies staan nog niet in de gegenereerde typen
  *    (`src/lib/database.types.ts`). Dat bestand werk je niet met de hand bij (CLAUDE.md, QS8-569);
  *    `tests/beloftes/typebrug-register.ts` wordt rood zodra de typen de naam wél kennen.
  *
@@ -27,6 +28,11 @@ export type AanvragersDatabase = Omit<Gecorrigeerd, 'public'> & {
       readonly aanvragers_van_groep: {
         readonly Args: { p_group_id: string };
         readonly Returns: readonly AanvragerRij[];
+      };
+      /** Migratie 0421. */
+      readonly trek_lidmaatschapsaanvraag_in: {
+        readonly Args: { p_group_id: string };
+        readonly Returns: Json;
       };
     };
   };

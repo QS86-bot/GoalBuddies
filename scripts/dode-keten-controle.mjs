@@ -806,6 +806,10 @@ export const GEDEELDE_WAARDEN = {
   strix: ['hero_appearances', 'hero_profiles'],
   study: ['goals', 'groups', 'profiles'],
   todo: ['milestones', 'weekly_goals'],
+  // QS8-1028 (0421): `group_join_requests.status = 'withdrawn'` schrijft alleen
+  // `trek_lidmaatschapsaanvraag_in()`; `deadline_requests` schrijft hem sinds 0034 bij het
+  // intrekken van een uitstelverzoek. Twee CHECK-lijsten, elk met een eigen schrijver.
+  withdrawn: ['deadline_requests', 'group_join_requests'],
 };
 
 /**

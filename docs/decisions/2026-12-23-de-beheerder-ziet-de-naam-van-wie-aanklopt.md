@@ -29,10 +29,19 @@ hint onder het berichtveld:
    `profiles` is weg: één bron voor de naam in deze lijst. Mislukt de functie, dan heet iedereen "Iemand" en blijft de
    lijst bruikbaar (zelfde afweging als het verleden in `verledenVanVerzoekers()`).
 5. **Een blokkade trekt de naam in.** De security-review mat dat een aanvrager die de beheerder na het aanvragen
-   blokkeert, zijn naam daar anders voorgoed liet staan: aannemen weigert dan met `blocked`, en een aanvraag intrekken
-   kan niet. De functie sluit daarom uit wat `blokkade_met_groep()` raakt, dezelfde toets als bij het aannemen. Dat
-   versmalt het besluit en verruimt het niet. Open vraag voor Quinten: mag een aanvrager zijn aanvraag zelf intrekken?
-6. **Typebrug** `src/modules/buddies/aanvragers.tijdelijk.ts` tot 0420 op productie staat en `types:db` gedraaid is.
+   blokkeert, zijn naam daar anders voorgoed liet staan: aannemen weigert dan met `blocked`. De functie sluit daarom
+   uit wat `blokkade_met_groep()` raakt, dezelfde toets als bij het aannemen. Dat versmalt het besluit en verruimt het
+   niet.
+6. **Een aanvrager trekt zijn aanvraag zelf in** (besluit Quinten 23-12-2026, reactie op QS8-1028; migratie 0421,
+   voorlopig nummer). Er was geen route: `group_join_requests` heeft geen update- of deletepolicy voor de aanvrager.
+   `trek_lidmaatschapsaanvraag_in(p_group_id)` zet zijn eigen openstaande aanvraag op de nieuwe status `withdrawn`;
+   daarmee valt ze buiten `aanvragers_van_groep()` en ziet de beheerder de naam meteen niet meer. **Geen delete**: de
+   rij blijft, zodat de dagrem van `lidmaatschapsverzoeken_over()` een ingetrokken aanvraag blijft tellen (anders is
+   intrekken en opnieuw aanvragen een omweg om de rem). **Het bericht gaat mee weg** (`bericht = null`): de aanvrager leest vooraf dat de beheerder zijn naam en bericht niet meer ziet, en de security-review mat dat de beheerder het anders met één select terugleest (de beheerderstak van `group_join_requests_select` kent geen status). Wat hij buiten de app nog wel leest: dát er een aanvraag was, de `user_id`, de status en wanneer. Geen systeembericht en geen `group_events`. Een besliste
+   aanvraag is niet in te trekken (`not_pending`), en `beslis_lidmaatschapsverzoek()` op een ingetrokken aanvraag geeft
+   `already_decided`. De knop staat in twee stappen op de kaart in de zoeklijst; de tekst gaat eerst met afdrukken
+   langs Quinten.
+7. **Typebrug** `src/modules/buddies/aanvragers.tijdelijk.ts` tot 0420 en 0421 op productie staan en `types:db` gedraaid is.
 
 ## Wat het niet is
 
