@@ -3149,6 +3149,7 @@ export const en: Record<Sleutel, string> = {
   'buddyzoek.niet_gevonden': 'This goal does not exist or is not yours.',
   'buddyzoek.niet_bevestigd': 'Read what happens first, then confirm.',
   'buddyzoek.doel_niet_actief': 'This goal is no longer running, so we will not look for buddies for it.',
+  'buddyzoek.geen_streefdatum': 'This goal has no target date yet. Choose one first: we look for buddies with a similar date.',
   'buddyzoek.datum_verstreken': 'The target date of this goal has passed. Set a new one before looking for buddies.',
   'buddyzoek.te_veel_open': 'You are already searching for three goals at once. Stop one first.',
   'buddyzoek.te_veel_groepen': 'You are already in the maximum number of groups.',
