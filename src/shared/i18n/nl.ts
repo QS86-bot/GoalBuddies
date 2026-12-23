@@ -3742,6 +3742,8 @@ export const nl = {
   'buddyzoek.niet_gevonden': 'Dit doel bestaat niet of is niet van jou.',
   'buddyzoek.niet_bevestigd': 'Lees eerst wat er gebeurt, en bevestig daarna.',
   'buddyzoek.doel_niet_actief': 'Dit doel loopt niet meer, dus we zoeken er geen buddy\u2019s bij.',
+  'buddyzoek.geen_streefdatum':
+    'Dit doel heeft nog geen streefdatum. Kies er eerst een: we zoeken buddy\u2019s met een vergelijkbare datum.',
   'buddyzoek.datum_verstreken': 'De streefdatum van dit doel is verstreken. Zet er een nieuwe voordat je buddy\u2019s zoekt.',
   'buddyzoek.te_veel_open': 'Je zoekt al voor drie doelen tegelijk. Stop er eerst \u00e9\u00e9n.',
   'buddyzoek.te_veel_groepen': 'Je zit al in het maximale aantal groepen.',
