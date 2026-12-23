@@ -821,7 +821,7 @@ export function stilleUrenVelden(keuze: {
 }
 
 /**
- * Hoe groepsnieuws binnenkomt — QS8-933, migratie 0367. Zoals
+ * Hoe groepsnieuws binnenkomt — QS8-933, migratie 0379. Zoals
  * `profiles.meldingsrust`.
  *
  * ⚠️ **Een voorkeur en geen toestemming.** Of je groepsnieuws krijgt is

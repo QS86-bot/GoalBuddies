@@ -1,4 +1,4 @@
--- 0367_meldingsrust_een_voorkeur_voor_hoe_groepsnieuws_binnenkomt.sql — één kolom
+-- 0379_meldingsrust_een_voorkeur_voor_hoe_groepsnieuws_binnenkomt.sql — één kolom
 -- `profiles.meldingsrust` ('direct' | 'samenvatting'), alleen voor de eigenaar
 -- leesbaar en schrijfbaar (QS8-933, deel A van functie 6 van QS8-923)
 --

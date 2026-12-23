@@ -11,7 +11,7 @@ import {
 } from './harness';
 
 /**
- * Meldingsrust — QS8-933, migratie 0367.
+ * Meldingsrust — QS8-933, migratie 0379.
  *
  * ⚠️ **De toets waarvoor dit bestand bestaat is dat een groepsgenoot de kolom niet leest,
  *    ook niet met één API-verzoek** (domeinregel 7: hoe iemand groepsnieuws wil, zegt iets

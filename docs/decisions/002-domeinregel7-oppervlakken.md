@@ -496,7 +496,7 @@ oppervlak. Deze tabel is de beoordeling van alle twintig, met de stand van
 | 77 | Wie heeft een adempauze of een weekpas (`groep_pauzes()`, QS8-958) | Niets. Hangt aan het ja per lid en niet aan `groups.zichtbaarheid`; gelijk in beide standen. | ✅ **0375** |
 | 78 | Wie in het klassement staat, en vanaf wanneer (`klassement_standen()`, QS8-959) | Niets extra: het ja beslist, niet de stand open of beschermd | ✅ **0377** |
 | 79 | Een por van een groepsgenoot (`por()`, QS8-928) | Niets. Alleen in een groep zonder organisatie en zonder onbekenden, en alleen naar wie ja zei; varieert niet op `groups.zichtbaarheid` | ✅ **0378** |
-| 80 | De keuze hoe groepsnieuws binnenkomt (`profiles.meldingsrust`, QS8-933) | Niets. Eigenaar-only via `mijn_profiel`, geen select-grant op `profiles`, geen groepstak, geen bericht; niets in de database of de job leest de kolom nog. Zie `docs/decisions/2026-12-21-meldingsrust-is-een-voorkeur-en-geen-toestemming.md` | Gebouwd (QS8-933, migratie 0367 wacht op prompt E) |
+| 80 | De keuze hoe groepsnieuws binnenkomt (`profiles.meldingsrust`, QS8-933) | Niets. Eigenaar-only via `mijn_profiel`, geen select-grant op `profiles`, geen groepstak, geen bericht; niets in de database of de job leest de kolom nog. Zie `docs/decisions/2026-12-21-meldingsrust-is-een-voorkeur-en-geen-toestemming.md` | Gebouwd (QS8-933, migratie 0379 wacht op prompt E) |
 
 **Zes oppervlakken staan bewust dicht, ook in een open groep.** Dat is geen
 halfheid maar de kern van het besluit: "open" betekent dat de groep jouw
