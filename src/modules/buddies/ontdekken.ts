@@ -1,6 +1,5 @@
 import { reportError } from '../../lib/observability';
 import { supabase } from '../../lib/supabase';
-import { aanvragersDb } from './aanvragers.tijdelijk';
 import { type Pagina, type Resultaat, type RpcRij } from '../../shared/api';
 import { t } from '../../shared/i18n';
 import { schoneVrijeTekst } from '../../shared/tekst';
@@ -163,7 +162,7 @@ function meldingBijReden(reden: string | undefined): string {
  * ⚠️ Daarna geeft `aanvragers_van_groep()` je naam niet meer aan de beheerder: die leest alleen `pending`.
  */
 export async function trekAanvraagIn(groupId: string): Promise<Resultaat<true>> {
-  const { data, error } = await aanvragersDb().rpc('trek_lidmaatschapsaanvraag_in', { p_group_id: groupId });
+  const { data, error } = await supabase().rpc('trek_lidmaatschapsaanvraag_in', { p_group_id: groupId });
 
   if (error) {
     reportError(error, 'groups.join_request.withdraw', { group_id: groupId });
@@ -336,7 +335,7 @@ export async function fetchOpenstaandeVerzoeken(
 
 /** De naam van elke open aanvrager, via `aanvragers_van_groep()` (0425, QS8-1028). Eén verzoek voor de lijst. */
 async function namenVanAanvragers(groupId: string): Promise<ReadonlyMap<string, string>> {
-  const { data, error } = await aanvragersDb().rpc('aanvragers_van_groep', { p_group_id: groupId });
+  const { data, error } = await supabase().rpc('aanvragers_van_groep', { p_group_id: groupId });
 
   // ⚠️ Zelfde afweging als bij het verleden hieronder: zonder naam kan de
   //    beheerder nog steeds beslissen op het bericht, met een leeg scherm niet.

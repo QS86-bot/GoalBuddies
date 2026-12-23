@@ -106,7 +106,7 @@ function gemetenStand() {
       }),
     );
   }
-  for (let i = 0; i < 143; i += 1) {
+  for (let i = 0; i < 153; i += 1) {
     rijen.push(
       bevinding({
         name: 'authenticated_security_definer_function_executable',
@@ -202,7 +202,7 @@ describe('beoordeel — wat er gevonden moet worden', () => {
     expect(onverwacht.at(0)?.detail).toContain('hoogstens 3');
   });
 
-  it('meldt een 144e definer-functie — het plafond staat op 143', () => {
+  it('meldt een 154e definer-functie — het plafond staat op 153', () => {
     const rijen = [
       ...gemetenStand(),
       bevinding({
@@ -213,8 +213,8 @@ describe('beoordeel — wat er gevonden moet worden', () => {
     const { onverwacht } = beoordeel(rijen, ALLOWLIST);
     expect(onverwacht).toHaveLength(1);
     expect(onverwacht.at(0)?.niveau).toBe('RATEL');
-    expect(onverwacht.at(0)?.detail).toContain('hoogstens 143');
-    expect(onverwacht.at(0)?.detail).toContain('144 keer');
+    expect(onverwacht.at(0)?.detail).toContain('hoogstens 153');
+    expect(onverwacht.at(0)?.detail).toContain('154 keer');
   });
 });
 
@@ -313,27 +313,49 @@ describe('de reden van het definer-plafond — elke functie bij naam', () => {
     'meld_uitdaging(p_group_id uuid, p_uitdaging_id uuid, p_reden text, p_toelichting text)',
   ];
 
+  /**
+   * 📏 Uit 0419 t/m 0431 (ronde 2). Op productie gemeten op 23-12-2026 na de uitrol van 20:18 UTC en per naam
+   *    vergeleken met de 143 hierboven: precies deze tien erbij, geen weg. Negen nieuw, en `mag_bewijsfoto_lezen`
+   *    ging in 0419 van invoker naar definer.
+   */
+  const ERBIJ_SINDS_23_12 = [
+    'voltooiing_bewijs(p_completion_id uuid)',
+    'mag_bewijsfoto_lezen(pad text)',
+    'mag_open_week_zien(p_weekly_goal_id uuid)',
+    'mijn_voltooiingsmomenten(p_vanaf timestamptz)',
+    'gedeeld_in_groep(p_group_id uuid, p_limit integer, p_voor timestamptz, p_voor_id uuid)',
+    'mijn_weekdelingen(p_weekly_goal_id uuid)',
+    'zet_weekdeling(p_weekly_goal_id uuid, p_group_id uuid, p_notitie boolean, p_foto boolean, p_completion_id uuid)',
+    'aanvragers_van_groep(p_group_id uuid)',
+    'trek_lidmaatschapsaanvraag_in(p_group_id uuid)',
+    'mijn_weken_zonder_termijn(p_weekly_goal_ids uuid[])',
+  ];
+
   const rij = ALLOWLIST.find(
     (r) => r.regel === 'authenticated_security_definer_function_executable',
   );
 
-  it('telt 24 + 2 + 2 + 34 functies, het verschil tussen 81 en 143', () => {
+  it('telt 24 + 2 + 2 + 34 + 10 functies, het verschil tussen 81 en 153', () => {
     expect(new Set(ERBIJ_SINDS_18_11).size).toBe(24);
     expect(new Set(ERBIJ_SINDS_22_11).size).toBe(2);
     expect(new Set(ERBIJ_SINDS_06_12).size).toBe(2);
     expect(new Set(ERBIJ_SINDS_10_12).size).toBe(34);
+    expect(new Set(ERBIJ_SINDS_23_12).size).toBe(10);
     expect(rij?.hoogstens).toBe(
       81 +
         ERBIJ_SINDS_18_11.length +
         ERBIJ_SINDS_22_11.length +
         ERBIJ_SINDS_06_12.length +
-        ERBIJ_SINDS_10_12.length,
+        ERBIJ_SINDS_10_12.length +
+        ERBIJ_SINDS_23_12.length,
     );
   });
 
-  it('noemt de productiemeting van 143', () => {
+  it('noemt de productiemetingen van 153 en 143', () => {
     expect(rij?.reden).toContain('Gemeten op 23-12-2026');
+    expect(rij?.reden).toContain('**153**');
     expect(rij?.reden).toContain('**143**');
+    for (const naam of ERBIJ_SINDS_23_12) expect(rij?.reden).toContain(naam.split('(')[0] + '(');
   });
 
   it('noemt de productiemeting van 109, en niet meer de afleiding', () => {
@@ -376,8 +398,8 @@ describe('beoordeel — de lijst rot ook de andere kant op', () => {
     ]);
   });
 
-  it('meldt een daling van 143 naar 142 — het plafond moet mee omlaag', () => {
-    // ⚠️ De ratel slaat twee kanten op: 143 mag, 144 niet (hierboven), en 142 is
+  it('meldt een daling van 153 naar 152 — het plafond moet mee omlaag', () => {
+    // ⚠️ De ratel slaat twee kanten op: 153 mag, 154 niet (hierboven), en 152 is
     //    "te ruim" zodat de vrijgekomen plek niet stil door de volgende
     //    definer-functie wordt opgevuld.
     const rijen = gemetenStand().slice(0, -1);
@@ -387,7 +409,7 @@ describe('beoordeel — de lijst rot ook de andere kant op', () => {
       expect.objectContaining({
         soort: 'te-ruim',
         sleutel: 'authenticated_security_definer_function_executable',
-        reden: expect.stringContaining('hoogstens 143 en komt nog 142 keer voor'),
+        reden: expect.stringContaining('hoogstens 153 en komt nog 152 keer voor'),
       }),
     ]);
   });
