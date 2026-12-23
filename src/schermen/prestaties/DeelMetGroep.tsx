@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { deelPrestatie, fetchMijnGroepen, type DeelUitslag } from '@/modules/buddies';
 import { t } from '@/shared/i18n';
 import { space } from '@/shared/theme';
-import { AsyncView, Body, Button, Caption, Pictogramknop, useAsync } from '@/shared/ui';
+import { AsyncView, Body, Button, Caption, Pictogramknop, useAsync, Knoppenrij } from '@/shared/ui';
 
 import { deelMelding } from './deel-melding';
 
@@ -26,6 +26,8 @@ export function DeelMetGroep({ badge, naam }: { readonly badge: string; readonly
     return (
       <View style={{ gap: space.blokGap }}>
         <Button
+          symbool="share-variant-outline"
+          metTekst
           variant="secundair"
           onPress={() => setOpen(true)}
           accessibilityLabel={t('prestaties.deel_knop_label', { naam })}
@@ -94,10 +96,12 @@ function GroepKeuze({
         empty={{ title: t('prestaties.deel_geen_groep'), body: t('prestaties.deel_geen_groep_uitleg') }}
       >
         {(lijst) => (
-          <View style={{ gap: space.blokGap }}>
+          <Knoppenrij>
             {lijst.map((g) => (
               <Button
                 key={g.id}
+                symbool="share-variant-outline"
+                metTekst
                 variant="primair"
                 busy={bezig === g.id}
                 disabled={bezig !== null}
@@ -107,7 +111,7 @@ function GroepKeuze({
                 {t('prestaties.deel_groep', { groep: g.name })}
               </Button>
             ))}
-          </View>
+          </Knoppenrij>
         )}
       </AsyncView>
       <View accessibilityLiveRegion="polite">{fout === null ? null : <Caption>{fout}</Caption>}</View>

@@ -27,7 +27,7 @@ export function VragenlijstIngang({ profiel }: { readonly profiel: VragenlijstVe
   const ingevuld = heeftVragenlijstAntwoord(profiel);
   return (
     <Card>
-      <Sectie kop={t('profiel.vragenlijst_titel')}>
+      <Sectie symbool="vragenlijst" kop={t('profiel.vragenlijst_titel')}>
         <Body muted>
           {ingevuld ? t('profiel.vragenlijst_tekst_ingevuld') : t('profiel.vragenlijst_tekst_leeg')}
         </Body>

@@ -45,8 +45,8 @@ import {
   standaardDsnUit,
 } from './dsn-controle.mjs';
 import { bezwaren as prerenderBezwaren, kanarieFaalt, leesPaginas, zichtbareTekst } from './prerender-controle.mjs';
-import { routeringsbezwaren } from './htaccess-routering.mjs';
-import { schrijfSchil } from './sw-lijst.mjs';
+import { routeringsbezwaren, statischeBezwaren } from './htaccess-routering.mjs';
+import { isBeeld, schrijfSchil } from './sw-lijst.mjs';
 import { beoordeel as beoordeelUitrolstand, STANDBESTAND, versiesInMap } from './uitrolstand-controle.mjs';
 import { beoordeelAntwoorden, beoordeelSchil, VERPLICHTE_PADEN } from './pwa-controle.mjs';
 
@@ -407,6 +407,13 @@ export function eisWerkendeRouting(htaccess, bestanden) {
       'Een route en een map met dezelfde naam gaven op Hostinger een 403 (QS8-789). Pas htaccessInhoud() aan, niet dist/.htaccess.',
     );
   }
+  const zonder404 = statischeBezwaren(htaccess, bestanden);
+  if (zonder404.length > 0) {
+    fail(
+      `Een statisch bestand dat er niet is, geeft geen 404: ${zonder404.map((b) => b.adres).join(', ')}. Er is niets geüpload.`,
+      'Een browser die HTML als script krijgt, toont een leeg scherm (QS8-945). Pas htaccessInhoud() aan, niet dist/.htaccess.',
+    );
+  }
   console.log(`    ${bestanden.filter((p) => p.endsWith('.html')).length} pagina's: elk adres geeft direct een pagina.`);
 }
 
@@ -451,6 +458,12 @@ export function htaccessInhoud(dynamisch) {
   # Bestaat het bestand echt? Dan dat, en verder niets doen.
   RewriteCond %{REQUEST_FILENAME} -f
   RewriteRule ^ - [L]
+
+  # ⚠️ QS8-945: een statisch bestand dat er niet is, is een 404 en nooit de app.
+  #    Een oude pagina die naar een weggehaalde bundel wijst, kreeg anders 200 met
+  #    HTML als script. "-" laat het adres staan; Apache vindt niets en geeft 404.
+  RewriteRule ^_expo/static(/|$) - [L]
+  RewriteRule \\.(js|css|map)$ - [L]
 
   # ⚠️ De eerste voorwaarde van de twee regels hieronder eist dat het adres
   #    ($1) het einde van %{REQUEST_FILENAME} is. Bij /doelen/x vult Apache die
@@ -1243,16 +1256,14 @@ function leesOfLeeg(pad) {
 }
 
 /**
- * Haalt `/sw-lijst.json`, `/sw.js` en elk bestand uit de lijst live op en toetst
- * bouw-id en SHA-256 — QS8-916 (security-review, M1). Het oordeel staat in
- * `beoordeelSchil()` en is daar geijkt; hier gebeurt alleen het ophalen.
+ * Haalt `/sw-lijst.json`, `/sw.js` en elk bestand uit de lijst op en legt ze
+ * langs `beoordeelSchil()` — QS8-916 (security-review, M1).
  *
- * ⚠️ Zonder querystring en met `redirect: 'error'`, precies zoals de worker het
- *    vraagt. Geeft een cache van de host hier een oud bestand, dan krijgt een
- *    bezoeker dat ook, en dat is wat deze stap hoort te zien.
+ * `haal` is een argument, zodat de naad tussen ophalen en oordelen te voeden is
+ * zonder netwerk (QS8-1003). `hercodeerd` zijn de afbeeldingen die live andere
+ * bytes hebben dan de export: geen fout, wel iets om te melden.
  */
-async function controleerSchil() {
-  const haal = (pad) => fetch(`https://${DOMEIN}${pad}`, { redirect: 'error', cache: 'no-store' });
+export async function trekSchilNa(haal) {
   let lijst = null;
   let swTekst = '';
   try {
@@ -1261,18 +1272,41 @@ async function controleerSchil() {
   } catch (fout) {
     console.error(`    De lijst of de worker is live niet op te halen: ${String(fout)}`);
   }
-  const sommen = {};
+  const antwoorden = {};
   for (const pad of Array.isArray(lijst?.bestanden) ? lijst.bestanden : []) {
     try {
-      const r = await haal(pad);
-      sommen[pad] = r.status === 200 ? createHash('sha256').update(new Uint8Array(await r.arrayBuffer())).digest('hex') : null;
+      antwoorden[pad] = await leesAntwoord(await haal(pad));
     } catch {
-      sommen[pad] = null;
+      antwoorden[pad] = null;
     }
   }
-  const fouten = beoordeelSchil({ lijst, swTekst, sommen });
+  const fouten = beoordeelSchil({ lijst, swTekst, antwoorden });
+  const hercodeerd = Object.keys(antwoorden).filter((pad) => isBeeld(pad) && antwoorden[pad] && antwoorden[pad].som !== lijst.sommen?.[pad]);
+  return { lijst, fouten, hercodeerd };
+}
+
+async function leesAntwoord(r) {
+  if (r.status !== 200) return null;
+  const inhoud = new Uint8Array(await r.arrayBuffer());
+  return { som: createHash('sha256').update(inhoud).digest('hex'), type: r.headers.get('content-type'), grootte: inhoud.length };
+}
+
+/**
+ * De nameting na het live zetten.
+ *
+ * ⚠️ Zonder querystring en met `redirect: 'error'`, precies zoals de worker het
+ *    vraagt. Geeft een cache van de host hier een oud bestand, dan krijgt een
+ *    bezoeker dat ook, en dat is wat deze stap hoort te zien.
+ */
+async function controleerSchil() {
+  const { lijst, fouten, hercodeerd } = await trekSchilNa((pad) =>
+    fetch(`https://${DOMEIN}${pad}`, { redirect: 'error', cache: 'no-store' }),
+  );
   if (fouten.length === 0) {
     console.log(`    bouw ${lijst.bouw}: alle ${lijst.bestanden.length} schilbestanden kloppen live.`);
+    if (hercodeerd.length > 0) {
+      console.log(`    ${hercodeerd.length} afbeeldingen zijn door de host hercodeerd; die zijn op type en grootte getoetst.`);
+    }
     return;
   }
   console.error('\n  ✗ De bundel staat live, maar een browser installeert de app-schil niet:');

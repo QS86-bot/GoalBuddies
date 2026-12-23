@@ -2,6 +2,19 @@
 // CLAUDE.md: module-communicatie loopt uitsluitend via dit bestand.
 
 export {
+  DRUKTES,
+  ERVARINGEN,
+  maakProefplan,
+  PROEFPLAN_WEKEN,
+  proefplanInvoerSchema,
+  type Drukte,
+  type Ervaring,
+  type ProefWeek,
+  type Proefplan,
+  type ProefplanInvoer,
+} from './proefplan';
+
+export {
   dagenUitKeuze,
   dagopties,
   GEEN_DAGEN,
@@ -22,6 +35,7 @@ export { BADGE_WAARDE, ZELDZAAMHEDEN, type BadgeWaarde, type Zeldzaamheid } from
 export { fetchBadges } from './badges-api';
 
 export { naEenNieuwDoel, SAMEN } from './doelroute';
+export { leesDoelvoorzet, naarNieuwDoel, type Doelvoorzet } from './doelvoorzet';
 
 export {
   fetchDoel,
@@ -261,6 +275,15 @@ export {
   type Voorvulbron,
 } from './interview-schemas';
 
+export {
+  SJABLONEN,
+  sjabloonRijen,
+  sjabloonTeksten,
+  zoekSjablonen,
+  type Sjabloon,
+  type SjabloonId,
+  type SjabloonRijen,
+} from './sjablonen';
 export {
   BESCHERMING_MAX_PAGINAS,
   BESCHERMING_PAGINA,

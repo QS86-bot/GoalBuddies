@@ -1,11 +1,9 @@
 import { useState } from 'react';
-import { View } from 'react-native';
 
 import { gaWeekbelofteAan } from '@/modules/commitments';
 import { opmaaktaal, t } from '@/shared/i18n';
-import { useTheme } from '@/shared/theme';
 import { toonDatumLang, type UserClock } from '@/shared/time';
-import { Body, Button, Caption, Card, Subheading } from '@/shared/ui';
+import { Body, Button, Caption, Card, Subheading, Knoppenrij } from '@/shared/ui';
 
 import type { Bevestigstap } from './keuze';
 
@@ -35,7 +33,6 @@ export function BelofteBevestigen({
   readonly onTerug: () => void;
   readonly onKlaar: () => void;
 }) {
-  const { afstand } = useTheme();
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<string | null>(null);
   async function beloof() {
@@ -57,14 +54,14 @@ export function BelofteBevestigen({
     <Card>
       <Bevestigtekst stap={stap} />
       {fout === null ? null : <Caption danger>{fout}</Caption>}
-      <View style={{ gap: afstand.s }}>
+      <Knoppenrij>
         <Button variant="primair" busy={bezig} onPress={() => void beloof()}>
           {t('belofte.ja')}
         </Button>
         <Button variant="stil" onPress={onTerug}>
           {t('straf.terug')}
         </Button>
-      </View>
+      </Knoppenrij>
     </Card>
   );
 }

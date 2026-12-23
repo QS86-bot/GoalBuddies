@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { type ComponentProps, useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { fetchJob, vraagWeekdoelen, weekdoelenUit, werkJobAf, type VoorstelWeekdoel } from '@/modules/ai';
@@ -15,7 +15,7 @@ import {
   type InterviewInvoer,
   type Mijlpaal,
 } from '@/modules/goals';
-import { t } from '@/shared/i18n';
+import { t, tAantal } from '@/shared/i18n';
 import { space } from '@/shared/theme';
 import {
   AsyncView,
@@ -29,8 +29,12 @@ import {
   Subheading,
   useAsync,
   Wachtbalk,
+  Knoppenrij,
+  Toelichting,
+  knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
+import { MetProfiel } from '@/schermen/profiel';
 
 /**
  * Weekstappen laten genereren onder één mijlpaal — QS8-41, PRD 3.4.
@@ -93,7 +97,7 @@ export default function Weekdoelcoach() {
         isEmpty={(s) => s.doel === null || s.mijlpaal === null}
         onRetry={herlaad}
         empty={{
-          title: t('weekcoach.leeg_titel'),
+          symbool: 'onbekend', title: t('weekcoach.leeg_titel'),
           body: t('weekcoach.leeg_tekst'),
         }}
       >
@@ -102,25 +106,31 @@ export default function Weekdoelcoach() {
             <View style={styles.blokken}>
               <Card nested>
                 <Subheading>{s.mijlpaal.title}</Subheading>
-                <Body muted>{t('weekcoach.uitleg', { doel: s.doel.title })}</Body>
-                <Caption>{t('weekcoach.zelfde_tien')}</Caption>
+                <Toelichting onderwerp={t('weekcoach.genereer')} tekst={t('weekcoach.uitleg', { doel: s.doel.title })} />
+                <Toelichting onderwerp={t('weekcoach.genereer')} tekst={t('weekcoach.zelfde_tien')} />
               </Card>
 
-              <Genereren doel={s.doel} mijlpaal={s.mijlpaal} antwoorden={s.antwoorden} />
+              <GenererenMetProfiel doel={s.doel} mijlpaal={s.mijlpaal} antwoorden={s.antwoorden} />
             </View>
           )
         }
       </AsyncView>
 
-      <Button variant="stil" block onPress={() => router.replace(`/doel/${id}`)}>
-        {t('weekcoach.terug')}
-      </Button>
-
       {/* De instelroute heeft halverwege een uitgang nodig — QS8-211. */}
-      <Button variant="stil" block onPress={() => router.replace('/')}>
-        {t('nav.naar_overzicht')}
-      </Button>
+      <Knoppenrij>
+        <Button symbool="arrow-left" onPress={() => router.replace(`/doel/${id}`)}>{t('weekcoach.terug')}</Button>
+        <Button symbool="arrow-right" onPress={() => router.replace('/')}>{t('nav.naar_overzicht')}</Button>
+      </Knoppenrij>
     </Screen>
+  );
+}
+
+/** Zonder profiel is er geen klok, en dan deed de knop om een plan over te nemen stil niets (QS8-950). */
+function GenererenMetProfiel(props: ComponentProps<typeof Genereren>) {
+  return (
+    <MetProfiel>
+      <Genereren {...props} />
+    </MetProfiel>
   );
 }
 
@@ -356,7 +366,7 @@ function Genereren({
               <Button variant="stil" block onPress={() => router.replace(`/doel/${doel.id}`)}>
                 {t('wachten.liever_zelf')}
               </Button>
-              <Caption>{t('wachten.liever_zelf_uitleg')}</Caption>
+              <Toelichting onderwerp={t('wachten.liever_zelf')} tekst={t('wachten.liever_zelf_uitleg')} />
             </>
           }
         />
@@ -399,8 +409,8 @@ function Genereren({
       <View style={styles.blokken}>
         <Card nested>
           <Sectie
-            kop={t('weekcoach.voorstellen', { aantal: stand.voorstellen.length })}
-            hulp={t('weekcoach.een_per_week')}
+            kop={tAantal('weekcoach.voorstellen', stand.voorstellen.length)}
+            toelichting={t('weekcoach.een_per_week')}
           >
           {/*
             ⚠️ Deze zin legde tot QS8-203 uit waarom er géén verzamelknop stond.
@@ -422,7 +432,7 @@ function Genereren({
             <Caption>{t('weekplan.overgenomen')}</Caption>
           ) : (
             <>
-              <Button
+              <Button symbool="calendar-check"
                 variant="primair"
                 block
                 busy={bezig === ALLES}
@@ -430,7 +440,7 @@ function Genereren({
               >
                 {t('weekplan.neem_over')}
               </Button>
-              <Caption>{t('weekplan.neem_over_uitleg')}</Caption>
+              <Toelichting onderwerp={t('weekplan.neem_over')} tekst={t('weekplan.neem_over_uitleg')} />
             </>
           )}
           </Sectie>
@@ -445,7 +455,7 @@ function Genereren({
             {toegevoegd.has(index) ? (
               <Caption>{t('weekcoach.toegevoegd')}</Caption>
             ) : (
-              <Button
+              <Button symbool="plus"
                 variant="secundair"
                 block
                 busy={bezig === index}
@@ -460,7 +470,7 @@ function Genereren({
         {fout === null ? null : <Caption danger>{fout}</Caption>}
 
         <View style={styles.knoppen}>
-          <Button
+          <Button symbool="refresh"
             variant="stil"
             onPress={() => {
               const volgende = ronde + 1;
@@ -480,7 +490,7 @@ function Genereren({
 
   return (
     <Card nested>
-      <Body muted>{t('weekcoach.wat_gebeurt_er')}</Body>
+      <Toelichting onderwerp={t('weekcoach.genereer')} tekst={t('weekcoach.wat_gebeurt_er')} />
       <Button variant="primair" block onPress={() => void start()}>
         {t('weekcoach.genereer')}
       </Button>
@@ -570,5 +580,6 @@ async function laad(goalId: string, mijlpaalId: string | null): Promise<Geladen>
 
 const styles = StyleSheet.create({
   blokken: { gap: space.blokGap },
-  knoppen: { flexDirection: 'row', flexWrap: 'wrap', gap: space.blokGap - 3, alignItems: 'center' },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  knoppen: knoppenrij,
 });
