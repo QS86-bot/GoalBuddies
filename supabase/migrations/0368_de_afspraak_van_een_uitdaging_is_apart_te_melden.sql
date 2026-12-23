@@ -15,6 +15,7 @@
 --   alter table public.group_challenges drop column if exists started_by;
 --
 -- laat bewust vallen: select jsonb_build_object('starts_on', c.starts_on, 'ends_on', c.ends_on, 'regels', c.regels)
+-- laat bewust vallen: and a.status = 'open'),
 -- laat bewust vallen: via_escalatie boolean
 -- laat bewust vallen: not mag_melding_als_beheerder(r.group_id)
 -- laat bewust vallen: or mag_melding_als_escalatie(r.group_id, r.subject_id))
