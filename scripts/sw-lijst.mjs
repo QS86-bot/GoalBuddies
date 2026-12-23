@@ -46,6 +46,30 @@ export function schilBestand(pad) {
   );
 }
 
+/**
+ * De grootste afbeelding die de worker bewaart (1 MiB) — QS8-1003.
+ *
+ * ⚠️ De bouw eist de helft: de CDN codeert een afbeelding opnieuw en kan hem
+ *    daarbij groter maken (gemeten: 517 bytes werd 1104; hoeveel het bij een
+ *    groot bestand is, is niet gemeten). Een bestand dat hier net onder de grens zit, zou live de installatie bij iedereen laten mislukken.
+ */
+export const BEELD_GRENS = 1048576;
+
+/** Een schilbestand dat de CDN mag hercoderen. Dezelfde regel als `isBeeld()` in `public/sw.js`. */
+export function isBeeld(pad) {
+  return schilBestand(pad) && /\.(png|jpe?g|svg|webp|gif|ico)$/i.test(pad);
+}
+
+/** Mag dit antwoord als afbeelding de cache in? Dezelfde regel als `beeldKlopt()` in `public/sw.js`. */
+export function beeldKlopt(type, grootte) {
+  return /^image\//i.test(type || '') && grootte > 0 && grootte <= BEELD_GRENS;
+}
+
+/** Vraagt een browser precies dit pad op? Dezelfde regel als in `lijstGeldig()` van `public/sw.js`. */
+export function isCanoniek(pad) {
+  return typeof pad === 'string' && pad.startsWith('/') && new URL(pad, 'https://schil.invalid').pathname === pad;
+}
+
 function alleBestanden(map) {
   const uit = [];
   for (const naam of readdirSync(map)) {
@@ -69,7 +93,13 @@ export function maakLijst(map, bronSw) {
   for (const bestand of alleBestanden(map)) {
     const pad = '/' + relative(map, bestand).split(sep).join('/');
     if (pad === '/sw.js' || pad === `/${LIJST}` || !schilBestand(pad)) continue;
-    sommen[pad] = som(readFileSync(bestand));
+    if (!isCanoniek(pad)) throw new Error(`${pad} heeft een teken dat de browser codeert (een spatie?); de worker weigert zo'n pad.`);
+    const inhoud = readFileSync(bestand);
+    if (isBeeld(pad) && (inhoud.length === 0 || inhoud.length > BEELD_GRENS / 2)) {
+      throw new Error(`${pad} is ${inhoud.length} bytes; een afbeelding in de app-schil is 1 tot ${BEELD_GRENS / 2} bytes.`);
+    }
+    // Ook een afbeelding houdt haar som: die bepaalt de bouw. De worker toetst haar er niet op (QS8-1003).
+    sommen[pad] = som(inhoud);
   }
   const bestanden = Object.keys(sommen).sort();
   const geordend = Object.fromEntries(bestanden.map((p) => [p, sommen[p]]));

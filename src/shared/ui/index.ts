@@ -34,6 +34,8 @@ export { Actiekaart } from './Actiekaart';
 export { Afvinkcirkel } from './Afvinkcirkel';
 export { Arcering } from './Arcering';
 export { Card } from './Card';
+export { KAARTSYMBOLEN, type Kaartsymbool } from './kaartsymbolen';
+export { Kaartkop } from './Symboolrondje';
 export { ChatRegel, type Chatbijlage } from './ChatRegel';
 export { Choice, type Optie } from './Choice';
 export { CategorieMerk } from './CategorieMerk';
@@ -146,7 +148,7 @@ export {
 } from './wachtvoortgang';
 export {
   FLOOR_MARK,
-  milestoneProgress,
+  mijlpaalProcent,
   rangeState,
   kettingLabel,
   kettingVulling,

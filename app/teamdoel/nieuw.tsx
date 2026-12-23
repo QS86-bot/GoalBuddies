@@ -52,7 +52,7 @@ export default function NieuwTeamdoel() {
           herlaad();
         }}
         empty={{
-          title: t('teamdoel.niet_gevonden_titel'),
+          symbool: 'onbekend', title: t('teamdoel.niet_gevonden_titel'),
           body: t('teamdoel.niet_toegestaan'),
         }}
       >

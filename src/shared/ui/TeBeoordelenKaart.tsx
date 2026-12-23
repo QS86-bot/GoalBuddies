@@ -1,7 +1,8 @@
 import type { Beoordeelstand } from '../standen';
 import { Button } from './Button';
 import { Card } from './Card';
-import { Body, Subheading } from './Text';
+import { Kaartkop } from './Symboolrondje';
+import { Body } from './Text';
 import { beoordeelkopSleutel, toonBeoordeelkaart } from './tebeoordelen';
 import { t } from '../i18n';
 
@@ -36,7 +37,7 @@ export function TeBeoordelenKaart({
 
   return (
     <Card>
-      <Subheading>{t(beoordeelkopSleutel(stand), { n: stand.aantal })}</Subheading>
+      <Kaartkop symbool="beoordelen">{t(beoordeelkopSleutel(stand), { n: stand.aantal })}</Kaartkop>
       <Body muted>{stand.mislukt ? t('groepen.ophalen_mislukt') : t('groepen.week_afgerond')}</Body>
       <Button variant="primair" block onPress={onOpen}>
         {t('groepen.beoordelen')}

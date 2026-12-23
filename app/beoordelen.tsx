@@ -139,7 +139,7 @@ export default function Beoordelen() {
         isEmpty={(w) => w.rijen.length === 0}
         onRetry={herlaad}
         empty={{
-          title: t('beoordeling.leeg_titel'),
+          symbool: 'beoordelen', title: t('beoordeling.leeg_titel'),
           body: t('beoordeling.leeg_tekst'),
         }}
       >
