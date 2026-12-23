@@ -41,6 +41,7 @@ import {
   Regellijst,
   Screen,
   bevestigingen,
+  knoppenrij,
   useAsync,
   useAsyncMetTerugval,
 } from '@/shared/ui';
@@ -192,6 +193,16 @@ function Invoer({
         value={tekst}
         onChangeText={setTekst}
         multiline
+        onderschrift={t('lijst.teller', { n: tekens, max: TAAK_MAX })}
+        knoppen={
+          <Pictogramknop
+            glyph="plus"
+            accessibilityLabel={t('lijst.toevoegen')}
+            laden={bezig}
+            disabled={tekens === 0 || tekens > TAAK_MAX || omschrijvingTeLang(extra.omschrijving)}
+            onPress={() => void voegToe()}
+          />
+        }
       />
       <ExtraVelden
         extra={extra}
@@ -201,16 +212,6 @@ function Invoer({
         tz={tz}
         startDag={startDag}
       />
-      <View style={styles.voet}>
-        <Caption>{t('lijst.teller', { n: tekens, max: TAAK_MAX })}</Caption>
-        <Pictogramknop
-          glyph="plus"
-          accessibilityLabel={t('lijst.toevoegen')}
-          laden={bezig}
-          disabled={tekens === 0 || tekens > TAAK_MAX || omschrijvingTeLang(extra.omschrijving)}
-          onPress={() => void voegToe()}
-        />
-      </View>
     </Card>
   );
 }
@@ -663,13 +664,8 @@ function Regelknoppen({
 
 const styles = StyleSheet.create({
   lijst: { gap: space.blokGap },
-  voet: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: space.blokGap,
-  },
-  knoppen: { flexDirection: 'row', flexWrap: 'wrap', gap: space.blokGap - 3, alignItems: 'center' },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  knoppen: knoppenrij,
 });
 
 // ⚠️ QS8-705: een renderfout op dit tabblad is een foutstaat met herstelknop en

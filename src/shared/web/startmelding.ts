@@ -76,7 +76,7 @@ function gegevens(): string {
     licht: kleuren(navyLight),
     rand: space.shell,
     gat: space.blokGap,
-    hoek: vorm.knop,
+    hoek: vorm.hoek,
     raak: RAAKMAAT_GROF,
   }).replace(/</g, '\\u003c');
 }

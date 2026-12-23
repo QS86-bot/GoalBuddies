@@ -162,7 +162,7 @@ function Formulier({ doel, onKlaar }: FormulierProps) {
         />
 
         {/* ⚠️ Geen datumveld, maar wel uitleg. Zie de kop van dit bestand. */}
-        <Sectie kop={t('doelbewerken.streefdatum_kop')} hulp={t('doelbewerken.streefdatum_uitleg', { datum: toonDatum(doel.target_date, opmaaktaal()) })} />
+        <Sectie kop={t('doelbewerken.streefdatum_kop')} toelichting={t('doelbewerken.streefdatum_uitleg', { datum: toonDatum(doel.target_date, opmaaktaal()) })} />
       </Card>
 
       <Card nested>

@@ -1,10 +1,8 @@
-import { StyleSheet, View } from 'react-native';
 
 import type { Lijstgroep } from '@/modules/buddies';
 import { deelOmschrijving, type Taak } from '@/modules/todos';
 import { t } from '@/shared/i18n';
-import { space } from '@/shared/theme';
-import { Caption, Schakelaar } from '@/shared/ui';
+import { Caption, Schakelregel } from '@/shared/ui';
 
 type Uitkomst = { readonly ok: boolean; readonly melding?: string };
 
@@ -61,21 +59,15 @@ export function DeelOmschrijving({
   const naam = groep?.name ?? t('lijst.deel_aan_onbekend');
 
   return (
-    <View style={styles.rij}>
-      <View style={styles.tekst}>
-        <Caption>{dicht ? t('lijst.omschrijving_prive') : t('lijst.omschrijving_zichtbaar', { groep: naam })}</Caption>
-      </View>
-      <Schakelaar
-        aan={aan}
-        disabled={bezig}
-        label={t('lijst.omschrijving_delen', { groep: naam })}
-        onPress={() => voer(() => deelOmschrijving(taak.id, aan ? null : groepId))}
-      />
-    </View>
+    <Schakelregel
+      aan={aan}
+      disabled={bezig}
+      label={t('lijst.omschrijving_delen', { groep: naam })}
+      onPress={() => voer(() => deelOmschrijving(taak.id, aan ? null : groepId))}
+      eersteRegel="caption"
+    >
+      <Caption>{dicht ? t('lijst.omschrijving_prive') : t('lijst.omschrijving_zichtbaar', { groep: naam })}</Caption>
+    </Schakelregel>
   );
 }
 
-const styles = StyleSheet.create({
-  rij: { flexDirection: 'row', alignItems: 'center', gap: space.blokGap },
-  tekst: { flex: 1, minWidth: 0 },
-});

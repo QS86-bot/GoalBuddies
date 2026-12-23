@@ -147,14 +147,16 @@ describe('De naad: de schermen gebruiken de gedeelde knop (QS8-912)', () => {
 });
 
 describe('De uitlijning van de veldknoppen (QS8-912)', () => {
-  // `Pictogramknop` staat zelf links (`alignSelf: 'flex-start'`); het oog en de microfoon horen rechts onder het veld.
-  it('het oog en de microfoon staan in een wikkel die rechts uitlijnt', () => {
+  // `Pictogramknop` staat zelf links (`alignSelf: 'flex-start'`). Het oog hoort rechts onder het veld. De microfoon
+  // staat sinds QS8-1024 (besluit van Quinten, MC 1a) vooraan in de rij van het veld, links, met de knoppen van het
+  // veld erachter: zie `tests/render/knoppenrij-qs8-1024.test.ts`.
+  it('het oog staat in een wikkel die rechts uitlijnt, de microfoon vooraan in de Knoppenrij', () => {
     const field = lees('src/shared/ui/Field.tsx');
     const mic = lees('src/shared/ui/Microfoon.tsx');
     expect(field).toMatch(/spiek: \{ alignSelf: 'flex-end'/);
     expect(field).toMatch(/<View style=\{styles\.spiek\}>\s*<Pictogramknop/);
-    expect(mic).toMatch(/knop: \{ alignSelf: 'flex-end'/);
-    expect(mic).toMatch(/<View style=\{styles\.knop\}>\s*<Pictogramknop/);
+    expect(mic).not.toMatch(/alignSelf: 'flex-end'/);
+    expect(mic).toMatch(/<Knoppenrij>\s*<Pictogramknop/);
   });
 
   it('de microfoon geeft op native busy en geen selected door (QS8-803)', () => {

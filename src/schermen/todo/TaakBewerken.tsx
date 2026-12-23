@@ -4,9 +4,8 @@ import { StyleSheet, View } from 'react-native';
 import { TAAK_MAX, type Taak } from '@/modules/todos';
 import { t } from '@/shared/i18n';
 import { telTekens } from '@/shared/tekst';
-import { space } from '@/shared/theme';
 import type { TimeZone, Weekday } from '@/shared/time';
-import { Button, Caption, Card, Field } from '@/shared/ui';
+import { Button, Caption, Card, Field, knoppenrij } from '@/shared/ui';
 
 import { DatumVeld, OmschrijvingVeld, omschrijvingTeLang, type Extra } from './Velden';
 
@@ -52,9 +51,6 @@ export function TaakBewerken({
       {gedeeldeGroep === null ? null : <Caption>{t('lijst.omschrijving_zichtbaar', { groep: gedeeldeGroep })}</Caption>}
       <DatumVeld waarde={datum} onKies={setDatum} tz={tz} startDag={startDag} />
       <View style={styles.knoppen}>
-        <Button variant="stil" disabled={bezig} onPress={onStop}>
-          {t('lijst.hernoem_annuleer')}
-        </Button>
         <Button
           variant="primair"
           busy={bezig}
@@ -63,11 +59,14 @@ export function TaakBewerken({
         >
           {t('lijst.hernoem_opslaan')}
         </Button>
+        <Button variant="stil" disabled={bezig} onPress={onStop}>
+          {t('lijst.hernoem_annuleer')}
+        </Button>
       </View>
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  knoppen: { flexDirection: 'row', justifyContent: 'flex-end', gap: space.blokGap - 3 },
+  knoppen: knoppenrij,
 });

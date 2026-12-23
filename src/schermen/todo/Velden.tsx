@@ -5,7 +5,7 @@ import { t } from '@/shared/i18n';
 import { telTekens } from '@/shared/tekst';
 import { space } from '@/shared/theme';
 import { localDateIn, now, type TimeZone, type Weekday } from '@/shared/time';
-import { Button, Caption, DatumKeuze, Field } from '@/shared/ui';
+import { Button, Caption, DatumKeuze, Field, knoppenrij } from '@/shared/ui';
 
 /** Wat er bij een to-do hoort naast de tekst. Leeg is `''`. */
 export interface Extra {
@@ -100,5 +100,5 @@ export function ExtraVelden({
 
 const styles = StyleSheet.create({
   blok: { gap: space.blokGap - 3 },
-  knoppen: { flexDirection: 'row', flexWrap: 'wrap', gap: space.blokGap - 3 },
+  knoppen: knoppenrij,
 });
