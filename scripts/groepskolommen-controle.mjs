@@ -235,6 +235,18 @@ export const CENSUS = {
     groepszichtbaar: true,
     kolommen: 'id, completion_id, approver_id, subject_id, group_id, status, comment, created_at',
   },
+  // QS8-906 (0383): de omschrijving van een gedeelde taak, per kolom en zonder tijdstempel. De groep leest haar alleen
+  //    als de eigenaar de taak én de omschrijving met die ene groep deelde (rij 84 in 002). In de census sinds die ook
+  //    leesrecht per kolom telt (QS8-1014, batch ronde 2).
+  todo_omschrijvingen: {
+    groepszichtbaar: true,
+    kolommen: 'todo_id, user_id, tekst, gedeeld_met',
+  },
+  // ⚠️ Per kolom sinds 0383 (QS8-906); terug in de census sinds die ook leesrecht per kolom telt (QS8-1014).
+  todo_items: {
+    groepszichtbaar: true,
+    kolommen: 'id, user_id, body, done_at, order_index, visibility, created_at, updated_at, shared_group_id',
+  },
   // ⚠️ Per kolom sinds 0419 (QS8-954) en 0420 (QS8-969): zonder `note`, `attachment_url` en `submitted_at`. Die komen
   //    alleen via `voltooiing_bewijs()` en `mijn_voltooiingsmomenten()`. `zelf_bevestigd` (0387) staat erin.
   completions: {

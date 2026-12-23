@@ -154,6 +154,11 @@ export const BRUGGEN: readonly Brug[] = [
     reden: 'migratie 0387 (QS8-926) staat nog niet op productie; de kolom wordt ongetypeerd gelezen voor het label "zelf bevestigd"',
   },
   {
+    pad: 'src/modules/completions/api.ts',
+    sleutel: 'zelf_bevestigd',
+    reden: 'migratie 0387 (QS8-926) staat nog niet op productie; de insert vraagt de kolom terug voor "telt meteen" (batch ronde 2)',
+  },
+  {
     pad: 'src/modules/goals/weekplan.tijdelijk.ts',
     sleutel: 'weekly_plan_steps.ceiling_days',
     reden: 'QS8-990: wacht op de uitrol van 0390',

@@ -122,7 +122,7 @@ describe('ontleed', () => {
 });
 
 describe('de census zelf', () => {
-  it('draagt de vierenzestig relaties met een SELECT-grant', () => {
+  it('draagt de zesenzestig relaties met een SELECT-grant', () => {
     // 📏 Gemeten op 14-09-2026 tegen een verse opbouw (269 migraties): 40
     //    tabellen én 4 views. Die views ontbraken tot de security-ronde —
     //    `relkind in ('r','p')` sloot ze uit terwijl `pg_default_acl` objtype
@@ -177,10 +177,10 @@ describe('de census zelf', () => {
     // ⚠️ **55 na de batch van ronde 2, en dat was 56.** `completions` eruit (QS8-954): `note` en
     //    `attachment_url` zijn niet meer tabelbreed leesbaar.
     // ⚠️ **54 sinds 0420, en dat was 55.** `completion_approval_rules` eruit (QS8-969): `created_at` is het indienmoment.
-    // ⚠️ **64 na ronde 2 (0421, QS8-1014).** De census telt sinds QS8-1014 ook leesrecht per kolom, dus wat er om die
-    //    reden uit ging, is terug: `completions` (0419/0420), `completion_approval_rules` (0420), `todo_items` (0383),
+    // ⚠️ **66 na ronde 2 (0421, QS8-1014).** De census telt sinds QS8-1014 ook leesrecht per kolom, dus wat er om die
+    //    reden uit ging, is terug: `completions` (0419/0420), `completion_approval_rules` (0420), `todo_items` en `todo_omschrijvingen` (0383),
     //    en `goals`, `profiles`, `commitments`, `team_goals` en `organizations`.
-    expect(Object.keys(CENSUS)).toHaveLength(64);
+    expect(Object.keys(CENSUS)).toHaveLength(66);
   });
 
   it('heeft de vier views erin', () => {
@@ -191,7 +191,7 @@ describe('de census zelf', () => {
     }
   });
 
-  it('merkt er vijfentwintig als groepszichtbaar', () => {
+  it('merkt er zevenentwintig als groepszichtbaar', () => {
     // ⚠️ `groups` is makkelijk te missen: `groups_select` is
     //    `mag_groep_lezen(id)` en delegeert naar een functie.
     const groeps = Object.entries(CENSUS)
@@ -208,9 +208,9 @@ describe('de census zelf', () => {
     // ⚠️ 20 sinds 0383: `todo_items` is nog groepszichtbaar, maar per kolom (QS8-906). `todo_details` is van de eigenaar.
     // ⚠️ 19 na ronde 2: `completions` heeft geen tabelbrede grant meer (QS8-954).
     // ⚠️ 18 sinds 0420: `completion_approval_rules` heeft geen tabelbrede grant meer (QS8-969).
-    // ⚠️ 25 sinds 0421 (QS8-1014): de census telt ook leesrecht per kolom. Weer erbij: `completions`,
-    //    `completion_approval_rules` en `todo_items`, en `goals`, `profiles`, `commitments`, `team_goals` en `organizations`.
-    expect(groeps).toHaveLength(25);
+    // ⚠️ 27 sinds 0421 (QS8-1014): de census telt ook leesrecht per kolom. Weer erbij: `completions`,
+    //    `completion_approval_rules`, `todo_items` en `todo_omschrijvingen`, en `goals`, `profiles`, `commitments`, `team_goals` en `organizations`.
+    expect(groeps).toHaveLength(27);
     expect(groeps).not.toContain('todo_details');
     expect(groeps).not.toContain('todo_fotos');
     expect(groeps).not.toContain('breathers');
