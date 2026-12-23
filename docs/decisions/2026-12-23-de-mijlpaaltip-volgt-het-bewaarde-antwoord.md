@@ -41,6 +41,26 @@ van 23-12 uitvoert. Wie "AI-toestemming" anders bedoelde (een toestemming per ge
   app wel aan: die job kost een plek uit het dagbudget, en na drie weigeringen is de tip van die mijlpaal voorgoed `opgegeven`
   (security-review, M1). Volgorde: eerst `doelcoach`, dan de web.
 
+### 3a. Vervolg: het antwoord vlak vóór het versturen (QS8-1054)
+
+`doelcoach` las het antwoord vóór de mijlpaaltekst, met de claim en het profiel ertussen. Wie in dat venster een nieuwe
+mijlpaaltekst opsloeg, kreeg zijn "nee" gewist door de migratie `…_het_nee_vervalt_bij_een_nieuwe_of_bewerkte_mijlpaal.sql` (QS8-1049; in de batch 0433, eerder 0419), maar de tekst ging toch mee. Besluit van Quinten
+(23-12-2026, M1 uit de review van #1078): `weigerTipVlakVoorHetVersturen()` leest het antwoord opnieuw ná `laadTipGegevens()`
+en vóór Anthropic. Wat dan nog meegaat, stond er al toen het "nee" gold: die migratie wist het antwoord in dezelfde transactie als de
+tekstwijziging, en PostgREST leest read committed. Dezelfde weigering als de eerste lezing, maar op een job die al `running` is
+en zonder `meld()`.
+
+⚠️ **Wat het niet dicht:** een tekstwijziging die committet nádat de tweede lezing gedaan is maar vóór Anthropic antwoordt.
+Dan gaat de oude tekst mee, en die viel nog onder het "nee". Zonder die migratie op productie (controleer op de bestandsnaam, niet op het nummer) helpt deze tweede lezing niets: dan wist
+niemand het "nee".
+
+Getoetst in `tests/beloftes/tip-volgt-het-bewaarde-antwoord.test.ts` (*het antwoord verandert terwijl de tip-job loopt*): de
+nagemaakte database verandert het antwoord op het moment dat `doelcoach` de mijlpaal leest. Met de hand gebroken op twee
+manieren: de aanroep weg, en de aanroep vóór `laadTipGegevens()`. Beide keren worden precies de drie weigergevallen rood.
+Na de security-review ook: de nagemaakte database legt de filters per update vast, en `queued` in plaats van `running` wordt
+rood op dezelfde drie gevallen (zo'n update raakt op een lopende job nul rijen en laat hem een uur hangen). Een mislukte
+update gaat naar `meld()`; de weigering zelf niet. Twee Laag-rijen van 23-12-2026 in `docs/ENGINEER-REVIEW.md`.
+
 ## 4. Hoe het getoetst is
 
 `tests/beloftes/tip-volgt-het-bewaarde-antwoord.test.ts` is de naad: `laadTips()` draait echt, zijn aanvraag legt een job neer, en
