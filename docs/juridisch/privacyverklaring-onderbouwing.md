@@ -12,7 +12,7 @@ Linear of naar een beslisdocument.
 | Vraag | Besluit |
 |---|---|
 | Weekafsluitingen na verwijderen | Worden gewist: bouwissue QS8-987. Tot dan zegt de tekst dat ze blijven |
-| Tellers met een oud accountnummer | Worden opgeruimd: QS8-988. Tot dan noemt de tekst ze |
+| Tellers met een oud accountnummer | Worden gewist: gebouwd in QS8-988 (migratie 0367, nummer voorlopig). De tekst klopt vanaf de uitrol daarvan |
 | Grondslagen | Per doel, gemarkeerd als "VOORSTEL, jurist beslist" |
 | Inzage en kopie | Per e-mail, met de hand, binnen een maand |
 | Onder 16 | Geen belofte; alleen "16 of ouder, de app controleert dit niet" |
@@ -91,7 +91,7 @@ Dat is niet in de tekst opgenomen; de app zegt het vóór het versturen.
 | Wat verdwijnt | `verwijder_mijn_account()` (0322), op productie dezelfde functie; systeemberichten 0247 en 0309 |
 | Bijlagen kort daarna, per uur | Migraties 0250, 0251 en 0315 |
 | Wat zonder naam blijft | Productie: verwijzingen met `SET NULL`; migratie 0035 |
-| Tellers houden het nummer | Productie: bijna alle rijen in `dagtellers` horen bij een account dat niet meer bestaat |
+| Tellers gaan mee | Migratie 0367 (QS8-988): trigger `profielen_dagtellers_mee`. Tot de uitrol staan er op productie 43 van een verwijderd account |
 | Profielfoto blijft staan | PR #968 is open |
 
 ## Sectie 9 tot en met 14

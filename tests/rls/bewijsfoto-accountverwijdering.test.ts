@@ -114,7 +114,8 @@ describe.skipIf(!beschikbaar)('QS8-692 — een account met een bewijsfoto is te 
   it('kijkt alleen in de emmer bewijsfotos', () => {
     const uit = laatsteRegel(`
       insert into storage.objects (bucket_id, name)
-        values ('chatfotos', gen_random_uuid() || '/' || gen_random_uuid() || '/x.jpg');
+        values ('chatfotos', gen_random_uuid() || '/' ||
+                shim_maak_gebruiker('andere-emmer@proef.test', 'Emmer') || '/x.jpg');
       select count(*) from verlopen_bewijsfotos(500);
     `);
     expect(uit).toBe('0');
