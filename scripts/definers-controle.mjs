@@ -602,6 +602,12 @@ export function beoordeel(gevonden, register = REGISTER, soort = undefined) {
  */
 const LEESREGISTER = new Map([
   [
+    'vraag_teamdoel_afronding',
+    'Teamlidpoort: `is_group_member()` vóór en ná de lock (QS8-886, 0367). Leest `groups` alleen om de groep van ' +
+      'het teamdoel `for key share` te vergrendelen (securityreview QS8-892, M1); er gaat niets uit `groups` terug ' +
+      'naar de aanroeper. Gemeten: poort weg → 2 rood in `tests/rls/teamafronding-lidtoets.test.ts`.',
+  ],
+  [
     'organisatieteams',
     'Poort: `is_organisatielid(p_organization_id)` (QS8-657, 0324), als one-time filter vóór de scan. ' +
       'Geeft id en naam van de teams van je eigen organisatie, aan elk actief lid hetzelfde (besluit 6); ' +
