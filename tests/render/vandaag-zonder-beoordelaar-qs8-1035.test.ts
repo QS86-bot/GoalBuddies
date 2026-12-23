@@ -8,7 +8,8 @@ import { freezeNow, unfreezeNow } from '@/shared/time';
 import { renderScherm, ruimAllesOp } from './scherm';
 
 /**
- * De weekkaart zegt het als er niemand is die kan goedkeuren — QS8-1035, besluit Quinten 23-12-2026 (alleen het plafond).
+ * De weekkaart zegt het als er niemand is die kan goedkeuren — QS8-1035, besluit Quinten 23-12-2026: plafond, vloer en
+ * "Gehaald" (V1a, V2a).
  *
  * ⚠️ **De naad.** `useVandaag()` vraagt de koppelingen op met de echte `fetchDoelenZonderBeoordelaar()`, die de echte
  *    `doelenZonderBeoordelaar()` draait, de spiegel van `heeft_nog_beoordelaar()` (0147); `KaartenLijst` zet de echte
@@ -19,6 +20,7 @@ import { renderScherm, ruimAllesOp } from './scherm';
  *   A  `zonderBeoordelaar` niet doorgeven in `KaartKop` -> rood: de drie gevallen "niemand".
  *   B  in `doelenZonderBeoordelaar()` de toets `m.user_id !== userId` weg -> rood: "alleen ikzelf in de groep".
  *   C  `useZonderBeoordelaar` filtert niet meer op `pending` en vraagt niets op -> rood: de vier gevallen met een koppeling.
+ *   D  in `labelFor` weer alleen het plafond (`zonderBeoordelaar && achieved === 'ceiling'`) -> rood: vloer en "Gehaald".
  */
 
 vi.mock('expo-image-picker', () => ({}));
@@ -108,9 +110,10 @@ const groep = (status: string, leden: [string, string][]): Koppeling => ({
 
 async function toon(o: {
   status: string;
-  niveau: 'floor' | 'ceiling';
+  niveau: 'floor' | 'ceiling' | null;
   koppelingen: Koppeling[];
   fout?: boolean;
+  vloer?: string | null;
 }) {
   db.weekdoelen = [
     {
@@ -118,14 +121,14 @@ async function toon(o: {
       goal_id: 'g1',
       title: 'Hardlopen',
       status: o.status,
-      floor_text: 'drie keer',
+      floor_text: o.vloer === undefined ? 'drie keer' : o.vloer,
       ceiling_text: 'vijf keer',
       floor_days: null,
       ceiling_days: null,
       cycle_start_date: '2026-11-23',
     },
   ];
-  db.niveaus = new Map([['w1', o.niveau]]);
+  db.niveaus = new Map(o.niveau === null ? [] : [['w1', o.niveau]]);
   db.koppelingen = o.koppelingen;
   db.koppelingFout = o.fout ?? false;
   const scherm = await renderScherm(Scherm);
@@ -133,7 +136,7 @@ async function toon(o: {
   return scherm.tekst();
 }
 
-const NIEMAND = () => t('weekdoel.plafond_niemand_kan_goedkeuren');
+const NIEMAND = () => t('weekdoel.niemand_kan_goedkeuren', { wat: t('weekdoel.plafond_gehaald') });
 const wacht = (wat: string) => t('weekdoel.wacht_op_buddy', { wat });
 
 beforeEach(async () => {
@@ -180,15 +183,34 @@ describe('de weekkaart van deze week, plafond ingediend (QS8-1035)', () => {
   });
 });
 
-describe('wat niet besloten is, blijft zoals het was (QS8-1035)', () => {
-  it('vloer ingediend zonder beoordelaar: nog steeds wacht op je buddy', async () => {
+describe('vloer en "Gehaald" zonder beoordelaar (QS8-1035, V1a en V2a)', () => {
+  const niemand = (wat: string) => t('weekdoel.niemand_kan_goedkeuren', { wat });
+
+  it('vloer ingediend: Vloer gehaald, niemand kan nu goedkeuren', async () => {
     const tekst = await toon({ status: 'pending', niveau: 'floor', koppelingen: [] });
+    expect(tekst).toContain(niemand(t('weekdoel.vloer_gehaald')));
+    expect(tekst).not.toContain(wacht(t('weekdoel.vloer_gehaald')));
+  });
+
+  it('doel zonder vloer: Gehaald, niemand kan nu goedkeuren', async () => {
+    const tekst = await toon({ status: 'pending', niveau: 'ceiling', koppelingen: [], vloer: null });
+    expect(tekst).toContain(niemand(t('weekdoel.gehaald')));
+    expect(tekst).not.toContain(wacht(t('weekdoel.gehaald')));
+  });
+
+  it('niveau niet geladen: Gehaald, niemand kan nu goedkeuren', async () => {
+    const tekst = await toon({ status: 'pending', niveau: null, koppelingen: [] });
+    expect(tekst).toContain(niemand(t('weekdoel.gehaald')));
+  });
+
+  it('vloer met een buddy: blijft wacht op je buddy', async () => {
+    const tekst = await toon({ status: 'pending', niveau: 'floor', koppelingen: [groep('active', [['ik', 'active'], ['jij', 'active']])] });
     expect(tekst).toContain(wacht(t('weekdoel.vloer_gehaald')));
-    expect(tekst).not.toContain(NIEMAND());
+    expect(tekst).not.toContain(': niemand kan nu goedkeuren');
   });
 
   it('een goedgekeurde week: geen woord over goedkeuren', async () => {
     const tekst = await toon({ status: 'approved', niveau: 'ceiling', koppelingen: [] });
-    expect(tekst).not.toContain(NIEMAND());
+    expect(tekst).not.toContain(': niemand kan nu goedkeuren');
   });
 });

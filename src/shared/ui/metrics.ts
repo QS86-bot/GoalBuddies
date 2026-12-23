@@ -90,8 +90,8 @@ export function rangeState(input: {
    * Of er bij dit doel nu niemand is die deze week kan goedkeuren — QS8-1035, uit `doelenZonderBeoordelaar()`,
    * de spiegel van `heeft_nog_beoordelaar()` (0147).
    *
-   * ⚠️ Alleen voor de eigenaar, net als `bevestigingen`. En alleen het plafond krijgt een eigen tekst: dat is wat
-   *    Quinten op 23-12-2026 besloot. Vloer en "Gehaald" houden "wacht op je buddy" tot er een besluit over is.
+   * ⚠️ Alleen voor de eigenaar, net als `bevestigingen`. Plafond, vloer en "Gehaald" krijgen dezelfde vorm; de teller
+   *    van een meerderheidsgroep gaat voor (besluit Quinten 23-12-2026, V1a, V2a en V3a).
    */
   readonly zonderBeoordelaar?: boolean | undefined;
 }): RangeState {
@@ -197,8 +197,9 @@ function labelFor(
     });
   }
 
-  // ⚠️ QS8-1035: niemand die kan goedkeuren, dan wacht je niet op een buddy. Alleen het plafond (besluit Quinten).
-  if (zonderBeoordelaar && achieved === 'ceiling') return t('weekdoel.plafond_niemand_kan_goedkeuren');
+  // ⚠️ QS8-1035: niemand die kan goedkeuren, dan wacht je niet op een buddy. Voor elk niveau (besluit Quinten, V1a en
+  //    V2a); de teller hierboven blijft staan (V3a).
+  if (zonderBeoordelaar) return t('weekdoel.niemand_kan_goedkeuren', { wat });
 
   return t('weekdoel.wacht_op_buddy', { wat });
 }

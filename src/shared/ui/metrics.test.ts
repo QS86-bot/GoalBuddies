@@ -122,7 +122,7 @@ describe('rangeState — zonder iemand die kan goedkeuren (QS8-1035)', () => {
     expect(state.label).not.toContain('wacht op je buddy');
   });
 
-  it('wint niet van een telling: het besluit gaat alleen over "wacht op je buddy"', () => {
+  it('wint niet van een telling: de teller blijft staan (V3a)', () => {
     const state = rangeState({
       status: 'pending', achieved: 'ceiling', hasFloor: true, zonderBeoordelaar: true,
       bevestigingen: { gedaan: 1, nodig: 2 }, ...owner,
@@ -130,13 +130,14 @@ describe('rangeState — zonder iemand die kan goedkeuren (QS8-1035)', () => {
     expect(state.label).toBe('Plafond gehaald: 1 van de 2 bevestigd');
   });
 
-  // ⚠️ Vloer en "Gehaald" zijn niet besloten (correctie van Orchestrator B op QS8-1035): ze blijven zoals ze waren.
+  // Besluit Quinten 23-12-2026 (V1a, V2a): vloer en "Gehaald" krijgen dezelfde vorm.
   for (const [achieved, hasFloor, label] of [
-    ['floor', true, 'Vloer gehaald: wacht op je buddy'],
-    ['none', true, 'Gehaald: wacht op je buddy'],
-    ['none', false, 'Gehaald: wacht op je buddy'],
+    ['floor', true, 'Vloer gehaald: niemand kan nu goedkeuren'],
+    ['none', true, 'Gehaald: niemand kan nu goedkeuren'],
+    ['none', false, 'Gehaald: niemand kan nu goedkeuren'],
+    ['floor', false, 'Gehaald: niemand kan nu goedkeuren'],
   ] as const) {
-    it(`${achieved} (vloer ${String(hasFloor)}) blijft "${label}"`, () => {
+    it(`${achieved} (vloer ${String(hasFloor)}) wordt "${label}"`, () => {
       const state = rangeState({ status: 'pending', achieved, hasFloor, zonderBeoordelaar: true, ...owner });
       expect(state.label).toBe(label);
     });
