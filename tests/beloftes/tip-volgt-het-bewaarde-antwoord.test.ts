@@ -46,7 +46,8 @@ vi.mock('../edge/supabase-js-stub', () => ({
       const keten = {
         select: () => keten,
         eq: (kolom: string, waarde: unknown) => ((filters[kolom] = waarde), keten),
-        update: (rij: Record<string, unknown>) => (db.updates.push(rij), keten),
+        // ⚠️ De filters horen bij de update: een weigering op een lopende job moet `running` noemen (QS8-1054).
+        update: (rij: Record<string, unknown>) => (db.updates.push(rij), (rij.waar = filters), keten),
         upsert: async (rij: Record<string, unknown>) => (db.tips.push(rij), { error: null }),
         maybeSingle: async () => {
           if (tabel === 'doel_gevoeligheid') {
@@ -190,7 +191,7 @@ describe('doelcoach alleen, zonder de app (een oud tabblad, een eigen aanroep)',
 
 /**
  * Het venster tussen de eerste lezing en de mijlpaaltekst — QS8-1054 (M1 uit de review van #1078). De gebruiker slaat een nieuwe
- * mijlpaaltekst op terwijl de job loopt, en 0419 wist dan het "nee". De nagemaakte database doet hier hetzelfde op het moment dat
+ * mijlpaaltekst op terwijl de job loopt, en de migratie van QS8-1049 wist dan het "nee". De nagemaakte database doet hier hetzelfde op het moment dat
  * `doelcoach` de mijlpaal leest: de eerste lezing zag nog "nee".
  */
 describe('het antwoord verandert terwijl de tip-job loopt', () => {
@@ -198,7 +199,7 @@ describe('het antwoord verandert terwijl de tip-job loopt', () => {
     (db.job = { id: 'j-1', user_id: 'u-1', goal_id: 'g-1', kind: 'milestone_tip', status: 'queued', input: { milestone_id: 'm-1' } });
 
   it.each([
-    ['het "nee" vervalt (0419)', () => (db.antwoorden = [])],
+    ['het "nee" vervalt (QS8-1049)', () => (db.antwoorden = [])],
     ['het wordt een "ja"', () => (db.antwoorden = [{ goal_id: 'g-1', user_id: 'u-1', antwoord: 'ja' }])],
     ['de tweede lezing mislukt', () => (db.leesfout = true)],
   ])('%s: nul naar Anthropic, en de lopende job gaat op failed', async (_naam, verander) => {
@@ -208,7 +209,10 @@ describe('het antwoord verandert terwijl de tip-job loopt', () => {
     expect(await roepDoelcoach()).toMatchObject({ ok: false });
     expect(naarAnthropic()).toBe(0);
     expect(db.tips).toEqual([]);
-    expect(db.updates).toContainEqual(expect.objectContaining({ status: 'failed', cost_cents: 0 }));
+    // ⚠️ Met de filters erbij: `queued` raakt op een lopende job nul rijen, en dan blijft hij een uur `running` (0400).
+    expect(db.updates).toContainEqual(
+      expect.objectContaining({ status: 'failed', cost_cents: 0, waar: { id: 'j-1', status: 'running' } }),
+    );
   });
 
   it('blijft het "nee" staan, dan gaat de tip gewoon', async () => {

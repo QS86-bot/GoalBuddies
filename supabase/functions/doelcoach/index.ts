@@ -902,11 +902,12 @@ async function meldBudgetOp(alsSysteem: Systeemclient, job: AiJob): Promise<Resp
  * Leest het antwoord opnieuw, ná de mijlpaaltekst en vlak vóór de aanroep van Anthropic — QS8-1054. `null`: de tip mag.
  *
  * ⚠️⚠️ **De eerste lezing in `weigerOfClaim()` is niet genoeg.** Daartussen zitten de claim, het profiel en `laadTipGegevens()`,
- *    elk een eigen transactie. Slaat de gebruiker in dat venster een nieuwe mijlpaaltekst op, dan wist 0419 het "nee", maar
+ *    elk een eigen transactie. Slaat de gebruiker in dat venster een nieuwe mijlpaaltekst op, dan wist de migratie van QS8-1049 (`…_het_nee_vervalt_bij_een_nieuwe_of_bewerkte_mijlpaal.sql`) het "nee", maar
  *    had deze functie het al gelezen en ging de nieuwe tekst mee. Hierna gaat er alleen tekst mee die er al stond toen het
- *    "nee" nog gold: een tekstwijziging en het wissen van het antwoord committen samen (0419), en dit leest read committed.
+ *    "nee" nog gold: een tekstwijziging en het wissen van het antwoord committen samen (QS8-1049), en dit leest read committed.
  *
- * ⚠️ De job staat hier al op `running`, dus de voorwaarde is `running`. Geen `meld()`: dit is een weigering en geen fout.
+ * ⚠️ De job staat hier al op `running`, dus de voorwaarde is `running`. De weigering zelf is geen fout en gaat niet naar
+ *    `meld()`; een mislukte update wel.
  */
 async function weigerTipVlakVoorHetVersturen(alsSysteem: Systeemclient, job: AiJob): Promise<Response | null> {
   if (job.kind !== 'milestone_tip') return null;
@@ -918,7 +919,8 @@ async function weigerTipVlakVoorHetVersturen(alsSysteem: Systeemclient, job: AiJ
     .update({ status: 'failed', error: nee.melding, cost_cents: 0, finished_at: new Date().toISOString() })
     .eq('id', job.id)
     .eq('status', 'running');
-  if (error) console.error('De tip die vlak voor het versturen geweigerd werd, kon niet op failed gezet worden.');
+  // ⚠️ Een mislukte update wél melden: dan blijft de job tot een uur `running` en wacht de app op niets (0400).
+  if (error) await meld(error, 'doelcoach.tip_weigeren', { code: 'job_failed', jobId: job.id });
   return json({ ok: false, job_id: job.id, reason: nee.reden }, 200);
 }
 
