@@ -13,7 +13,7 @@ import {
   type Maandraster,
   type Weekday,
 } from '../time';
-import { radius, space, useTheme } from '../theme';
+import { space, useTheme, vorm } from '../theme';
 
 import { focusRing } from './a11y';
 import { Button } from './Button';
@@ -378,7 +378,7 @@ const styles = StyleSheet.create({
   blok: { gap: 6 },
   paneel: {
     borderWidth: 1,
-    borderRadius: radius.md,
+    borderRadius: vorm.hoek,
     ...space.paneel,
     gap: 6,
   },
@@ -393,7 +393,7 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.sm,
+    borderRadius: vorm.hoek,
     borderWidth: 1,
     borderColor: 'transparent',
   },

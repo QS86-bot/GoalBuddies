@@ -32,6 +32,7 @@ import {
   Regellijst,
   Screen,
   bevestigingen,
+  knoppenrij,
   useAsync,
   useAsyncMetTerugval,
 } from '@/shared/ui';
@@ -179,17 +180,17 @@ function Invoer({
         value={tekst}
         onChangeText={setTekst}
         multiline
+        onderschrift={t('lijst.teller', { n: tekens, max: TAAK_MAX })}
+        knoppen={
+          <Pictogramknop
+            glyph="plus"
+            accessibilityLabel={t('lijst.toevoegen')}
+            laden={bezig}
+            disabled={tekens === 0 || tekens > TAAK_MAX}
+            onPress={() => void voegToe()}
+          />
+        }
       />
-      <View style={styles.voet}>
-        <Caption>{t('lijst.teller', { n: tekens, max: TAAK_MAX })}</Caption>
-        <Pictogramknop
-          glyph="plus"
-          accessibilityLabel={t('lijst.toevoegen')}
-          laden={bezig}
-          disabled={tekens === 0 || tekens > TAAK_MAX}
-          onPress={() => void voegToe()}
-        />
-      </View>
     </Card>
   );
 }
@@ -437,29 +438,30 @@ function Hernoemen({
 
   return (
     <Card>
+      {/* ⚠️ Microfoon, opslaan en annuleren in één rij, in die volgorde (QS8-1024, MC 1a). */}
       <Field
         label={t('lijst.hernoem_label')}
         hint={t('lijst.hernoem_hint')}
         value={tekst}
         onChangeText={setTekst}
         multiline
+        onderschrift={t('lijst.teller', { n: tekens, max: TAAK_MAX })}
+        knoppen={
+          <>
+            <Button symbool="content-save-outline"
+              variant="primair"
+              busy={bezig}
+              disabled={tekens === 0 || tekens > TAAK_MAX || gelijk}
+              onPress={() => onOpslaan(tekst)}
+            >
+              {t('lijst.hernoem_opslaan')}
+            </Button>
+            <Button symbool="close" variant="stil" disabled={bezig} onPress={onStop}>
+              {t('lijst.hernoem_annuleer')}
+            </Button>
+          </>
+        }
       />
-      <View style={styles.voet}>
-        <Caption>{t('lijst.teller', { n: tekens, max: TAAK_MAX })}</Caption>
-        <View style={styles.knoppen}>
-          <Button symbool="close" variant="stil" disabled={bezig} onPress={onStop}>
-            {t('lijst.hernoem_annuleer')}
-          </Button>
-          <Button symbool="content-save-outline"
-            variant="primair"
-            busy={bezig}
-            disabled={tekens === 0 || tekens > TAAK_MAX || gelijk}
-            onPress={() => onOpslaan(tekst)}
-          >
-            {t('lijst.hernoem_opslaan')}
-          </Button>
-        </View>
-      </View>
     </Card>
   );
 }
@@ -718,13 +720,8 @@ function Regelknoppen({
 
 const styles = StyleSheet.create({
   lijst: { gap: space.blokGap },
-  voet: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: space.blokGap,
-  },
-  knoppen: { flexDirection: 'row', flexWrap: 'wrap', gap: space.blokGap - 3, alignItems: 'center' },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  knoppen: knoppenrij,
 });
 
 // ⚠️ QS8-705: een renderfout op dit tabblad is een foutstaat met herstelknop en
