@@ -17,6 +17,7 @@ export {
 export {
   TAKEN_PER_PAGINA,
   deelOmschrijving,
+  fetchGeslotenGroepen,
   deelTaak,
   fetchTaken,
   maakTaak,

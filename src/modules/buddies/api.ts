@@ -93,6 +93,8 @@ export type Lijstgroep = Pick<
   | 'organization_id'
   // QS8-908: in een automatische groep deel je geen omschrijving van een to-do (besluit op QS8-906).
   | 'automatisch'
+  // QS8-908: en niet in een vindbare groep (tweede besluit op QS8-906).
+  | 'ontdekbaar'
 >;
 export type Lidmaatschap = Tables<'group_members'>;
 
@@ -236,7 +238,7 @@ function uitkomstVan(data: unknown): RpcUitkomst {
 export async function fetchMijnGroepen(): Promise<readonly Lijstgroep[]> {
   const { data, error } = await supabase()
     .from('groups')
-    .select('id, name, icon, huddle_day, tz, status, created_at, created_by, zichtbaarheid, organization_id, automatisch')
+    .select('id, name, icon, huddle_day, tz, status, created_at, created_by, zichtbaarheid, organization_id, automatisch, ontdekbaar')
     // ⚠️ **Deze filter is er sinds 0153 en hij is dragend, geen vangnet.** Tot die
     //    migratie gaf `groups_select` een gearchiveerde groep helemaal niet terug,
     //    dus elke aanroeper kreeg vanzelf alleen levende groepen. Nu niet meer, en

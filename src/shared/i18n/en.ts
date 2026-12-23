@@ -1507,6 +1507,8 @@ export const en: Record<Sleutel, string> = {
   'lijst.omschrijving_zichtbaar': '{groep} sees your description, also when you change it later.',
   'lijst.omschrijving_delen': 'Share description with {groep}',
   'lijst.omschrijving_prive': 'In this group your description stays private.',
+  'lijst.elders_gewijzigd': 'This task was changed somewhere else. Check what it says now and try again.',
+  'lijst.half_bewaard': 'Part of your change was not saved. Check what it says now.',
   'lijst.invoer': 'Check what you filled in.',
   'bevestiging.taak_verwijderen.titel': 'Throw this task away?',
   'bevestiging.taak_verwijderen.uitleg':

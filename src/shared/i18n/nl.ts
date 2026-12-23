@@ -1994,6 +1994,8 @@ export const nl = {
   'lijst.omschrijving_zichtbaar': '{groep} ziet je omschrijving, ook als je hem later wijzigt.',
   'lijst.omschrijving_delen': 'Omschrijving delen met {groep}',
   'lijst.omschrijving_prive': 'In deze groep blijft je omschrijving van jou.',
+  'lijst.elders_gewijzigd': 'Deze taak is ergens anders gewijzigd. Kijk wat er nu staat en probeer het opnieuw.',
+  'lijst.half_bewaard': 'Een deel van je wijziging is niet bewaard. Kijk wat er nu staat.',
   'lijst.invoer': 'Controleer wat je hebt ingevuld.',
   'bevestiging.taak_verwijderen.titel': 'Deze taak weggooien?',
   'bevestiging.taak_verwijderen.uitleg':

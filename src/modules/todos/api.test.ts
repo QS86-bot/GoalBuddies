@@ -109,6 +109,7 @@ function keten(soort: 'select' | 'schrijf') {
     gefilterd.push({ kolom, waarde });
     return schil;
   };
+  schil['is'] = schil['eq'];
   return schil;
 }
 
@@ -357,7 +358,7 @@ describe('de datum en de omschrijving — QS8-906', () => {
     invoegen.push({ error: { code: '23505' } });
     laatsteSchrijf = { data: [{ todo_id: 'taak-1' }], error: null };
 
-    const uit = await zetOmschrijving('gebruiker-1', 'taak-1', '  Nieuwe tekst ');
+    const uit = await zetOmschrijving('gebruiker-1', 'taak-1', '  Nieuwe tekst ', null);
 
     expect(uit.ok).toBe(true);
     expect(geschreven).toEqual([
@@ -387,17 +388,17 @@ describe('de datum en de omschrijving — QS8-906', () => {
   });
 
   it('een lege omschrijving haalt de rij weg en schrijft geen lege tekst', async () => {
-    const uit = await zetOmschrijving('gebruiker-1', 'taak-1', ' \u200B ');
+    const uit = await zetOmschrijving('gebruiker-1', 'taak-1', ' \u200B ', null);
     expect(uit.ok).toBe(true);
     expect(geschreven).toEqual([{ soort: 'delete', waarde: null }]);
   });
 
   it('de grenzen: 2000 emoji mag, een teken meer niet, en een datum moet bestaan', async () => {
     const lang = '\u{1F600}'.repeat(TAAK_OMSCHRIJVING_MAX);
-    expect((await zetOmschrijving('gebruiker-1', 'taak-1', lang)).ok).toBe(true);
+    expect((await zetOmschrijving('gebruiker-1', 'taak-1', lang, null)).ok).toBe(true);
     geschreven.length = 0;
 
-    expect((await zetOmschrijving('gebruiker-1', 'taak-1', `${lang}a`)).ok).toBe(false);
+    expect((await zetOmschrijving('gebruiker-1', 'taak-1', `${lang}a`, null)).ok).toBe(false);
     for (const datum of ['morgen', '2027-02-30', '1999-12-31', '2101-01-01']) {
       expect((await zetDetails('gebruiker-1', 'taak-1', datum)).ok, datum).toBe(false);
     }

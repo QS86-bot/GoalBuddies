@@ -6,6 +6,7 @@ import { enigeOfGekozen, fetchMijnGroepen, type Lijstgroep } from '@/modules/bud
 import {
   TAAK_MAX,
   deelTaak,
+  fetchGeslotenGroepen,
   fetchTaken,
   maakTaak,
   verwijderTaak,
@@ -15,7 +16,7 @@ import {
   type Taak,
 } from '@/modules/todos';
 import { Datumlabel } from '@/schermen/todo/Datumlabel';
-import { DeelOmschrijving } from '@/schermen/todo/DeelOmschrijving';
+import { DeelOmschrijving, lezendeGroep } from '@/schermen/todo/DeelOmschrijving';
 import { Omschrijving } from '@/schermen/todo/Omschrijving';
 import { TaakBewerken } from '@/schermen/todo/TaakBewerken';
 import { ExtraVelden, LEEG, omschrijvingTeLang } from '@/schermen/todo/Velden';
@@ -74,6 +75,7 @@ export default function Lijst() {
   //    niet laadt niet. Zelfde afweging als de risicostanden op het doelenscherm.
   const groepen = useAsyncMetTerugval(userId ? () => fetchMijnGroepen() : null, [], [userId]);
   const [melding, setMelding] = useState<string | null>(null);
+  const gesloten = useGeslotenGroepen(groepen);
 
   return (
     <Screen title={t('lijst.titel')} kop={<Paginakop titel={t('lijst.titel')} />}>
@@ -95,6 +97,7 @@ export default function Lijst() {
           <Takenlijst
             rijen={lijst.rijen}
             groepen={groepen}
+            gesloten={gesloten}
             tz={profiel?.tz ?? null}
             startDag={startDagVan(profiel)}
             userId={userId}
@@ -108,6 +111,11 @@ export default function Lijst() {
       </AsyncView>
     </Screen>
   );
+}
+
+/** De groepen waar geen omschrijving heen gaat; `null` zolang dat niet te zeggen is (QS8-908). */
+function useGeslotenGroepen(groepen: readonly Lijstgroep[]) {
+  return useAsyncMetTerugval(() => fetchGeslotenGroepen(groepen), null, [groepen]);
 }
 
 /** De week-startdag uit het profiel, of `null` zolang dat laadt (domeinregel 1). */
@@ -237,6 +245,7 @@ function Invoer({
 function Takenlijst({
   rijen,
   groepen,
+  gesloten,
   tz,
   startDag,
   userId,
@@ -248,6 +257,7 @@ function Takenlijst({
 }: {
   readonly rijen: readonly Taak[];
   readonly groepen: readonly Lijstgroep[];
+  readonly gesloten: readonly string[] | null;
   /** De tijdzone van de gebruiker; `null` zolang het profiel nog laadt. */
   readonly tz: TimeZone | null;
   readonly startDag: Weekday | null;
@@ -276,6 +286,7 @@ function Takenlijst({
                 key={taak.id}
                 taak={taak}
                 groepen={groepen}
+                gesloten={gesloten}
                 tz={tz}
                 startDag={startDag}
                 userId={userId}
@@ -334,7 +345,9 @@ async function voerUit(
   scherm.setBezig(false);
 
   scherm.onFout(uitkomst.ok ? null : (uitkomst.melding ?? t('lijst.opslaan_mislukt')));
-  if (uitkomst.ok) scherm.onGewijzigd();
+  // ⚠️ Ook na een mislukking opnieuw lezen: een deel kan wel bewaard zijn, of het antwoord ging verloren nadat de
+  //    server al opsloeg. Wat er dan staat, moet zijn wat de groep leest (QS8-908).
+  scherm.onGewijzigd();
 }
 
 /**
@@ -347,6 +360,7 @@ async function voerUit(
 function TaakRegel({
   taak,
   groepen,
+  gesloten,
   tz,
   startDag,
   userId,
@@ -357,6 +371,7 @@ function TaakRegel({
 }: {
   readonly taak: Taak;
   readonly groepen: readonly Lijstgroep[];
+  readonly gesloten: readonly string[] | null;
   readonly tz: TimeZone | null;
   readonly startDag: Weekday | null;
   readonly userId: string | null;
@@ -375,6 +390,7 @@ function TaakRegel({
     return (
       <TaakBewerken
         taak={taak}
+        gedeeldeGroep={lezendeGroep(taak, groepen, gesloten)}
         bezig={bezig}
         tz={tz}
         startDag={startDag}
@@ -391,6 +407,7 @@ function TaakRegel({
     <TaakWeergave
       taak={taak}
       groepen={groepen}
+      gesloten={gesloten}
       tz={tz}
       bezig={bezig}
       vorige={vorige}
@@ -410,6 +427,7 @@ function TaakRegel({
 function TaakWeergave({
   taak,
   groepen,
+  gesloten,
   tz,
   bezig,
   vorige,
@@ -419,6 +437,7 @@ function TaakWeergave({
 }: {
   readonly taak: Taak;
   readonly groepen: readonly Lijstgroep[];
+  readonly gesloten: readonly string[] | null;
   readonly tz: TimeZone | null;
   readonly bezig: boolean;
   readonly vorige: Taak | null;
@@ -457,7 +476,7 @@ function TaakWeergave({
       }
     >
       <Deelblok taak={taak} groepen={groepen} bezig={bezig} onDeel={(g) => voer(() => deelTaak(taak.id, g))} />
-      <DeelOmschrijving taak={taak} groepen={groepen} bezig={bezig} voer={voer} />
+      <DeelOmschrijving taak={taak} groepen={groepen} gesloten={gesloten} bezig={bezig} voer={voer} />
     </Regel>
   );
 }

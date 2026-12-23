@@ -22,9 +22,12 @@ export function TaakBewerken({
   tz,
   startDag,
   onOpslaan,
+  gedeeldeGroep,
   onStop,
 }: {
   readonly taak: Taak;
+  /** De naam van de groep die de omschrijving nu leest, of `null` als niemand hem leest. */
+  readonly gedeeldeGroep: string | null;
   readonly bezig: boolean;
   readonly tz: TimeZone | null;
   readonly startDag: Weekday | null;
@@ -46,6 +49,7 @@ export function TaakBewerken({
       <Field label={t('lijst.hernoem_label')} hint={t('lijst.hernoem_hint')} value={tekst} onChangeText={setTekst} multiline />
       <Caption>{t('lijst.teller', { n: tekens, max: TAAK_MAX })}</Caption>
       <OmschrijvingVeld waarde={omschrijving} onKies={setOmschrijving} />
+      {gedeeldeGroep === null ? null : <Caption>{t('lijst.omschrijving_zichtbaar', { groep: gedeeldeGroep })}</Caption>}
       <DatumVeld waarde={datum} onKies={setDatum} tz={tz} startDag={startDag} />
       <View style={styles.knoppen}>
         <Button variant="stil" disabled={bezig} onPress={onStop}>

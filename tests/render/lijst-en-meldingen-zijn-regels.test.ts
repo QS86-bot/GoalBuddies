@@ -53,6 +53,7 @@ vi.mock('@/modules/todos', async () => ({
   ...(await vi.importActual('../../src/modules/todos/volgorde')),
   ...(await vi.importActual('../../src/modules/todos/afhandellabel')),
   TAAK_OMSCHRIJVING_MAX: 2000,
+  fetchGeslotenGroepen: async () => [],
   TAAK_MAX: 200,
   fetchTaken: async () => ({ rijen: TAKEN, totaal: TAKEN.length, meer: false }),
   maakTaak: async () => ({ ok: true }),

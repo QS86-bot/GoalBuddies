@@ -16,7 +16,7 @@ const wacht = () => new Promise((r) => setTimeout(r, 0));
 vi.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
 (globalThis as { __DEV__?: boolean }).__DEV__ = false;
 
-const stand = vi.hoisted(() => ({ taken: [] as unknown[], groepen: [] as unknown[] }));
+const stand = vi.hoisted(() => ({ taken: [] as unknown[], groepen: [] as unknown[], gesloten: [] as string[] | null }));
 const deelOmschrijving = vi.hoisted(() => vi.fn(async (..._a: unknown[]) => ({ ok: true })));
 const zetOmschrijving = vi.hoisted(() => vi.fn(async (..._a: unknown[]): Promise<{ ok: boolean; melding?: string }> => ({ ok: true })));
 
@@ -26,7 +26,7 @@ const taak = (extra: Record<string, unknown>) => ({
   ...extra,
 });
 const groep = (extra: Record<string, unknown> = {}) => ({
-  id: 'g1', name: 'Zondagclub', organization_id: null, automatisch: false, ...extra,
+  id: 'g1', name: 'Zondagclub', organization_id: null, automatisch: false, ontdekbaar: false, ...extra,
 });
 
 vi.mock('@/modules/auth', () => ({
@@ -36,7 +36,6 @@ vi.mock('@/modules/auth', () => ({
 vi.mock('@/modules/buddies', () => ({
   fetchMijnGroepen: async () => stand.groepen,
   enigeOfGekozen: () => undefined,
-  isTeamgroep: (g: { organization_id: string | null }) => g.organization_id !== null,
 }));
 vi.mock('@/modules/todos', async () => ({
   ...(await vi.importActual('../../src/modules/todos/volgorde')),
@@ -47,6 +46,9 @@ vi.mock('@/modules/todos', async () => ({
   maakTaak: async () => ({ ok: true, waarde: { id: 'n' } }),
   deelTaak: async () => ({ ok: true }),
   deelOmschrijving,
+  // Het antwoord op "welke groepen zijn dicht" komt van de datalaag; de naad met de policy staat in
+  // `tests/rls/taakdetails.test.ts`. Hier: wat het scherm met dat antwoord doet.
+  fetchGeslotenGroepen: async () => stand.gesloten,
   verwijderTaak: async () => ({ ok: true }),
   verzetTaak: async () => ({ ok: true }),
   zetAfgevinkt: async () => ({ ok: true }),
@@ -61,7 +63,8 @@ beforeEach(() => {
 });
 afterEach(() => ruimAllesOp());
 
-async function toon(taken: unknown[], groepen: unknown[]) {
+async function toon(taken: unknown[], groepen: unknown[], gesloten: string[] | null = []) {
+  stand.gesloten = gesloten;
   stand.taken = taken;
   stand.groepen = groepen;
   const { default: Scherm } = await import('../../app/(tabs)/lijst');
@@ -96,18 +99,22 @@ describe('De omschrijving delen', () => {
     expect(deelOmschrijving).toHaveBeenLastCalledWith('a', null);
   });
 
-  it.each([
-    ['een teamgroep', { organization_id: 'o1' }],
-    ['een automatisch gevormde groep', { automatisch: true }],
-  ])('biedt niets aan in %s, en zegt waarom', async (_wat, extra) => {
-    await toon([taak({})], [groep(extra)]);
+  it('biedt niets aan in een gesloten groep, en zegt waarom', async () => {
+    await toon([taak({})], [groep()], ['g1']);
     expect(schakelaar()).toBeNull();
     expect(document.body.textContent).toContain(t('lijst.omschrijving_prive'));
   });
 
-  it('staat het al aan in een groep die team werd, dan kan het uit', async () => {
-    await toon([taak({ omschrijving_gedeeld_met: 'g1' })], [groep({ organization_id: 'o1' })]);
+  it('staat er nog een deling in een gesloten groep, dan kan die uit en belooft het scherm niets', async () => {
+    await toon([taak({ omschrijving_gedeeld_met: 'g1' })], [groep()], ['g1']);
     expect(schakelaar()?.getAttribute('aria-checked')).toBe('true');
+    expect(document.body.textContent).toContain(t('lijst.omschrijving_prive'));
+    expect(document.body.textContent).not.toContain(t('lijst.omschrijving_zichtbaar', { groep: 'Zondagclub' }));
+  });
+
+  it('biedt niets aan zolang niet te zeggen is of de groep dicht is', async () => {
+    await toon([taak({})], [groep()], null);
+    expect(schakelaar()).toBeNull();
   });
 
   it.each([
@@ -160,5 +167,30 @@ describe('De rest van het To-do-scherm', () => {
     await wacht();
     await wacht();
     expect(document.body.textContent).toContain(t('lijst.taak_half'));
+  });
+});
+
+describe('Bewerken van een gedeelde omschrijving', () => {
+  const wijzig = () => knop(t('lijst.hernoemen_label', { titel: 'Brood halen' }))!;
+  const zin = () => t('lijst.omschrijving_zichtbaar', { groep: 'Zondagclub' });
+
+  it('zegt in het formulier dat de groep meeleest, en stuurt de getoonde deelstand mee', async () => {
+    zetOmschrijving.mockClear();
+    await toon([taak({ omschrijving_gedeeld_met: 'g1' })], [groep()]);
+    wijzig().click();
+    await wacht();
+    expect(document.body.textContent).toContain(zin());
+    typ([...document.querySelectorAll<HTMLElement>('textarea')].find((v) => (v as HTMLTextAreaElement).value === 'Volkoren')!, 'Wit');
+    await wacht();
+    knop(t('lijst.hernoem_opslaan'))!.click();
+    await wacht();
+    expect(zetOmschrijving).toHaveBeenCalledWith('u-1', 'a', 'Wit', 'g1');
+  });
+
+  it('zegt dat niet als niemand meeleest', async () => {
+    await toon([taak({})], [groep()]);
+    wijzig().click();
+    await wacht();
+    expect(document.body.textContent).not.toContain(zin());
   });
 });
