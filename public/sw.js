@@ -22,9 +22,14 @@
  *   - install: haalt `/sw-lijst.json` op en installeert ALLEEN als
  *     `lijst.bouw === BOUW`. Een halve upload (nieuwe worker, oude lijst of
  *     andersom) installeert dus niet, en de vorige worker blijft. Elk bestand
- *     uit de lijst wordt op zijn SHA-256 getoetst vóór het de cache in gaat:
- *     een captive portal, een SPA-terugval die HTML geeft voor een bestand dat
- *     er niet is, of een bestand van een andere bouw komt er nooit in.
+ *     uit de lijst behalve een afbeelding wordt op zijn SHA-256 getoetst vóór
+ *     het de cache in gaat: een captive portal, een SPA-terugval die HTML geeft
+ *     voor een bestand dat er niet is, of een bestand van een andere bouw komt
+ *     er nooit in.
+ *   - ⚠️ **Een afbeelding wordt op type en grootte getoetst, niet op zijn som**
+ *     (QS8-1003): de CDN van Hostinger codeert elke PNG opnieuw, en met de som
+ *     installeerde de schil bij niemand. Uitleg in
+ *     `docs/decisions/2026-12-23-een-afbeelding-in-de-schil-heeft-geen-som.md`.
  *   - ⚠️ **ER WORDT ALLEEN BIJ DE INSTALLATIE IN DE CACHE GESCHREVEN**, en alleen
  *     wat in de lijst staat. De lijst komt uit `dist/` en noemt alleen
  *     statische bestanden (`schilBestand()` in `scripts/sw-lijst.mjs`). Een
@@ -57,6 +62,8 @@ const VOORVOEGSEL = 'gb-schil-';
 const CACHE = VOORVOEGSEL + BOUW;
 const LIJST = '/sw-lijst.json';
 const NAVIGATIE_GRENS_MS = 5000;
+/** De grootste afbeelding die de schil bewaart. Gelijk aan `BEELD_GRENS` in `scripts/sw-lijst.mjs`. */
+const BEELD_GRENS = 1048576;
 
 /**
  * Paden die de worker nooit onderschept, ook niet als ze op deze host staan.
@@ -74,6 +81,16 @@ function magUitCache(pad) {
   if (/^\/_expo\/static\/.+\.(js|css)$/i.test(pad)) return true;
   if (/^\/assets\/.+\.(ttf|otf|woff2?|png|jpe?g|svg|webp|gif|ico)$/i.test(pad)) return true;
   return /^\/(favicon\.png|apple-touch-icon\.png|icon-192\.png|icon-512\.png|icon-512-maskable\.png|badge-72\.png|manifest\.json)$/.test(pad);
+}
+
+/** Een schilbestand dat de CDN mag hercoderen. Gelijk aan `isBeeld()` in `scripts/sw-lijst.mjs`. */
+function isBeeld(pad) {
+  return magUitCache(pad) && /\.(png|jpe?g|svg|webp|gif|ico)$/i.test(pad);
+}
+
+/** Mag dit antwoord als afbeelding de cache in? Gelijk aan `beeldKlopt()` in `scripts/sw-lijst.mjs`. */
+function beeldKlopt(type, grootte) {
+  return /^image\//i.test(type || '') && grootte > 0 && grootte <= BEELD_GRENS;
 }
 
 function isHtml(pad) {
@@ -97,6 +114,9 @@ function lijstGeldig(lijst) {
     // Alleen een pad op deze host, nooit een adres, nooit `//` of `\`, en nooit onder een Supabase-pad
     // (security-review QS8-916, L2): `isHtml()` alleen liet `https://x/rest/v1/a.html` door.
     if (typeof p !== 'string' || !/^\/[^/\\]/.test(p) || nooitOnderscheppen(p)) return false;
+    // En alleen zoals de browser het opvraagt (QS8-1003): `/assets/../index.html#.png` lijkt een afbeelding en is
+    // de startpagina, en zou zo zonder somtoets als pagina in de cache komen.
+    if (new URL(p, self.location.origin).pathname !== p) return false;
     if (!(isHtml(p) || magUitCache(p))) return false;
     if (!/^[0-9a-f]{64}$/.test(String(lijst.sommen[p]))) return false;
   }
@@ -119,6 +139,17 @@ function somKlopt(antwoord, som) {
     })
     .then(function (d) {
       return hex(d) === som;
+    });
+}
+
+/** De toets vóór het bewaren: een afbeelding op type en werkelijke grootte, al het andere op zijn som. */
+function inhoudKlopt(antwoord, pad, som) {
+  if (!isBeeld(pad)) return somKlopt(antwoord, som);
+  return antwoord
+    .clone()
+    .arrayBuffer()
+    .then(function (inhoud) {
+      return beeldKlopt(antwoord.headers.get('content-type'), inhoud.byteLength);
     });
 }
 
@@ -157,13 +188,14 @@ function uitOudereCache(pad, som) {
 }
 
 function bewaar(cache, pad, som) {
+  // Een hercodeerde afbeelding heeft een andere som en komt dus nooit uit een oudere cache, maar altijd van het netwerk.
   return uitOudereCache(pad, som).then(function (oud) {
     if (oud) return cache.put(pad, oud);
     return haal(pad).then(function (r) {
       if (!r.ok || r.status !== 200 || r.type !== 'basic') throw new Error(pad + ': HTTP ' + r.status);
       let html = /text\/html/i.test(r.headers.get('content-type') || '');
       if (isHtml(pad) !== html) throw new Error(pad + ': wrong file type (missing on the server?)');
-      return somKlopt(r, som).then(function (goed) {
+      return inhoudKlopt(r, pad, som).then(function (goed) {
         if (!goed) throw new Error(pad + ': content does not match this build (partial upload?)');
         return cache.put(pad, r);
       });
