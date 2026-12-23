@@ -202,6 +202,11 @@ export const CENSUS = {
     groepszichtbaar: false,
     kolommen: 'goal_id, group_id, user_id, zichtbaarheid, bevestigd_op',
   },
+  // QS8-982: alleen de eigenaar leest de vraag; dat er een is, zegt dat het doel gevoelig is.
+  doel_strafvraag: {
+    groepszichtbaar: false,
+    kolommen: 'commitment_id, user_id, gevraagd_op, gehouden_op',
+  },
   // QS8-955: alleen de eigenaar leest zijn antwoord.
   doel_gevoeligheid: {
     groepszichtbaar: false,

@@ -31,14 +31,17 @@ import { Body, Button, Caption, Sectie } from '@/shared/ui';
 export function StrafIntrekken({
   strafId,
   metUitstelverzoek,
+  meteen = false,
   onKlaar,
 }: {
   readonly strafId: string;
   readonly metUitstelverzoek: boolean;
+  /** Intrekken is al gekozen (`StrafVraag`): begin bij de vraag met de gevolgen. Die tik schreef niets. */
+  readonly meteen?: boolean;
   readonly onKlaar: () => void;
 }) {
   const { afstand } = useTheme();
-  const [vraagt, setVraagt] = useState(false);
+  const [vraagt, setVraagt] = useState(meteen);
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<{ readonly melding: string; readonly beslist: boolean } | null>(null);
 

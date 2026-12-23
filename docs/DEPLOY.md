@@ -597,6 +597,15 @@ client stuurt `p_antwoord` mee, en een antwoord op de gezondheidsvraag wordt nie
 **Een tab met de oude bundel** kan na de migraties een doel zonder antwoord niet delen, geen teamaandeel nemen, en zegt op de
 uitnodigingskaart "Werkt nog niet aan een gedeeld doel", ook bij wie wel deelt. Herladen lost dat op.
 
+### 2.5g De vraag bij een straf van vóór een later "ja" (QS8-982)
+
+⚠️ **In dezelfde ronde als §2.5f, direct na de migratie van QS8-977.** De migratie (`doel_strafvraag`) legt de vraag alsnog
+vast voor wie al "ja" zei, maar niet voor "nee", dan een straf, dan "ja": het moment van het "ja" is nergens bewaard. Loopt
+0367 al een tijd zonder deze migratie, dan krijgen die gebruikers de vraag nooit en leest hun getuige later wel de tekst.
+
+Staat de tabel er nog niet, dan toont de webclient de vraag niet; er valt niets om. Na de uitrol: `npm run types:db`, en dan
+`src/modules/commitments/strafvraag.tijdelijk.ts` weg.
+
 ### 2.5d Een adempauze geeft een verbruikte weekpas terug (QS8-861, migratie 0353) — volgorde
 
 ⚠️ **Pas na de uitrol van 0344–0348, en 0353 vóór `deploy-web`.** De bundel van QS8-861 zegt in
