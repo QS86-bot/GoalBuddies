@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { fetchGroepstoestemmingen, zetGroepstoestemming, type Toestemmingsantwoord } from '@/modules/buddies';
 import { t } from '@/shared/i18n';
-import { Button, Caption, Card, Pictogramknop, Sectie, useAsync } from '@/shared/ui';
+import { Button, Caption, Card, Knoppenrij, Pictogramknop, Sectie, useAsync } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
 import { ToestemmingUitleg } from './ToestemmingUitleg';
@@ -37,12 +37,15 @@ export function ToestemmingVraag({ groupId }: { readonly groupId: string }) {
       <Sectie kop={t('toestemming.titel')}>
         <ToestemmingUitleg />
         <Caption>{t('toestemming.vraag_uitleg')}</Caption>
-        <Button variant="secundair" block busy={bezig === 'ja'} disabled={bezig !== null} onPress={() => void antwoord('ja')}>
-          {t('toestemming.ja')}
-        </Button>
-        <Button variant="secundair" block busy={bezig === 'nee'} disabled={bezig !== null} onPress={() => void antwoord('nee')}>
-          {t('toestemming.nee')}
-        </Button>
+        {/* QS8-1024: twee knoppen in één blok staan in de gedeelde rij. Ja en nee blijven even zwaar. */}
+        <Knoppenrij>
+          <Button variant="secundair" busy={bezig === 'ja'} disabled={bezig !== null} onPress={() => void antwoord('ja')}>
+            {t('toestemming.ja')}
+          </Button>
+          <Button variant="secundair" busy={bezig === 'nee'} disabled={bezig !== null} onPress={() => void antwoord('nee')}>
+            {t('toestemming.nee')}
+          </Button>
+        </Knoppenrij>
         {fout === null ? null : <Caption danger>{fout}</Caption>}
       </Sectie>
     </Card>
