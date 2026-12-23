@@ -82,7 +82,7 @@ export function Meldpaneel({
 
       {over === null || over > 3 ? null : <Caption danger>{t('melden.te_veel')}</Caption>}
 
-      <Button
+      <Button symbool="send"
         variant="primair"
         block
         busy={bezig}

@@ -56,6 +56,8 @@ const MAPPEN = ['src', 'app'];
  *    met een grens boven de 100 hoort door `brokken()` te gaan.
  */
 export const GRENZEN = {
+  'src/modules/buddies/toestemming.ts#id':
+    '50 — `groepenMetOudKlassement()` krijgt de groepen uit `mijn_groepstoestemmingen()`, en die functie heeft `limit 50` (0367).',
   'src/modules/goals/api.ts#id':
     '20 — `fetchDoelnamen()` kapt zelf af met `.slice(0, PER_PAGINA)`, ter ' +
     'plekke zichtbaar. Dit is het patroon om te kopiëren.',
@@ -81,6 +83,8 @@ export const GRENZEN = {
     'IDS_PER_VERZOEK — de enige die geen bovengrens hád: `doelen.tsx` stapelt ' +
     'de pagina\'s. Gaat sinds QS8-368 door `brokken()`, dus de grens staat hier ' +
     'ter plekke en niet bij een aanroeper.',
+  'src/modules/completions/approvals.ts#weekly_goal_id':
+    'IDS_PER_VERZOEK — `fetchIngediendeNiveaus()` kapt zelf af met `.slice(0, IDS_PER_VERZOEK)`.',
   'src/modules/completions/api.ts#id':
     '20 — de vraag erboven in `bewijseisVoorDoel()` draagt `.limit(20)`.',
   'src/modules/commitments/api.ts#group_id':

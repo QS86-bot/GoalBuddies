@@ -25,6 +25,7 @@ import {
   Sectie,
   Subheading,
   useTerug,
+  Knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -174,12 +175,14 @@ export default function NieuweGroep() {
 
       {fout === null ? null : <Caption danger>{fout}</Caption>}
 
-      <Button variant="primair" block busy={bezig} onPress={() => void bewaar()}>
-        {t('groepnieuw.aanmaken')}
-      </Button>
-      <Button variant="stil" block onPress={terug}>
-        {t('groepnieuw.annuleren')}
-      </Button>
+      <Knoppenrij>
+        <Button symbool="check" variant="primair" busy={bezig} onPress={() => void bewaar()}>
+          {t('groepnieuw.aanmaken')}
+        </Button>
+        <Button symbool="close" variant="stil" onPress={terug}>
+          {t('groepnieuw.annuleren')}
+        </Button>
+      </Knoppenrij>
     </Screen>
   );
 }

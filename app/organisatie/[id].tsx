@@ -136,7 +136,7 @@ function MeerLaden({
   return (
     <View style={styles.blok}>
       {fout ? <Caption danger>{t('organisatie.meer_mislukt')}</Caption> : null}
-      <Button variant="secundair" busy={bezig} onPress={onPress}>
+      <Button symbool="chevron-down" variant="secundair" busy={bezig} onPress={onPress}>
         {t('organisatie.meer_laden')}
       </Button>
     </View>
@@ -447,7 +447,7 @@ function TeamAanmaken({
   return (
     <View style={styles.blok}>
       {gemaakt ? <Caption>{t('organisatie.team_gemaakt')}</Caption> : null}
-      <Button variant="secundair" onPress={() => setOpen(true)}>
+      <Button symbool="plus" variant="secundair" onPress={() => setOpen(true)}>
         {t('organisatie.team_nieuw_knop')}
       </Button>
     </View>
@@ -475,7 +475,7 @@ function TeamFormulier({
         {...(handeling.fout === null ? {} : { error: handeling.fout })}
       />
       <View style={styles.rij}>
-        <Button
+        <Button symbool="check"
           variant="primair"
           busy={handeling.bezig}
           onPress={() =>
@@ -487,8 +487,8 @@ function TeamFormulier({
         >
           {t('organisatie.team_opslaan')}
         </Button>
-        <Button variant="stil" disabled={handeling.bezig} onPress={() => onKlaar(false)}>
-          {t('bevestiging.annuleren')}
+        <Button symbool="close" variant="stil" disabled={handeling.bezig} onPress={() => onKlaar(false)}>
+          {t('organisatie.team_annuleren')}
         </Button>
       </View>
     </View>

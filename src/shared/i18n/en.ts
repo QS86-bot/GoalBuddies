@@ -503,6 +503,8 @@ export const en: Record<Sleutel, string> = {
   'onboarding.overslaan': 'Skip',
 
   // Navigation — QS8-211. Deliberately separate from any one screen.
+  'knop.verwijderen': 'Delete',
+  'knop.weghalen': 'Remove',
   'nav.terug': 'Back',
   'nav.naar_overzicht': 'Done, to my overview',
   'onboarding.profiel_titel': 'A bit about you',
@@ -2382,7 +2384,6 @@ export const en: Record<Sleutel, string> = {
   'weekplan.eerstvolgende': 'Slides in first',
   'weekplan.over_weken_een': 'In 1 week',
   'weekplan.over_weken_meer': 'In {weken} weeks',
-  'weekplan.start_nu': 'Start this one now',
   'weekplan.start_nu_label': 'Start "{titel}" this week',
   'weekplan.verwijder_label': 'Remove "{titel}" from the plan',
   'weekplan.bijstellen_label': 'Adjust "{titel}"',
@@ -3255,6 +3256,7 @@ export const en: Record<Sleutel, string> = {
     'Name of the team',
   'organisatie.team_naam_hint':
     'At least two characters, 60 at most.',
+  'organisatie.team_annuleren': 'Cancel',
   'organisatie.team_opslaan':
     'Create',
   'organisatie.team_aanmaken_mislukt':

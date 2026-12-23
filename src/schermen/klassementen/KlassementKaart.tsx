@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { toonAlleLeden, type Klassementkaart } from '@/modules/buddies';
 import { t } from '@/shared/i18n';
 import { space } from '@/shared/theme';
-import { Body, Button, Caption, Card, Subheading } from '@/shared/ui';
+import { Body, Button, Caption, Card, Subheading, Kopregel } from '@/shared/ui';
 
 import { KlassementRegel } from './KlassementRegel';
 
@@ -23,7 +23,17 @@ export function KlassementKaart({
 }) {
   return (
     <Card>
-      <Subheading>{kaart.groepnaam}</Subheading>
+      <Kopregel
+        acties={
+          toonAlleLeden(kaart) ? (
+            <Button symbool="account-multiple-outline" onPress={() => onAlleLeden(kaart.groupId)}>
+              {t('klassementen.alle_leden', { n: kaart.ledental })}
+            </Button>
+          ) : undefined
+        }
+      >
+        <Subheading>{kaart.groepnaam}</Subheading>
+      </Kopregel>
       {kaart.iedereenOpNul ? (
         <Body muted>{t('klassement.leeg')}</Body>
       ) : (
@@ -40,11 +50,6 @@ export function KlassementKaart({
         </View>
       )}
       {kaart.jijErin ? null : <Caption>{t('klassement.jij_niet')}</Caption>}
-      {toonAlleLeden(kaart) ? (
-        <Button variant="stil" onPress={() => onAlleLeden(kaart.groupId)}>
-          {t('klassementen.alle_leden', { n: kaart.ledental })}
-        </Button>
-      ) : null}
     </Card>
   );
 }
