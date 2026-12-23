@@ -80,6 +80,8 @@ de handeling die er in het echt op volgde. De eerste proef leek daardoor te misl
 Uit de security-review van 23-12-2026. De eerste drie zijn daarna zelf nagespeeld; de laatste twee alleen door de reviewer.
 Alle vijf staan in `docs/ENGINEER-REVIEW.md`.
 
+✅ **1, 2 en 3 zijn gerepareerd in QS8-1021 (0368).** Zie `docs/decisions/2026-12-23-een-week-zonder-buddy-is-niet-opnieuw-te-maken.md`.
+
 1. **Twee koppelingen tegelijk loslaten zet geen stempel.** Hangt het doel aan twee groepen en stuurt de eigenaar twee verzoeken
    tegelijk, dan ziet elk de koppeling van het andere nog staan. Gemeten via PostgREST: 40 van 40 keer geen stempel; na elkaar,
    of in één verzoek, 0 van 40. De week wordt dan goedgekeurd zonder opnieuw indienen. Bestond al sinds 0147.
