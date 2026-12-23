@@ -373,3 +373,28 @@ export function t(sleutel: Sleutel, params?: Readonly<Record<string, string | nu
     return waarde === undefined ? heel : String(waarde);
   });
 }
+
+/**
+ * De sleutels die een enkel- en een meervoud dragen: `<basis>_een` en `<basis>_meer`.
+ *
+ * ⚠️ Afgeleid van de catalogus, dus een basis zonder één van de twee vormen is een typefout bij de aanroeper.
+ */
+export type TelSleutel = {
+  [K in Sleutel]: K extends `${infer Basis}_een` ? (`${Basis}_meer` extends Sleutel ? Basis : never) : never;
+}[Sleutel];
+
+/**
+ * De telzin bij een aantal — QS8-985. Precies 1 is enkelvoud; 0 en de rest zijn meervoud.
+ *
+ * ⚠️ `{n}` en `{aantal}` krijgen vanzelf het aantal. Wil je het opgemaakt (`getal()`) of staat er een andere
+ *    naam in de zin, geef die dan mee in `params`; die winnen.
+ *
+ * ⚠️ Twee vormen en niet meer: meer hebben het Nederlands en het Engels niet nodig. Zie de kop.
+ */
+export function tAantal(
+  basis: TelSleutel,
+  aantal: number,
+  params?: Readonly<Record<string, string | number>>,
+): string {
+  return t(`${basis}_${aantal === 1 ? 'een' : 'meer'}`, { n: aantal, aantal, ...params });
+}

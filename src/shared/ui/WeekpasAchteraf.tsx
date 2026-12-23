@@ -66,7 +66,7 @@ export function Weigering({ weigering }: { readonly weigering: WeekpasWeigering 
       <Caption>{weigering.tekst}</Caption>
       {weigering.onAdempauze === null ? null : (
         <View style={styles.knoppen}>
-          <Button variant="secundair" onPress={weigering.onAdempauze}>
+          <Button symbool="pause" variant="secundair" onPress={weigering.onAdempauze}>
             {t('weekpas.achteraf_adempauze_knop')}
           </Button>
         </View>
@@ -167,7 +167,7 @@ function Aanbod({
              het einde van de lopende week (0330), en die termijn gold er onder beide knoppen voor. */}
       <Caption>{weekpasRegel(voorraad, aanbod.tot, aanbod.tz)}</Caption>
       <View style={styles.knoppen}>
-        <Button variant="secundair" onPress={aanbod.onOpenDoel}>
+        <Button symbool="pause" variant="secundair" onPress={aanbod.onOpenDoel}>
           {t('weekpas.achteraf_adempauze_knop')}
         </Button>
         <Button variant="secundair" onPress={onZetIn}>

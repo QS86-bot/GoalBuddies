@@ -39,6 +39,7 @@ export default function SitemapDicht() {
   return (
     <Screen title={t('nietgevonden.titel')} terug={{ naar: '/' }}>
       <EmptyState
+        symbool="onbekend"
         title={t('nietgevonden.kop')}
         body={t('nietgevonden.tekst')}
         action={{ label: t('nietgevonden.naar_begin'), onPress: () => router.replace('/') }}

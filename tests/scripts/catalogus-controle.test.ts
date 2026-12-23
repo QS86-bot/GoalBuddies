@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   NOG_NIET_AANGESLOTEN,
   beoordeelCatalogus,
+  telaanroepen,
   letterlijkeStrings,
   projectbron,
   routeVan,
@@ -326,5 +327,23 @@ describe('projectbron knipt commentaar', () => {
     schrijf('2-aanroep.ts', "export const y = t('groep.weg');");
     schrijf('3-sluit.ts', '*/ const z = 3;');
     expect(projectbron(wortel)).toContain("t('groep.weg')");
+  });
+});
+
+describe('telaanroepen() — QS8-985', () => {
+  const dood = (bron: string) =>
+    beoordeelCatalogus({ sleutels: ['a.b_een', 'a.b_meer'], bron }).onverwacht;
+
+  it('houdt allebei de vormen levend bij een letterlijke basis, ook over regels heen', () => {
+    expect(dood("tAantal(\n  'a.b', n)")).toEqual([]);
+  });
+
+  it('leest een samengestelde basis', () => {
+    expect(telaanroepen('tAantal(`a.${x}`, n)').vormen).toEqual([['a.', '_een'], ['a.', '_meer']]);
+    expect(dood('tAantal(`a.${x}`, n)')).toEqual([]);
+  });
+
+  it('laat een losse string of een andere functie niet tellen', () => {
+    expect(dood("const x = 'a.b'; t('a.b');")).toEqual(['a.b_een', 'a.b_meer']);
   });
 });

@@ -4,6 +4,44 @@ import { fetchGevoeligheid, zetGevoeligheid, type GevoeligAntwoord } from '@/mod
 import { t } from '@/shared/i18n';
 import { Button, Caption, Card, Choice, useAsync } from '@/shared/ui';
 
+/** Het antwoord op de vraag. `null` is: nog niet beantwoord. */
+export type Gevoeligheid = 'ja' | 'nee' | null;
+
+/**
+ * Gaat dit doel over gezondheid of een verslaving? — QS8-965.
+ *
+ * ⚠️ **Nooit een voorselectie.** Zonder antwoord is het antwoord `null`, en de aanroeper hoort dat als "nog niet
+ *    gevraagd" te lezen en nooit als nee.
+ *
+ * ⚠️ Los van `/doel/plan` gebouwd zodat QS8-955 dezelfde vraag op de andere schermen kan stellen en het antwoord kan
+ *    bewaren. Hier wordt niets bewaard.
+ */
+export function GevoeligheidsVraag({
+  waarde,
+  onKies,
+  disabled = false,
+}: {
+  readonly waarde: Gevoeligheid;
+  readonly onKies: (antwoord: 'ja' | 'nee') => void;
+  readonly disabled?: boolean;
+}) {
+  return (
+    <Choice<'ja' | 'nee' | ''>
+      label={t('gevoelig.vraag')}
+      hint={t('gevoelig.uitleg')}
+      opties={[
+        { waarde: 'ja', label: t('gevoelig.ja') },
+        { waarde: 'nee', label: t('gevoelig.nee') },
+      ]}
+      waarde={waarde ?? ''}
+      onKies={(antwoord) => {
+        if (antwoord !== '') onKies(antwoord);
+      }}
+      disabled={disabled}
+    />
+  );
+}
+
 /** `''` is "nog niet gekozen": er wordt niets voorgeselecteerd (QS8-955). */
 export type GevoeligKeuze = '' | GevoeligAntwoord;
 
@@ -35,7 +73,7 @@ export function GevoeligKeuzeVeld({
  * ⚠️ Bij een leesfout staat er niets: dan is niet bekend of er al geantwoord is, en opnieuw vragen zou een eerder
  *    antwoord stil kunnen overschrijven.
  */
-export function GevoeligheidsVraag({ goalId }: { readonly goalId: string }) {
+export function GevoeligheidBijDoel({ goalId }: { readonly goalId: string }) {
   const { data, loading, error, herlaad } = useAsync(() => fetchGevoeligheid(goalId), [goalId]);
   const [wijzigen, setWijzigen] = useState(false);
 
