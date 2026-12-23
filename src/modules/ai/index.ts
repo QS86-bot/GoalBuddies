@@ -13,6 +13,13 @@ export {
   type Uitkomst,
 } from './jobs';
 
+export {
+  neemTodoVoorstellen,
+  vraagTodoVoorstellen,
+  werkTodoVoorstellenAf,
+  type VoorstelStand,
+} from './todo-voorstellen';
+
 export { JOB_STATUSSEN, type JobStatus } from './job-schemas';
 
 export {

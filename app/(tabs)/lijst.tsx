@@ -14,10 +14,11 @@ import {
   zetTekst,
   type Taak,
 } from '@/modules/todos';
+import { TodoVoorstel, type Kalenderklok } from '@/schermen/todo';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { telTekens } from '@/shared/tekst';
 import { space } from '@/shared/theme';
-import { toonMoment, type TimeZone } from '@/shared/time';
+import { toonMoment, type TimeZone, type Weekday } from '@/shared/time';
 import {
   AsyncView,
   Bevestiging,
@@ -72,7 +73,12 @@ export default function Lijst() {
     <Screen title={t('lijst.titel')} kop={<Paginakop titel={t('lijst.titel')} />}>
       <Caption>{t('lijst.prive_uitleg')}</Caption>
 
-      <Invoer userId={userId} onKlaar={lijst.opnieuw} onFout={setMelding} />
+      <Invoer
+        userId={userId}
+        klok={profiel ? { tz: profiel.tz, startDag: profiel.week_start_day as Weekday } : null}
+        onKlaar={lijst.opnieuw}
+        onFout={setMelding}
+      />
 
       {melding === null ? null : <Caption danger>{melding}</Caption>}
 
@@ -144,10 +150,12 @@ function useTaken(userId: string | null) {
  */
 function Invoer({
   userId,
+  klok,
   onKlaar,
   onFout,
 }: {
   readonly userId: string | null;
+  readonly klok: Kalenderklok | null;
   readonly onKlaar: () => void;
   readonly onFout: (melding: string | null) => void;
 }) {
@@ -180,8 +188,17 @@ function Invoer({
         onChangeText={setTekst}
         multiline
       />
-      <View style={styles.voet}>
-        <Caption>{t('lijst.teller', { n: tekens, max: TAAK_MAX })}</Caption>
+      <Caption>{t('lijst.teller', { n: tekens, max: TAAK_MAX })}</Caption>
+      <TodoVoorstel
+        userId={userId}
+        tekst={tekst}
+        klok={klok}
+        onKlaar={(verwerkt) => {
+          // ⚠️ Wie intussen verder typte, houdt wat er nu staat.
+          setTekst((nu) => (nu === verwerkt ? '' : nu));
+          onKlaar();
+        }}
+      >
         <Pictogramknop
           glyph="plus"
           accessibilityLabel={t('lijst.toevoegen')}
@@ -189,7 +206,7 @@ function Invoer({
           disabled={tekens === 0 || tekens > TAAK_MAX}
           onPress={() => void voegToe()}
         />
-      </View>
+      </TodoVoorstel>
     </Card>
   );
 }

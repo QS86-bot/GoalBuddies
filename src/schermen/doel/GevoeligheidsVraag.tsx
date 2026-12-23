@@ -17,15 +17,20 @@ export function GevoeligheidsVraag({
   waarde,
   onKies,
   disabled = false,
+  vraag = t('gevoelig.vraag'),
+  uitleg = t('gevoelig.uitleg'),
 }: {
   readonly waarde: Gevoeligheid;
   readonly onKies: (antwoord: 'ja' | 'nee') => void;
   readonly disabled?: boolean;
+  /** Voor een tekst die geen doel is, zoals een to-do (QS8-902). */
+  readonly vraag?: string;
+  readonly uitleg?: string;
 }) {
   return (
     <Choice<'ja' | 'nee' | ''>
-      label={t('gevoelig.vraag')}
-      hint={t('gevoelig.uitleg')}
+      label={vraag}
+      hint={uitleg}
       opties={[
         { waarde: 'ja', label: t('gevoelig.ja') },
         { waarde: 'nee', label: t('gevoelig.nee') },
