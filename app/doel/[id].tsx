@@ -51,6 +51,7 @@ import {
   GEEN_STRAFKEUZES,
   type StrafGroep,
   isDoelstraf,
+  lopendeWeekbelofte,
   isOpenstaand,
   magStrafVastleggen,
   spoorLabels,
@@ -448,7 +449,7 @@ export default function DoelDetail() {
 
             <Straf
               goalId={d.id}
-              bestaand={commitments.find(isDoelstraf)}
+              commitments={commitments}
               streefdatumVoorbij={!magStrafVastleggen(d.target_date, vandaag)}
               vanMij={d.owner_id === userId}
               metUitstelverzoek={uitstelGevraagd(verzoek, besluit)}
@@ -1316,16 +1317,16 @@ function BegunstigdeRegel({ wie }: { readonly wie: BegunstigdeNaam | null }) {
   );
 }
 
-function Straf({
+export function Straf({
   goalId,
-  bestaand,
+  commitments,
   streefdatumVoorbij,
   vanMij,
   metUitstelverzoek,
   onKlaar,
 }: {
   readonly goalId: string;
-  readonly bestaand: Commitment | undefined;
+  readonly commitments: readonly Commitment[];
   readonly streefdatumVoorbij: boolean;
   /** QS8-800: de naam van de getuige staat alleen op de kaart van de eigenaar. */
   readonly vanMij: boolean;
@@ -1358,6 +1359,7 @@ function Straf({
   //    verschuldigd is (domeinregel 11), en dat kiest de app niet voor je.
   const gekozenGroep = enigeOfGekozen(groepen, groepId, (g) => g.id);
   const persoon = enigeOfGekozen(mensen, gekozenPersoon, (m) => m.id);
+  const bestaand = commitments.find(isDoelstraf);
 
   if (bestaand) {
     const stand = tekstVoor(bestaand);
@@ -1401,6 +1403,17 @@ function Straf({
     return (
       <Card nested>
         <Sectie symbool="straf" kop={t('straf.kop')} hulp={t('straf.datum_voorbij')} />
+      </Card>
+    );
+  }
+
+  // QS8-1060: naast een lopende weekbelofte weigert de database een straf (0314). Tekst: besluit A van
+  //    Quinten, 23-12-2026. Zichtbaar en niet achter de uitlegknop, want dit vervangt het formulier.
+  if (lopendeWeekbelofte(commitments) !== undefined) {
+    return (
+      <Card nested>
+        <Sectie symbool="straf" kop={t('straf.kop')} />
+        <Body>{t('straf.na_de_belofte')}</Body>
       </Card>
     );
   }

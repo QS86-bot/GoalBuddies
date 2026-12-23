@@ -2709,6 +2709,8 @@ export const nl = {
     'De week van deze belofte is voorbij. Bij de volgende ronde kijkt de app of je haar gehouden ' +
     'hebt; tot dan kun je haar nog intrekken.',
   'belofte.vorige_kop': 'Je belofte van een vorige week',
+  'straf.na_de_belofte':
+    'Er loopt al een weekbelofte op dit doel. Een straf kun je instellen zodra die week voorbij is.',
   'straf.belofte_loopt': 'Op dit doel loopt een weekbelofte. Zolang die loopt, kan er geen straf bij.',
   'belofte.niet_gevonden_titel': 'Doel niet gevonden',
   'belofte.niet_gevonden': 'Dit doel bestaat niet of is niet van jou.',

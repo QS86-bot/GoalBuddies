@@ -1,0 +1,90 @@
+// @vitest-environment jsdom
+import { createElement, useEffect, useState } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { t } from '@/shared/i18n';
+
+import { renderScherm, ruimAllesOp } from './scherm';
+
+/**
+ * Naast een lopende weekbelofte staat er geen strafformulier — QS8-1060.
+ *
+ * ⚠️ **De naad: `fetchCommitments()` → het blok Straf**, met dezelfde bron als "Je weekbelofte"
+ *    (`lopendeWeekbelofte()`). De nagebootste client geeft alleen de kolommen terug die de query vraagt.
+ *
+ * Met de hand gebroken (23-12-2026), één mutatie per grendel:
+ *   - de tak `lopendeWeekbelofte(...)` uit `Straf` → 1 en 2 rood;
+ *   - `lopendeWeekbelofte` kijkt niet meer naar `set` → "niet meer lopend" rood;
+ *   - `filter(isWeekbelofte)` uit `lopendeWeekbelofte` → "een beloning" rood.
+ */
+vi.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
+(globalThis as { __DEV__?: boolean }).__DEV__ = false;
+
+const mocks = vi.hoisted(() => ({ rijen: [] as Record<string, unknown>[] }));
+
+vi.mock('@/lib/supabase', () => ({
+  supabase: () => ({
+    from: () => ({
+      select: (kolommen: string) => {
+        const gevraagd = kolommen.split(',').map((k) => k.trim());
+        const data = mocks.rijen.map((r) => Object.fromEntries(Object.entries(r).filter(([k]) => gevraagd.includes(k))));
+        return { eq: () => ({ order: async () => ({ data, error: null }) }) };
+      },
+    }),
+  }),
+}));
+vi.mock('@/modules/commitments', async (orig) => ({
+  ...(await orig<object>()),
+  fetchStrafKeuzes: async () => ({ groepen: [{ id: 'gr-1', name: 'Ochtendlopers' }], personen: [], aandeel: null }),
+}));
+
+const { fetchCommitments } = await import('@/modules/commitments');
+const { Straf } = await import('../../app/doel/[id]');
+
+const rij = (over: Record<string, unknown>) => ({
+  id: 'b1', goal_id: 'd1', type: 'penalty', body: 'Ik trakteer op koffie', status: 'set',
+  periode_start: '2026-12-21', periode_einde: '2026-12-28', created_at: '2026-12-21T08:00:00Z', ...over,
+});
+
+function Blok() {
+  const [commitments, setCommitments] = useState<Awaited<ReturnType<typeof fetchCommitments>>>();
+  useEffect(() => void fetchCommitments('d1').then(setCommitments), []);
+  if (commitments === undefined) return null;
+  return createElement(Straf, {
+    goalId: 'd1', commitments, streefdatumVoorbij: false, vanMij: true, metUitstelverzoek: false, onKlaar: () => {},
+  });
+}
+
+async function toon(rijen: Record<string, unknown>[]) {
+  mocks.rijen = rijen;
+  const scherm = await renderScherm(() => createElement(Blok));
+  await scherm.wacht();
+  return scherm;
+}
+
+/** Het formulier is er als zijn invoerveld er is. */
+const formulier = () => document.body.querySelector('input, textarea') !== null;
+
+afterEach(() => ruimAllesOp());
+
+describe('het blok Straf naast een weekbelofte', () => {
+  it.each(['2026-12-21', '2026-12-14'])('lopend (week van %s): de uitleg en geen formulier', async (periode_start) => {
+    const scherm = await toon([rij({ periode_start })]);
+
+    expect(scherm.tekst()).toContain(t('straf.na_de_belofte'));
+    expect(formulier()).toBe(false);
+  });
+
+  it.each(['cancelled', 'resolved'])('niet meer lopend (%s): het formulier', async (status) => {
+    const scherm = await toon([rij({ status })]);
+
+    expect(formulier()).toBe(true);
+    expect(scherm.tekst()).not.toContain(t('straf.na_de_belofte'));
+  });
+
+  it('een beloning die openstaat is geen weekbelofte: het formulier', async () => {
+    await toon([rij({ type: 'reward', periode_start: null, periode_einde: null })]);
+
+    expect(formulier()).toBe(true);
+  });
+});

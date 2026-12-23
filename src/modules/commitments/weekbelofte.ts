@@ -114,7 +114,7 @@ export function belofteaanbod<C extends AanbodCommitment>(invoer: {
 }): Belofteaanbod<C> {
   const beloftes = invoer.beloftes.filter(isWeekbelofte);
 
-  const lopend = beloftes.find((c) => c.status === 'set');
+  const lopend = lopendeWeekbelofte(beloftes);
   if (lopend !== undefined) return { soort: 'loopt', belofte: lopend };
 
   const dezeWeek = beloftes.find((c) => c.periode_start === invoer.dezeWeek && c.status !== 'cancelled');
@@ -125,6 +125,16 @@ export function belofteaanbod<C extends AanbodCommitment>(invoer: {
   if (invoer.doelstrafOpen) return { soort: 'doelstraf' };
   if (!invoer.heeftGetuige) return { soort: 'geen_getuige' };
   return { soort: 'kan' };
+}
+
+/**
+ * De weekbelofte die nu loopt, of `undefined` — QS8-1060.
+ *
+ * ⚠️ **Eén bron voor twee blokken**: "Je weekbelofte" en het blok Straf op het doelscherm. Twee eigen
+ *    voorwaarden gaan uit de pas lopen, en dan biedt Straf een formulier aan dat de database weigert.
+ */
+export function lopendeWeekbelofte<C extends AanbodCommitment>(beloftes: readonly C[]): C | undefined {
+  return beloftes.filter(isWeekbelofte).find((c) => c.status === 'set');
 }
 
 /**
