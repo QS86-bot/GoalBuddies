@@ -16,6 +16,7 @@ import {
 } from './bewijsfoto';
 import { invoerfout, type Resultaat, type RpcRij } from '../../shared/api';
 
+import { IDS_PER_VERZOEK } from '../../shared/idlijst';
 import { INTREKVENSTER_MINUTEN, oordeelSchema, type OordeelInvoer } from './approval-schemas';
 
 export { INTREKVENSTER_MINUTEN };
@@ -613,14 +614,16 @@ export async function fetchIngediendeNiveaus(
   weekdoelIds: readonly string[],
 ): Promise<ReadonlyMap<string, 'floor' | 'ceiling'>> {
   if (weekdoelIds.length === 0) return new Map();
+  // De grens staat hier en niet bij de aanroeper: een te lange lijst komt als een lege terug (QS8-368).
+  const ids = weekdoelIds.slice(0, IDS_PER_VERZOEK);
 
   const { data, error } = await supabase()
     .from('completions')
     .select('weekly_goal_id, achieved_level')
-    .in('weekly_goal_id', [...weekdoelIds])
+    .in('weekly_goal_id', ids)
     .is('superseded_by', null)
     // Eén geldende voltooiing per week; de grens is er voor onwrikbare regel 10.
-    .limit(weekdoelIds.length);
+    .limit(ids.length);
 
   if (error) {
     reportError(error, 'completions.levels');
