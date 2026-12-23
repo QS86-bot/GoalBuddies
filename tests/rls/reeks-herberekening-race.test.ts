@@ -14,19 +14,23 @@ import { PSQL_OMGEVING, psql, psqlBasisArgumenten, stackBeschikbaarOfFaal } from
  * en het doel, en leest ze pas daarna.
  *
  * ⚠️ **De andere helft is dat er geen nieuwe 40P01 bij komt.** Vijf SQL-functies roepen haar aan. Ze houden profiel en
- *    doel dan al vast, dus voor hen is het geen nieuw slot. De laatste zes gevallen bewaken dat: komt er een aanroeper
- *    bij, dan wordt de lijst rood en hoort hij in `AANROEPERS`.
+ *    doel dan al vast, dus voor hen is het geen nieuw slot. Komt er een aanroeper bij, dan wordt de lijst rood en hoort
+ *    hij in `AANROEPERS`. `verwijder_mijn_account()` neemt sinds 0368 het profiel ook vóór het doel.
  *
  * ⚠️ **Met de hand gebroken vóór hij geloofd werd** (📏 23-12-2026, lokale stack, telkens daarna het origineel terug):
  *
- *    1. Het lichaam van 0354 → rood: de weekpas (reeks 0 in plaats van 2) en de goedkeuring (2 in plaats van 3).
- *    2. Alleen het slot op het doel weg → dezelfde twee rood.
- *    3. Alleen het slot op het profiel weg, of de twee regels omgekeerd → rood: de accountverwijdering, op `40P01`.
- *    4. De trigger `weekly_goals_recalc_max_points` uit → rood: `trek_goedkeuring_in` ("VRIJ goals").
- *    5. De foreign key van `week_pass_events` naar het profiel weg → rood: `zet_weekpas_achteraf_in` ("VRIJ profiles").
- *    6. Een zesde functie die `herbereken_reeks()` aanroept → rood: de lijst.
+ *    1. `herbereken_reeks()` van 0354, of alleen het slot op het doel weg → rood: de weekpas (reeks 0 in plaats van 2)
+ *       en de goedkeuring (2 in plaats van 3).
+ *    2. Alleen het slot op het profiel weg → rood: "in de cascade" en de badge, op `40P01`.
+ *    3. De twee regels omgekeerd → rood: "in de cascade", op `40P01`.
+ *    4. `verwijder_mijn_account()` van 0367 → rood: "na het archiveren van een sologroep" en de badge, op `40P01`.
+ *    5. In de verwijdering ook `auth.users` vooraf op slot → rood: de badge.
+ *    6. Een aanroeper die het doel pas ná de herberekening neemt → rood: `zet_weekpas_achteraf_in` ("VRIJ goals").
+ *    7. De foreign key van `week_pass_events` naar het profiel weg → rood: `zet_weekpas_achteraf_in` ("VRIJ profiles").
+ *    8. Een zesde functie die `herbereken_reeks()` aanroept → rood: de lijst.
  *
- *    ⚠️ **Niet bewaakt:** de zwaarte van het slot op het doel. 📏 Een `for update` blijft groen.
+ *    ⚠️ **Niet bewaakt:** de zwaarte van het slot op het doel (📏 een `for update` blijft groen), en dat de verwijdering
+ *    het profiel ná haar groepen neemt en niet ervoor.
  */
 
 const METEN = stackBeschikbaarOfFaal(
@@ -144,6 +148,16 @@ const zetWeekpasIn = (o: Opstelling) => `
   ${claims(o.eigenaar)}
   select 'UIT|' || public.zet_weekpas_achteraf_in('${o.doel}', current_date - 7)::text;`;
 
+const verwijder = (o: Opstelling) =>
+  `${claims(o.eigenaar)} select 'UIT|' || public.verwijder_mijn_account()::text;`;
+
+/** Een sessie die haar opdrachten afmaakt en dan sluit. */
+function losse(naam: string, sql: string): Sessie {
+  const s = sessie(naam, sql);
+  s.proces.stdin?.end();
+  return s;
+}
+
 const reeks = (o: Opstelling) =>
   psql(`select current_streak from public.user_streaks where goal_id = '${o.doel}'`).trim();
 
@@ -158,8 +172,7 @@ async function race(o: Opstelling, handeling: string, voorRollover?: string): Pr
   try {
     await wachtTot(houdtVast(mens), 'de handeling houdt haar transactie niet open');
     if (voorRollover !== undefined) await wachtTot(voorRollover, 'de voorwaarde voor de rollover wordt niet waar');
-    const b = sessie(rollover, herbereken(o));
-    b.proces.stdin?.end();
+    const b = losse(rollover, herbereken(o));
     await wachtTot(wachtOp(rollover, mens), 'de rollover wacht niet op de handeling');
     return [await slot(a, 'commit'), await b.klaar];
   } finally {
@@ -233,27 +246,78 @@ describe.skipIf(!METEN)('een herberekening van de reeks verliest geen gelijktijd
     TIMEOUT,
   );
 
-  it(
-    'een eerste herberekening loopt niet vast op een accountverwijdering',
-    async () => {
+  // De verwijdering staat stil op `rem` en heeft dan al iets in handen wat de herberekening nodig heeft.
+  it.each<[string, (o: Opstelling) => void, (o: Opstelling) => string]>([
+    [
+      // De cascade komt langs group_members vóór goals. Een tabel die later komt (ai_jobs) meet niets: dan is het doel
+      // al weg.
+      'in de cascade, vóór het doel',
+      () => undefined,
+      (o) => `select 1 from public.group_members where user_id = '${o.eigenaar}' for update;`,
+    ],
+    [
+      // Het opruimen van de eigen strafberichten zit tussen het archiveren van de sologroep en de delete.
+      'na het archiveren van een sologroep',
+      (o) =>
+        void psql(`
+          update public.group_members set role = 'admin' where user_id = '${o.eigenaar}';
+          delete from public.group_members where user_id = '${o.buddy}';
+          insert into public.chat_messages (group_id, type, system_event, subject_id, body)
+            values ('${o.groep}', 'system', 'commitment_due', '${o.eigenaar}', 'rem');`),
+      (o) => `select 1 from public.chat_messages where subject_id = '${o.eigenaar}' for update;`,
+    ],
+  ])(
+    'loopt niet vast op een accountverwijdering %s',
+    async (_naam, bereidVoor, rijslot) => {
       const o = opzet();
+      bereidVoor(o);
       const merk = o.doel.slice(0, 8);
       const [rem, weg, rollover] = [`rem-${merk}`, `weg-${merk}`, `rollover-${merk}`];
-      // De cascade komt langs group_members vóór goals: de verwijdering staat daar stil mét het profiel in handen,
-      // en zonder het doel. Een rem op een tabel die later komt (ai_jobs) meet niets: dan is het doel al weg.
-      const c = sessie(rem, `begin; select 1 from public.group_members where user_id = '${o.eigenaar}' for update;`);
+      const c = sessie(rem, `begin; ${rijslot(o)}`);
       try {
         await wachtTot(houdtVast(rem), 'de rem houdt zijn rij niet vast');
-        const a = sessie(weg, `${claims(o.eigenaar)} select 'UIT|' || public.verwijder_mijn_account()::text;`);
-        a.proces.stdin?.end();
+        const a = losse(weg, verwijder(o));
         await wachtTot(wachtOp(weg, rem), 'de verwijdering staat niet stil op de rem');
-        const b = sessie(rollover, herbereken(o));
-        b.proces.stdin?.end();
+        const b = losse(rollover, herbereken(o));
         await wachtTot(wachtOp(rollover, weg), 'de herberekening wacht niet op de verwijdering');
         await slot(c, 'rollback');
         const [verwijdering, reken] = await Promise.all([a.klaar, b.klaar]);
 
         expect(`${verwijdering}\n${reken}`).not.toMatch(/40P01|deadlock/);
+        expect(verwijdering).toMatch(/UIT\|.*"ok": true/);
+      } finally {
+        await slot(c, 'rollback');
+      }
+    },
+    TIMEOUT,
+  );
+
+  it(
+    'verdient een nieuwe badge zonder vast te lopen op een accountverwijdering',
+    async () => {
+      const o = opzet();
+      const merk = o.doel.slice(0, 8);
+      const [rem, weg, rollover] = [`rem-${merk}`, `weg-${merk}`, `rollover-${merk}`];
+      // Vier gehaalde weken zonder reeks: deze herberekening geeft streak_4, en badges wijst naar auth.users.
+      psql(`
+        begin;
+        set local session_replication_role = replica;
+        insert into public.weekly_goals (goal_id, title, cycle_start_date, status) values
+          ('${o.doel}', 'w-1', current_date - 35, 'approved'), ('${o.doel}', 'w0', current_date - 28, 'approved');
+        commit;`);
+      const c = sessie(rem, `begin; select 1 from public.goals where id = '${o.doel}' for update;`);
+      try {
+        await wachtTot(houdtVast(rem), 'de rem houdt het doel niet vast');
+        const b = losse(rollover, `begin; ${herbereken(o)} select 'BADGE|' || count(*) from public.badges
+          where user_id = '${o.eigenaar}' and badge = 'streak_4'; commit;`);
+        await wachtTot(wachtOp(rollover, rem), 'de herberekening staat niet stil op het doel');
+        const a = losse(weg, verwijder(o));
+        await wachtTot(wachtOp(weg, rollover), 'de verwijdering wacht niet op de herberekening');
+        await slot(c, 'rollback');
+        const [verwijdering, reken] = await Promise.all([a.klaar, b.klaar]);
+
+        expect(`${verwijdering}\n${reken}`).not.toMatch(/40P01|deadlock/);
+        expect(reken).toMatch(/BADGE\|1/);
         expect(verwijdering).toMatch(/UIT\|.*"ok": true/);
       } finally {
         await slot(c, 'rollback');
@@ -276,25 +340,33 @@ describe.skipIf(!METEN)('een herberekening van de reeks verliest geen gelijktijd
     '%s houdt profiel en doel al vast vóór de herberekening',
     async (naam, { zet, roep }) => {
       const o = zet();
-      const wie = `roeper-${o.doel.slice(0, 8)}`;
-      // Een lege herbereken_reeks, alleen zichtbaar in deze transactie: wat nu vastzit, nam de aanroeper zelf.
-      const a = sessie(
-        wie,
-        `begin;
-         create or replace function public.herbereken_reeks(p_user_id uuid, p_goal_id uuid) returns void
-           language plpgsql security definer set search_path = public, pg_temp
-           as $f$ begin raise notice 'BEREIKT'; end; $f$;
-         ${roep(o)}`,
-      );
+      const merk = o.doel.slice(0, 8);
+      const [wie, poort] = [`roeper-${merk}`, `poort-${merk}`];
+      const sleutel = `hashtextextended('${o.doel}/QS8-981', 0)`;
+      const c = sessie(poort, `begin; select pg_advisory_xact_lock(${sleutel});`);
       try {
-        await wachtTot(houdtVast(wie), `${naam} houdt zijn transactie niet open`);
+        await wachtTot(houdtVast(poort), 'de poort is niet dicht');
+        // Een herbereken_reeks die alleen wacht, zichtbaar in deze ene transactie. We meten terwijl de aanroeper daar
+        // staat: een slot dat hij pas erna neemt, telt dus niet mee.
+        const a = losse(
+          wie,
+          `begin;
+           create or replace function public.herbereken_reeks(p_user_id uuid, p_goal_id uuid) returns void
+             language plpgsql security definer set search_path = public, pg_temp
+             as $f$ begin perform pg_advisory_xact_lock(${sleutel}); end; $f$;
+           ${roep(o)}
+           rollback;`,
+        );
+        await wachtTot(wachtOp(wie, poort), `${naam} bereikt herbereken_reeks() niet`);
         const vast = (tabel: string, id: string, sterkte: string) =>
           `do $$ begin perform 1 from public.${tabel} where id = '${id}' for ${sterkte} nowait;
              raise exception 'VRIJ ${tabel}'; exception when lock_not_available then null; end $$;`;
         expect(() => psql(vast('goals', o.doel, 'no key update'))).not.toThrow();
         expect(() => psql(vast('profiles', o.eigenaar, 'update'))).not.toThrow();
+        await slot(c, 'rollback');
+        expect(await a.klaar).not.toMatch(/ERROR/);
       } finally {
-        expect(await slot(a, 'rollback')).toMatch(/BEREIKT/);
+        await slot(c, 'rollback');
       }
     },
     TIMEOUT,
