@@ -1922,6 +1922,7 @@ export const nl = {
   // ---------------------------------------------------------------------------
   'lijst.taak_leeg': 'Schrijf op wat je wilt doen.',
   'lijst.taak_lang': 'Hou het kort: maximaal 500 tekens.',
+  'lijst.omschrijving_lang': 'Hou de omschrijving op maximaal 2000 tekens.',
   'lijst.patch_leeg': 'Er is niets gewijzigd.',
   'lijst.titel': 'De Lijst',
   'lijst.veld_label': 'Nieuwe taak',
@@ -1956,6 +1957,7 @@ export const nl = {
     'Deze twee taken staan op dezelfde plek in de lijst. Verplaats er eerst een ' +
     'andere tussenuit.',
   'lijst.delen_mislukt': 'Delen lukte niet.',
+  'lijst.omschrijving_delen_mislukt': 'De omschrijving delen lukte niet. Laad je lijst opnieuw en probeer het nog eens.',
   'lijst.geen_groepsgenoot': 'Je bent geen lid meer van die groep.',
   'lijst.deel_aan': 'Gedeeld met {groep}',
   'lijst.deel_aan_onbekend': 'Gedeeld met een groep die niet meer in je lijst staat',
