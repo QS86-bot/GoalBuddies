@@ -12,6 +12,7 @@ import {
   ritmeUitleg,
   type Categorie,
   type Ritme,
+  zetGevoeligheid,
 } from '@/modules/goals';
 import { t } from '@/shared/i18n';
 import { addDays, localDateIn, now, type Weekday } from '@/shared/time';
@@ -29,6 +30,7 @@ import {
   Knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
+import { GevoeligKeuzeVeld, type GevoeligKeuze } from '@/schermen/doel/GevoeligheidsVraag';
 import { MetProfiel } from '@/schermen/profiel';
 
 /**
@@ -73,11 +75,17 @@ export default function NieuwDoel() {
   const [ritme, setRitme] = useState<Ritme>('weekly');
   const [uren, setUren] = useState('');
 
+  const [gevoelig, setGevoelig] = useState<GevoeligKeuze>('');
+
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<string | null>(null);
 
   async function bewaar() {
     if (!userId || !profiel) return;
+    if (gevoelig === '') {
+      setFout(t('gevoelig.kies_eerst'));
+      return;
+    }
     setBezig(true);
     setFout(null);
 
@@ -107,12 +115,15 @@ export default function NieuwDoel() {
       return;
     }
 
+    // ⚠️ Mislukt dit, dan bestaat het doel zonder antwoord en vraagt het doelscherm het opnieuw (QS8-955).
+    const antwoord = await zetGevoeligheid(uitkomst.waarde.id, gevoelig);
+
     // ⚠️ **Dezelfde bestemming als `/doel/plan`, en dat is de hele reden dat
     //    `naEenNieuwDoel()` bestaat** (QS8-229). Ging dit scherm rechtstreeks
     //    naar het doel, dan zou het van je vertrekpunt afhangen of je ooit
     //    gevraagd wordt wie dit met je meemaakt — en een asymmetrie tussen
     //    precies deze twee schermen was QS8-383.
-    router.replace(naEenNieuwDoel(uitkomst.waarde.id));
+    router.replace(antwoord.ok ? naEenNieuwDoel(uitkomst.waarde.id) : `/doel/${uitkomst.waarde.id}`);
   }
 
   return (
@@ -126,6 +137,8 @@ export default function NieuwDoel() {
             onChangeText={setTitel}
             placeholder={t('nieuwdoel.wat_voorbeeld')}
           />
+
+          <GevoeligKeuzeVeld waarde={gevoelig} onKies={setGevoelig} />
 
           <Field
             label={t('nieuwdoel.identiteit')}

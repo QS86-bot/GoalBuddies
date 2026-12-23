@@ -1657,6 +1657,15 @@ export const en: Record<Sleutel, string> = {
   'doelbewerken.streefdatum_uitleg':
     'Your target date is {datum} and does not change here. Moving a date is something you ask a buddy for; otherwise an agreement can be stretched one-sidedly. You do that on the goal itself.',
   'doelbewerken.knop': 'Edit goal',
+  'gevoelig.uitleg_bewaard': 'Other users cannot see your answer. It does not yet change what your group sees if you share this goal. If you would rather not say, we treat it as an ordinary goal.',
+  'gevoelig.liever_niet': 'I would rather not say',
+  'gevoelig.bewaren': 'Save answer',
+  'gevoelig.gegeven_ja': 'You said this goal is about your health or an addiction.',
+  'gevoelig.gegeven_nee': 'You said this goal is not about your health or an addiction.',
+  'gevoelig.gegeven_liever_niet': 'You would rather not say. We treat this as an ordinary goal.',
+  'gevoelig.wijzigen': 'Change answer',
+  'gevoelig.kies_eerst': 'First choose whether this goal is about your health or an addiction.',
+  'gevoelig.opslaan_mislukt': 'Your answer was not saved. Please try again.',
   'nieuwdoel.aanmaken': 'Create goal',
   'nieuwdoel.annuleren': 'Cancel',
 
