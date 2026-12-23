@@ -1,8 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { t } from '../i18n';
-import { space } from '../theme';
-
+import { knoppenrij } from './Knoppenrij';
 import { Pictogramknop, type PictogramknopGlyph } from './Pictogramknop';
 
 /**
@@ -32,7 +31,7 @@ interface Props {
 
 export function Applausrij({ gegeven, onGeef, bezig = false }: Props) {
   return (
-    <View accessibilityRole="toolbar" accessibilityLabel={t('applaus.rij_label')} style={styles.rij}>
+    <View accessibilityRole="toolbar" accessibilityLabel={t('applaus.rij_label')} style={styles.knoppen}>
       {RIJ.map(({ soort, glyph }) => {
         const gedaan = gegeven.has(soort);
         const naam = t(`applaus.soort_${soort}`);
@@ -59,5 +58,6 @@ export function Applausrij({ gegeven, onGeef, bezig = false }: Props) {
 }
 
 const styles = StyleSheet.create({
-  rij: { flexDirection: 'row', flexWrap: 'wrap', gap: space.blokGap - 6 },
+  // De gedeelde rij van QS8-1024: de houder is een `toolbar` met een eigen label, dus geen <Knoppenrij>.
+  knoppen: knoppenrij,
 });
