@@ -166,7 +166,7 @@ export function ChatRegel({
             {onWeghalen === undefined ? null : (
               <Pictogramknop
                 glyph="trash-can-outline"
-                variant="gevaar"
+                variant="gevaar" tekst={t('knop.weghalen')}
                 accessibilityLabel={t('chat.weghalen_label', { tekst: kapAf(bubbeltekst(body, bijlage), WEGHAAL_LABEL_MAX) })}
                 onPress={onWeghalen}
               />

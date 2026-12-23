@@ -32,6 +32,7 @@ import {
   Regellijst,
   Screen,
   bevestigingen,
+  knoppenrij,
   useAsync,
   useAsyncMetTerugval,
 } from '@/shared/ui';
@@ -82,7 +83,7 @@ export default function Lijst() {
         data={lijst.pagina}
         isEmpty={() => lijst.rijen.length === 0}
         onRetry={lijst.herlaad}
-        empty={{ title: t('lijst.leeg_titel'), body: t('lijst.leeg_tekst') }}
+        empty={{ symbool: 'lijst', title: t('lijst.leeg_titel'), body: t('lijst.leeg_tekst') }}
       >
         {() => (
           <Takenlijst
@@ -179,18 +180,17 @@ function Invoer({
         value={tekst}
         onChangeText={setTekst}
         multiline
+        onderschrift={t('lijst.teller', { n: tekens, max: TAAK_MAX })}
+        knoppen={
+          <Pictogramknop
+            glyph="plus"
+            accessibilityLabel={t('lijst.toevoegen')}
+            laden={bezig}
+            disabled={tekens === 0 || tekens > TAAK_MAX}
+            onPress={() => void voegToe()}
+          />
+        }
       />
-      <View style={styles.voet}>
-        <Caption>{t('lijst.teller', { n: tekens, max: TAAK_MAX })}</Caption>
-        <Pictogramknop
-          glyph="plus"
-          tekst={t('lijst.toevoegen')}
-          accessibilityLabel={t('lijst.toevoegen')}
-          laden={bezig}
-          disabled={tekens === 0 || tekens > TAAK_MAX}
-          onPress={() => void voegToe()}
-        />
-      </View>
     </Card>
   );
 }
@@ -251,7 +251,7 @@ function Takenlijst({
       {meer ? (
         <>
           <Caption>{t('lijst.van_totaal', { aantal: rijen.length, totaal })}</Caption>
-          <Button variant="secundair" block onPress={onMeer}>
+          <Button symbool="chevron-down" variant="secundair" block onPress={onMeer}>
             {t('lijst.meer_laden')}
           </Button>
         </>
@@ -438,29 +438,30 @@ function Hernoemen({
 
   return (
     <Card>
+      {/* ⚠️ Microfoon, opslaan en annuleren in één rij, in die volgorde (QS8-1024, MC 1a). */}
       <Field
         label={t('lijst.hernoem_label')}
         hint={t('lijst.hernoem_hint')}
         value={tekst}
         onChangeText={setTekst}
         multiline
+        onderschrift={t('lijst.teller', { n: tekens, max: TAAK_MAX })}
+        knoppen={
+          <>
+            <Button symbool="content-save-outline"
+              variant="primair"
+              busy={bezig}
+              disabled={tekens === 0 || tekens > TAAK_MAX || gelijk}
+              onPress={() => onOpslaan(tekst)}
+            >
+              {t('lijst.hernoem_opslaan')}
+            </Button>
+            <Button symbool="close" variant="stil" disabled={bezig} onPress={onStop}>
+              {t('lijst.hernoem_annuleer')}
+            </Button>
+          </>
+        }
       />
-      <View style={styles.voet}>
-        <Caption>{t('lijst.teller', { n: tekens, max: TAAK_MAX })}</Caption>
-        <View style={styles.knoppen}>
-          <Button variant="stil" disabled={bezig} onPress={onStop}>
-            {t('lijst.hernoem_annuleer')}
-          </Button>
-          <Button
-            variant="primair"
-            busy={bezig}
-            disabled={tekens === 0 || tekens > TAAK_MAX || gelijk}
-            onPress={() => onOpslaan(tekst)}
-          >
-            {t('lijst.hernoem_opslaan')}
-          </Button>
-        </View>
-      </View>
     </Card>
   );
 }
@@ -708,7 +709,7 @@ function Regelknoppen({
       <Pictogramknop glyph="pencil-outline" accessibilityLabel={t('lijst.hernoemen_label', { titel })} disabled={bezig} onPress={onHernoem} />
       <Pictogramknop
         glyph="trash-can-outline"
-        variant="gevaar"
+        variant="gevaar" tekst={t('knop.verwijderen')}
         accessibilityLabel={t('lijst.verwijderen_label', { titel })}
         disabled={bezig}
         onPress={onWeg}
@@ -719,13 +720,8 @@ function Regelknoppen({
 
 const styles = StyleSheet.create({
   lijst: { gap: space.blokGap },
-  voet: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: space.blokGap,
-  },
-  knoppen: { flexDirection: 'row', flexWrap: 'wrap', gap: space.blokGap - 3, alignItems: 'center' },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  knoppen: knoppenrij,
 });
 
 // ⚠️ QS8-705: een renderfout op dit tabblad is een foutstaat met herstelknop en

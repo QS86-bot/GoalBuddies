@@ -64,7 +64,7 @@ export function Verbindingsbalk({ children }: { readonly children: ReactNode }) 
                 <View style={styles.groei}>
                   <Body>{t('verbinding.nieuwe_versie')}</Body>
                 </View>
-                <Button onPress={vernieuw}>{t('verbinding.vernieuwen')}</Button>
+                <Button symbool="refresh" onPress={vernieuw}>{t('verbinding.vernieuwen')}</Button>
               </View>
             )}
           </View>

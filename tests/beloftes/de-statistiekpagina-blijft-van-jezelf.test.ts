@@ -29,8 +29,8 @@ describe('de statistiekpagina blijft van jezelf', () => {
   it('staat alleen op eigen routes en nergens in een groepsscherm', () => {
     // ⚠️ Ook `src/` (minus de map zelf en de module): een groepscomponent die de pagina importeert telt mee.
     const gebruikers = [...bestanden(join(ROOT, 'app')), ...bestanden(join(ROOT, 'src'))]
-      .filter((p) => !p.includes('.test.') && !p.includes('src/schermen/statistiek/') && !p.includes('modules/completions/'))
-      .filter((p) => /schermen\/statistiek|fetchEigenVoltooiingsmomenten/.test(readFileSync(p, 'utf8')))
+      .filter((p) => !p.includes('.test.') && !p.includes('src/schermen/statistiek/') && !p.includes('modules/completions/') && !p.includes('modules/goals/beschermde-weken.ts') && !p.endsWith('modules/goals/index.ts'))
+      .filter((p) => /schermen\/statistiek|fetchEigenVoltooiingsmomenten|fetchEigenBeschermdeWeken/.test(readFileSync(p, 'utf8')))
       .map((p) => p.slice(ROOT.length + 1));
     expect(gebruikers).toEqual(['app/statistiek.tsx']);
   });

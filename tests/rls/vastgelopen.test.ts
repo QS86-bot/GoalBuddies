@@ -33,6 +33,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { addDays, localDateIn, now, type IsoDate, type TimeZone } from '../../src/shared/time';
 import {
+  koppelDoel,
   adminDb,
   createTestUser,
   eigenGebruikers,
@@ -301,9 +302,7 @@ async function bouwOpstelling(label: string, metVoltooiing = true): Promise<Opst
     .single();
   if (doel.error || doel.data === null) throw new Error(`doel: ${doel.error?.message}`);
 
-  const koppeling = await eigenaar.db
-    .from('goal_group_links')
-    .insert({ goal_id: doel.data.id, group_id: groepData.group.id });
+  const koppeling = await koppelDoel(eigenaar.db, { goal_id: doel.data.id, group_id: groepData.group.id });
   if (koppeling.error) throw new Error(`koppeling: ${koppeling.error.message}`);
 
   // ⚠️ Via de beheerdersclient, en de réden stond hier fout tot 02-09.
@@ -636,9 +635,7 @@ describe.skipIf(!rlsTestsConfigured)('een week die zijn beoordelaars kwijtraakt'
       () =>
         routeBlijftDicht('route3', true, async (o) => {
           await ontkoppel(o);
-          const terug = await o.eigenaar.db
-            .from('goal_group_links')
-            .insert({ goal_id: o.goalId, group_id: o.groupId });
+          const terug = await koppelDoel(o.eigenaar.db, { goal_id: o.goalId, group_id: o.groupId });
           if (terug.error) throw new Error(`terugkoppelen: ${terug.error.message}`);
           await ontkoppel(o);
         }),
@@ -658,9 +655,7 @@ describe.skipIf(!rlsTestsConfigured)('een week die zijn beoordelaars kwijtraakt'
           const data = groep.data as unknown as { ok?: boolean; group?: { id: string } };
           if (data.ok !== true || !data.group) throw new Error('lege groep aanmaken mislukte');
 
-          const bij = await o.eigenaar.db
-            .from('goal_group_links')
-            .insert({ goal_id: o.goalId, group_id: data.group.id });
+          const bij = await koppelDoel(o.eigenaar.db, { goal_id: o.goalId, group_id: data.group.id });
           if (bij.error) throw new Error(`bijkoppelen: ${bij.error.message}`);
 
           const weg = await o.eigenaar.db
