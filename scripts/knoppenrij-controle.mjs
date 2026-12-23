@@ -6,7 +6,7 @@
  * `Deelknop`, `MeerKnop`). Zo'n blok hoort `<Knoppenrij>` te zijn, of een `View` met de gedeelde stijl `knoppenrij`
  * (`knoppen: knoppenrij` in de `StyleSheet` van het bestand). Elk ander blok is een eigen rij, en die telt. En een
  * `Field` met een losse knop eronder (alleen een `Caption` mag ertussen) telt ook: die knop hoort in `knoppen`, zodat
- * hij met de microfoon in één rij staat. En een fragment dat een component teruggeeft met twee of meer knoppen telt: die
+ * hij met de andere knoppen van het veld in één rij staat (de microfoon staat sinds QS8-1042 naast het veld). En een fragment dat een component teruggeeft met twee of meer knoppen telt: die
  * knoppen komen los in het blok van de aanroeper terecht.
  *
  * ⚠️ **Een ratel, en geen verbod, zolang de schermen nog niet over zijn.** Het aantal mag alleen dalen, en het

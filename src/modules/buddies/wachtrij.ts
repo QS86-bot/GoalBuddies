@@ -75,6 +75,7 @@ function meldingBijReden(reden: string | undefined): string {
   if (reden === 'not_found') return t('buddyzoek.niet_gevonden');
   if (reden === 'not_confirmed') return t('buddyzoek.niet_bevestigd');
   if (reden === 'not_active') return t('buddyzoek.doel_niet_actief');
+  if (reden === 'no_target_date') return t('buddyzoek.geen_streefdatum');
   if (reden === 'expired') return t('buddyzoek.datum_verstreken');
   if (reden === 'too_many_queued') return t('buddyzoek.te_veel_open');
   if (reden === 'too_many_groups') return t('buddyzoek.te_veel_groepen');

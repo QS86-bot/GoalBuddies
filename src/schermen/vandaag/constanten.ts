@@ -22,4 +22,6 @@ export const GEEN_WACHTENDE: {
   readonly niveaus: ReadonlyMap<string, 'floor' | 'ceiling'>;
   /** De doelen waar nu niemand meer is die kan goedkeuren — QS8-1017. */
   readonly zonderBeoordelaar: ReadonlySet<string>;
-} = { weken: [], standen: new Map(), niveaus: new Map(), zonderBeoordelaar: new Set() };
+  /** De weekdoelen die niet vanzelf goedgekeurd worden, omdat de drempel niet meer te halen is — QS8-1053. */
+  readonly zonderTermijn: ReadonlySet<string>;
+} = { weken: [], standen: new Map(), niveaus: new Map(), zonderBeoordelaar: new Set(), zonderTermijn: new Set() };

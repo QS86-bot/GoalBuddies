@@ -346,8 +346,7 @@ export async function neemAandeel(teamGoalId: string, antwoord: GevoeligAntwoord
   if (!uuidSchema.safeParse(teamGoalId).success) return { ok: false, melding: terugval };
 
   const invoer = { p_team_goal_id: teamGoalId, p_antwoord: antwoord };
-  // `as never`: `p_antwoord` (0368) staat nog niet in de gegenereerde typen; zie `deelbevestiging.tijdelijk.ts`.
-  const { data, error } = await supabase().rpc('neem_aandeel', invoer as never);
+  const { data, error } = await supabase().rpc('neem_aandeel', invoer);
   if (error) {
     reportError(error, 'teamdoelen.aandeel', { team_goal_id: teamGoalId });
     return { ok: false, melding: terugval };

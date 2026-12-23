@@ -5,9 +5,8 @@ import { brokken } from '../../shared/idlijst';
 /**
  * Welke voltooiing telde meteen omdat de groep geen goedkeuring vraagt — QS8-926 (B66), migratie 0387.
  *
- * ⚠️ `completions.zelf_bevestigd` staat nog niet in de gegenereerde typen (zie `buddies/goedkeuring.tijdelijk.ts`), dus
- *    de rij wordt ongetypeerd gelezen en niets wordt met de hand in `database.types.ts` gezet. **Onbekend is niet
- *    zelf bevestigd:** de kolom ontbreekt of is niet `true`, dan toont het scherm het bestaande "wacht op bevestiging".
+ * ⚠️ De rij komt als `object` binnen, zodat ook een gedeeltelijke selectie hier langs kan. **Onbekend is niet zelf
+ *    bevestigd:** de kolom ontbreekt of is niet `true`, dan toont het scherm het bestaande "wacht op bevestiging".
  *
  * ⚠️ De waarde komt uit de database en wordt hier nooit afgeleid: de trigger op `completions` zet hem (en overschrijft
  *    wat een client meestuurt), en het scherm toont wat die trigger besloot.
@@ -31,7 +30,9 @@ export async function fetchZelfBevestigd(weekdoelIds: readonly string[]): Promis
   for (const brok of brokken(weekdoelIds)) {
     const { data, error } = await supabase()
       .from('completions')
-      .select('*')
+      // ⚠️ Geen `*`: sinds 0419 (QS8-954) weigert de database dat, want `note` en `attachment_url` staan niet in de
+      //    kolomgrant.
+      .select('weekly_goal_id,zelf_bevestigd')
       .in('weekly_goal_id', [...brok])
       .is('superseded_by', null);
 

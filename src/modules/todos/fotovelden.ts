@@ -3,7 +3,7 @@ import { AL_AANWEZIG, naBijwerken, type Schrijfuitkomst, type TaakveldenDb } fro
 /**
  * De verzoeken rond een foto in To-do en de spelden erop — QS8-901, migratie 0386.
  *
- * ⚠️ Zelfde vorm en zelfde typebrug als `taakvelden.ts` (de tabel staat nog niet in `database.types.ts`): alleen type-imports naar buiten, zodat
+ * ⚠️ Zelfde vorm als `taakvelden.ts`: alleen type-imports naar buiten, zodat
  *    `tests/rls/todofoto.test.ts` precies deze verzoeken onder een echte JWT afspeelt, en de namen letterlijk in elke
  *    keten voor `kolomrechten:controle`.
  */

@@ -1,3 +1,5 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+
 import { reportError } from '../../lib/observability';
 import { supabase } from '../../lib/supabase';
 import { paginas } from '../../shared/bladeren';
@@ -6,10 +8,9 @@ import { t } from '../../shared/i18n';
 /**
  * De voltooiingsmomenten van jezelf, voor de statistiekpagina — QS8-749.
  *
- * ⚠️ **Alleen eigen rijen, maar de grens is RLS en niet dit filter.** `completions_select` laat ook een
- *    groepsgenoot deze rijen lezen (hij moet kunnen goedkeuren); het `user_id`-filter kiest wat de pagina vraagt
- *    en `userId` komt uit de sessie, nooit uit een route. Dat `user_id` van een rij de indiener is, dwingt de
- *    insert-policy af. `tests/rls/statistiek-eigen-voltooiingen.test.ts` legt beide vast.
+ * ⚠️ **De grens staat in de database.** `mijn_voltooiingsmomenten()` (0420, QS8-969) filtert op `auth.uid()` en heeft
+ *    geen parameter voor een ander. Uit de tabel is `submitted_at` niet te lezen, ook niet voor jezelf: een
+ *    kolomgrant kent geen eigenaar. `tests/rls/statistiek-eigen-voltooiingen.test.ts` legt het vast.
  *
  * ⚠️ Alleen drie kolommen: geen notitie, geen bewijs, geen oordeel. De Dagzet is geen bron
  *    (domeinregel 9).
@@ -20,6 +21,10 @@ export interface Voltooiingsmoment {
   readonly superseded_by: string | null;
 }
 
+// TODO(types): `mijn_voltooiingsmomenten()` (0420) staat nog niet in de gegenereerde typen; de rijvorm is hier met de
+// hand gelegd. Weg zodra `npm run types:db` hem kent.
+const rpcDb = (): SupabaseClient => supabase() as unknown as SupabaseClient;
+
 export const STATISTIEK_PAGINA = 500;
 export const STATISTIEK_MAX_PAGINAS = 10;
 
@@ -29,7 +34,10 @@ export interface Voltooiingsmomenten {
   readonly afgekapt: boolean;
 }
 
-/** @param vanaf UTC-moment (ISO-tekst) waar de periode begint, of `null` voor alles. */
+/**
+ * @param userId alleen voor de foutmelding; wiens rijen het zijn bepaalt de sessie.
+ * @param vanaf UTC-moment (ISO-tekst) waar de periode begint, of `null` voor alles.
+ */
 export async function fetchEigenVoltooiingsmomenten(
   userId: string,
   vanaf: string | null,
@@ -41,16 +49,12 @@ export async function fetchEigenVoltooiingsmomenten(
   try {
     for await (const blok of paginas(
       async (start, aantal) => {
-        let q = supabase()
-          .from('completions')
-          .select('cycle_start_date,submitted_at,superseded_by')
-          .eq('user_id', userId);
-        if (vanaf !== null) q = q.gte('submitted_at', vanaf);
-        const { data, error } = await q
+        const { data, error } = await rpcDb()
+          .rpc('mijn_voltooiingsmomenten', vanaf === null ? {} : { p_vanaf: vanaf })
           .order('submitted_at', { ascending: false })
           .range(start, start + aantal - 1);
         if (error) throw error;
-        return data ?? [];
+        return (data ?? []) as readonly Voltooiingsmoment[];
       },
       STATISTIEK_PAGINA,
     )) {

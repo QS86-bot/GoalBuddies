@@ -15,7 +15,6 @@ import {
   type AfrondInvoer,
   type DagzetInvoer,
 } from './completion-schemas';
-import { dagzetDb } from './dagzet-groep';
 
 // ⚠️ Opnieuw geëxporteerd zodat de aanroepers via `modules/<naam>/index.ts`
 //    ongemoeid blijven. De definitie staat sinds 25-08-2026 in `shared/api`;
@@ -31,7 +30,12 @@ export type { Resultaat };
  *    voltooiing is.
  */
 
-export type Voltooiing = Tables<'completions'>;
+// ⚠️ Zonder `note` en `attachment_url` (0419, QS8-954) en zonder `submitted_at` (0420, QS8-969): die zijn niet uit de
+//    tabel leesbaar. Een `select('*')` op deze tabel wordt geweigerd. Je eigen momenten: `statistiek.ts`.
+export type Voltooiing = Omit<Tables<'completions'>, 'note' | 'attachment_url' | 'submitted_at'>;
+// ⚠️ `zelf_bevestigd` (0387) gaat mee in wat de insert teruggeeft: `WeekdoelKaart` leest er "telt meteen" uit
+//    (`isZelfBevestigd()`).
+const VOLTOOIING_KOLOMMEN = 'id,weekly_goal_id,user_id,achieved_level,cycle_start_date,superseded_by,zelf_bevestigd';
 /** `group_id` is de ene groep die hem mag lezen (QS8-956); hij komt met 0372 in de tabel. */
 export type DagZet = Tables<'daily_moves'> & { readonly group_id?: string | null };
 
@@ -158,7 +162,8 @@ export async function rondAf(
       // verplicht (NOT NULL); wat je stuurt maakt niet uit.
       cycle_start_date: '1970-01-01',
     })
-    .select('*')
+    // ⚠️ Geen `*`: `note` en `attachment_url` zijn niet uit de tabel leesbaar (0419).
+    .select(VOLTOOIING_KOLOMMEN)
     .single();
 
   if (error) {
@@ -259,7 +264,7 @@ export async function zetDagzet(
   }
 
   const { body, weekly_goal_id, group_id } = gevalideerd.data;
-  const db = dagzetDb();
+  const db = supabase();
   // ⚠️ Twee vormen: zonder groep gaat de sleutel niet mee, zodat een privé-Dagzet ook werkt op een database zonder 0371.
   const { data, error } =
     group_id === null

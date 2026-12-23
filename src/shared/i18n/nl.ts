@@ -439,6 +439,8 @@ export const nl = {
   'weekdoel.vloer_gehaald': 'Vloer gehaald',
   'weekdoel.gehaald': 'Gehaald',
   'weekdoel.wacht_op_buddy': '{wat}: wacht op je buddy',
+  // ⚠️ QS8-1035, besluit Quinten 23-12-2026: plafond, vloer en "Gehaald" (V1a, V2a). De teller blijft (V3a).
+  'weekdoel.niemand_kan_goedkeuren': '{wat}: niemand kan nu goedkeuren',
   'weekdoel.wacht_op_bevestigingen': '{wat}: {gedaan} van de {nodig} bevestigd',
 
   // ---------------------------------------------------------------------------
@@ -842,8 +844,8 @@ export const nl = {
    *    kijkt eerst of hij nog klopt. `beloftes.test.ts` wordt rood bij een nieuwe
    *    onvoorwaardelijke onzichtbaarheidsbelofte.
    */
-  'koppel.uitleg_beschermd': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Koppelen deelt de titel, je mijlpaalvoortgang, je lopende en goedgekeurde weken en je huidige reeks. Niet je notities en niet je persoonlijke puntentotaal. De app toont de groep geen gemiste of doorgeschoven week, tenzij deze groep meer van je ziet (Instellingen, bij Privacy en groepen). Dan ziet ze ook of je deze week al iets hebt afgevinkt of ingediend, of je een adempauze hebt en of er na een gemiste week een weekpas is ingezet. Ook je niveau en je XP ziet ze dan. Een reeks die op nul staat, ziet de groep wel. Heeft de groep een klassement, dan kunnen de punten die je in deze groep verdient daar wel in staan. Je kunt het altijd weer ongedaan maken.',
-  'koppel.uitleg_open': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Deze groep staat open: koppelen deelt de titel, je mijlpaalvoortgang én je weken, ook de weken die je niet gehaald hebt. Je notities en je persoonlijke puntentotaal blijven van jou. Je kunt het altijd weer ongedaan maken.',
+  'koppel.uitleg_beschermd': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Koppelen deelt de titel, je mijlpaalvoortgang, je ingediende en goedgekeurde weken en je huidige reeks. Je notities en foto\u2019s alleen zolang een week op een oordeel wacht, of als je er zelf een deelt. Niet je persoonlijke puntentotaal. De app toont de groep geen gemiste of doorgeschoven week, tenzij deze groep meer van je ziet (Instellingen, bij Privacy en groepen). Dan ziet ze ook of je deze week al iets hebt afgevinkt of ingediend, of je een adempauze hebt en of er na een gemiste week een weekpas is ingezet. Ook je niveau en je XP ziet ze dan. Een reeks die op nul staat, ziet de groep wel. Heeft de groep een klassement, dan kunnen de punten die je in deze groep verdient daar wel in staan. Je kunt het altijd weer ongedaan maken.',
+  'koppel.uitleg_open': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Deze groep staat open: koppelen deelt de titel, je mijlpaalvoortgang én je weken, ook de weken die je niet gehaald hebt. Je notities en foto\u2019s alleen zolang een week op een oordeel wacht, of als je er zelf een deelt. Je persoonlijke puntentotaal blijft van jou. Je kunt het altijd weer ongedaan maken.',
   'koppel.geen_doel_titel': 'Je hebt nog geen doel om te delen',
   'koppel.geen_doel_tekst': 'Begin met één doel met een datum erop. Daarna kun je het hier aan deze groep koppelen.',
   'koppel.nieuw_doel': 'Nieuw doel',
@@ -878,14 +880,14 @@ export const nl = {
    *    die stand), en dan is één zin boven de lijst voor de helft onwaar.
    */
   'deling.uitleg_beschermd':
-    'Beschermd. Deze groep ziet de titel, je mijlpaalvoortgang, je lopende en goedgekeurde weken en je huidige reeks. ' +
-    'Niet je notities en niet je persoonlijke puntentotaal. ' +
+    'Beschermd. Deze groep ziet de titel, je mijlpaalvoortgang, je ingediende en goedgekeurde weken en je huidige reeks. ' +
+    'Je notities en foto\u2019s alleen zolang een week op een oordeel wacht, of als je er zelf een deelt. Niet je persoonlijke puntentotaal. ' +
     'De app toont de groep geen gemiste of doorgeschoven week, tenzij deze groep meer van je ziet (Instellingen, bij Privacy en groepen). Dan ziet ze ook of je deze week al iets hebt afgevinkt of ingediend, of je een adempauze hebt en of er na een gemiste week een weekpas is ingezet. Ook je niveau en je XP ziet ze dan. ' +
     'Een reeks die op nul staat, ziet de groep wel. ' +
     'Heeft de groep een klassement, dan kan ze daar punten zien die je in deze groep verdient.',
   'deling.uitleg_open':
     'Open. Deze groep ziet de titel, je mijlpaalvoortgang én je weken, ook de weken die je ' +
-    'niet gehaald hebt. Je notities en je persoonlijke puntentotaal blijven van jou.',
+    'niet gehaald hebt. Je notities en foto\u2019s alleen zolang een week op een oordeel wacht, of als je er zelf een deelt. Je persoonlijke puntentotaal blijft van jou.',
   'deelnemen.titel': 'Deelnemen',
   'deelnemen.eyebrow': 'MET EEN CODE',
   'deelnemen.code_label': 'Uitnodigingscode of -link',
@@ -921,10 +923,10 @@ export const nl = {
   'zichtbaarheid.beschermd': 'Beschermd',
   'zichtbaarheid.open': 'Open',
   'zichtbaarheid.beschermd_uitleg':
-    'De groep ziet de titel en voortgang van wat je koppelt, je lopende en goedgekeurde weken en je huidige reeks. De app toont de groep geen gemiste of doorgeschoven week, tenzij een lid de groep meer laat zien. Dan ziet ze ook of er deze week al iets is afgevinkt of ingediend, of er een adempauze loopt en of er na een gemiste week een weekpas is ingezet. Ook het niveau en de XP van dat lid ziet ze dan. ' +
+    'De groep ziet de titel en voortgang van wat je koppelt, je ingediende en goedgekeurde weken en je huidige reeks. De app toont de groep geen gemiste of doorgeschoven week, tenzij een lid de groep meer laat zien. Dan ziet ze ook of er deze week al iets is afgevinkt of ingediend, of er een adempauze loopt en of er na een gemiste week een weekpas is ingezet. Ook het niveau en de XP van dat lid ziet ze dan. ' +
     'Een reeks die op nul staat, ziet de groep wel. Heeft de groep een klassement, dan kan iedereen daar punten zien die je in deze groep verdiende, maar nooit een gemiste week of je persoonlijke totaal.',
   'zichtbaarheid.open_uitleg':
-    'De groep ziet ook wat er niet lukt: gemiste en doorgeschoven weken, elkaars beste reeks, wie er in welke week meedeed, het klassement met punten uit deze groep (als de groep dat heeft), en welke held er de afgelopen week bij wie langs is geweest. Dat is ook de held die na een gemiste week komt. Kies dit alleen als iedereen dat wil.',
+    'De groep ziet ook wat er niet lukt: gemiste en doorgeschoven weken, elkaars beste reeks, wie er in welke week meedeed, het klassement met punten uit deze groep (als de groep dat heeft), en welke held er de afgelopen week bij wie langs is geweest. Dat is ook de held die na een gemiste week komt. De held na drie stille dagen ziet de groep alleen bij wie dat deelt. Kies dit alleen als iedereen dat wil.',
   'zichtbaarheid.niet_bevestigd': 'Bevestig eerst: dit verandert wat de groep over anderen ziet.',
   'zichtbaarheid.onbekend': 'Die instelling bestaat niet.',
   'zichtbaarheid.ongewijzigd': 'Zo stond hij al.',
@@ -961,7 +963,7 @@ export const nl = {
 
   'bevestiging.groep_openzetten.titel': 'Deze groep openzetten?',
   'bevestiging.groep_openzetten.uitleg':
-    'Vanaf nu ziet iedereen in deze groep ook elkaars gemiste en doorgeschoven weken, elkaars beste reeks ooit, van elke week wie er meedeed, een klassement met punten uit deze groep, en welke held er de afgelopen week bij wie langs is geweest. Dat is ook de held die na een gemiste week komt, en het geldt ook voor de weken die er al staan. Het klassement gaat aan als het nog uit stond, behalve in een groep die ooit vindbaar was. Dit gaat dus niet alleen over jou. Iedereen krijgt een bericht in de groepschat, zodat wie dat niet wil zijn doel kan ontkoppelen. Dat werkt voor alles wat aan een doel hangt; de heldenlijst hangt aan je lidmaatschap en blijft dus staan zolang je in de groep zit. Terugzetten kan altijd en meteen.',
+    'Vanaf nu ziet iedereen in deze groep ook elkaars gemiste en doorgeschoven weken, elkaars beste reeks ooit, van elke week wie er meedeed, een klassement met punten uit deze groep, en welke held er de afgelopen week bij wie langs is geweest. Dat is ook de held die na een gemiste week komt, en het geldt ook voor de weken die er al staan. De held na drie stille dagen ziet de groep alleen bij wie dat deelt. Het klassement gaat aan als het nog uit stond, behalve in een groep die ooit vindbaar was. Dit gaat dus niet alleen over jou. Iedereen krijgt een bericht in de groepschat, zodat wie dat niet wil zijn doel kan ontkoppelen. Dat werkt voor alles wat aan een doel hangt; de heldenlijst hangt aan je lidmaatschap en blijft dus staan zolang je in de groep zit. Terugzetten kan altijd en meteen.',
   'bevestiging.groep_openzetten.knop': 'Ja, zet hem open',
   'bevestiging.groep_beschermen.titel': 'Deze groep weer beschermen?',
   'bevestiging.groep_beschermen.uitleg':
@@ -1219,18 +1221,20 @@ export const nl = {
   'statistiek.privacy': 'Deze pagina laat alleen jouw eigen weken zien, zonder vergelijking met anderen.',
   'statistiek.laden_mislukt': 'Je statistieken konden niet geladen worden.',
   'profiel.titel': 'Profiel',
-  'instellingen.titel': 'Instellingen',
-  'instellingen.lijst_label': 'Onderdelen van Instellingen',
+  'instellingen.lijst_label': 'Onderdelen van je profiel',
+  'instellingen.overjou_titel': 'Over jou',
+  'instellingen.overjou_uitleg': 'Je naam, je profielfoto en de vragen waarmee de app je leert kennen.',
+  'instellingen.voortgang_titel': 'Je voortgang',
+  'instellingen.voortgang_uitleg': 'Je reeks, je statistieken en je prestaties.',
   'instellingen.account_titel': 'Account',
-  'instellingen.account_uitleg': 'Je naam, profielfoto en het verwijderen van je account.',
+  'instellingen.account_uitleg': 'Uitloggen en je account verwijderen.',
   'instellingen.voorkeuren_titel': 'Taal en tijd',
   'instellingen.voorkeuren_uitleg': 'Taal, begin van je week, tijdzone en feestelijke momenten.',
   'instellingen.meldingen_uitleg': 'Wat je te horen krijgt, wanneer en hoe vaak.',
   'instellingen.privacy_titel': 'Privacy en groepen',
-  'instellingen.privacy_uitleg': "Of je te vinden bent, je bijdrage aan buddy's en wie je geblokkeerd hebt.",
+  'instellingen.privacy_uitleg': "Of je te vinden bent, hoe je groep je ziet, je bijdrage aan buddy's, wie je geblokkeerd hebt en je organisaties.",
   'instellingen.uiterlijk_titel': 'Uiterlijk',
   'instellingen.uiterlijk_uitleg': 'Stijl, kleur, weergave en dichtheid.',
-  'tab.instellingen': 'Instellingen',
   'profiel.leeg_titel': 'Geen profiel gevonden',
   'profiel.leeg_tekst': 'Dat hoort niet te kunnen. Log uit en opnieuw in; blijft het misgaan, dan ligt het aan ons.',
   'profiel.eigen_doel': 'Werkt aan een eigen doel',
@@ -1382,6 +1386,9 @@ export const nl = {
   'vandaag.wachtend_zonder_buddy':
     'Er is nu niemand die deze week kan goedkeuren. Deel het doel weer met een groep, dan kan een buddy hem alsnog goedkeuren.',
   'vandaag.wachtend_naar_doel': 'Naar het doel',
+  // QS8-1053, tekst A (besluit Quinten 23-12-2026): de drempel is door een eigen handeling niet meer te halen.
+  'vandaag.wachtend_zonder_termijn':
+    'Door een wijziging in je groep kan deze week niet meer genoeg goedkeuringen krijgen. Hij wordt daarom niet vanzelf goedgekeurd. Vraag een nieuwe buddy erbij of laat de groep minder goedkeuringen vragen.',
   'vandaag.openstaand': 'Nog open van eerdere weken',
   'vandaag.meenemen_uitleg': 'Je kunt deze meenemen naar de week die nu loopt. De week zelf blijft gemist: meenemen verhuist het werk, het herstelt je reeks niet.',
   'vandaag.antwoord_opnieuw': 'Antwoorden en opnieuw indienen',
@@ -3645,7 +3652,7 @@ export const nl = {
   'ontdek.aanvragen': 'Vraag lidmaatschap aan',
   'ontdek.bericht_label': 'Stel jezelf voor',
   'ontdek.bericht_hint':
-    'Optioneel. Eén of twee zinnen over waar je aan werkt. De beheerder van deze groep leest dit.',
+    'Optioneel. Eén of twee zinnen over waar je aan werkt. De beheerder van deze groep ziet je naam en leest dit.',
   'ontdek.versturen': 'Versturen',
   'ontdek.annuleren': 'Laat maar',
   /**
@@ -3672,6 +3679,13 @@ export const nl = {
   'ontdek.mislukt': 'Dat lukte niet. Probeer het opnieuw.',
   'ontdek.verzoeken_mislukt': 'De aanvragen konden niet geladen worden.',
   'ontdek.onbekend_lid': 'Iemand',
+  // Intrekken — QS8-1028, besluit Quinten 23-12-2026. ⚠️ Tekst wacht nog op Quintens akkoord (MC).
+  'ontdek.intrekken': 'Aanvraag intrekken',
+  'ontdek.intrekken_vraag':
+    'De beheerder ziet je naam en je bericht dan niet meer. Je kunt later opnieuw aanvragen; dat telt als een nieuwe aanvraag.',
+  'ontdek.intrekken_ja': 'Ja, trek in',
+  'ontdek.ingetrokken': 'Je aanvraag is ingetrokken. De beheerder ziet je naam niet meer.',
+  'ontdek.niet_meer_open': 'Deze aanvraag staat niet meer open. Misschien heeft de beheerder al beslist.',
 
   // De kant van de beheerder
   'ontdek.beheer_titel': 'Gevonden worden',
@@ -3744,6 +3758,8 @@ export const nl = {
   'buddyzoek.niet_gevonden': 'Dit doel bestaat niet of is niet van jou.',
   'buddyzoek.niet_bevestigd': 'Lees eerst wat er gebeurt, en bevestig daarna.',
   'buddyzoek.doel_niet_actief': 'Dit doel loopt niet meer, dus we zoeken er geen buddy\u2019s bij.',
+  'buddyzoek.geen_streefdatum':
+    'Dit doel heeft nog geen streefdatum. Kies er eerst een: we zoeken buddy\u2019s met een vergelijkbare datum.',
   'buddyzoek.datum_verstreken': 'De streefdatum van dit doel is verstreken. Zet er een nieuwe voordat je buddy\u2019s zoekt.',
   'buddyzoek.te_veel_open': 'Je zoekt al voor drie doelen tegelijk. Stop er eerst \u00e9\u00e9n.',
   'buddyzoek.te_veel_groepen': 'Je zit al in het maximale aantal groepen.',
@@ -4644,6 +4660,40 @@ export const nl = {
   'sjablonen.instrument_leren.vloer': 'Drie keer tien minuten oefenen',
   'sjablonen.instrument_leren.plafond': 'Vier keer vijftien minuten oefenen',
 
+  // Zelf een notitie of foto van één week delen (QS8-962).
+  'delen.kop': 'Delen met je groep',
+  'delen.uitleg': 'Standaard deel je niets. Zet je iets aan, dan ziet de groep het 7 dagen, zodra je week is goedgekeurd.',
+  'delen.gevoelig': 'Dit doel gaat over je gezondheid of een verslaving. Wat je hier aanzet, lezen en zien de leden van die groep.',
+  'delen.meer_laden': 'Meer laden',
+  'delen.met': 'Met {groep}',
+  'delen.notitie': 'Je notitie',
+  'delen.foto': 'Je foto',
+  'delen.notitie_label': 'Je notitie delen met {groep}',
+  'delen.foto_label': 'Je foto delen met {groep}',
+  'delen.eerst': 'Schrijf een notitie of kies een foto om iets te kunnen delen.',
+  'delen.niets': 'Deze week heeft geen notitie of foto om te delen.',
+  'delen.niet_bevestigd': 'Wil je met {groep} delen, bevestig dan eerst op de pagina van het doel dat {groep} het mag zien.',
+  'delen.niet_bevestigd_met_reden':
+    'Dit doel gaat over je gezondheid of een verslaving. Wil je met {groep} delen, bevestig dan eerst op de pagina van het doel dat {groep} het mag zien.',
+  'delen.geen_ja': '{groep} ziet niet meer van je. Wil je kunnen delen, zet dat dan aan in Instellingen, bij Privacy en groepen.',
+  'delen.geen_groep': 'Dit doel hangt niet aan een groep waarmee je kunt delen.',
+  'delen.terug': 'Uitzetten werkt meteen. Wat iemand al gezien heeft, haal je niet terug.',
+  'delen.open': 'Delen met je groep',
+  'delen.dicht': 'Klaar',
+  'delen.laden_mislukt': 'Wat je deelt kon niet geladen worden.',
+  'delen.opslaan_mislukt': 'Je keuze om te delen is niet opgeslagen. Probeer het opnieuw.',
+  'delen.vooraf_mislukt': 'Je week is ingediend, maar het delen is niet helemaal gelukt. Kijk bij deze week wat je nu deelt.',
+  'delen.blok_kop': 'Gedeeld in deze groep',
+  'delen.blok_uitleg': 'Notities en foto’s die leden zelf deelden, van de laatste 7 dagen.',
+  'delen.blok_leeg': 'Hier komt wat jullie zelf delen.',
+  'delen.blok_mislukt': 'Wat er gedeeld is kon niet geladen worden.',
+  'delen.stop': 'Niet meer delen',
+  'delen.stop_label': '{titel} niet meer delen',
+  'delen.opnieuw': 'Opnieuw laden',
+  'delen.foto_beeld': 'Foto die {naam} deelde',
+  'delen.foto_laden': 'Foto laden',
+  'delen.foto_weg': 'Deze foto is niet meer beschikbaar.',
+
   // Toestemming per lid (QS8-925). Elk punt hieronder hoort bij tekstversie 1; een nieuw oppervlak is een nieuwe versie.
   'toestemming.titel': 'Mag de groep meer van je zien?',
   'toestemming.titel_standaard': 'Wat de groep van je gaat zien',
@@ -4655,10 +4705,10 @@ export const nl = {
   'toestemming.punt_dagzet': 'een nieuwe Dagzet van jou',
   'toestemming.punt_klassement': 'je punten in het klassement, als de groep dat heeft',
   'toestemming.punt_porren': 'en ze mogen je een porretje geven',
-  'toestemming.afleiden': 'Wie het niet deelt, ziet de groep niet anders dan nu. Na een tijd kunnen anderen wel vermoeden dat je het niet deelt.',
-  'toestemming.niet': 'Je notities en foto’s ziet de groep alleen zolang een week op een oordeel wacht. Je persoonlijke puntentotaal blijft altijd van jou.',
+  'toestemming.afleiden': 'Wie het niet deelt, ziet de groep niet anders dan nu. In een open groep verdwijnt alleen de held die na drie stille dagen langskwam. Na een tijd kunnen anderen wel vermoeden dat je het niet deelt.',
+  'toestemming.niet': 'Je notities en foto’s ziet de groep alleen zolang een week op een oordeel wacht, of als je er zelf een deelt. Je persoonlijke puntentotaal blijft altijd van jou.',
   'toestemming.dagzet_terug': 'Zeg je later opnieuw ja, dan ziet de groep ook weer de Dagzetten van de laatste zeven dagen die je eerder met haar deelde.',
-  'toestemming.vraag_uitleg': 'Zeg je nee, dan verandert er niets aan wat de groep nu ziet. Je antwoord wordt niet aan de groep gemeld. Intrekken kan altijd in Instellingen, bij Privacy en groepen.',
+  'toestemming.vraag_uitleg': 'Zeg je nee, dan ziet de groep niets extra. In een open groep ziet ze dan ook niet meer welke held er na drie stille dagen langskwam. Je antwoord wordt niet aan de groep gemeld. Intrekken kan altijd in Instellingen, bij Privacy en groepen.',
   'toestemming.standaard_uitleg': 'Dit hoort bij deze groep, bovenop de keuze hierboven. Wil je het niet, zet het dan uit in Instellingen, bij Privacy en groepen.',
   'toestemming.standaard_missen_ruim': 'Een week missen kost een punt en verder niets. Je groepsgenoten gaan wel zien of je deze week al iets gedaan hebt, hoe je reeks staat, en of er na een gemiste week een weekpas is ingezet.',
   'toestemming.ja': 'Ja, dat mag',
@@ -4675,8 +4725,8 @@ export const nl = {
   'toestemming.opslaan_mislukt': 'Je antwoord is niet opgeslagen. Probeer het opnieuw.',
   'toestemming.te_vaak': 'Je hebt dit vandaag te vaak omgezet. Morgen kan het weer.',
   'toestemming.niet_hier': 'In deze groep kan dat niet.',
-  'zichtbaarheid.beschermd_uitleg_ruim': 'De groep ziet de titel en voortgang van wat je koppelt, je lopende en goedgekeurde weken en je huidige reeks. Ze ziet ook of je deze week al iets gedaan hebt, of je een adempauze hebt, of er na een gemiste week een weekpas is ingezet en of je reeks terugvalt; een reeks die op nul staat, ziet de groep wel. Ook je niveau en je XP ziet ze. De app stuurt geen bericht over een gemiste week. Heeft de groep een klassement, dan ziet iedereen de punten die je in deze groep verdiende vanaf het moment dat je dit deelt, nooit je persoonlijke totaal.',
-  'koppel.uitleg_beschermd_ruim': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Koppelen deelt de titel, vloer en plafond, je mijlpaalvoortgang, je lopende en goedgekeurde weken, of je deze week al iets hebt afgevinkt of ingediend, of je een adempauze hebt, of er na een gemiste week een weekpas is ingezet, en je huidige reeks. Een reeks die op nul staat, ziet de groep wel. Ook je niveau en je XP ziet ze dan. Heeft de groep een klassement, dan staan de punten die je in deze groep verdient daarin zolang je dit deelt. Niet je notities en niet je persoonlijke puntentotaal. Je kunt het altijd weer ongedaan maken.',
+  'zichtbaarheid.beschermd_uitleg_ruim': 'De groep ziet de titel en voortgang van wat je koppelt, je ingediende en goedgekeurde weken en je huidige reeks. Ze ziet ook of je deze week al iets gedaan hebt, of je een adempauze hebt, of er na een gemiste week een weekpas is ingezet en of je reeks terugvalt; een reeks die op nul staat, ziet de groep wel. Ook je niveau en je XP ziet ze. De app stuurt geen bericht over een gemiste week. Heeft de groep een klassement, dan ziet iedereen de punten die je in deze groep verdiende vanaf het moment dat je dit deelt, nooit je persoonlijke totaal.',
+  'koppel.uitleg_beschermd_ruim': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Koppelen deelt de titel, vloer en plafond, je mijlpaalvoortgang, je ingediende en goedgekeurde weken, of je deze week al iets hebt afgevinkt of ingediend, of je een adempauze hebt, of er na een gemiste week een weekpas is ingezet, en je huidige reeks. Een reeks die op nul staat, ziet de groep wel. Ook je niveau en je XP ziet ze dan. Heeft de groep een klassement, dan staan de punten die je in deze groep verdient daarin zolang je dit deelt. Je notities en foto\u2019s alleen zolang een week op een oordeel wacht, of als je er zelf een deelt. Niet je persoonlijke puntentotaal. Je kunt het altijd weer ongedaan maken.',
 } as const;
 
 export type Sleutel = keyof typeof nl;

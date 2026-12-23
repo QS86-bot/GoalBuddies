@@ -39,7 +39,7 @@ import {
   zichtbaarheidLabels,
 } from '@/modules/buddies';
 import { fetchStrafDoelen } from '@/modules/commitments';
-import { fetchGroepsdagzetten } from '@/modules/completions';
+import { fetchGroepsdagzetten, kanDelenIn } from '@/modules/completions';
 import { fetchGroepshelden, heldTekstSleutel, type Groepsheldrij } from '@/modules/helden';
 import {
   beslisDeadlineVerzoek,
@@ -51,6 +51,7 @@ import { fetchIsTeamgroep } from '@/modules/organisaties';
 import { DeelStap } from '@/schermen/doel/DeelBevestiging';
 import {
   DempGroep,
+  GedeeldBlok,
   GroepsDagzetten,
   groepInhoud,
   GroepstakenKaart,
@@ -408,6 +409,9 @@ export default function GroepDetail() {
             </Card>
 
             {isTeamgroep(s.groep) ? null : <GroepstakenKaart key={id} groupId={id ?? ''} userId={userId ?? ''} />}
+            {s.groep === null || !kanDelenIn(s.groep) || !userId ? null : (
+              <GedeeldBlok groupId={s.groep.id} userId={userId} />
+            )}
 
             <TeamdoelenIngang groupId={id} />
 

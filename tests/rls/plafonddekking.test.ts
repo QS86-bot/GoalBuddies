@@ -109,6 +109,9 @@ const REGISTER: Readonly<Record<string, string>> = {
   dagzet_voorkeur:
     'PRIMARY KEY (user_id): hoogstens één rij per gebruiker. Geen clientgrant om in te voegen; alleen zet_dagzet_voorkeur() ' +
     '(QS8-956, 0372) schrijft, en die werkt de bestaande rij bij.',
+  week_delingen:
+    'PRIMARY KEY (completion_id, group_id, soort): hoogstens twee rijen per voltooiing per gekoppelde groep, en allebei die ' +
+    'dingen hebben een dagplafond. Geen clientgrant om in te voegen; alleen zet_weekdeling() (0423) schrijft.',
   groep_toestemming:
     'PRIMARY KEY (user_id, group_id) en alleen voor een actief lidmaatschap, waarvan iemand er hoogstens tien heeft. ' +
     'Geen clientgrant om in te voegen; alleen zet_groepstoestemming() (0370) schrijft.',
@@ -429,7 +432,8 @@ describe.skipIf(!beschikbaar)('elke groeibare tabel heeft een plafond of een red
     // ⚠️ En tweeënvijftig met `todo_details` en `todo_omschrijvingen` (QS8-906, 0383): hoogstens één rij per eigen taak.
     // ⚠️ En drieënvijftig met `todo_fotos` (QS8-901, 0386): een trigger telt per gebruiker.
     // ⚠️ En vierenvijftig met `group_challenges` (QS8-935, 0397).
-    expect(gevonden.length, 'het aantal groeibare tabellen is veranderd').toBe(54);
+    // ⚠️ En vijfenvijftig met `week_delingen` (QS8-962, 0423): alleen via `zet_weekdeling()`.
+    expect(gevonden.length, 'het aantal groeibare tabellen is veranderd').toBe(55);
     // ⚠️ En zeventien werd achttien met `user_blocks` (QS8-496, 0276). Die tabel
     //    stond hierboven in REGISTER met de reden *"begrensd door het aantal
     //    mensen dat je kunt noemen"* — en die reden verviel toen `zoek_mensen()`

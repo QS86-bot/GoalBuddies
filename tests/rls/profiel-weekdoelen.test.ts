@@ -162,7 +162,7 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'profiel
       psql(`delete from goals where id = '${d}'`);
     }, TEST_TIMEOUT);
 
-    it('toont nooit een week die `weekly_goals` voor een groepsgenoot verbergt, en draagt zelf geen stand', async () => {
+    it('toont nooit een week die `weekly_goals` voor een groepsgenoot verbergt, op todo bij een ja na, en draagt zelf geen stand', async () => {
       const zetStand = (stand: string) => psql(
         `set session_replication_role = replica; update weekly_goals set status = '${stand}' where goal_id = '${hardlopen}'`,
       );
@@ -172,7 +172,18 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'profiel
         const tabel = await bram.db.from('weekly_goals').select('title').eq('goal_id', hardlopen);
         expect(tabel.error).toBeNull();
         const rpc = await weekdoelen(bram, anna);
-        expect(rpc.map((r) => r.titel), stand).toEqual((tabel.data ?? []).map((r) => r.title));
+        if (stand === 'todo') {
+          // ⚠️ De ene benoemde uitzondering (besluit Quinten 23-12-2026, optie (c) op QS8-960, rij 94 in 002): sinds 0420
+          //    verbergt `weekly_goals_select` een week op `todo` in een beschermde groep, ook bij een ja, en het profiel
+          //    toont haar bij een ja toch, per doel. Zonder ja toont het profiel niets.
+          expect((tabel.data ?? []).map((r) => r.title), 'de policy verbergt todo in een beschermde groep').toEqual([]);
+          expect(rpc.map((r) => r.titel), 'bij een ja toont het profiel de lopende week op todo').toEqual(['deze week']);
+          await antwoord(anna, G, 'nee');
+          expect(await weekdoelen(bram, anna), 'zonder ja geen todo op het profiel').toEqual([]);
+          await antwoord(anna, G, 'ja');
+        } else {
+          expect(rpc.map((r) => r.titel), stand).toEqual((tabel.data ?? []).map((r) => r.title));
+        }
         if (rpc.length > 0) expect(JSON.stringify(rpc), stand).toBe(voor);
         // Je eigen profiel is wat de groep ziet, dus ook hier.
         expect(await weekdoelen(anna, anna), stand).toEqual(rpc);

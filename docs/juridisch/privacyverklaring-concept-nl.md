@@ -119,6 +119,11 @@ Je notitie en bewijsfoto bij een week zijn voor groepsgenoten alleen te lezen zo
 database dwingt dat af.
 [/NOG NIET GEBOUWD, QS8-954]
 
+[NOG NIET LIVE, QS8-962]
+Je kunt per week zelf je notitie of je bewijsfoto met een groep delen. Dat staat standaard uit. Je groep ziet het zodra je
+week is goedgekeurd, 7 dagen lang. Je kunt het altijd weer uitzetten; wat iemand al gezien heeft, haal je niet terug.
+[/NOG NIET LIVE, QS8-962]
+
 ## 6. Welke andere partijen je gegevens krijgen
 
 | Partij | Waarvoor | Waar |
@@ -181,16 +186,13 @@ eerst iemand anders beheerder.
 * **Blijft, zonder je naam:** goedkeuringen die je gaf met je toelichting, je chatberichten, andere systeemberichten, je
   aandeel in De Ketting en het logboek van de groep. Wat je zelf in een tekst schreef, blijft staan, ook als daar een naam
   of iets over je gezondheid in staat.
-* **Blijft, zonder je naam:** je weekafsluitingen (wat je deed, wat tegenzat, wat je ging doen) en je reacties daarop.
 * **Meteen weg:** de tellers van jouw account die misbruik begrenzen.
 * **Blijft, zonder jou, je doel of je tekst:** wat de Doelcoach kostte.
 * **Blijft nog staan:** je profielfoto.
 * Een kopie in onze back-up wordt na 30 dagen gewist.
 
-[NOG NIET GEBOUWD, QS8-987]
-* **Ook weg:** je weekafsluitingen met alle reacties eronder, en de reacties die jij op weekafsluitingen van anderen
-  schreef.
-[/NOG NIET GEBOUWD, QS8-987]
+* **Ook weg:** je weekafsluitingen (wat je deed, wat tegenzat, wat je ging doen) met alle reacties eronder, ook die van
+  anderen, en de reacties die jij op weekafsluitingen van anderen schreef.
 
 [NOG NIET GEBOUWD, QS8-970]
 Je profielfoto wordt na het verwijderen van je account gewist door de taak die elk uur draait.

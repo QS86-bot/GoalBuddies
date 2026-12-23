@@ -6,7 +6,7 @@ import { space, useTheme, vorm } from '../theme';
 
 import { focusRing } from './a11y';
 import { Microfoon } from './Microfoon';
-import { heeftGrofteWijzer, raakminimum } from './raakmaat';
+import { heeftGrofteWijzer, raakminimum, VELD_REGELHOOGTE } from './raakmaat';
 import { Pictogramknop } from './Pictogramknop';
 import { Caption, Veldlabel } from './Text';
 import { invoerProps, knopSleutel } from './wachtwoordveld';
@@ -47,8 +47,8 @@ interface Props extends Omit<TextInputProps, 'style' | 'placeholderTextColor'> {
   /** Geen microfoon bij dit veld: voor een scherm dat belooft dat er niets wordt verstuurd (QS8-937). */
   readonly zonderSpraak?: boolean | undefined;
   /**
-   * De knoppen van dit veld, zoals opslaan en annuleren (QS8-1024). Ze staan in één rij onder het veld, met de
-   * microfoon vooraan; zie `Knoppenrij`. Zonder `knoppen` staat de microfoon alleen, ook links.
+   * De knoppen van dit veld, zoals opslaan en annuleren (QS8-1024). Ze staan in één rij onder het veld; zie
+   * `Knoppenrij`. De microfoon staat daar niet in maar rechts naast het veld (QS8-1042).
    */
   readonly knoppen?: React.ReactNode;
   /** Een korte regel direct onder het veld, zoals een tekenteller. Staat boven de knoppen. */
@@ -56,38 +56,35 @@ interface Props extends Omit<TextInputProps, 'style' | 'placeholderTextColor'> {
 }
 
 export function Field({ label, hint, error, wachtwoord = false, zonderSpraak = false, knoppen, onderschrift, ...rest }: Props) {
-  const theme = useTheme();
-  const [heeftFocus, setFocus] = useState(false);
-
   // ⚠️ Begint altijd verborgen. Tonen is een handeling, geen stand die je erft.
   const [zichtbaar, setZichtbaar] = useState(false);
-  const c = theme.colors;
 
   return (
     <View style={styles.blok}>
       <Veldlabel>{label}</Veldlabel>
       {hint === undefined ? null : <Caption>{hint}</Caption>}
 
-      <TextInput
-        onFocus={() => setFocus(true)}
-        onBlur={() => setFocus(false)}
-        placeholderTextColor={c.grey}
-        accessibilityLabel={label}
-        {...(error === undefined ? {} : { accessibilityHint: error })}
-        style={[styles.veld, veldKleur(c, error !== undefined), focusRing(theme, heeftFocus)]}
-        {...invoerProps({ wachtwoord, zichtbaar, opgegeven: rest })}
-      />
-
       {/*
         ⚠️ **De microfoon beslist zelf of hij past** (QS8-250) — zie `magSpraak()`
            in `spraakveld.ts`. Bij een wachtwoord-, e-mail- of getalveld, op een
-           browser zonder herkenner en op native tekent hij niets.
+           browser zonder herkenner en op native tekent hij niets. Past hij, dan staat
+           hij rechts naast het veld (QS8-1042); de knoppen staan eronder.
       */}
-      {onderschrift === undefined ? null : <Caption>{onderschrift}</Caption>}
-      {/* ⚠️ De fout staat bij het veld en vóór de knoppen (QS8-1024): wie op opslaan drukt, leest hem erboven. */}
-      {error === undefined ? null : <Caption danger>{error}</Caption>}
-
-      <Microfoon veldlabel={label} veld={{ wachtwoord, zonderSpraak, ...rest }} knoppen={knoppen} />
+      <Microfoon
+        veldlabel={label}
+        veld={{ wachtwoord, zonderSpraak, ...rest }}
+        knoppen={knoppen}
+        invoer={
+          <Veldinvoer label={label} error={error} wachtwoord={wachtwoord} zichtbaar={zichtbaar} opgegeven={rest} />
+        }
+        onder={
+          <>
+            {onderschrift === undefined ? null : <Caption>{onderschrift}</Caption>}
+            {/* ⚠️ De fout staat bij het veld en vóór de knoppen (QS8-1024): wie op opslaan drukt, leest hem erboven. */}
+            {error === undefined ? null : <Caption danger>{error}</Caption>}
+          </>
+        }
+      />
 
       {/*
         ⚠️ **Niet automatisch weer verbergen na een paar seconden.** Dat is
@@ -106,6 +103,53 @@ export function Field({ label, hint, error, wachtwoord = false, zonderSpraak = f
       )}
 
     </View>
+  );
+}
+
+type Inhoudsmaat = NonNullable<TextInputProps['onContentSizeChange']>;
+
+/**
+ * Een veld van meerdere regels groeit mee met zijn tekst — QS8-1042.
+ *
+ * ⚠️ **Op web groeit een `textarea` niet vanzelf.** react-native-web tekent hem met een vaste hoogte van twee regels,
+ *    en de rest valt eronder weg. Dat was al zo; sinds de microfoon naast het veld staat is het veld smaller, en dan
+ *    valt het vaker op. `onContentSizeChange` geeft de hoogte van de inhoud (de `scrollHeight`, met de padding); de
+ *    rand van 1 boven en onder komt erbij. Op native groeit een veld van meerdere regels zelf.
+ *
+ * ⚠️ Een `onContentSizeChange` van de aanroeper gaat gewoon door.
+ */
+function useMeegroeien(meerdereRegels: boolean, doorgeven: Inhoudsmaat | undefined) {
+  const [inhoud, setInhoud] = useState<number | null>(null);
+  const onContentSizeChange: Inhoudsmaat = (e) => {
+    if (meerdereRegels && Platform.OS === 'web') setInhoud(e.nativeEvent.contentSize.height);
+    doorgeven?.(e);
+  };
+  return { stijl: inhoud === null ? null : { minHeight: inhoud + 2 }, onContentSizeChange };
+}
+
+/** Het invoerveld zelf, met focusrand en meegroeien; apart van `Field` voor regel 15. */
+function Veldinvoer({ label, error, wachtwoord, zichtbaar, opgegeven }: {
+  readonly label: string;
+  readonly error: string | undefined;
+  readonly wachtwoord: boolean;
+  readonly zichtbaar: boolean;
+  readonly opgegeven: Omit<TextInputProps, 'style' | 'placeholderTextColor'>;
+}) {
+  const theme = useTheme();
+  const c = theme.colors;
+  const [heeftFocus, setFocus] = useState(false);
+  const groei = useMeegroeien(opgegeven.multiline === true, opgegeven.onContentSizeChange);
+  return (
+    <TextInput
+      onFocus={() => setFocus(true)}
+      onBlur={() => setFocus(false)}
+      placeholderTextColor={c.grey}
+      accessibilityLabel={label}
+      {...(error === undefined ? {} : { accessibilityHint: error })}
+      {...invoerProps({ wachtwoord, zichtbaar, opgegeven })}
+      style={[styles.veld, veldKleur(c, error !== undefined), groei.stijl, focusRing(theme, heeftFocus)]}
+      onContentSizeChange={groei.onContentSizeChange}
+    />
   );
 }
 
@@ -132,6 +176,6 @@ const styles = StyleSheet.create({
     paddingVertical: space.veld.paddingVertical,
     paddingHorizontal: space.veld.paddingHorizontal,
     fontSize: 14,
-    lineHeight: 18,
+    lineHeight: VELD_REGELHOOGTE,
   },
 });

@@ -9,6 +9,7 @@ import { GEEN_DAGEN } from './constanten';
 import { styles } from './stijlen';
 import type { useVandaag } from './useVandaag';
 import { WeekdoelKaart } from './WeekdoelKaart';
+import { regelOnderWeek } from './regel-onder-week';
 
 type Gegevens = ReturnType<typeof useVandaag>;
 
@@ -69,6 +70,7 @@ export function KaartenLijst({ v }: { readonly v: Gegevens }) {
               bevestigingsstand={v.bevestigingsstanden?.get(weekdoel.id)}
               zelfBevestigd={v.zelfBevestigd?.has(weekdoel.id) ?? false}
               ingediendNiveau={v.ingediendeNiveaus?.get(weekdoel.id)}
+              zonderBeoordelaar={v.zonderBeoordelaar?.has(weekdoel.goal_id) ?? false}
               vandaagAfgevinkt={(v.vandaagAf ?? new Set()).has(weekdoel.id)}
               localDate={v.vandaagLokaal}
               userId={v.userId ?? ''}
@@ -93,6 +95,10 @@ export function KaartenLijst({ v }: { readonly v: Gegevens }) {
  *    ontkoppelen blijft zo'n week open tot je het doel weer deelt (besluit 2a op QS8-1015); zonder die regel wachtte je
  *    op een buddy die er niet is. De tekst belooft niet dat de week vanzelf wordt goedgekeurd: dat beslist de database,
  *    en voor een solo-doel gebeurt het wel en na ontkoppelen niet.
+ *
+ * ⚠️ **Wordt een week niet vanzelf goedgekeurd omdat de drempel niet meer te halen is, dan staat tekst A eronder**
+ *    (QS8-1053, besluit Quinten 23-12-2026). Hoogstens één regel per week: is er helemaal niemand meer, dan wint de
+ *    regel van QS8-1017, want die noemt de weg terug die dan echt helpt.
  */
 export function WachtendBlok({
   v,
@@ -101,7 +107,7 @@ export function WachtendBlok({
   readonly v: Gegevens;
   readonly onNaarDoel: (goalId: string) => void;
 }) {
-  const { weken, standen, niveaus, zonderBeoordelaar } = v.wachtend;
+  const { weken, standen, niveaus, zonderBeoordelaar, zonderTermijn } = v.wachtend;
   if (weken.length === 0) return null;
 
   return (
@@ -120,6 +126,7 @@ export function WachtendBlok({
               cyclusStart={weekdoel.cycle_start_date as IsoDate}
               bevestigingsstand={standen.get(weekdoel.id)}
               ingediendNiveau={niveaus.get(weekdoel.id)}
+              zonderBeoordelaar={zonderBeoordelaar.has(weekdoel.goal_id)}
               vandaagAfgevinkt={false}
               // Een week die op een buddy wacht is per definitie niet zelf bevestigd (QS8-926 naast QS8-1011, batch M).
               zelfBevestigd={false}
@@ -127,9 +134,10 @@ export function WachtendBlok({
               userId={v.userId ?? ''}
               onKlaar={v.herlaad}
             />
-            {zonderBeoordelaar.has(weekdoel.goal_id) ? (
-              <ZonderBeoordelaar onNaarDoel={() => onNaarDoel(weekdoel.goal_id)} />
-            ) : null}
+            <RegelOnderWeek
+              sleutel={regelOnderWeek(weekdoel, zonderBeoordelaar, zonderTermijn)}
+              onNaarDoel={() => onNaarDoel(weekdoel.goal_id)}
+            />
           </View>
         ))}
       </View>
@@ -137,11 +145,20 @@ export function WachtendBlok({
   );
 }
 
-/** De regel en de knop onder een wachtende week waar niemand meer kan goedkeuren — QS8-1017. */
-function ZonderBeoordelaar({ onNaarDoel }: { readonly onNaarDoel: () => void }) {
+/** De regel en de knop onder een wachtende week die niet vanzelf verder komt — QS8-1017 en QS8-1053. */
+function RegelOnderWeek({
+  sleutel,
+  onNaarDoel,
+}: {
+  readonly sleutel: ReturnType<typeof regelOnderWeek>;
+  readonly onNaarDoel: () => void;
+}) {
+  if (sleutel === null) return null;
   return (
     <View style={styles.kop}>
-      <Body muted>{t('vandaag.wachtend_zonder_buddy')}</Body>
+      <Body muted>
+        {sleutel === 'zonder_buddy' ? t('vandaag.wachtend_zonder_buddy') : t('vandaag.wachtend_zonder_termijn')}
+      </Body>
       <Button variant="stil" onPress={onNaarDoel}>
         {t('vandaag.wachtend_naar_doel')}
       </Button>
