@@ -15,7 +15,7 @@ import {
   type InterviewInvoer,
   type Mijlpaal,
 } from '@/modules/goals';
-import { t } from '@/shared/i18n';
+import { t, tAantal } from '@/shared/i18n';
 import { space } from '@/shared/theme';
 import {
   AsyncView,
@@ -409,7 +409,7 @@ function Genereren({
       <View style={styles.blokken}>
         <Card nested>
           <Sectie
-            kop={t('weekcoach.voorstellen', { aantal: stand.voorstellen.length })}
+            kop={tAantal('weekcoach.voorstellen', stand.voorstellen.length)}
             hulp={t('weekcoach.een_per_week')}
           >
           {/*

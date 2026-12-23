@@ -147,7 +147,7 @@ export {
 } from './wachtvoortgang';
 export {
   FLOOR_MARK,
-  milestoneProgress,
+  mijlpaalProcent,
   rangeState,
   kettingLabel,
   kettingVulling,

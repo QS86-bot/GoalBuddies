@@ -17,7 +17,7 @@ import {
   type Meldreden,
   verwijderLid,
 } from '@/modules/buddies';
-import { t } from '@/shared/i18n';
+import { t, tAantal } from '@/shared/i18n';
 import { space } from '@/shared/theme';
 import {
   AsyncView,
@@ -148,7 +148,7 @@ export default function GroepsLeden() {
     setMelding(
       uitkomst.waarde === 0
         ? t('melden.verwijderd')
-        : t('melden.verwijderd_doelen', { aantal: uitkomst.waarde }),
+        : tAantal('melden.verwijderd_doelen', uitkomst.waarde),
     );
     herlaad();
   }
