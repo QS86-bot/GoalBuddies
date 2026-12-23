@@ -98,6 +98,11 @@ export const ACHTER_DE_I: readonly string[] = [
   'weekplan.kost_niets',
   'weekplan.neem_over_uitleg',
   'weekplan.uitleg',
+  // QS8-1020: de uitlegteksten die na 16-12 op main kwamen (besluit op de MC van QS8-1020).
+  'nachtuil.toelichting',
+  'proefplan.intro',
+  'proefplan.vloer_uitleg',
+  'sjablonen.uitleg',
 ];
 
 /** Functie-uitleggen die achter de i staan: de functie die in `toelichting={...}` wordt aangeroepen, en waar. */
@@ -243,6 +248,10 @@ export const ALTIJD_ZICHTBAAR: readonly string[] = [
   'vindbaar.wat_niet',
   'vragenlijst.focus.vol',
   'vragenlijst.gevoel.toelichting',
+  // QS8-1020: na 16-12 op main gekomen, en ze zeggen wat er met je invoer gebeurt of wanneer je pas meedoet.
+  'proefplan.eerlijk',
+  'proefplan.privacy',
+  'uitnodiging.blijft_bewaard',
 ];
 
 /** De teksten die nu `hulpNormaal` zijn (en blijven): nooit achter de i, ook niet als iemand ze uit de lijst haalt. */
@@ -258,3 +267,57 @@ export const HULP_NORMAAL: readonly string[] = [
   'vindbaar.uitleg',
 ];
 
+
+/**
+ * QS8-1020: een sleutel met `uitleg` of `toelichting` in de naam die in beeld staat, maar niet in de drie lijsten
+ * hierboven, staat hier met de reden waarom hij geen i krijgt. Toets 7 in `tests/beloftes/toelichting.test.ts` eist
+ * dat elke gerenderde uitlegsleutel in één van de vier lijsten staat. Een nieuwe uitlegtekst die open in beeld komt,
+ * maakt de test dus rood tot iemand kiest: achter de i, of hier met een reden.
+ *
+ * ⚠️ **"niet beoordeeld" is geen besluit.** Die rijen stonden vóór 16-12 al open en vielen buiten de lijst van
+ *    QS8-920 en buiten QS8-1020. Het vervolgissue is QS8-1031.
+ */
+export const ZONDER_I: Readonly<Record<string, string>> = {
+  // Een veldhint staat onder het veld waar hij bij hoort; dat is de vorm van `Field`, geen losse uitleg.
+  'beoordeling.vraag_uitleg': 'veldhint',
+  'gevoelig.uitleg': 'veldhint',
+  'melden.toelichting_hint': 'veldhint',
+  'uiterlijk.dichtheid_uitleg': 'veldhint',
+  'uiterlijk.emoji_uitleg': 'veldhint',
+  'uiterlijk.stijl_uitleg': 'veldhint',
+  'uiterlijk.weergave_uitleg': 'veldhint',
+  'verlaten.opvolger_uitleg': 'veldhint',
+  'vragenlijst.moment.toelichting': 'veldhint',
+  'vragenlijst.tijd.toelichting': 'veldhint',
+  // Een label of het label van de i zelf.
+  'melden.toelichting_label': 'label van een veld',
+  'spraak.uitleg_titel': 'kop van een Sectie met hulpNormaal',
+  'spraak.uitleg_akkoord': 'tekst op een knop',
+  'spraak.uitleg_annuleren': 'tekst op een knop',
+  'installeren.uitleg_knop': 'een variant van uitlegBij(), die al achter de i staat (ACHTER_DE_I_FUNCTIES)',
+  'tellers.punten_uitleg': 'de uitleg van een Teller, met een eigen vorm (QS8-1000)',
+  // Een lege staat: de tekst is het scherm zelf.
+  'buddyzoek.uitleg': 'lege staat',
+  'prestaties.deel_geen_groep_uitleg': 'lege staat',
+  // Een bevestiging of een tekst met een gevolg (domeinregel 5 en 7): altijd in beeld.
+  'organisatie.archiveren_uitleg': 'bevestigingsdialoog met een gevolg',
+  'organisatie.code_intrekken_uitleg': 'bevestigingsdialoog met een gevolg',
+  'organisatie.code_vernieuwen_uitleg': 'bevestigingsdialoog met een gevolg',
+  'organisatie.verlaten_uitleg': 'bevestigingsdialoog met een gevolg',
+  'teamdoel.afronden_bevestig_uitleg': 'bevestigingsdialoog met een gevolg',
+  'teamdoel.intrekken_uitleg': 'bevestigingsdialoog met een gevolg',
+  'commitment.penalty.due.uitleg_groep_verlaten': 'de stand van een straf (domeinregel 5)',
+  'deadline.alleen_uitleg': 'wie het verzoek ziet (domeinregel 7)',
+  'deadline.gedeeld_uitleg': 'wie het verzoek ziet (domeinregel 7)',
+  'deling.uitleg_beschermd': 'wie het doel ziet (domeinregel 7)',
+  'deling.uitleg_open': 'wie het doel ziet (domeinregel 7)',
+  'uitnodiging.uitleg_missen_beschermd': 'wat de groep ziet (domeinregel 7)',
+  'uitnodiging.uitleg_missen_open': 'wat de groep ziet (domeinregel 7)',
+  'weekafsluiting.terugnemen_uitleg': 'wat een handeling met je gedeelde antwoord doet',
+  // Vóór 16-12 al open, buiten QS8-920 en QS8-1020: niet beoordeeld (QS8-1031).
+  'klassementen.uitleg': 'niet beoordeeld',
+  'meldingen.geen_toelichting': 'niet beoordeeld',
+  'meldingen.toelichting_kop': 'niet beoordeeld',
+  'profiel_ander.eigen_tab_uitleg': 'niet beoordeeld',
+  'teamdoel.afgerond_uitleg': 'niet beoordeeld',
+};
