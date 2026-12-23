@@ -1,29 +1,14 @@
-import { StyleSheet, View } from 'react-native';
-
-import { space } from '../theme';
-
-import { Choice, type Optie } from './Choice';
-import { Caption, Subheading } from './Text';
+import type { Optie } from './Choice';
+import { Keuzelijst } from './Keuzelijst';
 
 /**
- * Een keuze uit te veel opties om naast elkaar te zetten — QS8-224.
+ * Een keuze uit een lange lijst met kopjes ertussen: de doelcategorieën (QS8-224).
  *
- * ⚠️ **`Choice` is de vorm voor twee tot zeven opties.** Bij de taal (twee), de
- *    week-startdag (zeven) en het ritme (drie) klopt dat. Bij vijftien
- *    doelcategorieën wordt het een muur van knoppen waarin je niet meer kiest
- *    maar zoekt — dat is punt 4 van QS8-224, en het is dezelfde afweging die
- *    `TijdzoneKeuze` voor vierhonderd tijdzones al maakte.
+ * ⚠️ **Sinds QS8-1018 een uitklaplijst.** De groepen blijven: je zoekt in "Gezondheid" en niet in twaalf losse regels.
+ *    Vóór die datum stond alles als knoppen in beeld.
  *
- * ⚠️ **Geen zoekveld, en dat verschil met `TijdzoneKeuze` is het punt.** Bij
- *    tijdzones weet je wat je zoekt en typ je het; bij categorieën is de lijst
- *    zélf het aanbod — je moet kunnen zien wat er te kiezen valt. Dus alles
- *    zichtbaar, maar in groepen van drie tot vijf, en dat is weer precies de
- *    maat waar `Choice` goed in is.
- *
- * ⚠️ **Eén `radiogroup` per groep en niet één voor het geheel.** Een schermlezer
- *    kondigt dan "Lichaam en rust, keuze 2 van 4" aan in plaats van "2 van 15",
- *    en dat tweede getal zegt niets. Dat komt vanzelf goed doordat elke groep
- *    een eigen `Choice` is; het is wel de reden dat het er zo uitziet.
+ * ⚠️ **Eén `radiogroup` per groep en niet één voor het geheel.** Een schermlezer kondigt dan "keuze 2 van 4" aan in
+ *    plaats van "2 van 12", en dat tweede getal zegt niets.
  */
 
 export interface Keuzegroep<T extends string> {
@@ -49,26 +34,5 @@ export function GegroepeerdeKeuze<T extends string>({
   onKies,
   disabled = false,
 }: Props<T>) {
-  return (
-    <View style={styles.blok}>
-      <Subheading>{label}</Subheading>
-      {hint === undefined ? null : <Caption>{hint}</Caption>}
-
-      {groepen.map((groep) => (
-        <Choice
-          key={groep.sleutel}
-          label={groep.label}
-          opties={groep.opties}
-          waarde={waarde}
-          onKies={onKies}
-          disabled={disabled}
-          subtiel
-        />
-      ))}
-    </View>
-  );
+  return <Keuzelijst label={label} hint={hint} groepen={groepen} waarde={waarde} onKies={onKies} disabled={disabled} />;
 }
-
-const styles = StyleSheet.create({
-  blok: { gap: space.blokGap },
-});

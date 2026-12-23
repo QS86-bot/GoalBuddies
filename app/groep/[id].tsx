@@ -132,7 +132,7 @@ export default function GroepDetail() {
 
   return (
     <Screen
-      terug={{ naar: '/groep' }}
+      terug={{ naar: '/groep' }} acties={stand?.beheerder ? <Pictogramknop glyph="cog-outline" accessibilityLabel={t('groepdetail.beheren')} onPress={() => router.push(`/groep/beheer/${id}`)} /> : undefined}
       title={kopVan(stand)}
       eyebrow={
         stand?.groep
@@ -262,7 +262,7 @@ export default function GroepDetail() {
                    niet: MemberRow laat een leeg vak zien in plaats van een grijs
                    kruisje.
               */}
-              <Sectie symbool="leden" kop={t('groepscherm.wie_meedoen')} hulp={t('groepdetail.bolletje_uitleg')} />
+              <Sectie symbool="leden" kop={t('groepscherm.wie_meedoen')} hulp={t('groepdetail.bolletje_uitleg')} acties={<Pictogramknop glyph="account-multiple-outline" accessibilityLabel={t('groepdetail.naar_leden')} onPress={() => router.push(`/groep/leden/${id}`)} />} />
 
               {s.overzicht.rijen.map((lid) => (
                 <MemberRow
@@ -289,7 +289,6 @@ export default function GroepDetail() {
                    achter de beheerderinstellingen: die zijn onbereikbaar voor
                    precies de leden die dit nodig hebben.
               */}
-              <Pictogramknop glyph="account-multiple-outline" block tekst={t('groepdetail.naar_leden')} accessibilityLabel={t('groepdetail.naar_leden')} onPress={() => router.push(`/groep/leden/${id}`)} />
             </Card>
 
             {/*
@@ -339,15 +338,10 @@ export default function GroepDetail() {
                  van 7.5 uitsluit.
             */}
             <Card>
-              <Sectie symbool="gesprek" kop={t('groepdetail.gesprek')} hulp={t('groepdetail.gesprek_uitleg')} />
-              <Button
-                variant="secundair"
-                block
-                onPress={() => router.push(`/groep/weekafsluiting/${id}`)}
-              >
-                {t('groepdetail.naar_weekafsluiting')}
-              </Button>
-              <Pictogramknop glyph="chat-outline" block tekst={t('groepdetail.naar_chat')} accessibilityLabel={t('groepdetail.naar_chat')} onPress={() => router.push(`/groep/chat/${id}`)} />
+              <Sectie symbool="gesprek" kop={t('groepdetail.gesprek')} hulp={t('groepdetail.gesprek_uitleg')} acties={<>
+                <Button symbool="calendar-check" onPress={() => router.push(`/groep/weekafsluiting/${id}`)}>{t('groepdetail.naar_weekafsluiting')}</Button>
+                <Pictogramknop glyph="chat-outline" accessibilityLabel={t('groepdetail.naar_chat')} onPress={() => router.push(`/groep/chat/${id}`)} />
+              </>} />
             </Card>
 
             <TeamdoelenIngang groupId={id} />
@@ -374,10 +368,6 @@ export default function GroepDetail() {
               onGekoppeld={herlaad}
             />
 
-            {s.beheerder ? (
-              <Pictogramknop glyph="cog-outline" block tekst={t('groepdetail.beheren')} accessibilityLabel={t('groepdetail.beheren')} onPress={() => router.push(`/groep/beheer/${id}`)} />
-            ) : null}
-
             {/*
               ⚠️ **Hier en niet op het beheerscherm.** Dat scherm is alleen voor
                  beheerders, en juist een gewoon lid moet kunnen vertrekken.
@@ -392,7 +382,7 @@ export default function GroepDetail() {
         )}
       </AsyncView>
 
-      <Button variant="stil" block onPress={() => router.replace('/groep')}>
+      <Button symbool="arrow-left" variant="stil" block onPress={() => router.replace('/groep')}>
         {t('groepdetail.naar_groepen')}
       </Button>
     </Screen>
@@ -691,7 +681,7 @@ function DeadlineVerzoeken({
                       placeholder={t('deadlineverzoek.reden_voorbeeld')}
                     />
                     <View style={styles.knoppen}>
-                      <Button
+                      <Button symbool="send"
                         variant="secundair"
                         busy={bezig === verzoek.id}
                         onPress={() => void beslis(verzoek.id, false)}
@@ -921,7 +911,7 @@ function KoppelDoel({
            toevalligheid in plaats van de weg.
       */}
       {doelen !== undefined && doelen.length === 0 ? (
-        <Button variant="secundair" block onPress={() => router.push('/doel/plan')}>
+        <Button symbool="plus" variant="secundair" block onPress={() => router.push('/doel/plan')}>
           {t('koppel.nieuw_doel')}
         </Button>
       ) : null}
@@ -974,7 +964,7 @@ function GroepsklassementKaart({
 
   return (
     <Card>
-      <Sectie symbool="klassement" kop={t('klassement.kop')} hulp={t('klassement.uitleg')} />
+      <Sectie symbool="klassement" kop={t('klassement.kop')} hulp={t('klassement.uitleg')} acties={<AlleKlassementenKnop />} />
 
       {iedereenOpNul ? (
         <Body muted>{t('klassement.leeg')}</Body>
@@ -985,7 +975,6 @@ function GroepsklassementKaart({
       {meer ? (
         <Caption>{t('klassement.van_totaal', { getoond: rijen.length, totaal })}</Caption>
       ) : null}
-      <AlleKlassementenKnop />
     </Card>
   );
 }
@@ -1234,14 +1223,7 @@ function TeamdoelenIngang({ groupId }: { readonly groupId: string }) {
 
   return (
     <Card>
-      <Sectie symbool="teamdoelen" kop={t('teamdoel.ingang_kop')} hulp={t('teamdoel.ingang_uitleg')} />
-      <Button
-        variant="secundair"
-        block
-        onPress={() => router.push(`/groep/teamdoelen/${groupId}`)}
-      >
-        {t('teamdoel.ingang_knop')}
-      </Button>
+      <Sectie symbool="teamdoelen" kop={t('teamdoel.ingang_kop')} hulp={t('teamdoel.ingang_uitleg')} acties={<Button symbool="bullseye-arrow" onPress={() => router.push(`/groep/teamdoelen/${groupId}`)}>{t('teamdoel.ingang_knop')}</Button>} />
     </Card>
   );
 }

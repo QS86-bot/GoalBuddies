@@ -137,7 +137,7 @@ function Formulier({
       */}
       <Caption>{`${telTekens(bericht)}/280`}</Caption>
 
-      <Button variant="primair" block busy={bezig} disabled={telTekens(bericht) > 280} onPress={onVerstuur}>
+      <Button symbool="send" variant="primair" block busy={bezig} disabled={telTekens(bericht) > 280} onPress={onVerstuur}>
         {t('ontdek.versturen')}
       </Button>
       <Button variant="stil" block onPress={onAnnuleer}>
