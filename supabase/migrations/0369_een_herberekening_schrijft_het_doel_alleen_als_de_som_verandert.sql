@@ -35,6 +35,10 @@
 --
 -- Idempotent: `create or replace`, dezelfde handtekening.
 --
+-- De som staat nu in een variabele en de UPDATE heeft een voorwaarde erbij; de som-expressie zelf is die van 0368.
+-- Laat bewust vallen: set max_points = coalesce((
+-- Laat bewust vallen: ), 0)
+-- Laat bewust vallen: where g.id = target;
 -- ---------------------------------------------------------------------------
 
 begin;
