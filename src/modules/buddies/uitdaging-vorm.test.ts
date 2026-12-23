@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { IsoDate } from '../../shared/time';
 
 import { uitdagingInvoerSchema } from './schemas';
-import { bannervorm, type Uitdagingstand } from './uitdaging-vorm';
+import { bannervorm, meldbareUitdaging, type Uitdaging, type Uitdagingstand } from './uitdaging-vorm';
 
 vi.mock('../../lib/observability', () => ({ reportError: vi.fn() }));
 
@@ -11,7 +11,7 @@ vi.mock('../../lib/observability', () => ({ reportError: vi.fn() }));
 const ZONDAG = { huddle_day: 0, tz: 'Europe/Amsterdam' };
 const WOENSDAG = { huddle_day: 3, tz: 'Europe/Amsterdam' };
 const om = (dag: string) => new Date(`${dag}T11:00:00Z`);
-const loopt = (van: string, tot: string): Uitdagingstand => ({ actief: { starts_on: van, ends_on: tot, regels: null }, laatste: null });
+const loopt = (van: string, tot: string): Uitdagingstand => ({ actief: { id: 'u1', starts_on: van, ends_on: tot, regels: null, schrijver: null, van_mij: false }, laatste: null });
 const voorbij = (stand: 'wordt_geteld' | 'afgerond', weken: number | null): Uitdagingstand => ({
   actief: null,
   laatste: { starts_on: '2026-10-04', ends_on: '2026-10-31', stand, weken },
@@ -74,5 +74,25 @@ describe('uitdagingInvoerSchema', () => {
   it('weigert 3 en 14 weken en een datum die er geen is', () => {
     for (const weken of [3, 14, 4.5]) expect(uitdagingInvoerSchema.safeParse({ start, weken, regels: '' }).success).toBe(false);
     expect(uitdagingInvoerSchema.safeParse({ start: '2026-02-31', weken: 4, regels: '' }).success).toBe(false);
+  });
+});
+
+describe('meldbareUitdaging (QS8-948)', () => {
+  const basis: Uitdaging = {
+    id: 'u1', starts_on: '2026-10-04', ends_on: '2026-10-31', regels: 'Tekst', schrijver: 'Sanne', van_mij: false,
+  };
+  const loop = (over: Partial<Uitdaging>) =>
+    meldbareUitdaging({ soort: 'loopt', dagen: 3, week: 1, weken: 4, uitdaging: { ...basis, ...over } });
+
+  it('biedt melden aan bij een afspraak van een ander, ook als hij nog moet beginnen', () => {
+    expect(loop({})).toBe('u1');
+    expect(meldbareUitdaging({ soort: 'gepland', dagen: 2, uitdaging: basis })).toBe('u1');
+  });
+
+  it('niet bij je eigen afspraak, zonder afspraak, zonder schrijver of na afloop', () => {
+    expect(loop({ van_mij: true })).toBeNull();
+    expect(loop({ regels: null })).toBeNull();
+    expect(loop({ schrijver: null })).toBeNull();
+    expect(meldbareUitdaging({ soort: 'afgerond', van: basis.starts_on, tot: basis.ends_on, weken: 3 })).toBeNull();
   });
 });

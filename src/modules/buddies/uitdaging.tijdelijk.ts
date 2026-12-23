@@ -7,7 +7,7 @@ import { supabase } from '../../lib/supabase';
 /**
  * De typebrug van de groepsuitdaging — QS8-935.
  *
- * ⚠️ **Tijdelijk.** Migratie 0397 staat nog niet op productie, dus de drie functies hieronder
+ * ⚠️ **Tijdelijk.** Migratie 0397 staat nog niet op productie, dus de vier functies hieronder (0397 en 0398)
  *    staan nog niet in de gegenereerde typen (`src/lib/database.types.ts`). Dat bestand werk je niet met de hand bij (CLAUDE.md, QS8-569);
  *    `tests/beloftes/typebrug-register.ts` wordt rood zodra de typen de namen wél kennen.
  *
@@ -32,6 +32,10 @@ export type UitdagingDatabase = Omit<Gecorrigeerd, 'public'> & {
           p_regels?: string;
           p_bevestigd: boolean;
         };
+        readonly Returns: Json;
+      };
+      readonly meld_uitdaging: {
+        readonly Args: { p_group_id: string; p_uitdaging_id: string; p_reden: string; p_toelichting?: string };
         readonly Returns: Json;
       };
       readonly stop_groepsuitdaging: {

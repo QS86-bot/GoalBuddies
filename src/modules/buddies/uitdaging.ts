@@ -3,10 +3,13 @@ import { z } from 'zod';
 import { reportError } from '../../lib/observability';
 import type { Resultaat } from '../../shared/api';
 import { t } from '../../shared/i18n';
+import { schoneVrijeTekst } from '../../shared/tekst';
 
 import { uitdagingInvoerSchema, type UitdagingInvoer } from './schemas';
 import type { Uitdagingstand } from './uitdaging-vorm';
 import { uitdagingDb } from './uitdaging.tijdelijk';
+import { meldingBijReden } from './veiligheid';
+import type { Meldreden } from './veiligheid-schemas';
 
 /**
  * De uitdaging van een groep — QS8-935, migratie 0397.
@@ -14,9 +17,17 @@ import { uitdagingDb } from './uitdaging.tijdelijk';
  * ⚠️ **De grens zit in de database.** `start_groepsuitdaging()` en `stop_groepsuitdaging()` toetsen de beheerder, de
  *    soort groep, de bevestiging en de datums; deze module vertaalt alleen de reden naar een zin.
  *
- * ⚠️ **Er komt hier nooit een tussenstand of een naam binnen.** De lezer geeft die niet terug.
+ * ⚠️ **Er komt hier nooit een tussenstand binnen**, en de enige naam is die van de schrijver van de afspraak (0368).
  */
-const actiefSchema = z.object({ starts_on: z.string(), ends_on: z.string(), regels: z.string().nullable() });
+const actiefSchema = z.object({
+  id: z.string(),
+  starts_on: z.string(),
+  ends_on: z.string(),
+  regels: z.string().nullable(),
+  /** Alleen gevuld bij een afspraak (0368). `null` als de schrijver geen account meer heeft. */
+  schrijver: z.string().nullable(),
+  van_mij: z.boolean(),
+});
 const standSchema = z.object({
   actief: actiefSchema.nullable(),
   laatste: z
@@ -105,4 +116,35 @@ export async function stopUitdaging(groupId: string, bevestigd: boolean): Promis
     return { ok: false, melding: t('groep.actie_mislukt') };
   }
   return uitslag(data);
+}
+
+/**
+ * Meld de afspraak van een uitdaging — QS8-948, migratie 0368.
+ *
+ * ⚠️ **De client zegt niet wie er gemeld wordt of wat er stond.** De database leest schrijver en tekst uit de rij
+ *    bij `uitdagingId`, de uitdaging die de gebruiker op het scherm zag.
+ */
+export async function meldUitdaging(
+  groupId: string,
+  uitdagingId: string,
+  reden: Meldreden,
+  toelichting: string,
+): Promise<Resultaat<true>> {
+  const schoon = schoneVrijeTekst(toelichting);
+  const { data, error } = await uitdagingDb().rpc('meld_uitdaging', {
+    p_group_id: groupId,
+    p_uitdaging_id: uitdagingId,
+    p_reden: reden,
+    ...(schoon === '' ? {} : { p_toelichting: schoon }),
+  });
+
+  if (error) {
+    reportError(error, 'safety.report', { group_id: groupId });
+    return { ok: false, melding: t('melden.mislukt') };
+  }
+
+  const uit = (data ?? {}) as { ok?: boolean; reason?: string };
+  if (uit.ok !== true) return { ok: false, melding: meldingBijReden(uit.reason) };
+
+  return { ok: true, waarde: true };
 }

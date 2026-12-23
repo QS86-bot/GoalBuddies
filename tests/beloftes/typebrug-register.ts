@@ -175,6 +175,11 @@ export const BRUGGEN: readonly Brug[] = [
   },
   {
     pad: 'src/modules/buddies/uitdaging.tijdelijk.ts',
+    sleutel: 'meld_uitdaging',
+    reden: 'migratie 0368 (QS8-948) staat nog niet op productie; na de uitrol `npm run types:db` en de brug weg',
+  },
+  {
+    pad: 'src/modules/buddies/uitdaging.tijdelijk.ts',
     sleutel: 'stop_groepsuitdaging',
     reden: 'migratie 0397 (QS8-935) staat nog niet op productie; na de uitrol `npm run types:db` en de brug weg',
   },

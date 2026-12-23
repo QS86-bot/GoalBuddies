@@ -1,12 +1,14 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useRef } from 'react';
+import { useCallback, useRef, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { bannervorm, fetchUitdaging, type Bannervorm } from '@/modules/buddies';
+import { bannervorm, fetchUitdaging, meldbareUitdaging, type Bannervorm, type Uitdaging } from '@/modules/buddies';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { radius, space, useTheme } from '@/shared/theme';
 import { now, toonDatum } from '@/shared/time';
 import { Body, Button, Caption, Card, Eyebrow, Heading, Subheading, useAsync } from '@/shared/ui';
+
+import { AfspraakMelden } from './AfspraakMelden';
 
 /**
  * De banner van de groepsuitdaging, boven aan de groepspagina — QS8-935.
@@ -15,8 +17,8 @@ import { Body, Button, Caption, Card, Eyebrow, Heading, Subheading, useAsync } f
  *    groepsscherm niet leeg te maken. Laden is een rustige regel, een fout is een regel met opnieuw proberen, en
  *    leeg is niets: een groep zonder uitdaging hoort daar geen kaart over te zien.
  *
- * ⚠️⚠️ **Er staat nooit een tussenstand, een naam of "n van m".** De database geeft ze niet terug (0397) en deze
- *    kaart heeft er geen plek voor (domeinregel 7).
+ * ⚠️⚠️ **Er staat nooit een tussenstand of "n van m", en de enige naam is die van de schrijver van de afspraak**
+ *    (0398). De database geeft de rest niet terug en deze kaart heeft er geen plek voor (domeinregel 7).
  *
  * ⚠️ De vaste zin onder de afspraak staat er voor iedereen, niet alleen voor de beheerder: de regels zijn tekst van
  *    een mens, en de app houdt ze niet bij en dwingt ze niet af (domeinregel 5).
@@ -53,11 +55,18 @@ export function UitdagingBanner({ groep }: Props) {
   if (data === undefined) return loading ? <Caption muted>{t('uitdaging.laden')}</Caption> : null;
 
   const vorm = bannervorm(groep, data, now());
-  return vorm === null ? null : <UitdagingKaart vorm={vorm} />;
+  if (vorm === null) return null;
+  return <UitdagingKaart vorm={vorm} melden={meldknop(groep.id, vorm)} />;
+}
+
+/** Elk lid behalve de schrijver. `key`: een andere uitdaging begint met een dicht formulier. */
+function meldknop(groepId: string, vorm: Bannervorm): ReactNode {
+  const id = meldbareUitdaging(vorm);
+  return id === null ? null : <AfspraakMelden key={id} groepId={groepId} uitdagingId={id} />;
 }
 
 /** De kaart zelf, zonder lading. */
-export function UitdagingKaart({ vorm }: { readonly vorm: Bannervorm }) {
+export function UitdagingKaart({ vorm, melden }: { readonly vorm: Bannervorm; readonly melden?: ReactNode }) {
   return (
     <Card>
       <View style={styles.blok} testID="uitdaging-banner">
@@ -65,7 +74,9 @@ export function UitdagingKaart({ vorm }: { readonly vorm: Bannervorm }) {
         <Heading>{kop(vorm)}</Heading>
         <Body muted>{onderregel(vorm)}</Body>
         {vorm.soort === 'loopt' ? <Weekblokjes week={vorm.week} weken={vorm.weken} /> : null}
-        {vorm.soort === 'loopt' || vorm.soort === 'gepland' ? <Afspraak regels={vorm.uitdaging.regels} /> : null}
+        {vorm.soort === 'loopt' || vorm.soort === 'gepland' ? (
+          <Afspraak uitdaging={vorm.uitdaging} melden={melden} />
+        ) : null}
       </View>
     </Card>
   );
@@ -111,13 +122,16 @@ function Weekblokjes({ week, weken }: { readonly week: number; readonly weken: n
   );
 }
 
-function Afspraak({ regels }: { readonly regels: string | null }) {
+function Afspraak({ uitdaging, melden }: { readonly uitdaging: Uitdaging; readonly melden: ReactNode }) {
+  const { regels, schrijver } = uitdaging;
   if (regels === null) return null;
   return (
     <View style={styles.afspraak}>
       <Subheading>{t('uitdaging.afspraak')}</Subheading>
+      <Caption muted>{t('uitdaging.geschreven_door', { naam: schrijver ?? t('algemeen.oud_lid') })}</Caption>
       <Body>{regels}</Body>
       <Caption muted>{t('uitdaging.vaste_zin')}</Caption>
+      {melden}
     </View>
   );
 }

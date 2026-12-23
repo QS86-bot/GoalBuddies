@@ -627,8 +627,10 @@ al wel, maar houdt een oude app zijn oude antwoord. Er zijn geen nieuwe typen no
    hij, dan blijft de afspraak van een afgelopen uitdaging staan: draai het laatste blok van 0397 opnieuw.
    Kijk de volgende ochtend of hij ook geslaagd is: `select status, start_time from cron.job_run_details d join cron.job j
    using (jobid) where j.jobname = 'dagjob-uitdagingen' order by start_time desc limit 1;` geeft `succeeded`.
-3. `npm run types:db`, daarna de tijdelijke typebrug weg (kop van `src/modules/buddies/uitdaging.tijdelijk.ts`), en in
-   `scripts/adviseur-controle.mjs` het plafond van aanroepbare definer-functies met drie omhoog.
+3. `npm run types:db`, daarna de tijdelijke typebrug weg (kop van `src/modules/buddies/uitdaging.tijdelijk.ts`, en de
+   regel `soort` bij `OpenstaandeMelding` in `veiligheid.ts`), en in `scripts/adviseur-controle.mjs` het plafond van
+   aanroepbare definer-functies met vier omhoog.
+4. 0368 (QS8-948, meldpad voor de afspraak) gaat in dezelfde ronde, direct na 0367 en vóór de deploy.
 
 ### 2.5d Een adempauze geeft een verbruikte weekpas terug (QS8-861, migratie 0353) — volgorde
 

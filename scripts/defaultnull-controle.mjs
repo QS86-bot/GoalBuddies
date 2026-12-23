@@ -142,6 +142,10 @@ export const GEEN_AANROEPER_STUURT_NULL = {
       'Zonder bewaard plan in het geheugen van de pagina gaat er een leeg object mee (QS8-952). De server ' +
       'zoekt dan zelf in de aanmelding en in de plannen die al aan het account hangen.',
   },
+  'meld_uitdaging.p_toelichting': {
+    bestand: 'src/modules/buddies/uitdaging.ts',
+    reden: 'Zonder toelichting gaat de sleutel niet mee: `...(schoon === \'\' ? {} : { p_toelichting: schoon })` (QS8-948).',
+  },
   'start_groepsuitdaging.p_regels': {
     bestand: 'src/modules/buddies/uitdaging.ts',
     reden:

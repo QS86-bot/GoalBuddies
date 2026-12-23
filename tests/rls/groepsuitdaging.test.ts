@@ -130,7 +130,7 @@ describe.runIf(rlsTestsConfigured)('de groepsuitdaging (0397)', () => {
 
     expect((await start(anna, g, { p_start: lopend, p_weken: 4 })).ok).toBe(true);
     const { actief } = await lees(bram, g);
-    expect(actief).toEqual({ starts_on: lopend, ends_on: uitdagingseinde(lopend, 4), regels: null });
+    expect(actief).toEqual({ starts_on: lopend, ends_on: uitdagingseinde(lopend, 4), regels: null, id: expect.any(String), schrijver: null, van_mij: false });
     const verstreken = dag === TWEE_DAGEN[0] ? 3 : 5;
     expect(aftellingVan({ huddle_day: dag, tz: ZONE }, actief ?? { starts_on: '', ends_on: '' }, now()))
       .toEqual({ fase: 'loopt', dagen: 28 - verstreken, week: 1, weken: 4 });
@@ -141,7 +141,8 @@ describe.runIf(rlsTestsConfigured)('de groepsuitdaging (0397)', () => {
     const { volgend } = starten(g);
     expect((await start(anna, g, { p_start: volgend, p_weken: 13, p_regels: '  Elke week één ding.\n' })).ok).toBe(true);
     const { actief } = await lees(bram, g);
-    expect(actief).toEqual({ starts_on: volgend, ends_on: uitdagingseinde(volgend, 13), regels: 'Elke week één ding.' });
+    expect(actief).toEqual({ starts_on: volgend, ends_on: uitdagingseinde(volgend, 13), regels: 'Elke week één ding.',
+      id: expect.any(String), schrijver: expect.stringContaining('uitd-anna'), van_mij: false });
     expect(aftellingVan({ huddle_day: g.dag, tz: ZONE }, actief ?? { starts_on: '', ends_on: '' }, now())).toEqual({ fase: 'gepland', dagen: 2 });
   }, TEST_TIMEOUT);
 
@@ -415,13 +416,14 @@ describe.runIf(rlsTestsConfigured)('de groepsuitdaging (0397)', () => {
 
   // --- Wat de groep leest ---------------------------------------------------------------------
 
-  it('het antwoord heeft een vaste veldenlijst: geen naam, geen starter, geen tussenstand', async () => {
+  it('het antwoord heeft een vaste veldenlijst: alleen de schrijver van de afspraak bij naam, geen tussenstand', async () => {
     const g = await groepMetLid('Uitd-velden');
     await zetAfgelopen(g, addDays(starten(g).lopend, -20));
     expect((await start(anna, g, { p_regels: 'Regel' })).ok).toBe(true);
     const s = await lees(bram, g);
     expect(Object.keys(s).sort()).toEqual(['actief', 'laatste']);
-    expect(Object.keys(s.actief ?? {}).sort()).toEqual(['ends_on', 'regels', 'starts_on']);
+    // De schrijver staat er sinds 0368 bij (QS8-948, besluit Quinten 23-12); de uitslag blijft zonder naam.
+    expect(Object.keys(s.actief ?? {}).sort()).toEqual(['ends_on', 'id', 'regels', 'schrijver', 'starts_on', 'van_mij']);
     expect(Object.keys(s.laatste ?? {}).sort()).toEqual(['ends_on', 'stand', 'starts_on', 'weken']);
   }, TEST_TIMEOUT);
 
