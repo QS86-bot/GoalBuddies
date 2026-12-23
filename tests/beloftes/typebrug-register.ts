@@ -24,6 +24,7 @@
  * uitrol van 0344–0348 (de brug van QS8-784 verviel eerder, met de types na 0343). Sinds QS8-874 draagt hij de brug
  * van de route naar een adempauze achteraf, die wacht op de uitrol van 0357. Een ingang is
  * `{ pad, sleutel, reden }`, en de sleutel is een naam (functie, tabel of kolom) die de typen nog NIET kennen.
+ * Bestaat de kolomnaam al op een andere tabel, schrijf dan `tabel.kolom` (QS8-990): dan telt alleen het blok van die tabel.
  *
  * Draait mee in `npm test` (`tests/beloftes/geen-verouderde-typebrug.test.ts`), en bewust niet
  * als eigen `*:controle`: die zou het poortstand-blok in `docs/WERKVOORRAAD.md` en het auditkop-blok
@@ -152,7 +153,25 @@ export const BRUGGEN: readonly Brug[] = [
     sleutel: 'zelf_bevestigd',
     reden: 'migratie 0387 (QS8-926) staat nog niet op productie; de kolom wordt ongetypeerd gelezen voor het label "zelf bevestigd"',
   },
+  {
+    pad: 'src/modules/goals/weekplan.tijdelijk.ts',
+    sleutel: 'weekly_plan_steps.ceiling_days',
+    reden: 'QS8-990: wacht op de uitrol van 0390',
+  },
 ];
+
+/**
+ * Kennen de typen deze sleutel?
+ *
+ * ⚠️ `tabel.kolom` zoekt alleen in het blok van die tabel: van de accolade tot de sluitende accolade op dezelfde
+ *    inspringing. `ceiling_days` staat ook op `weekly_goals`, en een kale naam zou de brug meteen overbodig noemen.
+ */
+function kentSleutel(types: string, sleutel: string): boolean {
+  const [tabel, kolom] = sleutel.split('.');
+  if (kolom === undefined) return new RegExp(`\\b${sleutel}\\b`).test(types);
+  const blok = new RegExp(`^( *)${tabel}: \\{\\n([\\s\\S]*?)^\\1\\}`, 'm').exec(types)?.[2];
+  return blok !== undefined && new RegExp(`\\b${kolom}\\b`).test(blok);
+}
 
 const BEWERINGEN = [
   /\bNogNietInTypes\b/,
@@ -186,7 +205,7 @@ export function vindBruggen(invoer: {
     }
   }
   for (const ingang of register) {
-    if (new RegExp(`\\b${ingang.sleutel}\\b`).test(types)) {
+    if (kentSleutel(types, ingang.sleutel)) {
       vondsten.push({
         pad: ingang.pad,
         soort: 'overbodig',

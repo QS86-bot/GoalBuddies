@@ -440,7 +440,7 @@ export const CENSUS = {
   },
   weekly_plan_steps: {
     groepszichtbaar: false,
-    kolommen: 'id, goal_id, milestone_id, order_index, title, floor_text, ceiling_text, ai_generated, weekly_goal_id, activated_cycle, created_at',
+    kolommen: 'id, goal_id, milestone_id, order_index, title, floor_text, ceiling_text, ai_generated, weekly_goal_id, activated_cycle, created_at, floor_days, ceiling_days',
   },
 };
 

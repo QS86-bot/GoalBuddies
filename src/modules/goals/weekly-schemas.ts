@@ -5,6 +5,14 @@ import { schoneEneRegel, schoneVrijeTekst, telTekens } from '../../shared/tekst'
 
 import { MAX_DAGEN_PER_WEEK } from './schemas';
 
+/** Een vloer of plafond in dagen. Gedeeld met de planstap (QS8-990), die letterlijk een weekdoel wordt. */
+export const dagveld = z
+  .number()
+  .int({ error: () => t('validatie.dagen_heel') })
+  .min(1, { error: () => t('validatie.dagen_bereik') })
+  .max(MAX_DAGEN_PER_WEEK, { error: () => t('validatie.dagen_bereik') })
+  .nullable();
+
 /**
  * De invoer van een weekdoel.
  *
@@ -60,20 +68,8 @@ export const weekdoelSchema = z.object({
    *    schema daarop achter, dan accepteert het formulier iets wat de database
    *    met een `23514` weigert — en die melding zegt de gebruiker niets.
    */
-  floor_days: z
-    .number()
-    .int({ error: () => t('validatie.dagen_heel') })
-    .min(1, { error: () => t('validatie.dagen_bereik') })
-    .max(MAX_DAGEN_PER_WEEK, { error: () => t('validatie.dagen_bereik') })
-    .nullable()
-    .default(null),
-  ceiling_days: z
-    .number()
-    .int({ error: () => t('validatie.dagen_heel') })
-    .min(1, { error: () => t('validatie.dagen_bereik') })
-    .max(MAX_DAGEN_PER_WEEK, { error: () => t('validatie.dagen_bereik') })
-    .nullable()
-    .default(null),
+  floor_days: dagveld.default(null),
+  ceiling_days: dagveld.default(null),
 })
   /**
    * ⚠️ Dezelfde ordening als de CHECK in 0140, en om dezelfde reden als de

@@ -9,12 +9,15 @@ import {
   fetchInterview,
   fetchMijlpalen,
   heeftAntwoorden,
+  leesRitme,
   maakWeekdoel,
   maakWeekplan,
+  type Dagvelden,
   type DoelMetVoortgang,
   type InterviewInvoer,
   type Mijlpaal,
 } from '@/modules/goals';
+import { Dagenkeuze, useVerplichteDagen } from '@/schermen/doel';
 import { t, tAantal } from '@/shared/i18n';
 import { space } from '@/shared/theme';
 import {
@@ -158,6 +161,8 @@ function Genereren({
   const [bezig, setBezig] = useState<number | null>(null);
   const [fout, setFout] = useState<string | null>(null);
   const [planKlaar, setPlanKlaar] = useState(false);
+  // Eén keuze voor alle stappen (QS8-990, besluit V1 en V2). Per stap bijstellen doe je bij het doel, met het potlood.
+  const dagen = useVerplichteDagen(leesRitme(doel.ritme));
 
   // ⚠️ In een ref zodat het opruimen van het effect hem kan stoppen. Zonder dit
   //    blijft de lus doortikken nadat het scherm weg is, en dan schrijft hij
@@ -261,6 +266,8 @@ function Genereren({
    */
   async function neemPlanOver(voorstellen: readonly VoorstelWeekdoel[]) {
     if (klok === null || voorstellen.length === 0) return;
+    const gekozen = dagen.eis(ALLES);
+    if (gekozen === null) return;
     setBezig(ALLES);
     setFout(null);
 
@@ -280,9 +287,7 @@ function Genereren({
       {
         goal_id: doel.id,
         milestone_id: mijlpaal.id,
-        title: eersteStap.title,
-        floor_text: eersteStap.floor_text,
-        ceiling_text: eersteStap.ceiling_text,
+        ...stapInvoer(eersteStap, gekozen),
       },
     );
 
@@ -296,11 +301,7 @@ function Genereren({
       const plan = await maakWeekplan(
         doel.id,
         mijlpaal.id,
-        rest.map((v) => ({
-          title: v.title,
-          floor_text: v.floor_text,
-          ceiling_text: v.ceiling_text,
-        })),
+        rest.map((v) => stapInvoer(v, gekozen)),
       );
 
       if (!plan.ok) {
@@ -321,6 +322,8 @@ function Genereren({
 
   async function voegToe(voorstel: VoorstelWeekdoel, index: number) {
     if (klok === null) return;
+    const gekozen = dagen.eis(index);
+    if (gekozen === null) return;
     setBezig(index);
     setFout(null);
 
@@ -333,9 +336,7 @@ function Genereren({
       {
         goal_id: doel.id,
         milestone_id: mijlpaal.id,
-        title: voorstel.title,
-        floor_text: voorstel.floor_text,
-        ceiling_text: voorstel.ceiling_text,
+        ...stapInvoer(voorstel, gekozen),
       },
     );
 
@@ -432,6 +433,7 @@ function Genereren({
             <Caption>{t('weekplan.overgenomen')}</Caption>
           ) : (
             <>
+              <Dagenkeuze {...dagen.velden} />
               <Button symbool="calendar-check"
                 variant="primair"
                 block
@@ -464,6 +466,7 @@ function Genereren({
                 {t('weekcoach.voeg_toe')}
               </Button>
             )}
+            {dagen.foutBij(index) === null ? null : <Caption danger>{dagen.foutBij(index)}</Caption>}
           </Card>
         ))}
 
@@ -497,6 +500,17 @@ function Genereren({
       <Caption>{t('weekcoach.duurt_even')}</Caption>
     </Card>
   );
+}
+
+/** Wat er van een voorstel een week wordt, met de dagen die de gebruiker koos. Eén vorm voor weekdoel en planstap. */
+function stapInvoer(voorstel: VoorstelWeekdoel, dagen: Dagvelden) {
+  return {
+    title: voorstel.title,
+    floor_text: voorstel.floor_text,
+    ceiling_text: voorstel.ceiling_text,
+    floor_days: dagen.floor_days,
+    ceiling_days: dagen.ceiling_days,
+  };
 }
 
 /**

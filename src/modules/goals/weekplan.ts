@@ -1,6 +1,5 @@
 import { t } from '../../shared/i18n';
 
-import type { Tables } from '../../lib/database.types';
 import { reportError } from '../../lib/observability';
 import { supabase } from '../../lib/supabase';
 import { type Gebruikerscyclus, type UserClock } from '../../shared/time';
@@ -10,11 +9,13 @@ import { huidigeCyclus } from './cycles';
 
 import {
   meldingBijReden,
+  meldingZonderDagen,
+  planstapWijzigSchema,
   weekplanSchema,
-  weekplanstapSchema,
+  type PlanstapWijziging,
   type WeekplanInvoer,
-  type WeekplanstapInvoer,
 } from './weekplan-schemas';
+import { weekplanDb, type Weekplanstap } from './weekplan.tijdelijk';
 
 /**
  * Het weekplan — QS8-203, migratie 0138.
@@ -34,7 +35,7 @@ import {
  *    de afdwinging zit in RLS.
  */
 
-export type Weekplanstap = Tables<'weekly_plan_steps'>;
+export type { Weekplanstap };
 
 /**
  * ⚠️ Sorteren op drie kolommen en niet op één. `order_index` is niet uniek per
@@ -58,7 +59,7 @@ function opVolgorde<T extends { order_index: number; created_at: string; id: str
  * ingeschoven worden.
  */
 export async function fetchWeekplan(goalId: string): Promise<readonly Weekplanstap[]> {
-  const { data, error } = await supabase()
+  const { data, error } = await weekplanDb()
     .from('weekly_plan_steps')
     .select('*')
     .eq('goal_id', goalId)
@@ -92,7 +93,7 @@ export async function fetchWeekplan(goalId: string): Promise<readonly Weekplanst
 export async function fetchIngeschovenDezeCyclus(
   cyclus: Gebruikerscyclus,
 ): Promise<ReadonlySet<string>> {
-  const { data, error } = await supabase()
+  const { data, error } = await weekplanDb()
     .from('weekly_plan_steps')
     .select('weekly_goal_id')
     .eq('activated_cycle', cyclus.startDate)
@@ -144,14 +145,16 @@ export async function maakWeekplan(
     title: stap.title,
     floor_text: stap.floor_text,
     ceiling_text: stap.ceiling_text,
+    floor_days: stap.floor_days,
+    ceiling_days: stap.ceiling_days,
     ai_generated: true,
   }));
 
-  const { data, error } = await supabase().from('weekly_plan_steps').insert(rijen).select('*');
+  const { data, error } = await weekplanDb().from('weekly_plan_steps').insert(rijen).select('*');
 
   if (error) {
     reportError(error, 'weekplan.create', { goal_id: goalId });
-    return { ok: false, melding: t('weekplan.opslaan_mislukt') };
+    return { ok: false, melding: meldingZonderDagen(error) ?? t('weekplan.opslaan_mislukt') };
   }
 
   // ⚠️ PostgREST belooft de rijvolgorde van een insert niet. Zelfde valkuil als
@@ -161,7 +164,7 @@ export async function maakWeekplan(
 
 /** Het hoogste volgnummer dat dit doel al gebruikt; 0 als er nog niets ligt. */
 async function hoogsteVolgnummer(goalId: string): Promise<number> {
-  const { data, error } = await supabase()
+  const { data, error } = await weekplanDb()
     .from('weekly_plan_steps')
     .select('order_index')
     .eq('goal_id', goalId)
@@ -187,22 +190,22 @@ async function hoogsteVolgnummer(goalId: string): Promise<number> {
  */
 export async function stelWeekplanstapBij(
   id: string,
-  invoer: Pick<WeekplanstapInvoer, 'title' | 'floor_text' | 'ceiling_text'>,
+  invoer: PlanstapWijziging,
 ): Promise<Resultaat<Weekplanstap>> {
-  const gevalideerd = weekplanstapSchema
-    .pick({ title: true, floor_text: true, ceiling_text: true })
-    .safeParse(invoer);
+  const gevalideerd = planstapWijzigSchema.safeParse(invoer);
 
   if (!gevalideerd.success) {
     return { ok: false, melding: invoerfout(gevalideerd.error, t('doel.invoer')) };
   }
 
-  const { data, error } = await supabase()
+  const { data, error } = await weekplanDb()
     .from('weekly_plan_steps')
     .update({
       title: gevalideerd.data.title,
       floor_text: gevalideerd.data.floor_text,
       ceiling_text: gevalideerd.data.ceiling_text,
+      floor_days: gevalideerd.data.floor_days,
+      ceiling_days: gevalideerd.data.ceiling_days,
     })
     .eq('id', id)
     .is('activated_cycle', null)
@@ -211,7 +214,7 @@ export async function stelWeekplanstapBij(
 
   if (error) {
     reportError(error, 'weekplan.update');
-    return { ok: false, melding: t('weekplan.opslaan_mislukt') };
+    return { ok: false, melding: meldingZonderDagen(error) ?? t('weekplan.opslaan_mislukt') };
   }
 
   // ⚠️ Geen rij terug is hier géén fout van de verbinding maar een weigering:
@@ -226,7 +229,7 @@ export async function stelWeekplanstapBij(
 
 /** Gooit een geplande stap weg. Een verbruikte stap weigert RLS. */
 export async function verwijderWeekplanstap(id: string): Promise<Resultaat<true>> {
-  const { data, error } = await supabase()
+  const { data, error } = await weekplanDb()
     .from('weekly_plan_steps')
     .delete()
     .eq('id', id)

@@ -80,6 +80,16 @@ export function dagenUitKeuze(
   };
 }
 
+/**
+ * Zijn er dagen nodig die er nog niet zijn? — QS8-990.
+ *
+ * ⚠️ Dezelfde regel als de trigger `weekplanstap_heeft_dagen()` in 0367. Hier is het een zin bij het veld in plaats
+ *    van een weigering na het opslaan. `tests/rls/planstap-dagen.test.ts` legt de twee naast elkaar.
+ */
+export function dagenOntbreken(ritme: Ritme, dagen: Dagvelden): boolean {
+  return ritme !== 'weekly' && dagen.ceiling_days === null;
+}
+
 export interface Dagoptie {
   readonly waarde: string;
   readonly label: string;
