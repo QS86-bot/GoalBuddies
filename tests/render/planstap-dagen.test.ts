@@ -63,11 +63,17 @@ const VLOER_NODIG = 'Kies hoeveel dagen je minstens wilt halen.';
 const GEVOLG =
   'Vanaf 3 dagen telt je week mee en loopt je reeks door. Zonder plafond levert de week 1 punt op, ook als je meer dagen afvinkt.';
 
-/** Kiest `optie` in de keuzelijst met dit label. */
+/** Kiest `optie` in de keuze met dit label. Boven drie opties is dat een uitklaplijst, die eerst open moet (QS8-1018). */
 async function kies(label: string, optie: string) {
-  const groep = [...document.querySelectorAll<HTMLElement>('[role="radiogroup"]')].find((g) =>
-    g.getAttribute('aria-label')?.startsWith(label),
-  );
+  const zoek = () =>
+    [...document.querySelectorAll<HTMLElement>('[role="radiogroup"]')].find((g) => g.getAttribute('aria-label')?.startsWith(label));
+  if (!zoek()) {
+    const veld = [...document.querySelectorAll<HTMLElement>('[role="button"][aria-expanded="false"]')].find((k) =>
+      k.getAttribute('aria-label')?.startsWith(label),
+    );
+    if (veld) await act(async () => veld.click());
+  }
+  const groep = zoek();
   if (!groep) throw new Error(`Geen keuzelijst "${label}".`);
   const knop = [...groep.querySelectorAll<HTMLElement>('[role="radio"]')].find((r) => r.textContent === optie);
   if (!knop) throw new Error(`Geen optie "${optie}" bij "${label}".`);
