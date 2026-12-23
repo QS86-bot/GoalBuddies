@@ -55,7 +55,7 @@ export default function GroepTab() {
   const groepen = data?.groepen;
 
   return (
-    <Screen title={t('groepen.titel')} kop={<Paginakop titel={t('groepen.titel')} />}>
+    <Screen title={t('groepen.titel')} kop={<Paginakop titel={t('groepen.titel')} acties={<Kopacties toonAanmaken={groepen?.length !== 0} toonKlassementen={(groepen?.length ?? 0) > 0} />} />}>
       {/*
         ⚠️ Sinds QS8-148 staat deze kaart óók op het hoofdscherm, uit één
            component met één hook. Twee kopieën zouden na de eerste wijziging
@@ -79,8 +79,6 @@ export default function GroepTab() {
       >
         {(lijst) => (
           <>
-            {/* ⚠️ Alleen als er een groep is: zonder groep valt er niets te kiezen. Of er klassementen zijn bepaalt de database, niet dit scherm. */}
-            <AlleKlassementenKnop />
             {lijst.secties === null ? (
             <Kaarten groepen={lijst.groepen} />
           ) : (
@@ -94,7 +92,7 @@ export default function GroepTab() {
         )}
       </AsyncView>
 
-      <Groepsacties toonAanmaken={groepen?.length !== 0} />
+      <Groepsacties />
     </Screen>
   );
 }
@@ -131,38 +129,38 @@ function Sectie({ sectie }: { readonly sectie: Groepsectie }) {
 }
 
 /**
+ * De symboolknoppen naast de paginatitel — QS8-1000.
+ *
+ * ⚠️ Groep maken is weg alleen als de lijst geladen is en leeg: dan staat hij in de lege staat. Tijdens laden en bij een
+ *    fout blijft hij staan. De klassementen staan er alleen als er een groep is; of er klassementen zijn bepaalt de
+ *    database, niet dit scherm. Mensen zoeken (QS8-231) blijft de derde weg naar binnen.
+ */
+function Kopacties({ toonAanmaken, toonKlassementen }: { readonly toonAanmaken: boolean; readonly toonKlassementen: boolean }) {
+  const router = useRouter();
+  return (
+    <>
+      {toonKlassementen ? <AlleKlassementenKnop /> : null}
+      <Pictogramknop glyph="magnify" accessibilityLabel={t('groepen.mensen_zoeken')} onPress={() => router.push('/mensen/zoek')} />
+      {toonAanmaken ? <Pictogramknop glyph="plus" accessibilityLabel={t('groepen.aanmaken')} onPress={() => router.push('/groep/nieuw')} /> : null}
+    </>
+  );
+}
+
+/**
  * De knoppen onder de lijst. Los van `GroepTab`, want dat scherm zat op de
  * grens van regel 15 en QS8-705 voegde er regels aan toe.
  */
-function Groepsacties({ toonAanmaken }: { readonly toonAanmaken: boolean }) {
+function Groepsacties() {
   const router = useRouter();
 
   return (
     <>
-      {/* Weg alleen als de lijst geladen is en leeg: dan staat hij in de lege staat. Tijdens laden en bij een fout blijft hij staan. */}
-      {toonAanmaken ? (
-        <Pictogramknop
-          glyph="plus"
-          block
-          tekst={t('groepen.aanmaken')}
-          accessibilityLabel={t('groepen.aanmaken')}
-          onPress={() => router.push('/groep/nieuw')}
-        />
-      ) : null}
       <Button variant="secundair" block onPress={() => router.push('/groep/deelnemen')}>
         {t('groepen.heb_code')}
       </Button>
       <Button variant="stil" block onPress={() => router.push('/groep/ontdek')}>
         {t('groepen.ontdekken')}
       </Button>
-
-      {/*
-        ⚠️ QS8-231. Onderaan en niet bovenaan: wie hier komt heeft meestal al een
-           groep of een link. Zoeken is de derde weg naar binnen en niet de
-           eerste — en een lijst met vreemden bovenaan het scherm zou dit
-           tabblad iets anders maken dan het is.
-      */}
-      <Pictogramknop glyph="magnify" accessibilityLabel={t('groepen.mensen_zoeken')} onPress={() => router.push('/mensen/zoek')} />
     </>
   );
 }
