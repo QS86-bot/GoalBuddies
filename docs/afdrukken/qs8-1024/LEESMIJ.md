@@ -23,3 +23,17 @@ De blokken, van boven naar beneden:
 6. Bevestiging (`src/shared/ui/Bevestiging.tsx`).
 
 De losse beelden staan in `varianten/` als `<variant>-<B|C>-<donker|licht>.png`.
+
+## Definitief (na het besluit: MC 1a, 2a, 3a)
+
+Quinten koos `rij`: één rij, links, 8 px, op het midden, met de microfoon vooraan; een pijl aan de rand gaat uit en
+blijft grijs staan; en één gedeelde `Knoppenrij` voor alles. De beelden in `definitief/` zijn gemaakt op een webexport
+van de branch, met dezelfde opstelling als hierboven (390 px, schaal 2, aanraakscherm, C = `baai`). Het proefscherm
+gebruikt nu de echte `Field` met `knoppen` en `onderschrift` en de echte `Knoppenrij`. De hoekradius is die van `main`;
+QS8-1026 wijzigt hem apart.
+
+Begin bij `definitief/overzicht.png`: B donker, B licht, C donker, C licht. De losse beelden zijn
+`definitief/<B|C>-<donker|licht>.png`.
+
+⚠️ Een waarneming en geen besluit: bij een mijlpaal passen op 390 px vijf symboolknoppen en "Verwijderen" niet op één
+regel, dus "Verwijderen" slaat om naar de tweede regel. Dat is het omslaan van MC 1a. Op 320 px is het niet bekeken.

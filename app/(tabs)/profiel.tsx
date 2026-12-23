@@ -27,6 +27,7 @@ import {
   useAsync,
   zetMeldingWacht,
   Sectie,
+  knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 import { VragenlijstIngang } from '@/schermen/vragenlijst';
@@ -359,7 +360,8 @@ const styles = StyleSheet.create({
   blokken: { gap: space.blokGap + 3 },
   kop: { flexDirection: 'row', gap: space.blokGap, alignItems: 'center' },
   kopTekst: { gap: 2, flex: 1 },
-  keuzes: { flexDirection: 'row', gap: space.blokGap - 3, flexWrap: 'wrap' },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  keuzes: knoppenrij,
 });
 
 // ⚠️ QS8-705: een renderfout op dit tabblad is een foutstaat met herstelknop en

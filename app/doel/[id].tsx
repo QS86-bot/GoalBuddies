@@ -149,9 +149,11 @@ import {
   Regellijst,
   Sectie,
   useHulpvraagVerborgen,
+  knoppenrij,
   useAsync,
   useAsyncMetTerugval,
   Weekplanblok,
+  Knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -831,11 +833,13 @@ function Beloning({
         value={tekst}
         onChangeText={setTekst}
         placeholder={t('beloning.voorbeeld')}
+        error={fout ?? undefined}
+        knoppen={
+          <Button symbool="content-save-outline" busy={bezig} onPress={() => void bewaar()}>
+            {t('beloning.vastleggen')}
+          </Button>
+        }
       />
-      {fout === null ? null : <Caption danger>{fout}</Caption>}
-      <Button symbool="content-save-outline" busy={bezig} onPress={() => void bewaar()}>
-        {t('beloning.vastleggen')}
-      </Button>
     </Card>
   );
 }
@@ -1072,16 +1076,20 @@ function StuurlozeStrafKeuze({
             onKies={onKies}
             hint={gekozen === undefined ? t('stuurloos.kies_eerst') : undefined}
           />
-          <Button variant="primair" busy={bezig} disabled={gekozen === undefined} onPress={onAanwijzen}>
-            {t('stuurloos.aanwijzen')}
-          </Button>
         </>
       ) : (
         <Body muted>{t('stuurloos.niemand')}</Body>
       )}
-      <Button variant="stil" onPress={onAfwikkelen}>
-        {t('stuurloos.afwikkelen')}
-      </Button>
+      <Knoppenrij>
+        {mensen.length === 0 ? null : (
+          <Button variant="primair" busy={bezig} disabled={gekozen === undefined} onPress={onAanwijzen}>
+            {t('stuurloos.aanwijzen')}
+          </Button>
+        )}
+        <Button variant="stil" onPress={onAfwikkelen}>
+          {t('stuurloos.afwikkelen')}
+        </Button>
+      </Knoppenrij>
       {fout === null ? null : <Caption danger>{fout}</Caption>}
     </Card>
   );
@@ -2257,21 +2265,20 @@ export function Mijlpalen({
                   </Button>
                 )}
 
-                {i === 0 ? null : (
-                  <Pictogramknop
-                    glyph="arrow-up"
-                    accessibilityLabel={t('mijlpalenblok.omhoog_label', { titel: m.title })}
-                    onPress={() => void schuif(m.id, 'omhoog')}
-                  />
-                )}
+                {/* ⚠️ Aan de rand uit en niet weg (QS8-1024, MC 2a): anders staan potlood en prullenbak per regel elders. */}
+                <Pictogramknop
+                  glyph="arrow-up"
+                  accessibilityLabel={t('mijlpalenblok.omhoog_label', { titel: m.title })}
+                  disabled={i === 0}
+                  onPress={() => void schuif(m.id, 'omhoog')}
+                />
 
-                {i === mijlpalen.length - 1 ? null : (
-                  <Pictogramknop
-                    glyph="arrow-down"
-                    accessibilityLabel={t('mijlpalenblok.omlaag_label', { titel: m.title })}
-                    onPress={() => void schuif(m.id, 'omlaag')}
-                  />
-                )}
+                <Pictogramknop
+                  glyph="arrow-down"
+                  accessibilityLabel={t('mijlpalenblok.omlaag_label', { titel: m.title })}
+                  disabled={i === mijlpalen.length - 1}
+                  onPress={() => void schuif(m.id, 'omlaag')}
+                />
 
                 {/*
                   ⚠️ **De knop bij `wijzigMijlpaal()`, die tot 28-08 ontbrak.**
@@ -2572,21 +2579,23 @@ function WeekplanstapBewerken({
       <Sectie kop={t('weekplan.bewerken_kop')} />
       <Field label={t('weekplan.titel')} value={titel} onChangeText={setTitel} />
       <Field label={t('weekplan.vloer')} value={vloer} onChangeText={setVloer} multiline />
-      <Field label={t('weekplan.plafond')} value={plafond} onChangeText={setPlafond} multiline />
+      <Field
+        label={t('weekplan.plafond')}
+        value={plafond}
+        onChangeText={setPlafond}
+        multiline
+        knoppen={
+          <>
+            <Button symbool="content-save-outline" variant="primair" busy={bezig} disabled={titel.trim().length < 3} onPress={() => void bewaar()}>
+              {t('weekplan.bewaren')}
+            </Button>
+            <Button variant="stil" disabled={bezig} onPress={onAnnuleer}>
+              {t('weekplan.annuleren')}
+            </Button>
+          </>
+        }
+      />
       {fout === null ? null : <Caption danger>{fout}</Caption>}
-      <View style={styles.knoppen}>
-        <Button symbool="content-save-outline"
-          variant="primair"
-          busy={bezig}
-          disabled={titel.trim().length < 3}
-          onPress={() => void bewaar()}
-        >
-          {t('weekplan.bewaren')}
-        </Button>
-        <Button variant="stil" disabled={bezig} onPress={onAnnuleer}>
-          {t('weekplan.annuleren')}
-        </Button>
-      </View>
     </View>
   );
 }
@@ -3508,6 +3517,7 @@ const styles = StyleSheet.create({
   pauzes: { gap: space.blokGap - 3 },
   pauze: { gap: 2 },
   pauzeForm: { gap: space.blokGap - 3 },
-  knoppen: { flexDirection: 'row', gap: space.blokGap - 3, alignItems: 'center' },
-  knoppenRij: { flexDirection: 'row', flexWrap: 'wrap', gap: space.blokGap - 3, alignItems: 'center' },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  knoppen: knoppenrij,
+  knoppenRij: knoppenrij,
 });

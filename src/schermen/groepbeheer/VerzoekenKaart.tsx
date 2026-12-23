@@ -4,7 +4,7 @@ import { useProfiel } from '@/modules/auth';
 import { beslisVerzoek, fetchOpenstaandeVerzoeken, type Verleden } from '@/modules/buddies';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { toonKlokDatum, type TimeZone } from '@/shared/time';
-import { Body, Button, Caption, Card, Sectie, useAsync } from '@/shared/ui';
+import { Body, Button, Caption, Card, Sectie, useAsync, Knoppenrij } from '@/shared/ui';
 
 import type { BeheerContext } from './context';
 
@@ -95,12 +95,14 @@ export function VerzoekenKaart({ ctx }: { readonly ctx: BeheerContext }) {
             {/* ⚠️ Alleen voor de zone waarin een datum getoond wordt; zonder profiel de zin zónder datum (regel 7). */}
             <EerderLid eerder={verzoek.eerder} tz={profiel?.tz ?? null} />
             <Body muted>{verzoek.bericht ?? t('ontdek.zonder_bericht')}</Body>
-            <Button variant="primair" block busy={bezig} onPress={() => void beslis(verzoek.id, 'accepted')}>
-              {t('ontdek.aannemen')}
-            </Button>
-            <Button variant="stil" block busy={bezig} onPress={() => void beslis(verzoek.id, 'declined')}>
-              {t('ontdek.afwijzen')}
-            </Button>
+            <Knoppenrij>
+              <Button variant="primair" busy={bezig} onPress={() => void beslis(verzoek.id, 'accepted')}>
+                {t('ontdek.aannemen')}
+              </Button>
+              <Button variant="stil" busy={bezig} onPress={() => void beslis(verzoek.id, 'declined')}>
+                {t('ontdek.afwijzen')}
+              </Button>
+            </Knoppenrij>
           </Card>
         ))}
       </Sectie>
