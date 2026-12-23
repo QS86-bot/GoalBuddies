@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { apparaatTijdzone, isGeldigeTijdzone, localDateIn, lokaalUur, utcFromZoned } from './zoned';
+import { addDays, apparaatTijdzone, etmaalTot, isGeldigeTijdzone, localDateIn, lokaalUur, toIsoDate, utcFromZoned } from './zoned';
 
 /**
  * (De tests van `klokTijd` zijn op 03-09-2026 mee verhuisd naar
@@ -216,5 +216,32 @@ describe('lokaalUur', () => {
   it('volgt de wissel naar zomertijd: hetzelfde UTC-uur schuift een uur', () => {
     expect(lokaalUur('Europe/Amsterdam', new Date('2026-03-28T22:30:00Z'))).toBe(23); // CET
     expect(lokaalUur('Europe/Amsterdam', new Date('2026-03-29T22:30:00Z'))).toBe(0); // CEST
+  });
+});
+
+describe('etmaalTot — QS8-938', () => {
+  it('eindigt op het gevraagde uur in de zone van de gebruiker, in twee zones', () => {
+    expect(etmaalTot('Europe/Amsterdam', toIsoDate(2026, 12, 23), 20)).toEqual({
+      van: new Date('2026-12-22T19:00:00Z'),
+      tot: new Date('2026-12-23T19:00:00Z'),
+    });
+    expect(etmaalTot('Asia/Tokyo', toIsoDate(2026, 12, 23), 20)).toEqual({
+      van: new Date('2026-12-22T11:00:00Z'),
+      tot: new Date('2026-12-23T11:00:00Z'),
+    });
+  });
+
+  it('sluit elke dag van het jaar precies aan op de vorige, ook over een klokwissel', () => {
+    for (const tz of ['Europe/Amsterdam', 'America/Los_Angeles', 'Asia/Tokyo']) {
+      let vorige = etmaalTot(tz, toIsoDate(2026, 1, 1), 20);
+      const lengtes = new Set<number>();
+      for (let dag = 1; dag < 365; dag += 1) {
+        const nu = etmaalTot(tz, addDays(toIsoDate(2026, 1, 1), dag), 20);
+        expect(nu.van).toEqual(vorige.tot);
+        lengtes.add((nu.tot.getTime() - nu.van.getTime()) / 3_600_000);
+        vorige = nu;
+      }
+      expect([...lengtes].sort()).toEqual(tz === 'Asia/Tokyo' ? [24] : [23, 24, 25]);
+    }
   });
 });

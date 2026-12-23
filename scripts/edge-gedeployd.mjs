@@ -100,7 +100,7 @@ const TIMEOUT_MS = 30_000;
  *    `_shared` hoort hier te staan; `tests/scripts/edge-gedeployd.test.ts` wordt
  *    rood zodra een functie wel in de repo staat en hier niet.
  */
-export const FUNCTIES = ['rollover', 'notificaties', 'doelcoach', 'koppelen'];
+export const FUNCTIES = ['rollover', 'notificaties', 'doelcoach', 'koppelen', 'todo-voorstellen'];
 
 /** Wat er ontbreekt, in de bewoording die de lezer naar het goede token stuurt. */
 export const TOKEN_ONTBREEKT = [

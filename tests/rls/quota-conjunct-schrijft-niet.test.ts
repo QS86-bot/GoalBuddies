@@ -331,6 +331,8 @@ describe.skipIf(!rlsTestsConfigured)('de quota-conjunct schrijft niet', () => {
     async () => {
       const PLAFOND = 500;
       const doelId = await doelVan('QUOTA afvinkingen');
+      // De vorige week: een dag na vandaag weigert 0418 met 23514, vóór de policy.
+      const afvinkweek = addDays(cyclus, -7);
 
       // ⚠️ **Zeven per weekdoel en geen achtste.** `afvinking_binnen_de_cyclus()`
       //    keert níet vroeg terug bij een lege `auth.uid()` — hij eist altijd dat
@@ -347,7 +349,7 @@ describe.skipIf(!rlsTestsConfigured)('de quota-conjunct schrijft niet', () => {
             Array.from({ length: nodig }, (_, i) => ({
               goal_id: doelId,
               title: `afvinkhaak ${i}`,
-              cycle_start_date: cyclus,
+              cycle_start_date: afvinkweek,
             })),
           )
           .select('id'),
@@ -367,7 +369,7 @@ describe.skipIf(!rlsTestsConfigured)('de quota-conjunct schrijft niet', () => {
         Array.from({ length: hoeveel }, (_, i) => {
           const haak = bron[Math.floor(i / perWeekdoel)];
           if (haak === undefined) throw new Error(`te weinig weekdoelen voor rij ${i}`);
-          return { weekly_goal_id: haak, local_date: addDays(cyclus, i % perWeekdoel) };
+          return { weekly_goal_id: haak, local_date: addDays(afvinkweek, i % perWeekdoel) };
         });
 
       moetLukken(

@@ -42,8 +42,17 @@ export {
 } from './deling';
 
 export {
+  bevestigDelen,
+  deelweg,
+  fetchDeelbevestigingen,
+  koppelvraag,
+  type Deelstand,
+} from './deelbevestiging';
+
+export {
   beginfase,
   deelbaarBericht,
+  deelbareKaart,
   deelbareUitnodiging,
   uitnodigingsBericht,
   type Beginfase,
@@ -53,12 +62,14 @@ export {
   fetchProfielDoelen,
   fetchProfielGroepen,
   fetchProfielVanLid,
+  fetchProfielWeekdoelen,
   isEigenTab,
   profielTabs,
   type GedeeldeGroep,
   type LidProfiel,
   type ProfielDoel,
   type ProfielTab,
+  type ProfielWeekdoel,
 } from './profiel';
 
 export {
@@ -88,6 +99,7 @@ export {
   actieVoor,
   lidmaatschapStand,
   titelIsVerlopen,
+  toontDoelen,
   uitnodigingsStand,
   type Actie,
   type LidmaatschapStand,
@@ -141,6 +153,18 @@ export {
   zoekBuddies,
 } from './wachtrij';
 
+export { fetchDezeWeek, type DezeWeekPerLid } from './deze-week';
+export { fetchPauzes, type PauzePerLid } from './pauzes';
+export { fetchGroepXp, type NiveauPerLid } from './groep-xp';
+export {
+  fetchGroepstoestemmingen,
+  legStandaardVast,
+  zetGroepstoestemming,
+  TOESTEMMING_TEKSTVERSIE,
+  type Toestemmingsantwoord,
+  type Groepstoestemming,
+  type Herkomst,
+} from './toestemming';
 export {
   blokkeer,
   deblokkeer,
@@ -166,6 +190,19 @@ export {
 export { fetchKettingStand } from './ketting';
 
 export {
+  GOEDKEURING_REDENEN,
+  goedkeuringMeldingen,
+  zetGroepsgoedkeuring,
+  type GoedkeuringReden,
+} from './goedkeuring-zet';
+export {
+  goedkeuringPoort,
+  leesGoedkeuringVerplicht,
+  type GoedkeuringGroep,
+  type GoedkeuringPoort,
+} from './goedkeuring-poort';
+
+export {
   fetchGroepsteller,
   fetchKlassement,
   fetchUitnodigingWeg,
@@ -173,6 +210,10 @@ export {
   kanKlassementZetten,
   klikKlassementUitnodigingWeg,
   toonKlassementUitnodiging,
+  toonVindbaarZin,
+  kijkerOntbreekt,
+  leesVanafJa,
+  vervaltBijArchiveren,
   klassementPlek,
   type KlassementPlek,
   type KlassementUitkomstVorm,
@@ -272,6 +313,7 @@ export {
   seizoenscadansLabels,
   OMSCHRIJVING_MAX,
   toonCode,
+  UITDAGING_REGELS_MAX,
   uitnodigingsLink,
   voertaalLabels,
   VOERTALEN,
@@ -310,6 +352,18 @@ export {
 export type { GevondenPersoon } from './zoeken';
 
 export { fetchGroepGedempt, zetGroepGedempt } from './demping';
+export {
+  fetchMijnPorren,
+  fetchPorbareLeden,
+  geefPor,
+  fetchPorpushAan,
+  fetchPorrenUit,
+  zetPorrenGezien,
+  zetPorrenUit,
+  type MijnPor,
+  type PorbaarLid,
+  type PorUitkomst,
+} from './porren';
 export { deelPrestatie, leesDeelUitslag, type DeelUitslag } from './prestatie-delen';
 export {
   groepeerKlassementen,
@@ -320,3 +374,6 @@ export {
   type KlassementenRij,
   type Klassementregel,
 } from './klassementen-vorm';
+export { fetchUitdaging, meldUitdaging, startUitdaging, stopUitdaging } from './uitdaging';
+export { bannervorm, meldbareUitdaging, type Bannervorm, type Uitdaging, type Uitdagingstand } from './uitdaging-vorm';
+export { uitdagingseinde, uitdagingsstarten } from './periods';

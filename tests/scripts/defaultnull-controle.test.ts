@@ -238,14 +238,19 @@ describe('het oordeel', () => {
 });
 
 describe('het echte register', () => {
-  it('draagt achttien rijen, en elke rij wijst naar een bestand dat bestaat', () => {
+  it('draagt vierentwintig rijen, en elke rij wijst naar een bestand dat bestaat', () => {
     const rijen = Object.entries(GEEN_AANROEPER_STUURT_NULL);
 
     // 📏 Gemeten op 24-09-2026 tegen een lokaal schema op `0298`: 24 argumenten
     //    met `DEFAULT NULL`, waarvan 8 gecorrigeerd en 16 met een reden.
     // 📏 09-12-2026 (QS8-869, lokaal schema op `0358`): 26 argumenten, 18 met een reden — de cursor van
     //    `mijn_klassementen` (`p_na_at`, `p_na_id`) kwam erbij.
-    expect(rijen).toHaveLength(18);
+    // 22-12-2026 (QS8-977, `0368`): `neem_aandeel.p_antwoord` erbij.
+    // 📏 22-12-2026 (QS8-925, lokaal schema op `0370`): 27 argumenten, 19 met een reden — `mijn_groepstoestemmingen.p_group_id`.
+    // 📏 23-12-2026 (QS8-952, lokaal schema op `0396`): `mijn_proefplan.p_sleutel` kwam erbij.
+    // 📏 23-12-2026 (QS8-935, lokaal schema op `0397`): `start_groepsuitdaging.p_regels` kwam erbij.
+    // 📏 23-12-2026 (QS8-948, lokaal schema op `0398`): `meld_uitdaging.p_toelichting` kwam erbij.
+    expect(rijen).toHaveLength(24);
 
     for (const [sleutel, rij] of rijen) {
       expect(existsSync(rij.bestand), `${sleutel} wijst naar ${rij.bestand}`).toBe(true);

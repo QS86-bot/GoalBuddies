@@ -9,10 +9,12 @@ import { space, useTheme, vorm } from '@/shared/theme';
 import { AsyncView, Body, Caption, Card, focusRing, Subheading } from '@/shared/ui';
 import { Symboolrondje } from '@/shared/ui/Symboolrondje';
 import { heeftGrofteWijzer, raakminimum } from '@/shared/ui/raakmaat';
+import { PorInstelling } from '@/schermen/porren/PorInstelling';
 import { Uiterlijkscherm } from '@/schermen/uiterlijk';
 import { VragenlijstIngang } from '@/schermen/vragenlijst';
 
 import { AccountVerwijderen, Avatarkaart, Naamkaart } from './AccountPaneel';
+import { GroepstoestemmingPaneel } from './GroepstoestemmingPaneel';
 import { InstallerenPaneel } from './InstallerenPaneel';
 import {
   GroepsProfielIngang,
@@ -28,6 +30,7 @@ import {
   Meldingen,
   MeldingsoortenInstelling,
   StilleUrenInstelling,
+  MeldingsrustInstelling,
 } from './MeldingenPaneel';
 import {
   TaalInstelling,
@@ -108,6 +111,7 @@ function MeldingenPaneel({ p, zet }: PaneelProps) {
         onOpgeslagen={zet}
       />
       <MeldingsoortenInstelling profiel={p} userId={p.id} onOpgeslagen={zet} />
+      <MeldingsrustInstelling profiel={p} userId={p.id} onOpgeslagen={zet} />
       <StilleUrenInstelling profiel={p} userId={p.id} onOpgeslagen={zet} />
     </>
   );
@@ -118,6 +122,8 @@ function PrivacyPaneel({ p, zet }: PaneelProps) {
     <>
       <VindbaarInstelling profiel={p} userId={p.id} onOpgeslagen={zet} />
       <GroepsProfielIngang />
+      <GroepstoestemmingPaneel />
+      <PorInstelling />
       <BuddyBijdrage userId={p.id} />
       <Blokkades />
       <OrganisatieIngang />

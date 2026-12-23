@@ -1,4 +1,4 @@
-import type { Weekdoel } from '@/modules/goals';
+import { MAX_DAGEN_PER_WEEK, teltDagen, type Weekdoel } from '@/modules/goals';
 import type { IsoDate, Nachtuilvenster } from '@/shared/time';
 
 /**
@@ -45,8 +45,9 @@ export interface NachtuilVraag {
 }
 
 function nogNietVol(w: Weekdoel, dagen: NachtuilInvoer['dagenInDieWeek']): boolean {
-  if (w.ceiling_days === null) return false;
-  return (dagen?.get(w.id)?.length ?? 0) < w.ceiling_days;
+  if (!teltDagen(w)) return false;
+  // Zonder plafond kan er een dag bij tot de week vol is (QS8-991).
+  return (dagen?.get(w.id)?.length ?? 0) < (w.ceiling_days ?? MAX_DAGEN_PER_WEEK);
 }
 
 /** De vraag, of `null` als er niets te vragen is. */
@@ -64,7 +65,7 @@ export function nachtuilVraag(p: NachtuilInvoer): NachtuilVraag | null {
   const afvinkbaar = kandidaten.filter(
     (w) => afgevinktGisteren.has(w.id) || nogNietVol(w, p.dagenInDieWeek),
   );
-  const afTeRonden = venster.vorigeCyclus ? kandidaten.filter((w) => w.ceiling_days === null) : [];
+  const afTeRonden = venster.vorigeCyclus ? kandidaten.filter((w) => !teltDagen(w)) : [];
 
   if (afvinkbaar.length === 0 && afTeRonden.length === 0) return null;
 

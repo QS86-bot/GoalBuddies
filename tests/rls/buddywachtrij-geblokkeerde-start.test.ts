@@ -47,6 +47,8 @@ function zetOpDeWachtrij(gebruikers: readonly TestUser[], categorie: string): vo
       select g.u, 'geblokkeerde-start-' || g.ord, '${categorie}', current_date + 40
       from gebruiker g
       returning id, owner_id
+    ), antwoord as (
+      insert into doel_gevoeligheid (goal_id, user_id, antwoord) select id, owner_id, 'nee' from nieuw
     )
     insert into goal_match_queue (goal_id, user_id, status, created_at, expires_at)
     select n.id, n.owner_id, 'wachtend',
@@ -66,7 +68,9 @@ function rij(wie: TestUser, categorie: string, minutenGeleden: number, verlopen 
     with nieuw as (
       insert into goals (owner_id, title, category, target_date)
       values ('${wie.id}', 'geblokkeerde-start-direct', '${categorie}', current_date + 40)
-      returning id
+      returning id, owner_id
+    ), antwoord as (
+      insert into doel_gevoeligheid (goal_id, user_id, antwoord) select id, owner_id, 'nee' from nieuw
     )
     insert into goal_match_queue (goal_id, user_id, status, created_at, expires_at)
     select id, '${wie.id}', 'wachtend', now() - make_interval(mins => ${minutenGeleden}),

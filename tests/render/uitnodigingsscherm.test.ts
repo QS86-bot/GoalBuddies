@@ -28,6 +28,8 @@ const mocks = vi.hoisted(() => ({
     onboarded_at: string | null;
   } | null,
   uitnodiging: undefined as unknown,
+  /** Gezet: het scherm krijgt dit databaseantwoord via de échte `fetchUitnodiging()`. */
+  rpcAntwoord: undefined as unknown,
   uitnodigingFout: false,
   lidmaatschap: null as { status: string; user_id: string } | null,
   lidmaatschapFout: false,
@@ -35,12 +37,17 @@ const mocks = vi.hoisted(() => ({
   vergeet: undefined as unknown as Mock<(...a: unknown[]) => unknown>,
   bewaar: undefined as unknown as Mock<(...a: unknown[]) => unknown>,
   slotAanroepen: 0,
+  zet: undefined as unknown as Mock<(...a: unknown[]) => unknown>,
 }));
 
 vi.mock('@/modules/auth', () => ({
   ROUTE_AANMELDEN: '/aanmelden',
   useSession: () => ({ session: mocks.sessie, loading: mocks.sessieLaadt }),
   useProfiel: () => ({ profiel: mocks.profiel }),
+}));
+
+vi.mock('@/lib/supabase', () => ({
+  supabase: () => ({ rpc: async () => ({ data: mocks.rpcAntwoord, error: null }) }),
 }));
 
 vi.mock('@/modules/buddies', async () => {
@@ -54,6 +61,9 @@ vi.mock('@/modules/buddies', async () => {
     zichtbaarheidUitleg: unknown;
     uitnodigingKlassementTekst: unknown;
   }>('@/modules/buddies/schemas');
+  const api = await vi.importActual<{ fetchUitnodiging: (c: string) => Promise<unknown> }>(
+    '@/modules/buddies/api',
+  );
   return {
     ...stand,
     ...toetreden,
@@ -71,15 +81,17 @@ vi.mock('@/modules/buddies', async () => {
     bewaarOpenstaandeUitnodiging: async (...a: unknown[]) => mocks.bewaar(...a),
     bewaarToegetredenGroep: async () => {},
     vergeetOpenstaandeUitnodiging: async (...a: unknown[]) => mocks.vergeet(...a),
-    fetchUitnodiging: async () => {
+    fetchUitnodiging: async (code: string) => {
       if (mocks.uitnodigingFout) throw new Error('netwerk');
-      return mocks.uitnodiging;
+      if (mocks.rpcAntwoord === undefined) return mocks.uitnodiging;
+      return api.fetchUitnodiging(code);
     },
     fetchMijnLidmaatschap: async () => {
       if (mocks.lidmaatschapFout) throw new Error('netwerk');
       return mocks.lidmaatschap;
     },
     neemDeel: (...a: unknown[]) => mocks.neemDeel(...a),
+    legStandaardVast: (...a: unknown[]) => mocks.zet(...a),
   };
 });
 
@@ -114,6 +126,7 @@ beforeEach(() => {
   mocks.sessieLaadt = false;
   mocks.profiel = { display_name: 'Jan', onboarded_at: '2026-01-01' };
   mocks.uitnodiging = GROEP;
+  mocks.rpcAntwoord = undefined;
   mocks.uitnodigingFout = false;
   mocks.lidmaatschap = null;
   mocks.lidmaatschapFout = false;
@@ -121,6 +134,7 @@ beforeEach(() => {
   mocks.vergeet = vi.fn().mockResolvedValue(undefined);
   mocks.bewaar = vi.fn((_code: unknown, wie: unknown) => wie);
   mocks.slotAanroepen = 0;
+  mocks.zet = vi.fn().mockResolvedValue(undefined);
   routeParams.code = 'ABC123456789';
   delete routeParams.van;
 });
@@ -186,6 +200,40 @@ describe('de uitnodigingspagina — de vier gevallen van QS8-708', () => {
     expect(s.tekst()).toContain(t('uitnodiging.leeg_titel'));
     expect(s.knoppen()).not.toContain(t('uitnodiging.deelnemen'));
     expect(mocks.neemDeel).not.toHaveBeenCalled();
+  });
+});
+
+describe('de uitnodigingspagina — een vaak geopende link (QS8-975, 0417)', () => {
+  // ⚠️ De naad tussen databaseantwoord en scherm. De RLS-suite bewijst dat er een kaart zonder
+  //    ledental komt; hier staat dat de bezoeker daar ook echt iets mee kan.
+  const ZUINIG = {
+    group_id: 'g-1',
+    group_name: 'Woensdagclub',
+    icon: null,
+    huddle_day: 3,
+    zichtbaarheid: 'open',
+    klassement_aan: true,
+    teamgroep: false,
+    detailed: false,
+    members: [],
+  };
+
+  it('toont zonder ledental de groep, de waarschuwing en de knop om een account te maken', async () => {
+    mocks.rpcAntwoord = ZUINIG;
+
+    const s = await open();
+
+    expect(s.tekst()).toContain('Woensdagclub');
+    expect(s.tekst()).toContain(t('uitnodiging.open_waarschuwing'));
+    expect(s.tekst()).toContain(t('uitnodiging.leden_onbekend', { dag: 'woensdag' }));
+    expect(s.tekst()).not.toMatch(/null|undefined|NaN|\{n\}/);
+    expect(s.knoppen()).toContain(t('uitnodiging.inloggen'));
+  });
+
+  it('toont het ledental zodra de server het wel meestuurt', async () => {
+    mocks.rpcAntwoord = { ...ZUINIG, member_count: 4 };
+
+    expect((await open()).tekst()).toContain(t('uitnodiging.leden_meer', { n: 4, dag: 'woensdag' }));
   });
 });
 
@@ -455,5 +503,44 @@ describe('de uitnodigingspagina — fouten', () => {
     expect(s.tekst()).toContain(t('uitnodiging.lid_onbekend'));
     expect(s.tekst()).not.toContain(t('uitnodiging.al_lid_titel'));
     expect(s.knoppen()).toContain(t('uitnodiging.deelnemen'));
+  });
+});
+
+// QS8-925: het ja van de standaard hoort bij de knop onder de uitleg, en nergens anders.
+describe('de uitnodigingspagina — de ruimere standaard van een nieuwe groep', () => {
+  it('toont de uitleg en legt na de knop een ja vast', async () => {
+    mocks.sessie = JAN;
+    mocks.uitnodiging = { ...GROEP, ruim_standaard: true };
+
+    const s = await open();
+    expect(s.tekst()).toContain(t('toestemming.punt_reeks'));
+    expect(s.tekst()).not.toContain(t('uitnodiging.uitleg_missen_beschermd'));
+    expect(s.tekst()).not.toContain(t('zichtbaarheid.beschermd_uitleg'));
+    expect(s.tekst()).toContain(t('zichtbaarheid.beschermd_uitleg_ruim'));
+    await s.klik(t('uitnodiging.deelnemen'));
+
+    expect(mocks.zet).toHaveBeenCalledWith('g-1');
+  });
+
+  it('in een bestaande groep: geen uitleg en geen ja', async () => {
+    mocks.sessie = JAN;
+
+    const s = await open();
+    expect(s.tekst()).not.toContain(t('toestemming.punt_reeks'));
+    await s.klik(t('uitnodiging.deelnemen'));
+
+    expect(mocks.neemDeel).toHaveBeenCalledTimes(1);
+    expect(mocks.zet).not.toHaveBeenCalled();
+  });
+
+  it('mislukt het deelnemen, dan is er geen ja', async () => {
+    mocks.sessie = JAN;
+    mocks.uitnodiging = { ...GROEP, ruim_standaard: true };
+    mocks.neemDeel = vi.fn().mockResolvedValue({ ok: false, melding: 'nee' });
+
+    const s = await open();
+    await s.klik(t('uitnodiging.deelnemen'));
+
+    expect(mocks.zet).not.toHaveBeenCalled();
   });
 });

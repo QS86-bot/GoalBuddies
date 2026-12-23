@@ -73,6 +73,18 @@ const SETS = [
     doel: join('supabase', 'functions', '_shared', 'aitoestemming'),
     alleen: ['index.ts'],
   },
+  // ⚠️ Sinds QS8-902: wat er van een AI-antwoord een to-do-voorstel mag worden. `todo-voorstellen` past het toe, en
+  //    vitest toetst het in `src/`. `tekst` gaat mee omdat het voorstel door dezelfde schoonmaak moet als een taak.
+  {
+    bron: join('src', 'shared', 'todovoorstel'),
+    doel: join('supabase', 'functions', '_shared', 'todovoorstel'),
+    alleen: ['index.ts'],
+  },
+  {
+    bron: join('src', 'shared', 'tekst'),
+    doel: join('supabase', 'functions', '_shared', 'tekst'),
+    alleen: ['index.ts'],
+  },
   // ⚠️ Sinds QS8-835. Wie een geplande job mag starten (service-role-JWT of het
   //    cron-geheim van `pg_cron`), in constante tijd vergeleken. Eén bron voor de
   //    drie jobs, en hier omdat vitest hem in `src/` toetst.

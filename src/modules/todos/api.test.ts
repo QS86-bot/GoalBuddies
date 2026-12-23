@@ -2,8 +2,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { freezeNow, unfreezeNow } from '../../shared/time';
 
-import { fetchTaken, maakTaak, verzetTaak, zetAfgevinkt, zetTekst, type Taak } from './api';
-import { TAAK_MAX, VOLGORDE_MAX } from './todo-schemas';
+import {
+  deelOmschrijving,
+  fetchTaken,
+  maakTaak,
+  verzetTaak,
+  zetAfgevinkt,
+  zetDetails,
+  zetOmschrijving,
+  zetTekst,
+  type Taak,
+} from './api';
+import { TAAK_MAX, TAAK_OMSCHRIJVING_MAX, VOLGORDE_MAX } from './todo-schemas';
 
 /**
  * De datalaag van De Lijst — QS8-380.
@@ -70,6 +80,8 @@ interface Antwoord {
 let laatsteSelect: Antwoord = { data: null, error: null };
 let laatsteSchrijf: Antwoord = { data: null, error: null };
 const geschreven: { soort: string; waarde: unknown }[] = [];
+/** Wat de eerstvolgende inserts teruggeven; leeg betekent `laatsteSchrijf`. */
+const invoegen: Antwoord[] = [];
 /** Elke `.eq(kolom, waarde)` die langskomt, in volgorde. */
 const gefilterd: { kolom: unknown; waarde: unknown }[] = [];
 
@@ -90,13 +102,14 @@ function keten(soort: 'select' | 'schrijf') {
     single: () => Promise.resolve(antwoord()),
   };
 
-  for (const naam of ['select', 'order', 'limit', 'range']) {
+  for (const naam of ['select', 'order', 'limit', 'range', 'overrideTypes']) {
     schil[naam] = () => schil;
   }
   schil['eq'] = (kolom: unknown, waarde: unknown) => {
     gefilterd.push({ kolom, waarde });
     return schil;
   };
+  schil['is'] = schil['eq'];
   return schil;
 }
 
@@ -106,13 +119,17 @@ vi.mock('../../lib/supabase', () => ({
       select: () => keten('select'),
       insert: (waarde: unknown) => {
         geschreven.push({ soort: 'insert', waarde });
-        return keten('schrijf');
+        const eigen = invoegen.shift();
+        return eigen === undefined ? keten('schrijf') : Promise.resolve(eigen);
       },
       update: (waarde: unknown) => {
         geschreven.push({ soort: 'update', waarde });
         return keten('schrijf');
       },
-      delete: () => keten('schrijf'),
+      delete: () => {
+        geschreven.push({ soort: 'delete', waarde: null });
+        return keten('schrijf');
+      },
     }),
   }),
 }));
@@ -127,11 +144,16 @@ const TAAK: Taak = {
   created_at: '2026-09-09T08:00:00.000Z',
   visibility: 'private',
   shared_group_id: null,
+  afhandeldatum: null,
+  omschrijving: null,
+  omschrijving_gedeeld_met: null,
+  foto_id: null,
 };
 
 beforeEach(() => {
   geschreven.length = 0;
   gefilterd.length = 0;
+  invoegen.length = 0;
   laatsteSelect = { data: null, error: null };
   laatsteSchrijf = { data: TAAK, error: null };
 });
@@ -306,5 +328,83 @@ describe('je eigen lijst is je eigen lijst', () => {
       gefilterd,
       'zonder deze filter komen de gedeelde taken van groepsgenoten in je eigen lijst',
     ).toContainEqual({ kolom: 'user_id', waarde: 'gebruiker-1' });
+  });
+});
+
+describe('de datum en de omschrijving — QS8-906', () => {
+  const rij = {
+    ...TAAK,
+    todo_details: { afhandeldatum: '2027-01-15' },
+    todo_omschrijvingen: { tekst: 'Vraag naar de rekening', gedeeld_met: 'groep-1' },
+  };
+
+  it('De Lijst levert ze plat mee, en zonder rij is het null', async () => {
+    const kaal = { ...rij, id: 'taak-2', todo_details: null, todo_omschrijvingen: null };
+    laatsteSelect = { data: [rij, kaal], error: null, count: 2 };
+
+    const { rijen } = await fetchTaken('gebruiker-1');
+
+    expect(rijen).toMatchObject([
+      {
+        afhandeldatum: '2027-01-15',
+        omschrijving: 'Vraag naar de rekening',
+        omschrijving_gedeeld_met: 'groep-1',
+      },
+      { afhandeldatum: null, omschrijving: null, omschrijving_gedeeld_met: null },
+    ]);
+    expect(rijen[0]).not.toHaveProperty('todo_details');
+  });
+
+  it('een tweede keer bewaren werkt de rij bij, zonder de deling aan te raken', async () => {
+    invoegen.push({ error: { code: '23505' } });
+    laatsteSchrijf = { data: [{ todo_id: 'taak-1' }], error: null };
+
+    const uit = await zetOmschrijving('gebruiker-1', 'taak-1', '  Nieuwe tekst ', null);
+
+    expect(uit.ok).toBe(true);
+    expect(geschreven).toEqual([
+      { soort: 'insert', waarde: { todo_id: 'taak-1', user_id: 'gebruiker-1', tekst: 'Nieuwe tekst' } },
+      { soort: 'update', waarde: { tekst: 'Nieuwe tekst' } },
+    ]);
+  });
+
+  it('bijwerken dat nul rijen raakte, meldt geen succes', async () => {
+    invoegen.push({ error: { code: '23505' } });
+    laatsteSchrijf = { data: [], error: null };
+    expect((await zetDetails('gebruiker-1', 'taak-1', '2027-01-15')).ok).toBe(false);
+
+    laatsteSchrijf = { data: [], error: null };
+    expect((await deelOmschrijving('taak-1', 'groep-1')).ok).toBe(false);
+  });
+
+  it('een weggegooide taak krijgt een andere melding dan een storing', async () => {
+    const melding = async (code: string) => {
+      invoegen.push({ error: { code } });
+      const uit = await zetDetails('gebruiker-1', 'taak-1', null);
+      return uit.ok ? 'ok' : uit.melding;
+    };
+    const weg = await melding('42501');
+    expect(await melding('23503')).toBe(weg);
+    expect(await melding('08006')).not.toBe(weg);
+  });
+
+  it('een lege omschrijving haalt de rij weg en schrijft geen lege tekst', async () => {
+    const uit = await zetOmschrijving('gebruiker-1', 'taak-1', ' \u200B ', null);
+    expect(uit.ok).toBe(true);
+    expect(geschreven).toEqual([{ soort: 'delete', waarde: null }]);
+  });
+
+  it('de grenzen: 2000 emoji mag, een teken meer niet, en een datum moet bestaan', async () => {
+    const lang = '\u{1F600}'.repeat(TAAK_OMSCHRIJVING_MAX);
+    expect((await zetOmschrijving('gebruiker-1', 'taak-1', lang, null)).ok).toBe(true);
+    geschreven.length = 0;
+
+    expect((await zetOmschrijving('gebruiker-1', 'taak-1', `${lang}a`, null)).ok).toBe(false);
+    for (const datum of ['morgen', '2027-02-30', '1999-12-31', '2101-01-01']) {
+      expect((await zetDetails('gebruiker-1', 'taak-1', datum)).ok, datum).toBe(false);
+    }
+    expect(geschreven, 'er is een verzoek de deur uit gegaan').toEqual([]);
+
+    expect((await zetDetails('gebruiker-1', 'taak-1', '2000-01-01')).ok, 'te laat mag').toBe(true);
   });
 });

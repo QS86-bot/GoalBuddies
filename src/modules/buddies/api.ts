@@ -17,6 +17,7 @@ import {
 } from '../../shared/time';
 import { invoerfout, type Pagina, type Resultaat, type RpcRij } from '../../shared/api';
 
+import { weigeringstekst } from './deelbevestiging';
 import type { DoelGroep } from './deling';
 import { huidigeGroepsperiode } from './periods';
 import {
@@ -91,6 +92,10 @@ export type Lijstgroep = Pick<
   | 'zichtbaarheid'
   // QS8-651: `isTeamgroep()` leest dit veld; zonder gaat een teamgroep als enige kandidaat stil door voor een keuze.
   | 'organization_id'
+  // QS8-908: in een automatische groep deel je geen omschrijving van een to-do (besluit op QS8-906).
+  | 'automatisch'
+  // QS8-908: en niet in een vindbare groep (tweede besluit op QS8-906).
+  | 'ontdekbaar'
 >;
 export type Lidmaatschap = Tables<'group_members'>;
 
@@ -234,7 +239,7 @@ function uitkomstVan(data: unknown): RpcUitkomst {
 export async function fetchMijnGroepen(): Promise<readonly Lijstgroep[]> {
   const { data, error } = await supabase()
     .from('groups')
-    .select('id, name, icon, huddle_day, tz, status, created_at, created_by, zichtbaarheid, organization_id')
+    .select('id, name, icon, huddle_day, tz, status, created_at, created_by, zichtbaarheid, organization_id, automatisch, ontdekbaar')
     // ⚠️ **Deze filter is er sinds 0153 en hij is dragend, geen vangnet.** Tot die
     //    migratie gaf `groups_select` een gearchiveerde groep helemaal niet terug,
     //    dus elke aanroeper kreeg vanzelf alleen levende groepen. Nu niet meer, en
@@ -1064,8 +1069,11 @@ export interface Uitnodiging {
    * kop van 0341 en `join_group_with_code()` (0317). Ontbreekt hij, dan `false`.
    */
   readonly teamgroep: boolean;
-  readonly member_count: number;
-  /** Ziet deze bezoeker het volledige beeld? Alleen waar als hij ingelogd is. */
+  /** Migratie 0370: legt de app bij aansluiten via de knop onder de uitleg een ja vast? `false` bij twijfel. */
+  readonly ruim_standaard: boolean;
+  /** `null` als de server niet geteld heeft: de link is dit uur vaak geopend zonder account (0417). Toon dan geen aantal. */
+  readonly member_count: number | null;
+  /** Ziet deze bezoeker het volledige beeld? Alleen waar voor een actief lid van de groep, of een actief organisatielid bij een teamgroep (0371). */
   readonly detailed: boolean;
   readonly members: readonly UitnodigingLid[];
 }
@@ -1074,9 +1082,10 @@ export interface Uitnodiging {
  * De groep achter een uitnodigingslink, zónder account — QS8-59.
  *
  * ⚠️ Dit is het enige eindpunt van de app dat zonder in te loggen bereikbaar is.
- *    Wie niet ingelogd is, krijgt sinds migratie 0019 minder te zien: de naam van
- *    de groep, het aantal leden, de huddledag en voornamen. Volledige namen,
- *    avatars en doeltitels zijn voor wie een account heeft.
+ *    Sinds migratie 0371 (QS8-947) krijgt wie geen lid is, met of zonder account,
+ *    alleen de naam van de groep, het aantal leden en de groepsinstellingen.
+ *    Namen en doeltitels zijn voor leden (en bij een teamgroep voor actieve
+ *    organisatieleden).
  *
  *    De reden: koppelen is toestemming voor de gróép, niet voor iedereen aan wie
  *    de link ooit wordt doorgestuurd — en een link is nu juist bedoeld om door te
@@ -1115,6 +1124,8 @@ export async function fetchUitnodiging(code: string): Promise<Uitnodiging | null
 
   if (data === null) return null;
 
+  // ⚠️ Sinds 0417 krijgt alleen een ingelogde dit, op zijn eigen teller. Zonder
+  //    account komt er boven de limiet een kaart zonder ledental.
   // ⚠️ **De limiet uit 0131, en die is met opzet géén `null`.** `null` betekent
   //    hier sinds 0019 "ingetrokken, verlopen of nooit bestaan" — één antwoord
   //    voor drie gevallen, zodat de functie geen orakel is dat vertelt welke
@@ -1130,6 +1141,8 @@ export async function fetchUitnodiging(code: string): Promise<Uitnodiging | null
     zichtbaarheid?: unknown;
     klassement_aan?: unknown;
     teamgroep?: unknown;
+    ruim_standaard?: unknown;
+    member_count?: unknown;
   };
 
   // ⚠️ **Onbekend is beschermd**, en dat is geen defensieve reflex maar de kant
@@ -1141,12 +1154,17 @@ export async function fetchUitnodiging(code: string): Promise<Uitnodiging | null
     zichtbaarheid: leesZichtbaarheid(gelezen.zichtbaarheid),
     klassement_aan: leesKlassementAan(gelezen.klassement_aan),
     teamgroep: gelezen.teamgroep === true,
+    ruim_standaard: gelezen.ruim_standaard === true,
+    member_count: typeof gelezen.member_count === 'number' ? gelezen.member_count : null,
   };
 }
 
 // ---------------------------------------------------------------------------
 // Doelen koppelen (QS8-54)
 // ---------------------------------------------------------------------------
+
+/** `vraagtBevestiging`: de database weigert om de gevoeligheidsvraag (0368), en het scherm stelt haar dan. */
+export type Koppeluitkomst = Resultaat<true> & { readonly vraagtBevestiging?: true };
 
 /**
  * Koppelt een eigen doel aan een groep — QS8-54.
@@ -1173,7 +1191,7 @@ export async function fetchUitnodiging(code: string): Promise<Uitnodiging | null
 export async function koppelDoelAanGroep(
   goalId: string,
   groupId: string,
-): Promise<Resultaat<true>> {
+): Promise<Koppeluitkomst> {
   const { error } = await supabase()
     .from('goal_group_links')
     .upsert(
@@ -1182,7 +1200,15 @@ export async function koppelDoelAanGroep(
     );
 
   if (error) {
+    const weigering = weigeringstekst(error.details);
+    if (weigering !== null) return { ok: false, melding: weigering, vraagtBevestiging: true };
+
     reportError(error, 'groups.link', { group_id: groupId, goal_id: goalId });
+    // ⚠️ QS8-926 (0387): een doel met een straf of belofte past niet bij een groep zonder goedkeuring; zelfde fragment als
+    //    in `commitments/weekbelofte.ts`, dat bij het aangaan dezelfde weigering vertaalt.
+    if (error.code === '23514' && error.message.includes('zonder goedkeuring')) {
+      return { ok: false, melding: t('goedkeuring.straf_zonder_goedkeuring') };
+    }
     return { ok: false, melding: t('groep.koppelen_mislukt') };
   }
 

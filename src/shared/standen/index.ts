@@ -55,6 +55,35 @@ export interface KettingStand {
 }
 
 // ---------------------------------------------------------------------------
+// Deze week al bezig — QS8-927
+// ---------------------------------------------------------------------------
+
+/**
+ * Deed een lid deze groepsweek al iets? Alleen bekend van wie dat deelt; van ieder ander is er geen stand.
+ *
+ * ⚠️ Er is met opzet geen derde waarde "onbekend": wie niet deelt, heeft geen `DezeWeek` en krijgt geen regel.
+ */
+export type DezeWeek = 'bezig' | 'nog_niet';
+
+/**
+ * Wat er naast de naam van een lid staat als er een adempauze loopt of net een weekpas is ingezet — QS8-958.
+ *
+ * ⚠️ Een weekpas zegt dat iemand een week gemist heeft. Dat de groep dat ziet, is een benoemde verruiming van domeinregel 7
+ *    en geldt alleen voor wie ja zei. Voor ieder ander is er geen stand.
+ */
+export type Pauze = 'adempauze' | 'weekpas';
+
+/**
+ * Niveau en XP van een groepsgenoot die dat deelt — QS8-957.
+ *
+ * ⚠️ XP is geen punt: het totaal telt alleen op. Zet dit nooit in één element met punten (domeinregel 10).
+ */
+export interface NiveauVanLid {
+  readonly niveau: number;
+  readonly totaal: number;
+}
+
+// ---------------------------------------------------------------------------
 // Weekpassen — QS8-81
 // ---------------------------------------------------------------------------
 

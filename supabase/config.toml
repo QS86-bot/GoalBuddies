@@ -37,3 +37,6 @@ verify_jwt = true
 
 [functions.koppelen]
 verify_jwt = true
+
+[functions.todo-voorstellen]
+verify_jwt = true

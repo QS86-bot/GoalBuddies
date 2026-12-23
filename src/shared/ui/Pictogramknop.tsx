@@ -57,6 +57,8 @@ export const PICTOGRAMKNOP_GLYPHS = [
   'chevron-down',
   'refresh',
   'camera-outline',
+  'map-marker-outline',
+  'map-marker-off-outline',
   'share-variant-outline',
   'magnify',
   'trophy-outline',
@@ -80,6 +82,9 @@ export const PICTOGRAMKNOP_GLYPHS = [
   'archive-arrow-up-outline',
   'view-dashboard-outline',
   'checkbox-marked-circle-outline',
+  'hand-clap',
+  'thumb-up-outline',
+  'arm-flex-outline',
 ] as const;
 
 export type PictogramknopGlyph = (typeof PICTOGRAMKNOP_GLYPHS)[number];

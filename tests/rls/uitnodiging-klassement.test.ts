@@ -73,6 +73,8 @@ const SLEUTELS = [
   'klassement_aan',
   'member_count',
   'members',
+  // 0370 (QS8-925): of de app bij aansluiten een ja vastlegt; `false` voor elke teamgroep en bestaande groep.
+  'ruim_standaard',
   'teamgroep',
   'zichtbaarheid',
 ].sort();
@@ -147,7 +149,7 @@ describe.skipIf(!rlsTestsConfigured)('de uitnodiging noemt de stand van het klas
     async () => {
       const uit = await kaart(genodigde);
       expect(Object.keys(uit).sort()).toEqual(SLEUTELS);
-      expect(uit.detailed).toBe(true);
+      expect(uit.detailed, 'een niet-lid krijgt sinds 0371 de kale kaart').toBe(false);
     },
     TEST_TIMEOUT,
   );
@@ -254,9 +256,10 @@ describe.skipIf(!rlsTestsConfigured)('de uitnodiging noemt de stand van het klas
   );
 
   it(
-    'anon kan nog steeds precies één security-definer-functie uitvoeren, en dat is deze',
+    'anon kan precies drie security-definer-functies uitvoeren: deze, en de twee van het proefplan',
     () => {
-      // ⚠️ Hetzelfde plafond als `scripts/adviseur-controle.mjs` (anon: 1), maar
+      // ⚠️ Sinds 0396 (QS8-952) drie: een bezoeker bewaart een proefplan en trekt het in. Een vierde is een besluit.
+      // ⚠️ Hetzelfde plafond als `scripts/adviseur-controle.mjs` (na de uitrol van 0396), maar
       //    hier op de catalogus en niet op de adviseur: 0341 is een
       //    `create or replace` en hoort geen tweede functie of grant te maken.
       const rijen = psql(
@@ -267,7 +270,11 @@ describe.skipIf(!rlsTestsConfigured)('de uitnodiging noemt de stand van het klas
         .trim()
         .split('\n')
         .filter((r) => r.length > 0);
-      expect(rijen).toEqual(['invite_preview(text)']);
+      expect(rijen.sort()).toEqual([
+        'bewaar_proefplan(text,integer,text,text)',
+        'invite_preview(text)',
+        'wis_proefplan(text)',
+      ]);
     },
     TEST_TIMEOUT,
   );

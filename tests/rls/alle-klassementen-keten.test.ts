@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { groepeerKlassementen, naarKlassementenRij, type KlassementenRij } from '../../src/modules/buddies/klassementen-vorm';
 
-import { adminDb, createTestUser, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import { adminDb, createTestUser, oudeKlassementregel, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 
 /**
  * De keten van het scherm "Alle klassementen": RPC, parser en kaart geven dezelfde plekken als `groep_klassement()` — QS8-666 (A57b), 3c-ui, AC 12.
@@ -28,6 +28,7 @@ async function maakGroep(eigenaar: TestUser, naam: string): Promise<{ id: string
   const d = g.data as unknown as { ok?: boolean; group?: { id: string; invite_code: string } };
   if (d.ok !== true || !d.group) throw new Error(`groep ${naam}: ${JSON.stringify(g.data)}`);
   registreerGroep(d.group.id);
+  await oudeKlassementregel(d.group.id);
   return { id: d.group.id, code: d.group.invite_code };
 }
 

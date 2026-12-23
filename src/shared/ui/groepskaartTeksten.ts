@@ -23,7 +23,7 @@ import { t } from '../i18n';
 export interface GroepskaartInvoer {
   /** `groep_teller().weken`: afgeronde weken, alleen optellend. */
   readonly weken: number;
-  /** `groep_teller().mijlpalen`: gehaalde mijlpalen, alleen optellend. */
+  /** `groep_teller().mijlpalen`: gehaalde mijlpalen. Daalt alleen bij een herstelde mis-tik, binnen 24 uur (0388). */
   readonly mijlpalen: number;
   /** `group_overview().total_members`: actieve leden, een aantal. */
   readonly leden: number;

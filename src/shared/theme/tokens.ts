@@ -485,3 +485,16 @@ export const shadow = {
     elevation: 2,
   },
 } as const;
+
+/**
+ * De kleuren van de deelkaart — QS8-931.
+ *
+ * ⚠️ **Vast in elk uiterlijk en in donker én licht.** De kaart wordt een afbeelding die buiten de app terechtkomt, en
+ *    een QR-code scant alleen als hij donker op licht staat met een stille rand. Een themakleur hier maakt de code
+ *    onleesbaar; daarom is dit geen palet maar een paar.
+ */
+export const deelkaartKleuren = {
+  papier: '#FFFFFF',
+  inkt: '#0B1B33',
+  rand: '#C9D2E0',
+} as const;

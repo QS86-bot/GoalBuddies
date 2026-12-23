@@ -78,6 +78,11 @@ import { psqlArgumenten, verbindingsmelding } from './psql.mjs';
  * @type {Record<string, string>}
  */
 export const ZONDER_REM = {
+  todo_fotos:
+    'Begrensd door de insert-policy, die een bestand op dat pad in de eigen map eist, en door `begrens_todo_fotos()`, die ' +
+    'bij elke rij telt en boven de tien werpt. 📏 Gemeten 23-12-2026 (QS8-901): 5000 rijen zonder bestand weigerden op de ' +
+    'eerste met 42501 en lieten de tabel op 40 kB; met tien echte bestanden weigerde de elfde rij en werd het 80 kB. ' +
+    '⚠️ Verdwijnt de trigger, dan is een rem nodig.',
   week_reviews:
     'Begrensd door `week_reviews_one_per_period` (uniek op groep, gebruiker, periode). ' +
     'Die index weigert al bij de twééde rij, dus een verzoek kan er geen stapel in ' +
@@ -85,6 +90,11 @@ export const ZONDER_REM = {
     'onsamendrukbare tekens liet de tabel van 88 kB naar 144 kB groeien — twee rijen, ' +
     'geen vijfduizend — en eindigde op 23505. ⚠️ Verdwijnt die unieke sleutel ' +
     '(meerdere terugblikken per periode), dan is dit de eerste tabel die een rem nodig heeft.',
+  doel_gevoeligheid:
+    'Begrensd door de primaire sleutel op `goal_id`: hoogstens één antwoord per doel, en de insert-policy eist een eigen ' +
+    'doel. De doelen zelf hebben een dagplafond. 📏 Gemeten op 22-12-2026 (QS8-955, 0367, lokale stack): een tweede ' +
+    'insert op hetzelfde doel weigert met 23505, een insert op andermans doel met 42501. ⚠️ Verdwijnt de sleutel, dan ' +
+    'heeft deze tabel een rem nodig.',
   groep_demping:
     'Begrensd door de primaire sleutel (user_id, group_id) en de composite foreign key naar ' +
     '`group_members (group_id, user_id)`: hoogstens één rij per lidmaatschap, en twaalf ' +
@@ -113,6 +123,11 @@ export const ZONDER_REM = {
     'van 5000 rijen weigerde op rij 1 met 23514 en liet de tabel op 32 kB staan. ' +
     '⚠️ Wordt `source` ooit vrije tekst zonder CHECK, dan valt de eerste grendel weg ' +
     'en blijft alleen de primaire sleutel over.',
+  todo_details:
+    'Begrensd door de insert-policy, die de taak op eigen naam zoekt, en de primaire sleutel (todo_id, user_id): ' +
+    'hoogstens één rij per eigen taak, en taken hebben hun eigen rem en dagplafond. 📏 Gemeten 23-12-2026 (QS8-906): ' +
+    'een poging van 5000 rijen met verzonnen taak-ids weigerde op de eerste met 42501 en liet de tabel op 16 kB. ' +
+    '⚠️ De rijen zijn klein; komt er een tekstkolom bij, dan is een rem nodig zoals op `todo_omschrijvingen`. Zonder de taaktoets in de policy weigert pas de foreign key, aan het eind: 16 kB werd toen 792 kB.',
 };
 
 /**
@@ -123,7 +138,12 @@ export const ZONDER_REM = {
  *
  * @type {Record<string, string>}
  */
-export const AFWIJKENDE_GRENS = {};
+export const AFWIJKENDE_GRENS = {
+  todo_omschrijvingen:
+    'Vast op 20 en niet op een dagplafond: een omschrijving is er hoogstens één per taak, en de datalaag schrijft er ' +
+    'altijd precies één. 📏 Gemeten 23-12-2026 (QS8-906) met 200 eigen taken: zonder rem schreef een PATCH van 8 kB ' +
+    'op alle rijen 1,6 MB, en liet een geweigerde INSERT 1,6 MB achter.',
+};
 
 /** De vorm waar achttien van de achttien op stonden toen deze controle er kwam. */
 const STANDAARDGRENS = /^([a-z_]+)_plafond\(\) \* 2$/;

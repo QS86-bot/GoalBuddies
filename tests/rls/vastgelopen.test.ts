@@ -111,6 +111,23 @@ async function verouder(completionId: string, dagen: number): Promise<void> {
     .eq('id', completionId);
   if (ingediend.error) throw new Error(`verouderen: ${ingediend.error.message}`);
 
+  // ⚠️ **Ook de eerdere indieningen van deze week.** Sinds 0393 leest de conditie de
+  //    eerste ervan. Bleef die staan terwijl de rest terugschoof, dan lag hij ineens
+  //    ná de stempel: een tijdlijn die niet bestaat, en gemeten een valse uitkomst.
+  const eerdere = await admin
+    .from('completions')
+    .select('id, submitted_at')
+    .eq('weekly_goal_id', voltooiing.data.weekly_goal_id)
+    .neq('id', completionId);
+  if (eerdere.error) throw new Error(`verouderen: ${eerdere.error.message}`);
+  for (const rij of eerdere.data ?? []) {
+    const { error } = await admin
+      .from('completions')
+      .update({ submitted_at: terug(rij.submitted_at) ?? new Date().toISOString() })
+      .eq('id', rij.id);
+    if (error) throw new Error(`verouderen: ${error.message}`);
+  }
+
   // ⚠️ **De stempel schuift mee, en dat is het verschil tussen terugspoelen en
   //    herschrijven.** Zette deze helper `submitted_at` op een absolute datum
   //    en liet hij `beoordelaar_weggehaald_op` staan, dan lag de stempel na de
@@ -273,7 +290,11 @@ async function punten(goalId: string): Promise<number> {
  *    doet dat bij het invoegen van de voltooiing. Een fixture die de status zelf
  *    schrijft, toetst een toestand die de app misschien nooit maakt.
  */
-async function bouwOpstelling(label: string, metVoltooiing = true): Promise<Opstelling> {
+/**
+ * `weekTerug` legt de week zoveel weken in het verleden. Batch M: sinds 0418 (QS8-944) kan een eigenaar een week die
+ * nog niet begonnen is niet indienen, dus een test die een vólgende week indient, begint een week eerder.
+ */
+async function bouwOpstelling(label: string, metVoltooiing = true, weekTerug = 0): Promise<Opstelling> {
   const eigenaar = await createTestUser(`${label}-eigenaar`);
   const beoordelaar = await createTestUser(`${label}-beoordelaar`);
 
@@ -293,7 +314,7 @@ async function bouwOpstelling(label: string, metVoltooiing = true): Promise<Opst
   if (mee.ok !== true) throw new Error(`beoordelaar werd geen lid: ${mee.reason ?? 'geen reden'}`);
 
   const admin = adminDb();
-  const vandaag = localDateIn('UTC' as TimeZone, now()) as IsoDate;
+  const vandaag = addDays(localDateIn('UTC' as TimeZone, now()) as IsoDate, -7 * weekTerug);
 
   const doel = await eigenaar.db
     .from('goals')
@@ -1142,6 +1163,478 @@ describe.skipIf(!rlsTestsConfigured)('een week die zijn beoordelaars kwijtraakt'
         }),
       SETUP_TIMEOUT,
     );
+  });
+
+  /**
+   * De naad tussen `dien_opnieuw_in()` en de termijn — QS8-1015, migratie 0393.
+   *
+   * ⚠️ Beide onderdelen klopten los. Opnieuw indienen geeft een nieuwe
+   *    `submitted_at`, en 0147 vergeleek de handeling van de eigenaar daarmee. Zo
+   *    schoof hij zijn eigen handeling het venster van zeven dagen uit.
+   */
+  describe('opnieuw indienen zet de klok van de eigenaar niet terug (0393)', () => {
+    async function dienOpnieuwIn(o: Opstelling): Promise<void> {
+      const { data, error } = await o.eigenaar.db.rpc('dien_opnieuw_in', {
+        p_weekly_goal_id: o.weeklyGoalId,
+        p_achieved_level: 'ceiling',
+        p_note: 'opnieuw af',
+      });
+      if (error) throw new Error(`opnieuw indienen: ${error.message}`);
+      const uit = data as unknown as { ok?: boolean; completion_id?: string; reason?: string };
+      if (uit.ok !== true || !uit.completion_id) throw new Error(`opnieuw: ${uit.reason ?? '-'}`);
+      o.completionId = uit.completion_id;
+    }
+
+    async function ontkoppel(o: Opstelling): Promise<void> {
+      const { error } = await o.eigenaar.db.from('goal_group_links').delete().eq('goal_id', o.goalId);
+      if (error) throw new Error(`ontkoppelen: ${error.message}`);
+    }
+
+    async function rpc(
+      wie: TestUser,
+      naam: 'archiveer_groep' | 'verwijder_lid' | 'verlaat_groep' | 'trek_goedkeuring_in',
+      args: Record<string, unknown>,
+    ): Promise<void> {
+      const { data, error } = await wie.db.rpc(naam, args as never);
+      if (error) throw new Error(`${naam}: ${error.message}`);
+      const uit = (data ?? {}) as { ok?: boolean; reason?: string };
+      if (uit.ok !== true) throw new Error(`${naam}: ${uit.reason ?? '-'}`);
+    }
+
+    async function stem(o: Opstelling, status: 'approved' | 'more_info'): Promise<string> {
+      const { data, error } = await o.beoordelaar.db
+        .from('completion_approvals')
+        .insert({
+          completion_id: o.completionId,
+          approver_id: o.beoordelaar.id,
+          subject_id: o.beoordelaar.id,
+          group_id: o.groupId,
+          status,
+          comment: status === 'more_info' ? 'Hoe ver ben je gekomen?' : null,
+        })
+        .select('id')
+        .single();
+      if (error || data === null) throw new Error(`stemmen: ${error?.message}`);
+      return data.id;
+    }
+
+    /** Indienen, de handeling, acht dagen wachten en opnieuw indienen; daarna de termijn uitzitten. */
+    async function naOpnieuwIndienen(
+      label: string,
+      handeling: (o: Opstelling) => Promise<void>,
+    ): Promise<Opstelling> {
+      const o = await bouwOpstelling(label);
+      await handeling(o);
+      await verouder(o.completionId, 8);
+      await dienOpnieuwIn(o);
+      await verouder(o.completionId, 20);
+      return o;
+    }
+
+    const EIGEN_HANDELING: [string, string, (o: Opstelling) => Promise<void>][] = [
+      ['het doel ontkoppelen', 'opnieuw-los', ontkoppel],
+      [
+        'de eigen groep archiveren',
+        'opnieuw-archief',
+        (o) => rpc(o.eigenaar, 'archiveer_groep', { p_group_id: o.groupId, p_bevestigd: true }),
+      ],
+      [
+        'de buddy eruit zetten',
+        'opnieuw-eruit',
+        (o) =>
+          rpc(o.eigenaar, 'verwijder_lid', {
+            p_group_id: o.groupId,
+            p_user_id: o.beoordelaar.id,
+            p_bevestigd: true,
+          }),
+      ],
+      [
+        'ontkoppelen nadat de buddy om toelichting vroeg',
+        'opnieuw-vraag',
+        async (o) => {
+          await stem(o, 'more_info');
+          await ontkoppel(o);
+        },
+      ],
+      [
+        'ontkoppelen nadat de buddy zijn goedkeuring introk',
+        'opnieuw-ingetrokken',
+        async (o) => {
+          const id = await stem(o, 'approved');
+          await rpc(o.beoordelaar, 'trek_goedkeuring_in', { p_approval_id: id });
+          await ontkoppel(o);
+        },
+      ],
+    ];
+
+    it.each(EIGEN_HANDELING)(
+      '%s en na acht dagen opnieuw indienen laat de week open',
+      async (_naam, label, handeling) => {
+        const o = await naOpnieuwIndienen(label, handeling);
+        await draaiTermijn(7);
+
+        expect(await weekstatus(o.completionId), 'zonder buddy hoort de week te wachten').toBe('pending');
+        expect(await punten(o.goalId), 'geen punten zonder buddy').toBe(0);
+        // 0109: overslaan is geen verzwijgen, het rapport blijft hem noemen.
+        expect(await vastgelopenReden(o.goalId)).not.toBeNull();
+      },
+      SETUP_TIMEOUT,
+    );
+
+    it(
+      'na opnieuw koppelen keurt de buddy de week alsnog goed, met punten',
+      async () => {
+        const o = await naOpnieuwIndienen('opnieuw-terug', ontkoppel);
+        const terug = await koppelDoel(o.eigenaar.db, { goal_id: o.goalId, group_id: o.groupId });
+        if (terug.error) throw new Error(`terugkoppelen: ${terug.error.message}`);
+
+        await stem(o, 'approved');
+
+        expect(await weekstatus(o.completionId)).toBe('approved');
+        expect(await punten(o.goalId)).toBe(2);
+      },
+      SETUP_TIMEOUT,
+    );
+
+    /** Must-allow, domeinregel 11 pad 3: niet de eigenaar maar de buddy vertrok. */
+    it(
+      'vertrok de buddy zelf, dan houdt opnieuw indienen de termijn niet tegen',
+      async () => {
+        const o = await naOpnieuwIndienen('opnieuw-buddyweg', (x) =>
+          rpc(x.beoordelaar, 'verlaat_groep', { p_group_id: x.groupId, p_bevestigd: true }),
+        );
+        await draaiTermijn(7);
+
+        expect(await weekstatus(o.completionId)).toBe('approved');
+        expect(await punten(o.goalId)).toBe(2);
+      },
+      SETUP_TIMEOUT,
+    );
+
+    /**
+     * ⚠️ Must-allow, en het bewaakt "van déze week". Zou de conditie de eerste
+     *    indiening van het hele dóél lezen, dan ligt die van een oude week vóór het
+     *    ontkoppelen en krijgt een solo-gebruiker nooit meer punten.
+     */
+    it(
+      'een eerdere week van hetzelfde doel telt niet mee voor wie sindsdien solo werkt',
+      async () => {
+        const o = await bouwOpstelling('opnieuw-solo', true, 1);
+        await ontkoppel(o);
+        await verouder(o.completionId, 20);
+
+        const start = addDays(o.cycleStart, 7);
+        const week = await adminDb()
+          .from('weekly_goals')
+          .insert({
+            goal_id: o.goalId,
+            title: 'VASTWEEK2',
+            points_ceiling: 2,
+            points_floor: 1,
+            points_miss: -1,
+            cycle_start_date: start,
+          })
+          .select('id')
+          .single();
+        if (week.error || week.data === null) throw new Error(`weekdoel: ${week.error?.message}`);
+
+        const tweede: Opstelling = { ...o, weeklyGoalId: week.data.id, cycleStart: start };
+        tweede.completionId = await rondAf(tweede);
+        await dienOpnieuwIn(tweede);
+        // Alleen de tweede week terug: de stempel ligt dan nog ruim zeven dagen eerder.
+        const terug = new Date(Date.now() - 8 * 86_400_000).toISOString();
+        const { error } = await adminDb()
+          .from('completions')
+          .update({ submitted_at: terug })
+          .eq('weekly_goal_id', tweede.weeklyGoalId);
+        if (error) throw new Error(`verouderen: ${error.message}`);
+
+        await draaiTermijn(7);
+
+        expect(await weekstatus(tweede.completionId), 'solo sinds twaalf dagen').toBe('approved');
+        expect(await weekstatus(o.completionId), 'de oude week blijft wachten').toBe('pending');
+      },
+      SETUP_TIMEOUT,
+    );
+
+    /**
+     * QS8-1021: de drie vervolggaten die de security-review van QS8-1015 vond.
+     * Besluit A en B van Quinten, 23-12-2026 (reactie op QS8-1015).
+     */
+    describe('drie vervolggaten (QS8-1021)', () => {
+      /** Spoelt élke indiening van het doel en de stempel evenveel terug: de volgorde blijft staan. */
+      async function verouderDoel(goalId: string, dagen: number): Promise<void> {
+        const admin = adminDb();
+        const ms = dagen * 86_400_000;
+        const weken = await admin.from('weekly_goals').select('id').eq('goal_id', goalId);
+        if (weken.error) throw new Error(`verouderen: ${weken.error.message}`);
+        const rijen = await admin
+          .from('completions')
+          .select('id, submitted_at')
+          .in('weekly_goal_id', (weken.data ?? []).map((w) => w.id));
+        if (rijen.error) throw new Error(`verouderen: ${rijen.error.message}`);
+        for (const r of rijen.data ?? []) {
+          if (r.submitted_at === null) continue;
+          const t = new Date(new Date(r.submitted_at).getTime() - ms).toISOString();
+          const { error } = await admin.from('completions').update({ submitted_at: t }).eq('id', r.id);
+          if (error) throw new Error(`verouderen: ${error.message}`);
+        }
+        const doel = await admin.from('goals').select('beoordelaar_weggehaald_op').eq('id', goalId).single();
+        if (doel.error) throw new Error(`verouderen: ${doel.error.message}`);
+        const s = doel.data.beoordelaar_weggehaald_op;
+        if (s === null) return;
+        const t = new Date(new Date(s).getTime() - ms).toISOString();
+        const { error } = await admin.from('goals').update({ beoordelaar_weggehaald_op: t }).eq('id', goalId);
+        if (error) throw new Error(`verouderen: ${error.message}`);
+      }
+
+      async function stempel(goalId: string): Promise<string | null> {
+        const { data, error } = await adminDb()
+          .from('goals')
+          .select('beoordelaar_weggehaald_op')
+          .eq('id', goalId)
+          .single();
+        if (error) throw new Error(`stempel: ${error.message}`);
+        return data.beoordelaar_weggehaald_op;
+      }
+
+      /**
+       * ⚠️ Als de eigenaar zelf, met zijn JWT: dat is de route die het gat opende, en
+       *    zo lopen RLS, de cyclustrigger (0198) en de dagplafonds mee.
+       */
+      async function nieuweWeek(o: Opstelling, start: IsoDate): Promise<Opstelling> {
+        // Opstelling, geen handeling: `bouwOpstelling()` legt de week op vandaag, en de
+        // cyclustrigger eist dat die op de startdag van de eigenaar valt.
+        const dag = new Date(`${start}T00:00:00Z`).getUTCDay();
+        const profiel = await adminDb().from('profiles').update({ week_start_day: dag }).eq('id', o.eigenaar.id);
+        if (profiel.error) throw new Error(`startdag: ${profiel.error.message}`);
+
+        const week = await o.eigenaar.db
+          .from('weekly_goals')
+          .insert({ goal_id: o.goalId, title: 'VASTWEEK-OPNIEUW', cycle_start_date: start })
+          .select('id')
+          .single();
+        if (week.error || week.data === null) throw new Error(`weekdoel: ${week.error?.message}`);
+        const tweede: Opstelling = { ...o, weeklyGoalId: week.data.id, cycleStart: start };
+        tweede.completionId = await rondAf(tweede);
+        return tweede;
+      }
+
+      it(
+        'A: dezelfde week opnieuw aangemaakt telt als al ingediend en blijft open',
+        async () => {
+          const o = await bouwOpstelling('vervolg-a');
+          await ontkoppel(o);
+          expect(await stempel(o.goalId), 'zelf ontkoppeld').not.toBeNull();
+          await verouderDoel(o.goalId, 8);
+
+          const tweede = await nieuweWeek(o, o.cycleStart);
+          await verouderDoel(o.goalId, 20);
+          await draaiTermijn(7);
+
+          expect(await weekstatus(tweede.completionId), 'de nieuwe kopie van de week').toBe('pending');
+          expect(await weekstatus(o.completionId), 'de oorspronkelijke week').toBe('pending');
+          expect(await punten(o.goalId), 'geen +2 zonder buddy').toBe(0);
+        },
+        SETUP_TIMEOUT,
+      );
+
+      it(
+        'A, must-allow: een volgende week van een solo-doel wordt nog steeds goedgekeurd',
+        async () => {
+          const o = await bouwOpstelling('vervolg-a-solo', true, 1);
+          await ontkoppel(o);
+          await verouderDoel(o.goalId, 8);
+
+          const volgende = await nieuweWeek(o, addDays(o.cycleStart, 7));
+          await verouderDoel(o.goalId, 20);
+          await draaiTermijn(7);
+
+          expect(await weekstatus(volgende.completionId), 'solo sinds acht dagen').toBe('approved');
+          expect(await weekstatus(o.completionId), 'de oude week blijft wachten').toBe('pending');
+        },
+        SETUP_TIMEOUT,
+      );
+
+      /**
+       * ⚠️ De omweg via de startdag: `zet_week_startdag()` laat een pending week op
+       *    haar oude datum staan, dus een tweede weekdoel voor dezelfde week valt dan
+       *    een paar dagen verschoven. `nieuweWeek()` zet de startdag mee; de
+       *    cyclustrigger (0198) staat zo'n datum dan toe.
+       */
+      it(
+        'A: een kopie van de week op een verschoven startdag telt ook als al ingediend',
+        async () => {
+          const o = await bouwOpstelling('vervolg-a-schuif', true, 1);
+          await ontkoppel(o);
+          await verouderDoel(o.goalId, 8);
+
+          const kopie = await nieuweWeek(o, addDays(o.cycleStart, 3));
+          await verouderDoel(o.goalId, 20);
+          await draaiTermijn(7);
+
+          expect(await weekstatus(kopie.completionId)).toBe('pending');
+          expect(await punten(o.goalId)).toBe(0);
+        },
+        SETUP_TIMEOUT,
+      );
+
+      it(
+        'B: vertrok de buddy zelf, dan is daarna de lege groep archiveren geen "zelf weggehaald"',
+        async () => {
+          const o = await bouwOpstelling('vervolg-b-archief');
+          await rpc(o.beoordelaar, 'verlaat_groep', { p_group_id: o.groupId, p_bevestigd: true });
+          await rpc(o.eigenaar, 'archiveer_groep', { p_group_id: o.groupId, p_bevestigd: true });
+
+          expect(await stempel(o.goalId)).toBeNull();
+          await verouderDoel(o.goalId, 20);
+          await draaiTermijn(7);
+          expect(await weekstatus(o.completionId)).toBe('approved');
+        },
+        SETUP_TIMEOUT,
+      );
+
+      it(
+        'B: vertrok de buddy zelf, dan is daarna ontkoppelen geen "zelf weggehaald"',
+        async () => {
+          const o = await bouwOpstelling('vervolg-b');
+          await rpc(o.beoordelaar, 'verlaat_groep', { p_group_id: o.groupId, p_bevestigd: true });
+          await ontkoppel(o);
+
+          expect(await stempel(o.goalId), 'er viel bij het ontkoppelen niemand meer weg').toBeNull();
+          await verouderDoel(o.goalId, 20);
+          await draaiTermijn(7);
+
+          expect(await weekstatus(o.completionId)).toBe('approved');
+          expect(await punten(o.goalId)).toBe(2);
+        },
+        SETUP_TIMEOUT,
+      );
+
+      it(
+        'B, must-block: was er vóór het ontkoppelen nog een buddy, dan blijft het een stempel',
+        async () => {
+          const o = await bouwOpstelling('vervolg-b-dicht');
+          await ontkoppel(o);
+
+          expect(await stempel(o.goalId)).not.toBeNull();
+          await verouderDoel(o.goalId, 20);
+          await draaiTermijn(7);
+
+          expect(await weekstatus(o.completionId)).toBe('pending');
+          expect(await punten(o.goalId)).toBe(0);
+        },
+        SETUP_TIMEOUT,
+      );
+
+      /** Een tweede groep van de eigenaar met een eigen buddy, en het doel eraan. */
+      async function metTweedeGroep(o: Opstelling, label: string): Promise<string> {
+        const buddy2 = await createTestUser(`${label}-buddy2`);
+        const groep2 = await o.eigenaar.db.rpc('create_group', { group_name: `Vastgelopen-${label}-2` });
+        const g2 = groep2.data as unknown as { ok?: boolean; group?: { id: string; invite_code: string } };
+        if (g2.ok !== true || !g2.group) throw new Error(`groep 2: ${JSON.stringify(groep2.data)}`);
+        const mee = await buddy2.db.rpc('join_group_with_code', { code: g2.group.invite_code });
+        if ((mee.data as { ok?: boolean } | null)?.ok !== true) throw new Error('buddy 2 werd geen lid');
+        const k = await koppelDoel(o.eigenaar.db, { goal_id: o.goalId, group_id: g2.group.id });
+        if (k.error) throw new Error(`koppeling 2: ${k.error.message}`);
+        return g2.group.id;
+      }
+
+      async function blijftOpen(o: Opstelling): Promise<void> {
+        await verouderDoel(o.goalId, 20);
+        await draaiTermijn(7);
+        expect(await weekstatus(o.completionId)).toBe('pending');
+        expect(await punten(o.goalId)).toBe(0);
+      }
+
+      /**
+       * ⚠️ Vijf keer, en dat is geen herhaling voor de zekerheid. Op 0393 was het
+       *    vijf van de vijf keer zonder stempel; een race die één keer goed gaat,
+       *    bewijst niets over het slot.
+       */
+      it.each([1, 2, 3, 4, 5])(
+        'C: twee koppelingen tegelijk loslaten zet de stempel (ronde %i)',
+        async (ronde) => {
+          const o = await bouwOpstelling(`vervolg-c${ronde}`);
+          const g2 = await metTweedeGroep(o, `vervolg-c${ronde}`);
+
+          const los = (groupId: string) =>
+            o.eigenaar.db.from('goal_group_links').delete().eq('goal_id', o.goalId).eq('group_id', groupId);
+          const [een, twee] = await Promise.all([los(o.groupId), los(g2)]);
+          if (een.error || twee.error) throw new Error(`ontkoppelen: ${een.error?.message ?? twee.error?.message}`);
+
+          expect(await stempel(o.goalId), "beide buddy's zijn weg door de eigenaar").not.toBeNull();
+          await blijftOpen(o);
+        },
+        SETUP_TIMEOUT,
+      );
+
+      it(
+        'C: twee eigen groepen tegelijk archiveren zet de stempel',
+        async () => {
+          const o = await bouwOpstelling('vervolg-c-archief');
+          const g2 = await metTweedeGroep(o, 'vervolg-c-archief');
+
+          const archiveer = (groupId: string) =>
+            o.eigenaar.db.rpc('archiveer_groep', { p_group_id: groupId, p_bevestigd: true } as never);
+          const uit = await Promise.all([archiveer(o.groupId), archiveer(g2)]);
+          for (const u of uit) {
+            if (u.error || (u.data as { ok?: boolean } | null)?.ok !== true) {
+              throw new Error(`archiveren: ${u.error?.message ?? JSON.stringify(u.data)}`);
+            }
+          }
+
+          expect(await stempel(o.goalId)).not.toBeNull();
+          await blijftOpen(o);
+        },
+        SETUP_TIMEOUT,
+      );
+
+      it(
+        'C: twee buddy\'s in twee groepen tegelijk eruit zetten zet de stempel',
+        async () => {
+          const o = await bouwOpstelling('vervolg-c-lid');
+          const g2 = await metTweedeGroep(o, 'vervolg-c-lid');
+          const leden = await adminDb()
+            .from('group_members')
+            .select('user_id')
+            .eq('group_id', g2)
+            .neq('user_id', o.eigenaar.id)
+            .single();
+          if (leden.error) throw new Error(`buddy 2: ${leden.error.message}`);
+
+          const eruit = (groupId: string, userId: string) =>
+            o.eigenaar.db.rpc('verwijder_lid', { p_group_id: groupId, p_user_id: userId, p_bevestigd: true } as never);
+          const uit = await Promise.all([eruit(o.groupId, o.beoordelaar.id), eruit(g2, leden.data.user_id)]);
+          for (const u of uit) {
+            if (u.error || (u.data as { ok?: boolean } | null)?.ok !== true) {
+              throw new Error(`eruit zetten: ${u.error?.message ?? JSON.stringify(u.data)}`);
+            }
+          }
+
+          expect(await stempel(o.goalId)).not.toBeNull();
+          await blijftOpen(o);
+        },
+        SETUP_TIMEOUT,
+      );
+
+      it(
+        'C, must-allow: één van twee groepen loslaten terwijl de andere een buddy houdt, stempelt niet',
+        async () => {
+          const o = await bouwOpstelling('vervolg-c-een');
+          await metTweedeGroep(o, 'vervolg-c-een');
+          const { error } = await o.eigenaar.db
+            .from('goal_group_links')
+            .delete()
+            .eq('goal_id', o.goalId)
+            .eq('group_id', o.groupId);
+          if (error) throw new Error(`ontkoppelen: ${error.message}`);
+
+          expect(await stempel(o.goalId), 'de tweede buddy kan nog beoordelen').toBeNull();
+        },
+        SETUP_TIMEOUT,
+      );
+    });
   });
 
   /**
