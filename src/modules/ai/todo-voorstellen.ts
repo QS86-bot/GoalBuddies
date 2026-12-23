@@ -14,20 +14,8 @@ import type { JobVerwijzing, Uitkomst } from './jobs';
  *
  * ⚠️ **`neemTodoVoorstellen()` geeft het voorstel één keer.** De database wist het bij het ophalen. Wie het laat vallen,
  *    moet opnieuw vragen.
- *
- * ⚠️ Typebrug: de twee functies staan nog niet in `src/lib/database.types.ts`; ze komen erin met `npm run types:db` na de
- *    uitrol van de migratie. De wekker staat in `BRUGGEN` in `tests/beloftes/typebrug-register.ts`.
- */
-interface VoorstelDb {
-  readonly rpc: (
-    naam: 'vraag_todo_voorstel' | 'neem_todo_voorstel',
-    argumenten: Record<string, string>,
-  ) => PromiseLike<{ readonly data: unknown; readonly error: { readonly message: string } | null }>;
-}
 
-function db(): VoorstelDb {
-  return supabase() as unknown as VoorstelDb;
-}
+ */
 
 export type VoorstelStand =
   | { readonly stand: 'bezig' }
@@ -39,7 +27,7 @@ export async function vraagTodoVoorstellen(
   tekst: string,
   toestemming: AiToestemming,
 ): Promise<Uitkomst<JobVerwijzing>> {
-  const { data, error } = await db().rpc('vraag_todo_voorstel', { p_tekst: tekst, p_toestemming: toestemming });
+  const { data, error } = await supabase().rpc('vraag_todo_voorstel', { p_tekst: tekst, p_toestemming: toestemming });
   if (error) {
     // ⚠️ Zonder de tekst: die hoort in geen enkele melding.
     reportError(error, 'ai.todos.vraag');
@@ -78,7 +66,7 @@ export async function werkTodoVoorstellenAf(jobId: string): Promise<Uitkomst<tru
 }
 
 export async function neemTodoVoorstellen(jobId: string): Promise<VoorstelStand> {
-  const { data, error } = await db().rpc('neem_todo_voorstel', { p_job_id: jobId });
+  const { data, error } = await supabase().rpc('neem_todo_voorstel', { p_job_id: jobId });
   if (error) {
     reportError(error, 'ai.todos.neem', { job_id: jobId });
     return { stand: 'mislukt', melding: t('todovoorstel.mislukt') };

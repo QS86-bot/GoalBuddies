@@ -16,7 +16,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { dagenOntbreken, type Dagvelden } from '../../src/modules/goals/ritme-invoer';
 import { RITMES, type Ritme } from '../../src/modules/goals/schemas';
 import { meldingZonderDagen } from '../../src/modules/goals/weekplan-schemas';
-import type { WeekplanClient, Weekplanstap } from '../../src/modules/goals/weekplan.tijdelijk';
+import type { Weekplanstap } from '../../src/modules/goals/weekplan';
 import { addDays, localDateIn, now, userCycle } from '../../src/shared/time';
 import { adminDb, createTestUser, koppelDoel, removeTestUsers, rlsTestsConfigured, type TestDb, type TestUser } from './harness';
 
@@ -26,9 +26,7 @@ const TZ = 'Europe/Amsterdam';
 const ZONDER: Dagvelden = { floor_days: null, ceiling_days: null };
 const VLOER_EEN: Dagvelden = { floor_days: 1, ceiling_days: 5 };
 
-/** De typen kennen de dagkolommen pas na de uitrol van 0390; zie `weekplan.tijdelijk.ts`. */
-const stappenVan = (db: TestDb) =>
-  (db as unknown as WeekplanClient).from('weekly_plan_steps');
+const stappenVan = (db: TestDb) => db.from('weekly_plan_steps');
 
 let anna: TestUser;
 let bram: TestUser;

@@ -4,7 +4,7 @@ import type { Resultaat } from '../../shared/api';
 import { t } from '../../shared/i18n';
 import { reportError } from '../../lib/observability';
 
-import { gevoeligDb } from './gevoeligheid.tijdelijk';
+import { supabase } from '../../lib/supabase';
 
 /**
  * Gaat dit doel over je gezondheid of een verslaving — QS8-955.
@@ -21,7 +21,7 @@ const antwoordSchema = z.object({ goal_id: z.uuid(), antwoord: z.enum(GEVOELIG_A
 
 /** `null` betekent: nog niet beantwoord. Een leesfout werpt, en is dus nooit hetzelfde als "nee". */
 export async function fetchGevoeligheid(goalId: string): Promise<GevoeligAntwoord | null> {
-  const { data, error } = await gevoeligDb()
+  const { data, error } = await supabase()
     .from('doel_gevoeligheid')
     .select('antwoord')
     .eq('goal_id', goalId)
@@ -35,7 +35,7 @@ export async function zetGevoeligheid(goalId: string, antwoord: GevoeligAntwoord
   const invoer = antwoordSchema.safeParse({ goal_id: goalId, antwoord });
   if (!invoer.success) return { ok: false, melding: t('gevoelig.opslaan_mislukt') };
 
-  const { error } = await gevoeligDb()
+  const { error } = await supabase()
     .from('doel_gevoeligheid')
     .upsert({ goal_id: invoer.data.goal_id, antwoord: invoer.data.antwoord }, { onConflict: 'goal_id' });
 
