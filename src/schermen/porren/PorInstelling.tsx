@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { fetchPorrenUit, zetPorrenUit } from '@/modules/buddies';
 import { t } from '@/shared/i18n';
-import { AsyncView, Caption, Card, Schakelaar, Sectie, useAsync } from '@/shared/ui';
+import { AsyncView, Caption, Card, Schakelregel, Sectie, useAsync } from '@/shared/ui';
 
 /**
  * "Niet porren" — QS8-928, besluit Quinten 22-12-2026. Voor iedereen, los van blokkeren en van je ja.
@@ -50,8 +50,16 @@ function Keuze({ beginstand }: { readonly beginstand: boolean }) {
 
   return (
     <>
-      <Schakelaar aan={uit} disabled={bezig} label={t('porren.instelling_schakel')} onPress={() => void wissel()} />
-      <Caption>{t(uit ? 'porren.instelling_aan' : 'porren.instelling_uit')}</Caption>
+      {/* QS8-1030 (batch M): de schakelaar staat rechts, op de regel van de stand. */}
+      <Schakelregel
+        aan={uit}
+        disabled={bezig}
+        label={t('porren.instelling_schakel')}
+        onPress={() => void wissel()}
+        eersteRegel="caption"
+      >
+        <Caption>{t(uit ? 'porren.instelling_aan' : 'porren.instelling_uit')}</Caption>
+      </Schakelregel>
       {fout === null ? null : <Caption danger>{fout}</Caption>}
     </>
   );

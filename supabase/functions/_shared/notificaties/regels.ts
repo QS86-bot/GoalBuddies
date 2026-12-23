@@ -424,6 +424,8 @@ const SOORTEN: Readonly<Record<Taalcode, Readonly<Record<Tekstsleutel, SoortTeks
       titel: 'Een porretje',
       metNaam: () => 'Een groepsgenoot denkt aan je.',
       zonderNaam: 'Een groepsgenoot denkt aan je.',
+      pad: '/',
+    },
     // ⚠️ Geen naam, geen aantal, geen groep en geen soort reactie (QS8-932): een
     //    bundel die zegt hoeveel of van wie, is een teller, en een teller is een
     //    klassement door de achterdeur. Ook geen emoji (CLAUDE.md, Emoji).
@@ -481,6 +483,8 @@ const SOORTEN: Readonly<Record<Taalcode, Readonly<Record<Tekstsleutel, SoortTeks
       titel: 'A nudge',
       metNaam: () => 'A group member is thinking of you.',
       zonderNaam: 'A group member is thinking of you.',
+      pad: '/',
+    },
     applause_digest: {
       titel: 'Applause',
       metNaam: () => 'Your group gave you applause.',
@@ -983,6 +987,8 @@ export function samenvattingBericht(
     body: tekst.body(delen.length === 0 ? laatste : `${delen.join(', ')} ${tekst.en} ${laatste}`),
     pad: groepen.length === 1 ? `/groep/chat/${eerste.groupId}` : '/groep',
   };
+}
+
 /**
  * Het uur waarop de applausbundel mag vallen — QS8-932. Eén vast uur, zodat
  * "per dag" geen kalenderrekenwerk is (correctheidsregel 7), en gelezen in de

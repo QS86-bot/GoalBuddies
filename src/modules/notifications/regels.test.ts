@@ -832,6 +832,9 @@ describe('group_summary: de avondsamenvatting (QS8-938)', () => {
     expect(meldingPoortReden('group_summary', ALLES_AAN, true)).toBe('stille uren');
     expect(meldingsoortVelden('group_summary', true)).toEqual({ notify_group_digest: true });
     expect(SAMENVATTING_UUR).toBe(20);
+  });
+});
+
 describe('applause_digest — QS8-932', () => {
   const TEGENSLAG = /gemist|missed|achter|behind|nog \d|bijna|almost|\d/i;
   // Eén UTC-moment waarop Auckland (UTC+13 in december) al de volgende dag heeft.
