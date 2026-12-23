@@ -208,7 +208,7 @@ export default function NieuwDoel() {
         </Card>
 
         <Card nested>
-          <Sectie kop={t('nieuwdoel.meer_details')} hulp={t('nieuwdoel.meer_details_uitleg')}>
+          <Sectie kop={t('nieuwdoel.meer_details')} toelichting={t('nieuwdoel.meer_details_uitleg')}>
 
             <Field
               label={t('nieuwdoel.beschrijving')}

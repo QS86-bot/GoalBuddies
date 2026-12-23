@@ -4150,6 +4150,7 @@ export const nl = {
   'nietgevonden.tekst': 'Het adres klopt niet, of de pagina is er niet meer.',
   'nietgevonden.naar_begin': 'Naar het begin',
   // QS8-916: de balk bovenaan als de app zonder verbinding opent of er een nieuwe versie is.
+  'toelichting.label': 'Uitleg over {onderwerp}',
   'verbinding.offline_kop': 'Geen verbinding',
   'verbinding.offline_tekst': 'GoalBuddies opent zonder internet, maar je doelen, groepen en berichten laden pas als je weer online bent.',
   'verbinding.nieuwe_versie': 'Er is een nieuwe versie van GoalBuddies.',

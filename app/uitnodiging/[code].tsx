@@ -38,6 +38,7 @@ import {
   Subheading,
   useAsync,
   Sectie,
+  Knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -324,12 +325,14 @@ export default function UitnodigingScherm() {
             {actie === 'deelnemen' ? (
               <>
                 {vanAnder ? <Body>{t('uitnodiging.van_ander')}</Body> : null}
-                <Button variant="primair" block busy={bezig} onPress={deelnemen}>
-                  {t('uitnodiging.deelnemen')}
-                </Button>
-                <Button symbool="close" variant="secundair" block disabled={bezig} onPress={nietNu}>
-                  {t('uitnodiging.niet_nu')}
-                </Button>
+                <Knoppenrij>
+                  <Button variant="primair" busy={bezig} onPress={deelnemen}>
+                    {t('uitnodiging.deelnemen')}
+                  </Button>
+                  <Button symbool="close" variant="secundair" disabled={bezig} onPress={nietNu}>
+                    {t('uitnodiging.niet_nu')}
+                  </Button>
+                </Knoppenrij>
               </>
             ) : null}
 
