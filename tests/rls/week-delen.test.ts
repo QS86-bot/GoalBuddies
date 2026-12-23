@@ -383,7 +383,21 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal("select count(*) fro
           expect(await zet(true, null, tweede.id), 'een bevestiging geldt voor één groep').toEqual(
             { ok: false, reason: 'not_confirmed' },
           );
+
+          // V5 (22-12-2026): bevestigd bij "beschermd" dekt geen open groep, zoals `koppelvraag()` in de app.
+          psql(`update groups set zichtbaarheid = 'open' where id = '${groep.id}'`);
+          expect(await ziet(bob), 'de groep ging open na de bevestiging').toEqual(NIETS);
+          expect(await zet(false, null)).toEqual({ ok: true });
+          expect(await zet(true, null), 'opnieuw aanzetten na het opengaan').toEqual({ ok: false, reason: 'not_confirmed' });
+          expect(await stand()).toEqual([[groep.id, false], [tweede.id, false]]);
+          await gelukt(rpc(alice, 'bevestig_delen', {
+            p_goal_id: doel, p_group_id: groep.id, p_zichtbaarheid: 'open', p_bevestigd: true,
+          }));
+          expect(await stand()).toEqual([[groep.id, true], [tweede.id, false]]);
+          expect(await zet(true, null)).toEqual({ ok: true });
+          expect(await ziet(bob), 'opnieuw bevestigd voor de open groep').toEqual(FOTO_EN_NOTITIE);
         } finally {
+          psql(`update groups set zichtbaarheid = 'beschermd' where id = '${groep.id}'`);
           psql(`delete from doel_deelbevestiging where goal_id = '${doel}'`);
           await gevoelig('nee');
         }

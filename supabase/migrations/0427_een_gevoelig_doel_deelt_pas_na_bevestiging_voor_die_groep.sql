@@ -32,10 +32,17 @@
 --    staat in die ene functie, dus de lijst en de opslagpolicy van de foto volgen allebei (zie de kop van 0423).
 --    Bevestigen maakt het weer zichtbaar binnen de zeven dagen.
 --
+-- ⚠️ **Een bevestiging bij "beschermd" dekt geen open groep** (V5, besluit Quinten 22-12-2026, 0368; security-review
+--    van de batch, M1). `doel_deelbevestiging.zichtbaarheid` legt vast hoe de groep stond; ging ze daarna open, dan
+--    vraagt `koppelvraag()` in de app opnieuw, en dan telt ze hier ook niet. Andersom wel: een beschermde groep ziet
+--    minder. ⚠️ De CTE `wachtend` in 0373 kijkt hier niet naar; dat staat als rij in ENGINEER-REVIEW.
+--
 -- ⚠️ `mijn_weekdelingen()` krijgt een kolom erbij, `bevestigd`, zodat het scherm zegt waarom delen niet kan. Een
 --    returntype verandert niet met `or replace`, dus eerst droppen.
 --
 -- ---------------------------------------------------------------------------
+
+begin;
 
 create or replace function public.zichtbare_delingen(p_group_id uuid)
 returns table (completion_id uuid, soort text, zichtbaar_vanaf timestamptz)
@@ -58,7 +65,9 @@ as $$
      and not exists (
          select 1 from doel_gevoeligheid v
           where v.goal_id = d.goal_id and v.gevoelig
-            and not exists (select 1 from doel_deelbevestiging b where b.goal_id = d.goal_id and b.group_id = d.group_id));
+            and not exists (select 1 from doel_deelbevestiging b join groups bg on bg.id = b.group_id
+                         where b.goal_id = d.goal_id and b.group_id = d.group_id
+                           and (b.zichtbaarheid = 'open' or bg.zichtbaarheid <> 'open')));
 $$;
 
 revoke all on function public.zichtbare_delingen(uuid) from public, anon, authenticated;
@@ -138,7 +147,9 @@ begin
   if exists (
          select 1 from doel_gevoeligheid v
           where v.goal_id = v_doel and v.gevoelig
-            and not exists (select 1 from doel_deelbevestiging b where b.goal_id = v_doel and b.group_id = p_group_id)) then
+            and not exists (select 1 from doel_deelbevestiging b join groups bg on bg.id = b.group_id
+                         where b.goal_id = v_doel and b.group_id = p_group_id
+                           and (b.zichtbaarheid = 'open' or bg.zichtbaarheid <> 'open'))) then
     return jsonb_build_object('ok', false, 'reason', 'not_confirmed');
   end if;
 
@@ -205,7 +216,9 @@ as $$
          not exists (
            select 1 from doel_gevoeligheid v
             where v.goal_id = mijn.goal_id and v.gevoelig
-              and not exists (select 1 from doel_deelbevestiging b where b.goal_id = mijn.goal_id and b.group_id = gr.id))
+              and not exists (select 1 from doel_deelbevestiging b join groups bg on bg.id = b.group_id
+                         where b.goal_id = mijn.goal_id and b.group_id = gr.id
+                           and (b.zichtbaarheid = 'open' or bg.zichtbaarheid <> 'open')))
     from mijn
     join goal_group_links k on k.goal_id = mijn.goal_id
     join groups gr on gr.id = k.group_id
@@ -225,3 +238,5 @@ grant execute on function public.mijn_weekdelingen(uuid) to authenticated;
 comment on function public.mijn_weekdelingen(uuid) is
   'Wat je van één eigen week met welke groep deelt (QS8-962). Voor de week van een ander: nul rijen. `bevestigd` is '
   'onwaar bij een gevoelig doel zonder bevestiging voor die groep (0427).';
+
+commit;
