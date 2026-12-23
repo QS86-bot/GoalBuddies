@@ -94,6 +94,19 @@ describe.skipIf(!STACK)('een andere titel laat het antwoord vervallen (0370)', (
     ]);
   });
 
+  it('een oude bevestiging voor een groep geldt niet voor de nieuwe titel, en bij een blijvend "ja" wel', () => {
+    const bevestig = `select 'ok=' || (bevestig_delen('${DOEL}', '${GROEP}', 'beschermd', true) ->> 'ok');`;
+    const BEVESTIGD = `select 'bevestigd=' || count(*) from doel_deelbevestiging where goal_id = '${DOEL}';`;
+    const ja = [als(A), antwoord('ja'), bevestig];
+    expect(speel(...ja, antwoord('nee'), titel('Stoppen met drinken'), antwoord('ja'), BEVESTIGD, GEKOPPELD)).toEqual([
+      'ok=true',
+      'bevestigd=0',
+      'gekoppeld=1',
+    ]);
+    expect(speel(...ja, titel('Stoppen met drinken'), BEVESTIGD)).toEqual(['ok=true', 'bevestigd=1']);
+    expect(speel(...ja, antwoord('nee'), titel('VAKER afspreken'), BEVESTIGD)).toEqual(['ok=true', 'bevestigd=1']);
+  });
+
   it('dezelfde titel, andere hoofdletters, extra spaties of een ander veld laten het antwoord staan', () => {
     for (const gelijk of ['Vaker afspreken', 'VAKER afspreken', 'Vaker  afspreken']) {
       expect(speel(als(A), antwoord('nee'), titel(gelijk), ANTWOORD)).toEqual(['antwoord=nee']);

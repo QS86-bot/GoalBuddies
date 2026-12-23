@@ -3,7 +3,7 @@
 **Datum:** 23-12-2026 · **Issue:** QS8-980 · **Migratie:** 0370 · **Besluit:** Quinten, 23-12-2026, via Orchestrator B (T1 t/m T8, telkens optie a; afdrukken akkoord)
 
 Iemand antwoordt "nee" op de gezondheidsvraag en maakt er daarna "Stoppen met drinken" van. Het "nee" ging over een
-andere titel, maar gold door voor de groepskoppeling, het buddy zoeken en de AI.
+andere titel, maar gold door voor de groepskoppeling en het buddy zoeken.
 
 ## Wat er gebeurt
 
@@ -12,6 +12,8 @@ andere titel, maar gold door voor de groepskoppeling, het buddy zoeken en de AI.
 - Een "ja" blijft staan. Het is het strengste antwoord, en het laten vervallen zou een doel losser maken.
 - Een bestaande koppeling blijft staan. Kies je "ja", dan zegt het scherm vóór het bewaren welke groepen de nieuwe titel zien,
   en daarna vraagt het doelscherm per groep of het zo mag blijven (QS8-977).
+- Vervalt het antwoord, dan vervalt ook een eerdere bevestiging per groep: die ging over de oude titel, en anders zou de app na
+  een nieuw "ja" niets meer vragen.
 - Hoofdletters en extra spaties tellen niet als een andere titel.
 
 Niet gekozen: de vraag pas na het bewaren stellen (T1 b), ook de omschrijving meetellen (T3 b), een "ja" opnieuw vragen (T4 b),
@@ -20,7 +22,7 @@ het doel bij "ja" uit elke groep halen (T5 b) en het oude antwoord als "verlopen
 ## Waarom de rij weggaat
 
 "Geen rij is niet beantwoord" staat in 0367, en alles wat iets weigert leest het al zo: de trigger op `goal_group_links`,
-`bevestig_delen()`, de matcher, `zoek_buddies_aan()` en `doelcoach`. Een vlag "verlopen" zou elk van die lezers moeten leren wat
+`bevestig_delen()`, de matcher en `zoek_buddies_aan()`. Een vlag "verlopen" zou elk van die lezers moeten leren wat
 verlopen is; wie er een vergeet, laat door. Bijkomend: er blijft geen gezondheidsgegeven staan dat niet meer geldt.
 
 ## Wat het niet vangt
@@ -28,17 +30,23 @@ verlopen is; wie er een vergeet, laat door. Bijkomend: er blijft geen gezondheid
 - **Alleen de titel.** Wie de omschrijving of een mijlpaal verandert in iets over een verslaving, krijgt de vraag niet.
 - **De groep ziet de nieuwe titel vóór de bevestiging per groep.** Het scherm zegt dat vooraf. Een oude versie van de app of een
   eigen API-aanroep zegt het niet.
-- Wie in twee tabbladen tegelijk de titel verandert en "nee" bewaart, kan een "nee" op de nieuwe titel krijgen (beredeneerd,
-  niet gemeten).
+- **De Doelcoach en de weekdoelen.** `doelcoach` leest het antwoord nergens, dus een tik daarop stuurt de nieuwe titel naar de AI.
+  Dat bestond al en is QS8-974.
+- **Een "ja" dat blijft staan, houdt zijn bevestiging per groep.** De groep ziet de nieuwe titel zonder waarschuwing of vraag. Dat
+  volgt uit T4 a; of de bevestiging dan ook moet vervallen, ligt als vraag bij Quinten.
+- **Een straf waarvan je eerder "zo houden" koos,** wordt na een nieuwe titel en een nieuw "ja" niet opnieuw gevraagd (0369).
+- Wie in twee tabbladen tegelijk de titel verandert en "nee" bewaart, kan een "nee" op de nieuwe titel krijgen (gemeten door de
+  security-review).
 
 ## IJKING
 
-Met de hand, 23-12-2026, elke mutatie apart en teruggezet. Vooraf en achteraf 10 van 10 (database) en 9 van 9 (scherm) groen.
+Met de hand, 23-12-2026, elke mutatie apart en teruggezet. Vooraf en achteraf 11 van 11 (database) en 9 van 9 (scherm) groen.
 
 | Mutatie | Rood |
 |---|---|
 | ook "ja" laten vervallen | "een ja blijft staan" |
 | "liever niet" niet laten vervallen | "liever_niet vervalt" |
+| de bevestiging per groep niet wissen, of altijd wissen | "een oude bevestiging voor een groep …" |
 | geen trigger | vijf tests, waaronder "laat een koppeling wachten" |
 | ruwe titelvergelijking, of geen `when` | "dezelfde titel, andere hoofdletters …" |
 | `security invoker` | acht tests |
