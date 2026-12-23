@@ -22,6 +22,8 @@
 --   V1  de groep ziet de afhandeldatum nooit;
 --   V2  de omschrijving deel je met een aparte schakelaar per to-do, standaard
 --       uit, en de database dwingt dat af;
+--   en op 23-12-2026: de omschrijving gaat niet naar een teamgroep en niet naar
+--       een automatisch gevormde groep. De taak zelf delen blijft daar kunnen.
 --   V4  dit bestand is het datamodel; het scherm volgt in QS8-907 en QS8-908.
 --
 -- ⚠️⚠️ **Twee eigen tabellen en geen twee kolommen op `todo_items`.** Die tabel
@@ -169,7 +171,8 @@ create table if not exists public.todo_omschrijvingen (
   --    20 miljoen tekens 6,7 seconden voor de weigering.
   constraint todo_omschrijvingen_tekst_aantal
     check (char_length(tekst) <= 2000),
-  -- Minstens een zichtbaar teken; `btrim()` kent alleen de spatie.
+  -- Niet alleen witruimte; `btrim()` kent alleen de spatie. Geen belofte over elk
+  -- onzichtbaar teken: U+2800 alleen komt erdoor, en dan staat er een leeg vak.
   constraint todo_omschrijvingen_tekst_niet_leeg
     check (tekst ~ (U&'[^[:space:]\00A0\3000]')),
   constraint todo_omschrijvingen_tekst_geen_bidi
@@ -208,6 +211,12 @@ create policy todo_omschrijvingen_select on public.todo_omschrijvingen
            and t.visibility      = 'group'
            and t.shared_group_id = todo_omschrijvingen.gedeeld_met
       )
+      and exists (
+        select 1 from public.groups g
+         where g.id = todo_omschrijvingen.gedeeld_met
+           and g.organization_id is null
+           and not g.automatisch
+      )
     )
   );
 
@@ -225,6 +234,8 @@ create policy todo_omschrijvingen_insert on public.todo_omschrijvingen
 
 -- ⚠️ Delen kan alleen met de groep waar de taak zelf al mee gedeeld is. Zo kan de
 --    omschrijving nooit een ander publiek krijgen dan de taak.
+-- ⚠️ En niet met een teamgroep of een automatisch gevormde groep. De SELECT-policy
+--    stelt die vraag ook, zodat een deling die er toch staat dicht blijft.
 drop policy if exists todo_omschrijvingen_update on public.todo_omschrijvingen;
 create policy todo_omschrijvingen_update on public.todo_omschrijvingen
   for update to authenticated
@@ -233,12 +244,20 @@ create policy todo_omschrijvingen_update on public.todo_omschrijvingen
     user_id = (select auth.uid())
     and (
       gedeeld_met is null
-      or exists (
-        select 1 from public.todo_items t
-         where t.id              = todo_omschrijvingen.todo_id
-           and t.user_id         = todo_omschrijvingen.user_id
-           and t.visibility      = 'group'
-           and t.shared_group_id = todo_omschrijvingen.gedeeld_met
+      or (
+        exists (
+          select 1 from public.todo_items t
+           where t.id              = todo_omschrijvingen.todo_id
+             and t.user_id         = todo_omschrijvingen.user_id
+             and t.visibility      = 'group'
+             and t.shared_group_id = todo_omschrijvingen.gedeeld_met
+        )
+        and exists (
+          select 1 from public.groups g
+           where g.id = todo_omschrijvingen.gedeeld_met
+             and g.organization_id is null
+             and not g.automatisch
+        )
       )
     )
   );
@@ -293,6 +312,26 @@ create trigger todo_items_omschrijving_sluiten
   for each row execute function public.sluit_gedeelde_omschrijving();
 
 
+-- Geen statistiek op deze twee tabellen.
+--
+-- ⚠️⚠️ **De planner telt mee en kent geen RLS.** 📏 Gemeten in de security-review:
+--    met `Prefer: count=planned` kreeg Bob nul rijen en `*/24` in de kop, precies
+--    het aantal datums van Alice. Zonder statistiek is de schatting voor elke
+--    gebruiker en elke datum gelijk. De Lijst zoekt op de sleutel en heeft ze niet nodig.
+do $$
+declare v_kolom record;
+begin
+  for v_kolom in
+    select a.attrelid::regclass as tabel, a.attname as naam
+      from pg_attribute a
+     where a.attrelid in ('public.todo_details'::regclass, 'public.todo_omschrijvingen'::regclass)
+       and a.attnum > 0 and not a.attisdropped
+  loop
+    execute format('alter table %s alter column %I set statistics 0', v_kolom.tabel, v_kolom.naam);
+  end loop;
+end $$;
+
+
 -- 5. Een rem op het schrijven van omschrijvingen in een verzoek.
 --
 -- ⚠️⚠️ **De sleutel begrenst het aantal rijen en niet het schrijven.** 📏 Gemeten
@@ -300,7 +339,9 @@ create trigger todo_items_omschrijving_sluiten
 --    schreef 1,6 MB, en een INSERT met een ongeldige rij achteraan liet 1,6 MB
 --    achter met nul rijen. Allebei onbeperkt te herhalen.
 --
--- ⚠️ Alleen `tekst`. De trigger van punt 4 zet `gedeeld_met` op null bij alle
+-- ⚠️ Ook delen telt mee, want elke wijziging schrijft de hele tekst opnieuw. 📏
+--    197 delingen intrekken in een verzoek schreef 415 kB. Alleen een wijziging
+--    vanuit een andere trigger telt niet: punt 4 zet `gedeeld_met` op null bij alle
 --    gedeelde taken van iemand die een groep verlaat, en dat mag nooit stuklopen.
 --
 -- ⚠️ Geen `security definer`: de functie leest geen tabel. De datalaag schrijft er
@@ -312,7 +353,7 @@ set search_path = public, pg_temp
 as $$
 declare v_n integer;
 begin
-  if (select auth.uid()) is null then return new; end if;
+  if (select auth.uid()) is null or pg_trigger_depth() > 1 then return new; end if;
   v_n := coalesce(nullif(current_setting('app.rem_omschrijvingen', true), ''), '0')::integer + 1;
   perform set_config('app.rem_omschrijvingen', v_n::text, true);
   if v_n > 20 then
@@ -328,7 +369,7 @@ revoke all on function public.rem_omschrijvingen() from public, anon, authentica
 
 drop trigger if exists omschrijvingen_rem on public.todo_omschrijvingen;
 create trigger omschrijvingen_rem
-  before insert or update of tekst on public.todo_omschrijvingen
+  before insert or update on public.todo_omschrijvingen
   for each row execute function public.rem_omschrijvingen();
 
 
