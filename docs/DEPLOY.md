@@ -711,7 +711,7 @@ in stap 3, direct na 0419 en 0420 (en 0421 en 0422), zodat die laadfout alleen i
 | 0428 | QS8-1027 | na 0394 | niets: alleen triggerfuncties en interne helpers |
 | 0429 | QS8-1028 | na 0425 | de knop "aanvraag intrekken" geeft een fout; de rest van de zoeklijst werkt |
 | 0430 | QS8-989 | na 0370 | niets: alleen `groep_helden()` wordt strenger |
-| 0431 | QS8-1040 | ⚠️⚠️ **destructief: `alter table goals drop column max_points`.** Eerst `pg_dump --data-only -t public.goals`, en alleen met het uitdrukkelijke woord van Quinten. De kolom is afgeleid (de som van de plafondpunten), en het rollback-pad in de kop rekent hem opnieuw uit; na 0424 | niets: de client leest `max_points` uit `mijn_doelvelden`, en die kolom blijft er (📏 `grep` in `src/`, `app/` en `supabase/functions/`) |
+| 0431 | QS8-1040 | ⚠️⚠️ **destructief: `alter table goals drop column max_points`.** Eerst `pg_dump --data-only -t public.goals`, daarna pas de migratie. **Akkoord van Quinten op 23-12-2026 (grens 2), op voorwaarde van die dump vooraf**: reactie op QS8-1040 van 19:03 UTC. De kolom is afgeleid (de som van de plafondpunten), en het rollback-pad in de kop rekent hem opnieuw uit; na 0424 | niets: de client leest `max_points` uit `mijn_doelvelden`, en die kolom blijft er (📏 `grep` in `src/`, `app/` en `supabase/functions/`) |
 | 0432 | QS8-1041 | na 0420 (die dezelfde policy herdefinieert) | niets: alleen `weekly_goals_select` wordt strenger |
 | 0433 | QS8-1049 | na 0368; vóór of samen met de doelcoach van QS8-974 | niets: alleen twee triggers op `milestones` |
 
