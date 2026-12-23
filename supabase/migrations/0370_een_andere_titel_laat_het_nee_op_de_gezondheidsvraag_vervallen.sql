@@ -2,9 +2,11 @@
 --
 -- ⚠️ **Draait na 0367, 0368 en 0369.** Zie `docs/DEPLOY.md`.
 --
--- ROLLBACK-PAD (voegt alleen een trigger toe; een vervallen antwoord of bevestiging komt niet terug, de gebruiker geeft het opnieuw):
+-- ROLLBACK-PAD (voegt alleen twee triggers toe; een vervallen antwoord of bevestiging komt niet terug, de gebruiker geeft het opnieuw):
 --   drop trigger if exists goals_titel_laat_antwoord_vervallen on public.goals;
 --   drop function if exists public.laat_antwoord_vervallen();
+--   drop trigger if exists goal_group_links_doel_eerst_vast on public.goal_group_links;
+--   drop function if exists public.zet_doel_vast_bij_ontkoppelen();
 --
 -- ---------------------------------------------------------------------------
 -- Waar dit vandaan komt
@@ -52,3 +54,24 @@ create trigger goals_titel_laat_antwoord_vervallen
   when (lower(btrim(regexp_replace(old.title, '\s+', ' ', 'g')))
         is distinct from lower(btrim(regexp_replace(new.title, '\s+', ' ', 'g'))))
   execute function public.laat_antwoord_vervallen();
+
+-- ⚠️⚠️ **Ontkoppelen pakt het doel nu vóór de bevestiging.** Zonder deze trigger wist de cascade eerst de bevestiging en raakt
+--    `noteer_ontkoppeling()` pas daarna `goals` aan, precies andersom dan hierboven. Zet een beheerder iemand uit de groep
+--    terwijl die de titel wijzigt, dan is dat een deadlock, en de uitzetting kan de verliezer zijn. Gemeten, 23-12-2026.
+create or replace function public.zet_doel_vast_bij_ontkoppelen()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+  perform 1 from goals g where g.id = old.goal_id for no key update;
+  return old;
+end;
+$$;
+revoke all on function public.zet_doel_vast_bij_ontkoppelen() from public, anon, authenticated;
+
+drop trigger if exists goal_group_links_doel_eerst_vast on public.goal_group_links;
+create trigger goal_group_links_doel_eerst_vast
+  before delete on public.goal_group_links
+  for each row execute function public.zet_doel_vast_bij_ontkoppelen();

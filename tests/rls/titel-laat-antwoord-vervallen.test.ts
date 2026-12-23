@@ -174,4 +174,22 @@ describe.skipIf(!STACK)('een titelwijziging die nog loopt (0370)', () => {
     expect(psql(GEKOPPELD).trim()).toBe('gekoppeld=1');
     expect(psql(`select count(*) from doel_deelbevestiging where goal_id = '${DOEL}';`).trim()).toBe('0');
   }, 20_000);
+
+  it('botst niet met ontkoppelen: geen van beide draait terug', async () => {
+    ruimOp();
+    psql(`${OPZET} insert into doel_gevoeligheid (goal_id, user_id, antwoord) values ('${DOEL}', '${A}', 'nee'); ${koppel}
+      update doel_gevoeligheid set antwoord = 'ja' where goal_id = '${DOEL}';
+      insert into doel_deelbevestiging (goal_id, group_id, user_id, zichtbaarheid) values ('${DOEL}', '${GROEP}', '${A}', 'beschermd');`);
+    // ⚠️ De eerste sessie heeft het doel vast vóór de bevestiging aan de beurt is; dat venster zit normaal binnen één update.
+    //    Een deadlock laat een van beide werpen, en dan faalt deze test hier.
+    await psqlParallel(
+      [
+        `begin; select 1 from goals where id = '${DOEL}' for no key update; select pg_sleep(1); ${titel('Stoppen met drinken')} commit;`,
+        `select pg_sleep(0.5); delete from goal_group_links where goal_id = '${DOEL}';`,
+      ],
+      { gelijktijdig: 2 },
+    );
+    expect(psql(GEKOPPELD).trim()).toBe('gekoppeld=0');
+    expect(psql(`select title from goals where id = '${DOEL}';`).trim()).toBe('Stoppen met drinken');
+  }, 20_000);
 });

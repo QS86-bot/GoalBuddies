@@ -35,16 +35,25 @@ verlopen is; wie er een vergeet, laat door. Bijkomend: er blijft geen gezondheid
 - **Een straf waarvan je eerder "zo houden" koos,** wordt na een nieuwe titel en een nieuw "ja" niet opnieuw gevraagd (0369).
 - Wie in twee tabbladen tegelijk de titel verandert en "nee" bewaart, kan een "nee" op de nieuwe titel krijgen (gemeten door de
   security-review). Voor een bevestiging per groep geldt hetzelfde (beredeneerd): `bevestig_delen()` krijgt de titel niet mee.
+- **Is het antwoord niet te lezen,** dan zegt *Doel bewerken* bij een "ja" niet vooraf welke groepen de nieuwe titel zien. De
+  bevestiging vervalt wel, en het doelscherm vraagt het daarna.
+
+## Ontkoppelen pakt nu eerst het doel
+
+De titelwijziging houdt `goals` vast en wist dan de bevestiging. Ontkoppelen deed het andersom: de cascade wiste de bevestiging,
+en `noteer_ontkoppeling()` raakte daarna `goals`. Dat gaf een deadlock (gevonden door de security-review, daarna gemeten). 0370 zet
+bij ontkoppelen daarom eerst het doel vast.
 
 ## IJKING
 
-Met de hand, 23-12-2026, elke mutatie apart en teruggezet. Vooraf en achteraf 12 van 12 (database) en 10 van 10 (scherm) groen.
+Met de hand, 23-12-2026, elke mutatie apart en teruggezet. Vooraf en achteraf 13 van 13 (database) en 10 van 10 (scherm) groen.
 
 | Mutatie | Rood |
 |---|---|
 | ook "ja" laten vervallen | "een ja blijft staan" |
 | "liever niet" niet laten vervallen | "liever_niet vervalt" |
 | de bevestiging per groep niet wissen, of alleen zonder "ja" | "een oude bevestiging voor een groep …" |
+| ontkoppelen zonder `zet_doel_vast_bij_ontkoppelen()` | "botst niet met ontkoppelen …" (deadlock) |
 | `for update` op het antwoord weg | "wacht op een bevestiging die nog loopt …" |
 | scherm: geen groepenzin bij een "ja" dat blijft, of ook bij dezelfde titel | "zegt dat ook bij een ja dat blijft staan …" |
 | geen trigger | vijf tests, waaronder "laat een koppeling wachten" |
