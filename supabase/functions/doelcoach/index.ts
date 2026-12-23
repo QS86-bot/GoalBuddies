@@ -924,6 +924,14 @@ async function weigerTipVlakVoorHetVersturen(alsSysteem: Systeemclient, job: AiJ
   return json({ ok: false, job_id: job.id, reason: nee.reden }, 200);
 }
 
+/** De gegevens van een tip-job, of de weigering als het antwoord intussen geen "nee" meer is — QS8-1054. */
+async function laadTipOfWeiger(alsSysteem: Systeemclient, job: AiJob) {
+  const gegevens = await laadTipGegevens(alsSysteem, job);
+  if (gegevens === null) throw new Error('De mijlpaal van deze tip-job bestaat niet, of hoort niet bij dit doel.');
+  // ⚠️ Ná de mijlpaaltekst en vóór Anthropic, en dat is de hele grendel.
+  return (await weigerTipVlakVoorHetVersturen(alsSysteem, job)) ?? gegevens;
+}
+
 /** Weigert de job, of zet hem op `running`. `null` betekent: hij is van deze aanroep en mag lopen. */
 async function weigerOfClaim(
   alsSysteem: Systeemclient,
@@ -1058,16 +1066,9 @@ Deno.serve(metCors(async (verzoek: Request) => {
     //    weigert het ook — en mijlpalen is de veilige terugval.
     // ⚠️ Voor een tip-job komen de gegevens uit de database en niet uit de job.
     //    Zie `laadTipGegevens()` voor waarom.
-    const tipgegevens =
-      job.kind === 'milestone_tip' ? await laadTipGegevens(alsSysteem, job) : null;
-
-    if (job.kind === 'milestone_tip' && tipgegevens === null) {
-      throw new Error('De mijlpaal van deze tip-job bestaat niet, of hoort niet bij dit doel.');
-    }
-
-    // ⚠️ Ná de mijlpaaltekst en vóór Anthropic, en dat is de hele grendel — QS8-1054.
-    const teLaat = await weigerTipVlakVoorHetVersturen(alsSysteem, job);
-    if (teLaat !== null) return teLaat;
+    //    Daarna leest `laadTipOfWeiger()` het antwoord opnieuw, vóór Anthropic: dat is de grendel van QS8-1054.
+    const tipgegevens = job.kind === 'milestone_tip' ? await laadTipOfWeiger(alsSysteem, job) : null;
+    if (tipgegevens instanceof Response) return tipgegevens;
 
     const opdracht =
       job.kind === 'plan'
