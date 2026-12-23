@@ -46,9 +46,16 @@ interface Props extends Omit<TextInputProps, 'style' | 'placeholderTextColor'> {
   readonly wachtwoord?: boolean | undefined;
   /** Geen microfoon bij dit veld: voor een scherm dat belooft dat er niets wordt verstuurd (QS8-937). */
   readonly zonderSpraak?: boolean | undefined;
+  /**
+   * De knoppen van dit veld, zoals opslaan en annuleren (QS8-1024). Ze staan in één rij onder het veld, met de
+   * microfoon vooraan; zie `Knoppenrij`. Zonder `knoppen` staat de microfoon alleen, ook links.
+   */
+  readonly knoppen?: React.ReactNode;
+  /** Een korte regel direct onder het veld, zoals een tekenteller. Staat boven de knoppen. */
+  readonly onderschrift?: string | undefined;
 }
 
-export function Field({ label, hint, error, wachtwoord = false, zonderSpraak = false, ...rest }: Props) {
+export function Field({ label, hint, error, wachtwoord = false, zonderSpraak = false, knoppen, onderschrift, ...rest }: Props) {
   const theme = useTheme();
   const [heeftFocus, setFocus] = useState(false);
 
@@ -76,7 +83,11 @@ export function Field({ label, hint, error, wachtwoord = false, zonderSpraak = f
            in `spraakveld.ts`. Bij een wachtwoord-, e-mail- of getalveld, op een
            browser zonder herkenner en op native tekent hij niets.
       */}
-      <Microfoon veldlabel={label} veld={{ wachtwoord, zonderSpraak, ...rest }} />
+      {onderschrift === undefined ? null : <Caption>{onderschrift}</Caption>}
+      {/* ⚠️ De fout staat bij het veld en vóór de knoppen (QS8-1024): wie op opslaan drukt, leest hem erboven. */}
+      {error === undefined ? null : <Caption danger>{error}</Caption>}
+
+      <Microfoon veldlabel={label} veld={{ wachtwoord, zonderSpraak, ...rest }} knoppen={knoppen} />
 
       {/*
         ⚠️ **Niet automatisch weer verbergen na een paar seconden.** Dat is
@@ -94,9 +105,6 @@ export function Field({ label, hint, error, wachtwoord = false, zonderSpraak = f
         </View>
       )}
 
-      {error === undefined ? null : (
-        <Caption danger>{error}</Caption>
-      )}
     </View>
   );
 }
@@ -116,11 +124,11 @@ const styles = StyleSheet.create({
   // Rechts uitgelijnd onder het veld: dicht bij wat hij bedient, en hij duwt
   // de foutmelding niet opzij.
   spiek: { alignSelf: 'flex-end', paddingVertical: 2 },
-  // Exact het veld van de tracker (QS8-897, `index.css:1681-1700`): 14px, regelhoogte 1,3, padding 6/10, hoek 3.
+  // Exact het veld van de tracker (QS8-897, `index.css:1681-1700`): 14px, regelhoogte 1,3, padding 6/10; de hoek is die van het blok (QS8-1026).
   // Bij focus wordt de rand accentkleurig (`focusRing`). Geen 44 meer; op een aanraakscherm 32 (`raakmaat.ts`).
   veld: {
     borderWidth: 1,
-    borderRadius: vorm.veld,
+    borderRadius: vorm.hoek,
     paddingVertical: space.veld.paddingVertical,
     paddingHorizontal: space.veld.paddingHorizontal,
     fontSize: 14,

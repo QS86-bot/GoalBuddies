@@ -2,6 +2,11 @@
 
 **Datum:** 14-12-2026 · **Issue:** QS8-897 (epic QS8-896) · **Migratie:** geen
 
+> ⚠️ **Op één punt vervangen op 23-12-2026 (QS8-1026, besluit Quinten): de hoeken.** Paneel, kaart in een kaart,
+> melding, knop, pictogramknop, keuzeknop, veld en uitklaplijst hebben nu allemaal de hoek van het blok (4, het token
+> `vorm.hoek`). De hoeken 2 en 3 in de tabel hieronder gelden daar niet meer. Uitleg in
+> `docs/decisions/2026-12-23-een-hoek-voor-blok-en-bediening.md`.
+
 ## Besluit van Quinten
 
 Besloten op 14-12-2026 (QS8-896): de vorm van alle schermen wordt **exact** zoals in de Status Tracker. Het gaat om

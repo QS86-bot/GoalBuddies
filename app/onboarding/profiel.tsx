@@ -29,6 +29,7 @@ import {
   Field,
   Screen,
   WeekStartKeuze,
+  Toelichting,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -212,7 +213,7 @@ function OnboardingProfielFormulier() {
             />
           </View>
         </View>
-        <Caption>{t('onboarding.geen_avatar')}</Caption>
+        <Toelichting onderwerp={t('onboarding.naam')} tekst={t('onboarding.geen_avatar')} />
       </Card>
 
       {/*
