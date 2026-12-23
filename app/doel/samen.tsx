@@ -320,7 +320,7 @@ function KiesGroep({
            keer onderhouden is precies hoe de ene kopie stiller wordt dan de
            andere.
       */}
-      <Button variant="secundair" block onPress={onNieuweGroep}>
+      <Button symbool="plus" variant="secundair" block onPress={onNieuweGroep}>
         {t('samen.nieuwe_groep')}
       </Button>
     </>
@@ -424,7 +424,7 @@ function KoppelKaart({
           : t('deling.uitleg_beschermd')}
       </Body>
       <Koppelactie {...deel} groep={groep} onKlaar={() => onGedeeld(groep.group_id)}>
-        <Button
+        <Button symbool="share-variant-outline" metTekst
           busy={bezig === groep.group_id}
           disabled={bezig !== null && bezig !== groep.group_id}
           onPress={onKoppel}
@@ -620,7 +620,7 @@ function Gevonden({
       <>
         <Body>{t('buddyzoek.gekoppeld')}</Body>
         {stand.groupId === null ? null : (
-          <Button block onPress={() => router.push(`/groep/${stand.groupId ?? ''}`)}>
+          <Button symbool="arrow-right" block onPress={() => router.push(`/groep/${stand.groupId ?? ''}`)}>
             {t('buddyzoek.naar_groep')}
           </Button>
         )}
@@ -801,7 +801,7 @@ function Verlopen({
     <>
       <Body>{t('buddyzoek.verlopen', { datum: verloopdatumTekst(stand, tz, opmaaktaal()) })}</Body>
       <Alternatieven doelId={doelId} mijneGroepen={mijneGroepen} />
-      <Button variant="stil" block onPress={() => router.push('/groep/ontdek')}>
+      <Button symbool="account-group-outline" variant="stil" block onPress={() => router.push('/groep/ontdek')}>
         {t('buddyzoek.ontdekken_knop')}
       </Button>
     </>

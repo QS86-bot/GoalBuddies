@@ -312,7 +312,7 @@ export default function UitnodigingScherm() {
                 <Button variant="primair" block busy={bezig} onPress={deelnemen}>
                   {t('uitnodiging.deelnemen')}
                 </Button>
-                <Button variant="secundair" block disabled={bezig} onPress={nietNu}>
+                <Button symbool="close" variant="secundair" block disabled={bezig} onPress={nietNu}>
                   {t('uitnodiging.niet_nu')}
                 </Button>
               </>
@@ -379,7 +379,7 @@ function AlLidKaart({ groupId }: { readonly groupId: string }) {
       <Sectie kop={t('uitnodiging.al_lid_titel')}>
         <Body muted>{t('uitnodiging.al_lid_tekst')}</Body>
         <AccountBlok />
-        <Button variant="primair" block onPress={() => router.replace(`/groep/${groupId}`)}>
+        <Button symbool="arrow-right" variant="primair" block onPress={() => router.replace(`/groep/${groupId}`)}>
           {t('uitnodiging.naar_groep')}
         </Button>
       </Sectie>

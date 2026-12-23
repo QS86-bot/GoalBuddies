@@ -28,6 +28,7 @@ import {
   Screen,
   useTerug,
   Sectie,
+  Knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 import { MetProfiel } from '@/schermen/profiel';
@@ -233,12 +234,14 @@ export default function NieuwDoel() {
 
         {fout === null ? null : <Caption danger>{fout}</Caption>}
 
-        <Button variant="primair" block busy={bezig} onPress={() => void bewaar()}>
-          {t('nieuwdoel.aanmaken')}
-        </Button>
-        <Button variant="stil" block onPress={terug}>
-          {t('nieuwdoel.annuleren')}
-        </Button>
+        <Knoppenrij>
+          <Button symbool="check" variant="primair" busy={bezig} onPress={() => void bewaar()}>
+            {t('nieuwdoel.aanmaken')}
+          </Button>
+          <Button symbool="close" variant="stil" onPress={terug}>
+            {t('nieuwdoel.annuleren')}
+          </Button>
+        </Knoppenrij>
       </MetProfiel>
     </Screen>
   );

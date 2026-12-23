@@ -207,7 +207,7 @@ export default function GroepenOntdekken() {
       {meerFout === null ? null : <Caption danger>{meerFout}</Caption>}
 
       {meer ? (
-        <Button
+        <Button symbool="chevron-down"
           variant="secundair"
           block
           busy={laadtMeer}
