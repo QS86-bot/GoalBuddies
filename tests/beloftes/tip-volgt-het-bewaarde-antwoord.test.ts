@@ -25,10 +25,15 @@ const db = vi.hoisted(() => ({
   aanvragen: 0,
 }));
 
-const MIJLPAAL = vi.hoisted(() => ({
-  title: 'Een maand', description: null, target_date: null, goal_id: 'g-1',
-  goals: { title: 'Stoppen met drinken', category: 'self_care', owner_id: 'u-1' },
-}));
+/** Twee mijlpalen van dezelfde eigenaar, op twee doelen, en één van een ander. De filters op `id` en `goal_id` tellen mee. */
+const MIJLPALEN = vi.hoisted(() => [
+  { id: 'm-1', goal_id: 'g-1', title: 'Een maand', description: null, target_date: null,
+    goals: { title: 'Stoppen met drinken', category: 'self_care', owner_id: 'u-1' } },
+  { id: 'm-2', goal_id: 'g-2', title: 'Een week', description: null, target_date: null,
+    goals: { title: 'Een ander doel', category: 'self_care', owner_id: 'u-1' } },
+  { id: 'm-3', goal_id: 'g-1', title: 'Van een ander', description: null, target_date: null,
+    goals: { title: 'Stoppen met drinken', category: 'self_care', owner_id: 'u-2' } },
+]);
 
 /** De server: de systeemclient van `doelcoach`. De filters tellen mee, zodat een vergeten `user_id` hier niet groen blijft. */
 vi.mock('../edge/supabase-js-stub', () => ({
@@ -47,7 +52,11 @@ vi.mock('../edge/supabase-js-stub', () => ({
             const rij = db.antwoorden.find((r) => Object.entries(filters).every(([k, v]) => r[k as 'goal_id'] === v));
             return { data: rij ?? null, error: null };
           }
-          return { data: tabel === 'ai_jobs' ? db.job : tabel === 'milestones' ? MIJLPAAL : { locale: 'nl' }, error: null };
+          if (tabel === 'milestones') {
+            const rij = MIJLPALEN.find((r) => Object.entries(filters).every(([k, v]) => r[k as 'id'] === v));
+            return { data: rij ?? null, error: null };
+          }
+          return { data: tabel === 'ai_jobs' ? db.job : { locale: 'nl' }, error: null };
         },
         then: (klaar: (u: unknown) => unknown) => klaar({ data: [{ id: 'j-1' }], error: null }),
       };
@@ -152,6 +161,17 @@ describe('doelcoach alleen, zonder de app (een oud tabblad, een eigen aanroep)',
       expect(uit).toMatchObject({ ok: false });
       expect(db.updates).toEqual([expect.objectContaining({ status: 'failed', cost_cents: 0 })]);
     }
+  });
+
+  it.each([
+    ['een mijlpaal van een ander doel dan de job', 'm-2'],
+    ['een mijlpaal op een doel van een ander', 'm-3'],
+  ])('%s: nul, ook met een bewaard "nee" op het doel van de job', async (_naam, mijlpaal) => {
+    bewaar('nee');
+    bewaar('nee', { goal_id: 'g-2' });
+    db.job = { id: 'j-1', user_id: 'u-1', goal_id: 'g-1', kind: 'milestone_tip', status: 'queued', input: { milestone_id: mijlpaal } };
+    await roepDoelcoach();
+    expect(naarAnthropic()).toBe(0);
   });
 
   it('een toestemming in de jobinvoer telt bij een tip niet: "ja" blijft nul', async () => {

@@ -34,8 +34,12 @@ van 23-12 uitvoert. Wie "AI-toestemming" anders bedoelde (een toestemming per ge
 - **Een titel die na "nee" verandert:** de tip volgt het bewaarde "nee". Opnieuw vragen bij een nieuwe titel is QS8-980.
 - **De pogingenteller.** Tip-jobs die geweigerd werden terwijl de vlag uit stond, tellen als poging in `vraag_ai_job()`; na drie
   geeft die voor die mijlpaal blijvend `opgegeven`. Zo'n mijlpaal krijgt dus ook nu geen tip. Niet gemeten op productie.
+- **De mijlpaaltekst valt buiten de vraag** (security-review, M2). Bij een doel met "nee" gaat ook de titel en omschrijving van
+  de mijlpaal mee, en daar kan iets medisch in staan; 0395 laat het "nee" alleen vervallen bij een andere doeltitel. Dat is
+  binnen de letterlijke belofte, maar het is een keuze onder grens 1 en is aan Quinten voorgelegd. Rij in `docs/ENGINEER-REVIEW.md`.
 - **Geldt pas na de deploy van `doelcoach`.** Tot dan weigert de gedeployde functie elke tip (`tip_staat_uit`), en vraagt een nieuwe
-  app wel aan: die job kost een plek uit het dagbudget voor niets. Volgorde: eerst `doelcoach`, dan de web.
+  app wel aan: die job kost een plek uit het dagbudget, en na drie weigeringen is de tip van die mijlpaal voorgoed `opgegeven`
+  (security-review, M1). Volgorde: eerst `doelcoach`, dan de web.
 
 ## 4. Hoe het getoetst is
 
@@ -51,4 +55,8 @@ geen antwoord, onbekende waarde, een "nee" van een ander, een "nee" op een ander
 - **Server:** in `tipWeigering()` altijd `null` → 7 rood, allemaal in "doelcoach alleen". De mislukte lezing bleef groen, want die
   vangt de grendel ervóór.
 
-De oude wekker `tests/beloftes/tip-staat-uit-tot-qs8-955.test.ts` is weg, zoals b59a8f4d vroeg; zijn rol neemt de test hierboven over.
+- **Server, de mijlpaal:** in `laadTipGegevens()` de filter op `goal_id` weg → alleen "een mijlpaal van een ander doel dan de
+  job" rood; de toets op de eigenaar weg → alleen "een mijlpaal op een doel van een ander" rood. (Gat uit de security-review, L2:
+  de nagemaakte `milestones` negeerde eerst de filters.)
+
+De oude wekker (`tip-staat-uit-tot-qs8-955.test.ts` in `tests/beloftes/`) is weg, zoals b59a8f4d vroeg; zijn rol neemt de test hierboven over.

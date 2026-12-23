@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { Resultaat } from '../../shared/api';
 import { t } from '../../shared/i18n';
 import { reportError } from '../../lib/observability';
+import { brokken } from '../../shared/idlijst';
 
 import { gevoeligDb } from './gevoeligheid.tijdelijk';
 
@@ -38,14 +39,19 @@ export async function fetchGevoeligheid(goalId: string): Promise<GevoeligAntwoor
  *    Een leesfout werpt, net als bij `fetchGevoeligheid()`, en is dus nooit hetzelfde als "nee".
  */
 export async function fetchGevoeligheden(goalIds: readonly string[]): Promise<ReadonlyMap<string, GevoeligAntwoord>> {
-  if (goalIds.length === 0) return new Map();
-  const { data, error } = await gevoeligDb()
-    .from('doel_gevoeligheid')
-    .select('goal_id, antwoord')
-    .in('goal_id', [...goalIds]);
+  const kaart = new Map<string, GevoeligAntwoord>();
+  // ⚠️ In brokken (QS8-368): een lange id-lijst in de querystring valt anders stil om als een lege lijst, en een lege lijst is
+  //    hier "geen antwoord" en dus "geen tip". Dicht, maar zonder spoor.
+  for (const brok of brokken(goalIds)) {
+    const { data, error } = await gevoeligDb()
+      .from('doel_gevoeligheid')
+      .select('goal_id, antwoord')
+      .in('goal_id', [...brok]);
 
-  if (error) throw error;
-  return new Map(data.map((rij) => [rij.goal_id, z.enum(GEVOELIG_ANTWOORDEN).parse(rij.antwoord)] as const));
+    if (error) throw error;
+    for (const rij of data) kaart.set(rij.goal_id, z.enum(GEVOELIG_ANTWOORDEN).parse(rij.antwoord));
+  }
+  return kaart;
 }
 
 export async function zetGevoeligheid(goalId: string, antwoord: GevoeligAntwoord): Promise<Resultaat<null>> {
