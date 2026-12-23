@@ -668,7 +668,7 @@ function Archiveren({ organisatie }: { readonly organisatie: Organisatie }) {
       onBevestig={() =>
         void handeling.voerUit(
           () => archiveerOrganisatie(organisatie.id),
-          () => router.replace({ pathname: '/profiel', params: { organisatie: 'gearchiveerd' } }),
+          () => router.replace({ pathname: '/instellingen/[onderdeel]', params: { onderdeel: 'privacy', organisatie: 'gearchiveerd' } }),
         )
       }
     />

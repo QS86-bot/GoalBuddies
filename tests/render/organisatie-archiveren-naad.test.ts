@@ -72,7 +72,7 @@ async function open(): Promise<GerenderdScherm> {
 const aanroepen = (naam: string) => db.rpc.mock.calls.filter(([n]) => n === naam);
 
 describe('archiveren: van het blok tot archiveer_organisatie()', () => {
-  it('stuurt pas na de bevestiging één rpc met de organisatie en de vlag, en gaat naar het profiel', async () => {
+  it('stuurt pas na de bevestiging één rpc met de organisatie en de vlag, en gaat naar Privacy en groepen, waar de organisaties sinds QS8-1038 staan', async () => {
     const s = await open();
     expect(s.tekst()).toContain(t('organisatie.archief_kop'));
 
@@ -86,7 +86,10 @@ describe('archiveren: van het blok tot archiveer_organisatie()', () => {
     expect(aanroepen('archiveer_organisatie')).toEqual([
       ['archiveer_organisatie', { p_organization_id: ORG, p_bevestigd: true }],
     ]);
-    expect(router.replace).toHaveBeenCalledWith({ pathname: '/profiel', params: { organisatie: 'gearchiveerd' } });
+    expect(router.replace).toHaveBeenCalledWith({
+      pathname: '/instellingen/[onderdeel]',
+      params: { onderdeel: 'privacy', organisatie: 'gearchiveerd' },
+    });
   });
 
   it('annuleren stuurt niets', async () => {
