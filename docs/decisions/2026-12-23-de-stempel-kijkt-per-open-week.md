@@ -257,7 +257,7 @@ vertrekt zelf, en de termijn keurt goed met 1 van 2) en **de maskering over twee
 > Zat er een uitzetting door de eigenaar in de keten en is de drempel daarna nergens te halen, dan volgt een stempel.
 > Dat geldt ook als een ander daarna zelf vertrekt, en ook bij maskering over twee groepen.
 
-Gebouwd als vervolgcommit in 0419:
+Gebouwd als vervolgcommit in 0419 (op `main` en in de batch: 0432):
 
 - `drempel_haalbaar()` krijgt een vijfde argument `p_spoken` (standaard `false`). Daarmee telt "ervóór" ook elk lid dat
   de eigenaar zelf eruit zette, in élke gekoppelde groep, mits:
@@ -284,7 +284,7 @@ vertrok, kan dus geen spook meer zijn. Een aparte toets op `member_left` bleef b
 
 ### Security-review ronde 8, op het besluit
 
-Ronde 8 vond twee gemeten Middel-bevindingen, en beide zijn gerepareerd in dezelfde 0419:
+Ronde 8 vond twee gemeten Middel-bevindingen, en beide zijn gerepareerd in dezelfde 0419 (in de batch: 0432):
 
 - **M1, de groep van het spook zelf weghalen.** De eigenaar zet B1 eruit in G terwijl N in H de week openhoudt,
   ontkoppelt of archiveert daarna G, en N vertrekt. De spooktelling keek alleen naar groepen die nu gekoppeld en actief

@@ -4,5 +4,5 @@
   "hoogste": "0431",
   "registerrijen": 434,
   "gemeten": "2026-12-23",
-  "bron": "E2 ronde 2 door orchestrator U (cloud, 23-12, web om 20:17:32 UTC en 0419–0431 om 20:18:29 UTC, met afschrift vooraf); gemeten door BATCH-R2 via de MCP, alleen-lezend: max(version)=0431, count(*)=434 in supabase_migrations.schema_migrations (23-12 20:28 UTC)"
+  "bron": "E2 ronde 2 door orchestrator U (cloud, 23-12, besluit Quinten: migraties per script via de Management API, met logisch afschrift vooraf); gemeten via de MCP, alleen-lezend: max(version)=0431, count(*)=434 in supabase_migrations.schema_migrations (23-12 ~20:19 UTC)"
 }

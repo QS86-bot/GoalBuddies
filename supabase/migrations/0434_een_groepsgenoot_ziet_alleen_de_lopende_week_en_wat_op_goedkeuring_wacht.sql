@@ -18,7 +18,7 @@
 --   migratie wijzigt geen enkele rij.
 --
 -- ---------------------------------------------------------------------------
--- In de batch van ronde 2: aangesloten op 0420, en sneller
+-- In de batch (voorbereid voor ronde 2, geland in ronde 3): aangesloten op 0420, en sneller
 -- ---------------------------------------------------------------------------
 --
 -- QS8-1041 is gebouwd zonder 0420 (QS8-969), die dezelfde policy herdefinieert. Samen geldt het
@@ -87,7 +87,7 @@
 --   (vervangen door `groepsgenoot_zichtbare_weekdoelen()`, die shares_group_with_goal() zelf aanroept.)
 -- laat bewust vallen: and status <> all (array['missed', 'carried', 'cancelled', 'excused']))
 -- laat bewust vallen: and status <> all (array['todo', 'missed', 'carried', 'cancelled', 'excused']))
---   (0420, batch ronde 2: vervangen door de verzameling plus de status-tak voor `todo` hieronder.)
+--   (0420, batch ronde 3: vervangen door de verzameling plus de status-tak voor `todo` hieronder.)
 --   (vervangen door de positieve lijst `status in ('pending', 'approved')` plus het venster: het besluit, en `todo` alleen met een ja, 0420.)
 --
 -- Wat er mee verandert, en gewild is: `completions_select` leest `weekly_goals` als
@@ -131,11 +131,11 @@ revoke all on function public.groepsgenoot_zichtbare_weekdoelen() from public, a
 grant execute on function public.groepsgenoot_zichtbare_weekdoelen() to authenticated;
 
 comment on function public.groepsgenoot_zichtbare_weekdoelen() is
-  'QS8-1041, batch ronde 2: de weekdoelen van een ander die een groepsgenoot langs de groepsgenotentak van '
+  'QS8-1041, batch ronde 3: de weekdoelen van een ander die een groepsgenoot langs de groepsgenotentak van '
   'weekly_goals_select ziet: elke week op pending, en approved in het lopende venster van de eigenaar. Alleen '
   'id''s, die de policy toch al laat zien. Eén verzameling per query in plaats van een definer per rij.';
 
--- De vorm per id van QS8-1041 gaat ook weg: de policy leest de verzameling hierboven (batch ronde 2).
+-- De vorm per id van QS8-1041 gaat ook weg: de policy leest de verzameling hierboven (batch ronde 3).
 drop function if exists public.groepsgenoot_ziet_weekdoel(uuid);
 
 drop policy if exists weekly_goals_select on public.weekly_goals;

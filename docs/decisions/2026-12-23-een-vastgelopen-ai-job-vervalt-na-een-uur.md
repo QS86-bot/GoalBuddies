@@ -34,7 +34,7 @@ De app maakte het per scherm anders erg:
 ## 4. Wat dit niet dicht
 
 - Een job die rond het uur start en dan nog loopt, kan een tweede keer betaald worden. De rij staat in `docs/ENGINEER-REVIEW.md`.
-- De automatische mijlpaaltip start een wachtende job niet opnieuw. Die staat uit (`TIP_ZONDER_TIK`). Gaat hij weer aan, dan hoort hij deze functie ook te gebruiken.
+- De automatische mijlpaaltip start een wachtende job niet opnieuw. Die staat uit (`TIP_ZONDER_TIK`). Gaat hij weer aan, dan hoort hij deze functie ook te gebruiken. *(Sinds QS8-974 staat hij aan en gebruikt `laadTips()` `startAlsHijWacht()`.)*
 
 ## 5. Hoe het getoetst is
 

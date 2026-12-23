@@ -782,7 +782,7 @@ const LEESREGISTER = new Map([
   ['shares_group_with_user', 'Predicaat op `mine.user_id = auth.uid()`; béíde kanten moeten actief lid zijn.'],
   [
     'groepsgenoot_zichtbare_weekdoelen',
-    'Verzameling van `weekly_goals_select` (QS8-1041, 0434, batch ronde 2). Poort: `m.user_id = auth.uid()` en ' +
+    'Verzameling van `weekly_goals_select` (QS8-1041, 0434, batch ronde 3). Poort: `m.user_id = auth.uid()` en ' +
       '`shares_group_with_goal(l.goal_id)`, dus de kijker is actief lid van een groep met de eigenaar. Neemt niets aan en geeft ' +
       'alleen id\'s die de policy toch al laat zien, zodat hij geen orakel is op `profiles.tz` (security-review). Getoetst in ' +
       '`tests/rls/gesloten-week-van-een-ander.test.ts`.',

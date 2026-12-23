@@ -4,6 +4,22 @@
 > de database komt. Houd het actueel tíjdens het bouwen. Straks is dit ook de
 > migratiehandleiding naar Vercel.
 
+## ⚠️ QS8-1054: `doelcoach` leest het antwoord vlak vóór de tip nog een keer
+
+Alleen de Edge Function verandert: `npm run edge:sync && npx supabase functions deploy doelcoach`. Geen migratie en geen
+volgorde met de app. Mee met of na QS8-974, en pas zinvol met de migratie `…_het_nee_vervalt_bij_een_nieuwe_of_bewerkte_mijlpaal.sql` (QS8-1049; in de batch van ronde 3 0435, eerder 0419 en 0433) op productie: zonder die migratie wist niemand het "nee". ⚠️ **Controleer op de bestandsnaam en niet op het nummer**: het nummer 0419 is inmiddels van een andere migratie.
+Controleer na de deploy dat de gedeployde code per byte gelijk is aan `main`. Uitleg in
+`docs/decisions/2026-12-23-de-mijlpaaltip-volgt-het-bewaarde-antwoord.md` §3a.
+
+## ⚠️ QS8-974 (vervolg): de mijlpaaltip gaat aan — eerst `doelcoach`, dan de app
+
+De vlag `TIP_ZONDER_TIK` staat aan. `doelcoach` laat een mijlpaaltip alleen door bij een bewaard "nee" in `doel_gevoeligheid`.
+**Deploy de functie eerst en de webexport direct daarna:** `npm run edge:sync && npx supabase functions deploy doelcoach`. Andersom
+vraagt de app tips aan die de oude functie weigert, en elke weigering kost een plek uit het dagbudget. ⚠️ **Erger:** `vraag_ai_job()`
+telt die weigeringen als poging, en na drie geeft hij voor die mijlpaal **voorgoed** `opgegeven` (0400). Een doel raakt zo zijn tip
+kwijt, ook nadat de goede functie live staat (security-review van QS8-974, M1). Voor de privacy is het in beide volgordes veilig. Controleer na de deploy dat
+de gedeployde code per byte gelijk is aan `main`. Uitleg in `docs/decisions/2026-12-23-de-mijlpaaltip-volgt-het-bewaarde-antwoord.md`.
+
 ## ⚠️ QS8-1049: migratie 0435 mee met QS8-974
 
 0435 laat een "nee" op de gezondheidsvraag vervallen zodra er een mijlpaal bij komt of een mijlpaaltekst verandert. Zonder
@@ -22,7 +38,7 @@ select count(*) from doel_gevoeligheid d
 
 ## ⚠️ QS8-965: eerst `doelcoach`, dan de app
 
-`doelcoach` weigert sinds QS8-965 een plan zonder antwoord op de gezondheidsvraag, en elke mijlpaaltip. **Deploy de functie eerst en de app direct
+`doelcoach` weigert sinds QS8-965 een plan zonder antwoord op de gezondheidsvraag, en sinds QS8-974 een mijlpaaltip zonder bewaard "nee". **Deploy de functie eerst en de app direct
 daarna.** Andersom gaat het antwoord op die vraag mee naar de AI-provider en is er geen grendel. Uitleg in
 `docs/decisions/2026-12-22-eerst-de-vraag-dan-de-ai.md`.
 
@@ -753,9 +769,9 @@ vervallen (0435 wist de rij), en 0436 toont dan het héle profiel niet, ook bij 
 onbeantwoord doel mee (`a.goal_id is null`). Dat gaat in tegen het besluit van Quinten van 23-12-2026 19:25 op QS8-960
 ("een doel zonder antwoord telt hier niet mee"); 0436 is van vóór dat besluit. Terug naar QS8-1052 voor reparatie.
 
-⚠️ **De definer-ratel (`adviseur:controle`) gaat na ronde 3 nog twee omhoog**, naar **154** tegen productie (152 na
-ronde 2): `groepsgenoot_zichtbare_weekdoelen` (0434, nieuw) en `profiel_doelen_van_lid` (0436, van invoker naar
-definer). 📏 Lokaal op 0436: 155, twee meer dan de 153 op 0431. De nieuwe functies van 0432, 0433 en 0435 krijgen
+⚠️ **De definer-ratel (`adviseur:controle`) gaat na ronde 3 nog twee omhoog**, naar **155** tegen productie (153 na
+ronde 2, per naam gemeten op 23-12-2026, #1085): `groepsgenoot_zichtbare_weekdoelen` (0434, nieuw) en
+`profiel_doelen_van_lid` (0436, van invoker naar definer). 📏 Lokaal op 0436: 155. De nieuwe functies van 0432, 0433 en 0435 krijgen
 geen grant voor `authenticated`. Na de uitrol: `npm run types:db`, en de typebruggen van ronde 2 en 3 weg
 (`npm run poort` zegt welke).
 
