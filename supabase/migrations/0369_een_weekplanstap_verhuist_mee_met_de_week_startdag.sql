@@ -278,7 +278,7 @@ CREATE OR REPLACE FUNCTION public.weekplanstap_naar_weekdoel(p_step_id uuid, p_c
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public', 'pg_temp'
+set search_path = public, pg_temp
 AS $function$
 declare
   stap  weekly_plan_steps%rowtype;
