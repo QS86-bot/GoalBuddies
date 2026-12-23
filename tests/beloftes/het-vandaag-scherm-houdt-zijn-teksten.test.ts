@@ -147,6 +147,8 @@ const SLEUTELS_VOOR_DE_SPLITSING: readonly string[] = [
   'dagzet.uitleg_groep',
   // QS8-926, bewust erbij: de zin na het afronden in een groep zonder goedkeuring, uit wat de database teruggaf.
   'goedkeuring.telt_meteen',
+  // QS8-1011, bewust erbij: het blok met je eerdere ingediende weken.
+  'vandaag.wachtend',
 ];
 
 const WORTEL = join(__dirname, '..', '..');

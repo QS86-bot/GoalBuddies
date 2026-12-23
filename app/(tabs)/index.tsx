@@ -21,6 +21,7 @@ import {
   useVandaag,
   vandaagKop,
   Vragenlijstkaart,
+  WachtendBlok,
   WeekstrookBlok,
 } from '@/schermen/vandaag';
 import { doelMetAdempauze } from '@/schermen/doel';
@@ -52,16 +53,20 @@ export default function Vandaag() {
   );
 }
 
+/** De regel boven de titel: de week die je nu kunt afsluiten. */
+function weekregel(v: ReturnType<typeof useVandaag>): string {
+  return v.afTeSluiten
+    ? t('vandaag.eyebrow_week', { datum: toonDatum(v.afTeSluiten.startDate, opmaaktaal()) })
+    : t('vandaag.eyebrow_deze');
+}
+
 function VandaagInhoud() {
   const router = useRouter();
   const { userId } = useSession();
   const teBeoordelen = useTeBeoordelen(userId);
   const v = useVandaag();
 
-  const eyebrow = v.afTeSluiten
-    ? t('vandaag.eyebrow_week', { datum: toonDatum(v.afTeSluiten.startDate, opmaaktaal()) })
-    : t('vandaag.eyebrow_deze');
-
+  const eyebrow = weekregel(v);
   const kop = vandaagKop(v, teBeoordelen, () => router.push('/beoordelen'));
 
   return (
@@ -104,6 +109,8 @@ function VandaagInhoud() {
         <NachtuilKaart v={v} />
 
         <KaartenLijst v={v} />
+
+        <WachtendBlok v={v} />
 
         <ToevoegKnoppen
           onWeekdoel={() => router.push('/doelen')}

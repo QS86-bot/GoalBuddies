@@ -68,6 +68,7 @@ vi.mock('@/modules/completions', async (echt) => ({
 vi.mock('@/modules/goals', async (echt) => ({
   ...(await echt<typeof import('@/modules/goals')>()),
   fetchWeekdoelen: () => Promise.resolve(db.weekdoelen),
+  fetchWachtendeWeken: () => Promise.resolve([]),
   fetchDoelStanden: () => Promise.resolve(new Map()),
   fetchDoelnamen: () => Promise.resolve(new Map()),
   fetchBadges: () => Promise.resolve([]),
