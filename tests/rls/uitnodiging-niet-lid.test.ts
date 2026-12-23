@@ -42,6 +42,9 @@ const SLEUTELS = [
   'klassement_aan',
   'member_count',
   'members',
+  // Batch M: QS8-925 (0370) zet deze boolean over de groep op de kaart. Een niet-lid is wie de uitnodiging opent, dus
+  // daar hoort de uitleg; een teamgroep heeft hem nooit (CHECK groups_ruim_standaard_alleen_bekenden).
+  'ruim_standaard',
   'teamgroep',
   'zichtbaarheid',
 ].sort();

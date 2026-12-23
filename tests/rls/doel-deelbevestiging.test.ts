@@ -343,7 +343,9 @@ describe.skipIf(!rlsTestsConfigured)('een gevoelig doel delen (0368)', () => {
         return { anon: data, buiten: await rpc(vreemd, 'invite_preview', { code: groep.invite_code }) };
       };
       const bijNee = await kaarten();
-      expect(bijNee.buiten).toMatchObject({ detailed: true, member_count: 2 });
+      // Batch M: sinds QS8-947 (0371, optie b) krijgt een buitenstaander de kale kaart, en die heeft geen doeltitel om te
+      //    lekken. De belofte van V8 hieronder (geen titel, en bij elk antwoord dezelfde kaart) blijft staan.
+      expect(bijNee.buiten).toMatchObject({ detailed: false, member_count: 2, members: [] });
       expect(JSON.stringify(bijNee)).not.toContain('Buitendoel');
       expect(JSON.stringify(await rpc(anna, 'invite_preview', { code: groep.invite_code }))).toContain('Buitendoel');
       await antwoord(anna, doel, 'ja');

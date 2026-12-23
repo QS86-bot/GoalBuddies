@@ -29,7 +29,9 @@ type Weekdoel = Tables<'weekly_goals'>;
 type Ritme = Pick<Weekdoel, 'floor_days' | 'ceiling_days'>;
 
 /** Wat de opvolger van zichzelf heeft. Al het andere is de afspraak en gaat mee. */
-const EIGEN_AAN_DE_WEEK = ['beoordeelbaar', 'created_at', 'cycle_start_date', 'id', 'status'];
+// Batch M: `goedkeuring_vereist` (QS8-926, 0387) zet een trigger bij elke insert uit de groep van dat moment, dus
+// hij hoort bij de week en gaat niet mee.
+const EIGEN_AAN_DE_WEEK = ['beoordeelbaar', 'created_at', 'cycle_start_date', 'goedkeuring_vereist', 'id', 'status'];
 
 /** De afspraak zelf. ⚠️ Een nieuwe kolom hoort in één van deze twee lijsten. */
 const GAAT_MEE = [

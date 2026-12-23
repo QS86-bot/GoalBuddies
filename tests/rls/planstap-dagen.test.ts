@@ -247,6 +247,10 @@ describe.skipIf(!rlsTestsConfigured)('een planstap op een ritme-doel heeft altij
   }, TEST_TIMEOUT);
 
   it('laat de dagen van een begonnen stap met rust: die week telt al', async () => {
+    // Batch M: sinds 0406 (QS8-1010) weigert het inschuiven een cyclus die niet op de startdag van het profiel valt. Het
+    //    blok "zondag" hierboven laat het profiel op 0 staan, dus dit geval zet zijn eigen startdag.
+    const profiel = await adminDb().from('profiles').update({ week_start_day: 1, tz: TZ }).eq('id', anna.id);
+    if (profiel.error) throw new Error(`profiel: ${profiel.error.message}`);
     const stap = await maakStap(await maakDoel('times_per_week'), VLOER_EEN);
     const cyclus = userCycle({ weekStartDay: 1, tz: TZ }, now()).startDate;
     await weekUit(await adminDb().rpc('activeer_weekplanstap', { p_goal_id: stap.goal_id, p_cycle_start_date: cyclus }));

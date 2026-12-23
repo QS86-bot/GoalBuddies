@@ -290,7 +290,11 @@ async function punten(goalId: string): Promise<number> {
  *    doet dat bij het invoegen van de voltooiing. Een fixture die de status zelf
  *    schrijft, toetst een toestand die de app misschien nooit maakt.
  */
-async function bouwOpstelling(label: string, metVoltooiing = true): Promise<Opstelling> {
+/**
+ * `weekTerug` legt de week zoveel weken in het verleden. Batch M: sinds 0418 (QS8-944) kan een eigenaar een week die
+ * nog niet begonnen is niet indienen, dus een test die een vólgende week indient, begint een week eerder.
+ */
+async function bouwOpstelling(label: string, metVoltooiing = true, weekTerug = 0): Promise<Opstelling> {
   const eigenaar = await createTestUser(`${label}-eigenaar`);
   const beoordelaar = await createTestUser(`${label}-beoordelaar`);
 
@@ -310,7 +314,7 @@ async function bouwOpstelling(label: string, metVoltooiing = true): Promise<Opst
   if (mee.ok !== true) throw new Error(`beoordelaar werd geen lid: ${mee.reason ?? 'geen reden'}`);
 
   const admin = adminDb();
-  const vandaag = localDateIn('UTC' as TimeZone, now()) as IsoDate;
+  const vandaag = addDays(localDateIn('UTC' as TimeZone, now()) as IsoDate, -7 * weekTerug);
 
   const doel = await eigenaar.db
     .from('goals')
@@ -1315,7 +1319,7 @@ describe.skipIf(!rlsTestsConfigured)('een week die zijn beoordelaars kwijtraakt'
     it(
       'een eerdere week van hetzelfde doel telt niet mee voor wie sindsdien solo werkt',
       async () => {
-        const o = await bouwOpstelling('opnieuw-solo');
+        const o = await bouwOpstelling('opnieuw-solo', true, 1);
         await ontkoppel(o);
         await verouder(o.completionId, 20);
 
@@ -1438,7 +1442,7 @@ describe.skipIf(!rlsTestsConfigured)('een week die zijn beoordelaars kwijtraakt'
       it(
         'A, must-allow: een volgende week van een solo-doel wordt nog steeds goedgekeurd',
         async () => {
-          const o = await bouwOpstelling('vervolg-a-solo');
+          const o = await bouwOpstelling('vervolg-a-solo', true, 1);
           await ontkoppel(o);
           await verouderDoel(o.goalId, 8);
 
@@ -1461,7 +1465,7 @@ describe.skipIf(!rlsTestsConfigured)('een week die zijn beoordelaars kwijtraakt'
       it(
         'A: een kopie van de week op een verschoven startdag telt ook als al ingediend',
         async () => {
-          const o = await bouwOpstelling('vervolg-a-schuif');
+          const o = await bouwOpstelling('vervolg-a-schuif', true, 1);
           await ontkoppel(o);
           await verouderDoel(o.goalId, 8);
 

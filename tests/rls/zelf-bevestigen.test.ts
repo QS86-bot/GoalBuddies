@@ -492,9 +492,12 @@ describe.skipIf(!rlsTestsConfigured || !stackErIs)('een groep kiest of een volto
     const c1 = await w.anna.db.from('completions').insert(indiening(voorbij, { cycle_start_date: addDays(w.start, -7) }) as never).select('id').single();
     const c2 = await w.anna.db.from('completions').insert(indiening(volgend, { cycle_start_date: addDays(w.start, 7) }) as never).select('id').single();
 
-    expect(c1.error?.message ?? c2.error?.message ?? 'geen fout').toBe('geen fout');
+    expect(c1.error?.message ?? 'geen fout').toBe('geen fout');
+    // Batch M: sinds 0418 (QS8-944) is een week die nog niet begonnen is helemaal niet in te dienen. Dat is strenger
+    //    dan "telt niet zelf", dus de belofte van H1 blijft: er komt geen punt en geen goedkeuring.
+    expect(c2.error?.message).toBe('Deze week is nog niet begonnen');
     expect(await status(voorbij)).toBe('pending');
-    expect(await status(volgend)).toBe('pending');
+    expect(await status(volgend)).toBe('todo');
     expect(await ledger(voorbij)).toEqual([]);
     expect(await ledger(volgend)).toEqual([]);
   }, TEST_TIMEOUT);

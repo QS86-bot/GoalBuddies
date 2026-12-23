@@ -158,7 +158,7 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'dagzet-
     it('een teamgroep, een automatische en een ooit vindbare groep: schrijven en lezen dicht', async () => {
       for (const vlag of [
         'automatisch = true, klassement_aan = false',
-        'ooit_vindbaar = true',
+        'ooit_vindbaar = true, klassement_aan = false', // Batch M: sinds 0377 (MC3) laat een CHECK geen klassement toe in een ooit vindbare groep.
         'organization_id = gen_random_uuid(), klassement_aan = false',
       ]) {
         const groep = await maakGroep(anna, 'Toestand', [bram]);
