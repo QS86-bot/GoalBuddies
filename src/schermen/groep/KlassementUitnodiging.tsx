@@ -70,7 +70,7 @@ export function KlassementUitnodiging({
 
   return (
     <Card>
-      <Sectie kop={t('klassement.uitnodiging_titel')} hulp={t('klassement.uitnodiging_tekst')}>
+      <Sectie symbool="klassement" kop={t('klassement.uitnodiging_titel')} hulp={t('klassement.uitnodiging_tekst')}>
         <Button
           variant="secundair"
           block
