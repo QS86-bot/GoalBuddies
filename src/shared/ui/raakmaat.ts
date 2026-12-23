@@ -1,4 +1,4 @@
-import { inspringing, RAAKMAAT_GROF, regel } from '../theme/tokens';
+import { inspringing, RAAKMAAT_GROF, regel, space } from '../theme/tokens';
 
 /**
  * De kleinste maat van een knop of veld (QS8-897).
@@ -32,3 +32,14 @@ export function vakBreedte(soort: 'vinkje' | 'stip' | 'leeg', platform: string, 
   if (soort !== 'vinkje') return regel.vak;
   return raakminimum(platform, grofteWijzer) === undefined ? regel.vak : regel.vakGrof;
 }
+
+/** De regelhoogte van de tekst in een invoerveld (`Field`). */
+export const VELD_REGELHOOGTE = 18;
+
+/**
+ * De hoogte van een invoerveld van één regel: regelhoogte, padding en een rand van 1 boven en onder. 32 px. QS8-1042.
+ *
+ * ⚠️ Een symboolknop naast een veld (de microfoon) is precies zo hoog, en niet 30 zoals een losse symboolknop: hij
+ *    staat in één lijn met het veld, en twee pixels verschil zie je aan de onderrand.
+ */
+export const VELD_EEN_REGEL = VELD_REGELHOOGTE + 2 * space.veld.paddingVertical + 2;
