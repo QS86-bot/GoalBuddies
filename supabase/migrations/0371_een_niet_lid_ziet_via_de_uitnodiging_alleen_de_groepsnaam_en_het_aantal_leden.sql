@@ -14,6 +14,10 @@
 --     Er gaat niets verloren: dit raakt geen rij en geen kolom. ⚠️ Terugdraaien zet het lek weer open.
 --
 -- laat bewust vallen: kaal := g.organization_id is not null and not teamlid;
+-- laat bewust vallen: 'ruim_standaard', false,
+-- laat bewust vallen: -- qs8-925: een teamgroep heeft deze standaard nooit.
+--   (Batch M: de kaart geeft g.ruim_standaard; de CHECK groups_ruim_standaard_alleen_bekenden houdt hem false voor
+--   een teamgroep, dus wat die regel beloofde blijft waar, en de ja-vraag van QS8-925 bij het binnenkomen werkt weer.)
 -- laat bewust vallen: 'teamgroep', false  (in het kale blok; zie `teamlid` hieronder)
 -- laat bewust vallen: en elke ingelogde buitenstaander (ook een uitgezet organisatielid) krijgen
 -- laat bewust vallen: QS8-807 (0342): wie mag de leden van deze groep zien? Zie de kop.
