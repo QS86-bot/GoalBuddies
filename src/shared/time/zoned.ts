@@ -1,3 +1,4 @@
+import { now } from './clock';
 import type { IsoDate, TimeZone, Weekday } from './types';
 
 /**
@@ -414,4 +415,16 @@ export function etmaalTot(tz: TimeZone, datum: IsoDate, uur: number): { van: Dat
     return utcFromZoned(tz, year, month, day, uur);
   };
   return { van: op(addDays(datum, -1)), tot: op(datum) };
+}
+
+/**
+ * Hoeveel hele kalenderdagen `datum` van vandaag af ligt in `tz` — QS8-907.
+ *
+ * Positief is in de toekomst, `0` is vandaag, negatief is voorbij. "Vandaag" is de
+ * lokale dag van de gebruiker, dus de uitkomst wisselt precies op zijn
+ * middernacht. ⚠️ Correctheidsregel 7: dit is de enige plek waar dit verschil
+ * wordt berekend.
+ */
+export function dagenTot(datum: IsoDate, tz: TimeZone, at: Date = now()): number {
+  return daysBetween(localDateIn(tz, at), datum);
 }

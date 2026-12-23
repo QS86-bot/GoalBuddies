@@ -60,6 +60,7 @@ export {
 export {
   addDays,
   apparaatTijdzone,
+  dagenTot,
   normaliseerZone,
   tijdzones,
   daysBetween,

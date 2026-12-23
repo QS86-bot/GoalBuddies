@@ -29,3 +29,7 @@ export {
   type Taak,
   type Taakrij,
 } from './api';
+
+export { WAARSCHUWING_DAGEN, afhandellabel, type Afhandellabel } from './afhandellabel';
+
+export { taakVolgorde, verschuifbaar } from './volgorde';

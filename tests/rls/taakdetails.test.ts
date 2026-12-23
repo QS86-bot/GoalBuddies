@@ -13,6 +13,7 @@ import {
   wisOmschrijving,
   type Schrijfuitkomst,
 } from '../../src/modules/todos/taakvelden';
+import { taakVolgorde } from '../../src/modules/todos/volgorde';
 
 import {
   createTestUser,
@@ -571,6 +572,37 @@ describe.skipIf(!rlsTestsConfigured || !STACK)('de datum en de omschrijving van 
     const eigen = psql(`select count(*) from todo_items where user_id = '${bob.id}'`).trim();
     expect(vanBob.count, 'gedeelde taken van een ander staan in Bobs lijst').toBe(Number(eigen));
     expect((vanBob.data ?? []).map((r) => r.body)).toContain('ZZ van Bob zelf');
+  }, TIJD);
+
+  it('taakVolgorde() geeft dezelfde volgorde als de server, op dezelfde rijen', async () => {
+    const wie = carla;
+    // De naam zegt de plek niet; datum, order_index en afvinkmoment door elkaar (QS8-907).
+    const rijen: [string, number, string | null, string | null][] = [
+      ['a', 3, null, null],
+      ['b', 1, null, null],
+      ['c', 2, '2027-06-01', null],
+      ['d', 5, '2027-03-01', null],
+      ['e', 4, '2027-03-01', null],
+      ['f', 0, '2027-01-01', '2026-12-22T08:00:00.5Z'],
+      ['g', 6, null, '2026-12-22T08:00:00Z'],
+    ];
+    for (const [naam, order, datum, klaar] of rijen) {
+      const id = await taak(wie, `volg-${naam}`);
+      await wie.db.from('todo_items').update({ order_index: order, done_at: klaar }).eq('id', id);
+      if (datum) await schrijfAfhandeldatum(los(wie), { taakId: id, userId: wie.id }, datum);
+    }
+
+    const lijst = await leesTaken(los(wie), wie.id, { van: 0, tot: 19 });
+    expect(lijst.error).toBeNull();
+    const server = (lijst.data ?? []).map((r) => r.body);
+    const client = (lijst.data ?? [])
+      .map((r) => ({ ...r, afhandeldatum: r.todo_details?.afhandeldatum ?? null }))
+      .reverse()
+      .sort(taakVolgorde)
+      .map((r) => r.body);
+
+    expect(server).toEqual(['e', 'd', 'c', 'b', 'a', 'g', 'f'].map((n) => `volg-${n}`));
+    expect(client).toEqual(server);
   }, TIJD);
 
   it('een taak weggooien of een account verwijderen laat geen rij achter', async () => {
