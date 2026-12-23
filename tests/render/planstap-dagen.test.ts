@@ -56,8 +56,12 @@ const MELDING = 'Kies op hoeveel dagen je hieraan werkt.';
 const HEEL_PLAN = 'Zet het hele plan klaar';
 const VOEG_TOE = 'Voeg toe als weekdoel';
 
-/** Kiest `optie` in de keuzelijst met dit label. */
+/** Kiest `optie` in de keuze met dit label; vanaf vier opties moet de uitklaplijst eerst open (QS8-1018). */
 async function kies(label: string, optie: string) {
+  const veld = [...document.querySelectorAll<HTMLElement>('[role="button"]')].find(
+    (k) => k.getAttribute('aria-label')?.startsWith(label),
+  );
+  if (veld) await act(async () => veld.click());
   const groep = [...document.querySelectorAll<HTMLElement>('[role="radiogroup"]')].find((g) =>
     g.getAttribute('aria-label')?.startsWith(label),
   );
