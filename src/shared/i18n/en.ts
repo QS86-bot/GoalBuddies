@@ -1032,7 +1032,6 @@ export const en: Record<Sleutel, string> = {
   'plan.wanneer': 'When do you want to have it done?',
   'plan.wanneer_hint': 'A date. You can still move it later.',
   'plan.maak': 'Make my plan',
-  'plan.gevoelig_uitleg': 'For example losing weight, quitting smoking or drinking less.',
   'plan.toestemming_kop': 'May an AI make your plan?',
   'plan.toestemming_tekst':
     'Your sentence and your date then go to Anthropic, the company behind this AI. Because this is about your health, we only make this plan with AI if you agree. We keep your sentence and the plan until you delete your account.',

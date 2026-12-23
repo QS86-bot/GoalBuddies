@@ -1418,7 +1418,6 @@ export const nl = {
   'plan.wanneer_hint': 'Een datum. Je kunt hem later nog verzetten.',
   'plan.maak': 'Maak mijn plan',
   // QS8-965: eerst de vraag, dan pas de AI.
-  'plan.gevoelig_uitleg': 'Bijvoorbeeld afvallen, stoppen met roken of minder drinken.',
   'plan.toestemming_kop': 'Mag een AI je plan maken?',
   'plan.toestemming_tekst':
     'Je zin en je datum gaan dan naar Anthropic, het bedrijf achter deze AI. Omdat dit over je gezondheid gaat, maken we dit plan alleen met AI als jij het goedvindt. Je zin en het plan bewaren we tot je je account verwijdert.',

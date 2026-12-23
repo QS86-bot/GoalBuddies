@@ -29,7 +29,8 @@ import {
   Sectie,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
-import { AiToestemming, PlanGevoeligheidsVraag, type Gevoeligheid } from '@/schermen/doel';
+import { AiToestemming } from '@/schermen/doel';
+import { GevoeligKeuzeVeld, type GevoeligKeuze } from '@/schermen/doel/GevoeligheidsVraag';
 import { MetProfiel } from '@/schermen/profiel';
 import type { AiToestemming as Toestemming } from '@/shared/aitoestemming';
 
@@ -47,8 +48,8 @@ import type { AiToestemming as Toestemming } from '@/shared/aitoestemming';
  *    de zin en de datum al ingevuld, zodat de gebruiker niet opnieuw begint.
  *
  * ⚠️ **Eerst de vraag, dan pas de AI — QS8-965, besluit h16 (a) van Quinten.** Zonder antwoord is er geen knop die de
- *    zin verstuurt. Bij ja staat er in plaats van die knop een toestemming met een eigen knop. De Edge Function toetst
- *    het nog een keer.
+ *    zin verstuurt. Bij ja staat er in plaats van die knop een toestemming met een eigen knop. "Liever niet" telt als
+ *    een gewoon doel (QS8-1007). De Edge Function toetst het nog een keer.
  */
 
 type Stand =
@@ -66,7 +67,7 @@ export default function PlanUitEenZin() {
 
   const [zin, setZin] = useState('');
   const [datum, setDatum] = useState('');
-  const [gevoelig, setGevoelig] = useState<Gevoeligheid>(null);
+  const [gevoelig, setGevoelig] = useState<GevoeligKeuze>('');
   const [stand, setStand] = useState<Stand>({ fase: 'invoer' });
   const [bevestigen, setBevestigen] = useState(false);
 
@@ -143,8 +144,8 @@ export default function PlanUitEenZin() {
   }
 
   async function bevestig(plan: VoorstelPlan) {
-    // ⚠️ `gevoelig` is hier nooit null: zonder antwoord is er geen plan om te bevestigen.
-    if (!userId || !profiel || gevoelig === null) return;
+    // ⚠️ `gevoelig` is hier nooit leeg: zonder antwoord is er geen plan om te bevestigen.
+    if (!userId || !profiel || gevoelig === '') return;
     setBevestigen(true);
 
     const uitkomst = await pasPlanToe(
@@ -193,7 +194,7 @@ export default function PlanUitEenZin() {
                   setZin(nieuw);
                   // ⚠️ Het antwoord ging over de vorige zin. Een "nee" bij "marathon lopen" is geen "nee" bij wat
                   //    er daarna getypt wordt.
-                  setGevoelig(null);
+                  setGevoelig('');
                 }}
                 placeholder={t('plan.wat_voorbeeld')}
                 multiline
@@ -216,7 +217,7 @@ export default function PlanUitEenZin() {
             </Card>
 
             <Card>
-              <PlanGevoeligheidsVraag waarde={gevoelig} onKies={setGevoelig} disabled={stand.fase === 'bezig'} />
+              <GevoeligKeuzeVeld waarde={gevoelig} onKies={setGevoelig} disabled={stand.fase === 'bezig'} />
             </Card>
 
             {gevoelig === 'ja' ? (
@@ -270,7 +271,7 @@ export default function PlanUitEenZin() {
                 variant="primair"
                 block
                 busy={stand.fase === 'bezig'}
-                disabled={!magVragen || gevoelig === null}
+                disabled={!magVragen || gevoelig === ''}
                 onPress={() => void vraag('niet_gevoelig')}
               >
                 {t('plan.maak')}

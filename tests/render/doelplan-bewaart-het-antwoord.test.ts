@@ -103,6 +103,7 @@ describe('het antwoord van /doel/plan staat bij het doel', () => {
   it.each([
     ['gevoelig.ja', 'ja'],
     ['gevoelig.nee', 'nee'],
+    ['gevoelig.liever_niet', 'liever_niet'],
   ] as const)('%s wordt na "Zo is het goed" bewaard als %s', async (sleutel, waarde) => {
     await planBevestigen(t(sleutel));
     expect(spies.insertDoel).toHaveBeenCalledTimes(1);
