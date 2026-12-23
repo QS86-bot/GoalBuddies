@@ -5,19 +5,32 @@ export {
   DRUKTES,
   ERVARINGEN,
   maakProefplan,
+  PROEFPLAN_BEWAARDAGEN,
   PROEFPLAN_WEKEN,
   proefplanInvoerSchema,
+  type ProefplanInvoer,
   type Drukte,
   type Ervaring,
   type ProefWeek,
   type Proefplan,
-  type ProefplanInvoer,
 } from './proefplan';
+export {
+  bewaarProefplan,
+  fetchMijnProefplan,
+  proefplanSleutel,
+  trekProefplanIn,
+  wisMijnProefplan,
+  type WachtendProefplan,
+} from './proefplan-mee';
+export { maakDoelVanProefplan } from './proefplan-toepassen';
 
 export {
+  dagenOntbreken,
   dagenUitKeuze,
   dagopties,
   GEEN_DAGEN,
+  GEEN_PLAFOND,
+  vloerOntbreekt,
   type Dagoptie,
   type Dagvelden,
 } from './ritme-invoer';
@@ -111,11 +124,13 @@ export {
   fetchVolgendeMijlpalen,
   herordenMijlpalen,
   maakMijlpaal,
+  terugzetstand,
   volgendeMijlpaal,
   verwijderMijlpaal,
   wijzigMijlpaal,
   zetMijlpaalStatus,
   type Mijlpaaltip,
+  type Terugzetstand,
 } from './mijlpalen';
 
 export {
@@ -126,6 +141,8 @@ export {
   type MijlpaalStatus,
 } from './mijlpaal-schemas';
 
+export { fetchGevoeligheid, zetGevoeligheid, type GevoeligAntwoord } from './gevoeligheid';
+export { andereTitel } from './titelwijziging';
 export { bewaarInterview, fetchInterview, type Interview } from './interview';
 
 export {
@@ -158,6 +175,7 @@ export {
   sluitWeekdoelAf,
   verwijderWeekdoel,
   type Mijlpaal,
+  type MijlpaalOpDoel,
   type Weekdoel,
 } from './weekly';
 
@@ -191,6 +209,7 @@ export {
   DOELGEBEURTENISSEN,
   MAX_DAGEN_PER_WEEK,
   niveauUitDagen,
+  teltDagen,
   leesRitme,
   RITMES,
   ritmeLabels,
@@ -223,10 +242,13 @@ export {
   isPlanstapReden,
   MAX_PLANSTAPPEN,
   meldingBijReden,
+  meldingZonderDagen,
   PLANSTAP_REDENEN,
+  planstapWijzigSchema,
   weekplanSchema,
   weekplanstapSchema,
   type PlanstapReden,
+  type PlanstapWijziging,
   type WeekplanInvoer,
   type WeekplanstapInvoer,
 } from './weekplan-schemas';

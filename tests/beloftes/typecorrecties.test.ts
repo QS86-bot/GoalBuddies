@@ -291,13 +291,52 @@ const BOMEN = ['src', 'app', 'tests', 'scripts'];
  */
 const ZONDER_TOETS = new Map<string, string>([
   [
+    join('src', 'modules', 'commitments', 'strafvraag.tijdelijk.ts'),
+    'QS8-982: tijdelijke typebrug; `StrafvraagDatabase` is de correctielaag mét één tabel en één functie erbij. De rij ' +
+      'gaat weg met het bestand, zodra `types:db` na de uitrol van 0369 gedraaid is.',
+  ],
+  [
+    join('src', 'modules', 'buddies', 'deelbevestiging.tijdelijk.ts'),
+    'QS8-977: tijdelijke typebrug; `DeelbevestigingDatabase` is de correctielaag mét één tabel en één functie erbij. De ' +
+      'rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0368 gedraaid is.',
+  ],
+  [
+    join('src', 'modules', 'goals', 'gevoeligheid.tijdelijk.ts'),
+    'QS8-955: tijdelijke typebrug; `GevoeligDatabase` is de correctielaag mét één tabel erbij. De rij gaat weg met ' +
+      'het bestand, zodra `types:db` na de uitrol van 0382 gedraaid is.',
+  ],
+  [
+    join('src', 'modules', 'goals', 'proefplan-mee.tijdelijk.ts'),
+    'QS8-952: tijdelijke typebrug; `ProefplanDatabase` is de correctielaag mét de drie functies van 0396 erbij. De rij gaat ' +
+      'weg met het bestand, zodra `types:db` na de uitrol van 0396 gedraaid is.',
+  ],
+  [
+    join('tests', 'rls', 'proefplan-mee.test.ts'),
+    'QS8-952: leent dezelfde typebrug van de harnas-client; gaat samen met het bestand hierboven weg.',
+  ],
+  [
+    join('src', 'modules', 'buddies', 'uitdaging.tijdelijk.ts'),
+    'QS8-935: tijdelijke typebrug; `UitdagingDatabase` is de correctielaag mét de drie RPC\'s van 0397 erbij. ' +
+      'De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0397 gedraaid is.',
+  ],
+  [
     join('src', 'modules', 'goals', 'weekpas-achteraf.tijdelijk.ts'),
     'QS8-874: tijdelijke typebrug; `AchterafDatabase` is de correctielaag mét één naam erbij die 0357 nog niet in de ' +
       'gegenereerde typen heeft. De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0357 gedraaid is.',
   ],
   [
+    join('src', 'modules', 'goals', 'weekplan.tijdelijk.ts'),
+    'QS8-990: tijdelijke typebrug; `WeekplanDatabase` is de correctielaag mét de twee dagkolommen van 0390 op ' +
+      '`weekly_plan_steps`. De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0390 gedraaid is.',
+  ],
+  [
     join('tests', 'beloftes', 'typecorrecties.test.ts'),
     'draagt de ijkingsvormen van deze zeef als tekenreeks',
+  ],
+  [
+    join('src', 'modules', 'buddies', 'porren.tijdelijk.ts'),
+    'QS8-928: tijdelijke typebrug; `PorrenDatabase` is de correctielaag met de vier por-functies erbij. ' +
+      'De rij gaat weg met het bestand, zodra `types:db` na de uitrol van de por-migratie gedraaid is.',
   ],
   [
     join('src', 'modules', 'buddies', 'klassementen.tijdelijk.ts'),
@@ -310,9 +349,19 @@ const ZONDER_TOETS = new Map<string, string>([
       'niet in de gegenereerde typen heeft. De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0359 gedraaid is.',
   ],
   [
+    join('src', 'modules', 'completions', 'applaus.tijdelijk.ts'),
+    'QS8-932: tijdelijke typebrug; `ApplausDatabase` is de correctielaag mét de twee RPC\'s van 0382 erbij, die de ' +
+      'gegenereerde typen pas na de uitrol kennen. De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0382 gedraaid is.',
+  ],
+  [
     join('src', 'modules', 'organisaties', 'archiveren.tijdelijk.ts'),
     'QS8-880: tijdelijke typebrug; `ArchiveerDatabase` is de correctielaag mét de twee RPC\'s van 0364 erbij, die de ' +
       'gegenereerde typen pas na de uitrol kennen. De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0364 gedraaid is.',
+  ],
+  [
+    join('src', 'modules', 'buddies', 'goedkeuring.tijdelijk.ts'),
+    'QS8-926: tijdelijke typebrug; `GoedkeuringDatabase` is de correctielaag mét `zet_groepsgoedkeuring` erbij, die 0387 nog niet ' +
+      'in de gegenereerde typen heeft. De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0387 gedraaid is.',
   ],
 ]);
 

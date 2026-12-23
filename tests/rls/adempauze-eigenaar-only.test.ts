@@ -65,10 +65,16 @@ const REGISTER: Readonly<Record<string, string>> = {
     'SECURITY DEFINER; leest eigen rijen (`user_id = v_uid`) voor de overlapcontrole en schrijft de rij.',
   sluit_verstreken_weken_af:
     'SECURITY DEFINER, alleen service_role (0335, QS8-687); leest `breathers` van de eigenaar die hij afsluit, om een verstreken week vrij te stellen in plaats van gemist te boeken, en geeft geen rij terug.',
+  zet_week_startdag:
+    'SECURITY DEFINER (QS8-978, 0392); leest en verplaatst alleen eigen rijen (`user_id = v_uid`) als de eigenaar zijn week-startdag verzet, en geeft geen pauze terug, alleen hoeveel weekdoelen er meegingen.',
   annuleer_adempauze:
     'SECURITY DEFINER; leest en verwijdert alleen de eigen rij (`user_id = v_uid`).',
   open_adempauzeroutes:
     'SECURITY DEFINER (QS8-874, 0357); leest alleen eigen rijen (`user_id = v_uid`, op een eigen doel) voor dezelfde overlapcontrole als `plan_adempauze()`, en geeft per doel alleen terug óf er nog een route is, nooit een pauze.',
+  groep_deze_week:
+    'SECURITY DEFINER (QS8-927, 0374); leest `breathers` van leden die ja zeiden, alleen om dan níet "nog niet" te zeggen. Geeft geen pauze terug: zo iemand ontbreekt, net als wie geen ja gaf. Een pauze achteraf telt niet mee (0369).',
+  groep_pauzes:
+    'SECURITY DEFINER (QS8-958, 0375); leest `breathers` van leden die ja zeiden en geeft alleen dát er nu een pauze loopt: geen datum, geen doel, en niets over een pauze achteraf of een geplande. Benoemde verruiming van 22-12-2026, rij 77 in 002.',
 };
 
 interface Wereld {

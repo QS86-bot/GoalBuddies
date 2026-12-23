@@ -72,7 +72,7 @@ describe.runIf(rlsTestsConfigured)('een aandeel is niet weg te gooien (QS8-772)'
     const td = await rpc(bert, 'maak_teamdoel', { p_group_id: team, p_titel: 'Samen', p_streefdatum: streefdatum(90) });
     expect(uitkomst(td)).toBe('ok');
     teamdoel = (td.data as { team_goal_id: string }).team_goal_id;
-    const a = await rpc(bert, 'neem_aandeel', { p_team_goal_id: teamdoel });
+    const a = await rpc(bert, 'neem_aandeel', { p_team_goal_id: teamdoel, p_antwoord: 'nee' });
     expect(uitkomst(a)).toBe('ok');
     aandeel = (a.data as { goal_id: string }).goal_id;
   }, SETUP_TIMEOUT);
@@ -122,7 +122,7 @@ describe.runIf(rlsTestsConfigured)('een aandeel is niet weg te gooien (QS8-772)'
     const nog = await adminDb().from('goals').select('id').eq('id', aandeel);
     expect((nog.data ?? []).length, 'het aandeel is toch verdwenen').toBe(1);
     // Een tweede neem_aandeel levert geen tweede ronde op: het eerste aandeel bestaat nog.
-    expect(uitkomst(await rpc(bert, 'neem_aandeel', { p_team_goal_id: teamdoel }))).toBe('al_aandeel');
+    expect(uitkomst(await rpc(bert, 'neem_aandeel', { p_team_goal_id: teamdoel, p_antwoord: 'nee' }))).toBe('al_aandeel');
     expect(await balk()).toBe(voor);
   }, TEST_TIMEOUT);
 

@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 
 import { useSession } from '@/modules/auth';
-import { KlassementSchakelaar, OntdekKaart } from '@/schermen/groep';
+import { GoedkeuringSchakelaar, KlassementSchakelaar, OntdekKaart, UitdagingBeheer } from '@/schermen/groep';
 import {
   BeheerFormulier,
   LinkKaart,
@@ -34,7 +34,7 @@ import { useVolgTaal } from '@/shared/i18n/react';
  * dragen (QS8-917: de kaarten staan in `src/schermen/groepbeheer/`).
  *
  * ⚠️ `KlassementSchakelaar` en `OntdekKaart` staan hier en niet in dat onderdeel: het zijn kaarten van `src/schermen/groep`
- *    (QS8-666, A57), en dit scherm is waar de uitnodigingskaart naartoe wijst. Alle toestand staat in die kaarten zelf; dit
+ *    (QS8-666, A57) en `GoedkeuringSchakelaar` (QS8-926), en dit scherm is waar de uitnodigingskaart naartoe wijst. Alle toestand staat in die kaarten zelf; dit
  *    scherm bewaart alleen de stand terug.
  *
  * ⚠️ De zichtbaarheid is een eigen kaart onder het formulier, en het klassement weer een eigen kaart daaronder: elke
@@ -47,6 +47,8 @@ function BeheerInhoud({ ctx }: { readonly ctx: BeheerContext }) {
       <BeheerFormulier ctx={ctx} />
       <ZichtbaarheidKaart ctx={ctx} />
       <KlassementSchakelaar groep={groep} beheerder onGewijzigd={(aan) => bijwerken({ klassement_aan: aan })} />
+      <GoedkeuringSchakelaar groep={groep} beheerder />
+      <UitdagingBeheer groep={groep} />
       <OntdekKaart groep={groep} onGewijzigd={bijwerken} />
       <VerzoekenKaart ctx={ctx} />
       <LinkKaart ctx={ctx} />

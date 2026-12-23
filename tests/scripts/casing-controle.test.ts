@@ -43,6 +43,17 @@ describe('wat de controle moet vinden', () => {
     expect(botsingen('src/Foo.tsx', 'src/foo.web.ts')).toHaveLength(1);
   });
 
+  it('laat een platformpaar met dezelfde hoofdletters met rust (QS8-953)', () => {
+    expect(botsingen('src/delen.ts', 'src/delen.native.ts')).toHaveLength(0);
+    expect(botsingen('src/Foo.web.tsx', 'src/Foo.native.tsx')).toHaveLength(0);
+  });
+
+  it('meldt nog steeds twee extensies zonder platformsuffix, en een paar dat in hoofdletters verschilt', () => {
+    expect(botsingen('src/Foo.ts', 'src/Foo.tsx')).toHaveLength(1);
+    expect(botsingen('src/Foo.ts', 'src/Foo.tsx', 'src/Foo.native.ts')).toHaveLength(1);
+    expect(botsingen('src/Delen.ts', 'src/delen.native.ts')).toHaveLength(1);
+  });
+
   it('Unicode in andere normalisatie', () => {
     expect(botsingen('a/caf\u00e9.ts', 'a/cafe\u0301.ts')).toHaveLength(1);
   });

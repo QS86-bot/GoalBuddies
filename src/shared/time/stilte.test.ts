@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { eersteLuideUur, inStilteVenster, verschovenUur } from './stilte';
+import { dagberichtEtmaal, eersteLuideUur, inStilteVenster, verschovenUur } from './stilte';
+import { toIsoDate } from './zoned';
 
 /**
  * QS8-92 — het stille venster.
@@ -110,5 +111,49 @@ describe('verschovenUur', () => {
   /** De randen: `tot` zelf is al luid, dus die verschuift niet. */
   it('laat het eerste luide uur zelf staan', () => {
     expect(verschovenUur(7, 22, 7)).toBe(7);
+  });
+});
+
+describe('dagberichtEtmaal: wanneer een dagbericht gaat en waarover (QS8-938)', () => {
+  const klok = (tz: string, lokaalUur: number, stilVan: number | null = null, stilTot: number | null = null) => ({
+    tz,
+    datum: toIsoDate(2026, 12, 23),
+    lokaalUur,
+    stilVan,
+    stilTot,
+  });
+  const iso = (e: { van: Date; tot: Date } | null) => e && [e.van.toISOString(), e.tot.toISOString()];
+
+  it('gaat vanaf 20:00 bij jou, en nooit eerder', () => {
+    expect(dagberichtEtmaal(klok('Europe/Amsterdam', 19), 20)).toBeNull();
+    expect(iso(dagberichtEtmaal(klok('Europe/Amsterdam', 20), 20))).toEqual([
+      '2026-12-22T19:00:00.000Z',
+      '2026-12-23T19:00:00.000Z',
+    ]);
+    expect(iso(dagberichtEtmaal(klok('America/New_York', 20), 20))).toEqual([
+      '2026-12-23T01:00:00.000Z',
+      '2026-12-24T01:00:00.000Z',
+    ]);
+  });
+
+  it('eindigt op het geplande uur, ook als de run later is: later nieuws is voor morgen', () => {
+    expect(iso(dagberichtEtmaal(klok('Europe/Amsterdam', 23), 20))).toEqual(
+      iso(dagberichtEtmaal(klok('Europe/Amsterdam', 20), 20)),
+    );
+  });
+
+  it('schuift bij stille uren door naar het eerste uur erna, en het etmaal schuift mee', () => {
+    // Stil van 19 tot 8: 's avonds niets, om 8 uur wel, over het etmaal tot 08:00.
+    expect(dagberichtEtmaal(klok('Europe/Amsterdam', 20, 19, 8), 20)).toBeNull();
+    expect(dagberichtEtmaal(klok('Europe/Amsterdam', 7, 19, 8), 20)).toBeNull();
+    expect(iso(dagberichtEtmaal(klok('Europe/Amsterdam', 8, 19, 8), 20))).toEqual([
+      '2026-12-22T07:00:00.000Z',
+      '2026-12-23T07:00:00.000Z',
+    ]);
+  });
+
+  it('zwijgt in de stille uren ook als het geplande uur voorbij is', () => {
+    expect(dagberichtEtmaal(klok('Europe/Amsterdam', 23, 22, 7), 20)).toBeNull();
+    expect(dagberichtEtmaal(klok('Europe/Amsterdam', 21, 22, 7), 20)).not.toBeNull();
   });
 });

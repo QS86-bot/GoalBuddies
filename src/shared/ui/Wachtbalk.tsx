@@ -35,9 +35,11 @@ interface Props {
   readonly stappen: readonly string[];
   /** De uitweg tijdens het wachten. Laat de job doorlopen. */
   readonly uitweg?: React.ReactNode;
+  /** Wie er bezig is en wat er klaarkomt. Zonder dit is het de Doelcoach (QS8-902). */
+  readonly teksten?: { readonly kop: string; readonly langer: string; readonly label: string };
 }
 
-export function Wachtbalk({ stappen, uitweg }: Props) {
+export function Wachtbalk({ stappen, uitweg, teksten }: Props) {
   const theme = useTheme();
   const reduced = useReducedMotion();
   const weergave = voortgangsweergave(reduced);
@@ -64,7 +66,7 @@ export function Wachtbalk({ stappen, uitweg }: Props) {
 
   return (
     <View style={styles.blok}>
-      <Subheading>{t('wachten.denkt_na')}</Subheading>
+      <Subheading>{teksten?.kop ?? t('wachten.denkt_na')}</Subheading>
 
       {/*
         ⚠️ Voorbij de verwachte tijd blijft de balk vol staan én zegt het scherm
@@ -74,7 +76,7 @@ export function Wachtbalk({ stappen, uitweg }: Props) {
       */}
       <Body muted>
         {stand.fase === 'duurt_langer'
-          ? t('wachten.duurt_langer')
+          ? (teksten?.langer ?? t('wachten.duurt_langer'))
           : (stappen[stand.stap] ?? t('wachten.duurt_even'))}
       </Body>
 
@@ -82,7 +84,7 @@ export function Wachtbalk({ stappen, uitweg }: Props) {
         <View
           style={[styles.spoor, { backgroundColor: theme.colors.panelDark }]}
           accessibilityRole="progressbar"
-          accessibilityLabel={t('wachten.label')}
+          accessibilityLabel={teksten?.label ?? t('wachten.label')}
           accessibilityValue={{ min: 0, max: 100, now: percentage }}
         >
           <View

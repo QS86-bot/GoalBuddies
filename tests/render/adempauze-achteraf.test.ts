@@ -407,6 +407,26 @@ describe('na het inplannen (QS8-873)', () => {
     expect(scherm.tekst()).toContain(t('adempauze.voorbij'));
   });
 
+  // Breek: vergelijk in `pauzeVoorbij()` weer met `ends_cycle`, en dag 2 en de laatste dag heten "Voorbij".
+  it.each([
+    ['maandag', 1, '2026-11-30', ['2026-11-30', '2026-12-01', '2026-12-06'], '2026-12-07'],
+    ['donderdag', 4, '2026-12-03', ['2026-12-03', '2026-12-04', '2026-12-09'], '2026-12-10'],
+  ] as const)(
+    'week vanaf %s: een lopende pauze heet "Loopt nu" tot en met haar laatste dag, en pas daarna "Voorbij" (QS8-1009)',
+    async (_, startdag, week, lopend, daarna) => {
+      mocks.weekStartDay = startdag;
+      mocks.pauzes = [{ id: 'b-1', goal_id: 'g-1', starts_cycle: week, ends_cycle: week, announced_at: '2026-11-20T08:00:00Z' }];
+
+      for (const dag of [...lopend, daarna]) {
+        freezeNow(new Date(`${dag}T12:00:00Z`));
+        const scherm = await doelscherm({ id: 'g-1' });
+        const loopt = dag !== daarna;
+        expect(scherm.tekst().includes(t('adempauze.loopt')), `loopt op ${dag}`).toBe(loopt);
+        expect(scherm.tekst().includes(t('adempauze.voorbij')), `voorbij op ${dag}`).toBe(!loopt);
+      }
+    },
+  );
+
   it('de regel over "alleen de afgelopen week" staat er alleen als de week verder terug ligt', async () => {
     const scherm = await doelscherm({ id: 'g-1', adempauze: '2026-11-30' });
     expect(scherm.tekst()).not.toContain(t('adempauze.te_ver_terug'));

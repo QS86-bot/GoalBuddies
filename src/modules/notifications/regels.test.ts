@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
+import { inStilteVenster, verschovenUur } from '../../shared/time/stilte';
+import { localDateIn, partsIn } from '../../shared/time/zoned';
 import {
+  APPLAUS_UUR,
+  applausIsAanDeBeurt,
+  applausMeldUur,
   berichtVoor,
   GROEPSDIGEST_UUR,
   herinneringStandaard,
@@ -12,11 +17,16 @@ import {
   tekstsleutelVoor,
   tijdVoorInvoer,
   uurUit,
+  SAMENVATTING_UUR,
+  samenvattingBericht,
   meldingPoortReden,
   meldingsoortVelden,
   stilleUrenVelden,
   VOORKEUR_PER_SOORT,
   MELDINGSOORTEN,
+  MELDINGSRUST,
+  STANDAARD_MELDINGSRUST,
+  meldingsrustVelden,
   type Meldingsvoorkeuren,
   type Melding,
   type NudgeSituatie,
@@ -212,7 +222,7 @@ describe('de teksten', () => {
    *    nieuwe soort vanzelf meegroeit, en dan meldt hij niets meer. Wie er een
    *    toevoegt, komt hier langs — en dat is de bedoeling.
    */
-  it('kent precies zeven soorten, en twee ervan gaan over een ander', () => {
+  it('kent precies acht soorten, en twee ervan gaan over een ander', () => {
     // ⚠️ **Vijf werd zes met QS8-321**, en deze test deed precies waarvoor hij
     //    bestaat: hij werd rood en dwong de toevoeger hierlangs.
     //
@@ -222,11 +232,17 @@ describe('de teksten', () => {
     //    Hij meldt bovendien alleen aan wie de heenweg al gehoord heeft; die
     //    grendel staat in `teruggedraaide_straffen_voor()` (0293) en onder toets
     //    in `tests/rls/straf-niet-meer-verschuldigd.test.ts`.
+    // ⚠️ **Zeven werd acht met QS8-932: `applause_digest`.** Goed nieuws over
+    //    jezelf, zonder naam of aantal; hij leent de kolom van `approval_received`.
     // ⚠️ **Zes werd zeven met QS8-755: `group_digest`.** Die gaat niet over een
     //    ander maar over de groep, zonder persoon, aantal of titel, en alleen
     //    uit positieve berichten die je al kunt lezen. Hij staat dus niet in
     //    `overEenAnder`; een soort die dat wel nodig had, kwam er niet in.
-    expect(MELDINGSOORTEN).toHaveLength(7);
+    // ⚠️ **Zeven werd acht met QS8-976: `por_received`.** Die zegt alleen dát een groepsgenoot aan je denkt, zonder
+    //    naam, groep of week. Zijn tekst staat hieronder onder toets.
+    // ⚠️ **Acht werd negen met QS8-938: `group_summary`**, dezelfde toestemming, één per avond.
+    // ⚠️ **Negen werd tien met QS8-932: `applause_digest`**, goed nieuws over jezelf, zonder naam of aantal.
+    expect(MELDINGSOORTEN).toHaveLength(10);
 
     const overEenAnder: Melding[] = ['commitment_witness', 'commitment_reverted'];
     expect(overEenAnder).toHaveLength(2);
@@ -575,6 +591,7 @@ const ALLES_AAN: Meldingsvoorkeuren = {
   notify_cycle_summary: true,
   notify_commitment_witness: true,
   notify_group_digest: true,
+  notify_por: true,
 };
 
 describe('VOORKEUR_PER_SOORT — de vorm', () => {
@@ -745,5 +762,127 @@ describe('group_digest — QS8-755', () => {
   it('draait op één vast uur en zijn schakelaar schrijft één kolom', () => {
     expect(GROEPSDIGEST_UUR).toBe(19);
     expect(meldingsoortVelden('group_digest', true)).toEqual({ notify_group_digest: true });
+  });
+});
+
+describe('meldingsrust (QS8-933)', () => {
+  it('heeft precies twee waarden en direct is de standaard', () => {
+    expect([...MELDINGSRUST]).toEqual(['direct', 'samenvatting']);
+    expect(STANDAARD_MELDINGSRUST).toBe('direct');
+  });
+
+  it('schrijft alleen de ene kolom', () => {
+    expect(meldingsrustVelden('samenvatting')).toEqual({ meldingsrust: 'samenvatting' });
+    expect(meldingsrustVelden('direct')).toEqual({ meldingsrust: 'direct' });
+  });
+
+  it('is geen meldingsoort en laat approval_request met rust', () => {
+    expect(MELDINGSOORTEN).not.toContain('meldingsrust' as never);
+    expect(VOORKEUR_PER_SOORT.approval_request).toBe('notify_approval_request');
+  });
+});
+
+describe('group_summary: de avondsamenvatting (QS8-938)', () => {
+  const groepen = (...namen: string[]) => namen.map((groepsnaam, i) => ({ groupId: `g-${i + 1}`, groepsnaam }));
+  const VIJF = groepen('Hardlopers', 'Leesclub', 'Thuis', 'Koor', 'Tuin');
+
+  it('noemt hoogstens drie groepen, in de volgorde die hij krijgt', () => {
+    const body = (n: number, taal: 'nl' | 'en') => samenvattingBericht(VIJF.slice(0, n), taal)?.body;
+    expect(body(1, 'nl')).toBe('Er is iets te vieren in Hardlopers.');
+    expect(body(2, 'nl')).toBe('Er is iets te vieren in Hardlopers en Leesclub.');
+    expect(body(3, 'nl')).toBe('Er is iets te vieren in Hardlopers, Leesclub en Thuis.');
+    expect(body(4, 'nl')).toBe('Er is iets te vieren in Hardlopers, Leesclub, Thuis en nog 1 groep.');
+    expect(body(5, 'nl')).toBe('Er is iets te vieren in Hardlopers, Leesclub, Thuis en nog 2 groepen.');
+    expect(body(1, 'en')).toBe('There is something to celebrate in Hardlopers.');
+    expect(body(3, 'en')).toBe('There is something to celebrate in Hardlopers, Leesclub and Thuis.');
+    expect(body(4, 'en')).toBe('There is something to celebrate in Hardlopers, Leesclub, Thuis and 1 more group.');
+    expect(body(5, 'en')).toBe('There is something to celebrate in Hardlopers, Leesclub, Thuis and 2 more groups.');
+  });
+
+  it('heeft een titel per taal, en Nederlands als de taal onbekend is', () => {
+    expect(samenvattingBericht(VIJF, 'nl')?.titel).toBe('Goed nieuws uit je groepen');
+    expect(samenvattingBericht(VIJF, 'en')?.titel).toBe('Good news from your groups');
+    expect(samenvattingBericht(VIJF)?.titel).toBe('Goed nieuws uit je groepen');
+  });
+
+  it('is er niet zonder nieuws: geen "geen nieuws"-bericht', () => {
+    expect(samenvattingBericht([], 'nl')).toBeNull();
+  });
+
+  it('opent bij één groep de chat en bij meer het tabblad Groep', () => {
+    expect(samenvattingBericht(VIJF.slice(0, 1))?.pad).toBe('/groep/chat/g-1');
+    expect(samenvattingBericht(VIJF.slice(0, 2))?.pad).toBe('/groep');
+  });
+
+  it('zegt niets over tegenslag of over vandaag, want bij stille uren komt hij \'s ochtends', () => {
+    for (const taal of ['nl', 'en'] as const) {
+      for (let n = 1; n <= 5; n += 1) {
+        const b = samenvattingBericht(VIJF.slice(0, n), taal);
+        expect(`${b?.titel} ${b?.body}`).not.toMatch(
+          /gemist|missed|achter|behind|bijna|almost|iedereen|everyone|niemand|nobody|vandaag|vanavond|today|tonight/i,
+        );
+      }
+    }
+  });
+
+  it('hangt aan dezelfde toestemming als de losse melding', () => {
+    expect(VOORKEUR_PER_SOORT.group_summary).toBe('notify_group_digest');
+    expect(meldingPoortReden('group_summary', { ...ALLES_AAN, notify_group_digest: false })).not.toBeNull();
+    expect(meldingPoortReden('group_summary', ALLES_AAN)).toBeNull();
+    expect(meldingPoortReden('group_summary', ALLES_AAN, true)).toBe('stille uren');
+    expect(meldingsoortVelden('group_summary', true)).toEqual({ notify_group_digest: true });
+    expect(SAMENVATTING_UUR).toBe(20);
+  });
+});
+
+describe('applause_digest — QS8-932', () => {
+  const TEGENSLAG = /gemist|missed|achter|behind|nog \d|bijna|almost|\d/i;
+  // Eén UTC-moment waarop Auckland (UTC+13 in december) al de volgende dag heeft.
+  const MOMENT = new Date('2026-12-22T18:30:00Z');
+
+  it('is een meldingsoort en leent de kolom van approval_received', () => {
+    expect(MELDINGSOORTEN).toContain('applause_digest');
+    expect(VOORKEUR_PER_SOORT.applause_digest).toBe('notify_approval_received');
+    expect(meldingsoortVelden('applause_digest', false)).toEqual({ notify_approval_received: false });
+    expect(
+      meldingPoortReden('applause_digest', { ...ALLES_AAN, notify_approval_received: false }),
+    ).not.toBeNull();
+    expect(meldingPoortReden('applause_digest', ALLES_AAN)).toBeNull();
+    expect(meldingPoortReden('applause_digest', ALLES_AAN, true)).toBe('stille uren');
+  });
+
+  it('noemt in beide talen geen naam, aantal of tegenslag en bevat geen emoji', () => {
+    for (const taal of ['nl', 'en'] as const) {
+      const metNaam = berichtVoor('applause_digest', { naam: 'Sanne', groepId: 'g-1' }, taal);
+      const zonder = berichtVoor('applause_digest', {}, taal);
+      expect(metNaam).toEqual(zonder);
+      expect(metNaam.body).not.toContain('Sanne');
+      expect(metNaam.pad).toBe('/');
+      expect(`${zonder.titel} ${zonder.body}`).not.toMatch(TEGENSLAG);
+      expect(`${zonder.titel} ${zonder.body}`).not.toMatch(/\p{Extended_Pictographic}/u);
+    }
+    expect(berichtVoor('applause_digest', {}, 'nl').body).toBe('Je groep gaf je applaus.');
+    expect(berichtVoor('applause_digest', {}, 'en').body).toBe('Your group gave you applause.');
+  });
+
+  it('beslist op het lokale uur van de ontvanger, in twee tijdzones', () => {
+    const ams = partsIn('Europe/Amsterdam', MOMENT).hour;
+    const auck = partsIn('Pacific/Auckland', MOMENT).hour;
+    expect([ams, auck]).toEqual([19, 7]);
+    expect(applausIsAanDeBeurt(ams, APPLAUS_UUR)).toBe(true);
+    expect(applausIsAanDeBeurt(auck, APPLAUS_UUR)).toBe(false);
+
+    // De lokale datum is die van de ontvanger: Auckland is al een dag verder.
+    expect(localDateIn('Europe/Amsterdam', MOMENT)).toBe('2026-12-22');
+    expect(localDateIn('Pacific/Auckland', MOMENT)).toBe('2026-12-23');
+  });
+
+  it('schuift door stille uren naar het eerste luide uur', () => {
+    expect(applausMeldUur(verschovenUur, null, null)).toBe(19);
+    // Stilte 18:00-07:00 sluit 19:00 in: pas om 07:00 is het weer luid.
+    expect(inStilteVenster(19, 18, 7)).toBe(true);
+    expect(applausMeldUur(verschovenUur, 18, 7)).toBe(7);
+    // Stilte buiten 19:00 verschuift niets.
+    expect(applausMeldUur(verschovenUur, 23, 7)).toBe(19);
   });
 });

@@ -2,19 +2,29 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { type ComponentProps, useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { fetchJob, vraagWeekdoelen, weekdoelenUit, werkJobAf, type VoorstelWeekdoel } from '@/modules/ai';
+import {
+  fetchJob,
+  startAlsHijWacht,
+  vraagWeekdoelen,
+  weekdoelenUit,
+  type DoelToestemming,
+  type VoorstelWeekdoel,
+} from '@/modules/ai';
 import { useProfiel, userClock } from '@/modules/auth';
 import {
   fetchDoel,
   fetchInterview,
   fetchMijlpalen,
   heeftAntwoorden,
+  leesRitme,
   maakWeekdoel,
   maakWeekplan,
+  type Dagvelden,
   type DoelMetVoortgang,
   type InterviewInvoer,
   type Mijlpaal,
 } from '@/modules/goals';
+import { AiPoort, Dagenkeuze, useVerplichteDagen } from '@/schermen/doel';
 import { t, tAantal } from '@/shared/i18n';
 import { space } from '@/shared/theme';
 import {
@@ -158,6 +168,8 @@ function Genereren({
   const [bezig, setBezig] = useState<number | null>(null);
   const [fout, setFout] = useState<string | null>(null);
   const [planKlaar, setPlanKlaar] = useState(false);
+  // Eén keuze voor alle stappen (QS8-990, besluit V1 en V2). Per stap bijstellen doe je bij het doel, met het potlood.
+  const dagen = useVerplichteDagen(leesRitme(doel.ritme));
 
   // ⚠️ In een ref zodat het opruimen van het effect hem kan stoppen. Zonder dit
   //    blijft de lus doortikken nadat het scherm weg is, en dan schrijft hij
@@ -203,35 +215,31 @@ function Genereren({
     setStand({ fase: 'mislukt', melding: t('weekcoach.te_lang') });
   }, []);
 
-  async function start(nieuweRonde = ronde) {
+  async function start(toestemming: DoelToestemming) {
     setStand({ fase: 'bezig' });
     setToegevoegd(new Set());
     setFout(null);
 
-    const aanvraag = await vraagWeekdoelen(doel.id, invoerVoor(doel, mijlpaal, antwoorden, nieuweRonde));
+    const aanvraag = await vraagWeekdoelen(doel.id, invoerVoor(doel, mijlpaal, antwoorden, ronde), toestemming);
 
     if (!aanvraag.ok) {
       setStand({ fase: 'mislukt', melding: aanvraag.melding });
       return;
     }
 
-    // Een hergebruikte job is al klaar; afwerken zou hem afwijzen met
-    // `job_is_done`. Meteen gaan kijken dus.
-    if (!aanvraag.waarde.hergebruikt) {
-      // ⚠️ **Een mislukte aanroep is geen mislukte job, en opgeven is hier de
-      //    duurste fout die er is.** De kop hierboven legt uit dat een verbroken
-      //    verbinding de job gewoon laat doorlopen en dat je hem daarom bevraagt
-      //    — tot 28-08 zette deze tak precies die redding uit. De client brak
-      //    bovendien élke call af na vijftien seconden terwijl er twintig nodig
-      //    zijn (gerepareerd in `src/lib/supabase.ts`), dus dit was het normale
-      //    pad en niet het randgeval.
-      //
-      //    Gevolg was: "Het lukte niet" op een job die op `done` staat, de
-      //    gebruiker drukt op Opnieuw, en dat is een tweede Anthropic-call en
-      //    een tweede plek uit zijn dagquotum voor een antwoord dat al betaald
-      //    en opgeslagen is. `kijk()` onderscheidt `done` van `failed` zelf.
-      await werkJobAf(aanvraag.waarde.jobId);
-    }
+    // ⚠️ **Een mislukte aanroep is geen mislukte job, en opgeven is hier de
+    //    duurste fout die er is.** De kop hierboven legt uit dat een verbroken
+    //    verbinding de job gewoon laat doorlopen en dat je hem daarom bevraagt
+    //    — tot 28-08 zette deze tak precies die redding uit. De client brak
+    //    bovendien élke call af na vijftien seconden terwijl er twintig nodig
+    //    zijn (gerepareerd in `src/lib/supabase.ts`), dus dit was het normale
+    //    pad en niet het randgeval.
+    //
+    //    Gevolg was: "Het lukte niet" op een job die op `done` staat, de
+    //    gebruiker drukt op Opnieuw, en dat is een tweede Anthropic-call en
+    //    een tweede plek uit zijn dagquotum voor een antwoord dat al betaald
+    //    en opgeslagen is. `kijk()` onderscheidt `done` van `failed` zelf.
+    await startAlsHijWacht(aanvraag.waarde);
 
     void kijk(aanvraag.waarde.jobId);
   }
@@ -261,6 +269,8 @@ function Genereren({
    */
   async function neemPlanOver(voorstellen: readonly VoorstelWeekdoel[]) {
     if (klok === null || voorstellen.length === 0) return;
+    const gekozen = dagen.eis(ALLES);
+    if (gekozen === null) return;
     setBezig(ALLES);
     setFout(null);
 
@@ -280,9 +290,7 @@ function Genereren({
       {
         goal_id: doel.id,
         milestone_id: mijlpaal.id,
-        title: eersteStap.title,
-        floor_text: eersteStap.floor_text,
-        ceiling_text: eersteStap.ceiling_text,
+        ...stapInvoer(eersteStap, gekozen),
       },
     );
 
@@ -296,11 +304,7 @@ function Genereren({
       const plan = await maakWeekplan(
         doel.id,
         mijlpaal.id,
-        rest.map((v) => ({
-          title: v.title,
-          floor_text: v.floor_text,
-          ceiling_text: v.ceiling_text,
-        })),
+        rest.map((v) => stapInvoer(v, gekozen)),
       );
 
       if (!plan.ok) {
@@ -321,6 +325,8 @@ function Genereren({
 
   async function voegToe(voorstel: VoorstelWeekdoel, index: number) {
     if (klok === null) return;
+    const gekozen = dagen.eis(index);
+    if (gekozen === null) return;
     setBezig(index);
     setFout(null);
 
@@ -333,9 +339,7 @@ function Genereren({
       {
         goal_id: doel.id,
         milestone_id: mijlpaal.id,
-        title: voorstel.title,
-        floor_text: voorstel.floor_text,
-        ceiling_text: voorstel.ceiling_text,
+        ...stapInvoer(voorstel, gekozen),
       },
     );
 
@@ -393,9 +397,9 @@ function Genereren({
             glyph="refresh"
             accessibilityLabel={t('weekcoach.opnieuw')}
             onPress={() => {
-              const volgende = ronde + 1;
-              setRonde(volgende);
-              void start(volgende);
+              // Terug naar de poort: elke aanvraag vraagt het opnieuw (QS8-974).
+              setRonde(ronde + 1);
+              setStand({ fase: 'rust' });
             }}
           />
         </View>
@@ -432,6 +436,7 @@ function Genereren({
             <Caption>{t('weekplan.overgenomen')}</Caption>
           ) : (
             <>
+              <Dagenkeuze {...dagen.velden} />
               <Button symbool="calendar-check"
                 variant="primair"
                 block
@@ -464,6 +469,7 @@ function Genereren({
                 {t('weekcoach.voeg_toe')}
               </Button>
             )}
+            {dagen.foutBij(index) === null ? null : <Caption danger>{dagen.foutBij(index)}</Caption>}
           </Card>
         ))}
 
@@ -473,9 +479,9 @@ function Genereren({
           <Button symbool="refresh"
             variant="stil"
             onPress={() => {
-              const volgende = ronde + 1;
-              setRonde(volgende);
-              void start(volgende);
+              // Terug naar de poort: elke aanvraag vraagt het opnieuw (QS8-974).
+              setRonde(ronde + 1);
+              setStand({ fase: 'rust' });
             }}
           >
             {t('weekcoach.opnieuw')}
@@ -491,12 +497,27 @@ function Genereren({
   return (
     <Card nested>
       <Toelichting onderwerp={t('weekcoach.genereer')} tekst={t('weekcoach.wat_gebeurt_er')} />
-      <Button variant="primair" block onPress={() => void start()}>
-        {t('weekcoach.genereer')}
-      </Button>
+      <AiPoort
+        doel={doel}
+        knop={t('weekcoach.genereer')}
+        uitleg={t('aipoort.weekdoelen')}
+        onStart={(toestemming) => void start(toestemming)}
+        onZelf={() => router.replace(`/doel/${doel.id}`)}
+      />
       <Caption>{t('weekcoach.duurt_even')}</Caption>
     </Card>
   );
+}
+
+/** Wat er van een voorstel een week wordt, met de dagen die de gebruiker koos. Eén vorm voor weekdoel en planstap. */
+function stapInvoer(voorstel: VoorstelWeekdoel, dagen: Dagvelden) {
+  return {
+    title: voorstel.title,
+    floor_text: voorstel.floor_text,
+    ceiling_text: voorstel.ceiling_text,
+    floor_days: dagen.floor_days,
+    ceiling_days: dagen.ceiling_days,
+  };
 }
 
 /**

@@ -254,6 +254,32 @@ describe('een ritme-kaart in de coulance — QS8-942', () => {
   }
 
   for (const g of gevallen) {
+    // QS8-991: een vloer en geen plafond. De cirkel wordt nooit vol, want +2 is er niet te halen.
+    it.each([
+      [2, '2 dagen afgevinkt. Je vloer is 3.', 'Vloer nog niet gehaald.'],
+      [3, '3 dagen afgevinkt. Je vloer is 3.', 'Vloer gehaald: je week telt.'],
+      [7, '7 dagen afgevinkt. Je vloer is 3.', 'Vloer gehaald: je week telt.'],
+    ])(`telt zonder plafond %s dagen tegen de vloer (startdag ${g.naam})`, async (aantal, tekst, stand) => {
+      freezeNow(new Date(g.nu));
+      db.profiel = profiel(g.dag, g.vers);
+      db.weekdoelen = [{ ...weekdoel(g.week), floor_days: 3, ceiling_days: null }];
+      db.checkins = Array.from({ length: aantal }, (_, n) => ({
+        weekly_goal_id: 'w1',
+        local_date: addDays(g.week as IsoDate, n),
+      }));
+
+      const scherm = await renderScherm(Scherm);
+      await scherm.wacht();
+
+      expect(scherm.tekst()).toContain(tekst);
+      expect(document.querySelector('[role="checkbox"]')?.getAttribute('aria-label')).toContain(stand);
+      expect(scherm.tekst().includes(nogTotDeVloer(1))).toBe(aantal === 2);
+      expect(scherm.tekst().includes(t('ritme.vloer_gehaald'))).toBe(aantal >= 3);
+      expect(scherm.tekst()).not.toContain(t('ritme.plafond_gehaald'));
+    });
+  }
+
+  for (const g of gevallen) {
     it(`houdt de weekstrook op de lopende week (startdag ${g.naam})`, async () => {
       freezeNow(new Date(g.nu));
       db.profiel = profiel(g.dag, '2026-01-01T00:00:00Z');

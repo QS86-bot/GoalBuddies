@@ -48,5 +48,8 @@ describe('statische-tekst-controle', () => {
     const nl = JSON.parse(readFileSync('locales/nl.json', 'utf8'));
     expect(nl.ios.NSPhotoLibraryUsageDescription).toMatch(/foto/);
     expect(isNederlandseZin(nl.ios.NSPhotoLibraryUsageDescription)).toBe(true);
+    // QS8-953: zonder deze sleutel biedt het deelvenster 'Bewaar afbeelding' aan zonder toestemmingstekst.
+    expect(nl.ios.NSPhotoLibraryAddUsageDescription).toMatch(/foto/);
+    expect(isNederlandseZin(nl.ios.NSPhotoLibraryAddUsageDescription)).toBe(true);
   });
 });

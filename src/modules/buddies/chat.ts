@@ -136,6 +136,14 @@ function prestatieUit(payload: unknown): string | null {
   return typeof waarde === 'string' && /^[a-z0-9_]{1,40}$/.test(waarde) ? waarde : null;
 }
 
+/** De voltooiing uit `payload`, of `null` — QS8-932. Alleen een uuid komt erdoor. */
+function voltooiingUit(payload: unknown): string | null {
+  if (payload === null || typeof payload !== 'object' || Array.isArray(payload)) return null;
+
+  const waarde = (payload as Record<string, unknown>).completion_id;
+  return typeof waarde === 'string' && /^[0-9a-f-]{36}$/i.test(waarde) ? waarde : null;
+}
+
 function naarBericht(rij: ChatRij): ChatBericht | null {
   if (typeof rij.id !== 'string' || typeof rij.created_at !== 'string') {
     reportError(new Error('Rij uit groepschat zonder id of tijd'), 'chat.parse');
@@ -160,6 +168,8 @@ function naarBericht(rij: ChatRij): ChatBericht | null {
     //    wordt. Dat is dezelfde afspraak als bij `sender_name` hierboven.
     subject_name: rij.subject_name ?? null,
     actor_name: rij.actor_name ?? null,
+    subject_id: rij.subject_id ?? null,
+    completion_id: rij.system_event === 'completion_approved' ? voltooiingUit(rij.payload) : null,
     aantal: drempelUit(rij.payload),
     getallen: getallenUit(rij.payload),
     prestatie: prestatieUit(rij.payload),

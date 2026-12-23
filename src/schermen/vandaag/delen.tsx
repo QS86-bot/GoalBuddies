@@ -67,6 +67,7 @@ export function KaartenLijst({ v }: { readonly v: Gegevens }) {
               afgevinkteDagen={v.afvinkingen?.get(weekdoel.id) ?? GEEN_DAGEN}
               cyclusStart={weekdoel.cycle_start_date as IsoDate}
               bevestigingsstand={v.bevestigingsstanden?.get(weekdoel.id)}
+              zelfBevestigd={v.zelfBevestigd?.has(weekdoel.id) ?? false}
               ingediendNiveau={v.ingediendeNiveaus?.get(weekdoel.id)}
               zonderBeoordelaar={v.zonderBeoordelaar?.has(weekdoel.goal_id) ?? false}
               vandaagAfgevinkt={(v.vandaagAf ?? new Set()).has(weekdoel.id)}
@@ -122,6 +123,8 @@ export function WachtendBlok({
               ingediendNiveau={niveaus.get(weekdoel.id)}
               zonderBeoordelaar={zonderBeoordelaar.has(weekdoel.goal_id)}
               vandaagAfgevinkt={false}
+              // Een week die op een buddy wacht is per definitie niet zelf bevestigd (QS8-926 naast QS8-1011, batch M).
+              zelfBevestigd={false}
               localDate={v.vandaagLokaal}
               userId={v.userId ?? ''}
               onKlaar={v.herlaad}

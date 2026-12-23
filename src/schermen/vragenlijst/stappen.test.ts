@@ -8,6 +8,8 @@ import {
   FOCUS,
   GEVOEL,
   isVraag,
+  LAATSTE_HELDVRAAG,
+  volgendeStap,
   SAMENVATTING,
   stapNummer,
   stapVoortgang,
@@ -61,5 +63,20 @@ describe('waar iemand begint die terugkomt', () => {
 
   it('begint bij de samenvatting als alles beantwoord is, zodat niets verloren is', () => {
     expect(beginStap(alles)).toBe(SAMENVATTING);
+  });
+});
+
+describe('volgendeStap: vanaf de samenvatting terug naar de samenvatting (QS8-1036, V3 (b))', () => {
+  it('na de laatste heldenvraag direct naar de samenvatting, niet via het voorbeeld', () => {
+    expect(volgendeStap(LAATSTE_HELDVRAAG, true)).toBe(SAMENVATTING);
+    expect(volgendeStap(LAATSTE_HELDVRAAG, false)).toBe(VOORBEELD);
+  });
+
+  it('de eerdere heldenvragen lopen gewoon door', () => {
+    expect(volgendeStap(EERSTE_HELDVRAAG, true)).toBe(EERSTE_HELDVRAAG + 1);
+  });
+
+  it('nooit voorbij de samenvatting', () => {
+    expect(volgendeStap(SAMENVATTING, false)).toBe(SAMENVATTING);
   });
 });

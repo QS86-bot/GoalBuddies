@@ -1,11 +1,14 @@
 import type { WeekpasStand } from '../standen';
 import { describe, expect, it } from 'vitest';
 
+import { t } from '../i18n';
 import {
   FLOOR_MARK,
   kettingLabel,
   kettingVulling,
+  dezeWeekLabel,
   ledenrijLabel,
+  niveauLabel,
   mijlpaalProcent,
   rangeState,
   besteReeksLabel,
@@ -388,12 +391,12 @@ describe('ledenrijLabel — de rij die over iemand anders gaat', () => {
     for (const streak of [0, 1, 7]) {
       const kaal = ledenrijLabel({ ...basis, streak });
       for (const closed of [false, true, null]) {
-        for (const breather of [false, true]) {
+        for (const pauze of [null, 'adempauze', 'weekpas'] as const) {
           const label = ledenrijLabel({
             ...basis,
             streak,
             closedThisPeriod: closed,
-            onBreather: breather,
+            pauze,
           });
 
           expect(label.startsWith(kaal), label).toBe(true);
@@ -435,18 +438,27 @@ describe('ledenrijLabel — de rij die over iemand anders gaat', () => {
   });
 
   it('laat de adempauze ook bij "geen antwoord" voorgaan', () => {
-    const label = ledenrijLabel({ ...basis, closedThisPeriod: null, onBreather: true });
+    const label = ledenrijLabel({ ...basis, closedThisPeriod: null, pauze: 'adempauze' });
 
-    expect(label).toBe(ledenrijLabel({ ...basis, onBreather: true }));
+    expect(label).toBe(ledenrijLabel({ ...basis, pauze: 'adempauze' }));
   });
 
   it('laat de adempauze voorgaan op het vinkje, net als de rij zelf', () => {
     // Anders leest een schermlezer twee toestanden voor waar het scherm er één
     // toont, en dan is het label geen weergave meer van wat er staat.
-    const label = ledenrijLabel({ ...basis, closedThisPeriod: true, onBreather: true });
-    const alleenPauze = ledenrijLabel({ ...basis, onBreather: true });
+    const label = ledenrijLabel({ ...basis, closedThisPeriod: true, dezeWeek: 'bezig', pauze: 'adempauze' });
+    const alleenPauze = ledenrijLabel({ ...basis, pauze: 'adempauze' });
 
     expect(label).toBe(alleenPauze);
+    expect(label.endsWith(`, ${t('lid.adempauze')}`)).toBe(true);
+  });
+
+  it('zet een weekpas naast de week van nu, en verdringt die niet (QS8-958)', () => {
+    const label = ledenrijLabel({ ...basis, closedThisPeriod: true, dezeWeek: 'bezig', pauze: 'weekpas' });
+
+    expect(label).toBe(
+      [ledenrijLabel(basis), t('lid.weekpas'), t('lid.afgerond'), t('lid.deze_week_bezig')].join(', '),
+    );
   });
 
   it('noemt de beste reeks alleen als hij hoger is dan de lopende', () => {
@@ -542,5 +554,47 @@ describe('weekpasAanbod', () => {
   it('geeft niets als precies die week al door een pas gered is, maar wel bij een andere week-start', () => {
     expect(weekpasAanbod(stand({ voorraad: 1, laatstVerbruikt: '2026-11-30' }), venster, 5)).toBeNull();
     expect(weekpasAanbod(stand({ voorraad: 1, laatstVerbruikt: '2026-11-23' }), venster, 5)).toBe(venster);
+  });
+});
+
+describe('de weekregel van een lid — QS8-927', () => {
+  const basis = { name: 'Jamie', streak: 3, closedThisPeriod: false } as const;
+
+  it('zegt niets over een lid dat niet deelt', () => {
+    expect(dezeWeekLabel(null)).toBeNull();
+    expect(dezeWeekLabel(undefined)).toBeNull();
+
+    // De belofte is van het geheel: de rij is gelijk aan die zonder QS8-927.
+    for (const closedThisPeriod of [false, true, null]) {
+      const zonder = ledenrijLabel({ ...basis, closedThisPeriod });
+      expect(ledenrijLabel({ ...basis, closedThisPeriod, dezeWeek: null })).toBe(zonder);
+    }
+  });
+
+  it('noemt beide standen van een lid dat wel deelt, ook voor een schermlezer', () => {
+    for (const stand of ['bezig', 'nog_niet'] as const) {
+      const regel = dezeWeekLabel(stand);
+      expect(regel).not.toBeNull();
+      expect(ledenrijLabel({ ...basis, dezeWeek: stand })).toContain(regel);
+    }
+    expect(dezeWeekLabel('bezig')).not.toBe(dezeWeekLabel('nog_niet'));
+  });
+
+  it('zwijgt over de week tijdens een adempauze', () => {
+    const pauze = ledenrijLabel({ ...basis, pauze: 'adempauze' });
+    expect(ledenrijLabel({ ...basis, pauze: 'adempauze', dezeWeek: 'nog_niet' })).toBe(pauze);
+  });
+});
+
+describe('niveauLabel (QS8-957)', () => {
+  it('noemt niveau en XP, en zegt niets bij geen stand of niveau nul', () => {
+    expect(niveauLabel({ niveau: 4, totaal: 210 })).toBe('Niveau 4 · 210 XP');
+    for (const stand of [null, undefined, { niveau: 0, totaal: 10 }]) expect(niveauLabel(stand)).toBeNull();
+  });
+
+  it('staat ook in wat een schermlezer hoort, en alleen dan', () => {
+    const basis = { name: 'Bram', streak: 3, closedThisPeriod: false };
+    expect(ledenrijLabel({ ...basis, niveau: { niveau: 4, totaal: 210 } })).toContain('Niveau 4 · 210 XP');
+    expect(ledenrijLabel({ ...basis, niveau: null })).toBe(ledenrijLabel(basis));
   });
 });

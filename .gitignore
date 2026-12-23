@@ -3,6 +3,8 @@
 
 # dependencies
 node_modules/
+# Ook een symlink: `node_modules/` matcht alleen een map (batch M, 23-12-2026; twee keer per ongeluk gecommit).
+node_modules
 .pnp/
 .pnp.js
 

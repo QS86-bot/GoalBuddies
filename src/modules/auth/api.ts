@@ -65,7 +65,14 @@ function vertaal(melding: string): { melding: string; veld?: 'email' | 'wachtwoo
   return { melding: t('auth.fout.algemeen') };
 }
 
-export async function signUpWithEmail(invoer: AanmeldenInvoer): Promise<Uitkomst> {
+/**
+ * @param proefplanSleutel de sleutel van een meegenomen proefplan (QS8-952). Hij gaat mee in de aanmelding, zodat
+ *    het plan ook aankomt als de bevestigingsmail op een ander toestel geopend wordt.
+ */
+export async function signUpWithEmail(
+  invoer: AanmeldenInvoer,
+  proefplanSleutel: string | null = null,
+): Promise<Uitkomst> {
   const gevalideerd = aanmeldenSchema.safeParse(invoer);
   if (!gevalideerd.success) {
     const eerste = gevalideerd.error.issues[0];
@@ -80,6 +87,7 @@ export async function signUpWithEmail(invoer: AanmeldenInvoer): Promise<Uitkomst
   const { error } = await supabase().auth.signUp({
     email: gevalideerd.data.email,
     password: gevalideerd.data.wachtwoord,
+    ...(proefplanSleutel === null ? {} : { options: { data: { proefplan: proefplanSleutel } } }),
   });
 
   if (error) {
@@ -149,10 +157,12 @@ function verwijderMelding(reden: string | undefined): string {
  * ⚠️ Wat er gebeurt, volgens het besluit "cascade voor je eigen data, maar
  *    anonimiseren bij goedkeuringen" (migratie 0031):
  *
- *      * weg: je doelen, weekdoelen, voltooiingen, Dagzetten, weekafsluitingen,
- *        punten, reeksen, kettingschakels en lidmaatschappen;
+ *      * weg: je doelen, weekdoelen, voltooiingen, Dagzetten, punten, reeksen en
+ *        lidmaatschappen;
+ *      * ook weg (QS8-987, 0408): je weekafsluitingen met de reacties van anderen
+ *        eronder, en je eigen reacties bij anderen;
  *      * blijft staan zonder je naam: goedkeuringen die jij aan een ander gaf,
- *        en je chatberichten. Die zijn bewijs en gesprek voor iemand anders, en
+ *        je kettingschakels en je chatberichten. Die zijn bewijs en gesprek voor iemand anders, en
  *        die raakt hij niet kwijt omdat jij vertrekt.
  *
  * ⚠️ Na afloop is de sessie waardeloos: het account bestaat niet meer. Uitloggen

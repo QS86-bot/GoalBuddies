@@ -22,7 +22,7 @@ import { useBevestigdeWissel } from './useBevestigdeWissel';
  */
 interface Props {
   readonly groep: Groep;
-  readonly onGewijzigd: (deel: { ontdekbaar: boolean; klassement_aan?: boolean }) => void;
+  readonly onGewijzigd: (deel: { ontdekbaar: boolean; klassement_aan?: boolean; ooit_vindbaar?: true }) => void;
 }
 
 export function OntdekKaart({ groep, onGewijzigd }: Props) {
@@ -38,6 +38,8 @@ export function OntdekKaart({ groep, onGewijzigd }: Props) {
     onGewijzigd({
       ontdekbaar: nieuw.ontdekbaar,
       ...(nieuw.klassement === null ? {} : { klassement_aan: nieuw.klassement }),
+      // Blijft staan, ook na weer verbergen: de database zet `ooit_vindbaar` nooit terug (0367).
+      ...(nieuw.ontdekbaar ? { ooit_vindbaar: true as const } : {}),
     });
   }
 

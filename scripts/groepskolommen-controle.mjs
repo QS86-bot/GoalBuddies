@@ -148,11 +148,17 @@ export const CENSUS = {
       'wants_own_goal, locale, focus_areas, minutes_per_day, when_i_do_it, what_breaks_it, ' +
       'notify_approval_request, notify_approval_received, notify_cycle_summary, ' +
       'notify_commitment_witness, quiet_from, quiet_to, vindbaar, platform_beheerder, ' +
-      'notify_group_digest, feeling, feeling_own',
+      'notify_group_digest, feeling, feeling_own, meldingsrust, notify_por',
   },
   ai_jobs: {
     groepszichtbaar: false,
     kolommen: 'id, user_id, goal_id, kind, status, input, input_hash, output, error, model, input_tokens, output_tokens, cost_cents, created_at, finished_at',
+  },
+  completion_applause: {
+    // QS8-932, 0382. SELECT-policy `giver_id = auth.uid()`: alleen de gever leest de tabel
+    // rechtstreeks; de ontvanger leest via de definer `applaus_bij()`, een derde lid nooit.
+    groepszichtbaar: false,
+    kolommen: 'id, completion_id, giver_id, receiver_id, group_id, soort, created_at',
   },
   approval_withdrawals: {
     groepszichtbaar: true,
@@ -197,13 +203,39 @@ export const CENSUS = {
     groepszichtbaar: true,
     kolommen: 'id, completion_id, approver_id, subject_id, group_id, status, comment, created_at',
   },
+  // QS8-977: alleen de eigenaar leest zijn bevestigingen; dat er een is, zegt dat het doel gevoelig is.
+  doel_deelbevestiging: {
+    groepszichtbaar: false,
+    kolommen: 'goal_id, group_id, user_id, zichtbaarheid, bevestigd_op',
+  },
+  // QS8-982: alleen de eigenaar leest de vraag; dat er een is, zegt dat het doel gevoelig is.
+  doel_strafvraag: {
+    groepszichtbaar: false,
+    kolommen: 'commitment_id, user_id, gevraagd_op, gehouden_op',
+  },
+  // QS8-955: alleen de eigenaar leest zijn antwoord.
+  doel_gevoeligheid: {
+    groepszichtbaar: false,
+    kolommen: 'goal_id, user_id, antwoord, gevoelig, aangemaakt_op',
+  },
   completions: {
     groepszichtbaar: true,
-    kolommen: 'id, weekly_goal_id, user_id, achieved_level, note, attachment_url, cycle_start_date, submitted_at, superseded_by',
+    // ⚠️ `zelf_bevestigd` erbij op 22-12-2026 (QS8-926, 0387). **Kan hieruit iemands gemiste week worden afgeleid?** Nee:
+    //    de kolom bestaat alleen op een voltooiing, dus op een gehaalde week, en zegt dat die week zonder buddy telt (een
+    //    positief signaal; wie het niet is, is niet zichtbaar anders dan voorheen). Geen client schrijft hem (geen
+    //    kolomgrant, en een before-trigger overschrijft elke meegestuurde waarde).
+    kolommen: 'id, weekly_goal_id, user_id, achieved_level, note, attachment_url, cycle_start_date, submitted_at, superseded_by, zelf_bevestigd',
   },
+  // ⚠️ Niet meer groepszichtbaar sinds 0372 (QS8-956): `daily_moves_select` is eigenaar-only en de groep leest alleen via
+  //    `groep_dagzetten()`. Rij 74 in 002.
   daily_moves: {
-    groepszichtbaar: true,
-    kolommen: 'id, user_id, weekly_goal_id, body, visibility, local_date, created_at',
+    groepszichtbaar: false,
+    kolommen: 'id, user_id, weekly_goal_id, body, visibility, local_date, created_at, group_id',
+  },
+  // QS8-956: je eigen standaardgroep voor een nieuwe Dagzet. Alleen de eigen rij.
+  dagzet_voorkeur: {
+    groepszichtbaar: false,
+    kolommen: 'user_id, group_id, gekozen_op',
   },
   day_checkins: {
     groepszichtbaar: false,
@@ -260,7 +292,27 @@ export const CENSUS = {
     //    klassement zelf komt uit `groep_klassement()`. Geen grant om te schrijven (de kolom is
     //    voor geen client schrijfbaar), `pin_groepsklassement()` houdt hem vast, en twee CHECK's
     //    houden een teamgroep en een automatisch gevormde groep eruit.
-    kolommen: 'id, name, icon, created_by, invite_code, invite_revoked, huddle_day, tz, evidence_policy, approval_rule, season_cadence, status, last_activity_at, created_at, zichtbaarheid, approval_quorum, ontdekbaar, categorie, omschrijving, voertaal, automatisch, organization_id, klassement_aan',
+    //
+    // ⚠️ `ruim_standaard` en `ooit_vindbaar` erbij op 22-12-2026 (QS8-925, 0370): eigenschappen van de groep, niet van
+    //    een lid, en voor geen client schrijfbaar.
+    // ⚠️ `klassement_vanaf_ja` erbij op 23-12-2026 (QS8-959, 0377): welke telregel het klassement van deze groep volgt. Een
+    //    eigenschap van de groep; wie er ja zei staat er niet in. Voor geen client schrijfbaar.
+    // ⚠️ `goedkeuring_verplicht` erbij op 22-12-2026 (QS8-926, 0387). **Kan hieruit iemands gemiste week worden
+    //    afgeleid?** Nee: de kolom zegt of een voltooiing in deze groep een buddy nodig heeft, en gaat over de groep en
+    //    niet over een lid; een groepsgenoot hoort te weten hoe zijn groep bevestigt. **Kan iemand het buiten de UI om
+    //    uitlezen?** Ja, en dat is bedoeld. Schrijven kan niemand: geen kolomgrant, `pin_groepsgoedkeuring()` als tweede
+    //    net, en drie CHECK's houden een teamgroep, een automatisch gevormde en een vindbare groep op `true`.
+    kolommen: 'id, name, icon, created_by, invite_code, invite_revoked, huddle_day, tz, evidence_policy, approval_rule, season_cadence, status, last_activity_at, created_at, zichtbaarheid, approval_quorum, ontdekbaar, categorie, omschrijving, voertaal, automatisch, organization_id, klassement_aan, ruim_standaard, ooit_vindbaar, klassement_vanaf_ja, goedkeuring_verplicht',
+  },
+  // ⚠️ Niet groepszichtbaar (0370, rij 73 in 002): vier policies op `user_id = auth.uid()`. Een groepsgenoot die hier
+  //    iets leest, weet wie nee zei.
+  groep_toestemming: {
+    groepszichtbaar: false,
+    kolommen: 'user_id, group_id, antwoord, tekstversie, beantwoord_op',
+  },
+  groep_toestemming_events: {
+    groepszichtbaar: false,
+    kolommen: 'id, user_id, group_id, soort, tekstversie, herkomst, created_at',
   },
   goal_match_queue: {
     // ⚠️⚠️ **Niet groepszichtbaar, en dat is de hele belofte van deze tabel.**
@@ -329,7 +381,7 @@ export const CENSUS = {
   points_ledger: {
     groepszichtbaar: false,
     // `seizoen` (QS8-662, 0326): het kwartaallabel van een teambonus. Eigenaar-only, net als de rest van de rij.
-    kolommen: 'id, user_id, group_id, goal_id, delta, reason, ref_type, ref_id, created_at, cycle_start_date, zonder_beoordelaar, ronde, seizoen',
+    kolommen: 'id, user_id, group_id, goal_id, delta, reason, ref_type, ref_id, created_at, cycle_start_date, zonder_beoordelaar, ronde, seizoen, zelf_bevestigd',
   },
   push_tokens: {
     groepszichtbaar: false,
@@ -347,10 +399,17 @@ export const CENSUS = {
     groepszichtbaar: true,
     kolommen: 'group_id, season_start, season_end, weken, mijlpalen, schakels, created_at',
   },
-  todo_items: {
-    groepszichtbaar: true,
-    kolommen: 'id, user_id, body, done_at, order_index, visibility, created_at, updated_at, shared_group_id',
+  todo_details: {
+    groepszichtbaar: false,
+    kolommen: 'todo_id, user_id, afhandeldatum, created_at, updated_at, foto_id, speld_x, speld_y, geprikt_op',
   },
+  todo_fotos: {
+    groepszichtbaar: false,
+    kolommen: 'id, user_id, pad, created_at',
+  },
+  // ⚠️ **`todo_items` stond hier tot 0383 (QS8-906) en hoort er niet meer in**, en `todo_omschrijvingen` kwam er nooit
+  //    bij. Allebei leesbaar per kolom: een tabelbrede SELECT gaf de groep ook `xmin` en `xmax`, en daaruit was af te
+  //    lezen wanneer iemand iets prive aan zijn taak toevoegde.
   user_blocks: {
     groepszichtbaar: false,
     kolommen: 'blocker_id, blocked_id, created_at',
@@ -373,11 +432,15 @@ export const CENSUS = {
   },
   weekly_goals: {
     groepszichtbaar: true,
-    kolommen: 'id, goal_id, milestone_id, title, floor_text, ceiling_text, points_ceiling, points_floor, points_miss, cycle_start_date, status, ai_generated, created_at, beoordeelbaar, floor_days, ceiling_days',
+    // ⚠️ `goedkeuring_vereist` erbij op 22-12-2026 (QS8-926, 0387). **Kan hieruit iemands gemiste week worden afgeleid?**
+    //    Nee: een gemiste week is voor een groepsgenoot al onzichtbaar (`weekly_goals_select`), en de kolom zegt alleen of
+    //    een voltooiing van deze week een buddy nodig heeft, vastgelegd bij het aanmaken. **Buiten de UI om uit te
+    //    lezen?** Ja, en dat is bedoeld. Schrijven kan niemand: geen kolomgrant en `pin_goedkeuring_vereist()` als tweede net.
+    kolommen: 'id, goal_id, milestone_id, title, floor_text, ceiling_text, points_ceiling, points_floor, points_miss, cycle_start_date, status, ai_generated, created_at, beoordeelbaar, floor_days, ceiling_days, goedkeuring_vereist',
   },
   weekly_plan_steps: {
     groepszichtbaar: false,
-    kolommen: 'id, goal_id, milestone_id, order_index, title, floor_text, ceiling_text, ai_generated, weekly_goal_id, activated_cycle, created_at',
+    kolommen: 'id, goal_id, milestone_id, order_index, title, floor_text, ceiling_text, ai_generated, weekly_goal_id, activated_cycle, created_at, floor_days, ceiling_days',
   },
 };
 

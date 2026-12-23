@@ -100,7 +100,7 @@ describe.runIf(rlsTestsConfigured)('het label "wacht op goedkeuring" in de lijst
   async function teamdoelMetStap(wie: TestUser, groep: string, titel: string): Promise<string> {
     const td = await rpc(wie, 'maak_teamdoel', { p_group_id: groep, p_titel: titel, p_streefdatum: datum(90) });
     const id = (td.data as { team_goal_id: string }).team_goal_id;
-    const aandeel = ((await rpc(wie, 'neem_aandeel', { p_team_goal_id: id })).data as { goal_id: string }).goal_id;
+    const aandeel = ((await rpc(wie, 'neem_aandeel', { p_team_goal_id: id, p_antwoord: 'nee' })).data as { goal_id: string }).goal_id;
     const { data, error } = await wie.db.from('milestones').insert({ goal_id: aandeel, title: 'Stap', order_index: 0 } as never).select('id').single();
     expect(error).toBeNull();
     expect((await wie.db.from('milestones').update({ status: 'done' } as never).eq('id', (data as { id: string }).id)).error).toBeNull();

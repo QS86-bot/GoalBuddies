@@ -430,8 +430,9 @@ describe.runIf(beschikbaar)('de avatar-bucket (0126)', () => {
       `update public.profiles set avatar_url = '${alice}/foto.jpg' where id = '${alice}'`,
     );
 
+    // QS8-947 (0371): alleen een lid krijgt nog een ledenlijst, dus lezen we als lid.
     const uit = als(
-      vreemde,
+      alice,
       `select jsonb_path_query_array(invite_preview('${code}'), '$.members[*].avatar_url')::text`,
     );
 

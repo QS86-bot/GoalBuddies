@@ -97,7 +97,7 @@ describe('ontleed', () => {
 });
 
 describe('de census zelf', () => {
-  it('draagt de vierenveertig relaties met een tabelbrede SELECT-grant', () => {
+  it('draagt de negenenveertig relaties met een tabelbrede SELECT-grant', () => {
     // 📏 Gemeten op 14-09-2026 tegen een verse opbouw (269 migraties): 40
     //    tabellen én 4 views. Die views ontbraken tot de security-ronde —
     //    `relkind in ('r','p')` sloot ze uit terwijl `pg_default_acl` objtype
@@ -138,7 +138,18 @@ describe('de census zelf', () => {
     //    klassementuitnodiging, eigenaar-only zoals `groep_demping`.
     // ⚠️ **48 sinds 0346, en dat was 47.** `weekpas_vensters` erbij (QS8-756): het achteraf-venster van de
     //    weekpas, eigenaar-only, want een open venster is een gemiste week.
-    expect(Object.keys(CENSUS)).toHaveLength(48);
+    // ⚠️ **49 sinds 0367, en dat was 48.** `doel_gevoeligheid` erbij (QS8-955): eigenaar-only.
+    // ⚠️ **50 sinds 0368, en dat was 49.** `doel_deelbevestiging` erbij (QS8-977): eigenaar-only.
+    // ⚠️ **51 sinds 0369, en dat was 50.** `doel_strafvraag` erbij (QS8-982): eigenaar-only.
+    // ⚠️ **53 sinds 0370, en dat was 51.** `groep_toestemming` en `groep_toestemming_events` erbij (QS8-925):
+    //    eigenaar-only; rij 73 in `docs/decisions/002-domeinregel7-oppervlakken.md`.
+    // ⚠️ **54 sinds 0372, en dat was 53.** `dagzet_voorkeur` erbij (QS8-956): eigenaar-only.
+    // ⚠️ **55 sinds 0382, en dat was 54.** `completion_applause` erbij (QS8-932): alleen de gever leest de tabel
+    //    rechtstreeks, de ontvanger via `applaus_bij()`; rij 83 in 002.
+    // ⚠️ **Nog steeds 55 sinds 0383 (QS8-906), en dat is een wissel.** `todo_details` erbij, eigenaar-only. `todo_items`
+    //    eraf: die heeft geen tabelbrede SELECT meer.
+    // ⚠️ `todo_fotos` erbij (QS8-901, 0386): de foto's in To-do, eigenaar-only.
+    expect(Object.keys(CENSUS)).toHaveLength(56);
   });
 
   it('heeft de vier views erin', () => {
@@ -149,7 +160,7 @@ describe('de census zelf', () => {
     }
   });
 
-  it('merkt er tweeëntwintig als groepszichtbaar', () => {
+  it('merkt er eenentwintig als groepszichtbaar', () => {
     // ⚠️ `groups` is makkelijk te missen: `groups_select` is
     //    `mag_groep_lezen(id)` en delegeert naar een functie.
     const groeps = Object.entries(CENSUS)
@@ -162,7 +173,11 @@ describe('de census zelf', () => {
     // ⚠️ 23 sinds 0298: `reports` stond als groepszichtbaar in de census en
     //    heeft geen tabelbrede grant meer. Zie de toets hierboven.
     // ⚠️ 22 sinds 0307: `breathers_select` is eigenaar-only (besluit 19-11-2026).
-    expect(groeps).toHaveLength(22);
+    // ⚠️ 21 sinds 0372: `daily_moves_select` is eigenaar-only (QS8-956).
+    // ⚠️ 20 sinds 0383: `todo_items` is nog groepszichtbaar, maar per kolom (QS8-906). `todo_details` is van de eigenaar.
+    expect(groeps).toHaveLength(20);
+    expect(groeps).not.toContain('todo_details');
+    expect(groeps).not.toContain('todo_fotos');
     expect(groeps).not.toContain('breathers');
     expect(groeps).toContain('groups');
     expect(groeps).toContain('weekly_goals');

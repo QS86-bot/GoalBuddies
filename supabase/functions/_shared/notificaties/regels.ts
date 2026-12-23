@@ -56,7 +56,13 @@ export type Melding =
   | 'commitment_witness'
   | 'commitment_reverted'
   /** QS8-755: één positieve dagmelding per groep. Standaard uit (0310). */
-  | 'group_digest';
+  | 'group_digest'
+  /** QS8-976: een groepsgenoot porde je. Zonder naam of groep. Standaard uit (0380). */
+  | 'por_received'
+  /** QS8-938: één melding per avond over al je groepen. Achter dezelfde vlag (0381). */
+  | 'group_summary'
+  /** QS8-932: één bundel per dag voor applaus op een goedgekeurde voltooiing. Aan bij de uitrol, besluit Quinten 22-12-2026 (0382). */
+  | 'applause_digest';
 
 /**
  * De soorten, als waarde — zodat een test ze kan opsommen zonder ze over te
@@ -71,6 +77,9 @@ export const MELDINGSOORTEN: readonly Melding[] = [
   'commitment_witness',
   'commitment_reverted',
   'group_digest',
+  'por_received',
+  'group_summary',
+  'applause_digest',
 ] as const;
 
 /** Zoals `profiles.reminder_tone`. */
@@ -357,7 +366,14 @@ interface SoortTekst {
  *    local_date)`. Zou dit een eigen soort zijn, dan kreeg iemand met een
  *    verbruikte weekpas twéé meldingen over dezelfde week.
  */
-type Tekstsleutel = Exclude<Melding, 'nudge'> | 'cycle_summary_weekpas';
+type Tekstsleutel = Soort | 'cycle_summary_weekpas';
+
+/**
+ * De soorten met een vaste zin over hoogstens één naam. De nudge heeft een toon, en de
+ * avondsamenvatting noemt meer groepen (`samenvattingBericht()`); die twee hebben een
+ * eigen functie, en hier is een poging tot het verkeerde een typefout.
+ */
+type Soort = Exclude<Melding, 'nudge' | 'group_summary'>;
 
 const SOORTEN: Readonly<Record<Taalcode, Readonly<Record<Tekstsleutel, SoortTekst>>>> = {
   nl: {
@@ -402,6 +418,23 @@ const SOORTEN: Readonly<Record<Taalcode, Readonly<Record<Tekstsleutel, SoortTeks
       zonderNaam: 'Er is iets te vieren in een van je groepen.',
       pad: '/',
     },
+    // ⚠️ **`metNaam` negeert de naam met opzet** (besluit Quinten, 23-12-2026, QS8-976): geen naam en geen groep, ook
+    //    niet als een aanroeper er een meegeeft.
+    por_received: {
+      titel: 'Een porretje',
+      metNaam: () => 'Een groepsgenoot denkt aan je.',
+      zonderNaam: 'Een groepsgenoot denkt aan je.',
+      pad: '/',
+    },
+    // ⚠️ Geen naam, geen aantal, geen groep en geen soort reactie (QS8-932): een
+    //    bundel die zegt hoeveel of van wie, is een teller, en een teller is een
+    //    klassement door de achterdeur. Ook geen emoji (CLAUDE.md, Emoji).
+    applause_digest: {
+      titel: 'Applaus',
+      metNaam: () => 'Je groep gaf je applaus.',
+      zonderNaam: 'Je groep gaf je applaus.',
+      pad: '/',
+    },
     commitment_reverted: {
       titel: 'Die inzet staat weer open',
       metNaam: (naam) => `De inzet van ${naam} waarvan jij getuige bent, is niet meer verschuldigd.`,
@@ -444,6 +477,18 @@ const SOORTEN: Readonly<Record<Taalcode, Readonly<Record<Tekstsleutel, SoortTeks
       titel: 'Good news',
       metNaam: (naam) => `There is something to celebrate in ${naam}.`,
       zonderNaam: 'There is something to celebrate in one of your groups.',
+      pad: '/',
+    },
+    por_received: {
+      titel: 'A nudge',
+      metNaam: () => 'A group member is thinking of you.',
+      zonderNaam: 'A group member is thinking of you.',
+      pad: '/',
+    },
+    applause_digest: {
+      titel: 'Applause',
+      metNaam: () => 'Your group gave you applause.',
+      zonderNaam: 'Your group gave you applause.',
       pad: '/',
     },
     commitment_reverted: {
@@ -528,14 +573,14 @@ export function stemmomentVoor(sleutel: Tekstsleutel | 'nudge'): 'aansporing' | 
 }
 
 export function tekstsleutelVoor(
-  soort: Exclude<Melding, 'nudge'>,
+  soort: Soort,
   weekpasGered = false,
 ): Tekstsleutel {
   return soort === 'cycle_summary' && weekpasGered ? 'cycle_summary_weekpas' : soort;
 }
 
 export function berichtVoor(
-  soort: Exclude<Melding, 'nudge'>,
+  soort: Soort,
   input: {
     readonly naam?: string;
     readonly groepId?: string;
@@ -695,6 +740,8 @@ export interface Meldingsvoorkeuren {
   readonly notify_commitment_witness: boolean;
   /** Opt-in (default false) en bovendien uit zolang `groepsdigest_aan()` false geeft. */
   readonly notify_group_digest: boolean;
+  /** Opt-in (default false) en bovendien uit zolang `porpush_aan()` false geeft. */
+  readonly notify_por: boolean;
 }
 
 /**
@@ -725,6 +772,12 @@ export const VOORKEUR_PER_SOORT: Readonly<Record<Melding, keyof Meldingsvoorkeur
   //    hem geruststelt. Wie de ene wil, wil de andere.
   commitment_reverted: 'notify_commitment_witness',
   group_digest: 'notify_group_digest',
+  por_received: 'notify_por',
+  // ⚠️ Dezelfde toestemming: óf je groepsnieuws wilt is één vraag, hóé is `meldingsrust`.
+  group_summary: 'notify_group_digest',
+  // ⚠️ Geen eigen kolom (QS8-932): applaus is goed nieuws over jezelf, net als
+  //    een goedgekeurde week, en wie die meldingen uitzet wil ook dit niet.
+  applause_digest: 'notify_approval_received',
 } as const;
 
 /**
@@ -792,7 +845,13 @@ export function meldingsoortVelden(
     case 'commitment_reverted':
       return { notify_commitment_witness: aan };
     case 'group_digest':
+    // Dezelfde toestemming; zie `VOORKEUR_PER_SOORT`.
+    case 'group_summary':
       return { notify_group_digest: aan };
+    case 'por_received':
+      return { notify_por: aan };
+    case 'applause_digest':
+      return { notify_approval_received: aan };
   }
 }
 
@@ -827,6 +886,44 @@ export function stilleUrenVelden(keuze: {
 }
 
 /**
+ * Hoe groepsnieuws binnenkomt — QS8-933, migratie 0379. Zoals
+ * `profiles.meldingsrust`.
+ *
+ * ⚠️ **Een voorkeur en geen toestemming.** Of je groepsnieuws krijgt is
+ *    `notify_group_digest` (opt-in); dit bepaalt alleen hóé. `direct` is de stand
+ *    van vóór dit issue: ten hoogste één bericht per groep per lokale dag. Bij
+ *    `samenvatting` komt er één per avond over al je groepen (0381, QS8-938).
+ *
+ * ⚠️ **Eén uitzondering sinds QS8-976:** de pushmelding bij een por komt alleen bij
+ *    `direct`. Zie `porpushToegestaan()`.
+ *
+ * ⚠️ **Een kopie van de CHECK `profiles_meldingsrust_bekend`**; een test legt ze
+ *    in beide richtingen naast elkaar.
+ */
+export const MELDINGSRUST = ['direct', 'samenvatting'] as const;
+export type Meldingsrust = (typeof MELDINGSRUST)[number];
+
+/** Wat een profiel zonder keuze heeft, en wat elke bestaande rij kreeg. */
+export const STANDAARD_MELDINGSRUST: Meldingsrust = 'direct';
+
+/** Eén schrijver voor de keuze, zoals `stilleUrenVelden()`: het scherm stelt het veld niet zelf samen. */
+export function meldingsrustVelden(keuze: Meldingsrust): { readonly meldingsrust: Meldingsrust } {
+  return { meldingsrust: keuze };
+}
+
+/**
+ * Mag er voor dit profiel een pushmelding bij een por — QS8-976. Opt-in, en alleen bij `direct`.
+ *
+ * ⚠️ De database beslist (`porpush_voor()`, 0380); dit spaart alleen de vraag uit voor wie hem niet wil.
+ */
+export function porpushToegestaan(profiel: {
+  readonly notify_por: boolean;
+  readonly meldingsrust: string;
+}): boolean {
+  return profiel.notify_por === true && profiel.meldingsrust === 'direct';
+}
+
+/**
  * Het uur waarop de groepsdagmelding mag vallen — QS8-755. Eén vast uur, zodat
  * "per dag" geen kalenderrekenwerk is (correctheidsregel 7).
  */
@@ -837,3 +934,85 @@ export const GROEPSDIGEST_GEBEURTENISSEN: readonly string[] = [
   'completion_approved',
   'goal_completed',
 ] as const;
+
+/** Het uur van de avondsamenvatting, in de tijdzone van de ontvanger — besluit Quinten 23-12-2026 (QS8-938). */
+export const SAMENVATTING_UUR = 20;
+
+/** Hoeveel groepen de samenvatting bij naam noemt; de rest is een aantal. */
+export const SAMENVATTING_NAMEN = 3;
+
+const SAMENVATTING: Readonly<
+  Record<Taalcode, { titel: string; body: (groepen: string) => string; en: string; rest: (n: number) => string }>
+> = {
+  nl: {
+    titel: 'Goed nieuws uit je groepen',
+    body: (groepen) => `Er is iets te vieren in ${groepen}.`,
+    en: 'en',
+    rest: (n) => (n === 1 ? 'nog 1 groep' : `nog ${n} groepen`),
+  },
+  en: {
+    titel: 'Good news from your groups',
+    body: (groepen) => `There is something to celebrate in ${groepen}.`,
+    en: 'and',
+    rest: (n) => (n === 1 ? '1 more group' : `${n} more groups`),
+  },
+};
+
+/**
+ * De avondsamenvatting over al je groepen — QS8-938, tekst gekozen door Quinten (23-12-2026).
+ *
+ * ⚠️ **Alleen groepen: geen persoon, geen doel, geen hoeveelheid nieuws.** Het aantal dat
+ *    erin kan staan telt groepen en zegt niets over een lid (domeinregel 7).
+ * ⚠️ **Nooit "vandaag" of "vanavond"**: bij stille uren over het tijdstip komt hij 's ochtends.
+ * ⚠️ Zonder groepen is er geen bericht: `null`, en de aanroeper stuurt niets. Een "geen
+ *    nieuws" zou zelf een signaal zijn.
+ *
+ * @param groepen In de volgorde van `groepssamenvatting_voor()`: het nieuwste nieuws eerst.
+ */
+export function samenvattingBericht(
+  groepen: readonly { readonly groupId: string; readonly groepsnaam: string }[],
+  taal?: Taalcode | null,
+): Bericht | null {
+  const [eerste] = groepen;
+  if (eerste === undefined) return null;
+
+  const tekst = kies(SAMENVATTING, taal);
+  const delen = groepen.slice(0, SAMENVATTING_NAMEN).map((g) => g.groepsnaam);
+  const rest = groepen.length - delen.length;
+  if (rest > 0) delen.push(tekst.rest(rest));
+
+  const laatste = delen.pop() as string;
+  return {
+    titel: tekst.titel,
+    body: tekst.body(delen.length === 0 ? laatste : `${delen.join(', ')} ${tekst.en} ${laatste}`),
+    pad: groepen.length === 1 ? `/groep/chat/${eerste.groupId}` : '/groep',
+  };
+}
+
+/**
+ * Het uur waarop de applausbundel mag vallen — QS8-932. Eén vast uur, zodat
+ * "per dag" geen kalenderrekenwerk is (correctheidsregel 7), en gelezen in de
+ * tijdzone van de ontvanger.
+ */
+export const APPLAUS_UUR = 19;
+
+/**
+ * Het lokale uur vanaf wanneer de applausbundel mag, of `null` als de stille
+ * uren hem nooit toelaten.
+ *
+ * ⚠️ Puur: de aanroeper geeft de stille uren en `verschovenUur` mee. Dit
+ *    bestand gaat via `edge:sync` naar Deno en heeft geen imports; de helper
+ *    staat in `shared/time`, nooit hier opnieuw uitgerekend.
+ */
+export function applausMeldUur(
+  verschuif: (uur: number, van: number | null, tot: number | null) => number | null,
+  stilteVan: number | null,
+  stilteTot: number | null,
+): number {
+  return verschuif(APPLAUS_UUR, stilteVan, stilteTot) ?? APPLAUS_UUR;
+}
+
+/** Mag de applausbundel nu, qua klok? Dit is de goedkope poort vóór de database. */
+export function applausIsAanDeBeurt(lokaalUur: number, meldUur: number): boolean {
+  return lokaalUur >= meldUur;
+}

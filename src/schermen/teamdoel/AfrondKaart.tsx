@@ -80,9 +80,9 @@ function Kaart({ weergave, ...h }: KaartProps) {
     case 'afgerond':
       return (
         <Card>
-          <Sectie kop={t('teamdoel.afgerond_kop')}>
+          {/* QS8-1031, besluit Quinten 23-12-2026: de uitleg achter de i. */}
+          <Sectie kop={t('teamdoel.afgerond_kop')} toelichting={t('teamdoel.afgerond_uitleg')}>
             <Body>{t('teamdoel.afgerond_tekst')}</Body>
-            <Caption>{t('teamdoel.afgerond_uitleg')}</Caption>
           </Sectie>
         </Card>
       );

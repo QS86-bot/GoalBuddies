@@ -184,7 +184,13 @@ describe.runIf(beschikbaar)('de bewaartermijn van een document (0250)', () => {
     //    Wat er nu getoetst wordt is de naad die er wél is: beide passen lezen
     //    `bijlage_bewaartermijn()`, en er is geen tweede functie meer die stil
     //    kan afwijken.
-    expect(psql("select count(*) from pg_proc where proname like '%_bewaartermijn'")).toBe('1');
+    //
+    // ⚠️ `ai_tekst_bewaartermijn()` (0401, QS8-971) gaat over de tekst van
+    //    AI-aanvragen en niet over bijlagen. Bij naam, zodat een derde nog steeds
+    //    rood is.
+    expect(
+      psql("select string_agg(proname, ',' order by proname) from pg_proc where proname like '%_bewaartermijn'"),
+    ).toBe('ai_tekst_bewaartermijn,bijlage_bewaartermijn');
 
     for (const pas of ['verlopen_chatfotos', 'verlopen_chatdocs']) {
       expect(

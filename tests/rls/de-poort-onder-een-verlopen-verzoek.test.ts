@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
+import { ANTWOORD_NEE, psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
  * De belofte: **een verlopen uitstelverzoek is niet te verzilveren door je eigen
@@ -414,6 +414,7 @@ begin
     values (v_grp, v_a, 'admin', 'active'), (v_grp, v_b, 'member', 'active');
   insert into goals (owner_id, title, target_date)
     values (v_a, 'Doel', (now() at time zone '${OOST}')::date - 3) returning id into v_g;
+  ${ANTWOORD_NEE}
   insert into goal_group_links (goal_id, group_id) values (v_g, v_grp);
   insert into commitments (goal_id, type, body, confirmed_at, beneficiary_group_id, status)
     values (v_g, 'penalty', 'Ik doneer vijftig euro aan een goed doel', now(), v_grp, 'set');

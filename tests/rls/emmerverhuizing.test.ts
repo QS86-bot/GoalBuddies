@@ -408,6 +408,7 @@ describe.runIf(beschikbaar)('een object verhuist niet tussen emmers (0239 + 0255
       chatfotos: `${groep}/${alice}/vreemd.pdf`,
       // En de omgekeerde richting, die sinds 0240 al dicht stond.
       chatdocs: `${groep}/${alice}/vreemd.jpg`,
+      todofotos: `${alice}/vreemd-todo.pdf`,
     };
 
     const emmers = psql('select id from storage.buckets order by id')
@@ -514,6 +515,7 @@ describe.runIf(beschikbaar)('een object verhuist niet tussen emmers (0239 + 0255
         // ⚠️ `.pdf` is hier geen smaak: `chatdocs_insert` eist de extensie in de
         //    policy zelf (`name ~ '/[A-Za-z0-9._-]{1,80}\.pdf$'`).
         chatdocs: `${groep}/${alice}/nieuw-doc.pdf`,
+        todofotos: `${alice}/nieuw-todo.jpg`,
       };
 
       const emmers = psql('select id from storage.buckets order by id')

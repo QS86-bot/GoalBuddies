@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import {
+  beantwoordMetNee,
   createTestUser,
   registreerGroep,
   removeTestUsers,
@@ -67,6 +68,7 @@ async function maakDoel(
     .select('id')
     .single();
   if (error) throw new Error(`doel ${titel}: ${error.message}`);
+  await beantwoordMetNee([data.id]);
   doelen.set(titel, data.id);
   return data.id;
 }

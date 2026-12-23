@@ -6,6 +6,7 @@ import {
   leesDoelen,
   leesGroepen,
   leesProfiel,
+  leesWeekdoelen,
   profielTabs,
   PROFIEL_TABS_ANDER,
 } from './profiel-lezen';
@@ -60,6 +61,17 @@ describe('de parsers', () => {
     expect(doelen).toHaveLength(1);
     expect(doelen[0]?.mijlpalenKlaar).toBe(2);
     expect(Object.keys(doelen[0] ?? {})).not.toContain('target_date');
+  });
+
+  it('lezen een weekdoel en laten alles vallen wat geen beloofde kolom is', () => {
+    const rij = {
+      goal_id: 'd', titel: 'Drie keer lopen', vloer: ' ', plafond: 'drie rondes', vloer_dagen: null, plafond_dagen: 7,
+      status: 'missed', cycle_start_date: '2026-12-21', notitie: 'ziek',
+    };
+    expect(leesWeekdoelen([rij, { ...rij, titel: '' }, { ...rij, goal_id: 3 }, null])).toEqual([
+      { goalId: 'd', titel: 'Drie keer lopen', vloer: null, plafond: 'drie rondes', vloerDagen: null, plafondDagen: 7 },
+    ]);
+    expect(leesWeekdoelen('kapot')).toEqual([]);
   });
 
   it('lezen groepen', () => {

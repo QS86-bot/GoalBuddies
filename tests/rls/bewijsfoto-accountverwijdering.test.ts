@@ -103,6 +103,16 @@ describe.skipIf(!beschikbaar)('QS8-692 — een account met een bewijsfoto is te 
     expect(laatsteRegel(WEES)).toBe('0');
   });
 
+  it('wijst niets aan van een account dat bestaat maar geen profielrij heeft (QS8-972)', () => {
+    // Een half teruggezette dump of een profiel dat er nog niet is: wissen is
+    // onomkeerbaar, dus "geen profiel" is niet genoeg.
+    const uit = laatsteRegel(`
+      delete from public.profiles where id = (select uid from v);
+      ${WEES}
+    `);
+    expect(uit).toBe('0');
+  });
+
   it('laat een pad zonder uuid in het tweede segment met rust', () => {
     const uit = laatsteRegel(`
       insert into storage.objects (bucket_id, name) values ('bewijsfotos', 'a/geen-uuid/foto.jpg');
@@ -114,7 +124,8 @@ describe.skipIf(!beschikbaar)('QS8-692 — een account met een bewijsfoto is te 
   it('kijkt alleen in de emmer bewijsfotos', () => {
     const uit = laatsteRegel(`
       insert into storage.objects (bucket_id, name)
-        values ('chatfotos', gen_random_uuid() || '/' || gen_random_uuid() || '/x.jpg');
+        values ('chatfotos', gen_random_uuid() || '/' ||
+                shim_maak_gebruiker('andere-emmer@proef.test', 'Emmer') || '/x.jpg');
       select count(*) from verlopen_bewijsfotos(500);
     `);
     expect(uit).toBe('0');
