@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import { beantwoordMetNee, createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 import { psql } from './psql-stack';
 
 /**
@@ -45,6 +45,7 @@ async function maakDoel(eigenaar: TestUser, titel: string, dagen: number): Promi
     .select('id')
     .single();
   if (error) throw new Error(`doel ${titel}: ${error.message}`);
+  await beantwoordMetNee([data.id]);
   return data.id;
 }
 

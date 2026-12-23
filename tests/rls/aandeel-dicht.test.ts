@@ -138,7 +138,7 @@ describe.runIf(rlsTestsConfigured)('een aandeel blijft van zijn eigenaar (QS8-66
 
     const td = await rpc(bert, 'maak_teamdoel', { p_group_id: team, p_titel: 'Kwartaal', p_streefdatum: streefdatum(90) });
     const teamdoel = (td.data as { team_goal_id: string }).team_goal_id;
-    const a = await rpc(bert, 'neem_aandeel', { p_team_goal_id: teamdoel });
+    const a = await rpc(bert, 'neem_aandeel', { p_team_goal_id: teamdoel, p_antwoord: 'nee' });
     expect(uitkomst(a)).toBe('ok');
     aandeel = (a.data as { goal_id: string }).goal_id;
 

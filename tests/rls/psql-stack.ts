@@ -55,6 +55,33 @@ export const PSQL_OMGEVING: NodeJS.ProcessEnv = {
   PGOPTIONS: [process.env.PGOPTIONS, '-c storage.allow_delete_query=true'].filter(Boolean).join(' '),
 };
 
+/**
+ * Zet "nee" op elk doel zonder antwoord op de gevoeligheidsvraag — QS8-977.
+ *
+ * Zet dit in een SQL-blok vlak vóór een rechtstreekse `insert into goal_group_links` of
+ * vóór een rij in de buddywachtrij: sinds 0368 weigert de database een koppeling zonder
+ * antwoord, en slaat de matcher zo'n doel over. Via de client doet `koppelDoel()` dit.
+ */
+export const ANTWOORD_NEE =
+  "insert into public.doel_gevoeligheid (goal_id, user_id, antwoord) select id, owner_id, 'nee' from public.goals on conflict (goal_id) do nothing;";
+
+/**
+ * Een koppeling die het systeem legt, in een blok waarin de claims van een ander nog staan.
+ *
+ * De trigger van 0368 weigert elke koppeling waarvan de ingelogde gebruiker niet de eigenaar is, ook buiten RLS. Dit
+ * zet de claims voor deze ene opdracht leeg en daarna terug.
+ */
+export function koppelAlsSysteem(insert: string): string {
+  const zet = (naar: string, van: string) => `do $$ begin perform set_config('${naar}', ${van}, true); end $$;`;
+  return [
+    ANTWOORD_NEE,
+    zet('proef.claims', "coalesce(current_setting('request.jwt.claims', true), '')"),
+    zet('request.jwt.claims', "''"),
+    insert,
+    zet('request.jwt.claims', "current_setting('proef.claims')"),
+  ].join('\n');
+}
+
 /** De database die de lokale stack opbouwt. */
 export const PSQL_DB = process.env.PGDATABASE ?? 'goalbuddies_rls';
 

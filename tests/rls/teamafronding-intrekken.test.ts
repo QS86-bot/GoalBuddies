@@ -109,8 +109,8 @@ describe.runIf(rlsTestsConfigured)('een afrondaanvraag intrekken (QS8-884)', () 
     }
     const td = await rpc(bert, 'maak_teamdoel', { p_group_id: team, p_titel: 'Samen af', p_streefdatum: datum(90) });
     doel = (td.data as { team_goal_id: string }).team_goal_id;
-    bertsAandeel = ((await rpc(bert, 'neem_aandeel', { p_team_goal_id: doel })).data as { goal_id: string }).goal_id;
-    expect(okVan(await rpc(cleo, 'neem_aandeel', { p_team_goal_id: doel }))).toBe(true);
+    bertsAandeel = ((await rpc(bert, 'neem_aandeel', { p_team_goal_id: doel, p_antwoord: 'nee' })).data as { goal_id: string }).goal_id;
+    expect(okVan(await rpc(cleo, 'neem_aandeel', { p_team_goal_id: doel, p_antwoord: 'nee' }))).toBe(true);
   }, SETUP_TIMEOUT);
 
   afterAll(async () => {
@@ -206,7 +206,7 @@ describe.runIf(rlsTestsConfigured)('een afrondaanvraag intrekken (QS8-884)', () 
   it('een aanvrager die vertrekt, trekt niets meer in, en zijn aanvraag vervalt (QS8-888, 0361)', async () => {
     const td = await rpc(bert, 'maak_teamdoel', { p_group_id: team, p_titel: 'Na vertrek', p_streefdatum: datum(90) });
     const tweede = (td.data as { team_goal_id: string }).team_goal_id;
-    const aandeel = ((await rpc(bert, 'neem_aandeel', { p_team_goal_id: tweede })).data as { goal_id: string }).goal_id;
+    const aandeel = ((await rpc(bert, 'neem_aandeel', { p_team_goal_id: tweede, p_antwoord: 'nee' })).data as { goal_id: string }).goal_id;
     const { data, error } = await bert.db.from('milestones').insert({ goal_id: aandeel, title: 'Stap', order_index: 0 } as never).select('id').single();
     expect(error).toBeNull();
     expect((await bert.db.from('milestones').update({ status: 'done' } as never).eq('id', (data as { id: string }).id)).error).toBeNull();
