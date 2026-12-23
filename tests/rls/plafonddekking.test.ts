@@ -106,6 +106,12 @@ import { psql, stackBeschikbaarOfFaal } from './psql-stack';
  * `pg_get_functiondef()`.
  */
 const REGISTER: Readonly<Record<string, string>> = {
+  groep_toestemming:
+    'PRIMARY KEY (user_id, group_id) en alleen voor een actief lidmaatschap, waarvan iemand er hoogstens tien heeft. ' +
+    'Geen clientgrant om in te voegen; alleen zet_groepstoestemming() (0367) schrijft.',
+  groep_toestemming_events:
+    'Alleen zet_groepstoestemming() en het vervallen schrijven (0367). `ja` is geremd op 20 per groep per etmaal, ' +
+    'een `nee` schrijft alleen als de stand verandert en kan dus niet vaker dan `ja`, en `unchanged` schrijft niets.',
   ai_jobs:
     'vraag_ai_job() weigert boven de 3 lopende jobs en houdt daarnaast een ' +
     'dagbudget bij over het laatste etmaal.',
@@ -386,7 +392,9 @@ describe.skipIf(!beschikbaar)('elke groeibare tabel heeft een plafond of een red
     //    (QS8-654, 0319), om dezelfde reden.
     // ⚠️ En eenenveertig werd tweeënveertig met `week_pass_events` (QS8-861, 0353), die via
     //    `plan_adempauze()` een `returned`-rij krijgt. De grens is de data, zie REGISTER.
-    expect(gevonden.length, 'het aantal groeibare tabellen is veranderd').toBe(44);
+    // ⚠️ En vierenveertig werd zesenveertig met `groep_toestemming` en `groep_toestemming_events` (QS8-925, 0370):
+    //    alleen via `zet_groepstoestemming()` te laten groeien, zie REGISTER.
+    expect(gevonden.length, 'het aantal groeibare tabellen is veranderd').toBe(46);
     // ⚠️ En zeventien werd achttien met `user_blocks` (QS8-496, 0276). Die tabel
     //    stond hierboven in REGISTER met de reden *"begrensd door het aantal
     //    mensen dat je kunt noemen"* — en die reden verviel toen `zoek_mensen()`
