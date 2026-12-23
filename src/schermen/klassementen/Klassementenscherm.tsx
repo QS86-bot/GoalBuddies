@@ -34,7 +34,7 @@ export function Klassementenscherm({ laad }: { readonly laad: (na: string | null
       isEmpty={(kaarten) => kaarten.length === 0}
       onRetry={lijst.herlaad}
       empty={{
-        title: t('klassementen.leeg_titel'),
+        symbool: 'klassementen', title: t('klassementen.leeg_titel'),
         body: t('klassementen.leeg_tekst'),
         action: { label: t('klassementen.naar_groepen'), onPress: () => router.push('/groep') },
       }}
@@ -50,7 +50,7 @@ export function Klassementenscherm({ laad }: { readonly laad: (na: string | null
           />
           {lijst.meerFout ? <Caption danger>{t('klassementen.meer_mislukt')}</Caption> : null}
           {lijst.heeftMeer ? (
-            <Button variant="secundair" block disabled={lijst.bezig} onPress={() => void lijst.laadMeer()}>
+            <Button symbool="chevron-down" variant="secundair" block disabled={lijst.bezig} onPress={() => void lijst.laadMeer()}>
               {t('klassementen.meer_groepen')}
             </Button>
           ) : null}

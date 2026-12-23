@@ -150,9 +150,12 @@ import {
   Regellijst,
   Sectie,
   useHulpvraagVerborgen,
+  knoppenrij,
   useAsync,
   useAsyncMetTerugval,
   Weekplanblok,
+  Toelichting,
+  Knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -291,7 +294,7 @@ export default function DoelDetail() {
         isEmpty={() => false}
         onRetry={herlaad}
         empty={{
-          title: t('doelscherm.leeg_titel'),
+          symbool: 'onbekend', title: t('doelscherm.leeg_titel'),
           body: t('doelscherm.leeg_body'),
         }}
       >
@@ -467,7 +470,7 @@ export default function DoelDetail() {
            hardst nodig hebt: aan het laden en na een fout. Dit scherm heeft geen
            tabbalk onder zich, dus dan is er niets.
       */}
-      <Button variant="stil" block onPress={() => router.replace('/')}>
+      <Button symbool="arrow-right" variant="stil" block onPress={() => router.replace('/')}>
         {t('nav.naar_overzicht')}
       </Button>
     </Screen>
@@ -628,7 +631,7 @@ function DeadlineVerzetten({
   if (!open) {
     return (
       <Card nested>
-        <Sectie symbool="deadline" kop={t('deadline.kop')} />
+        <Sectie symbool="deadline" kop={t('deadline.kop')} acties={<Button symbool="calendar-edit" onPress={() => setOpen(true)}>{gedeeld ? t('deadline.vraag_knop') : t('deadline.verzet_knop')}</Button>} />
 
         {/*
           ⚠️ Een afgewezen verzoek moet je te zien krijgen. Zonder dit verdwijnt
@@ -659,9 +662,6 @@ function DeadlineVerzetten({
         <Body muted>
           {gedeeld ? t('deadline.gedeeld_uitleg') : t('deadline.alleen_uitleg')}
         </Body>
-        <Button onPress={() => setOpen(true)}>
-          {gedeeld ? t('deadline.vraag_knop') : t('deadline.verzet_knop')}
-        </Button>
       </Card>
     );
   }
@@ -752,7 +752,7 @@ function DeadlineVerzetten({
 
       {fout === null ? null : <Caption danger>{fout}</Caption>}
       <View style={styles.knoppen}>
-        <Button
+        <Button symbool="send"
           variant="primair"
           busy={bezig}
           disabled={!magVersturen}
@@ -760,7 +760,7 @@ function DeadlineVerzetten({
         >
           {gedeeld ? t('deadline.versturen') : t('deadline.vastleggen')}
         </Button>
-        <Button variant="stil" onPress={() => setOpen(false)}>
+        <Button symbool="close" variant="stil" onPress={() => setOpen(false)}>
           {t('deadline.annuleren')}
         </Button>
       </View>
@@ -823,7 +823,7 @@ function Beloning({
 
   return (
     <Card>
-      <Sectie symbool="beloning" kop={t('beloning.kop')} hulp={t('beloning.uitleg')} />
+      <Sectie symbool="beloning" kop={t('beloning.kop')} toelichting={t('beloning.uitleg')} />
       {/*
         ⚠️ QS8-85: dit moet er letterlijk staan. Iemand die een bedrag invult,
            hoort niet te hoeven raden of de app zijn rekening gaat plunderen.
@@ -835,11 +835,13 @@ function Beloning({
         value={tekst}
         onChangeText={setTekst}
         placeholder={t('beloning.voorbeeld')}
+        error={fout ?? undefined}
+        knoppen={
+          <Button symbool="content-save-outline" busy={bezig} onPress={() => void bewaar()}>
+            {t('beloning.vastleggen')}
+          </Button>
+        }
       />
-      {fout === null ? null : <Caption danger>{fout}</Caption>}
-      <Button busy={bezig} onPress={() => void bewaar()}>
-        {t('beloning.vastleggen')}
-      </Button>
     </Card>
   );
 }
@@ -952,7 +954,7 @@ function GedeeldMet({
                 ? t('deling.uitleg_open')
                 : t('deling.uitleg_beschermd')}
             </Body>
-            <Button
+            <Button symbool="share-variant-outline" metTekst
               busy={bezig === groep.group_id}
               disabled={bezig !== null && bezig !== groep.group_id}
               onPress={() =>
@@ -1076,16 +1078,20 @@ function StuurlozeStrafKeuze({
             onKies={onKies}
             hint={gekozen === undefined ? t('stuurloos.kies_eerst') : undefined}
           />
-          <Button variant="primair" busy={bezig} disabled={gekozen === undefined} onPress={onAanwijzen}>
-            {t('stuurloos.aanwijzen')}
-          </Button>
         </>
       ) : (
         <Body muted>{t('stuurloos.niemand')}</Body>
       )}
-      <Button variant="stil" onPress={onAfwikkelen}>
-        {t('stuurloos.afwikkelen')}
-      </Button>
+      <Knoppenrij>
+        {mensen.length === 0 ? null : (
+          <Button variant="primair" busy={bezig} disabled={gekozen === undefined} onPress={onAanwijzen}>
+            {t('stuurloos.aanwijzen')}
+          </Button>
+        )}
+        <Button variant="stil" onPress={onAfwikkelen}>
+          {t('stuurloos.afwikkelen')}
+        </Button>
+      </Knoppenrij>
       {fout === null ? null : <Caption danger>{fout}</Caption>}
     </Card>
   );
@@ -1544,7 +1550,7 @@ function Afronden({
   if (doel.status === 'completed') {
     return (
       <Card>
-        <Sectie symbool="afronden" kop={t('afronden.afgerond')} hulp={t('afronden.afgerond_uitleg')} />
+        <Sectie symbool="afronden" kop={t('afronden.afgerond')} toelichting={t('afronden.afgerond_uitleg')} />
       </Card>
     );
   }
@@ -1587,14 +1593,14 @@ function Afronden({
   if (open > 0) {
     return (
       <Card nested>
-        <Sectie symbool="afronden" kop={t('afronden.kop')} hulp={open === 1 ? t('afronden.een_open') : t('afronden.meer_open', { aantal: open })} />
+        <Sectie symbool="afronden" kop={t('afronden.kop')} toelichting={open === 1 ? t('afronden.een_open') : t('afronden.meer_open', { aantal: open })} />
       </Card>
     );
   }
 
   return (
     <Card>
-      <Sectie symbool="afronden" kop={t('afronden.kop')} hulp={t('afronden.alles_af')} />
+      <Sectie symbool="afronden" kop={t('afronden.kop')} toelichting={t('afronden.alles_af')} />
       {fout === null ? null : <Caption danger>{fout}</Caption>}
       <Button
         onPress={() => setVraagt(true)}
@@ -1722,12 +1728,12 @@ function Herplannen({
 
         <View style={styles.uitweg}>
           <Body>{t('herplannen.mijlpalen_kop')}</Body>
-          <Caption>{t('herplannen.mijlpalen_uitleg')}</Caption>
+          <Toelichting onderwerp={t('herplannen.mijlpalen_kop')} tekst={t('herplannen.mijlpalen_uitleg')} />
         </View>
 
         <View style={styles.uitweg}>
           <Body>{t('herplannen.kleiner_kop')}</Body>
-          <Caption>{t('herplannen.kleiner_uitleg')}</Caption>
+          <Toelichting onderwerp={t('herplannen.kleiner_kop')} tekst={t('herplannen.kleiner_uitleg')} />
         </View>
       </View>
 
@@ -1742,7 +1748,7 @@ function Herplannen({
         <Caption danger>{t('herplannen.let_op_straf')}</Caption>
       ) : null}
 
-      <Caption>{t('herplannen.reeks_blijft')}</Caption>
+      <Toelichting onderwerp={t('herplannen.mijlpalen_kop')} tekst={t('herplannen.reeks_blijft')} />
     </Card>
   );
 }
@@ -1885,7 +1891,7 @@ function HulpVragen({
       {fout === null ? null : <Caption danger>{fout}</Caption>}
 
       <View style={styles.knoppen}>
-        <Button
+        <Button symbool="send"
           variant="primair"
           busy={bezig}
           disabled={tekst.trim().length < 3 || gekozenGroep === undefined}
@@ -1893,7 +1899,7 @@ function HulpVragen({
         >
           {t('hulpvraag.versturen')}
         </Button>
-        <Button variant="stil" disabled={bezig} onPress={() => setOpen(false)}>
+        <Button symbool="close" variant="stil" disabled={bezig} onPress={() => setOpen(false)}>
           {t('hulpvraag.annuleren')}
         </Button>
       </View>
@@ -1930,7 +1936,7 @@ function Risicoradar({ risico }: { readonly risico: Risico | null }) {
       />
 
       {waarom ? (
-        <Button variant="stil" onPress={() => setWaarom(false)}>
+        <Button symbool="chevron-up" variant="stil" onPress={() => setWaarom(false)}>
           {t('radar.verbergen')}
         </Button>
       ) : (
@@ -2184,7 +2190,7 @@ export function Mijlpalen({
            blijven bestaan (QS8-39, criterium 1). QS8-898: de lege staat en de coachknop staan op de x van de kop.
       */}
       <Sectie
-        symbool="mijlpalen" kop={t('mijlpalenblok.kop')}
+        symbool="mijlpalen" kop={t('mijlpalenblok.kop')} acties={open ? null : <Pictogramknop glyph="plus" accessibilityLabel={t('mijlpalenblok.toevoegen_knop')} onPress={() => setOpen(true)} />}
         hulp={mijlpalen.length === 0 ? t('mijlpalenblok.leeg') : undefined}
         actie={mijlpalen.length === 0 ? { label: t('mijlpalenblok.coach'), onPress: onCoach } : undefined}
       >
@@ -2231,11 +2237,11 @@ export function Mijlpalen({
                      dat, want anders ontdekt iemand het pas in de groepschat.
                 */}
                 {m.status === 'done' ? (
-                  <Button variant="stil" onPress={() => void zetStatus(m.id, 'todo')}>
+                  <Button symbool="undo" variant="stil" onPress={() => void zetStatus(m.id, 'todo')}>
                     {t('mijlpalenblok.toch_niet')}
                   </Button>
                 ) : (
-                  <Button onPress={() => void zetStatus(m.id, 'done')}>
+                  <Button symbool="check" onPress={() => void zetStatus(m.id, 'done')}>
                     {t('mijlpalenblok.zet_gehaald')}
                   </Button>
                 )}
@@ -2252,7 +2258,7 @@ export function Mijlpalen({
                      call gaat van hetzelfde dagbudget af (0182).
                 */}
                 {m.status === 'done' ? null : (
-                  <Button
+                  <Button symbool="calendar-week"
                     variant="stil"
                     accessibilityLabel={t('mijlpalenblok.weekstappen_label', { titel: m.title })}
                     onPress={() => router.push(`/doel/weekdoelen/${doel.id}?mijlpaal=${m.id}`)}
@@ -2261,21 +2267,20 @@ export function Mijlpalen({
                   </Button>
                 )}
 
-                {i === 0 ? null : (
-                  <Pictogramknop
-                    glyph="arrow-up"
-                    accessibilityLabel={t('mijlpalenblok.omhoog_label', { titel: m.title })}
-                    onPress={() => void schuif(m.id, 'omhoog')}
-                  />
-                )}
+                {/* ⚠️ Aan de rand uit en niet weg (QS8-1024, MC 2a): anders staan potlood en prullenbak per regel elders. */}
+                <Pictogramknop
+                  glyph="arrow-up"
+                  accessibilityLabel={t('mijlpalenblok.omhoog_label', { titel: m.title })}
+                  disabled={i === 0}
+                  onPress={() => void schuif(m.id, 'omhoog')}
+                />
 
-                {i === mijlpalen.length - 1 ? null : (
-                  <Pictogramknop
-                    glyph="arrow-down"
-                    accessibilityLabel={t('mijlpalenblok.omlaag_label', { titel: m.title })}
-                    onPress={() => void schuif(m.id, 'omlaag')}
-                  />
-                )}
+                <Pictogramknop
+                  glyph="arrow-down"
+                  accessibilityLabel={t('mijlpalenblok.omlaag_label', { titel: m.title })}
+                  disabled={i === mijlpalen.length - 1}
+                  onPress={() => void schuif(m.id, 'omlaag')}
+                />
 
                 {/*
                   ⚠️ **De knop bij `wijzigMijlpaal()`, die tot 28-08 ontbrak.**
@@ -2295,7 +2300,7 @@ export function Mijlpalen({
 
                 <Pictogramknop
                   glyph="trash-can-outline"
-                  variant="gevaar"
+                  variant="gevaar" tekst={t('knop.verwijderen')}
                   accessibilityLabel={t('mijlpalenblok.verwijderen_label', { titel: m.title })}
                   onPress={() => {
                     setFout(null);
@@ -2388,7 +2393,7 @@ export function Mijlpalen({
           )}
 
           <View style={styles.knoppen}>
-            <Button
+            <Button symbool="plus"
               variant="primair"
               busy={bezig}
               disabled={titel.trim().length < 3}
@@ -2396,7 +2401,7 @@ export function Mijlpalen({
             >
               {t('mijlpalenblok.toevoegen')}
             </Button>
-            <Button
+            <Button symbool="close"
               variant="stil"
               disabled={bezig}
               onPress={() => {
@@ -2410,14 +2415,7 @@ export function Mijlpalen({
             </Button>
           </View>
         </View>
-      ) : (
-        <Pictogramknop
-          glyph="plus"
-          tekst={t('mijlpalenblok.toevoegen_knop')}
-          accessibilityLabel={t('mijlpalenblok.toevoegen_knop')}
-          onPress={() => setOpen(true)}
-        />
-      )}
+      ) : null}
     </Card>
   );
 }
@@ -2507,7 +2505,7 @@ function MijlpaalBewerken({
       {fout === null ? null : <Caption danger>{fout}</Caption>}
 
       <View style={styles.knoppen}>
-        <Button
+        <Button symbool="content-save-outline"
           variant="primair"
           busy={bezig}
           disabled={titel.trim().length < 3}
@@ -2515,7 +2513,7 @@ function MijlpaalBewerken({
         >
           {t('mijlpaalbewerken.bewaren')}
         </Button>
-        <Button variant="stil" disabled={bezig} onPress={onAnnuleer}>
+        <Button symbool="close" variant="stil" disabled={bezig} onPress={onAnnuleer}>
           {t('mijlpaalbewerken.annuleren')}
         </Button>
       </View>
@@ -2583,21 +2581,23 @@ function WeekplanstapBewerken({
       <Sectie kop={t('weekplan.bewerken_kop')} />
       <Field label={t('weekplan.titel')} value={titel} onChangeText={setTitel} />
       <Field label={t('weekplan.vloer')} value={vloer} onChangeText={setVloer} multiline />
-      <Field label={t('weekplan.plafond')} value={plafond} onChangeText={setPlafond} multiline />
+      <Field
+        label={t('weekplan.plafond')}
+        value={plafond}
+        onChangeText={setPlafond}
+        multiline
+        knoppen={
+          <>
+            <Button symbool="content-save-outline" variant="primair" busy={bezig} disabled={titel.trim().length < 3} onPress={() => void bewaar()}>
+              {t('weekplan.bewaren')}
+            </Button>
+            <Button variant="stil" disabled={bezig} onPress={onAnnuleer}>
+              {t('weekplan.annuleren')}
+            </Button>
+          </>
+        }
+      />
       {fout === null ? null : <Caption danger>{fout}</Caption>}
-      <View style={styles.knoppen}>
-        <Button
-          variant="primair"
-          busy={bezig}
-          disabled={titel.trim().length < 3}
-          onPress={() => void bewaar()}
-        >
-          {t('weekplan.bewaren')}
-        </Button>
-        <Button variant="stil" disabled={bezig} onPress={onAnnuleer}>
-          {t('weekplan.annuleren')}
-        </Button>
-      </View>
     </View>
   );
 }
@@ -2874,13 +2874,9 @@ function WeekdoelToevoegen({
 
   if (!open) {
     return (
-      <Pictogramknop
-        glyph="plus"
-        block
-        tekst={t('weekdoelform.knop')}
-        accessibilityLabel={t('weekdoelform.knop')}
-        onPress={() => setOpen(true)}
-      />
+      <Card nested>
+        <Sectie symbool="weekplan" kop={t('weekdoelform.knop')} acties={<Pictogramknop glyph="plus" accessibilityLabel={t('weekdoelform.knop')} onPress={() => setOpen(true)} />} />
+      </Card>
     );
   }
 
@@ -2994,7 +2990,7 @@ function WeekdoelToevoegen({
       {fout === null ? null : <Caption danger>{fout}</Caption>}
 
       <View style={styles.knoppen}>
-        <Button
+        <Button symbool="plus"
           variant="primair"
           busy={bezig}
           disabled={titel.trim().length < 3 || klok === null}
@@ -3002,7 +2998,7 @@ function WeekdoelToevoegen({
         >
           {t('weekdoelform.toevoegen')}
         </Button>
-        <Button
+        <Button symbool="close"
           variant="stil"
           disabled={bezig}
           onPress={() => {
@@ -3147,7 +3143,7 @@ function Adempauzes({
 
   return (
     <Card nested>
-      <Sectie symbool="adempauze" kop={t('adempauze.kop')} hulp={t('adempauze.uitleg')} />
+      <Sectie symbool="adempauze" kop={t('adempauze.kop')} toelichting={t('adempauze.uitleg')} acties={open ? null : <Button symbool="pause" onPress={() => setOpen(true)}>{t('adempauze.inplannen_knop')}</Button>} />
 
       {/*
         ⚠️ Alleen zeggen dat de groep het ziet als er ook echt een groep is. Bij
@@ -3186,7 +3182,7 @@ function Adempauzes({
                     weigert de rest, en dan is de knop tonen een belofte die de
                     database niet nakomt. */}
                 {begonnen ? null : (
-                  <Button variant="stil" onPress={() => void annuleer(p.id)}>
+                  <Button symbool="close" variant="stil" onPress={() => void annuleer(p.id)}>
                     {t('adempauze.annuleren')}
                   </Button>
                 )}
@@ -3248,7 +3244,7 @@ function Adempauzes({
           ) : null}
 
           <View style={styles.knoppen}>
-            <Button
+            <Button symbool="check"
               variant="primair"
               busy={bezig}
               disabled={!periode.ok || (berichtMag && !bericht.heeftFout && bericht.wachtOpGroep)}
@@ -3259,7 +3255,7 @@ function Adempauzes({
             >
               {t('adempauze.inplannen')}
             </Button>
-            <Button
+            <Button symbool="close"
               variant="stil"
               disabled={bezig}
               onPress={() => {
@@ -3272,9 +3268,7 @@ function Adempauzes({
             </Button>
           </View>
         </View>
-      ) : (
-        <Button onPress={() => setOpen(true)}>{t('adempauze.inplannen_knop')}</Button>
-      )}
+      ) : null}
     </Card>
   );
 }
@@ -3437,12 +3431,12 @@ function Afronding({
 
       {/* De pauze ligt helemaal in het verleden: dan gebeurt er meer dan
           vooruit plannen, en dat hoort de gebruiker te weten voordat hij drukt. */}
-      {eind.endDate < vandaag ? <Caption>{t('adempauze.terugwerkend')}</Caption> : null}
+      {eind.endDate < vandaag ? <Toelichting onderwerp={t('adempauze.kop')} tekst={t('adempauze.terugwerkend')} /> : null}
       {/* ⚠️ QS8-873: alleen als het ook echt geweigerd gaat worden. Onder een goed ingevulde week las hij als een
              foutmelding, terwijl uitleg en hint de grens al noemen. */}
       {start.startDate < laatstGesloten ? <Caption danger>{t('adempauze.te_ver_terug')}</Caption> : null}
-      {weekpasWeg === 'terug' ? <Caption>{t('adempauze.weekpas_komt_terug')}</Caption> : null}
-      {weekpasWeg === 'niet_terug' ? <Caption>{t('adempauze.weekpas_komt_niet_terug')}</Caption> : null}
+      {weekpasWeg === 'terug' ? <Toelichting onderwerp={t('adempauze.kop')} tekst={t('adempauze.weekpas_komt_terug')} /> : null}
+      {weekpasWeg === 'niet_terug' ? <Toelichting onderwerp={t('adempauze.kop')} tekst={t('adempauze.weekpas_komt_niet_terug')} /> : null}
     </>
   );
 }
@@ -3503,8 +3497,8 @@ function Weggooien({ doel, onWeg }: { readonly doel: DoelMetVoortgang; readonly 
   }
 
   return (
-    <Button
-      variant="stil"
+    <Button symbool="trash-can-outline" metTekst
+      variant="gevaar"
       onPress={() => setVraagt(true)}
       accessibilityLabel={t('weggooien.label', { titel: doel.title ?? '' })}
     >
@@ -3525,6 +3519,7 @@ const styles = StyleSheet.create({
   pauzes: { gap: space.blokGap - 3 },
   pauze: { gap: 2 },
   pauzeForm: { gap: space.blokGap - 3 },
-  knoppen: { flexDirection: 'row', gap: space.blokGap - 3, alignItems: 'center' },
-  knoppenRij: { flexDirection: 'row', flexWrap: 'wrap', gap: space.blokGap - 3, alignItems: 'center' },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  knoppen: knoppenrij,
+  knoppenRij: knoppenrij,
 });
