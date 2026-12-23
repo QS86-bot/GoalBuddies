@@ -1,7 +1,7 @@
 -- 0428_een_stem_die_nog_kan_komen_houdt_de_stempel_tegen_per_open_week.sql — de stempel kijkt per open
 -- voltooiing of de eigenaar de laatste stem wegnam die nog kon komen (QS8-1027).
 --
--- ⚠️ VOORLOPIG NUMMER. Deze migratie is gebouwd op batch #1055 (E2, 0367–0418) en wordt in ronde 2 hernummerd.
+-- ⚠️ Nummer van de batch van ronde 2 (was 0419). Gebouwd op batch #1055 (E2, 0367–0418).
 --
 -- ROLLBACK-PAD (geen gegevens; alleen functielichamen en één helper):
 --   `noteer_ontkoppeling()`, `noteer_beoordelaar_weg_groep()` en `noteer_beoordelaar_weg_lid()` met de lichamen
