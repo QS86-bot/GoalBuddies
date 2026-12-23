@@ -306,6 +306,17 @@ const REGISTER: Readonly<Record<string, Rij>> = {
       'verzameling opleveren. Gevolg is wél dat een adempauze niet als beoordelaar telt, ' +
       'anders dan overal elders. Staat als open vraag in docs/ENGINEER-REVIEW.md (04-09).',
   },
+  groep_had_beoordelaar: {
+    nietInactief: 0,
+    alleenActief: 1,
+    archief: false,
+    open: false,
+    reden:
+      'De vraag vóór de handeling naast heeft_nog_beoordelaar() erna (0368, QS8-1021 B), ' +
+      'en daarom `= active` zoals die. Geen archieftoets: de groepsstatus toetsen de ' +
+      'twee triggers die hem aanroepen zelf, want bij archiveren is de groep op dat ' +
+      'moment al niet meer actief.',
+  },
 };
 
 /**

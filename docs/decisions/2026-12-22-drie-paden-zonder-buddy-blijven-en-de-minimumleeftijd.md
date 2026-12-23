@@ -61,6 +61,8 @@ heeft (0135).
 
 ⚠️ **Smaller sinds 23-12-2026 (QS8-1015, 0393):** opnieuw indienen opent dit pad niet meer voor wie zijn buddy zelf
 weghaalde. Zie `docs/decisions/2026-12-23-opnieuw-indienen-zet-de-klok-niet-terug.md`.
+Sinds QS8-1021 (0368) ook een kopie van die week niet, en wie de buddy zag vertrekken en daarna opruimt, valt er wél
+onder. Zie `docs/decisions/2026-12-23-een-week-zonder-buddy-is-niet-opnieuw-te-maken.md`.
 
 ⚠️ **Op een weekbelofte verandert dit pad vandaag niets rechtstreeks:** `pending` telt al als gehouden (pad 1).
 Het zou pas een eigen gat zijn als pad 1 dichtging. Indirect doet het wel iets: een goedgekeurde week telt mee
