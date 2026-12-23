@@ -13,6 +13,11 @@ import { isHeldsleutel, isTrigger, type Heldsleutel, type Trigger } from './held
  *    wat hij krijgt. Een scherm dat de regel zélf zou moeten kennen, is een
  *    regel die met één verzoek aan PostgREST te omzeilen valt.
  *
+ * ⚠️ **Sinds 0419 (QS8-989) staat `stilte` er alleen van een lid dat ja zei**
+ *    op "meer laten zien". Ook dat filtert de RPC, vóór de keuze van de
+ *    nieuwste rij: een lid zonder ja komt hier met zijn mijlpaal binnen, of
+ *    niet. Deze module hoeft dat niet te weten en mag het ook niet nadoen.
+ *
  * ⚠️⚠️ **Er komt hier nooit een tijdstip binnen, en dat is een besluit van
  *    0268 en geen omissie.** De RPC heeft die kolom niet: zonder venster zou
  *    "Ignis is langs geweest" een permanent merkteken worden, dus valt alles
