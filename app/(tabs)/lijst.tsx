@@ -164,6 +164,42 @@ function useTaken(userId: string | null) {
   return { pagina, rijen, loading, error, herlaad, opnieuw, volgendePagina };
 }
 
+/** Het invoerveld met de teller en de plusknop (batch M: uit `Invoer` getild, regel 15). */
+function Taakveld({
+  tekst,
+  onTekst,
+  bezig,
+  kan,
+  onVoegToe,
+}: {
+  readonly tekst: string;
+  readonly onTekst: (tekst: string) => void;
+  readonly bezig: boolean;
+  readonly kan: boolean;
+  readonly onVoegToe: () => void;
+}) {
+  return (
+    <Field
+      label={t('lijst.veld_label')}
+      hint={t('lijst.veld_hint')}
+      placeholder={t('lijst.veld_plaats')}
+      value={tekst}
+      onChangeText={onTekst}
+      multiline
+      onderschrift={t('lijst.teller', { n: telTekens(tekst.trim()), max: TAAK_MAX })}
+      knoppen={
+        <Pictogramknop
+          glyph="plus"
+          accessibilityLabel={t('lijst.toevoegen')}
+          laden={bezig}
+          disabled={!kan}
+          onPress={onVoegToe}
+        />
+      }
+    />
+  );
+}
+
 /**
  * Het invoerveld en de knop.
  *
@@ -192,23 +228,12 @@ function Invoer({
 
   return (
     <Card>
-      <Field
-        label={t('lijst.veld_label')}
-        hint={t('lijst.veld_hint')}
-        placeholder={t('lijst.veld_plaats')}
-        value={tekst}
-        onChangeText={setTekst}
-        multiline
-        onderschrift={t('lijst.teller', { n: tekens, max: TAAK_MAX })}
-        knoppen={
-          <Pictogramknop
-            glyph="plus"
-            accessibilityLabel={t('lijst.toevoegen')}
-            laden={bezig}
-            disabled={tekens === 0 || tekens > TAAK_MAX || omschrijvingTeLang(extra.omschrijving)}
-            onPress={() => void voegToe()}
-          />
-        }
+      <Taakveld
+        tekst={tekst}
+        onTekst={setTekst}
+        bezig={bezig}
+        kan={tekens > 0 && tekens <= TAAK_MAX && !omschrijvingTeLang(extra.omschrijving)}
+        onVoegToe={() => void voegToe()}
       />
       <ExtraVelden
         extra={extra}
@@ -627,6 +652,38 @@ function Groepskeuze({
 }
 
 /** De vier knoppen onder een regel (het vinkje staat in het vak links). Apart, want vier knoppen is geen regel. */
+/** Omhoog en omlaag (batch M: uit `Regelknoppen` getild, regel 15). */
+function Schuifknoppen({
+  titel,
+  bezig,
+  vorige,
+  volgende,
+  onVerzet,
+}: {
+  readonly titel: string;
+  readonly bezig: boolean;
+  readonly vorige: Taak | null;
+  readonly volgende: Taak | null;
+  readonly onVerzet: (buurman: Taak) => void;
+}) {
+  return (
+    <>
+      <Pictogramknop
+        glyph="arrow-up"
+        accessibilityLabel={t('lijst.omhoog_label', { titel })}
+        disabled={bezig || vorige === null}
+        onPress={() => vorige !== null && onVerzet(vorige)}
+      />
+      <Pictogramknop
+        glyph="arrow-down"
+        accessibilityLabel={t('lijst.omlaag_label', { titel })}
+        disabled={bezig || volgende === null}
+        onPress={() => volgende !== null && onVerzet(volgende)}
+      />
+    </>
+  );
+}
+
 function Regelknoppen({
   titel,
   schuifbaar,
@@ -658,20 +715,7 @@ function Regelknoppen({
            dezelfde waarde.
       */}
       {schuifbaar ? (
-        <>
-          <Pictogramknop
-            glyph="arrow-up"
-            accessibilityLabel={t('lijst.omhoog_label', { titel })}
-            disabled={bezig || vorige === null}
-            onPress={() => vorige !== null && onVerzet(vorige)}
-          />
-          <Pictogramknop
-            glyph="arrow-down"
-            accessibilityLabel={t('lijst.omlaag_label', { titel })}
-            disabled={bezig || volgende === null}
-            onPress={() => volgende !== null && onVerzet(volgende)}
-          />
-        </>
+        <Schuifknoppen titel={titel} bezig={bezig} vorige={vorige} volgende={volgende} onVerzet={onVerzet} />
       ) : null}
       <Pictogramknop glyph="pencil-outline" accessibilityLabel={t('lijst.hernoemen_label', { titel })} disabled={bezig} onPress={onHernoem} />
       {foto}

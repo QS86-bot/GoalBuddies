@@ -757,7 +757,10 @@ async function handelVastgelopenGoedkeuringenAf(db: Db): Promise<number> {
 //    eigenaar geen profiel meer heeft.
 // ⚠️ **`avatars` erbij sinds QS8-970 (0413)**, met dezelfde toets: alleen de
 //    profielfoto van een eigenaar zonder profiel.
+// ⚠️ `todofotos` sinds QS8-901 (0386): een foto uit To-do van een verwijderd account, of een bestand dat al een dag geen
+//    rij in `todo_fotos` heeft. Een foto die iemand bewaart, noemt die functie nooit.
 async function verlopenPaden(db: Db, emmer: Emmer) {
+  if (emmer === 'todofotos') return await db.rpc('verlopen_todofotos', { p_limiet: BIJLAGE_PAS_LIMIET });
   if (emmer === 'avatars') return await db.rpc('verlopen_avatars', { p_limiet: BIJLAGE_PAS_LIMIET });
   if (emmer === 'bewijsfotos') return await db.rpc('verlopen_bewijsfotos', { p_limiet: BIJLAGE_PAS_LIMIET });
   return emmer === 'chatfotos'
@@ -888,21 +891,6 @@ async function ruimVerlopenBijlagenOp(db: Db): Promise<{ opgeruimd: number; misl
   }
 
   return { opgeruimd, mislukt };
-}
-
-/**
- * Wat er uit deze emmer weg mag; per emmer een letterlijke RPC-naam, zie de uitleg in `ruimVerlopenBijlagenOp()`.
- *
- * ⚠️ `todofotos` sinds QS8-901 (0386): een foto uit To-do van een verwijderd account, of een bestand dat al een dag geen
- *    rij in `todo_fotos` heeft. Een foto die iemand bewaart, noemt die functie nooit.
- */
-async function verlopenPaden(db: Db, emmer: Emmer) {
-  if (emmer === 'todofotos') return await db.rpc('verlopen_todofotos', { p_limiet: BIJLAGE_PAS_LIMIET });
-  if (emmer === 'avatars') return await db.rpc('verlopen_avatars', { p_limiet: BIJLAGE_PAS_LIMIET });
-  if (emmer === 'bewijsfotos') return await db.rpc('verlopen_bewijsfotos', { p_limiet: BIJLAGE_PAS_LIMIET });
-  return emmer === 'chatfotos'
-    ? await db.rpc('verlopen_chatfotos', { p_limiet: BIJLAGE_PAS_LIMIET })
-    : await db.rpc('verlopen_chatdocs', { p_limiet: BIJLAGE_PAS_LIMIET });
 }
 
 /**

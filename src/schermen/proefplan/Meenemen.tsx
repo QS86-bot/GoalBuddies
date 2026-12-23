@@ -45,13 +45,7 @@ export function Meenemen({ invoer }: { readonly invoer: ProefplanInvoer }) {
     <Card>
       <Sectie kop={t('proefplan.mee_kop')}>
         <Body muted>{t('proefplan.mee_tekst', { dagen: PROEFPLAN_BEWAARDAGEN })}</Body>
-        <PlanGevoeligheidsVraag
-          waarde={gevoelig}
-          onKies={setGevoelig}
-          disabled={bezig}
-          vraag={t('gevoelig.vraag')}
-          uitleg={t('gevoelig.uitleg')}
-        />
+        <PlanGevoeligheidsVraag waarde={gevoelig} onKies={setGevoelig} disabled={bezig} />
         {gevoelig === 'ja' ? <Body>{t('proefplan.mee_toestemming')}</Body> : null}
         {fout === null ? null : <Caption danger>{fout}</Caption>}
         <Knoppenrij>

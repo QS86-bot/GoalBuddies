@@ -729,10 +729,6 @@ export const GEDEELDE_WAARDEN = {
   // (`organization_role_events`). Twee CHECK-lijsten, één schrijver.
   organisatie_gearchiveerd: ['chat_messages', 'organization_role_events'],
   rollover: ['uurjob_aanroepen', 'uurjob_slot'],
-  // QS8-925 naast QS8-955 (0370 en 0367). Per tabel nagelopen: `doel_gevoeligheid` schrijft de client zelf
-  // (`src/modules/goals/gevoeligheid.ts`), `groep_toestemming` alleen `zet_groepstoestemming()`.
-  ja: ['doel_gevoeligheid', 'groep_toestemming'],
-  nee: ['doel_gevoeligheid', 'groep_toestemming'],
   admin: ['group_members', 'organization_members'],
   // QS8-736: `badge` is de sleutel in `xp_grootboek` (xp_na_badge) en in de payload van
   // `prestatie_gedeeld`; allebei worden geschreven (deel_prestatie() en de XP-trigger).
