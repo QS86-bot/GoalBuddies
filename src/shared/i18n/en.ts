@@ -257,7 +257,9 @@ export const en: Record<Sleutel, string> = {
 
   'risico.on_track.geen_geschiedenis':
     'No history to go on yet, and that is fine. A new goal starts on track.',
-  'risico.on_track.tempo':
+  'risico.on_track.tempo_een':
+    'You made last week, with {mijlpalen} to go in {weken}. That will work out.',
+  'risico.on_track.tempo_meer':
     'You made {gehaald} of your last {weken_bekeken}, with {mijlpalen} to go in {weken}. That will work out.',
   'risico.on_track.kaal': 'Your pace is enough for what is left.',
 
