@@ -96,7 +96,7 @@ export default function Meldingen() {
         data={data}
         isEmpty={(rijen) => rijen.length === 0}
         onRetry={herlaad}
-        empty={{ title: t('meldingen.leeg_titel'), body: t('meldingen.leeg_tekst') }}
+        empty={{ symbool: 'meldingen', title: t('meldingen.leeg_titel'), body: t('meldingen.leeg_tekst') }}
       >
         {(rijen) => (
           <View style={styles.lijst}>

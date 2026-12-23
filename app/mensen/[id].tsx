@@ -70,7 +70,7 @@ export default function LidProfielScherm() {
         isEmpty={() => kop.data === null}
         onRetry={kop.herlaad}
         empty={{
-          title: t('profiel_ander.niet_beschikbaar_titel'),
+          symbool: 'onbekend', title: t('profiel_ander.niet_beschikbaar_titel'),
           body: t('profiel_ander.niet_beschikbaar_tekst'),
         }}
       >
@@ -135,7 +135,7 @@ function VoltooiingenTab({ id }: { readonly id: string }) {
       isEmpty={(rijen) => rijen.length === 0}
       onRetry={herlaad}
       empty={{
-        title: t('profiel_ander.leeg_doelen_titel'),
+        symbool: 'doelen', title: t('profiel_ander.leeg_doelen_titel'),
         body: t('profiel_ander.leeg_doelen_tekst'),
       }}
     >
@@ -179,7 +179,7 @@ function GroepenTab({ id }: { readonly id: string }) {
       isEmpty={(rijen: readonly GedeeldeGroep[]) => rijen.length === 0}
       onRetry={herlaad}
       empty={{
-        title: t('profiel_ander.leeg_groepen_titel'),
+        symbool: 'mensen', title: t('profiel_ander.leeg_groepen_titel'),
         body: t('profiel_ander.leeg_groepen_tekst'),
       }}
     >

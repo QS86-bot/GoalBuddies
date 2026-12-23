@@ -94,7 +94,7 @@ export default function Weekdoelcoach() {
         isEmpty={(s) => s.doel === null || s.mijlpaal === null}
         onRetry={herlaad}
         empty={{
-          title: t('weekcoach.leeg_titel'),
+          symbool: 'onbekend', title: t('weekcoach.leeg_titel'),
           body: t('weekcoach.leeg_tekst'),
         }}
       >

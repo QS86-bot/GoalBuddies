@@ -51,7 +51,7 @@ export default function Teamdoelen() {
         isEmpty={(rijen) => rijen.length === 0}
         onRetry={lijst.herlaad}
         empty={{
-          title: t('teamdoel.lijst_leeg_titel'),
+          symbool: 'doelen', title: t('teamdoel.lijst_leeg_titel'),
           body: t('teamdoel.lijst_leeg_tekst'),
         }}
       >
