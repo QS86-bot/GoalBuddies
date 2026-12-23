@@ -34,9 +34,14 @@ Productie had op dezelfde tabellen dezelfde tabelbrede SELECT (alleen gelezen, 2
 
 ## 3. De twee vragen van domeinregel 7
 
-**Kan hieruit iemands gemiste week worden afgeleid?** Niet rechtstreeks. 📏 De echte rollover op een gemiste week
-veranderde niets op een rij die Bob daarna nog kon lezen. Het minpunt en het weekpasvenster wijzen naar `goals`, en
-die tabel las al per kolom. Wel indirect: wie elke dag kijkt, ziet op welke dagen iemand niet afvinkte.
+**Kan hieruit iemands gemiste week worden afgeleid?** Uit `xmin` en `xmax` niet rechtstreeks: het minpunt en
+het weekpasvenster wijzen naar `goals`, en die tabel las al per kolom. Wel indirect: wie elke dag kijkt, ziet op welke
+dagen iemand niet afvinkte.
+
+⚠️⚠️ **Uit een gewone kolom wel, en dat lost 0367 niet op.** 📏 Sluit de rollover een week als gemist, dan verspringt
+`goals.updated_at`, en Bob leest die kolom op `goals` en in `goal_dashboard`. De trigger
+`weekly_goals_recalc_max_points` werkt het doel bij, en `goals_touch` zet de tijd. Gevonden in de security-review; het
+bestond al. Zie §6.
 
 **Kan iemand het met één API-verzoek uitlezen buiten de UI om?** Ja, tot 0367.
 
@@ -46,7 +51,7 @@ te raden door wie.
 ## 4. Waarom kolomrechten en geen view
 
 Er hoeft geen gewone kolom dicht. Een view per tabel vraagt andere namen in elke query, en Realtime luistert op de
-tabel. Kolomrechten veranderen niets aan de app: 📏 de RLS-suite bleef groen, en `kolomrechten:controle` ook, dus elke
+tabel. Kolomrechten veranderen niets aan de app: 📏 de RLS-suite bleef groen (265 bestanden, 2903 toetsen), en `kolomrechten:controle` ook, dus elke
 `select('*')` mag nog.
 
 ⚠️ **De prijs:** een nieuwe kolom op deze tabellen is dicht tot de migratie hem erbij zet. Vergeet je dat, dan geeft
@@ -62,8 +67,8 @@ over. Welke kolommen leesbaar horen te zijn, staat in `CENSUS`.
 
 ## 5. Wat het bewaakt
 
-- `groepskolommen:controle` telt voortaan elk leesrecht, ook per kolom, en wordt rood op een groepszichtbare tabel die
-  tabelbreed leest. Zonder die verbreding vielen de twintig tabellen uit de census, en stelde niemand de vraag van
+- `groepskolommen:controle` telt voortaan elk leesrecht, ook per kolom, en wordt rood op een groepszichtbare tabel waarvan
+  `authenticated` `xmin` kan lezen, langs welke grant ook. Zonder die verbreding vielen de twintig tabellen uit de census, en stelde niemand de vraag van
   domeinregel 7 nog bij een nieuwe kolom.
 - `tests/rls/systeemkolommen.test.ts` toetst de belofte met een JWT, met de melding en de demping als naad.
 
@@ -75,6 +80,9 @@ rood; zonder grant werd `kolomrechten:controle` rood.
 zet, krijgt geen melding over systeemkolommen.
 
 ## 6. Wat open blijft
+
+**`goals.updated_at`** (§3) weegt zwaarder dan wat hier dichtging, want het raakt een gemiste week. Het vraagt een
+eigen wijziging: de kolom uit de grant van `goals` en uit `goal_dashboard`, en de app die hem nu opvraagt.
 
 Realtime stuurt bij een update van `weekly_goals`, `completions` of `chat_messages` het tijdstip mee aan wie de rij mag
 lezen. Dat gaat over wijzigingen aan de rij zelf en niet over privéhandelingen eromheen. Het staat in

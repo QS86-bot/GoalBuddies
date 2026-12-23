@@ -2,6 +2,8 @@
 -- geven hun SELECT per kolom in plaats van tabelbreed, zodat `xmin` en `xmax` dicht zijn (QS8-1014).
 --
 -- ROLLBACK-PAD (geen gegevens, alleen rechten):
+--   ⚠️ Sla een tabel over waar een andere migratie een smallere kolomgrant op zette, zoals QS8-954 op
+--      `completions`. Deze migratie sloeg die ook over, en een tabelbrede grant opent dan de dichte kolommen.
 --   grant select on table public.approval_withdrawals to authenticated;
 --   grant select on table public.chain_links to authenticated;
 --   grant select on table public.chat_messages to authenticated;

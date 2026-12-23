@@ -419,18 +419,22 @@ const VRAAG = `
 with relaties as (
   select c.oid, c.relname, c.relkind,
          exists (select 1 from aclexplode(c.relacl) a
-                 where a.grantee = 'authenticated'::regrole and a.privilege_type = 'SELECT') as breed
+                 where a.grantee in ('authenticated'::regrole, 0) and a.privilege_type = 'SELECT') as tabelbreed,
+         -- ⚠️ De belofte zelf, en niet de vorm van de grant: \`has_column_privilege\` telt ook \`PUBLIC\`, een
+         --    geërfde rol en \`grant select (xmin)\` mee. Een view heeft geen \`xmin\`, dus daar niet vragen.
+         case when c.relkind = 'v' then false
+              else has_column_privilege('authenticated', c.oid, 'xmin', 'SELECT') end as systeem
   from pg_class c join pg_namespace n on n.oid = c.relnamespace
   where n.nspname = 'public' and c.relkind in ('r','p','v','m','f')
 )
 select t.relname || '|' || string_agg(a.attname, ', ' order by a.attnum)
-       || '|' || t.relkind::text || '|' || case when t.breed then 'breed' else 'kolom' end
+       || '|' || t.relkind::text || '|' || case when t.systeem then 'breed' else 'kolom' end
 from relaties t
 join pg_attribute a on a.attrelid = t.oid and a.attnum > 0 and not a.attisdropped
-where t.breed
+where t.tabelbreed or t.systeem
    or exists (select 1 from aclexplode(a.attacl) x
-              where x.grantee = 'authenticated'::regrole and x.privilege_type = 'SELECT')
-group by t.relname, t.relkind, t.breed
+              where x.grantee in ('authenticated'::regrole, 0) and x.privilege_type = 'SELECT')
+group by t.relname, t.relkind, t.systeem
 order by t.relname;
 `;
 
@@ -562,7 +566,7 @@ function meldKolommen(verschillen) {
 function meldSysteemkolommen(tabellen) {
   if (tabellen.length === 0) return;
   console.error(
-    `✗ ${tabellen.length} groepszichtbare tabel(len) met een tabelbrede SELECT-grant: ${tabellen.join(', ')}\n\n` +
+    `✗ ${tabellen.length} groepszichtbare tabel(len) met leesbare systeemkolommen, meestal door een tabelbrede SELECT: ${tabellen.join(', ')}\n\n` +
       '  Dan zijn ook `xmin` en `xmax` leesbaar, en daaruit volgt wanneer iemand iets prive deed.\n' +
       '  Geef het leesrecht per kolom, in de migratie die de tabel of de grant maakt:\n' +
       '    revoke select on table public.<tabel> from authenticated;\n' +
