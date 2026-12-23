@@ -503,6 +503,11 @@ export const nl = {
   'mijlpalen.voortgang_een': '{done} van {total} mijlpaal',
   'mijlpalen.voortgang_meer': '{done} van {total} mijlpalen',
 
+  // De uitklaplijst — QS8-1018. `niets_gekozen` is alleen voor een schermlezer; in beeld staat `kies`.
+  'keuzelijst.kies': 'Kies',
+  'keuzelijst.niets_gekozen': 'nog niets gekozen',
+  'keuzelijst.veld': '{label}: {keuze}',
+
   // ---------------------------------------------------------------------------
   // De datumkiezer — QS8-223
   // ---------------------------------------------------------------------------
