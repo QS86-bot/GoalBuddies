@@ -1,4 +1,4 @@
-# Een klaargezet weekdoel verhuist mee met je startdag (QS8-1009, migratie 0368)
+# Een klaargezet weekdoel verhuist mee met je startdag (QS8-1009, migratie 0405)
 
 Besluit Quinten, 23-12-2026, via MC bij Orchestrator B: eerst meten; klopt het, dan verhuist het weekdoel mee.
 
@@ -24,7 +24,7 @@ productie stond op 23-12-2026 geen enkel open weekdoel, dus er valt niets te her
 - De `update` neemt `p_oude_start` en `p_oude_start + 7`, en schuift elke rij evenveel dagen op. De lopende week en de
   volgende komen dus nooit op een hoop. SQL kent geen eigen weekgrens (correctheidsregel 7).
 - Alleen `todo`, om dezelfde redenen als in 0139. Een weekdoel van volgende week op `pending` of `cancelled` blijft staan.
-- 0367 hield voor dit weekdoel een stuk adempauze vast op de oude datum. Dat vervalt, want het weekdoel gaat mee.
+- 0392 hield voor dit weekdoel een stuk adempauze vast op de oude datum. Dat vervalt, want het weekdoel gaat mee.
 - Verder dan de volgende week kan een weekdoel niet liggen (`weekdoel_cyclus_klopt()`).
 - Een weekdoel dat al naast het raster stond door een wissel van voor deze migratie, verhuist niet alsnog.
 
@@ -35,10 +35,10 @@ een mutatie tegelijk, samen met `tests/rls/weekstart-adempauze.test.ts` (98 toet
 
 | gebroken | rood |
 |---|---|
-| functie van 0367 terug | 54 |
+| functie van 0392 terug | 54 |
 | allebei de weken naar `p_nieuwe_start` | 54 |
 | alleen de lopende week in de `update` | 55 |
-| pauzerest nog zoals in 0367 | 1 |
+| pauzerest nog zoals in 0392 | 1 |
 | statusfilter weg | 7 |
 | eigenaarsfilter weg | 2 |
 | ook de vorige week | 4 |
@@ -46,7 +46,7 @@ een mutatie tegelijk, samen met `tests/rls/weekstart-adempauze.test.ts` (98 toet
 ## Security-review
 
 Akkoord, geen nieuwe route om een misser te ontlopen: 7000 willekeurige wissels gaven geen foute datum en geen verloren
-pauze, en met de functie van 0367 zag dezelfde proef de fout wel. Twee dingen bestonden al. Een weekplanstap schuift na
+pauze, en met de functie van 0392 zag dezelfde proef de fout wel. Twee dingen bestonden al. Een weekplanstap schuift na
 een wissel een tweede keer in dezelfde week (`activated_cycle` verhuist niet mee); dat krijgt een eigen issue. En vaak
 wisselen spreidt weekdoelen over meer weken; dat staat in `docs/ENGINEER-REVIEW.md`.
 

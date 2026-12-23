@@ -1,4 +1,4 @@
--- 0368_een_klaargezet_weekdoel_verhuist_mee_met_de_week_startdag.sql — een open weekdoel dat al voor volgende week
+-- 0405_een_klaargezet_weekdoel_verhuist_mee_met_de_week_startdag.sql — een open weekdoel dat al voor volgende week
 -- klaarstaat, verhuist mee als je je week-startdag verzet (QS8-1009, besluit Quinten 23-12-2026).
 --
 -- ROLLBACK-PAD:
@@ -234,7 +234,7 @@ begin
         set ends_cycle = greatest(breathers.ends_cycle, excluded.ends_cycle);
     end loop;
 
-    -- ⚠️ De lopende week én de volgende (QS8-1009, 0368), elk naar haar eigen nieuwe
+    -- ⚠️ De lopende week én de volgende (QS8-1009, 0405), elk naar haar eigen nieuwe
     --    week: evenveel dagen verder, dus nooit twee weken op een hoop. Verder dan de
     --    volgende week bestaat niet (`weekdoel_cyclus_klopt()`, 0198). ⚠️ Deze twee
     --    datums horen gelijk te zijn aan die in `v_blijft` hierboven.

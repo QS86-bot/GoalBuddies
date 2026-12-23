@@ -67,7 +67,7 @@ de bewijzen in `docs/juridisch/privacyverklaring-onderbouwing.md`. De nummers hi
   een aantekening bij dat het nog niet live is.
 * **P3. Weekafsluitingen en de profielfoto** blijven staan na het verwijderen van een account (QS8-987, QS8-970). De
   tellers gaan mee vanaf de uitrol van QS8-988. De tekst in de app (`profiel.verwijder_uitleg`) noemt ze niet. Voor de
-  weekafsluitingen geldt dit tot de uitrol van migratie 0367 (QS8-987); daarna verdwijnen ze, met de reacties.
+  weekafsluitingen geldt dit tot de uitrol van migratie 0408 (QS8-987); daarna verdwijnen ze, met de reacties.
 * **P4. Verwerkersovereenkomsten.** Niet nagegaan of ze er zijn met Supabase, Hostinger, Sentry en Anthropic.
 * **P5. Wie de aanbieder is** en een e-mailadres dat gelezen wordt: verzoeken lopen met de hand, binnen een maand
   (besluit Quinten, 22-12-2026).

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
  * Lukt de claim niet, dan gaat er niets naar de provider — QS8-979.
  *
  * ⚠️ De database weigert een te oude job op de stap `queued` naar `running`
- *    (migratie 0367). Dat houdt alleen geld tegen als de Doelcoach eerst claimt en
+ *    (migratie 0399). Dat houdt alleen geld tegen als de Doelcoach eerst claimt en
  *    bij een fout stopt. Dit is die helft: de echte handler, met een nagemaakte
  *    database en een spy op `fetch`. De andere helft staat in
  *    `tests/rls/ai-budget.test.ts`.

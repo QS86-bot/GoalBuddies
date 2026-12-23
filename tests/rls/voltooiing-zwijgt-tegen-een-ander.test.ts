@@ -5,7 +5,7 @@ import { addDays, localDateIn, now, type IsoDate, type TimeZone } from '../../sr
 import { adminDb, createTestUser, koppelDoel, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 
 /**
- * Een foutmelding vertelt een ander niets over je week — QS8-983, migratie 0367.
+ * Een foutmelding vertelt een ander niets over je week — QS8-983, migratie 0415.
  *
  * ⚠️ **De belofte is "altijd hetzelfde antwoord" en niet "geen aantal dagen".** Elke
  *    before-trigger op `completions` antwoordt vóór de policy. Verschilt zijn antwoord

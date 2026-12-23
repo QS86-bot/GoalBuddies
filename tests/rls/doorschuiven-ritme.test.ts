@@ -1,5 +1,5 @@
 /**
- * Een doorgeschoven ritme-week blijft een ritme-week — QS8-984, migratie 0367.
+ * Een doorgeschoven ritme-week blijft een ritme-week — QS8-984, migratie 0414.
  *
  * ⚠️⚠️ **De belofte is de geboekte punt en niet de kolomwaarde.** 📏 Gemeten op
  *    22-12-2026 vóór de reparatie, met echte JWT's: een gemiste week van 1 tot 5

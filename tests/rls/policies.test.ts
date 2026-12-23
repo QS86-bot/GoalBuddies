@@ -3363,7 +3363,7 @@ describe.skipIf(!rlsTestsConfigured)('RLS-policies met echte JWTs', () => {
    *    dat is precies hoe deze suite groen bleef toen `groups` eruit viel. 📏 Op
    *    14-09-2026 zijn het er negen, over zes tabellen.
    *
-   * ⚠️ **Acht sinds 0367 (QS8-987), en dat is wél een opruiming.** 📏 Met alleen
+   * ⚠️ **Acht sinds 0408 (QS8-987), en dat is wél een opruiming.** 📏 Met alleen
    *    die ene foreign key terug op `set null` komt precies één rij terug:
    *    `week_reviews.user_id`. Die kolom staat nu op `cascade`, dus er is niets
    *    meer om door te laten.

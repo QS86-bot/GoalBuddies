@@ -337,7 +337,7 @@ describe.skipIf(!rlsTestsConfigured)('wat de client alleen mag lezen, blijft all
         points_ceiling: 2,
         points_floor: 1,
         points_miss: -1,
-        // De vorige week en niet de volgende: vooruit indienen weigert 0367.
+        // De vorige week en niet de volgende: vooruit indienen weigert 0418.
         cycle_start_date: addDays(vandaag, -7),
       })
       .select('id')

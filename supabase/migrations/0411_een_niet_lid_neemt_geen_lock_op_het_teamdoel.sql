@@ -1,9 +1,9 @@
--- 0367_een_niet_lid_neemt_geen_lock_op_het_teamdoel.sql — een niet-lid krijgt
+-- 0411_een_niet_lid_neemt_geen_lock_op_het_teamdoel.sql — een niet-lid krijgt
 -- `niet_toegestaan` vóórdat het teamdoel vergrendeld wordt, ook bij aanvragen
 -- en intrekken (QS8-886).
 --
 -- ⚠️ **Hernummerd op 13-12-2026 van 0354 naar 0366, en op 22-12-2026 naar
---    0367** (0366 op `main` is de indexdekking), ná de teamdoelketen
+--    0411** (0366 op `main` is de indexdekking), ná de teamdoelketen
 --    0359–0365 (QS8-878, 884, 888, 891, 890, 880 en 883) op `main`. Wie als
 --    tweede merget, hernummert (QS8-318).
 --
@@ -85,13 +85,13 @@ begin
   if v_uid is null then
     raise exception 'Niet ingelogd' using errcode = '42501';
   end if;
-  -- ⚠️ QS8-886 (0367): **eerst de toegang, dan de lock.** Zonder deze toets nam
+  -- ⚠️ QS8-886 (0411): **eerst de toegang, dan de lock.** Zonder deze toets nam
   --    een niet-lid met een bekend id het teamdoel `for update` vóór hij
   --    `niet_toegestaan` kreeg. Na de lock wordt opnieuw getoetst.
   if not public.is_group_member((select t.group_id from team_goals t where t.id = p_team_goal_id)) then
     return jsonb_build_object('ok', false, 'reason', 'niet_toegestaan');
   end if;
-  -- ⚠️ QS8-886 (0367, securityreview QS8-892 M1): **dan de groep, en pas daarna
+  -- ⚠️ QS8-886 (0411, securityreview QS8-892 M1): **dan de groep, en pas daarna
   --    het teamdoel.** Een archief of vertrek dat nog niet gecommit is, houdt de
   --    groep `for update`; zonder deze lock zag de toets hieronder de groep nog
   --    als levend en overleefde de aanvraag het archief.
@@ -140,7 +140,7 @@ begin
   if v_uid is null then
     raise exception 'Niet ingelogd' using errcode = '42501';
   end if;
-  -- ⚠️ QS8-886 (0367): **eerst de toegang, dan de lock**, zoals hierboven.
+  -- ⚠️ QS8-886 (0411): **eerst de toegang, dan de lock**, zoals hierboven.
   if not public.is_group_member((select t.group_id from public.team_goals t where t.id = p_team_goal_id)) then
     return jsonb_build_object('ok', false, 'reason', 'niet_toegestaan');
   end if;

@@ -1,6 +1,6 @@
 # Een vastgelopen AI-job vervalt na een uur
 
-QS8-1005, migratie `0367`. Besluit van Quinten op 23-12-2026: opties 1A en 2A, doorgegeven via orchestrator B. Er is geen Edge Function gewijzigd en geen deploy van een functie nodig.
+QS8-1005, migratie `0400`. Besluit van Quinten op 23-12-2026: opties 1A en 2A, doorgegeven via orchestrator B. Er is geen Edge Function gewijzigd en geen deploy van een functie nodig.
 
 ## 1. Wat er misging
 

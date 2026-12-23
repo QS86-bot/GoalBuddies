@@ -404,7 +404,7 @@ async function haalRpc({ bestand, rpc, body, wat }, omgeving, haalOp, lees) {
 }
 
 /**
- * Hoeveel AI-aanvragen dragen langer tekst dan de bewaartermijn? — QS8-971, 0367.
+ * Hoeveel AI-aanvragen dragen langer tekst dan de bewaartermijn? — QS8-971, 0401.
  *
  * ⚠️⚠️ **Het resultaat en niet de run.** `wis-oude-ai-teksten` is een `pg_cron`-job
  *    in pure SQL: hij roept geen Edge Function aan en staat dus niet in
@@ -424,7 +424,7 @@ export async function haalTekstenOverTermijn(omgeving = process.env, haalOp = fe
 }
 
 /** De migratie die `ai_teksten_over_termijn()` neerzet. */
-export const AI_TEKST_MIGRATIE = '0367';
+export const AI_TEKST_MIGRATIE = '0401';
 
 /** De migratie die `uurjob_hartslag()` neerzet; vóór haar uitrol bestaat de RPC niet. */
 export const HARTSLAG_MIGRATIE = '0345';
@@ -753,7 +753,7 @@ async function meetHartslag(hartslag, nu, verplicht, herkVerplicht) {
 /**
  * De bewaartermijn van AI-tekst meten (QS8-971). Zelfde drie uitkomsten als de
  * hartslag: boven nul is rood, onleesbaar is ongemeten, en in `uurjobs.yml` ná de
- * uitrol van 0367 is onleesbaar rood.
+ * uitrol van 0401 is onleesbaar rood.
  *
  * @returns {Promise<{ rood: boolean, regels: string[], ongemeten?: string }>}
  */

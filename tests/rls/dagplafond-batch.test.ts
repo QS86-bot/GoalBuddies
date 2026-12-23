@@ -44,7 +44,7 @@ const CYCLUS_START = userCycle(
 ).startDate;
 
 /**
- * De week vóór die cyclus, voor de afvinkingen. Een dag na vandaag wordt sinds 0367
+ * De week vóór die cyclus, voor de afvinkingen. Een dag na vandaag wordt sinds 0418
  * geweigerd met dezelfde 23514, en dan meet de test die trigger en niet het plafond.
  */
 const AFVINKSTART = addDays(CYCLUS_START, -7);

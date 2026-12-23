@@ -1,6 +1,6 @@
 # Een AI-job start binnen een uur na de aanvraag, of nooit
 
-QS8-979, migratie `0367`. Er is geen Edge Function gewijzigd en geen deploy nodig.
+QS8-979, migratie `0399`. Er is geen Edge Function gewijzigd en geen deploy nodig.
 
 ## 1. Wat er misging
 
@@ -30,7 +30,7 @@ Wie dagen spaart, spaart tien jobs per dag. Er was geen bovengrens.
 
 - **Tien verse jobs klaarzetten en ze daarna alle tien starten.** Elke wachtende job telt voor het voorschot van 3 cent, ook als hij meer gaat kosten. 📏 Gemeten: tien jobs aan 8,8 cent kosten 88 cent bij een budget van 30. De meter ziet dat achteraf wel, als de jobs op `done` eindigen. De kop van 0182 noemt ongeveer 43 cent als plafond; dat klopt dus niet. De rij staat in `docs/ENGINEER-REVIEW.md`.
 - **Een mislukte job die wel betaald is.** Kapt het antwoord af op `max_tokens`, dan gooit `vraagClaude()` een fout zonder het verbruik mee te geven. De job staat dan op `failed` zonder bedrag en telt voor 3 cent. Gevonden door de security-review, alleen gelezen in de code.
-- **Een job die op `queued` blijft hangen.** 📏 Gemeten: `vraag_ai_job()` geeft een job van 25 uur oud bij dezelfde vraag terug als `bezig`. De app start een hergebruikte job niet, dus de gebruiker wacht op niets. Dat was al zo. Sinds 0367 mag `vraag_ai_job()` zo'n oude job veilig overslaan, want hij kan nooit meer starten.
+- **Een job die op `queued` blijft hangen.** 📏 Gemeten: `vraag_ai_job()` geeft een job van 25 uur oud bij dezelfde vraag terug als `bezig`. De app start een hergebruikte job niet, dus de gebruiker wacht op niets. Dat was al zo. Sinds 0399 mag `vraag_ai_job()` zo'n oude job veilig overslaan, want hij kan nooit meer starten.
 - **Precies 24 uur.** Een job telt vanaf de aanvraag en niet vanaf de start. Rond de wissel passen er dus hooguit twee dagbudgetten in 24 uur. Dat stapelt niet op.
 
 ## 4. Hoe het getoetst is

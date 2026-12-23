@@ -6,7 +6,7 @@ import { proefCode } from './proefid';
 import { psql, psqlParallel, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * Je week-startdag verzetten met een weekplanstap die al gestart is — QS8-1010, migratie 0369.
+ * Je week-startdag verzetten met een weekplanstap die al gestart is — QS8-1010, migratie 0406.
  *
  * ⚠️⚠️ **De naad: `zet_week_startdag()`, `activeer_weekplanstap()` en `sluit_verstreken_weken_af()`.** Elk van de drie
  *    klopte. Samen zetten ze na een wissel een tweede stap in dezelfde week, en dan kostte een week twee punten.
@@ -97,7 +97,7 @@ function uitkomsten(sql: string): string[] {
     .map((r) => r.slice(1));
 }
 
-describe.skipIf(!beschikbaar)('QS8-1010 — een weekplanstap verhuist mee met de week-startdag (0369)', () => {
+describe.skipIf(!beschikbaar)('QS8-1010 — een weekplanstap verhuist mee met de week-startdag (0406)', () => {
   it.each(ALLE_WISSELS)('$naam: er staat één stap open, en die week kost hooguit één punt', (wissel) => {
     const { oud, nieuw } = wissel;
     const uit = uitkomsten(`
@@ -158,7 +158,7 @@ describe.skipIf(!beschikbaar)('QS8-1010 — een weekplanstap verhuist mee met de
       expect(uit).toEqual(['stap 1', 'verzet', `merk 1:${vorige}`]);
     });
 
-    // De toestand die de code van vóór 0369 kon achterlaten: twee stappen, de eerste op het andere raster.
+    // De toestand die de code van vóór 0406 kon achterlaten: twee stappen, de eerste op het andere raster.
     it('een achtergebleven merkteken op de nieuwe datum laat het verzetten niet mislukken', () => {
       const uit = uitkomsten(`
         ${opzet(wissel)} ${rollover(oud)}

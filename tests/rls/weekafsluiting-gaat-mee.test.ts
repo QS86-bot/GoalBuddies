@@ -7,7 +7,7 @@ import { PSQL_OMGEVING, psql, psqlBasisArgumenten, stackBeschikbaarOfFaal } from
 
 /**
  * Wie zijn account verwijdert, neemt zijn weekafsluitingen mee — QS8-987,
- * migratie 0367. De derde benoemde uitzondering bij domeinregel 7.
+ * migratie 0408. De derde benoemde uitzondering bij domeinregel 7.
  *
  * **De belofte (een eigenschap van het geheel):** na een accountverwijdering
  * staat er nergens meer iets van de vertrekker in een weekafsluiting, ook niet
@@ -174,7 +174,7 @@ async function wachtTot(vraag: string, wat: string): Promise<void> {
 }
 
 /**
- * ⚠️ **De rem maakt de race vast in plaats van zeldzaam.** Anna en Ben reageerden op elkaar. Zonder sectie 3 van 0367
+ * ⚠️ **De rem maakt de race vast in plaats van zeldzaam.** Anna en Ben reageerden op elkaar. Zonder sectie 3 van 0408
  *    wist een vertrekker eerst zijn éígen reactie en daarna die onder zijn weekafsluiting. Een derde sessie houdt Bens
  *    reactie vast. Ben vertrekt als eerste en wacht daarop; dan vertrekt Anna: zij wist haar eigen reactie en wacht op
  *    die van Ben. Laat de rem los, dan krijgt Ben de zijne en wil hij die van Anna: ze wachten op elkaar.

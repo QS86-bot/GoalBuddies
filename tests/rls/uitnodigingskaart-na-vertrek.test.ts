@@ -40,7 +40,7 @@ import { datumOver } from './datums';
  *    wijziging hier een eigen `reason` invoeren, dan wordt blokkeren — dat stil
  *    hoort te zijn (0145) — afleesbaar, en dan hoort deze toets om te vallen.
  *
- * ⚠️ De teller-toets hieronder is op 22-12-2026 vervangen (QS8-975, 0368): de groepsteller kan niemand
+ * ⚠️ De teller-toets hieronder is op 22-12-2026 vervangen (QS8-975, 0417): de groepsteller kan niemand
  *    meer buitensluiten, dus hij toetst nu dat wie eruit is in geen van beide tellers een spoor achterlaat.
  *    📏 Opnieuw geijkt: de wachttak ná de tellers geeft 1 rood, op "weggestuurd liet een spoor achter".
  *    De aantallen hieronder zijn van vóór die vervanging.
@@ -240,7 +240,7 @@ describe.skipIf(!rlsTestsConfigured)('de uitnodigingskaart na een vertrek', () =
 
         const uit = await kaart(f.eigenaar);
         expect(uit, 'een actief lid ziet de kaart van zijn eigen groep niet meer').not.toBeNull();
-        // Sinds 0367 bestaat er ook een kale kaart: een blokkade mag die niet afdwingen.
+        // Sinds 0371 bestaat er ook een kale kaart: een blokkade mag die niet afdwingen.
         expect(uit?.detailed, 'een blokkade maakt de kaart kaal').toBe(true);
         expect((uit?.members as unknown[]).length).toBeGreaterThan(0);
       },
@@ -307,7 +307,7 @@ describe.skipIf(!rlsTestsConfigured)('de uitnodigingskaart na een vertrek', () =
          *    niet" en "jij bent eruit" af te lezen aan wat er achterblijft: zijn eigen
          *    limiet zou eerder vollopen.
          *
-         * ⚠️ Tot 0368 (QS8-975) toetste dit geval of een ánder nog een kaart kreeg na
+         * ⚠️ Tot 0417 (QS8-975) toetste dit geval of een ánder nog een kaart kreeg na
          *    61 aanroepen. Dat kan sindsdien niet meer misgaan (ingelogd telt niet op
          *    de groep), dus die vorm zou altijd groen zijn en niets bewaken.
          */

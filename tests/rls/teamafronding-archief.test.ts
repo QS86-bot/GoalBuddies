@@ -4,14 +4,14 @@ import { adminDb, createTestUser, registreerGroep, removeTestUsers, rlsTestsConf
 import { laatOrganisatieAanmaken } from './organisatie-toelating';
 
 /**
- * Archiveren laat een open afrondaanvraag vervallen — QS8-892 (0368), besluit van Quinten op 13-12-2026.
+ * Archiveren laat een open afrondaanvraag vervallen — QS8-892 (0412), besluit van Quinten op 13-12-2026.
  *
  * De naad: de lijst en het teamdoel blijven in een archief leesbaar (`mag_groep_lezen()`), maar het label en de
- * afrondstand lopen via `is_group_member()`, die een archief niet doorlaat. Zonder 0368 zei de app "niet gevraagd"
+ * afrondstand lopen via `is_group_member()`, die een archief niet doorlaat. Zonder 0412 zei de app "niet gevraagd"
  * terwijl de database een open aanvraag droeg. De belofte is dat database en app hetzelfde zeggen, dus deze test leest
  * de database zelf (de service-rol), niet de RPC.
  *
- * ⚠️ **Met de hand gebroken vóór hij geloofd werd** (📏 13-12-2026, lokale stack): zonder de trigger van 0368 blijft
+ * ⚠️ **Met de hand gebroken vóór hij geloofd werd** (📏 13-12-2026, lokale stack): zonder de trigger van 0412 blijft
  *    `afronding_gevraagd_door` na het archiveren staan en wordt het eerste geval rood.
  */
 

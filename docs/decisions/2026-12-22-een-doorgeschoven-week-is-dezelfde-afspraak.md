@@ -1,13 +1,13 @@
 # Een doorgeschoven week is dezelfde afspraak (QS8-984)
 
-Migratie 0367. Gemeten en gebouwd op 22-12-2026.
+Migratie 0414. Gemeten en gebouwd op 22-12-2026.
 
 ## Wat er misging
 
 📏 Gemeten op de lokale stack met echte JWT's, met week-start maandag en zondag. Een gemiste ritme-week met vloer 1 en
 plafond 5 dagen werd doorgeschoven, daarna diende de eigenaar het plafond in en keurde een buddy het goed:
 
-| Afgevinkte dagen | Punten vóór 0367 | Punten erna |
+| Afgevinkte dagen | Punten vóór 0414 | Punten erna |
 |---|---|---|
 | 0 | +2 | indienen wordt geweigerd |
 | 1 | +2 | +1 (vloer) |

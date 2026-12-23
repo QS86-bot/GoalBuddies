@@ -93,7 +93,7 @@ import { koppelAlsSysteem, psql, stackBeschikbaarOfFaal } from './psql-stack';
  *        detail: een verse rij loopt door de vensterttoets heen zonder iets te
  *        bewijzen. Precies de val die het issue noemt.
  *
- * ⚠️⚠️ **Sinds QS8-987 (0367) maakt mutatie A niets meer rood.** `week_reviews.user_id`
+ * ⚠️⚠️ **Sinds QS8-987 (0408) maakt mutatie A niets meer rood.** `week_reviews.user_id`
  *    staat op `cascade`, dus een accountverwijdering is hier geen UPDATE meer en de
  *    vroege uitgang wordt langs die weg niet geraakt. De eerste test bewaakt de
  *    belofte nog wel; wat hem voor deze tabel laat slagen is nu de foreign key.

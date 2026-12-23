@@ -59,7 +59,7 @@ function opzet(): void {
   psql(`
     insert into auth.users (id, email)
       values ('${GEBRUIKER}', 'race-${GEBRUIKER}@proef.nl');
-    -- Een week begint op de startdag van de eigenaar (0369), en deze toets start hem vandaag.
+    -- Een week begint op de startdag van de eigenaar (0406), en deze toets start hem vandaag.
     update public.profiles set week_start_day = extract(dow from current_date)::smallint
       where id = '${GEBRUIKER}';
     insert into public.goals (id, owner_id, title, status, target_date)

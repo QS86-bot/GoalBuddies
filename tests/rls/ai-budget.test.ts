@@ -433,7 +433,7 @@ describe.skipIf(!rlsTestsConfigured)('het AI-dagbudget telt cent', () => {
   });
 
   /**
-   * QS8-979, migratie 0367. Het budget telt op `created_at` over 24 uur, dus een
+   * QS8-979, migratie 0399. Het budget telt op `created_at` over 24 uur, dus een
    * job die een dag op `queued` stond telt niet meer mee. Hij hoort dan ook niet
    * meer te starten.
    *

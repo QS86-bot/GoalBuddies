@@ -136,7 +136,7 @@ export const BEWUST_ONGESCHREVEN = {
  */
 export const BEWAAKT_BUITEN_DE_APP = {
   ai_teksten_over_termijn:
-    'Telt AI-aanvragen die langer dan de bewaartermijn tekst dragen (QS8-971, 0367), ' +
+    'Telt AI-aanvragen die langer dan de bewaartermijn tekst dragen (QS8-971, 0401), ' +
     'alleen voor `service_role`. Aanroeper is `scripts/uurjobs-controle.mjs`, via de ' +
     'curl-stap in `.github/workflows/uurjobs.yml`.',
   uurjob_hartslag:

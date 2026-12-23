@@ -2,7 +2,7 @@
 
 **Datum:** 23-12-2026
 **Issue:** QS8-981 (gevonden in de securityreview van QS8-867, bevinding L1)
-**Migratie:** `supabase/migrations/0368_een_herberekening_van_de_reeks_neemt_eerst_het_doel.sql` (nummer voorlopig, altijd na 0367 van QS8-963)
+**Migratie:** `supabase/migrations/0404_een_herberekening_van_de_reeks_neemt_eerst_het_doel.sql` (nummer voorlopig, altijd na 0403 van QS8-963)
 
 ## Wat er mis was
 
@@ -14,7 +14,7 @@ uitkomst over de nieuwe heen. De reeks bleef fout tot iets anders hem opnieuw be
 
 Lokale stack (Postgres 16), twee gelijktijdige sessies. Het lichaam van 0354 is daar md5-gelijk aan dat op productie.
 
-| Geval | 0354 | alleen het doel | profiel en doel | plus het profiel vooraf in de verwijdering (0368) |
+| Geval | 0354 | alleen het doel | profiel en doel | plus het profiel vooraf in de verwijdering (0404) |
 |---|---|---|---|---|
 | Weekpas in de laatste seconde van het venster, met de rollover ernaast | reeks 0, hoort 2 | 2 | 2 | 2 |
 | Een gewone goedkeuring, met de rollover ernaast | reeks 2, hoort 3 | 3 | 3 | 3 |
@@ -50,11 +50,11 @@ momentopname.
   doel dan al vast. Het slot is alleen nieuw voor de rollover, en die begint met niets in handen en rekent één doel per
   transactie.
 - **Het bouwt op QS8-963.** Voor de verwijdering en de rollover is de keten nu organisatie → verzoek → groep → profiel →
-  doel → reeks → venster. Deze wijziging kan daarom niet eerder landen dan 0367.
+  doel → reeks → venster. Deze wijziging kan daarom niet eerder landen dan 0403.
 
 📏 Ook onder belasting: twaalf clients die herberekenen, goedkeuren, intrekken, weken afsluiten en weekpassen inzetten
 op negen doelen, vier runs van 13 seconden met 6.300 tot 7.300 transacties. Nul deadlocks, met de herberekening van 0354 en
-met die van 0368. Een
+met die van 0404. Een
 adempauze en een accountverwijdering zaten niet in die belasting; de verwijdering heeft een eigen test.
 
 Voor een nieuwe functie die `herbereken_reeks()` aanroept: neem eerst het profiel, dan het doel, en zet haar in `AANROEPERS` in

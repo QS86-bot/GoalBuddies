@@ -1,4 +1,4 @@
--- 0367_een_accountverwijdering_vergrendelt_eerst_de_organisaties_en_dan_de_groepen.sql — een
+-- 0403_een_accountverwijdering_vergrendelt_eerst_de_organisaties_en_dan_de_groepen.sql — een
 -- accountverwijdering neemt haar organisaties, verzoeken en groepen vooraf, zodat
 -- ze niet meer met 40P01 botst met wie het lid uitzet of het team archiveert (QS8-963).
 --
@@ -103,11 +103,11 @@ begin
    order by o.id
      for no key update;
 
-  -- ⚠️⚠️ QS8-963 (0367): **en dan de rest van de keten: organisatie, verzoek,
+  -- ⚠️⚠️ QS8-963 (0403): **en dan de rest van de keten: organisatie, verzoek,
   --    groep.** Wie een lid uit een groep haalt of een organisatie archiveert,
   --    neemt eerst de organisatie of de groep (`for update`) en daarna een rij
   --    van dat lid. De cascade hieronder deed het andersom en brak met 40P01.
-  --    De uitleg en de meting staan in de kop van 0367.
+  --    De uitleg en de meting staan in de kop van 0403.
   --
   --    `for key share` is wat de foreign keys onderweg toch al nemen. ⚠️ Niet
   --    zwaarder: `slaap_stille_groepen()` houdt meerdere groepen ongeordend vast.

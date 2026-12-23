@@ -1,4 +1,4 @@
--- 0367_een_dag_of_week_die_nog_niet_begonnen_is_telt_niet.sql — vooruit afvinken en vooruit indienen worden geweigerd (QS8-944)
+-- 0418_een_dag_of_week_die_nog_niet_begonnen_is_telt_niet.sql — vooruit afvinken en vooruit indienen worden geweigerd (QS8-944)
 --
 -- ROLLBACK-PAD:
 --   drop trigger if exists completions_begonnen on public.completions;
@@ -88,7 +88,7 @@ begin
   if v_uid is not null and new.local_date > eigenaarsdatum(v_eigenaar) then
     raise exception 'Deze dag is nog niet begonnen'
       using errcode = 'check_violation',
-            hint = 'local_date mag niet na vandaag liggen, in de tijdzone van de eigenaar; zie 0367.';
+            hint = 'local_date mag niet na vandaag liggen, in de tijdzone van de eigenaar; zie 0418.';
   end if;
 
   return new;
@@ -98,7 +98,7 @@ $$;
 comment on function public.afvinking_binnen_de_cyclus() is
   'Weigert een dagafvinking buiten de zeven dagen van het weekdoel, en een afvinking '
   'op een dag na vandaag in de tijdzone van de eigenaar (eigenaarsdatum). Zwijgt als de '
-  'invoerder niet de eigenaar is: dan weigert de policy (0367).';
+  'invoerder niet de eigenaar is: dan weigert de policy (0418).';
 
 revoke all on function public.afvinking_binnen_de_cyclus()
   from public, anon, authenticated;
@@ -140,7 +140,7 @@ begin
   if start_datum > eigenaarsdatum(v_eigenaar) then
     raise exception 'Deze week is nog niet begonnen'
       using errcode = 'check_violation',
-            hint = 'Een week is in te dienen vanaf haar eerste dag, in de tijdzone van de eigenaar; zie 0367.';
+            hint = 'Een week is in te dienen vanaf haar eerste dag, in de tijdzone van de eigenaar; zie 0418.';
   end if;
 
   return new;
@@ -160,6 +160,6 @@ create trigger completions_begonnen
 
 comment on function public.pin_completion_cycle() is
   'De cyclus van een voltooiing komt uit het weekdoel. Voorkomt backdating van een '
-  'gemiste week. Vooruitscoren houdt voltooiing_niet_vooruit() tegen (0367).';
+  'gemiste week. Vooruitscoren houdt voltooiing_niet_vooruit() tegen (0418).';
 
 commit;

@@ -31,7 +31,7 @@ laatste stond niet in het issue.
   "Achteraf ingesteld" uit af. Zonder rest houdt de rij ook haar `id`.
 - Heen en terug verzetten in dezelfde week geeft dezelfde weken terug.
 
-⚠️ Sinds 0368 (QS8-1009) verhuist een open weekdoel dat al voor volgende week klaarstaat zelf mee, en houdt het dus geen
+⚠️ Sinds 0405 (QS8-1009) verhuist een open weekdoel dat al voor volgende week klaarstaat zelf mee, en houdt het dus geen
 rest meer vast. Zie `docs/decisions/2026-12-23-een-klaargezet-weekdoel-verhuist-mee-met-je-startdag.md`.
 
 ## IJking

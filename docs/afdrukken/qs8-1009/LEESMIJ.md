@@ -10,4 +10,4 @@ De lijst met adempauzes op het doelscherm, 390 breed, dubbele pixeldichtheid. Dr
 **Wat dit is:** de echte webexport van deze branch in Chromium, met de klok op die dagen gezet.
 
 **Wat dit niet is:** er zit geen Supabase achter; doel en pauzes zijn nagebootst. iOS en Android zijn niet gemeten. Het
-meeverhuizen van een weekdoel (migratie 0368) verandert niets aan een scherm of tekst.
+meeverhuizen van een weekdoel (migratie 0405) verandert niets aan een scherm of tekst.

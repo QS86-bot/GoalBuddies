@@ -3,7 +3,7 @@
 **Datum:** 23-12-2026
 **Issue:** QS8-987
 **Besluit:** Quinten, 22-12-2026 (wissen) en 23-12-2026 (drie meerkeuzevragen, alle drie optie a), via Orchestrator B
-**Migratie:** 0367 (voorlopig nummer; wie als tweede merget, hernummert)
+**Migratie:** 0408 (voorlopig nummer; wie als tweede merget, hernummert)
 
 ## Wat er besloten is
 

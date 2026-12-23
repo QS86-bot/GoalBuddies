@@ -203,7 +203,7 @@ describe('de uitnodigingspagina — de vier gevallen van QS8-708', () => {
   });
 });
 
-describe('de uitnodigingspagina — een vaak geopende link (QS8-975, 0368)', () => {
+describe('de uitnodigingspagina — een vaak geopende link (QS8-975, 0417)', () => {
   // ⚠️ De naad tussen databaseantwoord en scherm. De RLS-suite bewijst dat er een kaart zonder
   //    ledental komt; hier staat dat de bezoeker daar ook echt iets mee kan.
   const ZUINIG = {

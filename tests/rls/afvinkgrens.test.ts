@@ -98,7 +98,7 @@ describe.skipIf(!rlsTestsConfigured)('de grens om je eigen afvinkingen', () => {
         goal_id: doel.data.id,
         title: 'AFVINKGRENS week',
         // Drie dagen terug, zodat er voorbije dagen in de week zitten: een dag na
-        // vandaag wordt sinds 0367 geweigerd.
+        // vandaag wordt sinds 0418 geweigerd.
         cycle_start_date: addDays(vandaag, -3),
         ceiling_days: 5,
       })

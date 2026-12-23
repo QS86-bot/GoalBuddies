@@ -1,4 +1,4 @@
--- 0367_een_foutmelding_over_een_goedkeuring_straf_of_weekafsluiting_vertelt_een_ander_niets.sql — een ander krijgt op `completion_approvals`, `commitments` en `week_reviews` één antwoord (QS8-994)
+-- 0416_een_foutmelding_over_een_goedkeuring_straf_of_weekafsluiting_vertelt_een_ander_niets.sql — een ander krijgt op `completion_approvals`, `commitments` en `week_reviews` één antwoord (QS8-994)
 --
 -- ROLLBACK-PAD:
 --   Zet `fill_approval_subject()` terug naar 0275 §1, `bewaak_begunstigde()` naar 0343 §5 en
@@ -43,7 +43,7 @@
 --    verandert niet. Zonder sessie (`service_role`) blijft elke melding zoals hij was.
 --
 -- ⚠️ De vier lichamen zijn woordelijk de gedéployde (`pg_get_functiondef()` op de lokale stack
---    van `main`), plus de regels die `0367`, `v_client` of `v_ander` noemen,
+--    van `main`), plus de regels die `0416`, `v_client` of `v_ander` noemen,
 --    en blok 1c in `bewaak_teamstraf()`.
 --
 -- Idempotent: alleen `create or replace`.
@@ -63,7 +63,7 @@ $$;
 
 comment on function public.weiger_zoals_de_policy(text) is
   'Weigert met precies de code en de tekst van de RLS-policy. Voor before-triggers: die antwoorden '
-  'vóór de policy, en elk eigen antwoord is dan een leespad (0367). Niet uitvoerbaar voor clients.';
+  'vóór de policy, en elk eigen antwoord is dan een leespad (0416). Niet uitvoerbaar voor clients.';
 
 revoke all on function public.weiger_zoals_de_policy(text) from public, anon, authenticated;
 
@@ -150,7 +150,7 @@ begin
       where c.id = new.completion_id
         and c.superseded_by is not null
     ) then
-      -- Alleen wie zelf in deze groep zit, mag weten dat er opnieuw is ingediend (0367).
+      -- Alleen wie zelf in deze groep zit, mag weten dat er opnieuw is ingediend (0416).
       if v_client and not is_group_member(new.group_id) then
         perform weiger_zoals_de_policy('completion_approvals');
       end if;
@@ -174,7 +174,7 @@ as $$
 declare
   v_verdwenen boolean := false;
   v_uid uuid := (select auth.uid());
-  -- 0367: een sessie van iemand die niet de eigenaar van dit doel is.
+  -- 0416: een sessie van iemand die niet de eigenaar van dit doel is.
   v_ander boolean := v_uid is not null
     and not exists (select 1 from goals g where g.id = new.goal_id and g.owner_id = v_uid);
 begin
@@ -288,7 +288,7 @@ create or replace function public.bewaak_week_review_periode()
 as $$
 declare
   v_huddledag smallint;
-  -- 0367: een sessie van iemand die geen actief lid van deze groep is.
+  -- 0416: een sessie van iemand die geen actief lid van deze groep is.
   v_ander boolean := (select auth.uid()) is not null and not is_group_member(new.group_id);
 begin
   -- ⚠️⚠️ **Een opruimactie is geen nieuwe weekafsluiting.** `on delete set null`
@@ -383,7 +383,7 @@ begin
     if new.periode_start is not null and new.beneficiary_group_id is not null then
       v_fout := true;
     end if;
-    -- 1c. 0367: een eigenaar die zelf niet meer in het team zit, houdt zijn aandeel. Hij kreeg
+    -- 1c. 0416: een eigenaar die zelf niet meer in het team zit, houdt zijn aandeel. Hij kreeg
     --     42501 voor een getuige in het team en deze uitleg voor ieder ander, en kon zo zien
     --     wie er nog in zit. De policy weigert die getuige toch al; nu is het antwoord gelijk.
     if v_uid = v_eigenaar and new.beneficiary_user_id is not null

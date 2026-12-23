@@ -1,5 +1,5 @@
 /**
- * Het AI-dagbudget geldt ook op het moment dat een job start — QS8-1004, 0367.
+ * Het AI-dagbudget geldt ook op het moment dat een job start — QS8-1004, 0402.
  *
  * ⚠️ **De belofte is een bedrag en geen aantal**: wat er gestart is kost hoogstens
  *    het budget plus één dure job. `vraag_ai_job()` toetst de aanvraag, de Doelcoach

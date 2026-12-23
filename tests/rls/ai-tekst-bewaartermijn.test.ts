@@ -7,7 +7,7 @@ import { psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
  * QS8-971 — de tekst van een AI-aanvraag blijft 30 dagen staan, het bedrag blijft
- * (migratie 0367, besluit Quinten 22-12-2026).
+ * (migratie 0401, besluit Quinten 22-12-2026).
  *
  * ⚠️ De naden: de wisser naast de poort (`vraag_ai_job()` als gebruiker), naast de
  *    claim van de Doelcoach (als `service_role`), en naast de planning (het

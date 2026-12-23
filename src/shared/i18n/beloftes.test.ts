@@ -554,7 +554,7 @@ describe('de bevestiging bij het zoeken van buddy’s (QS8-233, security-review 
   });
 });
 
-describe('de melding "te druk" op een uitnodiging (QS8-975, 0368)', () => {
+describe('de melding "te druk" op een uitnodiging (QS8-975, 0417)', () => {
   // ⚠️ De teller is van de gebruiker en niet van de link: alleen wie zelf boven de 60 per uur zit leest dit.
   //    Dat `fetchUitnodiging()` precies deze sleutel gebruikt, toetst `uitnodiging-limiet.test.ts`.
   it('legt het bij de lezer en niet bij de uitnodiging, en zegt dat de link geldig blijft', () => {

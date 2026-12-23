@@ -1,4 +1,4 @@
--- 0367_een_weekafsluiting_gaat_mee_met_het_account.sql — wie zijn account
+-- 0408_een_weekafsluiting_gaat_mee_met_het_account.sql — wie zijn account
 -- verwijdert, neemt zijn weekafsluitingen mee, met de reacties eronder en de
 -- reacties die hij bij anderen schreef (QS8-987).
 --
@@ -67,7 +67,7 @@ alter table public.week_reviews add constraint week_reviews_user_id_fkey
 
 comment on column public.week_reviews.user_id is
   'De schrijver. Verwijdert hij zijn account, dan gaat de weekafsluiting mee, met '
-  'de reacties eronder (QS8-987, 0367). NULL kan alleen op een rij van vóór 0367.';
+  'de reacties eronder (QS8-987, 0408). NULL kan alleen op een rij van vóór 0408.';
 
 alter table public.week_review_replies drop constraint if exists week_review_replies_author_id_fkey;
 alter table public.week_review_replies add constraint week_review_replies_author_id_fkey
@@ -75,7 +75,7 @@ alter table public.week_review_replies add constraint week_review_replies_author
 
 comment on column public.week_review_replies.author_id is
   'De schrijver. Verwijdert hij zijn account, dan gaat de reactie mee (QS8-987, '
-  '0367). NULL kan alleen op een rij van vóór 0367.';
+  '0408). NULL kan alleen op een rij van vóór 0408.';
 
 -- ---------------------------------------------------------------------------
 -- 3. De reacties vooraf, in vaste volgorde (zie de kop)

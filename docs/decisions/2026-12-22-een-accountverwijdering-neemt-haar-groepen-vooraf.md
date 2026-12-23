@@ -2,7 +2,7 @@
 
 **Datum:** 22-12-2026
 **Issue:** QS8-963 (gevonden in de securityreview van QS8-892, bevinding M1)
-**Migratie:** `supabase/migrations/0367_een_accountverwijdering_vergrendelt_eerst_de_organisaties_en_dan_de_groepen.sql` (nummer voorlopig)
+**Migratie:** `supabase/migrations/0403_een_accountverwijdering_vergrendelt_eerst_de_organisaties_en_dan_de_groepen.sql` (nummer voorlopig)
 
 ## Wat er mis was
 
@@ -14,7 +14,7 @@ Er ging niets verloren, maar iemand kreeg een onbegrijpelijke fout.
 
 Lokale stack op `main` (369 migraties), twee sessies en een rem die de verwijdering halverwege laat stilstaan.
 
-| Tegenspeler | Voorwaarde | 0322 | alleen groepen vooraf | 0367 |
+| Tegenspeler | Voorwaarde | 0322 | alleen groepen vooraf | 0403 |
 |---|---|---|---|---|
 | `archiveer_organisatie()` | open afrondaanvraag | 40P01 | 40P01 | goed |
 | `zet_organisatielid_uit()` | open afrondaanvraag | 40P01 | 40P01 | goed |

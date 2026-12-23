@@ -13,7 +13,7 @@ import {
 const SETUP_TIMEOUT = 180_000;
 const TEST_TIMEOUT = 60_000;
 
-/** Het plafond uit migratie 0131 en 0368: 60 per uur, anoniem per groep en ingelogd per gebruiker. */
+/** Het plafond uit migratie 0131 en 0417: 60 per uur, anoniem per groep en ingelogd per gebruiker. */
 const LIMIET = 60;
 
 /**
@@ -38,7 +38,7 @@ const LIMIET = 60;
  *    gewoon werkt. Die verwarring is stil: er komt geen foutmelding, en de
  *    uitnodiger ziet niets.
  *
- * ⚠️⚠️ **Sinds 0368 (QS8-975) is er een derde helft: niemand sluit een ander
+ * ⚠️⚠️ **Sinds 0417 (QS8-975) is er een derde helft: niemand sluit een ander
  *    buiten.** De teller was per groep gedeeld, dus 61 anonieme aanroepen legden
  *    de uitnodiging een uur stil. Boven de limiet krijgt een oningelogde bezoeker
  *    nu een kaart zonder ledental; een ingelogde telt op zijn eigen teller.
@@ -152,7 +152,7 @@ describe.skipIf(!rlsTestsConfigured)('invite_preview heeft een limiet (0131)', (
       expect(zuinig).not.toHaveProperty('limiet_bereikt');
 
       // ⚠️ Op de sleutels en niet op een lijstje velden: komt er een veld bij op de gewone
-      //    kaart (0367, `ruim_standaard` van QS8-925), dan wordt dit rood tot het hier ook staat.
+      //    kaart (0371, `ruim_standaard` van QS8-925), dan wordt dit rood tot het hier ook staat.
       const { member_count: _aantal, ...zonderAantal } = laatste ?? {};
       expect(zuinig).toEqual(zonderAantal);
     },

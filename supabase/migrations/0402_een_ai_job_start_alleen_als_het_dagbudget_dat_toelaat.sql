@@ -1,4 +1,4 @@
--- 0367_een_ai_job_start_alleen_als_het_dagbudget_dat_toelaat.sql — het dagbudget
+-- 0402_een_ai_job_start_alleen_als_het_dagbudget_dat_toelaat.sql — het dagbudget
 -- wordt ook bij de start van een AI-job getoetst, en niet alleen bij de aanvraag
 -- (QS8-1004)
 --

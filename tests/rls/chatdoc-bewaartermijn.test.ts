@@ -185,7 +185,7 @@ describe.runIf(beschikbaar)('de bewaartermijn van een document (0250)', () => {
     //    `bijlage_bewaartermijn()`, en er is geen tweede functie meer die stil
     //    kan afwijken.
     //
-    // ⚠️ `ai_tekst_bewaartermijn()` (0367, QS8-971) gaat over de tekst van
+    // ⚠️ `ai_tekst_bewaartermijn()` (0401, QS8-971) gaat over de tekst van
     //    AI-aanvragen en niet over bijlagen. Bij naam, zodat een derde nog steeds
     //    rood is.
     expect(

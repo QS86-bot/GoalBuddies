@@ -1,4 +1,4 @@
--- 0367_een_mijlpaal_wordt_per_groep_hooguit_een_keer_gemeld.sql — een teruggezette
+-- 0409_een_mijlpaal_wordt_per_groep_hooguit_een_keer_gemeld.sql — een teruggezette
 -- en opnieuw gehaalde mijlpaal geeft de groep geen tweede bericht (QS8-986,
 -- besluit Quinten 23-12-2026: V1 = a, V2 = a).
 --

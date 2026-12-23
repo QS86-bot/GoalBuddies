@@ -1352,7 +1352,7 @@ describe.runIf(rlsTestsConfigured)('Q-TODO besluiten', () => {
         // ⚠️ **Dit stond hier tot QS8-987 andersom**, op grond van 0035: de
         //    weekafsluiting bleef naamloos staan zodat de reacties van buddy's
         //    niet verdwenen. Quinten heeft dat op 22 en 23-12-2026 omgedraaid
-        //    (migratie 0367): "wat zat tegen" kan over gezondheid gaan. De
+        //    (migratie 0408): "wat zat tegen" kan over gezondheid gaan. De
         //    grenzen staan in `weekafsluiting-gaat-mee.test.ts`; hier loopt
         //    dezelfde belofte langs de echte clientweg.
         const { data, error } = await adminDb()

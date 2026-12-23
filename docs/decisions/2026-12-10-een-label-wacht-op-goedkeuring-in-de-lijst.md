@@ -40,5 +40,5 @@ De review gaf akkoord, zonder Kritiek, Hoog of Middel. Er waren drie Laag-punten
 2. **De volgorde van uitrollen.** Komt de frontend vóór 0365 op productie, dan faalt elke lijst stil zonder label,
    met een melding in Sentry per bladzijde. **0365 moet vóór de frontend uit**; dat staat ook in de PR.
 3. **Een gearchiveerde teamgroep.** De lijst is daar zichtbaar, maar het label niet, terwijl een aanvraag in de
-   database open kon blijven staan. Dossierrij QS8-892; sinds 0368 vervalt hij bij het archiveren
+   database open kon blijven staan. Dossierrij QS8-892; sinds 0412 vervalt hij bij het archiveren
    (`docs/decisions/2026-12-13-archiveren-laat-een-afrondaanvraag-vervallen.md`).

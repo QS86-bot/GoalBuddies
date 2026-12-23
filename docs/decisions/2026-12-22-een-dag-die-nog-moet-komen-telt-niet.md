@@ -1,12 +1,12 @@
 # Een dag of week die nog moet komen telt niet (QS8-944)
 
-Migratie 0367. Besluit Quinten op 22-12-2026, bouw op dezelfde dag.
+Migratie 0418. Besluit Quinten op 22-12-2026, bouw op dezelfde dag.
 
 ## Wat er misging
 
 📏 Gemeten op 22-12-2026 (dinsdag), als ingelogde gebruiker op de lokale stack:
 
-| Geval | Uitkomst vóór 0367 |
+| Geval | Uitkomst vóór 0418 |
 |---|---|
 | woensdag t/m zondag afvinken en meteen indienen | `ceiling`, na goedkeuring +2 |
 | hetzelfde voor de week die de maandag erna begint | `ceiling`, na goedkeuring +2 |
@@ -36,7 +36,7 @@ kolom leest. Een zone die achterloopt op de werkelijkheid, loopt aan beide kante
 - **Na een reis naar het westen** kan de lopende week lokaal nog moeten beginnen. Indienen lukt weer zodra ze begint.
 - **Een gewone week op haar eerste dag indienen mag.** Wie zijn weekdoel op maandag haalt, is klaar.
 - **Achteraf afvinken blijft kunnen**, ook een hele voorbije week in één keer. Afvinken is een eigen verklaring en een
-  buddy keurt goed. 0367 stopt vooruit scoren, niet verzinnen.
+  buddy keurt goed. 0418 stopt vooruit scoren, niet verzinnen.
 - **`service_role` valt buiten de toekomsttoets**, zoals in 0198.
 
 Opnieuw indienen (`dien_opnieuw_in()`) wordt ook geweigerd, maar met de algemene zin "Opnieuw indienen lukte niet.". Die

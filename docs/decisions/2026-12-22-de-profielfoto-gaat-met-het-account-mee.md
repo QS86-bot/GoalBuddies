@@ -1,6 +1,6 @@
 # De profielfoto gaat met het account mee
 
-**Datum:** 22-12-2026 · **Issue:** QS8-970 · **Migratie:** 0367
+**Datum:** 22-12-2026 · **Issue:** QS8-970 · **Migratie:** 0413
 
 ## De meting
 

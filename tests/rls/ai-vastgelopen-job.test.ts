@@ -5,7 +5,7 @@ import { adminDb, createTestUser, removeTestUsers, rlsTestsConfigured, type Test
 
 /**
  * Een AI-job die is blijven hangen, blokkeert dezelfde vraag hoogstens een uur
- * (QS8-1005, migratie 0367, besluit Quinten 23-12-2026).
+ * (QS8-1005, migratie 0400, besluit Quinten 23-12-2026).
  *
  * ⚠️ De naad: aanvragen als gebruiker langs `vraag_ai_job()`, en claimen met de
  *    update van `weigerOfClaim()` in `doelcoach/index.ts`, als `service_role`. Wat

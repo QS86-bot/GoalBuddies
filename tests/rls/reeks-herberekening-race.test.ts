@@ -10,12 +10,12 @@ import { PSQL_OMGEVING, psql, psqlBasisArgumenten, stackBeschikbaarOfFaal } from
  *
  * De naad: de rollover roept `herbereken_reeks()` rechtstreeks aan, terwijl een weekpas of een goedkeuring dezelfde
  * reeks in haar eigen transactie herrekent. Op 0354 las de rollover eerst en wachtte ze daarna pas, op de rij in
- * `user_streaks`. Dan schreef ze haar oude uitkomst over de nieuwe heen. Sinds 0368 neemt de functie eerst het profiel
+ * `user_streaks`. Dan schreef ze haar oude uitkomst over de nieuwe heen. Sinds 0404 neemt de functie eerst het profiel
  * en het doel, en leest ze pas daarna.
  *
  * ⚠️ **De andere helft is dat er geen nieuwe 40P01 bij komt.** Vijf SQL-functies roepen haar aan. Ze houden profiel en
  *    doel dan al vast, dus voor hen is het geen nieuw slot. Komt er een aanroeper bij, dan wordt de lijst rood en hoort
- *    hij in `AANROEPERS`. De verwijdering en de drie stappen van de rollover nemen sinds 0368 het profiel vóór het doel.
+ *    hij in `AANROEPERS`. De verwijdering en de drie stappen van de rollover nemen sinds 0404 het profiel vóór het doel.
  *
  * ⚠️ **Met de hand gebroken vóór hij geloofd werd** (📏 23-12-2026, lokale stack, telkens daarna het origineel terug):
  *
@@ -23,7 +23,7 @@ import { PSQL_OMGEVING, psql, psqlBasisArgumenten, stackBeschikbaarOfFaal } from
  *       en de goedkeuring (2 in plaats van 3).
  *    2. Alleen het slot op het profiel weg → rood: `herbereken_reeks()` "in de cascade" en de badge, op `40P01`.
  *    3. De twee regels omgekeerd → rood: `herbereken_reeks()` "in de cascade", op `40P01`.
- *    4. `verwijder_mijn_account()` van 0367 → vier rood: de drie "na het archiveren van een sologroep" en de badge.
+ *    4. `verwijder_mijn_account()` van 0403 → vier rood: de drie "na het archiveren van een sologroep" en de badge.
  *       `sluit_verstreken_weken_af()` van 0354 of `keur_vastgelopen_goedkeuringen_goed()` van 0267 → rood: telkens haar
  *       eigen twee gevallen.
  *    5. In de verwijdering ook `auth.users` vooraf op slot → rood: de badge.

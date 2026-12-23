@@ -1,6 +1,6 @@
 # AI-tekst heeft een bewaartermijn van dertig dagen
 
-**Datum:** 22-12-2026 · **Issue:** QS8-971 · **Migratie:** `0367` · **Besluit:** Quinten, 22-12-2026
+**Datum:** 22-12-2026 · **Issue:** QS8-971 · **Migratie:** `0401` · **Besluit:** Quinten, 22-12-2026
 
 ## 1. Wat er misging
 

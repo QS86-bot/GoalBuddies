@@ -637,11 +637,11 @@ al wel, maar houdt een oude app zijn oude antwoord. Er zijn geen nieuwe typen no
    aanroepbare definer-functies met vier omhoog.
 4. 0398 (QS8-948, meldpad voor de afspraak) gaat in dezelfde ronde, direct na 0397 en vóór de deploy.
 
-### 2.5j Een weekafsluiting gaat mee met het account (QS8-987, migratie 0367) — volgorde
+### 2.5j Een weekafsluiting gaat mee met het account (QS8-987, migratie 0408) — volgorde
 
-⚠️ **0367 vóór `deploy-web`.** Het verwijderscherm zegt dat je weekafsluitingen en de reacties verdwijnen.
-Zonder 0367 blijven ze naamloos staan. Vanaf 0367 wist een accountverwijdering ook tekst van anderen, en die
-komt alleen uit een back-up terug. Tel vlak vóór de migratie de rijen die al naamloos zijn, want 0367 ruimt
+⚠️ **0408 vóór `deploy-web`.** Het verwijderscherm zegt dat je weekafsluitingen en de reacties verdwijnen.
+Zonder 0408 blijven ze naamloos staan. Vanaf 0408 wist een accountverwijdering ook tekst van anderen, en die
+komt alleen uit een back-up terug. Tel vlak vóór de migratie de rijen die al naamloos zijn, want 0408 ruimt
 die niet op:
 
 ```sql
@@ -837,7 +837,7 @@ het raakt het hele AVG-verwijderpad:
   uur. ⚠️ **Volgorde van uitrollen: eerst de migratie, dan `rollover`** — de nieuwe
   rollover roept een functie aan die zonder de migratie niet bestaat (een fout per
   uur in Sentry, geen schade);
-  Sinds `0367` (QS8-970) geldt hetzelfde voor de **profielfoto**:
+  Sinds `0413` (QS8-970) geldt hetzelfde voor de **profielfoto**:
   `verlopen_avatars()` wijst de foto van een account zonder profiel aan en dezelfde
   pas wist hem. ⚠️ Ook hier eerst de migratie, dan `rollover`. **De eerste run wist
   de foto's van álle eerder verwijderde accounts, en dat is niet terug te draaien**
@@ -1300,16 +1300,16 @@ drie Vault-geheimen en `CRON_SECRET` staan er), en `koppelen` is gedeployd en PR
 en de objecten terug naar hun vorige vorm (`roep_uurjob_aan()` uit 0345, het slot en het venster uit 0349, de hartslag uit 0350). Zet de cron in `koppelen.yml`
 dan terug op elk uur (`45 * * * *`). Die haalt dan het ritme van QS8-835.
 
-## 2.12 AI-tekst wissen na 30 dagen (QS8-971, migratie 0367)
+## 2.12 AI-tekst wissen na 30 dagen (QS8-971, migratie 0401)
 
-⚠️⚠️ **Toepassen is wissen.** Binnen een uur na 0367, op :20, leegt `pg_cron` de tekst
+⚠️⚠️ **Toepassen is wissen.** Binnen een uur na 0401, op :20, leegt `pg_cron` de tekst
 van elke AI-aanvraag ouder dan 30 dagen. Dat is alleen terug te halen uit een dump van
 vooraf. Er is geen Edge Function en geen geheim bij nodig.
 
 | # | Stap | Verwachte uitkomst |
 | --- | --- | --- |
-| 1 | Vóór 0367: `select count(*), sum(cost_cents) from public.ai_jobs;` en noteer het | Op 22-12-2026 was dat 2 rijen en 4,4181 cent. |
-| 2 | 0367 toepassen via §2.2b | `select schedule from cron.job where jobname = 'wis-oude-ai-teksten';` geeft `20 * * * *`. |
+| 1 | Vóór 0401: `select count(*), sum(cost_cents) from public.ai_jobs;` en noteer het | Op 22-12-2026 was dat 2 rijen en 4,4181 cent. |
+| 2 | 0401 toepassen via §2.2b | `select schedule from cron.job where jobname = 'wis-oude-ai-teksten';` geeft `20 * * * *`. |
 | 3 | Na de eerste :20: `select public.ai_teksten_over_termijn();` en de query van stap 1 opnieuw | `0`, en hetzelfde aantal rijen met hetzelfde bedrag. |
 | 4 | `supabase/uitgerold.json` bijwerken en `npm run types:db` | Vanaf dan is een onleesbare telling rood in `uurjobs.yml`. |
 
@@ -1318,12 +1318,12 @@ vooraf. Er is geen Edge Function en geen geheim bij nodig.
 Loopt hij en blijft de telling boven nul, dan is er een achterstand van meer dan 5000
 rijen per uur of draagt een rij tekst die de wisser niet ziet.
 
-**Rollback:** de `ROLLBACK-PAD`-kop van 0367. Die stopt het wissen; gewiste tekst komt
+**Rollback:** de `ROLLBACK-PAD`-kop van 0401. Die stopt het wissen; gewiste tekst komt
 er niet mee terug.
-## 2.13 De dagtellers van verwijderde accounts — migratie 0367 (QS8-988)
+## 2.13 De dagtellers van verwijderde accounts — migratie 0407 (QS8-988)
 
 ⚠️⚠️ **Deze migratie wist rijen, en dat is onomkeerbaar.** Besluit van Quinten, 23-12-2026: alle wezen gaan weg, ook als
-het er meer dan 43 zijn. Het nummer 0367 is voorlopig (QS8-318).
+het er meer dan 43 zijn. Het nummer 0407 is voorlopig (QS8-318).
 
 | # | Stap | Verwachte uitkomst |
 | --- | --- | --- |

@@ -6,7 +6,7 @@ import { adminDb, createTestUser, koppelDoel, removeTestUsers, rlsTestsConfigure
 
 /**
  * Een foutmelding over een goedkeuring, straf of weekafsluiting vertelt een ander niets
- * — QS8-994, migratie 0367.
+ * — QS8-994, migratie 0416.
  *
  * ⚠️ **De belofte is "altijd hetzelfde antwoord" en niet "geen gevoelig woord".** Een
  *    before-trigger antwoordt vóór de policy, en elk verschil tussen twee pogingen is dan het

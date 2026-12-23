@@ -7,7 +7,7 @@ import { psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
  * De belofte: **wie zijn account verwijdert, is ook zijn profielfoto kwijt** —
- * QS8-970, 0367.
+ * QS8-970, 0413.
  *
  * De keten heeft twee helften: `verlopen_avatars()` wijst het pad aan en de
  * rollover wist het met `storage.remove()`. De lokale stack heeft geen

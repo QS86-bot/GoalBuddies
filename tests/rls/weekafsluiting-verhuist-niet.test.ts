@@ -25,7 +25,7 @@
  *      die Carol dan wél ziet, en user_id/group_period_start. Beide must-allows
  *      blijven groen.
  *   B  de NULL-uitzondering uit de pin halen  -> 1 rood: alléén het opruimpad van
- *      een verwijderd profiel. ⚠️ Sinds 0367 (QS8-987) maakt B niets meer rood: de
+ *      een verwijderd profiel. ⚠️ Sinds 0408 (QS8-987) maakt B niets meer rood: de
  *      foreign key staat op `cascade` en gebruikt die uitzondering niet meer.
  *   C  `revoke select on week_review_replies from authenticated` -> was groen,
  *      is nu rood. De belofte-test keek naar een leeg lijstje en niet naar de
@@ -170,7 +170,7 @@ describe.runIf(rlsTestsConfigured)('een weekafsluiting verhuist niet naar een an
 
   /**
    * ⚠️ **De tweede must-allow: een profiel verwijderen botst niet met de pin.** Tot
-   *    0367 (QS8-987) stond de foreign key op `set null`, en was dit een UPDATE die
+   *    0408 (QS8-987) stond de foreign key op `set null`, en was dit een UPDATE die
    *    langs de NULL-uitzondering in de pin moest. Nu is het een cascade en gaat de
    *    weekafsluiting mee. Mutatie B uit de kop maakt hier dus niets meer rood.
    */

@@ -755,7 +755,7 @@ async function handelVastgelopenGoedkeuringenAf(db: Db): Promise<number> {
 //    de cascade wordt op productie met 42501 geweigerd — en deze pas haalt hem
 //    met `storage.remove()` weg. De RPC geeft alleen objecten waarvan de
 //    eigenaar geen profiel meer heeft.
-// ⚠️ **`avatars` erbij sinds QS8-970 (0367)**, met dezelfde toets: alleen de
+// ⚠️ **`avatars` erbij sinds QS8-970 (0413)**, met dezelfde toets: alleen de
 //    profielfoto van een eigenaar zonder profiel.
 async function verlopenPaden(db: Db, emmer: Emmer) {
   if (emmer === 'avatars') return await db.rpc('verlopen_avatars', { p_limiet: BIJLAGE_PAS_LIMIET });

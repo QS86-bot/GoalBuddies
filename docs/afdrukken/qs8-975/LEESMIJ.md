@@ -1,7 +1,7 @@
 # Afdrukken van de uitnodiging zonder account — QS8-975
 
 Gemaakt op 22-12-2026 met de webexport van deze tak, Chromium, breedte 390 en 1280 px, schaal 2, licht en donker. De
-antwoorden komen van de lokale stack met migratie 0368, zonder account.
+antwoorden komen van de lokale stack met migratie 0417, zonder account.
 
 | bestand | wat |
 |---|---|

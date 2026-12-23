@@ -1,4 +1,4 @@
--- 0369_een_weekplanstap_verhuist_mee_met_de_week_startdag.sql — na het verzetten van je startdag komt er geen
+-- 0406_een_weekplanstap_verhuist_mee_met_de_week_startdag.sql — na het verzetten van je startdag komt er geen
 -- tweede weekplanstap in dezelfde week (QS8-1010, besluit Quinten 23-12-2026).
 --
 -- ROLLBACK-PAD:
@@ -227,7 +227,7 @@ begin
         set ends_cycle = greatest(breathers.ends_cycle, excluded.ends_cycle);
     end loop;
 
-    -- ⚠️ De lopende week én de volgende (QS8-1009, 0368), elk naar haar eigen nieuwe
+    -- ⚠️ De lopende week én de volgende (QS8-1009, 0405), elk naar haar eigen nieuwe
     --    week: evenveel dagen verder, dus nooit twee weken op een hoop. Verder dan de
     --    volgende week bestaat niet (`weekdoel_cyclus_klopt()`, 0198). ⚠️ Deze twee
     --    datums horen gelijk te zijn aan die in `v_blijft` hierboven.
@@ -242,10 +242,10 @@ begin
 
     get diagnostics v_verzet = row_count;
 
-    -- Het merkteken "in deze week is al een stap gestart" schuift mee (QS8-1010, 0369).
+    -- Het merkteken "in deze week is al een stap gestart" schuift mee (QS8-1010, 0406).
     -- ⚠️ Ongeacht wat er met die stap gebeurde: ook na indienen, goedkeuren of weggooien
     --    komt de volgende pas in de volgende week (besluit Quinten 23-12-2026).
-    -- ⚠️ De `not exists` is er voor merktekens die vóór 0369 zijn blijven staan: ligt
+    -- ⚠️ De `not exists` is er voor merktekens die vóór 0406 zijn blijven staan: ligt
     --    er al een op de nieuwe datum, dan is die week al gemerkt, en botsen op
     --    `weekly_plan_steps_een_per_cyclus` zou het hele verzetten laten mislukken.
     update weekly_plan_steps s
@@ -289,7 +289,7 @@ begin
     return jsonb_build_object('ok', false, 'reason', 'ongeldige_cyclus');
   end if;
 
-  -- ⚠️ QS8-1010 (0369): de sloten in deze volgorde, doel, profiel, stap. Het doel vóór het
+  -- ⚠️ QS8-1010 (0406): de sloten in deze volgorde, doel, profiel, stap. Het doel vóór het
   --    profiel zoals `bevries_belofteperiode()`, het profiel vóór de stap zoals
   --    `zet_week_startdag()`. Andersom wachten twee handelingen op elkaar (40P01).
   perform 1 from goals g

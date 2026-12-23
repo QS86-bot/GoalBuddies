@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | ✅ Gebouwd 22-12-2026, migratie `0367_een_foutmelding_vertelt_een_ander_niets_over_je_week.sql`. Wacht op de volgende uitrol |
+| **Status** | ✅ Gebouwd 22-12-2026, migratie `0415_een_foutmelding_vertelt_een_ander_niets_over_je_week.sql`. Wacht op de volgende uitrol |
 | **Linear** | QS8-983 (gevonden door de security-reviewer bij QS8-944) |
 | **Raakt** | Domeinregel 7; rij 27 van `docs/decisions/002-domeinregel7-oppervlakken.md` |
 

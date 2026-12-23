@@ -1,4 +1,4 @@
--- 0367_ai_tekst_wordt_na_dertig_dagen_gewist_en_het_bedrag_blijft.sql — de tekst
+-- 0401_ai_tekst_wordt_na_dertig_dagen_gewist_en_het_bedrag_blijft.sql — de tekst
 -- van een AI-aanvraag wordt 30 dagen bewaard, het bedrag blijft (QS8-971)
 --
 -- ROLLBACK-PAD:

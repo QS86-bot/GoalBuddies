@@ -1,4 +1,4 @@
-# Een weekplanstap verhuist mee met je startdag (QS8-1010, migratie 0369)
+# Een weekplanstap verhuist mee met je startdag (QS8-1010, migratie 0406)
 
 Besluit Quinten, 23-12-2026, via MC bij Orchestrator B: eerst meten, dan bouwen. De volgende stap uit je plan komt na het
 verzetten pas aan het begin van je volgende week, ook als de stap van deze week al klaar of weg is.
@@ -17,13 +17,13 @@ Gemeten op een lokale stack met alle 42 wissels van startdag, 21 keer later en 2
 ## Hoe
 
 - `zet_week_startdag()` schuift `activated_cycle` van de lopende en de volgende week evenveel dagen op, net als de
-  weekdoelen in 0368. SQL kent geen eigen weekgrens (correctheidsregel 7).
+  weekdoelen in 0405. SQL kent geen eigen weekgrens (correctheidsregel 7).
 - De status van het weekdoel telt niet mee. De volgende stap komt dan net zo laat als zonder verzetten.
 - `weekplanstap_naar_weekdoel()` weigert een week die niet op de startdag van de eigenaar begint, met de reden
   `ongeldige_cyclus` die de app al kent. De rollover leest de startdag aan het begin van een ronde, en kan dus nog de
   oude week sturen. Het achtergebleven merkteken hield dat tegen; nu het verhuist, is er een eigen grendel nodig. Het
   slot op het profiel (`for share`) laat zo'n ronde wachten tot het verzetten klaar is.
-- Ligt er al een merkteken op de nieuwe datum (een rest van vóór 0369), dan blijft het andere staan. Die week is dan al
+- Ligt er al een merkteken op de nieuwe datum (een rest van vóór 0406), dan blijft het andere staan. Die week is dan al
   gemerkt, en een botsing op de unieke index zou het hele verzetten laten mislukken.
 
 ## IJking

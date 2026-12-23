@@ -331,7 +331,7 @@ describe.skipIf(!rlsTestsConfigured)('de quota-conjunct schrijft niet', () => {
     async () => {
       const PLAFOND = 500;
       const doelId = await doelVan('QUOTA afvinkingen');
-      // De vorige week: een dag na vandaag weigert 0367 met 23514, vóór de policy.
+      // De vorige week: een dag na vandaag weigert 0418 met 23514, vóór de policy.
       const afvinkweek = addDays(cyclus, -7);
 
       // ⚠️ **Zeven per weekdoel en geen achtste.** `afvinking_binnen_de_cyclus()`

@@ -8,7 +8,7 @@
 terugzetten (QS8-919, of via `dropped`) en opnieuw afvinken gaf de groep hetzelfde
 bericht twee keer.
 
-## Wat er nu is (migratie 0367)
+## Wat er nu is (migratie 0409)
 
 - **De eenheid is (mijlpaal, groep).** Geen groep ziet het twee keer. Een groep die
   het nooit zag, omdat het doel pas later gekoppeld is, ziet het bij opnieuw

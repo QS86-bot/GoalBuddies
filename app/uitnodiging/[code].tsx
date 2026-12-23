@@ -371,7 +371,7 @@ async function neemDeelMetStandaard(code: string): ReturnType<typeof neemDeel> {
   return uitkomst;
 }
 
-/** Zonder ledental (0368: de link is dit uur vaak geopend) blijft de huddledag over; nooit "null leden". */
+/** Zonder ledental (0417: de link is dit uur vaak geopend) blijft de huddledag over; nooit "null leden". */
 function ledenregel(aantal: number | null, huddledag: number): string {
   const dag = huddledagLabel(huddledag).toLowerCase();
   if (aantal === null) return t('uitnodiging.leden_onbekend', { dag });

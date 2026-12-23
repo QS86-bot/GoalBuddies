@@ -1,4 +1,4 @@
--- 0367_een_foutmelding_vertelt_een_ander_niets_over_je_week.sql — een niet-eigenaar krijgt op `completions` altijd hetzelfde antwoord (QS8-983)
+-- 0415_een_foutmelding_vertelt_een_ander_niets_over_je_week.sql — een niet-eigenaar krijgt op `completions` altijd hetzelfde antwoord (QS8-983)
 --
 -- ROLLBACK-PAD:
 --   Zet `niveau_uit_dagen()` terug naar 0140 §7, `enforce_evidence_policy()` naar 0231 en
@@ -61,7 +61,7 @@ $$;
 
 comment on function public.weekdoel_van_een_ander(uuid) is
   'Waar als er een sessie is en het weekdoel niet van die gebruiker is, of niet bestaat. '
-  'Voor before-triggers: die antwoorden vóór de policy en moeten dan zwijgen (0367). '
+  'Voor before-triggers: die antwoorden vóór de policy en moeten dan zwijgen (0415). '
   'Niet uitvoerbaar voor clients.';
 
 revoke all on function public.weekdoel_van_een_ander(uuid) from public, anon, authenticated;

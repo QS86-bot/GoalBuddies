@@ -1,6 +1,6 @@
 # Archiveren laat een afrondaanvraag vervallen
 
-**Datum:** 13-12-2026 · **Issue:** QS8-892 · **Migratie:** 0368
+**Datum:** 13-12-2026 · **Issue:** QS8-892 · **Migratie:** 0412
 
 **Besluit van Quinten (13-12-2026, keuze op QS8-892):** wordt een teamgroep gearchiveerd terwijl er een aanvraag openstaat
 om een teamdoel af te ronden, dan vervalt die aanvraag. Dat is dezelfde regel als bij een vertrek (0361).
@@ -14,7 +14,7 @@ openstond. Nu zeggen ze hetzelfde. Wordt de groep heropend, dan vraagt een lid o
 
 - Een trigger op `groups`, zodat elke route naar `archived` hem raakt. Alleen lopende teamdoelen; een afgerond teamdoel
   houdt zijn aanvrager. Geen bericht en geen spoor (domeinregel 7).
-- Een aanvraag die tíjdens het archiveren binnenkomt, sluit QS8-886 (0367). **De twee horen samen uit.**
+- Een aanvraag die tíjdens het archiveren binnenkomt, sluit QS8-886 (0411). **De twee horen samen uit.**
 - Eén keer opruimen van wat al in een archief stond.
 
 ## Wat blijft staan

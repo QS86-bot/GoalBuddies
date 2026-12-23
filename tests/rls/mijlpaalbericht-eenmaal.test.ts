@@ -1,5 +1,5 @@
 /**
- * Een mijlpaal wordt per groep hooguit één keer gemeld — QS8-986, migratie 0367.
+ * Een mijlpaal wordt per groep hooguit één keer gemeld — QS8-986, migratie 0409.
  *
  * De belofte: wie een mijlpaal terugzet en opnieuw haalt, geeft zijn groep geen
  * tweede "Een lid heeft een mijlpaal gehaald". Een groep die het nooit zag (het
@@ -28,7 +28,7 @@ const SETUP_TIMEOUT = 180_000;
 const TEST_TIMEOUT = 30_000;
 
 const MIGRATIE = new URL(
-  '../../supabase/migrations/0367_een_mijlpaal_wordt_per_groep_hooguit_een_keer_gemeld.sql',
+  '../../supabase/migrations/0409_een_mijlpaal_wordt_per_groep_hooguit_een_keer_gemeld.sql',
   import.meta.url,
 );
 
@@ -207,7 +207,7 @@ describe.skipIf(!rlsTestsConfigured)('een mijlpaal wordt per groep één keer ge
       const vullen = /^insert into public\.milestone_announcements[\s\S]*?;$/m.exec(
         readFileSync(MIGRATIE, 'utf8'),
       );
-      if (vullen === null) throw new Error('de vulstap staat niet meer in 0367');
+      if (vullen === null) throw new Error('de vulstap staat niet meer in 0409');
       psqlMetInvoer(vullen[0]);
 
       await zet(mijlpaal, 'todo');

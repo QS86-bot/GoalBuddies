@@ -1,4 +1,4 @@
--- 0367_een_bewijsfoto_van_een_bestaand_account_wordt_niet_gewist.sql — geen profielrij is niet genoeg om een bewijsfoto te wissen (QS8-972)
+-- 0410_een_bewijsfoto_van_een_bestaand_account_wordt_niet_gewist.sql — geen profielrij is niet genoeg om een bewijsfoto te wissen (QS8-972)
 --
 -- ROLLBACK-PAD:
 --   `create or replace` van `verlopen_bewijsfotos()` en zijn comment uit 0315.

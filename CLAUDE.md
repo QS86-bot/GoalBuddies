@@ -622,7 +622,7 @@ Voordat er één feature gebouwd wordt:
      grens niet als bijvangst.**
 
      ⚠️ **Een derde benoemde uitzondering, besloten 22 en 23-12-2026 (QS8-987,
-     migratie 0367): de weekafsluiting.** Anders dan de eerste twee gaat deze over
+     migratie 0408): de weekafsluiting.** Anders dan de eerste twee gaat deze over
      **gebruikerstekst** en niet over een systeembericht. Wie zijn account opzegt,
      neemt drie dingen mee: zijn weekafsluitingen, **de reacties van anderen
      daaronder**, en zijn eigen reacties onder die van anderen. Het loopt via de

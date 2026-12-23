@@ -1,6 +1,6 @@
 # Het AI-budget geldt ook bij de start van een job
 
-QS8-1004, migratie `0367`. ⚠️ Er hoort een deploy bij: **Edge Function `doelcoach` deployen bij E2**. De poort in de database werkt ook met de oude versie; de melding en het boeken bij een mislukking niet.
+QS8-1004, migratie `0402`. ⚠️ Er hoort een deploy bij: **Edge Function `doelcoach` deployen bij E2**. De poort in de database werkt ook met de oude versie; de melding en het boeken bij een mislukking niet.
 
 ## 1. Wat er misging
 
@@ -10,7 +10,7 @@ QS8-1004, migratie `0367`. ⚠️ Er hoort een deploy bij: **Edge Function `doel
 
 | Situatie | Gestart van de 10 | Kosten aan 8,8 cent per job |
 |---|---|---|
-| Vóór `0367`, tegelijk of na elkaar | 10 | 88 cent |
+| Vóór `0402`, tegelijk of na elkaar | 10 | 88 cent |
 | Met de poort, zonder slot (prototype) | 5 tot 7 | 44 tot 62 cent |
 | Met de poort en het slot | 4 | 35,2 cent |
 

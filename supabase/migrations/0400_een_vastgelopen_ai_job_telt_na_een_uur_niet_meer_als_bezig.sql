@@ -1,4 +1,4 @@
--- 0367_een_vastgelopen_ai_job_telt_na_een_uur_niet_meer_als_bezig.sql — een
+-- 0400_een_vastgelopen_ai_job_telt_na_een_uur_niet_meer_als_bezig.sql — een
 -- AI-job die is blijven hangen, blokkeert dezelfde vraag niet meer (QS8-1005)
 --
 -- ROLLBACK-PAD:
@@ -126,7 +126,7 @@ begin
     and j.kind       = p_kind
     and j.input_hash = hash
     and j.status in ('queued', 'running')
-    -- 0367: ouder dan een uur is vervallen. Zie de kop.
+    -- 0400: ouder dan een uur is vervallen. Zie de kop.
     and j.created_at >= now() - interval '1 hour'
   order by j.created_at desc
   limit 1;
@@ -187,7 +187,7 @@ comment on function public.vraag_ai_job(text, uuid, jsonb) is
   'soorten sinds 0136: milestones, weekly_goals, milestone_tip en plan. Een soort '
   'erbij vraagt hier én in de CHECK op ai_jobs.kind én in de kopie in '
   'src/modules/ai/jobs.ts, die onder test staat. ⚠️ Een job die '
-  'na een uur nog queued of running is, telt sinds 0367 als vervallen: dezelfde '
+  'na een uur nog queued of running is, telt sinds 0400 als vervallen: dezelfde '
   'vraag geeft dan een nieuwe job (QS8-1005).';
 
 -- `or replace` laat de rechten staan; dit is voor wie hem ooit dropt (regel 4).

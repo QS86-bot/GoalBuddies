@@ -131,13 +131,13 @@ export const DML_MET_REDEN = {
     { bevat: 'update public.group_challenges c set started_by = e.actor_id',
       reden: '`where c.started_by is null` — de run vult precies die kolom, dus de tweede run matcht niets' },
   ],
-  // ⚠️ QS8-986: het nummer is voorlopig. Hernummert 0367, dan verhuist deze sleutel mee.
-  '0367': [
+  // ⚠️ QS8-986: het nummer is voorlopig. Hernummert 0409, dan verhuist deze sleutel mee.
+  '0409': [
     { bevat: 'insert into public.milestone_announcements (milestone_id, group_id) select m.id, l.group_id',
       reden: '`on conflict do nothing` op de primaire sleutel: de run direct erna voegt niets toe. Een veel latere run rekent meer als gemeld, dus hooguit een bericht te weinig en nooit een te veel' },
   ],
-  // ⚠️ QS8-892: het nummer is voorlopig. Hernummert 0368, dan verhuist deze sleutel mee (`migratie:hernummer` print hem).
-  '0368': [
+  // ⚠️ QS8-892: het nummer is voorlopig. Hernummert 0412, dan verhuist deze sleutel mee (`migratie:hernummer` print hem).
+  '0412': [
     { bevat: 'update public.team_goals t set afronding_gevraagd_door = null, afronding_gevraagd_op = null',
       reden: '`where … and t.afronding_gevraagd_op is not null` — de run zet precies die kolom op null, dus de tweede run matcht niets' },
   ],

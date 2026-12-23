@@ -4,7 +4,7 @@ import { t } from '../../shared/i18n';
  * De melding bij een dag of week die nog moet beginnen, of `null` — QS8-944.
  *
  * ⚠️ `23514` heeft op `day_checkins` en `completions` meer dan één oorzaak; alleen de
- *    tekst uit migratie 0367 houdt ze uit elkaar. `tests/rls/niet-vooruit.test.ts`
+ *    tekst uit migratie 0418 houdt ze uit elkaar. `tests/rls/niet-vooruit.test.ts`
  *    voert de échte databasefout door deze functie, zodat een andere zin in de trigger
  *    rood wordt.
  *

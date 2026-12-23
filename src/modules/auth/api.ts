@@ -159,7 +159,7 @@ function verwijderMelding(reden: string | undefined): string {
  *
  *      * weg: je doelen, weekdoelen, voltooiingen, Dagzetten, punten, reeksen en
  *        lidmaatschappen;
- *      * ook weg (QS8-987, 0367): je weekafsluitingen met de reacties van anderen
+ *      * ook weg (QS8-987, 0408): je weekafsluitingen met de reacties van anderen
  *        eronder, en je eigen reacties bij anderen;
  *      * blijft staan zonder je naam: goedkeuringen die jij aan een ander gaf,
  *        je kettingschakels en je chatberichten. Die zijn bewijs en gesprek voor iemand anders, en

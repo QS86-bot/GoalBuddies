@@ -14,7 +14,7 @@ import {
 import { adminDb, createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 
 /**
- * Een dag of week die nog niet begonnen is, telt niet — QS8-944, migratie 0367.
+ * Een dag of week die nog niet begonnen is, telt niet — QS8-944, migratie 0418.
  *
  * ⚠️ **De belofte is een eigenschap van het geheel.** De client bepaalt "vandaag" met
  *    `shared/time`, de database met `eigenaarsdatum()`. Lopen die uiteen, dan weigert de

@@ -19,7 +19,7 @@ import { PSQL_OMGEVING, psql, psqlBasisArgumenten, stackBeschikbaarOfFaal } from
  *    eigen `application_name`, en de test eist dat beide sessies ook echt wachtten: anders meet hij niets.
  *
  * ⚠️ **Met de hand gebroken vóór hij geloofd werd** (📏 22-12-2026, lokale stack, telkens één blok uit de functie van
- *    0367 weg en daarna het origineel terug; "rood" is `deadlock detected`, tenzij er iets anders staat):
+ *    0403 weg en daarna het origineel terug; "rood" is `deadlock detected`, tenzij er iets anders staat):
  *
  *    1. Het lichaam van 0322 (geen van de drie blokken) → alle negen rood: acht op de deadlock, `archiveer_groep()` op
  *       "wacht niet op de verwijdering".
@@ -36,7 +36,7 @@ import { PSQL_OMGEVING, psql, psqlBasisArgumenten, stackBeschikbaarOfFaal } from
  *
  *    ⚠️ `archiveer_groep()` geeft vandaag geen deadlock: hij raakt geen rij van een ander lid. Dat verandert met de
  *    trigger van QS8-892 (`afronding_vervalt_bij_archief`). 📏 Met die trigger erbij is hij op 1 en 3 wél rood op
- *    `deadlock detected`, en op 0367 groen. Daarvoor staat hij hier.
+ *    `deadlock detected`, en op 0403 groen. Daarvoor staat hij hier.
  */
 
 const METEN = stackBeschikbaarOfFaal(

@@ -7,7 +7,7 @@ import { proefCode } from './proefid';
 import { psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * Je week-startdag verzetten met een weekdoel dat al voor volgende week klaarstaat — QS8-1009, migratie 0368.
+ * Je week-startdag verzetten met een weekdoel dat al voor volgende week klaarstaat — QS8-1009, migratie 0405.
  *
  * ⚠️⚠️ **De naad: `zet_week_startdag()`, de week die Vandaag opvraagt, en `sluit_verstreken_weken_af()`.** De eerste
  *    liet het weekdoel op de oude weekdag staan; Vandaag vroeg daarna alleen de nieuwe weken op, en de afsluiting
@@ -107,7 +107,7 @@ function uitkomsten(sql: string): string[] {
     .map((r) => r.slice(1));
 }
 
-describe.skipIf(!beschikbaar)('QS8-1009 — een klaargezet weekdoel verhuist mee met de week-startdag (0368)', () => {
+describe.skipIf(!beschikbaar)('QS8-1009 — een klaargezet weekdoel verhuist mee met de week-startdag (0405)', () => {
   it.each(ALLE_WISSELS)('$naam: het staat in de nieuwe volgende week, en Vandaag vindt het daar', (wissel) => {
     const [antwoord, rij] = uitkomsten(`${opzet(wissel)} ${klaargezet(wissel)} ${verzet(wissel)} ${stand('klaar')}`);
     const volgende = addDays(wissel.nieuw, 7);

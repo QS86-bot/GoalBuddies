@@ -942,7 +942,7 @@ async function weigerOfClaim(
     .eq('status', 'queued')
     .select('id');
 
-  // ⚠️ Deze tekst komt uit `weiger_ai_start_boven_budget()` (migratie 0367).
+  // ⚠️ Deze tekst komt uit `weiger_ai_start_boven_budget()` (migratie 0402).
   if (claimfout?.message === 'ai_budget_op') return await meldBudgetOp(alsSysteem, job);
   if (!geclaimd || geclaimd.length === 0) return json({ error: 'job_al_geclaimd' }, 409);
   return null;

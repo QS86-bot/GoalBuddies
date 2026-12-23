@@ -1,6 +1,6 @@
--- 0368_een_volle_voorvertoningsteller_sluit_niemand_buiten.sql — `invite_preview()` weigert niemand meer door andermans aanroepen. QS8-975.
+-- 0417_een_volle_voorvertoningsteller_sluit_niemand_buiten.sql — `invite_preview()` weigert niemand meer door andermans aanroepen. QS8-975.
 --
--- ⚠️ VOORLOPIG NUMMER 0368 (22-12-2026, `npm run migratie:nieuw`). Wie als tweede merget, hernummert (QS8-318).
+-- ⚠️ VOORLOPIG NUMMER 0417 (22-12-2026, `npm run migratie:nieuw`). Wie als tweede merget, hernummert (QS8-318).
 -- ⚠️ Landt ná 0367 (QS8-947, #956): het lichaam hieronder is dat van 0367, met alleen het tellerblok vervangen.
 --    Landt QS8-925 (#957, `ruim_standaard`) eerder, neem dat veld dan over in élke kaart hieronder, ook in de zuinige.
 --
@@ -110,7 +110,7 @@ begin
   --    `anon`-uitvoerbaar (over HTTP bevestigd: 200 zonder `Authorization`).
   --    Dezelfde persoon, uitgelogd, krijgt de kaart én hoogt de teller op.
   --
-  --    Die DoS is sinds 0368 (QS8-975) weg: een volle groepsteller weigert niemand
+  --    Die DoS is sinds 0417 (QS8-975) weg: een volle groepsteller weigert niemand
   --    meer. De volgorde blijft staan om de reden hierboven, die wél houdt, en
   --    geldt nu voor allebei de tellers.
   -- ⚠⚠ **`not mag_groep_lezen()` staat er om een gemeten reden en niet uit
@@ -155,7 +155,7 @@ begin
     return null;
   end if;
 
-  -- ⚠️⚠️ QS8-975 (0368): twee tellers, want één gedeelde teller was zelf de aanval. Tot 0368 telden alle aanroepen op de
+  -- ⚠️⚠️ QS8-975 (0417): twee tellers, want één gedeelde teller was zelf de aanval. Tot 0417 telden alle aanroepen op de
   --    groep, en 61 anonieme verzoeken sloten de uitnodiging een uur voor iedereen.
   if ingelogd then
     -- Per gebruiker, over alle groepen samen: niemand kan de teller van een ander vullen.
@@ -317,7 +317,7 @@ end;
 $function$;
 
 comment on function public.invite_preview(text) is
-  'De groep achter een uitnodigingslink, ook zonder sessie. ⚠️ Het enige oningelogde eindpunt van deze app. Sinds 0368 '
+  'De groep achter een uitnodigingslink, ook zonder sessie. ⚠️ Het enige oningelogde eindpunt van deze app. Sinds 0417 '
   'telt een ingelogde aanroeper op zijn eigen teller (60 per uur, daarboven {"limiet_bereikt": true}) en een '
   'oningelogde op die van de groep (60 per uur, daarboven de kaart zonder member_count, nooit een weigering). '
   '⚠️ volatile en niet stable: de teller schrijft.';

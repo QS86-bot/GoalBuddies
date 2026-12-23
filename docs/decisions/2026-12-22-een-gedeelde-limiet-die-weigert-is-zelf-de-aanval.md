@@ -1,6 +1,6 @@
 # Een gedeelde limiet die weigert, is zelf de aanval
 
-**Datum:** 22-12-2026 · **Issue:** QS8-975 · **Migratie:** 0368 (voorlopig nummer) · **Besluit:** Quinten, reactie op het issue
+**Datum:** 22-12-2026 · **Issue:** QS8-975 · **Migratie:** 0417 (voorlopig nummer) · **Besluit:** Quinten, reactie op het issue
 
 ## Wat er mis was
 
@@ -42,7 +42,7 @@ plafond mee en vergelijkt `invite_preview()` zelf met 60: tellen en lezen is é�
 
 ## Volgorde
 
-- 0368 landt na 0367 (QS8-947) en herschrijft hetzelfde functielichaam. Komt `ruim_standaard` (QS8-925) erbij, dan hoort
+- 0417 landt na 0371 (QS8-947) en herschrijft hetzelfde functielichaam. Komt `ruim_standaard` (QS8-925) erbij, dan hoort
   dat veld ook op de zuinige kaart; `tests/rls/uitnodigingslimiet.test.ts` vergelijkt de sleutels en wordt anders rood.
 - Rol de webbundel vóór de migratie uit. Een oude client toont boven de limiet anders letterlijk `{n} leden`.
 
@@ -50,7 +50,7 @@ plafond mee en vergelijkt `invite_preview()` zelf met 60: tellen en lezen is é�
 
 | Mutatie | Rood |
 |---|---|
-| A. het lichaam van 0367 terug | 6 |
+| A. het lichaam van 0371 terug | 6 |
 | B. anoniem weer geweigerd | 2 |
 | C. de ingelogde grens weg | 3 |
 | D. de wachttak van 0277 na de tellers | 1 |

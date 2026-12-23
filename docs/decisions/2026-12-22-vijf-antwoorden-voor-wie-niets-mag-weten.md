@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | ✅ Gebouwd 22-12-2026, migratie `0367_een_foutmelding_over_een_goedkeuring_straf_of_weekafsluiting_vertelt_een_ander_niets.sql`. Wacht op de volgende uitrol |
+| **Status** | ✅ Gebouwd 22-12-2026, migratie `0416_een_foutmelding_over_een_goedkeuring_straf_of_weekafsluiting_vertelt_een_ander_niets.sql`. Wacht op de volgende uitrol |
 | **Linear** | QS8-994 (gevonden door de security-reviewer bij QS8-983) |
 | **Raakt** | Domeinregel 3, 5 en 7; rij 4, 10, 20 en 48 van `docs/decisions/002-domeinregel7-oppervlakken.md` |
 

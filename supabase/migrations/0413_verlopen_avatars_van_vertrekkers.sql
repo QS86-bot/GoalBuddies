@@ -1,4 +1,4 @@
--- 0367_verlopen_avatars_van_vertrekkers.sql — de profielfoto van een verwijderd account wordt gewist (QS8-970)
+-- 0413_verlopen_avatars_van_vertrekkers.sql — de profielfoto van een verwijderd account wordt gewist (QS8-970)
 --
 -- ROLLBACK-PAD:
 --   drop function if exists public.verlopen_avatars(integer);
@@ -56,7 +56,7 @@ $$;
 
 comment on function public.verlopen_avatars(integer) is
   'De paden van profielfoto''s waarvan het account niet meer bestaat '
-  '(QS8-970, 0367). Wist zelf niets; de rollover doet dat met storage.remove().';
+  '(QS8-970, 0413). Wist zelf niets; de rollover doet dat met storage.remove().';
 
 -- ⚠️ Onwrikbare regel 4: de revoke noemt `authenticated` met zoveel woorden.
 revoke all on function public.verlopen_avatars(integer) from public, anon, authenticated;

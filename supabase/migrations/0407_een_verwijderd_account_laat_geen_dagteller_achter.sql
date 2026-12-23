@@ -1,4 +1,4 @@
--- 0367_een_verwijderd_account_laat_geen_dagteller_achter.sql — wie zijn account verwijdert neemt zijn dagtellers mee,
+-- 0407_een_verwijderd_account_laat_geen_dagteller_achter.sql — wie zijn account verwijdert neemt zijn dagtellers mee,
 -- een token van een verwijderd account telt niet meer, en de bestaande wezen gaan eenmalig weg. QS8-988.
 --
 -- ⚠️ **Het nummer is voorlopig**: wie als tweede merget, hernummert (QS8-318).
@@ -79,7 +79,7 @@ begin
     return 0;
   end if;
 
-  -- ⚠️⚠️ QS8-988 (0367): een teller op naam van een verwijderd account komt er niet meer.
+  -- ⚠️⚠️ QS8-988 (0407): een teller op naam van een verwijderd account komt er niet meer.
   -- ⚠️ De toets kijkt naar de persoon in de sleutel en niet naar `auth.uid()`. Storage rondt een upload af als
   --    `service_role`, zonder gebruiker (securityreview, M1). 📏 Met een toets op de sessie gingen er na het verwijderen
   --    nog tien avatars door, en stond er weer een teller.
@@ -136,7 +136,7 @@ end;
 $$;
 
 comment on function public.wis_dagtellers_van_vertrekker() is
-  'Wist de dagtellers van een verwijderd account, ook de vorm <groep>/<uid> (QS8-988, 0367). Tellers van een groep of '
+  'Wist de dagtellers van een verwijderd account, ook de vorm <groep>/<uid> (QS8-988, 0407). Tellers van een groep of '
   'organisatie blijven staan. ⚠️ Niet naar verwijder_mijn_account() verhuizen: die is met een oud token te herhalen.';
 
 revoke execute on function public.wis_dagtellers_van_vertrekker() from public, anon, authenticated;

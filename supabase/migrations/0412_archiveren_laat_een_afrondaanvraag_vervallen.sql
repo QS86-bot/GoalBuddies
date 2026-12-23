@@ -1,9 +1,9 @@
--- 0368_archiveren_laat_een_afrondaanvraag_vervallen.sql — wie een teamgroep
+-- 0412_archiveren_laat_een_afrondaanvraag_vervallen.sql — wie een teamgroep
 -- archiveert, laat geen open afrondaanvraag van een teamdoel achter (QS8-892).
 --
 -- ⚠️ **Hernummerd op 13-12-2026 van 0354 naar 0367 en op 22-12-2026 naar
---    0368**, ná de teamdoelketen
---    0359–0365 op `main` en QS8-886 (#913, 0367). Het nummer is voorlopig:
+--    0412**, ná de teamdoelketen
+--    0359–0365 op `main` en QS8-886 (#913, 0411). Het nummer is voorlopig:
 --    wie als tweede merget, hernummert (QS8-318).
 --
 -- ROLLBACK-PAD (voegt alleen een functie en een trigger toe; een vervallen
@@ -88,7 +88,7 @@ create trigger groups_afronding_vervalt_bij_archief
 
 comment on function public.afronding_vervalt_bij_archief() is
   'Wie een teamgroep archiveert (zelf of via de organisatie), laat geen afrondaanvraag '
-  'van een lopend teamdoel achter. Geen bericht en geen spoor (QS8-892, 0368).';
+  'van een lopend teamdoel achter. Geen bericht en geen spoor (QS8-892, 0412).';
 
 -- ---------------------------------------------------------------------------
 -- Aanvragen die al in een archief stonden

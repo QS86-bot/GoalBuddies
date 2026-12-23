@@ -1,4 +1,4 @@
--- 0367_een_ai_job_ouder_dan_een_uur_start_niet.sql — een AI-job start binnen een
+-- 0399_een_ai_job_ouder_dan_een_uur_start_niet.sql — een AI-job start binnen een
 -- uur na de aanvraag, of nooit: anders draait hij buiten het dagbudget (QS8-979)
 --
 -- ROLLBACK-PAD:

@@ -283,7 +283,7 @@ export async function fetchJob(jobId: string): Promise<Job | null> {
  *    Is de stand niet te lezen, dan proberen we het daarom gewoon. Een job die loopt
  *    of klaar is, laten we met rust, want die wijst de Doelcoach af met een 409.
  *
- * ⚠️ Na een uur geeft `vraag_ai_job()` een vastgelopen job niet meer terug (0367).
+ * ⚠️ Na een uur geeft `vraag_ai_job()` een vastgelopen job niet meer terug (0400).
  */
 export async function startAlsHijWacht(aanvraag: JobVerwijzing): Promise<void> {
   if (aanvraag.hergebruikt) {

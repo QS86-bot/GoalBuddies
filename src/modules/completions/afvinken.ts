@@ -20,7 +20,7 @@ import { meldingNogNietBegonnen } from './nog-niet-begonnen';
  *    komt van de aanroeper, die hem uit `shared/time` haalt — welke dag het is,
  *    hangt af van de tijdzone van de gebruiker (correctheidsregel 7). Wat de
  *    server toetst is dat die datum binnen de cyclus van het weekdoel valt en
- *    niet na vandaag ligt (0367).
+ *    niet na vandaag ligt (0418).
  *
  * ⚠️ **Dit is privé en het hoort nergens op een groepsscherm.** `day_checkins`
  *    is eigenaar-only zonder tak voor groepsgenoten, ook in een open groep

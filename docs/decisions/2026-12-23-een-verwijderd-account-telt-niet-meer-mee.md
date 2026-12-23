@@ -3,7 +3,7 @@
 **Datum:** 23-12-2026
 **Issue:** QS8-988 (vondst B bij QS8-973)
 **Besluit:** Quinten, 22-12 en 23-12-2026, via meerkeuzevragen bij Orchestrator B: twee keer optie A.
-**Migratie:** `supabase/migrations/0367_een_verwijderd_account_laat_geen_dagteller_achter.sql` (nummer voorlopig)
+**Migratie:** `supabase/migrations/0407_een_verwijderd_account_laat_geen_dagteller_achter.sql` (nummer voorlopig)
 
 ## Het besluit
 

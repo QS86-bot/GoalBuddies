@@ -1,8 +1,8 @@
--- 0368_een_herberekening_van_de_reeks_neemt_eerst_het_doel.sql — een herberekening van de
+-- 0404_een_herberekening_van_de_reeks_neemt_eerst_het_doel.sql — een herberekening van de
 -- reeks wacht op wie hetzelfde doel aan het wijzigen is, zodat ze geen weekpas of
 -- goedkeuring overschrijft met een oude stand (QS8-981).
 --
--- ⚠️ **Het nummer is voorlopig** (QS8-318), maar deze komt altijd ná 0367 (QS8-963): sectie 2
+-- ⚠️ **Het nummer is voorlopig** (QS8-318), maar deze komt altijd ná 0403 (QS8-963): sectie 2
 --    bouwt op het lichaam van `verwijder_mijn_account()` dat daar staat.
 --
 -- ROLLBACK-PAD:
@@ -95,7 +95,7 @@ declare
   laatste  date;
   r        record;
 begin
-  -- ⚠️⚠️ QS8-981 (0368): **eerst het profiel, dan het doel, dan pas lezen.** Zonder het
+  -- ⚠️⚠️ QS8-981 (0404): **eerst het profiel, dan het doel, dan pas lezen.** Zonder het
   --    slot op het doel las een herberekening van de rollover de reeks terwijl een
   --    weekpas of een goedkeuring nog niet gecommit was, en schreef ze daarna met de
   --    oude stand over de nieuwe heen. In READ COMMITTED leest de lus hieronder na het
@@ -103,7 +103,7 @@ begin
   --
   --    Het profiel staat voorop omdat een accountverwijdering die volgorde heeft. De
   --    eerste rij in `user_streaks` vraagt het profiel via haar foreign key, en met
-  --    alleen het doel in handen geeft dat 40P01. De uitleg staat in de kop van 0368.
+  --    alleen het doel in handen geeft dat 40P01. De uitleg staat in de kop van 0404.
   perform 1 from profiles where id = p_user_id for key share;
   perform 1 from goals where id = p_goal_id for no key update;
 
@@ -200,7 +200,7 @@ $$;
 -- 2. verwijder_mijn_account(): het profiel vóór de sologroepen
 -- ---------------------------------------------------------------------------
 --
--- ⚠️ Het lichaam is woordelijk dat van 0367 (QS8-963) plus één blok. Wat er gewist wordt,
+-- ⚠️ Het lichaam is woordelijk dat van 0403 (QS8-963) plus één blok. Wat er gewist wordt,
 --    verandert niet, en de twee uitzonderingen op het systeembericht (QS8-335 en QS8-736)
 --    staan er ongewijzigd in.
 
@@ -237,7 +237,7 @@ begin
    order by o.id
      for no key update;
 
-  -- ⚠️⚠️ QS8-963 (0367): **en dan de rest van de keten: organisatie, verzoek,
+  -- ⚠️⚠️ QS8-963 (0403): **en dan de rest van de keten: organisatie, verzoek,
   --    groep.** Wie een lid uit een groep haalt of een organisatie archiveert,
   --    neemt eerst de organisatie of de groep (`for update`) en daarna een rij
   --    van dat lid. De cascade hieronder deed het andersom en brak met 40P01.
@@ -274,7 +274,7 @@ begin
    order by g.id
      for key share;
 
-  -- ⚠️⚠️ QS8-981 (0368): **en dan het profiel, vóór de sologroepen hieronder.**
+  -- ⚠️⚠️ QS8-981 (0404): **en dan het profiel, vóór de sologroepen hieronder.**
   --    `archiveer_groep()` schrijft via `noteer_beoordelaar_weg_groep()` op de doelen.
   --    Zonder deze regel had de verwijdering dan het doel en vroeg ze pas daarna het
   --    profiel. Een goedkeuring en de rollover doen het andersom: 40P01.
@@ -419,7 +419,7 @@ declare
   v_pas     boolean;
   v_doel    uuid;
 begin
-  -- ⚠️⚠️ QS8-981 (0368): **eerst het profiel.** Hieronder neemt de statuswijziging het doel
+  -- ⚠️⚠️ QS8-981 (0404): **eerst het profiel.** Hieronder neemt de statuswijziging het doel
   --    (via `recalc_goal_max_points()`) en pas de boeking in `points_ledger` het profiel.
   --    Een accountverwijdering doet het andersom: 40P01.
   perform 1 from public.profiles where id = p_owner_id for key share;
@@ -574,7 +574,7 @@ begin
     continue when v_voltooid.submitted_at is null
               or v_voltooid.submitted_at > now() - make_interval(days => p_termijn_dagen);
 
-    -- ⚠️ QS8-981 (0368): eerst het profiel, dan pas het weekdoel en het doel. Zie
+    -- ⚠️ QS8-981 (0404): eerst het profiel, dan pas het weekdoel en het doel. Zie
     --    `sluit_verstreken_weken_af()`. Vóór het lezen van de week, zodat de toets
     --    hieronder na het wachten een verse stand ziet.
     perform 1 from profiles where id = v_rij.owner_id for key share;

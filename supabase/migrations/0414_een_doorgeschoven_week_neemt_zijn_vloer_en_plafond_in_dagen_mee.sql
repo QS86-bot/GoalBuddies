@@ -1,4 +1,4 @@
--- 0367_een_doorgeschoven_week_neemt_zijn_vloer_en_plafond_in_dagen_mee.sql — een doorgeschoven ritme-week blijft een ritme-week (QS8-984)
+-- 0414_een_doorgeschoven_week_neemt_zijn_vloer_en_plafond_in_dagen_mee.sql — een doorgeschoven ritme-week blijft een ritme-week (QS8-984)
 --
 -- ROLLBACK-PAD:
 --   Zet `schuif_weekdoel_door(uuid, date)` terug uit 0185 §1 (create or replace, zelfde
