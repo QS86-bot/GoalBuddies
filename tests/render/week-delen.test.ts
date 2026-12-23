@@ -22,6 +22,7 @@ interface Keuze {
   deelt_notitie: boolean;
   deelt_foto: boolean;
   gevoelig: boolean;
+  bevestigd?: boolean;
   completion_id: string | null;
 }
 const db = vi.hoisted(() => ({
@@ -181,6 +182,31 @@ describe('achteraf', () => {
     const s = await later();
     expect(schakelaars()).toEqual([]);
     expect(s.tekst()).toContain(t('delen.geen_ja', { groep: 'Zondaglopers' }));
+  });
+
+  /**
+   * Besluit Quinten 23-12-2026 (QS8-962): de korte zin als de gezondheidszin al boven in het blok staat, en anders de
+   * zin die met de reden begint. Zo staat de reden er precies één keer, in DeelLater en in DeelVooraf.
+   */
+  it.each([
+    ['later', async () => (await later()).tekst()],
+    ['vooraf', async () => (await vooraf({ notitie: true, foto: true })).s.tekst()],
+  ])('noemt de reden bij een onbevestigde groep precies één keer (%s)', async (_, lees) => {
+    const kort = t('delen.niet_bevestigd', { groep: 'Bergwandelaars' });
+    const lang = t('delen.niet_bevestigd_met_reden', { groep: 'Bergwandelaars' });
+    const onbevestigd = groep({ group_id: 'g-2', group_name: 'Bergwandelaars', gevoelig: true, bevestigd: false });
+
+    db.keuzes = [onbevestigd];
+    const alleen = await lees();
+    expect(alleen).toContain(lang);
+    expect(alleen).not.toContain(t('delen.gevoelig'));
+    ruimAllesOp();
+
+    db.keuzes = [groep({ gevoelig: true }), onbevestigd];
+    const samen = await lees();
+    expect(samen).toContain(t('delen.gevoelig'));
+    expect(samen).toContain(kort);
+    expect(samen).not.toContain(lang);
   });
 
   it('zegt bij een gezondheidsdoel wat er gebeurt, en anders niet', async () => {

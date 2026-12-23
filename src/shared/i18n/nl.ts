@@ -4670,7 +4670,9 @@ export const nl = {
   'delen.foto_label': 'Je foto delen met {groep}',
   'delen.eerst': 'Schrijf een notitie of kies een foto om iets te kunnen delen.',
   'delen.niets': 'Deze week heeft geen notitie of foto om te delen.',
-  'delen.niet_bevestigd': 'Dit doel gaat over je gezondheid of een verslaving. Wil je met {groep} delen, bevestig dan eerst op de pagina van het doel dat {groep} het mag zien.',
+  'delen.niet_bevestigd': 'Wil je met {groep} delen, bevestig dan eerst op de pagina van het doel dat {groep} het mag zien.',
+  'delen.niet_bevestigd_met_reden':
+    'Dit doel gaat over je gezondheid of een verslaving. Wil je met {groep} delen, bevestig dan eerst op de pagina van het doel dat {groep} het mag zien.',
   'delen.geen_ja': '{groep} ziet niet meer van je. Wil je kunnen delen, zet dat dan aan in Instellingen, bij Privacy en groepen.',
   'delen.geen_groep': 'Dit doel hangt niet aan een groep waarmee je kunt delen.',
   'delen.terug': 'Uitzetten werkt meteen. Wat iemand al gezien heeft, haal je niet terug.',

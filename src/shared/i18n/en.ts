@@ -4028,7 +4028,9 @@ export const en: Record<Sleutel, string> = {
   'delen.foto_label': 'Share your photo with {groep}',
   'delen.eerst': 'Write a note or choose a photo to be able to share something.',
   'delen.niets': 'This week has no note or photo to share.',
-  'delen.niet_bevestigd': 'This goal is about your health or an addiction. To share with {groep}, first confirm on the goal page that {groep} may see it.',
+  'delen.niet_bevestigd': 'To share with {groep}, first confirm on the goal page that {groep} may see it.',
+  'delen.niet_bevestigd_met_reden':
+    'This goal is about your health or an addiction. To share with {groep}, first confirm on the goal page that {groep} may see it.',
   'delen.geen_ja': '{groep} does not see more of you. To be able to share, turn that on in Settings, under Privacy and groups.',
   'delen.geen_groep': 'This goal is not linked to a group you can share with.',
   'delen.terug': 'Turning it off works right away. You cannot take back what someone has already seen.',

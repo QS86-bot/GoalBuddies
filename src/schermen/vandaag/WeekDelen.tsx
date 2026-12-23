@@ -59,6 +59,7 @@ export function DeelVooraf({
         <GroepKeuze
           key={g.groupId}
           groep={g}
+          zinStaatErAl={toontGevoeligeZin(delen.groepen ?? [])}
           wat={delen.gekozen[g.groupId] ?? NIETS}
           kan={{ notitie, foto }}
           onKies={(wat) => delen.kies(g.groupId, wat)}
@@ -111,6 +112,7 @@ function DeelPaneel({ weeklyGoalId, onDicht }: { readonly weeklyGoalId: string; 
         <GroepKeuze
           key={g.groupId}
           groep={g}
+          zinStaatErAl={toontGevoeligeZin(data ?? [])}
           wat={g}
           kan={{ notitie: g.heeftNotitie, foto: g.heeftFoto }}
           bezig={bezig}
@@ -131,12 +133,15 @@ function DeelPaneel({ weeklyGoalId, onDicht }: { readonly weeklyGoalId: string; 
 
 function GroepKeuze({
   groep,
+  zinStaatErAl,
   wat,
   kan,
   bezig = false,
   onKies,
 }: {
   readonly groep: Deelkeuze;
+  /** Staat de gezondheidszin al boven in het blok, dan niet nog een keer (besluit Quinten 23-12-2026, QS8-962). */
+  readonly zinStaatErAl: boolean;
   readonly wat: Wat;
   readonly kan: Wat;
   readonly bezig?: boolean;
@@ -144,7 +149,10 @@ function GroepKeuze({
   readonly onKies: (wat: Partial<Wat>) => void;
 }) {
   if (!groep.magDelen) return <Caption>{t('delen.geen_ja', { groep: groep.groepsnaam })}</Caption>;
-  if (!groep.bevestigd) return <Caption>{t('delen.niet_bevestigd', { groep: groep.groepsnaam })}</Caption>;
+  if (!groep.bevestigd) {
+    const naam = { groep: groep.groepsnaam };
+    return <Caption>{zinStaatErAl ? t('delen.niet_bevestigd', naam) : t('delen.niet_bevestigd_met_reden', naam)}</Caption>;
+  }
   const nu: Wat = { notitie: wat.notitie && kan.notitie, foto: wat.foto && kan.foto };
 
   return (
@@ -168,7 +176,11 @@ function GroepKeuze({
 
 /** Alleen als de eigenaar zelf zei dat dit doel over gezondheid of een verslaving gaat, en er ook iets te delen valt. */
 function GevoeligeZin({ groepen }: { readonly groepen: readonly Deelkeuze[] }) {
-  return groepen.some((g) => g.gevoelig && g.magDelen && g.bevestigd) ? <Body>{t('delen.gevoelig')}</Body> : null;
+  return toontGevoeligeZin(groepen) ? <Body>{t('delen.gevoelig')}</Body> : null;
+}
+
+function toontGevoeligeZin(groepen: readonly Deelkeuze[]): boolean {
+  return groepen.some((g) => g.gevoelig && g.magDelen && g.bevestigd);
 }
 
 function Laadfout({ opnieuw }: { readonly opnieuw: () => void }) {
