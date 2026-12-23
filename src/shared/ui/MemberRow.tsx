@@ -3,8 +3,8 @@ import { StyleSheet, View } from 'react-native';
 import { initiaalVan } from '../tekst';
 import { radius, space, useTheme } from '../theme';
 
-import type { DezeWeek, Pauze } from '../standen';
-import { besteReeksLabel, dezeWeekLabel, ledenrijLabel, pauzeLabel } from './metrics';
+import type { DezeWeek, NiveauVanLid, Pauze } from '../standen';
+import { besteReeksLabel, dezeWeekLabel, ledenrijLabel, niveauLabel, pauzeLabel } from './metrics';
 import { StreakCounter } from './StreakCounter';
 import { Body, Caption } from './Text';
 
@@ -76,6 +76,34 @@ interface Props {
    *    een `?? 'nog_niet'` van maakt, toont een weigering als een lege week.
    */
   readonly dezeWeek?: DezeWeek | null;
+  /**
+   * Niveau en XP, alleen van wie dat deelt (QS8-957). Nooit punten: die staan in het klassement, in een eigen kaart.
+   *
+   * ⚠️ `null` is "deelt dit niet, of geen antwoord" en nooit "nul XP".
+   */
+  readonly niveau?: NiveauVanLid | null;
+}
+
+/** De regels onder de naam. Punten horen hier nooit bij: die staan in het klassement (domeinregel 10). */
+function Bijschriften({ streak, bestStreak, niveau, dezeWeek }: Required<Pick<Props, 'streak' | 'bestStreak' | 'niveau' | 'dezeWeek'>>) {
+  const niveauregel = niveauLabel(niveau);
+  const weekregel = dezeWeekLabel(dezeWeek);
+  return (
+    <>
+      <StreakCounter cycles={streak} compact />
+      {/*
+        ⚠️ Alleen tonen als hij hóger is dan de lopende reeks. Staat hij gelijk,
+           dan voegt hij niets toe; staat hij lager, dan is er iets mis met de
+           data en is zwijgen beter dan een tegenstrijdig getal.
+      */}
+      {bestStreak !== null && bestStreak > streak ? (
+        <Caption>{besteReeksLabel(bestStreak)}</Caption>
+      ) : null}
+      {niveauregel === null ? null : <Caption>{niveauregel}</Caption>}
+      {/* Tekst en geen kleur: beide standen zien er even neutraal uit. */}
+      {weekregel === null ? null : <Caption>{weekregel}</Caption>}
+    </>
+  );
 }
 
 export function MemberRow({
@@ -85,9 +113,9 @@ export function MemberRow({
   pauze = null,
   bestStreak = null,
   dezeWeek = null,
+  niveau = null,
 }: Props) {
   const theme = useTheme();
-  const weekregel = pauze === 'adempauze' ? null : dezeWeekLabel(dezeWeek);
   const pauzewoord = pauzeLabel(pauze);
 
   return (
@@ -102,6 +130,7 @@ export function MemberRow({
         pauze,
         bestStreak,
         dezeWeek,
+        niveau,
       })}
     >
       <View style={[styles.avatar, { backgroundColor: theme.colors.panelDark }]}>
@@ -110,17 +139,7 @@ export function MemberRow({
 
       <View style={styles.midden}>
         <Body>{name}</Body>
-        <StreakCounter cycles={streak} compact />
-        {/*
-          ⚠️ Alleen tonen als hij hóger is dan de lopende reeks. Staat hij gelijk,
-             dan voegt hij niets toe; staat hij lager, dan is er iets mis met de
-             data en is zwijgen beter dan een tegenstrijdig getal.
-        */}
-        {bestStreak !== null && bestStreak > streak ? (
-          <Caption>{besteReeksLabel(bestStreak)}</Caption>
-        ) : null}
-        {/* Tekst en geen kleur: beide standen zien er even neutraal uit. */}
-        {weekregel === null ? null : <Caption>{weekregel}</Caption>}
+        <Bijschriften streak={streak} bestStreak={bestStreak} niveau={niveau} dezeWeek={pauze === 'adempauze' ? null : dezeWeek} />
       </View>
 
       {pauzewoord === null ? null : <Caption>{pauzewoord}</Caption>}

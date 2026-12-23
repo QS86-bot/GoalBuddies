@@ -13,6 +13,7 @@ import { renderScherm, routeParams, ruimAllesOp } from './scherm';
  *    ontbrekend lid niet stil als "nog niet" invult, staat alleen hier. Het scherm, `fetchDezeWeek()` en `MemberRow`
  *    zijn de echte; alleen de RPC en de andere bronnen van het scherm zijn een stand in het geheugen.
  *
+ * Sinds QS8-957 ook niveau en XP (`groep_xp()`), met `fetchGroepXp()` als echte.
  * Sinds QS8-958 ook de adempauze en de weekpas (`groep_pauzes()`), met `fetchPauzes()` als echte.
  */
 const net = vi.hoisted(() => ({
@@ -20,6 +21,8 @@ const net = vi.hoisted(() => ({
   args: [] as unknown[],
   pauzes: { data: [] as unknown, error: null as { message: string; code?: string } | null },
   pauzeArgs: [] as unknown[],
+  xp: { data: [] as unknown, error: null as { message: string; code?: string } | null },
+  gemeld: [] as unknown[],
 }));
 
 const lid = (user_id: string, display_name: string) => ({
@@ -40,13 +43,14 @@ vi.mock('@/lib/supabase', () => ({
         net.pauzeArgs.push(args);
         return net.pauzes;
       }
+      if (naam === 'groep_xp') return net.xp;
       if (naam !== 'groep_deze_week') return { data: null, error: null };
       net.args.push(args);
       return net.antwoord;
     },
   }),
 }));
-vi.mock('@/lib/observability', () => ({ reportError: vi.fn() }));
+vi.mock('@/lib/observability', () => ({ reportError: (...a: unknown[]) => net.gemeld.push(a[1]) }));
 vi.mock('@/lib/env', () => ({ clientEnv: () => ({ appUrl: 'https://voorbeeld.test' }) }));
 vi.mock('@/modules/auth', () => ({ useSession: () => ({ userId: 'u-anna' }), useProfiel: () => ({ profiel: null }) }));
 vi.mock('@/modules/commitments', () => ({ fetchStrafDoelen: async () => [] }));
@@ -72,6 +76,7 @@ vi.mock('@/modules/buddies', async () => ({
   ...(await vi.importActual<object>('@/modules/buddies/periods')),
   ...(await vi.importActual<object>('@/modules/buddies/deze-week')),
   ...(await vi.importActual<object>('@/modules/buddies/pauzes')),
+  ...(await vi.importActual<object>('@/modules/buddies/groep-xp')),
   fetchGroep: async () => ({
     id: 'g-1', name: 'Woensdagclub', huddle_day: 3, tz: 'Europe/Amsterdam', zichtbaarheid: 'beschermd', status: 'active',
   }),
@@ -102,6 +107,8 @@ beforeEach(() => {
   net.args = [];
   net.pauzes = { data: [], error: null };
   net.pauzeArgs = [];
+  net.xp = { data: [], error: null };
+  net.gemeld = [];
 });
 afterEach(() => ruimAllesOp());
 
@@ -177,5 +184,30 @@ describe('de adempauze en de weekpas op het groepsscherm (QS8-958)', () => {
     const tekst = (await scherm()).tekst();
     expect(tekst).toContain(t('lid.deze_week_bezig'));
     expect(tekst).not.toContain(t('groepdetail.deze_week_mislukt'));
+  });
+});
+
+describe('niveau en XP op het groepsscherm (QS8-957)', () => {
+  const zin = (niveau: number, xp: number) => t('lid.niveau', { niveau, xp });
+
+  it('staat bij wie het deelt, en bij wie ontbreekt staat er niets', async () => {
+    net.xp.data = [{ user_id: 'u-bram', totaal: 210, niveau: 4 }];
+    const tekst = (await scherm()).tekst();
+    expect(tekst).toMatch(new RegExp(`Bram(?:(?!Cor).)*${zin(4, 210)}(?:(?!Cor).)*Cor`));
+    expect(keer(tekst, 'XP'), 'bij Cor en Dee geen woord over niveau').toBe(1);
+  });
+
+  it('zwijgt bij een storing, en meldt die wel', async () => {
+    net.xp = { data: null, error: { message: 'weg' } };
+    const tekst = (await scherm()).tekst();
+    expect(tekst).toContain('Bram');
+    expect(tekst).not.toContain('XP');
+    expect(net.gemeld).toEqual(['groups.xp']);
+  });
+
+  it('toont niets als het antwoord een andere vorm heeft dan afgesproken', async () => {
+    net.xp.data = [{ user_id: 'u-bram', totaal: '210', niveau: 4 }];
+    expect((await scherm()).tekst()).not.toContain('XP');
+    expect(net.gemeld).toEqual(['groups.xp']);
   });
 });

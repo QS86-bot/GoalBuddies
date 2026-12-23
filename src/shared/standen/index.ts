@@ -73,6 +73,16 @@ export type DezeWeek = 'bezig' | 'nog_niet';
  */
 export type Pauze = 'adempauze' | 'weekpas';
 
+/**
+ * Niveau en XP van een groepsgenoot die dat deelt — QS8-957.
+ *
+ * ⚠️ XP is geen punt: het totaal telt alleen op. Zet dit nooit in één element met punten (domeinregel 10).
+ */
+export interface NiveauVanLid {
+  readonly niveau: number;
+  readonly totaal: number;
+}
+
 // ---------------------------------------------------------------------------
 // Weekpassen — QS8-81
 // ---------------------------------------------------------------------------

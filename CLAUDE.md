@@ -699,7 +699,8 @@ Voordat er één feature gebouwd wordt:
     hij raakt het puntenmodel hierboven niet.** Hij telt alleen op en daalt nooit
     (een gemiste week en een adempauze boeken geen negatieve rij), is alleen voor de
     eigenaar leesbaar, en staat alleen op het Prestatiescherm en je eigen profiel:
-    nooit in het menu, nooit voor een groepslid, nooit in één element met je punten.
+    nooit in het menu, nooit in één element met je punten, en voor een groepslid
+    alleen via de verruiming hieronder.
     Bedragen, drempels en de terugwerkende migratie staan in
     `docs/decisions/2026-11-19-de-nieuwe-huisstijl-vervangt-a55-en-rustig-gereedschap.md`.
 
@@ -710,8 +711,19 @@ Voordat er één feature gebouwd wordt:
     blijft privé**: `points_ledger` eigenaar-only, en de CHECK
     `points_ledger_gemist_is_niet_van_een_groep` blijft. Wat ook blijft: XP telt
     alleen op, nooit in één element met je punten, geen klassement in een teamgroep of
-    een automatisch gevormde groep. Wat "rang" is, is een open vraag in `docs/decisions/2026-12-21-habit-huddle-niveau.md` §5. Nog
-    niet gebouwd (QS8-929).
+    een automatisch gevormde groep. Het
+    klassement standaard aan is nog niet gebouwd (QS8-929).
+
+    ⚠️⚠️ **Benoemde verruiming van "XP nooit voor een groepslid" (QS8-957, besluiten
+    Quinten 21-12, 22-12 en 23-12-2026, migratie 0370).** Een groepsgenoot ziet het
+    **XP-totaal en het niveau**, en "rang" is dat niveau. **Alleen van wie ja zei op
+    "meer laten zien"**, nooit in een teamgroep, een automatisch gevormde groep of een
+    groep die vindbaar is of was. `groep_xp()` is de enige deur: `xp_grootboek` en
+    `points_ledger` blijven eigenaar-only, en er gaat geen bron, bedrag of datum mee.
+    Twee dingen laat de functie met opzet weg: wie nog geen niveau heeft (een nul zou
+    verraden wie ja zei), en **XP uit teamdoelen van het werk**. Wie steeds opnieuw
+    kijkt, ziet aan de stap dat er een week bij kwam; dat is voorgelegd en gekozen.
+    Uitleg in `docs/decisions/2026-12-23-de-groep-ziet-xp-en-niveau.md` (rij 55 in 002).
 
     ⚠️ **De teambonus (besluit 28, 30 en 35, 04-11-2026): een uitzondering op
     "missen is niet gratis".** Bij een afgerond teamdoel (een lid rondt af, een

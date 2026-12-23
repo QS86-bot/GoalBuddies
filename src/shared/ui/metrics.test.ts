@@ -8,6 +8,7 @@ import {
   kettingVulling,
   dezeWeekLabel,
   ledenrijLabel,
+  niveauLabel,
   mijlpaalProcent,
   rangeState,
   besteReeksLabel,
@@ -543,5 +544,18 @@ describe('de weekregel van een lid — QS8-927', () => {
   it('zwijgt over de week tijdens een adempauze', () => {
     const pauze = ledenrijLabel({ ...basis, pauze: 'adempauze' });
     expect(ledenrijLabel({ ...basis, pauze: 'adempauze', dezeWeek: 'nog_niet' })).toBe(pauze);
+  });
+});
+
+describe('niveauLabel (QS8-957)', () => {
+  it('noemt niveau en XP, en zegt niets bij geen stand of niveau nul', () => {
+    expect(niveauLabel({ niveau: 4, totaal: 210 })).toBe('Niveau 4 · 210 XP');
+    for (const stand of [null, undefined, { niveau: 0, totaal: 10 }]) expect(niveauLabel(stand)).toBeNull();
+  });
+
+  it('staat ook in wat een schermlezer hoort, en alleen dan', () => {
+    const basis = { name: 'Bram', streak: 3, closedThisPeriod: false };
+    expect(ledenrijLabel({ ...basis, niveau: { niveau: 4, totaal: 210 } })).toContain('Niveau 4 · 210 XP');
+    expect(ledenrijLabel({ ...basis, niveau: null })).toBe(ledenrijLabel(basis));
   });
 });

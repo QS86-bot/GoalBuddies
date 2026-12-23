@@ -1,4 +1,4 @@
-import type { DezeWeek, KettingStand, Pauze, WeekpasStand } from '../standen';
+import type { DezeWeek, KettingStand, NiveauVanLid, Pauze, WeekpasStand } from '../standen';
 import { getal, t } from '../i18n';
 
 /**
@@ -247,6 +247,17 @@ export function pauzeLabel(pauze: Pauze | null | undefined): string | null {
 }
 
 /**
+ * Niveau en XP van een groepsgenoot, of `null` — QS8-957.
+ *
+ * ⚠️ Niveau nul geeft ook `null`: "nog geen niveau" naast iemands naam leest als een oordeel, en het onderscheid met een lid
+ *    dat niets deelt hoort hier niet zichtbaar te zijn.
+ */
+export function niveauLabel(stand: NiveauVanLid | null | undefined): string | null {
+  if (stand === null || stand === undefined || stand.niveau <= 0) return null;
+  return t('lid.niveau', { niveau: stand.niveau, xp: stand.totaal });
+}
+
+/**
  * Wat een schermlezer van één ledenrij hoort — QS8-80, gesloten 25-08-2026.
  *
  * ⚠️ **Dit is de gevaarlijkste zin in de app, en tot vandaag bestond hij niet.**
@@ -285,6 +296,7 @@ export function ledenrijLabel(input: {
   readonly pauze?: Pauze | null;
   readonly bestStreak?: number | null;
   readonly dezeWeek?: DezeWeek | null;
+  readonly niveau?: NiveauVanLid | null;
 }): string {
   const delen = [input.name, streakLabel(input.streak)];
 
@@ -293,6 +305,9 @@ export function ledenrijLabel(input: {
   if (input.bestStreak !== null && input.bestStreak !== undefined && input.bestStreak > input.streak) {
     delen.push(besteReeksLabel(input.bestStreak));
   }
+
+  const niveau = niveauLabel(input.niveau);
+  if (niveau !== null) delen.push(niveau);
 
   const pauze = pauzeLabel(input.pauze);
   if (pauze !== null) delen.push(pauze);
