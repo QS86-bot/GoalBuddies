@@ -64,7 +64,8 @@ Voor een nieuwe functie die `herbereken_reeks()` aanroept: neem eerst het profie
 
 - **Reeksen die al fout staan.** De volgende herberekening van dat doel herstelt ze. Of er op productie zulke reeksen
   staan, is niet gemeten.
-- **Twee kleine botsingen met een accountverwijdering**, zie de rij van 23-12-2026 in `docs/ENGINEER-REVIEW.md`: wie een
-  sologroep vasthoudt en daarna het profiel vraagt, en `bevries_belofteperiode()`.
+- **Kleine botsingen met een accountverwijdering**, zie de rij van 23-12-2026 in `docs/ENGINEER-REVIEW.md`: wie een
+  sologroep vasthoudt en daarna het profiel vraagt, en vier functies die het doel vóór het profiel nemen
+  (`trek_goedkeuring_in()`, `plan_adempauze()`, `zet_weekpas_achteraf_in()` en `bevries_belofteperiode()`).
 - **De melding van de rollover bij een net verwijderd account.** Wint de verwijdering, dan vindt de herberekening geen
   account meer en meldt de rollover één keer `reeks niet herberekend`. Onschuldig, en onder 0354 was het niet anders.

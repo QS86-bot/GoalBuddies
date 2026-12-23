@@ -59,7 +59,7 @@
 --    sectie 2 ook met een sologroep. Secties 3 en 4 nemen het profiel eerst; allebei zijn ze dicht.
 --
 -- ⚠️ **Wat overblijft** staat in `docs/ENGINEER-REVIEW.md` (QS8-981): wie een sologroep vasthoudt
---    en daarna het profiel vraagt, en `bevries_belofteperiode()`.
+--    en daarna het profiel vraagt, en vier functies die het doel vóór het profiel nemen.
 --
 -- ⚠️ **Overal eerst het doel is afgewezen.** Een goedkeuring neemt via de foreign key op
 --    `subject_id` het profiel vóór het doel, en zou dan zelf gaan botsen (beredeneerd).
