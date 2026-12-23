@@ -25,6 +25,7 @@ import {
 } from '@/schermen/vandaag';
 import { doelMetAdempauze } from '@/schermen/doel';
 import { MetProfiel } from '@/schermen/profiel';
+import { PorKaart } from '@/schermen/porren/PorKaart';
 import { useVolgTaal } from '@/shared/i18n/react';
 
 /**
@@ -86,6 +87,8 @@ function VandaagInhoud() {
            week — en nooit een gemiste.
       */}
       <TeBeoordelenKaart stand={teBeoordelen} onOpen={() => router.push('/beoordelen')} />
+
+      <PorKaart />
 
       <MetProfiel>
         <Beginschermbanner />

@@ -7,9 +7,11 @@ import { t } from '@/shared/i18n';
 import { radius, space, useTheme } from '@/shared/theme';
 import { AsyncView, Body, Caption, focusRing, Subheading } from '@/shared/ui';
 import { heeftGrofteWijzer, raakminimum } from '@/shared/ui/raakmaat';
+import { PorInstelling } from '@/schermen/porren/PorInstelling';
 import { Uiterlijkscherm } from '@/schermen/uiterlijk';
 
 import { AccountVerwijderen, Avatarkaart, Naamkaart } from './AccountPaneel';
+import { GroepstoestemmingPaneel } from './GroepstoestemmingPaneel';
 import { InstallerenPaneel } from './InstallerenPaneel';
 import { Blokkades, BuddyBijdrage, VindbaarInstelling } from './PrivacyPaneel';
 import {
@@ -80,6 +82,8 @@ function PrivacyPaneel({ p, zet }: PaneelProps) {
   return (
     <>
       <VindbaarInstelling profiel={p} userId={p.id} onOpgeslagen={zet} />
+      <GroepstoestemmingPaneel />
+      <PorInstelling />
       <BuddyBijdrage userId={p.id} />
       <Blokkades />
     </>

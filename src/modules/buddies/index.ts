@@ -142,6 +142,15 @@ export {
 } from './wachtrij';
 
 export {
+  fetchGroepstoestemmingen,
+  legStandaardVast,
+  zetGroepstoestemming,
+  TOESTEMMING_TEKSTVERSIE,
+  type Toestemmingsantwoord,
+  type Groepstoestemming,
+  type Herkomst,
+} from './toestemming';
+export {
   blokkeer,
   deblokkeer,
   fetchBlokkades,
@@ -310,6 +319,17 @@ export {
 export type { GevondenPersoon } from './zoeken';
 
 export { fetchGroepGedempt, zetGroepGedempt } from './demping';
+export {
+  fetchMijnPorren,
+  fetchPorbareLeden,
+  geefPor,
+  fetchPorrenUit,
+  zetPorrenGezien,
+  zetPorrenUit,
+  type MijnPor,
+  type PorbaarLid,
+  type PorUitkomst,
+} from './porren';
 export { deelPrestatie, leesDeelUitslag, type DeelUitslag } from './prestatie-delen';
 export {
   groepeerKlassementen,

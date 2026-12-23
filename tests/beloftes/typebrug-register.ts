@@ -66,7 +66,13 @@ export interface Vondst {
 
 // Leeg sinds 22-12-2026 (QS8-853): prompt E rolde 0357–0366 uit en `npm run types:db` kent
 // alle zeven sleutels nu zelf, dus de vier bruggen zijn weg.
-export const BRUGGEN: readonly Brug[] = [];
+export const BRUGGEN: readonly Brug[] = [
+  {
+    pad: 'src/modules/buddies/porren.tijdelijk.ts',
+    sleutel: 'porbare_leden',
+    reden: 'de migratie van QS8-928 staat nog niet op productie; na de uitrol `npm run types:db` en de brug weg',
+  },
+];
 
 const BEWERINGEN = [
   /\bNogNietInTypes\b/,
