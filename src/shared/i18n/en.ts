@@ -1842,7 +1842,7 @@ export const en: Record<Sleutel, string> = {
   'nieuwdoel.identiteit': 'Who do you become if this works?',
   'nieuwdoel.identiteit_hint':
     'Optional, but this is the question that will still carry you four months from now.',
-  'nieuwdoel.identiteit_voorbeeld': 'Someone who writes, not someone who wants to write',
+  'nieuwdoel.identiteit_voorbeeld': 'Someone who writes',
   'nieuwdoel.streefdatum': 'Target date',
   'nieuwdoel.streefdatum_hint':
     'Must be in the future. You can move it later, but that gets recorded.',

@@ -77,6 +77,13 @@ function rijen(url, scherm) {
   if (/\/rpc\/weekpas_standen/.test(url)) {
     return scherm.weekdoelen ? [{ goal_id: DOEL, voorraad: 1, maximum: 3, voltooide_cycli: 4, tot_volgende: 2, laatst_verbruikt: null }] : [];
   }
+  if (/\/rest\/v1\/goal_dashboard\?/.test(url)) {
+    return [{ id: DOEL, title: 'Hardlopen', category: 'fitness', target_date: '2027-01-31', milestones_done: 1, milestones_total: 3, weekly_approved: 2, weekly_total: 3, owner_id: IK, status: 'active', ritme: null, created_at: '2026-01-01T00:00:00Z', description: null }];
+  }
+  if (/\/rest\/v1\/goal_risk\?/.test(url)) return [{ goal_id: DOEL, status: 'at_risk', reason: null, computed_at: '2026-12-20T00:00:00Z' }];
+  if (/\/rest\/v1\/todo_items\?/.test(url)) {
+    return [{ id: '77777777-7777-4777-8777-777777777777', body: 'Hardloopschoenen kopen', created_at: '2026-12-20T10:00:00Z', done_at: null, order_index: 0, shared_group_id: null, updated_at: '2026-12-20T10:00:00Z', user_id: IK, visibility: 'private' }];
+  }
   if (/\/rest\/v1\/goals\?/.test(url)) return [{ id: DOEL, title: 'Hardlopen', owner_id: IK, status: 'active', category: 'fitness' }];
   if (/\/rest\/v1\/badges\?/.test(url)) return [{ badge: 'first_goal', earned_at: '2026-12-01T10:00:00Z' }, { badge: 'first_review', earned_at: '2026-12-08T10:00:00Z' }];
   if (/\/rest\/v1\/groups\?/.test(url)) {
@@ -145,6 +152,9 @@ const SCHERMEN = [
   { naam: 'prestaties', pad: '/prestaties', wacht: 'Eerste stappen' },
   { naam: 'vandaag-laden', pad: '/', wacht: 'Vandaag', hangt: /\/rest\/v1\/weekly_goals\?/, kort: true },
   { naam: 'vandaag-coulance', pad: '/', wacht: 'Je vorige week loopt nog even door', weekdoelen: true },
+  { naam: 'nieuwdoel', pad: '/doel/nieuw', wacht: 'Wie word je als dit lukt?', scrollNaar: 'Wie word je als dit lukt?' },
+  { naam: 'doelen', pad: '/doelen', wacht: 'Hardlopen' },
+  { naam: 'lijst', pad: '/lijst', wacht: 'Hardloopschoenen kopen' },
   { naam: 'groep-uitstel', pad: `/groep/${GROEP}`, wacht: 'Ik was twee weken ziek.', scrollNaar: 'Ik was twee weken ziek.' },
 ];
 

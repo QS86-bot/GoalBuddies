@@ -107,4 +107,8 @@ describe('QS8-1061: de catalogus', () => {
       expect(nl[k]).not.toMatch(/\bhij\b|\bhem\b|\bzijn\b/i);
     }
   });
+  it('27: de voorbeeldtekst bij de identiteit past in het veld en wordt niet afgekapt', () => {
+    expect(nl['nieuwdoel.identiteit_voorbeeld']).toBe('Iemand die schrijft');
+    expect(en['nieuwdoel.identiteit_voorbeeld']).toBe('Someone who writes');
+  });
 });

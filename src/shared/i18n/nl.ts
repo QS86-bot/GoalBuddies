@@ -2359,7 +2359,7 @@ export const nl = {
   'nieuwdoel.identiteit': 'Wie word je als dit lukt?',
   'nieuwdoel.identiteit_hint':
     'Optioneel, maar dit is de vraag die je er over vier maanden nog doorheen sleept.',
-  'nieuwdoel.identiteit_voorbeeld': 'Iemand die schrijft, en niet iemand die wil schrijven',
+  'nieuwdoel.identiteit_voorbeeld': 'Iemand die schrijft',
   'nieuwdoel.streefdatum': 'Streefdatum',
   'nieuwdoel.streefdatum_hint':
     'Moet in de toekomst liggen. Je kunt hem later verzetten, maar dat wordt bijgehouden.',

@@ -3,7 +3,7 @@ import { useLayoutEffect, useState, useSyncExternalStore } from 'react';
 import { Dimensions, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { t, type Sleutel } from '../i18n';
-import { afstand, radius, space, useTheme, vorm as vormTokens } from '../theme';
+import { accentTekstKleur, afstand, radius, space, useTheme, vorm as vormTokens } from '../theme';
 
 import { focusRing } from './a11y';
 import { heeftGrofteWijzer, raakminimum } from './raakmaat';
@@ -185,7 +185,7 @@ function MenuKop({ actief, open, stip, onWissel }: MenuKopProps) {
     >
       <View style={styles.inhoud}>
         <Menurondje sleutel={kopSleutel(actief)} />
-        <Text style={[styles.label, { color: c.accent, fontWeight: '700' }]}>{naam}</Text>
+        <Text style={[styles.label, { color: accentTekstKleur(c), fontWeight: '700' }]}>{naam}</Text>
         {stip && !open ? (
           <View
             importantForAccessibility="no"

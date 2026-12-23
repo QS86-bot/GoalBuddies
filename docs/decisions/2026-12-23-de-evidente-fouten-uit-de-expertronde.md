@@ -29,6 +29,38 @@ gebouwd is, en hoe de grendels geijkt zijn. Gemeten op `main` @ `2f250610`.
    laadstaat alleen zonder gegevens. De reparatie zit in `KaartenLijst` en niet in `useWeek()`, want die lege lijst gaat ook
    naar zeven andere hooks.
 
+## De punten 22 tot en met 28: de toegankelijkheidsronde
+
+Orchestrator B voegde ze om 22:19 UTC als reactie aan het issue toe. Dat was vóór de eerste versie van de PR, en de
+bouwsessie las die reactie pas na het openen ervan. Ze zitten in dezelfde PR, als tweede commit.
+
+6. **Eén plek voor de kleurkeuze: `src/shared/theme/tekstkleuren.ts`.** Elk component vraagt zijn kleur aan een functie
+   (`voorbeeldtekstKleur`, `accentTekstKleur`, `risicolabelKleur`, `legeDagRand`). Zo toetst `tekstkleuren.test.ts`
+   het contrast van de kleur die het scherm werkelijk gebruikt, in alle veertien paletten. De gevaarknop staat al in
+   `knop.ts`. Dat de componenten die functies ook aanroepen, toetst `tests/render/tekstkleuren-qs8-1061.test.ts`.
+   - ⚠️ `exports:controle` vangt een component dat terugvalt op `grey` níet. Gemeten: met `c.grey` terug in
+     `Field.tsx` bleef hij groen. Vandaar de render-test.
+   - ⚠️ De render-test van het menulabel moest in B licht. Onder de `UiterlijkProvider` is het B donker, en daar zijn
+     `knop` en `accent` gelijk. De eerste versie bleef groen op de mutatie, en dat zag ik pas bij de ijking.
+7. **Punt 24:** alleen de rustvulling verandert, van transparant naar `panelDark`. Hover (rood op 12%) blijft zoals hij
+   was; dat staat niet op de lijst.
+8. **Punt 26:** `meta` is opmaak en geen tekst, dus `Regel` kan de meta niet zelf voorlezen. Hij krijgt de prop
+   `metaLabel`, en `regelLabel()` voegt titel, omschrijving en `metaLabel` samen. De stip is voor hulpmiddelen
+   verborgen, dus de stand moet in `metaLabel` staan. Er is vandaag één tikbare regel: het doel op het tabblad Doelen.
+   Die geeft gebied, risicostand, streefdatum en weken afgerond mee, in de volgorde van het scherm.
+
+| Mutatie (punten 22 tot en met 28) | Rood |
+|---|---|
+| `voorbeeldtekstKleur` → `grey` | `tekstkleuren`: punt 22, alle paletten |
+| `Field` gebruikt `c.grey` in plaats van de functie | render: punt 22 |
+| `accentTekstKleur` → `accent` | `tekstkleuren`: punt 23, B licht |
+| eyebrow / menulabel gebruiken `c.accent` | render: punt 23, eyebrow / menulabel |
+| gevaarknop weer transparant | `tekstkleuren` en render: punt 24 |
+| `risicolabelKleur` → `grey` / label weer in de toonkleur | `tekstkleuren` / render: punt 25 |
+| `regelLabel` niet gebruikt, label weer alleen de titel | render: punt 26 |
+| de oude, lange voorbeeldtekst terug | catalogus: punt 27 |
+| `legeDagRand` → `border` / weekstrook weer `border` | `tekstkleuren` / render: punt 28 |
+
 ## Wat er gezien is en niet gebouwd
 
 Elk van deze is dezelfde soort fout als een punt op de lijst, maar staat er niet op. Ze zijn gemeld in het verslag en niet

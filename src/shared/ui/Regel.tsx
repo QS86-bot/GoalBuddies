@@ -47,6 +47,23 @@ interface RegelProps {
   readonly children?: React.ReactNode;
   /** Maakt de hele regel tikbaar (een link naar het detail). */
   readonly onPress?: () => void;
+  /**
+   * De meta en de stand als tekst, voor het label van een tikbare regel (QS8-1061 punt 26). `meta` is opmaak en
+   * geen tekst, en de stip is voor hulpmiddelen verborgen: wat ze zeggen moet hier staan, anders hoort een
+   * schermlezer alleen de titel.
+   */
+  readonly metaLabel?: string | undefined;
+}
+
+/**
+ * Het label van een tikbare regel: titel, omschrijving, meta en stand, in de volgorde van het scherm (QS8-1061
+ * punt 26). Een `accessibilityLabel` vervangt de inhoud voor een schermlezer; met alleen de titel ging de rest verloren.
+ */
+export function regelLabel(titel: string, omschrijving: string | null | undefined, metaLabel: string | undefined): string {
+  return [titel, omschrijving, metaLabel]
+    .map((deel) => (deel ?? '').trim())
+    .filter((deel) => deel !== '')
+    .join(', ');
 }
 
 /** De maten van een regel, los van de layout zodat een test ze kan toetsen. */
@@ -59,7 +76,7 @@ export function regelMaten(
   return { vak, gap: regel.gap, tekstX: vak + regel.gap };
 }
 
-export function Regel({ markering, titel, omschrijving, meta, acties, children, onPress }: RegelProps) {
+export function Regel({ markering, titel, omschrijving, meta, metaLabel, acties, children, onPress }: RegelProps) {
   const af = markering.soort === 'vinkje' && markering.aan;
   const tekst = (omschrijving ?? '').trim();
   const maten = regelMaten(markering.soort, Platform.OS, heeftGrofteWijzer());
@@ -94,7 +111,7 @@ export function Regel({ markering, titel, omschrijving, meta, acties, children, 
   // Een checkbox in een link is een geneste interactieve rol: bij een vinkje is de regel zelf niet tikbaar.
   if (onPress === undefined || markering.soort === 'vinkje') return rij;
   return (
-    <Pressable accessibilityRole="link" accessibilityLabel={titel} onPress={onPress}>
+    <Pressable accessibilityRole="link" accessibilityLabel={regelLabel(titel, tekst, metaLabel)} onPress={onPress}>
       {rij}
     </Pressable>
   );
