@@ -33,6 +33,13 @@ De vlag blijft uit. Aanzetten is een eigen migratie, na een eigen besluit.
   nudges", "Only works with Right away.") stonden niet in het besluit en zijn voorgelegd aan Quinten.
 - Bezorging op een echt toestel is niet gemeten: de vlag staat uit en er is hier geen toestel.
 
+## Besluiten op het plan
+
+Quinten, 23-12-2026: een gedempte groep geeft geen pushmelding, alleen de kaart (MC1). De Engelse teksten zijn "A nudge",
+"A group member is thinking of you.", "Notify me about nudges" en "Only works with Direct." (MC2). ⚠️ De knop waar die laatste
+zin naar verwijst heet in het Engels "Right away". Het plan noemde dat niet; of de zin of de knop mee moet, is een open vraag.
+Zolang de vlag uit staat, ziet niemand hem.
+
 ## Restsignaal
 
 "Eén per dag" is per kalenderdag van de ontvanger. Twee porren rond middernacht kunnen dus twee meldingen vlak na elkaar
