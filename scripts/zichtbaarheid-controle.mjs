@@ -130,7 +130,9 @@ export const OPPERVLAKKEN = new Map([
       'is de dag waarop iemand iets miste. Zelfde vorm als `getuigenissen()` ' +
       '(0169) en `straffen_bij_uitstelverzoek()` (0218). ' +
       '⚠️ Alles ouder dan zeven dagen valt eruit — zonder venster is "Ignis is ' +
-      'langs geweest" een merkteken dat nooit vervalt.',
+      'langs geweest" een merkteken dat nooit vervalt. ' +
+      '⚠️ Sinds 0430 (QS8-989) staat `stilte` er alleen van een lid dat ja zei ' +
+      '(`lid_deelt_met_groep()`); van de rest alleen de nieuwste `mijlpaal`.',
   ],
 ]);
 
