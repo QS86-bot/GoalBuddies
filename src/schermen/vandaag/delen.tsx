@@ -121,6 +121,8 @@ export function WachtendBlok({
               bevestigingsstand={standen.get(weekdoel.id)}
               ingediendNiveau={niveaus.get(weekdoel.id)}
               vandaagAfgevinkt={false}
+              // Een week die op een buddy wacht is per definitie niet zelf bevestigd (QS8-926 naast QS8-1011, batch M).
+              zelfBevestigd={false}
               localDate={v.vandaagLokaal}
               userId={v.userId ?? ''}
               onKlaar={v.herlaad}

@@ -20,15 +20,15 @@ export function PlanGevoeligheidsVraag({
   waarde,
   onKies,
   disabled = false,
-  vraag = t('gevoelig.vraag'),
-  uitleg = t('plan.gevoelig_uitleg'),
+  vraag,
+  uitleg,
 }: {
   readonly waarde: Gevoeligheid;
   readonly onKies: (antwoord: 'ja' | 'nee') => void;
   readonly disabled?: boolean;
   /** Voor een tekst die geen doel is, zoals een to-do (QS8-902). */
-  readonly vraag?: string;
-  readonly uitleg?: string;
+  readonly vraag: string;
+  readonly uitleg: string;
 }) {
   return (
     <Choice<'ja' | 'nee' | ''>
