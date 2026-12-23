@@ -1,3 +1,4 @@
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -6,11 +7,21 @@ import { useProfiel, type Profiel } from '@/modules/auth';
 import { t } from '@/shared/i18n';
 import { space, useTheme, vorm } from '@/shared/theme';
 import { AsyncView, Body, Caption, focusRing, Subheading } from '@/shared/ui';
+import { Symboolrondje } from '@/shared/ui/Symboolrondje';
 import { heeftGrofteWijzer, raakminimum } from '@/shared/ui/raakmaat';
 import { Uiterlijkscherm } from '@/schermen/uiterlijk';
+import { VragenlijstIngang } from '@/schermen/vragenlijst';
 
 import { AccountVerwijderen, Avatarkaart, Naamkaart } from './AccountPaneel';
 import { InstallerenPaneel } from './InstallerenPaneel';
+import {
+  GroepsProfielIngang,
+  OrganisatieIngang,
+  PrestatiesIngang,
+  ReeksKaart,
+  StatistiekIngang,
+  Uitloggen,
+} from './ProfielKaarten';
 import { Blokkades, BuddyBijdrage, VindbaarInstelling } from './PrivacyPaneel';
 import {
   HerinneringInstelling,
@@ -37,11 +48,37 @@ interface PaneelProps {
   readonly zet: (p: Profiel) => void;
 }
 
-function AccountPaneel({ p, zet }: PaneelProps) {
+/** Over jou (QS8-1038): je naam, je foto en de vragenlijst. De vragenlijst stond tot dit issue los op Profiel (QS8-817). */
+function OverJouPaneel({ p, zet }: PaneelProps) {
   return (
     <>
       <Naamkaart naam={p.display_name} userId={p.id} onOpgeslagen={zet} />
       <Avatarkaart profiel={p} onGewijzigd={zet} />
+      <VragenlijstIngang profiel={p} />
+    </>
+  );
+}
+
+/** Je voortgang (QS8-1038): wat GoalBuddies heeft en InfluCoach niet. Stond tot dit issue los op Profiel. */
+function VoortgangPaneel() {
+  return (
+    <>
+      <ReeksKaart />
+      <StatistiekIngang />
+      <PrestatiesIngang />
+    </>
+  );
+}
+
+/**
+ * Account (QS8-1038): uitloggen en verwijderen.
+ *
+ * ⚠️ Uitloggen staat bovenaan en verwijderen onderaan, met zijn overtyp-bevestiging (QS8-245).
+ */
+function AccountPaneel() {
+  return (
+    <>
+      <Uitloggen />
       <AccountVerwijderen />
     </>
   );
@@ -80,8 +117,10 @@ function PrivacyPaneel({ p, zet }: PaneelProps) {
   return (
     <>
       <VindbaarInstelling profiel={p} userId={p.id} onOpgeslagen={zet} />
+      <GroepsProfielIngang />
       <BuddyBijdrage userId={p.id} />
       <Blokkades />
+      <OrganisatieIngang />
     </>
   );
 }
@@ -96,8 +135,12 @@ function PrivacyPaneel({ p, zet }: PaneelProps) {
  */
 function PaneelInhoud({ id, p, zet }: PaneelProps & { readonly id: OnderdeelId }) {
   switch (id) {
+    case 'over-jou':
+      return <OverJouPaneel p={p} zet={zet} />;
+    case 'voortgang':
+      return <VoortgangPaneel />;
     case 'account':
-      return <AccountPaneel p={p} zet={zet} />;
+      return <AccountPaneel />;
     case 'voorkeuren':
       return <VoorkeurenPaneel p={p} zet={zet} />;
     case 'meldingen':
@@ -117,6 +160,13 @@ function assertNever(id: never): never {
   throw new Error(`Instellingen: onderdeel zonder paneel: ${String(id)}`);
 }
 
+/**
+ * Eén rij van de lijst, zoals het profielmenu van InfluCoach — QS8-1039 (besluit Quinten 23-12-2026).
+ *
+ * ⚠️ Een getint symboolrondje, de titel, de hintregel en een pijl. Het rondje en de pijl zijn decoratie
+ *    (`aria-hidden`): de naam staat al in het label. Geen eigen kleur: het rondje komt uit `rondjekleuren()`, de
+ *    pijl is `textSecondary`.
+ */
 function Lijstrij({
   onderdeel,
   actief,
@@ -146,15 +196,21 @@ function Lijstrij({
         styles.rij,
         {
           minHeight: raakminimum(Platform.OS, heeftGrofteWijzer()),
-          borderColor: actief ? theme.colors.accent : theme.colors.border,
-          backgroundColor: theme.colors.panel,
+          borderLeftColor: actief ? theme.colors.accent : 'transparent',
+          borderBottomColor: theme.colors.border,
           opacity: pressed ? 0.7 : 1,
         },
         focusRing(theme, focus),
       ]}
     >
-      <Subheading>{t(onderdeel.titel)}</Subheading>
-      {kort ? null : <Caption>{t(onderdeel.uitleg)}</Caption>}
+      <Symboolrondje glyph={onderdeel.glyph} toon={onderdeel.toon} />
+      <View style={styles.rijtekst}>
+        <Subheading>{t(onderdeel.titel)}</Subheading>
+        {kort ? null : <Caption>{t(onderdeel.uitleg)}</Caption>}
+      </View>
+      <View aria-hidden importantForAccessibility="no-hide-descendants">
+        <MaterialCommunityIcons name="chevron-right" size={20} color={theme.colors.textSecondary} />
+      </View>
     </Pressable>
   );
 }
@@ -167,8 +223,16 @@ function Lijst({
   readonly breed: boolean;
 }) {
   const router = useRouter();
+  const theme = useTheme();
   return (
-    <View style={styles.lijst} accessibilityLabel={t('instellingen.lijst_label')}>
+    <View
+      style={[
+        styles.lijst,
+        breed ? styles.lijstBreed : null,
+        { backgroundColor: theme.colors.panel, borderColor: theme.colors.border },
+      ]}
+      accessibilityLabel={t('instellingen.lijst_label')}
+    >
       {ONDERDELEN.map((o) => (
         <Lijstrij
           key={o.id}
@@ -183,6 +247,13 @@ function Lijst({
       ))}
     </View>
   );
+}
+
+/**
+ * De lijst op Profiel — QS8-1038. Altijd de smalle vorm: een rij opent het onderdeel op zijn eigen adres.
+ */
+export function Onderdelenlijst() {
+  return <Lijst actief={null} breed={false} />;
 }
 
 /** Een paneel dat het profiel nodig heeft, met zijn eigen laad-, fout- en lege staat. */
@@ -246,12 +317,16 @@ export function Instellingenscherm({ onderdeel }: { readonly onderdeel?: string 
 
 const styles = StyleSheet.create({
   naast: { flexDirection: 'row', gap: space.blokGap, alignItems: 'flex-start' },
-  lijst: { gap: space.blokGap, width: 180, flexShrink: 0 },
+  lijst: { borderWidth: 1, borderRadius: vorm.hoek, overflow: 'hidden' },
+  lijstBreed: { width: 220, flexShrink: 0 },
   paneel: { gap: space.blokGap + 3, flex: 1 },
   rij: {
-    borderWidth: 1,
-    borderRadius: vorm.hoek,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.blokGap,
     padding: space.blokGap,
-    gap: 2,
+    borderLeftWidth: 2,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
+  rijtekst: { flex: 1, gap: 2 },
 });

@@ -157,12 +157,15 @@ const primairen = () => [...document.querySelectorAll('[data-variant="primair"]'
 
 /** De bewaarknop van een paneel, voor zover het er een heeft. Alle andere panelen bewaren direct bij het kiezen. */
 const BEWAARKNOP: Record<string, string | null> = {
+  // QS8-1038: naam en foto verhuisden van Account naar Over jou, en daarmee de bewaarknop.
+  'over-jou': t('profiel.naam_bewaren'),
+  voortgang: null,
   voorkeuren: null,
   meldingen: t('profiel.herinnering_bewaren'),
   installeren: null,
   privacy: null,
   uiterlijk: null,
-  account: t('profiel.naam_bewaren'),
+  account: null,
 };
 
 describe('Instellingen: één primaire handeling waar bewaard wordt (QS8-754 AC5)', () => {

@@ -94,7 +94,6 @@ const MENUSYMBOLEN = {
   'tab.groep': { glyph: 'account-group-outline', toon: 'blauw' },
   'tab.lijst': { glyph: 'format-list-checks', toon: 'blauw' },
   'tab.profiel': { glyph: 'account-circle-outline', toon: 'merk' },
-  'tab.instellingen': { glyph: 'cog-outline', toon: 'grijs' },
 } as const satisfies Partial<Record<Sleutel, { readonly glyph: string; readonly toon: Symbooltoon }>>;
 
 type Menusymbool = (typeof MENUSYMBOLEN)[keyof typeof MENUSYMBOLEN];
