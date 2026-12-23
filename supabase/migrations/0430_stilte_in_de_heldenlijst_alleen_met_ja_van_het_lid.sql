@@ -1,4 +1,4 @@
--- 0421_stilte_in_de_heldenlijst_alleen_met_ja_van_het_lid.sql — `groep_helden()` toont `stilte` alleen nog van een lid
+-- 0430_stilte_in_de_heldenlijst_alleen_met_ja_van_het_lid.sql — `groep_helden()` toont `stilte` alleen nog van een lid
 -- dat ja zei op "meer laten zien". QS8-989.
 --
 -- ⚠️ Voorlopig nummer voor ronde 2 van E2 (op sein van Orchestrator B, 23-12-2026; 0419 en 0420 zijn van QS8-1027 en

@@ -12,7 +12,7 @@ import {
 import { psql } from './psql-stack';
 
 /**
- * QS8-989 (migratie 0421): in een open groep toont `groep_helden()` de trigger `stilte` (drie dagen niets gedaan)
+ * QS8-989 (migratie 0430): in een open groep toont `groep_helden()` de trigger `stilte` (drie dagen niets gedaan)
  * alleen nog van een lid dat ja zei op "meer laten zien". `mijlpaal` blijft voor iedereen zoals hij was.
  *
  * ⚠️⚠️ **De naad is niet "staat de stilte erin" maar "is hij af te leiden".** Een lid zonder ja wiens nieuwste

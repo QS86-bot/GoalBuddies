@@ -183,7 +183,7 @@ function leegGroep(): void {
 }
 
 /**
- * QS8-989 (0421): `stilte` staat alleen nog in de lijst van een lid dat ja zei op "meer laten zien". Deze suite
+ * QS8-989 (0430): `stilte` staat alleen nog in de lijst van een lid dat ja zei op "meer laten zien". Deze suite
  * gebruikt `stilte` als de rij die er wél moet staan, dus geven de leden van wie hij verwacht wordt hier eerst hun
  * ja, met hun eigen JWT. Wat er zonder ja gebeurt, toetst `tests/rls/stilte-in-de-heldenlijst.test.ts`.
  */
