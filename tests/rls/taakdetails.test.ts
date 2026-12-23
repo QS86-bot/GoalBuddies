@@ -59,8 +59,8 @@ import { psql, stackBeschikbaarOfFaal } from './psql-stack';
  *      twintig …', elk op een eigen regel
  *   V  de statistiek terug naar de standaard -> 'de schatting van de planner …'
  *   X  de tweede poging uit `schrijfOmschrijving()` -> 'een achtergebleven deling …', op 'bewerken loopt vast'
- *   W  de teamtoets, en de automatisch-toets, uit de UPDATE-policy en uit de SELECT-policy: vier mutaties ->
- *      'een teamgroep' of 'een automatisch gevormde groep', elk op de regel van de gebroken policy
+ *   W  de teamtoets, de automatisch-toets, `ontdekbaar` en het spoor in `group_events`, elk uit de UPDATE-policy en uit de
+ *      SELECT-policy: acht mutaties, elk rood in de eigen test op de regel van de gebroken policy
  *
  * ⚠️ **Twee mutaties bleven groen, en dat is een redundantie en geen gat.** `mag_groep_lezen(gedeeld_met)` weg uit de
  *    SELECT-policy: de subquery leest `todo_items` onder dezelfde RLS, en `todo_items_select` stelt die vraag al. Hij
@@ -317,7 +317,7 @@ describe.skipIf(!rlsTestsConfigured || !STACK)('de datum en de omschrijving van 
       expect([gedeeldMet(id), gedeeldMet(prive)]).toEqual(['null', 'null']);
     }, TIJD);
 
-    describe('niet in een teamgroep en niet in een automatisch gevormde groep (besluit Quinten 23-12-2026)', () => {
+    describe('niet in een groep waar onbekenden of collega\'s in kunnen zitten (besluiten Quinten 23-12-2026)', () => {
       /** Delen wordt geweigerd, een deling die er toch staat leest niemand, en de taak zelf blijft deelbaar. */
       async function weigertOmschrijving(groep: string): Promise<void> {
         const id = await volleTaak(alice, groep, false);
@@ -356,6 +356,29 @@ describe.skipIf(!rlsTestsConfigured || !STACK)('de datum en de omschrijving van 
       it('een automatisch gevormde groep', async () => {
         const groep = await maakGroep(alice, 'Automatisch', [bob]);
         psql(`update groups set klassement_aan = false, automatisch = true where id = '${groep}'`);
+        await weigertOmschrijving(groep);
+      }, TIJD);
+
+      it('een groep die vindbaar wordt, ook nadat hij dat niet meer is', async () => {
+        const groep = await maakGroep(alice, 'Vindbaar', [bob]);
+        const eerder = await volleTaak(alice, groep, true);
+        expect(await omschrijvingen(bob, eerder), 'MUST-ALLOW: vóór de wissel').toBe(1);
+
+        psql(`update groups set categorie = 'fitness' where id = '${groep}'`);
+        const zet = (naar: boolean) =>
+          rpc(alice, 'zet_groepsontdekbaarheid', { p_group_id: groep, p_naar: naar, p_bevestigd: true });
+        await zet(true);
+        expect(await omschrijvingen(bob, eerder), 'een eerdere deling in een vindbare groep').toBe(0);
+        await weigertOmschrijving(groep);
+
+        await zet(false);
+        expect(await omschrijvingen(bob, eerder), 'een eerdere deling, na het uitzetten').toBe(0);
+        await weigertOmschrijving(groep);
+      }, TIJD);
+
+      it('een groep die vindbaar is zonder spoor in group_events', async () => {
+        const groep = await maakGroep(alice, 'Zonder spoor', [bob]);
+        psql(`update groups set klassement_aan = false, categorie = 'fitness', ontdekbaar = true where id = '${groep}'`);
         await weigertOmschrijving(groep);
       }, TIJD);
     });
