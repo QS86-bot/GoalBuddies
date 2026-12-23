@@ -4,4 +4,4 @@ export { useWeekpasVerbruikt, type WeekpasBijAdempauze } from './weekpas-op-peri
 export { MijlpaalStatusknop, MijlpaalTerugUitleg, useMeldtInGroep } from './MijlpaalStatus';
 export { AiToestemming } from './AiToestemming';
 export { PlanGevoeligheidsVraag, type Gevoeligheid } from './PlanGevoeligheidsVraag';
-export { Dagenkeuze, NIETS_GEKOZEN, useVerplichteDagen } from './Dagenkeuze';
+export { Dagenkeuze, meldingBijKeuze, NIETS_GEKOZEN, useVerplichteDagen } from './Dagenkeuze';

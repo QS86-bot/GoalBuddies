@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { dagenUitKeuze, dagopties, GEEN_DAGEN } from './ritme-invoer';
-import { MAX_DAGEN_PER_WEEK } from './schemas';
+import { dagenOntbreken, dagenUitKeuze, dagopties, GEEN_DAGEN, GEEN_PLAFOND, vloerOntbreekt } from './ritme-invoer';
+import { MAX_DAGEN_PER_WEEK, niveauUitDagen, RITMES, teltDagen } from './schemas';
 
 /**
  * De regel achter een ritme-weekdoel — QS8-260, besluit A53.
@@ -43,12 +43,10 @@ describe('van een ritmekeuze naar twee dagvelden', () => {
   });
 
   /**
-   * ⚠️ **Een vloer zonder plafond bestaat niet**, en die toestand is met dit
-   *    formulier te maken: kies een vloer, zet het ritme terug, kies opnieuw
-   *    zonder plafond. `weekdoelSchema` weigert hem met een zin en de CHECK met
-   *    een `23514` — allebei te laat voor iets wat het formulier zelf veroorzaakt.
+   * ⚠️ "Nog niets gekozen" is iets anders dan "Geen plafond" (QS8-991). In de eerste stand toont het formulier geen
+   *    vloer, en een achtergebleven keuze hoort dan niet stil mee te gaan.
    */
-  it('gooit de vloer weg als er geen plafond gekozen is', () => {
+  it('gooit de vloer weg als er bij het plafond nog niets gekozen is', () => {
     expect(dagenUitKeuze('times_per_week', GEEN_DAGEN, '3')).toEqual({
       floor_days: null,
       ceiling_days: null,
@@ -69,6 +67,45 @@ describe('van een ritmekeuze naar twee dagvelden', () => {
     for (const onzin of ['0', '8', '-1', '2.5', 'drie', '']) {
       expect(dagenUitKeuze('times_per_week', onzin, GEEN_DAGEN).ceiling_days, onzin).toBeNull();
     }
+  });
+});
+
+describe('"Geen plafond" — QS8-991', () => {
+  it('geeft alleen de vloer door', () => {
+    expect(dagenUitKeuze('times_per_week', GEEN_PLAFOND, '3')).toEqual({ floor_days: 3, ceiling_days: null });
+  });
+
+  it('bestaat niet bij "elke dag" en bij een week zonder dagen', () => {
+    expect(dagenUitKeuze('daily', GEEN_PLAFOND, '3')).toEqual({ floor_days: 3, ceiling_days: MAX_DAGEN_PER_WEEK });
+    expect(dagenUitKeuze('weekly', GEEN_PLAFOND, '3')).toEqual({ floor_days: null, ceiling_days: null });
+  });
+
+  it('vraagt om een vloer zolang die er niet is, en alleen dan', () => {
+    const mist = (plafond: string, vloer: string) =>
+      vloerOntbreekt('times_per_week', plafond, dagenUitKeuze('times_per_week', plafond, vloer));
+    expect(mist(GEEN_PLAFOND, GEEN_DAGEN)).toBe(true);
+    expect(mist(GEEN_PLAFOND, '3')).toBe(false);
+    expect(mist('4', GEEN_DAGEN)).toBe(false);
+    // Besluit V3 van QS8-990: helemaal niets kiezen blijft een gewone week.
+    expect(mist(GEEN_DAGEN, GEEN_DAGEN)).toBe(false);
+    for (const ritme of RITMES.filter((r) => r !== 'times_per_week')) {
+      expect(vloerOntbreekt(ritme, GEEN_PLAFOND, { floor_days: null, ceiling_days: null }), ritme).toBe(false);
+    }
+  });
+
+  it('een vloer alleen telt als dagen', () => {
+    expect(teltDagen({ floor_days: 3, ceiling_days: null })).toBe(true);
+    expect(teltDagen({ floor_days: null, ceiling_days: 5 })).toBe(true);
+    expect(teltDagen({ floor_days: null, ceiling_days: null })).toBe(false);
+    expect(dagenOntbreken('times_per_week', { floor_days: 3, ceiling_days: null })).toBe(false);
+  });
+
+  it.each([
+    [2, null],
+    [3, 'floor'],
+    [7, 'floor'],
+  ] as const)('%s dagen bij vloer 3 zonder plafond is %s', (gehaald, niveau) => {
+    expect(niveauUitDagen(gehaald, 3, null)).toBe(niveau);
   });
 });
 

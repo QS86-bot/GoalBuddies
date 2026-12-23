@@ -2895,6 +2895,12 @@ export const nl = {
   'weekdoelform.geen_vloer': 'Geen vloer',
   'weekdoelform.dagen_aantal_een': '1 dag',
   'weekdoelform.dagen_aantal_meer': '{aantal} dagen',
+  'weekdoelform.geen_plafond': 'Geen plafond',
+  'weekdoelform.vloer_dagen_nodig': 'Kies hoeveel dagen je minstens wilt halen.',
+  'weekdoelform.vloer_dagen_minstens': 'Hoeveel dagen wil je minstens halen?',
+  // ⚠️ De zin over het ene punt hoort erbij (QS8-991, besluit V1): 2 punten zijn zonder plafond niet te halen.
+  'weekdoelform.dagen_zonder_plafond':
+    'Vanaf {vloer} telt je week mee en loopt je reeks door. Zonder plafond levert de week 1 punt op, ook als je meer dagen afvinkt.',
   /**
    * ⚠️ **Deze twee zinnen zeggen wat het kóst en niet wat het is.** Zonder vloer
    *    is één dag te weinig een gemiste week, en dat is precies de situatie
@@ -3173,6 +3179,7 @@ export const nl = {
   'weekplan.bewaren': 'Bewaren',
   'weekplan.dagen_nodig': 'Kies op hoeveel dagen je hieraan werkt.',
   'weekplan.dagen_regel': 'Plafond: {plafond}, vloer: {vloer}',
+  'weekplan.dagen_regel_zonder_plafond': 'Vloer: {vloer}, geen plafond',
   'weekplan.dagen_regel_zonder_vloer': 'Plafond: {plafond}',
   'weekplan.annuleren': 'Laat maar',
   'weekplan.verwijder_label': 'Haal "{titel}" uit het plan',
@@ -3223,6 +3230,7 @@ export const nl = {
   'ritme.kop': 'Hoe vaak werk je hieraan?',
   'ritme.dagen_gehaald_een': '{gehaald} van {plafond} dag',
   'ritme.dagen_gehaald_meer': '{gehaald} van {plafond} dagen',
+  'ritme.dagen_zonder_plafond': '{dagen} afgevinkt. Je vloer is {vloer}.',
   'ritme.vloer_gehaald': 'Je vloer is gehaald. Deze week telt.',
   'ritme.vloer_nog_niet_een': 'Nog 1 dag tot je vloer.',
   'ritme.vloer_nog_niet_meer': 'Nog {aantal} dagen tot je vloer.',
@@ -3830,7 +3838,6 @@ export const nl = {
   'validatie.dagen_heel': 'Vul een heel aantal dagen in.',
   'validatie.dagen_bereik': 'Een week heeft zeven dagen.',
   'validatie.vloer_boven_plafond': 'Je vloer kan niet boven je plafond liggen.',
-  'validatie.vloer_zonder_plafond': 'Een vloer in dagen vraagt ook een plafond.',
 
   // ---------------------------------------------------------------------------
   // De zes helden — QS8-469, epic QS8-468

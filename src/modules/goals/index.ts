@@ -19,6 +19,8 @@ export {
   dagenUitKeuze,
   dagopties,
   GEEN_DAGEN,
+  GEEN_PLAFOND,
+  vloerOntbreekt,
   type Dagoptie,
   type Dagvelden,
 } from './ritme-invoer';
@@ -192,6 +194,7 @@ export {
   DOELGEBEURTENISSEN,
   MAX_DAGEN_PER_WEEK,
   niveauUitDagen,
+  teltDagen,
   leesRitme,
   RITMES,
   ritmeLabels,

@@ -1,10 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { Weekdoel } from '@/modules/goals';
 import { nachtuilVenster, type UserClock } from '@/shared/time';
 import { utcFromZoned } from '@/shared/time/zoned';
 
 import { nachtuilVraag, type NachtuilInvoer } from './nachtuil-vorm';
+
+// De barrel trekt react-native mee; de regels die hier nodig zijn staan in dit pure bestand.
+vi.mock('@/modules/goals', () => import('@/modules/goals/schemas'));
 
 /**
  * Welke weekdoelen in de nachtuilvraag komen — QS8-930. Twee weekstarts, twee
@@ -21,6 +24,7 @@ function weekdoel(id: string, start: string, extra: Partial<Weekdoel> = {}): Wee
     id,
     cycle_start_date: start,
     status: 'todo',
+    floor_days: null,
     ceiling_days: 5,
     title: `Doel ${id}`,
     ...extra,
@@ -120,6 +124,22 @@ describe('nachtuilVraag — welke weekdoelen', () => {
       }),
     );
     expect(v).toBeNull();
+  });
+
+  it('een vloer zonder plafond telt dagen: afvinkbaar tot de week vol is, nooit "af te ronden" (QS8-991)', () => {
+    const vloer = { ...weekdoel('v', '2026-12-14'), floor_days: 3, ceiling_days: null };
+    const met = (aantal: number) =>
+      nachtuilVraag(
+        invoer({
+          venster: maandagNacht,
+          weekdoelen: [vloer],
+          dagenInDieWeek: new Map([['v', Array.from({ length: aantal }, (_, i) => `2026-12-${14 + i}`)]]),
+        }),
+      );
+    expect(met(0)?.afvinkbaar.map((w) => w.id)).toEqual(['v']);
+    expect(met(0)?.afTeRonden).toEqual([]);
+    expect(met(5)?.afvinkbaar.map((w) => w.id)).toEqual(['v']);
+    expect(met(7)).toBeNull();
   });
 
   it('een weekdoel zonder ritme komt alleen net na het weekeinde', () => {

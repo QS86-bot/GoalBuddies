@@ -10,6 +10,7 @@ import {
   adempauzeWeekUit,
   bevestigingNaInplannen,
   Dagenkeuze,
+  meldingBijKeuze,
   NIETS_GEKOZEN,
   useVerplichteDagen,
   useWeekpasVerbruikt,
@@ -2610,6 +2611,7 @@ function WeekplanstapBewerken({ stap, ritme, onKlaar, onAnnuleer }: PlanstapBewe
       <Field label={t('weekplan.titel')} value={titel} onChangeText={setTitel} />
       <Field label={t('weekplan.vloer')} value={vloer} onChangeText={setVloer} multiline />
       <Field label={t('weekplan.plafond')} value={plafond} onChangeText={setPlafond} multiline />
+      {/* Onder de tekstvelden en boven de knoppen, zoals in het weekdoelformulier (QS8-991 naast QS8-1024). */}
       <Dagenkeuze {...dagen.velden} />
       {fout === null ? null : <Caption danger>{fout}</Caption>}
       {/* Niet in `knoppen` van het plafondveld zoals op main (QS8-1024): de dagen staan tussen het plafond en Bewaren (QS8-990). */}
@@ -2804,7 +2806,7 @@ export function Weekplan({
  *    klok van de gebruiker (correctheidsregel 7); dit formulier levert alleen
  *    tekst en een keuze aan.
  */
-function WeekdoelToevoegen({
+export function WeekdoelToevoegen({
   doel,
   klok,
   onKlaar,
@@ -2847,6 +2849,7 @@ function WeekdoelToevoegen({
    */
   const [ritme, setRitme] = useState<Ritme>(leesRitme(doel.ritme));
   const [dagen, setDagen] = useState(NIETS_GEKOZEN);
+  const [dagenFout, setDagenFout] = useState<string | null>(null);
 
   // ⚠️ `daily` betekent zeven, en dan is een plafondkeuze een vraag met één
   //    antwoord. `times_per_week` vraagt het wél — dat is precies het verschil
@@ -2867,6 +2870,10 @@ function WeekdoelToevoegen({
 
   async function bewaar() {
     if (!klok) return;
+    // ⚠️ "Geen plafond" zonder vloer werd anders stil een week die geen dagen telt (QS8-991, besluit V2).
+    const watMist = meldingBijKeuze(ritme, dagen, false);
+    setDagenFout(watMist);
+    if (watMist !== null) return;
     setBezig(true);
     setFout(null);
 
@@ -2962,11 +2969,22 @@ function WeekdoelToevoegen({
         hint={t('weekdoelform.ritme_hint')}
         opties={RITMES.map((r) => ({ waarde: r, label: ritmeLabels()[r] }))}
         waarde={ritme}
-        onKies={(gekozen) => setRitme(gekozen as Ritme)}
+        onKies={(gekozen) => {
+          setRitme(gekozen as Ritme);
+          setDagenFout(null);
+        }}
       />
       <Caption>{ritmeUitleg()[ritme]}</Caption>
 
-      <Dagenkeuze ritme={ritme} keuze={dagen} onKies={setDagen} />
+      <Dagenkeuze
+        ritme={ritme}
+        keuze={dagen}
+        onKies={(keuze) => {
+          setDagen(keuze);
+          setDagenFout(null);
+        }}
+        fout={dagenFout}
+      />
 
       {/*
         Alleen tonen als er iets te kiezen valt. Eén optie ("los van een

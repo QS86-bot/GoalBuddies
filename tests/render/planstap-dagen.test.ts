@@ -56,15 +56,24 @@ const MELDING = 'Kies op hoeveel dagen je hieraan werkt.';
 const HEEL_PLAN = 'Zet het hele plan klaar';
 const VOEG_TOE = 'Voeg toe als weekdoel';
 
-/** Kiest `optie` in de keuze met dit label; vanaf vier opties moet de uitklaplijst eerst open (QS8-1018). */
+/** "Geen plafond" — QS8-991. */
+const PLAFONDVRAAG = 'Op hoeveel dagen ga je voor?';
+const VLOERVRAAG = 'Hoeveel dagen wil je minstens halen?';
+const VLOER_NODIG = 'Kies hoeveel dagen je minstens wilt halen.';
+const GEVOLG =
+  'Vanaf 3 dagen telt je week mee en loopt je reeks door. Zonder plafond levert de week 1 punt op, ook als je meer dagen afvinkt.';
+
+/** Kiest `optie` in de keuze met dit label. Boven drie opties is dat een uitklaplijst, die eerst open moet (QS8-1018). */
 async function kies(label: string, optie: string) {
-  const veld = [...document.querySelectorAll<HTMLElement>('[role="button"]')].find(
-    (k) => k.getAttribute('aria-label')?.startsWith(label),
-  );
-  if (veld) await act(async () => veld.click());
-  const groep = [...document.querySelectorAll<HTMLElement>('[role="radiogroup"]')].find((g) =>
-    g.getAttribute('aria-label')?.startsWith(label),
-  );
+  const zoek = () =>
+    [...document.querySelectorAll<HTMLElement>('[role="radiogroup"]')].find((g) => g.getAttribute('aria-label')?.startsWith(label));
+  if (!zoek()) {
+    const veld = [...document.querySelectorAll<HTMLElement>('[role="button"][aria-expanded="false"]')].find((k) =>
+      k.getAttribute('aria-label')?.startsWith(label),
+    );
+    if (veld) await act(async () => veld.click());
+  }
+  const groep = zoek();
   if (!groep) throw new Error(`Geen keuzelijst "${label}".`);
   const knop = [...groep.querySelectorAll<HTMLElement>('[role="radio"]')].find((r) => r.textContent === optie);
   if (!knop) throw new Error(`Geen optie "${optie}" bij "${label}".`);
@@ -139,6 +148,26 @@ describe('de dagkeuze op het weekcoachscherm', () => {
     expect(scherm.tekst()).not.toContain(MELDING);
   });
 
+  it('zonder plafond: vraagt de vloer, zegt wat hij oplevert en geeft hem aan het hele plan (QS8-991)', async () => {
+    const scherm = await metVoorstellen('times_per_week');
+    await kies(PLAFONDVRAAG, 'Geen plafond');
+    expect(scherm.tekst()).not.toContain('En op je slechtste week?');
+
+    await scherm.klik(HEEL_PLAN);
+    expect(scherm.tekst()).toContain(VLOER_NODIG);
+    expect(api.maakWeekdoel).not.toHaveBeenCalled();
+
+    await kies(VLOERVRAAG, '3 dagen');
+    expect(scherm.tekst()).toContain(GEVOLG);
+    expect(scherm.tekst()).not.toContain(VLOER_NODIG);
+    await scherm.klik(HEEL_PLAN);
+    expect(api.maakWeekdoel.mock.lastCall![1]).toMatchObject(dagen(3, null));
+    expect(api.maakWeekplan.mock.lastCall![2]).toEqual([
+      expect.objectContaining(dagen(3, null)),
+      expect.objectContaining(dagen(3, null)),
+    ]);
+  });
+
   it('elke dag is zeven: geen plafondvraag, wel een vloer', async () => {
     const scherm = await metVoorstellen('daily');
     expect(scherm.tekst()).not.toContain('Op hoeveel dagen ga je voor?');
@@ -206,6 +235,17 @@ describe('het potlood bij een geplande stap', () => {
     expect(api.stelWeekplanstapBij).toHaveBeenCalledWith('s-b', expect.objectContaining({ title: 'Stap B', ...dagen(null, 1) }));
   });
 
+  it('een stap zonder plafond toont zijn vloer en houdt hem bij een titelcorrectie (QS8-991)', async () => {
+    stand.stappen = [{ ...STAP, id: 's-a', title: 'Stap A', ...dagen(3, null) }];
+    const scherm = await openPlan('times_per_week');
+    expect(scherm.tekst()).toContain('Vloer: 3 dagen, geen plafond');
+
+    await potlood('Stap A');
+    expect(scherm.tekst()).toContain(GEVOLG);
+    await scherm.klik('Bewaren');
+    expect(api.stelWeekplanstapBij).toHaveBeenCalledWith('s-a', expect.objectContaining(dagen(3, null)));
+  });
+
   it('vraagt om dagen bij een stap van vóór deze regel', async () => {
     stand.stappen = [{ ...STAP, id: 's-a', title: 'Stap A', ...dagen(null, null) }];
     const scherm = await openPlan('times_per_week');
@@ -221,5 +261,45 @@ describe('het potlood bij een geplande stap', () => {
     expect(document.querySelectorAll('[role="radiogroup"]')).toHaveLength(0);
     await scherm.klik('Bewaren');
     expect(api.stelWeekplanstapBij).toHaveBeenCalledWith('s-a', expect.objectContaining(dagen(3, 5)));
+  });
+});
+
+/** ⚠️ Hier is geen keuze wél goed: dat blijft een gewone week. Alleen "Geen plafond" vraagt een vloer. */
+describe('Weekdoel toevoegen — QS8-991', () => {
+  async function openFormulier(ritme: string) {
+    const { WeekdoelToevoegen } = await import('../../app/doel/[id]');
+    const doel = { id: 'g-1', title: 'Doel', ritme };
+    const klok = { weekStartDay: 1, tz: 'Europe/Amsterdam' };
+    const scherm = await renderScherm(() =>
+      createElement(WeekdoelToevoegen, { doel: doel as never, klok: klok as never, onKlaar: () => {} }),
+    );
+    await knopMet('Weekdoel toevoegen');
+    const titel = document.querySelector<HTMLInputElement>('input')!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(titel, 'Hardlopen');
+      titel.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    return scherm;
+  }
+
+  it('bewaart "Geen plafond" pas met een vloer', async () => {
+    const scherm = await openFormulier('times_per_week');
+    await kies(PLAFONDVRAAG, 'Geen plafond');
+    await scherm.klik('Toevoegen');
+    expect(scherm.tekst()).toContain(VLOER_NODIG);
+    expect(api.maakWeekdoel).not.toHaveBeenCalled();
+
+    await kies(VLOERVRAAG, '3 dagen');
+    expect(scherm.tekst()).not.toContain(VLOER_NODIG);
+    expect(scherm.tekst()).toContain(GEVOLG);
+    await scherm.klik('Toevoegen');
+    expect(api.maakWeekdoel.mock.lastCall![1]).toMatchObject(dagen(3, null));
+  });
+
+  it('bewaart zonder dagkeuze een gewone week', async () => {
+    const scherm = await openFormulier('times_per_week');
+    await scherm.klik('Toevoegen');
+    expect(scherm.tekst()).not.toContain(MELDING);
+    expect(api.maakWeekdoel.mock.lastCall![1]).toMatchObject(dagen(null, null));
   });
 });

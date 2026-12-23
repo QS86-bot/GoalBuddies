@@ -142,6 +142,8 @@ function Stappenlijst({
 
 /** De gedempte regels onder een stap: wanneer, en de vloer en het plafond als die er zijn. */
 function Stapmeta({ stap, volgnummer }: { readonly stap: WeekplanRegel; readonly volgnummer: number }) {
+  const dagen = dagenregel(stap.ceiling_days, stap.floor_days);
+
   return (
     <>
       <Caption>
@@ -151,19 +153,18 @@ function Stapmeta({ stap, volgnummer }: { readonly stap: WeekplanRegel; readonly
       {stap.ceiling_text === null ? null : (
         <Caption>{t('weekdoel.plafond_regel', { tekst: stap.ceiling_text })}</Caption>
       )}
-      {stap.ceiling_days === null ? null : <Caption>{dagenregel(stap.ceiling_days, stap.floor_days)}</Caption>}
+      {dagen === null ? null : <Caption>{dagen}</Caption>}
     </>
   );
 }
 
-/** Hoeveel dagen deze geplande week telt (QS8-990). Leeg op een doel dat naar de week kijkt. */
-function dagenregel(plafond: number, vloer: number | null): string {
+/** Hoeveel dagen deze geplande week telt (QS8-990). `null` op een doel dat naar de week kijkt. */
+function dagenregel(plafond: number | null, vloer: number | null): string | null {
+  if (plafond === null) return vloer === null ? null : t('weekplan.dagen_regel_zonder_plafond', { vloer: tAantal('eenheid.dag', vloer) });
   return vloer === null
-    ? t('weekplan.dagen_regel_zonder_vloer', { plafond: dagen(plafond) })
-    : t('weekplan.dagen_regel', { plafond: dagen(plafond), vloer: dagen(vloer) });
+    ? t('weekplan.dagen_regel_zonder_vloer', { plafond: tAantal('eenheid.dag', plafond) })
+    : t('weekplan.dagen_regel', { plafond: tAantal('eenheid.dag', plafond), vloer: tAantal('eenheid.dag', vloer) });
 }
-
-const dagen = (n: number): string => (n === 1 ? t('eenheid.dag_een') : t('eenheid.dag_meer', { n }));
 
 const styles = StyleSheet.create({
   // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.

@@ -209,6 +209,13 @@ describe.skipIf(!rlsTestsConfigured)('een planstap op een ritme-doel heeft altij
     );
   }, TEST_TIMEOUT);
 
+  it('neemt genoegen met alleen een vloer (QS8-991), en scherm en database zijn het daarover eens', async () => {
+    const alleenVloer = { floor_days: 3, ceiling_days: null };
+    const uit = await zetStap(anna.db, await maakDoel('times_per_week'), alleenVloer);
+    expect(uit.error).toBeNull();
+    expect(dagenOntbreken('times_per_week', alleenVloer)).toBe(false);
+  }, TEST_TIMEOUT);
+
   it('weigert ook service_role: een job kan de regel niet omzeilen', async () => {
     const uit = await zetStap(adminDb(), await maakDoel('times_per_week'), {});
     expect(uit.error?.code).toBe('23514');
@@ -252,7 +259,9 @@ describe.skipIf(!rlsTestsConfigured)('een planstap op een ritme-doel heeft altij
     [null, 7, true],
     [4, 4, true],
     [5, 4, false],
-    [3, null, false],
+    [3, null, true],
+    [99, null, false],
+    [0, null, false],
     [0, 3, false],
     [null, 0, false],
     [null, 8, false],

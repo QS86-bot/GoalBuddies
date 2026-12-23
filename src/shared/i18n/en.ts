@@ -2288,6 +2288,11 @@ export const en: Record<Sleutel, string> = {
   'weekdoelform.geen_vloer': 'No floor',
   'weekdoelform.dagen_aantal_een': '1 day',
   'weekdoelform.dagen_aantal_meer': '{aantal} days',
+  'weekdoelform.geen_plafond': 'No ceiling',
+  'weekdoelform.vloer_dagen_nodig': 'Choose the minimum number of days you want to manage.',
+  'weekdoelform.vloer_dagen_minstens': 'How many days do you want to manage at least?',
+  'weekdoelform.dagen_zonder_plafond':
+    'From {vloer} your week counts and your streak continues. Without a ceiling the week earns 1 point, even if you check off more days.',
   'weekdoelform.dagen_zonder_vloer_een':
     'You make this week by checking off 1 day. If you check off nothing, it counts as a missed week.',
   'weekdoelform.dagen_zonder_vloer_meer':
@@ -2643,6 +2648,7 @@ export const en: Record<Sleutel, string> = {
   'weekplan.bewaren': 'Save',
   'weekplan.dagen_nodig': 'Choose how many days you will work on this.',
   'weekplan.dagen_regel': 'Ceiling: {plafond}, floor: {vloer}',
+  'weekplan.dagen_regel_zonder_plafond': 'Floor: {vloer}, no ceiling',
   'weekplan.dagen_regel_zonder_vloer': 'Ceiling: {plafond}',
   'weekplan.annuleren': 'Never mind',
   'weekplan.omhoog_label': 'Move "{titel}" earlier in the plan',
@@ -2688,6 +2694,7 @@ export const en: Record<Sleutel, string> = {
   'ritme.kop': 'How often will you work on this?',
   'ritme.dagen_gehaald_een': '{gehaald} of {plafond} day',
   'ritme.dagen_gehaald_meer': '{gehaald} of {plafond} days',
+  'ritme.dagen_zonder_plafond': '{dagen} checked off. Your floor is {vloer}.',
   'ritme.vloer_gehaald': "Your floor is met. This week counts.",
   'ritme.vloer_nog_niet_een': '1 more day to your floor.',
   'ritme.vloer_nog_niet_meer': '{aantal} more days to your floor.',
@@ -3213,7 +3220,6 @@ export const en: Record<Sleutel, string> = {
   'validatie.dagen_heel': 'Enter a whole number of days.',
   'validatie.dagen_bereik': 'A week has seven days.',
   'validatie.vloer_boven_plafond': "Your floor can't be above your ceiling.",
-  'validatie.vloer_zonder_plafond': 'A floor in days needs a ceiling too.',
 
   // ---------------------------------------------------------------------------
   // The six heroes — QS8-469, epic QS8-468

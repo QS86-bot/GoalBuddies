@@ -43,6 +43,8 @@ interface Scenario {
   readonly cycli: readonly ('approved' | 'missed')[];
   /** Van de goedgekeurde cycli: hoeveel er op de vloer gehaald zijn. */
   readonly opDeVloer?: number;
+  /** De weekdoelen per cyclus. Standaard één gewoon weekdoel; `zonder_plafond` heeft vloer 3 in dagen (QS8-991). */
+  readonly weekdoelen?: readonly ('gewoon' | 'zonder_plafond')[];
   readonly verwacht: 'on_track' | 'at_risk' | 'behind' | 'unreachable';
 }
 
@@ -113,6 +115,28 @@ const SCENARIOS: readonly Scenario[] = [
     opDeVloer: 4,
     verwacht: 'at_risk',
   },
+  {
+    // ⚠️ Besluit R1 (QS8-991): hier is de vloer het hoogste. "Alleen de vloer" zou zeggen dat er meer te halen viel.
+    naam: 'alles gehaald zonder plafond in dagen',
+    goalId: proefId(8),
+    deadlineOverDagen: 145,
+    openMijlpalen: 2,
+    cycli: ['approved', 'approved', 'approved', 'approved'],
+    opDeVloer: 4,
+    weekdoelen: ['zonder_plafond'],
+    verwacht: 'on_track',
+  },
+  {
+    // Ernaast bleef elke week een plafond liggen, en dat blijft het signaal.
+    naam: 'zonder plafond, met ernaast een weekdoel op de vloer',
+    goalId: proefId(9),
+    deadlineOverDagen: 145,
+    openMijlpalen: 2,
+    cycli: ['approved', 'approved', 'approved', 'approved'],
+    opDeVloer: 4,
+    weekdoelen: ['zonder_plafond', 'gewoon'],
+    verwacht: 'at_risk',
+  },
 ];
 
 /**
@@ -161,7 +185,8 @@ async function bouwScenario(s: Scenario): Promise<void> {
       );
     }
 
-    for (const [i, status] of s.cycli.entries()) {
+    const weken = s.cycli.flatMap((status, i) => (s.weekdoelen ?? ['gewoon' as const]).map((soort) => ({ status, i, soort })));
+    for (const { status, i, soort } of weken) {
       // Oudste eerst: de laatste in de lijst is de meest recente cyclus.
       const wekenTerug = s.cycli.length - i;
 
@@ -177,12 +202,20 @@ async function bouwScenario(s: Scenario): Promise<void> {
           title: `Week ${i + 1}`,
           cycle_start_date: datumOver(-7 * wekenTerug),
           status: 'todo',
+          floor_days: soort === 'zonder_plafond' ? 3 : null,
         })
         .select('id')
         .single();
 
       const weekId = week.data?.id;
       const vloerNodig = (s.opDeVloer ?? 0) > 0 && status === 'approved';
+
+      if (weekId !== undefined && soort === 'zonder_plafond') {
+        const vinken = await admin.from('day_checkins').insert(
+          [0, 1, 2].map((dag) => ({ weekly_goal_id: weekId, local_date: datumOver(dag - 7 * wekenTerug) })),
+        );
+        if (vinken.error) throw new Error(`afvinken: ${vinken.error.message}`);
+      }
 
       if (weekId !== undefined && status === 'approved') {
         await admin.from('completions').insert({
