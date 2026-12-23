@@ -656,6 +656,65 @@ select (select count(*) from week_reviews where user_id is null) as afsluitingen
 📏 Op 23-12-2026 waren dat er 0 en 0. Is het nu meer, dan is wissen een eigen besluit van Quinten. Na de
 uitrol: in `docs/juridisch/` de blokken met `QS8-987` openen, en in artikel 8 van de privacyverklaring de regel
 "Blijft, zonder je naam: je weekafsluitingen" weghalen (NL en EN), en P3 in `open-punten-voor-de-jurist.md` bijwerken.
+### 2.5e ⚠️ De notitie, de bewijsfoto en het indienmoment (QS8-954 en QS8-969, migraties 0419 en 0420) — eerst de webclient, dan de migraties
+
+**Dit is de omgekeerde volgorde van §2.3a, en dat is met opzet.** 0419 trekt het leesrecht op
+`completions.note` en `completions.attachment_url` in. De oude webclient rondt een week af met
+`insert … returning *`, en dat weigert de database daarna: **dan kan niemand een week afronden.** De
+nieuwe client noemt zijn kolommen en werkt ook op het schema van vóór 0419.
+
+1. Pas eerst alle migraties vóór 0419 toe (§2.2b) en werk `supabase/uitgerold.json` bij.
+2. Rol de webclient uit met `npm run deploy -- --migraties-lopen-achter`. De vlag is hier nodig omdat
+   0419 en 0420 dan nog ontbreken; de GitHub-workflow geeft hem niet door (§3).
+3. Pas 0419 en direct daarna 0420 toe, en draai `npm run register:controle -- --streng`.
+
+**0420 heeft dezelfde volgorde nodig:** hij trekt `completions.submitted_at` in, en de oude client vraagt die
+kolom terug bij het afronden. ⚠️ Tussen stap 2 en 3 geeft Statistiek een foutmelding: de nieuwe client leest
+`mijn_voltooiingsmomenten()`, en die komt pas met 0420. Houd die tijd kort.
+
+Een tab die de oude bundel nog open heeft, kan tot een herlaadbeurt niet afronden.
+
+### 2.5k `updated_at` van een doel dicht voor de groep (QS8-1019, migratie 0422) — volgorde
+
+⚠️⚠️ **0422 pas ná `deploy-web`, andersom dan gewoonlijk.** De oude bundel vraagt `updated_at` terug bij het aanmaken
+en wijzigen van een doel. Op het nieuwe schema weigert Postgres dat, en het doel wordt niet opgeslagen. De nieuwe
+bundel werkt ook zonder 0422. Een tabblad dat nog open staat, moet eerst herladen. Na de migratie: `npm run types:db`.
+Speel hem af **in één transactie** (`psql --single-transaction -f …`), en daarna `notify pgrst, 'reload schema';`. Hij
+dropt `goal_dashboard` en `koppelbare_doelen()` en maakt ze opnieuw; breekt hij halverwege af, dan laadt geen doelenlijst.
+Nameten: `select has_column_privilege('authenticated','public.goals','updated_at','select');` geeft `f`.
+
+### 2.5l Zelf een notitie of foto delen (QS8-962, migratie 0423): na 0419, in hetzelfde venster
+
+0423 leest `mag_bewijs_zien()` uit 0419, de poort uit 0370 en `doel_gevoeligheid` uit 0367, dus hij komt na die drie. De
+webclient van QS8-962 roept drie functies uit 0423 aan. Staat die client er eerder, dan tonen het deelblok bij het afronden
+en het blok op de groepspagina een laadfout. Afronden zelf blijft werken.
+
+In de batch van ronde 2 zit QS8-962 in dezelfde bundel als QS8-954, dus in de webclient van stap 2 van §2.5e. Pas 0423 toe
+in stap 3, direct na 0419 en 0420 (en 0421 en 0422), zodat die laadfout alleen in dat korte venster staat.
+
+### 2.5m De rest van de batch van ronde 2 (migraties 0424 tot en met 0431): in hetzelfde venster, na 0423
+
+| Migratie | Issue | Wat ervoor moet | Als de client er eerder staat |
+|---|---|---|---|
+| 0424 | QS8-1022 | na 0391 en 0404 (die staan er al) | niets: de client roept hem niet aan |
+| 0425 | QS8-1028 | niets | de beheerder ziet "Iemand" in plaats van de naam, met een `reportError`; beslissen blijft werken |
+| 0426 | QS8-1029 | ⚠️ **eerst `pg_dump --data-only -t public.groups`**: de migratie hernoemt bestaande automatische groepen | de melding bij een doel zonder streefdatum is de oude ("verstreken") |
+| 0427 | QS8-962 | na 0423 en 0368 | `bevestigd` ontbreekt, de client valt terug op "ja"; de database weigert dan ook nog niet, dus 0427 hoort direct na 0423 |
+| 0428 | QS8-1027 | na 0394 | niets: alleen triggerfuncties en interne helpers |
+| 0429 | QS8-1028 | na 0425 | de knop "aanvraag intrekken" geeft een fout; de rest van de zoeklijst werkt |
+| 0430 | QS8-989 | na 0370 | niets: alleen `groep_helden()` wordt strenger |
+| 0431 | QS8-1053 | na 0428 (`drempel_haalbaar()`) | Vandaag toont de zin `vandaag.wachtend_zonder_termijn` niet; de client vangt de fout op met een `reportError` en toont de week zoals vóór QS8-1053 |
+
+Allemaal in stap 3 van §2.5e, direct na 0423, in de volgorde van hun nummer. 0426 werkt `groups.name` bij; de trigger
+`groups_beoordelaar_weg` die QS8-1027 (0428) herdefinieert vuurt alleen bij `update of status` (📏 `pg_get_triggerdef`
+op de lokale stack), dus de volgorde tussen die twee maakt niet uit. Daarna `npm run types:db` en de typebruggen weg (`npm run poort` zegt welke).
+
+⚠️ **De definer-ratel (`adviseur:controle`, QS8-1046) staat op 143 voor `authenticated`, gemeten vóór deze batch.**
+0419–0431 voegen er negen toe die `authenticated` mag uitvoeren, alle negen besloten met een eigen `grant`:
+`voltooiing_bewijs`, `mag_open_week_zien`, `mijn_voltooiingsmomenten`, `mijn_weekdelingen`, `zet_weekdeling`,
+`gedeeld_in_groep`, `aanvragers_van_groep`, `trek_lidmaatschapsaanvraag_in` en `mijn_weken_zonder_termijn` (0431) (📏 lokaal nagelopen op 0431, met
+`has_function_privilege` en `prosecdef`; `groep_had_beoordelaar`, die 0428 dropt, had geen grant). Na de uitrol wordt
+de controle tegen productie dus rood op 152 (143 + 9). Zet het plafond dan in een eigen PR op wat de controle tegen productie meet, met deze negen namen als reden. ⚠️ Lokaal tel ik op 0431 **153**; de negen namen zijn per naam nagelopen, dus het verschil van één ligt niet in deze batch. Waar het wel ligt, is niet gemeten. Eerder kan niet: de ratel slaat twee kanten op.
 
 ### 2.5d Een adempauze geeft een verbruikte weekpas terug (QS8-861, migratie 0353) — volgorde
 

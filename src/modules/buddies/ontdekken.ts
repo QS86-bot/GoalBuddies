@@ -1,5 +1,6 @@
 import { reportError } from '../../lib/observability';
 import { supabase } from '../../lib/supabase';
+import { aanvragersDb } from './aanvragers.tijdelijk';
 import { type Pagina, type Resultaat, type RpcRij } from '../../shared/api';
 import { t } from '../../shared/i18n';
 import { schoneVrijeTekst } from '../../shared/tekst';
@@ -152,7 +153,53 @@ function meldingBijReden(reden: string | undefined): string {
   if (reden === 'goedkeuring_uit') return t('ontdek.goedkeuring_uit');
   if (reden === 'already_decided') return t('ontdek.al_beslist');
   if (reden === 'unchanged') return t('ontdek.ongewijzigd');
+  if (reden === 'not_pending') return t('ontdek.niet_meer_open');
   return t('ontdek.mislukt');
+}
+
+/**
+ * Je eigen openstaande aanvraag bij deze groep intrekken — QS8-1028 (besluit Quinten 23-12-2026, migratie 0429).
+ *
+ * ⚠️ Daarna geeft `aanvragers_van_groep()` je naam niet meer aan de beheerder: die leest alleen `pending`.
+ */
+export async function trekAanvraagIn(groupId: string): Promise<Resultaat<true>> {
+  const { data, error } = await aanvragersDb().rpc('trek_lidmaatschapsaanvraag_in', { p_group_id: groupId });
+
+  if (error) {
+    reportError(error, 'groups.join_request.withdraw', { group_id: groupId });
+    return { ok: false, melding: t('ontdek.mislukt') };
+  }
+
+  const uit = data as unknown as { ok?: boolean; reason?: string };
+  if (uit.ok !== true) return { ok: false, melding: meldingBijReden(uit.reason) };
+  return { ok: true, waarde: true };
+}
+
+/**
+ * De groepen waar jij nu een openstaande aanvraag hebt — QS8-1028.
+ *
+ * ⚠️ **Zonder dit kon je alleen intrekken in de sessie waarin je aanvroeg.** `ontdek_groepen()` zegt niet of jij er al
+ *    aanklopte, en de vlag op het scherm leefde alleen in het geheugen.
+ * ⚠️ **`user_id` expliciet.** `group_join_requests_select` laat een beheerder ook de aanvragen bij zijn groep lezen;
+ *    zonder deze filter telt een beheerder die zelf zoekt de aanvragen van anderen als de zijne.
+ */
+export async function fetchMijnOpenAanvragen(): Promise<readonly string[]> {
+  const db = supabase();
+  const { data: sessie } = await db.auth.getSession();
+  const mij = sessie.session?.user.id;
+  if (mij === undefined) return [];
+  const { data, error } = await db
+    .from('group_join_requests')
+    .select('group_id')
+    .eq('user_id', mij)
+    .eq('status', 'pending')
+    .order('created_at', { ascending: false })
+    .limit(50);
+  if (error) {
+    reportError(error, 'groups.join_request.mine');
+    return [];
+  }
+  return (data ?? []).map((rij) => rij.group_id);
 }
 
 export async function vraagLidmaatschapAan(
@@ -244,25 +291,25 @@ export interface Lidmaatschapsverzoek {
 /**
  * De openstaande aanvragen van een groep.
  *
- * ⚠️ Eén verzoek met de naam ingebed en geen lus over aanvragers
- *    (onwrikbare regel 12). `profiles_select` laat `display_name` toe voor wie
- *    een groep deelt — en een aanvrager deelt er nog geen. Vandaar de
- *    ingebedde join: die loopt via de policy van `profiles`, en een naam die
- *    niet doorkomt levert een rij zonder naam op in plaats van geen rij.
+ * ⚠️ **De naam komt uit `aanvragers_van_groep()` (QS8-1028, migratie 0425).**
+ *    Een aanvrager deelt nog geen groep met de beheerder, dus `profiles_select`
+ *    geeft zijn naam niet; een embed op `profiles` leverde "Iemand" op. Besluit
+ *    Quinten 23-12-2026 (optie A): een actieve beheerder ziet de weergavenaam
+ *    zolang de aanvraag openstaat, en de aanvrager leest dat vooraf
+ *    (`ontdek.bericht_hint`). De functie geeft alleen `request_id` en
+ *    `display_name`; de tabel `profiles` blijft dicht.
  *
- * ⚠️ **De embed noemt zijn verwijzing bij naam (QS8-1023).** `group_join_requests`
- *    wijst twee keer naar `profiles`, via `user_id` en via `decided_by`, en een
- *    kale `profiles(...)` weigert PostgREST dan met PGRST201. 📏 Zo heeft deze
- *    lijst nooit geladen. De naam die we willen is die van de aanvrager, dus
- *    `group_join_requests_user_id_fkey`. Getoetst met de echte PostgREST in
- *    `tests/rls/verzoeken-laden-via-postgrest.test.ts`.
+ * ⚠️ Twee verzoeken voor de hele lijst en geen lus over aanvragers
+ *    (onwrikbare regel 12). Getoetst met de echte PostgREST in
+ *    `tests/rls/verzoeken-laden-via-postgrest.test.ts` en
+ *    `tests/rls/naam-van-een-aanvrager.test.ts`.
  */
 export async function fetchOpenstaandeVerzoeken(
   groupId: string,
 ): Promise<readonly Lidmaatschapsverzoek[]> {
   const { data, error } = await supabase()
     .from('group_join_requests')
-    .select('id, user_id, bericht, created_at, profiles!group_join_requests_user_id_fkey(display_name)')
+    .select('id, user_id, bericht, created_at')
     .eq('group_id', groupId)
     .eq('status', 'pending')
     .order('created_at', { ascending: true })
@@ -273,19 +320,32 @@ export async function fetchOpenstaandeVerzoeken(
     throw new Error(t('ontdek.verzoeken_mislukt'));
   }
 
-  const verleden = await verledenVanVerzoekers(groupId);
+  const [verleden, namen] = await Promise.all([verledenVanVerzoekers(groupId), namenVanAanvragers(groupId)]);
 
   return (data ?? []).map((rij) => {
-    const profiel = rij.profiles as unknown as { display_name?: string } | null;
     return {
       id: rij.id,
       userId: rij.user_id,
-      naam: profiel?.display_name ?? t('ontdek.onbekend_lid'),
+      naam: namen.get(rij.id) ?? t('ontdek.onbekend_lid'),
       bericht: rij.bericht,
       aangevraagdOp: rij.created_at,
       eerder: verleden.get(rij.user_id) ?? null,
     };
   });
+}
+
+/** De naam van elke open aanvrager, via `aanvragers_van_groep()` (0425, QS8-1028). Eén verzoek voor de lijst. */
+async function namenVanAanvragers(groupId: string): Promise<ReadonlyMap<string, string>> {
+  const { data, error } = await aanvragersDb().rpc('aanvragers_van_groep', { p_group_id: groupId });
+
+  // ⚠️ Zelfde afweging als bij het verleden hieronder: zonder naam kan de
+  //    beheerder nog steeds beslissen op het bericht, met een leeg scherm niet.
+  if (error) {
+    reportError(error, 'groups.join_requests.namen', { group_id: groupId });
+    return new Map();
+  }
+
+  return new Map((data ?? []).map((rij) => [rij.request_id, rij.display_name]));
 }
 
 /**

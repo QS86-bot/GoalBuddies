@@ -23,7 +23,7 @@ import { beoordeel, CENSUS, ontleed } from '../../scripts/groepskolommen-control
 
 const CENSUSRIJ = { groepszichtbaar: true, kolommen: 'id, user_id, status' };
 
-describe('beoordeel — de vier kanten', () => {
+describe('beoordeel — de vijf kanten', () => {
   it('meldt niets als de database gelijk is aan de census', () => {
     const uitslag = beoordeel([{ tabel: 'weekly_goals', kolommen: 'id, user_id, status' }], {
       weekly_goals: CENSUSRIJ,
@@ -83,11 +83,36 @@ describe('beoordeel — de vier kanten', () => {
   });
 });
 
+describe('beoordeel — systeemkolommen (QS8-1014)', () => {
+  const open = (rij: object, groepszichtbaar = true) =>
+    beoordeel([{ tabel: 't', kolommen: 'id', soort: 'r', vorm: 'breed', ...rij }], {
+      t: { groepszichtbaar, kolommen: 'id' },
+    }).systeemkolommenOpen;
+
+  it('meldt een groepszichtbare tabel die tabelbreed leest', () => {
+    expect(open({})).toEqual(['t']);
+  });
+
+  it('meldt ook een materialized view, want die heeft systeemkolommen', () => {
+    expect(open({ soort: 'm' })).toEqual(['t']);
+  });
+
+  it('meldt hem ook als de vraag geen vorm teruggeeft', () => {
+    expect(open({ vorm: undefined, soort: undefined })).toEqual(['t']);
+  });
+
+  it('laat kolomrechten, een view en een eigenaar-only tabel met rust', () => {
+    expect(open({ vorm: 'kolom' })).toEqual([]);
+    expect(open({ soort: 'v' })).toEqual([]);
+    expect(open({}, false)).toEqual([]);
+  });
+});
+
 describe('ontleed', () => {
-  it('splitst tabel en kolommen op de eerste streep', () => {
-    expect(ontleed('weekly_goals|id, user_id\ngroups|id, name\n')).toEqual([
-      { tabel: 'weekly_goals', kolommen: 'id, user_id' },
-      { tabel: 'groups', kolommen: 'id, name' },
+  it('splitst tabel, kolommen, soort en vorm', () => {
+    expect(ontleed('weekly_goals|id, user_id|r|kolom\ngroups|id, name|r|breed\n')).toEqual([
+      { tabel: 'weekly_goals', kolommen: 'id, user_id', soort: 'r', vorm: 'kolom' },
+      { tabel: 'groups', kolommen: 'id, name', soort: 'r', vorm: 'breed' },
     ]);
   });
 
@@ -97,7 +122,7 @@ describe('ontleed', () => {
 });
 
 describe('de census zelf', () => {
-  it('draagt de negenenveertig relaties met een tabelbrede SELECT-grant', () => {
+  it('draagt de zevenenzestig relaties met een SELECT-grant', () => {
     // 📏 Gemeten op 14-09-2026 tegen een verse opbouw (269 migraties): 40
     //    tabellen én 4 views. Die views ontbraken tot de security-ronde —
     //    `relkind in ('r','p')` sloot ze uit terwijl `pg_default_acl` objtype
@@ -149,7 +174,14 @@ describe('de census zelf', () => {
     // ⚠️ **Nog steeds 55 sinds 0383 (QS8-906), en dat is een wissel.** `todo_details` erbij, eigenaar-only. `todo_items`
     //    eraf: die heeft geen tabelbrede SELECT meer.
     // ⚠️ `todo_fotos` erbij (QS8-901, 0386): de foto's in To-do, eigenaar-only.
-    expect(Object.keys(CENSUS)).toHaveLength(56);
+    // ⚠️ **55 na de batch van ronde 2, en dat was 56.** `completions` eruit (QS8-954): `note` en
+    //    `attachment_url` zijn niet meer tabelbreed leesbaar.
+    // ⚠️ **54 sinds 0420, en dat was 55.** `completion_approval_rules` eruit (QS8-969): `created_at` is het indienmoment.
+    // ⚠️ **66 na ronde 2 (0421, QS8-1014).** De census telt sinds QS8-1014 ook leesrecht per kolom, dus wat er om die
+    //    reden uit ging, is terug: `completions` (0419/0420), `completion_approval_rules` (0420), `todo_items` en `todo_omschrijvingen` (0383),
+    //    en `goals`, `profiles`, `commitments`, `team_goals` en `organizations`.
+    // ⚠️ **67 met `week_delingen` (QS8-962, 0423)**: eigenaar-only; rij 93 in 002.
+    expect(Object.keys(CENSUS)).toHaveLength(67);
   });
 
   it('heeft de vier views erin', () => {
@@ -160,7 +192,7 @@ describe('de census zelf', () => {
     }
   });
 
-  it('merkt er eenentwintig als groepszichtbaar', () => {
+  it('merkt er zevenentwintig als groepszichtbaar', () => {
     // ⚠️ `groups` is makkelijk te missen: `groups_select` is
     //    `mag_groep_lezen(id)` en delegeert naar een functie.
     const groeps = Object.entries(CENSUS)
@@ -175,7 +207,11 @@ describe('de census zelf', () => {
     // ⚠️ 22 sinds 0307: `breathers_select` is eigenaar-only (besluit 19-11-2026).
     // ⚠️ 21 sinds 0372: `daily_moves_select` is eigenaar-only (QS8-956).
     // ⚠️ 20 sinds 0383: `todo_items` is nog groepszichtbaar, maar per kolom (QS8-906). `todo_details` is van de eigenaar.
-    expect(groeps).toHaveLength(20);
+    // ⚠️ 19 na ronde 2: `completions` heeft geen tabelbrede grant meer (QS8-954).
+    // ⚠️ 18 sinds 0420: `completion_approval_rules` heeft geen tabelbrede grant meer (QS8-969).
+    // ⚠️ 27 sinds 0421 (QS8-1014): de census telt ook leesrecht per kolom. Weer erbij: `completions`,
+    //    `completion_approval_rules`, `todo_items` en `todo_omschrijvingen`, en `goals`, `profiles`, `commitments`, `team_goals` en `organizations`.
+    expect(groeps).toHaveLength(27);
     expect(groeps).not.toContain('todo_details');
     expect(groeps).not.toContain('todo_fotos');
     expect(groeps).not.toContain('breathers');
@@ -198,6 +234,17 @@ describe('de census zelf', () => {
     // `mijn_profiel` en `mijn_doelvelden` filteren op `auth.uid()`.
     expect(CENSUS.mijn_profiel?.groepszichtbaar).toBe(false);
     expect(CENSUS.mijn_doelvelden?.groepszichtbaar).toBe(false);
+  });
+
+  it('deelt nergens een wijzigingstijd met een groep, behalve op `todo_items`', () => {
+    // ⚠️⚠️ QS8-1019: een `touch`-trigger zet hem bij élke schrijver, ook bij de rollover die een week als gemist
+    //    sluit. Zo kreeg een gemiste week op `goals` een tijdstempel. Komt hier een relatie bij, zoek dan eerst op
+    //    welke trigger of functie de rij nog meer bijwerkt. `todo_items` mag: alleen de eigenaar schrijft hem, en er
+    //    hangt geen week aan.
+    const metTijd = Object.entries(CENSUS)
+      .filter(([, t]) => t.groepszichtbaar && /\b(updated|modified|changed|bijgewerkt|gewijzigd)_(at|op)\b/.test(t.kolommen))
+      .map(([naam]) => naam);
+    expect(metTijd).toEqual(['todo_items']);
   });
 
   it('heeft voor elke tabel een niet-lege kolomlijst', () => {

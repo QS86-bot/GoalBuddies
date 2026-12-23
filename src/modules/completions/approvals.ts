@@ -1,3 +1,6 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { z } from 'zod';
+
 import type { Database } from '../../lib/database.types';
 import { reportError } from '../../lib/observability';
 import { eigenKanaal, gedeeldAbonnement } from '../../lib/realtime';
@@ -65,6 +68,10 @@ export interface TeBeoordelen {
    *    getekend kon worden, wordt `null`. Zie `metGetekendeBewijsfotos()`.
    */
   readonly attachment_url: string | null;
+  /**
+   * ⚠️ Sinds 0420 (QS8-969) **het begin van de week** (`cycle_start_date`) en niet meer het indienmoment: dat
+   *    tijdstip leest de beoordelaar niet meer. De naam is die van de RPC-kolom; de volgorde en de cursor kloppen.
+   */
   readonly submitted_at: string;
   /**
    * ⚠️ **Hoeveel bevestigingen deze week al heeft en er nodig zijn, in de groep
@@ -218,7 +225,7 @@ export async function fetchBeoordelingen(
  *
  * ⚠️ **Kan de laatste rij zélf geen cursor leveren, dan is er geen cursor.** Het
  *    bladeren stopt dan, en dat is de goede kant om op te leunen: `completion_id`
- *    is een primaire sleutel en `submitted_at` staat op `not null`, dus dit kán
+ *    is een primaire sleutel en `submitted_at` (sinds 0420 de weekstart) is nooit leeg, dus dit kán
  *    alleen als de functie iets anders gaat teruggeven dan haar handtekening
  *    zegt. Doorgaan zou betekenen dat je gokt waar je bent.
  *
@@ -600,6 +607,41 @@ export async function fetchBevestigingsstanden(
   return new Map(
     (data ?? []).map((rij) => [rij.weekly_goal_id, { gedaan: rij.gedaan, nodig: rij.nodig }]),
   );
+}
+
+/**
+ * Welke van deze eigen open weken niet vanzelf goedgekeurd worden — QS8-1053, voor tekst A op Vandaag.
+ *
+ * ⚠️ **De database beslist, hier wordt niets nagebouwd.** `mijn_weken_zonder_termijn()` (0431) toetst de stempel in het
+ *    venster van de week én dat de bevroren drempel nu nergens te halen is (`drempel_haalbaar()`, 0428). De stempel
+ *    zelf is voor geen client leesbaar (0236); dit geeft alleen ids terug.
+ *
+ * ⚠️ Werpt niet, zoals `fetchBevestigingsstanden()`: dit is een bijschrift onder een week. Valt het weg, dan staat er
+ *    wat er vóór dit issue stond.
+ */
+const zonderTermijnSchema = z.array(z.object({ weekly_goal_id: z.string().uuid() }));
+
+export async function fetchWekenZonderTermijn(weekdoelIds: readonly string[]): Promise<ReadonlySet<string>> {
+  if (weekdoelIds.length === 0) return new Set();
+  // De grens staat hier en niet bij de aanroeper: de RPC weigert meer dan IDS_PER_VERZOEK.
+  const ids = weekdoelIds.slice(0, IDS_PER_VERZOEK);
+
+  // ⚠️ Typebrug: 0431 staat nog niet op productie, dus de functie staat nog niet in `database.types.ts`, en dat bestand
+  //    werk je niet met de hand bij (QS8-569). Na de uitrol `npm run types:db`, deze cast weg en de ingang uit
+  //    `tests/beloftes/typebrug-register.ts`. Tot dan toetst `zonderTermijnSchema` de rijen.
+  const { data, error } = await (supabase() as unknown as SupabaseClient).rpc('mijn_weken_zonder_termijn', {
+    p_weekly_goal_ids: [...ids],
+  });
+  if (error) {
+    reportError(error, 'approvals.zonderTermijn');
+    return new Set();
+  }
+  const rijen = zonderTermijnSchema.safeParse(data ?? []);
+  if (!rijen.success) {
+    reportError(rijen.error, 'approvals.zonderTermijn.parse');
+    return new Set();
+  }
+  return new Set(rijen.data.map((rij) => rij.weekly_goal_id));
 }
 
 /**

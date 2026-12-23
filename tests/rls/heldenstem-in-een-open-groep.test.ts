@@ -1,3 +1,4 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import {
@@ -181,6 +182,22 @@ function leegGroep(): void {
   psql(`delete from auth.users where email like '${BULK}%@klem.local'`);
 }
 
+/**
+ * QS8-989 (0430): `stilte` staat alleen nog in de lijst van een lid dat ja zei op "meer laten zien". Deze suite
+ * gebruikt `stilte` als de rij die er wél moet staan, dus geven de leden van wie hij verwacht wordt hier eerst hun
+ * ja, met hun eigen JWT. Wat er zonder ja gebeurt, toetst `tests/rls/stilte-in-de-heldenlijst.test.ts`.
+ */
+async function zegJa(wie: TestUser, groep: Groep): Promise<void> {
+  // Een losse client, zelfde vorm als de andere toestemmingstests (`tests/rls/groep-deze-week.test.ts`).
+  const { data, error } = await (wie.db as SupabaseClient).rpc('zet_groepstoestemming', {
+    p_group_id: groep.id,
+    p_antwoord: 'ja',
+    p_tekstversie: 1,
+  });
+  if (error) throw new Error(`ja (HTTP): ${error.message}`);
+  if ((data as { ok?: boolean }).ok !== true) throw new Error(`ja mislukte: ${JSON.stringify(data)}`);
+}
+
 /** De heldenlijst zoals déze kijker hem krijgt. */
 async function helden(kijker: TestUser, groupId: string): Promise<readonly Heldenrij[]> {
   const { data, error } = await kijker.db.rpc('groep_helden', { p_group_id: groupId });
@@ -245,6 +262,10 @@ describe.skipIf(!rlsTestsConfigured)('groep_helden() — je held in een open gro
     await laatMeedoen(ilse, open);
     await laatMeedoen(jasper, open);
     await laatMeedoen(karin, open);
+
+    for (const wie of [anna, bram, frida, gerrit, henk, ilse, jasper, karin]) await zegJa(wie, open);
+    await zegJa(anna, beschermd);
+    await zegJa(dirk, elders);
 
     // ⚠️ Een **misser** en geen mijlpaal: dit is de rij waar domeinregel 7 over
     //    gaat, en een test die een neutrale trigger gebruikt toetst de
@@ -420,6 +441,7 @@ describe.skipIf(!rlsTestsConfigured)('groep_helden() — je held in een open gro
          */
         const tijdelijk = await maakGroep(anna, 'Heldgroep-archief', 'open');
         await laatMeedoen(bram, tijdelijk);
+        await zegJa(bram, tijdelijk);
         await noteerOp(bram, 'lucerna', 'stilte', dagRand(0, 0));
 
         expect(rijVan(await helden(bram, tijdelijk.id), bram.id), 'vóór').toBeDefined();

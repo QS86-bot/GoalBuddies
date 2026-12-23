@@ -404,6 +404,13 @@ const REGISTER = new Map([
   ['noteer_beoordelaar_weg_groep', 'Triggerfunctie op `groups`; autorisatie is de policy en de pin op die tabel.'],
   ['noteer_beoordelaar_weg_lid', 'Triggerfunctie op `group_members`; idem.'],
   [
+    'bevries_goedkeuringsdrempel',
+    'Triggerfunctie op `completions` (0111; stempel sinds QS8-1027). Schrijft alleen ' +
+      '`goals.beoordelaar_weggehaald_op` van het doel van `new.weekly_goal_id`, en alleen als ' +
+      '`auth.uid()` de eigenaar van dat doel is. Autorisatie is de INSERT-policy van `completions` ' +
+      '(alleen de eigenaar dient in) en `dien_opnieuw_in()`.',
+  ],
+  [
     'wek_groep',
     'Triggerfunctie op `chat_messages`, `week_reviews` en `chain_links`. Zet een slapende ' +
       'groep terug op `active`; de waarden zijn hardgecodeerd en de rij komt uit ' +
@@ -660,6 +667,34 @@ const LEESREGISTER = new Map([
       '`tests/rls/porren.test.ts`: de gever en een groepsgenoot krijgen nul rijen.',
   ],
   [
+    'mag_open_week_zien',
+    'Poort: `lid_deelt_met_groep()` in dezelfde open groep (QS8-969, 0420). Geeft een boolean over een week-id, alleen ' +
+      '`true` bij een week op `todo` van wie voor die groep ja zei. `false` zegt niet wie geen ja gaf. ' +
+      '`tests/rls/open-week-alleen-met-ja.test.ts`.',
+  ],
+  [
+    'mijn_voltooiingsmomenten',
+    'Poort: `c.user_id = auth.uid()` (QS8-969, 0420). Alleen je eigen indienmomenten; de parameter kiest een periode ' +
+      'en nooit een persoon. `tests/rls/statistiek-eigen-voltooiingen.test.ts`.',
+  ],
+  [
+    'mijn_weekdelingen',
+    'Poort: `g.owner_id = auth.uid()` op het doel van de week (QS8-962, 0423). Geeft je eigen deelkeuzes per groep; voor de ' +
+      'week van een ander nul rijen. Gemeten: poort weg → rood in `tests/rls/week-delen.test.ts`.',
+  ],
+  [
+    'zet_weekdeling',
+    'Poort: `g.owner_id = v_ik`, anders `not_found` (QS8-962, 0423). Schrijft alleen de eigen deelkeuze; aanzetten vraagt ' +
+      'daarnaast `lid_deelt_met_groep()`, en bij een gevoelig doel een `doel_deelbevestiging` voor die groep (0427). ' +
+      'Gemeten: elke poort weg → rood in `tests/rls/week-delen.test.ts`.',
+  ],
+  [
+    'gedeeld_in_groep',
+    'Poort: `zichtbare_delingen()`, dus `groep_deelleden()` (0370): actief lid van een levende groep, en een ja van de ' +
+      'eigenaar (QS8-962, 0423). Geeft alleen wat de eigenaar zelf aanzette van een goedgekeurde week; wie niets deelt komt ' +
+      'er niet in voor. Gemeten: poort weg → rood in `tests/rls/week-delen.test.ts`.',
+  ],
+  [
     'mijn_groepstoestemmingen',
     'Poort: `m.user_id = auth.uid()` op `group_members` (QS8-925, 0370). Geeft je eigen actieve groepen met je eigen ' +
       'antwoord; de parameter kiest een groep en nooit een persoon. Niemands week is eruit af te leiden. ' +
@@ -769,6 +804,7 @@ const LEESREGISTER = new Map([
   ],
   ['weekpas_standen', 'Scoping in de `where`: `auth.uid() is not null and g.owner_id = auth.uid()`.'],
   ['mijn_bevestigingsstanden', 'Scoping in de `where`: `g.owner_id = auth.uid()`. Geeft per weekdoel alleen `gedaan`/`nodig`, geen namen.'],
+  ['mijn_weken_zonder_termijn', 'Scoping in de `where`: `g.owner_id = auth.uid()` (QS8-1053, 0431). Geeft alleen ids van eigen open weekdoelen; de stempel zelf en geen namen.'],
   ['verwijder_mijn_account', 'Alles hangt aan `mij := auth.uid()`; leest `group_members` alleen om de laatste-beheerder-toets te doen.'],
   ['vraag_ai_job', 'Poort op `auth.uid()`, en `p_goal_id` moet van de aanroeper zijn (`not_your_goal`). Leest `goals`/`milestones` alleen daarvoor.'],
   ['start_weekplanstap', 'Eigenaarspoort (`not_owner`) vóór de doorgifte aan `weekplanstap_naar_weekdoel()`.'],
@@ -887,6 +923,17 @@ const LEESREGISTER = new Map([
     'Leest `groups.organization_id` van de opgegeven groep, en geeft dat niet terug: geen lid, geen teamgroep en ' +
       'een onbekend id krijgen alle drie `niet_toegestaan` (poort `is_group_member()`). Telt verder alleen de eigen ' +
       'teamdoelen van vandaag (`created_by = auth.uid()`). Gemeten in `tests/rls/teamdoelen.test.ts` (QS8-654).',
+  ],
+  [
+    'voltooiing_bewijs',
+    'Geeft alleen `note` en `attachment_url`, en alleen als `mag_bewijs_zien()` ja zegt: de eigenaar (`g.owner_id = auth.uid()`), ' +
+      'of een groeps- of teamgenoot zolang het weekdoel `pending` is en de voltooiing niet vervangen (QS8-954, 0419). ' +
+      'Getoetst in `tests/rls/bewijs-alleen-voor-eigenaar-en-beoordelaar.test.ts`.',
+  ],
+  [
+    'mag_bewijsfoto_lezen',
+    'Poort is `mag_bewijs_zien()` op de voltooiing die aan dit pad hangt; geeft een boolean over de aanroeper (0419). ' +
+      'Definer omdat `attachment_url` niet meer in de kolomgrant staat.',
   ],
 ]);
 
