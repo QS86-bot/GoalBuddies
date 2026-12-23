@@ -3,7 +3,7 @@
 > **CONCEPT, NIET GELDIG.** Deze tekst staat niet live en er verwijst niets in de app naar. Quinten keurt hem goed en
 > een jurist toetst hem eerst. Open punten staan in `docs/juridisch/open-punten-voor-de-jurist.md`.
 > Versie van 22-12-2026 (QS8-968). Passages tussen `[NOG NIET GEBOUWD]` en `[/NOG NIET GEBOUWD]` mogen pas mee als
-> de functie werkt. Tekst tussen vierkante haken met HOOFDLETTERS moet nog ingevuld worden.
+> de functie werkt. Een zin met `[NOG NIET LIVE — issue]` erachter klopt pas als dat issue is uitgerold. Tekst tussen vierkante haken met HOOFDLETTERS moet nog ingevuld worden.
 
 ## 1. Wie wij zijn
 
@@ -49,8 +49,10 @@ Je bepaalt zelf of je een doel aan een groep koppelt. Zolang je niets koppelt, z
 Koppel je een doel, dan zien groepsleden onder meer de titel, je voortgang op mijlpalen, je lopende en goedgekeurde
 weken en je huidige reeks, ook als die op nul staat.
 
-* In een **beschermde** groep (de standaard) zien anderen niet welke week je gemist hebt, niet je notities bij je week
-  en niet je persoonlijke puntentotaal.
+* In een **beschermde** groep (de standaard) zien anderen niet welke week je gemist hebt en niet je persoonlijke
+  puntentotaal.
+* Je notities en foto's bij een week zien de leden van je groep alleen zolang die week op goedkeuring wacht.
+  [NOG NIET LIVE — QS8-954/#958]
 * In een **open** groep ziet de groep ook tegenslag. Een beheerder kan een groep openzetten; iedereen krijgt daar
   bericht van, en het geldt ook voor wat er al was. Ben je het daar niet mee eens, ontkoppel dan je doel of verlaat de
   groep.
@@ -124,8 +126,8 @@ Je profielfoto wordt na het verwijderen van je account gewist, meestal binnen ee
 
 ## 11. Privacy
 
-Hoe wij met je persoonsgegevens omgaan, hoort in een **privacyverklaring**. **Die bestaat nog niet.** Deze voorwaarden
-kunnen niet live voordat ze er is.
+Hoe wij met je persoonsgegevens omgaan, hoort in een **privacyverklaring**. **Die bestaat alleen als concept**
+(`docs/juridisch/privacyverklaring-concept-nl.md`). Deze voorwaarden kunnen niet live voordat ze geldig is.
 
 ## 12. Aansprakelijkheid
 

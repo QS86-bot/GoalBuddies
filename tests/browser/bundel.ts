@@ -2,7 +2,7 @@
  * Bundelt een harnas uit `tests/browser/harnas/` tot één script dat een echte browser kan draaien — QS8-804.
  *
  * ⚠️ **Dezelfde vertaling als de jsdom-renders, maar dan voor een echte browser.** `react-native` wordt
- *    `react-native-web` en `react-native-svg` een lege tekening (zie `tests/render/scherm.ts` voor waarom). Wat
+ *    `react-native-web` en `react-native-svg` en de icoonletters een lege tekening (zie `tests/render/scherm.ts` voor waarom). Wat
  *    hier gemeten wordt is dus wat react-native-web van een component maakt, niet wat native doet.
  *
  * Gebruikt de `build`-API van vite (via vitest al aanwezig): geen dependency erbij.
@@ -25,6 +25,7 @@ export async function bundelHarnas(naam: string): Promise<string> {
       extensions: ['.web.tsx', '.web.ts', '.tsx', '.ts', '.web.js', '.js', '.mjs', '.json'],
       alias: {
         '@': resolve(WORTEL, 'src'),
+        '@expo/vector-icons/MaterialCommunityIcons': resolve(import.meta.dirname, 'harnas/icoon-stub.tsx'),
         'react-native-svg': resolve(import.meta.dirname, 'harnas/svg-stub.tsx'),
         'react-native': 'react-native-web',
       },

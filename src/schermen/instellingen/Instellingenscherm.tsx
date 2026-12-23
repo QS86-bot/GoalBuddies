@@ -4,7 +4,7 @@ import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'reac
 
 import { useProfiel, type Profiel } from '@/modules/auth';
 import { t } from '@/shared/i18n';
-import { radius, space, useTheme } from '@/shared/theme';
+import { space, useTheme, vorm } from '@/shared/theme';
 import { AsyncView, Body, Caption, focusRing, Subheading } from '@/shared/ui';
 import { heeftGrofteWijzer, raakminimum } from '@/shared/ui/raakmaat';
 import { Uiterlijkscherm } from '@/schermen/uiterlijk';
@@ -197,7 +197,7 @@ function ProfielPaneel({ id }: { readonly id: OnderdeelId }) {
       data={profiel ?? undefined}
       isEmpty={() => false}
       onRetry={herlaad}
-      empty={{ title: t('profiel.leeg_titel'), body: t('profiel.leeg_tekst') }}
+      empty={{ symbool: 'onbekend', title: t('profiel.leeg_titel'), body: t('profiel.leeg_tekst') }}
     >
       {(p) => (
         <View style={styles.paneel}>
@@ -252,7 +252,7 @@ const styles = StyleSheet.create({
   paneel: { gap: space.blokGap + 3, flex: 1 },
   rij: {
     borderWidth: 1,
-    borderRadius: radius.md,
+    borderRadius: vorm.hoek,
     padding: space.blokGap,
     gap: 2,
   },

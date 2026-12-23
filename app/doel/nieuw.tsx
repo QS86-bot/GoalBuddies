@@ -26,8 +26,10 @@ import {
   Screen,
   useTerug,
   Sectie,
+  Knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
+import { MetProfiel } from '@/schermen/profiel';
 
 /**
  * Een hoofddoel aanmaken — QS8-31, met de identiteitsvraag uit QS8-36.
@@ -115,115 +117,117 @@ export default function NieuwDoel() {
 
   return (
     <Screen title={t('nieuwdoel.titel')} eyebrow={t('nieuwdoel.eyebrow')} terug={{ naar: '/doelen' }}>
-      <Card>
-        <Field
-          label={t('nieuwdoel.wat')}
-          hint={t('nieuwdoel.wat_hint')}
-          value={titel}
-          onChangeText={setTitel}
-          placeholder={t('nieuwdoel.wat_voorbeeld')}
-        />
-
-        <Field
-          label={t('nieuwdoel.identiteit')}
-          hint={t('nieuwdoel.identiteit_hint')}
-          value={identiteit}
-          onChangeText={setIdentiteit}
-          placeholder={t('nieuwdoel.identiteit_voorbeeld')}
-        />
-      </Card>
-
-      <Card>
-        {/*
-          ⚠️ **Een kalender en geen tekstveld — QS8-223.** `min` is morgen: een
-             streefdatum in het verleden hoort een dag te zijn die je niet kunt
-             aantikken en niet een melding achteraf. De grens blijft óók in
-             `datumLigtInDeToekomst` en in de database staan — een kalender is
-             gebruiksgemak, geen validatie.
-
-          ⚠️ Alleen mét profiel: de kalender heeft vandaag in jóuw tijdzone en
-             jouw week-startdag nodig, en mag allebei nooit zelf verzinnen
-             (domeinregel 1). Zonder profiel kan dit scherm sowieso niets
-             bewaren — `bewaar()` stopt op dezelfde voorwaarde.
-        */}
-        {profiel === null || vandaag === null ? null : (
-          <DatumKeuze
-            label={t('nieuwdoel.streefdatum')}
-            hint={t('nieuwdoel.streefdatum_hint')}
-            waarde={datum}
-            onKies={setDatum}
-            startDag={profiel.week_start_day as Weekday}
-            vandaag={vandaag}
-            min={addDays(vandaag, 1)}
-            optioneel
-          />
-        )}
-
-        {/*
-          ⚠️ Twaalf gebieden in drie families — QS8-224, en drie families sinds
-             A58. Een enkele `Choice` met twaalf knoppen is geen keuze maar een
-             muur; zie de kop van
-             `GegroepeerdeKeuze`.
-        */}
-        <GegroepeerdeKeuze
-          label={t('nieuwdoel.categorie')}
-          hint={t('nieuwdoel.categorie_hint')}
-          groepen={categorieKeuzegroepen()}
-          waarde={categorie}
-          onKies={setCategorie}
-        />
-
-        {/*
-          ⚠️ **Het ritme — besluit A53.** De uitleg onder de keuze zegt wat elke
-             optie kóst en niet wat hij is: "dagelijks" klinkt als de serieuze
-             keuze, en dan kiest iedereen hem terwijl het de enige is die zeven
-             momenten per week vraagt.
-
-          ⚠️ Dit veld stuurt alleen het vóórstel voor je weekdoelen. Wat er
-             werkelijk beoordeeld wordt staat op het weekdoel zelf
-             (`ceiling_days`), zodat een afgelopen week niet van betekenis
-             verandert als je hier later iets anders kiest.
-        */}
-        <Choice
-          label={t('ritme.kop')}
-          hint={ritmeUitleg()[ritme]}
-          opties={RITMES.map((r) => ({ waarde: r, label: ritmeLabels()[r] }))}
-          waarde={ritme}
-          onKies={setRitme}
-        />
-      </Card>
-
-      <Card nested>
-        <Sectie kop={t('nieuwdoel.meer_details')} hulp={t('nieuwdoel.meer_details_uitleg')}>
-
+      <MetProfiel>
+        <Card>
           <Field
-            label={t('nieuwdoel.beschrijving')}
-            value={beschrijving}
-            onChangeText={setBeschrijving}
-            multiline
-            numberOfLines={4}
-            placeholder={t('nieuwdoel.beschrijving_voorbeeld')}
+            label={t('nieuwdoel.wat')}
+            hint={t('nieuwdoel.wat_hint')}
+            value={titel}
+            onChangeText={setTitel}
+            placeholder={t('nieuwdoel.wat_voorbeeld')}
           />
 
           <Field
-            label={t('nieuwdoel.uren')}
-            hint={t('nieuwdoel.uren_hint')}
-            value={uren}
-            onChangeText={setUren}
-            inputMode="numeric"
-            placeholder="6"
+            label={t('nieuwdoel.identiteit')}
+            hint={t('nieuwdoel.identiteit_hint')}
+            value={identiteit}
+            onChangeText={setIdentiteit}
+            placeholder={t('nieuwdoel.identiteit_voorbeeld')}
           />
-        </Sectie>
-      </Card>
+        </Card>
 
-      {fout === null ? null : <Caption danger>{fout}</Caption>}
+        <Card>
+          {/*
+            ⚠️ **Een kalender en geen tekstveld — QS8-223.** `min` is morgen: een
+               streefdatum in het verleden hoort een dag te zijn die je niet kunt
+               aantikken en niet een melding achteraf. De grens blijft óók in
+               `datumLigtInDeToekomst` en in de database staan — een kalender is
+               gebruiksgemak, geen validatie.
 
-      <Button variant="primair" block busy={bezig} onPress={() => void bewaar()}>
-        {t('nieuwdoel.aanmaken')}
-      </Button>
-      <Button variant="stil" block onPress={terug}>
-        {t('nieuwdoel.annuleren')}
-      </Button>
+            ⚠️ Alleen mét profiel: de kalender heeft vandaag in jóuw tijdzone en
+               jouw week-startdag nodig, en mag allebei nooit zelf verzinnen
+               (domeinregel 1). Zonder profiel kan dit scherm sowieso niets
+               bewaren — `bewaar()` stopt op dezelfde voorwaarde.
+          */}
+          {profiel === null || vandaag === null ? null : (
+            <DatumKeuze
+              label={t('nieuwdoel.streefdatum')}
+              hint={t('nieuwdoel.streefdatum_hint')}
+              waarde={datum}
+              onKies={setDatum}
+              startDag={profiel.week_start_day as Weekday}
+              vandaag={vandaag}
+              min={addDays(vandaag, 1)}
+              optioneel
+            />
+          )}
+
+          {/*
+            ⚠️ Twaalf gebieden in drie families — QS8-224, en drie families sinds
+               A58. Eén uitklaplijst met kopjes; zie `GegroepeerdeKeuze`.
+          */}
+          <GegroepeerdeKeuze
+            label={t('nieuwdoel.categorie')}
+            hint={t('nieuwdoel.categorie_hint')}
+            groepen={categorieKeuzegroepen()}
+            waarde={categorie}
+            onKies={setCategorie}
+          />
+
+          {/*
+            ⚠️ **Het ritme — besluit A53.** De uitleg onder de keuze zegt wat elke
+               optie kóst en niet wat hij is: "dagelijks" klinkt als de serieuze
+               keuze, en dan kiest iedereen hem terwijl het de enige is die zeven
+               momenten per week vraagt.
+
+            ⚠️ Dit veld stuurt alleen het vóórstel voor je weekdoelen. Wat er
+               werkelijk beoordeeld wordt staat op het weekdoel zelf
+               (`ceiling_days`), zodat een afgelopen week niet van betekenis
+               verandert als je hier later iets anders kiest.
+          */}
+          <Choice
+            label={t('ritme.kop')}
+            hint={ritmeUitleg()[ritme]}
+            opties={RITMES.map((r) => ({ waarde: r, label: ritmeLabels()[r] }))}
+            waarde={ritme}
+            onKies={setRitme}
+          />
+        </Card>
+
+        <Card nested>
+          <Sectie kop={t('nieuwdoel.meer_details')} toelichting={t('nieuwdoel.meer_details_uitleg')}>
+
+            <Field
+              label={t('nieuwdoel.beschrijving')}
+              value={beschrijving}
+              onChangeText={setBeschrijving}
+              multiline
+              numberOfLines={4}
+              placeholder={t('nieuwdoel.beschrijving_voorbeeld')}
+            />
+
+            <Field
+              label={t('nieuwdoel.uren')}
+              hint={t('nieuwdoel.uren_hint')}
+              value={uren}
+              onChangeText={setUren}
+              inputMode="numeric"
+              placeholder="6"
+            />
+          </Sectie>
+        </Card>
+
+        {fout === null ? null : <Caption danger>{fout}</Caption>}
+
+        <Knoppenrij>
+          <Button symbool="check" variant="primair" busy={bezig} onPress={() => void bewaar()}>
+            {t('nieuwdoel.aanmaken')}
+          </Button>
+          <Button symbool="close" variant="stil" onPress={terug}>
+            {t('nieuwdoel.annuleren')}
+          </Button>
+        </Knoppenrij>
+      </MetProfiel>
     </Screen>
   );
 }

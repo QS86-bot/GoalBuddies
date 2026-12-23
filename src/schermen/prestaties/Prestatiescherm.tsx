@@ -1,3 +1,4 @@
+import { MetProfiel } from '@/schermen/profiel';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { opmaaktaal, t } from '@/shared/i18n';
@@ -23,27 +24,29 @@ export function Prestatiescherm() {
   return (
     <View style={{ gap: space.blokGap }}>
       <XpKaart laden={xp.loading} fout={xp.error} stand={xp.data} opnieuw={xp.herlaad} />
-      <AsyncView
-        loading={badges.loading || tz === null}
-        error={badges.error}
-        data={badges.data}
-        isEmpty={() => false}
-        onRetry={badges.herlaad}
-        empty={{ title: t('prestaties.leeg_titel'), body: t('prestaties.leeg_tekst') }}
-      >
-        {(groepen) => tz === null ? null : (
-          <>
-            {groepen.every((g) => g.prestaties.every((p) => p.behaaldOp === null)) ? (
-              <Card>
-                <Body muted>{t('prestaties.leeg_tekst')}</Body>
-              </Card>
-            ) : null}
-            {groepen.map((g) => (
-              <Categoriekaart key={g.categorie} categorie={g.categorie} prestaties={g.prestaties} tz={tz} />
-            ))}
-          </>
-        )}
-      </AsyncView>
+      <MetProfiel>
+        <AsyncView
+          loading={badges.loading || tz === null}
+          error={badges.error}
+          data={badges.data}
+          isEmpty={() => false}
+          onRetry={badges.herlaad}
+          empty={{ symbool: 'prestaties', title: t('prestaties.leeg_titel'), body: t('prestaties.leeg_tekst') }}
+        >
+          {(groepen) => tz === null ? null : (
+            <>
+              {groepen.every((g) => g.prestaties.every((p) => p.behaaldOp === null)) ? (
+                <Card>
+                  <Body muted>{t('prestaties.leeg_tekst')}</Body>
+                </Card>
+              ) : null}
+              {groepen.map((g) => (
+                <Categoriekaart key={g.categorie} categorie={g.categorie} prestaties={g.prestaties} tz={tz} />
+              ))}
+            </>
+          )}
+        </AsyncView>
+      </MetProfiel>
       <Caption>{t('prestaties.privacy')}</Caption>
     </View>
   );

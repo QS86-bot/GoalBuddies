@@ -52,7 +52,7 @@ export default function NieuwTeamdoel() {
           herlaad();
         }}
         empty={{
-          title: t('teamdoel.niet_gevonden_titel'),
+          symbool: 'onbekend', title: t('teamdoel.niet_gevonden_titel'),
           body: t('teamdoel.niet_toegestaan'),
         }}
       >
@@ -106,7 +106,7 @@ function Formulier({ groep, startDag }: { readonly groep: Groep; readonly startD
         min={vandaag}
       />
       {fout === null ? null : <Caption danger>{fout}</Caption>}
-      <Button variant="primair" block busy={bezig} onPress={() => void bewaar()}>
+      <Button symbool="content-save-outline" variant="primair" block busy={bezig} onPress={() => void bewaar()}>
         {t('teamdoel.opslaan')}
       </Button>
     </Card>
