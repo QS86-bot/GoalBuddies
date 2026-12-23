@@ -8,7 +8,7 @@ import { t } from '../../shared/i18n';
 import type { Resultaat } from './api';
 
 /**
- * De toestemming per lid: mag de groep meer van je zien — QS8-925, migratie 0367.
+ * De toestemming per lid: mag de groep meer van je zien — QS8-925, migratie 0370.
  *
  * ⚠️ **De database beslist alles.** Alleen je eigen antwoord is leesbaar, alleen `zet_groepstoestemming()` schrijft het,
  *    en of een ja ergens mag (geen teamgroep, niet vindbaar, niet automatisch) toetst die functie. Dit is de knop.

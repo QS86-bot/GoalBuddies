@@ -276,7 +276,7 @@ export const CENSUS = {
     //    voor geen client schrijfbaar), `pin_groepsklassement()` houdt hem vast, en twee CHECK's
     //    houden een teamgroep en een automatisch gevormde groep eruit.
     //
-    // ⚠️ `ruim_standaard` en `ooit_vindbaar` erbij op 22-12-2026 (QS8-925, 0367): eigenschappen van de groep, niet van
+    // ⚠️ `ruim_standaard` en `ooit_vindbaar` erbij op 22-12-2026 (QS8-925, 0370): eigenschappen van de groep, niet van
     //    een lid, en voor geen client schrijfbaar.
     kolommen: 'id, name, icon, created_by, invite_code, invite_revoked, huddle_day, tz, evidence_policy, approval_rule, season_cadence, status, last_activity_at, created_at, zichtbaarheid, approval_quorum, ontdekbaar, categorie, omschrijving, voertaal, automatisch, organization_id, klassement_aan, ruim_standaard, ooit_vindbaar',
   },

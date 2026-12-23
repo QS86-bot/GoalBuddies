@@ -106,7 +106,7 @@ export const DML_MET_REDEN = {
     { bevat: 'insert into public.doel_strafvraag (commitment_id, user_id) select',
       reden: '`on conflict (commitment_id) do nothing` op de primaire sleutel: de tweede run voegt niets toe en laat `gehouden_op` staan' },
   ],
-  // QS8-925. Hernummerd van 0367 naar 0370 in de batch.
+  // QS8-925. Hernummerd van 0370 naar 0370 in de batch.
   '0370': [
     { bevat: 'update public.groups g set ooit_vindbaar = true',
       reden: '`where not g.ooit_vindbaar and …` — na de run staat de kolom op true voor elke rij die erin valt, dus de tweede run matcht niets' },

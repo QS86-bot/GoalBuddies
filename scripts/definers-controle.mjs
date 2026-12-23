@@ -615,13 +615,13 @@ const LEESREGISTER = new Map([
   ],
   [
     'mijn_groepstoestemmingen',
-    'Poort: `m.user_id = auth.uid()` op `group_members` (QS8-925, 0367). Geeft je eigen actieve groepen met je eigen ' +
+    'Poort: `m.user_id = auth.uid()` op `group_members` (QS8-925, 0370). Geeft je eigen actieve groepen met je eigen ' +
       'antwoord; de parameter kiest een groep en nooit een persoon. Niemands week is eruit af te leiden. ' +
       '`tests/rls/groepstoestemming.test.ts`: een ander krijgt zijn eigen rij, een buitenstaander nul rijen.',
   ],
   [
     'zet_groepstoestemming',
-    'Poort: actief lidmaatschap van `auth.uid()`, anders `not_member` (QS8-925, 0367). Leest en schrijft alleen de ' +
+    'Poort: actief lidmaatschap van `auth.uid()`, anders `not_member` (QS8-925, 0370). Leest en schrijft alleen de ' +
       'eigen rij en het eigen spoor; er is geen parameter voor een ander lid.',
   ],
   [

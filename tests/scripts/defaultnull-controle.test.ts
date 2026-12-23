@@ -246,7 +246,7 @@ describe('het echte register', () => {
     // 📏 09-12-2026 (QS8-869, lokaal schema op `0358`): 26 argumenten, 18 met een reden — de cursor van
     //    `mijn_klassementen` (`p_na_at`, `p_na_id`) kwam erbij.
     // 22-12-2026 (QS8-977, `0368`): `neem_aandeel.p_antwoord` erbij.
-    // 📏 22-12-2026 (QS8-925, lokaal schema op `0367`): 27 argumenten, 19 met een reden — `mijn_groepstoestemmingen.p_group_id`.
+    // 📏 22-12-2026 (QS8-925, lokaal schema op `0370`): 27 argumenten, 19 met een reden — `mijn_groepstoestemmingen.p_group_id`.
     // 23-12-2026 (batch M): beide samen, dus 20.
     expect(rijen).toHaveLength(20);
 
