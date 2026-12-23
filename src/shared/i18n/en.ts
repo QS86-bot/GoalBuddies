@@ -1672,6 +1672,9 @@ export const en: Record<Sleutel, string> = {
   'gevoelig.wil_delen': 'I want to share this goal with {naam}',
   'gevoelig.wil_niet_delen': 'I do not want to share this goal',
   'gevoelig.keuze_vastleggen': 'Save my choice',
+  'titelvraag.uitleg_nee': 'You are changing the title, so we are asking this again. Your previous answer was "no". Other users cannot see your answer.',
+  'titelvraag.uitleg_liever_niet': 'You are changing the title, so we are asking this again. Your previous answer was "I would rather not say". Other users cannot see your answer.',
+  'titelvraag.groepen': 'This goal is in {groepen}. Members see the new title as soon as you save. After that you choose for each group whether this goal stays there.',
   // QS8-982 (V5)
   'strafvraag.straf.kop': 'This goal already has a penalty',
   'strafvraag.straf.uitleg': 'You said this goal is about your health or an addiction. If you miss your target date, {getuige} can read your name and this text:',
