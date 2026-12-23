@@ -1,6 +1,6 @@
--- 0367_toestemming_per_lid_voor_meer_zichtbaarheid_in_de_groep.sql — QS8-925 (optie b van QS8-923).
+-- 0368_toestemming_per_lid_voor_meer_zichtbaarheid_in_de_groep.sql — QS8-925 (optie b van QS8-923).
 --
--- ⚠️ Nummer 0367 uit `npm run migratie:nieuw`, op sein van Orchestrator B (22-12-2026). Landt pas na prompt E en
+-- ⚠️ Nummer 0368 uit `npm run migratie:nieuw`, op sein van Orchestrator B (22-12-2026). Landt pas na prompt E en
 --    QS8-947; wie als tweede merget, hernummert.
 --
 -- ROLLBACK-PAD (eerst `pg_dump`: beide tabellen bevatten na livegang antwoorden van leden, en die zijn niet terug te

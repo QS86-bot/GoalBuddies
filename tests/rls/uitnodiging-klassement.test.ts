@@ -73,7 +73,7 @@ const SLEUTELS = [
   'klassement_aan',
   'member_count',
   'members',
-  // 0367 (QS8-925): of de app bij aansluiten een ja vastlegt; `false` voor elke teamgroep en bestaande groep.
+  // 0368 (QS8-925): of de app bij aansluiten een ja vastlegt; `false` voor elke teamgroep en bestaande groep.
   'ruim_standaard',
   'teamgroep',
   'zichtbaarheid',

@@ -14,7 +14,7 @@ import {
 import { psql, psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * Toestemming per lid: mag de groep meer van je zien — QS8-925, migratie 0367.
+ * Toestemming per lid: mag de groep meer van je zien — QS8-925, migratie 0368.
  *
  * ⚠️ **De belofte is die van de database.** Zonder ja ziet geen groepsgenoot iets nieuws, ook niet met één verzoek; met ja
  *    wel; na intrekken niet meer; nooit in een teamgroep, bij onbekenden of over een blokkade heen. De helpers hebben geen
