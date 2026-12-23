@@ -2459,7 +2459,7 @@ export const en: Record<Sleutel, string> = {
     'The group sees the title and progress of what you link, your submitted and approved weeks and your current streak. The app does not show the group a missed or carried week, unless a member lets the group see more. Then it also sees whether that member has ticked off or submitted something this week, has a breather, or used a week pass after a missed week. It then sees that member’s level and XP too. ' +
     'The group does see a streak that stands at zero. If the group has a leaderboard, everyone can see points there that you earned in this group, but never a missed week or your personal total.',
   'zichtbaarheid.open_uitleg':
-    'The group also sees what does not work out: each other’s missed and carried weeks, each other’s best streak, who took part in which week, the leaderboard with points from this group (if the group has one), and which hero last visited whom in the past week. That includes the hero who turns up after a missed week. Only pick this if everyone wants it.',
+    'The group also sees what does not work out: each other’s missed and carried weeks, each other’s best streak, who took part in which week, the leaderboard with points from this group (if the group has one), and which hero last visited whom in the past week. That includes the hero who turns up after a missed week. The group sees the hero who turns up after three quiet days only for those who share it. Only pick this if everyone wants it.',
   'zichtbaarheid.niet_bevestigd': 'Confirm first: this changes what the group sees about other people.',
   'bevestiging.huddledag_verzetten.titel': 'Move the huddle day?',
   'bevestiging.huddledag_verzetten.uitleg':
@@ -2468,7 +2468,7 @@ export const en: Record<Sleutel, string> = {
 
   'bevestiging.groep_openzetten.titel': 'Open up this group?',
   'bevestiging.groep_openzetten.uitleg':
-    'From now on everyone in this group also sees each other’s missed and carried weeks, each other’s best streak ever, who took part in each week, a leaderboard with points from this group, and which hero last visited whom in the past week. That includes the hero who turns up after a missed week, and it covers the weeks already there too. The leaderboard turns on if it was off, except in a group that was ever discoverable. So this is not only about you. Everyone gets a message in the group chat, so anyone who would rather not can unlink their goal. That works for everything tied to a goal; the hero list is tied to your membership, so it stays as long as you are in the group. You can switch back at any time, immediately.',
+    'From now on everyone in this group also sees each other’s missed and carried weeks, each other’s best streak ever, who took part in each week, a leaderboard with points from this group, and which hero last visited whom in the past week. That includes the hero who turns up after a missed week, and it covers the weeks already there too. The group sees the hero who turns up after three quiet days only for those who share it. The leaderboard turns on if it was off, except in a group that was ever discoverable. So this is not only about you. Everyone gets a message in the group chat, so anyone who would rather not can unlink their goal. That works for everything tied to a goal; the hero list is tied to your membership, so it stays as long as you are in the group. You can switch back at any time, immediately.',
   'bevestiging.groep_openzetten.knop': 'Yes, open it up',
   'bevestiging.groep_beschermen.titel': 'Protect this group again?',
   'bevestiging.groep_beschermen.uitleg':
@@ -4054,10 +4054,10 @@ export const en: Record<Sleutel, string> = {
   'toestemming.punt_dagzet': 'a new daily move of yours',
   'toestemming.punt_klassement': 'your points on the leaderboard, if the group has one',
   'toestemming.punt_porren': 'and they can give you a nudge',
-  'toestemming.afleiden': 'The group sees someone who does not share this no differently than now. After a while others may still guess that you do not share it.',
+  'toestemming.afleiden': 'The group sees someone who does not share this no differently than now. In an open group, only the hero who turned up after three quiet days disappears. After a while others may still guess that you do not share it.',
   'toestemming.niet': 'The group sees your notes and photos only while a week is waiting for a verdict, or when you share one yourself. Your personal point total always stays yours.',
   'toestemming.dagzet_terug': 'If you say yes again later, the group also sees the daily moves from the last seven days that you shared with it before.',
-  'toestemming.vraag_uitleg': 'If you say no, nothing changes about what the group sees now. The group is not told what you answered. You can withdraw at any time in Settings, under Privacy and groups.',
+  'toestemming.vraag_uitleg': 'If you say no, the group sees nothing extra. In an open group it also no longer sees which hero turned up after three quiet days. The group is not told what you answered. You can withdraw at any time in Settings, under Privacy and groups.',
   'toestemming.standaard_uitleg': 'This comes with this group, on top of the choice above. If you do not want it, turn it off in Settings, under Privacy and groups.',
   'toestemming.standaard_missen_ruim': 'Missing a week costs a point and nothing else. Your group will see whether you have done something this week, where your streak stands, and whether a week pass was used after a missed week.',
   'toestemming.ja': 'Yes, they can',
