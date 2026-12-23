@@ -93,6 +93,11 @@ export const BRUGGEN: readonly Brug[] = [
     sleutel: 'aanvragers_van_groep',
     reden: 'migratie 0425 (QS8-1028) staat nog niet op productie; de naam van een onbekende aanvrager',
   },
+  {
+    pad: 'tests/rls/gesloten-week-van-een-ander.test.ts',
+    sleutel: 'groepsgenoot_zichtbare_weekdoelen',
+    reden: 'migratie 0434 (QS8-1041) staat nog niet op productie; na de uitrol `npm run types:db` en de cast weg',
+  },
 ];
 
 /**
