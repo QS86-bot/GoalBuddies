@@ -66,6 +66,8 @@ vi.mock('@/modules/goals', () => ({
 vi.mock('@/modules/organisaties', () => ({ fetchIsTeamgroep: async () => false }));
 vi.mock('@/schermen/groep', () => ({
   DempGroep: () => null,
+  GroepsDagzetten: () => null,
+  KlassementNiemand: () => null,
   KlassementUitnodiging: () => null,
   ToestemmingVraag: () => null,
   groepInhoud: () => [],

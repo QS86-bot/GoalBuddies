@@ -36,7 +36,10 @@ vi.mock('@/lib/supabase', () => ({
       return { data: { ok: true }, error: null };
     },
     from: (tabel: string) =>
-      tabel === 'dagzet_voorkeur'
+      // Batch M: `fetchGroepstoestemmingen()` leest sinds QS8-959 ook `groups` (groepen met een oud klassement).
+      tabel === 'groups'
+        ? { select: () => ({ in: () => ({ eq: () => ({ limit: async () => ({ data: [], error: null }) }) }) }) }
+        : tabel === 'dagzet_voorkeur'
         ? { select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: db.voorkeur, error: null }) }) }) }
         : {
             // Alleen `fetchGedeeldeDagzetten()` leest hier: eigen rijen, met een groep, vanaf een dag.
