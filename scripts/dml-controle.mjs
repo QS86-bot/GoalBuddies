@@ -116,7 +116,7 @@ export const DML_MET_REDEN = {
     { bevat: 'update public.groups set klassement_aan = false where (ontdekbaar or ooit_vindbaar)',
       reden: '`where … and klassement_aan` — na de run staat de kolom op false voor elke rij die erin valt, dus de tweede run matcht niets' },
   ],
-  // ⚠️ QS8-1013: het nummer is voorlopig. Hernummerd van 0368 naar 0384 in de batch.
+  // ⚠️ QS8-1013: het nummer is voorlopig. Hernummerd van 0384 naar 0384 in de batch.
   '0384': [
     { bevat: 'update public.todo_items t set visibility = \'private\', shared_group_id = null',
       reden: '`where g.id = t.shared_group_id` — de run zet precies die kolom op null, dus de tweede run matcht niets' },

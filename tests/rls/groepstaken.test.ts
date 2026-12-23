@@ -231,7 +231,7 @@ describe.skipIf(!rlsTestsConfigured || !STACK)('de gedeelde to-do\'s van een gro
       expect(await deelbaar(alice, samen), 'MUST-ALLOW').toBe(true);
     }, TIJD);
 
-    it('een teamgroep: nee, en ook de taak zelf niet (0368)', async () => {
+    it('een teamgroep: nee, en ook de taak zelf niet (0384)', async () => {
       await laatOrganisatieAanmaken(alice);
       const { organization_id: org } = (await rpc(alice, 'maak_organisatie', { p_naam: 'ZZ Taken BV' })) as {
         organization_id: string;

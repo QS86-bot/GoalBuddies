@@ -602,7 +602,6 @@ export function beoordeel(gevonden, register = REGISTER, soort = undefined) {
  */
 const LEESREGISTER = new Map([
   [
-<<<<<<< HEAD
     'groep_dagzetten',
     'Poort: `groep_deelleden(p_group_id)` (QS8-956, 0372) — de kijker is actief lid van een levende groep, de schrijver zei ' +
       'ja, geen team, niet automatisch, nooit vindbaar, geen blokkade. Daarbovenop: alleen de gekozen groep, zeven dagen, en ' +
@@ -660,12 +659,6 @@ const LEESREGISTER = new Map([
       'eigen rij en het eigen spoor; er is geen parameter voor een ander lid.',
   ],
   [
-    'bevestig_delen',
-    'Poort: `g.owner_id = auth.uid()` én actief lid van een levende groep; anders `not_found`, ook voor een verzonnen ' +
-      'id (QS8-977, 0368). Geeft alleen een reden terug, geen rij, dus geen gemiste week af te leiden. Getoetst in ' +
-      '`tests/rls/doel-deelbevestiging.test.ts`.',
-  ],
-  [
     'geef_applaus',
     'Poort: `lid_van_levende_groep(p_group_id)` (de aanroeper is actief lid van een levende groep), daarna ' +
       '`is_teamgroep` en een eigenaar die actief lid is van díe groep (QS8-932, 0382). Leest `completions`, ' +
@@ -674,13 +667,13 @@ const LEESREGISTER = new Map([
       '`completion_approved` al in de chat staat. Geeft alleen `ok` of een vaste reden terug, nooit een stand ' +
       'of een rij; pending, ingetrokken en onbekend zijn allemaal `not_found`, dus geen gemiste week af te ' +
       'leiden. Gemeten: poort weg → `weigert een niet-lid` rood in `tests/rls/applaus.test.ts`.',
-=======
+  ],
+  [
     'zet_taakzichtbaarheid',
     'Poort: `t.user_id = auth.uid()` op de taak en `is_group_member(p_group_id)` op de groep (0248). Leest daarna ' +
-      '`groups.organization_id` (0368, QS8-1013) en geeft alleen `teamgroep` terug aan wie al lid is; een ' +
+      '`groups.organization_id` (0384, QS8-1013) en geeft alleen `teamgroep` terug aan wie al lid is; een ' +
       'buitenstaander krijgt eerst `geen_groepsgenoot`. Geen persoon en geen week. Gemeten: de toets vóór de ' +
       'lidmaatschapstoets → rood in `tests/rls/groepstaken.test.ts`.',
->>>>>>> a9536b917d26f651c9fb9af9a5cae9a1c47e6a97
   ],
   [
     'organisatieteams',

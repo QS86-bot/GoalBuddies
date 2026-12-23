@@ -24,7 +24,7 @@ of een groep die vindbaar is of ooit was (QS8-906).
 
 ## Eigen keuzes
 
-- **Migratie 0368 voor de teamgroep.** De grens staat in de leespolicy en in de RPC, en niet alleen in het scherm. De
+- **Migratie 0384 voor de teamgroep.** De grens staat in de leespolicy en in de RPC, en niet alleen in het scherm. De
   RPC toetst eerst het lidmaatschap, zodat een buitenstaander niet hoort dat een groep een team is. Wat al met een team
   gedeeld was, wordt weer privé; op productie was dat op 23-12-2026 niets.
 - **Het leesverzoek staat los** in `src/modules/todos/groepstaken-lezen.ts`, zodat `tests/rls/groepstaken.test.ts` het echte verzoek afspeelt.

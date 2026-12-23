@@ -322,7 +322,7 @@ describe.skipIf(!rlsTestsConfigured || !STACK)('de datum en de omschrijving van 
     describe('niet in een groep waar onbekenden of collega\'s in kunnen zitten (besluiten Quinten 23-12-2026)', () => {
       /**
        * Delen wordt geweigerd, en een deling die er toch staat leest niemand. De taak zelf blijft deelbaar, behalve in
-       * een teamgroep (0368): daar zet deze opstelling hem langs de RPC heen, zodat de omschrijving los getoetst wordt.
+       * een teamgroep (0384): daar zet deze opstelling hem langs de RPC heen, zodat de omschrijving los getoetst wordt.
        */
       async function weigertOmschrijving(groep: string, taakDeelbaar = true): Promise<void> {
         const id = await volleTaak(alice, taakDeelbaar ? groep : null, false);

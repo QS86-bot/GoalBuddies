@@ -5,7 +5,7 @@ import { t } from '../../shared/i18n';
 import { deelTaak } from './api';
 
 /**
- * De reden uit `zet_taakzichtbaarheid()` als zin — QS8-1013 (0368).
+ * De reden uit `zet_taakzichtbaarheid()` als zin — QS8-1013 (0384).
  *
  * IJKING — met de hand, 23-12-2026: de tak `teamgroep` weg uit `deelmelding()` -> 1 rood, die van 'teamgroep'.
  */

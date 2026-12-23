@@ -1,4 +1,4 @@
--- 0368_een_to_do_gaat_niet_naar_een_teamgroep.sql — een to-do is in een teamgroep
+-- 0384_een_to_do_gaat_niet_naar_een_teamgroep.sql — een to-do is in een teamgroep
 -- niet te delen en niet te lezen (QS8-1013, besluit V7-B van Quinten).
 --
 -- ROLLBACK-PAD:
