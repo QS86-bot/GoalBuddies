@@ -4,6 +4,7 @@ import {
   adminDb,
   anonDb,
   createTestUser,
+  koppelDoel as koppelAanGroep,
   registreerGroep,
   removeTestUsers,
   rlsTestsConfigured,
@@ -86,10 +87,10 @@ describe.skipIf(!rlsTestsConfigured)('een niet-lid ziet via de uitnodiging allee
       .select('id')
       .single();
     expect(doel.error, doel.error?.message).toBeNull();
-    const k = await wie.db.from('goal_group_links').insert({
+    const k = await koppelAanGroep(wie.db, {
       goal_id: (doel.data as { id: string }).id,
       group_id: groepId,
-    } as never);
+    });
     expect(k.error, k.error?.message).toBeNull();
   }
 
