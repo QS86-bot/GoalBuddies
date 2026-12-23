@@ -917,7 +917,7 @@ export const nl = {
   'bevestiging.groep_verlaten.knop': 'Ja, verlaat deze groep',
   'bevestiging.weekstart_verzetten.titel': 'Je week op een andere dag laten beginnen?',
   'bevestiging.weekstart_verzetten.uitleg':
-    'Je week begint vanaf nu op de nieuwe dag. Weekdoelen die je nog moet doen gaan mee naar je nieuwe week, dus je raakt niets kwijt. Weken die je al hebt ingediend of afgerond blijven staan waar ze staan, en je punten en je reeks veranderen niet.',
+    'Je week begint vanaf nu op de nieuwe dag. Weekdoelen die je nog moet doen gaan mee naar je nieuwe week, dus je raakt niets kwijt. Weken die je al hebt ingediend of afgerond blijven staan waar ze staan, en je punten en je reeks veranderen niet. Een adempauze die loopt of nog komt, verhuist mee en duurt evenveel weken.',
   'bevestiging.weekstart_verzetten.knop': 'Ja, verzet mijn weekstart',
   'verlaten.titel': 'Deze groep verlaten',
   'verlaten.uitleg':

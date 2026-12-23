@@ -2190,7 +2190,7 @@ export const en: Record<Sleutel, string> = {
   'bevestiging.groep_verlaten.knop': 'Yes, leave this group',
   'bevestiging.weekstart_verzetten.titel': 'Start your week on a different day?',
   'bevestiging.weekstart_verzetten.uitleg':
-    'Your week starts on the new day from now on. Weekly goals you still have to do move along to your new week, so you lose nothing. Weeks you have already submitted or completed stay where they are, and your points and streak do not change.',
+    'Your week starts on the new day from now on. Weekly goals you still have to do move along to your new week, so you lose nothing. Weeks you have already submitted or completed stay where they are, and your points and streak do not change. A breather that is running or still to come moves along and lasts the same number of weeks.',
   'bevestiging.weekstart_verzetten.knop': 'Yes, move my week start',
   'verlaten.titel': 'Leave this group',
   'verlaten.uitleg':
