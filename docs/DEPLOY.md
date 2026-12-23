@@ -700,7 +700,7 @@ en het blok op de groepspagina een laadfout. Afronden zelf blijft werken.
 In de batch van ronde 2 zit QS8-962 in dezelfde bundel als QS8-954, dus in de webclient van stap 2 van §2.5e. Pas 0423 toe
 in stap 3, direct na 0419 en 0420 (en 0421 en 0422), zodat die laadfout alleen in dat korte venster staat.
 
-### 2.5m De rest van de batch van ronde 2 (migraties 0424 tot en met 0430): in hetzelfde venster, na 0423
+### 2.5m De rest van de batch van ronde 2 (migraties 0424 tot en met 0433): in hetzelfde venster, na 0423
 
 | Migratie | Issue | Wat ervoor moet | Als de client er eerder staat |
 |---|---|---|---|
@@ -711,17 +711,20 @@ in stap 3, direct na 0419 en 0420 (en 0421 en 0422), zodat die laadfout alleen i
 | 0428 | QS8-1027 | na 0394 | niets: alleen triggerfuncties en interne helpers |
 | 0429 | QS8-1028 | na 0425 | de knop "aanvraag intrekken" geeft een fout; de rest van de zoeklijst werkt |
 | 0430 | QS8-989 | na 0370 | niets: alleen `groep_helden()` wordt strenger |
+| 0431 | QS8-1040 | ⚠️⚠️ **destructief: `alter table goals drop column max_points`.** Eerst `pg_dump --data-only -t public.goals`, en alleen met het uitdrukkelijke woord van Quinten. De kolom is afgeleid (de som van de plafondpunten), en het rollback-pad in de kop rekent hem opnieuw uit; na 0424 | niets: de client leest `max_points` uit `mijn_doelvelden`, en die kolom blijft er (📏 `grep` in `src/`, `app/` en `supabase/functions/`) |
+| 0432 | QS8-1041 | na 0420 (die dezelfde policy herdefinieert) | niets: alleen `weekly_goals_select` wordt strenger |
+| 0433 | QS8-1049 | na 0368; vóór of samen met de doelcoach van QS8-974 | niets: alleen twee triggers op `milestones` |
 
 Allemaal in stap 3 van §2.5e, direct na 0423, in de volgorde van hun nummer. 0426 werkt `groups.name` bij; de trigger
 `groups_beoordelaar_weg` die QS8-1027 (0428) herdefinieert vuurt alleen bij `update of status` (📏 `pg_get_triggerdef`
 op de lokale stack), dus de volgorde tussen die twee maakt niet uit. Daarna `npm run types:db` en de typebruggen weg (`npm run poort` zegt welke).
 
 ⚠️ **De definer-ratel (`adviseur:controle`, QS8-1046) staat op 143 voor `authenticated`, gemeten vóór deze batch.**
-0419–0430 voegen er acht toe die `authenticated` mag uitvoeren, alle acht besloten met een eigen `grant`:
+0419–0433 voegen er negen toe: de acht hieronder en `groepsgenoot_zichtbare_weekdoelen` (0432). 0419–0430 voegen er acht toe die `authenticated` mag uitvoeren, alle acht besloten met een eigen `grant`:
 `voltooiing_bewijs`, `mag_open_week_zien`, `mijn_voltooiingsmomenten`, `mijn_weekdelingen`, `zet_weekdeling`,
 `gedeeld_in_groep`, `aanvragers_van_groep` en `trek_lidmaatschapsaanvraag_in` (📏 lokaal geteld op 0430, met
 `has_function_privilege` en `prosecdef`; `groep_had_beoordelaar`, die 0428 dropt, had geen grant). Na de uitrol wordt
-de controle tegen productie dus rood op 151. Zet het plafond dan in een eigen PR op 151, met deze acht namen als reden. Eerder kan niet: de ratel slaat twee kanten op.
+de controle tegen productie dus rood op 152 (143 + 9). Zet het plafond dan in een eigen PR op wat de controle tegen productie meet, met deze negen namen als reden. ⚠️ Lokaal tel ik op 0432 er **153**; alle negen namen zijn per naam nagelopen, dus het verschil van één ligt niet in deze batch, maar waar wel is niet gemeten. Lees daarom het getal van productie, niet dit. Eerder kan niet: de ratel slaat twee kanten op.
 
 ### 2.5d Een adempauze geeft een verbruikte weekpas terug (QS8-861, migratie 0353) — volgorde
 
