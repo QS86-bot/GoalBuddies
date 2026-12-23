@@ -4,7 +4,7 @@ import { adminDb, createTestUser, removeTestUsers, rlsTestsConfigured, type Test
 import { psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * Een gehaalde mijlpaal mag binnen 24 uur terug naar open — QS8-919, migratie 0367.
+ * Een gehaalde mijlpaal mag binnen 24 uur terug naar open — QS8-919, migratie 0388.
  *
  * ⚠️ **De belofte is domeinregel 10 met één gat erin**: voortgang loopt alleen
  *    omhoog, behalve om een mis-tik te herstellen. Een test die alleen de

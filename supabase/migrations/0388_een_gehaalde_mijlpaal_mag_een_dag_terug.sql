@@ -1,4 +1,4 @@
--- 0367_een_gehaalde_mijlpaal_mag_een_dag_terug.sql — een gehaalde mijlpaal gaat
+-- 0388_een_gehaalde_mijlpaal_mag_een_dag_terug.sql — een gehaalde mijlpaal gaat
 -- binnen 24 uur terug naar open, daarna niet meer, en nooit naar `dropped`
 -- (QS8-919, besluit Quinten 22-12-2026, optie a). Is het doel al afgerond, dan
 -- helemaal niet meer (V4).

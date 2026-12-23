@@ -705,7 +705,7 @@ Voordat er één feature gebouwd wordt:
       alleen omhoog; de score kan dalen. Nooit in één balk tonen.
 
       ⚠️ **Eén benoemde uitzondering op "alleen omhoog" (besluit Quinten 22-12-2026,
-      QS8-919, migratie 0367): het herstel van een mis-tik.** Een gehaalde mijlpaal
+      QS8-919, migratie 0388): het herstel van een mis-tik.** Een gehaalde mijlpaal
       mag tot 24 uur na het afvinken terug naar open. Daarna niet meer, onder een
       afgerond doel ook niet, en naar "laten vallen" nooit. De database dwingt het af, voor elke rol. Badge, XP,
       teambalk en het groepsbericht draaien niet mee terug. **Verruim het venster

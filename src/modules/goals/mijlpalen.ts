@@ -104,7 +104,7 @@ export async function wijzigMijlpaal(
 /**
  * Hoe lang een gehaalde mijlpaal terug mag naar open — QS8-919.
  *
- * ⚠️ De database beslist (0367); dit getal bepaalt alleen of het scherm de knop
+ * ⚠️ De database beslist (0388); dit getal bepaalt alleen of het scherm de knop
  *    aanbiedt. `tests/beloftes/mijlpaal-terugzetten.test.ts` legt de twee naast
  *    elkaar.
  */
@@ -122,7 +122,7 @@ export function terugzetstand(
 }
 
 /**
- * De weigeringen van 0367, herkend aan de tekst van de `raise`: ze delen de code
+ * De weigeringen van 0388, herkend aan de tekst van de `raise`: ze delen de code
  * 23514. Verandert de tekst daar, dan wordt de belofte-test rood.
  */
 export const TERUGZET_WEIGERINGEN: readonly { readonly fragment: string; readonly sleutel: Sleutel }[] = [
@@ -150,7 +150,7 @@ function terugzetWeigering(fout: { readonly code?: string; readonly message?: st
  *    ernaast voor de vergissing.
  *
  * ⚠️ **Dat geldt voor een open mijlpaal.** Een gehaalde gaat alleen terug naar
- *    `todo`, en dat tot 24 uur na het afvinken (QS8-919, migratie 0367). De
+ *    `todo`, en dat tot 24 uur na het afvinken (QS8-919, migratie 0388). De
  *    database weigert al het andere met een 23514.
  */
 export async function zetMijlpaalStatus(
@@ -167,7 +167,7 @@ export async function zetMijlpaalStatus(
   const { error } = await supabase().from('milestones').update({ status }).eq('id', id);
 
   if (error) {
-    // ⚠️ Een weigering uit 0367 is geen storing: het venster kan aflopen terwijl
+    // ⚠️ Een weigering uit 0388 is geen storing: het venster kan aflopen terwijl
     //    het scherm openstaat. Alleen wat we niet kennen, wordt gemeld.
     const weigering = terugzetWeigering(error);
     if (weigering !== null) return { ok: false, melding: t(weigering) };

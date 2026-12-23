@@ -8,7 +8,7 @@ import { freezeNow, unfreezeNow } from '../../src/shared/time';
  * Het scherm en de database zijn het eens over het terugzetvenster — QS8-919.
  *
  * ⚠️ De naad: de knop volgt een getal in TypeScript, de weigering een getal in
- *    0367. Lopen die uiteen, dan staat er een knop die niet werkt, en zijn beide
+ *    0388. Lopen die uiteen, dan staat er een knop die niet werkt, en zijn beide
  *    kanten op zichzelf groen.
  */
 // Alleen om React Native buiten deze test te houden; er gaat geen verzoek uit.
@@ -16,7 +16,7 @@ vi.mock('../../src/lib/supabase', () => ({ supabase: () => ({}) }));
 vi.mock('../../src/lib/observability', () => ({ reportError: () => undefined }));
 
 const migratie = readFileSync(
-  'supabase/migrations/0367_een_gehaalde_mijlpaal_mag_een_dag_terug.sql',
+  'supabase/migrations/0388_een_gehaalde_mijlpaal_mag_een_dag_terug.sql',
   'utf8',
 );
 

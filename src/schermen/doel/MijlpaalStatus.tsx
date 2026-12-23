@@ -4,7 +4,7 @@ import { t, type Sleutel } from '@/shared/i18n';
 import { Button, Caption, useAsyncMetTerugval } from '@/shared/ui';
 
 /**
- * Een mijlpaal op gehaald zetten en een mis-tik herstellen — QS8-919, migratie 0367.
+ * Een mijlpaal op gehaald zetten en een mis-tik herstellen — QS8-919, migratie 0388.
  *
  * ⚠️ De knop en de uitleg lezen dezelfde `terugzetstand()`. Zo kan er geen knop
  *    staan naast een zin die zegt dat het niet meer kan.

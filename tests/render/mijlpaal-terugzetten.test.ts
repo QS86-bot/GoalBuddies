@@ -10,7 +10,7 @@ import { renderScherm, ruimAllesOp } from './scherm';
  * Wat je ziet bij een gehaalde mijlpaal — QS8-919, besluiten V1 t/m V4.
  *
  * ⚠️ Alleen de databaseclient is nagebootst en niet `zetMijlpaalStatus()`: de
- *    belofte is dat een weigering van 0367 als uitleg op het scherm komt, en die
+ *    belofte is dat een weigering van 0388 als uitleg op het scherm komt, en die
  *    vertaling zit in de laag ertussen.
  *
  * IJKING — met de hand, 22-12-2026, één mutatie per grendel:

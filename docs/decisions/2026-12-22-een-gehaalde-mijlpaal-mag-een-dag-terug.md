@@ -3,7 +3,7 @@
 **Datum:** 22-12-2026
 **Issue:** QS8-919 (afgesplitst van QS8-914)
 **Besluit:** Quinten, 22-12-2026, via de keuzepagina (o2, optie a). Het staat als reactie op QS8-919.
-**Migratie:** 0367
+**Migratie:** 0388
 
 ## Het besluit
 
@@ -100,4 +100,4 @@ accountverwijdering. Een groepsgenoot krijgt op een PATCH nul rijen en geen meld
 | 23 in plaats van 24 uur | een minuut voor het einde kan het nog |
 
 Het scherm staat onder `tests/render/mijlpaal-terugzetten.test.ts` (ijking in de kop). De naad tussen het getal en de
-teksten in TypeScript en die in 0367 staat onder `tests/beloftes/mijlpaal-terugzetten.test.ts`.
+teksten in TypeScript en die in 0388 staat onder `tests/beloftes/mijlpaal-terugzetten.test.ts`.

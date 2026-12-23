@@ -215,7 +215,7 @@ describe.runIf(rlsTestsConfigured)('de teambalk telt alleen op (QS8-655)', () =>
     expect(await balk(cleo)).toBe(3);
     const weg = await bert.db.from('milestones').delete().eq('id', id);
     expect(weg.error?.code).toBe('23514');
-    // Sinds 0367 (QS8-919) gaat een gehaalde mijlpaal niet rechtstreeks op dropped.
+    // Sinds 0388 (QS8-919) gaat een gehaalde mijlpaal niet rechtstreeks op dropped.
     // De omweg via open kan binnen 24 uur, en dan is hij nog steeds geteld.
     const direct = await bert.db.from('milestones').update({ status: 'dropped' } as never).eq('id', id);
     expect(direct.error?.code).toBe('23514');
