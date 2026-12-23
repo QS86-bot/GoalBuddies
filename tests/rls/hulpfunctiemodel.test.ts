@@ -273,6 +273,16 @@ const REGISTER: Readonly<Record<string, Rij>> = {
       'Vraagt of iemand in deze groep een blokkade heeft met de aangeboden gebruiker ' +
       '(0145). Geen archieftoets: een blokkade geldt ook in een archief.',
   },
+  porpush_voor: {
+    nietInactief: 2,
+    alleenActief: 0,
+    archief: false,
+    open: false,
+    reden:
+      'Vraagt of de ontvanger een pushmelding over een por mag krijgen (0370, QS8-976). Twee lidmaatschapstoetsen, ' +
+      'gever en ontvanger, precies zoals `mijn_porren()`: wat de kaart op Vandaag niet toont, mag ook niet bellen. ' +
+      'Geen archieftoets, om dezelfde reden: het gaat om een por die er al ligt. Alleen voor `service_role`.',
+  },
   heeft_nog_beoordelaar: {
     nietInactief: 0,
     alleenActief: 2,
