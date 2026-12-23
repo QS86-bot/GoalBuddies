@@ -1,5 +1,7 @@
 -- 0431_de_eigenaar_leest_of_zijn_week_niet_vanzelf_wordt_goedgekeurd.sql — de eigenaar leest welke van zijn open weken niet vanzelf goedgekeurd worden, omdat zijn eigen handeling de bevroren drempel onbereikbaar maakte (QS8-1053, tekst A).
 --
+-- ⚠️ Nummer van de batch van ronde 2 (was 0420). Leunt op `drempel_haalbaar()` uit 0428 (QS8-1027, was 0419).
+--
 -- ROLLBACK-PAD:
 --   drop function if exists public.mijn_weken_zonder_termijn(uuid[]);
 --   Voegt alleen een functie toe; er verandert geen tabel en geen recht op een tabel.
