@@ -15,3 +15,8 @@ export const GEEN_DAGEN: readonly string[] = [];
 export const STANDAARD_BEWIJSEIS: Bewijseis = 'note_required';
 export const GEEN_VENSTERS: WeekpasVensters = new Map();
 export const GEEN_ROUTES: AdempauzeRoutes = new Map();
+/** De eerdere ingediende weken, met per week hoeveel bevestigingen er al zijn — QS8-1011. */
+export const GEEN_WACHTENDE: {
+  readonly weken: readonly Weekdoel[];
+  readonly standen: ReadonlyMap<string, { readonly gedaan: number; readonly nodig: number }>;
+} = { weken: [], standen: new Map() };

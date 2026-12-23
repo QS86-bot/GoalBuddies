@@ -21,6 +21,7 @@ import {
   useVandaag,
   vandaagKop,
   Vragenlijstkaart,
+  WachtendBlok,
   WeekstrookBlok,
 } from '@/schermen/vandaag';
 import { doelMetAdempauze } from '@/schermen/doel';
@@ -92,6 +93,8 @@ export default function Vandaag() {
         <NachtuilKaart v={v} />
 
         <KaartenLijst v={v} />
+
+        <WachtendBlok v={v} />
 
         <ToevoegKnoppen
           onWeekdoel={() => router.push('/doelen')}

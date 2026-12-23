@@ -100,6 +100,44 @@ export async function fetchDoorschuifbaar(
   return (data ?? []) as unknown as Weekdoel[];
 }
 
+/** Hoeveel wachtende weken het blok op Vandaag hoogstens toont. Elke kaart haalt zijn eigen vragen op. */
+const MAX_WACHTENDE_WEKEN = 20;
+
+/**
+ * Je eigen ingediende weken die nog op een buddy wachten en niet in de gewone lijst staan — QS8-1011.
+ *
+ * ⚠️ Verzet je je startdag, of is de week voorbij, dan vraagt `fetchWeekdoelen()` de week niet meer op. De vraag van
+ *    een buddy en de knop om opnieuw in te dienen staan alleen op de weekkaart, dus dan kon je niet meer antwoorden.
+ *
+ * ⚠️ `inBeeld` en geen datumgrens: wat de gewone lijst toont hangt van de coulance en `kiesLaatsteCyclus()` af, en een
+ *    tweede versie van die regel hier loopt vroeg of laat uiteen. Dan staat een week dubbel, of nergens.
+ *
+ * ⚠️ De filter op `owner_id` is hier nodig en geen herhaling van RLS: een groepsgenoot mag jouw ingediende week lezen,
+ *    dus zonder de filter stond die van een ander in dit blok.
+ */
+export async function fetchWachtendeWeken(
+  userId: string,
+  inBeeld: readonly string[],
+): Promise<readonly Weekdoel[]> {
+  const basis = supabase()
+    .from('weekly_goals')
+    .select('*, goals!inner(owner_id)')
+    .eq('goals.owner_id', userId)
+    .eq('status', 'pending');
+
+  const { data, error } = await (inBeeld.length === 0 ? basis : basis.not('id', 'in', `(${inBeeld.join(',')})`))
+    .order('cycle_start_date', { ascending: false })
+    .order('id', { ascending: true })
+    .limit(MAX_WACHTENDE_WEKEN);
+
+  if (error) {
+    reportError(error, 'weekly.waiting', { user_id: userId });
+    throw new Error(t('weekdoel.open_laden'));
+  }
+
+  return (data ?? []) as unknown as Weekdoel[];
+}
+
 /**
  * Eén mijlpaal, voor zover een weekdoelformulier en het bewerkformulier hem nodig
  * hebben.

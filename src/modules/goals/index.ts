@@ -148,6 +148,7 @@ export {
 export {
   fetchDoorschuifbaar,
   fetchMijlpalen,
+  fetchWachtendeWeken,
   fetchWeekdoelen,
   maakWeekdoel,
   schuifDoor,

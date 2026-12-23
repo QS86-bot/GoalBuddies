@@ -905,6 +905,7 @@ export const en: Record<Sleutel, string> = {
   'vandaag.toevoegen_uitleg': 'You create a weekly goal on the goal it belongs to.',
   'vandaag.stand': 'Your standing',
   'vandaag.stand_leeg': 'As soon as your first week is approved, your streak and your points appear here.',
+  'vandaag.wachtend': 'Still waiting for your buddy',
   'vandaag.openstaand': 'Still open from earlier weeks',
   'vandaag.meenemen_uitleg': 'You can carry these into the week that is running now. The week itself stays missed: carrying moves the work, it does not restore your streak.',
   'vandaag.antwoord_opnieuw': 'Answer and submit again',

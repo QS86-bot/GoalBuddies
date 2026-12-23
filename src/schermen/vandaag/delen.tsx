@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { opmaaktaal, t } from '@/shared/i18n';
 import { toonDatum, type IsoDate } from '@/shared/time';
-import { AsyncView, Body, Button, Caption, Card, Pictogramknop, Sectie } from '@/shared/ui';
+import { AsyncView, Body, Button, Caption, Card, Kaartkop, Pictogramknop, Sectie } from '@/shared/ui';
 
 import { GEEN_DAGEN } from './constanten';
 import { styles } from './stijlen';
@@ -78,6 +78,45 @@ export function KaartenLijst({ v }: { readonly v: Gegevens }) {
         </View>
       )}
     </AsyncView>
+  );
+}
+
+/**
+ * Je eerdere ingediende weken die nog op een buddy wachten — QS8-1011, besluit Quinten 23-12-2026.
+ *
+ * Dezelfde kaart als in de lijst, dus met de vraag van je buddy en de knop om opnieuw in te dienen. Zonder dit blok
+ * was een week weg zodra je je startdag verzette of zodra ze voorbij was, en kon je niet meer antwoorden.
+ *
+ * ⚠️ Rendert niets als er niets wacht, net als `OpenstaandBlok`. En alleen je eigen weken: hoort op geen groepsscherm.
+ */
+export function WachtendBlok({ v }: { readonly v: Gegevens }) {
+  const { weken, standen } = v.wachtend;
+  if (weken.length === 0) return null;
+
+  return (
+    <Card nested>
+      <Kaartkop symbool="openstaand">{t('vandaag.wachtend')}</Kaartkop>
+
+      <View style={styles.lijst}>
+        {weken.map((weekdoel) => (
+          <View key={weekdoel.id} style={styles.kop}>
+            <Caption>{t('dashboard.week_van', { datum: toonDatum(weekdoel.cycle_start_date, opmaaktaal()) })}</Caption>
+            <WeekdoelKaart
+              weekdoel={weekdoel}
+              categorie=""
+              mijlpaaltip={null}
+              afgevinkteDagen={GEEN_DAGEN}
+              cyclusStart={weekdoel.cycle_start_date as IsoDate}
+              bevestigingsstand={standen.get(weekdoel.id)}
+              vandaagAfgevinkt={false}
+              localDate={v.vandaagLokaal}
+              userId={v.userId ?? ''}
+              onKlaar={v.herlaad}
+            />
+          </View>
+        ))}
+      </View>
+    </Card>
   );
 }
 

@@ -19,6 +19,7 @@ import {
   fetchDoorschuifbaar,
   fetchIngeschovenDezeCyclus,
   fetchPuntenDezeWeek,
+  fetchWachtendeWeken,
   fetchWeekdoelen,
   fetchWeekpasVensters,
   type DoelStand,
@@ -27,7 +28,7 @@ import {
 } from '@/modules/goals';
 import { useAsync, useAsyncMetTerugval } from '@/shared/ui';
 
-import { GEEN_ROUTES, GEEN_VENSTERS, GEEN_WEEKDOELEN } from './constanten';
+import { GEEN_ROUTES, GEEN_VENSTERS, GEEN_WACHTENDE, GEEN_WEEKDOELEN } from './constanten';
 import { tijdVan } from './tijd-vorm';
 import { useHerlaadNaVertrek } from './herlaad-bij-terugkeer';
 import { laadTips } from './tips';
@@ -379,6 +380,28 @@ function useKaartdata(tijd: Tijd, weekdoelen: readonly Weekdoel[], ronde: number
 }
 
 /**
+ * De eerdere ingediende weken met hun bevestigingsstand — QS8-1011. Eén verzoek voor alle standen samen (regel 12).
+ *
+ * ⚠️ Wacht tot de gewone lijst er is: zonder die lijst is niet te zeggen welke week daar al staat. Mislukt de lijst,
+ *    dan wordt er niets opgehaald; mislukt dit blok, dan blijft de lijst staan.
+ */
+function useWachtend(userId: string | null, week: ReturnType<typeof useWeek>, ronde: number) {
+  const { weekdoelen, loading, error } = week;
+  const klaar = userId !== null && !loading && error === null;
+
+  return useAsyncMetTerugval(
+    klaar
+      ? async () => {
+          const weken = await fetchWachtendeWeken(userId, weekdoelen.map((w) => w.id));
+          return { weken, standen: await fetchBevestigingsstanden(weken.map((w) => w.id)) };
+        }
+      : null,
+    GEEN_WACHTENDE,
+    [userId, klaar, weekdoelen, ronde],
+  );
+}
+
+/**
  * De punten van deze week voor de teller — QS8-747.
  *
  * ⚠️ Apart geladen en apart falend: een storing hier laat het vangnet en de reeks
@@ -419,5 +442,6 @@ export function useVandaag() {
     ...useLosseBlokken(userId, tijd, ronde),
     ...useKaartdata(tijd, week.weekdoelen, ronde),
     ...usePunten(userId, tijd, ronde),
+    wachtend: useWachtend(userId, week, ronde),
   };
 }
