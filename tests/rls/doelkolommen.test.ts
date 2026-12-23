@@ -41,6 +41,9 @@ import { datumOver } from './datums';
  *      -> 1 rood: 'de groepsgenoot leest de interviewantwoorden niet'
  *   B  `grant select (max_points) on goals to authenticated`
  *      -> 1 rood: 'de groepsgenoot kan de gemiste weken niet uitrekenen'
+ *      ⚠️ Sinds 0433 (QS8-1040) heeft `goals` geen `max_points` meer: het plafond wordt in `mijn_doelvelden`
+ *         geteld. Deze mutatie kan dus niet meer; de toets kijkt nu dat de kolom weg is én dat de view een ander
+ *         niets geeft (C).
  *   C  de `where owner_id = auth.uid()` uit `mijn_doelvelden`
  *      -> 1 rood: 'mijn_doelvelden geeft een ander niets'
  *   D  `alter view goal_dashboard set (security_invoker = false)`
@@ -141,7 +144,11 @@ describe.skipIf(!rlsTestsConfigured)('wat de groep van een doel te zien krijgt',
     it(
       'de groepsgenoot kan de gemiste weken niet uitrekenen',
       async () => {
-        expect(await leesKolom(bram, 'max_points')).toBe('geweigerd 42501');
+        // Sinds 0433 (QS8-1040) staat het getal niet meer op `goals`; het wordt in `mijn_doelvelden` geteld.
+        expect(await leesKolom(bram, 'max_points')).toMatch(/^geweigerd /);
+        const viaView = await bram.db.from('mijn_doelvelden').select('max_points').eq('id', doelId);
+        expect(viaView.error).toBeNull();
+        expect(viaView.data).toEqual([]);
       },
       TEST_TIMEOUT,
     );
@@ -209,6 +216,7 @@ describe.skipIf(!rlsTestsConfigured)('wat de groep van een doel te zien krijgt',
         expect(error, 'de eigenaar kan zijn eigen velden niet meer lezen').toBeNull();
         expect(data?.identity_statement).toBe(ZIN);
         expect(data?.available_hours_per_week).toBe(4);
+        expect(typeof data?.max_points, 'MUST-ALLOW: de eigenaar leest zijn puntenplafond').toBe('number');
       },
       TEST_TIMEOUT,
     );
