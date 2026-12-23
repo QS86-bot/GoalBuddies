@@ -40,10 +40,8 @@ export default function Teamdoelen() {
       title={t('teamdoel.lijst_titel')}
       eyebrow={t('teamdoel.lijst_eyebrow')}
       terug={{ naar: `/groep/${id}` }}
+      acties={<Button symbool="plus" onPress={() => router.push(`/teamdoel/nieuw?groep=${id}`)}>{t('teamdoel.aanmaken_knop')}</Button>}
     >
-      <Button variant="primair" block onPress={() => router.push(`/teamdoel/nieuw?groep=${id}`)}>
-        {t('teamdoel.aanmaken_knop')}
-      </Button>
       <AsyncView
         loading={lijst.loading}
         error={lijst.error}
@@ -63,7 +61,7 @@ export default function Teamdoelen() {
             {lijst.heeftMeer ? (
               <View style={styles.lijst}>
                 {lijst.meerFout ? <Caption danger>{t('teamdoel.meer_mislukt')}</Caption> : null}
-                <Button
+                <Button symbool="chevron-down"
                   variant="secundair"
                   busy={lijst.bezig}
                   onPress={() => void lijst.laadMeer()}

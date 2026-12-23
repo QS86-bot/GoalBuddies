@@ -314,8 +314,6 @@ function Kalenderpaneel({
       {!optioneel ? null : (
         <Pictogramknop
           glyph="close-circle-outline"
-          block
-          tekst={t('datumkeuze.wissen')}
           accessibilityLabel={t('datumkeuze.wissen')}
           onPress={() => onKies('')}
         />

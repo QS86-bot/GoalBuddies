@@ -53,7 +53,7 @@ export default function NieuweOrganisatie() {
         <Caption>
           {t('organisatie.naam_teller', { aantal: telTekens(naam), max: ORGANISATIENAAM_MAX })}
         </Caption>
-        <Button variant="primair" block busy={bezig} onPress={() => void bewaar()}>
+        <Button symbool="check" variant="primair" block busy={bezig} onPress={() => void bewaar()}>
           {t('organisatie.nieuw_knop')}
         </Button>
       </Card>

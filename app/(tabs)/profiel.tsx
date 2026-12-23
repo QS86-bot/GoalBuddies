@@ -230,7 +230,7 @@ function OrganisatieIngang() {
         </AsyncView>
         <View style={styles.keuzes}>
           {ORGANISATIE_AANMAKEN_ZICHTBAAR ? (
-            <Button variant="stil" onPress={() => router.push('/organisatie/nieuw')}>
+            <Button symbool="plus" variant="stil" onPress={() => router.push('/organisatie/nieuw')}>
               {t('organisatie.ingang_aanmaken')}
             </Button>
           ) : null}
@@ -250,11 +250,7 @@ function GroepsProfielIngang() {
   if (!userId) return null;
   return (
     <Card>
-      <Sectie symbool="zoZietJeGroepJe" kop={t('profiel_ander.titel_zelf')} hulp={t('profiel_ander.uitleg_zelf')}>
-        <Button variant="stil" onPress={() => router.push(`/mensen/${userId}`)}>
-          {t('profiel_ander.ingang_zelf')}
-        </Button>
-      </Sectie>
+      <Sectie symbool="zoZietJeGroepJe" kop={t('profiel_ander.titel_zelf')} hulp={t('profiel_ander.uitleg_zelf')} acties={<Button symbool="eye-outline" onPress={() => router.push(`/mensen/${userId}`)}>{t('profiel_ander.ingang_zelf')}</Button>} />
     </Card>
   );
 }
@@ -264,9 +260,7 @@ function PrestatiesIngang() {
   const router = useRouter();
   return (
     <Card>
-      <Sectie symbool="prestaties" kop={t('prestaties.ingang_titel')} hulp={t('prestaties.ingang_uitleg')}>
-        <Pictogramknop glyph="trophy-outline" accessibilityLabel={t('prestaties.ingang_knop')} onPress={() => router.push('/prestaties')} />
-      </Sectie>
+      <Sectie symbool="prestaties" kop={t('prestaties.ingang_titel')} hulp={t('prestaties.ingang_uitleg')} acties={<Pictogramknop glyph="trophy-outline" accessibilityLabel={t('prestaties.ingang_knop')} onPress={() => router.push('/prestaties')} />} />
     </Card>
   );
 }
@@ -276,9 +270,7 @@ function StatistiekIngang() {
   const router = useRouter();
   return (
     <Card>
-      <Sectie symbool="statistiek" kop={t('statistiek.ingang_titel')} hulp={t('statistiek.ingang_uitleg')}>
-        <Pictogramknop glyph="chart-line" accessibilityLabel={t('statistiek.ingang_knop')} onPress={() => router.push('/statistiek')} />
-      </Sectie>
+      <Sectie symbool="statistiek" kop={t('statistiek.ingang_titel')} hulp={t('statistiek.ingang_uitleg')} acties={<Pictogramknop glyph="chart-line" accessibilityLabel={t('statistiek.ingang_knop')} onPress={() => router.push('/statistiek')} />} />
     </Card>
   );
 }
@@ -343,9 +335,8 @@ function MeldingenIngang() {
 
   return (
     <Card>
-      <Sectie symbool="meldingen" kop={t('meldingen.ingang_kop')}>
+      <Sectie symbool="meldingen" kop={t('meldingen.ingang_kop')} acties={<Pictogramknop glyph="bell-outline" accessibilityLabel={t('meldingen.ingang_knop')} onPress={() => router.push('/meldingen')} />}>
         <Body muted>{t('meldingen.ingang_tekst')}</Body>
-        <Pictogramknop glyph="bell-outline" accessibilityLabel={t('meldingen.ingang_knop')} onPress={() => router.push('/meldingen')} />
       </Sectie>
     </Card>
   );
