@@ -57,6 +57,7 @@ import { psql, stackBeschikbaarOfFaal } from './psql-stack';
  *     "voor wie die groep deelt" in tests/rls/profiel-weekdoelen.test.ts.
  *  T. `mag_open_week_zien()` uit 0420: rood op K1. U. `geef_applaus()` uit 0382: rood op M1/L1 (applaus).
  *  V. `groep_teller()` uit 0141: rood op M1/L1 (teller). `groepsuitdaging()` (zelfde regel) is niet geijkt.
+ *  X. `bevestig_week_zelf()` uit 0387: rood op M-1. `seizoensrecap_cijfers()` (L-a, zelfde regel) is niet geijkt.
  * ⚠️ Niet geijkt: `groep_pauzes()` (zelfde regel als N, geen eigen test; rij in docs/ENGINEER-REVIEW.md).
  * ⚠️ Niet geijkt: de regel in `aandeel_wacht_op_teamgenoot()` (het goedkeurvenster van een aandeel in een teamgroep).
  *    Er is geen test die een gevoelig aandeel met een week op `pending` maakt; de regel staat er voor de vorm van de drie.
@@ -480,6 +481,31 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'gezondh
       expect(await teller(), 'must-allow na de bevestiging').toBe(tellerVoor);
       expect((await applaus()).ok, 'must-allow: applaus na de bevestiging').toBe(true);
       weg(d);
+    }, TEST_TIMEOUT);
+
+    it('M-1: een zelf bevestigde week van een verborgen doel telt niet voor het klassement van die groep (review ronde 3)', async () => {
+      // De groep met goedkeuren uit roept `bevestig_week_zelf()` aan via `mark_weekly_goal_pending`. Hier rechtstreeks,
+      // want de belofte is de `group_id` van de boeking: daar telt `klassement_boekingen()` op.
+      const boekGroep = (d: string) => {
+        const uit = psql(`set session_replication_role = replica;
+          update weekly_goals set status = 'todo' where goal_id = '${d}';
+          with w as (select id, cycle_start_date from weekly_goals where goal_id = '${d}' limit 1),
+          c as (insert into completions (weekly_goal_id, user_id, achieved_level, cycle_start_date)
+                select id, '${anna.id}', 'ceiling', cycle_start_date from w returning id)
+          select public.bevestig_week_zelf(id) from c;
+          select coalesce(group_id::text, 'geen') from points_ledger
+           where goal_id = '${d}' and reason = 'completion_approved_ceiling'`);
+        return uit.split('\n').pop()!.trim();
+      };
+      const zichtbaar = await doel('Gitaar oefenen', [G.id], 'nee');
+      expect(boekGroep(zichtbaar), 'must-allow: een zichtbaar doel boekt op de groep').toBe(G.id);
+      const verborgen = await doel('Minder roken', [G.id], 'nee');
+      const u = await db(anna).from('doel_gevoeligheid')
+        .upsert({ goal_id: verborgen, antwoord: 'ja' } as never, { onConflict: 'goal_id' }).select('goal_id');
+      expect(u.data).toHaveLength(1);
+      expect(boekGroep(verborgen), 'M-1: zoals een doel dat aan geen groep hangt').toBe('geen');
+      weg(zichtbaar);
+      weg(verborgen);
     }, TEST_TIMEOUT);
 
     it('must-deny: een niet-lid ziet niets, een uitgelogde krijgt geen rij', async () => {

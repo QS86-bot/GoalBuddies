@@ -19,7 +19,8 @@
 --   uit 0312, `plaats_systeembericht_in_doelgroepen()` en `straffen_bij_uitstelverzoek()` uit 0321,
 --   `profiel_doelen_van_lid()` uit 0308, `profiel_weekdoelen_van_lid()` uit 0373, `groep_deze_week()` en
 --   `groep_pauzes()` uit 0375, `meld_mijlpaal()` uit 0409, `mag_open_week_zien()` uit 0420, `geef_applaus()` uit
---   0382, `groep_teller()` uit 0141 en `groepsuitdaging()` uit 0398 opnieuw afspelen; de triggers
+--   0382, `groep_teller()` uit 0141, `groepsuitdaging()` uit 0398,
+--   `bevestig_week_zelf()` uit 0387 en `seizoensrecap_cijfers()` uit 0115 opnieuw afspelen; de triggers
 --   `doel_gevoeligheid_trekt_verzoek_in` en `doel_deelbevestiging_trekt_verzoek_in` droppen; daarna
 --   `drop function if exists` op `verborgen_doel_trekt_verzoek_in()`, `lid_heeft_onbevestigd_gezondheidsdoel(uuid)`,
 --   `koppeling_leesbaar(uuid, uuid)` en `doel_wacht_op_bevestiging(uuid, uuid)`.
@@ -107,6 +108,9 @@
 -- dragen nu elk een voorwaarde erbij.
 -- laat bewust vallen: if r.id is null then
 -- laat bewust vallen: security invoker
+-- laat bewust vallen: from goal_group_links l where l.goal_id = w.goal_id;
+-- laat bewust vallen: and w.cycle_start_date between p_van and p_tot),
+-- laat bewust vallen: and (m.completed_at at time zone 'UTC')::date between p_van and p_tot),
 -- laat bewust vallen: and (l.linked_at at time zone g.tz)::date <= w.cycle_start_date + 6),
 -- laat bewust vallen: and (a.goal_id is null or (a.gevoelig and b.goal_id is null))
 -- laat bewust vallen: left join doel_gevoeligheid a on a.goal_id = o.id
@@ -1595,5 +1599,130 @@ begin
   return jsonb_build_object('actief', v_actief, 'laatste', v_laatste);
 end;
 $function$;
+
+-- ---------------------------------------------------------------------------
+-- 10. Het klassement en het seizoensbericht (vervolgreview ronde 3, M-1 en L-a)
+-- ---------------------------------------------------------------------------
+--
+-- M-1: `bevestig_week_zelf()` (0387) boekte de punten van een zelf bevestigde week op de enige gekoppelde groep, ook als
+--      die groep het doel niet ziet. Het klassement van die groep steeg dan zonder zichtbare week. Nu telt alleen een
+--      koppeling die de groep ziet. ⚠️ Een geboekte rij blijft staan (append-only, domeinregel 6): komt de bevestiging
+--      later, dan verschuift er niets terug, en hangt een doel daarna aan twee groepen, dan houdt de eerste zijn punten.
+-- L-a: `seizoensrecap_cijfers()` (0115) telt een verborgen doel niet meer mee in het seizoensbericht.
+-- ⚠️ Niet gedaan, besluit voor Quinten (L-b): `zet_groepsgoedkeuring()` telt bij `straf_loopt` ook een straf op een
+--    verborgen doel. Een filter erbij breekt de garantie dat een straf nooit aan een doel in een groep zonder
+--    goedkeuring hangt (domeinregel 11, derde verruiming). Rij in docs/ENGINEER-REVIEW.md.
+
+create or replace function public.bevestig_week_zelf(p_completion_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path to 'public', 'pg_temp'
+as $$
+declare
+  c        completions%rowtype;
+  w        weekly_goals%rowtype;
+  v_owner  uuid;
+  v_aantal integer;
+  v_groep  uuid;
+  v_punten integer;
+  v_reden  text;
+  v_ronde  smallint;
+begin
+  select * into c from completions where id = p_completion_id;
+  select * into w from weekly_goals where id = c.weekly_goal_id;
+  select owner_id into v_owner from goals where id = w.goal_id;
+
+  if c.id is null or w.id is null or v_owner is null
+     or c.superseded_by is not null or w.status <> 'todo' then
+    return;
+  end if;
+
+  if c.achieved_level = 'ceiling' then
+    v_punten := w.points_ceiling;
+    v_reden  := 'completion_approved_ceiling';
+  else
+    v_punten := w.points_floor;
+    v_reden  := 'completion_approved_floor';
+  end if;
+
+  update weekly_goals set status = 'approved' where id = w.id;
+
+  -- De punten horen bij de groep als er precies één is; bij meer is niet te zeggen welke, en dan bij geen.
+  select count(*), (array_agg(l.group_id))[1] into v_aantal, v_groep
+    from goal_group_links l where l.goal_id = w.goal_id
+    -- QS8-1052 (review ronde 3, M-1): alleen een koppeling die de groep ziet. Anders steeg het klassement van een groep
+    --    waarin geen zichtbare week goedgekeurd werd, en dat wees een gezondheidsdoel aan. Telt de kijker zo dezelfde
+    --    koppelingen als hij ziet, dan boekt dit precies wat hij verwacht.
+      and not public.doel_wacht_op_bevestiging(l.goal_id, l.group_id);
+  if v_aantal <> 1 then
+    v_groep := null;
+  end if;
+
+  -- ⚠️ Dezelfde verzameling als `points_ledger_goedkeuring_per_ronde_idx`, en niet per `reason` (zie `award_points_on_approval()`).
+  select coalesce(max(p.ronde), 0) + 1 into v_ronde
+    from points_ledger p
+   where p.user_id  = v_owner
+     and p.reason   in ('completion_approved_floor', 'completion_approved_ceiling')
+     and p.ref_type = 'weekly_goal'
+     and p.ref_id   = w.id;
+
+  insert into points_ledger (user_id, goal_id, group_id, delta, reason, ref_type, ref_id, ronde, zelf_bevestigd)
+  values (v_owner, w.goal_id, v_groep, v_punten, v_reden, 'weekly_goal', w.id, v_ronde, true)
+  on conflict do nothing;
+
+  perform verdien_weekpassen(v_owner, w.goal_id);
+  perform herbereken_reeks(v_owner, w.goal_id);
+
+  -- Een risicostand die niet te berekenen is laat de voltooiing niet mislukken (zoals `risico_na_goedkeuring()`).
+  begin
+    perform herbereken_risico(w.goal_id);
+  exception
+    when others then
+      raise warning 'Risico niet herberekend na zelf bevestigen van week %: %', w.id, sqlerrm;
+  end;
+end;
+$$;
+
+create or replace function public.seizoensrecap_cijfers(
+  p_group_id uuid,
+  p_van      date,
+  p_tot      date
+)
+  returns table (weken integer, mijlpalen integer, schakels integer)
+  language sql
+  stable
+  security definer
+  set search_path = public, pg_temp
+as $$
+  -- ⚠️ **Alle drie groepstotalen zonder namen** (domeinregel 7). Wie hier ooit
+  --    een `user_id` bij zet, maakt er een ranglijst van — en een ranglijst is
+  --    ook een lijst van wie onderaan staat.
+  select
+    (select count(*)::int
+       from weekly_goals w
+       join goal_group_links l on l.goal_id = w.goal_id
+      where l.group_id = p_group_id
+        and w.status = 'approved'
+        and w.cycle_start_date between p_van and p_tot
+        -- QS8-1052 (review ronde 3, L-a): zoals `groep_teller()` in blok 9.
+        and not public.doel_wacht_op_bevestiging(l.goal_id, l.group_id)),
+
+    -- ⚠️ Op `completed_at` en niet op `target_date`: het gaat om wat er in dit
+    --    seizoen gedáán is, niet om wat erin gepland stond.
+    (select count(*)::int
+       from milestones m
+       join goal_group_links l on l.goal_id = m.goal_id
+      where l.group_id = p_group_id
+        and m.status = 'done'
+        and m.completed_at is not null
+        and (m.completed_at at time zone 'UTC')::date between p_van and p_tot
+        and not public.doel_wacht_op_bevestiging(l.goal_id, l.group_id)),
+
+    (select count(*)::int
+       from chain_links c
+      where c.group_id = p_group_id
+        and c.group_period_start between p_van and p_tot);
+$$;
 
 commit;

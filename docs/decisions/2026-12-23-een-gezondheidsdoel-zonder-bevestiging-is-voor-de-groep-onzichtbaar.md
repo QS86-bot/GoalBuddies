@@ -211,3 +211,21 @@ is getoetst; `groepsuitdaging()` draagt dezelfde regel maar is niet geijkt.
 
 ⚠️ Dat de teller daalt, botst niet met "alleen optellen" (domeinregel 10): ontkoppelen deed dat al, en zonder de daling
 was het verschil met ontkoppelen het orakel.
+
+## Vervolgreview ronde 3: M-1, L-a en L-b
+
+**M-1 (Middel).** `bevestig_week_zelf()` (0387) boekte de punten van een zelf bevestigde week op de enige gekoppelde
+groep, ook als die groep het doel niet ziet. Het klassement steeg dan zonder zichtbare week, en dat wees een
+gezondheidsdoel aan. Nu telt alleen een koppeling die de groep ziet (blok 10), getoetst en geijkt (X). Zo boekt het
+precies wat een groepsgenoot verwacht van wat hij ziet. ⚠️ Een geboekte rij blijft staan: komt de bevestiging later,
+dan verschuift er niets terug.
+
+**L-a (Laag).** `seizoensrecap_cijfers()` (0112) telt een verborgen doel niet meer mee. Dezelfde regel als
+`groep_teller()`; niet geijkt.
+
+**L-b, besluit voor Quinten.** `zet_groepsgoedkeuring()` weigert met `straf_loopt` ook om een straf op een verborgen
+doel. Een beheerder van een groep waarin het lid geen zichtbaar doel heeft, krijgt die reden dan wel, en bij een
+ontkoppeld doel niet: dat verraadt een verborgen doel, in een groep van twee ook van wie. Het is een uitbreiding van het
+lek dat Quinten op 22-12 bewust accepteerde (domeinregel 11, derde verruiming). Een filter erbij zou de garantie breken
+dat een straf nooit aan een doel in een groep zonder goedkeuring hangt. Niet gebouwd; alleen in de code gelezen, niet
+gemeten.
