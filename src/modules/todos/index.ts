@@ -29,3 +29,4 @@ export {
   type Taak,
   type Taakrij,
 } from './api';
+export { fetchGroepstaken, type Groepstaak } from './groepstaken';

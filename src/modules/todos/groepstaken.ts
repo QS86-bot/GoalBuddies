@@ -1,0 +1,59 @@
+import { reportError } from '../../lib/observability';
+import { supabase } from '../../lib/supabase';
+import { t } from '../../shared/i18n';
+
+import { leesGroepstaken, type GroepstaakRuw } from './groepstaken-lezen';
+import type { TaakveldenDb } from './taakvelden';
+
+/** Een to-do die iemand met deze groep deelt — QS8-1013. */
+export interface Groepstaak {
+  readonly id: string;
+  readonly userId: string;
+  /** `null` als het profiel niet leesbaar is; het scherm toont dan een neutrale naam. */
+  readonly naam: string | null;
+  readonly tekst: string;
+  /** Alleen of hij klaar is. Het moment gaat met opzet niet naar het scherm. */
+  readonly klaar: boolean;
+  /** `null` als de eigenaar hem niet met deze groep deelt. */
+  readonly omschrijving: string | null;
+}
+
+export const GROEPSTAKEN_PER_PAGINA = 20;
+
+/**
+ * ⚠️ De omschrijving telt alleen als hij met **deze** groep gedeeld is. De eigenaar leest zijn eigen omschrijving altijd,
+ *    dus zonder deze toets zag hij hem hier staan terwijl de groep hem niet ziet.
+ */
+export function naarGroepstaak(rij: GroepstaakRuw, groupId: string): Groepstaak {
+  const omschrijving = rij.todo_omschrijvingen;
+  return {
+    id: rij.id,
+    userId: rij.user_id,
+    naam: rij.profiles?.display_name ?? null,
+    tekst: rij.body,
+    klaar: rij.done_at !== null,
+    omschrijving: omschrijving !== null && omschrijving.gedeeld_met === groupId ? omschrijving.tekst : null,
+  };
+}
+
+/** Een bladzijde gedeelde to-do's. Er wordt één rij extra gevraagd om te weten of er nog een bladzijde is. */
+export async function fetchGroepstaken(
+  groupId: string,
+  na: string | null = null,
+  aantal: number = GROEPSTAKEN_PER_PAGINA,
+): Promise<{ readonly rijen: readonly Groepstaak[]; readonly volgende: string | null }> {
+  const van = na === null ? 0 : Number(na);
+  const { data, error } = await leesGroepstaken(supabase() as unknown as TaakveldenDb, groupId, {
+    van,
+    tot: van + aantal,
+  });
+  if (error) {
+    reportError(error, 'todos.groep', { group_id: groupId });
+    throw new Error(t('groepstaken.laden_mislukt'));
+  }
+  const ruw = data ?? [];
+  return {
+    rijen: ruw.slice(0, aantal).map((rij) => naarGroepstaak(rij, groupId)),
+    volgende: ruw.length > aantal ? String(van + aantal) : null,
+  };
+}

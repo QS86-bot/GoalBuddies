@@ -1,0 +1,49 @@
+import { useLocalSearchParams } from 'expo-router';
+import { View } from 'react-native';
+
+import { useSession } from '@/modules/auth';
+import { fetchGroepstaken } from '@/modules/todos';
+import { Groepstaaklijst } from '@/schermen/groep';
+import { t } from '@/shared/i18n';
+import { useVolgTaal } from '@/shared/i18n/react';
+import { space } from '@/shared/theme';
+import { AsyncView, Button, Caption, Card, Screen, useBladerlijst } from '@/shared/ui';
+
+/** Alle to-do's die iemand met deze groep deelt — QS8-1013. Een niet-lid krijgt van RLS een lege lijst. */
+export default function Groepstaken() {
+  useVolgTaal();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { userId } = useSession();
+  const lijst = useBladerlijst((na) => fetchGroepstaken(id, na), [id]);
+
+  return (
+    <Screen title={t('groepstaken.titel')} terug={{ naar: `/groep/${id}` }}>
+      <AsyncView
+        loading={lijst.loading}
+        error={lijst.error}
+        data={lijst.rijen}
+        isEmpty={(rijen) => rijen.length === 0}
+        onRetry={lijst.herlaad}
+        empty={{ symbool: 'lijst', title: t('groepstaken.leeg_titel'), body: t('groepstaken.leeg_tekst') }}
+      >
+        {(rijen) => (
+          <View style={{ gap: space.blokGap }}>
+            <Caption>{t('groepstaken.uitleg')}</Caption>
+            <Card>
+              <Groepstaaklijst rijen={rijen} userId={userId ?? ''} />
+            </Card>
+            {lijst.meerFout ? <Caption danger>{t('groepstaken.laden_mislukt')}</Caption> : null}
+            {lijst.heeftMeer ? (
+              <Button symbool="chevron-down" variant="secundair" block busy={lijst.bezig} onPress={() => void lijst.laadMeer()}>
+                {t('groepstaken.meer_laden')}
+              </Button>
+            ) : null}
+          </View>
+        )}
+      </AsyncView>
+    </Screen>
+  );
+}
+
+// ⚠️ QS8-705: een renderfout is een foutstaat met herstelknop en geen wit scherm.
+export { TabFout as ErrorBoundary } from '@/shared/ui';

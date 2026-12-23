@@ -3100,6 +3100,16 @@ export const nl = {
   // ⚠️ De uitleg begint niet met dezelfde bijzin als `klassement.uitleg`. Twee
   //    kaarten onder elkaar die allebei met "Jullie hebben afgesproken open te
   //    zijn" beginnen, lezen als een sjabloon.
+  'groepstaken.titel': 'Gedeelde to-do\'s',
+  'groepstaken.uitleg': 'Hier staat alleen wat iemand zelf met deze groep deelt.',
+  'groepstaken.jij': 'Jij',
+  'groepstaken.oud_lid': 'Een oud-lid',
+  'groepstaken.van_klaar': '{naam} · Klaar',
+  'groepstaken.alles': 'Alles bekijken',
+  'groepstaken.meer_laden': 'Meer laden',
+  'groepstaken.leeg_titel': 'Nog niets gedeeld',
+  'groepstaken.leeg_tekst': 'Deel een to-do met deze groep vanaf To-do, dan staat hij hier.',
+  'groepstaken.laden_mislukt': 'De gedeelde to-do\'s laden lukte niet.',
   'groepshelden.kop': 'Welke held er langskwam',
   'groepshelden.uitleg':
     'In deze groep zie je van elkaar welke held er de afgelopen zeven dagen langskwam.',

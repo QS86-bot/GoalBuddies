@@ -2532,6 +2532,16 @@ export const en: Record<Sleutel, string> = {
   // ⚠️ The wording follows `bevestiging.groep_openzetten.uitleg`, which is the
   //    text the consent rests on. "seven days" rather than "week": the window is
   //    a rolling UTC one and follows neither the cycle start nor the huddle day.
+  'groepstaken.titel': 'Shared to-dos',
+  'groepstaken.uitleg': 'This only shows what someone chose to share with this group.',
+  'groepstaken.jij': 'You',
+  'groepstaken.oud_lid': 'A former member',
+  'groepstaken.van_klaar': '{naam} · Done',
+  'groepstaken.alles': 'See all',
+  'groepstaken.meer_laden': 'Load more',
+  'groepstaken.leeg_titel': 'Nothing shared yet',
+  'groepstaken.leeg_tekst': 'Share a to-do with this group from To-do and it will show up here.',
+  'groepstaken.laden_mislukt': 'Loading the shared to-dos failed.',
   'groepshelden.kop': 'Which hero came by',
   'groepshelden.uitleg':
     'In this group you can see which hero last visited whom in the past seven days.',
