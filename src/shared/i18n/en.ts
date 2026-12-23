@@ -2920,6 +2920,8 @@ export const en: Record<Sleutel, string> = {
   'groepstaken.meer_laden': 'Load more',
   'groepstaken.leeg_titel': 'Nothing shared yet',
   'groepstaken.leeg_tekst': 'Share a to-do with this group from To-do and it will show up here.',
+  'groepstaken.leeg_team_titel': 'There are no to-dos here',
+  'groepstaken.leeg_team_tekst': 'Your to-dos are in your own list, under To-do.',
   'groepstaken.laden_mislukt': 'Loading the shared to-dos failed.',
   'groepshelden.kop': 'Which hero came by',
   'groepshelden.uitleg':

@@ -3481,6 +3481,8 @@ export const nl = {
   'groepstaken.meer_laden': 'Meer laden',
   'groepstaken.leeg_titel': 'Nog niets gedeeld',
   'groepstaken.leeg_tekst': 'Deel een to-do met deze groep vanaf To-do, dan staat hij hier.',
+  'groepstaken.leeg_team_titel': 'Hier staan geen to-do\'s',
+  'groepstaken.leeg_team_tekst': 'Je to-do\'s staan in je eigen lijst, bij To-do.',
   'groepstaken.laden_mislukt': 'De gedeelde to-do\'s laden lukte niet.',
   'groepshelden.kop': 'Welke held er langskwam',
   'groepshelden.uitleg':

@@ -33,9 +33,10 @@ vi.mock('@/modules/auth', () => ({
   useSession: () => ({ userId: 'u-1' }),
   useProfiel: () => ({ profiel: { tz: 'Europe/Amsterdam', week_start_day: 1 } }),
 }));
-vi.mock('@/modules/buddies', () => ({
+vi.mock('@/modules/buddies', async () => ({
   fetchMijnGroepen: async () => stand.groepen,
   enigeOfGekozen: () => undefined,
+  isTeamgroep: (await vi.importActual<typeof import('../../src/modules/buddies/deling')>('../../src/modules/buddies/deling')).isTeamgroep,
 }));
 // De fotokiezer van QS8-901 laadt expo-image-picker, en dat bestaat alleen in een app of browser.
 vi.mock('@/shared/kiezers', () => ({ kiesFoto: async () => ({ soort: 'afgebroken' }) }));

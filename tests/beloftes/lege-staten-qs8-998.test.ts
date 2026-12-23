@@ -85,8 +85,8 @@ describe('elke lege staat in de app', () => {
         .map((f) => zonderCommentaar(readFileSync(join(WORTEL, map, f), 'utf8'))),
     );
     const plekken = bronnen.reduce((n, b) => n + (b.match(/\bempty=\{|<EmptyState\b/g) ?? []).length, 0);
-    // Eén plek (Beloftescherm) kiest uit twee lege staten.
-    expect(staten.length).toBe(plekken + 1);
+    // Twee plekken kiezen uit twee lege staten: het Beloftescherm, en de groepstaken van een teamgroep (QS8-1013).
+    expect(staten.length).toBe(plekken + 2);
   });
 
   it('kiest een symbool of staat in het register', () => {
