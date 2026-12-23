@@ -1,7 +1,7 @@
 -- 0368_de_groep_leest_niet_wanneer_een_doel_veranderde.sql — `updated_at` van een doel gaat dicht voor de
 -- groep, op `goals` en in `goal_dashboard`, want hij verspringt als een week als gemist sluit (QS8-1019).
 --
--- ROLLBACK-PAD (geen gegevens, alleen leesrechten en views; het lek is daarna terug):
+-- ROLLBACK-PAD (in één transactie; geen gegevens, alleen leesrechten en views; het lek is daarna terug):
 --   grant select (updated_at) on table public.goals to authenticated;
 --   drop function if exists public.koppelbare_doelen(uuid);
 --   drop view if exists public.goal_dashboard;

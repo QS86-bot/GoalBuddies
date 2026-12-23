@@ -22,7 +22,8 @@ import { psql, stackBeschikbaarOfFaal } from './psql-stack';
  *    uit `CENSUS`, vóór en na de echte sluiting, en vergelijkt hij de hele toestand. Een volgende kolom die mee
  *    verspringt, onder welke naam ook, is hier rood.
  *
- * ⚠️ Wat wél mag verschillen, haalt `zonderBekend()` eruit, met de reden erbij. Alles daarbuiten is een bevinding.
+ * ⚠️ Wat wél mag verschillen, staat in `verwachtNa()`, met de reden erbij. De volgorde van de rijen valt erbuiten:
+ *    die staat als bevinding in `docs/ENGINEER-REVIEW.md`.
  */
 
 const TIJD = 60_000;
@@ -61,20 +62,25 @@ async function leesAlles(wie: TestUser): Promise<Record<string, Rij[]>> {
 }
 
 /**
- * De drie verschillen die besloten zijn (`docs/decisions/002-domeinregel7-oppervlakken.md`):
- * de gesloten week verdwijnt uit `weekly_goals` (§4, een zwak signaal), `weekly_total` telt haar dus niet meer
- * mee, en de groep mag de reeks zien (A15).
+ * Wat Bram na de sluiting hoort te lezen: hetzelfde, met precies de drie verschillen die besloten zijn
+ * (`docs/decisions/002-domeinregel7-oppervlakken.md`). De gesloten week is weg (§4, een zwak signaal), `weekly_total`
+ * telt er een minder, en de groep ziet de reeks (A15).
+ *
+ * ⚠️ Exact en niet gemaskeerd: wordt de gemiste week zelf leesbaar, dan hoort dit rood te zijn.
  */
-function zonderBekend(alles: Record<string, Rij[]>): Record<string, Rij[]> {
+function verwachtNa(voor: Record<string, Rij[]>): Record<string, Rij[]> {
   return {
-    ...alles,
-    weekly_goals: (alles.weekly_goals ?? []).filter((r) => r.id !== week),
-    goal_dashboard: (alles.goal_dashboard ?? []).map((r) => ({ ...r, weekly_total: null })),
-    group_visible_streaks: [],
+    ...voor,
+    weekly_goals: [],
+    goal_dashboard: (voor.goal_dashboard ?? []).map((r) => ({ ...r, weekly_total: 0 })),
+    group_visible_streaks: [
+      { user_id: anna.id, goal_id: doel, current_streak: 0, best_streak: null, last_cycle_start: null },
+    ],
   };
 }
 
-const gewijzigdOp = () => psql(`select updated_at from goals where id = '${doel}'`).trim();
+/** De versie van de rij, en niet `updated_at`: QS8-969 laat die straks met rust als alleen `max_points` meeloopt. */
+const versie = () => psql(`select xmin from goals where id = '${doel}'`).trim();
 
 let anna: TestUser;
 let bram: TestUser;
@@ -115,18 +121,20 @@ describe.skipIf(!beschikbaar)('een gemiste week laat geen spoor na bij een groep
 
   it('alles wat Bram leest is na de sluiting gelijk, op de drie besloten verschillen na', async () => {
     const voor = await leesAlles(bram);
-    const tijdVoor = gewijzigdOp();
+    const versieVoor = versie();
     expect(voor.goals?.map((r) => r.id), 'MUST-ALLOW: Bram ziet het doel').toEqual([doel]);
     expect(voor.goal_dashboard?.map((r) => r.id), 'MUST-ALLOW: ook in het dashboard').toEqual([doel]);
     expect(voor.weekly_goals?.map((r) => r.id), 'de week is vóór de sluiting zichtbaar').toEqual([week]);
 
     psql(`select * from sluit_verstreken_weken_af('${anna.id}', date '2026-09-01')`);
+    psql(`select herbereken_reeks('${anna.id}', '${doel}')`); // zoals de rollover daarna doet
 
     // Zonder deze twee regels bewijst de rest niets: de week is echt gemist, en het doel is echt bijgewerkt.
     expect(psql(`select status from weekly_goals where id = '${week}'`).trim()).toBe('missed');
-    expect(gewijzigdOp(), 'de sluiting werkt het doel bij').not.toBe(tijdVoor);
+    expect(versie(), 'de sluiting schrijft het doel').not.toBe(versieVoor);
 
-    expect(zonderBekend(await leesAlles(bram))).toEqual(zonderBekend(voor));
+    expect(voor.goal_dashboard?.[0]?.weekly_total).toBe(1);
+    expect(await leesAlles(bram)).toEqual(verwachtNa(voor));
   }, TIJD);
 
   it('Bram leest `updated_at` langs geen enkele weg', async () => {

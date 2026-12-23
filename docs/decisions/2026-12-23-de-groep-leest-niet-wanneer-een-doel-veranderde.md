@@ -63,10 +63,16 @@ sluiting. Een volgende kolom die mee verspringt, is daar rood, onder welke naam 
 | Mutatie | Rood |
 |---|---|
 | leesrecht op `goals.updated_at` terug | de toets op elke weg, en `groepskolommen:controle` |
-| hetzelfde, met `CENSUS` bijgewerkt | de vergelijking, de toets op elke weg, en de unittoets op `updated_at` in de census |
+| hetzelfde, met `CENSUS` bijgewerkt | de vergelijking, de toets op elke weg, en de unittoets op een wijzigingstijd in de census |
+| `weekly_goals_select` laat de gemiste week door | de vergelijking |
 | de `where` uit `mijn_doelvelden` | alle drie, waaronder `doelkolommen.test.ts` |
 | de kolom terug in `goal_dashboard`, met leesrecht | de toets op elke weg, de must-allow, en de controle |
 | de kolom terug in de view, zonder leesrecht | vijf toetsen, want de view geeft dan 42501 aan iedereen |
 
-⚠️ **Grens.** De vergelijking loopt over `CENSUS` en dus over tabellen en views. Wat een RPC, een melding of Realtime
+⚠️ **De rijvolgorde blijft open.** Een select zonder `order` geeft een net bijgewerkt doel achteraan. Dat is een vage
+aanwijzing zonder tijdstip, en het vraagt een wijziging in `recalc_goal_max_points()`, waar twee wachtende takken aan
+raken. Het staat als Middel in `docs/ENGINEER-REVIEW.md`.
+
+⚠️ **Grens.** De toets doet één route: een beschermde groep, van `todo` naar `missed`, zonder weekpas, adempauze of
+belofte. De vergelijking loopt over `CENSUS` en dus over tabellen en views. Wat een RPC, een melding of Realtime
 geeft, valt erbuiten.

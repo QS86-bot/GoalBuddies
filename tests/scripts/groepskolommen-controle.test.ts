@@ -213,13 +213,13 @@ describe('de census zelf', () => {
     expect(CENSUS.mijn_doelvelden?.groepszichtbaar).toBe(false);
   });
 
-  it('deelt nergens `updated_at` met een groep, behalve op `todo_items`', () => {
+  it('deelt nergens een wijzigingstijd met een groep, behalve op `todo_items`', () => {
     // ⚠️⚠️ QS8-1019: een `touch`-trigger zet hem bij élke schrijver, ook bij de rollover die een week als gemist
     //    sluit. Zo kreeg een gemiste week op `goals` een tijdstempel. Komt hier een relatie bij, zoek dan eerst op
     //    welke trigger of functie de rij nog meer bijwerkt. `todo_items` mag: alleen de eigenaar schrijft hem, en er
     //    hangt geen week aan.
     const metTijd = Object.entries(CENSUS)
-      .filter(([, t]) => t.groepszichtbaar && /\bupdated_at\b/.test(t.kolommen))
+      .filter(([, t]) => t.groepszichtbaar && /\b(updated|modified|changed|bijgewerkt|gewijzigd)_(at|op)\b/.test(t.kolommen))
       .map(([naam]) => naam);
     expect(metTijd).toEqual(['todo_items']);
   });
