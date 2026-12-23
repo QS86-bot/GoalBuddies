@@ -57,7 +57,7 @@ describe('weekkalender', () => {
     expect(cellen[0]?.start).toBe('2026-10-19');
     expect(cellen.at(-1)?.start).toBe('2026-11-16');
     expect(cellen).toHaveLength(5);
-    expect(cellen.every((c) => !c.actief)).toBe(true);
+    expect(cellen.every((c) => c.staat === 'rustig')).toBe(true);
     expect(cellen.filter((c) => c.isHuidig)).toHaveLength(1);
   });
 
@@ -67,12 +67,12 @@ describe('weekkalender', () => {
     if (eerste === null) throw new Error('verwacht een week');
     // opgeslagen onder een maandag-week (2026-11-09); op het zondagraster valt die in de week van 2026-11-08
     const cellen = weekkalender(zondag, eerste, nuZondag, ['2026-11-09']);
-    expect(cellen.filter((c) => c.actief).map((c) => c.start)).toEqual(['2026-11-08']);
+    expect(cellen.filter((c) => c.staat === 'actief').map((c) => c.start)).toEqual(['2026-11-08']);
   });
 
-  it('kent geen gemist-staat: een cel is actief of niet', () => {
+  it('kent geen gemist-staat: een cel is actief, beschermd of rustig', () => {
     const cel = weekkalender(maandag, huidige, huidige, [])[0];
-    expect(Object.keys(cel ?? {}).sort()).toEqual(['actief', 'isHuidig', 'start']);
+    expect(Object.keys(cel ?? {}).sort()).toEqual(['isHuidig', 'staat', 'start']);
   });
 
   it('alles begint bij de oudste voltooiing, en zonder voltooiingen bij de huidige week', () => {

@@ -9,10 +9,9 @@ import { renderScherm, router, routeParams, ruimAllesOp, type GerenderdScherm } 
  * Het uitnodigingsscherm, gerenderd zoals een gebruiker het ziet — QS8-739.
  *
  * ⚠️ Dit is de belofte van QS8-708 en QS8-716, en niet een eigenschap van een onderdeel:
- *    `uitnodiging-stand.test.ts` en `useAutomatischToetreden.test.ts` toetsen de beslissing
- *    en het effect los, dit toetst dat het scherm ze ook aanroept. Een mutatie in de
+ *    `uitnodiging-stand.test.ts` toetst de beslissing los, dit toetst dat het scherm hem ook aanroept. Een mutatie in de
  *    bedrading (een knop die niet naar `actieVoor()` kijkt, een slot dat niet gedeeld
- *    wordt) is voor die twee onzichtbaar.
+ *    wordt) is daar onzichtbaar.
  *
  * ⚠️ Alleen de netwerkgrens en de opslag zijn vervangen (`fetchUitnodiging`,
  *    `fetchMijnLidmaatschap`, `neemDeel` en de bewaarde code). De beslislogica, het slot, de
@@ -29,10 +28,12 @@ const mocks = vi.hoisted(() => ({
     onboarded_at: string | null;
   } | null,
   uitnodiging: undefined as unknown,
+  uitnodigingFout: false,
   lidmaatschap: null as { status: string; user_id: string } | null,
   lidmaatschapFout: false,
   neemDeel: undefined as unknown as Mock<(...a: unknown[]) => unknown>,
   vergeet: undefined as unknown as Mock<(...a: unknown[]) => unknown>,
+  bewaar: undefined as unknown as Mock<(...a: unknown[]) => unknown>,
   slotAanroepen: 0,
 }));
 
@@ -47,7 +48,6 @@ vi.mock('@/modules/buddies', async () => {
   const toetreden = await vi.importActual<typeof import('@/modules/buddies/uitnodiging-toetreden')>(
     '@/modules/buddies/uitnodiging-toetreden',
   );
-  const hook = await vi.importActual<object>('@/modules/buddies/useAutomatischToetreden');
   const schemas = await vi.importActual<{
     huddledagLabel: unknown;
     zichtbaarheidLabels: unknown;
@@ -57,7 +57,6 @@ vi.mock('@/modules/buddies', async () => {
   return {
     ...stand,
     ...toetreden,
-    ...hook,
     // ⚠️ De labels en uitleg zijn de echte: het zijn pure functies, en de waarschuwing voor
     //    een open groep leunt op `zichtbaarheidUitleg()`.
     huddledagLabel: schemas.huddledagLabel,
@@ -69,9 +68,13 @@ vi.mock('@/modules/buddies', async () => {
       mocks.slotAanroepen += 1;
       return toetreden.maakToetredenSlot(...a);
     },
-    bewaarOpenstaandeUitnodiging: async () => {},
-    vergeetOpenstaandeUitnodiging: (...a: unknown[]) => mocks.vergeet(...a),
-    fetchUitnodiging: async () => mocks.uitnodiging,
+    bewaarOpenstaandeUitnodiging: async (...a: unknown[]) => mocks.bewaar(...a),
+    bewaarToegetredenGroep: async () => {},
+    vergeetOpenstaandeUitnodiging: async (...a: unknown[]) => mocks.vergeet(...a),
+    fetchUitnodiging: async () => {
+      if (mocks.uitnodigingFout) throw new Error('netwerk');
+      return mocks.uitnodiging;
+    },
     fetchMijnLidmaatschap: async () => {
       if (mocks.lidmaatschapFout) throw new Error('netwerk');
       return mocks.lidmaatschap;
@@ -111,12 +114,15 @@ beforeEach(() => {
   mocks.sessieLaadt = false;
   mocks.profiel = { display_name: 'Jan', onboarded_at: '2026-01-01' };
   mocks.uitnodiging = GROEP;
+  mocks.uitnodigingFout = false;
   mocks.lidmaatschap = null;
   mocks.lidmaatschapFout = false;
   mocks.neemDeel = vi.fn().mockResolvedValue({ ok: true, waarde: 'g-1' });
-  mocks.vergeet = vi.fn();
+  mocks.vergeet = vi.fn().mockResolvedValue(undefined);
+  mocks.bewaar = vi.fn((_code: unknown, wie: unknown) => wie);
   mocks.slotAanroepen = 0;
   routeParams.code = 'ABC123456789';
+  delete routeParams.van;
 });
 
 afterEach(() => {
@@ -235,25 +241,20 @@ describe('de uitnodigingspagina — QS8-716: één toetreding tegelijk', () => {
     expect(mocks.neemDeel).toHaveBeenCalledTimes(1);
   });
 
-  it('wie na aanmelden vanzelf toetreedt, ziet de knop uitgeschakeld in plaats van actief', async () => {
-    const wacht = uitgesteld();
-    mocks.neemDeel = vi.fn().mockReturnValue(wacht.belofte);
-
-    const s = await open(); // eerst niet ingelogd: de sessie was er niet bij binnenkomst
-    mocks.sessie = JAN; // en nu komt hij terug van het aanmeldscherm
+  // ⚠️ QS8-964. Wie er inlogt terwijl dit scherm openstaat, hoeft niet te zijn wie de
+  //    link opende. Lid word je door te tikken, ook op dit pad.
+  it('wie inlogt terwijl het scherm openstaat, wordt pas lid na een eigen tik', async () => {
+    const s = await open();
+    mocks.sessie = JAN;
     await s.herrender();
     await s.wacht();
+    expect(mocks.neemDeel).not.toHaveBeenCalled();
 
-    expect(mocks.neemDeel).toHaveBeenCalledTimes(1); // vanzelf
-    expect(s.isUitgeschakeld(t('uitnodiging.deelnemen'))).toBe(true);
-
-    wacht.los({ ok: true, waarde: 'g-1' });
-    await s.wacht();
-    expect(router.replace).toHaveBeenCalledWith('/groep/g-1');
+    await s.klik(t('uitnodiging.deelnemen'));
     expect(mocks.neemDeel).toHaveBeenCalledTimes(1);
   });
 
-  it('de knop en het vanzelf toetreden delen één slot: er wordt er per scherm maar één gemaakt', async () => {
+  it('er wordt per scherm maar één slot gemaakt', async () => {
     mocks.sessie = JAN;
     const wacht = uitgesteld();
     mocks.neemDeel = vi.fn().mockReturnValue(wacht.belofte);
@@ -275,20 +276,15 @@ describe('de uitnodigingspagina — QS8-716: één toetreding tegelijk', () => {
 });
 
 describe('de uitnodigingspagina — QS8-712: de afhandeling leest het profiel van nu', () => {
-  // ⚠️ Wat deze test wél en niet bewaakt. In het huidige scherm verandert een binnenkomend
-  //    profiel geen enkele dep van de hook (`uitvoer` hangt alleen aan `router`), dus de
-  //    oorspronkelijke vorm van QS8-712 (een opruimfunctie die per effectronde afloopt)
-  //    is hier niet te raken; dat bewaakt `useAutomatischToetreden.test.ts`. Dit bewaakt
-  //    de bedrading ernaast: `onboarded()` leest het profiel op het moment van afhandelen
-  //    en niet dat van het moment van renderen.
+  // `onboarded()` leest het profiel op het moment van afhandelen, niet dat van renderen.
   it('een profiel dat binnenkomt terwijl neemDeel loopt, telt bij het doorsturen', async () => {
     mocks.profiel = null; // het profiel is nog niet binnen
     const wacht = uitgesteld();
     mocks.neemDeel = vi.fn().mockReturnValue(wacht.belofte);
 
-    const s = await open();
     mocks.sessie = JAN;
-    await s.herrender(); // start vanzelf
+    const s = await open();
+    await s.klik(t('uitnodiging.deelnemen'));
     mocks.profiel = { display_name: 'Jan', onboarded_at: '2026-01-01' };
     await s.herrender(); // het profiel komt binnen terwijl neemDeel loopt
     wacht.los({ ok: true, waarde: 'g-1' });
@@ -296,6 +292,75 @@ describe('de uitnodigingspagina — QS8-712: de afhandeling leest het profiel va
 
     expect(router.replace).toHaveBeenCalledWith('/groep/g-1');
     expect(s.tekst()).toContain(t('uitnodiging.al_lid')); // "Je zit in de groep"
+  });
+});
+
+describe('de uitnodigingspagina — van wie is de link (QS8-964)', () => {
+  it('bewaart hem als "van niemand" vóór het inloggen, en daarna op naam van het account', async () => {
+    const s = await open();
+    expect(mocks.bewaar.mock.calls).toEqual([['ABC123456789', null]]);
+
+    mocks.sessie = JAN;
+    await s.herrender();
+    expect(mocks.bewaar).toHaveBeenLastCalledWith('ABC123456789', 'u-1');
+  });
+
+  it('bewaart niets zolang de sessie laadt: dan staat niet vast wie er kijkt', async () => {
+    mocks.sessieLaadt = true;
+    await open();
+    expect(mocks.bewaar).not.toHaveBeenCalled();
+  });
+
+  it('een link van een ander account zegt dat, en komt niet op naam van wie nu kijkt', async () => {
+    mocks.sessie = JAN;
+    routeParams.van = 'ander';
+
+    expect((await open()).tekst()).toContain(t('uitnodiging.van_ander'));
+    expect(mocks.bewaar).not.toHaveBeenCalled();
+    expect(mocks.neemDeel).not.toHaveBeenCalled();
+  });
+
+  it('noemt de opslag een ander account, dan zegt het scherm dat ook zonder `van`', async () => {
+    mocks.sessie = JAN;
+    mocks.bewaar = vi.fn(() => 'u-ander');
+    expect((await open()).tekst()).toContain(t('uitnodiging.van_ander'));
+  });
+
+  it('een vergeten link van een ander wordt ook na uitloggen niet opnieuw bewaard', async () => {
+    mocks.sessie = JAN;
+    routeParams.van = 'ander';
+    const s = await open();
+    mocks.sessie = null;
+    await s.herrender();
+    expect(mocks.bewaar).not.toHaveBeenCalled();
+  });
+
+  it('een code die niet meer werkt wordt vergeten, een netwerkfout niet', async () => {
+    mocks.sessie = JAN;
+    mocks.uitnodiging = null;
+    await open();
+    expect(mocks.vergeet).toHaveBeenCalled();
+    ruimAllesOp();
+
+    mocks.vergeet.mockClear();
+    mocks.uitnodigingFout = true;
+    await open();
+    expect(mocks.vergeet).not.toHaveBeenCalled();
+  });
+
+  it('een eigen link zegt niets over een ander account', async () => {
+    mocks.sessie = JAN;
+    expect((await open()).tekst()).not.toContain(t('uitnodiging.van_ander'));
+  });
+
+  it('"Niet nu" vergeet de link en gaat weg, zonder toe te treden', async () => {
+    mocks.sessie = JAN;
+    const s = await open();
+    await s.klik(t('uitnodiging.niet_nu'));
+
+    expect(mocks.vergeet).toHaveBeenCalledTimes(1);
+    expect(router.replace).toHaveBeenCalledWith('/');
+    expect(mocks.neemDeel).not.toHaveBeenCalled();
   });
 });
 

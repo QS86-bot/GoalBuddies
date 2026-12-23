@@ -38,7 +38,7 @@ de acht, niet op het gekozen masker.
 - Een staande kaart met de groepsnaam, de QR en "Doe mee". Alleen in het beheer van de groep, achter de bestaande
   linkkaart; geen nieuwe route en geen nieuwe weg naar binnen. De link komt uit `deelbareKaart()`, dat via
   `deelbareUitnodiging()` loopt: een gesloten link geeft geen kaart.
-- Geen ledennamen, aantallen of standen (domeinregel 7); rij 69 in `002-domeinregel7-oppervlakken.md`.
+- Geen ledennamen, aantallen of standen (domeinregel 7); rij 70 in `002-domeinregel7-oppervlakken.md`.
 - ⚠️ **Web bewaart een PNG** (delen als bestand waar de browser dat toestaat, anders een download). **Native** toont de
   kaart en vraagt om een schermafbeelding, en de bestaande deelknop deelt de tekst met de link. Een bestand op native vraagt
   `react-native-view-shot` en `expo-sharing` of `expo-file-system`: dat is een dependency-afweging en een vervolg

@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { addDays, now, userCycle } from '../../src/shared/time';
-import { adminDb, createTestUser, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import { koppelDoel, adminDb, createTestUser, registreerGroep, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
 import { laatOrganisatieAanmaken } from './organisatie-toelating';
 
 /**
@@ -86,7 +86,7 @@ describe.runIf(rlsTestsConfigured)('een eigen vertrek loopt altijd via verlaat_g
     const { data: d, error } = await kees.db.from('goals').insert({ owner_id: kees.id, title: titel, target_date: cycle.endDate }).select('id').single();
     expect(error).toBeNull();
     const doel = (d as { id: string }).id;
-    expect((await kees.db.from('goal_group_links').insert({ goal_id: doel, group_id: groep })).error).toBeNull();
+    expect((await koppelDoel(kees.db, { goal_id: doel, group_id: groep })).error).toBeNull();
     const gevraagd = await rpc(kees, 'vraag_deadline_verschuiving', {
       p_goal_id: doel,
       p_group_id: groep,
