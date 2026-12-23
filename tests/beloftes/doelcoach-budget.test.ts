@@ -34,13 +34,25 @@ vi.mock('../edge/supabase-js-stub', () => ({
           if (rij.status === 'running' && db.claimfout) uitkomst = { data: null, error: db.claimfout };
           return keten;
         },
-        maybeSingle: async () => ({ data: tabel === 'ai_jobs' ? { ...JOB, ...db.taak } : { locale: db.locale }, error: null }),
+        maybeSingle: async () => ({ data: rij(tabel), error: null }),
         then: (klaar: (u: unknown) => unknown) => klaar(uitkomst),
       };
       return keten;
     },
   }),
 }));
+
+/**
+ * Wat de nagemaakte database per tabel teruggeeft.
+ *
+ * ⚠️ Sinds QS8-974 leest `doelcoach` bij een job over een bestaand doel eerst `doel_gevoeligheid`, en zonder antwoord
+ *    weigert hij. Een "nee" laat de job naar de provider gaan, en daar gaat het hier om.
+ */
+function rij(tabel: string): Record<string, unknown> {
+  if (tabel === 'ai_jobs') return { ...JOB, ...db.taak };
+  if (tabel === 'doel_gevoeligheid') return { antwoord: 'nee' };
+  return { locale: db.locale };
+}
 
 const provider = vi.fn();
 
@@ -117,10 +129,12 @@ describe('een diep geneste invoer blijft in de prompt zo groot als in de databas
 
   it.each([
     ['plan', { ...PLAN, zin: nest() }],
-    ['milestones', { titel: nest() }],
-    ['weekly_goals', { titel: nest() }],
+    // ⚠️ `doel` en niet `titel`: sinds QS8-974 gaan alleen de velden van `doelVoorDeAi()` mee naar de prompt.
+    ['milestones', { doel: nest() }],
+    ['weekly_goals', { doel: nest() }],
   ])('%s', async (kind, input) => {
-    db.taak = { kind, input };
+    const doel = kind === 'plan' ? {} : { goal_id: 'g-1' };
+    db.taak = { kind, input, ...doel };
     const promptlengte = async () => {
       await start();
       const verzoek = provider.mock.calls.at(-1)?.[1] as { body: string };
@@ -128,7 +142,7 @@ describe('een diep geneste invoer blijft in de prompt zo groot als in de databas
     };
     const metNest = await promptlengte();
     vi.resetModules();
-    db.taak = { kind, input: { ...input, zin: 'x', titel: 'x' } };
+    db.taak = { kind, input: { ...input, zin: 'x', doel: 'x' }, ...doel };
 
     expect(metNest - (await promptlengte())).toBeLessThan(8_000);
   });
