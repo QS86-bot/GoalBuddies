@@ -7,7 +7,7 @@ import { createTestUser, registreerGroep, removeTestUsers, rlsTestsConfigured, t
 import { psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * Een groepsgenoot leest geen systeemkolommen — QS8-1014, migratie 0367.
+ * Een groepsgenoot leest geen systeemkolommen — QS8-1014, migratie 0421.
  *
  * ⚠️⚠️ `xmax` draagt ook het slot dat een insert in een ándere tabel zet, via de foreign key. Zo verraadt een
  *    leesbare rij wat er in een onleesbare gebeurt: een melding, een demping, een afvinking. RLS houdt dat niet

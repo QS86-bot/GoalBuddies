@@ -163,7 +163,7 @@ describe('de census zelf', () => {
     //    klassementuitnodiging, eigenaar-only zoals `groep_demping`.
     // ⚠️ **48 sinds 0346, en dat was 47.** `weekpas_vensters` erbij (QS8-756): het achteraf-venster van de
     //    weekpas, eigenaar-only, want een open venster is een gemiste week.
-    // ⚠️ **56 sinds 0367, en dat was 48.** De census telt sinds QS8-1014 ook leesrecht per kolom, dus de acht
+    // ⚠️ **56 sinds 0421, en dat was 48.** De census telt sinds QS8-1014 ook leesrecht per kolom, dus de acht
     //    tabellen die er eerder om die reden uit gingen of nooit in stonden, zijn terug.
     expect(Object.keys(CENSUS)).toHaveLength(56);
   });
@@ -189,7 +189,7 @@ describe('de census zelf', () => {
     // ⚠️ 23 sinds 0298: `reports` stond als groepszichtbaar in de census en
     //    heeft geen tabelbrede grant meer. Zie de toets hierboven.
     // ⚠️ 22 sinds 0307: `breathers_select` is eigenaar-only (besluit 19-11-2026).
-    // ⚠️ 27 sinds 0367 (QS8-1014): `goals`, `profiles`, `commitments`, `team_goals` en `organizations` erbij.
+    // ⚠️ 27 sinds 0421 (QS8-1014): `goals`, `profiles`, `commitments`, `team_goals` en `organizations` erbij.
     expect(groeps).toHaveLength(27);
     expect(groeps).not.toContain('breathers');
     expect(groeps).toContain('groups');

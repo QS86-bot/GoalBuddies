@@ -1,10 +1,10 @@
-# De groep leest geen systeemkolommen (QS8-1014, migratie 0367)
+# De groep leest geen systeemkolommen (QS8-1014, migratie 0421)
 
 **Datum:** 23-12-2026. **Status:** gebouwd, wacht op de uitrol.
 
 ## 1. Besluit
 
-Elke tabel die een groepsgenoot kan lezen, geeft zijn SELECT per kolom en nooit tabelbreed. Migratie 0367 doet
+Elke tabel die een groepsgenoot kan lezen, geeft zijn SELECT per kolom en nooit tabelbreed. Migratie 0421 doet
 dat voor de twintig tabellen waar het nog niet zo was. Alle gewone kolommen blijven leesbaar.
 
 ## 2. Wat er lekte
@@ -38,12 +38,12 @@ Productie had op dezelfde tabellen dezelfde tabelbrede SELECT (alleen gelezen, 2
 het weekpasvenster wijzen naar `goals`, en die tabel las al per kolom. Wel indirect: wie elke dag kijkt, ziet op welke
 dagen iemand niet afvinkte.
 
-⚠️⚠️ **Uit een gewone kolom wel, en dat lost 0367 niet op.** 📏 Sluit de rollover een week als gemist, dan verspringt
+⚠️⚠️ **Uit een gewone kolom wel, en dat lost 0421 niet op.** 📏 Sluit de rollover een week als gemist, dan verspringt
 `goals.updated_at`, en Bob leest die kolom op `goals` en in `goal_dashboard`. De trigger
 `weekly_goals_recalc_max_points` werkt het doel bij, en `goals_touch` zet de tijd. Gevonden in de security-review; het
 bestond al. Zie §6.
 
-**Kan iemand het met één API-verzoek uitlezen buiten de UI om?** Ja, tot 0367.
+**Kan iemand het met één API-verzoek uitlezen buiten de UI om?** Ja, tot 0421.
 
 De melding valt buiten domeinregel 7 en weegt het zwaarst. Wie gemeld is, kon dat zien, en in een kleine groep is dan
 te raden door wie.
@@ -81,7 +81,7 @@ zet, krijgt geen melding over systeemkolommen.
 
 ## 6. Wat open blijft
 
-✅ Gesloten op 23-12-2026 in migratie 0368 (QS8-1019): **`goals.updated_at`** (§3) weegt zwaarder dan wat hier dichtging, want het raakt een gemiste week. Het vraagt een
+✅ Gesloten op 23-12-2026 in migratie 0422 (QS8-1019): **`goals.updated_at`** (§3) weegt zwaarder dan wat hier dichtging, want het raakt een gemiste week. Het vraagt een
 eigen wijziging: de kolom uit de grant van `goals` en uit `goal_dashboard`, en de app die hem nu opvraagt.
 
 Realtime stuurt bij een update van `weekly_goals`, `completions` of `chat_messages` het tijdstip mee aan wie de rij mag

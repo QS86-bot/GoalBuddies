@@ -1,4 +1,4 @@
-# De groep leest niet wanneer een doel veranderde (QS8-1019, migratie 0368)
+# De groep leest niet wanneer een doel veranderde (QS8-1019, migratie 0422)
 
 **Datum:** 23-12-2026. **Status:** gebouwd, wacht op de uitrol.
 
@@ -22,7 +22,7 @@ De keten: een weekdoel gaat naar `missed`, `weekly_goals_recalc_max_points` werk
 tijd. Elke andere wijziging aan het doel gaf hetzelfde spoor, ook een privéwijziging zoals `identity_statement`.
 
 **De twee vragen van domeinregel 7.** Kan hieruit een gemiste week worden afgeleid? Ja: een tijdstempel op het
-moment dat de rollover sluit. Kan iemand het met één verzoek uitlezen? Ja, tot 0368.
+moment dat de rollover sluit. Kan iemand het met één verzoek uitlezen? Ja, tot 0422.
 
 ## 3. Wie de kolom gebruikte
 
@@ -49,7 +49,7 @@ eigen doelen. De kolom is uit alle drie de plekken weg.
 
 ## 6. Volgorde bij de uitrol
 
-⚠️⚠️ **0368 gaat pas na `deploy-web`.** De oude bundel vraagt `updated_at` terug bij het aanmaken en wijzigen van een
+⚠️⚠️ **0422 gaat pas na `deploy-web`.** De oude bundel vraagt `updated_at` terug bij het aanmaken en wijzigen van een
 doel. 📏 Op het nieuwe schema geeft dat `permission denied for table goals`, en het doel wordt niet opgeslagen. De
 nieuwe bundel werkt op allebei de schema's. Een tabblad dat nog open staat, heeft de fout tot het herladen is.
 

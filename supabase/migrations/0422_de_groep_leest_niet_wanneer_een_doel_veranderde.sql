@@ -1,4 +1,4 @@
--- 0368_de_groep_leest_niet_wanneer_een_doel_veranderde.sql — `updated_at` van een doel gaat dicht voor de
+-- 0422_de_groep_leest_niet_wanneer_een_doel_veranderde.sql — `updated_at` van een doel gaat dicht voor de
 -- groep, op `goals` en in `goal_dashboard`, want hij verspringt als een week als gemist sluit (QS8-1019).
 --
 -- ROLLBACK-PAD (in één transactie; geen gegevens, alleen leesrechten en views; het lek is daarna terug):
@@ -67,7 +67,7 @@ from goals g;
 comment on view public.goal_dashboard is
   'Een doel met zijn tellingen, voor eigenaar en groepsgenoot. security_invoker '
   'blijft aan: daar hangt weekly_total van af (QS8-393, 0236). De prive kolommen '
-  'van de eigenaar, ook updated_at (QS8-1019, 0368), staan in mijn_doelvelden.';
+  'van de eigenaar, ook updated_at (QS8-1019, 0422), staan in mijn_doelvelden.';
 
 revoke all on public.goal_dashboard from public, anon, authenticated;
 grant select on public.goal_dashboard to authenticated;

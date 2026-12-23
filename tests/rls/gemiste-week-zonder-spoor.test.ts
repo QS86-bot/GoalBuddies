@@ -16,7 +16,7 @@ import {
 import { psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * Sluit een week als gemist, dan leest een groepsgenoot geen nieuw spoor — QS8-1019, migratie 0368.
+ * Sluit een week als gemist, dan leest een groepsgenoot geen nieuw spoor — QS8-1019, migratie 0422.
  *
  * ⚠️⚠️ De belofte gaat over alles wat Bram leest en niet over één kolom. Daarom leest deze toets elke relatie
  *    uit `CENSUS`, vóór en na de echte sluiting, en vergelijkt hij de hele toestand. Een volgende kolom die mee

@@ -582,11 +582,11 @@ noemt.
 
 ---
 
-### 2.5e `updated_at` van een doel dicht voor de groep (QS8-1019, migratie 0368) — volgorde
+### 2.5e `updated_at` van een doel dicht voor de groep (QS8-1019, migratie 0422) — volgorde
 
-⚠️⚠️ **0368 pas ná `deploy-web`, andersom dan gewoonlijk.** De oude bundel vraagt `updated_at` terug bij het aanmaken
+⚠️⚠️ **0422 pas ná `deploy-web`, andersom dan gewoonlijk.** De oude bundel vraagt `updated_at` terug bij het aanmaken
 en wijzigen van een doel. Op het nieuwe schema weigert Postgres dat, en het doel wordt niet opgeslagen. De nieuwe
-bundel werkt ook zonder 0368. Een tabblad dat nog open staat, moet eerst herladen. Na de migratie: `npm run types:db`.
+bundel werkt ook zonder 0422. Een tabblad dat nog open staat, moet eerst herladen. Na de migratie: `npm run types:db`.
 Speel hem af **in één transactie** (`psql --single-transaction -f …`), en daarna `notify pgrst, 'reload schema';`. Hij
 dropt `goal_dashboard` en `koppelbare_doelen()` en maakt ze opnieuw; breekt hij halverwege af, dan laadt geen doelenlijst.
 Nameten: `select has_column_privilege('authenticated','public.goals','updated_at','select');` geeft `f`.

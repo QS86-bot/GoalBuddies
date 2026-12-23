@@ -1,4 +1,4 @@
--- 0367_de_groep_leest_geen_systeemkolommen.sql — twintig tabellen die een groepsgenoot leest,
+-- 0421_de_groep_leest_geen_systeemkolommen.sql — twintig tabellen die een groepsgenoot leest,
 -- geven hun SELECT per kolom in plaats van tabelbreed, zodat `xmin` en `xmax` dicht zijn (QS8-1014).
 --
 -- ROLLBACK-PAD (geen gegevens, alleen rechten):
