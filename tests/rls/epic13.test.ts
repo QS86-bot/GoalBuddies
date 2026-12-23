@@ -116,7 +116,7 @@ describe.skipIf(!rlsTestsConfigured)('EPIC 13 — open of beschermde groepen', (
   /**
    * Een doel met twee weekdoelen: één ingediend (`pending`) en één `missed`.
    *
-   * ⚠️ Ingediend en niet `todo`: een week op `todo` leest een groepsgenoot sinds 0369 (QS8-969) niet meer zonder een
+   * ⚠️ Ingediend en niet `todo`: een week op `todo` leest een groepsgenoot sinds 0420 (QS8-969) niet meer zonder een
    *    ja van de eigenaar. Dat staat in `tests/rls/open-week-alleen-met-ja.test.ts`; hier gaat het om `missed`.
    *
    * ⚠️ `missed` is de status waar het hele oppervlak om draait. `status` staat

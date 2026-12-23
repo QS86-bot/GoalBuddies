@@ -147,7 +147,7 @@ describe.skipIf(!rlsTestsConfigured)('openstaande_beoordelingen — bladeren sla
     }
 
     // ⚠️ **De weken worden met de hand uit elkaar getrokken**, en dat is geen gemak maar een eis. De wachtrij sorteert
-    //    sinds 0369 op week en dan op id; vier voltooiingen in dezelfde week staan dus op een volgorde die per run
+    //    sinds 0420 op week en dan op id; vier voltooiingen in dezelfde week staan dus op een volgorde die per run
     //    verandert. Het indienmoment loopt met opzet áf: sorteert de functie daar weer op, dan draait de lijst om.
     for (const [i, id] of voltooiingen.entries()) {
       psql(`

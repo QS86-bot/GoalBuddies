@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Gebouwd 22-12-2026 (QS8-969), nog niet op productie |
-| **Migratie** | 0369, na 0367 (QS8-925) en 0368 (QS8-954) |
+| **Migratie** | 0420, na 0370 (QS8-925) en 0419 (QS8-954) |
 | **Raakt** | domeinregel 7 · besluit A41 · rij 3, 4, 5 en 71 van `002-domeinregel7-oppervlakken.md` |
 
 ## Wat er mis was
@@ -47,7 +47,7 @@ Het ja is het ja van QS8-925: per groep, standaard uit, in te trekken in Instell
 - **`openstaande_beoordelingen()`** geeft in `submitted_at` nu de week. De kolomnaam bleef, want de cursor van de
   client hangt eraan en een nieuwe naam breekt de oude webclient.
 - **`goals_touch` stempelt alleen nog als het doel zelf wijzigt** (titel, streefdatum, status en zo). Een grant
-  intrekken zou ook werken, maar de webclient van vóór 0369 leest de kolom bij elk doel en zou dan geen doelen
+  intrekken zou ook werken, maar de webclient van vóór 0420 leest de kolom bij elk doel en zou dan geen doelen
   meer tonen.
 - **De bestandsnaam is alleen toeval.** Paden van vóór deze wijziging houden hun tijd.
 - `groep_deze_week()` (QS8-927, QS8-958) is `security definer` met haar eigen poort en is niet aangeraakt.
@@ -70,7 +70,7 @@ goedgekeurde weken", op vijf plekken in het Nederlands en het Engels (besluit Qu
   oordeel wacht. Storage beheert die tabel, dus een kolomgrant kan niet. **Geaccepteerd door Quinten** (22-12-2026): ongeveer hetzelfde moment staat al in de chat.
 - **De held `stilte`** in een open groep (`groep_helden()`, rij 37): "drie dagen niets gedaan", zonder ja. Bestond al
   onder A41. **Besluit Quinten (22-12-2026): voortaan ook alleen met een ja**, in QS8-989 en niet hier.
-- **Een oude `goals.updated_at`.** De migratie herschrijft geen gegevens; een stempel van vóór 0369 blijft staan tot
+- **Een oude `goals.updated_at`.** De migratie herschrijft geen gegevens; een stempel van vóór 0420 blijft staan tot
   het doel wijzigt.
 - **Het moment van een live bericht.** Wie op dat moment meekijkt, ziet een week binnenkomen.
 

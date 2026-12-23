@@ -29,7 +29,7 @@ export type { Resultaat };
  *    voltooiing is.
  */
 
-// ⚠️ Zonder `note` en `attachment_url` (0368, QS8-954) en zonder `submitted_at` (0369, QS8-969): die zijn niet uit de
+// ⚠️ Zonder `note` en `attachment_url` (0419, QS8-954) en zonder `submitted_at` (0420, QS8-969): die zijn niet uit de
 //    tabel leesbaar. Een `select('*')` op deze tabel wordt geweigerd. Je eigen momenten: `statistiek.ts`.
 export type Voltooiing = Omit<Tables<'completions'>, 'note' | 'attachment_url' | 'submitted_at'>;
 const VOLTOOIING_KOLOMMEN = 'id,weekly_goal_id,user_id,achieved_level,cycle_start_date,superseded_by';
@@ -153,7 +153,7 @@ export async function rondAf(
       // verplicht (NOT NULL); wat je stuurt maakt niet uit.
       cycle_start_date: '1970-01-01',
     })
-    // ⚠️ Geen `*`: `note` en `attachment_url` zijn niet uit de tabel leesbaar (0368).
+    // ⚠️ Geen `*`: `note` en `attachment_url` zijn niet uit de tabel leesbaar (0419).
     .select(VOLTOOIING_KOLOMMEN)
     .single();
 

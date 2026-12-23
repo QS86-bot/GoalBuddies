@@ -771,7 +771,7 @@ describe.skipIf(!rlsTestsConfigured)('RLS-policies met echte JWTs', () => {
         expect(deleted.data ?? []).toHaveLength(0);
 
         // En de rij staat er nog, onveranderd. ⚠️ Als beheerder gelezen: `note`
-        // staat sinds 0368 niet in de kolomgrant van `authenticated`.
+        // staat sinds 0419 niet in de kolomgrant van `authenticated`.
         const { data } = await adminDb()
           .from('completions')
           .select('note')
@@ -1785,7 +1785,7 @@ describe.skipIf(!rlsTestsConfigured)('RLS-policies met echte JWTs', () => {
           const basis = userCycle({ weekStartDay: 1, tz: 'Europe/Amsterdam' }, now());
 
           // Wat de groep wél en níét mag zien. `pending` mag: een week die op een
-          // oordeel wacht is geen tegenslag. `todo` niet meer sinds 0369 (QS8-969):
+          // oordeel wacht is geen tegenslag. `todo` niet meer sinds 0420 (QS8-969):
           // dat is "nog niets ingediend"; zie `open-week-alleen-met-ja.test.ts`.
           const verwacht: readonly { status: string; zichtbaar: boolean }[] = [
             { status: 'todo', zichtbaar: false },

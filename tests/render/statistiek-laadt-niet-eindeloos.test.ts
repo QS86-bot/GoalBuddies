@@ -33,7 +33,7 @@ vi.mock('@/lib/supabase', () => ({
       db.gevraagd.push(tabel);
       return keten(tabel);
     },
-    // Sinds 0369 (QS8-969) komen je eigen voltooiingen uit `mijn_voltooiingsmomenten()` en niet uit de tabel; voor
+    // Sinds 0420 (QS8-969) komen je eigen voltooiingen uit `mijn_voltooiingsmomenten()` en niet uit de tabel; voor
     // deze test is het dezelfde bron.
     rpc: (naam: string) => {
       const tabel = naam === 'mijn_voltooiingsmomenten' ? 'completions' : naam;

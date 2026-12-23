@@ -241,7 +241,7 @@ describe.runIf(rlsTestsConfigured)('een aandeel blijft van zijn eigenaar (QS8-66
 
     const { data: rij } = await cleo.db.rpc('openstaande_beoordelingen', { p_limit: 20 });
     expect((rij as { completion_id: string }[]).map((r) => r.completion_id)).toContain(completion);
-    // ⚠️ De teamtak van `mag_bewijs_zien()` (0368): een teamgenoot beoordeelt, en
+    // ⚠️ De teamtak van `mag_bewijs_zien()` (0419): een teamgenoot beoordeelt, en
     //    ziet daarbij de notitie.
     expect(
       (rij as { completion_id: string; note: string | null }[]).find((r) => r.completion_id === completion)?.note,

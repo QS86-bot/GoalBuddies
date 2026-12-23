@@ -274,7 +274,7 @@ describe.skipIf(!rlsTestsConfigured)('de eigenaarsketen van doel tot voltooiing'
     const vrijSoloWeek2 = await maakWeek(soloGoalId, 'EIGWEEK-VRIJ-2');
     const vrijSoloWeek3 = await maakWeek(soloGoalId, 'EIGWEEK-VRIJ-3');
     const vrijGroepsWeekId = await maakWeek(groepsGoalId, 'EIGWEEK-GROEP-VRIJ');
-    // ⚠️ Op `pending` gezet: een week op `todo` ziet een groepsgenoot sinds 0369 (QS8-969) niet, en dan zou de poging
+    // ⚠️ Op `pending` gezet: een week op `todo` ziet een groepsgenoot sinds 0420 (QS8-969) niet, en dan zou de poging
     //    hieronder op het lezen stuklopen en niets over `completions_insert` zeggen.
     const zichtbaar = await admin
       .from('weekly_goals')

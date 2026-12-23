@@ -330,7 +330,7 @@ export const WACHT_OP_EEN_BESLUIT = {
   //    (`vraagTeamafronding()` en `keurTeamafrondingGoed()`, de kaart op `app/teamdoel/[id].tsx`).
   // ⚠️ `mijn_klassementen()` (0338) stond hier tot 06-12-2026: de migratie landde vóór zijn scherm (QS8-666, 3c-db). 3c-ui heeft de aanroeper gebouwd
   //    (`fetchMijnKlassementen()` in de route `app/groep/klassementen.tsx`) en de rij is weg.
-  // ⚠️ `lid_deelt_met_groep()` (0367, QS8-925) stond hier tot 0369: `mag_open_week_zien()` leest hem (QS8-969).
+  // ⚠️ `lid_deelt_met_groep()` (0370, QS8-925) stond hier tot 0420: `mag_open_week_zien()` leest hem (QS8-969).
 };
 
 /** Bestanden waarin een aanroep als "productie" telt. Tests en scripts niet. */

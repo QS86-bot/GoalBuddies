@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Gebouwd 22-12-2026 (QS8-925), migratie 0367. Landt na prompt E en QS8-947 |
+| **Status** | Gebouwd 22-12-2026 (QS8-925), migratie 0370. Landt na prompt E en QS8-947 |
 | **Besluit** | Quinten, 22-12-2026: q1 (a), q2 (a), q3 (a). Zie de reactie op QS8-925 |
 | **Raakt** | `002-domeinregel7-oppervlakken.md` rij 69 en §7a · `2026-12-21-habit-huddle-niveau.md` |
 

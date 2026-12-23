@@ -603,24 +603,24 @@ export function beoordeel(gevonden, register = REGISTER, soort = undefined) {
 const LEESREGISTER = new Map([
   [
     'mag_open_week_zien',
-    'Poort: `lid_deelt_met_groep()` in dezelfde open groep (QS8-969, 0369). Geeft een boolean over een week-id, alleen ' +
+    'Poort: `lid_deelt_met_groep()` in dezelfde open groep (QS8-969, 0420). Geeft een boolean over een week-id, alleen ' +
       '`true` bij een week op `todo` van wie voor die groep ja zei. `false` zegt niet wie geen ja gaf. ' +
       '`tests/rls/open-week-alleen-met-ja.test.ts`.',
   ],
   [
     'mijn_voltooiingsmomenten',
-    'Poort: `c.user_id = auth.uid()` (QS8-969, 0369). Alleen je eigen indienmomenten; de parameter kiest een periode ' +
+    'Poort: `c.user_id = auth.uid()` (QS8-969, 0420). Alleen je eigen indienmomenten; de parameter kiest een periode ' +
       'en nooit een persoon. `tests/rls/statistiek-eigen-voltooiingen.test.ts`.',
   ],
   [
     'mijn_groepstoestemmingen',
-    'Poort: `m.user_id = auth.uid()` op `group_members` (QS8-925, 0367). Geeft je eigen actieve groepen met je eigen ' +
+    'Poort: `m.user_id = auth.uid()` op `group_members` (QS8-925, 0370). Geeft je eigen actieve groepen met je eigen ' +
       'antwoord; de parameter kiest een groep en nooit een persoon. Niemands week is eruit af te leiden. ' +
       '`tests/rls/groepstoestemming.test.ts`: een ander krijgt zijn eigen rij, een buitenstaander nul rijen.',
   ],
   [
     'zet_groepstoestemming',
-    'Poort: actief lidmaatschap van `auth.uid()`, anders `not_member` (QS8-925, 0367). Leest en schrijft alleen de ' +
+    'Poort: actief lidmaatschap van `auth.uid()`, anders `not_member` (QS8-925, 0370). Leest en schrijft alleen de ' +
       'eigen rij en het eigen spoor; er is geen parameter voor een ander lid.',
   ],
   [
@@ -802,12 +802,12 @@ const LEESREGISTER = new Map([
   [
     'voltooiing_bewijs',
     'Geeft alleen `note` en `attachment_url`, en alleen als `mag_bewijs_zien()` ja zegt: de eigenaar (`g.owner_id = auth.uid()`), ' +
-      'of een groeps- of teamgenoot zolang het weekdoel `pending` is en de voltooiing niet vervangen (QS8-954, 0368). ' +
+      'of een groeps- of teamgenoot zolang het weekdoel `pending` is en de voltooiing niet vervangen (QS8-954, 0419). ' +
       'Getoetst in `tests/rls/bewijs-alleen-voor-eigenaar-en-beoordelaar.test.ts`.',
   ],
   [
     'mag_bewijsfoto_lezen',
-    'Poort is `mag_bewijs_zien()` op de voltooiing die aan dit pad hangt; geeft een boolean over de aanroeper (0368). ' +
+    'Poort is `mag_bewijs_zien()` op de voltooiing die aan dit pad hangt; geeft een boolean over de aanroeper (0419). ' +
       'Definer omdat `attachment_url` niet meer in de kolomgrant staat.',
   ],
 ]);

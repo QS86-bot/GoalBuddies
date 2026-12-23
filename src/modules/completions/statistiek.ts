@@ -8,7 +8,7 @@ import { t } from '../../shared/i18n';
 /**
  * De voltooiingsmomenten van jezelf, voor de statistiekpagina — QS8-749.
  *
- * ⚠️ **De grens staat in de database.** `mijn_voltooiingsmomenten()` (0369, QS8-969) filtert op `auth.uid()` en heeft
+ * ⚠️ **De grens staat in de database.** `mijn_voltooiingsmomenten()` (0420, QS8-969) filtert op `auth.uid()` en heeft
  *    geen parameter voor een ander. Uit de tabel is `submitted_at` niet te lezen, ook niet voor jezelf: een
  *    kolomgrant kent geen eigenaar. `tests/rls/statistiek-eigen-voltooiingen.test.ts` legt het vast.
  *
@@ -21,7 +21,7 @@ export interface Voltooiingsmoment {
   readonly superseded_by: string | null;
 }
 
-// TODO: weg zodra `npm run types:db` 0369 kent; de rijvorm is hier met de hand gelegd.
+// TODO: weg zodra `npm run types:db` 0420 kent; de rijvorm is hier met de hand gelegd.
 const rpcDb = (): SupabaseClient => supabase() as unknown as SupabaseClient;
 
 export const STATISTIEK_PAGINA = 500;

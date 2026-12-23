@@ -8,7 +8,7 @@ import { adminDb, createTestUser, koppelDoel, removeTestUsers, rlsTestsConfigure
 import { psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * De notitie en de bewijsfoto van een voltooiing — 0368, QS8-954.
+ * De notitie en de bewijsfoto van een voltooiing — 0419, QS8-954.
  *
  * De belofte: **een groepsgenoot leest ze niet, ook niet met één API-verzoek.**
  * De eigenaar leest ze, en een beoordelaar zolang de voltooiing op een oordeel
@@ -45,7 +45,7 @@ interface Fixture {
   pad: string;
 }
 
-describe.skipIf(!rlsTestsConfigured)('notitie en bewijsfoto van een voltooiing (0368)', () => {
+describe.skipIf(!rlsTestsConfigured)('notitie en bewijsfoto van een voltooiing (0419)', () => {
   let f: Fixture;
 
   /** Wat `voltooiing_bewijs()` deze gebruiker geeft. */
