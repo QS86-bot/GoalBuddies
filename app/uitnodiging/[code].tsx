@@ -21,8 +21,10 @@ import {
   vergeetOpenstaandeUitnodiging,
   zichtbaarheidLabels,
   uitnodigingKlassementTekst,
+  legStandaardVast,
   zichtbaarheidUitleg,
 } from '@/modules/buddies';
+import { ToestemmingUitleg } from '@/schermen/groep';
 import { t } from '@/shared/i18n';
 import { space } from '@/shared/theme';
 import {
@@ -168,11 +170,14 @@ export default function UitnodigingScherm() {
   //    midden in een toetreding laat een tweede toe.
   const [slot] = useState(() => maakToetredenSlot(setBezig));
 
+  // ⚠️ QS8-925. Alleen de knop onder de uitleg legt een ja vast. Vanzelf toetreden, de instapwacht en een ingetypte code
+  //    doen dat niet: daar heeft niemand de uitleg voor zich, en dan vraagt de groepskaart het.
+  const metStandaard = uitnodiging?.ruim_standaard === true;
   const deelnemen = useCallback(() => {
     if (!code) return;
     setFout(null);
-    void toetredenMetSlot(code, { slot, uitvoer, toetreden: neemDeel });
-  }, [code, slot, uitvoer]);
+    void toetredenMetSlot(code, { slot, uitvoer, toetreden: metStandaard ? neemDeelMetStandaard : neemDeel });
+  }, [code, slot, uitvoer, metStandaard]);
 
   // Zonder deze knop zou de app je bij elke start opnieuw hierheen sturen.
   const nietNu = useCallback(() => {
@@ -246,12 +251,21 @@ export default function UitnodigingScherm() {
               <>
                 <Card nested>
                   <Subheading>{zichtbaarheidLabels()[u.zichtbaarheid]}</Subheading>
-                  <Body muted>{zichtbaarheidUitleg()[u.zichtbaarheid]}</Body>
+                  <Body muted>{zichtbaarheidUitleg(u.ruim_standaard)[u.zichtbaarheid]}</Body>
                   <Caption>{uitnodigingKlassementTekst(u.klassement_aan, u.teamgroep)}</Caption>
                   {u.zichtbaarheid === 'open' ? (
                     <Caption danger>{t('uitnodiging.open_waarschuwing')}</Caption>
                   ) : null}
                 </Card>
+
+                {u.ruim_standaard ? (
+                  <Card nested>
+                    <Sectie kop={t('toestemming.titel_standaard')}>
+                      <ToestemmingUitleg />
+                      <Caption>{t('toestemming.standaard_uitleg')}</Caption>
+                    </Sectie>
+                  </Card>
+                ) : null}
 
                 <Card nested>
                   <Sectie kop={t('uitnodiging.wat_je_doet')} hulp={t('uitnodiging.uitleg_kern')} hulpNormaal>
@@ -266,7 +280,9 @@ export default function UitnodigingScherm() {
                     <Body muted>
                       {u.zichtbaarheid === 'open'
                         ? t('uitnodiging.uitleg_missen_open')
-                        : t('uitnodiging.uitleg_missen_beschermd')}
+                        : u.ruim_standaard
+                          ? t('toestemming.standaard_missen_ruim')
+                          : t('uitnodiging.uitleg_missen_beschermd')}
                     </Body>
                   </Sectie>
                 </Card>
@@ -346,6 +362,13 @@ export default function UitnodigingScherm() {
       ) : null}
     </Screen>
   );
+}
+
+/** Aansluiten via de knop onder de uitleg, en daarna het ja vastleggen. Mislukt dat tweede, dan vraagt de groep het. */
+async function neemDeelMetStandaard(code: string): ReturnType<typeof neemDeel> {
+  const uitkomst = await neemDeel(code);
+  if (uitkomst.ok) await legStandaardVast(uitkomst.waarde);
+  return uitkomst;
 }
 
 /**

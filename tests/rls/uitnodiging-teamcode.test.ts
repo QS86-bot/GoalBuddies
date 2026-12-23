@@ -71,6 +71,7 @@ const SLEUTELS = [
   'icon',
   'klassement_aan',
   'member_count',
+  'ruim_standaard',
   'members',
   'teamgroep',
   'zichtbaarheid',

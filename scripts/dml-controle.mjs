@@ -106,6 +106,10 @@ export const DML_MET_REDEN = {
     { bevat: 'insert into public.doel_strafvraag (commitment_id, user_id) select',
       reden: '`on conflict (commitment_id) do nothing` op de primaire sleutel: de tweede run voegt niets toe en laat `gehouden_op` staan' },
   ],
+  '0370': [
+    { bevat: 'update public.groups g set ooit_vindbaar = true',
+      reden: '`where not g.ooit_vindbaar and …` — na de run staat de kolom op true voor elke rij die erin valt, dus de tweede run matcht niets' },
+  ],
   // ⚠️ QS8-888: het nummer is voorlopig. Hernummert 0361, dan verhuist deze sleutel mee (`migratie:hernummer` print hem).
   '0361': [
     { bevat: 'update public.team_goals t set afronding_gevraagd_door = null, afronding_gevraagd_op = null',

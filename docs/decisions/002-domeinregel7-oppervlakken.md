@@ -125,6 +125,7 @@ vraag 2 hierboven: wat houdt het tegen als iemand de UI overslaat?
 | 70 | **Het antwoord op de gevoeligheidsvraag** | `doel_gevoeligheid` (0367), de vraag op `app/doel/nieuw.tsx` en `app/doel/[id].tsx` | Niets voor de groep: eigenaar-only, niet in realtime, niet op `goals` | — |
 | 71 | **De bevestiging per groep voor een gezondheids- of verslavingsdoel** | `doel_deelbevestiging` en `bevestig_delen()` (0368), de vraag op `app/doel/[id].tsx`, `app/doel/samen.tsx` en `app/groep/[id].tsx` | Niets voor de groep: eigenaar-only, niet in realtime. Dát er een bevestiging ligt zegt al dat het doel gevoelig is | ⚠️ **Gebouwd 22-12-2026 (QS8-977; besluiten V1–V5 van Quinten).** Vraag 1: nee, er staat geen week in. Vraag 2: nee, de policy is `user_id = auth.uid()` en de trigger geeft een niet-eigenaar op elk soort doel dezelfde policyfout. Getoetst in `tests/rls/doel-deelbevestiging.test.ts` |
 | 72 | **De vraag "zo houden of intrekken" bij een straf of weekbelofte van vóór een later "ja"** | `doel_strafvraag` en `houd_straf()` (0369), `StrafVraag` op `app/doel/[id].tsx` | Niets voor de groep: eigenaar-only, niet in realtime. Dát er een vraag ligt zegt al dat het doel gevoelig is | ⚠️ **Gebouwd 23-12-2026 (QS8-982, besluit V5 van Quinten).** Vraag 1: nee, er staat geen week in. Vraag 2: nee, `user_id = auth.uid()`, en `houd_straf()` geeft een ander hetzelfde antwoord met en zonder vraag. **De andere wegen van een gezondheidsdoel naar een groep blijven met opzet open** (V1–V4, V6–V8): straf, weekbelofte, beloning, gedeelde taak, oud uitstelverzoek en hulpvraag vragen geen bevestiging. Inventaris in `docs/decisions/2026-12-23-een-gezondheidsdoel-buiten-de-koppeling.md`; getoetst in `tests/rls/straf-na-later-ja.test.ts` |
+| 73 | **Het antwoord op de toestemming per lid** | `groep_toestemming` en `groep_toestemming_events` (0370), de vraagkaart op `app/groep/[id].tsx` en *Privacy en groepen* in Instellingen | **Niets.** Een groepsgenoot, ook een beheerder, leest andermans antwoord en spoor niet. Geen systeembericht, geen `group_events`-rij. Het antwoord varieert niet op `groups.zichtbaarheid` | ✅ **0370** (QS8-925): vier policies `user_id = auth.uid()`, geen schrijfrecht voor een client, `groep_deelleden()` en `lid_deelt_met_groep()` zonder client-grant. `tests/rls/groepstoestemming.test.ts` |
 
 Vet gedrukt is wat in EPIC 7, in de besluitenronde van 18-08 en in EPIC 8 en 9 is
 toegevoegd.
@@ -572,7 +573,7 @@ het tegendeel besluit.
 
 ### 7a. De voorwaarde voor alles in deze sectie
 
-1. **Een bestaande beschermde groep gaat niet om.** Elk lid krijgt één keer de vraag of zijn groep meer mag
+1. **Gebouwd in 0370 (QS8-925):** elk oppervlak hieronder leest `groep_deelleden()` of `lid_deelt_met_groep()`, binnen zijn eigen `security definer`-RPC en niet in een policy. Een lid zonder ja wordt niet anders getoond dan vandaag: nooit "nog niets gedaan", nooit "geen toestemming". **Een bestaande beschermde groep gaat niet om.** Elk lid krijgt één keer de vraag of zijn groep meer mag
    zien (optie (b), QS8-925). Wie niet antwoordt, blijft beschermd. De toestemming is **per lid**: de groep
    ziet het nieuwe oppervlak alleen van wie ja zei.
 2. **Nooit in een teamgroep.** Daar is een DPIA nodig en instemming van de ondernemingsraad. Teamgroepen
