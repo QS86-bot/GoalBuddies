@@ -3,6 +3,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { zonderCommentaar } from '../../scripts/zonder-commentaar.mjs';
 import { CATEGORIEEN, CATEGORIEEN_IN_KEUZEVOLGORDE } from '@/shared/categorieen';
 import { PALETSLEUTELS } from '@/shared/theme/tokens';
 
@@ -17,7 +18,7 @@ const bron = (pad: string) => readFileSync(join(__dirname, '../..', pad), 'utf8'
 
 describe('/beoordelen: één terugknop', () => {
   it('de kop heeft de terugknop en onderaan staat er geen tweede', () => {
-    const scherm = bron('app/beoordelen.tsx');
+    const scherm = zonderCommentaar(bron('app/beoordelen.tsx'));
     expect(scherm).toMatch(/<Screen title=\{t\('beoordeling\.titel'\)\} terug=\{\{ naar: '\/' \}\}>/);
     expect(scherm).not.toMatch(/beoordeling\.terug'/);
     expect(scherm).not.toMatch(/useTerug\(/);
@@ -34,7 +35,7 @@ describe('"Overig" staat achteraan een vlakke keuzelijst', () => {
   it.each(['app/groep/ontdek.tsx', 'src/schermen/groepbeheer/BeheerFormulier.tsx'])(
     '%s bouwt zijn lijst uit de keuzevolgorde',
     (pad) => {
-      const scherm = bron(pad);
+      const scherm = zonderCommentaar(bron(pad));
       expect(scherm).toContain('...CATEGORIEEN_IN_KEUZEVOLGORDE.map(');
       expect(scherm).not.toMatch(/\.\.\.CATEGORIEEN\.map\(/);
     },
