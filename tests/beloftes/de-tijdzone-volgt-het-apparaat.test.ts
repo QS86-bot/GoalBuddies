@@ -262,19 +262,24 @@ describe('geen scherm laat de gebruiker een tijdzone kiezen', () => {
    *    tweede gebruiker zat die sessie vast in de zone van de eerste, en er is
    *    geen veld meer om dat recht te zetten. Dat is het gedeelde-toestel-geval
    *    dat `Pushwacht` in hetzelfde bestand als hoofdpad beschrijft.
+   *
+   * ⚠️ Sinds QS8-1080 is die ref een sessiegeheugen per gebruiker (`sessieGeheugen()`).
    */
   it('koppelt de lusgrendel aan de gebruiker en niet alleen aan de zone', () => {
     const bron = zonderCommentaar(
       readFileSync(join(WORTEL, 'src', 'modules', 'auth', 'useTijdzoneSync.ts'), 'utf8'),
     );
 
-    expect(bron, 'de ref draagt geen userId — dan slaat de wacht over na een accountwissel').toMatch(
-      /useRef<\{[^}]*\buserId\b/,
+    // ⚠️ Sinds QS8-1080 is de grendel geen `useRef` meer maar een sessiegeheugen per gebruiker, en
+    //    het gedrag (een ander account, een profiel van een vorig account) staat als toets in
+    //    `tests/beloftes/tijdzonesync-schrijft-hooguit-een-keer.test.ts`. Hier blijft de naad: de
+    //    hook beslist via `teSchrijvenZone()` en geeft er de gebruiker en het gedeelde geheugen aan mee.
+    expect(bron, 'de hook beslist niet meer via teSchrijvenZone() met userId en het sessiegeheugen').toMatch(
+      /teSchrijvenZone\(\{\s*userId,\s*profiel,[^}]*geheugen: GEHEUGEN\s*\}\)/,
     );
-    expect(
-      bron,
-      'de hook beslist zonder te toetsen of het geladen profiel van deze gebruiker is',
-    ).toMatch(/profiel\.id !== userId/);
+    expect(bron, 'het geheugen leeft weer in de component — dan is het na elke paginalading leeg').toMatch(
+      /^const GEHEUGEN = sessieGeheugen\(/m,
+    );
   });
 
   /** Het profieltabblad schrijft helemáál geen zone — daar is niets te vullen. */
