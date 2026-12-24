@@ -2833,7 +2833,7 @@ export const en: Record<Sleutel, string> = {
   'goedkeuring.melding_aan': 'Buddy confirmation is now on.',
   'goedkeuring.melding_uit': 'Buddy confirmation is now off.',
   'goedkeuring.telt_meteen': 'Counts straight away: your group doesn\'t ask for a buddy\'s confirmation.',
-  'goedkeuring.zelf_bevestigd': '{wat}: confirmed by yourself',
+  'goedkeuring.zelf_bevestigd': '{wat}: counts straight away',
   'goedkeuring.niet_bevestigd': 'Confirm first that you want this.',
   'goedkeuring.teamgroep': 'A group that belongs to an organisation always needs a buddy to confirm.',
   'goedkeuring.automatisch': 'A group that was put together automatically always needs a buddy to confirm.',
@@ -2938,7 +2938,7 @@ export const en: Record<Sleutel, string> = {
   'overzicht.weken_leeg': 'Once you wrap up your first week, it shows up here.',
   'overzicht.week_label': 'Week of {datum}: {stand}',
   'weekstand.plafond': 'stretch reached',
-  'weekstand.vloer': 'minimum reached — this week counts',
+  'weekstand.vloer': 'minimum reached, so this week counts',
   'weekstand.ingediend': 'submitted, waiting for your buddy',
   'weekstand.gemist': 'not wrapped up',
   'weekstand.leeg': 'no weekly goal',
@@ -2961,7 +2961,7 @@ export const en: Record<Sleutel, string> = {
   'overzicht.gebied_label': '{gebied}: {aantal}',
 
   'overzicht.groep_kop': 'Your groups',
-  'overzicht.groep_uitleg': 'A group’s standing lives on the group screen itself — that\'s where the app knows which group you mean.',
+  'overzicht.groep_uitleg': 'A group’s standing lives on the group screen itself. That\'s where the app knows which group you mean.',
   'overzicht.groep_open': 'Go to your groups',
 
   'vragenlijst.titel': 'A few short questions',
@@ -2997,7 +2997,7 @@ export const en: Record<Sleutel, string> = {
   'valkuil.motivation_drops': 'Motivation drops after week one',
   'valkuil.motivation_drops.antwoord': 'That\'s what a week pass is for: a missed week doesn\'t cost you your run. And your minimum keeps a mediocre week counting.',
   'valkuil.all_or_nothing': 'All or nothing: one missed day and I stop',
-  'valkuil.all_or_nothing.antwoord': 'That\'s why every weekly goal has a minimum next to its stretch goal. Minimum reached means the week counts — same run, same confirmation.',
+  'valkuil.all_or_nothing.antwoord': 'That\'s why every weekly goal has a minimum next to its stretch goal. Minimum reached means the week counts: same run, same confirmation.',
   'valkuil.nobody_notices': 'Nobody notices if I stop',
   'valkuil.nobody_notices.antwoord': 'Your week is confirmed by a buddy, not by yourself. That\'s what this app is built around.',
   'valkuil.life_chaotic': 'My life gets chaotic sometimes',
@@ -3117,7 +3117,7 @@ export const en: Record<Sleutel, string> = {
   'buddyzoek.bevestig_bescherming':
     'Such a group is always protected: a missed week or a setback of yours is never visible there. The group does see your current streak, so it can also read zero.',
   'buddyzoek.bevestig_lopende_week':
-    'Note: once you\'re matched, the week that\'s running now counts. If you don\'t make it, that costs a point — even if you were already halfway when you signed up.',
+    'Note: once you\'re matched, the week that\'s running now counts. If you don\'t make it, that costs a point, even if you were already halfway when you signed up.',
   'buddyzoek.bevestig_weekstart':
     'We only match you with people whose week starts on the same day as yours, otherwise your weeks drift apart.',
   'buddyzoek.bevestig_stoppen':
@@ -4033,7 +4033,7 @@ export const en: Record<Sleutel, string> = {
   // Toestemming per lid (QS8-925). Elk punt hieronder hoort bij tekstversie 1; een nieuw oppervlak is een nieuwe versie.
   'toestemming.titel': 'Can this group see more of you?',
   'toestemming.titel_standaard': 'What this group will see of you',
-  'toestemming.lijst_inleiding': 'The others in your group see this:',
+  'toestemming.lijst_inleiding': 'The others in your group will see this. It arrives in the app step by step:',
   'toestemming.punt_week': 'From now on your group sees whether you have ticked off or submitted something this week, or not yet. What you did earlier this week doesn\'t count here.',
   'toestemming.punt_pauze': 'whether you have a breather, and whether a week pass was used. A week pass shows your group that you missed a week',
   'toestemming.punt_reeks': 'your streak, also when it drops, and your level and XP. Those count all your goals, including goals this group can\'t see. Team goals from your work don\'t count there',

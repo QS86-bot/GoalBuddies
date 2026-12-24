@@ -3422,7 +3422,7 @@ export const nl = {
   'goedkeuring.melding_aan': 'Bevestiging door een buddy staat nu aan.',
   'goedkeuring.melding_uit': 'Bevestiging door een buddy staat nu uit.',
   'goedkeuring.telt_meteen': 'Telt meteen: je groep vraagt geen bevestiging door een buddy.',
-  'goedkeuring.zelf_bevestigd': '{wat}: zelf bevestigd',
+  'goedkeuring.zelf_bevestigd': '{wat}: telt meteen',
   'goedkeuring.niet_bevestigd': 'Bevestig eerst dat je dit wilt.',
   'goedkeuring.teamgroep': 'Een groep van een organisatie vraagt altijd bevestiging door een buddy.',
   'goedkeuring.automatisch': 'Een groep die automatisch is samengesteld vraagt altijd bevestiging door een buddy.',
@@ -4708,7 +4708,7 @@ export const nl = {
   // Toestemming per lid (QS8-925). Elk punt hieronder hoort bij tekstversie 1; een nieuw oppervlak is een nieuwe versie.
   'toestemming.titel': 'Mag de groep meer van je zien?',
   'toestemming.titel_standaard': 'Wat de groep van je gaat zien',
-  'toestemming.lijst_inleiding': 'Je groepsgenoten zien dit:',
+  'toestemming.lijst_inleiding': 'Je groepsgenoten gaan dit zien. Het komt stap voor stap in de app:',
   'toestemming.punt_week': 'Vanaf nu ziet je groep of je deze week al iets hebt afgevinkt of ingediend, of nog niet. Wat je eerder deze week deed, telt hier niet mee.',
   'toestemming.punt_pauze': 'of je een adempauze hebt, en of er een weekpas is ingezet. Aan een weekpas ziet je groep dat je een week gemist hebt',
   'toestemming.punt_reeks': 'je reeks, ook als die terugvalt, en je niveau en je XP. Die tellen al je doelen mee, ook doelen die deze groep niet ziet. Teamdoelen van je werk tellen daar niet mee',

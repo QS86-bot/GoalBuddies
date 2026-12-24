@@ -51,10 +51,11 @@ describe('QS8-1067: de catalogus', () => {
     expect(alle.filter((k) => k.startsWith('uiterlijk.dichtheid'))).toEqual([]);
     expect(nl['instellingen.uiterlijk_uitleg']).toBe('Stijl, kleur, weergave en emoji.');
     expect(en['instellingen.uiterlijk_uitleg']).toBe('Style, colour, mode and emoji.');
-    expect(nl['toestemming.lijst_inleiding']).toBe('Je groepsgenoten zien dit:');
-    expect(en['toestemming.lijst_inleiding']).toBe('The others in your group see this:');
+    // ⚠️ De toestemmingstekst (tekstversie 1) houdt "stap voor stap": QS8-929 is nog niet gebouwd, dus die zin is
+    //    vandaag waar, en een andere tekst onder dezelfde versie is een tweede belofte onder één nummer.
+    expect(nl['toestemming.lijst_inleiding']).toContain('stap voor stap');
     expect(alle).not.toContain('meldingsrust.nog_niet');
-    expect(metNl(/stap voor stap in de app|komt later/i)).toEqual([]);
+    expect(metNl(/komt later/i)).toEqual([]);
   });
 
   it('K63: het Engels zegt "agreement" en "Done"', () => {
@@ -88,6 +89,9 @@ describe('QS8-1067: de catalogus', () => {
     // Moderatie ("zonder dat iemand zich beoordeeld voelt") en "een vraag, geen oordeel" gaan niet over een week.
     expect(metNl(/goedkeur|goedgekeurd|keurt .*goed/i)).toEqual([]);
     expect(nl['koppel.uitleg_beschermd']).toContain('je ingediende en bevestigde weken');
+    // Zelf bevestigen bestaat niet: een week zonder buddy-bevestiging "telt meteen" (review QS8-1067, M1).
+    expect(nl['goedkeuring.zelf_bevestigd']).toBe('{wat}: telt meteen');
+    expect(alle.filter((k) => /\bzelf bevestigd|confirmed by yourself/i.test(nl[k] + en[k]))).toEqual([]);
   });
 
   it('K67: minimum en stretch in het Engels, Daily Move zonder "The"', () => {

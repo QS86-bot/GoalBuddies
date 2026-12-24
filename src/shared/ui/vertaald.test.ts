@@ -258,7 +258,7 @@ describe('reeks, Ketting en weekpassen volgen de taal', () => {
 
     expect(tekst).toMatch(/streak/i);
     expect(tekst).toMatch(/point/i);
-    expect(tekst).toMatch(/automatically|do not have to/i);
+    expect(tekst).toMatch(/automatically|do not have to|don't have to/i);
     expect(tekst).toMatch(/per goal/i);
   });
 
