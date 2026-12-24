@@ -1410,7 +1410,7 @@ export const en: Record<Sleutel, string> = {
   'bewijsfoto.vereist': 'This group asks for a photo as proof when you finish.',
 
   // ─── Foto's in To-do (QS8-901) ─
-  'todofoto.laden_mislukt': 'Your photos couldn\'t be loaded. Your list is still there.',
+  'todofoto.laden_mislukt': 'Your photos couldn\'t be loaded. Your tasks are still in your to-do.',
   'todofoto.kiezen_mislukt': 'The camera or the photo picker didn\'t open.',
   'todofoto.type_niet_toegestaan': 'Pick a JPG, PNG or WebP.',
   'todofoto.te_groot': 'This photo is too large, even after shrinking. Pick another one.',

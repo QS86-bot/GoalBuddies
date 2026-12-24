@@ -1899,7 +1899,7 @@ export const nl = {
   'bewijsfoto.vereist': 'Deze groep vraagt een foto als bewijs bij het afronden.',
 
   // ─── Foto's in To-do (QS8-901) ─
-  'todofoto.laden_mislukt': 'Je foto’s konden niet geladen worden. Je lijst staat er gewoon.',
+  'todofoto.laden_mislukt': 'Je foto’s konden niet geladen worden. Je taken staan gewoon in je to-do.',
   'todofoto.kiezen_mislukt': 'De camera of de fotokiezer ging niet open.',
   'todofoto.type_niet_toegestaan': 'Kies een JPG, PNG of WebP.',
   'todofoto.te_groot': 'Deze foto is te groot, ook na het verkleinen. Kies een andere.',
