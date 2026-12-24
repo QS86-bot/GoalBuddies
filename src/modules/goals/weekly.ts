@@ -150,8 +150,9 @@ export interface KoppelingMetLeden {
 /**
  * Welke van deze doelen nu niemand hebben die een week kan goedkeuren — QS8-1017.
  *
- * ⚠️ **Dezelfde toets als `heeft_nog_beoordelaar()` (0147)**: een koppeling met een actieve groep waarin een actief lid
- *    zit dat niet de eigenaar is. Wijkt deze kopie af, dan zegt het blok "er is niemand" terwijl de database een buddy
+ * ⚠️ **Dezelfde toets als `heeft_nog_beoordelaar()` (0147)**: een koppeling met een actieve of slapende groep waarin
+ *    een actief lid zit dat niet de eigenaar is. Een slapende groep telt mee sinds 0437 (QS8-1050, besluit A): haar
+ *    leden kunnen nog keuren. Wijkt deze kopie af, dan zegt het blok "er is niemand" terwijl de database een buddy
  *    ziet, of andersom. `tests/rls/wachtende-weken.test.ts` legt de twee naast elkaar.
  *
  * ⚠️ Een doel zonder één koppeling valt er ook onder: voor de week maakt het niet uit of je nooit deelde of ontkoppelde.
@@ -165,7 +166,7 @@ export function doelenZonderBeoordelaar(
     koppelingen
       .filter(
         (k) =>
-          k.groups?.status === 'active' &&
+          (k.groups?.status === 'active' || k.groups?.status === 'sleeping') &&
           k.groups.group_members.some((m) => m.status === 'active' && m.user_id !== userId),
       )
       .map((k) => k.goal_id),

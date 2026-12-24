@@ -23,6 +23,8 @@
 | **5. Het uurvenster van 0349** | **ja, plus de pauze** | Het venster laat één volledige run per UTC-uur toe. De pauze houdt twee starts ook over een uurgrens heen 50 minuten uit elkaar; zonder pauze kon een run om :59 en één om :00 allebei. |
 | **3. `koppelen.yml`** | reservenet, `'45 */6 * * *'`, **maar pas na de uitrol** | Dezelfde vorm als `rollover.yml` en `notificaties.yml` in 0345 (besluit D). Net als daar blijft de workflow elk uur draaien tot de hartslag van `pg_cron/koppelen` groen is (`docs/DEPLOY.md` §2.11, stap 6). Op main is voor 0345 na een nameting zo besloten (#860): zolang `pg_cron` nog niet draait, is GitHub de enige planner. |
 
+📏 Uitgevoerd op 23-12-2026: de hartslag van `pg_cron/koppelen` was groen (meting op QS8-839) en `koppelen.yml` staat op `45 */6`.
+
 Dit draait de punt-4-keuze van de security-review van QS8-835 om. Die liet koppelen bewust alleen via `service_role` lopen, **omdat hij niet gepland stond**. De reden vervalt, en de vorm die die review voorschreef is gevolgd: het geheim komt erbij in dezelfde wijziging als de planning. De beloftetest (§4) houdt die twee aan elkaar.
 
 ## 3. Hoe het werkt

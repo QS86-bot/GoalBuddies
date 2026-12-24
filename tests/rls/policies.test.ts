@@ -1784,43 +1784,51 @@ describe.skipIf(!rlsTestsConfigured)('RLS-policies met echte JWTs', () => {
        *    hier langs zodra hij hem aan deze lijst toevoegt.
        */
       it(
-        'toont een groepsgenoot precies de statussen die voltooiing betekenen',
+        'toont een groepsgenoot alleen de lopende week en wat op goedkeuring wacht',
         async () => {
           const admin = adminDb();
           const basis = userCycle({ weekStartDay: 1, tz: 'Europe/Amsterdam' }, now());
 
-          // Wat de groep wél en níét mag zien. `pending` mag: een week die op een
-          // oordeel wacht is geen tegenslag. `todo` niet meer sinds 0420 (QS8-969):
-          // dat is "nog niets ingediend"; zie `open-week-alleen-met-ja.test.ts`.
-          const verwacht: readonly { status: string; zichtbaar: boolean }[] = [
-            { status: 'todo', zichtbaar: false },
-            { status: 'pending', zichtbaar: true },
-            { status: 'approved', zichtbaar: true },
-            { status: 'missed', zichtbaar: false },
-            { status: 'carried', zichtbaar: false },
-            { status: 'cancelled', zichtbaar: false },
-            { status: 'excused', zichtbaar: false },
+          // Wat de groep wél en níét mag zien (QS8-1041, besluit B van 23-12-2026). Van een
+          // gesloten week ziet de groep alleen wat nog op een oordeel wacht; ook een
+          // goedgekeurde oudere week is weg, zodat het verdwijnen niets zegt. In de lopende
+          // week van de eigenaar zijn `pending` en `approved` zichtbaar. `todo` niet, ook
+          // niet in het venster, sinds 0420 (QS8-969): dat is "nog niets ingediend"; zie
+          // `open-week-alleen-met-ja.test.ts`.
+          const verwacht: readonly { sleutel: string; status: string; week: number; zichtbaar: boolean }[] = [
+            { sleutel: 'oud todo', status: 'todo', week: -2, zichtbaar: false },
+            { sleutel: 'oud pending', status: 'pending', week: -3, zichtbaar: true },
+            { sleutel: 'oud approved', status: 'approved', week: -4, zichtbaar: false },
+            { sleutel: 'oud missed', status: 'missed', week: -5, zichtbaar: false },
+            { sleutel: 'oud carried', status: 'carried', week: -6, zichtbaar: false },
+            { sleutel: 'oud cancelled', status: 'cancelled', week: -7, zichtbaar: false },
+            { sleutel: 'oud excused', status: 'excused', week: -8, zichtbaar: false },
+            { sleutel: 'nu todo', status: 'todo', week: 0, zichtbaar: false },
+            { sleutel: 'nu pending', status: 'pending', week: 0, zichtbaar: true },
+            { sleutel: 'nu approved', status: 'approved', week: 0, zichtbaar: true },
+            { sleutel: 'nu missed', status: 'missed', week: 0, zichtbaar: false },
+            { sleutel: 'nu excused', status: 'excused', week: 0, zichtbaar: false },
+            { sleutel: 'volgende todo', status: 'todo', week: 1, zichtbaar: false },
           ];
 
-          // Eén rij per status, elk in een eigen cyclus zodat ze niet met elkaar
-          // botsen. Via de systeemclient: de client mag `status` niet zetten
+          // Eén rij per geval. Via de systeemclient: de client mag `status` niet zetten
           // (migratie 0023 en 0043) en dat is nu juist het punt.
           const rijen = new Map<string, string>();
-          for (const [i, { status }] of verwacht.entries()) {
+          for (const { sleutel, status, week } of verwacht) {
             rijen.set(
-              status,
+              sleutel,
               mustId(
                 await admin
                   .from('weekly_goals')
                   .insert({
                     goal_id: g.gekoppeldDoelId,
-                    title: `Week met status ${status}`,
-                    cycle_start_date: addDays(basis.startDate, -7 * (i + 2)),
+                    title: `Week ${sleutel}`,
+                    cycle_start_date: addDays(basis.startDate, 7 * week),
                     status,
                   })
                   .select('id')
                   .single(),
-                `weekdoel ${status}`,
+                `weekdoel ${sleutel}`,
               ),
             );
           }
@@ -1832,14 +1840,14 @@ describe.skipIf(!rlsTestsConfigured)('RLS-policies met echte JWTs', () => {
 
           const zichtbareIds = new Set((alsLid.data ?? []).map((w) => w.id));
 
-          for (const { status, zichtbaar } of verwacht) {
-            expect(zichtbareIds.has(rijen.get(status) ?? ''), `${status} voor de groep`).toBe(
+          for (const { sleutel, zichtbaar } of verwacht) {
+            expect(zichtbareIds.has(rijen.get(sleutel) ?? ''), `${sleutel} voor de groep`).toBe(
               zichtbaar,
             );
           }
 
           // ⚠️ De tegentest die de hele test pas iets laat bewijzen: de eigenaar
-          //    ziet ze alle zeven. Een adempauze is privé, niet onvindbaar.
+          //    ziet ze allemaal. Een adempauze is privé, niet onvindbaar.
           const alsEigenaar = await g.eigenaar.db
             .from('weekly_goals')
             .select('id')

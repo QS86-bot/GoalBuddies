@@ -252,3 +252,12 @@ describe('een gearchiveerde organisatie (QS8-880, securityreview M2)', () => {
     }
   });
 });
+
+describe('approval_rule_changed (QS8-1048)', () => {
+  it('noemt de persoon en de gebeurtenis, geen regel en geen getal', () => {
+    const zin = systeemberichtTekst(invoer({ system_event: 'approval_rule_changed', subject_name: 'Sanne' }));
+    expect(zin).toContain('Sanne');
+    expect(zin).not.toBe('OPGESLAGEN ZIN');
+    expect(zin).not.toMatch(/quorum|meerderheid|majority|any|\d/i);
+  });
+});

@@ -28,6 +28,8 @@ import { focus, renderScherm, router, routeParams, ruimAllesOp } from './scherm'
  *   - de `eerste`-ref weg (ook de eerste focus laadt) → alleen "laadt niet dubbel" rood.
  */
 
+const DOEL = '00000000-0000-4000-8000-0000000000d1';
+
 const mocks = vi.hoisted(() => ({
   groepen: [] as unknown[],
   wacht: null as Promise<void> | null,
@@ -40,7 +42,7 @@ vi.mock('@/modules/auth', () => ({
 
 vi.mock('@/modules/goals', async () => ({
   ...(await vi.importActual<object>('@/modules/goals')),
-  fetchDoel: async () => ({ id: 'd1', category: 'gezondheid' }),
+  fetchDoel: async () => ({ category: 'gezondheid' }),
 }));
 
 vi.mock('@/modules/buddies', async () => ({
@@ -68,7 +70,7 @@ const GROEP = {
 };
 
 beforeEach(() => {
-  routeParams.doel = 'd1';
+  routeParams.doel = DOEL;
   focus.aan = true;
   mocks.groepen = [];
   mocks.wacht = null;
@@ -83,7 +85,7 @@ describe('terug naar Samen na een nieuwe groep', () => {
     expect(scherm.tekst()).toContain(t('samen.leeg_titel'));
 
     await scherm.klik(t('samen.nieuwe_groep'));
-    expect(router.push).toHaveBeenCalledWith('/groep/nieuw?doel=d1');
+    expect(router.push).toHaveBeenCalledWith(`/groep/nieuw?doel=${DOEL}`);
 
     // De groep bestaat nu; de gebruiker tikt terug naar deze (oude) instantie.
     mocks.groepen = [GROEP];

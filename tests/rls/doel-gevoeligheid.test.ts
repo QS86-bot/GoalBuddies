@@ -22,6 +22,7 @@ const TIMEOUT = 180_000;
 describe.skipIf(!rlsTestsConfigured)('het antwoord op de gevoeligheidsvraag (0367)', () => {
   let eigenaar: TestUser;
   let genoot: TestUser;
+  let groepId: string;
   let doel: string;
 
   const tabel = (wie: TestUser) => wie.db.from('doel_gevoeligheid');
@@ -37,6 +38,7 @@ describe.skipIf(!rlsTestsConfigured)('het antwoord op de gevoeligheidsvraag (036
     const gemaakt = await eigenaar.db.rpc('create_group', { group_name: 'gevoelig' });
     const groep = (gemaakt.data as unknown as { group: { id: string; invite_code: string } }).group;
     registreerGroep(groep.id);
+    groepId = groep.id;
     await genoot.db.rpc('join_group_with_code', { code: groep.invite_code });
     const { data } = await eigenaar.db
       .from('goals')
@@ -71,6 +73,13 @@ describe.skipIf(!rlsTestsConfigured)('het antwoord op de gevoeligheidsvraag (036
   });
 
   it('geeft een groepsgenoot die het doel ziet nul antwoorden', async () => {
+    // ⚠️ Sinds 0436 (QS8-1052) ziet de groep een gezondheidsdoel pas na een bevestiging voor die groep. Zonder die
+    //    bevestiging toetst deze test niets meer: wie het doel niet ziet, leest ook geen antwoord.
+    const { data: zonder } = await genoot.db.from('goals').select('id').eq('id', doel);
+    expect(zonder).toHaveLength(0);
+    const b = await adminDb().from('doel_deelbevestiging' as never)
+      .insert({ goal_id: doel, group_id: groepId, user_id: eigenaar.id, zichtbaarheid: 'beschermd' } as never);
+    expect(b.error).toBeNull();
     const { data: zietDoel } = await genoot.db.from('goals').select('id').eq('id', doel);
     expect(zietDoel).toHaveLength(1);
     expect(await rijenVan(genoot)).toEqual([]);

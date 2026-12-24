@@ -168,8 +168,8 @@ describe.skipIf(!rlsTestsConfigured)('het weekplan', () => {
   it(
     'drie geplande stappen verhogen het puntenplafond niet',
     async () => {
-      const doel = await adminDb()
-        .from('goals')
+      const doel = await f.eigenaar.db
+        .from('mijn_doelvelden')
         .select('max_points')
         .eq('id', f.goalId)
         .single();
@@ -373,8 +373,8 @@ describe.skipIf(!rlsTestsConfigured)('het weekplan', () => {
   it(
     'ingeschoven weekdoelen verhogen het plafond wél, met één week tegelijk',
     async () => {
-      const doel = await adminDb()
-        .from('goals')
+      const doel = await f.eigenaar.db
+        .from('mijn_doelvelden')
         .select('max_points')
         .eq('id', f.goalId)
         .single();
