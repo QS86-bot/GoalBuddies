@@ -1,6 +1,6 @@
 # QS8-1063: de eerste indruk (expertronde T2)
 
-Gemaakt op 24-12-2026. Per bestand links vóór (`main` @ `24b3d9a8`), rechts na (deze tak @ `d248e732`; `11-*` opnieuw @ `9b38adf0`, met Quintens zin op de groepskaart), met een grijze streep ertussen.
+Gemaakt op 24-12-2026. Per bestand links vóór (`main` @ `24b3d9a8`), rechts na (deze tak @ `d248e732`; `07-*`, `08-*`, `08b-*` en `11-*` opnieuw @ `19a8deea`, na de merge van T1 en T6. Daar staat rechts de onderbalk van T1 (QS8-1062) in plaats van het menu bovenaan, en op Uiterlijk is de dichtheid weg (T6, QS8-1067). De rest van die schermen is niet veranderd. 01 t/m 06 en 10 zijn op `19a8deea` pixel voor pixel gelijk), met een grijze streep ertussen.
 Breedte 390, schaal 2, Chromium, venster 1500 hoog. Uiterlijk B en C-baai, donker en licht. Beide kanten zijn de echte
 webexport met een nagebootste Supabase erachter. Het profiel ("Sam"), het e-mailadres en de nieuwe gebruiker zijn verzonnen.
 De schermen 1 tot en met 5 draaien zonder sessie, 6, 7, 8, 8b, 10 en 11 met een verzonnen sessie. De klok staat op maandag
