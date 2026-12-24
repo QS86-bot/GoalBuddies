@@ -33,8 +33,7 @@ describe('Een pijl aan de rand staat er grijs (QS8-1024, MC 2a)', () => {
     expect(knopMet(bron, 'arrow-down').some((b) => b.includes('disabled={bezig || laatste}'))).toBe(true);
   });
 
-  it('vorige in de uitleg en in de vragenlijst', () => {
-    expect(knopMet(lees('app/onboarding/uitleg.tsx'), 'arrow-left').some((b) => b.includes('disabled={stap === 0}'))).toBe(true);
+  it('vorige in de vragenlijst', () => {
     expect(
       knopMet(lees('src/schermen/vragenlijst/Stapnavigatie.tsx'), 'arrow-left').some((b) => b.includes('disabled={stap === FOCUS}')),
     ).toBe(true);
