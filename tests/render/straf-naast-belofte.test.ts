@@ -39,7 +39,7 @@ vi.mock('@/modules/commitments', async (orig) => ({
   fetchStrafKeuzes: async () => ({ groepen: [{ id: 'gr-1', name: 'Ochtendlopers' }], personen: [], aandeel: null }),
 }));
 
-const { fetchCommitments } = await import('@/modules/commitments');
+const { fetchCommitments, strafNaastBelofte } = await import('@/modules/commitments');
 const { Straf } = await import('../../app/doel/[id]');
 
 const rij = (over: Record<string, unknown>) => ({
@@ -98,11 +98,9 @@ describe('het blok Straf naast een weekbelofte', () => {
     expect(scherm.tekst()).not.toContain(t('straf.na_de_belofte'));
   });
 
-  it('een verschuldigde doelstraf is geen weekbelofte: de straf zelf, niet de belofte-zin', async () => {
-    const scherm = await toon([rij({ status: 'due', periode_start: null, periode_einde: null })]);
-
-    expect(scherm.tekst()).not.toContain(t('straf.belofte_nog_open'));
-    expect(scherm.tekst()).toContain('Ik trakteer op koffie');
+  // ⚠️ Op de functie en niet op het blok: een doelstraf toont `Straf` al eerder, dus daar is het niet te zien.
+  it('een verschuldigde doelstraf is geen weekbelofte', () => {
+    expect(strafNaastBelofte([{ type: 'penalty', status: 'due', periode_start: null }])).toBeNull();
   });
 
   it('een beloning die openstaat is geen weekbelofte: het formulier', async () => {
