@@ -67,11 +67,9 @@ describe('ruweDatums: wat hij met rust laat', () => {
  *
  * ⚠️ Smal bedoeld. Dit register mag alleen krimpen: een rij die niet meer gevonden wordt, maakt de test ook rood.
  */
-const NOG_KAAL: Readonly<Record<string, string>> = {
-  'app/doel/[id].tsx: verzoek.old_date':
-    'Je eigen uitstelverzoek op het doelscherm. Zelfde fout als punt 3, maar niet op de lijst van QS8-1061; daar gemeld.',
-  'app/doel/[id].tsx: verzoek.new_date': 'Idem.',
-};
+// Leeg sinds de aanvulling van Orchestrator B op QS8-1061: het uitstelverzoek op het doelscherm gebruikt nu ook
+// `toonDatum()`. Een nieuwe rij hier is een kale datum met een reden, en die reden hoort er dan bij.
+const NOG_KAAL: Readonly<Record<string, string>> = {};
 
 describe('de schermen tonen geen kale datumkolom', () => {
   it('app/ en src/ zijn schoon, op het register na', () => {

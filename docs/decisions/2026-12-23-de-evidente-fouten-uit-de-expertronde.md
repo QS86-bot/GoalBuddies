@@ -61,6 +61,28 @@ bouwsessie las die reactie pas na het openen ervan. Ze zitten in dezelfde PR, al
 | de oude, lange voorbeeldtekst terug | catalogus: punt 27 |
 | `legeDagRand` → `border` / weekstrook weer `border` | `tekstkleuren` / render: punt 28 |
 
+## De aanvulling: vier dingen die eerst buiten de lijst vielen
+
+Orchestrator B vroeg om 23:14 UTC om de vier bevindingen van hieronder in dezelfde PR mee te nemen. Het zijn
+evidente fouten van dezelfde soort. Drie zijn gebouwd:
+
+- **De ISO-datums in je eigen uitstelverzoek** (`/doel/[id]`). Die gaan nu door `toonDatum()`. Het register `NOG_KAAL`
+  in `tests/beloftes/geen-ruwe-datum-in-tekst.test.ts` is leeg.
+- **"daily notes" in het Engels.** Bij het bouwen bleek er een tweede: `voltooiing.dagzet_laden`. Beide heten nu
+  Daily Moves, en de catalogustest weigert de term overal.
+- **De pijl bij "Volgende".** `arrow-right`, het spiegelbeeld van `arrow-left` bij "Vorige" ernaast. Dat paar is de
+  reden voor deze pijl, en geen keuze voor een nieuw pictogram.
+
+⚠️ **De dubbele kop bij Installeren is niet gebouwd.** Er is geen reparatie zonder keuze: `Sectie` vraagt een kop,
+en de uitleg hangt als i aan die kop. Weghalen verandert de indeling, en een andere kop is een nieuwe tekst. Dat
+laat ik aan Quinten.
+
+| Mutatie (aanvulling) | Rood |
+|---|---|
+| `oud: verzoek.old_date` terug | `geen-ruwe-datum-in-tekst` |
+| "daily notes" terug, in de uitleg of bij het laden | catalogus: de aanvulling |
+| `chevron-down` terug bij "Volgende" | `beoordelen-bladert-zijwaarts` |
+
 ## Wat er gezien is en niet gebouwd
 
 Elk van deze is dezelfde soort fout als een punt op de lijst, maar staat er niet op. Ze zijn gemeld in het verslag en niet

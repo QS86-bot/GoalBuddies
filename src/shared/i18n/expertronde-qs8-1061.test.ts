@@ -111,4 +111,9 @@ describe('QS8-1061: de catalogus', () => {
     expect(nl['nieuwdoel.identiteit_voorbeeld']).toBe('Iemand die schrijft');
     expect(en['nieuwdoel.identiteit_voorbeeld']).toBe('Someone who writes');
   });
+  it('aanvulling: geen "daily notes" meer in het Engels, ook niet in de uitleg onder de knop', () => {
+    expect(en['weekafsluiting.v1.uit_dagzetten_uitleg']).toMatch(/^Your Daily Moves for this week/);
+    const fout = (Object.keys(en) as Sleutel[]).filter((k) => /\bdaily notes?\b/i.test(waarde(en, k)));
+    expect(fout).toEqual([]);
+  });
 });

@@ -155,6 +155,7 @@ const SCHERMEN = [
   { naam: 'nieuwdoel', pad: '/doel/nieuw', wacht: 'Wie word je als dit lukt?', scrollNaar: 'Wie word je als dit lukt?' },
   { naam: 'doelen', pad: '/doelen', wacht: 'Hardlopen' },
   { naam: 'lijst', pad: '/lijst', wacht: 'Hardloopschoenen kopen' },
+  { naam: 'doel-uitstel', pad: `/doel/${DOEL}`, wacht: 'Ik was twee weken ziek.', scrollNaar: 'Ik was twee weken ziek.' },
   { naam: 'groep-uitstel', pad: `/groep/${GROEP}`, wacht: 'Ik was twee weken ziek.', scrollNaar: 'Ik was twee weken ziek.' },
 ];
 

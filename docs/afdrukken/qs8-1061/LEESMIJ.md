@@ -22,6 +22,7 @@ hetzelfde script en dezelfde gegevens gemaakt.
 | `vandaag-laden-*` | 14 | Terwijl de weekdoelen laden: een laadstaat in plaats van "Nog geen weekdoelen". |
 | `vandaag-coulance-*` | 1, 15 | "1 weekpas" in het enkelvoud; de coulancetekst noemt geen zondagavond en maandagochtend. |
 | `groep-uitstel-*` | 3 | "Van 31-01-2027 naar 28-02-2027." in plaats van ISO-datums. |
+| `doel-uitstel-*` | aanvulling | Je eigen uitstelverzoek op het doelscherm: "om 31-01-2027 te verzetten naar 28-02-2027" in plaats van ISO-datums. |
 | `nieuwdoel-*` | 22, 27 | De voorbeeldtekst in de velden is donkerder (`textSecondary`); bij de identiteit staat "Iemand die schrijft", niet afgekapt. |
 | `doelen-*` | 23, 25 | Het menulabel staat in `knop` (in B licht iets donkerder; in de donkere paletten gelijk). Het label "Oppassen" van de risicobadge staat in de tekstkleur; rand en teken houden de toonkleur. |
 | `lijst-*` | 24 | De knop "Verwijderen" staat op `panelDark` in plaats van transparant op het paneel. Het verschil is klein; het rood is gelijk. |
@@ -35,6 +36,8 @@ hetzelfde script en dezelfde gegevens gemaakt.
 - **Punt 26** (het label van een tikbare regel): alleen voor een schermlezer, niet zichtbaar. Onder test in
   `tests/render/regel-label-qs8-1061.test.ts`.
 - **Punt 23, de eyebrow**: staat op `nieuwdoel-*` boven de titel ("Eén doel tegelijk"); in B licht iets donkerder.
+- **De pijl bij "Volgende"** (/beoordelen) en **"Daily Moves"** (Engels): niet in beeld met deze gegevens. Onder test in
+  `tests/beloftes/beoordelen-bladert-zijwaarts-qs8-1061.test.ts` en de catalogustest.
 - **Punt 11** (/beoordelen): de knop verschijnt pas bij een volle pagina beoordelingen. Niet nagebootst.
 - **Punt 6, 7, 16 tot en met 21**: alleen tekst, op schermen die met deze gegevens niet in beeld komen of alleen in het
   Engels. Ze staan onder test in `src/shared/i18n/expertronde-qs8-1061.test.ts`.

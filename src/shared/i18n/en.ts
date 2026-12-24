@@ -1071,7 +1071,7 @@ export const en: Record<Sleutel, string> = {
     'at most 2000 characters.',
   'voltooiing.afronden_mislukt': 'Submitting did not work. Please try again.',
   'voltooiing.opslaan_mislukt': 'Saving did not work. Please try again.',
-  'voltooiing.dagzet_laden': 'Your daily notes could not be loaded.',
+  'voltooiing.dagzet_laden': 'Your Daily Moves could not be loaded.',
   'voltooiing.invoer': 'Check what you entered.',
 
   'beoordeling.laden_mislukt': 'The reviews could not be loaded.',
@@ -1488,7 +1488,7 @@ export const en: Record<Sleutel, string> = {
   'weekafsluiting.v1.hint':
     'Whatever you put here, your group sees.',
   'weekafsluiting.v1.uit_dagzetten': 'Copy from my Daily Moves',
-  'weekafsluiting.v1.uit_dagzetten_uitleg': 'Your daily notes for this week are ready. Copying puts them in the field above; you can edit them or remove them again after that.',
+  'weekafsluiting.v1.uit_dagzetten_uitleg': 'Your Daily Moves for this week are ready. Copying puts them in the field above; you can edit them or remove them again after that.',
   'weekafsluiting.v1.voorbeeld': 'Wrote three mornings, about four hours in total.',
   'weekafsluiting.v2.label': 'What got in the way?',
   'weekafsluiting.v2.hint':
