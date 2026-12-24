@@ -764,7 +764,7 @@ oude bundel gebruikt.
 | 0435 | QS8-1049 | na 0368; vóór of samen met de doelcoach van QS8-974, en de telling van de sectie bovenaan dit document vlak ervoor | niets: alleen twee triggers op `milestones` |
 | 0436 | QS8-1052 | na 0373 | niets: de vorm van `profiel_doelen_van_lid()` blijft gelijk |
 | 0437 | QS8-1050 | na 0432 (herdefinieert `drempel_haalbaar()` met vijf argumenten en de vier stempeltriggers vanuit de lichamen van 0432, niet van 0428) | niets: alleen interne functies en triggers |
-| 0438 | QS8-1048 | na 0432 en 0437 (herdefinieert `bevries_goedkeuringsdrempel()` en `beoordelaar_valt_weg()` vanuit de lichamen van 0432, en de allowlists uit 0397) | een oude client kent `approval_rule_changed` niet en toont de opgeslagen zin ("Iemand heeft de goedkeuringsregel…"). ⚠️ Nummer voorlopig, botst met QS8-1050 (ook 0432); wie als tweede landt hernummert |
+| 0438 | QS8-1048 | na 0432 en 0437 (herdefinieert `bevries_goedkeuringsdrempel()` en `beoordelaar_valt_weg()` vanuit de lichamen van 0432, en de allowlists: die van de chat uit 0387, die van `group_events` uit 0397) | een oude client kent `approval_rule_changed` niet en toont de opgeslagen zin ("Iemand heeft de goedkeuringsregel…"). ⚠️ Nummer voorlopig, botst met QS8-1050 (ook 0432); wie als tweede landt hernummert |
 
 ✅ **0435 en 0436 samen: in ronde 3 gerepareerd** (QS8-1052, 1ce47843). Een nieuwe of bewerkte mijlpaal laat "nee"
 vervallen (0435), en 0436 telt een onbeantwoord doel niet meer mee (besluit van Quinten van 23-12-2026 19:25 op QS8-960).
