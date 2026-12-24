@@ -386,6 +386,7 @@ export {
   type Groepssignalen,
   type KaartLid,
 } from './groepskaart';
+export { groepenMetZinTerug } from './zin-terug-mag';
 
 export {
   beantwoordGroepsuitnodiging,

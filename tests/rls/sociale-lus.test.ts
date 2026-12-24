@@ -252,6 +252,16 @@ describe.skipIf(!beschikbaar)('K07 — wie bevestigde mijn week, met een zin ter
       expect(uit).toHaveLength(1);
       expect(uit[0]?.naam).not.toBeNull();
       expect(uit[0]?.zin).toBeNull();
+
+      // 0443: een nieuwe zin in deze groep wordt niet eens bewaard, ook niet langs het scherm heen.
+      const later = maakWeek(a, vindbaar.id, 'Vindbaar later');
+      expect((await keurGoed(b, later, vindbaar.id, 'Nog een briefje')).code).toBeUndefined();
+      expect(
+        psql(
+          `select coalesce(comment, 'null') from public.completion_approvals a join public.completions c on c.id = a.completion_id ` +
+            `where c.weekly_goal_id = '${later.weekdoel}' and a.status = 'approved'`,
+        ),
+      ).toBe('null');
     },
     TEST_TIMEOUT,
   );

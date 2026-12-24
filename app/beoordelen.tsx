@@ -12,6 +12,7 @@ import {
   type TeBeoordelen,
   type Wachtrij,
 } from '@/modules/completions';
+import { useZinTerugMag } from '@/schermen/beoordelen/useZinTerugMag';
 import { ZinTerug } from '@/schermen/beoordelen/ZinTerug';
 import { t } from '@/shared/i18n';
 import { space } from '@/shared/theme';
@@ -58,6 +59,7 @@ export default function Beoordelen() {
   const { userId } = useSession();
 
   const [wachtrij, setWachtrij] = useState<Wachtrij | null>(null);
+  const zinTerugMag = useZinTerugMag(wachtrij?.rijen);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
   const [ronde, setRonde] = useState(0);
@@ -178,6 +180,7 @@ export default function Beoordelen() {
                 key={item.completion_id}
                 item={item}
                 approverId={userId ?? null}
+                zinTerug={zinTerugMag?.has(item.group_id) === true}
                 onKlaar={(approvalId, status) => {
                   if (status === 'approved') {
                     // QS8-1065: "ziet het meteen" alleen als met jou de drempel gehaald is.
@@ -291,11 +294,14 @@ function Terugdraaien({
 function BeoordeelKaart({
   item,
   approverId,
+  zinTerug,
   onKlaar,
   onTypen,
 }: {
   readonly item: TeBeoordelen;
   readonly approverId: string | null;
+  /** Mag hier een zin terug? Niet in een groep die vindbaar is of was, en niet zolang dat niet bekend is (QS8-1065). */
+  readonly zinTerug: boolean;
   readonly onKlaar: (approvalId: string, status: 'approved' | 'more_info') => void;
   readonly onTypen: (bezig: boolean) => void;
 }) {
@@ -331,7 +337,7 @@ function BeoordeelKaart({
 
     const uitkomst = await beoordeel(item.completion_id, item.group_id, approverId, {
       status,
-      comment: status === 'more_info' ? vraag : zin,
+      comment: status === 'more_info' ? vraag : zinTerug ? zin : '',
     });
 
     setBezig(null);
@@ -456,7 +462,7 @@ function BeoordeelKaart({
              uitzondering.
         */
         <>
-          <ZinTerug waarde={zin} onWijzig={zetZin} />
+          {zinTerug ? <ZinTerug waarde={zin} onWijzig={zetZin} /> : null}
           <View style={styles.acties}>
             <Button variant="secundair" busy={bezig === 'goed'} onPress={() => void verstuur('approved')}>
               {t('beoordeling.goedkeuren')}

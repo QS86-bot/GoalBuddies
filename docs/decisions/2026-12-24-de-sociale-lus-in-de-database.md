@@ -14,8 +14,11 @@ Besluiten van Quinten van 24-12-2026 (optie A): K07, K35 en K48. Migraties 0439,
 - **De groepskaart geeft tijdstippen en geen "gezien".** Wat gezien is, blijft op het toestel.
 - **Na de security-review (24-12):**
   - In een groep die vindbaar is of was (`groups.ooit_vindbaar`) gaat de zin niet mee, de naam wel. Een onbekende kan
-    je anders elke week een briefje sturen dat niemand anders ziet en dat je niet kunt melden. Strengste lezing; of
-    melden eerst gebouwd moet worden, ligt bij Quinten (rij van 24-12 in `docs/ENGINEER-REVIEW.md`).
+    je anders elke week een briefje sturen dat niemand anders ziet en dat je niet kunt melden. Quinten koos de
+    strengste variant (24-12-2026); melden wordt een eigen issue, QS8-1073. Het wordt op drie plekken afgedwongen:
+    de leeskant geeft daar geen zin (0439), een trigger bewaart hem bij het schrijven niet (0443), en het scherm
+    toont het veld niet zolang niet vaststaat dat het mag (`src/modules/buddies/zin-terug-mag.ts`, dicht bij
+    twijfel). Een zin van vóór het vindbaar worden blijft in de tabel en blijft onleesbaar.
   - Een tweedimensionale lijst geeft niets, zodat de grens van 20 weken en 50 groepen niet te omzeilen is.
   - Geen richtingstekens in de zin en in feedback: de CHECK leunt op `zonder_bidi()` (0269), en `stuur_feedback()`
     haalt ze eruit vóór de toets, zodat een weigering geen dagteller kost.

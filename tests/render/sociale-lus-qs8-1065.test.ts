@@ -20,6 +20,8 @@ const db = vi.hoisted(() => {
     aanroepen: [] as { naam: string; args: unknown }[],
     wachtrij: [] as unknown[],
     oordelen: [] as unknown[],
+    /** Groepen waar een zin terug mag; `null` is "nog niet bekend" (de belofte lost nooit op). */
+    zinTerugIn: ['g-1'] as string[] | null,
   };
 });
 
@@ -55,6 +57,8 @@ vi.mock('@/modules/completions', async () => ({
 }));
 vi.mock('@/modules/buddies', async () => ({
   ...(await vi.importActual<object>('@/modules/buddies/groepskaart')),
+  groepenMetZinTerug: (ids: readonly string[]) =>
+    db.zinTerugIn === null ? new Promise(() => {}) : Promise.resolve(new Set(ids.filter((id) => db.zinTerugIn?.includes(id)))),
   huddledagLabel: () => 'zondag',
   isHuddledagVandaag: () => false,
 }));
@@ -65,6 +69,8 @@ vi.mock('@/schermen/groep', () => ({
   }),
 }));
 vi.mock('@/schermen/klassementen', () => ({ AlleKlassementenKnop: () => null }));
+// De uitnodigingen op de tab staan in `tests/render/uitnodigen-vanaf-profiel.test.ts`.
+vi.mock('@/schermen/uitnodigen', () => ({ MijnUitnodigingen: () => null }));
 vi.mock('@/shared/ui', async (orig) => ({
   ...(await orig<object>()),
   TeBeoordelenKaart: () => null,
@@ -85,7 +91,7 @@ async function groepTab() {
 }
 
 beforeEach(() => {
-  Object.assign(db, { bevestigingen: [], signalen: [], feedback: [], antwoord: { ok: true }, aanroepen: [], wachtrij: [], oordelen: [] });
+  Object.assign(db, { bevestigingen: [], signalen: [], feedback: [], antwoord: { ok: true }, aanroepen: [], wachtrij: [], oordelen: [], zinTerugIn: ['g-1'] });
   window.localStorage.clear();
 });
 afterEach(() => ruimAllesOp());
@@ -146,6 +152,32 @@ describe('K07 — goedkeuren op Beoordelen', () => {
     const s = await keurGoed(2);
     expect(s.tekst()).toContain(t('beoordelen.bevestigd', { naam: 'Robin' }));
     expect(s.tekst()).not.toContain(t('zin_terug.gezien', { naam: 'Robin' }));
+  });
+
+  async function scherm() {
+    db.wachtrij = [week(1)];
+    const { default: Beoordelen } = await import('../../app/beoordelen');
+    const s = await renderScherm(Beoordelen);
+    await s.wacht();
+    return s;
+  }
+
+  it('toont het veld voor een zin terug in een gewone groep', async () => {
+    expect((await scherm()).tekst()).toContain(t('zin_terug.label'));
+  });
+
+  it('toont het veld niet in een groep die vindbaar is of was, en stuurt dan geen zin', async () => {
+    db.zinTerugIn = [];
+    const s = await scherm();
+    expect(s.tekst()).not.toContain(t('zin_terug.label'));
+    await s.klik(t('beoordeling.goedkeuren'));
+    await s.wacht();
+    expect(db.oordelen).toEqual([{ status: 'approved', comment: '' }]);
+  });
+
+  it('toont het veld niet zolang niet bekend is of het mag', async () => {
+    db.zinTerugIn = null;
+    expect((await scherm()).tekst()).not.toContain(t('zin_terug.label'));
   });
 });
 
