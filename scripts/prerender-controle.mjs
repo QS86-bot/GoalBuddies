@@ -26,7 +26,7 @@
  *    groen. CI bouwt niet, dus hij staat met reden in `ZONDER_CI`.
  *
  * ⚠️⚠️ **Hij controleert zichzelf op drie manieren.** (1) Elke pagina moet een
- *    `<body` hebben en `index.html` en `aanmelden.html` moeten er zijn, anders is
+ *    `<body` hebben en de pagina's van `VERPLICHT` moeten er zijn, anders is
  *    "geen tekst" een lege uitspraak (een halve of afgebroken `dist/`). (2) Een
  *    kanarie: `zichtbareTekst()` moet tekst vinden op een vaste pagina waar die
  *    staat (`kanarieFaalt()`), anders meldt een kapotte zoekfunctie bij elke run
@@ -105,7 +105,7 @@ const BRONNEN = [join(WORTEL, 'app'), join(WORTEL, 'src')];
  * ⚠️ `+not-found.html` sinds QS8-834: zonder die pagina is de vergelijking van
  *    `nietGevondenWijktAf()` niet te maken, en dan is "geen verschil" een lege uitspraak.
  */
-export const VERPLICHT = ['index.html', 'aanmelden.html', '+not-found.html'];
+export const VERPLICHT = ['index.html', 'aanmelden.html', 'welkom.html', '+not-found.html'];
 
 /**
  * De structuur van de `<body>` zoals React hem bij de hydratie naast de eerste

@@ -14,30 +14,29 @@ import { useSession } from './SessionProvider';
  *    provider zet en wat de wacht daaruit afleidt. Als hook naast de provider is
  *    die naad te renderen; `src/modules/auth/routewacht-afronden.test.ts` doet dat.
  *
- * ⚠️ Hij beslist alleen; navigeren doet de aanroeper. Wel ruimt hij de vlag
- *    `netAfgerond` op zodra de vragenlijst in beeld is **of de route de onboarding
- *    uit is**, anders stuurt een latere diepe link naar `/onboarding/profiel` in
- *    dezelfde sessie weer naar de vragenlijst in plaats van naar `/`.
+ * ⚠️ Hij beslist alleen; navigeren doet de aanroeper. Wel ruimt hij `naAfronden`
+ *    op zodra **de route de onboarding uit is** (of op de vragenlijst staat), anders
+ *    stuurt een latere diepe link naar `/onboarding/profiel` in dezelfde sessie weer
+ *    naar het eerste doel in plaats van naar `/`.
  *
  * ⚠️ Dat tweede geval bestaat echt: `Uitnodigingswacht` in `app/_layout.tsx`
  *    (`useInstapwacht()`) start op dezelfde overgang naar "afgerond" en navigeert
- *    asynchroon, dus later. Sinds QS8-805 zet het profielscherm de vlag bij zo'n
- *    instap niet eens (besluit Quinten: eerst de groep, de vragenlijst later als
- *    kaart op Vandaag); deze opruiming blijft voor een navigatie die toch de
- *    onboarding uit gaat.
+ *    asynchroon, dus later. Sinds QS8-805 zet het profielscherm bij zo'n instap
+ *    geen bestemming (besluit Quinten: eerst de groep); deze opruiming blijft voor
+ *    een navigatie die toch de onboarding uit gaat.
  *
  * @param segmenten de uitkomst van `useSegments()`: het eerste en tweede segment tellen.
  */
 export function useRoutebestemming(segmenten: readonly string[]): Bestemming {
   const { session, loading: sessieLaadt } = useSession();
-  const { profiel, loading: profielLaadt, error: profielFout, netAfgerond, afrondenVoorbij } =
+  const { profiel, loading: profielLaadt, error: profielFout, naAfronden, afrondenVoorbij } =
     useProfiel();
   const [wortel = '', tak = ''] = segmenten;
 
   const voorbij = wortel !== 'onboarding' || tak === 'vragenlijst';
   useEffect(() => {
-    if (netAfgerond && voorbij) afrondenVoorbij();
-  }, [netAfgerond, voorbij, afrondenVoorbij]);
+    if (naAfronden !== null && voorbij) afrondenVoorbij();
+  }, [naAfronden, voorbij, afrondenVoorbij]);
 
   return bestemmingVoor({
     heeftSessie: session !== null,
@@ -47,6 +46,6 @@ export function useRoutebestemming(segmenten: readonly string[]): Bestemming {
     isOnboarded: isOnboarded(profiel),
     wortel,
     tak,
-    netAfgerond,
+    naAfronden,
   });
 }

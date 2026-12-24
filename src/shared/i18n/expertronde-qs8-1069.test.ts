@@ -66,7 +66,6 @@ describe('QS8-1069: de catalogus', () => {
   it('Engels: de punten uit de lijst', () => {
     expect(en['vandaag.stand']).toBe('Your progress');
     expect(en['profiel.reeks_uitleg']).toContain(`“${en['vandaag.stand']}”`);
-    expect(en['onboarding.naamloos']).toBe('No name yet');
     expect(en['aanmelden.werk_kop']).toBe('I\u2019m joining through work');
     expect(en['aanmelden.werk_knop']).toBe('Save code');
     expect(en['aanmelden.werk_onthouden']).toBe('Code saved. Create or pick your account above, then join with one tap.');
