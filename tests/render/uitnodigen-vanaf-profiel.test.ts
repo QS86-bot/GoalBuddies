@@ -46,7 +46,8 @@ vi.mock('@/modules/buddies', async () => ({
   profielTabs: () => ['voltooiingen'],
   isEigenTab: () => false,
 }));
-vi.mock('@/schermen/profiel', () => ({ DezeWeek: () => null }));
+// BlokkeerKnop staat sinds QS8-1075 ook op het profiel (naad batch R4d).
+vi.mock('@/schermen/profiel', () => ({ DezeWeek: () => null, BlokkeerKnop: () => null }));
 
 const groep = (legtVast: boolean) => ({ group_id: 'g-1', naam: 'Zondaglopers', legt_vast: legtVast });
 const verzonden = () => db.aanroepen.filter((a) => a.naam === 'nodig_uit_voor_groep').map((a) => a.args);

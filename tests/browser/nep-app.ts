@@ -53,10 +53,11 @@ export interface Context {
   routeWebSocket: (p: RegExp, f: () => void) => Promise<void>;
   addInitScript: (f: (s: string) => void, arg: string) => Promise<void>;
   newPage: () => Promise<Pagina>;
+  on: (soort: 'request', f: (v: Verzoek & { postData: () => string | null }) => void) => void;
   close: () => Promise<void>;
 }
 export interface Browser {
-  newContext: (o: { locale: string; viewport: { width: number; height: number }; colorScheme?: 'light' | 'dark' }) => Promise<Context>;
+  newContext: (o: { locale: string; viewport: { width: number; height: number }; colorScheme?: 'light' | 'dark'; timezoneId?: string }) => Promise<Context>;
   close: () => Promise<void>;
 }
 export type Pw = { chromium: { launch: (o?: { args?: string[] }) => Promise<Browser> } };
