@@ -124,6 +124,9 @@ export const nl = {
   // ⚠️ Migratie 0387 (QS8-926, B66). Over de groep: geen {naam}, geen titel, geen week.
   'systeembericht.approval_required_on': 'Een voltooiing in deze groep vraagt weer om goedkeuring van een buddy.',
   'systeembericht.approval_required_off': 'Een voltooiing in deze groep vraagt niet meer om goedkeuring van een buddy.',
+  // ⚠️ Migratie 0438 (QS8-1048, besluit A). De persoon en de gebeurtenis: geen regel, geen getal, geen week.
+  'systeembericht.approval_rule_changed':
+    '{naam} heeft de goedkeuringsregel van deze groep veranderd. Een week die al ingediend is, houdt de regel van toen.',
   'systeembericht.organisatie_gearchiveerd': '{actor} heeft de organisatie gearchiveerd.',
   'systeembericht.organisatie_gearchiveerd_zonder_naam': 'Een beheerder heeft de organisatie gearchiveerd.',
 
@@ -1156,7 +1159,7 @@ export const nl = {
   'uiterlijk.dichtheid_ruim': 'Ruim',
   'uiterlijk.dichtheid_compact': 'Compact',
   'uiterlijk.emoji_kop': 'Emoji op prestaties',
-  'uiterlijk.emoji_uitleg': 'Geldt alleen voor de emoji op prestatiekaarten, die later komen. Emoji die je zelf typt blijven altijd staan.',
+  'uiterlijk.emoji_uitleg': 'Geldt alleen voor de emoji op je prestatiekaarten. Emoji die je zelf typt, blijven altijd staan.',
   'uiterlijk.emoji_aan': 'Aan',
   'uiterlijk.emoji_uit': 'Uit',
   'uiterlijk.voorvertoning_label': 'Voorvertoning van je uiterlijk',
@@ -1197,7 +1200,7 @@ export const nl = {
   'prestaties.deel_uitleg': 'Kies één groep. Alle leden van die groep zien dan in de chat dat jij deze prestatie hebt: alleen de naam ervan, geen XP of niveau. Elke prestatie kun je één keer per groep delen, en per dag kun je er een beperkt aantal delen. Een gedeeld bericht kun je niet meer terughalen.',
   'prestaties.deel_groep': 'Deel met {groep}',
   'prestaties.deel_geen_groep': 'Je zit nog in geen groep om mee te delen.',
-  'prestaties.deel_geen_groep_uitleg': 'Maak of join eerst een groep via het tabblad Groepen. Daarna kun je hier delen.',
+  'prestaties.deel_geen_groep_uitleg': 'Maak eerst een groep of word lid van een groep via het tabblad Groep. Daarna kun je hier delen.',
   'prestaties.deel_groep_label': '{naam}: deel met {groep}',
   'prestaties.deel_sluiten': 'Sluiten',
   'prestaties.deel_gelukt': 'Gedeeld met {groep}.',
@@ -1396,7 +1399,7 @@ export const nl = {
   'vandaag.eyebrow_week': 'WEEK VAN {datum}',
   'vandaag.eyebrow_deze': 'DEZE WEEK',
   'vandaag.coulance_titel': 'Je vorige week loopt nog even door',
-  'vandaag.coulance_tekst': 'Je nieuwe week is begonnen, maar je kunt de week van {datum} nog afsluiten. Dat venster duurt twaalf uur: zondagavond klaar, maandagochtend gelogd.',
+  'vandaag.coulance_tekst': 'Je nieuwe week is begonnen, maar je kunt de week van {datum} nog twaalf uur lang afsluiten.',
   'vandaag.leeg_titel': 'Nog geen weekdoelen',
   'vandaag.leeg_tekst': 'Een weekdoel is wat je deze week af wilt hebben. Geef het een vloer, de versie die je op je slechtste week nog haalt, en een plafond. De vloer halen telt: je reeks loopt door. Je maakt hem aan op het doel waar hij bij hoort.',
   'vandaag.weekdoel_toevoegen': 'Weekdoel toevoegen',
@@ -1502,7 +1505,7 @@ export const nl = {
   'beoordeling.laden_mislukt': 'De beoordelingen konden niet geladen worden.',
   'beoordeling.een_buddy': 'Een buddy',
   'beoordeling.vraag_nodig':
-    'Stel je vraag erbij. Zonder vraag weet je buddy niet wat hij moet aanvullen.',
+    'Stel je vraag erbij. Zonder vraag weet je buddy niet wat er aangevuld moet worden.',
   'beoordeling.al_beoordeeld': 'Je hebt deze week van je buddy al beoordeeld.',
   'beoordeling.mislukt': 'Beoordelen lukte niet. Ververs de lijst en probeer het opnieuw.',
   'beoordeling.bijdrage_laden': 'Je buddy-bijdrage kon niet geladen worden.',
@@ -1572,7 +1575,6 @@ export const nl = {
   'coach.woord.unreachable':
     'Dit is een moment om je streefdatum bij te stellen, niet om te stoppen. Wat je tot nu toe deed, blijft staan.',
   'coach.titel': 'De Doelcoach',
-  'coach.vastgelopen': 'De Doelcoach liep vast.',
   // Een doel uit één zin — QS8-201.
   'plan.titel': 'Wat wil je bereiken?',
   'plan.eyebrow': 'Nieuw doel',
@@ -1582,6 +1584,8 @@ export const nl = {
   'plan.wanneer': 'Wanneer wil je het bereikt hebben?',
   'plan.wanneer_hint': 'Een datum. Je kunt hem later nog verzetten.',
   'plan.maak': 'Maak mijn plan',
+  'plan.ontbreekt_zin': 'Schrijf minstens drie tekens.',
+  'plan.ontbreekt_datum': 'Kies nog een datum.',
   // QS8-965: eerst de vraag, dan pas de AI.
   'plan.toestemming_kop': 'Mag een AI je plan maken?',
   'plan.toestemming_tekst':
@@ -1608,6 +1612,9 @@ export const nl = {
   'samen.nieuwe_groep': 'Nieuwe groep maken',
   'samen.overslaan': 'Nu even niet',
   'samen.klaar': 'Klaar',
+  'samen.geen_doel_titel': 'Doel niet gevonden',
+  'samen.geen_doel_tekst': 'Dit doel bestaat niet of niet meer. Kies bij je doelen het doel dat je wilt delen.',
+  'samen.naar_doelen': 'Naar je doelen',
   'samen.gekoppeld': 'Gedeeld met {naam}',
   'samen.gekoppeld_tekst': 'Stuur de uitnodigingslink naar wie je erbij wilt. Wie hem opent, komt in deze groep terecht.',
   'samen.deel': 'Uitnodigingslink delen',
@@ -1628,6 +1635,11 @@ export const nl = {
     'Je doel staat, maar de stappen zijn niet opgeslagen. Voeg ze zelf toe of laat de coach het opnieuw proberen.',
   'coach.plan_zonder_weekdoel':
     'Je doel en je stappen staan. Alleen het weekdoel is niet opgeslagen. Kies zelf wat je deze week doet.',
+  'aifout.vastgelopen': 'De coach kwam er even niet uit. Probeer het opnieuw, of vul je doel zelf in.',
+  'aifout.zonder_toestemming': 'Geef eerst aan of dit doel over je gezondheid of een verslaving gaat. Er is niets naar de AI gestuurd.',
+  'aifout.toestemming_nodig': 'Dit doel gaat over je gezondheid of een verslaving. De AI helpt alleen als jij dat goedvindt. Er is niets naar de AI gestuurd.',
+  'aifout.antwoord_onleesbaar': 'We konden niet nakijken of dit doel naar de AI mag. Er is niets naar de AI gestuurd. Probeer het later opnieuw.',
+  'aifout.onbekende_soort': 'Deze aanvraag hoort niet bij de Doelcoach. Er is niets naar de AI gestuurd.',
   'coach.daglimiet': 'De Doelcoach heeft vandaag genoeg voor je gedaan. Morgen kan het weer. Je kunt intussen zelf mijlpalen toevoegen.',
   'coach.eyebrow': 'ZES VRAGEN',
   'coach.zes_vragen': 'Zes vragen, en je mag ze allemaal overslaan. Hoe meer je invult, hoe beter de mijlpalen bij jou passen, maar overslaan werkt gewoon.',
@@ -2140,7 +2152,7 @@ export const nl = {
     'Zet hier de dingen neer die je niet wilt vergeten. Een taak telt niet mee ' +
     'voor je punten of je reeks; dat blijft de week.',
   'lijst.prive_uitleg':
-    'Een taak is prive tot je hem zelf deelt. Wat je niet deelt, ziet niemand in ' +
+    'Een taak is privé tot je hem zelf deelt. Wat je niet deelt, ziet niemand in ' +
     'je groep.',
   'lijst.van_totaal': '{aantal} van {totaal}',
   'lijst.meer_laden': 'Meer laden',
@@ -2178,7 +2190,7 @@ export const nl = {
     'Je zit nog in geen enkele groep, dus er is niemand om iets mee te delen.',
   'lijst.deel_uitleg':
     'Wat je deelt, ziet alleen de groep die je kiest. De rest van je lijst blijft ' +
-    'prive, en je kunt het altijd terugdraaien. ' +
+    'privé, en je kunt het altijd terugdraaien. ' +
     'Je datum ziet de groep nooit.',
   'lijst.omschrijving_label': 'Omschrijving',
   'lijst.omschrijving_toevoegen': 'Omschrijving',
@@ -2262,6 +2274,8 @@ export const nl = {
   'deadline.geen_lid': 'Je bent geen lid van deze groep.',
   'deadline.niet_gekoppeld': 'Dit doel is niet aan deze groep gekoppeld.',
   'deadline.argument_leeg': 'Schrijf één zin over wat er veranderd is.',
+  'deadline.bevestiging_nodig':
+    'Bevestig eerst dat je dit doel met deze groep deelt. Tot dan ziet je groep het niet, en kan niemand erop beslissen.',
   'deadline.geen_beslisser':
     'Je bent het enige lid van deze groep, dus niemand kan dit verzoek goedkeuren. ' +
     'Nodig eerst iemand uit, of kies een groep waar een buddy in zit. ' +
@@ -2375,7 +2389,7 @@ export const nl = {
   'nieuwdoel.identiteit': 'Wie word je als dit lukt?',
   'nieuwdoel.identiteit_hint':
     'Optioneel, maar dit is de vraag die je er over vier maanden nog doorheen sleept.',
-  'nieuwdoel.identiteit_voorbeeld': 'Iemand die schrijft, en niet iemand die wil schrijven',
+  'nieuwdoel.identiteit_voorbeeld': 'Iemand die schrijft',
   'nieuwdoel.streefdatum': 'Streefdatum',
   'nieuwdoel.streefdatum_hint':
     'Moet in de toekomst liggen. Je kunt hem later verzetten, maar dat wordt bijgehouden.',
@@ -2634,8 +2648,8 @@ export const nl = {
   //    straf" zou dus iets beloven wat de app niet levert, en dat is bij een
   //    commitment device domeinregel 5. Zeg wat waar is: vertel het hem zelf.
   'straf.persoon_uitleg':
-    'Tot je streefdatum verstrijkt ziet deze persoon niets. Daarna mag hij je straf lezen ' +
-    'en krijgt hij er een melding van, tenzij hij dat soort meldingen heeft uitgezet.',
+    'Tot je streefdatum verstrijkt ziet deze persoon niets. Daarna mag deze persoon je straf ' +
+    'lezen en krijgt er een melding van, tenzij dat soort meldingen uit staat.',
   'straf.verder': 'Verder',
   'straf.jouw_groep': 'je groep',
   // QS8-698, besluit van Quinten 20-11-2026: drie vaste regels en één knop, in de vorm van de weekbelofte.
@@ -2662,6 +2676,7 @@ export const nl = {
   //    niet doet. "Gebroken" is de definitie van domeinregel 11 (0313), in gewone
   //    taal: een gemiste week zonder weekpas, en niets afgerond.
   'belofte.knop': 'Een weekbelofte doen',
+  'belofte.bekijk': 'Bekijk je weekbelofte',
   // QS8-762 — de verwijzing boven de doelenlijst. Een uitnodiging en geen verzoek: ze
   // zegt dat er een keuze is, niet dat er iets moet, en ze belooft niets over wat er daarna gebeurt.
   'belofte.verwijzing.tekst':
@@ -2924,7 +2939,6 @@ export const nl = {
   'weekcoach.lukte_niet': 'Dat lukte niet',
   'weekcoach.geen_weekdoelen':
     'De coach kwam niet met bruikbare stappen. Elke stap moet een vloer én een plafond hebben, en die waren er niet.',
-  'weekcoach.vastgelopen': 'De coach liep vast. Probeer het zo nog eens.',
   'weekcoach.te_lang': 'Dit duurt langer dan verwacht. Probeer het zo nog eens.',
   'weekcoach.zelf_toevoegen': 'Zelf een weekdoel maken',
   'weekcoach.opnieuw': 'Opnieuw proberen',
@@ -3098,7 +3112,7 @@ export const nl = {
   'beoordelen.verouderd': 'Er is intussen iets veranderd in de lijst.',
   'beoordelen.verversen': 'Lijst verversen',
   'beoordelen.vorige': 'Vorige',
-  'beoordelen.meer_laden': 'Meer laden',
+  'beoordelen.meer_laden': 'Volgende',
   'groepscherm.wie_meedoen': 'Wie er meedoen',
   'groepscherm.meer_tijd': 'Een buddy vraagt om meer tijd',
   'coach.poging_telt': 'Elke poging telt mee in wat de Doelcoach vandaag nog voor je kan doen.',
@@ -3326,6 +3340,7 @@ export const nl = {
   'tellers.vangnet': 'Vangnet',
   'tellers.vangnet_uitleg': 'weekpassen, over al je doelen',
   'tellers.vangnet_uitleg_nul': 'nog geen weekpas',
+  'tellers.vangnet_uitleg_een': 'weekpas, over al je doelen',
   'tellers.reeks': 'Reeks',
   'tellers.reeks_uitleg': 'weken op rij',
   'tellers.reeks_uitleg_een': 'week',

@@ -46,6 +46,8 @@ export function vraagRedenen(): Readonly<Record<string, string>> {
     //    die zegt "het versturen lukte niet" — dat is precies de verkeerde
     //    uitleg: er is niets misgegaan, er is alleen niemand die ja kan zeggen.
     geen_beslisser: t('deadline.geen_beslisser'),
+    // QS8-1052: een gezondheidsdoel dat voor deze groep niet bevestigd is, ziet de groep niet.
+    bevestiging_nodig: t('deadline.bevestiging_nodig'),
     // ⚠️ Deze stond er niet sinds 0170 hem toevoegde (QS8-293), dus een datum
     //    in het verleden las als een technische storing.
     datum_in_verleden: t('deadline.datum_in_verleden'),

@@ -6,6 +6,7 @@ import { daysBetween, localDateIn } from '../_shared/time/zoned.ts';
 import { meld } from '../_shared/melden.ts';
 import { metCors } from '../_shared/cors.ts';
 import {
+  BUDGET_OP,
   doelVoorDeAi,
   leestHetAntwoord,
   planVoorDeAi,
@@ -859,36 +860,18 @@ function kostenvelden(verbruik: Verbruik) {
 }
 
 /**
- * Wat de gebruiker leest als het dagbudget op is — QS8-1004.
- *
- * ⚠️ Dezelfde zin als `coach.daglimiet` in de app, die `vraag_ai_job()` bij een
- *    geweigerde aanvraag oplevert. Deze functie kan de catalogus niet importeren;
- *    `tests/beloftes/doelcoach-budget.test.ts` houdt de twee gelijk.
- */
-const BUDGET_OP = {
-  nl: 'De Doelcoach heeft vandaag genoeg voor je gedaan. Morgen kan het weer. Je kunt intussen zelf mijlpalen toevoegen.',
-  en: 'The Goal Coach has done enough for you today. It resets tomorrow. In the meantime you can add milestones yourself.',
-} as const;
-
-/**
  * Zet een job die van de database niet mocht starten op `failed`, met de reden.
  *
  * ⚠️ Bleef hij op `queued` staan, dan keek het scherm twee minuten naar een job die
  *    nooit loopt en zei daarna dat het te lang duurde.
  */
 async function meldBudgetOp(alsSysteem: Systeemclient, job: AiJob): Promise<Response> {
-  const { data: profiel } = await alsSysteem
-    .from('profiles')
-    .select('locale')
-    .eq('id', job.user_id)
-    .maybeSingle();
-  const taal = (profiel as { locale?: string | null } | null)?.locale === 'en' ? 'en' : 'nl';
-
+  // ⚠️ Een code en geen zin (QS8-1061): de app vertaalt hem met `aiFoutmelding()` naar `coach.daglimiet`.
   const { error } = await alsSysteem
     .from('ai_jobs')
     .update({
       status: 'failed',
-      error: BUDGET_OP[taal],
+      error: BUDGET_OP,
       cost_cents: 0,
       finished_at: new Date().toISOString(),
     })

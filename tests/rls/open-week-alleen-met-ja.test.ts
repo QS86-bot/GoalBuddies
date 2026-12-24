@@ -124,9 +124,11 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'open-we
 
     it('een beschermde groep ziet hem nooit, ook niet met een ja', async () => {
       await koppelAan(dicht);
-      expect(await statussen(anna, doel)).toEqual(['approved', 'pending']);
+      // Alleen `pending`: de weken hier liggen in het verleden, en sinds 0434 (QS8-1041) ziet een groepsgenoot in een
+      // beschermde groep een oudere `approved` niet meer. Wat wacht, ziet hij wel: dat is de rij die hij wél ziet.
+      expect(await statussen(anna, doel)).toEqual(['pending']);
       await antwoord(bram, dicht, 'ja');
-      expect(await statussen(anna, doel)).toEqual(['approved', 'pending']);
+      expect(await statussen(anna, doel)).toEqual(['pending']);
     }, TEST_TIMEOUT);
 
     it.each([

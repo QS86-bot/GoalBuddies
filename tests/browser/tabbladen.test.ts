@@ -9,6 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { htaccessInhoud } from '../../scripts/deploy-web.mjs';
 import { beantwoord } from '../../scripts/htaccess-routering.mjs';
 import { bouwIsOuderDanBron } from '../../scripts/prerender-controle.mjs';
+import { dsnReden } from './dsn';
 
 import { CHROMIUM_VLAGGEN } from './lettertype';
 
@@ -72,6 +73,7 @@ function heeftExport(): boolean {
     statSync(join(EXPORT, 'index.html'));
     const achterstand = bouwIsOuderDanBron(EXPORT);
     if (achterstand > 0) reden = `de export is ${Math.round(achterstand / 1000)} s ouder dan app/ of src/; bouw opnieuw`;
+    reden = reden ?? dsnReden(EXPORT);
   } catch {
     reden = 'geen export (bouw met `npm run build`)';
   }

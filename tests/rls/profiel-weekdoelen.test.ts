@@ -200,7 +200,7 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'profiel
       psql(`delete from goals where id = '${d}'`);
     }, TEST_TIMEOUT);
 
-    it('één onbevestigd of onbeantwoord doel verbergt alle weken, en wijst dus niets aan', async () => {
+    it('één gezondheidsdoel zonder bevestiging verbergt alle weken, een onbeantwoord doel niet (0436)', async () => {
       const d = await doel('Gevoelig', [G, H]);
       week(d, 'gevoelig');
       const zet = (sql: string) => psql(`set session_replication_role = replica; ${sql}`);
@@ -219,7 +219,8 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'profiel
       expect(await ziet(), 'antwoord nee').toEqual(alles);
 
       zet(`delete from doel_gevoeligheid where goal_id = '${d}'`);
-      expect(await ziet(), 'nog geen antwoord').toEqual([]);
+      // QS8-1052, besluit Quinten 23-12-2026 (1): een onbeantwoord doel telt niet mee (0436). Tot dan verborg het alles.
+      expect(await ziet(), 'nog geen antwoord').toEqual(alles);
 
       zet(`insert into doel_gevoeligheid (goal_id, user_id, antwoord) values ('${d}', '${anna.id}', 'ja')`);
       expect(await ziet(), 'een later ja').toEqual([]);
@@ -239,7 +240,7 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'profiel
       psql(`delete from goals where id = '${d}'`);
     }, TEST_TIMEOUT);
 
-    it('wacht er één doel, dan staat er in geen enkele groep nog een week, voor welke kijker ook', async () => {
+    it('wacht er één doel, dan staat er voor wie die groep deelt in geen enkele groep nog een week (0436, besluit V7-A)', async () => {
       const K = await groep('Pweek K', anna, [bram, cor]);
       await antwoord(anna, K, 'ja');
       const inBeide = await doel('In beide', [G, K]);
@@ -253,7 +254,9 @@ describe.runIf(rlsTestsConfigured && stackBeschikbaarOfFaal('select 1', 'profiel
 
       // Bleef "alleen K" staan terwijl "in beide" verdween, dan was uit te rekenen dat er in G iets wacht, en wat.
       psql(`set session_replication_role = replica; update doel_gevoeligheid set antwoord = 'ja' where goal_id = '${enige}'`);
-      for (const kijker of [bram, cor, anna]) expect(await titels(kijker, anna)).toEqual([]);
+      for (const kijker of [bram, anna]) expect(await titels(kijker, anna), 'wie G deelt: niets').toEqual([]);
+      // Besluit Quinten 23-12-2026 (V7, antwoord A): Cor zit niet in G en ziet dus niets veranderen.
+      expect((await titels(cor, anna)).sort(), 'Cor deelt G niet').toEqual(['alleen K', 'in beide']);
 
       psql(`delete from goals where id in ('${inBeide}', '${alleenK}', '${enige}')`);
     }, TEST_TIMEOUT);

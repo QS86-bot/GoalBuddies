@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import {
+  aiFoutmelding,
   fetchJob,
   haalbaarheidUit,
   mijlpalenUit,
@@ -451,7 +452,7 @@ function Genereren({
       if (job.status === 'failed') {
         setStand({
           fase: 'mislukt',
-          melding: job.error ?? t('coach.vastgelopen'),
+          melding: aiFoutmelding(job.error),
         });
         return;
       }

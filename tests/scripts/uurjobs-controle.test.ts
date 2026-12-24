@@ -89,17 +89,15 @@ describe('uurjobsUit', () => {
     //    bewaakt met dezelfde grens als `hoofdrun:stand` gebruikt. Haal je hem uit
     //    deze lijst, dan leest niemand zijn runlijst meer.
     //
-    // ⚠️ `rollover.yml` en `notificaties.yml` staan sinds 11-12-2026 op */6 (stap 11
-    //    van `docs/DEPLOY.md` §2.10, QS8-835): ze zijn het reservenet achter `pg_cron`
-    //    en worden bewaakt door `reservejobsUit`, niet hier.
-    // ⚠️ `koppelen.yml` staat nog elk uur tot de uitrol van 0351 (QS8-839): stap 6
-    //    van §2.11 zet hem daarna op */6.
-    expect(uurjobsUit(echteWorkflows())).toEqual(['advisories.yml', 'koppelen.yml']);
+    // ⚠️ `rollover.yml`, `notificaties.yml` (stap 11 van `docs/DEPLOY.md` §2.10,
+    //    QS8-835) en `koppelen.yml` (stap 6 van §2.11, QS8-839) staan op */6: ze
+    //    zijn het reservenet achter `pg_cron` en worden bewaakt door
+    //    `reservejobsUit`, niet hier.
+    expect(uurjobsUit(echteWorkflows())).toEqual(['advisories.yml']);
   });
 
   // ⚠️ De minuten van Actions (QS8-126): de koppelpas vuurt op minuut 45, en
-  //    niet vaker dan elk uur (QS8-790, AC 2). Tot de uitrol van 0351 is dat elk
-  //    uur; stap 6 van `docs/DEPLOY.md` §2.11 zet hem daarna op */6 (QS8-839).
+  //    als reservenet elke zes uur (QS8-839, stap 6 van `docs/DEPLOY.md` §2.11).
   //    Een andere minuut botst met `rollover` (:00) of `notificaties` (:30) op
   //    dezelfde `max_connections`.
   it('plant de koppelpas precies één keer, op minuut 45', () => {
@@ -107,7 +105,7 @@ describe('uurjobsUit', () => {
       .split('\n')
       .map((r) => /^\s*-?\s*cron:\s*['"]?([^'"#]+?)['"]?\s*(#.*)?$/.exec(r)?.[1])
       .filter((c): c is string => c !== undefined);
-    expect(crons).toEqual(['45 * * * *']);
+    expect(crons).toEqual(['45 */6 * * *']);
   });
 
   // De naad tussen register en bestand: staat een workflow in
@@ -224,11 +222,11 @@ describe('bewaakteJobsUit — elke job zijn eigen grens', () => {
       alleenMain: false,
       verwacht7d: 28,
     });
-    // QS8-790/839: de koppelpas staat tot de uitrol van 0351 elk uur op GitHub.
+    // QS8-839: de koppelpas is sinds stap 6 van §2.11 een reservejob.
     expect(jobs.find((j) => j.naam === 'koppelen.yml')).toMatchObject({
-      soort: 'uurjob',
-      drempelUur: GETOLEREERDE_VERTRAGING_UUR,
-      verwacht7d: 168,
+      soort: 'reservejob',
+      drempelUur: GETOLEREERDE_VERTRAGING_RESERVE_UUR,
+      verwacht7d: 28,
       alleenMain: false,
     });
     // En de vorm los aangeboden:
@@ -467,14 +465,14 @@ describe('hoofd — de uitslag voor de echte workflows', () => {
     expect(code).toBe(0);
     expect(uit.join('\n')).toContain('6 geplande job(s) hebben binnen hun grens');
     expect(uit.join('\n')).toContain('browsertest.yml (72 u)');
-    expect(uit.join('\n')).toContain('koppelen.yml (12 u)');
+    expect(uit.join('\n')).toContain('koppelen.yml (72 u)');
     expect(uit.join('\n')).toContain('netproef.yml (72 u)');
     expect(fout).toEqual([]);
   });
 
   it('wordt rood als alleen advisories uitblijft, en noemt die bij naam', async () => {
-    // ⚠️ Sinds QS8-835 is advisories de enige uurjob op GitHub; rollover en
-    //    notificaties zijn daar het reservenet (72 u), zie hieronder.
+    // ⚠️ Advisories is de enige uurjob op GitHub; rollover, notificaties en
+    //    koppelen zijn daar het reservenet (72 u), zie hieronder.
     const haal = async (naam: string) => (naam === 'advisories.yml' ? [succes(30)] : [succes(2)]);
     const code = await meetHoofd(echteWorkflows, haal, NU);
     expect(code).toBe(1);
@@ -639,13 +637,12 @@ describe('de bewaker zelf', () => {
 });
 
 describe('reservejobsUit — QS8-835', () => {
-  it('vindt in de echte map precies het reservenet: rollover en notificaties op */6 sinds stap 11', () => {
+  it('vindt in de echte map precies het reservenet: de drie jobs van pg_cron op */6', () => {
     const alle = echteWorkflows();
-    expect(reservejobsUit(alle)).toEqual(['notificaties.yml', 'rollover.yml']);
+    expect(reservejobsUit(alle)).toEqual(['koppelen.yml', 'notificaties.yml', 'rollover.yml']);
     expect(alle['rollover.yml']).toMatch(/^\s*- cron: '0 \*\/6 \* \* \*'$/m);
     expect(alle['notificaties.yml']).toMatch(/^\s*- cron: '30 \*\/6 \* \* \*'$/m);
-    // De koppelpas staat tot de uitrol van 0351 nog elk uur (QS8-839).
-    expect(alle['koppelen.yml']).toMatch(/^\s*- cron: '45 \* \* \* \*'$/m);
+    expect(alle['koppelen.yml']).toMatch(/^\s*- cron: '45 \*\/6 \* \* \*'$/m);
   });
 
   it('vindt een workflow die elke zes uur draait, zoals het reservenet na stap 11', () => {

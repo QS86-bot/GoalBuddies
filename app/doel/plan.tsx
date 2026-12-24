@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import {
+  aiFoutmelding,
   fetchJob,
   onvolledigMelding,
   pasPlanToe,
@@ -31,7 +32,7 @@ import {
   Knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
-import { AiToestemming } from '@/schermen/doel';
+import { AiToestemming, eersteOntbrekendeStap } from '@/schermen/doel';
 import { GevoeligKeuzeVeld, type GevoeligKeuze } from '@/schermen/doel/GevoeligheidsVraag';
 import { MetProfiel } from '@/schermen/profiel';
 import type { AiToestemming as Toestemming } from '@/shared/aitoestemming';
@@ -106,7 +107,7 @@ export default function PlanUitEenZin() {
       }
 
       if (job.status === 'failed') {
-        setStand({ fase: 'mislukt', melding: job.error ?? t('coach.vastgelopen') });
+        setStand({ fase: 'mislukt', melding: aiFoutmelding(job.error) });
         return;
       }
     }
@@ -176,7 +177,9 @@ export default function PlanUitEenZin() {
     router.replace(naEenNieuwDoel(uitkomst.waarde.goalId, klacht === null && uitkomst.waarde.antwoordBewaard));
   }
 
-  const magVragen = zin.trim().length >= 3 && datum.trim() !== '' && stand.fase !== 'bezig';
+  // ⚠️ De gezondheidsvraag telt hier niet mee: met "ja" vraagt `AiToestemming` zelf, en die kent `magVragen`.
+  const ontbreekt = eersteOntbrekendeStap(zin, datum, gevoelig);
+  const magVragen = (ontbreekt === null || ontbreekt === 'gevoelig.kies_eerst') && stand.fase !== 'bezig';
 
   return (
     <Screen title={t('plan.titel')} eyebrow={t('plan.eyebrow')} terug={{ naar: '/doelen' }}>
@@ -216,7 +219,6 @@ export default function PlanUitEenZin() {
                   startDag={profiel.week_start_day as Weekday}
                   vandaag={localDateIn(profiel.tz, now())}
                   min={addDays(localDateIn(profiel.tz, now()), 1)}
-                  optioneel
                 />
               )}
             </Card>
@@ -276,6 +278,9 @@ export default function PlanUitEenZin() {
                 </Button>
               </Card>
             ) : null}
+
+            {/* ⚠️ Een uitgeschakelde knop zegt waarom (QS8-1061, punt 9): de eerste stap die nog ontbreekt. */}
+            {ontbreekt === null || stand.fase === 'bezig' ? null : <Caption>{t(ontbreekt)}</Caption>}
 
             {gevoelig === 'ja' ? null : (
               <Button

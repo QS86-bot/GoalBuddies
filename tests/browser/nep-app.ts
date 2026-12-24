@@ -7,10 +7,13 @@ import { htaccessInhoud } from '../../scripts/deploy-web.mjs';
 import { beantwoord } from '../../scripts/htaccess-routering.mjs';
 import { bouwIsOuderDanBron } from '../../scripts/prerender-controle.mjs';
 
+import { dsnReden } from './dsn';
+
 /**
  * De echte webexport met een nagebootste Supabase erachter, voor een browsertest — QS8-950.
  *
- * Er gaat geen enkel verzoek de machine uit en de sessie is verzonnen. Zonder verse
+ * Verzoeken naar buiten worden afgebroken en de sessie is verzonnen. Die onderschepping is niet waterdicht
+ * (QS8-1057), daarom laadt geen test een export met een Sentry-DSN. Zonder verse
  * export meet een test niets en zegt hij dat; met zijn omgevingsvariabele gezet werpt
  * hij dan, zodat een run die beweert te meten niet stil kan overslaan.
  *
@@ -66,6 +69,7 @@ export function zoekExport(variabele: string, genoemd: string | undefined): stri
     statSync(join(map, 'index.html'));
     const achterstand = bouwIsOuderDanBron(map);
     if (achterstand > 0) reden = `de export is ${Math.round(achterstand / 1000)} s ouder dan app/ of src/; bouw opnieuw`;
+    reden ??= dsnReden(map);
   } catch {
     reden = 'geen export (bouw met `npm run build`)';
   }
