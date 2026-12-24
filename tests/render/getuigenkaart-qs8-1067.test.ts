@@ -15,6 +15,8 @@ import { renderScherm, ruimAllesOp } from './scherm';
  * ⚠️ Getoetst op de sleutel én de catalogus (regel 18, vraag 4): de zinnen komen uit `t()`, de woorden zelf legt
  *    `src/shared/i18n/expertronde-qs8-1067.test.ts` vast.
  */
+// QS8-1065: de kaart na het indienen leest de meldingenstand, en die trekt expo-notifications mee.
+vi.mock('@/modules/notifications/expo-bron', () => ({ expoPush: {} }));
 vi.mock('expo-image-picker', () => ({}));
 vi.mock('expo-image-manipulator', () => ({}));
 vi.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
