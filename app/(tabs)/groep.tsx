@@ -8,7 +8,7 @@ import {
   type Lijstgroep,
 } from '@/modules/buddies';
 import { useTeBeoordelen } from '@/modules/completions';
-import { laadGroepenlijst, type Groepsectie } from '@/schermen/groep';
+import { GroepUitlegKaart, laadGroepenlijst, type Groepsectie } from '@/schermen/groep';
 import { AlleKlassementenKnop } from '@/schermen/klassementen';
 import { t } from '@/shared/i18n';
 import { space } from '@/shared/theme';
@@ -57,6 +57,9 @@ export default function GroepTab() {
 
   return (
     <Screen title={t('groepen.titel')} kop={<Paginakop titel={t('groepen.titel')} acties={<Kopacties toonAanmaken={groepen?.length !== 0} toonKlassementen={(groepen?.length ?? 0) > 0} />} />}>
+      {/* Eenmalig (QS8-1063). Tijdens laden en na een mislukte eerste beurt is `groepen` er niet, dus dan staat hij er niet. */}
+      {groepen?.length === 0 ? <GroepUitlegKaart /> : null}
+
       {/*
         ⚠️ Sinds QS8-148 staat deze kaart óók op het hoofdscherm, uit één
            component met één hook. Twee kopieën zouden na de eerste wijziging

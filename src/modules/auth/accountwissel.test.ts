@@ -93,9 +93,9 @@ describe('ProfielProvider na een wissel van A naar B', () => {
     await als(B);
     await act(async () => {
       zetVanA(profiel(A));
-      afrondenVanA(profiel(A), { vragenlijst: true });
+      afrondenVanA(profiel(A), { na: '/doel/plan' });
     });
-    expect(nu()).toMatchObject({ profiel: { id: B }, netAfgerond: false });
+    expect(nu()).toMatchObject({ profiel: { id: B }, naAfronden: null });
   });
 
   it('en een eigen opslag telt wel', async () => {

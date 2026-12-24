@@ -2204,6 +2204,12 @@ het live zetten `/manifest.json` en `/sw.js` na op status én content-type — e
 
 De herhaalbare deploy zelf is QS8-100 en staat nog open.
 
+**Het beeld van het linkvoorbeeld (QS8-1063).** `public/linkvoorbeeld.png` (1200x630) is wat WhatsApp en
+mail bij een gedeelde link tonen. Opnieuw maken na een wijziging van tekst of kleur:
+`node scripts/maak-linkvoorbeeld.mjs` (vraagt Playwright met Chromium), en de PNG mee committen. De deploy
+eist `/linkvoorbeeld.png` met `image/png`. Crawlers bewaren het voorbeeld; een nieuwe versie komt daar
+niet vanzelf aan.
+
 ### De app-schil offline — QS8-916
 
 Sinds QS8-916 bewaart `public/sw.js` naast de push ook de **app-schil**: HTML,

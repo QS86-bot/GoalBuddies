@@ -23,7 +23,7 @@ import { EmptyState, Screen } from '@/shared/ui';
  *    `tests/beloftes/onbekende-route.test.ts` bewaken dat.
  *
  * ⚠️ Uitgelogd komt niemand hier: de `Routewacht` stuurt een onbekend adres door
- *    naar `/aanmelden`, net als elk ander afgeschermd adres.
+ *    naar `/welkom`, net als elk ander afgeschermd adres.
  */
 export default function NietGevonden() {
   useVolgTaal();

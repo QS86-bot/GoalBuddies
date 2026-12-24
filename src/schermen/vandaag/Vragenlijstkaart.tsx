@@ -8,10 +8,10 @@ import { Body, Button, Card, useVragenlijstkaartWeg, Sectie } from '@/shared/ui'
 import { toonVragenlijstkaart } from './vragenlijstkaart-vorm';
 
 /**
- * De kaart die de vragenlijst opent, voor wie hem oversloeg — QS8-805.
+ * De kaart die de vragenlijst opent, voor wie nog niets invulde — QS8-805.
  *
- * ⚠️ Een tweede ingang naar `/onboarding/vragenlijst`, naast het afronden van het
- *    profiel. De routewacht laat die route na de onboarding met rust
+ * ⚠️ De ingang naar `/onboarding/vragenlijst` na de onboarding: sinds K04 (QS8-1063)
+ *    komt de vragenlijst niet meer vanzelf na het profiel. De routewacht laat die route na de onboarding met rust
  *    (`NA_ONBOARDING_BEREIKBAAR`), dus de knop komt er ook aan.
  *
  * ⚠️ Op Vandaag onder de weekstrook en de tellers, boven de meldingen en de

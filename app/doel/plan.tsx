@@ -369,6 +369,8 @@ function PlanVoorstel({
           ) : (
             <>
               <Body>{plan.first_weekly_goal.title}</Body>
+              {/* Vloer en plafond zie je hier voor het eerst (QS8-1063, K69); domeinregel 8: moedig de vloer aan. */}
+              <Caption>{t('plan.vloer_uitleg')}</Caption>
               <Caption>{t('plan.vloer')}: {plan.first_weekly_goal.floor_text}</Caption>
               <Caption>{t('plan.plafond')}: {plan.first_weekly_goal.ceiling_text}</Caption>
             </>
