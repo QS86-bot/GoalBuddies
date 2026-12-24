@@ -31,6 +31,11 @@
 --      `beslis_lidmaatschapsverzoek()` uit 0317, `word_organisatielid()` uit 0316 en `maak_organisatie()` uit 0337 (stap 8, 9 en 10).
 --   5. `bevestigingen_van_mijn_weken()` opnieuw uit 0439, met haar `revoke` en `grant` (stap 11).
 --
+-- Stap 11 breidt de uitkomst van `bevestigingen_van_mijn_weken()` uit met `beoordelaar_bestaat`; deze twee regels
+-- uit 0439 komen terug met die kolom erbij (registerdrift, QS8-766):
+-- laat bewust vallen: returns table (weekly_goal_id uuid, naam text, avatar_url text, zin text, bevestigd_op timestamptz)
+-- laat bewust vallen: select r.weekly_goal_id, r.naam, r.avatar_url, r.zin, r.bevestigd_op
+--
 -- ---------------------------------------------------------------------------
 -- Waar dit vandaan komt
 -- ---------------------------------------------------------------------------
