@@ -1,6 +1,6 @@
 import { StyleSheet, Text as RNText, type TextProps } from 'react-native';
 
-import { useTheme } from '../theme';
+import { accentTekstKleur, useTheme } from '../theme';
 
 /**
  * De typografie van het Q-Projects navy-stelsel.
@@ -108,7 +108,7 @@ export function Caption({ children, muted = true, danger = false, waarschuwing =
 export function Eyebrow({ children, ...rest }: Omit<Props, 'muted'>) {
   const c = useTheme().colors;
   return (
-    <RNText style={[styles.eyebrow, { color: c.accent }]} {...rest}>
+    <RNText style={[styles.eyebrow, { color: accentTekstKleur(c) }]} {...rest}>
       {children}
     </RNText>
   );

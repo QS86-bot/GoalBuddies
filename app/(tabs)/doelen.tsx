@@ -25,6 +25,7 @@ import {
   Card,
   MilestoneProgress,
   RisicoBadge,
+  risicoLabel,
   risicoToon,
   Paginakop,
   Regel,
@@ -245,6 +246,7 @@ function DoelKaart({
       //    die zo lang meegaat.
       omschrijving={doel.identity_statement ? `\u201C${doel.identity_statement}\u201D` : null}
       onPress={onOpen}
+      metaLabel={doelMetaLabel(doel, categorie, risico, verstreken)}
       meta={
         <>
           {/*
@@ -269,6 +271,21 @@ function DoelKaart({
       <MilestoneProgress done={doel.milestones_done ?? 0} total={doel.milestones_total ?? 0} />
     </Regel>
   );
+}
+
+/**
+ * De meta van een doelregel als tekst, voor de schermlezer (QS8-1061 punt 26): gebied, risicostand, streefdatum en weken
+ * afgerond, in de volgorde van het scherm. De stip is voor hulpmiddelen verborgen; de stand staat dus hier.
+ */
+function doelMetaLabel(doel: DoelMetVoortgang, categorie: string, risico: Risico | null, verstreken: boolean): string {
+  return [
+    categorie,
+    risico === null ? null : risicoLabel(risico.stand),
+    t('doelen.streefdatum', { datum: toonDatum(doel.target_date ?? '', opmaaktaal()) }),
+    verstreken ? t('doelen.datum_verstreken') : tAantal('doelen.weken_afgerond', doel.weekly_approved ?? 0),
+  ]
+    .filter((deel) => deel !== null)
+    .join(', ');
 }
 
 const styles = StyleSheet.create({

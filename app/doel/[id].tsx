@@ -634,7 +634,7 @@ function DeadlineVerzetten({
       <Card nested>
         <Sectie
           symbool="deadline" kop={t('deadline.verzoek_loopt')}
-          hulp={t('deadline.verzoek_uitleg', { oud: verzoek.old_date, nieuw: verzoek.new_date })}
+          hulp={t('deadline.verzoek_uitleg', { oud: toonDatum(verzoek.old_date, opmaaktaal()), nieuw: toonDatum(verzoek.new_date, opmaaktaal()) })}
           hulpNormaal
         />
         <Card nested>

@@ -106,7 +106,7 @@ function gemetenStand() {
       }),
     );
   }
-  for (let i = 0; i < 153; i += 1) {
+  for (let i = 0; i < 156; i += 1) {
     rijen.push(
       bevinding({
         name: 'authenticated_security_definer_function_executable',
@@ -202,7 +202,7 @@ describe('beoordeel — wat er gevonden moet worden', () => {
     expect(onverwacht.at(0)?.detail).toContain('hoogstens 3');
   });
 
-  it('meldt een 154e definer-functie — het plafond staat op 153', () => {
+  it('meldt een 157e definer-functie — het plafond staat op 156', () => {
     const rijen = [
       ...gemetenStand(),
       bevinding({
@@ -213,8 +213,8 @@ describe('beoordeel — wat er gevonden moet worden', () => {
     const { onverwacht } = beoordeel(rijen, ALLOWLIST);
     expect(onverwacht).toHaveLength(1);
     expect(onverwacht.at(0)?.niveau).toBe('RATEL');
-    expect(onverwacht.at(0)?.detail).toContain('hoogstens 153');
-    expect(onverwacht.at(0)?.detail).toContain('154 keer');
+    expect(onverwacht.at(0)?.detail).toContain('hoogstens 156');
+    expect(onverwacht.at(0)?.detail).toContain('157 keer');
   });
 });
 
@@ -331,28 +331,44 @@ describe('de reden van het definer-plafond — elke functie bij naam', () => {
     'mijn_weken_zonder_termijn(p_weekly_goal_ids uuid[])',
   ];
 
+  /**
+   * 📏 Gemeten op 24-12-2026 om 08:20 UTC op productie (alleen lezen), na de uitrol van ronde 3 (0432–0438): 156,
+   *    per naam gelijk aan een lokale opbouw t/m 0438. Twee nieuw, en `profiel_doelen_van_lid` ging in 0436 van invoker
+   *    naar definer.
+   */
+  const ERBIJ_SINDS_24_12 = [
+    'groepsgenoot_zichtbare_weekdoelen()',
+    'koppeling_leesbaar(p_goal uuid, p_group uuid)',
+    'profiel_doelen_van_lid(p_user uuid, p_limit integer, p_offset integer)',
+  ];
+
   const rij = ALLOWLIST.find(
     (r) => r.regel === 'authenticated_security_definer_function_executable',
   );
 
-  it('telt 24 + 2 + 2 + 34 + 10 functies, het verschil tussen 81 en 153', () => {
+  it('telt 24 + 2 + 2 + 34 + 10 + 3 functies, het verschil tussen 81 en 156', () => {
     expect(new Set(ERBIJ_SINDS_18_11).size).toBe(24);
     expect(new Set(ERBIJ_SINDS_22_11).size).toBe(2);
     expect(new Set(ERBIJ_SINDS_06_12).size).toBe(2);
     expect(new Set(ERBIJ_SINDS_10_12).size).toBe(34);
     expect(new Set(ERBIJ_SINDS_23_12).size).toBe(10);
+    expect(new Set(ERBIJ_SINDS_24_12).size).toBe(3);
     expect(rij?.hoogstens).toBe(
       81 +
         ERBIJ_SINDS_18_11.length +
         ERBIJ_SINDS_22_11.length +
         ERBIJ_SINDS_06_12.length +
         ERBIJ_SINDS_10_12.length +
-        ERBIJ_SINDS_23_12.length,
+        ERBIJ_SINDS_23_12.length +
+        ERBIJ_SINDS_24_12.length,
     );
   });
 
-  it('noemt de productiemetingen van 153 en 143', () => {
-    expect(rij?.reden).toContain('Gemeten op 23-12-2026');
+  it('noemt de productiemetingen van 156, 153 en 143', () => {
+    expect(rij?.reden).toContain('Gemeten op 24-12-2026');
+    expect(rij?.reden).toContain('**156**');
+    for (const naam of ERBIJ_SINDS_24_12) expect(rij?.reden).toContain(naam.split('(')[0] + '(');
+    expect(rij?.reden).toContain('gemeten op 23-12-2026 om 20:27');
     expect(rij?.reden).toContain('**153**');
     expect(rij?.reden).toContain('**143**');
     for (const naam of ERBIJ_SINDS_23_12) expect(rij?.reden).toContain(naam.split('(')[0] + '(');
@@ -398,8 +414,8 @@ describe('beoordeel — de lijst rot ook de andere kant op', () => {
     ]);
   });
 
-  it('meldt een daling van 153 naar 152 — het plafond moet mee omlaag', () => {
-    // ⚠️ De ratel slaat twee kanten op: 153 mag, 154 niet (hierboven), en 152 is
+  it('meldt een daling van 156 naar 155 — het plafond moet mee omlaag', () => {
+    // ⚠️ De ratel slaat twee kanten op: 156 mag, 157 niet (hierboven), en 155 is
     //    "te ruim" zodat de vrijgekomen plek niet stil door de volgende
     //    definer-functie wordt opgevuld.
     const rijen = gemetenStand().slice(0, -1);
@@ -409,7 +425,7 @@ describe('beoordeel — de lijst rot ook de andere kant op', () => {
       expect.objectContaining({
         soort: 'te-ruim',
         sleutel: 'authenticated_security_definer_function_executable',
-        reden: expect.stringContaining('hoogstens 153 en komt nog 152 keer voor'),
+        reden: expect.stringContaining('hoogstens 156 en komt nog 155 keer voor'),
       }),
     ]);
   });

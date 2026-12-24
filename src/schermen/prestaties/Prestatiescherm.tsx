@@ -118,12 +118,21 @@ function Prestatierij({ p, tz }: { readonly p: Prestatie; readonly tz: string })
       style={styles.rij}
     >
       <Pictogram naam={p.pictogram} betekenis="prestatie" grootte={44} vergrendeld={!behaald} decoratief />
-      {emoji === null ? null : (
-        // ⚠️ Een apart, decoratief veld: verborgen voor schermlezers, de tekstnaam staat in de rij zelf.
-        <Text aria-hidden importantForAccessibility="no-hide-descendants" style={styles.emoji}>
-          {emoji}
-        </Text>
-      )}
+      {/*
+        ⚠️ Een kolom met een vaste breedte zolang de emoji aan staan, ook op een kaart zonder emoji (QS8-1061, punt 13).
+           Alleen een behaalde prestatie heeft er een, en zonder vaste kolom begon de tekst per kaart op een andere plek.
+           Staan ze uit, dan heeft geen enkele kaart er een en is er niets uit te lijnen. Het pictogram ervoor blijft altijd.
+      */}
+      {voorkeur.emoji ? (
+        <View style={styles.emojikolom} testID="prestatie-emojikolom">
+          {emoji === null ? null : (
+            // ⚠️ Een apart, decoratief veld: verborgen voor schermlezers, de tekstnaam staat in de rij zelf.
+            <Text aria-hidden importantForAccessibility="no-hide-descendants" style={styles.emoji}>
+              {emoji}
+            </Text>
+          )}
+        </View>
+      ) : null}
       <View style={styles.tekst}>
         <Body>{naam}</Body>
         <Caption>{badgeUitleg()[p.badge]}</Caption>
@@ -141,4 +150,5 @@ const styles = StyleSheet.create({
   rij: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   tekst: { flex: 1, gap: 2 },
   emoji: { fontSize: 24 },
+  emojikolom: { width: 32, alignItems: 'center' },
 });

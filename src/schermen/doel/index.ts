@@ -4,5 +4,6 @@ export { achterafIngesteld, bevestigingNaInplannen, pauzeVoorbij } from './ademp
 export { useWeekpasVerbruikt, type WeekpasBijAdempauze } from './weekpas-op-periode';
 export { MijlpaalStatusknop, MijlpaalTerugUitleg, useMeldtInGroep } from './MijlpaalStatus';
 export { AiToestemming } from './AiToestemming';
+export { eersteOntbrekendeStap } from './plan-ontbreekt';
 export { PlanGevoeligheidsVraag, type Gevoeligheid } from './PlanGevoeligheidsVraag';
 export { Dagenkeuze, meldingBijKeuze, NIETS_GEKOZEN, useVerplichteDagen } from './Dagenkeuze';

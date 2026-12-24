@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { BUDGET_OP } from '../../src/shared/aitoestemming';
 import { en } from '../../src/shared/i18n/en';
 import { nl } from '../../src/shared/i18n/nl';
 
@@ -90,11 +91,9 @@ afterEach(() => {
 });
 
 describe('het dagbudget is op bij de start', () => {
-  it.each([
-    ['nl', nl['coach.daglimiet']],
-    ['en', en['coach.daglimiet']],
-    [null, nl['coach.daglimiet']],
-  ])('taal %s: niets naar de provider, en de job draagt de zin van de app', async (locale, zin) => {
+  // ⚠️ Sinds QS8-1061 (punt 8) een code en geen zin, in elke taal dezelfde: de app vertaalt hem. De zin die de
+  //    gebruiker leest is daarom de zin van `coach.daglimiet`, in zijn eigen taal; dat toetst het tweede geval.
+  it.each(['nl', 'en', null])('taal %s: niets naar de provider, en de job draagt de code', async (locale) => {
     Object.assign(db, { locale, claimfout: { message: 'ai_budget_op' } });
 
     const uit = await start();
@@ -103,8 +102,19 @@ describe('het dagbudget is op bij de start', () => {
     expect(provider).not.toHaveBeenCalled();
     expect(db.updates).toEqual([
       { status: 'running' },
-      expect.objectContaining({ status: 'failed', error: zin, cost_cents: 0 }),
+      expect.objectContaining({ status: 'failed', error: BUDGET_OP, cost_cents: 0 }),
     ]);
+  });
+
+  it.each([
+    ['nl', nl['coach.daglimiet']],
+    ['en', en['coach.daglimiet']],
+  ] as const)('de code wordt in het %s de zin van de app', async (taal, zin) => {
+    const { zetTaal } = await import('../../src/shared/i18n');
+    const { aiFoutmelding } = await import('../../src/modules/ai/foutmelding');
+    zetTaal(taal);
+    expect(aiFoutmelding(BUDGET_OP)).toBe(zin);
+    zetTaal('nl');
   });
 
   it('een andere weigering is geen vol budget: 409 en de job blijft ongemoeid', async () => {

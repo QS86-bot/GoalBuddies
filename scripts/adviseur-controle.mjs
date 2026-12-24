@@ -138,9 +138,17 @@ export const ALLOWLIST = [
   },
   {
     regel: 'authenticated_security_definer_function_executable',
-    hoogstens: 153,
+    hoogstens: 156,
     reden:
-      'Bekend en open — QS8-181. 📏 Gemeten op 23-12-2026 om 20:27 UTC (execute_sql op productie, alleen lezen, ' +
+      'Bekend en open — QS8-181. 📏 Gemeten op 24-12-2026 om 08:20 UTC (execute_sql op productie, alleen lezen, ' +
+      'na de uitrol van ronde 3, 0432–0438, register 0438|441): **156**, per naam gelijk aan een lokale opbouw t/m ' +
+      '0438, en ten opzichte van de 153 hieronder precies drie erbij en geen weg: ' +
+      '0434 `groepsgenoot_zichtbare_weekdoelen()` (nieuw); ' +
+      '0436 `koppeling_leesbaar(p_goal uuid, p_group uuid)` (nieuw; een policy roept hem aan als de aanroeper); ' +
+      '0436 `profiel_doelen_van_lid(p_user uuid, p_limit integer, p_offset integer)` (van invoker naar definer). ' +
+      'Elk met `revoke … from public, anon, authenticated` en een eigen `grant execute … to authenticated`. ' +
+      'De uitroltabel staat in docs/DEPLOY.md §2.5n. ' +
+      'Daarvóór: 📏 gemeten op 23-12-2026 om 20:27 UTC (execute_sql op productie, alleen lezen, ' +
       'na de uitrol van ronde 2, 0419–0431, door U om 20:18 UTC): **153**, per naam vergeleken met de 143 hieronder: ' +
       'precies tien erbij en geen weg. Negen nieuwe functies, elk met `revoke … from public, anon, authenticated` en ' +
       'een eigen `grant execute … to authenticated`: ' +

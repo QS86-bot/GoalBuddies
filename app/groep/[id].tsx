@@ -700,8 +700,8 @@ function DeadlineVerzoeken({
               <Card key={verzoek.id} nested>
                 <Body>
                   {t('deadlineverzoek.van_naar', {
-                    oud: verzoek.old_date,
-                    nieuw: verzoek.new_date,
+                    oud: toonDatum(verzoek.old_date, opmaaktaal()),
+                    nieuw: toonDatum(verzoek.new_date, opmaaktaal()),
                   })}
                 </Body>
                 <Body muted>&ldquo;{verzoek.reason}&rdquo;</Body>

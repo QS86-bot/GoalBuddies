@@ -3,7 +3,7 @@
  *
  * IJKING — met de hand (14-12-2026):
  *   A  `tekst: c.knop` → `tekst: c.accent` in de norm van `knop.ts` → 'haalt 4,5 voor de tekst' rood op B (licht), 3,37
- *   B  de dekking van de gevaarrand 0.45 → 0.5 → 'gevaar: rode tekst, transparant, rand rood op 45%' rood
+ *   B  de dekking van de gevaarrand 0.45 → 0.5 → 'gevaar: rode tekst op panelDark, rand rood op 45%' rood
  *   C  `primair` een eigen vulling `c.knop` → 'tekenen primair, secundair en stil dezelfde knop' rood
  */
 import { describe, expect, it } from 'vitest';
@@ -41,10 +41,10 @@ describe.each(allePaletten())('%s', (_naam, p) => {
     expect(contrastRatio(knopkleuren(c, 'link').tekst, c.bg)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('gevaar: rode tekst, transparant, rand rood op 45%; bij hover rood op 12% en een volle rode rand', () => {
+  it('gevaar: rode tekst op panelDark, rand rood op 45%; bij hover rood op 12% en een volle rode rand', () => {
     const g = knopkleuren(c, 'gevaar');
     expect(g.tekst).toBe(c.red);
-    expect(g.achtergrond).toBe('transparent');
+    expect(g.achtergrond).toBe(c.panelDark);
     expect(parseColor(g.rand)).toEqual({ ...parseColor(c.red), a: 0.45 });
     expect(parseColor(g.achtergrondActief)).toEqual({ ...parseColor(c.red), a: 0.12 });
     expect(g.randActief).toBe(c.red);
@@ -61,6 +61,8 @@ describe.each(allePaletten())('%s', (_naam, p) => {
     const g = knopkleuren(c, 'gevaar');
     const donker = _naam.includes('donker');
     expect(contrastRatio(g.tekst, c.panel)).toBeGreaterThanOrEqual(donker ? 4.3 : 4.5);
+    // QS8-1061 punt 24: in rust staat de knop op zijn eigen vulling, en daar haalt de tekst 4,5 in elk palet.
+    expect(contrastRatio(g.tekst, g.achtergrond)).toBeGreaterThanOrEqual(4.5);
     const hover = composite(g.achtergrondActief, c.panel);
     expect(contrastRatio(g.tekst, `rgb(${hover.r},${hover.g},${hover.b})`)).toBeGreaterThanOrEqual(donker ? 3.8 : 4.5);
   });

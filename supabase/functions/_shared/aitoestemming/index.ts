@@ -21,23 +21,36 @@ export const AI_TOESTEMMINGEN = ['niet_gevoelig', 'gevoelig_met_toestemming'] as
 
 export type AiToestemming = (typeof AI_TOESTEMMINGEN)[number];
 
-/** De melding die in `ai_jobs.error` komt en die het scherm toont. */
-export const ZONDER_TOESTEMMING =
-  'Geef eerst aan of dit doel over je gezondheid of een verslaving gaat. Er is niets naar de AI gestuurd.';
+/**
+ * De weigercodes in `ai_jobs.error` — QS8-1061, punt 8.
+ *
+ * ⚠️ **Een code en geen zin.** Hier stond tot QS8-1061 een Nederlandse zin, en de app toonde `ai_jobs.error` zoals
+ *    hij was: ook in het Engels, en ook als het een technische foutmelding was. Nu schrijft `doelcoach` bij een
+ *    bedoelde weigering een van deze codes, en vertaalt de app hem met `aiFoutmelding()` (`src/modules/ai`). Alles wat
+ *    geen code is (een time-out, een storing) toont de app als één eigen zin, en de echte reden blijft in de kolom staan
+ *    voor wie ernaar zoekt.
+ */
+export const ZONDER_TOESTEMMING = 'weigering.zonder_toestemming';
 
 /** De uitdrukkelijke toestemming bij een gevoelig doel, voor één aanvraag. */
 export const MET_TOESTEMMING = 'gevoelig_met_toestemming' satisfies AiToestemming;
 
 /** Bij een bestaand doel met "ja" en zonder toestemming in de job. */
-export const TOESTEMMING_NODIG =
-  'Dit doel gaat over je gezondheid of een verslaving. De AI helpt alleen als jij dat goedvindt. Er is niets naar de AI gestuurd.';
+export const TOESTEMMING_NODIG = 'weigering.toestemming_nodig';
 
 /** Het bewaarde antwoord was niet te lezen. Dan weten we niet of het mag, en dan gebeurt het niet. */
-export const ANTWOORD_ONLEESBAAR =
-  'We konden niet nakijken of dit doel naar de AI mag. Er is niets naar de AI gestuurd. Probeer het later opnieuw.';
+export const ANTWOORD_ONLEESBAAR = 'weigering.antwoord_onleesbaar';
 
 /** De reden bij een soort die niet van `doelcoach` is, zoals `todos` (QS8-902): die heeft zijn eigen functie en wisregels. */
-export const ONBEKENDE_SOORT = 'Deze aanvraag hoort niet bij de Doelcoach. Er is niets naar de AI gestuurd.';
+export const ONBEKENDE_SOORT = 'weigering.onbekende_soort';
+
+/** Het dagbudget is op (QS8-1004). `doelcoach` schrijft hem; `vraag_ai_job()` weigert eerder al met `coach.daglimiet`. */
+export const BUDGET_OP = 'weigering.budget_op';
+
+/** Elke code die een scherm kan tegenkomen. Een tip (`TIP_*`) toont geen scherm, en staat er dus niet in. */
+export const WEIGERCODES = [ZONDER_TOESTEMMING, TOESTEMMING_NODIG, ANTWOORD_ONLEESBAAR, ONBEKENDE_SOORT, BUDGET_OP] as const;
+
+export type Weigercode = (typeof WEIGERCODES)[number];
 
 /**
  * Mag er een mijlpaaltip bij de AI aangevraagd worden?
@@ -89,7 +102,7 @@ export function leestHetAntwoord(kind: string): boolean {
 export interface Weigering {
   /** Voor de app. */
   readonly reden: string;
-  /** Voor `ai_jobs.error`; het scherm toont hem. */
+  /** Voor `ai_jobs.error`: een code uit `WEIGERCODES`, of bij een tip een zin die geen scherm toont. */
   readonly melding: string;
 }
 
