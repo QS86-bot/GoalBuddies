@@ -81,6 +81,14 @@ export function vondsten(pad, inhoud) {
  */
 export const BEKEND = [
   {
+    pad: 'tests/rls/naam-qs8-1074.test.ts',
+    reden:
+      'In-transactie: `meet()` zet `begin` en `rollback` om de hele opstelling heen, in één ' +
+      '`psql()`-aanroep, dus er commit niets. De trigger gaat uit voor één `update` die een naam ' +
+      'leeg zet (de toestand na stap 3 van 0439), en direct weer aan. Het slot op `profiles` ' +
+      'leeft tot de `rollback`, zonder wachtmoment en zonder tweede aanroep ertussen.',
+  },
+  {
     pad: 'tests/rls/dagzet-in-een-groep.test.ts',
     reden:
       'In-transactie: de `disable`, één poging als `authenticated` en de `rollback` ' +
