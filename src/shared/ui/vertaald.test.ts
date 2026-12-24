@@ -67,7 +67,7 @@ describe('de teksten volgen de taal', () => {
 
     zetTaal('en');
     expect(hulpvraagVoorstel({ doeltitel: 'Write a book', wekenOver: 3 })).toBe(
-      'I am behind on "Write a book". I have 3 weeks left. Any ideas?',
+      'I\'m behind on "Write a book". I have 3 weeks left. Any ideas?',
     );
   });
 });
@@ -258,7 +258,7 @@ describe('reeks, Ketting en weekpassen volgen de taal', () => {
 
     expect(tekst).toMatch(/streak/i);
     expect(tekst).toMatch(/point/i);
-    expect(tekst).toMatch(/automatically|do not have to/i);
+    expect(tekst).toMatch(/automatically|do not have to|don't have to/i);
     expect(tekst).toMatch(/per goal/i);
   });
 
@@ -286,9 +286,9 @@ describe('de Risico-radar op koers, bij 0, 1 en 2 beoordeelde weken (QS8-1008)',
     ['nl', 1, 1, 'Je haalde de afgelopen week, met 3 mijlpalen in 8 weken te gaan. Dat gaat lukken.'],
     ['nl', 1, 0, 'Je tempo is genoeg voor wat er nog ligt.'],
     ['nl', 2, 2, 'Je haalde 2 van je laatste 2 weken, met 3 mijlpalen in 8 weken te gaan. Dat gaat lukken.'],
-    ['en', 0, 0, 'No history to go on yet, and that is fine. A new goal starts on track.'],
+    ['en', 0, 0, "No history to go on yet, and that's fine. A new goal starts on track."],
     ['en', 1, 1, 'You made last week, with 3 milestones to go in 8 weeks. That will work out.'],
-    ['en', 1, 0, 'Your pace is enough for what is left.'],
+    ['en', 1, 0, "Your pace is enough for what's left."],
     ['en', 2, 2, 'You made 2 of your last 2 weeks, with 3 milestones to go in 8 weeks. That will work out.'],
   ] as const;
 

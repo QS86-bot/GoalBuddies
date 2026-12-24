@@ -41,10 +41,10 @@ describe('profiel.verwijder_uitleg noemt de kostenrij die na verwijderen blijft'
     expect(zin).toMatch(/without you, your goal or your text/);
   });
 
-  it('de oude posten blijven genoemd: goedkeuringen en berichten', () => {
-    expect(nl[sleutel]).toMatch(/goedkeuringen/);
+  it('de oude posten blijven genoemd: bevestigingen en berichten', () => {
+    expect(nl[sleutel]).toMatch(/bevestigingen/);
     expect(nl[sleutel]).toMatch(/berichten/);
-    expect(en[sleutel]).toMatch(/approvals/);
+    expect(en[sleutel]).toMatch(/confirmations/);
     expect(en[sleutel]).toMatch(/messages/);
   });
 

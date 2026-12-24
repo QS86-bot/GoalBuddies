@@ -188,7 +188,7 @@ export default function GroepDetail() {
             isHuddledagVandaag(stand.groep)
             ? t('groepdetail.eyebrow_vandaag')
             : t('groepdetail.eyebrow', {
-                dag: huddledagLabel(stand.groep.huddle_day).toUpperCase(),
+                dag: huddledagLabel(stand.groep.huddle_day),
               })
           : undefined
       }
