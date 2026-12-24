@@ -1,6 +1,6 @@
 # Afdrukken QS8-1068 — expertronde T7
 
-Vóór (`voor/`, `main` dab985fd, ná T1 en T6) en na (`na/`, deze tak). Elk scherm in uiterlijk **B** en **C-baai**, donker en
+Vóór (`voor/`, `main` e37558f5, ná T1, T2 en T6) en na (`na/`, deze tak). Elk scherm in uiterlijk **B** en **C-baai**, donker en
 licht, 390 breed, schaal 2. Gemaakt met `maak-afdrukken.mjs` in deze map: de echte webexport, een nagebootste
 Supabase en verzonnen gegevens. Er ging geen verzoek de machine uit.
 
@@ -22,3 +22,6 @@ geeft de hoofdknop al `variant="primair"` en de tweede knop `variant="stil"`, zo
 staat in drie zones. De lege staat zonder doel staat in "Nu doen". Weekstrook en tellers staan in "Jouw week" (de
 zijkolom); de foutbundel omvat die zijkolom ook, dus `vandaag-fout` toont nog steeds één melding en geen losse
 foutzinnen.
+
+⚠️ **Opnieuw gemaakt na de merge van T2 (QS8-1063, 24-12-2026).** Alleen `groep-leeg` veranderde: de uitlegkaart
+"Je groep kijkt mee" van T2 staat nu boven de lege staat. De tekst en de knoppen van K05 zijn gelijk gebleven.
