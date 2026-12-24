@@ -1,4 +1,4 @@
-import { isAuthRetryableFetchError, isAuthSessionMissingError } from '@supabase/supabase-js';
+import { isAuthApiError, isAuthRetryableFetchError, isAuthSessionMissingError } from '@supabase/supabase-js';
 
 import { clientEnv } from '../../lib/env';
 import { reportError } from '../../lib/observability';
@@ -115,6 +115,23 @@ export function isZekerGeenVerbinding(fout: unknown, duurMs: number): boolean {
   return isAuthRetryableFetchError(fout) && fout.status === 0 && duurMs < SNEL_MISLUKT_MS;
 }
 
+/**
+ * Of een mislukte aanvraag de rem per IP is, en dus een eigen wachtzin mag krijgen — QS8-1071.
+ *
+ * ⚠️⚠️ **Alleen `over_request_rate_limit`, nooit elke 429.** 📏 Gemeten in de GoTrue-bron
+ *    (`internal/api/recover.go` en `mail.go`): voor een onbekend adres geeft `/recover`
+ *    meteen 200, vóór er een limiet getoetst wordt. Alleen een bekend adres loopt tegen
+ *    de limiet per gebruiker (60 s) en het mailquotum van het project (2 per uur), en
+ *    allebei heten ze `over_email_send_rate_limit`. Kreeg die een eigen zin, dan was het
+ *    scherm een adrestoets: zet het quotum vol met je eigen adres, en elk adres dat de
+ *    wachtzin geeft bestaat (supabase/auth#2398). De limiet per IP geldt vóór het
+ *    opzoeken van het adres en zegt er dus niets over. Besluit van Quinten, 24-12-2026,
+ *    als reactie op QS8-1071.
+ */
+export function isRemPerIp(fout: unknown): boolean {
+  return isAuthApiError(fout) && fout.status === 429 && fout.code === 'over_request_rate_limit';
+}
+
 export async function vraagHerstelAan(
   email: string,
   nu: number = now().getTime(),
@@ -136,11 +153,13 @@ export async function vraagHerstelAan(
 
   if (error) {
     reportError(error, 'auth.resetPassword');
-    // ⚠️ Alleen "geen antwoord" is een fout voor de gebruiker. Elk antwoord van de
-    //    server, ook een 429 of 500, krijgt de neutrale bevestiging.
+    // ⚠️ Alleen "geen antwoord" en de rem per IP zijn een fout voor de gebruiker. Elk
+    //    ander antwoord van de server, ook een 429 per adres of een 500, krijgt de
+    //    neutrale bevestiging.
     if (isZekerGeenVerbinding(error, klok() - begin)) {
       return { ok: false, melding: t('auth.fout.geen_verbinding') };
     }
+    if (isRemPerIp(error)) return { ok: false, melding: t('auth.herstel.te_vaak') };
   }
 
   laatsteAanvraag = nu;
