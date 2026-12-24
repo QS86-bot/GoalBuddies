@@ -283,7 +283,7 @@ export default function PlanUitEenZin() {
             {ontbreekt === null || stand.fase === 'bezig' ? null : <Caption>{t(ontbreekt)}</Caption>}
 
             {gevoelig === 'ja' ? null : (
-              <Button
+              <Button symbool="format-list-checks"
                 variant="primair"
                 block
                 busy={stand.fase === 'bezig'}
@@ -379,7 +379,7 @@ function PlanVoorstel({
       </Card>
 
       <Knoppenrij>
-        <Button variant="primair" busy={bezig} onPress={bevestig}>
+        <Button symbool="check" variant="primair" busy={bezig} onPress={bevestig}>
           {t('plan.goed_zo')}
         </Button>
         <Button variant="stil" onPress={opnieuw}>

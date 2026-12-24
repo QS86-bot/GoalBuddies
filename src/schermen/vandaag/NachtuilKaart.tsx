@@ -78,7 +78,7 @@ function Afvinkrijen({ n, vraag }: { readonly n: NachtuilStand; readonly vraag: 
           {n.afgevinkt.has(w.id) ? (
             <Caption>{t('nachtuil.afgevinkt')}</Caption>
           ) : (
-            <Button
+            <Button symbool="check"
               variant="primair"
               block
               busy={n.bezig === w.id}

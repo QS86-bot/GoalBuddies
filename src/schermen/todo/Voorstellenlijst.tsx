@@ -54,7 +54,7 @@ export function Voorstellenlijst({
       ))}
       {melding === null ? null : <Caption danger>{melding}</Caption>}
       <Knoppenrij>
-        <Button variant="primair" busy={bezig} disabled={gekozen.length === 0 || !past} onPress={onVoegToe}>
+        <Button symbool="plus" variant="primair" busy={bezig} disabled={gekozen.length === 0 || !past} onPress={onVoegToe}>
           {t('todovoorstel.voeg_toe')}
         </Button>
         <Button variant="stil" disabled={bezig} onPress={onWeg}>
