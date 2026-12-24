@@ -28,7 +28,9 @@
 --
 -- ⚠️ **Het antwoord leeft niet langer dan de por zelf.** Dezelfde filters als `mijn_porren()`: beide nog actief lid,
 --    de ontvanger heeft nog ja en porren aan, en er staat geen blokkade tussen. Wie na het antwoord blokkeert,
---    vertrekt of porren uitzet, trekt het antwoord daarmee in. De opruimtaak van 0378 wist de rij na zeven dagen.
+--    vertrekt of porren uitzet, verbergt het antwoord daarmee. ⚠️ **Verbergt, niet wist:** wordt de blokkade binnen 48
+--    uur opgeheven of zegt de ontvanger opnieuw ja, dan is het weer te zien (security-review, L1; een handeling van de
+--    ontvanger zelf, twee vaste positieve waarden). De opruimtaak van 0378 wist de rij na zeven dagen.
 
 begin;
 
@@ -97,15 +99,18 @@ comment on function public.beantwoord_por(uuid, text) is
 -- ---------------------------------------------------------------------------
 -- mijn_porantwoorden()
 -- ---------------------------------------------------------------------------
+--
+-- ⚠️ Geen `beantwoord_op` in het antwoord: op de microseconde vertelt dat de gever wanneer de ontvanger actief was
+--    (security-review QS8-1066, L2). De volgorde gebruikt het wel; de gever ziet het niet.
 
 create or replace function public.mijn_porantwoorden()
-returns table (id uuid, ontvanger_id uuid, display_name text, avatar_url text, antwoord text, beantwoord_op timestamptz)
+returns table (id uuid, ontvanger_id uuid, display_name text, avatar_url text, antwoord text)
 language sql
 stable
 security definer
 set search_path = public, pg_temp
 as $$
-  select p.id, p.ontvanger_id, pr.display_name, pr.avatar_url, p.antwoord, p.beantwoord_op
+  select p.id, p.ontvanger_id, pr.display_name, pr.avatar_url, p.antwoord
   from porren p
   join profiles pr on pr.id = p.ontvanger_id
   join group_members m on m.group_id = p.group_id and m.user_id = p.gever_id and m.status <> 'inactive'

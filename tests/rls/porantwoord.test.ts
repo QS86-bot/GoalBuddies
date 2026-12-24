@@ -100,23 +100,25 @@ describe.runIf(stackBeschikbaarOfFaal('select beantwoord_op from public.porren l
     expect(uit[2]).toBe(uit[0]);
   });
 
-  it('de tabel blijft dicht: geen client leest of schrijft de kolommen zelf', () => {
+  it('de tabel blijft dicht en anon kan de functies niet aanroepen', () => {
+    // ⚠️ Alleen de rechten en geen `select` als authenticated: psql stopt bij "permission denied" (ON_ERROR_STOP), en
+    //    wie dat later "repareert", is geneigd een grant toe te voegen (security-review QS8-1066, M2).
     const uit = toneel((h) =>
       [
-        `${h.als('anna')} select 'L:' || has_table_privilege('authenticated', 'public.porren', 'select')
-           || has_table_privilege('authenticated', 'public.porren', 'update');`,
-        `${h.als('anna')} select 'L:' || count(*) from public.porren;`,
+        `${h.baas} select 'L:' || has_table_privilege('authenticated', 'public.porren', 'select')
+           || has_table_privilege('authenticated', 'public.porren', 'update')
+           || has_function_privilege('anon', 'public.beantwoord_por(uuid, text)', 'execute')
+           || has_function_privilege('anon', 'public.mijn_porantwoorden()', 'execute');`,
       ].join('\n'),
     );
-    expect(uit[0]).toBe('falsefalse');
-    // Zonder grant geeft `select` een fout en dus geen L:-regel.
-    expect(uit).toHaveLength(1);
+    expect(uit).toEqual(['falsefalsefalsefalse']);
   });
 
   it.each([
     ['een blokkade na het antwoord', (h: Helpers) => `${h.baas} insert into user_blocks (blocker_id, blocked_id) values ('${h.id.bram}', '${h.id.anna}');`],
     ['porren uitzetten na het antwoord', (h: Helpers) => `${h.als('bram')} select public.zet_porren_uit(true);`],
-    ['een ingetrokken ja na het antwoord', (h: Helpers) => `${h.als('bram')} select public.zet_groepstoestemming(current_setting('t.g')::uuid, 'nee', 2);`],
+    ['vertrek van de ontvanger na het antwoord', (h: Helpers) => `${h.baas} update group_members set status = 'inactive' where group_id = current_setting('t.g')::uuid and user_id = '${h.id.bram}';`],
+    ['een ingetrokken ja na het antwoord', (h: Helpers) => `${h.als('bram')} select public.zet_groepstoestemming(current_setting('t.g')::uuid, 'nee', 1);`],
   ])('%s haalt het weg bij de gever', (_naam, daarna) => {
     const uit = toneel((h) => [`${h.als('bram')} ${antwoord('bedankt')}`, daarna(h), `${h.als('anna')} ${gelezen}`].join('\n'));
     expect(uit[0]).toBe('ok');
