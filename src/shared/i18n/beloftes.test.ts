@@ -99,6 +99,18 @@ const ONZICHTBAARHEID = [
  *    dan moet het scherm dat ook echt afdwingen.
  */
 const TOEGESTAAN: Readonly<Record<string, string>> = {
+  'privacy.samenvatting.beschermd_ja':
+    'QS8-1066 (K09), zin besloten door Quinten 24-12-2026. ⚠️ Strikt genomen niet waar: de reeks per doel ' +
+    '(`group_overview()`) laat zien bij welk doel een week niet lukte (security-review H1). Voorgelegd aan Quinten via ' +
+    'orchestrator B; tot zijn antwoord blokkeert dit de PR. Gesplitst op `groups.zichtbaarheid` via `samenvattingVoor()`.',
+  'privacy.samenvatting.beschermd':
+    'QS8-1066 (K09), zin besloten door Quinten 24-12-2026. ⚠️ Strikt genomen niet waar: de reeks per doel ' +
+    '(`group_overview()`) laat zien bij welk doel een week niet lukte (security-review H1). Voorgelegd aan Quinten via ' +
+    'orchestrator B; tot zijn antwoord blokkeert dit de PR. Gesplitst op `groups.zichtbaarheid` via `samenvattingVoor()`.',
+  'privacy.kop_nooit':
+    'QS8-1066 (K09). Elke regel van de lijst "Deze groep ziet / ziet nooit" varieert op de stand van de groep en je ja ' +
+    '(`privacyregels()`), en heeft een proef tegen de echte policies en RPC\'s in `tests/rls/privacyregels.test.ts`; een ' +
+    'regel zonder proef is rood. Gesplitst op `groups.zichtbaarheid` via `samenvattingVoor()`.',
   'bevestiging.dagzet_terugtrekken.titel':
     'QS8-956 (0372). Sinds die migratie leest niemand anders een Dagzet zonder gekozen groep: `daily_moves_select` is ' +
     'eigenaar-only en `groep_dagzetten()` geeft alleen rijen met een `group_id`. Dat varieert niet op ' +

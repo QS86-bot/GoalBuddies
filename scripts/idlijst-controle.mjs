@@ -61,6 +61,8 @@ export const GRENZEN = {
     '`commitments_een_lopende_weekbelofte_per_doel` één weekbelofte.',
   'src/modules/buddies/toestemming.ts#id':
     '50 — `groepenMetOudKlassement()` krijgt de groepen uit `mijn_groepstoestemmingen()`, en die functie heeft `limit 50` (0370).',
+  'src/modules/buddies/privacy-api.ts#id':
+    '50 — `fetchPrivacystanden()` krijgt de groepen uit `mijn_groepstoestemmingen()`, en die functie heeft `limit 50` (0370).',
   'src/modules/todos/taakvelden.ts#group_id':
     '50 — de groepen komen uit `fetchMijnGroepen()` (`src/modules/buddies/api.ts`), en die draagt `.limit(50)`.',
   'src/modules/goals/api.ts#id':

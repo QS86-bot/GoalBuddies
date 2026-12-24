@@ -36,6 +36,7 @@ import { psql, stackBeschikbaarOfFaal } from './psql-stack';
  *   ziet.naam          `group_overview()` geeft `null` voor `display_name` of `avatar_url`
  *   ziet.doelen        `goals` uit de join van `group_overview()`, of de mijlpaaltellers op 0
  *   ziet.reeks         `zichtbare_reeksen_van_groep()` geeft geen rij aan een beschermde groep
+ *   ziet.straf         `due` uit `commitment_zichtbaar_voor_groep()`
  *   ziet.gemist        de tak `deelt_open_groep_met_doel(goal_id)` uit `weekly_goals_select`
  *   ziet.deze_week     `groep_deze_week()` geeft niets; `groep_pauzes()` geeft niets
  *   ziet.xp            `groep_xp()` geeft niets
@@ -274,6 +275,32 @@ const PROEVEN: Readonly<Record<string, Proef>> = {
       expect(error).toBeNull();
       // De beste reeks blijft dicht: die zou een terugval met een getal bewijzen.
       expect(await rijVanAnna(g)).toMatchObject({ current_streak: 3, best_streak: null });
+      // ⚠️ En de herstart is per doel te zien (security-review QS8-1066, H1): wie elke week kijkt, ziet 3 en daarna 0 bij
+      //    dít doel. Daarom zegt de regel "bij welk doel een week niet lukte", en belooft "ziet nooit" dat niet.
+      const nul = await adminDb().from('user_streaks').update({ current_streak: 0 } as never).eq('user_id', anna.id).eq('goal_id', doel);
+      expect(nul.error).toBeNull();
+      expect(await rijVanAnna(g)).toMatchObject({ goal_id: doel, current_streak: 0 });
+    },
+  },
+  'privacy.ziet.straf': {
+    belofte: 'een straf aan deze groep wordt bij verschuldigd leesbaar, met het doel erbij',
+    toets: async () => {
+      const straf = await anna.db
+        .from('commitments')
+        .insert({ goal_id: doel, type: 'penalty', body: 'PRIVACY zichtbare straf', beneficiary_group_id: g, confirmed_at: new Date().toISOString() } as never)
+        .select('id')
+        .single();
+      expect(straf.error).toBeNull();
+      const { id } = straf.data as unknown as { id: string };
+      try {
+        expect(await lees(bram, 'commitments', 'id', id), 'set: dicht').toEqual([]);
+        const due = await adminDb().from('commitments').update({ status: 'due' } as never).eq('id', id);
+        expect(due.error).toBeNull();
+        expect(await lees(bram, 'commitments', 'id', id, 'goal_id')).toEqual([{ goal_id: doel }]);
+      } finally {
+        // Niet weggooien maar sluiten: `nooit.straf` hieronder zet een nieuwe straf op hetzelfde doel.
+        await adminDb().from('commitments').update({ status: 'cancelled' } as never).eq('id', id);
+      }
     },
   },
   'privacy.ziet.gemist': {

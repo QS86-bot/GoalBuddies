@@ -25,6 +25,17 @@ Quinten koos de vorm. Wat hieronder staat, zijn de uitvoeringskeuzes die daaruit
 2. **K40, optie (a).** Het is geen vierde route voor tegenslag. De migratie staat in een eigen commit.
 3. **K08: de weekgrens geldt alleen voor de mijlpaal.** Een afgerond doel wordt altijd gevierd, en de viering van een bevestigde week blijft zoals ze was. Wel nieuw: de titel wisselt per week en de stipjes staan in de rand.
 
+### Security-review van 24-12-2026
+
+- **H1, gemeten in de bron:** `group_overview()` (0327) geeft `current_streak` en `last_cycle_start` per doel, ook aan een beschermde groep. Wie elke week kijkt, ziet bij één doel 3 en daarna 0, en weet dan bij welk doel en in welke week. Daarom:
+  - zegt "ziet nooit" nu alleen "Het weekdoel van een week die je miste, en wat je erbij schreef";
+  - zegt "ziet" van de reeks het eerlijk;
+  - staat er een proef voor 3 → 0.
+
+  ⚠️ **De twee besloten samenvattingen ("nooit een gemiste week", "nooit welk doel") kloppen daardoor strikt genomen niet.** Voorgelegd aan Quinten via orchestrator B: (a) andere zinnen, of (b) de reeks maskeren richting een beschermde groep (een besluit over A15).
+- **H2:** een straf of weekbelofte met deze groep als begunstigde is bij verschuldigd leesbaar, met doel en periode. Dat is de uitzondering van domeinregel 7 die je zelf instelt, en staat nu als eigen regel onder "ziet".
+- **M1:** de lijst is per groep. De koppen zeggen "Deze groep". Wat een lid via een andere groep ziet, staat als rij in `docs/ENGINEER-REVIEW.md`.
+
 ### Nog open
 
 - **Een doel dat aan een beschermde én een open groep hangt.** Wie in beide zit, ziet de gemiste week via de open groep. De lijst van de beschermde groep zegt dat niet. Dat oplossen vraagt een blik over groepen heen, en die heeft deze lijst niet.

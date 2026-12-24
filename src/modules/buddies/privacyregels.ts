@@ -54,11 +54,14 @@ export const REGELS: readonly Regel[] = [
   { sleutel: 'privacy.ziet.xp', soort: 'ziet', geldt: (s) => s.ja },
   { sleutel: 'privacy.ziet.klassement', soort: 'ziet', geldt: (s) => s.inKlassement },
   { sleutel: 'privacy.ziet.berichten', soort: 'ziet', geldt: altijd },
+  /** De uitzondering van domeinregel 7 die je zelf instelt: verschuldigd is leesbaar, met doel en periode (H2). */
+  { sleutel: 'privacy.ziet.straf', soort: 'ziet', geldt: altijd },
 
   /**
-   * ⚠️ **Niet "een gemiste week"**, maar in wélke week en bij welk doel. De groep ziet je reeks (A15), ook als die opnieuw
-   *    begint, en na een ja ook "Weekpas" (QS8-958): dát er iets gemist is, valt dus af te leiden. Een belofte van
-   *    "nooit" moet strikt waar zijn.
+   * ⚠️ **Niet "een gemiste week", en ook niet "welke week of welk doel".** De groep ziet je reeks per doel (A15,
+   *    `group_overview()`), en wie elke week kijkt, ziet hem bij dát doel naar 0 gaan (security-review QS8-1066, H1).
+   *    Wat strikt waar blijft: het weekdoel van die week zelf en wat je erbij schreef. Een belofte van "nooit" moet
+   *    strikt waar zijn.
    */
   { sleutel: 'privacy.nooit.gemist', soort: 'nooit', geldt: (s) => s.zichtbaarheid !== 'open' },
   { sleutel: 'privacy.nooit.punten', soort: 'nooit', geldt: altijd },
