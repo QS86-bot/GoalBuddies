@@ -6,6 +6,7 @@ import { reportError } from '../../lib/observability';
 import { supabase } from '../../lib/supabase';
 import { invoerfout } from '../../shared/api';
 
+import { onthoudBevestigmail } from './aanmeldbevestiging';
 import {
   aanmeldenSchema,
   inloggenSchema,
@@ -23,6 +24,9 @@ import {
  */
 
 export type Uitkomst = { ok: true } | { ok: false; melding: string; veld?: 'email' | 'wachtwoord' };
+
+/** `bevestigen`: er is nog geen sessie, de gebruiker moet eerst de link uit de mail openen. */
+export type AanmeldUitkomst = { ok: true; bevestigen: boolean } | Extract<Uitkomst, { ok: false }>;
 
 /**
  * Supabase antwoordt in het Engels en soms met details die je niet wilt tonen.
@@ -72,7 +76,7 @@ function vertaal(melding: string): { melding: string; veld?: 'email' | 'wachtwoo
 export async function signUpWithEmail(
   invoer: AanmeldenInvoer,
   proefplanSleutel: string | null = null,
-): Promise<Uitkomst> {
+): Promise<AanmeldUitkomst> {
   const gevalideerd = aanmeldenSchema.safeParse(invoer);
   if (!gevalideerd.success) {
     const eerste = gevalideerd.error.issues[0];
@@ -84,7 +88,7 @@ export async function signUpWithEmail(
     };
   }
 
-  const { error } = await supabase().auth.signUp({
+  const { data, error } = await supabase().auth.signUp({
     email: gevalideerd.data.email,
     password: gevalideerd.data.wachtwoord,
     ...(proefplanSleutel === null ? {} : { options: { data: { proefplan: proefplanSleutel } } }),
@@ -99,7 +103,12 @@ export async function signUpWithEmail(
   // `handle_new_user` op `auth.users` (migratie 0002). Dat is met opzet: een
   // account zonder profiel mag niet kunnen bestaan, ook niet als de client
   // halverwege wegvalt.
-  return { ok: true };
+  //
+  // ⚠️ Alleen de sessie beslist. Nooit een tak op `data.user.identities`: die is leeg voor een adres dat al bestaat,
+  //    en daarmee zou het scherm verraden welke adressen een account hebben.
+  const bevestigen = data.session === null;
+  if (bevestigen) onthoudBevestigmail();
+  return { ok: true, bevestigen };
 }
 
 export async function signInWithEmail(invoer: InloggenInvoer): Promise<Uitkomst> {
