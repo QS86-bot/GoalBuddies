@@ -307,7 +307,7 @@ export default function GroepDetail() {
                    niet: MemberRow laat een leeg vak zien in plaats van een grijs
                    kruisje.
               */}
-              <Sectie symbool="leden" kop={t('groepscherm.wie_meedoen')} hulp={ledenHulp(s)} toelichting={t('groepdetail.bolletje_uitleg')} acties={<Pictogramknop glyph="account-multiple-outline" accessibilityLabel={t('groepdetail.naar_leden')} onPress={() => router.push(`/groep/leden/${id}`)} />} />
+              <Sectie symbool="leden" kop={t('groepscherm.wie_meedoen')} hulp={ledenHulp(s)} toelichting={t('leden.week_rond_uitleg')} acties={<Pictogramknop glyph="account-multiple-outline" accessibilityLabel={t('groepdetail.naar_leden')} onPress={() => router.push(`/groep/leden/${id}`)} />} />
 
               {s.overzicht.rijen.map((lid) => (
                 <MemberRow

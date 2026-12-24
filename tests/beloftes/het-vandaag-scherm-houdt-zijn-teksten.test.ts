@@ -195,6 +195,15 @@ const SLEUTELS_VOOR_DE_SPLITSING: readonly string[] = [
   'duwtje.klein_beginnen',
   'duwtje.tien_minuten',
   'duwtje.een_ding',
+  // QS8-1065, bewust erbij: de eenmalige kaarten na het indienen.
+  'naindienen.eerste_week_tekst',
+  'naindienen.geen_buddy_tekst',
+  'naindienen.link_laden',
+  'naindienen.meldingen_aanzetten',
+  'naindienen.meldingen_kop',
+  'naindienen.meldingen_tekst',
+  'naindienen.niet_nu',
+  'naindienen.uitnodigen',
 ];
 
 const WORTEL = join(__dirname, '..', '..');

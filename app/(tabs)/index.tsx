@@ -17,6 +17,7 @@ import {
   MeerZone,
   Meldingen,
   NachtuilKaart,
+  NaIndienenKaart,
   OpenstaandBlok,
   Promotiekaart,
   VandaagStandBlok,
@@ -105,6 +106,8 @@ function VandaagInhoud() {
         <Meldingen v={v} />
 
         <NachtuilKaart v={v} />
+
+        <NaIndienenKaart v={v} />
 
         <HeldBlok plek="boven" verschijning={v.verschijning ?? null} vandaag={v.vandaagLokaal} tz={v.profiel?.tz ?? null} />
 
