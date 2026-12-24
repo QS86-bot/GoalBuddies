@@ -596,7 +596,7 @@ export const nl = {
   'privacy.laden_mislukt': 'Wat je groepen zien, kon niet geladen worden.',
   'privacy.opnieuw': 'Opnieuw laden',
   'uitnodiging.doe_mee': 'Doe mee met {groep}',
-  'uitnodiging.kern_beschermd': 'Deze groep is beschermd: een gemiste week ziet niemand anders. Je kunt later zelf kiezen wat je deelt.',
+  'uitnodiging.kern_beschermd': 'Deze groep is beschermd: een gemiste week krijgt niemand anders te zien, tenzij je later zelf kiest om meer te delen. Je kunt later zelf kiezen wat je deelt.',
   'uitnodiging.kern_open': 'Deze groep is open: de anderen zien ook welke weken niet lukten.',
   'uitnodiging.wat_ziet_de_groep': 'Wat ziet de groep precies?',
   'aanmelden.nog_een_stap': 'Nog één stap en je zit in {groep}.',

@@ -8,16 +8,16 @@ import { freezeNow, unfreezeNow } from '@/shared/time';
 import { renderScherm, ruimAllesOp } from './scherm';
 
 /**
- * De weekviering op Vandaag — QS8-1066, K08 (besluit Quinten 24-12-2026): hoogstens één keer per eigen week, onthouden
- * op het toestel, met een zin die per week wisselt, en "week {n} op rij" alleen als dat getal deze week meetelt.
+ * De weekviering op Vandaag — QS8-1066, K08: een zin die per week wisselt, en "week {n} op rij" alleen als dat getal
+ * deze week meetelt. Hoe vaak ze verschijnt, is niet veranderd (besluit Quinten 24-12-2026, via orchestrator B: de
+ * weekgrens geldt alleen voor de mijlpaal).
  *
  * ⚠️ De naad: `useVandaag()` haalt de standen op, `KaartenLijst` geeft de reeks door, en de echte `WeekdoelKaart` beslist
  *    met de echte opslaghook. Alleen de netwerkgrens en `AsyncStorage` zijn vervangen.
  *
  * IJKING — met de hand, 24-12-2026, één mutatie per grendel:
- *   A  `useWeekViering` vergelijkt de opgeslagen week niet -> rood: 'een tweede bezoek in dezelfde week'.
- *   B  het gedeelde slot `geclaimdeWeken` weg -> rood: 'twee goedgekeurde doelen'.
- *   C  `.catch` laat de viering toch toe -> rood: 'een onleesbare opslag'.
+ *   A  de vaste titel in plaats van `weekTitel()` -> rood: 'met de zin van die week'.
+ *   B  `reeks` niet doorgeven in `delen.tsx` -> rood: 'een reeks die deze week meetelt'.
  *   D  `reeksVoorWeek` kijkt niet naar `laatsteCyclus` -> rood: 'een reeks van een eerdere week'.
  */
 
@@ -93,7 +93,6 @@ vi.mock('@react-native-async-storage/async-storage', () => ({
 }));
 
 const { useVandaag, KaartenLijst } = await import('@/schermen/vandaag');
-const { vergeetGevierdeWeken } = await import('@/shared/ui');
 
 function Scherm() {
   return createElement(KaartenLijst, { v: useVandaag() });
@@ -124,7 +123,6 @@ const telZinnen = (tekst: string) => ZINNEN().reduce((n, z) => n + tekst.split(z
 
 beforeEach(async () => {
   freezeNow(new Date('2026-11-25T11:00:00Z'));
-  vergeetGevierdeWeken();
   db.opslag = new Map();
   db.opslagKapot = false;
   db.standen = new Map();
@@ -148,26 +146,13 @@ for (const g of [
       db.weekdoelen = [weekdoel('w1', 'g1', g.start)];
     });
 
-    it('viert een goedgekeurde week één keer, met de zin van die week, en onthoudt dat', async () => {
-      const tekst = await toon();
-      expect(tekst).toContain(g.zin());
-      expect(db.opslag.get('goalbuddies.viering-week')).toBe(g.start);
+    it('viert een goedgekeurde week met de zin van die week', async () => {
+      expect(await toon()).toContain(g.zin());
     });
 
-    it('een tweede bezoek in dezelfde week viert niet opnieuw', async () => {
-      await toon();
-      vergeetGevierdeWeken();
-      expect(telZinnen(await toon())).toBe(0);
-    });
-
-    it('twee goedgekeurde doelen in dezelfde week: één viering', async () => {
+    it('twee goedgekeurde doelen: elk zijn viering, zoals het was', async () => {
       db.weekdoelen = [weekdoel('w1', 'g1', g.start), weekdoel('w2', 'g2', g.start)];
-      expect(telZinnen(await toon())).toBe(1);
-    });
-
-    it('een onleesbare opslag telt als al gevierd', async () => {
-      db.opslagKapot = true;
-      expect(telZinnen(await toon())).toBe(0);
+      expect(telZinnen(await toon())).toBe(2);
     });
 
     it('een reeks die deze week meetelt, staat erbij als getal', async () => {

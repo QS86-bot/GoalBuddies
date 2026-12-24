@@ -146,12 +146,11 @@ export {
 } from './risico';
 
 export {
+  claimMijlpaalViering,
   useHulpvraagVerborgen,
   useNachtuilWeg,
   useVieringenAan,
   useVragenlijstkaartWeg,
-  useWeekViering,
-  vergeetGevierdeWeken,
 } from './voorkeuren';
 
 export { focusRing, motionDuration, useReducedMotion } from './a11y';

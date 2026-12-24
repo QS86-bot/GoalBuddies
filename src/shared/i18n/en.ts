@@ -410,7 +410,7 @@ export const en: Record<Sleutel, string> = {
   'privacy.laden_mislukt': 'What your groups see could not be loaded.',
   'privacy.opnieuw': 'Load again',
   'uitnodiging.doe_mee': 'Join {groep}',
-  'uitnodiging.kern_beschermd': 'This group is protected: nobody else sees a missed week. You can choose later what you share.',
+  'uitnodiging.kern_beschermd': 'This group is protected: nobody else gets to see a missed week, unless you later choose to share more yourself. You can choose later what you share.',
   'uitnodiging.kern_open': 'This group is open: the others also see which weeks did not work out.',
   'uitnodiging.wat_ziet_de_groep': 'What exactly does the group see?',
   'aanmelden.nog_een_stap': 'One more step and you are in {groep}.',

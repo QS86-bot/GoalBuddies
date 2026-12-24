@@ -19,17 +19,19 @@ Quinten koos de vorm. Wat hieronder staat, zijn de uitvoeringskeuzes die daaruit
 - **"Ziet" mag een tikje ruim zijn, "ziet nooit" nooit.** Op de uitnodiging weet het voorbeeld niet of een groep onder de oude klassementregel valt (QS8-959). Daarom staat het klassement erbij zodra het aanstaat.
 - Een onbekende zichtbaarheid wordt geen "beschermd". De lijst toont dan een foutstaat, want een belofte over een stand die je niet kent is erger dan geen lijst.
 
-### Open punten, voorgelegd aan orchestrator B
+### Besloten door Quinten op 24-12-2026, via orchestrator B
 
-1. **De samenvatting "nooit een gemiste week" (K09) en de kernzin van de uitnodiging (K10).**
-   - Wie ja zei, krijgt een eigen samenvatting: `privacy.samenvatting.beschermd_ja`.
-   - De kernzin staat niet op de uitnodiging van een groep die standaard meer laat zien. Daar is hij onwaar.
-   - Ook zonder ja valt uit een herstartende reeks af te leiden dát er iets gemist is. Of de zin van Quinten dan blijft, is zijn keuze.
-2. **Een doel dat aan een beschermde én een open groep hangt.** Wie in beide zit, ziet de gemiste week via de open groep. De lijst van de beschermde groep zegt dat niet. Dat oplossen vraagt een blik over groepen heen, en die heeft deze lijst niet.
+1. **De samenvatting hangt af van je eigen ja.** Zonder ja is het Quintens zin, met ja `privacy.samenvatting.beschermd_ja`. De uitnodiging krijgt de voorgestelde zin: "tenzij je later zelf kiest om meer te delen".
+2. **K40, optie (a).** Het is geen vierde route voor tegenslag. De migratie staat in een eigen commit.
+3. **K08: de weekgrens geldt alleen voor de mijlpaal.** Een afgerond doel wordt altijd gevierd, en de viering van een bevestigde week blijft zoals ze was. Wel nieuw: de titel wisselt per week en de stipjes staan in de rand.
 
-### K08: één keer per week, onthouden op het toestel
+### Nog open
 
-- De sleutel is de cyclusstart van het weekdoel. Die heeft `shared/time` al bepaald, dus hier wordt niets uitgerekend.
+- **Een doel dat aan een beschermde én een open groep hangt.** Wie in beide zit, ziet de gemiste week via de open groep. De lijst van de beschermde groep zegt dat niet. Dat oplossen vraagt een blik over groepen heen, en die heeft deze lijst niet.
+
+### K08: een mijlpaal hoogstens één keer per eigen week
+
+- De sleutel is de start van je eigen cyclus, via `userCycle()` uit `shared/time`. Hier wordt niets uitgerekend.
 - Een onleesbare opslag telt als al gevierd.
 - "Week {n} op rij" verschijnt alleen als `user_streaks.last_cycle_start` deze week is.
 - Of er een nieuwe prestatie is, lezen we af aan de badges vóór en ná de handeling, niet aan de tijd. De klok van het toestel loopt niet gelijk met die van de database.

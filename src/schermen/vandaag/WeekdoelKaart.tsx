@@ -42,7 +42,6 @@ import {
   useAsyncMetTerugval,
   useVieringenAan,
   Viering,
-  useWeekViering,
   weekTitel,
   weekdoelActies,
   type WeeklyGoalStatus,
@@ -440,10 +439,6 @@ export function WeekdoelKaart(p: KaartProps) {
   const { aan: vieringenAan } = useVieringenAan();
   const k = useKaart(p);
   const { weekdoel } = p;
-  const weekViering = useWeekViering(
-    weekdoel.cycle_start_date,
-    weekdoel.status === 'approved' && magVieren({ aan: vieringenAan, alGezien: gevierd }),
-  );
 
   // Het bevestigingsblok vervangt de kaart zolang het openstaat: twee schermen
   // met knoppen tegelijk maakt onduidelijk waar de vraag over gaat.
@@ -459,12 +454,14 @@ export function WeekdoelKaart(p: KaartProps) {
            groep die goedkeuring heeft uitgezet (QS8-926) zet de database de
            week zelf op `approved`; dan telt hij echt en mag het feestje.
 
-        ⚠️ Hoogstens één keer per eigen week, en dat onthoudt het toestel
-           (QS8-1066, K08, besluit Quinten 24-12-2026): `useWeekViering()`.
-           Daarvóór vierde elk bezoek aan Vandaag elke goedgekeurde week opnieuw.
-           `gevierd` ruimt het moment op als het voorbij is.
+        ⚠️ `gevierd` zorgt dat het één keer gebeurt en niet bij elke render van
+           een week die al goedgekeurd is. Het is bewust componentstate en geen
+           opslag: het feestje hoort bij dit bezoek aan het scherm. Zo gelaten in
+           QS8-1066 (besluit Quinten 24-12-2026: de weekgrens van K08 geldt alleen
+           voor de mijlpaal). Wat wel veranderde: de titel wisselt per week
+           (`weekTitel()`).
       */}
-      {weekViering ? (
+      {weekdoel.status === 'approved' && magVieren({ aan: vieringenAan, alGezien: gevierd }) ? (
         <Viering
           soort={p.zelfBevestigd ? 'zelfbevestigd' : 'weekdoel'}
           titel={weekTitel(weekdoel.cycle_start_date, p.reeks ?? null)}
