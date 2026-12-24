@@ -442,9 +442,14 @@ Voordat er één feature gebouwd wordt:
    alleen in `docs/decisions/` staat wordt gelezen door wie ernaar zoekt.
    Uitleg in `docs/decisions/2026-09-22-vier-besluiten-en-twee-ervan-zijn-een-regel.md`.
 
-   ⚠️ **Wat hier níet mee besloten is:** of de woorden "straf" en `due` mee
-   moeten veranderen. Die suggereren iets hards, en of dat zo blijft raakt wat de
-   gebruiker te horen krijgt — grens 1, en dus een eigen besluit.
+   ⚠️ **De woorden zijn besloten op 24-12-2026 (K63–K66, gebouwd in QS8-1067).** De
+   gebruiker leest "afspraak" en "getuige", en `due` heet "nu aan de beurt" (EN
+   "agreement", "witness", "Up now"). "Straf" staat alleen nog in de kop
+   (`straf.kop`) tot Quinten anders beslist. Een buddy "bevestigt" een week (EN
+   "confirm"); dat is een ander woord voor dezelfde autorisatiegrens van
+   domeinregel 3. De kolom en de status in de database (`commitments`, `due`)
+   veranderen niet. Stijl van het Engels: `docs/stijl/engels.md`; uitleg in
+   `docs/decisions/2026-12-24-afspraak-getuige-en-bevestigen-in-plaats-van-straf-en-goedkeuren.md`.
 
 6. **Streaks en voltooiingen zijn append-only.** Corrigeren gebeurt via een
    correctie-record, niet door geschiedenis te overschrijven.

@@ -6,12 +6,15 @@ import { t } from '@/shared/i18n';
 import { useTheme } from '@/shared/theme';
 import { Body, Caption, Card, Choice, Toelichting } from '@/shared/ui';
 
-import { dichtheidOpties, emojiOpties, variantOpties, weergaveOpties } from './keuzes';
+import { emojiOpties, variantOpties, weergaveOpties } from './keuzes';
 import { Stijltegels } from './Stijltegels';
 import { Voorvertoning } from './Voorvertoning';
 
 /**
- * Het scherm Uiterlijk — QS8-731: stijl, bij C een kleurvariant, weergave, dichtheid en emoji.
+ * Het scherm Uiterlijk — QS8-731: stijl, bij C een kleurvariant, weergave en emoji.
+ *
+ * ⚠️ **Dichtheid is verborgen tot ze overal werkt** (QS8-1067, K47). De bewaarde keuze blijft staan, maar het
+ *    thema rekent tot dan met ruim (`themeVoorKeuze()`), zodat niemand vastzit op een half compacte app.
  *
  * ⚠️ **De keuze geldt direct en wordt daarna bewaard** (`useUiterlijk().kies`). Is de account niet bereikbaar,
  *    dan blijft de lokale keuze staan en zegt het scherm dat rustig; er is geen foutscherm. Loading is de lokale
@@ -64,13 +67,6 @@ function WeergaveKaart({ voorkeur, kies }: KaartProps) {
         opties={weergaveOpties()}
         waarde={voorkeur.weergave}
         onKies={(weergave) => kies({ weergave })}
-      />
-      <Choice
-        label={t('uiterlijk.dichtheid_kop')}
-        hint={t('uiterlijk.dichtheid_uitleg')}
-        opties={dichtheidOpties()}
-        waarde={voorkeur.dichtheid}
-        onKies={(dichtheid) => kies({ dichtheid })}
       />
       <Choice
         label={t('uiterlijk.emoji_kop')}
