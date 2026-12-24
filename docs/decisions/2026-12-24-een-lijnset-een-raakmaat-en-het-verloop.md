@@ -92,6 +92,21 @@ Dan lopen de `react-native`-imports langs de mocks, en elke rendertoets valt om 
 ## Wat niet gemeten is
 
 - iOS en Android: daar is niets gedraaid. Lucide tekent native met `react-native-svg`, net als `Pictogram`.
-- De omvang van de webbundel: `bundel:controle` is ongemeten in een cloudsessie. De verwachting is minder dan vóór deze
-  wijziging, want het lettertypebestand van MaterialCommunityIcons valt weg en er komen ongeveer honderd losse SVG's bij.
-  Dat is een verwachting en geen meting.
+- De omvang van de webbundel ten opzichte van `main` is niet gemeten. Wel gemeten, met een verse `expo export --platform
+  web --source-maps`:
+  - het lettertype van MaterialCommunityIcons staat niet meer in `dist`;
+  - de maps bevatten 107 losse Lucide-modules: de 103 imports plus 4 aliasbestanden van Lucide.
+
+## Bijvangst: de auditcontrole
+
+`npm audit` biedt voor `css-what` en `domutils` geen reparatie meer aan. Eerst bood het een brekende aan: een downgrade
+van `react-native-svg` naar 10.0.0. Die valt weg omdat Lucide `react-native-svg` ≥12 vraagt. Het pad en het risico
+veranderen niet.
+
+De verse bouw geeft:
+
+- **nul** treffers op beide markers;
+- 388 treffers op de controlegrep `supabase`;
+- geen bron uit `css-select`, `css-what` of `domutils` in de maps.
+
+De rijen in `scripts/audit-controle.mjs` staan op `reparatie: 'geen'`, met die meting erbij.
