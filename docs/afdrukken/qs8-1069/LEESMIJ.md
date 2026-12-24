@@ -1,6 +1,6 @@
 # QS8-1069: de evidente punten uit de expertronde (T8)
 
-Gemaakt op 24-12-2026. Per bestand links vóór (`main` @ `24b3d9a8`), rechts na (deze tak), met een grijze streep ertussen.
+Gemaakt op 24-12-2026. Per bestand links vóór (`main` @ `dab985fd`, na QS8-1062), rechts na (deze tak), met een grijze streep ertussen.
 Breedte 390, schaal 2, Chromium, venster 1500 hoog. Uiterlijk B en C-baai, donker en licht. Beide kanten zijn de echte
 webexport met een nagebootste Supabase erachter. De groep, het doel en de mensen zijn verzonnen. De klok staat op
 maandag 21-12-2026 07:00 in Amsterdam, zodat de week van 14-12 nog in de coulance zit. De plaatjes zijn tot 256 kleuren
