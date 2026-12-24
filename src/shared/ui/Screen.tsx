@@ -121,13 +121,15 @@ export function Screen({ title, eyebrow, children, scroll = true, terug, kop, ac
   //    De grendel staat in `tests/beloftes/tabbalk-bovenaan.test.ts`.
   const bovenrand = insets.top;
 
-  // ⚠️ QS8-705: breed staat het menu als kolom naast de inhoud, smal als rij
-  //    erboven. `Screen` weet dat omdat hij de hoogtehouder is; `Taakbalk`
+  // ⚠️ QS8-705 en K01 (QS8-1062): breed staat het menu als kolom naast de inhoud,
+  //    smal als balk eronder. `Screen` weet dat omdat hij de hoogtehouder is; `Taakbalk`
   //    tekent alleen wat hij te zien krijgt. Beide vragen dezelfde functie
   //    (`taakbalkVorm`), dus er is één breekpunt.
   const pad = usePathname();
   const vorm = useTaakbalkVorm();
   const zijkant = toontTaakbalk(pad) && vorm === 'zijkant';
+  // De onderbalk neemt de ruimte onder de veegbalk van het toestel over; anders telt `insets.bottom` dubbel.
+  const onderbalk = toontTaakbalk(pad) && vorm === 'onderrand';
   const { width } = useWindowDimensions();
   const twee = zijkolom !== undefined && schermindeling(width) === 'twee';
 
@@ -160,7 +162,7 @@ export function Screen({ title, eyebrow, children, scroll = true, terug, kop, ac
   //    is en de scroll een laag dieper zit.
   const romp = scroll ? (
     <ScrollView
-      contentContainerStyle={{ paddingBottom: insets.bottom + space.shell * 3 }}
+      contentContainerStyle={{ paddingBottom: (onderbalk ? 0 : insets.bottom) + space.shell * 3 }}
       // Op web is dit de enige manier om een tik buiten een invoerveld het
       // toetsenbord te laten sluiten zonder dat knoppen twee tikken nodig hebben.
       keyboardShouldPersistTaps="handled"
@@ -179,8 +181,10 @@ export function Screen({ title, eyebrow, children, scroll = true, terug, kop, ac
         zijkant ? styles.naastElkaar : null,
       ]}
     >
-      <Taakbalk />
-      {zijkant ? <View style={styles.vult}>{romp}</View> : romp}
+      {zijkant ? <Taakbalk /> : null}
+      {/* ⚠️ Altijd op dezelfde plek in de boom: wisselt de vorm, dan houdt de romp zijn scrollplek. */}
+      <View style={styles.vult}>{romp}</View>
+      {zijkant ? null : <Taakbalk onderruimte={insets.bottom} />}
     </View>
   );
 }

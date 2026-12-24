@@ -43,6 +43,11 @@ interface RegelProps {
   readonly meta?: React.ReactNode;
   /** Knoppen, in de tekstkolom onder de meta. */
   readonly acties?: React.ReactNode;
+  /**
+   * Eén kleine bediening rechts van de tekstkolom, op de eerste regel (de meer-knop, QS8-1062). Niet samen met
+   * `onPress`: een knop in een link is een geneste interactieve rol.
+   */
+  readonly rechts?: React.ReactNode;
   /** Extra inhoud in de tekstkolom (een deelblok, een aanleiding). */
   readonly children?: React.ReactNode;
   /** Maakt de hele regel tikbaar (een link naar het detail). */
@@ -76,7 +81,7 @@ export function regelMaten(
   return { vak, gap: regel.gap, tekstX: vak + regel.gap };
 }
 
-export function Regel({ markering, titel, omschrijving, meta, metaLabel, acties, children, onPress }: RegelProps) {
+export function Regel({ markering, titel, omschrijving, meta, metaLabel, acties, rechts, children, onPress }: RegelProps) {
   const af = markering.soort === 'vinkje' && markering.aan;
   const tekst = (omschrijving ?? '').trim();
   const maten = regelMaten(markering.soort, Platform.OS, heeftGrofteWijzer());
@@ -105,6 +110,7 @@ export function Regel({ markering, titel, omschrijving, meta, metaLabel, acties,
         <Markeringsvak markering={markering} titel={titel} />
       </View>
       {kolom}
+      {rechts === undefined || rechts === null ? null : <View style={styles.rechts}>{rechts}</View>}
     </View>
   );
 
@@ -203,6 +209,8 @@ const styles = StyleSheet.create({
   // Het vak staat op de eerste tekstregel: dezelfde hoogte als een regel van `Body`.
   vak: { alignItems: 'center', justifyContent: 'flex-start', paddingTop: 3 },
   kolom: { flex: 1, minWidth: 0, gap: regel.metaGap },
+  // De knop van 32 eet de padding van de rij op, zodat hij de regel niet hoger maakt dan nodig.
+  rechts: { marginVertical: -5 },
   meta: { gap: regel.metaGap },
   // Kolom en niet rij: een knoprij die een scherm zelf meegeeft (`Regelknoppen`, `Stapknoppen`) wikkelt dan binnen
   // de kolom in plaats van er rechts overheen te steken (gezien op 390 in de eerste afdrukken van QS8-898).

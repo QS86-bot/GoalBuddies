@@ -17,6 +17,9 @@ import { nl } from '../../src/shared/i18n/nl';
  *   a  `borderLeftColor: actief ? c.accent : …` -> `c.border` -> rood: 'actieve rand'
  *   b  `minHeight: raakminimum(...)` bij `styles.tab` naar `minHeight: 44` -> rood: 'tikvlak'
  *
+ * K01 (24-12-2026, QS8-1062): het tikvlak van een tab is `RAAKMAAT_TAB` (44); mutatie b hoort daarmee bij
+ * `tests/render/onderbalk-qs8-1062.test.ts`.
+ *
  * QS8-1037 (23-12-2026): de groepskoppen "Dagelijks" en "Jij" zijn weg, op verzoek van Quinten. De toetsen 'kop per
  * groep', 'groepskop' en 'heet Jij' zijn vervangen door 'geen groepskop'.
  * IJKING — met de hand, 23-12-2026:
@@ -32,8 +35,8 @@ describe('menustijl', () => {
     expect(taakbalk).toMatch(/borderLeftWidth:\s*2/);
   });
 
-  it('tikvlak: een tab haalt zijn hoogte uit raakminimum() (QS8-909, was 44)', () => {
-    expect(taakbalk).toMatch(/styles\.tab,\s*\{\s*minHeight:\s*raakminimum\(/);
+  it('tikvlak: een tab is minstens RAAKMAAT_TAB hoog (K01, QS8-1062; was raakminimum())', () => {
+    expect(taakbalk).toMatch(/minHeight:\s*RAAKMAAT_TAB\b/);
   });
 
   it('geen kleurliteraal in het menu', () => {

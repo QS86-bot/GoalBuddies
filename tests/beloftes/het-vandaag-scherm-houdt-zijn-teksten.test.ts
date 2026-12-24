@@ -27,7 +27,7 @@ const SLEUTELS_VOOR_DE_SPLITSING: readonly string[] = [
   'algemeen.laden',
   'badge.blijven_staan',
   'badge.kop',
-  'badge.nog_geen',
+  // `badge.nog_geen` verviel met QS8-1062 (K27): zonder prestatie is er geen prestatieblok.
   'bewijsfoto.gekozen',
   'bewijsfoto.knop',
   'bewijsfoto.vereist',
@@ -171,6 +171,21 @@ const SLEUTELS_VOOR_DE_SPLITSING: readonly string[] = [
   'delen.vooraf_mislukt',
   // QS8-1053, bewust erbij: tekst A onder een week die niet vanzelf goedgekeurd wordt (besluit Quinten 23-12-2026).
   'vandaag.wachtend_zonder_termijn',
+  // QS8-1062, bewust erbij: de drie zones, de huddledagkaart en het duwtje.
+  'vandaag.zone_nu',
+  'vandaag.zone_week',
+  'vandaag.zone_meer',
+  'vandaag.meer_open',
+  'vandaag.meer_dicht',
+  'vandaag.meer_leeg',
+  'vandaag.huddle_kop',
+  'vandaag.huddle_zin',
+  'vandaag.huddle_knop',
+  'duwtje.vloer_genoeg',
+  'duwtje.dagen_over',
+  'duwtje.klein_beginnen',
+  'duwtje.tien_minuten',
+  'duwtje.een_ding',
 ];
 
 const WORTEL = join(__dirname, '..', '..');
