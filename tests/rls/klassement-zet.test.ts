@@ -244,7 +244,8 @@ describe.runIf(rlsTestsConfigured)('een beheerder zet het klassement aan of uit 
     expect(await rpc(anna, v.id, true, true), 'ook niet nadat ze weer onvindbaar is').toMatchObject({ ok: false, reason: 'vindbaar' });
     // Ook de omweg via een open groep (besluit 45 zet het klassement daar aan) niet.
     const open = await anna.db.rpc('zet_groepszichtbaarheid', { p_group_id: v.id, p_naar: 'open', p_bevestigd: true });
-    expect(open.data).toMatchObject({ ok: true });
+    // QS8-1065 (0442): een groep die vindbaar was, kan niet eens meer open.
+    expect(open.data).toMatchObject({ ok: false, reason: 'met_onbekenden' });
     expect(await aan(v.id)).toBe(false);
     // En de database weigert het zelf, ook voor de servicerol.
     const direct = await adminDb().from('groups').update({ klassement_aan: true } as never).eq('id', v.id);

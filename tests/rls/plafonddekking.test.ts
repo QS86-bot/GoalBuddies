@@ -106,6 +106,9 @@ import { psql, stackBeschikbaarOfFaal } from './psql-stack';
  * `pg_get_functiondef()`.
  */
 const REGISTER: Readonly<Record<string, string>> = {
+  groepsuitnodigingen:
+    'Geen clientgrant; alleen nodig_uit_voor_groep() (0442, QS8-1065) voegt toe: ten hoogste 5 per uitnodiger per dag via ' +
+    'tel_dagteller(), en één rij per groep en ontvanger.',
   dagzet_voorkeur:
     'PRIMARY KEY (user_id): hoogstens één rij per gebruiker. Geen clientgrant om in te voegen; alleen zet_dagzet_voorkeur() ' +
     '(QS8-956, 0372) schrijft, en die werkt de bestaande rij bij.',
@@ -436,7 +439,8 @@ describe.skipIf(!beschikbaar)('elke groeibare tabel heeft een plafond of een red
     // ⚠️ En vierenvijftig met `group_challenges` (QS8-935, 0397).
     // ⚠️ En vijfenvijftig met `week_delingen` (QS8-962, 0423): alleen via `zet_weekdeling()`.
     // ⚠️ En zesenvijftig met `feedback` (QS8-1065, 0440): alleen via `stuur_feedback()`, zie REGISTER.
-    expect(gevonden.length, 'het aantal groeibare tabellen is veranderd').toBe(56);
+    // ⚠️ En zevenenvijftig met `groepsuitnodigingen` (QS8-1065, 0442): de grens staat in de RPC, zie REGISTER.
+    expect(gevonden.length, 'het aantal groeibare tabellen is veranderd').toBe(57);
     // ⚠️ En zeventien werd achttien met `user_blocks` (QS8-496, 0276). Die tabel
     //    stond hierboven in REGISTER met de reden *"begrensd door het aantal
     //    mensen dat je kunt noemen"* — en die reden verviel toen `zoek_mensen()`

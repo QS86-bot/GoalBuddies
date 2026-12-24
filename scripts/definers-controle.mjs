@@ -257,6 +257,10 @@ const REGISTER = new Map([
   // ⚠️ Alle getallen hieronder zijn zelf nagemeten op 06-09-2026: eerste
   //    autorisatiepoort geneutraliseerd (`if false then`), volledige RLS-suite,
   //    daarna byte-identiek teruggezet en dat gecontroleerd.
+  [
+    'nodig_uit_voor_groep',
+    'Lidmaatschapspoort: een actief lid van een beschermde groep zonder organisatie (0442, QS8-1065). Schrijft in `groups` alleen `ooit_vindbaar` en `klassement_aan` uit, na alle voorwaarden en een bevestiging. Bewaakt door `tests/rls/uitnodiging-vanaf-profiel.test.ts`; gemeten: lidmaatschapstoets gebroken → 2 rood.',
+  ],
   ['archiveer_groep', 'Beheerderspoort (`not_admin`) plus een expliciete bevestiging. Gemeten: poort weg → 2 rood.'],
   ['beslis_lidmaatschapsverzoek', 'Beheerderspoort. Gemeten: poort weg → 2 rood.'],
   [
@@ -634,6 +638,22 @@ export function beoordeel(gevonden, register = REGISTER, soort = undefined) {
  *    iemand opschrijft waarom hij open mag.
  */
 const LEESREGISTER = new Map([
+  [
+    'uitnodigbare_groepen_voor',
+    'Alleen de eigen actieve lidmaatschappen van de aanroeper (0442, QS8-1065): groepsnaam en of uitnodigen de groep vastlegt. ' +
+      'Over de ander alleen of hij al een lidrij heeft in een groep waar de aanroeper zelf in zit; niets als hij niet vindbaar ' +
+      'is. Geen week, reeks of punt.',
+  ],
+  [
+    'mijn_groepsuitnodigingen',
+    'Alleen uitnodigingen aan de aanroeper zelf (0442, QS8-1065): groepsnaam, voornaam van de uitnodiger en moment. Verder ' +
+      'niets over de groep. Bewaakt door `tests/rls/uitnodiging-vanaf-profiel.test.ts`; het ontvangerfilter is met de hand gebroken.',
+  ],
+  [
+    'beantwoord_groepsuitnodiging',
+    'Leest alleen de uitnodiging aan de aanroeper zelf (0442, QS8-1065) en geeft niets van de groep terug dan de uitkomst van ' +
+      '`join_group_with_code()`. Gemeten: ontvangerfilter weg → rood.',
+  ],
   [
     'bevestigingen_van_mijn_weken',
     'Poort: `a.subject_id = auth.uid()` (QS8-1065, 0439) — alleen goedkeuringen over je eigen voltooiingen, alleen bij een ' +

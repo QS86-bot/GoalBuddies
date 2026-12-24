@@ -100,18 +100,14 @@ const WORTEL = join(dirname(fileURLToPath(import.meta.url)), '..');
  *    parkeert een naam in plaats van een bevinding vast te leggen.
  */
 export const BEKENDE_ONBEREIKBAAR = {
-  // ⚠️ QS8-1065: het scherm komt in dezelfde tak, na het databasedeel. Zodra het er is, gaat deze rij eruit.
-  fetchBevestigingen:
-    'K07: de naam en de zin op de eigen weekkaart (`Bevestigd`), nog te bouwen.',
-  // ⚠️ QS8-1065: het scherm komt in dezelfde tak, na het databasedeel. Zodra het er is, gaat deze rij eruit.
-  stuurFeedback:
-    'K48: het feedbackformulier roept deze aan; het scherm daarvoor is nog te bouwen.',
-  // ⚠️ QS8-1065: het scherm komt in dezelfde tak, na het databasedeel. Zodra het er is, gaat deze rij eruit.
-  fetchFeedbackVoorBeheerder:
-    'K48: de beheerderslijst op het meldingenscherm, nog te bouwen.',
-  // ⚠️ QS8-1065: het scherm komt in dezelfde tak, na het databasedeel. Zodra het er is, gaat deze rij eruit.
-  fetchGroepskaartSignalen:
-    'K35: de avatars en labels op de groepskaart van de tab Groep, nog te bouwen.',
+  fetchUitnodigbareGroepen:
+    'K39: uitnodigen vanaf een profiel (0442); de schermen komen in dezelfde tak, daarna gaat deze rij eruit.',
+  nodigUitVoorGroep:
+    'K39: uitnodigen vanaf een profiel (0442); de schermen komen in dezelfde tak, daarna gaat deze rij eruit.',
+  fetchMijnGroepsuitnodigingen:
+    'K39: uitnodigen vanaf een profiel (0442); de schermen komen in dezelfde tak, daarna gaat deze rij eruit.',
+  beantwoordGroepsuitnodiging:
+    'K39: uitnodigen vanaf een profiel (0442); de schermen komen in dezelfde tak, daarna gaat deze rij eruit.',
   fetchGekoppeldeDoelIds:
     'Verloor zijn scherm bij QS8-342: het koppelscherm trok de gekoppelde doelen ' +
     'van pagina 0 af, en dat gaf een lege lijst bij eenentwintig doelen. Dat pad ' +

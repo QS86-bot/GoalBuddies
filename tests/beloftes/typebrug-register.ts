@@ -84,6 +84,11 @@ export const BRUGGEN: readonly Brug[] = [
     sleutel: 'groepskaart_signalen',
     reden: 'migratie 0441 (QS8-1065) staat nog niet op productie',
   },
+  {
+    pad: 'src/modules/buddies/profiel-uitnodiging.ts',
+    sleutel: 'nodig_uit_voor_groep',
+    reden: 'migratie 0442 (QS8-1065) staat nog niet op productie',
+  },
 ];
 
 /**

@@ -386,3 +386,16 @@ export {
   type Groepssignalen,
   type KaartLid,
 } from './groepskaart';
+
+export {
+  beantwoordGroepsuitnodiging,
+  fetchMijnGroepsuitnodigingen,
+  fetchUitnodigbareGroepen,
+  nodigUitVoorGroep,
+  type AntwoordReden,
+  type AntwoordUitkomst,
+  type Groepsuitnodiging,
+  type UitnodigbareGroep,
+  type UitnodigReden,
+  type UitnodigUitkomst,
+} from './profiel-uitnodiging';
