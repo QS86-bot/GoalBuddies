@@ -106,8 +106,7 @@ describe('QS8-1067: de catalogus', () => {
   });
 
   it('K68: een bovenkop staat in gewone zinsvorm in de catalogus', () => {
-    expect(nl['onboarding.stap_van']).toBe('Stap {nu} van {totaal}');
-    expect(en['onboarding.stap_van']).toBe('Step {nu} of {totaal}');
+    // `onboarding.stap_van` is weg sinds de uitleg één scherm is (QS8-1063, K15); de andere bovenkoppen dragen de toets.
     expect(nl['vandaag.eyebrow_deze']).toBe('Deze week');
     expect(nl['groepdetail.eyebrow']).toBe('Huddledag {dag}');
   });

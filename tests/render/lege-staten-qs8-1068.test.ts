@@ -60,7 +60,11 @@ vi.mock('@/modules/completions', async (echt) => ({
   useTeBeoordelen: () => ({ aantal: 0, mislukt: false }),
 }));
 vi.mock('@/schermen/belofte', () => ({ Belofteverwijzing: () => null, verwijzingsdoel: () => null }));
-vi.mock('@/schermen/groep', () => ({ laadGroepenlijst: async () => ({ groepen: net.groepen, secties: [] }) }));
+// GroepUitlegKaart (T2, QS8-1063) staat ook op dit scherm; hij heeft geen knop voor aanmaken of de link, en telt hier niet mee.
+vi.mock('@/schermen/groep', () => ({
+  laadGroepenlijst: async () => ({ groepen: net.groepen, secties: [] }),
+  GroepUitlegKaart: () => null,
+}));
 vi.mock('@/schermen/klassementen', () => ({ AlleKlassementenKnop: () => null }));
 
 const { default: Doelen } = await import('../../app/(tabs)/doelen');
