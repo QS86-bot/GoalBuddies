@@ -2648,6 +2648,7 @@ export const nl = {
   //    niet doet. "Gebroken" is de definitie van domeinregel 11 (0313), in gewone
   //    taal: een gemiste week zonder weekpas, en niets afgerond.
   'belofte.knop': 'Een weekbelofte doen',
+  'belofte.bekijk': 'Bekijk je weekbelofte',
   // QS8-762 — de verwijzing boven de doelenlijst. Een uitnodiging en geen verzoek: ze
   // zegt dat er een keuze is, niet dat er iets moet, en ze belooft niets over wat er daarna gebeurt.
   'belofte.verwijzing.tekst':

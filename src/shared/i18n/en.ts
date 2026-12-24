@@ -2071,6 +2071,7 @@ export const en: Record<Sleutel, string> = {
 
   // QS8-761 — the weekly promise. See the comment in nl.ts.
   'belofte.knop': 'Make a weekly promise',
+  'belofte.bekijk': 'View your weekly promise',
   // QS8-762 — see the comment in nl.ts.
   'belofte.verwijzing.tekst':
     'Want to attach a weekly promise to this goal, with a group or witness you choose yourself? Nothing is set until you confirm it yourself.',
