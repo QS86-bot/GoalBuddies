@@ -148,6 +148,8 @@ export { useHulpvraagVerborgen, useNachtuilWeg, useVieringenAan, useVragenlijstk
 
 export { focusRing, motionDuration, useReducedMotion } from './a11y';
 export { lettertype } from './lettertype';
+export { Lijnpictogram } from './Lijnpictogram';
+export { LIJNSET, type Lijnnaam } from './lijnset';
 export { bewegingsDuur, bewegingsStijl, type BewegingsStijl } from './beweging';
 export { Wachtbalk } from './Wachtbalk';
 export {

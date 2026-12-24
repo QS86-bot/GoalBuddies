@@ -92,16 +92,18 @@ describe('Regel', () => {
     expect(onWissel).toHaveBeenCalledTimes(1);
   });
 
-  it('het vinkje meet op een aanraakscherm minstens 32 hoog, met een muis niet (hitSlop bestaat niet op web)', async () => {
+  it('het vinkje meet op een aanraakscherm 44 bij 44, met een muis 24 bij 24 (K55; hitSlop bestaat niet op web)', async () => {
     vi.stubGlobal('matchMedia', (q: string) => ({ matches: q === '(pointer: coarse)' }));
     await toon(createElement(Regel, { markering: { soort: 'vinkje', aan: false, onWissel: vi.fn() }, titel: 'Brood' }));
     const vink = document.querySelector<HTMLElement>('[role="checkbox"]')!;
-    expect(vink.style.minHeight).toBe('32px');
-    expect(vink.style.width).toBe('23px');
+    expect(vink.style.minHeight).toBe('44px');
+    expect(vink.style.width).toBe('44px');
     vi.unstubAllGlobals();
     ruimAllesOp();
     await toon(createElement(Regel, { markering: { soort: 'vinkje', aan: false, onWissel: vi.fn() }, titel: 'Brood' }));
-    expect(document.querySelector<HTMLElement>('[role="checkbox"]')!.style.minHeight).toBe('');
+    const muis = document.querySelector<HTMLElement>('[role="checkbox"]')!;
+    expect(muis.style.minHeight).toBe('24px');
+    expect(muis.style.width).toBe('24px');
   });
 
   it('een bezig of uitgeschakeld vinkje doet niets bij een tik', async () => {

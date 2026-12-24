@@ -12,7 +12,6 @@
  *   `symbool="hulp"` uit `app/doel/[id].tsx` → 'elke rij staat op een kaart' rood met `hulp`
  */
 import { readdirSync, readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createElement as h } from 'react';
@@ -21,6 +20,7 @@ import { renderScherm, ruimAllesOp } from './scherm';
 
 import { zonderCommentaar } from '../../scripts/zonder-commentaar.mjs';
 import { KAARTSYMBOLEN } from '../../src/shared/ui/kaartsymbolen';
+import { LIJNSET } from '../../src/shared/ui/lijnset';
 
 const WORTEL = process.cwd();
 
@@ -76,11 +76,8 @@ describe('de tabel', () => {
     expect(Object.keys(KAARTSYMBOLEN).filter((naam) => !gebruikt.has(naam))).toEqual([]);
   });
 
-  it('elk symbool bestaat in de lettertekenset', () => {
-    const glyphs = createRequire(join(process.cwd(), 'package.json'))(
-      '@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/MaterialCommunityIcons.json',
-    ) as Record<string, number>;
-    expect(Object.values(KAARTSYMBOLEN).filter(({ glyph }) => !(glyph in glyphs))).toEqual([]);
+  it('elk symbool bestaat in de lijnset (QS8-1064, K53)', () => {
+    expect(Object.values(KAARTSYMBOLEN).filter(({ glyph }) => !(glyph in LIJNSET))).toEqual([]);
   });
 
   it('is oranje alleen waar iets op jou wacht', () => {

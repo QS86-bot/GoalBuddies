@@ -1,4 +1,4 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { Lijnpictogram } from './Lijnpictogram';
 import { StyleSheet, View } from 'react-native';
 
 import { radius, space, useTheme } from '../theme';
@@ -54,13 +54,7 @@ export function CategorieMerk({ categorie, label, alleenIcoon = false }: Props) 
       accessibilityLabel={label}
       accessibilityRole="text"
     >
-      <MaterialCommunityIcons
-        name={icoon as never}
-        size={13}
-        color={kleur}
-        accessibilityElementsHidden
-        importantForAccessibility="no"
-      />
+      <Lijnpictogram naam={icoon} size={13} color={kleur} />
       {alleenIcoon ? null : <Caption>{label}</Caption>}
     </View>
   );
