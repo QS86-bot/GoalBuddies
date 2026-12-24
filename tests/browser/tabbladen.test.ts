@@ -227,7 +227,7 @@ describe.skipIf(!meetbaar || pw === null)('twee tabbladen tegelijk gemount', () 
   }
   const zichtbaar = (p: Pagina, tekst: string) => p.getByText(tekst, { exact: true }).filter({ visible: true }).first();
   /**
-   * Een knop op zijn toegankelijke naam. ⚠️ Sinds QS8-1000 is "Beoordelen" een symboolknop: de tekst staat niet
+   * Een knop op zijn toegankelijke naam. ⚠️ Sinds QS8-1000 is "Bevestigen" (tot QS8-1067 "Beoordelen") een symboolknop: de tekst staat niet
    * meer op het scherm maar is de naam voor de schermlezer en de tooltip (`accessibilityLabel` in `Button.tsx`).
    * Zoek een knop dus op rol en naam en niet op zichtbare tekst, dan blijft de test staan als een knop van vorm wisselt.
    */
@@ -264,11 +264,11 @@ describe.skipIf(!meetbaar || pw === null)('twee tabbladen tegelijk gemount', () 
     }
   });
 
-  it('de knop Beoordelen op Vandaag opent de wachtrij', { timeout: 60_000 }, async () => {
+  it('de knop Bevestigen op Vandaag opent de wachtrij', { timeout: 60_000 }, async () => {
     const { pagina, fouten, context } = await open('/');
     try {
       await zichtbaar(pagina, 'Een buddy wacht op je').waitFor({ timeout: 15_000 });
-      await knop(pagina, 'Beoordelen').click();
+      await knop(pagina, 'Bevestigen').click();
       await verwacht(pagina, 'Drie rondjes');
       expect(fouten).toEqual([]);
     } finally {
@@ -282,7 +282,7 @@ describe.skipIf(!meetbaar || pw === null)('twee tabbladen tegelijk gemount', () 
     await menu(p, 'Groep').click({ timeout: 10_000 });
     await verwacht(p, GROEP);
     await menu(p, 'Vandaag').click({ timeout: 10_000 });
-    await knop(p, 'Beoordelen').click({ timeout: 10_000 });
+    await knop(p, 'Bevestigen').click({ timeout: 10_000 });
     await verwacht(p, 'Drie rondjes');
   }
   async function logInAlsAnder(p: Pagina): Promise<void> {

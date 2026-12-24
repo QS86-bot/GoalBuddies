@@ -185,31 +185,31 @@ describe('de straf is intussen beslist (nul rijen)', () => {
 
 describe('de woorden van het besluit, in beide talen', () => {
   it('nl', () => {
-    expect(nl['straf.intrekken_kop']).toBe('Je straf intrekken?');
+    expect(nl['straf.intrekken_kop']).toBe('Je afspraak intrekken?');
     expect(nl['straf.intrekken_gevolg']).toBe(
-      'Je straf vervalt en gaat niet meer in werking, ook niet als je je streefdatum niet haalt.',
+      'Je afspraak vervalt en gaat niet meer in werking, ook niet als je je streefdatum niet haalt.',
     );
     expect(nl['straf.intrekken_getuige']).toBe(nl['belofte.intrekken_getuige']);
     expect(nl['straf.intrekken_uitstel']).toBe(
-      'De groep die je om uitstel vroeg, ziet dan niet meer dat er een straf op dit doel staat.',
+      'De groep die je om uitstel vroeg, ziet dan niet meer dat er een afspraak op dit doel staat.',
     );
-    expect(nl['straf.intrekken_ja']).toBe('Ja, trek mijn straf in');
+    expect(nl['straf.intrekken_ja']).toBe('Ja, trek mijn afspraak in');
     expect(nl['straf.intrekken_nee']).toBe('Nee, laat haar staan');
     expect(nl['straf.intrekken_uitslag']).toBe('Bekijk de uitslag');
-    expect(nl['straf.fout.al_afgegaan']).toBe('Deze straf kan niet meer worden ingetrokken: ze is intussen beslist.');
+    expect(nl['straf.fout.al_afgegaan']).toBe('Deze afspraak kan niet meer worden ingetrokken: ze is intussen beslist.');
   });
 
   it('en', () => {
-    expect(en['straf.intrekken_kop']).toBe('Withdraw your penalty?');
+    expect(en['straf.intrekken_kop']).toBe('Withdraw your agreement?');
     expect(en['straf.intrekken_gevolg']).toBe(
-      'Your penalty lapses and will not take effect, not even if you miss your target date.',
+      "Your agreement lapses and won't take effect, not even if you miss your target date.",
     );
     expect(en['straf.intrekken_getuige']).toBe(en['belofte.intrekken_getuige']);
-    expect(en['straf.intrekken_ja']).toBe('Yes, withdraw my penalty');
+    expect(en['straf.intrekken_ja']).toBe('Yes, withdraw my agreement');
     expect(en['straf.intrekken_nee']).toBe('No, keep it');
     expect(en['straf.intrekken_uitslag']).toBe('See the outcome');
     expect(en['straf.fout.al_afgegaan']).toBe(
-      'This penalty can no longer be withdrawn: it has been decided in the meantime.',
+      "This agreement can no longer be withdrawn: it's been decided in the meantime.",
     );
   });
 });
