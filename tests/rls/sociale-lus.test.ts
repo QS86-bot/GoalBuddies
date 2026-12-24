@@ -235,6 +235,51 @@ describe.skipIf(!beschikbaar)('K07 — wie bevestigde mijn week, met een zin ter
   );
 
   it(
+    'geeft in een groep die ooit vindbaar was de naam, maar niet de zin',
+    async () => {
+      const vindbaar = await maakGroep(a, 'Vindbare lusgroep');
+      await doeMee(b, vindbaar.code);
+      const week = maakWeek(a, vindbaar.id, 'Vindbaar');
+      await keurGoed(b, week, vindbaar.id, 'Een briefje');
+      expect((await bevestigingen(a, week))[0]?.zin).toBe('Een briefje');
+
+      // `toestemming_vast()` (0370) zet `ooit_vindbaar` zelf, en zet hem nooit terug.
+      psql(`update public.groups set categorie = 'fitness', ontdekbaar = true where id = '${vindbaar.id}'`);
+      expect(psql(`select ooit_vindbaar from public.groups where id = '${vindbaar.id}'`)).toBe('t');
+      psql(`update public.groups set ontdekbaar = false where id = '${vindbaar.id}'`);
+
+      const uit = await bevestigingen(a, week);
+      expect(uit).toHaveLength(1);
+      expect(uit[0]?.naam).not.toBeNull();
+      expect(uit[0]?.zin).toBeNull();
+    },
+    TEST_TIMEOUT,
+  );
+
+  it(
+    'weigert een zin met een richtingsteken',
+    async () => {
+      const week = maakWeek(a, groep.id, 'Richting');
+      expect((await keurGoed(b, week, groep.id, 'goed\u202Eneztad')).code).toBe('23514');
+      expect((await keurGoed(b, week, groep.id, 'goed gedaan')).code).toBeUndefined();
+    },
+    TEST_TIMEOUT,
+  );
+
+  it(
+    'geeft niets bij een tweedimensionale lijst, zodat de grens van twintig niet te omzeilen is',
+    async () => {
+      const week = maakWeek(a, groep.id, 'Twee dimensies');
+      await keurGoed(b, week, groep.id, null);
+      expect(await bevestigingen(a, week)).toHaveLength(1);
+
+      const uit = await rpc(a, 'bevestigingen_van_mijn_weken', { p_weekly_goal_ids: [[week.weekdoel], [week.weekdoel]] });
+      expect(uit.data ?? []).toEqual([]);
+    },
+    TEST_TIMEOUT,
+  );
+
+  it(
     'geeft anon niets',
     async () => {
       const uit = await anonDb().rpc('bevestigingen_van_mijn_weken' as never, { p_weekly_goal_ids: [] } as never);
@@ -397,6 +442,9 @@ describe.skipIf(!beschikbaar)('K48 — feedback', () => {
       expect(await stuur(genoot, 'x'.repeat(2001))).toEqual({ ok: false, reason: 'te_lang' });
       expect(telFeedback(genoot)).toBe(0);
       expect(await stuur(genoot, `${'x'.repeat(1993)}👨‍👩‍👧‍👦`)).toEqual({ ok: true });
+      // Een richtingsteken gaat eruit in plaats van een weigering die een dagteller kost.
+      expect(await stuur(genoot, 'om\u202Ekeren')).toEqual({ ok: true });
+      expect(psql(`select count(*) from public.feedback where indiener_id = '${genoot.id}' and tekst = 'omkeren'`)).toBe('1');
     },
     TEST_TIMEOUT,
   );

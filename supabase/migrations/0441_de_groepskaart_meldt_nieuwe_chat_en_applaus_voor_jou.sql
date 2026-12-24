@@ -55,6 +55,8 @@ as $$
            limit 1)
   from groups g
   where (select auth.uid()) is not null
+    -- Een tweedimensionale array zou de slice omzeilen.
+    and coalesce(array_ndims(p_group_ids), 1) = 1
     and g.id = any (p_group_ids[1:50])
     and public.lid_van_levende_groep(g.id);
 $$;

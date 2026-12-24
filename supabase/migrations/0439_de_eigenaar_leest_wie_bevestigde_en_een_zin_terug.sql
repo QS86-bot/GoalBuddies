@@ -27,7 +27,10 @@
 
 alter table public.completion_approvals drop constraint if exists completion_approvals_zin_terug_kort;
 alter table public.completion_approvals add constraint completion_approvals_zin_terug_kort
-  check (status <> 'approved' or comment is null or char_length(comment) <= 200);
+  check (status <> 'approved' or comment is null
+         or (char_length(comment) <= 200
+             -- Geen richtingstekens: ze laten een zin anders lezen dan hij er staat (security-review 24-12).
+             and comment = public.zonder_bidi(comment)));
 
 create or replace function public.wis_zin_bij_vertrek_beoordelaar()
 returns trigger
@@ -67,15 +70,21 @@ as $$
     select c.weekly_goal_id,
            p.display_name as naam,
            p.avatar_url,
-           a.comment      as zin,
+           -- In een groep die vindbaar is of was, gaat de zin niet mee: een onbekende zou je
+           -- elke week een briefje kunnen sturen dat niemand anders ziet en dat je niet kunt
+           -- melden (security-review 24-12, open bij Quinten). De naam blijft.
+           case when g.ooit_vindbaar then null else a.comment end as zin,
            a.created_at   as bevestigd_op,
            a.id,
            row_number() over (partition by c.weekly_goal_id order by a.created_at, a.id) as nr
     from completions c
     join weekly_goals w         on w.id = c.weekly_goal_id
     join completion_approvals a on a.completion_id = c.id
+    join groups g               on g.id = a.group_id
     left join profiles p        on p.id = a.approver_id
     where (select auth.uid()) is not null
+      -- Een tweedimensionale array zou de slice hieronder omzeilen.
+      and coalesce(array_ndims(p_weekly_goal_ids), 1) = 1
       and c.weekly_goal_id = any (p_weekly_goal_ids[1:20])
       and c.superseded_by is null
       and w.status = 'approved'

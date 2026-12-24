@@ -28,7 +28,9 @@ create table if not exists public.feedback (
 
 alter table public.feedback drop constraint if exists feedback_tekst_lengte;
 alter table public.feedback add constraint feedback_tekst_lengte
-  check (char_length(btrim(tekst, E' \t\r\n')) >= 1 and char_length(tekst) <= 2000);
+  check (char_length(btrim(tekst, E' \t\r\n')) >= 1 and char_length(tekst) <= 2000
+         -- Geen richtingstekens (security-review 24-12).
+         and tekst = public.zonder_bidi(tekst));
 
 create index if not exists feedback_indiener_idx on public.feedback (indiener_id, created_at desc);
 create index if not exists feedback_nieuwste_idx on public.feedback (created_at desc, id desc);
@@ -67,7 +69,8 @@ set search_path = public, pg_temp
 as $$
 declare
   mij     uuid := (select auth.uid());
-  v_tekst text := btrim(coalesce(p_tekst, ''), E' \t\r\n');
+  -- Richtingstekens gaan eruit vóór de toets, zodat de CHECK hieronder nooit een dagteller kost.
+  v_tekst text := btrim(public.zonder_bidi(p_tekst), E' \t\r\n');
 begin
   if mij is null then
     return jsonb_build_object('ok', false, 'reason', 'not_signed_in');
