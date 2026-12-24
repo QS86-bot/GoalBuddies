@@ -29,8 +29,8 @@ import { zonderCommentaar } from '../../scripts/zonder-commentaar.mjs';
  *      -> rood: 'het actieve tabblad draagt aria-current'
  *   E  `role="navigation"` weghalen
  *      -> rood: 'het menu is een navigatielandmark met een label'
- *   F  `minHeight: raakminimum(...)` in `Taakbalk.tsx` naar `minHeight: 44`
- *      -> rood: 'elke menuknop haalt zijn hoogte uit raakminimum()' (QS8-909; was: 44 naar 30)
+ *   F  `minHeight: RAAKMAAT_TAB` in `Taakbalk.tsx` naar `minHeight: 44`
+ *      -> rood: 'een tab haalt zijn hoogte uit RAAKMAAT_TAB' (K01, QS8-1062; was raakminimum(), QS8-909)
  *   G  de bestemming van de knop in `empty` naar een andere pagina (`/groep/deelnemen`)
  *      -> rood: 'de lege staat draagt de knop naar /groep/nieuw' (📏 gemeten 19-11-2026;
  *         daarvoor bleef hij groen: de zoekterm liep door tot de knop in `Groepsacties`)
@@ -74,12 +74,9 @@ describe('het menu', () => {
     expect(menu).toMatch(/aria-current=\{actief \? 'page' : undefined\}/);
   });
 
-  it('elke menuknop haalt zijn hoogte uit raakminimum() of raakDagelijks() en kent geen eigen getal (QS8-909, QS8-1064)', () => {
-    // 44 uit QS8-705 werd de raakmaat van de vormtaal (QS8-909). Sinds QS8-1064 (K55) is een tab een dagelijkse
-    // handeling en draagt hij `raakDagelijks()` (44 op aanraak); de kopknop houdt `raakminimum()`. Een eigen
-    // `minHeight: <getal>` is hier een derde maat.
-    expect(menu.match(/minHeight:\s*raakminimum\(/g)?.length).toBe(1);
-    expect(menu.match(/minHeight:\s*raakDagelijks\(/g)?.length).toBe(1);
+  it('een tab haalt zijn hoogte uit RAAKMAAT_TAB en kent geen eigen getal (K01, QS8-1062)', () => {
+    // QS8-909 zette de tabs op `raakminimum()`; K01 maakt ze de benoemde uitzondering van 44.
+    expect(menu.match(/minHeight:\s*RAAKMAAT_TAB\b/g)?.length).toBe(1);
     expect(menu).not.toMatch(/minHeight:\s*\d/);
   });
 

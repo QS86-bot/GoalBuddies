@@ -2,7 +2,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { act, createElement } from 'react';
+import { createElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { t } from '@/shared/i18n';
@@ -20,6 +20,8 @@ import { renderScherm, routePad, ruimAllesOp } from './scherm';
  *   (QS8-1038, 23-12-2026) `'/instellingen': '/profiel'` uit ONDER in `tabbladen.ts` -> rood: 'licht Profiel op'
  *   d  `Taakbalk` weer over `TABBLADEN` laten lopen -> rood: 'volgorde', 'licht op' (AC1 blijft groen)
  *   f  `usePathname` in het harnas vast op '/' -> rood: 'licht op'
+ *
+ * K01 (QS8-1062): het inklapmenu is weg; de tabs staan zonder tik in de boom en de toets op de ingeklapte kop verviel.
  *   g  (QS8-1037, 23-12-2026) een `<Text accessibilityRole="header">Dagelijks</Text>` terug boven de items in
  *      `Taakbalk` -> rood: 'geen groepskop'
  */
@@ -34,10 +36,6 @@ const toon = (pad: string) => {
   routePad.pad = pad;
   return renderScherm(() => createElement(UiterlijkProvider, null, createElement(Taakbalk)));
 };
-const opendMenu = async () => {
-  const kop = document.querySelector<HTMLElement>('button[aria-expanded]');
-  if (kop?.getAttribute('aria-expanded') === 'false') await act(async () => kop.click());
-};
 const links = () => [...document.querySelectorAll<HTMLElement>('a, [role="link"]')];
 const actieveLabels = () =>
   links()
@@ -50,19 +48,16 @@ afterEach(() => ruimAllesOp());
 describe('Taakbalk: wat licht er op (QS8-1038)', () => {
   it.each(ONDERDEEL_IDS)('op /instellingen/%s licht Profiel op', async (id) => {
     await toon(`/instellingen/${id}`);
-    await opendMenu();
     expect(actieveLabels()).toEqual([t('tab.profiel')]);
   });
 
   it('op /instellingen zelf ook', async () => {
     await toon('/instellingen');
-    await opendMenu();
     expect(actieveLabels()).toEqual([t('tab.profiel')]);
   });
 
   it('op /profiel licht Profiel op', async () => {
     await toon('/profiel');
-    await opendMenu();
     expect(actieveLabels()).toEqual([t('tab.profiel')]);
   });
 });
@@ -70,7 +65,6 @@ describe('Taakbalk: wat licht er op (QS8-1038)', () => {
 describe('Taakbalk: volgorde en bestemming (QS8-1038)', () => {
   it('geen item Instellingen: Profiel is het laatste item', async () => {
     await toon('/');
-    await opendMenu();
     const namen = volgorde();
     expect(namen.at(-1)).toBe(t('tab.profiel'));
     expect(links().some((e) => e.getAttribute('data-testid') === 'href:/instellingen')).toBe(false);
@@ -80,11 +74,6 @@ describe('Taakbalk: volgorde en bestemming (QS8-1038)', () => {
     expect(existsSync(join(__dirname, '../../app/instellingen/[onderdeel].tsx'))).toBe(true);
   });
 
-  it('de ingeklapte kop noemt Profiel op een scherm eronder', async () => {
-    await toon('/instellingen/voorkeuren');
-    const kop = document.querySelector<HTMLElement>('button[aria-expanded]');
-    expect(kop?.getAttribute('aria-label')).toContain(t('tab.profiel'));
-  });
 });
 
 describe('Taakbalk: geen groepskoppen (QS8-1037)', () => {
@@ -93,7 +82,6 @@ describe('Taakbalk: geen groepskoppen (QS8-1037)', () => {
     Object.defineProperty(document.documentElement, 'clientWidth', { value: breedte, configurable: true });
     window.dispatchEvent(new Event('resize'));
     await toon('/');
-    await opendMenu();
     const menu = document.querySelector<HTMLElement>('[role="navigation"]');
     expect(menu).not.toBeNull();
     expect(menu!.querySelectorAll('[role="heading"], h1, h2, h3, h4, h5, h6')).toHaveLength(0);

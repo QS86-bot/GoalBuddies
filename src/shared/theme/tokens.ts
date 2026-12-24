@@ -380,19 +380,28 @@ export const vorm = {
 
 /**
  * De kleinste raakmaat op een aanraakscherm (QS8-897): 32, zoals de tracker bij `pointer: coarse`
- * (`index.css:4818-4831`). De afweging staat in `docs/decisions/2026-12-14-de-vormtaal-van-de-status-tracker.md`.
+ * (`index.css:4818-4831`). ⚠️ **Geen 44 voor gewone knoppen en velden**: Quinten koos voor strakker boven
+ * makkelijker aantikbaar. De afweging staat in `docs/decisions/2026-12-14-de-vormtaal-van-de-status-tracker.md`.
  *
- * ⚠️ **Drie benoemde plekken krijgen 44 (QS8-1064, K55, besluit Quinten 24-12-2026):** het vinkje in een lijst, de
- *    afvinkcirkel en de tabbladen, de handelingen die je elke dag doet. Dat is `RAAKMAAT_DAGELIJKS`, en het blijft bij
- *    die drie: een vierde plek is een nieuw besluit. Met een muis is de ondergrens overal `RAAKMAAT_MUIS`.
+ * ⚠️ **Drie benoemde plekken krijgen 44, de handelingen die je elke dag doet:** het vinkje in een lijst en de afvinkcirkel
+ *    (`RAAKMAAT_DAGELIJKS`, QS8-1064, K55; met een muis 24), en de tabbladen (`RAAKMAAT_TAB`, QS8-1062, K01; ook met een
+ *    muis 44). Een vierde plek is een nieuw besluit. Met een muis is de ondergrens elders `RAAKMAAT_MUIS`.
  */
 export const RAAKMAAT_GROF = 32;
 
-/** Het raakvlak van een dagelijkse handeling op een aanraakscherm (K55): vinkje, afvinkcirkel, tabblad. */
+/** Het raakvlak van een dagelijkse handeling op een aanraakscherm (K55): vinkje en afvinkcirkel. Een tab: `RAAKMAAT_TAB`. */
 export const RAAKMAAT_DAGELIJKS = 44;
 
 /** De ondergrens met een muis (K55, WCAG 2.5.8): 24, overal. */
 export const RAAKMAAT_MUIS = 24;
+
+/**
+ * De hoogte van een tab in de navigatie: 44, ongeacht de wijzer (K01, besluit Quinten 24-12-2026, QS8-1062).
+ *
+ * ⚠️ **De benoemde uitzondering op `raakminimum()`.** De tabs zijn de dagelijkse handelingen. Alleen de `Taakbalk`
+ *    gebruikt dit getal; `tests/beloftes/geen-eigen-44.test.ts` bewaakt dat.
+ */
+export const RAAKMAAT_TAB = 44;
 
 /**
  * De maten van een lijstregel, exact zoals de Status Tracker (QS8-898, besluit Quinten 14-12-2026):

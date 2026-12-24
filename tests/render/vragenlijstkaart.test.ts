@@ -44,7 +44,9 @@ vi.mock('@/modules/auth', () => ({
 }));
 
 (globalThis as { __DEV__?: boolean }).__DEV__ = false;
-const { Vragenlijstkaart } = await import('@/schermen/vandaag/Vragenlijstkaart');
+const { useVragenlijstkaart } = await import('@/schermen/vandaag/Vragenlijstkaart');
+// Sinds QS8-1062 een hook: `Promotiekaart` moet weten óf er een kaart is (hooguit één promotie).
+const Vragenlijstkaart = () => useVragenlijstkaart();
 
 /** Een profiel zonder een enkel vragenlijstantwoord, zoals een nieuw account dat oversloeg. */
 function leeg(id: string): Record<string, unknown> {

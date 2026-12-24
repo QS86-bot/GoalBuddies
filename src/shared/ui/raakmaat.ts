@@ -21,7 +21,8 @@ export function raakminimum(platform: string, grofteWijzer: boolean): number {
 
 /**
  * De maat van een dagelijkse handeling (K55): 44 op een aanraakscherm, 24 met een muis. **Alleen** voor het vinkje in
- * een lijst, de afvinkcirkel en de tabbladen; `raakmaat.test.ts` legt die drie aanroepers vast.
+ * een lijst en de afvinkcirkel; `raakmaat.test.ts` legt die aanroepers vast. De tabbladen hebben hun eigen besluit:
+ * `RAAKMAAT_TAB` (K01, QS8-1062), 44 ook met een muis.
  */
 export function raakDagelijks(platform: string, grofteWijzer: boolean): number {
   return isAanraak(platform, grofteWijzer) ? RAAKMAAT_DAGELIJKS : RAAKMAAT_MUIS;

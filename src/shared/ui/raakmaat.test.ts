@@ -6,7 +6,7 @@
  * de `grofteWijzer`-tak omdraaien → beide webtoetsen rood.
  * IJKING — met de hand (24-12-2026, QS8-1064): `RAAKMAAT_MUIS` in `raakminimum` vervangen door `RAAKMAAT_GROF` → alleen
  * 'web met een muis: 24' rood; `RAAKMAAT_DAGELIJKS` in `raakDagelijks` vervangen door `RAAKMAAT_GROF` → alleen
- * 'dagelijks op aanraak: 44' rood; `raakDagelijks` in `Field.tsx` aangeroepen → alleen 'staat op alleen drie plekken'
+ * 'dagelijks op aanraak: 44' rood; `raakDagelijks` in `Field.tsx` aangeroepen → alleen 'staat op alleen drie plekken' (nu 'twee')
  * rood, met `Field.tsx` in de lijst.
  */
 import { readdirSync, readFileSync } from 'node:fs';
@@ -58,7 +58,8 @@ describe('raakDagelijks (K55)', () => {
     expect(AANRAAK_MIN).toBe(RAAKMAAT_DAGELIJKS);
   });
 
-  it('staat op alleen drie plekken: het vinkje (Regel), de tabbladen (Taakbalk) en de afvinkcirkel', () => {
+  // De tabbladen dragen sinds QS8-1062 (K01, besluit Quinten 24-12-2026) `RAAKMAAT_TAB`: 44, ook met een muis.
+  it('staat op alleen twee plekken: het vinkje (Regel) en de afvinkcirkel', () => {
     const wortel = join(import.meta.dirname, '..', '..', '..');
     const bestanden = ['src', 'app']
       .flatMap((map) => readdirSync(join(wortel, map), { recursive: true, encoding: 'utf8' }).map((f) => join(map, f)))
@@ -70,7 +71,6 @@ describe('raakDagelijks (K55)', () => {
     expect(gebruikers).toEqual([
       'src/shared/theme/tokens.ts',
       'src/shared/ui/Regel.tsx',
-      'src/shared/ui/Taakbalk.tsx',
       'src/shared/ui/afvinkcirkel-vorm.ts',
       'src/shared/ui/raakmaat.ts',
     ]);

@@ -60,13 +60,15 @@ alleen tekst en geen symbool. **Die zijn niet aangevuld.** Het kiezen van een sy
 - `RAAKMAAT_DAGELIJKS = 44` en `RAAKMAAT_MUIS = 24` zijn erbij gekomen, naast `RAAKMAAT_GROF = 32`.
 - `raakminimum()` geeft met een muis nu 24 in plaats van geen minimum. Een knop van de norm is al 34 hoog, dus je ziet
   dat nergens.
-- `raakDagelijks()` geeft 44 op een aanraakscherm. Hij staat op precies drie plekken, en `raakmaat.test.ts` legt die
-  vast:
+- `raakDagelijks()` geeft 44 op een aanraakscherm. Hij staat op twee plekken, en `raakmaat.test.ts` legt die vast:
   1. het vinkje in een lijst (`Regel`): 44 bij 44, met negatieve marges, zodat de tekstkolom niet verschuift;
-  2. de tabbladen (`Taakbalk`);
-  3. de afvinkcirkel (`AANRAAK_MIN`, die al 52 was).
-- De kopknop van het menu houdt 32.
-- Dit verruimt het besluit van 14-12-2026 (`2026-12-14-de-vormtaal-van-de-status-tracker.md`) op die drie plekken.
+  2. de afvinkcirkel (`AANRAAK_MIN`, die al 52 was).
+- **De tabbladen** hebben hun eigen besluit van Quinten uit T1 (QS8-1062, K01): `RAAKMAAT_TAB`, 44, ook met een muis.
+  - Deel b gaf de tabs eerst `raakDagelijks()`, en met een muis is dat 24.
+  - Bij de merge van T1 is de versie van K01 gehouden. Die gaat over precies die plek en is strenger.
+  - De onderbalk van T1 heeft geen kopknop meer.
+- Dit verruimt het besluit van 14-12-2026 (`2026-12-14-de-vormtaal-van-de-status-tracker.md`) op die drie plekken,
+  samen met K01.
   Elders geldt het nog.
 
 ## K57: een vinkje vóór de gekozen optie

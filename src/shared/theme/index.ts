@@ -27,6 +27,7 @@ export {
   PALETSLEUTELS,
   radius,
   RAAKMAAT_GROF,
+  RAAKMAAT_TAB,
   RAND_HOOFDPANEEL,
   regel,
   inspringing,

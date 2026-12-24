@@ -68,8 +68,9 @@ describe('de kleur die het scherm werkelijk gebruikt', () => {
       createElement(UiterlijkProvider, null, createElement(theme.ThemeProvider, { keuze: licht } as Parameters<typeof theme.ThemeProvider>[0], createElement(Peiler), createElement(ui.Taakbalk))),
     );
     expect(theme.accentTekstKleur(p())).not.toBe(p().accent);
-    const kop = document.querySelector<HTMLElement>('button[aria-expanded]');
-    const label = [...(kop?.querySelectorAll<HTMLElement>('div[dir="auto"]') ?? [])].find((e) => (e.textContent ?? '') !== '');
+    // K01 (QS8-1062): het menulabel is nu het label van de actieve tab; de ingeklapte kop is weg.
+    const tab = document.querySelector<HTMLElement>('[aria-current="page"]');
+    const label = [...(tab?.querySelectorAll<HTMLElement>('div[dir="auto"]') ?? [])].find((e) => (e.textContent ?? '') !== '');
     expect(label?.style.color).toBe(alsRgb(theme.accentTekstKleur(p())));
   });
 
