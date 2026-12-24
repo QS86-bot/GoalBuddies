@@ -2,9 +2,9 @@ import { Children, isValidElement } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path, Polyline } from 'react-native-svg';
 
-import { regel, RAAKMAAT_GROF, useTheme } from '../theme';
+import { regel, useTheme } from '../theme';
 
-import { heeftGrofteWijzer, raakminimum, vakBreedte } from './raakmaat';
+import { heeftGrofteWijzer, isAanraak, raakDagelijks, vakBreedte } from './raakmaat';
 import { spatieActiveert, standEigenschappen } from './keuze-aria';
 import { Body, Caption } from './Text';
 
@@ -156,19 +156,27 @@ function Vinkje({ markering, titel }: { readonly markering: Extract<Markering, {
   const kleur = markering.aan ? theme.roles.progress : theme.colors.textSecondary;
   const maat = regel.vak;
   // ⚠️ Het raakvlak is de Pressable zelf en niet `hitSlop`: react-native-web kent `hitSlop` niet (gemeten in 0.21.2,
-  //    het staat niet in `_excluded` van Pressable), en op web draait de app. Op aanraak is hij 32 hoog en groeit hij met
+  //    het staat niet in `_excluded` van Pressable), en op web draait de app. Op aanraak is hij 44 hoog (K55), met een muis 24, en groeit hij met
   //    een negatieve marge buiten het vak, zodat de x en de hoogte van de regel niet verspringen.
-  const grof = raakminimum(Platform.OS, heeftGrofteWijzer()) !== undefined;
-  const raak = grof
-    ? { minHeight: RAAKMAAT_GROF, marginVertical: -(RAAKMAAT_GROF - maat) / 2, justifyContent: 'center' as const }
-    : null;
+  const grof = isAanraak(Platform.OS, heeftGrofteWijzer());
+  // QS8-1064 (K55): het vinkje is een dagelijkse handeling, dus 44 op aanraak en 24 met een muis.
+  const hoogte = raakDagelijks(Platform.OS, grof);
+  const vak = vakBreedte('vinkje', Platform.OS, grof);
+  const breedte = Math.max(vak, hoogte);
+  const raak = {
+    width: breedte,
+    minHeight: hoogte,
+    marginVertical: -(hoogte - maat) / 2,
+    marginHorizontal: -(breedte - vak) / 2,
+    justifyContent: 'center' as const,
+  };
 
   return (
     <Pressable
       accessibilityRole="checkbox"
       accessibilityLabel={titel}
       accessibilityState={{ checked: markering.aan, busy: markering.bezig === true, disabled: uit }}
-      style={[{ width: vakBreedte('vinkje', Platform.OS, grof), alignItems: 'center' }, raak]}
+      style={[{ alignItems: 'center' }, raak]}
       disabled={uit}
       onPress={markering.onWissel}
       {...standEigenschappen({ checked: markering.aan, busy: markering.bezig === true }, Platform.OS === 'web').aria}

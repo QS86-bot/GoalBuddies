@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, createElement } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
 import { opmaaktaal, t } from '@/shared/i18n';
 import { freezeNow, toonDatum, unfreezeNow } from '@/shared/time';
@@ -197,6 +197,14 @@ afterEach(() => {
   unfreezeNow();
   ruimAllesOp();
 });
+
+// De drie schermen worden in de toetsen lazy geladen, en de eerste toets betaalde dat laden binnen zijn eigen limiet van
+// 5 s. 📏 Los kostte die toets 3,7 s (deel a) en 4,1 s (deel b, met Lucide), en in de volle suite liep hij erover,
+// waarna de rest omviel op wat er van zijn render bleef hangen. Hier laden ze één keer vooraf, met een eigen limiet:
+// de limiet van een toets meet de toets en niet de eerste import (QS8-1064).
+beforeAll(async () => {
+  await Promise.all([import('@/schermen/vandaag/StandBlok'), import('@/schermen/doel'), import('../../app/doel/[id]')]);
+}, 60_000);
 
 describe('van "Adempauze achteraf instellen" tot plan_adempauze', () => {
   for (const geval of [

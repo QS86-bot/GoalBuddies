@@ -142,7 +142,7 @@ export default function Aanmelden() {
         {fout && fout.veld === undefined ? <Caption danger>{fout.melding}</Caption> : null}
 
         <Knoppenrij>
-          <Button variant="primair" busy={bezig} onPress={() => void verzend()}>
+          <Button symbool={nieuw ? 'account-outline' : 'arrow-right'} variant="primair" busy={bezig} onPress={() => void verzend()}>
             {nieuw ? t('aanmelden.knop_nieuw') : t('aanmelden.knop_inloggen')}
           </Button>
 

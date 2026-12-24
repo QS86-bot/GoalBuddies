@@ -105,6 +105,12 @@ export default defineConfig({
            */
           exclude: [...configDefaults.exclude, 'tests/rls/**', 'tests/browser/**'],
           sequence: { concurrent: false },
+          /**
+           * ⚠️ **De lijnset (Lucide, QS8-1064) door Vitest heen en niet ernaast.** Een pakket uit `node_modules` laadt
+           *    Node anders zelf, en dan gaan zijn `import 'react-native'` en `import 'react-native-svg'` langs de mocks
+           *    in `tests/render/scherm.ts` naar de echte Flow-bestanden (`SyntaxError: Unexpected token 'typeof'`).
+           */
+          server: { deps: { inline: ['lucide-react-native'] } },
         },
         resolve: {
           alias: {

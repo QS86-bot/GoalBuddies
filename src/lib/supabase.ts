@@ -5,6 +5,7 @@ import { Platform } from 'react-native';
 
 import type { Database } from './database.types.correcties';
 import { clientEnv } from './env';
+import { vergeetbareOpslag, wisSessieLokaal, type VergeetbareOpslag } from './sessieopslag';
 
 /** De client met het schema erin: elke query is getypeerd tegen de database. */
 export type Db = SupabaseClient<Database>;
@@ -74,15 +75,19 @@ export async function fetchMetTimeout(invoer: RequestInfo | URL, opties?: Reques
 
 let cached: Db | undefined;
 
+/** De sessieopslag van de client; zie `sessieopslag.ts` (QS8-1076). */
+let opslag: VergeetbareOpslag | undefined;
+
 export function supabase(): Db {
   if (cached) return cached;
 
   const env = clientEnv();
   const isWeb = Platform.OS === 'web';
+  opslag = vergeetbareOpslag(isWeb ? undefined : AsyncStorage);
 
   cached = createClient<Database>(env.supabaseUrl, env.supabaseAnonKey, {
     auth: {
-      ...(isWeb ? {} : { storage: AsyncStorage }),
+      storage: opslag,
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: isWeb,
@@ -91,4 +96,13 @@ export function supabase(): Db {
   });
 
   return cached;
+}
+
+/**
+ * De sessie op dit apparaat wissen zonder `POST /auth/v1/logout` — alleen voor na het verwijderen van je account,
+ * als de server de gebruiker niet meer kent (QS8-1076). Gewoon uitloggen gaat via `auth.signOut()`.
+ */
+export async function wisSessieLokaalNaVerwijdering(): Promise<void> {
+  const client = supabase();
+  if (opslag) await wisSessieLokaal(client, opslag);
 }

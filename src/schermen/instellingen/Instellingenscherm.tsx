@@ -1,4 +1,3 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -6,7 +5,7 @@ import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'reac
 import { useProfiel, type Profiel } from '@/modules/auth';
 import { t } from '@/shared/i18n';
 import { space, useTheme, vorm } from '@/shared/theme';
-import { AsyncView, Body, Caption, Card, focusRing, Subheading } from '@/shared/ui';
+import { AsyncView, Body, Caption, Card, focusRing, Lijnpictogram, Subheading } from '@/shared/ui';
 import { Symboolrondje } from '@/shared/ui/Symboolrondje';
 import { heeftGrofteWijzer, raakminimum } from '@/shared/ui/raakmaat';
 import { PorInstelling } from '@/schermen/porren/PorInstelling';
@@ -222,7 +221,7 @@ function Lijstrij({
         {kort ? null : <Caption>{t(onderdeel.uitleg)}</Caption>}
       </View>
       <View aria-hidden importantForAccessibility="no-hide-descendants">
-        <MaterialCommunityIcons name="chevron-right" size={20} color={theme.colors.textSecondary} />
+        <Lijnpictogram naam="chevron-right" size={20} color={theme.colors.textSecondary} />
       </View>
     </Pressable>
   );

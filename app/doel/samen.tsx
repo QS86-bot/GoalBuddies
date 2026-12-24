@@ -172,7 +172,7 @@ function SamenScherm() {
         empty={{
           symbool: 'mensen', title: t('samen.leeg_titel'),
           body: t('samen.leeg_tekst'),
-          action: { label: t('samen.nieuwe_groep'), onPress: nieuweGroep },
+          action: { symbool: 'plus', label: t('samen.nieuwe_groep'), onPress: nieuweGroep },
         }}
         isEmpty={(d) => d.mijne.length === 0 && d.gekoppeld.length === 0}
       >
@@ -224,7 +224,7 @@ function ZonderDoel() {
         symbool="onbekend"
         title={t('samen.geen_doel_titel')}
         body={t('samen.geen_doel_tekst')}
-        action={{ label: t('samen.naar_doelen'), onPress: () => router.replace('/doelen') }}
+        action={{ symbool: 'arrow-right', label: t('samen.naar_doelen'), onPress: () => router.replace('/doelen') }}
       />
     </Screen>
   );

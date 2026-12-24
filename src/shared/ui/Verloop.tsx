@@ -10,24 +10,25 @@ import type { StyleProp, ViewStyle } from 'react-native';
  *    kent, ontsnapt aan die toetsen. Een uiterlijk zonder verloop (A en B, `null`) rendert een gewone `View`-kleur
  *    via de aanroeper; dit component wordt dan niet gebruikt.
  *
- * ⚠️ **Nog niets in de app kiest uiterlijk C.** De schakelaar is QS8-729 en QS8-731; tot dan staat dit component
- *    klaar en rendert hij nergens. Niet gemeten: hoe het verloop op een echt toestel oogt (hier alleen typecheck en unit-tests; de web-export draait in CI).
+ * Sinds QS8-1064 (K59, besluit Quinten 24-12-2026) staat het verloop op drie plekken in de app: achter elk scherm
+ *    (`Screen`, verticaal), op de hoofdknop (`Knopvulling`) en op de kopbalk (`Kopbalk`). Niet gemeten: hoe het op een
+ *    echt toestel oogt; de afdrukken zijn van het web.
  */
 interface Props {
   /** Uit `uiterlijk(...).verloop` (`achtergrond` of `accent`); nooit een eigen kleur. */
   readonly kleuren: readonly [string, string];
-  readonly richting?: 'diagonaal' | 'horizontaal';
+  readonly richting?: 'diagonaal' | 'horizontaal' | 'verticaal';
   readonly style?: StyleProp<ViewStyle>;
   readonly children?: ReactNode;
 }
 
 export function Verloop({ kleuren, richting = 'diagonaal', style, children }: Props) {
-  const horizontaal = richting === 'horizontaal';
+  const eind = { diagonaal: { x: 1, y: 1 }, horizontaal: { x: 1, y: 0 }, verticaal: { x: 0, y: 1 } }[richting];
   return (
     <LinearGradient
       colors={[kleuren[0], kleuren[1]]}
       start={{ x: 0, y: 0 }}
-      end={horizontaal ? { x: 1, y: 0 } : { x: 1, y: 1 }}
+      end={eind}
       style={style}
     >
       {children}

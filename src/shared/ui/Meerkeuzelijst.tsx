@@ -1,4 +1,3 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -6,6 +5,7 @@ import { t } from '../i18n';
 import { space, typeschaal, useTheme, vorm } from '../theme';
 
 import { lettertype } from './lettertype';
+import { Lijnpictogram } from './Lijnpictogram';
 
 import { focusRing } from './a11y';
 import { spatieActiveert, standEigenschappen } from './keuze-aria';
@@ -92,13 +92,7 @@ function Veld({ label, tekst, open, onPress }: { readonly label: string; readonl
 /** Versiering: wat het zegt, staat al in het label of in `aria-checked`. */
 function Symbool({ naam }: { readonly naam: 'chevron-up' | 'chevron-down' | 'checkbox-marked' | 'checkbox-blank-outline' }) {
   return (
-    <MaterialCommunityIcons
-      name={naam}
-      size={20}
-      color={useTheme().colors.accent}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-    />
+    <Lijnpictogram naam={naam} size={20} color={useTheme().colors.accent} />
   );
 }
 

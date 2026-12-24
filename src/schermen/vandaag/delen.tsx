@@ -87,7 +87,7 @@ export function KaartenLijst({ v }: { readonly v: Gegevens }) {
           ? {
               symbool: 'doelen', title: t('vandaag.eerste_titel'),
               body: t('vandaag.eerste_tekst'),
-              action: { label: t('vandaag.eerste_knop'), onPress: () => router.push('/doel/plan') },
+              action: { symbool: 'bullseye-arrow', label: t('vandaag.eerste_knop'), onPress: () => router.push('/doel/plan') },
               stilleActie: { label: t('doelen.zelf_invullen'), onPress: () => router.push('/doel/nieuw') },
             }
           : { symbool: 'doelen', title: t('vandaag.leeg_titel'), body: t('vandaag.leeg_tekst') }

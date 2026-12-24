@@ -43,13 +43,13 @@ export default function WachtwoordNieuw() {
                 symbool: 'onbekend',
                 title: t('auth.herstel.verlopen_kop'),
                 body: t('auth.herstel.verlopen_tekst'),
-                action: { label: t('auth.herstel.nieuwe_link'), onPress: () => router.replace(VERGETEN_PAD) },
+                action: { symbool: 'send', label: t('auth.herstel.nieuwe_link'), onPress: () => router.replace(VERGETEN_PAD) },
               }
             : {
                 symbool: 'onbekend',
                 title: t('auth.herstel.geen_link_kop'),
                 body: t('auth.herstel.geen_link_tekst'),
-                action: { label: t('auth.herstel.nieuwe_link'), onPress: () => router.replace(VERGETEN_PAD) },
+                action: { symbool: 'send', label: t('auth.herstel.nieuwe_link'), onPress: () => router.replace(VERGETEN_PAD) },
               }
         }
       >
@@ -84,7 +84,7 @@ function Formulier({ email }: { readonly email: string | null }) {
       <Card>
         <Body>{t('auth.herstel.gelukt')}</Body>
         <Knoppenrij>
-          <Button variant="primair" onPress={() => router.replace('/')}>
+          <Button symbool="arrow-right" variant="primair" onPress={() => router.replace('/')}>
             {t('auth.herstel.naar_app')}
           </Button>
         </Knoppenrij>
@@ -109,7 +109,7 @@ function Formulier({ email }: { readonly email: string | null }) {
       />
       {fout && fout.veld !== 'wachtwoord' ? <Caption danger>{fout.melding}</Caption> : null}
       <Knoppenrij>
-        <Button variant="primair" busy={bezig} onPress={() => void bewaar()}>
+        <Button symbool="content-save-outline" variant="primair" busy={bezig} onPress={() => void bewaar()}>
           {t('auth.herstel.nieuw_knop')}
         </Button>
       </Knoppenrij>

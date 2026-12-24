@@ -36,7 +36,7 @@ export function Meegenomen() {
         symbool: 'onbekend',
         title: t('proefplan.wacht_leeg_titel'),
         body: t('proefplan.wacht_leeg_tekst'),
-        action: { label: t('proefplan.wacht_leeg_knop'), onPress: () => router.replace('/doel/plan') },
+        action: { symbool: 'arrow-right', label: t('proefplan.wacht_leeg_knop'), onPress: () => router.replace('/doel/plan') },
       }}
       onRetry={herlaad}
     >
@@ -91,7 +91,7 @@ function Keuze({ plan, profiel, userId }: { plan: WachtendProefplan; profiel: Pr
       </Card>
       {fout === null ? null : <Caption danger>{fout}</Caption>}
       <Knoppenrij>
-        <Button variant="primair" busy={bezig} onPress={() => void maak()}>
+        <Button symbool="bullseye-arrow" variant="primair" busy={bezig} onPress={() => void maak()}>
           {t('proefplan.over_maak')}
         </Button>
         <Button variant="stil" disabled={bezig} onPress={() => void gooiWeg()}>

@@ -35,7 +35,7 @@ export default function NietGevonden() {
         symbool="onbekend"
         title={t('nietgevonden.kop')}
         body={t('nietgevonden.tekst')}
-        action={{ label: t('nietgevonden.naar_begin'), onPress: () => router.replace('/') }}
+        action={{ symbool: 'arrow-right', label: t('nietgevonden.naar_begin'), onPress: () => router.replace('/') }}
       />
     </Screen>
   );

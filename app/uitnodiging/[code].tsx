@@ -283,7 +283,7 @@ export default function UitnodigingScherm() {
                      af" zonder te zeggen waar, is een doodlopend pad — en de
                      routewacht slaat deze route juist bewust over.
                 */}
-                <Button
+                <Button symbool="arrow-right"
                   variant="primair"
                   block
                   onPress={() =>
@@ -311,7 +311,7 @@ export default function UitnodigingScherm() {
                   <Naamkaart naam="" userId={userId} onOpgeslagen={zetProfiel} />
                 ) : null}
                 <Knoppenrij>
-                  <Button variant="primair" busy={bezig} disabled={zonderNaam} onPress={deelnemen}>
+                  <Button symbool="account-multiple-plus-outline" variant="primair" busy={bezig} disabled={zonderNaam} onPress={deelnemen}>
                     {t('uitnodiging.deelnemen')}
                   </Button>
                   <Button symbool="close" variant="secundair" disabled={bezig} onPress={nietNu}>
@@ -329,7 +329,7 @@ export default function UitnodigingScherm() {
                      opent standaard op inloggen, want dat is het geval dat
                      honderden keren voorkomt.
                 */}
-                <Button variant="primair" block onPress={() => router.push(ROUTE_AANMELDEN)}>
+                <Button symbool="account-outline" variant="primair" block onPress={() => router.push(ROUTE_AANMELDEN)}>
                   {t('uitnodiging.inloggen')}
                 </Button>
                 <Caption>{t('uitnodiging.blijft_bewaard')}</Caption>
