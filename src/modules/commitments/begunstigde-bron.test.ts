@@ -100,14 +100,14 @@ describe('de kaarttekst bij een groep waar je geen lid meer van bent (QS8-820)',
   it('zegt woordelijk wat het issue vraagt, in het Nederlands', () => {
     zetTaal('nl');
     expect(t('straf.begunstigde.groep_onzichtbaar')).toBe(
-      'Getuige: een groep waar je geen lid meer van bent. Zolang dat zo is, krijgt die groep je straf niet te zien.',
+      'Getuige: een groep waar je geen lid meer van bent. Zolang dat zo is, krijgt die groep je afspraak niet te zien.',
     );
   });
 
   it('en in het Engels', () => {
     zetTaal('en');
     expect(t('straf.begunstigde.groep_onzichtbaar')).toBe(
-      'Witness: a group you are no longer a member of. As long as that is the case, that group will not see your penalty.',
+      "Witness: a group you're no longer a member of. As long as that's the case, that group won't see your agreement.",
     );
   });
 

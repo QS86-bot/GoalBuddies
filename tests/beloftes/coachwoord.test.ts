@@ -87,7 +87,7 @@ describe('het woord van de Doelcoach', () => {
   it('wijst in elke zin naar iets wat de app kan', () => {
     const handvatten: Record<(typeof TALEN)[number], RegExp> = {
       nl: /vloer|adempauze|streefdatum/i,
-      en: /floor|breather|target date/i,
+      en: /minimum|breather|target date/i,
     };
 
     for (const taal of TALEN) {

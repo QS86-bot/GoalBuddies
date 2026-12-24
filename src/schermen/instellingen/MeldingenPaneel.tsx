@@ -773,7 +773,6 @@ export function MeldingsrustInstelling({
         <Caption>
           {keuze === 'direct' ? t('meldingsrust.direct_uitleg') : t('meldingsrust.samenvatting_uitleg')}
         </Caption>
-        {keuze === 'samenvatting' ? <Caption>{t('meldingsrust.nog_niet')}</Caption> : null}
         {fout === null ? null : <Caption danger>{fout}</Caption>}
       </Sectie>
     </Card>
