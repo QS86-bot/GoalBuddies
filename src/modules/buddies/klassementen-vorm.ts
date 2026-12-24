@@ -1,6 +1,7 @@
 import type { RpcRij } from '../../shared/api';
 
 import type { Klassementsrij } from './klassement';
+import { toonNaam } from '@/shared/naam';
 
 /**
  * De vorm van "Alle klassementen" — QS8-666 (A57b), deel 3c-ui, fase A.
@@ -82,7 +83,7 @@ export function naarKlassementenRij(rij: RpcKlassementenRij): KlassementenRij | 
     groupId: rij.group_id,
     groepnaam: rij.group_name ?? '',
     userId: rij.user_id,
-    naam: rij.display_name ?? '',
+    naam: toonNaam(rij.display_name),
     punten: rij.punten,
     positie: Number(rij.positie),
     ledental: Number(rij.total_members ?? 0),

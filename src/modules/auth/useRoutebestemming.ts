@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-import { isOnboarded } from './profile';
+import { heeftNaam, isOnboarded } from './profile';
 import { useProfiel } from './ProfielProvider';
 import { bestemmingVoor, type Bestemming } from './routewacht';
 import { useSession } from './SessionProvider';
@@ -44,6 +44,7 @@ export function useRoutebestemming(segmenten: readonly string[]): Bestemming {
     profielLaadt,
     profielFout,
     isOnboarded: isOnboarded(profiel),
+    heeftNaam: heeftNaam(profiel),
     wortel,
     tak,
     naAfronden,

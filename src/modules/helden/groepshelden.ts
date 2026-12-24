@@ -3,6 +3,7 @@ import { supabase } from '../../lib/supabase';
 import { type Pagina, type RpcRij } from '../../shared/api';
 import { t } from '../../shared/i18n';
 import { isHeldsleutel, isTrigger, type Heldsleutel, type Trigger } from './helden';
+import { toonNaam } from '@/shared/naam';
 
 /**
  * De heldenlijst van een open groep — QS8-493, RPC uit migratie 0268 (QS8-477).
@@ -76,7 +77,7 @@ function naarRij(rij: RpcGroepsheld): Groepsheldrij | null {
 
   return {
     userId: rij.user_id,
-    naam: rij.display_name ?? '',
+    naam: toonNaam(rij.display_name),
     held: rij.hero_key,
     trigger: rij.trigger,
   };

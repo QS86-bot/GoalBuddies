@@ -17,6 +17,7 @@ import {
   type ProfielWeekdoel,
 } from '@/modules/buddies';
 import { DezeWeek } from '@/schermen/profiel';
+import { NodigUit } from '@/schermen/uitnodigen';
 import { t } from '@/shared/i18n';
 import { space } from '@/shared/theme';
 import {
@@ -97,6 +98,8 @@ export default function LidProfielScherm() {
           </View>
         )}
       </AsyncView>
+      {/* Buiten de staat hierboven: wie je via Zoeken vond, deelt nog geen groep en heeft geen profiel. */}
+      {id && userId && !ikZelf ? <NodigUit key={id} ontvanger={id} /> : null}
     </Screen>
   );
 }

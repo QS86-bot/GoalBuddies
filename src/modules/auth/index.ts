@@ -39,6 +39,7 @@ export { moetSynchroniseren } from './tijdzonesync-regel';
 
 export {
   fetchProfiel,
+  heeftNaam,
   isOnboarded,
   rondOnboardingAf,
   updateProfiel,

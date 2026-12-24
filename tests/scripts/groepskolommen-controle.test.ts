@@ -122,7 +122,7 @@ describe('ontleed', () => {
 });
 
 describe('de census zelf', () => {
-  it('draagt de zevenenzestig relaties met een SELECT-grant', () => {
+  it('draagt de achtenzestig relaties met een SELECT-grant', () => {
     // 📏 Gemeten op 14-09-2026 tegen een verse opbouw (269 migraties): 40
     //    tabellen én 4 views. Die views ontbraken tot de security-ronde —
     //    `relkind in ('r','p')` sloot ze uit terwijl `pg_default_acl` objtype
@@ -181,7 +181,8 @@ describe('de census zelf', () => {
     //    reden uit ging, is terug: `completions` (0419/0420), `completion_approval_rules` (0420), `todo_items` en `todo_omschrijvingen` (0383),
     //    en `goals`, `profiles`, `commitments`, `team_goals` en `organizations`.
     // ⚠️ **67 met `week_delingen` (QS8-962, 0423)**: eigenaar-only; rij 93 in 002.
-    expect(Object.keys(CENSUS)).toHaveLength(67);
+    // ⚠️ **68 met `feedback` (QS8-1065, 0440)**: eigenaar-only, niet groepszichtbaar.
+    expect(Object.keys(CENSUS)).toHaveLength(68);
   });
 
   it('heeft de vier views erin', () => {

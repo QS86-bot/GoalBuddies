@@ -156,24 +156,18 @@ const BULK = 'heldgroep-klem-';
  *    en vijfenvijftig keer `createTestUser()` kost een veelvoud aan tijd.
  */
 function vulGroep(groupId: string, hoeveel: number): void {
+  // ⚠️ Losse statements en geen schrijvende CTE's (QS8-1074): een trigger op `group_members` ziet een naam die in
+  //    een CTE van hetzelfde statement gezet wordt niet, want die delen één snapshot. `lid_heeft_een_naam()` weigert
+  //    dan elk lid. Het profiel komt van `handle_new_user()`; hier krijgt het alleen zijn naam.
   psql(`
-    with nieuw as (
-      select gen_random_uuid() as id, i from generate_series(1, ${hoeveel}) i
-    ),
-    u as (
-      insert into auth.users (id, email)
-      select n.id, '${BULK}' || n.i || '@klem.local' from nieuw n returning id
-    ),
-    p as (
-      insert into profiles (id, display_name)
-      select n.id, '${BULK}' || lpad(n.i::text, 3, '0') from nieuw n returning id
-    ),
-    m as (
-      insert into group_members (group_id, user_id, status)
-      select '${groupId}', n.id, 'active' from nieuw n returning user_id
-    )
+    insert into auth.users (id, email)
+    select gen_random_uuid(), '${BULK}' || i || '@klem.local' from generate_series(1, ${hoeveel}) i;
+    update profiles p set display_name = '${BULK}' || lpad(split_part(split_part(u.email, '${BULK}', 2), '@', 1), 3, '0')
+      from auth.users u where u.id = p.id and u.email like '${BULK}%@klem.local';
+    insert into group_members (group_id, user_id, status)
+    select '${groupId}', u.id, 'active' from auth.users u where u.email like '${BULK}%@klem.local';
     insert into hero_appearances (user_id, hero_key, trigger, shown_at)
-    select n.id, 'strix', 'mijlpaal', now() from nieuw n;
+    select u.id, 'strix', 'mijlpaal', now() from auth.users u where u.email like '${BULK}%@klem.local';
   `);
 }
 

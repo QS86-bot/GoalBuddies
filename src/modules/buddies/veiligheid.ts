@@ -6,6 +6,7 @@ import { t, type Sleutel } from '../../shared/i18n';
 import { schoneVrijeTekst } from '../../shared/tekst';
 
 import { type Meldreden } from './veiligheid-schemas';
+import { toonNaam } from '@/shared/naam';
 
 /**
  * Melden, blokkeren en een lid verwijderen — QS8-232, migratie 0145.
@@ -207,7 +208,7 @@ export async function fetchBlokkades(): Promise<readonly Blokkade[]> {
 
   return (data ?? []).map((rij) => ({
     userId: rij.user_id,
-    naam: rij.display_name ?? t('melden.onbekend_lid'),
+    naam: toonNaam(rij.display_name),
     sinds: rij.created_at,
   }));
 }

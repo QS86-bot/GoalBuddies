@@ -67,7 +67,7 @@ export const RIJEN: readonly Rij[] = [
   { gebied: 'Chat', bestand: 'app/groep/chat/[id].tsx', bevat: "t('chatdoc.weghalen')", glyph: 'close' },
   { gebied: 'Chat', bestand: 'src/shared/ui/ChatRegel.tsx', bevat: "t('chat.weghalen_label'", glyph: 'trash-can-outline' },
   { gebied: 'Chat', bestand: 'src/shared/ui/ChatRegel.tsx', bevat: "t('melden.bericht_knop')", glyph: 'flag-outline' },
-  { gebied: 'Groep', bestand: 'app/groep/[id].tsx', bevat: "t('groepdetail.naar_chat')", glyph: 'chat-outline' },
+  { gebied: 'Groep', bestand: 'src/schermen/groep/NuBlok.tsx', bevat: "t('groepdetail.naar_chat')", glyph: 'chat-outline' },
   { gebied: 'Groep', bestand: 'app/groep/[id].tsx', bevat: "t('groepdetail.naar_leden')", glyph: 'account-multiple-outline' },
   { gebied: 'Groep', bestand: 'app/groep/[id].tsx', bevat: "t('groepdetail.beheren')", glyph: 'cog-outline' },
   { gebied: 'Vandaag', bestand: 'src/schermen/vandaag/WeekdoelKaart.tsx', bevat: "t('bewijsfoto.knop')", glyph: 'camera-outline' },

@@ -24,7 +24,7 @@ const mocks = vi.hoisted(() => ({
   sessie: null as { user: { id: string; email: string } } | null,
   sessieLaadt: false,
   profiel: { display_name: 'Jan', onboarded_at: '2026-01-01' } as {
-    display_name: string;
+    display_name: string | null;
     onboarded_at: string | null;
   } | null,
   uitnodiging: undefined as unknown,
@@ -46,6 +46,13 @@ vi.mock('@/modules/auth', () => ({
   useProfiel: () => ({ profiel: mocks.profiel }),
 }));
 
+// QS8-1074: de naamkaart is van het instellingenscherm en trekt de hele map mee; hier telt alleen dát hij er staat.
+vi.mock('@/schermen/instellingen', async () => {
+  const { Text } = await vi.importActual<typeof import('react-native')>('react-native-web');
+  const { createElement } = await vi.importActual<typeof import('react')>('react');
+  return { Naamkaart: () => createElement(Text, null, 'NAAMKAART') };
+});
+
 vi.mock('@/lib/supabase', () => ({
   supabase: () => ({ rpc: async () => ({ data: mocks.rpcAntwoord, error: null }) }),
 }));
@@ -64,9 +71,13 @@ vi.mock('@/modules/buddies', async () => {
   const api = await vi.importActual<{ fetchUitnodiging: (c: string) => Promise<unknown> }>(
     '@/modules/buddies/api',
   );
+  // QS8-1066, K09: het echte register, want de lijst achter de link is een bewering over de database.
+  const regels = await vi.importActual<typeof import('@/modules/buddies/privacyregels')>('@/modules/buddies/privacyregels');
   return {
     ...stand,
     ...toetreden,
+    privacyregels: regels.privacyregels,
+    PRIVACY_ZICHTBAAR: regels.ZICHTBAAR,
     // ⚠️ De labels en uitleg zijn de echte: het zijn pure functies, en de waarschuwing voor
     //    een open groep leunt op `zichtbaarheidUitleg()`.
     huddledagLabel: schemas.huddledagLabel,
@@ -181,6 +192,18 @@ describe('de uitnodigingspagina — de vier gevallen van QS8-708', () => {
     expect(router.replace).toHaveBeenCalledWith('/groep/g-1');
   });
 
+  // QS8-1074: wie via een link binnenkomt vóór de onboarding, heeft nog geen naam. De database weigert dan het
+  // lidmaatschap; het scherm vraagt eerst de naam en laat "Deelnemen" pas daarna toe.
+  it('een ingelogd niet-lid zonder naam ziet eerst de naamkaart, en kan nog niet deelnemen', async () => {
+    mocks.sessie = JAN;
+    mocks.profiel = { display_name: null, onboarded_at: null };
+
+    const s = await open();
+    expect(s.tekst()).toContain('NAAMKAART');
+    expect(s.isUitgeschakeld(t('uitnodiging.deelnemen'))).toBe(true);
+    expect(mocks.neemDeel).not.toHaveBeenCalled();
+  });
+
   it('wie niet is ingelogd krijgt inloggen aangeboden en geen "Deelnemen"', async () => {
     const s = await open();
 
@@ -223,8 +246,8 @@ describe('de uitnodigingspagina — een vaak geopende link (QS8-975, 0417)', () 
 
     const s = await open();
 
-    expect(s.tekst()).toContain('Woensdagclub');
-    expect(s.tekst()).toContain(t('uitnodiging.open_waarschuwing'));
+    expect(s.tekst()).toContain(t('uitnodiging.doe_mee', { groep: 'Woensdagclub' }));
+    expect(s.tekst()).toContain(t('uitnodiging.kern_open'));
     expect(s.tekst()).toContain(t('uitnodiging.leden_onbekend', { dag: 'woensdag' }));
     expect(s.tekst()).not.toMatch(/null|undefined|NaN|\{n\}/);
     expect(s.knoppen()).toContain(t('uitnodiging.inloggen'));
@@ -417,18 +440,28 @@ describe('de uitnodigingspagina — een open groep (A41)', () => {
     mocks.sessie = JAN;
     mocks.uitnodiging = { ...GROEP, zichtbaarheid: 'open' };
 
-    const tekst = (await open()).tekst();
+    const s = await open();
+    const tekst = s.tekst();
 
-    expect(tekst).toContain(t('uitnodiging.open_waarschuwing'));
-    expect(tekst.indexOf(t('uitnodiging.open_waarschuwing'))).toBeLessThan(
-      tekst.lastIndexOf(t('uitnodiging.deelnemen')),
-    );
+    // QS8-1066, K10: de zin staat in de kern bovenaan, niet achter de link.
+    expect(tekst).toContain(t('uitnodiging.kern_open'));
+    expect(tekst.indexOf(t('uitnodiging.kern_open'))).toBeLessThan(tekst.lastIndexOf(t('uitnodiging.deelnemen')));
+    await s.klik(t('uitnodiging.wat_ziet_de_groep'));
+    expect(s.tekst()).toContain(t('uitnodiging.open_waarschuwing'));
   });
 
-  it('een beschermde groep draagt die waarschuwing niet', async () => {
+  it('een beschermde groep draagt die waarschuwing niet, ook niet achter de link', async () => {
     mocks.sessie = JAN;
 
-    expect((await open()).tekst()).not.toContain(t('uitnodiging.open_waarschuwing'));
+    const s = await open();
+    expect(s.tekst()).toContain(t('uitnodiging.kern_beschermd'));
+    expect(s.tekst()).not.toContain(t('uitnodiging.kern_open'));
+    await s.klik(t('uitnodiging.wat_ziet_de_groep'));
+    expect(s.tekst()).not.toContain(t('uitnodiging.open_waarschuwing'));
+    // K09: de lijst zegt het ook, en noemt een gemiste week onder "ziet nooit".
+    expect(s.tekst()).toContain(t('privacy.kop_nooit'));
+    expect(s.tekst()).toContain(t('privacy.nooit.gemist'));
+    expect(s.tekst()).not.toContain(t('privacy.ziet.gemist'));
   });
 });
 
@@ -438,7 +471,9 @@ describe('de uitnodigingspagina — de stand van het klassement (QS8-801, 0341)'
     mocks.sessie = JAN;
     mocks.uitnodiging = { ...GROEP, klassement_aan: true };
 
-    const tekst = (await open()).tekst();
+    const s = await open();
+    await s.klik(t('uitnodiging.wat_ziet_de_groep'));
+    const tekst = s.tekst();
     expect(tekst).toContain(t('uitnodiging.klassement_aan'));
     expect(tekst).not.toContain(t('uitnodiging.klassement_standaard'));
   });
@@ -447,7 +482,9 @@ describe('de uitnodigingspagina — de stand van het klassement (QS8-801, 0341)'
     mocks.sessie = JAN;
     mocks.uitnodiging = { ...GROEP, klassement_aan: false };
 
-    const tekst = (await open()).tekst();
+    const s = await open();
+    await s.klik(t('uitnodiging.wat_ziet_de_groep'));
+    const tekst = s.tekst();
     expect(tekst).toContain(t('uitnodiging.klassement_uit'));
     expect(tekst).not.toContain(t('uitnodiging.klassement_aan'));
   });
@@ -456,7 +493,9 @@ describe('de uitnodigingspagina — de stand van het klassement (QS8-801, 0341)'
     mocks.sessie = JAN;
     mocks.uitnodiging = { ...GROEP, klassement_aan: false, teamgroep: true };
 
-    const tekst = (await open()).tekst();
+    const s = await open();
+    await s.klik(t('uitnodiging.wat_ziet_de_groep'));
+    const tekst = s.tekst();
     expect(tekst).toContain(t('uitnodiging.klassement_team'));
     expect(tekst).not.toContain(t('uitnodiging.klassement_uit'));
   });
@@ -465,7 +504,9 @@ describe('de uitnodigingspagina — de stand van het klassement (QS8-801, 0341)'
     mocks.sessie = JAN;
     mocks.uitnodiging = { ...GROEP, klassement_aan: null };
 
-    expect((await open()).tekst()).toContain(t('uitnodiging.klassement_standaard'));
+    const s = await open();
+    await s.klik(t('uitnodiging.wat_ziet_de_groep'));
+    expect(s.tekst()).toContain(t('uitnodiging.klassement_standaard'));
   });
 });
 
@@ -514,7 +555,13 @@ describe('de uitnodigingspagina — de ruimere standaard van een nieuwe groep', 
 
     const s = await open();
     expect(s.tekst()).toContain(t('toestemming.punt_reeks'));
+    // QS8-1066, K10: de beschermde kernzin zou hier onwaar zijn (na een gemiste week zien de anderen "Weekpas").
+    expect(s.tekst()).not.toContain(t('uitnodiging.kern_beschermd'));
+    await s.klik(t('uitnodiging.wat_ziet_de_groep'));
     expect(s.tekst()).not.toContain(t('uitnodiging.uitleg_missen_beschermd'));
+    // K09: met de ja die meedoen hier vastlegt, ziet de groep "Weekpas", maar nooit welke week of welk doel.
+    expect(s.tekst()).toContain(t('privacy.nooit.gemist'));
+    expect(s.tekst()).toContain(t('privacy.ziet.deze_week'));
     expect(s.tekst()).not.toContain(t('zichtbaarheid.beschermd_uitleg'));
     expect(s.tekst()).toContain(t('zichtbaarheid.beschermd_uitleg_ruim'));
     await s.klik(t('uitnodiging.deelnemen'));

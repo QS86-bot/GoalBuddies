@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { reportError } from '../../lib/observability';
 import type { Resultaat } from '../../shared/api';
 import { t } from '../../shared/i18n';
+import { toonNaam } from '../../shared/naam';
 import { schoneVrijeTekst } from '../../shared/tekst';
 
 import { uitdagingInvoerSchema, type UitdagingInvoer } from './schemas';
@@ -24,10 +25,18 @@ const actiefSchema = z.object({
   starts_on: z.string(),
   ends_on: z.string(),
   regels: z.string().nullable(),
-  /** Alleen gevuld bij een afspraak (0398). `null` als de schrijver geen account meer heeft. */
+  /** Alleen gevuld bij een afspraak (0398). `null` als de schrijver geen account meer heeft, of (0447) nog geen naam. */
   schrijver: z.string().nullable(),
+  /**
+   * QS8-1074 (0447): bestaat de schrijver nog? Scheidt "geen account" van "nog geen naam". Zonder deze sleutel las de
+   * client een schrijver zonder naam als oud-lid en verborg hij de meldknop. Ontbreekt hij (oudere server), dan `false`.
+   */
+  schrijver_bestaat: z.boolean().optional().default(false),
   van_mij: z.boolean(),
-});
+}).transform(({ schrijver_bestaat, ...rest }) => ({
+  ...rest,
+  schrijver: rest.schrijver === null && schrijver_bestaat ? toonNaam(null) : rest.schrijver,
+}));
 const standSchema = z.object({
   actief: actiefSchema.nullable(),
   laatste: z

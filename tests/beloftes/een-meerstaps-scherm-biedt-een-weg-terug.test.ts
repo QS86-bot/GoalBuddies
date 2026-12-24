@@ -216,6 +216,7 @@ describe('een terugknop in de kop van de uitleg zou bouncen', () => {
     heeftSessie: true,
     profielFout: null,
     isOnboarded: false,
+    heeftNaam: false,
     tak: '',
     naAfronden: null,
   };

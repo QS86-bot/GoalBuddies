@@ -36,6 +36,7 @@ const VASTE_REDEN: Readonly<Record<Exclude<GoedkeuringPoort, 'verborgen' | 'scha
   team: 'goedkeuring.teamgroep',
   automatisch: 'goedkeuring.automatisch',
   vindbaar: 'goedkeuring.vindbaar',
+  met_onbekenden: 'goedkeuring.met_onbekenden',
 };
 
 export function GoedkeuringSchakelaar({ groep, beheerder }: Props) {

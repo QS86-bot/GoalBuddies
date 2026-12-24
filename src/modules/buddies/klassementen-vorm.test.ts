@@ -43,8 +43,8 @@ describe('naarKlassementenRij', () => {
     expect(naarKlassementenRij({ ...ruw, [sleutel]: null })).toBeNull();
   });
 
-  it('vult een ontbrekende naam aan met leeg', () => {
-    expect(naarKlassementenRij({ ...ruw, display_name: null, group_name: null })).toMatchObject({ naam: '', groepnaam: '' });
+  it('toont een ontbrekende naam als "Nog geen naam" (QS8-1074) en een ontbrekende groepsnaam als leeg', () => {
+    expect(naarKlassementenRij({ ...ruw, display_name: null, group_name: null })).toMatchObject({ naam: 'Nog geen naam', groepnaam: '' });
   });
 });
 

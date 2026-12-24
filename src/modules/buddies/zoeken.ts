@@ -18,6 +18,7 @@ import { supabase } from '../../lib/supabase';
 import { type Pagina } from '../../shared/api';
 import { t } from '../../shared/i18n';
 import { telTekens } from '../../shared/tekst';
+import { toonNaam } from '@/shared/naam';
 
 /** Wat de RPC per pagina teruggeeft. Gelijk aan het plafond in de functie. */
 export const MENSEN_PER_PAGINA = 20;
@@ -80,8 +81,8 @@ export async function zoekMensen(
   const ruw = (data ?? []) as readonly RpcPersoon[];
   const rijen: GevondenPersoon[] = [];
   for (const rij of ruw) {
-    if (typeof rij.id !== 'string' || typeof rij.display_name !== 'string') continue;
-    rijen.push({ userId: rij.id, naam: rij.display_name, avatarUrl: rij.avatar_url ?? null });
+    if (typeof rij.id !== 'string') continue;
+    rijen.push({ userId: rij.id, naam: toonNaam(rij.display_name), avatarUrl: rij.avatar_url ?? null });
   }
 
   // ⚠️⚠️ **`avatar_url` is een pad en geen adres, en dat is het halve issue.**

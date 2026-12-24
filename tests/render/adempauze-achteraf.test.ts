@@ -117,7 +117,7 @@ vi.mock('@/modules/auth', async (echt) => ({
   ...(await echt<typeof import('@/modules/auth')>()),
   useSession: () => ({ userId: 'u-1' }),
   useProfiel: () => ({
-    profiel: { id: 'u-1', tz: 'Europe/Amsterdam', week_start_day: mocks.weekStartDay },
+    profiel: { id: 'u-1', display_name: 'Ik', tz: 'Europe/Amsterdam', week_start_day: mocks.weekStartDay },
     loading: false,
   }),
 }));

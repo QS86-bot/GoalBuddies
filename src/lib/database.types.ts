@@ -2891,7 +2891,7 @@ export type Database = {
         Row: {
           avatar_url: string | null
           created_at: string
-          display_name: string
+          display_name: string | null
           feeling: string | null
           feeling_own: string | null
           focus_areas: string[]
@@ -2924,7 +2924,7 @@ export type Database = {
         Insert: {
           avatar_url?: string | null
           created_at?: string
-          display_name: string
+          display_name?: string | null
           feeling?: string | null
           feeling_own?: string | null
           focus_areas?: string[]
@@ -2957,7 +2957,7 @@ export type Database = {
         Update: {
           avatar_url?: string | null
           created_at?: string
-          display_name?: string
+          display_name?: string | null
           feeling?: string | null
           feeling_own?: string | null
           focus_areas?: string[]

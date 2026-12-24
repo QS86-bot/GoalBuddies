@@ -91,7 +91,7 @@ describe('vijf kale .max()-grenzen staan gelijk met de CHECK, ook in emoji', () 
     {
       wat: 'completion_approvals_comment_length (1000)',
       n: 1000,
-      toets: (tekst: string) => oordeelSchema.safeParse({ status: 'approved', comment: tekst }),
+      toets: (tekst: string) => oordeelSchema.safeParse({ status: 'more_info', comment: tekst }),
     },
     {
       wat: 'completions_note_length (2000)',

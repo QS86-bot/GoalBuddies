@@ -91,6 +91,7 @@ function bijAankomst(pad: string, isOnboarded: boolean): Routestand {
     profielLaadt: false,
     profielFout: null,
     isOnboarded,
+    heeftNaam: true,
     wortel: segmenten[0] ?? '',
     tak: segmenten[1] ?? '',
     naAfronden: null,

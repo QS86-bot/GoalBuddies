@@ -280,3 +280,49 @@ export function useNachtuilWeg(
 
   return { weg, geladen, verberg };
 }
+
+const SLEUTEL_VIERING_WEEK = 'goalbuddies.viering-week';
+
+/**
+ * De weken die in deze sessie al gevierd zijn — QS8-1066, K08.
+ *
+ * ⚠️ Alle weekkaarten op Vandaag laden tegelijk en lezen dus allemaal "nog niet gevierd" uit de opslag. Zonder dit
+ *    gedeelde slot vierden vijf goedgekeurde doelen vijf keer. De eerste die het antwoord binnen heeft, claimt de week.
+ */
+const geclaimdeWeken = new Set<string>();
+
+/** Alleen voor tests: het geheugen van deze sessie leeg. */
+export function vergeetGevierdeWeken(): void {
+  geclaimdeWeken.clear();
+}
+
+/**
+ * Mag deze kaart de week vieren? — QS8-1066, K08 (besluit Quinten 24-12-2026): hoogstens één keer per eigen week, en
+ * dat onthoudt het toestel.
+ *
+ * `weekStart` is de cyclusstart van het weekdoel, door `shared/time` bepaald bij het aanmaken; hier wordt niets
+ * uitgerekend (correctheidsregel 7). Een andere startdag geeft een andere sleutel, en dus zijn eigen ene viering.
+ *
+ * ⚠️ **Een onleesbare opslag telt als al gevierd.** Het omgekeerde zou bij elke kapotte opslag bij elk bezoek juichen,
+ *    en dat is precies de app die bij niets juicht. Een gemist feestje kost minder.
+ * ⚠️ Het slot wordt in het antwoord van de opslag gezet en niet in een effect: synchroon `setState` in een effect is
+ *    een cascade van renders, en de lint-regel vangt het af.
+ */
+export function useWeekViering(weekStart: string, wil: boolean): boolean {
+  // `useAsync` en geen eigen `levend`-vlag (`levend:controle`), zoals bij de
+  // spraakuitleg. De claim zelf gebeurt in de laadfunctie: één keer per week, en
+  // `geclaimdeWeken` houdt een tweede kaart in dezelfde sessie tegen.
+  const claim = useAsync(
+    wil
+      ? async () => {
+          const laatste = await AsyncStorage.getItem(SLEUTEL_VIERING_WEEK).catch(() => weekStart);
+          if (laatste === weekStart || geclaimdeWeken.has(weekStart)) return null;
+          geclaimdeWeken.add(weekStart);
+          void AsyncStorage.setItem(SLEUTEL_VIERING_WEEK, weekStart);
+          return weekStart;
+        }
+      : null,
+    [weekStart, wil],
+  );
+  return wil && claim.data === weekStart;
+}
