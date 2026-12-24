@@ -10,9 +10,9 @@ vi.mock('../../lib/supabase', () => ({ supabase: () => ({ rpc }) }));
 vi.mock('../../lib/observability', () => ({ reportError: (...args: unknown[]) => reportError(...args) }));
 
 /**
- * Een lid zonder naam in een groep — QS8-1074, migratie 0439, security-review M1 en M2.
+ * Een lid zonder naam in een groep — QS8-1074, migratie 0447, security-review M1 en M2.
  *
- * Wie in stap 3 van 0439 zijn naam kwijtraakte, blijft lid. De RPC's geven dan `null` als naam. De belofte gaat over
+ * Wie in stap 3 van 0447 zijn naam kwijtraakte, blijft lid. De RPC's geven dan `null` als naam. De belofte gaat over
  * de groep eromheen: één zo'n lid breekt de lijst van de anderen niet, en wat hij schrijft blijft te melden.
  *
  * ⚠️ Ijking (24-12-2026, met de hand): `naam: z.string()` terug in `dagzet-groep.ts` → de eerste toets valt om;

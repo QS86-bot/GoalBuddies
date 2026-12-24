@@ -423,7 +423,7 @@ describe.runIf(rlsTestsConfigured)('de groepsuitdaging (0397)', () => {
     const s = await lees(bram, g);
     expect(Object.keys(s).sort()).toEqual(['actief', 'laatste']);
     // De schrijver staat er sinds 0398 bij (QS8-948, besluit Quinten 23-12); de uitslag blijft zonder naam.
-    // `schrijver_bestaat` sinds 0439 (QS8-1074): een boolean, geen naam; hij scheidt "geen account" van "nog geen naam".
+    // `schrijver_bestaat` sinds 0447 (QS8-1074): een boolean, geen naam; hij scheidt "geen account" van "nog geen naam".
     expect(Object.keys(s.actief ?? {}).sort()).toEqual(['ends_on', 'id', 'regels', 'schrijver', 'schrijver_bestaat', 'starts_on', 'van_mij']);
     expect(Object.keys(s.laatste ?? {}).sort()).toEqual(['ends_on', 'stand', 'starts_on', 'weken']);
   }, TEST_TIMEOUT);

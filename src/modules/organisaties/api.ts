@@ -92,7 +92,7 @@ function meldingen(): Readonly<Record<string, string>> {
     te_veel_organisaties: t('organisatie.te_veel'),
     // maak_organisatie (0337, QS8-776): wie niet op de allowlist staat.
     niet_toegelaten: t('organisatie.niet_toegelaten'),
-    // QS8-1074 (0439, besluit L6): zonder naam geen organisatie, net als bij groepen.
+    // QS8-1074 (0447, besluit L6): zonder naam geen organisatie, net als bij groepen.
     naam_ontbreekt: t('organisatie.naam_ontbreekt'),
     invalid: t('organisatie.code_ongeldig'),
     removed: t('organisatie.code_ongeldig'),

@@ -85,7 +85,7 @@ export const BEKEND = [
     reden:
       'In-transactie: `meet()` zet `begin` en `rollback` om de hele opstelling heen, in één ' +
       '`psql()`-aanroep, dus er commit niets. De trigger gaat uit voor één `update` die een naam ' +
-      'leeg zet (de toestand na stap 3 van 0439), en direct weer aan. Het slot op `profiles` ' +
+      'leeg zet (de toestand na stap 3 van 0447), en direct weer aan. Het slot op `profiles` ' +
       'leeft tot de `rollback`, zonder wachtmoment en zonder tweede aanroep ertussen.',
   },
   {

@@ -6,7 +6,7 @@ import { psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
 import { proefCode, proefId } from './proefid';
 
 /**
- * Een naam komt niet meer uit het mailadres — QS8-1074, migratie 0439.
+ * Een naam komt niet meer uit het mailadres — QS8-1074, migratie 0447.
  *
  * Besluit Quinten (24-12-2026): leeg tot de naamstap; zonder naam niet in een groep en niet in het
  * koppelen, afgedwongen in de database; bestaande namen die precies het adresdeel zijn, worden
@@ -14,7 +14,7 @@ import { proefCode, proefId } from './proefid';
  *
  * ⚠️⚠️ **Elke opstelling hier zet de naamfixture uit** (`testhulp.geen_naam`, zie
  *    `naam-voor-testgebruikers.ts`). Die fixture geeft testgebruikers in de rest van de suite de
- *    oude naam. Zonder het uitzetten toetst dit bestand die fixture en niet 0439.
+ *    oude naam. Zonder het uitzetten toetst dit bestand die fixture en niet 0447.
  *
  * ⚠️ Ijking (24-12-2026, met de hand, één mutatie per grendel):
  *    - `display_name` weer uit het adres in `handle_new_user()` → "een nieuw account" valt om.
@@ -27,7 +27,7 @@ import { proefCode, proefId } from './proefid';
  *    - de naamtoets uit `vraag_lidmaatschap_aan()` → "geen aanvraag" valt om.
  *    - de naamtoets uit `beslis_lidmaatschapsverzoek()` → "een nette weigering" valt om.
  *    Elke mutatie liet precies de genoemde toets omvallen (en `handle_new_user()` ook de drie die op een nieuw
- *    account zonder naam leunen); daarna is 0439 opnieuw afgespeeld.
+ *    account zonder naam leunen); daarna is 0447 opnieuw afgespeeld.
  */
 
 const beschikbaar = stackBeschikbaarOfFaal("select count(*) from pg_proc where proname = 'lid_heeft_een_naam'", import.meta.url);
@@ -127,7 +127,7 @@ describe.skipIf(!beschikbaar)('een naam komt niet meer uit het mailadres (QS8-10
       )
       insert into goal_match_queue (goal_id, user_id, status, created_at, expires_at)
       select id, owner_id, 'wachtend', now() - interval '1 hour', now() + interval '13 days' from nieuw;
-      -- A was het eerst en raakt daarna zijn naam kwijt, zoals in stap 3 van 0439.
+      -- A was het eerst en raakt daarna zijn naam kwijt, zoals in stap 3 van 0447.
       update goal_match_queue set created_at = now() - interval '2 hours' where user_id = '${A}';
       alter table profiles disable trigger profiles_naam_blijft;
       update profiles set display_name = null where id = '${A}';
@@ -142,8 +142,8 @@ describe.skipIf(!beschikbaar)('een naam komt niet meer uit het mailadres (QS8-10
     expect(uit).toBe('1|wachtend|3');
   });
 
-  it('het leegmaken van 0439 raakt precies de namen die het adresdeel zijn', () => {
-    const migratie = resolve(__dirname, '../../supabase/migrations/0439_een_naam_komt_niet_meer_uit_het_mailadres.sql');
+  it('het leegmaken van 0447 raakt precies de namen die het adresdeel zijn', () => {
+    const migratie = resolve(__dirname, '../../supabase/migrations/0447_een_naam_komt_niet_meer_uit_het_mailadres.sql');
     const uit = meet(`
       ${gebruiker(A, 'piet@example.test', 'piet')}
       ${gebruiker(B, 'jan+gb@example.test', 'jan+gb')}

@@ -154,7 +154,7 @@ function meldingBijReden(reden: string | undefined): string {
   if (reden === 'already_decided') return t('ontdek.al_beslist');
   if (reden === 'unchanged') return t('ontdek.ongewijzigd');
   if (reden === 'not_pending') return t('ontdek.niet_meer_open');
-  // QS8-1074 (0439): wie aanvraagt zonder naam, en een aanvrager die zijn naam sindsdien kwijt is.
+  // QS8-1074 (0447): wie aanvraagt zonder naam, en een aanvrager die zijn naam sindsdien kwijt is.
   if (reden === 'naam_ontbreekt') return t('naam.eerst_kiezen');
   if (reden === 'aanvrager_zonder_naam') return t('ontdek.aanvrager_zonder_naam');
   return t('ontdek.mislukt');

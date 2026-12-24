@@ -7,7 +7,7 @@ import { AsyncView, Body, Screen } from '@/shared/ui';
 /**
  * De naamstap voor wie de onboarding al had maar geen naam heeft — QS8-1074.
  *
- * ⚠️ **Wie hier komt.** Migratie 0439 maakte elke naam leeg die precies het lokale deel van het
+ * ⚠️ **Wie hier komt.** Migratie 0447 maakte elke naam leeg die precies het lokale deel van het
  *    mailadres was: die naam had niemand zelf gekozen, en een onbekende in een automatisch gevormde
  *    groep zag hem. De routewacht stuurt zo iemand bij de volgende inlog hierheen
  *    (`bestemmingVoor()`), en weer weg zodra er een naam staat.

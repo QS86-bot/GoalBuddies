@@ -25,10 +25,10 @@ const actiefSchema = z.object({
   starts_on: z.string(),
   ends_on: z.string(),
   regels: z.string().nullable(),
-  /** Alleen gevuld bij een afspraak (0398). `null` als de schrijver geen account meer heeft, of (0439) nog geen naam. */
+  /** Alleen gevuld bij een afspraak (0398). `null` als de schrijver geen account meer heeft, of (0447) nog geen naam. */
   schrijver: z.string().nullable(),
   /**
-   * QS8-1074 (0439): bestaat de schrijver nog? Scheidt "geen account" van "nog geen naam". Zonder deze sleutel las de
+   * QS8-1074 (0447): bestaat de schrijver nog? Scheidt "geen account" van "nog geen naam". Zonder deze sleutel las de
    * client een schrijver zonder naam als oud-lid en verborg hij de meldknop. Ontbreekt hij (oudere server), dan `false`.
    */
   schrijver_bestaat: z.boolean().optional().default(false),

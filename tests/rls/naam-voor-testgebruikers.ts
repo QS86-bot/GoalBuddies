@@ -3,10 +3,10 @@ import { execFileSync } from 'node:child_process';
 import { PSQL_DB, PSQL_OMGEVING, psqlBasisArgumenten } from './psql-stack';
 
 /**
- * Een testfixture die een testgebruiker de naam geeft die `handle_new_user()` hem vóór 0439 gaf —
+ * Een testfixture die een testgebruiker de naam geeft die `handle_new_user()` hem vóór 0447 gaf —
  * QS8-1074.
  *
- * ⚠️⚠️ **Waarom dit bestaat.** Sinds 0439 krijgt een nieuw account geen naam meer (die kwam uit
+ * ⚠️⚠️ **Waarom dit bestaat.** Sinds 0447 krijgt een nieuw account geen naam meer (die kwam uit
  *    het mailadres), en weigert de database een lid zonder naam (`lid_heeft_een_naam()`). Honderden
  *    fixtures in deze map maken een gebruiker met `insert into auth.users (id, email)` en hangen
  *    hem daarna aan een groep. 📏 Gemeten op 24-12-2026: zonder deze fixture vielen 181 van de
@@ -32,7 +32,7 @@ import { PSQL_DB, PSQL_OMGEVING, psqlBasisArgumenten } from './psql-stack';
  */
 const INSTALLEER = `
 create schema if not exists testhulp;
-create or replace function testhulp.naam_zoals_voor_0439()
+create or replace function testhulp.naam_zoals_voor_0447()
 returns trigger
 language plpgsql
 security definer
@@ -56,7 +56,7 @@ end;
 $f$;
 drop trigger if exists zz_testhulp_naam on auth.users;
 create trigger zz_testhulp_naam after insert on auth.users
-  for each row execute function testhulp.naam_zoals_voor_0439();
+  for each row execute function testhulp.naam_zoals_voor_0447();
 `;
 
 const VERWIJDER = `

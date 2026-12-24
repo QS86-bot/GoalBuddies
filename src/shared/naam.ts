@@ -3,7 +3,7 @@ import { t } from './i18n';
 /**
  * De naam zoals de app hem toont: de naam zelf, of "Nog geen naam" (QS8-1074).
  *
- * ⚠️ Sinds 0439 begint een account zonder naam (`display_name` is `null` tot de naamstap), en is
+ * ⚠️ Sinds 0447 begint een account zonder naam (`display_name` is `null` tot de naamstap), en is
  *    een naam die uit het mailadres kwam leeggemaakt. Wie al lid was, blijft lid, dus een
  *    groepsgenoot kan `null` als naam teruggeven. Besluit Quinten (24-12-2026): daar staat dan
  *    "Nog geen naam", en niet "Onbekend lid" of een lege regel.

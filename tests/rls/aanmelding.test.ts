@@ -89,7 +89,7 @@ function meldAan(
 ): { naam: string; avatar: string } | null {
   const sql =
     `begin; ` +
-    // ⚠️ QS8-1074: zet de testhulp uit die de suite voor 0439-gedrag laat
+    // ⚠️ QS8-1074: zet de testhulp uit die de suite voor 0447-gedrag laat
     //    namen geven (`tests/rls/naam-voor-testgebruikers.ts`). Dit bestand
     //    meet de echte trigger.
     `select set_config('testhulp.geen_naam', 'aan', true); ` +
@@ -165,9 +165,9 @@ describe.skipIf(!beschikbaar)('een aanmelding wordt een profiel', () => {
   );
 
   /**
-   * ⚠️⚠️ **Geen enkele bron levert nog een naam — QS8-1074, migratie 0439.**
+   * ⚠️⚠️ **Geen enkele bron levert nog een naam — QS8-1074, migratie 0447.**
    *    Besluit van Quinten (24-12-2026): de naam blijft leeg tot de naamstap.
-   *    Tot 0439 vulde de trigger hem uit `full_name`, `name`, het deel vóór de
+   *    Tot 0447 vulde de trigger hem uit `full_name`, `name`, het deel vóór de
    *    `@` of `Naamloos`; de toetsen die die keten bewaakten (QS8-448, QS8-450,
    *    QS8-508, QS8-546) zijn hier samengevallen tot één belofte: wat er ook
    *    binnenkomt, de naam is `null` en de aanmelding lukt.
@@ -194,7 +194,7 @@ describe.skipIf(!beschikbaar)('een aanmelding wordt een profiel', () => {
     expect(uit, 'de aanmelding is mislukt — een aanmelding mag nooit op de naam stuklopen').not.toBeNull();
     expect(
       uit?.naam,
-      'de trigger vulde een naam; sinds 0439 blijft die leeg tot de naamstap',
+      'de trigger vulde een naam; sinds 0447 blijft die leeg tot de naamstap',
     ).toBe(GEEN);
   }, TEST_TIMEOUT);
 

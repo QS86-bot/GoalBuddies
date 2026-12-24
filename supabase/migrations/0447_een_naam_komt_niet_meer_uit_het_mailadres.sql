@@ -1,11 +1,11 @@
--- 0439_een_naam_komt_niet_meer_uit_het_mailadres.sql — een nieuwe gebruiker krijgt geen naam uit zijn
+-- 0447_een_naam_komt_niet_meer_uit_het_mailadres.sql — een nieuwe gebruiker krijgt geen naam uit zijn
 -- mailadres meer; zonder naam doe je niet mee aan groepen en aan het koppelen (QS8-1074)
 --
--- ⚠️ VOORLOPIG NUMMER. Deze migratie gaat via de batch-PR van de hoofdorchestrator; 0439 staat
---    ook op twee andere takken (QS8-1065, QS8-1066). Wie als tweede merget, hernummert (QS8-318).
+-- ⚠️ Gebouwd als voorlopige 0439. In batch R4b (24-12-2026) hernummerd naar 0447, achter 0439–0446 van
+--    QS8-1065, QS8-1066 en QS8-1077. Wie als tweede merget, hernummert (QS8-318).
 --
 -- DUMP VOORAF (verplicht, dit raakt echte gebruikers):
---   pg_dump --data-only --table=public.profiles --column-inserts "$PROD_URL" > profiles-voor-0439.sql
+--   pg_dump --data-only --table=public.profiles --column-inserts "$PROD_URL" > profiles-voor-0447.sql
 --   Alleen `display_name` verandert, en alleen op de rijen die stap 3 noemt.
 --
 -- ROLLBACK-PAD:
@@ -105,7 +105,7 @@ declare
   c_ruwe_grens constant int := 1000;
 begin
   -- ⚠️⚠️ **Geen `display_name` (QS8-1074, besluit Quinten 24-12-2026).** Hij blijft `null` tot de
-  --    naamstap van de onboarding. Tot 0439 stond hier het lokale deel van het mailadres als
+  --    naamstap van de onboarding. Tot 0447 stond hier het lokale deel van het mailadres als
   --    terugval, en dat zag een onbekende in een automatisch gevormde groep.
   insert into public.profiles (id, avatar_url)
   values (
@@ -314,7 +314,7 @@ begin
     join goals    g on g.id = q.goal_id
     join profiles p on p.id = q.user_id
     where q.status = 'wachtend'
-      -- QS8-1074 (0439): wie nog geen naam heeft, doet niet mee aan het koppelen.
+      -- QS8-1074 (0447): wie nog geen naam heeft, doet niet mee aan het koppelen.
       and p.display_name is not null
       -- ⚠️⚠️ **Een verlopen wachtopdracht hoort in geen enkele bak.** Dit stond
       --    er niet, en de veertiendagenbelofte leunde volledig op de
@@ -375,7 +375,7 @@ begin
       join goals    g on g.id = q.goal_id
       join profiles p on p.id = q.user_id
       where q.status = 'wachtend'
-        -- QS8-1074 (0439): wie nog geen naam heeft, doet niet mee aan het koppelen.
+        -- QS8-1074 (0447): wie nog geen naam heeft, doet niet mee aan het koppelen.
         and p.display_name is not null
         and q.expires_at > now()
         and g.status = 'active'
@@ -486,7 +486,7 @@ begin
            'regels',    c.regels,
            'schrijver', case when c.regels is not null
                              then (select p.display_name from profiles p where p.id = c.started_by) end,
-           -- QS8-1074 (0439): bestaat de schrijver nog? Los van zijn naam, die sinds 0439 leeg kan zijn.
+           -- QS8-1074 (0447): bestaat de schrijver nog? Los van zijn naam, die sinds 0447 leeg kan zijn.
            'schrijver_bestaat', c.regels is not null
                                 and exists (select 1 from profiles p where p.id = c.started_by),
            'van_mij',   coalesce(c.started_by = (select auth.uid()), false))
@@ -534,7 +534,7 @@ begin
     raise exception 'Niet ingelogd';
   end if;
 
-  -- QS8-1074 (0439): zonder naam geen aanvraag. Anders wacht er een verzoek dat de beheerder niet kan aannemen.
+  -- QS8-1074 (0447): zonder naam geen aanvraag. Anders wacht er een verzoek dat de beheerder niet kan aannemen.
   if not exists (select 1 from profiles p where p.id = (select auth.uid()) and p.display_name is not null) then
     return jsonb_build_object('ok', false, 'reason', 'naam_ontbreekt');
   end if;
@@ -612,7 +612,7 @@ begin
     return jsonb_build_object('ok', false, 'reason', 'blocked');
   end if;
 
-  -- QS8-1074 (0439): een aanvrager die zijn naam sindsdien kwijt is (stap 3), kan nog niet binnen. Een nette reden in
+  -- QS8-1074 (0447): een aanvrager die zijn naam sindsdien kwijt is (stap 3), kan nog niet binnen. Een nette reden in
   -- plaats van de exception van `lid_heeft_een_naam()`; het verzoek blijft open tot hij een naam heeft.
   if p_naar = 'accepted'
      and not exists (select 1 from profiles p where p.id = r.user_id and p.display_name is not null) then

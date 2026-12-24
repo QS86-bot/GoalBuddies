@@ -1018,7 +1018,7 @@ export async function neemDeel(code: string): Promise<Resultaat<string>> {
   });
 
   if (error) {
-    // ⚠️ QS8-1074 (0439): zonder naam weigert de database elk nieuw lidmaatschap, met een
+    // ⚠️ QS8-1074 (0447): zonder naam weigert de database elk nieuw lidmaatschap, met een
     //    uitzondering en niet met een `reason`. Dat is geen storing maar een stap die ontbreekt.
     if (error.message === 'naam_ontbreekt') return { ok: false, melding: t('naam.eerst_kiezen') };
     reportError(error, 'groups.join');

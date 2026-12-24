@@ -304,7 +304,7 @@ export default function UitnodigingScherm() {
                 {vanAnder ? <Body>{t('uitnodiging.van_ander')}</Body> : null}
                 {/*
                   ⚠️ QS8-1074: zonder naam doe je niet mee aan een groep, en de database weigert
-                     het ook (`lid_heeft_een_naam()`, 0439). Een nieuw account heeft hier nog geen
+                     het ook (`lid_heeft_een_naam()`, 0447). Een nieuw account heeft hier nog geen
                      naam: de onboarding komt pas ná het toetreden. Dus eerst de naam, hier.
                 */}
                 {zonderNaam && userId !== null ? (

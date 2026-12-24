@@ -1,6 +1,6 @@
 # Een naam komt niet meer uit het mailadres
 
-**Datum:** 24-12-2026 · **Issue:** QS8-1074 · **Migratie:** 0439 (voorlopig nummer, gaat via de batch-PR)
+**Datum:** 24-12-2026 · **Issue:** QS8-1074 · **Migratie:** 0447 (als voorlopige 0439 gebouwd, in batch R4b hernummerd)
 **Besluit:** Quinten, in twee reacties op QS8-1074 (24-12-2026).
 
 ## Wat er aan de hand was
@@ -79,7 +79,7 @@ Wat open blijft, staat in `docs/ENGINEER-REVIEW.md` (24-12-2026, L3 tot en met L
 ## Aannames
 
 - `database.types.ts` is met de hand bijgewerkt (`display_name: string | null`). Dat is een
-  bewuste uitzondering op de regel van QS8-569: er is hier geen generator, en productie kent 0439
+  bewuste uitzondering op de regel van QS8-569: er is hier geen generator, en productie kent 0447
   nog niet. Na de uitrol moet `npm run types:db` draaien. Komt daar hetzelfde uit, dan was het
   afschrift juist.
 - De RLS-suite maakt testgebruikers aan zonder naam. Een testhulp
@@ -88,7 +88,7 @@ Wat open blijft, staat in `docs/ENGINEER-REVIEW.md` (24-12-2026, L3 tot en met L
 
 ## Rollback
 
-Dat staat in de kop van 0439. De dump vooraf is
+Dat staat in de kop van 0447. De dump vooraf is
 `pg_dump --data-only --table=public.profiles --column-inserts`. Zonder die dump zijn de
 leeggemaakte namen niet terug te halen, behalve door ze opnieuw uit `auth.users.email` af te leiden.
 Dat geeft voor deze rijen precies hetzelfde terug, omdat alleen die exacte vorm leeggemaakt is.

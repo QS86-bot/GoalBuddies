@@ -23,7 +23,7 @@ import { useRoutebestemming } from './useRoutebestemming';
  *    `handle_new_user()` uit het mailadres maakte. Klaar liet die staan. De routewacht, het scherm
  *    en het schema waren elk in orde; de fout zat in wat er uit de database binnenkwam.
  *
- * ⚠️ Daarom begint deze test bij het profiel zoals de database het sinds 0439 aanmaakt
+ * ⚠️ Daarom begint deze test bij het profiel zoals de database het sinds 0447 aanmaakt
  *    (`display_name: null`, `onboarded_at: null`), en volgt hij wat er daarna gebeurt: de wacht, het
  *    beginveld van het scherm, en de grens die Klaar zonder naam tegenhoudt. De databasekant
  *    (geen naam bij aanmelden) staat in `tests/rls/naam-qs8-1074.test.ts`.
@@ -123,7 +123,7 @@ describe('een vers bevestigd account zonder naam', () => {
   });
 });
 
-describe('een account dat de onboarding al had, en waarvan 0439 de naam leegmaakte', () => {
+describe('een account dat de onboarding al had, en waarvan 0447 de naam leegmaakte', () => {
   beforeEach(() => {
     mocks.profiel = profiel(null, true);
   });
