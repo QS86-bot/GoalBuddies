@@ -1,4 +1,5 @@
 import type { Sleutel } from '../i18n';
+import { RAAKMAAT_DAGELIJKS } from '../theme/tokens';
 
 /**
  * De vorm van de afvinkcirkel — QS8-727. Zuivere rekenlaag, zonder React Native,
@@ -24,8 +25,8 @@ import type { Sleutel } from '../i18n';
  *    kent alleen een niveau, en een niveau gaat nooit omlaag door tijd.
  */
 
-/** Het kleinste aanraakdoel dat op een telefoon betrouwbaar te raken is. */
-export const AANRAAK_MIN = 44;
+/** Het kleinste aanraakdoel dat op een telefoon betrouwbaar te raken is: de dagelijkse raakmaat van K55 (QS8-1064). */
+export const AANRAAK_MIN = RAAKMAAT_DAGELIJKS;
 /** De getekende cirkel; groter dan het minimum, want dit is de hoofdhandeling. */
 export const CIRKEL_GROOTTE = 52;
 

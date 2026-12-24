@@ -16,8 +16,8 @@
  *     import op de Flow-syntaxis van `react-native/index.js`. Een alias in de
  *     gedeelde vitest-config is niet nodig en is met opzet niet gedaan: dan zou elke
  *     bestaande test die `react-native` raakt, het stil anders gaan doen.
- *   - `expo-router`, `expo-router/react-navigation`, `react-native-safe-area-context`
- *     en `@expo/vector-icons/MaterialCommunityIcons` laden niet in node (Flow of een
+ *   - `expo-router`, `expo-router/react-navigation` en `react-native-safe-area-context`
+ *     laden niet in node (Flow of een
  *     native module) en zijn hier vervangen door het kleinste dat een scherm nodig
  *     heeft.
  *   - `react-native-svg` laadt om dezelfde reden niet en is een mock met lege
@@ -143,7 +143,6 @@ vi.mock('react-native-safe-area-context', () => ({
   SafeAreaProvider: ({ children }: { children?: unknown }) => children ?? null,
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
-vi.mock('@expo/vector-icons/MaterialCommunityIcons', () => ({ default: () => null }));
 // `react-native-svg` laadt onder jsdom niet: het pakket is een Flow-module en de
 // loader weigert `import typeof` (`SyntaxError: Unexpected token 'typeof'`). Sinds de
 // nieuwe huisstijl importeert `src/shared/ui` (Pictogram, Afvinkcirkel) het, dus elk
@@ -151,7 +150,11 @@ vi.mock('@expo/vector-icons/MaterialCommunityIcons', () => ({ default: () => nul
 // een schermtest toetst gedrag en tekst, geen tekeningen.
 vi.mock('react-native-svg', () => {
   const leeg = () => null;
-  return { default: leeg, Circle: leeg, Path: leeg, Polyline: leeg, Defs: leeg, LinearGradient: leeg, Stop: leeg };
+  // De lijnset (Lucide, QS8-1064) tekent met `Svg`, `G`, `Rect`, `Line`, `Polygon` en `Ellipse` erbij.
+  return {
+    default: leeg, Svg: leeg, G: leeg, Circle: leeg, Ellipse: leeg, Line: leeg, Path: leeg, Polygon: leeg, Polyline: leeg,
+    Rect: leeg, Defs: leeg, LinearGradient: leeg, Stop: leeg,
+  };
 });
 
 export interface GerenderdScherm {
