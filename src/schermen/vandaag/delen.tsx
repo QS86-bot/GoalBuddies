@@ -5,6 +5,7 @@ import { opmaaktaal, t } from '@/shared/i18n';
 import { toonDatum, type IsoDate } from '@/shared/time';
 import { AsyncView, Body, Button, Caption, Card, Kaartkop, Pictogramknop, Sectie } from '@/shared/ui';
 
+import { useBevestigingen } from './Bevestigd';
 import { GEEN_DAGEN } from './constanten';
 import { styles } from './stijlen';
 import type { useVandaag } from './useVandaag';
@@ -51,6 +52,7 @@ export function Meldingen({ v }: { readonly v: Gegevens }) {
  *    "Nog geen weekdoelen". De lege staat hoort pas na het laden.
  */
 export function KaartenLijst({ v }: { readonly v: Gegevens }) {
+  const bevestigingen = useBevestigingen(v.weekdoelen);
   return (
     <AsyncView
       loading={v.loading}
@@ -75,6 +77,7 @@ export function KaartenLijst({ v }: { readonly v: Gegevens }) {
               cyclusStart={weekdoel.cycle_start_date as IsoDate}
               bevestigingsstand={v.bevestigingsstanden?.get(weekdoel.id)}
               zelfBevestigd={v.zelfBevestigd?.has(weekdoel.id) ?? false}
+              bevestigdDoor={bevestigingen.get(weekdoel.id)}
               ingediendNiveau={v.ingediendeNiveaus?.get(weekdoel.id)}
               zonderBeoordelaar={v.zonderBeoordelaar?.has(weekdoel.goal_id) ?? false}
               vandaagAfgevinkt={(v.vandaagAf ?? new Set()).has(weekdoel.id)}

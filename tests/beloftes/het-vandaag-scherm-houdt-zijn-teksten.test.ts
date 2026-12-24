@@ -25,9 +25,13 @@ import { zonderCommentaar } from './roept-aan';
  */
 const SLEUTELS_VOOR_DE_SPLITSING: readonly string[] = [
   'algemeen.laden',
+  // Erbij in QS8-1065 (K07): wie je week bevestigde.
+  'algemeen.oud_lid',
   'badge.blijven_staan',
   'badge.kop',
   'badge.nog_geen',
+  'bevestigd.door',
+  'bevestigd.titel',
   'bewijsfoto.gekozen',
   'bewijsfoto.knop',
   'bewijsfoto.vereist',

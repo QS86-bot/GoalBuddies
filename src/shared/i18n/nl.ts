@@ -4768,6 +4768,30 @@ export const nl = {
   'toestemming.niet_hier': 'In deze groep kan dat niet.',
   'zichtbaarheid.beschermd_uitleg_ruim': 'De groep ziet de titel en voortgang van wat je koppelt, je ingediende en goedgekeurde weken en je huidige reeks. Ze ziet ook of je deze week al iets gedaan hebt, of je een adempauze hebt, of er na een gemiste week een weekpas is ingezet en of je reeks terugvalt; een reeks die op nul staat, ziet de groep wel. Ook je niveau en je XP ziet ze. De app stuurt geen bericht over een gemiste week. Heeft de groep een klassement, dan ziet iedereen de punten die je in deze groep verdiende vanaf het moment dat je dit deelt, nooit je persoonlijke totaal.',
   'koppel.uitleg_beschermd_ruim': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Koppelen deelt de titel, vloer en plafond, je mijlpaalvoortgang, je ingediende en goedgekeurde weken, of je deze week al iets hebt afgevinkt of ingediend, of je een adempauze hebt, of er na een gemiste week een weekpas is ingezet, en je huidige reeks. Een reeks die op nul staat, ziet de groep wel. Ook je niveau en je XP ziet ze dan. Heeft de groep een klassement, dan staan de punten die je in deze groep verdient daarin zolang je dit deelt. Je notities en foto\u2019s alleen zolang een week op een oordeel wacht, of als je er zelf een deelt. Niet je persoonlijke puntentotaal. Je kunt het altijd weer ongedaan maken.',
+
+  // De sociale lus (QS8-1065): K07, K48 en K35.
+  'zin_terug.label': 'Eén zin terug (mag leeg)',
+  'zin_terug.voorbeeld': 'Goed bezig, die drie ochtenden!',
+  'zin_terug.teller': '{aantal} van {max}',
+  'zin_terug.te_lang': 'Maximaal {max} tekens.',
+  'zin_terug.gezien': 'Goedgekeurd. {naam} ziet het meteen.',
+  'bevestigd.titel': 'Je week is bevestigd',
+  'bevestigd.door': '{naam} heeft je week goedgekeurd. Die telt.',
+  'feedback.titel': 'Feedback',
+  'feedback.ingang': 'Feedback geven',
+  'feedback.uitleg': 'Wat werkt niet, of wat mis je? Je kunt er geen antwoord op verwachten.',
+  'feedback.veld': 'Je feedback',
+  'feedback.teller': '{aantal} van {max}',
+  'feedback.versturen': 'Versturen',
+  'feedback.verstuurd': 'Bedankt, je feedback is verstuurd.',
+  'feedback.leeg': 'Schrijf eerst iets.',
+  'feedback.te_lang': 'Maximaal {max} tekens.',
+  'feedback.limiet': 'Je hebt vandaag al genoeg feedback gestuurd. Morgen kan het weer.',
+  'feedback.mislukt': 'Versturen is niet gelukt. Probeer het opnieuw.',
+  'feedback.lijst_titel': 'Ingestuurde feedback',
+  'feedback.bekijken': 'Ingestuurde feedback bekijken',
+  'groepslijst.nieuw_in_chat': 'Nieuw in de chat',
+  'groepslijst.applaus': 'Applaus voor jou',
 } as const;
 
 export type Sleutel = keyof typeof nl;

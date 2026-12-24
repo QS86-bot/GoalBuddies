@@ -38,7 +38,7 @@ export const oordeelSchema = z
       ctx.addIssue({
         code: 'custom',
         path: ['comment'],
-        message: t('vragenlijst.gevoel.eigen_te_lang', { max: ZIN_TERUG_MAX }),
+        message: t('zin_terug.te_lang', { max: ZIN_TERUG_MAX }),
       });
     } else if (lengte > VRAAG_MAX) {
       ctx.addIssue({ code: 'custom', path: ['comment'], message: t('validatie.reactie_lang') });

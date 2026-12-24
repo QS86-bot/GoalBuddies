@@ -26,6 +26,7 @@ import {
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 import { KAARTAFSTAND, Onderdelenlijst } from '@/schermen/instellingen';
+import { FeedbackIngang } from '@/schermen/feedback';
 
 /**
  * Profiel — jezelf, en daaronder de acht onderdelen die tot QS8-1038 Instellingen waren (besluit Quinten 23-12-2026).
@@ -78,6 +79,8 @@ export default function Profiel() {
                  elke rij opent `/instellingen/<id>`. Uitloggen staat sindsdien onder Account.
             */}
             <Onderdelenlijst />
+            {/* QS8-1065 (K48): hier, want op een telefoon komt niemand op `/instellingen` zelf. */}
+            <FeedbackIngang />
           </View>
         )}
       </AsyncView>

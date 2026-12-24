@@ -237,6 +237,7 @@ const ONDER: Readonly<Record<string, string>> = {
   '/doel': '/doelen',
   // QS8-1038: de onderdelen van Profiel houden hun oude adres (besluit 3); in het menu licht Profiel op.
   '/instellingen': '/profiel',
+  '/feedback': '/profiel',
 };
 
 function afgeleid(pad: string): string | null {
