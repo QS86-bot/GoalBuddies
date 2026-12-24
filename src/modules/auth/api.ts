@@ -3,9 +3,10 @@ import { Platform } from 'react-native';
 import { t } from '../../shared/i18n';
 
 import { reportError } from '../../lib/observability';
-import { supabase } from '../../lib/supabase';
+import { supabase, wisSessieLokaalNaVerwijdering } from '../../lib/supabase';
 import { invoerfout } from '../../shared/api';
 
+import { markeerAccountVerwijderd } from './afscheid';
 import { onthoudBevestigmail } from './aanmeldbevestiging';
 import {
   aanmeldenSchema,
@@ -177,6 +178,15 @@ function verwijderMelding(reden: string | undefined): string {
  * ⚠️ Na afloop is de sessie waardeloos: het account bestaat niet meer. Uitloggen
  *    hoort er daarom direct achteraan, anders blijft het scherm hangen op een
  *    token dat overal een 401 oplevert.
+ *
+ * ⚠️ **Lokaal uitloggen, zonder aanroep naar de server — QS8-1076.** Een gewone
+ *    `signOut()` stuurt `POST /auth/v1/logout` met de JWT van een gebruiker die
+ *    niet meer bestaat, en dat geeft 403 `user_not_found`: een fout in de console
+ *    en ruis in Sentry. De server heeft de sessies al weggegooid met het account;
+ *    er valt daar niets meer af te melden. `wisSessieLokaalNaVerwijdering()` wist
+ *    alleen de sessie op dit apparaat (`scope: 'local'` alleen doet dat in auth-js
+ *    2.112 níet, zie `lib/sessieopslag.ts`). Getoetst met een echte client in
+ *    `verwijder-account.test.ts`.
  */
 export async function verwijderMijnAccount(): Promise<Uitkomst> {
   const { data, error } = await supabase().rpc('verwijder_mijn_account');
@@ -197,7 +207,8 @@ export async function verwijderMijnAccount(): Promise<Uitkomst> {
 
   // ⚠️ De fout wordt hier bewust geslikt. Het account ís weg; melden dat
   //    uitloggen niet lukte, suggereert dat de verwijdering mislukt is.
-  await supabase().auth.signOut();
+  markeerAccountVerwijderd();
+  await wisSessieLokaalNaVerwijdering();
 
   return { ok: true };
 }

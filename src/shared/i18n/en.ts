@@ -424,6 +424,7 @@ export const en: Record<Sleutel, string> = {
   'aanmelden.titel_nieuw': 'Create account',
   'aanmelden.titel_terug': 'Welcome back',
   'aanmelden.eyebrow': 'GoalBuddies',
+  'welkom.afscheid': 'Your account has been deleted.',
   'welkom.kop': 'Goals are better together.',
   'welkom.belofte': 'Pick one goal, share your week with your buddies, and celebrate what works.',
   'welkom.begin': 'Start with your first goal',
