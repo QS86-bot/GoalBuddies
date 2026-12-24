@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react';
-
 import { groepenMetZinTerug } from '@/modules/buddies';
+import { useAsync } from '@/shared/ui';
 
 /**
  * De groepen in de wachtrij waar een zin terug mag — QS8-1065, K07.
@@ -11,17 +10,11 @@ import { groepenMetZinTerug } from '@/modules/buddies';
  */
 export function useZinTerugMag(rijen: readonly { readonly group_id: string }[] | undefined): ReadonlySet<string> | null {
   const sleutel = [...new Set((rijen ?? []).map((r) => r.group_id))].sort().join(',');
-  const [mag, setMag] = useState<{ sleutel: string; groepen: ReadonlySet<string> } | null>(null);
+  const { data } = useAsync(
+    async () => ({ sleutel, groepen: await groepenMetZinTerug(sleutel === '' ? [] : sleutel.split(',')) }),
+    [sleutel],
+  );
 
-  useEffect(() => {
-    let levend = true;
-    void groepenMetZinTerug(sleutel === '' ? [] : sleutel.split(',')).then((groepen) => {
-      if (levend) setMag({ sleutel, groepen });
-    });
-    return () => {
-      levend = false;
-    };
-  }, [sleutel]);
-
-  return mag !== null && mag.sleutel === sleutel ? mag.groepen : null;
+  // De sleutel gaat mee in het antwoord: een antwoord voor een vorige wachtrij telt niet.
+  return data !== undefined && data.sleutel === sleutel ? data.groepen : null;
 }

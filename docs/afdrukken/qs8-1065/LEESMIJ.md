@@ -25,8 +25,8 @@ teksten en het doel zijn verzonnen. De klok staat op woensdag 23-12-2026. De VAP
 en de lokale "gezien"-stand van de groepskaart is leeg, dus beide signalen staan aan. Er is niets verstuurd: de knoppen
 zijn alleen geopend, niet bevestigd. De plaatjes zijn tot 256 kleuren teruggebracht, dus meet er geen kleur op na.
 
-Opvallend bij het kijken: op de kaart "Je week is bevestigd" staat het gezichtje van Robin klein en op een eigen regel
-boven de zin, niet ernaast.
+Bij het kijken stond het gezichtje van Robin op de kaart "Je week is bevestigd" op een eigen regel boven de zin.
+Dat is hersteld (`eb683e9a`) en `a-bevestigd-*` is daarna opnieuw afgedrukt.
 
 Niet afgedrukt: iOS, Android en een breed scherm; de laad- en foutstaten; een groep die vindbaar is of was (daar staat
 het veld voor de zin terug er niet); de staat na het versturen van feedback of een uitnodiging en de foutregels. Het
