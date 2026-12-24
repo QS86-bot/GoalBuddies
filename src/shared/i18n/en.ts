@@ -3234,7 +3234,6 @@ export const en: Record<Sleutel, string> = {
   'instellingen.meldingen_titel': 'Notifications and reminders',
   'instellingen.installeren_titel': 'Install the app',
   'instellingen.installeren_uitleg': 'GoalBuddies as an app on your home screen or start menu.',
-  'installeren.titel': 'Install the app',
   'installeren.uitleg_knop': 'Install GoalBuddies as an app. You then open it from your home screen or start menu, without the address bar.',
   'installeren.knop': 'Install the app',
   'installeren.afgebroken': 'You cancelled the installation. Open this section again later to try once more.',

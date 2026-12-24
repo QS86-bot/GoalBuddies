@@ -141,6 +141,7 @@ const SCHERMEN = [
   // description). Alleen op naam, één stijl, een vast venster en geen volle pagina.
   { naam: 'manifest-smal', pad: '/', wacht: 'Je vorige week loopt nog even door', weekdoelen: true, opNaam: true, venster: { width: 390, height: 844 }, schaal: 2 },
   { naam: 'manifest-breed', pad: '/', wacht: 'Je vorige week loopt nog even door', weekdoelen: true, opNaam: true, venster: { width: 1280, height: 800 }, schaal: 1 },
+  { naam: 'instellingen-installeren', pad: '/instellingen/installeren', wacht: 'App installeren' },
   { naam: 'groep-ontdek', pad: '/groep/ontdek', wacht: 'Waar gaat het over', doe: (p) => p.getByText('Alles', { exact: true }).first().click() },
 ];
 

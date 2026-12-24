@@ -384,10 +384,9 @@ describe('Instellingen: de naam van het onderdeel staat er één keer (QS8-1061,
       (e) => e.children.length === 0 && (e.textContent ?? '').trim() === tekst,
     ).length;
 
-  // ⚠️ Installeren niet: zijn kaart draagt een eigen kop `installeren.titel` met dezelfde tekst als de schermtitel. Dat
-  //    staat niet op de lijst van QS8-1061 en is daar als bevinding gemeld, niet gebouwd. Smal staat de naam er na dit
-  //    issue twee keer (de schermtitel en die kaartkop) in plaats van drie.
-  const SMAL = ONDERDELEN.filter((o) => o.id !== 'installeren');
+  // ⚠️ Installeren hoort er sinds QS8-1069 bij (besluit Quinten 24-12-2026): zijn kaart droeg een eigen kop met dezelfde
+  //    tekst als de schermtitel, en die is weg.
+  const SMAL = ONDERDELEN;
 
   it.each(SMAL.map((o) => [o.id, o.titel] as const))('%s: smal staat de naam er één keer', async (id, titel) => {
     routeParams.onderdeel = id;

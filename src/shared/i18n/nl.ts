@@ -3886,7 +3886,6 @@ export const nl = {
   'instellingen.meldingen_titel': 'Meldingen en herinneringen',
   'instellingen.installeren_titel': 'App installeren',
   'instellingen.installeren_uitleg': 'GoalBuddies als app op je beginscherm of startmenu.',
-  'installeren.titel': 'App installeren',
   'installeren.uitleg_knop': 'Installeer GoalBuddies als app. Je opent hem dan vanaf je beginscherm of startmenu, zonder adresbalk.',
   'installeren.knop': 'App installeren',
   'installeren.afgebroken': 'Je hebt het installeren afgebroken. Open dit onderdeel later opnieuw om het nog eens te proberen.',
