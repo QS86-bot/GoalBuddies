@@ -135,6 +135,12 @@ export const ZONDER_TAAKBALK: readonly Uitzondering[] = [
       'schermen die de routewacht meteen terugstuurt (QS8-937).',
   },
   {
+    pad: '/welkom',
+    reden:
+      'Het eerste scherm zonder sessie (QS8-1063). Een balk wijst hier naar vijf ' +
+      'schermen die de routewacht meteen terugstuurt.',
+  },
+  {
     pad: '/aanmelden',
     reden:
       'Er is nog geen sessie. Een balk wijst hier naar vijf schermen die de ' +

@@ -6,7 +6,8 @@ import { t } from '@/shared/i18n';
 import { useTheme } from '@/shared/theme';
 import { Body, Caption, Card, Choice, Toelichting } from '@/shared/ui';
 
-import { dichtheidOpties, emojiOpties, stijlOpties, variantOpties, weergaveOpties } from './keuzes';
+import { dichtheidOpties, emojiOpties, variantOpties, weergaveOpties } from './keuzes';
+import { Stijltegels } from './Stijltegels';
 import { Voorvertoning } from './Voorvertoning';
 
 /**
@@ -41,13 +42,7 @@ interface KaartProps {
 function StijlKaart({ voorkeur, kies }: KaartProps) {
   return (
     <Card>
-      <Choice
-        label={t('uiterlijk.stijl_kop')}
-        hint={t('uiterlijk.stijl_uitleg')}
-        opties={stijlOpties()}
-        waarde={voorkeur.stijl}
-        onKies={(stijl) => kies({ stijl })}
-      />
+      <Stijltegels />
       {voorkeur.stijl === 'c' ? (
         <Choice
           label={t('uiterlijk.variant_kop')}

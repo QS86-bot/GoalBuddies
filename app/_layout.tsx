@@ -358,8 +358,9 @@ function Pushwacht() {
  *    2. Geen sessie → aanmelden. Behalve op de uitnodigingspagina: die is juist
  *       bedoeld voor iemand die de app nog niet heeft.
  *    3. Wel een sessie maar geen afgeronde onboarding → de uitleg.
- *    4. Net afgerond op het profielscherm → de vragenlijst (QS8-793). Dat doet
- *       deze wacht en niet het scherm: twee navigatoren raceten, en de wacht won.
+ *    4. Net afgerond op het profielscherm → het eerste doel of een meegenomen
+ *       proefplan (K04, QS8-1063; vervangt A56). Dat doet deze wacht en niet het
+ *       scherm (QS8-793): twee navigatoren raceten, en de wacht won.
  */
 function Routewacht() {
   const segments = useSegments();

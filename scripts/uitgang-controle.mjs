@@ -43,9 +43,9 @@ const WORTEL = join(dirname(fileURLToPath(import.meta.url)), '..');
  *    zwijgen opgelegd in plaats van een uitzondering vastgelegd.
  */
 export const GEEN_UITGANG_NODIG = {
-  'app/aanmelden.tsx':
-    'Het beginpunt zonder sessie. `bestemmingVoor()` stuurt elke route zonder ' +
-    'sessie hierheen, dus er is per definitie niets om naar terug te gaan.',
+  'app/welkom.tsx':
+    'Het beginpunt zonder sessie (QS8-1063). `bestemmingVoor()` stuurt elke route ' +
+    'zonder sessie hierheen, dus er is per definitie niets om naar terug te gaan.',
   'app/onboarding/uitleg.tsx':
     'Het beginpunt van de onboarding, en die is een poort: zonder ' +
     '`onboarded_at` stuurt `bestemmingVoor()` je hier terug. Een terugknop in ' +

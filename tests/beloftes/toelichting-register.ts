@@ -52,7 +52,6 @@ export const ACHTER_DE_I: readonly string[] = [
   'meldingsoort.uitleg',
   'mensen.begin',
   'nieuwdoel.meer_details_uitleg',
-  'onboarding.geen_avatar',
   'organisatie.ingang_uitleg',
   'overzicht.groep_uitleg',
   'overzicht.kalender_uitleg',
