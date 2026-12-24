@@ -1,5 +1,5 @@
 import { usePathname, useRouter, type Href } from 'expo-router';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { t } from '../i18n';
@@ -187,11 +187,20 @@ export function Screen({ title, eyebrow, children, scroll = true, terug, kop, ac
       {zijkant ? null : <Taakbalk onderruimte={insets.bottom} />}
     </>
   );
+  return <Schermgrond verloop={verloop} stijl={stijl}>{binnen}</Schermgrond>;
+}
+
+/** De grond van het scherm: het achtergrondverloop van C (K59, QS8-1064), of de vlakke `bg` van A en B. */
+function Schermgrond({ verloop, stijl, children }: {
+  readonly verloop: ReturnType<typeof useTheme>['verloop'];
+  readonly stijl: StyleProp<ViewStyle>;
+  readonly children: React.ReactNode;
+}) {
   return verloop === null ? (
-    <View style={stijl}>{binnen}</View>
+    <View style={stijl}>{children}</View>
   ) : (
     <Verloop kleuren={verloop.achtergrond} richting="verticaal" style={stijl}>
-      {binnen}
+      {children}
     </Verloop>
   );
 }
