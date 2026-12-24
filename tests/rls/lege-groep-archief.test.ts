@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import { describe, expect, it } from 'vitest';
 
 import { psql, psqlParallel, stackBeschikbaarOfFaal } from './psql-stack';
@@ -146,3 +148,72 @@ describe.skipIf(!METEN)('tegelijk opzeggen (QS8-1077)', () => {
     }
   });
 });
+
+/**
+ * De eenmalige inhaalslag onderaan 0439: de groepen die al zonder leden stonden — besluit Quinten 24-12-2026.
+ *
+ * ⚠️ De toets draait het blok uit het migratiebestand zelf, niet een kopie: een kopie blijft groen als het bestand
+ *    verandert. Hij draait het twee keer, want "eenmalig" moet ook bij een tweede run waar zijn.
+ * ⚠️ De opzet zet de leden op `inactive` met `session_replication_role = replica`, zodat de trigger niet vuurt: zo
+ *    staat er een lege groep die nog levend is, zoals 24f0af op productie.
+ *
+ * IJKING (24-12-2026, met de hand, één mutatie per grendel):
+ *   - het blok weggehaald uit het bestand: de toets werpt (marker niet gevonden);
+ *   - `g.organization_id is null` weggehaald: het team valt om (`archived`);
+ *   - de telling van levende leden weggehaald: de groep met een lid valt om;
+ *   - `g.status <> 'archived'` weggehaald: de tweede run schrijft een tweede spoorrij.
+ */
+const INHAAL = (() => {
+  const bron = readFileSync(
+    new URL('../../supabase/migrations/0439_een_groep_zonder_leden_gaat_in_het_archief.sql', import.meta.url),
+    'utf8',
+  );
+  const begin = bron.indexOf('-- Eenmalige inhaalslag:');
+  if (begin < 0) throw new Error('de inhaalslag staat niet meer in 0439');
+  return bron.slice(begin);
+})();
+
+const LEGE_GROEP = (sleutel: string, team: boolean, nogEenLid: boolean): string => `
+  select set_config('t.${sleutel}', gen_random_uuid()::text, true);
+  ${team ? ORGANISATIE : ''}
+  insert into groups (id, name, created_by, invite_code, invite_revoked, huddle_day, tz, zichtbaarheid, ontdekbaar,
+                      automatisch, organization_id)
+  values (current_setting('t.${sleutel}')::uuid, 'Leeg', null, generate_invite_code(), true, 0, 'Europe/Amsterdam',
+          'beschermd', false, true, ${team ? "current_setting('t.o')::uuid" : 'null'});
+  insert into group_members (group_id, user_id, role, status) values
+    (current_setting('t.${sleutel}')::uuid, current_setting('t.a')::uuid, 'member', 'active'),
+    (current_setting('t.${sleutel}')::uuid, current_setting('t.b')::uuid, 'member', 'active');
+  set local session_replication_role = replica;
+  update group_members set status = 'inactive'
+   where group_id = current_setting('t.${sleutel}')::uuid
+     ${nogEenLid ? "and user_id = current_setting('t.a')::uuid" : ''};
+  set local session_replication_role = origin;`;
+
+const STAND_VAN = (merk: string, sleutel: string): string => `
+  select '${merk}:' || g.status || ':' || (
+    select count(*) from group_events e
+     where e.group_id = g.id and e.event_type = 'group_archived'
+       and e.new_value ->> 'reden' = 'geen_leden_inhaal')
+  from groups g where g.id = current_setting('t.${sleutel}')::uuid;`;
+
+describe.skipIf(!METEN)('de inhaalslag voor groepen die al leeg waren (QS8-1077)', () => {
+  it('archiveert een lege groep één keer, en laat een team en een groep met een lid staan', () => {
+    expect(
+      regels(`
+        set local storage.allow_delete_query = 'false';
+        select set_config('t.a', shim_maak_gebruiker('inhaal-a-' || gen_random_uuid() || '@proef.test', 'A')::text, true);
+        select set_config('t.b', shim_maak_gebruiker('inhaal-b-' || gen_random_uuid() || '@proef.test', 'B')::text, true);
+        select set_config('t.o', gen_random_uuid()::text, true);
+        ${LEGE_GROEP('leeg', false, false)}
+        ${LEGE_GROEP('team', true, false)}
+        ${LEGE_GROEP('lid', false, true)}
+        ${STAND_VAN('VOOR', 'leeg')}
+        ${INHAAL}
+        ${INHAAL}
+        ${STAND_VAN('LEEG', 'leeg')}
+        ${STAND_VAN('TEAM', 'team')}
+        ${STAND_VAN('LID', 'lid')}`),
+    ).toEqual(['VOOR:active:0', 'LEEG:archived:1', 'TEAM:active:0', 'LID:active:0']);
+  });
+});
+

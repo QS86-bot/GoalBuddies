@@ -45,15 +45,19 @@ Het besluit zegt "alle groepen". De trigger slaat een teamgroep (`organization_i
 dezelfde uitzondering als in 0403 (QS8-659, A1). Een team is van de organisatie, en een gearchiveerd team kan niemand
 heropenen: `heropen_groep()` eist een actieve beheerder in de groep, en een organisatiebeheerder telt daar niet. Zonder
 deze uitzondering zou de trigger dat besluit stil terugdraaien. Ik heb gekozen wat omkeerbaar is: teams erbij nemen kan
-later, een gearchiveerd team terughalen kan nu niet. De vraag ligt bij Orchestrator B voor Quinten.
+later, een gearchiveerd team terughalen kan nu niet. **Bevestigd door Quinten op 24-12-2026** (via Orchestrator B,
+reactie op QS8-1077): teams blijven buiten de archivering.
 
-## Wat dit níet doet
+## De groepen die al leeg waren: een eenmalige inhaalslag
 
-De bestaande groep 24f0af wordt niet in deze migratie opgeruimd. De trigger vuurt alleen bij een vertrek. Of die groep
-mee moet, is aan Orchestrator B gemeld.
+De trigger vuurt alleen bij een vertrek, dus een groep die vandaag al zonder leden staat (📏 op productie één: 24f0af)
+bleef levend. **Besluit van Quinten, 24-12-2026** (via Orchestrator B, reactie op QS8-1077): archiveer die in dezelfde
+migratie eenmalig mee, behalve teams, en verwijder niets. Het blok onderaan 0439 gebruikt dezelfde definitie als de
+trigger, schrijft per groep een spoorrij met `reden: geen_leden_inhaal`, en vindt bij een tweede run niets meer. Het
+rollback-pad in de kop zet precies die groepen terug, met de sleutel die `archief_blijft_archief()` vraagt.
 
 ## Getoetst
 
-`tests/rls/lege-groep-archief.test.ts`: vijf wegen, de teamgroep, en twee leden die tegelijk opzeggen (met twee
-sessies). De ijking staat in de kop van dat bestand, met één mutatie per
+`tests/rls/lege-groep-archief.test.ts`: vijf wegen, de teamgroep, twee leden die tegelijk opzeggen (met twee
+sessies), en de inhaalslag uit het migratiebestand zelf, twee keer afgespeeld naast een team en een groep met een lid. De ijking staat in de kop van dat bestand, met één mutatie per
 grendel.

@@ -7,6 +7,16 @@
 --   drop function if exists public.archiveer_lege_groep();
 --   (Een groep die deze trigger al archiveerde blijft gearchiveerd; terug kan alleen met heropen_groep(), en dat
 --   eist een actieve beheerder. Er wordt niets verwijderd, dus het rollback-pad verliest geen gegevens.)
+--   De eenmalige inhaalslag onderaan zet je zo terug (elke groep draagt haar eigen spoorrij, `reden: geen_leden_inhaal`):
+--     do $rb$ declare r record; begin
+--       for r in select e.group_id, e.old_value->>'status' as oud from public.group_events e
+--                where e.event_type = 'group_archived' and e.new_value->>'reden' = 'geen_leden_inhaal' loop
+--         perform set_config('app.heropent_groep', r.group_id::text, true);
+--         update public.groups set status = r.oud where id = r.group_id and status = 'archived';
+--       end loop;
+--       perform set_config('app.heropent_groep', '', true);
+--     end $rb$;
+--     delete from public.group_events where event_type = 'group_archived' and new_value->>'reden' = 'geen_leden_inhaal';
 --
 -- ---------------------------------------------------------------------------
 -- Waar dit vandaan komt
@@ -66,15 +76,18 @@
 --    A1): een team is van de organisatie, en een gearchiveerd team kan niemand heropenen, want `heropen_groep()` eist
 --    een actieve beheerder in de groep en een organisatiebeheerder telt daar niet. Deze trigger zou dat besluit stil
 --    terugdraaien. Dit is de omkeerbare keuze: teams erbij nemen kan later, een gearchiveerd team terughalen niet.
---    Voorgelegd aan Orchestrator B voor Quinten.
+--    Bevestigd door Quinten op 24-12-2026 (via Orchestrator B, reactie op QS8-1077): teams blijven erbuiten.
 --
 -- ⚠️ **Geen systeembericht en geen melding.** Er is niemand meer om het te lezen. Het spoor staat in `group_events`,
 --    met `actor_id null` en `reden: geen_leden`, zodat een archief door een beheerder en een archief door deze
 --    trigger uit elkaar te houden zijn.
 --
--- ⚠️ **Wat dit níet doet: de bestaande ledenloze groep opruimen.** De trigger vuurt alleen bij een vertrek. De ene
---    groep die er vandaag staat, blijft `active` tot iemand besluit hem mee te nemen; dat is aan Orchestrator B
---    gemeld en staat niet stil in deze migratie.
+-- ⚠️ **De groepen die al leeg zijn: een eenmalige inhaalslag onderaan.** De trigger vuurt alleen bij een vertrek, dus
+--    een groep die vandaag al zonder leden staat, zou levend blijven. Besluit van Quinten (24-12-2026, via
+--    Orchestrator B, reactie op QS8-1077): archiveer die in dezelfde migratie eenmalig mee, behalve teams, en
+--    verwijder niets. 📏 Op productie is dat er één (24f0af). Elke gearchiveerde groep krijgt een spoorrij met
+--    `reden: geen_leden_inhaal`, zodat ze van een archief door de trigger te onderscheiden en terug te zetten is.
+--    Idempotent: een tweede run vindt geen levende lege groep meer en schrijft niets.
 --
 -- ---------------------------------------------------------------------------
 
@@ -111,7 +124,7 @@ begin
   end if;
 
   -- ⚠️ Een teamgroep blijft levend, zoals in 0403 (QS8-659, A1): een team is van de organisatie, en een gearchiveerd
-  --    team kan niemand heropenen (`heropen_groep()` eist een actieve beheerder in de groep). Voorgelegd aan B.
+  --    team kan niemand heropenen (`heropen_groep()` eist een actieve beheerder in de groep). Bevestigd door Quinten.
   if v_org is not null then
     return null;
   end if;
@@ -153,3 +166,34 @@ create trigger group_members_lege_groep_archief
   after delete or update of status on public.group_members
   for each row
   execute function public.archiveer_lege_groep();
+
+-- ---------------------------------------------------------------------------
+-- Eenmalige inhaalslag: de groepen die nu al zonder leden staan (besluit Quinten, 24-12-2026)
+-- ---------------------------------------------------------------------------
+-- Dezelfde definitie als de trigger: niet gearchiveerd, geen team, en geen lid met een status anders dan `inactive`.
+-- `guard_group_update()` stapt opzij omdat de migratie niet als `authenticated` draait.
+
+with leeg as (
+  select g.id, g.status as oud
+  from public.groups g
+  where g.status <> 'archived'
+    and g.organization_id is null
+    and not exists (
+      select 1 from public.group_members m
+      where m.group_id = g.id
+        and m.status <> 'inactive'
+    )
+  for no key update of g
+),
+gearchiveerd as (
+  update public.groups g
+  set status = 'archived'
+  from leeg
+  where g.id = leeg.id
+  returning g.id, leeg.oud
+)
+insert into public.group_events (group_id, actor_id, event_type, old_value, new_value)
+select a.id, null, 'group_archived',
+       jsonb_build_object('status', a.oud),
+       jsonb_build_object('status', 'archived', 'reden', 'geen_leden_inhaal')
+from gearchiveerd a;
