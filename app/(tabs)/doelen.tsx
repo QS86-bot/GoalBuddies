@@ -152,9 +152,12 @@ export default function Doelen() {
            de AI uitvalt. Secundair, dus de plan-route is de weg die je vanzelf
            neemt.
       */}
-      <Button variant="secundair" block onPress={() => router.push('/doel/nieuw')}>
-        {t('doelen.zelf_invullen')}
-      </Button>
+      {/* K05 (QS8-1068): zonder doelen staat deze uitweg als stille knop in de lege staat, onder de Doelcoach. */}
+      {pagina !== undefined && rijen.length === 0 ? null : (
+        <Button variant="secundair" block onPress={() => router.push('/doel/nieuw')}>
+          {t('doelen.zelf_invullen')}
+        </Button>
+      )}
 
       <AsyncView
         loading={loading}
@@ -165,6 +168,9 @@ export default function Doelen() {
         empty={{
           symbool: 'doelen', title: t('doelen.leeg_titel'),
           body: t('doelen.leeg_tekst'),
+          // ⚠️ K05 (QS8-1068): de Doelcoach is de gevulde knop, zelf invullen de stille.
+          action: { label: t('doelen.leeg_coach'), onPress: () => router.push('/doel/plan') },
+          stilleActie: { label: t('doelen.zelf_invullen'), onPress: () => router.push('/doel/nieuw') },
         }}
       >
         {() => (

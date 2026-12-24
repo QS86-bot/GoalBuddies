@@ -148,6 +148,20 @@ describe('een gedeelde Dagzet van vorige week (M8)', () => {
   });
 });
 
+describe('het veld (QS8-1064)', () => {
+  // Bij tekst 17 werd het voorbeeld in een veld van één regel afgekapt (besluit Quinten 24-12-2026). Een `textarea` laat
+  // het doorlopen op de volgende regel; een `input` kan dat op geen enkele breedte.
+  // IJKING, met de hand, 24-12-2026: `multiline` weg uit `Dagzet.tsx` -> alleen deze toets rood.
+  it('het voorbeeld staat in een veld dat meegroeit, en een regeleinde gaat ongewijzigd mee', async () => {
+    db.groepen = [];
+    const scherm = await blok();
+    const veld = document.querySelector(`[placeholder="${t('dagzet.voorbeeld')}"]`);
+    expect(veld?.tagName).toBe('TEXTAREA');
+    await legVast(scherm, 'Twee uur gewerkt\nen nog een regel');
+    expect(db.ingevoegd.at(-1)?.body).toBe('Twee uur gewerkt\nen nog een regel');
+  });
+});
+
 describe('wie leest een nieuwe Dagzet', () => {
   it('de eerste keer: uitleg, alle groepen, niets voorgeselecteerd, en zonder keuze blijft hij privé', async () => {
     const scherm = await blok();

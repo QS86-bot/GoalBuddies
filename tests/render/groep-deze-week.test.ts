@@ -64,7 +64,9 @@ vi.mock('@/modules/goals', () => ({
   fetchOpenVerzoekenVoorGroep: async () => [],
 }));
 vi.mock('@/modules/organisaties', () => ({ fetchIsTeamgroep: async () => false }));
-vi.mock('@/schermen/groep', () => ({
+vi.mock('@/schermen/groep', async () => ({
+  // De echte: hij draagt de foutbundel van dit scherm (QS8-1072).
+  ...(await vi.importActual<object>('@/schermen/groep/GroepLijst')),
   DempGroep: () => null,
   GedeeldBlok: () => null,
   GroepsDagzetten: () => null,
@@ -133,19 +135,19 @@ describe('de weekregel op het groepsscherm', () => {
     expect(tekst).toContain('Bram');
     expect(tekst).not.toContain(t('lid.deze_week_bezig'));
     expect(tekst).not.toContain(t('lid.deze_week_nog_niet'));
-    expect(tekst).not.toContain(t('groepdetail.deze_week_mislukt'));
+    expect(tekst).not.toContain(t('groepdetail.deel_mislukt'));
   });
 
   it('meldt geen storing zolang de database de functie nog niet kent', async () => {
     net.antwoord = { data: null, error: { message: 'onbekend', code: 'PGRST202' } };
-    expect((await scherm()).tekst()).not.toContain(t('groepdetail.deze_week_mislukt'));
+    expect((await scherm()).tekst()).not.toContain(t('groepdetail.deel_mislukt'));
   });
 
   it('zegt bij een storing dat het een storing is, en van niemand "nog niet"', async () => {
     net.antwoord = { data: null, error: { message: 'weg' } };
     const tekst = (await scherm()).tekst();
     expect(tekst).toContain('Bram');
-    expect(tekst).toContain(t('groepdetail.deze_week_mislukt'));
+    expect(tekst).toContain(t('groepdetail.deel_mislukt'));
     expect(tekst).not.toContain(t('lid.deze_week_nog_niet'));
   });
 });
@@ -180,7 +182,7 @@ describe('de adempauze en de weekpas op het groepsscherm (QS8-958)', () => {
     net.pauzes = { data: null, error: { message: 'weg' } };
     const tekst = (await scherm()).tekst();
     expect(tekst).toContain('Bram');
-    expect(tekst).toContain(t('groepdetail.deze_week_mislukt'));
+    expect(tekst).toContain(t('groepdetail.deel_mislukt'));
     expect(tekst).not.toContain(t('lid.deze_week_nog_niet'));
   });
 
@@ -189,7 +191,7 @@ describe('de adempauze en de weekpas op het groepsscherm (QS8-958)', () => {
     net.pauzes = { data: null, error: { message: 'onbekend', code: 'PGRST202' } };
     const tekst = (await scherm()).tekst();
     expect(tekst).toContain(t('lid.deze_week_bezig'));
-    expect(tekst).not.toContain(t('groepdetail.deze_week_mislukt'));
+    expect(tekst).not.toContain(t('groepdetail.deel_mislukt'));
   });
 });
 

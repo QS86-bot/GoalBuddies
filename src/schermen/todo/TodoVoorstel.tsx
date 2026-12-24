@@ -38,7 +38,8 @@ export function TodoVoorstel({
 
   return (
     <>
-      {fase === 'rust' || fase === 'mislukt' ? (
+      {/* ⚠️ K45 (QS8-1068): de AI-knop alleen als er tekst staat. Een lege knop zegt niets en neemt een regel. */}
+      {(fase === 'rust' && tekens > 0) || fase === 'mislukt' ? (
         <Knoppenrij>
           <Button variant="secundair" disabled={userId === null || !past} onPress={voorstel.vraag}>
             {t('todovoorstel.knop')}

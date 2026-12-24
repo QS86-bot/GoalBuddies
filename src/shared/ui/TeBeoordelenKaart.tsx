@@ -47,7 +47,7 @@ export function TeBeoordelenKaart({
       >
         <Kaartkop symbool="beoordelen">{t(beoordeelkopSleutel(stand), { n: stand.aantal })}</Kaartkop>
       </Kopregel>
-      <Body muted>{stand.mislukt ? t('groepen.ophalen_mislukt') : t('groepen.week_afgerond')}</Body>
+      <Body muted>{stand.mislukt ? t('beoordelen.niet_nagegaan') : t('groepen.week_afgerond')}</Body>
     </Card>
   );
 }

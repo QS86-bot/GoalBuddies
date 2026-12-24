@@ -21,8 +21,10 @@ import { allePaletten, MODI, UITERLIJKEN, UITERLIJK_IDS, type Modus } from './ui
  * De twee Koraal-kleuren uit de fase-1-acceptatiecriteria §12.3 (donker). Sinds QS8-725 is Koraal een palet (`C-koraal`) en dekt `buren()` ze
  * ook via `accent` en `accenttint`; de constante blijft als vastgelegd voorstel, en de toets onderaan houdt hem gelijk aan dat palet.
  * Het lichte Koraal wijkt bewust af van het voorstel (zie het beslisdocument van QS8-725) en staat hier daarom niet.
+ * ⚠️ Sinds QS8-1064 (besluit Quinten 24-12-2026) is de tweede `#fecdd3` en niet meer `#fdba74`: dat lag op 8,4 van het
+ *    amber van Avondgloed, en dan lazen de twee verlopen als één.
  */
-const KORAAL_DONKER = ['#fb7185', '#fdba74'] as const;
+const KORAAL_DONKER = ['#fb7185', '#fecdd3'] as const;
 
 /** Wat een rood in dit palet nooit mag benaderen: alles wat een andere betekenis draagt. */
 function buren(u: ReturnType<typeof allePaletten>[number][1], modus: Modus): [string, string][] {

@@ -1,6 +1,8 @@
 import { StyleSheet, Text as RNText, type TextProps } from 'react-native';
 
-import { accentTekstKleur, useTheme } from '../theme';
+import { accentTekstKleur, kapitaal, typeschaal, useTheme } from '../theme';
+
+import { lettertype } from './lettertype';
 
 /**
  * De typografie van het Q-Projects navy-stelsel.
@@ -125,8 +127,8 @@ export function Eyebrow({ children, ...rest }: Omit<Props, 'muted'>) {
 }
 
 /**
- * De sectiekop, exact zoals de Status Tracker (QS8-897, `.sectie-titel`, `index.css:2882-2908`): 12px in
- * hoofdletters, letter-spacing ,1em, in de secundaire kleur.
+ * De sectiekop (QS8-897), in de secundaire kleur. Sinds QS8-1064 (K50) in de ene kapitaalstijl: 12px in
+ * hoofdletters, letter-spacing ,08em, halfvet.
  */
 export function Sectiekop({ children, ...rest }: Omit<Props, 'muted'>) {
   const c = useTheme().colors;
@@ -138,8 +140,8 @@ export function Sectiekop({ children, ...rest }: Omit<Props, 'muted'>) {
 }
 
 /**
- * Het label boven een veld, exact zoals de tracker (`.field-label`, `index.css:1668-1677`): 10,5px in
- * hoofdletters, letter-spacing ,07em.
+ * Het label boven een veld. Tot QS8-1064 10,5px zoals de tracker; sinds K50 de ene kapitaalstijl van 12px, want
+ * op een aanraakscherm staat er nooit kleinere tekst.
  *
  * ⚠️ De tracker kleurt het `--bp-accent-dim`. Hier is dat `knop`, dezelfde accenttint als de tekst van een knop:
  *    `accentDim` haalt in C-avondgloed, C-pruim en C-koraal (donker) op het paneel geen 4,5 (laagste 3,98, gemeten
@@ -155,15 +157,17 @@ export function Veldlabel({ children, ...rest }: Omit<Props, 'muted'>) {
 }
 
 const styles = StyleSheet.create({
-  reeksgetal: { fontSize: 17, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  // QS8-1064 (K49, K50): de maat van lopende tekst, vet Inter; `lettertype()` geeft de tabulaire cijfers mee.
+  reeksgetal: { fontSize: typeschaal.tekst.fontSize, ...lettertype('700') },
   gecentreerd: { textAlign: 'center' },
   doorgestreept: { textDecorationLine: 'line-through' },
-  heading: { fontSize: 26, fontWeight: '700', lineHeight: 32 },
-  subheading: { fontSize: 17, fontWeight: '600', lineHeight: 23 },
-  body: { fontSize: 15, lineHeight: 22 },
-  caption: { fontSize: 13, lineHeight: 18 },
-  // De paneeltitel van de tracker (QS8-897, `.paneel-titel`, `index.css:4031-4041`): 11px, hoofdletters, ,1em.
-  eyebrow: { fontSize: 11, lineHeight: 14, letterSpacing: 1.1, textTransform: 'uppercase' },
-  sectiekop: { fontSize: 12, lineHeight: 16, letterSpacing: 1.2, textTransform: 'uppercase' },
-  veldlabel: { fontSize: 10.5, lineHeight: 14, letterSpacing: 0.74, textTransform: 'uppercase' },
+  // QS8-1064 (K50): één schaal, 34/26/20/17/15/13, en één kapitaalstijl van 12. Geen maat hier die niet in
+  // `typeschaal` of `kapitaal` staat.
+  heading: { ...typeschaal.kop, ...lettertype('700') },
+  subheading: { ...typeschaal.sectie, ...lettertype('600') },
+  body: { ...typeschaal.tekst, ...lettertype('400') },
+  caption: { ...typeschaal.label, ...lettertype('400') },
+  eyebrow: { ...kapitaal, ...lettertype('600') },
+  sectiekop: { ...kapitaal, ...lettertype('600') },
+  veldlabel: { ...kapitaal, ...lettertype('600') },
 });

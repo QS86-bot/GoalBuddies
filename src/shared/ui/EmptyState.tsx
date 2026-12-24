@@ -31,20 +31,30 @@ import { Body, Caption, Subheading } from './Text';
  *    een knop, midden onder elkaar. Alleen voor een leeg scherm of een lege lijst. Binnen een kaart blijft het die ene regel.
  */
 
+interface Actie {
+  readonly label: string;
+  readonly onPress: () => void;
+}
+
 interface Props {
   readonly symbool?: Leegsymbool | undefined;
   readonly title: string;
   readonly body: string;
-  readonly action?:
-    | {
-        readonly label: string;
-        readonly onPress: () => void;
-      }
-    | undefined;
+  readonly action?: Actie | undefined;
+  /**
+   * Een tweede, stille knop onder de hoofdknop — K05 (QS8-1068), alleen in de grote vorm. Voor de uitweg die er moet
+   * zijn maar niet de weg is, zoals "Liever zelf invullen" naast de Doelcoach.
+   *
+   * ⚠️ **Eén gevulde knop per lege staat.** Een tweede gevulde knop maakt er weer twee gelijkwaardige keuzes van, en
+   *    dat is precies wat K05 weghaalt.
+   */
+  readonly stilleActie?: Actie | undefined;
 }
 
-export function EmptyState({ symbool, title, body, action }: Props) {
-  if (symbool !== undefined) return <GroteLegeStaat symbool={symbool} title={title} body={body} action={action} />;
+export function EmptyState({ symbool, title, body, action, stilleActie }: Props) {
+  if (symbool !== undefined) {
+    return <GroteLegeStaat symbool={symbool} title={title} body={body} action={action} stilleActie={stilleActie} />;
+  }
 
   return (
     <View style={styles.regel}>
@@ -58,7 +68,7 @@ export function EmptyState({ symbool, title, body, action }: Props) {
   );
 }
 
-function GroteLegeStaat({ symbool, title, body, action }: Props & { readonly symbool: Leegsymbool }) {
+function GroteLegeStaat({ symbool, title, body, action, stilleActie }: Props & { readonly symbool: Leegsymbool }) {
   return (
     <View style={styles.groot}>
       <Symboolrondje {...LEEGSYMBOLEN[symbool]} groot />
@@ -69,7 +79,12 @@ function GroteLegeStaat({ symbool, title, body, action }: Props & { readonly sym
       {/* Een knop zet zichzelf links; in een eigen vak dat zo breed is als hijzelf staat hij in het midden. */}
       {action ? (
         <View>
-          <Button onPress={action.onPress}>{action.label}</Button>
+          <Button variant="primair" onPress={action.onPress}>{action.label}</Button>
+        </View>
+      ) : null}
+      {stilleActie ? (
+        <View>
+          <Button variant="stil" onPress={stilleActie.onPress}>{stilleActie.label}</Button>
         </View>
       ) : null}
     </View>

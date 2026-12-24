@@ -1,5 +1,4 @@
 import { metDekking } from './knop';
-import { pictogramkleurenDonker, pictogramkleurenLicht } from './pictogramkleuren';
 import type { Palette } from './tokens';
 
 /**
@@ -25,19 +24,19 @@ export interface Rondjekleuren {
   readonly vlak: string;
 }
 
-export function rondjekleuren(toon: Symbooltoon, kleuren: Palette, donker: boolean): Rondjekleuren {
-  const symbool = symboolkleur(toon, kleuren, donker);
+export function rondjekleuren(toon: Symbooltoon, kleuren: Palette): Rondjekleuren {
+  const symbool = symboolkleur(toon, kleuren);
   return { symbool, vlak: metDekking(symbool, RONDJE_DEKKING) };
 }
 
-function symboolkleur(toon: Symbooltoon, c: Palette, donker: boolean): string {
+function symboolkleur(toon: Symbooltoon, c: Palette): string {
   switch (toon) {
     case 'merk':
       return c.knop;
     case 'groen':
       return c.green;
     case 'blauw':
-      return (donker ? pictogramkleurenDonker : pictogramkleurenLicht).blauwRand;
+      return c.info;
     case 'grijs':
       return c.grey;
     case 'oranje':

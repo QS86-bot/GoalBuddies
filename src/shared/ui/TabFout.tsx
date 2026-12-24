@@ -1,14 +1,11 @@
 import type { ErrorBoundaryProps } from 'expo-router';
 import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
 
 import { reportError } from '../../lib/observability';
 import { t } from '../i18n';
-import { space } from '../theme';
 
-import { Pictogramknop } from './Pictogramknop';
+import { Foutmelding } from './Foutmelding';
 import { Screen } from './Screen';
-import { Body, Subheading } from './Text';
 
 /**
  * De foutstaat van een tabblad — QS8-705.
@@ -40,15 +37,8 @@ export function TabFout({ error, retry }: ErrorBoundaryProps) {
 
   return (
     <Screen title={t('tab.fout_kop')}>
-      <View style={styles.blok} accessibilityRole="alert">
-        <Subheading>{t('laden.kop_mislukt')}</Subheading>
-        <Body muted>{t('tab.fout_tekst')}</Body>
-        <Pictogramknop glyph="refresh" accessibilityLabel={t('tab.fout_opnieuw')} onPress={() => void retry()} />
-      </View>
+      {/* Kaal, zonder bundelmelding: de boundary vervangt het hele scherm. */}
+      <Foutmelding kop={t('tab.fout_tekst')} onOpnieuw={() => void retry()} />
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  blok: { gap: space.blokGap - 3, alignItems: 'flex-start' },
-});

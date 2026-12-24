@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
-import { radius, useTheme } from '../theme';
+import { radius, TEKST_MINIMUM, useTheme } from '../theme';
+
+import { lettertype } from './lettertype';
 
 import { initialen } from './naming';
 
@@ -49,7 +51,7 @@ export function Avatar({ name, url, size = 34 }: Props) {
       style={[rond, styles.initialen, { backgroundColor: theme.colors.panelDark }]}
       accessibilityLabel={name}
     >
-      <Text style={[styles.letters, { color: theme.colors.textSecondary, fontSize: size * 0.4 }]}>
+      <Text style={[styles.letters, { color: theme.colors.textSecondary, fontSize: Math.max(TEKST_MINIMUM, size * 0.4) }]}>
         {initialen(name)}
       </Text>
     </View>
@@ -58,5 +60,5 @@ export function Avatar({ name, url, size = 34 }: Props) {
 
 const styles = StyleSheet.create({
   initialen: { alignItems: 'center', justifyContent: 'center' },
-  letters: { fontWeight: '700' },
+  letters: lettertype('700'),
 });

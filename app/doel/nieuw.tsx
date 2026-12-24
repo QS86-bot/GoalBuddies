@@ -6,7 +6,6 @@ import {
   categorieKeuzegroepen,
   leesDoelvoorzet,
   maakDoel,
-  zetGevoeligheid,
   naEenNieuwDoel,
   RITMES,
   ritmeLabels,
@@ -14,7 +13,6 @@ import {
   type Categorie,
   type Ritme,
 } from '@/modules/goals';
-import { GevoeligKeuzeVeld, type GevoeligKeuze } from '@/schermen/doel/GevoeligheidsVraag';
 import { t } from '@/shared/i18n';
 import { addDays, localDateIn, now, type Weekday } from '@/shared/time';
 import {
@@ -75,17 +73,11 @@ export default function NieuwDoel() {
   const [ritme, setRitme] = useState<Ritme>('weekly');
   const [uren, setUren] = useState('');
 
-  const [gevoelig, setGevoelig] = useState<GevoeligKeuze>('');
-
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<string | null>(null);
 
   async function bewaar() {
     if (!userId || !profiel) return;
-    if (gevoelig === '') {
-      setFout(t('gevoelig.kies_eerst'));
-      return;
-    }
     setBezig(true);
     setFout(null);
 
@@ -115,15 +107,17 @@ export default function NieuwDoel() {
       return;
     }
 
-    // ⚠️ Mislukt dit, dan bestaat het doel zonder antwoord en vraagt het doelscherm het opnieuw (QS8-955).
-    const antwoord = await zetGevoeligheid(uitkomst.waarde.id, gevoelig);
+    // ⚠️⚠️ **Geen gezondheidsvraag meer in dit formulier — K30 (QS8-1068, besluit Quinten 24-12-2026).** Het doel is
+    //    privé zolang het aan geen groep hangt, en daar beschermt de vraag niets. Hij komt bij het delen: de trigger
+    //    `goal_group_links_gevoelig_bewaakt` (0368) weigert elke koppeling zonder antwoord, dus de groep ziet het doel
+    //    nooit vóór de vraag. De naad staat onder test in `tests/rls/eerst-prive-dan-gedeeld.test.ts`.
 
     // ⚠️ **Dezelfde bestemming als `/doel/plan`, en dat is de hele reden dat
     //    `naEenNieuwDoel()` bestaat** (QS8-229). Ging dit scherm rechtstreeks
     //    naar het doel, dan zou het van je vertrekpunt afhangen of je ooit
     //    gevraagd wordt wie dit met je meemaakt — en een asymmetrie tussen
     //    precies deze twee schermen was QS8-383.
-    router.replace(antwoord.ok ? naEenNieuwDoel(uitkomst.waarde.id) : `/doel/${uitkomst.waarde.id}`);
+    router.replace(naEenNieuwDoel(uitkomst.waarde.id));
   }
 
   return (
@@ -137,8 +131,6 @@ export default function NieuwDoel() {
             onChangeText={setTitel}
             placeholder={t('nieuwdoel.wat_voorbeeld')}
           />
-
-          <GevoeligKeuzeVeld waarde={gevoelig} onKies={setGevoelig} />
 
           <Field
             label={t('nieuwdoel.identiteit')}

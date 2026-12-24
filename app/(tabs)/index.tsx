@@ -4,7 +4,7 @@ import { useSession } from '@/modules/auth';
 import { useTeBeoordelen } from '@/modules/completions';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { toonDatum } from '@/shared/time';
-import { Opkomst, Paginakop, Screen, TeBeoordelenKaart } from '@/shared/ui';
+import { Foutbundel, Foutbundelmelding, Opkomst, Paginakop, Screen, TeBeoordelenKaart } from '@/shared/ui';
 import {
   BadgeBlok,
   DagzetBlok,
@@ -17,6 +17,7 @@ import {
   MeerZone,
   Meldingen,
   NachtuilKaart,
+  NaIndienenKaart,
   OpenstaandBlok,
   Promotiekaart,
   VandaagStandBlok,
@@ -72,6 +73,8 @@ function VandaagInhoud() {
   const kop = vandaagKop(v, teBeoordelen, () => router.push('/beoordelen'));
 
   return (
+    // K28: de bundel omvat ook de zijkolom (weekstrook, tellers), en de melding staat bovenaan de hoofdkolom.
+    <Foutbundel zin={t('vandaag.deel_mislukt')} losseMelding>
     <Screen
       title={t('vandaag.titel')}
       eyebrow={eyebrow}
@@ -94,6 +97,7 @@ function VandaagInhoud() {
            7: het telt voltooiingen die iemand heeft ingediend — een afgeronde
            week — en nooit een gemiste.
       */}
+      <Foutbundelmelding />
       <TeBeoordelenKaart stand={teBeoordelen} onOpen={() => router.push('/beoordelen')} />
 
       <PorKaart />
@@ -103,6 +107,8 @@ function VandaagInhoud() {
 
         <NachtuilKaart v={v} />
 
+        <NaIndienenKaart v={v} />
+
         <HeldBlok plek="boven" verschijning={v.verschijning ?? null} vandaag={v.vandaagLokaal} tz={v.profiel?.tz ?? null} />
 
         <Promotiekaart />
@@ -110,6 +116,7 @@ function VandaagInhoud() {
         <NuDoen v={v} />
       </MetProfiel>
     </Screen>
+    </Foutbundel>
   );
 }
 
