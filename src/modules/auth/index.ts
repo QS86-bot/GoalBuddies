@@ -68,3 +68,15 @@ export {
   type Aanmeldmodus,
   type Routeparameters,
 } from './aanmeldmodus';
+
+export {
+  HERSTEL_PAD,
+  VERGETEN_PAD,
+  herstelsignaal,
+  herstelstand,
+  herstelWachttijd,
+  stelNieuwWachtwoordIn,
+  vraagHerstelAan,
+  type Herstelsignaal,
+  type Herstelstand,
+} from './wachtwoordherstel';

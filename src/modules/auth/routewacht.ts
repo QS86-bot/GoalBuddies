@@ -39,7 +39,18 @@
  *    alleen een code. Voeg er alleen een toe met een even smalle reden, en laat
  *    `security-reviewer` ernaar kijken.
  */
-export const PUBLIEKE_WORTELS: readonly string[] = ['uitnodiging', 'proefplan'];
+export const PUBLIEKE_WORTELS: readonly string[] = ['uitnodiging', 'proefplan', 'wachtwoord-nieuw'];
+
+/**
+ * Wortels voor wie níet ingelogd is: zonder sessie blijf je er, mét sessie ga je naar `/`.
+ *
+ * ⚠️ `wachtwoord-vergeten` (QS8-1059) hoort hier en niet bij `PUBLIEKE_WORTELS`: wie
+ *    ingelogd is heeft geen herstelmail nodig. `wachtwoord-nieuw` staat juist wél bij de
+ *    publieke: de link uit de mail levert een sessie, en die sessie mag niet wegsturen
+ *    vóór het nieuwe wachtwoord staat, ook niet naar de onboarding. Zonder sessie toont
+ *    dat scherm alleen een melding en een knop (`herstelstand()` in `wachtwoordherstel.ts`).
+ */
+export const UITGELOGDE_WORTELS: readonly string[] = ['aanmelden', 'wachtwoord-vergeten'];
 
 export const NA_ONBOARDING_BEREIKBAAR: readonly string[] = ['vragenlijst'];
 
@@ -69,7 +80,7 @@ export type Bestemming = '/aanmelden' | '/onboarding/uitleg' | '/onboarding/vrag
 const NA_AFRONDEN = '/onboarding/vragenlijst' as const;
 
 export function bestemmingVoor(stand: Routestand): Bestemming {
-  const opAanmelden = stand.wortel === 'aanmelden';
+  const opAanmelden = UITGELOGDE_WORTELS.includes(stand.wortel);
   const inOnboarding = stand.wortel === 'onboarding';
 
   if (stand.sessieLaadt || stand.profielLaadt) return null;
