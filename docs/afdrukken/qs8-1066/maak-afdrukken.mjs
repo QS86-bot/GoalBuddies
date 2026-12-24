@@ -140,6 +140,8 @@ const SCHERMEN = [
   { naam: 'groep-geen-toegang', pad: `/groep/${GROEP}`, wacht: 'toegang', geenToegang: true },
   { naam: 'groep-nieuw', pad: '/groep/nieuw', wacht: 'NIEUWE GROEP' },
   { naam: 'instellingen-privacy', pad: '/instellingen/privacy', wacht: 'Hardloopclub' },
+  // De kaart van K09 staat onder de vouw. Op main bestaat ze niet; daar scrollt hij naar "Niet porren", de kaart die er nu boven staat.
+  { naam: 'instellingen-privacy-overzicht', pad: '/instellingen/privacy', wacht: 'Hardloopclub', scrollNaar: ['Wat elke groep van je ziet', 'Niet porren'] },
   { naam: 'uitnodiging', pad: `/uitnodiging/${CODE}`, wacht: 'Hardloopclub', nietLid: true },
   {
     naam: 'uitnodiging-details', pad: `/uitnodiging/${CODE}`, wacht: 'Hardloopclub', nietLid: true,
@@ -170,7 +172,12 @@ async function afdruk(browser, basis, uitmap, scherm, stijl, weergave) {
   await p.goto(basis + scherm.pad, { waitUntil: 'load' });
   const gezien = await p.getByText(scherm.wacht, { exact: false }).first().waitFor({ timeout: 30_000 }).then(() => true, () => false);
   if (scherm.doe) await scherm.doe(p).catch((f) => process.stderr.write(`  ${scherm.naam}: ${f.message.split('\n')[0]}\n`));
-  if (scherm.scrollNaar) await p.getByText(scherm.scrollNaar).first().scrollIntoViewIfNeeded().catch(() => undefined);
+  for (const doel of [scherm.scrollNaar ?? []].flat()) {
+    const plek = p.getByText(doel, { exact: false }).first();
+    if ((await plek.count()) === 0) continue;
+    await plek.evaluate((el) => el.scrollIntoView({ block: 'start' })).catch(() => undefined);
+    break;
+  }
   await p.waitForTimeout(scherm.kort ? 600 : 1200);
   await p.screenshot({ path: join(uitmap, `${scherm.naam}-${stijl}-${weergave}.png`), fullPage: !scherm.scrollNaar });
   await context.close();
