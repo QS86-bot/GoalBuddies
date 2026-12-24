@@ -14,6 +14,7 @@ import {
   KaartenLijst,
   Meldingen,
   NachtuilKaart,
+  NaIndienenKaart,
   OpenstaandBlok,
   VandaagStandBlok,
   TellersBlok,
@@ -68,13 +69,12 @@ function VandaagInhoud() {
   const v = useVandaag();
 
   const eyebrow = weekregel(v);
-  const kop = vandaagKop(v, teBeoordelen, () => router.push('/beoordelen'));
 
   return (
     <Screen
       title={t('vandaag.titel')}
       eyebrow={eyebrow}
-      kop={<Paginakop titel={t('vandaag.titel')} eyebrow={eyebrow} {...kop} />}
+      kop={<Paginakop titel={t('vandaag.titel')} eyebrow={eyebrow} {...vandaagKop(v, teBeoordelen, () => router.push('/beoordelen'))} />}
     >
       {/*
         ⚠️ **Bovenaan het hoofdscherm, en dat is de hele reparatie van QS8-148.**
@@ -110,6 +110,8 @@ function VandaagInhoud() {
         <Meldingen v={v} />
 
         <NachtuilKaart v={v} />
+
+        <NaIndienenKaart v={v} />
 
         <KaartenLijst v={v} />
 

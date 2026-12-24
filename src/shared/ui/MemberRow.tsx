@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
+import { t } from '../i18n';
 import { initiaalVan } from '../tekst';
 import { radius, space, useTheme } from '../theme';
 
@@ -17,7 +18,7 @@ import { Body, Caption } from './Text';
  *    iets is afgerond. Nooit een gemiste week, nooit een puntentotaal, nooit
  *    "loopt achter".
  *
- *    Een rij zonder vinkje betekent hier "nog niets binnen deze periode" en niet
+ *    Een rij zonder "Week afgesloten" betekent hier "nog niets binnen deze periode" en niet
  *    "deze persoon faalt" — en de tekst moet dat ook zeggen.
  *
  * ⚠️ **De rij spreekt met één stem, en die stem staat in `ledenrijLabel()`.**
@@ -56,7 +57,7 @@ interface Props {
   /**
    * Loopt er een adempauze, of is er net een weekpas ingezet? Alleen van wie dat deelt (QS8-958).
    *
-   * ⚠️ `null` is "geen, of deelt het niet". Een adempauze verdringt het bolletje en de weekregel; een weekpas niet.
+   * ⚠️ `null` is "geen, of deelt het niet". Een adempauze verdringt "Week afgesloten" en de weekregel; een weekpas niet.
    */
   readonly pauze?: Pauze | null;
   /**
@@ -143,20 +144,14 @@ export function MemberRow({
       </View>
 
       {pauzewoord === null ? null : <Caption>{pauzewoord}</Caption>}
-      {pauze === 'adempauze' ? null : closedThisPeriod === true ? (
-        <View style={[styles.vinkje, { backgroundColor: theme.roles.progress }]} />
-      ) : (
-        // Bewust niets, en voor `false` én `null` hetzelfde. Geen grijs kruisje,
-        // geen "nog niet": een leeg vak zegt al genoeg en beschuldigt niemand.
-        // Het onderscheid tussen "nog niet" en "geen antwoord" hoort een niveau
-        // hoger thuis — zie de uitleg bij de prop.
-        <View style={styles.vinkje} />
-      )}
+      {/*
+        ⚠️ Tekst bij `true`, en voor `false` én `null` hetzelfde niets (QS8-1065, K36). Geen "nog niet": het verschil
+           tussen "nog niet" en "geen antwoord" hoort een niveau hoger thuis, zie de uitleg bij de prop.
+      */}
+      {pauze !== 'adempauze' && closedThisPeriod === true ? <Caption>{t('leden.week_afgesloten')}</Caption> : null}
     </View>
   );
 }
-
-
 
 const styles = StyleSheet.create({
   rij: {
@@ -173,5 +168,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   midden: { flex: 1, gap: 3 },
-  vinkje: { width: 10, height: 10, borderRadius: radius.pill },
 });

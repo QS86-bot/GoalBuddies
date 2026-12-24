@@ -171,6 +171,15 @@ const SLEUTELS_VOOR_DE_SPLITSING: readonly string[] = [
   'delen.vooraf_mislukt',
   // QS8-1053, bewust erbij: tekst A onder een week die niet vanzelf goedgekeurd wordt (besluit Quinten 23-12-2026).
   'vandaag.wachtend_zonder_termijn',
+  // QS8-1065, bewust erbij: de eenmalige kaarten na het indienen.
+  'naindienen.eerste_week_tekst',
+  'naindienen.geen_buddy_tekst',
+  'naindienen.link_laden',
+  'naindienen.meldingen_aanzetten',
+  'naindienen.meldingen_kop',
+  'naindienen.meldingen_tekst',
+  'naindienen.niet_nu',
+  'naindienen.uitnodigen',
 ];
 
 const WORTEL = join(__dirname, '..', '..');
