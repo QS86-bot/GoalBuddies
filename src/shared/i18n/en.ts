@@ -240,6 +240,11 @@ export const en: Record<Sleutel, string> = {
   'viering.mijlpaal.tekst': 'A piece of your goal is done. This one is worth pausing for.',
   'viering.doel.titel': 'Your goal is done',
   'viering.doel.tekst': 'You saw this through from start to finish. Most people do not.',
+  'viering.wissel.week_binnen': 'Another week in.',
+  'viering.wissel.staat': 'That one stands.',
+  'viering.wissel.op_rij': "That's week {n} in a row.",
+  'viering.prestatie': 'You earned a new achievement.',
+  'viering.prestatie_bekijken': 'View',
 
   'hulpvraag.opening': 'I am behind on "{doel}".',
   'hulpvraag.tijd_een_week': ' I have 1 week left.',

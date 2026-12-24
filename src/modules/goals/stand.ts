@@ -34,6 +34,11 @@ export interface DoelStand {
   readonly huidigeReeks: number;
   /** De langste reeks ooit. Loopt alleen omhoog. */
   readonly besteReeks: number;
+  /**
+   * De laatste cyclus die in de reeks is meegeteld — QS8-1066, K08. Alleen als dat de week is die je viert, mag de
+   * viering het getal noemen (`reeksVoorWeek()`). Optioneel, zodat een stand zonder reeksrij er niets over beweert.
+   */
+  readonly laatsteCyclus?: string | null;
   /** Het puntentotaal van dit doel. Kan dalen. Privé. */
   readonly punten: number;
   /**
@@ -73,6 +78,7 @@ export async function fetchDoelStanden(userId: string): Promise<ReadonlyMap<stri
       goalId: reeks.goal_id,
       huidigeReeks: reeks.current_streak,
       besteReeks: reeks.best_streak,
+      laatsteCyclus: reeks.last_cycle_start,
       punten: reeks.total_points,
       weekpas: weekpassen.get(reeks.goal_id) ?? null,
     });

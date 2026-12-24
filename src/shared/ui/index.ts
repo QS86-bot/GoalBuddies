@@ -125,7 +125,10 @@ export {
 export {
   aantalDeeltjes,
   magVieren,
+  reeksVoorWeek,
+  stipPlek,
   viering,
+  weekTitel,
   type Viering as VieringInhoud,
   type VieringSoort,
 } from './vieringen';
@@ -142,7 +145,14 @@ export {
   risicoUitleg,
 } from './risico';
 
-export { useHulpvraagVerborgen, useNachtuilWeg, useVieringenAan, useVragenlijstkaartWeg } from './voorkeuren';
+export {
+  useHulpvraagVerborgen,
+  useNachtuilWeg,
+  useVieringenAan,
+  useVragenlijstkaartWeg,
+  useWeekViering,
+  vergeetGevierdeWeken,
+} from './voorkeuren';
 
 export { focusRing, motionDuration, useReducedMotion } from './a11y';
 export { bewegingsDuur, bewegingsStijl, type BewegingsStijl } from './beweging';

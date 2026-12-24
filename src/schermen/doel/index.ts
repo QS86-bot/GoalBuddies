@@ -7,3 +7,4 @@ export { AiToestemming } from './AiToestemming';
 export { eersteOntbrekendeStap } from './plan-ontbreekt';
 export { PlanGevoeligheidsVraag, type Gevoeligheid } from './PlanGevoeligheidsVraag';
 export { Dagenkeuze, meldingBijKeuze, NIETS_GEKOZEN, useVerplichteDagen } from './Dagenkeuze';
+export { MomentViering, useMoment, type Moment } from './Moment';

@@ -357,6 +357,11 @@ export const nl = {
   'viering.doel.titel': 'Je doel is af',
   'viering.doel.tekst':
     'Je hebt dit van begin tot eind volgehouden. Dat doen de meeste mensen niet.',
+  'viering.wissel.week_binnen': 'Weer een week binnen.',
+  'viering.wissel.staat': 'Die staat.',
+  'viering.wissel.op_rij': 'Dat is week {n} op rij.',
+  'viering.prestatie': 'Je hebt een nieuwe prestatie.',
+  'viering.prestatie_bekijken': 'Bekijken',
 
   // ---------------------------------------------------------------------------
   // "Vraag je groep om hulp" — QS8-95
