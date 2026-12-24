@@ -1409,7 +1409,8 @@ export function Straf({
 
   // QS8-1060: naast een lopende of verschuldigde weekbelofte weigert de database een straf (0314).
   //    Zichtbaar en niet achter de uitlegknop, want deze zin vervangt het formulier.
-  const naastBelofte = strafNaastBelofte(commitments);
+  //    Alleen bij de eigenaar: de zin zegt "je weekbelofte", en een getuige leest de rij wel.
+  const naastBelofte = vanMij ? strafNaastBelofte(commitments) : null;
   if (naastBelofte !== null) {
     return (
       <Card nested>

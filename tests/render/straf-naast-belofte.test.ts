@@ -21,7 +21,7 @@ import { renderScherm, ruimAllesOp } from './scherm';
 vi.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
 (globalThis as { __DEV__?: boolean }).__DEV__ = false;
 
-const mocks = vi.hoisted(() => ({ rijen: [] as Record<string, unknown>[] }));
+const mocks = vi.hoisted(() => ({ vanMij: true, rijen: [] as Record<string, unknown>[] }));
 
 vi.mock('@/lib/supabase', () => ({
   supabase: () => ({
@@ -52,7 +52,7 @@ function Blok() {
   useEffect(() => void fetchCommitments('d1').then(setCommitments), []);
   if (commitments === undefined) return null;
   return createElement(Straf, {
-    goalId: 'd1', commitments, streefdatumVoorbij: false, vanMij: true, metUitstelverzoek: false, onKlaar: () => {},
+    goalId: 'd1', commitments, streefdatumVoorbij: false, vanMij: mocks.vanMij, metUitstelverzoek: false, onKlaar: () => {},
   });
 }
 
@@ -95,6 +95,15 @@ describe('het blok Straf naast een weekbelofte', () => {
     const scherm = await toon([rij({ id: 'b0', status: 'due', periode_start: '2026-12-14' }), rij({})]);
 
     expect(scherm.tekst()).toContain(t('straf.belofte_nog_open'));
+    expect(scherm.tekst()).not.toContain(t('straf.na_de_belofte'));
+  });
+
+  it('andermans doel: een getuige leest geen van beide zinnen', async () => {
+    mocks.vanMij = false;
+    const scherm = await toon([rij({ status: 'due', periode_start: '2026-12-14' })]);
+    mocks.vanMij = true;
+
+    expect(scherm.tekst()).not.toContain(t('straf.belofte_nog_open'));
     expect(scherm.tekst()).not.toContain(t('straf.na_de_belofte'));
   });
 
