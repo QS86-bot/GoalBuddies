@@ -185,6 +185,21 @@ describe('uiterlijk C (QS8-724)', () => {
     expect([...gebruikt].sort()).toEqual(Object.keys(AMBER_GEACCEPTEERD).sort());
   });
 
+  // QS8-1064 (besluit Quinten 24-12-2026): in donker lazen Avondgloed en Koraal als één verloop (eerste tint op 8,4).
+  // Per modus ligt elke tint van het accentverloop van een variant op `MIN_AFSTAND` van dezelfde tint van elke andere.
+  // De achtergrond toetst dit niet: die begint op de eigen `bg`, en in licht liggen die bleke gronden per ontwerp dicht
+  // bij elkaar.
+  // IJKING, met de hand, 24-12-2026: Koraal donker terug op `#fdba74` -> alleen deze toets rood (8,4).
+  it('houdt de accentverlopen van de varianten per modus uit elkaar, tint voor tint', () => {
+    const paren = (['donker', 'licht'] as const).flatMap((modus) =>
+      cIds.flatMap((a, i) => cIds.slice(i + 1).flatMap((b) => [0, 1].map((n) => ({ modus, a, b, n })))),
+    );
+    for (const { modus, a, b, n } of paren) {
+      const [ta, tb] = [UITERLIJKEN[a][modus].verloop!.accent[n]!, UITERLIJKEN[b][modus].verloop!.accent[n]!];
+      expect(kleurafstand(ta, tb), `${modus} ${a} vs ${b} tint ${n}`).toBeGreaterThanOrEqual(MIN_AFSTAND);
+    }
+  });
+
   it('haalt 3:1 voor de tinten van het accentverloop ook op de tweede achtergrondtint', () => {
     for (const [naam, u] of paletten.filter(([n]) => n.startsWith('C-'))) {
       for (const tint of u.verloop!.accent) {

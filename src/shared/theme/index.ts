@@ -35,7 +35,7 @@ export {
   vorm,
 } from './tokens';
 export { kaartscheiding, type Kaartscheiding } from './kaart';
-export { knopkleuren, knopmaat, KNOPVARIANTEN, metDekking, type Knopkleuren, type KnopVariant } from './knop';
+export { knopkleuren, knopmaat, KNOPVARIANTEN, metDekking, uitgeschakeldeDekking, type Knopkleuren, type KnopVariant } from './knop';
 export { accentTekstKleur, legeDagRand, risicolabelKleur, voorbeeldtekstKleur } from './tekstkleuren';
 export { rondjekleuren, RONDJE_DEKKING, SYMBOOLTONEN, type Rondjekleuren, type Symbooltoon } from './symbooltoon';
 export { contrastRatio, WCAG } from './contrast';

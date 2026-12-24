@@ -281,7 +281,9 @@ export const UITERLIJKEN: Readonly<Record<UiterlijkId, Uiterlijk>> = {
   'C-koraal': {
     donker: palet(koraalDonker, categoriekleurenNavy, heldkleurenNavy, {
       achtergrond: ['#2a0f1c', '#6b2230'],
-      accent: ['#fdba74', '#fb7185'],
+      // QS8-1064 (besluit Quinten 24-12-2026): was `#fdba74`, op 8,4 van het amber van Avondgloed, en dan lezen de twee
+      // verlopen als één. Rozewit ligt op 19,1 van Avondgloed, op 12,0 van Pruim en op 20,7 van het eigen koraal.
+      accent: ['#fecdd3', '#fb7185'],
     }),
     licht: palet(koraalLicht, categoriekleurenNavyLight, heldkleurenNavyLight, {
       achtergrond: ['#fff3f3', '#ffe4dc'],

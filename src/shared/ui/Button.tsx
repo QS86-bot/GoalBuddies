@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { knopkleuren, knopmaat, useTheme, vorm, type KnopVariant } from '../theme';
+import { knopkleuren, knopmaat, uitgeschakeldeDekking, useTheme, vorm, type KnopVariant } from '../theme';
 
 import { focusRing } from './a11y';
 import { keuzeEigenschappen } from './keuze-aria';
@@ -117,7 +117,8 @@ function Tekstknop({
         focusRing(theme, heeftFocus),
       ]}
     >
-      {variant === 'primair' ? <Knopvulling /> : null}
+      {/* Uitgeschakeld in licht zonder verloop: zie `uitgeschakeldeDekking` (QS8-1064). */}
+      {variant === 'primair' && !(uit && !theme.dark) ? <Knopvulling /> : null}
       <View style={styles.inhoud}>
         {busy ? <ActivityIndicator size="small" color={kleur.tekst} /> : null}
         <Text style={labelStijl(variant, kleur.tekst)}>{children}</Text>
@@ -164,8 +165,9 @@ function knopStijl({ variant, block, uit, hover, pressed, gekozen, minimum, them
     {
       backgroundColor: actief && hover ? kleur.achtergrondActief : kleur.achtergrond,
       borderColor: actief ? kleur.randActief : kleur.rand,
-      // Uitgeschakeld zoals de tracker (0,55); ingedrukt iets doorzichtig, zodat je voelt dat je hem raakt.
-      opacity: uit ? 0.55 : pressed ? 0.82 : 1,
+      // Uitgeschakeld zoals de tracker (0,55; een gevulde knop in licht 0,75, zie `uitgeschakeldeDekking`); ingedrukt
+      // iets doorzichtig, zodat je voelt dat je hem raakt.
+      opacity: uit ? uitgeschakeldeDekking(variant, theme.dark) : pressed ? 0.82 : 1,
     },
   ];
 }

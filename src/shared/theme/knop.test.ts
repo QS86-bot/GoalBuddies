@@ -9,7 +9,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { composite, contrastRatio, parseColor } from './contrast';
-import { KNOPVARIANTEN, knopkleuren, knopmaat, metDekking } from './knop';
+import { kleurafstand, MIN_AFSTAND } from './kleurafstand';
+import { KNOPVARIANTEN, knopkleuren, knopmaat, metDekking, uitgeschakeldeDekking } from './knop';
 import { allePaletten } from './uiterlijken';
 
 describe('metDekking', () => {
@@ -93,5 +94,36 @@ describe('de maten', () => {
     expect(knopmaat.norm).toEqual({ fontSize: 15, lineHeight: 20, letterSpacing: 0, gewicht: '600', paddingVertical: 6, paddingHorizontal: 12, borderWidth: 1 });
     // De rand van een link is 1 en transparant: alleen zo is zijn focus te zien (zie `knop.ts`).
     expect(knopmaat.link).toMatchObject({ fontSize: 13, borderWidth: 1, paddingVertical: 0, paddingHorizontal: 0 });
+  });
+});
+
+/**
+ * Een uitgeschakelde gevulde knop in licht: niet bleek, wel zichtbaar uit (QS8-1064, besluit Quinten 24-12-2026).
+ *
+ * Bleek is meetbaar als de vulling tegen het paneel: onder 3:1 is de knop een vlek. Uit is meetbaar als de afstand tot
+ * de ingeschakelde vulling. Uitgeschakeld in licht tekent `Button` geen verloop, dus het gaat om de effen `knop`; de
+ * rendertoets in `tests/render/uitgeschakelde-knop-qs8-1064.test.ts` legt dat vast.
+ *
+ * IJKING, met de hand, 24-12-2026 (elke mutatie apart, daarna teruggezet):
+ *   E  `uitgeschakeldeDekking` geeft ook in licht 0,55 -> de eerste toets rood in zes van de zeven lichte paletten
+ *      (Koraal licht haalt op 0,55 al 3,03:1)
+ *   F  `primair` ook in donker 0,75                     -> alleen 'verandert alleen de gevulde knop in licht' rood
+ */
+describe('uitgeschakeld', () => {
+  const hex = (k: { r: number; g: number; b: number }) => '#' + [k.r, k.g, k.b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+
+  it.each(allePaletten().filter(([naam]) => naam.endsWith('(licht)')))('%s: de gevulde knop haalt 3:1 tegen het paneel en blijft zichtbaar uit', (_naam, p) => {
+    const dekking = uitgeschakeldeDekking('primair', false);
+    const vul = hex(composite(metDekking(p.colors.knop, dekking), p.colors.panel));
+    expect(contrastRatio(vul, p.colors.panel)).toBeGreaterThanOrEqual(3);
+    expect(kleurafstand(vul, p.colors.knop)).toBeGreaterThanOrEqual(MIN_AFSTAND);
+  });
+
+  it('verandert alleen de gevulde knop in licht', () => {
+    expect(uitgeschakeldeDekking('primair', true)).toBe(0.55);
+    for (const v of KNOPVARIANTEN.filter((x) => x !== 'primair')) {
+      expect(uitgeschakeldeDekking(v, false), v).toBe(0.55);
+      expect(uitgeschakeldeDekking(v, true), v).toBe(0.55);
+    }
   });
 });
