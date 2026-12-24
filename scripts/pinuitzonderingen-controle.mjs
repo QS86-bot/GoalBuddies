@@ -107,6 +107,15 @@ export const REGISTER = new Map([
       'gearchiveerde organisatie (V4).',
   ],
   [
+    'archiveer_lege_groep',
+    'Zet `status` op `archived` zodra een groep geen lid meer heeft met een status anders dan `inactive` (0439, ' +
+      'QS8-1077, besluit Quinten). AFTER DELETE OR UPDATE OF status-trigger op `group_members`, dus geen ' +
+      'EXECUTE-recht nodig; een client vuurt hem bij vertrekken of zijn account opzeggen. `archiveer_groep` kan het ' +
+      'niet: die eist een actieve beheerder, en die is er per definitie niet meer. De waarde is hardgecodeerd, de ' +
+      'rij komt uit `old.group_id`, en de functie zet alleen de richting naar het archief, nooit terug. Bewaakt ' +
+      'door `tests/rls/lege-groep-archief.test.ts`.',
+  ],
+  [
     'archiveer_groep',
     'Zet `status` op `archived`. Dat ís de pinned kolom, en de functie eist een ' +
       'actieve beheerder plus een expliciete bevestiging (0092).',
