@@ -1,4 +1,3 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, type View } from 'react-native';
 
@@ -7,6 +6,8 @@ import { knopkleuren, knopmaat, vorm, useTheme } from '../theme';
 import { focusRing } from './a11y';
 import { keuzeEigenschappen, standEigenschappen } from './keuze-aria';
 import { Knopvulling } from './Knopvulling';
+import { Lijnpictogram } from './Lijnpictogram';
+import type { Lijnnaam } from './lijnset';
 import { lettertype } from './lettertype';
 import { heeftGrofteWijzer, raakminimum, VELD_EEN_REGEL } from './raakmaat';
 
@@ -30,7 +31,7 @@ import { heeftGrofteWijzer, raakminimum, VELD_EEN_REGEL } from './raakmaat';
  */
 
 /**
- * De glyphs uit MaterialCommunityIcons die een pictogramknop mag dragen (QS8-912: de keuze van Quinten per knop).
+ * De glyphs uit de lijnset (`lijnset.ts`, QS8-1064) die een pictogramknop mag dragen (QS8-912: de keuze van Quinten per knop).
  * De lijst volgt de keuze van Quinten voor alle drie de PR's van QS8-912; een glyph die na de laatste PR nog geen
  * aanroeper heeft, gaat eruit. Een nieuwe glyph komt erbij met zijn eerste aanroeper.
  */
@@ -63,6 +64,8 @@ export const PICTOGRAMKNOP_GLYPHS = [
   'map-marker-off-outline',
   'share-variant-outline',
   'magnify',
+  // QS8-1064 (K53): sjablonen kregen een eigen pictogram; het vergrootglas is alleen nog zoeken.
+  'file-document-multiple-outline',
   'trophy-outline',
   'chart-line',
   'chat-outline',
@@ -87,7 +90,7 @@ export const PICTOGRAMKNOP_GLYPHS = [
   'hand-clap',
   'thumb-up-outline',
   'arm-flex-outline',
-] as const;
+] as const satisfies readonly Lijnnaam[];
 
 export type PictogramknopGlyph = (typeof PICTOGRAMKNOP_GLYPHS)[number];
 
@@ -184,13 +187,7 @@ function Inhoud({ glyph, tekst, laden, kleur }: { readonly glyph: PictogramknopG
       {laden ? (
         <ActivityIndicator size="small" color={kleur} />
       ) : (
-        <MaterialCommunityIcons
-          name={glyph}
-          size={GLYPHGROOTTE}
-          color={kleur}
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-        />
+        <Lijnpictogram naam={glyph} size={GLYPHGROOTTE} color={kleur} />
       )}
       {tekst === undefined ? null : (
         <Text style={[lettertype(knopmaat.norm.gewicht), { color: kleur, fontSize: knopmaat.norm.fontSize, lineHeight: knopmaat.norm.lineHeight, letterSpacing: knopmaat.norm.letterSpacing }]}>

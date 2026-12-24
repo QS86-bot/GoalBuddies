@@ -74,10 +74,12 @@ describe('het menu', () => {
     expect(menu).toMatch(/aria-current=\{actief \? 'page' : undefined\}/);
   });
 
-  it('elke menuknop haalt zijn hoogte uit raakminimum() en kent geen eigen getal (QS8-909)', () => {
-    // 44 uit QS8-705 is vervangen door de raakmaat van de vormtaal (32 op een aanraakscherm, geen minimum met een
-    // muis). Zowel de kopknop als de tab dragen hem; een eigen `minHeight: <getal>` is hier een tweede maat.
-    expect(menu.match(/minHeight:\s*raakminimum\(/g)?.length).toBe(2);
+  it('elke menuknop haalt zijn hoogte uit raakminimum() of raakDagelijks() en kent geen eigen getal (QS8-909, QS8-1064)', () => {
+    // 44 uit QS8-705 werd de raakmaat van de vormtaal (QS8-909). Sinds QS8-1064 (K55) is een tab een dagelijkse
+    // handeling en draagt hij `raakDagelijks()` (44 op aanraak); de kopknop houdt `raakminimum()`. Een eigen
+    // `minHeight: <getal>` is hier een derde maat.
+    expect(menu.match(/minHeight:\s*raakminimum\(/g)?.length).toBe(1);
+    expect(menu.match(/minHeight:\s*raakDagelijks\(/g)?.length).toBe(1);
     expect(menu).not.toMatch(/minHeight:\s*\d/);
   });
 

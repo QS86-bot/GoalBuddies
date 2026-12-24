@@ -25,7 +25,6 @@ export async function bundelHarnas(naam: string): Promise<string> {
       extensions: ['.web.tsx', '.web.ts', '.tsx', '.ts', '.web.js', '.js', '.mjs', '.json'],
       alias: {
         '@': resolve(WORTEL, 'src'),
-        '@expo/vector-icons/MaterialCommunityIcons': resolve(import.meta.dirname, 'harnas/icoon-stub.tsx'),
         'react-native-svg': resolve(import.meta.dirname, 'harnas/svg-stub.tsx'),
         'react-native': 'react-native-web',
       },

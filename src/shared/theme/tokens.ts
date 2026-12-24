@@ -380,10 +380,19 @@ export const vorm = {
 
 /**
  * De kleinste raakmaat op een aanraakscherm (QS8-897): 32, zoals de tracker bij `pointer: coarse`
- * (`index.css:4818-4831`). ⚠️ **Er is geen 44 meer**: Quinten koos voor strakker boven makkelijker
- * aantikbaar. De afweging staat in `docs/decisions/2026-12-14-de-vormtaal-van-de-status-tracker.md`.
+ * (`index.css:4818-4831`). De afweging staat in `docs/decisions/2026-12-14-de-vormtaal-van-de-status-tracker.md`.
+ *
+ * ⚠️ **Drie benoemde plekken krijgen 44 (QS8-1064, K55, besluit Quinten 24-12-2026):** het vinkje in een lijst, de
+ *    afvinkcirkel en de tabbladen, de handelingen die je elke dag doet. Dat is `RAAKMAAT_DAGELIJKS`, en het blijft bij
+ *    die drie: een vierde plek is een nieuw besluit. Met een muis is de ondergrens overal `RAAKMAAT_MUIS`.
  */
 export const RAAKMAAT_GROF = 32;
+
+/** Het raakvlak van een dagelijkse handeling op een aanraakscherm (K55): vinkje, afvinkcirkel, tabblad. */
+export const RAAKMAAT_DAGELIJKS = 44;
+
+/** De ondergrens met een muis (K55, WCAG 2.5.8): 24, overal. */
+export const RAAKMAAT_MUIS = 24;
 
 /**
  * De maten van een lijstregel, exact zoals de Status Tracker (QS8-898, besluit Quinten 14-12-2026):

@@ -10,7 +10,7 @@ import { renderScherm, ruimAllesOp } from './scherm';
  * Niet "er staat een pictogram in `lijst.tsx`", maar wat de gebruiker en een schermlezer krijgen: een knop met de
  * tekst uit de catalogus als naam en tooltip, en geen zichtbare tekst meer in de regel.
  *
- * Alleen de netwerkgrens is vervangen. `MaterialCommunityIcons` is in `scherm.ts` een lege mock, dus de glyph zelf
+ * Alleen de netwerkgrens is vervangen. `react-native-svg` (de lijnset, QS8-1064) is in `scherm.ts` een lege mock, dus de glyph zelf
  * is hier niet te zien; de naad (Lijst gebruikt `Pictogramknop`) toetst daarom de bron, zoals
  * `tests/beloftes/tekstinvoer.test.ts` dat voor `Field` doet.
  *

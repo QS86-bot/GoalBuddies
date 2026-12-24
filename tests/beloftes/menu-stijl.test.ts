@@ -32,8 +32,8 @@ describe('menustijl', () => {
     expect(taakbalk).toMatch(/borderLeftWidth:\s*2/);
   });
 
-  it('tikvlak: een tab haalt zijn hoogte uit raakminimum() (QS8-909, was 44)', () => {
-    expect(taakbalk).toMatch(/styles\.tab,\s*\{\s*minHeight:\s*raakminimum\(/);
+  it('tikvlak: een tab haalt zijn hoogte uit raakDagelijks() (QS8-1064, K55: weer 44 op aanraak)', () => {
+    expect(taakbalk).toMatch(/styles\.tab,\s*\{[^}]*?minHeight:\s*raakDagelijks\(/);
   });
 
   it('geen kleurliteraal in het menu', () => {

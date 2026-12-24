@@ -301,7 +301,7 @@ function Doelacties() {
   const router = useRouter();
   return (
     <Knoppenrij>
-      <Pictogramknop glyph="magnify" accessibilityLabel={t('doelen.sjablonen')} onPress={() => router.push('/doel/sjablonen')} />
+      <Pictogramknop glyph="file-document-multiple-outline" accessibilityLabel={t('doelen.sjablonen')} onPress={() => router.push('/doel/sjablonen')} />
       <Pictogramknop glyph="plus" accessibilityLabel={t('doelen.nieuw')} onPress={() => router.push('/doel/plan')} />
     </Knoppenrij>
   );

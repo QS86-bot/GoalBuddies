@@ -8,7 +8,7 @@ import { accentTekstKleur, afstand, radius, space, typeschaal, useTheme, vorm as
 import { lettertype } from './lettertype';
 
 import { focusRing } from './a11y';
-import { heeftGrofteWijzer, raakminimum } from './raakmaat';
+import { heeftGrofteWijzer, raakminimum, raakDagelijks } from './raakmaat';
 import { abonneerMenu, leesMenuOpen, menuBijNavigatie, wisselMenu } from './menustand';
 import { menusymbool } from './kaartsymbolen';
 import { vervangtBijMenu } from './menunavigatie';
@@ -75,8 +75,9 @@ export function useTaakbalkVorm(): Taakbalkvorm {
  * ⚠️ **Vijf knoppen en geen lap tekst — QS8-705.** Tot dat issue was dit één
  *    horizontaal scrollende rij van twaalf punten tekst zonder rand of
  *    tikvlak, en dat las Quinten als "geen knoppen". Elke bestemming is nu een
- *    knop met een rand en een tikvlak van `RAAKMAAT_GROF` (32) op een aanraakscherm, geen minimum met een muis.
- *    QS8-909 (besluit Quinten 14-12) vervangt voor het menu de 44 van QS8-705.
+ *    knop met een rand en een tikvlak uit `raakDagelijks()`: 44 op een aanraakscherm, 24 met een muis.
+ *    QS8-909 (besluit Quinten 14-12) verving voor het menu de 44 van QS8-705 door 32; QS8-1064 (K55, besluit Quinten
+ *    24-12) maakt een tab weer 44, als een van de drie dagelijkse handelingen. De kopknop houdt `raakminimum()`.
  *
  * ⚠️ **Twee vormen, en welke bepaalt `taakbalkVorm()`.** Breed: een kolom links,
  *    onder elkaar van boven naar beneden. Smal: dezelfde kolom, gestapeld
@@ -264,7 +265,8 @@ function Tab({ pad, sleutel, actief, stip }: TabProps) {
         style={StyleSheet.flatten([
           styles.tab,
           {
-            minHeight: raakminimum(Platform.OS, heeftGrofteWijzer()),
+            // QS8-1064 (K55): een tabblad is een dagelijkse handeling, dus 44 op aanraak en 24 met een muis.
+            minHeight: raakDagelijks(Platform.OS, heeftGrofteWijzer()),
             // QS8-899: de actieve stand is een linkerrand van 2 punten in accent, een andere achtergrond en een
             // vet label. Inactief is de rand er ook, maar in de kleur van de kolom, zodat het label niet schuift.
             backgroundColor: actief ? c.panel : c.panelDark,

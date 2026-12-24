@@ -8,6 +8,8 @@ import { space, useTheme } from '../theme';
 import { Kopregel } from './Kopregel';
 import { Pictogramknop } from './Pictogramknop';
 import { Taakbalk, useTaakbalkVorm } from './Taakbalk';
+import { Kopbalk } from './Kopbalk';
+import { Verloop } from './Verloop';
 import { MAX_INHOUDSBREEDTE, toontTaakbalk } from './tabbladen';
 import { kiesTerug } from './terugkeuze';
 import { Eyebrow, Heading } from './Text';
@@ -133,6 +135,7 @@ export function Screen({ title, eyebrow, children, scroll = true, terug, kop, ac
   const inhoud = (
     <View style={[styles.inhoud, scroll ? null : styles.vult]}>
       <View style={styles.kop}>
+        <Kopbalk />
         {terug === undefined ? null : <TerugKnop {...terug} />}
         {kop ?? (
           <Kopregel acties={acties}>
@@ -145,6 +148,8 @@ export function Screen({ title, eyebrow, children, scroll = true, terug, kop, ac
     </View>
   );
 
+  // QS8-1064 (K59): in C draagt het scherm het achtergrondverloop van boven naar beneden; in A en B de vlakke `bg`.
+  const verloop = theme.verloop;
   const buiten = [styles.scherm, { backgroundColor: theme.colors.bg }];
 
   // ⚠️ **De balk staat buiten de ScrollView en de inhoud erbinnen.** Zou hij
@@ -164,17 +169,19 @@ export function Screen({ title, eyebrow, children, scroll = true, terug, kop, ac
     <View style={[styles.rand, styles.vult]}>{inhoud}</View>
   );
 
-  return (
-    <View
-      style={[
-        ...buiten,
-        { paddingTop: bovenrand },
-        zijkant ? styles.naastElkaar : null,
-      ]}
-    >
+  const stijl = [...buiten, { paddingTop: bovenrand }, zijkant ? styles.naastElkaar : null];
+  const binnen = (
+    <>
       <Taakbalk />
       {zijkant ? <View style={styles.vult}>{romp}</View> : romp}
-    </View>
+    </>
+  );
+  return verloop === null ? (
+    <View style={stijl}>{binnen}</View>
+  ) : (
+    <Verloop kleuren={verloop.achtergrond} richting="verticaal" style={stijl}>
+      {binnen}
+    </Verloop>
   );
 }
 

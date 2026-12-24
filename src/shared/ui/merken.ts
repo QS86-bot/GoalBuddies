@@ -36,11 +36,13 @@
 
 import type { Categoriekleuren } from '../theme/tokens';
 
+import type { Lijnnaam } from './lijnset';
+
 export type Familie = keyof Categoriekleuren;
 
 export interface Categoriemerk {
-  /** Naam van een glyph uit MaterialCommunityIcons. */
-  readonly icoon: string;
+  /** Naam van een pictogram uit de lijnset (`lijnset.ts`). */
+  readonly icoon: Lijnnaam;
   /** De kleurfamilie, of `null` voor de drie die er geen hebben. */
   readonly familie: Familie | null;
 }
