@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { radius, space, useTheme } from '@/shared/theme';
 import { toonKlokDatum } from '@/shared/time';
-import { AsyncView, Body, Caption, Card, Pictogram, Pictogramknop, Subheading } from '@/shared/ui';
+import { AsyncView, Body, Caption, Card, lettertype, Pictogram, Pictogramknop, Subheading } from '@/shared/ui';
 import { badgeLabels, badgeUitleg } from '@/modules/goals';
 import { useUiterlijk } from '@/modules/uiterlijk/react';
 import type { XpStand } from '@/modules/xp';
@@ -149,6 +149,6 @@ const styles = StyleSheet.create({
   vulling: { height: 10, borderRadius: radius.pill },
   rij: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   tekst: { flex: 1, gap: 2 },
-  emoji: { fontSize: 24 },
+  emoji: { fontSize: 26, ...lettertype('400') },
   emojikolom: { width: 32, alignItems: 'center' },
 });

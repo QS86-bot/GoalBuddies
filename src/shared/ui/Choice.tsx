@@ -3,6 +3,8 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { knopkleuren, knopmaat, useTheme, vorm } from '../theme';
 
+import { lettertype } from './lettertype';
+
 import { focusRing } from './a11y';
 import { Keuzelijst } from './Keuzelijst';
 import { wordtKeuzelijst } from './keuzelijst-vorm';
@@ -143,5 +145,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: knopmaat.norm.paddingHorizontal,
     justifyContent: 'center',
   },
-  label: { fontSize: knopmaat.norm.fontSize, lineHeight: knopmaat.norm.lineHeight, letterSpacing: knopmaat.norm.letterSpacing },
+  label: { ...lettertype(knopmaat.norm.gewicht), fontSize: knopmaat.norm.fontSize, lineHeight: knopmaat.norm.lineHeight, letterSpacing: knopmaat.norm.letterSpacing },
 });

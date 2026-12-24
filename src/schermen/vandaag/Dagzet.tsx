@@ -23,6 +23,15 @@ import { styles } from './stijlen';
 const ALLEEN_IK = 'alleen-ik';
 
 /**
+ * ⚠️ Meerregelig sinds QS8-1064 (besluit Quinten 24-12-2026): bij tekst 17 paste het voorbeeld niet meer op één regel en
+ *    werd het afgekapt. Een `textarea` laat het voorbeeld doorlopen op de volgende regel, op elke breedte. De database
+ *    neemt een regeleinde aan (`daily_moves_body_len`, 1 tot 2000 tekens).
+ */
+function Dagzetveld({ tekst, onTekst }: { readonly tekst: string; readonly onTekst: (t: string) => void }) {
+  return <Field label={t('dagzet.vandaag')} value={tekst} onChangeText={onTekst} placeholder={t('dagzet.voorbeeld')} multiline />;
+}
+
+/**
  * De Dagzet — QS8-50, met één gekozen groep als lezer sinds QS8-956.
  *
  * ⚠️ Domeinregel 9: nooit punten, nooit goedkeuring. Een dag overslaan heeft geen enkel gevolg — er staat dus ook geen
@@ -55,7 +64,7 @@ export function DagzetBlok({
   return (
     <Card nested>
       <Sectie symbool="dagzet" kop={t('dagzet.titel')} toelichting={t('dagzet.uitleg')}>
-        <Field label={t('dagzet.vandaag')} value={tekst} onChangeText={setTekst} placeholder={t('dagzet.voorbeeld')} />
+        <Dagzetveld tekst={tekst} onTekst={setTekst} />
 
         <WieLeest groepen={groepen} bezig={bezig} />
 

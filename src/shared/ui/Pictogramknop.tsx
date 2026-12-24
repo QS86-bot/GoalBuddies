@@ -2,10 +2,12 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, type View } from 'react-native';
 
-import { knopkleuren, knopmaat, vorm, useTheme } from '../theme';
+import { knopkleuren, knopmaat, uitgeschakeldeDekking, vorm, useTheme } from '../theme';
 
 import { focusRing } from './a11y';
 import { keuzeEigenschappen, standEigenschappen } from './keuze-aria';
+import { Knopvulling } from './Knopvulling';
+import { lettertype } from './lettertype';
 import { heeftGrofteWijzer, raakminimum, VELD_EEN_REGEL } from './raakmaat';
 
 /**
@@ -100,7 +102,7 @@ interface Props {
    * `accent`: de hoofdactie naast gewone symboolknoppen (de verstuurknop in de chat). Dezelfde omlijnde vorm, maar de
    * rand is de accentkleur van het palet; er komt geen eigen kleur bij en geen vulling (er is geen gevulde knop, QS8-897).
    */
-  readonly variant?: 'stil' | 'gevaar' | 'accent';
+  readonly variant?: 'stil' | 'gevaar' | 'accent' | 'primair';
   readonly disabled?: boolean;
   /**
    * De variant met tekst: het symbool staat links van een korte tekst. Het `accessibilityLabel` blijft verplicht en
@@ -127,15 +129,18 @@ interface Props {
 const GLYPHGROOTTE = 18;
 
 /** De kleuren per variant: `accent` is de stille knop met de accentkleur van het palet als rand. */
-function kleurenVan(c: ReturnType<typeof useTheme>['colors'], variant: 'stil' | 'gevaar' | 'accent') {
-  const k = knopkleuren(c, variant === 'accent' ? 'stil' : variant);
+function kleurenVan(c: ReturnType<typeof useTheme>['colors'], variant: 'stil' | 'gevaar' | 'accent' | 'primair') {
+  // ⚠️ `stil` is hier de omlijnde norm (`secundair`): een losse pictogramknop houdt zijn rand, ook nu de stille
+  //    tekstknop er sinds K02 geen meer heeft. `primair` is de gevulde hoofdknop (K02, K54).
+  if (variant === 'primair' || variant === 'gevaar') return knopkleuren(c, variant);
+  const k = knopkleuren(c, 'secundair');
   return variant === 'accent' ? { ...k, rand: c.accent } : k;
 }
 
 /** De vorm van één stand van de knop; apart van het component zodat dat onder de vijftig regels blijft (regel 15). */
 function knopStijl(o: {
   readonly theme: ReturnType<typeof useTheme>;
-  readonly variant: 'stil' | 'gevaar' | 'accent';
+  readonly variant: 'stil' | 'gevaar' | 'accent' | 'primair';
   readonly disabled: boolean;
   readonly actief: boolean;
   readonly pressed: boolean;
@@ -158,7 +163,7 @@ function knopStijl(o: {
       ...(o.block ? { alignSelf: 'stretch' as const } : {}),
       backgroundColor: o.actief ? kleur.achtergrondActief : kleur.achtergrond,
       borderColor: o.actief || o.pressed ? kleur.randActief : kleur.rand,
-      opacity: o.disabled ? 0.55 : o.pressed ? 0.82 : 1,
+      opacity: o.disabled ? uitgeschakeldeDekking(o.variant, o.theme.dark) : o.pressed ? 0.82 : 1,
     },
     focusRing(o.theme, o.heeftFocus),
   ];
@@ -188,7 +193,7 @@ function Inhoud({ glyph, tekst, laden, kleur }: { readonly glyph: PictogramknopG
         />
       )}
       {tekst === undefined ? null : (
-        <Text style={{ color: kleur, fontSize: knopmaat.norm.fontSize, lineHeight: knopmaat.norm.lineHeight, letterSpacing: knopmaat.norm.letterSpacing }}>
+        <Text style={[lettertype(knopmaat.norm.gewicht), { color: kleur, fontSize: knopmaat.norm.fontSize, lineHeight: knopmaat.norm.lineHeight, letterSpacing: knopmaat.norm.letterSpacing }]}>
           {tekst}
         </Text>
       )}
@@ -240,6 +245,8 @@ export function Pictogramknop({
         knopStijl({ theme, variant, disabled: disabled || laden, actief: !(disabled || laden) && hover, pressed, heeftFocus, metTekst: tekst !== undefined, block, naastVeld })
       }
     >
+      {/* Uitgeschakeld in licht zonder verloop: zie `uitgeschakeldeDekking` (QS8-1064). */}
+      {variant === 'primair' && !((disabled || laden) && !theme.dark) ? <Knopvulling /> : null}
       <Inhoud glyph={glyph} tekst={tekst} laden={laden} kleur={kleur.tekst} />
     </Pressable>
   );

@@ -1,4 +1,4 @@
-import { inspringing, RAAKMAAT_GROF, regel, space } from '../theme/tokens';
+import { inspringing, RAAKMAAT_GROF, regel, space, typeschaal } from '../theme/tokens';
 
 /**
  * De kleinste maat van een knop of veld (QS8-897).
@@ -33,8 +33,8 @@ export function vakBreedte(soort: 'vinkje' | 'stip' | 'leeg', platform: string, 
   return raakminimum(platform, grofteWijzer) === undefined ? regel.vak : regel.vakGrof;
 }
 
-/** De regelhoogte van de tekst in een invoerveld (`Field`). */
-export const VELD_REGELHOOGTE = 18;
+/** De regelhoogte van de tekst in een invoerveld (`Field`): die van de maat `tekst` (QS8-1064, K50; was 18). */
+export const VELD_REGELHOOGTE = typeschaal.tekst.lineHeight;
 
 /**
  * De hoogte van een invoerveld van één regel: regelhoogte, padding en een rand van 1 boven en onder. 32 px. QS8-1042.

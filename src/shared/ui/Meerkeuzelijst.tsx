@@ -3,7 +3,9 @@ import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { t } from '../i18n';
-import { space, useTheme, vorm } from '../theme';
+import { space, typeschaal, useTheme, vorm } from '../theme';
+
+import { lettertype } from './lettertype';
 
 import { focusRing } from './a11y';
 import { spatieActiveert, standEigenschappen } from './keuze-aria';
@@ -160,8 +162,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.veld.paddingHorizontal,
     paddingVertical: space.veld.paddingVertical,
   },
-  tekst: { flex: 1, fontSize: 15, lineHeight: 22 },
-  gekozen: { fontWeight: '600' },
+  tekst: { flex: 1, ...typeschaal.knop, ...lettertype('400') },
+  gekozen: lettertype('600'),
   lijst: { borderRadius: vorm.hoek, borderWidth: 1 },
   kopje: { paddingHorizontal: space.veld.paddingHorizontal, paddingTop: 10 },
   regel: {

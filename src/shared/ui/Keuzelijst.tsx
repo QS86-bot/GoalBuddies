@@ -3,7 +3,9 @@ import { useRef, useState, type ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { t } from '../i18n';
-import { space, useTheme, vorm } from '../theme';
+import { space, typeschaal, useTheme, vorm } from '../theme';
+
+import { lettertype } from './lettertype';
 
 import { focusRing } from './a11y';
 import { spatieActiveert, standEigenschappen } from './keuze-aria';
@@ -102,7 +104,7 @@ function Veld({ ref, label, gekozen, open, disabled, onPress }: {
       {...stand.aria}
       style={({ pressed }) => [
         styles.veld,
-        { backgroundColor: c.panelDark, borderColor: open ? c.accent : c.border, opacity: disabled ? 0.55 : pressed ? 0.82 : 1 },
+        { backgroundColor: c.panelDark, borderColor: open ? c.accent : c.veldRand, opacity: disabled ? 0.55 : pressed ? 0.82 : 1 },
         focusRing(theme, heeftFocus),
       ]}
     >
@@ -205,8 +207,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.veld.paddingHorizontal,
     paddingVertical: space.veld.paddingVertical,
   },
-  tekst: { flex: 1, fontSize: 15, lineHeight: 22 },
-  gekozen: { fontWeight: '600' },
+  tekst: { flex: 1, ...typeschaal.knop, ...lettertype('400') },
+  gekozen: lettertype('600'),
   lijst: { borderRadius: vorm.hoek, borderWidth: 1, flexGrow: 0, maxHeight: LIJSTHOOGTE },
   kopje: { paddingHorizontal: space.veld.paddingHorizontal, paddingTop: 10 },
   regel: {

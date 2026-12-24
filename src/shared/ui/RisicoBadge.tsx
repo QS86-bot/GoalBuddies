@@ -2,7 +2,9 @@ import type { RisicoStand } from '../standen';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { t } from '../i18n';
-import { radius, risicolabelKleur, space, useTheme, type Theme } from '../theme';
+import { radius, risicolabelKleur, space, typeschaal, useTheme, type Theme } from '../theme';
+
+import { lettertype } from './lettertype';
 
 import { risicoLabel, risicoTeken, risicoToon } from './risico';
 import { Caption } from './Text';
@@ -81,6 +83,6 @@ const styles = StyleSheet.create({
     paddingVertical: space.cel.paddingVertical - 2,
     paddingHorizontal: space.cel.paddingHorizontal,
   },
-  teken: { fontSize: 12 },
-  label: { fontSize: 13, fontWeight: '600' },
+  teken: { fontSize: typeschaal.label.fontSize, ...lettertype('400') },
+  label: { fontSize: typeschaal.label.fontSize, ...lettertype('600') },
 });
