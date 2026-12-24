@@ -44,8 +44,11 @@ export function heldVlak(helden: Heldpalet, sleutel: (typeof HELDPALETSLEUTELS)[
   return { soort: 'bord', kleuren, vlak: besteVlak(kleuren.accent, palet) };
 }
 
-/** Wie deze module mag noemen. Leeg tot een heldenoppervlak hem gebruikt; een rij heeft een reden nodig. */
-export const HELDENOPPERVLAKKEN: Readonly<Record<string, string>> = {};
+/** Wie deze module mag noemen; een rij heeft een reden nodig. */
+export const HELDENOPPERVLAKKEN: Readonly<Record<string, string>> = {
+  'src/shared/ui/MeridianEmbleem.tsx':
+    'Het embleem van de held Meridian, de gids op het uitlegscherm van de onboarding (`app/onboarding/uitleg.tsx`, QS8-1063).',
+};
 
 /**
  * Welke van deze bronbestanden noemen `heldenbord` zonder in het register te staan?

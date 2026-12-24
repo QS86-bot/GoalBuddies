@@ -507,22 +507,22 @@ describe('een gemiste week in een beschermde groep: de week niet, de reeks wel (
   const NL = missenZinnen(nl, /^Een week missen/);
   const EN = missenZinnen(en, /^Missing a week/);
 
-  it('vindt de uitnodiging en de onboarding, in beide talen', () => {
+  it('vindt de uitnodiging en de groepskaart, in beide talen', () => {
     // Een filter dat niets meer vindt, is een toets die niets meer toetst.
     for (const lijst of [NL, EN]) {
       expect(lijst.map(([s]) => s).sort()).toEqual([
-        'onboarding.stap4.b',
+        'groepen.uitleg_missen',
         'uitnodiging.uitleg_missen_beschermd',
       ]);
     }
   });
 
-  it('zegt in de onboarding dat de groep kan zien of je deze week al iets deed (QS8-927)', () => {
-    // Een nieuwe groep begint sinds 0367 met de ruimere standaard; "de groep ziet de week niet" is daar onwaar.
-    expect(nl['onboarding.stap4.b']).toMatch(/ziet wel .*deze week al iets hebt afgevinkt/i);
-    expect(nl['onboarding.stap4.b']).not.toMatch(/de week niet/i);
-    expect(en['onboarding.stap4.b']).toMatch(/does see .*ticked off or submitted something this week/i);
-    expect(en['onboarding.stap4.b']).not.toMatch(/not see the week/i);
+  it('zegt op de groepskaart dat er geen bericht komt en dat je zelf kiest (QS8-1063)', () => {
+    // De kaart gaat over elke groep en een weekpas of reeks kan zichtbaar zijn: "de groep ziet de week niet" is daar onwaar.
+    expect(nl['groepen.uitleg_missen']).toMatch(/krijgt er geen bericht over.*kies je zelf/i);
+    expect(nl['groepen.uitleg_missen']).not.toMatch(/de week niet/i);
+    expect(en['groepen.uitleg_missen']).toMatch(/never gets a message about it.*You choose/i);
+    expect(en['groepen.uitleg_missen']).not.toMatch(/not see the/i);
   });
 
   it('zegt in een groep met de ruimere standaard juist dat de groep het ziet (QS8-925)', () => {
@@ -544,13 +544,13 @@ describe('een gemiste week in een beschermde groep: de week niet, de reeks wel (
   });
 
   it('zegt dat de groep de week niet ziet, maar wel dat je reeks opnieuw begint', () => {
-    // Niet de onboarding: die gaat over elke groep en zegt sinds QS8-927 wat de groep wél kan zien (hierboven).
-    const zonderOnboarding = ([sleutel]: [string, string]) => sleutel !== 'onboarding.stap4.b';
-    for (const [sleutel, zin] of NL.filter(zonderOnboarding)) {
+    // Niet de groepskaart: die gaat over elke groep en belooft alleen dat er geen bericht komt (hierboven).
+    const zonderGroepskaart = ([sleutel]: [string, string]) => sleutel !== 'groepen.uitleg_missen';
+    for (const [sleutel, zin] of NL.filter(zonderGroepskaart)) {
       expect(zin, `nl:${sleutel}`).toMatch(/(de groep ziet|ziet de groep) de week niet/i);
       expect(zin, `nl:${sleutel}`).toMatch(/je reeks opnieuw begint/i);
     }
-    for (const [sleutel, zin] of EN.filter(zonderOnboarding)) {
+    for (const [sleutel, zin] of EN.filter(zonderGroepskaart)) {
       expect(zin, `en:${sleutel}`).toMatch(/does not see the (missed )?week/i);
       expect(zin, `en:${sleutel}`).toMatch(/your streak starts (over|again)/i);
     }

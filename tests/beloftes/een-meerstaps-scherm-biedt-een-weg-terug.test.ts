@@ -34,6 +34,9 @@
  *    | C | de vergelijking als eis eruit | **3** — de twee tellertests én de belofte |
  *    | D | `onboarding.vorige` uit `en.ts` | 1 — "elke terug-sleutel staat in nl en en" |
  *
+ *    ⚠️ Sinds QS8-1063 is de uitleg één scherm zonder stappen: de rijen A en D hierboven horen bij de oude vorm, en
+ *       het enige stapscherm is nu de vragenlijst.
+ *
  *    ⚠️ **C is de mutatie die het meest zegt.** Zonder die eis leest de zeef de
  *       zes herlaad- en pagineertellers als stap zónder weg terug, en dan meldt
  *       hij zes schermen waar niets mis mee is. Dat hij dáár rood van wordt, is
@@ -154,19 +157,25 @@ describe('de zeef vindt een stap en laat een teller met rust', () => {
 describe('de belofte, over de hele map', () => {
   it('elk stapscherm laat je terug', () => {
     const zonderWegTerug: string[] = [];
-    let gevonden = 0;
 
     for (const pad of schermen()) {
       for (const stap of stappenIn(readFileSync(join(WORTEL, pad), 'utf8'))) {
-        gevonden += 1;
         if (!stap.heeftTerug) zonderWegTerug.push(`${pad} (${stap.naam})`);
       }
     }
 
-    expect(gevonden, 'geen enkel stapscherm gevonden — dan meet deze zeef niets').toBeGreaterThan(
-      0,
-    );
     expect(zonderWegTerug).toEqual([]);
+  });
+
+  /**
+   * ⚠️ Sinds QS8-1063 heeft `app/` geen stapscherm meer: de uitleg is één scherm, en de vragenlijst rekent haar stap in
+   *    `src/schermen/vragenlijst/`, buiten het bereik van de zeef hierboven. Daarom staat zij hier bij naam.
+   */
+  it('de vragenlijst laat je terug', () => {
+    const hook = readFileSync(join(WORTEL, 'src/schermen/vragenlijst/useVragenlijst.ts'), 'utf8');
+    const knoppen = readFileSync(join(WORTEL, 'src/schermen/vragenlijst/Stapnavigatie.tsx'), 'utf8');
+    expect(zonderCommentaar(hook)).toMatch(/vorige: \(\) => setStap\(\(s\) => Math\.max\(s - 1, 0\)\)/);
+    expect(zonderCommentaar(knoppen)).toMatch(/onPress=\{onVorige\}/);
   });
 });
 
@@ -180,7 +189,7 @@ describe('de labels bestaan in beide catalogi', () => {
     const nl = readFileSync(join(WORTEL, 'src/shared/i18n/nl.ts'), 'utf8');
     const en = readFileSync(join(WORTEL, 'src/shared/i18n/en.ts'), 'utf8');
 
-    for (const sleutel of ['onboarding.vorige', 'vragenlijst.vorige']) {
+    for (const sleutel of ['vragenlijst.vorige']) {
       expect(nl.includes(`'${sleutel}'`), `${sleutel} ontbreekt in nl.ts`).toBe(true);
       expect(en.includes(`'${sleutel}'`), `${sleutel} ontbreekt in en.ts`).toBe(true);
     }

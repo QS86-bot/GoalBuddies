@@ -67,6 +67,7 @@ export { OntdekGroepKaart, type OntdekGroepKaartGegevens } from './OntdekGroepKa
 export { Ketting } from './Ketting';
 export { FloorCeiling } from './FloorCeiling';
 export { Meldpaneel, type MeldpaneelProps } from './Meldpaneel';
+export { MeridianEmbleem } from './MeridianEmbleem';
 export { MemberRow } from './MemberRow';
 export { MilestoneProgress } from './MilestoneProgress';
 export { Opkomst } from './Opkomst';

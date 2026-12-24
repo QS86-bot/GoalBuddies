@@ -741,33 +741,10 @@ export const nl = {
   'beheer.melding_open': 'De link staat weer open.',
   'onboarding.profiel_leeg_titel': 'We kunnen je gegevens even niet ophalen.',
   'onboarding.profiel_leeg_tekst': 'Probeer het zo nog eens. Er gaat niets verloren.',
-  'onboarding.stap1.kop': 'Eén doel, met een datum erop',
-  'onboarding.stap1.a': 'Je begint met één doel dat af moet zijn op een dag die jij kiest. Niet vijf doelen. Eén.',
-  'onboarding.stap1.b': 'De Doelcoach hakt het daarna in mijlpalen, en die mijlpalen worden je weekdoelen.',
-  'onboarding.stap2.kop': 'De week is de eenheid',
-  'onboarding.stap2.a': 'Elke week bepaal je wat je af wilt hebben. Aan het eind van je week vink je af wat gelukt is.',
-  'onboarding.stap2.b': 'Jouw week begint op de dag die jij kiest. Niet iedereen leeft van maandag tot zondag.',
-  'onboarding.stap3.kop': 'Een vloer en een plafond',
-  'onboarding.stap3.a': 'Het plafond is wat je wilt halen. De vloer is de versie die je op je slechtste week nóg haalt.',
-  'onboarding.stap3.b': 'De vloer halen telt: je reeks loopt door en je buddy keurt hem net zo goed. Alleen de punten verschillen.',
-  'onboarding.stap3.c': 'Dit is het idee waar de app om draait. Je reeks hoort jou te dienen, niet andersom.',
-  'onboarding.stap4.kop': 'Een buddy keurt het goed',
-  'onboarding.stap4.a': 'Iemand uit je groep bevestigt dat het gelukt is. Jezelf goedkeuren kan niet.',
-  /**
-   * ⚠️ Hier is nog geen groep, dus deze zin kan niet weten of hij open of
-   *    beschermd is. Vandaar de vorm "standaard niet, en je ziet het staan" in
-   *    plaats van een belofte die de app later moet breken (besluit A41).
-   */
-  'onboarding.stap4.b': 'Een week missen kost je één punt en verder niets. De app stuurt je groep er geen bericht over. De groep ziet wel dat je reeks opnieuw begint en, tenzij je dat niet wilt, of je deze week al iets hebt afgevinkt of ingediend, of je een adempauze hebt en of er na een gemiste week een weekpas is ingezet. Kiest een groep bewust voor open, dan staat dat erbij vóór je meedoet.',
-  'onboarding.stap_van': 'STAP {nu} VAN {totaal}',
-  'onboarding.zo_ziet_eruit': 'Zo ziet dat eruit',
-  'onboarding.voorbeeld_titel': 'Drie keer hardlopen',
-  'onboarding.voorbeeld_vloer': 'Eén keer, al is het twintig minuten',
-  'onboarding.voorbeeld_plafond': 'Drie keer, minstens vijf kilometer',
-  'onboarding.aan_de_slag': 'Aan de slag',
+  'onboarding.uitleg.kop': 'Eén doel, met een datum erop',
+  'onboarding.uitleg.doel': 'Je begint met één doel dat af moet zijn op een dag die jij kiest. Niet vijf doelen. Eén.',
+  'onboarding.uitleg.week': 'Elke week bepaal je wat je af wilt hebben. Aan het eind van je week vink je af wat gelukt is.',
   'onboarding.verder': 'Verder',
-  'onboarding.vorige': 'Terug',
-  'onboarding.overslaan': 'Overslaan',
 
   // Navigatie — QS8-211. Deze staan bewust apart van elk scherm: de terugknop en
   // de uitgang uit de instelroute horen bij `Screen` en niet bij het scherm dat
@@ -1123,6 +1100,10 @@ export const nl = {
   'groepen.titel': 'Je groepen',
   'groepen.leeg_titel': 'Nog geen buddy-groep',
   'groepen.leeg_tekst': 'Drie mensen is de beste maat: groot genoeg dat er altijd iemand reageert, klein genoeg dat je je niet kunt verstoppen. Maak een groep aan of gebruik de uitnodigingslink die je hebt gekregen.',
+  'groepen.uitleg_kop': 'Je groep kijkt mee',
+  'groepen.uitleg_missen': 'Een week missen kost je één punt, verder niets. Je groep krijgt er geen bericht over. Wat je groep wel ziet, kies je zelf.',
+  'groepen.uitleg_goedkeuren': 'In de meeste groepen bevestigt een buddy je week. Jezelf goedkeuren kan nooit. Je groep kan ook kiezen dat afvinken meteen telt.',
+  'groepen.uitleg_link': 'Wat ziet mijn groep?',
   'groepen.aanmaken': 'Groep aanmaken',
   'groepen.heb_code': 'Ik heb een uitnodiging',
   'groepen.ontdekken': 'Een groep vinden om mee te doen',
@@ -1634,6 +1615,7 @@ export const nl = {
   'plan.deze_week': 'Deze week',
   'plan.geen_weekdoel': 'Nog geen weekdoel. Je kiest straks zelf wat je deze week doet.',
   'plan.vloer': 'Vloer',
+  'plan.vloer_uitleg': 'Het plafond is wat je wilt halen. De vloer is de versie die je op je slechtste week nóg haalt. De vloer halen telt: je reeks loopt door.',
   'plan.plafond': 'Plafond',
   'plan.goed_zo': 'Zo is het goed',
   'plan.anders': 'Ik wil iets anders',

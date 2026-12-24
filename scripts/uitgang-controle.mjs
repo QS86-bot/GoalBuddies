@@ -52,9 +52,7 @@ export const GEEN_UITGANG_NODIG = {
     'de kop zou naar het aanmeldscherm wijzen dat je net verlaten hebt, en ' +
     'daar bounce je meteen terug — een knop die aanvoelt als kapot. ' +
     'Nagemeten in `tests/beloftes/een-meerstaps-scherm-biedt-een-weg-terug.test.ts`. ' +
-    '⚠️ Sinds QS8-438 heeft dit scherm wél een terugknop binnen de stappen: ' +
-    'die springt een stap terug en verlaat het scherm niet. Deze rij gaat over ' +
-    'de uitgang uit het scherm, en die hoort hier nog steeds niet te zijn.',
+    'Sinds QS8-1063 is de uitleg één scherm met één knop vooruit, dus er is ook geen stap om terug te zetten.',
 };
 
 /** Bestanden in `app/` die geen scherm zijn. */
