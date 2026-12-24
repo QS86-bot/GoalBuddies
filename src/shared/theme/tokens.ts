@@ -1,16 +1,16 @@
 /**
- * Het Q-Projects navy-stelsel: de huidige stand, en niet meer de richting.
+ * Het navy-stelsel: uiterlijk **B**, de standaard — en de vorm van élk palet.
  *
- * ⚠️ **Sinds 19-11-2026 (QS8-722) is dit stelsel niet meer gedeeld met de Status
- *    Tracker en niet meer het eindpunt.** De app krijgt zeven uiterlijken met eigen
- *    kleurwaarden (QS8-723, QS8-724); de twee apps mogen uit elkaar lopen. Zie
+ * ⚠️ **Sinds QS8-723 is dit één van de zeven uiterlijken en niet meer het hele stelsel.**
+ *    De andere zes (A en vijf kleurvarianten van C) staan in `uiterlijken.ts`, met hun
+ *    eigen waarden; het scherm Uiterlijk kiest ertussen. Dit bestand levert de
+ *    `Palette`-vorm, de sleutellijst die elk palet moet dragen, en de waarden van B.
+ *    Het stelsel is niet meer gedeeld met de Status Tracker (QS8-722); zie
  *    `docs/decisions/2026-11-19-de-nieuwe-huisstijl-vervangt-a55-en-rustig-gereedschap.md`.
  *
- * ⚠️ De waarden hieronder komen letterlijk uit `tracker.q-projects.tech`, thema's
- *    `navy` en `navy-licht`, en veranderen pas in QS8-723. **Verzin hier tot dan
- *    geen kleur bij**: een nieuwe tint komt als token in dit bestand, niet als
- *    losse waarde in een component, en hij hoeft niet meer eerst in de tracker te
- *    bestaan.
+ * ⚠️ **Verzin geen kleur in een component.** Een nieuwe tint komt als token hier en in
+ *    `uiterlijken.ts`, voor elk uiterlijk en elke modus, zodat `uiterlijken.test.ts`
+ *    hem op contrast kan toetsen.
  *
  * Navy is de ondergrond. Het accent is goud.
  */
@@ -35,7 +35,6 @@ export interface Palette {
   readonly grey: string;
   readonly text: string;
   readonly textSecondary: string;
-  readonly gridLine: string;
   /**
    * De vulling van de primaire knop (QS8-723). Staat in het palet en niet in
    * `Button`, want een ander uiterlijk heeft een ander accent en dus een andere
@@ -64,7 +63,6 @@ export const PALETSLEUTELS = [
   'grey',
   'text',
   'textSecondary',
-  'gridLine',
   'knop',
   'knopTekst',
 ] as const satisfies readonly (keyof Palette)[];
@@ -84,7 +82,6 @@ export const navy: Palette = {
   grey: '#6e7fa8',
   text: '#ffffff',
   textSecondary: 'rgba(255,255,255,0.68)',
-  gridLine: 'rgba(232,182,72,0.028)',
   knop: '#e8b648',
   knopTekst: '#141e3c',
 };
@@ -103,7 +100,6 @@ export const navyLight: Palette = {
   grey: '#6b7793',
   text: '#141e3c',
   textSecondary: '#55607a',
-  gridLine: 'rgba(20,30,60,0.035)',
   knop: '#8a6620',
   knopTekst: '#ffffff',
 };

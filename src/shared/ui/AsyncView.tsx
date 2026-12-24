@@ -31,6 +31,11 @@ interface Props<T> {
     readonly action?: { readonly label: string; readonly onPress: () => void } | undefined;
   };
   readonly onRetry?: (() => void) | undefined;
+  /**
+   * Wat er tijdens het laden staat, in plaats van het wieltje (QS8-1069): een skelet in de vorm van wat er komt.
+   * De rol `progressbar` en het label blijven van `AsyncView`, dus voor een schermlezer verandert er niets.
+   */
+  readonly laadvorm?: React.ReactNode;
   readonly children: (data: T) => React.ReactNode;
 }
 
@@ -41,14 +46,19 @@ export function AsyncView<T>({
   isEmpty,
   empty,
   onRetry,
+  laadvorm,
   children,
 }: Props<T>) {
   const theme = useTheme();
 
   if (loading && data === undefined) {
     return (
-      <View style={styles.midden} accessibilityRole="progressbar" accessibilityLabel={t('algemeen.laden')}>
-        <ActivityIndicator color={theme.colors.accent} />
+      <View
+        style={laadvorm === undefined ? styles.midden : undefined}
+        accessibilityRole="progressbar"
+        accessibilityLabel={t('algemeen.laden')}
+      >
+        {laadvorm ?? <ActivityIndicator color={theme.colors.accent} />}
       </View>
     );
   }

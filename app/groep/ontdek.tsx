@@ -15,7 +15,7 @@ import {
   type Voertaal,
 } from '@/modules/buddies';
 import { categorieLabels } from '@/modules/goals';
-import { CATEGORIEEN, type Categorie } from '@/shared/categorieen';
+import { CATEGORIEEN_IN_KEUZEVOLGORDE, type Categorie } from '@/shared/categorieen';
 import { t, tAantal } from '@/shared/i18n';
 import { space } from '@/shared/theme';
 import {
@@ -177,7 +177,7 @@ export default function GroepenOntdekken() {
           label={t('ontdek.filter_categorie')}
           opties={[
             { waarde: 'alles' as const, label: t('ontdek.alles') },
-            ...CATEGORIEEN.map((c) => ({ waarde: c, label: categorieLabels()[c] })),
+            ...CATEGORIEEN_IN_KEUZEVOLGORDE.map((c) => ({ waarde: c, label: categorieLabels()[c] })),
           ]}
           waarde={categorie}
           onKies={(gekozen) => setCategorie(gekozen as Categorie | 'alles')}

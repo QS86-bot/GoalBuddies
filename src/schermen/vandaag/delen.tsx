@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { opmaaktaal, t } from '@/shared/i18n';
 import { toonDatum, type IsoDate } from '@/shared/time';
-import { AsyncView, Body, Button, Caption, Card, Kaartkop, Pictogramknop, Sectie } from '@/shared/ui';
+import { AsyncView, Body, Button, Caption, Card, Kaartkop, KaartSkelet, Pictogramknop, Sectie } from '@/shared/ui';
 
 import { GEEN_DAGEN } from './constanten';
 import { styles } from './stijlen';
@@ -58,6 +58,8 @@ export function KaartenLijst({ v }: { readonly v: Gegevens }) {
       data={v.loading ? undefined : v.weekdoelen}
       isEmpty={(d) => d.length === 0}
       onRetry={v.herlaad}
+      // QS8-1069 (E2 17): tijdens het laden de vorm van de kaarten die komen, geen wieltje in een lege kaart.
+      laadvorm={<KaartSkelet aantal={2} />}
       empty={{
         symbool: 'doelen', title: t('vandaag.leeg_titel'),
         body: t('vandaag.leeg_tekst'),

@@ -27,7 +27,6 @@ import {
   Foto,
   Screen,
   Subheading,
-  useTerug,
   knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
@@ -53,7 +52,6 @@ import { useVolgTaal } from '@/shared/i18n/react';
  */
 export default function Beoordelen() {
   useVolgTaal();
-  const naarVandaag = useTerug('/');
   const { userId } = useSession();
 
   const [wachtrij, setWachtrij] = useState<Wachtrij | null>(null);
@@ -211,10 +209,10 @@ export default function Beoordelen() {
           </View>
         )}
       </AsyncView>
-
-      <Button symbool="arrow-left" variant="stil" block onPress={naarVandaag}>
-        {t('beoordeling.terug')}
-      </Button>
+      {/*
+        ⚠️ Geen tweede terugknop onderaan (QS8-1069). De kop heeft er al een, naar Vandaag, en twee knoppen die hetzelfde
+           doen laten de lezer zoeken naar het verschil.
+      */}
     </Screen>
   );
 }

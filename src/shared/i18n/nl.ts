@@ -612,7 +612,7 @@ export const nl = {
   'spraak.fout_niets_verstaan': 'Er is niets verstaan. Probeer het nog eens, wat dichter bij de microfoon.',
   'spraak.fout_algemeen': 'Inspreken lukte niet. Probeer het zo nog eens, of typ je tekst.',
   'aanmelden.titel_nieuw': 'Account maken',
-  'aanmelden.titel_terug': 'Welkom terug',
+  'aanmelden.titel_terug': 'Welkom bij GoalBuddies',
   'aanmelden.eyebrow': 'GOALBUDDIES',
   'aanmelden.email': 'E-mailadres',
   'aanmelden.email_hint': 'jij@voorbeeld.nl',
@@ -687,7 +687,6 @@ export const nl = {
   'beoordeling.leeg_titel': 'Niets te beoordelen',
   'beoordeling.leeg_tekst': 'Zodra een buddy een week afrondt, staat hij hier. Eén zin terug is genoeg. Daar gaat het om.',
   'beoordeling.terugdraai_venster': 'Verkeerde buddy? Je kunt dit nog {minuten} minuten terugdraaien.',
-  'beoordeling.terug': 'Terug',
   'beoordeling.terugdraaien': 'Terugdraaien',
   'beoordeling.klopt_zo': 'Klopt zo',
   'beoordeling.vraag_titel': 'Wat wil je weten?',
@@ -772,7 +771,7 @@ export const nl = {
   'onboarding.naamloos': 'Naamloos',
   'onboarding.naam': 'Hoe heet je?',
   'onboarding.naam_hint': 'Dit zien je buddy’s. Een voornaam is genoeg.',
-  'onboarding.naam_plaatshouder': 'Quinten',
+  'onboarding.naam_plaatshouder': 'Bijvoorbeeld Sam',
   'onboarding.geen_avatar': 'Geen foto? Dan tonen we je initialen. Je kunt er hier een kiezen, of later via Instellingen in het menu.',
   'onboarding.tijdzone_van_telefoon': 'Tijdzone: {zone}, van je telefoon.',
   'onboarding.waarvoor': 'Waarvoor kom je?',
@@ -820,7 +819,7 @@ export const nl = {
   'porren.instelling_laden_mislukt': 'Je keuze over porren kon niet geladen worden.',
   'porren.knop': 'Porren',
   'porren.knop_label': '{naam} porren',
-  'porren.klaar': 'Je por staat klaar.',
+  'porren.klaar': 'Verstuurd.',
   'porren.gepord_vandaag': 'Vandaag al gepord',
   'porren.dagmax': 'Je hebt vandaag al je porren gegeven. Morgen kan het weer.',
   'porren.nu_niet': 'Porren kan nu niet.',
@@ -1401,9 +1400,9 @@ export const nl = {
   'vandaag.coulance_titel': 'Je vorige week loopt nog even door',
   'vandaag.coulance_tekst': 'Je nieuwe week is begonnen, maar je kunt de week van {datum} nog twaalf uur lang afsluiten.',
   'vandaag.leeg_titel': 'Nog geen weekdoelen',
-  'vandaag.leeg_tekst': 'Een weekdoel is wat je deze week af wilt hebben. Geef het een vloer, de versie die je op je slechtste week nog haalt, en een plafond. De vloer halen telt: je reeks loopt door. Je maakt hem aan op het doel waar hij bij hoort.',
+  'vandaag.leeg_tekst': 'Een weekdoel is wat je deze week af wilt hebben. Geef het een vloer, de versie die je op je slechtste week nog haalt, en een plafond. De vloer halen telt: je reeks loopt door. Je maakt het aan op het doel waar het bij hoort.',
   'vandaag.weekdoel_toevoegen': 'Weekdoel toevoegen',
-  'vandaag.toevoegen_uitleg': 'Je maakt een weekdoel aan op het doel waar hij bij hoort.',
+  'vandaag.toevoegen_uitleg': 'Je maakt een weekdoel aan op het doel waar het bij hoort.',
   'vandaag.stand': 'Je stand',
   'vandaag.stand_leeg': 'Zodra je eerste week is goedgekeurd, staan je reeks en je punten hier.',
   'vandaag.wachtend': 'Wacht nog op je buddy',
@@ -1647,7 +1646,7 @@ export const nl = {
   'coach.bewaren_niet_nodig': 'Bewaren is niet nodig om verder te gaan; de Doelcoach gebruikt wat hier staat.',
   'wachten.denkt_na': 'De Doelcoach denkt na',
   'wachten.duurt_even': 'Dit duurt ongeveer twintig seconden.',
-  'wachten.duurt_langer': 'Dit duurt langer dan gewoonlijk. Hij is nog bezig.',
+  'wachten.duurt_langer': 'Dit duurt langer dan gewoonlijk, maar het loopt nog.',
   'wachten.label': 'Voortgang van de Doelcoach',
   'wachten.seconden_een': '{n} seconde bezig',
   'wachten.seconden_meer': '{n} seconden bezig',
@@ -1794,9 +1793,9 @@ export const nl = {
   //    zonder beoordelaars bestaat peer-goedkeuring niet.
   'badge.first_review_uitleg': 'Je bevestigde voor het eerst de week van een buddy.',
   'badge.streak_4': 'Vier weken op rij',
-  'badge.streak_4_uitleg': 'Je hield vier cycli achter elkaar vol.',
+  'badge.streak_4_uitleg': 'Je hield vier weken achter elkaar vol.',
   'badge.streak_12': 'Twaalf weken op rij',
-  'badge.streak_12_uitleg': 'Je hield twaalf cycli achter elkaar vol: een heel kwartaal.',
+  'badge.streak_12_uitleg': 'Je hield twaalf weken achter elkaar vol: een heel kwartaal.',
   // ⚠️ Staat onder de lijst en is geen loze geruststelling: hij legt uit waaróm
   //    een badge blijft staan als je reeks breekt, en dat is precies het moment
   //    waarop iemand anders zou denken dat hij hem kwijt is.
@@ -1808,7 +1807,7 @@ export const nl = {
   //    maar vier datapunten; dat is de afweging uit het productvoorstel §1.5.
   'seizoen.uitleg':
     'Aan het eind van een seizoen komt er één bericht in de groep met wat jullie ' +
-    'samen gedaan hebben. Met weekcycli geeft een kwartaal een eerlijker beeld dan ' +
+    'samen gedaan hebben. Omdat je per week telt, geeft een kwartaal een eerlijker beeld dan ' +
     'een maand: dat zijn er maar vier.',
   'goedkeuringsregel.kop': 'Wanneer telt een week?',
   'goedkeuringsregel.quorum_veld': 'Hoeveel bevestigingen?',
@@ -2010,7 +2009,7 @@ export const nl = {
   'weekafsluiting.v3.voorbeeld': 'Hoofdstuk drie af, en dinsdag een uur extra inplannen.',
 
   'weekafsluiting.leeg':
-    'Vul minstens één vraag in. Alle drie overslaan mag ook. Dan sla je niets op.',
+    'Vul minstens één vraag in om iets op te slaan. Wil je deze week niets delen, dan hoef je niets op te slaan.',
   'weekafsluiting.reactie_leeg': 'Er staat nog niets in je reactie.',
   'weekafsluiting.laden_mislukt': 'De weekafsluiting kon niet geladen worden.',
   'weekafsluiting.reacties_laden': 'De reacties konden niet geladen worden.',
@@ -2106,7 +2105,7 @@ export const nl = {
   'pictogram.duim': 'Duim omhoog',
   'pictogram.vergrendeld': '{naam}, nog te behalen',
 
-  'categorie.fitness': 'Sport',
+  'categorie.fitness': 'Fitness',
   'categorie.nutrition': 'Voeding',
   'categorie.self_care': 'Zelfzorg',
   'categorie.mindfulness': 'Meditatie',
@@ -2338,7 +2337,7 @@ export const nl = {
   'weekdoel.opslaan_mislukt': 'Je weekdoel kon niet worden opgeslagen.',
   'weekdoel.verwijderen_mislukt': 'Verwijderen lukte niet.',
   'weekdoel.te_oud':
-    'Dit weekdoel staat er te lang om nog te verwijderen. Je kunt hem wel afsluiten; ' +
+    'Dit weekdoel staat er te lang om nog te verwijderen. Je kunt het wel afsluiten; ' +
     'dan telt de week als gemist.',
   'weekdoel.al_gebeurd': 'Er is al iets met dit weekdoel gebeurd, dus verwijderen kan niet meer.',
   'weekdoel.al_ingediend': 'Je hebt hier al iets voor ingediend. Verwijderen kan dan niet meer.',
@@ -3235,7 +3234,7 @@ export const nl = {
   //    een komma, de tweede begint klein. Zie `binnenJsxTekst()` in
   //    `scripts/tekst-controle.mjs`.
   'ketting.opdagen_uitleg':
-    'Eén schakel per lid dat deze week zijn cyclus afsloot. Het gaat om opdagen, ' +
+    'Eén schakel per lid dat deze week afsloot. Het gaat om opdagen, ' +
     'niet om hoeveel je haalde.',
   'chat.uit_cache':
     'Je leest de bewaarde berichten van deze week. Zodra er weer verbinding is, ' +
@@ -3244,7 +3243,7 @@ export const nl = {
   //    scheidingsteken is leesteken en dus taal: een vertaler die er een
   //    dubbele punt van wil maken, moet dat kunnen.
   'beoordelen.week_afgerond': 'Week afgerond',
-  'beoordelen.week_afgerond_met': 'Week afgerond: {gehaald}',
+  'beoordelen.week_afgerond_met': 'Week afgerond: “{gehaald}”',
   'groepscherm.leden_van_totaal': '{getoond} van {totaal} leden.',
 
 
@@ -3840,7 +3839,7 @@ export const nl = {
   'leden.titel': 'Wie er meedoen',
   'leden.eyebrow': 'Groep',
   'leden.leeg_titel': 'Nog niemand',
-  'leden.leeg_tekst': 'Zodra er iemand meedoet, staat hij hier.',
+  'leden.leeg_tekst': 'Zodra er iemand meedoet, staat die hier.',
   'leden.beheerder': 'Beheerder',
   'leden.jijzelf': 'Dit ben jij.',
   'profiel_ander.titel': 'Profiel',
@@ -3934,7 +3933,7 @@ export const nl = {
    *    het belangrijkste eraan. Wie denkt dat de knop iemand uit zijn groep zet,
    *    drukt hem in en concludeert daarna dat de app stuk is.
    */
-  'melden.blokkeer_stil': 'Hij krijgt hier geen bericht van en kan het nergens zien.',
+  'melden.blokkeer_stil': 'Deze persoon krijgt hier geen bericht van en kan het nergens zien.',
   'melden.geblokkeerd': 'Dit kan niet.',
   'meldingen.laden_mislukt': 'De meldingen konden niet geladen worden.',
   'meldingen.afhandelen_mislukt': 'Afhandelen lukte niet.',
@@ -3983,12 +3982,12 @@ export const nl = {
 
   'bevestiging.lid_verwijderen.titel': 'Dit lid uit de groep zetten?',
   'bevestiging.lid_verwijderen.uitleg':
-    'Deze persoon kan de groep niet meer openen: niet de chat, niet de weekafsluitingen, niet De Ketting. Zijn doelen gaan uit deze groep en een openstaand verzoek om een streefdatum te verschuiven vervalt. Wat hij heeft opgebouwd blijft van hem: zijn punten, zijn reeks en zijn voltooiingen. Hij kan niet terugkomen met de uitnodigingslink. De groep krijgt hier geen bericht van, maar het staat wel in de groepsgeschiedenis.',
+    'Deze persoon kan de groep niet meer openen: niet de chat, niet de weekafsluitingen, niet De Ketting. De doelen van deze persoon gaan uit deze groep en een openstaand verzoek om een streefdatum te verschuiven vervalt. Wat deze persoon heeft opgebouwd, blijft bewaard: de punten, de reeks en de voltooiingen. Terugkomen met de uitnodigingslink kan niet. De groep krijgt hier geen bericht van, maar het staat wel in de groepsgeschiedenis.',
   'bevestiging.lid_verwijderen.knop': 'Ja, zet dit lid eruit',
 
   'bevestiging.persoon_blokkeren.titel': 'Deze persoon blokkeren?',
   'bevestiging.persoon_blokkeren.uitleg':
-    'Hij komt hierna niet meer bij je in een groep terecht: niet via een uitnodigingslink, niet via zoeken. Groepen waar jullie nu samen in zitten veranderen niet: dat zou hem laten merken dat je dit gedaan hebt. Hij krijgt geen bericht en kan het nergens zien. Je kunt de blokkade altijd opheffen.',
+    'Deze persoon komt hierna niet meer bij je in een groep terecht: niet via een uitnodigingslink, niet via zoeken. Groepen waar jullie nu samen in zitten veranderen niet: daaraan zou deze persoon merken dat je dit gedaan hebt. Er gaat geen bericht naartoe en het is nergens te zien. Je kunt de blokkade altijd opheffen.',
   'bevestiging.persoon_blokkeren.knop': 'Ja, blokkeer',
 
   'validatie.dagen_heel': 'Vul een heel aantal dagen in.',

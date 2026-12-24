@@ -327,7 +327,7 @@ export const en: Record<Sleutel, string> = {
 
   'punten.uitleg': 'Ceiling reached +2, floor reached +1, week missed −1, breather 0.',
 
-  'weekpas.uitleg': 'A week pass keeps your streak alive when you miss a week. You still get the minus point for that week; a pass protects your streak, not your points. You do not have to do anything: miss a week and we spend one automatically. Week passes are saved per goal. If your pass arrived later, you can still use it yourself for 48 hours. A group that may see more of you (Settings, under Privacy and groups) sees “Week pass” next to your name in the week after, and then knows you missed a week.',
+  'weekpas.uitleg': 'A week pass keeps your streak alive when you miss a week. You still lose a point for that week; a pass protects your streak, not your points. You do not have to do anything: miss a week and we spend one automatically. Week passes are saved per goal. If your pass arrived later, you can still use it yourself for 48 hours. A group that may see more of you (Settings, under Privacy and groups) sees “Week pass” next to your name in the week after, and then knows you missed a week.',
 
   'weekpas.vol':
     'You have {voorraad}, and you cannot hold more at once. Earn one while you are full and it comes free as soon as you use one.',
@@ -426,7 +426,7 @@ export const en: Record<Sleutel, string> = {
   'spraak.fout_niets_verstaan': 'Nothing was picked up. Try again, a bit closer to the microphone.',
   'spraak.fout_algemeen': 'Speaking did not work. Try again in a moment, or type your text.',
   'aanmelden.titel_nieuw': 'Create account',
-  'aanmelden.titel_terug': 'Welcome back',
+  'aanmelden.titel_terug': 'Welcome to GoalBuddies',
   'aanmelden.eyebrow': 'GOALBUDDIES',
   'aanmelden.email': 'Email address',
   'aanmelden.email_hint': 'you@example.com',
@@ -493,15 +493,14 @@ export const en: Record<Sleutel, string> = {
   'aanmelden.alleen_browser': 'Signing in with Google currently only works in the browser.',
   // Second entry: work — QS8-663
   'aanmelden.positionering': 'Reach goals together, without anyone feeling judged. For small teams of up to 25 people and for groups of friends.',
-  'aanmelden.werk_kop': 'I am here through work',
+  'aanmelden.werk_kop': 'I\u2019m joining through work',
   'aanmelden.werk_tekst': 'Got an invitation link or a code from your employer? Create an account first; then you join your team. Your team sees the team bar and your own share, never how far anyone else is.',
-  'aanmelden.werk_knop': 'Remember code',
+  'aanmelden.werk_knop': 'Save code',
   'aanmelden.werk_onthouden': 'Your code is remembered. Create or pick your account above; then you can join with one tap.',
   'beoordeling.titel': 'Review',
   'beoordeling.leeg_titel': 'Nothing to review',
   'beoordeling.leeg_tekst': 'As soon as a buddy finishes a week, it shows up here. One line back is enough. That is the point.',
   'beoordeling.terugdraai_venster': 'Wrong buddy? You can still undo this for {minuten} minutes.',
-  'beoordeling.terug': 'Back',
   'beoordeling.terugdraaien': 'Undo',
   'beoordeling.klopt_zo': 'Looks right',
   'beoordeling.vraag_titel': 'What would you like to know?',
@@ -576,10 +575,10 @@ export const en: Record<Sleutel, string> = {
   'nav.terug': 'Back',
   'nav.naar_overzicht': 'Done, to my overview',
   'onboarding.profiel_titel': 'A bit about you',
-  'onboarding.naamloos': 'Nameless',
+  'onboarding.naamloos': 'No name yet',
   'onboarding.naam': 'What is your name?',
   'onboarding.naam_hint': 'This is what your buddies see. A first name is enough.',
-  'onboarding.naam_plaatshouder': 'Quinten',
+  'onboarding.naam_plaatshouder': 'For example, Sam',
   'onboarding.geen_avatar': 'No photo? Then we show your initials. You can pick one here, or later under Settings in the menu.',
   'onboarding.tijdzone_van_telefoon': 'Time zone: {zone}, from your phone.',
   'onboarding.waarvoor': 'What brings you here?',
@@ -627,7 +626,7 @@ export const en: Record<Sleutel, string> = {
   'porren.instelling_laden_mislukt': 'Your nudge setting could not be loaded.',
   'porren.knop': 'Nudge',
   'porren.knop_label': 'Nudge {naam}',
-  'porren.klaar': 'Your nudge is waiting for them.',
+  'porren.klaar': 'Sent.',
   'porren.gepord_vandaag': 'Already nudged today',
   'porren.dagmax': 'You have used all your nudges for today. You can nudge again tomorrow.',
   'porren.nu_niet': 'Nudging is not possible right now.',
@@ -881,7 +880,7 @@ export const en: Record<Sleutel, string> = {
   'profiel.eigen_doel': 'Working on a goal of their own',
   'profiel.als_buddy': 'Taking part as a buddy',
   'profiel.reeks_titel': 'Your streak',
-  'profiel.reeks_uitleg': 'Your streak counts weeks and appears per goal under “Your standing” on Today. A week pass protects your streak if you miss a week. Not the point, because otherwise the score means nothing.',
+  'profiel.reeks_uitleg': 'Your streak counts weeks and appears per goal under “Your progress” on Today. A week pass protects your streak if you miss a week. Not the point, because otherwise the score means nothing.',
   // QS8-817: the fixed entry to the questionnaire, on Profile below Settings.
   'profiel.vragenlijst_titel': 'So the app knows you',
   'profiel.vragenlijst_tekst_leeg':
@@ -1010,7 +1009,7 @@ export const en: Record<Sleutel, string> = {
   'vandaag.leeg_tekst': 'A weekly goal is what you want to finish this week. Give it a floor, the version you still manage on your worst week, and a ceiling. Reaching the floor counts: your streak continues. You create it on the goal it belongs to.',
   'vandaag.weekdoel_toevoegen': 'Add weekly goal',
   'vandaag.toevoegen_uitleg': 'You create a weekly goal on the goal it belongs to.',
-  'vandaag.stand': 'Your standing',
+  'vandaag.stand': 'Your progress',
   'vandaag.stand_leeg': 'As soon as your first week is approved, your streak and your points appear here.',
   'vandaag.wachtend': 'Still waiting for your buddy',
   'vandaag.wachtend_zonder_buddy':
@@ -1344,16 +1343,16 @@ export const en: Record<Sleutel, string> = {
   'badge.first_review': 'First confirmation',
   'badge.first_review_uitleg': "You confirmed a buddy's week for the first time.",
   'badge.streak_4': 'Four weeks in a row',
-  'badge.streak_4_uitleg': 'You kept it up for four cycles in a row.',
+  'badge.streak_4_uitleg': 'You kept it up for four weeks in a row.',
   'badge.streak_12': 'Twelve weeks in a row',
-  'badge.streak_12_uitleg': 'You kept it up for twelve cycles in a row: a whole quarter.',
+  'badge.streak_12_uitleg': 'You kept it up for twelve weeks in a row: a whole quarter.',
   'badge.blijven_staan': 'What you earned stays. Also when a streak breaks once.',
   'seizoen.kop': 'How long is a season?',
   'seizoen.monthly': 'A month',
   'seizoen.quarterly': 'A quarter',
   'seizoen.uitleg':
     'At the end of a season one message goes into the group with what you did ' +
-    'together. With weekly cycles a quarter gives a fairer picture than a month: ' +
+    'together. Because you count in weeks, a quarter gives a fairer picture than a month: ' +
     'that is only four data points.',
   'goedkeuringsregel.kop': 'When does a week count?',
   'goedkeuringsregel.quorum_veld': 'How many confirmations?',
@@ -1526,7 +1525,7 @@ export const en: Record<Sleutel, string> = {
   'weekafsluiting.v3.voorbeeld': 'Finish chapter three, and book an extra hour on Tuesday.',
 
   'weekafsluiting.leeg':
-    'Fill in at least one question. Skipping all three is fine too. Then nothing is saved.',
+    'Fill in at least one question to save something. If you would rather not share anything this week, there is nothing to save.',
   'weekafsluiting.reactie_leeg': 'There is nothing in your reply yet.',
   'weekafsluiting.laden_mislukt': 'The week review could not be loaded.',
   'weekafsluiting.reacties_laden': 'The replies could not be loaded.',
@@ -2407,9 +2406,9 @@ export const en: Record<Sleutel, string> = {
   'adempauze.voorbij': 'Over',
   'adempauze.achteraf_ingesteld': 'Set after the fact',
   'adempauze.gelukt': 'Your breather is set.',
-  'adempauze.route': 'You can still set that week as a breather. The minus point is then reversed.',
-  'adempauze.route_pas_terug': 'You can still set that week as a breather. The minus point is then reversed and you get the week pass back.',
-  'adempauze.gelukt_minpunt_terug': 'The minus point for that week has been reversed.',
+  'adempauze.route': 'You can still set that week as a breather. The point you lost is then given back.',
+  'adempauze.route_pas_terug': 'You can still set that week as a breather. The point you lost is then given back, and so is the week pass.',
+  'adempauze.gelukt_minpunt_terug': 'The point you lost for that week has been given back.',
   'adempauze.gelukt_weekpas_terug': 'You have the week pass used for that week back.',
   'adempauze.loopt': 'Running now',
   'adempauze.ingepland': 'Scheduled',
@@ -2428,7 +2427,7 @@ export const en: Record<Sleutel, string> = {
   'adempauze.niets_vrij': 'There is no missed weekly goal in that week, so a breather would do nothing. Nothing has been set.',
   'adempauze.terugwerkend':
     'These weeks are already over. Missed weeks inside them are excused after all and the ' +
-    'minus point is reversed.',
+    'point you lost is given back.',
   'adempauze.inplannen': 'Schedule',
   'adempauze.inplannen_knop': 'Schedule a breather',
   // QS8-753 (decision Quinten 19-11-2026): when scheduling, the member may tell their
@@ -2705,13 +2704,13 @@ export const en: Record<Sleutel, string> = {
   'weektip.other.5': 'The weeks that count rarely look special. This one counted.',
 
   'ketting.opdagen_uitleg':
-    'One link for every member who closed their cycle this week. It is about ' +
+    'One link for every member who wrapped up this week. It is about ' +
     'showing up, not about how much you managed.',
   'chat.uit_cache':
     'You are reading this week’s saved messages. The rest fills in as soon as ' +
     'you are back online.',
   'beoordelen.week_afgerond': 'Week finished',
-  'beoordelen.week_afgerond_met': 'Week finished: {gehaald}',
+  'beoordelen.week_afgerond_met': 'Week finished: “{gehaald}”',
   'groepscherm.leden_van_totaal': '{getoond} of {totaal} members.',
 
 

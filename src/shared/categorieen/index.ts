@@ -60,3 +60,16 @@ export type Categorie = (typeof CATEGORIEEN)[number];
 export function isCategorie(waarde: unknown): waarde is Categorie {
   return typeof waarde === 'string' && (CATEGORIEEN as readonly string[]).includes(waarde);
 }
+
+/**
+ * De gebieden in de volgorde van een vlakke keuzelijst: "Overig" achteraan (QS8-1069, E6 M21).
+ *
+ * ⚠️ `CATEGORIEEN` volgt de drie families, en daarin is `other` het vierde lid van Softskills. In een lijst zonder
+ *    familiekoppen stond "Overig" daardoor als achtste van twaalf, midden tussen de echte gebieden. Wie kiest, leest
+ *    van boven naar beneden en pakt het eerste dat past; "iets anders" hoort pas na alles wat wél past. De families
+ *    zelf veranderen niet: een gegroepeerde lijst houdt `CATEGORIE_GROEPEN`, waarin Overig al achteraan zijn groep staat.
+ */
+export const CATEGORIEEN_IN_KEUZEVOLGORDE: readonly Categorie[] = [
+  ...CATEGORIEEN.filter((c) => c !== 'other'),
+  'other',
+];
