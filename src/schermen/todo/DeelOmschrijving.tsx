@@ -22,6 +22,9 @@ type Uitkomst = { readonly ok: boolean; readonly melding?: string };
  *    leest. Uitzetten kan altijd.
  *
  * ⚠️ `gesloten` is `null` zolang dat niet te zeggen is: dan biedt het niets aan.
+ *
+ * ⚠️ QS8-1062: de schakelaar staat in het menu van de rij (`open`). Een dichte rij zegt alleen in tekst wat de groep
+ *    leest, zodat een deling nooit onzichtbaar wordt (domeinregel 7).
  */
 /** De groep die de omschrijving nu leest, of `null`. Een deling in een gesloten groep leest niemand. */
 export function lezendeGroep(
@@ -40,12 +43,15 @@ export function DeelOmschrijving({
   gesloten,
   bezig,
   voer,
+  open,
 }: {
   readonly taak: Taak;
   readonly groepen: readonly Lijstgroep[];
   readonly gesloten: readonly string[] | null;
   readonly bezig: boolean;
   readonly voer: (handeling: () => Promise<Uitkomst>) => void;
+  /** Staat het menu van de rij open? */
+  readonly open: boolean;
 }) {
   const groepId = taak.shared_group_id;
   if (groepId === null || taak.omschrijving === null) return null;
@@ -57,6 +63,8 @@ export function DeelOmschrijving({
   if (dicht && !aan) return <Caption>{t('lijst.omschrijving_prive')}</Caption>;
 
   const naam = groep?.name ?? t('lijst.deel_aan_onbekend');
+  const stand = <Caption>{dicht ? t('lijst.omschrijving_prive') : t('lijst.omschrijving_zichtbaar', { groep: naam })}</Caption>;
+  if (!open) return aan || dicht ? stand : null;
 
   return (
     <Schakelregel
@@ -66,7 +74,7 @@ export function DeelOmschrijving({
       onPress={() => voer(() => deelOmschrijving(taak.id, aan ? null : groepId))}
       eersteRegel="caption"
     >
-      <Caption>{dicht ? t('lijst.omschrijving_prive') : t('lijst.omschrijving_zichtbaar', { groep: naam })}</Caption>
+      {stand}
     </Schakelregel>
   );
 }

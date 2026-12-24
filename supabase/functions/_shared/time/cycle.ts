@@ -328,3 +328,11 @@ export function cyclesUntil(clock: UserClock, deadline: IsoDate, at: Date): numb
 export function standaardHuddledag(clock: Pick<UserClock, 'weekStartDay'>): Weekday {
   return clock.weekStartDay;
 }
+
+/**
+ * Hoeveel dagen er nog in deze week zitten, vandaag meegeteld — QS8-1062. Op de laatste dag is dat 1; een dag na
+ * het einde 0.
+ */
+export function dagenOverInCyclus(cyclus: Pick<Cycle, 'endDate'>, vandaag: IsoDate): number {
+  return Math.max(0, daysBetween(vandaag, cyclus.endDate) + 1);
+}

@@ -3,10 +3,10 @@ import { StyleSheet, View } from 'react-native';
 import { getal, t, tAantal } from '../i18n';
 import { radius, space, useTheme } from '../theme';
 
-import { streakLabel } from './metrics';
 import { streepProcent, type Voortgang } from './paginakop-vorm';
 import { Pictogramknop } from './Pictogramknop';
-import { Caption, Eyebrow, Heading } from './Text';
+import { Reekschip } from './Reekschip';
+import { Eyebrow, Heading } from './Text';
 
 /**
  * De kop van een hoofdscherm: titel, een dunne voortgangsstreep eronder en
@@ -54,7 +54,7 @@ export function Paginakop({ titel, eyebrow, voortgang, reeks, meldingen, acties 
         </View>
         {heeftRechts ? (
           <View style={styles.rechts}>
-            {reeks === undefined || reeks === null ? null : <Caption>{streakLabel(reeks)}</Caption>}
+            {reeks === undefined || reeks === null ? null : <Reekschip reeks={reeks} />}
             {meldingen === undefined ? null : <MeldingenKnop {...meldingen} />}
             {acties}
           </View>

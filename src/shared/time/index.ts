@@ -32,6 +32,7 @@ export {
   cyclesBetween,
   existedBeforeCycle,
   cyclesUntil,
+  dagenOverInCyclus,
   groupPeriod,
   isWithinCycle,
   isWithinGrace,

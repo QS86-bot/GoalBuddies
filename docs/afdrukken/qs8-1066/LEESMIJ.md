@@ -8,6 +8,9 @@ woensdag 23-12-2026 11:00 in Amsterdam. De plaatjes zijn tot 256 kleuren terugge
 Het script staat ernaast: `docs/afdrukken/qs8-1066/maak-afdrukken.mjs <export> <uitmap> [scherm]`. Links en rechts zijn met
 hetzelfde script en dezelfde gegevens gemaakt.
 
+⚠️ Gemaakt vóór de merge van T1 (QS8-1062, #1100) in deze tak. Die geeft Vandaag drie zones, dus `vandaag-*` ziet er na die
+merge anders uit. Wat K08 en K40 eraan toevoegen (de weekviering, de antwoordknoppen onder een por) verandert daar niet door.
+
 ## Wat er te zien is
 
 | Bestand | Keuze | Wat er verandert |

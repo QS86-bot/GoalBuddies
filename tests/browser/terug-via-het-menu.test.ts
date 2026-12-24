@@ -100,10 +100,6 @@ async function stap(p: Pagina, wat: string): Promise<void> {
   if (soort === 'menu') {
     const naam = nl[waarde as keyof typeof nl];
     const link = p.getByRole('link', { name: naam, exact: true }).filter({ visible: true });
-    // Smal is het menu een uitklaprij (QS8-705): eerst openen.
-    if ((await link.count()) === 0) {
-      await p.getByRole('button', { name: `${nl['tab.navigatie']}:`, exact: false }).filter({ visible: true }).first().click();
-    }
     await link.first().click();
     return;
   }

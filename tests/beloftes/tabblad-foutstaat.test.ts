@@ -12,7 +12,7 @@ import { BREED_VANAF, MAX_INHOUDSBREEDTE, MENU_KOLOMBREEDTE, taakbalkVorm, TABBL
 vi.mock('../../src/lib/observability', () => ({ reportError: vi.fn() }));
 
 /**
- * Op een tabblad kan geen wit scherm ontstaan, en het menu is een rij knoppen — QS8-705.
+ * Op een tabblad kan geen wit scherm ontstaan, en het menu is een rij knoppen — QS8-705 (K01, QS8-1062: onderaan).
  *
  * ⚠️ **De belofte is "geen wit scherm op élk tabblad", en dat is een uitspraak
  *    over het geheel.** Een test op de groepentab alleen bewaakt het scherm waar
@@ -99,7 +99,7 @@ describe('geen wit scherm op een tabblad', () => {
 
 describe('het menu', () => {
   it('het breekpunt ligt op de kolombreedte plus de inhoud', () => {
-    expect(taakbalkVorm(BREED_VANAF - 1)).toBe('bovenrand');
+    expect(taakbalkVorm(BREED_VANAF - 1)).toBe('onderrand');
     expect(taakbalkVorm(BREED_VANAF)).toBe('zijkant');
     expect(BREED_VANAF).toBeGreaterThanOrEqual(MAX_INHOUDSBREEDTE + MENU_KOLOMBREEDTE);
   });

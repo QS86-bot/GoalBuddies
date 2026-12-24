@@ -48,6 +48,16 @@ export function Heading({ children, muted, ...rest }: Props) {
   );
 }
 
+/** Een getal dat meetelt in de kop (het reekschip, QS8-1062): 17/700, cijfers op gelijke breedte. */
+export function Reeksgetal({ children, ...rest }: Omit<Props, 'muted'>) {
+  const c = useTheme().colors;
+  return (
+    <RNText style={[styles.reeksgetal, { color: c.text }]} {...rest}>
+      {children}
+    </RNText>
+  );
+}
+
 /** Kop boven een blok of kaart. */
 export function Subheading({ children, muted, gecentreerd = false, ...rest }: Centreerbaar) {
   const c = useTheme().colors;
@@ -145,6 +155,7 @@ export function Veldlabel({ children, ...rest }: Omit<Props, 'muted'>) {
 }
 
 const styles = StyleSheet.create({
+  reeksgetal: { fontSize: 17, fontWeight: '700', fontVariant: ['tabular-nums'] },
   gecentreerd: { textAlign: 'center' },
   doorgestreept: { textDecorationLine: 'line-through' },
   heading: { fontSize: 26, fontWeight: '700', lineHeight: 32 },
