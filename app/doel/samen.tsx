@@ -1,5 +1,6 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useMemo, useRef, useState } from 'react';
+import { z } from 'zod';
 
 import { clientEnv } from '@/lib/env';
 import { useProfiel } from '@/modules/auth';
@@ -40,6 +41,7 @@ import {
   Caption,
   Card,
   Deelknop,
+  EmptyState,
   OntdekGroepKaart,
   Screen,
   Subheading,
@@ -115,11 +117,8 @@ export default function Samen() {
   return <SamenScherm key={bezoek} />;
 }
 
-function SamenScherm() {
-  const { doel, groep: gevraagd } = useLocalSearchParams<{ doel?: string; groep?: string }>();
-  const router = useRouter();
-
-  const doelId = doel ?? '';
+/** Wat het scherm over dit doel leest: de groepen (en of het doel bestaat) en de deelstand. */
+function useSamenLading(doelId: string) {
   const { data, loading, error, herlaad } = useAsync(
     doelId === '' ? null : () => laad(doelId),
     [doelId],
@@ -127,6 +126,16 @@ function SamenScherm() {
 
   // Eén keer gelezen voor de groepen én de buddyzoek-kaart: allebei hangen ze aan hetzelfde antwoord (QS8-977).
   const lading = useDeelstand(doelId, herlaad);
+
+  return { data, loading, error, herlaad, lading };
+}
+
+function SamenScherm() {
+  const { doel, groep: gevraagd } = useLocalSearchParams<{ doel?: string; groep?: string }>();
+  const router = useRouter();
+
+  const doelId = doel ?? '';
+  const { data, loading, error, herlaad, lading } = useSamenLading(doelId);
 
   // ⚠️ `replace` en geen `push`: terugtikken naar het scherm dat net een doel
   //    heeft aangemaakt, levert bij een tweede druk een tweede doel op.
@@ -139,9 +148,17 @@ function SamenScherm() {
   //    elke render opnieuw. Vast zolang de geladen groepen dezelfde zijn.
   const mijneGroepen = useMemo(() => new Set((data?.mijne ?? []).map((g) => g.id)), [data]);
 
+  if (doelId === '' || data?.doelBestaat === false) return <ZonderDoel />;
+
+  // ⚠️ QS8-1055: de twee kaarten hieronder wachten op de eerste lading, anders staan ze even onder een
+  //    doel dat niet bestaat. Na een mislukte lading staan ze er wel, zoals voorheen.
+  const eersteLading = loading && data === undefined;
+
   return (
     <Screen title={t('samen.titel')} eyebrow={t('samen.eyebrow')} terug={{ naar: '/' }}>
-      {lading.stand?.antwoord === null ? <GevoeligheidsVraag goalId={doelId} onGewijzigd={lading.herlaad} /> : null}
+      {!eersteLading && lading.stand?.antwoord === null ? (
+        <GevoeligheidsVraag goalId={doelId} onGewijzigd={lading.herlaad} />
+      ) : null}
 
       <AsyncView
         loading={loading}
@@ -177,7 +194,7 @@ function SamenScherm() {
            nog geen groep heeft — precies wie onbekenden zoekt — zag deze kaart
            dus nooit. Elk onderdeel klopte, de keten liep niet (regel 18, vraag 5).
       */}
-      {doelId === '' ? null : <Buddyzoek doelId={doelId} mijneGroepen={mijneGroepen} lading={lading} />}
+      {eersteLading ? null : <Buddyzoek doelId={doelId} mijneGroepen={mijneGroepen} lading={lading} />}
 
       {/*
         ⚠️ Buiten de `AsyncView`, en dat is de belofte en geen opmaak. Zie de kop:
@@ -192,22 +209,50 @@ function SamenScherm() {
 }
 
 /**
+ * Geen doel om te delen: zonder `?doel=`, of met een doel dat niet (meer) bestaat — QS8-1055.
+ *
+ * ⚠️ Vóór dit scherm bleef het zonder parameter eeuwig laden (`useAsync(null)` blijft op "laden"), en
+ *    bij een onbekend doel bood het de groepen aan met een koppelknop die nooit kan slagen.
+ */
+function ZonderDoel() {
+  const router = useRouter();
+
+  return (
+    <Screen title={t('samen.titel')} terug={{ naar: '/' }}>
+      <EmptyState
+        symbool="onbekend"
+        title={t('samen.geen_doel_titel')}
+        body={t('samen.geen_doel_tekst')}
+        action={{ label: t('samen.naar_doelen'), onPress: () => router.replace('/doelen') }}
+      />
+    </Screen>
+  );
+}
+
+/**
  * ⚠️ Het type komt van `fetchMijnGroepen()` zelf en is hier niet overgetypt. Die
  *    functie cast haar negen kolommen naar de volledige rij, en een eigen,
  *    smaller type ernaast zou dat verschil verbergen in plaats van het te dragen.
  */
 interface Geladen {
+  /** `false` als er geen doel met dit id te lezen is; dan toont het scherm {@link ZonderDoel}. */
+  readonly doelBestaat: boolean;
   readonly mijne: Awaited<ReturnType<typeof fetchMijnGroepen>>;
   readonly gekoppeld: readonly DoelGroep[];
 }
 
 async function laad(goalId: string): Promise<Geladen> {
-  const [mijne, gekoppeld] = await Promise.all([
+  // ⚠️ `?doel=abc` is geen doel en geen storing: Postgres zou er 22P02 op geven, en dan staat er
+  //    "probeer het opnieuw" bij iets dat nooit lukt.
+  if (!z.guid().safeParse(goalId).success) return { doelBestaat: false, mijne: [], gekoppeld: [] };
+
+  const [doel, mijne, gekoppeld] = await Promise.all([
+    fetchDoel(goalId),
     fetchMijnGroepen(),
     fetchGroepenVanDoel(goalId),
   ]);
 
-  return { mijne, gekoppeld };
+  return { doelBestaat: doel !== null, mijne, gekoppeld };
 }
 
 /**
