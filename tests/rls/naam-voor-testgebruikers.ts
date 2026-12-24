@@ -72,10 +72,26 @@ function draai(sql: string): void {
   });
 }
 
+/**
+ * ⚠️ **Zwijgt als psql niet kan, en dat is met opzet** — dezelfde afspraak als `registerVanDatabase()` in
+ *    `globaal.ts`. Is de database onbereikbaar of de host geweigerd, dan meldt `stackBeschikbaarOfFaal()` dat
+ *    met de juiste oorzaak. Wierp de fixture hier, dan stond zijn melding vóór die van de stack, met de
+ *    verkeerde oorzaak erboven (QS8-268). 📏 Zo gemeten: `tests/beloftes/dotenv-opent-het-slot-niet.test.ts`
+ *    werd daarop rood in CI. Een geslaagde verbinding met een mislukte installatie blijft luid: dan valt elke
+ *    test die een lid maakt om op `naam_ontbreekt`.
+ */
+function probeer(sql: string): void {
+  try {
+    draai(sql);
+  } catch {
+    return;
+  }
+}
+
 export function installeerNaamfixture(): void {
-  draai(INSTALLEER);
+  probeer(INSTALLEER);
 }
 
 export function verwijderNaamfixture(): void {
-  draai(VERWIJDER);
+  probeer(VERWIJDER);
 }
