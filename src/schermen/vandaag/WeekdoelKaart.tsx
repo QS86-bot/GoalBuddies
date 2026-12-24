@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -97,6 +98,8 @@ type KaartProps = {
    * dezelfde reden als `ingediendNiveau`: een plek die de kaart neerzet, mag dit niet vergeten.
    */
   readonly zonderBeoordelaar: boolean;
+  /** De kaart staat in het blok "Wacht nog op je buddy", dat zijn eigen knop naar het doel heeft (K24). */
+  readonly zonderDeelknop?: boolean;
   /**
    * Wélke dagen deze week al zijn afgevinkt — QS8-253, en sinds QS8-301 de
    * dagen zelf in plaats van alleen hun aantal.
@@ -467,11 +470,35 @@ export function WeekdoelKaart(p: KaartProps) {
       <VragenBlok k={k} />
       <AfrondFormulier k={k} />
       {k.fout !== null && !k.open && k.afgerond ? <Caption danger>{k.fout}</Caption> : null}
-      {k.open || !['pending', 'approved'].includes(weekdoel.status) ? null : (
-        <DeelLater weeklyGoalId={weekdoel.id} />
+      {zonderBuddy(p) ? (
+        <DeelMetGroep p={p} />
+      ) : (
+        <>
+          {k.open || !['pending', 'approved'].includes(weekdoel.status) ? null : (
+            <DeelLater weeklyGoalId={weekdoel.id} />
+          )}
+          <KaartKnoppen p={p} k={k} />
+        </>
       )}
-      <KaartKnoppen p={p} k={k} />
     </Card>
+  );
+}
+
+/** Een ingediende week waar nu niemand is die hem kan bevestigen (QS8-1035). */
+function zonderBuddy(p: KaartProps): boolean {
+  return p.zonderBeoordelaar && p.weekdoel.status === 'pending';
+}
+
+/**
+ * ⚠️ **K24 (QS8-1067): één knop, en die doet wat de zin zegt.** Zonder buddy helpt opnieuw indienen niet en delen met
+ *    je groep evenmin; wat helpt is het doel weer met een groep delen, en dat doe je op het doel. In het blok "Wacht nog
+ *    op je buddy" staat die knop er al onder (QS8-1017), dus daar laat de kaart hem weg (`zonderDeelknop`).
+ */
+function DeelMetGroep({ p }: { readonly p: KaartProps }) {
+  const router = useRouter();
+  if (p.zonderDeelknop === true) return null;
+  return (
+    <Button onPress={() => router.push(`/doel/${p.weekdoel.goal_id}`)}>{t('weekdoel.delen_met_groep')}</Button>
   );
 }
 

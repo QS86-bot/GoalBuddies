@@ -23,7 +23,7 @@ export const en: Record<Sleutel, string> = {
   'systeembericht.milestone_done': '{naam} reached a milestone.',
   'systeembericht.goal_completed': '{naam} completed a goal.',
   'systeembericht.commitment_unlocked': '{naam} unlocked a reward.',
-  'systeembericht.commitment_due': 'The stake {naam} set for themselves has come due.',
+  'systeembericht.commitment_due': 'The agreement {naam} set for themselves is up now.',
   'systeembericht.deadline_requested': '{naam} is asking the group to move a target date.',
   'systeembericht.group_sleeping': 'This group has gone quiet. One message wakes it up again.',
   'systeembericht.chain_milestone': 'The Chain of this group now counts {aantal} links.',
@@ -127,29 +127,28 @@ export const en: Record<Sleutel, string> = {
 
   'commitment.penalty.set.titel': 'Set',
   'commitment.penalty.set.uitleg':
-    'This comes into effect if your target date passes while the goal is not done. ' +
-    'Missing a week does nothing to it.',
-  'commitment.penalty.due.titel': 'Due',
+    'This takes effect if your target date passes and the goal isn\'t done. Missing a week doesn\'t change it.',
+  'commitment.penalty.due.titel': 'Up now',
   'commitment.penalty.due.uitleg':
     'Your target date has passed. The group you chose can read this now.',
   'commitment.penalty.due.uitleg_groep_verlaten':
     'Your target date has passed. The group you had chosen will not see this as long as you are not a member.',
-  'commitment.penalty.resolved.titel': 'Settled',
-  'commitment.penalty.resolved.uitleg': 'This stake has been paid.',
+  'commitment.penalty.resolved.titel': 'Done',
+  'commitment.penalty.resolved.uitleg': 'You kept this agreement.',
   'commitment.penalty.cancelled.titel': 'Expired',
   'commitment.penalty.cancelled.uitleg':
-    'You finished your goal, so this stake will not come into effect.',
+    'You finished your goal, so this agreement won\'t take effect.',
 
   'getuigenis.titel': 'You are the witness',
   'getuigenis.uitleg':
-    'These people named you as the witness to their stake. Their target date has ' +
-    'passed.',
-  'getuigenis.van': "{naam}'s stake",
-  'getuigenis.afgehandeld': 'Settled',
-  'getuigenis.verschuldigd': 'Due',
+    'These people chose you as the witness to an agreement. Their target date has passed.',
+  'getuigenis.van': '{naam} has an agreement with you as witness: {tekst}',
+  'getuigenis.herinner': 'Give {naam} a friendly reminder.',
+  'getuigenis.afgehandeld': 'Done',
+  'getuigenis.verschuldigd': 'Up now',
 
   'commitment.onbekend.titel': 'Unknown',
-  'commitment.onbekend.uitleg': 'The state of this arrangement cannot be determined.',
+  'commitment.onbekend.uitleg': 'The state of this agreement can\'t be determined.',
 
   'commitment.fout.geen_begunstigde':
     'First pick who the witness is: a group or one person.',
@@ -160,31 +159,31 @@ export const en: Record<Sleutel, string> = {
     'An agreement on a team share can only have your team or a teammate as its witness. ' +
     'And a team can only witness a team share. Choose another witness.',
   'commitment.fout.intrekken': 'Withdrawing did not work.',
-  'commitment.fout.laden': 'The reward and penalty could not be loaded.',
+  'commitment.fout.laden': 'The reward and the agreement couldn\'t be loaded.',
   'stuurloos.kop': 'Your witness is gone',
   'stuurloos.uitleg':
-    'The person you named as your witness has closed their account. Your stake is still open. Name someone else, or settle it if you have kept to it.',
+    'The person you named as your witness has closed their account. Your agreement is still open. Name someone else, or mark it done if you\'ve kept it.',
   'stuurloos.kop_groep': 'You are no longer in your witness group',
   'stuurloos.uitleg_groep':
-    'Your stake is still open, but you are no longer a member of the group you chose as your witness. As long as that is the case, that group will not see it. Name someone else, or settle it if you have kept to it.',
+    'Your agreement is still open, but you\'re no longer a member of the group you chose as your witness. As long as that\'s the case, that group won\'t see it. Name someone else, or mark it done if you\'ve kept it.',
   'stuurloos.wie': 'Who watches from now on?',
   'stuurloos.aanwijzen': 'Name this person',
   'stuurloos.kies_eerst': 'First pick who watches from now on.',
   'stuurloos.niemand':
     'There is nobody in your groups to name right now. Once someone joins, you can do it here.',
-  'stuurloos.afwikkelen': 'I have kept to it',
-  'stuurloos.zeker': 'Settle this stake?',
+  'stuurloos.afwikkelen': 'I\'ve kept it',
+  'stuurloos.zeker': 'Mark this agreement as done?',
   'stuurloos.afwikkelen_uitleg':
-    'You are recording that you kept to your stake. There is no witness left to confirm it, so this rests on your word alone. It cannot be undone.',
-  'stuurloos.ja_afwikkelen': 'Yes, settle it',
+    'This notes that you kept your agreement. There\'s no witness left to confirm it, so it rests on your word alone. It can\'t be undone.',
+  'stuurloos.ja_afwikkelen': 'Yes, mark it done',
   'stuurloos.terug': 'Back',
   'commitment.fout.herstel': 'That did not work. Please try again.',
   'commitment.herstel.heeft_getuige':
-    'This stake still has a witness. You can only hand it over once your witness has closed their account.',
+    'This agreement still has a witness. You can only hand it over once your witness has closed their account.',
   'commitment.herstel.niet_verschuldigd':
-    'This stake is not due yet. While that is the case, you can simply withdraw it.',
+    'This agreement isn\'t up yet. Until then, you can simply withdraw it.',
   'commitment.herstel.getuige_leest_hem_niet':
-    'This person cannot see your stake, because you are no longer in the team. Settle it if you have kept to it.',
+    'This person can\'t see your agreement, because you\'re no longer in the team. Mark it done if you\'ve kept it.',
   'commitment.herstel.geen_groepsgenoot':
     'You can only pick someone you share a group with.',
   'commitment.herstel.niet_jezelf': 'You cannot be your own witness.',
@@ -226,10 +225,7 @@ export const en: Record<Sleutel, string> = {
 
   'bevestiging.doel_afronden.titel': 'Complete this goal?',
   'bevestiging.doel_afronden.uitleg':
-    'Every group this goal is linked to gets a message that you completed it, and a chat ' +
-    'message cannot be taken back. Finish on time and your reward is released and a penalty ' +
-    'you had set expires. Finish after the target date and your reward lapses while your ' +
-    'penalty stands: it becomes due. This cannot be undone.',
+    'Every group this goal is linked to gets a message that you completed it, and a chat message can\'t be taken back. Finish on time and your reward is released and an agreement you\'d set expires. Finish after the target date and your reward lapses while your agreement stands: it\'s up then. This can\'t be undone.',
   'bevestiging.doel_afronden.knop': 'Complete',
 
   'viering.weekdoel.titel': 'Your week is confirmed',
@@ -303,7 +299,8 @@ export const en: Record<Sleutel, string> = {
   'weekdoel.vloer_gehaald': 'Floor reached',
   'weekdoel.gehaald': 'Done',
   'weekdoel.wacht_op_buddy': '{wat}: waiting for your buddy',
-  'weekdoel.niemand_kan_goedkeuren': '{wat}: nobody can approve this right now',
+  'weekdoel.niemand_kan_goedkeuren': '{wat}. Share it with a group so a buddy can confirm it.',
+  'weekdoel.delen_met_groep': 'Share with a group',
   'weekdoel.wacht_op_bevestigingen': '{wat}: {gedaan} of {nodig} confirmed',
 
   'paginakop.voortgang': 'Progress',
@@ -649,10 +646,9 @@ export const en: Record<Sleutel, string> = {
   'deadlineverzoek.akkoord': 'Agreed',
   'deadlineverzoek.liever_niet': 'Rather not',
   'deadlineverzoek.straf_staat_erop':
-    'This goal carries a penalty its owner set for themselves. If you agree, the date on '+
-    'which it falls due moves along with it.',
+    'This goal carries an agreement its owner set for themselves. If you agree, the date it comes up moves along with it.',
   'deadlineverzoek.straf_onbekend':
-    'We could not check whether this goal carries a penalty.',
+    'We couldn\'t check whether this goal carries an agreement.',
   'koppel.ontkoppel': 'Stop sharing with this group',
   'koppel.titel': 'Share your goal with this group',
   'koppel.uitleg_beschermd': 'As long as you link nothing, nobody here sees what you are working on. Linking shares the title, your milestone progress, your submitted and approved weeks and your current streak. Your notes and photos only while a week is waiting for a verdict, or when you share one yourself. Not your personal point total. The app does not show the group a missed or carried week, unless this group sees more of you (Settings, under Privacy and groups). Then it also sees whether you have ticked off or submitted something this week, whether you have a breather and whether a week pass was used after a missed week. It then sees your level and XP too. The group does see a streak that stands at zero. If the group has a leaderboard, the points you earn in this group can appear there. You can always undo it.',
@@ -934,11 +930,11 @@ export const en: Record<Sleutel, string> = {
   'meldingsoort.approval_request': 'A buddy is waiting on your review',
   'meldingsoort.approval_received': 'Someone approved your week',
   'meldingsoort.cycle_summary': 'Your week in review',
-  'meldingsoort.commitment_witness': "A stake you're a witness to",
+  'meldingsoort.commitment_witness': 'An agreement you\'re a witness to',
   'meldingsoort.por_received': 'Notify me about nudges',
   'meldingsoort.por_alleen_direct': 'Only works with Right away.',
   'meldingsoort.getuige_uitleg':
-    "You'll still see the stake under Witness statements; you just won't be notified.",
+    'You\'ll still see the agreement under Witness statements; you just won\'t be notified.',
   'meldingsrust.titel': 'How do you get group news?',
   'meldingsrust.uitleg':
     'Whether you get group news is a separate setting. Here you only choose how it arrives. ' +
@@ -1197,7 +1193,7 @@ export const en: Record<Sleutel, string> = {
   'samen.eyebrow': 'Your goal is set',
   'samen.uitleg': 'A goal someone else knows about is a goal you keep. Link it to a group, or skip. You can always do it later.',
   'samen.leeg_titel': 'You do not have a group yet',
-  'samen.leeg_tekst': 'Create one and send the link to anyone you\u2019d like to join. Or skip: the app works fine solo.',
+  'samen.leeg_tekst': 'Create one and send the link to one or two people you trust. With a buddy, you reach your goal more often.',
   'samen.nieuwe_groep': 'Create a group',
   'samen.overslaan': 'Not right now',
   'samen.klaar': 'Done',
@@ -1555,9 +1551,7 @@ export const en: Record<Sleutel, string> = {
     'You share this goal with a group, so you do not move the date on your own. ' +
     'Ask your buddies to agree, with a short explanation.',
   'doel.straf_staat_open':
-    'You set a penalty on this goal yourself, so you cannot push the deadline ' +
-    'back. Bringing it forward is fine. If you no longer want the penalty, ' +
-    'you can withdraw it.',
+    'You set an agreement on this goal yourself, so you can\'t push the deadline back. Bringing it forward is fine. If you no longer want the agreement, you can withdraw it.',
 
   'doel.recent_ontkoppeld':
     'You just unlinked this goal from a group. You can set the date yourself seven days after that.',
@@ -1582,10 +1576,9 @@ export const en: Record<Sleutel, string> = {
   'doel.heeft_punten':
     'Points have already been booked on this goal. Archive it instead of deleting it.',
   'doel.commitment_in_werking':
-    'Your reward or penalty has already come into effect. Archive this goal instead of deleting it.',
+    'Your reward or agreement has already taken effect. Archive this goal instead of deleting it.',
   'doel.heeft_commitment':
-    'You attached a reward or penalty to this goal. That stays in your history, ' +
-    'even if you withdraw it. Archive this goal instead of deleting it.',
+    'You attached a reward or agreement to this goal. That stays in your history, even if you withdraw it. Archive this goal instead of deleting it.',
 
   'doel.reeks_laden': 'Your streak could not be loaded.',
   'doel.weekpassen_laden': 'Your week passes could not be loaded.',
@@ -1896,13 +1889,13 @@ export const en: Record<Sleutel, string> = {
   'commitmentspoor.verberg': 'Hide the trail',
   'commitmentspoor.leeg_titel': 'No events yet',
   'commitmentspoor.leeg_tekst':
-    'As soon as something happens to this commitment, it shows up here. Only you can see this.',
+    'As soon as something happens to this agreement, it shows up here. Only you can see this.',
   'commitmentspoor.created': 'Created',
   'commitmentspoor.confirmed': 'Confirmed by you',
   'commitmentspoor.edited': 'Changed',
-  'commitmentspoor.triggered': 'Became due',
+  'commitmentspoor.triggered': 'Came up',
   'commitmentspoor.posted': 'Shared with the group',
-  'commitmentspoor.resolved': 'Settled',
+  'commitmentspoor.resolved': 'Done',
   'commitmentspoor.cancelled': 'Withdrawn',
   'doelbewerken.titel': 'Edit goal',
   'doelbewerken.eyebrow': 'Your goal',
@@ -1952,12 +1945,12 @@ export const en: Record<Sleutel, string> = {
   'titelvraag.uitleg_liever_niet': 'You are changing the title, so we are asking this again. Your previous answer was "I would rather not say". Other users cannot see your answer.',
   'titelvraag.groepen': 'This goal is in {groepen}. Members see the new title as soon as you save. After that you choose for each group whether this goal stays there.',
   // QS8-982 (V5)
-  'strafvraag.straf.kop': 'This goal already has a penalty',
+  'strafvraag.straf.kop': 'This goal already has an agreement',
   'strafvraag.straf.uitleg': 'You said this goal is about your health or an addiction. If you miss your target date, {getuige} can read your name and this text:',
-  'strafvraag.straf.vraag': 'Do you want to keep your penalty as it is?',
-  'strafvraag.straf.geen_reactie': 'If you choose nothing, your penalty stays in force.',
-  'strafvraag.straf.houden': 'I keep my penalty as it is',
-  'strafvraag.straf.intrekken': 'I withdraw my penalty',
+  'strafvraag.straf.vraag': 'Do you want to keep your agreement as it is?',
+  'strafvraag.straf.geen_reactie': 'If you choose nothing, your agreement stays in place.',
+  'strafvraag.straf.houden': 'I\'ll keep my agreement as it is',
+  'strafvraag.straf.intrekken': 'I\'ll withdraw my agreement',
   'strafvraag.belofte.kop': 'This goal already has a weekly promise',
   'strafvraag.belofte.uitleg': 'You said this goal is about your health or an addiction. If you do not keep your promise, {getuige} can read your name and this text:',
   'strafvraag.belofte.vraag': 'Do you want to keep your weekly promise as it is?',
@@ -2011,9 +2004,7 @@ export const en: Record<Sleutel, string> = {
   'deadline.nog_tekens_meer': '{aantal} characters to go.',
   'deadline.lang_genoeg': 'Long enough.',
   'deadline.straf_wordt_zichtbaar':
-    'Your group sees that this goal carries a penalty as soon as you send this request, and '+
-    'keeps seeing that for as long as you share the goal with them. What the penalty says is '+
-    'not shared by this request.',
+    'Your group sees that this goal carries an agreement as soon as you send this request, and keeps seeing that for as long as you share the goal with them. This request doesn\'t share what your agreement says.',
   'deadline.versturen': 'Send request',
   'deadline.vastleggen': 'Save',
   'deadline.annuleren': 'Cancel',
@@ -2025,31 +2016,29 @@ export const en: Record<Sleutel, string> = {
   'commitment.geen_afrekening': 'The app settles nothing. This is only kept on record.',
 
   'beloning.jouw': 'Your reward',
-  'beloning.vastgelegd_op': 'Recorded on {datum}.',
+  'beloning.vastgelegd_op': 'Saved on {datum}.',
   'beloning.kop': 'Reward',
   'beloning.uitleg': 'What will you treat yourself to if this works? Optional, but it helps.',
   'beloning.veld': 'My reward',
   'beloning.voorbeeld': 'A weekend away without a laptop',
   'beloning.vastleggen': 'Save',
 
-  'straf.jouw': 'Your penalty',
+  'straf.jouw': 'Your agreement',
   'straf.intrekken': 'Withdraw',
   'straf.begunstigde.groep': 'Witness: the group {groep}',
   'straf.begunstigde.persoon': 'Witness: {naam}',
   'straf.begunstigde.groep_onzichtbaar':
-    'Witness: a group you are no longer a member of. As long as that is the case, that group will not see your penalty.',
+    'Witness: a group you\'re no longer a member of. As long as that\'s the case, that group won\'t see your agreement.',
   'straf.begunstigde.persoon_onzichtbaar':
-    'Witness: someone you no longer share a group with. As long as that stays so, they will not see your penalty.',
+    'Witness: someone you no longer share a group with. As long as that\'s the case, they won\'t see your agreement.',
   'straf.begunstigde.fout': 'The witness could not be loaded.',
-  'straf.kop': 'Penalty',
+  'straf.kop': 'Agreement',
   'straf.geen_groep':
-    'A penalty needs a witness: a group, or one person you share a group with. You are not ' +
-    'in any group yet, so start there.',
+    'An agreement needs a witness: a group, or one person you share a group with. You\'re not in any group yet, so start there.',
   'straf.naar_groepen': 'Go to your groups',
   'straf.datum_voorbij':
-    'This goal\u2019s target date has passed, so a penalty would apply straight away. Move your ' +
-    'target date first if you still want to work on it.',
-  'straf.zeker': 'Are you sure?',
+    'This goal’s target date has passed, so an agreement would apply straight away. Move your target date first if you still want to work on it.',
+  'straf.zeker': 'Set this agreement?',
   'straf.bevestig_uitleg':
     'If {groep} gets to see this, it is because your target date passed without your goal ' +
     'being done.',
@@ -2057,35 +2046,33 @@ export const en: Record<Sleutel, string> = {
   'straf.tot_dan':
     'Until that moment nobody sees this, not even your witness. You can withdraw it as long ' +
     'as it has not taken effect.',
-  'straf.ja_vastleggen': 'Yes, record this',
+  'straf.ja_vastleggen': 'Yes, set agreement',
   'straf.terug': 'Back',
   'straf.uitleg':
-    'What happens if you do not make your target date? Optional, and you can withdraw it as ' +
-    'long as it has not taken effect.',
+    'What happens if you don\'t make your target date? Optional, and you can withdraw the agreement as long as it hasn\'t taken effect.',
   'straf.geen_geld':
     'The app settles nothing and handles no money. You record here what you agree with your ' +
     'group; carrying it out is up to you.',
-  'straf.veld': 'My penalty',
+  'straf.veld': 'My agreement',
   'straf.voorbeeld': 'I treat the group to dinner',
-  'straf.welke_groep': 'Which group benefits?',
-  'straf.wie_getuige': 'Who is the witness?',
+  'straf.welke_groep': 'Which group is your witness?',
+  'straf.wie_getuige': 'Who is your witness?',
   'straf.een_groep': 'A whole group',
   'straf.een_persoon': 'One person',
-  'straf.welke_persoon': 'Who benefits?',
-  'straf.kies_groep_eerst': 'First pick which group benefits.',
-  'straf.kies_persoon_eerst': 'First pick who benefits.',
+  'straf.welke_persoon': 'Who is your witness?',
+  'straf.kies_groep_eerst': 'First pick which group is your witness.',
+  'straf.kies_persoon_eerst': 'First pick who your witness is.',
   'straf.persoon_uitleg':
-    'Until your target date passes, this person sees nothing. After that they may read your ' +
-    'penalty and get a notification about it, unless they have turned that kind off.',
+    'Until your target date passes, this person sees nothing. After that they may read your agreement and get a notification about it, unless they\'ve turned that kind off.',
   'straf.verder': 'Continue',
   'straf.jouw_groep': 'your group',
   // QS8-698, Quinten's decision of 20-11-2026: three fixed rules and one button, in the weekly-promise form.
-  'straf.team.kop': 'Read this before you confirm this penalty',
+  'straf.team.kop': 'Read this before you set this agreement',
   'straf.team.haal_niet_groep':
     'If you miss your target date, your colleagues in {groep} will see this agreement with your name on it.',
   'straf.team.haal_niet_persoon':
     'If you miss your target date, {naam} can read this agreement with your name on it.',
-  'straf.team.gevolg': 'The consequence: {tekst}',
+  'straf.team.gevolg': 'The agreement: {tekst}',
   'straf.team.wie_groep':
     'Your colleagues in {groep} see your name and this text. That includes colleagues who join the team later.',
   'straf.team.wie_persoon': '{naam} sees your name and this text, and nobody else.',
@@ -2093,7 +2080,7 @@ export const en: Record<Sleutel, string> = {
     'This only becomes visible once your target date has passed and your goal is still not done. Until then nobody sees this, not {wie} either.',
   'straf.team.collegas': 'your colleagues',
   'straf.team.niet_zien':
-    'Which goal it is is not in this agreement. So do not put that goal in your penalty text yourself.',
+    'Which goal it is isn\'t in this agreement. So don\'t put that goal in your text yourself.',
   'straf.team.intrekken':
     'You can withdraw it until your target date has passed. After that the agreement stays in place. No money is ever involved.',
 
@@ -2107,9 +2094,7 @@ export const en: Record<Sleutel, string> = {
   'belofte.verwijzing.sluit': 'Not now',
   'belofte.titel': 'Weekly promise',
   'belofte.uitleg':
-    'Promise that you will complete at least one of this goal\u2019s weekly goals this week, with a ' +
-    'consequence you choose yourself if you do not. Only your witness can ever see it, and only if ' +
-    'you do not keep your promise.',
+    'Promise that you\'ll complete at least one of this goal’s weekly goals this week, and choose yourself what you\'ll do if you don\'t. Only your witness can ever see it, and only if you don\'t keep your promise.',
   'belofte.geen_getuige_titel': 'No witness yet',
   'belofte.geen_getuige':
     'A weekly promise needs a witness: a group you are in, or one person you share such a group ' +
@@ -2119,7 +2104,7 @@ export const en: Record<Sleutel, string> = {
   'belofte.datum_voorbij':
     'This goal’s target date has passed. Move your target date on the goal screen first if ' +
     'you are still working on it.',
-  'belofte.doelstraf': 'This goal already has a penalty. While it stands, you cannot add a weekly promise.',
+  'belofte.doelstraf': 'This goal already has an agreement. While it stands, you can\'t add a weekly promise.',
   'belofte.deze_week_al': 'Your promise for this week is already set. Next week you can make a new one.',
   'belofte.veld': 'What will you do if you do not keep your promise?',
   'belofte.voorbeeld': 'I buy my group a coffee',
@@ -2129,7 +2114,7 @@ export const en: Record<Sleutel, string> = {
   'belofte.kies_groep_eerst': 'First choose which group is your witness.',
   'belofte.kies_persoon_eerst': 'First choose who your witness is.',
   'belofte.bevestig_kop': 'Read this before you promise',
-  'belofte.bevestig_gevolg': 'The consequence: {tekst}',
+  'belofte.bevestig_gevolg': 'Your agreement: {tekst}',
   'belofte.bevestig_periode': 'The week: from {start} up to and including {einde}. Your promise starts now.',
   'belofte.bevestig_wanneer':
     'If you miss one of this goal\u2019s weekly goals that week without a week pass, and complete ' +
@@ -2149,14 +2134,14 @@ export const en: Record<Sleutel, string> = {
     'Your promise applies to this week. After the week ends, the app checks whether you kept it.',
   'belofte.stand.due.titel': 'In effect',
   'belofte.stand.due.uitleg': 'You did not keep this promise. Your witness can read it now.',
-  'belofte.stand.resolved.titel': 'Settled',
-  'belofte.stand.resolved.uitleg': 'This promise has been settled.',
+  'belofte.stand.resolved.titel': 'Done',
+  'belofte.stand.resolved.uitleg': 'This promise is done.',
   'belofte.stand.cancelled.titel': 'Lapsed',
   'belofte.stand.cancelled.uitleg': 'This promise will no longer take effect.',
   'belofte.fout.laden': 'The details for your promise could not be loaded.',
   'belofte.fout.week_voorbij': 'Your week has ended in the meantime. Go back and confirm the new week.',
   'belofte.fout.startdag': 'Your week start has changed in the meantime. Refresh the screen and try again.',
-  'belofte.fout.doelstraf': 'This goal already has a penalty. While it stands, you cannot add a weekly promise.',
+  'belofte.fout.doelstraf': 'This goal already has an agreement. While it stands, you can\'t add a weekly promise.',
   'belofte.fout.plafond':
     'You already have three running weekly promises. A new one can start once one has ended or been withdrawn.',
   'belofte.fout.al_deze_week': 'This goal already has a promise for this week.',
@@ -2169,10 +2154,10 @@ export const en: Record<Sleutel, string> = {
     'until then you can still withdraw it.',
   'belofte.vorige_kop': 'Your promise from a previous week',
   'straf.belofte_nog_open':
-    "You didn't keep a weekly promise on this goal, so this goal can't take a penalty anymore.",
+    'You didn\'t keep a weekly promise on this goal, so this goal can\'t take an agreement anymore.',
   'straf.na_de_belofte':
-    "A weekly promise is running on this goal. While it runs, you can't add a penalty.",
-  'straf.belofte_loopt': 'This goal has a weekly promise running. While it runs, you cannot add a penalty.',
+    'A weekly promise is running on this goal. While it runs, you can\'t add an agreement.',
+  'straf.belofte_loopt': 'This goal has a weekly promise running. While it runs, you can\'t add an agreement.',
   'belofte.niet_gevonden_titel': 'Goal not found',
   'belofte.niet_gevonden': 'This goal does not exist or is not yours.',
 
@@ -2196,16 +2181,16 @@ export const en: Record<Sleutel, string> = {
   'belofte.ingetrokken_melding': 'Your promise has been withdrawn.',
 
   // QS8-814
-  'straf.intrekken_kop': 'Withdraw your penalty?',
+  'straf.intrekken_kop': 'Withdraw your agreement?',
   'straf.intrekken_gevolg':
-    'Your penalty lapses and will not take effect, not even if you miss your target date.',
+    'Your agreement lapses and won\'t take effect, not even if you miss your target date.',
   'straf.intrekken_getuige': 'Your witness will not see any of this: no message and no notification.',
   'straf.intrekken_uitstel':
-    'The group you asked for more time will then no longer see that this goal carries a penalty.',
-  'straf.intrekken_ja': 'Yes, withdraw my penalty',
+    'The group you asked for more time will then no longer see that this goal carries an agreement.',
+  'straf.intrekken_ja': 'Yes, withdraw my agreement',
   'straf.intrekken_nee': 'No, keep it',
   'straf.intrekken_uitslag': 'See the outcome',
-  'straf.fout.al_afgegaan': 'This penalty can no longer be withdrawn: it has been decided in the meantime.',
+  'straf.fout.al_afgegaan': 'This agreement can no longer be withdrawn: it\'s been decided in the meantime.',
 
   // ---------------------------------------------------------------------------
   // Completing, archiving and replanning — QS8-83, QS8-32 and QS8-96
@@ -2256,8 +2241,7 @@ export const en: Record<Sleutel, string> = {
     'Adjust the milestones to what does fit. Better a goal you reach than a plan that made ' +
     'sense in March.',
   'herplannen.let_op_straf':
-    'Note: you have set a penalty on this goal. It takes effect if your target date passes ' +
-    'without the goal being done. If you move the date, that moment moves along with it.',
+    'Note: you\'ve set an agreement on this goal. It takes effect if your target date passes and the goal isn\'t done. If you move the date, that moment moves along with it.',
   'herplannen.reeks_blijft': 'Your streak and your history stay intact in all three cases.',
 
   // ---------------------------------------------------------------------------

@@ -48,7 +48,7 @@ export const nl = {
   'systeembericht.goal_completed': '{naam} heeft een doel afgerond.',
   'systeembericht.commitment_unlocked': '{naam} heeft een beloning vrijgespeeld.',
   'systeembericht.commitment_due':
-    'De inzet die {naam} zelf heeft ingesteld, is verschuldigd geworden.',
+    'De afspraak die {naam} zelf heeft vastgelegd, is nu aan de beurt.',
   'systeembericht.deadline_requested': '{naam} vraagt de groep om een streefdatum te verschuiven.',
   'systeembericht.group_sleeping': 'Deze groep is stil geworden. Eén bericht maakt hem weer wakker.',
 
@@ -229,25 +229,25 @@ export const nl = {
   'commitment.penalty.set.uitleg':
     'Dit gaat in werking als je streefdatum verstrijkt zonder dat het doel af is. ' +
     'Een week missen doet er niets aan.',
-  'commitment.penalty.due.titel': 'Verschuldigd',
+  'commitment.penalty.due.titel': 'Nu aan de beurt',
   'commitment.penalty.due.uitleg':
     'Je streefdatum is verstreken. De groep die je gekozen hebt, kan dit nu lezen.',
   // QS8-820 (0343): verschuldigd bij een groep waar je geen lid meer van bent.
   'commitment.penalty.due.uitleg_groep_verlaten':
     'Je streefdatum is verstreken. De groep die je gekozen had, krijgt dit niet te zien zolang je er geen lid van bent.',
   'commitment.penalty.resolved.titel': 'Afgehandeld',
-  'commitment.penalty.resolved.uitleg': 'Deze inzet is voldaan.',
+  'commitment.penalty.resolved.uitleg': 'Je hebt deze afspraak nagekomen.',
   'commitment.penalty.cancelled.titel': 'Vervallen',
   'commitment.penalty.cancelled.uitleg':
-    'Je hebt je doel afgerond, dus deze inzet gaat niet meer in werking.',
+    'Je hebt je doel afgerond, dus deze afspraak gaat niet meer in werking.',
 
   'getuigenis.titel': 'Jij bent getuige',
   'getuigenis.uitleg':
-    'Deze mensen hebben jou aangewezen als getuige van hun inzet. Hun streefdatum ' +
-    'is verstreken.',
-  'getuigenis.van': 'De inzet van {naam}',
+    'Deze mensen hebben jou als getuige van een afspraak gekozen. Hun streefdatum is verstreken.',
+  'getuigenis.van': '{naam} heeft een afspraak met jou als getuige: {tekst}',
+  'getuigenis.herinner': 'Herinner {naam} er vriendelijk aan.',
   'getuigenis.afgehandeld': 'Afgehandeld',
-  'getuigenis.verschuldigd': 'Verschuldigd',
+  'getuigenis.verschuldigd': 'Nu aan de beurt',
 
   'commitment.onbekend.titel': 'Onbekend',
   'commitment.onbekend.uitleg': 'De stand van deze afspraak is niet te bepalen.',
@@ -262,14 +262,14 @@ export const nl = {
     'Een afspraak op een teamaandeel heeft alleen je team of een teamgenoot als getuige. ' +
     'En een team is alleen getuige van een teamaandeel. Kies een andere getuige.',
   'commitment.fout.intrekken': 'Intrekken lukte niet.',
-  'commitment.fout.laden': 'De beloning en straf konden niet geladen worden.',
+  'commitment.fout.laden': 'De beloning en de afspraak konden niet geladen worden.',
   'stuurloos.kop': 'Je getuige is er niet meer',
   'stuurloos.uitleg':
-    'De persoon die je als getuige had aangewezen, heeft zijn account opgezegd. Je inzet staat nog open. Wijs iemand anders aan, of wikkel hem af als je hem bent nagekomen.',
+    'De persoon die je als getuige had aangewezen, heeft zijn account opgezegd. Je afspraak staat nog open. Wijs iemand anders aan, of wikkel haar af als je haar bent nagekomen.',
   // QS8-820 (0343): een straf bij een groep waar je geen lid meer van bent.
   'stuurloos.kop_groep': 'Je zit niet meer in de groep die getuige is',
   'stuurloos.uitleg_groep':
-    'Je inzet staat nog open, maar je bent geen lid meer van de groep die je als getuige had gekozen. Zolang dat zo is, krijgt die groep hem niet te zien. Wijs iemand anders aan, of wikkel hem af als je hem bent nagekomen.',
+    'Je afspraak staat nog open, maar je bent geen lid meer van de groep die je als getuige had gekozen. Zolang dat zo is, krijgt die groep haar niet te zien. Wijs iemand anders aan, of wikkel haar af als je haar bent nagekomen.',
   'stuurloos.wie': 'Wie let er vanaf nu op?',
   'stuurloos.aanwijzen': 'Deze persoon aanwijzen',
   // ⚠️ QS8-651: bij twee of meer kandidaten is er geen voorgeselecteerde, en de
@@ -277,19 +277,19 @@ export const nl = {
   'stuurloos.kies_eerst': 'Kies eerst wie er vanaf nu op let.',
   'stuurloos.niemand':
     'Er is nu niemand in je groepen om aan te wijzen. Zodra er iemand bijkomt, kan het hier.',
-  'stuurloos.afwikkelen': 'Ik heb hem nagekomen',
-  'stuurloos.zeker': 'Deze inzet afwikkelen?',
+  'stuurloos.afwikkelen': 'Ik ben deze afspraak nagekomen',
+  'stuurloos.zeker': 'Deze afspraak afwikkelen?',
   'stuurloos.afwikkelen_uitleg':
-    'Je legt hiermee vast dat je je inzet bent nagekomen. Er is nu geen getuige die dat kan bevestigen, dus dit staat op jouw woord. Terugdraaien kan niet.',
+    'Je legt hiermee vast dat je je afspraak bent nagekomen. Er is nu geen getuige die dat kan bevestigen, dus dit staat op jouw woord. Terugdraaien kan niet.',
   'stuurloos.ja_afwikkelen': 'Ja, afwikkelen',
   'stuurloos.terug': 'Terug',
   'commitment.fout.herstel': 'Dat lukte niet. Probeer het opnieuw.',
   'commitment.herstel.heeft_getuige':
-    'Deze inzet heeft nog een getuige. Je kunt hem alleen overdragen als je getuige zijn account heeft opgezegd.',
+    'Deze afspraak heeft nog een getuige. Je kunt haar alleen overdragen als je getuige zijn account heeft opgezegd.',
   'commitment.herstel.niet_verschuldigd':
-    'Deze inzet is nog niet verschuldigd. Zolang dat zo is, kun je hem gewoon intrekken.',
+    'Deze afspraak is nog niet aan de beurt. Zolang dat zo is, kun je haar gewoon intrekken.',
   'commitment.herstel.getuige_leest_hem_niet':
-    'Deze persoon kan je inzet niet zien, omdat je niet meer in het team zit. Wikkel hem af als je hem bent nagekomen.',
+    'Deze persoon kan je afspraak niet zien, omdat je niet meer in het team zit. Wikkel haar af als je haar bent nagekomen.',
   'commitment.herstel.geen_groepsgenoot':
     'Je kunt alleen iemand aanwijzen met wie je een groep deelt.',
   'commitment.herstel.niet_jezelf': 'Je kunt niet je eigen getuige zijn.',
@@ -339,10 +339,7 @@ export const nl = {
 
   'bevestiging.doel_afronden.titel': 'Dit doel afronden?',
   'bevestiging.doel_afronden.uitleg':
-    'Elke groep waaraan dit doel hangt, krijgt een bericht dat je het afgerond hebt, en ' +
-    'een chatbericht haal je niet meer weg. Rond je op tijd af, dan komt je beloning vrij ' +
-    'en vervalt een straf die je had ingesteld. Ben je na de streefdatum, dan verloopt je ' +
-    'beloning en blijft je straf staan: die wordt verschuldigd. Terugzetten kan niet.',
+    'Elke groep waaraan dit doel hangt, krijgt een bericht dat je het afgerond hebt, en een chatbericht haal je niet meer weg. Rond je op tijd af, dan komt je beloning vrij en vervalt een afspraak die je had vastgelegd. Ben je na de streefdatum, dan verloopt je beloning en blijft je afspraak staan: die is dan aan de beurt. Terugzetten kan niet.',
   'bevestiging.doel_afronden.knop': 'Afronden',
 
   // ---------------------------------------------------------------------------
@@ -465,7 +462,8 @@ export const nl = {
   'weekdoel.gehaald': 'Gehaald',
   'weekdoel.wacht_op_buddy': '{wat}: wacht op je buddy',
   // ⚠️ QS8-1035, besluit Quinten 23-12-2026: plafond, vloer en "Gehaald" (V1a, V2a). De teller blijft (V3a).
-  'weekdoel.niemand_kan_goedkeuren': '{wat}: niemand kan nu goedkeuren',
+  'weekdoel.niemand_kan_goedkeuren': '{wat}. Deel het met een groep, dan kan een buddy het bevestigen.',
+  'weekdoel.delen_met_groep': 'Delen met een groep',
   'weekdoel.wacht_op_bevestigingen': '{wat}: {gedaan} van de {nodig} bevestigd',
 
   // ---------------------------------------------------------------------------
@@ -846,13 +844,12 @@ export const nl = {
   //    geen uitroepteken — dit is informatie die je nodig hebt, geen
   //    waarschuwing tégen de persoon die het vraagt.
   'deadlineverzoek.straf_staat_erop':
-    'Op dit doel staat een straf die de eigenaar zichzelf heeft opgelegd. Ga je akkoord, '+
-    'dan schuift de datum waarop die verschuldigd wordt mee.',
+    'Op dit doel staat een afspraak die de eigenaar zelf heeft vastgelegd. Ga je akkoord, dan schuift de datum waarop die aan de beurt is mee.',
   // ⚠️ De derde toestand: onbekend is niet hetzelfde als geen. Zwijgen zou
   //    hier "er is niets aan de hand" betekenen, en dat mag je niet zeggen als
   //    je het niet weet.
   'deadlineverzoek.straf_onbekend':
-    'We konden niet ophalen of er een straf op dit doel staat.',
+    'We konden niet ophalen of er een afspraak op dit doel staat.',
   'koppel.ontkoppel': 'Niet meer delen met deze groep',
   'koppel.titel': 'Je doel delen met deze groep',
   /**
@@ -1323,13 +1320,13 @@ export const nl = {
   'meldingsoort.approval_request': 'Een buddy wacht op jouw oordeel',
   'meldingsoort.approval_received': 'Iemand heeft jouw week goedgekeurd',
   'meldingsoort.cycle_summary': 'Je weekoverzicht',
-  'meldingsoort.commitment_witness': 'Een inzet waarvan jij getuige bent',
+  'meldingsoort.commitment_witness': 'Een afspraak waarvan jij getuige bent',
   'meldingsoort.por_received': 'Melding bij een por',
   'meldingsoort.por_alleen_direct': 'Werkt alleen bij Direct.',
   // ⚠️ Feitelijk en niet geruststellend: dempen haalt de getuigenis niet weg,
   //    het haalt alleen de onderbreking weg. Zie domeinregel 5.
   'meldingsoort.getuige_uitleg':
-    'Je blijft de inzet zien bij Getuigenissen; je krijgt er alleen geen melding meer van.',
+    'Je blijft de afspraak zien bij Getuigenissen; je krijgt er alleen geen melding meer van.',
   'meldingsrust.titel': 'Hoe krijg je groepsnieuws?',
   'meldingsrust.uitleg':
     'Of je groepsnieuws krijgt, staat los hiervan. Hier kies je alleen hoe het binnenkomt. ' +
@@ -1608,7 +1605,7 @@ export const nl = {
   'samen.eyebrow': 'Je doel staat',
   'samen.uitleg': 'Een doel dat iemand anders kent, haal je vaker. Koppel het aan een groep, of sla over. Je kunt het later altijd nog doen.',
   'samen.leeg_titel': 'Je hebt nog geen groep',
-  'samen.leeg_tekst': 'Maak er een aan en stuur de link naar wie je erbij wilt. Of sla over: de app werkt ook prima alleen.',
+  'samen.leeg_tekst': 'Maak er een aan en stuur de link naar één of twee mensen die je vertrouwt. Met een buddy haal je je doel vaker.',
   'samen.nieuwe_groep': 'Nieuwe groep maken',
   'samen.overslaan': 'Nu even niet',
   'samen.klaar': 'Klaar',
@@ -2044,9 +2041,7 @@ export const nl = {
     'Dit doel deel je met een groep, dus de datum verschuif je niet alleen. ' +
     'Vraag je buddy’s om akkoord met een korte uitleg erbij.',
   'doel.straf_staat_open':
-    'Je hebt zelf een straf aan dit doel gehangen, dus de deadline schuif je ' +
-    'niet vooruit. Naar voren halen mag wel. Wil je de straf niet meer, dan ' +
-    'kun je hem intrekken.',
+    'Je hebt zelf een afspraak aan dit doel gehangen, dus de deadline schuif je niet vooruit. Naar voren halen mag wel. Wil je de afspraak niet meer, dan kun je haar intrekken.',
 
   'doel.recent_ontkoppeld':
     'Je hebt dit doel net losgekoppeld van een groep. De datum zelf zetten kan zeven dagen daarna.',
@@ -2071,11 +2066,9 @@ export const nl = {
   'doel.heeft_punten':
     'Er zijn al punten op dit doel geboekt. Archiveer het in plaats van het te verwijderen.',
   'doel.commitment_in_werking':
-    'Je beloning of straf is al in werking getreden. Archiveer dit doel in plaats van het te verwijderen.',
+    'Je beloning of afspraak is al in werking getreden. Archiveer dit doel in plaats van het te verwijderen.',
   'doel.heeft_commitment':
-    'Je hebt een beloning of straf aan dit doel gehangen. Die blijft in je ' +
-    'geschiedenis staan, ook als je hem intrekt. Archiveer dit doel in plaats ' +
-    'van het te verwijderen.',
+    'Je hebt een beloning of afspraak aan dit doel gehangen. Die blijft in je geschiedenis staan, ook als je haar intrekt. Archiveer dit doel in plaats van het te verwijderen.',
 
   'doel.reeks_laden': 'Je reeks kon niet geladen worden.',
   'doel.weekpassen_laden': 'Je weekpassen konden niet geladen worden.',
@@ -2418,7 +2411,7 @@ export const nl = {
   'commitmentspoor.created': 'Aangemaakt',
   'commitmentspoor.confirmed': 'Door jou bevestigd',
   'commitmentspoor.edited': 'Aangepast',
-  'commitmentspoor.triggered': 'Verschuldigd geworden',
+  'commitmentspoor.triggered': 'Aan de beurt gekomen',
   'commitmentspoor.posted': 'Gedeeld met de groep',
   'commitmentspoor.resolved': 'Afgehandeld',
   'commitmentspoor.cancelled': 'Ingetrokken',
@@ -2472,12 +2465,12 @@ export const nl = {
   'titelvraag.uitleg_liever_niet': 'Je verandert de titel. Daarom vragen we dit opnieuw. Je vorige antwoord was "zeg ik liever niet". Andere gebruikers zien je antwoord niet.',
   'titelvraag.groepen': 'Dit doel staat in {groepen}. De leden zien de nieuwe titel zodra je bewaart. Daarna kies je per groep of je dit doel daar laat staan.',
   // QS8-982 (V5): de straf of belofte liep al toen het doel "ja" kreeg. Zonder reactie blijft ze gelden.
-  'strafvraag.straf.kop': 'Op dit doel staat al een straf',
+  'strafvraag.straf.kop': 'Op dit doel staat al een afspraak',
   'strafvraag.straf.uitleg': 'Je hebt aangegeven dat dit doel over je gezondheid of een verslaving gaat. Haal je je streefdatum niet, dan kan {getuige} je naam en deze tekst lezen:',
-  'strafvraag.straf.vraag': 'Wil je je straf zo houden?',
-  'strafvraag.straf.geen_reactie': 'Kies je niets, dan blijft je straf gelden.',
-  'strafvraag.straf.houden': 'Ik houd mijn straf zo',
-  'strafvraag.straf.intrekken': 'Ik trek mijn straf in',
+  'strafvraag.straf.vraag': 'Wil je je afspraak zo houden?',
+  'strafvraag.straf.geen_reactie': 'Kies je niets, dan blijft je afspraak gelden.',
+  'strafvraag.straf.houden': 'Ik houd mijn afspraak zo',
+  'strafvraag.straf.intrekken': 'Ik trek mijn afspraak in',
   'strafvraag.belofte.kop': 'Op dit doel loopt al een weekbelofte',
   'strafvraag.belofte.uitleg': 'Je hebt aangegeven dat dit doel over je gezondheid of een verslaving gaat. Houd je je belofte niet, dan kan {getuige} je naam en deze tekst lezen:',
   'strafvraag.belofte.vraag': 'Wil je je weekbelofte zo houden?',
@@ -2549,9 +2542,7 @@ export const nl = {
   // ⚠️ QS8-370. Staat vlak boven de verzendknop. Het verzoek opent een
   //    oppervlak dat niet meer sluit, en dat hoor je te weten vóór je drukt.
   'deadline.straf_wordt_zichtbaar':
-    'Je groep ziet dat er een straf op dit doel staat zodra je dit verzoek verstuurt, en '+
-    'blijft dat zien zolang je het doel met ze deelt. Wat er in je straf staat, deelt dit '+
-    'verzoek niet.',
+    'Je groep ziet dat er een afspraak op dit doel staat zodra je dit verzoek verstuurt, en blijft dat zien zolang je het doel met ze deelt. Wat er in je afspraak staat, deelt dit verzoek niet.',
   'deadline.versturen': 'Verzoek versturen',
   'deadline.vastleggen': 'Vastleggen',
   'deadline.annuleren': 'Annuleren',
@@ -2574,7 +2565,7 @@ export const nl = {
   'beloning.voorbeeld': 'Een weekend weg zonder laptop',
   'beloning.vastleggen': 'Vastleggen',
 
-  'straf.jouw': 'Je straf',
+  'straf.jouw': 'Je afspraak',
   'straf.intrekken': 'Intrekken',
   // ⚠️ QS8-800: alleen voor de eigenaar, op zijn eigen strafkaart. De naam komt
   //    uit een bron die hij al mocht lezen; zonder leesrecht noemt de kaart
@@ -2584,13 +2575,13 @@ export const nl = {
   // ⚠️ QS8-820 (0343): de tweede zin is de belofte, en die houdt de database
   //    (`commitments_select` tak 2). Woordelijk uit het issue.
   'straf.begunstigde.groep_onzichtbaar':
-    'Getuige: een groep waar je geen lid meer van bent. Zolang dat zo is, krijgt die groep je straf niet te zien.',
+    'Getuige: een groep waar je geen lid meer van bent. Zolang dat zo is, krijgt die groep je afspraak niet te zien.',
   // ⚠️ Niet alleen "wie": de persoonstak van `commitments_select` eist een
   //    gedeelde groep (0183), dus zolang die er niet is ziet de getuige de straf
   //    óók bij `due` niet. Een kaart die dan alleen "Getuige: …" zegt, belooft
   //    een getuige die er niet is (security-ronde QS8-800).
   'straf.begunstigde.persoon_onzichtbaar':
-    'Getuige: iemand met wie je geen groep meer deelt. Zolang dat zo is, krijgt die je straf niet te zien.',
+    'Getuige: iemand met wie je geen groep meer deelt. Zolang dat zo is, krijgt die je afspraak niet te zien.',
   'straf.begunstigde.fout': 'De getuige kon niet worden geladen.',
   'straf.kop': 'Straf',
   // ⚠️ **Uitleg én een uitweg, geen dood veld** (acceptatiecriterium van
@@ -2598,8 +2589,7 @@ export const nl = {
   //    als getuige te kiezen; een keuzelijst tonen die leeg is, is een knop die
   //    niets doet.
   'straf.geen_groep':
-    'Een straf heeft een getuige nodig: een groep, of één iemand met wie je een groep deelt. ' +
-    'Je zit nog nergens in, dus begin daar.',
+    'Een afspraak heeft een getuige nodig: een groep, of één iemand met wie je een groep deelt. Je zit nog nergens in, dus begin daar.',
   'straf.naar_groepen': 'Naar je groepen',
   // ⚠️ **Ook hier: uitleg in plaats van een knop die de server afwijst.** Sinds
   //    migratie 0170 weigert `commitments_insert` een straf op een doel waarvan
@@ -2607,9 +2597,8 @@ export const nl = {
   //    meteen verschuldigd zijn, en dat was de spamvector van QS8-293. De uitweg
   //    is de streefdatum, en die staat een kaart hoger op ditzelfde scherm.
   'straf.datum_voorbij':
-    'De streefdatum van dit doel is voorbij, dus een straf zou meteen gelden. Verzet eerst je ' +
-    'streefdatum als je er nog aan wilt werken.',
-  'straf.zeker': 'Weet je het zeker?',
+    'De streefdatum van dit doel is voorbij, dus een afspraak zou meteen gelden. Verzet eerst je streefdatum als je er nog aan wilt werken.',
+  'straf.zeker': 'Leg je deze afspraak vast?',
   'straf.bevestig_uitleg':
     'Als {groep} dit te zien krijgt, is dat omdat je streefdatum verstreken is zonder dat ' +
     'je doel af was.',
@@ -2619,26 +2608,25 @@ export const nl = {
   'straf.tot_dan':
     'Tot dat moment ziet niemand dit, ook je getuige niet. Intrekken kan zolang het niet in ' +
     'werking is getreden.',
-  'straf.ja_vastleggen': 'Ja, leg dit vast',
+  'straf.ja_vastleggen': 'Ja, afspraak vastleggen',
   'straf.terug': 'Terug',
   'straf.uitleg':
-    'Wat gebeurt er als je je streefdatum niet haalt? Optioneel, en je kunt hem intrekken ' +
-    'zolang hij niet in werking is.',
+    'Wat gebeurt er als je je streefdatum niet haalt? Optioneel, en je kunt de afspraak intrekken zolang ze niet in werking is.',
   'straf.geen_geld':
     'De app rekent niets af en verwerkt geen geld. Je legt hier vast wat je afspreekt; ' +
     'het uitvoeren doen jullie zelf.',
-  'straf.veld': 'Mijn straf',
+  'straf.veld': 'Mijn afspraak',
   'straf.voorbeeld': 'Ik trakteer de groep op een etentje',
-  'straf.welke_groep': 'Welke groep profiteert?',
-  'straf.wie_getuige': 'Wie is de getuige?',
+  'straf.welke_groep': 'Welke groep is je getuige?',
+  'straf.wie_getuige': 'Wie is je getuige?',
   'straf.een_groep': 'Een hele groep',
   'straf.een_persoon': 'Eén persoon',
-  'straf.welke_persoon': 'Wie profiteert?',
+  'straf.welke_persoon': 'Wie is je getuige?',
   // ⚠️ QS8-651: zit je in twee groepen, dan kiest de app er geen voor je — ook
   //    niet als voorselectie. Een straf naar de verkeerde groep is erger dan een
   //    straf die nog niet vastligt.
-  'straf.kies_groep_eerst': 'Kies eerst welke groep profiteert.',
-  'straf.kies_persoon_eerst': 'Kies eerst wie profiteert.',
+  'straf.kies_groep_eerst': 'Kies eerst welke groep je getuige is.',
+  'straf.kies_persoon_eerst': 'Kies eerst wie je getuige is.',
   // ⚠️ De keerzijde van "één persoon": het is een kleinere kring, niet géén
   //    kring. Wie dat niet weet, kiest een persoon in de veronderstelling dat
   //    het onzichtbaar blijft.
@@ -2648,17 +2636,16 @@ export const nl = {
   //    straf" zou dus iets beloven wat de app niet levert, en dat is bij een
   //    commitment device domeinregel 5. Zeg wat waar is: vertel het hem zelf.
   'straf.persoon_uitleg':
-    'Tot je streefdatum verstrijkt ziet deze persoon niets. Daarna mag deze persoon je straf ' +
-    'lezen en krijgt er een melding van, tenzij dat soort meldingen uit staat.',
+    'Tot je streefdatum verstrijkt ziet deze persoon niets. Daarna mag deze persoon je afspraak lezen en krijgt er een melding van, tenzij dat soort meldingen uit staat.',
   'straf.verder': 'Verder',
   'straf.jouw_groep': 'je groep',
   // QS8-698, besluit van Quinten 20-11-2026: drie vaste regels en één knop, in de vorm van de weekbelofte.
-  'straf.team.kop': 'Lees dit voordat je deze straf bevestigt',
+  'straf.team.kop': 'Lees dit voordat je deze afspraak vastlegt',
   'straf.team.haal_niet_groep':
     'Haal je je streefdatum niet, dan zien je collega\u2019s in {groep} deze afspraak met je naam erbij.',
   'straf.team.haal_niet_persoon':
     'Haal je je streefdatum niet, dan kan {naam} deze afspraak met je naam erbij lezen.',
-  'straf.team.gevolg': 'Het gevolg: {tekst}',
+  'straf.team.gevolg': 'De afspraak: {tekst}',
   'straf.team.wie_groep':
     'Je collega\u2019s in {groep} zien je naam en deze tekst. Dat zijn ook collega\u2019s die later bij het team komen.',
   'straf.team.wie_persoon': '{naam} ziet je naam en deze tekst, en verder niemand.',
@@ -2666,7 +2653,7 @@ export const nl = {
     'Dit wordt pas zichtbaar als je streefdatum voorbij is en je doel dan niet af is. Tot dat moment ziet niemand dit, ook {wie} niet.',
   'straf.team.collegas': 'je collega\u2019s',
   'straf.team.niet_zien':
-    'Welk doel het is, staat niet in deze afspraak. Zet dat doel daarom ook niet zelf in je straftekst.',
+    'Welk doel het is, staat niet in deze afspraak. Zet dat doel daarom ook niet zelf in je tekst.',
   'straf.team.intrekken':
     'Tot je streefdatum voorbij is, kun je intrekken. Daarna blijft de afspraak staan. Er gaat nooit geld mee gemoeid.',
 
@@ -2685,8 +2672,7 @@ export const nl = {
   'belofte.verwijzing.sluit': 'Niet nu',
   'belofte.titel': 'Weekbelofte',
   'belofte.uitleg':
-    'Beloof dat je deze week minstens één weekdoel van dit doel haalt, met een gevolg dat je zelf ' +
-    'kiest als dat niet lukt. Alleen je getuige kan het ooit zien, en alleen als je je belofte niet houdt.',
+    'Beloof dat je deze week minstens één weekdoel van dit doel haalt, en spreek zelf af wat je doet als dat niet lukt. Alleen je getuige kan het ooit zien, en alleen als je je belofte niet houdt.',
   'belofte.geen_getuige_titel': 'Nog geen getuige',
   'belofte.geen_getuige':
     'Een weekbelofte heeft een getuige nodig: een groep waar je in zit, of één iemand met wie ' +
@@ -2696,7 +2682,7 @@ export const nl = {
   'belofte.datum_voorbij':
     'De streefdatum van dit doel is voorbij. Verzet eerst je streefdatum op het doelscherm als ' +
     'je er nog aan werkt.',
-  'belofte.doelstraf': 'Op dit doel staat al een straf. Zolang die staat, kan er geen weekbelofte bij.',
+  'belofte.doelstraf': 'Op dit doel staat al een afspraak. Zolang die staat, kan er geen weekbelofte bij.',
   'belofte.deze_week_al': 'Je belofte voor deze week staat al vast. Volgende week kun je een nieuwe doen.',
   'belofte.veld': 'Wat doe je als je je belofte niet houdt?',
   'belofte.voorbeeld': 'Ik trakteer mijn groep op koffie',
@@ -2706,7 +2692,7 @@ export const nl = {
   'belofte.kies_groep_eerst': 'Kies eerst welke groep je getuige is.',
   'belofte.kies_persoon_eerst': 'Kies eerst wie je getuige is.',
   'belofte.bevestig_kop': 'Lees dit voordat je belooft',
-  'belofte.bevestig_gevolg': 'Het gevolg: {tekst}',
+  'belofte.bevestig_gevolg': 'Je afspraak: {tekst}',
   'belofte.bevestig_periode': 'De week: van {start} tot en met {einde}. Je belofte begint nu.',
   'belofte.bevestig_wanneer':
     'Mis je in die week een weekdoel van dit doel zonder weekpas, en rond je er geen enkele af, dan ' +
@@ -2733,7 +2719,7 @@ export const nl = {
   'belofte.fout.laden': 'De gegevens voor je belofte konden niet geladen worden.',
   'belofte.fout.week_voorbij': 'Je week is intussen voorbij. Ga terug en bevestig de nieuwe week.',
   'belofte.fout.startdag': 'Je week-startdag is intussen veranderd. Ververs het scherm en probeer het opnieuw.',
-  'belofte.fout.doelstraf': 'Op dit doel staat al een straf. Zolang die staat, kan er geen weekbelofte bij.',
+  'belofte.fout.doelstraf': 'Op dit doel staat al een afspraak. Zolang die staat, kan er geen weekbelofte bij.',
   'belofte.fout.plafond':
     'Je hebt al drie lopende weekbeloftes. Een nieuwe kan zodra er een afgelopen of ingetrokken is.',
   'belofte.fout.al_deze_week': 'Op dit doel staat al een belofte voor deze week.',
@@ -2746,10 +2732,10 @@ export const nl = {
     'hebt; tot dan kun je haar nog intrekken.',
   'belofte.vorige_kop': 'Je belofte van een vorige week',
   'straf.belofte_nog_open':
-    'Je hebt een weekbelofte op dit doel niet gehouden. Daarom kan er op dit doel geen straf meer bij.',
+    'Je hebt een weekbelofte op dit doel niet gehouden. Daarom kan er op dit doel geen afspraak meer bij.',
   'straf.na_de_belofte':
-    'Er loopt een weekbelofte op dit doel. Zolang die loopt, kan er geen straf bij.',
-  'straf.belofte_loopt': 'Op dit doel loopt een weekbelofte. Zolang die loopt, kan er geen straf bij.',
+    'Er loopt een weekbelofte op dit doel. Zolang die loopt, kan er geen afspraak bij.',
+  'straf.belofte_loopt': 'Op dit doel loopt een weekbelofte. Zolang die loopt, kan er geen afspraak bij.',
   'belofte.niet_gevonden_titel': 'Doel niet gevonden',
   'belofte.niet_gevonden': 'Dit doel bestaat niet of is niet van jou.',
 
@@ -2779,16 +2765,16 @@ export const nl = {
   // QS8-814: een doelstraf intrekken vraagt dezelfde bevestiging als een belofte
   // (besluit Quinten 23-11-2026, 16:55 UTC). De uitstelregel staat er alleen als er
   // een uitstelverzoek op dit doel loopt.
-  'straf.intrekken_kop': 'Je straf intrekken?',
+  'straf.intrekken_kop': 'Je afspraak intrekken?',
   'straf.intrekken_gevolg':
-    'Je straf vervalt en gaat niet meer in werking, ook niet als je je streefdatum niet haalt.',
+    'Je afspraak vervalt en gaat niet meer in werking, ook niet als je je streefdatum niet haalt.',
   'straf.intrekken_getuige': 'Je getuige krijgt hier niets van te zien: geen bericht en geen melding.',
   'straf.intrekken_uitstel':
-    'De groep die je om uitstel vroeg, ziet dan niet meer dat er een straf op dit doel staat.',
-  'straf.intrekken_ja': 'Ja, trek mijn straf in',
+    'De groep die je om uitstel vroeg, ziet dan niet meer dat er een afspraak op dit doel staat.',
+  'straf.intrekken_ja': 'Ja, trek mijn afspraak in',
   'straf.intrekken_nee': 'Nee, laat haar staan',
   'straf.intrekken_uitslag': 'Bekijk de uitslag',
-  'straf.fout.al_afgegaan': 'Deze straf kan niet meer worden ingetrokken: ze is intussen beslist.',
+  'straf.fout.al_afgegaan': 'Deze afspraak kan niet meer worden ingetrokken: ze is intussen beslist.',
 
   // ---------------------------------------------------------------------------
   // Afronden, archiveren en herplannen — QS8-83, QS8-32 en QS8-96
@@ -2848,9 +2834,7 @@ export const nl = {
   //    is precies de handeling die dat moment verschuift. Dat mag geen verrassing
   //    zijn.
   'herplannen.let_op_straf':
-    'Let op: je hebt een straf ingesteld op dit doel. Die treedt in werking als je ' +
-    'streefdatum verstrijkt zonder dat het doel af is. Verzet je de datum, dan verschuift ' +
-    'dat moment mee.',
+    'Let op: je hebt een afspraak vastgelegd op dit doel. Die treedt in werking als je streefdatum verstrijkt zonder dat het doel af is. Verzet je de datum, dan verschuift dat moment mee.',
   'herplannen.reeks_blijft': 'Je reeks en je geschiedenis blijven bij alle drie gewoon staan.',
 
   // ---------------------------------------------------------------------------
