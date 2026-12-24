@@ -83,7 +83,7 @@ async function typ(tekst: string, el: HTMLTextAreaElement = veld()) {
     el.dispatchEvent(new Event('input', { bubbles: true }));
   });
 }
-const schakelaar = (titel: string) => document.querySelector<HTMLElement>(`[role="switch"][aria-label='Zet "${titel}" op je lijst']`)!;
+const schakelaar = (titel: string) => document.querySelector<HTMLElement>(`[role="switch"][aria-label='Zet "${titel}" in je to-do']`)!;
 const zetAan = (titel: string) => act(async () => schakelaar(titel).click());
 const kies = (antwoord: 'Ja' | 'Nee') =>
   act(async () => {
@@ -196,7 +196,7 @@ describe('er komt niets bij zonder keuze', () => {
     expect(todos.zetOmschrijving).not.toHaveBeenCalled();
   });
 
-  it('een aangepaste titel is wat er op de lijst komt', async () => {
+  it('een aangepaste titel is wat er in de to-do komt', async () => {
     const scherm = await totVoorstellen();
     await scherm.klik('"Melk kopen" aanpassen');
     const titel = [...document.querySelectorAll<HTMLTextAreaElement>('textarea')].find((t) => t.value === 'Melk kopen')!;
@@ -226,7 +226,7 @@ describe('er komt niets bij zonder keuze', () => {
 });
 
 describe('als toevoegen half lukt', () => {
-  it('wat op de lijst staat verdwijnt als voorstel, en de rest blijft met de reden', async () => {
+  it('wat in de to-do staat verdwijnt als voorstel, en de rest blijft met de reden', async () => {
     const scherm = await totVoorstellen();
     todos.maakTaak
       .mockResolvedValueOnce({ ok: true, waarde: { id: 't-1' } })
@@ -247,7 +247,7 @@ describe('als toevoegen half lukt', () => {
     await zetAan('Huisarts bellen');
     await scherm.klik('Voeg toe');
     await scherm.wacht();
-    expect(scherm.tekst()).toContain('"Huisarts bellen" staat op je lijst, maar de datum of omschrijving is niet bewaard.');
+    expect(scherm.tekst()).toContain('"Huisarts bellen" staat in je to-do, maar de datum of omschrijving is niet bewaard.');
     expect(schakelaar('Huisarts bellen')).toBeNull();
   });
 });

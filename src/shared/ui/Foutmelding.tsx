@@ -58,7 +58,19 @@ const BundelContext = createContext<Bundel | null>(null);
  * ⚠️ `zin` zegt wat er waar is ("Een deel van je dag kon niet geladen worden."), en noemt nooit welk blok: dat staat
  *    er gewoon niet, en de rest wel.
  */
-export function Foutbundel({ zin, children }: { readonly zin: string; readonly children: ReactNode }) {
+export function Foutbundel({
+  zin,
+  children,
+  losseMelding = false,
+}: {
+  readonly zin: string;
+  readonly children: ReactNode;
+  /**
+   * De melding staat niet bovenaan de children maar waar `Foutbundelmelding` staat. Voor een scherm met een zijkolom
+   * (Vandaag sinds T1): de bundel omvat dan ook de zijkolom, en de melding staat toch bovenaan de hoofdkolom.
+   */
+  readonly losseMelding?: boolean;
+}) {
   const [fouten, setFouten] = useState<ReadonlyMap<string, (() => void) | undefined>>(new Map());
 
   const meld = useCallback((id: string, opnieuw: (() => void) | undefined) => {
@@ -76,16 +88,28 @@ export function Foutbundel({ zin, children }: { readonly zin: string; readonly c
 
   const herstel = [...fouten.values()].filter((f): f is () => void => f !== undefined);
 
+  const melding =
+    fouten.size === 0 ? null : (
+      <Card>
+        <Foutmelding kop={zin} onOpnieuw={herstel.length === 0 ? undefined : () => herstel.forEach((f) => f())} />
+      </Card>
+    );
+
   return (
     <BundelContext.Provider value={bundel}>
-      {fouten.size === 0 ? null : (
-        <Card>
-          <Foutmelding kop={zin} onOpnieuw={herstel.length === 0 ? undefined : () => herstel.forEach((f) => f())} />
-        </Card>
-      )}
-      {children}
+      <MeldingContext.Provider value={melding}>
+        {losseMelding ? null : melding}
+        {children}
+      </MeldingContext.Provider>
     </BundelContext.Provider>
   );
+}
+
+const MeldingContext = createContext<ReactNode>(null);
+
+/** De melding van een `Foutbundel` met `losseMelding`, op de plek waar dit staat. Buiten een bundel: niets. */
+export function Foutbundelmelding() {
+  return <>{useContext(MeldingContext)}</>;
 }
 
 /**

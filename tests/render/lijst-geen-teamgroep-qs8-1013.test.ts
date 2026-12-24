@@ -15,6 +15,9 @@ const wacht = () => new Promise((r) => setTimeout(r, 0));
  *   A  `taakDeelgroepen()` geeft `groepen` terug -> de eerste drie gevallen worden rood
  *   B  `enigeOfGekozen(groepen, …)` in plaats van `keuzes` -> 'met een gewone groep erbij is die de enige keuze'
  *   C  `gedeeldMet` zoekt in `keuzes` -> 'een taak die nog aan een teamgroep hangt, noemt die groep'
+ *
+ * ⚠️ Bewust aangepast door QS8-1062 (K44 A): de deelknoppen staan in het menu van de meer-knop, dus `toon()` opent
+ *    eerst elke rij. Zonder dat zou 'er is geen deelknop' niets bewijzen.
  */
 vi.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
 (globalThis as { __DEV__?: boolean }).__DEV__ = false;
@@ -72,6 +75,7 @@ async function toon(taken: unknown[], groepen: unknown[]) {
   const { default: Scherm } = await import('../../app/(tabs)/lijst');
   const doek = await renderScherm(Scherm);
   await wacht();
+  await klik(t('lijst.meer_label', { titel: 'Brood halen' }));
   return doek;
 }
 
