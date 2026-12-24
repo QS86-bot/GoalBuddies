@@ -281,25 +281,51 @@ export function useNachtuilWeg(
   return { weg, geladen, verberg };
 }
 
-const SLEUTEL_VIERING_MIJLPAAL = 'goalbuddies.viering-mijlpaal';
+const SLEUTEL_VIERING_WEEK = 'goalbuddies.viering-week';
 
 /**
- * Mag er deze week nog een mijlpaal gevierd worden? En zo ja: onthoud dat — QS8-1066, K08 (besluit Quinten
- * 24-12-2026, via orchestrator B): de weekgrens geldt alleen voor de mijlpaal. Een afgerond doel wordt altijd gevierd, en
- * de viering bij een bevestigde week blijft zoals ze was.
+ * De weken die in deze sessie al gevierd zijn — QS8-1066, K08.
  *
- * `weekStart` is de start van je eigen cyclus, door `shared/time` bepaald (`userCycle()`); hier wordt niets uitgerekend
- * (correctheidsregel 7). Een andere startdag geeft een andere sleutel, en dus zijn eigen ene viering.
- *
- * ⚠️ **Een onleesbare opslag telt als al gevierd.** Het omgekeerde juicht bij elke kapotte opslag bij elke mijlpaal, en
- *    dat is precies de app die bij niets juicht. Een gemist feestje kost minder.
+ * ⚠️ Alle weekkaarten op Vandaag laden tegelijk en lezen dus allemaal "nog niet gevierd" uit de opslag. Zonder dit
+ *    gedeelde slot vierden vijf goedgekeurde doelen vijf keer. De eerste die het antwoord binnen heeft, claimt de week.
  */
-export async function claimMijlpaalViering(weekStart: string): Promise<boolean> {
-  try {
-    if ((await AsyncStorage.getItem(SLEUTEL_VIERING_MIJLPAAL)) === weekStart) return false;
-    await AsyncStorage.setItem(SLEUTEL_VIERING_MIJLPAAL, weekStart);
-    return true;
-  } catch {
-    return false;
-  }
+const geclaimdeWeken = new Set<string>();
+
+/** Alleen voor tests: het geheugen van deze sessie leeg. */
+export function vergeetGevierdeWeken(): void {
+  geclaimdeWeken.clear();
+}
+
+/**
+ * Mag deze kaart de week vieren? — QS8-1066, K08 (besluit Quinten 24-12-2026): hoogstens één keer per eigen week, en
+ * dat onthoudt het toestel.
+ *
+ * `weekStart` is de cyclusstart van het weekdoel, door `shared/time` bepaald bij het aanmaken; hier wordt niets
+ * uitgerekend (correctheidsregel 7). Een andere startdag geeft een andere sleutel, en dus zijn eigen ene viering.
+ *
+ * ⚠️ **Een onleesbare opslag telt als al gevierd.** Het omgekeerde zou bij elke kapotte opslag bij elk bezoek juichen,
+ *    en dat is precies de app die bij niets juicht. Een gemist feestje kost minder.
+ * ⚠️ Het slot wordt in het antwoord van de opslag gezet en niet in een effect: synchroon `setState` in een effect is
+ *    een cascade van renders, en de lint-regel vangt het af.
+ */
+export function useWeekViering(weekStart: string, wil: boolean): boolean {
+  const [getoond, setGetoond] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!wil) return undefined;
+    let levend = true;
+    AsyncStorage.getItem(SLEUTEL_VIERING_WEEK)
+      .then((laatste) => {
+        if (!levend || laatste === weekStart || geclaimdeWeken.has(weekStart)) return;
+        geclaimdeWeken.add(weekStart);
+        setGetoond(weekStart);
+        void AsyncStorage.setItem(SLEUTEL_VIERING_WEEK, weekStart);
+      })
+      .catch(() => undefined);
+    return () => {
+      levend = false;
+    };
+  }, [weekStart, wil]);
+
+  return wil && getoond === weekStart;
 }

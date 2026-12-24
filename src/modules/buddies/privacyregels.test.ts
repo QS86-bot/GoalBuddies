@@ -77,3 +77,16 @@ describe('privacyregels', () => {
     }
   });
 });
+
+describe('de samenvattingen beloven niets wat de reeks verraadt (security-review H1, besluit Quinten 24-12-2026)', () => {
+  it.each(['privacy.samenvatting.beschermd', 'privacy.samenvatting.beschermd_ja', 'uitnodiging.kern_beschermd'] as const)(
+    '%s noemt de reeks en belooft alleen het weekdoel zelf',
+    (k) => {
+      expect(nl[k]).toMatch(/reeks/);
+      expect(nl[k]).toMatch(/weekdoel/);
+      expect(nl[k]).not.toMatch(/nooit een gemiste week|nooit welk doel|gemiste week krijgt niemand/);
+      expect(en[k]).toMatch(/streak/);
+    },
+  );
+});
+

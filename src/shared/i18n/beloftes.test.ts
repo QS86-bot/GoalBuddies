@@ -100,13 +100,9 @@ const ONZICHTBAARHEID = [
  */
 const TOEGESTAAN: Readonly<Record<string, string>> = {
   'privacy.samenvatting.beschermd_ja':
-    'QS8-1066 (K09), zin besloten door Quinten 24-12-2026. ⚠️ Strikt genomen niet waar: de reeks per doel ' +
-    '(`group_overview()`) laat zien bij welk doel een week niet lukte (security-review H1). Voorgelegd aan Quinten via ' +
-    'orchestrator B; tot zijn antwoord blokkeert dit de PR. Gesplitst op `groups.zichtbaarheid` via `samenvattingVoor()`.',
-  'privacy.samenvatting.beschermd':
-    'QS8-1066 (K09), zin besloten door Quinten 24-12-2026. ⚠️ Strikt genomen niet waar: de reeks per doel ' +
-    '(`group_overview()`) laat zien bij welk doel een week niet lukte (security-review H1). Voorgelegd aan Quinten via ' +
-    'orchestrator B; tot zijn antwoord blokkeert dit de PR. Gesplitst op `groups.zichtbaarheid` via `samenvattingVoor()`.',
+    'QS8-1066 (K09), zin besloten door Quinten 24-12-2026 (optie (a), na security-review H1). Hij belooft alleen dat ' +
+    'het gemiste weekdoel zelf onzichtbaar blijft, en noemt de reeks: die is per doel zichtbaar (`group_overview()`). ' +
+    'Getoetst als `privacy.nooit.gemist` in `tests/rls/privacyregels.test.ts`. Gesplitst op `groups.zichtbaarheid` via `samenvattingVoor()`.',
   'privacy.kop_nooit':
     'QS8-1066 (K09). Elke regel van de lijst "Deze groep ziet / ziet nooit" varieert op de stand van de groep en je ja ' +
     '(`privacyregels()`), en heeft een proef tegen de echte policies en RPC\'s in `tests/rls/privacyregels.test.ts`; een ' +

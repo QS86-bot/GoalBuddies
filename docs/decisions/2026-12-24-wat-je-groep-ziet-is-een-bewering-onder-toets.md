@@ -23,7 +23,8 @@ Quinten koos de vorm. Wat hieronder staat, zijn de uitvoeringskeuzes die daaruit
 
 1. **De samenvatting hangt af van je eigen ja.** Zonder ja is het Quintens zin, met ja `privacy.samenvatting.beschermd_ja`. De uitnodiging krijgt de voorgestelde zin: "tenzij je later zelf kiest om meer te delen".
 2. **K40, optie (a).** Het is geen vierde route voor tegenslag. De migratie staat in een eigen commit.
-3. **K08: de weekgrens geldt alleen voor de mijlpaal.** Een afgerond doel wordt altijd gevierd, en de viering van een bevestigde week blijft zoals ze was. Wel nieuw: de titel wisselt per week en de stipjes staan in de rand.
+3. **K08, definitief (tweede besluit van 24-12-2026, na een gecorrigeerde lezing):** de weekviering komt één keer per eigen week; het toestel onthoudt dat en de tekst wisselt. Een mijlpaal of een doel vier je één keer per gebeurtenis, op het moment zelf. Een nieuwe badge geeft "Je hebt een nieuwe prestatie · Bekijken", zonder getal. Het eerdere besluit (de weekgrens alleen voor de mijlpaal) is daarmee vervangen.
+4. **K09, na de security-review: optie (a).** De samenvattingen noemen de reeks en beloven alleen het gemiste weekdoel zelf: "Beschermd: je groep ziet je voortgang en je reeks, nooit je gemiste weekdoel zelf." en, met ja, "… Na een gemiste week ziet ze 'Weekpas', nooit het weekdoel zelf." De kernzin van de uitnodiging (K10) is op dezelfde manier aangepast.
 
 ### Security-review van 24-12-2026
 
@@ -32,7 +33,7 @@ Quinten koos de vorm. Wat hieronder staat, zijn de uitvoeringskeuzes die daaruit
   - zegt "ziet" van de reeks het eerlijk;
   - staat er een proef voor 3 → 0.
 
-  ⚠️ **De twee besloten samenvattingen ("nooit een gemiste week", "nooit welk doel") kloppen daardoor strikt genomen niet.** Voorgelegd aan Quinten via orchestrator B: (a) andere zinnen, of (b) de reeks maskeren richting een beschermde groep (een besluit over A15).
+  De twee eerste samenvattingen ("nooit een gemiste week", "nooit welk doel") klopten daardoor strikt genomen niet. Quinten koos optie (a): eerlijke zinnen, geen migratie (zie hierboven).
 - **H2:** een straf of weekbelofte met deze groep als begunstigde is bij verschuldigd leesbaar, met doel en periode. Dat is de uitzondering van domeinregel 7 die je zelf instelt, en staat nu als eigen regel onder "ziet".
 - **M1:** de lijst is per groep. De koppen zeggen "Deze groep". Wat een lid via een andere groep ziet, staat als rij in `docs/ENGINEER-REVIEW.md`.
 
@@ -40,9 +41,9 @@ Quinten koos de vorm. Wat hieronder staat, zijn de uitvoeringskeuzes die daaruit
 
 - **Een doel dat aan een beschermde én een open groep hangt.** Wie in beide zit, ziet de gemiste week via de open groep. De lijst van de beschermde groep zegt dat niet. Dat oplossen vraagt een blik over groepen heen, en die heeft deze lijst niet.
 
-### K08: een mijlpaal hoogstens één keer per eigen week
+### K08: de weekviering één keer per eigen week
 
-- De sleutel is de start van je eigen cyclus, via `userCycle()` uit `shared/time`. Hier wordt niets uitgerekend.
+- De sleutel is de cyclusstart van het weekdoel, die `shared/time` al bepaald heeft. Hier wordt niets uitgerekend.
 - Een onleesbare opslag telt als al gevierd.
 - "Week {n} op rij" verschijnt alleen als `user_streaks.last_cycle_start` deze week is.
 - Of er een nieuwe prestatie is, lezen we af aan de badges vóór en ná de handeling, niet aan de tijd. De klok van het toestel loopt niet gelijk met die van de database.
