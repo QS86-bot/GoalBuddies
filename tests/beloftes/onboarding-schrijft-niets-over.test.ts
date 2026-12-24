@@ -353,6 +353,7 @@ const MAG_IN_DE_ONBOARDING: Readonly<Record<string, string>> = {
   useProfiel: 'Alleen lezen: het profiel waar de initialisatoren mee vullen.',
   useSession: 'Alleen lezen: het id van de ingelogde gebruiker.',
   userClock: 'Puur rekenwerk over de klok, schrijft niets.',
+  useLinksignaal: 'Alleen lezen: of de bevestigingslink net gelukt is (QS8-1070). Schrijft niets.',
   // ⚠️ QS8-196. Deze drie horen bij de profielfoto, en die schrijft níét naar
   //    `profiles` langs de patch heen — hij schrijft naar de bucket, en
   //    `uploadAvatar()` zet daarna `avatar_url` via zijn eigen weg met de CHECK

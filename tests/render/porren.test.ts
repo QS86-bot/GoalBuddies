@@ -14,6 +14,12 @@ import { renderScherm, ruimAllesOp } from './scherm';
  */
 
 const rpc = vi.fn();
+const sessie: { userId: string | null } = { userId: 'ik' };
+
+vi.mock('@/modules/auth/SessionProvider', async (orig) => ({
+  ...(await orig<object>()),
+  useSession: () => ({ session: sessie.userId === null ? null : {}, userId: sessie.userId, loading: false }),
+}));
 
 vi.mock('@/lib/supabase', async (orig) => ({ ...(await orig<object>()), supabase: () => ({ rpc }) }));
 vi.mock('@/lib/observability', async (orig) => ({ ...(await orig<object>()), reportError: vi.fn() }));
@@ -28,7 +34,10 @@ const { PorKaart } = await import('@/schermen/porren/PorKaart');
 const { PorKnop } = await import('@/schermen/porren/PorKnop');
 const { PorInstelling } = await import('@/schermen/porren/PorInstelling');
 
-beforeEach(() => rpc.mockReset());
+beforeEach(() => {
+  rpc.mockReset();
+  sessie.userId = 'ik';
+});
 afterEach(() => ruimAllesOp());
 
 describe('geefPor', () => {
@@ -76,6 +85,24 @@ describe('PorKnop', () => {
 });
 
 describe('PorKaart', () => {
+  /**
+   * ⚠️ QS8-1070: Vandaag wordt heel even getekend vóór de routewacht een uitgelogde bezoeker wegstuurt, en toen ging
+   *    `mijn_porren` uit met alleen de anon-sleutel (401). Ijking: de `userId === null`-tak in `PorKaart` weg → rood.
+   */
+  it('roept zonder sessie niets aan', async () => {
+    sessie.userId = null;
+    rpc.mockResolvedValue({ data: [], error: null });
+    const scherm = await renderScherm(PorKaart);
+    expect(rpc).not.toHaveBeenCalled();
+    expect(scherm.tekst()).toBe('');
+  });
+
+  it('haalt de porren op zodra er een sessie is', async () => {
+    rpc.mockResolvedValue({ data: [], error: null });
+    await renderScherm(PorKaart);
+    expect(rpc).toHaveBeenCalledWith('mijn_porren');
+  });
+
   it('toont niets zonder porren', async () => {
     rpc.mockResolvedValue({ data: [], error: null });
     const scherm = await renderScherm(PorKaart);

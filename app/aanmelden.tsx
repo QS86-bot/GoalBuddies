@@ -11,6 +11,7 @@ import {
   signUpWithEmail,
   type Aanmeldmodus,
   type OAuthProvider,
+  useLinksignaal,
   VERGETEN_PAD,
 } from '@/modules/auth';
 import { clientEnv } from '@/lib/env';
@@ -47,6 +48,10 @@ export default function Aanmelden() {
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<{ melding: string; veld?: 'email' | 'wachtwoord' } | null>(null);
   const [gelukt, setGelukt] = useState<string | null>(null);
+  // ⚠️ QS8-1070: wie hier via een link uit een mail binnenkomt die niet meer werkt, hoort dat te lezen. "Bevestigd"
+  //    staat hier met opzet niet: na een geslaagde link is er een sessie en kom je hier niet; zonder sessie zou het
+  //    alleen nog op gezag van een (vervalste) link gelden (security-review QS8-1070).
+  const linkMislukt = useLinksignaal('mislukt');
   // Leeg zolang de Google-provider uitstaat (QS8-25): zie `oauth-aanbod.ts`.
   const providers = oauthProviders(clientEnv().oauthGoogle);
 
@@ -93,6 +98,12 @@ export default function Aanmelden() {
           </Sectie>
         </Card>
       )}
+
+      {linkMislukt ? (
+        <Card nested>
+          <Body>{t('auth.link.mislukt')}</Body>
+        </Card>
+      ) : null}
 
       <Card>
         <Field

@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { useLinksignaal, useSession } from '@/modules/auth';
 import { t } from '@/shared/i18n';
 import { radius, space, useTheme } from '@/shared/theme';
 import { Body, Button, Card, FloorCeiling, Screen, Subheading, knoppenrij } from '@/shared/ui';
@@ -59,6 +60,15 @@ export default function Uitleg() {
   const router = useRouter();
   const theme = useTheme();
   const [stap, setStap] = useState(0);
+  // ⚠️ QS8-1070: een verse aanmelding landt na de bevestigingslink altijd hier (de routewacht).
+  // ⚠️ **Met het adres van de sessie, en alleen mét een sessie** (security-review QS8-1070). De tekst gaat af op wat
+  //    er in de link stond. Stuurt iemand je een link met de tokens van zijn eigen verse account, dan neemt auth-js
+  //    die sessie stil over; een kale "je adres is bevestigd" zei dan "klopt" op het moment dat je je doelen begint
+  //    in te vullen. Met het adres erbij zie je dat het niet het jouwe is. Zelfde reden als het adres op
+  //    `/wachtwoord-nieuw` (QS8-1059); de rij in `docs/ENGINEER-REVIEW.md` over de login-CSRF.
+  const linkBevestigd = useLinksignaal('bevestigd');
+  const email = useSession().session?.user.email;
+  const bevestigd = linkBevestigd && email !== undefined && email !== '' ? email : null;
 
   // ⚠️ Bij elke render opnieuw opgebouwd, en dat is geen verspilling maar de
   //    hele reden dat `stappen()` een functie is: zo volgt de tekst de taal.
@@ -100,6 +110,12 @@ export default function Uitleg() {
           />
         ))}
       </View>
+
+      {bevestigd === null ? null : (
+        <Card nested>
+          <Body>{t('auth.link.bevestigd', { email: bevestigd })}</Body>
+        </Card>
+      )}
 
       <Card>
         {(huidig?.tekst ?? []).map((regel) => (

@@ -156,6 +156,8 @@ export const nl = {
   'auth.fout.algemeen': 'Er ging iets mis. Probeer het opnieuw.',
   'auth.fout.invoer': 'Controleer je invoer.',
   'auth.fout.uitloggen': 'Uitloggen lukte niet. Probeer het opnieuw.',
+  'auth.link.bevestigd': 'Je adres {email} is bevestigd.',
+  'auth.link.mislukt': 'Deze link werkt niet meer. Hij is al gebruikt of verlopen. Is je adres al bevestigd, log dan gewoon in.',
   // Wachtwoord vergeten — QS8-1059.
   'auth.herstel.vergeten_link': 'Wachtwoord vergeten?',
   'auth.herstel.titel': 'Wachtwoord vergeten',

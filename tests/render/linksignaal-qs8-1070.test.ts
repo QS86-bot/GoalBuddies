@@ -1,0 +1,111 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { t } from '@/shared/i18n';
+
+import { renderScherm, ruimAllesOp } from './scherm';
+
+/**
+ * Van de link in de mail naar wat het scherm zegt — QS8-1070.
+ *
+ * ⚠️ **De naad is de paginalading.** GoTrue zet de uitkomst van `/verify` in de hash; `detectSessionInUrl` wist hem na
+ *    een geslaagde link en `router.replace` neemt hem niet mee. Of het scherm het nog weet, hangt er dus van af dat de
+ *    hash bij het laden van de bundel gelezen wordt. Deze test zet de hash vóór de import en rendert dan het scherm;
+ *    `vi.resetModules()` is de herlaadknop van de browser.
+ *
+ * 📏 Gemeten op 24-12-2026 in de auth-logs: dezelfde bevestigingslink twee keer binnen achttien seconden geopend, de
+ *    tweede keer "One-time token not found", en de bezoeker stond zonder melding op `/aanmelden`.
+ *
+ * ⚠️ Ijking met de hand (24-12-2026):
+ *    Q. de hash pas in `useLinksignaal()` lezen, dus na het wissen → "een gebruikte link", "een geslaagde bevestiging"
+ *       en "één keer per paginalading" rood (3).
+ *    R. de tekst van de melding in `app/aanmelden.tsx` leeg → "een gebruikte link" en "één keer" rood (2).
+ *    S. de tekst van de melding in `app/onboarding/uitleg.tsx` leeg → "een geslaagde bevestiging" rood (1).
+ *    V. in `app/onboarding/uitleg.tsx` de sessietoets weg (`email ?? ''` in plaats van `null`) → "zonder sessie" rood (1).
+ *    U. `vergeetLinksignaal()` niet aanroepen → "één keer per paginalading" rood (1).
+ */
+vi.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
+vi.mock('@/lib/supabase', () => ({ supabase: () => ({ auth: {}, rpc: vi.fn() }) }));
+vi.mock('@/lib/env', async (orig) => ({
+  ...(await orig<object>()),
+  clientEnv: () => ({ oauthGoogle: '', appUrl: 'https://goalbuddies.test/' }),
+}));
+(globalThis as { __DEV__?: boolean }).__DEV__ = false;
+
+const sessie = vi.hoisted(() => ({ email: null as string | null }));
+vi.mock('@/modules/auth/SessionProvider', async (orig) => ({
+  ...(await orig<object>()),
+  useSession: () => ({
+    session: sessie.email === null ? null : { user: { id: 'ik', email: sessie.email } },
+    userId: sessie.email === null ? null : 'ik',
+    loading: false,
+  }),
+}));
+
+const GEBRUIKT = '#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired';
+const GELUKT = '#access_token=a.b.c&expires_in=3600&refresh_token=r&token_type=bearer&type=signup';
+
+/** Laadt de pagina opnieuw op dit adres, en wist daarna de hash zoals auth-js en de router dat doen. */
+async function laad<T>(adres: string, scherm: string): Promise<T> {
+  vi.resetModules();
+  window.history.replaceState(null, '', adres);
+  await import('@/modules/auth/linksignaal');
+  window.history.replaceState(null, '', '/');
+  return ((await import(/* @vite-ignore */ scherm)) as { default: T }).default;
+}
+
+afterEach(() => {
+  ruimAllesOp();
+  sessie.email = null;
+  window.history.replaceState(null, '', '/');
+});
+
+describe('de bevestigingslink', () => {
+  it('een gebruikte link: /aanmelden zegt dat de link niet meer werkt', async () => {
+    const Aanmelden = await laad<() => null>(`/${GEBRUIKT}`, '../../app/aanmelden');
+    const scherm = await renderScherm(Aanmelden);
+    expect(scherm.tekst()).toContain(t('auth.link.mislukt'));
+    expect(scherm.tekst()).not.toContain(t('auth.link.bevestigd'));
+  });
+
+  it('een geslaagde bevestiging: de onboarding zegt welk adres bevestigd is', async () => {
+    sessie.email = 'nieuw@voorbeeld.nl';
+    const Uitleg = await laad<() => null>(`/${GELUKT}`, '../../app/onboarding/uitleg');
+    const scherm = await renderScherm(Uitleg);
+    expect(scherm.tekst()).toContain(t('auth.link.bevestigd', { email: 'nieuw@voorbeeld.nl' }));
+  });
+
+  /**
+   * ⚠️ Security-review QS8-1070: de tekst gaat af op wat er in de link stond. Zonder sessie (een vervalst token, dat
+   *    auth-js afwijst) zegt hij niets, ook niet op `/aanmelden`.
+   */
+  it('zonder sessie zegt niemand dat het adres bevestigd is, wat de link ook beweert', async () => {
+    const Uitleg = await laad<() => null>(`/${GELUKT}`, '../../app/onboarding/uitleg');
+    expect((await renderScherm(Uitleg)).tekst()).not.toContain(t('auth.link.bevestigd', { email: '' }).slice(0, 8));
+    ruimAllesOp();
+    const Aanmelden = await laad<() => null>(`/${GELUKT}`, '../../app/aanmelden');
+    const tekst = (await renderScherm(Aanmelden)).tekst();
+    expect(tekst).not.toContain(t('auth.link.bevestigd', { email: '' }).slice(0, 8));
+    expect(tekst).not.toContain(t('auth.link.mislukt'));
+  });
+
+  it('zonder link: geen melding', async () => {
+    const Aanmelden = await laad<() => null>('/', '../../app/aanmelden');
+    const scherm = await renderScherm(Aanmelden);
+    expect(scherm.tekst()).not.toContain(t('auth.link.mislukt'));
+    expect(scherm.tekst()).not.toContain(t('auth.link.bevestigd'));
+  });
+
+  it('een foute herstellink laat /aanmelden met rust: die is van het herstelscherm', async () => {
+    const Aanmelden = await laad<() => null>(`/wachtwoord-nieuw${GEBRUIKT}`, '../../app/aanmelden');
+    const scherm = await renderScherm(Aanmelden);
+    expect(scherm.tekst()).not.toContain(t('auth.link.mislukt'));
+  });
+
+  it('de melding verschijnt één keer per paginalading', async () => {
+    const Aanmelden = await laad<() => null>(`/${GEBRUIKT}`, '../../app/aanmelden');
+    expect((await renderScherm(Aanmelden)).tekst()).toContain(t('auth.link.mislukt'));
+    ruimAllesOp();
+    expect((await renderScherm(Aanmelden)).tekst()).not.toContain(t('auth.link.mislukt'));
+  });
+});

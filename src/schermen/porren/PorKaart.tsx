@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { useSession } from '@/modules/auth';
 import { fetchMijnPorren, zetPorrenGezien, type MijnPor } from '@/modules/buddies';
 import { t } from '@/shared/i18n';
 import { space } from '@/shared/theme';
@@ -11,9 +12,18 @@ import { Avatar, Body, Button, Caption, Card, useAsync } from '@/shared/ui';
  *
  * ⚠️ Geen porren is geen kaart: een permanente lege kaart op Vandaag leert je eroverheen kijken. Een mislukte lading is
  *    iets anders en krijgt een foutregel met een herstelknop.
+ *
+ * ⚠️ **Zonder sessie geen aanroep** (QS8-1070). Vandaag wordt heel even getekend vóórdat de routewacht een uitgelogde
+ *    bezoeker naar `/aanmelden` stuurt. 📏 Gemeten in de web-export: `rpc/mijn_porren` ging dan uit met alleen de
+ *    anon-sleutel en kreeg een 401, bij élk uitgelogd bezoek aan `/`. De andere zoekvragen van Vandaag wachtten al op
+ *    `userId`; deze niet.
  */
 export function PorKaart() {
-  const { data, error, herlaad } = useAsync(() => fetchMijnPorren(), []);
+  const { userId } = useSession();
+  const { data, error, herlaad } = useAsync(
+    () => (userId === null ? Promise.resolve<readonly MijnPor[]>([]) : fetchMijnPorren()),
+    [userId],
+  );
   const [weg, setWeg] = useState(false);
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<string | null>(null);

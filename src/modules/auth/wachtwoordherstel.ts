@@ -35,11 +35,9 @@ import { emailSchema, wachtwoordSchema } from './schemas';
  *    dan doet, zonder iets over het adres te zeggen.
  */
 
-/** De route waar de link uit de herstelmail op uitkomt. */
-export const HERSTEL_PAD = '/wachtwoord-nieuw' as const;
+import { HERSTEL_PAD } from './herstelpaden';
 
-/** Het aanvraagscherm, voor de link op het inlogscherm. */
-export const VERGETEN_PAD = '/wachtwoord-vergeten' as const;
+export { HERSTEL_PAD, VERGETEN_PAD } from './herstelpaden';
 
 /**
  * De client-rem tegen herhaald klikken (onwrikbare regel 5). Zestig seconden,
