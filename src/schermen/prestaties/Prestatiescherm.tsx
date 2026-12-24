@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { radius, space, useTheme } from '@/shared/theme';
 import { toonKlokDatum } from '@/shared/time';
-import { AsyncView, Blokfout, Body, Caption, Card, lettertype, Pictogram, Pictogramknop, Subheading } from '@/shared/ui';
+import { AsyncView, Blokfout, Body, Caption, Card, lettertype, Pictogram, Subheading } from '@/shared/ui';
 import { badgeLabels, badgeUitleg } from '@/modules/goals';
 import { useUiterlijk } from '@/modules/uiterlijk/react';
 import type { XpStand } from '@/modules/xp';
