@@ -601,18 +601,21 @@ export type Database = {
       completion_approval_rules: {
         Row: {
           approvals_required: number
+          bron: string
           completion_id: string
           created_at: string
           group_id: string
         }
         Insert: {
           approvals_required: number
+          bron?: string
           completion_id: string
           created_at?: string
           group_id: string
         }
         Update: {
           approvals_required?: number
+          bron?: string
           completion_id?: string
           created_at?: string
           group_id?: string
@@ -1538,7 +1541,6 @@ export type Database = {
           id: string
           identity_statement: string | null
           losgekoppeld_op: string | null
-          max_points: number
           owner_id: string
           ritme: string
           status: string
@@ -1555,7 +1557,6 @@ export type Database = {
           id?: string
           identity_statement?: string | null
           losgekoppeld_op?: string | null
-          max_points?: number
           owner_id: string
           ritme?: string
           status?: string
@@ -1572,7 +1573,6 @@ export type Database = {
           id?: string
           identity_statement?: string | null
           losgekoppeld_op?: string | null
-          max_points?: number
           owner_id?: string
           ritme?: string
           status?: string
@@ -4362,14 +4362,14 @@ export type Database = {
           available_hours_per_week?: number | null
           id?: string | null
           identity_statement?: string | null
-          max_points?: number | null
+          max_points?: never
           updated_at?: string | null
         }
         Update: {
           available_hours_per_week?: number | null
           id?: string | null
           identity_statement?: string | null
-          max_points?: number | null
+          max_points?: never
           updated_at?: string | null
         }
         Relationships: []
@@ -4629,6 +4629,10 @@ export type Database = {
           nodig: number
         }[]
       }
+      bevroren_drempel: {
+        Args: { p_completion: string; p_groep: string; p_zelf: boolean }
+        Returns: number
+      }
       bewaar_proefplan: {
         Args: {
           p_dagen: number
@@ -4742,6 +4746,10 @@ export type Database = {
         }
         Returns: Json
       }
+      doel_wacht_op_bevestiging: {
+        Args: { p_goal: string; p_group: string }
+        Returns: boolean
+      }
       doeldatum: {
         Args: { p_eigenaar: string; p_goal_id: string }
         Returns: string
@@ -4767,6 +4775,7 @@ export type Database = {
           p_groep: string
           p_lid: string
           p_owner: string
+          p_spoken?: boolean
         }
         Returns: boolean
       }
@@ -4955,6 +4964,7 @@ export type Database = {
         Args: { p_type: string }
         Returns: boolean
       }
+      groepsgenoot_zichtbare_weekdoelen: { Args: never; Returns: string[] }
       groepssamenvatting_voor: {
         Args: { p_tot: string; p_user_id: string; p_van: string }
         Returns: {
@@ -5133,6 +5143,10 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      koppeling_leesbaar: {
+        Args: { p_goal: string; p_group: string }
+        Returns: boolean
+      }
       ledenplafond: { Args: { gid: string }; Returns: number }
       leesroute_bewaking: {
         Args: never
@@ -5143,6 +5157,10 @@ export type Database = {
       }
       lid_deelt_met_groep: {
         Args: { p_group_id: string; p_user_id: string }
+        Returns: boolean
+      }
+      lid_heeft_onbevestigd_gezondheidsdoel: {
+        Args: { p_user: string }
         Returns: boolean
       }
       lid_van_levende_groep: { Args: { gid: string }; Returns: boolean }
@@ -5649,6 +5667,7 @@ export type Database = {
         Args: { p_cycle_start_date: string; p_step_id: string }
         Returns: Json
       }
+      stempel_dekt_week: { Args: { p_completion_id: string }; Returns: boolean }
       stop_groepsuitdaging: {
         Args: { p_bevestigd?: boolean; p_group_id: string }
         Returns: Json
@@ -5772,6 +5791,10 @@ export type Database = {
           drempel: number
           gebruikt_csprng: boolean
         }[]
+      }
+      uitzetting_in_de_keten: {
+        Args: { p_goal_id: string; p_owner: string }
+        Returns: boolean
       }
       uurjob_hartslag: {
         Args: { p_uren?: number }
@@ -6034,6 +6057,17 @@ export type Database = {
       weekplanstappen_plafond: { Args: never; Returns: number }
       weekreacties_over: { Args: never; Returns: number }
       weekreacties_plafond: { Args: never; Returns: number }
+      weekvloer: {
+        Args: { p_completion: string; p_zelf: boolean }
+        Returns: {
+          referentie: string
+          vloer: number
+        }[]
+      }
+      weekvloer_voor_groep: {
+        Args: { p_completion: string; p_groep: string; p_zelf: boolean }
+        Returns: number
+      }
       weergavenaam: { Args: { p_user_id: string }; Returns: string }
       weiger_zoals_de_policy: { Args: { p_tabel: string }; Returns: undefined }
       wikkel_commitments_af: { Args: { p_goal_id: string }; Returns: Json }
