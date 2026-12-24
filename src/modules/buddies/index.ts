@@ -379,3 +379,24 @@ export {
 export { fetchUitdaging, meldUitdaging, startUitdaging, stopUitdaging } from './uitdaging';
 export { bannervorm, meldbareUitdaging, type Bannervorm, type Uitdaging, type Uitdagingstand } from './uitdaging-vorm';
 export { uitdagingseinde, uitdagingsstarten } from './periods';
+
+export {
+  fetchGroepskaartSignalen,
+  GROEPSKAARTEN_PER_VERZOEK,
+  type Groepssignalen,
+  type KaartLid,
+} from './groepskaart';
+export { groepenMetZinTerug } from './zin-terug-mag';
+
+export {
+  beantwoordGroepsuitnodiging,
+  fetchMijnGroepsuitnodigingen,
+  fetchUitnodigbareGroepen,
+  nodigUitVoorGroep,
+  type AntwoordReden,
+  type AntwoordUitkomst,
+  type Groepsuitnodiging,
+  type UitnodigbareGroep,
+  type UitnodigReden,
+  type UitnodigUitkomst,
+} from './profiel-uitnodiging';

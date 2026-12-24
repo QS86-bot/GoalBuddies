@@ -198,6 +198,8 @@ function meldingen(): Readonly<Record<string, string>> {
     unknown_visibility: t('zichtbaarheid.onbekend'),
     unchanged: t('zichtbaarheid.ongewijzigd'),
     too_soon: t('zichtbaarheid.te_snel'),
+    // Migratie 0442: een groep met onbekenden (vindbaar geweest, of uitgenodigd vanaf een profiel) kan niet open.
+    met_onbekenden: t('zichtbaarheid.met_onbekenden'),
   };
 }
 

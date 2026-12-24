@@ -790,7 +790,8 @@ export const GEDEELDE_WAARDEN = {
   // QS8-977 (0368): `bevestig_delen()` schrijft beide waarden in `doel_deelbevestiging`: de stand waarbij de eigenaar
   // bevestigde, letterlijk overgenomen uit `groups.zichtbaarheid`.
   beschermd: ['doel_deelbevestiging', 'groups'],
-  open: ['deadline_requests', 'doel_deelbevestiging', 'groups', 'reports'],
+  // QS8-1065 (0442): `groepsuitnodigingen.status` krijgt 'open' van de upsert in `nodig_uit_voor_groep()`.
+  open: ['deadline_requests', 'doel_deelbevestiging', 'groepsuitnodigingen', 'groups', 'reports'],
   other: ['goals', 'groups', 'profiles', 'reports'],
   pending: ['group_join_requests', 'weekly_goals'],
   // ⚠️ In beide tabellen de standaard: `daily_moves` via `bewaak_dagzet_groep()`,

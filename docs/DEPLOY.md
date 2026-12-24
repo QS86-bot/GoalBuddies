@@ -786,6 +786,25 @@ ronde 2, per naam gemeten op 23-12-2026, #1085): `groepsgenoot_zichtbare_weekdoe
 (`npm run poort` zegt welke). ✅ Gedaan in de nazorg van ronde 3 (24-12-2026): de types van productie, de brug van 0434
 weg, de ratel op 156 met de drie bij naam.
 
+### 2.5o De sociale lus (QS8-1065, migraties 0439 tot en met 0444): eerst de database
+
+Volgorde: `pg_dump --data-only -t public.completion_approvals`, dan 0439 tot en met 0444 (elk
+`psql --single-transaction`), dan pas `deploy-web`. De nieuwe client roept drie nieuwe RPC's aan; op het oude schema
+geven die een fout. De nummers zijn voorlopig: de batchsessie hernummert.
+
+| Migratie | Wat | Let op |
+|---|---|---|
+| 0439 | zin terug bij goedkeuren (CHECK 200), `bevestigingen_van_mijn_weken()`, zin wissen bij accountverwijdering van de beoordelaar | de CHECK faalt zichtbaar als productie al een goedgekeurde rij met meer dan 200 tekens heeft; niet vooraf gemeten |
+| 0440 | tabel `feedback`, `stuur_feedback()`, `feedback_voor_beheerder()` | niets |
+| 0441 | `groepskaart_signalen()` | niets |
+| 0442 | tabel `groepsuitnodigingen`, `uitnodigbare_groepen_voor()`, `nodig_uit_voor_groep()`, `mijn_groepsuitnodigingen()`, `beantwoord_groepsuitnodiging()`; herdefinieert `toestemming_vast()` en `zet_groepszichtbaarheid()` (reden `met_onbekenden`) | herdefinities: vergelijk het lichaam met wat er op productie staat (`registerdrift:controle`) |
+| 0443 | trigger die een zin terug in een groep die vindbaar is of was niet bewaart | niets; bestaande zinnen blijven staan en onleesbaar via 0439 |
+| 0444 | CHECK `groups_vindbaar_goedkeuring_verplicht` leest ook `ooit_vindbaar`; herdefinieert `zet_groepsgoedkeuring()` (reden `met_onbekenden`) | de CHECK faalt zichtbaar als er een groep met `ooit_vindbaar` en goedkeuren uit is; 📏 24-12-2026: 0. Meet opnieuw vlak voor de uitrol: `select count(*) from groups where (ontdekbaar or ooit_vindbaar) and not goedkeuring_verplicht` moet 0 zijn |
+
+⚠️ De definer-ratel (`adviseur:controle`) gaat omhoog met de vier van 0439–0441 (`bevestigingen_van_mijn_weken`,
+`stuur_feedback`, `feedback_voor_beheerder`, `groepskaart_signalen`) en de zes van 0442; meet hem na de uitrol tegen productie. Daarna `npm run types:db` en
+de typebruggen van QS8-1065 weg.
+
 ### 2.5d Een adempauze geeft een verbruikte weekpas terug (QS8-861, migratie 0353) — volgorde
 
 ⚠️ **Pas na de uitrol van 0344–0348, en 0353 vóór `deploy-web`.** De bundel van QS8-861 zegt in

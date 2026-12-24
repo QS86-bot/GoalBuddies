@@ -56,6 +56,7 @@ import {
   type Documentopener,
 } from '@/modules/buddies/react';
 import { useApplaus } from '@/schermen/chat/useApplaus';
+import { useChatGezien } from '@/schermen/groep/useChatGezien';
 import { ApplausOnderBericht, sprekersUit } from '@/schermen/chat/ApplausOnderBericht';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -338,6 +339,8 @@ export default function GroepChat() {
     (berichten ?? []).map((b) => b.completion_id),
   );
   const sprekers = useMemo(() => sprekersUit(berichten ?? []), [berichten]);
+  // QS8-1065 (K35): de groepskaart weet zo dat je dit gelezen hebt. Lokaal, nooit in de database.
+  useChatGezien(id ?? '', berichten?.at(-1)?.created_at ?? null, applaus.beschikbaar === 'klaar');
 
   return (
     <Screen

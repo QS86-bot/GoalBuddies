@@ -90,6 +90,11 @@ import { psqlArgumenten, verbindingsmelding } from './psql.mjs';
  */
 export const REGISTER = new Map([
   [
+    'nodig_uit_voor_groep',
+    'Raakt geen van de gepinde kolommen: zet alleen `ooit_vindbaar` aan en `klassement_aan` uit (0442, QS8-1065), zodat de ' +
+      'groep na een uitnodiging vanaf een profiel beschermd blijft. Elk actief lid mag dat, na bevestiging.',
+  ],
+  [
     'heropen_groep',
     'Zet `status` van `archived` terug naar `active` (0153, QS8-217) — de ' +
       'tegenhanger van `archiveer_groep` en met dezelfde eisen: een actieve ' +

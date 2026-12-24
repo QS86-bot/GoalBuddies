@@ -267,7 +267,7 @@ export async function beoordeel(
     return { ok: false, melding: invoerfout(gevalideerd.error, t('voltooiing.invoer')) };
   }
 
-  const opmerking = gevalideerd.data.comment?.trim() ?? '';
+  const opmerking = gevalideerd.data.comment ?? '';
 
   if (gevalideerd.data.status === 'more_info' && opmerking.length === 0) {
     return {

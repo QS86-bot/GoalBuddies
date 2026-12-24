@@ -7,6 +7,7 @@ import { opmaaktaal, t } from '@/shared/i18n';
 import { toonDatum, type IsoDate } from '@/shared/time';
 import { AsyncView, Body, Button, Caption, Card, Kaartkop, Pictogramknop, Sectie, useAsync } from '@/shared/ui';
 
+import { useBevestigingen } from './Bevestigd';
 import { GEEN_DAGEN } from './constanten';
 import { styles } from './stijlen';
 import type { useVandaag } from './useVandaag';
@@ -61,6 +62,7 @@ export function KaartenLijst({ v }: { readonly v: Gegevens }) {
   // ⚠️ Een lege week wacht op het antwoord: anders ziet een nieuwe gebruiker eerst de weekdoeltekst en dan pas de
   //    eerste stap. Een leesfout stopt het wachten, en dan staat de gewone tekst er.
   const wacht = v.loading || (leeg && userId !== null && doelLaden);
+  const bevestigingen = useBevestigingen(v.weekdoelen);
   return (
     <AsyncView
       loading={wacht}
@@ -95,6 +97,7 @@ export function KaartenLijst({ v }: { readonly v: Gegevens }) {
               cyclusStart={weekdoel.cycle_start_date as IsoDate}
               bevestigingsstand={v.bevestigingsstanden?.get(weekdoel.id)}
               zelfBevestigd={v.zelfBevestigd?.has(weekdoel.id) ?? false}
+              bevestigdDoor={bevestigingen.get(weekdoel.id)}
               ingediendNiveau={v.ingediendeNiveaus?.get(weekdoel.id)}
               zonderBeoordelaar={v.zonderBeoordelaar?.has(weekdoel.goal_id) ?? false}
               vandaagAfgevinkt={(v.vandaagAf ?? new Set()).has(weekdoel.id)}

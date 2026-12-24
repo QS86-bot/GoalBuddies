@@ -30,7 +30,9 @@ export {
 
 export { dagzetkeuze, metGedeelde, type Dagzetgroep, type Dagzetkeuze, type Dagzetvoorkeur } from './dagzet-vorm';
 
-export { oordeelSchema, type OordeelInvoer } from './approval-schemas';
+export { oordeelSchema, VRAAG_MAX, ZIN_TERUG_MAX, type OordeelInvoer } from './approval-schemas';
+
+export { fetchBevestigingen, BEVESTIGINGEN_PER_VERZOEK, type Bevestiging } from './bevestigingen';
 
 export {
   fetchEigenVoltooiingsmomenten,

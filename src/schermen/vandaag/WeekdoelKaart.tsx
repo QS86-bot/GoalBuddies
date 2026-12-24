@@ -10,6 +10,7 @@ import {
   isZelfBevestigd,
   rondAf,
   vinkDagAf,
+  type Bevestiging as Weekbevestiging,
   type Bewijseis,
 } from '@/modules/completions';
 import { useBewijsfotokeuze } from '@/modules/completions/react';
@@ -47,6 +48,7 @@ import {
   type WeeklyGoalStatus,
 } from '@/shared/ui';
 
+import { Bevestigd } from './Bevestigd';
 import { DeelLater, DeelVooraf, useDeelVooraf } from './WeekDelen';
 import { GEEN_VRAGEN, STANDAARD_BEWIJSEIS } from './constanten';
 import { styles } from './stijlen';
@@ -86,6 +88,8 @@ type KaartProps = {
    * ⚠️ `false` is de normale stand en ook wat een mislukte ophaal geeft: dan staat er het bestaande label.
    */
   readonly zelfBevestigd: boolean;
+  /** Wie deze week bevestigde — QS8-1065 (K07), uit `useBevestigingen()`. Ontbreekt bij een week die nog wacht. */
+  readonly bevestigdDoor?: readonly Weekbevestiging[] | undefined;
   /**
    * Wat er voor deze week is ingediend — QS8-1016. Verplicht, zodat een tweede plek die deze kaart neerzet hem niet
    * kan vergeten.
@@ -464,6 +468,7 @@ export function WeekdoelKaart(p: KaartProps) {
 
       <KaartKop p={p} k={k} />
       {k.teltMeteen ? <Caption>{t('goedkeuring.telt_meteen')}</Caption> : null}
+      {weekdoel.status === 'approved' ? <Bevestigd rijen={p.bevestigdDoor ?? []} /> : null}
 
       <RitmeBlok p={p} k={k} />
       <WeekTip p={p} />

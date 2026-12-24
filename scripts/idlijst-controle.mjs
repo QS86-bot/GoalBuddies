@@ -56,6 +56,8 @@ const MAPPEN = ['src', 'app'];
  *    met een grens boven de 100 hoort door `brokken()` te gaan.
  */
 export const GRENZEN = {
+  'src/modules/buddies/zin-terug-mag.ts#id':
+    '50 — `groepenMetZinTerug()` knipt zelf op 50 unieke groepen (`slice(0, 50)`); een groep daarbuiten telt als "geen zin terug" (dicht bij twijfel).',
   'src/modules/commitments/strafvraag.ts#commitment_id':
     '2 — de lijst komt uit `fetchCommitments()` van één doel, alleen op `set`. `commitments_een_open_per_soort` laat één doelstraf toe en ' +
     '`commitments_een_lopende_weekbelofte_per_doel` één weekbelofte.',

@@ -25,6 +25,7 @@ import {
   useAsync,
   knoppenrij,
 } from '@/shared/ui';
+import { BeheerderFeedback } from '@/schermen/feedback';
 import { useVolgTaal } from '@/shared/i18n/react';
 
 /**
@@ -116,6 +117,8 @@ export default function Meldingen() {
           </View>
         )}
       </AsyncView>
+
+      <BeheerderFeedback />
     </Screen>
   );
 }

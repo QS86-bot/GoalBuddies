@@ -25,9 +25,13 @@ import { zonderCommentaar } from './roept-aan';
  */
 const SLEUTELS_VOOR_DE_SPLITSING: readonly string[] = [
   'algemeen.laden',
+  // Erbij in QS8-1065 (K07): wie je week bevestigde.
+  'algemeen.oud_lid',
   'badge.blijven_staan',
   'badge.kop',
   // `badge.nog_geen` verviel met QS8-1062 (K27): zonder prestatie is er geen prestatieblok.
+  'bevestigd.door',
+  'bevestigd.titel',
   'bewijsfoto.gekozen',
   'bewijsfoto.knop',
   'bewijsfoto.vereist',
