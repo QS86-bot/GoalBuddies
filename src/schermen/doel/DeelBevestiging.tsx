@@ -13,7 +13,7 @@ import { fetchGevoeligheid } from '@/modules/goals';
 import { t } from '@/shared/i18n';
 import { Body, Button, Caption, Choice, useAsync } from '@/shared/ui';
 
-import { GevoeligheidsVraag } from './GevoeligheidsVraag';
+import { Antwoordformulier, GevoeligheidsVraag } from './GevoeligheidsVraag';
 
 /** Het antwoord en de bevestigingen van één doel. Een leesfout werpt, zodat het scherm niets beweert. */
 export async function laadDeelstand(goalId: string): Promise<Deelstand> {
@@ -128,6 +128,11 @@ interface ActieProps extends Deelstandlading {
   readonly meteen?: boolean;
   /** De gewone knop, voor een doel dat geen bevestiging vraagt. */
   readonly children: ReactNode;
+  /**
+   * Het scherm stelt de gezondheidsvraag zelf al, boven de groepen (`/doel/samen`). Dan staat hier alleen de zin, en
+   * niet nog een keer de vraag.
+   */
+  readonly vraagElders?: boolean;
 }
 
 /**
@@ -136,7 +141,8 @@ interface ActieProps extends Deelstandlading {
  * ⚠️ Is de stand niet te lezen, dan staat de gewone knop er: de database weigert zo nodig met een uitleg, en een
  *    leeg vlak zou zwijgen over waarom er niets kan.
  */
-export function Koppelactie({ goalId, groep, stand, laden, onKlaar, onVerouderd, meteen = false, children }: ActieProps) {
+export function Koppelactie(props: ActieProps) {
+  const { goalId, groep, stand, laden, onKlaar, onVerouderd, meteen = false, children, vraagElders = false } = props;
   const [open, setOpen] = useState(meteen);
 
   if (stand === undefined) return laden ? null : children;
@@ -145,7 +151,15 @@ export function Koppelactie({ goalId, groep, stand, laden, onKlaar, onVerouderd,
     case 'direct':
       return children;
     case 'beantwoorden':
-      return <Caption>{t('gevoelig.eerst_beantwoorden')}</Caption>;
+      // ⚠️ K30 (QS8-1068): hier, bij het delen, wordt de vraag gesteld. De database weigert de koppeling zonder antwoord
+      //    (0368), dus de groep ziet het doel niet vóór dit antwoord. Na het antwoord leest `onVerouderd` de stand
+      //    opnieuw, en dan staat er de gewone knop of de bevestiging voor deze groep.
+      if (vraagElders) return <Caption>{t('gevoelig.eerst_beantwoorden')}</Caption>;
+      return open ? (
+        <Antwoordformulier goalId={goalId} onBewaard={onVerouderd} />
+      ) : (
+        <Button onPress={() => setOpen(true)}>{t('deling.koppel', { naam: groep.name })}</Button>
+      );
     case 'teamgroep':
       return <Caption>{t('gevoelig.teamgroep')}</Caption>;
     case 'bevestigen':

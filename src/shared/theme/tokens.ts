@@ -44,6 +44,18 @@ export interface Palette {
   readonly knop: string;
   /** De tekst op `knop`; moet 4,5 tegen `knop` halen. */
   readonly knopTekst: string;
+  /**
+   * De rand van een invoerveld (QS8-1064, K56): de hele rand, en hij haalt 3:1 tegen `bg`, `panel` en
+   * `panelDark` (WCAG 1.4.11). `border` haalt 1,15 tot 1,55 en zegt dus niet waar je typt. Gekozen uit de
+   * bestaande kleuren van het palet (`grey`), geen nieuwe tint; `veldrand.test.ts` toetst elk palet.
+   */
+  readonly veldRand: string;
+  /**
+   * De symbooltoon "blauw" (QS8-1064, K61): per uiterlijk afgeleid uit bestaande kleuren, en op afstand van het
+   * merk, de statuskleuren en grijs. Tot K61 was dit één vaste waarde voor alle uiterlijken, en die botste in A
+   * en C met het accent. `symbooltoon.test.ts` toetst elk palet.
+   */
+  readonly info: string;
 }
 
 /**
@@ -67,6 +79,8 @@ export const PALETSLEUTELS = [
   'gridLine',
   'knop',
   'knopTekst',
+  'veldRand',
+  'info',
 ] as const satisfies readonly (keyof Palette)[];
 
 export const navy: Palette = {
@@ -87,6 +101,9 @@ export const navy: Palette = {
   gridLine: 'rgba(232,182,72,0.028)',
   knop: '#e8b648',
   knopTekst: '#141e3c',
+  veldRand: '#6e7fa8',
+  // De waarde die de toon "blauw" tot K61 in elk uiterlijk had (`pictogramkleurenDonker.blauwRand`).
+  info: '#60a5fa',
 };
 
 export const navyLight: Palette = {
@@ -106,6 +123,9 @@ export const navyLight: Palette = {
   gridLine: 'rgba(20,30,60,0.035)',
   knop: '#8a6620',
   knopTekst: '#ffffff',
+  veldRand: '#6b7793',
+  // De waarde die de toon "blauw" tot K61 in elk uiterlijk had (`pictogramkleurenLicht.blauwRand`).
+  info: '#1d4ed8',
 };
 
 /**
@@ -440,12 +460,54 @@ export function afstandVoor(dichtheid: 'ruim' | 'compact'): Afstandsschaal {
   };
 }
 
-/** De grootte van een teller of ander groot cijfer (QS8-723). */
+/**
+ * De grootte van een teller of ander groot cijfer (QS8-723). Sinds QS8-1064 (K50) op de typeschaal: 20, 26 en 34
+ * in plaats van 20, 28 en 40.
+ */
 export const cijfer = {
   klein: 20,
-  middel: 28,
-  groot: 40,
+  middel: 26,
+  groot: 34,
 } as const;
+
+/**
+ * De typeschaal (QS8-1064, K50, besluit Quinten 24-12-2026): **zes maten en niet meer.** Een scherm kiest geen
+ * `fontSize`; het leest een maat hieruit, en `tests/beloftes/een-typeschaal.test.ts` wordt rood zodra er een
+ * andere letterlijke maat in `app/` of `src/` staat.
+ *
+ * ⚠️ De regelhoogte hoort bij de maat en staat ernaast, zodat twee teksten van dezelfde maat niet uit elkaar lopen.
+ */
+export const typeschaal = {
+  titel: { fontSize: 34, lineHeight: 40 },
+  kop: { fontSize: 26, lineHeight: 32 },
+  sectie: { fontSize: 20, lineHeight: 26 },
+  tekst: { fontSize: 17, lineHeight: 24 },
+  knop: { fontSize: 15, lineHeight: 20 },
+  label: { fontSize: 13, lineHeight: 18 },
+} as const;
+
+/**
+ * De ene kapitaalstijl (K50): bovenkop, sectiekop en veldlabel lezen hem allemaal. 12 is ook de ondergrens: op een
+ * aanraakscherm staat er nooit kleinere tekst (`TEKST_MINIMUM`).
+ */
+export const kapitaal = { fontSize: 12, lineHeight: 16, letterSpacing: 0.96, textTransform: 'uppercase' } as const;
+
+/** De kleinste tekst die de app tekent (K50). Kleiner mag alleen `kapitaal` niet eens. */
+export const TEKST_MINIMUM = 12;
+
+/**
+ * Het ene lettertype (QS8-1064, K49): **Inter**, OFL-1.1, met tabulaire cijfers. Eén familienaam per gewicht,
+ * want op Android kiest React Native bij een geladen lettertype het gewicht niet zelf. `lettertype()` in
+ * `src/shared/ui/lettertype.ts` maakt hier een stijl van; laden gebeurt één keer in `app/_layout.tsx`.
+ * De afweging staat in `docs/decisions/2026-12-24-een-lettertype-en-een-typeschaal.md`.
+ */
+export const LETTERFAMILIE = {
+  '400': 'Inter_400Regular',
+  '600': 'Inter_600SemiBold',
+  '700': 'Inter_700Bold',
+} as const;
+
+export type Lettergewicht = keyof typeof LETTERFAMILIE;
 
 /** Ruimte in `[verticaal, horizontaal]`, exact zoals in het Q-Projects-stelsel. */
 export const space = {
@@ -460,11 +522,10 @@ export const space = {
 } as const;
 
 /**
- * Lato, met dezelfde terugvalstack als de Status Tracker. In het navy-thema is
- * er geen aparte monospace: mono verwijst naar dezelfde stack.
+ * De terugvalstack achter Inter op het web (QS8-1064). Lato stond hier, maar werd nooit geladen. Er is geen aparte
+ * monospace: mono verwijst naar dezelfde stack.
  */
-export const fontSans =
-  'Lato, system-ui, -apple-system, "Segoe UI", sans-serif';
+export const fontSans = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 export const fontMono = fontSans;
 
 /**

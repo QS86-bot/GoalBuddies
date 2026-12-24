@@ -29,6 +29,9 @@ import { renderScherm, ruimAllesOp } from './scherm';
  *    - `await Promise.resolve();` als eerste regel van `zetAan()` → alleen "vraagt toestemming binnen de klik" rood;
  *    - de regel `useStandMetAbonnement(sleutel, setStand, gehandeld);` weg → alleen "toont uit bij toestemming zonder
  *      abonnement" rood.
+ *
+ * ⚠️ Sinds QS8-1065 staat de klik in een gedeelde hook (`useMeldingenstand.ts`) en heeft hij twee aanroepers: het paneel
+ *    en de kaart "Hoor het meteen" op Vandaag. Beide worden hier in de klik gemeten.
  */
 
 const SLEUTEL = 'BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4';
@@ -119,5 +122,76 @@ describe('het meldingenpaneel — QS8-858', () => {
     expect(s.tekst()).not.toContain(t('profiel.meldingen_aan'));
     expect(s.knoppen()).toContain(t('profiel.meldingen_aanzetten'));
     expect(s.knoppen()).not.toContain(t('profiel.meldingen_uitzetten'));
+  });
+});
+
+/** Vandaag met één ingediende week en een buddy: de stand waarin de meldingenkaart verschijnt. */
+async function renderKaart() {
+  const { NaIndienenKaart } = await import('@/schermen/vandaag/NaIndienenKaart');
+  const v = {
+    userId: 'u1',
+    loading: false,
+    error: null,
+    weekdoelen: [{ id: 'w1', goal_id: 'd1', status: 'pending' }],
+    zonderBeoordelaar: new Set<string>(),
+    wachtend: { weken: [], zonderBeoordelaar: new Set<string>() },
+    standen: new Map(),
+    standenStatus: 'klaar',
+  };
+  return renderScherm(() => createElement(NaIndienenKaart, { v: v as never }));
+}
+
+describe('de kaart "Hoor het meteen" op Vandaag — QS8-1065', () => {
+  beforeEach(() => {
+    vi.resetModules();
+    window.localStorage.clear();
+  });
+
+  afterEach(() => {
+    ruimAllesOp();
+    vi.unstubAllGlobals();
+    Reflect.deleteProperty(navigator, 'serviceWorker');
+  });
+
+  it('vraagt toestemming binnen de klik, zonder iets ervoor dat wacht', async () => {
+    const browser = nepBrowser('default');
+    const s = await renderKaart();
+    await s.wacht();
+
+    const knop = [...document.querySelectorAll<HTMLElement>('[role="button"]')].find(
+      (e) => e.textContent === t('naindienen.meldingen_aanzetten'),
+    );
+    expect(knop).toBeDefined();
+
+    await act(async () => {
+      browser.inKlik = true;
+      knop?.click();
+      browser.inKlik = false;
+    });
+
+    expect(browser.vragen).toEqual([true]);
+  });
+
+  it('komt na "niet nu" niet terug', async () => {
+    nepBrowser('default');
+    const s = await renderKaart();
+    await s.wacht();
+    const nietNu = [...document.querySelectorAll<HTMLElement>('[role="button"]')].find(
+      (e) => e.textContent === t('naindienen.niet_nu'),
+    );
+    await act(async () => nietNu?.click());
+    expect(s.tekst()).not.toContain(t('naindienen.meldingen_kop'));
+    ruimAllesOp();
+
+    const opnieuw = await renderKaart();
+    await opnieuw.wacht();
+    expect(opnieuw.tekst()).not.toContain(t('naindienen.meldingen_kop'));
+  });
+
+  it('toont niets als de toestemming geweigerd is', async () => {
+    nepBrowser('denied');
+    const s = await renderKaart();
+    await s.wacht();
+    expect(s.tekst()).not.toContain(t('naindienen.meldingen_kop'));
   });
 });

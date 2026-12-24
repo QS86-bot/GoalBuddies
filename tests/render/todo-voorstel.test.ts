@@ -107,8 +107,9 @@ async function totVoorstellen() {
 }
 
 describe('eerst de vraag, dan pas de AI', () => {
-  it('zonder tekst is er niets te splitsen', async () => {
-    expect((await open('')).isUitgeschakeld('Splits met AI')).toBe(true);
+  it('zonder tekst is er niets te splitsen, en dan staat de knop er niet (K45, QS8-1068)', async () => {
+    expect((await open('')).knoppen()).not.toContain('Splits met AI');
+    expect((await open('   ')).knoppen()).not.toContain('Splits met AI');
   });
 
   it('boven de 2000 tekens ook niet, en het scherm zegt waarom', async () => {

@@ -120,14 +120,12 @@ describe('Zelf invullen neemt mee wat je al typte (QS8-946)', () => {
     expect(veld('Wat wil je bereiken?').value).toBe(ZIN);
     expect(nieuw.tekst()).toContain('31-12-2026');
 
-    // Het antwoord van /doel/plan komt niet mee: dit formulier vraagt het zelf, want hier wordt het bewaard.
-    await nieuw.klik('Doel aanmaken');
-    expect(maakDoel).not.toHaveBeenCalled();
-
-    await kiesNee();
+    // ⚠️ K30 (QS8-1068): dit formulier stelt de gezondheidsvraag niet meer en bewaart dus geen antwoord. Het antwoord
+    //    van /doel/plan komt ook niet mee: de vraag komt bij het delen met een groep.
+    expect(nieuw.tekst()).not.toContain('Gaat dit doel over je gezondheid of een verslaving?');
     await nieuw.klik('Doel aanmaken');
     expect(maakDoel.mock.lastCall![1]).toMatchObject({ title: ZIN, target_date: '2026-12-31' });
-    expect(zetGevoeligheid).toHaveBeenCalledWith('g-1', 'nee');
+    expect(zetGevoeligheid).not.toHaveBeenCalled();
   });
 
   it('wat je op het formulier wijzigt, wint van de voorzet, ook leeggemaakt', async () => {
@@ -136,7 +134,6 @@ describe('Zelf invullen neemt mee wat je al typte (QS8-946)', () => {
     expect(veld('Wat wil je bereiken?').value).toBe('');
 
     await typ(veld('Wat wil je bereiken?'), 'Iets anders');
-    await kiesNee();
     await nieuw.klik('Doel aanmaken');
     expect(maakDoel.mock.lastCall![1]).toMatchObject({ title: 'Iets anders' });
   });

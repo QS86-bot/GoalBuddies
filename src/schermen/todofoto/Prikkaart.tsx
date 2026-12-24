@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { TAAK_MAX, fetchTaken, type Taak } from '@/modules/todos';
 import { t } from '@/shared/i18n';
-import { telTekens } from '@/shared/tekst';
+import { telTekens, tellerZichtbaar } from '@/shared/tekst';
 import { space } from '@/shared/theme';
 import { AsyncView, Button, Caption, Card, Field, Pictogramknop, Sectie, useBladerlijst } from '@/shared/ui';
 
@@ -33,7 +33,7 @@ export function Prikkaart({ userId, bezig, onNieuw, onBestaand, onStop }: Props)
         onChangeText={setTekst}
         autoFocus
         multiline
-        onderschrift={t('lijst.teller', { n: tekens, max: TAAK_MAX })}
+        onderschrift={tellerZichtbaar(tekens, TAAK_MAX) ? t('lijst.teller', { n: tekens, max: TAAK_MAX }) : undefined}
         knoppen={
           <>
             <Pictogramknop

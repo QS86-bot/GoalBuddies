@@ -6,7 +6,7 @@ import { bannervorm, fetchUitdaging, meldbareUitdaging, type Bannervorm, type Ui
 import { opmaaktaal, t } from '@/shared/i18n';
 import { radius, space, useTheme } from '@/shared/theme';
 import { now, toonDatum } from '@/shared/time';
-import { Body, Button, Caption, Card, Eyebrow, Heading, Subheading, useAsync } from '@/shared/ui';
+import { Blokfout, Body, Caption, Card, Eyebrow, Heading, Subheading, useAsync } from '@/shared/ui';
 
 import { AfspraakMelden } from './AfspraakMelden';
 
@@ -43,14 +43,7 @@ export function UitdagingBanner({ groep }: Props) {
   );
 
   if (error !== undefined && error !== null) {
-    return (
-      <Card nested>
-        <Body muted>{t('uitdaging.laden_mislukt')}</Body>
-        <Button variant="stil" onPress={herlaad}>
-          {t('klassement.opnieuw')}
-        </Button>
-      </Card>
-    );
+    return <Blokfout inKaart kop={t('uitdaging.laden_mislukt')} onOpnieuw={herlaad} />;
   }
   if (data === undefined) return loading ? <Caption muted>{t('uitdaging.laden')}</Caption> : null;
 

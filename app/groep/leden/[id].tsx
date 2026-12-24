@@ -23,6 +23,7 @@ import { PorKnop } from '@/schermen/porren/PorKnop';
 import { t, tAantal } from '@/shared/i18n';
 import { space } from '@/shared/theme';
 import {
+  Blokfout,
   AsyncView,
   Avatar,
   Bevestiging,
@@ -165,6 +166,8 @@ export default function GroepsLeden() {
 
   return (
     <Screen title={t('leden.titel')} eyebrow={t('leden.eyebrow')} terug={{ naar: `/groep/${id}` }}>
+      {porbaar.error ? <Blokfout kop={t('porren.laden_mislukt')} onOpnieuw={porbaar.herlaad} /> : null}
+
       <AsyncView
         loading={loading}
         error={error}
@@ -205,7 +208,6 @@ export default function GroepsLeden() {
       </AsyncView>
 
       {melding === null ? null : <Caption muted={false}>{melding}</Caption>}
-      {porbaar.error ? <Caption danger>{t('porren.laden_mislukt')}</Caption> : null}
     </Screen>
   );
 }

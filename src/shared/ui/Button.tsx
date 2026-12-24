@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { knopkleuren, knopmaat, useTheme, vorm, type KnopVariant } from '../theme';
+import { knopkleuren, knopmaat, uitgeschakeldeDekking, useTheme, vorm, type KnopVariant } from '../theme';
 
 import { focusRing } from './a11y';
 import { keuzeEigenschappen } from './keuze-aria';
 import { Pictogramknop, type PictogramknopGlyph } from './Pictogramknop';
+import { Knopvulling } from './Knopvulling';
+import { lettertype } from './lettertype';
 import { heeftGrofteWijzer, raakminimum } from './raakmaat';
 
 /**
@@ -56,16 +58,23 @@ export function Button(props: Props) {
 }
 
 /** ⚠️ `block` telt alleen met tekst: een symbool alleen wordt nooit een brede balk. */
+/**
+ * ⚠️ **De hoofdknop is nooit alleen een symbool** (QS8-1064, K54 A): `variant="primair"` met een `symbool` krijgt
+ *    altijd zijn tekst erbij, en is gevuld zoals elke hoofdknop (K02). Een losse knop in een rij mag een symbool
+ *    blijven; dat is elke andere variant zonder `metTekst`.
+ */
 function Symboolknop({ symbool, metTekst = false, children, block = false, busy = false, variant, accessibilityLabel, ...rest }: Props & { readonly symbool: PictogramknopGlyph }) {
+  const hoofd = variant === 'primair';
+  const tekst = metTekst || hoofd;
   return (
     <Pictogramknop
       {...rest}
       glyph={symbool}
-      variant={variant === 'gevaar' ? 'gevaar' : 'stil'}
+      variant={variant === 'gevaar' ? 'gevaar' : hoofd ? 'primair' : 'stil'}
       laden={busy}
-      block={metTekst && block}
+      block={tekst && block}
       accessibilityLabel={accessibilityLabel ?? children}
-      {...(metTekst ? { tekst: children } : {})}
+      {...(tekst ? { tekst: children } : {})}
     />
   );
 }
@@ -108,6 +117,8 @@ function Tekstknop({
         focusRing(theme, heeftFocus),
       ]}
     >
+      {/* Uitgeschakeld in licht zonder verloop: zie `uitgeschakeldeDekking` (QS8-1064). */}
+      {variant === 'primair' && !(uit && !theme.dark) ? <Knopvulling /> : null}
       <View style={styles.inhoud}>
         {busy ? <ActivityIndicator size="small" color={kleur.tekst} /> : null}
         <Text style={labelStijl(variant, kleur.tekst)}>{children}</Text>
@@ -121,8 +132,8 @@ function maatVan(variant: ButtonVariant) {
 }
 
 function labelStijl(variant: ButtonVariant, kleur: string) {
-  const { fontSize, lineHeight, letterSpacing } = maatVan(variant);
-  return [styles.label, { color: kleur, fontSize, lineHeight, letterSpacing }, variant === 'link' ? styles.onderstreept : null];
+  const { fontSize, lineHeight, letterSpacing, gewicht } = maatVan(variant);
+  return [styles.label, lettertype(gewicht), { color: kleur, fontSize, lineHeight, letterSpacing }, variant === 'link' ? styles.onderstreept : null];
 }
 
 interface Stand {
@@ -154,8 +165,9 @@ function knopStijl({ variant, block, uit, hover, pressed, gekozen, minimum, them
     {
       backgroundColor: actief && hover ? kleur.achtergrondActief : kleur.achtergrond,
       borderColor: actief ? kleur.randActief : kleur.rand,
-      // Uitgeschakeld zoals de tracker (0,55); ingedrukt iets doorzichtig, zodat je voelt dat je hem raakt.
-      opacity: uit ? 0.55 : pressed ? 0.82 : 1,
+      // Uitgeschakeld zoals de tracker (0,55; een gevulde knop in licht 0,75, zie `uitgeschakeldeDekking`); ingedrukt
+      // iets doorzichtig, zodat je voelt dat je hem raakt.
+      opacity: uit ? uitgeschakeldeDekking(variant, theme.dark) : pressed ? 0.82 : 1,
     },
   ];
 }
