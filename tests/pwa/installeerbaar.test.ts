@@ -120,6 +120,34 @@ describe('de iconen bestaan echt en hebben de maat die ze beloven', () => {
   });
 });
 
+/**
+ * De schermafdrukken (QS8-1069, besluit Quinten 24-12-2026: optie B). Zonder `label`, want een label is tekst in één
+ * taal, en om dezelfde reden geen `description`: QS8-797 houdt het manifest taalloos (`statische-tekst:controle`).
+ */
+describe('de schermafdrukken bestaan, hebben hun maat en dragen geen tekst', () => {
+  interface Afdruk extends Icoon {
+    readonly form_factor?: string;
+    readonly label?: string;
+  }
+  const afdrukken = (JSON.parse(readFileSync(join(PUBLIEK, 'manifest.json'), 'utf8')).screenshots ?? []) as readonly Afdruk[];
+
+  it('er is er een voor een smal en een voor een breed scherm', () => {
+    expect(afdrukken.map((a) => a.form_factor).sort()).toEqual(['narrow', 'wide']);
+  });
+
+  it.each(afdrukken)('$src is $sizes en heeft geen label', (afdruk) => {
+    const bestand = afdruk.src.replace(/^\//, '');
+    const [breed, hoog] = afdruk.sizes.split('x').map(Number);
+
+    expect(afmetingen(bestand)).toEqual({ breedte: breed, hoogte: hoog });
+    expect(afdruk).not.toHaveProperty('label');
+  });
+
+  it('het manifest heeft geen description', () => {
+    expect(manifest).not.toHaveProperty('description');
+  });
+});
+
 describe('de HTML-kop wijst naar wat er staat', () => {
   it('linkt het manifest en het apple-touch-icon', () => {
     expect(html).toContain('rel="manifest"');

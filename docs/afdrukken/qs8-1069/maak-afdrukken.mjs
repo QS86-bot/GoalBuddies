@@ -137,11 +137,15 @@ const SCHERMEN = [
   { naam: 'vandaag-laden', pad: '/', wacht: 'Vandaag', hangt: /\/rest\/v1\/weekly_goals\?/, kort: true },
   { naam: 'vandaag-coulance', pad: '/', wacht: 'Je vorige week loopt nog even door', weekdoelen: true },
   { naam: 'beoordelen', pad: '/beoordelen', wacht: 'Drie keer hardlopen' },
+  // De twee beelden voor `public/manifest.json` (besluit Quinten 24-12-2026: screenshots zonder label, geen
+  // description). Alleen op naam, één stijl, een vast venster en geen volle pagina.
+  { naam: 'manifest-smal', pad: '/', wacht: 'Je vorige week loopt nog even door', weekdoelen: true, opNaam: true, venster: { width: 390, height: 844 }, schaal: 2 },
+  { naam: 'manifest-breed', pad: '/', wacht: 'Je vorige week loopt nog even door', weekdoelen: true, opNaam: true, venster: { width: 1280, height: 800 }, schaal: 1 },
   { naam: 'groep-ontdek', pad: '/groep/ontdek', wacht: 'Waar gaat het over', doe: (p) => p.getByText('Alles', { exact: true }).first().click() },
 ];
 
 async function afdruk(browser, basis, uitmap, scherm, stijl, weergave) {
-  const context = await browser.newContext({ locale: 'nl-NL', timezoneId: 'Europe/Amsterdam', viewport: { width: 390, height: 1500 }, deviceScaleFactor: 2, colorScheme: weergave === 'licht' ? 'light' : 'dark' });
+  const context = await browser.newContext({ locale: 'nl-NL', timezoneId: 'Europe/Amsterdam', viewport: scherm.venster ?? { width: 390, height: 1500 }, deviceScaleFactor: scherm.schaal ?? 2, colorScheme: weergave === 'licht' ? 'light' : 'dark' });
   await nabootsen(context, basis, scherm);
   await context.addInitScript(([sessie, kopie]) => {
     const lees = Storage.prototype.getItem;
@@ -159,7 +163,7 @@ async function afdruk(browser, basis, uitmap, scherm, stijl, weergave) {
   if (scherm.doe) await scherm.doe(p).catch((f) => process.stderr.write(`  ${scherm.naam}: ${f.message.split('\n')[0]}\n`));
   if (scherm.scrollNaar) await p.getByText(scherm.scrollNaar).first().scrollIntoViewIfNeeded().catch(() => undefined);
   await p.waitForTimeout(scherm.kort ? 600 : 1200);
-  await p.screenshot({ path: join(uitmap, `${scherm.naam}-${stijl}-${weergave}.png`), fullPage: !scherm.scrollNaar });
+  await p.screenshot({ path: join(uitmap, `${scherm.naam}-${stijl}-${weergave}.png`), fullPage: !scherm.scrollNaar && !scherm.venster });
   await context.close();
   return gezien;
 }
@@ -173,7 +177,7 @@ async function hoofd() {
   await new Promise((klaar) => server.once('listening', klaar));
   const basis = `http://127.0.0.1:${server.address().port}`;
   const browser = await pw.chromium.launch();
-  for (const scherm of SCHERMEN.filter((s) => alleen === undefined || s.naam === alleen)) {
+  for (const scherm of SCHERMEN.filter((s) => (alleen === undefined ? !s.opNaam : s.naam === alleen))) {
     for (const stijl of ['B', 'C']) {
       for (const weergave of ['donker', 'licht']) {
         const gezien = await afdruk(browser, basis, uitmap, scherm, stijl, weergave);

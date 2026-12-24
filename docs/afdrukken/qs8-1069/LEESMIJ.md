@@ -27,6 +27,7 @@ dat van QS8-1061, met de schermen van dit issue.
   `src/shared/i18n/expertronde-qs8-1069.test.ts`.
 - **Alleen Engels** ("Your progress", "lose a point", "a week carried over", de werkcode-knoppen): niet afgedrukt. Wel onder
   test in dezelfde catalogustest.
+- **Manifest**: `public/screenshot-smal.png` (780x1688) en `public/screenshot-breed.png` (1280x800) zijn met hetzelfde script gemaakt (`manifest-smal` en `manifest-breed`, B donker, alleen op naam), zonder label en zonder description (besluit Quinten 24-12-2026, optie B).
 - **De dode token `gridLine`**: niet zichtbaar, want er gebruikte hem niets. Onder test in
   `tests/beloftes/expertronde-qs8-1069.test.ts`.
 - **Groep beheren** gebruikt dezelfde volgorde als ontdekken (Overig achteraan). Niet apart afgedrukt.
