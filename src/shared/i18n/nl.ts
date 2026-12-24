@@ -925,6 +925,11 @@ export const nl = {
   'deelnemen.terug': 'Terug',
   'groepnieuw.titel': 'Nieuwe groep',
   'groepnieuw.eyebrow': 'NIEUWE GROEP',
+  // QS8-1066 (K37): de huddledag ingeklapt, standaard je eigen week-start.
+  'groepnieuw.huddledag_samenvatting': 'Huddledag: {dag}',
+  'groepnieuw.huddledag_standaard': 'Dezelfde dag als je eigen week-start. Je kunt hem later nog wijzigen.',
+  'groepnieuw.wijzigen': 'Wijzigen',
+  'groepnieuw.huddledag_wijzigen_label': 'Huddledag wijzigen',
   'groepnieuw.naam': 'Hoe heet je groep?',
   'groepnieuw.naam_hint': 'Twee tot zestig tekens. Iets dat jullie herkennen in een WhatsApp-bericht.',
   'groepnieuw.naam_voorbeeld': 'De donderdagclub',

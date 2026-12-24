@@ -696,6 +696,11 @@ export const en: Record<Sleutel, string> = {
   'deelnemen.terug': 'Back',
   'groepnieuw.titel': 'New group',
   'groepnieuw.eyebrow': 'NEW GROUP',
+  // QS8-1066 (K37): de huddledag ingeklapt, standaard je eigen week-start.
+  'groepnieuw.huddledag_samenvatting': 'Huddle day: {dag}',
+  'groepnieuw.huddledag_standaard': 'The same day your own week starts. You can still change it later.',
+  'groepnieuw.wijzigen': 'Change',
+  'groepnieuw.huddledag_wijzigen_label': 'Change huddle day',
   'groepnieuw.naam': 'What is your group called?',
   'groepnieuw.naam_hint': 'Two to sixty characters. Something you will recognise in a WhatsApp message.',
   'groepnieuw.naam_voorbeeld': 'The Thursday club',
