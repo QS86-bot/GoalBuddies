@@ -1,6 +1,9 @@
 import { isHuddledagOp } from '@/modules/buddies';
 
-/** Voorlopig één kaart per groep, hooguit dit aantal (nog te bevestigen). */
+/**
+ * Eén kaart per groep, hooguit dit aantal — besluit Quinten 24-12-2026 (K20, optie a). De kaart blijft de hele
+ * huddledag staan, ook nadat de afsluiting is ingevuld.
+ */
 export const MAX_HUDDLEKAARTEN = 2;
 
 /**
