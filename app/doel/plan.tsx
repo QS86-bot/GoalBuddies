@@ -378,6 +378,8 @@ function PlanVoorstel({
         </Sectie>
       </Card>
 
+      {/* K31 (QS8-1068): het voorstel is hier nog niet te bewerken; de zin zegt dat dat later wel kan. */}
+      <Caption>{t('plan.later_wijzigen')}</Caption>
       <Knoppenrij>
         <Button variant="primair" busy={bezig} onPress={bevestig}>
           {t('plan.goed_zo')}

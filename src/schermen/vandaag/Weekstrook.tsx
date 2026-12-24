@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { opmaaktaal, t, weekdagKort } from '@/shared/i18n';
 import { legeDagRand, radius, space, useTheme } from '@/shared/theme';
 import { toonDatumLang } from '@/shared/time';
-import { Caption } from '@/shared/ui';
+import { Caption, useFoutMelden } from '@/shared/ui';
 
 import type { useVandaag } from './useVandaag';
 import { actieveDagen, weekstrook, type Weekdag } from './weekstrook-vorm';
@@ -30,6 +30,8 @@ type Gegevens = ReturnType<typeof useVandaag>;
 export function WeekstrookBlok({ v }: { readonly v: Gegevens }) {
   const theme = useTheme();
   const start = v.cyclus?.startDate ?? null;
+  // K28: binnen de foutbundel van Vandaag zegt de bundel het, met één knop die alles opnieuw laadt.
+  const gebundeld = useFoutMelden(v.error !== null && v.error !== undefined, v.herlaad);
 
   if (start === null) {
     return (
@@ -52,7 +54,7 @@ export function WeekstrookBlok({ v }: { readonly v: Gegevens }) {
         ))}
       </View>
       {v.error !== null && v.error !== undefined ? (
-        <Caption>{t('weekstrook.fout')}</Caption>
+        gebundeld ? null : <Caption>{t('weekstrook.fout')}</Caption>
       ) : leeg && !v.loading && v.weekAfvinkingen !== undefined ? (
         <Caption>{t('weekstrook.leeg')}</Caption>
       ) : null}

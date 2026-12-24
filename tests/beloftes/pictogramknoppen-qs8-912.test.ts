@@ -40,7 +40,7 @@ export const RIJEN: readonly Rij[] = [
   { gebied: 'Overal', bestand: 'src/shared/ui/DatumKeuze.tsx', bevat: "t('datumkeuze.vorige_maand')", glyph: 'chevron-left' },
   { gebied: 'Overal', bestand: 'src/shared/ui/DatumKeuze.tsx', bevat: "t('datumkeuze.volgende_maand')", glyph: 'chevron-right' },
   { gebied: 'Overal', bestand: 'src/shared/ui/DatumKeuze.tsx', bevat: "t('datumkeuze.wissen')", glyph: 'close-circle-outline' },
-  { gebied: 'Overal', bestand: 'src/shared/ui/AsyncView.tsx', bevat: "t('laden.opnieuw')", glyph: 'refresh' },
+  // QS8-1068 (K28): de foutstaat van AsyncView heeft de tekstknop "Opnieuw proberen" van `Foutmelding`.
   { gebied: 'Overal', bestand: 'src/shared/ui/TabFout.tsx', bevat: "t('tab.fout_opnieuw')", glyph: 'refresh' },
   { gebied: 'Doel', bestand: 'app/doel/[id].tsx', bevat: "t('doelbewerken.knop')", glyph: 'pencil-outline' },
   { gebied: 'Doel', bestand: 'app/doel/[id].tsx', bevat: "t('mijlpalenblok.omhoog_label'", glyph: 'arrow-up' },
@@ -80,7 +80,7 @@ export const RIJEN: readonly Rij[] = [
   { gebied: 'Vandaag', bestand: 'src/schermen/vandaag/delen.tsx', bevat: "t('vandaag.weekdoel_toevoegen')", glyph: 'plus' },
   { gebied: 'Vandaag', bestand: 'app/beoordelen.tsx', bevat: "t('beoordelen.verversen')", glyph: 'refresh' },
   { gebied: 'Tabbladen', bestand: 'app/(tabs)/doelen.tsx', bevat: "t('doelen.nieuw')", glyph: 'plus' },
-  { gebied: 'Tabbladen', bestand: 'app/(tabs)/lijst.tsx', bevat: "t('lijst.toevoegen')", glyph: 'plus' },
+  // QS8-1068 (K45): de plusknop van het invoerveld is de tekstknop "Toevoegen" geworden.
   { gebied: 'Tabbladen', bestand: 'app/(tabs)/lijst.tsx', bevat: "t('lijst.deel_knop')", glyph: 'share-variant-outline' },
   { gebied: 'Tabbladen', bestand: 'app/(tabs)/lijst.tsx', bevat: "t('lijst.deel_met_label'", glyph: 'share-variant-outline' },
   { gebied: 'Tabbladen', bestand: 'app/(tabs)/groep.tsx', bevat: "t('groepen.aanmaken')", glyph: 'plus' },

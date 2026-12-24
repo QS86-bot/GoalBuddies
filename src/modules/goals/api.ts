@@ -214,6 +214,27 @@ export const PER_PAGINA = 20;
 
 
 /**
+ * Of deze gebruiker een actief doel heeft — K05 (QS8-1068), voor de lege staat van Vandaag.
+ *
+ * ⚠️ Eén rij, en niet het aantal: de vraag is "is er een", en `limit(1)` houdt het begrensd (regel 10). Een leesfout
+ *    werpt, zodat het scherm bij twijfel de gewone uitleg toont en niet "begin met je eerste doel".
+ */
+export async function heeftActiefDoel(userId: string): Promise<boolean> {
+  const { data, error } = await supabase()
+    .from('goals')
+    .select('id')
+    .eq('owner_id', userId)
+    .eq('status', 'active')
+    .limit(1);
+
+  if (error) {
+    reportError(error, 'goals.heeft_actief', { user_id: userId });
+    throw new Error(t('doel.doelen_laden'));
+  }
+  return data.length > 0;
+}
+
+/**
  * De actieve doelen van één gebruiker, met voortgang.
  *
  * ⚠️ Leest uit `goal_dashboard` en niet uit `goals`, zodat de tellingen in

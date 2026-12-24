@@ -63,6 +63,7 @@ export { DoelStandKaart, DoelWeekpas } from './DoelStandKaart';
 export { HeldEmbleem } from './HeldEmbleem';
 export { AdempauzeRoute, adempauzeRouteTekst, type AdempauzeRouteProps } from './AdempauzeRoute';
 export { EmptyState } from './EmptyState';
+export { Foutbundel, Foutbundelmelding, Foutmelding, useFoutMelden } from './Foutmelding';
 export { Field } from './Field';
 export { OntdekGroepKaart, type OntdekGroepKaartGegevens } from './OntdekGroepKaart';
 export { Ketting } from './Ketting';

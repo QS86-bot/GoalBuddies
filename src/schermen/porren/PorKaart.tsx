@@ -5,7 +5,7 @@ import { useSession } from '@/modules/auth';
 import { fetchMijnPorren, zetPorrenGezien, type MijnPor } from '@/modules/buddies';
 import { t } from '@/shared/i18n';
 import { space } from '@/shared/theme';
-import { Avatar, Body, Button, Caption, Card, useAsync } from '@/shared/ui';
+import { Avatar, Body, Button, Caption, Card, useAsync, useFoutMelden } from '@/shared/ui';
 
 /**
  * De porren die jij kreeg — QS8-928. Alleen de ontvanger ziet dit.
@@ -24,6 +24,8 @@ export function PorKaart() {
     () => (userId === null ? Promise.resolve<readonly MijnPor[]>([]) : fetchMijnPorren()),
     [userId],
   );
+  // K28: binnen de foutbundel van Vandaag zegt de bundel het, met één knop die alles opnieuw laadt.
+  const gebundeld = useFoutMelden(error !== null && error !== undefined, herlaad);
   const [weg, setWeg] = useState(false);
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<string | null>(null);
@@ -41,7 +43,7 @@ export function PorKaart() {
     }
   }
 
-  if (error !== null && error !== undefined) return <Laadfout opnieuw={herlaad} />;
+  if (error !== null && error !== undefined) return gebundeld ? null : <Laadfout opnieuw={herlaad} />;
   if (weg || data === undefined || data.length === 0) return null;
 
   return (
