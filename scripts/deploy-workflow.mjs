@@ -2,13 +2,15 @@
 /**
  * De poort van `.github/workflows/deploy-web.yml` — QS8-718.
  *
- * Twee dingen, en alleen die twee:
+ * Drie dingen, en alleen die drie:
  *
  *   1. de beslissingen die de workflow neemt vóór hij een geheim aanraakt
  *      (welke commit, staat hij op `main`, is `Alles groen` er geslaagd), als
  *      pure functies die los te voeden zijn;
  *   2. de bezwaren tegen de workflow zelf (`bezwaren()`), zodat een test hem kan
- *      inlezen en rood wordt als er een trigger of een lek bij komt.
+ *      inlezen en rood wordt als er een trigger of een lek bij komt;
+ *   3. de rem van QS8-840 (`beoordeelRem()`): een echte deploy vraagt een
+ *      bevestigde sha én het secret `DEPLOY_SLEUTEL`.
  *
  * ⚠️ **Waarom dit een script is en geen `run:`-blok in de YAML.** Een beslissing
  *    in een shellregel is niet te ijken: je kunt haar niet voeden met "een
@@ -17,13 +19,15 @@
  *    biedt hem elke vorm aan. Dezelfde reden als `scripts/ci-controles.mjs`.
  *
  * ⚠️ **Dit script leest geen enkel geheim behalve `GITHUB_TOKEN`** (alleen lezen,
- *    `checks: read`), en schrijft nooit een waarde uit de omgeving naar de uitvoer.
+ *    `checks: read`) en, in de stap `rem`, of `DEPLOY_SLEUTEL` gezet is. Het
+ *    schrijft nooit een waarde uit de omgeving naar de uitvoer.
  *    De deploy zelf — Hostinger-token, Supabase-sleutels — blijft
  *    `scripts/deploy-web.mjs`; er is geen tweede deploypad.
  *
  * Gebruik (alleen in de workflow):
  *   INVOER_SHA=… node scripts/deploy-workflow.mjs sha      # schrijft sha=<40 hex>
  *   REPO=… SHA=… GITHUB_TOKEN=… node scripts/deploy-workflow.mjs groen
+ *   MODUS=… BEVESTIGING=… SHA=… DEPLOY_SLEUTEL=… node scripts/deploy-workflow.mjs rem   # QS8-840
  */
 import { execFileSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
@@ -103,6 +107,64 @@ export function beoordeelAllesGroen(runs) {
   }
 
   return { ok: true, reden: `\`${POORT_NAAM}\` is groen (${telt.length} run${telt.length === 1 ? '' : 's'}).` };
+}
+
+/** De naam van het tweede secret dat een echte deploy ontgrendelt (QS8-840, optie D). */
+export const SLEUTEL_NAAM = 'DEPLOY_SLEUTEL';
+
+/**
+ * Mag deze run een echte deploy doen? De rem van QS8-840, optie D (B + C).
+ *
+ * ⚠️⚠️ **Waarom dit bestaat.** De rem van QS8-718 is de omgeving `productie` met
+ *    Quinten als *required reviewer*. In een privé-repo zonder betaald plan is die
+ *    regel er niet (aanname uit de GitHub-documentatie, nog niet gemeten), en dan
+ *    kan iedereen met schrijfrechten modus `echt` starten. Deze rem werkt zonder
+ *    betaald plan, en naast de reviewer-regel als die er wél is.
+ *
+ * Twee sleutels, en beide moeten kloppen:
+ *   - **B, de bevestiging**: de invoer `bevestig` is (het begin van) de sha die
+ *     de poort-job vaststelde, minstens 7 tekens. Wie start, moet weten wélke
+ *     commit live gaat. ⚠️ **Een rem tegen vergissingen, niet tegen een
+ *     aanvaller** (security-review QS8-840, punt 3): de sha staat in het log en op
+ *     `main`, en *Re-run failed jobs* hergebruikt invoer en poortuitvoer.
+ *     ⚠️ Getoetst tegen de **gedeployde** sha en niet tegen `github.sha`: met de
+ *     invoer `sha` kan ook een oudere commit van `main` live, en de bevestiging
+ *     hoort te gaan over wat er vertrekt.
+ *   - **C, de sleutel**: het secret `DEPLOY_SLEUTEL` in de omgeving `productie` is
+ *     gezet. Quinten zet het vlak voor een deploy en wist het daarna; zonder dat
+ *     secret doet een run alleen droog werk. ⚠️ Dit leunt op omgevingsgeheimen die
+ *     beperkt zijn tot `main`; of die in een privé-repo zonder betaald plan bestaan,
+ *     is niet gemeten (docs/DEPLOY.md).
+ *
+ * ⚠️ **Wat deze rem níét tegenhoudt:** een re-run van een echte run van vóór
+ *    deze rem (die draait de oude YAML), en een workflow op een andere branch als
+ *    de omgeving daar de secrets niet afschermt. Zie docs/DEPLOY.md.
+ *
+ * ⚠️ Een droge run heeft geen rem nodig: hij krijgt geen enkel secret en zet
+ *    niets live.
+ *
+ * @param {{modus?: string, bevestiging?: string, sha?: string, sleutel?: string}} invoer
+ * @returns {{ok: boolean, redenen: string[]}}
+ */
+export function beoordeelRem({ modus, bevestiging, sha, sleutel }) {
+  if (modus === 'droog') return { ok: true, redenen: ['Droge run: geen rem nodig.'] };
+  if (modus !== 'echt') return { ok: false, redenen: [`Onbekende modus ${JSON.stringify(modus ?? '')}.`] };
+
+  const redenen = [];
+  const b = (bevestiging ?? '').trim().toLowerCase();
+  const doel = (sha ?? '').trim().toLowerCase();
+  if (!/^[0-9a-f]{40}$/.test(doel)) redenen.push('De gedeployde sha ontbreekt of is geen volledige commit-hash.');
+  else if (!/^[0-9a-f]{7,40}$/.test(b)) {
+    redenen.push('Vul bij `bevestig` de sha in die live gaat (minstens 7 tekens; de poort-job noemt hem).');
+  } else if (!doel.startsWith(b)) {
+    redenen.push(`\`bevestig\` (${b}) is niet de commit die live zou gaan (${doel.slice(0, 12)}…).`);
+  }
+  if ((sleutel ?? '').trim() === '') {
+    redenen.push(`Het secret ${SLEUTEL_NAAM} staat niet in de omgeving \`productie\`. Zet het voor deze deploy en wis het daarna.`);
+  }
+  return redenen.length === 0
+    ? { ok: true, redenen: ['Rem los: bevestiging klopt en de sleutel is gezet.'] }
+    : { ok: false, redenen };
 }
 
 // ---------------------------------------------------------------------------
@@ -313,6 +375,43 @@ function stapRond(regels, index) {
   return regels.slice(begin(index, -1), eind).join('\n');
 }
 
+/** De vier bronnen van de rem-stap, exact (security-review QS8-840, punt 4). */
+const REM_ENV = Object.freeze([
+  /^\s*MODUS:\s*\$\{\{\s*inputs\.modus\s*\}\}\s*$/,
+  /^\s*BEVESTIGING:\s*\$\{\{\s*inputs\.bevestig\s*\}\}\s*$/,
+  /^\s*SHA:\s*\$\{\{\s*needs\.poort\.outputs\.sha\s*\}\}\s*$/,
+  /^\s*DEPLOY_SLEUTEL:\s*\$\{\{\s*secrets\.DEPLOY_SLEUTEL\s*\}\}\s*$/,
+]);
+
+/**
+ * De rem van QS8-840: aanwezig, op de goede plek, en niet uit te schakelen.
+ *
+ * ⚠️ **Elke vorm die "de rem overslaan" betekent, is een bezwaar** (security-review
+ *    QS8-840, punt 4). Gemeten: `|| true`, `echo node …`, `continue-on-error`, een
+ *    eigen job, `MODUS: droog` of een vaste sleutel lieten de eerste versie van deze
+ *    toets groen. Dus: de run-regel exact, nergens `continue-on-error`, de stap in de
+ *    job `deploy` vóór elke echte deploy, zonder `if:`, en precies deze vier
+ *    `env:`-regels.
+ */
+function remBezwaren(regels, echte) {
+  const uit = [];
+  if (regels.some((r) => /^\s*continue-on-error:/.test(r))) {
+    uit.push('`continue-on-error` staat in de workflow; een stap of job die mag falen, remt niets');
+  }
+  const rem = regels.findIndex((r) => /^\s*(-\s+)?run:\s*node scripts\/deploy-workflow\.mjs rem\s*$/.test(r));
+  if (rem === -1) return [...uit, 'de workflow draait de rem niet exact als `run: node scripts/deploy-workflow.mjs rem`'];
+
+  const deployJob = regels.findIndex((r) => /^  deploy:\s*$/.test(r));
+  if (deployJob === -1 || rem < deployJob) uit.push('de rem staat niet in de job `deploy`');
+  if (echte.some((i) => i < rem)) uit.push('de rem staat ná een echte deploy');
+  const stap = stapRond(regels, rem);
+  if (/^\s*(-\s+)?if:/m.test(stap)) uit.push('de rem staat achter een `if:` en kan dus overgeslagen worden');
+  const envRegels = stap.split('\n').filter((r) => /^\s+[A-Z][A-Z0-9_]*:/.test(r));
+  const exact = envRegels.length === REM_ENV.length && REM_ENV.every((p) => envRegels.some((r) => p.test(r)));
+  if (!exact) uit.push('de rem krijgt niet precies MODUS, BEVESTIGING, SHA en DEPLOY_SLEUTEL uit hun eigen bron');
+  return uit;
+}
+
 /** De volgorde en de grenzen van de deploy zelf. */
 function deployBezwaren(yml) {
   const uit = [];
@@ -323,6 +422,7 @@ function deployBezwaren(yml) {
   if (droog === -1) uit.push('de workflow draait `npm run deploy:droog` niet');
   if (echte.length === 0) uit.push('de workflow draait `npm run deploy` niet');
   if (droog !== -1 && echte.some((i) => i < droog)) uit.push('de droge run staat ná de echte deploy');
+  uit.push(...remBezwaren(regels, echte));
   for (const i of echte) {
     // ⚠️ Elke aanroep, en de voorwaarde exact: `… || true` is geen voorwaarde.
     if (!/^\s*(-\s+)?if:\s*(\$\{\{\s*)?inputs\.modus\s*==\s*'echt'(\s*\}\})?\s*$/m.test(stapRond(regels, i))) {
@@ -446,11 +546,29 @@ async function opGroen() {
   return uitslag.ok ? 0 : 1;
 }
 
+/**
+ * Past `beoordeelRem` toe op de omgeving van de stap.
+ *
+ * ⚠️ De sleutel wordt alleen op aanwezigheid getoetst en nooit geprint; de
+ *    meldingen noemen de naam, nooit een waarde.
+ */
+function opRem() {
+  const uitslag = beoordeelRem({
+    modus: process.env.MODUS,
+    bevestiging: process.env.BEVESTIGING,
+    sha: process.env.SHA,
+    sleutel: process.env[SLEUTEL_NAAM],
+  });
+  for (const reden of uitslag.redenen) (uitslag.ok ? console.log : console.error)(`  ${uitslag.ok ? '✓' : '✗'} ${reden}`);
+  return uitslag.ok ? 0 : 1;
+}
+
 async function hoofd() {
   const opdracht = process.argv[2];
   if (opdracht === 'sha') return opSha();
   if (opdracht === 'groen') return opGroen();
-  return stop('Gebruik: sha | groen');
+  if (opdracht === 'rem') return opRem();
+  return stop('Gebruik: sha | groen | rem');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
