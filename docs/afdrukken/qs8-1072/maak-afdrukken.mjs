@@ -139,7 +139,6 @@ function uiterlijk(stijl, weergave) {
   return JSON.stringify({ userId: IK, voorkeur: { stijl: c ? 'c' : 'b', kleurvariant: c ? 'baai' : 'geen', weergave, dichtheid: 'ruim', emoji: true }, basis: null, wacht: false });
 }
 
-const LANG = 'Bel de huisarts voor een afspraak over de knie en vraag meteen naar de fysiotherapeut. '.repeat(5).slice(0, 420);
 
 // `faaltBehalve`: elk Supabase-verzoek mislukt, behalve wat het scherm nodig heeft om zijn kader te tekenen.
 const KADER = 'mijn_profiel|profiles\\?';
