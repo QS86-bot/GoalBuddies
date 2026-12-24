@@ -11,7 +11,7 @@ import { useAvatarKeuze } from '@/modules/auth/react';
 
 import { fetchMijnOrganisaties } from '@/modules/organisaties';
 import { t } from '@/shared/i18n';
-import { toonNaam } from '@/shared/i18n/naam';
+import { toonNaam } from '@/shared/naam';
 import { telTekens } from '@/shared/tekst';
 
 import { AvatarKeuze, Body, Button, Caption, Card, Field, Subheading, useAsync, Sectie, knoppenrij } from '@/shared/ui';

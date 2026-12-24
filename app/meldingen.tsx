@@ -11,7 +11,7 @@ import {
   type OpenstaandeMelding,
 } from '@/modules/buddies';
 import { opmaaktaal, t } from '@/shared/i18n';
-import { toonNaam } from '@/shared/i18n/naam';
+import { toonNaam } from '@/shared/naam';
 import { space } from '@/shared/theme';
 import { toonKlokDatum, type TimeZone } from '@/shared/time';
 import {

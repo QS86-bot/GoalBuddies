@@ -10,7 +10,7 @@ import {
   teamNaamSchema,
   uuidSchema,
 } from './schemas';
-import { toonNaam } from '@/shared/i18n/naam';
+import { toonNaam } from '@/shared/naam';
 
 export type { Resultaat };
 

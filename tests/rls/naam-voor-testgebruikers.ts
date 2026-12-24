@@ -24,6 +24,11 @@ import { PSQL_DB, PSQL_OMGEVING, psqlBasisArgumenten } from './psql-stack';
  * ⚠️ `zz_` vooraan: triggers lopen op naam, dus na `on_auth_user_created`, dat het profiel maakt.
  * ⚠️ De teardown haalt alles weer weg, zodat de controles die ná de suite op dezelfde database
  *    draaien (CI, baan `database`) een schema zien dat alleen uit de migraties komt.
+ * ⚠️⚠️ **Draai daarom nooit twee RLS-runs tegelijk op dezelfde database.** De teardown van de run die
+ *    het eerst klaar is, haalt de fixture weg onder de andere. 📏 Zo gemeten op 24-12-2026: een losse
+ *    run van twee bestanden naast de volle suite liet 170 bestanden van die suite omvallen op
+ *    `naam_ontbreekt`; dezelfde bestanden waren los groen. CI draait één run, en de poort raakt dit
+ *    niet (zonder `RLS_DOEL=lokaal` doet `globaal.ts` niets).
  */
 const INSTALLEER = `
 create schema if not exists testhulp;

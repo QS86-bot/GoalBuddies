@@ -31,7 +31,7 @@ import {
   type GroepPatch,
   type Zichtbaarheid,
 } from './schemas';
-import { toonNaam } from '@/shared/i18n/naam';
+import { toonNaam } from '@/shared/naam';
 
 // ⚠️ Opnieuw geëxporteerd zodat de aanroepers via `modules/<naam>/index.ts`
 //    ongemoeid blijven. De definitie staat sinds 25-08-2026 in `shared/api`;

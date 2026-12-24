@@ -4,7 +4,7 @@ import { t } from '../../shared/i18n';
 
 import { leesGroepstaken, leesOmschrijvingDeelbaar, type GroepstaakRuw } from './groepstaken-lezen';
 import type { TaakveldenDb } from './taakvelden';
-import { toonNaam } from '@/shared/i18n/naam';
+import { toonNaam } from '@/shared/naam';
 
 /** Een to-do die iemand met deze groep deelt — QS8-1013. */
 export interface Groepstaak {

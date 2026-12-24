@@ -13,7 +13,7 @@ import {
 import { useAvatarKeuze } from '@/modules/auth/react';
 import { herinneringStandaard } from '@/modules/notifications';
 import { t } from '@/shared/i18n';
-import { toonNaam } from '@/shared/i18n/naam';
+import { toonNaam } from '@/shared/naam';
 import { afrondenMetInstap } from '@/schermen/onboarding';
 import { Stijltegels } from '@/schermen/uiterlijk';
 import { apparaatTijdzone, type Weekday } from '@/shared/time';

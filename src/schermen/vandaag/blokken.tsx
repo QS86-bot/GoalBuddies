@@ -10,7 +10,7 @@ import {
   type Weekdoel,
 } from '@/modules/goals';
 import { opmaaktaal, t } from '@/shared/i18n';
-import { toonNaam } from '@/shared/i18n/naam';
+import { toonNaam } from '@/shared/naam';
 import { toonDatum, type UserClock } from '@/shared/time';
 import { Bevestiging, bevestigingen, Body, Button, Caption, Card, Kaartkop, Subheading, Sectie, Toelichting } from '@/shared/ui';
 

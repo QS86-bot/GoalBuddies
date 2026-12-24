@@ -23,6 +23,11 @@ import { proefCode, proefId } from './proefid';
  *    - `wachtende_heeft_een_naam()` laat alles door → "niet in de wachtrij" valt om.
  *    - de twee regels uit `vorm_buddygroepen()` weg → "de matcher slaat hem over" valt om.
  *    - de `where … = schone_naam(split_part(…))` in stap 3 weg → "het leegmaken" valt om.
+ *    - `schrijver_bestaat` in `groepsuitdaging()` altijd `false` → "de schrijver bestaat nog" valt om.
+ *    - de naamtoets uit `vraag_lidmaatschap_aan()` → "geen aanvraag" valt om.
+ *    - de naamtoets uit `beslis_lidmaatschapsverzoek()` → "een nette weigering" valt om.
+ *    Elke mutatie liet precies de genoemde toets omvallen (en `handle_new_user()` ook de drie die op een nieuw
+ *    account zonder naam leunen); daarna is 0439 opnieuw afgespeeld.
  */
 
 const beschikbaar = stackBeschikbaarOfFaal("select count(*) from pg_proc where proname = 'lid_heeft_een_naam'", import.meta.url);
@@ -149,6 +154,43 @@ describe.skipIf(!beschikbaar)('een naam komt niet meer uit het mailadres (QS8-10
        where id in ('${A}', '${B}', '${C}', '${D}');`);
     const verwacht = new Map([[A, '∅'], [B, '∅'], [C, 'Kees'], [D, 'anna-maria']]);
     expect(uit).toBe([...verwacht.keys()].sort().map((k) => verwacht.get(k)).join(','));
+  });
+
+  /** Als `wie` ingelogd, maar als superuser: de definer-functies lezen alleen `auth.uid()`. */
+  const als = (wie: string): string =>
+    `select set_config('request.jwt.claims', '${JSON.stringify({ sub: 'X', role: 'authenticated' })}'::text, true);`.replace('X', wie);
+
+  it('de schrijver van een afspraak zonder naam bestaat nog, dus de groep kan hem melden (review M2)', () => {
+    const opstelling = `${gebruiker(A, 'a1074@example.test', 'Anna')} ${gebruiker(B, 'b1074@example.test', 'Bert')} ${GROEP_SQL}
+      insert into group_members (group_id, user_id, role, status) values ('${GROEP}', '${A}', 'admin', 'active'), ('${GROEP}', '${B}', 'member', 'active');
+      insert into group_challenges (group_id, starts_on, ends_on, regels, started_by)
+        values ('${GROEP}', current_date - 1, current_date + 26, 'Elke dag lopen', '${B}');
+      alter table profiles disable trigger profiles_naam_blijft;
+      update profiles set display_name = null where id = '${B}';
+      alter table profiles enable trigger profiles_naam_blijft;
+      ${als(A)}`;
+    expect(meet(`${opstelling}
+      select 'uit|' || coalesce(u -> 'actief' ->> 'schrijver', '∅') || '|' || (u -> 'actief' ->> 'schrijver_bestaat')
+        from (select public.groepsuitdaging('${GROEP}') as u) x;`)).toBe('∅|true');
+  });
+
+  it('zonder naam geen aanvraag bij een vindbare groep (review M3)', () => {
+    const opstelling = `${gebruiker(A, 'a1074@example.test', 'Anna')} ${gebruiker(B, 'b1074@example.test', null)} ${als(B)}`;
+    expect(meet(`${opstelling}
+      select 'uit|' || (public.vraag_lidmaatschap_aan('${GROEP}') ->> 'reason');`)).toBe('naam_ontbreekt');
+  });
+
+  it('een aanvrager die zijn naam kwijt is, krijgt een nette weigering en geen exception (review M3)', () => {
+    const opstelling = `${gebruiker(A, 'a1074@example.test', 'Anna')} ${gebruiker(B, 'b1074@example.test', 'Bert')} ${GROEP_SQL}
+      insert into group_members (group_id, user_id, role, status) values ('${GROEP}', '${A}', 'admin', 'active');
+      insert into group_join_requests (id, group_id, user_id) values ('${D}', '${GROEP}', '${B}');
+      alter table profiles disable trigger profiles_naam_blijft;
+      update profiles set display_name = null where id = '${B}';
+      alter table profiles enable trigger profiles_naam_blijft;
+      ${als(A)}`;
+    expect(meet(`${opstelling}
+      select 'uit|' || (public.beslis_lidmaatschapsverzoek('${D}', 'accepted') ->> 'reason')
+        || '|' || (select status from group_join_requests where id = '${D}');`)).toBe('aanvrager_zonder_naam|pending');
   });
 });
 

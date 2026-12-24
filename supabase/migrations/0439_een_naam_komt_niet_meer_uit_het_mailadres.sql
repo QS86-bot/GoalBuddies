@@ -9,12 +9,14 @@
 --   Alleen `display_name` verandert, en alleen op de rijen die stap 3 noemt.
 --
 -- ROLLBACK-PAD:
---   1. update public.profiles p set display_name = schone_naam(split_part(coalesce(u.email, ''), '@', 1))
+--   1. update public.profiles p
+--        set display_name = coalesce(nullif(schone_naam(split_part(coalesce(u.email, ''), '@', 1)), ''), 'Naamloos')
 --        from auth.users u where u.id = p.id and p.display_name is null;
---      (Dat zet precies terug wat stap 3 leegmaakte: die rijen waren per definitie gelijk aan die
---      uitdrukking. Een nieuwe gebruiker zonder naam krijgt zo het oude gedrag. Een adres waarvan
---      het lokale deel leeg normaliseert, haal je uit de dump.)
 --      update public.profiles set display_name = 'Naamloos' where display_name is null;
+--      (Dat zet terug wat stap 3 leegmaakte: die rijen waren per definitie gelijk aan die uitdrukking,
+--      tenzij het adres sindsdien veranderde; dan haal je de oude naam uit de dump. Een nieuwe gebruiker
+--      zonder naam krijgt zo het oude gedrag. Het `nullif` vangt een adres waarvan het lokale deel leeg
+--      normaliseert: zonder dat weigert `profiles_display_name_len` de hele update.)
 --   2. alter table public.profiles alter column display_name set not null;
 --      alter table public.profiles drop constraint profiles_display_name_zichtbaar;
 --      alter table public.profiles add constraint profiles_display_name_zichtbaar
@@ -24,7 +26,9 @@
 --      drop trigger if exists goal_match_queue_heeft_een_naam on public.goal_match_queue;
 --      drop function if exists public.naam_blijft_staan(), public.lid_heeft_een_naam(),
 --        public.wachtende_heeft_een_naam();
---   4. `handle_new_user()` opnieuw uit 0291 en `vorm_buddygroepen()` opnieuw uit 0368, ongewijzigd.
+--   4. `handle_new_user()` opnieuw uit 0291 en `vorm_buddygroepen()` opnieuw uit 0368, ongewijzigd;
+--      `groepsuitdaging()` uit 0436, `vraag_lidmaatschap_aan()` uit 0145 en
+--      `beslis_lidmaatschapsverzoek()` uit 0317 (stap 8 en 9).
 --
 -- ---------------------------------------------------------------------------
 -- Waar dit vandaan komt
@@ -420,3 +424,293 @@ $function$;
 
 revoke all on function public.vorm_buddygroepen(date, integer) from public, anon, authenticated;
 
+
+-- ---------------------------------------------------------------------------
+-- 8. De schrijver van een afspraak bestaat, ook zonder naam (security-review M2)
+-- ---------------------------------------------------------------------------
+--
+-- `schrijver` is `null` voor een schrijver zonder account (0398), en sinds stap 3 ook voor een schrijver zonder naam.
+-- De client las `null` als "geen account" en verborg dan de meldknop: een lid zonder naam kon zo een afspraak schrijven
+-- die niemand in de app kon melden. `schrijver_bestaat` scheidt de twee. Het lichaam is een kopie van 0436 (het
+-- nieuwste), met alleen die ene sleutel erbij.
+create or replace function public.groepsuitdaging(p_group_id uuid)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = public, pg_temp
+as $function$
+declare
+  v_vandaag date;
+  v_actief  jsonb;
+  v_laatste jsonb;
+begin
+  -- Niet-lid, uitgezet lid, archief, teamgroep en automatische groep: hetzelfde lege antwoord, dus niets te leren.
+  if not lid_van_levende_groep(p_group_id)
+     or exists (select 1 from groups g
+                where g.id = p_group_id and (g.organization_id is not null or g.automatisch)) then
+    return jsonb_build_object('actief', null, 'laatste', null);
+  end if;
+
+  v_vandaag := groepsdatum(p_group_id);
+
+  update group_challenges c
+     set result_weken = (
+           -- ⚠️ Niet `seizoensrecap_cijfers()`: die telt elke week van een doel dat nú gekoppeld is, ook van wie na
+           --    afloop lid werd. Hier telt een week alleen als het doel uiterlijk op haar laatste dag gekoppeld was.
+           select count(*)::integer
+             from weekly_goals w
+             join goal_group_links l on l.goal_id = w.goal_id
+             join groups g on g.id = l.group_id
+            where l.group_id = c.group_id
+              and w.status = 'approved'
+              and w.cycle_start_date between c.starts_on and c.ends_on
+              and (l.linked_at at time zone g.tz)::date <= w.cycle_start_date + 6
+              -- QS8-1052 (review ronde 3, L1): niet voor een doel dat deze groep niet ziet.
+              and not public.doel_wacht_op_bevestiging(l.goal_id, l.group_id)),
+         result_at    = now()
+   where c.group_id = p_group_id
+     and c.result_at is null
+     and c.ends_on + 14 < v_vandaag;
+
+  -- Een tweede net naast `ruim_uitdagingen_op()`: valt die taak uit, dan wist de eerste lezer de afspraak.
+  update group_challenges c set regels = null
+   where c.group_id = p_group_id and c.regels is not null and c.ends_on < v_vandaag;
+
+  -- ⚠️ De naam alleen als er een afspraak is (besluit Quinten 23-12, QS8-948): zonder tekst is er niets om over te
+  --    weten wie hem schreef. `van_mij` houdt de meldknop weg bij de schrijver zelf.
+  select jsonb_build_object(
+           'id',        c.id,
+           'starts_on', c.starts_on,
+           'ends_on',   c.ends_on,
+           'regels',    c.regels,
+           'schrijver', case when c.regels is not null
+                             then (select p.display_name from profiles p where p.id = c.started_by) end,
+           -- QS8-1074 (0439): bestaat de schrijver nog? Los van zijn naam, die sinds 0439 leeg kan zijn.
+           'schrijver_bestaat', c.regels is not null
+                                and exists (select 1 from profiles p where p.id = c.started_by),
+           'van_mij',   coalesce(c.started_by = (select auth.uid()), false))
+    into v_actief
+  from group_challenges c
+  where c.group_id = p_group_id and c.ends_on >= v_vandaag
+  order by c.starts_on desc
+  limit 1;
+
+  -- ⚠️ Een uitslag van nul wordt bewaard maar niet genoemd: "0 weekdoelen" is een publieke mislukking.
+  select jsonb_build_object(
+           'starts_on', c.starts_on,
+           'ends_on',   c.ends_on,
+           'stand',     case when c.result_at is null then 'wordt_geteld' else 'afgerond' end,
+           'weken',     nullif(c.result_weken, 0))
+    into v_laatste
+  from group_challenges c
+  where c.group_id = p_group_id and c.ends_on < v_vandaag and c.ends_on + 42 >= v_vandaag
+  order by c.starts_on desc
+  limit 1;
+
+  return jsonb_build_object('actief', v_actief, 'laatste', v_laatste);
+end;
+$function$;
+
+-- ---------------------------------------------------------------------------
+-- 9. Een aanvraag zonder naam (security-review M3)
+-- ---------------------------------------------------------------------------
+--
+-- `vraag_lidmaatschap_aan()` nam een aanvraag aan van iemand zonder naam, en `beslis_lidmaatschapsverzoek()` liep bij
+-- aannemen vast op de exception van stap 5. Nu weigert de eerste met `naam_ontbreekt` en geeft de tweede
+-- `aanvrager_zonder_naam`. Beide lichamen zijn een kopie van de nieuwste definitie (0145 en 0317), met alleen die
+-- toets erbij. Geen orakel: de aanvrager hoort iets over zichzelf, en de beheerder ziet "Nog geen naam" al in de lijst.
+CREATE OR REPLACE FUNCTION public.vraag_lidmaatschap_aan(p_group_id uuid, p_bericht text DEFAULT NULL::text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+declare
+  v_ontdekbaar boolean;
+  v_status     text;
+begin
+  if (select auth.uid()) is null then
+    raise exception 'Niet ingelogd';
+  end if;
+
+  -- QS8-1074 (0439): zonder naam geen aanvraag. Anders wacht er een verzoek dat de beheerder niet kan aannemen.
+  if not exists (select 1 from profiles p where p.id = (select auth.uid()) and p.display_name is not null) then
+    return jsonb_build_object('ok', false, 'reason', 'naam_ontbreekt');
+  end if;
+
+  if lidmaatschapsverzoeken_over() <= 0 then
+    return jsonb_build_object('ok', false, 'reason', 'rate_limited');
+  end if;
+
+  select g.ontdekbaar, g.status into v_ontdekbaar, v_status
+  from groups g where g.id = p_group_id;
+
+  -- ⚠️ Eén antwoord voor "bestaat niet", "is niet ontdekbaar" en sinds QS8-232
+  --    ook "er zit een blokkade tussen". Drie antwoorden zouden van deze functie
+  --    een aftastinstrument maken.
+  if v_ontdekbaar is not true
+     or v_status = 'archived'
+     or blokkade_met_groep(p_group_id, (select auth.uid()))
+  then
+    return jsonb_build_object('ok', false, 'reason', 'not_open');
+  end if;
+
+  if exists (
+    select 1 from group_members m
+    where m.group_id = p_group_id
+      and m.user_id = (select auth.uid())
+      and m.status <> 'inactive'
+  ) then
+    return jsonb_build_object('ok', false, 'reason', 'already_member');
+  end if;
+
+  insert into group_join_requests (group_id, user_id, bericht)
+  values (p_group_id, (select auth.uid()), nullif(btrim(coalesce(p_bericht, '')), ''))
+  on conflict do nothing;
+
+  return jsonb_build_object('ok', true);
+end;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.beslis_lidmaatschapsverzoek(p_request_id uuid, p_naar text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+declare
+  r            group_join_requests;
+  v_bestaand   text;
+  v_leden      integer;
+  v_groepen    integer;
+begin
+  if (select auth.uid()) is null then
+    raise exception 'Niet ingelogd';
+  end if;
+
+  if p_naar is null or p_naar not in ('accepted', 'declined') then
+    return jsonb_build_object('ok', false, 'reason', 'unknown_decision');
+  end if;
+
+  select * into r from group_join_requests where id = p_request_id for update;
+
+  if r.id is null then
+    return jsonb_build_object('ok', false, 'reason', 'not_found');
+  end if;
+
+  if not is_group_admin(r.group_id) then
+    return jsonb_build_object('ok', false, 'reason', 'not_admin');
+  end if;
+
+  if r.status <> 'pending' then
+    return jsonb_build_object('ok', false, 'reason', 'already_decided');
+  end if;
+
+  -- QS8-232, route 3. Afwijzen mag altijd; aannemen niet.
+  if p_naar = 'accepted' and blokkade_met_groep(r.group_id, r.user_id) then
+    return jsonb_build_object('ok', false, 'reason', 'blocked');
+  end if;
+
+  -- QS8-1074 (0439): een aanvrager die zijn naam sindsdien kwijt is (stap 3), kan nog niet binnen. Een nette reden in
+  -- plaats van de exception van `lid_heeft_een_naam()`; het verzoek blijft open tot hij een naam heeft.
+  if p_naar = 'accepted'
+     and not exists (select 1 from profiles p where p.id = r.user_id and p.display_name is not null) then
+    return jsonb_build_object('ok', false, 'reason', 'aanvrager_zonder_naam');
+  end if;
+
+  if p_naar = 'accepted' then
+    -- ⚠️ De gróepsrij eerst, en pas daarna de lidmaatschapsrij. Zie de kop: de
+    --    omgekeerde volgorde gaf een gemeten deadlock met `verwijder_lid()`.
+    perform 1 from groups where id = r.group_id for update;
+
+    select m.status into v_bestaand
+    from group_members m
+    where m.group_id = r.group_id and m.user_id = r.user_id
+    for update;
+
+    -- ⚠️ **De grenzen vóór het verzoek als afgehandeld te merken**, anders
+    --    staat het verzoek op `accepted` terwijl er niets gebeurd is — precies
+    --    de klasse waar dit issue over gaat.
+    -- ⚠️ QS8-653, criterium 8: een teamgroep neemt alleen leden van zijn
+    --    organisatie aan. Een eigen reden mag hier: de beslisser is beheerder en
+    --    weet al bij welke groep het verzoek hoort.
+    if v_bestaand is distinct from 'active'
+       and exists (select 1 from groups g where g.id = r.group_id and g.organization_id is not null)
+       and not public.actief_organisatielid(
+             (select g.organization_id from groups g where g.id = r.group_id), r.user_id) then
+      return jsonb_build_object('ok', false, 'reason', 'not_org_member');
+    end if;
+
+    if v_bestaand is distinct from 'active' then
+      select count(*) into v_leden
+      from group_members
+      where group_id = r.group_id and status <> 'inactive';
+
+      -- QS8-653: 25 voor een teamgroep (besluit 27), 12 voor elke andere.
+      if v_leden >= public.ledenplafond(r.group_id) then
+        return jsonb_build_object('ok', false, 'reason', 'group_full');
+      end if;
+
+      -- Dezelfde telling als in `join_group_with_code()` en `create_group()`:
+      -- twee tellingen van hetzelfde plafond die verschillend rekenen, is een
+      -- limiet die van je route afhangt.
+      select count(*) into v_groepen
+      from group_members m
+      join groups g on g.id = m.group_id
+      where m.user_id  = r.user_id
+        and m.status  <> 'inactive'
+        and g.status  <> 'archived';
+
+      if v_groepen >= 10 then
+        return jsonb_build_object('ok', false, 'reason', 'too_many_groups');
+      end if;
+    end if;
+  end if;
+
+  update group_join_requests
+     set status = p_naar, decided_by = (select auth.uid()), decided_at = now()
+   where id = p_request_id;
+
+  if p_naar = 'accepted' then
+    if v_bestaand is null then
+      -- ⚠️ `on conflict do nothing` blijft staan: het `for update` hierboven nam
+      --    geen slot omdat er geen rij was, dus de aanvrager kan intussen via
+      --    een uitnodigingslink binnengekomen zijn. Zie de kop.
+      insert into group_members (group_id, user_id, role, status)
+      values (r.group_id, r.user_id, 'member', 'active')
+      on conflict do nothing;
+
+    elsif v_bestaand <> 'active' then
+      -- De terugkeer waar het verzoek om vroeg. `role` gaat mee naar 'member':
+      -- zie de kop.
+      -- ⚠️ **De benoemde uitzondering voor `guard_group_member_update()`** —
+      --    QS8-356. Die guard weigert sinds die migratie zowel een rolwijziging
+      --    van een ander als `inactive → active` van een ander; dit is de plek
+      --    waar allebei wél horen, want het lid heeft er zélf om gevraagd.
+      perform set_config('app.lidmaatschap_besloten', r.group_id::text, true);
+
+      update group_members
+         set status = 'active',
+             role   = 'member'
+       where group_id = r.group_id and user_id = r.user_id;
+
+      -- ⚠️ Meteen weer leeg — zelfde reden als bij `verlaat_groep()`.
+      perform set_config('app.lidmaatschap_besloten', '', true);
+    end if;
+    -- v_bestaand = 'active': de gewenste toestand is al bereikt. Niets te doen,
+    -- en het verzoek is terecht als aangenomen afgehandeld.
+  end if;
+
+  insert into group_events (group_id, actor_id, event_type, old_value, new_value)
+  values (
+    r.group_id,
+    (select auth.uid()),
+    'join_request_decided',
+    jsonb_build_object('status', 'pending'),
+    jsonb_build_object('status', p_naar)
+  );
+
+  return jsonb_build_object('ok', true, 'status', p_naar);
+end;
+$function$;

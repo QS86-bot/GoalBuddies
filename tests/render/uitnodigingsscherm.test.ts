@@ -24,7 +24,7 @@ const mocks = vi.hoisted(() => ({
   sessie: null as { user: { id: string; email: string } } | null,
   sessieLaadt: false,
   profiel: { display_name: 'Jan', onboarded_at: '2026-01-01' } as {
-    display_name: string;
+    display_name: string | null;
     onboarded_at: string | null;
   } | null,
   uitnodiging: undefined as unknown,
@@ -45,6 +45,13 @@ vi.mock('@/modules/auth', () => ({
   useSession: () => ({ session: mocks.sessie, loading: mocks.sessieLaadt }),
   useProfiel: () => ({ profiel: mocks.profiel }),
 }));
+
+// QS8-1074: de naamkaart is van het instellingenscherm en trekt de hele map mee; hier telt alleen dát hij er staat.
+vi.mock('@/schermen/instellingen', async () => {
+  const { Text } = await vi.importActual<typeof import('react-native')>('react-native-web');
+  const { createElement } = await vi.importActual<typeof import('react')>('react');
+  return { Naamkaart: () => createElement(Text, null, 'NAAMKAART') };
+});
 
 vi.mock('@/lib/supabase', () => ({
   supabase: () => ({ rpc: async () => ({ data: mocks.rpcAntwoord, error: null }) }),
@@ -179,6 +186,18 @@ describe('de uitnodigingspagina — de vier gevallen van QS8-708', () => {
     expect(mocks.neemDeel).toHaveBeenCalledTimes(1);
     expect(mocks.neemDeel).toHaveBeenCalledWith('ABC123456789');
     expect(router.replace).toHaveBeenCalledWith('/groep/g-1');
+  });
+
+  // QS8-1074: wie via een link binnenkomt vóór de onboarding, heeft nog geen naam. De database weigert dan het
+  // lidmaatschap; het scherm vraagt eerst de naam en laat "Deelnemen" pas daarna toe.
+  it('een ingelogd niet-lid zonder naam ziet eerst de naamkaart, en kan nog niet deelnemen', async () => {
+    mocks.sessie = JAN;
+    mocks.profiel = { display_name: null, onboarded_at: null };
+
+    const s = await open();
+    expect(s.tekst()).toContain('NAAMKAART');
+    expect(s.isUitgeschakeld(t('uitnodiging.deelnemen'))).toBe(true);
+    expect(mocks.neemDeel).not.toHaveBeenCalled();
   });
 
   it('wie niet is ingelogd krijgt inloggen aangeboden en geen "Deelnemen"', async () => {

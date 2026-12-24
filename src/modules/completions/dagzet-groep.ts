@@ -4,6 +4,7 @@ import { reportError } from '../../lib/observability';
 import { supabase } from '../../lib/supabase';
 import type { Resultaat } from '../../shared/api';
 import { t } from '../../shared/i18n';
+import { toonNaam } from '../../shared/naam';
 import { addDays, type IsoDate } from '../../shared/time';
 
 import type { DagZet } from './api';
@@ -20,7 +21,8 @@ export const DAGZETTEN_PER_PAGINA = 20;
 
 const rijSchema = z.object({
   id: z.string(),
-  naam: z.string(),
+  // QS8-1074: `null` voor een lid dat nog geen naam heeft; zonder `.nullable()` breekt één zo'n lid de lijst.
+  naam: z.string().nullable(),
   local_date: z.string(),
   body: z.string(),
   van_mij: z.boolean(),
@@ -130,7 +132,7 @@ export async function fetchGroepsdagzetten(groupId: string, na?: string): Promis
   return {
     rijen: rijen.slice(0, DAGZETTEN_PER_PAGINA).map((r) => ({
       id: r.id,
-      naam: r.naam,
+      naam: toonNaam(r.naam),
       localDate: r.local_date,
       body: r.body,
       vanMij: r.van_mij,

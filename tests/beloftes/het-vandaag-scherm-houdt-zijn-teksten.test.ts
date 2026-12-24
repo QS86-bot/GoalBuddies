@@ -32,7 +32,6 @@ const SLEUTELS_VOOR_DE_SPLITSING: readonly string[] = [
   'bewijsfoto.knop',
   'bewijsfoto.vereist',
   'bewijsfoto.weghalen',
-  'commitment.begunstigde.naamloos',
   'dagzet.alleen_ik',
   'dagzet.titel',
   'dagzet.uitleg',

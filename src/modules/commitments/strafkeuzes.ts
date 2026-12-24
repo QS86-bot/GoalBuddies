@@ -9,7 +9,8 @@ import {
   type MijnGroep,
   type StrafKeuzes,
 } from './strafgroepen';
-import { toonNaam } from '@/shared/i18n/naam';
+import { toonNaam } from '@/shared/naam';
+import { t } from '../../shared/i18n';
 
 /**
  * De keuzelijst van een straf, gefilterd op wat de database toelaat — QS8-698.
@@ -107,7 +108,7 @@ async function ledenVan(groepIds: readonly string[], ik: string): Promise<readon
     const id = rij.user_id as string;
     if (gezien.has(id)) continue;
     const profiel = rij.profiles as { display_name?: string | null } | null;
-    gezien.set(id, { id, naam: toonNaam(profiel?.display_name) });
+    gezien.set(id, { id, naam: profiel == null ? t('commitment.begunstigde.naamloos') : toonNaam(profiel.display_name) });
   }
   return [...gezien.values()];
 }

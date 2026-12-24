@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { fetchMijnPorren, zetPorrenGezien, type MijnPor } from '@/modules/buddies';
 import { t } from '@/shared/i18n';
-import { toonNaam } from '@/shared/i18n/naam';
+import { toonNaam } from '@/shared/naam';
 import { space } from '@/shared/theme';
 import { Avatar, Body, Button, Caption, Card, useAsync } from '@/shared/ui';
 

@@ -7,7 +7,7 @@ import { useProfiel } from '@/modules/auth';
 import { fetchOpenstaandeMeldingen } from '@/modules/buddies';
 
 import { t } from '@/shared/i18n';
-import { toonNaam } from '@/shared/i18n/naam';
+import { toonNaam } from '@/shared/naam';
 
 import { space } from '@/shared/theme';
 

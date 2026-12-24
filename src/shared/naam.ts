@@ -1,4 +1,4 @@
-import { t } from './index';
+import { t } from './i18n';
 
 /**
  * De naam zoals de app hem toont: de naam zelf, of "Nog geen naam" (QS8-1074).

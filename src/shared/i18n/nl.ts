@@ -1478,7 +1478,6 @@ export const nl = {
   'voltooiing.invoer': 'Controleer je invoer.',
 
   'beoordeling.laden_mislukt': 'De weken om te bevestigen konden niet geladen worden.',
-  'beoordeling.een_buddy': 'Een buddy',
   'beoordeling.vraag_nodig':
     'Stel je vraag erbij. Zonder vraag weet je buddy niet wat er aangevuld moet worden.',
   'beoordeling.al_beoordeeld': 'Je hebt al op deze week van je buddy gereageerd.',
@@ -1712,7 +1711,6 @@ export const nl = {
   'groep.lidmaatschap_laden': 'Je lidmaatschap kon niet geladen worden.',
   'groep.overzicht_laden': 'Het groepsoverzicht kon niet geladen worden.',
   'groep.aanmaken_mislukt_kort': 'Je groep kon niet worden aangemaakt. Probeer het opnieuw.',
-  'groep.onbekend_lid': 'Onbekend lid',
   'naam.nog_geen': 'Nog geen naam',
   'naam.eerst_kiezen': 'Kies eerst een naam. Zonder naam doe je niet mee aan een groep.',
   'validatie.groepsnaam_lang': 'Maximaal 60 tekens.',
@@ -3693,6 +3691,7 @@ export const nl = {
   'ontdek.intrekken_ja': 'Ja, trek in',
   'ontdek.ingetrokken': 'Je aanvraag is ingetrokken. De beheerder ziet je naam niet meer.',
   'ontdek.niet_meer_open': 'Deze aanvraag staat niet meer open. Misschien heeft de beheerder al beslist.',
+  'ontdek.aanvrager_zonder_naam': 'Deze persoon heeft nog geen naam. Aannemen kan zodra die er is.',
 
   // De kant van de beheerder
   'ontdek.beheer_titel': 'Gevonden worden',
@@ -3868,7 +3867,6 @@ export const nl = {
   'melden.onbekend': 'Deze persoon zit niet in deze groep.',
   'melden.jezelf': 'Je kunt jezelf niet melden.',
   'melden.mislukt': 'Dat lukte niet. Probeer het opnieuw.',
-  'melden.onbekend_lid': 'Iemand',
 
   // Blokkeren
   'melden.blokkeer_knop': 'Deze persoon blokkeren',

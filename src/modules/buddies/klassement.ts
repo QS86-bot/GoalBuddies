@@ -5,7 +5,7 @@ import { t } from '../../shared/i18n';
 
 import { klikUitnodigingWeg, leesUitnodigingWeg } from './klassement-weg';
 import { klassementenCursor, leesKlassementenCursor, naarKlassementenRij, type KlassementenRij } from './klassementen-vorm';
-import { toonNaam } from '@/shared/i18n/naam';
+import { toonNaam } from '@/shared/naam';
 
 /**
  * Het klassement en de optelteller van een groep — QS8-254 (A54), sinds QS8-666 (A57) met een schakelaar.

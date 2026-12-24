@@ -27,7 +27,7 @@ import {
 import { ToestemmingUitleg } from '@/schermen/groep';
 import { Naamkaart } from '@/schermen/instellingen';
 import { t } from '@/shared/i18n';
-import { toonNaam } from '@/shared/i18n/naam';
+import { toonNaam } from '@/shared/naam';
 import { space } from '@/shared/theme';
 import {
   Accountregel,

@@ -6,7 +6,7 @@ import { t, type Sleutel } from '../../shared/i18n';
 import { schoneVrijeTekst } from '../../shared/tekst';
 
 import { type Meldreden } from './veiligheid-schemas';
-import { toonNaam } from '@/shared/i18n/naam';
+import { toonNaam } from '@/shared/naam';
 
 /**
  * Melden, blokkeren en een lid verwijderen — QS8-232, migratie 0145.

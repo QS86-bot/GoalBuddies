@@ -8,7 +8,7 @@ import { metGetekendeAvatars } from '../auth/avatar';
 import type { Resultaat } from '../goals';
 
 import { GEDEELDE_FOTO_GELDIGHEID_S, metGetekendeBewijsfotos } from './bewijsfoto';
-import { toonNaam } from '@/shared/i18n/naam';
+import { toonNaam } from '@/shared/naam';
 
 /**
  * Zelf de notitie of de bewijsfoto van één week met een groep delen — QS8-962 (DR4 half).

@@ -3,7 +3,7 @@
  * parsers, zonder netwerk en zonder React Native, zodat ze met de hand te
  * voeden zijn (`profiel.test.ts`). De aanroepen staan in `profiel.ts`.
  */
-import { toonNaam } from '@/shared/i18n/naam';
+import { toonNaam } from '@/shared/naam';
 
 export const PROFIEL_TABS_ANDER = ['voltooiingen', 'groepen'] as const;
 export const PROFIEL_TABS_EIGEN = [

@@ -1,7 +1,7 @@
 import type { RpcRij } from '../../shared/api';
 
 import type { Klassementsrij } from './klassement';
-import { toonNaam } from '@/shared/i18n/naam';
+import { toonNaam } from '@/shared/naam';
 
 /**
  * De vorm van "Alle klassementen" — QS8-666 (A57b), deel 3c-ui, fase A.

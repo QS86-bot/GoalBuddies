@@ -292,6 +292,8 @@ export const HULP_NORMAAL: readonly string[] = [
  *    (besluit Quinten 23-12-2026), en toets 7d wordt rood zodra er weer een staat.
  */
 export const ZONDER_I: Readonly<Record<string, string>> = {
+  // QS8-1074: de naamstap voor wie de onboarding al had. Eén veld; de zin zegt waarom er ineens om een naam gevraagd wordt.
+  'onboarding.naam_opnieuw_uitleg': 'QS8-1074: de opdracht van de naamstap zelf, het enige veld erop; zonder deze zin weet je niet waarom de app opnieuw om een naam vraagt',
   // QS8-1063: de groepskaart is de uitleg zelf, eenmalig en alleen zonder groep; achter een i is er geen kaart meer.
   'groepen.uitleg_kop': 'QS8-1063: de kop van de eenmalige groepskaart',
   'groepen.uitleg_ziet': 'QS8-1063: de inhoud van de eenmalige groepskaart (K12), bedoeld om gelezen te worden vóór je een groep hebt',

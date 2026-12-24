@@ -19,7 +19,7 @@ import {
 } from './weekafsluiting-schemas';
 import { budgetOp } from './rem';
 import { invoerfout, type RpcRij } from '../../shared/api';
-import { toonNaam } from '@/shared/i18n/naam';
+import { toonNaam } from '@/shared/naam';
 
 /**
  * De weekafsluiting — QS8-73.

@@ -20,7 +20,7 @@ import { invoerfout, type Resultaat, type RpcRij } from '../../shared/api';
 
 import { IDS_PER_VERZOEK } from '../../shared/idlijst';
 import { INTREKVENSTER_MINUTEN, oordeelSchema, type OordeelInvoer } from './approval-schemas';
-import { toonNaam } from '@/shared/i18n/naam';
+import { toonNaam } from '@/shared/naam';
 
 export { INTREKVENSTER_MINUTEN };
 

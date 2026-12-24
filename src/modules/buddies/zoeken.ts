@@ -18,7 +18,7 @@ import { supabase } from '../../lib/supabase';
 import { type Pagina } from '../../shared/api';
 import { t } from '../../shared/i18n';
 import { telTekens } from '../../shared/tekst';
-import { toonNaam } from '@/shared/i18n/naam';
+import { toonNaam } from '@/shared/naam';
 
 /** Wat de RPC per pagina teruggeeft. Gelijk aan het plafond in de functie. */
 export const MENSEN_PER_PAGINA = 20;

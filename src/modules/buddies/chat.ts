@@ -29,7 +29,7 @@ import {
 import { budgetOp } from './rem';
 import { oudLid } from './systeemberichten';
 import { invoerfout, type RpcRij } from '../../shared/api';
-import { toonNaam } from '@/shared/i18n/naam';
+import { toonNaam } from '@/shared/naam';
 
 /**
  * De groepschat — QS8-69.
