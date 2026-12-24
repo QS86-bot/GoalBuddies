@@ -482,4 +482,32 @@ describe.skipIf(!beschikbaar)('K39 — uitnodigen vanaf een profiel', () => {
     },
     TEST_TIMEOUT,
   );
+
+  // M4, besluit Quinten 24-12-2026 (migratie 0444): een groep met onbekenden vraagt altijd bevestiging door een buddy.
+  it(
+    'weigert zolang goedkeuren uit staat, en daarna gaat goedkeuren niet meer uit',
+    async () => {
+      const { a, x, groep } = await paar('m4');
+      const zet = (aan: boolean) =>
+        rpc<Uit>(a, 'zet_groepsgoedkeuring', { p_group_id: groep.id, p_aan: aan, p_bevestigd: true });
+
+      expect((await zet(false)).ok).toBe(true);
+      expect(await nodigUit(a, x.id, groep.id)).toEqual({ ok: false, reason: 'goedkeuring_uit' });
+      // De weigering kost niets en legt niets vast.
+      expect(teller(a)).toBe('0');
+      expect(rijenIn(groep.id)).toBe('0');
+      expect(groepsrij(groep.id)).toBe('f|t|beschermd');
+
+      expect((await zet(true)).ok).toBe(true);
+      expect(await nodigUit(a, x.id, groep.id)).toEqual({ ok: true });
+      expect(await zet(false)).toEqual({ ok: false, reason: 'met_onbekenden' });
+      expect(psql(`select goedkeuring_verplicht from public.groups where id = '${groep.id}'`)).toBe('t');
+
+      // De CHECK is de grendel, ook buiten de functie om.
+      expect(() =>
+        psql(`update public.groups set goedkeuring_verplicht = false where id = '${groep.id}'`),
+      ).toThrow(/groups_vindbaar_goedkeuring_verplicht/);
+    },
+    TEST_TIMEOUT,
+  );
 });

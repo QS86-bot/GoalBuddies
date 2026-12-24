@@ -24,6 +24,8 @@
 -- * **Alleen in de app.** Geen push, geen mail, geen nieuw soort bericht.
 -- * **De groep ligt vanaf de eerste uitnodiging vast als "met onbekenden"** (`ooit_vindbaar`), ook als niemand
 --   ja zegt. Daardoor: klassement uit, gegeven toestemmingen vervallen en `open` kan niet meer.
+-- * **Goedkeuren moet aan staan** (besluit Quinten 24-12-2026, M4). Anders `goedkeuring_uit`, vóór de bevestiging
+--   en de dagteller; 0444 maakt het een CHECK op de groep.
 -- * **Alleen een beheerder** (besluit Quinten 24-12-2026, optie a). Eén uitnodiging legt de groep voorgoed vast,
 --   en dat is een gevolg voor iedereen. Een gewoon lid krijgt `group_not_eligible`, hetzelfde antwoord als een groep
 --   die niet in aanmerking komt, en een uitnodiging vervalt zodra wie haar stuurde geen beheerder meer is.
@@ -395,6 +397,13 @@ begin
   if (select count(*) from group_members m where m.group_id = p_group_id and m.status <> 'inactive')
      >= public.ledenplafond(p_group_id) then
     return jsonb_build_object('ok', false, 'reason', 'group_full');
+  end if;
+
+  -- M4, besluit Quinten 24-12-2026: een groep met onbekenden vraagt altijd bevestiging (CHECK
+  -- `groups_vindbaar_goedkeuring_verplicht`, 0444). Staat goedkeuren uit, dan eerst aanzetten; dezelfde reden als
+  -- `zet_groepsontdekbaarheid()` (0387).
+  if not v_groep.goedkeuring_verplicht then
+    return jsonb_build_object('ok', false, 'reason', 'goedkeuring_uit');
   end if;
 
   -- De uitnodiger leest dit vóór het verzenden: de groep ligt daarna voorgoed vast.

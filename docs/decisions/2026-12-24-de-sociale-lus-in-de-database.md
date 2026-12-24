@@ -51,6 +51,11 @@ Besluit van Quinten, 24-12-2026. Alleen in de app: geen push, geen mail, geen ni
 - **Een blokkade met een ander lid** weigert niet (dat zou haar verraden); de ontvanger ziet de vraag niet.
 - **Aannemen loopt door `join_group_with_code()`**, dus dezelfde limieten en plafonds.
 - **Vijf per dag** via `tel_dagteller()`; een weigering kost niets.
+- **Een groep met onbekenden vraagt altijd bevestiging door een buddy** (besluit Quinten 24-12-2026, M4: "ja,
+  weigeren"; migratie 0444). De CHECK `groups_vindbaar_goedkeuring_verplicht` leest nu `ontdekbaar or ooit_vindbaar`,
+  `zet_groepsgoedkeuring()` weigert uitzetten met `met_onbekenden`, en `nodig_uit_voor_groep()` weigert met
+  `goedkeuring_uit` zolang goedkeuren uit staat, vóór de bevestiging en vóór de dagteller. 📏 Productie, alleen
+  lezend, 24-12-2026: 0 groepen met `ooit_vindbaar` en goedkeuren uit, dus de CHECK valideert.
 
 ### Aannames en open
 
@@ -58,6 +63,5 @@ Besluit van Quinten, 24-12-2026. Alleen in de app: geen push, geen mail, geen ni
   daarover niets te horen, behalve het bericht dat het klassement uit staat.
 - Wie uitgenodigd wordt, kan de uitnodiger niet blokkeren: hij ziet alleen een voornaam en geen id. Een knop
   "blokkeer wie mij uitnodigde" is een eigen stuk werk (`docs/ENGINEER-REVIEW.md`, 24-12).
-- Staat goedkeuren in de groep uit, dan blijft dat zo. Alleen `ontdekbaar` eist goedkeuring.
 - Er is geen limiet op hoeveel uitnodigingen iemand ontvángt; blokkeren en niet vindbaar zijn zijn de rem.
 - Verlopen rijen worden niet opgeruimd; ze gaan mee met het account of de groep.

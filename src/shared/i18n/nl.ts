@@ -3435,6 +3435,8 @@ export const nl = {
   'goedkeuring.onbekend': 'Deze groep bestaat niet meer.',
   'goedkeuring.vindbaar':
     'Een groep die te vinden is voor onbekenden vraagt altijd bevestiging door een buddy. Zet eerst het vindbaar zijn uit.',
+  'goedkeuring.met_onbekenden':
+    'Er kunnen mensen in deze groep zitten die elkaar niet kennen. Daarom vraagt ze altijd bevestiging door een buddy.',
   'goedkeuring.straf_loopt':
     'Iemand in deze groep heeft een afspraak of belofte lopen die op bevestiging door een buddy rekent. Zolang die loopt, blijft bevestigen aan.',
   'goedkeuring.straf_zonder_goedkeuring':
@@ -4780,6 +4782,7 @@ export const nl = {
   'groepsuitnodiging.niet_beschikbaar': 'Deze persoon kun je nu niet uitnodigen.',
   'groepsuitnodiging.al_lid': 'Deze persoon zit al in de groep.',
   'groepsuitnodiging.verwijderd_lid': 'Deze persoon is uit de groep gezet en kan niet opnieuw worden uitgenodigd.',
+  'groepsuitnodiging.goedkeuring_uit': 'Zet eerst bevestiging door een buddy aan in deze groep. Een groep met onbekenden vraagt die altijd.',
   'groepsuitnodiging.eerst_bevestigen': 'Bevestig eerst: met deze uitnodiging ligt de groep vast.',
   'groepsuitnodiging.daglimiet': 'Je hebt vandaag al vijf uitnodigingen verstuurd. Over 24 uur kan het weer.',
   'groepsuitnodiging.versturen_mislukt': 'Versturen lukte niet. Probeer het zo nog eens.',

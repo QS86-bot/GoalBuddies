@@ -26,6 +26,7 @@ export type UitnodigReden =
   | 'removed'
   | 'group_full'
   | 'needs_confirmation'
+  | 'goedkeuring_uit'
   | 'rate_limited'
   | 'mislukt';
 
@@ -75,6 +76,7 @@ const uitnodigSchema = z.union([
       'removed',
       'group_full',
       'needs_confirmation',
+      'goedkeuring_uit',
       'rate_limited',
     ]),
   }),

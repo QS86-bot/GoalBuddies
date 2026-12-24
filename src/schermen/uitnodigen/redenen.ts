@@ -16,6 +16,7 @@ export function uitnodigMelding(reden: UitnodigReden): string {
     removed: t('groepsuitnodiging.verwijderd_lid'),
     group_full: t('groep.vol'),
     needs_confirmation: t('groepsuitnodiging.eerst_bevestigen'),
+    goedkeuring_uit: t('groepsuitnodiging.goedkeuring_uit'),
     rate_limited: t('groepsuitnodiging.daglimiet'),
     mislukt: t('groepsuitnodiging.versturen_mislukt'),
   };

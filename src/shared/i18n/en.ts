@@ -2846,6 +2846,8 @@ export const en: Record<Sleutel, string> = {
   'goedkeuring.onbekend': 'This group no longer exists.',
   'goedkeuring.vindbaar':
     'A group that strangers can find always needs a buddy to confirm. Turn off being findable first.',
+  'goedkeuring.met_onbekenden':
+    'This group may have people in it who don\'t know each other. That\'s why it always needs a buddy to confirm.',
   'goedkeuring.straf_loopt':
     'Someone in this group has an agreement or promise running that relies on a buddy confirming. Confirming stays on while it runs.',
   'goedkeuring.straf_zonder_goedkeuring':
@@ -4105,6 +4107,7 @@ export const en: Record<Sleutel, string> = {
   'groepsuitnodiging.niet_beschikbaar': 'You can\'t invite this person right now.',
   'groepsuitnodiging.al_lid': 'This person is already in the group.',
   'groepsuitnodiging.verwijderd_lid': 'This person was removed from the group and can\'t be invited again.',
+  'groepsuitnodiging.goedkeuring_uit': 'Turn on buddy confirmation in this group first. A group with strangers always needs it.',
   'groepsuitnodiging.eerst_bevestigen': 'Confirm first: this invitation fixes the group as it is.',
   'groepsuitnodiging.daglimiet': 'You have already sent five invitations today. You can do it again in 24 hours.',
   'groepsuitnodiging.versturen_mislukt': 'Sending didn\'t work. Please try again in a moment.',
