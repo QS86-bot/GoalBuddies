@@ -92,7 +92,6 @@ function VandaagInhoud() {
            7: het telt voltooiingen die iemand heeft ingediend — een afgeronde
            week — en nooit een gemiste.
       */}
-      {/* K28 (QS8-1068): één foutmelding bovenaan in plaats van een rij rode kaarten; zie `Foutbundel`. */}
       <Foutbundel zin={t('vandaag.deel_mislukt')}>
       <TeBeoordelenKaart stand={teBeoordelen} onOpen={() => router.push('/beoordelen')} />
 
@@ -117,20 +116,13 @@ function VandaagInhoud() {
 
         <WachtendBlok v={v} onNaarDoel={(goalId) => router.push(`/doel/${goalId}`)} />
 
-        <ToevoegKnoppen
-          onWeekdoel={() => router.push('/doelen')}
-          onOverzicht={() => router.push('/overzicht')}
-        />
+        <ToevoegKnoppen onWeekdoel={() => router.push('/doelen')} onOverzicht={() => router.push('/overzicht')} />
 
         <OpenstaandBlok weekdoelen={v.openstaand} klok={v.klok} onKlaar={v.herlaad} />
 
         <VandaagStandBlok v={v} onAdempauzeAchteraf={(id, week) => router.push(doelMetAdempauze(id, week))} />
 
-        <HeldBlok
-          verschijning={v.verschijning ?? null}
-          vandaag={v.vandaagLokaal}
-          tz={v.profiel?.tz ?? null}
-        />
+        <HeldBlok verschijning={v.verschijning ?? null} vandaag={v.vandaagLokaal} tz={v.profiel?.tz ?? null} />
 
         <GetuigenisBlok getuigenissen={v.getuigenissen ?? []} />
 
