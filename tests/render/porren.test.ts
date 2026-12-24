@@ -104,6 +104,71 @@ describe('PorKaart', () => {
   });
 });
 
+describe('PorKaart: antwoorden (QS8-1066, K40)', () => {
+  const por = { id: '1', gever_id: 'u', display_name: 'Sanne', avatar_url: null };
+
+  function db(antwoord: unknown, antwoorden: unknown = []) {
+    rpc.mockImplementation(async (naam: string) => {
+      if (naam === 'mijn_porren') return { data: [por], error: null };
+      if (naam === 'mijn_porantwoorden') return { data: antwoorden, error: null };
+      if (naam === 'beantwoord_por') return { data: antwoord, error: null };
+      return { data: null, error: null };
+    });
+  }
+
+  it.each(['ik_ga_ervoor', 'bedankt'] as const)('antwoordt met %s en zegt dat het verstuurd is', async (a) => {
+    db('ok');
+    const scherm = await renderScherm(PorKaart);
+    expect(scherm.tekst()).toContain(t('porren.antwoord_uitleg', { naam: 'Sanne' }));
+
+    // De naam van de knop voor een schermlezer noemt wie je antwoordt; bij twee porren is "Bedankt" anders dubbel.
+    const label = t('porren.antwoord_label', { naam: 'Sanne', antwoord: t(`porren.antwoord.${a}`) });
+    expect(document.querySelector(`[aria-label="${label}"]`)).not.toBeNull();
+    await scherm.klik(t(`porren.antwoord.${a}`));
+
+    expect(rpc).toHaveBeenCalledWith('beantwoord_por', { p_id: '1', p_antwoord: a });
+    expect(scherm.tekst()).toContain(t('porren.antwoord_verstuurd'));
+    expect(scherm.tekst()).not.toContain(t('porren.antwoord.bedankt'));
+  });
+
+  it('een weigering blijft vaag en de knoppen blijven staan', async () => {
+    db('nu_niet');
+    const scherm = await renderScherm(PorKaart);
+    await scherm.klik(t('porren.antwoord.bedankt'));
+    expect(scherm.tekst()).toContain(t('porren.nu_niet'));
+    expect(scherm.tekst()).not.toContain(t('porren.antwoord_verstuurd'));
+  });
+
+  it('de gever ziet het antwoord, met de vaste zin en zonder iets over een week', async () => {
+    rpc.mockImplementation(async (naam: string) =>
+      naam === 'mijn_porantwoorden'
+        ? {
+            data: [
+              { id: '2', ontvanger_id: 'v', display_name: 'Ruben', avatar_url: null, antwoord: 'ik_ga_ervoor', beantwoord_op: '2026-12-24T10:00:00+00:00' },
+            ],
+            error: null,
+          }
+        : { data: [], error: null },
+    );
+    const scherm = await renderScherm(PorKaart);
+    // Alleen de vaste zin, het initiaal van de avatar en de knop: geen week, geen doel, geen moment.
+    expect(scherm.tekst()).toBe('R' + t('porren.antwoord_ontvangen.ik_ga_ervoor', { naam: 'Ruben' }) + t('porren.gezien_knop'));
+
+    await scherm.klik(t('porren.gezien_knop'));
+    expect(scherm.tekst()).toBe('');
+  });
+
+  it('een onbekend antwoord uit de database wordt geen kaart', async () => {
+    rpc.mockImplementation(async (naam: string) =>
+      naam === 'mijn_porantwoorden'
+        ? { data: [{ id: '2', ontvanger_id: 'v', display_name: 'Ruben', avatar_url: null, antwoord: 'iets', beantwoord_op: 'x' }], error: null }
+        : { data: [], error: null },
+    );
+    const scherm = await renderScherm(PorKaart);
+    expect(scherm.tekst()).toBe('');
+  });
+});
+
 describe('PorInstelling', () => {
   it('zet porren uit, en toont de nieuwe stand pas nadat de database het bevestigt', async () => {
     let uit = false;

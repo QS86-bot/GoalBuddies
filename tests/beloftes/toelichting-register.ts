@@ -293,6 +293,8 @@ export const HULP_NORMAAL: readonly string[] = [
 export const ZONDER_I: Readonly<Record<string, string>> = {
   // QS8-1059: de enige zin van een scherm met één veld. Achter een i weet je niet wat je invult.
   'auth.herstel.uitleg': 'QS8-1059: de opdracht van het aanvraagscherm zelf, het enige veld erop; zonder deze zin weet je niet wat je invult',
+  // QS8-1066, K40: een privacybelofte bij de knop zelf. Achter een i lees je hem pas nadat je geantwoord hebt.
+  'porren.antwoord_uitleg': 'QS8-1066: wie je antwoord ziet, staat naast de antwoordknop; achter de i komt hij na de handeling',
   'auth.herstel.nieuw_uitleg': 'QS8-1059: de opdracht van het herstelscherm zelf, het enige veld erop',
   // ⚠️ Batch M (23-12-2026): deze rijen kwamen uit takken die vóór QS8-1020 gebouwd zijn. Ze staan hier met de
   //    reden en niet stil achter de i, want omzetten verandert wat de gebruiker ziet; dat is vervolgwerk.

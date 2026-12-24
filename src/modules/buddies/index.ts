@@ -366,6 +366,14 @@ export {
   type PorbaarLid,
   type PorUitkomst,
 } from './porren';
+export {
+  beantwoordPor,
+  fetchMijnPorantwoorden,
+  PORANTWOORDEN,
+  type AntwoordUitkomst,
+  type MijnPorantwoord,
+  type Porantwoord,
+} from './porantwoord';
 export { deelPrestatie, leesDeelUitslag, type DeelUitslag } from './prestatie-delen';
 export {
   groepeerKlassementen,

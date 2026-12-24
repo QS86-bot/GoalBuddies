@@ -42,6 +42,14 @@ Quinten koos de vorm. Wat hieronder staat, zijn de uitvoeringskeuzes die daaruit
 - **K34:** het blok "Nu" bundelt de weekafsluiting, de chat en de verzoeken. De inhoudsopgave staat er alleen voor schermlezers.
 - **K37:** de standaard huddledag is je eigen week-startdag, via `standaardHuddledag()` in `shared/time`.
 
+### K40: een antwoord op een por
+
+- Twee kolommen op `porren` en twee functies (0439, voorlopig nummer; de batchsessie hernummert). Geen eigen tabel: een antwoord leeft precies zo lang als de por, en de opruimtaak van 0378 wist beide.
+- **Alleen de gever leest het antwoord, nooit `gezien_op`.** Een antwoord is een handeling van de ontvanger; gezien worden niet. Daarom markeert de gever een antwoord als gezien op zijn eigen toestel en niet in de database: anders zou de ontvanger een leesbevestiging krijgen die niemand heeft toegezegd.
+- Een antwoord zet de por ook op gezien. Hij is dan afgehandeld.
+- Dezelfde filters als `mijn_porren()`: een blokkade, porren uitzetten, een ingetrokken ja of vertrek na het antwoord haalt het weg bij de gever.
+- Eén vage weigering (`nu_niet`), net als `por()`, zodat er geen por-id's af te tasten zijn.
+
 ## Rollback
 
-Geen migratie. Terugdraaien is de commits van QS8-1066 terugdraaien.
+K08 tot en met K42 zonder K40: geen migratie, de commits terugdraaien. K40: het rollback-pad in de kop van 0439, daarna de commit terugdraaien.
