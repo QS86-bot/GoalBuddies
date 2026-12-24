@@ -10,7 +10,7 @@ import { fontSans, LETTERFAMILIE, type Lettergewicht } from '../theme/tokens';
  * ⚠️ **Op het web met de terugvalstack erachter**: laadt Inter niet, dan valt de browser terug op de systeemletter en
  *    niet op een schreefletter. Native kent geen stack; daar is het alleen de familienaam.
  * ⚠️ Elke `Text` en `TextInput` uit `react-native` in `app/` en `src/` leest deze functie, of is een van de
- *    tekstcomponenten in `Text.tsx`; `tests/beloftes/een-lettertype.test.ts` houdt dat zo.
+ *    tekstcomponenten in `Text.tsx`; `tests/beloftes/een-typeschaal.test.ts` houdt dat zo.
  */
 export function lettertype(gewicht: Lettergewicht = '400'): TextStyle {
   const familie = LETTERFAMILIE[gewicht];
