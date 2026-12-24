@@ -119,10 +119,17 @@ describe('rangeState — wat de eigenaar ziet', () => {
 });
 
 describe('rangeState — zonder iemand die kan goedkeuren (QS8-1035)', () => {
-  it('het plafond zegt dat niemand nu kan goedkeuren', () => {
+  it('het plafond wijst naar een groep, dan kan een buddy het bevestigen (QS8-1067, K24)', () => {
     const state = rangeState({ status: 'pending', achieved: 'ceiling', hasFloor: true, zonderBeoordelaar: true, ...owner });
-    expect(state.label).toBe('Plafond gehaald: niemand kan nu goedkeuren');
+    expect(state.label).toBe('Plafond gehaald. Deel het met een groep, dan kan een buddy het bevestigen.');
     expect(state.label).not.toContain('wacht op je buddy');
+  });
+
+  it('kleurt als succes en niet als wachten, want er is niemand om op te wachten (QS8-1067, K24)', () => {
+    const zonder = rangeState({ status: 'pending', achieved: 'ceiling', hasFloor: true, zonderBeoordelaar: true, ...owner });
+    const met = rangeState({ status: 'pending', achieved: 'ceiling', hasFloor: true, ...owner });
+    expect(zonder.tone).toBe('progress');
+    expect(met.tone).toBe('pending');
   });
 
   it('wint niet van een telling: de teller blijft staan (V3a)', () => {
@@ -135,10 +142,10 @@ describe('rangeState — zonder iemand die kan goedkeuren (QS8-1035)', () => {
 
   // Besluit Quinten 23-12-2026 (V1a, V2a): vloer en "Gehaald" krijgen dezelfde vorm.
   for (const [achieved, hasFloor, label] of [
-    ['floor', true, 'Vloer gehaald: niemand kan nu goedkeuren'],
-    ['none', true, 'Gehaald: niemand kan nu goedkeuren'],
-    ['none', false, 'Gehaald: niemand kan nu goedkeuren'],
-    ['floor', false, 'Gehaald: niemand kan nu goedkeuren'],
+    ['floor', true, 'Vloer gehaald. Deel het met een groep, dan kan een buddy het bevestigen.'],
+    ['none', true, 'Gehaald. Deel het met een groep, dan kan een buddy het bevestigen.'],
+    ['none', false, 'Gehaald. Deel het met een groep, dan kan een buddy het bevestigen.'],
+    ['floor', false, 'Gehaald. Deel het met een groep, dan kan een buddy het bevestigen.'],
   ] as const) {
     it(`${achieved} (vloer ${String(hasFloor)}) wordt "${label}"`, () => {
       const state = rangeState({ status: 'pending', achieved, hasFloor, zonderBeoordelaar: true, ...owner });

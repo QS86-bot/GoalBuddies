@@ -7,7 +7,7 @@ Supabase en verzonnen gegevens. Er ging geen verzoek de machine uit.
 | Bestand | Keuze | Wat je ziet |
 |---|---|---|
 | `vandaag-nieuw-*` | K05 | Een account zonder doel. Vóór: "Nog geen weekdoelen" met uitleg over vloer en plafond. Na: "Begin met één doel", de knop "Mijn eerste doel maken" naar de Doelcoach en "Liever zelf invullen" als stille knop |
-| `vandaag-fout-*` | K28 | De weekdoelen, de keuringen en de weekpassen falen. Na: één melding bovenaan, "Een deel van je dag kon niet geladen worden.", met één knop "Opnieuw proberen" die alles opnieuw laadt. De keuringskaart zegt wat er nu waar is: "We konden niet nagaan of er iets op je wacht. Open Goedkeuren om het zelf te zien." |
+| `vandaag-fout-*` | K28 | De weekdoelen, de keuringen en de weekpassen falen. Na: één melding bovenaan, "Een deel van je dag kon niet geladen worden.", met één knop "Opnieuw proberen" die alles opnieuw laadt. De keuringskaart zegt wat er nu waar is: "We konden niet nagaan of er iets op je wacht. Open Bevestigen om het zelf te zien." |
 | `doelen-leeg-*` | K05 | Doelen zonder doel. Na: de knop naar de Doelcoach eerst, zelf invullen als stille knop; de knop "Liever zelf invullen" bovenaan is weg zolang de lijst leeg is |
 | `groep-leeg-*` | K05 | Groep zonder groep. Na: "Groep aanmaken" en daaronder "Ik heb een uitnodigingslink" als stille knop |
 | `nieuwdoel-*` | K30 | `/doel/nieuw`. Na: geen gezondheidsvraag meer, en bij uren per week "Zo kunnen we je waarschuwen als het krap wordt." |

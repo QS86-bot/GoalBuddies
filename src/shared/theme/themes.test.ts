@@ -63,7 +63,8 @@ describe('elke keuze levert een bestaand palet (QS8-731, criterium 8)', () => {
       const verwacht = UITERLIJKEN[th.uiterlijk][th.dark ? 'donker' : 'licht'];
       expect(th.colors).toBe(verwacht.colors);
       expect(th.verloop === null).toBe(keuze.stijl !== 'c');
-      expect(th.afstand).toEqual(afstandVoor(keuze.dichtheid));
+      // QS8-1067 (K47): dichtheid is verborgen tot ze overal werkt, dus ook een bewaarde 'compact' rekent ruim.
+      expect(th.afstand).toEqual(afstandVoor('ruim'));
     }
   });
 

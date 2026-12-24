@@ -129,5 +129,6 @@ export function uiterlijkIdVoor(stijl: Themakeuze['stijl'], variant: Themakeuze[
 export function themeVoorKeuze(keuze: Themakeuze, scheme: ColorSchemeName): Theme {
   const modus: Modus =
     keuze.weergave === 'systeem' ? (scheme === 'light' ? 'licht' : 'donker') : keuze.weergave;
-  return themaVan(uiterlijkIdVoor(keuze.stijl, keuze.kleurvariant), modus, keuze.dichtheid, keuze.emoji);
+  // QS8-1067 (K47): dichtheid is verborgen tot ze overal werkt. De keuze blijft bewaard; het thema is tot dan ruim.
+  return themaVan(uiterlijkIdVoor(keuze.stijl, keuze.kleurvariant), modus, 'ruim', keuze.emoji);
 }

@@ -55,7 +55,7 @@ describe('Zod-meldingen volgen de taal', () => {
 
     zetTaal('en');
     expect(eersteMelding(aanmeldenSchema.safeParse(fout))).toBe(
-      'This does not look like an email address.',
+      "This doesn't look like an email address.",
     );
   });
 

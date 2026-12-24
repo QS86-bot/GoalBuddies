@@ -177,6 +177,10 @@ const SLEUTELS_VOOR_DE_SPLITSING: readonly string[] = [
   'vandaag.eerste_knop',
   'doelen.zelf_invullen',
   'vandaag.deel_mislukt',
+  // QS8-1067, bewust erbij: de getuigenkaart vraagt om een vriendelijke herinnering (K25), en een plafond zonder buddy
+  // wijst met één knop naar een groep (K24).
+  'getuigenis.herinner',
+  'weekdoel.delen_met_groep',
 ];
 
 const WORTEL = join(__dirname, '..', '..');
