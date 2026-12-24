@@ -16,7 +16,11 @@ vi.hoisted(() => {
   (globalThis as { __DEV__?: boolean }).__DEV__ = false;
 });
 
-const db = vi.hoisted(() => ({ groepen: [] as { id: string }[], gedeeld: [] as { tekst: string }[] }));
+const db = vi.hoisted(() => ({
+  groepen: [] as { id: string }[],
+  gedeeld: [] as { tekst: string }[],
+  vanDoel: [{ group_id: 'g1', organization_id: null }] as { group_id: string; organization_id: string | null }[],
+}));
 
 vi.mock('@/modules/notifications/expo-bron', () => ({ expoPush: {} }));
 vi.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
@@ -31,7 +35,7 @@ vi.mock('@/modules/auth', async (echt) => ({
 vi.mock('@/modules/buddies', async (echt) => ({
   ...(await echt<object>()),
   fetchMijnGroepen: () => Promise.resolve(db.groepen),
-  fetchGroepenVanDoel: () => Promise.resolve([{ group_id: 'g1' }]),
+  fetchGroepenVanDoel: () => Promise.resolve(db.vanDoel),
   fetchGroep: () =>
     Promise.resolve({ id: 'g1', name: 'Lopers', status: 'active', invite_code: 'mock-code-1', invite_revoked: false }),
 }));
@@ -70,6 +74,7 @@ function klik(label: string) {
 beforeEach(() => {
   window.localStorage.clear();
   db.groepen = [];
+  db.vanDoel = [{ group_id: 'g1', organization_id: null }];
   router.push.mockClear();
 });
 
@@ -113,6 +118,20 @@ describe('na de eerste goedgekeurde week', () => {
     expect(bericht?.text.toLowerCase()).not.toContain('week');
     Reflect.deleteProperty(navigator, 'share');
   });
+
+  it('deelt nooit de link van een teamgroep, en valt dan terug op "samen"', async () => {
+    const delen = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'share', { configurable: true, value: delen });
+    db.vanDoel = [{ group_id: 'g1', organization_id: 'org1' }];
+    db.groepen = [{ id: 'g1' }];
+
+    await renderKaart({ status: 'approved' });
+    await klik(t('naindienen.uitnodigen'));
+
+    expect(delen).not.toHaveBeenCalled();
+    expect(router.push).toHaveBeenCalledWith('/doel/samen?doel=d1');
+    Reflect.deleteProperty(navigator, 'share');
+  });
 });
 
 describe('de ledenrij — alleen iets bij een afgesloten week', () => {
@@ -126,10 +145,10 @@ describe('de ledenrij — alleen iets bij een afgesloten week', () => {
   }
 
   it('toont het label bij true, en bij false en null precies hetzelfde niets', async () => {
-    expect((await rij(true)).tekst).toContain(t('leden.week_afgesloten'));
+    expect((await rij(true)).tekst).toContain(t('leden.week_rond'));
 
     const nogNiet = await rij(false);
-    expect(nogNiet.tekst).not.toContain(t('leden.week_afgesloten'));
+    expect(nogNiet.tekst).not.toContain(t('leden.week_rond'));
     expect((await rij(null)).html).toBe(nogNiet.html);
   });
 });

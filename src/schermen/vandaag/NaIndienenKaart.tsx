@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 import { clientEnv } from '@/lib/env';
 import { useProfiel } from '@/modules/auth';
-import { deelbaarBericht, fetchGroep, fetchGroepenVanDoel, fetchMijnGroepen } from '@/modules/buddies';
+import { deelbaarBericht, fetchGroep, fetchGroepenVanDoel, fetchMijnGroepen, isTeamgroep } from '@/modules/buddies';
 import { useMeldingenstand } from '@/schermen/instellingen/useMeldingenstand';
 import { t } from '@/shared/i18n';
 import { toestelopslag } from '@/shared/pwa';
@@ -178,8 +178,12 @@ function GeenBuddy({
 }
 
 /** De groep van het doel, of `null` als het doel niet gedeeld is of de groep gearchiveerd is. */
+/**
+ * ⚠️ Nooit een teamgroep: die link hoort bij het werk en niet in een bericht aan een vriend (security-review 24-12).
+ *    Hangt het doel alleen aan teamgroepen, dan is de knop de gewone weg via "samen".
+ */
 async function groepVanDoel(goalId: string) {
-  const [eerste] = await fetchGroepenVanDoel(goalId);
+  const eerste = (await fetchGroepenVanDoel(goalId)).find((g) => !isTeamgroep(g));
   if (eerste === undefined) return null;
   const groep = await fetchGroep(eerste.group_id);
   return groep === null || groep.status === 'archived' ? null : groep;
