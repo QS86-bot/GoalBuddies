@@ -50,6 +50,16 @@ export function Heading({ children, muted, ...rest }: Props) {
   );
 }
 
+/** Een getal dat meetelt in de kop (het reekschip, QS8-1062): 17/700, cijfers op gelijke breedte. */
+export function Reeksgetal({ children, ...rest }: Omit<Props, 'muted'>) {
+  const c = useTheme().colors;
+  return (
+    <RNText style={[styles.reeksgetal, { color: c.text }]} {...rest}>
+      {children}
+    </RNText>
+  );
+}
+
 /** Kop boven een blok of kaart. */
 export function Subheading({ children, muted, gecentreerd = false, ...rest }: Centreerbaar) {
   const c = useTheme().colors;
@@ -147,6 +157,8 @@ export function Veldlabel({ children, ...rest }: Omit<Props, 'muted'>) {
 }
 
 const styles = StyleSheet.create({
+  // QS8-1064 (K49, K50): de maat van lopende tekst, vet Inter; `lettertype()` geeft de tabulaire cijfers mee.
+  reeksgetal: { fontSize: typeschaal.tekst.fontSize, ...lettertype('700') },
   gecentreerd: { textAlign: 'center' },
   doorgestreept: { textDecorationLine: 'line-through' },
   // QS8-1064 (K50): één schaal, 34/26/20/17/15/13, en één kapitaalstijl van 12. Geen maat hier die niet in

@@ -1,36 +1,29 @@
 import { Link, usePathname } from 'expo-router';
-import { useLayoutEffect, useState, useSyncExternalStore } from 'react';
-import { Dimensions, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useState, useSyncExternalStore } from 'react';
+import { Dimensions, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { t, type Sleutel } from '../i18n';
-import { accentTekstKleur, afstand, radius, space, typeschaal, useTheme, vorm as vormTokens } from '../theme';
-
-import { lettertype } from './lettertype';
+import { t } from '../i18n';
+import { accentTekstKleur, afstand, RAAKMAAT_TAB, radius, space, typeschaal, useTheme } from '../theme';
 
 import { focusRing } from './a11y';
-import { heeftGrofteWijzer, raakminimum } from './raakmaat';
-import { abonneerMenu, leesMenuOpen, menuBijNavigatie, wisselMenu } from './menustand';
-import { menusymbool } from './kaartsymbolen';
+import { lettertype } from './lettertype';
 import { vervangtBijMenu } from './menunavigatie';
 import { useMeldingWacht } from './meldingstip';
-import { Symboolrondje } from './Symboolrondje';
+import { NavPictogram } from './NavPictogram';
 import {
   actiefTabblad,
-  kopSleutel,
-  MENU_BEGINSTAND_OPEN,
   MENU_BESTEMMINGEN,
   MENU_KOLOMBREEDTE,
-  menuKlaptIn,
   taakbalkVorm,
   toontTaakbalk,
-  toonMenuknoppen,
+  type Tabblad,
   type Taakbalkvorm,
 } from './tabbladen';
 
 /**
  * De vorm van het menu bij de breedte van dít venster.
  *
- * ⚠️ **Eerst `bovenrand`, en pas ná het hydrateren de echte breedte** (de
+ * ⚠️ **Eerst `onderrand`, en pas ná het hydrateren de echte breedte** (de
  *    server-snapshot van `useSyncExternalStore`). De webexport
  *    is vooraf getekend zonder venster; wie de breedte meteen leest, krijgt een
  *    andere boom dan de server en React meldt een hydratiefout (#418, gemeten op
@@ -43,7 +36,7 @@ const abonneer = (verandering: () => void) => {
 };
 const leesVorm = (): Taakbalkvorm => taakbalkVorm(Dimensions.get('window').width);
 // Wat de server en de eerste clientronde zien.
-const serverVorm = (): Taakbalkvorm => 'bovenrand';
+const serverVorm = (): Taakbalkvorm => 'onderrand';
 
 // ⚠️ QS8-740: op web mount de `Taakbalk` sinds dat issue nooit tijdens de hydratie,
 //    want `Shell` tekent alles pas na `useGehydrateerd()`. De server-snapshot
@@ -72,30 +65,16 @@ export function useTaakbalkVorm(): Taakbalkvorm {
  *    stappen; met `push` groeit de geschiedenis bij elke tik en wordt de
  *    terugknop van de browser een lijst van tabbladen in plaats van de weg terug.
  *
- * ⚠️ **Vijf knoppen en geen lap tekst — QS8-705.** Tot dat issue was dit één
- *    horizontaal scrollende rij van twaalf punten tekst zonder rand of
- *    tikvlak, en dat las Quinten als "geen knoppen". Elke bestemming is nu een
- *    knop met een rand en een tikvlak van `RAAKMAAT_GROF` (32) op een aanraakscherm, geen minimum met een muis.
- *    QS8-909 (besluit Quinten 14-12) vervangt voor het menu de 44 van QS8-705.
- *
- * ⚠️ **Twee vormen, en welke bepaalt `taakbalkVorm()`.** Breed: een kolom links,
- *    onder elkaar van boven naar beneden. Smal: dezelfde kolom, gestapeld
- *    bovenaan over de volle breedte (Quinten wilde ook op een telefoon
- *    knoppen onder elkaar). Nooit scrollend of afkappend: scrollen verbergt
- *    tabbladen, en een verborgen tabblad is precies wat dit issue is. Afweging
- *    en breekpunt in
- *    `docs/decisions/2026-11-18-de-navigatie-is-knoppen-en-een-renderfout-is-een-foutstaat.md`.
+ * ⚠️ **Twee vormen, en welke bepaalt `taakbalkVorm()`** (K01, besluit Quinten 24-12-2026, QS8-1062). Smal: een balk
+ *    onderaan met vijf tabs, elk een pictogram met het label eronder. Breed (vanaf 900): een kolom links, pictogram
+ *    naast het label. Nooit ingeklapt, scrollend of afgekapt: een verborgen tabblad is een tabblad dat je niet vindt.
+ *    Elke tab is minstens `RAAKMAAT_TAB` (44) hoog. Zie
+ *    `docs/decisions/2026-12-24-een-onderbalk-met-pictogrammen-en-raakmaat-44-voor-de-tabs.md`.
  */
-export function Taakbalk() {
+export function Taakbalk({ onderruimte = 0 }: TaakbalkProps) {
   const theme = useTheme();
   const pad = usePathname();
   const vorm = useTaakbalkVorm();
-  const open = useSyncExternalStore(abonneerMenu, leesMenuOpen, () => MENU_BEGINSTAND_OPEN);
-  // QS8-795: elke navigatie begint dicht, ook op een tabblad dat al gemount was.
-  //    `useLayoutEffect`: vóór het tekenen, zodat het open menu van het vorige scherm niet even zichtbaar is.
-  useLayoutEffect(() => {
-    menuBijNavigatie();
-  }, [pad]);
   const meldingWacht = useMeldingWacht();
 
   if (!toontTaakbalk(pad)) return null;
@@ -107,148 +86,71 @@ export function Taakbalk() {
       role="navigation"
       accessibilityLabel={t('tab.navigatie')}
       style={[
-        zijkant ? styles.zijkant : styles.bovenrand,
+        zijkant ? styles.zijkant : styles.onderrand,
         {
           // QS8-899: de kolom is `panelDark`, zoals de zijbalk van de Status Tracker.
           backgroundColor: theme.colors.panelDark,
-          // ⚠️ Per kant en niet `borderColor`: de lijn hoort onder de rij (smal)
-          //    of rechts van de kolom (breed), nooit boven — de breedte in de
-          //    stijl bepaalt welke van de twee er getekend wordt.
-          borderBottomColor: theme.colors.border,
+          // ⚠️ Per kant en niet `borderColor`: de lijn hoort boven de balk (smal) of rechts van de kolom (breed),
+          //    aan de kant waar de inhoud begint. De breedte in de stijl bepaalt welke er getekend wordt.
+          borderTopColor: theme.colors.border,
           borderRightColor: theme.colors.border,
         },
+        // `Screen` geeft de ruimte onder de veegbalk mee; hij telt `insets` als enige.
+        zijkant ? null : { paddingBottom: onderruimte },
       ]}
     >
-      {menuKlaptIn(vorm) ? (
-        <MenuKop
-          actief={actief}
-          open={open}
-          stip={meldingWacht}
-          onWissel={wisselMenu}
+      {MENU_BESTEMMINGEN.map((tab) => (
+        <Tab
+          key={tab.pad}
+          tab={tab}
+          zijkant={zijkant}
+          actief={tab.pad === actief}
+          stip={meldingWacht && tab.sleutel === 'tab.profiel'}
         />
-      ) : null}
-      {toonMenuknoppen(vorm, open)
-        ? MENU_BESTEMMINGEN.map((tab) => (
-            <Tab
-              key={tab.pad}
-              pad={tab.pad}
-              sleutel={tab.sleutel}
-              actief={tab.pad === actief}
-              stip={meldingWacht && tab.sleutel === 'tab.profiel'}
-            />
-          ))
-        : null}
+      ))}
     </View>
   );
 }
 
-interface MenuKopProps {
-  readonly actief: string | null;
-  readonly open: boolean;
-  /** Er wacht een melding (QS8-777). Dicht is het menu de enige plek waar dat te zien is, dus de stip staat ook hier. */
-  readonly stip: boolean;
-  readonly onWissel: () => void;
-}
-
-/**
- * De ingeklapte kop van het menu op een telefoon — QS8-728 (optie A).
- *
- * ⚠️ **Eén knop met de stand erbij.** `aria-expanded` en `accessibilityState.expanded`
- *    zeggen "open" of "dicht"; het label noemt het menu en de huidige pagina, zodat
- *    een schermlezer niet alleen "Groep, knop" zegt. De pagina staat ook zichtbaar in
- *    de knop, want in de dichte stand is dat het enige dat vertelt waar je bent.
- *
- * ⚠️ Een `Pressable` en geen `Link`: dit gaat nergens heen, het wisselt een stand.
- *    De chevron is twee randen van een gedraaid vierkant, dus geen teken en geen
- *    emoji, en `importantForAccessibility="no"` omdat de stand al in de knop staat.
- */
-function MenuKop({ actief, open, stip, onWissel }: MenuKopProps) {
-  const theme = useTheme();
-  const [heeftFocus, setFocus] = useState(false);
-  const c = theme.colors;
-  const naam = t(kopSleutel(actief));
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${t('tab.navigatie')}: ${naam}${stip ? `, ${t('tab.melding_wacht')}` : ''}`}
-      accessibilityState={{ expanded: open }}
-      aria-expanded={open}
-      onPress={onWissel}
-      onFocus={() => setFocus(true)}
-      onBlur={() => setFocus(false)}
-      style={StyleSheet.flatten([
-        styles.knop,
-        styles.kop,
-        { minHeight: raakminimum(Platform.OS, heeftGrofteWijzer()) },
-        { backgroundColor: c.panel, borderColor: c.accent, borderWidth: 2 },
-        focusRing(theme, heeftFocus),
-      ])}
-    >
-      <View style={styles.inhoud}>
-        <Menurondje sleutel={kopSleutel(actief)} />
-        <Text style={[styles.label, { color: accentTekstKleur(c) }, lettertype('700')]}>{naam}</Text>
-        {stip && !open ? (
-          <View
-            importantForAccessibility="no"
-            aria-hidden
-            style={[styles.stip, { backgroundColor: c.accent }]}
-          />
-        ) : null}
-      </View>
-      <View
-        importantForAccessibility="no"
-        aria-hidden
-        style={[
-          styles.chevron,
-          { borderColor: c.accent, transform: [{ rotate: open ? '-135deg' : '45deg' }] },
-        ]}
-      />
-    </Pressable>
-  );
-}
-
-/** Het rondje van een bestemming (QS8-997). Alleen versiering: het label ernaast is de naam. */
-function Menurondje({ sleutel }: { readonly sleutel: Sleutel }) {
-  const symbool = menusymbool(sleutel);
-  return symbool === undefined ? null : <Symboolrondje {...symbool} />;
+interface TaakbalkProps {
+  /** De veilige onderrand van het toestel, alleen gebruikt door de balk onderaan. */
+  readonly onderruimte?: number;
 }
 
 interface TabProps {
-  readonly pad: string;
-  readonly sleutel: Sleutel;
+  readonly tab: Tabblad;
+  readonly zijkant: boolean;
   readonly actief: boolean;
-  /** Er wacht iets op dit tabblad (QS8-777): een stip naast het label en de zin in het label voor een schermlezer. */
+  /** Er wacht iets op dit tabblad (QS8-777): een stip en de zin in het label voor een schermlezer. */
   readonly stip: boolean;
 }
 
 /**
  * ⚠️ **`aria-current` en `accessibilityState`, niet alleen een kleur.** Het
- *    actieve tabblad is voor een ziend oog goud en voor een schermlezer niets,
+ *    actieve tabblad is voor een ziend oog accent en voor een schermlezer niets,
  *    tenzij de stand er met zoveel woorden bij staat. Kleur is nooit de enige
- *    drager — ook niet voor wie de kleuren niet uit elkaar houdt: de actieve
- *    tab heeft ook een linkerrand van 2 punten, een andere achtergrond en een zwaarder
- *    label (QS8-728, QS8-899); het inactieve label is 500 zodat dat gewichtsverschil iets draagt.
+ *    drager: de actieve tab heeft ook een balkje van 2 punten (boven in de
+ *    onderbalk, links in de kolom), een andere achtergrond en een vet label.
  *
  * ⚠️ **Rol `link` en niet `button`.** Dit zijn bestemmingen met een adres
  *    (`Link` tekent een `<a href>`), en een schermlezer die "link, huidige
- *    pagina" zegt vertelt meer dan "knop". Visueel is het een knop; dat is wat
- *    Quinten vroeg.
+ *    pagina" zegt vertelt meer dan "knop".
  *
  * ⚠️ Alleen themakleuren, en geen `grey` voor een inactief label: dat is voor
  *    bijschriften, en een label dat je moet raken hoort leesbaar te zijn.
  */
-function Tab({ pad, sleutel, actief, stip }: TabProps) {
+function Tab({ tab, zijkant, actief, stip }: TabProps) {
   const theme = useTheme();
   const [heeftFocus, setFocus] = useState(false);
   const [ingedrukt, setIngedrukt] = useState(false);
   const c = theme.colors;
+  const balkje = actief ? c.accent : c.panelDark;
 
   return (
-    <Link href={pad} replace={vervangtBijMenu(pad, actief)} asChild>
+    <Link href={tab.pad} replace={vervangtBijMenu(tab.pad, actief)} asChild>
       <Pressable
         accessibilityRole="link"
-        accessibilityLabel={stip ? `${t(sleutel)}, ${t('tab.melding_wacht')}` : undefined}
+        accessibilityLabel={stip ? `${t(tab.sleutel)}, ${t('tab.melding_wacht')}` : undefined}
         accessibilityState={{ selected: actief }}
         aria-current={actief ? 'page' : undefined}
         onFocus={() => setFocus(true)}
@@ -262,50 +164,57 @@ function Tab({ pad, sleutel, actief, stip }: TabProps) {
         //    Slot naar de DOM en gooit "Failed to set an indexed property" —
         //    dat was een wit scherm op elk tabblad, gemeten.
         style={StyleSheet.flatten([
-          styles.tab,
+          zijkant ? styles.tab : styles.ondertab,
+          zijkant ? { borderLeftColor: actief ? c.accent : c.panelDark } : { borderTopColor: balkje },
           {
-            minHeight: raakminimum(Platform.OS, heeftGrofteWijzer()),
-            // QS8-899: de actieve stand is een linkerrand van 2 punten in accent, een andere achtergrond en een
-            // vet label. Inactief is de rand er ook, maar in de kleur van de kolom, zodat het label niet schuift.
+            minHeight: RAAKMAAT_TAB,
             backgroundColor: actief ? c.panel : c.panelDark,
-            borderLeftColor: actief ? c.accent : c.panelDark,
             opacity: ingedrukt ? 0.7 : 1,
           },
           focusRing(theme, heeftFocus),
         ])}
       >
-        <View style={styles.inhoud}>
-          <Menurondje sleutel={sleutel} />
-          <Text
-            style={[
-              styles.label,
-              { color: actief ? c.accent : c.textSecondary },
-              lettertype(actief ? '700' : '400'),
-            ]}
-          >
-            {t(sleutel)}
-          </Text>
-          {stip ? (
-            <View
-              importantForAccessibility="no"
-              aria-hidden
-              style={[styles.stip, { backgroundColor: c.accent }]}
-            />
-          ) : null}
-        </View>
+        <TabInhoud tab={tab} zijkant={zijkant} actief={actief} stip={stip} />
       </Pressable>
     </Link>
   );
 }
 
+/** Pictogram en label: onder elkaar in de balk onderaan, naast elkaar in de kolom. */
+function TabInhoud({ tab, zijkant, actief, stip }: TabProps) {
+  const theme = useTheme();
+  const c = theme.colors;
+  const kleur = actief ? accentTekstKleur(c) : c.textSecondary;
+
+  return (
+    <View style={zijkant ? styles.inhoud : styles.inhoudOnder}>
+      <NavPictogram naam={tab.pictogram} kleur={kleur} />
+      <Text
+        style={[
+          zijkant ? styles.label : styles.labelOnder,
+          { color: kleur },
+          // QS8-1064 (K49): Inter in drie gewichten; 500 bestaat daar niet en wordt 400, zoals elders.
+          lettertype(actief ? '700' : zijkant ? '400' : '600'),
+        ]}
+      >
+        {t(tab.sleutel)}
+      </Text>
+      {stip ? (
+        <View
+          importantForAccessibility="no"
+          aria-hidden
+          style={[styles.stip, zijkant ? null : styles.stipOnder, { backgroundColor: c.accent }]}
+        />
+      ) : null}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  // Smal: dezelfde kolom, maar bovenaan over de volle breedte in plaats van
-  // ernaast. Besluit van Quinten 18-11-2026: ook op een telefoon onder elkaar.
-  bovenrand: {
-    flexDirection: 'column',
-    gap: afstand.xs,
-    padding: afstand.m,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+  // Smal: vijf tabs naast elkaar, onderaan.
+  onderrand: {
+    flexDirection: 'row',
+    borderTopWidth: StyleSheet.hairlineWidth,
   },
   zijkant: {
     width: MENU_KOLOMBREEDTE,
@@ -313,17 +222,8 @@ const styles = StyleSheet.create({
     padding: afstand.m,
     borderRightWidth: StyleSheet.hairlineWidth,
   },
-  knop: {
-    // De hoogte komt uit `raakminimum()` bij het aanroepen (QS8-909), niet uit een eigen getal.
-    borderRadius: vormTokens.hoek,
-    justifyContent: 'center',
-    // Zonder minimum (een muis) houdt alleen deze padding de knop op hoogte (review QS8-909).
-    paddingVertical: afstand.s,
-    paddingHorizontal: afstand.l,
-  },
-  // QS8-899: een tab van de zijbalk van de Status Tracker. Padding 12 links en 14 rechts (7 boven en onder is daar
-  // een tikvlak van 30 punten; hier komt het tikvlak uit `raakminimum()`, QS8-909, en `afstand.s` is de dichtstbijzijnde
-  // waarde). Alleen links een rand van 2 punten.
+  // QS8-899: een tab van de zijbalk van de Status Tracker. Padding 12 links en 14 rechts, alleen links een rand van
+  // 2 punten. De hoogte komt uit `RAAKMAAT_TAB`.
   tab: {
     justifyContent: 'center',
     alignItems: 'flex-start',
@@ -333,17 +233,19 @@ const styles = StyleSheet.create({
     paddingRight: space.sectie.paddingHorizontal,
     borderLeftWidth: 2,
   },
-  inhoud: { flexDirection: 'row', alignItems: 'center', columnGap: afstand.s },
-  label: { fontSize: typeschaal.knop.fontSize, ...lettertype('400') },
-  stip: { width: 8, height: 8, borderRadius: radius.pill },
-  // De ingeklapte kop: label links, chevron rechts, dezelfde maat als een knop.
-  kop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  chevron: {
-    width: 8,
-    height: 8,
-    borderRightWidth: 2,
-    borderBottomWidth: 2,
-    borderTopWidth: 0,
-    borderLeftWidth: 0,
+  ondertab: {
+    flex: 1,
+    minWidth: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: afstand.xs,
+    borderTopWidth: 2,
   },
+  inhoud: { flexDirection: 'row', alignItems: 'center', columnGap: afstand.s },
+  inhoudOnder: { alignItems: 'center', rowGap: 2 },
+  label: { fontSize: typeschaal.knop.fontSize, ...lettertype('400') },
+  labelOnder: { fontSize: 12, textAlign: 'center' },
+  stip: { width: 8, height: 8, borderRadius: radius.pill },
+  // In de balk onderaan staat de stip op de hoek van het pictogram, zodat het label niet verschuift.
+  stipOnder: { position: 'absolute', top: 0, right: 0 },
 });

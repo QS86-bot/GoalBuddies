@@ -116,7 +116,7 @@ describe('de meldingen-job vraagt of er een weekpas verbruikt is', () => {
  *    krijgt niets. Deze lijst vangt de fout een laag eerder, waar hij nog leesbaar
  *    is.
  */
-const TONEN_EEN_WEEKPAS = ['<Weekpas', '<DoelStandKaart'];
+const TONEN_EEN_WEEKPAS = ['<Weekpas', '<DoelStandKaart', '<DoelWeekpas'];
 
 /** Elk scherm dat gegevens van een ander laat zien. */
 function groepsschermen(): readonly string[] {

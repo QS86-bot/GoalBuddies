@@ -32,6 +32,6 @@ export function geldigFilter(filter: string, kaarten: readonly Klassementkaart[]
 
 /** Eén kolom op een smal scherm; op een breed scherm drie, of minder als er minder kaarten zijn (geen lege kolommen). */
 export function kolommenVoor(vorm: Taakbalkvorm, aantal: number): 1 | 2 | 3 {
-  if (vorm === 'bovenrand') return 1;
+  if (vorm === 'onderrand') return 1;
   return Math.max(1, Math.min(3, aantal)) as 1 | 2 | 3;
 }

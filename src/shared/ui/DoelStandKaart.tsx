@@ -5,7 +5,7 @@ import { t } from '../i18n';
 
 import { space, useTheme } from '../theme';
 
-import { puntenUitleg, streakLabel, weekpasReddeDezeCyclus } from './metrics';
+import { streakLabel, weekpasReddeDezeCyclus } from './metrics';
 import { StreakCounter } from './StreakCounter';
 import { Caption, Subheading } from './Text';
 import { Weekpas } from './Weekpas';
@@ -13,7 +13,7 @@ import { AdempauzeRoute, type AdempauzeRouteProps } from './AdempauzeRoute';
 import type { WeekpasAanbod, WeekpasWeigering } from './WeekpasAchteraf';
 
 /**
- * Reeks, punten en weekpassen van één doel — QS8-75.
+ * Reeks en punten van één doel — QS8-75. De weekpassen staan onderaan het standblok (`DoelWeekpas`, QS8-1062).
  *
  * ⚠️ **Privé, en dat is geen detail.** Dit component toont het puntentotaal, en
  *    een dalend totaal is zichtbaar bewijs van een gemiste week (domeinregel 10
@@ -36,43 +36,9 @@ interface Props {
   readonly huidigeReeks: number;
   readonly besteReeks: number;
   readonly punten: number;
-  readonly weekpas: WeekpasStand | null;
-  /**
-   * De cyclus die zojuist is afgesloten. Bepaalt of de melding "een weekpas
-   * heeft je reeks gered" erbij komt.
-   *
-   * ⚠️ Komt van buiten en wordt hier niet uitgerekend (correctheidsregel 7).
-   */
-  readonly afgeslotenCyclus: string | null;
-  /** Het aanbod om een weekpas achteraf in te zetten, of `null` — QS8-827. */
-  readonly aanbod?: WeekpasAanbod | null;
-  /** De definitieve weigering die na de herlading blijft staan, of `null` — QS8-850. */
-  readonly weigering?: WeekpasWeigering | null;
-  /** De route naar een adempauze achteraf, of `null` — QS8-874. */
-  readonly route?: AdempauzeRouteProps | null;
 }
 
-export function DoelStandKaart({
-  titel,
-  huidigeReeks,
-  besteReeks,
-  punten,
-  weekpas,
-  afgeslotenCyclus,
-  aanbod = null,
-  weigering = null,
-  route = null,
-}: Props) {
-  // ⚠️ `huidigeReeks > 0` staat er om een reden die niet cosmetisch is. Zijn er
-  //    in één rollover twee weken afgesloten en was er maar één pas, dan is er
-  //    wél een pas verbruikt op de zojuist afgesloten week, maar breekt de
-  //    ándere week de reeks alsnog. Zonder deze voorwaarde staat er dan
-  //    "Een weekpas heeft je reeks gered" onder een teller die "Nog geen reeks"
-  //    zegt — het scherm spreekt zichzelf tegen op precies het moment dat
-  //    iemand toch al twijfelt. Bevinding van de code-review op QS8-81.
-  const gered =
-    huidigeReeks > 0 && weekpas !== null && weekpasReddeDezeCyclus(weekpas, afgeslotenCyclus);
-
+export function DoelStandKaart({ titel, huidigeReeks, besteReeks, punten }: Props) {
   return (
     <View style={styles.blok}>
       <Subheading>{titel}</Subheading>
@@ -112,37 +78,56 @@ export function DoelStandKaart({
           </View>
         )}
       </View>
-
-      {/*
-        ⚠️ Het schaaltje onder het getal. Zonder deze regel is "Punten 12" een
-           getal zonder eenheid, en — belangrijker — weet niemand dat een gemiste
-           week een minpunt kost tot het gebeurt.
-      */}
-      <Caption>{puntenUitleg()}</Caption>
-
-      <WeekpasDeel weekpas={weekpas} gered={gered} aanbod={aanbod} weigering={weigering} route={route} />
     </View>
   );
 }
 
-/**
- * Het weekpasblok onder de punten, of alleen de route als er (nog) geen weekpasstand is — QS8-874. Apart, omdat
- * `DoelStandKaart` anders over de vijftig regels gaat (regel 15).
- */
-function WeekpasDeel({
-  weekpas,
-  gered,
-  aanbod,
-  weigering,
-  route,
-}: {
+interface WeekpasProps {
+  /** Alleen gezet als er meer dan één doel is: dan moet de pas zeggen bij welk doel hij hoort. */
+  readonly titel: string | null;
+  readonly huidigeReeks: number;
   readonly weekpas: WeekpasStand | null;
-  readonly gered: boolean;
-  readonly aanbod: WeekpasAanbod | null;
-  readonly weigering: WeekpasWeigering | null;
-  readonly route: AdempauzeRouteProps | null;
-}) {
+  /**
+   * De cyclus die zojuist is afgesloten. Bepaalt of de melding "een weekpas
+   * heeft je reeks gered" erbij komt.
+   *
+   * ⚠️ Komt van buiten en wordt hier niet uitgerekend (correctheidsregel 7).
+   */
+  readonly afgeslotenCyclus: string | null;
+  /** Het aanbod om een weekpas achteraf in te zetten, of `null` — QS8-827. */
+  readonly aanbod?: WeekpasAanbod | null;
+  /** De definitieve weigering die na de herlading blijft staan, of `null` — QS8-850. */
+  readonly weigering?: WeekpasWeigering | null;
+  /** De route naar een adempauze achteraf, of `null` — QS8-874. */
+  readonly route?: AdempauzeRouteProps | null;
+}
+
+/**
+ * De weekpassen van één doel, onderaan het standblok (QS8-1062, K21) — of alleen de route als er (nog) geen
+ * weekpasstand is (QS8-874). Niets te tonen betekent niets renderen.
+ *
+ * ⚠️ Zelfde privacyregel als `DoelStandKaart`: een verbruikte pas is het bewijs van een gemiste week.
+ */
+export function DoelWeekpas({
+  titel,
+  huidigeReeks,
+  weekpas,
+  afgeslotenCyclus,
+  aanbod = null,
+  weigering = null,
+  route = null,
+}: WeekpasProps) {
   const theme = useTheme();
+  // ⚠️ `huidigeReeks > 0` staat er om een reden die niet cosmetisch is. Zijn er
+  //    in één rollover twee weken afgesloten en was er maar één pas, dan is er
+  //    wél een pas verbruikt op de zojuist afgesloten week, maar breekt de
+  //    ándere week de reeks alsnog. Zonder deze voorwaarde staat er dan
+  //    "Een weekpas heeft je reeks gered" onder een teller die "Nog geen reeks"
+  //    zegt — het scherm spreekt zichzelf tegen op precies het moment dat
+  //    iemand toch al twijfelt. Bevinding van de code-review op QS8-81.
+  const gered =
+    huidigeReeks > 0 && weekpas !== null && weekpasReddeDezeCyclus(weekpas, afgeslotenCyclus);
+
   // ⚠️ QS8-874: zonder weekpasstand staat de route los, anders verdween hij met het blok.
   const inhoud =
     weekpas !== null ? (
@@ -151,12 +136,17 @@ function WeekpasDeel({
       <AdempauzeRoute {...route} />
     ) : null;
   if (inhoud === null) return null;
-  return <View style={[styles.scheiding, { borderTopColor: theme.colors.border }]}>{inhoud}</View>;
+  return (
+    <View style={[styles.scheiding, { borderTopColor: theme.colors.border }]}>
+      {titel === null ? null : <Caption>{titel}</Caption>}
+      {inhoud}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
   blok: { gap: space.blokGap - 3 },
   cijfers: { flexDirection: 'row', gap: space.blokGap * 2, flexWrap: 'wrap' },
   cijfer: { gap: 2 },
-  scheiding: { borderTopWidth: 1, paddingTop: space.blokGap - 3 },
+  scheiding: { borderTopWidth: 1, paddingTop: space.blokGap - 3, gap: 2 },
 });

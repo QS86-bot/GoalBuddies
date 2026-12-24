@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ONDERDEEL_IDS } from '../../src/schermen/instellingen/onderdelen';
-import { actiefTabblad, kopSleutel, MENU_BESTEMMINGEN, TABBLADEN } from '../../src/shared/ui/tabbladen';
+import { actiefTabblad, MENU_BESTEMMINGEN, TABBLADEN } from '../../src/shared/ui/tabbladen';
 
 /**
  * Welk menu-item oplicht bij welke route — QS8-899, herzien in QS8-1038.
@@ -15,7 +15,8 @@ import { actiefTabblad, kopSleutel, MENU_BESTEMMINGEN, TABBLADEN } from '../../s
  * IJKING — met de hand, 23-12-2026, een mutatie per grendel:
  *   a  `'/instellingen': '/profiel'` uit ONDER halen -> rood: 'routetabel', 'licht Profiel op'
  *   b  `{ pad: '/instellingen', sleutel: 'tab.profiel' }` achter TABBLADEN in MENU_BESTEMMINGEN -> rood: 'precies de vijf'
- *   c  `kopSleutel` altijd `tab.navigatie` -> rood: 'de kop van het ingeklapte menu'
+ *
+ * K01 (QS8-1062): het inklapmenu en zijn kop (`kopSleutel`) zijn weg; die toets is vervallen.
  */
 const TABEL: readonly (readonly [string, string | null])[] = [
   ['/', '/'],
@@ -48,12 +49,6 @@ describe('welk menu-item oplicht', () => {
     for (const id of ONDERDEEL_IDS) {
       expect(actiefTabblad(`/instellingen/${id}`), id).toBe('/profiel');
     }
-  });
-
-  it('de kop van het ingeklapte menu noemt Profiel op /instellingen', () => {
-    expect(kopSleutel(actiefTabblad('/instellingen/voorkeuren'))).toBe('tab.profiel');
-    expect(kopSleutel(actiefTabblad('/profiel'))).toBe('tab.profiel');
-    expect(kopSleutel(null)).toBe('tab.navigatie');
   });
 });
 
