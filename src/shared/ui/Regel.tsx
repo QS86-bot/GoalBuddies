@@ -209,8 +209,8 @@ const styles = StyleSheet.create({
   // Het vak staat op de eerste tekstregel: dezelfde hoogte als een regel van `Body`.
   vak: { alignItems: 'center', justifyContent: 'flex-start', paddingTop: 3 },
   kolom: { flex: 1, minWidth: 0, gap: regel.metaGap },
-  // De knop van 32 eet de padding van de rij op, zodat hij de regel niet hoger maakt dan nodig.
-  rechts: { marginVertical: -5 },
+  // Geen negatieve marge: met -5 raakte de knop de scheidingslijn boven de rij (afdrukken QS8-1062).
+  rechts: { alignSelf: 'flex-start' },
   meta: { gap: regel.metaGap },
   // Kolom en niet rij: een knoprij die een scherm zelf meegeeft (`Regelknoppen`, `Stapknoppen`) wikkelt dan binnen
   // de kolom in plaats van er rechts overheen te steken (gezien op 390 in de eerste afdrukken van QS8-898).
