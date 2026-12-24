@@ -13,9 +13,9 @@ import { metGetekendeAvatars } from '../auth/avatar';
  * niets, en een antwoord noemt geen week of doel: dit is geen vierde route voor tegenslag (domeinregel 7).
  *
  * ⚠️ **Deze module is niet de grens.** Wie mag antwoorden en wie het antwoord leest, beslissen `beantwoord_por()` en
- *    `mijn_porantwoorden()` (migratie 0439). `nu_niet` blijft vaag, net als bij `por()`.
+ *    `mijn_porantwoorden()` (migratie 0445). `nu_niet` blijft vaag, net als bij `por()`.
  *
- * TODO(types): de RPC's van 0439 staan nog niet in de gegenereerde typen; tot de uitrol controleert Zod het antwoord.
+ * TODO(types): de RPC's van 0445 staan nog niet in de gegenereerde typen; tot de uitrol controleert Zod het antwoord.
  */
 const rpcDb = (): SupabaseClient => supabase() as unknown as SupabaseClient;
 

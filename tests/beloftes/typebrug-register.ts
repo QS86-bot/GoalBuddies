@@ -92,7 +92,7 @@ export const BRUGGEN: readonly Brug[] = [
   {
     pad: 'src/modules/buddies/porantwoord.ts',
     sleutel: 'beantwoord_por',
-    reden: 'migratie 0439 (QS8-1066, K40) staat nog niet op productie; een antwoord op een por',
+    reden: 'migratie 0445 (QS8-1066, K40) staat nog niet op productie; een antwoord op een por',
   },
 ];
 

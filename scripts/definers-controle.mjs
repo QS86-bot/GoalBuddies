@@ -714,7 +714,7 @@ const LEESREGISTER = new Map([
   ],
   [
     'mijn_porantwoorden',
-    'Poort: `p.gever_id = auth.uid()` (QS8-1066, 0439), met dezelfde filters als `mijn_porren`: actief lidmaatschap van ' +
+    'Poort: `p.gever_id = auth.uid()` (QS8-1066, 0445), met dezelfde filters als `mijn_porren`: actief lidmaatschap van ' +
       'gever en ontvanger, het ja van de ontvanger, zijn por-schakelaar en geen blokkade. Geeft de gever alleen het ' +
       'antwoord (ik_ga_ervoor of bedankt), geen tijdstip; er is geen parameter. Een antwoord zegt iets positiefs en ' +
       'niets over iemands week. `tests/rls/porantwoord.test.ts`: de ontvanger en een groepsgenoot krijgen niets.',

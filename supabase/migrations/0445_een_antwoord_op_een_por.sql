@@ -1,4 +1,4 @@
--- 0439_een_antwoord_op_een_por.sql — wie gepord wordt, kan antwoorden met "Ik ga ervoor" of "Bedankt" (QS8-1066, K40).
+-- 0445_een_antwoord_op_een_por.sql — wie gepord wordt, kan antwoorden met "Ik ga ervoor" of "Bedankt" (QS8-1066, K40).
 --
 -- ⚠️ Voorlopig nummer uit `npm run migratie:nieuw`. Deze migratie landt via de batch-PR van de hoofd; de batchsessie
 --    hernummert (besluit Quinten 24-12-2026, via orchestrator B).

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * Een antwoord op een por — QS8-1066, K40, migratie 0439 (besluit Quinten 24-12-2026, optie (a)).
+ * Een antwoord op een por — QS8-1066, K40, migratie 0445 (besluit Quinten 24-12-2026, optie (a)).
  *
  * ⚠️ **De beloftes van de database:**
  *    - alleen de ontvanger antwoordt, één keer, met een van twee vaste antwoorden;

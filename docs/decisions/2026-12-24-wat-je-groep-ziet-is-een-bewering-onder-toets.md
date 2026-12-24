@@ -56,7 +56,7 @@ Quinten koos de vorm. Wat hieronder staat, zijn de uitvoeringskeuzes die daaruit
 
 ### K40: een antwoord op een por
 
-- Twee kolommen op `porren` en twee functies (0439, voorlopig nummer; de batchsessie hernummert). Geen eigen tabel: een antwoord leeft precies zo lang als de por, en de opruimtaak van 0378 wist beide.
+- Twee kolommen op `porren` en twee functies (0445; als voorlopige 0439 gebouwd en in batch R4b hernummerd). Geen eigen tabel: een antwoord leeft precies zo lang als de por, en de opruimtaak van 0378 wist beide.
 - **Alleen de gever leest het antwoord, nooit `gezien_op`.** Een antwoord is een handeling van de ontvanger; gezien worden niet. Daarom markeert de gever een antwoord als gezien op zijn eigen toestel en niet in de database: anders zou de ontvanger een leesbevestiging krijgen die niemand heeft toegezegd.
 - Een antwoord zet de por ook op gezien. Hij is dan afgehandeld.
 - Dezelfde filters als `mijn_porren()`: een blokkade, porren uitzetten, een ingetrokken ja of vertrek na het antwoord haalt het weg bij de gever.
@@ -64,4 +64,4 @@ Quinten koos de vorm. Wat hieronder staat, zijn de uitvoeringskeuzes die daaruit
 
 ## Rollback
 
-K08 tot en met K42 zonder K40: geen migratie, de commits terugdraaien. K40: het rollback-pad in de kop van 0439, daarna de commit terugdraaien.
+K08 tot en met K42 zonder K40: geen migratie, de commits terugdraaien. K40: het rollback-pad in de kop van 0445, daarna de commit terugdraaien.
