@@ -40,3 +40,8 @@ zijn niet gemeten.
 
 **Opnieuw gemaakt op 24-12-2026**, nadat de negatieve marge van de Meer-knop in `Regel.tsx` eruit ging. Met `marginVertical: -5`
 raakte de knop de scheidingslijn boven de rij (zichtbaar in de eerste `3-todo-*`). Alle 24 afdrukken komen uit dezelfde verse export.
+
+## Na het inmergen van main 3a19091a (T6, QS8-1067)
+
+Alle 24 afdrukken zijn na de merge opnieuw gemaakt en pixel voor pixel naast de vorige gelegd. 📏 Geen enkele wijkt af:
+de woorden die T6 veranderde staan niet op deze zes schermen in de getoonde stand. De bestanden zijn daarom ongewijzigd.
