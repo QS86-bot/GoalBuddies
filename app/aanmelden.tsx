@@ -11,10 +11,12 @@ import {
   signUpWithEmail,
   type Aanmeldmodus,
   type OAuthProvider,
+  useLinksignaal,
   VERGETEN_PAD,
 } from '@/modules/auth';
 import { clientEnv } from '@/lib/env';
 import { proefplanSleutel } from '@/modules/goals';
+import { useGroepVanUitnodiging } from '@/schermen/uitnodiging';
 import { t } from '@/shared/i18n';
 import { Body, Button, Caption, Card, Field, Screen, Subheading, Sectie, knoppenrij, Knoppenrij } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
@@ -41,6 +43,8 @@ export default function Aanmelden() {
 
   // Eén afgeleide, zodat de rest van dit scherm leest zoals het altijd las.
   const nieuw = modus === 'aanmelden';
+  // QS8-1066, K10: kom je via een uitnodiging, dan zegt de kop bij welke groep je zo binnen bent.
+  const groep = useGroepVanUitnodiging();
 
   const [email, setEmail] = useState('');
   const [wachtwoord, setWachtwoord] = useState('');
@@ -48,6 +52,10 @@ export default function Aanmelden() {
   const [fout, setFout] = useState<{ melding: string; veld?: 'email' | 'wachtwoord' } | null>(null);
   // Het adres waar de bevestigingslink heen ging; dan staat de inboxstand er in plaats van het formulier.
   const [inbox, setInbox] = useState<string | null>(null);
+  // ⚠️ QS8-1070: wie hier via een link uit een mail binnenkomt die niet meer werkt, hoort dat te lezen. "Bevestigd"
+  //    staat hier met opzet niet: na een geslaagde link is er een sessie en kom je hier niet; zonder sessie zou het
+  //    alleen nog op gezag van een (vervalste) link gelden (security-review QS8-1070).
+  const linkMislukt = useLinksignaal('mislukt');
   // Leeg zolang de Google-provider uitstaat (QS8-25): zie `oauth-aanbod.ts`.
   const providers = oauthProviders(clientEnv().oauthGoogle);
 
@@ -87,7 +95,15 @@ export default function Aanmelden() {
       eyebrow={t('aanmelden.eyebrow')}
       terug={{ naar: '/welkom' }}
     >
-      {proefplanSleutel() === null ? (
+      {linkMislukt ? (
+        <Card nested>
+          <Body>{t('auth.link.mislukt')}</Body>
+        </Card>
+      ) : null}
+
+      {groep !== null ? (
+        <Body>{t('aanmelden.nog_een_stap', { groep })}</Body>
+      ) : proefplanSleutel() === null ? (
         <Body muted>{t('aanmelden.positionering')}</Body>
       ) : (
         <Card nested>
@@ -126,7 +142,7 @@ export default function Aanmelden() {
         {fout && fout.veld === undefined ? <Caption danger>{fout.melding}</Caption> : null}
 
         <Knoppenrij>
-          <Button variant="primair" busy={bezig} onPress={() => void verzend()}>
+          <Button symbool={nieuw ? 'account-outline' : 'arrow-right'} variant="primair" busy={bezig} onPress={() => void verzend()}>
             {nieuw ? t('aanmelden.knop_nieuw') : t('aanmelden.knop_inloggen')}
           </Button>
 

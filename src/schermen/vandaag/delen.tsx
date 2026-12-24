@@ -1,10 +1,13 @@
+import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 
-
+import { useSession } from '@/modules/auth';
+import { heeftActiefDoel } from '@/modules/goals';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { toonDatum, type IsoDate } from '@/shared/time';
-import { AsyncView, Body, Button, Caption, Card, Kaartkop, KaartSkelet, Pictogramknop, Sectie } from '@/shared/ui';
+import { AsyncView, Body, Button, Caption, Card, Kaartkop, KaartSkelet, Pictogramknop, reeksVoorWeek, Sectie, useAsync } from '@/shared/ui';
 
+import { useBevestigingen } from './Bevestigd';
 import { GEEN_DAGEN } from './constanten';
 import { styles } from './stijlen';
 import type { useVandaag } from './useVandaag';
@@ -44,6 +47,25 @@ export function Meldingen({ v }: { readonly v: Gegevens }) {
 }
 
 /**
+ * De lege staat van de weekdoelen, en of die nog op een antwoord wacht.
+ *
+ * ⚠️ K05 (QS8-1068): **zonder een enkel doel is de stap een doel, en geen weekdoel.** Dan wijst één gevulde knop naar de
+ *    Doelcoach en staat zelf invullen eronder als stille knop. Met een doel maar zonder weekdoel blijft de uitleg over
+ *    weekdoelen. Alleen een geladen "nee" telt: na een leesfout (`heeftActiefDoel()` werpt) staat de gewone tekst er.
+ */
+function useLegeWeek(v: Gegevens) {
+  const router = useRouter();
+  const { userId } = useSession();
+  const leeg = !v.loading && v.weekdoelen.length === 0;
+  // ⚠️ Alleen bij een lege week: met weekdoelen is het antwoord al bekend, en dan kost het geen verzoek.
+  const { data: metDoel, loading: doelLaden } = useAsync(leeg && userId !== null ? () => heeftActiefDoel(userId) : null, [leeg, userId]);
+  // ⚠️ Een lege week wacht op het antwoord: anders ziet een nieuwe gebruiker eerst de weekdoeltekst en dan pas de
+  //    eerste stap. Een leesfout stopt het wachten, en dan staat de gewone tekst er.
+  const wacht = v.loading || (leeg && userId !== null && doelLaden);
+  return { wacht, eersteStap: metDoel === false, router };
+}
+
+/**
  * De lijst met weekdoelen, mét laad-, fout- en lege staat.
  *
  * ⚠️ `data` is `undefined` zolang er geladen wordt (QS8-1061, punt 14). `useWeek()` begint met een lege lijst, en
@@ -51,19 +73,27 @@ export function Meldingen({ v }: { readonly v: Gegevens }) {
  *    "Nog geen weekdoelen". De lege staat hoort pas na het laden.
  */
 export function KaartenLijst({ v }: { readonly v: Gegevens }) {
+  const { wacht, eersteStap, router } = useLegeWeek(v);
+  const bevestigingen = useBevestigingen(v.weekdoelen);
   return (
     <AsyncView
-      loading={v.loading}
+      loading={wacht}
       error={v.error}
-      data={v.loading ? undefined : v.weekdoelen}
+      data={wacht ? undefined : v.weekdoelen}
       isEmpty={(d) => d.length === 0}
       onRetry={v.herlaad}
       // QS8-1069 (E2 17): tijdens het laden de vorm van de kaarten die komen, geen wieltje in een lege kaart.
       laadvorm={<KaartSkelet aantal={2} />}
-      empty={{
-        symbool: 'doelen', title: t('vandaag.leeg_titel'),
-        body: t('vandaag.leeg_tekst'),
-      }}
+      empty={
+        eersteStap
+          ? {
+              symbool: 'doelen', title: t('vandaag.eerste_titel'),
+              body: t('vandaag.eerste_tekst'),
+              action: { symbool: 'bullseye-arrow', label: t('vandaag.eerste_knop'), onPress: () => router.push('/doel/plan') },
+              stilleActie: { label: t('doelen.zelf_invullen'), onPress: () => router.push('/doel/nieuw') },
+            }
+          : { symbool: 'doelen', title: t('vandaag.leeg_titel'), body: t('vandaag.leeg_tekst') }
+      }
     >
       {(doelen) => (
         <View style={styles.lijst}>
@@ -71,12 +101,14 @@ export function KaartenLijst({ v }: { readonly v: Gegevens }) {
             <WeekdoelKaart
               key={weekdoel.id}
               weekdoel={weekdoel}
+              reeks={reeksVoorWeek(v.standen.get(weekdoel.goal_id), weekdoel.cycle_start_date)}
               categorie={v.doelcategorieen.get(weekdoel.goal_id) ?? ''}
               mijlpaaltip={v.mijlpaaltips?.get(weekdoel.goal_id) ?? null}
               afgevinkteDagen={v.afvinkingen?.get(weekdoel.id) ?? GEEN_DAGEN}
               cyclusStart={weekdoel.cycle_start_date as IsoDate}
               bevestigingsstand={v.bevestigingsstanden?.get(weekdoel.id)}
               zelfBevestigd={v.zelfBevestigd?.has(weekdoel.id) ?? false}
+              bevestigdDoor={bevestigingen.get(weekdoel.id)}
               ingediendNiveau={v.ingediendeNiveaus?.get(weekdoel.id)}
               zonderBeoordelaar={v.zonderBeoordelaar?.has(weekdoel.goal_id) ?? false}
               vandaagAfgevinkt={(v.vandaagAf ?? new Set()).has(weekdoel.id)}

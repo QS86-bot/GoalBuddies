@@ -101,3 +101,53 @@ export function magVieren(input: {
 }): boolean {
   return input.aan && !input.alGezien;
 }
+
+/**
+ * De titel van de weekviering, die per week wisselt — QS8-1066, K08 (besluit Quinten 24-12-2026).
+ *
+ * ⚠️ **Vast per week, niet willekeurig.** Dezelfde week geeft altijd dezelfde zin, dus een tweede render of een tweede
+ *    kaart springt niet. De keuze rekent op de datum zelf en niet op "deze week": er staat hier geen weekberekening
+ *    (correctheidsregel 7), alleen een draaiing over een datum die `shared/time` al heeft vastgesteld.
+ *
+ * ⚠️ **"Dat is week {n} op rij" alleen als het getal klopt.** `reeks` is `null` tenzij de reeks deze week al meetelt
+ *    (zie `reeksVoorWeek()`), en onder de twee is er niets "op rij". Zonder bewezen getal wisselen de andere twee zinnen.
+ *    Een getal dat er één naast zit, is erger dan geen getal.
+ */
+export function weekTitel(weekStart: string, reeks: number | null): string {
+  if (reeks !== null && reeks >= 2) return t('viering.wissel.op_rij', { n: reeks });
+  const dag = Number(weekStart.slice(8, 10));
+  return Number.isNaN(dag) || dag % 2 === 0 ? t('viering.wissel.week_binnen') : t('viering.wissel.staat');
+}
+
+/**
+ * De reeks die je in de weekviering mag noemen, of `null` — QS8-1066, K08.
+ *
+ * ⚠️ `user_streaks.current_streak` wordt herrekend als een week beslist is, en dat kan later zijn dan het moment dat de
+ *    kaart op `approved` springt. Alleen als de laatst getelde cyclus deze week ís, telt het getal deze week mee. Anders
+ *    noemen we geen getal.
+ */
+export function reeksVoorWeek(
+  stand: { readonly huidigeReeks: number; readonly laatsteCyclus?: string | null } | undefined,
+  weekStart: string,
+): number | null {
+  if (stand === undefined || stand.laatsteCyclus !== weekStart) return null;
+  return stand.huidigeReeks;
+}
+
+/**
+ * Waar de stipjes van de viering staan: alleen in de rand — QS8-1066, K08.
+ *
+ * ⚠️ Vroeger lagen ze over het hele kader, ook over de tekst. Nu kiest elke stip een van de vier randen en een vaste
+ *    plek erlangs. Een vaste spreiding op de index en geen willekeur, want dan springt het patroon bij elke render.
+ */
+export type StipPlek =
+  | { readonly kant: 'boven' | 'onder'; readonly langs: number }
+  | { readonly kant: 'links' | 'rechts'; readonly langs: number };
+
+export function stipPlek(i: number): StipPlek {
+  const kanten = ['boven', 'rechts', 'onder', 'links'] as const;
+  const kant = kanten[i % 4] ?? 'boven';
+  // 4 tot en met 92 procent: de stip blijft binnen de hoek en valt niet over de afronding.
+  const langs = 4 + ((i * 37) % 89);
+  return { kant, langs };
+}

@@ -157,9 +157,10 @@ const pruimDonker: Palette = {
   bg: '#150b30',
   panel: '#261c3e',
   panelDark: '#21173a',
-  accent: '#c084fc',
-  accentDim: '#9d6ad0',
-  knop: '#c084fc',
+  // QS8-1064 (K60): was `#c084fc`, op 6,8 van Avondgloed. Lavendel ligt op meer dan 10 van elk ander accent.
+  accent: '#c4b5fd',
+  accentDim: '#a78bfa',
+  knop: '#c4b5fd',
   knopTekst: '#1d0538',
 };
 
@@ -168,9 +169,10 @@ const pruimLicht: Palette = {
   bg: '#f7f0ff',
   panelDark: '#f0e6fb',
   border: '#e0d0f2',
-  accent: '#8020d0',
-  accentDim: '#6a18ad',
-  knop: '#8020d0',
+  // QS8-1064 (K60): was `#8020d0`, op 7,0 van Avondgloed.
+  accent: '#7c3aed',
+  accentDim: '#6d28d9',
+  knop: '#7c3aed',
 };
 
 const koraalDonker: Palette = {
@@ -194,21 +196,29 @@ const koraalLicht: Palette = {
   knop: '#981840',
 };
 
-/** A: blauwgroen op navy. Donker en licht. */
+/**
+ * A: blauw op navy. Donker en licht.
+ *
+ * ⚠️ **QS8-1064 (K60): A was blauwgroen (`#22d3ee` en `#0b6b8f`), en dat was het accent van Baai** (afstand 0,0 in
+ *    donker en 1,1 in licht). A is nu blauw; het oude blauwgroen leeft voort als de toon `info`, zodat A zijn
+ *    tweede kleur houdt. `uiterlijken.test.ts` legt de onderlinge afstand van alle accenten vast.
+ */
 const aDonker: Palette = {
   ...navy,
-  accent: '#22d3ee',
-  accentDim: '#0fa5c4',
-  knop: '#22d3ee',
+  accent: '#60a5fa',
+  accentDim: '#3b82f6',
+  knop: '#60a5fa',
   knopTekst: '#0e1730',
+  info: '#22d3ee',
 };
 
 const aLicht: Palette = {
   ...navyLight,
-  accent: '#0b6b8f',
-  accentDim: '#085873',
-  knop: '#085873',
+  accent: '#1d4ed8',
+  accentDim: '#1e40af',
+  knop: '#1d4ed8',
   knopTekst: '#ffffff',
+  info: '#085873',
 };
 
 export const UITERLIJKEN: Readonly<Record<UiterlijkId, Uiterlijk>> = {
@@ -249,17 +259,19 @@ export const UITERLIJKEN: Readonly<Record<UiterlijkId, Uiterlijk>> = {
   'C-pruim': {
     donker: palet(pruimDonker, categoriekleurenNavy, heldkleurenNavy, {
       achtergrond: ['#150b30', '#3b1a6e'],
-      accent: ['#f0abfc', '#c084fc'],
+      accent: ['#f0abfc', '#c4b5fd'],
     }),
     licht: palet(pruimLicht, categoriekleurenNavyLight, heldkleurenNavyLight, {
       achtergrond: ['#f7f0ff', '#efe1ff'],
-      accent: ['#b808c0', '#8020d0'],
+      accent: ['#b808c0', '#7c3aed'],
     }),
   },
   'C-koraal': {
     donker: palet(koraalDonker, categoriekleurenNavy, heldkleurenNavy, {
       achtergrond: ['#2a0f1c', '#6b2230'],
-      accent: ['#fdba74', '#fb7185'],
+      // QS8-1064 (besluit Quinten 24-12-2026): was `#fdba74`, op 8,4 van het amber van Avondgloed, en dan lezen de twee
+      // verlopen als één. Rozewit ligt op 19,1 van Avondgloed, op 12,0 van Pruim en op 20,7 van het eigen koraal.
+      accent: ['#fecdd3', '#fb7185'],
     }),
     licht: palet(koraalLicht, categoriekleurenNavyLight, heldkleurenNavyLight, {
       achtergrond: ['#fff3f3', '#ffe4dc'],

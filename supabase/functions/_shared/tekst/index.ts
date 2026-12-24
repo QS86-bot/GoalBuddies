@@ -82,6 +82,18 @@ export function telTekens(tekst: string): number {
   return Array.from(tekst).length;
 }
 
+/** Vanaf welk deel van de grens een teller onder een invoerveld verschijnt — QS8-1068, K45. */
+export const TELLER_VANAF = 0.8;
+
+/**
+ * Of de teller onder een invoerveld te zien is: pas vanaf 80% van de grens, en daarboven ook (K45).
+ *
+ * ⚠️ `tekens` komt uit `telTekens()`, dus in codepunten: dezelfde eenheid als de grens in de database (de emojiregel).
+ */
+export function tellerZichtbaar(tekens: number, max: number): boolean {
+  return max > 0 && tekens >= Math.ceil(max * TELLER_VANAF);
+}
+
 /** Het aantal zichtbare tekens. Voor weergave, niet voor een grens. */
 export function telGrafemen(tekst: string): number {
   return grafemen(tekst).length;

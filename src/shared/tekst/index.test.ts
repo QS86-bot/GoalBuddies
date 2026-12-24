@@ -9,6 +9,7 @@ import {
   telBytes,
   telGrafemen,
   telTekens,
+  tellerZichtbaar,
 } from './index';
 
 const EMOJI = '\u{1F600}'; // 😀 — één codepunt, twee UTF-16-eenheden
@@ -368,5 +369,40 @@ describe('zoekvorm — QS8-934', () => {
     const { zoekvorm, telTekens } = await import('./index');
     const lang = 'é'.repeat(500);
     expect(telTekens(zoekvorm(lang))).toBe(500);
+  });
+});
+
+describe('de teller onder een invoerveld — QS8-1068, K45', () => {
+  it.each([
+    [0, 500, false],
+    [399, 500, false],
+    [400, 500, true],
+    [500, 500, true],
+    [501, 500, true],
+    // 80% van 7 is 5,6: pas het zesde teken is erop of erboven.
+    [5, 7, false],
+    [6, 7, true],
+    // Zonder grens valt er niets te tellen.
+    [0, 0, false],
+    [10, 0, false],
+  ])('%i tekens bij een grens van %i: zichtbaar is %s', (tekens, max, verwacht) => {
+    expect(tellerZichtbaar(tekens, max)).toBe(verwacht);
+  });
+
+  it('telt een emoji als een teken, ook al zijn het er twee in UTF-16', () => {
+    const tekst = 'a'.repeat(199) + EMOJI.repeat(200);
+    expect(telTekens(tekst)).toBe(399);
+    expect(tekst.length).toBeGreaterThan(400);
+    expect(tellerZichtbaar(telTekens(tekst), 500)).toBe(false);
+    expect(tellerZichtbaar(telTekens(`${tekst}${EMOJI}`), 500)).toBe(true);
+  });
+
+  it('telt een samengesteld gezin als zeven codepunten, zoals de database', () => {
+    // 57 gezinnen: 399 codepunten, 627 in UTF-16.
+    const tekst = GEZIN.repeat(57);
+    expect(telTekens(tekst)).toBe(399);
+    expect(tekst.length).toBe(627);
+    expect(tellerZichtbaar(telTekens(tekst), 500)).toBe(false);
+    expect(tellerZichtbaar(telTekens(`${tekst}a`), 500)).toBe(true);
   });
 });

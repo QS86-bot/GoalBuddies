@@ -18,6 +18,9 @@ import { nl } from '../../src/shared/i18n/nl';
  *
  * IJKING, met de hand, 22-12-2026: `symbool="check"` op Goedkeuren, `metTekst` weg bij Weggooien, `tekst=` weg bij de
  * prullenbak van een mijlpaal, en `symbool="close"` in `Bevestiging.tsx`: vier keer rood, elk op zijn eigen toets.
+ * IJKING, met de hand, 24-12-2026 (QS8-1064, K54): `metTekst` weg bij de wisselende knop in `Meenemen.tsx` -> rood op
+ * 'geen knop met alleen een symbool heeft een naam…', met `proefplan.mee_knop`; `variant="primair"` in de uitzondering
+ * van `kaleSymboolknoppen` weg -> dezelfde toets en 'rond een straf of belofte…' rood.
  */
 
 /** Deze knoppen houden hun woorden, met de reden als kop. */
@@ -94,7 +97,9 @@ export function kaleSymboolknoppen(bron: string): Knop[] {
       if (!/\btekst[=:]/.test(tag)) uit.push({ sleutels: sleutelsIn(label), tag });
       continue;
     }
-    if (!/\bsymbool=/.test(tag) || /\bmetTekst\b/.test(tag)) continue;
+    // Een hoofdknop toont zijn tekst altijd (QS8-1064, K54 A): alleen een letterlijke `variant="primair"` telt, want
+    // een variant die wisselt kan ook een gewone knop zijn.
+    if (!/\bsymbool=/.test(tag) || /\bmetTekst\b/.test(tag) || /\bvariant="primair"/.test(tag)) continue;
     const na = m.index + tag.length;
     uit.push({ sleutels: [...sleutelsIn(label), ...sleutelsIn(bron.slice(na, bron.indexOf('</Button>', na)))], tag });
   }

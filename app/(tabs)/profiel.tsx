@@ -7,10 +7,12 @@ import { useProfiel } from '@/modules/auth';
 import { fetchOpenstaandeMeldingen } from '@/modules/buddies';
 
 import { t } from '@/shared/i18n';
+import { toonNaam } from '@/shared/naam';
 
 import { space } from '@/shared/theme';
 
 import {
+  Blokfout,
   AsyncView,
   Avatar,
   Body,
@@ -26,6 +28,7 @@ import {
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 import { KAARTAFSTAND, Onderdelenlijst } from '@/schermen/instellingen';
+import { FeedbackIngang } from '@/schermen/feedback';
 
 /**
  * Profiel — jezelf, en daaronder de acht onderdelen die tot QS8-1038 Instellingen waren (besluit Quinten 23-12-2026).
@@ -63,9 +66,9 @@ export default function Profiel() {
             <MeldingenIngang />
             <Card>
               <View style={styles.kop}>
-                <Avatar name={p.display_name} url={p.avatar_url} size={44} />
+                <Avatar name={toonNaam(p.display_name)} url={p.avatar_url} size={44} />
                 <View style={styles.kopTekst}>
-                  <Subheading>{p.display_name}</Subheading>
+                  <Subheading>{toonNaam(p.display_name)}</Subheading>
                   <Caption>
                     {p.wants_own_goal ? t('profiel.eigen_doel') : t('profiel.als_buddy')}
                   </Caption>
@@ -78,6 +81,8 @@ export default function Profiel() {
                  elke rij opent `/instellingen/<id>`. Uitloggen staat sindsdien onder Account.
             */}
             <Onderdelenlijst />
+            {/* QS8-1065 (K48): hier, want op een telefoon komt niemand op `/instellingen` zelf. */}
+            <FeedbackIngang />
           </View>
         )}
       </AsyncView>
@@ -135,8 +140,7 @@ function MeldingenIngang() {
     return (
       <Card>
         <Sectie symbool="meldingen" kop={t('meldingen.ingang_kop')}>
-          <Body muted>{t('meldingen.ingang_storing')}</Body>
-          <Pictogramknop glyph="refresh" accessibilityLabel={t('meldingen.ingang_opnieuw')} onPress={herlaad} />
+          <Blokfout kop={t('meldingen.ingang_storing')} onOpnieuw={herlaad} />
         </Sectie>
       </Card>
     );

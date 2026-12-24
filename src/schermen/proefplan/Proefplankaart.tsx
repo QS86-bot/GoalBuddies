@@ -28,7 +28,7 @@ export function useProefplankaart(): ReactElement | null {
     <Card>
       <Sectie symbool="vragenlijst" kop={t('proefplan.wacht_kop')}>
         <Body muted>{t('proefplan.wacht_tekst', { doel: plan.invoer.doel, datum })}</Body>
-        <Button variant="primair" block onPress={() => router.push('/doel/proefplan')}>
+        <Button symbool="arrow-right" variant="primair" block onPress={() => router.push('/doel/proefplan')}>
           {t('proefplan.wacht_knop')}
         </Button>
       </Sectie>

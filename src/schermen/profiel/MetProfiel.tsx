@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import { useProfiel } from '@/modules/auth';
 import { t } from '@/shared/i18n';
-import { AsyncView } from '@/shared/ui';
+import { Blokfout, Laadstaat } from '@/shared/ui';
 
 /**
  * Alles wat zonder profiel niet klopt, hoort hierin — QS8-950.
@@ -18,23 +18,12 @@ import { AsyncView } from '@/shared/ui';
  *    weghalen.
  */
 export function MetProfiel({ children }: { readonly children: ReactNode }) {
-  const { profiel, loading, error, herlaad } = useProfiel();
+  const { profiel, loading, herlaad } = useProfiel();
   if (profiel !== null) return <>{children}</>;
 
+  if (loading) return <Laadstaat />;
+  // ⚠️ Geen profiel zonder fout is voor de gebruiker hetzelfde als een fout: hij kan niet verder (QS8-1072).
   return (
-    <AsyncView
-      loading={loading}
-      error={error}
-      data={undefined}
-      isEmpty={() => true}
-      onRetry={herlaad}
-      empty={{
-        symbool: 'onbekend', title: t('onboarding.profiel_leeg_titel'),
-        body: t('onboarding.profiel_leeg_tekst'),
-        action: { label: t('laden.opnieuw'), onPress: herlaad },
-      }}
-    >
-      {() => null}
-    </AsyncView>
+    <Blokfout kop={t('onboarding.profiel_leeg_titel')} uitleg={t('onboarding.profiel_leeg_tekst')} onOpnieuw={herlaad} />
   );
 }

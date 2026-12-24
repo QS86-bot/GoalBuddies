@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderScherm, ruimAllesOp } from './scherm';
 
@@ -57,6 +57,12 @@ const VOORSTEL = {
 let neem: unknown[];
 let aanvraag: unknown;
 
+// Het scherm laadt één keer vooraf, met een eigen limiet: de limiet van een toets meet de toets en niet de eerste import.
+// 📏 In de volle suite liep de eerste toets hier over zijn 5 s heen (QS8-1064; zelfde vorm als adempauze-achteraf).
+beforeAll(async () => {
+  await import('../../app/(tabs)/lijst');
+}, 60_000);
+
 beforeEach(() => {
   vi.resetModules();
   neem = [{ stand: 'klaar', voorstel: VOORSTEL }];
@@ -107,8 +113,9 @@ async function totVoorstellen() {
 }
 
 describe('eerst de vraag, dan pas de AI', () => {
-  it('zonder tekst is er niets te splitsen', async () => {
-    expect((await open('')).isUitgeschakeld('Splits met AI')).toBe(true);
+  it('zonder tekst is er niets te splitsen, en dan staat de knop er niet (K45, QS8-1068)', async () => {
+    expect((await open('')).knoppen()).not.toContain('Splits met AI');
+    expect((await open('   ')).knoppen()).not.toContain('Splits met AI');
   });
 
   it('boven de 2000 tekens ook niet, en het scherm zegt waarom', async () => {

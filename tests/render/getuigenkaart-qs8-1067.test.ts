@@ -15,6 +15,8 @@ import { renderScherm, ruimAllesOp } from './scherm';
  * ⚠️ Getoetst op de sleutel én de catalogus (regel 18, vraag 4): de zinnen komen uit `t()`, de woorden zelf legt
  *    `src/shared/i18n/expertronde-qs8-1067.test.ts` vast.
  */
+// QS8-1065: de kaart na het indienen leest de meldingenstand, en die trekt expo-notifications mee.
+vi.mock('@/modules/notifications/expo-bron', () => ({ expoPush: {} }));
 vi.mock('expo-image-picker', () => ({}));
 vi.mock('expo-image-manipulator', () => ({}));
 vi.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
@@ -43,8 +45,9 @@ describe('de getuigenkaart (QS8-1067, K25)', () => {
     expect(tekst).toContain(t('getuigenis.verschuldigd'));
   });
 
-  it('zonder naam valt hij terug op de naamloze vorm, ook in de herinnering', async () => {
-    const naamloos = t('commitment.begunstigde.naamloos');
+  // QS8-1074 (0447): een eigenaar zonder naam heet "Nog geen naam", ook in de herinnering.
+  it('zonder naam staat er "Nog geen naam", ook in de herinnering', async () => {
+    const naamloos = t('naam.nog_geen');
     const tekst = await toon([getuigenis('due', null)]);
     expect(tekst).toContain(t('getuigenis.herinner', { naam: naamloos }));
   });

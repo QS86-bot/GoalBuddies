@@ -25,7 +25,7 @@ import { bewaarTaak } from '@/schermen/todo/bewaar';
 import { useInvoer } from '@/schermen/todo/useInvoer';
 import { OpFoto, Todofotostrook } from '@/schermen/todofoto';
 import { t } from '@/shared/i18n';
-import { telTekens } from '@/shared/tekst';
+import { telTekens, tellerZichtbaar } from '@/shared/tekst';
 import { space } from '@/shared/theme';
 import type { TimeZone, Weekday } from '@/shared/time';
 import {
@@ -165,7 +165,7 @@ function useTaken(userId: string | null) {
   return { pagina, rijen, loading, error, herlaad, opnieuw, volgendePagina };
 }
 
-/** Het invoerveld met de teller en de plusknop (batch M: uit `Invoer` getild, regel 15). */
+/** Het invoerveld met de teller en de knop Toevoegen (batch M: uit `Invoer` getild, regel 15). */
 function Taakveld({
   tekst,
   onTekst,
@@ -187,15 +187,14 @@ function Taakveld({
       value={tekst}
       onChangeText={onTekst}
       multiline
-      onderschrift={t('lijst.teller', { n: telTekens(tekst.trim()), max: TAAK_MAX })}
+      // ⚠️ K45 (QS8-1068): de teller pas vanaf 80% van de grens, en een knop met het woord in plaats van een "+".
+      onderschrift={tellerZichtbaar(telTekens(tekst.trim()), TAAK_MAX)
+        ? t('lijst.teller', { n: telTekens(tekst.trim()), max: TAAK_MAX })
+        : undefined}
       knoppen={
-        <Pictogramknop
-          glyph="plus"
-          accessibilityLabel={t('lijst.toevoegen')}
-          laden={bezig}
-          disabled={!kan}
-          onPress={onVoegToe}
-        />
+        <Button variant="primair" symbool="plus" busy={bezig} disabled={!kan} onPress={onVoegToe}>
+          {t('lijst.toevoegen')}
+        </Button>
       }
     />
   );

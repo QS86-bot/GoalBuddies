@@ -140,6 +140,8 @@ export function bevestigingen(): Record<BevestigingsNaam, BevestigingsTekst> {
     //    prijs, en de prijs wordt hier door iemand anders betaald.
     groepOpenzetten: bouw('bevestiging.groep_openzetten'),
     groepBeschermen: bouw('bevestiging.groep_beschermen'),
+    // QS8-1065 (K39): de eerste profieluitnodiging legt de groep voorgoed vast als "met onbekenden" (0442).
+    uitnodigenLegtVast: bouw('bevestiging.uitnodigen_legt_vast'),
     // ⚠️ Migratie 0092. Archiveren vervangt het verwijderen van een groep, dat
     //    naar zes tabellen cascadeerde. Het is de zwaarste knop in dit scherm:
     //    hij zet de groep voor álle leden op slot.
@@ -210,6 +212,7 @@ export type BevestigingsNaam =
   | 'weekdoelDoorschuiven'
   | 'groepOpenzetten'
   | 'groepBeschermen'
+  | 'uitnodigenLegtVast'
   | 'groepOntdekbaarMaken'
   | 'groepVerbergen'
   | 'lidVerwijderen'

@@ -55,7 +55,7 @@ export function BelofteBevestigen({
       <Bevestigtekst stap={stap} />
       {fout === null ? null : <Caption danger>{fout}</Caption>}
       <Knoppenrij>
-        <Button variant="primair" busy={bezig} onPress={() => void beloof()}>
+        <Button symbool="check" variant="primair" busy={bezig} onPress={() => void beloof()}>
           {t('belofte.ja')}
         </Button>
         <Button variant="stil" onPress={onTerug}>

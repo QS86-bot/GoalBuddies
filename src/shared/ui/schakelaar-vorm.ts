@@ -3,7 +3,7 @@
  *
  * ⚠️ Zonder `react-native`, zoals `weekbalk-vorm.ts`.
  */
-import { RAAKMAAT_GROF } from '../theme/tokens';
+import { kapitaal, RAAKMAAT_GROF, typeschaal } from '../theme/tokens';
 
 export const BAAN = { breed: 30, hoog: 16 } as const;
 export const KNOP = 12;
@@ -28,8 +28,13 @@ export function knopKleur(aan: boolean, c: { readonly panel: string; readonly gr
 /**
  * De regelhoogte van de eerste regel naast een schakelaar (QS8-1030), per letterstijl uit `Text.tsx`.
  *
- * ⚠️ **Een kopie, en die staat onder test.** `schakelaar-vorm.test.ts` leest de regelhoogtes uit `Text.tsx` en wordt
- *    rood zodra ze uiteenlopen. Zonder die toets zakt de schakelaar stil van de eerste regel af.
+ * ⚠️ **Sinds QS8-1064 geen kopie meer maar de typeschaal zelf**: `Text.tsx` leest dezelfde tokens. Wel onder test:
+ *    `schakelaar-vorm.test.ts` leest uit `Text.tsx` welke maat elke stijl draagt, en wordt rood zodra die uiteenlopen.
+ *    Zonder die toets zakt de schakelaar stil van de eerste regel af.
  */
-export const EERSTE_REGEL = { sectiekop: 16, body: 22, caption: 18 } as const;
+export const EERSTE_REGEL = {
+  sectiekop: kapitaal.lineHeight,
+  body: typeschaal.tekst.lineHeight,
+  caption: typeschaal.label.lineHeight,
+} as const;
 export type EersteRegel = keyof typeof EERSTE_REGEL;

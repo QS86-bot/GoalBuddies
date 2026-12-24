@@ -590,7 +590,7 @@ function Genereren({
              het liet afweten, is een doel dat je kwijtraakt.
         */}
         <View style={styles.knoppen}>
-          <Button variant="primair" onPress={onKlaar}>
+          <Button symbool="plus" variant="primair" onPress={onKlaar}>
             {t('coach.zelf_toevoegen')}
           </Button>
           <Pictogramknop glyph="refresh" accessibilityLabel={t('coach.opnieuw')} onPress={() => setStand({ fase: 'rust' })} />
@@ -636,7 +636,7 @@ function Genereren({
         {overnameFout === null ? null : <Caption danger>{overnameFout}</Caption>}
 
         <View style={styles.knoppen}>
-          <Button
+          <Button symbool="check"
             variant="primair"
             busy={overnemen}
             disabled={overnameFout !== null}

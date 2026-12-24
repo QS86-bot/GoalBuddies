@@ -3,10 +3,9 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { t } from '../i18n';
 import { space, useTheme } from '../theme';
 
-import { Pictogramknop } from './Pictogramknop';
-import { EmptyState } from './EmptyState';
+import { EmptyState, type Actie } from './EmptyState';
+import { Foutmelding, useFoutMelden } from './Foutmelding';
 import type { Leegsymbool } from './kaartsymbolen';
-import { Body, Subheading } from './Text';
 
 /**
  * Laden, fout en leeg — de drie staten die `CLAUDE.md` regel 16 verplicht stelt
@@ -28,7 +27,10 @@ interface Props<T> {
     readonly symbool?: Leegsymbool | undefined;
     readonly title: string;
     readonly body: string;
-    readonly action?: { readonly label: string; readonly onPress: () => void } | undefined;
+    /** Het symbool van de hoofdknop kiest de aanroeper per actie (K54 A); zie `Actie` in `EmptyState`. */
+    readonly action?: Actie | undefined;
+    /** De stille tweede knop van de grote lege staat (K05); zie `EmptyState`. */
+    readonly stilleActie?: { readonly label: string; readonly onPress: () => void } | undefined;
   };
   readonly onRetry?: (() => void) | undefined;
   /**
@@ -49,52 +51,54 @@ export function AsyncView<T>({
   laadvorm,
   children,
 }: Props<T>) {
-  const theme = useTheme();
+  const fout = error !== undefined && error !== null;
+  // K28 (QS8-1068): binnen een `Foutbundel` staat de fout in de ene melding bovenaan, en tekent dit blok niets.
+  const gebundeld = useFoutMelden(fout, onRetry);
 
-  if (loading && data === undefined) {
-    return (
-      <View
-        style={laadvorm === undefined ? styles.midden : undefined}
-        accessibilityRole="progressbar"
-        accessibilityLabel={t('algemeen.laden')}
-      >
-        {laadvorm ?? <ActivityIndicator color={theme.colors.accent} />}
-      </View>
-    );
-  }
+  if (loading && data === undefined) return <Laadstaat vorm={laadvorm} />;
 
-  if (error !== undefined && error !== null) {
-    return (
-      <View style={styles.blok}>
-        <Subheading>{t('laden.kop_mislukt')}</Subheading>
-        {/*
-          ⚠️ Nooit de rauwe foutmelding tonen. Die kan de waarde bevatten die een
-             constraint brak — bij Postgres staat die letterlijk in de tekst — en
-             dat is precies wat er niet op het scherm hoort.
-        */}
-        <Body muted>{t('laden.mislukt')}</Body>
-        {onRetry ? (
-          <Pictogramknop glyph="refresh" accessibilityLabel={t('laden.opnieuw')} onPress={onRetry} />
-        ) : null}
-      </View>
-    );
+  if (fout) {
+    if (gebundeld) return null;
+    // ⚠️ Nooit de rauwe foutmelding tonen. Die kan de waarde bevatten die een constraint brak — bij Postgres staat die
+    //    letterlijk in de tekst — en dat is precies wat er niet op het scherm hoort. De vorm is die van K28.
+    return <Foutmelding kop={t('laden.kop_mislukt')} uitleg={t('laden.mislukt')} onOpnieuw={onRetry} />;
   }
 
   if (data === undefined || isEmpty(data)) {
-    return <EmptyState symbool={empty.symbool} title={empty.title} body={empty.body} action={empty.action} />;
+    return (
+      <EmptyState
+        symbool={empty.symbool}
+        title={empty.title}
+        body={empty.body}
+        action={empty.action}
+        stilleActie={empty.stilleActie}
+      />
+    );
   }
 
   return <>{children(data)}</>;
+}
+
+/**
+ * De laadstaat van `AsyncView`, ook voor wie zijn fout zelf met een `Blokfout` tekent (`MetProfiel`, QS8-1072).
+ * `vorm` vervangt het wieltje door de vorm van wat komt (`KaartSkelet`, QS8-1069); de rol en het label blijven.
+ */
+export function Laadstaat({ vorm }: { readonly vorm?: React.ReactNode } = {}) {
+  const theme = useTheme();
+  return (
+    <View
+      style={vorm === undefined ? styles.midden : undefined}
+      accessibilityRole="progressbar"
+      accessibilityLabel={t('algemeen.laden')}
+    >
+      {vorm ?? <ActivityIndicator color={theme.colors.accent} />}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
   midden: {
     paddingVertical: space.sectie.paddingVertical + 16,
     alignItems: 'center',
-  },
-  blok: {
-    gap: space.blokGap - 3,
-    paddingVertical: space.sectie.paddingVertical + 8,
-    alignItems: 'flex-start',
   },
 });

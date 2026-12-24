@@ -283,7 +283,7 @@ export default function PlanUitEenZin() {
             {ontbreekt === null || stand.fase === 'bezig' ? null : <Caption>{t(ontbreekt)}</Caption>}
 
             {gevoelig === 'ja' ? null : (
-              <Button
+              <Button symbool="format-list-checks"
                 variant="primair"
                 block
                 busy={stand.fase === 'bezig'}
@@ -378,8 +378,10 @@ function PlanVoorstel({
         </Sectie>
       </Card>
 
+      {/* K31 (QS8-1068): het voorstel is hier nog niet te bewerken; de zin zegt dat dat later wel kan. */}
+      <Caption>{t('plan.later_wijzigen')}</Caption>
       <Knoppenrij>
-        <Button variant="primair" busy={bezig} onPress={bevestig}>
+        <Button symbool="check" variant="primair" busy={bezig} onPress={bevestig}>
           {t('plan.goed_zo')}
         </Button>
         <Button variant="stil" onPress={opnieuw}>

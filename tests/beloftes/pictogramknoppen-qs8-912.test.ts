@@ -40,8 +40,8 @@ export const RIJEN: readonly Rij[] = [
   { gebied: 'Overal', bestand: 'src/shared/ui/DatumKeuze.tsx', bevat: "t('datumkeuze.vorige_maand')", glyph: 'chevron-left' },
   { gebied: 'Overal', bestand: 'src/shared/ui/DatumKeuze.tsx', bevat: "t('datumkeuze.volgende_maand')", glyph: 'chevron-right' },
   { gebied: 'Overal', bestand: 'src/shared/ui/DatumKeuze.tsx', bevat: "t('datumkeuze.wissen')", glyph: 'close-circle-outline' },
-  { gebied: 'Overal', bestand: 'src/shared/ui/AsyncView.tsx', bevat: "t('laden.opnieuw')", glyph: 'refresh' },
-  { gebied: 'Overal', bestand: 'src/shared/ui/TabFout.tsx', bevat: "t('tab.fout_opnieuw')", glyph: 'refresh' },
+  // QS8-1068 en QS8-1072 (K28): een foutstaat heeft de tekstknop "Opnieuw proberen" van `Foutmelding`, geen symboolknop.
+  //   `tests/beloftes/een-foutvorm-qs8-1072.test.ts` bewaakt dat.
   { gebied: 'Doel', bestand: 'app/doel/[id].tsx', bevat: "t('doelbewerken.knop')", glyph: 'pencil-outline' },
   { gebied: 'Doel', bestand: 'app/doel/[id].tsx', bevat: "t('mijlpalenblok.omhoog_label'", glyph: 'arrow-up' },
   { gebied: 'Doel', bestand: 'app/doel/[id].tsx', bevat: "t('mijlpalenblok.omlaag_label'", glyph: 'arrow-down' },
@@ -67,36 +67,28 @@ export const RIJEN: readonly Rij[] = [
   { gebied: 'Chat', bestand: 'app/groep/chat/[id].tsx', bevat: "t('chatdoc.weghalen')", glyph: 'close' },
   { gebied: 'Chat', bestand: 'src/shared/ui/ChatRegel.tsx', bevat: "t('chat.weghalen_label'", glyph: 'trash-can-outline' },
   { gebied: 'Chat', bestand: 'src/shared/ui/ChatRegel.tsx', bevat: "t('melden.bericht_knop')", glyph: 'flag-outline' },
-  { gebied: 'Groep', bestand: 'app/groep/[id].tsx', bevat: "t('groepdetail.naar_chat')", glyph: 'chat-outline' },
+  { gebied: 'Groep', bestand: 'src/schermen/groep/NuBlok.tsx', bevat: "t('groepdetail.naar_chat')", glyph: 'chat-outline' },
   { gebied: 'Groep', bestand: 'app/groep/[id].tsx', bevat: "t('groepdetail.naar_leden')", glyph: 'account-multiple-outline' },
   { gebied: 'Groep', bestand: 'app/groep/[id].tsx', bevat: "t('groepdetail.beheren')", glyph: 'cog-outline' },
-  { gebied: 'Groep', bestand: 'app/groep/[id].tsx', bevat: "t('groepdetail.opnieuw')", glyph: 'refresh' },
-  { gebied: 'Groep', bestand: 'app/groep/[id].tsx', bevat: "t('klassement.opnieuw')", glyph: 'refresh' },
-  { gebied: 'Groep', bestand: 'app/groep/[id].tsx', bevat: "t('groepshelden.opnieuw')", glyph: 'refresh' },
-  { gebied: 'Groep', bestand: 'app/groep/[id].tsx', bevat: "t('laden.opnieuw')", glyph: 'refresh' },
-  { gebied: 'Groep', bestand: 'src/shared/ui/Groepskaart.tsx', bevat: "t('klassement.opnieuw')", glyph: 'refresh' },
   { gebied: 'Vandaag', bestand: 'src/schermen/vandaag/WeekdoelKaart.tsx', bevat: "t('bewijsfoto.knop')", glyph: 'camera-outline' },
   { gebied: 'Vandaag', bestand: 'src/schermen/vandaag/WeekdoelKaart.tsx', bevat: "t('bewijsfoto.weghalen')", glyph: 'close' },
   { gebied: 'Vandaag', bestand: 'src/schermen/vandaag/delen.tsx', bevat: "t('vandaag.weekdoel_toevoegen')", glyph: 'plus' },
   { gebied: 'Vandaag', bestand: 'app/beoordelen.tsx', bevat: "t('beoordelen.verversen')", glyph: 'refresh' },
-  { gebied: 'Tabbladen', bestand: 'app/(tabs)/doelen.tsx', bevat: "t('doelen.nieuw')", glyph: 'plus' },
-  { gebied: 'Tabbladen', bestand: 'app/(tabs)/lijst.tsx', bevat: "t('lijst.toevoegen')", glyph: 'plus' },
+  // QS8-1081: de plus van Doelen en Groep is de gevulde hoofdknop met tekst geworden; zie het blok onderaan.
+  // QS8-1068 (K45): de plusknop van het invoerveld is de tekstknop "Toevoegen" geworden.
   { gebied: 'Tabbladen', bestand: 'app/(tabs)/lijst.tsx', bevat: "t('lijst.deel_knop')", glyph: 'share-variant-outline' },
   { gebied: 'Tabbladen', bestand: 'app/(tabs)/lijst.tsx', bevat: "t('lijst.deel_met_label'", glyph: 'share-variant-outline' },
-  { gebied: 'Tabbladen', bestand: 'app/(tabs)/groep.tsx', bevat: "t('groepen.aanmaken')", glyph: 'plus' },
   { gebied: 'Tabbladen', bestand: 'app/(tabs)/groep.tsx', bevat: "t('groepen.mensen_zoeken')", glyph: 'magnify' },
   // QS8-1038: verhuisd naar het paneel Je voortgang.
   { gebied: 'Profiel', bestand: 'src/schermen/instellingen/ProfielKaarten.tsx', bevat: "t('prestaties.ingang_knop')", glyph: 'trophy-outline' },
   { gebied: 'Profiel', bestand: 'src/schermen/instellingen/ProfielKaarten.tsx', bevat: "t('statistiek.ingang_knop')", glyph: 'chart-line' },
   { gebied: 'Profiel', bestand: 'app/(tabs)/profiel.tsx', bevat: "t('meldingen.ingang_knop')", glyph: 'bell-outline' },
-  { gebied: 'Profiel', bestand: 'app/(tabs)/profiel.tsx', bevat: "t('meldingen.ingang_opnieuw')", glyph: 'refresh' },
   { gebied: 'Profiel', bestand: 'src/shared/ui/AvatarKeuze.tsx', bevat: "t('avatar.kiezen')", glyph: 'camera-outline' },
   { gebied: 'Profiel', bestand: 'src/shared/ui/AvatarKeuze.tsx', bevat: "t('avatar.verwijderen')", glyph: 'trash-can-outline' },
   { gebied: 'Profiel', bestand: 'src/shared/ui/Deelknop.tsx', bevat: 'terugmelding ?? label', glyph: 'share-variant-outline' },
   { gebied: 'Prestaties', bestand: 'src/schermen/prestaties/DeelMetGroep.tsx', bevat: "t('prestaties.deel_sluiten')", glyph: 'close' },
   { gebied: 'Rest', bestand: 'app/doel/coach/[id].tsx', bevat: "t('coach.opnieuw')", glyph: 'refresh' },
   { gebied: 'Rest', bestand: 'app/doel/weekdoelen/[id].tsx', bevat: "t('weekcoach.opnieuw')", glyph: 'refresh' },
-  { gebied: 'Rest', bestand: 'src/schermen/instellingen/PrivacyPaneel.tsx', bevat: "t('melden.geblokkeerd_opnieuw')", glyph: 'refresh' },
 ];
 
 // Gelezen zonder commentaar: een uitgecommentarieerde aanroep telt niet als aanroep (QS8-568).
@@ -300,3 +292,24 @@ describe('De catalogus (QS8-912)', () => {
     for (const r of RIJEN) expect(lijst, r.glyph).toContain(r.glyph);
   });
 });
+
+/**
+ * QS8-1081 (besluit Quinten 24-12-2026; K02, K54): op Doelen en Groep is de plus de gevulde hoofdknop met tekst, een
+ * `<Button variant="primair" symbool="plus">`. Of hij er precies één keer staat, gevuld en leeg, toetst
+ * `tests/render/een-gevulde-hoofdknop-qs8-1081.test.ts`; dit blok toetst het symbool, dat onder jsdom niet te zien is.
+ */
+describe('De hoofdknop van Doelen en Groep draagt "plus" (QS8-1081)', () => {
+  const knoppen = (bron: string) => bron.match(/<Button\b[^>]*>[\s\S]*?<\/Button>/g) ?? [];
+  for (const [bestand, sleutel] of [
+    ['app/(tabs)/doelen.tsx', "t('doelen.nieuw')"],
+    ['app/(tabs)/groep.tsx', "t('groepen.nieuw')"],
+  ] as const) {
+    it(`${bestand}: ${sleutel} is primair met het symbool plus`, () => {
+      const blok = knoppen(lees(bestand)).filter((b) => b.includes(sleutel));
+      expect(blok, bestand).toHaveLength(1);
+      expect(blok[0]).toContain('variant="primair"');
+      expect(blok[0]).toContain('symbool="plus"');
+    });
+  }
+});
+

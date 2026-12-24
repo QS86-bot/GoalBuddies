@@ -45,6 +45,7 @@ export {
   isWithinGraceSince,
   nextCycle,
   previousCycle,
+  standaardHuddledag,
   userCycle,
   userCycleEndsWithin,
   userCycleOn,

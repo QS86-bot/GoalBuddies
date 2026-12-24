@@ -1,4 +1,5 @@
 export { DempGroep } from './DempGroep';
+export { GroepLijst } from './GroepLijst';
 export { GroepUitlegKaart } from './GroepUitlegKaart';
 export { GroepsDagzetten, type DagzettenUitkomst } from './GroepsDagzetten';
 export { GoedkeuringSchakelaar } from './GoedkeuringSchakelaar';
@@ -15,3 +16,4 @@ export { UitdagingBeheer } from './UitdagingBeheer';
 export { groepInhoud } from './inhoud';
 export { laadGroepenlijst } from './laden';
 export { type Groepsectie } from './secties';
+export { NuBlok } from './NuBlok';

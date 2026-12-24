@@ -786,6 +786,44 @@ ronde 2, per naam gemeten op 23-12-2026, #1085): `groepsgenoot_zichtbare_weekdoe
 (`npm run poort` zegt welke). ✅ Gedaan in de nazorg van ronde 3 (24-12-2026): de types van productie, de brug van 0434
 weg, de ratel op 156 met de drie bij naam.
 
+### 2.5o De sociale lus (QS8-1065, migraties 0439 tot en met 0444): eerst de database
+
+Volgorde: `pg_dump --data-only -t public.completion_approvals`, dan 0439 tot en met 0444 (elk
+`psql --single-transaction`), dan pas `deploy-web`. De nieuwe client roept drie nieuwe RPC's aan; op het oude schema
+geven die een fout. De nummers zijn sinds batch R4b (24-12-2026) definitief; de volgorde van de hele batch staat in §2.5p.
+
+| Migratie | Wat | Let op |
+|---|---|---|
+| 0439 | zin terug bij goedkeuren (CHECK 200), `bevestigingen_van_mijn_weken()`, zin wissen bij accountverwijdering van de beoordelaar | de CHECK faalt zichtbaar als productie al een goedgekeurde rij met meer dan 200 tekens heeft; niet vooraf gemeten |
+| 0440 | tabel `feedback`, `stuur_feedback()`, `feedback_voor_beheerder()` | niets |
+| 0441 | `groepskaart_signalen()` | niets |
+| 0442 | tabel `groepsuitnodigingen`, `uitnodigbare_groepen_voor()`, `nodig_uit_voor_groep()`, `mijn_groepsuitnodigingen()`, `beantwoord_groepsuitnodiging()`; herdefinieert `toestemming_vast()` en `zet_groepszichtbaarheid()` (reden `met_onbekenden`) | herdefinities: vergelijk het lichaam met wat er op productie staat (`registerdrift:controle`) |
+| 0443 | trigger die een zin terug in een groep die vindbaar is of was niet bewaart | niets; bestaande zinnen blijven staan en onleesbaar via 0439 |
+| 0444 | CHECK `groups_vindbaar_goedkeuring_verplicht` leest ook `ooit_vindbaar`; herdefinieert `zet_groepsgoedkeuring()` (reden `met_onbekenden`) | de CHECK faalt zichtbaar als er een groep met `ooit_vindbaar` en goedkeuren uit is; 📏 24-12-2026: 0. Meet opnieuw vlak voor de uitrol: `select count(*) from groups where (ontdekbaar or ooit_vindbaar) and not goedkeuring_verplicht` moet 0 zijn |
+
+⚠️ De definer-ratel (`adviseur:controle`) gaat omhoog met de vier van 0439–0441 (`bevestigingen_van_mijn_weken`,
+`stuur_feedback`, `feedback_voor_beheerder`, `groepskaart_signalen`) en de zes van 0442; meet hem na de uitrol tegen productie. Daarna `npm run types:db` en
+de typebruggen van QS8-1065 weg.
+
+### 2.5p Batch R4b (QS8-1065, QS8-1066, QS8-1077, QS8-1074; migraties 0439 tot en met 0447): de volgorde
+
+W = eerst de webapp, M = eerst de migratie. Productie stond bij het samenstellen op `0438` (`list_migrations`,
+24-12-2026). ⚠️ Elke stap pas na Quintens eigen "backup gedaan". Op 0443 na bevatten ze allemaal een `security definer`
+(0446 en 0447 zonder `grant`), en die vragen eerst een meerkeuzevraag aan Quinten.
+
+| Stap | Wat | Soort | Backup vooraf |
+|---|---|---|---|
+| 1 | dumps: `pg_dump --data-only -t public.completion_approvals`; `-t public.groups -t public.group_events`; `--table=public.profiles --column-inserts` (`profiles-voor-0447.sql`) | | alle drie vóór stap 2 |
+| 2 | 0439 tot en met 0444 (QS8-1065), elk `psql --single-transaction`; zie §2.5o | M | `completion_approvals` |
+| 3 | 0445 (QS8-1066): twee kolommen op `porren`, `beantwoord_por()` en `mijn_porantwoorden()` | M | geen gevulde kolom verandert; de tabeldump van `porren` is optioneel |
+| 4 | 0446 (QS8-1077): trigger `archiveer_lege_groep()` en een eenmalige inhaalslag die groepen zonder leden archiveert, behalve teams | M, de client hangt er niet van af | `groups` en `group_events`; het rollback-pad leest de spoorrij `geen_leden_inhaal` |
+| 5 | `deploy-web` | | |
+| 6 | 0447 (QS8-1074): maakt namen uit het mailadres leeg en laat `display_name` `null` toe | W | `profiles` (verplicht, raakt echte gebruikers) |
+
+⚠️ **0447 komt ná de webapp.** De oude client leest een naam als verplichte tekst, en één lid zonder naam laat dan de
+hele lijst mislukken. De nieuwe client leest beide vormen (`toonNaam()`, en `schrijver_bestaat` valt terug op
+`false`). Stap 2 tot en met 4 komen vóór de webapp, omdat die client de nieuwe RPC's aanroept.
+
 ### 2.5d Een adempauze geeft een verbruikte weekpas terug (QS8-861, migratie 0353) — volgorde
 
 ⚠️ **Pas na de uitrol van 0344–0348, en 0353 vóór `deploy-web`.** De bundel van QS8-861 zegt in

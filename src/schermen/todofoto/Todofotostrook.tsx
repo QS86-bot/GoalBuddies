@@ -5,7 +5,7 @@ import { Image, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-
 import { fetchTodofotos, type Todofoto } from '@/modules/todos';
 import { t } from '@/shared/i18n';
 import { space, useTheme, vorm } from '@/shared/theme';
-import { Button, Caption, knoppenrij, Pictogramknop, heeftGrofteWijzer, useAsync } from '@/shared/ui';
+import { Blokfout, Caption, knoppenrij, Pictogramknop, heeftGrofteWijzer, useAsync } from '@/shared/ui';
 
 import { useFototoevoegen, type Fotobron } from './useFototoevoegen';
 
@@ -36,14 +36,7 @@ export function Todofotostrook({ userId }: { readonly userId: string | null }) {
     <View style={styles.blok}>
       {fotos.length > 0 ? <Miniaturen fotos={fotos} onOpen={open} /> : null}
       {loading && data === undefined ? <Caption>{t('todofoto.laden')}</Caption> : null}
-      {error === undefined || error === null ? null : (
-        <View style={styles.knoppen}>
-          <Caption danger>{t('todofoto.laden_mislukt')}</Caption>
-          <Button symbool="refresh" variant="stil" onPress={herlaad}>
-            {t('laden.opnieuw')}
-          </Button>
-        </View>
-      )}
+      {error === undefined || error === null ? null : <Blokfout kop={t('todofoto.laden_mislukt')} onOpnieuw={herlaad} />}
       {data !== undefined && fotos.length === 0 ? <Caption>{t('todofoto.strook_uitleg')}</Caption> : null}
       <Toevoegknoppen bezig={bezig} onVoegToe={(bron) => void voegToe(bron)} />
       {fout === null ? null : <Caption danger>{fout}</Caption>}

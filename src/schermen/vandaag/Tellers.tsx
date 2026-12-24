@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { getal, t } from '@/shared/i18n';
 import { space, useTheme, vorm } from '@/shared/theme';
-import { Caption, Subheading } from '@/shared/ui';
+import { Blokfout, Caption, Subheading } from '@/shared/ui';
 
 import { tellers } from './tellers-vorm';
 import type { useVandaag } from './useVandaag';
@@ -73,9 +73,8 @@ export function TellersBlok({ v }: { readonly v: Gegevens }) {
           label={(n) => t('tellers.label_punten', { aantal: getal(n, 0) })}
         />
       </View>
-      {fout ? (
-        <Caption>{stand !== 'fout' && puntenFout ? t('tellers.punten_laden') : t('tellers.fout')}</Caption>
-      ) : null}
+      {/* K28: binnen de foutbundel van Vandaag zegt de bundel het, met één knop die alles opnieuw laadt. */}
+      {fout ? <Blokfout kop={stand !== 'fout' && puntenFout ? t('tellers.punten_laden') : t('tellers.fout')} onOpnieuw={v.herlaad} /> : null}
     </View>
   );
 }

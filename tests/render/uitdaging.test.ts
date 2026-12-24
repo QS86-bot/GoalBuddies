@@ -143,7 +143,7 @@ describe('de uitdaging van beheer tot banner', () => {
     expect(stuk.tekst()).toContain(t('uitdaging.laden_mislukt'));
     expect(stuk.tekst()).not.toContain('geheime servertekst');
     mocks.leesfout = false;
-    await stuk.klik(t('klassement.opnieuw'));
+    await stuk.klik(t('laden.opnieuw'));
     expect(stuk.tekst()).toBe('');
   });
 

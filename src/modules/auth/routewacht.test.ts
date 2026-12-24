@@ -9,6 +9,7 @@ function stand(over: Partial<Routestand> = {}): Routestand {
     profielLaadt: false,
     profielFout: null,
     isOnboarded: true,
+    heeftNaam: true,
     wortel: '',
     tak: '',
     naAfronden: null,
@@ -157,5 +158,29 @@ describe('de routewacht', () => {
    */
   it('telt undefined als geen fout, want de provider levert null', () => {
     expect(bestemmingVoor(stand({ isOnboarded: false, profielFout: undefined }))).toBe('/onboarding/uitleg');
+  });
+});
+
+describe('de naamstap voor wie de onboarding al had (QS8-1074)', () => {
+  it('stuurt een onboard profiel zonder naam naar /onboarding/naam, waar hij ook vandaan komt', () => {
+    expect(bestemmingVoor(stand({ heeftNaam: false }))).toBe('/onboarding/naam');
+    expect(bestemmingVoor(stand({ heeftNaam: false, wortel: '(tabs)', tak: 'groep' }))).toBe('/onboarding/naam');
+    expect(bestemmingVoor(stand({ heeftNaam: false, wortel: 'groep', tak: 'abc' }))).toBe('/onboarding/naam');
+  });
+
+  it('laat hem op de naamstap staan zolang er geen naam is', () => {
+    expect(bestemmingVoor(stand({ heeftNaam: false, wortel: 'onboarding', tak: 'naam' }))).toBeNull();
+  });
+
+  it('en stuurt hem naar / zodra de naam er staat', () => {
+    expect(bestemmingVoor(stand({ heeftNaam: true, wortel: 'onboarding', tak: 'naam' }))).toBe('/');
+  });
+
+  it('een nieuw account zonder naam gaat eerst door de gewone onboarding, niet door de naamstap', () => {
+    expect(bestemmingVoor(stand({ isOnboarded: false, heeftNaam: false }))).toBe('/onboarding/uitleg');
+  });
+
+  it('een uitnodigingslink blijft ook zonder naam bereikbaar', () => {
+    expect(bestemmingVoor(stand({ heeftNaam: false, wortel: 'uitnodiging', tak: 'abc' }))).toBeNull();
   });
 });

@@ -38,7 +38,7 @@ export const ACHTER_DE_I: readonly string[] = [
   'deelnemen.werkt_niet_uitleg',
   'doelbewerken.streefdatum_uitleg',
   'goedkeuringsregel.niet_terugwerkend',
-  'groepdetail.bolletje_uitleg',
+  'leden.week_rond_uitleg',
   'groepdetail.gesprek_uitleg',
   'groepnieuw.later_wijzigen',
   'groepnieuw.wat_daarna_a',
@@ -292,6 +292,8 @@ export const HULP_NORMAAL: readonly string[] = [
  *    (besluit Quinten 23-12-2026), en toets 7d wordt rood zodra er weer een staat.
  */
 export const ZONDER_I: Readonly<Record<string, string>> = {
+  // QS8-1074: de naamstap voor wie de onboarding al had. Eén veld; de zin zegt waarom er ineens om een naam gevraagd wordt.
+  'onboarding.naam_opnieuw_uitleg': 'QS8-1074: de opdracht van de naamstap zelf, het enige veld erop; zonder deze zin weet je niet waarom de app opnieuw om een naam vraagt',
   // QS8-1063: de groepskaart is de uitleg zelf, eenmalig en alleen zonder groep; achter een i is er geen kaart meer.
   'groepen.uitleg_kop': 'QS8-1063: de kop van de eenmalige groepskaart',
   'groepen.uitleg_ziet': 'QS8-1063: de inhoud van de eenmalige groepskaart (K12), bedoeld om gelezen te worden vóór je een groep hebt',
@@ -300,6 +302,10 @@ export const ZONDER_I: Readonly<Record<string, string>> = {
   'plan.vloer_uitleg': 'QS8-1063 (K69): vloer en plafond worden hier uitgelegd waar je ze voor het eerst ziet; achter een i mis je het',
   // QS8-1059: de enige zin van een scherm met één veld. Achter een i weet je niet wat je invult.
   'auth.herstel.uitleg': 'QS8-1059: de opdracht van het aanvraagscherm zelf, het enige veld erop; zonder deze zin weet je niet wat je invult',
+  // QS8-1065 (K48): zegt dat er geen antwoord komt; dat moet je lezen vóór je verstuurt, niet achter een i.
+  'feedback.uitleg': 'QS8-1065: de zin die zegt dat er geen antwoord komt, bij het enige veld van het scherm',
+  // QS8-1066, K40: een privacybelofte bij de knop zelf. Achter een i lees je hem pas nadat je geantwoord hebt.
+  'porren.antwoord_uitleg': 'QS8-1066: wie je antwoord ziet, staat naast de antwoordknop; achter de i komt hij na de handeling',
   'auth.herstel.nieuw_uitleg': 'QS8-1059: de opdracht van het herstelscherm zelf, het enige veld erop',
   // ⚠️ Batch M (23-12-2026): deze rijen kwamen uit takken die vóór QS8-1020 gebouwd zijn. Ze staan hier met de
   //    reden en niet stil achter de i, want omzetten verandert wat de gebruiker ziet; dat is vervolgwerk.

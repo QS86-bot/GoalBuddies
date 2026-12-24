@@ -21,6 +21,12 @@ import { nl } from '../../shared/i18n/nl';
  *   L  `isZekerGeenVerbinding()` zonder de duur                             → 1 rood ("timeout")
  *   M  `signOut({ scope: 'others' })` weggehaald                           → 1 rood ("andere sessies")
  *
+ * QS8-1071, 24-12-2026:
+ *
+ *   W  `isRemPerIp()` toetst alleen `status === 429` (elke 429)              → 3 rood (beide mailremmen en "andere code")
+ *   X  `isRemPerIp()` geeft altijd false                                    → 2 rood ("rem per IP", NL en EN)
+ *   Y  de tak `if (isRemPerIp(error))` uit `vraagHerstelAan()`               → 2 rood ("rem per IP", NL en EN)
+ *
  * De routewacht (in `routewacht.test.ts`), op dezelfde dag:
  *
  *   I  `wachtwoord-nieuw` uit `PUBLIEKE_WORTELS`                           → 1 rood
@@ -105,6 +111,39 @@ describe('herstelmail aanvragen', () => {
   ])('verraadt niet of het adres bestaat: %s geeft dezelfde uitkomst', async (_naam, fout) => {
     resetPasswordForEmail.mockResolvedValue({ data: {}, error: fout });
     expect(await vraagHerstelAan('iemand@example.com', T0)).toEqual({ ok: true });
+  });
+
+  /**
+   * ⚠️ QS8-1071, besluit Quinten: alleen de rem per IP krijgt een eigen zin. Die geldt vóór GoTrue het adres
+   *    opzoekt, dus hij zegt niets over het adres. De twee mailremmen hierboven raken alleen een bekend adres.
+   */
+  it.each([
+    ['nl', nl['auth.herstel.te_vaak']],
+    ['en', en['auth.herstel.te_vaak']],
+  ] as const)('de rem per IP krijgt de wachtzin (%s), en geen andere fout krijgt hem', async (taal, zin) => {
+    zetTaal(taal);
+    resetPasswordForEmail.mockResolvedValue({
+      data: {},
+      error: new AuthApiError('Request rate limit reached', 429, 'over_request_rate_limit'),
+    });
+    expect(await vraagHerstelAan('iemand@example.com', T0)).toEqual({ ok: false, melding: zin });
+  });
+
+  it('de wachtzin staat in beide talen, zoals Quinten hem besloot', () => {
+    expect(nl['auth.herstel.te_vaak']).toBe('Je hebt het net al een paar keer geprobeerd. Probeer het over een uur opnieuw.');
+    expect(en['auth.herstel.te_vaak']).toBe("You've tried a few times already. Try again in an hour.");
+  });
+
+  it('een andere code met status 429, of over_request_rate_limit zonder 429, is geen rem per IP', async () => {
+    for (const fout of [
+      new AuthApiError('x', 429, 'iets_nieuws'),
+      new AuthApiError('x', 429, undefined),
+      new AuthApiError('x', 400, 'over_request_rate_limit'),
+    ]) {
+      resetPasswordForEmail.mockResolvedValue({ data: {}, error: fout });
+      expect(await vraagHerstelAan('iemand@example.com', T0)).toEqual({ ok: true });
+      vergeetLaatsteAanvraag();
+    }
   });
 
   it('geen verbinding is wél een fout, want die hangt niet van het adres af', async () => {

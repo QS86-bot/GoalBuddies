@@ -1,11 +1,14 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, type View } from 'react-native';
 
-import { knopkleuren, knopmaat, vorm, useTheme } from '../theme';
+import { knopkleuren, knopmaat, uitgeschakeldeDekking, vorm, useTheme } from '../theme';
 
 import { focusRing } from './a11y';
 import { keuzeEigenschappen, standEigenschappen } from './keuze-aria';
+import { Knopvulling } from './Knopvulling';
+import { Lijnpictogram } from './Lijnpictogram';
+import type { Lijnnaam } from './lijnset';
+import { lettertype } from './lettertype';
 import { heeftGrofteWijzer, raakminimum, VELD_EEN_REGEL } from './raakmaat';
 
 /**
@@ -28,7 +31,7 @@ import { heeftGrofteWijzer, raakminimum, VELD_EEN_REGEL } from './raakmaat';
  */
 
 /**
- * De glyphs uit MaterialCommunityIcons die een pictogramknop mag dragen (QS8-912: de keuze van Quinten per knop).
+ * De glyphs uit de lijnset (`lijnset.ts`, QS8-1064) die een pictogramknop mag dragen (QS8-912: de keuze van Quinten per knop).
  * De lijst volgt de keuze van Quinten voor alle drie de PR's van QS8-912; een glyph die na de laatste PR nog geen
  * aanroeper heeft, gaat eruit. Een nieuwe glyph komt erbij met zijn eerste aanroeper.
  */
@@ -61,6 +64,8 @@ export const PICTOGRAMKNOP_GLYPHS = [
   'map-marker-off-outline',
   'share-variant-outline',
   'magnify',
+  // QS8-1064 (K53): sjablonen kregen een eigen pictogram; het vergrootglas is alleen nog zoeken.
+  'file-document-multiple-outline',
   'trophy-outline',
   'chart-line',
   'chat-outline',
@@ -85,7 +90,14 @@ export const PICTOGRAMKNOP_GLYPHS = [
   'hand-clap',
   'thumb-up-outline',
   'arm-flex-outline',
-] as const;
+  // QS8-1064 (K54): de hoofdknoppen die alleen tekst hadden, een voorstel per knop dat Quinten in de afdrukken beoordeelt.
+  'lifebuoy',
+  'format-list-checks',
+  'account-multiple-plus-outline',
+  'office-building-outline',
+  'flag-checkered',
+  'comment-question-outline',
+] as const satisfies readonly Lijnnaam[];
 
 export type PictogramknopGlyph = (typeof PICTOGRAMKNOP_GLYPHS)[number];
 
@@ -100,7 +112,7 @@ interface Props {
    * `accent`: de hoofdactie naast gewone symboolknoppen (de verstuurknop in de chat). Dezelfde omlijnde vorm, maar de
    * rand is de accentkleur van het palet; er komt geen eigen kleur bij en geen vulling (er is geen gevulde knop, QS8-897).
    */
-  readonly variant?: 'stil' | 'gevaar' | 'accent';
+  readonly variant?: 'stil' | 'gevaar' | 'accent' | 'primair';
   readonly disabled?: boolean;
   /**
    * De variant met tekst: het symbool staat links van een korte tekst. Het `accessibilityLabel` blijft verplicht en
@@ -127,15 +139,18 @@ interface Props {
 const GLYPHGROOTTE = 18;
 
 /** De kleuren per variant: `accent` is de stille knop met de accentkleur van het palet als rand. */
-function kleurenVan(c: ReturnType<typeof useTheme>['colors'], variant: 'stil' | 'gevaar' | 'accent') {
-  const k = knopkleuren(c, variant === 'accent' ? 'stil' : variant);
+function kleurenVan(c: ReturnType<typeof useTheme>['colors'], variant: 'stil' | 'gevaar' | 'accent' | 'primair') {
+  // ⚠️ `stil` is hier de omlijnde norm (`secundair`): een losse pictogramknop houdt zijn rand, ook nu de stille
+  //    tekstknop er sinds K02 geen meer heeft. `primair` is de gevulde hoofdknop (K02, K54).
+  if (variant === 'primair' || variant === 'gevaar') return knopkleuren(c, variant);
+  const k = knopkleuren(c, 'secundair');
   return variant === 'accent' ? { ...k, rand: c.accent } : k;
 }
 
 /** De vorm van één stand van de knop; apart van het component zodat dat onder de vijftig regels blijft (regel 15). */
 function knopStijl(o: {
   readonly theme: ReturnType<typeof useTheme>;
-  readonly variant: 'stil' | 'gevaar' | 'accent';
+  readonly variant: 'stil' | 'gevaar' | 'accent' | 'primair';
   readonly disabled: boolean;
   readonly actief: boolean;
   readonly pressed: boolean;
@@ -154,11 +169,14 @@ function knopStijl(o: {
       borderWidth: knopmaat.norm.borderWidth,
       minHeight: minimum ?? GLYPHGROOTTE + 12,
       minWidth: minimum ?? GLYPHGROOTTE + 12,
-      ...(o.metTekst ? { paddingHorizontal: knopmaat.norm.paddingHorizontal, gap: 8, flexDirection: 'row' as const } : {}),
+      // Met tekst even hoog als een tekstknop: de opvulling van `knopmaat.norm`, niet alleen een ondergrens (QS8-1064).
+      ...(o.metTekst
+        ? { paddingVertical: knopmaat.norm.paddingVertical, paddingHorizontal: knopmaat.norm.paddingHorizontal, gap: 8, flexDirection: 'row' as const }
+        : {}),
       ...(o.block ? { alignSelf: 'stretch' as const } : {}),
       backgroundColor: o.actief ? kleur.achtergrondActief : kleur.achtergrond,
       borderColor: o.actief || o.pressed ? kleur.randActief : kleur.rand,
-      opacity: o.disabled ? 0.55 : o.pressed ? 0.82 : 1,
+      opacity: o.disabled ? uitgeschakeldeDekking(o.variant, o.theme.dark) : o.pressed ? 0.82 : 1,
     },
     focusRing(o.theme, o.heeftFocus),
   ];
@@ -179,16 +197,10 @@ function Inhoud({ glyph, tekst, laden, kleur }: { readonly glyph: PictogramknopG
       {laden ? (
         <ActivityIndicator size="small" color={kleur} />
       ) : (
-        <MaterialCommunityIcons
-          name={glyph}
-          size={GLYPHGROOTTE}
-          color={kleur}
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-        />
+        <Lijnpictogram naam={glyph} size={GLYPHGROOTTE} color={kleur} />
       )}
       {tekst === undefined ? null : (
-        <Text style={{ color: kleur, fontSize: knopmaat.norm.fontSize, lineHeight: knopmaat.norm.lineHeight, letterSpacing: knopmaat.norm.letterSpacing }}>
+        <Text style={[lettertype(knopmaat.norm.gewicht), { color: kleur, fontSize: knopmaat.norm.fontSize, lineHeight: knopmaat.norm.lineHeight, letterSpacing: knopmaat.norm.letterSpacing }]}>
           {tekst}
         </Text>
       )}
@@ -240,6 +252,8 @@ export function Pictogramknop({
         knopStijl({ theme, variant, disabled: disabled || laden, actief: !(disabled || laden) && hover, pressed, heeftFocus, metTekst: tekst !== undefined, block, naastVeld })
       }
     >
+      {/* Uitgeschakeld in licht zonder verloop: zie `uitgeschakeldeDekking` (QS8-1064). */}
+      {variant === 'primair' && !((disabled || laden) && !theme.dark) ? <Knopvulling /> : null}
       <Inhoud glyph={glyph} tekst={tekst} laden={laden} kleur={kleur.tekst} />
     </Pressable>
   );

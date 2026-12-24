@@ -13,6 +13,7 @@ import {
 import { useAvatarKeuze } from '@/modules/auth/react';
 import { herinneringStandaard } from '@/modules/notifications';
 import { t } from '@/shared/i18n';
+import { toonNaam } from '@/shared/naam';
 import { afrondenMetInstap } from '@/schermen/onboarding';
 import { Stijltegels } from '@/schermen/uiterlijk';
 import { apparaatTijdzone, type Weekday } from '@/shared/time';
@@ -251,7 +252,7 @@ function OnboardingProfielFormulier() {
 
       {fout === null ? null : <Caption danger>{fout}</Caption>}
 
-      <Button variant="primair" block busy={bezig} onPress={() => void bewaar()}>
+      <Button symbool="check" variant="primair" block busy={bezig} onPress={() => void bewaar()}>
         {t('onboarding.klaar')}
       </Button>
     </Screen>
@@ -276,7 +277,7 @@ function Avatarkaart({
 
   return (
     <AvatarKeuze
-      naam={profiel.display_name}
+      naam={toonNaam(profiel.display_name)}
       avatarUrl={profiel.avatar_url}
       maxBytes={AVATAR_MAX_BYTES}
       bezig={keuze.bezig}

@@ -303,6 +303,15 @@ const REGISTER: Readonly<Record<string, Rij>> = {
       'Schrijft `is distinct from` in plaats van `<>`; geen archieftoets, want de ' +
       'goedkeuringspolicy die hij spiegelt heeft er ook geen.',
   },
+  groepsuitnodiging_geldig: {
+    nietInactief: 1,
+    alleenActief: 0,
+    archief: false,
+    open: false,
+    reden:
+      'Geldt deze uitnodiging nog (0442, QS8-1065)? De uitnodiger is nog lid. Archief en zichtbaarheid toetst hij via ' +
+      '`groep_kan_uitnodigen()`. Alleen intern: geen grant.',
+  },
   blokkade_met_groep: {
     nietInactief: 1,
     alleenActief: 0,

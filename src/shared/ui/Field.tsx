@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { Platform, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { t } from '../i18n';
-import { space, useTheme, voorbeeldtekstKleur, vorm } from '../theme';
+import { space, typeschaal, useTheme, voorbeeldtekstKleur, vorm } from '../theme';
 
 import { focusRing } from './a11y';
+import { lettertype } from './lettertype';
 import { Microfoon } from './Microfoon';
 import { heeftGrofteWijzer, raakminimum, VELD_EEN_REGEL, VELD_REGELHOOGTE } from './raakmaat';
 import { Pictogramknop } from './Pictogramknop';
@@ -158,11 +159,14 @@ function ruimteVoorOog() {
   return { paddingRight: Math.max(raakminimum(Platform.OS, heeftGrofteWijzer()) ?? 0, VELD_EEN_REGEL) };
 }
 
-/** Vulling, rand en tekst van het veld, met de raakmaat van een aanraakscherm (QS8-897). Een fout kleurt de rand. */
+/**
+ * Vulling, rand en tekst van het veld, met de raakmaat van een aanraakscherm (QS8-897). Een fout kleurt de rand.
+ * ⚠️ De rand is `veldRand` en niet `border` (QS8-1064, K56): `border` haalt 1,15 tot 1,55, `veldRand` 3:1 in elk palet.
+ */
 function veldKleur(c: ReturnType<typeof useTheme>['colors'], fout: boolean) {
   return {
     backgroundColor: c.panelDark,
-    borderColor: fout ? c.red : c.border,
+    borderColor: fout ? c.red : c.veldRand,
     color: c.text,
     minHeight: raakminimum(Platform.OS, heeftGrofteWijzer()),
   };
@@ -173,14 +177,16 @@ const styles = StyleSheet.create({
   // Het oog ligt rechts in het veld, verticaal gecentreerd (QS8-1063).
   omhulsel: { position: 'relative' },
   oog: { position: 'absolute', top: 0, bottom: 0, right: 0, justifyContent: 'center' },
-  // Exact het veld van de tracker (QS8-897, `index.css:1681-1700`): 14px, regelhoogte 1,3, padding 6/10; de hoek is die van het blok (QS8-1026).
+  // Het veld van de tracker (QS8-897, `index.css:1681-1700`), padding 6/10; de letter sinds QS8-1064 17 op 24; de hoek is die van het blok (QS8-1026).
   // Bij focus wordt de rand accentkleurig (`focusRing`). Geen 44 meer; op een aanraakscherm 32 (`raakmaat.ts`).
   veld: {
     borderWidth: 1,
     borderRadius: vorm.hoek,
     paddingVertical: space.veld.paddingVertical,
     paddingHorizontal: space.veld.paddingHorizontal,
-    fontSize: 14,
+    // QS8-1064 (K50): de maat `tekst` van de schaal (17). Ook: onder 16 zoomt Safari op iOS in bij elke tik.
+    fontSize: typeschaal.tekst.fontSize,
     lineHeight: VELD_REGELHOOGTE,
+    ...lettertype('400'),
   },
 });

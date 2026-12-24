@@ -9,7 +9,10 @@ import {
 } from '@/modules/buddies';
 import { useTeBeoordelen } from '@/modules/completions';
 import { GroepUitlegKaart, laadGroepenlijst, type Groepsectie } from '@/schermen/groep';
+import { KaartSignalen, signaallabels } from '@/schermen/groep/KaartSignalen';
+import { useKaartsignalen, type Kaartsignaal } from '@/schermen/groep/useKaartsignalen';
 import { AlleKlassementenKnop } from '@/schermen/klassementen';
+import { MijnUitnodigingen } from '@/schermen/uitnodigen';
 import { t } from '@/shared/i18n';
 import { space } from '@/shared/theme';
 import {
@@ -41,10 +44,12 @@ import { useVolgTaal } from '@/shared/i18n/react';
  *    beide lopen via de gebruiker zelf: vraag 2 van de weekafsluiting, en de knop
  *    "vraag je groep om hulp" van de Risico-radar.
  *
- * ⚠️ Deze lijst toont per groep alleen de naam en de huddledag. Bewust geen
- *    ledenaantal met een "3 van 5"-gevoel erbij en geen activiteitsindicator:
- *    "deze groep is stil" over een groep waar drie mensen in zitten, is een
- *    uitspraak over die drie mensen.
+ * ⚠️ Deze lijst toont per groep de naam en de huddledag, en sinds QS8-1065 (K35 A,
+ *    besluit Quinten 24-12, rij 101 van beslisdocument 002) als benoemde
+ *    verruiming de gezichten van de leden, "Nieuw in de chat" en "Applaus voor
+ *    jou". Alleen positief en alleen over wat je zelf nog niet zag. Nog altijd geen
+ *    ledenaantal met een "3 van 5"-gevoel erbij en niets over een stille groep of
+ *    wie nog niet bezig is: dat is een uitspraak over die paar mensen.
  */
 export default function GroepTab() {
   useVolgTaal();
@@ -54,6 +59,7 @@ export default function GroepTab() {
 
   const { data, loading, error, herlaad } = useAsync(() => laadGroepenlijst(), []);
   const groepen = data?.groepen;
+  const signalen = useKaartsignalen(groepen?.map((g) => g.id) ?? []);
 
   return (
     <Screen title={t('groepen.titel')} kop={<Paginakop titel={t('groepen.titel')} acties={<Kopacties toonAanmaken={groepen?.length !== 0} toonKlassementen={(groepen?.length ?? 0) > 0} />} />}>
@@ -66,6 +72,7 @@ export default function GroepTab() {
            uiteenlopen — de fout van 0032/0034 in schermvorm.
       */}
       <TeBeoordelenKaart stand={teBeoordelen} onOpen={() => router.push('/beoordelen')} />
+      <MijnUitnodigingen onAangenomen={herlaad} />
 
       <AsyncView
         loading={loading}
@@ -78,17 +85,19 @@ export default function GroepTab() {
           body: t('groepen.leeg_tekst'),
           // QS8-705: de lege staat draagt zelf de stap die erbij hoort. Zonder
           // deze knop stond "groep maken" onderaan, onder een lege vlakte.
-          action: { label: t('groepen.aanmaken'), onPress: () => router.push('/groep/nieuw') },
+          action: { symbool: 'plus', label: t('groepen.aanmaken'), onPress: () => router.push('/groep/nieuw') },
+          // K05 (QS8-1068): de tweede weg naar binnen als stille knop, in de lege staat zelf.
+          stilleActie: { label: t('groepen.heb_link'), onPress: () => router.push('/groep/deelnemen') },
         }}
       >
         {(lijst) => (
           <>
             {lijst.secties === null ? (
-            <Kaarten groepen={lijst.groepen} />
+            <Kaarten groepen={lijst.groepen} signalen={signalen} />
           ) : (
             <View style={styles.secties}>
               {lijst.secties.map((sectie) => (
-                <Sectie key={sectie.sleutel} sectie={sectie} />
+                <Sectie key={sectie.sleutel} sectie={sectie} signalen={signalen} />
               ))}
             </View>
             )}
@@ -96,18 +105,25 @@ export default function GroepTab() {
         )}
       </AsyncView>
 
-      <Groepsacties />
+      <Groepsacties metCode={groepen?.length !== 0} />
     </Screen>
   );
 }
 
 /** Zonder teamgroep: precies de lijst van vóór QS8-775, zonder koppen. */
-function Kaarten({ groepen }: { readonly groepen: readonly Lijstgroep[] }) {
+type Signalen = ReadonlyMap<string, Kaartsignaal>;
+
+function Kaarten({ groepen, signalen }: { readonly groepen: readonly Lijstgroep[]; readonly signalen: Signalen }) {
   const router = useRouter();
   return (
     <View style={styles.lijst}>
       {groepen.map((groep) => (
-        <GroepKaart key={groep.id} groep={groep} onOpen={() => router.push(`/groep/${groep.id}`)} />
+        <GroepKaart
+          key={groep.id}
+          groep={groep}
+          signaal={signalen.get(groep.id)}
+          onOpen={() => router.push(`/groep/${groep.id}`)}
+        />
       ))}
     </View>
   );
@@ -117,7 +133,7 @@ function Kaarten({ groepen }: { readonly groepen: readonly Lijstgroep[] }) {
  * Eén sectie van variant A: een kop en daaronder de kaarten, ongewijzigd (besluit 22-11: geen teambalk, geen tag, geen
  * beheerkaart). De kop noemt alleen de naam van je eigen organisatie; er komt niets over een ander lid bij.
  */
-function Sectie({ sectie }: { readonly sectie: Groepsectie }) {
+function Sectie({ sectie, signalen }: { readonly sectie: Groepsectie; readonly signalen: Signalen }) {
   const kop =
     sectie.soort === 'prive'
       ? t('groepen.sectie_prive')
@@ -127,7 +143,7 @@ function Sectie({ sectie }: { readonly sectie: Groepsectie }) {
   return (
     <View style={styles.lijst}>
       <Sectiekop>{kop}</Sectiekop>
-      <Kaarten groepen={sectie.groepen} />
+      <Kaarten groepen={sectie.groepen} signalen={signalen} />
     </View>
   );
 }
@@ -135,8 +151,10 @@ function Sectie({ sectie }: { readonly sectie: Groepsectie }) {
 /**
  * De symboolknoppen naast de paginatitel — QS8-1000.
  *
- * ⚠️ Groep maken is weg alleen als de lijst geladen is en leeg: dan staat hij in de lege staat. Tijdens laden en bij een
- *    fout blijft hij staan. De klassementen staan er alleen als er een groep is; of er klassementen zijn bepaalt de
+ * ⚠️ **"Nieuwe groep" is de gevulde hoofdknop van dit scherm** (QS8-1081, besluit Quinten 24-12-2026; K02 één per
+ *    scherm, K54 met "plus"). Hij was hier al als plus-symbool en is dezelfde actie gebleven, nu gevuld en met tekst.
+ *    Hij is weg alleen als de lijst geladen is en leeg: dan draagt de lege staat de gevulde knop "Groep aanmaken"
+ *    (K05), en twee gevulde knoppen op één scherm is wat K02 verbiedt. Tijdens laden en bij een fout blijft hij staan. De klassementen staan er alleen als er een groep is; of er klassementen zijn bepaalt de
  *    database, niet dit scherm. Mensen zoeken (QS8-231) blijft de derde weg naar binnen.
  */
 function Kopacties({ toonAanmaken, toonKlassementen }: { readonly toonAanmaken: boolean; readonly toonKlassementen: boolean }) {
@@ -145,7 +163,11 @@ function Kopacties({ toonAanmaken, toonKlassementen }: { readonly toonAanmaken: 
     <Knoppenrij>
       {toonKlassementen ? <AlleKlassementenKnop /> : null}
       <Pictogramknop glyph="magnify" accessibilityLabel={t('groepen.mensen_zoeken')} onPress={() => router.push('/mensen/zoek')} />
-      {toonAanmaken ? <Pictogramknop glyph="plus" accessibilityLabel={t('groepen.aanmaken')} onPress={() => router.push('/groep/nieuw')} /> : null}
+      {toonAanmaken ? (
+        <Button variant="primair" symbool="plus" onPress={() => router.push('/groep/nieuw')}>
+          {t('groepen.nieuw')}
+        </Button>
+      ) : null}
     </Knoppenrij>
   );
 }
@@ -154,14 +176,17 @@ function Kopacties({ toonAanmaken, toonKlassementen }: { readonly toonAanmaken: 
  * De knoppen onder de lijst. Los van `GroepTab`, want dat scherm zat op de
  * grens van regel 15 en QS8-705 voegde er regels aan toe.
  */
-function Groepsacties() {
+/** `metCode`: onwaar bij een lege lijst, want dan draagt de lege staat die knop al (K05). */
+function Groepsacties({ metCode }: { readonly metCode: boolean }) {
   const router = useRouter();
 
   return (
     <Knoppenrij>
-      <Button variant="secundair" onPress={() => router.push('/groep/deelnemen')}>
-        {t('groepen.heb_code')}
-      </Button>
+      {metCode ? (
+        <Button variant="secundair" onPress={() => router.push('/groep/deelnemen')}>
+          {t('groepen.heb_code')}
+        </Button>
+      ) : null}
       <Button variant="stil" onPress={() => router.push('/groep/ontdek')}>
         {t('groepen.ontdekken')}
       </Button>
@@ -175,13 +200,15 @@ function Groepsacties() {
 //    een `undefined` waar het type een `string` beloofde.
 function GroepKaart({
   groep,
+  signaal,
   onOpen,
 }: {
   readonly groep: Lijstgroep;
+  readonly signaal: Kaartsignaal | undefined;
   readonly onOpen: () => void;
 }) {
   return (
-    <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={groep.name}>
+    <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={[groep.name, ...signaallabels(signaal)].join(', ')}>
       <Card>
         <Kaartkop symbool="groep">{groep.name}</Kaartkop>
 
@@ -207,6 +234,7 @@ function GroepKaart({
             ? t('groepen.huddledag_vandaag')
             : t('groepen.huddledag', { dag: huddledagLabel(groep.huddle_day) })}
         </Caption>
+        <KaartSignalen signaal={signaal} />
       </Card>
     </Pressable>
   );

@@ -3,9 +3,10 @@ import { Appearance, Platform, Pressable, StyleSheet, Text, View } from 'react-n
 
 import { reportError } from '../../lib/observability';
 import { t } from '../i18n';
-import { space, vorm } from '../theme/tokens';
+import { space, typeschaal, vorm } from '../theme/tokens';
 import { themeFor } from '../theme/themes';
 
+import { lettertype } from './lettertype';
 import { heeftGrofteWijzer, raakminimum } from './raakmaat';
 import { beginStand, naFout, naHerstel, naPadwissel, type VangnetStand } from './vangnet';
 
@@ -92,8 +93,8 @@ function RootFoutstaat({ onHerstel }: { readonly onHerstel: () => void }) {
 const styles = StyleSheet.create({
   scherm: { flex: 1, justifyContent: 'center', padding: space.shell },
   blok: { gap: space.blokGap, width: '100%', maxWidth: 620, alignSelf: 'center', alignItems: 'flex-start' },
-  kop: { fontSize: 22, fontWeight: '700' },
-  tekst: { fontSize: 15, lineHeight: 22 },
+  kop: { ...typeschaal.kop, ...lettertype('700') },
+  tekst: { ...typeschaal.tekst, ...lettertype('400') },
   knop: {
     borderWidth: 1,
     borderRadius: vorm.hoek,
@@ -102,5 +103,5 @@ const styles = StyleSheet.create({
     paddingVertical: space.blokGap,
     paddingHorizontal: space.shell,
   },
-  knopTekst: { fontSize: 15, fontWeight: '600' },
+  knopTekst: { ...typeschaal.knop, ...lettertype('600') },
 });

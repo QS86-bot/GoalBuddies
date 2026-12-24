@@ -12,6 +12,8 @@ export {
   type Uitkomst,
 } from './api';
 
+export { neemAfscheid } from './afscheid';
+
 export { BEVESTIG_WACHTTIJD_MS, bevestigWachttijd, opnieuwVersturen } from './aanmeldbevestiging';
 
 export { OAUTH_GOOGLE_VLAG, oauthProviders } from './oauth-aanbod';
@@ -37,6 +39,7 @@ export { moetSynchroniseren } from './tijdzonesync-regel';
 
 export {
   fetchProfiel,
+  heeftNaam,
   isOnboarded,
   rondOnboardingAf,
   updateProfiel,
@@ -83,3 +86,4 @@ export {
   type Herstelsignaal,
   type Herstelstand,
 } from './wachtwoordherstel';
+export { useLinksignaal } from './linksignaal';

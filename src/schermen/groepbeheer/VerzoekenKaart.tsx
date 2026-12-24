@@ -4,7 +4,7 @@ import { useProfiel } from '@/modules/auth';
 import { beslisVerzoek, fetchOpenstaandeVerzoeken, type Verleden } from '@/modules/buddies';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { toonKlokDatum, type TimeZone } from '@/shared/time';
-import { Body, Button, Caption, Card, Sectie, useAsync, Knoppenrij } from '@/shared/ui';
+import { Blokfout, Body, Button, Caption, Card, Sectie, useAsync, Knoppenrij } from '@/shared/ui';
 
 import type { BeheerContext } from './context';
 
@@ -59,21 +59,6 @@ function useVerzoeken({ groep, meldingen }: BeheerContext) {
 }
 
 /**
- * ⚠️ Een mislukte lading is geen lege lijst (onwrikbare regel 16): zonder deze regel stond er bij een storing "geen
- *    aanvragen" terwijl er wel aanvragen kunnen zijn.
- */
-function Fout({ onRetry }: { readonly onRetry: () => void }) {
-  return (
-    <>
-      <Caption danger>{t('laden.kop_mislukt')}</Caption>
-      <Button symbool="refresh" variant="stil" onPress={onRetry}>
-        {t('laden.opnieuw')}
-      </Button>
-    </>
-  );
-}
-
-/**
  * ⚠️ **Deze kaart staat er ook als de groep niet meer vindbaar is.** Wie zich verbergt houdt de aanvragen die al binnen
  *    waren, en dat staat in de bevestigingstekst. Zou de kaart met de schakelaar meeverdwijnen, dan is die belofte niet
  *    waar te maken.
@@ -89,7 +74,8 @@ export function VerzoekenKaart({ ctx }: { readonly ctx: BeheerContext }) {
   return (
     <Card>
       <Sectie kop={t('ontdek.verzoeken_titel')} hulp={t('ontdek.verzoeken_uitleg')}>
-        {aanvragen.error === null ? null : <Fout onRetry={aanvragen.herlaad} />}
+        {/* ⚠️ Een mislukte lading is geen lege lijst (regel 16): anders leest een storing als nul aanvragen. */}
+        {aanvragen.error === null ? null : <Blokfout kop={t('laden.kop_mislukt')} onOpnieuw={aanvragen.herlaad} />}
         {aanvragen.error === null && !aanvragen.loading && verzoeken.length === 0 ? (
           <Caption>{t('ontdek.verzoeken_leeg')}</Caption>
         ) : null}
@@ -100,7 +86,7 @@ export function VerzoekenKaart({ ctx }: { readonly ctx: BeheerContext }) {
             <EerderLid eerder={verzoek.eerder} tz={profiel?.tz ?? null} />
             <Body muted>{verzoek.bericht ?? t('ontdek.zonder_bericht')}</Body>
             <Knoppenrij>
-              <Button variant="primair" busy={bezig} onPress={() => void beslis(verzoek.id, 'accepted')}>
+              <Button symbool="check" variant="primair" busy={bezig} onPress={() => void beslis(verzoek.id, 'accepted')}>
                 {t('ontdek.aannemen')}
               </Button>
               <Button variant="stil" busy={bezig} onPress={() => void beslis(verzoek.id, 'declined')}>

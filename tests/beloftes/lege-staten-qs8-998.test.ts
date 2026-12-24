@@ -29,6 +29,7 @@ const ZONDER: Readonly<Record<string, string>> = {
   'commitmentspoor.leeg_titel': 'een stuk binnen de kaart van de straf',
   'deadlineverzoek.leeg_titel': 'de kaart "meer tijd" heeft al een rondje',
   'koppel.geen_doel_titel': 'de kaart "doel delen" heeft al een rondje',
+  'doelscherm.buddyzoek_geen': 'de kaart Buddy zoeken heeft al een rondje',
   'delen.blok_kop': 'het blok "Gedeeld in deze groep" heeft al een rondje',
   'demping.titel': 'de kaart "Groep dempen" heeft al een rondje',
   'teamdoel.afronden_kop': 'een stuk binnen de kaart Afronden',
@@ -38,6 +39,8 @@ const ZONDER: Readonly<Record<string, string>> = {
   'belofte.geen_getuige_titel': 'niet leeg maar een stap die eerst moet (besluit Quinten 22-12-2026)',
   'porren.instelling_titel': 'komt niet voor: een antwoord is er altijd (`isEmpty` geeft `false`)',
   'gevoelig.vraag': 'nooit getoond: de AI-poort zet isEmpty op false, geen antwoord is de vraag zelf (QS8-974)',
+  'groepsuitnodiging.leeg_titel': 'een stuk binnen de kaart van de groepskeuze op een profiel',
+  'groepsuitnodiging.inbox_leeg_titel': 'een stuk binnen de kaart met uitnodigingen',
 };
 
 interface Legestaat {
@@ -86,9 +89,10 @@ describe('elke lege staat in de app', () => {
         .map((f) => zonderCommentaar(readFileSync(join(WORTEL, map, f), 'utf8'))),
     );
     const plekken = bronnen.reduce((n, b) => n + (b.match(/\bempty=\{|<EmptyState\b/g) ?? []).length, 0);
-    // Drie plekken kiezen uit twee lege staten: het Beloftescherm, de groepstaken van een teamgroep (QS8-1013), en het
-    // herstelscherm: een verlopen link of geen link (QS8-1059).
-    expect(staten.length).toBe(plekken + 3);
+    // Vier plekken kiezen uit twee lege staten: het Beloftescherm, de groepstaken van een teamgroep (QS8-1013), en het
+    // herstelscherm: een verlopen link of geen link (QS8-1059). Een vierde: de weekdoelen op Vandaag, zonder een enkel
+    // doel of zonder weekdoel (QS8-1068, K05).
+    expect(staten.length).toBe(plekken + 4);
   });
 
   it('kiest een symbool of staat in het register', () => {
