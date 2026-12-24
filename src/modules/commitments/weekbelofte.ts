@@ -142,7 +142,7 @@ export function lopendeWeekbelofte<C extends AanbodCommitment>(beloftes: readonl
  *
  * ⚠️ **Dezelfde twee standen als de weigering in 0314**: een weekbelofte op `set` of `due`. Elke stand
  *    heeft een eigen zin (besluit Quinten, 24-12-2026). `due` gaat voor: uit `due` komt een weekbelofte
- *    niet meer, dus dan is "zolang die loopt" te weinig gezegd.
+ *    in de app niet meer (alleen via `herstel_stuurloze_straf()`, waar voor een belofte geen knop voor is).
  */
 export function strafNaastBelofte(
   beloftes: readonly AanbodCommitment[],
