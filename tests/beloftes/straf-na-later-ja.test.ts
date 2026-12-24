@@ -191,7 +191,8 @@ describe('een weekbelofte krijgt haar eigen woorden en haar eigen intrekstap', (
   it('zegt weekbelofte en niet straf, en trekt in met de tekst van de belofte', async () => {
     const scherm = await toon(BELOFTE);
     expect(scherm.tekst()).toContain(t('strafvraag.belofte.kop'));
-    expect(scherm.tekst()).not.toMatch(/\bstraf\b/);
+    // QS8-1067: "straf" staat sinds K64 nergens meer in de tekst, dus toets de sleutels van de doelstraf zelf.
+    for (const k of ['strafvraag.straf.kop', 'strafvraag.straf.intrekken'] as const) expect(scherm.tekst()).not.toContain(t(k));
     await kies(t('strafvraag.belofte.intrekken'));
     expect(scherm.tekst()).toContain(t('belofte.intrekken_gevolg'));
     await scherm.klik(t('belofte.intrekken_ja'));

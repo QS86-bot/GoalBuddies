@@ -158,7 +158,7 @@ describe('de zinnen zelf', () => {
     // domeinregel 7, en de toon is er een acceptatiecriterium.
     const tekst = systeemberichtTekst(invoer({ system_event: 'commitment_due' }));
 
-    expect(tekst).toContain('zelf heeft ingesteld');
+    expect(tekst).toContain('zelf heeft vastgelegd');
     expect(tekst).not.toMatch(/!|gefaald|mislukt|helaas|niet gehaald/i);
   });
 

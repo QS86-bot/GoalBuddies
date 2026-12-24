@@ -53,6 +53,7 @@ const MAG: Record<string, string> = {
   'chatfoto.weghalen': 'haalt een bijlage uit het voorbeeld voordat er iets verstuurd is (QS8-912)',
   'chatdoc.weghalen': 'idem',
   'bewijsfoto.weghalen': 'idem, bij het bewijs van een weekdoel',
+  'groepen.beoordelen': 'heet sinds QS8-1067 (K66) "Bevestigen", maar opent alleen de wachtrij: de knop zelf bevestigt niets',
 };
 
 interface Knop {

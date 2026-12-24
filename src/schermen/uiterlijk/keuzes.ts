@@ -1,4 +1,4 @@
-import type { Dichtheid, Kleurvariant, Stijl, Weergave } from '@/modules/uiterlijk';
+import type { Kleurvariant, Stijl, Weergave } from '@/modules/uiterlijk';
 import { t } from '@/shared/i18n';
 import type { Optie } from '@/shared/ui';
 
@@ -33,13 +33,6 @@ export function weergaveOpties(): readonly Optie<Weergave>[] {
     { waarde: 'donker', label: t('uiterlijk.weergave_donker') },
     { waarde: 'licht', label: t('uiterlijk.weergave_licht') },
     { waarde: 'systeem', label: t('uiterlijk.weergave_systeem') },
-  ];
-}
-
-export function dichtheidOpties(): readonly Optie<Dichtheid>[] {
-  return [
-    { waarde: 'ruim', label: t('uiterlijk.dichtheid_ruim') },
-    { waarde: 'compact', label: t('uiterlijk.dichtheid_compact') },
   ];
 }
 
