@@ -171,6 +171,10 @@ const SLEUTELS_VOOR_DE_SPLITSING: readonly string[] = [
   'delen.vooraf_mislukt',
   // QS8-1053, bewust erbij: tekst A onder een week die niet vanzelf goedgekeurd wordt (besluit Quinten 23-12-2026).
   'vandaag.wachtend_zonder_termijn',
+  // QS8-1067, bewust erbij: de getuigenkaart vraagt om een vriendelijke herinnering (K25), en een plafond zonder buddy
+  // wijst met één knop naar een groep (K24).
+  'getuigenis.herinner',
+  'weekdoel.delen_met_groep',
   // QS8-1062, bewust erbij: de drie zones, de huddledagkaart en het duwtje.
   'vandaag.zone_nu',
   'vandaag.zone_week',

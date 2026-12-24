@@ -122,7 +122,8 @@ export function rangeState(input: {
     const ceiling = achieved === 'ceiling';
     return {
       hidden: false,
-      tone: status === 'pending' ? 'pending' : 'progress',
+      // K24 (QS8-1067): niemand die kan bevestigen is geen waarschuwing. Je hebt iets gehaald, dus de succeskleur.
+      tone: status === 'pending' && !(viewer === 'owner' && zonderBeoordelaar === true) ? 'pending' : 'progress',
       fill: ceiling ? 1 : hasFloor ? FLOOR_MARK : 1,
       label: labelFor(achieved, hasFloor, status === 'pending', viewer === 'owner' ? { bevestigingen, zelfBevestigd, zonderBeoordelaar } : {}),
       awaitingApproval: status === 'pending',

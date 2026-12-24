@@ -60,18 +60,18 @@ export function GetuigenisBlok({ getuigenissen }: { readonly getuigenissen: read
   return (
     <Card>
       <Sectie symbool="getuigenis" kop={t('getuigenis.titel')} hulp={t('getuigenis.uitleg')}>
-
-        {getuigenissen.map((g) => (
-          <Card nested key={g.id}>
-            <Subheading>
-              {t('getuigenis.van', { naam: g.eigenaar_naam || t('commitment.begunstigde.naamloos') })}
-            </Subheading>
-            <Body>{g.body}</Body>
-            <Caption>
-              {g.status === 'resolved' ? t('getuigenis.afgehandeld') : t('getuigenis.verschuldigd')}
-            </Caption>
-          </Card>
-        ))}
+        {getuigenissen.map((g) => {
+          // K25 (QS8-1067): de kaart leest als een afspraak, niet als een incasso.
+          const naam = g.eigenaar_naam || t('commitment.begunstigde.naamloos');
+          const afgehandeld = g.status === 'resolved';
+          return (
+            <Card nested key={g.id}>
+              <Body>{t('getuigenis.van', { naam, tekst: g.body })}</Body>
+              {afgehandeld ? null : <Body muted>{t('getuigenis.herinner', { naam })}</Body>}
+              <Caption>{afgehandeld ? t('getuigenis.afgehandeld') : t('getuigenis.verschuldigd')}</Caption>
+            </Card>
+          );
+        })}
       </Sectie>
     </Card>
   );

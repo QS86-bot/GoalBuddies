@@ -133,8 +133,11 @@ async function toon(o: {
   db.koppelingFout = o.fout ?? false;
   const scherm = await renderScherm(Scherm);
   for (let i = 0; i < 4; i += 1) await scherm.wacht();
+  laatste = scherm;
   return scherm.tekst();
 }
+let laatste: Awaited<ReturnType<typeof renderScherm>> | null = null;
+const knoppen = () => laatste?.knoppen() ?? [];
 
 const NIEMAND = () => t('weekdoel.niemand_kan_goedkeuren', { wat: t('weekdoel.plafond_gehaald') });
 const wacht = (wat: string) => t('weekdoel.wacht_op_buddy', { wat });
@@ -206,11 +209,23 @@ describe('vloer en "Gehaald" zonder beoordelaar (QS8-1035, V1a en V2a)', () => {
   it('vloer met een buddy: blijft wacht op je buddy', async () => {
     const tekst = await toon({ status: 'pending', niveau: 'floor', koppelingen: [groep('active', [['ik', 'active'], ['jij', 'active']])] });
     expect(tekst).toContain(wacht(t('weekdoel.vloer_gehaald')));
-    expect(tekst).not.toContain(': niemand kan nu goedkeuren');
+    expect(tekst).not.toContain(niemand(''));
   });
 
   it('een goedgekeurde week: geen woord over goedkeuren', async () => {
     const tekst = await toon({ status: 'approved', niveau: 'ceiling', koppelingen: [] });
-    expect(tekst).not.toContain(': niemand kan nu goedkeuren');
+    expect(tekst).not.toContain(niemand(''));
+  });
+});
+
+describe('plafond gehaald zonder buddy: één knop naar een groep (QS8-1067, K24)', () => {
+  it('zonder buddy staat er precies één knop "Delen met een groep"', async () => {
+    await toon({ status: 'pending', niveau: 'ceiling', koppelingen: [] });
+    expect(knoppen().filter((k) => k === t('weekdoel.delen_met_groep'))).toHaveLength(1);
+  });
+
+  it('met een buddy is die knop er niet', async () => {
+    await toon({ status: 'pending', niveau: 'ceiling', koppelingen: [groep('active', [['ik', 'active'], ['jij', 'active']])] });
+    expect(knoppen()).not.toContain(t('weekdoel.delen_met_groep'));
   });
 });
