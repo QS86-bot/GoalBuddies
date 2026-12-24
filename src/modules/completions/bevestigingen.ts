@@ -1,4 +1,3 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 
 import { reportError } from '../../lib/observability';
@@ -48,10 +47,7 @@ const rijenSchema = z.array(
 export async function fetchBevestigingen(weekdoelIds: readonly string[]): Promise<readonly Bevestiging[]> {
   if (weekdoelIds.length === 0) return [];
 
-  // ⚠️ Typebrug: 0439 staat nog niet op productie, dus de functie staat nog niet in `database.types.ts`, en dat bestand
-  //    werk je niet met de hand bij (QS8-569). Na de uitrol `npm run types:db`, deze cast weg en de ingang uit
-  //    `tests/beloftes/typebrug-register.ts`. Tot dan toetst `rijenSchema` de rijen.
-  const { data, error } = await (supabase() as unknown as SupabaseClient).rpc('bevestigingen_van_mijn_weken', {
+  const { data, error } = await supabase().rpc('bevestigingen_van_mijn_weken', {
     p_weekly_goal_ids: weekdoelIds.slice(0, BEVESTIGINGEN_PER_VERZOEK),
   });
   if (error) {

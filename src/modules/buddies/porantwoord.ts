@@ -1,4 +1,3 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 
 import { reportError } from '../../lib/observability';
@@ -15,10 +14,7 @@ import { metGetekendeAvatars } from '../auth/avatar';
  *
  * ⚠️ **Deze module is niet de grens.** Wie mag antwoorden en wie het antwoord leest, beslissen `beantwoord_por()` en
  *    `mijn_porantwoorden()` (migratie 0445). `nu_niet` blijft vaag, net als bij `por()`.
- *
- * TODO(types): de RPC's van 0445 staan nog niet in de gegenereerde typen; tot de uitrol controleert Zod het antwoord.
  */
-const rpcDb = (): SupabaseClient => supabase() as unknown as SupabaseClient;
 
 export const PORANTWOORDEN = ['ik_ga_ervoor', 'bedankt'] as const;
 export type Porantwoord = (typeof PORANTWOORDEN)[number];
@@ -36,7 +32,7 @@ export type MijnPorantwoord = Omit<z.infer<typeof antwoordSchema>, 'display_name
 export type AntwoordUitkomst = { readonly ok: true } | { readonly ok: false; readonly melding: string };
 
 export async function beantwoordPor(id: string, antwoord: Porantwoord): Promise<AntwoordUitkomst> {
-  const { data, error } = await rpcDb().rpc('beantwoord_por', { p_id: id, p_antwoord: antwoord });
+  const { data, error } = await supabase().rpc('beantwoord_por', { p_id: id, p_antwoord: antwoord });
   if (error) {
     reportError(new Error('Een por-antwoord mislukte'), 'buddies.beantwoordPor', { code: error.code ?? null });
     return { ok: false, melding: t('porren.mislukt') };
@@ -47,7 +43,7 @@ export async function beantwoordPor(id: string, antwoord: Porantwoord): Promise<
 
 /** De antwoorden op porren die jij gaf. Werpt bij een fout. */
 export async function fetchMijnPorantwoorden(): Promise<readonly MijnPorantwoord[]> {
-  const { data, error } = await rpcDb().rpc('mijn_porantwoorden');
+  const { data, error } = await supabase().rpc('mijn_porantwoorden');
   if (error) {
     reportError(new Error('Een por-aanroep mislukte'), 'buddies.fetchMijnPorantwoorden', { code: error.code ?? null });
     throw new Error(t('porren.laden_mislukt'));
