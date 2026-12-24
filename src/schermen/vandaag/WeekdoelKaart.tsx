@@ -10,6 +10,7 @@ import {
   isZelfBevestigd,
   rondAf,
   vinkDagAf,
+  type Bevestiging as Weekbevestiging,
   type Bewijseis,
 } from '@/modules/completions';
 import { useBewijsfotokeuze } from '@/modules/completions/react';
@@ -43,16 +44,21 @@ import {
   useAsyncMetTerugval,
   useVieringenAan,
   Viering,
+  useWeekViering,
+  weekTitel,
   weekdoelActies,
   type WeeklyGoalStatus,
 } from '@/shared/ui';
 
+import { Bevestigd } from './Bevestigd';
 import { DeelLater, DeelVooraf, useDeelVooraf } from './WeekDelen';
 import { GEEN_VRAGEN, STANDAARD_BEWIJSEIS } from './constanten';
 import { styles } from './stijlen';
 
 type KaartProps = {
   readonly weekdoel: Weekdoel;
+  /** De reeks die de viering mag noemen, of `null` als hij deze week nog niet meetelt — QS8-1066, K08. */
+  readonly reeks?: number | null;
   /**
    * De categorie van het bovenliggende doel — besluit A48, voor de weektip.
    *
@@ -86,6 +92,8 @@ type KaartProps = {
    * ⚠️ `false` is de normale stand en ook wat een mislukte ophaal geeft: dan staat er het bestaande label.
    */
   readonly zelfBevestigd: boolean;
+  /** Wie deze week bevestigde — QS8-1065 (K07), uit `useBevestigingen()`. Ontbreekt bij een week die nog wacht. */
+  readonly bevestigdDoor?: readonly Weekbevestiging[] | undefined;
   /**
    * Wat er voor deze week is ingediend — QS8-1016. Verplicht, zodat een tweede plek die deze kaart neerzet hem niet
    * kan vergeten.
@@ -439,6 +447,10 @@ export function WeekdoelKaart(p: KaartProps) {
   const { aan: vieringenAan } = useVieringenAan();
   const k = useKaart(p);
   const { weekdoel } = p;
+  const weekViering = useWeekViering(
+    weekdoel.cycle_start_date,
+    weekdoel.status === 'approved' && magVieren({ aan: vieringenAan, alGezien: gevierd }),
+  );
 
   // Het bevestigingsblok vervangt de kaart zolang het openstaat: twee schermen
   // met knoppen tegelijk maakt onduidelijk waar de vraag over gaat.
@@ -454,16 +466,22 @@ export function WeekdoelKaart(p: KaartProps) {
            groep die goedkeuring heeft uitgezet (QS8-926) zet de database de
            week zelf op `approved`; dan telt hij echt en mag het feestje.
 
-        ⚠️ `gevierd` zorgt dat het één keer gebeurt en niet bij elke render van
-           een week die al goedgekeurd is. Het is bewust componentstate en geen
-           opslag: het feestje hoort bij dit bezoek aan het scherm.
+        ⚠️ Hoogstens één keer per eigen week, en dat onthoudt het toestel
+           (QS8-1066, K08, besluit Quinten 24-12-2026): `useWeekViering()`.
+           Daarvóór vierde elk bezoek aan Vandaag elke goedgekeurde week opnieuw.
+           `gevierd` ruimt het moment op als het voorbij is.
       */}
-      {weekdoel.status === 'approved' && magVieren({ aan: vieringenAan, alGezien: gevierd }) ? (
-        <Viering soort={p.zelfBevestigd ? 'zelfbevestigd' : 'weekdoel'} onKlaar={() => setGevierd(true)} />
+      {weekViering ? (
+        <Viering
+          soort={p.zelfBevestigd ? 'zelfbevestigd' : 'weekdoel'}
+          titel={weekTitel(weekdoel.cycle_start_date, p.reeks ?? null)}
+          onKlaar={() => setGevierd(true)}
+        />
       ) : null}
 
       <KaartKop p={p} k={k} />
       {k.teltMeteen ? <Caption>{t('goedkeuring.telt_meteen')}</Caption> : null}
+      {weekdoel.status === 'approved' ? <Bevestigd rijen={p.bevestigdDoor ?? []} /> : null}
 
       <RitmeBlok p={p} k={k} />
       <WeekTip p={p} />

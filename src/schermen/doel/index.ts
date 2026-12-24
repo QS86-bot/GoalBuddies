@@ -9,3 +9,4 @@ export { PlanGevoeligheidsVraag, type Gevoeligheid } from './PlanGevoeligheidsVr
 export { Dagenkeuze, meldingBijKeuze, NIETS_GEKOZEN, useVerplichteDagen } from './Dagenkeuze';
 export { BuddyzoekRegel } from './BuddyzoekRegel';
 export { buddyzoekregelSleutel } from './regelsleutel';
+export { MomentViering, useMoment, type Moment } from './Moment';

@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 
+import { t as vertaal } from '../i18n';
 import { radius, space, useTheme, vorm } from '../theme';
 
 import { useReducedMotion } from './a11y';
 import { bewegingsDuur } from './beweging';
+import { Button } from './Button';
 import { Body, Subheading } from './Text';
-import { aantalDeeltjes, viering, type VieringSoort } from './vieringen';
+import { aantalDeeltjes, stipPlek, viering, type StipPlek, type VieringSoort } from './vieringen';
 
 /**
  * Het feestelijke moment — QS8-76.
@@ -27,12 +29,22 @@ interface Props {
   readonly soort: VieringSoort;
   /** Wordt aangeroepen als het moment voorbij is, zodat het scherm hem opruimt. */
   readonly onKlaar: () => void;
+  /** Een titel in plaats van de vaste — QS8-1066, K08: de weekviering wisselt per week (`weekTitel()`). */
+  readonly titel?: string;
+  /**
+   * Kwam er bij deze handeling een prestatie bij, dan de knop ernaar — QS8-1066, K08.
+   *
+   * ⚠️ **Zonder getal**: geen XP, geen punten, geen naam van de badge. Alleen dát er een is en waar je hem ziet.
+   * ⚠️ Met deze regel verdwijnt de viering niet vanzelf: een knop die wegvalt terwijl je erop wilt drukken is geen knop.
+   */
+  readonly onPrestatie?: (() => void) | undefined;
 }
 
-export function Viering({ soort, onKlaar }: Props) {
+export function Viering({ soort, onKlaar, titel, onPrestatie }: Props) {
   const theme = useTheme();
   const reduced = useReducedMotion();
   const v = viering(soort);
+  const blijft = onPrestatie !== undefined;
 
   // ⚠️ Via `useState` met een lazy initializer en niet via `useRef(...).current`.
   //    Dat laatste is een ref aanraken tijdens render, en dat is onveilig zodra
@@ -64,9 +76,10 @@ export function Viering({ soort, onKlaar }: Props) {
       useNativeDriver: true,
     }).start();
 
+    if (blijft) return undefined;
     const t = setTimeout(() => klaar.current(), v.duurMs);
     return () => clearTimeout(t);
-  }, [vervaging, reduced, v.duurMs]);
+  }, [vervaging, reduced, v.duurMs, blijft]);
 
   return (
     <Animated.View
@@ -83,33 +96,53 @@ export function Viering({ soort, onKlaar }: Props) {
     >
       {/*
         De "deeltjes" zijn stipjes in het goud van het stelsel — geen
-        regenboogconfetti. Uitsluitend Q-Projects-kleuren (CLAUDE.md).
+        regenboogconfetti. Sinds QS8-1066 (K08) alleen in de rand, nooit over de tekst.
       */}
       {deeltjes === 0 ? null : (
-        <View style={styles.stipjes} pointerEvents="none" accessibilityElementsHidden>
+        <View style={styles.stipjes} pointerEvents="none" accessibilityElementsHidden testID="viering-stipjes">
           {Array.from({ length: deeltjes }, (_, i) => (
             <View
               key={i}
               style={[
                 styles.stip,
-                {
-                  backgroundColor: i % 2 === 0 ? theme.colors.accent : theme.colors.accentDim,
-                  // Een vaste spreiding op de index: geen willekeur, want dan
-                  // springt het patroon bij elke render.
-                  left: `${(i * 97) % 100}%`,
-                  top: `${(i * 37) % 100}%`,
-                },
+                plekStijl(stipPlek(i)),
+                { backgroundColor: i % 2 === 0 ? theme.colors.accent : theme.colors.accentDim },
               ]}
             />
           ))}
         </View>
       )}
 
-      <Subheading>{v.titel}</Subheading>
+      <Subheading>{titel ?? v.titel}</Subheading>
       <Body muted>{v.tekst}</Body>
+      {onPrestatie === undefined ? null : (
+        <View style={styles.prestatie}>
+          <Body muted>{vertaal('viering.prestatie')}</Body>
+          <Button variant="link" onPress={onPrestatie}>
+            {vertaal('viering.prestatie_bekijken')}
+          </Button>
+        </View>
+      )}
     </Animated.View>
   );
 }
+
+/** Een stip op twee pixels van zijn rand, en een vaste plek erlangs. */
+function plekStijl(p: StipPlek) {
+  const langs = `${p.langs}%` as const;
+  switch (p.kant) {
+    case 'boven':
+      return { top: RAND, left: langs };
+    case 'onder':
+      return { bottom: RAND, left: langs };
+    case 'links':
+      return { left: RAND, top: langs };
+    case 'rechts':
+      return { right: RAND, top: langs };
+  }
+}
+
+const RAND = 3;
 
 const styles = StyleSheet.create({
   kader: {
@@ -123,5 +156,6 @@ const styles = StyleSheet.create({
   // Geen `StyleSheet.absoluteFillObject`: die staat niet in de typedefinities
   // van deze RN-versie. Vier nullen doen exact hetzelfde.
   stipjes: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
+  prestatie: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space.blokGap - 8 },
   stip: { position: 'absolute', width: 4, height: 4, borderRadius: radius.sm, opacity: 0.5 },
 });

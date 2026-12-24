@@ -3,6 +3,8 @@
  * parsers, zonder netwerk en zonder React Native, zodat ze met de hand te
  * voeden zijn (`profiel.test.ts`). De aanroepen staan in `profiel.ts`.
  */
+import { toonNaam } from '@/shared/naam';
+
 export const PROFIEL_TABS_ANDER = ['voltooiingen', 'groepen'] as const;
 export const PROFIEL_TABS_EIGEN = [
   'voltooiingen',
@@ -83,10 +85,11 @@ export function leesProfiel(data: unknown): LidProfiel | null {
   if (!Array.isArray(data) || data.length !== 1) return null;
   const rij: unknown = data[0];
   if (!isRecord(rij)) return null;
-  if (typeof rij.id !== 'string' || typeof rij.display_name !== 'string') return null;
+  if (typeof rij.id !== 'string') return null;
+  // ⚠️ QS8-1074: een groepsgenoot zonder naam is een geldig profiel, geen lege uitkomst.
   return {
     userId: rij.id,
-    naam: rij.display_name,
+    naam: toonNaam(typeof rij.display_name === 'string' ? rij.display_name : null),
     avatarUrl: typeof rij.avatar_url === 'string' ? rij.avatar_url : null,
     benIk: rij.ben_ik === true,
   };

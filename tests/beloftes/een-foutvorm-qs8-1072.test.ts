@@ -64,6 +64,7 @@ const EIGEN_VORM: readonly Rij[] = [
   { bestand: 'app/doel/weekdoelen/[id].tsx', vorm: 'opnieuw', sleutel: 'weekcoach.opnieuw', aantal: 2, reden: COACH },
   { bestand: 'app/groep/ontdek.tsx', vorm: 'laadzin', sleutel: 'ontdek.laden_mislukt', aantal: 1, reden: MEER },
   { bestand: 'app/groep/taken/[id].tsx', vorm: 'laadzin', sleutel: 'groepstaken.laden_mislukt', aantal: 1, reden: MEER },
+  { bestand: 'src/schermen/feedback/BeheerderFeedback.tsx', vorm: 'laadkop', sleutel: 'laden.mislukt', aantal: 1, reden: `${MEER} (QS8-1065, kwam in batch R4b naast QS8-1072)` },
   { bestand: 'src/schermen/groep/DempGroep.tsx', vorm: 'laadzin', sleutel: 'demping.laden_mislukt', aantal: 1, reden: DODE_LEGE },
   { bestand: 'src/schermen/groep/GroepsDagzetten.tsx', vorm: 'laadzin', sleutel: 'dagzet.groep_laden', aantal: 1, reden: MEER },
   { bestand: 'src/schermen/instellingen/AccountPaneel.tsx', vorm: 'laadzin', sleutel: 'organisatie.verwijder_waarschuwing_storing', aantal: 1, reden: 'zegt wat waar is, in de waarschuwing bij account verwijderen (K28 c)' },

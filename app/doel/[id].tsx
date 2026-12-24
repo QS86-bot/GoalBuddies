@@ -20,6 +20,8 @@ import {
   MijlpaalStatusknop,
   MijlpaalTerugUitleg,
   useMeldtInGroep,
+  MomentViering,
+  useMoment,
 } from '@/schermen/doel';
 import { Koppelactie, Koppelvraag, laadDeelstand } from '@/schermen/doel/DeelBevestiging';
 import { GevoeligheidsVraag } from '@/schermen/doel/GevoeligheidsVraag';
@@ -1595,12 +1597,14 @@ function Afronden({
   const [vraagt, setVraagt] = useState(false);
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<string | null>(null);
+  const moment = useMoment();
 
   const open = (doel.milestones_total ?? 0) - (doel.milestones_done ?? 0);
 
   if (doel.status === 'completed') {
     return (
       <Card>
+        <MomentViering m={moment} />
         <Sectie symbool="afronden" kop={t('afronden.afgerond')} toelichting={t('afronden.afgerond_uitleg')} />
       </Card>
     );
@@ -1623,6 +1627,7 @@ function Afronden({
 
     setBezig(false);
     setVraagt(false);
+    moment.vier('doel');
     onKlaar();
   }
 
@@ -2164,12 +2169,10 @@ export function Mijlpalen({
   const [ronde, setRonde] = useState(0);
 
   const meldtInGroep = useMeldtInGroep(doel.id, groepen.length > 0);
+  const moment = useMoment();
   const mijlpalen = useAsyncMetTerugval(() => fetchMijlpalen(doel.id), LEGE_MIJLPALEN, [doel.id, ronde]);
 
-  const ververs = () => {
-    setRonde((n) => n + 1);
-    onKlaar();
-  };
+  const ververs = () => { setRonde((n) => n + 1); onKlaar(); };
 
   async function voegToe() {
     setBezig(true);
@@ -2219,6 +2222,7 @@ export function Mijlpalen({
     // ⚠️ Ook na een weigering verversen: loopt het venster af terwijl het scherm
     //    openstaat, dan hoort de knop daarna weg te zijn (QS8-919).
     setFout(uitkomst.ok ? null : uitkomst.melding);
+    if (uitkomst.ok && status === 'done') moment.vier('mijlpaal');
     ververs();
   }
 
@@ -2240,6 +2244,7 @@ export function Mijlpalen({
            hulpmiddel bij een leeg doel, geen knop die je elke keer ziet — en het handmatige pad hoort ernaast te
            blijven bestaan (QS8-39, criterium 1). QS8-898: de lege staat en de coachknop staan op de x van de kop.
       */}
+      <MomentViering m={moment} />
       <Sectie
         symbool="mijlpalen" kop={t('mijlpalenblok.kop')} acties={open ? null : <Pictogramknop glyph="plus" accessibilityLabel={t('mijlpalenblok.toevoegen_knop')} onPress={() => setOpen(true)} />}
         hulp={mijlpalen.length === 0 ? t('mijlpalenblok.leeg') : undefined}

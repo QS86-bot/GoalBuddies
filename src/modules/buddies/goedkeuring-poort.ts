@@ -8,6 +8,8 @@ export interface GoedkeuringGroep {
   readonly status: string;
   readonly automatisch: boolean;
   readonly ontdekbaar: boolean;
+  /** Vindbaar geweest, of vanaf een profiel uitgenodigd (0442): vraagt ook altijd bevestiging (0444). */
+  readonly ooit_vindbaar: boolean;
   readonly organization_id: string | null;
 }
 
@@ -22,7 +24,7 @@ export interface GoedkeuringGroep {
  * ⚠️ Dezelfde toetsen als de RPC, in zijn volgorde (teamgroep, automatisch, gearchiveerd, vindbaar). Een weergavehint:
  *    dit voorkomt een knop die gegarandeerd faalt, het beslist niets.
  */
-export type GoedkeuringPoort = 'verborgen' | 'team' | 'automatisch' | 'vindbaar' | 'schakelbaar';
+export type GoedkeuringPoort = 'verborgen' | 'team' | 'automatisch' | 'vindbaar' | 'met_onbekenden' | 'schakelbaar';
 
 export function goedkeuringPoort(groep: GoedkeuringGroep, beheerder: boolean): GoedkeuringPoort {
   if (!beheerder) return 'verborgen';
@@ -30,6 +32,8 @@ export function goedkeuringPoort(groep: GoedkeuringGroep, beheerder: boolean): G
   if (typeof groep.organization_id === 'string') return 'team';
   if (groep.automatisch) return 'automatisch';
   if (groep.ontdekbaar) return 'vindbaar';
+  // Alleen uitzetten wordt geweigerd, maar uit kán hier niet staan (CHECK van 0444): de schakelaar staat dus vast.
+  if (groep.ooit_vindbaar) return 'met_onbekenden';
   return 'schakelbaar';
 }
 

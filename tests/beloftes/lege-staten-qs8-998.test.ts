@@ -39,6 +39,8 @@ const ZONDER: Readonly<Record<string, string>> = {
   'belofte.geen_getuige_titel': 'niet leeg maar een stap die eerst moet (besluit Quinten 22-12-2026)',
   'porren.instelling_titel': 'komt niet voor: een antwoord is er altijd (`isEmpty` geeft `false`)',
   'gevoelig.vraag': 'nooit getoond: de AI-poort zet isEmpty op false, geen antwoord is de vraag zelf (QS8-974)',
+  'groepsuitnodiging.leeg_titel': 'een stuk binnen de kaart van de groepskeuze op een profiel',
+  'groepsuitnodiging.inbox_leeg_titel': 'een stuk binnen de kaart met uitnodigingen',
 };
 
 interface Legestaat {

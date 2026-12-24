@@ -12,6 +12,8 @@ import {
   type TeBeoordelen,
   type Wachtrij,
 } from '@/modules/completions';
+import { useZinTerugMag } from '@/schermen/beoordelen/useZinTerugMag';
+import { ZinTerug } from '@/schermen/beoordelen/ZinTerug';
 import { t } from '@/shared/i18n';
 import { space } from '@/shared/theme';
 import {
@@ -57,6 +59,7 @@ export default function Beoordelen() {
   const { userId } = useSession();
 
   const [wachtrij, setWachtrij] = useState<Wachtrij | null>(null);
+  const zinTerugMag = useZinTerugMag(wachtrij?.rijen);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
   const [ronde, setRonde] = useState(0);
@@ -85,7 +88,7 @@ export default function Beoordelen() {
    *    vijftien minuten op de server gewoon doorliep. Je kon dus niets meer
    *    terugdraaien wat je nog wél mocht terugdraaien, zonder dat iets dat zei.
    */
-  const [terug, setTerug] = useState<readonly { id: string; naam: string }[]>([]);
+  const [terug, setTerug] = useState<readonly { id: string; naam: string; meteen: boolean }[]>([]);
 
   useEffect(() => {
     let levend = true;
@@ -163,6 +166,7 @@ export default function Beoordelen() {
                 key={item.id}
                 approvalId={item.id}
                 naam={item.naam}
+                meteen={item.meteen}
                 onWeg={() => setTerug((r) => r.filter((x) => x.id !== item.id))}
                 onTeruggedraaid={() => {
                   setTerug((r) => r.filter((x) => x.id !== item.id));
@@ -176,9 +180,12 @@ export default function Beoordelen() {
                 key={item.completion_id}
                 item={item}
                 approverId={userId ?? null}
+                zinTerug={zinTerugMag?.has(item.group_id) === true}
                 onKlaar={(approvalId, status) => {
                   if (status === 'approved') {
-                    setTerug((r) => [...r, { id: approvalId, naam: item.owner_name }]);
+                    // QS8-1065: "ziet het meteen" alleen als met jou de drempel gehaald is.
+                    const meteen = item.approvals_done + 1 >= item.approvals_required;
+                    setTerug((r) => [...r, { id: approvalId, naam: item.owner_name, meteen }]);
                   }
                   herlaad();
                 }}
@@ -234,11 +241,13 @@ export default function Beoordelen() {
 function Terugdraaien({
   approvalId,
   naam,
+  meteen,
   onWeg,
   onTeruggedraaid,
 }: {
   readonly approvalId: string;
   readonly naam: string;
+  readonly meteen: boolean;
   readonly onWeg: () => void;
   readonly onTeruggedraaid: () => void;
 }) {
@@ -262,7 +271,7 @@ function Terugdraaien({
 
   return (
     <Card nested>
-      <Body>{t('beoordelen.bevestigd', { naam })}</Body>
+      <Body>{meteen ? t('zin_terug.gezien', { naam }) : t('beoordelen.bevestigd', { naam })}</Body>
       {/*
         ⚠️ "Verkeerde buddy?" en niet "weet je het zeker?". De vergissing die dit
            opvangt is een dikke duim op een klein scherm, en die benoem je zonder
@@ -285,22 +294,32 @@ function Terugdraaien({
 function BeoordeelKaart({
   item,
   approverId,
+  zinTerug,
   onKlaar,
   onTypen,
 }: {
   readonly item: TeBeoordelen;
   readonly approverId: string | null;
+  /** Mag hier een zin terug? Niet in een groep die vindbaar is of was, en niet zolang dat niet bekend is (QS8-1065). */
+  readonly zinTerug: boolean;
   readonly onKlaar: (approvalId: string, status: 'approved' | 'more_info') => void;
   readonly onTypen: (bezig: boolean) => void;
 }) {
   const [vraagt, setVraagt] = useState(false);
   const [vraag, setVraag] = useState('');
+  const [zin, setZin] = useState('');
   const [bezig, setBezig] = useState<'goed' | 'meer' | null>(null);
   const [fout, setFout] = useState<string | null>(null);
 
+  // ⚠️ Een getypte zin telt ook als typen: anders neemt een realtime verversing hem mee.
   function zetVraagt(aan: boolean) {
     setVraagt(aan);
-    onTypen(aan);
+    onTypen(aan || zin !== '');
+  }
+
+  function zetZin(nieuw: string) {
+    setZin(nieuw);
+    onTypen(nieuw !== '');
   }
 
   async function verstuur(status: 'approved' | 'more_info') {
@@ -318,7 +337,7 @@ function BeoordeelKaart({
 
     const uitkomst = await beoordeel(item.completion_id, item.group_id, approverId, {
       status,
-      comment: status === 'more_info' ? vraag : null,
+      comment: status === 'more_info' ? vraag : zinTerug ? zin : '',
     });
 
     setBezig(null);
@@ -442,16 +461,19 @@ function BeoordeelKaart({
              maakt van de ene knop het goede antwoord en van de andere een
              uitzondering.
         */
-        <View style={styles.acties}>
-          <Button variant="secundair" busy={bezig === 'goed'} onPress={() => void verstuur('approved')}>
-            {t('beoordeling.goedkeuren')}
-          </Button>
-          {/* Niet aanklikbaar terwijl de goedkeuring onderweg is: anders klapt
-              het formulier open bovenop een verzoek dat al loopt. */}
-          <Button variant="secundair" disabled={bezig !== null} onPress={() => zetVraagt(true)}>
-            {t('beoordeling.vertel_meer')}
-          </Button>
-        </View>
+        <>
+          {zinTerug ? <ZinTerug waarde={zin} onWijzig={zetZin} /> : null}
+          <View style={styles.acties}>
+            <Button variant="secundair" busy={bezig === 'goed'} onPress={() => void verstuur('approved')}>
+              {t('beoordeling.goedkeuren')}
+            </Button>
+            {/* Niet aanklikbaar terwijl de goedkeuring onderweg is: anders klapt
+                het formulier open bovenop een verzoek dat al loopt. */}
+            <Button variant="secundair" disabled={bezig !== null} onPress={() => zetVraagt(true)}>
+              {t('beoordeling.vertel_meer')}
+            </Button>
+          </View>
+        </>
       )}
 
       {fout === null ? null : <Caption danger>{fout}</Caption>}

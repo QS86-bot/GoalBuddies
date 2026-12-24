@@ -2,7 +2,6 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 
 import {
-  huddledagen,
   koppelDoelAanGroep,
   maakGroep,
   legStandaardVast,
@@ -12,8 +11,8 @@ import {
   type Zichtbaarheid,
 } from '@/modules/buddies';
 import { ToestemmingUitleg } from '@/schermen/groep';
+import { HuddledagKeuze, Ingeklapt, useHuddledag } from '@/schermen/groepnieuw';
 import { t } from '@/shared/i18n';
-import type { Weekday } from '@/shared/time';
 import {
   Button,
   Caption,
@@ -40,6 +39,9 @@ import { useVolgTaal } from '@/shared/i18n/react';
  *    hier en niet weggestopt onder instellingen. Hij is later te wijzigen zonder
  *    dat een lopende ketting breekt — dat staat er ook bij, want anders durft
  *    niemand hem aan te raken.
+ *
+ * ⚠️ QS8-1066 (K37): naam en zichtbaarheid staan vooraan, de huddledag begint op je eigen week-start en staat ingeklapt
+ *    achter "Wijzigen", "wat daarna" is ingeklapt. De toestemmingsuitleg blijft open: zie `Ingeklapt`.
  */
 export default function NieuweGroep() {
   useVolgTaal();
@@ -53,7 +55,7 @@ export default function NieuweGroep() {
   const heeftDoel = typeof doel === 'string' && doel !== '';
 
   const [naam, setNaam] = useState('');
-  const [huddledag, setHuddledag] = useState<Weekday>(0);
+  const [huddledag, setHuddledag] = useHuddledag();
   // ⚠️ Begint op `beschermd`, en niet op "nog niets gekozen". Grens 1 van besluit
   //    A41: dat is de standaard, en een scherm dat je eerst laat kiezen zou de
   //    standaard tot een vraag maken.
@@ -115,17 +117,6 @@ export default function NieuweGroep() {
         />
       </Card>
 
-      <Card>
-        <Choice
-          label={t('groepnieuw.huddledag')}
-          hint={t('groepnieuw.huddledag_hint')}
-          opties={huddledagen().map((d) => ({ waarde: d.waarde, label: d.label }))}
-          waarde={huddledag}
-          onKies={setHuddledag}
-        />
-        <Toelichting onderwerp={t('groepnieuw.huddledag')} tekst={t('groepnieuw.later_wijzigen')} />
-      </Card>
-
       {/*
         ⚠️ Deze keuze staat op het aanmaakscherm en niet weggestopt onder
            instellingen, om dezelfde reden als de huddledag: hij is fundamenteel.
@@ -161,17 +152,23 @@ export default function NieuweGroep() {
       </Card>
 
       <Card>
+        <HuddledagKeuze waarde={huddledag} onKies={setHuddledag} />
+      </Card>
+
+      <Card>
         <Sectie kop={t('toestemming.titel_standaard')}>
           <ToestemmingUitleg />
           <Caption>{t('toestemming.standaard_uitleg')}</Caption>
         </Sectie>
       </Card>
 
-      <Card nested>
-        <Subheading>{t('groepnieuw.wat_daarna')}</Subheading>
-        <Toelichting onderwerp={t('groepnieuw.wat_daarna')} tekst={t('groepnieuw.wat_daarna_a')} />
-        <Toelichting onderwerp={t('groepnieuw.wat_daarna')} tekst={t('groepnieuw.wat_daarna_b')} />
-      </Card>
+      <Ingeklapt label={t('groepnieuw.wat_daarna')}>
+        <Card nested>
+          <Subheading>{t('groepnieuw.wat_daarna')}</Subheading>
+          <Toelichting onderwerp={t('groepnieuw.wat_daarna')} tekst={t('groepnieuw.wat_daarna_a')} />
+          <Toelichting onderwerp={t('groepnieuw.wat_daarna')} tekst={t('groepnieuw.wat_daarna_b')} />
+        </Card>
+      </Ingeklapt>
 
       {fout === null ? null : <Caption danger>{fout}</Caption>}
 

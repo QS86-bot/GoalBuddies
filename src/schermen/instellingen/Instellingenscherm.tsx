@@ -23,6 +23,8 @@ import {
   StatistiekIngang,
   Uitloggen,
 } from './ProfielKaarten';
+import { PrivacyOverzicht } from '@/schermen/privacy';
+
 import { Blokkades, BuddyBijdrage, VindbaarInstelling } from './PrivacyPaneel';
 import {
   HerinneringInstelling,
@@ -54,7 +56,7 @@ interface PaneelProps {
 function OverJouPaneel({ p, zet }: PaneelProps) {
   return (
     <>
-      <Naamkaart naam={p.display_name} userId={p.id} onOpgeslagen={zet} />
+      <Naamkaart naam={p.display_name ?? ''} userId={p.id} onOpgeslagen={zet} />
       <Avatarkaart profiel={p} onGewijzigd={zet} />
       <VragenlijstIngang profiel={p} />
     </>
@@ -122,6 +124,7 @@ function PrivacyPaneel({ p, zet }: PaneelProps) {
       <VindbaarInstelling profiel={p} userId={p.id} onOpgeslagen={zet} />
       <GroepsProfielIngang />
       <GroepstoestemmingPaneel />
+      <PrivacyOverzicht />
       <PorInstelling />
       <BuddyBijdrage userId={p.id} />
       <Blokkades />
