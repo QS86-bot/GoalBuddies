@@ -83,7 +83,7 @@ jobs:
       # die export gebouwd.
       #
       # ⚠️ Neppe `EXPO_PUBLIC_*`, dezelfde vorm als de droge run in `deploy-web.yml`, en
-      #    geen secrets: de test breekt elk verzoek af dat de machine wil verlaten, en
+      #    geen secrets: de test breekt verzoeken naar buiten af (niet waterdicht, QS8-1057), en
       #    de export mag nooit productie aanspreken.
       # ⚠️ Geen `--clear`: de runner begint zonder Metro-cache, dus elke run bouwt vers.
       # 📏 Gemeten op 06-12-2026 (run 47685247494 tegen de geplande run 47647110961): de
@@ -99,6 +99,9 @@ jobs:
           EXPO_PUBLIC_SUPABASE_URL: https://droog.invalid
           EXPO_PUBLIC_SUPABASE_ANON_KEY: droog-anon-sleutel-geen-echte-waarde
           EXPO_PUBLIC_APP_URL: https://droog.invalid
+          # QS8-1057: leeg wint van de standaard-DSN in `src/lib/env.ts`. Zonder deze regel
+          # draagt de export de echte DSN, en `tests/browser/globaal.ts` wordt dan rood.
+          EXPO_PUBLIC_SENTRY_DSN: ''
 
       # `ONBEKENDE_ROUTE_EXPORT` zegt dat er gemeten wordt: ontbreekt de export of is hij
       # ouder dan de bron, dan werpt de test in plaats van zich over te slaan.

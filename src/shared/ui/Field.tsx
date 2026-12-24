@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Platform, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { t } from '../i18n';
-import { space, useTheme, vorm } from '../theme';
+import { space, useTheme, voorbeeldtekstKleur, vorm } from '../theme';
 
 import { focusRing } from './a11y';
 import { Microfoon } from './Microfoon';
@@ -143,7 +143,7 @@ function Veldinvoer({ label, error, wachtwoord, zichtbaar, opgegeven }: {
     <TextInput
       onFocus={() => setFocus(true)}
       onBlur={() => setFocus(false)}
-      placeholderTextColor={c.grey}
+      placeholderTextColor={voorbeeldtekstKleur(c)}
       accessibilityLabel={label}
       {...(error === undefined ? {} : { accessibilityHint: error })}
       {...invoerProps({ wachtwoord, zichtbaar, opgegeven })}

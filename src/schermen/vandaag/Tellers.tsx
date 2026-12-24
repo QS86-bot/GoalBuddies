@@ -43,7 +43,9 @@ export function TellersBlok({ v }: { readonly v: Gegevens }) {
       <View style={styles.rij}>
         <Teller
           titel={t('tellers.vangnet')}
-          uitleg={(n) => t(n === 0 ? 'tellers.vangnet_uitleg_nul' : 'tellers.vangnet_uitleg')}
+          uitleg={(n) =>
+            t(n === 0 ? 'tellers.vangnet_uitleg_nul' : n === 1 ? 'tellers.vangnet_uitleg_een' : 'tellers.vangnet_uitleg')
+          }
           waarde={stand === 'klaar' ? t3.vangnet : null}
           wacht={stand === 'laden'}
           label={(n) =>

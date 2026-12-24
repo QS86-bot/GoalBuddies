@@ -24,6 +24,8 @@ export {
 
 export { JOB_STATUSSEN, type JobStatus } from './job-schemas';
 
+export { aiFoutmelding } from './foutmelding';
+
 export {
   haalbaarheidUit,
   mijlpalenUit,
