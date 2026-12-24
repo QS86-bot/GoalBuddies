@@ -61,6 +61,8 @@ export {
   heeftOpenDoelstraf,
   isKorteWeek,
   KORTE_WEEK_UREN,
+  lopendeWeekbelofte,
+  strafNaastBelofte,
   nieuwsteBeslist,
   vorigeVerschuldigd,
   wachtOpBeslissing,
