@@ -119,6 +119,14 @@ const VRAAG = `
  * @type {Record<string, { bestand: string, reden: string }>}
  */
 export const GEEN_AANROEPER_STUURT_NULL = {
+  'feedback_voor_beheerder.p_na_at': {
+    bestand: 'src/modules/feedback/api.ts',
+    reden: 'De eerste bladzijde laat de cursor weg: `...(na === null ? {} : { p_na_at: na.at, p_na_id: na.id })` (QS8-1065).',
+  },
+  'feedback_voor_beheerder.p_na_id': {
+    bestand: 'src/modules/feedback/api.ts',
+    reden: 'De eerste bladzijde laat de cursor weg: `...(na === null ? {} : { p_na_at: na.at, p_na_id: na.id })` (QS8-1065).',
+  },
   'groep_dagzetten.p_na': {
     bestand: 'src/modules/completions/dagzet-groep.ts',
     reden:

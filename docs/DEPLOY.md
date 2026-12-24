@@ -786,6 +786,22 @@ ronde 2, per naam gemeten op 23-12-2026, #1085): `groepsgenoot_zichtbare_weekdoe
 (`npm run poort` zegt welke). ✅ Gedaan in de nazorg van ronde 3 (24-12-2026): de types van productie, de brug van 0434
 weg, de ratel op 156 met de drie bij naam.
 
+### 2.5o De sociale lus (QS8-1065, migraties 0439, 0440 en 0441): eerst de database
+
+Volgorde: `pg_dump --data-only -t public.completion_approvals`, dan 0439, 0440 en 0441 (elk
+`psql --single-transaction`), dan pas `deploy-web`. De nieuwe client roept drie nieuwe RPC's aan; op het oude schema
+geven die een fout.
+
+| Migratie | Wat | Let op |
+|---|---|---|
+| 0439 | zin terug bij goedkeuren (CHECK 200), `bevestigingen_van_mijn_weken()`, zin wissen bij accountverwijdering van de beoordelaar | de CHECK faalt zichtbaar als productie al een goedgekeurde rij met meer dan 200 tekens heeft; niet vooraf gemeten |
+| 0440 | tabel `feedback`, `stuur_feedback()`, `feedback_voor_beheerder()` | niets |
+| 0441 | `groepskaart_signalen()` | niets |
+
+⚠️ De definer-ratel (`adviseur:controle`) gaat vier omhoog (`bevestigingen_van_mijn_weken`, `stuur_feedback`,
+`feedback_voor_beheerder`, `groepskaart_signalen`); meet hem na de uitrol tegen productie. Daarna `npm run types:db` en
+de drie typebruggen weg.
+
 ### 2.5d Een adempauze geeft een verbruikte weekpas terug (QS8-861, migratie 0353) — volgorde
 
 ⚠️ **Pas na de uitrol van 0344–0348, en 0353 vóór `deploy-web`.** De bundel van QS8-861 zegt in

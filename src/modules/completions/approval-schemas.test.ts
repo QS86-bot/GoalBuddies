@@ -49,10 +49,18 @@ describe('oordeelSchema — wat er niet doorheen mag', () => {
     expect(uit.success).toBe(false);
   });
 
-  it('laat precies duizend tekens door', () => {
+  it('laat bij een vraag precies duizend tekens door', () => {
     expect(
-      oordeelSchema.safeParse({ status: 'approved', comment: 'x'.repeat(1000) }).success,
+      oordeelSchema.safeParse({ status: 'more_info', comment: 'x'.repeat(1000) }).success,
     ).toBe(true);
+  });
+
+  // QS8-1065: de zin terug bij goedkeuren is 200 codepunten, gelijk aan de CHECK `…_zin_terug_kort`.
+  it('laat bij goedkeuren precies tweehonderd codepunten door, ook met een samengesteld gezin', () => {
+    // 193 x een letter plus een gezin van 7 codepunten: 200 codepunten, maar 204 UTF-16-eenheden.
+    const zin = `${'x'.repeat(193)}👨‍👩‍👧‍👦`;
+    expect(oordeelSchema.safeParse({ status: 'approved', comment: zin }).success).toBe(true);
+    expect(oordeelSchema.safeParse({ status: 'approved', comment: `${zin}x` }).success).toBe(false);
   });
 
   it('weigert een ontbrekende toelichting in plaats van hem te raden', () => {

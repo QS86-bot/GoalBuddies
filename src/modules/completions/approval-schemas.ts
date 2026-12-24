@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { t } from '../../shared/i18n';
+import { schoneVrijeTekst, telTekens } from '../../shared/tekst';
 
 /**
  * De invoerregels van een peer-oordeel — QS8-121.
@@ -19,14 +20,30 @@ import { t } from '../../shared/i18n';
  *    gebruiker te zien krijgt in plaats van een Postgres-fout.
  */
 
-export const oordeelSchema = z.object({
-  status: z.enum(['approved', 'more_info']),
-  comment: z
-    .string()
-    .trim()
-    .max(1000, { error: () => t('validatie.reactie_lang') })
-    .nullable(),
-});
+/** De zin terug bij een goedkeuring — QS8-1065. De CHECK `completion_approvals_zin_terug_kort` is de grens. */
+export const ZIN_TERUG_MAX = 200;
+
+/** De vraag bij "vertel me meer" — CHECK `completion_approvals_comment_length`. */
+export const VRAAG_MAX = 1000;
+
+export const oordeelSchema = z
+  .object({
+    status: z.enum(['approved', 'more_info']),
+    // ⚠️ Eerst schoonmaken, dan tellen in codepunten, zoals de database telt.
+    comment: z.string().transform(schoneVrijeTekst).nullable(),
+  })
+  .superRefine((oordeel, ctx) => {
+    const lengte = oordeel.comment === null ? 0 : telTekens(oordeel.comment);
+    if (oordeel.status === 'approved' && lengte > ZIN_TERUG_MAX) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['comment'],
+        message: t('vragenlijst.gevoel.eigen_te_lang', { max: ZIN_TERUG_MAX }),
+      });
+    } else if (lengte > VRAAG_MAX) {
+      ctx.addIssue({ code: 'custom', path: ['comment'], message: t('validatie.reactie_lang') });
+    }
+  });
 
 export type OordeelInvoer = z.infer<typeof oordeelSchema>;
 

@@ -635,6 +635,18 @@ export function beoordeel(gevonden, register = REGISTER, soort = undefined) {
  */
 const LEESREGISTER = new Map([
   [
+    'bevestigingen_van_mijn_weken',
+    'Poort: `a.subject_id = auth.uid()` (QS8-1065, 0439) — alleen goedkeuringen over je eigen voltooiingen, alleen bij een ' +
+      'week die `approved` is, zonder ingetrokken rijen en zonder wie jij blokkeerde. Geeft naam, avatar, zin en moment; ' +
+      'nooit iets over de week van een ander. Getoetst in `tests/rls/sociale-lus.test.ts`.',
+  ],
+  [
+    'groepskaart_signalen',
+    'Poort: `lid_van_levende_groep(g.id)` (QS8-1065, 0441) — actief lid, niet gearchiveerd. Geeft de leden die de groep al ' +
+      'toont, het laatste chatbericht van een ander en het laatste applaus aan jezelf; geen aantal, geen persoon bij een ' +
+      'tijdstip, niets over weken of reeksen. Getoetst in `tests/rls/sociale-lus.test.ts`.',
+  ],
+  [
     'groep_dagzetten',
     'Poort: `groep_deelleden(p_group_id)` (QS8-956, 0372) — de kijker is actief lid van een levende groep, de schrijver zei ' +
       'ja, geen team, niet automatisch, nooit vindbaar, geen blokkade. Daarbovenop: alleen de gekozen groep, zeven dagen, en ' +
