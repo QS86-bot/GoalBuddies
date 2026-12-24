@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { fetchBevestigingen, type Bevestiging } from '@/modules/completions';
 import type { Weekdoel } from '@/modules/goals';
@@ -36,13 +36,21 @@ export function Bevestigd({ rijen }: { readonly rijen: readonly Bevestiging[] })
       {rijen.map((rij) => {
         const naam = rij.naam ?? t('algemeen.oud_lid');
         return (
-          <View key={`${rij.bevestigdOp}-${naam}`} style={styles.kop}>
+          <View key={`${rij.bevestigdOp}-${naam}`} style={rijStijl.rij}>
             <Avatar name={naam} url={rij.avatarUrl} size={24} />
-            <Body>{t('bevestigd.door', { naam })}</Body>
-            {rij.zin === null ? null : <Body muted>&ldquo;{rij.zin}&rdquo;</Body>}
+            <View style={[styles.kop, rijStijl.tekst]}>
+              <Body>{t('bevestigd.door', { naam })}</Body>
+              {rij.zin === null ? null : <Body muted>&ldquo;{rij.zin}&rdquo;</Body>}
+            </View>
           </View>
         );
       })}
     </Card>
   );
 }
+
+// Het gezicht naast de zin en niet erboven: `styles.kop` is een kolom (gezien op de afdruk van QS8-1065).
+const rijStijl = StyleSheet.create({
+  rij: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
+  tekst: { flex: 1 },
+});
