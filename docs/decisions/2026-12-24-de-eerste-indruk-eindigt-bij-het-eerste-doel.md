@@ -66,7 +66,7 @@ het nooit" zou onwaar zijn door de weekpas (QS8-958).
 wel ziet, kies je zelf", en dat was ruimer dan de werkelijkheid: een beschermde groep ziet altijd je reeks (A15), en
 een afspraak met de groep als begunstigde wordt leesbaar zodra hij aan de beurt is (domeinregel 11). Nu staat er: "Je
 groep ziet je voortgang en je reeks, nooit je gemiste weekdoel. Een afspraak die je zelf aan de groep hangt, ziet ze
-pas als die aan de beurt is." Het Engels volgt `docs/stijl/engels.md` (K67) met "agreement". De sleutel heet nu
+pas als die aan de beurt is." Het Engels volgt de stijlregel van K67 (die komt met #1102) en gebruikt "agreement". De sleutel heet nu
 `groepen.uitleg_ziet`. In dezelfde ronde zegt de goedkeurzin "Je eigen week bevestigen kan nooit" (K66).
 
 ## Aannames
