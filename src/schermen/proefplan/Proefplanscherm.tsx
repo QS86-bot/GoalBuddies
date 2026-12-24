@@ -62,7 +62,7 @@ export function Proefplanscherm() {
       {ingelogd ? (
         <Card nested>
           <Body muted>{t('proefplan.eerlijk')}</Body>
-          <Button variant="primair" block onPress={() => router.push('/doel/plan')}>
+          <Button symbool="arrow-right" variant="primair" block onPress={() => router.push('/doel/plan')}>
             {t('proefplan.knop_ingelogd')}
           </Button>
         </Card>

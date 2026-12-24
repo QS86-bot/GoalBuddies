@@ -90,6 +90,13 @@ export const PICTOGRAMKNOP_GLYPHS = [
   'hand-clap',
   'thumb-up-outline',
   'arm-flex-outline',
+  // QS8-1064 (K54): de hoofdknoppen die alleen tekst hadden, een voorstel per knop dat Quinten in de afdrukken beoordeelt.
+  'lifebuoy',
+  'format-list-checks',
+  'account-multiple-plus-outline',
+  'office-building-outline',
+  'flag-checkered',
+  'comment-question-outline',
 ] as const satisfies readonly Lijnnaam[];
 
 export type PictogramknopGlyph = (typeof PICTOGRAMKNOP_GLYPHS)[number];

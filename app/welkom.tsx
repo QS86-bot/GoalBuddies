@@ -26,7 +26,7 @@ export default function Welkom() {
       ) : null}
       <Body>{t('welkom.belofte')}</Body>
       <Knoppenrij>
-        <Button variant="primair" block onPress={() => router.push('/proefplan')}>
+        <Button symbool="bullseye-arrow" variant="primair" block onPress={() => router.push('/proefplan')}>
           {t('welkom.begin')}
         </Button>
         <Button variant="stil" onPress={() => router.push('/aanmelden')}>

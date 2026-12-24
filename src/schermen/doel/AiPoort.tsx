@@ -119,7 +119,7 @@ function Beantwoord({
           onZelf={onZelf}
         />
       ) : (
-        <Button variant="primair" block onPress={() => onStart(null)}>
+        <Button symbool="format-list-checks" variant="primair" block onPress={() => onStart(null)}>
           {knop}
         </Button>
       )}

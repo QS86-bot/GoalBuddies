@@ -72,7 +72,7 @@ export function StrafIntrekken({
         <Body muted>{t('straf.intrekken_getuige')}</Body>
         {metUitstelverzoek ? <Body muted>{t('straf.intrekken_uitstel')}</Body> : null}
         <Knoppenrij>
-          <Button variant="primair" busy={bezig} onPress={() => void bevestig()}>
+          <Button symbool="undo" variant="primair" busy={bezig} onPress={() => void bevestig()}>
             {t('straf.intrekken_ja')}
           </Button>
           <Button variant="stil" disabled={bezig} onPress={() => setVraagt(false)}>
