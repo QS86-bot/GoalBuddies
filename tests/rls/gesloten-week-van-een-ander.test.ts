@@ -42,11 +42,14 @@ interface Uitslag {
   data: Rij[] | null;
   error: { code: string; message: string } | null;
 }
-/** De helper staat (nog) niet in `database.types.ts`, dat productie volgt. */
+/**
+ * Een losse `rpc`: de toetsen hieronder geven ook argumenten mee die de functie niet kent (een datum, een id), en de
+ * typen laten die terecht niet door. Sinds de uitrol van ronde 3 kent `database.types.ts` de functie zelf wel.
+ */
 interface RpcDb {
   rpc(functie: string, argumenten: object): PromiseLike<{ data: unknown; error: { code: string } | null }>;
 }
-// Batch ronde 2: de helper per id is vervangen door één verzameling per query (prestatie, zie 0434).
+// Batch ronde 3: de helper per id is vervangen door één verzameling per query (prestatie, zie 0434).
 const rpc = (wie: TestUser, argumenten: object) =>
   (wie.db as unknown as RpcDb).rpc('groepsgenoot_zichtbare_weekdoelen', argumenten);
 interface LosDb {

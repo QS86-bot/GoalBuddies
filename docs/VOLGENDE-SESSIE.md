@@ -40,6 +40,12 @@
 >
 > ⚠️ **Aanvulling van 07-12-2026 (QS8-860, nachtronde van Orchestrator B):** de stand na `main` = `f773e222` staat in `docs/WERKVOORRAAD.md`, in de aanvulling *nachtronde 06/07-12*: wat er landde, de uitrol van 0344 t/m 0348 en de volgorde daarna. De vier valkuilen van die nacht staan in STAND VAN ZAKEN onder *06/07-12-2026*.
 >
+> ⚠️ **Aanvulling van 24-12-2026 (batchsessie, E2 rondes 2 en 3):** de stand staat in `docs/WERKVOORRAAD.md`. Vier valkuilen uit die rondes:
+> 1. **Twee migraties in één batch die dezelfde functie herdefiniëren, botsen zonder git-conflict.** QS8-1050 was geschreven op de lichamen van `main`. Als 0437 achter 0432 van QS8-1027 had hij het gedrag van 1027 gewist, en er een tweede overload van `drempel_haalbaar()` bij gezet. Vergelijk bij elke herdefinitie het lichaam met de hoogste eerdere migratie in de bátch, niet die op `main`.
+> 2. **Pas een toets nooit aan zodat hij groen wordt op een bekende fout.** Bij de naad 0435×0436 maakte een herantwoord in twee toetsen precies de fout groen die ze lieten zien. De code-critic ving het. De vorm die wél klopt: een naadtoets die vandaag rood is en na de reparatie groen.
+> 3. **`dossierdrift:controle` is ongemeten in een afgekapte kloon**, en dus niet groen. CI meet hem wel. Draai `git fetch --unshallow` vóór de poort als een batch functies herschrijft die een dossierrij meet.
+> 4. **De lokale Postgres stopt bij een herstart van de container.** "Connection refused" op 5432 is dan geen fout in het schema. `pg_ctlcluster 16 main start`, daarna `bash scripts/lokale-stack.sh`.
+>
 > ⚠️ **Die afkapping is met opzet een nummer en geen "alles".** Terwijl deze
 > bijwerking geschreven werd landden er drie PR's bij — de teller ging van
 > achttien naar negentien naar tweeëntwintig. Een tabel die zegt *alles van

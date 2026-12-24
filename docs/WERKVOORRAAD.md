@@ -62,6 +62,8 @@ productie in twee rondes)
 
 ⚠️ **Aanvulling — 22-12-2026 (Orchestrator B), en met opzet een eigen alinea.** 📏 **Gelezen uit `git log origin/main` op `d751e759`.** Deze alinea dekt de merges van 22-12; wat tussen de alinea hierboven en die dag landde, staat er niet in en lees je uit `git log`.
 
+⚠️ **Aanvulling — E2, rondes 2 en 3 (23 en 24-12-2026, batchsessie), en met opzet een eigen alinea.** 📏 **Gemeten op productie op 24-12-2026 om 08:20 UTC, alleen lezen:** register `0438|441`, definer-ratel 156, `goals.max_points` weg. Ronde 2 (#1079, `a5f0af6d`, 0419–0431) staat sinds 23-12 20:18 UTC live, met de nazorg in #1085. Ronde 3 (#1094, `9c277545`, 0432–0438) gaat over zeven issues: QS8-1027 (vervolg), 1040, 1041, 1049, 1052, 1050 en 1048. Hij staat sinds 24-12 live, met de nazorg in de PR van deze alinea. Het register `supabase/uitgerold.json` is van #1095. **Done** staat nog voor geen van beide rondes: dat wacht op het eigen "gemerged" van Quinten (§12b). De uitrolvolgorde staat in `docs/DEPLOY.md` §2.5n.
+
 - **Gemerged op 22-12, elk met een merge-commit, in deze volgorde:**
   - #939 (QS8-924): het regelbesluit Habit Huddle-niveau van 21-12 vastgelegd; de regels staan in `CLAUDE.md`, de open vragen in `docs/decisions/2026-12-21-habit-huddle-niveau.md`.
   - #942 (QS8-943): register van nagekeken advisories bijgewerkt, zodat `audit:controle` weer groen is.
