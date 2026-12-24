@@ -134,6 +134,7 @@ import {
   type Weekday,
 } from '@/shared/time';
 import {
+  Blokfout,
   AdempauzeBericht,
   adempauzeBerichtVoorstel,
   AsyncView,
@@ -2774,11 +2775,8 @@ export function Weekplan({
   if (laadfout !== null && laadfout !== undefined) {
     return (
       <Card nested>
-        <Sectie
-          symbool="weekplan" kop={t('weekplan.kop')}
-          fout={t('weekplan.laden_mislukt')}
-          actie={{ label: t('laden.opnieuw'), onPress: laad }}
-        />
+        <Sectie symbool="weekplan" kop={t('weekplan.kop')} />
+        <Blokfout kop={t('weekplan.laden_mislukt')} onOpnieuw={laad} />
       </Card>
     );
   }

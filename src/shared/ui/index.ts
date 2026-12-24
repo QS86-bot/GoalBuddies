@@ -11,7 +11,7 @@
  *    3. `AsyncView` dwingt loading, error én leeg af (CLAUDE.md regel 16).
  */
 
-export { AsyncView } from './AsyncView';
+export { AsyncView, Laadstaat } from './AsyncView';
 export { laad, terugvalZetters, useAsync, useAsyncMetTerugval } from './useAsync';
 export { heeftGrofteWijzer } from './raakmaat';
 export { useBladerlijst, type Bladzijde } from './useBladerlijst';
@@ -63,7 +63,7 @@ export { DoelStandKaart, DoelWeekpas } from './DoelStandKaart';
 export { HeldEmbleem } from './HeldEmbleem';
 export { AdempauzeRoute, adempauzeRouteTekst, type AdempauzeRouteProps } from './AdempauzeRoute';
 export { EmptyState } from './EmptyState';
-export { Foutbundel, Foutbundelmelding, Foutmelding, useFoutMelden } from './Foutmelding';
+export { Blokfout, Foutbundel, Foutbundelmelding, Foutmelding, useFoutMelden } from './Foutmelding';
 export { Field } from './Field';
 export { OntdekGroepKaart, type OntdekGroepKaartGegevens } from './OntdekGroepKaart';
 export { Ketting } from './Ketting';

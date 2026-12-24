@@ -371,7 +371,7 @@ export const en: Record<Sleutel, string> = {
     'Changeable later; weekly goals you still have to do come along.',
 
   'weekpas.punt_toch_af': 'Last week wasn\'t completed, but your streak continues. One point did come off for that week.',
-  'laden.mislukt': 'Something went wrong while loading. Try again; if it keeps failing, it\'s on us.',
+  'laden.mislukt': 'Nothing is lost: what you saved before is still there. If this keeps happening, it\'s on us.',
   'laden.opnieuw': 'Try again',
   'mijlpaal.procent': '{procent}%',
   'mijlpaal.voortgang_label_een': '{gehaald} of {totaal} milestone reached',
@@ -548,7 +548,7 @@ export const en: Record<Sleutel, string> = {
   'beheer.melding_gesloten': 'The link is closed.',
   'beheer.melding_open': 'The link is open again.',
   'onboarding.profiel_leeg_titel': 'We can\'t load your details right now.',
-  'onboarding.profiel_leeg_tekst': 'Try again in a moment. Nothing is lost.',
+  'onboarding.profiel_leeg_tekst': 'Nothing is lost: your goals and groups are still there.',
   'onboarding.uitleg.kop': 'One goal, with a date on it',
   'onboarding.uitleg.doel': 'You start with one goal that has to be finished on a day you pick. Not five goals. One.',
   'onboarding.uitleg.week': 'Each week you decide what you want to finish. At the end of your week you tick off what worked.',
@@ -580,10 +580,10 @@ export const en: Record<Sleutel, string> = {
   'groepdetail.geen_lid_tekst': 'You aren\'t a member of this group, or it no longer exists. Ask for a new invite link if you belong here.',
   'groepdetail.slaapt': 'This group is asleep: nothing has happened for a while, so the reminders stopped. As soon as someone finishes a week, it wakes right up.',
   'groepdetail.ketting_mislukt': 'The Chain couldn\'t be loaded.',
-  'groepdetail.opnieuw': 'Try again',
   'groepdetail.bolletje_uitleg': 'The dot means: already wrapped up this week. No dot means not yet, nothing more.',
   'groepdetail.deze_week_uitleg': 'For members who share this with the group, you also see whether they have ticked off or submitted something this week for a goal in this group. It doesn\'t say which day or how often. The group week starts on {dag}. If there\'s nothing next to a name, that says nothing about their week.',
   'groepdetail.pauze_uitleg': '“Breather” means that at least one goal is on hold right now; there\'s no dot then. “Week pass” means that a week pass is protecting someone’s streak after a missed week.',
+  'groepdetail.deel_mislukt': 'Part of this group couldn\'t be loaded.',
   'groepdetail.deze_week_mislukt': 'Who has done something this week or is taking a breather couldn\'t be loaded.',
   'groepdetail.gesprek': 'The conversation',
   'groepdetail.gesprek_uitleg': 'The weekly wrap-up is the fixed moment on the huddle day: three questions, and everyone’s answers on one card. The chat is for the rest of the week.',
@@ -617,7 +617,6 @@ export const en: Record<Sleutel, string> = {
   'porren.laden_mislukt': 'Your nudges couldn\'t be loaded.',
   'porren.ontvangen': '{naam} is thinking of you.',
   'porren.gezien_knop': 'Got it',
-  'porren.opnieuw': 'Try again',
   'groepdetail.beheren': 'Manage group',
   'groepdetail.naar_groepen': 'Go to my groups',
   'deadlineverzoek.leeg_titel': 'Nothing to decide',
@@ -696,8 +695,7 @@ export const en: Record<Sleutel, string> = {
   'vangnet.tekst': 'Something went wrong while building this screen. Go back to the start screen. If it keeps failing, restart the app.',
   'vangnet.opnieuw': 'Go to the start screen',
   'tab.fout_kop': 'This screen couldn\'t be shown',
-  'tab.fout_tekst': 'Something went wrong while building this screen. Try again, or use the menu to go to another screen.',
-  'tab.fout_opnieuw': 'Reload this screen',
+  'tab.fout_tekst': 'Your data wasn\'t touched, and the menu still works.',
   'doelen.titel': 'Goals',
   'doelen.leeg_titel': 'Start with one goal',
   'doelen.leeg_tekst': 'Say in one sentence what you want to achieve. The Goal Coach turns it into milestones and a first week.',
@@ -1039,7 +1037,6 @@ export const en: Record<Sleutel, string> = {
   'dagzet.groep_kop': 'Daily Moves of the last 7 days',
   'dagzet.groep_uitleg': 'One line from whoever shares one with this group. Nobody has to write one.',
   'dagzet.groep_laden': 'Daily Moves couldn\'t be loaded.',
-  'dagzet.groep_opnieuw': 'Load the Daily Moves again',
   'dagzet.groep_meer': 'Show more',
   'dagzet.groep_regel': '{naam}, {dag}',
   'weekpas.titel': 'Week passes',
@@ -1409,7 +1406,7 @@ export const en: Record<Sleutel, string> = {
   'bewijsfoto.vereist': 'This group asks for a photo as proof when you finish.',
 
   // ─── Foto's in To-do (QS8-901) ─
-  'todofoto.laden_mislukt': 'Loading your photos didn\'t work. Try again in a moment.',
+  'todofoto.laden_mislukt': 'Your photos couldn\'t be loaded. Your tasks are still in your to-do.',
   'todofoto.kiezen_mislukt': 'The camera or the photo picker didn\'t open.',
   'todofoto.type_niet_toegestaan': 'Pick a JPG, PNG or WebP.',
   'todofoto.te_groot': 'This photo is too large, even after shrinking. Pick another one.',
@@ -2406,7 +2403,7 @@ export const en: Record<Sleutel, string> = {
   // ---------------------------------------------------------------------------
   // Leftovers found by the extended text check — QS8-115
   // ---------------------------------------------------------------------------
-  'laden.kop_mislukt': 'That didn\'t work',
+  'laden.kop_mislukt': 'This couldn\'t be loaded.',
   'ketting.kop': 'The Chain',
   'lid.adempauze': 'Breather',
   'lid.weekpas': 'Week pass',
@@ -2760,7 +2757,7 @@ export const en: Record<Sleutel, string> = {
   'tellers.label_reeks_een': 'Streak: 1 week',
   'tellers.label_punten': 'Points this week: {aantal}. Only visible to you.',
   'tellers.onbekend': '–',
-  'tellers.fout': 'Your counters couldn\'t be loaded. Reopen Today to try again.',
+  'tellers.fout': 'Your counters couldn\'t be loaded. What you did this week still counts.',
   'tellers.punten_laden': 'Your points for this week couldn\'t be loaded.',
   'afvinkcirkel.staat_leeg': 'Minimum not reached yet.',
   'afvinkcirkel.staat_vloer': 'Minimum reached: your week counts.',
@@ -2817,7 +2814,6 @@ export const en: Record<Sleutel, string> = {
   'klassement.van_totaal': '{getoond} of {totaal} on the list',
   'klassement.laden_mislukt': 'The leaderboard couldn\'t be loaded.',
   'klassement.teller_mislukt': 'The counter couldn\'t be loaded.',
-  'klassement.opnieuw': 'Try again',
   // The switch in group settings and its refusal reasons — QS8-666 (A57, 0336).
   'klassement.beheer_titel': 'Leaderboard',
   'klassement.beheer_aan': 'Is on. Members see a list with points from this group.',
@@ -2919,7 +2915,6 @@ export const en: Record<Sleutel, string> = {
   'groepshelden.rij': '{held} visited {naam}',
   'groepshelden.leeg': 'No hero visited anyone in the past seven days.',
   'groepshelden.laden_mislukt': 'The hero list couldn\'t be loaded.',
-  'groepshelden.opnieuw': 'Try again',
 
   'teller.weken_een': '1 week wrapped up',
   'teller.weken_meer': '{n} weeks wrapped up',
@@ -3233,7 +3228,6 @@ export const en: Record<Sleutel, string> = {
   'melden.blokkeer_knop': 'Block this person',
   'melden.deblokkeer_knop': 'Unblock',
   'melden.geblokkeerd_fout': "Couldn't load the list of blocked people.",
-  'melden.geblokkeerd_opnieuw': 'Try again',
   'melden.geblokkeerd_leeg': "You haven't blocked anyone.",
   'instellingen.meldingen_titel': 'Notifications and reminders',
   'instellingen.installeren_titel': 'Install the app',
@@ -3267,7 +3261,6 @@ export const en: Record<Sleutel, string> = {
   'meldingen.ingang_tekst': 'Someone reported something you can review.',
   'meldingen.ingang_knop': 'View reports',
   'meldingen.ingang_storing': 'We couldn\'t check whether anything is waiting for you.',
-  'meldingen.ingang_opnieuw': 'Try again',
   'meldingen.leeg_titel': 'Nothing reported',
   'meldingen.leeg_tekst': 'No report is open. When one comes in, it shows up here.',
   'meldingen.over': 'About {naam}',
@@ -3586,8 +3579,7 @@ export const en: Record<Sleutel, string> = {
     'There are no members to show right now.',
   'organisatie.meer_laden':
     'Load more',
-  'organisatie.meer_mislukt':
-    'Loading more didn\'t work. Please try again.',
+  'organisatie.meer_mislukt': 'Loading more didn\'t work. What\'s shown above is correct.',
   'organisatie.acties_label': 'Actions for {naam}',
   'organisatie.uitzetten_label': 'Remove {naam} from the organisation',
   'organisatie.uitzetten_knop':
@@ -3744,8 +3736,7 @@ export const en: Record<Sleutel, string> = {
   // QS8-883: het label in de lijst met teamdoelen (0365). Noemt niemand.
   'teamdoel.wacht_op_goedkeuring':
     'Awaiting confirmation',
-  'teamdoel.meer_mislukt':
-    'Loading more team goals failed. Try again.',
+  'teamdoel.meer_mislukt': 'Loading more team goals didn\'t work. The team goals above are correct.',
   'teamdoel.aanmaken_knop':
     'Create a team goal',
   'teamdoel.nieuw_titel':
@@ -4032,7 +4023,6 @@ export const en: Record<Sleutel, string> = {
   'delen.blok_mislukt': 'What was shared couldn\'t be loaded.',
   'delen.stop': 'Stop sharing',
   'delen.stop_label': 'Stop sharing {titel}',
-  'delen.opnieuw': 'Reload',
   'delen.foto_beeld': 'Photo shared by {naam}',
   'delen.foto_laden': 'Loading photo',
   'delen.foto_weg': 'This photo is no longer available.',
@@ -4063,7 +4053,6 @@ export const en: Record<Sleutel, string> = {
   'toestemming.stand_nee': 'This group doesn\'t see more of you',
   'toestemming.stand_open': 'Not answered yet. The group doesn\'t see more of you.',
   'toestemming.schakel': 'Show more to {groep}',
-  'toestemming.opnieuw': 'Load again',
   'toestemming.laden_mislukt': 'Your choices couldn\'t be loaded.',
   'toestemming.opslaan_mislukt': 'Your answer wasn\'t saved. Try again.',
   'toestemming.te_vaak': 'You have switched this too often today. You can again tomorrow.',

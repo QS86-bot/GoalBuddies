@@ -44,18 +44,11 @@ export function AsyncView<T>({
   onRetry,
   children,
 }: Props<T>) {
-  const theme = useTheme();
   const fout = error !== undefined && error !== null;
   // K28 (QS8-1068): binnen een `Foutbundel` staat de fout in de ene melding bovenaan, en tekent dit blok niets.
   const gebundeld = useFoutMelden(fout, onRetry);
 
-  if (loading && data === undefined) {
-    return (
-      <View style={styles.midden} accessibilityRole="progressbar" accessibilityLabel={t('algemeen.laden')}>
-        <ActivityIndicator color={theme.colors.accent} />
-      </View>
-    );
-  }
+  if (loading && data === undefined) return <Laadstaat />;
 
   if (fout) {
     if (gebundeld) return null;
@@ -77,6 +70,16 @@ export function AsyncView<T>({
   }
 
   return <>{children(data)}</>;
+}
+
+/** De laadstaat van `AsyncView`, ook voor wie zijn fout zelf met een `Blokfout` tekent (`MetProfiel`, QS8-1072). */
+export function Laadstaat() {
+  const theme = useTheme();
+  return (
+    <View style={styles.midden} accessibilityRole="progressbar" accessibilityLabel={t('algemeen.laden')}>
+      <ActivityIndicator color={theme.colors.accent} />
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({

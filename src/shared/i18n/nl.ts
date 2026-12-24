@@ -564,7 +564,7 @@ export const nl = {
     'Later aanpasbaar; weekdoelen die je nog moet doen gaan dan mee.',
 
   'weekpas.punt_toch_af': 'Vorige week is niet afgerond, maar je reeks loopt gewoon door. Voor die week is er wel één punt afgegaan.',
-  'laden.mislukt': 'Er ging iets mis bij het ophalen. Probeer het opnieuw; blijft het misgaan, dan ligt het aan ons.',
+  'laden.mislukt': 'Er is niets verloren gegaan: wat je eerder bewaarde, staat er nog. Blijft dit misgaan, dan ligt het aan ons.',
   'laden.opnieuw': 'Opnieuw proberen',
   'mijlpaal.procent': '{procent}%',
   'mijlpaal.voortgang_label_een': '{gehaald} van {totaal} mijlpaal gehaald',
@@ -741,7 +741,7 @@ export const nl = {
   'beheer.melding_gesloten': 'De link is gesloten.',
   'beheer.melding_open': 'De link staat weer open.',
   'onboarding.profiel_leeg_titel': 'We kunnen je gegevens even niet ophalen.',
-  'onboarding.profiel_leeg_tekst': 'Probeer het zo nog eens. Er gaat niets verloren.',
+  'onboarding.profiel_leeg_tekst': 'Er gaat niets verloren: je doelen en je groepen staan er nog.',
   'onboarding.uitleg.kop': 'Eén doel, met een datum erop',
   'onboarding.uitleg.doel': 'Je begint met één doel dat af moet zijn op een dag die jij kiest. Niet vijf doelen. Eén.',
   'onboarding.uitleg.week': 'Elke week bepaal je wat je af wilt hebben. Aan het eind van je week vink je af wat gelukt is.',
@@ -775,10 +775,10 @@ export const nl = {
   'groepdetail.geen_lid_tekst': 'Je bent geen lid van deze groep, of hij bestaat niet meer. Vraag om een nieuwe uitnodigingslink als je erbij hoort.',
   'groepdetail.slaapt': 'Deze groep slaapt: er is een tijd niets gebeurd, dus de herinneringen zijn gestopt. Sluit iemand een week af, dan is hij meteen weer wakker.',
   'groepdetail.ketting_mislukt': 'De Ketting kon niet geladen worden.',
-  'groepdetail.opnieuw': 'Opnieuw proberen',
   'groepdetail.bolletje_uitleg': 'Het bolletje betekent: deze week al afgesloten. Geen bolletje betekent nog niet, meer niet.',
   'groepdetail.deze_week_uitleg': 'Bij leden die dat met deze groep delen, staat ook of ze deze week al iets hebben afgevinkt of ingediend voor een doel in deze groep. Welke dag en hoe vaak staat er niet bij. De groepsweek begint op {dag}. Staat er niets bij een naam, dan zegt dat niets over die week.',
   'groepdetail.pauze_uitleg': '“Adempauze” betekent dat minstens één doel nu stilstaat; er staat dan geen bolletje. “Weekpas” betekent dat een weekpas iemands reeks beschermt na een gemiste week.',
+  'groepdetail.deel_mislukt': 'Een deel van deze groep kon niet geladen worden.',
   'groepdetail.deze_week_mislukt': 'Wie er deze week al iets gedaan heeft of pauzeert, kon niet geladen worden.',
   'groepdetail.gesprek': 'Het gesprek',
   'groepdetail.gesprek_uitleg': 'De weekafsluiting is het vaste moment op de huddledag: drie vragen, en de antwoorden van iedereen op één kaart. De chat is voor de rest van de week.',
@@ -812,7 +812,6 @@ export const nl = {
   'porren.laden_mislukt': 'De porren konden niet geladen worden.',
   'porren.ontvangen': '{naam} denkt aan je.',
   'porren.gezien_knop': 'Gezien',
-  'porren.opnieuw': 'Opnieuw proberen',
   'groepdetail.beheren': 'Groep beheren',
   'groepdetail.naar_groepen': 'Naar mijn groepen',
   'deadlineverzoek.leeg_titel': 'Niets te beslissen',
@@ -1078,8 +1077,7 @@ export const nl = {
   'vangnet.tekst': 'Er ging iets mis bij het opbouwen van dit scherm. Ga terug naar het beginscherm. Blijft het misgaan, start de app dan opnieuw.',
   'vangnet.opnieuw': 'Naar het beginscherm',
   'tab.fout_kop': 'Dit scherm kon niet getoond worden',
-  'tab.fout_tekst': 'Er ging iets mis bij het opbouwen van dit scherm. Probeer het opnieuw, of ga met het menu naar een ander scherm.',
-  'tab.fout_opnieuw': 'Dit scherm opnieuw laden',
+  'tab.fout_tekst': 'Je gegevens zijn niet aangeraakt, en het menu werkt gewoon.',
   'doelen.titel': 'Doelen',
   'doelen.leeg_titel': 'Begin met één doel',
   'doelen.leeg_tekst': 'Zeg in één zin wat je wilt bereiken. De Doelcoach maakt er mijlpalen en een eerste week van.',
@@ -1440,7 +1438,6 @@ export const nl = {
   'dagzet.groep_kop': 'Dagzetten van de laatste 7 dagen',
   'dagzet.groep_uitleg': 'Eén regel van wie er een met deze groep deelt. Niemand hoeft er een te schrijven.',
   'dagzet.groep_laden': 'De Dagzetten konden niet geladen worden.',
-  'dagzet.groep_opnieuw': 'Dagzetten opnieuw laden',
   'dagzet.groep_meer': 'Meer laten zien',
   'dagzet.groep_regel': '{naam}, {dag}',
   'weekpas.titel': 'Weekpassen',
@@ -1893,7 +1890,7 @@ export const nl = {
   'bewijsfoto.vereist': 'Deze groep vraagt een foto als bewijs bij het afronden.',
 
   // ─── Foto's in To-do (QS8-901) ─
-  'todofoto.laden_mislukt': 'Je foto\u2019s laden lukte niet. Probeer het zo nog eens.',
+  'todofoto.laden_mislukt': 'Je foto’s konden niet geladen worden. Je taken staan gewoon in je to-do.',
   'todofoto.kiezen_mislukt': 'De camera of de fotokiezer ging niet open.',
   'todofoto.type_niet_toegestaan': 'Kies een JPG, PNG of WebP.',
   'todofoto.te_groot': 'Deze foto is te groot, ook na het verkleinen. Kies een andere.',
@@ -3068,7 +3065,7 @@ export const nl = {
   //    zijn eerste drie versies niet. Ze staan hier bij elkaar omdat ze één ding
   //    gemeen hebben: ze zijn gevonden door de meter scherper te zetten nadat hij
   //    groen stond, niet door beter te kijken.
-  'laden.kop_mislukt': 'Dat lukte niet',
+  'laden.kop_mislukt': 'Dit kon niet geladen worden.',
   'ketting.kop': 'De Ketting',
   'lid.adempauze': 'Adempauze',
   'lid.weekpas': 'Weekpas',
@@ -3332,7 +3329,7 @@ export const nl = {
   'tellers.label_reeks_een': 'Reeks: 1 week',
   'tellers.label_punten': 'Punten deze week: {aantal}. Alleen zichtbaar voor jou.',
   'tellers.onbekend': '–',
-  'tellers.fout': 'Je tellers konden niet geladen worden. Open Vandaag opnieuw om het nog eens te proberen.',
+  'tellers.fout': 'Je tellers konden niet geladen worden. Wat je deze week deed, telt gewoon mee.',
   'tellers.punten_laden': 'Je punten van deze week konden niet geladen worden.',
   'afvinkcirkel.staat_leeg': 'Vloer nog niet gehaald.',
   'afvinkcirkel.staat_vloer': 'Vloer gehaald: je week telt.',
@@ -3404,7 +3401,6 @@ export const nl = {
   'klassement.van_totaal': '{getoond} van {totaal} op de lijst',
   'klassement.laden_mislukt': 'Het klassement kon niet geladen worden.',
   'klassement.teller_mislukt': 'De teller kon niet geladen worden.',
-  'klassement.opnieuw': 'Opnieuw proberen',
   // De schakelaar in Groepsbeheer en zijn weigerredenen — QS8-666 (A57, 0336).
   'klassement.beheer_titel': 'Klassement',
   'klassement.beheer_aan': 'Staat aan. Leden zien een lijst met punten uit deze groep.',
@@ -3513,7 +3509,6 @@ export const nl = {
   'groepshelden.rij': 'Bij {naam} kwam {held} langs',
   'groepshelden.leeg': 'Deze zeven dagen kwam er bij niemand een held langs.',
   'groepshelden.laden_mislukt': 'De heldenlijst kon niet geladen worden.',
-  'groepshelden.opnieuw': 'Opnieuw proberen',
 
   'teller.weken_een': '1 week afgerond',
   'teller.weken_meer': '{n} weken afgerond',
@@ -3883,7 +3878,6 @@ export const nl = {
   'melden.blokkeer_knop': 'Deze persoon blokkeren',
   'melden.deblokkeer_knop': 'Blokkade opheffen',
   'melden.geblokkeerd_fout': 'De lijst met geblokkeerde mensen laden lukte niet.',
-  'melden.geblokkeerd_opnieuw': 'Opnieuw proberen',
   'melden.geblokkeerd_leeg': 'Je hebt niemand geblokkeerd.',
   'instellingen.meldingen_titel': 'Meldingen en herinneringen',
   'instellingen.installeren_titel': 'App installeren',
@@ -3922,7 +3916,6 @@ export const nl = {
   'meldingen.ingang_tekst': 'Iemand heeft iets gemeld dat jij kunt beoordelen.',
   'meldingen.ingang_knop': 'Bekijk wat gemeld is',
   'meldingen.ingang_storing': 'We konden niet ophalen of er iets voor je klaarstaat.',
-  'meldingen.ingang_opnieuw': 'Opnieuw proberen',
   'meldingen.leeg_titel': 'Niets gemeld',
   'meldingen.leeg_tekst':
     'Er staat geen melding open. Komt er een binnen, dan verschijnt hij hier.',
@@ -4257,8 +4250,7 @@ export const nl = {
     'Er zijn nu geen leden om te laten zien.',
   'organisatie.meer_laden':
     'Meer laden',
-  'organisatie.meer_mislukt':
-    'Meer laden lukte niet. Probeer het opnieuw.',
+  'organisatie.meer_mislukt': 'Meer laden lukte niet. Wat hierboven staat, klopt.',
   'organisatie.acties_label': 'Acties voor {naam}',
   'organisatie.uitzetten_label': '{naam} uit de organisatie zetten',
   'organisatie.uitzetten_knop':
@@ -4415,8 +4407,7 @@ export const nl = {
   // QS8-883: het label in de lijst met teamdoelen (0365). Noemt niemand.
   'teamdoel.wacht_op_goedkeuring':
     'Wacht op bevestiging',
-  'teamdoel.meer_mislukt':
-    'Meer teamdoelen laden lukte niet. Probeer het opnieuw.',
+  'teamdoel.meer_mislukt': 'Meer teamdoelen laden lukte niet. De teamdoelen hierboven kloppen.',
   'teamdoel.aanmaken_knop':
     'Teamdoel aanmaken',
   'teamdoel.nieuw_titel':
@@ -4705,7 +4696,6 @@ export const nl = {
   'delen.blok_mislukt': 'Wat er gedeeld is kon niet geladen worden.',
   'delen.stop': 'Niet meer delen',
   'delen.stop_label': '{titel} niet meer delen',
-  'delen.opnieuw': 'Opnieuw laden',
   'delen.foto_beeld': 'Foto die {naam} deelde',
   'delen.foto_laden': 'Foto laden',
   'delen.foto_weg': 'Deze foto is niet meer beschikbaar.',
@@ -4736,7 +4726,6 @@ export const nl = {
   'toestemming.stand_nee': 'Deze groep ziet niet meer van je',
   'toestemming.stand_open': 'Nog niet geantwoord. De groep ziet niet meer van je.',
   'toestemming.schakel': 'Meer laten zien aan {groep}',
-  'toestemming.opnieuw': 'Opnieuw laden',
   'toestemming.laden_mislukt': 'Je keuzes konden niet geladen worden.',
   'toestemming.opslaan_mislukt': 'Je antwoord is niet opgeslagen. Probeer het opnieuw.',
   'toestemming.te_vaak': 'Je hebt dit vandaag te vaak omgezet. Morgen kan het weer.',

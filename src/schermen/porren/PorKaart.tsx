@@ -5,7 +5,7 @@ import { useSession } from '@/modules/auth';
 import { fetchMijnPorren, zetPorrenGezien, type MijnPor } from '@/modules/buddies';
 import { t } from '@/shared/i18n';
 import { space } from '@/shared/theme';
-import { Avatar, Body, Button, Caption, Card, useAsync, useFoutMelden } from '@/shared/ui';
+import { Avatar, Blokfout, Body, Button, Caption, Card, useAsync } from '@/shared/ui';
 
 /**
  * De porren die jij kreeg — QS8-928. Alleen de ontvanger ziet dit.
@@ -24,8 +24,6 @@ export function PorKaart() {
     () => (userId === null ? Promise.resolve<readonly MijnPor[]>([]) : fetchMijnPorren()),
     [userId],
   );
-  // K28: binnen de foutbundel van Vandaag zegt de bundel het, met één knop die alles opnieuw laadt.
-  const gebundeld = useFoutMelden(error !== null && error !== undefined, herlaad);
   const [weg, setWeg] = useState(false);
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<string | null>(null);
@@ -43,7 +41,8 @@ export function PorKaart() {
     }
   }
 
-  if (error !== null && error !== undefined) return gebundeld ? null : <Laadfout opnieuw={herlaad} />;
+  // K28: binnen de foutbundel van Vandaag zegt de bundel het, met één knop die alles opnieuw laadt.
+  if (error !== null && error !== undefined) return <Blokfout inKaart kop={t('porren.laden_mislukt')} onOpnieuw={herlaad} />;
   if (weg || data === undefined || data.length === 0) return null;
 
   return (
@@ -67,17 +66,6 @@ function Regel({ por }: { readonly por: MijnPor }) {
         <Body>{t('porren.ontvangen', { naam: por.display_name })}</Body>
       </View>
     </View>
-  );
-}
-
-function Laadfout({ opnieuw }: { readonly opnieuw: () => void }) {
-  return (
-    <Card>
-      <Caption danger>{t('porren.laden_mislukt')}</Caption>
-      <Button variant="stil" block onPress={opnieuw}>
-        {t('porren.opnieuw')}
-      </Button>
-    </Card>
   );
 }
 

@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { fetchDeelkeuzes, zetWeekdeling, type Deelkeuze } from '@/modules/completions';
 import { t } from '@/shared/i18n';
 import { space } from '@/shared/theme';
-import { Body, Button, Caption, Card, Pictogramknop, Schakelregel, Subheading, useAsync } from '@/shared/ui';
+import { Body, Button, Caption, Card, Foutmelding, Schakelregel, Subheading, useAsync } from '@/shared/ui';
 
 /**
  * Zelf kiezen of een groep je notitie of foto van deze week ziet — QS8-962.
@@ -183,13 +183,9 @@ function toontGevoeligeZin(groepen: readonly Deelkeuze[]): boolean {
   return groepen.some((g) => g.gevoelig && g.magDelen && g.bevestigd);
 }
 
+/** ⚠️ `Foutmelding` en niet `Blokfout`: dit paneel opende je zelf, dus de fout staat hier en niet bovenaan Vandaag. */
 function Laadfout({ opnieuw }: { readonly opnieuw: () => void }) {
-  return (
-    <View style={styles.knop}>
-      <Caption danger>{t('delen.laden_mislukt')}</Caption>
-      <Pictogramknop glyph="refresh" accessibilityLabel={t('delen.opnieuw')} onPress={opnieuw} />
-    </View>
-  );
+  return <Foutmelding kop={t('delen.laden_mislukt')} onOpnieuw={opnieuw} />;
 }
 
 const styles = StyleSheet.create({
