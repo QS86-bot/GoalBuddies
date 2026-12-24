@@ -52,7 +52,7 @@ function legeStaat(): string {
 
 describe('de lege staat van /doel/samen', () => {
   it('de lege staat draagt een knop "Nieuwe groep maken"', () => {
-    expect(legeStaat()).toMatch(/action:\s*\{\s*label:\s*t\('samen\.nieuwe_groep'\),\s*onPress:\s*nieuweGroep\s*\}/);
+    expect(legeStaat()).toMatch(/action:\s*\{\s*(?:symbool:\s*'[a-z-]+',\s*)?label:\s*t\('samen\.nieuwe_groep'\),\s*onPress:\s*nieuweGroep\s*\}/);
   });
 
   it('…die naar /groep/nieuw gaat, met het doel erbij', () => {

@@ -1,5 +1,5 @@
 import { usePathname, useRouter, type Href } from 'expo-router';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { t } from '../i18n';
@@ -8,6 +8,8 @@ import { space, useTheme } from '../theme';
 import { Kopregel } from './Kopregel';
 import { Pictogramknop } from './Pictogramknop';
 import { Taakbalk, useTaakbalkVorm } from './Taakbalk';
+import { Kopbalk } from './Kopbalk';
+import { Verloop } from './Verloop';
 import { MAX_INHOUDSBREEDTE, MAX_TWEE_KOLOMMEN_BREEDTE, schermindeling, toontTaakbalk } from './tabbladen';
 import { kiesTerug } from './terugkeuze';
 import { Eyebrow, Heading } from './Text';
@@ -142,6 +144,7 @@ export function Screen({ title, eyebrow, children, scroll = true, terug, kop, ac
   const inhoud = (
     <View style={[styles.inhoud, twee ? styles.inhoudTwee : null, scroll ? null : styles.vult]}>
       <View style={styles.kop}>
+        <Kopbalk />
         {terug === undefined ? null : <TerugKnop {...terug} />}
         {kop ?? (
           <Kopregel acties={acties}>
@@ -154,6 +157,8 @@ export function Screen({ title, eyebrow, children, scroll = true, terug, kop, ac
     </View>
   );
 
+  // QS8-1064 (K59): in C draagt het scherm het achtergrondverloop van boven naar beneden; in A en B de vlakke `bg`.
+  const verloop = theme.verloop;
   const buiten = [styles.scherm, { backgroundColor: theme.colors.bg }];
 
   // ⚠️ **De balk staat buiten de ScrollView en de inhoud erbinnen.** Zou hij
@@ -173,19 +178,30 @@ export function Screen({ title, eyebrow, children, scroll = true, terug, kop, ac
     <View style={[styles.rand, styles.vult]}>{inhoud}</View>
   );
 
-  return (
-    <View
-      style={[
-        ...buiten,
-        { paddingTop: bovenrand },
-        zijkant ? styles.naastElkaar : null,
-      ]}
-    >
+  const stijl = [...buiten, { paddingTop: bovenrand }, zijkant ? styles.naastElkaar : null];
+  const binnen = (
+    <>
       {zijkant ? <Taakbalk /> : null}
       {/* ⚠️ Altijd op dezelfde plek in de boom: wisselt de vorm, dan houdt de romp zijn scrollplek. */}
       <View style={styles.vult}>{romp}</View>
       {zijkant ? null : <Taakbalk onderruimte={insets.bottom} />}
-    </View>
+    </>
+  );
+  return <Schermgrond verloop={verloop} stijl={stijl}>{binnen}</Schermgrond>;
+}
+
+/** De grond van het scherm: het achtergrondverloop van C (K59, QS8-1064), of de vlakke `bg` van A en B. */
+function Schermgrond({ verloop, stijl, children }: {
+  readonly verloop: ReturnType<typeof useTheme>['verloop'];
+  readonly stijl: StyleProp<ViewStyle>;
+  readonly children: React.ReactNode;
+}) {
+  return verloop === null ? (
+    <View style={stijl}>{children}</View>
+  ) : (
+    <Verloop kleuren={verloop.achtergrond} richting="verticaal" style={stijl}>
+      {children}
+    </Verloop>
   );
 }
 

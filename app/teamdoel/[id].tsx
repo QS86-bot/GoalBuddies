@@ -198,7 +198,7 @@ function AandeelNemen({ teamGoalId, onGenomen }: { readonly teamGoalId: string; 
       {antwoord === 'ja' ? (
         <Body>{t('teamdoel.gevoelig')}</Body>
       ) : (
-        <Button variant="primair" block busy={bezig} disabled={antwoord === ''} onPress={() => void nemen()}>
+        <Button symbool="plus" variant="primair" block busy={bezig} disabled={antwoord === ''} onPress={() => void nemen()}>
           {t('teamdoel.aandeel_nemen')}
         </Button>
       )}

@@ -4,6 +4,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { knopkleuren, knopmaat, useTheme, vorm } from '../theme';
 
 import { lettertype } from './lettertype';
+import { Lijnpictogram } from './Lijnpictogram';
 
 import { focusRing } from './a11y';
 import { Keuzelijst } from './Keuzelijst';
@@ -128,12 +129,17 @@ function Knop<T extends string | number>({
         focusRing(theme, heeftFocus),
       ]}
     >
+      {/* QS8-1064 (K57): de keuze is meer dan een kleur. Een vinkje vóór de tekst, zodat wie geen kleur ziet hem ook ziet. */}
+      {gekozen ? <Lijnpictogram naam="check" size={VINKJE} color={k.randActief} /> : null}
       <Text style={[styles.label, { color: k.tekst }]}>
         {optie.label}
       </Text>
     </Pressable>
   );
 }
+
+/** Even hoog als de regel van het label (`knopmaat.norm`), zodat een gekozen knop niet hoger wordt. */
+const VINKJE = 16;
 
 const styles = StyleSheet.create({
   blok: { gap: 5 },
@@ -143,6 +149,9 @@ const styles = StyleSheet.create({
     borderWidth: knopmaat.norm.borderWidth,
     paddingVertical: knopmaat.norm.paddingVertical,
     paddingHorizontal: knopmaat.norm.paddingHorizontal,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     justifyContent: 'center',
   },
   label: { ...lettertype(knopmaat.norm.gewicht), fontSize: knopmaat.norm.fontSize, lineHeight: knopmaat.norm.lineHeight, letterSpacing: knopmaat.norm.letterSpacing },

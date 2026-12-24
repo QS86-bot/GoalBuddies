@@ -317,7 +317,7 @@ export const NAGEKEKEN = {
   'css-what': {
     ernst: 'moderate',
     advisories: [1252497, 1252498, 1252499],
-    reparatie: 'brekend',
+    reparatie: 'geen',
     in_bundel: false,
     marker: "Attribute selector didn't terminate",
     reden:
@@ -338,12 +338,18 @@ export const NAGEKEKEN = {
       'gebruiken met SVG- of selectorinvoer van buiten (gebruikersupload, URL), of de bundel ' +
       'de marker toch gaat bevatten. De rij valt weg zodra react-native-svg `css-select` ≥7 ' +
       '(`css-what@^8`) meeneemt. Uitleg in ' +
-      '`docs/decisions/2026-12-10-css-what-nagekeken-geen-override-naar-een-esm-major.md`.',
+      '`docs/decisions/2026-12-10-css-what-nagekeken-geen-override-naar-een-esm-major.md`. ' +
+      '📏 **Opnieuw nagekeken op 24-12-2026 (QS8-1064):** `reparatie` is `geen` geworden en niet ' +
+      '`brekend`, omdat `lucide-react-native` `react-native-svg` ≥12 vraagt en npm de downgrade naar ' +
+      '10.0.0 dus niet meer aanbiedt. Het pad is hetzelfde, en Lucide tekent met de hoofdingang van ' +
+      '`react-native-svg` en niet met `/css`. Verse `expo export --platform web --source-maps`: **nul** ' +
+      'op de marker en **nul** op `ColumnCombinator`, 388 op `supabase`, en geen bron uit ' +
+      '`css-what`, `css-select` of `react-native-svg/src/css` in de maps.',
   },
   domutils: {
     ernst: 'high',
     advisories: [1254456, 1254457, 1254458, 1254459, 1254460, 1254538],
-    reparatie: 'brekend',
+    reparatie: 'geen',
     in_bundel: false,
     marker: 'media:content',
     reden:
@@ -362,7 +368,10 @@ export const NAGEKEKEN = {
       '**Wordt zwaarder als:** eigen code `react-native-svg/css` (`SvgCss`, `SvgCssUri`) gaat ' +
       'gebruiken met SVG van buiten. De rij valt weg zodra react-native-svg een `css-select` ' +
       'meeneemt die `domutils` ≥4.1.0 gebruikt. Uitleg in ' +
-      '`docs/decisions/2026-12-23-domutils-nagekeken-geen-override-naar-een-esm-major.md`.',
+      '`docs/decisions/2026-12-23-domutils-nagekeken-geen-override-naar-een-esm-major.md`. ' +
+      '📏 **Opnieuw nagekeken op 24-12-2026 (QS8-1064):** `reparatie` is `geen` geworden om dezelfde ' +
+      'reden als bij `css-what` (Lucide vraagt `react-native-svg` ≥12). Verse export met source maps: ' +
+      '**nul** op de marker, 388 op `supabase`, en geen bron uit `domutils` of `css-select` in de maps.',
   },
 };
 

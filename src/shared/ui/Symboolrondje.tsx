@@ -1,9 +1,10 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { StyleSheet, View } from 'react-native';
 
 import { inspringing, radius, rondjekleuren, useTheme, type Symbooltoon } from '../theme';
 
 import { KAARTSYMBOLEN, type Kaartsymbool } from './kaartsymbolen';
+import { Lijnpictogram } from './Lijnpictogram';
+import type { Lijnnaam } from './lijnset';
 import { Subheading } from './Text';
 
 /**
@@ -12,10 +13,14 @@ import { Subheading } from './Text';
  * ⚠️ **Alleen versiering.** De titel ernaast zegt al wat de kaart is, dus het rondje is weg voor een schermlezer en
  *    neemt geen tik aan. Zeg nooit iets met alleen een rondje.
  *
+ * ⚠️ **Geen cirkel meer sinds QS8-1064 (K53, besluit Quinten 24-12-2026): een cirkel staat alleen om een actie.** Het
+ *    symbool staat los in de toonkleur, in een vak van dezelfde maat, zodat de titel ernaast niet verspringt. De naam
+ *    `Symboolrondje` is gebleven omdat hij in tientallen schermen staat; het vak is geen rondje meer.
+ *
  * ⚠️ De maat is die van het vak waar de kop op een aanraakscherm al naast stond (36): 30 plus 6 ruimte. De titel
  *    verspringt op een telefoon dus niet.
  */
-export type Symboolglyph = React.ComponentProps<typeof MaterialCommunityIcons>['name'];
+export type Symboolglyph = Lijnnaam;
 
 const RONDJE = 30;
 const GLYPH = 18;
@@ -39,9 +44,9 @@ export function Symboolrondje({ glyph, toon, groot = false }: RondjeProps) {
       aria-hidden
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={[styles.rondje, groot ? styles.groot : null, { backgroundColor: kleur.vlak }]}
+      style={[styles.rondje, groot ? styles.groot : null]}
     >
-      <MaterialCommunityIcons name={glyph} size={groot ? GLYPH_GROOT : GLYPH} color={kleur.symbool} />
+      <Lijnpictogram naam={glyph} size={groot ? GLYPH_GROOT : GLYPH} color={kleur.symbool} />
     </View>
   );
 }

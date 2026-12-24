@@ -391,7 +391,7 @@ function Genereren({
              niet mee verder komt.
         */}
         <View style={styles.knoppen}>
-          <Button variant="primair" onPress={() => router.replace(`/doel/${doel.id}`)}>
+          <Button symbool="plus" variant="primair" onPress={() => router.replace(`/doel/${doel.id}`)}>
             {t('weekcoach.zelf_toevoegen')}
           </Button>
           <Pictogramknop
@@ -487,7 +487,7 @@ function Genereren({
           >
             {t('weekcoach.opnieuw')}
           </Button>
-          <Button variant="primair" onPress={() => router.replace(`/doel/${doel.id}`)}>
+          <Button symbool="check" variant="primair" onPress={() => router.replace(`/doel/${doel.id}`)}>
             {t('weekcoach.klaar')}
           </Button>
         </View>
