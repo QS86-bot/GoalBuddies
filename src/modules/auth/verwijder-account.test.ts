@@ -1,7 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { vergeetbareOpslag, wisSessieLokaal, type VergeetbareOpslag } from '../../lib/sessieopslag';
+import { kiesWebOpslag, vergeetbareOpslag, wisSessieLokaal, type VergeetbareOpslag } from '../../lib/sessieopslag';
 
 /**
  * Na "Definitief verwijderen" gaat er geen auth-aanroep met een 4xx meer de deur uit — QS8-1076.
@@ -62,8 +62,10 @@ function beantwoord(pad: string, stand: { verwijderd: boolean }): Response {
   return json(200, {});
 }
 
+let kast: Map<string, string>;
+
 function geheugen() {
-  const kast = new Map<string, string>();
+  kast = new Map<string, string>();
   return {
     getItem: (k: string) => kast.get(k) ?? null,
     setItem: (k: string, v: string) => void kast.set(k, v),
@@ -104,6 +106,8 @@ describe('verwijderMijnAccount', () => {
 
     const { data } = await mocks.client!.auth.getSession();
     expect(data.session).toBeNull();
+    // Niets van de sessie blijft op het apparaat: geen token, geen `-user`, geen verifier.
+    expect([...kast.keys()]).toEqual([]);
     expect(neemAfscheid()).toBe(true);
     expect(neemAfscheid()).toBe(false);
   });
@@ -120,5 +124,60 @@ describe('verwijderMijnAccount', () => {
     const uitkomst = await verwijderMijnAccount();
     expect(uitkomst.ok).toBe(false);
     expect(neemAfscheid()).toBe(false);
+  });
+
+  it('faalt het wissen, dan geen afscheid en wel een uitkomst', async () => {
+    const { verwijderMijnAccount } = await import('./api');
+    const { neemAfscheid } = await import('./afscheid');
+    const stand = { kapot: false };
+    const kapot = vergeetbareOpslag({
+      getItem: (k) => kast.get(k) ?? null,
+      setItem: (k, v) => void kast.set(k, v),
+      removeItem: (k) => {
+        if (stand.kapot) throw new Error('opslag weigert');
+        kast.delete(k);
+      },
+    });
+    const oud = { client: mocks.client, opslag: mocks.opslag };
+    mocks.opslag = kapot;
+    mocks.client = createClient(URL_, 'anon', {
+      auth: { storage: kapot, persistSession: true, autoRefreshToken: false, detectSessionInUrl: false },
+      global: { fetch: server([], { verwijderd: false }) },
+    });
+    await mocks.client.auth.setSession({ access_token: token(), refresh_token: 'r1' });
+    stand.kapot = true;
+    try {
+      expect(await verwijderMijnAccount()).toEqual({ ok: true });
+      expect(neemAfscheid()).toBe(false);
+    } finally {
+      mocks.client = oud.client;
+      mocks.opslag = oud.opslag;
+    }
+  });
+});
+
+describe('kiesWebOpslag', () => {
+  it('neemt localStorage als er in geschreven kan worden', () => {
+    const ls = { getItem: () => null, setItem: () => undefined, removeItem: () => undefined };
+    expect(kiesWebOpslag({ window: {}, document: {}, localStorage: ls })).toBe(ls);
+  });
+
+  it('valt terug op het geheugen als schrijven gooit, zoals auth-js', () => {
+    const ls = {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error('QuotaExceededError');
+      },
+      removeItem: () => undefined,
+    };
+    const gekozen = kiesWebOpslag({ window: {}, document: {}, localStorage: ls });
+    expect(gekozen).not.toBe(ls);
+    gekozen.setItem('a', 'b');
+    expect(gekozen.getItem('a')).toBe('b');
+  });
+
+  it('valt terug op het geheugen buiten een browser, ook als er een globale localStorage is', () => {
+    const ls = { getItem: () => null, setItem: () => undefined, removeItem: () => undefined };
+    expect(kiesWebOpslag({ localStorage: ls })).not.toBe(ls);
   });
 });

@@ -6,7 +6,7 @@ import { reportError } from '../../lib/observability';
 import { supabase, wisSessieLokaalNaVerwijdering } from '../../lib/supabase';
 import { invoerfout } from '../../shared/api';
 
-import { markeerAccountVerwijderd } from './afscheid';
+import { markeerAccountVerwijderd, neemAfscheid } from './afscheid';
 import { onthoudBevestigmail } from './aanmeldbevestiging';
 import {
   aanmeldenSchema,
@@ -207,8 +207,15 @@ export async function verwijderMijnAccount(): Promise<Uitkomst> {
 
   // ⚠️ De fout wordt hier bewust geslikt. Het account ís weg; melden dat
   //    uitloggen niet lukte, suggereert dat de verwijdering mislukt is.
+  // ⚠️ De vlag staat vóór het wissen (de routewacht reageert op SIGNED_OUT), en gaat terug als het wissen faalt: anders
+  //    leest de volgende op dit apparaat bij zijn eerste bezoek aan /welkom dat er een account weg is.
   markeerAccountVerwijderd();
-  await wisSessieLokaalNaVerwijdering();
+  try {
+    await wisSessieLokaalNaVerwijdering();
+  } catch (fout) {
+    neemAfscheid();
+    reportError(fout, 'auth.deleteAccount.lokaalWissen');
+  }
 
   return { ok: true };
 }

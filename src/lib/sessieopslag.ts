@@ -15,7 +15,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
  *    nieuwe versie van auth-js die dit anders doet, maakt die test rood.
  *
  * ⚠️ **Op het web dezelfde opslag als zonder deze laag.** auth-js kiest zonder eigen opslag `globalThis.localStorage`
- *    als die er is, en anders een opslag in het geheugen. Deze laag doet hetzelfde, zodat een bestaande sessie na
+ *    als die er is en beschrijfbaar is, en anders een opslag in het geheugen (`kiesWebOpslag()`). Deze laag doet hetzelfde, zodat een bestaande sessie na
  *    deze wijziging gewoon blijft staan: de sleutel is dezelfde en de plek ook.
  */
 export interface Sessieopslag {
@@ -28,13 +28,25 @@ export interface VergeetbareOpslag extends Sessieopslag {
   vergeet(aan: boolean): void;
 }
 
-function webOpslag(): Sessieopslag {
-  try {
-    const ls = (globalThis as { localStorage?: Storage }).localStorage;
-    if (ls) return ls;
-  } catch {
-    // Een browser die localStorage afschermt (privémodus, een sandbox-iframe) gooit bij het lezen; auth-js valt dan
-    // ook terug op het geheugen.
+/**
+ * Dezelfde keuze als `supportsLocalStorage()` in auth-js: alleen in een browser, alleen als `localStorage` een object
+ * is, en alleen als er echt in geschreven kan worden. Anders het geheugen. 📏 Zonder de schrijftest kon een browser
+ * met een volle of afgeschermde opslag niet meer inloggen, waar auth-js daar een sessie in het geheugen houdt
+ * (securityreview QS8-1076).
+ */
+export function kiesWebOpslag(omgeving: { window?: unknown; document?: unknown; localStorage?: unknown } = globalThis): Sessieopslag {
+  if (omgeving.window !== undefined && omgeving.document !== undefined) {
+    try {
+      const ls = omgeving.localStorage as Storage | undefined;
+      if (typeof ls === 'object' && ls !== null) {
+        const proef = `lswt-${Math.random()}`;
+        ls.setItem(proef, proef);
+        ls.removeItem(proef);
+        return ls;
+      }
+    } catch {
+      // Een browser die localStorage afschermt of vol heeft, gooit hier; auth-js valt dan ook terug op het geheugen.
+    }
   }
   const kast = new Map<string, string>();
   return {
@@ -47,10 +59,12 @@ function webOpslag(): Sessieopslag {
 /** `onderliggend` weglaten betekent: het web, met dezelfde keuze die auth-js zelf maakt. */
 export function vergeetbareOpslag(onderliggend?: Sessieopslag): VergeetbareOpslag {
   let echt: Sessieopslag | undefined = onderliggend;
-  const bron = (): Sessieopslag => (echt ??= webOpslag());
+  const bron = (): Sessieopslag => (echt ??= kiesWebOpslag());
   let vergeten = false;
   return {
-    getItem: (k) => (vergeten ? null : bron().getItem(k)),
+    // Alleen de sessiesleutel zelf (`sb-<ref>-auth-token`) wordt vergeten. De rest blijft leesbaar, zodat auth-js bij
+    // het wissen ook de PKCE-sloten vindt die hij via een index opzoekt.
+    getItem: (k) => (vergeten && k.endsWith('-auth-token') ? null : bron().getItem(k)),
     setItem: (k, v) => bron().setItem(k, v),
     removeItem: (k) => bron().removeItem(k),
     vergeet: (aan) => {
@@ -59,7 +73,11 @@ export function vergeetbareOpslag(onderliggend?: Sessieopslag): VergeetbareOpsla
   };
 }
 
-/** Wist de sessie op dit apparaat zonder aanroep naar de server. Gooit niet. */
+/**
+ * Wist de sessie op dit apparaat zonder aanroep naar de server.
+ *
+ * ⚠️ Kan gooien als de opslag zelf faalt bij het wissen; de aanroeper vangt dat (`verwijderMijnAccount()`).
+ */
 export async function wisSessieLokaal(client: Pick<SupabaseClient, 'auth'>, opslag: VergeetbareOpslag): Promise<void> {
   opslag.vergeet(true);
   try {
