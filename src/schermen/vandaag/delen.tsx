@@ -57,17 +57,20 @@ export function KaartenLijst({ v }: { readonly v: Gegevens }) {
   const { userId } = useSession();
   const leeg = !v.loading && v.weekdoelen.length === 0;
   // ⚠️ Alleen bij een lege week: met weekdoelen is het antwoord al bekend, en dan kost het geen verzoek.
-  const { data: metDoel } = useAsync(leeg && userId !== null ? () => heeftActiefDoel(userId) : null, [leeg, userId]);
+  const { data: metDoel, loading: doelLaden } = useAsync(leeg && userId !== null ? () => heeftActiefDoel(userId) : null, [leeg, userId]);
+  // ⚠️ Een lege week wacht op het antwoord: anders ziet een nieuwe gebruiker eerst de weekdoeltekst en dan pas de
+  //    eerste stap. Een leesfout stopt het wachten, en dan staat de gewone tekst er.
+  const wacht = v.loading || (leeg && userId !== null && doelLaden);
   return (
     <AsyncView
-      loading={v.loading}
+      loading={wacht}
       error={v.error}
-      data={v.loading ? undefined : v.weekdoelen}
+      data={wacht ? undefined : v.weekdoelen}
       isEmpty={(d) => d.length === 0}
       onRetry={v.herlaad}
       // ⚠️ K05 (QS8-1068): **zonder een enkel doel is de stap een doel, en geen weekdoel.** Dan wijst één gevulde knop
       //    naar de Doelcoach en staat zelf invullen eronder als stille knop. Met een doel maar zonder weekdoel blijft de
-      //    uitleg over weekdoelen. Alleen een geladen "nee" telt: tijdens het laden of na een leesfout (`heeftActiefDoel()`
+      //    uitleg over weekdoelen. Alleen een geladen "nee" telt: na een leesfout (`heeftActiefDoel()`
       //    werpt) staat de gewone tekst er.
       empty={
         metDoel === false
