@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
@@ -20,6 +20,10 @@ import { zonderCommentaar } from '../../scripts/zonder-commentaar.mjs';
  * ⚠️ **Eén benoemde uitzondering:** `AANRAAK_MIN` in `afvinkcirkel-vorm.ts`, het raakdoel van de afvinkcirkel. Dat
  *    is een constante met een eigen test en valt onder de regelcomponent van QS8-898; het is hier met opzet niet
  *    meegenomen.
+ *
+ * ⚠️ **Tweede benoemde uitzondering: `RAAKMAAT_TAB` (44) voor de tabs van de navigatie** (K01, besluit Quinten
+ *    24-12-2026, QS8-1062). De tabs zijn de dagelijkse handelingen. Hij komt als constante binnen en raakt de regex
+ *    dus niet; de toets onderaan houdt hem bij de `Taakbalk`, zodat hij geen algemene maat wordt.
  *
  * IJKING — met de hand, 14-12-2026: `minHeight: raakminimum(...)` in `Taakbalk.tsx` vervangen door `minHeight: 44`
  * -> rood: 'src/shared/ui/Taakbalk.tsx' hieronder (en 'elke menuknop haalt zijn hoogte uit raakminimum()').
@@ -54,9 +58,19 @@ describe('geen eigen 44 als tikvlak', () => {
     expect(eigen44('<Avatar size={44} />')).toBe(false);
   });
 
+  it('RAAKMAAT_TAB wordt alleen door de Taakbalk gebruikt (K01, QS8-1062)', () => {
+    const gebruikers = ['src', 'app']
+      .flatMap((map) => bestanden(join(WORTEL, map)))
+      .filter((pad) => /\bRAAKMAAT_TAB\b/.test(zonderCommentaar(readFileSync(pad, 'utf8'))))
+      .map((pad) => relative(WORTEL, pad).split(sep).join('/'));
+    expect(gebruikers.sort()).toEqual(
+      ['src/shared/theme/index.ts', 'src/shared/theme/tokens.ts', 'src/shared/ui/Taakbalk.tsx'],
+    );
+  });
+
   for (const map of ['src', 'app']) {
     for (const pad of bestanden(join(WORTEL, map))) {
-      const naam = relative(WORTEL, pad);
+      const naam = relative(WORTEL, pad).split(sep).join('/');
       it(naam, () => expect(eigen44(readFileSync(pad, 'utf8'))).toBe(false));
     }
   }

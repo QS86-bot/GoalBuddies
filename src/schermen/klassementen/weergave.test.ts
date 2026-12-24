@@ -43,8 +43,8 @@ describe('zichtbareKaarten en geldigFilter', () => {
 
 describe('kolommenVoor', () => {
   it('één kolom op een smal scherm, hoeveel kaarten er ook zijn', () => {
-    expect(kolommenVoor('bovenrand', 1)).toBe(1);
-    expect(kolommenVoor('bovenrand', 7)).toBe(1);
+    expect(kolommenVoor('onderrand', 1)).toBe(1);
+    expect(kolommenVoor('onderrand', 7)).toBe(1);
   });
 
   it('op een breed scherm drie, of minder als er minder kaarten zijn: geen lege kolommen', () => {
