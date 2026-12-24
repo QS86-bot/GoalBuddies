@@ -31,20 +31,22 @@ describe('QS8-1069: de catalogus', () => {
   it('de lege weekafsluiting spreekt zichzelf niet tegen', () => {
     // De oude zin vroeg om minstens één vraag en zei in de zin erna dat alle drie overslaan ook mocht.
     for (const cat of [nl, en]) expect(cat['weekafsluiting.leeg']).not.toMatch(/overslaan mag ook|Skipping all three is fine/);
-    expect(nl['weekafsluiting.leeg']).toMatch(/^Vul minstens één vraag in om iets op te slaan\./);
-    expect(en['weekafsluiting.leeg']).toMatch(/^Fill in at least one question to save something\./);
+    expect(nl['weekafsluiting.leeg']).toBe('Je hebt nog niets ingevuld. Vul één vraag in om te delen, of ga terug zonder te delen.');
+    expect(en['weekafsluiting.leeg']).toBe('You haven\u2019t filled anything in yet. Answer one question to share, or go back without sharing.');
+    expect(nl['weekafsluiting.v3.label']).toBe('Wat neem je je voor volgende week?');
+    expect(en['weekafsluiting.v3.label']).toBe('What\u2019s your plan for next week?');
+    expect(en['weekafsluiting.mogen_leeg']).toBe('All three are optional. If you leave them blank, you won\u2019t appear on the card.');
   });
 
   it('geen "cycli" of "cycles" in een tekst voor de gebruiker: het zijn weken', () => {
     expect(sleutels(nl).filter((k) => /cycli|cyclus/i.test(nl[k]))).toEqual([]);
     expect(sleutels(en).filter((k) => /\bcycles?\b/i.test(en[k]))).toEqual([]);
     expect(nl['badge.streak_4_uitleg']).toBe('Je hield vier weken achter elkaar vol.');
+    expect(en['badge.streak_4_uitleg']).toBe('You kept it up four weeks in a row.');
+    expect(nl['ketting.opdagen_uitleg']).toMatch(/^Eén schakel per lid dat deze week afsluit\./);
+    expect(en['ketting.opdagen_uitleg']).toMatch(/^One link for each member who wraps up this week\./);
   });
 
-  it('fitness heet in beide talen Fitness', () => {
-    expect(nl['categorie.fitness']).toBe('Fitness');
-    expect(en['categorie.fitness']).toBe('Fitness');
-  });
 
   it('een weekdoel is "het", en een persoon geen "hij"', () => {
     expect(nl['vandaag.toevoegen_uitleg']).toBe('Je maakt een weekdoel aan op het doel waar het bij hoort.');
@@ -67,7 +69,19 @@ describe('QS8-1069: de catalogus', () => {
     expect(en['onboarding.naamloos']).toBe('No name yet');
     expect(en['aanmelden.werk_kop']).toBe('I\u2019m joining through work');
     expect(en['aanmelden.werk_knop']).toBe('Save code');
-    expect(sleutels(en).filter((k) => /minus point/i.test(en[k]))).toEqual([]);
+    expect(en['aanmelden.werk_onthouden']).toBe('Code saved. Create or pick your account above, then join with one tap.');
+    expect(en['onboarding.kom_helpen']).toBe('I\u2019m here to help a friend');
+    expect(en['weekpas.achteraf_weekbelofte']).toBe('A weekly promise of yours covers that week, so you can\u2019t use a week pass on it.');
+    expect(sleutels(en).filter((k) => /minus point|carried weeks?\b(?! over)/i.test(en[k]))).toEqual([]);
+  });
+
+  it('de coulancetekst is die van E3 C03, met de datum uit shared/time', () => {
+    expect(nl['vandaag.coulance_tekst']).toBe(
+      'Je nieuwe week is begonnen, maar je kunt de week van {datum} nog twaalf uur lang afsluiten. Handig als je gisteravond klaar was en nu pas afvinkt.',
+    );
+    expect(en['vandaag.coulance_tekst']).toBe(
+      'Your new week has started, but you have twelve more hours to wrap up the week of {datum}, in case you finished last night and are only logging it now.',
+    );
   });
 
   it('na de dubbele punt op /beoordelen staat de tekst van de buddy tussen aanhalingstekens', () => {

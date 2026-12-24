@@ -1398,7 +1398,7 @@ export const nl = {
   'vandaag.eyebrow_week': 'WEEK VAN {datum}',
   'vandaag.eyebrow_deze': 'DEZE WEEK',
   'vandaag.coulance_titel': 'Je vorige week loopt nog even door',
-  'vandaag.coulance_tekst': 'Je nieuwe week is begonnen, maar je kunt de week van {datum} nog twaalf uur lang afsluiten.',
+  'vandaag.coulance_tekst': 'Je nieuwe week is begonnen, maar je kunt de week van {datum} nog twaalf uur lang afsluiten. Handig als je gisteravond klaar was en nu pas afvinkt.',
   'vandaag.leeg_titel': 'Nog geen weekdoelen',
   'vandaag.leeg_tekst': 'Een weekdoel is wat je deze week af wilt hebben. Geef het een vloer, de versie die je op je slechtste week nog haalt, en een plafond. De vloer halen telt: je reeks loopt door. Je maakt het aan op het doel waar het bij hoort.',
   'vandaag.weekdoel_toevoegen': 'Weekdoel toevoegen',
@@ -2004,12 +2004,12 @@ export const nl = {
   'weekafsluiting.v2.hint':
     'De enige plek waar dit hoort. Je groep leest mee om te helpen, niet om te beoordelen.',
   'weekafsluiting.v2.voorbeeld': 'Twee avonden overwerk, en daarna kwam ik er niet meer in.',
-  'weekafsluiting.v3.label': 'Wat is je volgende week?',
+  'weekafsluiting.v3.label': 'Wat neem je je voor volgende week?',
   'weekafsluiting.v3.hint': 'Eén concrete zin is genoeg.',
   'weekafsluiting.v3.voorbeeld': 'Hoofdstuk drie af, en dinsdag een uur extra inplannen.',
 
   'weekafsluiting.leeg':
-    'Vul minstens één vraag in om iets op te slaan. Wil je deze week niets delen, dan hoef je niets op te slaan.',
+    'Je hebt nog niets ingevuld. Vul één vraag in om te delen, of ga terug zonder te delen.',
   'weekafsluiting.reactie_leeg': 'Er staat nog niets in je reactie.',
   'weekafsluiting.laden_mislukt': 'De weekafsluiting kon niet geladen worden.',
   'weekafsluiting.reacties_laden': 'De reacties konden niet geladen worden.',
@@ -2105,7 +2105,7 @@ export const nl = {
   'pictogram.duim': 'Duim omhoog',
   'pictogram.vergrendeld': '{naam}, nog te behalen',
 
-  'categorie.fitness': 'Fitness',
+  'categorie.fitness': 'Sport',
   'categorie.nutrition': 'Voeding',
   'categorie.self_care': 'Zelfzorg',
   'categorie.mindfulness': 'Meditatie',
@@ -3234,7 +3234,7 @@ export const nl = {
   //    een komma, de tweede begint klein. Zie `binnenJsxTekst()` in
   //    `scripts/tekst-controle.mjs`.
   'ketting.opdagen_uitleg':
-    'Eén schakel per lid dat deze week afsloot. Het gaat om opdagen, ' +
+    'Eén schakel per lid dat deze week afsluit. Het gaat om opdagen, ' +
     'niet om hoeveel je haalde.',
   'chat.uit_cache':
     'Je leest de bewaarde berichten van deze week. Zodra er weer verbinding is, ' +
