@@ -26,7 +26,8 @@ import {
   zichtbaarheidUitleg,
 } from '@/modules/buddies';
 import { ToestemmingUitleg } from '@/schermen/groep';
-import { UitnodigingKern } from '@/schermen/uitnodiging';
+import { PrivacyLijst } from '@/schermen/privacy';
+import { standVanUitnodiging, UitnodigingKern } from '@/schermen/uitnodiging';
 import { t } from '@/shared/i18n';
 import { space } from '@/shared/theme';
 import {
@@ -412,6 +413,11 @@ function UitnodigingDetail({ u }: { readonly u: Uitnodiging }) {
         <Body muted>{zichtbaarheidUitleg(u.ruim_standaard)[u.zichtbaarheid]}</Body>
         <Caption>{uitnodigingKlassementTekst(u.klassement_aan, u.teamgroep)}</Caption>
         {u.zichtbaarheid === 'open' ? <Caption>{t('uitnodiging.open_waarschuwing')}</Caption> : null}
+      </Card>
+
+      {/* QS8-1066, K09: dezelfde lijst als op het groepsscherm en in je privacyinstellingen. */}
+      <Card nested>
+        <PrivacyLijst stand={standVanUitnodiging(u)} />
       </Card>
 
       <Card nested>

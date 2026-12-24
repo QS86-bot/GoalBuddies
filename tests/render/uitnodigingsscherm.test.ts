@@ -64,9 +64,13 @@ vi.mock('@/modules/buddies', async () => {
   const api = await vi.importActual<{ fetchUitnodiging: (c: string) => Promise<unknown> }>(
     '@/modules/buddies/api',
   );
+  // QS8-1066, K09: het echte register, want de lijst achter de link is een bewering over de database.
+  const regels = await vi.importActual<typeof import('@/modules/buddies/privacyregels')>('@/modules/buddies/privacyregels');
   return {
     ...stand,
     ...toetreden,
+    privacyregels: regels.privacyregels,
+    PRIVACY_ZICHTBAAR: regels.ZICHTBAAR,
     // ⚠️ De labels en uitleg zijn de echte: het zijn pure functies, en de waarschuwing voor
     //    een open groep leunt op `zichtbaarheidUitleg()`.
     huddledagLabel: schemas.huddledagLabel,
@@ -435,6 +439,10 @@ describe('de uitnodigingspagina — een open groep (A41)', () => {
     expect(s.tekst()).not.toContain(t('uitnodiging.kern_open'));
     await s.klik(t('uitnodiging.wat_ziet_de_groep'));
     expect(s.tekst()).not.toContain(t('uitnodiging.open_waarschuwing'));
+    // K09: de lijst zegt het ook, en noemt een gemiste week onder "ziet nooit".
+    expect(s.tekst()).toContain(t('privacy.kop_nooit'));
+    expect(s.tekst()).toContain(t('privacy.nooit.gemist'));
+    expect(s.tekst()).not.toContain(t('privacy.ziet.gemist'));
   });
 });
 
@@ -532,6 +540,9 @@ describe('de uitnodigingspagina — de ruimere standaard van een nieuwe groep', 
     expect(s.tekst()).not.toContain(t('uitnodiging.kern_beschermd'));
     await s.klik(t('uitnodiging.wat_ziet_de_groep'));
     expect(s.tekst()).not.toContain(t('uitnodiging.uitleg_missen_beschermd'));
+    // K09: met de ja die meedoen hier vastlegt, ziet de groep "Weekpas", maar nooit welke week of welk doel.
+    expect(s.tekst()).toContain(t('privacy.nooit.gemist'));
+    expect(s.tekst()).toContain(t('privacy.ziet.deze_week'));
     expect(s.tekst()).not.toContain(t('zichtbaarheid.beschermd_uitleg'));
     expect(s.tekst()).toContain(t('zichtbaarheid.beschermd_uitleg_ruim'));
     await s.klik(t('uitnodiging.deelnemen'));

@@ -62,6 +62,7 @@ import {
   UitdagingBanner,
   type DagzettenUitkomst,
 } from '@/schermen/groep';
+import { PrivacyOverzicht } from '@/schermen/privacy';
 import { AlleKlassementenKnop, KlassementRegel } from '@/schermen/klassementen';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { toonDatum } from '@/shared/time';
@@ -437,6 +438,9 @@ export default function GroepDetail() {
               zichtbaarheid={(s.groep?.zichtbaarheid ?? 'beschermd') as Zichtbaarheid}
               onGekoppeld={herlaad}
             />
+
+            {/* QS8-1066, K09: wat deze groep van jou ziet, en wat nooit. */}
+            <PrivacyOverzicht groupId={id ?? ''} />
 
             {/*
               ⚠️ **Hier en niet op het beheerscherm.** Dat scherm is alleen voor

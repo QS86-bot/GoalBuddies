@@ -1,2 +1,2 @@
 export { UitnodigingKern, useGroepVanUitnodiging } from './Kern';
-export { kernZin } from './kern-zin';
+export { kernZin, standVanUitnodiging } from './kern-zin';

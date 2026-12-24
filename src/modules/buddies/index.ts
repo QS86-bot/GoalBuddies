@@ -379,3 +379,11 @@ export {
 export { fetchUitdaging, meldUitdaging, startUitdaging, stopUitdaging } from './uitdaging';
 export { bannervorm, meldbareUitdaging, type Bannervorm, type Uitdaging, type Uitdagingstand } from './uitdaging-vorm';
 export { uitdagingseinde, uitdagingsstarten } from './periods';
+export { fetchPrivacystanden, type GroepPrivacy } from './privacy-api';
+export {
+  privacyregels,
+  REGELS as PRIVACYREGELS,
+  samenvattingVoor,
+  ZICHTBAAR as PRIVACY_ZICHTBAAR,
+  type Privacystand,
+} from './privacyregels';
