@@ -155,6 +155,8 @@ export default defineConfig({
           ...gedeeld,
           name: 'browser',
           include: ['tests/browser/**/*.test.ts'],
+          // Rood vóór de eerste browser als een testexport de Sentry-DSN draagt — QS8-1057.
+          globalSetup: ['tests/browser/globaal.ts'],
           /**
            * ⚠️ **Eén Chromium tegelijk.** Elk bestand start zijn eigen browser. Parallel kost dat
            *    geheugen op een runner met twee cores, en het levert niets op voor een suite van
