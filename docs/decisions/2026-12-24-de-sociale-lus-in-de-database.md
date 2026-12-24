@@ -33,8 +33,10 @@ Besluiten van Quinten van 24-12-2026 (optie A): K07, K35 en K48. Migraties 0439,
 Besluit van Quinten, 24-12-2026. Alleen in de app: geen push, geen mail, geen nieuw soort bericht.
 
 - **De ontvanger ziet een groepsnaam en een voornaam** (het eerste woord van de weergavenaam), verder niets.
-- **Alleen beschermde groepen** waar de uitnodiger actief lid is (een gewoon lid mag het ook). Niet gearchiveerd,
-  geen teamgroep, niet automatisch gevormd, en niet met een ingetrokken uitnodigingslink.
+- **Alleen een beheerder** van een beschermde groep (besluit Quinten 24-12-2026, optie a, na de security-review).
+  De RPC dwingt het af: een gewoon lid krijgt `group_not_eligible`, hetzelfde antwoord als een groep die niet in
+  aanmerking komt. Een uitnodiging vervalt zodra wie haar stuurde geen beheerder meer is. Niet gearchiveerd, geen
+  teamgroep, niet automatisch gevormd, en niet met een ingetrokken uitnodigingslink.
 - **Alleen wie vindbaar is** volgens `vindbaar_voor_mij()`, dezelfde functie als het zoeken. Niet vindbaar, onbestaand
   en geblokkeerd geven één antwoord.
 - **De groep ligt vast zodra de eerste uitnodiging verstuurd is** (`ooit_vindbaar`), ook bij een nee. Daarvoor laat
@@ -42,16 +44,20 @@ Besluit van Quinten, 24-12-2026. Alleen in de app: geen push, geen mail, geen ni
   De uitnodiger bevestigt dit (`p_bevestigd`), anders `needs_confirmation`.
 - **`open` kan daarna niet meer** (`met_onbekenden`). Dat geldt ook voor een groep die ooit vindbaar was. Een weigering
   in de functie en geen CHECK: productie kan rijen hebben die al open en ooit vindbaar zijn, en dat is niet gemeten.
-- **Een nee is niet af te lezen.** De rij blijft veertien dagen staan en opnieuw uitnodigen geeft hetzelfde `ok`
-  zonder de dagteller te verbruiken.
+- **Een nee is niet af te lezen, en geldt voorgoed.** De rij blijft staan en opnieuw uitnodigen geeft hetzelfde
+  `ok`. Elke uitnodiging die alle weigeringen passeert kost een plek in de dagteller, ook een herhaling. De eerste
+  versie telde een herhaling niet, en dan las een afzender met een volle teller aan `ok` of `rate_limited` af of er
+  nee gezegd was (security-review 24-12, M1). Een open vraag verloopt na veertien dagen, een nee niet (M3).
 - **Een blokkade met een ander lid** weigert niet (dat zou haar verraden); de ontvanger ziet de vraag niet.
 - **Aannemen loopt door `join_group_with_code()`**, dus dezelfde limieten en plafonds.
 - **Vijf per dag** via `tel_dagteller()`; een weigering kost niets.
 
 ### Aannames en open
 
-- Elk actief lid kan zo de groep vastleggen en het klassement uitzetten, niet alleen een beheerder. De andere leden
-  krijgen daarover niets te horen, behalve het bericht dat het klassement uit staat. Voor Quinten.
+- Alleen een beheerder kan zo de groep vastleggen en het klassement uitzetten (besloten). De andere leden krijgen
+  daarover niets te horen, behalve het bericht dat het klassement uit staat.
+- Wie uitgenodigd wordt, kan de uitnodiger niet blokkeren: hij ziet alleen een voornaam en geen id. Een knop
+  "blokkeer wie mij uitnodigde" is een eigen stuk werk (`docs/ENGINEER-REVIEW.md`, 24-12).
 - Staat goedkeuren in de groep uit, dan blijft dat zo. Alleen `ontdekbaar` eist goedkeuring.
 - Er is geen limiet op hoeveel uitnodigingen iemand ontvángt; blokkeren en niet vindbaar zijn zijn de rem.
 - Verlopen rijen worden niet opgeruimd; ze gaan mee met het account of de groep.

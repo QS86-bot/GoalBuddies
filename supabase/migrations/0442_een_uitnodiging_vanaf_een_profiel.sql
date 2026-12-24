@@ -1,4 +1,4 @@
--- 0442_een_uitnodiging_vanaf_een_profiel.sql — een lid nodigt vanaf een profiel iemand uit voor een beschermde
+-- 0442_een_uitnodiging_vanaf_een_profiel.sql — een beheerder nodigt vanaf een profiel iemand uit voor een beschermde
 -- groep; de ontvanger ziet de groepsnaam en een voornaam en zegt ja of nee (QS8-1065, K39; besluit Quinten 24-12).
 --
 -- ROLLBACK-PAD:
@@ -24,8 +24,12 @@
 -- * **Alleen in de app.** Geen push, geen mail, geen nieuw soort bericht.
 -- * **De groep ligt vanaf de eerste uitnodiging vast als "met onbekenden"** (`ooit_vindbaar`), ook als niemand
 --   ja zegt. Daardoor: klassement uit, gegeven toestemmingen vervallen en `open` kan niet meer.
--- * **De uitnodiger leest niets terug.** Na een nee blijft de rij tot de vervaldatum staan en geeft opnieuw
---   uitnodigen hetzelfde `ok`, zodat een nee niet af te leiden is.
+-- * **Alleen een beheerder** (besluit Quinten 24-12-2026, optie a). Eén uitnodiging legt de groep voorgoed vast,
+--   en dat is een gevolg voor iedereen. Een gewoon lid krijgt `group_not_eligible`, hetzelfde antwoord als een groep
+--   die niet in aanmerking komt, en een uitnodiging vervalt zodra wie haar stuurde geen beheerder meer is.
+-- * **De uitnodiger leest niets terug.** Na een nee blijft de rij staan en geeft opnieuw uitnodigen hetzelfde `ok`,
+--   zodat een nee niet af te leiden is. Een nee geldt voor die groep voorgoed. Elke verzonden uitnodiging die alle
+--   weigeringen passeert, kost een plek in de dagteller, ook een herhaling: anders verraadt de teller het nee.
 -- * **Een blokkade tussen de ontvanger en een ánder lid weigert de uitnodiging niet.** Ze wordt gewoon
 --   opgeslagen en de ontvanger ziet haar niet. Een weigering zou de uitnodiger die blokkade verraden.
 -- * **Aannemen loopt door `join_group_with_code()`**, met dezelfde limieten, plafonds en weigeringen. Een
@@ -292,8 +296,10 @@ as $$
       and u.status = 'open'
       and u.created_at > now() - interval '14 days'
       and public.groep_kan_uitnodigen(u.group_id)
+      -- Besluit Quinten 24-12-2026 (optie a): een uitnodiging geldt zolang wie hem stuurde nog beheerder is.
       and exists (select 1 from group_members m
-                  where m.group_id = u.group_id and m.user_id = u.uitnodiger_id and m.status <> 'inactive')
+                  where m.group_id = u.group_id and m.user_id = u.uitnodiger_id and m.status <> 'inactive'
+                    and m.role = 'admin')
       -- Elke rij: wie al lid is heeft niets te beantwoorden, en wie weg is of gezet werd komt zo niet terug.
       and not exists (select 1 from group_members m
                       where m.group_id = u.group_id and m.user_id = u.ontvanger_id)
@@ -322,6 +328,7 @@ as $$
   join groups g on g.id = ik.group_id
   where ik.user_id = (select auth.uid())
     and ik.status <> 'inactive'
+    and ik.role = 'admin'   -- alleen een beheerder (besluit Quinten 24-12-2026, optie a)
     and p_ontvanger <> (select auth.uid())
     and public.vindbaar_voor_mij(p_ontvanger)
     and public.groep_kan_uitnodigen(g.id)
@@ -359,8 +366,12 @@ begin
     return jsonb_build_object('ok', false, 'reason', 'self');
   end if;
 
+  -- ⚠️ Alleen een beheerder (besluit Quinten 24-12-2026, optie a): één uitnodiging legt de groep voorgoed vast,
+  --    zet het klassement uit en laat elke toestemming vervallen. Een gewoon lid krijgt hetzelfde antwoord als een
+  --    groep die niet in aanmerking komt.
   if not exists (select 1 from group_members m
-                 where m.group_id = p_group_id and m.user_id = v_ik and m.status <> 'inactive') then
+                 where m.group_id = p_group_id and m.user_id = v_ik and m.status <> 'inactive'
+                   and m.role = 'admin') then
     return jsonb_build_object('ok', false, 'reason', 'group_not_eligible');
   end if;
 
@@ -391,27 +402,30 @@ begin
     return jsonb_build_object('ok', false, 'reason', 'needs_confirmation');
   end if;
 
-  select * into v_bestaand from groepsuitnodigingen u
-  where u.group_id = p_group_id and u.ontvanger_id = p_ontvanger
-  for update;
-
-  -- Er ligt er al een die nog telt. Een nee telt even lang als een open vraag, en het antwoord is hetzelfde.
-  if v_bestaand.id is not null
-     and v_bestaand.created_at > now() - interval '14 days'
-     and (v_bestaand.status = 'afgewezen'
-          or exists (select 1 from group_members m
-                     where m.group_id = p_group_id and m.user_id = v_bestaand.uitnodiger_id
-                       and m.status <> 'inactive')) then
-    return jsonb_build_object('ok', true);
-  end if;
-
-  -- Na alle voorwaarden, dus een weigering hierboven kost niets; een volle teller rolt zichzelf terug.
+  -- ⚠️ Altijd tellen, ook als er al een rij ligt (security-review 24-12, M1). Telde de tak hieronder niet, dan las
+  --    een afzender met een volle teller aan `ok` of `rate_limited` af of de ander nee zei, en een ander lid of
+  --    iemand anders hem al had uitgenodigd. Na alle weigeringen hierboven, dus die kosten niets; een volle teller
+  --    rolt zichzelf terug.
   begin
     perform tel_dagteller('groepsuitnodiging', 'gebruiker', v_ik::text, 5, interval '1 day', 'uitnodigingen');
   exception
     when check_violation then
       return jsonb_build_object('ok', false, 'reason', 'rate_limited');
   end;
+
+  select * into v_bestaand from groepsuitnodigingen u
+  where u.group_id = p_group_id and u.ontvanger_id = p_ontvanger
+  for update;
+
+  -- Er ligt er al een die nog telt, en het antwoord is hetzelfde. ⚠️ Een nee geldt voor deze groep voorgoed
+  -- (security-review 24-12, M3): anders mag dezelfde groep het na veertien dagen opnieuw vragen.
+  if v_bestaand.id is not null
+     and (v_bestaand.status = 'afgewezen'
+          or v_bestaand.created_at > now() - interval '14 days' and exists (select 1 from group_members m
+                     where m.group_id = p_group_id and m.user_id = v_bestaand.uitnodiger_id
+                       and m.status <> 'inactive' and m.role = 'admin')) then
+    return jsonb_build_object('ok', true);
+  end if;
 
   insert into groepsuitnodigingen (group_id, uitnodiger_id, ontvanger_id)
   values (p_group_id, v_ik, p_ontvanger)

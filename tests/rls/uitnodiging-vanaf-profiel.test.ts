@@ -225,28 +225,36 @@ describe.skipIf(!beschikbaar)('K39 — uitnodigen vanaf een profiel', () => {
       expect(await nodigUit(a, x.id, groep.id)).toEqual({ ok: true });
       expect(await mijne(x)).toEqual([]);
       expect(await groepenVoor(a, x.id)).toHaveLength(1);
-      expect(teller(a)).toBe('1');
+      // ⚠️ Ook een herhaling kost een plek (security-review 24-12, M1): anders zegt de teller of er nee gezegd is.
+      expect(teller(a)).toBe('2');
       expect(await beantwoord(x, u?.id ?? '', true)).toEqual({ ok: false, reason: 'not_found' });
 
-      // Vertrekt de uitnodiger, dan stelt een ander lid de vraag niet opnieuw over dat nee heen.
+      // Een nee geldt voor deze groep voorgoed, ook na veertien dagen (M3).
+      psql(`update public.groepsuitnodigingen set created_at = now() - interval '30 days' where group_id = '${groep.id}'`);
+      expect(await nodigUit(a, x.id, groep.id)).toEqual({ ok: true });
+      expect(await mijne(x)).toEqual([]);
+
+      // Vertrekt de uitnodiger, dan stelt een andere beheerder de vraag niet opnieuw over dat nee heen, en hij betaalt
+      // er net zo voor als voor een nieuwe vraag.
       const lid = await mens('uitn-nee-b');
       await doeMee(lid, groep.code);
+      psql(`update public.group_members set role = 'admin' where group_id = '${groep.id}' and user_id = '${lid.id}'`);
       psql(`update public.group_members set status = 'inactive' where group_id = '${groep.id}' and user_id = '${a.id}'`);
       expect(await nodigUit(lid, x.id, groep.id)).toEqual({ ok: true });
       expect(await mijne(x)).toEqual([]);
-      expect(teller(lid)).toBe('0');
+      expect(teller(lid)).toBe('1');
     },
     TEST_TIMEOUT,
   );
 
   it(
-    'houdt een uitnodiging per persoon, en na veertien dagen kan het opnieuw',
+    'houdt een uitnodiging per persoon, en na veertien dagen kan een onbeantwoorde vraag opnieuw',
     async () => {
       const { a, x, groep } = await paar('verloop');
       expect(await nodigUit(a, x.id, groep.id)).toEqual({ ok: true });
       expect(await nodigUit(a, x.id, groep.id)).toEqual({ ok: true });
       expect(rijenIn(groep.id)).toBe('1');
-      expect(teller(a)).toBe('1');
+      expect(teller(a)).toBe('2');
       const [oud] = await mijne(x);
       psql(`update public.groepsuitnodigingen set created_at = now() - interval '15 days'
             where group_id = '${groep.id}'`);
@@ -275,17 +283,28 @@ describe.skipIf(!beschikbaar)('K39 — uitnodigen vanaf een profiel', () => {
   );
 
   it(
-    'laat ook een gewoon lid uitnodigen, en de uitnodiging vervalt als hij vertrekt',
+    'weigert een gewoon lid, en een uitnodiging vervalt als wie haar stuurde geen beheerder meer is',
     async () => {
+      // Besluit Quinten 24-12-2026 (optie a): alleen een beheerder, afgedwongen in de RPC.
       const { a, x, groep } = await paar('lid');
       const lid = await mens('uitn-lid-b');
       await doeMee(lid, groep.code);
+      expect(await groepenVoor(lid, x.id)).toEqual([]);
+      expect(await nodigUit(lid, x.id, groep.id)).toEqual({ ok: false, reason: 'group_not_eligible' });
+      expect(teller(lid)).toBe('0');
+      expect(rijenIn(groep.id)).toBe('0');
+      expect(groepsrij(groep.id)).toBe('f|t|beschermd');
+      expect(await mijne(x)).toEqual([]);
+
+      // Als beheerder lukt het wel; treedt hij terug, dan vervalt zijn vraag.
+      psql(`update public.group_members set role = 'admin' where group_id = '${groep.id}' and user_id = '${lid.id}'`);
+      expect(await groepenVoor(lid, x.id)).toHaveLength(1);
       expect(await nodigUit(lid, x.id, groep.id)).toEqual({ ok: true });
       expect(await mijne(x)).toHaveLength(1);
-      psql(`update public.group_members set status = 'inactive' where group_id = '${groep.id}' and user_id = '${lid.id}'`);
+      psql(`update public.group_members set role = 'member' where group_id = '${groep.id}' and user_id = '${lid.id}'`);
       expect(await mijne(x)).toEqual([]);
       expect(await nodigUit(lid, x.id, groep.id)).toEqual({ ok: false, reason: 'group_not_eligible' });
-      // Een ander lid neemt de dode vraag over.
+      // Een andere beheerder neemt de dode vraag over.
       expect(await nodigUit(a, x.id, groep.id)).toEqual({ ok: true });
       expect(await mijne(x)).toHaveLength(1);
     },
