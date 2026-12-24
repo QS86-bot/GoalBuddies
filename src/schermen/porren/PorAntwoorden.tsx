@@ -24,7 +24,12 @@ const sleutelVoor = (userId: string) => `goalbuddies.porantwoorden-gezien.${user
 export function PorAntwoorden() {
   const { session } = useSession();
   const ik = session?.user.id ?? null;
-  const { data, error } = useAsync(() => fetchMijnPorantwoorden(), []);
+  // ⚠️ Zonder sessie geen aanroep (QS8-1070): Vandaag wordt heel even getekend vóórdat de routewacht een uitgelogde
+  //    bezoeker wegstuurt, en dan ging `rpc/mijn_porantwoorden` uit met alleen de anon-sleutel.
+  const { data, error } = useAsync(
+    () => (ik === null ? Promise.resolve<readonly MijnPorantwoord[]>([]) : fetchMijnPorantwoorden()),
+    [ik],
+  );
   const [gezien, setGezien] = useState<ReadonlySet<string> | undefined>(undefined);
 
   useEffect(() => {
