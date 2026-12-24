@@ -32,7 +32,11 @@ vi.mock('@/lib/supabase', () => ({
   }),
 }));
 vi.mock('@/modules/buddies', async () => await vi.importActual<object>('@/modules/buddies/profiel'));
-vi.mock('@/schermen/profiel', async () => await vi.importActual<object>('@/schermen/profiel/DezeWeek'));
+vi.mock('@/schermen/profiel', async () => ({
+  ...(await vi.importActual<object>('@/schermen/profiel/DezeWeek')),
+  // QS8-1075: het profiel toont ook de knop Blokkeren.
+  ...(await vi.importActual<object>('@/schermen/profiel/BlokkeerKnop')),
+}));
 
 async function profiel(): Promise<string> {
   const { default: Scherm } = await import('../../app/mensen/[id]');
