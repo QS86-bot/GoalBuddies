@@ -53,6 +53,7 @@ export { leesDoelvoorzet, naarNieuwDoel, type Doelvoorzet } from './doelvoorzet'
 export {
   fetchDoel,
   fetchDoelen,
+  heeftActiefDoel,
   fetchKoppelbareDoelen,
   fetchDoelnamen,
   maakDoel,

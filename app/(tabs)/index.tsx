@@ -4,7 +4,7 @@ import { useSession } from '@/modules/auth';
 import { useTeBeoordelen } from '@/modules/completions';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { toonDatum } from '@/shared/time';
-import { Opkomst, Paginakop, Screen, TeBeoordelenKaart } from '@/shared/ui';
+import { Foutbundel, Opkomst, Paginakop, Screen, TeBeoordelenKaart } from '@/shared/ui';
 import {
   BadgeBlok,
   Beginschermbanner,
@@ -92,6 +92,8 @@ function VandaagInhoud() {
            7: het telt voltooiingen die iemand heeft ingediend — een afgeronde
            week — en nooit een gemiste.
       */}
+      {/* K28 (QS8-1068): één foutmelding bovenaan in plaats van een rij rode kaarten; zie `Foutbundel`. */}
+      <Foutbundel zin={t('vandaag.deel_mislukt')}>
       <TeBeoordelenKaart stand={teBeoordelen} onOpen={() => router.push('/beoordelen')} />
 
       <PorKaart />
@@ -141,6 +143,7 @@ function VandaagInhoud() {
           onKlaar={v.herlaad}
         />
       </MetProfiel>
+      </Foutbundel>
     </Screen>
   );
 }

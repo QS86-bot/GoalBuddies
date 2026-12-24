@@ -1,9 +1,11 @@
+import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 
-
+import { useSession } from '@/modules/auth';
+import { heeftActiefDoel } from '@/modules/goals';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { toonDatum, type IsoDate } from '@/shared/time';
-import { AsyncView, Body, Button, Caption, Card, Kaartkop, Pictogramknop, Sectie } from '@/shared/ui';
+import { AsyncView, Body, Button, Caption, Card, Kaartkop, Pictogramknop, Sectie, useAsync } from '@/shared/ui';
 
 import { GEEN_DAGEN } from './constanten';
 import { styles } from './stijlen';
@@ -51,6 +53,11 @@ export function Meldingen({ v }: { readonly v: Gegevens }) {
  *    "Nog geen weekdoelen". De lege staat hoort pas na het laden.
  */
 export function KaartenLijst({ v }: { readonly v: Gegevens }) {
+  const router = useRouter();
+  const { userId } = useSession();
+  const leeg = !v.loading && v.weekdoelen.length === 0;
+  // ⚠️ Alleen bij een lege week: met weekdoelen is het antwoord al bekend, en dan kost het geen verzoek.
+  const { data: metDoel } = useAsync(leeg && userId !== null ? () => heeftActiefDoel(userId) : null, [leeg, userId]);
   return (
     <AsyncView
       loading={v.loading}
@@ -58,10 +65,20 @@ export function KaartenLijst({ v }: { readonly v: Gegevens }) {
       data={v.loading ? undefined : v.weekdoelen}
       isEmpty={(d) => d.length === 0}
       onRetry={v.herlaad}
-      empty={{
-        symbool: 'doelen', title: t('vandaag.leeg_titel'),
-        body: t('vandaag.leeg_tekst'),
-      }}
+      // ⚠️ K05 (QS8-1068): **zonder een enkel doel is de stap een doel, en geen weekdoel.** Dan wijst één gevulde knop
+      //    naar de Doelcoach en staat zelf invullen eronder als stille knop. Met een doel maar zonder weekdoel blijft de
+      //    uitleg over weekdoelen. Alleen een geladen "nee" telt: tijdens het laden of na een leesfout (`heeftActiefDoel()`
+      //    werpt) staat de gewone tekst er.
+      empty={
+        metDoel === false
+          ? {
+              symbool: 'doelen', title: t('vandaag.eerste_titel'),
+              body: t('vandaag.eerste_tekst'),
+              action: { label: t('vandaag.eerste_knop'), onPress: () => router.push('/doel/plan') },
+              stilleActie: { label: t('doelen.zelf_invullen'), onPress: () => router.push('/doel/nieuw') },
+            }
+          : { symbool: 'doelen', title: t('vandaag.leeg_titel'), body: t('vandaag.leeg_tekst') }
+      }
     >
       {(doelen) => (
         <View style={styles.lijst}>

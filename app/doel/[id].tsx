@@ -370,7 +370,7 @@ export default function DoelDetail() {
 
             <LosAandeel goalId={d.id} />
 
-            {d.owner_id === userId ? <GevoeligheidsVraag key={d.id} goalId={d.id} onGewijzigd={herlaad} /> : null}
+            {d.owner_id === userId ? <GevoeligheidsVraag key={d.id} goalId={d.id} onGewijzigd={herlaad} alleenGegeven /> : null}
 
             {d.owner_id === userId ? (
               <StrafVraag
