@@ -62,16 +62,7 @@ function useLegeWeek(v: Gegevens) {
   // ⚠️ Een lege week wacht op het antwoord: anders ziet een nieuwe gebruiker eerst de weekdoeltekst en dan pas de
   //    eerste stap. Een leesfout stopt het wachten, en dan staat de gewone tekst er.
   const wacht = v.loading || (leeg && userId !== null && doelLaden);
-  const empty =
-    metDoel === false
-      ? {
-          symbool: 'doelen' as const, title: t('vandaag.eerste_titel'),
-          body: t('vandaag.eerste_tekst'),
-          action: { label: t('vandaag.eerste_knop'), onPress: () => router.push('/doel/plan') },
-          stilleActie: { label: t('doelen.zelf_invullen'), onPress: () => router.push('/doel/nieuw') },
-        }
-      : { symbool: 'doelen' as const, title: t('vandaag.leeg_titel'), body: t('vandaag.leeg_tekst') };
-  return { wacht, empty };
+  return { wacht, eersteStap: metDoel === false, router };
 }
 
 /**
@@ -82,7 +73,7 @@ function useLegeWeek(v: Gegevens) {
  *    "Nog geen weekdoelen". De lege staat hoort pas na het laden.
  */
 export function KaartenLijst({ v }: { readonly v: Gegevens }) {
-  const { wacht, empty } = useLegeWeek(v);
+  const { wacht, eersteStap, router } = useLegeWeek(v);
   const bevestigingen = useBevestigingen(v.weekdoelen);
   return (
     <AsyncView
@@ -91,7 +82,16 @@ export function KaartenLijst({ v }: { readonly v: Gegevens }) {
       data={wacht ? undefined : v.weekdoelen}
       isEmpty={(d) => d.length === 0}
       onRetry={v.herlaad}
-      empty={empty}
+      empty={
+        eersteStap
+          ? {
+              symbool: 'doelen', title: t('vandaag.eerste_titel'),
+              body: t('vandaag.eerste_tekst'),
+              action: { label: t('vandaag.eerste_knop'), onPress: () => router.push('/doel/plan') },
+              stilleActie: { label: t('doelen.zelf_invullen'), onPress: () => router.push('/doel/nieuw') },
+            }
+          : { symbool: 'doelen', title: t('vandaag.leeg_titel'), body: t('vandaag.leeg_tekst') }
+      }
     >
       {(doelen) => (
         <View style={styles.lijst}>
