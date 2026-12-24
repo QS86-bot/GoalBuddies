@@ -120,6 +120,24 @@ describe('PorInstelling', () => {
     expect(scherm.tekst()).toContain(t('porren.instelling_aan'));
   });
 
+  it('K41: de schakelaar heet "Porren van groepsgenoten" en staat aan zolang porren mag', async () => {
+    // QS8-1066: positief verwoord. Aan = groepsgenoten kunnen je porren = geen rij in `por_uit`.
+    let uit = false;
+    rpc.mockImplementation(async (naam: string, args?: { p_uit: boolean }) => {
+      if (naam === 'zet_porren_uit') uit = args?.p_uit ?? uit;
+      return { data: uit, error: null };
+    });
+    await renderScherm(PorInstelling);
+    const schakelaar = () => document.querySelector('[role="switch"]');
+    expect(t('porren.instelling_schakel')).toBe('Porren van groepsgenoten');
+    expect(schakelaar()?.getAttribute('aria-checked')).toBe('true');
+
+    await schakel();
+
+    expect(rpc).toHaveBeenCalledWith('zet_porren_uit', { p_uit: true });
+    expect(schakelaar()?.getAttribute('aria-checked')).toBe('false');
+  });
+
   it('laat de stand staan als opslaan mislukt', async () => {
     rpc.mockImplementation(async (naam: string) =>
       naam === 'porren_uit' ? { data: false, error: null } : { data: null, error: { code: 'x' } },

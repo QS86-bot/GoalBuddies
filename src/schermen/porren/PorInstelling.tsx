@@ -5,7 +5,10 @@ import { t } from '@/shared/i18n';
 import { AsyncView, Caption, Card, Schakelregel, Sectie, useAsync } from '@/shared/ui';
 
 /**
- * "Niet porren" — QS8-928, besluit Quinten 22-12-2026. Voor iedereen, los van blokkeren en van je ja.
+ * "Porren van groepsgenoten" — QS8-928, besluit Quinten 22-12-2026. Voor iedereen, los van blokkeren en van je ja.
+ *
+ * ⚠️ QS8-1066 (K41): de schakelaar zegt nu wat er aan staat, niet wat er uit staat. De opslag blijft `por_uit`
+ *    (aan = porren mag = geen rij), dus de stand op het scherm is `!uit`. Gedrag en standaard veranderen niet.
  *
  * ⚠️ Geen optimistic update: "niemand kan je porren" tonen terwijl opslaan mislukte, is een belofte die niet geldt.
  */
@@ -49,7 +52,7 @@ function Keuze({ beginstand }: { readonly beginstand: boolean }) {
   return (
     <>
       <Schakelregel
-        aan={uit}
+        aan={!uit}
         disabled={bezig}
         label={t('porren.instelling_schakel')}
         onPress={() => void wissel()}
