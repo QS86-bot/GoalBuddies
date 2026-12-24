@@ -250,8 +250,8 @@ export function AccountVerwijderen() {
     const uitkomst = await verwijderMijnAccount();
     setBezig(false);
 
-    // Bij succes is de sessie al weg en stuurt de router je naar het inlogscherm;
-    // er valt hier niets meer te tonen.
+    // Bij succes is de sessie al weg en stuurt de routewacht je naar /welkom, waar de
+    // melding staat dat je account verwijderd is (QS8-1076); hier valt niets meer te tonen.
     if (!uitkomst.ok) setFout(uitkomst.melding);
   }
 
