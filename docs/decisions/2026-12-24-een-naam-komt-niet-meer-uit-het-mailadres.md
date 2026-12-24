@@ -62,8 +62,11 @@ Wie in stap 3 zijn naam kwijtraakte, blijft lid. Op drie plekken ging de groep d
   sindsdien zijn naam kwijt is, geeft `beslis_lidmaatschapsverzoek()` `aanvrager_zonder_naam` in plaats van de
   exception van stap 5 (stap 9).
 
-Wat open blijft, staat in `docs/ENGINEER-REVIEW.md` (24-12-2026, L3 tot en met L6). L6, organisatielidmaatschap zonder
-naam, is een vraag voor Quinten.
+- **L6, een organisatie.** Besluit van Quinten (24-12-2026, via Orchestrator B): ook organisaties vragen een naam.
+  `word_organisatielid()` en `maak_organisatie()` weigeren zonder naam met `naam_ontbreekt`, vóór de lock en de
+  dagteller (stap 10). Wie al lid is, blijft lid. Beide weigeringen zijn met de hand gebroken en vielen op hun toets om.
+
+Wat open blijft, staat in `docs/ENGINEER-REVIEW.md` (24-12-2026, L3 tot en met L5).
 
 ## Wat er bewust niet veranderd is
 

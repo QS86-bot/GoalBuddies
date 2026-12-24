@@ -192,5 +192,30 @@ describe.skipIf(!beschikbaar)('een naam komt niet meer uit het mailadres (QS8-10
       select 'uit|' || (public.beslis_lidmaatschapsverzoek('${D}', 'accepted') ->> 'reason')
         || '|' || (select status from group_join_requests where id = '${D}');`)).toBe('aanvrager_zonder_naam|pending');
   });
+
+  // Besluit Quinten 24-12-2026 (L6): ook een organisatie vraagt een naam. Met naam lukt het wel, zodat de
+  // toets weigert op de naam en niet op de code of de toelating.
+  it('zonder naam geen organisatie oprichten en er geen lid van worden (L6)', () => {
+    const opstelling = `${gebruiker(A, 'a1074@example.test', 'Anna')} ${gebruiker(B, 'b1074@example.test', null)}
+      insert into organisatie_aanmakers (user_id, reden) values ('${A}', 'test'), ('${B}', 'test');
+      ${als(A)}
+      create temp table org on commit drop as select (public.maak_organisatie('Werk') ->> 'organization_id')::uuid as id;
+      ${als(B)}`;
+    expect(meet(`${opstelling}
+      select 'uit|' || (public.maak_organisatie('Ander werk') ->> 'reason')
+        || '|' || (public.word_organisatielid((select invite_code from organizations where id = (select id from org))) ->> 'reason')
+        || '|' || (select count(*) from organization_members where user_id = '${B}');`)).toBe('naam_ontbreekt|naam_ontbreekt|0');
+  });
+
+  it('met een naam lukken oprichten en lid worden wel (L6, de spiegelzijde)', () => {
+    const opstelling = `${gebruiker(A, 'a1074@example.test', 'Anna')} ${gebruiker(B, 'b1074@example.test', 'Bert')}
+      insert into organisatie_aanmakers (user_id, reden) values ('${A}', 'test');
+      ${als(A)}
+      create temp table org on commit drop as select (public.maak_organisatie('Werk') ->> 'organization_id')::uuid as id;
+      ${als(B)}`;
+    expect(meet(`${opstelling}
+      select 'uit|' || (select count(*) from org where id is not null)
+        || '|' || (public.word_organisatielid((select invite_code from organizations where id = (select id from org))) ->> 'ok');`)).toBe('1|true');
+  });
 });
 

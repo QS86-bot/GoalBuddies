@@ -3548,6 +3548,7 @@ export const en: Record<Sleutel, string> = {
     'You already created three organisations today. You can try again tomorrow.',
   'organisatie.te_veel':
     'You\'re already in ten organisations. Leave one to make room.',
+  'organisatie.naam_ontbreekt': 'Pick a name first. Without one you can\'t join an organization.',
   'organisatie.niet_toegelaten':
     'Creating an organisation isn\'t possible yet. You can join an organisation with an invitation or a code.',
   'organisatie.deelnemen_titel':

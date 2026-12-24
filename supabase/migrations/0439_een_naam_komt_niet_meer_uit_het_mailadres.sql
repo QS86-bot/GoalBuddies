@@ -28,7 +28,7 @@
 --        public.wachtende_heeft_een_naam();
 --   4. `handle_new_user()` opnieuw uit 0291 en `vorm_buddygroepen()` opnieuw uit 0368, ongewijzigd;
 --      `groepsuitdaging()` uit 0436, `vraag_lidmaatschap_aan()` uit 0145 en
---      `beslis_lidmaatschapsverzoek()` uit 0317 (stap 8 en 9).
+--      `beslis_lidmaatschapsverzoek()` uit 0317, `word_organisatielid()` uit 0316 en `maak_organisatie()` uit 0337 (stap 8, 9 en 10).
 --
 -- ---------------------------------------------------------------------------
 -- Waar dit vandaan komt
@@ -712,5 +712,162 @@ begin
   );
 
   return jsonb_build_object('ok', true, 'status', p_naar);
+end;
+$function$;
+
+-- ---------------------------------------------------------------------------
+-- 10. Ook een organisatie vraagt een naam (besluit Quinten 24-12-2026, L6 uit de security-review)
+-- ---------------------------------------------------------------------------
+--
+-- Een organisatielid zonder naam staat als "Nog geen naam" in de ledenlijst van zijn organisatie, en een
+-- collega weet dan niet wie dat is. `word_organisatielid()` en `maak_organisatie()` weigeren nu met
+-- `naam_ontbreekt`. Beide lichamen zijn letterlijk gekopieerd uit de gedeployde functie
+-- (`pg_get_functiondef()`, gelijk aan 0316 en 0337), met alleen deze toets erbij. Wie al lid is en zijn
+-- naam in stap 3 kwijtraakte, blijft lid: de toets staat in de handeling en niet op de tabel.
+
+CREATE OR REPLACE FUNCTION public.word_organisatielid(p_code text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+declare
+  v_uid     uuid := (select auth.uid());
+  v_org     organizations%rowtype;
+  v_bestaat text;
+begin
+  if v_uid is null then
+    raise exception 'Niet ingelogd' using errcode = '42501';
+  end if;
+
+  -- QS8-1074, besluit Quinten 24-12-2026 (L6): ook een organisatie vraagt een naam. Vóór de lock en de
+  -- dagteller, zodat een weigering niets verbruikt.
+  if not exists (select 1 from profiles p where p.id = v_uid and p.display_name is not null) then
+    return jsonb_build_object('ok', false, 'reason', 'naam_ontbreekt');
+  end if;
+
+  -- ⚠️ Eén aanroep per gebruiker tegelijk (security-ronde, L1): anders tellen
+  --    N gelijktijdige aanroepen allemaal dezelfde stand onder het plafond.
+  perform pg_advisory_xact_lock(hashtext('organisatielidmaatschap:' || v_uid::text));
+
+  if public.dagteller_stand('organisatiepogingen', 'gebruiker', v_uid::text, interval '1 day') >= 20 then
+    return jsonb_build_object('ok', false, 'reason', 'rate_limited');
+  end if;
+  perform public.tel_dagteller('organisatiepogingen', 'gebruiker', v_uid::text, 20,
+                               interval '1 day', 'pogingen om lid te worden');
+
+  -- Onbekend, ingetrokken en gearchiveerd geven allemaal `invalid`: geen orakel.
+  select * into v_org
+    from organizations
+   where invite_code = p_code and invite_revoked = false and status = 'active';
+  if v_org.id is null then
+    return jsonb_build_object('ok', false, 'reason', 'invalid');
+  end if;
+
+  select status into v_bestaat
+    from organization_members
+   where organization_id = v_org.id and user_id = v_uid;
+  if v_bestaat = 'inactive' then
+    return jsonb_build_object('ok', false, 'reason', 'removed');
+  end if;
+  if v_bestaat = 'active' then
+    return jsonb_build_object('ok', true, 'organization_id', v_org.id);
+  end if;
+
+  if (select count(*) from organization_members m
+        join organizations o on o.id = m.organization_id
+       where m.user_id = v_uid and m.status = 'active' and o.status = 'active') >= 10 then
+    return jsonb_build_object('ok', false, 'reason', 'te_veel_organisaties');
+  end if;
+
+  insert into organization_members (organization_id, user_id, role, status)
+  values (v_org.id, v_uid, 'member', 'active')
+  on conflict (organization_id, user_id) do nothing;
+
+  return jsonb_build_object('ok', true, 'organization_id', v_org.id);
+end;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.maak_organisatie(p_naam text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+declare
+  v_uid   uuid := (select auth.uid());
+  v_naam  text;
+  v_vorig text;
+  v_id    uuid;
+begin
+  if v_uid is null then
+    raise exception 'Niet ingelogd' using errcode = '42501';
+  end if;
+
+  -- QS8-1074, besluit Quinten 24-12-2026 (L6): ook een organisatie vraagt een naam. Vóór de lock en de
+  -- dagteller, zodat een weigering niets verbruikt.
+  if not exists (select 1 from profiles p where p.id = v_uid and p.display_name is not null) then
+    return jsonb_build_object('ok', false, 'reason', 'naam_ontbreekt');
+  end if;
+
+  -- Toelating (QS8-776, 0337): alleen wie op de allowlist staat. Vóór de lock en de dagteller, zodat een
+  -- weigering niets verbruikt en niets over naam of plafond verraadt.
+  if not exists (select 1 from organisatie_aanmakers a where a.user_id = v_uid) then
+    return jsonb_build_object('ok', false, 'reason', 'niet_toegelaten');
+  end if;
+
+  -- ⚠️ Eén aanroep per gebruiker tegelijk (security-ronde, L1): anders tellen
+  --    N gelijktijdige aanroepen allemaal dezelfde stand onder het plafond.
+  perform pg_advisory_xact_lock(hashtext('organisatielidmaatschap:' || v_uid::text));
+
+  -- Grove bovengrens vóór de dure normalisatie (zelfde reden als 0287).
+  if char_length(coalesce(p_naam, '')) > 1000 then
+    return jsonb_build_object('ok', false, 'reason', 'ongeldige_naam');
+  end if;
+
+  -- Tot een vast punt, want `schone_naam()` is niet idempotent (0287).
+  v_naam := coalesce(p_naam, '');
+  for i in 1..5 loop
+    v_vorig := v_naam;
+    v_naam  := public.schone_naam(v_vorig);
+    exit when v_naam = v_vorig;
+  end loop;
+  if char_length(v_naam) < 1 or char_length(v_naam) > 80 then
+    return jsonb_build_object('ok', false, 'reason', 'ongeldige_naam');
+  end if;
+
+  -- Dagteller (regel 5): drie nieuwe organisaties per persoon per etmaal.
+  if public.dagteller_stand('organisaties', 'gebruiker', v_uid::text, interval '1 day') >= 3 then
+    return jsonb_build_object('ok', false, 'reason', 'rate_limited');
+  end if;
+
+  if (select count(*) from organization_members m
+        join organizations o on o.id = m.organization_id
+       where m.user_id = v_uid and m.status = 'active' and o.status = 'active') >= 10 then
+    return jsonb_build_object('ok', false, 'reason', 'te_veel_organisaties');
+  end if;
+
+  for poging in 1..5 loop
+    begin
+      insert into organizations (name, created_by) values (v_naam, v_uid)
+      returning id into v_id;
+      exit;
+    exception
+      when unique_violation then null;  -- codebotsing: nieuwe default, opnieuw
+      when check_violation then
+        return jsonb_build_object('ok', false, 'reason', 'ongeldige_naam');
+    end;
+  end loop;
+  if v_id is null then
+    raise exception 'Geen vrije uitnodigcode na vijf pogingen';
+  end if;
+
+  insert into organization_members (organization_id, user_id, role, status)
+  values (v_id, v_uid, 'admin', 'active');
+
+  perform public.tel_dagteller('organisaties', 'gebruiker', v_uid::text, 3,
+                               interval '1 day', 'nieuwe organisaties');
+
+  return jsonb_build_object('ok', true, 'organization_id', v_id);
 end;
 $function$;
