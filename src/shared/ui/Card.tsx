@@ -1,6 +1,6 @@
 import { Animated, StyleSheet, View, type ViewProps } from 'react-native';
 
-import { RAND_HOOFDPANEEL, space, useTheme, vorm } from '../theme';
+import { kaartscheiding, RAND_HOOFDPANEEL, space, useTheme, vorm } from '../theme';
 
 import { GeenOpkomst, useKaartOpkomst } from './Opkomst';
 
@@ -30,6 +30,7 @@ interface Props extends ViewProps {
 export function Card({ children, nested = false, flat = false, hoofd = false, style, ...rest }: Props) {
   const theme = useTheme();
   const c = theme.colors;
+  const scheiding = kaartscheiding(theme);
   const opkomst = useKaartOpkomst();
   // ⚠️ Vast per kaart: het type verandert niet na de eerste render, dus de inhoud wordt niet opnieuw opgebouwd.
   const Vlak = opkomst === null ? View : Animated.View;
@@ -41,9 +42,10 @@ export function Card({ children, nested = false, flat = false, hoofd = false, st
         nested ? styles.kaart : styles.paneel,
         {
           backgroundColor: nested ? c.panelDark : c.panel,
-          borderColor: c.border,
+          borderColor: scheiding.randKleur,
         },
-        flat ? styles.flat : theme.shadow,
+        // K52 (QS8-1064): in donker een rand, in licht een schaduw. Zie `kaartscheiding()`.
+        flat || scheiding.schaduw === null ? styles.flat : scheiding.schaduw,
         hoofd && !nested ? { borderTopWidth: RAND_HOOFDPANEEL, borderTopColor: c.accent } : null,
         style,
         opkomst,

@@ -7,6 +7,7 @@ import { BelofteIngang } from '@/schermen/belofte';
 import {
   ADEMPAUZE_PARAM,
   achterafIngesteld,
+  BuddyzoekRegel,
   adempauzeWeekUit,
   bevestigingNaInplannen,
   Dagenkeuze,
@@ -134,6 +135,7 @@ import {
   type Weekday,
 } from '@/shared/time';
 import {
+  Blokfout,
   AdempauzeBericht,
   adempauzeBerichtVoorstel,
   AsyncView,
@@ -370,7 +372,11 @@ export default function DoelDetail() {
 
             <LosAandeel goalId={d.id} />
 
-            {d.owner_id === userId ? <GevoeligheidsVraag key={d.id} goalId={d.id} onGewijzigd={herlaad} /> : null}
+            {d.owner_id === userId ? (
+              // ⚠️ K30: zonder groep vraagt het doelscherm niets, de vraag komt bij het delen. Een gekoppeld doel
+              //    waarvan het antwoord verviel (0395, 0435) krijgt hem hier wél weer, anders is er geen route terug.
+              <GevoeligheidsVraag key={d.id} goalId={d.id} onGewijzigd={herlaad} alleenGegeven={doelGroepen.length === 0} />
+            ) : null}
 
             {d.owner_id === userId ? (
               <StrafVraag
@@ -387,6 +393,9 @@ export default function DoelDetail() {
               mijnGroepen={groepen}
               onKlaar={herlaad}
             />
+
+            {/* QS8-233: de enige ingang naar je buddyzoekopdracht na het eerste bezoek. */}
+            <BuddyzoekRegel goalId={d.id} doelStatus={d.status ?? ''} vanMij={d.owner_id === userId} />
 
             {vandaag && klok ? (
               <DeadlineVerzetten
@@ -2770,11 +2779,8 @@ export function Weekplan({
   if (laadfout !== null && laadfout !== undefined) {
     return (
       <Card nested>
-        <Sectie
-          symbool="weekplan" kop={t('weekplan.kop')}
-          fout={t('weekplan.laden_mislukt')}
-          actie={{ label: t('laden.opnieuw'), onPress: laad }}
-        />
+        <Sectie symbool="weekplan" kop={t('weekplan.kop')} />
+        <Blokfout kop={t('weekplan.laden_mislukt')} onOpnieuw={laad} />
       </Card>
     );
   }

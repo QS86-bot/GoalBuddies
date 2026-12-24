@@ -4,7 +4,7 @@ import { Pressable } from 'react-native';
 
 import { fetchGroepstaken, type Groepstaak } from '@/modules/todos';
 import { t } from '@/shared/i18n';
-import { Body, Caption, Card, Pictogramknop, Regel, Regellijst, Sectie, useAsync } from '@/shared/ui';
+import { Blokfout, Caption, Card, Pictogramknop, Regel, Regellijst, Sectie, useAsync } from '@/shared/ui';
 
 /** Hoeveel er op de groepspagina staan; de rest staat op het eigen scherm. */
 const OP_DE_GROEPSPAGINA = 3;
@@ -20,12 +20,7 @@ export function GroepstakenKaart({ groupId, userId }: { readonly groupId: string
   const taken = useAsync(() => fetchGroepstaken(groupId, null, OP_DE_GROEPSPAGINA), [groupId]);
 
   if (taken.error !== undefined && taken.error !== null) {
-    return (
-      <Card nested>
-        <Body muted>{t('groepstaken.laden_mislukt')}</Body>
-        <Pictogramknop glyph="refresh" accessibilityLabel={t('laden.opnieuw')} onPress={taken.herlaad} />
-      </Card>
-    );
+    return <Blokfout inKaart kop={t('groepstaken.laden_mislukt')} onOpnieuw={taken.herlaad} />;
   }
   if (taken.data === undefined || taken.data.rijen.length === 0) return null;
 

@@ -58,3 +58,33 @@ onboarding wegsturen voordat het wachtwoord staat. `wachtwoord-vergeten` gedraag
 - **De mailer.** Aanname uit het issue: de ingebouwde mailer volstaat voor de testfase. Geen betaalde SMTP (grens 1).
 - **Native.** De link opent in de browser. Op iOS en Android is er geen URL, en daar toont het scherm "open de link uit
   je mail". Niet gemeten.
+
+## Vervolg: de rem per IP krijgt een eigen zin — QS8-1071, 24-12-2026
+
+Orchestrator U zag live dat een 429 op `/recover` de succeszin toonde, terwijl er geen mail uitging. Het eerste besluit
+was een eigen wachtzin bij elke 429.
+
+📏 **Gemeten in de GoTrue-bron** (`internal/api/recover.go` en `mail.go`) en in de auth-config van productie (alleen
+gelezen):
+- Voor een onbekend adres geeft `/recover` meteen 200 terug, vóór er een limiet getoetst wordt.
+- Voor een bekend adres zijn er twee limieten:
+  - de minimale tijd per gebruiker (`smtp_max_frequency = 60`);
+  - het mailquotum van het project (`rate_limit_email_sent = 2` per uur, geen eigen SMTP).
+- Allebei geven ze `over_email_send_rate_limit`. De 429 die U zag was precies die, om 12:02:30 UTC.
+
+Een eigen zin bij elke 429 maakte het scherm dus een adrestoets (supabase/auth#2398).
+
+⚠️ **Het scherm is niet de enige plek waar dit lekt.** Wie de anon-sleutel heeft, kan `/auth/v1/recover` rechtstreeks
+aanroepen en uit 429 tegenover 200 hetzelfde afleiden, wat dit scherm ook toont. Dat lek bestond al vóór QS8-1059.
+Het staat als Middel in `docs/ENGINEER-REVIEW.md` (rij 2026-12-24); de reparatie is CAPTCHA op Supabase Auth, een
+dashboardstap voor Quinten. Wat het scherm doet, is dat lek niet groter maken voor wie de app gebruikt.
+
+**Besluit van Quinten (reactie op QS8-1071): (a) plus (c).**
+- (a) De wachtzin "Je hebt het net al een paar keer geprobeerd. Probeer het over een uur opnieuw." verschijnt alleen bij
+  `over_request_rate_limit`, de limiet per IP. Die geldt vóór het opzoeken van het adres. Bij
+  `over_email_send_rate_limit` blijft de neutrale succeszin staan. Dat staat in `isRemPerIp()`, getoetst in
+  `wachtwoordherstel.test.ts` (ijking W–Y).
+- (c) Eigen SMTP om het mailquotum op te hogen (QS8-141). Dat is een dashboardstap voor Quinten, geen code.
+
+⚠️ **De prijs blijft:** zolang het mailquotum vol is, zegt het scherm "je krijgt een mail" terwijl er geen komt. De tweede
+zin van de bevestiging (`auth.herstel.geen_mail`) vangt dat op. Pas eigen SMTP maakt het zeldzaam.

@@ -165,12 +165,17 @@ const SLEUTELS_VOOR_DE_SPLITSING: readonly string[] = [
   'delen.niet_bevestigd_met_reden',
   'delen.niets',
   'delen.open',
-  'delen.opnieuw',
   'delen.terug',
   'delen.uitleg',
   'delen.vooraf_mislukt',
   // QS8-1053, bewust erbij: tekst A onder een week die niet vanzelf goedgekeurd wordt (besluit Quinten 23-12-2026).
   'vandaag.wachtend_zonder_termijn',
+  // QS8-1068, bewust erbij: K05 (de lege staat zonder een enkel doel) en K28 (één foutmelding bovenaan).
+  'vandaag.eerste_titel',
+  'vandaag.eerste_tekst',
+  'vandaag.eerste_knop',
+  'doelen.zelf_invullen',
+  'vandaag.deel_mislukt',
   // QS8-1067, bewust erbij: de getuigenkaart vraagt om een vriendelijke herinnering (K25), en een plafond zonder buddy
   // wijst met één knop naar een groep (K24).
   'getuigenis.herinner',
@@ -190,6 +195,15 @@ const SLEUTELS_VOOR_DE_SPLITSING: readonly string[] = [
   'duwtje.klein_beginnen',
   'duwtje.tien_minuten',
   'duwtje.een_ding',
+  // QS8-1065, bewust erbij: de eenmalige kaarten na het indienen.
+  'naindienen.eerste_week_tekst',
+  'naindienen.geen_buddy_tekst',
+  'naindienen.link_laden',
+  'naindienen.meldingen_aanzetten',
+  'naindienen.meldingen_kop',
+  'naindienen.meldingen_tekst',
+  'naindienen.niet_nu',
+  'naindienen.uitnodigen',
 ];
 
 const WORTEL = join(__dirname, '..', '..');

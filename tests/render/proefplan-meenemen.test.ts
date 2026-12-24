@@ -72,6 +72,7 @@ vi.mock('@/modules/auth', async () => {
     signInWithEmail: vi.fn(),
     signInWithOAuth: vi.fn(),
     oauthProviders: () => [],
+    useLinksignaal: () => false,
     useSession: () => ({ userId: db.ingelogd ? IK : null, session: db.ingelogd ? {} : null, loading: false }),
     useProfiel: () => ({ profiel: db.ingelogd ? { id: IK, tz: 'Europe/Amsterdam', week_start_day: 1 } : null, loading: false }),
     userClock: () => ({ tz: 'Europe/Amsterdam', weekStartDay: 1 }),
