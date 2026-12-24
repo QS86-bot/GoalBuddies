@@ -212,6 +212,9 @@ Tracker ze erft — of blijven ze een uitbreiding van alleen GoalBuddies?
 
 ## 4. A56 — de vragenlijst komt na het aanmelden
 
+⚠️ **Vervangen op 24-12-2026 door K04 (QS8-1063):** na het afronden komt het eerste doel, en de vragenlijst
+is een kaart op Vandaag. Zie `docs/decisions/2026-12-24-de-eerste-indruk-eindigt-bij-het-eerste-doel.md`.
+
 De korte vragenlijst (vier vragen, vrije tekst, samenvattingsscherm) staat **na**
 het aanmelden en niet ervoor.
 

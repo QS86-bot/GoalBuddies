@@ -4,6 +4,7 @@ import { reportError } from '../../lib/observability';
 import { zetTaal } from '../../shared/i18n';
 
 import { fetchProfiel, type Profiel } from './profile';
+import type { NaAfronden } from './routewacht';
 import { useSession } from './SessionProvider';
 
 /**
@@ -24,35 +25,35 @@ interface ProfielContextWaarde {
   /** Direct bijwerken na een geslaagde opslag, zonder extra netwerkronde. */
   readonly zetProfiel: (profiel: Profiel) => void;
   /**
-   * De onboarding is in deze sessie net afgerond op het profielscherm, en de
-   * vragenlijst moet nog volgen — QS8-793. De routewacht leest dit; zie
-   * `bestemmingVoor()`.
+   * Waar de routewacht na het in deze sessie afronden van de onboarding heen
+   * stuurt — QS8-793. `null` als er niets te sturen is. Zie `bestemmingVoor()`.
    */
-  readonly netAfgerond: boolean;
+  readonly naAfronden: NaAfronden | null;
   /**
-   * Het profiel bijwerken ná `rondOnboardingAf()`, in één stap met `netAfgerond`.
+   * Het profiel bijwerken ná `rondOnboardingAf()`, in één stap met `naAfronden`.
    *
    * ⚠️⚠️ **Gebruik hier niet `zetProfiel()`, en dat is een gemeten fout en geen
    *    smaak (QS8-793).** Op de web-export kwam de navigatie van het profielscherm
    *    één render ná het profiel binnen. In die render zag de routewacht een
    *    afgerond profiel op `/onboarding/profiel`, stuurde naar `/`, en die replace
-   *    won: een nieuw account zag de vragenlijst nooit. Hier gaan profiel en vlag
-   *    in dezelfde batch, dus er is geen render waarin de wacht het één ziet en
-   *    het ander niet. De wacht stuurt daarna zelf naar de vragenlijst.
+   *    won: een nieuw account kwam nooit op de bedoelde volgende stap. Hier gaan
+   *    profiel en bestemming in dezelfde batch, dus er is geen render waarin de
+   *    wacht het één ziet en het ander niet. De wacht stuurt daarna zelf.
    *
-   * ⚠️ **`vragenlijst: false` zet het profiel zonder vlag — QS8-805.** Wie met een
+   * ⚠️ **`na: null` zet het profiel zonder bestemming — QS8-805.** Wie met een
    *    uitnodiging, een werkcode of een al gedane toetreding afrondt, gaat eerst naar
-   *    zijn groep; dat doet `Uitnodigingswacht`. De vlag zou de routewacht daar
-   *    tegenin naar de vragenlijst laten sturen (📏 0,1 s in beeld op de web-export).
+   *    zijn groep; dat doet `Uitnodigingswacht`. Een bestemming zou de routewacht daar
+   *    tegenin laten sturen (📏 0,1 s in beeld op de web-export). Ook wie alleen komt
+   *    helpen krijgt geen bestemming en gaat naar Vandaag.
    */
   readonly zetAfgerondProfiel: (profiel: Profiel, opties: AfrondOpties) => void;
-  /** De vragenlijst is in beeld, of de gebruiker is de onboarding uit: de vlag is gedaan. Roept de routewacht aan. */
+  /** De gebruiker is de onboarding uit, of staat op de vragenlijst: de bestemming is gedaan. Roept de routewacht aan. */
   readonly afrondenVoorbij: () => void;
 }
 
-/** Volgt na het afronden de vragenlijst? `false` bij een instap — zie `zetAfgerondProfiel`. */
+/** Waar de gebruiker na het afronden heen gaat, `null` bij een instap of bij alleen komen helpen. */
 export interface AfrondOpties {
-  readonly vragenlijst: boolean;
+  readonly na: NaAfronden | null;
 }
 
 const ProfielContext = createContext<ProfielContextWaarde>({
@@ -61,7 +62,7 @@ const ProfielContext = createContext<ProfielContextWaarde>({
   error: null,
   herlaad: () => undefined,
   zetProfiel: () => undefined,
-  netAfgerond: false,
+  naAfronden: null,
   zetAfgerondProfiel: () => undefined,
   afrondenVoorbij: () => undefined,
 });
@@ -161,15 +162,16 @@ function useAlleenVanNu(userId: string | null, zet: (profiel: Profiel) => void):
 export function ProfielProvider({ children }: { readonly children: React.ReactNode }) {
   const { userId, loading: sessieLaadt } = useSession();
   const { profiel, loading, error, herlaad, zetProfiel } = useGeladenProfiel(userId, sessieLaadt);
-  // ⚠️ Van wie de vlag is, en niet alleen of hij staat: zo lekt hij nooit naar
-  //    de volgende gebruiker op dit apparaat, zonder setState bij het uitloggen.
-  const [netAfgerondVoor, setNetAfgerondVoor] = useState<string | null>(null);
+  // ⚠️ Van wie de bestemming is, en niet alleen of hij er is: zo lekt hij nooit
+  //    naar de volgende gebruiker op dit apparaat, zonder setState bij het uitloggen.
+  const [bestemming, setBestemming] = useState<{ readonly voor: string; readonly na: NaAfronden } | null>(null);
 
   const zetAfgerondProfiel = useCallback((afgerond: Profiel, opties: AfrondOpties) => {
     zetProfiel(afgerond);
-    if (opties.vragenlijst) setNetAfgerondVoor(afgerond.id);
+    if (opties.na !== null) setBestemming({ voor: afgerond.id, na: opties.na });
   }, [zetProfiel]);
-  const afrondenVoorbij = useCallback(() => setNetAfgerondVoor(null), []);
+  const afrondenVoorbij = useCallback(() => setBestemming(null), []);
+  const naAfronden = bestemming !== null && bestemming.voor === userId ? bestemming.na : null;
 
   const waarde = useMemo<ProfielContextWaarde>(
     () => ({
@@ -178,11 +180,11 @@ export function ProfielProvider({ children }: { readonly children: React.ReactNo
       error,
       herlaad,
       zetProfiel,
-      netAfgerond: userId !== null && netAfgerondVoor === userId,
+      naAfronden,
       zetAfgerondProfiel,
       afrondenVoorbij,
     }),
-    [userId, profiel, loading, error, herlaad, zetProfiel, netAfgerondVoor, zetAfgerondProfiel, afrondenVoorbij],
+    [profiel, loading, error, herlaad, zetProfiel, naAfronden, zetAfgerondProfiel, afrondenVoorbij],
   );
 
   return <ProfielContext.Provider value={waarde}>{children}</ProfielContext.Provider>;

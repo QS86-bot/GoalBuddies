@@ -3,7 +3,11 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { bestemmingVoor, type Routestand } from '../../src/modules/auth/routewacht';
+import {
+  bestemmingVoor,
+  NA_AFRONDEN_BESTEMMINGEN,
+  type Routestand,
+} from '../../src/modules/auth/routewacht';
 
 const WORTEL = join(__dirname, '..', '..');
 
@@ -48,9 +52,9 @@ const ONBOARDINGSCHERMEN: Readonly<Record<string, { readonly isOnboarded: boolea
     reden: 'Het eerste scherm van de onboarding; hier staat `onboarded_at` nog niet.',
   },
   // ⚠️ **`app/onboarding/profiel.tsx` staat hier niet meer, en dat is QS8-793.**
-  //    Het scherm navigeerde na `rondOnboardingAf()` zelf naar de vragenlijst, en
-  //    deze test zag dat als in orde: de wacht laat de vragenlijst staan zodra je
-  //    er bént. Wat hij niet zag is de render daarvóór, waarin de route nog op
+  //    Het scherm navigeerde na `rondOnboardingAf()` zelf (toen nog naar de
+  //    vragenlijst), en deze test zag dat als in orde: de wacht liet die staan zodra
+  //    je er was. Wat hij niet zag is de render daarvóór, waarin de route nog op
   //    `profiel` stond en de wacht naar `/` stuurde — 📏 3 van 3 keer op de
   //    web-export. Nu navigeert de wacht zelf; zijn bestemming na het afronden
   //    staat in het blok hieronder, en de render-naad in
@@ -89,7 +93,7 @@ function bijAankomst(pad: string, isOnboarded: boolean): Routestand {
     isOnboarded,
     wortel: segmenten[0] ?? '',
     tak: segmenten[1] ?? '',
-    netAfgerond: false,
+    naAfronden: null,
   };
 }
 
@@ -193,25 +197,21 @@ describe('elke navigatie in de onboarding komt ergens aan', () => {
   });
 
   /**
-   * ⚠️ De bestemming van de wacht zelf na Klaar (QS8-793), gelezen uit
-   *    `bestemmingVoor()` en niet opgeschreven: verandert hij, dan valt dit om.
+   * ⚠️ De bestemmingen van de wacht zelf na Klaar (QS8-793, K04), uit de lijst
+   *    die ook het type van `AfrondOpties.na` is: komt er een bij, dan toetst dit
+   *    blok hem vanzelf.
    */
-  describe('de routewacht na Klaar op het profiel', () => {
-    const naKlaar = bestemmingVoor({
-      ...bijAankomst('/onboarding/profiel', true),
-      netAfgerond: true,
+  describe.each(NA_AFRONDEN_BESTEMMINGEN)('de routewacht na Klaar op het profiel, naar %s', (na) => {
+    const naKlaar = bestemmingVoor({ ...bijAankomst('/onboarding/profiel', true), naAfronden: na });
+
+    it('stuurt daarheen', () => {
+      expect(naKlaar).toBe(na);
     });
 
-    it('stuurt ergens heen dat niet Vandaag is', () => {
-      expect(naKlaar).not.toBeNull();
-      expect(naKlaar).not.toBe('/');
-    });
-
-    it('stuurt naar een scherm dat bestaat en blijft staan, met en zonder de vlag', () => {
-      const pad = naKlaar ?? '';
-      expect(bestaatAlsRoute(pad), `de wacht stuurt naar ${pad} en daar staat geen scherm.`).toBe(true);
-      expect(bestemmingVoor({ ...bijAankomst(pad, true), netAfgerond: true })).toBeNull();
-      expect(bestemmingVoor(bijAankomst(pad, true))).toBeNull();
+    it('en dat scherm bestaat en blijft staan, met en zonder de bestemming', () => {
+      expect(bestaatAlsRoute(na), `de wacht stuurt naar ${na} en daar staat geen scherm.`).toBe(true);
+      expect(bestemmingVoor({ ...bijAankomst(na, true), naAfronden: na })).toBeNull();
+      expect(bestemmingVoor(bijAankomst(na, true))).toBeNull();
     });
   });
 

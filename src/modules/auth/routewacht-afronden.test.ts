@@ -134,42 +134,53 @@ describe('een nieuw account na Klaar op het profiel', () => {
   /**
    * ⚠️ De kern. Na `zetAfgerondProfiel()` mag er geen enkele render zijn waarin de
    *    wacht naar `/` stuurt, ook niet terwijl de route nog op `profiel` staat.
+   *    K04 (QS8-1063): het eerste doel, nooit de vragenlijst.
    */
-  it('gaat naar de vragenlijst, ook terwijl de route nog op profiel staat', async () => {
+  it('gaat naar het eerste doel, ook terwijl de route nog op profiel staat', async () => {
     const vanaf = bestemmingen.length;
-    await act(async () => gezien.context.zetAfgerondProfiel(profiel(true), { vragenlijst: true }));
+    await act(async () => gezien.context.zetAfgerondProfiel(profiel(true), { na: '/doel/plan' }));
 
     const erna = bestemmingen.slice(vanaf);
     expect(erna).not.toContain('/');
-    expect(laatste()).toBe('/onboarding/vragenlijst');
+    expect(erna).not.toContain('/onboarding/vragenlijst');
+    expect(laatste()).toBe('/doel/plan');
   });
 
-  it('blijft daarna op de vragenlijst staan, en ruimt de vlag op', async () => {
-    await act(async () => gezien.context.zetAfgerondProfiel(profiel(true), { vragenlijst: true }));
-    await naar('onboarding', 'vragenlijst');
+  it('gaat met een meegenomen proefplan naar /doel/proefplan', async () => {
+    await act(async () => gezien.context.zetAfgerondProfiel(profiel(true), { na: '/doel/proefplan' }));
+    expect(laatste()).toBe('/doel/proefplan');
+  });
+
+  it('gaat zonder bestemming (instap of komen helpen) naar Vandaag', async () => {
+    await act(async () => gezien.context.zetAfgerondProfiel(profiel(true), { na: null }));
+    expect(laatste()).toBe('/');
+  });
+
+  it('blijft daarna op het eerste doel staan, en ruimt de bestemming op', async () => {
+    await act(async () => gezien.context.zetAfgerondProfiel(profiel(true), { na: '/doel/plan' }));
+    await naar('doel', 'plan');
 
     expect(laatste()).toBeNull();
-    expect(gezien.context.netAfgerond).toBe(false);
+    expect(gezien.context.naAfronden).toBeNull();
   });
 
-  /** Criterium 2: wie de vragenlijst gezien heeft, krijgt hem niet nog eens. */
-  it('stuurt na de vragenlijst niet opnieuw naar de vragenlijst', async () => {
-    await act(async () => gezien.context.zetAfgerondProfiel(profiel(true), { vragenlijst: true }));
-    await naar('onboarding', 'vragenlijst');
+  /** Criterium 2: de tweede keer in dezelfde sessie gaat het naar Vandaag. */
+  it('stuurt na het eerste doel niet opnieuw daarheen', async () => {
+    await act(async () => gezien.context.zetAfgerondProfiel(profiel(true), { na: '/doel/plan' }));
+    await naar('doel', 'plan');
     await naar('onboarding', 'profiel');
 
     expect(laatste()).toBe('/');
   });
 
   /**
-   * ⚠️ Wie met een openstaande uitnodiging of werkcode afrondt, wordt door een andere
-   *    wacht de onboarding uit gestuurd en ziet de vragenlijst niet. Dan mag de vlag
-   *    niet blijven hangen (code-critic QS8-793).
+   * ⚠️ Wie door een andere wacht de onboarding uit gestuurd wordt, mag geen
+   *    bestemming overhouden (code-critic QS8-793).
    */
   it('ruimt de vlag op als een andere wacht de gebruiker de onboarding uit stuurt', async () => {
-    await act(async () => gezien.context.zetAfgerondProfiel(profiel(true), { vragenlijst: true }));
+    await act(async () => gezien.context.zetAfgerondProfiel(profiel(true), { na: '/doel/plan' }));
     await naar('organisatie', 'deelnemen');
-    expect(gezien.context.netAfgerond).toBe(false);
+    expect(gezien.context.naAfronden).toBeNull();
 
     await naar('onboarding', 'profiel');
     expect(laatste()).toBe('/');
@@ -177,12 +188,12 @@ describe('een nieuw account na Klaar op het profiel', () => {
 
   /** De kop van `ProfielProvider` belooft dat de vlag niet naar een volgend account lekt. */
   it('geeft de vlag niet door aan een ander account op hetzelfde apparaat', async () => {
-    await act(async () => gezien.context.zetAfgerondProfiel(profiel(true), { vragenlijst: true }));
+    await act(async () => gezien.context.zetAfgerondProfiel(profiel(true), { na: '/doel/plan' }));
     mocks.gebruiker = ANDER;
     mocks.profiel = profiel(true, ANDER);
     await render();
 
-    expect(gezien.context.netAfgerond).toBe(false);
+    expect(gezien.context.naAfronden).toBeNull();
     expect(laatste()).toBe('/');
   });
 
@@ -204,10 +215,10 @@ describe('een bestaand account, in een nieuwe sessie', () => {
     mocks.profiel = profiel(true);
   });
 
-  it('wordt van het profielscherm naar Vandaag gestuurd, niet naar de vragenlijst', async () => {
+  it('wordt van het profielscherm naar Vandaag gestuurd, niet naar een eerste doel', async () => {
     await naar('onboarding', 'profiel');
     expect(laatste()).toBe('/');
-    expect(bestemmingen).not.toContain('/onboarding/vragenlijst');
+    expect(bestemmingen).not.toContain('/doel/plan');
   });
 
   it('wordt op Vandaag met rust gelaten', async () => {
