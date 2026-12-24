@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, type View } from 'react-native';
 
-import { knopkleuren, knopmaat, vorm, useTheme } from '../theme';
+import { knopkleuren, knopmaat, uitgeschakeldeDekking, vorm, useTheme } from '../theme';
 
 import { focusRing } from './a11y';
 import { keuzeEigenschappen, standEigenschappen } from './keuze-aria';
@@ -166,7 +166,7 @@ function knopStijl(o: {
       ...(o.block ? { alignSelf: 'stretch' as const } : {}),
       backgroundColor: o.actief ? kleur.achtergrondActief : kleur.achtergrond,
       borderColor: o.actief || o.pressed ? kleur.randActief : kleur.rand,
-      opacity: o.disabled ? 0.55 : o.pressed ? 0.82 : 1,
+      opacity: o.disabled ? uitgeschakeldeDekking(o.variant, o.theme.dark) : o.pressed ? 0.82 : 1,
     },
     focusRing(o.theme, o.heeftFocus),
   ];
@@ -242,7 +242,8 @@ export function Pictogramknop({
         knopStijl({ theme, variant, disabled: disabled || laden, actief: !(disabled || laden) && hover, pressed, heeftFocus, metTekst: tekst !== undefined, block, naastVeld })
       }
     >
-      {variant === 'primair' ? <Knopvulling /> : null}
+      {/* Uitgeschakeld in licht zonder verloop: zie `uitgeschakeldeDekking` (QS8-1064). */}
+      {variant === 'primair' && !((disabled || laden) && !theme.dark) ? <Knopvulling /> : null}
       <Inhoud glyph={glyph} tekst={tekst} laden={laden} kleur={kleur.tekst} />
     </Pressable>
   );

@@ -123,3 +123,34 @@ ligt in elk palet op ten minste 10 van `knop`, `accent`, groen, oranje, rood en 
   gemeten en niet op een toestel. Dat is een aanname.
 - "Eén hoofdknop per scherm": zie §1.
 - De afdrukken staan in `docs/afdrukken/qs8-1064/`; daar ziet Quinten wat de nieuwe accenten doen.
+
+## 11. Drie fixes na de beoordeling van Quinten (24-12-2026)
+
+Quinten keurde deel a goed op voorwaarde van drie fixes (reactie op QS8-1064, 12:22 UTC). Afdrukken in
+`docs/afdrukken/qs8-1064-fix/`.
+
+1. **De placeholder van de Dagzet werd afgekapt bij tekst 17.** Het veld is nu meerregelig (`Dagzetveld` in
+   `src/schermen/vandaag/Dagzet.tsx`).
+   - **Afgewezen:** een korter voorbeeld. Dat past op 390 en kapt op een smaller scherm toch weer af.
+   - Een regeleinde was in de database al toegestaan (`daily_moves_body_len`, 1 tot 2000 tekens), en het schema weigert
+     het niet.
+   - **Aanname:** dat een Dagzet nu een regeleinde kan bevatten, is geen inhoudelijke verandering. Het blijft een regel
+     uit je dagboek.
+2. **De verlopen van Avondgloed en Koraal leken in donker op elkaar.**
+   - 📏 De eerste tinten van het accentverloop lagen op 8,4. Dat was het enige paar accenttinten onder `MIN_AFSTAND`.
+   - Koraal begint nu op rozewit (`#fecdd3`) in plaats van perzik (`#fdba74`). De afstand tot Avondgloed is 19,1, tot
+     Pruim 12,0 en binnen het eigen verloop 20,7. De knoptekst haalt overal 6,52:1.
+   - Een nieuwe toets in `uiterlijken.test.ts` houdt per modus elke tint van elk accentverloop op `MIN_AFSTAND` van
+     dezelfde tint van elk ander.
+   - De achtergrondverlopen toetst hij niet. Die beginnen op de eigen `bg`, en in licht liggen die bleke gronden per
+     ontwerp binnen 10 van elkaar.
+3. **Een uitgeschakelde gevulde knop was in licht te bleek.**
+   - Licht is nu 0,75 in plaats van 0,55, en dan zonder verloop (`uitgeschakeldeDekking` in
+     `src/shared/theme/knop.ts`). Op 0,75 haalt de effen vulling in alle zeven lichte paletten minstens 3,21:1 tegen het
+     paneel en een afstand van 11,5 tot aan.
+   - 📏 Met verloop haalde geen enkele dekking beide drempels. Vanaf 0,7 blijft de felle eerste tint van Pruim te dicht
+     bij aan, en onder 0,72 haalt B geen 3:1.
+   - Donker is niet veranderd: 0,55, met verloop.
+   - ⚠️ **Twee componenten tekenen een gevulde knop:** `Button` en `Pictogramknop` (een hoofdknop met symbool). De eerste
+     versie van de fix dekte alleen `Button`, en de afdruk vond het. `tests/render/uitgeschakelde-knop-qs8-1064.test.ts`
+     toetst nu allebei.

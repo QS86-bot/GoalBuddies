@@ -33,6 +33,24 @@ export interface Knopkleuren {
   readonly tekst: string;
 }
 
+/**
+ * De dekking van een uitgeschakelde knop.
+ *
+ * ⚠️ **Een gevulde knop in licht is 0,75 en niet 0,55** (QS8-1064, besluit Quinten 24-12-2026). Op 0,55 viel een donkere
+ *    vulling op een licht paneel weg tot een bleke vlek (📏 B 2,24:1 tegen het paneel). Op 0,75 haalt de vulling in elk
+ *    licht palet 3:1 tegen het paneel en blijft hij minstens `MIN_AFSTAND` van de ingeschakelde vulling, zodat je ziet
+ *    dat hij uit staat. Op 0,8 zakt die afstand onder de drempel. `knop.test.ts` toetst allebei.
+ * ⚠️ **En hij tekent dan geen verloop** (`Button.tsx`). Met verloop haalde geen enkele dekking beide drempels: de felle
+ *    eerste tint van Pruim (`#b808c0`) blijft vanaf 0,7 te dicht bij aan, en onder 0,72 haalt B geen 3:1. 📏 Gemeten
+ *    24-12-2026. Effen `knop` op 0,75 haalt in alle zeven lichte paletten minstens 3,21:1 en een afstand van 11,5.
+ *    Donker is niet veranderd: 0,55, met verloop.
+ * ⚠️ **Twee componenten tekenen een gevulde knop:** `Button` (tekst) en `Pictogramknop` (symbool met tekst, via
+ *    `Symboolknop`). Allebei lezen ze deze functie; `tests/render/uitgeschakelde-knop-qs8-1064.test.ts` toetst ze allebei.
+ */
+export function uitgeschakeldeDekking(variant: KnopVariant | 'accent', donker: boolean): number {
+  return variant === 'primair' && !donker ? 0.75 : 0.55;
+}
+
 /** Een kleur op een gegeven dekking, als `rgba()`. Voor de rode rand van 45% (`color-mix` in de tracker). */
 export function metDekking(kleur: string, dekking: number): string {
   const { r, g, b, a } = parseColor(kleur);
