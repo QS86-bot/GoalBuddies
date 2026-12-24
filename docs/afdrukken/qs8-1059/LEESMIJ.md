@@ -17,3 +17,7 @@ precies deze verzoeken naar Supabase Auth: `POST /auth/v1/recover?redirect_to=â€
 **Wat dit niet is:** Supabase Auth is nagebootst. Er is geen mail verstuurd en geen echte herstellink gevolgd; de link is
 met de hand in de adresbalk gezet in de vorm die GoTrue gebruikt. De uiterlijkkeuze is lokaal en in een nagebootste
 accountrij gezet. De afdruk toont het zichtbare deel van het scherm. iOS en Android zijn niet gemeten.
+
+**Opnieuw gemaakt op 24-12-2026**, na de merge van `main` (6f753c7a). Er veranderde alleen wat `main` veranderde, niets
+uit deze branch. In alle uiterlijken is de voorbeeldtekst in een leeg invoerveld lichter (`Field.tsx`), dus in 1 en 2. In
+licht heeft het woord GOALBUDDIES boven de titel een andere kleur (`accentTekstKleur()`), en dat geldt voor alle zeven.
