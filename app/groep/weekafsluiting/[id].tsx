@@ -172,7 +172,7 @@ export default function Weekafsluiting() {
       eyebrow={
         stand?.groep
           ? t('weekafsluiting.eyebrow', {
-              dag: huddledagLabel(stand.groep.huddle_day).toUpperCase(),
+              dag: huddledagLabel(stand.groep.huddle_day),
             })
           : undefined
       }
