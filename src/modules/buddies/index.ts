@@ -370,7 +370,8 @@ export {
   beantwoordPor,
   fetchMijnPorantwoorden,
   PORANTWOORDEN,
-  type AntwoordUitkomst,
+  // QS8-1065 exporteert al een `AntwoordUitkomst` (groepsuitnodiging); deze heet daarom naar de por.
+  type AntwoordUitkomst as PorantwoordUitkomst,
   type MijnPorantwoord,
   type Porantwoord,
 } from './porantwoord';

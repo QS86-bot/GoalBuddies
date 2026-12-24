@@ -81,6 +81,7 @@ vi.mock('@/modules/organisaties', () => ({ fetchIsTeamgroep: async () => false }
 vi.mock('@/schermen/groep', async () => ({
   DempGroep: () => null,
   GedeeldBlok: () => null,
+  GroepLijst: (await vi.importActual<{ GroepLijst: unknown }>('@/schermen/groep/GroepLijst')).GroepLijst,
   GroepsDagzetten: () => null,
   GroepstakenKaart: () => null,
   KlassementNiemand: () => null,

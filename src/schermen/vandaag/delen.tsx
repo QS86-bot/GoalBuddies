@@ -47,13 +47,13 @@ export function Meldingen({ v }: { readonly v: Gegevens }) {
 }
 
 /**
- * De lijst met weekdoelen, mét laad-, fout- en lege staat.
+ * De lege staat van de weekdoelen, en of die nog op een antwoord wacht.
  *
- * ⚠️ `data` is `undefined` zolang er geladen wordt (QS8-1061, punt 14). `useWeek()` begint met een lege lijst, en
- *    `AsyncView` toont de laadstaat alleen als er nog geen gegevens zijn: met die lege lijst stond er tijdens het laden
- *    "Nog geen weekdoelen". De lege staat hoort pas na het laden.
+ * ⚠️ K05 (QS8-1068): **zonder een enkel doel is de stap een doel, en geen weekdoel.** Dan wijst één gevulde knop naar de
+ *    Doelcoach en staat zelf invullen eronder als stille knop. Met een doel maar zonder weekdoel blijft de uitleg over
+ *    weekdoelen. Alleen een geladen "nee" telt: na een leesfout (`heeftActiefDoel()` werpt) staat de gewone tekst er.
  */
-export function KaartenLijst({ v }: { readonly v: Gegevens }) {
+function useLegeWeek(v: Gegevens) {
   const router = useRouter();
   const { userId } = useSession();
   const leeg = !v.loading && v.weekdoelen.length === 0;
@@ -62,6 +62,27 @@ export function KaartenLijst({ v }: { readonly v: Gegevens }) {
   // ⚠️ Een lege week wacht op het antwoord: anders ziet een nieuwe gebruiker eerst de weekdoeltekst en dan pas de
   //    eerste stap. Een leesfout stopt het wachten, en dan staat de gewone tekst er.
   const wacht = v.loading || (leeg && userId !== null && doelLaden);
+  const empty =
+    metDoel === false
+      ? {
+          symbool: 'doelen' as const, title: t('vandaag.eerste_titel'),
+          body: t('vandaag.eerste_tekst'),
+          action: { label: t('vandaag.eerste_knop'), onPress: () => router.push('/doel/plan') },
+          stilleActie: { label: t('doelen.zelf_invullen'), onPress: () => router.push('/doel/nieuw') },
+        }
+      : { symbool: 'doelen' as const, title: t('vandaag.leeg_titel'), body: t('vandaag.leeg_tekst') };
+  return { wacht, empty };
+}
+
+/**
+ * De lijst met weekdoelen, mét laad-, fout- en lege staat.
+ *
+ * ⚠️ `data` is `undefined` zolang er geladen wordt (QS8-1061, punt 14). `useWeek()` begint met een lege lijst, en
+ *    `AsyncView` toont de laadstaat alleen als er nog geen gegevens zijn: met die lege lijst stond er tijdens het laden
+ *    "Nog geen weekdoelen". De lege staat hoort pas na het laden.
+ */
+export function KaartenLijst({ v }: { readonly v: Gegevens }) {
+  const { wacht, empty } = useLegeWeek(v);
   const bevestigingen = useBevestigingen(v.weekdoelen);
   return (
     <AsyncView
@@ -70,20 +91,7 @@ export function KaartenLijst({ v }: { readonly v: Gegevens }) {
       data={wacht ? undefined : v.weekdoelen}
       isEmpty={(d) => d.length === 0}
       onRetry={v.herlaad}
-      // ⚠️ K05 (QS8-1068): **zonder een enkel doel is de stap een doel, en geen weekdoel.** Dan wijst één gevulde knop
-      //    naar de Doelcoach en staat zelf invullen eronder als stille knop. Met een doel maar zonder weekdoel blijft de
-      //    uitleg over weekdoelen. Alleen een geladen "nee" telt: na een leesfout (`heeftActiefDoel()`
-      //    werpt) staat de gewone tekst er.
-      empty={
-        metDoel === false
-          ? {
-              symbool: 'doelen', title: t('vandaag.eerste_titel'),
-              body: t('vandaag.eerste_tekst'),
-              action: { label: t('vandaag.eerste_knop'), onPress: () => router.push('/doel/plan') },
-              stilleActie: { label: t('doelen.zelf_invullen'), onPress: () => router.push('/doel/nieuw') },
-            }
-          : { symbool: 'doelen', title: t('vandaag.leeg_titel'), body: t('vandaag.leeg_tekst') }
-      }
+      empty={empty}
     >
       {(doelen) => (
         <View style={styles.lijst}>

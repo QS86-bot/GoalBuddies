@@ -24,6 +24,8 @@ import { renderScherm, ruimAllesOp } from './scherm';
 vi.mock('expo-image-picker', () => ({}));
 vi.mock('expo-image-manipulator', () => ({}));
 vi.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
+// Vandaag trekt sinds QS8-1065B de pushbron mee, en expo-constants draait niet in jsdom (naad batch R4b).
+vi.mock('@/modules/notifications/expo-bron', () => ({ expoPush: {} }));
 (globalThis as { __DEV__?: boolean }).__DEV__ = false;
 vi.mock('@/lib/supabase', () => ({ supabase: () => ({}) }));
 vi.mock('@/lib/observability', () => ({ reportError: () => undefined }));

@@ -27,7 +27,15 @@ vi.mock('@/modules/auth/avatar', async (orig) => ({
   ...(await orig<object>()),
   metGetekendeAvatars: async (rijen: unknown) => rijen,
 }));
-vi.mock('@/modules/auth', async (orig) => ({ ...(await orig<object>()), useSession: () => ({ session: { user: { id: 'ik' } } }) }));
+// Eén sessiebron voor beide kaarten: PorKaart leest `userId`, PorAntwoorden `session` (naad uit batch R4b).
+vi.mock('@/modules/auth', async (orig) => ({
+  ...(await orig<object>()),
+  useSession: () => ({
+    session: sessie.userId === null ? null : { user: { id: sessie.userId } },
+    userId: sessie.userId,
+    loading: false,
+  }),
+}));
 vi.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
 
 const { fetchPorpushAan, geefPor } = await import('@/modules/buddies/porren');

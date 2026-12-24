@@ -91,6 +91,8 @@ vi.mock('@/modules/buddies', async () => ({
   }),
   fetchGroepsoverzicht: async () => ({ rijen: [lid('u-bram', 'Bram'), lid('u-cor', 'Cor'), lid('u-dee', 'Dee')], totaal: 3, meer: false }),
   fetchMijnLidmaatschap: async () => ({ role: 'member' }),
+  // Het privacyoverzicht van QS8-1066 (K09); zonder stub valt het in de foutbundel van QS8-1072 (naad batch R4b).
+  fetchPrivacystanden: async () => [],
   fetchKettingStand: async () => null,
   fetchGroepsteller: async () => null,
   fetchKlassement: async () => ({ rijen: [], totaal: 0, meer: false }),
