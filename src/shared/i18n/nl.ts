@@ -122,11 +122,11 @@ export const nl = {
   'systeembericht.leaderboard_enabled': 'Het klassement staat aan in deze groep.',
   'systeembericht.leaderboard_disabled': 'Het klassement staat uit in deze groep.',
   // ⚠️ Migratie 0387 (QS8-926, B66). Over de groep: geen {naam}, geen titel, geen week.
-  'systeembericht.approval_required_on': 'Een voltooiing in deze groep vraagt weer om goedkeuring van een buddy.',
-  'systeembericht.approval_required_off': 'Een voltooiing in deze groep vraagt niet meer om goedkeuring van een buddy.',
+  'systeembericht.approval_required_on': 'Een voltooiing in deze groep vraagt weer om bevestiging door een buddy.',
+  'systeembericht.approval_required_off': 'Een voltooiing in deze groep vraagt niet meer om bevestiging door een buddy.',
   // ⚠️ Migratie 0438 (QS8-1048, besluit A). De persoon en de gebeurtenis: geen regel, geen getal, geen week.
   'systeembericht.approval_rule_changed':
-    '{naam} heeft de goedkeuringsregel van deze groep veranderd. Een week die al ingediend is, houdt de regel van toen.',
+    '{naam} heeft de bevestigingsregel van deze groep veranderd. Een week die al ingediend is, houdt de regel van toen.',
   'systeembericht.organisatie_gearchiveerd': '{actor} heeft de organisatie gearchiveerd.',
   'systeembericht.organisatie_gearchiveerd_zonder_naam': 'Een beheerder heeft de organisatie gearchiveerd.',
 
@@ -346,9 +346,9 @@ export const nl = {
   // Feestelijke momenten — QS8-76
   // ---------------------------------------------------------------------------
   'viering.weekdoel.titel': 'Je week is bevestigd',
-  'viering.weekdoel.tekst': 'Een buddy heeft je week goedgekeurd. Die telt.',
+  'viering.weekdoel.tekst': 'Een buddy heeft je week bevestigd. Die telt.',
   'viering.zelfbevestigd.titel': 'Je week is binnen',
-  'viering.zelfbevestigd.tekst': 'Je groep vraagt geen goedkeuring, dus je week telt meteen.',
+  'viering.zelfbevestigd.tekst': 'Je groep vraagt geen bevestiging door een buddy, dus je week telt meteen.',
   'viering.mijlpaal.titel': 'Mijlpaal gehaald',
   'viering.mijlpaal.tekst': 'Een stuk van je doel staat. Dit is er een om even bij stil te staan.',
   'viering.doel.titel': 'Je doel is af',
@@ -470,8 +470,8 @@ export const nl = {
   // Reeks, Ketting en weekpassen — QS8-75, QS8-80, QS8-81
   // ---------------------------------------------------------------------------
   'paginakop.voortgang': 'Voortgang',
-  'paginakop.meldingen_een': 'Meldingen, {aantal} wacht',
-  'paginakop.meldingen_meer': 'Meldingen, {aantal} wachten',
+  'paginakop.meldingen_een': 'Te bevestigen, {aantal} wacht',
+  'paginakop.meldingen_meer': 'Te bevestigen, {aantal} wachten',
   'reeks.geen': 'Nog geen reeks',
   'reeks.een': '1 week op rij',
   'reeks.meer': '{n} weken op rij',
@@ -564,7 +564,7 @@ export const nl = {
   'uitnodiging.open_waarschuwing': 'Doe je mee, dan ziet deze groep ook jouw gemiste weken.',
   'uitnodiging.titel': 'Je bent uitgenodigd',
   'uitnodiging.titel_verlopen': 'Deze link werkt niet meer',
-  'uitnodiging.eyebrow': 'BUDDY-GROEP',
+  'uitnodiging.eyebrow': 'Buddy-groep',
   'uitnodiging.leeg_titel': 'Deze uitnodiging werkt niet meer',
   'uitnodiging.leeg_tekst': 'De link is ingetrokken of vervangen door een nieuwe. Vraag degene die je uitnodigde om hem nog eens te sturen. Dan krijg je meteen de geldige.',
   'uitnodiging.leden_een': '{n} lid · huddledag {dag}',
@@ -573,7 +573,7 @@ export const nl = {
   'uitnodiging.geen_gedeeld_doel': 'Werkt nog niet aan een gedeeld doel',
   'uitnodiging.pas_bij_meedoen': 'Wie er meedoet en waar ze aan werken zie je zodra je meedoet. Dat is met opzet: wat mensen hier delen, delen ze met hun groep en niet met iedereen die de link krijgt.',
   'uitnodiging.wat_je_doet': 'Wat je hier gaat doen',
-  'uitnodiging.uitleg_kern': 'Je kiest één doel met een datum erop. Elke week bepaal je wat je af wilt hebben, en één van je buddy’s keurt goed dat het gelukt is. Meer niet.',
+  'uitnodiging.uitleg_kern': 'Je kiest één doel met een datum erop. Elke week bepaal je wat je af wilt hebben, en één van je buddy’s bevestigt dat het gelukt is. Meer niet.',
   'uitnodiging.uitleg_missen_beschermd': 'Een week missen kost een punt en verder niets. De groep ziet de week niet, alleen dat je reeks opnieuw begint, tenzij je later zelf kiest om meer met je groep te delen.',
   'uitnodiging.uitleg_missen_open': 'Een week missen kost een punt en verder niets. In deze groep zien de anderen het wel. Dat is wat "open" hierboven betekent.',
   'uitnodiging.al_lid': 'Je zit in de groep',
@@ -611,7 +611,7 @@ export const nl = {
   'spraak.fout_algemeen': 'Inspreken lukte niet. Probeer het zo nog eens, of typ je tekst.',
   'aanmelden.titel_nieuw': 'Account maken',
   'aanmelden.titel_terug': 'Welkom terug',
-  'aanmelden.eyebrow': 'GOALBUDDIES',
+  'aanmelden.eyebrow': 'GoalBuddies',
   'aanmelden.email': 'E-mailadres',
   'aanmelden.email_hint': 'jij@voorbeeld.nl',
   'aanmelden.wachtwoord': 'Wachtwoord',
@@ -681,8 +681,8 @@ export const nl = {
   'aanmelden.werk_tekst': 'Heb je een uitnodigingslink of een code van je werkgever? Maak eerst een account; dan kom je bij je team. Wat je team ziet is de teambalk en jouw eigen aandeel, nooit hoe ver een ander is.',
   'aanmelden.werk_knop': 'Code onthouden',
   'aanmelden.werk_onthouden': 'Je code is onthouden. Maak of kies hierboven je account; daarna kun je met één druk op de knop lid worden.',
-  'beoordeling.titel': 'Beoordelen',
-  'beoordeling.leeg_titel': 'Niets te beoordelen',
+  'beoordeling.titel': 'Bevestigen',
+  'beoordeling.leeg_titel': 'Niets te bevestigen',
   'beoordeling.leeg_tekst': 'Zodra een buddy een week afrondt, staat hij hier. Eén zin terug is genoeg. Daar gaat het om.',
   'beoordeling.terugdraai_venster': 'Verkeerde buddy? Je kunt dit nog {minuten} minuten terugdraaien.',
   'beoordeling.terug': 'Terug',
@@ -693,10 +693,10 @@ export const nl = {
   'beoordeling.vraag_hint': 'Hoe ver ben je gekomen met het tweede hoofdstuk?',
   'beoordeling.vraag_versturen': 'Vraag versturen',
   'beoordeling.toch_niet': 'Toch niet',
-  'beoordeling.goedkeuren': 'Goedkeuren',
+  'beoordeling.goedkeuren': 'Bevestigen',
   'beoordeling.vertel_meer': 'Vertel me meer',
   'beheer.titel': 'Groep beheren',
-  'beheer.eyebrow': 'ALLEEN VOOR BEHEERDERS',
+  'beheer.eyebrow': 'Alleen voor beheerders',
   'beheer.geen_beheerder_titel': 'Alleen een beheerder kan deze groep instellen',
   'beheer.geen_beheerder_tekst': 'Je bent lid van deze groep, maar geen beheerder. Vraag degene die de groep heeft aangemaakt om de naam, de huddledag of de uitnodigingslink te wijzigen.',
   'beheer.naam': 'Naam van de groep',
@@ -730,7 +730,7 @@ export const nl = {
   'beheer.melding_open': 'De link staat weer open.',
   'onboarding.profiel_leeg_titel': 'We kunnen je gegevens even niet ophalen.',
   'onboarding.profiel_leeg_tekst': 'Probeer het zo nog eens. Er gaat niets verloren.',
-  'onboarding.eyebrow': 'NOG ÉÉN SCHERM',
+  'onboarding.eyebrow': 'Nog één scherm',
   'onboarding.stap1.kop': 'Eén doel, met een datum erop',
   'onboarding.stap1.a': 'Je begint met één doel dat af moet zijn op een dag die jij kiest. Niet vijf doelen. Eén.',
   'onboarding.stap1.b': 'De Doelcoach hakt het daarna in mijlpalen, en die mijlpalen worden je weekdoelen.',
@@ -739,17 +739,17 @@ export const nl = {
   'onboarding.stap2.b': 'Jouw week begint op de dag die jij kiest. Niet iedereen leeft van maandag tot zondag.',
   'onboarding.stap3.kop': 'Een vloer en een plafond',
   'onboarding.stap3.a': 'Het plafond is wat je wilt halen. De vloer is de versie die je op je slechtste week nóg haalt.',
-  'onboarding.stap3.b': 'De vloer halen telt: je reeks loopt door en je buddy keurt hem net zo goed. Alleen de punten verschillen.',
+  'onboarding.stap3.b': 'De vloer halen telt: je reeks loopt door en je buddy bevestigt hem net zo goed. Alleen de punten verschillen.',
   'onboarding.stap3.c': 'Dit is het idee waar de app om draait. Je reeks hoort jou te dienen, niet andersom.',
-  'onboarding.stap4.kop': 'Een buddy keurt het goed',
-  'onboarding.stap4.a': 'Iemand uit je groep bevestigt dat het gelukt is. Jezelf goedkeuren kan niet.',
+  'onboarding.stap4.kop': 'Een buddy bevestigt het',
+  'onboarding.stap4.a': 'Iemand uit je groep bevestigt dat het gelukt is. Dat doet een buddy, nooit jijzelf.',
   /**
    * ⚠️ Hier is nog geen groep, dus deze zin kan niet weten of hij open of
    *    beschermd is. Vandaar de vorm "standaard niet, en je ziet het staan" in
    *    plaats van een belofte die de app later moet breken (besluit A41).
    */
   'onboarding.stap4.b': 'Een week missen kost je één punt en verder niets. De app stuurt je groep er geen bericht over. De groep ziet wel dat je reeks opnieuw begint en, tenzij je dat niet wilt, of je deze week al iets hebt afgevinkt of ingediend, of je een adempauze hebt en of er na een gemiste week een weekpas is ingezet. Kiest een groep bewust voor open, dan staat dat erbij vóór je meedoet.',
-  'onboarding.stap_van': 'STAP {nu} VAN {totaal}',
+  'onboarding.stap_van': 'Stap {nu} van {totaal}',
   'onboarding.zo_ziet_eruit': 'Zo ziet dat eruit',
   'onboarding.voorbeeld_titel': 'Drie keer hardlopen',
   'onboarding.voorbeeld_vloer': 'Eén keer, al is het twintig minuten',
@@ -783,8 +783,8 @@ export const nl = {
   'groepdetail.titel_naam': 'Jouw groep: {naam}',
   'groepdetail.titel_zonder_groep': 'Groep',
   'groepdetail.inhoud': 'Op deze pagina vind je onder meer: {onderdelen}',
-  'groepdetail.eyebrow': 'HUDDLEDAG {dag}',
-  'groepdetail.eyebrow_vandaag': 'VANDAAG IS DE HUDDLEDAG',
+  'groepdetail.eyebrow': 'Huddledag {dag}',
+  'groepdetail.eyebrow_vandaag': 'Vandaag is de huddledag',
   'groepdetail.geen_lid_titel': 'Deze groep is er niet, of niet voor jou',
   'groepdetail.geen_lid_tekst': 'Je bent geen lid van deze groep, of hij bestaat niet meer. Vraag om een nieuwe uitnodigingslink als je erbij hoort.',
   'groepdetail.slaapt': 'Deze groep slaapt: er is een tijd niets gebeurd, dus de herinneringen zijn gestopt. Sluit iemand een week af, dan is hij meteen weer wakker.',
@@ -800,9 +800,9 @@ export const nl = {
   'groepdetail.naar_chat': 'Groepschat',
   'groepdetail.link_uitleg': 'Wie deze link opent, ziet de groep en hoeveel mensen erin zitten, ook zonder account. Deel hem alleen met mensen die je erbij wilt.',
   'demping.titel': 'Groep dempen',
-  'demping.uitleg_uit': 'Dempen zet de meldingen van deze groep uit: je krijgt geen bericht meer als een buddy op jouw oordeel wacht.',
-  'demping.uitleg_aan': 'Deze groep is gedempt: je krijgt geen meldingen meer als een buddy op jouw oordeel wacht.',
-  'demping.blijft': 'Wat over jouw eigen werk gaat blijft binnenkomen, zoals een goedkeuring van een buddy. Je lidmaatschap, punten, reeks en goedkeuringsrechten veranderen niet; goedkeuren kan nog steeds in de app.',
+  'demping.uitleg_uit': 'Dempen zet de meldingen van deze groep uit: je krijgt geen bericht meer als een buddy op jouw bevestiging wacht.',
+  'demping.uitleg_aan': 'Deze groep is gedempt: je krijgt geen meldingen meer als een buddy op jouw bevestiging wacht.',
+  'demping.blijft': 'Wat over jouw eigen werk gaat blijft binnenkomen, zoals een bevestiging door een buddy. Je lidmaatschap, punten, reeks en het recht om te bevestigen veranderen niet; bevestigen kan nog steeds in de app.',
   'demping.privacy': 'Alleen jij ziet dat je dempt. De groep krijgt er geen bericht van en ziet het nergens.',
   'demping.dempen': 'Groep dempen',
   'demping.opheffen': 'Demping opheffen',
@@ -866,7 +866,7 @@ export const nl = {
    *    kijkt eerst of hij nog klopt. `beloftes.test.ts` wordt rood bij een nieuwe
    *    onvoorwaardelijke onzichtbaarheidsbelofte.
    */
-  'koppel.uitleg_beschermd': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Koppelen deelt de titel, je mijlpaalvoortgang, je ingediende en goedgekeurde weken en je huidige reeks. Je notities en foto\u2019s alleen zolang een week op een oordeel wacht, of als je er zelf een deelt. Niet je persoonlijke puntentotaal. De app toont de groep geen gemiste of doorgeschoven week, tenzij deze groep meer van je ziet (Instellingen, bij Privacy en groepen). Dan ziet ze ook of je deze week al iets hebt afgevinkt of ingediend, of je een adempauze hebt en of er na een gemiste week een weekpas is ingezet. Ook je niveau en je XP ziet ze dan. Een reeks die op nul staat, ziet de groep wel. Heeft de groep een klassement, dan kunnen de punten die je in deze groep verdient daar wel in staan. Je kunt het altijd weer ongedaan maken.',
+  'koppel.uitleg_beschermd': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Koppelen deelt de titel, je mijlpaalvoortgang, je ingediende en bevestigde weken en je huidige reeks. Je notities en foto’s alleen zolang een week op een oordeel wacht, of als je er zelf een deelt. Niet je persoonlijke puntentotaal. De app toont de groep geen gemiste of doorgeschoven week, tenzij deze groep meer van je ziet (Instellingen, bij Privacy en groepen). Dan ziet ze ook of je deze week al iets hebt afgevinkt of ingediend, of je een adempauze hebt en of er na een gemiste week een weekpas is ingezet. Ook je niveau en je XP ziet ze dan. Een reeks die op nul staat, ziet de groep wel. Heeft de groep een klassement, dan kunnen de punten die je in deze groep verdient daar wel in staan. Je kunt het altijd weer ongedaan maken.',
   'koppel.uitleg_open': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Deze groep staat open: koppelen deelt de titel, je mijlpaalvoortgang én je weken, ook de weken die je niet gehaald hebt. Je notities en foto\u2019s alleen zolang een week op een oordeel wacht, of als je er zelf een deelt. Je persoonlijke puntentotaal blijft van jou. Je kunt het altijd weer ongedaan maken.',
   'koppel.geen_doel_titel': 'Je hebt nog geen doel om te delen',
   'koppel.geen_doel_tekst': 'Begin met één doel met een datum erop. Daarna kun je het hier aan deze groep koppelen.',
@@ -902,16 +902,12 @@ export const nl = {
    *    die stand), en dan is één zin boven de lijst voor de helft onwaar.
    */
   'deling.uitleg_beschermd':
-    'Beschermd. Deze groep ziet de titel, je mijlpaalvoortgang, je ingediende en goedgekeurde weken en je huidige reeks. ' +
-    'Je notities en foto\u2019s alleen zolang een week op een oordeel wacht, of als je er zelf een deelt. Niet je persoonlijke puntentotaal. ' +
-    'De app toont de groep geen gemiste of doorgeschoven week, tenzij deze groep meer van je ziet (Instellingen, bij Privacy en groepen). Dan ziet ze ook of je deze week al iets hebt afgevinkt of ingediend, of je een adempauze hebt en of er na een gemiste week een weekpas is ingezet. Ook je niveau en je XP ziet ze dan. ' +
-    'Een reeks die op nul staat, ziet de groep wel. ' +
-    'Heeft de groep een klassement, dan kan ze daar punten zien die je in deze groep verdient.',
+    'Beschermd. Deze groep ziet de titel, je mijlpaalvoortgang, je ingediende en bevestigde weken en je huidige reeks. Je notities en foto’s alleen zolang een week op een oordeel wacht, of als je er zelf een deelt. Niet je persoonlijke puntentotaal. De app toont de groep geen gemiste of doorgeschoven week, tenzij deze groep meer van je ziet (Instellingen, bij Privacy en groepen). Dan ziet ze ook of je deze week al iets hebt afgevinkt of ingediend, of je een adempauze hebt en of er na een gemiste week een weekpas is ingezet. Ook je niveau en je XP ziet ze dan. Een reeks die op nul staat, ziet de groep wel. Heeft de groep een klassement, dan kan ze daar punten zien die je in deze groep verdient.',
   'deling.uitleg_open':
     'Open. Deze groep ziet de titel, je mijlpaalvoortgang én je weken, ook de weken die je ' +
     'niet gehaald hebt. Je notities en foto\u2019s alleen zolang een week op een oordeel wacht, of als je er zelf een deelt. Je persoonlijke puntentotaal blijft van jou.',
   'deelnemen.titel': 'Deelnemen',
-  'deelnemen.eyebrow': 'MET EEN CODE',
+  'deelnemen.eyebrow': 'Met een code',
   'deelnemen.code_label': 'Uitnodigingscode of -link',
   'deelnemen.code_hint': 'Twaalf tekens. Streepjes, spaties en de hele link mogen; die halen we er zelf af.',
   'deelnemen.herkend': 'Herkend als: {code}',
@@ -921,7 +917,7 @@ export const nl = {
   'deelnemen.werkt_niet_uitleg': 'Een link kan ingetrokken zijn, of vervangen door een nieuwe. Vraag degene die je uitnodigde om de link nog eens te sturen. Die is dan meteen de geldige.',
   'deelnemen.terug': 'Terug',
   'groepnieuw.titel': 'Nieuwe groep',
-  'groepnieuw.eyebrow': 'DRIE IS DE BESTE MAAT',
+  'groepnieuw.eyebrow': 'Drie is de beste maat',
   'groepnieuw.naam': 'Hoe heet je groep?',
   'groepnieuw.naam_hint': 'Twee tot zestig tekens. Iets dat jullie herkennen in een WhatsApp-bericht.',
   'groepnieuw.naam_voorbeeld': 'De donderdagclub',
@@ -945,8 +941,7 @@ export const nl = {
   'zichtbaarheid.beschermd': 'Beschermd',
   'zichtbaarheid.open': 'Open',
   'zichtbaarheid.beschermd_uitleg':
-    'De groep ziet de titel en voortgang van wat je koppelt, je ingediende en goedgekeurde weken en je huidige reeks. De app toont de groep geen gemiste of doorgeschoven week, tenzij een lid de groep meer laat zien. Dan ziet ze ook of er deze week al iets is afgevinkt of ingediend, of er een adempauze loopt en of er na een gemiste week een weekpas is ingezet. Ook het niveau en de XP van dat lid ziet ze dan. ' +
-    'Een reeks die op nul staat, ziet de groep wel. Heeft de groep een klassement, dan kan iedereen daar punten zien die je in deze groep verdiende, maar nooit een gemiste week of je persoonlijke totaal.',
+    'De groep ziet de titel en voortgang van wat je koppelt, je ingediende en bevestigde weken en je huidige reeks. De app toont de groep geen gemiste of doorgeschoven week, tenzij een lid de groep meer laat zien. Dan ziet ze ook of er deze week al iets is afgevinkt of ingediend, of er een adempauze loopt en of er na een gemiste week een weekpas is ingezet. Ook het niveau en de XP van dat lid ziet ze dan. Een reeks die op nul staat, ziet de groep wel. Heeft de groep een klassement, dan kan iedereen daar punten zien die je in deze groep verdiende, maar nooit een gemiste week of je persoonlijke totaal.',
   'zichtbaarheid.open_uitleg':
     'De groep ziet ook wat er niet lukt: gemiste en doorgeschoven weken, elkaars beste reeks, wie er in welke week meedeed, het klassement met punten uit deze groep (als de groep dat heeft), en welke held er de afgelopen week bij wie langs is geweest. Dat is ook de held die na een gemiste week komt. De held na drie stille dagen ziet de groep alleen bij wie dat deelt. Kies dit alleen als iedereen dat wil.',
   'zichtbaarheid.niet_bevestigd': 'Bevestig eerst: dit verandert wat de groep over anderen ziet.',
@@ -1014,11 +1009,11 @@ export const nl = {
   'bevestiging.klassement_uitzetten.knop': 'Ja, zet het uit',
   // QS8-926 (B66, 0387). Uitzetten raakt alle leden: een week telt dan zonder dat een buddy ernaar keek. De uitleg noemt
   // ook wat nooit verandert (een straf of weekbelofte vraagt altijd een buddy).
-  'bevestiging.goedkeuring_uitzetten.titel': 'Goedkeuring door een buddy uitzetten?',
+  'bevestiging.goedkeuring_uitzetten.titel': 'Bevestiging door een buddy uitzetten?',
   'bevestiging.goedkeuring_uitzetten.uitleg':
-    'Een voltooiing in deze groep hoeft dan niet meer door een buddy bevestigd te worden. Zelf afronden telt dan meteen voor de reeks en de punten, en telt mee in het klassement van de groep. Een straf of weekbelofte past niet in zo’n groep: die vraagt altijd een buddy. Zolang iemand in de groep er een heeft lopen, kun je dit niet uitzetten. Iedereen krijgt een bericht in de groepschat. Je kunt dit altijd terugzetten.',
+    'Een voltooiing in deze groep hoeft dan niet meer door een buddy bevestigd te worden. Zelf afronden telt dan meteen voor de reeks en de punten, en telt mee in het klassement van de groep. Een afspraak of weekbelofte past niet in zo’n groep: die vraagt altijd een buddy. Zolang iemand in de groep er een heeft lopen, kun je dit niet uitzetten. Iedereen krijgt een bericht in de groepschat. Je kunt dit altijd terugzetten.',
   'bevestiging.goedkeuring_uitzetten.knop': 'Ja, zet het uit',
-  'bevestiging.goedkeuring_aanzetten.titel': 'Goedkeuring door een buddy aanzetten?',
+  'bevestiging.goedkeuring_aanzetten.titel': 'Bevestiging door een buddy aanzetten?',
   'bevestiging.goedkeuring_aanzetten.uitleg':
     'Een voltooiing in deze groep moet dan weer door een buddy bevestigd worden. Wat al zelf is afgerond, blijft staan. Iedereen krijgt een bericht in de groepschat.',
   'bevestiging.goedkeuring_aanzetten.knop': 'Ja, zet het aan',
@@ -1034,7 +1029,7 @@ export const nl = {
   'bevestiging.groep_verbergen.knop': 'Ja, verberg hem',
   'bevestiging.groep_verlaten.titel': 'Deze groep verlaten?',
   'bevestiging.groep_verlaten.uitleg':
-    'Je doel gaat uit deze groep en je kunt de chat, de weekafsluitingen en De Ketting hier niet meer openen. Wat je hebt opgebouwd blijft staan: je punten, je reeks, je voltooiingen en de goedkeuringen die je hebt gegeven. Hangt je doel ook aan een andere groep, dan verandert daar niets. Terugkomen kan alleen met een geldige uitnodigingslink.',
+    'Je doel gaat uit deze groep en je kunt de chat, de weekafsluitingen en De Ketting hier niet meer openen. Wat je hebt opgebouwd blijft staan: je punten, je reeks, je voltooiingen en de bevestigingen die je hebt gegeven. Hangt je doel ook aan een andere groep, dan verandert daar niets. Terugkomen kan alleen met een geldige uitnodigingslink.',
   'bevestiging.groep_verlaten.knop': 'Ja, verlaat deze groep',
   'bevestiging.weekstart_verzetten.titel': 'Je week op een andere dag laten beginnen?',
   'bevestiging.weekstart_verzetten.uitleg':
@@ -1123,7 +1118,7 @@ export const nl = {
   'groepen.wachten_meer': '{n} buddy’s wachten op je',
   'groepen.ophalen_mislukt': 'Dat konden we even niet ophalen. Kijk zelf even; het duurt tien seconden.',
   'groepen.week_afgerond': 'Ze hebben hun week afgerond. Eén zin terug is genoeg. Dat is het hele punt.',
-  'groepen.beoordelen': 'Beoordelen',
+  'groepen.beoordelen': 'Bevestigen',
   'groepen.slaapt': 'Deze groep slaapt. Sluit iemand een week af, dan is hij meteen weer wakker.',
   'groepen.huddledag': 'Huddledag: {dag}',
   // ⚠️ **De dag zelf noemt geen dagnaam meer (QS8-199).** "Huddledag: zondag" op
@@ -1151,10 +1146,6 @@ export const nl = {
   'uiterlijk.weergave_donker': 'Donker',
   'uiterlijk.weergave_licht': 'Licht',
   'uiterlijk.weergave_systeem': 'Systeem',
-  'uiterlijk.dichtheid_uitleg': 'Werkt vooralsnog op dit scherm; andere schermen volgen.',
-  'uiterlijk.dichtheid_kop': 'Dichtheid',
-  'uiterlijk.dichtheid_ruim': 'Ruim',
-  'uiterlijk.dichtheid_compact': 'Compact',
   'uiterlijk.emoji_kop': 'Emoji op prestaties',
   'uiterlijk.emoji_uitleg': 'Geldt alleen voor de emoji op je prestatiekaarten. Emoji die je zelf typt, blijven altijd staan.',
   'uiterlijk.emoji_aan': 'Aan',
@@ -1256,7 +1247,7 @@ export const nl = {
   'instellingen.privacy_titel': 'Privacy en groepen',
   'instellingen.privacy_uitleg': "Of je te vinden bent, hoe je groep je ziet, je bijdrage aan buddy's, wie je geblokkeerd hebt en je organisaties.",
   'instellingen.uiterlijk_titel': 'Uiterlijk',
-  'instellingen.uiterlijk_uitleg': 'Stijl, kleur, weergave en dichtheid.',
+  'instellingen.uiterlijk_uitleg': 'Stijl, kleur, weergave en emoji.',
   'profiel.leeg_titel': 'Geen profiel gevonden',
   'profiel.leeg_tekst': 'Dat hoort niet te kunnen. Log uit en opnieuw in; blijft het misgaan, dan ligt het aan ons.',
   'profiel.eigen_doel': 'Werkt aan een eigen doel',
@@ -1272,7 +1263,7 @@ export const nl = {
   'profiel.vragenlijst_knop_beantwoorden': 'Vragen beantwoorden',
   'profiel.vragenlijst_knop_aanpassen': 'Antwoorden aanpassen',
   'profiel.verwijder_titel': 'Account verwijderen',
-  'profiel.verwijder_uitleg': 'Je doelen, weken, Dagzetten, weekafsluitingen, punten en lidmaatschappen verdwijnen. Ook de reacties onder jouw weekafsluitingen gaan weg, en de reacties die jij onder die van anderen schreef. Wat blijft staan zijn de goedkeuringen die jij aan je buddy’s gaf en je berichten in de groepschat, zonder je naam erbij. Die zijn van hen. Ook blijft staan wat de Doelcoach kostte, zonder jou, je doel of je tekst erbij, zodat we onze kosten kunnen blijven tellen.',
+  'profiel.verwijder_uitleg': 'Je doelen, weken, Dagzetten, weekafsluitingen, punten en lidmaatschappen verdwijnen. Ook de reacties onder jouw weekafsluitingen gaan weg, en de reacties die jij onder die van anderen schreef. Wat blijft staan zijn de bevestigingen die jij aan je buddy’s gaf en je berichten in de groepschat, zonder je naam erbij. Die zijn van hen. Ook blijft staan wat de Doelcoach kostte, zonder jou, je doel of je tekst erbij, zodat we onze kosten kunnen blijven tellen.',
   'profiel.verwijder_knop': 'Ik wil mijn account verwijderen',
   'profiel.zeker_weten': 'Zeker weten?',
   'profiel.backup_termijn': 'Je gegevens verdwijnen direct uit de app. Een kopie in onze back-up wordt na 30 dagen gewist.',
@@ -1317,8 +1308,8 @@ export const nl = {
   'meldingsoort.uitleg':
     'De dagelijkse herinnering zet je hierboven aan of uit. Deze meldingen staan los ' +
     'daarvan.',
-  'meldingsoort.approval_request': 'Een buddy wacht op jouw oordeel',
-  'meldingsoort.approval_received': 'Iemand heeft jouw week goedgekeurd',
+  'meldingsoort.approval_request': 'Een buddy wacht op jouw bevestiging',
+  'meldingsoort.approval_received': 'Iemand heeft jouw week bevestigd',
   'meldingsoort.cycle_summary': 'Je weekoverzicht',
   'meldingsoort.commitment_witness': 'Een afspraak waarvan jij getuige bent',
   'meldingsoort.por_received': 'Melding bij een por',
@@ -1330,14 +1321,12 @@ export const nl = {
   'meldingsrust.titel': 'Hoe krijg je groepsnieuws?',
   'meldingsrust.uitleg':
     'Of je groepsnieuws krijgt, staat los hiervan. Hier kies je alleen hoe het binnenkomt. ' +
-    'Je stille uren blijven gelden, en een verzoek om jouw oordeel komt altijd direct.',
+    'Je stille uren blijven gelden, en een verzoek om jouw bevestiging komt altijd direct.',
   'meldingsrust.label': 'Meldingsrust',
   'meldingsrust.direct': 'Direct',
   'meldingsrust.samenvatting': 'Samenvatting',
   'meldingsrust.direct_uitleg': 'Ten hoogste één melding per groep per dag.',
   'meldingsrust.samenvatting_uitleg': 'Eén melding per avond over al je groepen samen.',
-  'meldingsrust.nog_niet':
-    'De samenvatting is er nog niet. Je keuze wordt bewaard; tot die er is, verandert er niets aan wat je krijgt.',
   'stilteuren.titel': 'Stille uren',
   'stilteuren.uitleg':
     'In dit venster krijg je geen meldingen. Wat er tijdens de stilte binnenkomt, ' +
@@ -1356,10 +1345,10 @@ export const nl = {
   'profiel.bijdrage_titel': 'Buddy-bijdrage',
   'profiel.bijdrage_mislukt': 'Even niet op te halen. Je bijdrage staat er nog, hij is alleen niet te tellen.',
   'profiel.bijdrage_onbekend': 'Nog niet bekend.',
-  'profiel.bijdrage_geen': 'Je hebt nog geen week van een buddy beoordeeld.',
-  'profiel.bijdrage_een': 'Je hebt één week van een buddy beoordeeld.',
-  'profiel.bijdrage_meer': 'Je hebt {n} weken van buddy’s beoordeeld.',
-  'profiel.bijdrage_uitleg': 'Reviewen telt mee. Doorvragen levert net zoveel op als goedkeuren. Het gaat om betrokkenheid, niet om ja zeggen.',
+  'profiel.bijdrage_geen': 'Je hebt nog op geen week van een buddy gereageerd.',
+  'profiel.bijdrage_een': 'Je hebt op één week van een buddy gereageerd.',
+  'profiel.bijdrage_meer': 'Je hebt op {n} weken van buddy’s gereageerd.',
+  'profiel.bijdrage_uitleg': 'Meekijken telt mee. Doorvragen levert net zoveel op als bevestigen. Het gaat om betrokkenheid, niet om ja zeggen.',
   'profiel.meldingen': 'Meldingen',
   'profiel.meldingen_aanzetten': 'Meldingen aanzetten',
   'profiel.meldingen_uitzetten': 'Meldingen uitzetten',
@@ -1370,8 +1359,8 @@ export const nl = {
   'push.te_veel_tokens': 'Je hebt vandaag te veel apparaten aangemeld. Probeer het morgen opnieuw.',
   'push.niet_ingelogd': 'Je bent niet meer ingelogd. Log opnieuw in en probeer het nog eens.',
   'push.apparaat_niet_bruikbaar': 'Dit apparaat kon niet worden aangemeld voor meldingen. Probeer het opnieuw of gebruik een ander apparaat.',
-  'profiel.meldingen_aan': 'Meldingen staan aan. Je krijgt bericht als een buddy je week goedkeurt of als je weekafsluiting klaarstaat.',
-  'profiel.meldingen_uit': 'Krijg bericht als een buddy je week goedkeurt of als je weekafsluiting klaarstaat. We vragen je browser eenmalig om toestemming.',
+  'profiel.meldingen_aan': 'Meldingen staan aan. Je krijgt bericht als een buddy je week bevestigt of als je weekafsluiting klaarstaat.',
+  'profiel.meldingen_uit': 'Krijg bericht als een buddy je week bevestigt of als je weekafsluiting klaarstaat. We vragen je browser eenmalig om toestemming.',
   'profiel.meldingen_geweigerd': 'Je hebt meldingen eerder geweigerd. Dat kan alleen in de instellingen van je browser terug; wij kunnen er niet opnieuw om vragen.',
   'profiel.meldingen_niet_ondersteund': 'Deze browser kan geen meldingen ontvangen.',
   'profiel.meldingen_geen_sleutel': 'Meldingen staan in deze omgeving nog niet klaar. Dit ligt niet aan jou.',
@@ -1393,8 +1382,8 @@ export const nl = {
     'Een paar korte vragen: waar je je op wilt richten, hoeveel tijd je hebt en wanneer het je uitkomt. Overslaan mag; alles blijft werken.',
   'vandaag.vragenlijst_kaart_knop': 'Vragen beantwoorden',
   'vandaag.vragenlijst_kaart_niet_nu': 'Niet nu',
-  'vandaag.eyebrow_week': 'WEEK VAN {datum}',
-  'vandaag.eyebrow_deze': 'DEZE WEEK',
+  'vandaag.eyebrow_week': 'Week van {datum}',
+  'vandaag.eyebrow_deze': 'Deze week',
   'vandaag.coulance_titel': 'Je vorige week loopt nog even door',
   'vandaag.coulance_tekst': 'Je nieuwe week is begonnen, maar je kunt de week van {datum} nog twaalf uur lang afsluiten.',
   'vandaag.leeg_titel': 'Nog geen weekdoelen',
@@ -1402,15 +1391,15 @@ export const nl = {
   'vandaag.weekdoel_toevoegen': 'Weekdoel toevoegen',
   'vandaag.toevoegen_uitleg': 'Je maakt een weekdoel aan op het doel waar hij bij hoort.',
   'vandaag.stand': 'Je stand',
-  'vandaag.stand_leeg': 'Zodra je eerste week is goedgekeurd, staan je reeks en je punten hier.',
+  'vandaag.stand_leeg': 'Zodra je eerste week is bevestigd, staan je reeks en je punten hier.',
   'vandaag.wachtend': 'Wacht nog op je buddy',
   // QS8-1017: alleen bij een week waar nu niemand is die kan goedkeuren. Belooft niets over vanzelf goedkeuren.
   'vandaag.wachtend_zonder_buddy':
-    'Er is nu niemand die deze week kan goedkeuren. Deel het doel weer met een groep, dan kan een buddy hem alsnog goedkeuren.',
+    'Er is nu niemand die deze week kan bevestigen. Deel het doel weer met een groep, dan kan een buddy hem alsnog bevestigen.',
   'vandaag.wachtend_naar_doel': 'Naar het doel',
   // QS8-1053, tekst A (besluit Quinten 23-12-2026): de drempel is door een eigen handeling niet meer te halen.
   'vandaag.wachtend_zonder_termijn':
-    'Door een wijziging in je groep kan deze week niet meer genoeg goedkeuringen krijgen. Hij wordt daarom niet vanzelf goedgekeurd. Vraag een nieuwe buddy erbij of laat de groep minder goedkeuringen vragen.',
+    'Door een wijziging in je groep kan deze week niet meer genoeg bevestigingen krijgen. Hij wordt daarom niet vanzelf bevestigd. Vraag een nieuwe buddy erbij of laat de groep minder bevestigingen vragen.',
   'vandaag.openstaand': 'Nog open van eerdere weken',
   'vandaag.meenemen_uitleg': 'Je kunt deze meenemen naar de week die nu loopt. De week zelf blijft gemist: meenemen verhuist het werk, het herstelt je reeks niet.',
   'vandaag.antwoord_opnieuw': 'Antwoorden en opnieuw indienen',
@@ -1429,7 +1418,7 @@ export const nl = {
   'vandaag.weggooien': 'Weggooien',
   'vandaag.weggooien_label': 'Weekdoel {titel} weggooien',
   'dagzet.titel': 'De Dagzet',
-  'dagzet.uitleg': 'Eén regel over wat je vandaag gedaan hebt. Tien seconden, geen punten, niemand hoeft hem goed te keuren.',
+  'dagzet.uitleg': 'Eén regel over wat je vandaag gedaan hebt. Tien seconden, geen punten, niemand hoeft hem te bevestigen.',
   'dagzet.vandaag': 'Vandaag',
   'dagzet.voorbeeld': 'Twee uur aan hoofdstuk 3 gewerkt',
   'dagzet.alleen_ik': 'Alleen ik',
@@ -1475,7 +1464,7 @@ export const nl = {
   'weekpas.achteraf_niet_ingelogd': 'Je bent niet ingelogd. Log opnieuw in en probeer het nog eens.',
   'weekpas.achteraf_buiten_venster': 'De tijd om die week met een weekpas te beschermen is voorbij. Je weekpas blijft bewaard voor een volgende keer.',
   'weekpas.achteraf_weekbelofte': 'Op die week ligt een weekbelofte van jou. Die beslist zelf over die week, dus hier kan geen weekpas op.',
-  'weekpas.achteraf_keuring_loopt': 'Een weekdoel van die week wacht nog op goedkeuring. Wordt het goedgekeurd, dan telt de week gewoon. Zo niet, dan kun je daarna nog een weekpas inzetten, zolang de tijd loopt.',
+  'weekpas.achteraf_keuring_loopt': 'Een weekdoel van die week wacht nog op bevestiging. Wordt het bevestigd, dan telt de week gewoon. Zo niet, dan kun je daarna nog een weekpas inzetten, zolang de tijd loopt.',
   'weekpas.achteraf_week_al_gedekt': 'Die week is al beschermd.',
   'weekpas.achteraf_niet_gemist': 'Die week telt al, dus je hebt hier geen weekpas voor nodig.',
   'weekpas.achteraf_geen_weekpas': 'Je hebt geen weekpas meer over. Een adempauze achteraf kan nog wel.',
@@ -1499,17 +1488,17 @@ export const nl = {
   'voltooiing.dagzet_laden': 'Je Dagzetten konden niet geladen worden.',
   'voltooiing.invoer': 'Controleer je invoer.',
 
-  'beoordeling.laden_mislukt': 'De beoordelingen konden niet geladen worden.',
+  'beoordeling.laden_mislukt': 'De weken om te bevestigen konden niet geladen worden.',
   'beoordeling.een_buddy': 'Een buddy',
   'beoordeling.vraag_nodig':
     'Stel je vraag erbij. Zonder vraag weet je buddy niet wat er aangevuld moet worden.',
-  'beoordeling.al_beoordeeld': 'Je hebt deze week van je buddy al beoordeeld.',
-  'beoordeling.mislukt': 'Beoordelen lukte niet. Ververs de lijst en probeer het opnieuw.',
+  'beoordeling.al_beoordeeld': 'Je hebt al op deze week van je buddy gereageerd.',
+  'beoordeling.mislukt': 'Dat lukte niet. Ververs de lijst en probeer het opnieuw.',
   'beoordeling.bijdrage_laden': 'Je buddy-bijdrage kon niet geladen worden.',
 
   'opnieuw.geen_niveau': 'Kies of je de vloer of het plafond gehaald hebt.',
   'opnieuw.niet_van_jou': 'Dit weekdoel is niet van jou.',
-  'opnieuw.al_goedgekeurd': 'Deze week is al goedgekeurd. Er valt niets meer te vervangen.',
+  'opnieuw.al_goedgekeurd': 'Deze week is al bevestigd. Er valt niets meer te vervangen.',
   'opnieuw.niets_ingediend': 'Er staat nog niets ingediend voor deze week.',
   'opnieuw.notitie_vereist': 'Deze groep vraagt om een korte notitie bij het afronden.',
   'opnieuw.bewijs_vereist': 'Deze groep vraagt een foto als bewijs. Stuur er een mee.',
@@ -1531,12 +1520,12 @@ export const nl = {
   'applaus.fout_not_member': 'Je bent geen lid meer van deze groep.',
   'applaus.fout_eigen': 'Je kunt jezelf geen applaus geven.',
   'applaus.fout_algemeen': 'Applaus geven lukte niet. Probeer het zo nog eens.',
-  'intrekken.bestaat_niet': 'Deze goedkeuring bestaat niet meer.',
-  'intrekken.niet_van_jou': 'Alleen jij kunt je eigen goedkeuring intrekken.',
+  'intrekken.bestaat_niet': 'Deze bevestiging bestaat niet meer.',
+  'intrekken.niet_van_jou': 'Alleen jij kunt je eigen bevestiging intrekken.',
   'intrekken.te_laat':
     'Het kwartier om dit terug te draaien is voorbij. Vraag je buddy om de week ' +
     'opnieuw in te dienen als er iets niet klopt.',
-  'intrekken.al_gedaan': 'Je hebt deze goedkeuring al ingetrokken.',
+  'intrekken.al_gedaan': 'Je hebt deze bevestiging al ingetrokken.',
   'intrekken.mislukt': 'Intrekken lukte niet. Probeer het zo nog eens.',
   'intrekken.mislukt_kort': 'Intrekken lukte niet.',
 
@@ -1638,7 +1627,7 @@ export const nl = {
   'aifout.antwoord_onleesbaar': 'We konden niet nakijken of dit doel naar de AI mag. Er is niets naar de AI gestuurd. Probeer het later opnieuw.',
   'aifout.onbekende_soort': 'Deze aanvraag hoort niet bij de Doelcoach. Er is niets naar de AI gestuurd.',
   'coach.daglimiet': 'De Doelcoach heeft vandaag genoeg voor je gedaan. Morgen kan het weer. Je kunt intussen zelf mijlpalen toevoegen.',
-  'coach.eyebrow': 'ZES VRAGEN',
+  'coach.eyebrow': 'Zes vragen',
   'coach.zes_vragen': 'Zes vragen, en je mag ze allemaal overslaan. Hoe meer je invult, hoe beter de mijlpalen bij jou passen, maar overslaan werkt gewoon.',
   'coach.alleen_voor_jou': 'Je antwoorden zijn alleen voor jou en de Doelcoach. Je groep ziet ze nooit.',
   'coach.bewaren_niet_nodig': 'Bewaren is niet nodig om verder te gaan; de Doelcoach gebruikt wat hier staat.',
@@ -1824,7 +1813,7 @@ export const nl = {
   'validatie.quorum_overbodig': 'Een aantal hoort alleen bij een vast aantal bevestigingen.',
 
   'chat.titel': 'Groepschat',
-  'chat.eyebrow': 'GROEPSCHAT',
+  'chat.eyebrow': 'Groepschat',
   'chat.geen_lid_titel': 'Deze groep is er niet, of niet voor jou',
   'chat.geen_lid_tekst': 'Je bent geen lid van deze groep, of hij bestaat niet meer. Vraag om een nieuwe uitnodigingslink als je erbij hoort.',
   'chat.ouder_laden': 'Ouder laden',
@@ -1963,7 +1952,7 @@ export const nl = {
   //    alle drie lopen ze via de gebruiker zelf (domeinregel 7). Verwater die zin
   //    niet in een vertaling.
   'weekafsluiting.titel': 'De weekafsluiting',
-  'weekafsluiting.eyebrow': 'HUDDLEDAG {dag}',
+  'weekafsluiting.eyebrow': 'Huddledag {dag}',
   'weekafsluiting.geen_lid_titel': 'Deze groep is er niet, of niet voor jou',
   'weekafsluiting.geen_lid_tekst': 'Je bent geen lid van deze groep, of hij bestaat niet meer. Vraag om een nieuwe uitnodigingslink als je erbij hoort.',
   'weekafsluiting.meer_reacties': 'Meer reacties laden',
@@ -2270,14 +2259,12 @@ export const nl = {
   'deadline.bevestiging_nodig':
     'Bevestig eerst dat je dit doel met deze groep deelt. Tot dan ziet je groep het niet, en kan niemand erop beslissen.',
   'deadline.geen_beslisser':
-    'Je bent het enige lid van deze groep, dus niemand kan dit verzoek goedkeuren. ' +
-    'Nodig eerst iemand uit, of kies een groep waar een buddy in zit. ' +
-    'Koppel je dit doel los, dan kun je de datum zeven dagen later zelf zetten.',
+    'Je bent het enige lid van deze groep, dus niemand kan akkoord geven op dit verzoek. Nodig eerst iemand uit, of kies een groep waar een buddy in zit. Koppel je dit doel los, dan kun je de datum zeven dagen later zelf zetten.',
   'deadline.datum_in_verleden': 'Die datum ligt in het verleden. Kies vandaag of later.',
   'deadline.al_open': 'Er loopt al een verzoek voor dit doel. Wacht daar eerst op.',
   'deadline.bestaat_niet': 'Dit verzoek bestaat niet meer.',
   'deadline.al_beslist': 'Hier is al over beslist.',
-  'deadline.niet_zelf': 'Je eigen verzoek kun je niet zelf goedkeuren.',
+  'deadline.niet_zelf': 'Op je eigen verzoek kun je zelf geen akkoord geven.',
   'deadline.datum_onleesbaar':
     'Die datum kunnen we niet lezen. Kies hem opnieuw.',
   'deadline.te_veel_verzoeken':
@@ -2372,7 +2359,7 @@ export const nl = {
   // Een doel aanmaken — QS8-31
   // ---------------------------------------------------------------------------
   'nieuwdoel.titel': 'Nieuw doel',
-  'nieuwdoel.eyebrow': 'ÉÉN DOEL TEGELIJK',
+  'nieuwdoel.eyebrow': 'Eén doel tegelijk',
   'nieuwdoel.wat': 'Wat wil je bereiken?',
   'nieuwdoel.wat_hint': 'Zo concreet dat een ander kan zien of het gelukt is.',
   'nieuwdoel.wat_voorbeeld': 'Mijn boek afmaken',
@@ -2800,8 +2787,7 @@ export const nl = {
   'archief.kop': 'Archiveren',
   'archief.terughalen_uitleg': 'Het doel komt weer op je dashboard en in je groepsoverzicht.',
   'archief.uitleg':
-    'Het doel verdwijnt van je dashboard en uit groepsoverzichten. Je geschiedenis blijft ' +
-    'volledig staan: voltooiingen, goedkeuringen en punten. Je kunt dit altijd terugdraaien.',
+    'Het doel verdwijnt van je dashboard en uit groepsoverzichten. Je geschiedenis blijft volledig staan: voltooiingen, bevestigingen en punten. Je kunt dit altijd terugdraaien.',
   'archief.terughalen': 'Terughalen',
   'archief.archiveren': 'Archiveren',
 
@@ -2911,7 +2897,7 @@ export const nl = {
   // Weekdoel toevoegen, adempauze en weggooien — QS8-43, QS8-82 en QS8-105
   // ---------------------------------------------------------------------------
   'weekcoach.titel': 'Weekstappen',
-  'weekcoach.eyebrow': 'DE DOELCOACH',
+  'weekcoach.eyebrow': 'De doelcoach',
   'weekcoach.uitleg':
     'De coach kent je doel "{doel}" en deze mijlpaal, en stelt weekstappen voor die er samen naartoe leiden. Elke stap komt met een vloer en een plafond.',
   'weekcoach.zelfde_tien':
@@ -3429,26 +3415,26 @@ export const nl = {
   'klassement.onbekend': 'Deze groep bestaat niet meer.',
 
   // De schakelaar "goedkeuring door een buddy" — QS8-926 (B66), RPC uit 0387.
-  'goedkeuring.beheer_titel': 'Goedkeuring door een buddy',
-  'goedkeuring.beheer_label': 'Goedkeuring door een buddy',
+  'goedkeuring.beheer_titel': 'Bevestiging door een buddy',
+  'goedkeuring.beheer_label': 'Bevestiging door een buddy',
   'goedkeuring.beheer_aan': 'Staat aan. Een afgeronde week telt zodra een buddy hem bevestigt.',
   'goedkeuring.beheer_uit': 'Staat uit. Een week die je zelf afrondt telt meteen.',
-  'goedkeuring.melding_aan': 'Goedkeuring door een buddy staat nu aan.',
-  'goedkeuring.melding_uit': 'Goedkeuring door een buddy staat nu uit.',
-  'goedkeuring.telt_meteen': 'Telt meteen: je groep vraagt geen goedkeuring.',
+  'goedkeuring.melding_aan': 'Bevestiging door een buddy staat nu aan.',
+  'goedkeuring.melding_uit': 'Bevestiging door een buddy staat nu uit.',
+  'goedkeuring.telt_meteen': 'Telt meteen: je groep vraagt geen bevestiging door een buddy.',
   'goedkeuring.zelf_bevestigd': '{wat}: zelf bevestigd',
   'goedkeuring.niet_bevestigd': 'Bevestig eerst dat je dit wilt.',
-  'goedkeuring.teamgroep': 'Een groep van een organisatie vraagt altijd goedkeuring van een buddy.',
-  'goedkeuring.automatisch': 'Een groep die automatisch is samengesteld vraagt altijd goedkeuring van een buddy.',
+  'goedkeuring.teamgroep': 'Een groep van een organisatie vraagt altijd bevestiging door een buddy.',
+  'goedkeuring.automatisch': 'Een groep die automatisch is samengesteld vraagt altijd bevestiging door een buddy.',
   'goedkeuring.gearchiveerd': 'Deze groep is gearchiveerd. Daar valt niets meer aan te veranderen.',
   'goedkeuring.ongewijzigd': 'Dat stond al zo.',
   'goedkeuring.onbekend': 'Deze groep bestaat niet meer.',
   'goedkeuring.vindbaar':
-    'Een groep die te vinden is voor onbekenden vraagt altijd goedkeuring van een buddy. Zet eerst het vindbaar zijn uit.',
+    'Een groep die te vinden is voor onbekenden vraagt altijd bevestiging door een buddy. Zet eerst het vindbaar zijn uit.',
   'goedkeuring.straf_loopt':
-    'Iemand in deze groep heeft een straf of belofte lopen die op goedkeuring van een buddy rekent. Zolang die loopt, blijft goedkeuring aan.',
+    'Iemand in deze groep heeft een afspraak of belofte lopen die op bevestiging door een buddy rekent. Zolang die loopt, blijft bevestigen aan.',
   'goedkeuring.straf_zonder_goedkeuring':
-    'Een straf of belofte past niet bij een groep waar een voltooiing geen goedkeuring vraagt.',
+    'Een afspraak of belofte past niet bij een groep waar een voltooiing geen bevestiging door een buddy vraagt.',
   // De groepsuitdaging (QS8-935). ⚠️ Nooit een woord voor wat niet gelukt is (domeinregel 7); de vaste zin zegt dat de app niets afdwingt.
   'uitdaging.kop': 'Uitdaging',
   'uitdaging.laden': 'Uitdaging laden',
@@ -3460,7 +3446,7 @@ export const nl = {
   'uitdaging.week_van': 'Week {week} van {weken}. Loopt tot en met {datum}.',
   'uitdaging.van_tot': 'Van {van} tot en met {tot}.',
   'uitdaging.voorbij': 'De uitdaging is voorbij',
-  'uitdaging.uitslag_volgt': 'Weekdoelen die nog op goedkeuring wachten tellen mee. Vanaf {datum} staat de uitslag hier.',
+  'uitdaging.uitslag_volgt': 'Weekdoelen die nog op bevestiging wachten tellen mee. Vanaf {datum} staat de uitslag hier.',
   'uitdaging.afgerond': 'De uitdaging is afgerond',
   'uitdaging.uitslag_een': 'Samen 1 weekdoel gehaald',
   'uitdaging.uitslag_meer': 'Samen {n} weekdoelen gehaald',
@@ -3548,7 +3534,7 @@ export const nl = {
   //    zijn privé zichtbaar voor jezelf") — maar de toon van domeinregel 7 geldt
   //    ook voor tekst die alleen jij leest. "Niet afgerond" en niet "gemist".
   'overzicht.titel': 'Je overzicht',
-  'overzicht.eyebrow': 'DE AFGELOPEN TWAALF WEKEN',
+  'overzicht.eyebrow': 'De afgelopen twaalf weken',
   'overzicht.open': 'Bekijk je overzicht',
   'overzicht.laden_mislukt': 'Je overzicht kon niet geladen worden.',
 
@@ -3592,7 +3578,7 @@ export const nl = {
   //    wat de groep ziet; deze zin ziet alleen de gebruiker zelf, en juist daar
   //    telt de toon.
   'vragenlijst.titel': 'Een paar korte vragen',
-  'vragenlijst.eyebrow': 'ZODAT DE APP JE KENT',
+  'vragenlijst.eyebrow': 'Zodat de app je kent',
   'vragenlijst.overslaan': 'Naar het overzicht',
   'vragenlijst.volgende': 'Volgende',
   'vragenlijst.vorige': 'Terug',
@@ -3624,7 +3610,7 @@ export const nl = {
   'valkuil.motivation_drops': 'Motivatie zakt na week één',
   'valkuil.motivation_drops.antwoord': 'Daar is de weekpas voor: een gemiste week kost je je reeks niet. En je vloer zorgt dat een matige week nog steeds telt.',
   'valkuil.all_or_nothing': 'Alles of niets: één dag mis en ik stop',
-  'valkuil.all_or_nothing.antwoord': 'Daarom heeft elk weekdoel een vloer naast zijn plafond. Vloer gehaald betekent dat de week telt: dezelfde reeks, dezelfde goedkeuring.',
+  'valkuil.all_or_nothing.antwoord': 'Daarom heeft elk weekdoel een vloer naast zijn plafond. Vloer gehaald betekent dat de week telt: dezelfde reeks, dezelfde bevestiging.',
   'valkuil.nobody_notices': 'Niemand merkt het als ik stop',
   'valkuil.nobody_notices.antwoord': 'Je week wordt door een buddy bevestigd, niet door jezelf. Dat is waar deze app om draait.',
   'valkuil.life_chaotic': 'Mijn leven wordt soms chaotisch',
@@ -3698,7 +3684,7 @@ export const nl = {
   'ontdek.niet_beschermd':
     'Een open groep kan niet vindbaar zijn: dan zouden onbekenden elkaars tegenslag zien. Bescherm de groep eerst.',
   'ontdek.geen_categorie': 'Kies eerst waar deze groep over gaat. Zonder onderwerp is hij niet te vinden.',
-  'ontdek.goedkeuring_uit': 'Een groep die te vinden is vraagt altijd goedkeuring van een buddy. Zet die eerst weer aan.',
+  'ontdek.goedkeuring_uit': 'Een groep die te vinden is vraagt altijd bevestiging door een buddy. Zet die eerst weer aan.',
   'ontdek.al_beslist': 'Over deze aanvraag is al beslist.',
   'ontdek.ongewijzigd': 'Dat stond al zo.',
   'ontdek.mislukt': 'Dat lukte niet. Probeer het opnieuw.',
@@ -3920,19 +3906,19 @@ export const nl = {
    */
   'melden.blokkeer_stil': 'Hij krijgt hier geen bericht van en kan het nergens zien.',
   'melden.geblokkeerd': 'Dit kan niet.',
-  'meldingen.laden_mislukt': 'De meldingen konden niet geladen worden.',
+  'meldingen.laden_mislukt': 'Wat gemeld is, kon niet geladen worden.',
   'meldingen.afhandelen_mislukt': 'Afhandelen lukte niet.',
   'meldingen.niet_van_jou': 'Deze melding is niet van jou om te beoordelen.',
   'meldingen.al_afgehandeld': 'Deze melding is al door iemand afgehandeld.',
 
   // Het beheerscherm — QS8-586. De lezer van `reports`.
-  'meldingen.titel': 'Meldingen',
+  'meldingen.titel': 'Gemeld',
   'meldingen.ingang_kop': 'Er wacht een melding',
   'meldingen.ingang_tekst': 'Iemand heeft iets gemeld dat jij kunt beoordelen.',
-  'meldingen.ingang_knop': 'Meldingen bekijken',
+  'meldingen.ingang_knop': 'Bekijk wat gemeld is',
   'meldingen.ingang_storing': 'We konden niet ophalen of er iets voor je klaarstaat.',
   'meldingen.ingang_opnieuw': 'Opnieuw proberen',
-  'meldingen.leeg_titel': 'Niets te beoordelen',
+  'meldingen.leeg_titel': 'Niets gemeld',
   'meldingen.leeg_tekst':
     'Er staat geen melding open. Komt er een binnen, dan verschijnt hij hier.',
   'meldingen.over': 'Over {naam}',
@@ -4385,7 +4371,7 @@ export const nl = {
   'organisatie.archiveren_titel':
     '{naam} archiveren?',
   'organisatie.archiveren_uitleg':
-    'Dit kun je niet terugdraaien. Daarna gebeurt dit:\n- De organisatie verdwijnt voor iedereen, ook voor jou. De code werkt niet meer.\n- De teams gaan het archief in. Leden kunnen de chat en de weekafsluitingen nog teruglezen, maar er niets meer in doen.\n- Lopende teamdoelen stoppen. Een afronding die nog op goedkeuring wacht, vervalt, en er komt geen teambonus voor.\n- Ieders eigen aandeel blijft een eigen doel en kan aan een buddygroep worden gekoppeld.\n- Verdiende punten blijven staan.\nIn elk team komt een bericht dat jij de organisatie hebt gearchiveerd.',
+    'Dit kun je niet terugdraaien. Daarna gebeurt dit:\n- De organisatie verdwijnt voor iedereen, ook voor jou. De code werkt niet meer.\n- De teams gaan het archief in. Leden kunnen de chat en de weekafsluitingen nog teruglezen, maar er niets meer in doen.\n- Lopende teamdoelen stoppen. Een afronding die nog op bevestiging wacht, vervalt, en er komt geen teambonus voor.\n- Ieders eigen aandeel blijft een eigen doel en kan aan een buddygroep worden gekoppeld.\n- Verdiende punten blijven staan.\nIn elk team komt een bericht dat jij de organisatie hebt gearchiveerd.',
   'organisatie.archiveren_bevestig':
     'Ja, archiveer {naam}',
   'organisatie.archiveren_mislukt':
@@ -4393,7 +4379,7 @@ export const nl = {
   'organisatie.gearchiveerd_melding':
     'De organisatie is gearchiveerd. De teams staan in het archief.',
   'teamdoel.los_aandeel':
-    'Het teamdoel waar dit doel bij hoorde, is gearchiveerd. Je doel en je weken blijven van jou. Koppel het hieronder aan een buddygroep, dan kan een buddy je weken weer goedkeuren.',
+    'Het teamdoel waar dit doel bij hoorde, is gearchiveerd. Je doel en je weken blijven van jou. Koppel het hieronder aan een buddygroep, dan kan een buddy je weken weer bevestigen.',
   'organisatie.laatste_beheerder':
     'Je bent de enige beheerder van deze organisatie, dus je kunt hem nog niet verlaten. Maak eerst een ander lid beheerder met de knop met drie puntjes naast de naam; daarna kun je vertrekken. Stopt de organisatie, archiveer haar dan.',
   'organisatie.verwijder_waarschuwing':
@@ -4423,7 +4409,7 @@ export const nl = {
     'Meer teamdoelen tonen',
   // QS8-883: het label in de lijst met teamdoelen (0365). Noemt niemand.
   'teamdoel.wacht_op_goedkeuring':
-    'Wacht op goedkeuring',
+    'Wacht op bevestiging',
   'teamdoel.meer_mislukt':
     'Meer teamdoelen laden lukte niet. Probeer het opnieuw.',
   'teamdoel.aanmaken_knop':
@@ -4508,7 +4494,7 @@ export const nl = {
   'teamdoel.afronden_kop':
     'Afronden',
   'teamdoel.afronden_uitleg':
-    'Is het teamdoel af? Vraag de afronding aan. Een teamgenoot keurt hem goed; je eigen aanvraag goedkeuren kan niet.',
+    'Is het teamdoel af? Vraag de afronding aan. Een teamgenoot bevestigt hem; je eigen aanvraag bevestigen kan niet.',
   'teamdoel.afronden_bonus':
     'Wie bij de afronding een gekoppeld aandeel heeft, krijgt eenmalig 2 punten, hoogstens één keer per kwartaal.',
   'teamdoel.afronden_aanvragen':
@@ -4518,21 +4504,21 @@ export const nl = {
   'teamdoel.afronden_gevraagd':
     'Je hebt de afronding aangevraagd.',
   'teamdoel.afronden_wacht':
-    'Een teamgenoot keurt hem goed. Je eigen aanvraag goedkeuren kan niet. Daarna is het teamdoel afgerond.',
+    'Een teamgenoot bevestigt hem. Je eigen aanvraag bevestigen kan niet. Daarna is het teamdoel afgerond.',
   'teamdoel.afronden_ander':
     'Een teamgenoot vraagt om dit teamdoel af te ronden.',
   'teamdoel.afronden_definitief':
-    'Keur je goed, dan is het teamdoel afgerond. Dat is definitief.',
+    'Bevestig je, dan is het teamdoel afgerond. Dat is definitief.',
   'teamdoel.afronden_goedkeuren':
-    'Afronding goedkeuren',
+    'Afronding bevestigen',
   'teamdoel.afronden_bevestig_titel':
     'Teamdoel afronden?',
   'teamdoel.afronden_bevestig_uitleg':
-    'Na je goedkeuring is het teamdoel afgerond voor het hele team. Terugdraaien kan niet.',
+    'Na je bevestiging is het teamdoel afgerond voor het hele team. Terugdraaien kan niet.',
   'teamdoel.afronden_bevestig_knop':
-    'Goedkeuren en afronden',
+    'Bevestigen en afronden',
   'teamdoel.afronden_eigen':
-    'Dit is je eigen aanvraag. Een teamgenoot keurt hem goed, niet jij.',
+    'Dit is je eigen aanvraag. Een teamgenoot bevestigt hem, niet jij.',
   'teamdoel.afronden_niet_actief':
     'Dit teamdoel loopt niet meer. Afronden kan alleen bij een lopend teamdoel.',
   'teamdoel.afronden_al_gevraagd':
@@ -4542,19 +4528,19 @@ export const nl = {
   'teamdoel.afronden_mislukt':
     'De afronding aanvragen lukte niet. Probeer het opnieuw.',
   'teamdoel.goedkeuren_mislukt':
-    'Goedkeuren lukte niet. Probeer het opnieuw.',
+    'Bevestigen lukte niet. Probeer het opnieuw.',
   'teamdoel.afgerond_kop':
     'Afgerond',
   'teamdoel.afgerond_tekst':
     'Het team heeft dit teamdoel afgerond.',
   'teamdoel.afgerond_uitleg':
-    'Een teamgenoot keurde de afronding goed.',
+    'Een teamgenoot bevestigde de afronding.',
   'teamdoel.intrekken':
     'Aanvraag intrekken',
   'teamdoel.intrekken_titel':
     'Aanvraag intrekken?',
   'teamdoel.intrekken_uitleg':
-    'Je teamgenoten kunnen de afronding dan niet meer goedkeuren. Je kunt later opnieuw aanvragen.',
+    'Je teamgenoten kunnen de afronding dan niet meer bevestigen. Je kunt later opnieuw aanvragen.',
   'teamdoel.intrekken_knop':
     'Intrekken',
   'teamdoel.intrekken_niet_eigen':
@@ -4687,7 +4673,7 @@ export const nl = {
 
   // Zelf een notitie of foto van één week delen (QS8-962).
   'delen.kop': 'Delen met je groep',
-  'delen.uitleg': 'Standaard deel je niets. Zet je iets aan, dan ziet de groep het 7 dagen, zodra je week is goedgekeurd.',
+  'delen.uitleg': 'Standaard deel je niets. Zet je iets aan, dan ziet de groep het 7 dagen, zodra je week is bevestigd.',
   'delen.gevoelig': 'Dit doel gaat over je gezondheid of een verslaving. Wat je hier aanzet, lezen en zien de leden van die groep.',
   'delen.meer_laden': 'Meer laden',
   'delen.met': 'Met {groep}',
@@ -4722,7 +4708,7 @@ export const nl = {
   // Toestemming per lid (QS8-925). Elk punt hieronder hoort bij tekstversie 1; een nieuw oppervlak is een nieuwe versie.
   'toestemming.titel': 'Mag de groep meer van je zien?',
   'toestemming.titel_standaard': 'Wat de groep van je gaat zien',
-  'toestemming.lijst_inleiding': 'Je groepsgenoten gaan dit zien. Het komt stap voor stap in de app:',
+  'toestemming.lijst_inleiding': 'Je groepsgenoten zien dit:',
   'toestemming.punt_week': 'Vanaf nu ziet je groep of je deze week al iets hebt afgevinkt of ingediend, of nog niet. Wat je eerder deze week deed, telt hier niet mee.',
   'toestemming.punt_pauze': 'of je een adempauze hebt, en of er een weekpas is ingezet. Aan een weekpas ziet je groep dat je een week gemist hebt',
   'toestemming.punt_reeks': 'je reeks, ook als die terugvalt, en je niveau en je XP. Die tellen al je doelen mee, ook doelen die deze groep niet ziet. Teamdoelen van je werk tellen daar niet mee',
@@ -4750,8 +4736,8 @@ export const nl = {
   'toestemming.opslaan_mislukt': 'Je antwoord is niet opgeslagen. Probeer het opnieuw.',
   'toestemming.te_vaak': 'Je hebt dit vandaag te vaak omgezet. Morgen kan het weer.',
   'toestemming.niet_hier': 'In deze groep kan dat niet.',
-  'zichtbaarheid.beschermd_uitleg_ruim': 'De groep ziet de titel en voortgang van wat je koppelt, je ingediende en goedgekeurde weken en je huidige reeks. Ze ziet ook of je deze week al iets gedaan hebt, of je een adempauze hebt, of er na een gemiste week een weekpas is ingezet en of je reeks terugvalt; een reeks die op nul staat, ziet de groep wel. Ook je niveau en je XP ziet ze. De app stuurt geen bericht over een gemiste week. Heeft de groep een klassement, dan ziet iedereen de punten die je in deze groep verdiende vanaf het moment dat je dit deelt, nooit je persoonlijke totaal.',
-  'koppel.uitleg_beschermd_ruim': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Koppelen deelt de titel, vloer en plafond, je mijlpaalvoortgang, je ingediende en goedgekeurde weken, of je deze week al iets hebt afgevinkt of ingediend, of je een adempauze hebt, of er na een gemiste week een weekpas is ingezet, en je huidige reeks. Een reeks die op nul staat, ziet de groep wel. Ook je niveau en je XP ziet ze dan. Heeft de groep een klassement, dan staan de punten die je in deze groep verdient daarin zolang je dit deelt. Je notities en foto\u2019s alleen zolang een week op een oordeel wacht, of als je er zelf een deelt. Niet je persoonlijke puntentotaal. Je kunt het altijd weer ongedaan maken.',
+  'zichtbaarheid.beschermd_uitleg_ruim': 'De groep ziet de titel en voortgang van wat je koppelt, je ingediende en bevestigde weken en je huidige reeks. Ze ziet ook of je deze week al iets gedaan hebt, of je een adempauze hebt, of er na een gemiste week een weekpas is ingezet en of je reeks terugvalt; een reeks die op nul staat, ziet de groep wel. Ook je niveau en je XP ziet ze. De app stuurt geen bericht over een gemiste week. Heeft de groep een klassement, dan ziet iedereen de punten die je in deze groep verdiende vanaf het moment dat je dit deelt, nooit je persoonlijke totaal.',
+  'koppel.uitleg_beschermd_ruim': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Koppelen deelt de titel, vloer en plafond, je mijlpaalvoortgang, je ingediende en bevestigde weken, of je deze week al iets hebt afgevinkt of ingediend, of je een adempauze hebt, of er na een gemiste week een weekpas is ingezet, en je huidige reeks. Een reeks die op nul staat, ziet de groep wel. Ook je niveau en je XP ziet ze dan. Heeft de groep een klassement, dan staan de punten die je in deze groep verdient daarin zolang je dit deelt. Je notities en foto’s alleen zolang een week op een oordeel wacht, of als je er zelf een deelt. Niet je persoonlijke puntentotaal. Je kunt het altijd weer ongedaan maken.',
 } as const;
 
 export type Sleutel = keyof typeof nl;

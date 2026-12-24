@@ -373,14 +373,14 @@ const SOORTEN: Readonly<Record<Taalcode, Readonly<Record<Tekstsleutel, SoortTeks
   nl: {
     approval_request: {
       titel: 'Een buddy wacht op je',
-      metNaam: (naam) => `${naam} heeft een week ingediend en wacht op jouw oordeel.`,
-      zonderNaam: 'Er wacht een week op jouw oordeel.',
+      metNaam: (naam) => `${naam} heeft een week ingediend en wacht op jouw bevestiging.`,
+      zonderNaam: 'Er wacht een week op jouw bevestiging.',
       pad: '/beoordelen',
     },
     approval_received: {
       titel: 'Je week is bevestigd',
-      metNaam: (naam) => `${naam} heeft je week goedgekeurd. Die telt.`,
-      zonderNaam: 'Een buddy heeft je week goedgekeurd. Die telt.',
+      metNaam: (naam) => `${naam} heeft je week bevestigd. Die telt.`,
+      zonderNaam: 'Een buddy heeft je week bevestigd. Die telt.',
       pad: '/',
     },
     cycle_summary: {
@@ -397,8 +397,8 @@ const SOORTEN: Readonly<Record<Taalcode, Readonly<Record<Tekstsleutel, SoortTeks
     },
     commitment_witness: {
       titel: 'Je bent getuige',
-      metNaam: (naam) => `De inzet die ${naam} zelf heeft ingesteld, is verschuldigd geworden.`,
-      zonderNaam: 'Een inzet waarvan jij getuige bent, is verschuldigd geworden.',
+      metNaam: (naam) => `De afspraak die ${naam} zelf heeft vastgelegd, is nu aan de beurt.`,
+      zonderNaam: 'Een afspraak waarvan jij getuige bent, is nu aan de beurt.',
       pad: '/',
     },
     // ⚠️ **Deze zin zegt wát er veranderd is en niet waaróm** (QS8-321). De weg
@@ -430,23 +430,23 @@ const SOORTEN: Readonly<Record<Taalcode, Readonly<Record<Tekstsleutel, SoortTeks
       pad: '/',
     },
     commitment_reverted: {
-      titel: 'Die inzet staat weer open',
-      metNaam: (naam) => `De inzet van ${naam} waarvan jij getuige bent, is niet meer verschuldigd.`,
-      zonderNaam: 'Een inzet waarvan jij getuige bent, is niet meer verschuldigd.',
+      titel: 'Die afspraak staat weer open',
+      metNaam: (naam) => `De afspraak van ${naam} waarvan jij getuige bent, is niet meer aan de beurt.`,
+      zonderNaam: 'Een afspraak waarvan jij getuige bent, is niet meer aan de beurt.',
       pad: '/',
     },
   },
   en: {
     approval_request: {
       titel: 'A buddy is waiting on you',
-      metNaam: (naam) => `${naam} submitted a week and is waiting for your call.`,
-      zonderNaam: 'A week is waiting for your call.',
+      metNaam: (naam) => `${naam} submitted a week and is waiting for you to confirm it.`,
+      zonderNaam: 'A week is waiting for you to confirm it.',
       pad: '/beoordelen',
     },
     approval_received: {
       titel: 'Your week is confirmed',
-      metNaam: (naam) => `${naam} approved your week. It counts.`,
-      zonderNaam: 'A buddy approved your week. It counts.',
+      metNaam: (naam) => `${naam} confirmed your week. It counts.`,
+      zonderNaam: 'A buddy confirmed your week. It counts.',
       pad: '/',
     },
     cycle_summary: {
@@ -462,15 +462,15 @@ const SOORTEN: Readonly<Record<Taalcode, Readonly<Record<Tekstsleutel, SoortTeks
       pad: '/',
     },
     commitment_witness: {
-      titel: 'You are a witness',
-      metNaam: (naam) => `The stake ${naam} set for themselves has come due.`,
-      zonderNaam: 'A stake you are a witness to has come due.',
+      titel: "You're a witness",
+      metNaam: (naam) => `The agreement ${naam} set for themselves is up now.`,
+      zonderNaam: "An agreement you're a witness to is up now.",
       pad: '/',
     },
     group_digest: {
       titel: 'Good news',
-      metNaam: (naam) => `There is something to celebrate in ${naam}.`,
-      zonderNaam: 'There is something to celebrate in one of your groups.',
+      metNaam: (naam) => `There's something to celebrate in ${naam}.`,
+      zonderNaam: "There's something to celebrate in one of your groups.",
       pad: '/',
     },
     por_received: {
@@ -486,9 +486,9 @@ const SOORTEN: Readonly<Record<Taalcode, Readonly<Record<Tekstsleutel, SoortTeks
       pad: '/',
     },
     commitment_reverted: {
-      titel: 'That stake is open again',
-      metNaam: (naam) => `The stake ${naam} set, which you witness, is no longer due.`,
-      zonderNaam: 'A stake you are a witness to is no longer due.',
+      titel: 'That agreement is open again',
+      metNaam: (naam) => `The agreement ${naam} set, which you witness, isn't up anymore.`,
+      zonderNaam: "An agreement you're a witness to isn't up anymore.",
       pad: '/',
     },
   },

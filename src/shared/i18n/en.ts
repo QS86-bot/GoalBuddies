@@ -43,10 +43,10 @@ export const en: Record<Sleutel, string> = {
   'systeembericht.leaderboard_enabled': 'The leaderboard is on in this group.',
   'systeembericht.leaderboard_disabled': 'The leaderboard is off in this group.',
   // ⚠️ Migration 0387 (QS8-926, B66). About the group: no {naam}, no title, no week.
-  'systeembericht.approval_required_on': 'A completion in this group needs a buddy to approve it again.',
-  'systeembericht.approval_required_off': 'A completion in this group no longer needs a buddy to approve it.',
+  'systeembericht.approval_required_on': 'A completion in this group needs a buddy to confirm it again.',
+  'systeembericht.approval_required_off': 'A completion in this group no longer needs a buddy to confirm it.',
   'systeembericht.approval_rule_changed':
-    "{naam} changed this group's approval rule. A week that was already submitted keeps the rule it had then.",
+    '{naam} changed this group\'s confirmation rule. A week that was already submitted keeps the rule it had then.',
   'systeembericht.organisatie_gearchiveerd': '{actor} archived the organisation.',
   'systeembericht.organisatie_gearchiveerd_zonder_naam': 'An admin archived the organisation.',
   'systeembericht.team_goal_completed': 'The team completed a team goal.',
@@ -223,9 +223,9 @@ export const en: Record<Sleutel, string> = {
   'bevestiging.doel_afronden.knop': 'Complete',
 
   'viering.weekdoel.titel': 'Your week is confirmed',
-  'viering.weekdoel.tekst': 'A buddy approved your week. It counts.',
+  'viering.weekdoel.tekst': 'A buddy confirmed your week. It counts.',
   'viering.zelfbevestigd.titel': 'Your week is in',
-  'viering.zelfbevestigd.tekst': 'Your group doesn\'t ask for approval, so your week counts straight away.',
+  'viering.zelfbevestigd.tekst': 'Your group doesn\'t ask for a buddy\'s confirmation, so your week counts straight away.',
   'viering.mijlpaal.titel': 'Milestone reached',
   'viering.mijlpaal.tekst': 'A piece of your goal is done. This one is worth pausing for.',
   'viering.doel.titel': 'Your goal is done',
@@ -298,8 +298,8 @@ export const en: Record<Sleutel, string> = {
   'weekdoel.wacht_op_bevestigingen': '{wat}: {gedaan} of {nodig} confirmed',
 
   'paginakop.voortgang': 'Progress',
-  'paginakop.meldingen_een': 'Notifications, {aantal} waiting',
-  'paginakop.meldingen_meer': 'Notifications, {aantal} waiting',
+  'paginakop.meldingen_een': 'To confirm, {aantal} waiting',
+  'paginakop.meldingen_meer': 'To confirm, {aantal} waiting',
   'reeks.geen': 'No streak yet',
   'reeks.een': '1 week in a row',
   'reeks.meer': '{n} weeks in a row',
@@ -371,7 +371,7 @@ export const en: Record<Sleutel, string> = {
   'uitnodiging.open_waarschuwing': 'If you join, this group also sees your missed weeks.',
   'uitnodiging.titel': 'You\'ve been invited',
   'uitnodiging.titel_verlopen': 'This link no longer works',
-  'uitnodiging.eyebrow': 'BUDDY GROUP',
+  'uitnodiging.eyebrow': 'Buddy group',
   'uitnodiging.leeg_titel': 'This invitation no longer works',
   'uitnodiging.leeg_tekst': 'The link was withdrawn or replaced by a new one. Ask whoever invited you to send it again. Then you\'ll get the valid one straight away.',
   'uitnodiging.leden_een': '{n} member · huddle day {dag}',
@@ -380,7 +380,7 @@ export const en: Record<Sleutel, string> = {
   'uitnodiging.geen_gedeeld_doel': 'Not working on a shared goal yet',
   'uitnodiging.pas_bij_meedoen': 'You\'ll see who is in and what they\'re working on once you join. That\'s deliberate: what people share here, they share with their group and not with everyone who gets the link.',
   'uitnodiging.wat_je_doet': 'What you\'ll be doing here',
-  'uitnodiging.uitleg_kern': 'You pick one goal with a date on it. Each week you decide what you want to finish, and one of your buddies approves that you did. That\'s all.',
+  'uitnodiging.uitleg_kern': 'You pick one goal with a date on it. Each week you decide what you want to finish, and one of your buddies confirms that you did. That\'s all.',
   'uitnodiging.uitleg_missen_beschermd': 'Missing a week costs one point and nothing else. The group doesn\'t see the missed week, only that your streak starts again, unless you later choose to share more with your group.',
   'uitnodiging.uitleg_missen_open': 'Missing a week costs one point and nothing else. In this group the others do see it. That\'s what “open” above means.',
   'uitnodiging.al_lid': 'You\'re in the group',
@@ -418,7 +418,7 @@ export const en: Record<Sleutel, string> = {
   'spraak.fout_algemeen': 'Speaking didn\'t work. Try again in a moment, or type your text.',
   'aanmelden.titel_nieuw': 'Create account',
   'aanmelden.titel_terug': 'Welcome back',
-  'aanmelden.eyebrow': 'GOALBUDDIES',
+  'aanmelden.eyebrow': 'GoalBuddies',
   'aanmelden.email': 'Email address',
   'aanmelden.email_hint': 'you@example.com',
   'aanmelden.wachtwoord': 'Password',
@@ -488,8 +488,8 @@ export const en: Record<Sleutel, string> = {
   'aanmelden.werk_tekst': 'Got an invitation link or a code from your employer? Create an account first; then you join your team. Your team sees the team bar and your own share, never how far anyone else is.',
   'aanmelden.werk_knop': 'Remember code',
   'aanmelden.werk_onthouden': 'Your code is remembered. Create or pick your account above; then you can join with one tap.',
-  'beoordeling.titel': 'Review',
-  'beoordeling.leeg_titel': 'Nothing to review',
+  'beoordeling.titel': 'Confirm',
+  'beoordeling.leeg_titel': 'Nothing to confirm',
   'beoordeling.leeg_tekst': 'As soon as a buddy finishes a week, it shows up here. One line back is enough. That\'s the point.',
   'beoordeling.terugdraai_venster': 'Wrong buddy? You can still undo this for {minuten} minutes.',
   'beoordeling.terug': 'Back',
@@ -500,10 +500,10 @@ export const en: Record<Sleutel, string> = {
   'beoordeling.vraag_hint': 'How far did you get with the second chapter?',
   'beoordeling.vraag_versturen': 'Send question',
   'beoordeling.toch_niet': 'Never mind',
-  'beoordeling.goedkeuren': 'Approve',
+  'beoordeling.goedkeuren': 'Confirm',
   'beoordeling.vertel_meer': 'Tell me more',
   'beheer.titel': 'Manage group',
-  'beheer.eyebrow': 'ADMINS ONLY',
+  'beheer.eyebrow': 'Admins only',
   'beheer.geen_beheerder_titel': 'Only an admin can set up this group',
   'beheer.geen_beheerder_tekst': 'You\'re a member of this group, but not an admin. Ask whoever created the group to change the name, the huddle day or the invite link.',
   'beheer.naam': 'Group name',
@@ -537,7 +537,7 @@ export const en: Record<Sleutel, string> = {
   'beheer.melding_open': 'The link is open again.',
   'onboarding.profiel_leeg_titel': 'We can\'t load your details right now.',
   'onboarding.profiel_leeg_tekst': 'Try again in a moment. Nothing is lost.',
-  'onboarding.eyebrow': 'ONE MORE SCREEN',
+  'onboarding.eyebrow': 'One more screen',
   'onboarding.stap1.kop': 'One goal, with a date on it',
   'onboarding.stap1.a': 'You start with one goal that has to be finished on a day you pick. Not five goals. One.',
   'onboarding.stap1.b': 'The Goal Coach then cuts it into milestones, and those milestones become your weekly goals.',
@@ -546,12 +546,12 @@ export const en: Record<Sleutel, string> = {
   'onboarding.stap2.b': 'Your week starts on the day you pick. Not everyone lives from Monday to Sunday.',
   'onboarding.stap3.kop': 'A minimum and a stretch goal',
   'onboarding.stap3.a': 'The stretch goal is what you want to reach. The minimum is the version you still manage on your worst week.',
-  'onboarding.stap3.b': 'Reaching the minimum counts: your streak continues and your buddy approves it just the same. Only the points differ.',
+  'onboarding.stap3.b': 'Reaching the minimum counts: your streak continues and your buddy confirms it just the same. Only the points differ.',
   'onboarding.stap3.c': 'This is the idea the app is built around. Your streak should serve you, not the other way around.',
-  'onboarding.stap4.kop': 'A buddy approves it',
-  'onboarding.stap4.a': 'Someone from your group confirms that you did it. Approving yourself isn\'t possible.',
+  'onboarding.stap4.kop': 'A buddy confirms it',
+  'onboarding.stap4.a': 'Someone from your group confirms that you did it. A buddy does that, never you.',
   'onboarding.stap4.b': 'Missing a week costs you one point and nothing else. The app sends your group no message about it. The group does see that your streak starts over and, unless you don\'t want that, whether you have ticked off or submitted something this week, whether you have a breather and whether a week pass was used after a missed week. If a group deliberately chooses to be open, you\'re told before you join.',
-  'onboarding.stap_van': 'STEP {nu} OF {totaal}',
+  'onboarding.stap_van': 'Step {nu} of {totaal}',
   'onboarding.zo_ziet_eruit': 'Here\'s what that looks like',
   'onboarding.voorbeeld_titel': 'Run three times',
   'onboarding.voorbeeld_vloer': 'Once, even if it\'s twenty minutes',
@@ -583,8 +583,8 @@ export const en: Record<Sleutel, string> = {
   'groepdetail.titel_naam': 'Your group: {naam}',
   'groepdetail.titel_zonder_groep': 'Group',
   'groepdetail.inhoud': 'On this page you\'ll find, among others: {onderdelen}',
-  'groepdetail.eyebrow': 'HUDDLE DAY {dag}',
-  'groepdetail.eyebrow_vandaag': 'TODAY IS THE HUDDLE DAY',
+  'groepdetail.eyebrow': 'Huddle day {dag}',
+  'groepdetail.eyebrow_vandaag': 'Today is the huddle day',
   'groepdetail.geen_lid_titel': 'This group isn\'t here, or not for you',
   'groepdetail.geen_lid_tekst': 'You aren\'t a member of this group, or it no longer exists. Ask for a new invite link if you belong here.',
   'groepdetail.slaapt': 'This group is asleep: nothing has happened for a while, so the reminders stopped. As soon as someone finishes a week, it wakes right up.',
@@ -600,9 +600,9 @@ export const en: Record<Sleutel, string> = {
   'groepdetail.naar_chat': 'Group chat',
   'groepdetail.link_uitleg': 'Whoever opens this link sees the group and how many people are in it, even without an account. Only share it with people you want in.',
   'demping.titel': 'Mute group',
-  'demping.uitleg_uit': 'Muting turns off notifications from this group: you won\'t be notified when a buddy is waiting for your review.',
-  'demping.uitleg_aan': 'This group is muted: you won\'t be notified when a buddy is waiting for your review.',
-  'demping.blijft': 'Anything about your own work still comes through, such as a buddy approving it. Your membership, points, streak and approval rights don\'t change; you can still approve in the app.',
+  'demping.uitleg_uit': 'Muting turns off notifications from this group: you won\'t be notified when a buddy is waiting for your confirmation.',
+  'demping.uitleg_aan': 'This group is muted: you won\'t be notified when a buddy is waiting for your confirmation.',
+  'demping.blijft': 'Anything about your own work still comes through, such as a buddy confirming it. Your membership, points, streak and right to confirm don\'t change; you can still confirm in the app.',
   'demping.privacy': 'Only you can see that you muted. The group gets no message about it and can\'t see it anywhere.',
   'demping.dempen': 'Mute group',
   'demping.opheffen': 'Unmute',
@@ -645,7 +645,7 @@ export const en: Record<Sleutel, string> = {
     'We couldn\'t check whether this goal carries an agreement.',
   'koppel.ontkoppel': 'Stop sharing with this group',
   'koppel.titel': 'Share your goal with this group',
-  'koppel.uitleg_beschermd': 'As long as you link nothing, nobody here sees what you\'re working on. Linking shares the title, your milestone progress, your submitted and approved weeks and your current streak. Your notes and photos only while a week is waiting for a verdict, or when you share one yourself. Not your personal point total. The app doesn\'t show the group a missed or carried week, unless this group sees more of you (Settings, under Privacy and groups). Then it also sees whether you have ticked off or submitted something this week, whether you have a breather and whether a week pass was used after a missed week. It then sees your level and XP too. The group does see a streak that stands at zero. If the group has a leaderboard, the points you earn in this group can appear there. You can always undo it.',
+  'koppel.uitleg_beschermd': 'As long as you link nothing, nobody here sees what you\'re working on. Linking shares the title, your milestone progress, your submitted and confirmed weeks and your current streak. Your notes and photos only while a week is waiting for a verdict, or when you share one yourself. Not your personal point total. The app doesn\'t show the group a missed or carried week, unless this group sees more of you (Settings, under Privacy and groups). Then it also sees whether you have ticked off or submitted something this week, whether you have a breather and whether a week pass was used after a missed week. It then sees your level and XP too. The group does see a streak that stands at zero. If the group has a leaderboard, the points you earn in this group can appear there. You can always undo it.',
   'koppel.uitleg_open': 'As long as you link nothing, nobody here sees what you\'re working on. This group is open: linking shares the title, your milestone progress and your weeks, including the weeks you didn\'t make. Your notes and photos only while a week is waiting for a verdict, or when you share one yourself. Your personal point total stays yours. You can always undo it.',
   'koppel.geen_doel_titel': 'You don\'t have a goal to share yet',
   'koppel.geen_doel_tekst': 'Start with one goal with a date on it. After that you can link it to this group here.',
@@ -661,7 +661,7 @@ export const en: Record<Sleutel, string> = {
   'deling.koppel_kop': 'Also share with',
   'deling.koppel': 'Share with {naam}',
   'deling.uitleg_beschermd':
-    'Protected. This group sees the title, your milestone progress, your submitted and approved weeks and your current streak. Your notes and photos only while a week is waiting for a verdict, or when you share one yourself. Not your personal point total. The app doesn\'t show the group a missed or carried week, unless this group sees more of you (Settings, under Privacy and groups). Then it also sees whether you have ticked off or submitted something this week, whether you have a breather and whether a week pass was used after a missed week. It then sees your level and XP too. The group does see a streak that stands at zero. If the group has a leaderboard, it can see points there that you earn in this group.',
+    'Protected. This group sees the title, your milestone progress, your submitted and confirmed weeks and your current streak. Your notes and photos only while a week is waiting for a verdict, or when you share one yourself. Not your personal point total. The app doesn\'t show the group a missed or carried week, unless this group sees more of you (Settings, under Privacy and groups). Then it also sees whether you have ticked off or submitted something this week, whether you have a breather and whether a week pass was used after a missed week. It then sees your level and XP too. The group does see a streak that stands at zero. If the group has a leaderboard, it can see points there that you earn in this group.',
   'deling.uitleg_open':
     'Open. This group sees the title, your milestone progress and your weeks, including the weeks you didn\'t make. Your notes and photos only while a week is waiting for a verdict, or when you share one yourself. Your personal point total stays yours.',
   'deling.welke_groep': 'Which group decides?',
@@ -670,7 +670,7 @@ export const en: Record<Sleutel, string> = {
     'explanation and decides on the new date.',
   'deling.kies_eerst': 'First pick which group decides.',
   'deelnemen.titel': 'Join',
-  'deelnemen.eyebrow': 'WITH A CODE',
+  'deelnemen.eyebrow': 'With a code',
   'deelnemen.code_label': 'Invite code or link',
   'deelnemen.code_hint': 'Twelve characters. Dashes, spaces and the whole link are fine; we strip those ourselves.',
   'deelnemen.herkend': 'Recognised as: {code}',
@@ -680,7 +680,7 @@ export const en: Record<Sleutel, string> = {
   'deelnemen.werkt_niet_uitleg': 'A link may have been withdrawn, or replaced by a new one. Ask whoever invited you to send the link again. That one will be valid.',
   'deelnemen.terug': 'Back',
   'groepnieuw.titel': 'New group',
-  'groepnieuw.eyebrow': 'THREE IS THE BEST SIZE',
+  'groepnieuw.eyebrow': 'Three is the best size',
   'groepnieuw.naam': 'What\'s your group called?',
   'groepnieuw.naam_hint': 'Two to sixty characters. Something you\'ll recognise in a WhatsApp message.',
   'groepnieuw.naam_voorbeeld': 'The Thursday club',
@@ -696,7 +696,7 @@ export const en: Record<Sleutel, string> = {
   'tab.doelen': 'Goals',
   'tab.groep': 'Group',
   'tab.profiel': 'Profile',
-  'tab.melding_wacht': 'a report is waiting',
+  'tab.melding_wacht': 'a notification is waiting',
   'tab.navigatie': 'Main menu',
   'startmelding.kop': 'The app hasn\'t started yet',
   'startmelding.tekst': 'Reload the page. If that doesn\'t help, check your internet connection.',
@@ -731,7 +731,7 @@ export const en: Record<Sleutel, string> = {
   'groepen.wachten_meer': '{n} buddies are waiting on you',
   'groepen.ophalen_mislukt': 'We couldn\'t fetch that just now. Have a look yourself; it takes ten seconds.',
   'groepen.week_afgerond': 'They finished their week. One line back is enough. That\'s the whole point.',
-  'groepen.beoordelen': 'Review',
+  'groepen.beoordelen': 'Confirm',
   'groepen.slaapt': 'This group is asleep. As soon as someone finishes a week, it wakes right up.',
   'groepen.huddledag': 'Huddle day: {dag}',
   'groepen.huddledag_vandaag': 'Huddle day: today',
@@ -755,10 +755,6 @@ export const en: Record<Sleutel, string> = {
   'uiterlijk.weergave_donker': 'Dark',
   'uiterlijk.weergave_licht': 'Light',
   'uiterlijk.weergave_systeem': 'System',
-  'uiterlijk.dichtheid_uitleg': 'For now this works on this screen; other screens will follow.',
-  'uiterlijk.dichtheid_kop': 'Density',
-  'uiterlijk.dichtheid_ruim': 'Roomy',
-  'uiterlijk.dichtheid_compact': 'Compact',
   'uiterlijk.emoji_kop': 'Emoji on achievements',
   'uiterlijk.emoji_uitleg': 'Only affects the emoji on your achievement cards. Emoji you type yourself always stay.',
   'uiterlijk.emoji_aan': 'On',
@@ -860,7 +856,7 @@ export const en: Record<Sleutel, string> = {
   'instellingen.privacy_titel': 'Privacy and groups',
   'instellingen.privacy_uitleg': 'Whether you can be found, how your group sees you, your contribution to buddies, who you blocked and your organisations.',
   'instellingen.uiterlijk_titel': 'Appearance',
-  'instellingen.uiterlijk_uitleg': 'Style, colour, mode and density.',
+  'instellingen.uiterlijk_uitleg': 'Style, colour, mode and emoji.',
   'profiel.leeg_titel': 'No profile found',
   'profiel.leeg_tekst': 'That shouldn\'t be possible. Sign out and back in; if it keeps failing, it\'s on us.',
   'profiel.eigen_doel': 'Working on a goal of their own',
@@ -876,7 +872,7 @@ export const en: Record<Sleutel, string> = {
   'profiel.vragenlijst_knop_beantwoorden': 'Answer the questions',
   'profiel.vragenlijst_knop_aanpassen': 'Change your answers',
   'profiel.verwijder_titel': 'Delete account',
-  'profiel.verwijder_uitleg': 'Your goals, weeks, Daily Moves, weekly wrap-ups, points and memberships disappear. The replies to your weekly wrap-ups go too, and so do the replies you wrote on other people’s. What stays are the approvals you gave your buddies and your messages in the group chat, without your name on them. Those are theirs. We also keep what the Goal Coach cost, without you, your goal or your text, so we can keep counting our costs.',
+  'profiel.verwijder_uitleg': 'Your goals, weeks, Daily Moves, weekly wrap-ups, points and memberships disappear. The replies to your weekly wrap-ups go too, and so do the replies you wrote on other people’s. What stays are the confirmations you gave your buddies and your messages in the group chat, without your name on them. Those are theirs. We also keep what the Goal Coach cost, without you, your goal or your text, so we can keep counting our costs.',
   'profiel.verwijder_knop': 'I want to delete my account',
   'profiel.zeker_weten': 'Are you sure?',
   'profiel.backup_termijn': 'Your data disappears from the app immediately. A copy in our backup is deleted after 30 days.',
@@ -916,8 +912,8 @@ export const en: Record<Sleutel, string> = {
   'meldingsoort.titel': 'Which notifications do you want?',
   'meldingsoort.uitleg':
     'The daily reminder is switched on or off above. These are separate.',
-  'meldingsoort.approval_request': 'A buddy is waiting on your review',
-  'meldingsoort.approval_received': 'Someone approved your week',
+  'meldingsoort.approval_request': 'A buddy is waiting for your confirmation',
+  'meldingsoort.approval_received': 'Someone confirmed your week',
   'meldingsoort.cycle_summary': 'Your week in review',
   'meldingsoort.commitment_witness': 'An agreement you\'re a witness to',
   'meldingsoort.por_received': 'Notify me about nudges',
@@ -926,15 +922,12 @@ export const en: Record<Sleutel, string> = {
     'You\'ll still see the agreement under Witness statements; you just won\'t be notified.',
   'meldingsrust.titel': 'How do you get group news?',
   'meldingsrust.uitleg':
-    'Whether you get group news is a separate setting. Here you only choose how it arrives. ' +
-    'Your quiet hours still apply, and a request for your approval always arrives right away.',
+    'Whether you get group news is a separate setting. Here you only choose how it arrives. Your quiet hours still apply, and a request for your confirmation always arrives right away.',
   'meldingsrust.label': 'Notification calm',
   'meldingsrust.direct': 'Right away',
   'meldingsrust.samenvatting': 'Summary',
   'meldingsrust.direct_uitleg': 'At most one notification per group per day.',
   'meldingsrust.samenvatting_uitleg': 'One notification each evening about all your groups together.',
-  'meldingsrust.nog_niet':
-    'The summary isn\'t available yet. Your choice is saved; until it exists, nothing changes in what you receive.',
   'stilteuren.titel': 'Quiet hours',
   'stilteuren.uitleg':
     "You get no notifications in this window. Anything that arrives during the quiet " +
@@ -950,10 +943,10 @@ export const en: Record<Sleutel, string> = {
   'profiel.bijdrage_titel': 'Buddy contribution',
   'profiel.bijdrage_mislukt': 'Can\'t fetch that right now. Your contribution is still there, it just can\'t be counted.',
   'profiel.bijdrage_onbekend': 'Not known yet.',
-  'profiel.bijdrage_geen': 'You haven\'t reviewed a buddy’s week yet.',
-  'profiel.bijdrage_een': 'You have reviewed one week of a buddy.',
-  'profiel.bijdrage_meer': 'You have reviewed {n} weeks of buddies.',
-  'profiel.bijdrage_uitleg': 'Reviewing counts. Asking a question is worth just as much as approving. It\'s about being involved, not about saying yes.',
+  'profiel.bijdrage_geen': 'You haven\'t responded to a buddy’s week yet.',
+  'profiel.bijdrage_een': 'You\'ve responded to one week of a buddy.',
+  'profiel.bijdrage_meer': 'You\'ve responded to {n} weeks of buddies.',
+  'profiel.bijdrage_uitleg': 'Looking in counts. Asking a question is worth just as much as confirming. It\'s about being involved, not about saying yes.',
   'profiel.meldingen': 'Notifications',
   'profiel.meldingen_aanzetten': 'Turn on notifications',
   'profiel.meldingen_uitzetten': 'Turn off notifications',
@@ -964,8 +957,8 @@ export const en: Record<Sleutel, string> = {
   'push.te_veel_tokens': 'You have registered too many devices today. Try again tomorrow.',
   'push.niet_ingelogd': 'You\'re no longer signed in. Sign in again and try once more.',
   'push.apparaat_niet_bruikbaar': 'This device couldn\'t be registered for notifications. Try again or use another device.',
-  'profiel.meldingen_aan': 'Notifications are on. You get a message when a buddy approves your week or when your wrap-up is ready.',
-  'profiel.meldingen_uit': 'Get a message when a buddy approves your week or when your wrap-up is ready. We ask your browser for permission once.',
+  'profiel.meldingen_aan': 'Notifications are on. You get a message when a buddy confirms your week or when your wrap-up is ready.',
+  'profiel.meldingen_uit': 'Get a message when a buddy confirms your week or when your wrap-up is ready. We ask your browser for permission once.',
   'profiel.meldingen_geweigerd': 'You refused notifications earlier. That can only be undone in your browser settings; we can\'t ask again.',
   'profiel.meldingen_niet_ondersteund': 'This browser can\'t receive notifications.',
   'profiel.meldingen_geen_sleutel': 'Notifications aren\'t ready in this environment yet. This isn\'t on you.',
@@ -987,8 +980,8 @@ export const en: Record<Sleutel, string> = {
     'A few short questions: what you want to focus on, how much time you have and when it suits you. Skipping is fine; everything keeps working.',
   'vandaag.vragenlijst_kaart_knop': 'Answer the questions',
   'vandaag.vragenlijst_kaart_niet_nu': 'Not now',
-  'vandaag.eyebrow_week': 'WEEK OF {datum}',
-  'vandaag.eyebrow_deze': 'THIS WEEK',
+  'vandaag.eyebrow_week': 'Week of {datum}',
+  'vandaag.eyebrow_deze': 'This week',
   'vandaag.coulance_titel': 'Your previous week is still running',
   'vandaag.coulance_tekst': 'Your new week has started, but you can still wrap up the week of {datum} for another twelve hours.',
   'vandaag.leeg_titel': 'No weekly goals yet',
@@ -996,13 +989,13 @@ export const en: Record<Sleutel, string> = {
   'vandaag.weekdoel_toevoegen': 'Add weekly goal',
   'vandaag.toevoegen_uitleg': 'You create a weekly goal on the goal it belongs to.',
   'vandaag.stand': 'Your standing',
-  'vandaag.stand_leeg': 'As soon as your first week is approved, your streak and your points appear here.',
+  'vandaag.stand_leeg': 'As soon as your first week is confirmed, your streak and your points appear here.',
   'vandaag.wachtend': 'Still waiting for your buddy',
   'vandaag.wachtend_zonder_buddy':
-    'Right now nobody can approve this week. Share the goal with a group again, and a buddy can still approve it.',
+    'Right now nobody can confirm this week. Share the goal with a group again, and a buddy can still confirm it.',
   'vandaag.wachtend_naar_doel': 'Go to the goal',
   'vandaag.wachtend_zonder_termijn':
-    'Because of a change in your group, this week can no longer get enough approvals. That\'s why it won\'t be approved automatically. Ask a new buddy to join, or let the group ask for fewer approvals.',
+    'Because of a change in your group, this week can no longer get enough confirmations. That\'s why it won\'t be confirmed automatically. Ask a new buddy to join, or let the group ask for fewer confirmations.',
   'vandaag.openstaand': 'Still open from earlier weeks',
   'vandaag.meenemen_uitleg': 'You can carry these into the week that\'s running now. The week itself stays missed: carrying moves the work, it doesn\'t restore your streak.',
   'vandaag.antwoord_opnieuw': 'Answer and submit again',
@@ -1021,7 +1014,7 @@ export const en: Record<Sleutel, string> = {
   'vandaag.weggooien': 'Discard',
   'vandaag.weggooien_label': 'Discard weekly goal {titel}',
   'dagzet.titel': 'Daily Move',
-  'dagzet.uitleg': 'One line about what you did today. Ten seconds, no points, nobody has to approve it.',
+  'dagzet.uitleg': 'One line about what you did today. Ten seconds, no points, nobody has to confirm it.',
   'dagzet.vandaag': 'Today',
   'dagzet.voorbeeld': 'Worked two hours on chapter 3',
   'dagzet.alleen_ik': 'Only me',
@@ -1067,7 +1060,7 @@ export const en: Record<Sleutel, string> = {
   'weekpas.achteraf_niet_ingelogd': 'You aren\'t signed in. Sign in again and try once more.',
   'weekpas.achteraf_buiten_venster': 'The time to protect that week with a week pass has passed. Your week pass is kept for next time.',
   'weekpas.achteraf_weekbelofte': 'A weekly promise of yours covers that week, so a week pass can\'t be used for it.',
-  'weekpas.achteraf_keuring_loopt': 'A weekly goal from that week is still waiting for approval. If it\'s approved, the week counts. If not, you can still use a week pass afterwards, while there\'s time.',
+  'weekpas.achteraf_keuring_loopt': 'A weekly goal from that week is still waiting for confirmation. If it\'s confirmed, the week counts. If not, you can still use a week pass afterwards, while there\'s time.',
   'weekpas.achteraf_week_al_gedekt': 'That week is already protected.',
   'weekpas.achteraf_niet_gemist': 'That week already counts, so you don\'t need a week pass for it.',
   'weekpas.achteraf_geen_weekpas': 'You have no week pass left. A breather for last week is still possible.',
@@ -1083,17 +1076,17 @@ export const en: Record<Sleutel, string> = {
   'voltooiing.dagzet_laden': 'Your Daily Moves couldn\'t be loaded.',
   'voltooiing.invoer': 'Check what you entered.',
 
-  'beoordeling.laden_mislukt': 'The reviews couldn\'t be loaded.',
+  'beoordeling.laden_mislukt': 'The weeks to confirm couldn\'t be loaded.',
   'beoordeling.een_buddy': 'A buddy',
   'beoordeling.vraag_nodig':
     'Add your question. Without one your buddy doesn\'t know what to add.',
-  'beoordeling.al_beoordeeld': 'You\'ve already reviewed this week for your buddy.',
-  'beoordeling.mislukt': 'Reviewing didn\'t work. Refresh the list and try again.',
+  'beoordeling.al_beoordeeld': 'You\'ve already responded to this week of your buddy\'s.',
+  'beoordeling.mislukt': 'That didn\'t work. Refresh the list and try again.',
   'beoordeling.bijdrage_laden': 'Your buddy contribution couldn\'t be loaded.',
 
   'opnieuw.geen_niveau': 'Choose whether you reached the minimum or the stretch goal.',
   'opnieuw.niet_van_jou': 'This weekly goal isn\'t yours.',
-  'opnieuw.al_goedgekeurd': 'This week is already approved. There\'s nothing left to replace.',
+  'opnieuw.al_goedgekeurd': 'This week is already confirmed. There\'s nothing left to replace.',
   'opnieuw.niets_ingediend': 'Nothing has been submitted for this week yet.',
   'opnieuw.notitie_vereist': 'This group asks for a short note when you submit.',
   'opnieuw.bewijs_vereist': 'This group asks for a photo as proof. Send one along.',
@@ -1115,12 +1108,12 @@ export const en: Record<Sleutel, string> = {
   'applaus.fout_not_member': 'You\'re no longer a member of this group.',
   'applaus.fout_eigen': 'You can\'t give yourself applause.',
   'applaus.fout_algemeen': 'Giving applause didn\'t work. Please try again in a moment.',
-  'intrekken.bestaat_niet': 'This approval no longer exists.',
-  'intrekken.niet_van_jou': 'Only you can withdraw your own approval.',
+  'intrekken.bestaat_niet': 'This confirmation no longer exists.',
+  'intrekken.niet_van_jou': 'Only you can withdraw your own confirmation.',
   'intrekken.te_laat':
     'The fifteen minutes to undo this have passed. Ask your buddy to submit the week ' +
     'again if something is off.',
-  'intrekken.al_gedaan': 'You\'ve already withdrawn this approval.',
+  'intrekken.al_gedaan': 'You\'ve already withdrawn this confirmation.',
   'intrekken.mislukt': 'Withdrawing didn\'t work. Please try again in a moment.',
   'intrekken.mislukt_kort': 'Withdrawing didn\'t work.',
 
@@ -1215,7 +1208,7 @@ export const en: Record<Sleutel, string> = {
   'aifout.antwoord_onleesbaar': 'We couldn\'t check whether this goal may go to the AI. Nothing was sent to the AI. Try again later.',
   'aifout.onbekende_soort': 'This request doesn\'t belong to the Goal Coach. Nothing was sent to the AI.',
   'coach.daglimiet': 'The Goal Coach has done enough for you today. It resets tomorrow. In the meantime you can add milestones yourself.',
-  'coach.eyebrow': 'SIX QUESTIONS',
+  'coach.eyebrow': 'Six questions',
   'coach.zes_vragen': 'Six questions, and you may skip every one of them. The more you fill in, the better the milestones fit you, but skipping works fine.',
   'coach.alleen_voor_jou': 'Your answers are only for you and the Goal Coach. Your group never sees them.',
   'coach.bewaren_niet_nodig': 'Saving isn\'t needed to continue; the Goal Coach uses what\'s here.',
@@ -1351,7 +1344,7 @@ export const en: Record<Sleutel, string> = {
   'validatie.quorum_overbodig': 'A number only belongs with a fixed number of confirmations.',
 
   'chat.titel': 'Group chat',
-  'chat.eyebrow': 'GROUP CHAT',
+  'chat.eyebrow': 'Group chat',
   'chat.geen_lid_titel': 'This group isn\'t here, or not for you',
   'chat.geen_lid_tekst': 'You aren\'t a member of this group, or it no longer exists. Ask for a new invite link if you belong here.',
   'chat.ouder_laden': 'Load older',
@@ -1464,7 +1457,7 @@ export const en: Record<Sleutel, string> = {
   'ketting.laden_mislukt': 'The Chain couldn\'t be loaded.',
 
   'weekafsluiting.titel': 'The weekly wrap-up',
-  'weekafsluiting.eyebrow': 'HUDDLE DAY {dag}',
+  'weekafsluiting.eyebrow': 'Huddle day {dag}',
   'weekafsluiting.geen_lid_titel': 'This group isn\'t here, or not for you',
   'weekafsluiting.geen_lid_tekst': 'You aren\'t a member of this group, or it no longer exists. Ask for a new invite link if you belong here.',
   'weekafsluiting.meer_reacties': 'Load more replies',
@@ -1510,7 +1503,7 @@ export const en: Record<Sleutel, string> = {
   'weekafsluiting.leeg':
     'Fill in at least one question. Skipping all three is fine too. Then nothing is saved.',
   'weekafsluiting.reactie_leeg': 'There\'s nothing in your reply yet.',
-  'weekafsluiting.laden_mislukt': 'The week review couldn\'t be loaded.',
+  'weekafsluiting.laden_mislukt': 'The weekly wrap-up couldn\'t be loaded.',
   'weekafsluiting.reacties_laden': 'The replies couldn\'t be loaded.',
   'weekafsluiting.invoer': 'Check what you entered.',
   'weekafsluiting.opslaan_mislukt': 'Saving didn\'t work. Are you still a member of this group?',
@@ -1742,12 +1735,12 @@ export const en: Record<Sleutel, string> = {
   'deadline.bevestiging_nodig':
     'First confirm that you share this goal with this group. Until then your group can\'t see it, so nobody can decide on it.',
   'deadline.geen_beslisser':
-    'You\'re the only member of this group, so nobody can approve this request. Invite someone first, or pick a group with a buddy in it. If you unlink this goal, you can set the date yourself seven days later.',
+    'You\'re the only member of this group, so nobody can agree to this request. Invite someone first, or pick a group with a buddy in it. If you unlink this goal, you can set the date yourself seven days later.',
   'deadline.datum_in_verleden': 'That date is in the past. Pick today or later.',
   'deadline.al_open': 'There\'s already a request for this goal. Wait for that one first.',
   'deadline.bestaat_niet': 'This request no longer exists.',
   'deadline.al_beslist': 'This has already been decided.',
-  'deadline.niet_zelf': 'You can\'t approve your own request.',
+  'deadline.niet_zelf': 'You can\'t agree to your own request.',
   'deadline.datum_onleesbaar':
     'We can\'t read that date. Please pick it again.',
   'deadline.te_veel_verzoeken':
@@ -1836,7 +1829,7 @@ export const en: Record<Sleutel, string> = {
   // Creating a goal — QS8-31
   // ---------------------------------------------------------------------------
   'nieuwdoel.titel': 'New goal',
-  'nieuwdoel.eyebrow': 'ONE GOAL AT A TIME',
+  'nieuwdoel.eyebrow': 'One goal at a time',
   'nieuwdoel.wat': 'What do you want to achieve?',
   'nieuwdoel.wat_hint': 'Concrete enough that someone else can tell whether it worked.',
   'nieuwdoel.wat_voorbeeld': 'Finish my book',
@@ -2185,8 +2178,7 @@ export const en: Record<Sleutel, string> = {
   'archief.kop': 'Archive',
   'archief.terughalen_uitleg': 'The goal returns to your dashboard and to your group overview.',
   'archief.uitleg':
-    'The goal disappears from your dashboard and from group overviews. Your history stays ' +
-    'completely intact: completions, approvals and points. You can always undo this.',
+    'The goal disappears from your dashboard and from group overviews. Your history stays completely intact: completions, confirmations and points. You can always undo this.',
   'archief.terughalen': 'Restore',
   'archief.archiveren': 'Archive',
 
@@ -2269,7 +2261,7 @@ export const en: Record<Sleutel, string> = {
   // Adding a weekly goal, breather and deleting — QS8-43, QS8-82 and QS8-105
   // ---------------------------------------------------------------------------
   'weekcoach.titel': 'Weekly steps',
-  'weekcoach.eyebrow': 'THE GOAL COACH',
+  'weekcoach.eyebrow': 'The goal coach',
   'weekcoach.uitleg':
     'The coach knows your goal "{doel}" and this milestone, and suggests weekly steps that lead there together. Every step comes with a minimum and a stretch goal.',
   'weekcoach.zelfde_tien':
@@ -2449,7 +2441,7 @@ export const en: Record<Sleutel, string> = {
   'zichtbaarheid.beschermd': 'Protected',
   'zichtbaarheid.open': 'Open',
   'zichtbaarheid.beschermd_uitleg':
-    'The group sees the title and progress of what you link, your submitted and approved weeks and your current streak. The app doesn\'t show the group a missed or carried week, unless a member lets the group see more. Then it also sees whether that member has ticked off or submitted something this week, has a breather, or used a week pass after a missed week. It then sees that member’s level and XP too. The group does see a streak that stands at zero. If the group has a leaderboard, everyone can see points there that you earned in this group, but never a missed week or your personal total.',
+    'The group sees the title and progress of what you link, your submitted and confirmed weeks and your current streak. The app doesn\'t show the group a missed or carried week, unless a member lets the group see more. Then it also sees whether that member has ticked off or submitted something this week, has a breather, or used a week pass after a missed week. It then sees that member’s level and XP too. The group does see a streak that stands at zero. If the group has a leaderboard, everyone can see points there that you earned in this group, but never a missed week or your personal total.',
   'zichtbaarheid.open_uitleg':
     'The group also sees what doesn\'t work out: each other’s missed and carried weeks, each other’s best streak, who took part in which week, the leaderboard with points from this group (if the group has one), and which hero last visited whom in the past week. That includes the hero who turns up after a missed week. The group sees the hero who turns up after three quiet days only for those who share it. Only pick this if everyone wants it.',
   'zichtbaarheid.niet_bevestigd': 'Confirm first: this changes what the group sees about other people.',
@@ -2489,11 +2481,11 @@ export const en: Record<Sleutel, string> = {
   'bevestiging.klassement_uitzetten.knop': 'Yes, turn it off',
   // QS8-926 (B66, 0387). Turning it off affects every member; the text also says what never changes (a penalty or weekly
   // promise always needs a buddy).
-  'bevestiging.goedkeuring_uitzetten.titel': 'Turn off buddy approval?',
+  'bevestiging.goedkeuring_uitzetten.titel': 'Turn off buddy confirmation?',
   'bevestiging.goedkeuring_uitzetten.uitleg':
-    'A completion in this group will no longer have to be confirmed by a buddy. Finishing a week yourself then counts straight away for the streak and the points, and counts in the group\'s leaderboard. A penalty or weekly promise doesn\'t fit in such a group: it always needs a buddy. While anyone in the group has one running, you can\'t turn this off. Everyone gets a message in the group chat. You can turn it back on at any time.',
+    'A completion in this group will no longer have to be confirmed by a buddy. Finishing a week yourself then counts straight away for the streak and the points, and counts in the group\'s leaderboard. An agreement or weekly promise doesn\'t fit in such a group: it always needs a buddy. While anyone in the group has one running, you can\'t turn this off. Everyone gets a message in the group chat. You can turn it back on at any time.',
   'bevestiging.goedkeuring_uitzetten.knop': 'Yes, turn it off',
-  'bevestiging.goedkeuring_aanzetten.titel': 'Turn on buddy approval?',
+  'bevestiging.goedkeuring_aanzetten.titel': 'Turn on buddy confirmation?',
   'bevestiging.goedkeuring_aanzetten.uitleg':
     'A completion in this group will have to be confirmed by a buddy again. What was already finished by yourself stays as it is. Everyone gets a message in the group chat.',
   'bevestiging.goedkeuring_aanzetten.knop': 'Yes, turn it on',
@@ -2509,7 +2501,7 @@ export const en: Record<Sleutel, string> = {
   'bevestiging.groep_verbergen.knop': 'Yes, hide it',
   'bevestiging.groep_verlaten.titel': 'Leave this group?',
   'bevestiging.groep_verlaten.uitleg':
-    'Your goal leaves this group and you\'ll no longer be able to open the chat, the week reviews or The Chain here. What you have built up stays: your points, your streak, your completions and the approvals you gave. If your goal is also linked to another group, nothing changes there. You can only come back with a valid invite link.',
+    'Your goal leaves this group and you\'ll no longer be able to open the chat, the weekly wrap-ups or The Chain here. What you have built up stays: your points, your streak, your completions and the confirmations you gave. If your goal is also linked to another group, nothing changes there. You can only come back with a valid invite link.',
   'bevestiging.groep_verlaten.knop': 'Yes, leave this group',
   'bevestiging.weekstart_verzetten.titel': 'Start your week on a different day?',
   'bevestiging.weekstart_verzetten.uitleg':
@@ -2532,7 +2524,7 @@ export const en: Record<Sleutel, string> = {
     'You\'re the last member. The group is archived when you leave, so no group is left without an admin.',
   'bevestiging.groep_archiveren.titel': 'Archive this group?',
   'bevestiging.groep_archiveren.uitleg':
-    'Nobody can do anything in it afterwards: no messages, no week reviews, no new members. Reading still works: the chat and the week reviews stay open to members, and your buddies\u2019 streaks remain correct. As an admin you can bring the group back later.',
+    'Nobody can do anything in it afterwards: no messages, no weekly wrap-ups, no new members. Reading still works: the chat and the weekly wrap-ups stay open to members, and your buddies\u2019 streaks remain correct. As an admin you can bring the group back later.',
   'bevestiging.groep_archiveren.knop': 'Yes, archive this group',
   'beheer.archief_opnieuw': 'After that, everyone chooses again whether the group may see more, and the leaderboard starts over.',
   'beheer.archief_opnieuw_oud': 'After that, everyone chooses again whether the group may see more.',
@@ -2546,12 +2538,12 @@ export const en: Record<Sleutel, string> = {
   'groep.link_gearchiveerd': 'This group has been archived. You can\'t join it.',
   'beheer.heropen_titel': 'Bring the group back',
   'beheer.heropen_uitleg':
-    'This group is in the archive. Bring it back and everyone can post messages, week reviews and goals in it again.',
+    'This group is in the archive. Bring it back and everyone can post messages, weekly wrap-ups and goals in it again.',
   'beheer.heropenen': 'Bring this group back',
   'beheer.melding_heropend': 'The group has been taken out of the archive.',
   'bevestiging.groep_heropenen.titel': 'Bring this group back?',
   'bevestiging.groep_heropenen.uitleg':
-    'The group takes full part again: everyone can write in it, link goals to it and join the week review. Members aren\'t notified, so let them know yourself.',
+    'The group takes full part again: everyone can write in it, link goals to it and join the weekly wrap-up. Members aren\'t notified, so let them know yourself.',
   'bevestiging.groep_heropenen.knop': 'Yes, bring this group back',
   'beheer.melding_gearchiveerd': 'The group has been archived.',
   'zichtbaarheid.onbekend': 'That setting doesn\'t exist.',
@@ -2834,26 +2826,26 @@ export const en: Record<Sleutel, string> = {
   'klassement.onbekend': 'This group no longer exists.',
 
   // The "buddy approval" switch — QS8-926 (B66), RPC from 0387.
-  'goedkeuring.beheer_titel': 'Buddy approval',
-  'goedkeuring.beheer_label': 'Buddy approval',
+  'goedkeuring.beheer_titel': 'Buddy confirmation',
+  'goedkeuring.beheer_label': 'Buddy confirmation',
   'goedkeuring.beheer_aan': 'Is on. A finished week counts once a buddy confirms it.',
   'goedkeuring.beheer_uit': 'Is off. A week you finish yourself counts straight away.',
-  'goedkeuring.melding_aan': 'Buddy approval is now on.',
-  'goedkeuring.melding_uit': 'Buddy approval is now off.',
-  'goedkeuring.telt_meteen': 'Counts straight away: your group doesn\'t ask for approval.',
+  'goedkeuring.melding_aan': 'Buddy confirmation is now on.',
+  'goedkeuring.melding_uit': 'Buddy confirmation is now off.',
+  'goedkeuring.telt_meteen': 'Counts straight away: your group doesn\'t ask for a buddy\'s confirmation.',
   'goedkeuring.zelf_bevestigd': '{wat}: confirmed by yourself',
   'goedkeuring.niet_bevestigd': 'Confirm first that you want this.',
-  'goedkeuring.teamgroep': 'A group that belongs to an organisation always needs a buddy to approve.',
-  'goedkeuring.automatisch': 'A group that was put together automatically always needs a buddy to approve.',
+  'goedkeuring.teamgroep': 'A group that belongs to an organisation always needs a buddy to confirm.',
+  'goedkeuring.automatisch': 'A group that was put together automatically always needs a buddy to confirm.',
   'goedkeuring.gearchiveerd': 'This group is archived. Nothing can be changed there anymore.',
   'goedkeuring.ongewijzigd': 'It was already set like that.',
   'goedkeuring.onbekend': 'This group no longer exists.',
   'goedkeuring.vindbaar':
-    'A group that strangers can find always needs a buddy to approve. Turn off being findable first.',
+    'A group that strangers can find always needs a buddy to confirm. Turn off being findable first.',
   'goedkeuring.straf_loopt':
-    'Someone in this group has a penalty or promise running that relies on a buddy approving. Approval stays on while it runs.',
+    'Someone in this group has an agreement or promise running that relies on a buddy confirming. Confirming stays on while it runs.',
   'goedkeuring.straf_zonder_goedkeuring':
-    'A penalty or promise doesn\'t fit a group where a completion doesn\'t need approval.',
+    'An agreement or promise doesn\'t fit a group where a completion doesn\'t need a buddy\'s confirmation.',
   'uitdaging.kop': 'Challenge',
   'uitdaging.laden': 'Loading the challenge',
   'uitdaging.laden_mislukt': 'The challenge couldn\'t be loaded.',
@@ -2864,7 +2856,7 @@ export const en: Record<Sleutel, string> = {
   'uitdaging.week_van': 'Week {week} of {weken}. Runs through {datum}.',
   'uitdaging.van_tot': 'From {van} through {tot}.',
   'uitdaging.voorbij': 'The challenge is over',
-  'uitdaging.uitslag_volgt': 'Weekly goals still waiting for approval count too. The result is here from {datum}.',
+  'uitdaging.uitslag_volgt': 'Weekly goals still waiting for confirmation count too. The result is here from {datum}.',
   'uitdaging.afgerond': 'The challenge is complete',
   'uitdaging.uitslag_een': '1 weekly goal reached together',
   'uitdaging.uitslag_meer': '{n} weekly goals reached together',
@@ -2938,7 +2930,7 @@ export const en: Record<Sleutel, string> = {
   'groepskaart.a11y': 'Your group: {teller}. {leden}.',
 
   'overzicht.titel': 'Your overview',
-  'overzicht.eyebrow': 'THE PAST TWELVE WEEKS',
+  'overzicht.eyebrow': 'The past twelve weeks',
   'overzicht.open': 'See your overview',
   'overzicht.laden_mislukt': 'Your overview couldn\'t be loaded.',
 
@@ -2973,7 +2965,7 @@ export const en: Record<Sleutel, string> = {
   'overzicht.groep_open': 'Go to your groups',
 
   'vragenlijst.titel': 'A few short questions',
-  'vragenlijst.eyebrow': 'SO THE APP KNOWS YOU',
+  'vragenlijst.eyebrow': 'So the app knows you',
   'vragenlijst.overslaan': 'Go to summary',
   'vragenlijst.volgende': 'Next',
   'vragenlijst.vorige': 'Back',
@@ -3005,7 +2997,7 @@ export const en: Record<Sleutel, string> = {
   'valkuil.motivation_drops': 'Motivation drops after week one',
   'valkuil.motivation_drops.antwoord': 'That\'s what a week pass is for: a missed week doesn\'t cost you your run. And your minimum keeps a mediocre week counting.',
   'valkuil.all_or_nothing': 'All or nothing: one missed day and I stop',
-  'valkuil.all_or_nothing.antwoord': 'That\'s why every weekly goal has a minimum next to its stretch goal. Minimum reached means the week counts — same run, same approval.',
+  'valkuil.all_or_nothing.antwoord': 'That\'s why every weekly goal has a minimum next to its stretch goal. Minimum reached means the week counts — same run, same confirmation.',
   'valkuil.nobody_notices': 'Nobody notices if I stop',
   'valkuil.nobody_notices.antwoord': 'Your week is confirmed by a buddy, not by yourself. That\'s what this app is built around.',
   'valkuil.life_chaotic': 'My life gets chaotic sometimes',
@@ -3062,7 +3054,7 @@ export const en: Record<Sleutel, string> = {
   'ontdek.geen_categorie':
     'First pick what this group is about. Without a topic it can\'t be found.',
   'ontdek.goedkeuring_uit':
-    'A group that can be found always needs a buddy to approve. Turn that back on first.',
+    'A group that can be found always needs a buddy to confirm. Turn that back on first.',
   'ontdek.al_beslist': 'This request has already been decided.',
   'ontdek.ongewijzigd': 'That was already the case.',
   'ontdek.mislukt': 'That didn\'t work. Please try again.',
@@ -3269,7 +3261,7 @@ export const en: Record<Sleutel, string> = {
   'meldingen.ingang_knop': 'View reports',
   'meldingen.ingang_storing': 'We couldn\'t check whether anything is waiting for you.',
   'meldingen.ingang_opnieuw': 'Try again',
-  'meldingen.leeg_titel': 'Nothing to review',
+  'meldingen.leeg_titel': 'Nothing reported',
   'meldingen.leeg_tekst': 'No report is open. When one comes in, it shows up here.',
   'meldingen.over': 'About {naam}',
   'meldingen.in_groep': 'In {groep}',
@@ -3706,7 +3698,7 @@ export const en: Record<Sleutel, string> = {
   'organisatie.archiveren_titel':
     'Archive {naam}?',
   'organisatie.archiveren_uitleg':
-    'You can\'t undo this. After that:\n- The organisation disappears for everyone, including you. The code stops working.\n- The teams move to the archive. Members can still read back the chat and the weekly reviews, but can\'t do anything in them.\n- Running team goals stop. A completion that\'s still waiting for approval lapses, and no team bonus is given for it.\n- Everyone’s own share stays their own goal and can be linked to a buddy group.\n- Points already earned stay.\nEvery team gets a message that you archived the organisation.',
+    'You can\'t undo this. After that:\n- The organisation disappears for everyone, including you. The code stops working.\n- The teams move to the archive. Members can still read back the chat and the weekly wrap-ups, but can\'t do anything in them.\n- Running team goals stop. A completion that\'s still waiting for confirmation lapses, and no team bonus is given for it.\n- Everyone’s own share stays their own goal and can be linked to a buddy group.\n- Points already earned stay.\nEvery team gets a message that you archived the organisation.',
   'organisatie.archiveren_bevestig':
     'Yes, archive {naam}',
   'organisatie.archiveren_mislukt':
@@ -3714,7 +3706,7 @@ export const en: Record<Sleutel, string> = {
   'organisatie.gearchiveerd_melding':
     'The organisation has been archived. The teams are in the archive.',
   'teamdoel.los_aandeel':
-    'The team goal this goal belonged to has been archived. Your goal and your weeks stay yours. Link it to a buddy group below, and a buddy can approve your weeks again.',
+    'The team goal this goal belonged to has been archived. Your goal and your weeks stay yours. Link it to a buddy group below, and a buddy can confirm your weeks again.',
   'organisatie.laatste_beheerder':
     'You\'re the only admin of this organisation, so you can\'t leave it yet. First make another member an admin with the three-dot button next to their name; then you can leave. If the organisation is stopping, archive it instead.',
   'organisatie.verwijder_waarschuwing':
@@ -3744,7 +3736,7 @@ export const en: Record<Sleutel, string> = {
     'Show more team goals',
   // QS8-883: het label in de lijst met teamdoelen (0365). Noemt niemand.
   'teamdoel.wacht_op_goedkeuring':
-    'Awaiting approval',
+    'Awaiting confirmation',
   'teamdoel.meer_mislukt':
     'Loading more team goals failed. Try again.',
   'teamdoel.aanmaken_knop':
@@ -3829,7 +3821,7 @@ export const en: Record<Sleutel, string> = {
   'teamdoel.afronden_kop':
     'Complete',
   'teamdoel.afronden_uitleg':
-    'Is the team goal done? Request completion. A teammate approves it; you can\'t approve your own request.',
+    'Is the team goal done? Request completion. A teammate confirms it; you can\'t confirm your own request.',
   'teamdoel.afronden_bonus':
     'Everyone with a linked share at completion gets 2 points once, at most once per quarter.',
   'teamdoel.afronden_aanvragen':
@@ -3839,21 +3831,21 @@ export const en: Record<Sleutel, string> = {
   'teamdoel.afronden_gevraagd':
     'You requested completion.',
   'teamdoel.afronden_wacht':
-    'A teammate approves it. You can\'t approve your own request. Then the team goal is completed.',
+    'A teammate confirms it. You can\'t confirm your own request. Then the team goal is completed.',
   'teamdoel.afronden_ander':
     'A teammate asks to complete this team goal.',
   'teamdoel.afronden_definitief':
-    'If you approve, the team goal is completed. This is final.',
+    'If you confirm, the team goal is completed. This is final.',
   'teamdoel.afronden_goedkeuren':
-    'Approve completion',
+    'Confirm completion',
   'teamdoel.afronden_bevestig_titel':
     'Complete the team goal?',
   'teamdoel.afronden_bevestig_uitleg':
-    'After your approval the team goal is completed for the whole team. This can\'t be undone.',
+    'After your confirmation the team goal is completed for the whole team. This can\'t be undone.',
   'teamdoel.afronden_bevestig_knop':
-    'Approve and complete',
+    'Confirm and complete',
   'teamdoel.afronden_eigen':
-    'This is your own request. A teammate approves it, not you.',
+    'This is your own request. A teammate confirms it, not you.',
   'teamdoel.afronden_niet_actief':
     'This team goal is no longer running. Only a running team goal can be completed.',
   'teamdoel.afronden_al_gevraagd':
@@ -3863,19 +3855,19 @@ export const en: Record<Sleutel, string> = {
   'teamdoel.afronden_mislukt':
     'Requesting completion failed. Try again.',
   'teamdoel.goedkeuren_mislukt':
-    'Approving failed. Try again.',
+    'Confirming failed. Try again.',
   'teamdoel.afgerond_kop':
     'Completed',
   'teamdoel.afgerond_tekst':
     'The team has completed this team goal.',
   'teamdoel.afgerond_uitleg':
-    'A teammate approved the completion.',
+    'A teammate confirmed the completion.',
   'teamdoel.intrekken':
     'Withdraw request',
   'teamdoel.intrekken_titel':
     'Withdraw the request?',
   'teamdoel.intrekken_uitleg':
-    'Your teammates can then no longer approve the completion. You can request it again later.',
+    'Your teammates can then no longer confirm the completion. You can request it again later.',
   'teamdoel.intrekken_knop':
     'Withdraw',
   'teamdoel.intrekken_niet_eigen':
@@ -4006,7 +3998,7 @@ export const en: Record<Sleutel, string> = {
 
   // Zelf een notitie of foto van één week delen (QS8-962).
   'delen.kop': 'Share with your group',
-  'delen.uitleg': 'You share nothing by default. If you turn something on, the group sees it for 7 days, once your week is approved.',
+  'delen.uitleg': 'You share nothing by default. If you turn something on, the group sees it for 7 days, once your week is confirmed.',
   'delen.gevoelig': 'This goal is about your health or an addiction. Whatever you turn on here, the members of that group read and see.',
   'delen.meer_laden': 'Load more',
   'delen.met': 'With {groep}',
@@ -4041,7 +4033,7 @@ export const en: Record<Sleutel, string> = {
   // Toestemming per lid (QS8-925). Elk punt hieronder hoort bij tekstversie 1; een nieuw oppervlak is een nieuwe versie.
   'toestemming.titel': 'Can this group see more of you?',
   'toestemming.titel_standaard': 'What this group will see of you',
-  'toestemming.lijst_inleiding': 'The others in your group will see this. It arrives in the app step by step:',
+  'toestemming.lijst_inleiding': 'The others in your group see this:',
   'toestemming.punt_week': 'From now on your group sees whether you have ticked off or submitted something this week, or not yet. What you did earlier this week doesn\'t count here.',
   'toestemming.punt_pauze': 'whether you have a breather, and whether a week pass was used. A week pass shows your group that you missed a week',
   'toestemming.punt_reeks': 'your streak, also when it drops, and your level and XP. Those count all your goals, including goals this group can\'t see. Team goals from your work don\'t count there',
@@ -4069,6 +4061,6 @@ export const en: Record<Sleutel, string> = {
   'toestemming.opslaan_mislukt': 'Your answer wasn\'t saved. Try again.',
   'toestemming.te_vaak': 'You have switched this too often today. You can again tomorrow.',
   'toestemming.niet_hier': 'That isn\'t possible in this group.',
-  'zichtbaarheid.beschermd_uitleg_ruim': 'The group sees the title and progress of what you link, your submitted and approved weeks and your current streak. It also sees whether you have done something this week, whether you have a breather, whether a week pass was used after a missed week and whether your streak drops; the group does see a streak that stands at zero. It sees your level and XP too. The app sends no message about a missed week. If the group has a leaderboard, everyone sees the points you earned in this group from the moment you share this, never your personal total.',
-  'koppel.uitleg_beschermd_ruim': 'Until you link something, nobody here sees what you\'re working on. Linking shares the title, minimum and stretch goal, your milestone progress, your submitted and approved weeks, whether you have ticked off or submitted something this week, whether you have a breather, whether a week pass was used after a missed week, and your current streak. The group does see a streak that stands at zero. It then sees your level and XP too. If the group has a leaderboard, the points you earn in this group are on it for as long as you share this. Your notes and photos only while a week is waiting for a verdict, or when you share one yourself. Not your personal total. You can always undo it.',
+  'zichtbaarheid.beschermd_uitleg_ruim': 'The group sees the title and progress of what you link, your submitted and confirmed weeks and your current streak. It also sees whether you have done something this week, whether you have a breather, whether a week pass was used after a missed week and whether your streak drops; the group does see a streak that stands at zero. It sees your level and XP too. The app sends no message about a missed week. If the group has a leaderboard, everyone sees the points you earned in this group from the moment you share this, never your personal total.',
+  'koppel.uitleg_beschermd_ruim': 'Until you link something, nobody here sees what you\'re working on. Linking shares the title, minimum and stretch goal, your milestone progress, your submitted and confirmed weeks, whether you have ticked off or submitted something this week, whether you have a breather, whether a week pass was used after a missed week, and your current streak. The group does see a streak that stands at zero. It then sees your level and XP too. If the group has a leaderboard, the points you earn in this group are on it for as long as you share this. Your notes and photos only while a week is waiting for a verdict, or when you share one yourself. Not your personal total. You can always undo it.',
 };

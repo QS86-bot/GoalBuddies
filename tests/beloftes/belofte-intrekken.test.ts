@@ -196,7 +196,7 @@ describe('het woord, in beide talen', () => {
   // en de oude melding "Dit commitment is al in werking getreden" bestaat niet meer.
   it('de oude melding "in werking getreden" is weg, ook voor de doelstraf (QS8-814)', () => {
     expect(Object.values(nl).join('\n')).not.toMatch(/al in werking getreden en kan niet meer/);
-    expect(nl['straf.fout.al_afgegaan']).toMatch(/^Deze straf /);
+    expect(nl['straf.fout.al_afgegaan']).toMatch(/^Deze afspraak /);
   });
 });
 
