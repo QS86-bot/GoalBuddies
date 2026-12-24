@@ -1,12 +1,26 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 
 import { reportError } from '../../lib/observability';
 import { apparaatTijdzone } from '../../shared/time';
 
 import { useProfiel } from './ProfielProvider';
-import { moetSynchroniseren } from './tijdzonesync-regel';
+import { sessieGeheugen, teSchrijvenZone } from './tijdzonesync-regel';
 import { updateProfiel } from './profile';
 import { useSession } from './SessionProvider';
+
+/**
+ * Eén geheugen voor de hele sessie, buiten de component: het overleeft een remount, en op het
+ * web via `sessionStorage` ook een volle paginalading — QS8-1080, zie `sessieGeheugen()`.
+ */
+const GEHEUGEN = sessieGeheugen(webSessieopslag());
+
+function webSessieopslag(): Pick<Storage, 'getItem' | 'setItem'> | null {
+  try {
+    return typeof globalThis.sessionStorage === 'undefined' ? null : globalThis.sessionStorage;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * De tijdzone van het profiel volgt het apparaat — QS8-472.
@@ -44,54 +58,32 @@ import { useSession } from './SessionProvider';
  *    is dat de gebruiker een andere week te zien krijgt. Rij in
  *    `docs/ENGINEER-REVIEW.md`.
  *
- * ⚠️⚠️ **De ref is de grendel tegen een schrijflus.** Zou de server de zone
+ * ⚠️⚠️ **Het geheugen is de grendel tegen een schrijflus** (tot QS8-1080 een ref, die één
+ *    paginalading leefde). Zou de server de zone
  *    anders terugschrijven dan wij aanboden — een normalisatie, een CHECK die
  *    iets bijstelt — dan blijft de voorwaarde hieronder waar en schrijft dit
  *    effect bij elke render opnieuw. Eén poging per zone, en een mislukte poging
  *    telt óók: anders is een structureel falende schrijfactie een oneindige lus
- *    tegen PostgREST. Zonder deze ref is dit geen hulpmiddel maar een
+ *    tegen PostgREST. Zonder dit geheugen is dit geen hulpmiddel maar een
  *    verkeersgenerator.
  */
 export function useTijdzoneSync(): void {
   const { userId } = useSession();
   const { profiel, zetProfiel } = useProfiel();
 
-  /**
-   * De zone die we al geprobeerd hebben, mét voor wie.
-   *
-   * ⚠️⚠️ **De `userId` erbij is een gemeten bevinding uit de security-review van
-   *    QS8-472.** Hier stond alleen de zone, met een comment dat beweerde dat het
-   *    "voor deze gebruiker" was — en dat was niet zo: `Tijdzonewacht` hangt in
-   *    `RootLayout` en demonteert nooit, want `SessionProvider` vervangt alleen de
-   *    sessie. 📏 Gevolg op een gedeeld toestel: A logt in, de wacht schrijft zijn
-   *    zone en zet de ref; A logt uit, B logt in met een ándere zone in zijn
-   *    profiel — en de wacht sloeg over. B zat die sessie vast in A's zone, en er
-   *    is geen veld meer om dat recht te zetten.
-   */
-  const geprobeerd = useRef<{ readonly userId: string; readonly zone: string } | null>(null);
-
   useEffect(() => {
     if (!userId || profiel === null) return undefined;
 
-    // ⚠️ **Het geladen profiel moet van déze gebruiker zijn.** `ProfielProvider`
-    //    laat bij een accountwissel de oude rij staan tot de nieuwe binnen is —
-    //    met opzet, zodat de app niet knippert — dus er is een venster waarin
-    //    `userId` al B is en `profiel` nog van A. Een besluit dat in dat venster
-    //    op `profiel.tz` van A leunt, is een besluit over de verkeerde rij.
-    if (profiel.id !== userId) return undefined;
+    // ⚠️ De toets op `profiel.id`, de vergelijking en het onthouden staan in
+    //    `teSchrijvenZone()`, zodat ze zonder React te toetsen zijn. Het geheugen is per
+    //    gebruiker: de bevinding uit de security-review van QS8-472 (een gedeeld toestel,
+    //    A's poging mag B niet overslaan) geldt onverkort.
+    const zone = teSchrijvenZone({ userId, profiel, apparaat: apparaatTijdzone(), geheugen: GEHEUGEN });
+    if (zone === null) return undefined;
 
-    const apparaat = apparaatTijdzone();
-    const eerder = geprobeerd.current;
-    const alGeprobeerd = eerder !== null && eerder.userId === userId ? eerder.zone : null;
-
-    if (!moetSynchroniseren({ opgeslagen: profiel.tz, apparaat, geprobeerd: alGeprobeerd })) {
-      return undefined;
-    }
-
-    geprobeerd.current = { userId, zone: apparaat };
     let levend = true;
 
-    updateProfiel(userId, { tz: apparaat })
+    updateProfiel(userId, { tz: zone })
       .then((uitkomst) => {
         if (!levend) return;
         if (uitkomst.ok) {
