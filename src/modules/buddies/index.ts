@@ -366,6 +366,14 @@ export {
   type PorbaarLid,
   type PorUitkomst,
 } from './porren';
+export {
+  beantwoordPor,
+  fetchMijnPorantwoorden,
+  PORANTWOORDEN,
+  type AntwoordUitkomst,
+  type MijnPorantwoord,
+  type Porantwoord,
+} from './porantwoord';
 export { deelPrestatie, leesDeelUitslag, type DeelUitslag } from './prestatie-delen';
 export {
   groepeerKlassementen,
@@ -400,3 +408,11 @@ export {
   type UitnodigReden,
   type UitnodigUitkomst,
 } from './profiel-uitnodiging';
+export { fetchPrivacystanden, type GroepPrivacy } from './privacy-api';
+export {
+  privacyregels,
+  REGELS as PRIVACYREGELS,
+  samenvattingVoor,
+  ZICHTBAAR as PRIVACY_ZICHTBAAR,
+  type Privacystand,
+} from './privacyregels';

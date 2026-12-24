@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useSession } from '@/modules/auth';
-import { fetchMijnPorren, zetPorrenGezien, type MijnPor } from '@/modules/buddies';
+import { beantwoordPor, fetchMijnPorren, PORANTWOORDEN, zetPorrenGezien, type MijnPor, type Porantwoord } from '@/modules/buddies';
 import { t } from '@/shared/i18n';
 import { space } from '@/shared/theme';
-import { Avatar, Blokfout, Body, Button, Caption, Card, useAsync } from '@/shared/ui';
+import { Avatar, Blokfout, Body, Button, Caption, Card, Knoppenrij, useAsync } from '@/shared/ui';
+
+import { PorAntwoorden } from './PorAntwoorden';
 
 /**
  * De porren die jij kreeg — QS8-928. Alleen de ontvanger ziet dit.
@@ -19,6 +21,15 @@ import { Avatar, Blokfout, Body, Button, Caption, Card, useAsync } from '@/share
  *    `userId`; deze niet.
  */
 export function PorKaart() {
+  return (
+    <>
+      <OntvangenPorren />
+      <PorAntwoorden />
+    </>
+  );
+}
+
+function OntvangenPorren() {
   const { userId } = useSession();
   const { data, error, herlaad } = useAsync(
     () => (userId === null ? Promise.resolve<readonly MijnPor[]>([]) : fetchMijnPorren()),
@@ -58,18 +69,59 @@ export function PorKaart() {
   );
 }
 
+/**
+ * Eén por, met de twee antwoorden van K40 (QS8-1066, besluit Quinten 24-12-2026). Beide zijn positief en vast; er is geen
+ * vrije tekst, dus een antwoord kan geen tegenslag vertellen. Alleen de gever ziet het.
+ */
 function Regel({ por }: { readonly por: MijnPor }) {
+  const [verstuurd, setVerstuurd] = useState(false);
+  const [bezig, setBezig] = useState(false);
+  const [fout, setFout] = useState<string | null>(null);
+
+  async function antwoord(a: Porantwoord) {
+    setBezig(true);
+    setFout(null);
+    const uitkomst = await beantwoordPor(por.id, a);
+    setBezig(false);
+    if (uitkomst.ok) setVerstuurd(true);
+    else setFout(uitkomst.melding);
+  }
+
   return (
-    <View style={styles.regel}>
-      <Avatar name={por.display_name} url={por.avatar_url} size={32} />
-      <View style={styles.tekst}>
-        <Body>{t('porren.ontvangen', { naam: por.display_name })}</Body>
+    <View style={styles.blok}>
+      <View style={styles.regel}>
+        <Avatar name={por.display_name} url={por.avatar_url} size={32} />
+        <View style={styles.tekst}>
+          <Body>{t('porren.ontvangen', { naam: por.display_name })}</Body>
+        </View>
       </View>
+      {verstuurd ? (
+        <Caption>{t('porren.antwoord_verstuurd')}</Caption>
+      ) : (
+        <>
+          <Knoppenrij>
+            {PORANTWOORDEN.map((a) => (
+              <Button
+                key={a}
+                variant="secundair"
+                disabled={bezig}
+                accessibilityLabel={t('porren.antwoord_label', { naam: por.display_name, antwoord: t(`porren.antwoord.${a}`) })}
+                onPress={() => void antwoord(a)}
+              >
+                {t(`porren.antwoord.${a}`)}
+              </Button>
+            ))}
+          </Knoppenrij>
+          <Caption>{t('porren.antwoord_uitleg', { naam: por.display_name })}</Caption>
+        </>
+      )}
+      {fout === null ? null : <Caption danger>{fout}</Caption>}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  blok: { gap: space.blokGap / 2 },
   regel: { flexDirection: 'row', alignItems: 'center', gap: space.blokGap },
   tekst: { flex: 1 },
 });

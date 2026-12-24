@@ -73,6 +73,7 @@ vi.mock('@/schermen/groep', async () => ({
   GroepstakenKaart: () => null,
   KlassementNiemand: () => null,
   KlassementUitnodiging: () => null,
+  NuBlok: ({ children }: { children?: unknown }) => children,
   ToestemmingVraag: () => null,
   UitdagingBanner: () => null,
   groepInhoud: () => [],

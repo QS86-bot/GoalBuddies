@@ -5,7 +5,7 @@ import { useSession } from '@/modules/auth';
 import { heeftActiefDoel } from '@/modules/goals';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { toonDatum, type IsoDate } from '@/shared/time';
-import { AsyncView, Body, Button, Caption, Card, Kaartkop, Pictogramknop, Sectie, useAsync } from '@/shared/ui';
+import { AsyncView, Body, Button, Caption, Card, Kaartkop, Pictogramknop, reeksVoorWeek, Sectie, useAsync } from '@/shared/ui';
 
 import { useBevestigingen } from './Bevestigd';
 import { GEEN_DAGEN } from './constanten';
@@ -91,6 +91,7 @@ export function KaartenLijst({ v }: { readonly v: Gegevens }) {
             <WeekdoelKaart
               key={weekdoel.id}
               weekdoel={weekdoel}
+              reeks={reeksVoorWeek(v.standen.get(weekdoel.goal_id), weekdoel.cycle_start_date)}
               categorie={v.doelcategorieen.get(weekdoel.goal_id) ?? ''}
               mijlpaaltip={v.mijlpaaltips?.get(weekdoel.goal_id) ?? null}
               afgevinkteDagen={v.afvinkingen?.get(weekdoel.id) ?? GEEN_DAGEN}

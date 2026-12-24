@@ -20,7 +20,7 @@ import { nl } from '../../src/shared/i18n/nl';
  *   A  `...(stand.helden ? ... : [])` in `inhoud.ts` altijd laten tonen -> rood: 'geen helden zonder open groep'
  *   B  `helden: s.groep.zichtbaarheid === 'open'` in de pagina op `true` -> rood: 'de pagina geeft open door'
  *   F  `klassement:` in de pagina weer aan `s.groep.zichtbaarheid === 'open'` hangen -> rood: 'klassement hangt aan de lijst'
- *   C  `'groepdetail.gesprek'` uit de helper halen -> rood: 'elk genoemd onderdeel staat op de pagina' (volledigheid)
+ *   C  `'groepdetail.nu_kop'` uit de helper halen (QS8-1066: was `groepdetail.gesprek`) -> rood: 'elk genoemd onderdeel staat op de pagina' (volledigheid)
  *   D  `groepdetail.titel_naam` uit de kop halen -> rood: 'kop'
  *   E  `&& !isTeamgroep(s.groep)` bij de rij weg -> rood: 'een teamgroep is nooit open'
  *   G  `isTeamgroep(s.groep) ? null :` voor `GroepstakenKaart` weg -> rood: 'een teamgroep krijgt geen kaart …'
@@ -32,16 +32,16 @@ describe('Groepspagina: de rij noemt wat er in deze groep staat', () => {
     const rij = groepInhoud({ klassement: false, helden: false, kanUitnodigen: true, dagzetten: false });
     expect(rij).not.toContain('klassement.kop');
     expect(rij).not.toContain('groepshelden.kop');
-    expect(rij).toEqual(['ketting.kop', 'groepskaart.uitnodigen', 'groepscherm.wie_meedoen', 'groepdetail.gesprek']);
+    expect(rij).toEqual(['groepdetail.nu_kop', 'ketting.kop', 'groepskaart.uitnodigen', 'groepscherm.wie_meedoen']);
   });
 
   it('beschermd mét klassement (A57): het klassement staat er en de helden niet', () => {
     expect(groepInhoud({ klassement: true, helden: false, kanUitnodigen: true, dagzetten: false })).toEqual([
+      'groepdetail.nu_kop',
       'ketting.kop',
       'groepskaart.uitnodigen',
       'groepscherm.wie_meedoen',
       'klassement.kop',
-      'groepdetail.gesprek',
     ]);
   });
 
@@ -53,12 +53,12 @@ describe('Groepspagina: de rij noemt wat er in deze groep staat', () => {
 
   it('open met klassement: beide staan er, in de volgorde waarin de kaarten op de pagina staan', () => {
     expect(groepInhoud({ klassement: true, helden: true, kanUitnodigen: true, dagzetten: false })).toEqual([
+      'groepdetail.nu_kop',
       'ketting.kop',
       'groepskaart.uitnodigen',
       'groepscherm.wie_meedoen',
       'klassement.kop',
       'groepshelden.kop',
-      'groepdetail.gesprek',
     ]);
   });
 
@@ -71,18 +71,22 @@ describe('Groepspagina: de rij noemt wat er in deze groep staat', () => {
     for (const sleutel of alle) {
       // Geen eigen kop op de pagina: Uitnodigen is de knop in de Groepskaart (een andere component), en de kop van
       // de Ketting tekent `Ketting`.
-      if (['groepskaart.uitnodigen', 'ketting.kop', 'dagzet.groep_kop'].includes(sleutel)) continue;
+      if (['groepskaart.uitnodigen', 'ketting.kop', 'dagzet.groep_kop', 'groepdetail.nu_kop'].includes(sleutel)) continue;
       expect(pagina, sleutel).toMatch(new RegExp(`t\\('${sleutel.replace('.', '\\.')}'\\)`));
     }
     // Volledigheid: de koppen die de pagina zelf tekent staan alle in de rij.
-    for (const kop of ['groepscherm.wie_meedoen', 'groepdetail.gesprek', 'klassement.kop', 'groepshelden.kop']) {
+    for (const kop of ['groepscherm.wie_meedoen', 'groepdetail.nu_kop', 'klassement.kop', 'groepshelden.kop']) {
       expect(alle, kop).toContain(kop);
     }
+    // QS8-1066 (K34): de kop "Nu" tekent `NuBlok`, en de pagina tekent `NuBlok` vóór De Ketting.
+    const nu = zonderCommentaar(readFileSync(join(__dirname, '../../src/schermen/groep/NuBlok.tsx'), 'utf8'));
+    expect(nu).toMatch(/t\('groepdetail\.nu_kop'\)/);
+    expect(pagina).toMatch(/<NuBlok[\s\S]*?<Ketting /);
   });
 
   it('de Dagzetten staan in de rij als er een gedeeld is, op de plek van de kaart, en anders nergens (QS8-956)', () => {
     expect(groepInhoud({ klassement: true, helden: false, kanUitnodigen: false, dagzetten: true })).toEqual([
-      'ketting.kop', 'groepscherm.wie_meedoen', 'dagzet.groep_kop', 'klassement.kop', 'groepdetail.gesprek',
+      'groepdetail.nu_kop', 'ketting.kop', 'groepscherm.wie_meedoen', 'dagzet.groep_kop', 'klassement.kop',
     ]);
     expect(pagina).toMatch(/dagzetten: s\.dagzetten\.staat === 'ok' && s\.dagzetten\.pagina\.rijen\.length > 0/);
     expect(pagina).toMatch(/wie_meedoen[\s\S]*?<GroepsDagzetten[\s\S]*?<KlassementUitnodiging/);

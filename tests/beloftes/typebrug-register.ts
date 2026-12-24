@@ -89,6 +89,11 @@ export const BRUGGEN: readonly Brug[] = [
     sleutel: 'nodig_uit_voor_groep',
     reden: 'migratie 0442 (QS8-1065) staat nog niet op productie',
   },
+  {
+    pad: 'src/modules/buddies/porantwoord.ts',
+    sleutel: 'beantwoord_por',
+    reden: 'migratie 0439 (QS8-1066, K40) staat nog niet op productie; een antwoord op een por',
+  },
 ];
 
 /**

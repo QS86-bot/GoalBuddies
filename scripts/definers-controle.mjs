@@ -713,6 +713,13 @@ const LEESREGISTER = new Map([
       '`tests/rls/porren.test.ts`: de gever en een groepsgenoot krijgen nul rijen.',
   ],
   [
+    'mijn_porantwoorden',
+    'Poort: `p.gever_id = auth.uid()` (QS8-1066, 0439), met dezelfde filters als `mijn_porren`: actief lidmaatschap van ' +
+      'gever en ontvanger, het ja van de ontvanger, zijn por-schakelaar en geen blokkade. Geeft de gever alleen het ' +
+      'antwoord (ik_ga_ervoor of bedankt), geen tijdstip; er is geen parameter. Een antwoord zegt iets positiefs en ' +
+      'niets over iemands week. `tests/rls/porantwoord.test.ts`: de ontvanger en een groepsgenoot krijgen niets.',
+  ],
+  [
     'mag_open_week_zien',
     'Poort: `lid_deelt_met_groep()` in dezelfde open groep (QS8-969, 0420). Geeft een boolean over een week-id, alleen ' +
       '`true` bij een week op `todo` van wie voor die groep ja zei. `false` zegt niet wie geen ja gaf. ' +

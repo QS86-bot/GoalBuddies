@@ -314,6 +314,16 @@ export function cyclesUntil(clock: UserClock, deadline: IsoDate, at: Date): numb
 }
 
 /**
+ * De huddledag die een nieuwe groep krijgt als niemand iets anders kiest: je eigen week-startdag — QS8-1066 (K37).
+ *
+ * ⚠️ Dezelfde dagnummering (0 = zondag) voor beide klokken, dus geen omrekening. Hij staat hier en niet in het
+ *    scherm, omdat domeinregel 1 zegt dat geen component zelf bepaalt welke dag een week begint.
+ */
+export function standaardHuddledag(clock: Pick<UserClock, 'weekStartDay'>): Weekday {
+  return clock.weekStartDay;
+}
+
+/**
  * Hoeveel dagen er nog in deze week zitten, vandaag meegeteld — QS8-1062. Op de laatste dag is dat 1; een dag na
  * het einde 0.
  */
