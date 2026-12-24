@@ -4,8 +4,9 @@ import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 /**
- * De taakbalk staat bovenaan, staat overal, en de veilige zone wordt één keer
- * geteld — QS8-246, herzien bij QS8-437.
+ * De taakbalk staat overal en de veilige zone wordt één keer geteld — QS8-246, herzien bij QS8-437 en bij
+ * K01 (QS8-1062): de balk staat smal onderaan en niet meer bovenaan (besluit Quinten 24-12-2026). De
+ * bestandsnaam bleef; hij staat in andere registers. De onderrand toetst `tests/render/onderbalk-qs8-1062.test.ts`.
  *
  * ⚠️⚠️ **Wat hier veranderde, en waarom de oude helft wég moest in plaats van
  *    mee te verhuizen.** Tot 12-09-2026 tekende de navigator de balk en telde
@@ -34,8 +35,7 @@ import { describe, expect, it } from 'vitest';
  *   A  een tweede `useSafeAreaInsets()` in een scherm zetten
  *      -> 1 rood: 'telt precies één plek de veilige bovenrand'
  *   B  `<Taakbalk />` uit `Screen.tsx` halen
- *      -> 2 rood: 'tekent Screen de balk, want dat is wat élk scherm rendert'
- *                 en 'zet de balk buiten de ScrollView'
+ *      -> rood: 'tekent Screen de balk, want dat is wat élk scherm rendert'
  *   C  `tabBar={() => null}` uit de navigator halen
  *      -> 1 rood: 'tekent de navigator zijn eigen balk niet meer'
  *
@@ -45,9 +45,6 @@ import { describe, expect, it } from 'vitest';
  *    mét haakje. **Een mutatie die de grendel niet raakt, meet de grendel niet**,
  *    en dat is niet hetzelfde als een grendel die niet werkt.
  *
- * ⚠️ Dat B er twee omgooit is geen slordigheid: de tweede test leest de bron
- *    ná `<Taakbalk />`, dus zonder die regel heeft hij niets om te lezen. Het
- *    staat hier zodat de volgende meting weet wat hij mag verwachten.
  */
 
 const WORTEL = join(__dirname, '..', '..');
@@ -125,7 +122,9 @@ describe('de taakbalk hoort bij het scherm en niet bij de navigator', () => {
    *    Dit is de variant zonder kapot onderdeel.
    */
   it('tekent Screen de balk, want dat is wat élk scherm rendert', () => {
+    // Breed links van de inhoud, smal eronder (K01).
     expect(scherm).toContain('<Taakbalk />');
+    expect(scherm).toContain('<Taakbalk onderruimte={insets.bottom} />');
   });
 
   /**
@@ -139,12 +138,12 @@ describe('de taakbalk hoort bij het scherm en niet bij de navigator', () => {
   });
 
   /** ⚠️ De scheidingslijn hoort aan de kant waar de inhoud begint. */
-  it('zet de scheidingslijn onder de balk en niet erboven', () => {
+  it('zet de scheidingslijn boven de balk en niet eronder', () => {
     const balk = bronZonderCommentaar(join(WORTEL, 'src', 'shared', 'ui', 'Taakbalk.tsx'));
 
-    expect(balk).toContain('borderBottomColor');
-    expect(balk, 'boven met een lijn bovenaan is een streep tegen de statusbalk').not.toContain(
-      'borderTopColor',
+    expect(balk).toContain('borderTopColor');
+    expect(balk, 'onderin met een lijn onderaan is een streep tegen de veegbalk').not.toContain(
+      'borderBottomColor',
     );
   });
 
@@ -153,7 +152,9 @@ describe('de taakbalk hoort bij het scherm en niet bij de navigator', () => {
    *    hem nodig hebt: onderaan een lang scherm.
    */
   it('zet de balk buiten de ScrollView', () => {
-    const naBalk = scherm.slice(scherm.indexOf('<Taakbalk />'));
-    expect(naBalk, 'de balk hoort vóór de scrollende romp te staan').toContain('{romp}');
+    const scroll = scherm.slice(scherm.indexOf('<ScrollView'), scherm.indexOf('</ScrollView>'));
+    expect(scroll.length).toBeGreaterThan(0);
+    expect(scroll, 'de balk mag niet meescrollen').not.toContain('<Taakbalk');
+    expect(scherm.indexOf('{romp}')).toBeLessThan(scherm.lastIndexOf('<Taakbalk '));
   });
 });

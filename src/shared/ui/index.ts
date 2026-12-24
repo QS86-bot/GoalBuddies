@@ -59,7 +59,8 @@ export { QrCode } from './QrCode';
 export { Groepskaart } from './Groepskaart';
 export { BEWIJSFOTO_TEKSTEN, CHATFOTO_TEKSTEN, Foto, type FotoProps } from './Foto';
 export { CHATDOC_TEKSTEN, Document, type DocumentProps } from './Document';
-export { DoelStandKaart } from './DoelStandKaart';
+export { DoelStandKaart, DoelWeekpas } from './DoelStandKaart';
+export { HeldEmbleem } from './HeldEmbleem';
 export { AdempauzeRoute, adempauzeRouteTekst, type AdempauzeRouteProps } from './AdempauzeRoute';
 export { EmptyState } from './EmptyState';
 export { Field } from './Field';
@@ -67,6 +68,7 @@ export { OntdekGroepKaart, type OntdekGroepKaartGegevens } from './OntdekGroepKa
 export { Ketting } from './Ketting';
 export { FloorCeiling } from './FloorCeiling';
 export { Meldpaneel, type MeldpaneelProps } from './Meldpaneel';
+export { MeridianEmbleem } from './MeridianEmbleem';
 export { MemberRow } from './MemberRow';
 export { MilestoneProgress } from './MilestoneProgress';
 export { Opkomst } from './Opkomst';

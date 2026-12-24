@@ -21,6 +21,7 @@ import { renderScherm, ruimAllesOp } from './scherm';
  *       en "één keer per paginalading" rood (3).
  *    R. de tekst van de melding in `app/aanmelden.tsx` leeg → "een gebruikte link" en "één keer" rood (2).
  *    S. de tekst van de melding in `app/onboarding/uitleg.tsx` leeg → "een geslaagde bevestiging" rood (1).
+ *    W. de melding uit `app/welkom.tsx` weg → "/welkom, waar de routewacht je heen stuurt" rood (1).
  *    V. in `app/onboarding/uitleg.tsx` de sessietoets weg (`email ?? ''` in plaats van `null`) → "zonder sessie" rood (1).
  *    U. `vergeetLinksignaal()` niet aanroepen → "één keer per paginalading" rood (1).
  */
@@ -66,6 +67,16 @@ describe('de bevestigingslink', () => {
     const scherm = await renderScherm(Aanmelden);
     expect(scherm.tekst()).toContain(t('auth.link.mislukt'));
     expect(scherm.tekst()).not.toContain(t('auth.link.bevestigd'));
+  });
+
+  /**
+   * ⚠️ Sinds QS8-1063 stuurt de routewacht een uitgelogde bezoeker van `/` naar `/welkom`, niet naar `/aanmelden`.
+   *    Daar landt dus wie een gebruikte link opent; zonder deze test bleef de melding op een scherm staan waar niemand
+   *    meer kwam (gemeten in de export bij het inmergen van #1098).
+   */
+  it('een gebruikte link: /welkom, waar de routewacht je heen stuurt, zegt dat de link niet meer werkt', async () => {
+    const Welkom = await laad<() => null>(`/${GEBRUIKT}`, '../../app/welkom');
+    expect((await renderScherm(Welkom)).tekst()).toContain(t('auth.link.mislukt'));
   });
 
   it('een geslaagde bevestiging: de onboarding zegt welk adres bevestigd is', async () => {

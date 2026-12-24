@@ -21,7 +21,7 @@ import { EmptyState, Screen } from '@/shared/ui';
  *
  * ⚠️ De route valt onder `RootLayout` en de hydratiepoort van `Shell`, net als
  *    `+not-found` (QS8-825): `_sitemap.html` is gelijk aan `index.html`. Uitgelogd
- *    stuurt de `Routewacht` door naar `/aanmelden`.
+ *    stuurt de `Routewacht` door naar `/welkom`.
  *
  * ⚠️ **Een eigen scherm en geen herexport van `./+not-found`.** Een herexport was
  *    korter, maar `uitgang:controle` en `route-volgt-de-taal.test.ts` lezen elk

@@ -12,6 +12,9 @@ const wacht = () => new Promise((r) => setTimeout(r, 0));
  * en uitzetten kan altijd. De database is de grendel (`tests/rls/taakdetails.test.ts`); dit is het scherm.
  *
  * IJKING — met de hand, 23-12-2026: zie de eindmelding van QS8-908.
+ *
+ * ⚠️ Bewust aangepast door QS8-1062 (K44 A): de schakelaar en de acties staan in het menu van de meer-knop, dus
+ *    `toon()` opent eerst elke rij. Wat een dichte rij zegt, staat in `lijst-meer-menu-qs8-1062.test.ts`.
  */
 vi.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
 (globalThis as { __DEV__?: boolean }).__DEV__ = false;
@@ -73,6 +76,8 @@ async function toon(taken: unknown[], groepen: unknown[], gesloten: string[] | n
   stand.groepen = groepen;
   const { default: Scherm } = await import('../../app/(tabs)/lijst');
   const doek = await renderScherm(Scherm);
+  await wacht();
+  for (const rij of taken as { body: string }[]) knop(t('lijst.meer_label', { titel: rij.body }))!.click();
   await wacht();
   return doek;
 }

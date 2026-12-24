@@ -70,7 +70,8 @@ export const PLAFOND = Object.freeze({
   // onder de harde lintgrens van 50.
   // 55 → 53 op 14-12-2026 (QS8-917): het beheerscherm van een groep (`app/groep/beheer/[id].tsx`, twee functies boven de
   // vijftig, de langste 511) is gesplitst in `src/schermen/groepbeheer/`, waar de lintregel van 50 hard geldt.
-  'app/': 53,
+  // 53 → 52 op 24-12-2026 (QS8-1063): de uitleg van de onboarding is één scherm en `Uitleg()` zit onder de grens.
+  'app/': 52,
   // 8 → 7 op 14-09-2026 (QS8-472): `TijdzoneKeuze.tsx` is verwijderd toen de
   // tijdzone uit het apparaat ging komen. De ratel zakt mee, anders staat er
   // ruimte open voor een lange functie die niemand ziet terugkomen.

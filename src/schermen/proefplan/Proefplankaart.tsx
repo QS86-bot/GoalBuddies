@@ -1,5 +1,5 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type ReactElement } from 'react';
 
 import { useProfiel } from '@/modules/auth';
 import { fetchMijnProefplan } from '@/modules/goals';
@@ -13,7 +13,7 @@ import { Body, Button, Card, Sectie, useAsync } from '@/shared/ui';
  * ⚠️ Opnieuw gelezen bij elke terugkeer: na "maak er een doel van" of "weggooien" hoort hij weg te zijn.
  * ⚠️ Zacht: lukt het laden niet, dan is er geen kaart. De fout is gemeld, en Vandaag hoort hier niet op te wachten.
  */
-export function Proefplankaart() {
+export function useProefplankaart(): ReactElement | null {
   const router = useRouter();
   const { profiel } = useProfiel();
   const [beurt, setBeurt] = useState(0);

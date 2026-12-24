@@ -37,6 +37,9 @@ klik. Een mailscanner kan de link dus al openen voordat de mens het doet.
 - `/aanmelden` toont bij een fout in de hash: "Deze link werkt niet meer. Hij is al gebruikt of verlopen. Is je adres al
   bevestigd, log dan gewoon in." Een foute link op `/wachtwoord-nieuw` telt hier niet mee, want die toont het
   herstelscherm zelf.
+- ⚠️ **Sinds #1098 (QS8-1063) stuurt de routewacht een uitgelogde bezoeker naar `/welkom`**, niet naar `/aanmelden`.
+  Bij het inmergen bleek de melding daardoor op een scherm te staan waar niemand meer kwam: gemeten in de export, waar
+  `/#error=…` op `/welkom` eindigde. De melding staat daarom óók op `/welkom`, met een render-test die dat vastlegt.
 - `/onboarding/uitleg` toont na een geslaagde link "Je adres {email} is bevestigd.", met het adres van de sessie.
 - `PorKaart` roept zonder sessie niets aan. De andere zoekvragen van Vandaag wachtten al op `userId`. Dat heeft de
   security-review nagelezen in de code; het is niet in een browser gemeten.

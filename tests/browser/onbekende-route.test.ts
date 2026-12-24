@@ -36,7 +36,7 @@ import { CHROMIUM_VLAGGEN } from './lettertype';
  *    die mag nooit productie zijn tijdens een test.
  *
  * ⚠️ **Het eindsignaal is tekst in `#root`**, en niet een vaste wachttijd en ook niet
- *    de doorverwijzing naar `/aanmelden`. Prerender en eerste clientronde zijn leeg
+ *    de doorverwijzing naar `/welkom`. Prerender en eerste clientronde zijn leeg
  *    (QS8-740), dus tekst betekent: de hydratie is voorbij, en een #418 is al gevallen.
  *    De doorverwijzing was het eerste signaal, en de ijking liet zien dat dat de
  *    verkeerde grendel brak: zonder de reparatie verwijst de systeemroute niet door,
