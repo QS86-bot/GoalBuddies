@@ -28,7 +28,6 @@ const antwoordSchema = z.object({
   display_name: z.string(),
   avatar_url: z.string().nullable(),
   antwoord: z.enum(PORANTWOORDEN),
-  beantwoord_op: z.string(),
 });
 export type MijnPorantwoord = z.infer<typeof antwoordSchema>;
 

@@ -2,42 +2,49 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { useSession } from '@/modules/auth';
 import { fetchMijnPorantwoorden, type MijnPorantwoord } from '@/modules/buddies';
 import { t } from '@/shared/i18n';
 import { space } from '@/shared/theme';
 import { Avatar, Body, Button, Card, useAsync } from '@/shared/ui';
 
-const SLEUTEL = 'goalbuddies.porantwoorden-gezien';
+/** Per account: op een gedeeld toestel ziet de een anders de antwoorden van de ander niet (security-review, L3). */
+const sleutelVoor = (userId: string) => `goalbuddies.porantwoorden-gezien.${userId}`;
 
 /**
  * De antwoorden op porren die jij gaf — QS8-1066, K40. Alleen de gever ziet ze (`mijn_porantwoorden()`).
  *
  * ⚠️ **"Gezien" onthoudt het toestel, niet de database.** De ontvanger hoort niet te weten dat je zijn antwoord las:
  *    dat zou een leesbevestiging zijn die niemand heeft toegezegd, dezelfde reden waarom `gezien_op` van een por niet
- *    leesbaar is voor de gever (0378). Het toestel bewaart het laatste moment dat je zag.
+ *    leesbaar is voor de gever (0378). Het toestel bewaart de id's die je zag, per account; geen tijdstip.
  *
  * ⚠️ Geen antwoorden of een mislukte lading is geen kaart. Een foutregel zou hier een tweede foutregel naast die van
  *    de ontvangen porren zetten voor iets wat er misschien niet is; de kaart komt bij een volgend bezoek terug.
  */
 export function PorAntwoorden() {
+  const { session } = useSession();
+  const ik = session?.user.id ?? null;
   const { data, error } = useAsync(() => fetchMijnPorantwoorden(), []);
-  const [gezienTot, setGezienTot] = useState<string | null | undefined>(undefined);
+  const [gezien, setGezien] = useState<ReadonlySet<string> | undefined>(undefined);
 
   useEffect(() => {
-    AsyncStorage.getItem(SLEUTEL)
-      .then((w) => setGezienTot(w))
-      .catch(() => setGezienTot(null));
-  }, []);
+    if (ik === null) return;
+    AsyncStorage.getItem(sleutelVoor(ik))
+      .then((w) => setGezien(new Set(w === null ? [] : (JSON.parse(w) as string[]))))
+      .catch(() => setGezien(new Set()));
+  }, [ik]);
 
   if (error !== null && error !== undefined) return null;
-  if (data === undefined || gezienTot === undefined) return null;
-  const nieuw = data.filter((a) => gezienTot === null || a.beantwoord_op > gezienTot);
+  if (ik === null || data === undefined || gezien === undefined) return null;
+  const nieuw = data.filter((a) => !gezien.has(a.id));
   if (nieuw.length === 0) return null;
 
-  function gezien() {
-    const laatste = nieuw.reduce((m, a) => (a.beantwoord_op > m ? a.beantwoord_op : m), nieuw[0]!.beantwoord_op);
-    setGezienTot(laatste);
-    void AsyncStorage.setItem(SLEUTEL, laatste).catch(() => undefined);
+  function markeer() {
+    if (ik === null) return;
+    // Alleen de id's die nu nog bestaan: een antwoord verdwijnt na 48 uur, dus de lijst groeit niet.
+    const alles = data!.map((a) => a.id);
+    setGezien(new Set(alles));
+    void AsyncStorage.setItem(sleutelVoor(ik), JSON.stringify(alles)).catch(() => undefined);
   }
 
   return (
@@ -45,7 +52,7 @@ export function PorAntwoorden() {
       {nieuw.map((a) => (
         <Antwoord key={a.id} a={a} />
       ))}
-      <Button variant="stil" block onPress={gezien}>
+      <Button variant="stil" block onPress={markeer}>
         {t('porren.gezien_knop')}
       </Button>
     </Card>

@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { beantwoordPor, fetchMijnPorren, PORANTWOORDEN, zetPorrenGezien, type MijnPor, type Porantwoord } from '@/modules/buddies';
 import { t } from '@/shared/i18n';
 import { space } from '@/shared/theme';
-import { Avatar, Body, Button, Caption, Card, useAsync } from '@/shared/ui';
+import { Avatar, Body, Button, Caption, Card, Knoppenrij, useAsync } from '@/shared/ui';
 
 import { PorAntwoorden } from './PorAntwoorden';
 
@@ -88,7 +88,7 @@ function Regel({ por }: { readonly por: MijnPor }) {
         <Caption>{t('porren.antwoord_verstuurd')}</Caption>
       ) : (
         <>
-          <View style={styles.knoppen}>
+          <Knoppenrij>
             {PORANTWOORDEN.map((a) => (
               <Button
                 key={a}
@@ -100,7 +100,7 @@ function Regel({ por }: { readonly por: MijnPor }) {
                 {t(`porren.antwoord.${a}`)}
               </Button>
             ))}
-          </View>
+          </Knoppenrij>
           <Caption>{t('porren.antwoord_uitleg', { naam: por.display_name })}</Caption>
         </>
       )}
@@ -122,7 +122,6 @@ function Laadfout({ opnieuw }: { readonly opnieuw: () => void }) {
 
 const styles = StyleSheet.create({
   blok: { gap: space.blokGap / 2 },
-  knoppen: { flexDirection: 'row', flexWrap: 'wrap', gap: space.blokGap / 2 },
   regel: { flexDirection: 'row', alignItems: 'center', gap: space.blokGap },
   tekst: { flex: 1 },
 });

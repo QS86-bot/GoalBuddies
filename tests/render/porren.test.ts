@@ -21,6 +21,7 @@ vi.mock('@/modules/auth/avatar', async (orig) => ({
   ...(await orig<object>()),
   metGetekendeAvatars: async (rijen: unknown) => rijen,
 }));
+vi.mock('@/modules/auth', async (orig) => ({ ...(await orig<object>()), useSession: () => ({ session: { user: { id: 'ik' } } }) }));
 vi.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
 
 const { fetchPorpushAan, geefPor } = await import('@/modules/buddies/porren');
@@ -144,7 +145,7 @@ describe('PorKaart: antwoorden (QS8-1066, K40)', () => {
       naam === 'mijn_porantwoorden'
         ? {
             data: [
-              { id: '2', ontvanger_id: 'v', display_name: 'Ruben', avatar_url: null, antwoord: 'ik_ga_ervoor', beantwoord_op: '2026-12-24T10:00:00+00:00' },
+              { id: '2', ontvanger_id: 'v', display_name: 'Ruben', avatar_url: null, antwoord: 'ik_ga_ervoor' },
             ],
             error: null,
           }
@@ -161,7 +162,7 @@ describe('PorKaart: antwoorden (QS8-1066, K40)', () => {
   it('een onbekend antwoord uit de database wordt geen kaart', async () => {
     rpc.mockImplementation(async (naam: string) =>
       naam === 'mijn_porantwoorden'
-        ? { data: [{ id: '2', ontvanger_id: 'v', display_name: 'Ruben', avatar_url: null, antwoord: 'iets', beantwoord_op: 'x' }], error: null }
+        ? { data: [{ id: '2', ontvanger_id: 'v', display_name: 'Ruben', avatar_url: null, antwoord: 'iets' }], error: null }
         : { data: [], error: null },
     );
     const scherm = await renderScherm(PorKaart);
