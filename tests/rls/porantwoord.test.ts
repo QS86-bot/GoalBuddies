@@ -58,7 +58,7 @@ function toneel(stappen: (h: Helpers) => string): string[] {
 const antwoord = (a: string) => `select 'L:' || public.beantwoord_por(current_setting('t.p')::uuid, '${a}');`;
 const gelezen = `select 'L:' || coalesce(string_agg(split_part(display_name, '-', 1) || '=' || antwoord, ','), '') from public.mijn_porantwoorden();`;
 
-describe.runIf(stackBeschikbaarOfFaal('select beantwoord_op from public.porren limit 0', import.meta.url))('een antwoord op een por (QS8-1066)', () => {
+describe.runIf(stackBeschikbaarOfFaal("select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'porren' and column_name = 'beantwoord_op'", import.meta.url))('een antwoord op een por (QS8-1066)', () => {
   it('alleen de ontvanger antwoordt, en alleen de gever leest het', () => {
     const uit = toneel((h) =>
       [
@@ -117,7 +117,7 @@ describe.runIf(stackBeschikbaarOfFaal('select beantwoord_op from public.porren l
   it.each([
     ['een blokkade na het antwoord', (h: Helpers) => `${h.baas} insert into user_blocks (blocker_id, blocked_id) values ('${h.id.bram}', '${h.id.anna}');`],
     ['porren uitzetten na het antwoord', (h: Helpers) => `${h.als('bram')} select public.zet_porren_uit(true);`],
-    ['vertrek van de ontvanger na het antwoord', (h: Helpers) => `${h.baas} update group_members set status = 'inactive' where group_id = current_setting('t.g')::uuid and user_id = '${h.id.bram}';`],
+    ['vertrek van de ontvanger na het antwoord', (h: Helpers) => `${h.als('bram')} select public.verlaat_groep(current_setting('t.g')::uuid, true);`],
     ['een ingetrokken ja na het antwoord', (h: Helpers) => `${h.als('bram')} select public.zet_groepstoestemming(current_setting('t.g')::uuid, 'nee', 1);`],
   ])('%s haalt het weg bij de gever', (_naam, daarna) => {
     const uit = toneel((h) => [`${h.als('bram')} ${antwoord('bedankt')}`, daarna(h), `${h.als('anna')} ${gelezen}`].join('\n'));

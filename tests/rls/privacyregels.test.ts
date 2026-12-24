@@ -170,7 +170,7 @@ async function mijlpalen(goalId: string): Promise<void> {
     .from('milestones')
     .insert([
       { goal_id: goalId, title: 'Stap een', order_index: 1, status: 'done' },
-      { goal_id: goalId, title: 'Stap twee', order_index: 2 },
+      { goal_id: goalId, title: 'Stap twee', order_index: 2, status: 'todo' },
     ] as never);
   if (error) throw new Error(`mijlpalen: ${error.message}`);
 }
