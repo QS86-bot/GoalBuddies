@@ -44,8 +44,9 @@ export function heldVlak(helden: Heldpalet, sleutel: (typeof HELDPALETSLEUTELS)[
   return { soort: 'bord', kleuren, vlak: besteVlak(kleuren.accent, palet) };
 }
 
-/** Wie deze module mag noemen; een rij heeft een reden nodig. */
+/** Wie deze module mag noemen. Alleen heldenoppervlakken; een rij heeft een reden nodig. */
 export const HELDENOPPERVLAKKEN: Readonly<Record<string, string>> = {
+  'src/schermen/vandaag/HeldBlok.tsx': 'de held op Vandaag, met zijn embleem (QS8-1062, K23)',
   'src/shared/ui/MeridianEmbleem.tsx':
     'Het embleem van de held Meridian, de gids op het uitlegscherm van de onboarding (`app/onboarding/uitleg.tsx`, QS8-1063).',
 };

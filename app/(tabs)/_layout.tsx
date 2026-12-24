@@ -33,12 +33,17 @@ import { useVolgTaal } from '@/shared/i18n/react';
  *    mee (domeinregel 9 en 10). Hem daar neerzetten zou precies de verwarring
  *    maken die de epic wil vermijden: nog een ding dat op een weekdoel lijkt.
  *
- * ⚠️ Geen icoonbibliotheek. Die zou een dependency zijn, en tekstlabels werken
- *    op web en native identiek, schalen mee met de systeemletter en zijn voor
- *    een schermlezer meteen duidelijk. Komen er iconen, dan komen ze erbij en
- *    niet in plaats van de labels.
+ * ⚠️ Geen icoonbibliotheek. Die zou een dependency zijn. Er stond hier dat de balk tekst draagt en geen
+ *    iconen, met de afspraak dat iconen erbij komen en niet in plaats van de labels. Dat is nu zo: sinds K01
+ *    (besluit Quinten 24-12-2026, QS8-1062) heeft elke tab een eigen getekend pictogram (`navpictogrammen.ts`)
+ *    met het label eronder, of ernaast in de kolom.
  *
- * ## De balk staat bovenaan — QS8-246
+ * ## De balk staat onderaan — K01, en eerder bovenaan (QS8-246)
+ *
+ * ⚠️ **Sinds K01 (QS8-1062) staat de balk smal onderaan en vanaf 900 punten breed links.** Wat hieronder over
+ *    "bovenaan" staat is de geschiedenis van QS8-246: de duimafstand die daar als prijs genoemd wordt, is de
+ *    reden dat het besluit nu omgedraaid is. Zie
+ *    `docs/decisions/2026-12-24-een-onderbalk-met-pictogrammen-en-raakmaat-44-voor-de-tabs.md`.
  *
  * ⚠️ **Met `tabBarPosition` op de bestaande navigator en geen tweede
  *    navigator.** Het issue noemde twee routes en zei erbij dat welke het is

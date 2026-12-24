@@ -109,6 +109,8 @@ export const ACHTER_DE_I: readonly string[] = [
 /** Functie-uitleggen die achter de i staan: de functie die in `toelichting={...}` wordt aangeroepen, en waar. */
 export const ACHTER_DE_I_FUNCTIES: readonly { readonly naam: string; readonly bestand: string }[] = [
   { naam: 'kettingLabel', bestand: 'src/shared/ui/Ketting.tsx' },
+  // QS8-1062 (K21): de puntenlegenda, één keer bij Je stand in plaats van per doel.
+  { naam: 'puntenUitleg', bestand: 'src/schermen/vandaag/StandBlok.tsx' },
   { naam: 'uitlegBij', bestand: 'src/schermen/instellingen/InstallerenPaneel.tsx' },
 ];
 
