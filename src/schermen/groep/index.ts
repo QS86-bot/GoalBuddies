@@ -14,3 +14,4 @@ export { UitdagingBeheer } from './UitdagingBeheer';
 export { groepInhoud } from './inhoud';
 export { laadGroepenlijst } from './laden';
 export { type Groepsectie } from './secties';
+export { NuBlok } from './NuBlok';

@@ -796,7 +796,8 @@ export const nl = {
   'groepdetail.deze_week_uitleg': 'Bij leden die dat met deze groep delen, staat ook of ze deze week al iets hebben afgevinkt of ingediend voor een doel in deze groep. Welke dag en hoe vaak staat er niet bij. De groepsweek begint op {dag}. Staat er niets bij een naam, dan zegt dat niets over die week.',
   'groepdetail.pauze_uitleg': '“Adempauze” betekent dat minstens één doel nu stilstaat; er staat dan geen bolletje. “Weekpas” betekent dat een weekpas iemands reeks beschermt na een gemiste week.',
   'groepdetail.deze_week_mislukt': 'Wie er deze week al iets gedaan heeft of pauzeert, kon niet geladen worden.',
-  'groepdetail.gesprek': 'Het gesprek',
+  // QS8-1066 (K34): het blok bovenaan het groepsscherm.
+  'groepdetail.nu_kop': 'Nu',
   'groepdetail.gesprek_uitleg': 'De weekafsluiting is het vaste moment op de huddledag: drie vragen, en de antwoorden van iedereen op één kaart. De chat is voor de rest van de week.',
   'groepdetail.naar_weekafsluiting': 'De weekafsluiting',
   'groepdetail.naar_chat': 'Groepschat',

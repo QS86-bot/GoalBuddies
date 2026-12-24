@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { useProfiel } from '@/modules/auth';
@@ -19,11 +19,7 @@ import { Body, Button, Caption, Choice, Toelichting } from '@/shared/ui';
 export function useHuddledag(): readonly [Weekday, (dag: Weekday) => void] {
   const { profiel } = useProfiel();
   const [gekozen, setGekozen] = useState<Weekday | null>(null);
-  const [standaard, setStandaard] = useState<Weekday>(0);
-
-  useEffect(() => {
-    if (profiel !== null) setStandaard(standaardHuddledag({ weekStartDay: profiel.week_start_day as Weekday }));
-  }, [profiel]);
+  const standaard: Weekday = profiel === null ? 0 : standaardHuddledag({ weekStartDay: profiel.week_start_day as Weekday });
 
   return [gekozen ?? standaard, setGekozen] as const;
 }

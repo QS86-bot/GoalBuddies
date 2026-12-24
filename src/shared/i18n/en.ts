@@ -603,7 +603,8 @@ export const en: Record<Sleutel, string> = {
   'groepdetail.deze_week_uitleg': 'For members who share this with the group, you also see whether they have ticked off or submitted something this week for a goal in this group. It does not say which day or how often. The group week starts on {dag}. If there is nothing next to a name, that says nothing about their week.',
   'groepdetail.pauze_uitleg': '“Breather” means that at least one goal is on hold right now; there is no dot then. “Week pass” means that a week pass is protecting someone’s streak after a missed week.',
   'groepdetail.deze_week_mislukt': 'Who has done something this week or is taking a breather could not be loaded.',
-  'groepdetail.gesprek': 'The conversation',
+  // QS8-1066 (K34): het blok bovenaan het groepsscherm.
+  'groepdetail.nu_kop': 'Now',
   'groepdetail.gesprek_uitleg': 'The weekly wrap-up is the fixed moment on the huddle day: three questions, and everyone’s answers on one card. The chat is for the rest of the week.',
   'groepdetail.naar_weekafsluiting': 'The weekly wrap-up',
   'groepdetail.naar_chat': 'Group chat',

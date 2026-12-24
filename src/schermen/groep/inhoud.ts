@@ -24,6 +24,8 @@ export function groepInhoud(stand: {
   readonly dagzetten: boolean;
 }): readonly Sleutel[] {
   return [
+    // QS8-1066 (K34): het blok "Nu" (weekafsluiting, chat, wie iets vroeg) staat bovenaan, dus vooraan in de rij.
+    'groepdetail.nu_kop',
     'ketting.kop',
     // Zelfde sleutel als de knop zelf, zodat een lid op het woord kan zoeken dat hij ziet. De knop staat in de
     // Groepskaart bovenaan, vóór de ledenlijst.
@@ -32,6 +34,5 @@ export function groepInhoud(stand: {
     ...(stand.dagzetten ? (['dagzet.groep_kop'] as const) : []),
     ...(stand.klassement ? (['klassement.kop'] as const) : []),
     ...(stand.helden ? (['groepshelden.kop'] as const) : []),
-    'groepdetail.gesprek',
   ];
 }

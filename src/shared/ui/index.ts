@@ -37,6 +37,7 @@ export { Actiekaart } from './Actiekaart';
 export { Afvinkcirkel } from './Afvinkcirkel';
 export { Arcering } from './Arcering';
 export { Card } from './Card';
+export { AlleenSchermlezer } from './AlleenSchermlezer';
 export { KAARTSYMBOLEN, type Kaartsymbool } from './kaartsymbolen';
 export { Kaartkop } from './Symboolrondje';
 export { Kopregel } from './Kopregel';
