@@ -37,7 +37,7 @@ const NL: readonly Geval[] = [
   ['coach.alle_overnemen', geen, ['Alle 0 overnemen', 'Overnemen', 'Alle 2 overnemen']],
   ['coach.n_voorgesteld', geen, ['0 mijlpalen voorgesteld', '1 mijlpaal voorgesteld', '2 mijlpalen voorgesteld']],
   ['weekcoach.voorstellen', geen, ['0 weekstappen', '1 weekstap', '2 weekstappen']],
-  ['paginakop.meldingen', geen, ['Meldingen, 0 wachten', 'Meldingen, 1 wacht', 'Meldingen, 2 wachten']],
+  ['paginakop.meldingen', geen, ['Te bevestigen, 0 wachten', 'Te bevestigen, 1 wacht', 'Te bevestigen, 2 wachten']],
   ['wachten.seconden', geen, ['0 seconden bezig', '1 seconde bezig', '2 seconden bezig']],
   ['deadline.nog_tekens', geen, ['Nog 0 tekens te gaan.', 'Nog 1 teken te gaan.', 'Nog 2 tekens te gaan.']],
   ['ontdek.over_nog', geen, [
@@ -60,7 +60,7 @@ const NL: readonly Geval[] = [
 ];
 
 const EN: readonly Geval[] = [
-  ['ritme.vloer_nog_niet', geen, ['0 more days to your floor.', '1 more day to your floor.', '2 more days to your floor.']],
+  ['ritme.vloer_nog_niet', geen, ['0 more days to your minimum.', '1 more day to your minimum.', '2 more days to your minimum.']],
   ['weekdoelform.dagen_aantal', geen, ['0 days', '1 day', '2 days']],
   ['weekplan.over_weken', (n) => ({ weken: n }), ['In 0 weeks', 'In 1 week', 'In 2 weeks']],
   ['ritme.dagen_gehaald', (n) => ({ gehaald: 0, plafond: n }), ['0 of 0 days', '0 of 1 day', '0 of 2 days']],
@@ -73,7 +73,7 @@ const EN: readonly Geval[] = [
   ['coach.alle_overnemen', geen, ['Take all 0', 'Take it', 'Take all 2']],
   ['coach.n_voorgesteld', geen, ['0 milestones suggested', '1 milestone suggested', '2 milestones suggested']],
   ['weekcoach.voorstellen', geen, ['0 weekly steps', '1 weekly step', '2 weekly steps']],
-  ['paginakop.meldingen', geen, ['Notifications, 0 waiting', 'Notifications, 1 waiting', 'Notifications, 2 waiting']],
+  ['paginakop.meldingen', geen, ['To confirm, 0 waiting', 'To confirm, 1 waiting', 'To confirm, 2 waiting']],
   ['wachten.seconden', geen, ['0 seconds in', '1 second in', '2 seconds in']],
   ['deadline.nog_tekens', geen, ['0 characters to go.', '1 character to go.', '2 characters to go.']],
   ['ontdek.over_nog', geen, [
@@ -127,7 +127,7 @@ describe('de vloerzinnen onder de dagkeuze', () => {
   it('noemt vloer en plafond in één zin als ze allebei 1 zijn', () => {
     expect(dagenUitleg(1, 1)).toBe('Bij 1 dag haal je je vloer en je plafond.');
     zetTaal('en');
-    expect(dagenUitleg(1, 1)).toBe('At 1 day you reach your floor and your ceiling.');
+    expect(dagenUitleg(1, 1)).toBe('At 1 day you reach your minimum and your stretch goal.');
   });
 
   it('zegt "1 dag" bij vloer 1 en een hoger plafond', () => {

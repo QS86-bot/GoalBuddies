@@ -283,11 +283,10 @@ async function kiesOptie(tekst: string): Promise<void> {
 }
 
 describe('Instellingen: meldingsrust (QS8-933)', () => {
-  it('toont de standaard direct en zegt nog niets over een samenvatting die er niet is', async () => {
+  it('toont de standaard direct', async () => {
     const s = await toon('meldingen');
     expect(s.tekst()).toContain(t('meldingsrust.titel'));
     expect(s.tekst()).toContain(t('meldingsrust.direct_uitleg'));
-    expect(s.tekst()).not.toContain(t('meldingsrust.nog_niet'));
   });
 
   it('bewaart de keuze via de ene schrijver', async () => {
@@ -297,11 +296,11 @@ describe('Instellingen: meldingsrust (QS8-933)', () => {
     expect(mocks.updateProfiel).toHaveBeenCalledWith('u1', { meldingsrust: 'samenvatting' });
   });
 
-  it('toont de opgeslagen keuze en zegt eerlijk dat de samenvatting er nog niet is', async () => {
+  it('toont de opgeslagen keuze en zegt niet meer dat de samenvatting er nog niet is (QS8-1067, K47)', async () => {
     mocks.profiel = { ...PROFIEL, meldingsrust: 'samenvatting' };
     const s = await toon('meldingen');
     expect(s.tekst()).toContain(t('meldingsrust.samenvatting_uitleg'));
-    expect(s.tekst()).toContain(t('meldingsrust.nog_niet'));
+    expect(s.tekst()).not.toContain('nog niet');
   });
 
   it('toont een fout en geen succes als het bewaren mislukt', async () => {
@@ -309,7 +308,6 @@ describe('Instellingen: meldingsrust (QS8-933)', () => {
     const s = await toon('meldingen');
     await kiesOptie(t('meldingsrust.samenvatting'));
     expect(s.tekst()).toContain('Bewaren lukte niet.');
-    expect(s.tekst()).not.toContain(t('meldingsrust.nog_niet'));
   });
 });
 

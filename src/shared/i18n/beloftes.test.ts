@@ -408,10 +408,10 @@ describe('wat Beschermd belooft en wat het niet belooft (QS8-798, A57)', () => {
     }
   });
 
-  it('noemt in elke beschermde tekst dat ingediende en goedgekeurde weken zichtbaar zijn', () => {
+  it('noemt in elke beschermde tekst dat ingediende en bevestigde weken zichtbaar zijn (QS8-1067: bevestigd)', () => {
     for (const sleutel of BESCHERMD) {
-      expect(nl[sleutel], `nl:${sleutel}`).toMatch(/ingediende en goedgekeurde weken/i);
-      expect(en[sleutel], `en:${sleutel}`).toMatch(/submitted and approved weeks/i);
+      expect(nl[sleutel], `nl:${sleutel}`).toMatch(/ingediende en bevestigde weken/i);
+      expect(en[sleutel], `en:${sleutel}`).toMatch(/submitted and confirmed weeks/i);
     }
   });
 
@@ -541,13 +541,13 @@ describe('een gemiste week in een beschermde groep: de week niet, de reeks wel (
     expect(nl['toestemming.standaard_missen_ruim']).toMatch(/gaan wel zien/i);
     expect(nl['toestemming.standaard_missen_ruim']).not.toMatch(/ziet de week niet|niemand/i);
     expect(en['toestemming.standaard_missen_ruim']).toMatch(/will see whether/i);
-    expect(en['toestemming.standaard_missen_ruim']).not.toMatch(/does not see|nobody|no one/i);
+    expect(en['toestemming.standaard_missen_ruim']).not.toMatch(/does not see|doesn't see|nobody|no one/i);
   });
 
   it('zegt in de toestemmingsvraag welke XP niet meetelt (QS8-957, V9)', () => {
     // `groep_xp()` laat XP uit teamdoelen weg (0376); zonder deze zin is "al je doelen" onwaar.
     expect(nl['toestemming.punt_reeks']).toMatch(/al je doelen mee.*Teamdoelen van je werk tellen daar niet mee/);
-    expect(en['toestemming.punt_reeks']).toMatch(/all your goals.*Team goals from your work do not count there/);
+    expect(en['toestemming.punt_reeks']).toMatch(/all your goals.*Team goals from your work don't count there/);
   });
 
   it('belooft nergens dat niemand een gemiste week opmerkt', () => {
@@ -563,7 +563,7 @@ describe('een gemiste week in een beschermde groep: de week niet, de reeks wel (
       expect(zin, `nl:${sleutel}`).toMatch(/je reeks opnieuw begint/i);
     }
     for (const [sleutel, zin] of EN.filter(zonderOnboarding)) {
-      expect(zin, `en:${sleutel}`).toMatch(/does not see the (missed )?week/i);
+      expect(zin, `en:${sleutel}`).toMatch(/(does not|doesn't) see the (missed )?week/i);
       expect(zin, `en:${sleutel}`).toMatch(/your streak starts (over|again)/i);
     }
   });
@@ -573,7 +573,7 @@ describe('een gemiste week in een beschermde groep: de week niet, de reeks wel (
       'Een week missen kost een punt en verder niets. De groep ziet de week niet, alleen dat je reeks opnieuw begint, tenzij je later zelf kiest om meer met je groep te delen.',
     );
     expect(en['uitnodiging.uitleg_missen_beschermd']).toBe(
-      'Missing a week costs one point and nothing else. The group does not see the missed week, only that your streak starts again, unless you later choose to share more with your group.',
+      "Missing a week costs one point and nothing else. The group doesn't see the missed week, only that your streak starts again, unless you later choose to share more with your group.",
     );
   });
 });

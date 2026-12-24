@@ -321,7 +321,6 @@ export const ZONDER_I: Readonly<Record<string, string>> = {
   'beoordeling.vraag_uitleg': 'veldhint',
   'gevoelig.uitleg': 'veldhint',
   'melden.toelichting_hint': 'veldhint',
-  'uiterlijk.dichtheid_uitleg': 'veldhint',
   'uiterlijk.emoji_uitleg': 'veldhint',
   'uiterlijk.stijl_uitleg': 'veldhint',
   'uiterlijk.weergave_uitleg': 'veldhint',

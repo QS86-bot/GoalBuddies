@@ -86,9 +86,10 @@ describe('/groep/nieuw — de huddledag', () => {
     expect(scherm.tekst()).toBe('dag=5');
   });
 
-  it('de bovenkop is NIEUWE GROEP, en de toestemmingsuitleg staat open boven de knop', async () => {
+  it('de bovenkop is "Nieuwe groep" (op het scherm in hoofdletters, K68), en de toestemmingsuitleg staat open boven de knop', async () => {
     const scherm = await open();
-    expect(scherm.tekst()).toContain('NIEUWE GROEP');
+    expect(scherm.tekst()).toContain(t('groepnieuw.eyebrow'));
+    expect(t('groepnieuw.eyebrow')).toBe('Nieuwe groep');
     expect(scherm.tekst()).toContain(t('toestemming.standaard_uitleg'));
   });
 });
