@@ -66,32 +66,12 @@ export interface Vondst {
 }
 
 // Op 23-12-2026 geleegd (QS8-990): prompt E2 rolde 0367–0418 uit en `types:db` maakte alle bruggen overbodig.
-// Daarna alleen de bruggen van de batch van ronde 2 (0419–0431), die nog niet op productie staan.
+// Ronde 2 (0419–0431) staat sinds 23-12-2026 20:18 UTC op productie; die bruggen zijn weg. Wat blijft is van ronde 3.
 export const BRUGGEN: readonly Brug[] = [
   {
-    pad: 'src/modules/completions/delen.ts',
-    sleutel: 'gedeeld_in_groep',
-    reden: 'migratie 0423 (QS8-962) staat nog niet op productie; zelf een notitie of foto van een week delen',
-  },
-  {
-    pad: 'src/modules/completions/statistiek.ts',
-    sleutel: 'mijn_voltooiingsmomenten',
-    reden: 'migratie 0420 (QS8-969) staat nog niet op productie; de eigen indienmomenten voor de statistiek',
-  },
-  {
-    pad: 'tests/rls/quorumgat.test.ts',
-    sleutel: 'mijn_weken_zonder_termijn',
-    reden: 'migratie 0431 (QS8-1053) staat nog niet op productie; de JWT-toetsen van tekst A',
-  },
-  {
-    pad: 'src/modules/completions/approvals.ts',
-    sleutel: 'mijn_weken_zonder_termijn',
-    reden: 'migratie 0431 (QS8-1053) staat nog niet op productie; tekst A op Vandaag. Stond met de hand in database.types.ts (QS8-569)',
-  },
-  {
-    pad: 'src/modules/buddies/aanvragers.tijdelijk.ts',
-    sleutel: 'aanvragers_van_groep',
-    reden: 'migratie 0425 (QS8-1028) staat nog niet op productie; de naam van een onbekende aanvrager',
+    pad: 'tests/rls/gesloten-week-van-een-ander.test.ts',
+    sleutel: 'groepsgenoot_zichtbare_weekdoelen',
+    reden: 'migratie 0434 (QS8-1041) staat nog niet op productie; na de uitrol `npm run types:db` en de cast weg',
   },
 ];
 

@@ -42,18 +42,28 @@ export const ONBEKENDE_SOORT = 'Deze aanvraag hoort niet bij de Doelcoach. Er is
 /**
  * Mag er een mijlpaaltip bij de AI aangevraagd worden?
  *
- * ⚠️ **Tijdelijk uit — besluit van Quinten, 22-12-2026 (QS8-965).** Zo'n aanvraag stuurt de titel en de mijlpaal van een doel
- *    naar Anthropic zonder tik en zonder antwoord op de gezondheidsvraag. Tips die er al zijn, blijven zichtbaar.
+ * ⚠️ **Aan sinds QS8-974 — besluit van Quinten, 23-12-2026 (reactie b59a8f4d):** *"Zet de vlag aan als onderdeel van dit issue."*
+ *    De voorwaarde van dat besluit is dat de app (`laadTips()`) en `doelcoach` allebei het bewaarde antwoord in
+ *    `doel_gevoeligheid` lezen. Dat doen ze via `tipBijAntwoord()` hieronder, de ene regel voor twee kanten.
  *
- * ⚠️ **Eén vlag voor twee kanten.** Vandaag vraagt hem niet aan (`src/schermen/vandaag/tips.ts`), en `doelcoach` weigert de job:
- *    een oud tabblad of een eigen aanroep van `vraag_ai_job()` komt langs de app-kant.
+ * ⚠️ **Alleen bij "nee".** "Zeg ik liever niet" is hier geen tip (besluit van 22-12-2026), "ja" ook niet, en een doel zonder
+ *    antwoord ook niet. Een tip vertrekt zonder tik, dus er is geen moment waarop iemand bij "ja" toestemming kan geven: een
+ *    `toestemming` in de jobinvoer telt bij een tip daarom nooit.
  *
- * ⚠️ **Aanzetten mag alleen bij het antwoord "nee" (`doel_gevoeligheid`) én een AI-toestemming**, en die laatste wordt nergens
- *    bewaard. "Zeg ik liever niet" is hier geen tip. `tests/beloftes/tip-staat-uit-tot-qs8-955.test.ts` wordt rood bij omzetten.
+ * ⚠️ Deze vlag blijft de noodrem: op `false` vraagt de app niets aan en weigert `doelcoach` elke tip, ook van een oud tabblad.
+ *    `tests/beloftes/tip-volgt-het-bewaarde-antwoord.test.ts` toetst de naad tussen die twee kanten.
  */
-export const TIP_ZONDER_TIK: boolean = false;
+export const TIP_ZONDER_TIK: boolean = true;
 
-/** De reden in `ai_jobs.error` bij een geweigerde tip. Geen scherm toont hem: een tip is stilzwijgend. */
+/** De tip mag bij dit bewaarde antwoord. `null` is: nog niet beantwoord. */
+export function tipBijAntwoord(antwoord: string | null): boolean {
+  return TIP_ZONDER_TIK && antwoord === 'nee';
+}
+
+/** De reden bij een tip voor een doel zonder "nee". Geen scherm toont hem: een tip is stilzwijgend. */
+export const TIP_ZONDER_NEE =
+  'Een tip bij een mijlpaal komt alleen bij een doel dat niet over je gezondheid of een verslaving gaat. Er is niets naar de AI gestuurd.';
+
 export const TIP_STAAT_UIT = 'De tip bij een mijlpaal staat uit. Er is niets naar de AI gestuurd.';
 
 /** Draagt deze jobinvoer een geldig antwoord? */
@@ -66,9 +76,14 @@ export function magNaarDeAi(invoer: unknown): boolean {
 /** Wat er over een bestaand doel bekend is: het bewaarde antwoord, `null` voor geen antwoord, of een mislukte lezing. */
 export type BewaardAntwoord = { readonly gelezen: true; readonly antwoord: string | null } | { readonly gelezen: false };
 
-/** De jobs over een bestaand doel. Hiervoor leest `doelcoach` eerst `doel_gevoeligheid`. */
+/** De jobs over een bestaand doel na een tik: de Doelcoach en de weekdoelen. */
 export function gaatOverBestaandDoel(kind: string): boolean {
   return kind === 'milestones' || kind === 'weekly_goals';
+}
+
+/** De jobs waarvoor `doelcoach` eerst `doel_gevoeligheid` leest: die over een bestaand doel, en de mijlpaaltip. */
+export function leestHetAntwoord(kind: string): boolean {
+  return gaatOverBestaandDoel(kind) || kind === 'milestone_tip';
 }
 
 export interface Weigering {
@@ -94,11 +109,18 @@ function doelWeigering(invoer: unknown, bewaard: BewaardAntwoord): Weigering | n
   return toestemming === MET_TOESTEMMING ? null : { reden: 'toestemming_ontbreekt', melding: TOESTEMMING_NODIG };
 }
 
+/** Waarom een mijlpaaltip niet mag. Dicht tenzij: alleen een gelezen "nee", en de invoer telt niet mee. */
+function tipWeigering(bewaard: BewaardAntwoord): Weigering | null {
+  if (!TIP_ZONDER_TIK) return { reden: 'tip_staat_uit', melding: TIP_STAAT_UIT };
+  if (!bewaard.gelezen) return { reden: 'antwoord_onleesbaar', melding: ANTWOORD_ONLEESBAAR };
+  return tipBijAntwoord(bewaard.antwoord) ? null : { reden: 'tip_zonder_nee', melding: TIP_ZONDER_NEE };
+}
+
 /** Waarom deze job niet naar de provider mag, of `null` als hij mag. Een soort die hier niet staat, mag niet. */
 export function weigering(kind: string, invoer: unknown, bewaard: BewaardAntwoord): Weigering | null {
   if (gaatOverBestaandDoel(kind)) return doelWeigering(invoer, bewaard);
   if (kind === 'plan') return magNaarDeAi(invoer) ? null : { reden: 'toestemming_ontbreekt', melding: ZONDER_TOESTEMMING };
-  if (kind === 'milestone_tip') return TIP_ZONDER_TIK ? null : { reden: 'tip_staat_uit', melding: TIP_STAAT_UIT };
+  if (kind === 'milestone_tip') return tipWeigering(bewaard);
   return { reden: 'onbekende_soort', melding: ONBEKENDE_SOORT };
 }
 

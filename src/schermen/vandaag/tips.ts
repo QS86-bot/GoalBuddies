@@ -1,6 +1,7 @@
-import { vraagMijlpaalTip, werkJobAf } from '@/modules/ai';
-import { fetchMijlpaalTips, fetchVolgendeMijlpalen, type Mijlpaaltip } from '@/modules/goals';
-import { TIP_ZONDER_TIK } from '@/shared/aitoestemming';
+import { startAlsHijWacht, vraagMijlpaalTip } from '@/modules/ai';
+import { fetchGevoeligheden, fetchMijlpaalTips, fetchVolgendeMijlpalen, type Mijlpaaltip } from '@/modules/goals';
+import { reportError } from '@/lib/observability';
+import { TIP_ZONDER_TIK, tipBijAntwoord } from '@/shared/aitoestemming';
 
 /**
  * De tips bij de volgende mijlpaal van elk opgegeven doel — QS8-137.
@@ -19,7 +20,10 @@ import { TIP_ZONDER_TIK } from '@/shared/aitoestemming';
  *    niets, en ziet de gebruiker de vaste regel. Met opzet geen foutmelding: hij
  *    heeft niets gevraagd.
  *
- * ⚠️ **Tijdelijk uit** (`TIP_ZONDER_TIK`, QS8-965): er wordt nu niets aangevraagd, alleen gelezen wat er al is.
+ * ⚠️⚠️ **Alleen bij een bewaard "nee" — QS8-974.** Een tip stuurt de titel van het doel en de mijlpaal naar Anthropic zonder
+ *    tik. Daarom leest deze functie eerst `doel_gevoeligheid` en vraagt hij alleen aan waar `tipBijAntwoord()` ja zegt: niet bij
+ *    "ja", niet bij "zeg ik liever niet", niet zonder antwoord, en niets als het lezen mislukt. `doelcoach` past dezelfde regel
+ *    toe op de server; `tests/beloftes/tip-volgt-het-bewaarde-antwoord.test.ts` toetst de twee samen.
  *
  * ⚠️ `gevraagd` is de rem binnen één sessie. De échte grendel is de primaire
  *    sleutel op `milestone_tips`, maar een aanvraag die tóch elke ronde vertrekt
@@ -36,13 +40,17 @@ export async function laadTips(
   let tips = await fetchMijlpaalTips(mijlpaalIds);
   let gegenereerd = false;
 
+  const antwoorden = await antwoordenVoorTips([...volgende].filter(([, m]) => !tips.has(m.id)).map(([doelId]) => doelId));
+
   for (const [doelId, mijlpaal] of volgende) {
-    if (!TIP_ZONDER_TIK || tips.has(mijlpaal.id) || gevraagd.current.has(mijlpaal.id)) continue;
+    if (!tipBijAntwoord(antwoorden.get(doelId) ?? null) || tips.has(mijlpaal.id) || gevraagd.current.has(mijlpaal.id)) continue;
     gevraagd.current.add(mijlpaal.id);
 
+    // ⚠️ `startAlsHijWacht()` en niet `werkJobAf()` (QS8-1005, §4 van zijn beslisdocument): een hergebruikte job die nog op
+    //    `queued` staat, start hij alsnog; een die loopt of klaar is, laat hij met rust.
     const aanvraag = await vraagMijlpaalTip(doelId, mijlpaal.id);
-    if (aanvraag.ok && !aanvraag.waarde.hergebruikt) {
-      await werkJobAf(aanvraag.waarde.jobId);
+    if (aanvraag.ok) {
+      await startAlsHijWacht(aanvraag.waarde);
       gegenereerd = true;
     }
   }
@@ -64,4 +72,20 @@ export async function laadTips(
       return tip === undefined ? [] : [[doelId, tip] as const];
     }),
   );
+}
+
+/**
+ * De bewaarde antwoorden van de doelen die nog een tip missen. Leeg als er niets te vragen is, of als het lezen mislukt.
+ *
+ * ⚠️ **Een mislukte lezing is geen nee.** Dan gaat er niets weg, en de tips die er al zijn blijven zichtbaar: daarom geen
+ *    `throw`, want dan toonde de kaart ook die niet meer.
+ */
+async function antwoordenVoorTips(doelIds: readonly string[]): Promise<ReadonlyMap<string, string>> {
+  if (!TIP_ZONDER_TIK || doelIds.length === 0) return new Map();
+  try {
+    return await fetchGevoeligheden(doelIds);
+  } catch (fout) {
+    reportError(fout, 'vandaag.tips.gevoeligheid');
+    return new Map();
+  }
 }

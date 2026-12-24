@@ -14,3 +14,15 @@ lokale PostgREST onder een echt token van Anna, dus de RLS beslist wat er staat.
 Anna's eigen taak "Trainingsschema uitprinten" heeft een omschrijving die ze niet deelt. Die staat er dus niet.
 
 Quinten koos op 23-12-2026 variant A.
+
+## Voor en na: geen teamgroep in het Deelblok (23-12-2026, besluit Quinten 17:47)
+
+De bestanden met `voor-` komen van `main` @ 99ed3e7 en de bestanden met `na-` van deze tak. Ze zijn gemaakt met de webexport en een nagebootste
+Supabase (geen echte rijen), op 390 px, schaal 2, Chromium. In B en C (`baai`), licht en donker.
+
+| bestand | wat je ziet |
+|---|---|
+| `voor-6-*` / `na-6-*` | To-do met alleen een teamgroep: voor kon je delen met Team Marketing, na staat er alleen "Niet gedeeld" |
+| `voor-7-*` / `na-7-*` | een gewone groep en een teamgroep: na is de gewone groep de enige keuze ("Delen met Loopmaatjes") |
+| `na-8-*` | twee gewone groepen en een teamgroep, met de keuze open: Team Marketing staat er niet bij |
+| `voor-4-*` / `na-4-*` | het lege eigen scherm van een teamgroep: na zonder verwijzing naar delen ("Hier staan geen to-do's") |

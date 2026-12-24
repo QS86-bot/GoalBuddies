@@ -45,6 +45,8 @@ export const en: Record<Sleutel, string> = {
   // ⚠️ Migration 0387 (QS8-926, B66). About the group: no {naam}, no title, no week.
   'systeembericht.approval_required_on': 'A completion in this group needs a buddy to approve it again.',
   'systeembericht.approval_required_off': 'A completion in this group no longer needs a buddy to approve it.',
+  'systeembericht.approval_rule_changed':
+    "{naam} changed this group's approval rule. A week that was already submitted keeps the rule it had then.",
   'systeembericht.organisatie_gearchiveerd': '{actor} archived the organisation.',
   'systeembericht.organisatie_gearchiveerd_zonder_naam': 'An admin archived the organisation.',
   'systeembericht.team_goal_completed': 'The team completed a team goal.',
@@ -1735,6 +1737,8 @@ export const en: Record<Sleutel, string> = {
   'deadline.geen_lid': 'You are not a member of this group.',
   'deadline.niet_gekoppeld': 'This goal is not linked to this group.',
   'deadline.argument_leeg': 'Write one sentence about what changed.',
+  'deadline.bevestiging_nodig':
+    'First confirm that you share this goal with this group. Until then your group cannot see it, so nobody can decide on it.',
   'deadline.geen_beslisser':
     'You are the only member of this group, so nobody can approve this request. ' +
     'Invite someone first, or pick a group with a buddy in it. ' +
@@ -2928,6 +2932,8 @@ export const en: Record<Sleutel, string> = {
   'groepstaken.meer_laden': 'Load more',
   'groepstaken.leeg_titel': 'Nothing shared yet',
   'groepstaken.leeg_tekst': 'Share a to-do with this group from To-do and it will show up here.',
+  'groepstaken.leeg_team_titel': 'There are no to-dos here',
+  'groepstaken.leeg_team_tekst': 'Your to-dos are in your own list, under To-do.',
   'groepstaken.laden_mislukt': 'Loading the shared to-dos failed.',
   'groepshelden.kop': 'Which hero came by',
   'groepshelden.uitleg':

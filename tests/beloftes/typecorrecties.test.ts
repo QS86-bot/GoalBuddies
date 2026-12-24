@@ -145,6 +145,15 @@ const CORRECTIES = {
     true satisfies Eis<GenFuncties['zet_taakzichtbaarheid']['Args']['p_group_id'], string>,
   'zet_taakzichtbaarheid.p_group_id — laag':
     true satisfies Eis<CorFuncties['zet_taakzichtbaarheid']['Args']['p_group_id'], string | null>,
+  'zet_weekdeling.p_notitie — generator':
+    true satisfies Eis<GenFuncties['zet_weekdeling']['Args']['p_notitie'], boolean>,
+  'zet_weekdeling.p_notitie — laag':
+    true satisfies Eis<CorFuncties['zet_weekdeling']['Args']['p_notitie'], boolean | null>,
+  'zet_weekdeling.p_foto — generator':
+    true satisfies Eis<GenFuncties['zet_weekdeling']['Args']['p_foto'], boolean>,
+  'zet_weekdeling.p_foto — laag':
+    true satisfies Eis<CorFuncties['zet_weekdeling']['Args']['p_foto'], boolean | null>,
+
   'zet_dagzet_voorkeur.p_group_id — generator':
     true satisfies Eis<GenFuncties['zet_dagzet_voorkeur']['Args']['p_group_id'], string>,
   'zet_dagzet_voorkeur.p_group_id — laag':
@@ -310,11 +319,6 @@ const ZONDER_TOETS = new Map<string, string>([
     'draagt de ijkingsvormen van deze zeef als tekenreeks',
   ],
   [
-    join('src', 'modules', 'buddies', 'aanvragers.tijdelijk.ts'),
-    'QS8-1028: tijdelijke typebrug; `AanvragersDatabase` is de correctielaag met `aanvragers_van_groep` uit 0425. ' +
-      'De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0425 gedraaid is.',
-  ],
-  [
     join('src', 'modules', 'buddies', 'klassementen.tijdelijk.ts'),
     'QS8-869: tijdelijke typebrug; `KlassementenDatabase` is de correctielaag met de handtekening van `mijn_klassementen` uit 0358. ' +
       'De rij gaat weg met het bestand, zodra `types:db` na de uitrol van 0358 gedraaid is.',
@@ -365,8 +369,8 @@ export function herkomst(bron: string, naam: string): string | null {
 }
 
 describe('de correcties op de gegenereerde types', () => {
-  it('telt zevenentwintig correcties, elk twee kanten op', () => {
-    expect(Object.keys(CORRECTIES)).toHaveLength(54);
+  it('telt negenentwintig correcties, elk twee kanten op', () => {
+    expect(Object.keys(CORRECTIES)).toHaveLength(58);
     expect(Object.values(CORRECTIES).every((waarde) => waarde === true)).toBe(true);
   });
 

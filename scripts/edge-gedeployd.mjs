@@ -96,7 +96,7 @@ const TIMEOUT_MS = 30_000;
  * De functies die dit project deployt.
  *
  * ⚠️ `koppelen` staat erin sinds QS8-790: vanaf dan staat hij op productie en
- *    vuurt `koppelen.yml` elk uur. Elke map in `supabase/functions/` behalve
+ *    roept `pg_cron` hem elk uur aan. Elke map in `supabase/functions/` behalve
  *    `_shared` hoort hier te staan; `tests/scripts/edge-gedeployd.test.ts` wordt
  *    rood zodra een functie wel in de repo staat en hier niet.
  */

@@ -2,7 +2,7 @@ import { useCallback, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useProfiel, useSession } from '@/modules/auth';
-import { enigeOfGekozen, fetchMijnGroepen, type Lijstgroep } from '@/modules/buddies';
+import { enigeOfGekozen, fetchMijnGroepen, isTeamgroep, type Lijstgroep } from '@/modules/buddies';
 import {
   TAAK_MAX,
   deelTaak,
@@ -580,12 +580,13 @@ function Deelblok({
     );
   }
 
-  if (groepen.length === 0) return <Caption>{t('lijst.deel_geen_groep')}</Caption>;
+  const keuzes = taakDeelgroepen(groepen);
+  if (keuzes.length === 0) return <Caption>{groepen.length === 0 ? t('lijst.deel_geen_groep') : t('lijst.deel_uit')}</Caption>;
 
   // ⚠️ "De enige groep, als die er is" via dezelfde regel als elke andere
   //    groepskeuze, en niet via `groepen.length === 1` met een eigen greep: zo
   //    staat de één-groep-regel op één plek en telt de naadtest deze binding mee.
-  const enige = enigeOfGekozen(groepen, '', (g) => g.id);
+  const enige = enigeOfGekozen(keuzes, '', (g) => g.id);
 
   if (enige !== undefined || !kiest) {
     return (
@@ -608,7 +609,19 @@ function Deelblok({
     );
   }
 
-  return <Groepskeuze groepen={groepen} bezig={bezig} onKies={onDeel} />;
+  return <Groepskeuze groepen={keuzes} bezig={bezig} onKies={onDeel} />;
+}
+
+/**
+ * De groepen waar een taak heen kan — QS8-1013, besluit V7=B van Quinten (23-12-2026).
+ *
+ * ⚠️ **Een teamgroep is nooit een keuze, en telt ook niet mee voor "de enige groep".** De database weigert het al
+ *    (0384); dit scherm biedt hem daarom ook niet aan. `gedeeldMet` in `Deelblok` zoekt wél in alle groepen, zodat
+ *    een taak die nog aan een teamgroep hangt zijn groep blijft noemen en terug te draaien is. Zit je alleen in
+ *    teamgroepen, dan staat er "Niet gedeeld" en verder niets: "je zit in geen enkele groep" klopt dan niet.
+ */
+function taakDeelgroepen(groepen: readonly Lijstgroep[]): readonly Lijstgroep[] {
+  return groepen.filter((g) => !isTeamgroep(g));
 }
 
 /** De keuzelijst die alleen verschijnt bij twee of meer groepen. */

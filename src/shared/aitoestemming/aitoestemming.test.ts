@@ -41,8 +41,15 @@ describe('weigering (QS8-974)', () => {
     expect(weigering(kind, { toestemming: MET_TOESTEMMING }, { gelezen: false })?.reden).toBe('antwoord_onleesbaar');
   });
 
-  it('de tip en een onbekende soort mogen niet, ook niet bij "nee"', () => {
-    expect(weigering('milestone_tip', {}, bewaard('nee'))?.reden).toBe('tip_staat_uit');
+  it('de tip alleen bij een gelezen "nee", en een toestemming in de invoer telt bij een tip niet (QS8-974)', () => {
+    expect(weigering('milestone_tip', {}, bewaard('nee'))).toBeNull();
+    for (const antwoord of ['ja', 'liever_niet', null, 'misschien']) {
+      expect(weigering('milestone_tip', { toestemming: MET_TOESTEMMING }, bewaard(antwoord))?.reden).toBe('tip_zonder_nee');
+    }
+    expect(weigering('milestone_tip', {}, { gelezen: false })?.reden).toBe('antwoord_onleesbaar');
+  });
+
+  it('een onbekende soort mag niet, ook niet bij "nee"', () => {
     expect(weigering('iets_nieuws', {}, bewaard('nee'))?.reden).toBe('onbekende_soort');
   });
 

@@ -3736,6 +3736,58 @@ export type Database = {
         }
         Relationships: []
       }
+      week_delingen: {
+        Row: {
+          completion_id: string
+          gedeeld_op: string
+          goal_id: string
+          group_id: string
+          soort: string
+          user_id: string
+          zichtbaar_vanaf: string | null
+        }
+        Insert: {
+          completion_id: string
+          gedeeld_op?: string
+          goal_id: string
+          group_id: string
+          soort: string
+          user_id: string
+          zichtbaar_vanaf?: string | null
+        }
+        Update: {
+          completion_id?: string
+          gedeeld_op?: string
+          goal_id?: string
+          group_id?: string
+          soort?: string
+          user_id?: string
+          zichtbaar_vanaf?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "week_delingen_eigen_voltooiing"
+            columns: ["completion_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "completions"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "week_delingen_gekoppeld_doel"
+            columns: ["goal_id", "group_id"]
+            isOneToOne: false
+            referencedRelation: "goal_group_links"
+            referencedColumns: ["goal_id", "group_id"]
+          },
+          {
+            foreignKeyName: "week_delingen_lid_van_groep"
+            columns: ["group_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "group_members"
+            referencedColumns: ["group_id", "user_id"]
+          },
+        ]
+      }
       week_pass_events: {
         Row: {
           created_at: string
@@ -4202,7 +4254,6 @@ export type Database = {
           status: string | null
           target_date: string | null
           title: string | null
-          updated_at: string | null
           weekly_approved: number | null
           weekly_total: number | null
         }
@@ -4218,7 +4269,6 @@ export type Database = {
           status?: string | null
           target_date?: string | null
           title?: string | null
-          updated_at?: string | null
           weekly_approved?: never
           weekly_total?: never
         }
@@ -4234,7 +4284,6 @@ export type Database = {
           status?: string | null
           target_date?: string | null
           title?: string | null
-          updated_at?: string | null
           weekly_approved?: never
           weekly_total?: never
         }
@@ -4307,18 +4356,21 @@ export type Database = {
           id: string | null
           identity_statement: string | null
           max_points: number | null
+          updated_at: string | null
         }
         Insert: {
           available_hours_per_week?: number | null
           id?: string | null
           identity_statement?: string | null
           max_points?: number | null
+          updated_at?: string | null
         }
         Update: {
           available_hours_per_week?: number | null
           id?: string | null
           identity_statement?: string | null
           max_points?: number | null
+          updated_at?: string | null
         }
         Relationships: []
       }
@@ -4427,6 +4479,13 @@ export type Database = {
     }
     Functions: {
       aandeel_wacht_op_teamgenoot: { Args: { g: string }; Returns: boolean }
+      aanvragers_van_groep: {
+        Args: { p_group_id: string }
+        Returns: {
+          display_name: string
+          request_id: string
+        }[]
+      }
       actief_organisatielid: {
         Args: { p_organization_id: string; p_user_id: string }
         Returns: boolean
@@ -4525,6 +4584,15 @@ export type Database = {
         Args: { p_organization_id: string; p_user_id: string }
         Returns: Json
       }
+      beoordelaar_valt_weg: {
+        Args: {
+          p_goal_id: string
+          p_groep: string
+          p_lid: string
+          p_owner: string
+        }
+        Returns: boolean
+      }
       berichten_over: { Args: never; Returns: number }
       berichten_plafond: { Args: never; Returns: number }
       beslis_deadline_verzoek: {
@@ -4579,6 +4647,7 @@ export type Database = {
       blokkade_tussen: { Args: { p_a: string; p_b: string }; Returns: boolean }
       blokkades_plafond: { Args: never; Returns: number }
       blokkeer: { Args: { p_user: string }; Returns: Json }
+      buddygroepnaam: { Args: { p_categorie: string }; Returns: string }
       buddyzoek_stand:
         | {
             Args: { p_goal_id: string }
@@ -4692,7 +4761,20 @@ export type Database = {
           slot: string
         }[]
       }
+      drempel_haalbaar: {
+        Args: {
+          p_completion_id: string
+          p_groep: string
+          p_lid: string
+          p_owner: string
+        }
+        Returns: boolean
+      }
       eigenaarsdatum: { Args: { uid: string }; Returns: string }
+      foto_gedeeld_met_mij: {
+        Args: { p_completion_id: string }
+        Returns: boolean
+      }
       functie_vingerafdrukken: {
         Args: never
         Returns: {
@@ -4707,6 +4789,24 @@ export type Database = {
           handtekening: string
           naam: string
           rol: string
+        }[]
+      }
+      gedeeld_in_groep: {
+        Args: {
+          p_group_id: string
+          p_limit?: number
+          p_voor?: string
+          p_voor_id?: string
+        }
+        Returns: {
+          attachment_url: string
+          avatar_url: string
+          display_name: string
+          gedeeld_op: string
+          note: string
+          user_id: string
+          weekly_goal_id: string
+          weekly_title: string
         }[]
       }
       geef_applaus: {
@@ -4777,10 +4877,6 @@ export type Database = {
           bezig: boolean
           user_id: string
         }[]
-      }
-      groep_had_beoordelaar: {
-        Args: { p_group_id: string; p_owner: string }
-        Returns: boolean
       }
       groep_helden: {
         Args: { p_group_id: string; p_limit?: number; p_offset?: number }
@@ -5027,7 +5123,6 @@ export type Database = {
           status: string | null
           target_date: string | null
           title: string | null
-          updated_at: string | null
           weekly_approved: number | null
           weekly_total: number | null
         }[]
@@ -5089,6 +5184,7 @@ export type Database = {
         }
         Returns: Json
       }
+      mag_bewijs_zien: { Args: { p_completion_id: string }; Returns: boolean }
       mag_bewijsfoto_lezen: { Args: { pad: string }; Returns: boolean }
       mag_groep_lezen: { Args: { gid: string }; Returns: boolean }
       mag_melding_als_afspraak: {
@@ -5106,6 +5202,10 @@ export type Database = {
       }
       mag_melding_als_escalatie: {
         Args: { p_group_id: string; p_subject_id: string }
+        Returns: boolean
+      }
+      mag_open_week_zien: {
+        Args: { p_weekly_goal_id: string }
         Returns: boolean
       }
       mag_weekdoel_van_mij: { Args: { w: string }; Returns: boolean }
@@ -5189,6 +5289,35 @@ export type Database = {
         }[]
       }
       mijn_proefplan: { Args: { p_sleutel?: string }; Returns: Json }
+      mijn_voltooiingsmomenten: {
+        Args: { p_vanaf?: string }
+        Returns: {
+          cycle_start_date: string
+          submitted_at: string
+          superseded_by: string
+        }[]
+      }
+      mijn_weekdelingen: {
+        Args: { p_weekly_goal_id: string }
+        Returns: {
+          bevestigd: boolean
+          completion_id: string
+          deelt_foto: boolean
+          deelt_notitie: boolean
+          gevoelig: boolean
+          group_id: string
+          group_name: string
+          heeft_foto: boolean
+          heeft_notitie: boolean
+          mag_delen: boolean
+        }[]
+      }
+      mijn_weken_zonder_termijn: {
+        Args: { p_weekly_goal_ids: string[] }
+        Returns: {
+          weekly_goal_id: string
+        }[]
+      }
       mijn_xp: {
         Args: never
         Returns: {
@@ -5619,6 +5748,10 @@ export type Database = {
         Returns: Json
       }
       trek_goedkeuring_in: { Args: { p_approval_id: string }; Returns: Json }
+      trek_lidmaatschapsaanvraag_in: {
+        Args: { p_group_id: string }
+        Returns: Json
+      }
       trek_teamdoel_afronding_in: {
         Args: { p_team_goal_id: string }
         Returns: Json
@@ -5778,6 +5911,13 @@ export type Database = {
           kolom: string
           reden: string
           tabel: string
+        }[]
+      }
+      voltooiing_bewijs: {
+        Args: { p_completion_id: string }
+        Returns: {
+          attachment_url: string
+          note: string
         }[]
       }
       voltooiingen_plafond: { Args: never; Returns: number }
@@ -5965,9 +6105,27 @@ export type Database = {
         Args: { p_dag: number; p_nieuwe_start: string; p_oude_start: string }
         Returns: Json
       }
+      zet_weekdeling: {
+        Args: {
+          p_completion_id?: string
+          p_foto: boolean
+          p_group_id: string
+          p_notitie: boolean
+          p_weekly_goal_id: string
+        }
+        Returns: Json
+      }
       zet_weekpas_achteraf_in: {
         Args: { p_cycle_start_date: string; p_goal_id: string }
         Returns: Json
+      }
+      zichtbare_delingen: {
+        Args: { p_group_id: string }
+        Returns: {
+          completion_id: string
+          soort: string
+          zichtbaar_vanaf: string
+        }[]
       }
       zichtbare_reeksen_van_groep: {
         Args: { p_group_id: string }
