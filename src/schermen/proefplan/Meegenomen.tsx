@@ -36,7 +36,7 @@ export function Meegenomen() {
         symbool: 'onbekend',
         title: t('proefplan.wacht_leeg_titel'),
         body: t('proefplan.wacht_leeg_tekst'),
-        action: { label: t('proefplan.wacht_leeg_knop'), onPress: () => router.replace('/doel/plan') },
+        action: { symbool: 'arrow-right', label: t('proefplan.wacht_leeg_knop'), onPress: () => router.replace('/doel/plan') },
       }}
       onRetry={herlaad}
     >

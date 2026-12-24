@@ -78,7 +78,7 @@ export default function GroepTab() {
           body: t('groepen.leeg_tekst'),
           // QS8-705: de lege staat draagt zelf de stap die erbij hoort. Zonder
           // deze knop stond "groep maken" onderaan, onder een lege vlakte.
-          action: { label: t('groepen.aanmaken'), onPress: () => router.push('/groep/nieuw') },
+          action: { symbool: 'plus', label: t('groepen.aanmaken'), onPress: () => router.push('/groep/nieuw') },
           // K05 (QS8-1068): de tweede weg naar binnen als stille knop, in de lege staat zelf.
           stilleActie: { label: t('groepen.heb_link'), onPress: () => router.push('/groep/deelnemen') },
         }}

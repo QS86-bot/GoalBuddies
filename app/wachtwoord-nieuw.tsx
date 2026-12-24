@@ -43,13 +43,13 @@ export default function WachtwoordNieuw() {
                 symbool: 'onbekend',
                 title: t('auth.herstel.verlopen_kop'),
                 body: t('auth.herstel.verlopen_tekst'),
-                action: { label: t('auth.herstel.nieuwe_link'), onPress: () => router.replace(VERGETEN_PAD) },
+                action: { symbool: 'send', label: t('auth.herstel.nieuwe_link'), onPress: () => router.replace(VERGETEN_PAD) },
               }
             : {
                 symbool: 'onbekend',
                 title: t('auth.herstel.geen_link_kop'),
                 body: t('auth.herstel.geen_link_tekst'),
-                action: { label: t('auth.herstel.nieuwe_link'), onPress: () => router.replace(VERGETEN_PAD) },
+                action: { symbool: 'send', label: t('auth.herstel.nieuwe_link'), onPress: () => router.replace(VERGETEN_PAD) },
               }
         }
       >

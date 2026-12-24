@@ -169,7 +169,7 @@ export default function Doelen() {
           symbool: 'doelen', title: t('doelen.leeg_titel'),
           body: t('doelen.leeg_tekst'),
           // ⚠️ K05 (QS8-1068): de Doelcoach is de gevulde knop, zelf invullen de stille.
-          action: { label: t('doelen.leeg_coach'), onPress: () => router.push('/doel/plan') },
+          action: { symbool: 'bullseye-arrow', label: t('doelen.leeg_coach'), onPress: () => router.push('/doel/plan') },
           stilleActie: { label: t('doelen.zelf_invullen'), onPress: () => router.push('/doel/nieuw') },
         }}
       >

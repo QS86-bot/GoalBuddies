@@ -192,7 +192,7 @@ function Taakveld({
         ? t('lijst.teller', { n: telTekens(tekst.trim()), max: TAAK_MAX })
         : undefined}
       knoppen={
-        <Button variant="primair" busy={bezig} disabled={!kan} onPress={onVoegToe}>
+        <Button variant="primair" symbool="plus" busy={bezig} disabled={!kan} onPress={onVoegToe}>
           {t('lijst.toevoegen')}
         </Button>
       }
