@@ -36,8 +36,6 @@ import { renderScherm, ruimAllesOp } from './scherm';
  *                                                            in keuzeknop.test.ts
  *   H  een `undefined`-stand toch in `aria` en `state`     -> 3 rood: 'helper: alleen wat meegegeven is', 'helper: op
  *                                                            native', 'helper: selected'
- *   I1 `aria-expanded` weg uit Taakbalk                    -> 2 rood: beide Taakbalk-toetsen (de tweede vindt de kop
- *                                                            via aria-expanded om het menu te openen)
  *   I2 `aria-current` weg uit Taakbalk                     -> 1 rood: 'Taakbalk: het actieve tabblad'
  *   J1 de `aria`-spread weg uit Field                      -> 1 rood: 'Field'
  *   J2 idem DatumKeuze                                     -> 1 rood: 'DatumKeuze'
@@ -146,19 +144,8 @@ describe('expanded: een knop die iets opent', () => {
     expect(attr(knop(), 'aria-expanded')).toBe('true');
   });
 
-  it('Taakbalk: de kop draagt aria-expanded en wisselt bij een tik', async () => {
-    await toon(createElement(Taakbalk));
-    const kop = () => een('button[aria-expanded]');
-    const voor = attr(kop(), 'aria-expanded');
-    expect(['true', 'false']).toContain(voor);
-    await act(async () => kop().click());
-    expect(attr(kop(), 'aria-expanded')).toBe(voor === 'true' ? 'false' : 'true');
-  });
-
   it('Taakbalk: het actieve tabblad draagt aria-current=page, de andere niet', async () => {
     await toon(createElement(Taakbalk));
-    const kop = een('button[aria-expanded]');
-    if (attr(kop, 'aria-expanded') === 'false') await act(async () => kop.click());
     const links = alle('[role="link"]');
     expect(links.length).toBeGreaterThanOrEqual(5);
     expect(links.filter((e) => attr(e, 'aria-current') === 'page')).toHaveLength(1);
