@@ -1,23 +1,19 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useRouter } from 'expo-router';
+import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { signOut, useProfiel, useSession } from '@/modules/auth';
+import { useProfiel } from '@/modules/auth';
 
 import { fetchOpenstaandeMeldingen } from '@/modules/buddies';
-
-import { fetchMijnOrganisaties, ORGANISATIE_AANMAKEN_ZICHTBAAR } from '@/modules/organisaties';
 
 import { t } from '@/shared/i18n';
 
 import { space } from '@/shared/theme';
 
 import {
-  Accountregel,
   AsyncView,
   Avatar,
   Body,
-  Button,
   Pictogramknop,
   Caption,
   Card,
@@ -29,10 +25,10 @@ import {
   Sectie,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
-import { VragenlijstIngang } from '@/schermen/vragenlijst';
+import { KAARTAFSTAND, Onderdelenlijst } from '@/schermen/instellingen';
 
 /**
- * Profiel — jezelf en je ingangen naar statistieken en prestaties. Instellingen heeft sinds QS8-899 een eigen knop in het menu.
+ * Profiel — jezelf, en daaronder de acht onderdelen die tot QS8-1038 Instellingen waren (besluit Quinten 23-12-2026).
  *
  * ⚠️ Dit is de enige plek waar punten mogen staan. `points_ledger` en het
  *    puntentotaal zijn uitsluitend voor de eigenaar leesbaar (domeinregel 10):
@@ -47,8 +43,8 @@ export default function Profiel() {
     <Screen title={t('profiel.titel')} kop={<Paginakop titel={t('profiel.titel')} />}>
       {/*
         ⚠️ `onRetry` stond hier niet, en dat maakte dit scherm bij een laadfout
-           volledig dood: álle inhoud staat binnen deze AsyncView, inclusief de
-           uitlogknop. Er was geen enkele uitweg behalve de app herstarten.
+           volledig dood. Sinds QS8-1038 staat de lijst met onderdelen (en dus
+           Account, met Uitloggen) hierbinnen; de retry is de uitweg.
       */}
       <AsyncView
         loading={loading}
@@ -62,8 +58,7 @@ export default function Profiel() {
           <View style={styles.blokken}>
             {/*
               ⚠️ **Bovenaan en niet onderaan** — QS8-777 (besluit Quinten 20-11-2026). Wie hier komt omdat de stip op
-                 de tab het zei, moet de kaart zien zonder te scrollen. Voor wie niets mag beoordelen blijft de
-                 plek leeg: de kaart verschijnt alleen als de RPC een rij teruggeeft.
+                 de tab het zei, moet de kaart zien zonder te scrollen. Ook boven de lijst van QS8-1038.
             */}
             <MeldingenIngang />
             <Card>
@@ -77,47 +72,12 @@ export default function Profiel() {
                 </View>
               </View>
             </Card>
-
             {/*
-              ⚠️ **Uitloggen staat hier en niet onderaan, en dat is een gemeten
-                 bevinding** (QS8-245). Het was het twáalfde blok op dit scherm,
-                 onder taal, tijdzone, meldingen, herinnering, thema en viering —
-                 een halve minuut scrollen langs instellingen die je niet zocht.
-                 De eigenaar van het product vond hem zelf niet.
-
-                 Het kostte bovendien echt iets: `routewacht.ts` stuurt je van
-                 `/aanmelden` naar `/` zodra je een sessie hebt, en het
-                 aanmeldscherm is de enige plek met de Google-knop (zodra die aanstaat).
-                 Uitloggen is dus de enige route daarheen, en die route was niet
-                 te vinden.
-
-                 ⚠️ Account verwijderen blijft wél onderaan, met zijn
-                 overtyp-bevestiging. Dat is met opzet moeilijk bereikbaar.
+              ⚠️ QS8-1038 en QS8-1039 (besluit Quinten 23-12-2026, indeling A): Profiel en Instellingen zijn één
+                 scherm. Onder de naamkaart staan de acht onderdelen als rijen, zoals het profielmenu van InfluCoach;
+                 elke rij opent `/instellingen/<id>`. Uitloggen staat sindsdien onder Account.
             */}
-            <Uitloggen />
-
-            {/*
-              ⚠️ Hier stond een `StreakCounter` met een hardgecodeerde `cycles={0}`.
-                 Zolang nergens anders een reeks stond, was dat een plaatshouder.
-                 Sinds QS8-75 toont "Vandaag" de échte reeks per doel, en dan is
-                 dit geen plaatshouder meer maar een tegenspraak: acht weken op
-                 rij op het ene scherm, "Nog geen reeks" op het andere. Een
-                 gebruiker leest dat niet als een halfafgemaakte functie maar als
-                 een rekenfout.
-
-                 Een teller hoort hier ook inhoudelijk niet: een reeks is per
-                 dóél (`user_streaks` heeft de sleutel `(user_id, goal_id)`), dus
-                 één getal op een profielpagina zou moeten kiezen wélk doel — en
-                 die keuze bestaat niet. De uitleg blijft, de tegenspraak gaat weg.
-            */}
-            <Card>
-              <Sectie symbool="reeks" kop={t('profiel.reeks_titel')} hulp={t('profiel.reeks_uitleg')} />
-            </Card>
-
-            {/* ⚠️ QS8-817, besluit Quinten (variant B): voor iedereen, zonder voorwaarde. Sinds QS8-899 staat hij direct onder de kaart Reeks. */}
-            <VragenlijstIngang profiel={p} />
-
-            <Ingangen />
+            <Onderdelenlijst />
           </View>
         )}
       </AsyncView>
@@ -125,155 +85,6 @@ export default function Profiel() {
   );
 }
 
-/**
- * Uitloggen — QS8-245.
- *
- * ⚠️ **Waarom dit een component is en geen drie regels in het scherm.** Hier
- *    stond `void signOut()`, en dat gooit de `Uitkomst` weg. `signOut()` bouwt
- *    netjes `auth.fout.uitloggen` op ("Uitloggen lukte niet. Probeer het
- *    opnieuw."), die melding staat in beide catalogi en is op inhoud getest —
- *    en geen enkel scherm liet hem ooit zien. Mislukte het uitloggen, dan
- *    gebeurde er zichtbaar niets en dacht je dat de knop stuk was.
- *
- *    Dat is onwrikbare regel 18 vraag 5: elk schakeltje af, de keten nergens
- *    verbonden. Er was niets kapot te maken, dus geen enkele test kon het zien.
- *    `tests/beloftes/uitkomst-niet-weggooien.test.ts` bewaakt voortaan de hele
- *    klasse in plaats van dit ene geval.
- */
-function Uitloggen() {
-  const [bezig, setBezig] = useState(false);
-  const [fout, setFout] = useState<string | null>(null);
-
-  async function uitloggen() {
-    setBezig(true);
-    setFout(null);
-
-    const uitkomst = await signOut();
-
-    // ⚠️ Alleen bij een fout terug naar rust. Lukt het wél, dan haalt de
-    //    routewacht dit scherm weg en hoort de knop bezig te blijven tot dat
-    //    gebeurd is — anders flikkert hij nog even terug naar klikbaar.
-    if (!uitkomst.ok) {
-      setFout(uitkomst.melding);
-      setBezig(false);
-    }
-  }
-
-  return (
-    <Card nested>
-      <Sectie symbool="uitloggen" kop={t('profiel.uitloggen_kop')}>
-        <AccountVanProfiel />
-        <Body muted>{t('profiel.uitloggen_uitleg')}</Body>
-        {fout === null ? null : <Caption danger>{fout}</Caption>}
-        <Button busy={bezig} onPress={() => void uitloggen()}>
-          {t('profiel.uitloggen_knop')}
-        </Button>
-      </Sectie>
-    </Card>
-  );
-}
-
-/** De ingangen naar de schermen Statistieken, Prestaties, je groepsprofiel en je organisaties, in één regel van Profiel zodat dat scherm niet groeit. */
-function Ingangen() {
-  return (
-    <>
-      <StatistiekIngang />
-      <PrestatiesIngang />
-      <GroepsProfielIngang />
-      <OrganisatieIngang />
-    </>
-  );
-}
-
-/**
- * Je organisaties, met de twee ingangen — QS8-657.
- *
- * ⚠️ Een storing laat de kaart staan met een foutzin en een knop, zoals
- *    `MeldingenIngang`: wegblijven zou "ik zit in geen organisatie" lijken.
- *    De twee knoppen om er een te maken of lid te worden staan er altijd.
- *
- * ⚠️ Bij het hernummeren (20-11-2026) overgezet naar de opbouw van `main`: het
- *    profiel is sinds QS8-754 een rij ingangen, en deze kaart staat daar als
- *    laatste, in dezelfde vorm als de andere.
- */
-function OrganisatieIngang() {
-  const router = useRouter();
-  // QS8-880: na het archiveren komt de beheerder hier, met één algemene zin. De parameter draagt geen naam.
-  const { organisatie } = useLocalSearchParams<{ organisatie?: string }>();
-  const { data, loading, error, herlaad } = useAsync(() => fetchMijnOrganisaties(), []);
-
-  return (
-    <Card>
-      <Sectie symbool="organisaties" kop={t('organisatie.ingang_kop')} hulp={t('organisatie.ingang_uitleg')}>
-        {organisatie === 'gearchiveerd' ? <Caption>{t('organisatie.gearchiveerd_melding')}</Caption> : null}
-        <AsyncView
-          loading={loading}
-          error={error}
-          data={data}
-          isEmpty={(rijen) => rijen.length === 0}
-          onRetry={herlaad}
-          empty={{ title: t('organisatie.ingang_kop'), body: t('organisatie.ingang_leeg') }}
-        >
-          {(rijen) => (
-            <View style={styles.keuzes}>
-              {rijen.map((organisatie) => (
-                <Button
-                  key={organisatie.id}
-                  variant="secundair"
-                  onPress={() => router.push(`/organisatie/${organisatie.id}`)}
-                >
-                  {organisatie.naam}
-                </Button>
-              ))}
-            </View>
-          )}
-        </AsyncView>
-        <View style={styles.keuzes}>
-          {ORGANISATIE_AANMAKEN_ZICHTBAAR ? (
-            <Button symbool="plus" variant="stil" onPress={() => router.push('/organisatie/nieuw')}>
-              {t('organisatie.ingang_aanmaken')}
-            </Button>
-          ) : null}
-          <Button variant="stil" onPress={() => router.push('/organisatie/deelnemen')}>
-            {t('organisatie.ingang_deelnemen')}
-          </Button>
-        </View>
-      </Sectie>
-    </Card>
-  );
-}
-
-/** De ingang naar "zo ziet je groep je" — QS8-750. Het profiel zelf staat bij de route. */
-function GroepsProfielIngang() {
-  const router = useRouter();
-  const { userId } = useSession();
-  if (!userId) return null;
-  return (
-    <Card>
-      <Sectie symbool="zoZietJeGroepJe" kop={t('profiel_ander.titel_zelf')} hulp={t('profiel_ander.uitleg_zelf')} acties={<Button symbool="eye-outline" onPress={() => router.push(`/mensen/${userId}`)}>{t('profiel_ander.ingang_zelf')}</Button>} />
-    </Card>
-  );
-}
-
-/** De ingang naar je prestaties — QS8-735. Alleen voor jezelf; de inhoud staat bij de route. */
-function PrestatiesIngang() {
-  const router = useRouter();
-  return (
-    <Card>
-      <Sectie symbool="prestaties" kop={t('prestaties.ingang_titel')} hulp={t('prestaties.ingang_uitleg')} acties={<Pictogramknop glyph="trophy-outline" accessibilityLabel={t('prestaties.ingang_knop')} onPress={() => router.push('/prestaties')} />} />
-    </Card>
-  );
-}
-
-/** De ingang naar je statistieken — QS8-749. Alleen voor jezelf; de inhoud staat bij de route. */
-function StatistiekIngang() {
-  const router = useRouter();
-  return (
-    <Card>
-      <Sectie symbool="statistiek" kop={t('statistiek.ingang_titel')} hulp={t('statistiek.ingang_uitleg')} acties={<Pictogramknop glyph="chart-line" accessibilityLabel={t('statistiek.ingang_knop')} onPress={() => router.push('/statistiek')} />} />
-    </Card>
-  );
-}
 
 /**
  * De ingang naar `/meldingen` — QS8-586.
@@ -342,24 +153,11 @@ function MeldingenIngang() {
   );
 }
 
-/** Het ingelogde account, in het blok bij Uitloggen — QS8-708. Eigen component, zodat het scherm erboven niet groeit. */
-function AccountVanProfiel() {
-  const { session } = useSession();
-  const { profiel } = useProfiel();
-  return (
-    <Accountregel
-      ingelogd={session !== null}
-      naam={profiel?.display_name ?? null}
-      adres={session?.user.email ?? null}
-    />
-  );
-}
-
 const styles = StyleSheet.create({
-  blokken: { gap: space.blokGap + 3 },
+  // Dezelfde afstand als tussen de rijen eronder en de kaarten op een subpagina (#1061).
+  blokken: { gap: KAARTAFSTAND },
   kop: { flexDirection: 'row', gap: space.blokGap, alignItems: 'center' },
   kopTekst: { gap: 2, flex: 1 },
-  keuzes: { flexDirection: 'row', gap: space.blokGap - 3, flexWrap: 'wrap' },
 });
 
 // ⚠️ QS8-705: een renderfout op dit tabblad is een foutstaat met herstelknop en

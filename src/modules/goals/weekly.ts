@@ -100,6 +100,114 @@ export async function fetchDoorschuifbaar(
   return (data ?? []) as unknown as Weekdoel[];
 }
 
+/** Hoeveel wachtende weken het blok op Vandaag hoogstens toont. Elke kaart haalt zelf vragen en bewijseis op. */
+const MAX_WACHTENDE_WEKEN = 20;
+
+/**
+ * Je eigen ingediende weken die nog op een buddy wachten en niet in de gewone lijst staan — QS8-1011.
+ *
+ * ⚠️ Verzet je je startdag, of is de week voorbij, dan vraagt `fetchWeekdoelen()` de week niet meer op. De vraag van
+ *    een buddy en de knop om opnieuw in te dienen staan alleen op de weekkaart, dus dan kon je niet meer antwoorden.
+ *
+ * ⚠️ `inBeeld` en geen datumgrens: wat de gewone lijst toont hangt van de coulance en `kiesLaatsteCyclus()` af, en een
+ *    tweede versie van die regel hier loopt vroeg of laat uiteen. Dan staat een week dubbel, of nergens.
+ *
+ * ⚠️ De filter op `owner_id` is hier nodig en geen herhaling van RLS: een groepsgenoot mag jouw ingediende week lezen,
+ *    dus zonder de filter stond die van een ander in dit blok.
+ */
+export async function fetchWachtendeWeken(
+  userId: string,
+  inBeeld: readonly string[],
+): Promise<readonly Weekdoel[]> {
+  const basis = supabase()
+    .from('weekly_goals')
+    .select('*, goals!inner(owner_id)')
+    .eq('goals.owner_id', userId)
+    .eq('status', 'pending');
+
+  const { data, error } = await (inBeeld.length === 0 ? basis : basis.not('id', 'in', `(${inBeeld.join(',')})`))
+    .order('cycle_start_date', { ascending: false })
+    .order('id', { ascending: true })
+    .limit(MAX_WACHTENDE_WEKEN);
+
+  if (error) {
+    reportError(error, 'weekly.waiting', { user_id: userId });
+    throw new Error(t('weekdoel.open_laden'));
+  }
+
+  return (data ?? []) as unknown as Weekdoel[];
+}
+
+/** Eén koppeling van een eigen doel, met wat er nodig is om te zien of er nog iemand kan goedkeuren — QS8-1017. */
+export interface KoppelingMetLeden {
+  readonly goal_id: string;
+  readonly groups: {
+    readonly status: string;
+    readonly group_members: readonly { readonly user_id: string; readonly status: string }[];
+  } | null;
+}
+
+/**
+ * Welke van deze doelen nu niemand hebben die een week kan goedkeuren — QS8-1017.
+ *
+ * ⚠️ **Dezelfde toets als `heeft_nog_beoordelaar()` (0147)**: een koppeling met een actieve of slapende groep waarin
+ *    een actief lid zit dat niet de eigenaar is. Een slapende groep telt mee sinds 0437 (QS8-1050, besluit A): haar
+ *    leden kunnen nog keuren. Wijkt deze kopie af, dan zegt het blok "er is niemand" terwijl de database een buddy
+ *    ziet, of andersom. `tests/rls/wachtende-weken.test.ts` legt de twee naast elkaar.
+ *
+ * ⚠️ Een doel zonder één koppeling valt er ook onder: voor de week maakt het niet uit of je nooit deelde of ontkoppelde.
+ */
+export function doelenZonderBeoordelaar(
+  goalIds: readonly string[],
+  koppelingen: readonly KoppelingMetLeden[],
+  userId: string,
+): ReadonlySet<string> {
+  const metBeoordelaar = new Set(
+    koppelingen
+      .filter(
+        (k) =>
+          (k.groups?.status === 'active' || k.groups?.status === 'sleeping') &&
+          k.groups.group_members.some((m) => m.status === 'active' && m.user_id !== userId),
+      )
+      .map((k) => k.goal_id),
+  );
+  return new Set(goalIds.filter((id) => !metBeoordelaar.has(id)));
+}
+
+/** Het plafond op koppelingen in één verzoek: twintig wachtende weken maal een handvol groepen per doel. */
+const MAX_KOPPELINGEN = 200;
+
+/**
+ * De doelen van je wachtende weken waar nu niemand meer is die kan goedkeuren — QS8-1017, voor het blok op Vandaag.
+ *
+ * ⚠️ Eén verzoek voor alle doelen samen (regel 12). `goal_group_links_select` en `group_members_select` geven alleen
+ *    groepen waar je zelf in zit; voor de eigenaar is dat hetzelfde antwoord, want vertrekken haalt de koppeling weg (0102).
+ *
+ * ⚠️ Gebruiksgemak en geen grens: of een week vanzelf wordt goedgekeurd, beslist `vastgelopen_goedkeuringen()`. Daarom
+ *    belooft de tekst bij zo'n week ook niets over vanzelf goedkeuren.
+ */
+export async function fetchDoelenZonderBeoordelaar(
+  userId: string,
+  goalIds: readonly string[],
+): Promise<ReadonlySet<string>> {
+  if (goalIds.length === 0) return new Set();
+
+  const { data, error } = await supabase()
+    .from('goal_group_links')
+    .select('goal_id, groups(status, group_members(user_id, status))')
+    .in('goal_id', [...new Set(goalIds)])
+    .order('goal_id', { ascending: true })
+    .order('group_id', { ascending: true })
+    .limit(MAX_KOPPELINGEN);
+
+  if (error) {
+    reportError(error, 'weekly.waitingReviewers', { user_id: userId });
+    throw new Error(t('weekdoel.open_laden'));
+  }
+
+  return doelenZonderBeoordelaar(goalIds, (data ?? []) as unknown as KoppelingMetLeden[], userId);
+}
+
 /**
  * Eén mijlpaal, voor zover een weekdoelformulier en het bewerkformulier hem nodig
  * hebben.
@@ -117,6 +225,12 @@ export type Mijlpaal = Pick<
 >;
 
 /**
+ * Een mijlpaal zoals het doelscherm hem toont, met het moment van afvinken —
+ * QS8-919. Een eigen type, omdat alleen dat scherm het venster hoeft te kennen.
+ */
+export type MijlpaalOpDoel = Mijlpaal & Pick<Tables<'milestones'>, 'completed_at'>;
+
+/**
  * De mijlpalen van een doel, op volgorde — QS8-43, QS8-112.
  *
  * ⚠️ `dropped` valt af. Een laten vallen mijlpaal is geen keuze meer om een
@@ -127,10 +241,10 @@ export type Mijlpaal = Pick<
  *    de volgorde die de gebruiker (of de Doelcoach) heeft gekozen; `target_date`
  *    mag leeg zijn en is dus geen betrouwbare sorteersleutel.
  */
-export async function fetchMijlpalen(goalId: string): Promise<readonly Mijlpaal[]> {
+export async function fetchMijlpalen(goalId: string): Promise<readonly MijlpaalOpDoel[]> {
   const { data, error } = await supabase()
     .from('milestones')
-    .select('id, title, status, order_index, target_date, description')
+    .select('id, title, status, order_index, target_date, description, completed_at')
     .eq('goal_id', goalId)
     .neq('status', 'dropped')
     .order('order_index', { ascending: true })

@@ -20,13 +20,15 @@ een verslaving ging. Het voorbeeld in het veld was zelf een gezondheidsdoel.
 | Antwoord | Wat er kan |
 |---|---|
 | geen | "Maak mijn plan" staat uit; er gaat niets naar de AI |
-| nee | "Maak mijn plan" werkt zoals voorheen |
+| nee, of liever niet (QS8-1007) | "Maak mijn plan" werkt zoals voorheen; liever niet telt als gewoon doel |
 | ja | die knop verdwijnt. Er staat een toestemming met een eigen knop, en een even zware knop "Nee, ik vul het zelf in" |
 
 - Er is geen voorselectie. Een andere zin wist het antwoord.
 - De knop is de toestemming, voor deze ene aanvraag. Er is geen vinkje dat aan blijft staan.
-- De vraag is een eigen component, `src/schermen/doel/GevoeligheidsVraag.tsx`, zodat QS8-955 hem kan overnemen. Hier wordt het
-  antwoord niet per doel bewaard; de tabel daarvoor is QS8-955.
+- De vraag is sinds QS8-1007 dezelfde als op `/doel/nieuw` (`GevoeligKeuzeVeld`), met dezelfde keuzes en uitleg (besluit
+  Quinten, 23-12-2026). Sinds QS8-1007 (besluit W2 = a, 23-12-2026) bewaart
+  `pasPlanToe()` het antwoord in `doel_gevoeligheid` zodra het doel er is, met dezelfde `zetGevoeligheid()` als `/doel/nieuw`.
+  Mislukt dat, dan vraagt het doelscherm het opnieuw. `/doel/sjablonen` vraagt niets en geeft `null` mee.
 
 ## De grendel aan de serverkant, zonder migratie
 
@@ -51,7 +53,8 @@ Dit is een notitie voor de DPIA en geen juridisch oordeel. De jurist toetst de t
 | Bewaren | zin, antwoord en plan staan in `ai_jobs` tot het account verwijderd wordt (0344). Een doel verwijderen wist ze niet |
 | Intrekken | niet mogelijk na versturen, behalve door het account te verwijderen. **Open** |
 
-**Wat dit niet dekt.** Drie andere AI-routes sturen een doel nog zonder deze vraag:
+**Wat QS8-965 niet dekte.** Drie andere AI-routes stuurden een doel nog zonder deze vraag. ⚠️ Punt 1 en 2 vragen het sinds QS8-974 zelf
+ook; zie `docs/decisions/2026-12-22-de-doelcoach-en-de-weekdoelen-vragen-het-ook.md`.
 
 1. de Doelcoach (`milestones`), na een tik;
 2. de weekdoelen (`weekly_goals`), na een tik;
@@ -60,19 +63,20 @@ Dit is een notitie voor de DPIA en geen juridisch oordeel. De jurist toetst de t
 De microfoon bij het zinsveld gebruikt de spraakherkenning van de browser. Die kan de spraak naar de browsermaker sturen, en dat gebeurt
 vóór de vraag. Dat is hier niet gemeten en niet veranderd.
 
-Wie hier nee zegt en zijn doel zelf invult, kan dat doel dus later alsnog naar de provider sturen, maar alleen nog door zelf
-op een AI-knop te tikken. De toestemmingstekst zegt dat
-met zoveel woorden, want zwijgen zou een belofte zijn die de app niet houdt. Echt dichtzetten kan pas met het bewaarde antwoord van
-QS8-955.
+Wie hier nee zegt en zijn doel zelf invult, kan dat doel later alsnog naar de provider sturen, maar alleen door zelf op een AI-knop te
+tikken, en sinds QS8-974 pas na een eigen antwoord en zo nodig een eigen toestemming. De toestemmingstekst op `/doel/plan` zegt dat.
 
 ## De mijlpaaltip staat uit, met een wekker
+
+> ⚠️ **Achterhaald sinds QS8-974 (23-12-2026):** de vlag staat aan, en de tip volgt het bewaarde antwoord. Zie
+> `docs/decisions/2026-12-23-de-mijlpaaltip-volgt-het-bewaarde-antwoord.md`. De wekker hieronder is verwijderd.
 
 `TIP_ZONDER_TIK` in `src/shared/aitoestemming/index.ts` staat op `false`, voor de app en voor `doelcoach` tegelijk. Tips die er al zijn blijven
 zichtbaar, want lezen kost geen aanroep. Zonder tip toont de kaart de vaste regel die er al was.
 
-De wekker is `tests/beloftes/tip-staat-uit-tot-qs8-955.test.ts`. Hij wordt rood als de vlag aangaat zonder de tabel
-`doel_gevoeligheid`, en als die tabel er is terwijl de tip nog uit staat. Wie hem dan aanzet, laat `laadTips()` en
-`weigerOfClaim()` eerst het bewaarde antwoord lezen. Dat laatste meet de wekker niet.
+De wekker was `tip-staat-uit-tot-qs8-955.test.ts` in `tests/beloftes/`. Hij keek tot QS8-955 of de tabel `doel_gevoeligheid` bestond. Die
+is er nu, maar een AI-toestemming wordt nergens bewaard, en die is ook nodig (besluit van Quinten, 22-12-2026). De wekker eist nu dat
+de vlag uit staat. Wie hem aanzet, laat `laadTips()` en `weigering()` eerst allebei lezen.
 
 **Ook de server is dicht** (besluit van Quinten, 22-12-2026, na de tweede security-review). `doelcoach` zet elke `milestone_tip`-job op
 `failed`, vóór er een doeltitel opgehaald wordt. Een oud tabblad of een eigen aanroep van `vraag_ai_job()` stuurt dus niets meer weg.
@@ -111,7 +115,6 @@ Elke grendel met de hand gebroken op een groene basis, 22-12-2026.
 | de weigering schrijft geen reden | beide gevallen zonder geldig antwoord |
 | de tip-vlag aan | `vandaag-vraagt-geen-ai`: "vraagt geen AI-job aan…" en de wekker |
 | de tip-vlag wordt genegeerd | "vraagt geen AI-job aan…" |
-| de tabel `doel_gevoeligheid` bestaat | de wekker |
 | de servergrendel voor de tip weg, of alleen op de server aan | `doelcoach-toestemming`: beide gevallen "een mijlpaaltip" |
 
 📏 De voorselectie bleef eerst groen: de test typte de zin vóór hij keek, en typen wist het antwoord. De test kijkt nu eerst.

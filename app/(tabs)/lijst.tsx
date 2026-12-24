@@ -1,23 +1,33 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useProfiel, useSession } from '@/modules/auth';
-import { enigeOfGekozen, fetchMijnGroepen, type Lijstgroep } from '@/modules/buddies';
+import { enigeOfGekozen, fetchMijnGroepen, isTeamgroep, type Lijstgroep } from '@/modules/buddies';
 import {
   TAAK_MAX,
   deelTaak,
+  fetchGeslotenGroepen,
   fetchTaken,
-  maakTaak,
   verwijderTaak,
   verzetTaak,
+  verschuifbaar,
   zetAfgevinkt,
-  zetTekst,
   type Taak,
 } from '@/modules/todos';
-import { opmaaktaal, t } from '@/shared/i18n';
+import { TodoVoorstel } from '@/schermen/todo';
+import { inBlokken } from '@/schermen/todo/blokken';
+import type { Regelcontext } from '@/schermen/todo/context';
+import { DeelOmschrijving, lezendeGroep } from '@/schermen/todo/DeelOmschrijving';
+import { Regelmeta } from '@/schermen/todo/Regelmeta';
+import { TaakBewerken } from '@/schermen/todo/TaakBewerken';
+import { ExtraVelden, omschrijvingTeLang } from '@/schermen/todo/Velden';
+import { bewaarTaak } from '@/schermen/todo/bewaar';
+import { useInvoer } from '@/schermen/todo/useInvoer';
+import { OpFoto, Todofotostrook } from '@/schermen/todofoto';
+import { t } from '@/shared/i18n';
 import { telTekens } from '@/shared/tekst';
 import { space } from '@/shared/theme';
-import { toonMoment, type TimeZone } from '@/shared/time';
+import type { TimeZone, Weekday } from '@/shared/time';
 import {
   AsyncView,
   Bevestiging,
@@ -26,12 +36,15 @@ import {
   Card,
   Choice,
   Field,
+  MeerKnop,
   Paginakop,
+  Sectiekop,
   Pictogramknop,
   Regel,
   Regellijst,
   Screen,
   bevestigingen,
+  knoppenrij,
   useAsync,
   useAsyncMetTerugval,
 } from '@/shared/ui';
@@ -67,12 +80,15 @@ export default function Lijst() {
   //    niet laadt niet. Zelfde afweging als de risicostanden op het doelenscherm.
   const groepen = useAsyncMetTerugval(userId ? () => fetchMijnGroepen() : null, [], [userId]);
   const [melding, setMelding] = useState<string | null>(null);
+  const gesloten = useGeslotenGroepen(groepen);
 
   return (
     <Screen title={t('lijst.titel')} kop={<Paginakop titel={t('lijst.titel')} />}>
       <Caption>{t('lijst.prive_uitleg')}</Caption>
 
-      <Invoer userId={userId} onKlaar={lijst.opnieuw} onFout={setMelding} />
+      <Invoer userId={userId} tz={profiel?.tz ?? null} startDag={startDagVan(profiel)} onKlaar={lijst.opnieuw} onFout={setMelding} />
+
+      <Todofotostrook key={userId} userId={userId} />
 
       {melding === null ? null : <Caption danger>{melding}</Caption>}
 
@@ -87,18 +103,33 @@ export default function Lijst() {
         {() => (
           <Takenlijst
             rijen={lijst.rijen}
-            groepen={groepen}
-            tz={profiel?.tz ?? null}
+            context={{
+              groepen,
+              gesloten,
+              tz: profiel?.tz ?? null,
+              startDag: startDagVan(profiel),
+              userId,
+              onGewijzigd: lijst.opnieuw,
+              onFout: setMelding,
+            }}
             totaal={lijst.pagina?.totaal ?? lijst.rijen.length}
             meer={lijst.pagina?.meer ?? false}
-            onGewijzigd={lijst.opnieuw}
-            onFout={setMelding}
             onMeer={lijst.volgendePagina}
           />
         )}
       </AsyncView>
     </Screen>
   );
+}
+
+/** De groepen waar geen omschrijving heen gaat; `null` zolang dat niet te zeggen is (QS8-908). */
+function useGeslotenGroepen(groepen: readonly Lijstgroep[]) {
+  return useAsyncMetTerugval(() => fetchGeslotenGroepen(groepen), null, [groepen]);
+}
+
+/** De week-startdag uit het profiel, of `null` zolang dat laadt (domeinregel 1). */
+function startDagVan(profiel: { readonly week_start_day: number } | null | undefined): Weekday | null {
+  return profiel ? (profiel.week_start_day as Weekday) : null;
 }
 
 /**
@@ -134,6 +165,42 @@ function useTaken(userId: string | null) {
   return { pagina, rijen, loading, error, herlaad, opnieuw, volgendePagina };
 }
 
+/** Het invoerveld met de teller en de plusknop (batch M: uit `Invoer` getild, regel 15). */
+function Taakveld({
+  tekst,
+  onTekst,
+  bezig,
+  kan,
+  onVoegToe,
+}: {
+  readonly tekst: string;
+  readonly onTekst: (tekst: string) => void;
+  readonly bezig: boolean;
+  readonly kan: boolean;
+  readonly onVoegToe: () => void;
+}) {
+  return (
+    <Field
+      label={t('lijst.veld_label')}
+      hint={t('lijst.veld_hint')}
+      placeholder={t('lijst.veld_plaats')}
+      value={tekst}
+      onChangeText={onTekst}
+      multiline
+      onderschrift={t('lijst.teller', { n: telTekens(tekst.trim()), max: TAAK_MAX })}
+      knoppen={
+        <Pictogramknop
+          glyph="plus"
+          accessibilityLabel={t('lijst.toevoegen')}
+          laden={bezig}
+          disabled={!kan}
+          onPress={onVoegToe}
+        />
+      }
+    />
+  );
+}
+
 /**
  * Het invoerveld en de knop.
  *
@@ -144,113 +211,99 @@ function useTaken(userId: string | null) {
  */
 function Invoer({
   userId,
+  tz,
+  startDag,
   onKlaar,
   onFout,
 }: {
   readonly userId: string | null;
+  readonly tz: TimeZone | null;
+  readonly startDag: Weekday | null;
   readonly onKlaar: () => void;
   readonly onFout: (melding: string | null) => void;
 }) {
-  const [tekst, setTekst] = useState('');
-  const [bezig, setBezig] = useState(false);
+  const { tekst, setTekst, extra, setExtra, open, toon, bezig, voegToe } = useInvoer(userId, onKlaar, onFout);
   const tekens = telTekens(tekst.trim());
-
-  const voegToe = async () => {
-    if (userId === null || bezig) return;
-    setBezig(true);
-    const uitkomst = await maakTaak(userId, { body: tekst });
-    setBezig(false);
-
-    if (!uitkomst.ok) {
-      onFout(uitkomst.melding);
-      return;
-    }
-    setTekst('');
-    onFout(null);
-    onKlaar();
-  };
+  // QS8-902 (batch M): het voorstel krijgt dezelfde klok als de datumvelden van QS8-908.
+  const klok = tz !== null && startDag !== null ? { tz, startDag } : null;
 
   return (
     <Card>
-      <Field
-        label={t('lijst.veld_label')}
-        hint={t('lijst.veld_hint')}
-        placeholder={t('lijst.veld_plaats')}
-        value={tekst}
-        onChangeText={setTekst}
-        multiline
+      <Taakveld
+        tekst={tekst}
+        onTekst={setTekst}
+        bezig={bezig}
+        kan={tekens > 0 && tekens <= TAAK_MAX && !omschrijvingTeLang(extra.omschrijving)}
+        onVoegToe={() => void voegToe()}
       />
-      <View style={styles.voet}>
-        <Caption>{t('lijst.teller', { n: tekens, max: TAAK_MAX })}</Caption>
-        <Pictogramknop
-          glyph="plus"
-          accessibilityLabel={t('lijst.toevoegen')}
-          laden={bezig}
-          disabled={tekens === 0 || tekens > TAAK_MAX}
-          onPress={() => void voegToe()}
-        />
-      </View>
+      <ExtraVelden
+        extra={extra}
+        open={open}
+        onOpen={toon}
+        onKies={setExtra}
+        tz={tz}
+        startDag={startDag}
+      />
+      <TodoVoorstel
+        userId={userId}
+        tekst={tekst}
+        klok={klok}
+        onKlaar={(verwerkt) => {
+          // ⚠️ Wie intussen verder typte, houdt wat er nu staat.
+          setTekst((nu) => (nu === verwerkt ? '' : nu));
+          onKlaar();
+        }}
+      />
     </Card>
   );
 }
 
 /**
- * De lijst zelf.
+ * De lijst in drie groepen: met datum, zonder datum, klaar. De server levert de rijen al in die volgorde
+ * (`taakVolgorde()`), dus groeperen verandert de volgorde niet.
  *
- * ⚠️ **De buren voor omhoog en omlaag komen uit de open taken en niet uit alle
- *    rijen.** De server sorteert afgevinkte taken onderaan (`done_at` nulls
- *    first), dus een open taak met een afgevinkte buur wisselen zou een
- *    `order_index` verzetten die je nergens ziet — een knop die niets doet.
- *
- * ⚠️ Aan het einde van wat er geladen is, staat de buur op de volgende pagina.
- *    De knop is daar uit, en dat is de zachtere fout: liever geen knop dan een
- *    knop die een taak met zichzelf wisselt.
+ * ⚠️ **Alleen open taken zonder datum zijn met de hand te verschuiven** (`verschuifbaar()`), en de buren komen
+ *    uit die groep. Aan het einde van wat er geladen is, staat de buur op de volgende pagina; de knop is daar uit.
  */
 function Takenlijst({
   rijen,
-  groepen,
-  tz,
+  context,
   totaal,
   meer,
-  onGewijzigd,
-  onFout,
   onMeer,
 }: {
   readonly rijen: readonly Taak[];
-  readonly groepen: readonly Lijstgroep[];
-  /** De tijdzone van de gebruiker; `null` zolang het profiel nog laadt. */
-  readonly tz: TimeZone | null;
+  readonly context: Regelcontext;
   readonly totaal: number;
   readonly meer: boolean;
-  readonly onGewijzigd: () => void;
-  readonly onFout: (melding: string | null) => void;
   readonly onMeer: () => void;
 }) {
-  const open = rijen.filter((taak) => taak.done_at === null);
+  const schuifbaar = rijen.filter(verschuifbaar);
+  const blokken = inBlokken(rijen);
 
   return (
     <View style={styles.lijst}>
-      <Card>
-        <Regellijst>
-          {rijen.map((taak) => (
-            <TaakRegel
-              key={taak.id}
-              taak={taak}
-              groepen={groepen}
-              tz={tz}
-              vorige={buur(open, taak, -1)}
-              volgende={buur(open, taak, +1)}
-              onGewijzigd={onGewijzigd}
-              onFout={onFout}
-            />
-          ))}
-        </Regellijst>
-      </Card>
+      {blokken.map((blok) => (
+        <Card key={blok.kop}>
+          <Sectiekop>{blok.kop}</Sectiekop>
+          <Regellijst>
+            {blok.taken.map((taak) => (
+              <TaakRegel
+                key={taak.id}
+                taak={taak}
+                context={context}
+                vorige={buur(schuifbaar, taak, -1)}
+                volgende={buur(schuifbaar, taak, +1)}
+              />
+            ))}
+          </Regellijst>
+        </Card>
+      ))}
 
       {meer ? (
         <>
           <Caption>{t('lijst.van_totaal', { aantal: rijen.length, totaal })}</Caption>
-          <Button symbool="chevron-down" variant="secundair" block onPress={onMeer}>
+          <Button variant="secundair" block onPress={onMeer}>
             {t('lijst.meer_laden')}
           </Button>
         </>
@@ -292,7 +345,9 @@ async function voerUit(
   scherm.setBezig(false);
 
   scherm.onFout(uitkomst.ok ? null : (uitkomst.melding ?? t('lijst.opslaan_mislukt')));
-  if (uitkomst.ok) scherm.onGewijzigd();
+  // ⚠️ Ook na een mislukking opnieuw lezen: een deel kan wel bewaard zijn, of het antwoord ging verloren nadat de
+  //    server al opsloeg. Wat er dan staat, moet zijn wat de groep leest (QS8-908).
+  scherm.onGewijzigd();
 }
 
 /**
@@ -304,41 +359,43 @@ async function voerUit(
  */
 function TaakRegel({
   taak,
-  groepen,
-  tz,
+  context,
   vorige,
   volgende,
-  onGewijzigd,
-  onFout,
 }: {
   readonly taak: Taak;
-  readonly groepen: readonly Lijstgroep[];
-  readonly tz: TimeZone | null;
+  readonly context: Regelcontext;
   readonly vorige: Taak | null;
   readonly volgende: Taak | null;
-  readonly onGewijzigd: () => void;
-  readonly onFout: (melding: string | null) => void;
 }) {
+  const { groepen, gesloten, tz, startDag, userId, onGewijzigd, onFout } = context;
   const [wijzigt, setWijzigt] = useState(false);
   const [bezig, setBezig] = useState(false);
 
   const voer = (handeling: () => Promise<Uitkomst>) =>
     void voerUit(handeling, { bezig, setBezig, onFout, onGewijzigd });
 
-  const opslaan = (tekst: string) => {
-    setWijzigt(false);
-    voer(() => zetTekst(taak.id, tekst));
-  };
-
-  if (wijzigt) {
-    return <Hernoemen taak={taak} bezig={bezig} onOpslaan={opslaan} onStop={() => setWijzigt(false)} />;
+  if (wijzigt && userId !== null) {
+    return (
+      <TaakBewerken
+        taak={taak}
+        gedeeldeGroep={lezendeGroep(taak, groepen, gesloten)}
+        bezig={bezig}
+        tz={tz}
+        startDag={startDag}
+        onStop={() => setWijzigt(false)}
+        onOpslaan={(tekst, extra) => {
+          setWijzigt(false);
+          voer(() => bewaarTaak(userId, taak, tekst, extra));
+        }}
+      />
+    );
   }
 
   return (
     <TaakWeergave
       taak={taak}
-      groepen={groepen}
-      tz={tz}
+      context={context}
       bezig={bezig}
       vorige={vorige}
       volgende={volgende}
@@ -348,31 +405,29 @@ function TaakRegel({
   );
 }
 
-/**
- * De regel zelf, los van de bewerkstand.
- *
- * ⚠️ QS8-898: het vinkje staat in het vak links (`Regel`) en is geen knop meer in de rij eronder. De staat blijft
- *    in woorden staan (de datum in `meta`) en in `aria-checked`; een streep alleen is voor een schermlezer niets.
- */
-function TaakWeergave({
-  taak,
-  groepen,
-  tz,
-  bezig,
-  vorige,
-  volgende,
-  voer,
-  onHernoem,
-}: {
+/** Wat de regel en alles eronder nodig hebben. */
+type WeergaveProps = {
   readonly taak: Taak;
-  readonly groepen: readonly Lijstgroep[];
-  readonly tz: TimeZone | null;
+  readonly context: Regelcontext;
   readonly bezig: boolean;
   readonly vorige: Taak | null;
   readonly volgende: Taak | null;
   readonly voer: (handeling: () => Promise<Uitkomst>) => void;
   readonly onHernoem: () => void;
-}) {
+};
+
+/**
+ * De regel zelf, los van de bewerkstand.
+ *
+ * ⚠️ QS8-898: het vinkje staat in het vak links (`Regel`) en is geen knop meer in de rij eronder. De staat blijft
+ *    in woorden staan (de datum in `meta`) en in `aria-checked`; een streep alleen is voor een schermlezer niets.
+ *
+ * ⚠️ QS8-1062 (K44 A): **dicht heeft een rij twee bedieningen, het vinkje en Meer.** Elke andere actie staat in het
+ *    menu eronder, met zijn woord erbij.
+ */
+function TaakWeergave(props: WeergaveProps) {
+  const { taak, context, bezig, voer } = props;
+  const [stand, setStand] = useState<Menustand>('dicht');
   const af = taak.done_at !== null;
 
   return (
@@ -384,158 +439,129 @@ function TaakWeergave({
         onWissel: () => voer(() => zetAfgevinkt(taak.id, !af)),
       }}
       titel={taak.body}
-      meta={<Afgerond doneAt={taak.done_at} tz={tz} />}
-      acties={
-        <Regelvoet
-          titel={taak.body}
-          bezig={bezig}
-          vorige={vorige}
-          volgende={volgende}
-          onVerzet={(buurman) => voer(() => verzetTaak(taak, buurman))}
-          onHernoem={onHernoem}
-          onWeg={() => voer(() => verwijderTaak(taak.id))}
+      meta={<Regelmeta taak={taak} tz={context.tz} />}
+      rechts={
+        <MeerKnop
+          accessibilityLabel={t('lijst.meer_label', { titel: taak.body })}
+          open={stand !== 'dicht'}
+          onPress={() => setStand(stand === 'dicht' ? 'menu' : 'dicht')}
         />
       }
     >
-      <Deelblok taak={taak} groepen={groepen} bezig={bezig} onDeel={(g) => voer(() => deelTaak(taak.id, g))} />
+      <Onderregel {...props} stand={stand} onStand={setStand} />
     </Regel>
   );
 }
 
-/**
- * De bewerkstand van één regel — QS8-386.
- *
- * ⚠️ **Hetzelfde gedeelde `Field` als de invoer bovenaan het scherm**, en om
- *    dezelfde reden: QS8-250 hangt de microfoon aan `Field`, dus een taak wordt
- *    straks ook inspreekbaar zonder dat hier iets verandert.
- *    `tests/beloftes/tekstinvoer.test.ts` wordt rood zodra dit scherm zijn eigen
- *    `TextInput` bouwt.
- *
- * ⚠️ **De teller telt codepunten** (`telTekens`) en niet UTF-16-eenheden, want
- *    dat is wat `char_length(btrim(body))` in 0246 telt. Een teller in de ene
- *    eenheid bij een grens in de andere is een nieuwe fout en geen reparatie —
- *    CLAUDE.md, Emoji, en QS8-118.
- *
- * ⚠️ **Onveranderd opslaan is uit en niet stil.** Zou het door mogen, dan meldt
- *    het scherm "opgeslagen" bij een PATCH die niets veranderde, en is de knop
- *    een gok in plaats van een handeling.
- */
-function Hernoemen({
+/** Onder de titel: wat de groep leest (altijd, domeinregel 7) en het menu als het open is. */
+function Onderregel({
   taak,
-  bezig,
-  onOpslaan,
-  onStop,
-}: {
-  readonly taak: Taak;
-  readonly bezig: boolean;
-  readonly onOpslaan: (tekst: string) => void;
-  readonly onStop: () => void;
-}) {
-  const [tekst, setTekst] = useState(taak.body);
-  const tekens = telTekens(tekst.trim());
-  const gelijk = tekst.trim() === taak.body.trim();
-
-  return (
-    <Card>
-      <Field
-        label={t('lijst.hernoem_label')}
-        hint={t('lijst.hernoem_hint')}
-        value={tekst}
-        onChangeText={setTekst}
-        multiline
-      />
-      <View style={styles.voet}>
-        <Caption>{t('lijst.teller', { n: tekens, max: TAAK_MAX })}</Caption>
-        <View style={styles.knoppen}>
-          <Button symbool="close" variant="stil" disabled={bezig} onPress={onStop}>
-            {t('lijst.hernoem_annuleer')}
-          </Button>
-          <Button symbool="content-save-outline"
-            variant="primair"
-            busy={bezig}
-            disabled={tekens === 0 || tekens > TAAK_MAX || gelijk}
-            onPress={() => onOpslaan(tekst)}
-          >
-            {t('lijst.hernoem_opslaan')}
-          </Button>
-        </View>
-      </View>
-    </Card>
-  );
-}
-
-/**
- * De onderrand van een regel: de knoppen, of de bevestiging die er één vervangt.
- *
- * ⚠️ **De bevestiging woont hier en niet in `TaakRegel`.** Verwijderen is de
- *    enige onomkeerbare knop van de vier, dus de vraag *"weet je het zeker"*
- *    hoort bij de knop die hem stelt — niet bij de regel eromheen. Aanleiding was
- *    QS8-386: met de hernoemknop erbij liep `TaakRegel` over de vijftig regels en
- *    werd `regel15:controle` rood.
- */
-function Regelvoet({
-  titel,
+  context,
   bezig,
   vorige,
   volgende,
-  onVerzet,
+  voer,
   onHernoem,
-  onWeg,
-}: {
-  readonly titel: string;
-  readonly bezig: boolean;
-  readonly vorige: Taak | null;
-  readonly volgende: Taak | null;
-  readonly onVerzet: (buurman: Taak) => void;
-  readonly onHernoem: () => void;
-  readonly onWeg: () => void;
-}) {
-  const [vraagt, setVraagt] = useState(false);
+  stand,
+  onStand,
+}: WeergaveProps & { readonly stand: Menustand; readonly onStand: (stand: Menustand) => void }) {
+  const { groepen, gesloten } = context;
 
-  if (vraagt) {
+  return (
+    <>
+      <Deelstand taak={taak} groepen={groepen} />
+      <DeelOmschrijving
+        taak={taak}
+        groepen={groepen}
+        gesloten={gesloten}
+        bezig={bezig}
+        voer={voer}
+        open={stand === 'menu'}
+      />
+      <Taakmenu
+        stand={stand}
+        onStand={onStand}
+        titel={taak.body}
+        schuifbaar={verschuifbaar(taak)}
+        bezig={bezig}
+        vorige={vorige}
+        volgende={volgende}
+        onVerzet={(buurman) => voer(() => verzetTaak(taak, buurman))}
+        onHernoem={onHernoem}
+        onWeg={() => voer(() => verwijderTaak(taak.id))}
+        foto={<OpFoto taak={taak} />}
+        delen={<Deelknoppen groepen={groepen} gedeeld={taak.shared_group_id !== null} bezig={bezig} onDeel={(g) => voer(() => deelTaak(taak.id, g))} />}
+      />
+    </>
+  );
+}
+
+/** Het menu van een rij: dicht, open, of de vraag of het verwijderen echt mag. */
+type Menustand = 'dicht' | 'menu' | 'vraagt';
+
+/**
+ * Wat er onder een regel openklapt: de knoppen, of de bevestiging die ze vervangt.
+ *
+ * ⚠️ **De bevestiging woont hier en niet in `TaakRegel`.** Verwijderen is de
+ *    enige onomkeerbare knop, dus de vraag *"weet je het zeker"* hoort bij de knop
+ *    die hem stelt — niet bij de regel eromheen.
+ */
+function Taakmenu({
+  stand,
+  onStand,
+  onWeg,
+  delen,
+  ...knoppen
+}: Omit<RegelknoppenProps, 'onWeg'> & {
+  readonly stand: Menustand;
+  readonly onStand: (stand: Menustand) => void;
+  readonly onWeg: () => void;
+  readonly delen: ReactNode;
+}) {
+  if (stand === 'dicht') return null;
+
+  if (stand === 'vraagt') {
     return (
       <Bevestiging
         tekst={bevestigingen().taakVerwijderen}
-        bezig={bezig}
+        bezig={knoppen.bezig}
         onBevestig={onWeg}
-        onAnnuleer={() => setVraagt(false)}
+        onAnnuleer={() => onStand('menu')}
       />
     );
   }
 
   return (
-    <Regelknoppen
-      titel={titel}
-      bezig={bezig}
-      vorige={vorige}
-      volgende={volgende}
-      onVerzet={onVerzet}
-      onHernoem={onHernoem}
-      onWeg={() => setVraagt(true)}
-    />
+    <>
+      <Regelknoppen {...knoppen} onWeg={() => onStand('vraagt')} />
+      {delen}
+    </>
   );
 }
 
 /**
- * Wanneer een taak is afgevinkt, in de tijdzone van de gebruiker.
+ * Wat er over deze taak naar de groep gaat, in tekst. Staat ook bij een dichte rij.
  *
- * ⚠️ **`toonMoment()` en niet de datum uit de tijdstempel snijden.** `done_at`
- *    staat in UTC; de eerste tien tekens eruit halen geeft de UTC-datum, en die
- *    is voor iemand in Auckland dertien uur van de zijne verwijderd.
- *    Domeinregel 2, en correctheidsregel 7: geen datumberekening buiten
- *    `shared/time`.
- *
- * ⚠️ Zonder tijdzone toont hij niets in plaats van een gok. Het profiel laadt
- *    apart, en een datum in de verkeerde zone is erger dan even geen datum.
+ * ⚠️ **De naamloze tak is bereikbaar, en dat was hij stil.** `Gedeeld met ` zonder naam stond er tot de
+ *    security-ronde op QS8-381: `gedeeldMet` komt uit `fetchMijnGroepen()`, en die laat een gearchiveerde groep met
+ *    opzet weg (0153) terwijl de taak daar wél gedeeld blijft — een archief blijft leesbaar. De andere twee routes
+ *    hierheen zijn dicht (0248 §5 en de CHECK daar). Wat overblijft is het archief, en dat krijgt een zin.
  */
-function Afgerond({ doneAt, tz }: { readonly doneAt: string | null; readonly tz: TimeZone | null }) {
-  if (doneAt === null || tz === null) return null;
+function Deelstand({ taak, groepen }: { readonly taak: Taak; readonly groepen: readonly Lijstgroep[] }) {
+  if (taak.shared_group_id !== null) {
+    const gedeeldMet = groepen.find((g) => g.id === taak.shared_group_id);
+    return (
+      <Caption>
+        {gedeeldMet ? t('lijst.deel_aan', { groep: gedeeldMet.name }) : t('lijst.deel_aan_onbekend')}
+      </Caption>
+    );
+  }
 
-  return <Caption>{t('lijst.afgerond_op', { datum: toonMoment(doneAt, tz, opmaaktaal()) })}</Caption>;
+  return <Caption>{groepen.length === 0 ? t('lijst.deel_geen_groep') : t('lijst.deel_uit')}</Caption>;
 }
 
 /**
- * Wat er over deze taak naar de groep gaat, en de knop die dat omzet.
+ * De knop die het delen omzet, in het menu van de rij.
  *
  * ⚠️⚠️ **Delen is per taak en met één gekozen groep** — besluit van Quinten,
  *    09-09-2026, variant B2 van QS8-378. Niet "iedereen met wie je een groep
@@ -554,41 +580,22 @@ function Afgerond({ doneAt, tz }: { readonly doneAt: string | null; readonly tz:
  *    `shared_group_id` staan in geen enkele kolomgrant; de grendel is de
  *    database en niet dit scherm.
  */
-function Deelblok({
-  taak,
+function Deelknoppen({
+  gedeeld,
   groepen,
   bezig,
   onDeel,
 }: {
-  readonly taak: Taak;
+  readonly gedeeld: boolean;
   readonly groepen: readonly Lijstgroep[];
   readonly bezig: boolean;
   readonly onDeel: (groupId: string | null) => void;
 }) {
   const [kiest, setKiest] = useState(false);
-  const gedeeldMet = groepen.find((g) => g.id === taak.shared_group_id);
 
-  if (taak.shared_group_id !== null) {
+  if (gedeeld) {
     return (
       <View style={styles.knoppen}>
-        {/*
-          ⚠️ **De naamloze tak is bereikbaar, en dat was hij stil.** `Gedeeld met `
-             zonder naam stond er tot de security-ronde op QS8-381: `gedeeldMet`
-             komt uit `fetchMijnGroepen()`, en die laat een gearchiveerde groep
-             met opzet weg (0153) terwijl de taak daar wél gedeeld blijft — een
-             archief blijft leesbaar, dat is de lees/schrijf-splitsing. De
-             eigenaar las dan dat hij deelde en niet met wie.
-
-             De andere twee routes hierheen zijn dicht gemaakt in plaats van
-             opgevangen: een ex-lid deelt niet door (migratie 0248 §5) en een
-             verwijderde groep laat geen `('group', null)` achter (de CHECK
-             daar). Wat overblijft is het archief, en dat krijgt een zin.
-        */}
-        <Caption>
-          {gedeeldMet
-            ? t('lijst.deel_aan', { groep: gedeeldMet.name })
-            : t('lijst.deel_aan_onbekend')}
-        </Caption>
         <Button variant="stil" disabled={bezig} onPress={() => onDeel(null)}>
           {t('lijst.deel_terug')}
         </Button>
@@ -596,22 +603,22 @@ function Deelblok({
     );
   }
 
-  if (groepen.length === 0) return <Caption>{t('lijst.deel_geen_groep')}</Caption>;
+  const keuzes = taakDeelgroepen(groepen);
+  if (keuzes.length === 0) return null;
 
   // ⚠️ "De enige groep, als die er is" via dezelfde regel als elke andere
   //    groepskeuze, en niet via `groepen.length === 1` met een eigen greep: zo
   //    staat de één-groep-regel op één plek en telt de naadtest deze binding mee.
-  const enige = enigeOfGekozen(groepen, '', (g) => g.id);
+  const enige = enigeOfGekozen(keuzes, '', (g) => g.id);
 
   if (enige !== undefined || !kiest) {
     return (
       <View style={styles.knoppen}>
-        <Caption>{t('lijst.deel_uit')}</Caption>
         {/*
           ⚠️ **Symbool met tekst, en bij één groep noemt de tekst de groep vóór de tik** (QS8-912, besluit van Quinten,
              domeinregel 7). Bij één groep deelt deze tik meteen — er is geen bevestiging bijgekomen — en dan staat
-             er "Gedeeld met {groep}" met een knop om het terug te draaien. Bij meerdere groepen opent de tik
-             `Groepskeuze`, met de uitleg wat de groep ziet.
+             er "Gedeeld met {groep}" met in het menu een knop om het terug te draaien. Bij meerdere groepen opent de
+             tik `Groepskeuze`, met de uitleg wat de groep ziet.
         */}
         <Pictogramknop
           glyph="share-variant-outline"
@@ -624,7 +631,19 @@ function Deelblok({
     );
   }
 
-  return <Groepskeuze groepen={groepen} bezig={bezig} onKies={onDeel} />;
+  return <Groepskeuze groepen={keuzes} bezig={bezig} onKies={onDeel} />;
+}
+
+/**
+ * De groepen waar een taak heen kan — QS8-1013, besluit V7=B van Quinten (23-12-2026).
+ *
+ * ⚠️ **Een teamgroep is nooit een keuze, en telt ook niet mee voor "de enige groep".** De database weigert het al
+ *    (0384); dit scherm biedt hem daarom ook niet aan. `gedeeldMet` in `Deelstand` zoekt wél in alle groepen, zodat
+ *    een taak die nog aan een teamgroep hangt zijn groep blijft noemen en terug te draaien is. Zit je alleen in
+ *    teamgroepen, dan staat er "Niet gedeeld" en verder niets: "je zit in geen enkele groep" klopt dan niet.
+ */
+function taakDeelgroepen(groepen: readonly Lijstgroep[]): readonly Lijstgroep[] {
+  return groepen.filter((g) => !isTeamgroep(g));
 }
 
 /** De keuzelijst die alleen verschijnt bij twee of meer groepen. */
@@ -667,24 +686,33 @@ function Groepskeuze({
   );
 }
 
-/** De vier knoppen onder een regel (het vinkje staat in het vak links). Apart, want vier knoppen is geen regel. */
-function Regelknoppen({
-  titel,
-  bezig,
-  vorige,
-  volgende,
-  onVerzet,
-  onHernoem,
-  onWeg,
-}: {
+/** De knoppen in het menu van een regel (het vinkje staat in het vak links), elk met zijn woord (QS8-1062). */
+/** Batch M: een eigen type, zodat `Regelknoppen` onder de vijftig regels blijft (regel 15) na de foto van QS8-901. */
+type RegelknoppenProps = {
   readonly titel: string;
+  /** Alleen open taken zonder datum krijgen omhoog en omlaag. */
+  readonly schuifbaar: boolean;
   readonly bezig: boolean;
   readonly vorige: Taak | null;
   readonly volgende: Taak | null;
   readonly onVerzet: (buurman: Taak) => void;
   readonly onHernoem: () => void;
   readonly onWeg: () => void;
-}) {
+  /** Het teken bij een taak die op een foto geprikt is (QS8-901). */
+  readonly foto: ReactNode;
+};
+
+function Regelknoppen({
+  titel,
+  schuifbaar,
+  bezig,
+  vorige,
+  volgende,
+  onVerzet,
+  onHernoem,
+  onWeg,
+  foto,
+}: RegelknoppenProps) {
   return (
     <View style={styles.knoppen}>
       {/*
@@ -692,19 +720,26 @@ function Regelknoppen({
            knop die aan staat geen buur missen: `disabled` en `onPress` lezen
            dezelfde waarde.
       */}
-      <Pictogramknop
-        glyph="arrow-up"
-        accessibilityLabel={t('lijst.omhoog_label', { titel })}
-        disabled={bezig || vorige === null}
-        onPress={() => vorige !== null && onVerzet(vorige)}
-      />
-      <Pictogramknop
-        glyph="arrow-down"
-        accessibilityLabel={t('lijst.omlaag_label', { titel })}
-        disabled={bezig || volgende === null}
-        onPress={() => volgende !== null && onVerzet(volgende)}
-      />
-      <Pictogramknop glyph="pencil-outline" accessibilityLabel={t('lijst.hernoemen_label', { titel })} disabled={bezig} onPress={onHernoem} />
+      {schuifbaar ? (
+        <>
+          <Pictogramknop
+            glyph="arrow-up"
+            tekst={t('lijst.omhoog')}
+            accessibilityLabel={t('lijst.omhoog_label', { titel })}
+            disabled={bezig || vorige === null}
+            onPress={() => vorige !== null && onVerzet(vorige)}
+          />
+          <Pictogramknop
+            glyph="arrow-down"
+            tekst={t('lijst.omlaag')}
+            accessibilityLabel={t('lijst.omlaag_label', { titel })}
+            disabled={bezig || volgende === null}
+            onPress={() => volgende !== null && onVerzet(volgende)}
+          />
+        </>
+      ) : null}
+      <Pictogramknop glyph="pencil-outline" tekst={t('lijst.hernoemen')} accessibilityLabel={t('lijst.hernoemen_label', { titel })} disabled={bezig} onPress={onHernoem} />
+      {foto}
       <Pictogramknop
         glyph="trash-can-outline"
         variant="gevaar" tekst={t('knop.verwijderen')}
@@ -718,13 +753,8 @@ function Regelknoppen({
 
 const styles = StyleSheet.create({
   lijst: { gap: space.blokGap },
-  voet: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: space.blokGap,
-  },
-  knoppen: { flexDirection: 'row', flexWrap: 'wrap', gap: space.blokGap - 3, alignItems: 'center' },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  knoppen: knoppenrij,
 });
 
 // ⚠️ QS8-705: een renderfout op dit tabblad is een foutstaat met herstelknop en

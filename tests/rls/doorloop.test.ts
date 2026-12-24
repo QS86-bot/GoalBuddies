@@ -96,7 +96,7 @@ describe.runIf(rlsTestsConfigured)('de doorloop met twee accounts', () => {
   it(
     'Anna maakt een doel, een groep, Bram doet mee, en het doel gaat de groep in',
     async () => {
-      const { maakDoel } = await import('../../src/modules/goals');
+      const { maakDoel, zetGevoeligheid } = await import('../../src/modules/goals');
       const { maakGroep, neemDeel, koppelDoelAanGroep, fetchGekoppeldeDoelIds } = await import(
         '../../src/modules/buddies'
       );
@@ -129,6 +129,8 @@ describe.runIf(rlsTestsConfigured)('de doorloop met twee accounts', () => {
 
       const mee = await als(bram, () => neemDeel(gemaakt.invite_code));
       expect(mee.ok, `meedoen: ${mee.ok ? '' : mee.melding}`).toBe(true);
+
+      moetLukken(await als(anna, () => zetGevoeligheid(doelId, 'nee')), 'de gevoeligheidsvraag beantwoorden');
 
       // ⚠️ **Dit is de stap die op productie brak terwijl alles groen stond.**
       //    De datalaag doet hier een `upsert`, en dat vraagt een ander recht dan

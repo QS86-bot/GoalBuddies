@@ -10,6 +10,7 @@ import {
   type TestUser,
 } from './harness';
 import { datumOver } from './datums';
+import { now, userCycle } from '../../src/shared/time';
 
 /**
  * Welke kolommen van een doel de groep níet krijgt — QS8-392 en QS8-393,
@@ -41,6 +42,9 @@ import { datumOver } from './datums';
  *      -> 1 rood: 'de groepsgenoot leest de interviewantwoorden niet'
  *   B  `grant select (max_points) on goals to authenticated`
  *      -> 1 rood: 'de groepsgenoot kan de gemiste weken niet uitrekenen'
+ *      ⚠️ Sinds 0433 (QS8-1040) heeft `goals` geen `max_points` meer: het plafond wordt in `mijn_doelvelden`
+ *         geteld. Deze mutatie kan dus niet meer; de toets kijkt nu dat de kolom weg is én dat de view een ander
+ *         niets geeft (C).
  *   C  de `where owner_id = auth.uid()` uit `mijn_doelvelden`
  *      -> 1 rood: 'mijn_doelvelden geeft een ander niets'
  *   D  `alter view goal_dashboard set (security_invoker = false)`
@@ -141,7 +145,11 @@ describe.skipIf(!rlsTestsConfigured)('wat de groep van een doel te zien krijgt',
     it(
       'de groepsgenoot kan de gemiste weken niet uitrekenen',
       async () => {
-        expect(await leesKolom(bram, 'max_points')).toBe('geweigerd 42501');
+        // Sinds 0433 (QS8-1040) staat het getal niet meer op `goals`; het wordt in `mijn_doelvelden` geteld.
+        expect(await leesKolom(bram, 'max_points')).toMatch(/^geweigerd /);
+        const viaView = await bram.db.from('mijn_doelvelden').select('max_points').eq('id', doelId);
+        expect(viaView.error).toBeNull();
+        expect(viaView.data).toEqual([]);
       },
       TEST_TIMEOUT,
     );
@@ -209,6 +217,7 @@ describe.skipIf(!rlsTestsConfigured)('wat de groep van een doel te zien krijgt',
         expect(error, 'de eigenaar kan zijn eigen velden niet meer lezen').toBeNull();
         expect(data?.identity_statement).toBe(ZIN);
         expect(data?.available_hours_per_week).toBe(4);
+        expect(typeof data?.max_points, 'MUST-ALLOW: de eigenaar leest zijn puntenplafond').toBe('number');
       },
       TEST_TIMEOUT,
     );
@@ -232,7 +241,7 @@ describe.skipIf(!rlsTestsConfigured)('wat de groep van een doel te zien krijgt',
             target_date: datumOver(60),
             identity_statement: 'ZZ tweede zin',
           })
-          .select('id, owner_id, title, description, category, target_date, status, created_at, updated_at, ritme')
+          .select('id, owner_id, title, description, category, target_date, status, created_at, ritme')
           .single();
 
         expect(error, 'de kolomlijst van maakDoel() klopt niet meer met de grant').toBeNull();
@@ -273,14 +282,17 @@ describe.skipIf(!rlsTestsConfigured)('wat de groep van een doel te zien krijgt',
         //    mét de fout erin: precies vraag 3 van onwrikbare regel 18.
         for (const [titel, status] of [
           ['ZZ week 1', 'missed'],
-          ['ZZ week 2', 'todo'],
+          ['ZZ week 2', 'pending'],
         ] as const) {
           const { error } = await adminDb()
             .from('weekly_goals')
             .insert({
               goal_id: doelId,
               title: titel,
-              cycle_start_date: status === 'missed' ? '2026-08-03' : '2026-08-10',
+              // ⚠️ De zichtbare week staat in de lopende week van Anna: sinds QS8-1041
+              //    (0434) ziet een groepsgenoot van een gesloten week niets meer.
+              cycle_start_date:
+                status === 'missed' ? '2026-08-03' : userCycle({ weekStartDay: 1, tz: 'Europe/Amsterdam' }, now()).startDate,
               status,
             });
           if (error) throw new Error(`weekdoel ${titel}: ${error.message}`);

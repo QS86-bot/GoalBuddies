@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { getal, t } from '@/shared/i18n';
-import { radius, space, useTheme } from '@/shared/theme';
+import { space, useTheme, vorm } from '@/shared/theme';
 import { Caption, Subheading } from '@/shared/ui';
 
 import { tellers } from './tellers-vorm';
@@ -43,7 +43,9 @@ export function TellersBlok({ v }: { readonly v: Gegevens }) {
       <View style={styles.rij}>
         <Teller
           titel={t('tellers.vangnet')}
-          uitleg={(n) => t(n === 0 ? 'tellers.vangnet_uitleg_nul' : 'tellers.vangnet_uitleg')}
+          uitleg={(n) =>
+            t(n === 0 ? 'tellers.vangnet_uitleg_nul' : n === 1 ? 'tellers.vangnet_uitleg_een' : 'tellers.vangnet_uitleg')
+          }
           waarde={stand === 'klaar' ? t3.vangnet : null}
           wacht={stand === 'laden'}
           label={(n) =>
@@ -123,7 +125,7 @@ const styles = StyleSheet.create({
   wacht: { opacity: 0.5 },
   teller: {
     flex: 1,
-    borderRadius: radius.base,
+    borderRadius: vorm.hoek,
     borderWidth: 1,
     padding: 12,
     gap: 2,

@@ -112,6 +112,8 @@ vi.mock('expo-router', async () => {
     useLocalSearchParams: () => routeParams,
     usePathname: () => routePad.pad,
     useSegments: () => [],
+    // `import { router }`: dezelfde router, zonder hook (QS8-952).
+    router,
     useFocusEffect: (cb: () => unknown) => {
       useEffect(() => {
         if (!focusStand.aan) return undefined;
@@ -175,6 +177,19 @@ export interface GerenderdScherm {
 }
 
 const gerenderd: Root[] = [];
+
+/**
+ * Klapt elke uitleg achter een i open (`Toelichting`, QS8-920), zodat `tekst()` ook leest wat daarachter staat.
+ *
+ * ⚠️ Een test die zegt "deze zin staat er niet" moet dit ook doen: een dichtgeklapte uitleg staat niet in de boom, dus
+ *    "niet aanwezig" zou anders altijd waar zijn en de test zou niets meer bewaken.
+ */
+export async function openToelichtingen(): Promise<void> {
+  const knoppen = [...document.querySelectorAll<HTMLElement>('[data-testid="toelichting"] [role="button"]')];
+  await act(async () => {
+    for (const knop of knoppen) knop.click();
+  });
+}
 
 /**
  * ⚠️ Zet `IS_REACT_ACT_ENVIRONMENT`; `ruimAllesOp()` haalt hem weer weg. Roep dat aan

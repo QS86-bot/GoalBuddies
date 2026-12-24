@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vite
 
 import { opmaaktaal, t } from '@/shared/i18n';
 
-import { focus, renderScherm, ruimAllesOp } from './scherm';
+import { focus, openToelichtingen, renderScherm, ruimAllesOp } from './scherm';
 
 /**
  * Het aanbod "weekpas achteraf inzetten" in het weekpasblok van Vandaag — QS8-827.
@@ -91,6 +91,7 @@ describe('het aanbod in het weekpasblok', () => {
 
     expect(scherm.knoppen()).toContain(t('weekpas.achteraf_knop'));
     expect(scherm.tekst()).toContain(t('weekpas.achteraf_reeks_meer', { n: 5 }));
+    await openToelichtingen();
     expect(scherm.tekst()).toContain(t('weekpas.achteraf_twee_routes'));
     expect(scherm.knoppen().indexOf(t('weekpas.achteraf_adempauze_knop'))).toBeGreaterThanOrEqual(0);
     expect(scherm.knoppen().indexOf(t('weekpas.achteraf_adempauze_knop'))).toBeLessThan(
@@ -118,7 +119,7 @@ describe('het aanbod in het weekpasblok', () => {
     await scherm.klik(t('weekpas.achteraf_knop'));
 
     expect(scherm.tekst()).toContain(t('weekpas.achteraf_bevestig_titel'));
-    expect(scherm.tekst()).toContain(t('weekpas.achteraf_groep_ziet_niets'));
+    expect(scherm.tekst()).toContain(t('weekpas.achteraf_wat_groep_ziet'));
     expect(scherm.tekst()).toContain(t('weekpas.achteraf_na_nul'));
     // QS8-861: sinds 0353 geeft een adempauze ná de pas die pas terug, dus er staat geen "doe dat dan eerst" meer.
     expect(scherm.tekst()).not.toMatch(/doe dat dan eerst/);
@@ -191,12 +192,12 @@ describe('het aanbod in het weekpasblok', () => {
     expect(acties.onKlaar).not.toHaveBeenCalled();
   });
 
-  it('zet "je groep ziet hier niets van" in de bevestiging zelf', async () => {
+  it('zegt wat de groep van de weekpas ziet in de bevestiging zelf', async () => {
     const scherm = await toon({ standen: new Map([['g-1', doelStand('g-1')]]) });
 
-    expect(scherm.tekst()).not.toContain(t('weekpas.achteraf_groep_ziet_niets'));
+    expect(scherm.tekst()).not.toContain(t('weekpas.achteraf_wat_groep_ziet'));
     await scherm.klik(t('weekpas.achteraf_knop'));
-    expect(scherm.tekst()).toContain(t('weekpas.achteraf_groep_ziet_niets'));
+    expect(scherm.tekst()).toContain(t('weekpas.achteraf_wat_groep_ziet'));
   });
 
   it('toont geen aanbod bij reeks 0', async () => {

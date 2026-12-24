@@ -31,13 +31,20 @@ organisation, or both. [TO BE DETERMINED BY THE LAWYER]
 * **What you do:** completed and missed weeks, daily check-offs, notes, proof photos, Daily Moves, tasks, points, XP,
   achievements, week passes and breathers.
 * **Agreements with yourself:** penalties, weekly promises and rewards, with what you write in them.
-* **Your groups:** membership, approvals, chat messages, photos and documents in the chat, your weekly review (what you
-  did, what got in the way and what you will do next) and your replies to reviews.
+* **Your groups:** membership, approvals, chat messages, photos and documents in the chat, your weekly wrap-up (what you
+  did, what got in the way and what you will do next) and your replies to wrap-ups.
 * **Reports and blocks:** who you report or block, your explanation and a copy of the reported message.
 * **Push notifications**, if you turn them on: the address and keys your browser or device provides for them.
 * **Technical data:** error reports, counters that limit abuse and which notifications you received. On every visit our
   hosting services also receive your IP address; that is part of internet traffic. What they keep of it:
   [TO BE CHECKED].
+
+[BUILT, NOT YET LIVE]
+* **A trial plan without an account:** if you make a plan on the trial page and tap the save button, we keep your goal and
+  your three choices, without your name, email address or IP address. We first ask whether your goal is about your health
+  or an addiction. If it is, we only keep it if you agree with a separate button. We do not keep your answer to that
+  question.
+[/BUILT, NOT YET LIVE]
 
 We remove hidden data from photos, such as where they were taken, before they are uploaded. We do not do this for
 documents.
@@ -47,7 +54,7 @@ The app currently contains no advertising and no service that measures your clic
 ## 3. Health, addiction and other sensitive data
 
 Data about your health or an addiction is a **special category of personal data**. It can end up in any free text field: a
-goal title, an answer to the Goal Coach, a note, a photo, a weekly review or a chat message. You decide what you enter. We
+goal title, an answer to the Goal Coach, a note, a photo, a weekly wrap-up or a chat message. You decide what you enter. We
 do not detect such data automatically.
 
 The app does not currently store per goal whether it is about your health, and does not shield such a goal separately. If
@@ -130,7 +137,8 @@ Which parties we have a data processing agreement with: [TO BE CHECKED].
 **Anthropic.** If you ask the Goal Coach for help, this is sent:
 * for a plan: your sentence and your date;
 * for milestones and weekly steps: the title of your goal, the date, the title of the milestone and the answers you gave to
-  the coach's questions.
+  the coach's questions;
+* with "Split with AI" on The List: the text you spoke or typed. We delete it as soon as the suggestions are ready.
 
 The app does not add your name or email address. If you type a name or something about your health in those fields, it is
 sent too.
@@ -153,6 +161,7 @@ maker. The app tells you this before you dictate for the first time. We only rec
 | What you asked the Goal Coach and what it answered | Until you delete your account; see below |
 | What the Goal Coach cost | Stays. After you delete your account, it no longer says it was yours |
 | A copy in our backup | Is erased after 30 days |
+| [BUILT, NOT YET LIVE] A trial plan you saved without an account [/BUILT, NOT YET LIVE] | 7 days, or less if you turn it into a goal, discard it or delete your account |
 | Error reports at Sentry, requests at Anthropic and logs at Supabase and Hostinger | [TO BE CHECKED] |
 
 [NOT YET BUILT]
@@ -173,21 +182,13 @@ someone else admin.
 * **Stays, without your name:** approvals you gave with your explanation, your chat messages, other system messages, your
   share in The Chain and the group's log. What you wrote in a text yourself stays, even if it contains a name or something
   about your health.
-* **Stays, without your name:** your weekly reviews (what you did, what got in the way, what you were going to do) and your
-  replies to reviews.
-* **Stays, with a number:** counters that limit abuse. They contain the number of your old account, a type and a count. No
-  name and no text.
+* **Gone right away:** the counters under your account that limit abuse.
 * **Stays, without you, your goal or your text:** what the Goal Coach cost.
 * **Still stays for now:** your profile photo.
 * A copy in our backup is erased after 30 days.
 
-[NOT YET BUILT, QS8-987]
-Your weekly reviews are erased along with your account.
-[/NOT YET BUILT, QS8-987]
-
-[NOT YET BUILT, QS8-988]
-The counters with the number of your old account are cleaned up as well.
-[/NOT YET BUILT, QS8-988]
+* **Also removed:** your weekly wrap-ups (what you did, what got in the way, what you were going to do) with all replies to
+  them, including other people's, and the replies you wrote on other people's weekly wrap-ups.
 
 [NOT YET BUILT, QS8-970]
 After you delete your account, your profile photo is erased by the task that runs every hour.

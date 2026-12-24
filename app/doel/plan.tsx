@@ -2,17 +2,18 @@ import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import {
+  aiFoutmelding,
   fetchJob,
   onvolledigMelding,
   pasPlanToe,
   planUit,
   rijenUitPlan,
+  startAlsHijWacht,
   vraagPlan,
-  werkJobAf,
   type VoorstelPlan,
 } from '@/modules/ai';
 import { useProfiel, useSession, userClock } from '@/modules/auth';
-import { categorieLabels, naarNieuwDoel, naEenNieuwDoel } from '@/modules/goals';
+import { categorieLabels, naarNieuwDoel, naEenNieuwDoel, type GevoeligAntwoord } from '@/modules/goals';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { addDays, localDateIn, now, toonDatum, type Weekday } from '@/shared/time';
 import {
@@ -27,9 +28,12 @@ import {
   useTerug,
   Wachtbalk,
   Sectie,
+  Toelichting,
+  Knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
-import { AiToestemming, GevoeligheidsVraag, type Gevoeligheid } from '@/schermen/doel';
+import { AiToestemming, eersteOntbrekendeStap } from '@/schermen/doel';
+import { GevoeligKeuzeVeld, type GevoeligKeuze } from '@/schermen/doel/GevoeligheidsVraag';
 import { MetProfiel } from '@/schermen/profiel';
 import type { AiToestemming as Toestemming } from '@/shared/aitoestemming';
 
@@ -47,14 +51,14 @@ import type { AiToestemming as Toestemming } from '@/shared/aitoestemming';
  *    de zin en de datum al ingevuld, zodat de gebruiker niet opnieuw begint.
  *
  * ⚠️ **Eerst de vraag, dan pas de AI — QS8-965, besluit h16 (a) van Quinten.** Zonder antwoord is er geen knop die de
- *    zin verstuurt. Bij ja staat er in plaats van die knop een toestemming met een eigen knop. De Edge Function toetst
- *    het nog een keer.
+ *    zin verstuurt. Bij ja staat er in plaats van die knop een toestemming met een eigen knop. "Liever niet" telt als
+ *    een gewoon doel (QS8-1007). De Edge Function toetst het nog een keer.
  */
 
 type Stand =
   | { fase: 'invoer' }
   | { fase: 'bezig' }
-  | { fase: 'klaar'; plan: VoorstelPlan }
+  | { fase: 'klaar'; plan: VoorstelPlan; antwoord: GevoeligAntwoord }
   | { fase: 'mislukt'; melding: string };
 
 export default function PlanUitEenZin() {
@@ -66,7 +70,7 @@ export default function PlanUitEenZin() {
 
   const [zin, setZin] = useState('');
   const [datum, setDatum] = useState('');
-  const [gevoelig, setGevoelig] = useState<Gevoeligheid>(null);
+  const [gevoelig, setGevoelig] = useState<GevoeligKeuze>('');
   const [stand, setStand] = useState<Stand>({ fase: 'invoer' });
   const [bevestigen, setBevestigen] = useState(false);
 
@@ -81,7 +85,7 @@ export default function PlanUitEenZin() {
     };
   }, []);
 
-  const kijk = useCallback(async (jobId: string) => {
+  const kijk = useCallback(async (jobId: string, antwoord: GevoeligAntwoord) => {
     // ⚠️ Een bovengrens en geen `while (true)` — zelfde reden als bij de coach:
     //    zonder grens blijft dit scherm bij een vastgelopen job eeuwig ophalen,
     //    en op een gratis tier is dat een rekening.
@@ -97,13 +101,13 @@ export default function PlanUitEenZin() {
         setStand(
           plan === null
             ? { fase: 'mislukt', melding: t('plan.geen_plan') }
-            : { fase: 'klaar', plan },
+            : { fase: 'klaar', plan, antwoord },
         );
         return;
       }
 
       if (job.status === 'failed') {
-        setStand({ fase: 'mislukt', melding: job.error ?? t('coach.vastgelopen') });
+        setStand({ fase: 'mislukt', melding: aiFoutmelding(job.error) });
         return;
       }
     }
@@ -111,7 +115,10 @@ export default function PlanUitEenZin() {
     setStand({ fase: 'mislukt', melding: t('coach.te_lang') });
   }, []);
 
+  // ⚠️ Het antwoord reist met de aanvraag mee: wie tijdens het wachten in de zin typt, wist `gevoelig`, maar het plan
+  //    hoort bij de verzonden zin en dus bij het antwoord van toen (QS8-1007).
   async function vraag(toestemming: Toestemming) {
+    if (gevoelig === '') return;
     setStand({ fase: 'bezig' });
 
     const aanvraag = await vraagPlan(zin.trim(), datum.trim(), toestemming);
@@ -123,8 +130,8 @@ export default function PlanUitEenZin() {
     // ⚠️ Aanzetten en dan pas kijken, en de uitkomst hiervan wordt niet
     //    afgewacht — `kijk()` onderscheidt `done` van `failed` zelf. Zelfde
     //    volgorde als in het coachscherm.
-    await werkJobAf(aanvraag.waarde.jobId);
-    void kijk(aanvraag.waarde.jobId);
+    await startAlsHijWacht(aanvraag.waarde);
+    void kijk(aanvraag.waarde.jobId, gevoelig);
   }
 
   /**
@@ -142,7 +149,7 @@ export default function PlanUitEenZin() {
     router.push(naarNieuwDoel({ titel: zin, datum }));
   }
 
-  async function bevestig(plan: VoorstelPlan) {
+  async function bevestig(plan: VoorstelPlan, antwoord: GevoeligAntwoord) {
     if (!userId || !profiel) return;
     setBevestigen(true);
 
@@ -150,6 +157,7 @@ export default function PlanUitEenZin() {
       userId,
       rijenUitPlan(plan, datum.trim()),
       userClock(profiel),
+      antwoord,
     );
 
     setBevestigen(false);
@@ -165,10 +173,13 @@ export default function PlanUitEenZin() {
     //    verkeerde moment. `naEenNieuwDoel()` draagt die keuze sinds QS8-229, in
     //    plaats van een ternary hier.
     const klacht = onvolledigMelding(uitkomst.waarde);
-    router.replace(naEenNieuwDoel(uitkomst.waarde.goalId, klacht === null));
+    // ⚠️ Is het antwoord niet bewaard, dan naar het doel, net als `/doel/nieuw`: daar wordt het opnieuw gevraagd.
+    router.replace(naEenNieuwDoel(uitkomst.waarde.goalId, klacht === null && uitkomst.waarde.antwoordBewaard));
   }
 
-  const magVragen = zin.trim().length >= 3 && datum.trim() !== '' && stand.fase !== 'bezig';
+  // ⚠️ De gezondheidsvraag telt hier niet mee: met "ja" vraagt `AiToestemming` zelf, en die kent `magVragen`.
+  const ontbreekt = eersteOntbrekendeStap(zin, datum, gevoelig);
+  const magVragen = (ontbreekt === null || ontbreekt === 'gevoelig.kies_eerst') && stand.fase !== 'bezig';
 
   return (
     <Screen title={t('plan.titel')} eyebrow={t('plan.eyebrow')} terug={{ naar: '/doelen' }}>
@@ -178,7 +189,7 @@ export default function PlanUitEenZin() {
             plan={stand.plan}
             bezig={bevestigen}
             opnieuw={() => setStand({ fase: 'invoer' })}
-            bevestig={() => void bevestig(stand.plan)}
+            bevestig={() => void bevestig(stand.plan, stand.antwoord)}
           />
         ) : (
           <>
@@ -191,7 +202,7 @@ export default function PlanUitEenZin() {
                   setZin(nieuw);
                   // ⚠️ Het antwoord ging over de vorige zin. Een "nee" bij "marathon lopen" is geen "nee" bij wat
                   //    er daarna getypt wordt.
-                  setGevoelig(null);
+                  setGevoelig('');
                 }}
                 placeholder={t('plan.wat_voorbeeld')}
                 multiline
@@ -208,17 +219,22 @@ export default function PlanUitEenZin() {
                   startDag={profiel.week_start_day as Weekday}
                   vandaag={localDateIn(profiel.tz, now())}
                   min={addDays(localDateIn(profiel.tz, now()), 1)}
-                  optioneel
                 />
               )}
             </Card>
 
             <Card>
-              <GevoeligheidsVraag waarde={gevoelig} onKies={setGevoelig} disabled={stand.fase === 'bezig'} />
+              <GevoeligKeuzeVeld waarde={gevoelig} onKies={setGevoelig} disabled={stand.fase === 'bezig'} />
             </Card>
 
             {gevoelig === 'ja' ? (
               <AiToestemming
+                teksten={{
+                  kop: t('plan.toestemming_kop'),
+                  uitleg: [t('plan.toestemming_tekst'), t('plan.toestemming_grens'), t('plan.toestemming_zonder')],
+                  ja: t('plan.toestemming_ja'),
+                  nee: t('plan.toestemming_nee'),
+                }}
                 magVragen={magVragen}
                 bezig={stand.fase === 'bezig'}
                 onToestemming={() => void vraag('gevoelig_met_toestemming')}
@@ -246,7 +262,7 @@ export default function PlanUitEenZin() {
                       <Button variant="stil" block onPress={zelfInvullen}>
                         {t('wachten.liever_zelf')}
                       </Button>
-                      <Caption>{t('wachten.liever_zelf_uitleg')}</Caption>
+                      <Toelichting onderwerp={t('wachten.liever_zelf')} tekst={t('wachten.liever_zelf_uitleg')} />
                     </>
                   }
                 />
@@ -256,19 +272,22 @@ export default function PlanUitEenZin() {
             {stand.fase === 'mislukt' ? (
               <Card nested>
                 <Caption danger>{stand.melding}</Caption>
-                <Body muted>{t('plan.terugval_uitleg')}</Body>
+                <Toelichting onderwerp={t('plan.zelf_invullen')} tekst={t('plan.terugval_uitleg')} />
                 <Button variant="secundair" block onPress={zelfInvullen}>
                   {t('plan.zelf_invullen')}
                 </Button>
               </Card>
             ) : null}
 
+            {/* ⚠️ Een uitgeschakelde knop zegt waarom (QS8-1061, punt 9): de eerste stap die nog ontbreekt. */}
+            {ontbreekt === null || stand.fase === 'bezig' ? null : <Caption>{t(ontbreekt)}</Caption>}
+
             {gevoelig === 'ja' ? null : (
               <Button
                 variant="primair"
                 block
                 busy={stand.fase === 'bezig'}
-                disabled={!magVragen || gevoelig === null}
+                disabled={!magVragen || gevoelig === ''}
                 onPress={() => void vraag('niet_gevoelig')}
               >
                 {t('plan.maak')}
@@ -350,6 +369,8 @@ function PlanVoorstel({
           ) : (
             <>
               <Body>{plan.first_weekly_goal.title}</Body>
+              {/* Vloer en plafond zie je hier voor het eerst (QS8-1063, K69); domeinregel 8: moedig de vloer aan. */}
+              <Caption>{t('plan.vloer_uitleg')}</Caption>
               <Caption>{t('plan.vloer')}: {plan.first_weekly_goal.floor_text}</Caption>
               <Caption>{t('plan.plafond')}: {plan.first_weekly_goal.ceiling_text}</Caption>
             </>
@@ -357,12 +378,14 @@ function PlanVoorstel({
         </Sectie>
       </Card>
 
-      <Button variant="primair" block busy={bezig} onPress={bevestig}>
-        {t('plan.goed_zo')}
-      </Button>
-      <Button variant="stil" block onPress={opnieuw}>
-        {t('plan.anders')}
-      </Button>
+      <Knoppenrij>
+        <Button variant="primair" busy={bezig} onPress={bevestig}>
+          {t('plan.goed_zo')}
+        </Button>
+        <Button variant="stil" onPress={opnieuw}>
+          {t('plan.anders')}
+        </Button>
+      </Knoppenrij>
     </>
   );
 }

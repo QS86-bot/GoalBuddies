@@ -144,6 +144,12 @@ export const REGISTER = new Map([
       'hardgecodeerde waarden en dezelfde begrenzing op de brontabel.',
   ],
   [
+    'zet_groepsgoedkeuring',
+    'Zet alleen `goedkeuring_verplicht` (0387, QS8-926) en raakt geen van de gepinde kolommen aan. Actieve beheerder, ' +
+      'bevestiging, een rij in `group_events` en een systeembericht; nooit een teamgroep, automatisch gevormde, vindbare of ' +
+      'gearchiveerde groep; bewaakt door `tests/rls/goedkeuring-zet.test.ts`.',
+  ],
+  [
     'zet_groepsklassement',
     'Zet alleen `klassement_aan` (0336, QS8-666, A57) en raakt geen van de gepinde kolommen aan. Actieve beheerder, ' +
       'bevestiging, een rij in `group_events` en een systeembericht; bewaakt door `tests/rls/klassement-zet.test.ts`.',

@@ -23,6 +23,7 @@ import { supabase } from '../../lib/supabase';
 import { t } from '../../shared/i18n';
 import { localDateIn, now, type UserClock } from '../../shared/time';
 
+import type { GevoeligAntwoord } from '../goals';
 import type { PlanRijen } from './plan-rijen';
 
 export type Uitkomst<T> = { ok: true; waarde: T } | { ok: false; melding: string };
@@ -42,6 +43,8 @@ export interface PlanUitkomst {
   readonly weekdoel: boolean;
   /** Waren er mijlpalen of een weekdoel voorgesteld die het niet gehaald hebben? */
   readonly onvolledig: boolean;
+  /** Onwaar alleen als er een antwoord was en het bewaren mislukte. */
+  readonly antwoordBewaard: boolean;
 }
 
 /**
@@ -51,13 +54,20 @@ export interface PlanUitkomst {
  *    nodig en het weekdoel een `milestone_id`. Faalt het doel, dan is er niets
  *    en is dat een gewone fout. Faalt er iets daarná, dan staat het doel er wél
  *    en zegt de uitkomst dat.
+ *
+ * ⚠️ **Het antwoord op de gezondheidsvraag gaat ná de mijlpalen mee** (QS8-1007, QS8-1049). Sinds 0435 laat elke nieuwe
+ *    mijlpaal een "nee" of "liever niet" vervallen; stond het antwoord ervóór, dan was het meteen weer weg. Het weekdoel
+ *    raakt het antwoord niet, en komt daarom na het antwoord.
+ *    `null` is: op deze weg is niet gevraagd (sjablonen); dan blijft de vraag bij het doel staan.
+ *    Mislukt dat, dan bestaat het doel zonder antwoord en gaat het scherm naar het doel en vraagt dat het opnieuw (QS8-955).
  */
 export async function pasPlanToe(
   userId: string,
   rijen: PlanRijen,
   klok: UserClock,
+  antwoord: GevoeligAntwoord | null,
 ): Promise<Uitkomst<PlanUitkomst>> {
-  const { maakDoel } = await import('../goals');
+  const { maakDoel, zetGevoeligheid } = await import('../goals');
 
   // ⚠️ "Vandaag" komt uit shared/time, in de tijdzone van deze gebruiker —
   //    correctheidsregel 7. Een doel voor morgen mag niet geweigerd worden omdat
@@ -85,6 +95,7 @@ export async function pasPlanToe(
 
   const goalId = doel.waarde.id;
   const mijlpaalIds = await schrijfMijlpalen(goalId, rijen);
+  const antwoordBewaard = antwoord === null || (await zetGevoeligheid(goalId, antwoord)).ok;
   const weekdoel = await schrijfWeekdoel(goalId, rijen, mijlpaalIds, klok);
 
   return {
@@ -93,6 +104,7 @@ export async function pasPlanToe(
       goalId,
       mijlpalen: mijlpaalIds.length,
       weekdoel,
+      antwoordBewaard,
       onvolledig:
         mijlpaalIds.length < rijen.mijlpalen.length || (rijen.weekdoel !== null && !weekdoel),
     },

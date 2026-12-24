@@ -114,7 +114,7 @@ export function belofteaanbod<C extends AanbodCommitment>(invoer: {
 }): Belofteaanbod<C> {
   const beloftes = invoer.beloftes.filter(isWeekbelofte);
 
-  const lopend = beloftes.find((c) => c.status === 'set');
+  const lopend = lopendeWeekbelofte(beloftes);
   if (lopend !== undefined) return { soort: 'loopt', belofte: lopend };
 
   const dezeWeek = beloftes.find((c) => c.periode_start === invoer.dezeWeek && c.status !== 'cancelled');
@@ -125,6 +125,30 @@ export function belofteaanbod<C extends AanbodCommitment>(invoer: {
   if (invoer.doelstrafOpen) return { soort: 'doelstraf' };
   if (!invoer.heeftGetuige) return { soort: 'geen_getuige' };
   return { soort: 'kan' };
+}
+
+/**
+ * De weekbelofte die nu loopt, of `undefined` — QS8-1060.
+ *
+ * ⚠️ **Eén bron voor twee blokken**: "Je weekbelofte" en het blok Straf op het doelscherm. Twee eigen
+ *    voorwaarden gaan uit de pas lopen, en dan biedt Straf een formulier aan dat de database weigert.
+ */
+export function lopendeWeekbelofte<C extends AanbodCommitment>(beloftes: readonly C[]): C | undefined {
+  return beloftes.filter(isWeekbelofte).find((c) => c.status === 'set');
+}
+
+/**
+ * Waarom het blok Straf geen formulier toont naast een weekbelofte, of `null` — QS8-1060.
+ *
+ * ⚠️ **Dezelfde twee standen als de weigering in 0314**: een weekbelofte op `set` of `due`. Elke stand
+ *    heeft een eigen zin (besluit Quinten, 24-12-2026). `due` gaat voor: uit `due` komt een weekbelofte
+ *    in de app niet meer (alleen via `herstel_stuurloze_straf()`, waar voor een belofte geen knop voor is).
+ */
+export function strafNaastBelofte(
+  beloftes: readonly AanbodCommitment[],
+): 'straf.na_de_belofte' | 'straf.belofte_nog_open' | null {
+  if (beloftes.some((c) => isWeekbelofte(c) && c.status === 'due')) return 'straf.belofte_nog_open';
+  return lopendeWeekbelofte(beloftes) === undefined ? null : 'straf.na_de_belofte';
 }
 
 /**
@@ -173,8 +197,15 @@ export function wachtOpBeslissing(belofte: AanbodCommitment, dezeWeek: string): 
  */
 export function strafFoutsleutel(fout: { readonly code?: string; readonly message?: string }): Sleutel {
   if (fout.code === '23514' && (fout.message ?? '').includes(STRAF_NAAST_BELOFTE)) return 'straf.belofte_loopt';
+  if (fout.code === '23514' && (fout.message ?? '').includes(STRAF_ZONDER_GOEDKEURING)) return 'goedkeuring.straf_zonder_goedkeuring';
   return 'commitment.fout.vastleggen';
 }
+
+/**
+ * Fragment van de `raise` in 0387 (QS8-926): een straf of belofte past niet bij een groep zonder goedkeuring. Dezelfde
+ * woorden staan in de weigering bij het koppelen (`koppelDoelAanGroep()`) en bij het aangaan hieronder.
+ */
+export const STRAF_ZONDER_GOEDKEURING = 'zonder goedkeuring';
 
 /** Fragment van de `raise` in 0314; `tests/beloftes/weekbelofte-fout.test.ts` zoekt het in de migraties. */
 export const STRAF_NAAST_BELOFTE = 'loopt een weekbelofte';
@@ -195,6 +226,7 @@ export const BELOFTE_WEIGERINGEN: readonly { readonly fragment: string; readonly
   { fragment: 'week-startdag', sleutel: 'belofte.fout.startdag' },
   { fragment: 'lopende week', sleutel: 'belofte.fout.week_voorbij' },
   { fragment: 'staat een straf', sleutel: 'belofte.fout.doelstraf' },
+  { fragment: STRAF_ZONDER_GOEDKEURING, sleutel: 'goedkeuring.straf_zonder_goedkeuring' },
 ];
 
 /**

@@ -130,7 +130,9 @@ export const OPPERVLAKKEN = new Map([
       'is de dag waarop iemand iets miste. Zelfde vorm als `getuigenissen()` ' +
       '(0169) en `straffen_bij_uitstelverzoek()` (0218). ' +
       '⚠️ Alles ouder dan zeven dagen valt eruit — zonder venster is "Ignis is ' +
-      'langs geweest" een merkteken dat nooit vervalt.',
+      'langs geweest" een merkteken dat nooit vervalt. ' +
+      '⚠️ Sinds 0430 (QS8-989) staat `stilte` er alleen van een lid dat ja zei ' +
+      '(`lid_deelt_met_groep()`); van de rest alleen de nieuwste `mijlpaal`.',
   ],
 ]);
 
@@ -142,6 +144,34 @@ export const OPPERVLAKKEN = new Map([
  *    een nieuwe naam valt in geen van beide en komt bovendrijven.
  */
 export const GEEN_OPPERVLAK = new Map([
+  [
+    'functie:zichtbare_delingen',
+    'De ene voorwaarde voor wat een lid van een gedeelde notitie of foto ziet (0423, QS8-962). Sinds 0427 leest hij ' +
+      '`groups.zichtbaarheid` alleen voor V5: een bevestiging bij "beschermd" van een gevoelig doel dekt geen open ' +
+      'groep. Opengaan laat daar dus mínder zien en nooit meer, zodat `zichtbaarheid.open_uitleg` er niets over hoeft ' +
+      'te zeggen. Varieert hij ooit de andere kant op, dan hoort hij in OPPERVLAKKEN.',
+  ],
+  [
+    'functie:zet_weekdeling',
+    'Weigert met `not_confirmed` waar `zichtbare_delingen()` (0427) een gedeelde notitie of foto zou verbergen, met ' +
+      'dezelfde V5-toets. Een weigering aan de eigenaar; varieert niets wat een ander lid ziet.',
+  ],
+  [
+    'functie:mijn_weekdelingen',
+    'Geeft de eigenaar per groep `bevestigd`, met dezelfde V5-toets als `zichtbare_delingen()` (0427). Nul rijen voor ' +
+      'een ander; varieert niets wat een ander lid ziet.',
+  ],
+  [
+    'functie:bevestig_delen',
+    'Vergelijkt de stand die de eigenaar op zijn scherm las met `groups.zichtbaarheid` en legt hem vast (QS8-977, ' +
+      '0368). Varieert niets wat een ander lid ziet: een andere stand is een weigering, en de rij is eigenaar-only.',
+  ],
+  [
+    'functie:mag_open_week_zien',
+    'De poort voor de `todo`-tak van `weekly_goals_select` (0420, QS8-969): een openstaande week alleen in een open ' +
+      'groep waar de eigenaar zelf ja zei. Mechanisme en geen oppervlak; het oppervlak is de policy, en wat een ja ' +
+      'opent staat in `toestemming.punt_week` en niet in `zichtbaarheid.open_uitleg`.',
+  ],
   ['functie:lid_van_open_groep', 'De hulpfunctie zelf — dit ís het mechanisme.'],
   [
     'functie:vorm_een_buddygroep',

@@ -48,26 +48,38 @@ describe('zetOntdekbaar', () => {
 });
 
 describe('bevestigingstekst bij vindbaar maken', () => {
-  it('noemt in het Nederlands dat het klassement uitgaat en apart weer aan kan', () => {
-    const tekst = nl['bevestiging.groep_ontdekbaar_maken.uitleg'];
-    expect(tekst).toContain('klassement');
-    expect(tekst).toMatch(/gaat het uit/);
-    expect(tekst).toMatch(/apart weer aanzetten/);
+  it('noemt in beide talen dat het klassement uitgaat en nooit meer aan kan, ook niet na verbergen (MC3, QS8-959)', () => {
+    const n = nl['bevestiging.groep_ontdekbaar_maken.uitleg'];
+    expect(n).toMatch(/gaat het uit, en het kan daarna nooit meer aan, ook niet als je de groep weer verbergt/);
+    expect(n).not.toMatch(/weer aanzetten/);
+    const e = en['bevestiging.groep_ontdekbaar_maken.uitleg'];
+    expect(e).toMatch(/it turns off, and it can never be turned on again, not even if you hide the group again/);
   });
+});
 
-  it('noemt het in het Engels ook', () => {
-    const tekst = en['bevestiging.groep_ontdekbaar_maken.uitleg'];
-    expect(tekst).toContain('leaderboard');
-    expect(tekst).toMatch(/turns off/);
-    expect(tekst).toMatch(/back on separately/);
+describe('bevestigingstekst bij vindbaar maken: gedeelde to-do\'s (QS8-1013, besluit V8)', () => {
+  it('zegt in beide talen dat een nieuwkomer ook leest wat al gedeeld is', () => {
+    expect(nl['bevestiging.groep_ontdekbaar_maken.uitleg']).toMatch(/Wie erbij komt, ziet ook de to-do's die al/);
+    expect(en['bevestiging.groep_ontdekbaar_maken.uitleg']).toMatch(/Anyone who joins also sees the to-dos already/);
   });
 });
 
 describe('bevestigingstekst bij het klassement aanzetten', () => {
-  it('belooft alleen de gemiste week en noemt de punten van vóór vandaag', () => {
-    const tekst = nl['bevestiging.klassement_aanzetten.uitleg'];
-    expect(tekst).toMatch(/ook die van vóór vandaag/);
-    expect(tekst).toMatch(/gemiste week komt er nooit in voor/);
-    expect(tekst).not.toMatch(/verlies/);
+  it('zegt wie erin staat, vanaf wanneer, en hoe je er zelf uit gaat (QS8-959)', () => {
+    const n = nl['bevestiging.klassement_aanzetten.uitleg'];
+    expect(n).toMatch(/wie zegt dat de groep meer mag zien/);
+    expect(n).toMatch(/vanaf dat moment/);
+    expect(n).toMatch(/gemiste week komt er nooit in voor/);
+    expect(n).toMatch(/zet het delen uit in Instellingen/);
+    expect(n).not.toMatch(/vóór vandaag|niemand kan er|verlies/);
+    const e = en['bevestiging.klassement_aanzetten.uitleg'];
+    expect(e).toMatch(/from that moment on/);
+    expect(e).not.toMatch(/before today|nobody can opt out/);
+  });
+
+  it('houdt voor een groep met de oude regel de oude waarschuwing (h10)', () => {
+    expect(nl['bevestiging.klassement_aanzetten_oud.uitleg']).toMatch(/ook die van vóór vandaag/);
+    expect(nl['bevestiging.klassement_aanzetten_oud.uitleg']).toMatch(/niemand kan er voor zichzelf tussenuit/);
+    expect(en['bevestiging.klassement_aanzetten_oud.uitleg']).toMatch(/from before today/);
   });
 });

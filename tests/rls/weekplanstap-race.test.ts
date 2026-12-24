@@ -59,6 +59,9 @@ function opzet(): void {
   psql(`
     insert into auth.users (id, email)
       values ('${GEBRUIKER}', 'race-${GEBRUIKER}@proef.nl');
+    -- Een week begint op de startdag van de eigenaar (0406), en deze toets start hem vandaag.
+    update public.profiles set week_start_day = extract(dow from current_date)::smallint
+      where id = '${GEBRUIKER}';
     insert into public.goals (id, owner_id, title, status, target_date)
       values ('${DOEL}', '${GEBRUIKER}', 'Racedoel', 'active', current_date + 60);
     insert into public.weekly_plan_steps (id, goal_id, title, order_index)
@@ -135,16 +138,17 @@ describe.skipIf(!METEN)('twee rollover-rondes op dezelfde weekplanstap', () => {
 
       // ⚠️⚠️ **Het puntenplafond is de reden dat dit meer is dan netheid.**
       //    Domeinregel 10: het plafond van een doel is de som van de
-      //    plafondpunten van zijn weekdoelen, en `recalc_goal_max_points()`
-      //    rekent dat als `sum(points_ceiling)`. Eén weekdoel met plafond `+2`
+      //    plafondpunten van zijn weekdoelen, en `mijn_doelvelden` telt dat
+      //    sinds 0433 (QS8-1040) bij het lezen als `sum(points_ceiling)`. Eén weekdoel met plafond `+2`
       //    geeft dus **2**.
       //
       //    ⚠️ Hier stond eerst `'1'`, en dat was een aanname over het
       //       puntenmodel in plaats van een meting — het plafond is +2 per
       //       weekdoel en niet +1. De toets werd er terecht rood van.
       const plafond = psql(
-        `select coalesce(max_points, -1) from public.goals where id = '${DOEL}';`,
-      ).trim();
+        `select set_config('request.jwt.claims', json_build_object('sub', '${GEBRUIKER}')::text, true);
+         select coalesce(max_points, -1) from public.mijn_doelvelden where id = '${DOEL}';`,
+      ).trim().split('\n').at(-1);
 
       expect(plafond).toBe('2');
     },

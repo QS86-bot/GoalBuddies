@@ -1,13 +1,21 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 
+import { reportError } from '@/lib/observability';
+import { fetchGroepenVanDoel, type DoelGroep } from '@/modules/buddies';
 import {
+  andereTitel,
   categorieKeuzegroepen,
   fetchDoel,
+  fetchGevoeligheid,
   wijzigDoel,
+  zetGevoeligheid,
   type Categorie,
   type DoelMetVoortgang,
+  type GevoeligAntwoord,
 } from '@/modules/goals';
+import type { GevoeligKeuze } from '@/schermen/doel/GevoeligheidsVraag';
+import { TitelGroepen, TitelVraag } from '@/schermen/doel/TitelVraag';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { toonDatum } from '@/shared/time';
 import {
@@ -54,7 +62,7 @@ export default function DoelBewerken() {
     loading,
     error,
     herlaad,
-  } = useAsync(id ? () => fetchDoel(id) : null, [id]);
+  } = useAsync(id ? () => laad(id) : null, [id]);
 
   return (
     <Screen
@@ -78,7 +86,7 @@ export default function DoelBewerken() {
             // ⚠️ De sleutel remount het formulier zodra er een ánder doel geladen
             //    is. Zonder hem houden de `useState`-beginwaarden het eerste doel
             //    vast — dezelfde val als op het onboardingscherm (28-08).
-            <Formulier key={geladen.id} doel={geladen} onKlaar={() => router.replace(`/doel/${geladen.id}`)} />
+            <Formulier key={geladen.doel.id} {...geladen} onKlaar={() => router.replace(`/doel/${geladen.doel.id}`)} />
           )
         }
       </AsyncView>
@@ -90,12 +98,35 @@ export default function DoelBewerken() {
   );
 }
 
-interface FormulierProps {
+interface Geladen {
   readonly doel: DoelMetVoortgang;
+  readonly antwoord: GevoeligAntwoord | null;
+  readonly groepen: readonly DoelGroep[];
+}
+
+/**
+ * ⚠️ Is het antwoord niet te lezen, dan blijft het doel gewoon te bewerken. De database laat een oud antwoord toch
+ *    vervallen, en dan stelt het doelscherm de vraag.
+ */
+async function leesAntwoord(id: string): Promise<GevoeligAntwoord | null> {
+  try {
+    return await fetchGevoeligheid(id);
+  } catch (fout) {
+    reportError(fout, 'goals.gevoeligheid');
+    return null;
+  }
+}
+
+async function laad(id: string): Promise<Geladen | null> {
+  const [doel, antwoord, groepen] = await Promise.all([fetchDoel(id), leesAntwoord(id), fetchGroepenVanDoel(id)]);
+  return doel === null ? null : { doel, antwoord, groepen };
+}
+
+interface FormulierProps extends Geladen {
   readonly onKlaar: () => void;
 }
 
-function Formulier({ doel, onKlaar }: FormulierProps) {
+function Formulier({ doel, antwoord, groepen, onKlaar }: FormulierProps) {
   const [titel, setTitel] = useState(doel.title);
   const [identiteit, setIdentiteit] = useState(doel.identity_statement ?? '');
   const [beschrijving, setBeschrijving] = useState(doel.description ?? '');
@@ -104,10 +135,20 @@ function Formulier({ doel, onKlaar }: FormulierProps) {
     doel.available_hours_per_week === null ? '' : String(doel.available_hours_per_week),
   );
 
+  const [gevoelig, setGevoelig] = useState<GevoeligKeuze>('');
+
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<string | null>(null);
 
+  // ⚠️ Een "ja" blijft staan, en een doel zonder antwoord krijgt de vraag al op het doelscherm.
+  const anders = andereTitel(doel.title, titel);
+  const vorig = antwoord === 'ja' || !anders ? null : antwoord;
+
   async function bewaar() {
+    if (vorig !== null && gevoelig === '') {
+      setFout(t('gevoelig.kies_eerst'));
+      return;
+    }
     setBezig(true);
     setFout(null);
 
@@ -125,6 +166,10 @@ function Formulier({ doel, onKlaar }: FormulierProps) {
       return;
     }
 
+    // ⚠️ Eerst de titel, dan het antwoord: de database laat het oude antwoord vervallen bij de titel. Mislukt deze stap,
+    //    dan is er geen antwoord en stelt het doelscherm de vraag.
+    if (vorig !== null && gevoelig !== '') await zetGevoeligheid(doel.id, gevoelig);
+
     onKlaar();
   }
 
@@ -138,6 +183,11 @@ function Formulier({ doel, onKlaar }: FormulierProps) {
           onChangeText={setTitel}
           placeholder={t('nieuwdoel.wat_voorbeeld')}
         />
+
+        {vorig === null ? null : (
+          <TitelVraag vorig={vorig} groepen={groepen} waarde={gevoelig} onKies={setGevoelig} />
+        )}
+        {antwoord === 'ja' && anders ? <TitelGroepen groepen={groepen} /> : null}
 
         <Field
           label={t('nieuwdoel.identiteit')}
@@ -162,7 +212,7 @@ function Formulier({ doel, onKlaar }: FormulierProps) {
         />
 
         {/* ⚠️ Geen datumveld, maar wel uitleg. Zie de kop van dit bestand. */}
-        <Sectie kop={t('doelbewerken.streefdatum_kop')} hulp={t('doelbewerken.streefdatum_uitleg', { datum: toonDatum(doel.target_date, opmaaktaal()) })} />
+        <Sectie kop={t('doelbewerken.streefdatum_kop')} toelichting={t('doelbewerken.streefdatum_uitleg', { datum: toonDatum(doel.target_date, opmaaktaal()) })} />
       </Card>
 
       <Card nested>

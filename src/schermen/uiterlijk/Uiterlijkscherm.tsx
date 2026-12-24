@@ -4,13 +4,17 @@ import type { Uiterlijkvoorkeur } from '@/modules/uiterlijk';
 import { useUiterlijk } from '@/modules/uiterlijk/react';
 import { t } from '@/shared/i18n';
 import { useTheme } from '@/shared/theme';
-import { Body, Caption, Card, Choice } from '@/shared/ui';
+import { Body, Caption, Card, Choice, Toelichting } from '@/shared/ui';
 
-import { dichtheidOpties, emojiOpties, stijlOpties, variantOpties, weergaveOpties } from './keuzes';
+import { emojiOpties, variantOpties, weergaveOpties } from './keuzes';
+import { Stijltegels } from './Stijltegels';
 import { Voorvertoning } from './Voorvertoning';
 
 /**
- * Het scherm Uiterlijk — QS8-731: stijl, bij C een kleurvariant, weergave, dichtheid en emoji.
+ * Het scherm Uiterlijk — QS8-731: stijl, bij C een kleurvariant, weergave en emoji.
+ *
+ * ⚠️ **Dichtheid is verborgen tot ze overal werkt** (QS8-1067, K47). De bewaarde keuze blijft staan, maar het
+ *    thema rekent tot dan met ruim (`themeVoorKeuze()`), zodat niemand vastzit op een half compacte app.
  *
  * ⚠️ **De keuze geldt direct en wordt daarna bewaard** (`useUiterlijk().kies`). Is de account niet bereikbaar,
  *    dan blijft de lokale keuze staan en zegt het scherm dat rustig; er is geen foutscherm. Loading is de lokale
@@ -28,7 +32,7 @@ export function Uiterlijkscherm() {
       <StijlKaart voorkeur={voorkeur} kies={kies} />
       <WeergaveKaart voorkeur={voorkeur} kies={kies} />
       <Caption>{t('uiterlijk.privacy')}</Caption>
-      {opslag === 'alleen-lokaal' ? <Caption>{t('uiterlijk.alleen_lokaal')}</Caption> : null}
+      {opslag === 'alleen-lokaal' ? <Toelichting onderwerp={t('uiterlijk.weergave_kop')} tekst={t('uiterlijk.alleen_lokaal')} /> : null}
     </View>
   );
 }
@@ -41,13 +45,7 @@ interface KaartProps {
 function StijlKaart({ voorkeur, kies }: KaartProps) {
   return (
     <Card>
-      <Choice
-        label={t('uiterlijk.stijl_kop')}
-        hint={t('uiterlijk.stijl_uitleg')}
-        opties={stijlOpties()}
-        waarde={voorkeur.stijl}
-        onKies={(stijl) => kies({ stijl })}
-      />
+      <Stijltegels />
       {voorkeur.stijl === 'c' ? (
         <Choice
           label={t('uiterlijk.variant_kop')}
@@ -69,13 +67,6 @@ function WeergaveKaart({ voorkeur, kies }: KaartProps) {
         opties={weergaveOpties()}
         waarde={voorkeur.weergave}
         onKies={(weergave) => kies({ weergave })}
-      />
-      <Choice
-        label={t('uiterlijk.dichtheid_kop')}
-        hint={t('uiterlijk.dichtheid_uitleg')}
-        opties={dichtheidOpties()}
-        waarde={voorkeur.dichtheid}
-        onKies={(dichtheid) => kies({ dichtheid })}
       />
       <Choice
         label={t('uiterlijk.emoji_kop')}

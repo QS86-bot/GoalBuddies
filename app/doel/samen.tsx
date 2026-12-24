@@ -1,5 +1,6 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useMemo, useRef, useState } from 'react';
+import { z } from 'zod';
 
 import { clientEnv } from '@/lib/env';
 import { useProfiel } from '@/modules/auth';
@@ -28,6 +29,8 @@ import {
 } from '@/modules/buddies';
 import { categorieLabels, fetchDoel } from '@/modules/goals';
 import { type Categorie } from '@/shared/categorieen';
+import { Koppelactie, useDeelstand, type Deelstandbron, type Deelstandlading } from '@/schermen/doel/DeelBevestiging';
+import { GevoeligheidsVraag } from '@/schermen/doel/GevoeligheidsVraag';
 import { opmaaktaal, t, tAantal } from '@/shared/i18n';
 import { localDateIn, now, type TimeZone } from '@/shared/time';
 import {
@@ -38,11 +41,13 @@ import {
   Caption,
   Card,
   Deelknop,
+  EmptyState,
   OntdekGroepKaart,
   Screen,
   Subheading,
   useAsync,
   Sectie,
+  Toelichting,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -112,15 +117,25 @@ export default function Samen() {
   return <SamenScherm key={bezoek} />;
 }
 
+/** Wat het scherm over dit doel leest: de groepen (en of het doel bestaat) en de deelstand. */
+function useSamenLading(doelId: string) {
+  const { data, loading, error, herlaad } = useAsync(
+    doelId === '' ? null : () => laad(doelId),
+    [doelId],
+  );
+
+  // Eén keer gelezen voor de groepen én de buddyzoek-kaart: allebei hangen ze aan hetzelfde antwoord (QS8-977).
+  const lading = useDeelstand(doelId, herlaad);
+
+  return { data, loading, error, herlaad, lading };
+}
+
 function SamenScherm() {
   const { doel, groep: gevraagd } = useLocalSearchParams<{ doel?: string; groep?: string }>();
   const router = useRouter();
 
   const doelId = doel ?? '';
-  const { data, loading, error, herlaad } = useAsync(
-    doelId === '' ? null : () => laad(doelId),
-    [doelId],
-  );
+  const { data, loading, error, herlaad, lading } = useSamenLading(doelId);
 
   // ⚠️ `replace` en geen `push`: terugtikken naar het scherm dat net een doel
   //    heeft aangemaakt, levert bij een tweede druk een tweede doel op.
@@ -133,8 +148,18 @@ function SamenScherm() {
   //    elke render opnieuw. Vast zolang de geladen groepen dezelfde zijn.
   const mijneGroepen = useMemo(() => new Set((data?.mijne ?? []).map((g) => g.id)), [data]);
 
+  if (doelId === '' || data?.doelBestaat === false) return <ZonderDoel />;
+
+  // ⚠️ QS8-1055: de twee kaarten hieronder wachten op de eerste lading, anders staan ze even onder een
+  //    doel dat niet bestaat. Na een mislukte lading staan ze er wel, zoals voorheen.
+  const eersteLading = loading && data === undefined;
+
   return (
     <Screen title={t('samen.titel')} eyebrow={t('samen.eyebrow')} terug={{ naar: '/' }}>
+      {!eersteLading && lading.stand?.antwoord === null ? (
+        <GevoeligheidsVraag goalId={doelId} onGewijzigd={lading.herlaad} />
+      ) : null}
+
       <AsyncView
         loading={loading}
         error={error}
@@ -154,6 +179,7 @@ function SamenScherm() {
           <Inhoud
             doelId={doelId}
             geladen={geladen}
+            lading={lading}
             gevraagd={gevraagd ?? null}
             onKlaar={klaar}
             onNieuweGroep={nieuweGroep}
@@ -168,7 +194,7 @@ function SamenScherm() {
            nog geen groep heeft — precies wie onbekenden zoekt — zag deze kaart
            dus nooit. Elk onderdeel klopte, de keten liep niet (regel 18, vraag 5).
       */}
-      {doelId === '' ? null : <Buddyzoek doelId={doelId} mijneGroepen={mijneGroepen} />}
+      {eersteLading ? null : <Buddyzoek doelId={doelId} mijneGroepen={mijneGroepen} lading={lading} />}
 
       {/*
         ⚠️ Buiten de `AsyncView`, en dat is de belofte en geen opmaak. Zie de kop:
@@ -183,22 +209,50 @@ function SamenScherm() {
 }
 
 /**
+ * Geen doel om te delen: zonder `?doel=`, of met een doel dat niet (meer) bestaat — QS8-1055.
+ *
+ * ⚠️ Vóór dit scherm bleef het zonder parameter eeuwig laden (`useAsync(null)` blijft op "laden"), en
+ *    bij een onbekend doel bood het de groepen aan met een koppelknop die nooit kan slagen.
+ */
+function ZonderDoel() {
+  const router = useRouter();
+
+  return (
+    <Screen title={t('samen.titel')} terug={{ naar: '/' }}>
+      <EmptyState
+        symbool="onbekend"
+        title={t('samen.geen_doel_titel')}
+        body={t('samen.geen_doel_tekst')}
+        action={{ label: t('samen.naar_doelen'), onPress: () => router.replace('/doelen') }}
+      />
+    </Screen>
+  );
+}
+
+/**
  * ⚠️ Het type komt van `fetchMijnGroepen()` zelf en is hier niet overgetypt. Die
  *    functie cast haar negen kolommen naar de volledige rij, en een eigen,
  *    smaller type ernaast zou dat verschil verbergen in plaats van het te dragen.
  */
 interface Geladen {
+  /** `false` als er geen doel met dit id te lezen is; dan toont het scherm {@link ZonderDoel}. */
+  readonly doelBestaat: boolean;
   readonly mijne: Awaited<ReturnType<typeof fetchMijnGroepen>>;
   readonly gekoppeld: readonly DoelGroep[];
 }
 
 async function laad(goalId: string): Promise<Geladen> {
-  const [mijne, gekoppeld] = await Promise.all([
+  // ⚠️ `?doel=abc` is geen doel en geen storing: Postgres zou er 22P02 op geven, en dan staat er
+  //    "probeer het opnieuw" bij iets dat nooit lukt.
+  if (!z.guid().safeParse(goalId).success) return { doelBestaat: false, mijne: [], gekoppeld: [] };
+
+  const [doel, mijne, gekoppeld] = await Promise.all([
+    fetchDoel(goalId),
     fetchMijnGroepen(),
     fetchGroepenVanDoel(goalId),
   ]);
 
-  return { mijne, gekoppeld };
+  return { doelBestaat: doel !== null, mijne, gekoppeld };
 }
 
 /**
@@ -211,12 +265,14 @@ async function laad(goalId: string): Promise<Geladen> {
 function Inhoud({
   doelId,
   geladen,
+  lading,
   gevraagd,
   onKlaar,
   onNieuweGroep,
 }: {
   readonly doelId: string;
   readonly geladen: Geladen;
+  readonly lading: Deelstandbron;
   readonly gevraagd: string | null;
   readonly onKlaar: () => void;
   readonly onNieuweGroep: () => void;
@@ -235,6 +291,7 @@ function Inhoud({
         <KiesGroep
           doelId={doelId}
           geladen={geladen}
+          lading={lading}
           onGekoppeld={setZojuist}
           onNieuweGroep={onNieuweGroep}
         />
@@ -254,11 +311,13 @@ function Inhoud({
 function KiesGroep({
   doelId,
   geladen,
+  lading,
   onGekoppeld,
   onNieuweGroep,
 }: {
   readonly doelId: string;
   readonly geladen: Geladen;
+  readonly lading: Deelstandbron;
   readonly onGekoppeld: (groupId: string) => void;
   readonly onNieuweGroep: () => void;
 }) {
@@ -287,7 +346,7 @@ function KiesGroep({
   return (
     <>
       <Card>
-        <Body muted>{t('samen.uitleg')}</Body>
+        <Toelichting onderwerp={t('samen.titel')} tekst={t('samen.uitleg')} />
       </Card>
 
       <Koppellijst
@@ -295,6 +354,7 @@ function KiesGroep({
         koppelbaar={koppelbaar}
         bezig={bezig}
         onKoppel={(groupId) => void koppel(groupId)}
+        deel={{ goalId: doelId, ...lading, onGedeeld: onGekoppeld }}
       />
 
       {fout === null ? null : <Caption danger>{fout}</Caption>}
@@ -374,6 +434,13 @@ function Uitnodiging({
   );
 }
 
+/** Wat `Koppelactie` per groep nodig heeft, plus wat er gebeurt als het delen gelukt is. */
+interface Deelactie extends Deelstandlading {
+  readonly goalId: string;
+  readonly onVerouderd: () => void;
+  readonly onGedeeld: (groupId: string) => void;
+}
+
 /**
  * Eén groep met de zin erbij die zegt wat koppelen deelt.
  *
@@ -386,7 +453,9 @@ function KoppelKaart({
   groep,
   bezig,
   onKoppel,
+  deel: { onGedeeld, ...deel },
 }: {
+  readonly deel: Deelactie;
   readonly groep: DoelGroep;
   readonly bezig: string | null;
   readonly onKoppel: () => void;
@@ -400,13 +469,15 @@ function KoppelKaart({
           ? t('deling.uitleg_open')
           : t('deling.uitleg_beschermd')}
       </Body>
-      <Button symbool="share-variant-outline" metTekst
-        busy={bezig === groep.group_id}
-        disabled={bezig !== null && bezig !== groep.group_id}
-        onPress={onKoppel}
-      >
-        {t('deling.koppel', { naam: groep.name })}
-      </Button>
+      <Koppelactie {...deel} groep={groep} onKlaar={() => onGedeeld(groep.group_id)}>
+        <Button symbool="share-variant-outline" metTekst
+          busy={bezig === groep.group_id}
+          disabled={bezig !== null && bezig !== groep.group_id}
+          onPress={onKoppel}
+        >
+          {t('deling.koppel', { naam: groep.name })}
+        </Button>
+      </Koppelactie>
     </Card>
   );
 }
@@ -424,7 +495,9 @@ function Koppellijst({
   koppelbaar,
   bezig,
   onKoppel,
+  deel,
 }: {
+  readonly deel: Deelactie;
   readonly heeftGroepen: boolean;
   readonly koppelbaar: readonly DoelGroep[];
   readonly bezig: string | null;
@@ -441,6 +514,7 @@ function Koppellijst({
           groep={groep}
           bezig={bezig}
           onKoppel={() => onKoppel(groep.group_id)}
+          deel={deel}
         />
       ))}
     </>
@@ -468,7 +542,9 @@ function Koppellijst({
 function Buddyzoek({
   doelId,
   mijneGroepen,
+  lading,
 }: {
+  readonly lading: Deelstandlading;
   readonly doelId: string;
   readonly mijneGroepen: ReadonlySet<string>;
 }) {
@@ -487,6 +563,7 @@ function Buddyzoek({
   //    niet — is hij het makkelijkst kwijt, en dan kan de gebruiker niets meer.
   //    De database blijft de rem; een tweede aanmelding geeft `already_queued`.
   const verlopen = data !== undefined && data !== null && isVerlopen(data);
+  const slot = buddyzoekslot(lading);
   const zoektNu = !verlopen && (data?.status === 'wachtend' || data?.status === 'gekoppeld');
 
   return (
@@ -507,16 +584,28 @@ function Buddyzoek({
                 doelId={doelId}
                 tz={profiel.tz}
                 mijneGroepen={mijneGroepen}
+                slot={slot}
                 onWijziging={herlaad}
               />
             )
           }
         </AsyncView>
 
-        {zoektNu ? null : <Aanmelden doelId={doelId} opnieuw={verlopen} onAangemeld={herlaad} />}
+        {zoektNu ? null : slot !== null ? <Body>{slot}</Body> : <Aanmelden doelId={doelId} opnieuw={verlopen} onAangemeld={herlaad} />}
       </Sectie>
     </Card>
   );
+}
+
+/**
+ * Waarom dit doel nu niet mee kan doen aan het zoeken, of `null` als er niets in de weg zit.
+ *
+ * ⚠️ De matcher slaat een gevoelig en een onbeantwoord doel over (0368). Zonder deze zin staat er "we zoeken" over een
+ *    zoekopdracht die nooit iets kan opleveren (besluit Quinten, 22-12-2026).
+ */
+function buddyzoekslot({ stand }: Deelstandlading): string | null {
+  if (stand === undefined || stand.antwoord === 'nee' || stand.antwoord === 'liever_niet') return null;
+  return stand.antwoord === 'ja' ? t('buddyzoek.gevoelig') : t('buddyzoek.eerst_beantwoorden');
 }
 
 /**
@@ -532,8 +621,10 @@ function Gevonden({
   doelId,
   tz,
   mijneGroepen,
+  slot,
   onWijziging,
 }: {
+  readonly slot: string | null;
   readonly stand: Buddyzoekstand;
   readonly doelId: string;
   readonly tz: TimeZone;
@@ -585,9 +676,15 @@ function Gevonden({
 
   return (
     <>
-      <Body>{t('buddyzoek.wachtend')}</Body>
-      <Body>{nogNodigTekst(stand.nogNodig)}</Body>
-      <Caption>{t('buddyzoek.zoeken_tot', { datum: verloopdatumTekst(stand, tz, opmaaktaal()) })}</Caption>
+      {slot === null ? (
+        <>
+          <Body>{t('buddyzoek.wachtend')}</Body>
+          <Body>{nogNodigTekst(stand.nogNodig)}</Body>
+          <Caption>{t('buddyzoek.zoeken_tot', { datum: verloopdatumTekst(stand, tz, opmaaktaal()) })}</Caption>
+        </>
+      ) : (
+        <Body>{slot}</Body>
+      )}
       {fout === null ? null : <Caption>{fout}</Caption>}
       <Button variant="stil" block busy={bezig} onPress={() => void stop()}>
         {t('buddyzoek.stop_knop')}
@@ -804,7 +901,7 @@ function Alternatieven({
     >
       {(groepen) => (
         <>
-          <Caption>{t('buddyzoek.alternatief_uitleg')}</Caption>
+          <Toelichting onderwerp={t('buddyzoek.titel')} tekst={t('buddyzoek.alternatief_uitleg')} />
           {groepen.map((groep) => (
             <OntdekGroepKaart
               key={groep.groupId}

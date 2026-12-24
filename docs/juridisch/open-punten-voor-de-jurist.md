@@ -65,8 +65,13 @@ de bewijzen in `docs/juridisch/privacyverklaring-onderbouwing.md`. De nummers hi
   zien. **Die zin klopte op productie niet.** Er staat nu, op besluit van Quinten (22-12-2026), dat de leden van je groep je
   notities en foto's alleen zien zolang die week op goedkeuring wacht. Dat is wat de reparatie doet; tot de uitrol staat er
   een aantekening bij dat het nog niet live is.
-* **P3. Weekafsluitingen, de tellers en de profielfoto** blijven staan na het verwijderen van een account (QS8-987,
-  QS8-988, QS8-970). De tekst in de app (`profiel.verwijder_uitleg`) noemt ze niet.
+* **P3. De profielfoto** blijft staan na het verwijderen van een account (QS8-970). De tellers gaan mee vanaf de uitrol van
+  QS8-988. De tekst in de app (`profiel.verwijder_uitleg`) noemt de profielfoto niet.
+  **Weekafsluitingen:** sinds de uitrol van migratie 0408 op 23-12-2026 (QS8-987) verdwijnen ze bij het verwijderen van een
+  account, met alle reacties eronder, ook die van anderen, en met de reacties die de vertrekker bij anderen schreef. De app
+  zegt dat vóór de knop. **Vraag aan de jurist:** mag de app tekst van anderen wissen omdat de schrijver van de
+  weekafsluiting zijn account verwijdert? Quinten koos daarvoor omdat "wat zat tegen" over gezondheid kan gaan; een reactie
+  eronder kan daar letterlijk uit citeren.
 * **P4. Verwerkersovereenkomsten.** Niet nagegaan of ze er zijn met Supabase, Hostinger, Sentry en Anthropic.
 * **P5. Wie de aanbieder is** en een e-mailadres dat gelezen wordt: verzoeken lopen met de hand, binnen een maand
   (besluit Quinten, 22-12-2026).
@@ -85,7 +90,8 @@ de bewijzen in `docs/juridisch/privacyverklaring-onderbouwing.md`. De nummers hi
   Quinten laat dat zo tot de jurist geantwoord heeft (22-12-2026). Is de privacyverklaring hier genoeg, of moet de
   ontvanger ook op het scherm staan? Is die zin over de Doelcoach misleidend?
 * **P9. De bevestiging verdwijnt bij ontkoppelen.** Daardoor is achteraf niet aan te tonen dat iemand toestemming gaf.
-  Moet er een bewijs blijven, en hoe lang?
+  Moet er een bewijs blijven, en hoe lang? Hetzelfde geldt voor een ingesproken to-do (QS8-902): tekst en toestemming
+  worden samen gewist zodra de voorstellen klaar zijn.
 * **P10. Het antwoord op de gezondheidsvraag wordt bewaard bij de AI-aanvraag.** Dat antwoord is zelf een
   gezondheidsgegeven, en de toestemmingstekst in de app noemt dat niet. Die tekst zegt ook dat gegevens bewaard blijven
   tot je je account verwijdert; na QS8-971 klopt dat niet meer.
@@ -129,8 +135,11 @@ de bewijzen in `docs/juridisch/privacyverklaring-onderbouwing.md`. De nummers hi
   Hostinger bijhouden.
 * **P25. Bewijsfoto's en AI-teksten hebben geen eigen bewaartermijn.** De AI-teksten krijgen die met QS8-971. Voor
   bewijsfoto's is er geen besluit.
+* **P27. Een proefplan van iemand zonder account.** De doelzin kan over gezondheid gaan. Is de toestemming met een eigen
+  knop genoeg, terwijl we niet vastleggen dat ze gegeven is? En moet het scherm de kopie in de back-up (30 dagen) noemen
+  naast de zeven dagen? (QS8-952)
 
 ## Passages die wachten op bouw of uitrol
 
-QS8-965 (gemerged, niet live), het vormen van groepen uit de wachtrij (gemerged, de Edge Function staat niet op
+QS8-965 (gemerged, niet live), QS8-952 (migratie 0396, niet live), het vormen van groepen uit de wachtrij (gemerged, de Edge Function staat niet op
 productie), QS8-954, QS8-955, QS8-970, QS8-971, QS8-974, QS8-977, QS8-987 en QS8-988.

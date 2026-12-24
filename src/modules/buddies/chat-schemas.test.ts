@@ -40,6 +40,8 @@ function bericht(over: Partial<ChatBericht> & { id: string; created_at: string }
     prestatie: null,
     subject_name: null,
     actor_name: null,
+    subject_id: null,
+    completion_id: null,
     aantal: null,
     ...over,
   };
@@ -161,6 +163,11 @@ describe('domeinregel 7: falen is nooit publiek', () => {
       'leaderboard_disabled',
       // ⚠️ QS8-880 (migratie 0364, V5). De beheerder en de gebeurtenis; geen naam van de organisatie, geen aantal.
       'organisatie_gearchiveerd',
+      // ⚠️ QS8-926 (migratie 0387, B66). De beheerder en de gebeurtenis; geen titel, geen week, geen lid.
+      'approval_required_on',
+      'approval_required_off',
+      // ⚠️ QS8-1048 (migratie 0438, besluit A). De persoon en de gebeurtenis; geen regel, geen getal, geen week.
+      'approval_rule_changed',
     ]);
   });
 

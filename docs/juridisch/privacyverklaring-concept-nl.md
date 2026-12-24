@@ -38,6 +38,13 @@ wij, die organisatie of allebei. [TE BEPALEN DOOR DE JURIST]
   ontvangen onze hostingdiensten ook je IP-adres; dat hoort bij internetverkeer. Wat zij daarvan bewaren:
   [TE CONTROLEREN].
 
+[GEBOUWD, NOG NIET LIVE]
+* **Een proefplan zonder account:** maak je op de proefpagina een plan en tik je op de bewaarknop, dan bewaren we je doel
+  en je drie keuzes, zonder je naam, e-mailadres of IP-adres erbij. Eerst vragen we of je doel over je gezondheid of een
+  verslaving gaat. Is dat zo, dan bewaren we het alleen als je dat met een eigen knop goedvindt. Je antwoord op die vraag
+  bewaren we niet.
+[/GEBOUWD, NOG NIET LIVE]
+
 Uit foto's halen we de verborgen gegevens, zoals de plaats waar ze gemaakt zijn, voordat ze geüpload worden. Bij een
 document doen we dat niet.
 
@@ -112,6 +119,11 @@ Je notitie en bewijsfoto bij een week zijn voor groepsgenoten alleen te lezen zo
 database dwingt dat af.
 [/NOG NIET GEBOUWD, QS8-954]
 
+[NOG NIET LIVE, QS8-962]
+Je kunt per week zelf je notitie of je bewijsfoto met een groep delen. Dat staat standaard uit. Je groep ziet het zodra je
+week is goedgekeurd, 7 dagen lang. Je kunt het altijd weer uitzetten; wat iemand al gezien heeft, haal je niet terug.
+[/NOG NIET LIVE, QS8-962]
+
 ## 6. Welke andere partijen je gegevens krijgen
 
 | Partij | Waarvoor | Waar |
@@ -130,7 +142,8 @@ Met welke partijen een verwerkersovereenkomst is gesloten: [TE CONTROLEREN].
 **Anthropic.** Vraag je de Doelcoach om hulp, dan gaat dit mee:
 * bij een plan: je zin en je datum;
 * bij mijlpalen en weekstappen: de titel van je doel, de datum, de titel van de mijlpaal en de antwoorden die je op de
-  vragen van de coach gaf.
+  vragen van de coach gaf;
+* bij "Splits met AI" op De Lijst: de tekst die je insprak of typte. Die wissen wij zodra de voorstellen klaar zijn.
 
 De app voegt je naam en e-mailadres niet toe. Typ je zelf een naam of iets over je gezondheid in die velden, dan gaat dat
 wel mee.
@@ -153,6 +166,7 @@ De app zegt dit voordat je voor het eerst inspreekt. Wij krijgen alleen de tekst
 | Wat je aan de Doelcoach vroeg en wat hij antwoordde | Tot je je account verwijdert; zie hieronder |
 | Wat de Doelcoach kostte | Blijft staan. Na het verwijderen van je account staat er niet meer bij dat het van jou was |
 | Een kopie in onze back-up | Wordt na 30 dagen gewist |
+| [GEBOUWD, NOG NIET LIVE] Een proefplan dat je zonder account bewaarde [/GEBOUWD, NOG NIET LIVE] | 7 dagen, of korter als je er een doel van maakt, het weggooit of je account verwijdert |
 | Foutmeldingen bij Sentry, aanvragen bij Anthropic en logs bij Supabase en Hostinger | [TE CONTROLEREN] |
 
 [NOG NIET GEBOUWD]
@@ -172,20 +186,13 @@ eerst iemand anders beheerder.
 * **Blijft, zonder je naam:** goedkeuringen die je gaf met je toelichting, je chatberichten, andere systeemberichten, je
   aandeel in De Ketting en het logboek van de groep. Wat je zelf in een tekst schreef, blijft staan, ook als daar een naam
   of iets over je gezondheid in staat.
-* **Blijft, zonder je naam:** je weekafsluitingen (wat je deed, wat tegenzat, wat je ging doen) en je reacties daarop.
-* **Blijft, met een nummer:** tellers die misbruik begrenzen. Daar staat het nummer van je oude account in, met een soort
-  en een aantal. Geen naam en geen tekst.
+* **Meteen weg:** de tellers van jouw account die misbruik begrenzen.
 * **Blijft, zonder jou, je doel of je tekst:** wat de Doelcoach kostte.
 * **Blijft nog staan:** je profielfoto.
 * Een kopie in onze back-up wordt na 30 dagen gewist.
 
-[NOG NIET GEBOUWD, QS8-987]
-Je weekafsluitingen worden mee gewist als je je account verwijdert.
-[/NOG NIET GEBOUWD, QS8-987]
-
-[NOG NIET GEBOUWD, QS8-988]
-De tellers met het nummer van je oude account worden mee opgeruimd.
-[/NOG NIET GEBOUWD, QS8-988]
+* **Ook weg:** je weekafsluitingen (wat je deed, wat tegenzat, wat je ging doen) met alle reacties eronder, ook die van
+  anderen, en de reacties die jij op weekafsluitingen van anderen schreef.
 
 [NOG NIET GEBOUWD, QS8-970]
 Je profielfoto wordt na het verwijderen van je account gewist door de taak die elk uur draait.

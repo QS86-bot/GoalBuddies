@@ -60,7 +60,7 @@ async function maakRitmeWeek(
   goalId: string,
   titel: string,
   vloer: number | null,
-  plafond: number,
+  plafond: number | null,
 ): Promise<string> {
   const rij = await adminDb()
     .from('weekly_goals')
@@ -233,6 +233,8 @@ describe.skipIf(!rlsTestsConfigured)('het ritme van een doel', () => {
     { dagen: 3, vloer: 3, plafond: 5 },
     { dagen: 7, vloer: 5, plafond: 7 },
     { dagen: 5, vloer: null, plafond: 5 },
+    { dagen: 3, vloer: 3, plafond: null },
+    { dagen: 7, vloer: 3, plafond: null },
   ])(
     'de database en het scherm zijn het eens bij $dagen van $plafond dagen',
     async ({ dagen, vloer, plafond }) => {

@@ -11,8 +11,8 @@ Linear of naar een beslisdocument.
 
 | Vraag | Besluit |
 |---|---|
-| Weekafsluitingen na verwijderen | Worden gewist: bouwissue QS8-987. Tot dan zegt de tekst dat ze blijven |
-| Tellers met een oud accountnummer | Worden opgeruimd: QS8-988. Tot dan noemt de tekst ze |
+| Weekafsluitingen na verwijderen | Worden gewist, met de reacties eronder (ook die van anderen) en je reacties bij anderen: QS8-987, migratie 0408. Uitgerold op 23-12-2026; productie gemeten (alleen lezen): vier foreign keys op `on delete cascade`, de trigger `profielen_weekreacties_vooraf` aanwezig, 0 naamloze rijen. Tekst in artikel 8 en in artikel 10 van de voorwaarden overgenomen op besluit van Quinten (23-12-2026) |
+| Tellers met een oud accountnummer | Worden gewist: gebouwd in QS8-988 (migratie 0407, nummer voorlopig). De tekst klopt vanaf de uitrol daarvan |
 | Grondslagen | Per doel, gemarkeerd als "VOORSTEL, jurist beslist" |
 | Inzage en kopie | Per e-mail, met de hand, binnen een maand |
 | Onder 16 | Geen belofte; alleen "16 of ouder, de app controleert dit niet" |
@@ -86,12 +86,13 @@ Dat is niet in de tekst opgenomen; de app zegt het vóór het versturen.
 | 21 dagen voor foto's en documenten in de chat | Migratie 0251, `src/shared/bewaartermijn/index.ts` |
 | AI-teksten tot het account weg is, daarna alleen kosten | Migratie 0344 |
 | AI-teksten na 30 dagen gewist | Besluit bij QS8-971; niet gebouwd op `main` |
+| Een proefplan 7 dagen, of korter | Migratie 0396, `docs/decisions/2026-12-23-een-proefplan-gaat-tijdelijk-mee-naar-het-account.md`; niet live |
 | Back-up na 30 dagen | `docs/DEPLOY.md` §2.1 en `profiel.backup_termijn`. Handwerk, geen techniek |
 | Laatste beheerder draagt eerst over | Migratie 0322 |
 | Wat verdwijnt | `verwijder_mijn_account()` (0322), op productie dezelfde functie; systeemberichten 0247 en 0309 |
 | Bijlagen kort daarna, per uur | Migraties 0250, 0251 en 0315 |
 | Wat zonder naam blijft | Productie: verwijzingen met `SET NULL`; migratie 0035 |
-| Tellers houden het nummer | Productie: bijna alle rijen in `dagtellers` horen bij een account dat niet meer bestaat |
+| Tellers gaan mee | Migratie 0407 (QS8-988): trigger `profielen_dagtellers_mee`. Tot de uitrol staan er op productie 43 van een verwijderd account |
 | Profielfoto blijft staan | PR #968 is open |
 
 ## Sectie 9 tot en met 14

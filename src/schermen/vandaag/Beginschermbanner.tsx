@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore, type ReactElement } from 'react';
 import { Platform } from 'react-native';
 
 import { t } from '@/shared/i18n';
@@ -22,7 +22,7 @@ const GEEN_ABONNEMENT = () => () => undefined;
  *    `navigator` zou dan op de server anders zijn dan in de browser. De vlag komt daarom uit
  *    `useSyncExternalStore` met "gezien" als server-momentopname.
  */
-export function Beginschermbanner() {
+export function useBeginschermbanner(): ReactElement | null {
   const { weergave } = useInstalleren();
   // De server-momentopname is "gezien": de vooraf gerenderde pagina toont de uitleg nooit, de browser besluit zelf.
   const eerderGezien = useSyncExternalStore(
@@ -41,7 +41,7 @@ export function Beginschermbanner() {
 
   return (
     <Card nested>
-      <Sectie kop={t('installeren.ios_titel')} hulp={t('installeren.ios_stappen')}>
+      <Sectie kop={t('installeren.ios_titel')} toelichting={t('installeren.ios_stappen')}>
         <Pictogramknop
           glyph="close"
           accessibilityLabel={t('installeren.ios_sluit')}

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vite
 import { opmaaktaal, t } from '@/shared/i18n';
 import { freezeNow, toonDatum, unfreezeNow } from '@/shared/time';
 
-import { renderScherm, routeParams, router, ruimAllesOp, type GerenderdScherm } from './scherm';
+import { openToelichtingen, renderScherm, routeParams, router, ruimAllesOp, type GerenderdScherm } from './scherm';
 
 /**
  * "Adempauze achteraf instellen": van de knop op Vandaag tot `plan_adempauze` met de gemiste week — QS8-849.
@@ -77,7 +77,11 @@ function keten(tabel: string): unknown {
   const proxy: unknown = new Proxy(() => proxy, {
     get: (_doel, sleutel) => {
       if (sleutel === 'then') return (ok: (w: unknown) => unknown) => Promise.resolve(uitkomst).then(ok);
-      if (sleutel === 'maybeSingle' || sleutel === 'single') return () => Promise.resolve(uitkomst);
+      // Eén rij of null, zoals PostgREST: een lege lijst als "één rij" gaf het doelscherm een uitstelverzoek zonder datums
+      // (QS8-1061: dat viel pas op toen die datums door `toonDatum()` gingen).
+      if (sleutel === 'maybeSingle' || sleutel === 'single') {
+        return () => Promise.resolve(Array.isArray(uitkomst.data) ? { ...uitkomst, data: uitkomst.data[0] ?? null } : uitkomst);
+      }
       return () => proxy;
     },
     apply: () => proxy,
@@ -270,6 +274,12 @@ describe('van "Adempauze achteraf instellen" tot plan_adempauze', () => {
  * QS8-848 en QS8-861: ligt er op de week al een verbruikte weekpas, dan zegt het formulier vóórdat je drukt wat er met
  * die pas gebeurt. Sinds 0353 komt hij terug, behalve bij een volle voorraad; zonder pas staat er niets.
  */
+/** De tekst van het scherm met elke uitleg achter een i open (QS8-920): `not.toContain` blijft zo iets bewaken. */
+async function metToelichting(scherm: GerenderdScherm): Promise<string> {
+  await openToelichtingen();
+  return scherm.tekst();
+}
+
 describe('de zin over een verbruikte weekpas (QS8-848, QS8-861)', () => {
   const zin = () => t('adempauze.weekpas_komt_terug');
   const nietTerug = () => t('adempauze.weekpas_komt_niet_terug');
@@ -284,7 +294,7 @@ describe('de zin over een verbruikte weekpas (QS8-848, QS8-861)', () => {
 
       const scherm = await doelscherm({ id: 'g-1', adempauze: geval.gemist });
 
-      expect(scherm.tekst()).toContain(zin());
+      expect((await metToelichting(scherm))).toContain(zin());
     });
   }
 
@@ -305,8 +315,8 @@ describe('de zin over een verbruikte weekpas (QS8-848, QS8-861)', () => {
     const scherm = await doelscherm({ id: 'g-1', adempauze: '2026-11-30' });
 
     expect(scherm.tekst()).toContain(t('adempauze.wordt_een_week', { van: toonDatum('2026-11-30', opmaaktaal()) }));
-    expect(scherm.tekst()).not.toContain(zin());
-    expect(scherm.tekst()).not.toContain(nietTerug());
+    expect((await metToelichting(scherm))).not.toContain(zin());
+    expect((await metToelichting(scherm))).not.toContain(nietTerug());
   });
 
   it('bij een volle voorraad zegt hij dat de pas niet terugkomt, en waarom', async () => {
@@ -315,8 +325,8 @@ describe('de zin over een verbruikte weekpas (QS8-848, QS8-861)', () => {
 
     const scherm = await doelscherm({ id: 'g-1', adempauze: '2026-11-30' });
 
-    expect(scherm.tekst()).toContain(nietTerug());
-    expect(scherm.tekst()).not.toContain(zin());
+    expect((await metToelichting(scherm))).toContain(nietTerug());
+    expect((await metToelichting(scherm))).not.toContain(zin());
   });
 
   it('kan de stand niet gelezen worden, dan staat er geen zin', async () => {
@@ -325,8 +335,8 @@ describe('de zin over een verbruikte weekpas (QS8-848, QS8-861)', () => {
 
     const scherm = await doelscherm({ id: 'g-1', adempauze: '2026-11-30' });
 
-    expect(scherm.tekst()).not.toContain(zin());
-    expect(scherm.tekst()).not.toContain(nietTerug());
+    expect((await metToelichting(scherm))).not.toContain(zin());
+    expect((await metToelichting(scherm))).not.toContain(nietTerug());
   });
 
   it('de zin houdt niets tegen: inplannen roept plan_adempauze gewoon aan', async () => {
@@ -345,7 +355,7 @@ describe('de zin over een verbruikte weekpas (QS8-848, QS8-861)', () => {
   it('wisselt de week terwijl de nieuwe lezing nog loopt, dan blijft de oude zin niet staan', async () => {
     mocks.passen = [{ goal_id: 'g-1', event: 'spent', cycle_start_date: '2026-11-30' }];
     const scherm = await doelscherm({ id: 'g-1', adempauze: '2026-11-30' });
-    expect(scherm.tekst()).toContain(zin());
+    expect((await metToelichting(scherm))).toContain(zin());
 
     mocks.standenHangt = true;
     const zet = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
@@ -357,7 +367,7 @@ describe('de zin over een verbruikte weekpas (QS8-848, QS8-861)', () => {
     }
 
     expect(scherm.tekst()).toContain(t('adempauze.wordt_een_week', { van: toonDatum('2026-11-23', opmaaktaal()) }));
-    expect(scherm.tekst()).not.toContain(zin());
+    expect((await metToelichting(scherm))).not.toContain(zin());
   });
 });
 
@@ -400,6 +410,26 @@ describe('na het inplannen (QS8-873)', () => {
     expect(scherm.tekst()).toContain(t('adempauze.achteraf_ingesteld'));
     expect(scherm.tekst()).toContain(t('adempauze.voorbij'));
   });
+
+  // Breek: vergelijk in `pauzeVoorbij()` weer met `ends_cycle`, en dag 2 en de laatste dag heten "Voorbij".
+  it.each([
+    ['maandag', 1, '2026-11-30', ['2026-11-30', '2026-12-01', '2026-12-06'], '2026-12-07'],
+    ['donderdag', 4, '2026-12-03', ['2026-12-03', '2026-12-04', '2026-12-09'], '2026-12-10'],
+  ] as const)(
+    'week vanaf %s: een lopende pauze heet "Loopt nu" tot en met haar laatste dag, en pas daarna "Voorbij" (QS8-1009)',
+    async (_, startdag, week, lopend, daarna) => {
+      mocks.weekStartDay = startdag;
+      mocks.pauzes = [{ id: 'b-1', goal_id: 'g-1', starts_cycle: week, ends_cycle: week, announced_at: '2026-11-20T08:00:00Z' }];
+
+      for (const dag of [...lopend, daarna]) {
+        freezeNow(new Date(`${dag}T12:00:00Z`));
+        const scherm = await doelscherm({ id: 'g-1' });
+        const loopt = dag !== daarna;
+        expect(scherm.tekst().includes(t('adempauze.loopt')), `loopt op ${dag}`).toBe(loopt);
+        expect(scherm.tekst().includes(t('adempauze.voorbij')), `voorbij op ${dag}`).toBe(!loopt);
+      }
+    },
+  );
 
   it('de regel over "alleen de afgelopen week" staat er alleen als de week verder terug ligt', async () => {
     const scherm = await doelscherm({ id: 'g-1', adempauze: '2026-11-30' });

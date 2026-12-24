@@ -1,5 +1,5 @@
 /**
- * De belofte van QS8-706: **een linkvoorbeeld toont het logo en een algemene
+ * De belofte van QS8-706: **een linkvoorbeeld toont de merkafbeelding en een algemene
  * zin, en nooit iets over een groep of een persoon.**
  *
  * ⚠️ Waarom een eigen belofte. De crawler van WhatsApp of een mailprovider haalt
@@ -24,7 +24,7 @@ import { zonderCommentaar } from '../../scripts/zonder-commentaar.mjs';
 import { en } from '../../src/shared/i18n/en';
 import { nl } from '../../src/shared/i18n/nl';
 import {
-  LOGO_PAD,
+  BEELD_PAD,
   linkvoorbeeldBeschrijving,
   linkvoorbeeldTags,
   paginatitel,
@@ -67,30 +67,45 @@ describe('linkvoorbeeldTags', () => {
     );
   });
 
-  it('draagt alleen logo, titel en algemene beschrijving (grendel 2)', () => {
+  it('draagt alleen merkbeeld, titel en algemene beschrijving (grendel 2)', () => {
     const toegestaan = new Set<string>([
       'website',
       `${APP}/`,
       nl['linkvoorbeeld.titel'],
       linkvoorbeeldBeschrijving(),
-      `${APP}${LOGO_PAD}`,
-      '512',
-      'summary',
+      `${APP}${BEELD_PAD}`,
+      '1200',
+      '630',
+      'summary_large_image',
     ]);
     const vreemd = tags.filter((tag) => !toegestaan.has(tag.inhoud));
     expect(vreemd).toEqual([]);
   });
 
+  /**
+   * ⚠️ QS8-1044 (besluit Quinten 23-12-2026, optie B): de beschrijving is kort en
+   *    tweetalig, letterlijk deze zin. De lange versie werd in de kaart van WhatsApp
+   *    en Outlook afgekapt. Een andere tekst is een nieuw besluit, geen opmaakkeuze.
+   */
+  it('draagt in alle drie de beschrijvingstags de korte tweetalige zin (QS8-1044)', () => {
+    const zin = 'Werk samen aan je doelen. Work on your goals together.';
+    for (const sleutel of ['og:description', 'twitter:description', 'description']) {
+      expect(tags.filter((tag) => tag.sleutel === sleutel).map((tag) => tag.inhoud)).toEqual([zin]);
+    }
+  });
+
   it('heeft og:image als absoluut adres op het adres van de app', () => {
-    const logo = tags.find((tag) => tag.sleutel === 'og:image');
-    expect(logo?.inhoud).toBe(`${APP}/icon-512.png`);
-    expect(tags.find((tag) => tag.sleutel === 'twitter:image')?.inhoud).toBe(logo?.inhoud);
+    const beeld = tags.find((tag) => tag.sleutel === 'og:image');
+    expect(beeld?.inhoud).toBe(`${APP}/linkvoorbeeld.png`);
+    expect(tags.find((tag) => tag.sleutel === 'twitter:image')?.inhoud).toBe(beeld?.inhoud);
+    expect(tags.find((tag) => tag.sleutel === 'og:image:width')?.inhoud).toBe('1200');
+    expect(tags.find((tag) => tag.sleutel === 'og:image:height')?.inhoud).toBe('630');
   });
 
   it('volgt het adres uit de omgeving en niet een vaste waarde', () => {
     const test = linkvoorbeeldTags('https://test.example/');
     expect(test.find((tag) => tag.sleutel === 'og:image')?.inhoud).toBe(
-      'https://test.example/icon-512.png',
+      'https://test.example/linkvoorbeeld.png',
     );
   });
 

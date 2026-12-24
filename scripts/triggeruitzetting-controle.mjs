@@ -81,6 +81,29 @@ export function vondsten(pad, inhoud) {
  */
 export const BEKEND = [
   {
+    pad: 'tests/rls/dagzet-in-een-groep.test.ts',
+    reden:
+      'In-transactie: de `disable`, één poging als `authenticated` en de `rollback` ' +
+      'zitten in één `psql()`-aanroep, dus er commit niets. Het slot op `daily_moves` ' +
+      'leeft één `insert` lang, zonder wachtmoment en zonder tweede aanroep. Een ' +
+      'gelijktijdige run die daar schrijft, wacht hooguit de `lock_timeout` van 3 s.',
+  },
+  {
+    pad: 'tests/rls/weekafsluiting-gaat-mee.test.ts',
+    reden:
+      'In-transactie: de `disable`, de weekafsluitingen, de verwijdering en de ' +
+      '`rollback` zitten in één `psql()`-aanroep, dus er commit niets. Nodig voor één ' +
+      'weekafsluiting van tien weken oud, die `week_reviews_periode_grens` terecht ' +
+      'weigert. Het slot op `week_reviews` leeft tot de `rollback`, zonder ' +
+      'wachtmoment en zonder tweede aanroep ertussen.',
+  },
+  {
+    pad: 'tests/rls/week-delen.test.ts',
+    reden:
+      'In-transactie, twee keer (QS8-962): de `disable`, één `update`, het lezen en de `rollback` zitten in één ' +
+      '`psql()`-aanroep. Er commit niets, en het slot leeft zolang die ene aanroep duurt.',
+  },
+  {
     pad: 'tests/rls/lidmaatschapsgrens.test.ts',
     reden:
       'In-transactie: de `disable`, de poging als `authenticated` en de `rollback` ' +

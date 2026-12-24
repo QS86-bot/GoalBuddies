@@ -15,7 +15,7 @@ import { opmaaktaal, t } from '@/shared/i18n';
 import { useVolgTaal } from '@/shared/i18n/react';
 import { kapAf } from '@/shared/tekst';
 import { addDays, localDateIn, now, toonDatum, type IsoDate } from '@/shared/time';
-import { Body, Button, Caption, EmptyState, Field, Pictogramknop, Regel, Regellijst, Screen } from '@/shared/ui';
+import { Button, Caption, EmptyState, Field, Pictogramknop, Regel, Regellijst, Screen, Knoppenrij, Toelichting } from '@/shared/ui';
 
 /**
  * Kant-en-klare doelen in een lijst met zoekbalk — QS8-934.
@@ -43,7 +43,7 @@ export default function Sjablonen() {
     slot.current = true;
     setBezigId(sjabloon.id);
     setFout(null);
-    const uitkomst = await pasPlanToe(userId, sjabloonRijen(sjabloon, vandaag), userClock(profiel));
+    const uitkomst = await pasPlanToe(userId, sjabloonRijen(sjabloon, vandaag), userClock(profiel), null);
     if (!uitkomst.ok) {
       setFout(uitkomst.melding);
       slot.current = false;
@@ -55,7 +55,7 @@ export default function Sjablonen() {
 
   return (
     <Screen title={t('sjablonen.titel')} eyebrow={t('sjablonen.eyebrow')} terug={{ naar: '/doelen' }}>
-      <Body>{t('sjablonen.uitleg')}</Body>
+      <Toelichting onderwerp={t('sjablonen.titel')} tekst={t('sjablonen.uitleg')} />
       <Field label={t('sjablonen.zoek')} hint={t('sjablonen.zoek_hint')} value={term} onChangeText={setTerm} />
       {profiel === null ? <Caption>{t('sjablonen.wacht')}</Caption> : null}
       {fout === null ? null : <Caption danger>{fout}</Caption>}
@@ -130,12 +130,14 @@ function GeenResultaat({ term }: { readonly term: string }) {
         title={t('sjablonen.geen_resultaat_titel')}
         body={t('sjablonen.geen_resultaat_tekst', { term: kapAf(term.trim(), 40) })}
       />
-      <Button variant="secundair" block onPress={() => router.push('/doel/plan')}>
-        {t('sjablonen.naar_coach')}
-      </Button>
-      <Button variant="stil" block onPress={() => router.push('/doel/nieuw')}>
-        {t('sjablonen.zelf')}
-      </Button>
+      <Knoppenrij>
+        <Button variant="secundair" onPress={() => router.push('/doel/plan')}>
+          {t('sjablonen.naar_coach')}
+        </Button>
+        <Button variant="stil" onPress={() => router.push('/doel/nieuw')}>
+          {t('sjablonen.zelf')}
+        </Button>
+      </Knoppenrij>
     </>
   );
 }

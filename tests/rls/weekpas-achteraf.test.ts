@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { addDays, closableUserCycle, now, type IsoDate, type Weekday } from '../../src/shared/time';
 
-import { psql, stackBeschikbaarOfFaal } from './psql-stack';
+import { ANTWOORD_NEE, psql, stackBeschikbaarOfFaal } from './psql-stack';
 import { proefCode } from './proefid';
 
 /**
@@ -99,6 +99,7 @@ function opzet(klok: Klok, grens: IsoDate, volgnummer: number, teamgroep = false
     insert into group_members (group_id, user_id, role, status)
       select grp, uid, 'admin', 'active' from v
       union all select grp, buddy, 'member', 'active' from v;
+    ${ANTWOORD_NEE}
     insert into goal_group_links (goal_id, group_id) select goal, grp from v;
     insert into weekly_goals (goal_id, title, cycle_start_date, status)
       select goal, 'w1', date '${addDays(gemist, -14)}', 'approved' from v

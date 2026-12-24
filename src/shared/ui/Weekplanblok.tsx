@@ -1,9 +1,11 @@
 import { StyleSheet, View } from 'react-native';
 
 import { t, tAantal } from '../i18n';
+import { knoppenrij } from './Knoppenrij';
 import { Pictogramknop } from './Pictogramknop';
 import { Regel, Regellijst } from './Regel';
 import { Sectie } from './Sectie';
+import { Toelichting } from './Toelichting';
 import { Caption } from './Text';
 
 /**
@@ -37,6 +39,8 @@ export interface WeekplanRegel {
   readonly title: string;
   readonly floor_text: string | null;
   readonly ceiling_text: string | null;
+  readonly floor_days: number | null;
+  readonly ceiling_days: number | null;
 }
 
 interface Props {
@@ -68,7 +72,9 @@ export function Weekplanblok({
   //    ⚠️ Onwrikbare regel 16: een lege staat en geen leeg vlak. En hij legt uit wat een plan ís, want dit is het
   //    enige scherm waar dat begrip voorkomt.
   return (
-    <Sectie symbool="weekplan" kop={t('weekplan.kop')} hulp={stappen.length === 0 ? t('weekplan.leeg') : t('weekplan.uitleg')}>
+    <Sectie symbool="weekplan" kop={t('weekplan.kop')} hulp={stappen.length === 0 ? t('weekplan.leeg') : undefined}
+      toelichting={stappen.length === 0 ? undefined : t('weekplan.uitleg')}
+    >
       {stappen.length === 0 ? null : (
         <>
           <Stappenlijst
@@ -85,7 +91,7 @@ export function Weekplanblok({
                Een gebruiker die denkt dat dit zes weekdoelen zijn, denkt ook dat
                hij er vijf gaat missen.
           */}
-          <Caption>{t('weekplan.kost_niets')}</Caption>
+          <Toelichting onderwerp={t('weekplan.kop')} tekst={t('weekplan.kost_niets')} />
         </>
       )}
     </Sectie>
@@ -136,6 +142,8 @@ function Stappenlijst({
 
 /** De gedempte regels onder een stap: wanneer, en de vloer en het plafond als die er zijn. */
 function Stapmeta({ stap, volgnummer }: { readonly stap: WeekplanRegel; readonly volgnummer: number }) {
+  const dagen = dagenregel(stap.ceiling_days, stap.floor_days);
+
   return (
     <>
       <Caption>
@@ -145,12 +153,22 @@ function Stapmeta({ stap, volgnummer }: { readonly stap: WeekplanRegel; readonly
       {stap.ceiling_text === null ? null : (
         <Caption>{t('weekdoel.plafond_regel', { tekst: stap.ceiling_text })}</Caption>
       )}
+      {dagen === null ? null : <Caption>{dagen}</Caption>}
     </>
   );
 }
 
+/** Hoeveel dagen deze geplande week telt (QS8-990). `null` op een doel dat naar de week kijkt. */
+function dagenregel(plafond: number | null, vloer: number | null): string | null {
+  if (plafond === null) return vloer === null ? null : t('weekplan.dagen_regel_zonder_plafond', { vloer: tAantal('eenheid.dag', vloer) });
+  return vloer === null
+    ? t('weekplan.dagen_regel_zonder_vloer', { plafond: tAantal('eenheid.dag', plafond) })
+    : t('weekplan.dagen_regel', { plafond: tAantal('eenheid.dag', plafond), vloer: tAantal('eenheid.dag', vloer) });
+}
+
 const styles = StyleSheet.create({
-  knoppen: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  knoppen: knoppenrij,
 });
 
 /**
@@ -196,23 +214,20 @@ function Stapknoppen({
           onPress={() => onStartNu(stap.id)}
         />
 
-        {eerste ? null : (
-          <Pictogramknop
-            glyph="arrow-up"
-            disabled={bezig}
-            accessibilityLabel={t('weekplan.omhoog_label', { titel: stap.title })}
-            onPress={() => onSchuif(stap.id, 'omhoog')}
-          />
-        )}
+        {/* ⚠️ Aan de rand uit en niet weg (QS8-1024, MC 2a): anders staan potlood en kruis per stap elders. */}
+        <Pictogramknop
+          glyph="arrow-up"
+          disabled={bezig || eerste}
+          accessibilityLabel={t('weekplan.omhoog_label', { titel: stap.title })}
+          onPress={() => onSchuif(stap.id, 'omhoog')}
+        />
 
-        {laatste ? null : (
-          <Pictogramknop
-            glyph="arrow-down"
-            disabled={bezig}
-            accessibilityLabel={t('weekplan.omlaag_label', { titel: stap.title })}
-            onPress={() => onSchuif(stap.id, 'omlaag')}
-          />
-        )}
+        <Pictogramknop
+          glyph="arrow-down"
+          disabled={bezig || laatste}
+          accessibilityLabel={t('weekplan.omlaag_label', { titel: stap.title })}
+          onPress={() => onSchuif(stap.id, 'omlaag')}
+        />
 
         <Pictogramknop
           glyph="pencil-outline"

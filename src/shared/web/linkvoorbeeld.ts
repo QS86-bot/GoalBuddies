@@ -28,14 +28,22 @@ interface Metatag {
   readonly inhoud: string;
 }
 
-/** Het logo: het 512-pixel-icoon uit `public/`, vierkant en dus als `summary`-kaart. */
-export const LOGO_PAD = '/icon-512.png';
-const LOGO_MAAT = 512;
+/**
+ * De merkafbeelding uit `public/` (K16, QS8-1063): 1200x630, dus een grote kaart. Merk en belofte, verder niets.
+ * `scripts/maak-linkvoorbeeld.mjs` tekent hem.
+ */
+export const BEELD_PAD = '/linkvoorbeeld.png';
+const BEELD_BREEDTE = 1200;
+const BEELD_HOOGTE = 630;
 
 /**
  * ⚠️ QS8-797: de pagina is één bestand voor alle talen, dus de beschrijving draagt
  *    beide: de Nederlandse zin en de Engelse erachter. Een ontvanger die één van de
  *    twee niet leest, ziet toch een zin die hij begrijpt. Titel is de merknaam.
+ *
+ * ⚠️ QS8-1044 (besluit Quinten 23-12-2026, optie B): elke helft is één korte zin,
+ *    "Werk samen aan je doelen. Work on your goals together." De lange versie werd in
+ *    de kaart afgekapt. De belofte staat in `tests/beloftes/een-linkvoorbeeld-draagt-geen-groep.test.ts`.
  */
 export function linkvoorbeeldBeschrijving(): string {
   return `${nl['linkvoorbeeld.beschrijving']} ${en['linkvoorbeeld.beschrijving']}`;
@@ -65,7 +73,7 @@ export function linkvoorbeeldTags(appUrl: string): readonly Metatag[] {
   const basis = appUrl.replace(/\/+$/, '');
   const titel = paginatitel();
   const beschrijving = linkvoorbeeldBeschrijving();
-  const logo = `${basis}${LOGO_PAD}`;
+  const beeld = `${basis}${BEELD_PAD}`;
 
   return [
     { soort: 'property', sleutel: 'og:type', inhoud: 'website' },
@@ -73,13 +81,13 @@ export function linkvoorbeeldTags(appUrl: string): readonly Metatag[] {
     { soort: 'property', sleutel: 'og:site_name', inhoud: titel },
     { soort: 'property', sleutel: 'og:title', inhoud: titel },
     { soort: 'property', sleutel: 'og:description', inhoud: beschrijving },
-    { soort: 'property', sleutel: 'og:image', inhoud: logo },
-    { soort: 'property', sleutel: 'og:image:width', inhoud: String(LOGO_MAAT) },
-    { soort: 'property', sleutel: 'og:image:height', inhoud: String(LOGO_MAAT) },
+    { soort: 'property', sleutel: 'og:image', inhoud: beeld },
+    { soort: 'property', sleutel: 'og:image:width', inhoud: String(BEELD_BREEDTE) },
+    { soort: 'property', sleutel: 'og:image:height', inhoud: String(BEELD_HOOGTE) },
     { soort: 'name', sleutel: 'description', inhoud: beschrijving },
-    { soort: 'name', sleutel: 'twitter:card', inhoud: 'summary' },
+    { soort: 'name', sleutel: 'twitter:card', inhoud: 'summary_large_image' },
     { soort: 'name', sleutel: 'twitter:title', inhoud: titel },
     { soort: 'name', sleutel: 'twitter:description', inhoud: beschrijving },
-    { soort: 'name', sleutel: 'twitter:image', inhoud: logo },
+    { soort: 'name', sleutel: 'twitter:image', inhoud: beeld },
   ];
 }

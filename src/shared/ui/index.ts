@@ -13,6 +13,7 @@
 
 export { AsyncView } from './AsyncView';
 export { laad, terugvalZetters, useAsync, useAsyncMetTerugval } from './useAsync';
+export { heeftGrofteWijzer } from './raakmaat';
 export { useBladerlijst, type Bladzijde } from './useBladerlijst';
 export { bindVertrekwacht, vertrekstap } from './vertrekwacht';
 export type { Terugknop, Venster, Vertrekstap, Vertrekwacht, VertrekGebeurtenis } from './vertrekwacht';
@@ -28,7 +29,9 @@ export { AvatarKeuze } from './AvatarKeuze';
 export { initialen } from './naming';
 export { Button, type ButtonVariant } from './Button';
 export { Schakelaar } from './Schakelaar';
+export { Schakelregel } from './Schakelregel';
 export { MeerKnop } from './MeerKnop';
+export { Applausrij, type ApplausKnopSoort } from './Applausrij';
 export { Pictogramknop, PICTOGRAMKNOP_GLYPHS, type PictogramknopGlyph } from './Pictogramknop';
 export { Actiekaart } from './Actiekaart';
 export { Afvinkcirkel } from './Afvinkcirkel';
@@ -36,7 +39,8 @@ export { Arcering } from './Arcering';
 export { Card } from './Card';
 export { KAARTSYMBOLEN, type Kaartsymbool } from './kaartsymbolen';
 export { Kaartkop } from './Symboolrondje';
-export { Knoppenrij, Kopregel } from './Kopregel';
+export { Kopregel } from './Kopregel';
+export { Knoppenrij, knoppenrij } from './Knoppenrij';
 export { ChatRegel, type Chatbijlage } from './ChatRegel';
 export { Choice, type Optie } from './Choice';
 export { CategorieMerk } from './CategorieMerk';
@@ -49,11 +53,14 @@ export { DAGEN_IN_STROOK, ritmestrook, type Strookdag } from './strookdagen';
 export { Weekbalken, type WeekbalkRegel } from './Weekbalken';
 export { CATEGORIEMERKEN, categoriemerk, type Categoriemerk, type Familie } from './merken';
 export { GegroepeerdeKeuze, type Keuzegroep } from './GegroepeerdeKeuze';
+export { Meerkeuzelijst } from './Meerkeuzelijst';
 export { Deelknop } from './Deelknop';
+export { QrCode } from './QrCode';
 export { Groepskaart } from './Groepskaart';
 export { BEWIJSFOTO_TEKSTEN, CHATFOTO_TEKSTEN, Foto, type FotoProps } from './Foto';
 export { CHATDOC_TEKSTEN, Document, type DocumentProps } from './Document';
-export { DoelStandKaart } from './DoelStandKaart';
+export { DoelStandKaart, DoelWeekpas } from './DoelStandKaart';
+export { HeldEmbleem } from './HeldEmbleem';
 export { AdempauzeRoute, adempauzeRouteTekst, type AdempauzeRouteProps } from './AdempauzeRoute';
 export { EmptyState } from './EmptyState';
 export { Field } from './Field';
@@ -61,6 +68,7 @@ export { OntdekGroepKaart, type OntdekGroepKaartGegevens } from './OntdekGroepKa
 export { Ketting } from './Ketting';
 export { FloorCeiling } from './FloorCeiling';
 export { Meldpaneel, type MeldpaneelProps } from './Meldpaneel';
+export { MeridianEmbleem } from './MeridianEmbleem';
 export { MemberRow } from './MemberRow';
 export { MilestoneProgress } from './MilestoneProgress';
 export { Opkomst } from './Opkomst';
@@ -105,6 +113,7 @@ export { Accountregel } from './Accountregel';
 export { Body, Caption, Eyebrow, Heading, Sectiekop, Subheading } from './Text';
 export { Regel, Regellijst, type Markering, type StipToon, type StipVorm } from './Regel';
 export { Sectie } from './Sectie';
+export { Toelichting } from './Toelichting';
 
 export {
   bevestigingen,

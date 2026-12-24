@@ -158,7 +158,7 @@ describe('de zinnen zelf', () => {
     // domeinregel 7, en de toon is er een acceptatiecriterium.
     const tekst = systeemberichtTekst(invoer({ system_event: 'commitment_due' }));
 
-    expect(tekst).toContain('zelf heeft ingesteld');
+    expect(tekst).toContain('zelf heeft vastgelegd');
     expect(tekst).not.toMatch(/!|gefaald|mislukt|helaas|niet gehaald/i);
   });
 
@@ -250,5 +250,14 @@ describe('een gearchiveerde organisatie (QS8-880, securityreview M2)', () => {
       expect(tekst).not.toContain(oudLid());
       expect(tekst).toBe('Een beheerder heeft de organisatie gearchiveerd.');
     }
+  });
+});
+
+describe('approval_rule_changed (QS8-1048)', () => {
+  it('noemt de persoon en de gebeurtenis, geen regel en geen getal', () => {
+    const zin = systeemberichtTekst(invoer({ system_event: 'approval_rule_changed', subject_name: 'Sanne' }));
+    expect(zin).toContain('Sanne');
+    expect(zin).not.toBe('OPGESLAGEN ZIN');
+    expect(zin).not.toMatch(/quorum|meerderheid|majority|any|\d/i);
   });
 });

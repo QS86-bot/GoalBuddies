@@ -96,11 +96,11 @@ const TIMEOUT_MS = 30_000;
  * De functies die dit project deployt.
  *
  * ⚠️ `koppelen` staat erin sinds QS8-790: vanaf dan staat hij op productie en
- *    vuurt `koppelen.yml` elk uur. Elke map in `supabase/functions/` behalve
+ *    roept `pg_cron` hem elk uur aan. Elke map in `supabase/functions/` behalve
  *    `_shared` hoort hier te staan; `tests/scripts/edge-gedeployd.test.ts` wordt
  *    rood zodra een functie wel in de repo staat en hier niet.
  */
-export const FUNCTIES = ['rollover', 'notificaties', 'doelcoach', 'koppelen'];
+export const FUNCTIES = ['rollover', 'notificaties', 'doelcoach', 'koppelen', 'todo-voorstellen'];
 
 /** Wat er ontbreekt, in de bewoording die de lezer naar het goede token stuurt. */
 export const TOKEN_ONTBREEKT = [

@@ -241,13 +241,14 @@ describe('geen enkel type dat een browser kan uitvoeren', () => {
   it('kent élke emmer die de migratiemap aanmaakt', () => {
     // ⚠️ Zonder dit geval is de toets hierboven groen zodra de parser niets
     //    vindt — de gevaarlijkste vorm van groen die er is. 📏 Vier emmers op
-    //    10-09-2026; komt er een vijfde, dan hoort dit getal mee te bewegen en
+    //    10-09-2026; de vijfde is `todofotos` (QS8-901); komt er een zesde, dan hoort dit getal mee te bewegen en
     //    hoort iemand de rij hierboven bewust te lezen.
     expect([...emmersInDeMigratiemap().keys()].sort()).toEqual([
       'avatars',
       'bewijsfotos',
       'chatdocs',
       'chatfotos',
+      'todofotos',
     ]);
   });
 

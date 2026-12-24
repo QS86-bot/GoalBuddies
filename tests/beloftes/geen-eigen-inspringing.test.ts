@@ -31,7 +31,8 @@ import { inspringing, regel } from '../../src/shared/theme/tokens';
 const WORTEL = fileURLToPath(new URL('../..', import.meta.url));
 
 /** De twee componenten die de inspringing toepassen. */
-const TOEPASSERS = ['src/shared/ui/Regel.tsx', 'src/shared/ui/Sectie.tsx'];
+// `Toelichting` zet de open uitleg op dezelfde x als de kop die `Sectie` meegeeft (QS8-920): hij past de maat toe, hij kiest hem niet.
+const TOEPASSERS = ['src/shared/ui/Regel.tsx', 'src/shared/ui/Sectie.tsx', 'src/shared/ui/Toelichting.tsx'];
 
 /** De bewuste uitzonderingen, mét reden en met de letterlijke waarde. */
 const TOEGESTAAN: Readonly<Record<string, readonly string[]>> = {
@@ -243,6 +244,7 @@ const NOG_SUBHEADING: Readonly<Record<string, string>> = {
   'src/schermen/belofte/BelofteBevestigen.tsx': 'staat in een fragment zonder eigen kaart; de uitleg eronder is een bevestigtekst (domeinregel 5) en vraagt een eigen blik.',
   'src/schermen/instellingen/MeldingenPaneel.tsx': 'HerinneringKop is een fragment (kop, uitleg en motto) zonder eigen kaart: de Card staat in de aanroeper. Eerst de aanroeper aanpassen.',
   'src/schermen/uiterlijk/Voorvertoning.tsx': 'dit is een voorvertoning van het uiterlijk en hoort zijn eigen kop-stijl te tonen.',
+  'src/schermen/vandaag/WeekDelen.tsx': 'een geneste kaart binnen de kaart van een weekdoel (QS8-962), dus geen sectie van een scherm.',
   'src/shared/ui/Verbindingsbalk.tsx': 'een melding bovenaan het scherm (role alert) en geen sectie van een detailscherm; de kop hoort daar niet in te springen.',
   'src/shared/ui/Weekpas.tsx': 'de kop staat in een rij met een teller; Sectie heeft geen plek voor iets rechts naast de kop.',
 };

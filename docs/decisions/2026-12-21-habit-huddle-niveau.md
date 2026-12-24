@@ -130,6 +130,8 @@ dat ze raakt.
     consequentie beloofd is (**grens 1**). (QS8-926)
 11. **Een Dagzet bij een gebruiker in meerdere groepen.** Welke groep ziet de nieuwe Dagzet standaard? Alle
     groepen behalve een teamgroep en een groep van onbekenden? Of één groep naar keuze? (QS8-929)
+    **Beantwoord op 22-12-2026 (QS8-956): één groep naar keuze**, zie
+    `docs/decisions/2026-12-23-een-dagzet-heeft-een-gekozen-groep.md`.
 12. **Gezondheids- en verslavingsdoelen.** DR4 maakt de titel zichtbaar. De AVG vraagt uitdrukkelijke
     toestemming bij zulke doelen. Hoe weet de app dat een doel daaronder valt: een vraag bij het aanmaken, een
     keuze van de gebruiker, of iets anders? (QS8-929)

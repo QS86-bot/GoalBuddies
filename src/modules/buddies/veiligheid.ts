@@ -25,12 +25,13 @@ import { type Meldreden } from './veiligheid-schemas';
  *    weten dat je geblokkeerd bent, en dat is geen omissie.
  */
 
-function meldingBijReden(reden: string | undefined): string {
+export function meldingBijReden(reden: string | undefined): string {
   const bekend: Readonly<Record<string, Sleutel>> = {
     rate_limited: 'melden.te_veel',
     not_member: 'melden.geen_lid',
     unknown_message: 'melden.bericht_weg',
     unknown_subject: 'melden.onbekend',
+    unknown_challenge: 'melden.afspraak_weg',
     self: 'melden.jezelf',
     not_admin: 'melden.geen_beheerder',
     not_confirmed: 'melden.niet_bevestigd',
@@ -50,7 +51,7 @@ function meldingBijReden(reden: string | undefined): string {
   return t(sleutel ?? 'melden.mislukt');
 }
 
-interface Uitkomst {
+export interface Uitkomst {
   ok?: boolean;
   reason?: string;
   ontkoppelde_doelen?: number;
@@ -262,8 +263,7 @@ export async function verwijderLid(
  *    `null` staat is hier geen typedetail maar de plek waar een beheerder leest
  *    waaróm er gemeld is.
  */
-export type OpenstaandeMelding =
-  Database['public']['Functions']['openstaande_meldingen']['Returns'][number];
+export type OpenstaandeMelding = Database['public']['Functions']['openstaande_meldingen']['Returns'][number];
 
 /** Waar de volgende pagina begint. Beide helften of geen van beide. */
 export interface Meldingcursor {

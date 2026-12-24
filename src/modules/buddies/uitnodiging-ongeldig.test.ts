@@ -63,7 +63,7 @@ describe('invalid bij toetreden: één neutrale tekst (QS8-813)', () => {
   it('en: dezelfde zin in het Engels', async () => {
     zetTaal('en');
     expect(await meldingBijOngeldig()).toBe(
-      'You cannot join with this link right now. If it is from your work, first join ' +
+      "You can't join with this link right now. If it's from your work, first join " +
         "your organisation with your employer's code.",
     );
   });

@@ -112,19 +112,102 @@ export const ALLOWLIST = [
       'bewaakt dat geen enkele client hem leest.',
   },
   {
-    regel: 'anon_security_definer_function_executable',
-    hoogstens: 1,
+    sleutel: 'rls_enabled_no_policy_public_proefplannen',
     reden:
+      'Bewust en getest — 0396, QS8-952. De inhoud kan een gezondheidsgegeven zijn, dus ook de eigenaar ' +
+      'leest de tabel niet rechtstreeks; alleen de drie proefplanfuncties. Onder test in ' +
+      'tests/rls/proefplan-mee.test.ts en tests/rls/anonleesrecht.test.ts.',
+  },
+  {
+    regel: 'anon_security_definer_function_executable',
+    hoogstens: 3,
+    reden:
+      '📏 Gemeten op 23-12-2026 om 16:39 UTC (execute_sql op productie, alleen lezen, na de uitrol van ' +
+      '0367–0418; QS8-1046): **3**, en alle drie met een `grant execute … to anon` in hun migratie: ' +
+      '0131 `invite_preview(code text)`; 0396 `bewaar_proefplan(p_doel text, p_dagen integer, p_drukte text, ' +
+      'p_ervaring text)` en `wis_proefplan(p_sleutel text)`. De twee uit 0396 doen eerst `revoke all … from ' +
+      'public, anon, authenticated` en hebben `authenticated` dus níét; zie ' +
+      'docs/decisions/2026-12-23-het-plafond-van-de-definer-ratel-staat-op-143.md. ' +
+      '`wis_proefplan` trekt een bewaard proefplan weer in, alleen met de sleutel. `bewaar_proefplan` is het besluit van Quinten van 22-12-2026 (QS8-952, optie b): een ' +
+      'bezoeker zonder account laat zijn proefplan zeven dagen staan. Een rem van 120 per uur voor iedereen ' +
+      'samen, geen leesrecht, getest in tests/rls/proefplan-mee.test.ts. ' +
       'invite_preview is met opzet zonder sessie bereikbaar — je moet een ' +
       'uitnodiging kunnen bekijken vóór je een account hebt. Sinds 0131 met een ' +
-      'limiet (QS8-236). ⚠️ Een twééde oningelogde functie is een besluit dat ' +
+      'limiet (QS8-236). ⚠️ Elke ándere oningelogde functie is een besluit dat ' +
       'niemand genomen heeft; die hoort hier rood te worden.',
   },
   {
     regel: 'authenticated_security_definer_function_executable',
-    hoogstens: 109,
+    hoogstens: 156,
     reden:
-      'Bekend en open — QS8-181. 📏 Gemeten op 10-12-2026 om 14:06 UTC (get_advisors ' +
+      'Bekend en open — QS8-181. 📏 Gemeten op 24-12-2026 om 08:20 UTC (execute_sql op productie, alleen lezen, ' +
+      'na de uitrol van ronde 3, 0432–0438, register 0438|441): **156**, per naam gelijk aan een lokale opbouw t/m ' +
+      '0438, en ten opzichte van de 153 hieronder precies drie erbij en geen weg: ' +
+      '0434 `groepsgenoot_zichtbare_weekdoelen()` (nieuw); ' +
+      '0436 `koppeling_leesbaar(p_goal uuid, p_group uuid)` (nieuw; een policy roept hem aan als de aanroeper); ' +
+      '0436 `profiel_doelen_van_lid(p_user uuid, p_limit integer, p_offset integer)` (van invoker naar definer). ' +
+      'Elk met `revoke … from public, anon, authenticated` en een eigen `grant execute … to authenticated`. ' +
+      'De uitroltabel staat in docs/DEPLOY.md §2.5n. ' +
+      'Daarvóór: 📏 gemeten op 23-12-2026 om 20:27 UTC (execute_sql op productie, alleen lezen, ' +
+      'na de uitrol van ronde 2, 0419–0431, door U om 20:18 UTC): **153**, per naam vergeleken met de 143 hieronder: ' +
+      'precies tien erbij en geen weg. Negen nieuwe functies, elk met `revoke … from public, anon, authenticated` en ' +
+      'een eigen `grant execute … to authenticated`: ' +
+      '0419 `voltooiing_bewijs(p_completion_id uuid)`; ' +
+      '0420 `mag_open_week_zien(p_weekly_goal_id uuid)`; ' +
+      '0420 `mijn_voltooiingsmomenten(p_vanaf timestamptz)`; ' +
+      '0423 `gedeeld_in_groep(p_group_id uuid, p_limit integer, p_voor timestamptz, p_voor_id uuid)`; ' +
+      '0423 `mijn_weekdelingen(p_weekly_goal_id uuid)`; ' +
+      '0423 `zet_weekdeling(p_weekly_goal_id uuid, p_group_id uuid, p_notitie boolean, p_foto boolean, ' +
+      'p_completion_id uuid)`; ' +
+      '0425 `aanvragers_van_groep(p_group_id uuid)`; ' +
+      '0429 `trek_lidmaatschapsaanvraag_in(p_group_id uuid)`; ' +
+      '0431 `mijn_weken_zonder_termijn(p_weekly_goal_ids uuid[])`. ' +
+      'En één die van invoker naar definer ging: 0419 `mag_bewijsfoto_lezen(pad text)` (QS8-954; sinds 0227 ' +
+      'invoker). De uitroltabel staat in docs/DEPLOY.md §2.5e tot en met §2.5m. ' +
+      'Daarvóór: 📏 gemeten op 23-12-2026 om 16:39 UTC (execute_sql op productie, alleen ' +
+      'lezen, na de uitrol van 0367–0418; QS8-1046): **143**, per naam vergeleken met de 109 van 10-12: ' +
+      'precies 34 erbij en geen weg. Elke van de 34 doet in haar migratie `revoke … from public, anon, ' +
+      'authenticated` en daarna `grant execute … to authenticated`; geen enkel recht is geërfd (de toets ' +
+      'van tests/rls/functiegrants.test.ts op productie nagebootst: 0 rechten zonder grant-regel, voor alle ' +
+      '146). Elke heeft `set search_path = public, pg_temp`, en een poort op `auth.uid()` of via ' +
+      '`lid_van_levende_groep()`. De 34: ' +
+      '0357 `open_adempauzeroutes()`; ' +
+      '0359 `teamdoel_afrondstand(p_team_goal_id uuid)`; ' +
+      '0360 `trek_teamdoel_afronding_in(p_team_goal_id uuid)`; ' +
+      '0364 `archiveer_organisatie(p_organization_id uuid, p_bevestigd boolean)`; ' +
+      '0364 `mijn_aandeel_is_los(p_goal_id uuid)`; ' +
+      '0365 `teamdoelen_wachtend(p_team_goal_ids uuid[])`; ' +
+      '0368 `bevestig_delen(p_goal_id uuid, p_group_id uuid, p_zichtbaarheid text, p_bevestigd boolean)`; ' +
+      '0369 `houd_straf(p_commitment_id uuid, p_bevestigd boolean)`; ' +
+      '0370 `mijn_groepstoestemmingen(p_group_id uuid)`; ' +
+      '0370 `zet_groepstoestemming(p_group_id uuid, p_antwoord text, p_tekstversie integer, p_herkomst text)`; ' +
+      '0372 `groep_dagzetten(p_group_id uuid, p_na uuid, p_limiet integer)`; ' +
+      '0372 `trek_dagzet_terug(p_dagzet_id uuid)`; ' +
+      '0372 `zet_dagzet_voorkeur(p_group_id uuid)`; ' +
+      '0373 `profiel_weekdoelen_van_lid(p_user uuid)`; ' +
+      '0374 `groep_deze_week(p_group_id uuid, p_period_start date)`; ' +
+      '0375 `groep_pauzes(p_group_id uuid)`; ' +
+      '0376 `groep_xp(p_group_id uuid, p_limit integer, p_offset integer)`; ' +
+      '0378 `por(p_group_id uuid, p_ontvanger uuid)`; ' +
+      '0378 `porbare_leden(p_group_id uuid)`; ' +
+      '0378 `mijn_porren()`; ' +
+      '0378 `porren_gezien(p_ids uuid[])`; ' +
+      '0378 `porren_uit()`; ' +
+      '0378 `zet_porren_uit(p_uit boolean)`; ' +
+      '0382 `applaus_bij(p_completion_ids uuid[])`; ' +
+      '0382 `geef_applaus(p_completion_id uuid, p_group_id uuid, p_soort text)`; ' +
+      '0385 `vraag_todo_voorstel(p_tekst text, p_toestemming text)`; ' +
+      '0385 `neem_todo_voorstel(p_job_id uuid)`; ' +
+      '0387 `zet_groepsgoedkeuring(p_group_id uuid, p_aan boolean, p_bevestigd boolean)`; ' +
+      '0396 `mijn_proefplan(p_sleutel text)`; ' +
+      '0396 `wis_mijn_proefplan()`; ' +
+      '0397 `groepsuitdaging(p_group_id uuid)`; ' +
+      '0397 `start_groepsuitdaging(p_group_id uuid, p_start date, p_weken integer, p_regels text, p_bevestigd boolean)`; ' +
+      '0397 `stop_groepsuitdaging(p_group_id uuid, p_bevestigd boolean)`; ' +
+      '0398 `meld_uitdaging(p_group_id uuid, p_uitdaging_id uuid, p_reden text, p_toelichting text)`; ' +
+      'De tabel per functie, met issue, staat in ' +
+      'docs/decisions/2026-12-23-het-plafond-van-de-definer-ratel-staat-op-143.md. ' +
+      'Daarvóór: 📏 gemeten op 10-12-2026 om 14:06 UTC (get_advisors ' +
       'op productie, alleen lezen, productie op 0348, besluit Quinten 06-12-2026 ' +
       '19:55 UTC): de adviseur meldt er **109**, per naam vergeleken met de 107 van ' +
       '06-12: precies twee erbij en geen weg, allebei uit 0346 (QS8-756): ' +

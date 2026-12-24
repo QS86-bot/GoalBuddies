@@ -12,6 +12,8 @@ productie in twee rondes)
 
 ⚠️ **Aanvulling bij de regel hierboven — QS8-640 (05-10-2026), en met opzet een eigen alinea.** Elke sessie zet haar stand vooraan in de regel hierboven, dus een tweede aanvulling in dezelfde regel botst bij elke merge van een ander. de rest van de nameetronde van 05-10: de kop boven `describe('tabelbrede grants — QS8-592')` beweerde dat die bevinding *geen enkele toets* had, 📏 maar de regel uitzetten laat **vier** toetsen omvallen, en één daarvan stond er al (QS8-349, die `acties: []` voedde — het geval dat werkte). De kop zegt nu wat er ontbrak: een toets met een **schrijver**. Hier stonden ook afrondingen die ontbraken: QS8-607 (`herstelWatOpenstond()` voert zijn oordeel onder toets uit, PR #606), QS8-611 (de claim herkent een landing ook aan de claim-commit die de merge meenam, PR #625), QS8-576, QS8-600, QS8-601, QS8-602 en QS8-604 (allemaal gemerged en op 05-10-2026 nagemeten, één mutatie per grendel) en QS8-629, QS8-630 en QS8-642 (de aanhalingsvormen van de scriptsluiting, een gesloten dossierrij, en de beslisvoorstellen voor de Middel-rijen in `docs/decisions/2026-10-05-de-middel-rijen-die-op-een-besluit-wachten.md`). ⚠️ De twee claim-only branches uit het issue staan er nog: een cloudsessie kan ze niet verwijderen, en volgens het issue meldt `npm run claim` voor QS8-606 en QS8-621 daarom *"hier zit iemand"* (niet zelf nagemeten: de claim heeft geen droge run en schrijft een commit).
 
+⚠️ **Aanvulling — QS8-962 (23-12-2026), en met opzet een eigen alinea.** Zelf een notitie of bewijsfoto van een week met een groep delen is gebouwd en zit in de batch van ronde 2 als 0423, met 0427 erbij (een gevoelig doel deelt pas na bevestiging voor die groep, besluit Quinten 23-12-2026). Zie `docs/decisions/2026-12-23-zelf-een-notitie-of-foto-delen-is-een-rij-per-ding.md`.
+
 ⚠️ **Aanvulling — de eerste batch (05-11-2026, batchsessie), en met opzet een eigen alinea** (zelfde reden als de alinea hierboven). **PR #651 is op 05-11-2026 om 10:25 UTC gemerged als `1d5ae19b`** en bevat drie issues, elk met een eigen `--no-ff`-merge: QS8-651 (geen stille eerste groep of persoon meer bij hulpvraag, straf, getuige en De Lijst), QS8-668 (de seizoenstest in `nevenschade.test.ts` rekent haar moment uit de fixture) en QS8-669 (`audit:controle` nagemeten). 📏 CI was groen op `80c1c7fd`, de head die gemerged is; de run op `main` zelf was bij het schrijven hiervan nog niet klaar. De batchwerkwijze (orchestrator, bouwsessies zonder PR, batchsessie) staat in `docs/PROMPT-SESSIE.md` §12, het logboek in Linear QS8-667, en de bundelregel is sinds deze ronde een benoemde uitzondering in `CLAUDE.md` *Versiebeheer*. Er zat geen migratie in; de migratietoestemming in `.claude/commands/batch.md` staat op NEE tot Quinten hem terugzet. **Nog open na deze ronde:** `zod` (high) en `shell-quote` (critical) zijn met PR #654 (QS8-670 en QS8-671) bijgewerkt, wat blijft is `zod` 3.25.76 onder `expo > @expo/cli` in `NAGEKEKEN`; zod telt daardoor sinds 4.6 codepunten; `CLAUDE.md` (sectie *Emoji*) zegt dat sinds QS8-673 ook, en de telling staat onder `tests/beloftes/zod-telt-codepunten.test.ts` (`docs/decisions/2026-11-05-zod-telt-sinds-4-6-codepunten.md`); de Edge Functions (QS8-243) zijn volgens het logboek niet gedeployd; PR #655 (QS8-672, wachtwoord in bytes) en PR #656 (QS8-673, zod-telling en `CLAUDE.md`) zijn daarna gemerged; QS8-233 en de documenttak `claude/keen-mendel-ejxo4e` (raakt `CLAUDE.md`) zijn met opzet niet meegegaan. De rest van de open punten staat in `docs/VOLGENDE-SESSIE.md`, onder *05-11-2026*, en niet hier.
 
 ⚠️ **Aanvulling — QS8-649 (03-11-2026): zakelijk gebruik met organisaties en teamdoelen is besloten en niet gebouwd.** Het poort-issue QS8-649 staat open. De bouwissues staan als sub-issues van de epic QS8-650 (QS8-651 t/m QS8-666), maar **de eerste organisatie-migratie (QS8-652) is geblokkeerd door QS8-649**. QS8-651 (een expliciete groepskeuze in plaats van "de eerste groep") staat los van de organisaties en mag eerder. De besluiten staan in `docs/decisions/2026-11-03-zakelijk-gebruik-met-organisaties-en-teamdoelen.md`, het datamodel en de issueknip in `docs/decisions/2026-11-03-spec-organisaties-en-teamdoelen.md`, en `PRD-accountability-app.md` §2.4 en §2.5 zijn bijgewerkt. Een eigen alinea om dezelfde reden als die hierboven. **Achterhaald op 20-11-2026:** de keten is gebouwd en staat op `main`, behalve QS8-658; zie de alinea "de zakelijke keten" hieronder.
@@ -60,6 +62,8 @@ productie in twee rondes)
 
 ⚠️ **Aanvulling — 22-12-2026 (Orchestrator B), en met opzet een eigen alinea.** 📏 **Gelezen uit `git log origin/main` op `d751e759`.** Deze alinea dekt de merges van 22-12; wat tussen de alinea hierboven en die dag landde, staat er niet in en lees je uit `git log`.
 
+⚠️ **Aanvulling — E2, rondes 2 en 3 (23 en 24-12-2026, batchsessie), en met opzet een eigen alinea.** 📏 **Gemeten op productie op 24-12-2026 om 08:20 UTC, alleen lezen:** register `0438|441`, definer-ratel 156, `goals.max_points` weg. Ronde 2 (#1079, `a5f0af6d`, 0419–0431) staat sinds 23-12 20:18 UTC live, met de nazorg in #1085. Ronde 3 (#1094, `9c277545`, 0432–0438) gaat over zeven issues: QS8-1027 (vervolg), 1040, 1041, 1049, 1052, 1050 en 1048. Hij staat sinds 24-12 live, met de nazorg in de PR van deze alinea. Het register `supabase/uitgerold.json` is van #1095. **Done** staat nog voor geen van beide rondes: dat wacht op het eigen "gemerged" van Quinten (§12b). De uitrolvolgorde staat in `docs/DEPLOY.md` §2.5n.
+
 - **Gemerged op 22-12, elk met een merge-commit, in deze volgorde:**
   - #939 (QS8-924): het regelbesluit Habit Huddle-niveau van 21-12 vastgelegd; de regels staan in `CLAUDE.md`, de open vragen in `docs/decisions/2026-12-21-habit-huddle-niveau.md`.
   - #942 (QS8-943): register van nagekeken advisories bijgewerkt, zodat `audit:controle` weer groen is.
@@ -71,7 +75,7 @@ productie in twee rondes)
   - #945 (QS8-937): gratis weekplan-tool zonder account op `/proefplan`.
   - #951 (QS8-946): `/doel/nieuw` neemt titel en datum van `/doel/plan` over.
   - #947 (QS8-930): de nachtuilvraag op Vandaag.
-- **Vervolg dat op Quinten wacht:** QS8-952 (het proefplan meenemen naar het account). Bewaartermijn en vorm zijn nog niet besloten.
+- **QS8-952 (het proefplan meenemen naar het account) is gebouwd** met migratie 0396 en wacht op de volgende uitrol; de volgorde staat in `docs/DEPLOY.md`.
 
 ⚠️ **De uitrolstand staat sinds 17-09-2026 (QS8-517) in
 `supabase/uitgerold.json` en niet meer als getal in deze alinea.** Draai
@@ -312,8 +316,8 @@ dat `docs/DEPLOY.md` §2.10. Tot en met stap 11 daarvan draaien `rollover.yml` e
    **Meet ze dus, tel ze niet op:** bij het samengaan met `main` is het antwoord
    `npm run poort` of `npm run tellers`, nooit het hoogste van twee getallen.
 <!-- POORTSTAND:BEGIN — gegenereerd door `npm run poortstand` -->
-Typecheck, lint en alle 88 controlescripts groen;
-`npm run poort` meldt 94 stappen.
+Typecheck, lint en alle 90 controlescripts groen;
+`npm run poort` meldt 96 stappen.
 <!-- POORTSTAND:EINDE -->
    ⚠️ **Vier ervan meten niets zonder de credentials van het échte project**
    (`adviseur`, `functies`, `register`, `wachtwoord`), en de poort noemt dat
@@ -397,7 +401,7 @@ schemaname = 'public'` gaf `41|41`. Vraag het aan de database en niet aan deze
 regel — net als bij het aantal migraties in §0.
 
 <!-- STAND:BEGIN — gegenereerd door `npm run stand` -->
-Migraties `0001` t/m `0366` staan in de map: **369 bestanden**,
+Migraties `0001` t/m `0438` staan in de map: **441 bestanden**,
 waarvan 3 met een letter-achtervoegsel (`0039a`, `0041a`, `0052a`).
 De nummering is aaneengesloten.
 <!-- STAND:EINDE -->

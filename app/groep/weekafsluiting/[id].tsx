@@ -41,6 +41,9 @@ import {
   Screen,
   Subheading,
   useVertrekwacht,
+  Toelichting,
+  knoppenrij,
+  Knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -169,7 +172,7 @@ export default function Weekafsluiting() {
       eyebrow={
         stand?.groep
           ? t('weekafsluiting.eyebrow', {
-              dag: huddledagLabel(stand.groep.huddle_day).toUpperCase(),
+              dag: huddledagLabel(stand.groep.huddle_day),
             })
           : undefined
       }
@@ -408,7 +411,10 @@ function MijnAntwoorden({
     return (
       <Card>
         <Subheading>{t('weekafsluiting.je_hebt_gedeeld')}</Subheading>
-        <Body muted>{t('weekafsluiting.staat_op_kaart')}</Body>
+        <Toelichting
+          onderwerp={t('weekafsluiting.je_hebt_gedeeld')}
+          tekst={t('weekafsluiting.staat_op_kaart')}
+        />
 
         {/*
           ⚠️ Terugnemen ging met één tik, en dat kon niet blijven. `week_reviews`
@@ -458,11 +464,12 @@ function MijnAntwoorden({
   return (
     <Card>
       <Subheading>{t('weekafsluiting.drie_vragen')}</Subheading>
-      <Body muted>{t('weekafsluiting.mogen_leeg')}</Body>
+      <Toelichting onderwerp={t('weekafsluiting.drie_vragen')} tekst={t('weekafsluiting.mogen_leeg')} />
 
       {vragen().map((vraag) => {
         const veld = waarden[vraag.veld];
         if (veld === undefined) return null;
+        const overnemen = vraag.veld === 'did_text' && magOvernemenUitDagzetten({ voorstel, huidig: did });
 
         return (
           <View key={vraag.veld} style={styles.antwoord}>
@@ -474,36 +481,41 @@ function MijnAntwoorden({
               multiline
               maxLength={2000}
               placeholder={vraag.placeholder}
+              /*
+                ⚠️ Alleen bij vraag 1, alleen als er Dagzetten zijn, en alleen
+                   zolang het veld leeg is. Die derde voorwaarde is er om te
+                   voorkomen dat één tik getypte tekst overschrijft — overnemen is
+                   een gemak en mag nooit iets weggooien. In de rij van de microfoon (QS8-1024).
+              */
+              knoppen={
+                overnemen ? (
+                  <Button variant="secundair" onPress={() => setDid(voorstel)}>
+                    {t('weekafsluiting.v1.uit_dagzetten')}
+                  </Button>
+                ) : undefined
+              }
             />
-
-            {/*
-              ⚠️ Alleen bij vraag 1, alleen als er Dagzetten zijn, en alleen
-                 zolang het veld leeg is. Die derde voorwaarde is er om te
-                 voorkomen dat één tik getypte tekst overschrijft — overnemen is
-                 een gemak en mag nooit iets weggooien.
-            */}
-            {vraag.veld === 'did_text' &&
-            magOvernemenUitDagzetten({ voorstel, huidig: did }) ? (
-              <>
-                <Button variant="secundair" onPress={() => setDid(voorstel)}>
-                  {t('weekafsluiting.v1.uit_dagzetten')}
-                </Button>
-                <Caption>{t('weekafsluiting.v1.uit_dagzetten_uitleg')}</Caption>
-              </>
+            {overnemen ? (
+              <Toelichting
+                onderwerp={t('weekafsluiting.v1.uit_dagzetten')}
+                tekst={t('weekafsluiting.v1.uit_dagzetten_uitleg')}
+              />
             ) : null}
           </View>
         );
       })}
 
-      <Button symbool="share-variant-outline" metTekst variant="primair" block busy={bezig === 'opslaan'} onPress={() => void bewaar()}>
-        {t('weekafsluiting.delen')}
-      </Button>
-
-      {mijnAntwoord === null ? null : (
-        <Button variant="stil" block onPress={() => setOpen(false)}>
-          {t('weekafsluiting.toch_niet_bijwerken')}
+      <Knoppenrij>
+        <Button symbool="share-variant-outline" metTekst variant="primair" busy={bezig === 'opslaan'} onPress={() => void bewaar()}>
+          {t('weekafsluiting.delen')}
         </Button>
-      )}
+
+        {mijnAntwoord === null ? null : (
+          <Button variant="stil" onPress={() => setOpen(false)}>
+            {t('weekafsluiting.toch_niet_bijwerken')}
+          </Button>
+        )}
+      </Knoppenrij>
 
       {fout === null ? null : <Caption danger>{fout}</Caption>}
     </Card>
@@ -652,16 +664,18 @@ function AntwoordBlok({
         multiline
         maxLength={1000}
         placeholder={t('weekafsluiting.reactie_voorbeeld')}
+        knoppen={
+          <Button symbool="send"
+            variant="secundair"
+            block
+            busy={bezig}
+            disabled={reactie.trim() === ''}
+            onPress={() => void stuur()}
+          >
+            {t('weekafsluiting.reactie_versturen')}
+          </Button>
+        }
       />
-      <Button symbool="send"
-        variant="secundair"
-        block
-        busy={bezig}
-        disabled={reactie.trim() === ''}
-        onPress={() => void stuur()}
-      >
-        {t('weekafsluiting.reactie_versturen')}
-      </Button>
 
       {fout === null ? null : <Caption danger>{fout}</Caption>}
     </Card>
@@ -756,5 +770,6 @@ const styles = StyleSheet.create({
   kop: { flexDirection: 'row', alignItems: 'center', gap: 9 },
   antwoord: { gap: 2 },
   reactie: { gap: 2, paddingTop: space.blokGap - 9 },
-  acties: { flexDirection: 'row', gap: space.blokGap - 3, flexWrap: 'wrap' },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  acties: knoppenrij,
 });

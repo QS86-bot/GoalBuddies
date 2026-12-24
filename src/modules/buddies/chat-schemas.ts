@@ -191,6 +191,21 @@ export const SYSTEEM_GEBEURTENISSEN = [
    *    als voor een lid dat de naam niet mag lezen (`systeemberichtTekst()`, securityreview M2).
    */
   'organisatie_gearchiveerd',
+  /**
+   * ⚠️ **Toegevoegd in migratie 0387 (QS8-926, B66).** Een beheerder zet goedkeuring door een buddy aan of uit voor de
+   *    groep. Over de gróép en over de beheerder (`subject_id`), nooit over een titel, een week of een lid: de tekst
+   *    zegt alleen wat er voortaan geldt. Geen enkel bericht noemt wie een week zelf bevestigde (domeinregel 7).
+   */
+  'approval_required_on',
+  'approval_required_off',
+  /**
+   * ⚠️ **Toegevoegd in migratie 0438 (QS8-1048, besluit A van Quinten).** Iemand heeft de goedkeuringsregel van de
+   *    groep veranderd (`approval_rule` of `approval_quorum`). Het bericht noemt de persoon (`subject_id`) en de
+   *    gebeurtenis, en nooit de regel, een getal, een week of een lid. Het zegt erbij dat een week die al ingediend is
+   *    de regel van toen houdt: dat is de belofte, en zonder die zin leest een buddy een verlaagde regel als een
+   *    makkelijkere week.
+   */
+  'approval_rule_changed',
 ] as const;
 
 export type SysteemGebeurtenis = (typeof SYSTEEM_GEBEURTENISSEN)[number];
@@ -259,6 +274,13 @@ export interface ChatBericht {
   readonly subject_name: string | null;
   /** Wie het veroorzaakte, als dat iemand anders is. Alleen bij `completion_approved`. */
   readonly actor_name: string | null;
+  /**
+   * Over wie het systeembericht gaat, als id — QS8-932. Alleen om te weten of een
+   * `completion_approved` over mij gaat (applaus geven of ontvangen); nooit getoond.
+   */
+  readonly subject_id: string | null;
+  /** De voltooiing uit `payload.completion_id`, alleen bij `completion_approved` — QS8-932. */
+  readonly completion_id: string | null;
   /**
    * Het enige getal dat een systeembericht mag dragen: de bereikte drempel van
    * De Ketting. `null` bij elk ander bericht.

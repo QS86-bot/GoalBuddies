@@ -14,7 +14,8 @@
       "supportsTablet": true,
       "bundleIdentifier": "nl.qprojects.goalbuddies",
       "infoPlist": {
-        "CFBundleAllowMixedLocalizations": true
+        "CFBundleAllowMixedLocalizations": true,
+        "NSPhotoLibraryAddUsageDescription": "GoalBuddies asks for access to save the share card to your photos."
       }
     },
     "android": {
@@ -32,7 +33,7 @@
         "expo-image-picker",
         {
           "photosPermission": "GoalBuddies asks for access to your photos so you can pick a profile photo.",
-          "cameraPermission": false,
+          "cameraPermission": "GoalBuddies asks for your camera so you can take a photo for your to-do list.",
           "microphonePermission": false
         }
       ]

@@ -157,6 +157,12 @@ function naarKolommen(velden: ProfielPatch): TablesUpdate<'profiles'> {
   if (velden.feeling !== undefined) update.feeling = velden.feeling;
   if (velden.feeling_own !== undefined) update.feeling_own = velden.feeling_own;
 
+  // Meldingsrust — QS8-933. Zelfde regel: alleen wat er echt in de patch zit.
+  if (velden.meldingsrust !== undefined) update.meldingsrust = velden.meldingsrust;
+
+  // De pushmelding bij een por — QS8-976. Zelfde regel.
+  if (velden.notify_por !== undefined) update.notify_por = velden.notify_por;
+
   return update;
 }
 

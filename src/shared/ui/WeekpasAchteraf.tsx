@@ -8,6 +8,8 @@ import { ouderDan, toonMoment } from '../time';
 import { Bevestiging } from './Bevestiging';
 import { Button } from './Button';
 import { Body, Caption } from './Text';
+import { Toelichting } from './Toelichting';
+import { knoppenrij } from './Knoppenrij';
 
 /**
  * Het aanbod om een weekpas achteraf in te zetten — QS8-827, besluit ⚑6/7 van QS8-756.
@@ -106,7 +108,7 @@ function bevestigTekst(voorraad: number) {
     // ⚠️ QS8-861: hier stond sinds QS8-848 "Kies je liever een adempauze, doe dat dan eerst." Sinds 0353 geeft een
     //    adempauze ná de pas die pas terug, dus de volgorde doet er niet meer toe, en de zin stuurde de gebruiker weg
     //    van een route die punt én pas oplevert (naadreview 08-12-2026, B1).
-    uitleg: `${t('weekpas.achteraf_bevestig_reeks')} ${t('weekpas.achteraf_punt_eraf')} ${na} ${t('weekpas.achteraf_groep_ziet_niets')}`,
+    uitleg: `${t('weekpas.achteraf_bevestig_reeks')} ${t('weekpas.achteraf_punt_eraf')} ${na} ${t('weekpas.achteraf_wat_groep_ziet')}`,
     bevestig: t('weekpas.achteraf_bevestig_knop'),
   };
 }
@@ -162,7 +164,7 @@ function Aanbod({
   return (
     <View style={[styles.blok, styles.aanbod, { borderColor: theme.roles.brand }]}>
       <Body>{aanbodTekst(aanbod.reeks)}</Body>
-      <Caption>{t('weekpas.achteraf_twee_routes')}</Caption>
+      <Toelichting onderwerp={t('weekpas.achteraf_knop')} tekst={t('weekpas.achteraf_twee_routes')} />
       {/* ⚠️ De termijn noemt de weekpas (QS8-850): alleen die zit aan het venster vast. Een adempauze achteraf kan tot
              het einde van de lopende week (0330), en die termijn gold er onder beide knoppen voor. */}
       <Caption>{weekpasRegel(voorraad, aanbod.tot, aanbod.tz)}</Caption>
@@ -208,5 +210,6 @@ export function WeekpasAchteraf({ aanbod, voorraad }: Props) {
 const styles = StyleSheet.create({
   blok: { gap: space.blokGap - 3 },
   aanbod: { borderLeftWidth: 3, paddingLeft: 10 },
-  knoppen: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space.blokGap - 3 },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  knoppen: knoppenrij,
 });

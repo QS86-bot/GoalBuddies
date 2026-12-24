@@ -4,6 +4,7 @@ import { supabase } from '../../lib/supabase';
 import { t } from '../../shared/i18n';
 
 import { uploadBewijsfoto, verwijderBewijsfoto } from './bewijsfoto';
+import { meldingNogNietBegonnen } from './nog-niet-begonnen';
 import type { Cycle } from '../../shared/time';
 import { invoerfout, type Resultaat } from '../../shared/api';
 import type { Bewijseis } from '../buddies';
@@ -29,8 +30,14 @@ export type { Resultaat };
  *    voltooiing is.
  */
 
-export type Voltooiing = Tables<'completions'>;
-export type DagZet = Tables<'daily_moves'>;
+// ⚠️ Zonder `note` en `attachment_url` (0419, QS8-954) en zonder `submitted_at` (0420, QS8-969): die zijn niet uit de
+//    tabel leesbaar. Een `select('*')` op deze tabel wordt geweigerd. Je eigen momenten: `statistiek.ts`.
+export type Voltooiing = Omit<Tables<'completions'>, 'note' | 'attachment_url' | 'submitted_at'>;
+// ⚠️ `zelf_bevestigd` (0387) gaat mee in wat de insert teruggeeft: `WeekdoelKaart` leest er "telt meteen" uit
+//    (`isZelfBevestigd()`).
+const VOLTOOIING_KOLOMMEN = 'id,weekly_goal_id,user_id,achieved_level,cycle_start_date,superseded_by,zelf_bevestigd';
+/** `group_id` is de ene groep die hem mag lezen (QS8-956); hij komt met 0372 in de tabel. */
+export type DagZet = Tables<'daily_moves'> & { readonly group_id?: string | null };
 
 
 /**
@@ -67,6 +74,11 @@ export type { Bewijseis };
  */
 function afrondFout(error: { code: string; message: string }, weeklyGoalId: string): string {
   reportError(error, 'completions.create', { weekly_goal_id: weeklyGoalId });
+
+  // ⚠️ Vóór de vage zin hieronder: die vraagt om een notitie, en dat helpt niet als de
+  //    week nog moet beginnen.
+  const nietBegonnen = meldingNogNietBegonnen(error);
+  if (nietBegonnen !== null) return nietBegonnen;
 
   if (error.code === '23514') {
     if (/attachment_eigen_pad/.test(error.message)) {
@@ -150,7 +162,8 @@ export async function rondAf(
       // verplicht (NOT NULL); wat je stuurt maakt niet uit.
       cycle_start_date: '1970-01-01',
     })
-    .select('*')
+    // ⚠️ Geen `*`: `note` en `attachment_url` zijn niet uit de tabel leesbaar (0419).
+    .select(VOLTOOIING_KOLOMMEN)
     .single();
 
   if (error) {
@@ -231,7 +244,8 @@ export async function bewijseisVoorDoel(goalId: string): Promise<Bewijseis> {
 /**
  * Legt een Dagzet vast.
  *
- * ⚠️ Domeinregel 9: standaard privé, nooit punten, nooit goedkeuring. De Dagzet
+ * ⚠️ Domeinregel 9: nooit punten, nooit goedkeuring. Zonder gekozen groep is hij
+ *    alleen van jou (QS8-956). De Dagzet
  *    is aanwezigheid en geen prestatie — een dagboekregel die je desgewenst
  *    deelt. Een dag overslaan heeft geen enkel gevolg, en er is dus ook geen
  *    reeks en geen inhaalactie.
@@ -249,24 +263,30 @@ export async function zetDagzet(
     return { ok: false, melding: invoerfout(gevalideerd.error, t('voltooiing.invoer')) };
   }
 
-  const { data, error } = await supabase()
-    .from('daily_moves')
-    .insert({
-      user_id: userId,
-      body: gevalideerd.data.body,
-      weekly_goal_id: gevalideerd.data.weekly_goal_id,
-      visibility: gevalideerd.data.visibility,
-      local_date: localDate,
-    })
-    .select('*')
-    .single();
+  const { body, weekly_goal_id, group_id } = gevalideerd.data;
+  const db = supabase();
+  // ⚠️ Twee vormen: zonder groep gaat de sleutel niet mee, zodat een privé-Dagzet ook werkt op een database zonder 0371.
+  const { data, error } =
+    group_id === null
+      ? await db
+          .from('daily_moves')
+          .insert({ user_id: userId, body, weekly_goal_id, local_date: localDate })
+          .select('*')
+          .single()
+      : await db
+          .from('daily_moves')
+          .insert({ user_id: userId, body, weekly_goal_id, local_date: localDate, group_id })
+          .select('*')
+          .single();
 
   if (error) {
     reportError(error, 'moves.create', { user_id: userId });
-    return { ok: false, melding: t('voltooiing.opslaan_mislukt') };
+    // De trigger van 0371 weigert een groep die hem niet (meer) mag lezen. Er is dan niets opgeslagen.
+    const geweigerd = /dagzet_groep_mag_niet/.test(error.message);
+    return { ok: false, melding: geweigerd ? t('dagzet.groep_kan_niet') : t('voltooiing.opslaan_mislukt') };
   }
 
-  return { ok: true, waarde: data };
+  return { ok: true, waarde: data as DagZet };
 }
 
 /**

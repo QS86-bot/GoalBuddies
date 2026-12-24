@@ -61,6 +61,8 @@ export {
   heeftOpenDoelstraf,
   isKorteWeek,
   KORTE_WEEK_UREN,
+  lopendeWeekbelofte,
+  strafNaastBelofte,
   nieuwsteBeslist,
   vorigeVerschuldigd,
   wachtOpBeslissing,
@@ -69,6 +71,8 @@ export {
   type Belofteuitslag,
   type Intrekspoor,
 } from './weekbelofte';
+
+export { fetchStrafvraag, houdStraf } from './strafvraag';
 
 export { fetchStrafKeuzes, GEEN_STRAFKEUZES } from './strafkeuzes';
 

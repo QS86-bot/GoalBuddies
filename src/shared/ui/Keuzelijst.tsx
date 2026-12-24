@@ -1,5 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { t } from '../i18n';
@@ -31,9 +31,13 @@ interface Props<T extends string | number> {
   readonly disabled?: boolean;
   /** Het label als bijschrift in plaats van als kop; zie `Choice`. */
   readonly subtiel?: boolean;
+  /** Wat het dichte veld zegt, als dat meer is dan het gekozen label (QS8-1036: een voorstel én eigen woorden). */
+  readonly veldtekst?: string | undefined;
+  /** Staat onder de lijst zolang hij open is, en verdwijnt mee als hij dichtgaat (QS8-1036, V2 (a)). */
+  readonly onder?: ReactNode;
 }
 
-export function Keuzelijst<T extends string | number>({ label, hint, groepen, waarde, onKies, disabled = false, subtiel = false }: Props<T>) {
+export function Keuzelijst<T extends string | number>({ label, hint, groepen, waarde, onKies, disabled = false, subtiel = false, veldtekst, onder }: Props<T>) {
   const [open, setOpen] = useState(false);
   const veld = useRef<View>(null);
   const gekozen = gekozenOptie(groepen, waarde);
@@ -55,7 +59,7 @@ export function Keuzelijst<T extends string | number>({ label, hint, groepen, wa
     <View style={styles.blok} {...(Platform.OS === 'web' && open ? { onKeyDown: opToets } : {})}>
       {subtiel ? <Caption>{label}</Caption> : <Subheading>{label}</Subheading>}
       {hint === undefined ? null : <Caption>{hint}</Caption>}
-      <Veld ref={veld} label={label} gekozen={gekozen?.label} open={open} disabled={disabled} onPress={() => setOpen((o) => !o)} />
+      <Veld ref={veld} label={label} gekozen={veldtekst ?? gekozen?.label} open={open} disabled={disabled} onPress={() => setOpen((o) => !o)} />
       {open && !disabled ? (
         <Lijst
           label={label}
@@ -67,6 +71,7 @@ export function Keuzelijst<T extends string | number>({ label, hint, groepen, wa
           }}
         />
       ) : null}
+      {open && !disabled ? onder : null}
     </View>
   );
 }
@@ -192,7 +197,7 @@ const styles = StyleSheet.create({
   blok: { gap: 5 },
   veld: {
     alignItems: 'center',
-    borderRadius: vorm.veld,
+    borderRadius: vorm.hoek,
     borderWidth: 1,
     flexDirection: 'row',
     gap: 8,
@@ -202,7 +207,7 @@ const styles = StyleSheet.create({
   },
   tekst: { flex: 1, fontSize: 15, lineHeight: 22 },
   gekozen: { fontWeight: '600' },
-  lijst: { borderRadius: vorm.veld, borderWidth: 1, flexGrow: 0, maxHeight: LIJSTHOOGTE },
+  lijst: { borderRadius: vorm.hoek, borderWidth: 1, flexGrow: 0, maxHeight: LIJSTHOOGTE },
   kopje: { paddingHorizontal: space.veld.paddingHorizontal, paddingTop: 10 },
   regel: {
     alignItems: 'center',

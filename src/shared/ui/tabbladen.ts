@@ -19,6 +19,8 @@
 
 import type { Sleutel } from '../i18n';
 
+import type { NavPictogramNaam } from './navpictogrammen';
+
 /** Een tabblad op de balk: waar hij heen gaat en onder welke sleutel hij heet. */
 export interface Tabblad {
   readonly pad: string;
@@ -27,6 +29,8 @@ export interface Tabblad {
    *    catalogus staat, hoort een typefout te zijn en geen lege knop.
    */
   readonly sleutel: Sleutel;
+  /** Het pictogram boven of naast het label (K01, QS8-1062). */
+  readonly pictogram: NavPictogramNaam;
 }
 
 /**
@@ -39,55 +43,35 @@ export interface Tabblad {
  *    `docs/decisions/2026-09-12-een-balk-hoort-bij-het-scherm-en-niet-bij-de-navigator.md`.
  */
 export const TABBLADEN: readonly Tabblad[] = [
-  { pad: '/', sleutel: 'tab.vandaag' },
-  { pad: '/doelen', sleutel: 'tab.doelen' },
-  { pad: '/groep', sleutel: 'tab.groep' },
-  { pad: '/lijst', sleutel: 'tab.lijst' },
-  { pad: '/profiel', sleutel: 'tab.profiel' },
+  { pad: '/', sleutel: 'tab.vandaag', pictogram: 'vandaag' },
+  { pad: '/doelen', sleutel: 'tab.doelen', pictogram: 'doelen' },
+  { pad: '/groep', sleutel: 'tab.groep', pictogram: 'groep' },
+  { pad: '/lijst', sleutel: 'tab.lijst', pictogram: 'lijst' },
+  { pad: '/profiel', sleutel: 'tab.profiel', pictogram: 'ik' },
 ];
 
 /**
- * Instellingen: een bestemming van het menu, geen tabblad — QS8-899.
+ * Alle bestemmingen van het menu, in volgorde: de vijf kernschermen. De enige lijst die het menu en het oplichten
+ * lezen.
  *
- * ⚠️ **Met opzet niet in `TABBLADEN`.** Die lijst betekent "de routes in
- *    `app/(tabs)`", en `paginakop-overal`, `tabblad-foutstaat`, `taakbalk-overal`
- *    en `schermingang:controle` leunen daarop. `/instellingen` woont in
- *    `app/instellingen/`; erbij zetten maakt die tests rood of nodigt uit ze op
- *    te rekken. Wat het menu toont en waar het oplicht staat in `MENU_BESTEMMINGEN`.
+ * ⚠️ **Geen item Instellingen meer — QS8-1038, besluit Quinten 23-12-2026.** Profiel en Instellingen zijn één
+ *    scherm; de onderdelen staan als rijen op Profiel en houden hun adres `/instellingen/<id>`. Daar licht Profiel
+ *    op (zie `ONDER`).
+ *
+ * ⚠️ **Eén lijst zonder groepskoppen — QS8-1037, verzoek Quinten 23-12-2026.** Tot dit issue stonden de items
+ *    in twee groepen onder "Dagelijks" en "Jij" (QS8-899). Die koppen zijn weg; de volgorde niet. Komt er ooit
+ *    weer een kop boven een deel van het menu, dan is dat een eigen besluit en geen terugzetten van dit type.
  */
-export const INSTELLINGEN_ITEM: Tabblad = { pad: '/instellingen', sleutel: 'tab.instellingen' };
-
-/** Een groep in het menu: een kop en de bestemmingen eronder. */
-export interface Menugroep {
-  readonly kop: Sleutel;
-  readonly items: readonly Tabblad[];
-}
-
-function tabblad(pad: string): Tabblad {
-  const gevonden = TABBLADEN.find((tab) => tab.pad === pad);
-  if (!gevonden) throw new Error(`Geen tabblad met pad ${pad}`);
-  return gevonden;
-}
-
-/** Het menu in volgorde: dagelijks gebruik, dan het account met Instellingen onder Profiel. */
-export const MENUGROEPEN: readonly Menugroep[] = [
-  {
-    kop: 'tab.menukop_dagelijks',
-    items: [tabblad('/'), tabblad('/doelen'), tabblad('/groep'), tabblad('/lijst')],
-  },
-  { kop: 'tab.menukop_account', items: [tabblad('/profiel'), INSTELLINGEN_ITEM] },
-];
-
-/** Alle bestemmingen van het menu, in volgorde. De enige lijst die oplichten en kop lezen. */
-export const MENU_BESTEMMINGEN: readonly Tabblad[] = MENUGROEPEN.flatMap((groep) => groep.items);
+export const MENU_BESTEMMINGEN: readonly Tabblad[] = TABBLADEN;
 
 /**
- * Vanaf welke breedte (in punten) het menu een kolom links is — QS8-705.
+ * Vanaf welke breedte (in punten) het menu een kolom links is — QS8-705. Daaronder is het een balk onderaan
+ * (K01, QS8-1062).
  *
  * ⚠️ **900 en niet 600.** De inhoud van `Screen` is 620 breed; een kolom van 220
  *    ernaast heeft dan 840 nodig om niets te klemmen. Op een tablet rechtop (768)
- *    is de balk bovenin de conservatieve keuze, en dat is waar dit besluit op
- *    uitkomt: pas wie er echt ruimte voor heeft krijgt de kolom.
+ *    is de balk onderin de conservatieve keuze: pas wie er echt ruimte voor heeft
+ *    krijgt de kolom.
  */
 export const BREED_VANAF = 900;
 
@@ -103,35 +87,31 @@ export const BREED_VANAF = 900;
 export const MENU_KOLOMBREEDTE = 220;
 export const MAX_INHOUDSBREEDTE = 620;
 
-export type Taakbalkvorm = 'zijkant' | 'bovenrand';
-
-/** Kolom links op een breed scherm, anders dezelfde kolom gestapeld bovenaan. */
-export function taakbalkVorm(breedte: number): Taakbalkvorm {
-  return breedte >= BREED_VANAF ? 'zijkant' : 'bovenrand';
-}
-
 /**
- * Of het menu op een telefoon open begint — QS8-728, besluit van Quinten 20-11-2026.
+ * K62 (QS8-1062, besluit Quinten 24-12-2026): vanaf 1100 punten breed krijgt een
+ * scherm met een zijkolom twee kolommen. Daaronder staat de zijkolom ónder de
+ * inhoud, zodat er op een smal scherm niets verdwijnt.
  *
- * ⚠️ **Dicht, en niet onthouden.** Het besluit zegt "start dicht"; er is geen
- *    opslag en geen voorkeur. `Screen` tekent de balk per scherm, dus elke
- *    navigatie begint weer dicht: je kiest een pagina en het menu ruimt zichzelf
- *    op. Wil iemand ooit dat het menu zijn keuze onthoudt, dan is dat een eigen
- *    besluit en een eigen voorkeur, geen bijvangst hier.
- *
- * ⚠️ Een export en geen letterlijke `false` in het component, zodat de test de
- *    beginstand leest uit de bron die ook het component gebruikt.
+ * ⚠️ Een eigen drempel naast `BREED_VANAF` en geen afgeleide: bij 900 is er naast
+ *    de menukolom maar 680 punten, en twee kolommen van 330 dragen een weekdoel
+ *    met vloer en plafond niet.
  */
-export const MENU_BEGINSTAND_OPEN = false;
+export const TWEE_KOLOMMEN_VANAF = 1100;
 
-/** Alleen de gestapelde vorm klapt in; de kolom op een breed scherm nooit. */
-export function menuKlaptIn(vorm: Taakbalkvorm): boolean {
-  return vorm === 'bovenrand';
+/** De grootste breedte van de inhoud met twee kolommen, zodat regels leesbaar blijven. */
+export const MAX_TWEE_KOLOMMEN_BREEDTE = 1080;
+
+export type Schermindeling = 'een' | 'twee';
+
+export function schermindeling(breedte: number): Schermindeling {
+  return breedte >= TWEE_KOLOMMEN_VANAF ? 'twee' : 'een';
 }
 
-/** Of de vijf knoppen getekend worden bij deze vorm en stand. */
-export function toonMenuknoppen(vorm: Taakbalkvorm, open: boolean): boolean {
-  return !menuKlaptIn(vorm) || open;
+export type Taakbalkvorm = 'zijkant' | 'onderrand';
+
+/** Kolom links op een breed scherm, anders een rij tabs onderaan. */
+export function taakbalkVorm(breedte: number): Taakbalkvorm {
+  return breedte >= BREED_VANAF ? 'zijkant' : 'onderrand';
 }
 
 /** Een scherm dat de balk met reden niet krijgt. */
@@ -156,11 +136,30 @@ export const ZONDER_TAAKBALK: readonly Uitzondering[] = [
       'schermen die de routewacht meteen terugstuurt (QS8-937).',
   },
   {
+    pad: '/welkom',
+    reden:
+      'Het eerste scherm zonder sessie (QS8-1063). Een balk wijst hier naar vijf ' +
+      'schermen die de routewacht meteen terugstuurt.',
+  },
+  {
     pad: '/aanmelden',
     reden:
       'Er is nog geen sessie. Een balk wijst hier naar vijf schermen die de ' +
       'routewacht meteen terugstuurt naar dit scherm; dat zijn vijf knoppen ' +
       'die niets doen.',
+  },
+  {
+    pad: '/wachtwoord-vergeten',
+    reden:
+      'Zelfde reden als /aanmelden: er is geen sessie, en de routewacht stuurt ' +
+      'een ingelogde gebruiker hier weg (QS8-1059).',
+  },
+  {
+    pad: '/wachtwoord-nieuw',
+    reden:
+      'Een stap in een flow uit de herstelmail (QS8-1059). Wie hier zonder ' +
+      'nieuw wachtwoord vertrekt, laat zijn herstel half af; de knop "Naar de ' +
+      'app" is de bedoelde volgende stap.',
   },
   {
     pad: '/onboarding/',
@@ -243,20 +242,11 @@ function hoortBij(pad: string, tab: string): boolean {
  */
 const ONDER: Readonly<Record<string, string>> = {
   '/doel': '/doelen',
+  // QS8-1038: de onderdelen van Profiel houden hun oude adres (besluit 3); in het menu licht Profiel op.
+  '/instellingen': '/profiel',
 };
 
 function afgeleid(pad: string): string | null {
   const wortel = `/${pad.split('/')[1] ?? ''}`;
   return ONDER[wortel] ?? null;
-}
-
-/**
- * De sleutel van de tekst op de ingeklapte kop: de huidige pagina, of — op een
- * scherm dat bij geen tabblad hoort — de naam van het menu zelf.
- *
- * ⚠️ De actieve pagina blijft zichtbaar in de dichte stand (criterium 4 van
- *    QS8-728); `null` is geen reden om de kop leeg te laten.
- */
-export function kopSleutel(actief: string | null): Sleutel {
-  return MENU_BESTEMMINGEN.find((tab) => tab.pad === actief)?.sleutel ?? 'tab.navigatie';
 }

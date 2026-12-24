@@ -70,11 +70,14 @@ export const PLAFOND = Object.freeze({
   // onder de harde lintgrens van 50.
   // 55 → 53 op 14-12-2026 (QS8-917): het beheerscherm van een groep (`app/groep/beheer/[id].tsx`, twee functies boven de
   // vijftig, de langste 511) is gesplitst in `src/schermen/groepbeheer/`, waar de lintregel van 50 hard geldt.
-  'app/': 53,
+  // 53 → 52 op 24-12-2026 (QS8-1063): de uitleg van de onboarding is één scherm en `Uitleg()` zit onder de grens.
+  'app/': 52,
   // 8 → 7 op 14-09-2026 (QS8-472): `TijdzoneKeuze.tsx` is verwijderd toen de
   // tijdzone uit het apparaat ging komen. De ratel zakt mee, anders staat er
   // ruimte open voor een lange functie die niemand ziet terugkomen.
-  'src/shared/ui/': 7,
+  // 7 → 6 op 22-12-2026 (QS8-926): `rangeState()` kreeg een hulpfunctie voor de drie neutrale standen en zakte onder de
+  // vijftig, terwijl de nieuwe vlag `zelfBevestigd` erbij kwam.
+  'src/shared/ui/': 6,
   // ⚠️ **`scripts/` telt mee sinds 06-09-2026** (QS8-291). Die map viel
   //    structureel buiten de linter — 57 bestanden, 14.170 regels — en de
   //    vijftig kan er om dezelfde reden als in `app/` geen lintregel zijn:
@@ -100,7 +103,8 @@ export const PLAFOND = Object.freeze({
   //    `stuur()` in de notificatiejob (61, bestond al) en drie functies in
   //    `doelcoach/`. Die vier vielen buiten dat issue en staan hier als het
   //    getal dat verder omlaag hoort.
-  'supabase/functions/': 4,
+  // 4 → 3 op 23-12-2026 (QS8-1004): `vraagClaude()` zakte onder de grens toen `tekstUit()` eruit ging.
+  'supabase/functions/': 3,
 });
 
 /** De lagen die deze ratel telt, in de volgorde waarin ze gemeld worden. */
@@ -127,13 +131,21 @@ export const PLAFOND = Object.freeze({
  */
 export const LANGSTE = Object.freeze({
   // ⚠️ Stond op 511 (`GroepBeheer`) tot QS8-917 dat scherm splitste; de langste is nu `app/doel/[id].tsx`.
-  'app/': 260,
+  // 260 tot QS8-1024 de beloning van het doel in `knoppen` van het veld zette; 259 → 253 op 23-12-2026 (QS8-919):
+  // de statusknop van een mijlpaal staat in `src/schermen/doel/MijlpaalStatus.tsx`. In batch M samen met QS8-914
+  // (`zetStatus` heeft geen eigen foutpad meer). 253 → 254 in batch M (23-12-2026): QS8-919 mat 253 op zijn eigen tak;
+  // op de batchtak meet `app/doel/[id].tsx` 254. Welke merge die regel bijzette, is niet nagelopen.
+  'app/': 254,
   // ⚠️ Stond op 70 (`Weekplanblok`) tot QS8-912 de vier tekstknoppen per stap door symbolen verving; 68 tot QS8-912 de weghaal- en meldknop van ChatRegel verving.
+  // ⚠️ 66 → 65 op 22-12-2026 (QS8-926): `rangeState()` (66) zakte onder de vijftig; de langste is nu `ChatRegel`.
+  //    Terug op 66 bij de merge van main op 23-12-2026: de functie op `src/shared/ui/risico.ts:86` is daar 66 (QS8-1008).
   'src/shared/ui/': 66,
   'scripts/': 205,
   // ⚠️ Stond op 280 (`draaiRollover`) tot QS8-424 die functie splitste.
   // ⚠️ Stond op 115 (de handler van `doelcoach`) tot QS8-965 het weigeren en claimen eruit haalde.
-  'supabase/functions/': 110,
+  // ⚠️ En op 110 tot QS8-1004 het wegschrijven van een mislukking eruit haalde (`boekMislukt()`).
+  // ⚠️ En op 103 tot QS8-1054 het laden van de tip en de tweede lezing samen in `laadTipOfWeiger()` zette.
+  'supabase/functions/': 100,
 });
 
 export const LAGEN = Object.freeze(Object.keys(PLAFOND));

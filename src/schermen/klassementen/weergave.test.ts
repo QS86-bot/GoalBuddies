@@ -10,7 +10,7 @@ import { filterOpties, FILTER_ALLE, geldigFilter, kolommenVoor, zichtbareKaarten
  * IJKING (met de hand, 22-11-2026): in `kolommenVoor` `min(3, aantal)` weghalen -> 'geen lege kolommen' valt om; in `filterOpties` de grens
  * `< 2` op `< 1` zetten -> 'geen chips bij één groep' valt om; `geldigFilter` altijd het filter laten teruggeven -> 'valt terug' valt om.
  */
-const kaart = (groupId: string): Klassementkaart => ({ groupId, groepnaam: `Groep ${groupId}`, bovenste: [], eigen: null, ledental: 3, iedereenOpNul: false });
+const kaart = (groupId: string): Klassementkaart => ({ groupId, groepnaam: `Groep ${groupId}`, bovenste: [], eigen: null, ledental: 3, iedereenOpNul: false, jijErin: true });
 
 describe('filterOpties', () => {
   it('geen keuzes bij minder dan twee kaarten', () => {
@@ -43,8 +43,8 @@ describe('zichtbareKaarten en geldigFilter', () => {
 
 describe('kolommenVoor', () => {
   it('één kolom op een smal scherm, hoeveel kaarten er ook zijn', () => {
-    expect(kolommenVoor('bovenrand', 1)).toBe(1);
-    expect(kolommenVoor('bovenrand', 7)).toBe(1);
+    expect(kolommenVoor('onderrand', 1)).toBe(1);
+    expect(kolommenVoor('onderrand', 7)).toBe(1);
   });
 
   it('op een breed scherm drie, of minder als er minder kaarten zijn: geen lege kolommen', () => {

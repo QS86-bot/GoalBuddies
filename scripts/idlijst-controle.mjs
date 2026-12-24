@@ -56,6 +56,13 @@ const MAPPEN = ['src', 'app'];
  *    met een grens boven de 100 hoort door `brokken()` te gaan.
  */
 export const GRENZEN = {
+  'src/modules/commitments/strafvraag.ts#commitment_id':
+    '2 — de lijst komt uit `fetchCommitments()` van één doel, alleen op `set`. `commitments_een_open_per_soort` laat één doelstraf toe en ' +
+    '`commitments_een_lopende_weekbelofte_per_doel` één weekbelofte.',
+  'src/modules/buddies/toestemming.ts#id':
+    '50 — `groepenMetOudKlassement()` krijgt de groepen uit `mijn_groepstoestemmingen()`, en die functie heeft `limit 50` (0370).',
+  'src/modules/todos/taakvelden.ts#group_id':
+    '50 — de groepen komen uit `fetchMijnGroepen()` (`src/modules/buddies/api.ts`), en die draagt `.limit(50)`.',
   'src/modules/goals/api.ts#id':
     '20 — `fetchDoelnamen()` kapt zelf af met `.slice(0, PER_PAGINA)`, ter ' +
     'plekke zichtbaar. Dit is het patroon om te kopiëren.',
@@ -65,6 +72,11 @@ export const GRENZEN = {
     'aanroeper voegt er iets aan toe, en de functie heeft geen parameter die ' +
     'dat aantal stuurt. Een derde erbij is een wijziging in dát bestand, en ' +
     'die hoort deze regel mee te veranderen.',
+  'src/modules/goals/weekly.ts#goal_id':
+    '20 — `fetchDoelenZonderBeoordelaar()` krijgt de doelen van de weken uit ' +
+    '`fetchWachtendeWeken()` in ditzelfde bestand, en die draagt ' +
+    '`.limit(MAX_WACHTENDE_WEKEN)` (20). De enige aanroeper is `useWachtend()` ' +
+    'in `src/schermen/vandaag/useVandaag.ts` (QS8-1017).',
   'src/modules/goals/deadline.ts#status':
     '2 — een literal `[\'approved\', \'rejected\']` in `deadline.ts`. Kan per ' +
     'definitie niet groeien; er is geen aanroeper die er iets aan toevoegt.',
@@ -81,6 +93,14 @@ export const GRENZEN = {
     'IDS_PER_VERZOEK — de enige die geen bovengrens hád: `doelen.tsx` stapelt ' +
     'de pagina\'s. Gaat sinds QS8-368 door `brokken()`, dus de grens staat hier ' +
     'ter plekke en niet bij een aanroeper.',
+  'src/modules/goals/gevoeligheid.ts#goal_id':
+    'IDS_PER_VERZOEK — `fetchGevoeligheden()` (QS8-974) krijgt de doelen van de ' +
+    'mijlpaaltip op Vandaag en gaat door `brokken()`, zelfde vorm als `risico.ts`; ' +
+    'de grens staat ter plekke en niet bij een aanroeper.',
+  'src/modules/completions/zelf-bevestigd.ts#weekly_goal_id':
+    'IDS_PER_VERZOEK — `fetchZelfBevestigd()` (QS8-926) krijgt de weekdoelen van ' +
+    'het Vandaag-scherm en gaat door `brokken()`, zelfde vorm als `risico.ts`; ' +
+    'de grens staat ter plekke en niet bij een aanroeper.',
   'src/modules/completions/approvals.ts#weekly_goal_id':
     'IDS_PER_VERZOEK — `fetchIngediendeNiveaus()` kapt zelf af met `.slice(0, IDS_PER_VERZOEK)`.',
   'src/modules/completions/api.ts#id':

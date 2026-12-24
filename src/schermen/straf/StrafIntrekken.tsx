@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { trekStrafIn } from '@/modules/commitments';
 import { t } from '@/shared/i18n';
 import { useTheme } from '@/shared/theme';
-import { Body, Button, Caption, Sectie } from '@/shared/ui';
+import { Body, Button, Caption, Sectie, Knoppenrij } from '@/shared/ui';
 
 /**
  * Een straf op een doel intrekken, in twee stappen — QS8-814, in de vorm van
@@ -31,14 +31,17 @@ import { Body, Button, Caption, Sectie } from '@/shared/ui';
 export function StrafIntrekken({
   strafId,
   metUitstelverzoek,
+  meteen = false,
   onKlaar,
 }: {
   readonly strafId: string;
   readonly metUitstelverzoek: boolean;
+  /** Intrekken is al gekozen (`StrafVraag`): begin bij de vraag met de gevolgen. Die tik schreef niets. */
+  readonly meteen?: boolean;
   readonly onKlaar: () => void;
 }) {
   const { afstand } = useTheme();
-  const [vraagt, setVraagt] = useState(false);
+  const [vraagt, setVraagt] = useState(meteen);
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<{ readonly melding: string; readonly beslist: boolean } | null>(null);
 
@@ -68,12 +71,14 @@ export function StrafIntrekken({
         <Body>{t('straf.intrekken_gevolg')}</Body>
         <Body muted>{t('straf.intrekken_getuige')}</Body>
         {metUitstelverzoek ? <Body muted>{t('straf.intrekken_uitstel')}</Body> : null}
-        <Button variant="primair" busy={bezig} onPress={() => void bevestig()}>
-          {t('straf.intrekken_ja')}
-        </Button>
-        <Button variant="stil" disabled={bezig} onPress={() => setVraagt(false)}>
-          {t('straf.intrekken_nee')}
-        </Button>
+        <Knoppenrij>
+          <Button variant="primair" busy={bezig} onPress={() => void bevestig()}>
+            {t('straf.intrekken_ja')}
+          </Button>
+          <Button variant="stil" disabled={bezig} onPress={() => setVraagt(false)}>
+            {t('straf.intrekken_nee')}
+          </Button>
+        </Knoppenrij>
         {fout === null ? null : <Caption danger>{fout.melding}</Caption>}
       </Sectie>
     </View>

@@ -23,7 +23,8 @@ function bestanden(map: string): string[] {
   });
 }
 
-const CATALOGUS = 18;
+// 19 sinds QS8-1061: `tellers.vangnet_uitleg_een` erbij, het enkelvoud van "1 weekpassen".
+const CATALOGUS = 19;
 
 const BLOK = ['Tellers.tsx', 'tellers-vorm.ts'].map((f) =>
   zonderCommentaar(readFileSync(join(ROOT, 'src/schermen/vandaag', f), 'utf8')),

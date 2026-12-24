@@ -116,14 +116,14 @@ jobs:
   deploy:
     name: Deploy (${{ inputs.modus }})
     needs: poort
-    # ⚠️ **Windows, en dat is geen smaak.** `pakIn()` in `scripts/deploy-web.mjs`
-    #    pakt in met `powershell` en `Compress-Archive` over een pad met
-    #    backslashes. Op `ubuntu-latest` bestaat `powershell` niet: 📏 gemeten
-    #    op 19-11-2026 liep een droge run daar schoon door build, secret-scan en
-    #    DSN-controle en stopte op `Inpakken mislukte`. Het script aanpassen zou
-    #    het archief veranderen waarmee de laatste echte deploy slaagde; deze
-    #    runner geeft dezelfde Windows PowerShell als lokaal. De bash-blokken
-    #    hieronder draaien met Git Bash (`defaults.run.shell`).
+    # ⚠️ **Windows, en sinds QS8-1032 alleen nog uit voorzichtigheid.** Tot
+    #    23-12-2026 pakte `pakIn()` in met `powershell` en `Compress-Archive`, en
+    #    dat bestaat niet op `ubuntu-latest` (📏 gemeten op 19-11-2026: een droge
+    #    run stopte daar op `Inpakken mislukte`). Nu pakt hij in met gewoon Node
+    #    (`scripts/zip-archief.mjs`) en werkt hij op elke runner. De runner gaat
+    #    pas om na een groene droge run op deze; zie
+    #    `docs/decisions/2026-12-23-de-deploy-pakt-in-zonder-powershell.md`.
+    #    De bash-blokken hieronder draaien met Git Bash (`defaults.run.shell`).
     runs-on: windows-latest
     timeout-minutes: 40
     defaults:

@@ -20,7 +20,7 @@ import { t, type Sleutel } from '../i18n';
  */
 
 /** Waar we een feestje voor geven, oplopend in intensiteit. */
-export type VieringSoort = 'weekdoel' | 'mijlpaal' | 'doel';
+export type VieringSoort = 'weekdoel' | 'zelfbevestigd' | 'mijlpaal' | 'doel';
 
 export interface Viering {
   readonly soort: VieringSoort;
@@ -45,6 +45,11 @@ const VORM: Record<VieringSoort, { niveau: 1 | 2 | 3; duurMs: number }> = {
    * bijhoudt, ziet dit vijf keer per week.
    */
   weekdoel: { niveau: 1, duurMs: 2200 },
+  /**
+   * ⚠️ QS8-926: een week die meteen telt omdat de groep geen goedkeuring vraagt. Dezelfde vorm als `weekdoel`, maar een
+   *    eigen tekst: "een buddy heeft je week goedgekeurd" zou hier onwaar zijn.
+   */
+  zelfbevestigd: { niveau: 1, duurMs: 2200 },
   mijlpaal: { niveau: 2, duurMs: 3200 },
   /**
    * ⚠️ Het grootste moment dat de app kent, en voor de meeste gebruikers een

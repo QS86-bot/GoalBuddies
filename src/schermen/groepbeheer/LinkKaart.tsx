@@ -10,7 +10,9 @@ import {
   zetUitnodigingIngetrokken,
 } from '@/modules/buddies';
 import { t } from '@/shared/i18n';
-import { Button, Caption, Card, Deelknop, Field, Sectie } from '@/shared/ui';
+import { Button, Caption, Card, Deelknop, Field, Knoppenrij, Sectie, Toelichting } from '@/shared/ui';
+
+import { Deelkaart } from './Deelkaart';
 
 import type { BeheerContext } from './context';
 
@@ -63,13 +65,15 @@ function LinkKnoppen({ ctx }: { readonly ctx: BeheerContext }) {
   const gesloten = ctx.groep.invite_revoked;
   return (
     <>
-      <Button variant="secundair" block busy={bezig === 'vernieuwen'} onPress={() => void vernieuw()}>
-        {t('beheer.nieuwe_link')}
-      </Button>
-      <Button variant="stil" block busy={bezig === 'sluiten'} onPress={() => void zetGesloten(!gesloten)}>
-        {gesloten ? t('beheer.link_openzetten') : t('beheer.link_sluiten')}
-      </Button>
-      <Caption>{t('beheer.sluiten_uitleg')}</Caption>
+      <Knoppenrij>
+        <Button variant="secundair" busy={bezig === 'vernieuwen'} onPress={() => void vernieuw()}>
+          {t('beheer.nieuwe_link')}
+        </Button>
+        <Button variant="stil" busy={bezig === 'sluiten'} onPress={() => void zetGesloten(!gesloten)}>
+          {gesloten ? t('beheer.link_openzetten') : t('beheer.link_sluiten')}
+        </Button>
+      </Knoppenrij>
+      <Toelichting onderwerp={t('beheer.link_sluiten')} tekst={t('beheer.sluiten_uitleg')} />
     </>
   );
 }
@@ -80,6 +84,7 @@ export function LinkKaart({ ctx }: { readonly ctx: BeheerContext }) {
     <Card>
       <Sectie kop={t('beheer.link_titel')} hulp={t('beheer.link_uitleg')}>
         <DeelUitnodiging ctx={ctx} />
+        <Deelkaart ctx={ctx} />
         <Field
           label={t('beheer.kopieer')}
           value={uitnodigingsLink(clientEnv().appUrl, g.invite_code)}

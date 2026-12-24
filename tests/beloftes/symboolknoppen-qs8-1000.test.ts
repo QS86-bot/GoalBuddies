@@ -24,7 +24,7 @@ import { nl } from '../../src/shared/i18n/nl';
 const TEKST: Record<string, string> = {
   'afronden (keuze 7)': 'vandaag.afronden afronden.knop teamdoel.afronden_aanvragen',
   'geen herkenbaar symbool (keuze 8)':
-    'doelen.zelf_invullen groepen.ontdekken beoordeling.terugdraaien hulpvraag.vraag_knop hulpvraag.niet_nu radar.waarom coach.bewaard wachten.liever_zelf coach.zelf_toevoegen coach.alle_overnemen coach.genereer plan.zelf_invullen plan.maak plan.anders samen.overslaan sjablonen.naar_coach sjablonen.zelf weekcoach.zelf_toevoegen weekcoach.genereer ontdek.zelf_beginnen weekafsluiting.terugnemen weekafsluiting.v1.uit_dagzetten onboarding.aan_de_slag onboarding.overslaan organisatie.code_vernieuwen_knop teamdoel.aandeel_nemen teamdoel.aandeel_bekijk beheer.nieuwe_link installeren.titel vandaag.vragenlijst_kaart_knop vandaag.antwoord_opnieuw vandaag.meenemen_knop profiel.vragenlijst_knop_aanpassen ontdek.aanvragen weekpas.achteraf_knop demping.opheffen',
+    'doelen.zelf_invullen groepen.ontdekken beoordeling.terugdraaien hulpvraag.vraag_knop hulpvraag.niet_nu radar.waarom coach.bewaard wachten.liever_zelf coach.zelf_toevoegen coach.alle_overnemen coach.genereer plan.zelf_invullen plan.maak plan.anders samen.overslaan sjablonen.naar_coach sjablonen.zelf weekcoach.zelf_toevoegen weekcoach.genereer ontdek.zelf_beginnen weekafsluiting.terugnemen weekafsluiting.v1.uit_dagzetten organisatie.code_vernieuwen_knop teamdoel.aandeel_nemen teamdoel.aandeel_bekijk beheer.nieuwe_link installeren.titel vandaag.vragenlijst_kaart_knop vandaag.antwoord_opnieuw vandaag.meenemen_knop profiel.vragenlijst_knop_aanpassen ontdek.aanvragen weekpas.achteraf_knop demping.opheffen',
   'delen: symbool met de groep ernaast (keuze 9)': 'deling.koppel weekafsluiting.delen prestaties.deel_knop prestaties.deel_groep lijst.deel_knop lijst.deel_met_label',
   'ergens aan beginnen met anderen':
     'groepen.heb_code organisatie.ingang_deelnemen deelnemen.knop organisatie.deelnemen_knop uitnodiging.deelnemen ontdek.aannemen buddyzoek.knop buddyzoek.opnieuw_knop',
@@ -39,7 +39,7 @@ const TEKST: Record<string, string> = {
   bevestigen:
     'bevestiging.annuleren beoordeling.toch_niet weekplan.annuleren coach.toch_niet plan.goed_zo samen.klaar weekcoach.klaar deadlineverzoek.toch_niet weekafsluiting.toch_weg weekafsluiting.ja_terugnemen weekafsluiting.toch_niet weekafsluiting.toch_niet_bijwerken onboarding.klaar uitnodiging.rondkijken plan.toestemming_ja plan.toestemming_nee profiel.toch_niet nachtuil.klaar nachtuil.ja_afvinken adempauze.bericht_laat_maar melden.annuleren spraak.uitleg_akkoord spraak.uitleg_annuleren ontdek.annuleren',
   'straf of belofte':
-    'stuurloos.ja_afwikkelen stuurloos.terug stuurloos.aanwijzen stuurloos.afwikkelen straf.ja_vastleggen straf.naar_groepen straf.verder straf.terug straf.intrekken straf.intrekken_ja straf.intrekken_nee straf.intrekken_uitslag commitmentspoor.toon commitmentspoor.verberg belofte.ja belofte.knop belofte.verwijzing.link belofte.verwijzing.sluit belofte.intrekken_uitslag belofte.intrekken_ja belofte.intrekken_nee',
+    'stuurloos.ja_afwikkelen stuurloos.terug stuurloos.aanwijzen stuurloos.afwikkelen straf.ja_vastleggen straf.naar_groepen straf.verder straf.terug straf.intrekken straf.intrekken_ja straf.intrekken_nee straf.intrekken_uitslag commitmentspoor.toon commitmentspoor.verberg belofte.ja belofte.knop belofte.bekijk belofte.verwijzing.link belofte.verwijzing.sluit belofte.intrekken_uitslag belofte.intrekken_ja belofte.intrekken_nee',
   'archiveren of zichtbaarheid': 'archief.terughalen organisatie.archiveren_knop klassement.uitnodiging_knop ontdek.beheer_uitzetten beheer.archiveren beheer.naar_beschermd',
   'uit een groep gaan': 'verlaten.knop melden.blokkeer_knop melden.verwijder_knop organisatie.verlaten_knop profiel.meldingen_uitzetten melden.deblokkeer_knop',
 };
@@ -53,6 +53,7 @@ const MAG: Record<string, string> = {
   'chatfoto.weghalen': 'haalt een bijlage uit het voorbeeld voordat er iets verstuurd is (QS8-912)',
   'chatdoc.weghalen': 'idem',
   'bewijsfoto.weghalen': 'idem, bij het bewijs van een weekdoel',
+  'groepen.beoordelen': 'heet sinds QS8-1067 (K66) "Bevestigen", maar opent alleen de wachtrij: de knop zelf bevestigt niets',
 };
 
 interface Knop {

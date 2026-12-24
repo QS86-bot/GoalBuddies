@@ -27,7 +27,7 @@ export { GRACE_HOURS } from './types.ts';
 
 export { freezeNow, now, ouderDan, unfreezeNow } from './clock.ts';
 
-export { eersteLuideUur, inStilteVenster, verschovenUur } from './stilte.ts';
+export { dagberichtEtmaal, eersteLuideUur, inStilteVenster, verschovenUur } from './stilte.ts';
 
 export type { Periodeband } from './periode.ts';
 export { doelperiodeBand } from './periode.ts';
@@ -38,6 +38,7 @@ export {
   cyclesBetween,
   existedBeforeCycle,
   cyclesUntil,
+  dagenOverInCyclus,
   groupPeriod,
   isWithinCycle,
   isWithinGrace,
@@ -66,6 +67,7 @@ export {
 export {
   addDays,
   apparaatTijdzone,
+  dagenTot,
   normaliseerZone,
   tijdzones,
   daysBetween,

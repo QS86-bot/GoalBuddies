@@ -3,12 +3,13 @@ import { View } from 'react-native';
 
 import { opmaaktaal, t } from '@/shared/i18n';
 import { toonDatum, type IsoDate } from '@/shared/time';
-import { AsyncView, Body, Button, Card, Pictogramknop, Sectie } from '@/shared/ui';
+import { AsyncView, Body, Button, Caption, Card, Kaartkop, Pictogramknop, Sectie } from '@/shared/ui';
 
 import { GEEN_DAGEN } from './constanten';
 import { styles } from './stijlen';
 import type { useVandaag } from './useVandaag';
 import { WeekdoelKaart } from './WeekdoelKaart';
+import { regelOnderWeek } from './regel-onder-week';
 
 type Gegevens = ReturnType<typeof useVandaag>;
 
@@ -35,22 +36,26 @@ export function Meldingen({ v }: { readonly v: Gegevens }) {
 
       {v.ingeschoven === undefined || v.ingeschoven.size === 0 ? null : (
         <Card nested>
-          <Sectie kop={t('weekplan.ingeschoven_kop')}>
-            <Body muted>{t('weekplan.ingeschoven_tekst')}</Body>
-          </Sectie>
+          <Sectie kop={t('weekplan.ingeschoven_kop')} toelichting={t('weekplan.ingeschoven_tekst')} />
         </Card>
       )}
     </>
   );
 }
 
-/** De lijst met weekdoelen, mét laad-, fout- en lege staat. */
+/**
+ * De lijst met weekdoelen, mét laad-, fout- en lege staat.
+ *
+ * ⚠️ `data` is `undefined` zolang er geladen wordt (QS8-1061, punt 14). `useWeek()` begint met een lege lijst, en
+ *    `AsyncView` toont de laadstaat alleen als er nog geen gegevens zijn: met die lege lijst stond er tijdens het laden
+ *    "Nog geen weekdoelen". De lege staat hoort pas na het laden.
+ */
 export function KaartenLijst({ v }: { readonly v: Gegevens }) {
   return (
     <AsyncView
       loading={v.loading}
       error={v.error}
-      data={v.weekdoelen}
+      data={v.loading ? undefined : v.weekdoelen}
       isEmpty={(d) => d.length === 0}
       onRetry={v.herlaad}
       empty={{
@@ -69,7 +74,9 @@ export function KaartenLijst({ v }: { readonly v: Gegevens }) {
               afgevinkteDagen={v.afvinkingen?.get(weekdoel.id) ?? GEEN_DAGEN}
               cyclusStart={weekdoel.cycle_start_date as IsoDate}
               bevestigingsstand={v.bevestigingsstanden?.get(weekdoel.id)}
+              zelfBevestigd={v.zelfBevestigd?.has(weekdoel.id) ?? false}
               ingediendNiveau={v.ingediendeNiveaus?.get(weekdoel.id)}
+              zonderBeoordelaar={v.zonderBeoordelaar?.has(weekdoel.goal_id) ?? false}
               vandaagAfgevinkt={(v.vandaagAf ?? new Set()).has(weekdoel.id)}
               localDate={v.vandaagLokaal}
               userId={v.userId ?? ''}
@@ -79,6 +86,90 @@ export function KaartenLijst({ v }: { readonly v: Gegevens }) {
         </View>
       )}
     </AsyncView>
+  );
+}
+
+/**
+ * Je eerdere ingediende weken die nog op een buddy wachten — QS8-1011, besluit Quinten 23-12-2026.
+ *
+ * Dezelfde kaart als in de lijst, dus met de vraag van je buddy en de knop om opnieuw in te dienen. Zonder dit blok
+ * was een week weg zodra je je startdag verzette of zodra ze voorbij was, en kon je niet meer antwoorden.
+ *
+ * ⚠️ Rendert niets als er niets wacht, net als `OpenstaandBlok`. En alleen je eigen weken: hoort op geen groepsscherm.
+ *
+ * ⚠️ **Is er bij een week niemand meer die kan goedkeuren, dan staat dat eronder, met de weg terug** (QS8-1017). Na het
+ *    ontkoppelen blijft zo'n week open tot je het doel weer deelt (besluit 2a op QS8-1015); zonder die regel wachtte je
+ *    op een buddy die er niet is. De tekst belooft niet dat de week vanzelf wordt goedgekeurd: dat beslist de database,
+ *    en voor een solo-doel gebeurt het wel en na ontkoppelen niet.
+ *
+ * ⚠️ **Wordt een week niet vanzelf goedgekeurd omdat de drempel niet meer te halen is, dan staat tekst A eronder**
+ *    (QS8-1053, besluit Quinten 23-12-2026). Hoogstens één regel per week: is er helemaal niemand meer, dan wint de
+ *    regel van QS8-1017, want die noemt de weg terug die dan echt helpt.
+ */
+export function WachtendBlok({
+  v,
+  onNaarDoel,
+}: {
+  readonly v: Gegevens;
+  readonly onNaarDoel: (goalId: string) => void;
+}) {
+  const { weken, standen, niveaus, zonderBeoordelaar, zonderTermijn } = v.wachtend;
+  if (weken.length === 0) return null;
+
+  return (
+    <Card nested>
+      <Kaartkop symbool="openstaand">{t('vandaag.wachtend')}</Kaartkop>
+
+      <View style={styles.lijst}>
+        {weken.map((weekdoel) => (
+          <View key={weekdoel.id} style={styles.kop}>
+            <Caption>{t('dashboard.week_van', { datum: toonDatum(weekdoel.cycle_start_date, opmaaktaal()) })}</Caption>
+            <WeekdoelKaart
+              weekdoel={weekdoel}
+              categorie=""
+              mijlpaaltip={null}
+              afgevinkteDagen={GEEN_DAGEN}
+              cyclusStart={weekdoel.cycle_start_date as IsoDate}
+              bevestigingsstand={standen.get(weekdoel.id)}
+              ingediendNiveau={niveaus.get(weekdoel.id)}
+              zonderBeoordelaar={zonderBeoordelaar.has(weekdoel.goal_id)}
+              zonderDeelknop
+              vandaagAfgevinkt={false}
+              // Een week die op een buddy wacht is per definitie niet zelf bevestigd (QS8-926 naast QS8-1011, batch M).
+              zelfBevestigd={false}
+              localDate={v.vandaagLokaal}
+              userId={v.userId ?? ''}
+              onKlaar={v.herlaad}
+            />
+            <RegelOnderWeek
+              sleutel={regelOnderWeek(weekdoel, zonderBeoordelaar, zonderTermijn)}
+              onNaarDoel={() => onNaarDoel(weekdoel.goal_id)}
+            />
+          </View>
+        ))}
+      </View>
+    </Card>
+  );
+}
+
+/** De regel en de knop onder een wachtende week die niet vanzelf verder komt — QS8-1017 en QS8-1053. */
+function RegelOnderWeek({
+  sleutel,
+  onNaarDoel,
+}: {
+  readonly sleutel: ReturnType<typeof regelOnderWeek>;
+  readonly onNaarDoel: () => void;
+}) {
+  if (sleutel === null) return null;
+  return (
+    <View style={styles.kop}>
+      <Body muted>
+        {sleutel === 'zonder_buddy' ? t('vandaag.wachtend_zonder_buddy') : t('vandaag.wachtend_zonder_termijn')}
+      </Body>
+      <Button variant="stil" onPress={onNaarDoel}>
+        {t('vandaag.wachtend_naar_doel')}
+      </Button>
+    </View>
   );
 }
 
@@ -107,7 +198,7 @@ export function ToevoegKnoppen({
       <Sectie
         symbool="weekplan"
         kop={t('vandaag.weekdoel_toevoegen')}
-        hulp={t('vandaag.toevoegen_uitleg')}
+        toelichting={t('vandaag.toevoegen_uitleg')}
         acties={
           <>
             <Button symbool="view-dashboard-outline" onPress={onOverzicht}>

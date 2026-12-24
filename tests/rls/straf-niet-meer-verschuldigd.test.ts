@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { proefId } from './proefid';
-import { psql, stackBeschikbaarOfFaal } from './psql-stack';
+import { ANTWOORD_NEE, psql, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
  * De belofte: een getuige die ingelicht is dát een straf verschuldigd werd,
@@ -151,7 +151,7 @@ describe.skipIf(!beschikbaar)('een teruggedraaide straf bereikt alleen wie hem k
     //    is de kern van de must-deny hieronder: dave is wél getuige en wél
     //    ingelicht, maar zit alleen in GROEP2.
     psql(
-      `insert into goal_group_links (goal_id, group_id) values ` +
+      `${ANTWOORD_NEE} insert into goal_group_links (goal_id, group_id) values ` +
         `('${DOEL}', '${GROEP}'), ('${DOEL2}', '${GROEP}'), ('${DOEL3}', '${GROEP}')`,
     );
     psql(

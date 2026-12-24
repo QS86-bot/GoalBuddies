@@ -1,7 +1,7 @@
 import { t } from '../../shared/i18n';
 
-import type { Tables } from '../../lib/database.types';
 import { reportError } from '../../lib/observability';
+import type { Tables } from '../../lib/database.types';
 import { supabase } from '../../lib/supabase';
 import { type Gebruikerscyclus, type UserClock } from '../../shared/time';
 import { invoerfout, type Resultaat } from '../../shared/api';
@@ -10,10 +10,11 @@ import { huidigeCyclus } from './cycles';
 
 import {
   meldingBijReden,
+  meldingZonderDagen,
+  planstapWijzigSchema,
   weekplanSchema,
-  weekplanstapSchema,
+  type PlanstapWijziging,
   type WeekplanInvoer,
-  type WeekplanstapInvoer,
 } from './weekplan-schemas';
 
 /**
@@ -129,6 +130,8 @@ export async function maakWeekplan(
   goalId: string,
   milestoneId: string | null,
   stappen: WeekplanInvoer,
+  /** Kwam dit plan van de AI? Het proefplan (QS8-952) is rekenwerk en dus niet. */
+  vanAi = true,
 ): Promise<Resultaat<readonly Weekplanstap[]>> {
   const gevalideerd = weekplanSchema.safeParse(stappen);
   if (!gevalideerd.success) {
@@ -144,14 +147,16 @@ export async function maakWeekplan(
     title: stap.title,
     floor_text: stap.floor_text,
     ceiling_text: stap.ceiling_text,
-    ai_generated: true,
+    floor_days: stap.floor_days,
+    ceiling_days: stap.ceiling_days,
+    ai_generated: vanAi,
   }));
 
   const { data, error } = await supabase().from('weekly_plan_steps').insert(rijen).select('*');
 
   if (error) {
     reportError(error, 'weekplan.create', { goal_id: goalId });
-    return { ok: false, melding: t('weekplan.opslaan_mislukt') };
+    return { ok: false, melding: meldingZonderDagen(error) ?? t('weekplan.opslaan_mislukt') };
   }
 
   // ⚠️ PostgREST belooft de rijvolgorde van een insert niet. Zelfde valkuil als
@@ -187,11 +192,9 @@ async function hoogsteVolgnummer(goalId: string): Promise<number> {
  */
 export async function stelWeekplanstapBij(
   id: string,
-  invoer: Pick<WeekplanstapInvoer, 'title' | 'floor_text' | 'ceiling_text'>,
+  invoer: PlanstapWijziging,
 ): Promise<Resultaat<Weekplanstap>> {
-  const gevalideerd = weekplanstapSchema
-    .pick({ title: true, floor_text: true, ceiling_text: true })
-    .safeParse(invoer);
+  const gevalideerd = planstapWijzigSchema.safeParse(invoer);
 
   if (!gevalideerd.success) {
     return { ok: false, melding: invoerfout(gevalideerd.error, t('doel.invoer')) };
@@ -203,6 +206,8 @@ export async function stelWeekplanstapBij(
       title: gevalideerd.data.title,
       floor_text: gevalideerd.data.floor_text,
       ceiling_text: gevalideerd.data.ceiling_text,
+      floor_days: gevalideerd.data.floor_days,
+      ceiling_days: gevalideerd.data.ceiling_days,
     })
     .eq('id', id)
     .is('activated_cycle', null)
@@ -211,7 +216,7 @@ export async function stelWeekplanstapBij(
 
   if (error) {
     reportError(error, 'weekplan.update');
-    return { ok: false, melding: t('weekplan.opslaan_mislukt') };
+    return { ok: false, melding: meldingZonderDagen(error) ?? t('weekplan.opslaan_mislukt') };
   }
 
   // ⚠️ Geen rij terug is hier géén fout van de verbinding maar een weigering:

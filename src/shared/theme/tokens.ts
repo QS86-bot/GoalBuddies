@@ -323,44 +323,55 @@ export function roles(p: Palette) {
 export const arcering = { hoek: 45, lijndikte: 1.5, tussenruimte: 5 } as const;
 
 /**
- * De afronding, exact zoals de Status Tracker (QS8-897, besluit Quinten 14-12-2026).
+ * De afronding (QS8-897, besluit Quinten 14-12-2026; de hoek van het blok overal sinds QS8-1026, 23-12-2026).
  *
- * Drie hoeken en een pil, letterlijk uit `--bp-radius-sm`, `--bp-radius` en `--bp-radius-md` van de tracker
- * (`index.css` van de tracker, thema `navy`). **Welk onderdeel welke hoek krijgt, staat in `vorm` hieronder**; een scherm
- * kiest geen getal, en `tests/beloftes/geen-eigen-afronding.test.ts` wordt rood zodra er een staat.
+ * De schaal komt uit `--bp-radius-sm`, `--bp-radius` en `--bp-radius-md` van de tracker (`index.css`, thema `navy`).
+ * **Welk onderdeel welke hoek krijgt, staat in `vorm` hieronder**; een scherm kiest geen getal, en
+ * `tests/beloftes/geen-eigen-afronding.test.ts` wordt rood zodra er een staat.
  */
 export const radius = {
-  /** 2: knoppen, chips en kleine merktekens (een voortgangsbalk, een vakje). */
+  /** 2: kleine merktekens die je niet aantikt: een balkje, een stip, een vakje in een strook. */
   sm: 2,
-  /** 3: velden, kaarten, tegels en meldingen. */
+  /** 3: de chatbubbel en het risicolabel; geen blok en geen bedieningselement. */
   base: 3,
-  /** 4: panelen, modals en de zijbalk. */
+  /** 4: de hoek van het blok, en dus van alles in `vorm.hoek`. */
   md: 4,
-  /** Badges en stippen: altijd rond, in elk uiterlijk. */
+  /** Badges, avatars, stippen, de schakelaar en het afvinkrondje: altijd rond, in elk uiterlijk. */
   pill: 999,
 } as const;
 
 /**
- * Welke hoek bij welk onderdeel hoort (QS8-897). De namen volgen de klassen van de tracker, zodat een
- * vergelijking met `index.css:7236-7300` één blik kost.
+ * Welke hoek bij welk onderdeel hoort: **één hoek voor het blok en voor alles wat je aantikt of invult** (QS8-1026,
+ * besluit Quinten 23-12-2026, keuze (a)1 t/m (d)1). Het paneel, de kaart in een kaart, de melding, de modal, de knop,
+ * de pictogramknop, de keuzeknop, het invoerveld en de uitklaplijst lezen allemaal `vorm.hoek`.
+ *
+ * ⚠️ **Eén token en geen tweede naam ernaast.** Tot QS8-1026 stonden hier `knop` (2), `veld` (3) en `paneel` (4):
+ *    drie namen voor wat Quinten één hoek wil zien, en een knop met een andere hoek dan het blok waarin hij staat.
+ *    Komt er weer een onderdeel met een eigen hoek bij, dan is dat een besluit en geen nieuwe sleutel.
+ * ⚠️ **Wat rond is, blijft rond** (`radius.pill`), ook in een knop. Een pil is een status of een persoon.
+ * ⚠️ **Geen concentrische hoek.** Een knop in een kaart krijgt dezelfde 4: de hoek van het blok min de binnenruimte
+ *    (4 − 10) komt onder nul. Waarom we hier van de tracker afwijken (daar is een knop 2) staat in
+ *    `docs/decisions/2026-12-23-een-hoek-voor-blok-en-bediening.md`.
+ * ⚠️ `tests/render/een-hoek-qs8-1026.test.ts` bewaakt het in de DOM, per uiterlijk en modus.
  */
 export const vorm = {
-  knop: radius.sm,
-  chip: radius.sm,
-  merkteken: radius.sm,
-  veld: radius.base,
-  kaart: radius.base,
-  melding: radius.base,
-  paneel: radius.md,
-  modal: radius.md,
+  hoek: radius.md,
 } as const;
 
 /**
  * De kleinste raakmaat op een aanraakscherm (QS8-897): 32, zoals de tracker bij `pointer: coarse`
- * (`index.css:4818-4831`). ⚠️ **Er is geen 44 meer**: Quinten koos voor strakker boven makkelijker
- * aantikbaar. De afweging staat in `docs/decisions/2026-12-14-de-vormtaal-van-de-status-tracker.md`.
+ * (`index.css:4818-4831`). ⚠️ **Geen 44 voor gewone knoppen en velden**: Quinten koos voor strakker boven
+ * makkelijker aantikbaar. De afweging staat in `docs/decisions/2026-12-14-de-vormtaal-van-de-status-tracker.md`.
  */
 export const RAAKMAAT_GROF = 32;
+
+/**
+ * De hoogte van een tab in de navigatie: 44, ongeacht de wijzer (K01, besluit Quinten 24-12-2026, QS8-1062).
+ *
+ * ⚠️ **De benoemde uitzondering op `raakminimum()`.** De tabs zijn de dagelijkse handelingen. Alleen de `Taakbalk`
+ *    gebruikt dit getal; `tests/beloftes/geen-eigen-44.test.ts` bewaakt dat.
+ */
+export const RAAKMAAT_TAB = 44;
 
 /**
  * De maten van een lijstregel, exact zoals de Status Tracker (QS8-898, besluit Quinten 14-12-2026):
@@ -481,4 +492,17 @@ export const shadow = {
     shadowOffset: { width: 0, height: 3 },
     elevation: 2,
   },
+} as const;
+
+/**
+ * De kleuren van de deelkaart — QS8-931.
+ *
+ * ⚠️ **Vast in elk uiterlijk en in donker én licht.** De kaart wordt een afbeelding die buiten de app terechtkomt, en
+ *    een QR-code scant alleen als hij donker op licht staat met een stille rand. Een themakleur hier maakt de code
+ *    onleesbaar; daarom is dit geen palet maar een paar.
+ */
+export const deelkaartKleuren = {
+  papier: '#FFFFFF',
+  inkt: '#0B1B33',
+  rand: '#C9D2E0',
 } as const;

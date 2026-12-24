@@ -3,6 +3,8 @@ import { join, relative } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { ONDERDEEL_IDS } from '../../src/schermen/instellingen/onderdelen';
+
 import {
   alleAsyncExportsIn,
   asyncBeloftesIn,
@@ -333,67 +335,44 @@ describe('geen enkel scherm gooit een uitkomst weg', () => {
 });
 
 /**
- * ⚠️ **De tweede belofte van QS8-245: uitloggen is te vinden zonder te scrollen.**
+ * ⚠️ **De tweede belofte van QS8-245: uitloggen is te vinden zonder langs instellingen te scrollen.**
  *
- *    Dit is een bronbewaking en geen render — er is geen renderer in dit project.
- *    Hij kan dus niet zien hoe ver je moet scrollen; wat hij wél kan zien is de
- *    volgorde waarin de blokken in het scherm staan, en dát was de bug: uitloggen
- *    was blok twaalf, ná taal, tijdzone, meldingen, herinnering, thema en viering.
+ *    Herzien in QS8-1038 (besluit Quinten 23-12-2026, indeling A): Uitloggen staat sindsdien onder de rij
+ *    Account op Profiel, en niet meer als los blok. De belofte blijft: in dat paneel is uitloggen het eerste blok,
+ *    vóór elke instelling en vóór account verwijderen. En Account is een rij op Profiel, dus één tik ver.
+ *
+ *    Dit is een bronbewaking en geen render: hij ziet de volgorde van de blokken, en dát was de bug.
  */
 describe('uitloggen staat vóór de instellingen', () => {
+  const PANEEL = join(WORTEL, 'src', 'schermen', 'instellingen', 'Instellingenscherm.tsx');
   const SCHERM = join(WORTEL, 'app', '(tabs)', 'profiel.tsx');
+  const paneelVan = (bron: string, naam: string): string => {
+    const begin = bron.indexOf(`function ${naam}(`);
+    expect(begin, `${naam} is verdwenen of hernoemd — verhuis deze grendel mee`).toBeGreaterThan(-1);
+    return bron.slice(begin, bron.indexOf('\n}\n', begin));
+  };
 
-  /** Een instelling die je niet zocht toen je wilde uitloggen. */
-  const INSTELLINGEN = [
-    '<TaalInstelling',
-    '<TijdzoneInstelling',
-    '<Meldingen',
-    '<HerinneringInstelling',
-    // QS8-749: `<Ingangen />` draagt de ingangen naar Statistiek, Prestaties en Groepsprofiel. Instellingen
-    // heeft sinds QS8-899 een knop in het menu en geen kaart meer op Profiel.
-    '<Ingangen',
-    '<VieringKeuze',
-  ];
-
-  it('vindt het profielscherm — anders bewaakt de rest hier niets', () => {
-    expect(
-      () => statSync(SCHERM),
-      'app/(tabs)/profiel.tsx is verdwenen of hernoemd — verhuis deze grendel mee',
-    ).not.toThrow();
+  it('Account is een onderdeel, en Profiel toont de lijst met onderdelen', () => {
+    expect(ONDERDEEL_IDS).toContain('account');
+    expect(readFileSync(SCHERM, 'utf8')).toMatch(/<Onderdelenlijst\s*\/>/);
   });
 
-  it('zet het uitlogblok boven élke instelling', () => {
-    const bron = readFileSync(SCHERM, 'utf8');
-    const uitloggen = bron.indexOf('<Uitloggen />');
-
-    expect(uitloggen, 'geen <Uitloggen /> in het profielscherm').toBeGreaterThan(-1);
-
-    const teVroeg = INSTELLINGEN.filter((tag) => {
-      // ⚠️ Met een woordgrens: `<Meldingen` is een voorvoegsel van `<MeldingenIngang` (QS8-777), en die kaart staat
-      //    met opzet bovenaan Profiel en is geen instelling.
-      const plek = bron.search(new RegExp(`${tag}\\b`));
-      return plek > -1 && plek < uitloggen;
-    });
-
-    expect(teVroeg, 'deze instellingen staan vóór de uitlogknop').toEqual([]);
+  it('in Account is uitloggen het eerste blok', () => {
+    const account = paneelVan(readFileSync(PANEEL, 'utf8'), 'AccountPaneel');
+    const blokken = [...account.matchAll(/<([A-Z][A-Za-z]+)/g)].map((m) => m[1]);
+    expect(blokken[0]).toBe('Uitloggen');
   });
 
   /**
    * ⚠️ **De must-allow-helft, en die is hier een domeinregel en geen smaak.**
-   *    Account verwijderen hóórt moeilijk bereikbaar te zijn. Sinds QS8-754 staat het niet meer op Profiel maar
-   *    achter Instellingen, onder Account, ná naam en profielfoto. Zou iemand deze grendel "verbeteren" door het
-   *    naar boven te halen of op Profiel terug te zetten, dan is dat een achteruitgang die niemand opmerkt.
+   *    Account verwijderen hóórt moeilijk bereikbaar te zijn. Het staat niet op Profiel maar achter de rij
+   *    Account, ná uitloggen. Zou iemand het naar boven halen of op Profiel terugzetten, dan is dat een
+   *    achteruitgang die niemand opmerkt.
    */
-  it('laat account verwijderen juist onderaan staan, achter Instellingen', () => {
-    const profiel = readFileSync(SCHERM, 'utf8');
-    expect(profiel).not.toContain('<AccountVerwijderen');
-
-    const paneel = readFileSync(
-      join(WORTEL, 'src', 'schermen', 'instellingen', 'Instellingenscherm.tsx'),
-      'utf8',
-    );
-    const verwijder = paneel.indexOf('<AccountVerwijderen />');
-    expect(verwijder).toBeGreaterThan(paneel.indexOf('<Naamkaart'));
-    expect(verwijder).toBeGreaterThan(paneel.indexOf('<Avatarkaart'));
+  it('laat account verwijderen juist onderaan staan, achter de rij Account', () => {
+    expect(readFileSync(SCHERM, 'utf8')).not.toContain('<AccountVerwijderen');
+    const account = paneelVan(readFileSync(PANEEL, 'utf8'), 'AccountPaneel');
+    expect(account.indexOf('<AccountVerwijderen />')).toBeGreaterThan(account.indexOf('<Uitloggen />'));
+    expect(ONDERDEEL_IDS.at(-1)).toBe('account');
   });
 });

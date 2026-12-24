@@ -1185,11 +1185,12 @@ describe.runIf(rlsTestsConfigured)('Q-TODO besluiten', () => {
     );
 
     it(
-      'de client kan max_points niet schrijven',
+      'de client kan max_points niet schrijven (de kolom bestaat sinds 0433 niet meer)',
       async () => {
         const plafond = await f.alice.db
           .from('goals')
-          .update({ max_points: 9999 })
+          // ⚠️ De kolom staat sinds de uitrol van 0433 niet meer in de typen; deze toets schrijft hem juist met opzet.
+          .update({ max_points: 9999 } as never)
           .eq('id', f.goalId);
         expect(plafond.error).not.toBeNull();
       },
@@ -1347,30 +1348,27 @@ describe.runIf(rlsTestsConfigured)('Q-TODO besluiten', () => {
     );
 
     it(
-      'zijn weekafsluiting blijft staan — anders verdwijnen de reacties van zijn buddy’s',
+      'zijn weekafsluiting gaat mee, met de reactie die zijn buddy eronder schreef',
       async () => {
-        // ⚠️ De zwaarste bevinding van de security-review, en het was echt
-        //    dataverlies zonder misbruik: `week_reviews.user_id` cascadeerde, en
-        //    `week_review_replies.week_review_id` cascadeert daar weer op. Wie
-        //    zijn account opzegde, wiste daarmee de reacties die twee buddy's
-        //    onder zijn weekafsluiting hadden geschreven.
-        const { data } = await adminDb()
+        // ⚠️ **Dit stond hier tot QS8-987 andersom**, op grond van 0035: de
+        //    weekafsluiting bleef naamloos staan zodat de reacties van buddy's
+        //    niet verdwenen. Quinten heeft dat op 22 en 23-12-2026 omgedraaid
+        //    (migratie 0408): "wat zat tegen" kan over gezondheid gaan. De
+        //    grenzen staan in `weekafsluiting-gaat-mee.test.ts`; hier loopt
+        //    dezelfde belofte langs de echte clientweg.
+        const { data, error } = await adminDb()
           .from('week_reviews')
-          .select('id, user_id, did_text')
-          .eq('id', f.daveReviewId)
-          .maybeSingle();
-
-        expect(data).not.toBeNull();
-        expect(data?.user_id).toBeNull();
+          .select('id')
+          .eq('id', f.daveReviewId);
+        expect(error).toBeNull();
+        expect(data).toEqual([]);
 
         const reacties = await adminDb()
           .from('week_review_replies')
-          .select('id, author_id, body')
+          .select('id')
           .eq('week_review_id', f.daveReviewId);
-
-        expect((reacties.data ?? []).length).toBe(1);
-        // De reactie is van bob en die heeft niets verwijderd.
-        expect((reacties.data ?? [])[0]?.author_id).toBe(f.bob.id);
+        expect(reacties.error).toBeNull();
+        expect(reacties.data).toEqual([]);
       },
       TEST_TIMEOUT,
     );

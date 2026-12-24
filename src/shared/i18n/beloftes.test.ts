@@ -99,32 +99,33 @@ const ONZICHTBAARHEID = [
  *    dan moet het scherm dat ook echt afdwingen.
  */
 const TOEGESTAAN: Readonly<Record<string, string>> = {
-  'zichtbaarheid.beschermd_uitleg':
-    'QS8-798, variant B (besluit Quinten 23-11-2026). De zin belooft alleen wat de database in een ' +
-    'beschermde groep dichthoudt: gemiste, doorgeschoven, geannuleerde en vrijgestelde weken ' +
-    '(`weekly_goals_select`, rij 3 in 002; getoetst in `tests/rls/epic13.test.ts`) en je persoonlijke ' +
-    'totaal (`points_ledger` eigenaar-only, A42). Wat wél zichtbaar is staat erbij: lopende en ' +
-    'goedgekeurde weken, en met een klassement (A57, `groep_klassement()`) de in die groep verdiende ' +
-    'punten. De zin is bewust niet gesplitst: hij geldt alleen voor de beschermde keuze en de open ' +
-    'tegenhanger is `zichtbaarheid.open_uitleg`.',
+  'bevestiging.dagzet_terugtrekken.titel':
+    'QS8-956 (0372). Sinds die migratie leest niemand anders een Dagzet zonder gekozen groep: `daily_moves_select` is ' +
+    'eigenaar-only en `groep_dagzetten()` geeft alleen rijen met een `group_id`. Dat varieert niet op ' +
+    '`groups.zichtbaarheid`. Getoetst in `tests/rls/dagzet-in-een-groep.test.ts`.',
+  'dagzet.nog_geen_keuze':
+    'Zelfde reden (QS8-956, 0372): zonder `group_id` leest niemand anders hem, in elke groep.',
+  'dagzet.keuze_laden':
+    'Zelfde reden (QS8-956, 0372): zonder `group_id` leest niemand anders hem, in elke groep.',
+  'dagzet.geen_groep_kan_aan':
+    'Zelfde reden (QS8-956, 0372): zonder `group_id` leest niemand anders hem, in elke groep.',
+  'dagzet.geen_groep':
+    'Zelfde reden (QS8-956, 0372): zonder `group_id` leest niemand anders hem, in elke groep.',
+  'teamdoel.gevoelig':
+    'QS8-977. De zin gaat over een eigen doel zonder koppeling, en de zichtbaarheid van een groep speelt daar niet: ' +
+    '`goals_select` geeft een ander pas leesrecht via `goal_group_links`, en een gevoelig doel krijgt die alleen na een ' +
+    'bevestiging per groep (0368, `tests/rls/doel-deelbevestiging.test.ts`). Geen `_open`-tegenhanger nodig.',
   'belofte.bevestig_wie':
     'QS8-761. De zin gaat over de eigen weekbelofte en is onvoorwaardelijk waar, ook in een open ' +
     'groep: `commitments_select` geeft de begunstigde pas leesrecht vanaf `due` en kijkt niet naar ' +
     '`groups.zichtbaarheid` (rij 61 in 002: beschermd en open geven hetzelfde), en ' +
     '`straffen_bij_uitstelverzoek()` slaat een belofte over (0312). Getoetst met een tweede JWT in ' +
     '`tests/rls/weekbelofte-aangaan.test.ts` (criterium 4). Geen `_open`-tegenhanger nodig.',
-  'prestaties.ingang_uitleg':
-    'QS8-735. De zin gaat over het eigen Prestatiescherm en is onvoorwaardelijk waar, ook in een ' +
-    'open groep: `badges_select` en `xp_grootboek` zijn eigenaar-only (`user_id = auth.uid()`, ' +
-    'geen groepstak), en geen groepscomponent kan het scherm importeren ' +
-    '(`tests/beloftes/prestaties-blijven-voor-jezelf.test.ts`). Er is geen `_open`-tegenhanger ' +
-    'nodig, want er is geen groepsoppervlak dat varieert.',
   'prestaties.privacy':
-    'QS8-735. De zin gaat over het eigen Prestatiescherm en is onvoorwaardelijk waar, ook in een ' +
-    'open groep: `badges_select` en `xp_grootboek` zijn eigenaar-only (`user_id = auth.uid()`, ' +
-    'geen groepstak), en geen groepscomponent kan het scherm importeren ' +
-    '(`tests/beloftes/prestaties-blijven-voor-jezelf.test.ts`). Er is geen `_open`-tegenhanger ' +
-    'nodig, want er is geen groepsoppervlak dat varieert.',
+    'QS8-735, herzien in QS8-957. "Alleen jij" gaat nog over je prestaties: `badges_select` is eigenaar-only, en het delen ' +
+    'dat de zin zelf noemt is `deel_prestatie()`. Niveau en XP vallen er sinds 0370 buiten en staan er met hun uitzondering ' +
+    'bij: `groep_xp()` geeft ze aan een groep waar het lid ja zei. Dat hangt aan het ja en niet aan `groups.zichtbaarheid`, ' +
+    'dus er is geen `_open`-tegenhanger (`tests/rls/groep-xp.test.ts`).',
   'demping.privacy':
     'QS8-752. De zin gaat over de eigen demping en is onvoorwaardelijk waar, ook in een open ' +
     'groep: `groep_demping` heeft vier policies op `user_id = (select auth.uid())` zonder ' +
@@ -160,25 +161,18 @@ const TOEGESTAAN: Readonly<Record<string, string>> = {
     'de zin leunt op `weekly_goals_select` (status <> all(missed, carried, cancelled, excused), ' +
     '0321) en op het persoonlijke totaal (`points_ledger` eigenaar-only, A42); het klassement ' +
     '(A57) staat er als wél zichtbaar bij.',
+  'koppel.uitleg_beschermd_ruim':
+    'QS8-925. Alleen in een beschermde groep met de ruimere standaard, op het nieuw-groepscherm. "Niemand ziet" gaat ' +
+    'over níét koppelen; wat koppelen deelt, staat er daarna bij, en "niet een gemiste week" staat er bewust niet in.',
   'koppel.uitleg_open':
     'De belofte gaat hier over níét koppelen, en die geldt in beide standen. De zin zegt ' +
     'daarna expliciet dat koppelen je weken wél deelt.',
-  'deling.uitleg_beschermd':
-    'Staat op het doelscherm bij één specifieke groep en wordt alleen gekozen als die groep ' +
-    'beschermd is; app/doel/[id].tsx kiest per groep, niet één keer boven de lijst. Een doel ' +
-    'kan in een open én een beschermde groep tegelijk staan. QS8-798: zelfde grendels als ' +
-    '`koppel.uitleg_beschermd` (`weekly_goals_select` 0321, A42, klassement A57).',
   'uitnodiging.uitleg_missen_beschermd':
     'Wordt alleen getoond als de uitnodiging een beschermde groep betreft; ' +
     'app/uitnodiging/[code].tsx kiest op invite_preview().zichtbaarheid. QS8-816: de zin ' +
     'zei "niemand in de groep ziet het", twee regels onder "een reeks die op nul staat, ' +
     'ziet de groep wel" (QS8-798). Nu belooft hij alleen de week zelf ' +
     '(`weekly_goals_select`, 0321) en noemt hij de reeks (A15, `group_visible_streaks`).',
-  'onboarding.stap4.b':
-    'Hier is nog geen groep. De zin noemt de voorwaarde zelf ("in een beschermde groep — ' +
-    'de standaard") in plaats van een belofte te doen die later gebroken wordt. QS8-816: ' +
-    'zelfde reparatie als `uitnodiging.uitleg_missen_beschermd`, want de reeks is ook in ' +
-    'een beschermde groep zichtbaar (A15).',
   'lijst.prive_uitleg':
     '⚠️ **Herschreven op 09-09-2026 toen QS8-381 delen bouwde, en deze test was ' +
     'wat dat afdwong.** De zin luidde *"niemand in je groep ziet je taken. Delen ' +
@@ -189,6 +183,19 @@ const TOEGESTAAN: Readonly<Record<string, string>> = {
     '📏 De grendel eronder is `todo_items_select`, die een groepsgenoot alleen ' +
     'de rijen geeft met `visibility = group` én een `shared_group_id` waar hij ' +
     'lid van is — gemeten met een kaal API-verzoek in `tests/rls/taak-delen.test.ts`.',
+  'lijst.omschrijving_prive':
+    'Staat bij een to-do die je met een teamgroep, een automatisch gevormde groep of een groep die vindbaar is of was deelt (QS8-908). ' +
+    'De database weigert daar het delen van de omschrijving (besluiten 23-12-2026, migratie van QS8-906); ' +
+    'de naad staat in `tests/rls/taakdetails.test.ts`. De taak zelf ziet die groep wel.',
+  'todofoto.strook_uitleg':
+    'QS8-901. De foto en de plek van de speld zijn van de eigenaar en van niemand anders, ook in een ' +
+    'open groep: `todo_fotos_select` en `todo_details_select` toetsen op `user_id = auth.uid()`, en de ' +
+    'emmer `todofotos` is prive (0386). Gemeten met kale verzoeken van een groepsgenoot en een vreemde ' +
+    'in `tests/rls/todofoto.test.ts`.',
+  'todofoto.prive':
+    'Zelfde grendel als `todofoto.strook_uitleg`. De tweede zin gaat over een gedeelde taak: ' +
+    '`todo_items_select` geeft een groepsgenoot de taak, en `todo_details` (met foto en plek) niet. ' +
+    '**Wordt onwaar zodra foto en taak samen gedeeld kunnen worden.**',
   'lijst.deel_uitleg':
     'Staat boven de deelknop en geldt per taak. De belofte is *de rest van je ' +
     'lijst blijft prive*, en die is smaller dan hij lijkt: `todo_items_select` ' +
@@ -209,6 +216,12 @@ const TOEGESTAAN: Readonly<Record<string, string>> = {
     'points_ledger is eigenaar-only (domeinregel 10). De enige uitzondering is ' +
     'groep_klassement() (sinds A57 aan `klassement_aan` en niet meer aan open), en die geeft wat je in díe groep verdiend hebt — ' +
     'geen totaal, geen delta, geen datum, en cycle_missed boekt zonder group_id.',
+  'uitdaging.meld_uitleg':
+    'QS8-948: de schrijver is in alle drie de routes uitgesloten als beoordelaar, en kan niemand anders in de groep ' +
+    'de melding beoordelen, dan gaat hij naar de platformbeheerder. Getoetst in tests/rls/uitdaging-melden.test.ts.',
+  'uitdaging.gemeld':
+    'QS8-948: een melding ziet alleen de beoordelaar (0297), en de gemelde schrijver is daar in beide routes van ' +
+    'uitgesloten. Getoetst in tests/rls/uitdaging-melden.test.ts.',
   'melden.niet_zichtbaar':
     'reports_select geeft de rij aan de melder en aan een beheerder die niet zelf het ' +
     'onderwerp is. De gemelde persoon staat in geen van beide takken. ⚠️ Niet nagemeten in ' +
@@ -335,11 +348,14 @@ describe('wat Beschermd belooft en wat het niet belooft (QS8-798, A57)', () => {
   const GEEN_ZICHTBAARHEIDSTEKST = new Set(['uitnodiging.uitleg_missen_beschermd']);
   const BESCHERMD = [
     'zichtbaarheid.beschermd_uitleg',
+    // QS8-925: de varianten voor een groep met de ruimere standaard vallen onder dezelfde eisen.
+    'zichtbaarheid.beschermd_uitleg_ruim',
+    'koppel.uitleg_beschermd_ruim',
     ...Object.keys(nl).filter((k) => k.endsWith('uitleg_beschermd') && !GEEN_ZICHTBAARHEIDSTEKST.has(k)),
   ] as (keyof typeof nl & keyof typeof en)[];
 
   it('belooft nergens meer "niet je weken" of "niet je punten", in geen enkele sleutel', () => {
-    // Sinds 0077 zijn lopende en goedgekeurde weken leesbaar voor een lid, en sinds A57
+    // Sinds 0077 zijn ingediende en goedgekeurde weken leesbaar voor een lid, en sinds A57
     // (0333) heeft ook een beschermde groep een klassement.
     for (const [taal, catalogus] of [['nl', nl], ['en', en]] as const) {
       for (const [sleutel, zin] of Object.entries(catalogus)) {
@@ -352,6 +368,27 @@ describe('wat Beschermd belooft en wat het niet belooft (QS8-798, A57)', () => {
     }
   });
 
+  it('zegt in elke beschermde tekst dat de groep kan zien of je deze week al iets deed (QS8-927)', () => {
+    // Sinds 0374 (QS8-927) is op de laatste dag van de groepsweek "nog niet" af te lezen van wie ja zei. Een tekst die zwijgt of
+    // "niemand ziet een gemiste week" belooft, is voor dat lid onwaar.
+    for (const sleutel of BESCHERMD) {
+      expect(nl[sleutel], `nl:${sleutel}`).toMatch(/deze week al iets (gedaan|hebt afgevinkt|is afgevinkt)/i);
+      expect(nl[sleutel], `nl:${sleutel}`).not.toMatch(/week ziet niemand|niet een gemiste/i);
+      expect(en[sleutel], `en:${sleutel}`).toMatch(/(done|ticked off or submitted) something this week/i);
+      expect(en[sleutel], `en:${sleutel}`).not.toMatch(/nobody sees a missed|not a missed/i);
+    }
+  });
+
+  it('zegt in elke beschermde tekst dat de groep een adempauze en een weekpas kan zien, en wat die laatste verraadt (QS8-958)', () => {
+    // Verruiming van domeinregel 7: wie een weekpas ziet, weet dat er een week gemist is. Dat staat erbij, of het klopt niet.
+    for (const sleutel of BESCHERMD) {
+      expect(nl[sleutel], `nl:${sleutel}`).toMatch(/adempauze/i);
+      expect(nl[sleutel], `nl:${sleutel}`).toMatch(/na een gemiste week een weekpas is ingezet/i);
+      expect(en[sleutel], `en:${sleutel}`).toMatch(/breather/i);
+      expect(en[sleutel], `en:${sleutel}`).toMatch(/week pass (was used )?after a missed week/i);
+    }
+  });
+
   it('noemt in elke beschermde tekst het klassement, in beide talen', () => {
     for (const sleutel of BESCHERMD) {
       expect(nl[sleutel], `nl:${sleutel}`).toMatch(/klassement/i);
@@ -359,10 +396,10 @@ describe('wat Beschermd belooft en wat het niet belooft (QS8-798, A57)', () => {
     }
   });
 
-  it('noemt in elke beschermde tekst dat lopende en goedgekeurde weken zichtbaar zijn', () => {
+  it('noemt in elke beschermde tekst dat ingediende en bevestigde weken zichtbaar zijn (QS8-1067: bevestigd)', () => {
     for (const sleutel of BESCHERMD) {
-      expect(nl[sleutel], `nl:${sleutel}`).toMatch(/lopende en goedgekeurde weken/i);
-      expect(en[sleutel], `en:${sleutel}`).toMatch(/current and approved weeks/i);
+      expect(nl[sleutel], `nl:${sleutel}`).toMatch(/ingediende en bevestigde weken/i);
+      expect(en[sleutel], `en:${sleutel}`).toMatch(/submitted and confirmed weeks/i);
     }
   });
 
@@ -409,6 +446,34 @@ describe('wat Beschermd belooft en wat het niet belooft (QS8-798, A57)', () => {
     expect(en['uitnodiging.klassement_team']).not.toMatch(/later|turn|admin/i);
   });
 
+  it('zegt bij elke koppeluitleg wanneer de groep je notities en foto\u2019s ziet (QS8-992)', () => {
+    // 0419: `note` en de bewijsfoto zijn voor een groepsgenoot alleen leesbaar zolang de week `pending` is.
+    const sleutels = [
+      'koppel.uitleg_beschermd',
+      'koppel.uitleg_open',
+      'deling.uitleg_beschermd',
+      'deling.uitleg_open',
+    ] as const;
+    for (const sleutel of sleutels) {
+      expect(nl[sleutel], `nl:${sleutel}`).toContain(
+        'Je notities en foto\u2019s alleen zolang een week op een oordeel wacht, of als je er zelf een deelt.',
+      );
+      expect(en[sleutel], `en:${sleutel}`).toContain(
+        'Your notes and photos only while a week is waiting for a verdict, or when you share one yourself.',
+      );
+    }
+  });
+
+  it('belooft in geen enkele sleutel dat de groep je notities nooit ziet (QS8-992)', () => {
+    for (const [taal, catalogus] of [['nl', nl], ['en', en]] as const) {
+      for (const [sleutel, zin] of Object.entries(catalogus)) {
+        expect(zin, `${taal}:${sleutel}`).not.toMatch(
+          /niet je notities|je notities[^.]{0,60}(blijven|blijft) van jou|not your notes|your notes[^.]{0,60}stays? (yours|private)/i,
+        );
+      }
+    }
+  });
+
   it('houdt de persoonlijke totaaltelling privé en zegt dat ook', () => {
     for (const sleutel of BESCHERMD) {
       expect(nl[sleutel], `nl:${sleutel}`).toMatch(/persoonlijke (puntentotaal|totaal)/i);
@@ -435,19 +500,42 @@ describe('een gemiste week in een beschermde groep: de week niet, de reeks wel (
   // de anderen het wél zien en blijft erbuiten.
   const missenZinnen = (catalogus: Record<string, string>, begin: RegExp) =>
     Object.entries(catalogus).filter(
-      ([sleutel, zin]) => begin.test(zin) && !sleutel.endsWith('_open') && /punt|point/i.test(zin),
+      // `_ruim` blijft er net als `_open` buiten: daar ziet de groep het wél (QS8-925), en dat staat hieronder apart.
+      ([sleutel, zin]) =>
+        begin.test(zin) && !sleutel.endsWith('_open') && !sleutel.endsWith('_ruim') && /punt|point/i.test(zin),
     );
   const NL = missenZinnen(nl, /^Een week missen/);
   const EN = missenZinnen(en, /^Missing a week/);
 
-  it('vindt de uitnodiging en de onboarding, in beide talen', () => {
-    // Een filter dat niets meer vindt, is een toets die niets meer toetst.
+  it('vindt de uitnodiging, in beide talen', () => {
+    // Een filter dat niets meer vindt, is een toets die niets meer toetst. De groepskaart begint sinds Quintens zin
+    // van 24-12-2026 niet meer met "Een week missen" en heeft hieronder een eigen toets.
     for (const lijst of [NL, EN]) {
-      expect(lijst.map(([s]) => s).sort()).toEqual([
-        'onboarding.stap4.b',
-        'uitnodiging.uitleg_missen_beschermd',
-      ]);
+      expect(lijst.map(([s]) => s).sort()).toEqual(['uitnodiging.uitleg_missen_beschermd']);
     }
+  });
+
+  it('staat op de groepskaart met de door Quinten gekozen zin (24-12-2026, QS8-1063)', () => {
+    // De kaart gaat over elke groep. Ze noemt wat de groep ziet en belooft niet dat niemand iets merkt.
+    expect(nl['groepen.uitleg_ziet']).toBe(
+      'Je groep ziet je voortgang en je reeks, nooit je gemiste weekdoel. Een afspraak die je zelf aan de groep hangt, ziet ze pas als die aan de beurt is.',
+    );
+    expect(en['groepen.uitleg_ziet']).toMatch(/progress and your streak, never a weekly goal you missed/);
+    expect(en['groepen.uitleg_ziet']).toMatch(/agreement/);
+    expect(`${nl['groepen.uitleg_ziet']} ${en['groepen.uitleg_ziet']}`).not.toMatch(/niemand|nobody|no one/i);
+  });
+
+  it('zegt in een groep met de ruimere standaard juist dat de groep het ziet (QS8-925)', () => {
+    expect(nl['toestemming.standaard_missen_ruim']).toMatch(/gaan wel zien/i);
+    expect(nl['toestemming.standaard_missen_ruim']).not.toMatch(/ziet de week niet|niemand/i);
+    expect(en['toestemming.standaard_missen_ruim']).toMatch(/will see whether/i);
+    expect(en['toestemming.standaard_missen_ruim']).not.toMatch(/does not see|doesn't see|nobody|no one/i);
+  });
+
+  it('zegt in de toestemmingsvraag welke XP niet meetelt (QS8-957, V9)', () => {
+    // `groep_xp()` laat XP uit teamdoelen weg (0376); zonder deze zin is "al je doelen" onwaar.
+    expect(nl['toestemming.punt_reeks']).toMatch(/al je doelen mee.*Teamdoelen van je werk tellen daar niet mee/);
+    expect(en['toestemming.punt_reeks']).toMatch(/all your goals.*Team goals from your work don't count there/);
   });
 
   it('belooft nergens dat niemand een gemiste week opmerkt', () => {
@@ -461,17 +549,17 @@ describe('een gemiste week in een beschermde groep: de week niet, de reeks wel (
       expect(zin, `nl:${sleutel}`).toMatch(/je reeks opnieuw begint/i);
     }
     for (const [sleutel, zin] of EN) {
-      expect(zin, `en:${sleutel}`).toMatch(/does not see the (missed )?week/i);
+      expect(zin, `en:${sleutel}`).toMatch(/(does not|doesn't) see the (missed )?week/i);
       expect(zin, `en:${sleutel}`).toMatch(/your streak starts (over|again)/i);
     }
   });
 
   it('staat met de door Quinten gekozen zin in de uitnodiging (23-11-2026)', () => {
     expect(nl['uitnodiging.uitleg_missen_beschermd']).toBe(
-      'Een week missen kost een punt en verder niets. De groep ziet de week niet, alleen dat je reeks opnieuw begint.',
+      'Een week missen kost een punt en verder niets. De groep ziet de week niet, alleen dat je reeks opnieuw begint, tenzij je later zelf kiest om meer met je groep te delen.',
     );
     expect(en['uitnodiging.uitleg_missen_beschermd']).toBe(
-      'Missing a week costs one point and nothing else. The group does not see the missed week, only that your streak starts again.',
+      "Missing a week costs one point and nothing else. The group doesn't see the missed week, only that your streak starts again, unless you later choose to share more with your group.",
     );
   });
 });
@@ -489,5 +577,16 @@ describe('de bevestiging bij het zoeken van buddy’s (QS8-233, security-review 
   it('belooft niet dat een verbroken reeks onzichtbaar is', () => {
     expect(nl['buddyzoek.bevestig_bescherming']).not.toMatch(/verbroken reeks/i);
     expect(en['buddyzoek.bevestig_bescherming']).not.toMatch(/broken streak/i);
+  });
+});
+
+describe('de melding "te druk" op een uitnodiging (QS8-975, 0417)', () => {
+  // ⚠️ De teller is van de gebruiker en niet van de link: alleen wie zelf boven de 60 per uur zit leest dit.
+  //    Dat `fetchUitnodiging()` precies deze sleutel gebruikt, toetst `uitnodiging-limiet.test.ts`.
+  it('legt het bij de lezer en niet bij de uitnodiging, en zegt dat de link geldig blijft', () => {
+    expect(nl['groep.uitnodiging_te_druk']).toMatch(/^Je hebt het afgelopen uur te veel uitnodigingen geopend\./);
+    expect(en['groep.uitnodiging_te_druk']).toMatch(/^You have opened too many invitations in the past hour\./);
+    expect(nl['groep.uitnodiging_te_druk']).toMatch(/link blijft gewoon geldig/);
+    expect(en['groep.uitnodiging_te_druk']).toMatch(/link is still valid/);
   });
 });

@@ -3,11 +3,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import {
+  aiFoutmelding,
   fetchJob,
   haalbaarheidUit,
   mijlpalenUit,
+  startAlsHijWacht,
   vraagMijlpalen,
-  werkJobAf,
+  type DoelToestemming,
   type VoorstelMijlpaal,
 } from '@/modules/ai';
 import { useProfiel, useSession } from '@/modules/auth';
@@ -29,6 +31,7 @@ import {
   type Interviewvulling,
   type ProfielContextVeld,
 } from '@/modules/goals';
+import { AiPoort } from '@/schermen/doel';
 import { opmaaktaal, t, tAantal } from '@/shared/i18n';
 import { toonDatum } from '@/shared/time';
 import { space } from '@/shared/theme';
@@ -44,6 +47,8 @@ import {
   Subheading,
   Wachtbalk,
   Sectie,
+  Toelichting,
+  knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -223,7 +228,7 @@ export default function Doelcoach() {
           <View style={styles.blokken}>
             <Card nested>
               <Subheading>{d.title}</Subheading>
-              <Body muted>{t('coach.zes_vragen')}</Body>
+              <Toelichting onderwerp={t('coach.laten_voorstellen')} tekst={t('coach.zes_vragen')} />
               <Caption>{t('coach.alleen_voor_jou')}</Caption>
             </Card>
 
@@ -356,14 +361,14 @@ function Interview({
         </Button>
       </View>
 
-      <Caption>{t('coach.bewaren_niet_nodig')}</Caption>
+      <Toelichting onderwerp={t('coach.bewaren')} tekst={t('coach.bewaren_niet_nodig')} />
     </Card>
   );
 }
 
 type Stand =
   | { fase: 'rust' }
-  | { fase: 'bezig'; jobId: string }
+  | { fase: 'bezig' }
   | { fase: 'klaar'; voorstellen: readonly VoorstelMijlpaal[]; haalbaarheid: string | null }
   | { fase: 'mislukt'; melding: string };
 
@@ -447,7 +452,7 @@ function Genereren({
       if (job.status === 'failed') {
         setStand({
           fase: 'mislukt',
-          melding: job.error ?? t('coach.vastgelopen'),
+          melding: aiFoutmelding(job.error),
         });
         return;
       }
@@ -459,42 +464,36 @@ function Genereren({
     });
   }, []);
 
-  async function start(nieuweRonde = ronde) {
-    setStand({ fase: 'rust' });
+  async function start(toestemming: DoelToestemming) {
+    setStand({ fase: 'bezig' });
 
     const aanvraag = await vraagMijlpalen(doel.id, {
       doel: doel.title,
       streefdatum: doel.target_date,
-      ...(nieuweRonde === 0 ? {} : { poging: nieuweRonde }),
+      ...(ronde === 0 ? {} : { poging: ronde }),
       // ⚠️ Alleen ingevulde antwoorden. Een `null` meesturen zegt de coach
       //    niets, en het verandert wél de cachesleutel.
       ...(heeftAntwoorden(antwoorden) ? { interview: schoon(antwoorden) } : {}),
-    });
+    }, toestemming);
 
     if (!aanvraag.ok) {
       setStand({ fase: 'mislukt', melding: aanvraag.melding });
       return;
     }
 
-    setStand({ fase: 'bezig', jobId: aanvraag.waarde.jobId });
-
-    // Een hergebruikte job is al klaar; afwerken zou hem afwijzen met
-    // `job_is_done`. Meteen gaan kijken dus.
-    if (!aanvraag.waarde.hergebruikt) {
-      // ⚠️ **Een mislukte aanroep is geen mislukte job, en opgeven is hier de
-      //    duurste fout die er is.** De kop hierboven legt uit dat een verbroken
-      //    verbinding de job gewoon laat doorlopen en dat je hem daarom bevraagt
-      //    — tot 28-08 zette deze tak precies die redding uit. De client brak
-      //    bovendien élke call af na vijftien seconden terwijl er twintig nodig
-      //    zijn (gerepareerd in `src/lib/supabase.ts`), dus dit was het normale
-      //    pad en niet het randgeval.
-      //
-      //    Gevolg was: "Het lukte niet" op een job die op `done` staat, de
-      //    gebruiker drukt op Opnieuw, en dat is een tweede Anthropic-call en
-      //    een tweede plek uit zijn dagquotum voor een antwoord dat al betaald
-      //    en opgeslagen is. `kijk()` onderscheidt `done` van `failed` zelf.
-      await werkJobAf(aanvraag.waarde.jobId);
-    }
+    // ⚠️ **Een mislukte aanroep is geen mislukte job, en opgeven is hier de
+    //    duurste fout die er is.** De kop hierboven legt uit dat een verbroken
+    //    verbinding de job gewoon laat doorlopen en dat je hem daarom bevraagt
+    //    — tot 28-08 zette deze tak precies die redding uit. De client brak
+    //    bovendien élke call af na vijftien seconden terwijl er twintig nodig
+    //    zijn (gerepareerd in `src/lib/supabase.ts`), dus dit was het normale
+    //    pad en niet het randgeval.
+    //
+    //    Gevolg was: "Het lukte niet" op een job die op `done` staat, de
+    //    gebruiker drukt op Opnieuw, en dat is een tweede Anthropic-call en
+    //    een tweede plek uit zijn dagquotum voor een antwoord dat al betaald
+    //    en opgeslagen is. `kijk()` onderscheidt `done` van `failed` zelf.
+    await startAlsHijWacht(aanvraag.waarde);
 
     void kijk(aanvraag.waarde.jobId);
   }
@@ -571,7 +570,7 @@ function Genereren({
               <Button variant="stil" block onPress={onKlaar}>
                 {t('wachten.liever_zelf')}
               </Button>
-              <Caption>{t('wachten.liever_zelf_uitleg')}</Caption>
+              <Toelichting onderwerp={t('wachten.liever_zelf')} tekst={t('wachten.liever_zelf_uitleg')} />
             </>
           }
         />
@@ -594,7 +593,7 @@ function Genereren({
           <Button variant="primair" onPress={onKlaar}>
             {t('coach.zelf_toevoegen')}
           </Button>
-          <Pictogramknop glyph="refresh" accessibilityLabel={t('coach.opnieuw')} onPress={() => void start()} />
+          <Pictogramknop glyph="refresh" accessibilityLabel={t('coach.opnieuw')} onPress={() => setStand({ fase: 'rust' })} />
         </View>
       </Card>
     );
@@ -617,11 +616,11 @@ function Genereren({
           <Card>
             <Subheading>{t('coach.bedenking')}</Subheading>
             <Body muted>{stand.haalbaarheid}</Body>
-            <Caption>{t('coach.bedenking_uitleg')}</Caption>
+            <Toelichting onderwerp={t('coach.bedenking')} tekst={t('coach.bedenking_uitleg')} />
           </Card>
         )}
 
-        <Body muted>{t('coach.neem_over')}</Body>
+        <Toelichting onderwerp={t('coach.laten_voorstellen')} tekst={t('coach.neem_over')} />
 
         <View style={styles.voorstellen}>
           {stand.voorstellen.map((voorstel, i) => (
@@ -653,9 +652,9 @@ function Genereren({
             variant="stil"
             disabled={overnemen}
             onPress={() => {
-              const volgende = ronde + 1;
-              setRonde(volgende);
-              void start(volgende);
+              // Terug naar de poort: elke aanvraag vraagt het opnieuw (QS8-974).
+              setRonde(ronde + 1);
+              setStand({ fase: 'rust' });
             }}
           >
             {t('coach.opnieuw')}
@@ -676,19 +675,23 @@ function Genereren({
           <Caption danger>{t('coach.al_mijlpalen')}</Caption>
         ) : null}
 
-        <Caption>{t('coach.poging_telt')}</Caption>
+        <Toelichting onderwerp={t('coach.laten_voorstellen')} tekst={t('coach.poging_telt')} />
       </Card>
     );
   }
 
   return (
     <Card nested>
-      <Sectie kop={t('coach.laten_voorstellen')} hulp={t('coach.wat_hij_doet')}>
-        <Caption>{t('coach.tien_per_dag')}</Caption>
+      <Sectie kop={t('coach.laten_voorstellen')} toelichting={t('coach.wat_hij_doet')}>
+        <Toelichting onderwerp={t('coach.laten_voorstellen')} tekst={t('coach.tien_per_dag')} />
 
-        <Button variant="primair" onPress={() => void start()}>
-          {t('coach.genereer')}
-        </Button>
+        <AiPoort
+          doel={doel}
+          knop={t('coach.genereer')}
+          uitleg={t('aipoort.coach')}
+          onStart={(toestemming) => void start(toestemming)}
+          onZelf={onKlaar}
+        />
       </Sectie>
     </Card>
   );
@@ -710,7 +713,8 @@ function schoon(antwoorden: InterviewInvoer): Record<string, unknown> {
 
 const styles = StyleSheet.create({
   blokken: { gap: space.blokGap + 3 },
-  knoppen: { flexDirection: 'row', flexWrap: 'wrap', gap: space.blokGap - 3, alignItems: 'center' },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  knoppen: knoppenrij,
   voorstellen: { gap: space.blokGap - 4 },
   voorstel: { gap: 2 },
 });

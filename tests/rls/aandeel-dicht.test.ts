@@ -138,7 +138,7 @@ describe.runIf(rlsTestsConfigured)('een aandeel blijft van zijn eigenaar (QS8-66
 
     const td = await rpc(bert, 'maak_teamdoel', { p_group_id: team, p_titel: 'Kwartaal', p_streefdatum: streefdatum(90) });
     const teamdoel = (td.data as { team_goal_id: string }).team_goal_id;
-    const a = await rpc(bert, 'neem_aandeel', { p_team_goal_id: teamdoel });
+    const a = await rpc(bert, 'neem_aandeel', { p_team_goal_id: teamdoel, p_antwoord: 'nee' });
     expect(uitkomst(a)).toBe('ok');
     aandeel = (a.data as { goal_id: string }).goal_id;
 
@@ -156,6 +156,8 @@ describe.runIf(rlsTestsConfigured)('een aandeel blijft van zijn eigenaar (QS8-66
         .insert({ goal_id: doel, title: 'Stap', order_index: 1 } as never);
       expect(error).toBeNull();
     }
+    // ⚠️ Sinds 0435 (QS8-1049) laat een nieuwe mijlpaal "nee" vervallen. Een onbeantwoord doel telt sinds 0436 niet meer
+    //    mee (besluit Quinten 23-12-2026 (1)), dus het profiel blijft gevuld zonder opnieuw te antwoorden: dat is de naad.
     gemistAandeel = await weekdoel(aandeel, 'Gemist aandeel', 'missed', 1);
     gemistGewoon = await weekdoel(gewoon, 'Gemist gewoon', 'missed', 1);
   }, SETUP_TIMEOUT);
@@ -190,6 +192,16 @@ describe.runIf(rlsTestsConfigured)('een aandeel blijft van zijn eigenaar (QS8-66
     expect(await tel(bert, 'milestones', 'goal_id', aandeel)).toBe(1);
   }, TEST_TIMEOUT);
 
+  it('ziet het aandeel ook niet op het profiel, en de eigenaar wel (QS8-1052, review K1)', async () => {
+    // ⚠️ `profiel_doelen_van_lid()` is sinds 0436 DEFINER: hij erft het aandeel-slot via `shares_group_with_goal()`.
+    //    Zonder die regel gaf hij de titel en de mijlpaaltellers van het aandeel terug (gemeten in de review).
+    const kijk = async (wie: TestUser) =>
+      ((await rpc(wie, 'profiel_doelen_van_lid', { p_user: bert.id })).data as { goal_id: string }[]).map((r) => r.goal_id);
+    expect(await kijk(cleo)).toEqual([gewoon]);
+    expect(await kijk(anna), 'de beheerder van de organisatie zit niet in de teamgroep').toEqual([]);
+    expect((await kijk(bert)).sort()).toEqual([aandeel, gewoon].sort());
+  }, TEST_TIMEOUT);
+
   it('ziet een gemist aandeel niet, ook niet in een open teamgroep (6f)', async () => {
     expect(await tel(cleo, 'weekly_goals', 'id', gemistAandeel)).toBe(0);
     expect(await tel(anna, 'weekly_goals', 'id', gemistAandeel)).toBe(0);
@@ -203,6 +215,7 @@ describe.runIf(rlsTestsConfigured)('een aandeel blijft van zijn eigenaar (QS8-66
   }, TEST_TIMEOUT);
 
   let wachtend: string;
+  let ingediend: string;
 
   it('ziet een wachtende voltooiing en kan hem goedkeuren (besluit 5)', async () => {
     const week = await weekdoel(aandeel, 'Klaar om goed te keuren', undefined, 0);
@@ -220,6 +233,7 @@ describe.runIf(rlsTestsConfigured)('een aandeel blijft van zijn eigenaar (QS8-66
     expect(error).toBeNull();
     wachtend = week;
     const completion = (c as { id: string }).id;
+    ingediend = completion;
 
     // Het venster: precies dit weekdoel, zijn voltooiing en de rij van het doel.
     expect(await tel(cleo, 'weekly_goals', 'id', week)).toBe(1);
@@ -239,6 +253,11 @@ describe.runIf(rlsTestsConfigured)('een aandeel blijft van zijn eigenaar (QS8-66
 
     const { data: rij } = await cleo.db.rpc('openstaande_beoordelingen', { p_limit: 20 });
     expect((rij as { completion_id: string }[]).map((r) => r.completion_id)).toContain(completion);
+    // ⚠️ De teamtak van `mag_bewijs_zien()` (0419): een teamgenoot beoordeelt, en
+    //    ziet daarbij de notitie.
+    expect(
+      (rij as { completion_id: string; note: string | null }[]).find((r) => r.completion_id === completion)?.note,
+    ).toBe('Gedaan');
 
     const g = await cleo.db.from('completion_approvals').insert({
       completion_id: completion,
@@ -254,6 +273,8 @@ describe.runIf(rlsTestsConfigured)('een aandeel blijft van zijn eigenaar (QS8-66
     const { data } = await adminDb().from('weekly_goals').select('status').eq('id', wachtend).single();
     expect((data as { status: string }).status).toBe('approved');
     expect(await tel(cleo, 'weekly_goals', 'id', wachtend)).toBe(0);
+    const bewijs = await rpc(cleo, 'voltooiing_bewijs', { p_completion_id: ingediend });
+    expect(bewijs.data).toEqual([]);
     expect(await tel(cleo, 'goals', 'id', aandeel)).toBe(0);
   }, TEST_TIMEOUT);
 

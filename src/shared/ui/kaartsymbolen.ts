@@ -1,4 +1,3 @@
-import type { Sleutel } from '../i18n';
 import type { Symbooltoon } from '../theme';
 
 /**
@@ -26,6 +25,7 @@ export const KAARTSYMBOLEN = {
   klassement: { glyph: 'trophy-outline', toon: 'merk' },
   helden: { glyph: 'shield-star-outline', toon: 'blauw' },
   gesprek: { glyph: 'chat-outline', toon: 'blauw' },
+  takenVanDeGroep: { glyph: 'format-list-checks', toon: 'blauw' },
   teamdoelen: { glyph: 'bullseye-arrow', toon: 'groen' },
   meerTijd: { glyph: 'calendar-question', toon: 'oranje' },
   doelDelen: { glyph: 'share-variant-outline', toon: 'merk' },
@@ -81,25 +81,3 @@ export const LEEGSYMBOLEN = {
 } as const satisfies Readonly<Record<string, { readonly glyph: string; readonly toon: Symbooltoon }>>;
 
 export type Leegsymbool = keyof typeof LEEGSYMBOLEN;
-
-/**
- * Het symbool bij elke bestemming van het menu — QS8-997, uit dezelfde tabel van Quinten.
- *
- * ⚠️ De kleur wijst een bestemming aan en zegt niets over een stand: welke pagina je open hebt blijft de rand, de
- *    achtergrond en het vette label, en dat er iets wacht blijft de stip.
- */
-const MENUSYMBOLEN = {
-  'tab.vandaag': { glyph: 'white-balance-sunny', toon: 'merk' },
-  'tab.doelen': { glyph: 'bullseye-arrow', toon: 'groen' },
-  'tab.groep': { glyph: 'account-group-outline', toon: 'blauw' },
-  'tab.lijst': { glyph: 'format-list-checks', toon: 'blauw' },
-  'tab.profiel': { glyph: 'account-circle-outline', toon: 'merk' },
-  'tab.instellingen': { glyph: 'cog-outline', toon: 'grijs' },
-} as const satisfies Partial<Record<Sleutel, { readonly glyph: string; readonly toon: Symbooltoon }>>;
-
-type Menusymbool = (typeof MENUSYMBOLEN)[keyof typeof MENUSYMBOLEN];
-
-/** `undefined` op een scherm dat bij geen bestemming hoort: de kop heet dan "Menu" en krijgt geen rondje. */
-export function menusymbool(sleutel: Sleutel): Menusymbool | undefined {
-  return (MENUSYMBOLEN as Partial<Record<Sleutel, Menusymbool>>)[sleutel];
-}

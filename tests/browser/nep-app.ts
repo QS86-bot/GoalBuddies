@@ -7,10 +7,13 @@ import { htaccessInhoud } from '../../scripts/deploy-web.mjs';
 import { beantwoord } from '../../scripts/htaccess-routering.mjs';
 import { bouwIsOuderDanBron } from '../../scripts/prerender-controle.mjs';
 
+import { dsnReden } from './dsn';
+
 /**
  * De echte webexport met een nagebootste Supabase erachter, voor een browsertest — QS8-950.
  *
- * Er gaat geen enkel verzoek de machine uit en de sessie is verzonnen. Zonder verse
+ * Verzoeken naar buiten worden afgebroken en de sessie is verzonnen. Die onderschepping is niet waterdicht
+ * (QS8-1057), daarom laadt geen test een export met een Sentry-DSN. Zonder verse
  * export meet een test niets en zegt hij dat; met zijn omgevingsvariabele gezet werpt
  * hij dan, zodat een run die beweert te meten niet stil kan overslaan.
  *
@@ -37,8 +40,9 @@ interface Route { request: () => Verzoek; continue: () => Promise<void>; fulfill
 interface Plek { filter: (o: { visible: boolean }) => Plek; first: () => Plek; last: () => Plek; click: (o?: { timeout?: number }) => Promise<void>; count: () => Promise<number>; waitFor: (o: { timeout: number }) => Promise<void> }
 export interface Pagina {
   goto: (url: string, o?: { waitUntil?: string }) => Promise<unknown>;
+  url: () => string;
   getByText: (t: string, o?: { exact: boolean }) => Plek;
-  getByRole: (rol: 'button' | 'progressbar', o?: { name: string; exact: boolean }) => Plek;
+  getByRole: (rol: 'button' | 'progressbar' | 'link', o?: { name: string; exact: boolean }) => Plek;
   screenshot: (o: { path: string }) => Promise<unknown>;
   waitForTimeout: (ms: number) => Promise<void>;
   evaluate: <A, R>(f: (a: A) => R, arg: A) => Promise<R>;
@@ -65,6 +69,7 @@ export function zoekExport(variabele: string, genoemd: string | undefined): stri
     statSync(join(map, 'index.html'));
     const achterstand = bouwIsOuderDanBron(map);
     if (achterstand > 0) reden = `de export is ${Math.round(achterstand / 1000)} s ouder dan app/ of src/; bouw opnieuw`;
+    reden ??= dsnReden(map);
   } catch {
     reden = 'geen export (bouw met `npm run build`)';
   }
@@ -138,7 +143,57 @@ function rijenVoor(url: string, wie: string): unknown[] {
     return [{ group_id: ANDER, group_name: 'GROEP-UIT-DE-LINK', member_count: 1, huddle_day: 1, zichtbaarheid: 'beschermd', detailed: true, members: [] }];
   }
   if (!isProfiel(url)) return [];
-  return [{ id: wie, display_name: `NAAM-${letter(wie)}`, avatar_url: null, tz: 'Europe/Amsterdam', week_start_day: 1, locale: 'nl', created_at: '2026-01-01T00:00:00Z', onboarded_at: '2026-01-01T00:00:00Z', wants_own_goal: true }];
+  return [nepprofiel(wie)];
+}
+
+/**
+ * Het profiel van een nagebootst account, met **elke kolom** van de view `mijn_profiel` — QS8-1033.
+ *
+ * ⚠️ **Een ontbrekende sleutel is iets anders dan een lege kolom.** De echte view geeft elke kolom terug, ook als
+ *    hij leeg is: dan staat er `null`. Een nepprofiel dat een kolom weglaat, geeft `undefined`, en dat kan een
+ *    echte gebruiker nooit krijgen. 📏 Zo viel `/instellingen/meldingen` om met alleen deze nagebootste sessie:
+ *    `tijdVoorInvoer(undefined)` gooide, en de app landde op Vandaag, terwijl hij met een echte profielrij bleef
+ *    staan. `tests/beloftes/nepprofiel.test.ts` legt de sleutels hiervan naast de kolomlijst van de laatste migratie
+ *    die `mijn_profiel` definieert, en wordt rood zodra er een kolom bij komt die hier ontbreekt.
+ *
+ *    De waarden zijn die van een account dat net de onboarding af heeft: wat de database als standaard zet, en
+ *    `null` waar niets ingevuld is.
+ */
+export function nepprofiel(wie: string): Record<string, unknown> {
+  return {
+    id: wie,
+    display_name: `NAAM-${letter(wie)}`,
+    avatar_url: null,
+    week_start_day: 1,
+    tz: 'Europe/Amsterdam',
+    reminder_time: null,
+    reminder_enabled: true,
+    reminder_tone: 'gentle',
+    share_moves_by_default: false,
+    created_at: '2026-01-01T00:00:00Z',
+    updated_at: '2026-01-01T00:00:00Z',
+    onboarded_at: '2026-01-01T00:00:00Z',
+    wants_own_goal: true,
+    locale: 'nl',
+    focus_areas: null,
+    minutes_per_day: null,
+    when_i_do_it: null,
+    what_breaks_it: null,
+    notify_approval_request: true,
+    notify_approval_received: true,
+    notify_cycle_summary: true,
+    notify_commitment_witness: true,
+    quiet_from: null,
+    quiet_to: null,
+    vindbaar: false,
+    platform_beheerder: false,
+    notify_group_digest: false,
+    // Batch M: meldingsrust (0379, QS8-933) en de por-push (0380, QS8-976), met hun standaardwaarde.
+    meldingsrust: 'direct',
+    notify_por: false,
+    feeling: null,
+    feeling_own: null,
+  };
 }
 
 export function isProfiel(url: string): boolean {

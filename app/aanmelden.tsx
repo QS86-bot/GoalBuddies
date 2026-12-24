@@ -11,13 +11,14 @@ import {
   signUpWithEmail,
   type Aanmeldmodus,
   type OAuthProvider,
+  VERGETEN_PAD,
 } from '@/modules/auth';
 import { clientEnv } from '@/lib/env';
-import { bewaarWerkcode } from '@/modules/organisaties';
+import { proefplanSleutel } from '@/modules/goals';
 import { t } from '@/shared/i18n';
-import { space } from '@/shared/theme';
-import { Body, Button, Caption, Card, Field, Screen, Subheading, Sectie } from '@/shared/ui';
+import { Body, Button, Caption, Card, Field, Screen, Subheading, Sectie, knoppenrij, Knoppenrij } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
+import { Inboxstand, Werkingang } from '@/schermen/aanmelden';
 
 /**
  * Aanmelden en inloggen. Eén scherm, want twee schermen betekent dat iemand op
@@ -45,17 +46,17 @@ export default function Aanmelden() {
   const [wachtwoord, setWachtwoord] = useState('');
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<{ melding: string; veld?: 'email' | 'wachtwoord' } | null>(null);
-  const [gelukt, setGelukt] = useState<string | null>(null);
+  // Het adres waar de bevestigingslink heen ging; dan staat de inboxstand er in plaats van het formulier.
+  const [inbox, setInbox] = useState<string | null>(null);
   // Leeg zolang de Google-provider uitstaat (QS8-25): zie `oauth-aanbod.ts`.
   const providers = oauthProviders(clientEnv().oauthGoogle);
 
   async function verzend() {
     setBezig(true);
     setFout(null);
-    setGelukt(null);
 
     const uitkomst = nieuw
-      ? await signUpWithEmail({ email, wachtwoord })
+      ? await signUpWithEmail({ email, wachtwoord }, proefplanSleutel())
       : await signInWithEmail({ email, wachtwoord });
 
     if (!uitkomst.ok) {
@@ -63,10 +64,10 @@ export default function Aanmelden() {
         melding: uitkomst.melding,
         ...(uitkomst.veld === undefined ? {} : { veld: uitkomst.veld }),
       });
-    } else if (nieuw) {
+    } else if ('bevestigen' in uitkomst && uitkomst.bevestigen) {
       // Staat e-mailbevestiging aan, dan is er nog geen sessie en gebeurt er
       // zichtbaar niets. Dat moet je zeggen, anders lijkt de knop stuk.
-      setGelukt(t('auth.bevestig_inbox'));
+      setInbox(email.trim());
     }
 
     setBezig(false);
@@ -78,12 +79,23 @@ export default function Aanmelden() {
     if (!uitkomst.ok) setFout({ melding: uitkomst.melding });
   }
 
+  if (inbox !== null) return <Inboxstand email={inbox} onAnderAdres={() => setInbox(null)} />;
+
   return (
     <Screen
       title={nieuw ? t('aanmelden.titel_nieuw') : t('aanmelden.titel_terug')}
       eyebrow={t('aanmelden.eyebrow')}
+      terug={{ naar: '/welkom' }}
     >
-      <Body muted>{t('aanmelden.positionering')}</Body>
+      {proefplanSleutel() === null ? (
+        <Body muted>{t('aanmelden.positionering')}</Body>
+      ) : (
+        <Card nested>
+          <Sectie kop={t('proefplan.aanmelden_kop')}>
+            <Body muted>{t('proefplan.aanmelden_tekst')}</Body>
+          </Sectie>
+        </Card>
+      )}
 
       <Card>
         <Field
@@ -112,30 +124,36 @@ export default function Aanmelden() {
         />
 
         {fout && fout.veld === undefined ? <Caption danger>{fout.melding}</Caption> : null}
-        {gelukt === null ? null : <Caption muted={false}>{gelukt}</Caption>}
 
-        <Button variant="primair" block busy={bezig} onPress={() => void verzend()}>
-          {nieuw ? t('aanmelden.knop_nieuw') : t('aanmelden.knop_inloggen')}
-        </Button>
+        <Knoppenrij>
+          <Button variant="primair" busy={bezig} onPress={() => void verzend()}>
+            {nieuw ? t('aanmelden.knop_nieuw') : t('aanmelden.knop_inloggen')}
+          </Button>
 
-        <Button
-          variant="stil"
-          block
-          onPress={() => {
-            setModus(andereModus);
-            setFout(null);
-            setGelukt(null);
-          }}
-        >
-          {nieuw ? t('aanmelden.heb_al_account') : t('aanmelden.ben_nieuw')}
-        </Button>
+          {nieuw ? null : (
+            // QS8-1059: alleen in de inlogmodus, want wie een account maakt heeft nog geen wachtwoord om te vergeten.
+            <Button variant="stil" onPress={() => router.push(VERGETEN_PAD)}>
+              {t('auth.herstel.vergeten_link')}
+            </Button>
+          )}
+
+          <Button
+            variant="stil"
+            onPress={() => {
+              setModus(andereModus);
+              setFout(null);
+            }}
+          >
+            {nieuw ? t('aanmelden.heb_al_account') : t('aanmelden.ben_nieuw')}
+          </Button>
+        </Knoppenrij>
       </Card>
 
       <Button variant="stil" block onPress={() => router.push('/proefplan')}>
         {t('aanmelden.proef_ingang')}
       </Button>
 
-      <WerkIngang />
+      <Werkingang />
 
       {providers.length === 0 ? null : (
         <Card nested>
@@ -159,42 +177,7 @@ export default function Aanmelden() {
   );
 }
 
-/**
- * De tweede ingang, "Ik kom via mijn werk" — QS8-663. De code wordt alleen
- * onthouden: lid worden kan pas met een sessie en blijft een druk op de knop na
- * de onboarding (`organisaties/pending.ts`).
- */
-function WerkIngang() {
-  const [werkcode, setWerkcode] = useState('');
-  const [melding, setMelding] = useState<string | null>(null);
-
-  async function onthoud() {
-    setMelding(null);
-    const gelukt = await bewaarWerkcode(werkcode);
-    setMelding(gelukt ? t('aanmelden.werk_onthouden') : t('organisatie.code_ongeldig'));
-  }
-
-  return (
-    <Card nested>
-      <Sectie kop={t('aanmelden.werk_kop')}>
-        <Body muted>{t('aanmelden.werk_tekst')}</Body>
-        <Field
-          label={t('organisatie.code_label')}
-          value={werkcode}
-          onChangeText={setWerkcode}
-          autoCapitalize="characters"
-          autoCorrect={false}
-          placeholder="VYHC-2X9G-SRVH"
-        />
-        {melding === null ? null : <Caption muted={false}>{melding}</Caption>}
-        <Button variant="secundair" block onPress={() => void onthoud()}>
-          {t('aanmelden.werk_knop')}
-        </Button>
-      </Sectie>
-    </Card>
-  );
-}
-
 const styles = StyleSheet.create({
-  providers: { flexDirection: 'row', gap: space.blokGap - 3, flexWrap: 'wrap' },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  providers: knoppenrij,
 });

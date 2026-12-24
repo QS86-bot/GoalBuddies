@@ -23,6 +23,7 @@ import {
   Regellijst,
   Screen,
   useAsync,
+  knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -242,7 +243,9 @@ function Meldingmeta({ melding, tz }: { readonly melding: OpenstaandeMelding; re
            een platformbeheerder een melding uit een groep waar hij niets mee te
            maken heeft, zonder te weten waaróm hij hem ziet.
       */}
-      {melding.via_escalatie ? <Caption>{t('meldingen.escalatie')}</Caption> : null}
+      {melding.via_escalatie ? (
+        <Caption>{t(melding.soort === 'uitdaging' ? 'meldingen.escalatie_afspraak' : 'meldingen.escalatie')}</Caption>
+      ) : null}
     </>
   );
 }
@@ -274,7 +277,7 @@ function Aanleiding({ melding }: { readonly melding: OpenstaandeMelding }) {
 
       {bericht === '' ? null : (
         <Card nested>
-          <Caption>{t('meldingen.bericht_kop')}</Caption>
+          <Caption>{t(melding.soort === 'uitdaging' ? 'meldingen.afspraak_kop' : 'meldingen.bericht_kop')}</Caption>
           <Body muted>&ldquo;{bericht}&rdquo;</Body>
         </Card>
       )}
@@ -334,5 +337,6 @@ function Sluitknoppen({
 
 const styles = StyleSheet.create({
   lijst: { gap: space.blokGap },
-  acties: { flexDirection: 'row', gap: space.blokGap - 3, flexWrap: 'wrap' },
+  // De regel van elk knoppenblok (QS8-1024): zie `Knoppenrij`.
+  acties: knoppenrij,
 });

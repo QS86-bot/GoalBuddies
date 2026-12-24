@@ -11,15 +11,23 @@ function stand(over: Partial<Routestand> = {}): Routestand {
     isOnboarded: true,
     wortel: '',
     tak: '',
-    netAfgerond: false,
+    naAfronden: null,
     ...over,
   };
 }
 
 describe('de routewacht', () => {
-  it('stuurt zonder sessie naar aanmelden', () => {
-    expect(bestemmingVoor(stand({ heeftSessie: false }))).toBe('/aanmelden');
+  it('stuurt zonder sessie naar het welkomstscherm (QS8-1063)', () => {
+    expect(bestemmingVoor(stand({ heeftSessie: false }))).toBe('/welkom');
+    expect(bestemmingVoor(stand({ heeftSessie: false, wortel: '(tabs)' }))).toBe('/welkom');
+    expect(bestemmingVoor(stand({ heeftSessie: false, wortel: '(tabs)', tak: 'doelen' }))).toBe('/welkom');
+    expect(bestemmingVoor(stand({ heeftSessie: false, wortel: 'welkom' }))).toBeNull();
     expect(bestemmingVoor(stand({ heeftSessie: false, wortel: 'aanmelden' }))).toBeNull();
+  });
+
+  it('haalt een ingelogde gebruiker weg van het welkomstscherm (QS8-1063)', () => {
+    expect(bestemmingVoor(stand({ wortel: 'welkom' }))).toBe('/');
+    expect(bestemmingVoor(stand({ wortel: 'welkom', isOnboarded: false }))).toBe('/onboarding/uitleg');
   });
 
   it('wacht zolang de sessie of het profiel nog laadt', () => {
@@ -34,17 +42,28 @@ describe('de routewacht', () => {
   });
 
   it('laat een route ónder proefplan niet automatisch publiek zijn', () => {
-    expect(bestemmingVoor(stand({ wortel: 'proefplan', tak: 'x', heeftSessie: false }))).toBe('/aanmelden');
+    expect(bestemmingVoor(stand({ wortel: 'proefplan', tak: 'x', heeftSessie: false }))).toBe('/welkom');
   });
 
   it('stuurt een andere wortel zonder sessie nog steeds naar aanmelden', () => {
-    expect(bestemmingVoor(stand({ wortel: 'proefplannen', heeftSessie: false }))).toBe('/aanmelden');
-    expect(bestemmingVoor(stand({ wortel: 'doelen', heeftSessie: false }))).toBe('/aanmelden');
+    expect(bestemmingVoor(stand({ wortel: 'proefplannen', heeftSessie: false }))).toBe('/welkom');
+    expect(bestemmingVoor(stand({ wortel: 'doelen', heeftSessie: false }))).toBe('/welkom');
   });
 
   it('laat een uitnodigingslink altijd staan, ingelogd of niet', () => {
     expect(bestemmingVoor(stand({ wortel: 'uitnodiging', heeftSessie: false }))).toBeNull();
     expect(bestemmingVoor(stand({ wortel: 'uitnodiging', isOnboarded: false }))).toBeNull();
+  });
+
+  it('laat wachtwoord vergeten staan zonder sessie, en stuurt een ingelogde weg (QS8-1059)', () => {
+    expect(bestemmingVoor(stand({ wortel: 'wachtwoord-vergeten', heeftSessie: false }))).toBeNull();
+    expect(bestemmingVoor(stand({ wortel: 'wachtwoord-vergeten' }))).toBe('/');
+  });
+
+  it('laat het herstelscherm staan: met de sessie uit de link, ook niet onboarded, en zonder sessie (QS8-1059)', () => {
+    expect(bestemmingVoor(stand({ wortel: 'wachtwoord-nieuw' }))).toBeNull();
+    expect(bestemmingVoor(stand({ wortel: 'wachtwoord-nieuw', isOnboarded: false }))).toBeNull();
+    expect(bestemmingVoor(stand({ wortel: 'wachtwoord-nieuw', heeftSessie: false }))).toBeNull();
   });
 
   it('stuurt een echt nieuwe gebruiker naar de onboarding', () => {
@@ -61,9 +80,8 @@ describe('de routewacht', () => {
 
   /**
    * ⚠️ **De uitzondering van QS8-266, en hij is met opzet smal.** De vragenlijst
-   *    komt ná het afronden (besluit A56) en werd door de wacht weggestuurd op
-   *    het moment dat `bewaar()` ernaartoe navigeerde: `wortel` is `onboarding`,
-   *    `onboarded_at` staat, dus `'/'`.
+   *    wordt ná het afronden geopend (kaart op Vandaag) en werd door de wacht
+   *    weggestuurd: `wortel` is `onboarding`, `onboarded_at` staat, dus `'/'`.
    *
    * ⚠️ De tweede regel hieronder is de helft die de uitzondering smal houdt.
    *    Zonder die regel zou "laat de hele onboarding met rust zodra je klaar
@@ -75,19 +93,31 @@ describe('de routewacht', () => {
   });
 
   /**
-   * ⚠️ **QS8-793: na Klaar stuurt de wacht zelf naar de vragenlijst**, en alleen
-   *    binnen de onboarding. De vlag `netAfgerond` mag nooit een route buiten de
-   *    onboarding overnemen: wie vanaf de vragenlijst wegtikt naar Doelen, hoort
-   *    daar te blijven, ook als de vlag nog niet opgeruimd is.
+   * ⚠️ **QS8-793: na Klaar stuurt de wacht zelf**, en alleen binnen de onboarding.
+   *    `naAfronden` mag nooit een route buiten de onboarding overnemen: wie vanaf
+   *    het eerste doel wegtikt, hoort daar te blijven, ook als de waarde nog niet
+   *    opgeruimd is. Waarheen: K04 (QS8-1063) vervangt de vragenlijst van A56.
    */
-  it('stuurt een net afgerond profiel naar de vragenlijst, en alleen binnen de onboarding', () => {
-    const net = { netAfgerond: true } as const;
-    expect(bestemmingVoor(stand({ ...net, wortel: 'onboarding', tak: 'profiel' }))).toBe('/onboarding/vragenlijst');
-    expect(bestemmingVoor(stand({ ...net, wortel: 'onboarding', tak: 'vragenlijst' }))).toBeNull();
-    expect(bestemmingVoor(stand({ ...net, wortel: '(tabs)', tak: 'doelen' }))).toBeNull();
-    expect(bestemmingVoor(stand({ ...net, wortel: 'aanmelden' }))).toBe('/');
-    // Zonder de vlag, zoals altijd: een bestaand account gaat naar Vandaag.
+  it.each(['/doel/plan', '/doel/proefplan'] as const)(
+    'stuurt een net afgerond profiel naar %s, en alleen binnen de onboarding',
+    (na) => {
+      const net = { naAfronden: na };
+      expect(bestemmingVoor(stand({ ...net, wortel: 'onboarding', tak: 'profiel' }))).toBe(na);
+      expect(bestemmingVoor(stand({ ...net, wortel: 'onboarding', tak: 'vragenlijst' }))).toBeNull();
+      expect(bestemmingVoor(stand({ ...net, wortel: '(tabs)', tak: 'doelen' }))).toBeNull();
+      expect(bestemmingVoor(stand({ ...net, wortel: 'aanmelden' }))).toBe('/');
+      expect(bestemmingVoor(stand({ ...net, wortel: 'welkom' }))).toBe('/');
+    },
+  );
+
+  it('stuurt zonder bestemming een afgerond profiel naar Vandaag, niet naar de vragenlijst', () => {
     expect(bestemmingVoor(stand({ wortel: 'onboarding', tak: 'profiel' }))).toBe('/');
+  });
+
+  it('laat de diepe links zonder sessie staan (QS8-1063)', () => {
+    for (const wortel of ['proefplan', 'uitnodiging', 'wachtwoord-nieuw', 'aanmelden', 'wachtwoord-vergeten']) {
+      expect(bestemmingVoor(stand({ wortel, heeftSessie: false }))).toBeNull();
+    }
   });
 
   it('geldt voor elke route in de lijst, ook als er ooit een tweede bij komt', () => {
@@ -116,7 +146,7 @@ describe('de routewacht', () => {
     // uitgelogde gebruiker op een scherm hangen dat niets voor hem kan laden.
     expect(
       bestemmingVoor(stand({ heeftSessie: false, isOnboarded: false, profielFout: new Error('netwerk') })),
-    ).toBe('/aanmelden');
+    ).toBe('/welkom');
   });
 
   /**

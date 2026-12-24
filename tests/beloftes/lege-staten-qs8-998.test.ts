@@ -30,11 +30,15 @@ const ZONDER: Readonly<Record<string, string>> = {
   'deadlineverzoek.leeg_titel': 'de kaart "meer tijd" heeft al een rondje',
   'koppel.geen_doel_titel': 'de kaart "doel delen" heeft al een rondje',
   'doelscherm.buddyzoek_geen': 'de kaart Buddy zoeken heeft al een rondje',
+  'delen.blok_kop': 'het blok "Gedeeld in deze groep" heeft al een rondje',
   'demping.titel': 'de kaart "Groep dempen" heeft al een rondje',
   'teamdoel.afronden_kop': 'een stuk binnen de kaart Afronden',
   'prestaties.deel_geen_groep': 'een stuk binnen de deelkeuze',
   'buddyzoek.alternatief_geen_titel': 'een tweede lijst onder een lege staat die al een rondje heeft',
+  'toestemming.instelling_titel': 'een stuk binnen het paneel Privacy en groepen in Instellingen',
   'belofte.geen_getuige_titel': 'niet leeg maar een stap die eerst moet (besluit Quinten 22-12-2026)',
+  'porren.instelling_titel': 'komt niet voor: een antwoord is er altijd (`isEmpty` geeft `false`)',
+  'gevoelig.vraag': 'nooit getoond: de AI-poort zet isEmpty op false, geen antwoord is de vraag zelf (QS8-974)',
 };
 
 interface Legestaat {
@@ -83,8 +87,9 @@ describe('elke lege staat in de app', () => {
         .map((f) => zonderCommentaar(readFileSync(join(WORTEL, map, f), 'utf8'))),
     );
     const plekken = bronnen.reduce((n, b) => n + (b.match(/\bempty=\{|<EmptyState\b/g) ?? []).length, 0);
-    // Eén plek (Beloftescherm) kiest uit twee lege staten.
-    expect(staten.length).toBe(plekken + 1);
+    // Drie plekken kiezen uit twee lege staten: het Beloftescherm, de groepstaken van een teamgroep (QS8-1013), en het
+    // herstelscherm: een verlopen link of geen link (QS8-1059).
+    expect(staten.length).toBe(plekken + 3);
   });
 
   it('kiest een symbool of staat in het register', () => {

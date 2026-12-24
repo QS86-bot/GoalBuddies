@@ -6,6 +6,7 @@ import { reportError } from '../../lib/observability';
 import { supabase } from '../../lib/supabase';
 import { invoerfout } from '../../shared/api';
 
+import { onthoudBevestigmail } from './aanmeldbevestiging';
 import {
   aanmeldenSchema,
   inloggenSchema,
@@ -23,6 +24,9 @@ import {
  */
 
 export type Uitkomst = { ok: true } | { ok: false; melding: string; veld?: 'email' | 'wachtwoord' };
+
+/** `bevestigen`: er is nog geen sessie, de gebruiker moet eerst de link uit de mail openen. */
+export type AanmeldUitkomst = { ok: true; bevestigen: boolean } | Extract<Uitkomst, { ok: false }>;
 
 /**
  * Supabase antwoordt in het Engels en soms met details die je niet wilt tonen.
@@ -65,7 +69,14 @@ function vertaal(melding: string): { melding: string; veld?: 'email' | 'wachtwoo
   return { melding: t('auth.fout.algemeen') };
 }
 
-export async function signUpWithEmail(invoer: AanmeldenInvoer): Promise<Uitkomst> {
+/**
+ * @param proefplanSleutel de sleutel van een meegenomen proefplan (QS8-952). Hij gaat mee in de aanmelding, zodat
+ *    het plan ook aankomt als de bevestigingsmail op een ander toestel geopend wordt.
+ */
+export async function signUpWithEmail(
+  invoer: AanmeldenInvoer,
+  proefplanSleutel: string | null = null,
+): Promise<AanmeldUitkomst> {
   const gevalideerd = aanmeldenSchema.safeParse(invoer);
   if (!gevalideerd.success) {
     const eerste = gevalideerd.error.issues[0];
@@ -77,9 +88,10 @@ export async function signUpWithEmail(invoer: AanmeldenInvoer): Promise<Uitkomst
     };
   }
 
-  const { error } = await supabase().auth.signUp({
+  const { data, error } = await supabase().auth.signUp({
     email: gevalideerd.data.email,
     password: gevalideerd.data.wachtwoord,
+    ...(proefplanSleutel === null ? {} : { options: { data: { proefplan: proefplanSleutel } } }),
   });
 
   if (error) {
@@ -91,7 +103,12 @@ export async function signUpWithEmail(invoer: AanmeldenInvoer): Promise<Uitkomst
   // `handle_new_user` op `auth.users` (migratie 0002). Dat is met opzet: een
   // account zonder profiel mag niet kunnen bestaan, ook niet als de client
   // halverwege wegvalt.
-  return { ok: true };
+  //
+  // ⚠️ Alleen de sessie beslist. Nooit een tak op `data.user.identities`: die is leeg voor een adres dat al bestaat,
+  //    en daarmee zou het scherm verraden welke adressen een account hebben.
+  const bevestigen = data.session === null;
+  if (bevestigen) onthoudBevestigmail();
+  return { ok: true, bevestigen };
 }
 
 export async function signInWithEmail(invoer: InloggenInvoer): Promise<Uitkomst> {
@@ -149,10 +166,12 @@ function verwijderMelding(reden: string | undefined): string {
  * ⚠️ Wat er gebeurt, volgens het besluit "cascade voor je eigen data, maar
  *    anonimiseren bij goedkeuringen" (migratie 0031):
  *
- *      * weg: je doelen, weekdoelen, voltooiingen, Dagzetten, weekafsluitingen,
- *        punten, reeksen, kettingschakels en lidmaatschappen;
+ *      * weg: je doelen, weekdoelen, voltooiingen, Dagzetten, punten, reeksen en
+ *        lidmaatschappen;
+ *      * ook weg (QS8-987, 0408): je weekafsluitingen met de reacties van anderen
+ *        eronder, en je eigen reacties bij anderen;
  *      * blijft staan zonder je naam: goedkeuringen die jij aan een ander gaf,
- *        en je chatberichten. Die zijn bewijs en gesprek voor iemand anders, en
+ *        je kettingschakels en je chatberichten. Die zijn bewijs en gesprek voor iemand anders, en
  *        die raakt hij niet kwijt omdat jij vertrekt.
  *
  * ⚠️ Na afloop is de sessie waardeloos: het account bestaat niet meer. Uitloggen

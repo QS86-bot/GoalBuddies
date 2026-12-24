@@ -5,24 +5,27 @@ import {
   huddledagen,
   koppelDoelAanGroep,
   maakGroep,
+  legStandaardVast,
   ZICHTBAARHEDEN,
   zichtbaarheidLabels,
   zichtbaarheidUitleg,
   type Zichtbaarheid,
 } from '@/modules/buddies';
+import { ToestemmingUitleg } from '@/schermen/groep';
 import { t } from '@/shared/i18n';
 import type { Weekday } from '@/shared/time';
 import {
-  Body,
   Button,
   Caption,
   Card,
   Choice,
   Field,
   Screen,
+  Sectie,
   Subheading,
   useTerug,
   Knoppenrij,
+  Toelichting,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -70,6 +73,10 @@ export default function NieuweGroep() {
       return;
     }
 
+    // ⚠️ QS8-925 (q1): een nieuwe groep heeft de ruimere standaard, en de uitleg staat boven de knop. Mislukt het
+    //    vastleggen, dan is er geen ja en vraagt de groepskaart het later alsnog. Zwijgen is geen ja.
+    await legStandaardVast(uitkomst.waarde.id);
+
     // ⚠️ **Koppelen mag mislukken zonder dat de groep verdwijnt.** De groep
     //    bestaat op dit punt; hem als niet-aangemaakt behandelen omdat een
     //    tweede verzoek faalde, zou de gebruiker een groep laten maken die hij
@@ -116,7 +123,7 @@ export default function NieuweGroep() {
           waarde={huddledag}
           onKies={setHuddledag}
         />
-        <Caption>{t('groepnieuw.later_wijzigen')}</Caption>
+        <Toelichting onderwerp={t('groepnieuw.huddledag')} tekst={t('groepnieuw.later_wijzigen')} />
       </Card>
 
       {/*
@@ -134,7 +141,7 @@ export default function NieuweGroep() {
           waarde={zichtbaarheid}
           onKies={setZichtbaarheid}
         />
-        <Caption>{zichtbaarheidUitleg()[zichtbaarheid]}</Caption>
+        <Caption>{zichtbaarheidUitleg(true)[zichtbaarheid]}</Caption>
         <Caption>{t('groepnieuw.klassement_standaard')}</Caption>
 
         {/*
@@ -148,15 +155,22 @@ export default function NieuweGroep() {
         */}
         {heeftDoel ? (
           <Caption>
-            {zichtbaarheid === 'open' ? t('koppel.uitleg_open') : t('koppel.uitleg_beschermd')}
+            {zichtbaarheid === 'open' ? t('koppel.uitleg_open') : t('koppel.uitleg_beschermd_ruim')}
           </Caption>
         ) : null}
       </Card>
 
+      <Card>
+        <Sectie kop={t('toestemming.titel_standaard')}>
+          <ToestemmingUitleg />
+          <Caption>{t('toestemming.standaard_uitleg')}</Caption>
+        </Sectie>
+      </Card>
+
       <Card nested>
         <Subheading>{t('groepnieuw.wat_daarna')}</Subheading>
-        <Body muted>{t('groepnieuw.wat_daarna_a')}</Body>
-        <Body muted>{t('groepnieuw.wat_daarna_b')}</Body>
+        <Toelichting onderwerp={t('groepnieuw.wat_daarna')} tekst={t('groepnieuw.wat_daarna_a')} />
+        <Toelichting onderwerp={t('groepnieuw.wat_daarna')} tekst={t('groepnieuw.wat_daarna_b')} />
       </Card>
 
       {fout === null ? null : <Caption danger>{fout}</Caption>}

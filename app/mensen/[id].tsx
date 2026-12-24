@@ -7,13 +7,16 @@ import {
   fetchProfielDoelen,
   fetchProfielGroepen,
   fetchProfielVanLid,
+  fetchProfielWeekdoelen,
   isEigenTab,
   profielTabs,
   type GedeeldeGroep,
   type LidProfiel,
   type ProfielDoel,
   type ProfielTab,
+  type ProfielWeekdoel,
 } from '@/modules/buddies';
+import { DezeWeek } from '@/schermen/profiel';
 import { t } from '@/shared/i18n';
 import { space } from '@/shared/theme';
 import {
@@ -30,6 +33,7 @@ import {
   Subheading,
   useAsync,
   Kopregel,
+  Toelichting,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -43,6 +47,9 @@ import { useVolgTaal } from '@/shared/i18n/react';
  * ⚠️ **Statistieken en prestaties bestaan voor een ander niet** — `profielTabs(false)`
  *    bevat ze niet, ze zijn dus geen verborgen tab maar afwezig. Voor jezelf
  *    openen ze de eigen schermen; die lezen de sessie en negeren parameters.
+ *
+ * ⚠️ Bij een doel staan titel, vloer en plafond van de lopende week, alleen van wie ja zei (QS8-960, 0373). Staat er niets,
+ *    dan zegt het scherm daar ook niets over: "geen weekdoel" zou verraden wie nee zei.
  *
  * ⚠️ Geen reeks, punten, datums of weekstatus op dit scherm, ook in een open
  *    groep: een lijst met een gat is een gemiste week (domeinregel 7).
@@ -101,7 +108,10 @@ function Kop({ profiel, ikZelf }: { readonly profiel: LidProfiel; readonly ikZel
         <Avatar name={profiel.naam} url={profiel.avatarUrl} size={48} />
         <Subheading>{profiel.naam}</Subheading>
       </View>
-      <Caption>{ikZelf ? t('profiel_ander.uitleg_zelf') : t('profiel_ander.uitleg_ander')}</Caption>
+      <Toelichting
+        onderwerp={profiel.naam}
+        tekst={ikZelf ? t('profiel_ander.uitleg_zelf') : t('profiel_ander.uitleg_ander')}
+      />
     </Card>
   );
 }
@@ -123,7 +133,13 @@ function EigenTab({ tab }: { readonly tab: ProfielTab }) {
 }
 
 function VoltooiingenTab({ id }: { readonly id: string }) {
-  const { data, loading, error, herlaad } = useAsync(() => fetchProfielDoelen(id), [id]);
+  const { data, loading, error, herlaad } = useAsync(
+    async () => {
+      const [doelen, weekdoelen] = await Promise.all([fetchProfielDoelen(id), fetchProfielWeekdoelen(id)]);
+      return { rijen: doelen.rijen, weekdoelen };
+    },
+    [id],
+  );
   return (
     <AsyncView
       loading={loading}
@@ -141,7 +157,11 @@ function VoltooiingenTab({ id }: { readonly id: string }) {
           <Card>
             <Regellijst>
               {rijen.map((doel) => (
-                <DoelRegel key={doel.goalId} doel={doel} />
+                <DoelRegel
+                  key={doel.goalId}
+                  doel={doel}
+                  weekdoelen={data?.weekdoelen.filter((w) => w.goalId === doel.goalId) ?? []}
+                />
               ))}
             </Regellijst>
           </Card>
@@ -151,7 +171,10 @@ function VoltooiingenTab({ id }: { readonly id: string }) {
   );
 }
 
-function DoelRegel({ doel }: { readonly doel: ProfielDoel }) {
+function DoelRegel({ doel, weekdoelen }: {
+  readonly doel: ProfielDoel;
+  readonly weekdoelen: readonly ProfielWeekdoel[];
+}) {
   return (
     <Regel
       markering={{ soort: 'leeg' }}
@@ -162,6 +185,7 @@ function DoelRegel({ doel }: { readonly doel: ProfielDoel }) {
         done={doel.voltooid ? doel.mijlpalenTotaal : doel.mijlpalenKlaar}
         total={doel.mijlpalenTotaal}
       />
+      <DezeWeek weekdoelen={weekdoelen} />
     </Regel>
   );
 }

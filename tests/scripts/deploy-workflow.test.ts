@@ -68,14 +68,16 @@ describe('het echte bestand', () => {
   });
 
   it('draait de deploy op een runner waar pakIn() werkt', () => {
-    // De naad tussen workflow en script: `pakIn()` roept `powershell` aan en
-    // pakt over een pad met backslashes. Staat dat er, dan moet de job op
-    // Windows draaien; anders is de droge run groen tot `Inpakken` en rood erna.
+    // De naad tussen workflow en script. Tot QS8-1032 riep `pakIn()` `powershell`
+    // aan en moest de job op Windows draaien. Sinds dat issue pakt hij in met
+    // gewoon Node (`scripts/zip-archief.mjs`), en werkt hij op elke runner. Komt
+    // er weer een platformprogramma in het script, dan is deze toets rood: dan
+    // hoort de runner weer bij die keuze en moet iemand dat opnieuw afwegen.
     const script = readFileSync(join(__dirname, '../../scripts/deploy-web.mjs'), 'utf8');
-    expect(script).toMatch(/spawnSync\(\s*'powershell'/);
+    expect(script).not.toMatch(/spawnSync\(\s*'(powershell|pwsh|zip|tar)'/);
 
     const deploy = ECHT.slice(ECHT.indexOf('\n  deploy:'));
-    expect(deploy).toMatch(/runs-on:\s*windows-latest/);
+    expect(deploy).toMatch(/runs-on:\s*(windows|ubuntu)-latest/);
   });
 
   it('geeft de droge run geen enkel secret', () => {

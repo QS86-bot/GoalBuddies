@@ -3,17 +3,28 @@
 
 export {
   fetchJob,
+  startAlsHijWacht,
   vraagMijlpaalTip,
   vraagMijlpalen,
   vraagPlan,
   vraagWeekdoelen,
   werkJobAf,
   type Job,
+  type DoelToestemming,
   type JobVerwijzing,
   type Uitkomst,
 } from './jobs';
 
+export {
+  neemTodoVoorstellen,
+  vraagTodoVoorstellen,
+  werkTodoVoorstellenAf,
+  type VoorstelStand,
+} from './todo-voorstellen';
+
 export { JOB_STATUSSEN, type JobStatus } from './job-schemas';
+
+export { aiFoutmelding } from './foutmelding';
 
 export {
   haalbaarheidUit,

@@ -119,8 +119,8 @@ describe.runIf(rlsTestsConfigured)('een teamdoel afronden, van scherm tot punten
     }
     const td = await rpc(bert, 'maak_teamdoel', { p_group_id: team, p_titel: 'Samen af', p_streefdatum: datum(90) });
     doel = (td.data as { team_goal_id: string }).team_goal_id;
-    bertsAandeel = ((await rpc(bert, 'neem_aandeel', { p_team_goal_id: doel })).data as { goal_id: string }).goal_id;
-    expect(okVan(await rpc(cleo, 'neem_aandeel', { p_team_goal_id: doel }))).toBe(true);
+    bertsAandeel = ((await rpc(bert, 'neem_aandeel', { p_team_goal_id: doel, p_antwoord: 'nee' })).data as { goal_id: string }).goal_id;
+    expect(okVan(await rpc(cleo, 'neem_aandeel', { p_team_goal_id: doel, p_antwoord: 'nee' }))).toBe(true);
   }, SETUP_TIMEOUT);
 
   afterAll(async () => {

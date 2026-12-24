@@ -615,7 +615,7 @@ export const NIET_PER_HELFT_TE_METEN = {
     reden:
       'De eigenaarstoets staat lééterlijk in béíde helften, dus alleen de check openzetten ' +
       'laat de `using` de rij nog steeds wegfilteren. Bovendien staat `goal_id` níet in de ' +
-      'UPDATE-kolomgrant (📏 gemeten: alleen `title`, `floor_text` en `ceiling_text`). ' +
+      'UPDATE-kolomgrant (📏 gemeten: alleen `title`, `floor_text` en `ceiling_text`, en sinds 0390 `floor_days` en `ceiling_days`). ' +
       '📏 Hermeten per conjunct op 18-09-2026: deze conjunct in béíde helften tegelijk open ' +
       'geeft **1 rood** — *laat de stap van Alice ongemoeid bij een ongefilterde update van ' +
       'Bob* in `tests/rls/planstapgrens.test.ts`. De grendel is het paar.',

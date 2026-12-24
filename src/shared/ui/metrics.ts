@@ -1,4 +1,4 @@
-import type { KettingStand, WeekpasStand } from '../standen';
+import type { DezeWeek, KettingStand, NiveauVanLid, Pauze, WeekpasStand } from '../standen';
 import { getal, t } from '../i18n';
 
 /**
@@ -60,6 +60,11 @@ export interface RangeState {
  */
 export const FLOOR_MARK = 0.55;
 
+/** Een stand zonder vulling en zonder wachtende buddy: adempauze, meegenomen of afgesloten. */
+function neutraal(label: string): RangeState {
+  return { hidden: false, tone: 'neutral', fill: 0, label, awaitingApproval: false };
+}
+
 /**
  * De stand van een weekdoel als bereik tussen vloer en plafond.
  *
@@ -86,45 +91,47 @@ export function rangeState(input: {
    *    grendel, en wegvallen mag nooit een leeg scherm opleveren.
    */
   readonly bevestigingen?: { readonly gedaan: number; readonly nodig: number } | undefined;
+  /**
+   * Of er bij dit doel nu niemand is die deze week kan goedkeuren — QS8-1035, uit `doelenZonderBeoordelaar()`,
+   * de spiegel van `heeft_nog_beoordelaar()` (0147).
+   *
+   * ⚠️ Alleen voor de eigenaar, net als `bevestigingen`. Plafond, vloer en "Gehaald" krijgen dezelfde vorm; de teller
+   *    van een meerderheidsgroep gaat voor (besluit Quinten 23-12-2026, V1a, V2a en V3a).
+   */
+  readonly zonderBeoordelaar?: boolean | undefined;
+  /**
+   * Heeft de eigenaar deze week zelf bevestigd, omdat zijn groep geen goedkeuring vraagt — QS8-926 (B66)?
+   *
+   * ⚠️ Alleen voor de eigenaar en alleen bij `approved`, zoals `bevestigingen`: een groepslid dat toekijkt hoort niet
+   *    hoe een week tot stand kwam. Het label zegt dan "zelf bevestigd" in plaats van een telling die er niet is.
+   */
+  readonly zelfBevestigd?: boolean | undefined;
 }): RangeState {
-  const { status, achieved, hasFloor, viewer, bevestigingen } = input;
+  const { status, achieved, hasFloor, viewer, bevestigingen, zelfBevestigd, zonderBeoordelaar } = input;
 
   const positive = status === 'approved' || status === 'pending';
 
   // Voor de groep bestaat alleen wat goed gaat. Alles daarbuiten is onzichtbaar.
-  if (viewer === 'group' && !positive) {
-    return { hidden: true, tone: 'neutral', fill: 0, label: '', awaitingApproval: false };
-  }
+  if (viewer === 'group' && !positive) return { hidden: true, tone: 'neutral', fill: 0, label: '', awaitingApproval: false };
 
   if (status === 'excused') {
-    return {
-      hidden: false,
-      tone: 'neutral',
-      fill: 0,
-      label: t('weekdoel.adempauze'),
-      awaitingApproval: false,
-    };
+    return neutraal(t('weekdoel.adempauze'));
   }
 
   if (positive) {
     const ceiling = achieved === 'ceiling';
     return {
       hidden: false,
-      tone: status === 'pending' ? 'pending' : 'progress',
+      // K24 (QS8-1067): niemand die kan bevestigen is geen waarschuwing. Je hebt iets gehaald, dus de succeskleur.
+      tone: status === 'pending' && !(viewer === 'owner' && zonderBeoordelaar === true) ? 'pending' : 'progress',
       fill: ceiling ? 1 : hasFloor ? FLOOR_MARK : 1,
-      label: labelFor(achieved, hasFloor, status === 'pending', viewer === 'owner' ? bevestigingen : undefined),
+      label: labelFor(achieved, hasFloor, status === 'pending', viewer === 'owner' ? { bevestigingen, zelfBevestigd, zonderBeoordelaar } : {}),
       awaitingApproval: status === 'pending',
     };
   }
 
   if (status === 'carried') {
-    return {
-      hidden: false,
-      tone: 'neutral',
-      fill: 0,
-      label: t('weekdoel.meegenomen'),
-      awaitingApproval: false,
-    };
+    return neutraal(t('weekdoel.meegenomen'));
   }
 
   if (status === 'cancelled') {
@@ -132,13 +139,7 @@ export function rangeState(input: {
     //    dat deze week niet doorgaat; dat is een keuze en geen mislukking. Dat
     //    het als gemiste week gaat tellen zodra de cyclus verstrijkt, hoort in
     //    het scherm dat de knop aanbiedt te staan — niet als verwijt achteraf.
-    return {
-      hidden: false,
-      tone: 'neutral',
-      fill: 0,
-      label: t('weekdoel.afgesloten'),
-      awaitingApproval: false,
-    };
+    return neutraal(t('weekdoel.afgesloten'));
   }
 
   if (status === 'missed') {
@@ -165,8 +166,13 @@ function labelFor(
   achieved: Achieved,
   hasFloor: boolean,
   pending: boolean,
-  bevestigingen?: { readonly gedaan: number; readonly nodig: number } | undefined,
+  eigenaar: {
+    readonly bevestigingen?: { readonly gedaan: number; readonly nodig: number } | undefined;
+    readonly zelfBevestigd?: boolean | undefined;
+    readonly zonderBeoordelaar?: boolean | undefined;
+  },
 ): string {
+  const { bevestigingen, zelfBevestigd, zonderBeoordelaar } = eigenaar;
   // ⚠️ `none` is "niveau onbekend" (nog niet geladen of de ophaal mislukte), en dan geen woord over vloer of
   //    plafond: beweer niet wat we niet weten (QS8-1016, besluit Quinten 23-12-2026).
   const wat =
@@ -176,6 +182,7 @@ function labelFor(
         ? t('weekdoel.vloer_gehaald')
         : t('weekdoel.gehaald');
 
+  if (zelfBevestigd === true && !pending) return t('goedkeuring.zelf_bevestigd', { wat });
   if (!pending) return wat;
 
   // ⚠️ **Alleen tellen als er iets te tellen valt.** Staat de drempel op één —
@@ -189,6 +196,10 @@ function labelFor(
       nodig: String(bevestigingen.nodig),
     });
   }
+
+  // ⚠️ QS8-1035: niemand die kan goedkeuren, dan wacht je niet op een buddy. Voor elk niveau (besluit Quinten, V1a en
+  //    V2a); de teller hierboven blijft staan (V3a).
+  if (zonderBeoordelaar === true) return t('weekdoel.niemand_kan_goedkeuren', { wat });
 
   return t('weekdoel.wacht_op_buddy', { wat });
 }
@@ -231,6 +242,36 @@ export function besteReeksLabel(cycles: number): string {
 }
 
 /**
+ * De weekregel van een lid, of `null` als er niets te zeggen valt — QS8-927.
+ *
+ * ⚠️ **`null` in, `null` uit.** Een lid dat niet deelt, krijgt geen regel. Zou hier
+ *    een standaardtekst staan, dan wordt een weigering leesbaar als een lege week.
+ */
+export function dezeWeekLabel(stand: DezeWeek | null | undefined): string | null {
+  if (stand === 'bezig') return t('lid.deze_week_bezig');
+  if (stand === 'nog_niet') return t('lid.deze_week_nog_niet');
+  return null;
+}
+
+/** Het woord naast de naam bij een adempauze of een weekpas, of `null` — QS8-958. */
+export function pauzeLabel(pauze: Pauze | null | undefined): string | null {
+  if (pauze === 'adempauze') return t('lid.adempauze');
+  if (pauze === 'weekpas') return t('lid.weekpas');
+  return null;
+}
+
+/**
+ * Niveau en XP van een groepsgenoot, of `null` — QS8-957.
+ *
+ * ⚠️ Niveau nul geeft ook `null`: "nog geen niveau" naast iemands naam leest als een oordeel, en het onderscheid met een lid
+ *    dat niets deelt hoort hier niet zichtbaar te zijn.
+ */
+export function niveauLabel(stand: NiveauVanLid | null | undefined): string | null {
+  if (stand === null || stand === undefined || stand.niveau <= 0) return null;
+  return t('lid.niveau', { niveau: stand.niveau, xp: stand.totaal });
+}
+
+/**
  * Wat een schermlezer van één ledenrij hoort — QS8-80, gesloten 25-08-2026.
  *
  * ⚠️ **Dit is de gevaarlijkste zin in de app, en tot vandaag bestond hij niet.**
@@ -244,9 +285,14 @@ export function besteReeksLabel(cycles: number): string {
  *    stil".** Alles wat hier bij komt gaat over iemand ánders (domeinregel 7),
  *    dus deze functie voegt uitsluitend toe wat er wél is: de reeks, een
  *    aangekondigde adempauze, en dát iemand deze periode afrondde. Er is geen tak
- *    die iets zegt over niet-afgerond, en die mag er ook nooit bij komen — "nog
- *    niet" per persoon voorgelezen is precies de presentielijst die De Ketting
- *    niet wil zijn.
+ *    die iets zegt over niet-afgerond, en die mag er ook nooit bij komen.
+ *
+ * ⚠️ **Eén benoemde uitzondering: `dezeWeek`** (QS8-927, besluit van 21-12-2026).
+ *    Alleen van wie daar zelf ja op zei. Ontbreekt de waarde, dan is dit label
+ *    letterlijk gelijk aan dat van vóór QS8-927.
+ *
+ * ⚠️ **En sinds QS8-958 `pauze`** (besluit van 22-12-2026). Een lopende adempauze staat alleen en verdringt de rest; een
+ *    weekpas gaat over de vorige week en staat dus náást wat er deze week gebeurt.
  *
  * ⚠️ Hij staat hier en niet in het component omdat een zin die een domeinregel
  *    draagt te toetsen moet zijn zonder renderer. Zie `metrics.test.ts`.
@@ -261,8 +307,10 @@ export function ledenrijLabel(input: {
    *    wél is, en "de database zei niets" is geen mededeling over een persoon.
    */
   readonly closedThisPeriod: boolean | null;
-  readonly onBreather?: boolean;
+  readonly pauze?: Pauze | null;
   readonly bestStreak?: number | null;
+  readonly dezeWeek?: DezeWeek | null;
+  readonly niveau?: NiveauVanLid | null;
 }): string {
   const delen = [input.name, streakLabel(input.streak)];
 
@@ -272,8 +320,16 @@ export function ledenrijLabel(input: {
     delen.push(besteReeksLabel(input.bestStreak));
   }
 
-  if (input.onBreather === true) delen.push(t('lid.adempauze'));
-  else if (input.closedThisPeriod === true) delen.push(t('lid.afgerond'));
+  const niveau = niveauLabel(input.niveau);
+  if (niveau !== null) delen.push(niveau);
+
+  const pauze = pauzeLabel(input.pauze);
+  if (pauze !== null) delen.push(pauze);
+  if (input.pauze !== 'adempauze') {
+    if (input.closedThisPeriod === true) delen.push(t('lid.afgerond'));
+    const weekregel = dezeWeekLabel(input.dezeWeek);
+    if (weekregel !== null) delen.push(weekregel);
+  }
 
   return delen.join(', ');
 }

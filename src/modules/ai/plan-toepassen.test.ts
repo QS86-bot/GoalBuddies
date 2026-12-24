@@ -18,8 +18,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const maakDoel = vi.fn();
 const maakWeekdoel = vi.fn();
 const insert = vi.fn();
+const zetGevoeligheid = vi.fn();
 
-vi.mock('../goals', () => ({ maakDoel, maakWeekdoel }));
+vi.mock('../goals', () => ({ maakDoel, maakWeekdoel, zetGevoeligheid }));
 vi.mock('../../lib/supabase', () => ({
   supabase: () => ({ from: () => ({ insert }) }),
 }));
@@ -65,6 +66,7 @@ beforeEach(() => {
   maakDoel.mockReset();
   maakWeekdoel.mockReset();
   insert.mockReset();
+  zetGevoeligheid.mockReset().mockResolvedValue({ ok: true, waarde: null });
   maakDoel.mockResolvedValue({ ok: true, waarde: { id: 'doel-1' } });
   maakWeekdoel.mockResolvedValue({ ok: true, waarde: {} });
   insertGeeft([
@@ -75,7 +77,7 @@ beforeEach(() => {
 
 describe('pasPlanToe — alles lukt', () => {
   it('telt wat er staat en noemt het volledig', async () => {
-    const uit = await pasPlanToe('gebruiker-1', rijen(), KLOK);
+    const uit = await pasPlanToe('gebruiker-1', rijen(), KLOK, 'nee');
 
     expect(uit.ok).toBe(true);
     if (!uit.ok) return;
@@ -84,6 +86,7 @@ describe('pasPlanToe — alles lukt', () => {
       mijlpalen: 2,
       weekdoel: true,
       onvolledig: false,
+      antwoordBewaard: true,
     });
   });
 
@@ -92,7 +95,7 @@ describe('pasPlanToe — alles lukt', () => {
     //    schrijft dan — twee rondes per stuk. Bij twaalf mijlpalen zijn dat er
     //    vierentwintig op het moment dat de gebruiker net bevestigd heeft. Dat is
     //    de N+1 uit schaalbaarheidsregel 12, precies waar hij het meest opvalt.
-    await pasPlanToe('gebruiker-1', rijen(), KLOK);
+    await pasPlanToe('gebruiker-1', rijen(), KLOK, 'nee');
 
     expect(insert).toHaveBeenCalledTimes(1);
     expect(insert.mock.calls[0]?.[0]).toHaveLength(2);
@@ -107,9 +110,39 @@ describe('pasPlanToe — alles lukt', () => {
       { id: 'm-1', order_index: 1 },
     ]);
 
-    await pasPlanToe('gebruiker-1', rijen(), KLOK);
+    await pasPlanToe('gebruiker-1', rijen(), KLOK, 'nee');
 
     expect(maakWeekdoel.mock.calls[0]?.[1]).toMatchObject({ milestone_id: 'm-1' });
+  });
+});
+
+describe('pasPlanToe — het antwoord op de gezondheidsvraag (QS8-1007)', () => {
+  it('bewaart het antwoord bij het nieuwe doel', async () => {
+    await pasPlanToe('gebruiker-1', rijen(), KLOK, 'liever_niet');
+    expect(zetGevoeligheid).toHaveBeenCalledExactlyOnceWith('doel-1', 'liever_niet');
+  });
+
+  it('bewaart het antwoord ná de mijlpalen, anders laat 0435 het meteen vervallen (QS8-1049)', async () => {
+    await pasPlanToe('gebruiker-1', rijen(), KLOK, 'nee');
+    const mijlpalen = insert.mock.invocationCallOrder[0] ?? Infinity;
+    expect(zetGevoeligheid.mock.invocationCallOrder[0]).toBeGreaterThan(mijlpalen);
+  });
+
+  it('bewaart niets als er niet gevraagd is', async () => {
+    await pasPlanToe('gebruiker-1', rijen(), KLOK, null);
+    expect(zetGevoeligheid).not.toHaveBeenCalled();
+  });
+
+  it('een mislukte bewaring laat het doel staan en meldt zich', async () => {
+    zetGevoeligheid.mockResolvedValue({ ok: false, melding: 'x' });
+    const uit = await pasPlanToe('gebruiker-1', rijen(), KLOK, 'ja');
+    expect(uit).toMatchObject({ ok: true, waarde: { antwoordBewaard: false } });
+  });
+
+  it('schrijft geen antwoord als het doel niet gemaakt is', async () => {
+    maakDoel.mockResolvedValue({ ok: false, melding: 'nee' });
+    await pasPlanToe('gebruiker-1', rijen(), KLOK, 'ja');
+    expect(zetGevoeligheid).not.toHaveBeenCalled();
   });
 });
 
@@ -117,7 +150,7 @@ describe('pasPlanToe — het gaat halverwege mis', () => {
   it('geeft de fout van het doel door en schrijft niets anders', async () => {
     maakDoel.mockResolvedValue({ ok: false, melding: 'doel.opslaan_mislukt' });
 
-    const uit = await pasPlanToe('gebruiker-1', rijen(), KLOK);
+    const uit = await pasPlanToe('gebruiker-1', rijen(), KLOK, 'nee');
 
     expect(uit).toEqual({ ok: false, melding: 'doel.opslaan_mislukt' });
     expect(insert).not.toHaveBeenCalled();
@@ -129,7 +162,7 @@ describe('pasPlanToe — het gaat halverwege mis', () => {
       select: () => Promise.resolve({ data: null, error: { code: '42501' } }),
     });
 
-    const uit = await pasPlanToe('gebruiker-1', rijen(), KLOK);
+    const uit = await pasPlanToe('gebruiker-1', rijen(), KLOK, 'nee');
 
     expect(uit.ok).toBe(true);
     if (!uit.ok) return;
@@ -143,7 +176,7 @@ describe('pasPlanToe — het gaat halverwege mis', () => {
       select: () => Promise.resolve({ data: null, error: { code: '42501' } }),
     });
 
-    await pasPlanToe('gebruiker-1', rijen(), KLOK);
+    await pasPlanToe('gebruiker-1', rijen(), KLOK, 'nee');
 
     expect(maakWeekdoel).not.toHaveBeenCalled();
   });
@@ -151,18 +184,18 @@ describe('pasPlanToe — het gaat halverwege mis', () => {
   it('noemt het onvolledig als alleen het weekdoel faalt', async () => {
     maakWeekdoel.mockResolvedValue({ ok: false, melding: 'weekdoel.mislukt' });
 
-    const uit = await pasPlanToe('gebruiker-1', rijen(), KLOK);
+    const uit = await pasPlanToe('gebruiker-1', rijen(), KLOK, 'nee');
 
     expect(uit.ok).toBe(true);
     if (!uit.ok) return;
-    expect(uit.waarde).toMatchObject({ mijlpalen: 2, weekdoel: false, onvolledig: true });
+    expect(uit.waarde).toMatchObject({ mijlpalen: 2, weekdoel: false, onvolledig: true, antwoordBewaard: true });
   });
 
   it('is niet onvolledig als het plan zelf geen weekdoel had', async () => {
     // ⚠️ Het verschil tussen "er was niets voorgesteld" en "het is niet gelukt".
     //    Zonder dat onderscheid krijgt elke gebruiker zonder eerste week een
     //    foutmelding over iets dat nooit beloofd is.
-    const uit = await pasPlanToe('gebruiker-1', rijen({ weekdoel: null }), KLOK);
+    const uit = await pasPlanToe('gebruiker-1', rijen({ weekdoel: null }), KLOK, null);
 
     expect(uit.ok).toBe(true);
     if (!uit.ok) return;
@@ -171,7 +204,7 @@ describe('pasPlanToe — het gaat halverwege mis', () => {
   });
 
   it('doet geen insert als het plan geen mijlpalen had', async () => {
-    const uit = await pasPlanToe('gebruiker-1', rijen({ mijlpalen: [], weekdoel: null }), KLOK);
+    const uit = await pasPlanToe('gebruiker-1', rijen({ mijlpalen: [], weekdoel: null }), KLOK, null);
 
     expect(insert).not.toHaveBeenCalled();
     expect(uit.ok).toBe(true);
@@ -183,19 +216,19 @@ describe('pasPlanToe — het gaat halverwege mis', () => {
 describe('onvolledigMelding', () => {
   it('zwijgt als alles gelukt is', () => {
     expect(
-      onvolledigMelding({ goalId: 'x', mijlpalen: 2, weekdoel: true, onvolledig: false }),
+      onvolledigMelding({ goalId: 'x', mijlpalen: 2, weekdoel: true, onvolledig: false, antwoordBewaard: true }),
     ).toBeNull();
   });
 
   it('noemt de mijlpalen als die ontbreken', () => {
     expect(
-      onvolledigMelding({ goalId: 'x', mijlpalen: 0, weekdoel: false, onvolledig: true }),
+      onvolledigMelding({ goalId: 'x', mijlpalen: 0, weekdoel: false, onvolledig: true, antwoordBewaard: true }),
     ).toBe('coach.plan_zonder_mijlpalen');
   });
 
   it('noemt het weekdoel als alleen dat ontbreekt', () => {
     expect(
-      onvolledigMelding({ goalId: 'x', mijlpalen: 2, weekdoel: false, onvolledig: true }),
+      onvolledigMelding({ goalId: 'x', mijlpalen: 2, weekdoel: false, onvolledig: true, antwoordBewaard: true }),
     ).toBe('coach.plan_zonder_weekdoel');
   });
 });

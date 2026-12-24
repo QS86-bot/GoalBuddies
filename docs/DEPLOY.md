@@ -4,11 +4,57 @@
 > de database komt. Houd het actueel tíjdens het bouwen. Straks is dit ook de
 > migratiehandleiding naar Vercel.
 
+## ⚠️ QS8-1054: `doelcoach` leest het antwoord vlak vóór de tip nog een keer
+
+Alleen de Edge Function verandert: `npm run edge:sync && npx supabase functions deploy doelcoach`. Geen migratie en geen
+volgorde met de app. Mee met of na QS8-974, en pas zinvol met de migratie `…_het_nee_vervalt_bij_een_nieuwe_of_bewerkte_mijlpaal.sql` (QS8-1049; in de batch van ronde 3 0435, eerder 0419 en 0433) op productie: zonder die migratie wist niemand het "nee". ⚠️ **Controleer op de bestandsnaam en niet op het nummer**: het nummer 0419 is inmiddels van een andere migratie.
+Controleer na de deploy dat de gedeployde code per byte gelijk is aan `main`. Uitleg in
+`docs/decisions/2026-12-23-de-mijlpaaltip-volgt-het-bewaarde-antwoord.md` §3a.
+
+## ⚠️ QS8-974 (vervolg): de mijlpaaltip gaat aan — eerst `doelcoach`, dan de app
+
+De vlag `TIP_ZONDER_TIK` staat aan. `doelcoach` laat een mijlpaaltip alleen door bij een bewaard "nee" in `doel_gevoeligheid`.
+**Deploy de functie eerst en de webexport direct daarna:** `npm run edge:sync && npx supabase functions deploy doelcoach`. Andersom
+vraagt de app tips aan die de oude functie weigert, en elke weigering kost een plek uit het dagbudget. ⚠️ **Erger:** `vraag_ai_job()`
+telt die weigeringen als poging, en na drie geeft hij voor die mijlpaal **voorgoed** `opgegeven` (0400). Een doel raakt zo zijn tip
+kwijt, ook nadat de goede functie live staat (security-review van QS8-974, M1). Voor de privacy is het in beide volgordes veilig. Controleer na de deploy dat
+de gedeployde code per byte gelijk is aan `main`. Uitleg in `docs/decisions/2026-12-23-de-mijlpaaltip-volgt-het-bewaarde-antwoord.md`.
+
+## ⚠️ QS8-1049: migratie 0435 mee met QS8-974
+
+0435 laat een "nee" op de gezondheidsvraag vervallen zodra er een mijlpaal bij komt of een mijlpaaltekst verandert. Zonder
+0435 stuurt de automatische mijlpaaltip van QS8-974 die tekst zonder tik naar de AI-provider. **Speel 0435 af vóór of samen
+met de `doelcoach`-deploy van QS8-974.** De app heeft geen volgorde nodig. Uitleg in
+`docs/decisions/2026-12-23-een-nieuwe-mijlpaal-vraagt-opnieuw.md`.
+
+⚠️ **0435 wist niets met terugwerkende kracht (besluit Quinten, 23-12-2026, H1).** Tel daarom vlak vóór de uitrol:
+
+```sql
+select count(*) from doel_gevoeligheid d
+ where d.antwoord <> 'ja' and exists (select 1 from milestones m where m.goal_id = d.goal_id);
+```
+
+**Is dat meer dan 0, dan eerst een melding aan Quinten en niet uitrollen.** Op 23-12-2026 was het 0 (de tabel was leeg).
+
 ## ⚠️ QS8-965: eerst `doelcoach`, dan de app
 
-`doelcoach` weigert sinds QS8-965 een plan zonder antwoord op de gezondheidsvraag, en elke mijlpaaltip. **Deploy de functie eerst en de app direct
+`doelcoach` weigert sinds QS8-965 een plan zonder antwoord op de gezondheidsvraag, en sinds QS8-974 een mijlpaaltip zonder bewaard "nee". **Deploy de functie eerst en de app direct
 daarna.** Andersom gaat het antwoord op die vraag mee naar de AI-provider en is er geen grendel. Uitleg in
 `docs/decisions/2026-12-22-eerst-de-vraag-dan-de-ai.md`.
+
+## ⚠️ QS8-952: eerst migratie 0396, dan de app
+
+De bewaarknop op `/proefplan` roept `bewaar_proefplan()` aan, en Vandaag roept `mijn_proefplan()` aan. Zonder 0396 mislukt
+het bewaren met een melding en gaat er bij elke opening van Vandaag een fout naar Sentry. **Na de migratie:** `npm run
+types:db` (gedaan op 23-12-2026 in QS8-990; de typebrug is weg). Meet met `select jobname from cron.job` dat
+`wis-verlopen-proefplannen` er staat. De adviseur meldt daarna twee
+oningelogde functies meer (`bewaar_proefplan`, `wis_proefplan`) en twee ingelogde (`mijn_proefplan`,
+`wis_mijn_proefplan`); zet de plafonds in `scripts/adviseur-controle.mjs` dan mee omhoog.
+
+⚠️ **Met QS8-974 erbij is de volgorde: migratie 0367, dan `doelcoach`, dan direct de webexport.** De functie leest dan `doel_gevoeligheid`; zonder
+die tabel weigert ze elke aanvraag van de Doelcoach en de weekdoelen. **Controleer tussen stap 1 en 2 het leesrecht**, want 0367 geeft het niet
+met zoveel woorden: `select has_table_privilege('service_role', 'public.doel_gevoeligheid', 'select');` moet `true` geven. Uitleg in
+`docs/decisions/2026-12-22-de-doelcoach-en-de-weekdoelen-vragen-het-ook.md`.
 
 ## Huidige omgeving
 
@@ -582,6 +628,164 @@ noemt.
 
 ---
 
+### 2.5f ⚠️ De gezondheidsvraag en het delen per groep (QS8-955 en QS8-977) — eerst de webclient, direct daarna de migraties
+
+Besluit van Quinten, 22-12-2026. De migraties zijn die van QS8-955 (`doel_gevoeligheid`) en QS8-977
+(`doel_deelbevestiging`); hun nummers staan pas vast bij het mergen. Ze gaan in dezelfde ronde mee als die van QS8-954, en die
+wil de webclient eerst, omdat anders niemand een week kan afronden.
+
+⚠️ **Geldt niet voor E2 (besluit Quinten, 23-12-2026).** QS8-954 (#1029), de reden voor "web eerst", gaat naar ronde 2. In E2
+gaan de migraties van QS8-955 en QS8-977 (0367 en 0368) dus **eerst, en daarna de webclient**, volgens §2.3a. Het venster
+hieronder speelt dan andersom: een tab met de oude bundel, tot hij herlaadt. **Zodra #1029 in ronde 2 meegaat, geldt deze
+paragraaf weer onverkort.**
+
+1. Rol de webclient uit, met dezelfde vlag als bij QS8-954 (`--migraties-lopen-achter`).
+2. Pas direct daarna de migraties toe, die van QS8-955 vóór die van QS8-977.
+
+**Wat er in het venster ertussen niet werkt** (uit de code afgeleid, niet nagespeeld): een teamaandeel nemen mislukt, want de
+client stuurt `p_antwoord` mee, en een antwoord op de gezondheidsvraag wordt niet bewaard. Houd het venster dus kort.
+
+**Een tab met de oude bundel** kan na de migraties een doel zonder antwoord niet delen, geen teamaandeel nemen, en zegt op de
+uitnodigingskaart "Werkt nog niet aan een gedeeld doel", ook bij wie wel deelt. Herladen lost dat op.
+
+### 2.5g De vraag bij een straf van vóór een later "ja" (QS8-982)
+
+⚠️ **In dezelfde ronde als §2.5f, direct na de migratie van QS8-977.** De migratie (`doel_strafvraag`) legt de vraag alsnog
+vast voor wie al "ja" zei, maar niet voor "nee", dan een straf, dan "ja": het moment van het "ja" is nergens bewaard. Loopt
+0367 al een tijd zonder deze migratie, dan krijgen die gebruikers de vraag nooit en leest hun getuige later wel de tekst.
+
+Staat de tabel er nog niet, dan toont de webclient de vraag niet; er valt niets om. Na de uitrol: `npm run types:db` (gedaan op 23-12-2026 in QS8-990; de typebrug is weg).
+
+### 2.5h Een andere titel laat het "nee" vervallen (QS8-980)
+
+Alleen een trigger op `goals`, na de migraties van §2.5f en §2.5g. Komt hij later dan de webclient, dan stelt *Doel bewerken* de vraag
+al wel, maar houdt een oude app zijn oude antwoord. Er zijn geen nieuwe typen nodig.
+
+### 2.5i De uitdaging van een groep (QS8-935, migratie 0397) — volgorde
+
+1. Dump, dan 0397 toepassen (§2.2b), **vóór** de deploy: de banner en de kaart in Groepsbeheer vragen `groepsuitdaging()` op.
+2. `select jobname, schedule from cron.job where jobname = 'dagjob-uitdagingen';` geeft één rij, `20 3 * * *`. Ontbreekt
+   hij, dan blijft de afspraak van een afgelopen uitdaging staan: draai het laatste blok van 0397 opnieuw.
+   Kijk de volgende ochtend of hij ook geslaagd is: `select status, start_time from cron.job_run_details d join cron.job j
+   using (jobid) where j.jobname = 'dagjob-uitdagingen' order by start_time desc limit 1;` geeft `succeeded`.
+3. `npm run types:db`, daarna de tijdelijke typebrug weg (gedaan op 23-12-2026 in QS8-990, met de regel `soort` bij
+   `OpenstaandeMelding` in `veiligheid.ts`), en in `scripts/adviseur-controle.mjs` het plafond van
+   aanroepbare definer-functies met vier omhoog.
+4. 0398 (QS8-948, meldpad voor de afspraak) gaat in dezelfde ronde, direct na 0397 en vóór de deploy.
+
+### 2.5j Een weekafsluiting gaat mee met het account (QS8-987, migratie 0408) — volgorde
+
+⚠️ **0408 vóór `deploy-web`.** Het verwijderscherm zegt dat je weekafsluitingen en de reacties verdwijnen.
+Zonder 0408 blijven ze naamloos staan. Vanaf 0408 wist een accountverwijdering ook tekst van anderen, en die
+komt alleen uit een back-up terug. Tel vlak vóór de migratie de rijen die al naamloos zijn, want 0408 ruimt
+die niet op:
+
+```sql
+select (select count(*) from week_reviews where user_id is null) as afsluitingen,
+       (select count(*) from week_review_replies where author_id is null) as reacties;
+```
+
+📏 Op 23-12-2026 waren dat er 0 en 0. Is het nu meer, dan is wissen een eigen besluit van Quinten. Na de
+uitrol: in `docs/juridisch/` de blokken met `QS8-987` openen, en in artikel 8 van de privacyverklaring de regel
+"Blijft, zonder je naam: je weekafsluitingen" weghalen (NL en EN), en P3 in `open-punten-voor-de-jurist.md` bijwerken.
+### 2.5e ⚠️ De notitie, de bewijsfoto en het indienmoment (QS8-954 en QS8-969, migraties 0419 en 0420) — eerst de webclient, dan de migraties
+
+**Dit is de omgekeerde volgorde van §2.3a, en dat is met opzet.** 0419 trekt het leesrecht op
+`completions.note` en `completions.attachment_url` in. De oude webclient rondt een week af met
+`insert … returning *`, en dat weigert de database daarna: **dan kan niemand een week afronden.** De
+nieuwe client noemt zijn kolommen en werkt ook op het schema van vóór 0419.
+
+1. Pas eerst alle migraties vóór 0419 toe (§2.2b) en werk `supabase/uitgerold.json` bij.
+2. Rol de webclient uit met `npm run deploy -- --migraties-lopen-achter`. De vlag is hier nodig omdat
+   0419 en 0420 dan nog ontbreken; de GitHub-workflow geeft hem niet door (§3).
+3. Pas 0419 en direct daarna 0420 toe, en draai `npm run register:controle -- --streng`.
+
+**0420 heeft dezelfde volgorde nodig:** hij trekt `completions.submitted_at` in, en de oude client vraagt die
+kolom terug bij het afronden. ⚠️ Tussen stap 2 en 3 geeft Statistiek een foutmelding: de nieuwe client leest
+`mijn_voltooiingsmomenten()`, en die komt pas met 0420. Houd die tijd kort.
+
+Een tab die de oude bundel nog open heeft, kan tot een herlaadbeurt niet afronden.
+
+### 2.5k `updated_at` van een doel dicht voor de groep (QS8-1019, migratie 0422) — volgorde
+
+⚠️⚠️ **0422 pas ná `deploy-web`, andersom dan gewoonlijk.** De oude bundel vraagt `updated_at` terug bij het aanmaken
+en wijzigen van een doel. Op het nieuwe schema weigert Postgres dat, en het doel wordt niet opgeslagen. De nieuwe
+bundel werkt ook zonder 0422. Een tabblad dat nog open staat, moet eerst herladen. Na de migratie: `npm run types:db`.
+Speel hem af **in één transactie** (`psql --single-transaction -f …`), en daarna `notify pgrst, 'reload schema';`. Hij
+dropt `goal_dashboard` en `koppelbare_doelen()` en maakt ze opnieuw; breekt hij halverwege af, dan laadt geen doelenlijst.
+Nameten: `select has_column_privilege('authenticated','public.goals','updated_at','select');` geeft `f`.
+
+### 2.5l Zelf een notitie of foto delen (QS8-962, migratie 0423): na 0419, in hetzelfde venster
+
+0423 leest `mag_bewijs_zien()` uit 0419, de poort uit 0370 en `doel_gevoeligheid` uit 0367, dus hij komt na die drie. De
+webclient van QS8-962 roept drie functies uit 0423 aan. Staat die client er eerder, dan tonen het deelblok bij het afronden
+en het blok op de groepspagina een laadfout. Afronden zelf blijft werken.
+
+In de batch van ronde 2 zit QS8-962 in dezelfde bundel als QS8-954, dus in de webclient van stap 2 van §2.5e. Pas 0423 toe
+in stap 3, direct na 0419 en 0420 (en 0421 en 0422), zodat die laadfout alleen in dat korte venster staat.
+
+### 2.5m De rest van de batch van ronde 2 (migraties 0424 tot en met 0431): in hetzelfde venster, na 0423
+
+| Migratie | Issue | Wat ervoor moet | Als de client er eerder staat |
+|---|---|---|---|
+| 0424 | QS8-1022 | na 0391 en 0404 (die staan er al) | niets: de client roept hem niet aan |
+| 0425 | QS8-1028 | niets | de beheerder ziet "Iemand" in plaats van de naam, met een `reportError`; beslissen blijft werken |
+| 0426 | QS8-1029 | ⚠️ **eerst `pg_dump --data-only -t public.groups`**: de migratie hernoemt bestaande automatische groepen | de melding bij een doel zonder streefdatum is de oude ("verstreken") |
+| 0427 | QS8-962 | na 0423 en 0368 | `bevestigd` ontbreekt, de client valt terug op "ja"; de database weigert dan ook nog niet, dus 0427 hoort direct na 0423 |
+| 0428 | QS8-1027 | na 0394 | niets: alleen triggerfuncties en interne helpers |
+| 0429 | QS8-1028 | na 0425 | de knop "aanvraag intrekken" geeft een fout; de rest van de zoeklijst werkt |
+| 0430 | QS8-989 | na 0370 | niets: alleen `groep_helden()` wordt strenger |
+| 0431 | QS8-1053 | na 0428 (`drempel_haalbaar()`) | Vandaag toont de zin `vandaag.wachtend_zonder_termijn` niet; de client vangt de fout op met een `reportError` en toont de week zoals vóór QS8-1053 |
+
+Allemaal in stap 3 van §2.5e, direct na 0423, in de volgorde van hun nummer. 0426 werkt `groups.name` bij; de trigger
+`groups_beoordelaar_weg` die QS8-1027 (0428) herdefinieert vuurt alleen bij `update of status` (📏 `pg_get_triggerdef`
+op de lokale stack), dus de volgorde tussen die twee maakt niet uit. Daarna `npm run types:db` en de typebruggen weg (`npm run poort` zegt welke).
+
+⚠️ **De definer-ratel (`adviseur:controle`, QS8-1046) staat op 143 voor `authenticated`, gemeten vóór deze batch.**
+0419–0431 voegen er negen toe die `authenticated` mag uitvoeren, alle negen besloten met een eigen `grant`:
+`voltooiing_bewijs`, `mag_open_week_zien`, `mijn_voltooiingsmomenten`, `mijn_weekdelingen`, `zet_weekdeling`,
+`gedeeld_in_groep`, `aanvragers_van_groep`, `trek_lidmaatschapsaanvraag_in` en `mijn_weken_zonder_termijn` (0431) (📏 lokaal nagelopen op 0431, met
+`has_function_privilege` en `prosecdef`; `groep_had_beoordelaar`, die 0428 dropt, had geen grant). Na de uitrol wordt
+de controle tegen productie dus rood op 152 (143 + 9). Zet het plafond dan in een eigen PR op wat de controle tegen productie meet, met deze negen namen als reden. ⚠️ Lokaal tel ik op 0431 **153**; de negen namen zijn per naam nagelopen, dus het verschil van één ligt niet in deze batch. Waar het wel ligt, is niet gemeten. Eerder kan niet: de ratel slaat twee kanten op.
+
+### 2.5n De batch van ronde 3 (migraties 0432 tot en met 0438): na ronde 2
+
+✅ **Uitgerold op 24-12-2026** (#1094, `main` 9c277545). 📏 Productie gemeten om 08:20 UTC, alleen lezen: register
+0438|441, `goals.max_points` bestaat niet meer, één `drempel_haalbaar()` met vijf argumenten, definer-ratel 156.
+
+⚠️⚠️ **Stap 0, vóór alles: `pg_dump --data-only -t public.goals`.** 0433 dropt de kolom `goals.max_points`, en dat is
+niet terug te draaien zonder die dump (grens 2; akkoord van Quinten op QS8-1040 op precies die voorwaarde).
+
+Daarna: **eerst `deploy-web`, dan alle zeven** in nummervolgorde na 0419–0431 van ronde 2, elk met
+`psql --single-transaction`. 0432 dropt de oude `drempel_haalbaar()` voordat hij hem opnieuw maakt, en zonder
+transactie kan niemand een groep meer verlaten als hij halverwege faalt. De nieuwe webclient werkt op het schema van
+0431, dus eerst de web is overal veilig. ⚠️ **Voor 0435 is het nodig**: de oude client schrijft het gezondheidsantwoord
+vóór de mijlpalen, en onder 0435 wist de eerste mijlpaal dat "nee" dan meteen. Voor 0436 (de oude client kent
+`bevestiging_nodig` niet) en 0438 (hij kent `approval_rule_changed` niet) is het de voorkeur; de andere vier mogen in
+elke volgorde. *(Tot 24-12-2026 stond hier "geen ervan vraagt een andere volgorde met `deploy-web`"; dat was voor 0435 te
+ruim, gevonden bij het nalopen van de clientdiff voor de uitrol.)*
+
+| Migratie | Issue | Wat ervoor moet | Als de client er eerder staat |
+|---|---|---|---|
+| 0432 | QS8-1027 (vervolg, "ja, meetellen") | na 0428 en 0431. Speelt het hele lichaam van 0428 opnieuw af; `drempel_haalbaar()` krijgt een vijfde argument met `default false`, en 0431 roept hem met vier aan | niets: alleen triggerfuncties en interne helpers |
+| 0433 | QS8-1040 | ⚠️⚠️ **destructief: `alter table goals drop column max_points`.** Eerst `pg_dump --data-only -t public.goals`, daarna pas de migratie. **Akkoord van Quinten op 23-12-2026 (grens 2), op voorwaarde van die dump vooraf**: reactie op QS8-1040 van 19:03 UTC. De kolom is afgeleid (de som van de plafondpunten), en het rollback-pad in de kop rekent hem opnieuw uit. Na 0424 | niets: de client leest het plafond al uit `mijn_doelvelden` |
+| 0434 | QS8-1041 | na 0420 (die dezelfde policy herdefinieert) | niets: alleen `weekly_goals_select` wordt strenger |
+| 0435 | QS8-1049 | na 0368; vóór of samen met de doelcoach van QS8-974, en de telling van de sectie bovenaan dit document vlak ervoor | niets: alleen twee triggers op `milestones` |
+| 0436 | QS8-1052 | na 0373 | niets: de vorm van `profiel_doelen_van_lid()` blijft gelijk |
+| 0437 | QS8-1050 | na 0432 (herdefinieert `drempel_haalbaar()` met vijf argumenten en de vier stempeltriggers vanuit de lichamen van 0432, niet van 0428) | niets: alleen interne functies en triggers |
+| 0438 | QS8-1048 | na 0432 en 0437 (herdefinieert `bevries_goedkeuringsdrempel()` en `beoordelaar_valt_weg()` vanuit de lichamen van 0432, en de allowlists: die van de chat uit 0387, die van `group_events` uit 0397) | een oude client kent `approval_rule_changed` niet en toont de opgeslagen zin ("Iemand heeft de goedkeuringsregel…"). ⚠️ Nummer voorlopig, botst met QS8-1050 (ook 0432); wie als tweede landt hernummert |
+
+✅ **0435 en 0436 samen: in ronde 3 gerepareerd** (QS8-1052, 1ce47843). Een nieuwe of bewerkte mijlpaal laat "nee"
+vervallen (0435), en 0436 telt een onbeantwoord doel niet meer mee (besluit van Quinten van 23-12-2026 19:25 op QS8-960).
+Ook telt het alleen groepen die de kijker en het lid delen. Uitrollen mag dus zoals de tak nu is.
+
+⚠️ **De definer-ratel (`adviseur:controle`) gaat na ronde 3 drie omhoog**, naar **156** tegen productie (153 na
+ronde 2, per naam gemeten op 23-12-2026, #1085): `groepsgenoot_zichtbare_weekdoelen` (0434, nieuw), `profiel_doelen_van_lid`
+(0436, van invoker naar definer) en `koppeling_leesbaar` (0436, nieuw; een policy roept hem aan als de aanroeper).
+📏 Lokaal op 0438: 156. De andere nieuwe functies van 0432–0438 krijgen geen grant voor `authenticated`. Na de uitrol: `npm run types:db`, en de typebruggen van ronde 2 en 3 weg
+(`npm run poort` zegt welke). ✅ Gedaan in de nazorg van ronde 3 (24-12-2026): de types van productie, de brug van 0434
+weg, de ratel op 156 met de drie bij naam.
+
 ### 2.5d Een adempauze geeft een verbruikte weekpas terug (QS8-861, migratie 0353) — volgorde
 
 ⚠️ **Pas na de uitrol van 0344–0348, en 0353 vóór `deploy-web`.** De bundel van QS8-861 zegt in
@@ -615,6 +819,78 @@ belofte kon niet vastgelegd worden"). Dezelfde volgorde dus: de drie migraties, 
 `npm run types:db` (en `NogNietInTypes` plus `belofterij()` in
 `src/modules/commitments/api.ts` vereenvoudigen), dan pas `deploy-web`.
 Beslisdocument: `docs/decisions/2026-11-20-het-beloftescherm-vraagt-elke-keuze-en-toont-wat-het-opslaat.md`.
+
+### 2.5d De pushmelding bij een por (QS8-976, migratie 0380) — volgorde en aanzetten
+
+⚠️ **Migraties 0378, 0379 en 0380 vóór `functions deploy notificaties`, en vóór `deploy-web`.** De
+profielquery van de job leest `notify_por` en `meldingsrust`; ontbreekt een van de twee, dan faalt
+élke profielpagina en krijgt niemand een melding. Na de migraties: `npm run types:db`, en daarna
+`NogNietInTypes` uit `src/modules/auth/profile.ts` weghalen. Wacht op Quintens "backup gedaan".
+
+**Na de uitrol gebeurt er niets, en dat is de bedoeling:** `porpush_aan()` geeft `false`, de
+schakelaar is niet te zien en er gaat geen melding uit. Aanzetten is een eigen migratie die alleen die
+functie op `true` zet, na een besluit van Quinten; uitzetten is dezelfde migratie met `false`.
+⚠️ **Eerst de privacytekst:** porren staan daar nog niet in
+(`docs/juridisch/open-punten-voor-de-jurist.md`), en deze melding loopt via Expo of de pushdienst van de browser.
+⚠️ **En `meldingsrust.nog_niet`:** die zin zegt dat er bij Samenvatting niets verandert aan wat je krijgt. Met de vlag
+aan klopt dat niet meer, want de por-melding stopt daar wél.
+Beslisdocument: `docs/decisions/2026-12-23-een-por-belt-hooguit-een-keer-en-zegt-niet-wie.md`.
+
+### 2.5c Meldingsrust (QS8-933, migratie 0379) — volgorde
+
+⚠️ **Migratie 0379 vóór `deploy-web`.** De instelling schrijft `profiles.meldingsrust`;
+bestaat de kolom nog niet, dan faalt het bewaren van de keuze met een databasefout. Er is
+geen deploy van `notificaties` nodig voor 0379 alleen; de job leest de kolom sinds QS8-976 (§2.5d) en QS8-938 (0381). Na de
+migratie: `npm run types:db` (de zes regels in `src/lib/database.types.ts` zijn met de hand
+in de vorm van de generator gezet, omdat er hier geen database met 0379 was). Wacht op
+prompt E en op Quintens "backup gedaan".
+Beslisdocument: `docs/decisions/2026-12-21-meldingsrust-is-een-voorkeur-en-geen-toestemming.md`.
+
+### 2.5d De avondsamenvatting (QS8-938, migratie 0381) — volgorde
+
+⚠️ **0379, 0380 en dan 0381, daarna `functions deploy notificaties`.** De profielquery van de job leest
+sinds dit issue ook `meldingsrust` (0379); ontbreekt die kolom, dan faalt élke profielpagina en
+staat het hele meldingenverkeer stil. 0381 wisselt een CHECK op `notifications_sent` en wacht op
+Quintens "backup gedaan". Zonder de deploy krijgt wie `samenvatting` koos niets: dat faalt dicht.
+
+⚠️ **QS8-932 (applaus) herdefinieert dezelfde CHECK `notifications_sent_kind_bekend`.** Wie als
+tweede landt, neemt beide soorten op; git ziet dat conflict niet. In batch M staat ook `por_received` (0380) erin.
+
+⚠️ **Aanzetten is één vlag voor allebei**, de losse melding en de samenvatting (§2.5a), en dus één
+besluit van Quinten over beide. Haal in diezelfde release de zin "De samenvatting is er nog niet"
+uit `meldingsrust.nog_niet` in nl en en: die klopt dan niet meer.
+
+Terugdraaien: eerst de job, dan 0381, dan pas 0379 (en 0380 ertussen, zie §2.5d van de por). Beslisdocument:
+`docs/decisions/2026-12-23-een-avondsamenvatting-over-al-je-groepen.md`.
+### 2.5c Applaus op een voltooiing (QS8-932, migratie 0382) — volgorde
+
+⚠️ **De applausmelding gaat aan bij de uitrol: besluit van Quinten, 22-12-2026.**
+`applaus_melding_aan()` geeft in 0382 `true`. Er is dus geen aparte stap om hem aan te
+zetten: zodra 0382 én de nieuwe `notificaties` draaien, kan wie die dag applaus kreeg
+om 19:00 lokale tijd één melding krijgen ("Je groep gaf je applaus."). Dat geldt alleen
+voor wie `notify_approval_received` aan heeft, en hooguit één keer per lokale dag.
+
+Volgorde op productie:
+
+1. **`pg_dump`, dan migratie 0382** (wacht op Quintens "backup gedaan"). Deze stap
+   maakt de tabel, de RPC's en de trigger op `notifications_sent`, en breidt de
+   CHECK `notifications_sent_kind_bekend` uit met `applause_digest`.
+2. **`npx supabase functions deploy notificaties`.** De job roept
+   `applaus_melding_voor()` aan. Draait de nieuwe functie vóór 0382, dan faalt die
+   aanroep elk uur voor elk profiel. Dat stopt de rest van het verkeer niet, want een
+   fout geeft `false` en `stuur()` wordt dan niet bereikt, maar het vult de logs.
+   Controleer na deze stap dat productie draait wat de migratie belooft:
+   `select public.applaus_melding_aan()` geeft `t`, en `pg_get_functiondef()` van
+   `applaus_melding_voor` en `notifications_sent_applaus_grens` komt overeen met 0382.
+   Het eerste mogelijke verzendmoment is 19:00 lokaal op de dag van de uitrol.
+3. **`npm run types:db`**, en daarna de typebrug van applaus weg (gedaan op 23-12-2026 in QS8-990).
+4. **`deploy-web`**. Vóór 0382 geven de knoppen onder een bevestigde week een fout
+   (`geef_applaus` bestaat niet), en is de applausregel leeg.
+
+Uitzetten kan altijd met een migratie van één regel: `applaus_melding_aan()` naar
+`select false`. De trigger `notifications_sent_applaus_grens` weigert dan ook een rij die
+de job toch zou schrijven. Beslisdocument:
+`docs/decisions/2026-12-22-applaus-is-van-gever-en-ontvanger.md`.
 
 ### 2.5b Hoe wil je je voelen (QS8-733, migratie 0311) — volgorde
 
@@ -692,6 +968,11 @@ het raakt het hele AVG-verwijderpad:
   uur. ⚠️ **Volgorde van uitrollen: eerst de migratie, dan `rollover`** — de nieuwe
   rollover roept een functie aan die zonder de migratie niet bestaat (een fout per
   uur in Sentry, geen schade);
+  Sinds `0413` (QS8-970) geldt hetzelfde voor de **profielfoto**:
+  `verlopen_avatars()` wijst de foto van een account zonder profiel aan en dezelfde
+  pas wist hem. ⚠️ Ook hier eerst de migratie, dan `rollover`. **De eerste run wist
+  de foto's van álle eerder verwijderde accounts, en dat is niet terug te draaien**
+  (besluit Quinten 22-12-2026). Tel ze vlak vóór de uitrol, alleen-lezend;
 - **een groep verwijderen** laat de objecten volledig als wees achter: de cascade
   raakt alleen `chat_messages`;
 - **een weekdoel of doel verwijderen** doet hetzelfde voor `bewijsfotos`:
@@ -1125,8 +1406,8 @@ anders besloten is.
 ## 2.11 De koppelpas op `pg_cron` (QS8-839, migratie 0351) — stappenlijst voor Quinten
 
 Vanaf 0351 roept `pg_cron` ook `koppelen` elk uur aan, op :45, met hetzelfde
-cron-geheim als §2.10. `koppelen.yml` blijft elk uur draaien tot stap 6; daarna
-wordt hij een reservenet dat elke zes uur draait.
+cron-geheim als §2.10. `koppelen.yml` is sinds stap 6 (23-12-2026) een
+reservenet dat elke zes uur draait.
 Het slot van `koppelen` is ook een **minimumpauze van 50 minuten**, bovenop het
 uurvenster van 0349: een tweede start binnen 50 minuten, of in een UTC-uur dat al
 volledig gedraaid heeft, antwoordt `{"ok":true,"overgeslagen":"te_vroeg"}`, ook bij
@@ -1144,11 +1425,54 @@ drie Vault-geheimen en `CRON_SECRET` staan er), en `koppelen` is gedeployd en PR
 | 3 | De pauze meten: `select public.neem_uurjob_slot('koppelen');` twee keer achter elkaar, en daarna `select bezet_tot - now() from public.uurjob_slot where job = 'koppelen';` | `true`, dan `false`, en een termijn van ~50 minuten. Daarna `select venster_lopend, venster_af from public.uurjob_slot where job = 'koppelen';`: het lopende uur, en `venster_af` leeg (er is nog niets gesloten). ⚠️ Daarmee is de pas de komende 50 minuten bezet; doe het niet vlak voor :45, of reken op één `te_vroeg`. |
 | 4 | Na de eerste :45: `select * from public.uurjob_hartslag(1) where job = 'koppelen';` en `select status_code, left(content, 160) from net._http_response order by created desc limit 1;` | `geslaagd = 1`, `herkansingen = 0`, status 200 met `"ok":true`. Het antwoord bevat alleen tellingen. Staat er `"tijd_op":true` en `"volledig":false` in, dan stopte de matcher op zijn budget en telt de hartslag de run als mislukt (QS8-865); één keer is geen bevinding, elke run wel (verhongering achter onvormbare bakken). `select venster_af = venster_lopend from public.uurjob_slot where job = 'koppelen';` geeft `true`: de run sloot zijn uur. |
 | 5 | De volgende run van `uurjobs.yml` | De regel `pg_cron/koppelen`. ⚠️ De frequentiegrens (≥ 20 per 24 u) haalt hij pas 20 uur na stap 2. Tot dan is hij **terecht rood**. |
-| 6 | **Pas als stap 5 groen is**, in een eigen PR: het reservenet op `*/6` zetten. In `.github/workflows/koppelen.yml` wordt de cron `'45 */6 * * *'`, met de tijdelijke kop weg. In `tests/scripts/uurjobs-controle.test.ts` komt hij dan onder `reservejobsUit` (72 u) in plaats van `uurjobsUit`. Zelfde vorm als stap 11 van §2.10. | `uurjobs:controle` groen: `pg_cron/koppelen` ≥ 20 per 24 u, `koppelen.yml` als reservejob. ⚠️ Niet eerder: zonder `pg_cron` zou de wachtrij dan maar vier keer per dag leeglopen. |
+| 6 | ✅ **Gedaan op 23-12-2026.** **Pas als stap 5 groen is**, in een eigen PR: het reservenet op `*/6` zetten. In `.github/workflows/koppelen.yml` wordt de cron `'45 */6 * * *'`, met de tijdelijke kop weg. In `tests/scripts/uurjobs-controle.test.ts` komt hij dan onder `reservejobsUit` (72 u) in plaats van `uurjobsUit`. Zelfde vorm als stap 11 van §2.10. | `uurjobs:controle` groen: `pg_cron/koppelen` ≥ 20 per 24 u, `koppelen.yml` als reservejob. ⚠️ Niet eerder: zonder `pg_cron` zou de wachtrij dan maar vier keer per dag leeglopen. |
 
 **Rollback:** ⚠️ **eerst** de vorige versie van `koppelen` deployen (zonder slot en zonder `CRON_SECRET`), **dan** de `ROLLBACK-PAD`-kop van 0351. Andersom kent het slot `koppelen` niet meer, en de functie van 0351 antwoordt dan elke run `503`, ook aan het reservenet. De SQL: `cron.unschedule('uurjob-koppelen')`,
 en de objecten terug naar hun vorige vorm (`roep_uurjob_aan()` uit 0345, het slot en het venster uit 0349, de hartslag uit 0350). Zet de cron in `koppelen.yml`
 dan terug op elk uur (`45 * * * *`). Die haalt dan het ritme van QS8-835.
+
+## 2.12 AI-tekst wissen na 30 dagen (QS8-971, migratie 0401)
+
+⚠️⚠️ **Toepassen is wissen.** Binnen een uur na 0401, op :20, leegt `pg_cron` de tekst
+van elke AI-aanvraag ouder dan 30 dagen. Dat is alleen terug te halen uit een dump van
+vooraf. Er is geen Edge Function en geen geheim bij nodig.
+
+| # | Stap | Verwachte uitkomst |
+| --- | --- | --- |
+| 1 | Vóór 0401: `select count(*), sum(cost_cents) from public.ai_jobs;` en noteer het | Op 22-12-2026 was dat 2 rijen en 4,4181 cent. |
+| 2 | 0401 toepassen via §2.2b | `select schedule from cron.job where jobname = 'wis-oude-ai-teksten';` geeft `20 * * * *`. |
+| 3 | Na de eerste :20: `select public.ai_teksten_over_termijn();` en de query van stap 1 opnieuw | `0`, en hetzelfde aantal rijen met hetzelfde bedrag. |
+| 4 | `supabase/uitgerold.json` bijwerken en `npm run types:db` | Vanaf dan is een onleesbare telling rood in `uurjobs.yml`. |
+
+**Is `uurjobs:controle` rood op `ai-tekst`?** Kijk eerst of de job loopt:
+`select status, return_message, start_time from cron.job_run_details where jobid = (select jobid from cron.job where jobname = 'wis-oude-ai-teksten') order by start_time desc limit 5;`
+Loopt hij en blijft de telling boven nul, dan is er een achterstand van meer dan 5000
+rijen per uur of draagt een rij tekst die de wisser niet ziet.
+
+**Rollback:** de `ROLLBACK-PAD`-kop van 0401. Die stopt het wissen; gewiste tekst komt
+er niet mee terug.
+## 2.13 De dagtellers van verwijderde accounts — migratie 0407 (QS8-988)
+
+⚠️⚠️ **Deze migratie wist rijen, en dat is onomkeerbaar.** Besluit van Quinten, 23-12-2026: alle wezen gaan weg, ook als
+het er meer dan 43 zijn. Het nummer 0407 is voorlopig (QS8-318).
+
+| # | Stap | Verwachte uitkomst |
+| --- | --- | --- |
+| 0 | `select count(*) from auth.users u where not exists (select 1 from public.profiles p where p.id = u.id);` | `0` (📏 23-12-2026: 0). Is het meer, stop dan: zo'n account kan na deze migratie niet meer zoeken of uploaden. |
+| 1 | Tellen vooraf, met de query hieronder | 📏 Op 23-12-2026: `43`, `44`. Schrijf op wat er nu staat. |
+| 2 | `npm run db:dump` | Een dump van normale grootte. Alleen daar staan de gewiste rijen nog in. |
+| 3 | De migratie toepassen via de route van §2.2b | De melding `QS8-988: … dagtellers zonder account gewist.` met het getal van stap 1. ⚠️ Niet elke route toont een `NOTICE`; stap 4 is het bewijs. |
+| 4 | Dezelfde query nog eens | Eerste getal `0`. Het tweede is gezakt met het getal van stap 1, op nieuwe tellers van echte gebruikers na. |
+
+```sql
+select count(*) filter (where d.soort in ('uploader', 'gebruiker')
+                          and d.sleutel ~ '(^|/)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+                          and not exists (select 1 from auth.users u where u.id::text = right(d.sleutel, 36))) as wezen,
+       count(*) as totaal
+  from public.dagtellers d;
+```
+
+**Rollback:** de kop van de migratie. De gewiste rijen terugzetten hoeft niet: hun account bestaat niet meer.
 
 ---
 
@@ -1191,6 +1515,11 @@ dán `npm run deploy`.
 - **Bewust tóch uitrollen** (de bundel raakt geen van de ontbrekende migraties):
   `npm run deploy -- --migraties-lopen-achter`. De deploy noemt dan de migraties
   en gaat door.
+- ⚠️ **Niet voor 0383 (QS8-906).** `fetchTaken()` vraagt `todo_details` en `todo_omschrijvingen` mee op; zonder die
+  tabellen laadt De Lijst niet. Bij een rollback van 0383 gaat de webversie eerst terug.
+- ⚠️ **Ook niet voor 0386 (QS8-901).** `fetchTaken()` vraagt `todo_details.foto_id` mee op. De volgorde is: migratie
+  0386, dan de Edge Function `rollover` deployen, dan de webversie. Zonder die deploy blijven foto's van een verwijderde
+  foto of een verwijderd account in de emmer staan: alleen `rollover` roept `verlopen_todofotos()` aan.
 - ⚠️ **De workflow (`deploy-web.yml`) geeft die vlag niet door.** Vanuit GitHub
   rol je pas uit als de bijgewerkte `supabase/uitgerold.json` op `main` staat.
   Dat is met opzet: wie vanaf een telefoon uitrolt, kan de bundel niet naast
@@ -1214,11 +1543,13 @@ Kun je niet lokaal `npm run deploy` draaien, dan start je de workflow
 vóór de upload, en dezelfde PWA-controle erna. Wat anders is: de waarden komen uit
 GitHub-secrets in plaats van uit `.env`.
 
-De deploy-job draait op een **Windows-runner**: `pakIn()` pakt in met PowerShell's
-`Compress-Archive`, en dat bestaat niet op de Linux-runner (📏 gemeten op
-19-11-2026: een droge run daar stopte op *Inpakken mislukte*, na een schone build
-en secret-scan). Dat kost meer minuten en een tragere `npm ci`; het script blijft
-daardoor ongewijzigd.
+De deploy-job draait op een **Windows-runner**. Dat was nodig zolang `pakIn()` inpakte
+met PowerShell's `Compress-Archive` (📏 gemeten op 19-11-2026: een droge run op de
+Linux-runner stopte op *Inpakken mislukte*). **Sinds 23-12-2026 (QS8-1032) pakt
+`pakIn()` in met gewoon Node** (`scripts/zip-archief.mjs`), en werkt de deploy ook op
+Linux en in een cloudsessie. De runner is nog niet omgezet: dat gebeurt pas na een
+eerste groene droge run. Uitleg in
+`docs/decisions/2026-12-23-de-deploy-pakt-in-zonder-powershell.md`.
 
 **Eenmalig instellen (handelingen van jou; de sessie die dit bouwde heeft niets
 ingesteld en niets gedeployd):**
@@ -1301,7 +1632,7 @@ keuzes staan in
 ⚠️ **Wat hier niet gemeten is.** De echte Hostinger-verbinding en de eerste run op
 GitHub zelf zijn niet gedraaid: een sessie heeft geen productiesleutel en start
 geen deploy. Lokaal zonder echte secrets gemeten tot en met de DSN-controle;
-*Inpakken* (PowerShell op de Windows-runner) en alles daarna is een aanname tot de
+*Inpakken* op de runner van GitHub en alles daarna is een aanname tot de
 eerste droge run op GitHub. Start daarom de eerste keer *droog*.
 
 ### ⚠️ De secret-scan is de belangrijkste stap, en hij staat vóór de upload
@@ -1773,7 +2104,7 @@ Zet één variabele en dat is voorbij:
 
 ```bash
 npx supabase secrets set SENTRY_DSN='https://<sleutel>@<host>/<project-id>'
-npm run edge:sync && npx supabase functions deploy rollover notificaties doelcoach koppelen
+npm run edge:sync && npx supabase functions deploy rollover notificaties doelcoach koppelen todo-voorstellen
 ```
 
 **Zonder `SENTRY_DSN` gebeurt er niets.** `meldEdgeFout()` doet dan geen enkele
@@ -1872,6 +2203,12 @@ het live zetten `/manifest.json` en `/sw.js` na op status én content-type — e
 200 met `application/octet-stream` laat een browser de wormer weigeren, stil.
 
 De herhaalbare deploy zelf is QS8-100 en staat nog open.
+
+**Het beeld van het linkvoorbeeld (QS8-1063).** `public/linkvoorbeeld.png` (1200x630) is wat WhatsApp en
+mail bij een gedeelde link tonen. Opnieuw maken na een wijziging van tekst of kleur:
+`node scripts/maak-linkvoorbeeld.mjs` (vraagt Playwright met Chromium), en de PNG mee committen. De deploy
+eist `/linkvoorbeeld.png` met `image/png`. Crawlers bewaren het voorbeeld; een nieuwe versie komt daar
+niet vanzelf aan.
 
 ### De app-schil offline — QS8-916
 

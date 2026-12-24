@@ -8,7 +8,7 @@ import {
   type Lijstgroep,
 } from '@/modules/buddies';
 import { useTeBeoordelen } from '@/modules/completions';
-import { laadGroepenlijst, type Groepsectie } from '@/schermen/groep';
+import { GroepUitlegKaart, laadGroepenlijst, type Groepsectie } from '@/schermen/groep';
 import { AlleKlassementenKnop } from '@/schermen/klassementen';
 import { t } from '@/shared/i18n';
 import { space } from '@/shared/theme';
@@ -25,6 +25,7 @@ import {
   Kaartkop,
   TeBeoordelenKaart,
   useAsync,
+  Knoppenrij,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -56,6 +57,9 @@ export default function GroepTab() {
 
   return (
     <Screen title={t('groepen.titel')} kop={<Paginakop titel={t('groepen.titel')} acties={<Kopacties toonAanmaken={groepen?.length !== 0} toonKlassementen={(groepen?.length ?? 0) > 0} />} />}>
+      {/* Eenmalig (QS8-1063). Tijdens laden en na een mislukte eerste beurt is `groepen` er niet, dus dan staat hij er niet. */}
+      {groepen?.length === 0 ? <GroepUitlegKaart /> : null}
+
       {/*
         ⚠️ Sinds QS8-148 staat deze kaart óók op het hoofdscherm, uit één
            component met één hook. Twee kopieën zouden na de eerste wijziging
@@ -138,11 +142,11 @@ function Sectie({ sectie }: { readonly sectie: Groepsectie }) {
 function Kopacties({ toonAanmaken, toonKlassementen }: { readonly toonAanmaken: boolean; readonly toonKlassementen: boolean }) {
   const router = useRouter();
   return (
-    <>
+    <Knoppenrij>
       {toonKlassementen ? <AlleKlassementenKnop /> : null}
       <Pictogramknop glyph="magnify" accessibilityLabel={t('groepen.mensen_zoeken')} onPress={() => router.push('/mensen/zoek')} />
       {toonAanmaken ? <Pictogramknop glyph="plus" accessibilityLabel={t('groepen.aanmaken')} onPress={() => router.push('/groep/nieuw')} /> : null}
-    </>
+    </Knoppenrij>
   );
 }
 
@@ -154,14 +158,14 @@ function Groepsacties() {
   const router = useRouter();
 
   return (
-    <>
-      <Button variant="secundair" block onPress={() => router.push('/groep/deelnemen')}>
+    <Knoppenrij>
+      <Button variant="secundair" onPress={() => router.push('/groep/deelnemen')}>
         {t('groepen.heb_code')}
       </Button>
-      <Button variant="stil" block onPress={() => router.push('/groep/ontdek')}>
+      <Button variant="stil" onPress={() => router.push('/groep/ontdek')}>
         {t('groepen.ontdekken')}
       </Button>
-    </>
+    </Knoppenrij>
   );
 }
 

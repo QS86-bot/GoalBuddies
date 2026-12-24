@@ -9,6 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { htaccessInhoud } from '../../scripts/deploy-web.mjs';
 import { beantwoord } from '../../scripts/htaccess-routering.mjs';
 import { bouwIsOuderDanBron } from '../../scripts/prerender-controle.mjs';
+import { dsnReden } from './dsn';
 
 import { CHROMIUM_VLAGGEN } from './lettertype';
 
@@ -35,7 +36,7 @@ import { CHROMIUM_VLAGGEN } from './lettertype';
  *    die mag nooit productie zijn tijdens een test.
  *
  * ⚠️ **Het eindsignaal is tekst in `#root`**, en niet een vaste wachttijd en ook niet
- *    de doorverwijzing naar `/aanmelden`. Prerender en eerste clientronde zijn leeg
+ *    de doorverwijzing naar `/welkom`. Prerender en eerste clientronde zijn leeg
  *    (QS8-740), dus tekst betekent: de hydratie is voorbij, en een #418 is al gevallen.
  *    De doorverwijzing was het eerste signaal, en de ijking liet zien dat dat de
  *    verkeerde grendel brak: zonder de reparatie verwijst de systeemroute niet door,
@@ -123,6 +124,7 @@ function heeftExport(): boolean {
   if (reden === null) {
     const achterstand = bouwIsOuderDanBron(EXPORT);
     if (achterstand > 0) reden = `de export is ${Math.round(achterstand / 1000)} s ouder dan app/ of src/; bouw opnieuw`;
+    reden ??= dsnReden(EXPORT);
   }
   if (reden !== null && GENOEMD !== undefined) {
     throw new Error(`ONBEKENDE_ROUTE_EXPORT=${GENOEMD}: ${reden}`);

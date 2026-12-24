@@ -22,6 +22,7 @@ export {
   PALETSLEUTELS,
   radius,
   RAAKMAAT_GROF,
+  RAAKMAAT_TAB,
   RAND_HOOFDPANEEL,
   regel,
   inspringing,
@@ -30,6 +31,7 @@ export {
   vorm,
 } from './tokens';
 export { knopkleuren, knopmaat, KNOPVARIANTEN, metDekking, type Knopkleuren, type KnopVariant } from './knop';
+export { accentTekstKleur, legeDagRand, risicolabelKleur, voorbeeldtekstKleur } from './tekstkleuren';
 export { rondjekleuren, RONDJE_DEKKING, SYMBOOLTONEN, type Rondjekleuren, type Symbooltoon } from './symbooltoon';
 export { contrastRatio, WCAG } from './contrast';
 export { pictogramkleurenDonker, pictogramkleurenLicht, type Pictogramkleuren } from './pictogramkleuren';

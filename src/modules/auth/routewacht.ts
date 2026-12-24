@@ -19,9 +19,9 @@
  * Onboarding-subroutes die bereikbaar blijven zodra `onboarded_at` gezet is.
  *
  * ⚠️ **Dit is de uitzondering die QS8-266 nodig maakte, en hij is met opzet een
- *    lijst.** `/onboarding/vragenlijst` komt ná het afronden (besluit A56): de
- *    onboarding is dan klaar en de vier vragen zijn een bonus die je mag
- *    wegklikken. De wacht zag alleen het eerste segment, vond `onboarding`, en
+ *    lijst.** `/onboarding/vragenlijst` wordt ná het afronden geopend, via de kaart
+ *    op Vandaag. Dat hij daar vroeger automatisch na het afronden kwam (besluit
+ *    A56), is vervangen door K04 (QS8-1063, besluit Quinten 24-12-2026). De wacht zag alleen het eerste segment, vond `onboarding`, en
  *    stuurde iedereen die er aankwam op hetzelfde moment naar `/`. Elk schakeltje
  *    was af — het scherm, de kolommen, de patch — en de keten was nergens
  *    verbonden.
@@ -34,11 +34,23 @@
  * Wortels die zonder sessie bereikbaar zijn, en ook met.
  *
  * ⚠️ **Dit is een allowlist: een wortel toevoegen maakt een scherm publiek.**
- *    `proefplan` (QS8-937) haalt niets op en bewaart niets; `uitnodiging` leest
- *    alleen een code. Voeg er alleen een toe als het scherm dat ook is, en laat
+ *    `proefplan` (QS8-937) haalt niets op en stuurt pas iets weg na een tik op de
+ *    bewaarknop (QS8-952: `bewaar_proefplan()`, met een rem); `uitnodiging` leest
+ *    alleen een code. Voeg er alleen een toe met een even smalle reden, en laat
  *    `security-reviewer` ernaar kijken.
  */
-export const PUBLIEKE_WORTELS: readonly string[] = ['uitnodiging', 'proefplan'];
+export const PUBLIEKE_WORTELS: readonly string[] = ['uitnodiging', 'proefplan', 'wachtwoord-nieuw'];
+
+/**
+ * Wortels voor wie níet ingelogd is: zonder sessie blijf je er, mét sessie ga je naar `/`.
+ *
+ * ⚠️ `wachtwoord-vergeten` (QS8-1059) hoort hier en niet bij `PUBLIEKE_WORTELS`: wie
+ *    ingelogd is heeft geen herstelmail nodig. `wachtwoord-nieuw` staat juist wél bij de
+ *    publieke: de link uit de mail levert een sessie, en die sessie mag niet wegsturen
+ *    vóór het nieuwe wachtwoord staat, ook niet naar de onboarding. Zonder sessie toont
+ *    dat scherm alleen een melding en een knop (`herstelstand()` in `wachtwoordherstel.ts`).
+ */
+export const UITGELOGDE_WORTELS: readonly string[] = ['welkom', 'aanmelden', 'wachtwoord-vergeten'];
 
 export const NA_ONBOARDING_BEREIKBAAR: readonly string[] = ['vragenlijst'];
 
@@ -55,20 +67,26 @@ export interface Routestand {
   /** Het tweede segment van de huidige route, of `''`. */
   readonly tak: string;
   /**
-   * De onboarding is in deze sessie net afgerond en de vragenlijst volgt nog —
-   * `netAfgerond` uit `ProfielProvider` (QS8-793).
+   * Waar de wacht na een in deze sessie afgeronde onboarding heen stuurt, of `null`
+   * — `naAfronden` uit `ProfielProvider` (QS8-793).
    */
-  readonly netAfgerond: boolean;
+  readonly naAfronden: NaAfronden | null;
 }
 
 /** De route waar de wacht heen stuurt, of `null` als hij niets doet. */
-export type Bestemming = '/aanmelden' | '/onboarding/uitleg' | '/onboarding/vragenlijst' | '/' | null;
+export type Bestemming = '/welkom' | '/onboarding/uitleg' | NaAfronden | '/' | null;
 
-/** Waar een net afgerond profiel heen gaat — besluit A56: de vragenlijst komt ná het afronden. */
-const NA_AFRONDEN = '/onboarding/vragenlijst' as const;
+/**
+ * Waar een net afgerond profiel heen kan — K04 (QS8-1063, besluit Quinten
+ * 24-12-2026): naar het eerste doel, of naar een meegenomen proefplan. Vervangt
+ * A56, waarbij de vragenlijst na het afronden kwam; die is nu een kaart op Vandaag.
+ */
+export const NA_AFRONDEN_BESTEMMINGEN = ['/doel/plan', '/doel/proefplan'] as const;
+
+export type NaAfronden = (typeof NA_AFRONDEN_BESTEMMINGEN)[number];
 
 export function bestemmingVoor(stand: Routestand): Bestemming {
-  const opAanmelden = stand.wortel === 'aanmelden';
+  const opAanmelden = UITGELOGDE_WORTELS.includes(stand.wortel);
   const inOnboarding = stand.wortel === 'onboarding';
 
   if (stand.sessieLaadt || stand.profielLaadt) return null;
@@ -80,7 +98,7 @@ export function bestemmingVoor(stand: Routestand): Bestemming {
   //    gecontroleerd publiek en valt terug op de gewone regels.
   if (PUBLIEKE_WORTELS.includes(stand.wortel) && (stand.wortel !== 'proefplan' || stand.tak === '')) return null;
 
-  if (!stand.heeftSessie) return opAanmelden ? null : '/aanmelden';
+  if (!stand.heeftSessie) return opAanmelden ? null : '/welkom';
 
   // ⚠️ De tak die 28-08 ontbrak. Blijf staan waar je bent: het scherm eronder
   //    heeft zijn eigen foutstaat met een opnieuw-knop (onwrikbare regel 16).
@@ -88,18 +106,16 @@ export function bestemmingVoor(stand: Routestand): Bestemming {
 
   if (!stand.isOnboarded) return inOnboarding ? null : '/onboarding/uitleg';
 
-  // ⚠️⚠️ **De wacht stuurt zelf naar de vragenlijst, en niet het profielscherm —
-  //    QS8-793.** Twee navigatoren raceten: het scherm deed
-  //    `router.replace('/onboarding/vragenlijst')`, maar in de render die op
-  //    `zetProfiel()` volgde stond de route nog op `profiel`, en deze wacht stuurde
-  //    naar `/`. 📏 Gemeten op de web-export: 3 van 3 keer `profiel → /`, en geen
-  //    enkele render met tak `vragenlijst`. Nu is er één navigator.
+  // ⚠️⚠️ **De wacht stuurt zelf naar de bestemming na Klaar, en niet het
+  //    profielscherm — QS8-793.** Twee navigatoren raceten: het scherm navigeerde
+  //    zelf, maar in de render die op `zetProfiel()` volgde stond de route nog op
+  //    `profiel`, en deze wacht stuurde naar `/`. 📏 Gemeten op de web-export: 3
+  //    van 3 keer `profiel → /`. Nu is er één navigator.
   //
-  // ⚠️ Alleen binnen de onboarding en alleen met de vlag: wie al eerder afrondde
-  //    (een nieuwe sessie, of de vragenlijst al gezien) heeft hem niet, en gaat
-  //    zoals altijd naar `/` (criterium 2).
-  if (inOnboarding && stand.netAfgerond && !NA_ONBOARDING_BEREIKBAAR.includes(stand.tak)) {
-    return NA_AFRONDEN;
+  // ⚠️ Alleen binnen de onboarding en alleen met een waarde: wie al eerder afrondde
+  //    (een nieuwe sessie) heeft die niet, en gaat zoals altijd naar `/`.
+  if (inOnboarding && stand.naAfronden !== null && !NA_ONBOARDING_BEREIKBAAR.includes(stand.tak)) {
+    return stand.naAfronden;
   }
 
   // ⚠️ Niet élk onboardingscherm is klaar zodra `onboarded_at` staat — zie

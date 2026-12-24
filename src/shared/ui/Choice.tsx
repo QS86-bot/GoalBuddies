@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { knopkleuren, knopmaat, useTheme, vorm } from '../theme';
@@ -44,6 +44,10 @@ interface Props<T extends string | number> {
    * een profiel (QS8-1018).
    */
   readonly altijdKnoppen?: boolean;
+  /** Alleen voor de uitklaplijst; zie `Keuzelijst`. */
+  readonly veldtekst?: string | undefined;
+  /** Alleen voor de uitklaplijst; zie `Keuzelijst`. */
+  readonly onder?: ReactNode;
 }
 
 export function Choice<T extends string | number>({
@@ -55,10 +59,12 @@ export function Choice<T extends string | number>({
   disabled = false,
   subtiel = false,
   altijdKnoppen = false,
+  veldtekst,
+  onder,
 }: Props<T>) {
   if (wordtKeuzelijst(opties.length, altijdKnoppen)) {
     const groepen = [{ sleutel: 'alle', opties }];
-    return <Keuzelijst label={label} hint={hint} groepen={groepen} waarde={waarde} onKies={onKies} disabled={disabled} subtiel={subtiel} />;
+    return <Keuzelijst label={label} hint={hint} groepen={groepen} waarde={waarde} onKies={onKies} disabled={disabled} subtiel={subtiel} veldtekst={veldtekst} onder={onder} />;
   }
 
   return (
@@ -131,7 +137,7 @@ const styles = StyleSheet.create({
   blok: { gap: 5 },
   rij: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   knop: {
-    borderRadius: vorm.chip,
+    borderRadius: vorm.hoek,
     borderWidth: knopmaat.norm.borderWidth,
     paddingVertical: knopmaat.norm.paddingVertical,
     paddingHorizontal: knopmaat.norm.paddingHorizontal,

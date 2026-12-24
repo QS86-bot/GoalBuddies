@@ -70,6 +70,12 @@ interface Model {
 
 interface Rij extends Model {
   readonly reden: string;
+  /**
+   * Hoeveel van de `= 'active'`-toetsen over de status van een **doel** gaan en niet over een lidmaatschap. Alleen
+   * die tellen niet mee in de toets op gemengde afknijpvormen; het model hierboven telt ze gewoon, zodat een extra
+   * toets op een lidmaatschap ook hier rood wordt.
+   */
+  readonly doelActief?: number;
 }
 
 /**
@@ -85,6 +91,18 @@ const REGISTER: Readonly<Record<string, Rij>> = {
     reden:
       'De schrijfkant. 0092 zette de archieftoets hier omdat tien schrijfpolicies ' +
       'hierlangs lopen; 0153 splitste de leeskant af als mag_groep_lezen().',
+  },
+  goedkeuring_nodig: {
+    nietInactief: 0,
+    alleenActief: 1,
+    archief: true,
+    open: false,
+    reden:
+      'Geen autorisatiepoort maar een beslissing (0387, QS8-926): vraagt een voltooiing een buddy? Het lidmaatschap hier is ' +
+      'van de **eigenaar** van het doel, en `= \'active\'` is met opzet de strenge vorm: wie niet meer actief lid is van een ' +
+      'levende groep (geen `inactive`, geen gearchiveerde groep) heeft niemand die zijn week bevestigt, en dan is het antwoord ' +
+      '"ja, goedkeuring nodig" en dus het bestaande gedrag. Geen grant aan een client; bewaakt door ' +
+      '`tests/rls/zelf-bevestigen.test.ts` (15).',
   },
   mag_melding_als_beheerder: {
     nietInactief: 1,
@@ -121,6 +139,16 @@ const REGISTER: Readonly<Record<string, Rij>> = {
       'alleenActief: 0 en archief: false. Getoetst in ' +
       '`tests/rls/melding-komt-aan.test.ts`, met een groep die de échte matcher vormt ' +
       'en een fixture die zichzelf toetst op nul beheerders.',
+  },
+  mag_melding_als_afspraak: {
+    nietInactief: 1,
+    alleenActief: 0,
+    archief: false,
+    open: false,
+    reden:
+      'Route (c) voor een melding over een uitdagingsafspraak (0398, QS8-948): de platformbeheerder als er naast ' +
+      'schrijver en melder geen actieve beheerder is. Eén toets, `not exists`, en net als de andere routes zonder ' +
+      'archieftoets. Getoetst in tests/rls/uitdaging-melden.test.ts.',
   },
   moderatiepoort: {
     nietInactief: 1,
@@ -168,6 +196,17 @@ const REGISTER: Readonly<Record<string, Rij>> = {
       'gearchiveerd is, ongeacht zichtbaarheid. Zelfde lichaam als is_group_member() op het ' +
       'moment van schrijven; een eigen naam zodat een latere versoepeling van die helper het ' +
       'klassement niet stil meeneemt.',
+  },
+  lid_heeft_onbevestigd_gezondheidsdoel: {
+    nietInactief: 2,
+    alleenActief: 1,
+    doelActief: 1,
+    archief: true,
+    open: false,
+    reden:
+      'QS8-1052, review ronde 3 (F2, 0436): het lege profiel telt alleen een groep waar de kijker en het lid ' +
+      'allebei niet-inactief lid zijn, in een groep die niet gearchiveerd is; dezelfde vorm als ' +
+      'shares_group_with_goal(). De ene `= active` is `goals.status`: alleen een lopend doel houdt het profiel tegen.',
   },
   shares_group_with_goal: {
     nietInactief: 2,
@@ -273,16 +312,51 @@ const REGISTER: Readonly<Record<string, Rij>> = {
       'Vraagt of iemand in deze groep een blokkade heeft met de aangeboden gebruiker ' +
       '(0145). Geen archieftoets: een blokkade geldt ook in een archief.',
   },
+  porpush_voor: {
+    nietInactief: 2,
+    alleenActief: 0,
+    archief: false,
+    open: false,
+    reden:
+      'Vraagt of de ontvanger een pushmelding over een por mag krijgen (0380, QS8-976). Twee lidmaatschapstoetsen, ' +
+      'gever en ontvanger, precies zoals `mijn_porren()`: wat de kaart op Vandaag niet toont, mag ook niet bellen. ' +
+      'Geen archieftoets, om dezelfde reden: het gaat om een por die er al ligt. Alleen voor `service_role`.',
+  },
   heeft_nog_beoordelaar: {
     nietInactief: 0,
-    alleenActief: 2,
+    alleenActief: 1,
     archief: false,
     open: false,
     reden:
       '⚠️ De enige die `= active` schrijft, en dat is een gepaard besluit en geen slip: ' +
       'hij is de spiegel van vastgelopen_goedkeuringen() (0147) en moet exact dezelfde ' +
       'verzameling opleveren. Gevolg is wél dat een adempauze niet als beoordelaar telt, ' +
-      'anders dan overal elders. Staat als open vraag in docs/ENGINEER-REVIEW.md (04-09).',
+      'anders dan overal elders. Staat als open vraag in docs/ENGINEER-REVIEW.md (04-09). ' +
+      'Sinds 0437 (QS8-1050, besluit A) telt een slapende groep mee: `gr.status in (active, sleeping)`, dus nog één ' +
+      '`= active`, op het lid.',
+  },
+  beoordelaar_valt_weg: {
+    nietInactief: 0,
+    alleenActief: 2,
+    archief: false,
+    open: false,
+    reden:
+      'De vraag van de drie stempeltriggers (0428, QS8-1027): wie de handeling weghaalde, `= active` zoals ' +
+      'heeft_nog_beoordelaar() en vastgelopen_goedkeuringen(). De groepsstatus toetsen de triggers zelf, en per open ' +
+      'voltooiing beslist drempel_haalbaar(). Vervangt groep_had_beoordelaar() (0394), die 0428 dropt. De tweede ' +
+      '`= active` is van 0438 (QS8-1048): wie een later gekoppelde groep met een belofte nog kan halen, telt de actieve ' +
+      'buddies plus wie net weggehaald werd, dezelfde verzameling als drempel_haalbaar().',
+  },
+  drempel_haalbaar: {
+    nietInactief: 0,
+    alleenActief: 1,
+    archief: false,
+    open: false,
+    reden:
+      'Is de bevroren drempel nog te halen (0428, QS8-1027, besluit (a))? Wie nog kan stemmen is een actief lid ' +
+      'van een actieve groep, `= active` op beide, de verzameling van vastgelopen_goedkeuringen(). Een adempauze ' +
+      'telt dus niet, net als daar; vereiste_goedkeuringen() telt `<> inactive` en blijft de bron van de drempel. ' +
+      'Sinds 0437 (QS8-1050, besluit A) telt een slapende groep mee, dus nog één `= active`, op het lid.',
   },
 };
 
@@ -399,7 +473,8 @@ describe.skipIf(!beschikbaar)('het model van de lidmaatschapshulpfuncties', () =
   it('houdt de twee afknijpvormen uit elkaar in plaats van er één te verbieden', () => {
     const vormen = [...functies().entries()].map(([naam, bron]) => {
       const m = modelVan(bron);
-      return { naam, streng: m.alleenActief > 0, mild: m.nietInactief > 0 };
+      const doel = REGISTER[naam]?.doelActief ?? 0;
+      return { naam, streng: m.alleenActief - doel > 0, mild: m.nietInactief > 0 };
     });
 
     // Geen enkele functie hoort ze te míschen: dan is per rij niet meer te zien

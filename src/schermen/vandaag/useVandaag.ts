@@ -7,7 +7,9 @@ import {
   fetchAfgevinktOp,
   fetchAfvinkingenPerWeekdoel,
   fetchBevestigingsstanden,
+  fetchZelfBevestigd,
   fetchIngediendeNiveaus,
+  fetchWekenZonderTermijn,
   fetchDagzetten,
   type DagZet,
 } from '@/modules/completions';
@@ -17,9 +19,11 @@ import {
   fetchBadges,
   fetchDoelnamen,
   fetchDoelStanden,
+  fetchDoelenZonderBeoordelaar,
   fetchDoorschuifbaar,
   fetchIngeschovenDezeCyclus,
   fetchPuntenDezeWeek,
+  fetchWachtendeWeken,
   fetchWeekdoelen,
   fetchWeekpasVensters,
   type DoelStand,
@@ -28,7 +32,7 @@ import {
 } from '@/modules/goals';
 import { useAsync, useAsyncMetTerugval } from '@/shared/ui';
 
-import { GEEN_ROUTES, GEEN_VENSTERS, GEEN_WEEKDOELEN } from './constanten';
+import { GEEN_ROUTES, GEEN_VENSTERS, GEEN_WACHTENDE, GEEN_WEEKDOELEN } from './constanten';
 import { tijdVan } from './tijd-vorm';
 import { useHerlaadNaVertrek } from './herlaad-bij-terugkeer';
 import { laadTips } from './tips';
@@ -337,7 +341,7 @@ function useAfvinkingen(tijd: Tijd, ronde: number) {
  *    een bijschrift dat terugvalt op "wacht op je buddy", is beter dan een
  *    hoofdscherm dat niet opkomt.
  */
-function useKaartdata(tijd: Tijd, weekdoelen: readonly Weekdoel[], ronde: number) {
+function useKaartdata(tijd: Tijd, weekdoelen: readonly Weekdoel[], ronde: number, userId: string | null) {
   const { cyclus, cyclusStart, vandaagLokaal } = tijd;
 
   /**
@@ -364,6 +368,12 @@ function useKaartdata(tijd: Tijd, weekdoelen: readonly Weekdoel[], ronde: number
     [weekdoelen, ronde],
   );
 
+  /** Welke weken meteen telden omdat de groep geen goedkeuring vraagt — QS8-926. */
+  const { data: zelfBevestigd } = useAsync(
+    weekdoelen.length === 0 ? null : () => fetchZelfBevestigd(weekdoelen.map((w) => w.id)),
+    [weekdoelen, ronde],
+  );
+
   /** Wat er per week is ingediend, vloer of plafond — QS8-1016. */
   const { data: ingediendeNiveaus } = useAsync(
     weekdoelen.length === 0 ? null : () => fetchIngediendeNiveaus(weekdoelen.map((w) => w.id)),
@@ -382,7 +392,55 @@ function useKaartdata(tijd: Tijd, weekdoelen: readonly Weekdoel[], ronde: number
     [vandaagLokaal, ronde],
   );
 
-  return { ingeschoven, afvinkingen, weekAfvinkingen, bevestigingsstanden, ingediendeNiveaus, vandaagAf };
+  const zonderBeoordelaar = useZonderBeoordelaar(userId, weekdoelen, ronde);
+
+  return { ingeschoven, afvinkingen, weekAfvinkingen, bevestigingsstanden, zelfBevestigd, ingediendeNiveaus, vandaagAf, zonderBeoordelaar };
+}
+
+/**
+ * Welke ingediende weken van deze week bij een doel horen waar nu niemand kan goedkeuren — QS8-1035.
+ *
+ * ⚠️ Alleen de weken op `pending`: alleen daar zegt de kaart iets over een buddy. Eén verzoek (regel 12). Mislukt het,
+ *    dan blijft het `undefined` en zegt de kaart "wacht op je buddy", de tekst van vóór dit issue.
+ */
+function useZonderBeoordelaar(userId: string | null, weekdoelen: readonly Weekdoel[], ronde: number) {
+  const doelen = weekdoelen.filter((w) => w.status === 'pending').map((w) => w.goal_id);
+  const { data } = useAsync(
+    userId === null || doelen.length === 0 ? null : () => fetchDoelenZonderBeoordelaar(userId, doelen),
+    [userId, weekdoelen, ronde],
+  );
+  return data;
+}
+
+/**
+ * De eerdere ingediende weken met hun bevestigingsstand — QS8-1011. Eén verzoek voor alle standen samen (regel 12).
+ * Sinds QS8-1017 ook welke doelen nu niemand hebben die kan goedkeuren, ook in één verzoek, en sinds QS8-1053 welke
+ * weken niet vanzelf goedgekeurd worden.
+ *
+ * ⚠️ Wacht tot de gewone lijst er is: zonder die lijst is niet te zeggen welke week daar al staat. Mislukt de lijst,
+ *    dan wordt er niets opgehaald; mislukt dit blok, dan blijft de lijst staan.
+ */
+function useWachtend(userId: string | null, week: ReturnType<typeof useWeek>, ronde: number) {
+  const { weekdoelen, loading, error } = week;
+  const klaar = userId !== null && !loading && error === null;
+
+  return useAsyncMetTerugval(
+    klaar
+      ? async () => {
+          const weken = await fetchWachtendeWeken(userId, weekdoelen.map((w) => w.id));
+          const ids = weken.map((w) => w.id);
+          const [standen, niveaus, zonderBeoordelaar, zonderTermijn] = await Promise.all([
+            fetchBevestigingsstanden(ids),
+            fetchIngediendeNiveaus(ids),
+            fetchDoelenZonderBeoordelaar(userId, weken.map((w) => w.goal_id)),
+            fetchWekenZonderTermijn(ids),
+          ]);
+          return { weken, standen, niveaus, zonderBeoordelaar, zonderTermijn };
+        }
+      : null,
+    GEEN_WACHTENDE,
+    [userId, klaar, weekdoelen, ronde],
+  );
 }
 
 /**
@@ -424,7 +482,8 @@ export function useVandaag() {
     ...useStanden(userId, ronde, week.weekdoelen),
     mijlpaaltips: useTips(userId, ronde, week.weekdoelen),
     ...useLosseBlokken(userId, tijd, ronde),
-    ...useKaartdata(tijd, week.weekdoelen, ronde),
+    ...useKaartdata(tijd, week.weekdoelen, ronde, userId),
     ...usePunten(userId, tijd, ronde),
+    wachtend: useWachtend(userId, week, ronde),
   };
 }

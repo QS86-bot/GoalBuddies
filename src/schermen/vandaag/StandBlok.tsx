@@ -8,7 +8,10 @@ import {
   Caption,
   Card,
   DoelStandKaart,
+  DoelWeekpas,
   Kaartkop,
+  puntenUitleg,
+  Sectie,
   weekpasAanbod,
   weekpasUitleg,
   type AdempauzeRouteProps,
@@ -199,44 +202,72 @@ function StandKaarten({
   Weigeringen) {
   return (
     <Card nested>
-      <Kaartkop symbool="stand">{t('vandaag.stand')}</Kaartkop>
       {/*
-        ⚠️ Niet meer "een week telt zodra je vloer gehaald is". Dat gebruikt
-           "vloer" als bekend woord, en het klopte bovendien niet voor een
-           weekdoel zónder vloer — daar telt gewoon het plafond.
+        ⚠️ De puntenlegenda staat één keer, achter de i (QS8-1062, K21), en niet per doel. Het aanbod "weekpas
+           achteraf" en de uitleg over de weekpassen hieronder blijven in beeld: dat zijn gevolgen (domeinregel 5).
       */}
-      <Body muted>{t('vandaag.reeks_telt_weken')}</Body>
+      <Sectie symbool="stand" kop={t('vandaag.stand')} toelichting={puntenUitleg()}>
+        {/*
+          ⚠️ Niet meer "een week telt zodra je vloer gehaald is". Dat gebruikt
+             "vloer" als bekend woord, en het klopte bovendien niet voor een
+             weekdoel zónder vloer — daar telt gewoon het plafond.
+        */}
+        <Body muted>{t('vandaag.reeks_telt_weken')}</Body>
 
-      <View style={styles.standen}>
-        {rijen.map(({ stand, titel }) => {
-          const doelAanbod = aanbodVoor(stand, aanbod);
-          const weigering = aanbod.weigeringen.get(stand.goalId) ?? null;
-          return (
+        <View style={styles.standen}>
+          {rijen.map(({ stand, titel }) => (
             <DoelStandKaart
               key={stand.goalId}
               titel={titel}
               huidigeReeks={stand.huidigeReeks}
               besteReeks={stand.besteReeks}
               punten={stand.punten}
-              weekpas={stand.weekpas}
-              afgeslotenCyclus={afgeslotenCyclus}
-              aanbod={doelAanbod}
-              weigering={weigering}
-              route={routeVoor(stand.goalId, aanbod.routes, doelAanbod, weigering, aanbod.onAdempauzeAchteraf)}
             />
-          );
-        })}
-      </View>
+          ))}
+        </View>
+
+        <Weekpassen rijen={rijen} afgeslotenCyclus={afgeslotenCyclus} {...aanbod} />
+      </Sectie>
+    </Card>
+  );
+}
+
+/** De weekpassen van alle doelen, onderaan het blok — QS8-1062. */
+function Weekpassen({
+  rijen,
+  afgeslotenCyclus,
+  ...aanbod
+}: {
+  readonly rijen: readonly Rij[];
+  readonly afgeslotenCyclus: string | null;
+} & AanbodHulp &
+  Weigeringen) {
+  return (
+    <View style={styles.standen}>
+      {rijen.map(({ stand, titel }) => {
+        const doelAanbod = aanbodVoor(stand, aanbod);
+        const weigering = aanbod.weigeringen.get(stand.goalId) ?? null;
+        return (
+          <DoelWeekpas
+            key={stand.goalId}
+            titel={rijen.length > 1 ? titel : null}
+            huidigeReeks={stand.huidigeReeks}
+            weekpas={stand.weekpas}
+            afgeslotenCyclus={afgeslotenCyclus}
+            aanbod={doelAanbod}
+            weigering={weigering}
+            route={routeVoor(stand.goalId, aanbod.routes, doelAanbod, weigering, aanbod.onAdempauzeAchteraf)}
+          />
+        );
+      })}
 
       {/*
         ⚠️ Eén keer onderaan, en niet bij elk doel. Bij vijf doelen stond deze
            tekst vijf keer onder elkaar en dan leest niemand hem meer — ook niet
            de ene keer dat het uitmaakt.
       */}
-      {rijen.some(({ stand }) => stand.weekpas !== null) ? (
-        <Caption>{weekpasUitleg()}</Caption>
-      ) : null}
-    </Card>
+      {rijen.some(({ stand }) => stand.weekpas !== null) ? <Caption>{weekpasUitleg()}</Caption> : null}
+    </View>
   );
 }
 

@@ -19,13 +19,17 @@ import { renderScherm, ruimAllesOp } from './scherm';
  *   B  in `Regelknoppen` één `<Pictogramknop>` terug naar `<Button>{t('lijst.omhoog')}</Button>` →
  *      'er staat geen zichtbare tekst meer in de regel' rood én 'Regelknoppen bouwt vier Pictogramknop' rood
  *   C  de `useEffect` met `setAttribute('title', …)` weghalen → 'de tooltip is dezelfde tekst' rood
+ *
+ * ⚠️ **Bewust aangepast door QS8-1062 (K44 A, besluit van Quinten):** de acties staan niet meer los onder de regel
+ *    maar in het menu van de meer-knop, en daar draagt elke knop zijn woord. De naam, de tooltip, de randen en de
+ *    bevestiging blijven. Dat een dichte rij alleen vinkje en Meer heeft, staat in `lijst-meer-menu-qs8-1062.test.ts`.
  */
 vi.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
 (globalThis as { __DEV__?: boolean }).__DEV__ = false;
 
 const TAKEN = [
-  { id: 'a', body: 'Brood halen', done_at: null, order_index: 1, created_at: '2026-12-01T10:00:00Z', visibility: 'private', shared_group_id: null },
-  { id: 'b', body: 'Tandarts bellen', done_at: null, order_index: 2, created_at: '2026-12-01T10:00:00Z', visibility: 'private', shared_group_id: null },
+  { id: 'a', body: 'Brood halen', done_at: null, order_index: 1, created_at: '2026-12-01T10:00:00Z', visibility: 'private', shared_group_id: null, afhandeldatum: null, omschrijving: null, omschrijving_gedeeld_met: null, foto_id: null },
+  { id: 'b', body: 'Tandarts bellen', done_at: null, order_index: 2, created_at: '2026-12-01T10:00:00Z', visibility: 'private', shared_group_id: null, afhandeldatum: null, omschrijving: null, omschrijving_gedeeld_met: null, foto_id: null },
 ];
 
 vi.mock('@/modules/auth', () => ({
@@ -38,9 +42,17 @@ vi.mock('@/modules/buddies', () => ({
 }));
 const verzetTaak = vi.fn(async () => ({ ok: true }));
 const verwijderTaak = vi.fn(async () => ({ ok: true }));
-vi.mock('@/modules/todos', () => ({
+// De fotokiezer laadt expo-image-picker, en dat bestaat alleen in een app of browser.
+vi.mock('@/shared/kiezers', () => ({ kiesFoto: async () => ({ soort: 'afgebroken' }) }));
+vi.mock('@/modules/todos', async () => ({
+  // De pure functies zijn de echte: alleen de netwerkgrens is vervangen.
+  ...(await vi.importActual('../../src/modules/todos/volgorde')),
+  ...(await vi.importActual('../../src/modules/todos/afhandellabel')),
+  TAAK_OMSCHRIJVING_MAX: 2000,
+  fetchGeslotenGroepen: async () => [],
   TAAK_MAX: 200,
   fetchTaken: async () => ({ rijen: TAKEN, totaal: TAKEN.length, meer: false }),
+  fetchTodofotos: async () => [],
   maakTaak: async () => ({ ok: true }),
   deelTaak: async () => ({ ok: true }),
   verwijderTaak: (...a: unknown[]) => (verwijderTaak as (...x: unknown[]) => unknown)(...a),
@@ -55,12 +67,13 @@ const knopMet = (el: ParentNode, naam: string) =>
 const ids = (id: string) => [...document.querySelectorAll<HTMLElement>(`[data-testid="${id}"]`)];
 // Sinds QS8-912 noemt elk label de taak, zodat een schermlezer zegt welke (de `lijst.*_label`-sleutels).
 const namenVan = (titel: string) => ({
-  omhoog: `Zet "${titel}" hoger in de lijst`,
-  omlaag: `Zet "${titel}" lager in de lijst`,
+  omhoog: `Zet "${titel}" omhoog in je to-do`,
+  omlaag: `Zet "${titel}" omlaag in je to-do`,
   hernoemen: `Tekst van "${titel}" wijzigen`,
   verwijderen: `"${titel}" verwijderen`,
 });
 const NAMEN = Object.values(namenVan('Brood halen'));
+const woorden = () => [t('lijst.omhoog'), t('lijst.omlaag'), t('lijst.hernoemen'), t('knop.verwijderen')];
 
 beforeEach(() => {
   vi.resetModules();
@@ -72,6 +85,9 @@ afterEach(() => ruimAllesOp());
 async function toonLijst() {
   const { default: Scherm } = await import('../../app/(tabs)/lijst');
   await renderScherm(Scherm);
+  // Van elke rij het menu open: daar staan de acties sinds QS8-1062.
+  for (const titel of TAKEN.map((taak) => taak.body)) knopMet(document, t('lijst.meer_label', { titel }))!.click();
+  await new Promise((r) => setTimeout(r, 0));
   return ids('regel-tekst')[0]!;
 }
 
@@ -82,15 +98,14 @@ describe('De acties onder een To-do-regel', () => {
     for (const naam of NAMEN) expect(namen, naam).toContain(naam);
   });
 
-  // QS8-1000 (keuze 11): alleen de prullenbak draagt een woord.
-  it('er staat geen zichtbare tekst in de regel, behalve de taak zelf en het woord bij de prullenbak', async () => {
+  // QS8-1062 (K44 A) vervangt voor dit menu keuze 11 van QS8-1000: elke actie staat er met zijn woord.
+  it('elke knop in het menu draagt zijn eigen woord, en de naam bevat dat woord', async () => {
     const kolom = await toonLijst();
-    for (const knop of kolom.querySelectorAll('[role="button"]')) {
-      if (!NAMEN.includes(knop.getAttribute('aria-label') ?? '')) continue;
-      const naam = knop.getAttribute('aria-label') ?? '';
-      expect(knop.textContent, naam).toBe(naam === t('lijst.verwijderen_label', { titel: 'Brood halen' }) ? t('knop.verwijderen') : '');
-    }
-    for (const naam of NAMEN) expect(kolom.textContent ?? '').not.toContain(naam);
+    NAMEN.forEach((naam, i) => {
+      const woord = woorden()[i]!;
+      expect(knopMet(kolom, naam)!.textContent, naam).toBe(woord);
+      expect(naam.toLowerCase(), naam).toContain(woord.toLowerCase());
+    });
   });
 
   it('de tooltip is dezelfde tekst als het label', async () => {

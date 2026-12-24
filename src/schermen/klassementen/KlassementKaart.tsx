@@ -49,6 +49,7 @@ export function KlassementKaart({
           )}
         </View>
       )}
+      {kaart.jijErin ? null : <Caption>{t('klassement.jij_niet')}</Caption>}
     </Card>
   );
 }

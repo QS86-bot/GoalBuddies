@@ -1,158 +1,34 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
 
 import { t } from '@/shared/i18n';
-import { radius, space, useTheme } from '@/shared/theme';
-import { Body, Button, Card, FloorCeiling, Screen, Subheading } from '@/shared/ui';
+import { Body, Button, Caption, Card, MeridianEmbleem, Screen } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
 /**
- * De uitleg vóór het eerste doel — QS8-26.
+ * De uitleg vóór het eerste doel — QS8-26, sinds QS8-1063 (K15 en V2) één scherm.
  *
- * Vier schermen, altijd over te slaan. Wie doorklikt heeft binnen twee minuten
- * een doel; wie leest snapt de vloer.
+ * Eén doel en de week, met Meridian als gids: de held die bij een nieuw doel hoort. Vloer en plafond worden niet hier
+ * uitgelegd maar op `/doel/plan`, waar je ze voor het eerst ziet (K69).
  *
- * ⚠️ Scherm 3 is de reden dat deze uitleg bestaat. Vloer en plafond zijn het
- *    minst voor de hand liggende idee in de app, en het enige dat je echt moet
- *    uitleggen. Daarom staat er een échte component en geen plaatje: je ziet
- *    meteen wat je straks te zien krijgt.
+ * ⚠️ De teksten staan in de render en niet in een module-constante: die wordt gebouwd vóórdat de taal van het profiel
+ *    bekend is (QS8-115).
  */
-
-interface Stap {
-  readonly kop: string;
-  readonly tekst: readonly string[];
-}
-
-/**
- * De vier stappen.
- *
- * ⚠️ **Een functie en geen constante**, en dat is de eerste valkuil van QS8-115.
- *    Een module-constante met `t()` erin wordt één keer opgebouwd bij het
- *    ímporteren van deze module — vóórdat het profiel geladen is en dus vóórdat
- *    de taal bekend is. Iemand met Engels ingesteld kreeg dan een Nederlandse
- *    onboarding tot hij de app herstartte, zonder dat er iets aan te zien is.
- */
-function stappen(): readonly Stap[] {
-  return [
-    {
-      kop: t('onboarding.stap1.kop'),
-      tekst: [t('onboarding.stap1.a'), t('onboarding.stap1.b')],
-    },
-    {
-      kop: t('onboarding.stap2.kop'),
-      tekst: [t('onboarding.stap2.a'), t('onboarding.stap2.b')],
-    },
-    {
-      kop: t('onboarding.stap3.kop'),
-      tekst: [t('onboarding.stap3.a'), t('onboarding.stap3.b'), t('onboarding.stap3.c')],
-    },
-    {
-      kop: t('onboarding.stap4.kop'),
-      tekst: [t('onboarding.stap4.a'), t('onboarding.stap4.b')],
-    },
-  ];
-}
-
 export default function Uitleg() {
   useVolgTaal();
   const router = useRouter();
-  const theme = useTheme();
-  const [stap, setStap] = useState(0);
-
-  // ⚠️ Bij elke render opnieuw opgebouwd, en dat is geen verspilling maar de
-  //    hele reden dat `stappen()` een functie is: zo volgt de tekst de taal.
-  const alle = stappen();
-  const huidig = alle[stap];
-  const laatste = stap === alle.length - 1;
-
-  function verder() {
-    if (laatste) router.replace('/onboarding/profiel');
-    else setStap((n) => n + 1);
-  }
-
-  /**
-   * Een stap terug — QS8-438.
-   *
-   * ⚠️ **Raakt alleen `stap` en niets anders**, en dat is de vorm die
-   *    criterium 3 van dat issue vraagt: teruggaan mag nooit weggooien wat je
-   *    al ingevuld had. Hier is niets in te vullen, maar de vorm is dezelfde
-   *    als in `vragenlijst.tsx` — en die is de maat, want dáár staan wél
-   *    antwoorden in een eigen state waar de stapovergang niet aan komt.
-   */
-  function vorige() {
-    setStap((n) => Math.max(0, n - 1));
-  }
 
   return (
-    <Screen
-      title={huidig?.kop ?? ''}
-      eyebrow={t('onboarding.stap_van', { nu: stap + 1, totaal: alle.length })}
-    >
-      <View style={styles.balk} accessibilityRole="progressbar">
-        {alle.map((_, i) => (
-          <View
-            key={i}
-            style={[
-              styles.segment,
-              { backgroundColor: i <= stap ? theme.colors.accent : theme.colors.panelDark },
-            ]}
-          />
-        ))}
-      </View>
-
+    <Screen title={t('onboarding.uitleg.kop')}>
       <Card>
-        {(huidig?.tekst ?? []).map((regel) => (
-          <Body key={regel} muted>
-            {regel}
-          </Body>
-        ))}
-
-        {stap === 2 ? (
-          <View style={styles.voorbeeld}>
-            <Subheading>{t('onboarding.zo_ziet_eruit')}</Subheading>
-            <FloorCeiling
-              title={t('onboarding.voorbeeld_titel')}
-              floorText={t('onboarding.voorbeeld_vloer')}
-              ceilingText={t('onboarding.voorbeeld_plafond')}
-              status="approved"
-              achieved="floor"
-              viewer="owner"
-            />
-          </View>
-        ) : null}
+        <MeridianEmbleem />
+        <Caption>{`${t('held.meridian.naam')} · ${t('held.meridian.ondertitel')}`}</Caption>
+        <Body>{t('onboarding.uitleg.doel')}</Body>
+        <Body>{t('onboarding.uitleg.week')}</Body>
       </Card>
 
-      <View style={styles.knoppen}>
-        <Button variant="primair" block onPress={verder}>
-          {laatste ? t('onboarding.aan_de_slag') : t('onboarding.verder')}
-        </Button>
-
-        {/*
-          ⚠️ Op stap 0 is er geen vorige, en dan staat er ook geen knop — een
-             knop die niets doet is erger dan geen knop. Zelfde voorwaarde als
-             in `vragenlijst.tsx`.
-        */}
-        {stap === 0 ? null : (
-          <Button symbool="arrow-left" variant="stil" block onPress={vorige}>
-            {t('onboarding.vorige')}
-          </Button>
-        )}
-
-        <Button variant="stil" block onPress={() => router.replace('/onboarding/profiel')}>
-          {t('onboarding.overslaan')}
-        </Button>
-      </View>
+      <Button variant="primair" block onPress={() => router.replace('/onboarding/profiel')}>
+        {t('onboarding.verder')}
+      </Button>
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  balk: { flexDirection: 'row', gap: 5 },
-  segment: { flex: 1, height: 3, borderRadius: radius.sm },
-  voorbeeld: { gap: 7, paddingTop: space.blokGap - 4 },
-  // ⚠️ Gestapeld sinds QS8-438 en niet meer op een rij: er staan nu drie
-  //    knoppen, en drie tekstlabels naast elkaar passen niet op een smalle
-  //    telefoon. Zelfde vorm als `vragenlijst.tsx`, dat de maat is.
-  knoppen: { gap: space.blokGap - 4 },
-});

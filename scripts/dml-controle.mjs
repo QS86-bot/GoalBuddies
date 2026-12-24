@@ -101,6 +101,46 @@ export function topniveauDml(sql) {
  * @type {Record<string, { bevat: string, reden: string }[]>}
  */
 export const DML_MET_REDEN = {
+  // QS8-982. Hernummert 0369, dan verhuist deze sleutel mee.
+  '0369': [
+    { bevat: 'insert into public.doel_strafvraag (commitment_id, user_id) select',
+      reden: '`on conflict (commitment_id) do nothing` op de primaire sleutel: de tweede run voegt niets toe en laat `gehouden_op` staan' },
+  ],
+  // QS8-925. Hernummerd van 0367 naar 0370 in de batch.
+  '0370': [
+    { bevat: 'update public.groups g set ooit_vindbaar = true',
+      reden: '`where not g.ooit_vindbaar and …` — na de run staat de kolom op true voor elke rij die erin valt, dus de tweede run matcht niets' },
+  ],
+  // QS8-959. Hernummerd van 0377 naar 0377 in de batch.
+  '0377': [
+    { bevat: 'update public.groups set klassement_aan = false where (ontdekbaar or ooit_vindbaar)',
+      reden: '`where … and klassement_aan` — na de run staat de kolom op false voor elke rij die erin valt, dus de tweede run matcht niets' },
+  ],
+  // ⚠️ QS8-1013: het nummer is voorlopig. Hernummerd van 0384 naar 0384 in de batch.
+  '0384': [
+    { bevat: 'update public.todo_items t set visibility = \'private\', shared_group_id = null',
+      reden: '`where g.id = t.shared_group_id` — de run zet precies die kolom op null, dus de tweede run matcht niets' },
+  ],
+  // QS8-901. Hernummerd van 0386 naar 0386 in de batch.
+  '0386': [
+    { bevat: "insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values ('todofotos'",
+      reden: '`on conflict (id) do update` met dezelfde vaste waarden: een tweede run zet er hetzelfde neer (QS8-901)' },
+  ],
+  // QS8-948. Hernummerd van 0368 naar 0398 in de batch.
+  '0398': [
+    { bevat: 'update public.group_challenges c set started_by = e.actor_id',
+      reden: '`where c.started_by is null` — de run vult precies die kolom, dus de tweede run matcht niets' },
+  ],
+  // ⚠️ QS8-986: het nummer is voorlopig. Hernummert 0409, dan verhuist deze sleutel mee.
+  '0409': [
+    { bevat: 'insert into public.milestone_announcements (milestone_id, group_id) select m.id, l.group_id',
+      reden: '`on conflict do nothing` op de primaire sleutel: de run direct erna voegt niets toe. Een veel latere run rekent meer als gemeld, dus hooguit een bericht te weinig en nooit een te veel' },
+  ],
+  // ⚠️ QS8-892: het nummer is voorlopig. Hernummert 0412, dan verhuist deze sleutel mee (`migratie:hernummer` print hem).
+  '0412': [
+    { bevat: 'update public.team_goals t set afronding_gevraagd_door = null, afronding_gevraagd_op = null',
+      reden: '`where … and t.afronding_gevraagd_op is not null` — de run zet precies die kolom op null, dus de tweede run matcht niets' },
+  ],
   // ⚠️ QS8-888: het nummer is voorlopig. Hernummert 0361, dan verhuist deze sleutel mee (`migratie:hernummer` print hem).
   '0361': [
     { bevat: 'update public.team_goals t set afronding_gevraagd_door = null, afronding_gevraagd_op = null',
@@ -194,6 +234,11 @@ export const DML_MET_REDEN = {
   '0280': [
     { bevat: 'update public.commitments c set tz =',
       reden: '`where c.tz is null` — na de run is de kolom gevuld, dus de bevroren zone wordt niet opnieuw gekozen' },
+  ],
+  // QS8-1029 (batch ronde 2: was 0419).
+  '0426': [
+    { bevat: 'update public.groups g set name = public.buddygroepnaam(c.cat)',
+      reden: '`where g.name = <oude gegenereerde naam>` — na de run draagt geen rij die vorm meer (de nieuwe namen vallen nooit samen met een oude), dus de tweede run matcht niets; `tests/rls/buddygroepnaam.test.ts` draait hem twee keer' },
   ],
 };
 

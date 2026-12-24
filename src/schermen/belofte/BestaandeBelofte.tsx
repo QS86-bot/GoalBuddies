@@ -13,7 +13,7 @@ import {
 import { opmaaktaal, t } from '@/shared/i18n';
 import { useTheme } from '@/shared/theme';
 import { toonDatumLang, type UserClock } from '@/shared/time';
-import { Body, Button, Caption, Card, Subheading, Sectie } from '@/shared/ui';
+import { Body, Button, Caption, Card, Subheading, Sectie, Knoppenrij } from '@/shared/ui';
 
 import { Uitslagregel } from './Uitslagregel';
 
@@ -27,7 +27,7 @@ import { Uitslagregel } from './Uitslagregel';
  *    de les van QS8-340, waar die melding niemand bereikte. ⚠️ Die tekst zegt
  *    "intussen beslist" en niet "in werking getreden": nul rijen is ook een
  *    belofte die 0313 als gehouden op `cancelled` zette (security-review QS8-799).
- * ⚠️ `key` op `Intrekken`: een openstaande vraag hoort nooit bij een andere belofte.
+ * ⚠️ `key` op `BelofteIntrekken`: een openstaande vraag hoort nooit bij een andere belofte.
  * ⚠️ **QS8-815:** is deze kaart de nieuwste beslissing (`due`), dan staat de
  *    uitslagregel er in plaats van de standregel; zelfde feit, één zin (V2 = A).
  *    Na een gelukte intrekking roept hij `onIngetrokken` aan: het scherm toont dan
@@ -71,7 +71,7 @@ export function BestaandeBelofte({
         <Caption>{t('commitment.stand', { titel: stand.titel, uitleg: stand.uitleg })}</Caption>
       )}
       {isOpenstaand(belofte) ? (
-        <Intrekken key={belofte.id} belofteId={belofte.id} onKlaar={onKlaar} onIngetrokken={onIngetrokken} />
+        <BelofteIntrekken key={belofte.id} belofteId={belofte.id} onKlaar={onKlaar} onIngetrokken={onIngetrokken} />
       ) : null}
       {!isOpenstaand(belofte) && belofte.periode_start === dezeWeek ? <Caption>{t('belofte.deze_week_al')}</Caption> : null}
     </Card>
@@ -89,11 +89,17 @@ export function BestaandeBelofte({
  *    device gaat nooit stilzwijgend aan, en dus ook niet met één misser uit.
  * ⚠️ Mét een busy-stand: twee keer tikken is anders twee verzoeken.
  */
-type IntrekProps = { readonly belofteId: string; readonly onKlaar: () => void; readonly onIngetrokken: () => void };
+interface IntrekProps {
+  readonly belofteId: string;
+  /** Intrekken is al gekozen (`StrafVraag`): begin bij de vraag met de gevolgen. Die tik schreef niets. */
+  readonly meteen?: boolean;
+  readonly onKlaar: () => void;
+  readonly onIngetrokken: () => void;
+}
 
-function Intrekken({ belofteId, onKlaar, onIngetrokken }: IntrekProps) {
+export function BelofteIntrekken({ belofteId, meteen = false, onKlaar, onIngetrokken }: IntrekProps) {
   const { afstand } = useTheme();
-  const [vraagt, setVraagt] = useState(false);
+  const [vraagt, setVraagt] = useState(meteen);
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<{ readonly melding: string; readonly beslist: boolean } | null>(null);
 
@@ -132,12 +138,14 @@ function Intrekken({ belofteId, onKlaar, onIngetrokken }: IntrekProps) {
       <Sectie symbool="straf" kop={t('belofte.intrekken_kop')}>
         <Body>{t('belofte.intrekken_gevolg')}</Body>
         <Body muted>{t('belofte.intrekken_getuige')}</Body>
-        <Button variant="primair" busy={bezig} onPress={() => void bevestig()}>
-          {t('belofte.intrekken_ja')}
-        </Button>
-        <Button variant="stil" disabled={bezig} onPress={() => setVraagt(false)}>
-          {t('belofte.intrekken_nee')}
-        </Button>
+        <Knoppenrij>
+          <Button variant="primair" busy={bezig} onPress={() => void bevestig()}>
+            {t('belofte.intrekken_ja')}
+          </Button>
+          <Button variant="stil" disabled={bezig} onPress={() => setVraagt(false)}>
+            {t('belofte.intrekken_nee')}
+          </Button>
+        </Knoppenrij>
         {fout === null ? null : <Caption danger>{fout.melding}</Caption>}
       </Sectie>
     </View>
