@@ -6,7 +6,7 @@ import { space, useTheme, voorbeeldtekstKleur, vorm } from '../theme';
 
 import { focusRing } from './a11y';
 import { Microfoon } from './Microfoon';
-import { heeftGrofteWijzer, raakminimum, VELD_REGELHOOGTE } from './raakmaat';
+import { heeftGrofteWijzer, raakminimum, VELD_EEN_REGEL, VELD_REGELHOOGTE } from './raakmaat';
 import { Pictogramknop } from './Pictogramknop';
 import { Caption, Veldlabel } from './Text';
 import { invoerProps, knopSleutel } from './wachtwoordveld';
@@ -22,7 +22,7 @@ import { invoerProps, knopSleutel } from './wachtwoordveld';
  * ⚠️ **Een wachtwoordveld hoort hier en niet in het scherm** (QS8-249). Zet
  *    `wachtwoord` in plaats van `secureTextEntry`, dan krijgt élk wachtwoordveld
  *    de spiekknop — nu en bij elk formulier dat er later bij komt. Eén plek die
- *    weet hoe een wachtwoordveld eruitziet.
+ *    weet hoe een wachtwoordveld eruitziet. De knop staat ín het veld (QS8-1063).
  *
  * ⚠️ **De microfoon hoort hier om precies dezelfde reden** (QS8-250). Eén plek
  *    die weet wanneer een veld ingesproken kan worden, in plaats van een knop
@@ -37,7 +37,7 @@ interface Props extends Omit<TextInputProps, 'style' | 'placeholderTextColor'> {
   readonly hint?: string | undefined;
   readonly error?: string | undefined;
   /**
-   * Verbergt de invoer en tekent een knop om hem tijdelijk te tonen.
+   * Verbergt de invoer en tekent rechts in het veld een knop om hem tijdelijk te tonen.
    *
    * ⚠️ Gebruik dit in plaats van `secureTextEntry`. Wie die laatste zelf zet,
    *    krijgt een veld zonder knop — en `tests/beloftes/wachtwoordveld.test.ts`
@@ -56,9 +56,6 @@ interface Props extends Omit<TextInputProps, 'style' | 'placeholderTextColor'> {
 }
 
 export function Field({ label, hint, error, wachtwoord = false, zonderSpraak = false, knoppen, onderschrift, ...rest }: Props) {
-  // ⚠️ Begint altijd verborgen. Tonen is een handeling, geen stand die je erft.
-  const [zichtbaar, setZichtbaar] = useState(false);
-
   return (
     <View style={styles.blok}>
       <Veldlabel>{label}</Veldlabel>
@@ -75,7 +72,7 @@ export function Field({ label, hint, error, wachtwoord = false, zonderSpraak = f
         veld={{ wachtwoord, zonderSpraak, ...rest }}
         knoppen={knoppen}
         invoer={
-          <Veldinvoer label={label} error={error} wachtwoord={wachtwoord} zichtbaar={zichtbaar} opgegeven={rest} />
+          <Veldinvoer label={label} error={error} wachtwoord={wachtwoord} opgegeven={rest} />
         }
         onder={
           <>
@@ -85,23 +82,6 @@ export function Field({ label, hint, error, wachtwoord = false, zonderSpraak = f
           </>
         }
       />
-
-      {/*
-        ⚠️ **Niet automatisch weer verbergen na een paar seconden.** Dat is
-           precies het moment waarop je nog aan het lezen bent. De knop blijft
-           staan tot je hem zelf omzet.
-      */}
-      {!wachtwoord ? null : (
-        <View style={styles.spiek}>
-          <Pictogramknop
-            glyph={zichtbaar ? 'eye-off-outline' : 'eye-outline'}
-            onPress={() => setZichtbaar((z) => !z)}
-            accessibilityLabel={t(knopSleutel(zichtbaar))}
-            gekozen={zichtbaar}
-          />
-        </View>
-      )}
-
     </View>
   );
 }
@@ -128,18 +108,19 @@ function useMeegroeien(meerdereRegels: boolean, doorgeven: Inhoudsmaat | undefin
 }
 
 /** Het invoerveld zelf, met focusrand en meegroeien; apart van `Field` voor regel 15. */
-function Veldinvoer({ label, error, wachtwoord, zichtbaar, opgegeven }: {
+function Veldinvoer({ label, error, wachtwoord, opgegeven }: {
   readonly label: string;
   readonly error: string | undefined;
   readonly wachtwoord: boolean;
-  readonly zichtbaar: boolean;
   readonly opgegeven: Omit<TextInputProps, 'style' | 'placeholderTextColor'>;
 }) {
   const theme = useTheme();
   const c = theme.colors;
   const [heeftFocus, setFocus] = useState(false);
+  // ⚠️ Begint altijd verborgen. Tonen is een handeling, geen stand die je erft.
+  const [zichtbaar, setZichtbaar] = useState(false);
   const groei = useMeegroeien(opgegeven.multiline === true, opgegeven.onContentSizeChange);
-  return (
+  const invoer = (
     <TextInput
       onFocus={() => setFocus(true)}
       onBlur={() => setFocus(false)}
@@ -147,10 +128,34 @@ function Veldinvoer({ label, error, wachtwoord, zichtbaar, opgegeven }: {
       accessibilityLabel={label}
       {...(error === undefined ? {} : { accessibilityHint: error })}
       {...invoerProps({ wachtwoord, zichtbaar, opgegeven })}
-      style={[styles.veld, veldKleur(c, error !== undefined), groei.stijl, focusRing(theme, heeftFocus)]}
+      style={[styles.veld, veldKleur(c, error !== undefined), wachtwoord && ruimteVoorOog(), groei.stijl, focusRing(theme, heeftFocus)]}
       onContentSizeChange={groei.onContentSizeChange}
     />
   );
+  if (!wachtwoord) return invoer;
+  return (
+    <View style={styles.omhulsel}>
+      {invoer}
+      {/*
+        ⚠️ **Niet automatisch weer verbergen na een paar seconden.** Dat is precies het moment waarop je nog aan het
+           lezen bent. De knop blijft staan tot je hem zelf omzet.
+      */}
+      <View style={styles.oog}>
+        <Pictogramknop
+          glyph={zichtbaar ? 'eye-off-outline' : 'eye-outline'}
+          onPress={() => setZichtbaar((z) => !z)}
+          accessibilityLabel={t(knopSleutel(zichtbaar))}
+          gekozen={zichtbaar}
+          naastVeld
+        />
+      </View>
+    </View>
+  );
+}
+
+/** Ruimte rechts in het veld, zodat de tekst niet onder het oog loopt. Even breed als de knop (`naastVeld`). */
+function ruimteVoorOog() {
+  return { paddingRight: Math.max(raakminimum(Platform.OS, heeftGrofteWijzer()) ?? 0, VELD_EEN_REGEL) };
 }
 
 /** Vulling, rand en tekst van het veld, met de raakmaat van een aanraakscherm (QS8-897). Een fout kleurt de rand. */
@@ -165,9 +170,9 @@ function veldKleur(c: ReturnType<typeof useTheme>['colors'], fout: boolean) {
 
 const styles = StyleSheet.create({
   blok: { gap: 5 },
-  // Rechts uitgelijnd onder het veld: dicht bij wat hij bedient, en hij duwt
-  // de foutmelding niet opzij.
-  spiek: { alignSelf: 'flex-end', paddingVertical: 2 },
+  // Het oog ligt rechts in het veld, verticaal gecentreerd (QS8-1063).
+  omhulsel: { position: 'relative' },
+  oog: { position: 'absolute', top: 0, bottom: 0, right: 0, justifyContent: 'center' },
   // Exact het veld van de tracker (QS8-897, `index.css:1681-1700`): 14px, regelhoogte 1,3, padding 6/10; de hoek is die van het blok (QS8-1026).
   // Bij focus wordt de rand accentkleurig (`focusRing`). Geen 44 meer; op een aanraakscherm 32 (`raakmaat.ts`).
   veld: {

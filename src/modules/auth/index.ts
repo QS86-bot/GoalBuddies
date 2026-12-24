@@ -7,9 +7,12 @@ export {
   signOut,
   signUpWithEmail,
   verwijderMijnAccount,
+  type AanmeldUitkomst,
   type OAuthProvider,
   type Uitkomst,
 } from './api';
+
+export { BEVESTIG_WACHTTIJD_MS, bevestigWachttijd, opnieuwVersturen } from './aanmeldbevestiging';
 
 export { OAUTH_GOOGLE_VLAG, oauthProviders } from './oauth-aanbod';
 

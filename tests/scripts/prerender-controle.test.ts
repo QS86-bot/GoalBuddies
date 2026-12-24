@@ -161,10 +161,11 @@ describe('bezwaren', () => {
     expect(uit.some((r: string) => r.includes('raar.html') && r.includes('geen <body>'))).toBe(true);
   });
 
-  it('een bouw zonder index.html of aanmelden.html is niet compleet', () => {
+  it('een bouw zonder index.html, aanmelden.html of welkom.html is niet compleet', () => {
     const uit = bezwaren([{ pad: 'groep.html', html: pagina('<div></div>') }]);
     expect(uit.some((r: string) => r.includes('index.html ontbreekt'))).toBe(true);
     expect(uit.some((r: string) => r.includes('aanmelden.html ontbreekt'))).toBe(true);
+    expect(uit.some((r: string) => r.includes('welkom.html ontbreekt'))).toBe(true);
   });
 });
 

@@ -10,7 +10,7 @@ import { Proefplanscherm } from '@/schermen/proefplan';
 export default function Proefplan() {
   useVolgTaal();
   return (
-    <Screen title={t('proefplan.titel')} eyebrow={t('proefplan.eyebrow')} terug={{ naar: '/aanmelden' }}>
+    <Screen title={t('proefplan.titel')} eyebrow={t('proefplan.eyebrow')} terug={{ naar: '/welkom' }}>
       <Proefplanscherm />
     </Screen>
   );
