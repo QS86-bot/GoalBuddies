@@ -41,6 +41,30 @@ export function Foutmelding({
   );
 }
 
+/**
+ * De foutstaat van een blok — QS8-1072: dezelfde vorm als `Foutmelding`, en binnen een `Foutbundel` niets.
+ *
+ * ⚠️ Teken hem alleen bij een fout (`{fout ? <Blokfout …/> : null}`): monteren meldt de fout aan de bundel, demonteren
+ *    trekt hem in.
+ * ⚠️ `inKaart` en geen `<Card>` eromheen: binnen een bundel blijft er anders een lege kaart staan.
+ * ⚠️ Een paneel dat de gebruiker zelf opende, gebruikt `Foutmelding`: zijn fout hoort in het paneel en niet bovenaan.
+ */
+export function Blokfout({
+  kop,
+  uitleg,
+  onOpnieuw,
+  inKaart = false,
+}: {
+  readonly kop: string;
+  readonly uitleg?: string | undefined;
+  readonly onOpnieuw?: (() => void) | undefined;
+  readonly inKaart?: boolean | undefined;
+}) {
+  if (useFoutMelden(true, onOpnieuw)) return null;
+  const melding = <Foutmelding kop={kop} uitleg={uitleg} onOpnieuw={onOpnieuw} />;
+  return inKaart ? <Card>{melding}</Card> : melding;
+}
+
 interface Bundel {
   readonly meld: (id: string, opnieuw: (() => void) | undefined) => void;
   readonly vergeet: (id: string) => void;

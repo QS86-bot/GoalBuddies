@@ -15,6 +15,7 @@ import { schoneVrijeTekst, telTekens } from '@/shared/tekst';
 import { space } from '@/shared/theme';
 import { now, toonDatum } from '@/shared/time';
 import {
+  Blokfout,
   Bevestiging,
   bevestigingen,
   Body,
@@ -65,12 +66,7 @@ function Inhoud({ groep }: { readonly groep: Groep }) {
     <Card>
       <Sectie kop={t('uitdaging.kop')} hulp={t('uitdaging.beheer_uitleg')}>
         {error !== undefined && error !== null ? (
-          <>
-            <Caption danger>{t('uitdaging.laden_mislukt')}</Caption>
-            <Button variant="stil" onPress={herlaad}>
-              {t('klassement.opnieuw')}
-            </Button>
-          </>
+          <Blokfout kop={t('uitdaging.laden_mislukt')} onOpnieuw={herlaad} />
         ) : data === undefined ? (
           loading ? <Caption muted>{t('uitdaging.laden')}</Caption> : null
         ) : data.actief === null ? (

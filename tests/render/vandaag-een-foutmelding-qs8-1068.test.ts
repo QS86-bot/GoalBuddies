@@ -6,6 +6,8 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { t } from '@/shared/i18n';
+
 import { renderScherm, ruimAllesOp } from './scherm';
 
 vi.mock('expo-image-picker', () => ({}));
@@ -60,11 +62,11 @@ async function open() {
 const ZIN = 'Een deel van je dag kon niet geladen worden.';
 
 describe('Vandaag zonder database', () => {
-  it('toont de ene melding een keer, zonder rij "Dat lukte niet", en haar knop probeert opnieuw', async () => {
+  it('toont de ene melding een keer, zonder rij algemene foutkoppen, en haar knop probeert opnieuw', async () => {
     const scherm = await open();
 
     expect(scherm.tekst().split(ZIN).length - 1).toBe(1);
-    expect(scherm.tekst()).not.toContain('Dat lukte niet');
+    expect(scherm.tekst()).not.toContain(t('laden.kop_mislukt'));
 
     const voor = net.lezingen;
     await scherm.klik('Opnieuw proberen');

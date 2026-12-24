@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { fetchGroepstoestemmingen, zetGroepstoestemming, type Toestemmingsantwoord } from '@/modules/buddies';
 import { t } from '@/shared/i18n';
-import { Button, Caption, Card, Pictogramknop, Sectie, useAsync } from '@/shared/ui';
+import { Blokfout, Button, Caption, Card, Sectie, useAsync } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
 import { ToestemmingUitleg } from './ToestemmingUitleg';
@@ -21,12 +21,7 @@ export function ToestemmingVraag({ groupId }: { readonly groupId: string }) {
   const { bezig, fout, antwoord } = useAntwoorden(groupId, herlaad);
 
   if (error !== null) {
-    return (
-      <Card>
-        <Caption danger>{t('toestemming.laden_mislukt')}</Caption>
-        <Pictogramknop glyph="refresh" accessibilityLabel={t('toestemming.opnieuw')} onPress={herlaad} />
-      </Card>
-    );
+    return <Blokfout inKaart kop={t('toestemming.laden_mislukt')} onOpnieuw={herlaad} />;
   }
 
   const stand = data?.find((r) => r.groupId === groupId);

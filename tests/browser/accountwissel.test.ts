@@ -3,6 +3,7 @@ import type { AddressInfo } from 'node:net';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { nl } from '../../src/shared/i18n/nl';
 import { CHROMIUM_VLAGGEN } from './lettertype';
 import { ANDER, beeldenMet, bootsSupabaseNa, IK, isGroepenlijst, isProfiel, isWachtrij, laadPlaywright, startServer, wisselStil, zoekExport, type Antwoord, type Browser, type Pagina } from './nep-app';
 
@@ -72,10 +73,10 @@ describe.skipIf(pw === null)('de sessie wordt die van een ander account', () => 
 
   it('mislukt het profiel van B, dan zegt Vandaag dat, en rekent niet verder met dat van A', { timeout: 60_000 }, async () => {
     await met('/', (url, wie) => (wie === ANDER && isProfiel(url) ? 500 : null), async (p) => {
-      await zie(p, 'Nog geen weekdoelen');
+      await zie(p, nl['vandaag.eerste_titel']);
       await wisselStil(p);
-      await zie(p, 'Dat lukte niet');
-      expect(await beeldenMet(p, 'Nog geen weekdoelen')).toBe(0);
+      await zie(p, nl['vandaag.deel_mislukt']);
+      expect(await beeldenMet(p, nl['vandaag.eerste_titel'])).toBe(0);
     });
   });
 

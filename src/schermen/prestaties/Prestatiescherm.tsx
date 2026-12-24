@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { radius, space, useTheme } from '@/shared/theme';
 import { toonKlokDatum } from '@/shared/time';
-import { AsyncView, Body, Caption, Card, Pictogram, Pictogramknop, Subheading } from '@/shared/ui';
+import { Blokfout, AsyncView, Body, Caption, Card, Pictogram, Subheading } from '@/shared/ui';
 import { badgeLabels, badgeUitleg } from '@/modules/goals';
 import { useUiterlijk } from '@/modules/uiterlijk/react';
 import type { XpStand } from '@/modules/xp';
@@ -56,12 +56,7 @@ function XpKaart({ laden, fout, stand, opnieuw }: { readonly laden: boolean; rea
   const theme = useTheme();
   if (laden) return <Card><Body muted>{t('prestaties.xp_laden')}</Body></Card>;
   if (fout || !stand) {
-    return (
-      <Card>
-        <Body muted>{t('prestaties.xp_niet_beschikbaar')}</Body>
-        <Pictogramknop glyph="refresh" accessibilityLabel={t('laden.opnieuw')} onPress={opnieuw} />
-      </Card>
-    );
+    return <Blokfout inKaart kop={t('prestaties.xp_niet_beschikbaar')} onOpnieuw={opnieuw} />;
   }
 
   const deel = niveauVoortgang(stand.totaal, stand.drempelHuidig, stand.drempelVolgende);

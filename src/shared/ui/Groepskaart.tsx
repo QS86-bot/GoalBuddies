@@ -2,7 +2,6 @@ import { StyleSheet, View } from 'react-native';
 
 import { t } from '../i18n';
 
-import { Pictogramknop } from './Pictogramknop';
 import { Card } from './Card';
 import { Deelknop } from './Deelknop';
 import { groepskaartTeksten } from './groepskaartTeksten';
@@ -28,7 +27,8 @@ import { Body, Caption } from './Text';
  *
  * ⚠️ **Loading en error staan niet hier maar bij de aanroeper**, zoals bij elke
  *    kaart op dit scherm: de teller draagt zijn eigen fout, zodat één hik hem
- *    niet met het hele scherm meeneemt. Dit component rendert alleen met data.
+ *    niet met het hele scherm meeneemt. Dit component rendert alleen met data. De knop "opnieuw" staat ook daar, in de
+ *    ene melding van het groepsscherm (QS8-1072).
  */
 
 interface Props {
@@ -38,7 +38,6 @@ interface Props {
    * uitnodigknop, en alleen het tellergedeelte zegt dat het misging.
    */
   readonly teller: { readonly weken: number; readonly mijlpalen: number } | 'fout';
-  readonly onOpnieuw: () => void;
   readonly leden: number;
   /**
    * Het bericht om te delen, of `null` als er geen link is (ingetrokken, of de
@@ -48,7 +47,7 @@ interface Props {
   readonly uitnodiging: { readonly tekst: string; readonly onderwerp: string } | null;
 }
 
-export function Groepskaart({ teller, onOpnieuw, leden, uitnodiging }: Props) {
+export function Groepskaart({ teller, leden, uitnodiging }: Props) {
   const tekst = groepskaartTeksten({
     weken: teller === 'fout' ? 0 : teller.weken,
     mijlpalen: teller === 'fout' ? 0 : teller.mijlpalen,
@@ -62,10 +61,7 @@ export function Groepskaart({ teller, onOpnieuw, leden, uitnodiging }: Props) {
         <View style={styles.rij}>
           <View style={styles.vak}>
             {teller === 'fout' ? (
-              <>
-                <Body muted>{t('klassement.teller_mislukt')}</Body>
-                <Pictogramknop glyph="refresh" accessibilityLabel={t('klassement.opnieuw')} onPress={onOpnieuw} />
-              </>
+              <Body muted>{t('klassement.teller_mislukt')}</Body>
             ) : (
               <>
                 <Body muted={tekst.nogNiets}>{tekst.teller}</Body>

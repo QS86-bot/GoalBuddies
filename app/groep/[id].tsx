@@ -52,6 +52,7 @@ import { DeelStap } from '@/schermen/doel/DeelBevestiging';
 import {
   DempGroep,
   GedeeldBlok,
+  GroepLijst,
   GroepsDagzetten,
   groepInhoud,
   GroepstakenKaart,
@@ -64,10 +65,10 @@ import {
 import { AlleKlassementenKnop, KlassementRegel } from '@/schermen/klassementen';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { toonDatum } from '@/shared/time';
-import { space } from '@/shared/theme';
 import {
   AsyncView,
   useAsync,
+  Blokfout,
   Body,
   Button,
   Pictogramknop,
@@ -205,7 +206,7 @@ export default function GroepDetail() {
         }}
       >
         {(s) => (
-          <View style={styles.lijst}>
+          <GroepLijst>
             {/* QS8-925: bovenaan, want het is een vraag aan jou. Verdwijnt zodra je ja of nee zei. */}
             <ToestemmingVraag groupId={id ?? ''} />
             {/*
@@ -275,12 +276,7 @@ export default function GroepDetail() {
                  Ketting bij een fout net zo geruisloos als bij "je bent geen
                  lid", en dan weet een lid niet of hij iets kapot ziet of niet.
             */}
-            {s.ketting.staat === 'fout' ? (
-              <Card nested>
-                <Body muted>{t('groepdetail.ketting_mislukt')}</Body>
-                <Pictogramknop glyph="refresh" accessibilityLabel={t('groepdetail.opnieuw')} onPress={herlaad} />
-              </Card>
-            ) : null}
+            {s.ketting.staat === 'fout' ? <Blokfout inKaart kop={t('groepdetail.ketting_mislukt')} onOpnieuw={herlaad} /> : null}
 
             {/*
               ⚠️ De teller staat bij De Ketting en niet bij het klassement, want
@@ -297,11 +293,13 @@ export default function GroepDetail() {
                       ? 'fout'
                       : { weken: 0, mijlpalen: 0 }
                 }
-                onOpnieuw={herlaad}
                 leden={s.overzicht.totaal}
                 uitnodiging={deelbaarBericht(s.groep, clientEnv().appUrl, profiel?.display_name)}
               />
             )}
+
+            {/* De kaart zegt zelf al dat de teller ontbreekt; dit meldt het aan de bundel, die opnieuw laadt. */}
+            {s.teller.staat === 'fout' ? <Blokfout kop={t('klassement.teller_mislukt')} onOpnieuw={herlaad} /> : null}
 
             <Card>
               {/*
@@ -326,7 +324,7 @@ export default function GroepDetail() {
               ))}
 
               {/* Eén regel over de lijst en niet per lid: bij een storing weten we van niemand iets. */}
-              {s.dezeWeek === null ? <Caption>{t('groepdetail.deze_week_mislukt')}</Caption> : null}
+              {s.dezeWeek === null ? <Blokfout kop={t('groepdetail.deze_week_mislukt')} onOpnieuw={herlaad} /> : null}
 
               {s.overzicht.meer ? (
                 <Caption>
@@ -449,7 +447,7 @@ export default function GroepDetail() {
             <DempGroep groupId={id ?? ''} userId={userId ?? ''} />
 
             <VerlaatGroep groupId={id ?? ''} userId={userId ?? ''} leden={s.overzicht.rijen} />
-          </View>
+          </GroepLijst>
         )}
       </AsyncView>
 
@@ -622,6 +620,7 @@ function DeadlineVerzoeken({
   const [fout, setFout] = useState<string | null>(null);
   const [afwijzen, setAfwijzen] = useState<string | null>(null);
   const [reden, setReden] = useState('');
+  const [ronde, setRonde] = useState(0);
 
   useEffect(() => {
     if (groupId === '' || userId === '') return;
@@ -649,7 +648,7 @@ function DeadlineVerzoeken({
     return () => {
       levend = false;
     };
-  }, [groupId, userId]);
+  }, [groupId, userId, ronde]);
 
   async function beslis(verzoekId: string, akkoord: boolean) {
     setBezig(verzoekId);
@@ -689,6 +688,7 @@ function DeadlineVerzoeken({
         error={error}
         data={verzoeken ?? undefined}
         isEmpty={(v) => v.length === 0}
+        onRetry={() => setRonde((n) => n + 1)}
         empty={{
           title: t('deadlineverzoek.leeg_titel'),
           body: t('deadlineverzoek.leeg_tekst'),
@@ -972,6 +972,7 @@ function KoppelDoel({
         error={error}
         data={doelen ?? undefined}
         isEmpty={(d) => d.length === 0}
+        onRetry={herlaadLijst}
         empty={{
           title: t('koppel.geen_doel_titel'),
           body: t('koppel.geen_doel_tekst'),
@@ -1054,12 +1055,7 @@ function GroepsklassementKaart({
   readonly onOpnieuw: () => void;
 }) {
   if (uitkomst.staat === 'fout') {
-    return (
-      <Card nested>
-        <Body muted>{t('klassement.laden_mislukt')}</Body>
-        <Pictogramknop glyph="refresh" accessibilityLabel={t('klassement.opnieuw')} onPress={onOpnieuw} />
-      </Card>
-    );
+    return <Blokfout inKaart kop={t('klassement.laden_mislukt')} onOpnieuw={onOpnieuw} />;
   }
 
   const { rijen, totaal, meer } = uitkomst.pagina;
@@ -1110,12 +1106,7 @@ function HeldenKaart({
   readonly onOpnieuw: () => void;
 }) {
   if (uitkomst.staat === 'fout') {
-    return (
-      <Card nested>
-        <Body muted>{t('groepshelden.laden_mislukt')}</Body>
-        <Pictogramknop glyph="refresh" accessibilityLabel={t('groepshelden.opnieuw')} onPress={onOpnieuw} />
-      </Card>
-    );
+    return <Blokfout inKaart kop={t('groepshelden.laden_mislukt')} onOpnieuw={onOpnieuw} />;
   }
 
   const { rijen } = uitkomst.pagina;
@@ -1362,12 +1353,7 @@ function TeamdoelenIngang({ groupId }: { readonly groupId: string }) {
   const teamgroep = useAsync(() => fetchIsTeamgroep(groupId), [groupId]);
 
   if (teamgroep.error !== undefined && teamgroep.error !== null) {
-    return (
-      <View style={styles.knoppen}>
-        <Caption danger>{t('teamdoel.ingang_storing')}</Caption>
-        <Pictogramknop glyph="refresh" accessibilityLabel={t('laden.opnieuw')} onPress={teamgroep.herlaad} />
-      </View>
-    );
+    return <Blokfout kop={t('teamdoel.ingang_storing')} onOpnieuw={teamgroep.herlaad} />;
   }
   if (teamgroep.data !== true) return null;
 
@@ -1379,7 +1365,6 @@ function TeamdoelenIngang({ groupId }: { readonly groupId: string }) {
 }
 
 const styles = StyleSheet.create({
-  lijst: { gap: space.blokGap },
   volleBreedte: { width: '100%' },
   // ⚠️ Eén zin en geen twee kolommen, dus geen `space-between`: een naam mag
   //    80 tekens zijn (`profiles.display_name`) en duwde de held anders van het

@@ -7,7 +7,7 @@
  *
  * IJKING, met de hand, 23-12-2026:
  *   `aanvragen.error === null &&` uit de verbergregel → 'toont de fout bij een groep die niet vindbaar is' rood
- *   de regel `{aanvragen.error === null ? null : <Fout …/>}` weg → beide foutgevallen rood
+ *   de regel `{aanvragen.error === null ? null : <Blokfout …/>}` weg → beide foutgevallen rood
  */
 import { createElement as h } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
