@@ -729,7 +729,7 @@ CREATE OR REPLACE FUNCTION public.word_organisatielid(p_code text)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public', 'pg_temp'
+ set search_path = public, pg_temp
 AS $function$
 declare
   v_uid     uuid := (select auth.uid());
@@ -741,8 +741,10 @@ begin
   end if;
 
   -- QS8-1074, besluit Quinten 24-12-2026 (L6): ook een organisatie vraagt een naam. Vóór de lock en de
-  -- dagteller, zodat een weigering niets verbruikt.
-  if not exists (select 1 from profiles p where p.id = v_uid and p.display_name is not null) then
+  -- dagteller, zodat een weigering niets verbruikt. ⚠️ Alleen voor een profiel dat bestaat: een verwijderd
+  -- account heeft er geen, en zijn token hoort verderop de weigering van QS8-988 te krijgen (`42501`), geen
+  -- nette reden. `tests/rls/dagteller-na-accountverwijdering.test.ts` bewaakt dat.
+  if exists (select 1 from profiles p where p.id = v_uid and p.display_name is null) then
     return jsonb_build_object('ok', false, 'reason', 'naam_ontbreekt');
   end if;
 
@@ -792,7 +794,7 @@ CREATE OR REPLACE FUNCTION public.maak_organisatie(p_naam text)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public', 'pg_temp'
+ set search_path = public, pg_temp
 AS $function$
 declare
   v_uid   uuid := (select auth.uid());
@@ -805,8 +807,10 @@ begin
   end if;
 
   -- QS8-1074, besluit Quinten 24-12-2026 (L6): ook een organisatie vraagt een naam. Vóór de lock en de
-  -- dagteller, zodat een weigering niets verbruikt.
-  if not exists (select 1 from profiles p where p.id = v_uid and p.display_name is not null) then
+  -- dagteller, zodat een weigering niets verbruikt. ⚠️ Alleen voor een profiel dat bestaat: een verwijderd
+  -- account heeft er geen, en zijn token hoort verderop de weigering van QS8-988 te krijgen (`42501`), geen
+  -- nette reden. `tests/rls/dagteller-na-accountverwijdering.test.ts` bewaakt dat.
+  if exists (select 1 from profiles p where p.id = v_uid and p.display_name is null) then
     return jsonb_build_object('ok', false, 'reason', 'naam_ontbreekt');
   end if;
 
