@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
 
 import {
   AVATAR_MAX_BYTES,
@@ -14,12 +13,11 @@ import {
 import { useAvatarKeuze } from '@/modules/auth/react';
 import { herinneringStandaard } from '@/modules/notifications';
 import { t } from '@/shared/i18n';
-import { space } from '@/shared/theme';
 import { afrondenMetInstap } from '@/schermen/onboarding';
+import { Stijltegels } from '@/schermen/uiterlijk';
 import { apparaatTijdzone, type Weekday } from '@/shared/time';
 import {
   AsyncView,
-  Avatar,
   AvatarKeuze,
   Body,
   Button,
@@ -29,7 +27,6 @@ import {
   Field,
   Screen,
   WeekStartKeuze,
-  Toelichting,
 } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -166,67 +163,59 @@ function OnboardingProfielFormulier() {
       return;
     }
 
-    // ⚠️ **De vragenlijst komt hierna en niet hiervóór** — besluit A56. Eerst
-    //    het minimum dat de app nodig heeft om te werken (naam, tijdzone,
-    //    week-startdag), dan pas de vier vragen die haar beter maken. Andersom is
-    //    het een drempel vóór er iets te winnen valt.
-    //
-    // ⚠️ En de onboarding is op dit punt al afgerond: wie de vragenlijst
-    //    wegklikt, belandt in een werkende app en niet opnieuw in de onboarding.
-    //    Dat is wat "overslaan mag" betekent.
+    // ⚠️ **Na Klaar komt het eerste doel** (`/doel/plan`), of een meegenomen
+    //    proefplan (`/doel/proefplan`); wie komt helpen of via een instap komt, niet.
+    //    K04 (QS8-1063) vervangt hier A56. De vragenlijst is geen stap meer in de onboarding maar een kaart
+    //    op Vandaag. De onboarding is op dit punt al afgerond: wie daarna wegklikt,
+    //    belandt in een werkende app en niet opnieuw in de onboarding.
     //
     // ⚠️⚠️ **Dit scherm navigeert hier niet zelf, en dat is de reparatie van
-    //    QS8-793.** Hier stond `zetProfiel()` gevolgd door
-    //    `router.replace('/onboarding/vragenlijst')`. 📏 Op de web-export kwam die
-    //    navigatie één render ná het profiel binnen; in die render zag de
-    //    routewacht een afgerond profiel op `/onboarding/profiel` en stuurde naar
-    //    `/`, en die replace won — 3 van 3 keer, een nieuw account zag de
-    //    vragenlijst nooit. `zetAfgerondProfiel()` zet profiel en vlag in één
-    //    batch, en de wacht stuurt zelf naar de vragenlijst. Eén navigator.
-    //    `src/modules/auth/routewacht-afronden.test.ts` rendert die naad.
+    //    QS8-793.** Hier stond `zetProfiel()` gevolgd door een `router.replace()`.
+    //    📏 Op de web-export kwam die navigatie één render ná het profiel binnen; in
+    //    die render zag de routewacht een afgerond profiel op `/onboarding/profiel`
+    //    en stuurde naar `/`, en die replace won, 3 van 3 keer.
+    //    `zetAfgerondProfiel()` zet profiel en bestemming in één batch en de wacht stuurt
+    //    zelf door. Eén navigator. `src/modules/auth/routewacht-afronden.test.ts`
+    //    rendert die naad.
     //
-    // ⚠️ **Wie via een uitnodiging of werkcode instapt, krijgt de vragenlijst niet
-    //    hier maar later, als kaart op Vandaag** — besluit QS8-805. Daarom eerst de
-    //    instap lezen en dan pas het profiel zetten; `afrondenMetInstap()` legt uit
-    //    waarom die volgorde de race voorkomt.
+    // ⚠️ Wie via een uitnodiging of werkcode instapt, gaat eerst naar zijn groep of
+    //    het lid-worden-scherm (QS8-805). Daarom eerst de instap lezen en dan pas het
+    //    profiel zetten; `afrondenMetInstap()` legt uit waarom die volgorde de race
+    //    voorkomt.
     await afrondenMetInstap(afgerond.profiel, zetAfgerondProfiel);
   }
 
   return (
-    <Screen
-      title={t('onboarding.profiel_titel')}
-      eyebrow={t('onboarding.eyebrow')}
-      terug={{ naar: '/onboarding/uitleg' }}
-    >
+    <Screen title={t('onboarding.profiel_titel')} terug={{ naar: '/onboarding/uitleg' }}>
+      {/* ⚠️ Zonder microfoon en zonder avatar ernaast (K14, QS8-1063): de foto staat in de kaart hieronder. */}
       <Card>
-        <View style={styles.naamrij}>
-          <Avatar name={naam || t('onboarding.naamloos')} url={profiel?.avatar_url} size={44} />
-          <View style={styles.naamveld}>
-            <Field
-              label={t('onboarding.naam')}
-              hint={t('onboarding.naam_hint')}
-              value={naam}
-              onChangeText={setNaam}
-              autoCapitalize="words"
-              autoComplete="name"
-              placeholder={t('onboarding.naam_plaatshouder')}
-            />
-          </View>
-        </View>
-        <Toelichting onderwerp={t('onboarding.naam')} tekst={t('onboarding.geen_avatar')} />
+        <Field
+          label={t('onboarding.naam')}
+          hint={t('onboarding.naam_hint')}
+          value={naam}
+          onChangeText={setNaam}
+          autoCapitalize="words"
+          autoComplete="name"
+          placeholder={t('onboarding.naam_plaatshouder')}
+          zonderSpraak
+        />
       </Card>
 
       {/*
         ⚠️ **Hier én op het profieltabblad, en overslaanbaar.** Een foto vragen
            vóór iemand de app kent is een drempel in precies de trechter die
            QS8-200 wil inkorten, dus er is geen verplichting en geen eigen stap —
-           de kaart staat er gewoon bij. Tot QS8-196 kon het hier helemaal niet
-           en verwees de tekst hierboven naar Profiel.
+           de kaart staat er gewoon bij. Tot QS8-196 kon het hier helemaal niet.
       */}
       {profiel === null ? null : <Avatarkaart profiel={profiel} onGewijzigd={zetProfiel} />}
 
       <Card>
         <WeekStartKeuze waarde={weekStart} onKies={setWeekStart} />
+      </Card>
+
+      {/* Het uiterlijk kies je hier (K17, QS8-1063). Het geldt direct en staat los van de knop onderaan en van `updateProfiel()`. */}
+      <Card>
+        <Stijltegels />
       </Card>
 
       {/*
@@ -268,11 +257,6 @@ function OnboardingProfielFormulier() {
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  naamrij: { flexDirection: 'row', gap: space.blokGap, alignItems: 'flex-start' },
-  naamveld: { flex: 1 },
-});
 
 /**
  * De twee helften aan elkaar — QS8-196.

@@ -145,6 +145,7 @@ describe('elk scherm dat een balk hoort te hebben, heeft er één', () => {
   });
 
   it('houdt de schermen zonder sessie buiten de balk', () => {
+    expect(toontTaakbalk('/welkom')).toBe(false);
     expect(toontTaakbalk('/aanmelden')).toBe(false);
     expect(toontTaakbalk('/uitnodiging/ABC123')).toBe(false);
     expect(toontTaakbalk('/onboarding/uitleg')).toBe(false);

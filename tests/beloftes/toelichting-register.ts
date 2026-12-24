@@ -52,7 +52,6 @@ export const ACHTER_DE_I: readonly string[] = [
   'meldingsoort.uitleg',
   'mensen.begin',
   'nieuwdoel.meer_details_uitleg',
-  'onboarding.geen_avatar',
   'organisatie.ingang_uitleg',
   'overzicht.groep_uitleg',
   'overzicht.kalender_uitleg',
@@ -293,6 +292,12 @@ export const HULP_NORMAAL: readonly string[] = [
  *    (besluit Quinten 23-12-2026), en toets 7d wordt rood zodra er weer een staat.
  */
 export const ZONDER_I: Readonly<Record<string, string>> = {
+  // QS8-1063: de groepskaart is de uitleg zelf, eenmalig en alleen zonder groep; achter een i is er geen kaart meer.
+  'groepen.uitleg_kop': 'QS8-1063: de kop van de eenmalige groepskaart',
+  'groepen.uitleg_ziet': 'QS8-1063: de inhoud van de eenmalige groepskaart (K12), bedoeld om gelezen te worden vóór je een groep hebt',
+  'groepen.uitleg_goedkeuren': 'QS8-1063: de goedkeurzin van de eenmalige groepskaart (K12)',
+  'groepen.uitleg_link': 'QS8-1063: de linktekst van die kaart, geen uitleg',
+  'plan.vloer_uitleg': 'QS8-1063 (K69): vloer en plafond worden hier uitgelegd waar je ze voor het eerst ziet; achter een i mis je het',
   // QS8-1059: de enige zin van een scherm met één veld. Achter een i weet je niet wat je invult.
   'auth.herstel.uitleg': 'QS8-1059: de opdracht van het aanvraagscherm zelf, het enige veld erop; zonder deze zin weet je niet wat je invult',
   // QS8-1065 (K48): zegt dat er geen antwoord komt; dat moet je lezen vóór je verstuurt, niet achter een i.
