@@ -45,8 +45,9 @@ describe('de getuigenkaart (QS8-1067, K25)', () => {
     expect(tekst).toContain(t('getuigenis.verschuldigd'));
   });
 
-  it('zonder naam valt hij terug op de naamloze vorm, ook in de herinnering', async () => {
-    const naamloos = t('commitment.begunstigde.naamloos');
+  // QS8-1074 (0439): een eigenaar zonder naam heet "Nog geen naam", ook in de herinnering.
+  it('zonder naam staat er "Nog geen naam", ook in de herinnering', async () => {
+    const naamloos = t('naam.nog_geen');
     const tekst = await toon([getuigenis('due', null)]);
     expect(tekst).toContain(t('getuigenis.herinner', { naam: naamloos }));
   });

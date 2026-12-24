@@ -57,7 +57,7 @@ interface PaneelProps {
 function OverJouPaneel({ p, zet }: PaneelProps) {
   return (
     <>
-      <Naamkaart naam={p.display_name} userId={p.id} onOpgeslagen={zet} />
+      <Naamkaart naam={p.display_name ?? ''} userId={p.id} onOpgeslagen={zet} />
       <Avatarkaart profiel={p} onGewijzigd={zet} />
       <VragenlijstIngang profiel={p} />
     </>

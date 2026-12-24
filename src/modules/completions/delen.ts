@@ -8,6 +8,7 @@ import { metGetekendeAvatars } from '../auth/avatar';
 import type { Resultaat } from '../goals';
 
 import { GEDEELDE_FOTO_GELDIGHEID_S, metGetekendeBewijsfotos } from './bewijsfoto';
+import { toonNaam } from '@/shared/naam';
 
 /**
  * Zelf de notitie of de bewijsfoto van één week met een groep delen — QS8-962 (DR4 half).
@@ -104,7 +105,7 @@ export async function zetWeekdeling(
 const itemVelden = {
   weekly_goal_id: z.string(),
   user_id: z.string(),
-  display_name: z.string(),
+  display_name: z.string().nullable(),
   avatar_url: z.string().nullable(),
   weekly_title: z.string(),
   gedeeld_op: z.string(),
@@ -152,7 +153,7 @@ export async function fetchGedeeld(groupId: string, na: GedeeldItem | null = nul
   const items = rijen.map((r, i) => ({
     weeklyGoalId: r.weekly_goal_id,
     userId: r.user_id,
-    naam: r.display_name,
+    naam: toonNaam(r.display_name),
     avatarUrl: metAvatar[i]?.avatar_url ?? null,
     titel: r.weekly_title,
     gedeeldOp: r.gedeeld_op,

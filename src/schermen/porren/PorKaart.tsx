@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { useSession } from '@/modules/auth';
 import { beantwoordPor, fetchMijnPorren, PORANTWOORDEN, zetPorrenGezien, type MijnPor, type Porantwoord } from '@/modules/buddies';
 import { t } from '@/shared/i18n';
+import { toonNaam } from '@/shared/naam';
 import { space } from '@/shared/theme';
 import { Avatar, Blokfout, Body, Button, Caption, Card, Knoppenrij, useAsync } from '@/shared/ui';
 
@@ -74,6 +75,7 @@ function OntvangenPorren() {
  * vrije tekst, dus een antwoord kan geen tegenslag vertellen. Alleen de gever ziet het.
  */
 function Regel({ por }: { readonly por: MijnPor }) {
+  const naam = toonNaam(por.display_name);
   const [verstuurd, setVerstuurd] = useState(false);
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<string | null>(null);
@@ -90,9 +92,9 @@ function Regel({ por }: { readonly por: MijnPor }) {
   return (
     <View style={styles.blok}>
       <View style={styles.regel}>
-        <Avatar name={por.display_name} url={por.avatar_url} size={32} />
+        <Avatar name={naam} url={por.avatar_url} size={32} />
         <View style={styles.tekst}>
-          <Body>{t('porren.ontvangen', { naam: por.display_name })}</Body>
+          <Body>{t('porren.ontvangen', { naam })}</Body>
         </View>
       </View>
       {verstuurd ? (
@@ -105,14 +107,14 @@ function Regel({ por }: { readonly por: MijnPor }) {
                 key={a}
                 variant="secundair"
                 disabled={bezig}
-                accessibilityLabel={t('porren.antwoord_label', { naam: por.display_name, antwoord: t(`porren.antwoord.${a}`) })}
+                accessibilityLabel={t('porren.antwoord_label', { naam, antwoord: t(`porren.antwoord.${a}`) })}
                 onPress={() => void antwoord(a)}
               >
                 {t(`porren.antwoord.${a}`)}
               </Button>
             ))}
           </Knoppenrij>
-          <Caption>{t('porren.antwoord_uitleg', { naam: por.display_name })}</Caption>
+          <Caption>{t('porren.antwoord_uitleg', { naam })}</Caption>
         </>
       )}
       {fout === null ? null : <Caption danger>{fout}</Caption>}

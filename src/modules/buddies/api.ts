@@ -31,6 +31,7 @@ import {
   type GroepPatch,
   type Zichtbaarheid,
 } from './schemas';
+import { toonNaam } from '@/shared/naam';
 
 // ⚠️ Opnieuw geëxporteerd zodat de aanroepers via `modules/<naam>/index.ts`
 //    ongemoeid blijven. De definitie staat sinds 25-08-2026 in `shared/api`;
@@ -419,7 +420,7 @@ function naarGroepslid(rij: OverzichtRij): Groepslid | null {
 
   return {
     user_id: rij.user_id,
-    display_name: rij.display_name ?? t('groep.onbekend_lid'),
+    display_name: toonNaam(rij.display_name),
     avatar_url: rij.avatar_url,
     role: rij.role ?? 'member',
     member_status: rij.member_status ?? 'active',
@@ -1017,6 +1018,9 @@ export async function neemDeel(code: string): Promise<Resultaat<string>> {
   });
 
   if (error) {
+    // ⚠️ QS8-1074 (0439): zonder naam weigert de database elk nieuw lidmaatschap, met een
+    //    uitzondering en niet met een `reason`. Dat is geen storing maar een stap die ontbreekt.
+    if (error.message === 'naam_ontbreekt') return { ok: false, melding: t('naam.eerst_kiezen') };
     reportError(error, 'groups.join');
     return { ok: false, melding: t('groep.deelnemen_mislukt') };
   }

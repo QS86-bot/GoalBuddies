@@ -600,6 +600,8 @@ export const en: Record<Sleutel, string> = {
   'onboarding.naam': 'What\'s your name?',
   'onboarding.naam_hint': 'This is what your buddies see. A first name is enough.',
   'onboarding.naam_plaatshouder': 'Quinten',
+  'onboarding.naam_opnieuw_titel': 'What should we call you?',
+  'onboarding.naam_opnieuw_uitleg': 'You hadn\'t picked a name yet. Pick one now: this is what your buddies see, also in a group with people you don\'t know yet. Until you pick one, it says “No name yet”.',
   'onboarding.tijdzone_van_telefoon': 'Time zone: {zone}, from your phone.',
   'onboarding.waarvoor': 'What brings you here?',
   'onboarding.waarvoor_hint': 'Did you come in to help a friend? Then you don\'t need a goal yourself. You can always make one later.',
@@ -1124,7 +1126,6 @@ export const en: Record<Sleutel, string> = {
   'voltooiing.invoer': 'Check what you entered.',
 
   'beoordeling.laden_mislukt': 'The weeks to confirm couldn\'t be loaded.',
-  'beoordeling.een_buddy': 'A buddy',
   'beoordeling.vraag_nodig':
     'Add your question. Without one your buddy doesn\'t know what to add.',
   'beoordeling.al_beoordeeld': 'You\'ve already responded to this week of your buddy\'s.',
@@ -1339,7 +1340,8 @@ export const en: Record<Sleutel, string> = {
   'groep.lidmaatschap_laden': 'Your membership couldn\'t be loaded.',
   'groep.overzicht_laden': 'The group overview couldn\'t be loaded.',
   'groep.aanmaken_mislukt_kort': 'Your group couldn\'t be created. Please try again.',
-  'groep.onbekend_lid': 'Unknown member',
+  'naam.nog_geen': 'No name yet',
+  'naam.eerst_kiezen': 'Pick a name first. Without a name you can\'t join a group.',
   'validatie.groepsnaam_lang': 'At most 60 characters.',
   'validatie.groepsnaam_link': 'A group name isn\'t a web address. Leave out the link or domain.',
   'validatie.weekdag_kort': 'Choose a day of the week.',
@@ -3134,6 +3136,7 @@ export const en: Record<Sleutel, string> = {
   'ontdek.intrekken_ja': 'Yes, withdraw',
   'ontdek.ingetrokken': 'Your request has been withdrawn. The admin no longer sees your name.',
   'ontdek.niet_meer_open': 'This request is no longer open. The admin may already have decided.',
+  'ontdek.aanvrager_zonder_naam': 'This person hasn\'t picked a name yet. You can accept them once they have.',
 
   'ontdek.beheer_titel': 'Being found',
   'ontdek.beheer_aan': 'This group can be found by people you don\'t know yet.',
@@ -3288,7 +3291,6 @@ export const en: Record<Sleutel, string> = {
   'melden.onbekend': 'This person isn\'t in this group.',
   'melden.jezelf': 'You can\'t report yourself.',
   'melden.mislukt': 'That didn\'t work. Please try again.',
-  'melden.onbekend_lid': 'Someone',
 
   'melden.blokkeer_knop': 'Block this person',
   'melden.deblokkeer_knop': 'Unblock',
@@ -3614,6 +3616,7 @@ export const en: Record<Sleutel, string> = {
     'You already created three organisations today. You can try again tomorrow.',
   'organisatie.te_veel':
     'You\'re already in ten organisations. Leave one to make room.',
+  'organisatie.naam_ontbreekt': 'Pick a name first. Without one you can\'t join an organization.',
   'organisatie.niet_toegelaten':
     'Creating an organisation isn\'t possible yet. You can join an organisation with an invitation or a code.',
   'organisatie.deelnemen_titel':

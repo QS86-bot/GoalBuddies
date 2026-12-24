@@ -1,6 +1,5 @@
 import { reportError } from '../../lib/observability';
 import { supabase } from '../../lib/supabase';
-import { t } from '../../shared/i18n';
 
 import type { MogelijkeBegunstigde } from './api';
 import {
@@ -10,6 +9,8 @@ import {
   type MijnGroep,
   type StrafKeuzes,
 } from './strafgroepen';
+import { toonNaam } from '@/shared/naam';
+import { t } from '../../shared/i18n';
 
 /**
  * De keuzelijst van een straf, gefilterd op wat de database toelaat — QS8-698.
@@ -107,7 +108,7 @@ async function ledenVan(groepIds: readonly string[], ik: string): Promise<readon
     const id = rij.user_id as string;
     if (gezien.has(id)) continue;
     const profiel = rij.profiles as { display_name?: string | null } | null;
-    gezien.set(id, { id, naam: profiel?.display_name ?? t('commitment.begunstigde.naamloos') });
+    gezien.set(id, { id, naam: profiel == null ? t('commitment.begunstigde.naamloos') : toonNaam(profiel.display_name) });
   }
   return [...gezien.values()];
 }
