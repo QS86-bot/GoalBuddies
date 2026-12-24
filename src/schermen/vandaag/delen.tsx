@@ -43,13 +43,19 @@ export function Meldingen({ v }: { readonly v: Gegevens }) {
   );
 }
 
-/** De lijst met weekdoelen, mét laad-, fout- en lege staat. */
+/**
+ * De lijst met weekdoelen, mét laad-, fout- en lege staat.
+ *
+ * ⚠️ `data` is `undefined` zolang er geladen wordt (QS8-1061, punt 14). `useWeek()` begint met een lege lijst, en
+ *    `AsyncView` toont de laadstaat alleen als er nog geen gegevens zijn: met die lege lijst stond er tijdens het laden
+ *    "Nog geen weekdoelen". De lege staat hoort pas na het laden.
+ */
 export function KaartenLijst({ v }: { readonly v: Gegevens }) {
   return (
     <AsyncView
       loading={v.loading}
       error={v.error}
-      data={v.weekdoelen}
+      data={v.loading ? undefined : v.weekdoelen}
       isEmpty={(d) => d.length === 0}
       onRetry={v.herlaad}
       empty={{

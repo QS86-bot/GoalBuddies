@@ -2,7 +2,7 @@ import type { RisicoStand } from '../standen';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { t } from '../i18n';
-import { radius, space, useTheme, type Theme } from '../theme';
+import { radius, risicolabelKleur, space, useTheme, type Theme } from '../theme';
 
 import { risicoLabel, risicoTeken, risicoToon } from './risico';
 import { Caption } from './Text';
@@ -60,7 +60,8 @@ export function RisicoBadge({ stand, uitleg }: Props) {
         <Text style={[styles.teken, { color: kleur }]} accessibilityElementsHidden>
           {risicoTeken(stand)}
         </Text>
-        <Text style={[styles.label, { color: kleur }]}>{label}</Text>
+        {/* QS8-1061 punt 25: het label in `text`; de toonkleur zit in de rand en het teken. */}
+        <Text style={[styles.label, { color: risicolabelKleur(theme.colors) }]}>{label}</Text>
       </View>
 
       {uitleg === undefined ? null : <Caption>{uitleg}</Caption>}

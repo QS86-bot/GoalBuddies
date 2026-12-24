@@ -54,7 +54,9 @@ export function knopkleuren(c: Palette, variant: KnopVariant): Knopkleuren {
       return { achtergrond: c.panelDark, rand: c.border, randActief: c.accent, achtergrondActief: c.panelDark, tekst: c.knop };
     case 'gevaar':
       return {
-        achtergrond: 'transparent',
+        // QS8-1061 punt 24: `panelDark` en niet transparant. Op `panel` haalt het rood in zes donkere paletten 4,39
+        // tot 4,46; op `panelDark` haalt het 4,5 in elk palet. Het rood zelf blijft.
+        achtergrond: c.panelDark,
         rand: metDekking(c.red, 0.45),
         randActief: c.red,
         achtergrondActief: metDekking(c.red, 0.12),

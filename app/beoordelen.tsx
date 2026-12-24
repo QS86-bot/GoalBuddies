@@ -201,7 +201,8 @@ export default function Beoordelen() {
                      `null` als grens doorgeeft, laadt de eerste pagina opnieuw.
                 */}
                 {w.meer && w.cursor !== null ? (
-                  <Button symbool="chevron-down" onPress={() => setCursors((c) => [...c, w.cursor])}>
+                  // QS8-1061: een pijl naar rechts, het spiegelbeeld van "Vorige". Omlaag hoorde bij "Meer laden".
+                  <Button symbool="arrow-right" onPress={() => setCursors((c) => [...c, w.cursor])}>
                     {t('beoordelen.meer_laden')}
                   </Button>
                 ) : null}

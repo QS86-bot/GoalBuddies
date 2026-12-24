@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { opmaaktaal, t, weekdagKort } from '@/shared/i18n';
-import { radius, space, useTheme } from '@/shared/theme';
+import { legeDagRand, radius, space, useTheme } from '@/shared/theme';
 import { toonDatumLang } from '@/shared/time';
 import { Caption } from '@/shared/ui';
 
@@ -75,7 +75,8 @@ function Dag({ dag }: { readonly dag: Weekdag }) {
         style={[
           styles.cirkel,
           {
-            borderColor: dag.isVandaag ? theme.colors.accent : theme.colors.border,
+            // QS8-1061 punt 28: `border` haalt als rand van een lege dag 1,2 tot 1,55; `textSecondary` haalt 3:1.
+            borderColor: dag.isVandaag ? theme.colors.accent : legeDagRand(theme.colors),
             borderWidth: dag.isVandaag ? 3 : 1.5,
             backgroundColor: dag.actief ? theme.roles.progress : 'transparent',
           },
