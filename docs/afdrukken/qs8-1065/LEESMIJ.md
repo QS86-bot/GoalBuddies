@@ -21,8 +21,9 @@ VAPID-sleutel in de export is een testwaarde en de "gezien"-sleutels van de kaar
 tot hoogstens 2600 px, dus het lange groepsscherm is onderaan afgesneden. De plaatjes zijn tot 256 kleuren teruggebracht,
 dus meet er geen kleur op na.
 
-Afgedrukt vóór de merge van `main` (`3a19091a`) in deze tak (`5edc4bad`). Die merge veranderde op deze schermen alleen tekst: de
-samentrekkingen in het Engels en de pauze-uitleg, die nu “Week rond” noemt in plaats van het bolletje. Geen van beide staat op een afdruk.
+Opnieuw afgedrukt na de merge van `main` (`dab985fd`) in deze tak (`2e707c14`). Vandaag staat sindsdien in zones
+(QS8-1062): de kaart na het indienen staat bovenaan, vóór "Nu doen". Haar tekst zegt "bevestigt" (QS8-1067).
+De vóór-kant van `groepdetail-*` is nog `3a19091a`; daar veranderde de merge niets aan.
 
 Niet afgedrukt: iOS, Android en een breed scherm; het laden en de fout van de link op de kaart "eerste week"; de
 toestemmingsvraag van de browser en de foutregel op de meldingenkaart. Het afdrukscript is niet gecommit: dit zijn
