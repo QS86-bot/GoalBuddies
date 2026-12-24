@@ -12,6 +12,7 @@ import { laadGroepenlijst, type Groepsectie } from '@/schermen/groep';
 import { KaartSignalen, signaallabels } from '@/schermen/groep/KaartSignalen';
 import { useKaartsignalen, type Kaartsignaal } from '@/schermen/groep/useKaartsignalen';
 import { AlleKlassementenKnop } from '@/schermen/klassementen';
+import { MijnUitnodigingen } from '@/schermen/uitnodigen';
 import { t } from '@/shared/i18n';
 import { space } from '@/shared/theme';
 import {
@@ -68,6 +69,7 @@ export default function GroepTab() {
            uiteenlopen — de fout van 0032/0034 in schermvorm.
       */}
       <TeBeoordelenKaart stand={teBeoordelen} onOpen={() => router.push('/beoordelen')} />
+      <MijnUitnodigingen onAangenomen={herlaad} />
 
       <AsyncView
         loading={loading}

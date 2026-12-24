@@ -20,6 +20,7 @@
  *    bovendien toe: hij mag niet suggereren dat de gezochte persoon geen account
  *    heeft — alleen dat niemand met die naam zichzelf vindbaar heeft gemaakt.
  */
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -84,6 +85,7 @@ function Gevonden({ personen, meer, opMeer }: {
   readonly meer: boolean;
   readonly opMeer: () => void;
 }) {
+  const router = useRouter();
   return (
     <View style={styles.lijst}>
       {personen.map((persoon) => (
@@ -91,6 +93,13 @@ function Gevonden({ personen, meer, opMeer }: {
           <View style={styles.rij}>
             <Avatar name={persoon.naam} url={persoon.avatarUrl} />
             <Subheading>{persoon.naam}</Subheading>
+            <Button
+              symbool="account-outline"
+              accessibilityLabel={`${t('profiel_ander.ingang_knop')}: ${persoon.naam}`}
+              onPress={() => router.push(`/mensen/${persoon.userId}`)}
+            >
+              {t('profiel_ander.ingang_knop')}
+            </Button>
           </View>
         </Card>
       ))}

@@ -100,14 +100,6 @@ const WORTEL = join(dirname(fileURLToPath(import.meta.url)), '..');
  *    parkeert een naam in plaats van een bevinding vast te leggen.
  */
 export const BEKENDE_ONBEREIKBAAR = {
-  fetchUitnodigbareGroepen:
-    'K39: uitnodigen vanaf een profiel (0442); de schermen komen in dezelfde tak, daarna gaat deze rij eruit.',
-  nodigUitVoorGroep:
-    'K39: uitnodigen vanaf een profiel (0442); de schermen komen in dezelfde tak, daarna gaat deze rij eruit.',
-  fetchMijnGroepsuitnodigingen:
-    'K39: uitnodigen vanaf een profiel (0442); de schermen komen in dezelfde tak, daarna gaat deze rij eruit.',
-  beantwoordGroepsuitnodiging:
-    'K39: uitnodigen vanaf een profiel (0442); de schermen komen in dezelfde tak, daarna gaat deze rij eruit.',
   fetchGekoppeldeDoelIds:
     'Verloor zijn scherm bij QS8-342: het koppelscherm trok de gekoppelde doelen ' +
     'van pagina 0 af, en dat gaf een lege lijst bij eenentwintig doelen. Dat pad ' +
@@ -155,7 +147,7 @@ export const BEKENDE_ONBEREIKBAAR = {
  *    verhoging in dezelfde wijziging als de rij en zijn reden — en dat is het
  *    hele verschil met een register dat stil kan groeien.
  */
-export const PLAFOND = 8;
+export const PLAFOND = 4;
 
 // ⚠️ Van 3 naar 4 op 23-12-2026 (QS8-907 en QS8-908): `taakVolgorde` is de spiegel van de server en heeft bewust
 //    geen aanroeper in de app.
