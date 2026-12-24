@@ -14,7 +14,7 @@ import {
 import type { Plek, Speld } from '@/modules/todos';
 import { t } from '@/shared/i18n';
 import { RAAKMAAT_GROF, radius, space, useTheme, vorm } from '@/shared/theme';
-import { Caption } from '@/shared/ui';
+import { Caption, lettertype } from '@/shared/ui';
 
 import { fotomaat, plekVanDruk, type Drukplek } from './tik';
 
@@ -162,6 +162,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   rondje: { width: SPELD, height: SPELD, borderRadius: radius.pill, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  nummer: { fontSize: 13, lineHeight: 16, fontWeight: '700' },
+  nummer: { fontSize: 13, lineHeight: 16, ...lettertype('700') },
   gedempt: { opacity: 0.6 },
 });

@@ -7,7 +7,7 @@ import { opmaaktaal, t } from '@/shared/i18n';
 import { useVolgTaal } from '@/shared/i18n/react';
 import { space } from '@/shared/theme';
 import { toonDatum } from '@/shared/time';
-import { Body, Button, Caption, Card, Pictogramknop, Sectie } from '@/shared/ui';
+import { Blokfout, Body, Button, Caption, Card, Sectie } from '@/shared/ui';
 
 export type DagzettenUitkomst =
   | { readonly staat: 'ok'; readonly pagina: Groepsdagzetten }
@@ -30,12 +30,7 @@ export function GroepsDagzetten({
 }) {
   useVolgTaal();
   if (uitkomst.staat === 'fout') {
-    return (
-      <Card nested>
-        <Body muted>{t('dagzet.groep_laden')}</Body>
-        <Pictogramknop glyph="refresh" accessibilityLabel={t('dagzet.groep_opnieuw')} onPress={onHerlaad} />
-      </Card>
-    );
+    return <Blokfout inKaart kop={t('dagzet.groep_laden')} onOpnieuw={onHerlaad} />;
   }
   if (uitkomst.pagina.rijen.length === 0) return null;
   // De sleutel laat een ververste eerste pagina de bijgeladen pagina's vervangen; anders stonden er oude rijen onder.

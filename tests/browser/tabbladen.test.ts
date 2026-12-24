@@ -6,6 +6,7 @@ import { extname, join, relative, resolve, sep } from 'node:path';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { nl } from '../../src/shared/i18n/nl';
 import { htaccessInhoud } from '../../scripts/deploy-web.mjs';
 import { beantwoord } from '../../scripts/htaccess-routering.mjs';
 import { bouwIsOuderDanBron } from '../../scripts/prerender-controle.mjs';
@@ -244,7 +245,7 @@ describe.skipIf(!meetbaar || pw === null)('twee tabbladen tegelijk gemount', () 
   }
 
   // Een zin die alleen op dat scherm staat, als deel van de tekst (titel en uitleg staan in één element); het menu draagt de namen Vandaag en Groep altijd.
-  const VANDAAG = 'Nog geen weekdoelen';
+  const VANDAAG = nl['vandaag.eerste_titel'];
   const GROEP = 'Nog geen buddy-groep';
 
   it.each([

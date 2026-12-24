@@ -12,6 +12,7 @@ import { toonNaam } from '@/shared/naam';
 import { space } from '@/shared/theme';
 
 import {
+  Blokfout,
   AsyncView,
   Avatar,
   Body,
@@ -136,8 +137,7 @@ function MeldingenIngang() {
     return (
       <Card>
         <Sectie symbool="meldingen" kop={t('meldingen.ingang_kop')}>
-          <Body muted>{t('meldingen.ingang_storing')}</Body>
-          <Pictogramknop glyph="refresh" accessibilityLabel={t('meldingen.ingang_opnieuw')} onPress={herlaad} />
+          <Blokfout kop={t('meldingen.ingang_storing')} onOpnieuw={herlaad} />
         </Sectie>
       </Card>
     );

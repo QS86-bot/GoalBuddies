@@ -5,7 +5,7 @@ import { clientEnv } from '@/lib/env';
 import { deelbareKaart } from '@/modules/buddies';
 import { t } from '@/shared/i18n';
 import { deelkaartKleuren as kleur, radius } from '@/shared/theme/tokens';
-import { Button, Caption, QrCode } from '@/shared/ui';
+import { Button, Caption, lettertype, QrCode } from '@/shared/ui';
 
 import { deelKaart } from './deelkaart-delen';
 import { bewaarKaart } from './deelkaart-web';
@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  naam: { color: kleur.inkt, textAlign: 'center', fontSize: 20, fontWeight: '700' },
+  naam: { color: kleur.inkt, textAlign: 'center', fontSize: 20, ...lettertype('700') },
 });
 
 /**

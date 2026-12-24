@@ -13,3 +13,4 @@ export { WeekstrookBlok } from './Weekstrook';
 export { TellersBlok } from './Tellers';
 export { vandaagKop } from './kop-vorm';
 export { NachtuilKaart } from './NachtuilKaart';
+export { NaIndienenKaart } from './NaIndienenKaart';

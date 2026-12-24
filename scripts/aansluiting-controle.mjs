@@ -46,6 +46,10 @@ const MAPPEN = ['src', 'app'];
  *    schrijven, heeft de controle beantwoord in plaats van de vraag.
  */
 export const AANSLUITPUNTEN = {
+  zetFocusring:
+    'Zonder aanroep heeft het web geen enkele focusring: `focusRing()` geeft daar sinds ' +
+    'QS8-1064 (K58) een leeg object terug, en de ring komt uit één `:focus-visible`-regel ' +
+    'die `app/_layout.tsx` met het accent van het gekozen uiterlijk in `document` zet.',
   setErrorSink:
     'Zonder aanroep gaat élke `reportError()` naar de console en bereikt geen ' +
     'enkele fout Sentry. Dat is precies wat er drie maanden lang gebeurde: 34 ' +

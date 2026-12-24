@@ -38,7 +38,7 @@ export const ACHTER_DE_I: readonly string[] = [
   'deelnemen.werkt_niet_uitleg',
   'doelbewerken.streefdatum_uitleg',
   'goedkeuringsregel.niet_terugwerkend',
-  'groepdetail.bolletje_uitleg',
+  'leden.week_rond_uitleg',
   'groepdetail.gesprek_uitleg',
   'groepnieuw.later_wijzigen',
   'groepnieuw.wat_daarna_a',

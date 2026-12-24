@@ -24,6 +24,8 @@ import { renderScherm, ruimAllesOp } from './scherm';
 vi.mock('expo-image-picker', () => ({}));
 vi.mock('expo-image-manipulator', () => ({}));
 vi.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
+// QS8-1065: de meldingenkaart trekt de pushmodule mee, en die laadt in node niet.
+vi.mock('@/modules/notifications/expo-bron', () => ({ expoPush: {} }));
 (globalThis as { __DEV__?: boolean }).__DEV__ = false;
 vi.mock('@/lib/supabase', () => ({ supabase: () => ({}) }));
 vi.mock('@/lib/observability', () => ({ reportError: () => undefined }));

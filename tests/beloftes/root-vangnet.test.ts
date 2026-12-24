@@ -9,9 +9,10 @@ import { beginStand, naFout, naHerstel, naPadwissel } from '../../src/shared/ui/
 
 // ⚠️ Een stub en geen echte `react-native`: vitest kan de Flow-bron niet laden
 //    (zelfde aanpak als `src/modules/auth/servermelding.test.ts`). De klasse
-//    gebruikt alleen deze vier dingen.
+//    gebruikt alleen deze dingen. `Platform` sinds QS8-1064: `lettertype()` leest hem al bij het laden.
 vi.mock('react-native', () => ({
   Appearance: { getColorScheme: () => 'dark' },
+  Platform: { OS: 'web' },
   Pressable: 'Pressable',
   Text: 'Text',
   View: 'View',

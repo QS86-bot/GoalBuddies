@@ -1,4 +1,8 @@
+import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
+import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
+import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
 import Constants from 'expo-constants';
+import { useFonts } from 'expo-font';
 import { Stack, usePathname, useRouter, useSegments, type Href } from 'expo-router';
 import Head from 'expo-router/head';
 import { StatusBar } from 'expo-status-bar';
@@ -38,6 +42,7 @@ import { installeerWerker } from '@/shared/werker';
 import { useInstapwacht } from '@/schermen/onboarding';
 import { useVolgTaal } from '@/shared/i18n/react';
 import { paginatitel } from '@/shared/web/linkvoorbeeld';
+import { zetFocusring } from '@/shared/web/focusring';
 import { meldAppGestart } from '@/shared/web/startmelding';
 
 /**
@@ -99,14 +104,26 @@ function PadVangnet({ children }: { readonly children: ReactNode }) {
   return <RootVangnet resetSleutel={pad}>{children}</RootVangnet>;
 }
 
+/**
+ * Het ene lettertype (QS8-1064, K49): Inter in drie gewichten, één keer geladen. De namen zijn die van
+ * `LETTERFAMILIE` in `tokens.ts`. ⚠️ Een laadfout houdt de app niet tegen: dan tekent hij de systeemletter.
+ */
+const LETTERTYPEN = { Inter_400Regular, Inter_600SemiBold, Inter_700Bold };
+
 function Shell() {
   const theme = useTheme();
+  const [letterGeladen, letterFout] = useFonts(LETTERTYPEN);
+  // K58 (QS8-1064): de ene focusring op het web, in het accent van het gekozen uiterlijk.
+  useEffect(() => {
+    if (Platform.OS === 'web') zetFocusring(theme.colors.accent);
+  }, [theme.colors.accent]);
   // ⚠️ QS8-740: wat van de taal afhangt wordt pas getekend ná de hydratie. De
   //    prerender (`expo export`) kent het apparaat niet en rendert in de taal van
   //    de bouwmachine; elke client met een andere taal gaf daardoor React-fout
   //    #418. Server en eerste clientronde tekenen nu hetzelfde: alleen de
   //    achtergrond. Zie `useGehydrateerd`.
-  const klaar = useGehydrateerd();
+  // ⚠️ QS8-1064: en pas als het lettertype er is (of niet kon laden), anders verspringt elke regel één keer.
+  const klaar = useGehydrateerd() && (letterGeladen || letterFout !== null);
 
   return (
     // De achtergrondkleur staat óók hier, niet alleen op elk scherm. Tijdens een

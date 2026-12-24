@@ -42,6 +42,7 @@ import {
   Card,
   Deelknop,
   EmptyState,
+  Knoppenrij,
   OntdekGroepKaart,
   Screen,
   Subheading,
@@ -469,7 +470,7 @@ function KoppelKaart({
           ? t('deling.uitleg_open')
           : t('deling.uitleg_beschermd')}
       </Body>
-      <Koppelactie {...deel} groep={groep} onKlaar={() => onGedeeld(groep.group_id)}>
+      <Koppelactie {...deel} groep={groep} onKlaar={() => onGedeeld(groep.group_id)} vraagElders>
         <Button symbool="share-variant-outline" metTekst
           busy={bezig === groep.group_id}
           disabled={bezig !== null && bezig !== groep.group_id}
@@ -847,9 +848,23 @@ function Verlopen({
     <>
       <Body>{t('buddyzoek.verlopen', { datum: verloopdatumTekst(stand, tz, opmaaktaal()) })}</Body>
       <Alternatieven doelId={doelId} mijneGroepen={mijneGroepen} />
-      <Button symbool="account-group-outline" variant="stil" block onPress={() => router.push('/groep/ontdek')}>
-        {t('buddyzoek.ontdekken_knop')}
-      </Button>
+      <Knoppenrij>
+        <Button symbool="account-group-outline" variant="stil" block onPress={() => router.push('/groep/ontdek')}>
+          {t('buddyzoek.ontdekken_knop')}
+        </Button>
+        {/*
+          ⚠️ QS8-233 (besluit Quinten 06-12-2026): ook zelf een groep beginnen. Dezelfde
+             route als `onNieuweGroep` in `Samen()`, met het doel erbij, zodat
+             `/groep/nieuw` hierheen terugkeert in de stand "gedeeld".
+        */}
+        <Button
+          variant="stil"
+          block
+          onPress={() => router.push(`/groep/nieuw?doel=${encodeURIComponent(doelId)}`)}
+        >
+          {t('samen.nieuwe_groep')}
+        </Button>
+      </Knoppenrij>
     </>
   );
 }

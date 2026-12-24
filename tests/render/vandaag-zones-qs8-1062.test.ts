@@ -20,6 +20,8 @@ import { focus, renderScherm, ruimAllesOp } from './scherm';
  *   E  het statusfilter uit `HuddleBlok` -> rood: beide tijdzones (de slapende groep).
  *   F  `heldPlek()` geeft altijd 'boven' -> rood: 'een dag later alleen in Meer'.
  */
+// QS8-1065: de kaart na het indienen leest de meldingenstand, en die trekt expo-notifications mee.
+vi.mock('@/modules/notifications/expo-bron', () => ({ expoPush: {} }));
 vi.mock('expo-image-picker', () => ({}));
 vi.mock('expo-image-manipulator', () => ({}));
 vi.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));

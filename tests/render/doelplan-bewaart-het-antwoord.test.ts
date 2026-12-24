@@ -90,6 +90,9 @@ async function planBevestigen(keuze: string, tijdensWachten?: string): Promise<G
   await act(async () => {
     await vi.advanceTimersByTimeAsync(2100);
   });
+  // K31 (QS8-1068): bij het voorstel staat dat bewerken later kan, en de knop zegt hetzelfde.
+  expect(s.tekst()).toContain('Je kunt elke stap later nog wijzigen.');
+  expect(s.knoppen()).toContain('Zo is het goed, ik pas het straks nog aan');
   await s.klik(t('plan.goed_zo'));
   return s;
 }
@@ -140,7 +143,7 @@ describe('het antwoord van /doel/plan staat bij het doel', () => {
     expect(spies.upsert).toHaveBeenCalledExactlyOnceWith('doel_gevoeligheid', { goal_id: DOEL, antwoord: 'ja' }, { onConflict: 'goal_id' });
   });
 
-  it('mislukt het bewaren, dan ga je naar het doel, waar de vraag terugkomt', async () => {
+  it('mislukt het bewaren, dan ga je naar het doel (de vraag komt terug zodra je het deelt)', async () => {
     spies.fout = { code: '500', message: 'x' };
     await planBevestigen(t('gevoelig.ja'));
     expect(router.replace).toHaveBeenCalledExactlyOnceWith(`/doel/${DOEL}`);
