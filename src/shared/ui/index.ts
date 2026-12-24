@@ -144,6 +144,7 @@ export {
 export { useHulpvraagVerborgen, useNachtuilWeg, useVieringenAan, useVragenlijstkaartWeg } from './voorkeuren';
 
 export { focusRing, motionDuration, useReducedMotion } from './a11y';
+export { lettertype } from './lettertype';
 export { bewegingsDuur, bewegingsStijl, type BewegingsStijl } from './beweging';
 export { Wachtbalk } from './Wachtbalk';
 export {

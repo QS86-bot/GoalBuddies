@@ -220,7 +220,7 @@ describe('de uiterlijken', () => {
     expect(UITERLIJKEN.B.licht.colors).toBe(navyLight);
   });
 
-  it('heeft A met een blauwgroen accent en niet emerald (criterium 2)', () => {
+  it('heeft A met een blauw accent en niet emerald (criterium 2; blauw sinds QS8-1064, K60)', () => {
     for (const modus of ['donker', 'licht'] as const) {
       const a = uiterlijk('A', modus).colors;
       expect(a.accent.toLowerCase()).not.toBe('#10b981');

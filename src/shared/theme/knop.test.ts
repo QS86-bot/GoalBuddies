@@ -22,11 +22,22 @@ describe('metDekking', () => {
 describe.each(allePaletten())('%s', (_naam, p) => {
   const c = p.colors;
 
-  it('tekenen primair, secundair en stil dezelfde knop: omlijnd, panelDark, geen gevulde knop', () => {
-    const norm = knopkleuren(c, 'secundair');
-    expect(knopkleuren(c, 'primair')).toEqual(norm);
-    expect(knopkleuren(c, 'stil')).toEqual(norm);
-    expect(norm).toEqual({ achtergrond: c.panelDark, rand: c.border, randActief: c.accent, achtergrondActief: c.panelDark, tekst: c.knop });
+  /**
+   * K02 (QS8-1064): primair is gevuld, secundair omlijnd, stil zonder rand.
+   *
+   * IJKING, met de hand, 24-12-2026: `primair` terug op de omlijnde norm → deze toets rood in alle veertien
+   * paletten (en de toets hieronder in de C-paletten, waar de tekst `knop` op het verloop staat).
+   */
+  it('tekent primair gevuld, secundair omlijnd en stil zonder rand', () => {
+    expect(knopkleuren(c, 'primair')).toEqual({ achtergrond: c.knop, rand: c.knop, randActief: c.accent, achtergrondActief: c.knop, tekst: c.knopTekst });
+    expect(knopkleuren(c, 'secundair')).toEqual({ achtergrond: c.panelDark, rand: c.border, randActief: c.accent, achtergrondActief: c.panelDark, tekst: c.knop });
+    expect(knopkleuren(c, 'stil')).toEqual({ achtergrond: c.panelDark, rand: 'transparent', randActief: c.accent, achtergrondActief: c.panelDark, tekst: c.knop });
+  });
+
+  it('haalt 4,5 voor de tekst op de gevulde knop, en in C op beide uiteinden van het accentverloop', () => {
+    const k = knopkleuren(c, 'primair');
+    expect(contrastRatio(k.tekst, k.achtergrond)).toBeGreaterThanOrEqual(4.5);
+    for (const tint of p.verloop?.accent ?? []) expect(contrastRatio(k.tekst, tint), tint).toBeGreaterThanOrEqual(4.5);
   });
 
   it('verandert bij hover of gekozen alleen de rand', () => {
@@ -78,8 +89,8 @@ describe('de maten', () => {
     expect(KNOPVARIANTEN).toEqual(['primair', 'secundair', 'stil', 'gevaar', 'link']);
   });
 
-  it('zijn die van .btn en .btn-link in de tracker', () => {
-    expect(knopmaat.norm).toEqual({ fontSize: 12, lineHeight: 16, letterSpacing: 0.48, paddingVertical: 6, paddingHorizontal: 12, borderWidth: 1 });
+  it('hebben een label van 15/600 en de afstanden van de tracker (K02, K50, K51)', () => {
+    expect(knopmaat.norm).toEqual({ fontSize: 15, lineHeight: 20, letterSpacing: 0, gewicht: '600', paddingVertical: 6, paddingHorizontal: 12, borderWidth: 1 });
     // De rand van een link is 1 en transparant: alleen zo is zijn focus te zien (zie `knop.ts`).
     expect(knopmaat.link).toMatchObject({ fontSize: 13, borderWidth: 1, paddingVertical: 0, paddingHorizontal: 0 });
   });

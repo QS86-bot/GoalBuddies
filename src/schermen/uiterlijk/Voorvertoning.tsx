@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { t } from '@/shared/i18n';
 import { knopkleuren, knopmaat, radius, useTheme, vorm, type Theme } from '@/shared/theme';
-import { Caption, Subheading } from '@/shared/ui';
+import { Caption, lettertype, Subheading } from '@/shared/ui';
 import { Verloop } from '@/shared/ui/Verloop';
 
 import { uiterlijkNaam } from './keuzes';
@@ -55,7 +55,7 @@ function Knop({ theme }: { readonly theme: Theme }) {
         { paddingVertical: m.paddingVertical, paddingHorizontal: m.paddingHorizontal },
       ]}
     >
-      <Text style={{ color: k.tekst, fontSize: m.fontSize, lineHeight: m.lineHeight, letterSpacing: m.letterSpacing }}>
+      <Text style={{ ...lettertype(m.gewicht), color: k.tekst, fontSize: m.fontSize, lineHeight: m.lineHeight, letterSpacing: m.letterSpacing }}>
         {t('uiterlijk.voorvertoning_knop')}
       </Text>
     </View>
@@ -85,7 +85,7 @@ function Chip({ kleur, tekst, theme }: { readonly kleur: string; readonly tekst:
   // De kleur is een lijn en de naam staat erbij: een status is nooit alleen kleur.
   return (
     <View style={[styles.chip, { borderColor: kleur, paddingHorizontal: theme.afstand.m, paddingVertical: theme.afstand.xs }]}>
-      <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: '600' }}>{tekst}</Text>
+      <Text style={{ ...lettertype('600'), color: theme.colors.text, fontSize: 13 }}>{tekst}</Text>
     </View>
   );
 }

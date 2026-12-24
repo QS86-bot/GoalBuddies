@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { contrastRatio, WCAG } from '../theme/contrast';
-import { RAAKMAAT_GROF } from '../theme/tokens';
+import { kapitaal, RAAKMAAT_GROF, typeschaal } from '../theme/tokens';
 import { allePaletten } from '../theme/uiterlijken';
 
 import { BAAN, EERSTE_REGEL, KNOP, knopKleur, knopLinks, RAAKVLAK } from './schakelaar-vorm';
@@ -41,11 +41,13 @@ describe.each(allePaletten())('%s', (_naam, p) => {
 });
 
 describe('de eerste regel naast een schakelaar (QS8-1030)', () => {
-  // ⚠️ Bronlezend met opzet: `Text.tsx` trekt `react-native` mee, en de belofte is dat de kopie hier gelijk loopt met
-  //    de stijl daar. IJking 23-12-2026: `body` in `EERSTE_REGEL` op 20 gezet -> deze test rood op body.
+  // ⚠️ Bronlezend met opzet: `Text.tsx` trekt `react-native` mee, en de belofte is dat de maat hier gelijk loopt met
+  //    de stijl daar. Sinds QS8-1064 leest `Text.tsx` de typeschaal: de toets zoekt welke maat elke stijl spreidt.
+  //    IJking 24-12-2026: `body` in `Text.tsx` op `typeschaal.knop` gezet -> deze test rood op body.
   const bron = readFileSync(resolve(import.meta.dirname, 'Text.tsx'), 'utf8');
+  const maten: Readonly<Record<string, number>> = { ...Object.fromEntries(Object.entries(typeschaal).map(([k, v]) => [`typeschaal.${k}`, v.lineHeight])), kapitaal: kapitaal.lineHeight };
   it.each(Object.entries(EERSTE_REGEL))('%s is %i hoog, zoals in Text.tsx', (stijl, hoogte) => {
-    const m = new RegExp(`\\n\\s*${stijl}: \\{[^}]*lineHeight: (\\d+)`).exec(bron);
-    expect(m?.[1]).toBe(String(hoogte));
+    const m = new RegExp(`\\n\\s*${stijl}: \\{ \\.\\.\\.(typeschaal\\.\\w+|kapitaal)\\b`).exec(bron);
+    expect(maten[m?.[1] ?? '']).toBe(hoogte);
   });
 });

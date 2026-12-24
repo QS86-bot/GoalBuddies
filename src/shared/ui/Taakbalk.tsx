@@ -3,7 +3,9 @@ import { useLayoutEffect, useState, useSyncExternalStore } from 'react';
 import { Dimensions, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { t, type Sleutel } from '../i18n';
-import { accentTekstKleur, afstand, radius, space, useTheme, vorm as vormTokens } from '../theme';
+import { accentTekstKleur, afstand, radius, space, typeschaal, useTheme, vorm as vormTokens } from '../theme';
+
+import { lettertype } from './lettertype';
 
 import { focusRing } from './a11y';
 import { heeftGrofteWijzer, raakminimum } from './raakmaat';
@@ -185,7 +187,7 @@ function MenuKop({ actief, open, stip, onWissel }: MenuKopProps) {
     >
       <View style={styles.inhoud}>
         <Menurondje sleutel={kopSleutel(actief)} />
-        <Text style={[styles.label, { color: accentTekstKleur(c), fontWeight: '700' }]}>{naam}</Text>
+        <Text style={[styles.label, { color: accentTekstKleur(c) }, lettertype('700')]}>{naam}</Text>
         {stip && !open ? (
           <View
             importantForAccessibility="no"
@@ -277,7 +279,8 @@ function Tab({ pad, sleutel, actief, stip }: TabProps) {
           <Text
             style={[
               styles.label,
-              { color: actief ? c.accent : c.textSecondary, fontWeight: actief ? '700' : '500' },
+              { color: actief ? c.accent : c.textSecondary },
+              lettertype(actief ? '700' : '400'),
             ]}
           >
             {t(sleutel)}
@@ -331,7 +334,7 @@ const styles = StyleSheet.create({
     borderLeftWidth: 2,
   },
   inhoud: { flexDirection: 'row', alignItems: 'center', columnGap: afstand.s },
-  label: { fontSize: 15 },
+  label: { fontSize: typeschaal.knop.fontSize, ...lettertype('400') },
   stip: { width: 8, height: 8, borderRadius: radius.pill },
   // De ingeklapte kop: label links, chevron rechts, dezelfde maat als een knop.
   kop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

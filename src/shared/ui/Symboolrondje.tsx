@@ -32,7 +32,7 @@ interface RondjeProps {
 
 export function Symboolrondje({ glyph, toon, groot = false }: RondjeProps) {
   const theme = useTheme();
-  const kleur = rondjekleuren(toon, theme.colors, theme.dark);
+  const kleur = rondjekleuren(toon, theme.colors);
   return (
     <View
       testID="symboolrondje"
