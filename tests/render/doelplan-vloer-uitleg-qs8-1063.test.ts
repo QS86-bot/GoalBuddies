@@ -18,6 +18,6 @@ describe('de uitleg van de vloer op /doel/plan', () => {
 
   it('zegt wat de vloer is en moedigt hem aan (domeinregel 8)', () => {
     expect(nl['plan.vloer_uitleg']).toMatch(/slechtste week.*vloer halen telt/i);
-    expect(en['plan.vloer_uitleg']).toMatch(/worst week.*floor counts/i);
+    expect(en['plan.vloer_uitleg']).toMatch(/worst week.*minimum counts/i); // K67: vloer is "minimum" in het Engels
   });
 });
