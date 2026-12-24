@@ -252,7 +252,8 @@ describe('aanmelden', () => {
 describe('op het account', () => {
   const rij = (tabel: string) => db.inserts.filter((i) => i.tabel === tabel).map((i) => i.rij);
   const kaart = async () => {
-    const { Proefplankaart } = await import('@/schermen/proefplan');
+    const { useProefplankaart } = await import('@/schermen/proefplan');
+    const Proefplankaart = () => useProefplankaart();
     const s = await renderScherm(Proefplankaart);
     await s.wacht();
     return s;

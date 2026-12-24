@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import type { ReactElement } from 'react';
 
 import { useProfiel, useSession } from '@/modules/auth';
 import { t } from '@/shared/i18n';
@@ -20,7 +21,7 @@ import { toonVragenlijstkaart } from './vragenlijstkaart-vorm';
  *    dit apparaat niet meer terug; wie de vragenlijst invult ook niet, want dan staat
  *    er een antwoord op het profiel.
  */
-export function Vragenlijstkaart() {
+export function useVragenlijstkaart(): ReactElement | null {
   const router = useRouter();
   const { userId } = useSession();
   const { profiel } = useProfiel();
