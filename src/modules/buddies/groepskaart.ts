@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import { reportError } from '../../lib/observability';
 import { supabase } from '../../lib/supabase';
+import { toonNaam } from '../../shared/naam';
 import { tekenAvatars } from '../auth/avatar';
 
 /**
@@ -32,7 +33,8 @@ export interface Groepssignalen {
 const rijenSchema = z.array(
   z.object({
     group_id: z.string(),
-    leden: z.array(z.object({ display_name: z.string(), avatar_url: z.string().nullable() })),
+    // QS8-1074 (0447): een lid kan nog geen naam hebben; dan `toonNaam()` en niet een mislukte kaart.
+    leden: z.array(z.object({ display_name: z.string().nullable(), avatar_url: z.string().nullable() })),
     laatste_bericht_op: z.string().nullable(),
     laatste_applaus_op: z.string().nullable(),
   }),
@@ -48,7 +50,7 @@ async function metGezichten(rijen: readonly Rij[]): Promise<ReadonlyMap<string, 
       rij.group_id,
       {
         leden: rij.leden.map((lid) => ({
-          naam: lid.display_name,
+          naam: toonNaam(lid.display_name),
           avatarUrl: lid.avatar_url === null ? null : (getekend.get(lid.avatar_url) ?? null),
         })),
         laatsteBerichtOp: rij.laatste_bericht_op,

@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { reportError } from '../../lib/observability';
 import { supabase } from '../../lib/supabase';
 import { t } from '../../shared/i18n';
+import { toonNaam } from '../../shared/naam';
 import { metGetekendeAvatars } from '../auth/avatar';
 
 /**
@@ -25,11 +26,12 @@ export type Porantwoord = (typeof PORANTWOORDEN)[number];
 const antwoordSchema = z.object({
   id: z.string(),
   ontvanger_id: z.string(),
-  display_name: z.string(),
+  // QS8-1074 (0447): een ontvanger die er nog is, kan nog geen naam hebben. `toonNaam()` hieronder.
+  display_name: z.string().nullable(),
   avatar_url: z.string().nullable(),
   antwoord: z.enum(PORANTWOORDEN),
 });
-export type MijnPorantwoord = z.infer<typeof antwoordSchema>;
+export type MijnPorantwoord = Omit<z.infer<typeof antwoordSchema>, 'display_name'> & { readonly display_name: string };
 
 export type AntwoordUitkomst = { readonly ok: true } | { readonly ok: false; readonly melding: string };
 
@@ -50,5 +52,6 @@ export async function fetchMijnPorantwoorden(): Promise<readonly MijnPorantwoord
     reportError(new Error('Een por-aanroep mislukte'), 'buddies.fetchMijnPorantwoorden', { code: error.code ?? null });
     throw new Error(t('porren.laden_mislukt'));
   }
-  return metGetekendeAvatars(z.array(antwoordSchema).parse(data ?? []), 'avatar_url');
+  const rijen = z.array(antwoordSchema).parse(data ?? []).map((r) => ({ ...r, display_name: toonNaam(r.display_name) }));
+  return metGetekendeAvatars(rijen, 'avatar_url');
 }

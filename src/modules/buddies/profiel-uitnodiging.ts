@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { reportError } from '../../lib/observability';
 import { supabase } from '../../lib/supabase';
 import { t } from '../../shared/i18n';
+import { toonNaam } from '../../shared/naam';
 
 /**
  * Iemand vanaf zijn profiel uitnodigen voor een groep — QS8-1065 (K39), migratie 0442.
@@ -62,7 +63,7 @@ export interface Groepsuitnodiging {
 
 const groepenSchema = z.array(z.object({ group_id: z.string(), naam: z.string(), legt_vast: z.boolean() }));
 const uitnodigingenSchema = z.array(
-  z.object({ id: z.string(), groepsnaam: z.string(), uitnodiger_voornaam: z.string(), created_at: z.string() }),
+  z.object({ id: z.string(), groepsnaam: z.string(), uitnodiger_voornaam: z.string().nullable(), created_at: z.string() }),
 );
 const uitnodigSchema = z.union([
   z.object({ ok: z.literal(true) }),
@@ -147,7 +148,8 @@ export async function fetchMijnGroepsuitnodigingen(): Promise<readonly Groepsuit
   return rijen.map((r) => ({
     id: r.id,
     groepsnaam: r.groepsnaam,
-    uitnodigerVoornaam: r.uitnodiger_voornaam,
+    // QS8-1074 (0447): een uitnodiger die al lid was, kan zijn naam kwijt zijn (stap 3).
+    uitnodigerVoornaam: toonNaam(r.uitnodiger_voornaam),
     verstuurdOp: r.created_at,
   }));
 }
