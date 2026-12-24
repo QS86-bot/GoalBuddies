@@ -17,7 +17,7 @@ const ZIN: Sleutel = 'adempauze.groep_ziet';
 describe('adempauze.groep_ziet', () => {
   it.each([
     ['nl', [/groep die meer van je mag zien/, /ook als je andere doelen gewoon doorlopen/i, /data en je reden staan er niet bij/i, /in andere groepen staat het er niet bij; een open groep ziet je weken wel/i, /achteraf .* komt er niet bij/i, /je reeks herstelt/]],
-    ['en', [/group that may see more of you/, /even if your other goals simply continue/i, /dates and your reason are not shown/i, /in other groups it is not shown; an open group does see your weeks/i, /afterwards .* is not added/i, /your streak recovers/]],
+    ['en', [/group that may see more of you/, /even if your other goals simply continue/i, /dates and your reason aren't shown/i, /in other groups it isn't shown; an open group does see your weeks/i, /afterwards .* isn't added/i, /your streak recovers/]],
   ] as const)('noemt de voorwaarde en de grens (%s)', (taal, eisen) => {
     zetTaal(taal);
     const zin = t(ZIN);
