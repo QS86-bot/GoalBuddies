@@ -21,7 +21,10 @@ import { psql } from './psql-stack';
  *    - `case when p.vindbaar or …` vervangen door `case when true` (de oude 0145): de toetsen "onvindbaar",
  *      "vertrokken" en "naamswijziging" werden rood;
  *    - `p.vindbaar or` weggehaald: de toets "vindbaar" werd rood;
- *    - `or public.shares_group_with_user(…)` weggehaald: de toets "groepsgenoot" werd rood.
+ *    - `or public.shares_group_with_user(…)` weggehaald: de toets "groepsgenoot" werd rood;
+ *    - de `not exists` op de omgekeerde blokkade weggehaald: de toets "hij blokkeerde jou" werd rood;
+ *    - `shares_group_with_user(…)` vervangen door "actief in een willekeurige groep": de toets "groep zonder
+ *      jou" werd rood. Beide toetsen kwamen uit de security-review van dit issue.
  */
 
 const TIMEOUT = 120_000;
@@ -106,6 +109,29 @@ describe.skipIf(!rlsTestsConfigured)('de lijst Geblokkeerd en de naam — QS8-10
 
   it('onvindbaar en uit de gedeelde groep vertrokken: geen naam meer', async () => {
     deelEenGroep('inactive');
+    await blokkeerBram();
+    expect((await rijVanBram())?.display_name).toBeNull();
+  }, TIMEOUT);
+
+  it('vindbaar maar hij blokkeerde jou: geen naam, want dat verraadt zijn blokkade', async () => {
+    zetVindbaar(true);
+    const hij = await bram.db.rpc('blokkeer', { p_user: anna.id });
+    expect(hij.data).toEqual({ ok: true });
+    try {
+      await blokkeerBram();
+      expect((await rijVanBram())?.display_name).toBeNull();
+    } finally {
+      await bram.db.rpc('deblokkeer', { p_user: anna.id });
+    }
+  }, TIMEOUT);
+
+  it('onvindbaar en actief in een groep zonder jou: geen naam, de groep moet gedeeld zijn', async () => {
+    const carla = await createTestUser('gb1079-carla');
+    groep = psql(`
+      insert into groups (name, created_by, invite_code, tz) values ('Geblokkeerd-1079b', '${carla.id}', 'gb1079' || substr(md5(random()::text), 1, 8), 'Europe/Amsterdam')
+      returning id`).trim().split('\n')[0]?.trim() ?? '';
+    psql(`insert into group_members (group_id, user_id, role, status)
+          values ('${groep}', '${carla.id}', 'admin', 'active'), ('${groep}', '${bram.id}', 'member', 'active')`);
     await blokkeerBram();
     expect((await rijVanBram())?.display_name).toBeNull();
   }, TIMEOUT);

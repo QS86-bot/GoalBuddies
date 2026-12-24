@@ -26,6 +26,10 @@ Anders staat er "Iemand die je blokkeerde", met de datum eronder.
   De rij verdwijnt nooit, want zonder rij kun je een blokkade niet opheffen (QS8-232).
 - **"Vindbaar" is `profiles.vindbaar` en niet `vindbaar_voor_mij()`.** Die tweede laat blokkades in beide
   richtingen weg, en dan zou er nooit een naam in deze lijst staan.
+- **Maar een blokkade in de andere richting telt wél** (security-review van dit issue, Hoog). Met alleen de
+  kolom las je af dát iemand jou blokkeerde: niet te vinden via zoeken, en toch een naam in je lijst. Wie jou
+  blokkeerde, vind je niet via zoeken, dus volgens het besluit ook hier geen naam. "Heeft mij geblokkeerd" geeft
+  nu dezelfde `null` als "onvindbaar".
 - **"Een groep delen" is `shares_group_with_user()`**, dezelfde toets als `profiles_select` en
   `profiel_van_lid()`. Een inactief lidmaatschap telt dus niet.
 - De client heeft geen terugvaltekst meer in `fetchBlokkades()`: `naam` is `string | null`. Het scherm toont
@@ -47,11 +51,20 @@ die niet bestaat, is een eigen keuze.
   - vindbaar;
   - groepsgenoot;
   - vertrokken uit de gedeelde groep;
-  - naamswijziging na het blokkeren.
+  - naamswijziging na het blokkeren;
+  - vindbaar maar hij blokkeerde jou (uit de review);
+  - actief in een groep zonder jou (uit de review: zonder deze tak bleef "actief in een willekeurige groep"
+    groen).
 
-  Geijkt met drie mutaties in de functie. Elke mutatie maakte precies zijn eigen takken rood.
+  Geijkt met vijf mutaties in de functie. Elke mutatie maakte precies zijn eigen takken rood.
 - `tests/render/geblokkeerd-zonder-naam-qs8-1079.test.ts` toetst dat een rij zonder naam de datum in jouw
   tijdzone toont en op te heffen is. Geijkt met twee mutaties.
+
+## Wat de review verder vond (bestond al, staat in `docs/ENGINEER-REVIEW.md`)
+
+- `groepsuitdaging()` toont in `schrijver` de huidige naam van wie de groep al verliet (Middel).
+- Een rij in de lijst verraadt nog dat een account-id bestaat (Laag).
+- Een beheerder ziet bij een open verzoek of melding de huidige naam (Laag).
 
 ## Aanname
 

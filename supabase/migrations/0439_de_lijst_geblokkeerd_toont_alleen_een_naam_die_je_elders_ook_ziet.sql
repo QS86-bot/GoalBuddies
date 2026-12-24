@@ -30,6 +30,12 @@
 --    een naam staan, ook niet van wie gewoon vindbaar is. De vraag is "zou je deze naam ook via zoeken kunnen
 --    vinden als je niet blokkeerde", en dat is de kolom.
 --
+-- ⚠️⚠️ **Maar wél de blokkade in de andere richting (security-review QS8-1079, Hoog).** Met alleen de kolom
+--    las je af dát iemand jou blokkeerde: je vindt hem niet via zoeken, je blokkeert hem, en zijn naam staat
+--    er toch, dus is hij vindbaar en verbergt hij zich voor jou. Wie jou blokkeerde, vind je niet via zoeken
+--    (`vindbaar_voor_mij()` kijkt beide kanten op), dus volgens het besluit zie je hem ook hier niet. Nu geeft
+--    "heeft mij geblokkeerd" dezelfde `null` als "onvindbaar". Alleen jouw eigen blokkade telt hier niet mee.
+--
 -- ⚠️ **"Een groep delen" is `shares_group_with_user()`**, dezelfde toets als `profiles_select` en
 --    `profiel_van_lid()` (0308). Blokkeren zet niemand uit een gedeelde groep, dus een groepsgenoot die je
 --    blokkeerde, staat er met naam. Die naam zie je toch al in de ledenlijst.
@@ -57,7 +63,11 @@ create or replace function public.mijn_blokkades()
   set search_path = public, pg_temp
 as $$
   select b.blocked_id,
-         case when p.vindbaar or public.shares_group_with_user(b.blocked_id)
+         case when (p.vindbaar
+                    and not exists (select 1 from user_blocks r
+                                    where r.blocker_id = b.blocked_id
+                                      and r.blocked_id = (select auth.uid())))
+                or public.shares_group_with_user(b.blocked_id)
               then p.display_name
          end,
          b.created_at
