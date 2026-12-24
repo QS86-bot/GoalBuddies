@@ -223,8 +223,8 @@ describe('de uitnodigingspagina — een vaak geopende link (QS8-975, 0417)', () 
 
     const s = await open();
 
-    expect(s.tekst()).toContain('Woensdagclub');
-    expect(s.tekst()).toContain(t('uitnodiging.open_waarschuwing'));
+    expect(s.tekst()).toContain(t('uitnodiging.doe_mee', { groep: 'Woensdagclub' }));
+    expect(s.tekst()).toContain(t('uitnodiging.kern_open'));
     expect(s.tekst()).toContain(t('uitnodiging.leden_onbekend', { dag: 'woensdag' }));
     expect(s.tekst()).not.toMatch(/null|undefined|NaN|\{n\}/);
     expect(s.knoppen()).toContain(t('uitnodiging.inloggen'));
@@ -417,18 +417,24 @@ describe('de uitnodigingspagina — een open groep (A41)', () => {
     mocks.sessie = JAN;
     mocks.uitnodiging = { ...GROEP, zichtbaarheid: 'open' };
 
-    const tekst = (await open()).tekst();
+    const s = await open();
+    const tekst = s.tekst();
 
-    expect(tekst).toContain(t('uitnodiging.open_waarschuwing'));
-    expect(tekst.indexOf(t('uitnodiging.open_waarschuwing'))).toBeLessThan(
-      tekst.lastIndexOf(t('uitnodiging.deelnemen')),
-    );
+    // QS8-1066, K10: de zin staat in de kern bovenaan, niet achter de link.
+    expect(tekst).toContain(t('uitnodiging.kern_open'));
+    expect(tekst.indexOf(t('uitnodiging.kern_open'))).toBeLessThan(tekst.lastIndexOf(t('uitnodiging.deelnemen')));
+    await s.klik(t('uitnodiging.wat_ziet_de_groep'));
+    expect(s.tekst()).toContain(t('uitnodiging.open_waarschuwing'));
   });
 
-  it('een beschermde groep draagt die waarschuwing niet', async () => {
+  it('een beschermde groep draagt die waarschuwing niet, ook niet achter de link', async () => {
     mocks.sessie = JAN;
 
-    expect((await open()).tekst()).not.toContain(t('uitnodiging.open_waarschuwing'));
+    const s = await open();
+    expect(s.tekst()).toContain(t('uitnodiging.kern_beschermd'));
+    expect(s.tekst()).not.toContain(t('uitnodiging.kern_open'));
+    await s.klik(t('uitnodiging.wat_ziet_de_groep'));
+    expect(s.tekst()).not.toContain(t('uitnodiging.open_waarschuwing'));
   });
 });
 
@@ -438,7 +444,9 @@ describe('de uitnodigingspagina — de stand van het klassement (QS8-801, 0341)'
     mocks.sessie = JAN;
     mocks.uitnodiging = { ...GROEP, klassement_aan: true };
 
-    const tekst = (await open()).tekst();
+    const s = await open();
+    await s.klik(t('uitnodiging.wat_ziet_de_groep'));
+    const tekst = s.tekst();
     expect(tekst).toContain(t('uitnodiging.klassement_aan'));
     expect(tekst).not.toContain(t('uitnodiging.klassement_standaard'));
   });
@@ -447,7 +455,9 @@ describe('de uitnodigingspagina — de stand van het klassement (QS8-801, 0341)'
     mocks.sessie = JAN;
     mocks.uitnodiging = { ...GROEP, klassement_aan: false };
 
-    const tekst = (await open()).tekst();
+    const s = await open();
+    await s.klik(t('uitnodiging.wat_ziet_de_groep'));
+    const tekst = s.tekst();
     expect(tekst).toContain(t('uitnodiging.klassement_uit'));
     expect(tekst).not.toContain(t('uitnodiging.klassement_aan'));
   });
@@ -456,7 +466,9 @@ describe('de uitnodigingspagina — de stand van het klassement (QS8-801, 0341)'
     mocks.sessie = JAN;
     mocks.uitnodiging = { ...GROEP, klassement_aan: false, teamgroep: true };
 
-    const tekst = (await open()).tekst();
+    const s = await open();
+    await s.klik(t('uitnodiging.wat_ziet_de_groep'));
+    const tekst = s.tekst();
     expect(tekst).toContain(t('uitnodiging.klassement_team'));
     expect(tekst).not.toContain(t('uitnodiging.klassement_uit'));
   });
@@ -465,7 +477,9 @@ describe('de uitnodigingspagina — de stand van het klassement (QS8-801, 0341)'
     mocks.sessie = JAN;
     mocks.uitnodiging = { ...GROEP, klassement_aan: null };
 
-    expect((await open()).tekst()).toContain(t('uitnodiging.klassement_standaard'));
+    const s = await open();
+    await s.klik(t('uitnodiging.wat_ziet_de_groep'));
+    expect(s.tekst()).toContain(t('uitnodiging.klassement_standaard'));
   });
 });
 
@@ -514,6 +528,9 @@ describe('de uitnodigingspagina — de ruimere standaard van een nieuwe groep', 
 
     const s = await open();
     expect(s.tekst()).toContain(t('toestemming.punt_reeks'));
+    // QS8-1066, K10: de beschermde kernzin zou hier onwaar zijn (na een gemiste week zien de anderen "Weekpas").
+    expect(s.tekst()).not.toContain(t('uitnodiging.kern_beschermd'));
+    await s.klik(t('uitnodiging.wat_ziet_de_groep'));
     expect(s.tekst()).not.toContain(t('uitnodiging.uitleg_missen_beschermd'));
     expect(s.tekst()).not.toContain(t('zichtbaarheid.beschermd_uitleg'));
     expect(s.tekst()).toContain(t('zichtbaarheid.beschermd_uitleg_ruim'));

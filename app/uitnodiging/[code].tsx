@@ -8,6 +8,7 @@ import {
   bewaarToegetredenGroep,
   fetchMijnLidmaatschap,
   fetchUitnodiging,
+  type Uitnodiging,
   huddledagLabel,
   actieVoor,
   neemDeel,
@@ -25,6 +26,7 @@ import {
   zichtbaarheidUitleg,
 } from '@/modules/buddies';
 import { ToestemmingUitleg } from '@/schermen/groep';
+import { UitnodigingKern } from '@/schermen/uitnodiging';
 import { t } from '@/shared/i18n';
 import { space } from '@/shared/theme';
 import {
@@ -208,8 +210,14 @@ export default function UitnodigingScherm() {
               <AlLidKaart groupId={stand.groupId} />
             ) : null}
 
+            {stand.soort === 'al-lid' && binnen === null ? null : (
+              <UitnodigingKern naam={u.group_name} zichtbaarheid={u.zichtbaarheid} ruimStandaard={u.ruim_standaard}>
+                <UitnodigingDetail u={u} />
+              </UitnodigingKern>
+            )}
+
             <Card>
-              <Subheading>{u.group_name}</Subheading>
+              {stand.soort === 'al-lid' && binnen === null ? <Subheading>{u.group_name}</Subheading> : null}
               <Caption>
                 {ledenregel(u.member_count, u.huddle_day)}
               </Caption>
@@ -235,56 +243,23 @@ export default function UitnodigingScherm() {
             </Card>
 
             {/*
-              ⚠️ **Dit blok staat vóór "wat je doet" en niet erna, en dat is geen
-                 opmaak.** Meedoen met een open groep maakt de gemiste weken van
-                 déze bezoeker zichtbaar voor de anderen — dezelfde overgang als
-                 wanneer een groep wordt opengezet, maar zonder systeembericht,
-                 want er verandert niets aan de groep. Dit scherm is de enige plek
-                 waar dat feit kan staan, en dan hoort het boven de knop.
+              ⚠️ **Wat een open groep van jou ziet, staat boven de knop**, in de kern
+                 bovenaan (`UitnodigingKern`, QS8-1066 K10). Meedoen met een open
+                 groep maakt de gemiste weken van déze bezoeker zichtbaar voor de
+                 anderen, zonder systeembericht. Dit scherm is de enige plek waar
+                 dat feit kan staan. Besluit A41; migratie 0080 zet `zichtbaarheid`
+                 daarom ook in het antwoord voor wie nog geen account heeft.
 
-                 Besluit A41; migratie 0080 zet `zichtbaarheid` daarom ook in het
-                 antwoord voor wie nog geen account heeft.
+                 De uitleg van de toestemming blijft open staan, ook nu de rest
+                 achter de link zit: meedoen met zo'n groep legt een ja vast.
             */}
-            {stand.soort === 'al-lid' && binnen === null ? null : (
-              <>
-                <Card nested>
-                  <Subheading>{zichtbaarheidLabels()[u.zichtbaarheid]}</Subheading>
-                  <Body muted>{zichtbaarheidUitleg(u.ruim_standaard)[u.zichtbaarheid]}</Body>
-                  <Caption>{uitnodigingKlassementTekst(u.klassement_aan, u.teamgroep)}</Caption>
-                  {u.zichtbaarheid === 'open' ? (
-                    <Caption danger>{t('uitnodiging.open_waarschuwing')}</Caption>
-                  ) : null}
-                </Card>
-
-                {u.ruim_standaard ? (
-                  <Card nested>
-                    <Sectie kop={t('toestemming.titel_standaard')}>
-                      <ToestemmingUitleg />
-                      <Caption>{t('toestemming.standaard_uitleg')}</Caption>
-                    </Sectie>
-                  </Card>
-                ) : null}
-
-                <Card nested>
-                  <Sectie kop={t('uitnodiging.wat_je_doet')} hulp={t('uitnodiging.uitleg_kern')} hulpNormaal>
-                    {/*
-                  ⚠️ Voorwaardelijk sinds besluit A41. Hier stond onvoorwaardelijk
-                     "Niemand in de groep ziet het", drie kaarten onder de
-                     waarschuwing hierboven dat een open groep je gemiste weken wél
-                     ziet. Twee kaarten die elkaar tegenspreken op het scherm waar
-                     je besluit of je meedoet — en de geruststellende was de laatste
-                     die je las.
-                */}
-                    <Body muted>
-                      {u.zichtbaarheid === 'open'
-                        ? t('uitnodiging.uitleg_missen_open')
-                        : u.ruim_standaard
-                          ? t('toestemming.standaard_missen_ruim')
-                          : t('uitnodiging.uitleg_missen_beschermd')}
-                    </Body>
-                  </Sectie>
-                </Card>
-              </>
+            {(stand.soort === 'al-lid' && binnen === null) || !u.ruim_standaard ? null : (
+              <Card nested>
+                <Sectie kop={t('toestemming.titel_standaard')}>
+                  <ToestemmingUitleg />
+                  <Caption>{t('toestemming.standaard_uitleg')}</Caption>
+                </Sectie>
+              </Card>
             )}
 
             {binnen === null && stand.soort !== 'al-lid' ? <AccountBlok /> : null}
@@ -422,3 +397,38 @@ const styles = StyleSheet.create({
   lid: { flexDirection: 'row', alignItems: 'center', gap: 11 },
   lidTekst: { flex: 1, gap: 2 },
 });
+
+/**
+ * Wat de groep precies ziet, achter de link van `UitnodigingKern` — QS8-1066, K10.
+ *
+ * ⚠️ Dezelfde twee kaarten als vóór K10, op één ding na: de zin over een open groep is niet meer rood. "Open" is een
+ *    keuze van de groep en geen gevaar. Dat hij er staat, is wel gebleven (besluit A41).
+ */
+function UitnodigingDetail({ u }: { readonly u: Uitnodiging }) {
+  return (
+    <>
+      <Card nested>
+        <Subheading>{zichtbaarheidLabels()[u.zichtbaarheid]}</Subheading>
+        <Body muted>{zichtbaarheidUitleg(u.ruim_standaard)[u.zichtbaarheid]}</Body>
+        <Caption>{uitnodigingKlassementTekst(u.klassement_aan, u.teamgroep)}</Caption>
+        {u.zichtbaarheid === 'open' ? <Caption>{t('uitnodiging.open_waarschuwing')}</Caption> : null}
+      </Card>
+
+      <Card nested>
+        <Sectie kop={t('uitnodiging.wat_je_doet')} hulp={t('uitnodiging.uitleg_kern')} hulpNormaal>
+          {/*
+            ⚠️ Voorwaardelijk sinds besluit A41. Hier stond onvoorwaardelijk "Niemand in de groep ziet het", drie
+               kaarten onder de waarschuwing dat een open groep je gemiste weken wél ziet.
+          */}
+          <Body muted>
+            {u.zichtbaarheid === 'open'
+              ? t('uitnodiging.uitleg_missen_open')
+              : u.ruim_standaard
+                ? t('toestemming.standaard_missen_ruim')
+                : t('uitnodiging.uitleg_missen_beschermd')}
+          </Body>
+        </Sectie>
+      </Card>
+    </>
+  );
+}
