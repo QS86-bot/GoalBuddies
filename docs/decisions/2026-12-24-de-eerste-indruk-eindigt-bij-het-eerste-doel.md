@@ -59,8 +59,15 @@ de sleutels af uit de catalogus (`welkom.*`, `aanmelden.*`, `auth.inbox.*`, `onb
 vanzelf meetelt. Vloer en plafond worden uitgelegd op `/doel/plan`, waar je ze voor het eerst ziet. Domeinregel 8 wil
 dat de UI de vloer aanmoedigt, en die plek is daar. Vandaag valt hier buiten (K03).
 
-⚠️ De belofte-toets op `onboarding.stap4.b` (QS8-927) verhuisde mee met de tekst naar de groepskaart. De zin "Je groep
-krijgt er geen bericht over" is waar. "Je groep weet het nooit" zou onwaar zijn door de weekpas (QS8-958).
+⚠️ De belofte-toets op `onboarding.stap4.b` (QS8-927) verhuisde mee met de tekst naar de groepskaart. "Je groep weet
+het nooit" zou onwaar zijn door de weekpas (QS8-958).
+
+**De zin op de groepskaart is van Quinten (24-12-2026, reactie op QS8-1063).** De eerste versie zei "Wat je groep
+wel ziet, kies je zelf", en dat was ruimer dan de werkelijkheid: een beschermde groep ziet altijd je reeks (A15), en
+een afspraak met de groep als begunstigde wordt leesbaar zodra hij aan de beurt is (domeinregel 11). Nu staat er: "Je
+groep ziet je voortgang en je reeks, nooit je gemiste weekdoel. Een afspraak die je zelf aan de groep hangt, ziet ze
+pas als die aan de beurt is." Het Engels volgt `docs/stijl/engels.md` (K67) met "agreement". De sleutel heet nu
+`groepen.uitleg_ziet`. In dezelfde ronde zegt de goedkeurzin "Je eigen week bevestigen kan nooit" (K66).
 
 ## Aannames
 

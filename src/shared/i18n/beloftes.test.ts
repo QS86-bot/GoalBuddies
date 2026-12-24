@@ -507,22 +507,22 @@ describe('een gemiste week in een beschermde groep: de week niet, de reeks wel (
   const NL = missenZinnen(nl, /^Een week missen/);
   const EN = missenZinnen(en, /^Missing a week/);
 
-  it('vindt de uitnodiging en de groepskaart, in beide talen', () => {
-    // Een filter dat niets meer vindt, is een toets die niets meer toetst.
+  it('vindt de uitnodiging, in beide talen', () => {
+    // Een filter dat niets meer vindt, is een toets die niets meer toetst. De groepskaart begint sinds Quintens zin
+    // van 24-12-2026 niet meer met "Een week missen" en heeft hieronder een eigen toets.
     for (const lijst of [NL, EN]) {
-      expect(lijst.map(([s]) => s).sort()).toEqual([
-        'groepen.uitleg_missen',
-        'uitnodiging.uitleg_missen_beschermd',
-      ]);
+      expect(lijst.map(([s]) => s).sort()).toEqual(['uitnodiging.uitleg_missen_beschermd']);
     }
   });
 
-  it('zegt op de groepskaart dat er geen bericht komt en dat je zelf kiest (QS8-1063)', () => {
-    // De kaart gaat over elke groep en een weekpas of reeks kan zichtbaar zijn: "de groep ziet de week niet" is daar onwaar.
-    expect(nl['groepen.uitleg_missen']).toMatch(/krijgt er geen bericht over.*kies je zelf/i);
-    expect(nl['groepen.uitleg_missen']).not.toMatch(/de week niet/i);
-    expect(en['groepen.uitleg_missen']).toMatch(/never gets a message about it.*You choose/i);
-    expect(en['groepen.uitleg_missen']).not.toMatch(/not see the/i);
+  it('staat op de groepskaart met de door Quinten gekozen zin (24-12-2026, QS8-1063)', () => {
+    // De kaart gaat over elke groep. Ze noemt wat de groep ziet en belooft niet dat niemand iets merkt.
+    expect(nl['groepen.uitleg_ziet']).toBe(
+      'Je groep ziet je voortgang en je reeks, nooit je gemiste weekdoel. Een afspraak die je zelf aan de groep hangt, ziet ze pas als die aan de beurt is.',
+    );
+    expect(en['groepen.uitleg_ziet']).toMatch(/progress and your streak, never a weekly goal you missed/);
+    expect(en['groepen.uitleg_ziet']).toMatch(/agreement/);
+    expect(`${nl['groepen.uitleg_ziet']} ${en['groepen.uitleg_ziet']}`).not.toMatch(/niemand|nobody|no one/i);
   });
 
   it('zegt in een groep met de ruimere standaard juist dat de groep het ziet (QS8-925)', () => {
@@ -544,13 +544,11 @@ describe('een gemiste week in een beschermde groep: de week niet, de reeks wel (
   });
 
   it('zegt dat de groep de week niet ziet, maar wel dat je reeks opnieuw begint', () => {
-    // Niet de groepskaart: die gaat over elke groep en belooft alleen dat er geen bericht komt (hierboven).
-    const zonderGroepskaart = ([sleutel]: [string, string]) => sleutel !== 'groepen.uitleg_missen';
-    for (const [sleutel, zin] of NL.filter(zonderGroepskaart)) {
+    for (const [sleutel, zin] of NL) {
       expect(zin, `nl:${sleutel}`).toMatch(/(de groep ziet|ziet de groep) de week niet/i);
       expect(zin, `nl:${sleutel}`).toMatch(/je reeks opnieuw begint/i);
     }
-    for (const [sleutel, zin] of EN.filter(zonderGroepskaart)) {
+    for (const [sleutel, zin] of EN) {
       expect(zin, `en:${sleutel}`).toMatch(/does not see the (missed )?week/i);
       expect(zin, `en:${sleutel}`).toMatch(/your streak starts (over|again)/i);
     }

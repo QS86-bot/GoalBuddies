@@ -9,8 +9,9 @@ import { Body, Button, Card, Kaartkop } from '@/shared/ui';
  * "Eenmalig": de aanroeper toont hem alleen bij een geladen, lege groepenlijst. Er is geen wegklikknop en geen
  * opgeslagen stand; zodra je in een groep zit is hij weg.
  *
- * ⚠️ Domeinregel 7: de tekst belooft alleen dat er geen bericht komt. Niet dat de groep een gemiste week niet ziet of
- *    dat niemand het merkt: een reeks en een weekpas kunnen zichtbaar zijn (A15, QS8-958).
+ * ⚠️ Domeinregel 7: de zin is van Quinten (24-12-2026, reactie op QS8-1063). Hij noemt wat de groep ziet (voortgang en
+ *    reeks, A15) en dat een eigen afspraak pas zichtbaar wordt als die aan de beurt is (domeinregel 11). Hij belooft
+ *    niet dat niemand een gemiste week merkt: een reeks die opnieuw begint en een weekpas kunnen zichtbaar zijn (QS8-958).
  */
 export function GroepUitlegKaart() {
   const router = useRouter();
@@ -18,7 +19,7 @@ export function GroepUitlegKaart() {
   return (
     <Card>
       <Kaartkop symbool="groep">{t('groepen.uitleg_kop')}</Kaartkop>
-      <Body>{t('groepen.uitleg_missen')}</Body>
+      <Body>{t('groepen.uitleg_ziet')}</Body>
       <Body>{t('groepen.uitleg_goedkeuren')}</Body>
       <Button variant="stil" onPress={() => router.push('/instellingen/privacy')}>
         {t('groepen.uitleg_link')}

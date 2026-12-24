@@ -292,7 +292,7 @@ export const HULP_NORMAAL: readonly string[] = [
 export const ZONDER_I: Readonly<Record<string, string>> = {
   // QS8-1063: de groepskaart is de uitleg zelf, eenmalig en alleen zonder groep; achter een i is er geen kaart meer.
   'groepen.uitleg_kop': 'QS8-1063: de kop van de eenmalige groepskaart',
-  'groepen.uitleg_missen': 'QS8-1063: de inhoud van de eenmalige groepskaart (K12), bedoeld om gelezen te worden vóór je een groep hebt',
+  'groepen.uitleg_ziet': 'QS8-1063: de inhoud van de eenmalige groepskaart (K12), bedoeld om gelezen te worden vóór je een groep hebt',
   'groepen.uitleg_goedkeuren': 'QS8-1063: de goedkeurzin van de eenmalige groepskaart (K12)',
   'groepen.uitleg_link': 'QS8-1063: de linktekst van die kaart, geen uitleg',
   'plan.vloer_uitleg': 'QS8-1063 (K69): vloer en plafond worden hier uitgelegd waar je ze voor het eerst ziet; achter een i mis je het',

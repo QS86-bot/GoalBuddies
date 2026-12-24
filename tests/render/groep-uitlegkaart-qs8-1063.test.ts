@@ -45,7 +45,7 @@ afterEach(ruimAllesOp);
 describe('de groepskaart', () => {
   it('staat er bij een geladen lege lijst, met de link naar de privacy-uitleg', async () => {
     const s = await scherm();
-    expect(s.tekst()).toContain(t('groepen.uitleg_missen'));
+    expect(s.tekst()).toContain(t('groepen.uitleg_ziet'));
     expect(s.tekst()).toContain(t('groepen.uitleg_goedkeuren'));
     await s.klik(t('groepen.uitleg_link'));
     expect(router.push).toHaveBeenCalledWith('/instellingen/privacy');
