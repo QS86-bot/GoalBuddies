@@ -77,7 +77,11 @@ function keten(tabel: string): unknown {
   const proxy: unknown = new Proxy(() => proxy, {
     get: (_doel, sleutel) => {
       if (sleutel === 'then') return (ok: (w: unknown) => unknown) => Promise.resolve(uitkomst).then(ok);
-      if (sleutel === 'maybeSingle' || sleutel === 'single') return () => Promise.resolve(uitkomst);
+      // Eén rij of null, zoals PostgREST: een lege lijst als "één rij" gaf het doelscherm een uitstelverzoek zonder datums
+      // (QS8-1061: dat viel pas op toen die datums door `toonDatum()` gingen).
+      if (sleutel === 'maybeSingle' || sleutel === 'single') {
+        return () => Promise.resolve(Array.isArray(uitkomst.data) ? { ...uitkomst, data: uitkomst.data[0] ?? null } : uitkomst);
+      }
       return () => proxy;
     },
     apply: () => proxy,

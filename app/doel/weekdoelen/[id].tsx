@@ -3,6 +3,7 @@ import { type ComponentProps, useCallback, useEffect, useRef, useState } from 'r
 import { StyleSheet, View } from 'react-native';
 
 import {
+  aiFoutmelding,
   fetchJob,
   startAlsHijWacht,
   vraagWeekdoelen,
@@ -207,7 +208,7 @@ function Genereren({
       //    coach-scherm op `'error'` en was daardoor onbereikbaar — zie
       //    `src/modules/ai/job-schemas.ts`.
       if (job.status === 'failed') {
-        setStand({ fase: 'mislukt', melding: job.error ?? t('weekcoach.vastgelopen') });
+        setStand({ fase: 'mislukt', melding: aiFoutmelding(job.error) });
         return;
       }
     }

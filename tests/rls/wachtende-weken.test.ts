@@ -284,7 +284,8 @@ describe.runIf(rlsTestsConfigured)('wie er nog kan goedkeuren — QS8-1017', () 
         const uit = await adminDb().from('groups').update({ status: 'sleeping' }).eq('id', p.groepId);
         if (uit.error) throw new Error(uit.error.message);
       },
-      niemand: true,
+      // ⚠️ Omgedraaid door 0437 (QS8-1050, besluit A): een slapende groep kan nog keuren.
+      niemand: false,
     },
   ];
 

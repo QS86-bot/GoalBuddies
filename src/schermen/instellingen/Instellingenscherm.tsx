@@ -305,11 +305,15 @@ function ProfielPaneel({ id }: { readonly id: OnderdeelId }) {
 /**
  * ⚠️ Uiterlijk wacht niet op het profiel: de keuze leeft op het apparaat en `Uiterlijkscherm` heeft zelf geen
  *    foutstaat. Zou het achter de profielpoort staan, dan kun je bij slecht bereik je thema niet wisselen.
+ *
+ * ⚠️ De subkop staat er alleen breed (QS8-1061, punt 5). Smal draagt het scherm zelf al de naam van het
+ *    onderdeel als titel (`app/instellingen/[onderdeel].tsx`), en dan stond hij twee keer onder elkaar.
+ *    Breed is de schermtitel "Profiel", en daar is de subkop de enige plek waar de naam staat.
  */
-function Paneel({ onderdeel }: { readonly onderdeel: Onderdeel }) {
+function Paneel({ onderdeel, breed }: { readonly onderdeel: Onderdeel; readonly breed: boolean }) {
   return (
     <View style={styles.paneel} accessibilityLabel={t(onderdeel.titel)}>
-      <Subheading>{t(onderdeel.titel)}</Subheading>
+      {breed ? <Subheading>{t(onderdeel.titel)}</Subheading> : null}
       <Body muted>{t(onderdeel.uitleg)}</Body>
       {onderdeel.id === 'uiterlijk' ? <Uiterlijkscherm /> : <ProfielPaneel id={onderdeel.id} />}
     </View>
@@ -333,11 +337,11 @@ export function Instellingenscherm({ onderdeel }: { readonly onderdeel?: string 
     return (
       <View style={styles.naast}>
         <Lijst actief={getoond.id} breed />
-        <Paneel onderdeel={getoond} />
+        <Paneel onderdeel={getoond} breed />
       </View>
     );
   }
-  return gekozen === null ? <Lijst actief={null} breed={false} /> : <Paneel onderdeel={gekozen} />;
+  return gekozen === null ? <Lijst actief={null} breed={false} /> : <Paneel onderdeel={gekozen} breed={false} />;
 }
 
 /**
