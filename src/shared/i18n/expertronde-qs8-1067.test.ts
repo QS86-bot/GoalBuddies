@@ -67,6 +67,12 @@ describe('QS8-1067: de catalogus', () => {
   it('K64: afspraak en getuige; "straf" alleen in de kop, "verschuldigd" is "nu aan de beurt"', () => {
     expect(nl['straf.kop']).toBe('Straf');
     expect(metNl(/\bstraf(fen)?\b/i, ['straf.kop'])).toEqual([]);
+    // V1 en V2 (besluit Quinten 24-12-2026): de kop is in het Engels "Agreement"; de weekbelofte houdt haar naam, en
+    // alleen de losse woorden straf, inzet en gevolg werden "afspraak".
+    expect(en['straf.kop']).toBe('Agreement');
+    expect(metNl(/\b(inzet|gevolg)\b/i)).toEqual([]);
+    expect(nl['belofte.titel']).toBe('Weekbelofte');
+    expect(en['belofte.titel']).toBe('Weekly promise');
     expect(metNl(/verschuldigd/i)).toEqual([]);
     expect(nl['commitment.penalty.due.titel']).toBe('Nu aan de beurt');
     expect(en['commitment.penalty.due.titel']).toBe('Up now');

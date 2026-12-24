@@ -5,7 +5,7 @@ K68, allemaal optie A. Gebouwd in QS8-1067. Het besluit gaat alleen over woorden
 
 ## Wat besloten is
 
-- **K63 en K64.** Een commitment heet voor de gebruiker een **afspraak** met een **getuige** (EN "agreement" en
+- **K63 en K64.** (V1 en V2, besluit Quinten 24-12-2026: de kop op het doelscherm blijft NL "Straf" en wordt EN "Agreement"; de weekbelofte houdt haar naam, EN "weekly promise". Alleen de losse woorden straf, inzet en gevolg werden "afspraak".) Een commitment heet voor de gebruiker een **afspraak** met een **getuige** (EN "agreement" en
   "witness"). `due` heet "Nu aan de beurt" (EN "Up now") en een afgehandelde afspraak heet "Done". "Straf" staat
   alleen nog in de kop (`straf.kop`) tot Quinten anders beslist. Dit beantwoordt de open vraag van domeinregel 5
   ("of de woorden straf en `due` mee moeten veranderen"). Dat was een besluit onder grens 1, en dit is dat besluit.
