@@ -1156,6 +1156,7 @@ export const nl = {
   'groepen.uitleg_goedkeuren': 'In de meeste groepen bevestigt een buddy je week. Je eigen week bevestigen kan nooit. Je groep kan ook kiezen dat afvinken meteen telt.',
   'groepen.uitleg_link': 'Wat ziet mijn groep?',
   'groepen.aanmaken': 'Groep aanmaken',
+  'groepen.nieuw': 'Nieuwe groep',
   'groepen.heb_code': 'Ik heb een uitnodiging',
   'groepen.ontdekken': 'Een groep vinden om mee te doen',
   'groepen.mensen_zoeken': 'Iemand zoeken op naam',
@@ -3943,6 +3944,9 @@ export const nl = {
   'melden.mislukt': 'Dat lukte niet. Probeer het opnieuw.',
 
   // Blokkeren
+  'melden.blokkeer_kort': 'Blokkeren',
+  'melden.blokkeer_kort_label': '{naam} blokkeren',
+  'melden.blokkeer_klaar': 'Geblokkeerd. Deze persoon komt niet meer bij je in een groep en krijgt daar geen bericht van. Opheffen kan in Instellingen, bij Privacy en groepen.',
   'melden.blokkeer_knop': 'Deze persoon blokkeren',
   'melden.deblokkeer_knop': 'Blokkade opheffen',
   'melden.geblokkeerd_fout': 'De lijst met geblokkeerde mensen laden lukte niet.',
@@ -4024,7 +4028,7 @@ export const nl = {
 
   'bevestiging.persoon_blokkeren.titel': 'Deze persoon blokkeren?',
   'bevestiging.persoon_blokkeren.uitleg':
-    'Hij komt hierna niet meer bij je in een groep terecht: niet via een uitnodigingslink, niet via zoeken. Groepen waar jullie nu samen in zitten veranderen niet: dat zou hem laten merken dat je dit gedaan hebt. Hij krijgt geen bericht en kan het nergens zien. Je kunt de blokkade altijd opheffen.',
+    'Hij komt hierna niet meer bij je in een groep terecht: niet via een uitnodigingslink, niet via zoeken en niet via het automatisch koppelen. Groepen waar jullie nu samen in zitten veranderen niet: dat zou hem laten merken dat je dit gedaan hebt. Hij krijgt geen bericht en ziet nergens dat jij het was. Je kunt de blokkade altijd opheffen.',
   'bevestiging.persoon_blokkeren.knop': 'Ja, blokkeer',
 
   'validatie.dagen_heel': 'Vul een heel aantal dagen in.',

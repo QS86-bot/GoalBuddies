@@ -16,7 +16,7 @@ import {
   type ProfielTab,
   type ProfielWeekdoel,
 } from '@/modules/buddies';
-import { DezeWeek } from '@/schermen/profiel';
+import { BlokkeerKnop, DezeWeek } from '@/schermen/profiel';
 import { NodigUit } from '@/schermen/uitnodigen';
 import { t } from '@/shared/i18n';
 import { space } from '@/shared/theme';
@@ -115,6 +115,8 @@ function Kop({ profiel, ikZelf }: { readonly profiel: LidProfiel; readonly ikZel
         onderwerp={profiel.naam}
         tekst={ikZelf ? t('profiel_ander.uitleg_zelf') : t('profiel_ander.uitleg_ander')}
       />
+      {/* QS8-1075: blokkeren vanaf het profiel van een groepsgenoot. Nooit op je eigen profiel; de RPC weigert dat ook (`self`). */}
+      {ikZelf ? null : <BlokkeerKnop userId={profiel.userId} naam={profiel.naam} />}
     </Card>
   );
 }

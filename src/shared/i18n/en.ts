@@ -773,6 +773,7 @@ export const en: Record<Sleutel, string> = {
   'groepen.uitleg_goedkeuren': 'In most groups a buddy confirms your week. You can never confirm your own week. A group can also choose to let your check-off count straight away.',
   'groepen.uitleg_link': 'What does my group see?',
   'groepen.aanmaken': 'Create group',
+  'groepen.nieuw': 'New group',
   'groepen.heb_code': 'I have an invite',
   'groepen.ontdekken': 'Find a group to join',
   'groepen.mensen_zoeken': 'Find someone by name',
@@ -3293,6 +3294,9 @@ export const en: Record<Sleutel, string> = {
   'melden.jezelf': 'You can\'t report yourself.',
   'melden.mislukt': 'That didn\'t work. Please try again.',
 
+  'melden.blokkeer_kort': 'Block',
+  'melden.blokkeer_kort_label': 'Block {naam}',
+  'melden.blokkeer_klaar': 'Blocked. This person won\'t end up in a group with you and gets no message about it. You can undo it in Settings, under Privacy and groups.',
   'melden.blokkeer_knop': 'Block this person',
   'melden.deblokkeer_knop': 'Unblock',
   'melden.geblokkeerd_fout': "Couldn't load the list of blocked people.",
@@ -3368,7 +3372,7 @@ export const en: Record<Sleutel, string> = {
 
   'bevestiging.persoon_blokkeren.titel': 'Block this person?',
   'bevestiging.persoon_blokkeren.uitleg':
-    'From now on they won\'t end up in a group with you: not through an invitation link, not through search. Groups you\'re both in right now don\'t change: that would let them notice you did this. They get no message and can\'t see it anywhere. You can always undo the block.',
+    'From now on they won\'t end up in a group with you: not through an invitation link, not through search and not through automatic matching. Groups you\'re both in right now don\'t change: that would let them notice you did this. They get no message and can\'t see anywhere that it was you. You can always undo the block.',
   'bevestiging.persoon_blokkeren.knop': 'Yes, block',
 
   'validatie.dagen_heel': 'Enter a whole number of days.',
