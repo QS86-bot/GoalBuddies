@@ -309,23 +309,20 @@ export function vergeetGevierdeWeken(): void {
  *    een cascade van renders, en de lint-regel vangt het af.
  */
 export function useWeekViering(weekStart: string, wil: boolean): boolean {
-  const [getoond, setGetoond] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!wil) return undefined;
-    let levend = true;
-    AsyncStorage.getItem(SLEUTEL_VIERING_WEEK)
-      .then((laatste) => {
-        if (!levend || laatste === weekStart || geclaimdeWeken.has(weekStart)) return;
-        geclaimdeWeken.add(weekStart);
-        setGetoond(weekStart);
-        void AsyncStorage.setItem(SLEUTEL_VIERING_WEEK, weekStart);
-      })
-      .catch(() => undefined);
-    return () => {
-      levend = false;
-    };
-  }, [weekStart, wil]);
-
-  return wil && getoond === weekStart;
+  // `useAsync` en geen eigen `levend`-vlag (`levend:controle`), zoals bij de
+  // spraakuitleg. De claim zelf gebeurt in de laadfunctie: één keer per week, en
+  // `geclaimdeWeken` houdt een tweede kaart in dezelfde sessie tegen.
+  const claim = useAsync(
+    wil
+      ? async () => {
+          const laatste = await AsyncStorage.getItem(SLEUTEL_VIERING_WEEK).catch(() => weekStart);
+          if (laatste === weekStart || geclaimdeWeken.has(weekStart)) return null;
+          geclaimdeWeken.add(weekStart);
+          void AsyncStorage.setItem(SLEUTEL_VIERING_WEEK, weekStart);
+          return weekStart;
+        }
+      : null,
+    [weekStart, wil],
+  );
+  return wil && claim.data === weekStart;
 }
