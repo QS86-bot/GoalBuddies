@@ -198,6 +198,14 @@ export const SYSTEEM_GEBEURTENISSEN = [
    */
   'approval_required_on',
   'approval_required_off',
+  /**
+   * ⚠️ **Toegevoegd in migratie 0438 (QS8-1048, besluit A van Quinten).** Iemand heeft de goedkeuringsregel van de
+   *    groep veranderd (`approval_rule` of `approval_quorum`). Het bericht noemt de persoon (`subject_id`) en de
+   *    gebeurtenis, en nooit de regel, een getal, een week of een lid. Het zegt erbij dat een week die al ingediend is
+   *    de regel van toen houdt: dat is de belofte, en zonder die zin leest een buddy een verlaagde regel als een
+   *    makkelijkere week.
+   */
+  'approval_rule_changed',
 ] as const;
 
 export type SysteemGebeurtenis = (typeof SYSTEEM_GEBEURTENISSEN)[number];
