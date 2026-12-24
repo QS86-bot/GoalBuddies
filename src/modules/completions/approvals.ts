@@ -20,6 +20,7 @@ import { invoerfout, type Resultaat, type RpcRij } from '../../shared/api';
 
 import { IDS_PER_VERZOEK } from '../../shared/idlijst';
 import { INTREKVENSTER_MINUTEN, oordeelSchema, type OordeelInvoer } from './approval-schemas';
+import { toonNaam } from '@/shared/i18n/naam';
 
 export { INTREKVENSTER_MINUTEN };
 
@@ -135,7 +136,7 @@ function naarTeBeoordelen(rij: WachtrijRij): TeBeoordelen | null {
     weekly_goal_id: rij.weekly_goal_id,
     group_id: rij.group_id,
     owner_id: rij.owner_id,
-    owner_name: rij.owner_name ?? t('beoordeling.een_buddy'),
+    owner_name: toonNaam(rij.owner_name),
     owner_avatar: rij.owner_avatar,
     goal_title: rij.goal_title ?? '',
     weekly_title: rij.weekly_title ?? '',

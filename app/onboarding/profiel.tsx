@@ -13,6 +13,7 @@ import {
 import { useAvatarKeuze } from '@/modules/auth/react';
 import { herinneringStandaard } from '@/modules/notifications';
 import { t } from '@/shared/i18n';
+import { toonNaam } from '@/shared/i18n/naam';
 import { afrondenMetInstap } from '@/schermen/onboarding';
 import { Stijltegels } from '@/schermen/uiterlijk';
 import { apparaatTijdzone, type Weekday } from '@/shared/time';
@@ -276,7 +277,7 @@ function Avatarkaart({
 
   return (
     <AvatarKeuze
-      naam={profiel.display_name}
+      naam={toonNaam(profiel.display_name)}
       avatarUrl={profiel.avatar_url}
       maxBytes={AVATAR_MAX_BYTES}
       bezig={keuze.bezig}

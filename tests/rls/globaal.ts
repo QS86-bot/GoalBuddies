@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 
 import { niveauMelding, registerVanDatabase } from './migratieniveau';
+import { installeerNaamfixture, verwijderNaamfixture } from './naam-voor-testgebruikers';
 import { PSQL_DB, PSQL_OMGEVING, psqlBasisArgumenten } from './psql-stack';
 import { restMelding } from './tellerrest';
 
@@ -31,6 +32,9 @@ export default function setup(): () => void {
   const melding = niveauMelding(registerVanDatabase());
   if (melding !== null) throw new Error(melding);
 
+  // QS8-1074: zie de kop van `naam-voor-testgebruikers.ts`.
+  installeerNaamfixture();
+
   return afsluiten;
 }
 
@@ -49,6 +53,7 @@ export default function setup(): () => void {
  *    het geval waar QS8-442 mee begon en waar een halve dag in ging zitten.
  */
 function afsluiten(): void {
+  verwijderNaamfixture();
   const melding = restMelding(sleutelsInDatabase());
   if (melding !== null) throw new Error(melding);
 }

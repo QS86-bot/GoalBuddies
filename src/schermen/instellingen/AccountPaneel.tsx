@@ -11,6 +11,7 @@ import { useAvatarKeuze } from '@/modules/auth/react';
 
 import { fetchMijnOrganisaties } from '@/modules/organisaties';
 import { t } from '@/shared/i18n';
+import { toonNaam } from '@/shared/i18n/naam';
 import { telTekens } from '@/shared/tekst';
 
 import { AvatarKeuze, Body, Button, Caption, Card, Field, Subheading, useAsync, Sectie, knoppenrij } from '@/shared/ui';
@@ -60,7 +61,7 @@ function useNaamOpslaan(naam: string, userId: string, onOpgeslagen: (profiel: Pr
       //    `schoneNaam()` kan hebben geknipt of genormaliseerd, en dan staat er
       //    in het veld iets anders dan in de database. Het veld hoort te tonen
       //    wat er écht staat.
-      zetWil(uitkomst.profiel.display_name);
+      zetWil(uitkomst.profiel.display_name ?? '');
       setBewaard(true);
     } else {
       setFout(uitkomst.melding);
@@ -134,7 +135,7 @@ export function Avatarkaart({
 
   return (
     <AvatarKeuze
-      naam={profiel.display_name}
+      naam={toonNaam(profiel.display_name)}
       avatarUrl={profiel.avatar_url}
       maxBytes={AVATAR_MAX_BYTES}
       bezig={keuze.bezig}

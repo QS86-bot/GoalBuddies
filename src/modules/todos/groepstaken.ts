@@ -4,6 +4,7 @@ import { t } from '../../shared/i18n';
 
 import { leesGroepstaken, leesOmschrijvingDeelbaar, type GroepstaakRuw } from './groepstaken-lezen';
 import type { TaakveldenDb } from './taakvelden';
+import { toonNaam } from '@/shared/i18n/naam';
 
 /** Een to-do die iemand met deze groep deelt — QS8-1013. */
 export interface Groepstaak {
@@ -29,7 +30,8 @@ export function naarGroepstaak(rij: GroepstaakRuw, groupId: string, deelbaar: bo
   return {
     id: rij.id,
     userId: rij.user_id,
-    naam: rij.profiles?.display_name ?? null,
+    // ⚠️ QS8-1074: een leesbaar profiel zonder naam is "Nog geen naam", geen oud-lid.
+    naam: rij.profiles === null ? null : toonNaam(rij.profiles.display_name),
     tekst: rij.body,
     klaar: rij.done_at !== null,
     omschrijving: deelbaar && omschrijving?.gedeeld_met === groupId ? omschrijving.tekst : null,

@@ -5,6 +5,7 @@ import { t } from '../../shared/i18n';
 import { schoneVrijeTekst } from '../../shared/tekst';
 
 import { huddledagLabel, leesVoertaal, voertaalLabels, type Voertaal } from './schemas';
+import { toonNaam } from '@/shared/i18n/naam';
 
 /**
  * Groepen ontdekken en lidmaatschap aanvragen — QS8-231, migratie 0144.
@@ -344,7 +345,7 @@ async function namenVanAanvragers(groupId: string): Promise<ReadonlyMap<string, 
     return new Map();
   }
 
-  return new Map((data ?? []).map((rij) => [rij.request_id, rij.display_name]));
+  return new Map((data ?? []).map((rij) => [rij.request_id, toonNaam(rij.display_name)]));
 }
 
 /**

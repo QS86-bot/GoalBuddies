@@ -29,6 +29,7 @@ import {
 import { budgetOp } from './rem';
 import { oudLid } from './systeemberichten';
 import { invoerfout, type RpcRij } from '../../shared/api';
+import { toonNaam } from '@/shared/i18n/naam';
 
 /**
  * De groepschat — QS8-69.
@@ -155,7 +156,9 @@ function naarBericht(rij: ChatRij): ChatBericht | null {
   return {
     id: rij.id,
     sender_id: rij.sender_id,
-    sender_name: rij.sender_name ?? (systeem ? '' : oudLid()),
+    // ⚠️ QS8-1074: een afzender die er nog is maar geen naam heeft, heet "Nog geen naam"; een
+    //    lege afzender (`sender_id` null) blijft "Een oud-lid".
+    sender_name: rij.sender_name ?? (systeem ? '' : rij.sender_id !== null ? toonNaam(null) : oudLid()),
     sender_avatar: rij.sender_avatar,
     body: rij.body ?? '',
     type: rij.type ?? 'text',
@@ -166,8 +169,9 @@ function naarBericht(rij: ChatRij): ChatBericht | null {
     //    (migratie 0059). Daardoor levert een verwijderd account vanzelf `null`
     //    op en toont het scherm "Een oud-lid" — zonder dat er één rij herschreven
     //    wordt. Dat is dezelfde afspraak als bij `sender_name` hierboven.
-    subject_name: rij.subject_name ?? null,
-    actor_name: rij.actor_name ?? null,
+    // ⚠️ QS8-1074: met een id en zonder naam is de persoon er nog, maar heeft hij (nog) geen naam.
+    subject_name: rij.subject_name ?? (rij.subject_id != null ? toonNaam(null) : null),
+    actor_name: rij.actor_name ?? (rij.actor_id != null ? toonNaam(null) : null),
     subject_id: rij.subject_id ?? null,
     completion_id: rij.system_event === 'completion_approved' ? voltooiingUit(rij.payload) : null,
     aantal: drempelUit(rij.payload),

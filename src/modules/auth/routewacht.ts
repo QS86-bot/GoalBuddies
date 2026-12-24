@@ -62,6 +62,11 @@ export interface Routestand {
   /** De fout van de profielophaling, of `null`. */
   readonly profielFout: unknown;
   readonly isOnboarded: boolean;
+  /**
+   * Heeft het profiel een naam? Sinds QS8-1074 (0439) begint een account zonder naam, en een
+   * naam die uit het mailadres kwam is leeggemaakt.
+   */
+  readonly heeftNaam: boolean;
   /** Het eerste segment van de huidige route. */
   readonly wortel: string;
   /** Het tweede segment van de huidige route, of `''`. */
@@ -74,7 +79,7 @@ export interface Routestand {
 }
 
 /** De route waar de wacht heen stuurt, of `null` als hij niets doet. */
-export type Bestemming = '/welkom' | '/onboarding/uitleg' | NaAfronden | '/' | null;
+export type Bestemming = '/welkom' | '/onboarding/uitleg' | '/onboarding/naam' | NaAfronden | '/' | null;
 
 /**
  * Waar een net afgerond profiel heen kan — K04 (QS8-1063, besluit Quinten
@@ -105,6 +110,15 @@ export function bestemmingVoor(stand: Routestand): Bestemming {
   if (stand.profielFout !== null && stand.profielFout !== undefined) return null;
 
   if (!stand.isOnboarded) return inOnboarding ? null : '/onboarding/uitleg';
+
+  // ⚠️⚠️ **Wie de onboarding al had maar geen naam heeft, krijgt eerst de naamstap (QS8-1074).**
+  //    Dat zijn de accounts waarvan 0439 een naam uit het mailadres leegmaakte. Ze zijn al lid
+  //    van een groep, en daar staat tot dan "Nog geen naam". De naamstap is het enige scherm dat
+  //    ze krijgen: zonder naam doe je niet mee aan een groep of aan het koppelen, en de database
+  //    weigert dat ook (`lid_heeft_een_naam()`, `wachtende_heeft_een_naam()`).
+  //    Met een naam is `/onboarding/naam` klaar en gaat het naar `/`.
+  if (inOnboarding && stand.tak === 'naam') return stand.heeftNaam ? '/' : null;
+  if (!stand.heeftNaam) return '/onboarding/naam';
 
   // ⚠️⚠️ **De wacht stuurt zelf naar de bestemming na Klaar, en niet het
   //    profielscherm — QS8-793.** Twee navigatoren raceten: het scherm navigeerde

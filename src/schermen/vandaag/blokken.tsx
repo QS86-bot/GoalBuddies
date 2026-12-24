@@ -10,6 +10,7 @@ import {
   type Weekdoel,
 } from '@/modules/goals';
 import { opmaaktaal, t } from '@/shared/i18n';
+import { toonNaam } from '@/shared/i18n/naam';
 import { toonDatum, type UserClock } from '@/shared/time';
 import { Bevestiging, bevestigingen, Body, Button, Caption, Card, Kaartkop, Subheading, Sectie, Toelichting } from '@/shared/ui';
 
@@ -62,7 +63,7 @@ export function GetuigenisBlok({ getuigenissen }: { readonly getuigenissen: read
       <Sectie symbool="getuigenis" kop={t('getuigenis.titel')} hulp={t('getuigenis.uitleg')}>
         {getuigenissen.map((g) => {
           // K25 (QS8-1067): de kaart leest als een afspraak, niet als een incasso.
-          const naam = g.eigenaar_naam || t('commitment.begunstigde.naamloos');
+          const naam = toonNaam(g.eigenaar_naam);
           const afgehandeld = g.status === 'resolved';
           return (
             <Card nested key={g.id}>

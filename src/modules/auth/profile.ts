@@ -275,6 +275,14 @@ export async function rondOnboardingAf(
   return { ok: true, profiel };
 }
 
+/**
+ * Heeft deze gebruiker een naam? `null` betekent sinds QS8-1074 (0439): nog niet gekozen.
+ * Een account begint zonder naam, en een naam uit het mailadres is leeggemaakt.
+ */
+export function heeftNaam(profiel: Profiel | null): boolean {
+  return profiel?.display_name != null;
+}
+
 /** Heeft deze gebruiker de onboarding gehad? */
 export function isOnboarded(profiel: Profiel | null): boolean {
   return profiel?.onboarded_at != null;

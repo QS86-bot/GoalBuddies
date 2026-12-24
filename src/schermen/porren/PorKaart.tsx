@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { fetchMijnPorren, zetPorrenGezien, type MijnPor } from '@/modules/buddies';
 import { t } from '@/shared/i18n';
+import { toonNaam } from '@/shared/i18n/naam';
 import { space } from '@/shared/theme';
 import { Avatar, Body, Button, Caption, Card, useAsync } from '@/shared/ui';
 
@@ -50,9 +51,9 @@ export function PorKaart() {
 function Regel({ por }: { readonly por: MijnPor }) {
   return (
     <View style={styles.regel}>
-      <Avatar name={por.display_name} url={por.avatar_url} size={32} />
+      <Avatar name={toonNaam(por.display_name)} url={por.avatar_url} size={32} />
       <View style={styles.tekst}>
-        <Body>{t('porren.ontvangen', { naam: por.display_name })}</Body>
+        <Body>{t('porren.ontvangen', { naam: toonNaam(por.display_name) })}</Body>
       </View>
     </View>
   );

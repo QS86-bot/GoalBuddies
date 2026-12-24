@@ -9,6 +9,7 @@ import { now, type UserClock } from '../../shared/time';
 
 import { commitmentSchema, TEAMSTRAF_HINT, type CommitmentInvoer } from './commitment-schemas';
 import { belofteFoutsleutel, belofteperiode, strafFoutsleutel, type Intrekspoor } from './weekbelofte';
+import { toonNaam } from '@/shared/i18n/naam';
 
 // ⚠️ Opnieuw geëxporteerd zodat de aanroepers via `modules/<naam>/index.ts`
 //    ongemoeid blijven. De definitie staat sinds 25-08-2026 in `shared/api`;
@@ -274,7 +275,7 @@ export async function fetchMogelijkeBegunstigden(): Promise<readonly MogelijkeBe
     const id = rij.user_id as string;
     if (gezien.has(id)) continue;
     const profiel = rij.profiles as { display_name?: string | null } | null;
-    gezien.set(id, { id, naam: profiel?.display_name ?? t('commitment.begunstigde.naamloos') });
+    gezien.set(id, { id, naam: toonNaam(profiel?.display_name) });
   }
 
   return [...gezien.values()];
@@ -448,7 +449,7 @@ export async function fetchBelofteBegunstigden(): Promise<BelofteBegunstigden> {
     const id = rij.user_id as string;
     if (gezien.has(id)) continue;
     const profiel = rij.profiles as { display_name?: string | null } | null;
-    gezien.set(id, { id, naam: profiel?.display_name ?? t('commitment.begunstigde.naamloos') });
+    gezien.set(id, { id, naam: toonNaam(profiel?.display_name) });
   }
 
   // ⚠️ **Een groep waarin alleen jij zit, is geen getuige** (security-ronde, M1):

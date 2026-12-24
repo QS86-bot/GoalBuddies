@@ -10,6 +10,7 @@ import {
   teamNaamSchema,
   uuidSchema,
 } from './schemas';
+import { toonNaam } from '@/shared/i18n/naam';
 
 export type { Resultaat };
 
@@ -240,7 +241,7 @@ export async function fetchOrganisatieleden(
     if (rij.user_id === null) continue;
     rijen.push({
       userId: rij.user_id,
-      naam: rij.display_name ?? '',
+      naam: toonNaam(rij.display_name),
       rol: rij.role === 'admin' ? 'admin' : 'member',
     });
   }

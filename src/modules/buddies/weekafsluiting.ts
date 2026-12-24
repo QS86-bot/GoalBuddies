@@ -18,8 +18,8 @@ import {
   type WeekafsluitingInvoer,
 } from './weekafsluiting-schemas';
 import { budgetOp } from './rem';
-import { oudLid } from './systeemberichten';
 import { invoerfout, type RpcRij } from '../../shared/api';
+import { toonNaam } from '@/shared/i18n/naam';
 
 /**
  * De weekafsluiting — QS8-73.
@@ -58,7 +58,7 @@ function naarAntwoord(rij: AntwoordRij): Antwoord | null {
   return {
     review_id: rij.review_id,
     user_id: rij.user_id,
-    display_name: rij.display_name ?? t('beoordeling.een_buddy'),
+    display_name: toonNaam(rij.display_name),
     avatar_url: rij.avatar_url,
     did_text: rij.did_text,
     blocked_text: rij.blocked_text,
@@ -111,7 +111,7 @@ function naarReactie(rij: ReactieRij): Reactie | null {
     id: rij.id,
     week_review_id: rij.week_review_id,
     author_id: rij.author_id,
-    author_name: rij.author_name ?? oudLid(),
+    author_name: toonNaam(rij.author_name),
     author_avatar: rij.author_avatar,
     body: rij.body ?? '',
     created_at: rij.created_at ?? '',

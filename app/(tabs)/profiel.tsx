@@ -7,6 +7,7 @@ import { useProfiel } from '@/modules/auth';
 import { fetchOpenstaandeMeldingen } from '@/modules/buddies';
 
 import { t } from '@/shared/i18n';
+import { toonNaam } from '@/shared/i18n/naam';
 
 import { space } from '@/shared/theme';
 
@@ -63,9 +64,9 @@ export default function Profiel() {
             <MeldingenIngang />
             <Card>
               <View style={styles.kop}>
-                <Avatar name={p.display_name} url={p.avatar_url} size={44} />
+                <Avatar name={toonNaam(p.display_name)} url={p.avatar_url} size={44} />
                 <View style={styles.kopTekst}>
-                  <Subheading>{p.display_name}</Subheading>
+                  <Subheading>{toonNaam(p.display_name)}</Subheading>
                   <Caption>
                     {p.wants_own_goal ? t('profiel.eigen_doel') : t('profiel.als_buddy')}
                   </Caption>

@@ -25,7 +25,9 @@ import {
   zichtbaarheidUitleg,
 } from '@/modules/buddies';
 import { ToestemmingUitleg } from '@/schermen/groep';
+import { Naamkaart } from '@/schermen/instellingen';
 import { t } from '@/shared/i18n';
+import { toonNaam } from '@/shared/i18n/naam';
 import { space } from '@/shared/theme';
 import {
   Accountregel,
@@ -66,7 +68,8 @@ export default function UitnodigingScherm() {
   const { code, van } = useLocalSearchParams<{ code: string; van?: string }>();
   const router = useRouter();
   const { session, loading: sessieLaadt } = useSession();
-  const { profiel } = useProfiel();
+  const { profiel, zetProfiel } = useProfiel();
+  const zonderNaam = profiel !== null && profiel.display_name === null;
 
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<string | null>(null);
@@ -216,9 +219,9 @@ export default function UitnodigingScherm() {
 
               {u.members.map((lid, i) => (
                 <View key={`${lid.display_name}-${i}`} style={styles.lid}>
-                  <Avatar name={lid.display_name} url={lid.avatar_url} />
+                  <Avatar name={toonNaam(lid.display_name)} url={lid.avatar_url} />
                   <View style={styles.lidTekst}>
-                    <Body>{lid.display_name}</Body>
+                    <Body>{toonNaam(lid.display_name)}</Body>
                     {/*
                       Geen doel gekoppeld is geen tekortkoming: het betekent
                       alleen dat deze persoon niets met de groep deelt. Wie geen lid
@@ -323,8 +326,16 @@ export default function UitnodigingScherm() {
             {actie === 'deelnemen' ? (
               <>
                 {vanAnder ? <Body>{t('uitnodiging.van_ander')}</Body> : null}
+                {/*
+                  ⚠️ QS8-1074: zonder naam doe je niet mee aan een groep, en de database weigert
+                     het ook (`lid_heeft_een_naam()`, 0439). Een nieuw account heeft hier nog geen
+                     naam: de onboarding komt pas ná het toetreden. Dus eerst de naam, hier.
+                */}
+                {zonderNaam && userId !== null ? (
+                  <Naamkaart naam="" userId={userId} onOpgeslagen={zetProfiel} />
+                ) : null}
                 <Knoppenrij>
-                  <Button variant="primair" busy={bezig} onPress={deelnemen}>
+                  <Button variant="primair" busy={bezig} disabled={zonderNaam} onPress={deelnemen}>
                     {t('uitnodiging.deelnemen')}
                   </Button>
                   <Button symbool="close" variant="secundair" disabled={bezig} onPress={nietNu}>
