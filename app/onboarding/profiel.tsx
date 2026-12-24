@@ -251,7 +251,7 @@ function OnboardingProfielFormulier() {
 
       {fout === null ? null : <Caption danger>{fout}</Caption>}
 
-      <Button variant="primair" block busy={bezig} onPress={() => void bewaar()}>
+      <Button symbool="check" variant="primair" block busy={bezig} onPress={() => void bewaar()}>
         {t('onboarding.klaar')}
       </Button>
     </Screen>

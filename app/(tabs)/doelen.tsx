@@ -169,7 +169,7 @@ export default function Doelen() {
           symbool: 'doelen', title: t('doelen.leeg_titel'),
           body: t('doelen.leeg_tekst'),
           // ⚠️ K05 (QS8-1068): de Doelcoach is de gevulde knop, zelf invullen de stille.
-          action: { label: t('doelen.leeg_coach'), onPress: () => router.push('/doel/plan') },
+          action: { symbool: 'bullseye-arrow', label: t('doelen.leeg_coach'), onPress: () => router.push('/doel/plan') },
           stilleActie: { label: t('doelen.zelf_invullen'), onPress: () => router.push('/doel/nieuw') },
         }}
       >
@@ -314,7 +314,7 @@ function Doelacties({ metNieuw }: { readonly metNieuw: boolean }) {
   const router = useRouter();
   return (
     <Knoppenrij>
-      <Pictogramknop glyph="magnify" accessibilityLabel={t('doelen.sjablonen')} onPress={() => router.push('/doel/sjablonen')} />
+      <Pictogramknop glyph="file-document-multiple-outline" accessibilityLabel={t('doelen.sjablonen')} onPress={() => router.push('/doel/sjablonen')} />
       {metNieuw ? (
         <Button variant="primair" symbool="plus" onPress={() => router.push('/doel/plan')}>
           {t('doelen.nieuw')}

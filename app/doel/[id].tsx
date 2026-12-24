@@ -1067,7 +1067,7 @@ function StuurlozeStrafBevestiging({
       <Sectie symbool="straf" kop={t('stuurloos.zeker')} hulp={t('stuurloos.afwikkelen_uitleg')} hulpNormaal />
       {fout === null ? null : <Caption danger>{fout}</Caption>}
       <View style={styles.knoppen}>
-        <Button variant="primair" busy={bezig} onPress={onBevestig}>
+        <Button symbool="check" variant="primair" busy={bezig} onPress={onBevestig}>
           {t('stuurloos.ja_afwikkelen')}
         </Button>
         <Button variant="stil" onPress={onTerug}>
@@ -1121,7 +1121,7 @@ function StuurlozeStrafKeuze({
       )}
       <Knoppenrij>
         {mensen.length === 0 ? null : (
-          <Button variant="primair" busy={bezig} disabled={gekozen === undefined} onPress={onAanwijzen}>
+          <Button symbool="account-outline" variant="primair" busy={bezig} disabled={gekozen === undefined} onPress={onAanwijzen}>
             {t('stuurloos.aanwijzen')}
           </Button>
         )}
@@ -1252,7 +1252,7 @@ function TeamStrafBevestiging({
       {kanBevestigen ? null : <Caption>{t(kiesEerst)}</Caption>}
       {fout === null ? null : <Caption danger>{fout}</Caption>}
       <View style={styles.knoppen}>
-        <Button variant="primair" busy={bezig} disabled={!kanBevestigen} onPress={onBevestig}>
+        <Button symbool="check" variant="primair" busy={bezig} disabled={!kanBevestigen} onPress={onBevestig}>
           {t('straf.ja_vastleggen')}
         </Button>
         <Button variant="stil" onPress={onTerug}>{t('straf.terug')}</Button>
@@ -1498,7 +1498,7 @@ export function Straf({
         ) : null}
         {fout === null ? null : <Caption danger>{fout}</Caption>}
         <View style={styles.knoppen}>
-          <Button variant="primair" busy={bezig} disabled={begunstigde === null} onPress={() => void bewaar()}>
+          <Button symbool="check" variant="primair" busy={bezig} disabled={begunstigde === null} onPress={() => void bewaar()}>
             {t('straf.ja_vastleggen')}
           </Button>
           <Button variant="stil" onPress={() => setBevestigen(false)}>
@@ -1886,7 +1886,7 @@ function HulpVragen({
         <Sectie symbool="hulp" kop={t('hulpvraag.kop')} hulp={t('hulpvraag.uitleg')} />
 
         <View style={styles.knoppen}>
-          <Button
+          <Button symbool="lifebuoy"
             variant="primair"
             onPress={() => {
               setTekst(

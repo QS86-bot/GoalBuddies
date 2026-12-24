@@ -139,7 +139,7 @@ export function BelofteIntrekken({ belofteId, meteen = false, onKlaar, onIngetro
         <Body>{t('belofte.intrekken_gevolg')}</Body>
         <Body muted>{t('belofte.intrekken_getuige')}</Body>
         <Knoppenrij>
-          <Button variant="primair" busy={bezig} onPress={() => void bevestig()}>
+          <Button symbool="undo" variant="primair" busy={bezig} onPress={() => void bevestig()}>
             {t('belofte.intrekken_ja')}
           </Button>
           <Button variant="stil" disabled={bezig} onPress={() => setVraagt(false)}>

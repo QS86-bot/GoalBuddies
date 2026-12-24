@@ -49,7 +49,10 @@ export function Meenemen({ invoer }: { readonly invoer: ProefplanInvoer }) {
         {gevoelig === 'ja' ? <Body>{t('proefplan.mee_toestemming')}</Body> : null}
         {fout === null ? null : <Caption danger>{fout}</Caption>}
         <Knoppenrij>
-          <Button
+          <Button symbool="account-outline"
+            // QS8-1064 (K54): de variant wisselt, dus de tekst staat er met zoveel woorden bij; anders is hij als
+            // secundaire knop alleen een symbool.
+            metTekst
             variant={gevoelig === 'ja' ? 'secundair' : 'primair'}
             busy={bezig}
             disabled={gevoelig === null}

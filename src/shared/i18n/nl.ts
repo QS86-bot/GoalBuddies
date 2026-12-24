@@ -620,6 +620,7 @@ export const nl = {
   'aanmelden.titel_nieuw': 'Account maken',
   'aanmelden.titel_terug': 'Welkom terug',
   'aanmelden.eyebrow': 'GoalBuddies',
+  'welkom.afscheid': 'Je account is verwijderd.',
   'welkom.kop': 'Doelen haal je samen.',
   'welkom.belofte': 'Kies één doel, deel je week met je buddy’s, en vier wat lukt.',
   'welkom.begin': 'Begin met je eerste doel',

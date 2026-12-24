@@ -1,4 +1,3 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -6,7 +5,7 @@ import type { Stijl } from '@/modules/uiterlijk';
 import { useUiterlijk } from '@/modules/uiterlijk/react';
 import { t } from '@/shared/i18n';
 import { radius, typeschaal, uiterlijk, uiterlijkIdVoor, useTheme, vorm } from '@/shared/theme';
-import { Body, Sectie, focusRing, lettertype, type Optie } from '@/shared/ui';
+import { Body, Lijnpictogram, Sectie, focusRing, lettertype, type Optie } from '@/shared/ui';
 import { spatieActiveert, standEigenschappen } from '@/shared/ui/keuze-aria';
 import { heeftGrofteWijzer, raakminimum } from '@/shared/ui/raakmaat';
 
@@ -76,7 +75,8 @@ function Tegel({
     >
       <Staaltje stijl={optie.waarde} kleurvariant={kleurvariant} />
       <View style={styles.naam}>
-        {gekozen ? <MaterialCommunityIcons name="check" size={16} color={c.text} testID="gekozen-stijl" /> : null}
+        {/* QS8-1064 (K52): het vinkje komt uit de ene lijnset. */}
+        {gekozen ? <Lijnpictogram naam="check" size={16} color={c.text} /> : null}
         <Text style={[styles.label, { color: c.text }]}>{optie.label}</Text>
       </View>
     </Pressable>

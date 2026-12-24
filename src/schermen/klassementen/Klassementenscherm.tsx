@@ -36,7 +36,7 @@ export function Klassementenscherm({ laad }: { readonly laad: (na: string | null
       empty={{
         symbool: 'klassementen', title: t('klassementen.leeg_titel'),
         body: t('klassementen.leeg_tekst'),
-        action: { label: t('klassementen.naar_groepen'), onPress: () => router.push('/groep') },
+        action: { symbool: 'arrow-right', label: t('klassementen.naar_groepen'), onPress: () => router.push('/groep') },
       }}
     >
       {() => (

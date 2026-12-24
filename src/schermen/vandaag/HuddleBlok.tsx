@@ -32,7 +32,7 @@ export function HuddleBlok({ userId, ronde }: { readonly userId: string | null; 
         <Card key={g.id}>
           <Sectie kop={t('vandaag.huddle_kop', { groep: g.naam })}>
             <Body muted>{t('vandaag.huddle_zin')}</Body>
-            <Button variant="primair" block onPress={() => router.push(`/groep/weekafsluiting/${g.id}`)}>
+            <Button symbool="calendar-check" variant="primair" block onPress={() => router.push(`/groep/weekafsluiting/${g.id}`)}>
               {t('vandaag.huddle_knop')}
             </Button>
           </Sectie>

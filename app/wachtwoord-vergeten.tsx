@@ -79,7 +79,7 @@ export default function WachtwoordVergeten() {
         ) : null}
 
         <Knoppenrij>
-          <Button variant="primair" busy={bezig} disabled={opSlot} onPress={() => void verzend()}>
+          <Button symbool="send" variant="primair" busy={bezig} disabled={opSlot} onPress={() => void verzend()}>
             {t('auth.herstel.knop')}
           </Button>
           <Button variant="stil" onPress={() => router.replace('/aanmelden')}>

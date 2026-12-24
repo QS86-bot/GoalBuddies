@@ -43,7 +43,7 @@ export function Statistiekscherm() {
         empty={{
           symbool: 'statistiek', title: t('statistiek.leeg_titel'),
           body: t('statistiek.leeg_tekst'),
-          action: { label: t('statistiek.leeg_actie'), onPress: () => router.push('/') },
+          action: { symbool: 'arrow-right', label: t('statistiek.leeg_actie'), onPress: () => router.push('/') },
         }}
       >
         {(s) => <Inhoud s={s} />}
