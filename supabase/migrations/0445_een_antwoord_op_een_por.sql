@@ -1,7 +1,6 @@
 -- 0445_een_antwoord_op_een_por.sql — wie gepord wordt, kan antwoorden met "Ik ga ervoor" of "Bedankt" (QS8-1066, K40).
 --
--- ⚠️ Voorlopig nummer uit `npm run migratie:nieuw`. Deze migratie landt via de batch-PR van de hoofd; de batchsessie
---    hernummert (besluit Quinten 24-12-2026, via orchestrator B).
+-- ⚠️ Gebouwd als voorlopige 0439. In batch R4b (24-12-2026) hernummerd naar 0445, achter 0439–0444 van QS8-1065.
 --
 -- ROLLBACK-PAD (de rijen zijn vluchtig, na zeven dagen weg; een antwoord kwijtraken kost niemand iets):
 --   drop function if exists public.mijn_porantwoorden();
