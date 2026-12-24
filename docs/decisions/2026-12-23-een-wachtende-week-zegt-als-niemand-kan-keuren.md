@@ -26,8 +26,9 @@ Met de knop "Naar het doel". Daar staat "Gedeeld met". De kop van het blok blijf
 - **Geen migratie.** Een precieze tekst ("blijft open" of "wordt op {datum} vanzelf goedgekeurd") vraagt een nieuwe RPC voor
   de eigenaar, ná 0367 en 0368. Dat was vraag 1b.
 - **De tekst belooft niets over vanzelf goedkeuren.** Dat blijft aan `vastgelopen_goedkeuringen()`. Na ontkoppelen blijft de
-  week open; een solo-doel, een doel waarvan de buddy zelf vertrok en een groep die slaapt worden na zeven dagen vanzelf
-  goedgekeurd (pad 3). De zin is in alle gevallen waar.
+  week open; een solo-doel en een doel waarvan de buddy zelf vertrok worden na zeven dagen vanzelf
+  goedgekeurd (pad 3). *(Een groep die slaapt viel hier tot 0437 ook onder; sinds QS8-1050, besluit Quinten 23-12-2026,
+  kan een slapende groep met leden nog keuren en keurt de termijn daar niets vanzelf goed.)* De zin is in alle gevallen waar.
 
 ## Aanname
 

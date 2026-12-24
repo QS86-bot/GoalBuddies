@@ -45,6 +45,8 @@ export const en: Record<Sleutel, string> = {
   // ⚠️ Migration 0387 (QS8-926, B66). About the group: no {naam}, no title, no week.
   'systeembericht.approval_required_on': 'A completion in this group needs a buddy to approve it again.',
   'systeembericht.approval_required_off': 'A completion in this group no longer needs a buddy to approve it.',
+  'systeembericht.approval_rule_changed':
+    "{naam} changed this group's approval rule. A week that was already submitted keeps the rule it had then.",
   'systeembericht.organisatie_gearchiveerd': '{actor} archived the organisation.',
   'systeembericht.organisatie_gearchiveerd_zonder_naam': 'An admin archived the organisation.',
   'systeembericht.team_goal_completed': 'The team completed a team goal.',
@@ -1177,6 +1179,9 @@ export const en: Record<Sleutel, string> = {
   'samen.nieuwe_groep': 'Create a group',
   'samen.overslaan': 'Not right now',
   'samen.klaar': 'Done',
+  'samen.geen_doel_titel': 'Goal not found',
+  'samen.geen_doel_tekst': 'This goal doesn\'t exist, or no longer does. Pick the goal you want to share from your goals.',
+  'samen.naar_doelen': 'Go to your goals',
   'samen.gekoppeld': 'Shared with {naam}',
   'samen.gekoppeld_tekst': 'Send the invite link to whoever you want along. Whoever opens it lands in this group.',
   'samen.deel': 'Share invite link',
@@ -1738,6 +1743,8 @@ export const en: Record<Sleutel, string> = {
   'deadline.geen_lid': 'You are not a member of this group.',
   'deadline.niet_gekoppeld': 'This goal is not linked to this group.',
   'deadline.argument_leeg': 'Write one sentence about what changed.',
+  'deadline.bevestiging_nodig':
+    'First confirm that you share this goal with this group. Until then your group cannot see it, so nobody can decide on it.',
   'deadline.geen_beslisser':
     'You are the only member of this group, so nobody can approve this request. ' +
     'Invite someone first, or pick a group with a buddy in it. ' +
@@ -2070,6 +2077,7 @@ export const en: Record<Sleutel, string> = {
 
   // QS8-761 — the weekly promise. See the comment in nl.ts.
   'belofte.knop': 'Make a weekly promise',
+  'belofte.bekijk': 'View your weekly promise',
   // QS8-762 — see the comment in nl.ts.
   'belofte.verwijzing.tekst':
     'Want to attach a weekly promise to this goal, with a group or witness you choose yourself? Nothing is set until you confirm it yourself.',

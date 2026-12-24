@@ -66,8 +66,14 @@ export interface Vondst {
 }
 
 // Op 23-12-2026 geleegd (QS8-990): prompt E2 rolde 0367–0418 uit en `types:db` maakte alle bruggen overbodig.
-// Ronde 2 (0419–0431) staat sinds 23-12-2026 20:18 UTC op productie; die bruggen zijn weg en het register is weer leeg.
-export const BRUGGEN: readonly Brug[] = [];
+// Ronde 2 (0419–0431) staat sinds 23-12-2026 20:18 UTC op productie; die bruggen zijn weg. Wat blijft is van ronde 3.
+export const BRUGGEN: readonly Brug[] = [
+  {
+    pad: 'tests/rls/gesloten-week-van-een-ander.test.ts',
+    sleutel: 'groepsgenoot_zichtbare_weekdoelen',
+    reden: 'migratie 0434 (QS8-1041) staat nog niet op productie; na de uitrol `npm run types:db` en de cast weg',
+  },
+];
 
 /**
  * Kennen de typen deze sleutel?

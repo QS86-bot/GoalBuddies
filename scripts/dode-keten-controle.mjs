@@ -701,6 +701,9 @@ export function zonderChecks(sql) {
  * @type {Record<string, string[]>}
  */
 export const GEDEELDE_WAARDEN = {
+  // QS8-1048 (0438): beide rijen schrijft alleen `meld_goedkeuringsregel()`, de trigger op
+  // `groups.approval_rule`: de `group_events`-rij altijd, het systeembericht als er een persoon is.
+  approval_rule_changed: ['chat_messages', 'group_events'],
   // QS8-925 naast QS8-955 (0370 en 0367). Per tabel nagelopen: `doel_gevoeligheid` schrijft de client zelf
   // (`src/modules/goals/gevoeligheid.ts`), `groep_toestemming` alleen `zet_groepstoestemming()`.
   ja: ['doel_gevoeligheid', 'groep_toestemming'],
