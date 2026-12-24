@@ -45,6 +45,8 @@ export const VERPLICHTE_PADEN = [
   { pad: '/sw.js', type: /(application|text)\/javascript/ },
   // QS8-916: zonder de lijst installeert de worker niet, en opent de app niet offline.
   { pad: '/sw-lijst.json', type: /application\/json/ },
+  // QS8-1063: het beeld van het linkvoorbeeld; een 404 hier geeft een kale kaart en niemand merkt het.
+  { pad: '/linkvoorbeeld.png', type: /image\/png/ },
 ];
 
 /**

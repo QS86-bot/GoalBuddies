@@ -148,14 +148,14 @@ describe('De naad: de schermen gebruiken de gedeelde knop (QS8-912)', () => {
 });
 
 describe('De uitlijning van de veldknoppen (QS8-912)', () => {
-  // `Pictogramknop` staat zelf links (`alignSelf: 'flex-start'`). Het oog hoort rechts onder het veld. De microfoon
+  // `Pictogramknop` staat zelf links (`alignSelf: 'flex-start'`). Het oog ligt sinds QS8-1063 (K14, besluit Quinten) rechts ín het veld, verticaal gecentreerd. De microfoon
   // staat sinds QS8-1042 (verzoek van Quinten) rechts naast het veld, in één rij ermee, en niet meer in de
   // `Knoppenrij` eronder: zie `tests/render/microfoon-naast-veld-qs8-1042.test.ts`.
-  it('het oog staat in een wikkel die rechts uitlijnt, de microfoon naast het veld en niet in de Knoppenrij', () => {
+  it('het oog staat rechts in het veld, de microfoon naast het veld en niet in de Knoppenrij', () => {
     const field = lees('src/shared/ui/Field.tsx');
     const mic = lees('src/shared/ui/Microfoon.tsx');
-    expect(field).toMatch(/spiek: \{ alignSelf: 'flex-end'/);
-    expect(field).toMatch(/<View style=\{styles\.spiek\}>\s*<Pictogramknop/);
+    expect(field).toMatch(/oog: \{ position: 'absolute'/);
+    expect(field).toMatch(/<View style=\{styles\.oog\}>\s*<Pictogramknop/);
     expect(mic).not.toMatch(/alignSelf: 'flex-end'/);
     expect(mic).not.toMatch(/<Knoppenrij>\s*<Pictogramknop/);
     expect(mic).toMatch(/<View style=\{styles\.invoer\}>\{invoer\}<\/View>\s*\{!m\.toon \? null : \(\s*<Pictogramknop/);
