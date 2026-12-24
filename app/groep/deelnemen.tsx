@@ -74,7 +74,7 @@ export default function Deelnemen() {
                 : t('deelnemen.herkend', { code: toonCode(invoer) })
           }
           knoppen={
-            <Button variant="primair" busy={bezig} onPress={() => void verzend()}>
+            <Button symbool="account-multiple-plus-outline" variant="primair" busy={bezig} onPress={() => void verzend()}>
               {t('deelnemen.knop')}
             </Button>
           }

@@ -55,7 +55,7 @@ export default function OrganisatieDeelnemen() {
           {...(fout === null ? {} : { error: fout })}
           onderschrift={invoer.trim() === '' || toonCode(invoer) === '' ? undefined : toonCode(invoer)}
           knoppen={
-            <Button variant="primair" busy={bezig} onPress={() => void verzend()}>
+            <Button symbool="office-building-outline" variant="primair" busy={bezig} onPress={() => void verzend()}>
               {t('organisatie.deelnemen_knop')}
             </Button>
           }

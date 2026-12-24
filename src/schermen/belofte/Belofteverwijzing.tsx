@@ -53,7 +53,7 @@ export function Belofteverwijzing({ doelId }: { readonly doelId: string | null }
     <Card flat>
       <Body>{t('belofte.verwijzing.tekst')}</Body>
       <Knoppenrij>
-        <Button variant="primair" onPress={() => router.push(`/doel/belofte/${doelId}`)}>
+        <Button symbool="arrow-right" variant="primair" onPress={() => router.push(`/doel/belofte/${doelId}`)}>
           {t('belofte.verwijzing.link')}
         </Button>
         <Button variant="stil" onPress={sluit}>

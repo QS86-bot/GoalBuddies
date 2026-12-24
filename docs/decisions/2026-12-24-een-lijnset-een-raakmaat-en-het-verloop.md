@@ -51,9 +51,25 @@ blijft zoals het is (zie de kop van `Pictogramknop.tsx`).
 
 ## K54: de hoofdknop altijd met tekst
 
-Deel a zorgde ervoor dat een primaire symboolknop altijd zijn tekst toont. Ongeveer zestig primaire knoppen hebben
-alleen tekst en geen symbool. **Die zijn niet aangevuld.** Het kiezen van een symbool per knop is een visueel besluit
-(zie de kop van `kaartsymbolen.ts`). Het is als vraag teruggelegd bij orchestrator B en niet geraden.
+Deel a zorgde ervoor dat een primaire symboolknop altijd zijn tekst toont. De primaire knoppen die alleen tekst
+hadden, zijn in deel b niet aangevuld. Het kiezen van een symbool per knop is een visueel besluit (zie de kop van
+`kaartsymbolen.ts`), en het is als vraag teruggelegd bij orchestrator B.
+
+**Deel c (besluit Quinten 24-12-2026, 13:19 UTC):** B195 doet per knop een voorstel, en Quinten beoordeelt elk voorstel
+in `docs/afdrukken/qs8-1064-c/`.
+- 📏 **Het zijn er 41 en niet ongeveer zestig.** De eerste telling las de props met een regex. Een `=>` in `onPress`
+  sloot daar de tag af, zodat een `variant` die erna stond wegviel. De standaardvariant is `secundair`.
+- Dezelfde handeling krijgt overal hetzelfde symbool. De tabel staat in de LEESMIJ van de afdrukken.
+- Zes tekens uit de lijnset mogen nu ook op een knop (`PICTOGRAMKNOP_GLYPHS`): `lifebuoy`, `format-list-checks`,
+  `account-multiple-plus-outline`, `office-building-outline`, `flag-checkered` en `comment-question-outline`.
+- `tests/beloftes/hoofdknop-met-symbool-qs8-1064.test.ts` houdt het zo, en leest met de TypeScript-parser.
+- **Aanname:** wat Quinten per knop afwijst, wordt een ander symbool en geen knop zonder symbool. K54 A zegt dat elke
+  hoofdknop er een draagt.
+
+**Een knop met symbool en tekst is 34 hoog**, net als een knop met alleen tekst. `Pictogramknop` had met tekst geen
+verticale opvulling, en daardoor deed K55 hem met een muis zakken naar 24. 📏 In de build stond "Stuur de link" op 24
+naast "Terug naar inloggen" op 34. Met tekst krijgt hij nu de opvulling van `knopmaat.norm`
+(`tests/render/knophoogte-qs8-1064.test.ts`).
 
 ## K55: 44 voor de dagelijkse handelingen, 32 elders, 24 met een muis
 

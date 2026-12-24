@@ -42,7 +42,7 @@ export default function Uitleg() {
         <Body>{t('onboarding.uitleg.week')}</Body>
       </Card>
 
-      <Button variant="primair" block onPress={() => router.replace('/onboarding/profiel')}>
+      <Button symbool="arrow-right" variant="primair" block onPress={() => router.replace('/onboarding/profiel')}>
         {t('onboarding.verder')}
       </Button>
     </Screen>
