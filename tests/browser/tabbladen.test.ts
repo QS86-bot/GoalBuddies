@@ -308,7 +308,7 @@ describe.skipIf(!meetbaar || pw === null)('twee tabbladen tegelijk gemount', () 
           uitlogger = await context.newPage();
           await uitlogger.goto(`${basis}/profiel`, { waitUntil: 'load' });
         } else {
-          await menu(pagina, 'Profiel').click({ timeout: 10_000 });
+          await menu(pagina, 'Ik').click({ timeout: 10_000 });
         }
         // Sinds QS8-1038 staat Uitloggen onder Account op Profiel: dezelfde weg die een gebruiker loopt.
         await knop(uitlogger, 'Account').click({ timeout: 15_000 });

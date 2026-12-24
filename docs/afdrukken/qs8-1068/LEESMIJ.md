@@ -1,6 +1,6 @@
 # Afdrukken QS8-1068 — expertronde T7
 
-Vóór (`voor/`, `main` op 24-12-2026) en na (`na/`, deze tak). Elk scherm in uiterlijk **B** en **C-baai**, donker en
+Vóór (`voor/`, `main` dab985fd, ná T1 en T6) en na (`na/`, deze tak). Elk scherm in uiterlijk **B** en **C-baai**, donker en
 licht, 390 breed, schaal 2. Gemaakt met `maak-afdrukken.mjs` in deze map: de echte webexport, een nagebootste
 Supabase en verzonnen gegevens. Er ging geen verzoek de machine uit.
 
@@ -17,3 +17,8 @@ Supabase en verzonnen gegevens. Er ging geen verzoek de machine uit.
 
 ⚠️ **De knoppen hebben nog allemaal dezelfde omlijnde vorm.** De gevulde hoofdknop komt met K02 (QS8-1064); deze tak
 geeft de hoofdknop al `variant="primair"` en de tweede knop `variant="stil"`, zodat hij meeverandert zodra K02 landt.
+
+⚠️ **Opnieuw gemaakt na de merge van T1 (QS8-1062, 24-12-2026).** Elk scherm heeft nu de onderbalk van T1, en Vandaag
+staat in drie zones. De lege staat zonder doel staat in "Nu doen". Weekstrook en tellers staan in "Jouw week" (de
+zijkolom); de foutbundel omvat die zijkolom ook, dus `vandaag-fout` toont nog steeds één melding en geen losse
+foutzinnen.

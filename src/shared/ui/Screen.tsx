@@ -1,5 +1,5 @@
 import { usePathname, useRouter, type Href } from 'expo-router';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { t } from '../i18n';
@@ -8,7 +8,7 @@ import { space, useTheme } from '../theme';
 import { Kopregel } from './Kopregel';
 import { Pictogramknop } from './Pictogramknop';
 import { Taakbalk, useTaakbalkVorm } from './Taakbalk';
-import { MAX_INHOUDSBREEDTE, toontTaakbalk } from './tabbladen';
+import { MAX_INHOUDSBREEDTE, MAX_TWEE_KOLOMMEN_BREEDTE, schermindeling, toontTaakbalk } from './tabbladen';
 import { kiesTerug } from './terugkeuze';
 import { Eyebrow, Heading } from './Text';
 
@@ -64,6 +64,11 @@ interface Props {
   readonly kop?: React.ReactNode;
   /** Losse symboolknoppen van dit scherm, naast de titel (QS8-1000, keuze 10). Met een `kop` horen ze daar. */
   readonly acties?: React.ReactNode;
+  /**
+   * K62 (QS8-1062): wat er vanaf 1100 punten breed náást de inhoud staat. Smaller
+   * staat het eronder, in dezelfde volgorde: een zijkolom verdwijnt nooit.
+   */
+  readonly zijkolom?: React.ReactNode;
 }
 
 /**
@@ -100,7 +105,7 @@ function TerugKnop({ naar, label, vast }: Terug) {
   );
 }
 
-export function Screen({ title, eyebrow, children, scroll = true, terug, kop, acties }: Props) {
+export function Screen({ title, eyebrow, children, scroll = true, terug, kop, acties, zijkolom }: Props) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
 
@@ -116,13 +121,17 @@ export function Screen({ title, eyebrow, children, scroll = true, terug, kop, ac
   //    De grendel staat in `tests/beloftes/tabbalk-bovenaan.test.ts`.
   const bovenrand = insets.top;
 
-  // ⚠️ QS8-705: breed staat het menu als kolom naast de inhoud, smal als rij
-  //    erboven. `Screen` weet dat omdat hij de hoogtehouder is; `Taakbalk`
+  // ⚠️ QS8-705 en K01 (QS8-1062): breed staat het menu als kolom naast de inhoud,
+  //    smal als balk eronder. `Screen` weet dat omdat hij de hoogtehouder is; `Taakbalk`
   //    tekent alleen wat hij te zien krijgt. Beide vragen dezelfde functie
   //    (`taakbalkVorm`), dus er is één breekpunt.
   const pad = usePathname();
   const vorm = useTaakbalkVorm();
   const zijkant = toontTaakbalk(pad) && vorm === 'zijkant';
+  // De onderbalk neemt de ruimte onder de veegbalk van het toestel over; anders telt `insets.bottom` dubbel.
+  const onderbalk = toontTaakbalk(pad) && vorm === 'onderrand';
+  const { width } = useWindowDimensions();
+  const twee = zijkolom !== undefined && schermindeling(width) === 'twee';
 
   // ⚠️ `flex: 1` erbij zodra het scherm níét scrollt, en alleen dan. Dit blok is
   //    dan de enige hoogtehouder, en een View zonder flex krimpt in React Native
@@ -131,7 +140,7 @@ export function Screen({ title, eyebrow, children, scroll = true, terug, kop, ac
   //    scroll-variant moet het juist niet flexen: daar bepaalt de inhoud de hoogte
   //    en doet de ScrollView de rest.
   const inhoud = (
-    <View style={[styles.inhoud, scroll ? null : styles.vult]}>
+    <View style={[styles.inhoud, twee ? styles.inhoudTwee : null, scroll ? null : styles.vult]}>
       <View style={styles.kop}>
         {terug === undefined ? null : <TerugKnop {...terug} />}
         {kop ?? (
@@ -141,7 +150,7 @@ export function Screen({ title, eyebrow, children, scroll = true, terug, kop, ac
           </Kopregel>
         )}
       </View>
-      {children}
+      <Kolommen zijkolom={zijkolom}>{children}</Kolommen>
     </View>
   );
 
@@ -153,7 +162,7 @@ export function Screen({ title, eyebrow, children, scroll = true, terug, kop, ac
   //    is en de scroll een laag dieper zit.
   const romp = scroll ? (
     <ScrollView
-      contentContainerStyle={{ paddingBottom: insets.bottom + space.shell * 3 }}
+      contentContainerStyle={{ paddingBottom: (onderbalk ? 0 : insets.bottom) + space.shell * 3 }}
       // Op web is dit de enige manier om een tik buiten een invoerveld het
       // toetsenbord te laten sluiten zonder dat knoppen twee tikken nodig hebben.
       keyboardShouldPersistTaps="handled"
@@ -172,8 +181,33 @@ export function Screen({ title, eyebrow, children, scroll = true, terug, kop, ac
         zijkant ? styles.naastElkaar : null,
       ]}
     >
-      <Taakbalk />
-      {zijkant ? <View style={styles.vult}>{romp}</View> : romp}
+      {zijkant ? <Taakbalk /> : null}
+      {/* ⚠️ Altijd op dezelfde plek in de boom: wisselt de vorm, dan houdt de romp zijn scrollplek. */}
+      <View style={styles.vult}>{romp}</View>
+      {zijkant ? null : <Taakbalk onderruimte={insets.bottom} />}
+    </View>
+  );
+}
+
+/**
+ * Eén kolom, of twee naast elkaar vanaf `TWEE_KOLOMMEN_VANAF` (K62). De zijkolom
+ * staat altijd in de boom: smal staat hij onder de inhoud.
+ */
+function Kolommen({ zijkolom, children }: { readonly zijkolom: React.ReactNode; readonly children: React.ReactNode }) {
+  const { width } = useWindowDimensions();
+  if (zijkolom === undefined) return <>{children}</>;
+  if (schermindeling(width) === 'een') {
+    return (
+      <>
+        {children}
+        {zijkolom}
+      </>
+    );
+  }
+  return (
+    <View style={styles.kolommen}>
+      <View style={styles.kolom}>{children}</View>
+      <View style={styles.kolom}>{zijkolom}</View>
     </View>
   );
 }
@@ -193,6 +227,10 @@ const styles = StyleSheet.create({
     maxWidth: MAX_INHOUDSBREEDTE,
     alignSelf: 'center',
   },
+  // K62: twee kolommen mogen samen breder dan één leeskolom, maar niet onbegrensd.
+  inhoudTwee: { maxWidth: MAX_TWEE_KOLOMMEN_BREEDTE },
+  kolommen: { flexDirection: 'row', alignItems: 'flex-start', gap: space.blokGap + 9 },
+  kolom: { flex: 1, minWidth: 0, gap: space.blokGap + 3 },
   kop: { gap: 3, paddingBottom: 2 },
   terug: {
     alignSelf: 'flex-start',

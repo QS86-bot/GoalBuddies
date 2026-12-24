@@ -40,7 +40,7 @@ describe('de maten van het menu', () => {
 
   it('kiest taakbalkVorm de kolom precies op BREED_VANAF', () => {
     expect(taakbalkVorm(BREED_VANAF)).toBe('zijkant');
-    expect(taakbalkVorm(BREED_VANAF - 1)).toBe('bovenrand');
+    expect(taakbalkVorm(BREED_VANAF - 1)).toBe('onderrand');
   });
 
   it('Screen leest de maximale inhoudsbreedte uit de export', () => {

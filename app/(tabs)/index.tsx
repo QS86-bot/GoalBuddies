@@ -4,29 +4,32 @@ import { useSession } from '@/modules/auth';
 import { useTeBeoordelen } from '@/modules/completions';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { toonDatum } from '@/shared/time';
-import { Foutbundel, Opkomst, Paginakop, Screen, TeBeoordelenKaart } from '@/shared/ui';
+import { Foutbundel, Foutbundelmelding, Opkomst, Paginakop, Screen, TeBeoordelenKaart } from '@/shared/ui';
 import {
   BadgeBlok,
-  Beginschermbanner,
   DagzetBlok,
+  DuwtjeRegel,
   GetuigenisBlok,
   HeldBlok,
+  heldPlek,
+  HuddleBlok,
   KaartenLijst,
+  MeerZone,
   Meldingen,
   NachtuilKaart,
   OpenstaandBlok,
+  Promotiekaart,
   VandaagStandBlok,
   TellersBlok,
   ToevoegKnoppen,
   useVandaag,
   vandaagKop,
-  Vragenlijstkaart,
   WachtendBlok,
   WeekstrookBlok,
+  Zone,
 } from '@/schermen/vandaag';
 import { doelMetAdempauze } from '@/schermen/doel';
 import { PorKaart } from '@/schermen/porren/PorKaart';
-import { Proefplankaart } from '@/schermen/proefplan';
 import { MetProfiel } from '@/schermen/profiel';
 import { useVolgTaal } from '@/shared/i18n/react';
 
@@ -39,10 +42,8 @@ import { useVolgTaal } from '@/shared/i18n/react';
  *    week aan het afronden is.
  *
  * ⚠️ **Dit bestand is alleen nog de samenstelling (QS8-748).** De gegevens staan
- *    in `useVandaag()`, de onderdelen in `src/schermen/vandaag/`. De plekken
- *    waar de weekstrook (QS8-746) en de drie tellers (QS8-747) komen, zijn de
- *    regels vóór `KaartenLijst`: een nieuw blok is hier één regel erbij en geen
- *    verlenging van een functie van 190 regels.
+ *    in `useVandaag()`, de onderdelen in `src/schermen/vandaag/`. Sinds QS8-1062
+ *    drie zones: Nu doen (hoofdkolom), Jouw week en Meer (zijkolom).
  */
 export default function Vandaag() {
   useVolgTaal();
@@ -71,10 +72,13 @@ function VandaagInhoud() {
   const kop = vandaagKop(v, teBeoordelen, () => router.push('/beoordelen'));
 
   return (
+    // K28: de bundel omvat ook de zijkolom (weekstrook, tellers), en de melding staat bovenaan de hoofdkolom.
+    <Foutbundel zin={t('vandaag.deel_mislukt')} losseMelding>
     <Screen
       title={t('vandaag.titel')}
       eyebrow={eyebrow}
       kop={<Paginakop titel={t('vandaag.titel')} eyebrow={eyebrow} {...kop} />}
+      zijkolom={<Zijzones v={v} />}
     >
       {/*
         ⚠️ **Bovenaan het hoofdscherm, en dat is de hele reparatie van QS8-148.**
@@ -92,51 +96,80 @@ function VandaagInhoud() {
            7: het telt voltooiingen die iemand heeft ingediend — een afgeronde
            week — en nooit een gemiste.
       */}
-      <Foutbundel zin={t('vandaag.deel_mislukt')}>
+      <Foutbundelmelding />
       <TeBeoordelenKaart stand={teBeoordelen} onOpen={() => router.push('/beoordelen')} />
 
       <PorKaart />
 
       <MetProfiel>
-        <Beginschermbanner />
-
-        <WeekstrookBlok v={v} />
-
-        <TellersBlok v={v} />
-
-        <Proefplankaart />
-
-        <Vragenlijstkaart />
-
         <Meldingen v={v} />
 
         <NachtuilKaart v={v} />
 
-        <KaartenLijst v={v} />
+        <HeldBlok plek="boven" verschijning={v.verschijning ?? null} vandaag={v.vandaagLokaal} tz={v.profiel?.tz ?? null} />
 
-        <WachtendBlok v={v} onNaarDoel={(goalId) => router.push(`/doel/${goalId}`)} />
+        <Promotiekaart />
 
-        <ToevoegKnoppen onWeekdoel={() => router.push('/doelen')} onOverzicht={() => router.push('/overzicht')} />
+        <NuDoen v={v} />
+      </MetProfiel>
+    </Screen>
+    </Foutbundel>
+  );
+}
 
-        <OpenstaandBlok weekdoelen={v.openstaand} klok={v.klok} onKlaar={v.herlaad} />
+/** De hoofdkolom: wat je nu kunt doen (QS8-1062, K03). */
+function NuDoen({ v }: { readonly v: ReturnType<typeof useVandaag> }) {
+  const router = useRouter();
+
+  return (
+    <Zone kop={t('vandaag.zone_nu')}>
+      <HuddleBlok userId={v.userId} ronde={v.focusRonde} />
+
+      <DuwtjeRegel v={v} />
+
+      <KaartenLijst v={v} />
+
+      <WachtendBlok v={v} onNaarDoel={(goalId) => router.push(`/doel/${goalId}`)} />
+
+      <DagzetBlok userId={v.userId ?? ''} localDate={v.vandaagLokaal} zetten={v.dagzetten} onKlaar={v.herlaad} />
+
+      <ToevoegKnoppen onWeekdoel={() => router.push('/doelen')} onOverzicht={() => router.push('/overzicht')} />
+
+      <OpenstaandBlok weekdoelen={v.openstaand} klok={v.klok} onKlaar={v.herlaad} />
+    </Zone>
+  );
+}
+
+/** Jouw week en Meer: breed naast de hoofdkolom, smal eronder (QS8-1062, K62). */
+function Zijzones({ v }: { readonly v: ReturnType<typeof useVandaag> }) {
+  const router = useRouter();
+  // Zonder profiel zegt de hoofdkolom al wat er aan de hand is (`MetProfiel`).
+  if (v.profiel === null) return null;
+
+  const held = { verschijning: v.verschijning ?? null, vandaag: v.vandaagLokaal, tz: v.profiel.tz };
+  const badges = v.badges ?? [];
+  const getuigenissen = v.getuigenissen ?? [];
+  const meerLeeg =
+    badges.length === 0 && getuigenissen.length === 0 && heldPlek(held.verschijning, held.vandaag, held.tz) !== 'meer';
+
+  return (
+    <>
+      <Zone kop={t('vandaag.zone_week')}>
+        <WeekstrookBlok v={v} />
+
+        <TellersBlok v={v} />
 
         <VandaagStandBlok v={v} onAdempauzeAchteraf={(id, week) => router.push(doelMetAdempauze(id, week))} />
+      </Zone>
 
-        <HeldBlok verschijning={v.verschijning ?? null} vandaag={v.vandaagLokaal} tz={v.profiel?.tz ?? null} />
+      <MeerZone leeg={meerLeeg}>
+        <HeldBlok plek="meer" {...held} />
 
-        <GetuigenisBlok getuigenissen={v.getuigenissen ?? []} />
+        <BadgeBlok badges={badges} />
 
-        <BadgeBlok badges={v.badges ?? []} />
-
-        <DagzetBlok
-          userId={v.userId ?? ''}
-          localDate={v.vandaagLokaal}
-          zetten={v.dagzetten}
-          onKlaar={v.herlaad}
-        />
-      </MetProfiel>
-      </Foutbundel>
-    </Screen>
+        <GetuigenisBlok getuigenissen={getuigenissen} />
+      </MeerZone>
+    </>
   );
 }
 

@@ -37,7 +37,9 @@ describe('App installeren is zichtbaar', () => {
   });
 
   it('beide plekken zijn bereikbaar: de banner op Vandaag, het onderdeel in Instellingen', () => {
-    expect(bron('app/(tabs)/index.tsx')).toMatch(/<Beginschermbanner\b/);
+    // Sinds QS8-1062 gaat de banner via de ene promotieplek van Vandaag.
+    expect(bron('app/(tabs)/index.tsx')).toMatch(/<Promotiekaart\b/);
+    expect(bron('src/schermen/vandaag/Promotiekaart.tsx')).toMatch(/useBeginschermbanner\(\)/);
     expect(bron('src/schermen/instellingen/Instellingenscherm.tsx')).toMatch(/<InstallerenPaneel\b/);
   });
 
