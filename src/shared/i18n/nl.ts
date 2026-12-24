@@ -1103,6 +1103,7 @@ export const nl = {
   'groepen.uitleg_goedkeuren': 'In de meeste groepen bevestigt een buddy je week. Je eigen week bevestigen kan nooit. Je groep kan ook kiezen dat afvinken meteen telt.',
   'groepen.uitleg_link': 'Wat ziet mijn groep?',
   'groepen.aanmaken': 'Groep aanmaken',
+  'groepen.nieuw': 'Nieuwe groep',
   'groepen.heb_code': 'Ik heb een uitnodiging',
   'groepen.ontdekken': 'Een groep vinden om mee te doen',
   'groepen.mensen_zoeken': 'Iemand zoeken op naam',

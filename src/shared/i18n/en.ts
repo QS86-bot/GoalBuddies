@@ -720,6 +720,7 @@ export const en: Record<Sleutel, string> = {
   'groepen.uitleg_goedkeuren': 'In most groups a buddy confirms your week. You can never confirm your own week. A group can also choose to let your check-off count straight away.',
   'groepen.uitleg_link': 'What does my group see?',
   'groepen.aanmaken': 'Create group',
+  'groepen.nieuw': 'New group',
   'groepen.heb_code': 'I have an invite',
   'groepen.ontdekken': 'Find a group to join',
   'groepen.mensen_zoeken': 'Find someone by name',

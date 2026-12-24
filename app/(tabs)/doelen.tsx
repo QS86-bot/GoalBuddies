@@ -116,7 +116,7 @@ export default function Doelen() {
   const vandaag = profiel ? localDateIn(profiel.tz, now()) : null;
 
   return (
-    <Screen title={t('doelen.titel')} kop={<Paginakop titel={t('doelen.titel')} acties={<Doelacties />} />}>
+    <Screen title={t('doelen.titel')} kop={<Paginakop titel={t('doelen.titel')} acties={<Doelacties metNieuw={!(pagina !== undefined && rijen.length === 0)} />} />}>
       {/*
         ⚠️ **Boven de lijst en niet eronder** — QS8-226, punt 2. Hij stond
            onderaan, ónder de paginering: bij drie doelen moest je ervoor
@@ -302,13 +302,24 @@ const styles = StyleSheet.create({
 //    geen wit scherm. Zie `src/shared/ui/TabFout.tsx`.
 export { TabFout as ErrorBoundary } from '@/shared/ui';
 
-/** Naast de paginatitel (QS8-1000): een nieuw doel met de Doelcoach, en een kant-en-klaar doel zoeken. */
-function Doelacties() {
+/**
+ * Naast de paginatitel (QS8-1000): een kant-en-klaar doel zoeken, en de hoofdknop "Nieuw doel" met de Doelcoach.
+ *
+ * ⚠️ **De gevulde hoofdknop van dit scherm** (QS8-1081, besluit Quinten 24-12-2026; K02 één per scherm, K54 met
+ *    "plus"). Hij was hier al als plus-symbool en is dezelfde actie gebleven, nu gevuld en met tekst. In de lege staat
+ *    valt hij weg, want daar draagt `EmptyState` de gevulde knop naar de Doelcoach (K05); twee gevulde knoppen op één
+ *    scherm is precies wat K02 verbiedt. Tijdens laden en na een fout blijft hij staan.
+ */
+function Doelacties({ metNieuw }: { readonly metNieuw: boolean }) {
   const router = useRouter();
   return (
     <Knoppenrij>
       <Pictogramknop glyph="magnify" accessibilityLabel={t('doelen.sjablonen')} onPress={() => router.push('/doel/sjablonen')} />
-      <Pictogramknop glyph="plus" accessibilityLabel={t('doelen.nieuw')} onPress={() => router.push('/doel/plan')} />
+      {metNieuw ? (
+        <Button variant="primair" symbool="plus" onPress={() => router.push('/doel/plan')}>
+          {t('doelen.nieuw')}
+        </Button>
+      ) : null}
     </Knoppenrij>
   );
 }

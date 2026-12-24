@@ -74,11 +74,10 @@ export const RIJEN: readonly Rij[] = [
   { gebied: 'Vandaag', bestand: 'src/schermen/vandaag/WeekdoelKaart.tsx', bevat: "t('bewijsfoto.weghalen')", glyph: 'close' },
   { gebied: 'Vandaag', bestand: 'src/schermen/vandaag/delen.tsx', bevat: "t('vandaag.weekdoel_toevoegen')", glyph: 'plus' },
   { gebied: 'Vandaag', bestand: 'app/beoordelen.tsx', bevat: "t('beoordelen.verversen')", glyph: 'refresh' },
-  { gebied: 'Tabbladen', bestand: 'app/(tabs)/doelen.tsx', bevat: "t('doelen.nieuw')", glyph: 'plus' },
+  // QS8-1081: de plus van Doelen en Groep is de gevulde hoofdknop met tekst geworden; zie het blok onderaan.
   // QS8-1068 (K45): de plusknop van het invoerveld is de tekstknop "Toevoegen" geworden.
   { gebied: 'Tabbladen', bestand: 'app/(tabs)/lijst.tsx', bevat: "t('lijst.deel_knop')", glyph: 'share-variant-outline' },
   { gebied: 'Tabbladen', bestand: 'app/(tabs)/lijst.tsx', bevat: "t('lijst.deel_met_label'", glyph: 'share-variant-outline' },
-  { gebied: 'Tabbladen', bestand: 'app/(tabs)/groep.tsx', bevat: "t('groepen.aanmaken')", glyph: 'plus' },
   { gebied: 'Tabbladen', bestand: 'app/(tabs)/groep.tsx', bevat: "t('groepen.mensen_zoeken')", glyph: 'magnify' },
   // QS8-1038: verhuisd naar het paneel Je voortgang.
   { gebied: 'Profiel', bestand: 'src/schermen/instellingen/ProfielKaarten.tsx', bevat: "t('prestaties.ingang_knop')", glyph: 'trophy-outline' },
@@ -293,3 +292,24 @@ describe('De catalogus (QS8-912)', () => {
     for (const r of RIJEN) expect(lijst, r.glyph).toContain(r.glyph);
   });
 });
+
+/**
+ * QS8-1081 (besluit Quinten 24-12-2026; K02, K54): op Doelen en Groep is de plus de gevulde hoofdknop met tekst, een
+ * `<Button variant="primair" symbool="plus">`. Of hij er precies één keer staat, gevuld en leeg, toetst
+ * `tests/render/een-gevulde-hoofdknop-qs8-1081.test.ts`; dit blok toetst het symbool, dat onder jsdom niet te zien is.
+ */
+describe('De hoofdknop van Doelen en Groep draagt "plus" (QS8-1081)', () => {
+  const knoppen = (bron: string) => bron.match(/<Button\b[^>]*>[\s\S]*?<\/Button>/g) ?? [];
+  for (const [bestand, sleutel] of [
+    ['app/(tabs)/doelen.tsx', "t('doelen.nieuw')"],
+    ['app/(tabs)/groep.tsx', "t('groepen.nieuw')"],
+  ] as const) {
+    it(`${bestand}: ${sleutel} is primair met het symbool plus`, () => {
+      const blok = knoppen(lees(bestand)).filter((b) => b.includes(sleutel));
+      expect(blok, bestand).toHaveLength(1);
+      expect(blok[0]).toContain('variant="primair"');
+      expect(blok[0]).toContain('symbool="plus"');
+    });
+  }
+});
+
