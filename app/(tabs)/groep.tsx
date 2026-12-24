@@ -151,8 +151,10 @@ function Sectie({ sectie, signalen }: { readonly sectie: Groepsectie; readonly s
 /**
  * De symboolknoppen naast de paginatitel — QS8-1000.
  *
- * ⚠️ Groep maken is weg alleen als de lijst geladen is en leeg: dan staat hij in de lege staat. Tijdens laden en bij een
- *    fout blijft hij staan. De klassementen staan er alleen als er een groep is; of er klassementen zijn bepaalt de
+ * ⚠️ **"Nieuwe groep" is de gevulde hoofdknop van dit scherm** (QS8-1081, besluit Quinten 24-12-2026; K02 één per
+ *    scherm, K54 met "plus"). Hij was hier al als plus-symbool en is dezelfde actie gebleven, nu gevuld en met tekst.
+ *    Hij is weg alleen als de lijst geladen is en leeg: dan draagt de lege staat de gevulde knop "Groep aanmaken"
+ *    (K05), en twee gevulde knoppen op één scherm is wat K02 verbiedt. Tijdens laden en bij een fout blijft hij staan. De klassementen staan er alleen als er een groep is; of er klassementen zijn bepaalt de
  *    database, niet dit scherm. Mensen zoeken (QS8-231) blijft de derde weg naar binnen.
  */
 function Kopacties({ toonAanmaken, toonKlassementen }: { readonly toonAanmaken: boolean; readonly toonKlassementen: boolean }) {
@@ -161,7 +163,11 @@ function Kopacties({ toonAanmaken, toonKlassementen }: { readonly toonAanmaken: 
     <Knoppenrij>
       {toonKlassementen ? <AlleKlassementenKnop /> : null}
       <Pictogramknop glyph="magnify" accessibilityLabel={t('groepen.mensen_zoeken')} onPress={() => router.push('/mensen/zoek')} />
-      {toonAanmaken ? <Pictogramknop glyph="plus" accessibilityLabel={t('groepen.aanmaken')} onPress={() => router.push('/groep/nieuw')} /> : null}
+      {toonAanmaken ? (
+        <Button variant="primair" symbool="plus" onPress={() => router.push('/groep/nieuw')}>
+          {t('groepen.nieuw')}
+        </Button>
+      ) : null}
     </Knoppenrij>
   );
 }
