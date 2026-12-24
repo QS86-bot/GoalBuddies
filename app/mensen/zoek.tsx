@@ -24,6 +24,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { type GevondenPersoon, termIsLangGenoeg, zoekMensen, ZOEKTERM_MIN } from '@/modules/buddies';
+import { BlokkeerKnop } from '@/schermen/profiel';
 import { t } from '@/shared/i18n';
 import { space } from '@/shared/theme';
 import {
@@ -92,6 +93,8 @@ function Gevonden({ personen, meer, opMeer }: {
             <Avatar name={persoon.naam} url={persoon.avatarUrl} />
             <Subheading>{persoon.naam}</Subheading>
           </View>
+          {/* QS8-1075: blokkeren vóór een koppeling. De id staat al op de kaart; er komt niets nieuws in beeld. */}
+          <BlokkeerKnop userId={persoon.userId} naam={persoon.naam} />
         </Card>
       ))}
       {meer ? <Button symbool="chevron-down" onPress={opMeer}>{t('mensen.meer')}</Button> : null}
