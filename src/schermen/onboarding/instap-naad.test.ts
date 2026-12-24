@@ -29,10 +29,11 @@ import { useInstapwacht } from './useInstapwacht';
  *
  * ⚠️ **Wat hier getoetst wordt is het geheel, niet een onderdeel.** `instapNa()` kan
  *    kloppen, de wacht kan kloppen en de routewacht kan kloppen, terwijl de gebruiker
- *    toch eerst op de vragenlijst en dan op de groep belandt. 📏 Dat is gemeten op de
- *    web-export met alleen QS8-793: `/onboarding/vragenlijst` en 0,1 s later
- *    `/groep/…`. Per geval legt deze test vast wélke bestemmingen de routewacht gaf en
- *    wélke navigaties de instapwacht deed, en dus of de vragenlijst ooit in beeld kwam.
+ *    toch eerst op een eigen scherm en dan op de groep belandt. 📏 Dat is gemeten op de
+ *    web-export met alleen QS8-793 (toen naar de vragenlijst, en 0,1 s later
+ *    `/groep/…`). Per geval legt deze test vast wélke bestemmingen de routewacht gaf en
+ *    wélke navigaties de instapwacht deed. Sinds K04 (QS8-1063) is de eigen bestemming
+ *    het eerste doel of een meegenomen proefplan.
  *
  * ⚠️ Echt: `ProfielProvider`, `useRoutebestemming()`, `useInstapwacht()`,
  *    `afrondenMetInstap()`, de opslag (`pending.ts` van buddies en organisaties) en
@@ -56,6 +57,9 @@ const mocks = vi.hoisted(() => ({
   profiel: null as unknown,
   opslag: new Map<string, string>(),
   neemDeel: [] as string[],
+  proefplan: null as unknown,
+  proefplanFaalt: false,
+  proefplanGelezen: 0,
 }));
 
 vi.mock('@react-native-async-storage/async-storage', () => ({
@@ -96,11 +100,24 @@ vi.mock('@/modules/buddies/api', async () => {
   };
 });
 
+vi.mock('@/modules/goals', async () => {
+  const echt = await vi.importActual<typeof import('@/modules/goals')>('@/modules/goals');
+  return {
+    ...echt,
+    fetchMijnProefplan: async () => {
+      mocks.proefplanGelezen++;
+      if (mocks.proefplanFaalt) throw new Error('netwerk');
+      return mocks.proefplan;
+    },
+  };
+});
+
 vi.mock('@/lib/observability', () => ({ reportError: () => undefined }));
 
-function profiel(onboarded: boolean): Profiel {
+function profiel(onboarded: boolean, wilEigenDoel = true): Profiel {
   return {
     id: GEBRUIKER,
+    wants_own_goal: wilEigenDoel,
     display_name: 'Nina',
     onboarded_at: onboarded ? '2026-11-23T07:00:00Z' : null,
     locale: null,
@@ -134,18 +151,21 @@ async function render() {
 }
 
 /** Klaar op het profiel: wat `app/onboarding/profiel.tsx` na `rondOnboardingAf()` doet. */
-async function klaar() {
-  mocks.profiel = profiel(true);
-  await act(async () => afrondenMetInstap(profiel(true), gezien.context.zetAfgerondProfiel));
+async function klaar(wilEigenDoel = true) {
+  mocks.profiel = profiel(true, wilEigenDoel);
+  await act(async () => afrondenMetInstap(profiel(true, wilEigenDoel), gezien.context.zetAfgerondProfiel));
   for (let i = 0; i < 5; i++) await act(async () => {});
 }
 
-/** Wat de gebruiker te zien kreeg: kwam de vragenlijst in beeld, en waar eindigde hij? */
+/**
+ * Wat de gebruiker te zien kreeg: stuurde de routewacht zelf naar een eerste doel of
+ * proefplan, en waar eindigde hij?
+ */
 function uitkomst() {
   return {
-    vragenlijst: bestemmingen.includes('/onboarding/vragenlijst'),
+    eigen: bestemmingen.filter((b) => b === '/doel/plan' || b === '/doel/proefplan').at(-1) ?? null,
     laatsteNavigatie: navigaties[navigaties.length - 1] ?? null,
-    vlag: gezien.context.netAfgerond,
+    naAfronden: gezien.context.naAfronden,
   };
 }
 
@@ -157,6 +177,9 @@ beforeEach(async () => {
   bestemmingen = [];
   navigaties = [];
   onstabiel = false;
+  mocks.proefplan = null;
+  mocks.proefplanFaalt = false;
+  mocks.proefplanGelezen = 0;
   root = createRoot(document.createElement('div'));
 });
 
@@ -169,12 +192,55 @@ afterAll(() => {
   delete (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT;
 });
 
+const NAAR_PLAN = { eigen: '/doel/plan', laatsteNavigatie: null, naAfronden: '/doel/plan' };
+
 describe('na Klaar op het profiel — QS8-805', () => {
-  it('een gewone aanmelding gaat naar de vragenlijst, en de instapwacht doet niets', async () => {
+  it('een gewone aanmelding gaat naar het eerste doel, en de instapwacht doet niets', async () => {
     await render();
     await klaar();
 
-    expect(uitkomst()).toEqual({ vragenlijst: true, laatsteNavigatie: null, vlag: true });
+    expect(uitkomst()).toEqual(NAAR_PLAN);
+    expect(bestemmingen).not.toContain('/onboarding/vragenlijst');
+  });
+
+  it('wie een proefplan meebracht, gaat naar /doel/proefplan', async () => {
+    mocks.proefplan = { id: 'p', invoer: {}, verlooptOp: '2026-12-31T00:00:00Z' };
+    await render();
+    await klaar();
+
+    expect(uitkomst()).toEqual({
+      eigen: '/doel/proefplan',
+      laatsteNavigatie: null,
+      naAfronden: '/doel/proefplan',
+    });
+  });
+
+  it('mislukt het lezen van het proefplan, dan gewoon naar het eerste doel', async () => {
+    mocks.proefplanFaalt = true;
+    await render();
+    await klaar();
+
+    expect(uitkomst()).toEqual(NAAR_PLAN);
+  });
+
+  it('wie alleen komt helpen, gaat naar Vandaag en het proefplan wordt niet gelezen', async () => {
+    mocks.proefplan = { id: 'p', invoer: {}, verlooptOp: '2026-12-31T00:00:00Z' };
+    await render();
+    await klaar(false);
+
+    expect(uitkomst()).toEqual({ eigen: null, laatsteNavigatie: null, naAfronden: null });
+    expect(bestemmingen[bestemmingen.length - 1]).toBe('/');
+    expect(mocks.proefplanGelezen).toBe(0);
+  });
+
+  it('een instap gaat voor een meegenomen proefplan', async () => {
+    mocks.proefplan = { id: 'p', invoer: {}, verlooptOp: '2026-12-31T00:00:00Z' };
+    await bewaarOpenstaandeUitnodiging(CODE, null);
+    await render();
+    await klaar();
+
+    expect(uitkomst()).toEqual({ eigen: null, laatsteNavigatie: `/uitnodiging/${CODE}`, naAfronden: null });
+    expect(mocks.proefplanGelezen).toBe(0);
   });
 
   // ⚠️ QS8-964: toetreden is een tik op het scherm. De wacht toont alleen, ook bij een
@@ -188,20 +254,20 @@ describe('na Klaar op het profiel — QS8-805', () => {
     await render();
     await klaar();
 
-    expect(uitkomst()).toEqual({ vragenlijst: false, laatsteNavigatie: pad, vlag: false });
+    expect(uitkomst()).toEqual({ eigen: null, laatsteNavigatie: pad, naAfronden: null });
     expect(mocks.neemDeel).toEqual([]);
     expect((await openstaandeUitnodiging()) !== null).toBe(blijft);
   });
 
-  it('een werkcode gaat naar het lid-worden-scherm, nooit naar de vragenlijst', async () => {
+  it('een werkcode gaat naar het lid-worden-scherm, niet naar een eerste doel', async () => {
     expect(await bewaarWerkcode(WERKCODE)).toBe(true);
     await render();
     await klaar();
 
     expect(uitkomst()).toEqual({
-      vragenlijst: false,
+      eigen: null,
       laatsteNavigatie: `/organisatie/deelnemen?code=${WERKCODE}`,
-      vlag: false,
+      naAfronden: null,
     });
   });
 
@@ -232,7 +298,7 @@ describe('na Klaar op het profiel — QS8-805', () => {
     await render();
     await klaar();
 
-    expect(uitkomst()).toEqual({ vragenlijst: false, laatsteNavigatie: `/groep/${GROEP}`, vlag: false });
+    expect(uitkomst()).toEqual({ eigen: null, laatsteNavigatie: `/groep/${GROEP}`, naAfronden: null });
     expect(await toegetredenGroep(GEBRUIKER)).toBeNull();
     expect(mocks.neemDeel).toEqual([]);
   });
@@ -242,7 +308,7 @@ describe('na Klaar op het profiel — QS8-805', () => {
     await render();
     await klaar();
 
-    expect(uitkomst()).toEqual({ vragenlijst: true, laatsteNavigatie: null, vlag: true });
+    expect(uitkomst()).toEqual(NAAR_PLAN);
   });
 
   it('een toegetreden groep van meer dan 24 uur geleden telt niet: gewone aanmelding', async () => {
@@ -252,7 +318,7 @@ describe('na Klaar op het profiel — QS8-805', () => {
     await render();
     await klaar();
 
-    expect(uitkomst()).toEqual({ vragenlijst: true, laatsteNavigatie: null, vlag: true });
+    expect(uitkomst()).toEqual(NAAR_PLAN);
   });
 
   /** Een nieuwe effectronde mag de gebruiker niet terugsturen naar het scherm dat hij verliet. */

@@ -11,7 +11,9 @@ const lees = (p: string) => readFileSync(p, 'utf8');
 
 describe('de werkcode-keten', () => {
   it('het aanmeldscherm onthoudt de code', () => {
-    expect(lees('app/aanmelden.tsx')).toContain('bewaarWerkcode(');
+    // Sinds QS8-1063 (K11) staat de werkroute achter een link, in een eigen component.
+    expect(lees('src/schermen/aanmelden/Werkingang.tsx')).toContain('bewaarWerkcode(');
+    expect(lees('app/aanmelden.tsx')).toMatch(/<Werkingang \/>/);
   });
 
   /**

@@ -106,14 +106,16 @@ describe('wat de server na een deploy moet zeggen', () => {
     { pad: '/sw.js', status: 200, contentType: 'application/javascript; charset=utf-8' },
     // QS8-916: zonder de lijst installeert de worker de app-schil niet.
     { pad: '/sw-lijst.json', status: 200, contentType: 'application/json' },
+    // QS8-1063: het beeld van het linkvoorbeeld.
+    { pad: '/linkvoorbeeld.png', status: 200, contentType: 'image/png' },
   ];
 
-  it('drie keer 200 met het juiste type is goed', () => {
+  it('elk pad 200 met het juiste type is goed', () => {
     expect(beoordeelAntwoorden(goed)).toEqual([]);
   });
 
   it('een 404 op de servicewormer', () => {
-    const fouten = beoordeelAntwoorden([goed[0]!, { pad: '/sw.js', status: 404 }, goed[2]!]);
+    const fouten = beoordeelAntwoorden([goed[0]!, { pad: '/sw.js', status: 404 }, goed[2]!, goed[3]!]);
 
     expect(fouten).toEqual(['/sw.js gaf 404 in plaats van 200.']);
   });
@@ -126,6 +128,7 @@ describe('wat de server na een deploy moet zeggen', () => {
       goed[0]!,
       { pad: '/sw.js', status: 200, contentType: 'application/octet-stream' },
       goed[2]!,
+      goed[3]!,
     ]);
 
     expect(fouten).toHaveLength(1);
@@ -135,11 +138,11 @@ describe('wat de server na een deploy moet zeggen', () => {
   it('een pad dat helemaal niet opgevraagd is, telt als fout', () => {
     // Anders bewijst een lege lijst "alles goed", en dat is de vorm van een
     // controle die nul meldt omdat hij nergens keek.
-    expect(beoordeelAntwoorden([])).toHaveLength(3);
+    expect(beoordeelAntwoorden([])).toHaveLength(4);
   });
 
   it('een lijst die de SPA-terugval als HTML gaf, telt als fout', () => {
-    const fouten = beoordeelAntwoorden([goed[0]!, goed[1]!, { pad: '/sw-lijst.json', status: 200, contentType: 'text/html' }]);
+    const fouten = beoordeelAntwoorden([goed[0]!, goed[1]!, { pad: '/sw-lijst.json', status: 200, contentType: 'text/html' }, goed[3]!]);
     expect(fouten).toHaveLength(1);
     expect(fouten[0]).toContain('/sw-lijst.json');
   });
