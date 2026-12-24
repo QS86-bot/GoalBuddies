@@ -169,7 +169,10 @@ function knopStijl(o: {
       borderWidth: knopmaat.norm.borderWidth,
       minHeight: minimum ?? GLYPHGROOTTE + 12,
       minWidth: minimum ?? GLYPHGROOTTE + 12,
-      ...(o.metTekst ? { paddingHorizontal: knopmaat.norm.paddingHorizontal, gap: 8, flexDirection: 'row' as const } : {}),
+      // Met tekst even hoog als een tekstknop: de opvulling van `knopmaat.norm`, niet alleen een ondergrens (QS8-1064).
+      ...(o.metTekst
+        ? { paddingVertical: knopmaat.norm.paddingVertical, paddingHorizontal: knopmaat.norm.paddingHorizontal, gap: 8, flexDirection: 'row' as const }
+        : {}),
       ...(o.block ? { alignSelf: 'stretch' as const } : {}),
       backgroundColor: o.actief ? kleur.achtergrondActief : kleur.achtergrond,
       borderColor: o.actief || o.pressed ? kleur.randActief : kleur.rand,

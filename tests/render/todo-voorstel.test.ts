@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderScherm, ruimAllesOp } from './scherm';
 
@@ -56,6 +56,12 @@ const VOORSTEL = {
 /** Wat de database achtereenvolgens antwoordt op `neem_todo_voorstel()`; het laatste blijft gelden. */
 let neem: unknown[];
 let aanvraag: unknown;
+
+// Het scherm laadt één keer vooraf, met een eigen limiet: de limiet van een toets meet de toets en niet de eerste import.
+// 📏 In de volle suite liep de eerste toets hier over zijn 5 s heen (QS8-1064; zelfde vorm als adempauze-achteraf).
+beforeAll(async () => {
+  await import('../../app/(tabs)/lijst');
+}, 60_000);
 
 beforeEach(() => {
   vi.resetModules();
