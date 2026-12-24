@@ -82,6 +82,26 @@ export const BREED_VANAF = 900;
 export const MENU_KOLOMBREEDTE = 220;
 export const MAX_INHOUDSBREEDTE = 620;
 
+/**
+ * K62 (QS8-1062, besluit Quinten 24-12-2026): vanaf 1100 punten breed krijgt een
+ * scherm met een zijkolom twee kolommen. Daaronder staat de zijkolom ónder de
+ * inhoud, zodat er op een smal scherm niets verdwijnt.
+ *
+ * ⚠️ Een eigen drempel naast `BREED_VANAF` en geen afgeleide: bij 900 is er naast
+ *    de menukolom maar 680 punten, en twee kolommen van 330 dragen een weekdoel
+ *    met vloer en plafond niet.
+ */
+export const TWEE_KOLOMMEN_VANAF = 1100;
+
+/** De grootste breedte van de inhoud met twee kolommen, zodat regels leesbaar blijven. */
+export const MAX_TWEE_KOLOMMEN_BREEDTE = 1080;
+
+export type Schermindeling = 'een' | 'twee';
+
+export function schermindeling(breedte: number): Schermindeling {
+  return breedte >= TWEE_KOLOMMEN_VANAF ? 'twee' : 'een';
+}
+
 export type Taakbalkvorm = 'zijkant' | 'bovenrand';
 
 /** Kolom links op een breed scherm, anders dezelfde kolom gestapeld bovenaan. */
