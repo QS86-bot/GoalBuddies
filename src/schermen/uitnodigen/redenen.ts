@@ -34,6 +34,7 @@ export function antwoordMelding(reden: AntwoordReden): string {
     group_full: t('groep.vol'),
     too_many_groups: t('groep.te_veel_groepen'),
     unknown_decision: t('groepsuitnodiging.antwoord_mislukt'),
+    naam_ontbreekt: t('naam.eerst_kiezen'),
     mislukt: t('groepsuitnodiging.antwoord_mislukt'),
   };
   return teksten[reden];

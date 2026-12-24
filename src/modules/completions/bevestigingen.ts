@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import { reportError } from '../../lib/observability';
 import { supabase } from '../../lib/supabase';
+import { toonNaam } from '../../shared/naam';
 import { metGetekendeAvatars } from '../auth/avatar';
 
 /**
@@ -17,7 +18,10 @@ export const BEVESTIGINGEN_PER_VERZOEK = 20;
 
 export interface Bevestiging {
   readonly weeklyGoalId: string;
-  /** `null` als de beoordelaar zijn account verwijderd heeft; dan is de zin ook gewist. */
+  /**
+   * `null` als de beoordelaar zijn account verwijderd heeft; dan is de zin ook gewist. Een beoordelaar die er nog is
+   * maar (nog) geen naam heeft, heet "Nog geen naam" (QS8-1074, `beoordelaar_bestaat` uit 0447).
+   */
   readonly naam: string | null;
   /** Ondertekende URL, of `null`. */
   readonly avatarUrl: string | null;
@@ -32,6 +36,8 @@ const rijenSchema = z.array(
     avatar_url: z.string().nullable(),
     zin: z.string().nullable(),
     bevestigd_op: z.string(),
+    // 0447 (batch R4b, B1). Ontbreekt hij (een server vóór 0447), dan `false`: daar is `null` altijd een oud-lid.
+    beoordelaar_bestaat: z.boolean().optional().default(false),
   }),
 );
 
@@ -62,7 +68,7 @@ export async function fetchBevestigingen(weekdoelIds: readonly string[]): Promis
   const getekend = await metGetekendeAvatars(rijen.data, 'avatar_url');
   return getekend.map((rij) => ({
     weeklyGoalId: rij.weekly_goal_id,
-    naam: rij.naam,
+    naam: rij.naam ?? (rij.beoordelaar_bestaat ? toonNaam(null) : null),
     avatarUrl: rij.avatar_url,
     zin: rij.zin,
     bevestigdOp: rij.bevestigd_op,

@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { fetchBevestigingen } from '../completions/bevestigingen';
 import { fetchGroepskaartSignalen } from './groepskaart';
 import { fetchMijnPorantwoorden } from './porantwoord';
-import { fetchMijnGroepsuitnodigingen } from './profiel-uitnodiging';
+import { beantwoordGroepsuitnodiging, fetchMijnGroepsuitnodigingen } from './profiel-uitnodiging';
 
 const rpc = vi.fn();
 const reportError = vi.fn();
@@ -22,8 +23,12 @@ vi.mock('../auth/avatar', () => ({
  * de groepskaart verloor haar gezichten, de gever zag geen enkel antwoord op zijn porren, en de lijst met uitnodigingen
  * werd een laadfout. De belofte is die van QS8-1074: zo iemand heet "Nog geen naam", en de rest blijft staan.
  *
+ * Sinds de security-review van de batch ook B1 en B2: een beoordelaar zonder naam is geen oud-lid
+ * (`beoordelaar_bestaat`, 0447), en wie zonder naam een uitnodiging aanneemt, hoort dat hij eerst een naam kiest.
+ *
  * ⚠️ Ijking (24-12-2026, met de hand): `.nullable()` per schema weggehaald → telkens alleen de toets van dát schema
- *    valt om.
+ *    valt om; `rij.beoordelaar_bestaat ?` weggehaald → de toets van B1 valt om; de regel met `naam_ontbreekt` weg →
+ *    de toets van B2 valt om.
  */
 describe('een lid zonder naam in de sociale lus (batch R4b)', () => {
   beforeEach(() => {
@@ -70,5 +75,27 @@ describe('een lid zonder naam in de sociale lus (batch R4b)', () => {
     });
     const uit = await fetchMijnGroepsuitnodigingen();
     expect(uit.map((u) => u.uitnodigerVoornaam)).toEqual(['Nog geen naam']);
+  });
+
+  it('noemt een beoordelaar zonder naam niet een oud-lid (B1)', async () => {
+    const rij = { weekly_goal_id: 'w1', avatar_url: null, zin: null, bevestigd_op: '2026-12-24T10:00:00Z' };
+    rpc.mockResolvedValue({
+      data: [
+        { ...rij, naam: null, beoordelaar_bestaat: true },
+        { ...rij, naam: null, beoordelaar_bestaat: false },
+        // Een server vóór 0447 stuurt de vlag niet mee; daar is null altijd een oud-lid.
+        { ...rij, naam: null },
+      ],
+      error: null,
+    });
+    const uit = await fetchBevestigingen(['w1']);
+    expect(uit.map((b) => b.naam)).toEqual(['Nog geen naam', null, null]);
+    expect(reportError).not.toHaveBeenCalled();
+  });
+
+  it('zegt bij een uitnodiging zonder naam dat er eerst een naam moet komen, zonder storing (B2)', async () => {
+    rpc.mockResolvedValue({ data: null, error: { message: 'naam_ontbreekt', code: 'P0001' } });
+    expect(await beantwoordGroepsuitnodiging('i1', true)).toEqual({ ok: false, reden: 'naam_ontbreekt' });
+    expect(reportError).not.toHaveBeenCalled();
   });
 });

@@ -40,6 +40,7 @@ export type AntwoordReden =
   | 'group_full'
   | 'too_many_groups'
   | 'unknown_decision'
+  | 'naam_ontbreekt'
   | 'mislukt';
 
 export type UitnodigUitkomst = { readonly ok: true } | { readonly ok: false; readonly reden: UitnodigReden };
@@ -156,6 +157,9 @@ export async function fetchMijnGroepsuitnodigingen(): Promise<readonly Groepsuit
 
 export async function beantwoordGroepsuitnodiging(id: string, ja: boolean): Promise<AntwoordUitkomst> {
   const antwoord = await rpcDb().rpc('beantwoord_groepsuitnodiging', { p_id: id, p_ja: ja });
+  // ⚠️ QS8-1074 (0447): zonder naam weigert de trigger op `group_members` het lidmaatschap met een uitzondering en
+  //    niet met een `reason`. Dat is een stap die ontbreekt en geen storing (security-review batch R4b, B2).
+  if (antwoord.error?.message === 'naam_ontbreekt') return { ok: false, reden: 'naam_ontbreekt' };
   const uit = lees('buddies.beantwoordGroepsuitnodiging', antwoordSchema, antwoord);
   if (uit === null) return { ok: false, reden: 'mislukt' };
   return uit.ok ? { ok: true, groupId: uit.group_id ?? null } : { ok: false, reden: uit.reason };

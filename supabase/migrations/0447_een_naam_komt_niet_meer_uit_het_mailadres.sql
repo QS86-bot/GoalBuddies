@@ -29,6 +29,7 @@
 --   4. `handle_new_user()` opnieuw uit 0291 en `vorm_buddygroepen()` opnieuw uit 0368, ongewijzigd;
 --      `groepsuitdaging()` uit 0436, `vraag_lidmaatschap_aan()` uit 0145 en
 --      `beslis_lidmaatschapsverzoek()` uit 0317, `word_organisatielid()` uit 0316 en `maak_organisatie()` uit 0337 (stap 8, 9 en 10).
+--   5. `bevestigingen_van_mijn_weken()` opnieuw uit 0439, met haar `revoke` en `grant` (stap 11).
 --
 -- ---------------------------------------------------------------------------
 -- Waar dit vandaan komt
@@ -875,3 +876,59 @@ begin
   return jsonb_build_object('ok', true, 'organization_id', v_id);
 end;
 $function$;
+
+-- ---------------------------------------------------------------------------
+-- 11. Wie je week bevestigde, bestaat ook zonder naam (security-review batch R4b, B1)
+-- ---------------------------------------------------------------------------
+-- `bevestigingen_van_mijn_weken()` (0439, QS8-1065) gaf `naam = null` alleen voor een beoordelaar die zijn
+-- account verwijderd had, en de app toonde dan "Een oud-lid". Sinds stap 3 hierboven kan een beoordelaar die er
+-- nog is ook `null` als naam hebben, en dan zei de kaart dat iemand vertrokken was die nog in je groep zit, met
+-- zijn gezicht en zin erbij. Zelfde klasse en zelfde vorm als `schrijver_bestaat` in stap 8: een boolean, geen
+-- naam. Het lichaam is een kopie van 0439 met één kolom erbij; `drop` omdat `or replace` het returntype niet
+-- kan wijzigen. ROLLBACK: deze functie opnieuw uit 0439, ongewijzigd, met haar `revoke` en `grant`.
+drop function if exists public.bevestigingen_van_mijn_weken(uuid[]);
+create or replace function public.bevestigingen_van_mijn_weken(p_weekly_goal_ids uuid[])
+returns table (weekly_goal_id uuid, naam text, avatar_url text, zin text, bevestigd_op timestamptz,
+               beoordelaar_bestaat boolean)
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select r.weekly_goal_id, r.naam, r.avatar_url, r.zin, r.bevestigd_op, r.beoordelaar_bestaat
+  from (
+    select c.weekly_goal_id,
+           p.display_name as naam,
+           p.avatar_url,
+           -- In een groep die vindbaar is of was, gaat de zin niet mee: een onbekende zou je
+           -- elke week een briefje kunnen sturen dat niemand anders ziet en dat je niet kunt
+           -- melden (security-review 24-12, open bij Quinten). De naam blijft.
+           case when g.ooit_vindbaar then null else a.comment end as zin,
+           a.created_at   as bevestigd_op,
+           a.approver_id is not null as beoordelaar_bestaat,
+           a.id,
+           row_number() over (partition by c.weekly_goal_id order by a.created_at, a.id) as nr
+    from completions c
+    join weekly_goals w         on w.id = c.weekly_goal_id
+    join completion_approvals a on a.completion_id = c.id
+    join groups g               on g.id = a.group_id
+    left join profiles p        on p.id = a.approver_id
+    where (select auth.uid()) is not null
+      -- Een tweedimensionale array zou de slice hieronder omzeilen.
+      and coalesce(array_ndims(p_weekly_goal_ids), 1) = 1
+      and c.weekly_goal_id = any (p_weekly_goal_ids[1:20])
+      and c.superseded_by is null
+      and w.status = 'approved'
+      and a.subject_id = (select auth.uid())
+      and a.status = 'approved'
+      and not exists (select 1 from approval_withdrawals x where x.approval_id = a.id)
+      and not exists (select 1 from user_blocks b
+                      where b.blocker_id = a.subject_id
+                        and b.blocked_id = a.approver_id)
+  ) r
+  where r.nr <= 5
+  order by r.weekly_goal_id, r.bevestigd_op, r.id;
+$$;
+
+revoke all on function public.bevestigingen_van_mijn_weken(uuid[]) from public, anon, authenticated;
+grant execute on function public.bevestigingen_van_mijn_weken(uuid[]) to authenticated;
