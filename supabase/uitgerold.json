@@ -1,8 +1,8 @@
 {
   "$toelichting": "De migratiestand van het productieproject, geschreven door `npm run register:controle` (dat is de kant die de service-role-key heeft). Met de hand bijwerken mag, maar dan meet je het ook echt — zie docs/decisions/2026-09-17-de-uitrolstand-is-een-gegeven-en-geen-alinea.md.",
   "project": "wehgocadxehottiiyvsc",
-  "hoogste": "0431",
-  "registerrijen": 434,
-  "gemeten": "2026-12-23",
-  "bron": "E2 ronde 2 door orchestrator U (cloud, 23-12, besluit Quinten: migraties per script via de Management API, met logisch afschrift vooraf); gemeten via de MCP, alleen-lezend: max(version)=0431, count(*)=434 in supabase_migrations.schema_migrations (23-12 ~20:19 UTC)"
+  "hoogste": "0438",
+  "registerrijen": 441,
+  "gemeten": "2026-12-24",
+  "bron": "E2 ronde 3 door orchestrator U (cloud, 24-12, akkoord Quinten via MC: uitrollen bij groen, logisch afschrift van goals als back-up vóór 0433); migraties per script via de Management API, elk in één transactie met hun registerregel; gemeten alleen-lezend: max(version)=0438, count(*)=441 in supabase_migrations.schema_migrations (24-12 ~08:07 UTC)"
 }
