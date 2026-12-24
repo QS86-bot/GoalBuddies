@@ -138,6 +138,20 @@ export function lopendeWeekbelofte<C extends AanbodCommitment>(beloftes: readonl
 }
 
 /**
+ * Waarom het blok Straf geen formulier toont naast een weekbelofte, of `null` — QS8-1060.
+ *
+ * ⚠️ **Dezelfde twee standen als de weigering in 0314**: een weekbelofte op `set` of `due`. Elke stand
+ *    heeft een eigen zin (besluiten Quinten, 23 en 24-12-2026). `due` gaat voor: staat er ook een
+ *    lopende, dan is "zodra die week voorbij is" niet waar, want de verschuldigde houdt het dan nog tegen.
+ */
+export function strafNaastBelofte(
+  beloftes: readonly AanbodCommitment[],
+): 'straf.na_de_belofte' | 'straf.belofte_nog_open' | null {
+  if (beloftes.some((c) => isWeekbelofte(c) && c.status === 'due')) return 'straf.belofte_nog_open';
+  return lopendeWeekbelofte(beloftes) === undefined ? null : 'straf.na_de_belofte';
+}
+
+/**
  * De nieuwste belofte van dit doel, als die beslist is (`due` of `cancelled`) — QS8-815.
  *
  * ⚠️ **Alleen de nieuwste beslissing telt** (besluit Quinten 23-11, V2 = A). Loopt

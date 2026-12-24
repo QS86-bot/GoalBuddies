@@ -2137,6 +2137,8 @@ export const en: Record<Sleutel, string> = {
     'The week of this promise is over. At the next round the app checks whether you kept it; ' +
     'until then you can still withdraw it.',
   'belofte.vorige_kop': 'Your promise from a previous week',
+  'straf.belofte_nog_open':
+    "Your weekly promise on this goal isn't settled yet. You can set a penalty once it's wrapped up.",
   'straf.na_de_belofte':
     'A weekly promise is running on this goal. You can set a penalty once that week is over.',
   'straf.belofte_loopt': 'This goal has a weekly promise running. While it runs, you cannot add a penalty.',

@@ -51,7 +51,7 @@ import {
   GEEN_STRAFKEUZES,
   type StrafGroep,
   isDoelstraf,
-  lopendeWeekbelofte,
+  strafNaastBelofte,
   isOpenstaand,
   magStrafVastleggen,
   spoorLabels,
@@ -1407,13 +1407,14 @@ export function Straf({
     );
   }
 
-  // QS8-1060: naast een lopende weekbelofte weigert de database een straf (0314). Tekst: besluit A van
-  //    Quinten, 23-12-2026. Zichtbaar en niet achter de uitlegknop, want dit vervangt het formulier.
-  if (lopendeWeekbelofte(commitments) !== undefined) {
+  // QS8-1060: naast een lopende of verschuldigde weekbelofte weigert de database een straf (0314).
+  //    Zichtbaar en niet achter de uitlegknop, want deze zin vervangt het formulier.
+  const naastBelofte = strafNaastBelofte(commitments);
+  if (naastBelofte !== null) {
     return (
       <Card nested>
         <Sectie symbool="straf" kop={t('straf.kop')} />
-        <Body>{t('straf.na_de_belofte')}</Body>
+        <Body>{t(naastBelofte)}</Body>
       </Card>
     );
   }

@@ -7,15 +7,16 @@ import { t } from '@/shared/i18n';
 import { renderScherm, ruimAllesOp } from './scherm';
 
 /**
- * Naast een lopende weekbelofte staat er geen strafformulier — QS8-1060.
+ * Naast een lopende of verschuldigde weekbelofte staat er geen strafformulier — QS8-1060.
  *
  * ⚠️ **De naad: `fetchCommitments()` → het blok Straf**, met dezelfde bron als "Je weekbelofte"
- *    (`lopendeWeekbelofte()`). De nagebootste client geeft alleen de kolommen terug die de query vraagt.
+ *    (`strafNaastBelofte()` met `lopendeWeekbelofte()`). De nagebootste client geeft alleen de kolommen terug die de query vraagt.
  *
- * Met de hand gebroken (23-12-2026), één mutatie per grendel:
- *   - de tak `lopendeWeekbelofte(...)` uit `Straf` → 1 en 2 rood;
+ * Met de hand gebroken (24-12-2026), één mutatie per grendel:
+ *   - de tak `naastBelofte !== null` uit `Straf` → de twee "lopend", "verschuldigd" en "allebei" rood;
+ *   - de `due`-regel uit `strafNaastBelofte` → "verschuldigd" en "allebei" rood;
  *   - `lopendeWeekbelofte` kijkt niet meer naar `set` → "niet meer lopend" rood;
- *   - `filter(isWeekbelofte)` uit `lopendeWeekbelofte` → "een beloning" rood.
+ *   - `isWeekbelofte` uit de `due`-regel → "een verschuldigde doelstraf" rood.
  */
 vi.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
 (globalThis as { __DEV__?: boolean }).__DEV__ = false;
@@ -80,6 +81,28 @@ describe('het blok Straf naast een weekbelofte', () => {
 
     expect(formulier()).toBe(true);
     expect(scherm.tekst()).not.toContain(t('straf.na_de_belofte'));
+  });
+
+  it('verschuldigd: de eigen zin en geen formulier', async () => {
+    const scherm = await toon([rij({ status: 'due', periode_start: '2026-12-14' })]);
+
+    expect(scherm.tekst()).toContain(t('straf.belofte_nog_open'));
+    expect(scherm.tekst()).not.toContain(t('straf.na_de_belofte'));
+    expect(formulier()).toBe(false);
+  });
+
+  it('allebei, verschuldigd en lopend: de zin van de verschuldigde', async () => {
+    const scherm = await toon([rij({ id: 'b0', status: 'due', periode_start: '2026-12-14' }), rij({})]);
+
+    expect(scherm.tekst()).toContain(t('straf.belofte_nog_open'));
+    expect(scherm.tekst()).not.toContain(t('straf.na_de_belofte'));
+  });
+
+  it('een verschuldigde doelstraf is geen weekbelofte: de straf zelf, niet de belofte-zin', async () => {
+    const scherm = await toon([rij({ status: 'due', periode_start: null, periode_einde: null })]);
+
+    expect(scherm.tekst()).not.toContain(t('straf.belofte_nog_open'));
+    expect(scherm.tekst()).toContain('Ik trakteer op koffie');
   });
 
   it('een beloning die openstaat is geen weekbelofte: het formulier', async () => {
