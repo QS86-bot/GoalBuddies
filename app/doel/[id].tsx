@@ -370,7 +370,11 @@ export default function DoelDetail() {
 
             <LosAandeel goalId={d.id} />
 
-            {d.owner_id === userId ? <GevoeligheidsVraag key={d.id} goalId={d.id} onGewijzigd={herlaad} /> : null}
+            {d.owner_id === userId ? (
+              // ⚠️ K30: zonder groep vraagt het doelscherm niets, de vraag komt bij het delen. Een gekoppeld doel
+              //    waarvan het antwoord verviel (0395, 0435) krijgt hem hier wél weer, anders is er geen route terug.
+              <GevoeligheidsVraag key={d.id} goalId={d.id} onGewijzigd={herlaad} alleenGegeven={doelGroepen.length === 0} />
+            ) : null}
 
             {d.owner_id === userId ? (
               <StrafVraag

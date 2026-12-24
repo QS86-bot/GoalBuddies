@@ -24,6 +24,9 @@ const UITZONDERINGEN: Record<string, number> = {
   'harness.ts': 1,
   // De upsert met `ignoreDuplicates`, precies zoals `koppelDoelAanGroep()` hem doet.
   'deling.test.ts': 1,
+  // QS8-1068 (K30): de toets op de naad koppelt met opzet zonder antwoord, als lid en als `service_role`, en eist
+  // de weigering `gevoelig_niet_beantwoord`. Een weigering om een andere reden is daar rood, niet groen.
+  'eerst-prive-dan-gedeeld.test.ts': 2,
 };
 
 export function directeKoppelingen(bron: string): number {

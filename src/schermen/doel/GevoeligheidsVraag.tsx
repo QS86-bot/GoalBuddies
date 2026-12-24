@@ -43,15 +43,22 @@ export function GevoeligKeuzeVeld({
 export function GevoeligheidsVraag({
   goalId,
   onGewijzigd,
+  alleenGegeven = false,
 }: {
   readonly goalId: string;
   /** Het antwoord bepaalt wat er per groep gevraagd wordt, dus wat daarvan afhangt moet opnieuw laden. */
   readonly onGewijzigd?: () => void;
+  /**
+   * Alleen het gegeven antwoord met de wijzigknop, en niets zolang er geen antwoord is — K30 (QS8-1068). Voor het
+   * doelscherm: daar is de vraag zonder groep niet nodig, en ze komt bij het delen (`Koppelactie`).
+   */
+  readonly alleenGegeven?: boolean;
 }) {
   const { data, loading, error, herlaad } = useAsync(() => fetchGevoeligheid(goalId), [goalId]);
   const [wijzigen, setWijzigen] = useState(false);
 
   if (loading || error || data === undefined) return null;
+  if (data === null && alleenGegeven && !wijzigen) return null;
 
   if (data !== null && !wijzigen) {
     return (

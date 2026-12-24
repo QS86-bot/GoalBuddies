@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { getal, t } from '@/shared/i18n';
 import { space, useTheme, vorm } from '@/shared/theme';
-import { Caption, Subheading } from '@/shared/ui';
+import { Caption, Subheading, useFoutMelden } from '@/shared/ui';
 
 import { tellers } from './tellers-vorm';
 import type { useVandaag } from './useVandaag';
@@ -33,6 +33,8 @@ export function TellersBlok({ v }: { readonly v: Gegevens }) {
   const puntenWacht = v.puntenLoading;
   const puntenFout = v.puntenError !== null && v.puntenError !== undefined;
   const fout = stand === 'fout' || puntenFout;
+  // K28: binnen de foutbundel van Vandaag zegt de bundel het, met één knop die alles opnieuw laadt.
+  const gebundeld = useFoutMelden(fout, v.herlaad);
 
   // ⚠️ Zonder doelen is er niets te tellen, en "– – 0" is geen eerste indruk (zelfde
   //    redenering als `StandBlok`). De rij verschijnt met het eerste doel.
@@ -73,7 +75,7 @@ export function TellersBlok({ v }: { readonly v: Gegevens }) {
           label={(n) => t('tellers.label_punten', { aantal: getal(n, 0) })}
         />
       </View>
-      {fout ? (
+      {fout && !gebundeld ? (
         <Caption>{stand !== 'fout' && puntenFout ? t('tellers.punten_laden') : t('tellers.fout')}</Caption>
       ) : null}
     </View>

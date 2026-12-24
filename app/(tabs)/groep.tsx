@@ -76,6 +76,8 @@ export default function GroepTab() {
           // QS8-705: de lege staat draagt zelf de stap die erbij hoort. Zonder
           // deze knop stond "groep maken" onderaan, onder een lege vlakte.
           action: { label: t('groepen.aanmaken'), onPress: () => router.push('/groep/nieuw') },
+          // K05 (QS8-1068): de tweede weg naar binnen als stille knop, in de lege staat zelf.
+          stilleActie: { label: t('groepen.heb_link'), onPress: () => router.push('/groep/deelnemen') },
         }}
       >
         {(lijst) => (
@@ -93,7 +95,7 @@ export default function GroepTab() {
         )}
       </AsyncView>
 
-      <Groepsacties />
+      <Groepsacties metCode={groepen?.length !== 0} />
     </Screen>
   );
 }
@@ -151,14 +153,17 @@ function Kopacties({ toonAanmaken, toonKlassementen }: { readonly toonAanmaken: 
  * De knoppen onder de lijst. Los van `GroepTab`, want dat scherm zat op de
  * grens van regel 15 en QS8-705 voegde er regels aan toe.
  */
-function Groepsacties() {
+/** `metCode`: onwaar bij een lege lijst, want dan draagt de lege staat die knop al (K05). */
+function Groepsacties({ metCode }: { readonly metCode: boolean }) {
   const router = useRouter();
 
   return (
     <Knoppenrij>
-      <Button variant="secundair" onPress={() => router.push('/groep/deelnemen')}>
-        {t('groepen.heb_code')}
-      </Button>
+      {metCode ? (
+        <Button variant="secundair" onPress={() => router.push('/groep/deelnemen')}>
+          {t('groepen.heb_code')}
+        </Button>
+      ) : null}
       <Button variant="stil" onPress={() => router.push('/groep/ontdek')}>
         {t('groepen.ontdekken')}
       </Button>

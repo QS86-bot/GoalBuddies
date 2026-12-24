@@ -62,6 +62,7 @@ export { CHATDOC_TEKSTEN, Document, type DocumentProps } from './Document';
 export { DoelStandKaart } from './DoelStandKaart';
 export { AdempauzeRoute, adempauzeRouteTekst, type AdempauzeRouteProps } from './AdempauzeRoute';
 export { EmptyState } from './EmptyState';
+export { Foutbundel, Foutmelding, useFoutMelden } from './Foutmelding';
 export { Field } from './Field';
 export { OntdekGroepKaart, type OntdekGroepKaartGegevens } from './OntdekGroepKaart';
 export { Ketting } from './Ketting';

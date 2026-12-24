@@ -469,7 +469,7 @@ function KoppelKaart({
           ? t('deling.uitleg_open')
           : t('deling.uitleg_beschermd')}
       </Body>
-      <Koppelactie {...deel} groep={groep} onKlaar={() => onGedeeld(groep.group_id)}>
+      <Koppelactie {...deel} groep={groep} onKlaar={() => onGedeeld(groep.group_id)} vraagElders>
         <Button symbool="share-variant-outline" metTekst
           busy={bezig === groep.group_id}
           disabled={bezig !== null && bezig !== groep.group_id}
