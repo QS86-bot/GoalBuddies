@@ -139,6 +139,7 @@ type GecorrigeerdeTabellen = Met<
  * | `verzoekers_eerder_lid` | `op` | komt uit een `left join lateral`, dus leeg als de gebeurtenis ontbreekt |
  * | `zichtbare_reeksen_van_groep` | `best_streak`, `last_cycle_start` | `case when … then … end` **zonder `else`** — de maskering van `0078` |
  * | `zoek_mensen` | `avatar_url` | `profiles.avatar_url` is `is_nullable = YES` |
+ * | `mijn_blokkades` | `display_name` | `case when p.vindbaar or shares_group_with_user(…) then p.display_name end` **zonder `else`** (0439, QS8-1079, gemeten lokaal 24-12-2026) |
  * | `mijn_porren` | `avatar_url` | `pr.avatar_url` uit `join profiles pr`; `profiles.avatar_url` is `is_nullable = YES` (gemeten 23-12-2026) |
  * | `openstaande_meldingen` | `toelichting`, `bericht_kopie` | `reports.toelichting` en `reports.bericht_kopie` zijn `is_nullable = YES` |
  * | `group_overview` | acht kolommen, zie hieronder | drie oorzaken tegelijk |
@@ -245,6 +246,7 @@ type GecorrigeerdeFuncties = Met<
     >;
     zoek_mensen: MetRij<'zoek_mensen', { avatar_url: string | null }>;
     mijn_porren: MetRij<'mijn_porren', { avatar_url: string | null }>;
+    mijn_blokkades: MetRij<'mijn_blokkades', { display_name: string | null }>;
   }
 >;
 

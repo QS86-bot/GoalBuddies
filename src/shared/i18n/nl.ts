@@ -3885,7 +3885,6 @@ export const nl = {
   'melden.onbekend': 'Deze persoon zit niet in deze groep.',
   'melden.jezelf': 'Je kunt jezelf niet melden.',
   'melden.mislukt': 'Dat lukte niet. Probeer het opnieuw.',
-  'melden.onbekend_lid': 'Iemand',
 
   // Blokkeren
   'melden.blokkeer_knop': 'Deze persoon blokkeren',
@@ -3906,6 +3905,8 @@ export const nl = {
   'installeren.ios_stappen': 'Tik op Deel en kies Zet op beginscherm. Open GoalBuddies daarna vanaf je beginscherm.',
   'installeren.ios_sluit': 'Uitleg sluiten',
   'melden.geblokkeerd_titel': 'Geblokkeerd',
+  'melden.geblokkeerd_zonder_naam': 'Iemand die je blokkeerde',
+  'melden.geblokkeerd_op': 'Geblokkeerd op {datum}',
   'melden.blokkades_mislukt': 'Je blokkades konden niet geladen worden.',
   // ⚠️ Een eigen zin en niet `melden.te_veel`: die noemt twintig meldingen, en
   //    dit gaat over blokkades met een heel ander getal. Zie 0276 en QS8-496.

@@ -3236,7 +3236,6 @@ export const en: Record<Sleutel, string> = {
   'melden.onbekend': 'This person isn\'t in this group.',
   'melden.jezelf': 'You can\'t report yourself.',
   'melden.mislukt': 'That didn\'t work. Please try again.',
-  'melden.onbekend_lid': 'Someone',
 
   'melden.blokkeer_knop': 'Block this person',
   'melden.deblokkeer_knop': 'Unblock',
@@ -3256,6 +3255,8 @@ export const en: Record<Sleutel, string> = {
   'installeren.ios_stappen': 'Tap Share and choose Add to Home Screen. Then open GoalBuddies from your home screen.',
   'installeren.ios_sluit': 'Close this tip',
   'melden.geblokkeerd_titel': 'Blocked',
+  'melden.geblokkeerd_zonder_naam': 'Someone you blocked',
+  'melden.geblokkeerd_op': 'Blocked on {datum}',
   'melden.blokkades_mislukt': 'Your blocked list couldn\'t be loaded.',
   // ⚠️ A sentence of its own rather than `melden.te_veel`: that one names twenty
   //    reports, and this is about blocks with a very different number.

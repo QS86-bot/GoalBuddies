@@ -232,6 +232,10 @@ const CORRECTIES = {
     true satisfies Eis<Rij<GenFuncties['zoek_mensen']>['avatar_url'], string>,
   'zoek_mensen.avatar_url — laag':
     true satisfies Eis<Rij<CorFuncties['zoek_mensen']>['avatar_url'], string | null>,
+  'mijn_blokkades.display_name — generator':
+    true satisfies Eis<Rij<GenFuncties['mijn_blokkades']>['display_name'], string>,
+  'mijn_blokkades.display_name — laag':
+    true satisfies Eis<Rij<CorFuncties['mijn_blokkades']>['display_name'], string | null>,
   'mijn_porren.avatar_url — generator':
     true satisfies Eis<Rij<GenFuncties['mijn_porren']>['avatar_url'], string>,
   'mijn_porren.avatar_url — laag':
@@ -369,8 +373,8 @@ export function herkomst(bron: string, naam: string): string | null {
 }
 
 describe('de correcties op de gegenereerde types', () => {
-  it('telt negenentwintig correcties, elk twee kanten op', () => {
-    expect(Object.keys(CORRECTIES)).toHaveLength(58);
+  it('telt dertig correcties, elk twee kanten op', () => {
+    expect(Object.keys(CORRECTIES)).toHaveLength(60);
     expect(Object.values(CORRECTIES).every((waarde) => waarde === true)).toBe(true);
   });
 

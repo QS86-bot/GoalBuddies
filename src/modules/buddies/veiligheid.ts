@@ -183,7 +183,12 @@ export async function deblokkeer(userId: string): Promise<Resultaat<true>> {
 
 export interface Blokkade {
   readonly userId: string;
-  readonly naam: string;
+  /**
+   * ⚠️ `null` als je die persoon nergens anders zou zien: niet vindbaar en geen gedeelde groep (QS8-1079,
+   *    0439). Het scherm toont dan "Iemand die je blokkeerde" met de datum. Geen terugvaltekst hier, want
+   *    die datum hoort erbij en de tijdzone is van het scherm.
+   */
+  readonly naam: string | null;
   readonly sinds: string;
 }
 
@@ -192,10 +197,12 @@ export interface Blokkade {
  *
  * ⚠️ **Via een RPC en niet via de tabel, en dat is geen voorkeur.**
  *    `profiles_select` laat `display_name` alleen door voor wie een groep met je
- *    deelt, en iemand die je geblokkeerd hebt deelt er vaak geen meer. Een
- *    ingebedde join geeft dan een lijst met "Iemand" erin: een rij die je niet
- *    kunt thuisbrengen en dus niet durft op te heffen. `mijn_blokkades()` (0145)
- *    geeft uitsluitend je eigen lijst terug, en die mensen ken je per definitie.
+ *    deelt, en iemand die je geblokkeerd hebt deelt er vaak geen meer. `mijn_blokkades()`
+ *    (0145) geeft uitsluitend je eigen lijst terug.
+ *
+ * ⚠️⚠️ **Maar niet elke naam, sinds QS8-1079 (0439).** De lijst was een orakel van id naar naam: blokkeer een
+ *    id, lees de lijst, deblokkeer. Nu staat er alleen een naam als die persoon vindbaar is of een groep met
+ *    je deelt; anders is `naam` `null`. De rij blijft staan, want zonder rij kun je niet opheffen.
  */
 export async function fetchBlokkades(): Promise<readonly Blokkade[]> {
   const { data, error } = await supabase().rpc('mijn_blokkades');
@@ -207,7 +214,7 @@ export async function fetchBlokkades(): Promise<readonly Blokkade[]> {
 
   return (data ?? []).map((rij) => ({
     userId: rij.user_id,
-    naam: rij.display_name ?? t('melden.onbekend_lid'),
+    naam: rij.display_name,
     sinds: rij.created_at,
   }));
 }
