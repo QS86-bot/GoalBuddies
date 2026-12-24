@@ -73,6 +73,8 @@ export const en: Record<Sleutel, string> = {
   'auth.fout.algemeen': 'Something went wrong. Please try again.',
   'auth.fout.invoer': 'Check what you entered.',
   'auth.fout.uitloggen': 'Logging out didn\'t work. Please try again.',
+  'auth.link.bevestigd': 'Your address {email} is confirmed.',
+  'auth.link.mislukt': "This link doesn't work anymore. It was already used or has expired. If your address is already confirmed, just sign in.",
   // Wachtwoord vergeten — QS8-1059.
   'auth.herstel.vergeten_link': 'Forgot password?',
   'auth.herstel.titel': 'Forgot password',

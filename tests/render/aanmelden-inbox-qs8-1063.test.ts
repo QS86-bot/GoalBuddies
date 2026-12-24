@@ -28,6 +28,7 @@ vi.mock('@/modules/auth', async () => ({
   ...(await vi.importActual<object>('../../src/modules/auth/aanmeldbevestiging')),
   ...(await vi.importActual<object>('../../src/modules/auth/aanmeldmodus')),
   oauthProviders: () => [],
+  useLinksignaal: () => false,
   VERGETEN_PAD: '/wachtwoord-vergeten',
 }));
 vi.mock('@/modules/goals', () => ({ proefplanSleutel: () => null }));

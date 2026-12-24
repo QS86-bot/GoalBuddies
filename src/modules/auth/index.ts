@@ -83,3 +83,4 @@ export {
   type Herstelsignaal,
   type Herstelstand,
 } from './wachtwoordherstel';
+export { useLinksignaal } from './linksignaal';
