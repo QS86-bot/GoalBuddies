@@ -171,6 +171,7 @@ export const nl = {
   'auth.herstel.bevestiging': 'Als dit adres bij ons bekend is, krijg je een mail met een link.',
   'auth.herstel.geen_mail': 'Geen mail binnen een paar minuten? Kijk in je spam, of vraag over een uur opnieuw een link aan.',
   'auth.herstel.wacht': 'Je hebt net een link aangevraagd. Wacht een minuut voor je het opnieuw probeert.',
+  'auth.herstel.te_vaak': 'Je hebt het net al een paar keer geprobeerd. Probeer het over een uur opnieuw.',
   'auth.herstel.terug_inloggen': 'Terug naar inloggen',
   'auth.herstel.nieuw_titel': 'Nieuw wachtwoord',
   'auth.herstel.nieuw_uitleg': 'Kies een nieuw wachtwoord voor je account.',

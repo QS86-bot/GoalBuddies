@@ -83,6 +83,7 @@ export const en: Record<Sleutel, string> = {
   'auth.herstel.bevestiging': "If this address is registered, you'll get an email with a link.",
   'auth.herstel.geen_mail': 'No email within a few minutes? Check your spam folder, or request a new link in an hour.',
   'auth.herstel.wacht': 'You just requested a link. Wait a minute before trying again.',
+  'auth.herstel.te_vaak': "You've tried a few times already. Try again in an hour.",
   'auth.herstel.terug_inloggen': 'Back to sign in',
   'auth.herstel.nieuw_titel': 'New password',
   'auth.herstel.nieuw_uitleg': 'Choose a new password for your account.',
