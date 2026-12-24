@@ -32,9 +32,20 @@ wordt niets verwijderd.
 - **Een eigen schrijfopdracht op de gepinde kolom `groups.status`**, en dus een rij in het register van
   `pin:controle`. Hergebruik van `archiveer_groep()` kan niet, want er is geen beheerder meer.
 - **Eerst de groepsrij vergrendelen, dan tellen.** Anders ziet bij twee gelijktijdige vertrekken elke transactie de
-  ander nog als lid, en archiveert geen van beide.
+  ander nog als lid, en archiveert geen van beide. Het slot is `for no key update`. De eerste versie had
+  `for update`, en de securityreview speelde daarmee een deadlock na: `verwijder_mijn_account()` houdt sinds 0403 een
+  `for key share` op al je groepen, en twee leden die tegelijk opzeggen wachtten dan op elkaar (40P01). Het advies om
+  eerst zonder slot te tellen is níet overgenomen: dat brengt de race van hierboven terug.
 - **Geen systeembericht en geen melding**: niemand leest ze meer. Het spoor staat in `group_events` met
   `actor_id null` en `reden: geen_leden`.
+
+## ⚠️ Afwijking: een teamgroep blijft levend
+
+Het besluit zegt "alle groepen". De trigger slaat een teamgroep (`organization_id is not null`) toch over. Dat is
+dezelfde uitzondering als in 0403 (QS8-659, A1). Een team is van de organisatie, en een gearchiveerd team kan niemand
+heropenen: `heropen_groep()` eist een actieve beheerder in de groep, en een organisatiebeheerder telt daar niet. Zonder
+deze uitzondering zou de trigger dat besluit stil terugdraaien. Ik heb gekozen wat omkeerbaar is: teams erbij nemen kan
+later, een gearchiveerd team terughalen kan nu niet. De vraag ligt bij Orchestrator B voor Quinten.
 
 ## Wat dit níet doet
 
@@ -43,5 +54,6 @@ mee moet, is aan Orchestrator B gemeld.
 
 ## Getoetst
 
-`tests/rls/lege-groep-archief.test.ts`: vijf wegen. De ijking staat in de kop van dat bestand, met één mutatie per
+`tests/rls/lege-groep-archief.test.ts`: vijf wegen, de teamgroep, en twee leden die tegelijk opzeggen (met twee
+sessies). De ijking staat in de kop van dat bestand, met één mutatie per
 grendel.

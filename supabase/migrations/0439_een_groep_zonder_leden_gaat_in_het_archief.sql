@@ -49,9 +49,24 @@
 --    van `archiveer_groep()` kan hier niet: die eist een actieve beheerder, en die is er per definitie niet meer. De
 --    waarden zijn hardgecodeerd (`archived`) en de rij komt uit `old.group_id`, dezelfde begrenzing als `wek_groep`.
 --
--- ⚠️ **De groepsrij wordt eerst vergrendeld, en pas dan wordt er geteld.** Vertrekken de laatste twee leden tegelijk,
---    dan ziet zonder die lock elke transactie de ander nog als lid, en archiveert geen van beide. Met de lock wacht de
---    tweede, en zijn telling (een nieuw statement, dus een nieuwe momentopname) ziet het vertrek van de eerste.
+-- ⚠️ **Eerst vergrendelen, dan tellen.** Vertrekken de laatste twee leden tegelijk, dan ziet zonder slot elke
+--    transactie de ander nog als lid, en archiveert geen van beide. Met het slot wacht de tweede, en zijn tweede
+--    telling (een nieuw statement, dus een nieuwe momentopname) ziet het vertrek van de eerste. Het slot is
+--    `for no key update`, omdat `for update` botst met het `for key share` dat `verwijder_mijn_account()` sinds 0403
+--    op al je groepen houdt: twee leden die tegelijk opzeggen liepen daarop vast (40P01, nagespeeld in de
+--    securityreview van dit issue). Twee keer `for no key update` botst wel met elkaar, en dat is de serialisatie die
+--    de race dichthoudt.
+--
+-- ⚠️ **Geen telling vóór het slot**, ook al zou dat een gewoon vertrek het slot besparen. Vertrekken de laatste twee
+--    tegelijk, dan ziet elk van beide zonder slot de ander nog als lid (diens delete is nog niet gecommit), stopt, en
+--    blijft de groep levend met nul leden: precies de fout van dit issue. Het slot kost een gewoon vertrek een korte
+--    wachttijd op de groepsrij; dat is de prijs.
+--
+-- ⚠️⚠️ **Afwijking van "alle groepen": een teamgroep blijft levend.** 0403 sluit teamgroepen bewust uit (QS8-659,
+--    A1): een team is van de organisatie, en een gearchiveerd team kan niemand heropenen, want `heropen_groep()` eist
+--    een actieve beheerder in de groep en een organisatiebeheerder telt daar niet. Deze trigger zou dat besluit stil
+--    terugdraaien. Dit is de omkeerbare keuze: teams erbij nemen kan later, een gearchiveerd team terughalen niet.
+--    Voorgelegd aan Orchestrator B voor Quinten.
 --
 -- ⚠️ **Geen systeembericht en geen melding.** Er is niemand meer om het te lezen. Het spoor staat in `group_events`,
 --    met `actor_id null` en `reden: geen_leden`, zodat een archief door een beheerder en een archief door deze
@@ -71,6 +86,7 @@ create or replace function public.archiveer_lege_groep()
 as $$
 declare
   v_oud text;
+  v_org uuid;
 begin
   -- Alleen een lid dat er wás en nu weg is: een rij die verdwijnt, of een status die naar `inactive` gaat.
   if old.status = 'inactive' then
@@ -80,16 +96,28 @@ begin
     return null;
   end if;
 
-  select g.status into v_oud
+  -- ⚠️ `for no key update` en niet `for update`: `verwijder_mijn_account()` houdt sinds 0403 een `for key share` op
+  --    al zijn groepen, en `for update` botst daarmee. Twee leden die tegelijk opzeggen, liepen dan vast (40P01,
+  --    nagespeeld in de securityreview). `for no key update` botst er niet mee en serialiseert twee aanroepen van
+  --    deze trigger nog wel onderling.
+  select g.status, g.organization_id into v_oud, v_org
   from groups g
   where g.id = old.group_id
-  for update;
+  for no key update;
 
   -- Bestaat de groep niet meer (een cascade vanaf `groups`), of is ze al gearchiveerd: niets te doen.
   if v_oud is null or v_oud = 'archived' then
     return null;
   end if;
 
+  -- ⚠️ Een teamgroep blijft levend, zoals in 0403 (QS8-659, A1): een team is van de organisatie, en een gearchiveerd
+  --    team kan niemand heropenen (`heropen_groep()` eist een actieve beheerder in de groep). Voorgelegd aan B.
+  if v_org is not null then
+    return null;
+  end if;
+
+  -- Tellen onder het slot: een vertrek dat tegelijk liep en eerder het slot had, is nu zichtbaar (een nieuw statement,
+  -- dus een nieuwe momentopname).
   if exists (
     select 1 from group_members m
     where m.group_id = old.group_id

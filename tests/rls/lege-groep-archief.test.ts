@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { psql, stackBeschikbaarOfFaal } from './psql-stack';
+import { psql, psqlParallel, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
  * Zodra het laatste lid weg is, staat de groep in het archief — QS8-1077, migratie 0439.
@@ -15,7 +15,8 @@ import { psql, stackBeschikbaarOfFaal } from './psql-stack';
  *   - de trigger uit 0439 uitgezet: de drie gevallen zonder beheerder die zelf archiveert vallen om (automatisch,
  *     gewoon lid als laatste, cascade); de beheerder en "er is nog iemand" blijven groen, want die paden bestonden al;
  *   - de telling van overgebleven leden op `false` gezet: vier vallen om, ook "er is nog iemand" en de beheerder (een
- *     tweede archiefrij, want de groep ging al bij het eerste vertrek dicht).
+ *     tweede archiefrij, want de groep ging al bij het eerste vertrek dicht);
+ *   - de teamregel (`v_org is not null`) op `false` gezet: alleen de teamtoets valt om.
  */
 
 const METEN = stackBeschikbaarOfFaal(
@@ -28,16 +29,25 @@ const als = (wie: string): string => `
     json_build_object('sub', current_setting('t.${wie}'), 'role', 'authenticated')::text, true);
   set local role authenticated;`;
 
+/** Een organisatie met `a` als beheerder en `b` als lid, vóór de groep: de organisatie van een groep ligt vast. */
+const ORGANISATIE = `
+  insert into organizations (id, name, created_by) values (current_setting('t.o')::uuid, 'Org', current_setting('t.a')::uuid);
+  insert into organization_members (organization_id, user_id, role) values
+    (current_setting('t.o')::uuid, current_setting('t.a')::uuid, 'admin'),
+    (current_setting('t.o')::uuid, current_setting('t.b')::uuid, 'member');`;
+
 /** Een groep met twee leden; `automatisch` zonder beheerder, anders is `a` de beheerder. */
-const OPZET = (automatisch: boolean): string => `
+const OPZET = (automatisch: boolean, team = false): string => `
   set local storage.allow_delete_query = 'false';
   select set_config('t.a', shim_maak_gebruiker('leeg-a-' || gen_random_uuid() || '@proef.test', 'A')::text, true);
   select set_config('t.b', shim_maak_gebruiker('leeg-b-' || gen_random_uuid() || '@proef.test', 'B')::text, true);
   select set_config('t.g', gen_random_uuid()::text, true);
+  select set_config('t.o', gen_random_uuid()::text, true);
+  ${team ? ORGANISATIE : ''}
   insert into groups (id, name, created_by, invite_code, invite_revoked, huddle_day, tz, zichtbaarheid, ontdekbaar,
-                      automatisch)
+                      automatisch, organization_id)
   values (current_setting('t.g')::uuid, 'Leeg', null, generate_invite_code(), ${automatisch}, 0, 'Europe/Amsterdam',
-          'beschermd', false, ${automatisch});
+          'beschermd', false, ${automatisch}, ${team ? "current_setting('t.o')::uuid" : 'null'});
   insert into group_members (group_id, user_id, role, status) values
     (current_setting('t.g')::uuid, current_setting('t.a')::uuid, '${automatisch ? 'member' : 'admin'}', 'active'),
     (current_setting('t.g')::uuid, current_setting('t.b')::uuid, 'member', 'active');`;
@@ -97,5 +107,42 @@ describe.skipIf(!METEN)('een groep zonder leden gaat in het archief (QS8-1077)',
       regels(`${OPZET(true)}
         ${als('a')} select verwijder_mijn_account(); ${STAND('EEN_OVER')}`),
     ).toEqual(['EEN_OVER:active:0:-']);
+  });
+
+  it('een teamgroep blijft levend, zoals in 0403 (QS8-659, A1): een gearchiveerd team kan niemand heropenen', () => {
+    expect(
+      regels(`${OPZET(false, true)}
+        update group_members set status = 'inactive' where group_id = current_setting('t.g')::uuid;
+        ${STAND('TEAM')}`),
+    ).toEqual(['TEAM:active:0:-']);
+  });
+});
+
+/**
+ * Twee leden die tegelijk opzeggen lopen niet vast — securityreview van QS8-1077.
+ *
+ * ⚠️ Het slot van 0403 nagebootst: `verwijder_mijn_account()` houdt een `for key share` op al zijn groepen, en daarna
+ *    loopt de cascade. Met `for update` in de trigger wachtten twee zulke transacties op elkaar (40P01). De slaap zorgt
+ *    dat beide hun `key share` hebben voordat een van beide verwijdert. Deze toets commit en ruimt zelf op.
+ *
+ * IJKING (24-12-2026, met de hand): met `for update` in de functie faalt deze toets met `deadlock detected`.
+ */
+describe.skipIf(!METEN)('tegelijk opzeggen (QS8-1077)', () => {
+  it('geeft geen deadlock, en de groep staat daarna in het archief', async () => {
+    const uit = psql(`${OPZET(true).replace("set local storage.allow_delete_query = 'false';", '')}
+      select 'IDS:' || current_setting('t.a') || ',' || current_setting('t.b') || ',' || current_setting('t.g');`);
+    const [a, b, g] = (/IDS:(\S+)/.exec(uit)?.[1] ?? '').split(',');
+    if (!a || !b || !g) throw new Error(`opzet mislukt: ${uit}`);
+    try {
+      const sessie = (wie: string) => `begin;
+        select 1 from groups where id = '${g}' for key share;
+        select pg_sleep(0.6);
+        delete from group_members where group_id = '${g}' and user_id = '${wie}';
+        commit;`;
+      await psqlParallel([sessie(a), sessie(b)], { gelijktijdig: 2 });
+      expect(psql(`select status from groups where id = '${g}'`).trim()).toBe('archived');
+    } finally {
+      psql(`delete from groups where id = '${g}'; delete from auth.users where id in ('${a}', '${b}');`);
+    }
   });
 });
