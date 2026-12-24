@@ -433,6 +433,16 @@ const REGISTER = new Map([
   ],
   ['wek_groep_via_review', 'Idem, op `week_review_replies`.'],
   [
+    'archiveer_lege_groep',
+    'Triggerfunctie op `group_members` (after delete or update of status, 0439, QS8-1077). Zet `groups.status` op ' +
+      '`archived` als er geen lid meer is met een status anders dan `inactive`, en schrijft een `group_events`-rij met ' +
+      '`actor_id null`. De autorisatie zit in de schrijfacties die hem aftrappen: `group_members_delete` is `false` voor ' +
+      'een client, en een status naar `inactive` loopt via `verlaat_groep()`, `verwijder_lid()` of ' +
+      '`guard_group_member_update()`, die de laatste beheerder niet laten gaan zolang er leden zijn. Een teamgroep ' +
+      'slaat hij over. Staat met dezelfde reden in `scripts/pinuitzonderingen-controle.mjs`; getoetst in ' +
+      '`tests/rls/lege-groep-archief.test.ts`.',
+  ],
+  [
     'vorm_een_buddygroep',
     'Schrijft `groups`, `group_members` en `goal_group_links` voor een automatisch ' +
       'gevormde buddygroep (0300, QS8-233). ⚠️ **Geen eigen poort, en dat kan hier omdat ' +
