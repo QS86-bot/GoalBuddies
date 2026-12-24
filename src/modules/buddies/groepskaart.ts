@@ -1,4 +1,3 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 
 import { reportError } from '../../lib/observability';
@@ -69,10 +68,7 @@ export async function fetchGroepskaartSignalen(
 ): Promise<ReadonlyMap<string, Groepssignalen>> {
   if (groupIds.length === 0) return new Map();
 
-  // ⚠️ Typebrug: 0441 staat nog niet op productie, dus de functie staat nog niet in `database.types.ts`, en dat bestand
-  //    werk je niet met de hand bij (QS8-569). Na de uitrol `npm run types:db`, deze cast weg en de ingang uit
-  //    `tests/beloftes/typebrug-register.ts`. Tot dan toetst `rijenSchema` de rijen.
-  const { data, error } = await (supabase() as unknown as SupabaseClient).rpc('groepskaart_signalen', {
+  const { data, error } = await supabase().rpc('groepskaart_signalen', {
     p_group_ids: groupIds.slice(0, GROEPSKAARTEN_PER_VERZOEK),
   });
   if (error) {

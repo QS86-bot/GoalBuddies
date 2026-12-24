@@ -106,7 +106,7 @@ function gemetenStand() {
       }),
     );
   }
-  for (let i = 0; i < 156; i += 1) {
+  for (let i = 0; i < 166; i += 1) {
     rijen.push(
       bevinding({
         name: 'authenticated_security_definer_function_executable',
@@ -202,7 +202,7 @@ describe('beoordeel — wat er gevonden moet worden', () => {
     expect(onverwacht.at(0)?.detail).toContain('hoogstens 3');
   });
 
-  it('meldt een 157e definer-functie — het plafond staat op 156', () => {
+  it('meldt een 167e definer-functie — het plafond staat op 166', () => {
     const rijen = [
       ...gemetenStand(),
       bevinding({
@@ -213,8 +213,8 @@ describe('beoordeel — wat er gevonden moet worden', () => {
     const { onverwacht } = beoordeel(rijen, ALLOWLIST);
     expect(onverwacht).toHaveLength(1);
     expect(onverwacht.at(0)?.niveau).toBe('RATEL');
-    expect(onverwacht.at(0)?.detail).toContain('hoogstens 156');
-    expect(onverwacht.at(0)?.detail).toContain('157 keer');
+    expect(onverwacht.at(0)?.detail).toContain('hoogstens 166');
+    expect(onverwacht.at(0)?.detail).toContain('167 keer');
   });
 });
 
@@ -342,17 +342,35 @@ describe('de reden van het definer-plafond — elke functie bij naam', () => {
     'profiel_doelen_van_lid(p_user uuid, p_limit integer, p_offset integer)',
   ];
 
+  /**
+   * 📏 Gemeten op 24-12-2026 om 21:50 UTC op productie (alleen lezen), na de uitrol van batch R4b (0439–0447): 166,
+   *    precies deze tien erbij en geen weg.
+   */
+  const ERBIJ_SINDS_R4B = [
+    'bevestigingen_van_mijn_weken(p_weekly_goal_ids uuid[])',
+    'stuur_feedback(p_tekst text)',
+    'feedback_voor_beheerder(p_limit integer, p_na_at timestamp with time zone, p_na_id uuid)',
+    'groepskaart_signalen(p_group_ids uuid[])',
+    'uitnodigbare_groepen_voor(p_ontvanger uuid)',
+    'nodig_uit_voor_groep(p_ontvanger uuid, p_group_id uuid, p_bevestigd boolean)',
+    'mijn_groepsuitnodigingen()',
+    'beantwoord_groepsuitnodiging(p_id uuid, p_ja boolean)',
+    'beantwoord_por(p_id uuid, p_antwoord text)',
+    'mijn_porantwoorden()',
+  ];
+
   const rij = ALLOWLIST.find(
     (r) => r.regel === 'authenticated_security_definer_function_executable',
   );
 
-  it('telt 24 + 2 + 2 + 34 + 10 + 3 functies, het verschil tussen 81 en 156', () => {
+  it('telt 24 + 2 + 2 + 34 + 10 + 3 + 10 functies, het verschil tussen 81 en 166', () => {
     expect(new Set(ERBIJ_SINDS_18_11).size).toBe(24);
     expect(new Set(ERBIJ_SINDS_22_11).size).toBe(2);
     expect(new Set(ERBIJ_SINDS_06_12).size).toBe(2);
     expect(new Set(ERBIJ_SINDS_10_12).size).toBe(34);
     expect(new Set(ERBIJ_SINDS_23_12).size).toBe(10);
     expect(new Set(ERBIJ_SINDS_24_12).size).toBe(3);
+    expect(new Set(ERBIJ_SINDS_R4B).size).toBe(10);
     expect(rij?.hoogstens).toBe(
       81 +
         ERBIJ_SINDS_18_11.length +
@@ -360,12 +378,15 @@ describe('de reden van het definer-plafond — elke functie bij naam', () => {
         ERBIJ_SINDS_06_12.length +
         ERBIJ_SINDS_10_12.length +
         ERBIJ_SINDS_23_12.length +
-        ERBIJ_SINDS_24_12.length,
+        ERBIJ_SINDS_24_12.length +
+        ERBIJ_SINDS_R4B.length,
     );
   });
 
-  it('noemt de productiemetingen van 156, 153 en 143', () => {
+  it('noemt de productiemetingen van 166, 156, 153 en 143', () => {
     expect(rij?.reden).toContain('Gemeten op 24-12-2026');
+    expect(rij?.reden).toContain('**166**');
+    for (const naam of ERBIJ_SINDS_R4B) expect(rij?.reden).toContain(naam);
     expect(rij?.reden).toContain('**156**');
     for (const naam of ERBIJ_SINDS_24_12) expect(rij?.reden).toContain(naam.split('(')[0] + '(');
     expect(rij?.reden).toContain('gemeten op 23-12-2026 om 20:27');
@@ -414,8 +435,8 @@ describe('beoordeel — de lijst rot ook de andere kant op', () => {
     ]);
   });
 
-  it('meldt een daling van 156 naar 155 — het plafond moet mee omlaag', () => {
-    // ⚠️ De ratel slaat twee kanten op: 156 mag, 157 niet (hierboven), en 155 is
+  it('meldt een daling van 166 naar 165 — het plafond moet mee omlaag', () => {
+    // ⚠️ De ratel slaat twee kanten op: 166 mag, 167 niet (hierboven), en 165 is
     //    "te ruim" zodat de vrijgekomen plek niet stil door de volgende
     //    definer-functie wordt opgevuld.
     const rijen = gemetenStand().slice(0, -1);
@@ -425,7 +446,7 @@ describe('beoordeel — de lijst rot ook de andere kant op', () => {
       expect.objectContaining({
         soort: 'te-ruim',
         sleutel: 'authenticated_security_definer_function_executable',
-        reden: expect.stringContaining('hoogstens 156 en komt nog 155 keer voor'),
+        reden: expect.stringContaining('hoogstens 166 en komt nog 165 keer voor'),
       }),
     ]);
   });

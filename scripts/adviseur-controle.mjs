@@ -138,9 +138,25 @@ export const ALLOWLIST = [
   },
   {
     regel: 'authenticated_security_definer_function_executable',
-    hoogstens: 156,
+    hoogstens: 166,
     reden:
-      'Bekend en open — QS8-181. 📏 Gemeten op 24-12-2026 om 08:20 UTC (execute_sql op productie, alleen lezen, ' +
+      'Bekend en open — QS8-181. 📏 Gemeten op 24-12-2026 om 21:50 UTC (execute_sql op productie, alleen lezen, ' +
+      'na de uitrol van batch R4b, 0439–0447, register 0447|450): **166**, ten opzichte van de 156 hieronder precies ' +
+      'tien nieuwe functies erbij en geen weg: ' +
+      '0439 `bevestigingen_van_mijn_weken(p_weekly_goal_ids uuid[])` (in 0447 opnieuw aangemaakt met `beoordelaar_bestaat`); ' +
+      '0440 `stuur_feedback(p_tekst text)`; ' +
+      '0440 `feedback_voor_beheerder(p_limit integer, p_na_at timestamp with time zone, p_na_id uuid)`; ' +
+      '0441 `groepskaart_signalen(p_group_ids uuid[])`; ' +
+      '0442 `uitnodigbare_groepen_voor(p_ontvanger uuid)`; ' +
+      '0442 `nodig_uit_voor_groep(p_ontvanger uuid, p_group_id uuid, p_bevestigd boolean)`; ' +
+      '0442 `mijn_groepsuitnodigingen()`; ' +
+      '0442 `beantwoord_groepsuitnodiging(p_id uuid, p_ja boolean)`; ' +
+      '0445 `beantwoord_por(p_id uuid, p_antwoord text)`; ' +
+      '0445 `mijn_porantwoorden()`. ' +
+      'Elk met `revoke … from public, anon, authenticated` en een eigen `grant execute … to authenticated`. ' +
+      'De herdefinities `zet_groepszichtbaarheid()` (0442) en `zet_groepsgoedkeuring()` (0444) bestonden al. ' +
+      'De uitroltabel staat in docs/DEPLOY.md §2.5p. ' +
+      'Daarvóór: 📏 gemeten op 24-12-2026 om 08:20 UTC (execute_sql op productie, alleen lezen, ' +
       'na de uitrol van ronde 3, 0432–0438, register 0438|441): **156**, per naam gelijk aan een lokale opbouw t/m ' +
       '0438, en ten opzichte van de 153 hieronder precies drie erbij en geen weg: ' +
       '0434 `groepsgenoot_zichtbare_weekdoelen()` (nieuw); ' +

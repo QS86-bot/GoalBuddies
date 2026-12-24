@@ -1,4 +1,3 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 
 import { reportError } from '../../lib/observability';
@@ -15,8 +14,6 @@ import { toonNaam } from '../../shared/naam';
  * ⚠️ **`ok` betekent alleen "verstuurd".** De uitnodiger hoort nooit of er nee gezegd is; bouw geen status.
  */
 
-/** ⚠️ Typebrug: 0442 staat nog niet op productie, dus deze functies staan nog niet in `database.types.ts`. */
-const rpcDb = (): SupabaseClient => supabase() as unknown as SupabaseClient;
 
 /** `mislukt` is de client: het verzoek of het antwoord deugde niet. De rest komt uit de database. */
 export type UitnodigReden =
@@ -120,7 +117,7 @@ function lees<T>(
 
 /** Voor welke van jouw groepen je deze persoon mag uitnodigen. Werpt bij een fout. */
 export async function fetchUitnodigbareGroepen(userId: string): Promise<readonly UitnodigbareGroep[]> {
-  const antwoord = await rpcDb().rpc('uitnodigbare_groepen_voor', { p_ontvanger: userId });
+  const antwoord = await supabase().rpc('uitnodigbare_groepen_voor', { p_ontvanger: userId });
   const rijen = lees('buddies.uitnodigbareGroepen', groepenSchema, antwoord);
   if (rijen === null) throw new Error(t('laden.mislukt'));
   return rijen.map((r) => ({ groupId: r.group_id, naam: r.naam, legtVast: r.legt_vast }));
@@ -131,7 +128,7 @@ export async function nodigUitVoorGroep(
   groupId: string,
   bevestigd: boolean,
 ): Promise<UitnodigUitkomst> {
-  const antwoord = await rpcDb().rpc('nodig_uit_voor_groep', {
+  const antwoord = await supabase().rpc('nodig_uit_voor_groep', {
     p_ontvanger: userId,
     p_group_id: groupId,
     p_bevestigd: bevestigd,
@@ -143,7 +140,7 @@ export async function nodigUitVoorGroep(
 
 /** De openstaande uitnodigingen aan jou, nieuwste eerst, hoogstens vijftig. Werpt bij een fout. */
 export async function fetchMijnGroepsuitnodigingen(): Promise<readonly Groepsuitnodiging[]> {
-  const antwoord = await rpcDb().rpc('mijn_groepsuitnodigingen');
+  const antwoord = await supabase().rpc('mijn_groepsuitnodigingen');
   const rijen = lees('buddies.mijnGroepsuitnodigingen', uitnodigingenSchema, antwoord);
   if (rijen === null) throw new Error(t('laden.mislukt'));
   return rijen.map((r) => ({
@@ -156,7 +153,7 @@ export async function fetchMijnGroepsuitnodigingen(): Promise<readonly Groepsuit
 }
 
 export async function beantwoordGroepsuitnodiging(id: string, ja: boolean): Promise<AntwoordUitkomst> {
-  const antwoord = await rpcDb().rpc('beantwoord_groepsuitnodiging', { p_id: id, p_ja: ja });
+  const antwoord = await supabase().rpc('beantwoord_groepsuitnodiging', { p_id: id, p_ja: ja });
   // ⚠️ QS8-1074 (0447): zonder naam weigert de trigger op `group_members` het lidmaatschap met een uitzondering en
   //    niet met een `reason`. Dat is een stap die ontbreekt en geen storing (security-review batch R4b, B2).
   if (antwoord.error?.message === 'naam_ontbreekt') return { ok: false, reden: 'naam_ontbreekt' };

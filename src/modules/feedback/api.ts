@@ -1,4 +1,3 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 
 import { reportError } from '../../lib/observability';
@@ -11,12 +10,7 @@ import { feedbackSchema, type FeedbackReden } from './feedback-schemas';
  *
  * ⚠️ **De database is de grens.** De daglimiet, de lengte en wie er leest beslissen `stuur_feedback()` en
  *    `feedback_voor_beheerder()`. De indiener komt niet mee terug, dus beloof geen antwoord.
- *
- * ⚠️ Typebrug: 0440 staat nog niet op productie, dus de twee functies staan nog niet in `database.types.ts`, en dat
- *    bestand werk je niet met de hand bij (QS8-569). Na de uitrol `npm run types:db`, `zonderTypen()` weg en de ingang
- *    uit `tests/beloftes/typebrug-register.ts`. Tot dan toetsen de schema's de antwoorden.
  */
-const zonderTypen = (): SupabaseClient => supabase() as unknown as SupabaseClient;
 
 export const FEEDBACK_PER_PAGINA = 20;
 
@@ -52,7 +46,7 @@ export async function stuurFeedback(invoer: string): Promise<StuurUitkomst> {
   const tekst = feedbackSchema.safeParse(invoer);
   if (!tekst.success) return { ok: false, reden: redenVan(tekst.error.issues[0]?.message) };
 
-  const { data, error } = await zonderTypen().rpc('stuur_feedback', { p_tekst: tekst.data });
+  const { data, error } = await supabase().rpc('stuur_feedback', { p_tekst: tekst.data });
   if (error) {
     reportError(error, 'feedback.sturen');
     return { ok: false, reden: 'fout' };
@@ -68,7 +62,7 @@ export async function stuurFeedback(invoer: string): Promise<StuurUitkomst> {
 
 /** Eén pagina feedback, nieuwste eerst. Leeg voor wie geen platformbeheerder is. */
 export async function fetchFeedbackVoorBeheerder(na: FeedbackCursor | null = null): Promise<FeedbackPagina> {
-  const { data, error } = await zonderTypen().rpc('feedback_voor_beheerder', {
+  const { data, error } = await supabase().rpc('feedback_voor_beheerder', {
     p_limit: FEEDBACK_PER_PAGINA,
     ...(na === null ? {} : { p_na_at: na.at, p_na_id: na.id }),
   });
