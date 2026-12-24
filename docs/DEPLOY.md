@@ -750,11 +750,20 @@ de controle tegen productie dus rood op 152 (143 + 9). Zet het plafond dan in ee
 
 ### 2.5n De batch van ronde 3 (migraties 0432 tot en met 0438): na ronde 2
 
-Alle zeven na 0419–0431 van ronde 2, in de volgorde van hun nummer, en elk met `psql --single-transaction`: 0432 dropt
-de oude `drempel_haalbaar()` voordat hij hem opnieuw maakt, en zonder transactie kan niemand een groep meer verlaten
-als hij halverwege faalt. Geen ervan vraagt een andere volgorde met
-`deploy-web`: de webclient van ronde 3 werkt op het schema van vóór 0432, en geen ervan trekt een leesrecht in dat de
-oude bundel gebruikt.
+✅ **Uitgerold op 24-12-2026** (#1094, `main` 9c277545). 📏 Productie gemeten om 08:20 UTC, alleen lezen: register
+0438|441, `goals.max_points` bestaat niet meer, één `drempel_haalbaar()` met vijf argumenten, definer-ratel 156.
+
+⚠️⚠️ **Stap 0, vóór alles: `pg_dump --data-only -t public.goals`.** 0433 dropt de kolom `goals.max_points`, en dat is
+niet terug te draaien zonder die dump (grens 2; akkoord van Quinten op QS8-1040 op precies die voorwaarde).
+
+Daarna: **eerst `deploy-web`, dan alle zeven** in nummervolgorde na 0419–0431 van ronde 2, elk met
+`psql --single-transaction`. 0432 dropt de oude `drempel_haalbaar()` voordat hij hem opnieuw maakt, en zonder
+transactie kan niemand een groep meer verlaten als hij halverwege faalt. De nieuwe webclient werkt op het schema van
+0431, dus eerst de web is overal veilig. ⚠️ **Voor 0435 is het nodig**: de oude client schrijft het gezondheidsantwoord
+vóór de mijlpalen, en onder 0435 wist de eerste mijlpaal dat "nee" dan meteen. Voor 0436 (de oude client kent
+`bevestiging_nodig` niet) en 0438 (hij kent `approval_rule_changed` niet) is het de voorkeur; de andere vier mogen in
+elke volgorde. *(Tot 24-12-2026 stond hier "geen ervan vraagt een andere volgorde met `deploy-web`"; dat was voor 0435 te
+ruim, gevonden bij het nalopen van de clientdiff voor de uitrol.)*
 
 | Migratie | Issue | Wat ervoor moet | Als de client er eerder staat |
 |---|---|---|---|
@@ -774,7 +783,8 @@ Ook telt het alleen groepen die de kijker en het lid delen. Uitrollen mag dus zo
 ronde 2, per naam gemeten op 23-12-2026, #1085): `groepsgenoot_zichtbare_weekdoelen` (0434, nieuw), `profiel_doelen_van_lid`
 (0436, van invoker naar definer) en `koppeling_leesbaar` (0436, nieuw; een policy roept hem aan als de aanroeper).
 📏 Lokaal op 0438: 156. De andere nieuwe functies van 0432–0438 krijgen geen grant voor `authenticated`. Na de uitrol: `npm run types:db`, en de typebruggen van ronde 2 en 3 weg
-(`npm run poort` zegt welke).
+(`npm run poort` zegt welke). ✅ Gedaan in de nazorg van ronde 3 (24-12-2026): de types van productie, de brug van 0434
+weg, de ratel op 156 met de drie bij naam.
 
 ### 2.5d Een adempauze geeft een verbruikte weekpas terug (QS8-861, migratie 0353) — volgorde
 

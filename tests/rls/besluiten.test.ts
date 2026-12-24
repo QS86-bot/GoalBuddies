@@ -1189,7 +1189,8 @@ describe.runIf(rlsTestsConfigured)('Q-TODO besluiten', () => {
       async () => {
         const plafond = await f.alice.db
           .from('goals')
-          .update({ max_points: 9999 })
+          // ⚠️ De kolom staat sinds de uitrol van 0433 niet meer in de typen; deze toets schrijft hem juist met opzet.
+          .update({ max_points: 9999 } as never)
           .eq('id', f.goalId);
         expect(plafond.error).not.toBeNull();
       },
