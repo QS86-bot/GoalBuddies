@@ -39,8 +39,9 @@ een nieuw zichtbaar oppervlak niet uit te voeren. Drie opties zijn aan B voorgel
 
 ## Getest
 
-- `tests/rls/blokkeren-voor-de-koppeling-qs8-1075.test.ts`, op de naad. Als de gebruiker zelf, met eigen JWT:
-  zoeken, blokkeren met de id van de kaart, aanmelden voor het koppelen, de matcher draaien. De blokkeerder
+- `tests/rls/blokkeren-voor-de-koppeling-qs8-1075.test.ts`, op de naad. Zoeken en blokkeren met de id van de
+  kaart lopen als de gebruiker zelf, met eigen JWT. De wachtrij zet de toets met `psql` als eigenaar (zoals
+  `tests/rls/buddywachtrij-geblokkeerde-start.test.ts`), en de matcher draait als de geplande taak. De blokkeerder
   komt in een groep en nooit met de geblokkeerde, ook als die de oudste aanmelder is. Geijkt: met
   `where false and public.blokkade_tussen(…)` werden de twee matchertoetsen rood.
 - `tests/render/blokkeren-qs8-1075.test.ts`: de knop blokkeert na bevestigen precies de id van de kaart of het
@@ -50,4 +51,16 @@ een nieuw zichtbaar oppervlak niet uit te voeren. Drie opties zijn aan B voorgel
 ## Aanname
 
 - Dat "Blokkeren" op een zoekkaart geen nieuw zichtbaar oppervlak is: de knop toont niets wat de kaart niet
-  al toonde, en `blokkeer()` geeft voor een bestaand en een niet-bestaand id hetzelfde antwoord (0145).
+  al toonde. De security-review bevestigde dat.
+- ⚠️ `blokkeer()` geeft voor een bestaand en een niet-bestaand id hetzelfde antwoord (0145), maar de lijst
+  `mijn_blokkades()` toont daarna de naam van elk geblokkeerd id. Dat is een orakel van id naar naam dat al
+  bestond, ook voor wie onvindbaar is (security-review van dit issue, Middel 1). Het staat als Middel-rij in
+  `docs/ENGINEER-REVIEW.md` en is aan B voorgelegd; deze branch verandert er niets aan.
+
+## Wat de security-review verder vond
+
+- De tekst "kan het nergens zien" was te stellig: wie je vanaf een zoekkaart blokkeert, verdwijnt uit jouw
+  zoekresultaten, en een beheerder leest bij een lidmaatschapsverzoek de reden `blocked`. De zin is nu "ziet
+  nergens dat jij het was".
+- Een bak vasthouden met samenwerkende accounts kan met tien in plaats van vijftig (rij van 06-12 bijgewerkt),
+  en een blokkade tijdens een lopende matcherronde kan nog net te laat komen. Beide stonden er al, beide Laag.
