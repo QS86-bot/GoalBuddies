@@ -1,6 +1,6 @@
 # Een groep zonder leden gaat in het archief
 
-**Datum:** 24-12-2026 · **Issue:** QS8-1077 · **Migratie:** 0439 (voorlopig nummer, via de batch) · **Besluit:** Quinten, reactie op QS8-1077
+**Datum:** 24-12-2026 · **Issue:** QS8-1077 · **Migratie:** 0446 (als voorlopige 0439 gebouwd, in batch R4b hernummerd) · **Besluit:** Quinten, reactie op QS8-1077
 
 ## Wat er gemeten is
 
@@ -52,7 +52,7 @@ reactie op QS8-1077): teams blijven buiten de archivering.
 
 De trigger vuurt alleen bij een vertrek, dus een groep die vandaag al zonder leden staat (📏 op productie één: 24f0af)
 bleef levend. **Besluit van Quinten, 24-12-2026** (via Orchestrator B, reactie op QS8-1077): archiveer die in dezelfde
-migratie eenmalig mee, behalve teams, en verwijder niets. Het blok onderaan 0439 gebruikt dezelfde definitie als de
+migratie eenmalig mee, behalve teams, en verwijder niets. Het blok onderaan 0446 gebruikt dezelfde definitie als de
 trigger, schrijft per groep een spoorrij met `reden: geen_leden_inhaal`, en vindt bij een tweede run niets meer. Het
 rollback-pad in de kop zet precies die groepen terug, met de sleutel die `archief_blijft_archief()` vraagt.
 

@@ -151,7 +151,7 @@ export const GEEN_OPPERVLAK = new Map([
   ],
   [
     'functie:archiveer_lege_groep',
-    'Archiveert een groep zonder leden (0439, QS8-1077). Leest `organization_id` om een teamgroep over te slaan, en ' +
+    'Archiveert een groep zonder leden (0446, QS8-1077). Leest `organization_id` om een teamgroep over te slaan, en ' +
       'raakt verder niets aan wat een lid van een ander ziet: er is na deze trigger geen lid meer dat iets kan zien, ' +
       'en hij plaatst geen systeembericht.',
   ],

@@ -1,6 +1,6 @@
--- 0439_een_groep_zonder_leden_gaat_in_het_archief.sql — zodra het laatste lid weg is, gaat de groep in het archief (QS8-1077)
+-- 0446_een_groep_zonder_leden_gaat_in_het_archief.sql — zodra het laatste lid weg is, gaat de groep in het archief (QS8-1077)
 --
--- ⚠️ Voorlopig nummer: deze migratie gaat via de batch van de hoofd, en wie als tweede merget hernummert (QS8-318).
+-- ⚠️ Gebouwd als voorlopige 0439. In batch R4b (24-12-2026) hernummerd naar 0446, achter 0439–0445 van QS8-1065 en QS8-1066.
 --
 -- ROLLBACK-PAD:
 --   drop trigger if exists group_members_lege_groep_archief on public.group_members;

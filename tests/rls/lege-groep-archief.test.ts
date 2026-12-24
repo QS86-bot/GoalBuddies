@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { psql, psqlParallel, stackBeschikbaarOfFaal } from './psql-stack';
 
 /**
- * Zodra het laatste lid weg is, staat de groep in het archief — QS8-1077, migratie 0439.
+ * Zodra het laatste lid weg is, staat de groep in het archief — QS8-1077, migratie 0446.
  *
  * ⚠️ **De naad.** Het vertrek en de groepsstatus zijn elk voor zich getoetst. Wat lekte was de koppeling:
  *    `verwijder_mijn_account()` en `verlaat_groep()` archiveren via `archiveer_groep()`, en die eist een beheerder.
@@ -14,7 +14,7 @@ import { psql, psqlParallel, stackBeschikbaarOfFaal } from './psql-stack';
  * ⚠️ Elk geval loopt langs een andere weg naar "het laatste lid is weg", in één transactie die eindigt op `rollback`.
  *
  * IJKING (24-12-2026, met de hand, één mutatie per grendel):
- *   - de trigger uit 0439 uitgezet: de drie gevallen zonder beheerder die zelf archiveert vallen om (automatisch,
+ *   - de trigger uit 0446 uitgezet: de drie gevallen zonder beheerder die zelf archiveert vallen om (automatisch,
  *     gewoon lid als laatste, cascade); de beheerder en "er is nog iemand" blijven groen, want die paden bestonden al;
  *   - de telling van overgebleven leden op `false` gezet: vier vallen om, ook "er is nog iemand" en de beheerder (een
  *     tweede archiefrij, want de groep ging al bij het eerste vertrek dicht);
@@ -150,7 +150,7 @@ describe.skipIf(!METEN)('tegelijk opzeggen (QS8-1077)', () => {
 });
 
 /**
- * De eenmalige inhaalslag onderaan 0439: de groepen die al zonder leden stonden — besluit Quinten 24-12-2026.
+ * De eenmalige inhaalslag onderaan 0446: de groepen die al zonder leden stonden — besluit Quinten 24-12-2026.
  *
  * ⚠️ De toets draait het blok uit het migratiebestand zelf, niet een kopie: een kopie blijft groen als het bestand
  *    verandert. Hij draait het twee keer, want "eenmalig" moet ook bij een tweede run waar zijn.
@@ -165,11 +165,11 @@ describe.skipIf(!METEN)('tegelijk opzeggen (QS8-1077)', () => {
  */
 const INHAAL = (() => {
   const bron = readFileSync(
-    new URL('../../supabase/migrations/0439_een_groep_zonder_leden_gaat_in_het_archief.sql', import.meta.url),
+    new URL('../../supabase/migrations/0446_een_groep_zonder_leden_gaat_in_het_archief.sql', import.meta.url),
     'utf8',
   );
   const begin = bron.indexOf('-- Eenmalige inhaalslag:');
-  if (begin < 0) throw new Error('de inhaalslag staat niet meer in 0439');
+  if (begin < 0) throw new Error('de inhaalslag staat niet meer in 0446');
   return bron.slice(begin);
 })();
 

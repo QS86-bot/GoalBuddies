@@ -438,7 +438,7 @@ const REGISTER = new Map([
   ['wek_groep_via_review', 'Idem, op `week_review_replies`.'],
   [
     'archiveer_lege_groep',
-    'Triggerfunctie op `group_members` (after delete or update of status, 0439, QS8-1077). Zet `groups.status` op ' +
+    'Triggerfunctie op `group_members` (after delete or update of status, 0446, QS8-1077). Zet `groups.status` op ' +
       '`archived` als er geen lid meer is met een status anders dan `inactive`, en schrijft een `group_events`-rij met ' +
       '`actor_id null`. De autorisatie zit in de schrijfacties die hem aftrappen: `group_members_delete` is `false` voor ' +
       'een client, en een status naar `inactive` loopt via `verlaat_groep()`, `verwijder_lid()` of ' +
