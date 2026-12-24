@@ -150,6 +150,12 @@ export const GEEN_OPPERVLAK = new Map([
       'Laat niemand iets van een ander zien.',
   ],
   [
+    'functie:archiveer_lege_groep',
+    'Archiveert een groep zonder leden (0439, QS8-1077). Leest `organization_id` om een teamgroep over te slaan, en ' +
+      'raakt verder niets aan wat een lid van een ander ziet: er is na deze trigger geen lid meer dat iets kan zien, ' +
+      'en hij plaatst geen systeembericht.',
+  ],
+  [
     'functie:zichtbare_delingen',
     'De ene voorwaarde voor wat een lid van een gedeelde notitie of foto ziet (0423, QS8-962). Sinds 0427 leest hij ' +
       '`groups.zichtbaarheid` alleen voor V5: een bevestiging bij "beschermd" van een gevoelig doel dekt geen open ' +
