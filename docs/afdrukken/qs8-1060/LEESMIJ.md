@@ -1,9 +1,9 @@
-# QS8-1060: het blok Straf naast een lopende weekbelofte
+# QS8-1060: het blok Straf naast een weekbelofte
 
-Links "voor" (de tak van QS8-1056), rechts "na". Echte web-export tegen de lokale stack, alleen de auth
+Links "voor" (zonder deze wijziging), rechts "na". Echte web-export tegen de lokale stack, alleen de auth
 nagebootst. 390 breed, uiterlijk B en C-baai, donker en licht.
 
-Zichtbaar verschil: het strafformulier is vervangen door de tekst die Quinten koos (A, 23-12-2026).
+- `doel-*.png`: een lopende weekbelofte (`set`).
+- `verschuldigd-*.png`: een niet gehouden weekbelofte (`due`).
 
-`verschuldigd-*.png`: dezelfde vergelijking met een weekbelofte op `due` (tekst A van 24-12-2026).
-⚠️ Die zin staat ter herziening: uit `due` komt een weekbelofte niet meer (QS8-1060).
+Zichtbaar verschil: het strafformulier is vervangen door de zin van die stand (besluit Quinten, 24-12-2026).

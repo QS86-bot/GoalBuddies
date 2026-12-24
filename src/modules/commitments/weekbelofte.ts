@@ -141,8 +141,8 @@ export function lopendeWeekbelofte<C extends AanbodCommitment>(beloftes: readonl
  * Waarom het blok Straf geen formulier toont naast een weekbelofte, of `null` — QS8-1060.
  *
  * ⚠️ **Dezelfde twee standen als de weigering in 0314**: een weekbelofte op `set` of `due`. Elke stand
- *    heeft een eigen zin (besluiten Quinten, 23 en 24-12-2026). `due` gaat voor: staat er ook een
- *    lopende, dan is "zodra die week voorbij is" niet waar, want de verschuldigde houdt het dan nog tegen.
+ *    heeft een eigen zin (besluit Quinten, 24-12-2026). `due` gaat voor: uit `due` komt een weekbelofte
+ *    niet meer, dus dan is "zolang die loopt" te weinig gezegd.
  */
 export function strafNaastBelofte(
   beloftes: readonly AanbodCommitment[],
