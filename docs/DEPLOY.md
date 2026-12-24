@@ -790,7 +790,7 @@ weg, de ratel op 156 met de drie bij naam.
 
 Volgorde: `pg_dump --data-only -t public.completion_approvals`, dan 0439 tot en met 0444 (elk
 `psql --single-transaction`), dan pas `deploy-web`. De nieuwe client roept drie nieuwe RPC's aan; op het oude schema
-geven die een fout. De nummers zijn voorlopig: de batchsessie hernummert.
+geven die een fout. De nummers zijn sinds batch R4b (24-12-2026) definitief; de volgorde van de hele batch staat in §2.5p.
 
 | Migratie | Wat | Let op |
 |---|---|---|
@@ -804,6 +804,25 @@ geven die een fout. De nummers zijn voorlopig: de batchsessie hernummert.
 ⚠️ De definer-ratel (`adviseur:controle`) gaat omhoog met de vier van 0439–0441 (`bevestigingen_van_mijn_weken`,
 `stuur_feedback`, `feedback_voor_beheerder`, `groepskaart_signalen`) en de zes van 0442; meet hem na de uitrol tegen productie. Daarna `npm run types:db` en
 de typebruggen van QS8-1065 weg.
+
+### 2.5p Batch R4b (QS8-1065, QS8-1066, QS8-1077, QS8-1074; migraties 0439 tot en met 0447): de volgorde
+
+W = eerst de webapp, M = eerst de migratie. Productie stond bij het samenstellen op `0438` (`list_migrations`,
+24-12-2026). ⚠️ Elke stap pas na Quintens eigen "backup gedaan". Op 0443 na bevatten ze allemaal een `security definer`
+(0446 en 0447 zonder `grant`), en die vragen eerst een meerkeuzevraag aan Quinten.
+
+| Stap | Wat | Soort | Backup vooraf |
+|---|---|---|---|
+| 1 | dumps: `pg_dump --data-only -t public.completion_approvals`; `-t public.groups -t public.group_events`; `--table=public.profiles --column-inserts` (`profiles-voor-0447.sql`) | | alle drie vóór stap 2 |
+| 2 | 0439 tot en met 0444 (QS8-1065), elk `psql --single-transaction`; zie §2.5o | M | `completion_approvals` |
+| 3 | 0445 (QS8-1066): twee kolommen op `porren`, `beantwoord_por()` en `mijn_porantwoorden()` | M | geen gevulde kolom verandert; de tabeldump van `porren` is optioneel |
+| 4 | 0446 (QS8-1077): trigger `archiveer_lege_groep()` en een eenmalige inhaalslag die groepen zonder leden archiveert, behalve teams | M, de client hangt er niet van af | `groups` en `group_events`; het rollback-pad leest de spoorrij `geen_leden_inhaal` |
+| 5 | `deploy-web` | | |
+| 6 | 0447 (QS8-1074): maakt namen uit het mailadres leeg en laat `display_name` `null` toe | W | `profiles` (verplicht, raakt echte gebruikers) |
+
+⚠️ **0447 komt ná de webapp.** De oude client leest een naam als verplichte tekst, en één lid zonder naam laat dan de
+hele lijst mislukken. De nieuwe client leest beide vormen (`toonNaam()`, en `schrijver_bestaat` valt terug op
+`false`). Stap 2 tot en met 4 komen vóór de webapp, omdat die client de nieuwe RPC's aanroept.
 
 ### 2.5d Een adempauze geeft een verbruikte weekpas terug (QS8-861, migratie 0353) — volgorde
 
