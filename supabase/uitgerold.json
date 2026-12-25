@@ -1,8 +1,8 @@
 {
   "$toelichting": "De migratiestand van het productieproject, geschreven door `npm run register:controle` (dat is de kant die de service-role-key heeft). Met de hand bijwerken mag, maar dan meet je het ook echt — zie docs/decisions/2026-09-17-de-uitrolstand-is-een-gegeven-en-geen-alinea.md.",
   "project": "wehgocadxehottiiyvsc",
-  "hoogste": "0447",
-  "registerrijen": 450,
-  "gemeten": "2026-12-24",
-  "bron": "Batch R4b door orchestrator U (cloud, 24-12, akkoord van Quinten via MC: een logisch afschrift als backup, waaronder completion_approvals, groups, group_events en profiles vóór 0447). De migraties gingen per script via de Management API, elk in één transactie met zijn registerregel: 0439–0446 vóór de web, 0447 erna. Alleen lezend gemeten: max(version)=0447 en count(*)=450 in supabase_migrations.schema_migrations (24-12 ~21:39 UTC)"
+  "hoogste": "0448",
+  "registerrijen": 451,
+  "gemeten": "2026-12-25",
+  "bron": "Export 9 door orchestrator U (cloud, 25-12, akkoord van Quinten via MC). Vooraf de definitie van mijn_blokkades() bewaard en een logisch afschrift gemaakt. Eerst de web van aa0ae821, daarna 0448 per script via de Management API, in één transactie met zijn registerregel. Alleen lezend gemeten: max(version)=0448 en count(*)=451 (25-12 ~08:31 UTC)"
 }
