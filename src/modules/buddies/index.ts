@@ -366,6 +366,15 @@ export {
   type PorbaarLid,
   type PorUitkomst,
 } from './porren';
+export {
+  beantwoordPor,
+  fetchMijnPorantwoorden,
+  PORANTWOORDEN,
+  // QS8-1065 exporteert al een `AntwoordUitkomst` (groepsuitnodiging); deze heet daarom naar de por.
+  type AntwoordUitkomst as PorantwoordUitkomst,
+  type MijnPorantwoord,
+  type Porantwoord,
+} from './porantwoord';
 export { deelPrestatie, leesDeelUitslag, type DeelUitslag } from './prestatie-delen';
 export {
   groepeerKlassementen,
@@ -379,3 +388,32 @@ export {
 export { fetchUitdaging, meldUitdaging, startUitdaging, stopUitdaging } from './uitdaging';
 export { bannervorm, meldbareUitdaging, type Bannervorm, type Uitdaging, type Uitdagingstand } from './uitdaging-vorm';
 export { uitdagingseinde, uitdagingsstarten } from './periods';
+
+export {
+  fetchGroepskaartSignalen,
+  GROEPSKAARTEN_PER_VERZOEK,
+  type Groepssignalen,
+  type KaartLid,
+} from './groepskaart';
+export { groepenMetZinTerug } from './zin-terug-mag';
+
+export {
+  beantwoordGroepsuitnodiging,
+  fetchMijnGroepsuitnodigingen,
+  fetchUitnodigbareGroepen,
+  nodigUitVoorGroep,
+  type AntwoordReden,
+  type AntwoordUitkomst,
+  type Groepsuitnodiging,
+  type UitnodigbareGroep,
+  type UitnodigReden,
+  type UitnodigUitkomst,
+} from './profiel-uitnodiging';
+export { fetchPrivacystanden, type GroepPrivacy } from './privacy-api';
+export {
+  privacyregels,
+  REGELS as PRIVACYREGELS,
+  samenvattingVoor,
+  ZICHTBAAR as PRIVACY_ZICHTBAAR,
+  type Privacystand,
+} from './privacyregels';

@@ -51,7 +51,7 @@ export function TaakBewerken({
       {gedeeldeGroep === null ? null : <Caption>{t('lijst.omschrijving_zichtbaar', { groep: gedeeldeGroep })}</Caption>}
       <DatumVeld waarde={datum} onKies={setDatum} tz={tz} startDag={startDag} />
       <View style={styles.knoppen}>
-        <Button
+        <Button symbool="content-save-outline"
           variant="primair"
           busy={bezig}
           disabled={ongeldig || gelijk}

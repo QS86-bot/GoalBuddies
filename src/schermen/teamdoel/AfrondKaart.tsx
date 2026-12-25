@@ -126,7 +126,7 @@ function Aanvragen(props: Handeling) {
       <Sectie kop={t('teamdoel.afronden_kop')} hulp={t('teamdoel.afronden_uitleg')}>
         <Caption>{t('teamdoel.afronden_bonus')}</Caption>
         <Fout melding={props.melding} />
-        <Button variant="primair" block busy={h.bezig} onPress={h.start}>
+        <Button symbool="flag-checkered" variant="primair" block busy={h.bezig} onPress={h.start}>
           {t('teamdoel.afronden_aanvragen')}
         </Button>
       </Sectie>
@@ -161,7 +161,7 @@ function Goedkeuren(props: Handeling) {
             <Fout melding={props.melding} />
             <Caption>{t('teamdoel.afronden_definitief')}</Caption>
             <Caption>{t('teamdoel.afronden_bonus')}</Caption>
-            <Button variant="primair" block onPress={() => setOpen(true)}>
+            <Button symbool="check" variant="primair" block onPress={() => setOpen(true)}>
               {t('teamdoel.afronden_goedkeuren')}
             </Button>
           </>

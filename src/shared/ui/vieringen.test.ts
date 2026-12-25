@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { aantalDeeltjes, magVieren, viering, type VieringSoort } from './vieringen';
+import { t } from '../i18n';
+
+import { aantalDeeltjes, magVieren, reeksVoorWeek, stipPlek, viering, weekTitel, type VieringSoort } from './vieringen';
 
 const ALLE: readonly VieringSoort[] = ['weekdoel', 'mijlpaal', 'doel'];
 
@@ -83,5 +85,42 @@ describe('magVieren', () => {
     expect(magVieren({ aan: false, alGezien: false })).toBe(false);
     expect(magVieren({ aan: true, alGezien: true })).toBe(false);
     expect(magVieren({ aan: false, alGezien: true })).toBe(false);
+  });
+});
+
+describe('de weekviering wisselt, en noemt alleen een getal dat klopt (QS8-1066, K08)', () => {
+  it('dezelfde week geeft altijd dezelfde zin, twee weken naast elkaar een andere', () => {
+    expect(weekTitel('2026-11-23', null)).toBe(weekTitel('2026-11-23', null));
+    expect(weekTitel('2026-11-23', null)).not.toBe(weekTitel('2026-11-22', null));
+    expect([t('viering.wissel.week_binnen'), t('viering.wissel.staat')]).toContain(weekTitel('2026-11-23', 1));
+  });
+
+  it('"op rij" pas vanaf twee, en alleen met het getal dat binnenkomt', () => {
+    expect(weekTitel('2026-11-23', 4)).toBe(t('viering.wissel.op_rij', { n: 4 }));
+    expect(weekTitel('2026-11-23', 1)).not.toContain('1');
+    expect(weekTitel('2026-11-23', null)).not.toMatch(/\d/);
+  });
+
+  it('de reeks telt alleen mee als de laatst getelde cyclus deze week is', () => {
+    expect(reeksVoorWeek({ huidigeReeks: 4, laatsteCyclus: '2026-11-23' }, '2026-11-23')).toBe(4);
+    expect(reeksVoorWeek({ huidigeReeks: 4, laatsteCyclus: '2026-11-16' }, '2026-11-23')).toBeNull();
+    expect(reeksVoorWeek({ huidigeReeks: 4 }, '2026-11-23')).toBeNull();
+    expect(reeksVoorWeek(undefined, '2026-11-23')).toBeNull();
+  });
+
+  it('elke stip staat in de rand: een kant, en een plek erlangs die binnen de hoeken blijft', () => {
+    const kanten = new Set<string>();
+    for (let i = 0; i < 36; i += 1) {
+      const p = stipPlek(i);
+      kanten.add(p.kant);
+      expect(p.langs).toBeGreaterThanOrEqual(4);
+      expect(p.langs).toBeLessThanOrEqual(92);
+    }
+    expect([...kanten].sort()).toEqual(['boven', 'links', 'onder', 'rechts']);
+  });
+
+  it('de prestatieregel noemt geen getal', () => {
+    expect(t('viering.prestatie')).not.toMatch(/\d/);
+    expect(t('viering.prestatie_bekijken')).not.toMatch(/\d/);
   });
 });

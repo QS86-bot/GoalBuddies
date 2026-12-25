@@ -1,4 +1,3 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState } from 'react';
 import {
   ActivityIndicator,
@@ -14,7 +13,7 @@ import {
 import type { Plek, Speld } from '@/modules/todos';
 import { t } from '@/shared/i18n';
 import { RAAKMAAT_GROF, radius, space, useTheme, vorm } from '@/shared/theme';
-import { Caption, lettertype } from '@/shared/ui';
+import { Caption, lettertype, Lijnpictogram } from '@/shared/ui';
 
 import { fotomaat, plekVanDruk, type Drukplek } from './tik';
 
@@ -127,7 +126,7 @@ export function Speldrondje({ n, af, gekozen = false }: { readonly n: number; re
       ]}
     >
       {af ? (
-        <MaterialCommunityIcons name="check" size={16} color={gekozen ? c.bg : c.text} />
+        <Lijnpictogram naam="check" size={16} color={gekozen ? c.bg : c.text} />
       ) : (
         <Text style={[styles.nummer, { color: gekozen ? c.bg : c.text }]}>{String(n)}</Text>
       )}
@@ -140,7 +139,7 @@ function Merk({ plek }: { readonly plek: Plek }) {
   return (
     <View style={[styles.speld, opPlek(plek)]} pointerEvents="none">
       <View style={[styles.rondje, { backgroundColor: c.accent, borderColor: c.bg }]}>
-        <MaterialCommunityIcons name="plus" size={16} color={c.bg} />
+        <Lijnpictogram naam="plus" size={16} color={c.bg} />
       </View>
     </View>
   );

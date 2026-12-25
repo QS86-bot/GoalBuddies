@@ -145,6 +145,17 @@ export const OPPERVLAKKEN = new Map([
  */
 export const GEEN_OPPERVLAK = new Map([
   [
+    'functie:groep_kan_uitnodigen',
+    'Leest `zichtbaarheid` om te weigeren: alleen een beschermde groep nodigt uit vanaf een profiel (0442, QS8-1065). ' +
+      'Laat niemand iets van een ander zien.',
+  ],
+  [
+    'functie:archiveer_lege_groep',
+    'Archiveert een groep zonder leden (0446, QS8-1077). Leest `organization_id` om een teamgroep over te slaan, en ' +
+      'raakt verder niets aan wat een lid van een ander ziet: er is na deze trigger geen lid meer dat iets kan zien, ' +
+      'en hij plaatst geen systeembericht.',
+  ],
+  [
     'functie:zichtbare_delingen',
     'De ene voorwaarde voor wat een lid van een gedeelde notitie of foto ziet (0423, QS8-962). Sinds 0427 leest hij ' +
       '`groups.zichtbaarheid` alleen voor V5: een bevestiging bij "beschermd" van een gevoelig doel dekt geen open ' +

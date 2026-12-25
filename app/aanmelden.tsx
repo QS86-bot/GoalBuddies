@@ -16,6 +16,7 @@ import {
 } from '@/modules/auth';
 import { clientEnv } from '@/lib/env';
 import { proefplanSleutel } from '@/modules/goals';
+import { useGroepVanUitnodiging } from '@/schermen/uitnodiging';
 import { t } from '@/shared/i18n';
 import { Body, Button, Caption, Card, Field, Screen, Subheading, Sectie, knoppenrij, Knoppenrij } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
@@ -42,6 +43,8 @@ export default function Aanmelden() {
 
   // Eén afgeleide, zodat de rest van dit scherm leest zoals het altijd las.
   const nieuw = modus === 'aanmelden';
+  // QS8-1066, K10: kom je via een uitnodiging, dan zegt de kop bij welke groep je zo binnen bent.
+  const groep = useGroepVanUitnodiging();
 
   const [email, setEmail] = useState('');
   const [wachtwoord, setWachtwoord] = useState('');
@@ -98,7 +101,9 @@ export default function Aanmelden() {
         </Card>
       ) : null}
 
-      {proefplanSleutel() === null ? (
+      {groep !== null ? (
+        <Body>{t('aanmelden.nog_een_stap', { groep })}</Body>
+      ) : proefplanSleutel() === null ? (
         <Body muted>{t('aanmelden.positionering')}</Body>
       ) : (
         <Card nested>
@@ -137,7 +142,7 @@ export default function Aanmelden() {
         {fout && fout.veld === undefined ? <Caption danger>{fout.melding}</Caption> : null}
 
         <Knoppenrij>
-          <Button variant="primair" busy={bezig} onPress={() => void verzend()}>
+          <Button symbool={nieuw ? 'account-outline' : 'arrow-right'} variant="primair" busy={bezig} onPress={() => void verzend()}>
             {nieuw ? t('aanmelden.knop_nieuw') : t('aanmelden.knop_inloggen')}
           </Button>
 

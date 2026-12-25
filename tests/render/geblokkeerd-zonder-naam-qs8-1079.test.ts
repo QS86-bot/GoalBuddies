@@ -8,7 +8,7 @@ import type { TimeZone } from '@/shared/time';
 import { renderScherm, ruimAllesOp } from './scherm';
 
 /**
- * De lijst Geblokkeerd zonder naam — QS8-1079, migratie 0439, besluit Quinten 24-12-2026 (optie a).
+ * De lijst Geblokkeerd zonder naam — QS8-1079, migratie 0448, besluit Quinten 24-12-2026 (optie a).
  *
  * ⚠️ **Op de naad.** Alleen de netwerkgrens is vervangen. `fetchBlokkades()`, de parser en `Blokkades` zijn
  *    de echte. Dat de database `display_name` op `null` zet voor wie je nergens anders zou zien, staat in

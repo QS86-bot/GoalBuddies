@@ -37,6 +37,7 @@ export { Actiekaart } from './Actiekaart';
 export { Afvinkcirkel } from './Afvinkcirkel';
 export { Arcering } from './Arcering';
 export { Card } from './Card';
+export { AlleenSchermlezer } from './AlleenSchermlezer';
 export { KAARTSYMBOLEN, type Kaartsymbool } from './kaartsymbolen';
 export { Kaartkop } from './Symboolrondje';
 export { Kopregel } from './Kopregel';
@@ -127,7 +128,10 @@ export {
 export {
   aantalDeeltjes,
   magVieren,
+  reeksVoorWeek,
+  stipPlek,
   viering,
+  weekTitel,
   type Viering as VieringInhoud,
   type VieringSoort,
 } from './vieringen';
@@ -144,10 +148,19 @@ export {
   risicoUitleg,
 } from './risico';
 
-export { useHulpvraagVerborgen, useNachtuilWeg, useVieringenAan, useVragenlijstkaartWeg } from './voorkeuren';
+export {
+  useHulpvraagVerborgen,
+  useNachtuilWeg,
+  useVieringenAan,
+  useVragenlijstkaartWeg,
+  useWeekViering,
+  vergeetGevierdeWeken,
+} from './voorkeuren';
 
 export { focusRing, motionDuration, useReducedMotion } from './a11y';
 export { lettertype } from './lettertype';
+export { Lijnpictogram } from './Lijnpictogram';
+export { LIJNSET, type Lijnnaam } from './lijnset';
 export { bewegingsDuur, bewegingsStijl, type BewegingsStijl } from './beweging';
 export { Wachtbalk } from './Wachtbalk';
 export {

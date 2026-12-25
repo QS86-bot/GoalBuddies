@@ -449,7 +449,9 @@ describe('PR-modus', () => {
         severity: v.ernst,
         via: v.advisories.map((source) => ({ source, title: 't' })),
         nodes: Array.from({ length: v.nodes ?? 1 }, (_, i) => `node_modules/${naam}/${i}`),
-        fixAvailable: v.reparatie === 'brekend' ? { isSemVerMajor: true } : true,
+        // `geen` bestaat sinds QS8-1064 (css-what en domutils): een tweewegkeuze zette die rij op `gratis` en maakte
+        // hem een afwijking die er niet is.
+        fixAvailable: v.reparatie === 'brekend' ? { isSemVerMajor: true } : v.reparatie === 'geen' ? false : true,
       };
     }
     return { vulnerabilities };

@@ -1,6 +1,6 @@
 # De lijst Geblokkeerd toont alleen een naam die je elders ook ziet
 
-**Datum:** 24-12-2026 · **Issue:** QS8-1079 · **Migratie:** 0439 (voorlopig nummer) · **Besluit:** Quinten, via Orchestrator B, optie (a)
+**Datum:** 24-12-2026 · **Issue:** QS8-1079 · **Migratie:** 0448 (voorlopig nummer) · **Besluit:** Quinten, via Orchestrator B, optie (a)
 
 ## Waarom
 

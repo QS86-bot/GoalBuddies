@@ -7,17 +7,22 @@ import type { Symbooltoon } from '../theme';
  * en komt er niet als bijvangst bij. Eén tabel en geen losse symbolen per scherm: dezelfde kaart op twee schermen, of in
  * twee toestanden, heeft zo vanzelf hetzelfde symbool.
  *
+ * ⚠️ **Eén pictogram per betekenis (QS8-1064, K53).** Binnen deze tabel heeft elke rij een eigen glyph, met één
+ *    benoemde uitzondering: `gedeeldMet` is de groep waar het doel in staat en draagt dus het pictogram van `groep`.
+ *    Vijf rijen kregen daarvoor een eigen glyph (openstaand, gedaan, getuigenis, verlaten, stand); `lijnset.test.ts`
+ *    legt het vast.
+ *
  * ⚠️ `oranje` staat alleen bij wat op een handeling van jou wacht; `tests/render/symboolrondje-qs8-996.test.ts` legt die twee vast.
  */
 export const KAARTSYMBOLEN = {
   // Vandaag
   beoordelen: { glyph: 'clipboard-check-outline', toon: 'oranje' },
   vragenlijst: { glyph: 'comment-question-outline', toon: 'merk' },
-  openstaand: { glyph: 'calendar-clock', toon: 'blauw' },
-  stand: { glyph: 'chart-line', toon: 'merk' },
-  gedaan: { glyph: 'medal-outline', toon: 'merk' },
+  openstaand: { glyph: 'timer-sand', toon: 'blauw' },
+  stand: { glyph: 'chart-bar', toon: 'merk' },
+  gedaan: { glyph: 'check-decagram-outline', toon: 'merk' },
   dagzet: { glyph: 'notebook-outline', toon: 'blauw' },
-  getuigenis: { glyph: 'eye-outline', toon: 'grijs' },
+  getuigenis: { glyph: 'eye-check-outline', toon: 'grijs' },
   // Groep
   ketting: { glyph: 'link-variant', toon: 'merk' },
   groep: { glyph: 'account-group-outline', toon: 'merk' },
@@ -30,7 +35,7 @@ export const KAARTSYMBOLEN = {
   meerTijd: { glyph: 'calendar-question', toon: 'oranje' },
   doelDelen: { glyph: 'share-variant-outline', toon: 'merk' },
   dempen: { glyph: 'bell-off-outline', toon: 'grijs' },
-  verlaten: { glyph: 'logout', toon: 'grijs' },
+  verlaten: { glyph: 'door-open', toon: 'grijs' },
   // Doel
   gedeeldMet: { glyph: 'account-group-outline', toon: 'merk' },
   ookDelenMet: { glyph: 'account-multiple-plus-outline', toon: 'merk' },

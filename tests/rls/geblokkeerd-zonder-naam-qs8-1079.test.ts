@@ -4,7 +4,7 @@ import { createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } fr
 import { psql } from './psql-stack';
 
 /**
- * De lijst Geblokkeerd toont alleen een naam die je elders ook zou zien — QS8-1079, migratie 0439.
+ * De lijst Geblokkeerd toont alleen een naam die je elders ook zou zien — QS8-1079, migratie 0448.
  *
  * ⚠️⚠️ **De belofte:** blokkeren is geen manier om de naam van een id te leren. Wie andermans id heeft (een
  *    oud-groepsgenoot, uit de chat), kon blokkeren, `mijn_blokkades()` lezen en weer deblokkeren, en zag zo de

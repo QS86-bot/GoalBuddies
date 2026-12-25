@@ -239,6 +239,10 @@ export const DML_MET_REDEN = {
   '0426': [
     { bevat: 'update public.groups g set name = public.buddygroepnaam(c.cat)',
       reden: '`where g.name = <oude gegenereerde naam>` — na de run draagt geen rij die vorm meer (de nieuwe namen vallen nooit samen met een oude), dus de tweede run matcht niets; `tests/rls/buddygroepnaam.test.ts` draait hem twee keer' },
+  ],  // QS8-1074 (voorlopig nummer; de batch kan hernummeren).
+  '0447': [
+    { bevat: 'update public.profiles p set display_name = null from auth.users u',
+      reden: '`where p.display_name = schone_naam(…)` — na de run staat er op die rijen `null`, en `null = x` is nooit waar, dus de tweede run matcht niets' },
   ],
 };
 

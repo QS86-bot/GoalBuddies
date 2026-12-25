@@ -90,6 +90,11 @@ import { psqlArgumenten, verbindingsmelding } from './psql.mjs';
  */
 export const REGISTER = new Map([
   [
+    'nodig_uit_voor_groep',
+    'Raakt geen van de gepinde kolommen: zet alleen `ooit_vindbaar` aan en `klassement_aan` uit (0442, QS8-1065), zodat de ' +
+      'groep na een uitnodiging vanaf een profiel beschermd blijft. Elk actief lid mag dat, na bevestiging.',
+  ],
+  [
     'heropen_groep',
     'Zet `status` van `archived` terug naar `active` (0153, QS8-217) — de ' +
       'tegenhanger van `archiveer_groep` en met dezelfde eisen: een actieve ' +
@@ -105,6 +110,15 @@ export const REGISTER = new Map([
       '`archiveer_groep`, maar op organisatieniveau: een actieve organisatiebeheerder plus een expliciete ' +
       'bevestiging (0364). De weg terug houdt `archief_blijft_archief()` dicht voor een team van een ' +
       'gearchiveerde organisatie (V4).',
+  ],
+  [
+    'archiveer_lege_groep',
+    'Zet `status` op `archived` zodra een groep geen lid meer heeft met een status anders dan `inactive` (0446, ' +
+      'QS8-1077, besluit Quinten). AFTER DELETE OR UPDATE OF status-trigger op `group_members`, dus geen ' +
+      'EXECUTE-recht nodig; een client vuurt hem bij vertrekken of zijn account opzeggen. `archiveer_groep` kan het ' +
+      'niet: die eist een actieve beheerder, en die is er per definitie niet meer. De waarde is hardgecodeerd, de ' +
+      'rij komt uit `old.group_id`, en de functie zet alleen de richting naar het archief, nooit terug. Bewaakt ' +
+      'door `tests/rls/lege-groep-archief.test.ts`.',
   ],
   [
     'archiveer_groep',

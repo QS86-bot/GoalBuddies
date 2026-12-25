@@ -58,14 +58,17 @@ import {
   GroepstakenKaart,
   KlassementNiemand,
   KlassementUitnodiging,
+  NuBlok,
   ToestemmingVraag,
   UitdagingBanner,
   type DagzettenUitkomst,
 } from '@/schermen/groep';
+import { PrivacyOverzicht } from '@/schermen/privacy';
 import { AlleKlassementenKnop, KlassementRegel } from '@/schermen/klassementen';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { toonDatum } from '@/shared/time';
 import {
+  AlleenSchermlezer,
   AsyncView,
   useAsync,
   Blokfout,
@@ -209,6 +212,10 @@ export default function GroepDetail() {
           <GroepLijst>
             {/* QS8-925: bovenaan, want het is een vraag aan jou. Verdwijnt zodra je ja of nee zei. */}
             <ToestemmingVraag groupId={id ?? ''} />
+            {/* QS8-1066 (K34): wat er nu te doen is, bovenaan. Alleen verplaatst, niets nieuws opgehaald (domeinregel 7). */}
+            <NuBlok groupId={id ?? ''}>
+              {userId ? <DeadlineVerzoeken groupId={id ?? ''} userId={userId} onBeslist={herlaad} /> : null}
+            </NuBlok>
             {/*
               ⚠️ **De stand hoort hier te staan en niet alleen op het beheerscherm.**
                  Tot 24-08 kon een gewoon lid nergens zien of zijn groep open of
@@ -231,7 +238,9 @@ export default function GroepDetail() {
               </Caption>
             )}
 
+            {/* QS8-1066 (K34): de inhoudsopgave is alleen voor schermlezers. */}
             {s.groep === null ? null : (
+              <AlleenSchermlezer>
               <Caption>
                 {t('groepdetail.inhoud', {
                   onderdelen: groepInhoud({
@@ -247,6 +256,7 @@ export default function GroepDetail() {
                     .join(', '),
                 })}
               </Caption>
+              </AlleenSchermlezer>
             )}
 
             {s.groep?.status === 'sleeping' ? (
@@ -399,12 +409,6 @@ export default function GroepDetail() {
                  tussen de berichten — en dat is precies wat het acceptatiecriterium
                  van 7.5 uitsluit.
             */}
-            <Card>
-              <Sectie symbool="gesprek" kop={t('groepdetail.gesprek')} toelichting={t('groepdetail.gesprek_uitleg')} acties={<>
-                <Button symbool="calendar-check" onPress={() => router.push(`/groep/weekafsluiting/${id}`)}>{t('groepdetail.naar_weekafsluiting')}</Button>
-                <Pictogramknop glyph="chat-outline" accessibilityLabel={t('groepdetail.naar_chat')} onPress={() => router.push(`/groep/chat/${id}`)} />
-              </>} />
-            </Card>
 
             {isTeamgroep(s.groep) ? null : <GroepstakenKaart key={id} groupId={id ?? ''} userId={userId ?? ''} />}
             {s.groep === null || !kanDelenIn(s.groep) || !userId ? null : (
@@ -412,10 +416,6 @@ export default function GroepDetail() {
             )}
 
             <TeamdoelenIngang groupId={id} />
-
-            {userId ? (
-              <DeadlineVerzoeken groupId={id ?? ''} userId={userId} onBeslist={herlaad} />
-            ) : null}
 
             {s.overzicht.rijen
               .filter((lid) => lid.goal_id !== null)
@@ -436,6 +436,9 @@ export default function GroepDetail() {
               zichtbaarheid={(s.groep?.zichtbaarheid ?? 'beschermd') as Zichtbaarheid}
               onGekoppeld={herlaad}
             />
+
+            {/* QS8-1066, K09: wat deze groep van jou ziet, en wat nooit. */}
+            <PrivacyOverzicht groupId={id ?? ''} />
 
             {/*
               ⚠️ **Hier en niet op het beheerscherm.** Dat scherm is alleen voor

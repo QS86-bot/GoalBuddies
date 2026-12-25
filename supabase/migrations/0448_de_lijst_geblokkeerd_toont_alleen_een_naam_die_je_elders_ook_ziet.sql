@@ -1,10 +1,10 @@
--- 0439_de_lijst_geblokkeerd_toont_alleen_een_naam_die_je_elders_ook_ziet.sql — `mijn_blokkades()` geeft een naam alleen nog als je die persoon ook elders zou zien (QS8-1079)
+-- 0448_de_lijst_geblokkeerd_toont_alleen_een_naam_die_je_elders_ook_ziet.sql — `mijn_blokkades()` geeft een naam alleen nog als je die persoon ook elders zou zien (QS8-1079)
 --
--- ⚠️ Voorlopig nummer. 0439 staat ook op de branches van QS8-1065, QS8-1066, QS8-1074 en QS8-1077; wie als
---    tweede merget, hernummert (QS8-318). Deze migratie raakt alleen `mijn_blokkades()`.
+-- ⚠️ Voorlopig nummer. Was 0439; na de batch R4b op 25-12-2026 hernummerd naar 0448 (QS8-318). De batch die
+--    hem meeneemt, hernummert opnieuw als dat nodig is. Deze migratie raakt alleen `mijn_blokkades()`.
 --
 -- DUMP VOORAF: niet nodig voor data, want deze migratie schrijft geen rij. Wel de functie bewaren:
---   psql "$PROD_URL" -Atc "select pg_get_functiondef('public.mijn_blokkades'::regproc)" > mijn_blokkades-voor-0439.sql
+--   psql "$PROD_URL" -Atc "select pg_get_functiondef('public.mijn_blokkades'::regproc)" > mijn_blokkades-voor-0448.sql
 --
 -- ROLLBACK-PAD:
 --   De definitie uit 0145 terugzetten. Die is ongewijzigd en staat in `0145_melden_en_blokkeren.sql`. De
@@ -80,7 +80,7 @@ $$;
 
 comment on function public.mijn_blokkades() is
   'De blokkades van de ingelogde gebruiker (QS8-232). De naam staat er alleen bij als die persoon vindbaar is '
-  'of een groep met je deelt; anders is display_name null (QS8-1079, 0439). '
+  'of een groep met je deelt; anders is display_name null (QS8-1079, 0448). '
   '⚠️ Uitsluitend je eigen lijst: er is geen argument.';
 
 revoke all on function public.mijn_blokkades() from public, anon, authenticated;

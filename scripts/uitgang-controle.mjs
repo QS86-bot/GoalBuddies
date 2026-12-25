@@ -52,7 +52,10 @@ export const GEEN_UITGANG_NODIG = {
     'de kop zou naar het aanmeldscherm wijzen dat je net verlaten hebt, en ' +
     'daar bounce je meteen terug — een knop die aanvoelt als kapot. ' +
     'Nagemeten in `tests/beloftes/een-meerstaps-scherm-biedt-een-weg-terug.test.ts`. ' +
-    'Sinds QS8-1063 is de uitleg één scherm met één knop vooruit, dus er is ook geen stap om terug te zetten.',
+    'Sinds QS8-1063 is de uitleg één scherm met één knop vooruit, dus er is ook geen stap om terug te zetten.',  'app/onboarding/naam.tsx':
+    'Een poort, net als de uitleg (QS8-1074): zonder naam stuurt `bestemmingVoor()` elke route ' +
+    'hierheen, dus een terugknop wijst naar een scherm dat je meteen weer hier aflevert. ' +
+    'Afmelden kan vanaf hier niet en hoeft niet: de stap vraagt alleen de naam, en de naamkaart slaat op en de routewacht laat je door.',
 };
 
 /** Bestanden in `app/` die geen scherm zijn. */

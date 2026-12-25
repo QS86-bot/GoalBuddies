@@ -4,6 +4,7 @@ import { space } from '../theme';
 
 import { Button } from './Button';
 import { LEEGSYMBOLEN, type Leegsymbool } from './kaartsymbolen';
+import type { PictogramknopGlyph } from './Pictogramknop';
 import { Symboolrondje } from './Symboolrondje';
 import { Body, Caption, Subheading } from './Text';
 
@@ -31,9 +32,15 @@ import { Body, Caption, Subheading } from './Text';
  *    een knop, midden onder elkaar. Alleen voor een leeg scherm of een lege lijst. Binnen een kaart blijft het die ene regel.
  */
 
-interface Actie {
+export interface Actie {
   readonly label: string;
   readonly onPress: () => void;
+  /**
+   * Het symbool van de hoofdknop in de grote vorm (K54 A, QS8-1064; besluit Quinten 24-12-2026): de aanroeper kiest het
+   * per actie, bijvoorbeeld `plus` bij aanmaken. Zonder keuze een pijl, zodat een hoofdknop nooit alleen tekst is. In de
+   * kleine vorm en bij `stilleActie` telt het niet: dat zijn geen hoofdknoppen.
+   */
+  readonly symbool?: PictogramknopGlyph | undefined;
 }
 
 interface Props {
@@ -79,7 +86,7 @@ function GroteLegeStaat({ symbool, title, body, action, stilleActie }: Props & {
       {/* Een knop zet zichzelf links; in een eigen vak dat zo breed is als hijzelf staat hij in het midden. */}
       {action ? (
         <View>
-          <Button variant="primair" onPress={action.onPress}>{action.label}</Button>
+          <Button variant="primair" symbool={action.symbool ?? 'arrow-right'} onPress={action.onPress}>{action.label}</Button>
         </View>
       ) : null}
       {stilleActie ? (

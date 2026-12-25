@@ -106,6 +106,9 @@ const REGISTER: Readonly<Record<string, string>> = {};
  *    zweeg — en dan bewaakt hij de kant die stuk kán gaan niet meer.
  */
 const GEEN_CLIENTLEZER: Readonly<Record<string, string>> = {
+  groepsuitnodigingen:
+    'Uitnodigingen vanaf een profiel (0442, QS8-1065). De ontvanger leest alleen via `mijn_groepsuitnodigingen()` (groepsnaam ' +
+    'en voornaam); de uitnodiger leest niets, want een leesbare rij zou een nee verraden.',
   porren:
     'Porren (0378, QS8-928). Alleen de ontvanger leest ze, via `mijn_porren()`; een leesbare tabel zou de gever ' +
     'vertellen of de ander keek (`gezien_op`).',

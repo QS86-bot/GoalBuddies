@@ -185,7 +185,7 @@ export interface Blokkade {
   readonly userId: string;
   /**
    * ⚠️ `null` als je die persoon nergens anders zou zien: niet vindbaar en geen gedeelde groep (QS8-1079,
-   *    0439). Het scherm toont dan "Iemand die je blokkeerde" met de datum. Geen terugvaltekst hier, want
+   *    0448). Het scherm toont dan "Iemand die je blokkeerde" met de datum. Geen terugvaltekst hier, want
    *    die datum hoort erbij en de tijdzone is van het scherm.
    */
   readonly naam: string | null;
@@ -200,7 +200,7 @@ export interface Blokkade {
  *    deelt, en iemand die je geblokkeerd hebt deelt er vaak geen meer. `mijn_blokkades()`
  *    (0145) geeft uitsluitend je eigen lijst terug.
  *
- * ⚠️⚠️ **Maar niet elke naam, sinds QS8-1079 (0439).** De lijst was een orakel van id naar naam: blokkeer een
+ * ⚠️⚠️ **Maar niet elke naam, sinds QS8-1079 (0448).** De lijst was een orakel van id naar naam: blokkeer een
  *    id, lees de lijst, deblokkeer. Nu staat er alleen een naam als die persoon vindbaar is of een groep met
  *    je deelt; anders is `naam` `null`. De rij blijft staan, want zonder rij kun je niet opheffen.
  */

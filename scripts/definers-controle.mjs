@@ -257,6 +257,10 @@ const REGISTER = new Map([
   // ⚠️ Alle getallen hieronder zijn zelf nagemeten op 06-09-2026: eerste
   //    autorisatiepoort geneutraliseerd (`if false then`), volledige RLS-suite,
   //    daarna byte-identiek teruggezet en dat gecontroleerd.
+  [
+    'nodig_uit_voor_groep',
+    'Lidmaatschapspoort: een actief lid van een beschermde groep zonder organisatie (0442, QS8-1065). Schrijft in `groups` alleen `ooit_vindbaar` en `klassement_aan` uit, na alle voorwaarden en een bevestiging. Bewaakt door `tests/rls/uitnodiging-vanaf-profiel.test.ts`; gemeten: lidmaatschapstoets gebroken → 2 rood.',
+  ],
   ['archiveer_groep', 'Beheerderspoort (`not_admin`) plus een expliciete bevestiging. Gemeten: poort weg → 2 rood.'],
   ['beslis_lidmaatschapsverzoek', 'Beheerderspoort. Gemeten: poort weg → 2 rood.'],
   [
@@ -432,6 +436,16 @@ const REGISTER = new Map([
       'begrensd is. Staat met dezelfde reden in `scripts/pinuitzonderingen-controle.mjs`.',
   ],
   ['wek_groep_via_review', 'Idem, op `week_review_replies`.'],
+  [
+    'archiveer_lege_groep',
+    'Triggerfunctie op `group_members` (after delete or update of status, 0446, QS8-1077). Zet `groups.status` op ' +
+      '`archived` als er geen lid meer is met een status anders dan `inactive`, en schrijft een `group_events`-rij met ' +
+      '`actor_id null`. De autorisatie zit in de schrijfacties die hem aftrappen: `group_members_delete` is `false` voor ' +
+      'een client, en een status naar `inactive` loopt via `verlaat_groep()`, `verwijder_lid()` of ' +
+      '`guard_group_member_update()`, die de laatste beheerder niet laten gaan zolang er leden zijn. Een teamgroep ' +
+      'slaat hij over. Staat met dezelfde reden in `scripts/pinuitzonderingen-controle.mjs`; getoetst in ' +
+      '`tests/rls/lege-groep-archief.test.ts`.',
+  ],
   [
     'vorm_een_buddygroep',
     'Schrijft `groups`, `group_members` en `goal_group_links` voor een automatisch ' +
@@ -635,6 +649,34 @@ export function beoordeel(gevonden, register = REGISTER, soort = undefined) {
  */
 const LEESREGISTER = new Map([
   [
+    'uitnodigbare_groepen_voor',
+    'Alleen de eigen actieve lidmaatschappen van de aanroeper (0442, QS8-1065): groepsnaam en of uitnodigen de groep vastlegt. ' +
+      'Over de ander alleen of hij al een lidrij heeft in een groep waar de aanroeper zelf in zit; niets als hij niet vindbaar ' +
+      'is. Geen week, reeks of punt.',
+  ],
+  [
+    'mijn_groepsuitnodigingen',
+    'Alleen uitnodigingen aan de aanroeper zelf (0442, QS8-1065): groepsnaam, voornaam van de uitnodiger en moment. Verder ' +
+      'niets over de groep. Bewaakt door `tests/rls/uitnodiging-vanaf-profiel.test.ts`; het ontvangerfilter is met de hand gebroken.',
+  ],
+  [
+    'beantwoord_groepsuitnodiging',
+    'Leest alleen de uitnodiging aan de aanroeper zelf (0442, QS8-1065) en geeft niets van de groep terug dan de uitkomst van ' +
+      '`join_group_with_code()`. Gemeten: ontvangerfilter weg → rood.',
+  ],
+  [
+    'bevestigingen_van_mijn_weken',
+    'Poort: `a.subject_id = auth.uid()` (QS8-1065, 0439) — alleen goedkeuringen over je eigen voltooiingen, alleen bij een ' +
+      'week die `approved` is, zonder ingetrokken rijen en zonder wie jij blokkeerde. Geeft naam, avatar, zin en moment; ' +
+      'nooit iets over de week van een ander. Getoetst in `tests/rls/sociale-lus.test.ts`.',
+  ],
+  [
+    'groepskaart_signalen',
+    'Poort: `lid_van_levende_groep(g.id)` (QS8-1065, 0441) — actief lid, niet gearchiveerd. Geeft de leden die de groep al ' +
+      'toont, het laatste chatbericht van een ander en het laatste applaus aan jezelf; geen aantal, geen persoon bij een ' +
+      'tijdstip, niets over weken of reeksen. Getoetst in `tests/rls/sociale-lus.test.ts`.',
+  ],
+  [
     'groep_dagzetten',
     'Poort: `groep_deelleden(p_group_id)` (QS8-956, 0372) — de kijker is actief lid van een levende groep, de schrijver zei ' +
       'ja, geen team, niet automatisch, nooit vindbaar, geen blokkade. Daarbovenop: alleen de gekozen groep, zeven dagen, en ' +
@@ -679,6 +721,13 @@ const LEESREGISTER = new Map([
     'Poort: `p.ontvanger_id = auth.uid()` (QS8-928, 0378), met actief lidmaatschap van gever en ontvanger, het eigen ja en ' +
       'zonder blokkades. Geeft alleen wie jou porde; er is geen parameter. Niemands week is eruit af te leiden. ' +
       '`tests/rls/porren.test.ts`: de gever en een groepsgenoot krijgen nul rijen.',
+  ],
+  [
+    'mijn_porantwoorden',
+    'Poort: `p.gever_id = auth.uid()` (QS8-1066, 0445), met dezelfde filters als `mijn_porren`: actief lidmaatschap van ' +
+      'gever en ontvanger, het ja van de ontvanger, zijn por-schakelaar en geen blokkade. Geeft de gever alleen het ' +
+      'antwoord (ik_ga_ervoor of bedankt), geen tijdstip; er is geen parameter. Een antwoord zegt iets positiefs en ' +
+      'niets over iemands week. `tests/rls/porantwoord.test.ts`: de ontvanger en een groepsgenoot krijgen niets.',
   ],
   [
     'mag_open_week_zien',

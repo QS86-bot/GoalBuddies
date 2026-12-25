@@ -86,7 +86,7 @@ export function VerzoekenKaart({ ctx }: { readonly ctx: BeheerContext }) {
             <EerderLid eerder={verzoek.eerder} tz={profiel?.tz ?? null} />
             <Body muted>{verzoek.bericht ?? t('ontdek.zonder_bericht')}</Body>
             <Knoppenrij>
-              <Button variant="primair" busy={bezig} onPress={() => void beslis(verzoek.id, 'accepted')}>
+              <Button symbool="check" variant="primair" busy={bezig} onPress={() => void beslis(verzoek.id, 'accepted')}>
                 {t('ontdek.aannemen')}
               </Button>
               <Button variant="stil" busy={bezig} onPress={() => void beslis(verzoek.id, 'declined')}>

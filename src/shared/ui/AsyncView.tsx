@@ -3,7 +3,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { t } from '../i18n';
 import { space, useTheme } from '../theme';
 
-import { EmptyState } from './EmptyState';
+import { EmptyState, type Actie } from './EmptyState';
 import { Foutmelding, useFoutMelden } from './Foutmelding';
 import type { Leegsymbool } from './kaartsymbolen';
 
@@ -27,7 +27,8 @@ interface Props<T> {
     readonly symbool?: Leegsymbool | undefined;
     readonly title: string;
     readonly body: string;
-    readonly action?: { readonly label: string; readonly onPress: () => void } | undefined;
+    /** Het symbool van de hoofdknop kiest de aanroeper per actie (K54 A); zie `Actie` in `EmptyState`. */
+    readonly action?: Actie | undefined;
     /** De stille tweede knop van de grote lege staat (K05); zie `EmptyState`. */
     readonly stilleActie?: { readonly label: string; readonly onPress: () => void } | undefined;
   };
