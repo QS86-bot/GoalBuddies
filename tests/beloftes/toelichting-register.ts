@@ -48,6 +48,7 @@ export const ACHTER_DE_I: readonly string[] = [
   'herplannen.mijlpalen_uitleg',
   'herplannen.reeks_blijft',
   'installeren.ios_stappen',
+  'installeren.uitleg_knop', // QS8-1069: mét aanbod, naast de knop
   'klassementen.uitleg', // QS8-1031
   'meldingsoort.uitleg',
   'mensen.begin',
@@ -111,7 +112,6 @@ export const ACHTER_DE_I_FUNCTIES: readonly { readonly naam: string; readonly be
   { naam: 'kettingLabel', bestand: 'src/shared/ui/Ketting.tsx' },
   // QS8-1062 (K21): de puntenlegenda, één keer bij Je stand in plaats van per doel.
   { naam: 'puntenUitleg', bestand: 'src/schermen/vandaag/StandBlok.tsx' },
-  { naam: 'uitlegBij', bestand: 'src/schermen/instellingen/InstallerenPaneel.tsx' },
 ];
 
 /**
@@ -124,6 +124,11 @@ export const FUNCTIE_UITLEG_ZICHTBAAR: readonly { readonly naam: string; readonl
     naam: 'uitlegBij',
     bestand: 'src/schermen/instellingen/MeldingenPaneel.tsx',
     reden: 'toestemmingstekst van de browser vóór Aanzetten (QS8-857/858, domeinregel 5)',
+  },
+  {
+    naam: 'uitlegZonderAanbod',
+    bestand: 'src/schermen/instellingen/InstallerenPaneel.tsx',
+    reden: 'zonder aanbod van de browser is de uitleg het enige in de kaart (QS8-1069, besluit Quinten 25-12-2026)',
   },
 ];
 
@@ -343,7 +348,6 @@ export const ZONDER_I: Readonly<Record<string, string>> = {
   'spraak.uitleg_titel': 'kop van een Sectie met hulpNormaal',
   'spraak.uitleg_akkoord': 'tekst op een knop',
   'spraak.uitleg_annuleren': 'tekst op een knop',
-  'installeren.uitleg_knop': 'een variant van uitlegBij(), die al achter de i staat (ACHTER_DE_I_FUNCTIES)',
   'tellers.punten_uitleg': 'de uitleg van een Teller, met een eigen vorm (QS8-1000)',
   // Een lege staat: de tekst is het scherm zelf.
   'buddyzoek.uitleg': 'lege staat',
