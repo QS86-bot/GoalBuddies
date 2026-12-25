@@ -214,7 +214,8 @@ describe('de verhuizing is af (naad: verstopt én weg uit beeld)', () => {
       const achter = DEZE.some((b) => b.pad === bestand && new RegExp(`\\b${naam}\\(`).test(b.tekst));
       expect(achter, `${naam}( in ${bestand} staat achter de i, maar moet zichtbaar blijven: ${reden}`).toBe(false);
       const bron = BRONNEN.find((b) => b.pad === bestand);
-      expect(bron?.tekst, `${bestand} gebruikt ${naam}( niet meer als hulp`).toMatch(new RegExp(`hulp=\\{${naam}\\(`));
+      // Als hulp van een Sectie, of als gewone tekst in de kaart (InstallerenPaneel, QS8-1069).
+      expect(bron?.tekst, `${bestand} toont ${naam}( niet meer in beeld`).toMatch(new RegExp(`(?:hulp=\\{|<Body>\\{)${naam}\\(`));
     }
   });
 });

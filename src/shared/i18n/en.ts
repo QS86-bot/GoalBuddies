@@ -331,7 +331,7 @@ export const en: Record<Sleutel, string> = {
 
   'punten.uitleg': 'Stretch reached +2, minimum reached +1, week missed −1, breather 0.',
 
-  'weekpas.uitleg': 'A week pass keeps your streak alive when you miss a week. You still get the minus point for that week; a pass protects your streak, not your points. You don\'t have to do anything: miss a week and we spend one automatically. Week passes are saved per goal. If your pass arrived later, you can still use it yourself for 48 hours. A group that may see more of you (Settings, under Privacy and groups) sees “Week pass” next to your name in the week after, and then knows you missed a week.',
+  'weekpas.uitleg': 'A week pass keeps your streak alive when you miss a week. You still lose a point for that week; a pass protects your streak, not your points. You don\'t have to do anything: miss a week and we spend one automatically. Week passes are saved per goal. If your pass arrived later, you can still use it yourself for 48 hours. A group that may see more of you (Settings, under Privacy and groups) sees “Week pass” next to your name in the week after, and then knows you missed a week.',
 
   'weekpas.vol':
     'You have {voorraad}, and you can\'t hold more at once. Earn one while you\'re full and it comes free as soon as you use one.',
@@ -395,7 +395,7 @@ export const en: Record<Sleutel, string> = {
   'privacy.ziet.berichten': 'What you write in the chat, and your weekly wrap-up.',
   'privacy.ziet.straf': 'An agreement or weekly promise you tie to this group yourself, once it\'s up: for which goal and which week.',
   'privacy.nooit.gemist': 'The weekly goal of a week you missed, and what you wrote with it.',
-  'privacy.nooit.punten': 'Your points total and your minus points.',
+  'privacy.nooit.punten': 'Your points total and the points you lost.',
   'privacy.nooit.xp': 'Your XP and your level.',
   'privacy.nooit.aandeel': 'How far you are with your share of a team goal.',
   'privacy.nooit.losse_doelen': 'Goals you don\'t link to the group.',
@@ -462,7 +462,7 @@ export const en: Record<Sleutel, string> = {
   'spraak.fout_niets_verstaan': 'Nothing was picked up. Try again, a bit closer to the microphone.',
   'spraak.fout_algemeen': 'Speaking didn\'t work. Try again in a moment, or type your text.',
   'aanmelden.titel_nieuw': 'Create account',
-  'aanmelden.titel_terug': 'Welcome back',
+  'aanmelden.titel_terug': 'Welcome to GoalBuddies',
   'aanmelden.eyebrow': 'GoalBuddies',
   'welkom.afscheid': 'Your account has been deleted.',
   'welkom.kop': 'Goals are better together.',
@@ -534,15 +534,14 @@ export const en: Record<Sleutel, string> = {
   // Second entry: work — QS8-663
   'aanmelden.positionering': 'Reach your goals with people in your corner. One step a week, and no one keeping score on you.',
   'aanmelden.werk_link': 'Here through work?',
-  'aanmelden.werk_kop': 'I\'m here through work',
+  'aanmelden.werk_kop': 'I\u2019m joining through work',
   'aanmelden.werk_tekst': 'Got an invitation link or a code from your employer? Create an account first; then you join your team. Your team sees the team bar and your own share, never how far anyone else is.',
-  'aanmelden.werk_knop': 'Remember code',
-  'aanmelden.werk_onthouden': 'Your code is remembered. Create or pick your account above; then you can join with one tap.',
+  'aanmelden.werk_knop': 'Save code',
+  'aanmelden.werk_onthouden': 'Code saved. Create or pick your account above, then join with one tap.',
   'beoordeling.titel': 'Confirm',
   'beoordeling.leeg_titel': 'Nothing to confirm',
   'beoordeling.leeg_tekst': 'As soon as a buddy finishes a week, it shows up here. One line back is enough. That\'s the point.',
   'beoordeling.terugdraai_venster': 'Wrong buddy? You can still undo this for {minuten} minutes.',
-  'beoordeling.terug': 'Back',
   'beoordeling.terugdraaien': 'Undo',
   'beoordeling.klopt_zo': 'Looks right',
   'beoordeling.vraag_titel': 'What would you like to know?',
@@ -600,14 +599,14 @@ export const en: Record<Sleutel, string> = {
   'onboarding.profiel_titel': 'A bit about you',
   'onboarding.naam': 'What\'s your name?',
   'onboarding.naam_hint': 'This is what your buddies see. A first name is enough.',
-  'onboarding.naam_plaatshouder': 'Quinten',
+  'onboarding.naam_plaatshouder': 'For example, Sam',
   'onboarding.naam_opnieuw_titel': 'What should we call you?',
   'onboarding.naam_opnieuw_uitleg': 'You hadn\'t picked a name yet. Pick one now: this is what your buddies see, also in a group with people you don\'t know yet. Until you pick one, it says “No name yet”.',
   'onboarding.tijdzone_van_telefoon': 'Time zone: {zone}, from your phone.',
   'onboarding.waarvoor': 'What brings you here?',
   'onboarding.waarvoor_hint': 'Did you come in to help a friend? Then you don\'t need a goal yourself. You can always make one later.',
   'onboarding.zelf_doel': 'I want a goal of my own',
-  'onboarding.kom_helpen': 'I came to help',
+  'onboarding.kom_helpen': 'I\u2019m here to help a friend',
   'onboarding.klaar': 'Done',
   'groepdetail.zichtbaarheid': 'This group’s visibility: {stand}',
   'groepdetail.titel': 'Your group',
@@ -649,7 +648,7 @@ export const en: Record<Sleutel, string> = {
   'porren.instelling_laden_mislukt': 'Your nudge setting couldn\'t be loaded.',
   'porren.knop': 'Nudge',
   'porren.knop_label': 'Nudge {naam}',
-  'porren.klaar': 'Your nudge is waiting for them.',
+  'porren.klaar': 'Sent.',
   'porren.gepord_vandaag': 'Already nudged today',
   'porren.dagmax': 'You have used all your nudges for today. You can nudge again tomorrow.',
   'porren.nu_niet': 'Nudging isn\'t possible right now.',
@@ -682,7 +681,7 @@ export const en: Record<Sleutel, string> = {
     'We couldn\'t check whether this goal carries an agreement.',
   'koppel.ontkoppel': 'Stop sharing with this group',
   'koppel.titel': 'Share your goal with this group',
-  'koppel.uitleg_beschermd': 'As long as you link nothing, nobody here sees what you\'re working on. Linking shares the title, your milestone progress, your submitted and confirmed weeks and your current streak. Your notes and photos only while a week is waiting for a verdict, or when you share one yourself. Not your personal point total. The app doesn\'t show the group a missed or carried week, unless this group sees more of you (Settings, under Privacy and groups). Then it also sees whether you have ticked off or submitted something this week, whether you have a breather and whether a week pass was used after a missed week. It then sees your level and XP too. The group does see a streak that stands at zero. If the group has a leaderboard, the points you earn in this group can appear there. You can always undo it.',
+  'koppel.uitleg_beschermd': 'As long as you link nothing, nobody here sees what you\'re working on. Linking shares the title, your milestone progress, your submitted and confirmed weeks and your current streak. Your notes and photos only while a week is waiting for a verdict, or when you share one yourself. Not your personal point total. The app doesn\'t show the group a missed week or a week carried over, unless this group sees more of you (Settings, under Privacy and groups). Then it also sees whether you have ticked off or submitted something this week, whether you have a breather and whether a week pass was used after a missed week. It then sees your level and XP too. The group does see a streak that stands at zero. If the group has a leaderboard, the points you earn in this group can appear there. You can always undo it.',
   'koppel.uitleg_open': 'As long as you link nothing, nobody here sees what you\'re working on. This group is open: linking shares the title, your milestone progress and your weeks, including the weeks you didn\'t make. Your notes and photos only while a week is waiting for a verdict, or when you share one yourself. Your personal point total stays yours. You can always undo it.',
   'koppel.geen_doel_titel': 'You don\'t have a goal to share yet',
   'koppel.geen_doel_tekst': 'Start with one goal with a date on it. After that you can link it to this group here.',
@@ -698,7 +697,7 @@ export const en: Record<Sleutel, string> = {
   'deling.koppel_kop': 'Also share with',
   'deling.koppel': 'Share with {naam}',
   'deling.uitleg_beschermd':
-    'Protected. This group sees the title, your milestone progress, your submitted and confirmed weeks and your current streak. Your notes and photos only while a week is waiting for a verdict, or when you share one yourself. Not your personal point total. The app doesn\'t show the group a missed or carried week, unless this group sees more of you (Settings, under Privacy and groups). Then it also sees whether you have ticked off or submitted something this week, whether you have a breather and whether a week pass was used after a missed week. It then sees your level and XP too. The group does see a streak that stands at zero. If the group has a leaderboard, it can see points there that you earn in this group.',
+    'Protected. This group sees the title, your milestone progress, your submitted and confirmed weeks and your current streak. Your notes and photos only while a week is waiting for a verdict, or when you share one yourself. Not your personal point total. The app doesn\'t show the group a missed week or a week carried over, unless this group sees more of you (Settings, under Privacy and groups). Then it also sees whether you have ticked off or submitted something this week, whether you have a breather and whether a week pass was used after a missed week. It then sees your level and XP too. The group does see a streak that stands at zero. If the group has a leaderboard, it can see points there that you earn in this group.',
   'deling.uitleg_open':
     'Open. This group sees the title, your milestone progress and your weeks, including the weeks you didn\'t make. Your notes and photos only while a week is waiting for a verdict, or when you share one yourself. Your personal point total stays yours.',
   'deling.welke_groep': 'Which group decides?',
@@ -912,7 +911,7 @@ export const en: Record<Sleutel, string> = {
   'profiel.eigen_doel': 'Working on a goal of their own',
   'profiel.als_buddy': 'Taking part as a buddy',
   'profiel.reeks_titel': 'Your streak',
-  'profiel.reeks_uitleg': 'Your streak counts weeks and appears per goal under “Your standing” on Today. A week pass protects your streak if you miss a week. Not the point, because otherwise the score means nothing.',
+  'profiel.reeks_uitleg': 'Your streak counts weeks and appears per goal under “Your progress” on Today. A week pass protects your streak if you miss a week. Not the point, because otherwise the score means nothing.',
   // QS8-817: the fixed entry to the questionnaire, on Profile below Settings.
   'profiel.vragenlijst_titel': 'So the app knows you',
   'profiel.vragenlijst_tekst_leeg':
@@ -1033,14 +1032,14 @@ export const en: Record<Sleutel, string> = {
   'vandaag.eyebrow_week': 'Week of {datum}',
   'vandaag.eyebrow_deze': 'This week',
   'vandaag.coulance_titel': 'Your previous week is still running',
-  'vandaag.coulance_tekst': 'Your new week has started, but you can still wrap up the week of {datum} for another twelve hours.',
+  'vandaag.coulance_tekst': 'Your new week has started, but you have twelve more hours to wrap up the week of {datum}, in case you finished last night and are only logging it now.',
   'vandaag.deel_mislukt': 'Part of your day couldn\'t be loaded.',
   'beoordelen.niet_nagegaan': 'We couldn\'t check whether anything is waiting for you. Open Confirm to see for yourself.',
   'vandaag.leeg_titel': 'No weekly goals yet',
   'vandaag.leeg_tekst': 'A weekly goal is what you want to finish this week. Give it a minimum, the version you still manage on your worst week, and a stretch goal. Reaching the minimum counts: your streak continues. You create it on the goal it belongs to.',
   'vandaag.weekdoel_toevoegen': 'Add weekly goal',
   'vandaag.toevoegen_uitleg': 'You create a weekly goal on the goal it belongs to.',
-  'vandaag.stand': 'Your standing',
+  'vandaag.stand': 'Your progress',
   'vandaag.stand_leeg': 'As soon as your first week is confirmed, your streak and your points appear here.',
   'vandaag.wachtend': 'Still waiting for your buddy',
   'vandaag.wachtend_zonder_buddy':
@@ -1110,7 +1109,7 @@ export const en: Record<Sleutel, string> = {
   'weekpas.achteraf_mislukt': 'The week pass wasn\'t used. Please try again in a moment.',
   'weekpas.achteraf_niet_ingelogd': 'You aren\'t signed in. Sign in again and try once more.',
   'weekpas.achteraf_buiten_venster': 'The time to protect that week with a week pass has passed. Your week pass is kept for next time.',
-  'weekpas.achteraf_weekbelofte': 'A weekly promise of yours covers that week, so a week pass can\'t be used for it.',
+  'weekpas.achteraf_weekbelofte': 'A weekly promise of yours covers that week, so you can\u2019t use a week pass on it.',
   'weekpas.achteraf_keuring_loopt': 'A weekly goal from that week is still waiting for confirmation. If it\'s confirmed, the week counts. If not, you can still use a week pass afterwards, while there\'s time.',
   'weekpas.achteraf_week_al_gedekt': 'That week is already protected.',
   'weekpas.achteraf_niet_gemist': 'That week already counts, so you don\'t need a week pass for it.',
@@ -1373,15 +1372,15 @@ export const en: Record<Sleutel, string> = {
   'badge.first_review': 'First confirmation',
   'badge.first_review_uitleg': "You confirmed a buddy's week for the first time.",
   'badge.streak_4': 'Four weeks in a row',
-  'badge.streak_4_uitleg': 'You kept it up for four cycles in a row.',
+  'badge.streak_4_uitleg': 'You kept it up four weeks in a row.',
   'badge.streak_12': 'Twelve weeks in a row',
-  'badge.streak_12_uitleg': 'You kept it up for twelve cycles in a row: a whole quarter.',
+  'badge.streak_12_uitleg': 'You kept it up twelve weeks in a row: a whole quarter.',
   'badge.blijven_staan': 'What you earned stays. Also when a streak breaks once.',
   'seizoen.kop': 'How long is a season?',
   'seizoen.monthly': 'A month',
   'seizoen.quarterly': 'A quarter',
   'seizoen.uitleg':
-    'At the end of a season one message goes into the group with what you did together. With weekly cycles a quarter gives a fairer picture than a month: that\'s only four data points.',
+    'At the end of a season one message goes into the group with what you did together. Because you count in weeks, a quarter gives a fairer picture than a month: that\'s only four data points.',
   'goedkeuringsregel.kop': 'When does a week count?',
   'goedkeuringsregel.quorum_veld': 'How many confirmations?',
   'goedkeuringsregel.quorum_hint': 'Between {min} and {max}.',
@@ -1528,7 +1527,7 @@ export const en: Record<Sleutel, string> = {
   'weekafsluiting.toch_niet': 'Never mind',
   'weekafsluiting.bijwerken': 'Update',
   'weekafsluiting.terugnemen': 'Take back',
-  'weekafsluiting.mogen_leeg': 'All three may stay empty. Whoever fills in nothing doesn\'t appear on the card; no empty line comes of it.',
+  'weekafsluiting.mogen_leeg': 'All three are optional. If you leave them blank, you won\u2019t appear on the card.',
   'weekafsluiting.delen': 'Share with my group',
   'weekafsluiting.toch_niet_bijwerken': 'Don\'t update after all',
   'weekafsluiting.nog_niemand': 'Nobody has shared anything this week yet. Whoever starts makes it easier for the rest.',
@@ -1549,12 +1548,12 @@ export const en: Record<Sleutel, string> = {
   'weekafsluiting.v2.hint':
     'The only place this belongs. Your group reads along to help, not to judge.',
   'weekafsluiting.v2.voorbeeld': 'Two evenings of overtime, and after that I couldn\'t get back in.',
-  'weekafsluiting.v3.label': 'What\'s your next week?',
+  'weekafsluiting.v3.label': 'What\u2019s your plan for next week?',
   'weekafsluiting.v3.hint': 'One concrete sentence is enough.',
   'weekafsluiting.v3.voorbeeld': 'Finish chapter three, and book an extra hour on Tuesday.',
 
   'weekafsluiting.leeg':
-    'Fill in at least one question. Skipping all three is fine too. Then nothing is saved.',
+    'You haven\u2019t filled anything in yet. Answer one question to share, or go back without sharing.',
   'weekafsluiting.reactie_leeg': 'There\'s nothing in your reply yet.',
   'weekafsluiting.laden_mislukt': 'The weekly wrap-up couldn\'t be loaded.',
   'weekafsluiting.reacties_laden': 'The replies couldn\'t be loaded.',
@@ -2409,9 +2408,9 @@ export const en: Record<Sleutel, string> = {
   'adempauze.voorbij': 'Over',
   'adempauze.achteraf_ingesteld': 'Set after the fact',
   'adempauze.gelukt': 'Your breather is set.',
-  'adempauze.route': 'You can still set that week as a breather. The minus point is then reversed.',
-  'adempauze.route_pas_terug': 'You can still set that week as a breather. The minus point is then reversed and you get the week pass back.',
-  'adempauze.gelukt_minpunt_terug': 'The minus point for that week has been reversed.',
+  'adempauze.route': 'You can still set that week as a breather. The point you lost is then given back.',
+  'adempauze.route_pas_terug': 'You can still set that week as a breather. The point you lost is then given back, and so is the week pass.',
+  'adempauze.gelukt_minpunt_terug': 'The point you lost for that week has been given back.',
   'adempauze.gelukt_weekpas_terug': 'You have the week pass used for that week back.',
   'adempauze.loopt': 'Running now',
   'adempauze.ingepland': 'Scheduled',
@@ -2430,7 +2429,7 @@ export const en: Record<Sleutel, string> = {
   'adempauze.niets_vrij': 'There\'s no missed weekly goal in that week, so a breather would do nothing. Nothing has been set.',
   'adempauze.terugwerkend':
     'These weeks are already over. Missed weeks inside them are excused after all and the ' +
-    'minus point is reversed.',
+    'point you lost is given back.',
   'adempauze.inplannen': 'Schedule',
   'adempauze.inplannen_knop': 'Schedule a breather',
   // QS8-753 (decision Quinten 19-11-2026): when scheduling, the member may tell their
@@ -2512,9 +2511,9 @@ export const en: Record<Sleutel, string> = {
   'zichtbaarheid.beschermd': 'Protected',
   'zichtbaarheid.open': 'Open',
   'zichtbaarheid.beschermd_uitleg':
-    'The group sees the title and progress of what you link, your submitted and confirmed weeks and your current streak. The app doesn\'t show the group a missed or carried week, unless a member lets the group see more. Then it also sees whether that member has ticked off or submitted something this week, has a breather, or used a week pass after a missed week. It then sees that member’s level and XP too. The group does see a streak that stands at zero. If the group has a leaderboard, everyone can see points there that you earned in this group, but never a missed week or your personal total.',
+    'The group sees the title and progress of what you link, your submitted and confirmed weeks and your current streak. The app doesn\'t show the group a missed week or a week carried over, unless a member lets the group see more. Then it also sees whether that member has ticked off or submitted something this week, has a breather, or used a week pass after a missed week. It then sees that member’s level and XP too. The group does see a streak that stands at zero. If the group has a leaderboard, everyone can see points there that you earned in this group, but never a missed week or your personal total.',
   'zichtbaarheid.open_uitleg':
-    'The group also sees what doesn\'t work out: each other’s missed and carried weeks, each other’s best streak, who took part in which week, the leaderboard with points from this group (if the group has one), and which hero last visited whom in the past week. That includes the hero who turns up after a missed week. The group sees the hero who turns up after three quiet days only for those who share it. Only pick this if everyone wants it.',
+    'The group also sees what doesn\'t work out: each other’s missed weeks and weeks carried over, each other’s best streak, who took part in which week, the leaderboard with points from this group (if the group has one), and which hero last visited whom in the past week. That includes the hero who turns up after a missed week. The group sees the hero who turns up after three quiet days only for those who share it. Only pick this if everyone wants it.',
   'zichtbaarheid.niet_bevestigd': 'Confirm first: this changes what the group sees about other people.',
   'bevestiging.huddledag_verzetten.titel': 'Move the huddle day?',
   'bevestiging.huddledag_verzetten.uitleg':
@@ -2523,11 +2522,11 @@ export const en: Record<Sleutel, string> = {
 
   'bevestiging.groep_openzetten.titel': 'Open up this group?',
   'bevestiging.groep_openzetten.uitleg':
-    'From now on everyone in this group also sees each other’s missed and carried weeks, each other’s best streak ever, who took part in each week, a leaderboard with points from this group, and which hero last visited whom in the past week. That includes the hero who turns up after a missed week, and it covers the weeks already there too. The group sees the hero who turns up after three quiet days only for those who share it. The leaderboard turns on if it was off, except in a group that was ever discoverable. So this isn\'t only about you. Everyone gets a message in the group chat, so anyone who would rather not can unlink their goal. That works for everything tied to a goal; the hero list is tied to your membership, so it stays as long as you\'re in the group. You can switch back at any time, immediately.',
+    'From now on everyone in this group also sees each other’s missed weeks and weeks carried over, each other’s best streak ever, who took part in each week, a leaderboard with points from this group, and which hero last visited whom in the past week. That includes the hero who turns up after a missed week, and it covers the weeks already there too. The group sees the hero who turns up after three quiet days only for those who share it. The leaderboard turns on if it was off, except in a group that was ever discoverable. So this isn\'t only about you. Everyone gets a message in the group chat, so anyone who would rather not can unlink their goal. That works for everything tied to a goal; the hero list is tied to your membership, so it stays as long as you\'re in the group. You can switch back at any time, immediately.',
   'bevestiging.groep_openzetten.knop': 'Yes, open it up',
   'bevestiging.groep_beschermen.titel': 'Protect this group again?',
   'bevestiging.groep_beschermen.uitleg':
-    'From now on the group only sees what works out. Closed: missed and carried weeks, the best streak, who took part in each week and the hero list, retroactively too. The leaderboard stays; an admin can switch it off separately. Everyone gets a message about it.',
+    'From now on the group only sees what works out. Closed: missed weeks and weeks carried over, the best streak, who took part in each week and the hero list, retroactively too. The leaderboard stays; an admin can switch it off separately. Everyone gets a message about it.',
   'bevestiging.groep_beschermen.knop': 'Yes, protect it',
   'bevestiging.groep_ontdekbaar_maken.titel': 'Make this group discoverable?',
   'bevestiging.groep_ontdekbaar_maken.uitleg':
@@ -2716,11 +2715,11 @@ export const en: Record<Sleutel, string> = {
   'weektip.other.5': 'The weeks that count rarely look special. This one counted.',
 
   'ketting.opdagen_uitleg':
-    'One link for every member who closed their cycle this week. It\'s about showing up, not about how much you managed.',
+    'One link for each member who wraps up this week. It\'s about showing up, not about how much you managed.',
   'chat.uit_cache':
     'You\'re reading this week’s saved messages. The rest fills in as soon as you\'re back online.',
   'beoordelen.week_afgerond': 'Week finished',
-  'beoordelen.week_afgerond_met': 'Week finished: {gehaald}',
+  'beoordelen.week_afgerond_met': 'Week finished: “{gehaald}”',
   'groepscherm.leden_van_totaal': '{getoond} of {totaal} members.',
 
 
@@ -3304,7 +3303,6 @@ export const en: Record<Sleutel, string> = {
   'instellingen.meldingen_titel': 'Notifications and reminders',
   'instellingen.installeren_titel': 'Install the app',
   'instellingen.installeren_uitleg': 'GoalBuddies as an app on your home screen or start menu.',
-  'installeren.titel': 'Install the app',
   'installeren.uitleg_knop': 'Install GoalBuddies as an app. You then open it from your home screen or start menu, without the address bar.',
   'installeren.knop': 'Install the app',
   'installeren.afgebroken': 'You cancelled the installation. Open this section again later to try once more.',

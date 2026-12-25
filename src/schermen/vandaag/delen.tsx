@@ -5,7 +5,7 @@ import { useSession } from '@/modules/auth';
 import { heeftActiefDoel } from '@/modules/goals';
 import { opmaaktaal, t } from '@/shared/i18n';
 import { toonDatum, type IsoDate } from '@/shared/time';
-import { AsyncView, Body, Button, Caption, Card, Kaartkop, Pictogramknop, reeksVoorWeek, Sectie, useAsync } from '@/shared/ui';
+import { AsyncView, Body, Button, Caption, Card, Kaartkop, KaartSkelet, Pictogramknop, reeksVoorWeek, Sectie, useAsync } from '@/shared/ui';
 
 import { useBevestigingen } from './Bevestigd';
 import { GEEN_DAGEN } from './constanten';
@@ -82,6 +82,8 @@ export function KaartenLijst({ v }: { readonly v: Gegevens }) {
       data={wacht ? undefined : v.weekdoelen}
       isEmpty={(d) => d.length === 0}
       onRetry={v.herlaad}
+      // QS8-1069 (E2 17): tijdens het laden de vorm van de kaarten die komen, geen wieltje in een lege kaart.
+      laadvorm={<KaartSkelet aantal={2} />}
       empty={
         eersteStap
           ? {

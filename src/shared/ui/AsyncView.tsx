@@ -33,6 +33,11 @@ interface Props<T> {
     readonly stilleActie?: { readonly label: string; readonly onPress: () => void } | undefined;
   };
   readonly onRetry?: (() => void) | undefined;
+  /**
+   * Wat er tijdens het laden staat, in plaats van het wieltje (QS8-1069): een skelet in de vorm van wat er komt.
+   * De rol `progressbar` en het label blijven van `AsyncView`, dus voor een schermlezer verandert er niets.
+   */
+  readonly laadvorm?: React.ReactNode;
   readonly children: (data: T) => React.ReactNode;
 }
 
@@ -43,13 +48,14 @@ export function AsyncView<T>({
   isEmpty,
   empty,
   onRetry,
+  laadvorm,
   children,
 }: Props<T>) {
   const fout = error !== undefined && error !== null;
   // K28 (QS8-1068): binnen een `Foutbundel` staat de fout in de ene melding bovenaan, en tekent dit blok niets.
   const gebundeld = useFoutMelden(fout, onRetry);
 
-  if (loading && data === undefined) return <Laadstaat />;
+  if (loading && data === undefined) return <Laadstaat vorm={laadvorm} />;
 
   if (fout) {
     if (gebundeld) return null;
@@ -73,12 +79,19 @@ export function AsyncView<T>({
   return <>{children(data)}</>;
 }
 
-/** De laadstaat van `AsyncView`, ook voor wie zijn fout zelf met een `Blokfout` tekent (`MetProfiel`, QS8-1072). */
-export function Laadstaat() {
+/**
+ * De laadstaat van `AsyncView`, ook voor wie zijn fout zelf met een `Blokfout` tekent (`MetProfiel`, QS8-1072).
+ * `vorm` vervangt het wieltje door de vorm van wat komt (`KaartSkelet`, QS8-1069); de rol en het label blijven.
+ */
+export function Laadstaat({ vorm }: { readonly vorm?: React.ReactNode } = {}) {
   const theme = useTheme();
   return (
-    <View style={styles.midden} accessibilityRole="progressbar" accessibilityLabel={t('algemeen.laden')}>
-      <ActivityIndicator color={theme.colors.accent} />
+    <View
+      style={vorm === undefined ? styles.midden : undefined}
+      accessibilityRole="progressbar"
+      accessibilityLabel={t('algemeen.laden')}
+    >
+      {vorm ?? <ActivityIndicator color={theme.colors.accent} />}
     </View>
   );
 }
