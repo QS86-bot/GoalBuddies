@@ -17,7 +17,7 @@ import {
   type Voertaal,
 } from '@/modules/buddies';
 import { categorieLabels } from '@/modules/goals';
-import { CATEGORIEEN, type Categorie } from '@/shared/categorieen';
+import { CATEGORIEEN_IN_KEUZEVOLGORDE, type Categorie } from '@/shared/categorieen';
 import { t } from '@/shared/i18n';
 import { telTekens } from '@/shared/tekst';
 import { Bevestiging, bevestigingen, Button, Caption, Card, Choice, Field, Toelichting } from '@/shared/ui';
@@ -124,7 +124,7 @@ function OntdekVelden({ w, zet }: VeldenProps) {
         hint={t('ontdek.categorie_hint')}
         opties={[
           { waarde: 'geen' as const, label: t('ontdek.geen_keuze') },
-          ...CATEGORIEEN.map((c) => ({ waarde: c, label: categorieLabels()[c] })),
+          ...CATEGORIEEN_IN_KEUZEVOLGORDE.map((c) => ({ waarde: c, label: categorieLabels()[c] })),
         ]}
         waarde={w.categorie}
         onKies={(v) => zet('categorie', v as Categorie | 'geen')}

@@ -12,6 +12,7 @@
  */
 
 export { AsyncView, Laadstaat } from './AsyncView';
+export { KaartSkelet } from './Skelet';
 export { laad, terugvalZetters, useAsync, useAsyncMetTerugval } from './useAsync';
 export { heeftGrofteWijzer } from './raakmaat';
 export { useBladerlijst, type Bladzijde } from './useBladerlijst';

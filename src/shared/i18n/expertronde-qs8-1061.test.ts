@@ -65,12 +65,11 @@ describe('QS8-1061: de catalogus', () => {
   });
 
   it('15: de coulancetekst gaat niet uit van maandag tot zondag', () => {
-    expect(nl['vandaag.coulance_tekst']).toBe(
-      'Je nieuwe week is begonnen, maar je kunt de week van {datum} nog twaalf uur lang afsluiten.',
+    // QS8-1069 nam de hele tekst van E3 C03 over, met de tweede zin erbij; de letterlijke toets staat daar.
+    expect(nl['vandaag.coulance_tekst']).toMatch(
+      /^Je nieuwe week is begonnen, maar je kunt de week van \{datum\} nog twaalf uur lang afsluiten\./,
     );
-    expect(en['vandaag.coulance_tekst']).toBe(
-      'Your new week has started, but you can still wrap up the week of {datum} for another twelve hours.',
-    );
+    expect(en['vandaag.coulance_tekst']).toMatch(/^Your new week has started, but .*the week of \{datum\}/);
     for (const zin of [nl['vandaag.coulance_tekst'], en['vandaag.coulance_tekst']]) {
       expect(zin).not.toMatch(/maandag|zondag|monday|sunday/i);
     }

@@ -45,7 +45,8 @@ describe('App installeren is zichtbaar', () => {
 
   it('elke tekst bestaat in beide talen en bevat geen emoji', () => {
     const sleutels = Object.keys(nl).filter((k) => k.startsWith('installeren.') || k.startsWith('instellingen.installeren_'));
-    expect(sleutels.length).toBeGreaterThanOrEqual(12);
+    // Elf sinds QS8-1069: `installeren.titel` is weg, met de dubbele kop op de kaart (besluit Quinten 24-12-2026).
+    expect(sleutels.length).toBeGreaterThanOrEqual(11);
     for (const k of sleutels) {
       for (const cat of [nl, en] as Record<string, string>[]) {
         expect(cat[k], k).toBeTruthy();

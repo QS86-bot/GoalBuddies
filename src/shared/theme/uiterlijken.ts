@@ -28,7 +28,7 @@ import {
  *    niets, en dat is met opzet.
  *
  * ⚠️ **A en B delen de statuskleuren, de categoriekleuren en het heldenpalet.**
- *    Alleen het merk (`accent`, `accentDim`, `gridLine`, de knop) verschilt. Dat is
+ *    Alleen het merk (`accent`, `accentDim`, de knop) verschilt. Dat is
  *    een keuze van dit issue en geen beslissing van de epic: C (QS8-724) mag méér
  *    laten verschillen, en dan is dit de plek waar dat blijkt.
  *
@@ -92,7 +92,6 @@ const baaiDonker: Palette = {
   panelDark: '#161e3a',
   accent: '#22d3ee',
   accentDim: '#0fa5c4',
-  gridLine: 'rgba(34,211,238,0.028)',
   knop: '#22d3ee',
 };
 
@@ -103,7 +102,6 @@ const baaiLicht: Palette = {
   border: '#cfe3ea',
   accent: '#0a6e94',
   accentDim: '#085a7a',
-  gridLine: 'rgba(10,110,148,0.035)',
   knop: '#085a7a',
 };
 
@@ -114,7 +112,6 @@ const avondDonker: Palette = {
   panelDark: '#25173d',
   accent: '#e879f9',
   accentDim: '#c455d6',
-  gridLine: 'rgba(232,121,249,0.028)',
   knop: '#e879f9',
   knopTekst: '#1a0b33',
 };
@@ -126,7 +123,6 @@ const avondLicht: Palette = {
   border: '#ead3e6',
   accent: '#8e24aa',
   accentDim: '#701c85',
-  gridLine: 'rgba(142,36,170,0.035)',
   knop: '#8e24aa',
 };
 
@@ -142,7 +138,6 @@ const bosDonker: Palette = {
   panelDark: '#12241b',
   accent: '#a3e635',
   accentDim: '#86b82c',
-  gridLine: 'rgba(163,230,53,0.028)',
   knop: '#a3e635',
   knopTekst: '#142400',
 };
@@ -154,7 +149,6 @@ const bosLicht: Palette = {
   border: '#d3e5c3',
   accent: '#185818',
   accentDim: '#104410',
-  gridLine: 'rgba(24,88,24,0.035)',
   knop: '#185818',
 };
 
@@ -166,7 +160,6 @@ const pruimDonker: Palette = {
   // QS8-1064 (K60): was `#c084fc`, op 6,8 van Avondgloed. Lavendel ligt op meer dan 10 van elk ander accent.
   accent: '#c4b5fd',
   accentDim: '#a78bfa',
-  gridLine: 'rgba(196,181,253,0.028)',
   knop: '#c4b5fd',
   knopTekst: '#1d0538',
 };
@@ -179,7 +172,6 @@ const pruimLicht: Palette = {
   // QS8-1064 (K60): was `#8020d0`, op 7,0 van Avondgloed.
   accent: '#7c3aed',
   accentDim: '#6d28d9',
-  gridLine: 'rgba(124,58,237,0.035)',
   knop: '#7c3aed',
 };
 
@@ -190,7 +182,6 @@ const koraalDonker: Palette = {
   panelDark: '#2e1a25',
   accent: '#fb7185',
   accentDim: '#cf5c6d',
-  gridLine: 'rgba(251,113,133,0.028)',
   knop: '#fb7185',
   knopTekst: '#340a10',
 };
@@ -202,7 +193,6 @@ const koraalLicht: Palette = {
   border: '#f0d2d2',
   accent: '#981840',
   accentDim: '#7a1233',
-  gridLine: 'rgba(152,24,64,0.035)',
   knop: '#981840',
 };
 
@@ -217,7 +207,6 @@ const aDonker: Palette = {
   ...navy,
   accent: '#60a5fa',
   accentDim: '#3b82f6',
-  gridLine: 'rgba(96,165,250,0.028)',
   knop: '#60a5fa',
   knopTekst: '#0e1730',
   info: '#22d3ee',
@@ -227,7 +216,6 @@ const aLicht: Palette = {
   ...navyLight,
   accent: '#1d4ed8',
   accentDim: '#1e40af',
-  gridLine: 'rgba(29,78,216,0.035)',
   knop: '#1d4ed8',
   knopTekst: '#ffffff',
   info: '#085873',
