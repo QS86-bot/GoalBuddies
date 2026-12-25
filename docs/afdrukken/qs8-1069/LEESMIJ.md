@@ -18,8 +18,7 @@ dat van QS8-1061, met de schermen van dit issue.
 | `vandaag-laden-*` | Terwijl de weekdoelen laden: twee stille kaartskeletten in plaats van een draaiende cirkel. De coulancetekst erboven is de volledige tekst van E3. |
 | `vandaag-coulance-*` | De coulancetekst eindigt met "Handig als je gisteravond klaar was en nu pas afvinkt." |
 | `beoordelen-*` | Eén terugknop (in de kop) in plaats van twee. Het weekdoel staat tussen aanhalingstekens achter "Week afgerond:". |
-| `instellingen-installeren-*` | Eén kop: de schermtitel. De kaart erachter heeft geen eigen kop "App installeren" meer; de i blijft (QS8-920) en staat nu op zichzelf (besluit Quinten 24-12-2026). Zonder aanbod van de browser staat er dus alleen een i in de kaart. |
-| `instellingen-installeren-open-*` | Hetzelfde, met de i opengeklapt: de uitleg staat op dezelfde plek als vóór. |
+| `instellingen-installeren-*` | Eén kop: de schermtitel "App installeren" (besluit Quinten 24-12-2026). Zonder aanbod van de browser staat de uitleg als gewone tekst in de kaart, een benoemde uitzondering op QS8-920 (besluit Quinten 25-12-2026). |
 | `groep-ontdek-*` | De keuzelijst open: links staat "Overig" midden in de lijst (na Sociaal), rechts komt "Werk" daar en staat "Overig" achteraan. De lijst scrolt binnen zichzelf, dus het einde valt buiten beeld. |
 
 ## Wat er niet is afgedrukt
