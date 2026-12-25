@@ -3313,6 +3313,8 @@ export const en: Record<Sleutel, string> = {
   'installeren.ios_stappen': 'Tap Share and choose Add to Home Screen. Then open GoalBuddies from your home screen.',
   'installeren.ios_sluit': 'Close this tip',
   'melden.geblokkeerd_titel': 'Blocked',
+  'melden.geblokkeerd_zonder_naam': 'Someone you blocked',
+  'melden.geblokkeerd_op': 'Blocked on {datum}',
   'melden.blokkades_mislukt': 'Your blocked list couldn\'t be loaded.',
   // ⚠️ A sentence of its own rather than `melden.te_veel`: that one names twenty
   //    reports, and this is about blocks with a very different number.

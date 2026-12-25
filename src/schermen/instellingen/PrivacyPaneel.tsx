@@ -3,10 +3,11 @@ import { View } from 'react-native';
 
 import { updateProfiel, type Profiel as ProfielRij } from '@/modules/auth';
 
-import { deblokkeer, fetchBlokkades } from '@/modules/buddies';
+import { deblokkeer, fetchBlokkades, type Blokkade } from '@/modules/buddies';
 import { fetchBuddyBijdrage } from '@/modules/completions';
 
-import { t } from '@/shared/i18n';
+import { opmaaktaal, t } from '@/shared/i18n';
+import { toonKlokDatum, type TimeZone } from '@/shared/time';
 
 import { Blokfout, Body, Button, Caption, Card, Choice, useAsync, Sectie, Toelichting } from '@/shared/ui';
 
@@ -131,6 +132,31 @@ export function BuddyBijdrage({ userId }: { readonly userId: string }) {
   );
 }
 
+/** Eén blokkade: de naam, of zonder naam de datum (QS8-1079), en de knop om op te heffen. */
+function BlokkadeRij({
+  blokkade,
+  tz,
+  bezig,
+  onHef,
+}: {
+  readonly blokkade: Blokkade;
+  readonly tz: TimeZone;
+  readonly bezig: boolean;
+  readonly onHef: () => void;
+}) {
+  return (
+    <View>
+      <Body>{blokkade.naam ?? t('melden.geblokkeerd_zonder_naam')}</Body>
+      {blokkade.naam === null ? (
+        <Caption>{t('melden.geblokkeerd_op', { datum: toonKlokDatum(blokkade.sinds, tz, opmaaktaal()) })}</Caption>
+      ) : null}
+      <Button variant="stil" busy={bezig} onPress={onHef}>
+        {t('melden.deblokkeer_knop')}
+      </Button>
+    </View>
+  );
+}
+
 /**
  * Wie jij geblokkeerd hebt — QS8-232.
  *
@@ -146,8 +172,12 @@ export function BuddyBijdrage({ userId }: { readonly userId: string }) {
  * ⚠️ De namen komen uit `mijn_blokkades()` en niet uit een join op `profiles`:
  *    die laat `display_name` alleen door voor wie een groep met je deelt, en een
  *    geblokkeerde deelt er meestal geen meer. Zie de module.
+ *
+ * ⚠️ **Zonder naam staat er "Iemand die je blokkeerde" met de datum** (QS8-1079, besluit Quinten): de naam
+ *    komt alleen mee van wie vindbaar is of een groep met je deelt. De datum is de enige manier om zo'n rij
+ *    thuis te brengen, en is in jouw tijdzone.
  */
-export function Blokkades() {
+export function Blokkades({ tz }: { readonly tz: TimeZone }) {
   const { data, loading, error, herlaad } = useAsync(() => fetchBlokkades(), []);
   const [bezig, setBezig] = useState<string | null>(null);
   const [fout, setFout] = useState<string | null>(null);
@@ -190,16 +220,13 @@ export function Blokkades() {
         ) : null}
 
         {(data ?? []).map((blokkade) => (
-          <View key={blokkade.userId}>
-            <Body>{blokkade.naam}</Body>
-            <Button
-              variant="stil"
-              busy={bezig === blokkade.userId}
-              onPress={() => void hef(blokkade.userId)}
-            >
-              {t('melden.deblokkeer_knop')}
-            </Button>
-          </View>
+          <BlokkadeRij
+            key={blokkade.userId}
+            blokkade={blokkade}
+            tz={tz}
+            bezig={bezig === blokkade.userId}
+            onHef={() => void hef(blokkade.userId)}
+          />
         ))}
 
         {fout === null ? null : <Caption danger>{fout}</Caption>}

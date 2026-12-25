@@ -127,7 +127,7 @@ function PrivacyPaneel({ p, zet }: PaneelProps) {
       <PrivacyOverzicht />
       <PorInstelling />
       <BuddyBijdrage userId={p.id} />
-      <Blokkades />
+      <Blokkades tz={p.tz} />
       <OrganisatieIngang />
     </>
   );
