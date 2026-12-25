@@ -6,6 +6,9 @@
 -- DUMP VOORAF: niet nodig voor data, want deze migratie schrijft geen rij. Wel de functie bewaren:
 --   psql "$PROD_URL" -Atc "select pg_get_functiondef('public.mijn_blokkades'::regproc)" > mijn_blokkades-voor-0448.sql
 --
+-- laat bewust vallen: select b.blocked_id, p.display_name, b.created_at
+--   (de naam komt nu alleen mee als je die persoon elders ook ziet; zie hieronder)
+--
 -- ROLLBACK-PAD:
 --   De definitie uit 0145 terugzetten. Die is ongewijzigd en staat in `0145_melden_en_blokkeren.sql`. De
 --   handtekening verandert hier niet, dus `create or replace` met dat lichaam is genoeg; de grants blijven staan.
