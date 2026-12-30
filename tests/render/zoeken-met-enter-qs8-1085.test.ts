@@ -15,10 +15,11 @@ import { renderScherm, ruimAllesOp } from './scherm';
  *    kost er ook met Enter nul en toont geen "niets gevonden". De nul aanroepen bewaakt ook
  *    `zoekMensen()` zelf (de rem van de dagteller, QS8-476); de schermtoets bewaakt dat het scherm niet liegt.
  *
- * 📏 IJKING (30-12-2026): `onSubmitEditing={zoek}` weggehaald maakte "Enter start het zoeken" rood. De regel
+ * 📏 IJKING (30-12-2026), tegen de commit: `onSubmitEditing={opZoek}` weggehaald maakte "Enter start het zoeken" rood. De regel
  *    `if (!termIsLangGenoeg(term)) return;` weggehaald maakte "een te korte term" rood: het scherm toonde
  *    "niets gevonden" voor "B". (Zonder de tekst-toets bleef hij groen, want `zoekMensen()` doet bij "B" zelf al
- *    geen aanroep; daarom staat die toets erbij.) Zoeken op `onChangeText` gezet maakte "typen alleen" rood.
+ *    geen aanroep; daarom staat die toets erbij.) `setGezocht()` in `onChangeText` gezet maakte "typen alleen" en "een te korte term" rood.
+ *    Een echte browser (de webexport, Chromium) toont na Enter de gevonden persoon; zie `docs/afdrukken/qs8-1085/`.
  */
 const db = vi.hoisted(() => ({ zoekopdrachten: [] as string[] }));
 
