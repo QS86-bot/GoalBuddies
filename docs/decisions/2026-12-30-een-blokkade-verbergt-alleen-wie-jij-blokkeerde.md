@@ -73,8 +73,7 @@ Dichtzetten kan alleen door die regel te laten vallen, en dat is de regel "wie e
 een groep" (0145). Die weegt zwaarder dan dit lek: zonder haar zit de geblokkeerde gewoon bij de blokkeerder in de groep.
 Het lek vraagt bovendien een tweede account en een groep van A die open staat voor vreemden of een code die B kreeg.
 
-**Ter aanvaarding door Quinten** (vraag gesteld via Orchestrator B op 30-12-2026). Tot dat antwoord er is, staat het
-als open punt in `docs/ENGINEER-REVIEW.md`.
+**Aanvaard door Quinten op 30-12-2026** (via Orchestrator B): het lek blijft, en het staat hier en in `docs/ENGINEER-REVIEW.md` opgeschreven. De bevestiging bij blokkeren krijgt een zin die zegt dat je vindbaar blijft zolang je vindbaar aan hebt; die volgt in een eigen issue en PR.
 
 ## Toets
 
