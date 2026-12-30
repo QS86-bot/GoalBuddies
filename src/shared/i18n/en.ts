@@ -586,6 +586,7 @@ export const en: Record<Sleutel, string> = {
   'beheer.melding_open': 'The link is open again.',
   'onboarding.profiel_leeg_titel': 'We can\'t load your details right now.',
   'onboarding.profiel_leeg_tekst': 'Nothing is lost: your goals and groups are still there.',
+  'onboarding.profiel_fout_tekst': 'Your account is there. Try again in a moment; if it still doesn\'t work, it\'s on us.',
   'onboarding.uitleg.kop': 'One goal, with a date on it',
   'onboarding.uitleg.doel': 'You start with one goal that has to be finished on a day you pick. Not five goals. One.',
   'onboarding.uitleg.week': 'Each week you decide what you want to finish. At the end of your week you tick off what worked.',
@@ -3002,6 +3003,7 @@ export const en: Record<Sleutel, string> = {
   'groepskaart.uitnodigen_uit': 'Invites are switched off for this group.',
   'groepskaart.uitnodigen': 'Invite someone',
   'groepskaart.a11y': 'Your group: {teller}. {leden}.',
+  'groepskaart.a11y_teller_weg': 'Your group: the counter couldn\'t be loaded. {leden}.',
 
   'overzicht.titel': 'Your overview',
   'overzicht.eyebrow': 'The past twelve weeks',

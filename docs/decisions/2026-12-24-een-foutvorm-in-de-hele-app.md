@@ -44,3 +44,19 @@ eraan. Dat staat ook in de kop van de test.
 - `Groepskaart`: bij een tellerfout zegt het schermlezerlabel nog dat er "nog niets" is (bestond al).
 - `app/onboarding/profiel.tsx` deelt `onboarding.profiel_leeg_tekst`; "je doelen en je groepen staan er nog" leest
   vreemd voor een nieuw account.
+
+Alle drie opgelost in QS8-1078 (30-12-2026):
+
+- **Ontdek** toont bij een mislukte volgende pagina altijd `ontdek.laden_mislukt`; de fout gaat naar Sentry
+  (`groups.discover_more`). Een mislukte RPC komt daar twee keer aan (ook uit `fetchOntdekteGroepen()`); dat is
+  gekozen boven een vergelijking op de catalogustekst. 📏 **Bijvangst:** de knop "Meer groepen" verscheen bij het
+  standaardfilter nooit, omdat de beginstand van `vervolg` de sleutel van dat filter droeg met `meer: false`. Wie meer
+  dan twintig vindbare groepen had, zag er twintig. Hersteld, want punt 1 was anders niet te bereiken.
+- **Groepskaart**: `groepskaartTeksten()` kent `tellerMislukt`; het label wordt dan
+  `groepskaart.a11y_teller_weg` ("de teller kon niet geladen worden") en nooit "nog niets".
+- **Onboarding**: geen profiel is daar altijd een laadfout, want het profiel ontstaat met het account
+  (`handle_new_user()`, migratie 0002). `MetOnboardingProfiel` toont dan de gedeelde foutvorm met een eigen zin
+  (`onboarding.profiel_fout_tekst`) en "Opnieuw proberen". Een profiel dat er al is, houdt het formulier staan bij een
+  mislukte herlaadronde; de `AsyncView` haalde het dan weg.
+
+Getoetst in `tests/render/k28-nazorg-qs8-1078.test.ts`; afdrukken in `docs/afdrukken/qs8-1078/`.

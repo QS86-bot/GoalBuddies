@@ -14,11 +14,10 @@ import { useAvatarKeuze } from '@/modules/auth/react';
 import { herinneringStandaard } from '@/modules/notifications';
 import { t } from '@/shared/i18n';
 import { toonNaam } from '@/shared/naam';
-import { afrondenMetInstap } from '@/schermen/onboarding';
+import { afrondenMetInstap, MetOnboardingProfiel } from '@/schermen/onboarding';
 import { Stijltegels } from '@/schermen/uiterlijk';
 import { apparaatTijdzone, type Weekday } from '@/shared/time';
 import {
-  AsyncView,
   AvatarKeuze,
   Body,
   Button,
@@ -59,25 +58,20 @@ import { useVolgTaal } from '@/shared/i18n/react';
  *    route rechtstreeks op te vragen — `scripts/deploy-web.mjs` schrijft daar
  *    juist een `.htaccess` voor.
  *
+ * ⚠️ **De wacht staat sinds QS8-1078 in `MetOnboardingProfiel`**: geen profiel is daar de gedeelde foutvorm en geen
+ *    lege staat, en een profiel dat er al is houdt het formulier staan bij een mislukte herlaadronde.
+ *
  * ⚠️ Een buitenste component en geen `if` in het formulier: alleen zo mónteren
  *    de initialisatoren pas als het profiel er is. Een vroege `return` in
  *    hetzelfde component zou de hooks-volgorde breken.
  */
 export default function OnboardingProfiel() {
   useVolgTaal();
-  const { profiel, loading, error, herlaad } = useProfiel();
 
   return (
-    <AsyncView
-      loading={loading}
-      error={error}
-      data={profiel ?? undefined}
-      isEmpty={() => false}
-      onRetry={herlaad}
-      empty={{ symbool: 'onbekend', title: t('onboarding.profiel_leeg_titel'), body: t('onboarding.profiel_leeg_tekst') }}
-    >
-      {() => <OnboardingProfielFormulier />}
-    </AsyncView>
+    <MetOnboardingProfiel>
+      <OnboardingProfielFormulier />
+    </MetOnboardingProfiel>
   );
 }
 
