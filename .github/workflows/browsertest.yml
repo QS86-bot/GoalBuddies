@@ -118,3 +118,4 @@ jobs:
           VRAGENLIJST_EXPORT: dist
           INSTELLINGEN_EXPORT: dist
           MENU_EXPORT: dist
+          HOOFDKNOP_EXPORT: dist
