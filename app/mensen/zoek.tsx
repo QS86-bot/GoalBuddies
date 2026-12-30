@@ -121,6 +121,10 @@ export default function MensenZoeken() {
    *    aanroepen en is de rem in een paar zoekopdrachten op. Dit is de naad
    *    tussen het scherm en die rem, en hij hoort hier zichtbaar te zijn en niet
    *    verstopt in een debounce die iemand later "even" korter zet.
+   *
+   * ⚠️ **Enter is dezelfde knop (QS8-1085), geen tweede pad.** `onSubmitEditing` roept `zoek()` aan met dezelfde
+   *    lengtetoets als de knop, dus Enter kost precies één aanroep, net als een druk op de knop. Zoeken tijdens het
+   *    typen is met opzet niet gebouwd: dat is de debounce waar de alinea hierboven voor waarschuwt.
    */
   const [gezocht, setGezocht] = useState('');
 
@@ -131,6 +135,7 @@ export default function MensenZoeken() {
   const meer = volgende.meer ?? eerste?.meer ?? false;
 
   function zoek() {
+    if (!termIsLangGenoeg(term)) return;
     volgende.wis();
     setGezocht(term.trim());
   }
@@ -142,6 +147,8 @@ export default function MensenZoeken() {
           label={t('mensen.veld')}
           value={term}
           onChangeText={setTerm}
+          returnKeyType="search"
+          onSubmitEditing={zoek}
           knoppen={
             <Button symbool="magnify" onPress={zoek} disabled={!termIsLangGenoeg(term)}>
               {t('mensen.titel')}
