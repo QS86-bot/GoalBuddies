@@ -181,13 +181,14 @@ describe.runIf(rlsTestsConfigured)('vindbaar buiten je groep', () => {
   );
 
   it(
-    'een blokkade werkt beide kanten op in de zoeklijst',
+    'een blokkade verbergt in de zoeklijst alleen wie jij blokkeerde (QS8-1084)',
     async () => {
-      // ⚠️ Beide richtingen apart. Wie hier ooit één kant weghaalt, verandert de
-      //    betekenis van blokkeren zonder dat er iets stukgaat.
+      // ⚠️ Beide richtingen apart, en ze verschillen met opzet (besluit Quinten 30-12-2026, 0449). Verborg de
+      //    blokkade ook de blokkeerder voor de geblokkeerde, dan las die aan het verdwijnen af dát hij geblokkeerd
+      //    was, en kon hij niet terug blokkeren.
       const zoekerZoekt = await zoeker.db.rpc('zoek_mensen', { p_term: `${STAM}Blokkeerder` });
       expect(zoekerZoekt.error).toBeNull();
-      expect((zoekerZoekt.data ?? []) as unknown[], 'de geblokkeerde vond zijn blokkeerder').toHaveLength(0);
+      expect((zoekerZoekt.data ?? []) as unknown[], 'de geblokkeerde vindt zijn blokkeerder, als elke vreemde').toHaveLength(1);
 
       const blokkeerderZoekt = await blokkeerder.db.rpc('zoek_mensen', { p_term: `${STAM}Zoeker` });
       expect(blokkeerderZoekt.error).toBeNull();
