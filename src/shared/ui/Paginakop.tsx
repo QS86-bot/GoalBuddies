@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
   kop: { gap: space.blokGap - 3, paddingBottom: 2 },
   rij: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: space.blokGap },
   titel: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto', gap: 3 },
-  rechts: { flexDirection: 'row', alignItems: 'center', gap: space.blokGap, marginLeft: 'auto' },
+  rechts: { flexDirection: 'row', flexGrow: 1, justifyContent: 'flex-end', alignItems: 'center', gap: space.blokGap },
   spoor: { height: 4, borderRadius: radius.pill, overflow: 'hidden' },
   vulling: { height: 4, borderRadius: radius.pill },
 });

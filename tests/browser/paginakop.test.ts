@@ -27,7 +27,7 @@ import { CHROMIUM_VLAGGEN, LETTERTYPE, lettertypeStijl, wachtOpLettertype } from
  *   A  de stand vóór (main: `titel: { flex: 1 }`, geen `flexWrap`)  -> "groep" op 280, 300 en 330 rood en "onder de titel"
  *      rood (4 van 7); 362 blijft groen omdat alles daar in het harnaslettertype past
  *   B  alleen `flexWrap: 'wrap'` weg                                -> dezelfde 4 rood (de knoppen steken uit)
- *   C  `marginLeft: 'auto'` op `rechts` weg                         -> "groep" op 280, 300 en 330 rood (3 van 7): de
+ *   C  `justifyContent: 'flex-end'` op `rechts` weg                 -> "groep" op 280, 300 en 330 rood (3 van 7): de
  *      knoppen staan dan links onder de titel
  */
 
