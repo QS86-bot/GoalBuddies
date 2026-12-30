@@ -185,6 +185,8 @@ jobs:
           EXPO_PUBLIC_SUPABASE_URL: https://droog.invalid
           EXPO_PUBLIC_SUPABASE_ANON_KEY: droog-anon-sleutel-geen-echte-waarde
           HOSTINGER_API_TOKEN: droog-token-geen-echte-waarde
+          # QS8-25: de Google-knop op het aanmeldscherm (zie de Echte deploy).
+          EXPO_PUBLIC_OAUTH_GOOGLE: aan
         run: |
           echo "Let op: deze droge run bouwt met nepwaarden voor de Supabase-sleutels en het Hostinger-token. Groen zegt niets over of de echte secrets goed staan; dat toetst alleen modus echt."
           npm run deploy:droog
@@ -202,6 +204,12 @@ jobs:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
           SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT }}
+          # QS8-25: toont de Google-knop op het aanmeldscherm
+          # (`src/modules/auth/oauth-aanbod.ts`). Geen geheim maar een vaste
+          # waarde: de vlag zegt dat de Google-provider in Supabase aanstaat, en
+          # die stond aan voordat deze regel op `main` kwam (besluit V10). Gaat de
+          # provider uit, haal dan deze regel en die bij de droge run weg.
+          EXPO_PUBLIC_OAUTH_GOOGLE: aan
         run: |
           for naam in EXPO_PUBLIC_SENTRY_DSN EXPO_PUBLIC_SENTRY_ENVIRONMENT EXPO_PUBLIC_APP_URL EXPO_PUBLIC_VAPID_PUBLIC_KEY SENTRY_AUTH_TOKEN SENTRY_ORG SENTRY_PROJECT; do
             [ -n "${!naam}" ] || unset "$naam"

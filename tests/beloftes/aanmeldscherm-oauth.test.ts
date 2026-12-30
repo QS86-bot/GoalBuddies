@@ -9,6 +9,15 @@ import { OAUTH_GOOGLE_VLAG, oauthProviders } from '@/modules/auth/oauth-aanbod';
 const WORTEL = join(__dirname, '..', '..');
 const SCHERM = join(WORTEL, 'app', 'aanmelden.tsx');
 const API = join(WORTEL, 'src', 'modules', 'auth', 'api.ts');
+const WORKFLOW = join(WORTEL, '.github', 'workflows', 'deploy-web.yml');
+
+/** Het `env:`-blok van één stap in de deployworkflow, tot de volgende stap. */
+function stapBlok(yml: string, naam: string): string {
+  const begin = yml.indexOf(`- name: ${naam}`);
+  expect(begin, `stap "${naam}" niet gevonden in deploy-web.yml`).toBeGreaterThanOrEqual(0);
+  const einde = yml.indexOf('\n      - name:', begin + 1);
+  return yml.slice(begin, einde < 0 ? undefined : einde);
+}
 
 /**
  * Het aanmeldscherm toont geen OAuth-knop zolang de provider uitstaat, en nooit
@@ -19,9 +28,10 @@ const API = join(WORTEL, 'src', 'modules', 'auth', 'api.ts');
  *    naad. Er is geen renderer in dit project (zie `aanmeldscherm.test.ts`), dus
  *    het tweede deel is een bronbewaking.
  *
- * ⚠️ **Terugkomen van Google is een omgevingswaarde.** Gaat de provider aan
- *    (QS8-25), zet dan `EXPO_PUBLIC_OAUTH_GOOGLE=aan` — deze test hoeft dan niet
- *    te veranderen, en dat is precies de bedoeling.
+ * ⚠️ **Terugkomen van Google is een omgevingswaarde.** Sinds QS8-25 zet
+ *    `.github/workflows/deploy-web.yml` `EXPO_PUBLIC_OAUTH_GOOGLE: aan` in de
+ *    droge én de echte deploy. De laatste groep hieronder legt die naad vast: de
+ *    waarde in de workflow is precies wat `oauthProviders()` als "aan" leest.
  *
  * IJKING — met de hand gedraaid op 09-12-2026, één mutatie per grendel:
  *
@@ -29,6 +39,12 @@ const API = join(WORTEL, 'src', 'modules', 'auth', 'api.ts');
  *   B  `'apple'` terug in `OAuthProvider` en in een `<Button>`          → rood
  *   C  het scherm tekent `<Button …>Google</Button>` buiten `providers` → rood
  *   D  `oauthProviders(...)` uit het scherm gehaald                     → rood
+ *
+ * IJKING van de workflowgroep (QS8-25, 30-12-2026), met de hand:
+ *
+ *   E  `EXPO_PUBLIC_OAUTH_GOOGLE: ja` in de echte deploy                → rood
+ *   F  de regel weg uit de droge run                                     → rood
+ *   G  `${{ secrets.EXPO_PUBLIC_OAUTH_GOOGLE }}` als waarde              → rood
  */
 
 /** Commentaar eruit via de gedeelde knip (URL-vorm geijkt, QS8-412) en witruimte plat. */
@@ -82,5 +98,22 @@ describe('het aanmeldscherm tekent geen knop buiten oauthProviders om', () => {
     expect(type, 'geen `export type OAuthProvider` gevonden').toBeDefined();
     expect(type).not.toMatch(/apple/i);
     expect(type).toMatch(/google/);
+  });
+});
+
+/**
+ * ⚠️ **De naad tussen de workflow en de helper (QS8-25).** Een vlag die de
+ *    workflow wel zet maar met een waarde die `oauthProviders()` niet herkent
+ *    (`true`, `ja`), geeft een build zonder knop en een groene deploy. Daarom
+ *    toetst deze groep niet dát de regel er staat, maar dat de waarde de knop
+ *    oplevert, in beide stappen: de droge run bouwt de bundel die gescand wordt.
+ */
+describe('de deployworkflow zet de Google-vlag zoals de helper hem leest', () => {
+  it.each(['Droge run', 'Echte deploy'])('in de stap %s', (stap) => {
+    const blok = stapBlok(readFileSync(WORKFLOW, 'utf8'), stap);
+    const waarde = /^\s+EXPO_PUBLIC_OAUTH_GOOGLE:\s*(\S+)\s*$/m.exec(blok)?.[1];
+    expect(waarde, `EXPO_PUBLIC_OAUTH_GOOGLE ontbreekt in de stap ${stap}`).toBeDefined();
+    expect(waarde, 'de vlag is een vaste waarde, geen geheim').not.toMatch(/secrets\./);
+    expect(oauthProviders(waarde)).toEqual(['google']);
   });
 });
