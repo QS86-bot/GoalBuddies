@@ -1,9 +1,9 @@
--- 0449_wie_je_blokkeerde_vind_je_en_kun_je_terug_blokkeren.sql — een blokkade verbergt alleen nog wie jíj blokkeerde, zodat de geblokkeerde terug kan blokkeren zonder te zien dát hij geblokkeerd is (QS8-1084)
+-- 0450_wie_je_blokkeerde_vind_je_en_kun_je_terug_blokkeren.sql — een blokkade verbergt alleen nog wie jíj blokkeerde, zodat de geblokkeerde terug kan blokkeren zonder te zien dát hij geblokkeerd is (QS8-1084)
 --
 -- DUMP VOORAF: niet nodig voor data, want deze migratie schrijft geen rij. Wel de twee functies bewaren:
---   psql "$PROD_URL" -Atc "select pg_get_functiondef('public.vindbaar_voor_mij'::regproc)" > vindbaar_voor_mij-voor-0449.sql
---   psql "$PROD_URL" -Atc "select pg_get_functiondef('public.mijn_blokkades'::regproc)" > mijn_blokkades-voor-0449.sql
---   psql "$PROD_URL" -Atc "select pg_get_functiondef('public.nodig_uit_voor_groep'::regproc)" > nodig_uit-voor-0449.sql
+--   psql "$PROD_URL" -Atc "select pg_get_functiondef('public.vindbaar_voor_mij'::regproc)" > vindbaar_voor_mij-voor-0450.sql
+--   psql "$PROD_URL" -Atc "select pg_get_functiondef('public.mijn_blokkades'::regproc)" > mijn_blokkades-voor-0450.sql
+--   psql "$PROD_URL" -Atc "select pg_get_functiondef('public.nodig_uit_voor_groep'::regproc)" > nodig_uit-voor-0450.sql
 --
 -- In `vindbaar_voor_mij()`: een blokkade van de ánder verbergt hem niet meer voor jou (zie hieronder). De regel met de
 -- eigen blokkade staat er nog, maar in een andere vorm:
@@ -102,7 +102,7 @@ $$;
 comment on function public.vindbaar_voor_mij(uuid) is
   'Of de aanroeper dit profiel buiten een gedeelde groep mag zien: het profiel staat op vindbaar en de aanroeper '
   'heeft het niet zelf geblokkeerd. Een blokkade van de ander telt niet mee: die mag aan niets te zien zijn '
-  '(QS8-1084, 0449). Security definer omdat `authenticated` op profiles een kolomgrant heeft die `vindbaar` niet '
+  '(QS8-1084, 0450). Security definer omdat `authenticated` op profiles een kolomgrant heeft die `vindbaar` niet '
   'noemt. QS8-476.';
 
 revoke all on function public.vindbaar_voor_mij(uuid) from public, anon, authenticated;
@@ -121,7 +121,7 @@ create or replace function public.mijn_blokkades()
 as $$
   select b.blocked_id,
          -- ⚠️ Een naam als je die persoon elders ook zou zien (0448): vindbaar, of een gedeelde groep. Of hij jou
-         --    blokkeerde, telt sinds 0449 niet meer mee, want de zoeklijst toont hem dan ook.
+         --    blokkeerde, telt sinds 0450 niet meer mee, want de zoeklijst toont hem dan ook.
          case when p.vindbaar or public.shares_group_with_user(b.blocked_id)
               then p.display_name
          end,
@@ -136,7 +136,7 @@ $$;
 comment on function public.mijn_blokkades() is
   'De blokkades van de ingelogde gebruiker (QS8-232). De naam staat er alleen bij als die persoon vindbaar is '
   'of een groep met je deelt; anders is display_name null (QS8-1079, 0448). Of hij jou blokkeerde, telt niet '
-  'mee (QS8-1084, 0449). ⚠️ Uitsluitend je eigen lijst: er is geen argument.';
+  'mee (QS8-1084, 0450). ⚠️ Uitsluitend je eigen lijst: er is geen argument.';
 
 revoke all on function public.mijn_blokkades() from public, anon, authenticated;
 grant execute on function public.mijn_blokkades() to authenticated;
@@ -190,7 +190,7 @@ begin
   end if;
 
   -- Niet vindbaar, door mij geblokkeerd en onbestaand geven een en hetzelfde antwoord (0272). ⚠️ Een blokkade van de
-  -- ontvanger telt hier sinds 0449 niet: die mag aan niets te zien zijn (QS8-1084). Zie de insert hieronder.
+  -- ontvanger telt hier sinds 0450 niet: die mag aan niets te zien zijn (QS8-1084). Zie de insert hieronder.
   if p_ontvanger is null or not public.vindbaar_voor_mij(p_ontvanger) then
     return jsonb_build_object('ok', false, 'reason', 'not_available');
   end if;

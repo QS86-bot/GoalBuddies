@@ -183,7 +183,7 @@ describe.runIf(rlsTestsConfigured)('vindbaar buiten je groep', () => {
   it(
     'een blokkade verbergt in de zoeklijst alleen wie jij blokkeerde (QS8-1084)',
     async () => {
-      // ⚠️ Beide richtingen apart, en ze verschillen met opzet (besluit Quinten 30-12-2026, 0449). Verborg de
+      // ⚠️ Beide richtingen apart, en ze verschillen met opzet (besluit Quinten 30-12-2026, 0450). Verborg de
       //    blokkade ook de blokkeerder voor de geblokkeerde, dan las die aan het verdwijnen af dát hij geblokkeerd
       //    was, en kon hij niet terug blokkeren.
       const zoekerZoekt = await zoeker.db.rpc('zoek_mensen', { p_term: `${STAM}Blokkeerder` });

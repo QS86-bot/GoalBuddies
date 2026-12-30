@@ -1,7 +1,7 @@
 /**
  * Wie je blokkeerde, vind je en kun je terug blokkeren, en aan niets is te zien dát hij jou blokkeerde — QS8-1084.
  *
- * Besluit van Quinten (30-12-2026, optie 1): een blokkade verbergt alleen nog wie jíj blokkeerde. Migratie 0449 zet
+ * Besluit van Quinten (30-12-2026, optie 1): een blokkade verbergt alleen nog wie jíj blokkeerde. Migratie 0450 zet
  * dat in `vindbaar_voor_mij()`, de ene vraag "zie ik deze vreemde?", en in `mijn_blokkades()`.
  *
  * ⚠️⚠️ **De vorm van de toets is een vergelijking, en dat is de belofte.** "Aan niets is te zien dat A B blokkeerde"

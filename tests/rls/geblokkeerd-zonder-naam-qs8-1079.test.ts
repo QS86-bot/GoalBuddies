@@ -113,7 +113,7 @@ describe.skipIf(!rlsTestsConfigured)('de lijst Geblokkeerd en de naam — QS8-10
     expect((await rijVanBram())?.display_name).toBeNull();
   }, TIMEOUT);
 
-  // ⚠️ QS8-1084 (0449) draaide dit om. Wie jou blokkeerde vind je sinds dan via zoeken, dus de naam staat erbij zoals
+  // ⚠️ QS8-1084 (0450) draaide dit om. Wie jou blokkeerde vind je sinds dan via zoeken, dus de naam staat erbij zoals
   //    bij elke vindbare vreemde; zonder naam verried de lijst wat de zoeklijst niet meer verraadt.
   it('vindbaar en hij blokkeerde jou: de naam staat erbij, zoals bij elke vindbare vreemde', async () => {
     zetVindbaar(true);

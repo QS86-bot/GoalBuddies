@@ -375,7 +375,7 @@ describe.skipIf(!beschikbaar)('K39 — uitnodigen vanaf een profiel', () => {
       expect(teller(a)).toBe('0');
       expect(await nodigUit(a, x.id, groep.id)).toEqual({ ok: true });
 
-      // ⚠️ QS8-1084 (0449): wie a blokkeerde, krijgt van a hetzelfde antwoord als elke vindbare vreemde. Anders leest
+      // ⚠️ QS8-1084 (0450): wie a blokkeerde, krijgt van a hetzelfde antwoord als elke vindbare vreemde. Anders leest
       //    a aan `not_available` af dát hij geblokkeerd is. De vraag komt wel in de tabel, maar `weert` ziet haar
       //    nooit (`groepsuitnodiging_geldig()` vindt de blokkade met a als actief lid), en a ziet zijn verzonden
       //    vragen niet. Zelfde vorm als de test hieronder.

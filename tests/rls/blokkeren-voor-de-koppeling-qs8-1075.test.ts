@@ -111,7 +111,7 @@ describe.skipIf(!rlsTestsConfigured)('blokkeren vanuit zoeken, vóór een koppel
     await removeTestUsers();
   }, TIMEOUT);
 
-  // Sinds 0449 (QS8-1084, besluit Quinten 30-12-2026) verbergt een blokkade alleen wie jíj blokkeerde: Bram vindt
+  // Sinds 0450 (QS8-1084, besluit Quinten 30-12-2026) verbergt een blokkade alleen wie jíj blokkeerde: Bram vindt
   // Anna dus nog, zodat hij haar kan terug blokkeren en niet aan haar verdwijnen afleest dat zij hem blokkeerde.
   it('wie Anna via de zoekkaart blokkeert, verdwijnt daarna uit haar zoekresultaten, en zij niet uit de zijne', async () => {
     expect(await zoekEnBlokkeer(a, 'Blokvk Bram')).toBe(b.id);

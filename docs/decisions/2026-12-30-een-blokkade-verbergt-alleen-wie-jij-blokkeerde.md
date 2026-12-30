@@ -1,6 +1,6 @@
 # Een blokkade verbergt alleen wie jíj blokkeerde — QS8-1084
 
-**Besluit van Quinten, 30-12-2026, optie 1, via Orchestrator B op QS8-1084.** Gebouwd in migratie 0449.
+**Besluit van Quinten, 30-12-2026, optie 1, via Orchestrator B op QS8-1084.** Gebouwd in migratie 0450.
 
 ## Wat er misging
 
@@ -41,7 +41,7 @@ vreemde met naam staat.
 
 ## Wat de blokkeerder blijft beschermen
 
-- Een uitnodiging van B aan A wordt **niet bewaard** (0449, `nodig_uit_voor_groep()`). B krijgt hetzelfde `{ok:true}`
+- Een uitnodiging van B aan A wordt **niet bewaard** (0450, `nodig_uit_voor_groep()`). B krijgt hetzelfde `{ok:true}`
   als bij elke vreemde, de dagteller en het merkteken "met onbekenden" lopen gelijk mee, maar er komt geen rij. Zo kan een
   uitnodiging uit de blokkadetijd na het deblokkeren ook niet alsnog verschijnen. 📏 Dat deed ze wel in de eerste versie
   van deze migratie, die de rij bewaarde en alleen op `groepsuitnodiging_geldig()` leunde; de security-review vond het
