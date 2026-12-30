@@ -274,14 +274,14 @@ export async function verwijderLid(
 type MeldingRij = Database['public']['Functions']['openstaande_meldingen']['Returns'][number];
 
 /**
- * ⚠️ **Typebrug (QS8-1089): `onderwerp_vertrokken` staat nog niet in de typen**, want migratie 0449 staat nog niet op
+ * ⚠️ **Typebrug (QS8-1089): `onderwerp_vertrokken` staat nog niet in de typen**, want migratie 0451 staat nog niet op
  *    productie en `types:db` leest productie. Het register in `tests/beloftes/typebrug-register.ts` wordt rood zodra de
  *    hergeneratie de kolom meebrengt; dan gaat deze brug weg en wordt het veld gewoon `boolean`.
  */
 export type OpenstaandeMelding = MeldingRij & { readonly onderwerp_vertrokken: boolean };
 
 /**
- * De naam boven een melding (QS8-1089, 0449). Een onderwerp dat geen lid meer is van de groep van de melding heet
+ * De naam boven een melding (QS8-1089, 0451). Een onderwerp dat geen lid meer is van de groep van de melding heet
  * "Een oud-lid": de database geeft dan geen naam, en de beoordelaar houdt `subject_id` om af te handelen. Een lid
  * zonder naam blijft "Nog geen naam" (0447).
  */
@@ -324,7 +324,7 @@ export async function fetchOpenstaandeMeldingen(
     throw new Error(t('meldingen.laden_mislukt'));
   }
 
-  // De brug: een server zonder 0449 stuurt de kolom niet, en dan is niemand vertrokken.
+  // De brug: een server zonder 0451 stuurt de kolom niet, en dan is niemand vertrokken.
   return (data ?? []).map((rij) => {
     const metKolom = rij as MeldingRij & { onderwerp_vertrokken?: boolean };
     return { ...rij, onderwerp_vertrokken: metKolom.onderwerp_vertrokken === true };

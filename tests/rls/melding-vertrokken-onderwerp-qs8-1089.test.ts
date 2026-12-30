@@ -6,7 +6,7 @@ import { uitdagingsstarten } from '../../src/modules/buddies/periods';
 import { localDateIn, now, type TimeZone } from '../../src/shared/time';
 
 /**
- * De meldingenlijst noemt een vertrokken onderwerp "Een oud-lid" — QS8-1089, migratie 0449.
+ * De meldingenlijst noemt een vertrokken onderwerp "Een oud-lid" — QS8-1089, migratie 0451.
  *
  * ⚠️⚠️ **De belofte:** `openstaande_meldingen()` geeft de naam van het onderwerp alleen zolang dat nog lid is van de
  *    groep van de melding (besluit Quinten 30-12, dezelfde toets als QS8-1082). Daarvóór kon een beheerder de afspraak

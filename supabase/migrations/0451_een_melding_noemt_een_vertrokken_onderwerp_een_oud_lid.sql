@@ -1,10 +1,10 @@
--- 0449_een_melding_noemt_een_vertrokken_onderwerp_een_oud_lid.sql — `openstaande_meldingen()` noemt het onderwerp alleen bij naam zolang het lid is (QS8-1089)
+-- 0451_een_melding_noemt_een_vertrokken_onderwerp_een_oud_lid.sql — `openstaande_meldingen()` noemt het onderwerp alleen bij naam zolang het lid is (QS8-1089)
 --
 -- ⚠️ Voorlopig nummer; de batch die hem meeneemt, hernummert als dat nodig is (QS8-318). QS8-1082 (#1126) draagt
 --    ook een 0449; wie als tweede merget, hernummert.
 --
 -- DUMP VOORAF: niet nodig voor data, want deze migratie schrijft geen rij. Wel de functie bewaren:
---   psql "$PROD_URL" -Atc "select pg_get_functiondef('public.openstaande_meldingen'::regproc)" > meldingen-voor-0449.sql
+--   psql "$PROD_URL" -Atc "select pg_get_functiondef('public.openstaande_meldingen'::regproc)" > meldingen-voor-0451.sql
 --
 -- ROLLBACK-PAD:
 --   drop function if exists public.openstaande_meldingen(integer, timestamptz, uuid);
@@ -83,7 +83,7 @@ as $function$
          r.group_id,
          g.name,
          r.subject_id,
-         -- QS8-1089 (0449): de naam alleen zolang het onderwerp nog lid is van de groep van de melding. Daarna
+         -- QS8-1089 (0451): de naam alleen zolang het onderwerp nog lid is van de groep van de melding. Daarna
          --    `null` en `onderwerp_vertrokken`, en de app toont "Een oud-lid". De beoordelaar houdt `subject_id`.
          case when exists (select 1 from public.group_members m
                             where m.group_id = r.group_id
@@ -143,4 +143,4 @@ grant execute on function public.openstaande_meldingen(integer, timestamptz, uui
 
 comment on function public.openstaande_meldingen(integer, timestamptz, uuid) is
   'Openstaande meldingen voor de groepsbeheerder, plus de gevallen die de groep zelf niet kán afhandelen voor de '
-  'platformbeheerder — QS8-586, versmald in 0297, met de soort sinds 0398. Zonder reporter_id, en nooit over jezelf. Sinds 0449 (QS8-1089) geen naam van een onderwerp dat geen lid meer is.';
+  'platformbeheerder — QS8-586, versmald in 0297, met de soort sinds 0398. Zonder reporter_id, en nooit over jezelf. Sinds 0451 (QS8-1089) geen naam van een onderwerp dat geen lid meer is.';

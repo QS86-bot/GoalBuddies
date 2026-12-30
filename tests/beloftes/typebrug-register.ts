@@ -72,7 +72,7 @@ export const BRUGGEN: readonly Brug[] = [
   {
     pad: 'src/modules/buddies/veiligheid.ts',
     sleutel: 'onderwerp_vertrokken',
-    reden: 'migratie 0449 (QS8-1089) staat nog niet op productie',
+    reden: 'migratie 0451 (QS8-1089) staat nog niet op productie',
   },
 ];
 

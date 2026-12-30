@@ -1,6 +1,6 @@
 # Een melding noemt een vertrokken onderwerp "Een oud-lid"
 
-**Datum:** 30-12-2026 · **Issue:** QS8-1089 · **Migratie:** 0449 (voorlopig nummer) · **Besluit:** Quinten, 30-12-2026
+**Datum:** 30-12-2026 · **Issue:** QS8-1089 · **Migratie:** 0451 (voorlopig nummer) · **Besluit:** Quinten, 30-12-2026
 
 ## Wat er lekte
 
@@ -29,7 +29,7 @@ moet overleven.
 
 ### Typen
 
-`types:db` leest productie, en daar staat 0449 nog niet. Er zijn twee aparte dingen:
+`types:db` leest productie, en daar staat 0451 nog niet. Er zijn twee aparte dingen:
 
 - **`onderwerp_vertrokken`** zit in een typebrug in `src/modules/buddies/veiligheid.ts`, met een ingang in
   `BRUGGEN`. Het register wordt rood zodra de hergeneratie de kolom meebrengt; dan gaat de brug weg.

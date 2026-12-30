@@ -8,11 +8,11 @@ vi.mock('../../lib/supabase', () => ({ supabase: () => ({ rpc }) }));
 vi.mock('../../lib/observability', () => ({ reportError: vi.fn() }));
 
 /**
- * De naam boven een melding — QS8-1089, migratie 0449.
+ * De naam boven een melding — QS8-1089, migratie 0451.
  *
  * De database geeft voor een onderwerp dat geen lid meer is `onderwerp_naam: null` met `onderwerp_vertrokken: true`.
  * Deze toets eist "Een oud-lid" daarvoor, "Nog geen naam" voor een lid zonder naam (0447), en dat een server zonder
- * 0449 (de kolom ontbreekt) niemand vertrokken maakt. Wat de database teruggeeft, staat in
+ * 0451 (de kolom ontbreekt) niemand vertrokken maakt. Wat de database teruggeeft, staat in
  * `tests/rls/melding-vertrokken-onderwerp-qs8-1089.test.ts`.
  *
  * 📏 IJKING (30-12-2026): in `onderwerpNaam()` de tak `onderwerp_vertrokken ?` weggehaald maakte de eerste toets rood;
@@ -45,7 +45,7 @@ describe('de naam boven een melding (QS8-1089)', () => {
     expect(onderwerpNaam(m!)).toBe(t('naam.nog_geen'));
   });
 
-  it('een server zonder 0449 (geen kolom): niemand is vertrokken', async () => {
+  it('een server zonder 0451 (geen kolom): niemand is vertrokken', async () => {
     rpc.mockResolvedValue({ data: [{ ...basis, onderwerp_naam: 'Anna' }], error: null });
     const [m] = await fetchOpenstaandeMeldingen();
     expect(m!.onderwerp_vertrokken).toBe(false);

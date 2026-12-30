@@ -235,7 +235,7 @@ type GecorrigeerdeFuncties = Met<
      *    `count(*)::integer` en een `not (…)`.
      */
     /**
-     * ⚠️ **QS8-1089 (0449): `onderwerp_naam` is `null` voor een onderwerp dat geen lid meer is.** De kolom is een
+     * ⚠️ **QS8-1089 (0451): `onderwerp_naam` is `null` voor een onderwerp dat geen lid meer is.** De kolom is een
      *    `case when exists (…) then p.display_name end` zonder `else`, en een `returns table`-kolom draagt geen
      *    nullability: de generator kan dat niet zien. 📏 `profiles.display_name` zelf staat bovendien sinds 0447 op
      *    `is_nullable = YES` (lid zonder naam), dus ook de gewone tak kan `null` geven.
