@@ -1,7 +1,7 @@
 /**
  * De bevestiging bij blokkeren zegt dat je vindbaar blijft — QS8-1094, besluit Quinten 30-12-2026.
  *
- * Sinds 0449 (QS8-1084) verbergt een blokkade alleen wie jíj blokkeerde. Wie je blokkeert, vindt jou dus nog zolang
+ * Sinds 0450 (QS8-1084) verbergt een blokkade alleen wie jíj blokkeerde. Wie je blokkeert, vindt jou dus nog zolang
  * je vindbaar aan hebt. Wie blokkeert om te verdwijnen, moet dat vóór de knop lezen, en weten welke schakelaar
  * hem wél laat verdwijnen.
  *
