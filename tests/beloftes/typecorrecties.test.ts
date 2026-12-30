@@ -197,6 +197,10 @@ const CORRECTIES = {
     true satisfies Eis<Rij<GenFuncties['openstaande_meldingen']>['toelichting'], string>,
   'openstaande_meldingen.toelichting — laag':
     true satisfies Eis<Rij<CorFuncties['openstaande_meldingen']>['toelichting'], string | null>,
+  'openstaande_meldingen.onderwerp_naam — generator':
+    true satisfies Eis<Rij<GenFuncties['openstaande_meldingen']>['onderwerp_naam'], string>,
+  'openstaande_meldingen.onderwerp_naam — laag':
+    true satisfies Eis<Rij<CorFuncties['openstaande_meldingen']>['onderwerp_naam'], string | null>,
   'openstaande_meldingen.bericht_kopie — generator':
     true satisfies Eis<Rij<GenFuncties['openstaande_meldingen']>['bericht_kopie'], string>,
   'openstaande_meldingen.bericht_kopie — laag':
@@ -373,8 +377,8 @@ export function herkomst(bron: string, naam: string): string | null {
 }
 
 describe('de correcties op de gegenereerde types', () => {
-  it('telt dertig correcties, elk twee kanten op', () => {
-    expect(Object.keys(CORRECTIES)).toHaveLength(60);
+  it('telt eenendertig correcties, elk twee kanten op', () => {
+    expect(Object.keys(CORRECTIES)).toHaveLength(62);
     expect(Object.values(CORRECTIES).every((waarde) => waarde === true)).toBe(true);
   });
 

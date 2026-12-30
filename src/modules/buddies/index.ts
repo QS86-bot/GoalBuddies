@@ -176,6 +176,7 @@ export {
   handelMeldingAf,
   meldBericht,
   meldPersoon,
+  onderwerpNaam,
   verwijderLid,
   type Blokkade,
   type Meldingcursor,
