@@ -29,7 +29,7 @@ import { CHROMIUM_VLAGGEN, LETTERTYPE, lettertypeStijl, wachtOpLettertype } from
  *   B  alleen `flexWrap: 'wrap'` weg                                -> dezelfde 4 rood (de knoppen steken uit)
  *   C  `marginLeft: 'auto'` op `rechts` weg                         -> "groep" op 280, 300 en 330 rood (3 van 7): de
  *      knoppen staan dan links onder de titel
- */ */
+ */
 
 type Pw = { chromium: { launch: (o?: { args?: string[] }) => Promise<Browser> } };
 type Browser = { newPage: () => Promise<Page>; close: () => Promise<void> };
