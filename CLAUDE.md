@@ -504,8 +504,9 @@ Voordat er één feature gebouwd wordt:
    `docs/research/habit-huddle-vergelijking-2026-12.md` §3c, besluit en open vragen
    in `docs/decisions/2026-12-21-habit-huddle-niveau.md`. **Wat daar niet genoemd is, blijft beschermd.** Gebouwd: de
    toestemming per lid (QS8-925, 0370), de groepsrij (QS8-927, 0374), porren
-   (QS8-928, 0378) en de pauze (QS8-958, 0375). Welk deel van "de reeks, ook een
-   terugval" nog open is, staat in 002 §7b.
+   (QS8-928, 0378) en de pauze (QS8-958, 0375). "De reeks, ook een terugval" is
+   de huidige reeks, ook op nul, en dat kon al (A15); `best_streak` blijft in een
+   beschermde groep gemaskeerd (besluit Quinten 30-12-2026, optie (a), 002 §7b).
 
    ⚠️ **A17 was de derde en is op 20-08-2026 teruggedraaid** — migratie 0050,
    kolommen naar `goal_risk`, eigenaar-only. De les die blijft: **schrijf
