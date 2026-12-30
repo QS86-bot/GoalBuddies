@@ -902,6 +902,12 @@ const LEESREGISTER = new Map([
   ['getuigenissen', 'Scoping op `c.beneficiary_user_id = auth.uid()` plus `deelt_groep_met_eigenaar()` (QS8-306). ⚠️ Bestaat als RPC en niet als policy omdat RLS geen kolommen kan beperken — de kolomlijst ís hier de grendel.'],
   ['straffen_bij_uitstelverzoek', 'Poort op `shares_group_with_goal()` én `mag_groep_lezen()`. ⚠️ Geeft één kolom terug — `goal_id`, en niet de tekst, de foto, de getuige of de stand. Zelfde vorm en zelfde reden als `getuigenissen()`; zie domeinregel 11.'],
   ['meld', 'Lidmaatschapspoort (`not_member`) plus een ratelimiet. Leest `chat_messages` en `group_members` alleen om de gemelde persoon te bepalen en geeft geen rijen terug.'],
+  [
+    'meld_zin_terug',
+    'Poort: `a.subject_id = auth.uid()` en daarna `bevestigingen_van_mijn_weken()` zelf (QS8-1073, 0452): alleen een zin die ' +
+      'de aanroeper over zijn eigen week nu te zien krijgt. Geeft `{ok, onderwerp}` terug, waarbij onderwerp de schrijver is ' +
+      'die de eigenaar al in `completion_approvals` leest (0100); geen rijen. Getoetst in `tests/rls/zin-terug-melden.test.ts`.',
+  ],
   ['vraag_lidmaatschap_aan', 'Leest `groups`/`group_members` alleen om `ontdekbaar`, archivering, blokkade en bestaand lidmaatschap te toetsen; geeft `{ok}` en verder niets, en is geratelimit.'],
 
   // --- Met opzet open voor iedere ingelogde gebruiker ------------------------

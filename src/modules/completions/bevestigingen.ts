@@ -26,6 +26,8 @@ export interface Bevestiging {
   readonly avatarUrl: string | null;
   readonly zin: string | null;
   readonly bevestigdOp: string;
+  /** De goedkeuring, om de zin te melden (QS8-1073, 0452). `null` op een server vóór 0452: dan geen meldknop. */
+  readonly approvalId: string | null;
 }
 
 const rijenSchema = z.array(
@@ -37,6 +39,8 @@ const rijenSchema = z.array(
     bevestigd_op: z.string(),
     // 0447 (batch R4b, B1). Ontbreekt hij (een server vóór 0447), dan `false`: daar is `null` altijd een oud-lid.
     beoordelaar_bestaat: z.boolean().optional().default(false),
+    // 0452 (QS8-1073). Ontbreekt hij, dan is er geen meldknop; de zin blijft gewoon staan.
+    approval_id: z.string().nullable().optional().default(null),
   }),
 );
 
@@ -68,5 +72,6 @@ export async function fetchBevestigingen(weekdoelIds: readonly string[]): Promis
     avatarUrl: rij.avatar_url,
     zin: rij.zin,
     bevestigdOp: rij.bevestigd_op,
+    approvalId: rij.approval_id,
   }));
 }
