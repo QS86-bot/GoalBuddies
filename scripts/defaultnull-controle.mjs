@@ -172,6 +172,10 @@ export const GEEN_AANROEPER_STUURT_NULL = {
     bestand: 'src/modules/buddies/uitdaging.ts',
     reden: 'Zonder toelichting gaat de sleutel niet mee: `...(schoon === \'\' ? {} : { p_toelichting: schoon })` (QS8-948).',
   },
+  'meld_zin_terug.p_toelichting': {
+    bestand: 'src/modules/buddies/zin-melden.ts',
+    reden: 'Zonder toelichting gaat de sleutel niet mee: `...(schoon === \'\' ? {} : { p_toelichting: schoon })` (QS8-1073).',
+  },
   'start_groepsuitdaging.p_regels': {
     bestand: 'src/modules/buddies/uitdaging.ts',
     reden:

@@ -11,7 +11,7 @@ import {
   type Meldreden,
   type OpenstaandeMelding,
 } from '@/modules/buddies';
-import { opmaaktaal, t } from '@/shared/i18n';
+import { opmaaktaal, t, type Sleutel } from '@/shared/i18n';
 import { space } from '@/shared/theme';
 import { toonKlokDatum, type TimeZone } from '@/shared/time';
 import {
@@ -248,7 +248,7 @@ function Meldingmeta({ melding, tz }: { readonly melding: OpenstaandeMelding; re
            maken heeft, zonder te weten waaróm hij hem ziet.
       */}
       {melding.via_escalatie ? (
-        <Caption>{t(melding.soort === 'uitdaging' ? 'meldingen.escalatie_afspraak' : 'meldingen.escalatie')}</Caption>
+        <Caption>{t(melding.soort === 'lid' ? 'meldingen.escalatie' : 'meldingen.escalatie_afspraak')}</Caption>
       ) : null}
     </>
   );
@@ -281,7 +281,7 @@ function Aanleiding({ melding }: { readonly melding: OpenstaandeMelding }) {
 
       {bericht === '' ? null : (
         <Card nested>
-          <Caption>{t(melding.soort === 'uitdaging' ? 'meldingen.afspraak_kop' : 'meldingen.bericht_kop')}</Caption>
+          <Caption>{t(kopVan(melding.soort))}</Caption>
           <Body muted>&ldquo;{bericht}&rdquo;</Body>
         </Card>
       )}
@@ -291,6 +291,17 @@ function Aanleiding({ melding }: { readonly melding: OpenstaandeMelding }) {
       ) : null}
     </>
   );
+}
+
+/**
+ * De kop boven de kopie: een bericht, een afspraak (0398) of een zin terug (0452, QS8-1073).
+ *
+ * ⚠️ `soort` is tekst uit de database; een onbekende waarde valt terug op "bericht", zoals voor 0398.
+ */
+function kopVan(soort: string): Sleutel {
+  if (soort === 'uitdaging') return 'meldingen.afspraak_kop';
+  if (soort === 'zin_terug') return 'meldingen.zin_kop';
+  return 'meldingen.bericht_kop';
 }
 
 /**

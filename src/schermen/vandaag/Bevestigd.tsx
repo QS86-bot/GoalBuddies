@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { fetchBevestigingen, type Bevestiging } from '@/modules/completions';
@@ -6,6 +7,7 @@ import { t } from '@/shared/i18n';
 import { Avatar, Body, Card, Kaartkop, useAsyncMetTerugval } from '@/shared/ui';
 
 import { styles } from './stijlen';
+import { ZinGemeld, ZinMelden } from './ZinMelden';
 
 const GEEN: readonly Bevestiging[] = [];
 
@@ -27,25 +29,52 @@ export function useBevestigingen(weekdoelen: readonly Weekdoel[]): ReadonlyMap<s
  * "Je week is bevestigd" op je eigen weekkaart.
  *
  * ⚠️ Zonder rij staat er niets: een week die vanzelf of door jezelf bevestigd is, heeft geen beoordelaar om te noemen.
+ *
+ * ⚠️ Een zin terug is te melden (QS8-1073). Na het melden verdwijnt de zin hier meteen en staat de naam er nog; de
+ *    database geeft hem bij de volgende lezing ook niet meer terug.
  */
 export function Bevestigd({ rijen }: { readonly rijen: readonly Bevestiging[] }) {
+  const [gemeld, setGemeld] = useState<ReadonlyMap<string, string | null>>(new Map());
   if (rijen.length === 0) return null;
   return (
     <Card nested>
       <Kaartkop symbool="afronden">{t('bevestigd.titel')}</Kaartkop>
-      {rijen.map((rij) => {
-        const naam = rij.naam ?? t('algemeen.oud_lid');
-        return (
-          <View key={`${rij.bevestigdOp}-${naam}`} style={rijStijl.rij}>
-            <Avatar name={naam} url={rij.avatarUrl} size={24} />
-            <View style={[styles.kop, rijStijl.tekst]}>
-              <Body>{t('bevestigd.door', { naam })}</Body>
-              {rij.zin === null ? null : <Body muted>&ldquo;{rij.zin}&rdquo;</Body>}
-            </View>
-          </View>
-        );
-      })}
+      {rijen.map((rij) => (
+        <Rij
+          key={rij.approvalId ?? `${rij.bevestigdOp}-${rij.naam ?? ''}`}
+          rij={rij}
+          gemeld={rij.approvalId !== null && gemeld.has(rij.approvalId)}
+          onderwerp={rij.approvalId === null ? null : (gemeld.get(rij.approvalId) ?? null)}
+          onGemeld={(id, onderwerp) => setGemeld((oud) => new Map(oud).set(id, onderwerp))}
+        />
+      ))}
     </Card>
+  );
+}
+
+interface RijProps {
+  readonly rij: Bevestiging;
+  readonly gemeld: boolean;
+  readonly onderwerp: string | null;
+  readonly onGemeld: (approvalId: string, onderwerp: string | null) => void;
+}
+
+function Rij({ rij, gemeld, onderwerp, onGemeld }: RijProps) {
+  const naam = rij.naam ?? t('algemeen.oud_lid');
+  const zin = gemeld ? null : rij.zin;
+  const approvalId = rij.approvalId;
+  return (
+    <View style={rijStijl.rij}>
+      <Avatar name={naam} url={rij.avatarUrl} size={24} />
+      <View style={[styles.kop, rijStijl.tekst]}>
+        <Body>{t('bevestigd.door', { naam })}</Body>
+        {zin === null ? null : <Body muted>&ldquo;{zin}&rdquo;</Body>}
+        {zin === null || approvalId === null || rij.naam === null ? null : (
+          <ZinMelden approvalId={approvalId} naam={naam} onGemeld={(o) => onGemeld(approvalId, o)} />
+        )}
+        {gemeld ? <ZinGemeld onderwerp={onderwerp} naam={naam} /> : null}
+      </View>
+    </View>
   );
 }
 

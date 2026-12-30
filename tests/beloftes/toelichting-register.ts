@@ -320,6 +320,9 @@ export const ZONDER_I: Readonly<Record<string, string>> = {
   'groepstaken.uitleg': 'batch M (23-12-2026): app/groep/taken/[id].tsx is gebouwd vóór QS8-1020 landde; naar de i is vervolgwerk',
   'uitdaging.meld_uitleg': 'batch M (23-12-2026): src/schermen/groep/AfspraakMelden.tsx is gebouwd vóór QS8-1020 landde; naar de i is vervolgwerk',
   'uitdaging.meld_toelichting_hint': 'veldhint',
+  // QS8-1073, besluit Quinten 30-12-2026 (V1): wie de gemelde zin leest, staat vóór het versturen in beeld en niet achter een i.
+  'zin_melden.uitleg': 'QS8-1073 (V1): zegt vóór het versturen wie de zin leest; achter de i komt dat na de handeling',
+  'zin_melden.toelichting_hint': 'veldhint',
   'uitdaging.beheer_uitleg': 'batch M (23-12-2026): src/schermen/groep/UitdagingBeheer.tsx is gebouwd vóór QS8-1020 landde; naar de i is vervolgwerk',
   'meldingsrust.uitleg': 'batch M (23-12-2026): src/schermen/instellingen/MeldingenPaneel.tsx is gebouwd vóór QS8-1020 landde; naar de i is vervolgwerk',
   'meldingsrust.direct_uitleg': 'batch M (23-12-2026): src/schermen/instellingen/MeldingenPaneel.tsx is gebouwd vóór QS8-1020 landde; naar de i is vervolgwerk',
