@@ -207,6 +207,14 @@ const SLEUTELS_VOOR_DE_SPLITSING: readonly string[] = [
   'naindienen.meldingen_tekst',
   'naindienen.niet_nu',
   'naindienen.uitnodigen',
+  // QS8-1073, bewust erbij: een zin terug melden, en daarna "Ook blokkeren?".
+  'zin_melden.gemeld',
+  'zin_melden.knop',
+  'zin_melden.knop_label',
+  'zin_melden.niet_nu',
+  'zin_melden.ook_blokkeren',
+  'zin_melden.toelichting_hint',
+  'zin_melden.uitleg',
 ];
 
 const WORTEL = join(__dirname, '..', '..');

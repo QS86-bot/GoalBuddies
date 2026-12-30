@@ -105,16 +105,78 @@ comment on function public.mag_melding_als_afspraak(uuid, text, uuid, uuid) is
   'behalve de melder kan beoordelen.';
 
 -- ---------------------------------------------------------------------------
--- 3. Melden
+-- 3. De lezer: de id van de goedkeuring, en geen zin meer na een melding (V3)
+-- ---------------------------------------------------------------------------
+--
+-- Het lichaam is dat van 0447 stap 11, met de id erbij en één voorwaarde in de zin. `drop` omdat het returntype
+-- verandert.
+drop function if exists public.bevestigingen_van_mijn_weken(uuid[]);
+create or replace function public.bevestigingen_van_mijn_weken(p_weekly_goal_ids uuid[])
+returns table (weekly_goal_id uuid, naam text, avatar_url text, zin text, bevestigd_op timestamptz,
+               beoordelaar_bestaat boolean, approval_id uuid)
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select r.weekly_goal_id, r.naam, r.avatar_url, r.zin, r.bevestigd_op, r.beoordelaar_bestaat, r.id
+  from (
+    select c.weekly_goal_id,
+           p.display_name as naam,
+           p.avatar_url,
+           -- In een groep die vindbaar is of was, gaat de zin niet mee: een onbekende zou je
+           -- elke week een briefje kunnen sturen dat niemand anders ziet en dat je niet kunt
+           -- melden (security-review 24-12, open bij Quinten). De naam blijft.
+           -- Sinds 0452 kun je een zin wél melden; de regel blijft (besluit Quinten 30-12-2026, V4).
+           -- Een zin die je zelf meldde, zie je niet meer terug (QS8-1073, V3). De naam blijft ook dan.
+           case when g.ooit_vindbaar
+                  or exists (select 1 from reports m
+                             where m.approval_id = a.id and m.reporter_id = (select auth.uid()))
+                then null else a.comment end as zin,
+           a.created_at   as bevestigd_op,
+           a.approver_id is not null as beoordelaar_bestaat,
+           a.id,
+           row_number() over (partition by c.weekly_goal_id order by a.created_at, a.id) as nr
+    from completions c
+    join weekly_goals w         on w.id = c.weekly_goal_id
+    join completion_approvals a on a.completion_id = c.id
+    join groups g               on g.id = a.group_id
+    left join profiles p        on p.id = a.approver_id
+    where (select auth.uid()) is not null
+      -- Een tweedimensionale array zou de slice hieronder omzeilen.
+      and coalesce(array_ndims(p_weekly_goal_ids), 1) = 1
+      and c.weekly_goal_id = any (p_weekly_goal_ids[1:20])
+      and c.superseded_by is null
+      and w.status = 'approved'
+      and a.subject_id = (select auth.uid())
+      and a.status = 'approved'
+      and not exists (select 1 from approval_withdrawals x where x.approval_id = a.id)
+      and not exists (select 1 from user_blocks b
+                      where b.blocker_id = a.subject_id
+                        and b.blocked_id = a.approver_id)
+  ) r
+  where r.nr <= 5
+  order by r.weekly_goal_id, r.bevestigd_op, r.id;
+$$;
+
+revoke all on function public.bevestigingen_van_mijn_weken(uuid[]) from public, anon, authenticated;
+grant execute on function public.bevestigingen_van_mijn_weken(uuid[]) to authenticated;
+
+
+-- ---------------------------------------------------------------------------
+-- 4. Melden
 -- ---------------------------------------------------------------------------
 --
 -- ⚠️ **De aanroeper noemt alleen de goedkeuring.** Schrijver, groep en tekst komen uit de rij, en alleen uit een rij
 --    over zijn eigen week (`subject_id`). Zo kan niemand de zin van een ander melden of een melding aan een ander
 --    hangen.
 --
--- ⚠️ **Alleen wat de eigenaar ook te zien kreeg.** Dezelfde voorwaarden als `bevestigingen_van_mijn_weken()`: een
---    goedgekeurde, niet ingetrokken goedkeuring met een zin, in een groep die nooit vindbaar was (V4). Een zin die de
---    leeskant verbergt, is hier `unknown_zin` en geen melding over tekst die de melder nooit las.
+-- ⚠️ **Alleen wat de eigenaar ook te zien kreeg, en dat vraagt de functie aan de leeskant zelf.** Een zin is alleen te
+--    melden als `bevestigingen_van_mijn_weken()` hem nu aan de melder geeft. Dat zijn dan precies dezelfde voorwaarden,
+--    ook als die later veranderen: een goedgekeurde week, een niet vervangen voltooiing, een niet ingetrokken
+--    goedkeuring, een van de eerste vijf, geen blokkade, en een groep die nooit vindbaar was (V4). Een eigen lijst stond
+--    hier eerst, en de security-review vond dat die vier voorwaarden miste. Een zin die de leeskant verbergt, is
+--    `unknown_zin`: geen melding over tekst die de melder nooit las.
 --
 -- ⚠️ **Een tweede melding over dezelfde zin is `ok` en geen nieuwe rij**: de zin is dan al weg voor de melder, en
 --    zonder deze tak zou een dubbele tik het dagquotum aanspreken of op de unieke index stuklopen.
@@ -134,31 +196,34 @@ declare
   v_tekst     text;
   v_schrijver uuid;
   v_groep     uuid;
+  v_week      uuid;
 begin
   if v_mij is null then
     raise exception 'Niet ingelogd';
   end if;
 
-  select a.comment, a.approver_id, a.group_id
-    into v_tekst, v_schrijver, v_groep
+  select a.comment, a.approver_id, a.group_id, c.weekly_goal_id
+    into v_tekst, v_schrijver, v_groep, v_week
     from completion_approvals a
-    join groups g on g.id = a.group_id
+    join completions c on c.id = a.completion_id
    where a.id = p_approval_id
-     and a.subject_id = v_mij
-     and a.status = 'approved'
-     and a.comment is not null
-     and not g.ooit_vindbaar
-     and not exists (select 1 from approval_withdrawals x where x.approval_id = a.id);
+     and a.subject_id = v_mij;
 
-  if v_tekst is null then
+  if v_week is null then
+    return jsonb_build_object('ok', false, 'reason', 'unknown_zin');
+  end if;
+
+  -- Al gemeld: dan geeft de leeskant de zin niet meer, maar de melding staat er. `ok`, zonder rij en zonder quotum.
+  if exists (select 1 from reports r where r.approval_id = p_approval_id and r.reporter_id = v_mij) then
+    return jsonb_build_object('ok', true, 'onderwerp', v_schrijver);
+  end if;
+
+  if not exists (select 1 from bevestigingen_van_mijn_weken(array[v_week]) b
+                  where b.approval_id = p_approval_id and b.zin is not null) then
     return jsonb_build_object('ok', false, 'reason', 'unknown_zin');
   end if;
   if v_schrijver is null then
     return jsonb_build_object('ok', false, 'reason', 'unknown_subject');
-  end if;
-
-  if exists (select 1 from reports r where r.approval_id = p_approval_id and r.reporter_id = v_mij) then
-    return jsonb_build_object('ok', true, 'onderwerp', v_schrijver);
   end if;
 
   if meldingen_over() <= 0 then
@@ -196,61 +261,5 @@ comment on function public.meld_zin_terug(uuid, text, text) is
   'Meld de zin terug bij een bevestiging van je eigen week (QS8-1073). De melding gaat over de schrijver en draagt een '
   'kopie van de zin. Nooit in een groep die vindbaar is of was, met dezelfde dagrem als meld(). Daarna geeft '
   'bevestigingen_van_mijn_weken() die zin niet meer aan de melder.';
-
--- ---------------------------------------------------------------------------
--- 4. De lezer: de id van de goedkeuring, en geen zin meer na een melding (V3)
--- ---------------------------------------------------------------------------
---
--- Het lichaam is dat van 0447 stap 11, met de id erbij en één voorwaarde in de zin. `drop` omdat het returntype
--- verandert.
-drop function if exists public.bevestigingen_van_mijn_weken(uuid[]);
-create or replace function public.bevestigingen_van_mijn_weken(p_weekly_goal_ids uuid[])
-returns table (weekly_goal_id uuid, naam text, avatar_url text, zin text, bevestigd_op timestamptz,
-               beoordelaar_bestaat boolean, approval_id uuid)
-language sql
-stable
-security definer
-set search_path = public, pg_temp
-as $$
-  select r.weekly_goal_id, r.naam, r.avatar_url, r.zin, r.bevestigd_op, r.beoordelaar_bestaat, r.id
-  from (
-    select c.weekly_goal_id,
-           p.display_name as naam,
-           p.avatar_url,
-           -- In een groep die vindbaar is of was, gaat de zin niet mee: een onbekende zou je
-           -- elke week een briefje kunnen sturen dat niemand anders ziet (0443, V4). De naam blijft.
-           -- Een zin die je zelf meldde, zie je niet meer terug (QS8-1073, V3). De naam blijft ook dan.
-           case when g.ooit_vindbaar
-                  or exists (select 1 from reports m
-                             where m.approval_id = a.id and m.reporter_id = (select auth.uid()))
-                then null else a.comment end as zin,
-           a.created_at   as bevestigd_op,
-           a.approver_id is not null as beoordelaar_bestaat,
-           a.id,
-           row_number() over (partition by c.weekly_goal_id order by a.created_at, a.id) as nr
-    from completions c
-    join weekly_goals w         on w.id = c.weekly_goal_id
-    join completion_approvals a on a.completion_id = c.id
-    join groups g               on g.id = a.group_id
-    left join profiles p        on p.id = a.approver_id
-    where (select auth.uid()) is not null
-      -- Een tweedimensionale array zou de slice hieronder omzeilen.
-      and coalesce(array_ndims(p_weekly_goal_ids), 1) = 1
-      and c.weekly_goal_id = any (p_weekly_goal_ids[1:20])
-      and c.superseded_by is null
-      and w.status = 'approved'
-      and a.subject_id = (select auth.uid())
-      and a.status = 'approved'
-      and not exists (select 1 from approval_withdrawals x where x.approval_id = a.id)
-      and not exists (select 1 from user_blocks b
-                      where b.blocker_id = a.subject_id
-                        and b.blocked_id = a.approver_id)
-  ) r
-  where r.nr <= 5
-  order by r.weekly_goal_id, r.bevestigd_op, r.id;
-$$;
-
-revoke all on function public.bevestigingen_van_mijn_weken(uuid[]) from public, anon, authenticated;
-grant execute on function public.bevestigingen_van_mijn_weken(uuid[]) to authenticated;
 
 commit;

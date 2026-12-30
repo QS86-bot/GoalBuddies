@@ -236,6 +236,25 @@ describe.skipIf(!beschikbaar)('QS8-1073 — een zin terug melden', () => {
   );
 
   it(
+    'meldt alleen wat de leeskant nu toont: niet na een blokkade, wel weer na het opheffen',
+    async () => {
+      const { groep, week, zin } = await opzet('Zinmeld-leeskant');
+      // De bevestigende kant eerst.
+      expect((await bevestigingen(eigenaar, week))[0]?.zin).toBe('Een ongewenste zin');
+
+      psql(`insert into public.user_blocks (blocker_id, blocked_id) values ('${eigenaar.id}', '${schrijver.id}')`);
+      expect(await bevestigingen(eigenaar, week)).toEqual([]);
+      expect(await meld(eigenaar, zin)).toEqual({ ok: false, reason: 'unknown_zin' });
+      psql(`delete from public.user_blocks where blocker_id = '${eigenaar.id}'`);
+
+      // Na het opheffen weer wel: de weigering kwam van de blokkade en niet van iets anders.
+      expect(await meld(eigenaar, zin)).toMatchObject({ ok: true });
+      expect(meldingenIn(groep)).toBe('zin_terug:Een ongewenste zin:true');
+    },
+    TEST_TIMEOUT,
+  );
+
+  it(
     'brengt de melding bij een andere beheerder, nooit bij de schrijver of een gewoon lid (V1, route a)',
     async () => {
       const { groep, zin } = await opzet('Zinmeld-lezer');
