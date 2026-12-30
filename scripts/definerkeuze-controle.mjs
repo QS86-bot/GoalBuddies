@@ -76,18 +76,26 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const WORTEL = fileURLToPath(new URL('..', import.meta.url));
 const MIGRATIEMAP = join(WORTEL, 'supabase', 'migrations');
 
-/** Het laatste bestand dat nog zonder reden mocht. Alles wat erna sorteert is nieuw, ook `0451a_…`. */
-export const LAATSTE_ZONDER_REDEN = '0451_een_melding_noemt_een_vertrokken_onderwerp_een_oud_lid.sql';
+/**
+ * Het laatste bestand dat nog zonder reden mocht. Alles wat erna sorteert is nieuw, ook `0452a_…`.
+ *
+ * ⚠️ 0452 en niet 0451: die migratie landde op `main` terwijl deze controle in review was,
+ *    en een geplaatste migratie bewerk je niet, ook niet in haar commentaar.
+ */
+export const LAATSTE_ZONDER_REDEN = '0452_een_zin_terug_is_te_melden.sql';
 
 /** De vingerafdruk van elke migratie tot en met `LAATSTE_ZONDER_REDEN`: naam en inhoud, met LF. */
-export const VOORRAAD_HASH = '307289197b53d9d57f562acce4b6ba0967b002b4df2933d6d274021253656afd';
+export const VOORRAAD_HASH = 'ece5a0221da8de294af23ddeb147621e9561d05fd5ecbe17a3da839b7b6ac13a';
 
 /**
  * Het aantal definer-functies in `public` zonder reden in het eindbeeld. Mag alleen dalen.
  *
  * 📏 30-12-2026, map tot en met 0451: 418, per naam en handtekening gelijk aan `pg_proc` op productie.
+ *    0452 (QS8-1073) landde op `main` vóór deze controle en voegt er precies één toe,
+ *    `meld_zin_terug(uuid, text, text)`; de andere twee definer-functies erin zijn
+ *    herdefinities. Gemeten op de map, nog niet op productie.
  */
-export const RATEL = 418;
+export const RATEL = 419;
 
 /**
  * De toegestane redenen. Smal bedoeld: een zesde is een besluit, geen bijvangst.

@@ -999,7 +999,7 @@ docs/decisions/
    maakt (`create`, `alter … security definer` of een hernoeming) staat
    `-- definer: <reden>`, met een reden uit `REDENEN` in
    `scripts/definerkeuze-controle.mjs`; anders is `npm run definerkeuze:controle`
-   rood. Een migratie tot en met 0451 bewerk je niet; de controle legt ze vast. Heeft hij de rechten niet nodig, maak hem
+   rood. Een migratie tot en met 0452 bewerk je niet; de controle legt ze vast. Heeft hij de rechten niet nodig, maak hem
    dan `security invoker`. Uitleg in
    `docs/decisions/2026-12-30-een-definer-functie-zegt-waarom.md`.
 

@@ -41,8 +41,11 @@ heeft in het aaneengesloten `--`-blok direct erboven een regel
 "Definer maken" betekent hier drie dingen: `create [or replace] function|procedure
 … security definer`, `alter function|procedure|routine … security definer`, en een
 definer-routine hernoemen (`alter … rename to`). Een nieuwe migratie is elk bestand
-dat ná `0451_een_melding_noemt_een_vertrokken_onderwerp_een_oud_lid.sql` sorteert,
-dus ook een deelmigratie `0451a_…`.
+dat ná `0452_een_zin_terug_is_te_melden.sql` sorteert, dus ook een deelmigratie
+`0452a_…`. ⚠️ De grens was eerst 0451. Migratie 0452 (QS8-1073) landde op `main`
+terwijl deze controle in review was, met drie definer-functies zonder reden, en een
+geplaatste migratie bewerk je niet, ook niet in haar commentaar. De grens is daarom
+de laatste migratie op `main` op het moment dat deze controle landt.
 
 De reden komt uit een vaste lijst:
 
@@ -67,16 +70,19 @@ vragen of hij definer moet zijn.
 
 ## 3. De bestaande voorraad: een ratel en een vingerafdruk
 
-Wat tot en met 0451 staat, heeft geen reden en kan die niet krijgen: een migratie
+Wat tot en met 0452 staat, heeft geen reden en kan die niet krijgen: een migratie
 verander je achteraf niet. Het aantal definer-functies in `public` zonder reden staat
-daarom als `RATEL = 418`, en dat getal mag alleen dalen. Het daalt door een
+daarom als `RATEL`, en dat getal mag alleen dalen. 📏 Op 0451, gelijk aan productie:
+418. Met 0452 erbij (gemeten op de map, nog niet op productie): **419**; precies één
+nieuwe functie, `meld_zin_terug(uuid, text, text)`, en de andere twee definer-functies
+in 0452 zijn herdefinities. Het daalt door een
 `drop function`, door `alter function … security invoker`, door een
 `create or replace` zonder `security definer`, of door een herdefinitie mét reden.
 De ratel werkt in twee richtingen, net als `regel15:controle` en `levend:controle`:
 erboven is rood, en eronder zonder dat `RATEL` meezakt is ook rood.
 
 `VOORRAAD_HASH` is een sha256 over naam en inhoud (met LF-regeleinden) van elke
-migratie tot en met 0451. Wordt er een oude migratie bewerkt, of komt er een bestand
+migratie tot en met 0452. Wordt er een oude migratie bewerkt, of komt er een bestand
 tussen, dan is de controle rood. ⚠️ **Een bewuste wijziging aan een oude migratie
 vraagt dus ook dat getal bij te werken, met de reden erbij.** Zonder deze grendel
 was het bewerken van een oude migratie een achterdeur: daar geldt geen reden-eis, en
@@ -122,7 +128,7 @@ security-review vond":
 | 4 | namen buiten `\w`: `"f-x"`, `één`, `f$x` | rood |
 | 5 | `"/*"` en `E'\'/*'` lieten de knip de rest als commentaar lezen | rood; het gat in de gedeelde knip staat als ER-rij |
 | 6 | `create procedure`, `alter procedure`, `alter routine` | rood |
-| 7 | een deelmigratie `0451a`, en het bewerken van een oude migratie | rood: naamvolgorde en de vingerafdruk |
+| 7 | een deelmigratie op het grensnummer (`0451a`, nu `0452a`), en het bewerken van een oude migratie | rood: naamvolgorde en de vingerafdruk |
 | 8 | definer-functies buiten `public` | rood: de reden geldt in elk schema; de ratel telt `public` |
 | 9 | een reden in een tekst, boven een ander statement, of twee statements op één regel | rood |
 | 10 | dynamische SQL | rood als de tekst `create … function … security definer` in één stuk draagt; aan elkaar geplakt niet (§7) |

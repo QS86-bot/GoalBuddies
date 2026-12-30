@@ -29,7 +29,7 @@ import {
  *    naar tekstmatching.
  */
 
-const NIEUW = '0452_nieuw.sql';
+const NIEUW = '0453_nieuw.sql';
 const OUD = '0001_oud.sql';
 const B = ' returns int language sql security definer set search_path = public as $$ select 1 $$;\n';
 
@@ -167,8 +167,8 @@ describe('wat de security-review vond (30-12-2026)', () => {
   });
 
   it('7 — een deelmigratie op het grensnummer is nieuw', () => {
-    expect(`0451a_x.sql` > LAATSTE_ZONDER_REDEN).toBe(true);
-    expect(fouten(definer('sluip'), '0451a_x.sql')).toHaveLength(1);
+    expect(`0452a_x.sql` > LAATSTE_ZONDER_REDEN).toBe(true);
+    expect(fouten(definer('sluip'), '0452a_x.sql')).toHaveLength(1);
   });
 
   it('9 — een reden in een tekst, boven een ander statement of op dezelfde regel telt niet', () => {
