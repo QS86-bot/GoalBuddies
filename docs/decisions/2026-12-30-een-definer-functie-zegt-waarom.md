@@ -30,13 +30,19 @@ leest of schrijft. Geen ervan toetst of de **keuze** voor definer gemaakt is.
 
 ## 2. Het besluit
 
-**DEFINER mag, maar alleen met een opgeschreven reden.** Een migratie ná 0451 die
-een functie in `public` met `security definer` aanmaakt, heeft in het
-aaneengesloten commentaarblok direct boven die `create function` een regel
+**DEFINER mag, maar alleen met een opgeschreven reden.** Elk statement in een
+nieuwe migratie dat een functie of procedure definer maakt, in welk schema ook,
+heeft in het aaneengesloten `--`-blok direct erboven een regel
 
 ```sql
 -- definer: leest-met-poort — alleen de rijen van de aanroeper, toets op auth.uid()
 ```
+
+"Definer maken" betekent hier drie dingen: `create [or replace] function|procedure
+… security definer`, `alter function|procedure|routine … security definer`, en een
+definer-routine hernoemen (`alter … rename to`). Een nieuwe migratie is elk bestand
+dat ná `0451_een_melding_noemt_een_vertrokken_onderwerp_een_oud_lid.sql` sorteert,
+dus ook een deelmigratie `0451a_…`.
 
 De reden komt uit een vaste lijst:
 
@@ -48,73 +54,125 @@ De reden komt uit een vaste lijst:
 | `systeem` | draait namens het systeem (geplande taak of `service_role`) en is niet voor een client |
 | `trigger` | een triggerfunctie die een tabel raakt waar de schrijvende rol geen recht op heeft |
 
-Een functie zonder die regel, of met een reden die niet in de lijst staat, maakt
-`npm run definerkeuze:controle` rood. De melding noemt ook de andere uitweg:
-`security invoker`, als de functie de rechten niet nodig heeft.
+Een statement zonder die regel, of met een reden die niet in de lijst staat, maakt
+`npm run definerkeuze:controle` rood. Dat gebeurt ook bij een `create function` die
+niet te ontleden is (dat faalt dicht), en bij een tekstliteral die
+`create … function … security definer` in één stuk draagt (dynamische SQL). De
+melding noemt ook de andere uitweg: `security invoker`, als de routine de rechten
+niet nodig heeft.
 
 ⚠️ **De lijst is smal bedoeld.** Een zesde reden is een besluit en geen bijvangst.
 Past een nieuwe functie in geen van de vijf, dan is dat precies het moment om te
 vragen of hij definer moet zijn.
 
-## 3. De bestaande voorraad: een ratel
+## 3. De bestaande voorraad: een ratel en een vingerafdruk
 
 Wat tot en met 0451 staat, heeft geen reden en kan die niet krijgen: een migratie
-verander je achteraf niet. Het aantal definer-functies zonder reden in het
-eindbeeld staat daarom als `RATEL = 418`, en dat getal mag alleen dalen. Het daalt
-door een `drop function`, door `alter function … security invoker`, door een
+verander je achteraf niet. Het aantal definer-functies in `public` zonder reden staat
+daarom als `RATEL = 418`, en dat getal mag alleen dalen. Het daalt door een
+`drop function`, door `alter function … security invoker`, door een
 `create or replace` zonder `security definer`, of door een herdefinitie mét reden.
-
 De ratel werkt in twee richtingen, net als `regel15:controle` en `levend:controle`:
 erboven is rood, en eronder zonder dat `RATEL` meezakt is ook rood.
 
-## 4. Waarom uit de migraties en niet uit de database
+`VOORRAAD_HASH` is een sha256 over naam en inhoud (met LF-regeleinden) van elke
+migratie tot en met 0451. Wordt er een oude migratie bewerkt, of komt er een bestand
+tussen, dan is de controle rood. ⚠️ **Een bewuste wijziging aan een oude migratie
+vraagt dus ook dat getal bij te werken, met de reden erbij.** Zonder deze grendel
+was het bewerken van een oude migratie een achterdeur: daar geldt geen reden-eis, en
+de ratel kon worden gecompenseerd met een drop.
+
+## 4. Hoe hij leest: een eigen lexer, statements en geen tekst
 
 De controle speelt de map af: `create`, `drop` (met en zonder handtekening, ook in
-een lijst) en `alter function` (beveiliging en hernoeming), op nummervolgorde en
-binnen een bestand op tekstvolgorde. Wat in commentaar staat telt niet; dat bepaalt
-de gedeelde SQL-knip (`scripts/zonder-sql-commentaar.mjs`). Een
-`security definer` die alleen in het lichaam van een functie staat, telt ook niet.
-Daardoor draait de controle in CI zonder sleutel.
+een lijst) en `alter` (beveiliging en hernoeming), voor `function`, `procedure` en
+`routine`. Bestanden gaan op naamvolgorde, statements binnen een bestand op
+tekstvolgorde.
+
+⚠️ **Hij gebruikt niet de gedeelde SQL-knip, en dat is gemeten.** De eerste versie
+matchte reguliere expressies op de ruwe tekst en knipte met
+`scripts/zonder-sql-commentaar.mjs`. De security-review van 30-12-2026 liet zeven
+vormen groen doorkomen (§5). Twee daarvan zitten in de gedeelde knip zelf: hij kent
+geen `"…"`-namen en geen `E'…'`-tekst, zodat `select 1 as "/*";` de rest van het
+bestand tot commentaar maakt. Deze controle heeft daarom een eigen lexer die elke
+soort letterlijke tekst kent die Postgres kent: `'…'`, `E'…'` met `\`, `"…"`,
+`$tag$…$tag$`, en geneste blokken. Daarna werkt hij op statements (gesplitst op `;`
+buiten literals), niet op tekst. Het gat in de gedeelde knip zelf staat als eigen rij
+in `docs/ENGINEER-REVIEW.md`, want de andere gebruikers hebben het ook.
 
 📏 **Geijkt tegen productie op 30-12-2026.** Het afgespeelde eindbeeld gaf 418
-definer-functies van de 558. Daarna is de lijst per naam en handtekening in de
+definer-functies van de 558 in `public`. De lijst is per naam en handtekening in de
 database zelf vergeleken met `pg_proc` (`proname` plus `oidvectortypes(proargtypes)`),
 met alleen een `select` op een meegegeven array. Uitkomst: **nul verschillen, in
-beide richtingen.**
+beide richtingen.** Na de omzetting naar de lexer is de lijst opnieuw gemaakt en
+is hij regel voor regel gelijk aan de geijkte lijst.
 
-## 5. IJking
+## 5. Wat de security-review vond, en wat ermee gebeurd is
 
-Elke grendel is apart gebroken. Bij elke mutatie viel de toets om die die grendel
-draagt, en niet alleen "iets":
+De security-reviewer draaide direct (onwrikbare regel 19) en oordeelde over de
+eerste versie **blokkerend**. Elke bevinding is zelf nagespeeld en staat nu als toets
+in `tests/scripts/definerkeuze-controle.test.ts`, in het blok "wat de
+security-review vond":
+
+| # | vorm die groen doorkwam | nu |
+| -- | -- | -- |
+| 1 | `alter function … security definer`, plus een oude functie opruimen zodat de ratel gelijk bleef | rood: een `alter` die definer maakt vraagt een reden |
+| 2 | `default ')'` brak het einde van de parameterlijst, en de functie telde als invoker | rood: haakjes in tekst zijn eigen lexemen |
+| 3 | commentaar tussen `create` en `function`, of vóór het haakje | rood |
+| 4 | namen buiten `\w`: `"f-x"`, `één`, `f$x` | rood |
+| 5 | `"/*"` en `E'\'/*'` lieten de knip de rest als commentaar lezen | rood; het gat in de gedeelde knip staat als ER-rij |
+| 6 | `create procedure`, `alter procedure`, `alter routine` | rood |
+| 7 | een deelmigratie `0451a`, en het bewerken van een oude migratie | rood: naamvolgorde en de vingerafdruk |
+| 8 | definer-functies buiten `public` | rood: de reden geldt in elk schema; de ratel telt `public` |
+| 9 | een reden in een tekst, boven een ander statement, of twee statements op één regel | rood |
+| 10 | dynamische SQL | rood als de tekst `create … function … security definer` in één stuk draagt; aan elkaar geplakt niet (§7) |
+| 11 | een oude definer-functie hernoemen | rood |
+| 12 | de ijking vergeleek alleen het aantal | dat was niet zo: de vergelijking per naam en handtekening staat in §4 |
+
+Tijdens het ombouwen kwam er nog een fout boven die de review niet noemde: een
+`drop function f` of `alter function f security definer` **zonder** handtekening
+raakte niets, omdat het voorvoegsel zijn haakje hield. Ook dat faalde open, en ook
+dat staat nu als toets.
+
+## 6. IJking
+
+Elke grendel is apart gebroken, en steeds viel de toets om die die grendel draagt:
 
 | mutatie | wat omviel |
 | -- | -- |
-| ontbrekende reden niet melden | "zonder reden … is rood" |
-| onbekende reden niet melden | "onbekende reden is rood", "alleen die uit REDENEN" |
-| commentaarblok niet laten stoppen bij code of een lege regel | de twee toetsen op een losstaande reden |
-| het lichaam meetellen | "niet als security definer alleen in het lichaam staat", en de echte map |
-| `isCode()` altijd waar | de drie toetsen op commentaar |
-| ratel onderkant of bovenkant weg | elk precies zijn eigen toets |
-| elke migratie als oud behandelen | alle zeven toetsen op een nieuwe migratie |
-| `drop` of `alter` niet toepassen | de afspeeltoetsen, en bij `drop` ook de echte map |
-| andere schema's meetellen | "niet buiten public" |
-| `out`-parameters meetellen in de handtekening | de twee sleuteltoetsen |
+| `"…"` niet als naam lezen | bevinding 5 |
+| `E'…'` zonder backslash-escape | bevinding 5 |
+| blokcommentaar als code lezen | bevinding 3, en de echte map |
+| `alter … security definer` niet melden | bevindingen 1, 1b, 1c, 1d en 6 |
+| hernoemen niet melden | bevinding 11 |
+| `procedure` niet herkennen | bevinding 6 |
+| `alter`/`drop` alleen voor `function` | bevinding 6 |
+| dynamische SQL niet melden | bevinding 10 |
+| het `--`-blok niet aaneengesloten eisen | "gescheiden door een lege regel of code" |
+| nieuw op nummer in plaats van op naam | bevinding 7 |
+| vingerafdruk zonder inhoud | de vingerafdruktoets, en de echte map |
+| een onleesbare create niet melden | "faalt dicht" |
+| commentaar binnen een statement meetellen als kop | "commentaar binnen het statement" |
 
-Met een tijdelijke migratie 0452 is de controle zelf gedraaid. Zonder reden: rood,
-exitcode 1. Met reden `gemak`: rood. Met `leest-met-poort`: groen (419 definer, 418
-zonder reden). Met een `drop` van een bestaande definer-functie: rood op de
-onderkant van de ratel. Daarna is de migratie weer weggehaald.
+Met tijdelijke migraties in de map is de controle zelf gedraaid:
 
-## 6. Wat deze controle niet doet
+- 0452 met `create /* x */ function public.ijk(p text default ')') … security definer`: rood, exitcode 1.
+- Dezelfde functie met `-- definer: leest-met-poort`: groen (419 definer, 418 zonder reden).
+- 0452 met een hernoeming van een oude definer-functie: rood.
+- Een regel toegevoegd aan een oude migratie: rood op de vingerafdruk.
+
+Daarna is alles weer weggehaald.
+
+## 7. Wat deze controle niet doet
 
 - **Of de reden wáár is, toetst hij niet.** Dat is een oordeel en geen patroon. Het
   blijft werk voor de security-reviewer, die bij een nieuwe definer-functie toch al
   verplicht is (onwrikbare regel 19). De controle zorgt alleen dat het oordeel
   geveld en opgeschreven wordt.
+- **Dynamische SQL die aan elkaar geplakt wordt** (`'create ' || 'function …'`, of
+  `format()` met de woorden in de argumenten) ziet hij niet. Dat is met patronen
+  niet te vangen. Het staat als ER-rij, met de voorwaarde waaronder het zwaarder
+  wordt.
 - **Hij sluit QS8-181 niet.** De architectuurvraag of driekwart van het schema
   definer hoort te zijn, blijft een gesprek voor de engineer-review (besluit Quinten
   10-12-2026, V20 = a, en opnieuw 30-12-2026).
-- Een `create function` die binnen een tekstliteral staat (dynamische SQL in een
-  `do`-blok), telt hij mee als echte definitie. Dat faalt dicht: in een nieuwe
-  migratie vraagt hij dan een reden die er niet hoeft te zijn. 📏 Op de map van
-  vandaag levert dat geen verschil op met productie (zie §4).

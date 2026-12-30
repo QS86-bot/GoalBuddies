@@ -995,9 +995,11 @@ docs/decisions/
    `docs/decisions/2026-08-28-revoke-from-public-is-niet-van-iedereen.md`.
 
    ⚠️ **Een nieuwe `SECURITY DEFINER`-functie zegt waaróm — sinds 30-12-2026
-   (QS8-181).** Direct boven de `create function` staat `-- definer: <reden>`,
-   met een reden uit `REDENEN` in `scripts/definerkeuze-controle.mjs`; anders is
-   `npm run definerkeuze:controle` rood. Heeft hij de rechten niet nodig, maak hem
+   (QS8-181).** Direct boven het statement dat een functie of procedure definer
+   maakt (`create`, `alter … security definer` of een hernoeming) staat
+   `-- definer: <reden>`, met een reden uit `REDENEN` in
+   `scripts/definerkeuze-controle.mjs`; anders is `npm run definerkeuze:controle`
+   rood. Een migratie tot en met 0451 bewerk je niet; de controle legt ze vast. Heeft hij de rechten niet nodig, maak hem
    dan `security invoker`. Uitleg in
    `docs/decisions/2026-12-30-een-definer-functie-zegt-waarom.md`.
 

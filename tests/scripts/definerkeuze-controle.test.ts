@@ -3,32 +3,34 @@ import { describe, expect, it } from 'vitest';
 // ⚠️ Een `.mjs` zonder eigen typings — zelfde patroon als `levend-controle.test.ts`.
 import {
   beoordeel,
-  isCode,
   keurReden,
   LAATSTE_ZONDER_REDEN,
+  lees,
   migratiesUitDeMap,
   RATEL,
   REDENEN,
-  redenBoven,
+  redenVan,
   sleutel,
   speelAf,
-  stappenIn,
+  statements,
   typeVan,
+  vingerafdruk,
+  VOORRAAD_HASH,
 } from '../../scripts/definerkeuze-controle.mjs';
 
 /**
  * De ijking van `npm run definerkeuze:controle` (QS8-181).
  *
- * ⚠️ **Elke grendel krijgt een eigen geval dat alléén hem raakt**, zodat een
- *    rode toets zegt wélke grendel omviel en niet alleen dát er iets omviel:
- *    de reden (ontbreekt, onbekend, niet direct boven), de herkenning van
- *    definer (hoofdletters, attribuut ná het lichaam, `security definer` in het
- *    lichaam of in commentaar), het afspelen (drop, alter, hernoeming,
- *    overloads) en de ratel in twee richtingen.
+ * ⚠️ **Elke grendel krijgt een eigen geval dat alléén hem raakt**, zodat een rode
+ *    toets zegt wélke grendel omviel. De blok "wat de security-review vond" legt
+ *    de zeven vormen vast die de eerste versie groen liet doorkomen (30-12-2026).
+ *    Die toetsen horen rood te worden zodra de lexer of het afspelen terugvalt
+ *    naar tekstmatching.
  */
 
-const NIEUW = `${String(LAATSTE_ZONDER_REDEN + 1).padStart(4, '0')}_nieuw.sql`;
+const NIEUW = '0452_nieuw.sql';
 const OUD = '0001_oud.sql';
+const B = ' returns int language sql security definer set search_path = public as $$ select 1 $$;\n';
 
 const definer = (naam: string, kop = '') =>
   `${kop}create or replace function public.${naam}(p_id uuid)\nreturns void\nlanguage plpgsql\nsecurity definer\nset search_path = public, pg_temp\nas $$\nbegin\n  perform 1;\nend;\n$$;\n`;
@@ -36,47 +38,50 @@ const definer = (naam: string, kop = '') =>
 const invoker = (naam: string) =>
   `create or replace function public.${naam}(p_id uuid)\nreturns void language sql security invoker as $$ select 1 $$;\n`;
 
-const overtredingen = (bron: string, bestand = NIEUW) => speelAf([{ bestand, bron }]).overtredingen;
+type Overtreding = { bestand: string; fout: string };
+const fouten = (bron: string, bestand = NIEUW): string[] =>
+  speelAf([{ bestand, bron }]).overtredingen.map((o: Overtreding) => o.fout);
+
+/** Een oude voorraad met twee definer-functies en één invoker-functie, plus een nieuwe migratie. */
+const metVoorraad = (nieuw: string, bestand = NIEUW) =>
+  beoordeel(speelAf([{ bestand: OUD, bron: definer('oud_def') + definer('oud_def2') + invoker('oud_inv') }, { bestand, bron: nieuw }]), 2);
 
 describe('de reden boven een nieuwe definer-functie', () => {
   it('een definer-functie zonder reden in een nieuwe migratie is rood', () => {
-    const uit = overtredingen(definer('f'));
-    expect(uit).toHaveLength(1);
-    expect(uit[0]?.functie).toBe('f(uuid)');
-    expect(uit[0]?.fout).toMatch(/geen `-- definer: <reden>`/);
+    expect(fouten(definer('f'))).toEqual(['f(uuid): geen `-- definer: <reden>` direct boven het statement']);
   });
 
   it('met een geldige reden direct erboven is hij groen', () => {
-    expect(overtredingen(definer('f', '-- definer: leest-met-poort — alleen eigen rijen\n'))).toEqual([]);
+    expect(fouten(definer('f', '-- definer: leest-met-poort — alleen eigen rijen\n'))).toEqual([]);
   });
 
   it('de reden mag hoger in hetzelfde commentaarblok staan', () => {
-    const kop = '-- definer: systeem\n-- Draait in de uurjob.\n-- ⚠️ Nooit voor een client.\n';
-    expect(overtredingen(definer('f', kop))).toEqual([]);
+    expect(fouten(definer('f', '-- definer: systeem\n-- Draait in de uurjob.\n-- Nooit voor een client.\n'))).toEqual([]);
+  });
+
+  it('commentaar binnen het statement verdringt de reden erboven niet', () => {
+    const bron = '-- definer: systeem\ncreate function public.f(\n  p uuid -- de groep\n)' + B;
+    expect(fouten(bron)).toEqual([]);
   });
 
   it('een onbekende reden is rood', () => {
-    const uit = overtredingen(definer('f', '-- definer: gemak\n'));
-    expect(uit[0]?.fout).toMatch(/onbekende reden `gemak`/);
+    expect(fouten(definer('f', '-- definer: gemak\n'))[0]).toMatch(/onbekende reden `gemak`/);
   });
 
-  it('een reden die door een lege regel of code gescheiden is, telt niet', () => {
-    expect(overtredingen(definer('f', '-- definer: systeem\n\n'))).toHaveLength(1);
-    expect(overtredingen(definer('f', '-- definer: systeem\nselect 1;\n'))).toHaveLength(1);
+  it('een reden die door een lege regel of door code gescheiden is, telt niet', () => {
+    expect(fouten(definer('f', '-- definer: systeem\n\n'))).toHaveLength(1);
+    expect(fouten(definer('f', '-- definer: systeem\nselect 1;\n'))).toHaveLength(1);
   });
 
-  it('een reden in een ander commentaarblok hoger in het bestand telt niet voor deze functie', () => {
-    const bron = `${definer('a', '-- definer: systeem\n')}${definer('b')}`;
-    const uit = overtredingen(bron);
-    expect(uit.map((o: { functie: string }) => o.functie)).toEqual(['b(uuid)']);
+  it('een reden boven de ene functie telt niet voor de volgende', () => {
+    expect(fouten(`${definer('a', '-- definer: systeem\n')}${definer('b')}`)).toEqual([
+      'b(uuid): geen `-- definer: <reden>` direct boven het statement',
+    ]);
   });
 
-  it('een invoker-functie vraagt niets', () => {
-    expect(overtredingen(invoker('f'))).toEqual([]);
-  });
-
-  it('een oude migratie vraagt geen reden', () => {
-    expect(overtredingen(definer('f'), OUD)).toEqual([]);
+  it('een invoker-functie vraagt niets, een oude migratie ook niet', () => {
+    expect(fouten(invoker('f'))).toEqual([]);
+    expect(fouten(definer('f'), OUD)).toEqual([]);
   });
 
   it('elke reden in REDENEN is geldig, en alleen die', () => {
@@ -87,42 +92,108 @@ describe('de reden boven een nieuwe definer-functie', () => {
 });
 
 describe('herkennen wat een definer-functie is', () => {
-  it('ook in hoofdletters en over meerdere regels', () => {
-    const bron = 'CREATE OR REPLACE FUNCTION public.F(\n  p_a uuid,\n  p_b text\n)\nRETURNS void LANGUAGE plpgsql\nSECURITY   DEFINER\nAS $$ begin end; $$;\n';
-    expect(overtredingen(bron)).toHaveLength(1);
-  });
-
-  it('ook als security definer ná het lichaam staat', () => {
-    const bron = 'create function f(p uuid) returns void as $body$ begin end; $body$ language plpgsql security definer;\n';
-    expect(overtredingen(bron)).toHaveLength(1);
+  it('ook in hoofdletters, over meerdere regels en met het attribuut ná het lichaam', () => {
+    expect(fouten('CREATE OR REPLACE FUNCTION public.F(\n  p_a uuid\n)\nRETURNS void LANGUAGE plpgsql\nSECURITY   DEFINER\nAS $$ begin end; $$;\n')).toHaveLength(1);
+    expect(fouten('create function f(p uuid) returns void as $body$ begin end; $body$ language plpgsql security definer;\n')).toHaveLength(1);
+    expect(fouten('create function f() returns int language sql external security definer return 1;\n')).toHaveLength(1);
   });
 
   it('niet als "security definer" alleen in het lichaam of in commentaar staat', () => {
-    const lichaam = "create function f(p uuid) returns text language sql as $$ select 'security definer' $$;\n";
-    const commentaar = '-- create function f(p uuid) returns void security definer as $$ $$;\n';
-    const blok = '/* create function g(p uuid) returns void security definer as $$ $$; */\n';
-    expect(overtredingen(lichaam)).toEqual([]);
-    expect(overtredingen(commentaar)).toEqual([]);
-    expect(overtredingen(blok)).toEqual([]);
+    expect(fouten("create function f(p uuid) returns text language sql as $$ select 'security definer' $$;\n")).toEqual([]);
+    expect(fouten('-- create function f(p uuid) returns void security definer as $$ $$;\n')).toEqual([]);
+    expect(fouten('/* create function g(p uuid) returns void security definer as $$ $$; */\n')).toEqual([]);
   });
 
-  it('niet buiten public', () => {
-    const bron = 'create function private.f(p uuid) returns void language sql security definer as $$ select 1 $$;\n';
-    expect(overtredingen(bron)).toEqual([]);
+  it('in elk schema, niet alleen public', () => {
+    expect(fouten('create function intern.f()' + B)).toHaveLength(1);
+  });
+});
+
+describe('wat de security-review vond (30-12-2026)', () => {
+  it('1 — alter function … security definer vraagt een reden, ook als de ratel klopt', () => {
+    expect(metVoorraad('drop function public.oud_def(uuid);\nalter function public.oud_inv(uuid) security definer;\n').ok).toBe(false);
+    expect(metVoorraad('drop function public.oud_def(uuid);\n-- definer: systeem\nalter function public.oud_inv(uuid) security definer;\n').ok).toBe(true);
   });
 
-  it('isCode onderscheidt code van commentaar', () => {
-    const bron = '-- create function\n/* create function */ create function';
-    expect(isCode(bron, bron.indexOf('create'))).toBe(false);
-    expect(isCode(bron, bron.lastIndexOf('create'))).toBe(true);
+  it('1b — een oude functie een reden geven betaalt geen nieuwe zonder reden', () => {
+    const bron = `${definer('oud_def', '-- definer: systeem\n')}alter function public.oud_inv(uuid) security definer;\n`;
+    expect(metVoorraad(bron).ok).toBe(false);
+  });
+
+  it('1d — alter function zonder handtekening raakt elke overload', () => {
+    expect(fouten(`${invoker('nieuw')}alter function public.nieuw security definer;\n`)).toHaveLength(1);
+  });
+
+  it('1c — invoker aanmaken en daarna omzetten naar definer is rood', () => {
+    expect(fouten(`${invoker('nieuw')}alter function public.nieuw(uuid) security definer;\n`)).toHaveLength(1);
+  });
+
+  it('2 — een haakje in een default breekt de parameterlijst niet', () => {
+    expect(fouten("create function public.f(p text default ')')" + B)).toHaveLength(1);
+    expect(fouten("create function public.f(p text default '(')" + B)).toHaveLength(1);
+    expect(fouten("create function public.f(p_sep text default 'a)b')" + B)).toHaveLength(1);
+  });
+
+  it('3 — commentaar tussen de sleutelwoorden of vóór het haakje', () => {
+    expect(fouten('create /* x */ function public.f()' + B)).toHaveLength(1);
+    expect(fouten('create or replace -- x\nfunction public.f()' + B)).toHaveLength(1);
+    expect(fouten('create function public.f/**/()' + B)).toHaveLength(1);
+  });
+
+  it('4 — namen buiten \\w', () => {
+    expect(fouten('create function public."f-x"()' + B)).toHaveLength(1);
+    expect(fouten('create function public.één()' + B)).toHaveLength(1);
+    expect(fouten('create function public.f$x()' + B)).toHaveLength(1);
+  });
+
+  it('5 — een gequote naam of E-tekst die op een commentaaropener lijkt', () => {
+    expect(fouten('select 1 as "/*";\ncreate function public.f()' + B)).toHaveLength(1);
+    expect(fouten('select 1 as "--"; create function public.f()' + B)).toHaveLength(1);
+    expect(fouten("select E'\\'/*';\ncreate function public.f()" + B)).toHaveLength(1);
+  });
+
+  it('6 — procedures, alter procedure en alter routine', () => {
+    expect(fouten('create procedure public.p() language sql security definer as $$ select 1 $$;\n')).toHaveLength(1);
+    const p = 'create procedure public.p() language sql as $$ select 1 $$;\n';
+    expect(fouten(`${p}alter procedure public.p() security definer;\n`)).toHaveLength(1);
+    expect(metVoorraad('drop function public.oud_def(uuid);\nalter routine public.oud_inv(uuid) security definer;\n').ok).toBe(false);
+  });
+
+  it('7 — een deelmigratie op het grensnummer is nieuw', () => {
+    expect(`0451a_x.sql` > LAATSTE_ZONDER_REDEN).toBe(true);
+    expect(fouten(definer('sluip'), '0451a_x.sql')).toHaveLength(1);
+  });
+
+  it('9 — een reden in een tekst, boven een ander statement of op dezelfde regel telt niet', () => {
+    expect(fouten('select $q$\n-- definer: systeem\n$q$; create function public.f()' + B)).toHaveLength(1);
+    expect(fouten('-- definer: systeem\nselect 1; create function public.f()' + B)).toHaveLength(1);
+    expect(fouten(`-- definer: systeem\ncreate function public.a()${B.trim()} create function public.b()${B}`)).toHaveLength(1);
+  });
+
+  it('10 — dynamische SQL met security definer in één tekst vraagt een reden', () => {
+    const d = "do $d$ begin execute format('create function %s() returns int language sql security definer as $f$ select 1 $f$', 'public.f'); end $d$;\n";
+    expect(fouten(d)).toEqual(['dynamische SQL met security definer: geen `-- definer: <reden>` direct boven het statement']);
+    expect(fouten(`-- definer: systeem\n${d}`)).toEqual([]);
+  });
+
+  it('11 — een definer-functie hernoemen in een nieuwe migratie vraagt een reden', () => {
+    expect(metVoorraad('alter function public.oud_def(uuid) rename to nieuwe_api;\n').ok).toBe(false);
+    expect(metVoorraad('alter function public.oud_inv(uuid) rename to iets;\n').ok).toBe(true);
+  });
+
+  it('een create die niet te ontleden is, faalt dicht', () => {
+    expect(fouten('create function public.()' + B)[0]).toMatch(/niet te ontleden/);
   });
 });
 
 describe('de sleutel volgt de handtekening zoals Postgres', () => {
+  const params = (tekst: string) => statements(lees(`f(${tekst})`))[0]?.code.slice(2, -1) ?? [];
+
   it('namen, defaults, modes en aliassen vallen weg', () => {
-    expect(sleutel('public.f', 'p_a uuid, p_b int default 3, out p_c text, inout p_d timestamptz')).toBe(
+    expect(sleutel({ schema: 'public', naam: 'f' }, params('p_a uuid, p_b int default 3, out p_c text, inout p_d timestamptz'))).toBe(
       'f(uuid, integer, timestamp with time zone)',
     );
+    expect(sleutel({ schema: 'intern', naam: 'f' }, params("p text default ')'"))).toBe('intern.f(text)');
   });
 
   it('types zonder parameternaam, met meerdere woorden en als reeks', () => {
@@ -164,62 +235,64 @@ describe('het afspelen', () => {
   });
 
   it('create or replace zonder security-clausule is weer invoker', () => {
-    const b = beeld({ bestand: OUD, bron: definer('f') }, { bestand: '0002_x.sql', bron: invoker('f') });
-    expect(b.get('f(uuid)')?.definer).toBe(false);
+    expect(beeld({ bestand: OUD, bron: definer('f') }, { bestand: '0002_x.sql', bron: invoker('f') }).get('f(uuid)')?.definer).toBe(false);
   });
 
   it('een drop die vóór de create in hetzelfde bestand staat, wist hem niet', () => {
-    const b = beeld({ bestand: OUD, bron: `drop function if exists f(uuid);\n${definer('f')}` });
-    expect(b.get('f(uuid)')?.definer).toBe(true);
+    expect(beeld({ bestand: OUD, bron: `drop function if exists f(uuid);\n${definer('f')}` }).get('f(uuid)')?.definer).toBe(true);
   });
 
   it('een herdefinitie mét reden haalt een oude functie uit de voorraad zonder reden', () => {
-    const uitslag = speelAf([
-      { bestand: OUD, bron: definer('f') },
-      { bestand: NIEUW, bron: definer('f', '-- definer: systeem\n') },
-    ]);
+    const uitslag = speelAf([{ bestand: OUD, bron: definer('f') }, { bestand: NIEUW, bron: definer('f', '-- definer: systeem\n') }]);
     expect(beoordeel(uitslag, 0)).toMatchObject({ definer: 1, zonderReden: 0, ok: true });
   });
 
-  it('stappenIn leest een drop in commentaar niet', () => {
-    expect(stappenIn('-- drop function f(uuid);\n')).toEqual([]);
+  it('een drop in commentaar telt niet', () => {
+    expect(beeld({ bestand: OUD, bron: `${definer('f')}-- drop function f(uuid);\n` }).size).toBe(1);
   });
 });
 
 describe('de ratel', () => {
   const uitslag = speelAf([{ bestand: OUD, bron: definer('a') + definer('b') }]);
 
-  it('precies het plafond is groen', () => {
+  it('precies het plafond is groen, erboven en eronder rood', () => {
     expect(beoordeel(uitslag, 2)).toMatchObject({ ok: true, teveel: false, teruim: false });
-  });
-
-  it('erboven is rood', () => {
     expect(beoordeel(uitslag, 1)).toMatchObject({ ok: false, teveel: true });
-  });
-
-  it('eronder zonder dat de ratel meezakt is óók rood', () => {
     expect(beoordeel(uitslag, 3)).toMatchObject({ ok: false, teruim: true });
   });
 
   it('een overtreding is rood, ook als de ratel klopt', () => {
-    const metFout = speelAf([{ bestand: OUD, bron: definer('a') + definer('b') }, { bestand: NIEUW, bron: definer('c') }]);
-    expect(beoordeel(metFout, 3)).toMatchObject({ ok: false });
+    expect(beoordeel(speelAf([{ bestand: OUD, bron: definer('a') + definer('b') }, { bestand: NIEUW, bron: definer('c') }]), 2).ok).toBe(false);
+  });
+});
+
+describe('de vingerafdruk van de oude migraties', () => {
+  const oud = [{ bestand: OUD, bron: 'select 1;\n' }];
+
+  it('verandert als een oude migratie verandert of erbij komt, niet door een nieuwe of door CRLF', () => {
+    const basis = vingerafdruk(oud);
+    expect(vingerafdruk([{ bestand: OUD, bron: 'select 2;\n' }])).not.toBe(basis);
+    expect(vingerafdruk([...oud, { bestand: '0002_x.sql', bron: '' }])).not.toBe(basis);
+    expect(vingerafdruk([...oud, { bestand: NIEUW, bron: 'select 3;' }])).toBe(basis);
+    expect(vingerafdruk([{ bestand: OUD, bron: 'select 1;\r\n' }])).toBe(basis);
+  });
+});
+
+describe('redenVan', () => {
+  it('leest alleen het aaneengesloten --blok direct boven het statement', () => {
+    const [stmt] = statements(lees('-- definer: trigger\ncreate function f() returns trigger as $$ $$;'));
+    expect(redenVan(stmt)).toBe('trigger');
+    const [, tweede] = statements(lees('-- definer: trigger\nselect 1;\ncreate function f() returns trigger as $$ $$;'));
+    expect(redenVan(tweede)).toBeNull();
   });
 });
 
 describe('de echte map', () => {
-  it('staat op de ratel en heeft geen nieuwe definer-functie zonder reden', () => {
-    const uitslag = beoordeel(speelAf(migratiesUitDeMap()));
+  it('staat op de ratel, heeft de vastgelegde vingerafdruk en geen nieuwe definer-functie zonder reden', () => {
+    const migraties = migratiesUitDeMap();
+    const uitslag = beoordeel(speelAf(migraties));
     expect(uitslag.overtredingen).toEqual([]);
     expect(uitslag.zonderReden).toBe(RATEL);
-    expect(uitslag.ok).toBe(true);
-  });
-});
-
-describe('redenBoven', () => {
-  it('leest alleen het aaneengesloten commentaarblok erboven', () => {
-    const bron = '-- definer: trigger\ncreate function f() returns trigger as $$ $$;';
-    expect(redenBoven(bron, bron.indexOf('create'))).toBe('trigger');
-    expect(redenBoven(`x;\n${bron.slice(bron.indexOf('create'))}`, 3)).toBeNull();
+    expect(vingerafdruk(migraties)).toBe(VOORRAAD_HASH);
   });
 });
