@@ -291,14 +291,29 @@ describe.skipIf(!beschikbaar)('QS8-1073 — een zin terug melden', () => {
   );
 
   it(
-    'weigert een melder die geen lid meer is',
+    'laat een melder die de groep verliet nog melden, en een beheerder die bleef leest het (V5)',
     async () => {
       const { groep, week, zin } = await opzet('Zinmeld-vertrokken');
-      expect((await bevestigingen(eigenaar, week))[0]?.zin).toBe('Een ongewenste zin');
       maakBeheerder(groep, derde);
-      psql(`update public.group_members set status = 'inactive' where group_id = '${groep.id}' and user_id = '${eigenaar.id}'`);
-      expect(await meld(eigenaar, zin)).toEqual({ ok: false, reason: 'not_member' });
-      expect(meldingenIn(groep)).toBe('');
+      expect(await roep(eigenaar, 'verlaat_groep', { p_group_id: groep.id, p_bevestigd: true, p_nieuwe_beheerder: derde.id })).toMatchObject({ ok: true });
+      expect(psql(`select status from public.group_members where group_id = '${groep.id}' and user_id = '${eigenaar.id}'`)).not.toBe('active');
+
+      expect((await bevestigingen(eigenaar, week))[0]?.zin).toBe('Een ongewenste zin');
+      expect(await meld(eigenaar, zin)).toEqual({ ok: true, onderwerp: schrijver.id });
+      expect(await openVoor(derde, groep)).toMatchObject([{ soort: 'zin_terug', subject_id: schrijver.id }]);
+      expect((await bevestigingen(eigenaar, week))[0]?.zin).toBeNull();
+    },
+    TEST_TIMEOUT,
+  );
+
+  it(
+    'laat melden in een gearchiveerde groep, en een beheerder leest het daar nog (V5)',
+    async () => {
+      const { groep, zin } = await opzet('Zinmeld-archief');
+      maakBeheerder(groep, derde);
+      psql(`update public.groups set status = 'archived' where id = '${groep.id}'`);
+      expect(await meld(eigenaar, zin)).toMatchObject({ ok: true });
+      expect(await openVoor(derde, groep)).toMatchObject([{ soort: 'zin_terug' }]);
     },
     TEST_TIMEOUT,
   );

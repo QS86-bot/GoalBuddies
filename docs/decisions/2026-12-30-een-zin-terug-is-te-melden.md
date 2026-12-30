@@ -19,6 +19,7 @@ geen zin (0443). Melden werd dit issue.
 | V2 | De schrijver verwijdert zijn account | De melding gaat mee (`reports.subject_id` cascade), zoals bij elke melding en in lijn met B3. Er blijft geen bewijs bewaard. |
 | V3 | Wat ziet de melder daarna? | De zin verdwijnt meteen, de naam blijft, en de app vraagt "Ook blokkeren?". |
 | V4 | Gaat de regel voor vindbare groepen weg? | Nee. In een groep die vindbaar is of was, blijft er geen zin, en dus ook niets te melden. |
+| V5 | Melden nadat je de groep verlaten hebt? (uit de security-review) | Ja, ook in een gearchiveerde groep. De autorisatie is je eigen week; wie leest blijft zoals in V1. |
 
 ## Wat er gebouwd is
 
@@ -28,8 +29,8 @@ geen zin (0443). Melden werd dit issue.
 - **`meld_zin_terug(p_approval_id, p_reden, p_toelichting)`**. De aanroeper noemt alleen de goedkeuring. De schrijver,
   de groep en de tekst komen uit de rij, en alleen uit een rij over de eigen week (`subject_id = auth.uid()`). De
   functie stelt dezelfde voorwaarden als de leeskant: de goedkeuring is `approved`, niet ingetrokken, heeft een zin,
-  en de groep was nooit vindbaar. Daarna toetst ze de dagrem van `meld()` en lidmaatschap van een levende groep, net
-  als `meld_uitdaging()`. Een tweede melding over dezelfde zin geeft `ok` zonder rij en kost geen quotum. Het antwoord
+  en de groep was nooit vindbaar. Daarna toetst ze de dagrem van `meld()`. Anders dan `meld_uitdaging()` vraagt ze
+  geen lidmaatschap (V5): wie vertrok omdat hij lastiggevallen werd, ziet de zin nog en moet hem kunnen melden. Een tweede melding over dezelfde zin geeft `ok` zonder rij en kost geen quotum. Het antwoord
   noemt de schrijver (`onderwerp`) voor "Ook blokkeren?". Die id kon de eigenaar al lezen in `completion_approvals`
   (0100).
 - **`mag_melding_als_afspraak()`** kent `zin_terug` naast `uitdaging` (route c). `openstaande_meldingen()` en
@@ -53,7 +54,7 @@ De vraag van regel 7 ("is een gemiste week af te leiden?"): nee. Een zin bestaat
 
 ## Getoetst
 
-`tests/rls/zin-terug-melden.test.ts` heeft acht gevallen met echte JWT's via PostgREST. Elke grendel is met de hand
+`tests/rls/zin-terug-melden.test.ts` heeft tien gevallen met echte JWT's via PostgREST. Elke grendel is met de hand
 gebroken, en telkens viel precies de bedoelde test om:
 
 | Mutatie | Rood |
@@ -61,12 +62,16 @@ gebroken, en telkens viel precies de bedoelde test om:
 | route (c) zonder `zin_terug` | "brengt hem bij de platformbeheerder…" |
 | leeskant zonder de meldtoets | "meldt de zin over de schrijver… naam blijft (V3)" |
 | `meld_zin_terug()` zonder `subject_id = auth.uid()` | "laat alleen de eigenaar van de week melden…" |
-| `meld_zin_terug()` zonder `not g.ooit_vindbaar` | "meldt niets in een groep die ooit vindbaar was (V4)" |
+| `meld_zin_terug()` zonder de vraag aan de leeskant | "laat alleen de eigenaar…", "…vindbaar was (V4)" en "…niet na een blokkade" |
+| `meld_zin_terug()` mét een lidmaatschapstoets | de twee V5-gevallen: na vertrek en in een gearchiveerde groep |
 
 `src/modules/buddies/zin-melden.test.ts` toetst wat de app stuurt en hoe hij het antwoord leest.
 
-## Aanname
+## Uit de security-review
 
-- Een melder die geen lid meer is van de groep (vertrokken of de groep gearchiveerd), kan de zin niet melden
-  (`not_member`). Dat is dezelfde keuze als bij `meld_uitdaging()`: de beoordelaar is een beheerder van díe groep.
-  Blokkeren kan dan nog wel via het profiel.
+- **Middel, gerepareerd:** de functie had eerst een eigen lijst voorwaarden, en daar ontbraken er vier van de leeskant
+  (een vervangen voltooiing, een week die niet `approved` is, de grens van vijf en een blokkade). Nu vraagt ze het aan
+  `bevestigingen_van_mijn_weken()` zelf.
+- **Middel, besloten (V5):** melden na vertrek uit de groep kon niet. Nu wel.
+- **Laag, in `docs/ENGINEER-REVIEW.md`:** een melder die beheerder is, ziet zijn eigen melding in de wachtrij (zo sinds
+  0297, voor elke soort); een latere beheerder leest een melding die nog openstaat.

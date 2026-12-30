@@ -40,6 +40,7 @@
 --   V2. Verwijdert de schrijver zijn account, dan gaat de melding mee (`reports.subject_id` cascade, zoals B3).
 --   V3. De zin verdwijnt meteen voor de melder, de naam blijft, en daarna vraagt de app "Ook blokkeren?".
 --   V4. In een groep die vindbaar is of was blijft er geen zin (0443). Daar is dus ook niets te melden.
+--   V5. Melden kan ook nadat je de groep verlaten hebt, en in een gearchiveerde groep: de autorisatie is je eigen week.
 --
 -- ⚠️ **Domeinregel 7.** De zin terug is privé tussen schrijver en eigenaar. Melden laat hem door een derde lezen, en
 --    dat doet alleen de eigenaar zelf, na een tekst die zegt wie hem leest. De beoordelaar leert daarbij twee dingen
@@ -230,10 +231,10 @@ begin
     return jsonb_build_object('ok', false, 'reason', 'rate_limited');
   end if;
 
-  -- ⚠️ Een lid van een levende groep, zoals bij `meld_uitdaging()`: de beoordelaar is een beheerder van díe groep.
-  if not lid_van_levende_groep(v_groep) then
-    return jsonb_build_object('ok', false, 'reason', 'not_member');
-  end if;
+  -- ⚠️ **Geen lidmaatschapstoets, en dat is een besluit (Quinten 30-12-2026, V5).** Anders dan bij `meld_uitdaging()`:
+  --    wie de groep verlaat omdat een groepsgenoot hem met zulke zinnen lastigvalt, ziet de zin nog en moet hem dan
+  --    ook kunnen melden. De autorisatie is de eigen week (`subject_id` hierboven). Wie leest blijft zoals in V1, ook
+  --    in een gearchiveerde groep (route a geldt daar, 0297).
 
   insert into reports (reporter_id, subject_id, group_id, approval_id, bericht_kopie, reden, toelichting, soort)
   values (
@@ -259,7 +260,7 @@ grant execute on function public.meld_zin_terug(uuid, text, text) to authenticat
 
 comment on function public.meld_zin_terug(uuid, text, text) is
   'Meld de zin terug bij een bevestiging van je eigen week (QS8-1073). De melding gaat over de schrijver en draagt een '
-  'kopie van de zin. Nooit in een groep die vindbaar is of was, met dezelfde dagrem als meld(). Daarna geeft '
+  'kopie van de zin. Nooit in een groep die vindbaar is of was, ook na vertrek uit de groep, met dezelfde dagrem als meld(). Daarna geeft '
   'bevestigingen_van_mijn_weken() die zin niet meer aan de melder.';
 
 commit;
