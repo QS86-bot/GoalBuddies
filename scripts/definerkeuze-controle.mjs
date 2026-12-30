@@ -44,7 +44,7 @@
  *    vormen die in de toetsen staan (ook doorlopende tekst over een regeleinde), en
  *    de controle werkt op statements, niet op tekst. Dat hij élke vorm kent, is
  *    niet bewezen; daarom is de hoofdgrendel hieronder grof, en hoort er na het
- *    afspelen een toets op de catalogus bij (ER-rij van 30-12-2026).
+ *    afspelen een toets op de catalogus bij: `definercatalogus:controle` (QS8-1096).
  *
  * ⚠️ **De bestaande voorraad staat onder een ratel én een vingerafdruk.** Wat
  *    tot en met `LAATSTE_ZONDER_REDEN` staat, had geen reden en kán er geen
@@ -59,7 +59,7 @@
  *    woord `definer` niet in één stuk staat (`'defi' || 'ner'`, `d\145finer` in een
  *    E-tekst, `decode()`, `chr()`), een aggregaat op een bestaande definer-functie,
  *    een extensie in `public` en een view zonder `security_invoker` ziet hij niet.
- *    Dat zijn routes zonder het woord, en die horen bij een toets op de catalogus.
+ *    Dat zijn routes zonder het woord; die vangt `definercatalogus:controle` na het afspelen.
  *
  * Uitleg: `docs/decisions/2026-12-30-een-definer-functie-zegt-waarom.md`.
  *

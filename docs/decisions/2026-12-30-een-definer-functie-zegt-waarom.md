@@ -269,10 +269,102 @@ Daarna is alles weer weggehaald.
 - **Routes zonder het woord `definer` in één stuk** ziet hij niet: dynamische SQL met
   een escape binnen het woord of in stukken geknipt, `decode()`, `chr()`, een
   aggregaat op een bestaande definer-functie, een extensie in `public`, en een view
-  zonder `security_invoker`. Die horen bij een toets op de catalogus na het afspelen;
-  het voorstel staat in de ER-rij van 30-12-2026. Dat is met patronen
-  niet te vangen. Het staat als ER-rij, met de voorwaarde waaronder het zwaarder
-  wordt.
+  zonder `security_invoker`. Dat is met patronen niet te vangen. Sinds QS8-1096
+  vangt `definercatalogus:controle` ze na het afspelen; zie §8.
 - **Hij sluit QS8-181 niet.** De architectuurvraag of driekwart van het schema
   definer hoort te zijn, blijft een gesprek voor de engineer-review (besluit Quinten
   10-12-2026, V20 = a, en opnieuw 30-12-2026).
+
+## 8. De catalogustoets na het afspelen (QS8-1096)
+
+Besluit Quinten 30-12-2026, via MC bij Orchestrator B: nu bouwen. `npm run
+definercatalogus:controle` (`scripts/definercatalogus-controle.mjs`) speelt de
+migraties af op een eigen lege database, `goalbuddies_catalogus`, met dezelfde
+opbouw als `idempotent:controle`. Daarna legt hij de catalogus naast het beeld dat
+deze controle uit de tekst afspeelt.
+
+| Grendel | Rood als |
+| -- | -- |
+| definer, tweezijdig | een routine met `prosecdef` niet in het tekstbeeld als definer staat, of andersom |
+| aggregaat | een `pg_aggregate` een definer-functie als trans-, final-, combine-, (de)serial- of moving-functie heeft |
+| extensie | een extensie in `public` staat, of een object van een extensie in `public` |
+| dubbel | een sleutel meer dan eens voorkomt, in de catalogus of in het tekstbeeld |
+| view | een view of materialized view vanaf `FirstNormalObjectId` (oid 16384) als eigenaar leest en niet in `VIEWS_ALS_EIGENAAR` staat, of een andere definitie heeft dan het register, of een registerrij geen view meer heeft die als eigenaar leest |
+| rule | er een rule (anders dan `_RETURN`) op een eigen relatie staat |
+| schaduwtype | een eigen type de naam van een type in `pg_catalog` draagt |
+| opbouw | de opbouw omvalt, of exitcode 0 geeft zonder slotregel |
+
+**Het tekstbeeld is de voorraad plus de sleutels.** De definers tot en met
+`LAATSTE_ZONDER_REDEN` (419) en elke definer met een `-- definer:`-reden komen uit
+`speelAf()`; deze controle telt ze niet opnieuw. De ratel blijft bij
+`definerkeuze:controle`. De twee definers van de steiger (`supabase/shim`) haalt hij
+met dezelfde lexer uit dat bestand, niet uit een lijst.
+
+📏 **Gemeten op 30-12-2026, map tot en met 0452:** 421 definer-routines in de
+catalogus, 419 in het tekstbeeld, plus de 2 van de steiger. Nul aggregaten op een
+definer, nul extensies in `public`, en drie views die als eigenaar lezen
+(`group_visible_streaks`, `mijn_profiel`, `mijn_doelvelden`). Die drie staan met
+reden in het register en dragen alle drie `security_barrier`.
+
+📏 **IJking, elk geval met een tijdelijke migratie 0453 op een echte Postgres 16.**
+In alle zes was `definerkeuze:controle` groen en deze controle rood, op precies de
+bedoelde grendel:
+
+1. `execute 'create function … security d' || 'efiner …'`: definer in de database
+   die de tekst niet ziet.
+2. Dezelfde functie met `E'… d\145finer …'`: idem.
+3. `create aggregate … (sfunc = <definer met reden>)`: alleen de aggregaatgrendel.
+4. `create extension citext schema public`: de extensiegrendel, per object.
+5. `create view … as select 1`: de viewgrendel.
+6. Een definer achter `savepoint` en `rollback to savepoint`: definer in de tekst
+   die de database niet heeft.
+
+Een view met `security_invoker = true` bleef groen. Met de hand in de code: een
+registerrij hernoemd gaf beide viewmeldingen, en de steiger weglaten gaf de twee
+shimfuncties als definer die de tekst niet ziet. In
+`tests/scripts/definercatalogus-controle.test.ts` is elke grendel apart weggehaald,
+en telkens viel precies de toets van die grendel om. Ook de naad tussen
+`format_type()` en `sleutel()` staat daar onder toets.
+
+### De security-review (30-12-2026)
+
+De eerste versie was te omzeilen, en de review toonde dat end-to-end aan. 📏 Elk van
+deze vier las daarna als `authenticated` de privé `points_ledger`-rij (met de −1) van
+een ander, terwijl `definerkeuze:controle` en deze controle allebei groen stonden:
+
+- **K1, een tab in een naam.** `"shares_group_with_user<TAB>uuid"()` werd met de
+  uitvoer `soort<TAB>wat` gelezen als `shares_group_with_user(uuid)`, en een `Set`
+  maakte van twee gelijke sleutels er één. Nu komt de uitvoer als JSON, en een sleutel
+  die twee keer voorkomt is rood.
+- **K2, een eigen type `public.uuid`.** `public.` eraf halen maakte van
+  `is_group_member(public.uuid)` de sleutel van de bestaande `is_group_member(uuid)`.
+  De multiset vangt dat, en de soort `schaduwtype` meldt het type zelf.
+- **K3, een view in `information_schema` of aan een extensie gehangen.** Beide vielen
+  buiten de viewtoets. Nu telt elke relatie vanaf oid 16384, zonder uitzondering voor
+  extensieleden; vandaag kost dat niets, want `pgcrypto` heeft geen views.
+- **K4, een rule op een tabel.** Een rule voert zijn acties uit met de rechten van de
+  eigenaar van de tabel. Er staan er vandaag nul.
+- **M2, een view op naam.** `create or replace view public.mijn_profiel …` met een
+  andere `where` bleef groen. Het register draagt nu de md5 van `pg_get_viewdef()`.
+- **M3, de naad tussen vraag en lezer** stond niet onder toets.
+  `tests/rls/definercatalogus-vraag.test.ts` zet elke route als echt object in de
+  database, in een transactie die teruggedraaid wordt, en haalt de echte uitvoer door
+  `ontleed()` en `vergelijk()`. Een route telt tegen een nulmeting, want andere
+  RLS-toetsen laten een definer achter in het schema `testhulp`.
+
+📏 Elk van K1–K4 en M2 is daarna opnieuw nagespeeld met een tijdelijke migratie, en
+elk werd rood op de eigen grendel. De zes gevallen hierboven ook.
+
+**Wat open blijft en als ER-rij staat:** een trigger die een bestaande
+definer-triggerfunctie aan een nieuwe tabel hangt (M1; 📏 Postgres toetst bij het
+afgaan geen `EXECUTE`), en een eigenaarswissel of `search_path`-wijziging van een
+bestaande definer via `execute`.
+
+**Wat hij níét ziet.** Een dynamische `create or replace` die het lichaam van een
+functie vervangt die al definer was: `prosecdef` verandert niet. Dat is geen nieuwe
+keuze voor definer maar een nieuw lichaam, en dat blijft voor de security-reviewer.
+Ook ziet hij alleen het eindbeeld: een definer die ontstaat en in dezelfde reeks weer
+verdwijnt, ziet hij niet. 📏 Een procedure met `out`-parameters geeft dezelfde sleutel: in Postgres 16 bevat
+`proargtypes` alleen de invoerargumenten (nagemeten in de review). Een type met
+hoofdletters (`public."Mixed"`) geeft een vals rood: de tekst spelt het met kleine
+letters. Dat faalt dicht.
