@@ -14,7 +14,7 @@ De echte webexport tegen de lokale database (dezelfde migraties en RLS), met ver
 aanmelding is nagebootst. Het venster is uitgerekt tot hoogstens 2800 px. iOS en Android zijn niet afgedrukt. Het
 afdrukscript is niet gecommit.
 
-**Voorstel, nog niet besloten** (keuzes die als MC bij ORCHESTRATOR B liggen): de twee knopjes Omschrijving en
+**Besloten: akkoord van Quinten 30-12-2026, via MC bij Orchestrator B (reactie op QS8-900)**, voor de twee knopjes Omschrijving en
 Datum onder de invoer, de koppen per groep, de omschrijving op een regel, en de zin in een groep waar delen niet kan.
 
 ## Aanvulling 30-12-2026 (QS8-900): 1280 voor leeg en bewerken
