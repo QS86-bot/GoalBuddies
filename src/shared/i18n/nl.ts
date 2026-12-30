@@ -779,6 +779,7 @@ export const nl = {
   'beheer.melding_open': 'De link staat weer open.',
   'onboarding.profiel_leeg_titel': 'We kunnen je gegevens even niet ophalen.',
   'onboarding.profiel_leeg_tekst': 'Er gaat niets verloren: je doelen en je groepen staan er nog.',
+  'onboarding.profiel_fout_tekst': 'Je account staat er. Probeer het zo opnieuw; lukt het dan nog niet, dan ligt het aan ons.',
   'onboarding.uitleg.kop': 'Eén doel, met een datum erop',
   'onboarding.uitleg.doel': 'Je begint met één doel dat af moet zijn op een dag die jij kiest. Niet vijf doelen. Eén.',
   'onboarding.uitleg.week': 'Elke week bepaal je wat je af wilt hebben. Aan het eind van je week vink je af wat gelukt is.',
@@ -3592,6 +3593,7 @@ export const nl = {
   'groepskaart.uitnodigen_uit': 'Uitnodigen staat nu uit voor deze groep.',
   'groepskaart.uitnodigen': 'Nodig iemand uit',
   'groepskaart.a11y': 'Jouw groep: {teller}. {leden}.',
+  'groepskaart.a11y_teller_weg': 'Jouw groep: de teller kon niet geladen worden. {leden}.',
 
   // ---------------------------------------------------------------------------
   // Het persoonlijke overzicht — QS8-256
