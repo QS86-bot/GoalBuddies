@@ -1,8 +1,8 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { t } from '@/shared/i18n';
-import { knopkleuren, knopmaat, radius, useTheme, vorm, type Theme } from '@/shared/theme';
-import { Caption, lettertype, Subheading } from '@/shared/ui';
+import { knopkleuren, knopmaatVoor, radius, useTheme, vorm, type Theme } from '@/shared/theme';
+import { Caption, lettertype, Subheading, useTypeschaal } from '@/shared/ui';
 import { Verloop } from '@/shared/ui/Verloop';
 
 import { uiterlijkNaam } from './keuzes';
@@ -46,7 +46,8 @@ export function Voorvertoning() {
  */
 function Knop({ theme }: { readonly theme: Theme }) {
   const k = knopkleuren(theme.colors, 'primair');
-  const m = knopmaat.norm;
+  // Zoals `Button`: de lettergrootte volgt de typeschaal (QS8-921).
+  const m = knopmaatVoor(useTypeschaal()).norm;
   return (
     <View
       style={[

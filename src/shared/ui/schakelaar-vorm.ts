@@ -3,7 +3,7 @@
  *
  * ⚠️ Zonder `react-native`, zoals `weekbalk-vorm.ts`.
  */
-import { kapitaal, RAAKMAAT_GROF, typeschaal } from '../theme/tokens';
+import { kapitaal, RAAKMAAT_GROF, typeschaal, type Typeschaal } from '../theme/tokens';
 
 export const BAAN = { breed: 30, hoog: 16 } as const;
 export const KNOP = 12;
@@ -38,3 +38,12 @@ export const EERSTE_REGEL = {
   caption: typeschaal.label.lineHeight,
 } as const;
 export type EersteRegel = keyof typeof EERSTE_REGEL;
+
+/**
+ * De regelhoogte van de eerste regel bij een typeschaal (QS8-921): op de computer is `body` 22 en niet 24, en dan
+ * staat de schakelaar alleen op de regel als zijn vak meekrimpt. `EERSTE_REGEL` is dezelfde tabel op het toestel.
+ */
+export function eersteRegelHoogte(stijl: EersteRegel, schaal: Typeschaal = typeschaal): number {
+  if (stijl === 'sectiekop') return kapitaal.lineHeight;
+  return stijl === 'body' ? schaal.tekst.lineHeight : schaal.label.lineHeight;
+}

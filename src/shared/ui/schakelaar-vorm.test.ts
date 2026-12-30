@@ -4,10 +4,10 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { contrastRatio, WCAG } from '../theme/contrast';
-import { kapitaal, RAAKMAAT_GROF, typeschaal } from '../theme/tokens';
+import { kapitaal, RAAKMAAT_GROF, typeschaal, typeschaalDesktop } from '../theme/tokens';
 import { allePaletten } from '../theme/uiterlijken';
 
-import { BAAN, EERSTE_REGEL, KNOP, knopKleur, knopLinks, RAAKVLAK } from './schakelaar-vorm';
+import { BAAN, EERSTE_REGEL, eersteRegelHoogte, KNOP, knopKleur, knopLinks, RAAKVLAK, type EersteRegel } from './schakelaar-vorm';
 
 describe('de schuifknop', () => {
   it('heeft een baan van 30 × 16 met een bolletje van 12', () => {
@@ -42,12 +42,25 @@ describe.each(allePaletten())('%s', (_naam, p) => {
 
 describe('de eerste regel naast een schakelaar (QS8-1030)', () => {
   // ⚠️ Bronlezend met opzet: `Text.tsx` trekt `react-native` mee, en de belofte is dat de maat hier gelijk loopt met
-  //    de stijl daar. Sinds QS8-1064 leest `Text.tsx` de typeschaal: de toets zoekt welke maat elke stijl spreidt.
+  //    de stijl daar. Sinds QS8-921 leest elk component zijn maat uit `useTypeschaal()` (`schaal.tekst`); de toets zoekt
+  //    welke maat het component leest, en legt die op beide schalen naast `eersteRegelHoogte()`.
   //    IJking 24-12-2026: `body` in `Text.tsx` op `typeschaal.knop` gezet -> deze test rood op body.
+  //    IJking 30-12-2026: in `Body` `schaal.tekst` op `schaal.knop` gezet -> rood op body, op beide schalen.
   const bron = readFileSync(resolve(import.meta.dirname, 'Text.tsx'), 'utf8');
-  const maten: Readonly<Record<string, number>> = { ...Object.fromEntries(Object.entries(typeschaal).map(([k, v]) => [`typeschaal.${k}`, v.lineHeight])), kapitaal: kapitaal.lineHeight };
-  it.each(Object.entries(EERSTE_REGEL))('%s is %i hoog, zoals in Text.tsx', (stijl, hoogte) => {
-    const m = new RegExp(`\\n\\s*${stijl}: \\{ \\.\\.\\.(typeschaal\\.\\w+|kapitaal)\\b`).exec(bron);
-    expect(maten[m?.[1] ?? '']).toBe(hoogte);
+  const component: Readonly<Record<EersteRegel, string>> = { sectiekop: 'Sectiekop', body: 'Body', caption: 'Caption' };
+  function maatIn(naam: string): string | undefined {
+    const begin = bron.indexOf(`export function ${naam}(`);
+    const lijf = bron.slice(begin, bron.indexOf('\nexport function', begin + 1));
+    if (begin < 0) return undefined;
+    if (/styles\.(sectiekop|eyebrow|veldlabel)\b/.test(lijf) && !/schaal\.\w+/.test(lijf)) return 'kapitaal';
+    return /\bschaal\.(\w+)\b/.exec(lijf)?.[1];
+  }
+  it.each(Object.keys(EERSTE_REGEL) as EersteRegel[])('%s loopt gelijk met Text.tsx, op het toestel en op de computer', (stijl) => {
+    const sleutel = maatIn(component[stijl]);
+    for (const schaal of [typeschaal, typeschaalDesktop]) {
+      const verwacht = sleutel === 'kapitaal' ? kapitaal.lineHeight : schaal[sleutel as keyof typeof typeschaal]?.lineHeight;
+      expect(eersteRegelHoogte(stijl, schaal), `${stijl} leest ${sleutel}`).toBe(verwacht);
+    }
+    expect(EERSTE_REGEL[stijl]).toBe(eersteRegelHoogte(stijl));
   });
 });

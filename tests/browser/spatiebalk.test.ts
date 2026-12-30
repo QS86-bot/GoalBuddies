@@ -86,14 +86,17 @@ const ACTIEF = [
  * ⚠️ **Bijgewerkt in QS8-1064 (K50), en alleen in de maat.** Het label van een knop is 15/20 in plaats van 12/16, dus
  *    een keuzeknop is 34 hoog en breder, en de tekst erboven (`Body` 17/24) duwt alles 3 px omlaag. Tag, display,
  *    padding, rand, hoek, cursor en achtergrond zijn die van vóór de reparatie; die belofte blijft.
+ * ⚠️ **Opnieuw bijgewerkt in QS8-921 (optie K), en weer alleen in de maat.** De pagina van Playwright is 1280 breed
+ *    met een muis, dus het harnas krijgt de desktopschaal: het label van een keuzeknop is 13 (regelhoogte 20, dus nog
+ *    steeds 34 hoog) en smaller, en `Body` is 15/22, wat alles 2 px omhoog zet. De rest is ongewijzigd.
  */
 const STIJL_VOOR = [
-  'Optie A | DIV | 16,47,81.64,34 | flex | 6px 12px | 1px | 4px | 16px Harnaslettertype | pointer | rgb(238, 240, 245)',
-  'Optie B | DIV | 104.64,47,81.67,34 | flex | 6px 12px | 1px | 4px | 16px Harnaslettertype | pointer | rgb(238, 240, 245)',
-  'Schakelaar | DIV | 16,97,52,32 | flex | 0px | 0px | 0px | 16px Harnaslettertype | pointer | rgba(0, 0, 0, 0)',
-  'Uitgeschakeld | DIV | 16,145,52,32 | flex | 0px | 0px | 0px | 16px Harnaslettertype | auto | rgba(0, 0, 0, 0)',
-  'Afvinken. Plafond gehaald. | DIV | 16,193,52,52 | flex | 0px | 2px | 999px | 16px Harnaslettertype | pointer | rgba(0, 0, 0, 0)',
-  'Bezig. Plafond gehaald. | DIV | 16,261,52,52 | flex | 0px | 2px | 999px | 16px Harnaslettertype | auto | rgba(0, 0, 0, 0)',
+  'Optie A | DIV | 16,45,74.22,34 | flex | 6px 12px | 1px | 4px | 16px Harnaslettertype | pointer | rgb(238, 240, 245)',
+  'Optie B | DIV | 97.22,45,74.25,34 | flex | 6px 12px | 1px | 4px | 16px Harnaslettertype | pointer | rgb(238, 240, 245)',
+  'Schakelaar | DIV | 16,95,52,32 | flex | 0px | 0px | 0px | 16px Harnaslettertype | pointer | rgba(0, 0, 0, 0)',
+  'Uitgeschakeld | DIV | 16,143,52,32 | flex | 0px | 0px | 0px | 16px Harnaslettertype | auto | rgba(0, 0, 0, 0)',
+  'Afvinken. Plafond gehaald. | DIV | 16,191,52,52 | flex | 0px | 2px | 999px | 16px Harnaslettertype | pointer | rgba(0, 0, 0, 0)',
+  'Bezig. Plafond gehaald. | DIV | 16,259,52,52 | flex | 0px | 2px | 999px | 16px Harnaslettertype | auto | rgba(0, 0, 0, 0)',
 ];
 
 describe.skipIf(pw === null)('spatiebalk in een echte browser (QS8-804)', () => {

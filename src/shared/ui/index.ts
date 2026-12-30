@@ -160,6 +160,7 @@ export {
 
 export { focusRing, motionDuration, useReducedMotion } from './a11y';
 export { lettertype } from './lettertype';
+export { useTypeschaal } from './useTypeschaal';
 export { Lijnpictogram } from './Lijnpictogram';
 export { LIJNSET, type Lijnnaam } from './lijnset';
 export { bewegingsDuur, bewegingsStijl, type BewegingsStijl } from './beweging';

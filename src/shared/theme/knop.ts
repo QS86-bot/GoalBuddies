@@ -1,5 +1,5 @@
 import { parseColor } from './contrast';
-import type { Palette } from './tokens';
+import { typeschaal, type Palette, type Typeschaal } from './tokens';
 
 /**
  * De kleuren van een knop per variant.
@@ -101,3 +101,15 @@ export const knopmaat = {
   norm: { fontSize: 15, lineHeight: 20, letterSpacing: 0, gewicht: '600', paddingVertical: 6, paddingHorizontal: 12, borderWidth: 1 },
   link: { fontSize: 13, lineHeight: 18, letterSpacing: 0, gewicht: '400', paddingVertical: 0, paddingHorizontal: 0, borderWidth: 1 },
 } as const;
+
+/**
+ * De knopmaat bij een typeschaal (QS8-921). Alleen de lettergrootte volgt de schaal: `norm` krijgt de maat `knop`
+ * (15 op het toestel, 13 op de computer) en `link` de maat `label`. **De regelhoogte en de afstanden blijven**, zodat
+ * een tekstknop op de computer even hoog blijft als een symboolknop en als een veld van één regel.
+ */
+export function knopmaatVoor(schaal: Typeschaal = typeschaal) {
+  return {
+    norm: { ...knopmaat.norm, fontSize: schaal.knop.fontSize },
+    link: { ...knopmaat.link, fontSize: schaal.label.fontSize },
+  } as const;
+}

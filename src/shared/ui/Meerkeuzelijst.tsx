@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { t } from '../i18n';
-import { space, typeschaal, useTheme, vorm } from '../theme';
+import { space, useTheme, vorm } from '../theme';
 
 import { lettertype } from './lettertype';
+import { useTypeschaal } from './useTypeschaal';
 import { Lijnpictogram } from './Lijnpictogram';
 
 import { focusRing } from './a11y';
@@ -65,6 +66,7 @@ export function Meerkeuzelijst<T extends string | number>({ label, groepen, geko
 function Veld({ label, tekst, open, onPress }: { readonly label: string; readonly tekst: string; readonly open: boolean; readonly onPress: () => void }) {
   const theme = useTheme();
   const c = theme.colors;
+  const schaal = useTypeschaal();
   const [heeftFocus, setFocus] = useState(false);
   const stand = standEigenschappen({ expanded: open }, Platform.OS === 'web');
 
@@ -83,7 +85,7 @@ function Veld({ label, tekst, open, onPress }: { readonly label: string; readonl
         focusRing(theme, heeftFocus),
       ]}
     >
-      <Text style={[styles.tekst, { color: c.text }]}>{tekst}</Text>
+      <Text style={[styles.tekst, schaal.knop, { color: c.text }]}>{tekst}</Text>
       <Symbool naam={open ? 'chevron-up' : 'chevron-down'} />
     </Pressable>
   );
@@ -123,6 +125,7 @@ function Regel<T extends string | number>({ optie, aan, onWissel }: {
 }) {
   const theme = useTheme();
   const c = theme.colors;
+  const schaal = useTypeschaal();
   const [heeftFocus, setFocus] = useState(false);
   const wissel = () => onWissel(optie.waarde);
 
@@ -139,7 +142,7 @@ function Regel<T extends string | number>({ optie, aan, onWissel }: {
       style={({ pressed }) => [styles.regel, { borderColor: c.border, opacity: pressed ? 0.7 : 1 }, focusRing(theme, heeftFocus)]}
     >
       <Symbool naam={aan ? 'checkbox-marked' : 'checkbox-blank-outline'} />
-      <Text style={[styles.tekst, aan ? styles.gekozen : null, { color: aan ? c.knop : c.text }]}>{optie.label}</Text>
+      <Text style={[styles.tekst, schaal.knop, aan ? styles.gekozen : null, { color: aan ? c.knop : c.text }]}>{optie.label}</Text>
     </Pressable>
   );
 }
@@ -156,7 +159,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.veld.paddingHorizontal,
     paddingVertical: space.veld.paddingVertical,
   },
-  tekst: { flex: 1, ...typeschaal.knop, ...lettertype('400') },
+  // De maat `knop` komt uit `useTypeschaal()` (QS8-921): 15 op het toestel, 13 op de computer.
+  tekst: { flex: 1, ...lettertype('400') },
   gekozen: lettertype('600'),
   lijst: { borderRadius: vorm.hoek, borderWidth: 1 },
   kopje: { paddingHorizontal: space.veld.paddingHorizontal, paddingTop: 10 },

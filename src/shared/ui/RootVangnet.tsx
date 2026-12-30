@@ -3,10 +3,11 @@ import { Appearance, Platform, Pressable, StyleSheet, Text, View } from 'react-n
 
 import { reportError } from '../../lib/observability';
 import { t } from '../i18n';
-import { space, typeschaal, vorm } from '../theme/tokens';
+import { space, vorm } from '../theme/tokens';
 import { themeFor } from '../theme/themes';
 
 import { lettertype } from './lettertype';
+import { useTypeschaal } from './useTypeschaal';
 import { heeftGrofteWijzer, raakminimum } from './raakmaat';
 import { beginStand, naFout, naHerstel, naPadwissel, type VangnetStand } from './vangnet';
 
@@ -67,12 +68,13 @@ export class RootVangnet extends Component<Props, VangnetStand> {
 
 function RootFoutstaat({ onHerstel }: { readonly onHerstel: () => void }) {
   const c = themeFor(Appearance.getColorScheme() === 'light' ? 'light' : 'dark').colors;
+  const schaal = useTypeschaal();
 
   return (
     <View style={[styles.scherm, { backgroundColor: c.bg }]} accessibilityRole="alert">
       <View style={styles.blok}>
-        <Text style={[styles.kop, { color: c.text }]}>{t('vangnet.kop')}</Text>
-        <Text style={[styles.tekst, { color: c.textSecondary }]}>{t('vangnet.tekst')}</Text>
+        <Text style={[styles.kop, schaal.kop, { color: c.text }]}>{t('vangnet.kop')}</Text>
+        <Text style={[styles.tekst, schaal.tekst, { color: c.textSecondary }]}>{t('vangnet.tekst')}</Text>
         <Pressable
           accessibilityRole="button"
           onPress={onHerstel}
@@ -81,7 +83,7 @@ function RootFoutstaat({ onHerstel }: { readonly onHerstel: () => void }) {
             { backgroundColor: c.panel, borderColor: c.border, minHeight: raakminimum(Platform.OS, heeftGrofteWijzer()) },
           ]}
         >
-          <Text style={[styles.knopTekst, { color: c.text }]}>{t('vangnet.opnieuw')}</Text>
+          <Text style={[styles.knopTekst, schaal.knop, { color: c.text }]}>{t('vangnet.opnieuw')}</Text>
         </Pressable>
       </View>
     </View>
@@ -93,8 +95,9 @@ function RootFoutstaat({ onHerstel }: { readonly onHerstel: () => void }) {
 const styles = StyleSheet.create({
   scherm: { flex: 1, justifyContent: 'center', padding: space.shell },
   blok: { gap: space.blokGap, width: '100%', maxWidth: 620, alignSelf: 'center', alignItems: 'flex-start' },
-  kop: { ...typeschaal.kop, ...lettertype('700') },
-  tekst: { ...typeschaal.tekst, ...lettertype('400') },
+  // De maten komen uit `useTypeschaal()` (QS8-921).
+  kop: { ...lettertype('700') },
+  tekst: { ...lettertype('400') },
   knop: {
     borderWidth: 1,
     borderRadius: vorm.hoek,
@@ -103,5 +106,5 @@ const styles = StyleSheet.create({
     paddingVertical: space.blokGap,
     paddingHorizontal: space.shell,
   },
-  knopTekst: { ...typeschaal.knop, ...lettertype('600') },
+  knopTekst: { ...lettertype('600') },
 });
