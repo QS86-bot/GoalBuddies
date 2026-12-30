@@ -685,6 +685,9 @@ export const en: Record<Sleutel, string> = {
   'koppel.uitleg_open': 'As long as you link nothing, nobody here sees what you\'re working on. This group is open: linking shares the title, your milestone progress and your weeks, including the weeks you didn\'t make. Your notes and photos only while a week is waiting for a verdict, or when you share one yourself. Your personal point total stays yours. You can always undo it.',
   'koppel.geen_doel_titel': 'You don\'t have a goal to share yet',
   'koppel.geen_doel_tekst': 'Start with one goal with a date on it. After that you can link it to this group here.',
+  // QS8-1058: all your active goals are already linked to this group.
+  'koppel.alles_gekoppeld_titel': 'All your goals are in this group',
+  'koppel.alles_gekoppeld_tekst': 'Make a new goal and you can link it here too.',
   'koppel.nieuw_doel': 'New goal',
   'deling.kop': 'Shared with',
   'deling.uitleg':

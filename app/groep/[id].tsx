@@ -43,7 +43,6 @@ import { fetchGroepsdagzetten, kanDelenIn } from '@/modules/completions';
 import { fetchGroepshelden, heldTekstSleutel, type Groepsheldrij } from '@/modules/helden';
 import {
   beslisDeadlineVerzoek,
-  fetchKoppelbareDoelen,
   fetchOpenVerzoekenVoorGroep,
   type DeadlineVerzoek,
 } from '@/modules/goals';
@@ -58,6 +57,7 @@ import {
   GroepstakenKaart,
   KlassementNiemand,
   KlassementUitnodiging,
+  laadKoppelbaar,
   NuBlok,
   ToestemmingVraag,
   UitdagingBanner,
@@ -920,12 +920,13 @@ function KoppelDoel({
   //    waarvan de eerste twintig al gekoppeld waren, dan bleef er niets over en
   //    concludeerde dit scherm "Je hebt nog geen doel om te delen" — met een knop
   //    "Nieuw doel" eronder en geen weg terug. `fetchKoppelbareDoelen()` sluit de
-  //    gekoppelde doelen in de query uit, dus `leeg` betekent hier weer wat het
-  //    zegt.
-  const { data: doelen, loading, error, herlaad: herlaadLijst } = useAsync(
-    userId && groupId !== ''
-      ? async () => (await fetchKoppelbareDoelen(groupId)).rijen
-      : null,
+  //    gekoppelde doelen in de query uit.
+  //
+  // ⚠️ **En leeg is nog geen "geen doel" — QS8-1058.** Wie al zijn doelen aan
+  //    deze groep gekoppeld had, kreeg dezelfde zin, onder zijn eigen doelkaart.
+  //    `laadKoppelbaar()` vraagt bij een lege lijst of er een actief doel is.
+  const { data: koppelbaar, loading, error, herlaad: herlaadLijst } = useAsync(
+    userId && groupId !== '' ? () => laadKoppelbaar(groupId, userId) : null,
     [userId, groupId],
   );
 
@@ -973,15 +974,18 @@ function KoppelDoel({
       <AsyncView
         loading={loading}
         error={error}
-        data={doelen ?? undefined}
-        isEmpty={(d) => d.length === 0}
+        data={koppelbaar ?? undefined}
+        isEmpty={(k) => k.stand !== 'lijst'}
         onRetry={herlaadLijst}
-        empty={{
+        empty={koppelbaar?.stand === 'alles_gekoppeld' ? {
+          title: t('koppel.alles_gekoppeld_titel'),
+          body: t('koppel.alles_gekoppeld_tekst'),
+        } : {
           title: t('koppel.geen_doel_titel'),
           body: t('koppel.geen_doel_tekst'),
         }}
       >
-        {(lijst) => (
+        {({ rijen: lijst }) => (
           <>
             <Knoppenrij>
               {lijst.filter((doel) => doel.id !== gevraagd).map((doel) => (
@@ -1017,7 +1021,7 @@ function KoppelDoel({
            van je vertrekpunt af welk pad je krijgt, en dan is "de nieuwe weg" een
            toevalligheid in plaats van de weg.
       */}
-      {doelen !== undefined && doelen.length === 0 ? (
+      {koppelbaar !== undefined && koppelbaar.stand !== 'lijst' ? (
         <Button symbool="plus" variant="secundair" block onPress={() => router.push('/doel/plan')}>
           {t('koppel.nieuw_doel')}
         </Button>

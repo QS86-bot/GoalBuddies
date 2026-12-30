@@ -901,6 +901,9 @@ export const nl = {
   'koppel.uitleg_open': 'Zolang je niets koppelt, ziet niemand hier waar je aan werkt. Deze groep staat open: koppelen deelt de titel, je mijlpaalvoortgang én je weken, ook de weken die je niet gehaald hebt. Je notities en foto\u2019s alleen zolang een week op een oordeel wacht, of als je er zelf een deelt. Je persoonlijke puntentotaal blijft van jou. Je kunt het altijd weer ongedaan maken.',
   'koppel.geen_doel_titel': 'Je hebt nog geen doel om te delen',
   'koppel.geen_doel_tekst': 'Begin met één doel met een datum erop. Daarna kun je het hier aan deze groep koppelen.',
+  // QS8-1058: al je actieve doelen hangen al aan deze groep. Tekst A, voorgelegd aan Quinten.
+  'koppel.alles_gekoppeld_titel': 'Al je doelen staan in deze groep',
+  'koppel.alles_gekoppeld_tekst': 'Maak je een nieuw doel, dan kun je het hier ook koppelen.',
   'koppel.nieuw_doel': 'Nieuw doel',
 
   // ---------------------------------------------------------------------------
