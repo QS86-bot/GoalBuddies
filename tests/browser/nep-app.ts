@@ -57,7 +57,7 @@ export interface Context {
   close: () => Promise<void>;
 }
 export interface Browser {
-  newContext: (o: { locale: string; viewport: { width: number; height: number }; colorScheme?: 'light' | 'dark'; timezoneId?: string }) => Promise<Context>;
+  newContext: (o: { locale: string; viewport: { width: number; height: number }; colorScheme?: 'light' | 'dark'; timezoneId?: string; deviceScaleFactor?: number }) => Promise<Context>;
   close: () => Promise<void>;
 }
 export type Pw = { chromium: { launch: (o?: { args?: string[] }) => Promise<Browser> } };
@@ -220,7 +220,13 @@ export function isGroepenlijst(url: string): boolean {
 type Uitkomst = number | 'hangt' | null;
 export type Antwoord = (url: string, wie: string) => Uitkomst | Promise<Uitkomst>;
 
-export async function bootsSupabaseNa(context: Context, basis: string, antwoord: Antwoord): Promise<void> {
+/**
+ * Eigen rijen voor een verzoek dat de standaard leeg laat (QS8-1088: `gebruikersvoorkeuren` voor het uiterlijk).
+ * `null` laat het verzoek aan de standaard over.
+ */
+export type ExtraRijen = (url: string, wie: string) => unknown[] | null;
+
+export async function bootsSupabaseNa(context: Context, basis: string, antwoord: Antwoord, extra?: ExtraRijen): Promise<void> {
   const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
   const json = { ...cors, 'content-type': 'application/json' };
   await context.route('**/*', async (r) => {
@@ -230,7 +236,7 @@ export async function bootsSupabaseNa(context: Context, basis: string, antwoord:
     const uitkomst = await antwoord(verzoek.url(), wieVraagt(verzoek));
     if (uitkomst === 'hangt') return;
     if (uitkomst !== null) return r.fulfill({ status: uitkomst, headers: json, body: '{"message":"nagebootste storing"}' });
-    const rijen = rijenVoor(verzoek.url(), wieVraagt(verzoek));
+    const rijen = extra?.(verzoek.url(), wieVraagt(verzoek)) ?? rijenVoor(verzoek.url(), wieVraagt(verzoek));
     const enkel = isUitnodiging(verzoek.url()) || (verzoek.headers()['accept'] ?? '').includes('pgrst.object');
     return r.fulfill({ status: 200, headers: json, body: JSON.stringify(enkel ? (rijen[0] ?? null) : rijen) });
   });

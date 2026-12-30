@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, type View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { knopkleuren, knopmaat, uitgeschakeldeDekking, vorm, useTheme } from '../theme';
 
@@ -190,14 +190,25 @@ function useTooltip(ref: RefObject<View | null>, label: string) {
   }, [ref, label]);
 }
 
-/** Het symbool (of de spinner) met de tekst eronder of ernaast; apart voor regel 15. */
+/**
+ * Het symbool (of de spinner) met de tekst eronder of ernaast; apart voor regel 15.
+ *
+ * ⚠️ **Het symbool staat in een `View`, en dat is geen opvulling (QS8-1088).** De vulling van de gevulde hoofdknop
+ *    (`Knopvulling`, uiterlijk C) is `position: absolute` met `z-index: 0`. Een kale `<svg>` is `position: static`, en
+ *    op het web tekent een gepositioneerde laag over alles wat niet gepositioneerd is. 📏 Het plusteken van "Nieuwe
+ *    groep" was zo in alle vijf de C-uiterlijken weg, in donker en licht, terwijl de tekst ernaast (een `div` met
+ *    `position: relative`) wel zichtbaar was. Een `View` is op het web `relative` en komt in boomvolgorde ná de
+ *    vulling. `tests/browser/hoofdknop-symbool.test.ts` meet het op de echte export.
+ */
 function Inhoud({ glyph, tekst, laden, kleur }: { readonly glyph: PictogramknopGlyph; readonly tekst: string | undefined; readonly laden: boolean; readonly kleur: string }) {
   return (
     <>
       {laden ? (
         <ActivityIndicator size="small" color={kleur} />
       ) : (
-        <Lijnpictogram naam={glyph} size={GLYPHGROOTTE} color={kleur} />
+        <View>
+          <Lijnpictogram naam={glyph} size={GLYPHGROOTTE} color={kleur} />
+        </View>
       )}
       {tekst === undefined ? null : (
         <Text style={[lettertype(knopmaat.norm.gewicht), { color: kleur, fontSize: knopmaat.norm.fontSize, lineHeight: knopmaat.norm.lineHeight, letterSpacing: knopmaat.norm.letterSpacing }]}>
