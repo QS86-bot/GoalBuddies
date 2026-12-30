@@ -1,5 +1,6 @@
 import { useProfiel, useSession } from '@/modules/auth';
 import { Naamkaart } from '@/schermen/instellingen';
+import { AccountIngang } from '@/schermen/onboarding';
 import { t } from '@/shared/i18n';
 import { useVolgTaal } from '@/shared/i18n/react';
 import { AsyncView, Body, Screen } from '@/shared/ui';
@@ -39,6 +40,8 @@ export default function OnboardingNaam() {
           </>
         )}
       </AsyncView>
+
+      <AccountIngang />
     </Screen>
   );
 }

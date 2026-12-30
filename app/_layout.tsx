@@ -381,6 +381,8 @@ function Pushwacht() {
  */
 function Routewacht() {
   const segments = useSegments();
+  // ⚠️ Het pad naast de segmenten: `useSegments()` geeft `[onderdeel]` en niet `account` (QS8-1083).
+  const pad = usePathname();
   const router = useRouter();
 
   // ⚠️ `useSegments()` typeert zichzelf als een tuple van één; het tweede segment
@@ -392,7 +394,7 @@ function Routewacht() {
   //    en deze wacht heeft op 28-08 en op 22-11 (QS8-793) aantoonbaar een belofte
   //    gebroken zonder dat er iets rood werd. Buiten dit bestand is hij te toetsen
   //    — zie `routewacht.test.ts` en `src/modules/auth/routewacht-afronden.test.ts`.
-  const bestemming = useRoutebestemming(segments as readonly string[]);
+  const bestemming = useRoutebestemming(segments as readonly string[], pad);
 
   useEffect(() => {
     if (bestemming !== null) router.replace(bestemming);

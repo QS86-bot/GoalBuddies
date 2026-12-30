@@ -783,6 +783,7 @@ export const nl = {
   'onboarding.uitleg.doel': 'Je begint met één doel dat af moet zijn op een dag die jij kiest. Niet vijf doelen. Eén.',
   'onboarding.uitleg.week': 'Elke week bepaal je wat je af wilt hebben. Aan het eind van je week vink je af wat gelukt is.',
   'onboarding.verder': 'Verder',
+  'onboarding.account_ingang': 'Uitloggen of je account verwijderen',
 
   // Navigatie — QS8-211. Deze staan bewust apart van elk scherm: de terugknop en
   // de uitgang uit de instelroute horen bij `Screen` en niet bij het scherm dat

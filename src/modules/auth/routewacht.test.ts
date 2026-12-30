@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { bestemmingVoor, NA_ONBOARDING_BEREIKBAAR, type Routestand } from './routewacht';
+import { bestemmingVoor, echteTak, NA_ONBOARDING_BEREIKBAAR, type Routestand } from './routewacht';
 
 function stand(over: Partial<Routestand> = {}): Routestand {
   return {
@@ -182,5 +182,46 @@ describe('de naamstap voor wie de onboarding al had (QS8-1074)', () => {
 
   it('een uitnodigingslink blijft ook zonder naam bereikbaar', () => {
     expect(bestemmingVoor(stand({ heeftNaam: false, wortel: 'uitnodiging', tak: 'abc' }))).toBeNull();
+  });
+});
+
+/**
+ * ⚠️ **QS8-1083, het wisrecht.** Opzeggen en uitloggen hangen niet aan een naam of een afgeronde
+ *    onboarding. De naad met `useSegments()` staat in `opzeggen-qs8-1083.test.ts`.
+ */
+describe('Account blijft bereikbaar zonder naam (QS8-1083)', () => {
+  const account = { wortel: 'instellingen', tak: 'account' };
+
+  it('laat /instellingen/account staan zonder onboarding, zonder naam, of zonder allebei', () => {
+    expect(bestemmingVoor(stand({ ...account, isOnboarded: false, heeftNaam: false }))).toBeNull();
+    expect(bestemmingVoor(stand({ ...account, isOnboarded: true, heeftNaam: false }))).toBeNull();
+    expect(bestemmingVoor(stand({ ...account, isOnboarded: false, heeftNaam: true }))).toBeNull();
+  });
+
+  it('en verder niets van Instellingen', () => {
+    expect(bestemmingVoor(stand({ wortel: 'instellingen', tak: 'privacy', isOnboarded: false }))).toBe('/onboarding/uitleg');
+    expect(bestemmingVoor(stand({ wortel: 'instellingen', tak: '', heeftNaam: false }))).toBe('/onboarding/naam');
+    expect(bestemmingVoor(stand({ wortel: 'account', tak: '', isOnboarded: false }))).toBe('/onboarding/uitleg');
+  });
+
+  it('zonder sessie blijft het /welkom', () => {
+    expect(bestemmingVoor(stand({ ...account, heeftSessie: false }))).toBe('/welkom');
+  });
+});
+
+describe('echteTak: het dynamische segment uit het pad (QS8-1083)', () => {
+  it('leest een dynamisch segment uit het pad', () => {
+    expect(echteTak('instellingen', '[onderdeel]', '/instellingen/account')).toBe('account');
+    expect(echteTak('instellingen', '[onderdeel]', '/instellingen/account/')).toBe('account');
+  });
+
+  it('laat een gewoon segment en een groep met rust', () => {
+    expect(echteTak('onboarding', 'naam', '/iets/anders')).toBe('naam');
+    expect(echteTak('(tabs)', 'doelen', '/doelen')).toBe('doelen');
+    expect(echteTak('instellingen', '[onderdeel]', undefined)).toBe('[onderdeel]');
+  });
+
+  it('valt terug op de bestandsnaam als de wortel niet in het pad staat', () => {
+    expect(echteTak('(tabs)', '[id]', '/groep/abc')).toBe('[id]');
   });
 });
