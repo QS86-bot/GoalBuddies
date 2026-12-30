@@ -1,8 +1,8 @@
 {
   "$toelichting": "De migratiestand van het productieproject, geschreven door `npm run register:controle` (dat is de kant die de service-role-key heeft). Met de hand bijwerken mag, maar dan meet je het ook echt — zie docs/decisions/2026-09-17-de-uitrolstand-is-een-gegeven-en-geen-alinea.md.",
   "project": "wehgocadxehottiiyvsc",
-  "hoogste": "0448",
-  "registerrijen": 451,
-  "gemeten": "2026-12-25",
-  "bron": "Export 9 door orchestrator U (cloud, 25-12, akkoord van Quinten via MC). Vooraf de definitie van mijn_blokkades() bewaard en een logisch afschrift gemaakt. Eerst de web van aa0ae821, daarna 0448 per script via de Management API, in één transactie met zijn registerregel. Alleen lezend gemeten: max(version)=0448 en count(*)=451 (25-12 ~08:31 UTC)"
+  "hoogste": "0451",
+  "registerrijen": 454,
+  "gemeten": "2026-12-30",
+  "bron": "Export 11 (batch R5) door orchestrator U (cloud, 30-12, akkoord van Quinten via MC). Backup: de md5 van de vijf vervangen functies en een vingerafdruk van alle 78 tabellen. 0449–0451 via de Supabase-connector (execute_sql), elk in één transactie met zijn registerregel, met een md5 per functie gelijk aan het bestand. Daarna de web van a40fa8c2. Alleen lezend gemeten: max(version)=0451 en count(*)=454 (30-12 ~13:46 UTC)"
 }
