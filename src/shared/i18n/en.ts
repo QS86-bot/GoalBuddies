@@ -590,6 +590,7 @@ export const en: Record<Sleutel, string> = {
   'onboarding.uitleg.doel': 'You start with one goal that has to be finished on a day you pick. Not five goals. One.',
   'onboarding.uitleg.week': 'Each week you decide what you want to finish. At the end of your week you tick off what worked.',
   'onboarding.verder': 'Next',
+  'onboarding.account_ingang': 'Sign out or delete your account',
 
   // Navigation — QS8-211. Deliberately separate from any one screen.
   'knop.verwijderen': 'Delete',

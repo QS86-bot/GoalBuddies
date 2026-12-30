@@ -4,6 +4,7 @@ import { useLinksignaal, useSession } from '@/modules/auth';
 import { t } from '@/shared/i18n';
 import { Body, Button, Caption, Card, MeridianEmbleem, Screen } from '@/shared/ui';
 import { useVolgTaal } from '@/shared/i18n/react';
+import { AccountIngang } from '@/schermen/onboarding';
 
 /**
  * De uitleg vóór het eerste doel — QS8-26, sinds QS8-1063 (K15 en V2) één scherm.
@@ -45,6 +46,8 @@ export default function Uitleg() {
       <Button symbool="arrow-right" variant="primair" block onPress={() => router.replace('/onboarding/profiel')}>
         {t('onboarding.verder')}
       </Button>
+
+      <AccountIngang />
     </Screen>
   );
 }
