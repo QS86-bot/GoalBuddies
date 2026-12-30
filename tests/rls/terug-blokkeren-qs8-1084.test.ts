@@ -16,7 +16,8 @@
  *    want hij ziet B's uitnodiging nooit en B staat niet in zijn zoeklijst.
  *
  * IJKING (met de hand, 30-12-2026): de omgekeerde tak in `vindbaar_voor_mij()` teruggezet → "vindt A" en de
- * vergelijking rood; de omgekeerde tak in `mijn_blokkades()` teruggezet → de lijsttoets rood.
+ * vergelijking rood; de omgekeerde tak in `mijn_blokkades()` teruggezet → de lijsttoets rood; de `if` om de insert in
+ * `nodig_uit_voor_groep()` weggehaald → de deblokkeertoets rood (security-review QS8-1084, Middel 1).
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
@@ -132,6 +133,24 @@ describe.skipIf(!beschikbaar)('terug blokkeren zonder dat de blokkade te zien is
       expect(await rpc<unknown[]>(c, 'mijn_groepsuitnodigingen')).toHaveLength(1);
       expect(await rpc<unknown[]>(a, 'mijn_groepsuitnodigingen')).toEqual([]);
       expect(await zoek(a, 'Bas')).toEqual([]);
+    },
+    TEST_TIMEOUT,
+  );
+
+  it(
+    'een uitnodiging uit de blokkadetijd wordt niet bewaard, en verschijnt dus ook niet na het deblokkeren',
+    async () => {
+      // De uitnodiging van B aan A (vorige toets) is voor B gelukt, maar er staat geen rij: de blokkade van A gold.
+      expect(
+        psql(`select count(*) from public.groepsuitnodigingen where uitnodiger_id = '${b.id}' and ontvanger_id = '${a.id}'`),
+      ).toBe('0');
+      expect(
+        psql(`select count(*) from public.groepsuitnodigingen where uitnodiger_id = '${b.id}' and ontvanger_id = '${c.id}'`),
+      ).toBe('1');
+
+      expect(await rpc<unknown>(a, 'deblokkeer', { p_user: b.id })).toEqual({ ok: true });
+      expect(await rpc<unknown[]>(a, 'mijn_groepsuitnodigingen')).toEqual([]);
+      expect(await rpc<unknown[]>(c, 'mijn_groepsuitnodigingen')).toHaveLength(1);
     },
     TEST_TIMEOUT,
   );

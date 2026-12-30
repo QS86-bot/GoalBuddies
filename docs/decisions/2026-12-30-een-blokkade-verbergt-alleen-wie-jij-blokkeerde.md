@@ -41,9 +41,13 @@ vreemde met naam staat.
 
 ## Wat de blokkeerder blijft beschermen
 
-- Een uitnodiging van B aan A komt wel in de tabel, maar `groepsuitnodiging_geldig()` (0442) laat haar voor A nooit zien:
-  `blokkade_met_groep()` vindt B als actief lid. B ziet zijn verzonden uitnodigingen niet (`groepsuitnodigingen_select`
-  is `false`); voor hem is het een vraag die onbeantwoord blijft, zoals bij een vreemde die niet reageert.
+- Een uitnodiging van B aan A wordt **niet bewaard** (0449, `nodig_uit_voor_groep()`). B krijgt hetzelfde `{ok:true}`
+  als bij elke vreemde, de dagteller en het merkteken "met onbekenden" lopen gelijk mee, maar er komt geen rij. Zo kan een
+  uitnodiging uit de blokkadetijd na het deblokkeren ook niet alsnog verschijnen. 📏 Dat deed ze wel in de eerste versie
+  van deze migratie, die de rij bewaarde en alleen op `groepsuitnodiging_geldig()` leunde; de security-review vond het
+  (Middel 1). Geldig blijft daarnaast het tweede slot. B ziet zijn verzonden uitnodigingen niet
+  (`groepsuitnodigingen_select` is `false`): voor hem is het een vraag die onbeantwoord blijft, zoals bij een vreemde
+  die niet reageert.
 - Samen in een groep kan niet (`blokkade_met_groep()`, 0145), en de koppeling zet ze nooit samen.
 - Het profiel van A ziet B alleen bij een gedeelde groep, zoals bij elke vreemde.
 
@@ -56,8 +60,21 @@ het besluit.
 
 - Een uitnodiging van B aan A legt B's groep vast als "met onbekenden" en telt op B's dagteller, net als elke verzonden
   uitnodiging. Dat is geen verschil met een vreemde, dus geen lek; het is wel een gevolg dat B niet kan zien.
-- Een aanvraag van B om lid te worden van een vindbare groep van A loopt via `blokkade_met_groep()` en valt buiten dit
-  besluit. Of die weigering zich aan B verraadt, is niet onderzocht in dit issue.
+
+## Restlek: een groep van A, met een tweede account
+
+⚠️ **Niet "aan niets is te zien", maar "aan niets in het zoeken en het profiel".** 📏 De security-review vond één route
+die blijft: heeft A een **vindbare groep** of deelt A een **uitnodigingscode**, dan kan B die groep vinden of de code
+gebruiken (`ontdek_groepen()`, `vraag_lidmaatschap_aan()`, `invite_preview()`, `join_group_with_code()`). Die lopen via
+`blokkade_met_groep()`, en die kijkt **in beide richtingen**: B komt er niet in. Probeert B hetzelfde met een tweede
+account en lukt het dan wel, dan weet hij dat A hem blokkeerde.
+
+Dichtzetten kan alleen door die regel te laten vallen, en dat is de regel "wie elkaar blokkeerden, komen nooit samen in
+een groep" (0145). Die weegt zwaarder dan dit lek: zonder haar zit de geblokkeerde gewoon bij de blokkeerder in de groep.
+Het lek vraagt bovendien een tweede account en een groep van A die open staat voor vreemden of een code die B kreeg.
+
+**Ter aanvaarding door Quinten** (vraag gesteld via Orchestrator B op 30-12-2026). Tot dat antwoord er is, staat het
+als open punt in `docs/ENGINEER-REVIEW.md`.
 
 ## Toets
 

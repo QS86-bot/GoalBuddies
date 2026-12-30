@@ -3,6 +3,7 @@
 -- DUMP VOORAF: niet nodig voor data, want deze migratie schrijft geen rij. Wel de twee functies bewaren:
 --   psql "$PROD_URL" -Atc "select pg_get_functiondef('public.vindbaar_voor_mij'::regproc)" > vindbaar_voor_mij-voor-0449.sql
 --   psql "$PROD_URL" -Atc "select pg_get_functiondef('public.mijn_blokkades'::regproc)" > mijn_blokkades-voor-0449.sql
+--   psql "$PROD_URL" -Atc "select pg_get_functiondef('public.nodig_uit_voor_groep'::regproc)" > nodig_uit-voor-0449.sql
 --
 -- In `vindbaar_voor_mij()`: een blokkade van de ánder verbergt hem niet meer voor jou (zie hieronder). De regel met de
 -- eigen blokkade staat er nog, maar in een andere vorm:
@@ -17,9 +18,12 @@
 -- laat bewust vallen: and r.blocked_id = (select auth.uid())))
 -- laat bewust vallen: or shares_group_with_user(b.blocked_id)
 --
+-- In `nodig_uit_voor_groep()`: alleen het commentaar bij de vindbaar-toets, dat de oude regel beschreef:
+-- laat bewust vallen: -- Niet vindbaar, geblokkeerd (beide kanten) en onbestaand geven een en hetzelfde antwoord (0272).
+--
 -- ROLLBACK-PAD:
---   `vindbaar_voor_mij()` terug naar 0272 en `mijn_blokkades()` terug naar 0448: beide lichamen staan ongewijzigd
---   in die bestanden. De handtekeningen veranderen hier niet, dus `create or replace` met dat lichaam is genoeg;
+--   `vindbaar_voor_mij()` terug naar 0272, `mijn_blokkades()` terug naar 0448 en `nodig_uit_voor_groep()` terug naar
+--   0442: alle drie de lichamen staan ongewijzigd in die bestanden. De handtekeningen veranderen hier niet, dus `create or replace` met dat lichaam is genoeg;
 --   de grants blijven staan. Let op: met alleen één van de twee terug lekt de ander de blokkade (zie hieronder).
 --
 -- ---------------------------------------------------------------------------
@@ -46,11 +50,12 @@
 --
 -- ⚠️⚠️ **Wat de blokkeerder blijft beschermen, en waar dat staat.** Deze migratie raakt alleen wat B over A te zien
 --    krijgt. Wat B met A kan doen, wordt elders tegengehouden, en dat verandert niet:
---      - een uitnodiging van B aan A komt wel in de tabel, maar `groepsuitnodiging_geldig()` (0442) laat haar voor
---        A nooit zien: `blokkade_met_groep()` vindt B als actief lid. B ziet zijn verzonden uitnodigingen niet
---        (`groepsuitnodigingen_select` is `false`), dus voor hem is dat een vraag die onbeantwoord blijft, precies
---        zoals bij een vreemde die niet reageert. Dat de groep daarna "met onbekenden" vastligt, geldt voor elke
---        verzonden uitnodiging en is dus geen verschil;
+--      - een uitnodiging van B aan A krijgt hetzelfde antwoord als bij elke vreemde, maar wordt niet opgeslagen
+--        (onderaan). B ziet zijn verzonden uitnodigingen niet (`groepsuitnodigingen_select` is `false`), dus voor
+--        hem is dat een vraag die onbeantwoord blijft, precies zoals bij een vreemde die niet reageert. Dat de groep
+--        daarna "met onbekenden" vastligt, geldt voor elke verzonden uitnodiging en is dus geen verschil. ⚠️ Werd ze
+--        wél opgeslagen, dan liet `groepsuitnodiging_geldig()` haar alleen zolang de blokkade stond niet zien, en
+--        stond ze bij A zodra hij deblokkeerde (security-review QS8-1084);
 --      - B komt niet in een groep met A (`blokkade_met_groep()`, 0145), en de koppeling zet ze nooit samen (0447);
 --      - het profiel van A ziet B alleen bij een gedeelde groep (`profiel_van_lid()`, 0308), zoals bij elke vreemde.
 --    Wat A opgeeft, en dat is het besluit: wie blokkeert om te verdwijnen, blijft voor de geblokkeerde vindbaar op
@@ -135,3 +140,139 @@ comment on function public.mijn_blokkades() is
 
 revoke all on function public.mijn_blokkades() from public, anon, authenticated;
 grant execute on function public.mijn_blokkades() to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- `nodig_uit_voor_groep()`: een vraag aan wie jou blokkeerde, wordt niet opgeslagen (security-review QS8-1084)
+-- ---------------------------------------------------------------------------
+--
+-- Het lichaam van 0442, met één wijziging: de insert staat in een `if` die een blokkade door de ontvanger toetst,
+-- en het commentaar bij de vindbaar-toets zegt wat er sinds hierboven geldt. Vóór deze migratie kwam een geblokkeerde
+-- niet voorbij `vindbaar_voor_mij()`, en dan was dit pad er niet.
+
+create or replace function public.nodig_uit_voor_groep(
+  p_ontvanger uuid,
+  p_group_id uuid,
+  p_bevestigd boolean default false
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_ik       uuid := (select auth.uid());
+  v_groep    groups%rowtype;
+  v_bestaand groepsuitnodigingen%rowtype;
+  v_lid      text;
+begin
+  if v_ik is null then
+    raise exception 'Niet ingelogd' using errcode = 'insufficient_privilege';
+  end if;
+
+  if p_ontvanger = v_ik then
+    return jsonb_build_object('ok', false, 'reason', 'self');
+  end if;
+
+  -- ⚠️ Alleen een beheerder (besluit Quinten 24-12-2026, optie a): één uitnodiging legt de groep voorgoed vast,
+  --    zet het klassement uit en laat elke toestemming vervallen. Een gewoon lid krijgt hetzelfde antwoord als een
+  --    groep die niet in aanmerking komt.
+  if not exists (select 1 from group_members m
+                 where m.group_id = p_group_id and m.user_id = v_ik and m.status <> 'inactive'
+                   and m.role = 'admin') then
+    return jsonb_build_object('ok', false, 'reason', 'group_not_eligible');
+  end if;
+
+  -- De groepsrij eerst, ook bij het beantwoorden: een volgorde, dus geen deadlock.
+  select * into v_groep from groups where id = p_group_id for update;
+
+  if not public.groep_kan_uitnodigen(p_group_id) then
+    return jsonb_build_object('ok', false, 'reason', 'group_not_eligible');
+  end if;
+
+  -- Niet vindbaar, door mij geblokkeerd en onbestaand geven een en hetzelfde antwoord (0272). ⚠️ Een blokkade van de
+  -- ontvanger telt hier sinds 0449 niet: die mag aan niets te zien zijn (QS8-1084). Zie de insert hieronder.
+  if p_ontvanger is null or not public.vindbaar_voor_mij(p_ontvanger) then
+    return jsonb_build_object('ok', false, 'reason', 'not_available');
+  end if;
+
+  select m.status into v_lid from group_members m where m.group_id = p_group_id and m.user_id = p_ontvanger;
+  if v_lid is not null then
+    return jsonb_build_object('ok', false, 'reason', case when v_lid = 'inactive' then 'removed' else 'already_member' end);
+  end if;
+
+  if (select count(*) from group_members m where m.group_id = p_group_id and m.status <> 'inactive')
+     >= public.ledenplafond(p_group_id) then
+    return jsonb_build_object('ok', false, 'reason', 'group_full');
+  end if;
+
+  -- M4, besluit Quinten 24-12-2026: een groep met onbekenden vraagt altijd bevestiging (CHECK
+  -- `groups_vindbaar_goedkeuring_verplicht`, 0444). Staat goedkeuren uit, dan eerst aanzetten; dezelfde reden als
+  -- `zet_groepsontdekbaarheid()` (0387).
+  if not v_groep.goedkeuring_verplicht then
+    return jsonb_build_object('ok', false, 'reason', 'goedkeuring_uit');
+  end if;
+
+  -- De uitnodiger leest dit vóór het verzenden: de groep ligt daarna voorgoed vast.
+  if not v_groep.ooit_vindbaar and p_bevestigd is not true then
+    return jsonb_build_object('ok', false, 'reason', 'needs_confirmation');
+  end if;
+
+  -- ⚠️ Altijd tellen, ook als er al een rij ligt (security-review 24-12, M1). Telde de tak hieronder niet, dan las
+  --    een afzender met een volle teller aan `ok` of `rate_limited` af of de ander nee zei, en een ander lid of
+  --    iemand anders hem al had uitgenodigd. Na alle weigeringen hierboven, dus die kosten niets; een volle teller
+  --    rolt zichzelf terug.
+  begin
+    perform tel_dagteller('groepsuitnodiging', 'gebruiker', v_ik::text, 5, interval '1 day', 'uitnodigingen');
+  exception
+    when check_violation then
+      return jsonb_build_object('ok', false, 'reason', 'rate_limited');
+  end;
+
+  select * into v_bestaand from groepsuitnodigingen u
+  where u.group_id = p_group_id and u.ontvanger_id = p_ontvanger
+  for update;
+
+  -- Er ligt er al een die nog telt, en het antwoord is hetzelfde. ⚠️ Een nee geldt voor deze groep voorgoed
+  -- (security-review 24-12, M3): anders mag dezelfde groep het na veertien dagen opnieuw vragen.
+  if v_bestaand.id is not null
+     and (v_bestaand.status = 'afgewezen'
+          or v_bestaand.created_at > now() - interval '14 days' and exists (select 1 from group_members m
+                     where m.group_id = p_group_id and m.user_id = v_bestaand.uitnodiger_id
+                       and m.status <> 'inactive' and m.role = 'admin')) then
+    return jsonb_build_object('ok', true);
+  end if;
+
+  -- ⚠️⚠️ **Heeft de ontvanger mij geblokkeerd, dan slaan we de vraag niet op (QS8-1084, security-review).** Het
+  --    antwoord, de dagteller hierboven en de gevolgen voor de groep hieronder blijven gelijk aan die bij elke
+  --    vreemde, zodat de afzender de blokkade niet afleest. Maar een opgeslagen rij werd zichtbaar zodra de ontvanger
+  --    deblokkeerde: contact dat tijdens de blokkade klaargezet was, en met een nieuwe vraag elke veertien dagen vers
+  --    te houden. `groepsuitnodiging_geldig()` toetst de blokkade alleen op het moment van lezen.
+  if not exists (select 1 from user_blocks b where b.blocker_id = p_ontvanger and b.blocked_id = v_ik) then
+    insert into groepsuitnodigingen (group_id, uitnodiger_id, ontvanger_id)
+    values (p_group_id, v_ik, p_ontvanger)
+    on conflict (group_id, ontvanger_id) do update
+      -- Een nieuw id, zodat een oud antwoord niet op de nieuwe vraag landt.
+      set id = gen_random_uuid(), uitnodiger_id = excluded.uitnodiger_id, status = 'open', created_at = now();
+  end if;
+
+  if not v_groep.ooit_vindbaar then
+    -- `klassement_aan` staat met opzet in de SET: `klassementuitnodiging_terug` vuurt alleen dan.
+    update groups set ooit_vindbaar = true, klassement_aan = false where id = p_group_id;
+
+    -- Zelfde spoor en hetzelfde bestaande bericht als bij vindbaar maken (0377).
+    if v_groep.klassement_aan then
+      insert into group_events (group_id, actor_id, event_type, old_value, new_value)
+      values (p_group_id, v_ik, 'leaderboard_changed',
+              jsonb_build_object('klassement', true), jsonb_build_object('klassement', false));
+      perform plaats_systeembericht(
+        p_group_id, 'leaderboard_disabled', 'Het klassement staat uit in deze groep.', p_subject_id => v_ik
+      );
+    end if;
+  end if;
+
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+revoke all on function public.nodig_uit_voor_groep(uuid, uuid, boolean) from public, anon, authenticated;
+grant execute on function public.nodig_uit_voor_groep(uuid, uuid, boolean) to authenticated;
