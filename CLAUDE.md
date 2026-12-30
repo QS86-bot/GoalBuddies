@@ -994,6 +994,15 @@ docs/decisions/
    grant-regel is geërfd en niet besloten. Het geval dat dit opleverde staat in
    `docs/decisions/2026-08-28-revoke-from-public-is-niet-van-iedereen.md`.
 
+   ⚠️ **Een nieuwe `SECURITY DEFINER`-functie zegt waaróm — sinds 30-12-2026
+   (QS8-181).** Direct boven het statement dat een functie of procedure definer
+   maakt (`create`, `alter … security definer` of een hernoeming) staat
+   `-- definer: <reden>`, met een reden uit `REDENEN` in
+   `scripts/definerkeuze-controle.mjs`; anders is `npm run definerkeuze:controle`
+   rood. Een migratie tot en met 0452 bewerk je niet; de controle legt ze vast. Heeft hij de rechten niet nodig, maak hem
+   dan `security invoker`. Uitleg in
+   `docs/decisions/2026-12-30-een-definer-functie-zegt-waarom.md`.
+
 5. **Rate limiting op AI-calls, uitnodigingen en auth.** Uitnodigingen zijn een
    spam-vector; bouw een limiet per gebruiker per dag.
 6. Elke AI-call kost geld: cache, dedupliceer, quota per gebruiker, log kosten per user-id.
