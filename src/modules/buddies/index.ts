@@ -182,6 +182,7 @@ export {
   type Meldingcursor,
   type OpenstaandeMelding,
 } from './veiligheid';
+export { meldZinTerug } from './zin-melden';
 
 export {
   meldredenLabels,
