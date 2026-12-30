@@ -40,8 +40,11 @@
  *    een oude functie, een deelmigratie `0451a`, en code die de knip voor
  *    commentaar aanzag omdat hij `"…"`-namen en `E'…'`-tekst niet kent. Dat
  *    laatste is een gat in de gedeelde knip en staat als eigen rij in
- *    `docs/ENGINEER-REVIEW.md`. Deze lexer kent elke soort letterlijke tekst
- *    die Postgres kent, en de controle werkt op statements, niet op tekst.
+ *    `docs/ENGINEER-REVIEW.md`. Deze lexer volgt de Postgres-scanner voor de
+ *    vormen die in de toetsen staan (ook doorlopende tekst over een regeleinde), en
+ *    de controle werkt op statements, niet op tekst. Dat hij élke vorm kent, is
+ *    niet bewezen; daarom is de hoofdgrendel hieronder grof, en hoort er na het
+ *    afspelen een toets op de catalogus bij (ER-rij van 30-12-2026).
  *
  * ⚠️ **De bestaande voorraad staat onder een ratel én een vingerafdruk.** Wat
  *    tot en met `LAATSTE_ZONDER_REDEN` staat, had geen reden en kán er geen
@@ -52,10 +55,11 @@
  *    dan is de controle rood.
  *
  * ⚠️ **Wat hij níét toetst.** Of de opgegeven reden wáár is, is een oordeel en
- *    geen patroon; dat blijft voor de security-reviewer. En dynamische SQL die
- *    zijn `create function` uit stukken aan elkaar plakt, ziet hij niet. Een
- *    tekst die `create … function … security definer` in één stuk draagt, ziet
- *    hij wel, en die vraagt dan ook een reden (dat faalt dicht).
+ *    geen patroon; dat blijft voor de security-reviewer. Dynamische SQL waarin het
+ *    woord `definer` niet in één stuk staat (`'defi' || 'ner'`, `d\145finer` in een
+ *    E-tekst, `decode()`, `chr()`), een aggregaat op een bestaande definer-functie,
+ *    een extensie in `public` en een view zonder `security_invoker` ziet hij niet.
+ *    Dat zijn routes zonder het woord, en die horen bij een toets op de catalogus.
  *
  * Uitleg: `docs/decisions/2026-12-30-een-definer-functie-zegt-waarom.md`.
  *
@@ -108,8 +112,12 @@ const WOORD = /[A-Za-z_\u0080-\u{10FFFF}][A-Za-z0-9_$\u0080-\u{10FFFF}]*/uy;
 const GETAL = /[0-9][0-9.]*/y;
 const DOLLAR = /\$(?:[A-Za-z_\u0080-\u{10FFFF}][A-Za-z0-9_\u0080-\u{10FFFF}]*)?\$/uy;
 const WIT = /[ \t\n\r\f\v]/;
-/** Een migratie die dit noemt, verandert hoe Postgres een `\` in tekst leest. */
-const TEKSTSTAND = /^(standard_conforming_strings|backslash_quote|escape_string_warning)$/i;
+/**
+ * Een migratie die dit noemt, verandert hoe Postgres een `\` in tekst leest. Gezocht in
+ * elk lexeem, ook in een gequote naam of een tekst: `set "standard_conforming_strings"`
+ * en `set_config('standard_conforming_strings', …)` doen hetzelfde (security-review 3, K2).
+ */
+const TEKSTSTAND = /standard_conforming_strings|backslash_quote|escape_string_warning/i;
 
 /** Een sticky expressie op positie `i`, of `undefined`. */
 function opPositie(re, src, i) {
@@ -145,6 +153,40 @@ function naQuote(src, i, teken, backslash) {
   return Number.POSITIVE_INFINITY;
 }
 
+/**
+ * Waar een tekst doorloopt na zijn sluitende quote, of `null`.
+ *
+ * ⚠️⚠️ **Postgres plakt `'a'`, een regeleinde en `'b'` aan elkaar tot één tekst, en
+ *    het tweede stuk blijft in de stand van het eerste** (`xqs`/`quotecontinue` in
+ *    `scan.l`). 📏 In `E'a'⏎'\' -- '; create function … security definer …; --'`
+ *    is `\'` dus een escape, en zag de lexer zonder deze stap `'\'` als gesloten tekst
+ *    en de rest als commentaar, terwijl Postgres een definer-functie aanmaakte
+ *    (security-review 3, K1). Tussen de stukken mag alleen witruimte en `--`-commentaar
+ *    staan, met minstens één regeleinde; een blokcommentaar telt daar niet mee.
+ */
+function vervolg(src, j) {
+  let k = j;
+  let regeleinde = false;
+  while (k < src.length) {
+    if (src[k] === '\n') regeleinde = true;
+    if (src.startsWith('--', k)) k = src.indexOf('\n', k) === -1 ? src.length : src.indexOf('\n', k);
+    else if (WIT.test(src[k] ?? '')) k += 1;
+    else break;
+  }
+  return regeleinde && src[k] === "'" ? k : null;
+}
+
+/** Een enkel-gequote tekst op `i`, met elk doorlopend stuk erbij, in dezelfde stand. */
+function naTekst(src, i, backslash) {
+  let eind = naQuote(src, i, "'", backslash);
+  let verder = eind === Number.POSITIVE_INFINITY ? null : vervolg(src, eind);
+  while (verder !== null) {
+    eind = naQuote(src, verder, "'", backslash);
+    verder = eind === Number.POSITIVE_INFINITY ? null : vervolg(src, eind);
+  }
+  return eind;
+}
+
 /** Het eind van een `$tag$ … $tag$`-literal op `i`, of `null`. */
 function naDollar(src, i) {
   const tag = opPositie(DOLLAR, src, i);
@@ -163,8 +205,8 @@ function lexeem(src, i) {
     return { soort: 'commentaar', eind: nl === -1 ? src.length : nl };
   }
   if (twee === '/*') return { soort: 'blok', eind: naBlok(src, i) };
-  if (/^[eE]'/.test(twee)) return { soort: 'tekst', eind: naQuote(src, i + 1, "'", true) };
-  if (c === "'") return { soort: 'tekst', eind: naQuote(src, i, "'", false) };
+  if (/^[eE]'/.test(twee)) return { soort: 'tekst', eind: naTekst(src, i + 1, true) };
+  if (c === "'") return { soort: 'tekst', eind: naTekst(src, i, false) };
   if (c === '"') return { soort: 'naam', eind: naQuote(src, i, '"', false) };
   const dollar = c === '$' ? naDollar(src, i) : null;
   if (dollar !== null) return { soort: 'tekst', eind: dollar };
@@ -515,7 +557,10 @@ function keurStatement(beeld, stmt) {
   }
   if (uit.length === 0 && noemtDefiner(stmt) && fout !== null) uit.push(`statement noemt definer: ${fout}`);
   if (stmt.code.some((lx) => lx.open)) uit.push('een tekst, naam of commentaar sluit niet — de lexer kan hier niet verder');
-  if (stmt.code.some((lx) => lx.soort === 'woord' && TEKSTSTAND.test(lx.tekst))) {
+  if (stmt.code.some((lx) => lx.soort === 'teken' && lx.tekst === '\\')) {
+    uit.push('een psql-metacommando (\\set, \\gexec, \\ir, \\!) — dat leest Postgres niet maar psql wel, en deze controle niet');
+  }
+  if (stmt.code.some((lx) => TEKSTSTAND.test(lx.tekst))) {
     uit.push('verandert hoe Postgres tekst leest (standard_conforming_strings) — dan klopt deze lexer niet meer');
   }
   return uit;

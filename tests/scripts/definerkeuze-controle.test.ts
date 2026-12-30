@@ -249,6 +249,35 @@ describe('wat de tweede security-review vond (30-12-2026)', () => {
   });
 });
 
+describe('wat de derde security-review vond (30-12-2026)', () => {
+  it('K1 — een E-tekst die over een regeleinde doorloopt, blijft in de E-stand', () => {
+    const bron = "select E'a'\n'\\' -- '; create function public.f1() returns int language sql security definer as $$select 1$$; --';\n";
+    expect(fouten(bron)).not.toEqual([]);
+  });
+
+  it('K1 — de lexer plakt doorlopende tekst aan elkaar, en niet zonder regeleinde of over een blokcommentaar', () => {
+    const soorten = (bron: string) => lees(bron).map((lx: { soort: string }) => lx.soort);
+    expect(soorten("select 'a'\n  -- tussendoor\n 'b';")).toEqual(['woord', 'tekst', 'teken']);
+    expect(soorten("select 'a' 'b';")).toEqual(['woord', 'tekst', 'tekst', 'teken']);
+    expect(soorten("select 'a'\n/* x */ 'b';")).toEqual(['woord', 'tekst', 'blok', 'tekst', 'teken']);
+  });
+
+  it('K2 — de tekststand als gequote naam of via set_config', () => {
+    expect(fouten('set "standard_conforming_strings" = off;\n')).toHaveLength(1);
+    expect(fouten("select set_config('standard_conforming_strings','off',false);\n")).toHaveLength(1);
+  });
+
+  it('K3 — een psql-metacommando is rood', () => {
+    expect(fouten('\\set k defi ner\ncreate function public.p1() returns int language sql security :k as $$select 1$$;\n')).not.toEqual([]);
+    expect(fouten("select 'select 1' \\gexec\n")).toHaveLength(1);
+    expect(fouten('\\ir ../buiten/x.sql\n')).toHaveLength(1);
+  });
+
+  it('een backslash in een tekst of naam is geen metacommando', () => {
+    expect(fouten("select E'a\\nb', '\\', \"a\\b\";\n")).toEqual([]);
+  });
+});
+
 describe('elke laag los, zonder de grove definer-toets ervoor', () => {
   // ⚠️ `noemtDefiner()` vangt de K-vormen hierboven al af. Deze toetsen voeden de laag
   //    eronder rechtstreeks, zodat een mutatie in die laag zélf rood wordt (CLAUDE.md,

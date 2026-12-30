@@ -164,6 +164,27 @@ staat.
 📏 Na de tweede ronde is het eindbeeld opnieuw regel voor regel gelijk aan de tegen
 productie geijkte lijst van 418.
 
+### De derde ronde
+
+De derde review speelde elk geval ook af op een echte Postgres 16 met
+`psql -v ON_ERROR_STOP=1 -f`, de route waarmee productie migraties krijgt, en las
+daarna `pg_proc.prosecdef`. Oordeel weer **blokkerend**, met een duidelijke grens:
+drie vormen zijn met een patroon te dichten en moesten vóór de merge dicht, de rest
+hoort bij de catalogus.
+
+| # | vorm | nu |
+| -- | -- | -- |
+| K1 | `E'a'`, een regeleinde, `'\' -- '; create function … security definer …; --'`: Postgres plakt doorlopende tekst aan elkaar en houdt het tweede stuk in de E-stand (`xqs`/`quotecontinue` in `scan.l`), de lexer zag commentaar | de lexer volgt de doorloop: witruimte en `--`-commentaar met minstens één regeleinde, daarna `'`, in dezelfde stand |
+| K2 | `set "standard_conforming_strings" = off` en `set_config('standard_conforming_strings', …)` | de tekststand wordt in elk lexeem gezocht, ook in een naam of tekst |
+| K3 | psql-metacommando's: `\set k defi ner` met `security :k`, `\gexec`, `\ir` naar een bestand buiten de map, en `\!` | elke `\` buiten een tekst of naam is rood; 📏 geen enkele bestaande migratie gebruikt er een |
+
+De vier routes zonder het woord (dynamische SQL met een escape binnen het woord,
+een aggregaat op een bestaande definer-functie, een extensie in `public` en een view
+zonder `security_invoker`) staan met het voorstel voor een catalogustoets als ER-rij
+van 30-12-2026 in `docs/ENGINEER-REVIEW.md`. 📏 De gevallenbestanden van de reviewer
+zijn daarna door de controle gehaald: K1 tot en met K3 rood, de vier routes zonder
+het woord groen, precies zoals die rij zegt.
+
 ## 6. IJking
 
 Elke grendel is apart gebroken, en steeds viel de toets om die die grendel draagt:
@@ -195,6 +216,12 @@ Elke grendel is apart gebroken, en steeds viel de toets om die die grendel draag
 | `set schema` niet afspelen | "het beeld speelt set schema af" |
 | een onbekend doel van een hernoeming niet melden | "faalt dicht" |
 | een eigenaarswissel niet melden | L2 |
+| geen doorlopende tekst | K1, beide toetsen |
+| doorloop zonder regeleinde toestaan | "niet zonder regeleinde" |
+| een blokcommentaar tussen de stukken toestaan | "of over een blokcommentaar" |
+| de tekststand alleen als woord zoeken | K2 |
+| metacommando's niet melden | K3 |
+| elke `\` melden, ook in tekst | "een backslash in een tekst of naam is geen metacommando" |
 
 ⚠️ **Vier mutaties bleven eerst groen**: de tekenklassen, de taglengte, de diepte en
 `set schema`. De grove regel ving hun gevallen al af, dus de laag eronder stond
@@ -216,8 +243,11 @@ Daarna is alles weer weggehaald.
   blijft werk voor de security-reviewer, die bij een nieuwe definer-functie toch al
   verplicht is (onwrikbare regel 19). De controle zorgt alleen dat het oordeel
   geveld en opgeschreven wordt.
-- **Dynamische SQL die het woord `definer` in stukken knipt** (`'defi' || 'ner'`,
-  `chr()`, of `format()` met de letters in de argumenten) ziet hij niet. Dat is met patronen
+- **Routes zonder het woord `definer` in één stuk** ziet hij niet: dynamische SQL met
+  een escape binnen het woord of in stukken geknipt, `decode()`, `chr()`, een
+  aggregaat op een bestaande definer-functie, een extensie in `public`, en een view
+  zonder `security_invoker`. Die horen bij een toets op de catalogus na het afspelen;
+  het voorstel staat in de ER-rij van 30-12-2026. Dat is met patronen
   niet te vangen. Het staat als ER-rij, met de voorwaarde waaronder het zwaarder
   wordt.
 - **Hij sluit QS8-181 niet.** De architectuurvraag of driekwart van het schema
