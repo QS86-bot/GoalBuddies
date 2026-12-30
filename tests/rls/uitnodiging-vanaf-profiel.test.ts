@@ -358,7 +358,7 @@ describe.skipIf(!beschikbaar)('K39 — uitnodigen vanaf een profiel', () => {
   );
 
   it(
-    'geeft voor niet vindbaar, onbestaand en geblokkeerd hetzelfde antwoord',
+    'geeft voor niet vindbaar, onbestaand en zelf geblokkeerd hetzelfde antwoord, en verraadt een blokkade van de ander niet',
     async () => {
       const { a, x, groep } = await paar('vind');
       const [stil, weert, geweerd] = await Promise.all([
@@ -368,12 +368,20 @@ describe.skipIf(!beschikbaar)('K39 — uitnodigen vanaf een profiel', () => {
       ]);
       blokkeer(weert, a);
       blokkeer(a, geweerd);
-      for (const ander of [stil.id, weert.id, geweerd.id, randomUUID()]) {
+      for (const ander of [stil.id, geweerd.id, randomUUID()]) {
         expect(await nodigUit(a, ander, groep.id)).toEqual({ ok: false, reason: 'not_available' });
         expect(await groepenVoor(a, ander)).toEqual([]);
       }
       expect(teller(a)).toBe('0');
       expect(await nodigUit(a, x.id, groep.id)).toEqual({ ok: true });
+
+      // ⚠️ QS8-1084 (0450): wie a blokkeerde, krijgt van a hetzelfde antwoord als elke vindbare vreemde. Anders leest
+      //    a aan `not_available` af dát hij geblokkeerd is. De vraag komt wel in de tabel, maar `weert` ziet haar
+      //    nooit (`groepsuitnodiging_geldig()` vindt de blokkade met a als actief lid), en a ziet zijn verzonden
+      //    vragen niet. Zelfde vorm als de test hieronder.
+      expect(await groepenVoor(a, weert.id)).toHaveLength(1);
+      expect(await nodigUit(a, weert.id, groep.id)).toEqual({ ok: true });
+      expect(await mijne(weert)).toEqual([]);
     },
     TEST_TIMEOUT,
   );

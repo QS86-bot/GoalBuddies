@@ -265,13 +265,15 @@ describe.runIf(rlsTestsConfigured)('de afspraak van een uitdaging melden (0398)'
     expect(await meld(bram, g, (await actief(bram, g)).id)).toEqual({ ok: false, reason: 'rate_limited' });
   });
 
-  it('houdt tekst en naam als de schrijver alleen de groep verlaat', async () => {
+  // ⚠️ Sinds 0449 (QS8-1082, besluit Quinten 24-12) zonder naam: een vertrokken schrijver heet "Een oud-lid". De tekst
+  //    blijft staan en blijft te melden (besluit 30-12). De hele belofte staat in uitdaging-vertrokken-starter-qs8-1082.
+  it('houdt de tekst, maar niet de naam, als de schrijver alleen de groep verlaat, en de afspraak blijft te melden', async () => {
     const g = await groep('Meld-vertrek');
     await start(anna, g);
     expect(await roep(anna, 'verlaat_groep', { p_group_id: g.id, p_bevestigd: true })).toMatchObject({ ok: true });
     const na = await actief(bram, g);
     expect(na.regels).toBe(TEKST);
-    expect(na.schrijver).toContain('meld-anna');
+    expect(na.schrijver).toBeNull();
     expect(await meld(bram, g, na.id)).toEqual({ ok: true });
   });
 

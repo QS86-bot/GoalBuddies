@@ -228,16 +228,21 @@ type GecorrigeerdeFuncties = Met<
      *    Een type dat `string` zegt, laat het beheerscherm `"null"` of een lege
      *    aanhaling tonen op de plek waar de aanleiding hoort te staan.
      *
-     *    De tien andere kolommen blijven niet-nullable en dat is gemeten:
+     *    De andere kolommen blijven niet-nullable en dat is gemeten:
      *    `id`, `group_id`, `subject_id`, `reden`, `status` en `created_at` zijn
-     *    `not null` op `reports`, `groepsnaam` en `onderwerp_naam` komen via een
-     *    gewone `join` uit `groups.name` en `profiles.display_name` (allebei
-     *    `not null`), en `meldingen_over_onderwerp` en `via_escalatie` zijn een
+     *    `not null` op `reports`, `groepsnaam` komt via een gewone `join` uit
+     *    `groups.name` (`not null`), en `meldingen_over_onderwerp` en `via_escalatie` zijn een
      *    `count(*)::integer` en een `not (…)`.
+     */
+    /**
+     * ⚠️ **QS8-1089 (0451): `onderwerp_naam` is `null` voor een onderwerp dat geen lid meer is.** De kolom is een
+     *    `case when exists (…) then p.display_name end` zonder `else`, en een `returns table`-kolom draagt geen
+     *    nullability: de generator kan dat niet zien. 📏 `profiles.display_name` zelf staat bovendien sinds 0447 op
+     *    `is_nullable = YES` (lid zonder naam), dus ook de gewone tak kan `null` geven.
      */
     openstaande_meldingen: MetRij<
       'openstaande_meldingen',
-      { toelichting: string | null; bericht_kopie: string | null }
+      { toelichting: string | null; bericht_kopie: string | null; onderwerp_naam: string | null }
     >;
     verzoekers_eerder_lid: MetRij<'verzoekers_eerder_lid', { op: string | null }>;
     zichtbare_reeksen_van_groep: MetRij<

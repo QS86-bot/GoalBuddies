@@ -47,6 +47,8 @@ vi.mock('@/modules/buddies', () => ({
   fetchOpenstaandeMeldingen: async () => MELDINGEN,
   handelMeldingAf: async () => ({ ok: true }),
   meldredenLabels: () => ({ spam: 'Spam' }),
+  // QS8-1089: de naam boven een melding komt uit de module; hier is niemand vertrokken.
+  onderwerpNaam: (m: { onderwerp_naam: string | null }) => m.onderwerp_naam ?? '',
 }));
 // De fotokiezer laadt expo-image-picker, en dat bestaat alleen in een app of browser.
 vi.mock('@/shared/kiezers', () => ({ kiesFoto: async () => ({ soort: 'afgebroken' }) }));

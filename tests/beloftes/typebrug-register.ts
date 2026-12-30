@@ -68,7 +68,13 @@ export interface Vondst {
 // Op 23-12-2026 geleegd (QS8-990): prompt E2 rolde 0367–0418 uit en `types:db` maakte alle bruggen overbodig.
 // Ronde 2 (0419–0431) staat sinds 23-12-2026 20:18 UTC op productie, ronde 3 (0432–0438) sinds 24-12-2026, batch
 // R4b (0439–0447) sinds 24-12-2026 avond; hun bruggen zijn weg.
-export const BRUGGEN: readonly Brug[] = [];
+export const BRUGGEN: readonly Brug[] = [
+  {
+    pad: 'src/modules/buddies/veiligheid.ts',
+    sleutel: 'onderwerp_vertrokken',
+    reden: 'migratie 0451 (QS8-1089) staat nog niet op productie',
+  },
+];
 
 /**
  * Kennen de typen deze sleutel?
