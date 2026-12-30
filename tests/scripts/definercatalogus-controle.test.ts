@@ -37,7 +37,8 @@ const groen: {
   view: { naam: string; definitie: string }[];
   rule: string[];
   schaduwtype: string[];
-} = { definer: [], aggregaat: [], extensie: [], view: registerviews, rule: [], schaduwtype: [] };
+  overerving: string[];
+} = { definer: [], aggregaat: [], extensie: [], view: registerviews, rule: [], schaduwtype: [], overerving: [] };
 const leeg = { tekst: [], steiger: [] };
 
 /** De definer-sleutels die `definerkeuze` uit één stuk SQL haalt. */
@@ -134,6 +135,11 @@ describe('wat rood moet worden', () => {
     expect(vergelijk({ ...groen, definer: uit.definer }, { tekst: ['shares_group_with_user(uuid)', 'is_group_member(uuid)'], steiger: [] })).toHaveLength(4);
   });
 
+  it('een tabel die erft of een partitie is (R4)', () => {
+    const uit = vergelijk({ ...groen, overerving: ['points_ledger erft van proef_alles'] }, leeg);
+    expect(uit).toEqual([expect.stringMatching(/^overerving points_ledger erft van proef_alles/)]);
+  });
+
   it('een opbouw met exitcode 0 maar zonder slotregel', () => {
     expect(beoordeelOpbouw({ code: 0, uitvoer: '→ steiger\n' }).stand).toBe('rood');
   });
@@ -175,13 +181,17 @@ describe('wat groen moet blijven', () => {
       view: [{ naam: 'public.v', definitie: 'abc' }],
       rule: [],
       schaduwtype: [],
+      overerving: [],
     });
   });
 });
 
 describe('de vraag en het beeld', () => {
-  it('vraagt elk van de zes soorten, op oid en zonder uitzondering voor extensieleden', () => {
-    for (const soort of ['definer', 'aggregaat', 'extensie', 'view', 'rule', 'schaduwtype']) expect(VRAAG).toContain(`'${soort}'`);
+  it('vraagt elk van de zeven soorten, op oid en zonder uitzondering voor extensieleden', () => {
+    for (const soort of ['definer', 'aggregaat', 'extensie', 'view', 'rule', 'schaduwtype', 'overerving']) expect(VRAAG).toContain(`'${soort}'`);
+    // ⚠️ R1 en R2: de rule op zijn eigen oid, en `_RETURN` alleen in de vorm van een view.
+    expect(VRAAG).toContain('r.oid >= 16384');
+    expect(VRAAG).toContain("r.ev_type = '1'");
     expect(VRAAG).toContain('security_invoker=true');
     // ⚠️ K3: op oid, niet op schemanaam, en zonder uitzondering voor extensieleden.
     expect(VRAAG).toContain('c.oid >= 16384');

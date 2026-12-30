@@ -290,8 +290,9 @@ deze controle uit de tekst afspeelt.
 | extensie | een extensie in `public` staat, of een object van een extensie in `public` |
 | dubbel | een sleutel meer dan eens voorkomt, in de catalogus of in het tekstbeeld |
 | view | een view of materialized view vanaf `FirstNormalObjectId` (oid 16384) als eigenaar leest en niet in `VIEWS_ALS_EIGENAAR` staat, of een andere definitie heeft dan het register, of een registerrij geen view meer heeft die als eigenaar leest |
-| rule | er een rule (anders dan `_RETURN`) op een eigen relatie staat |
-| schaduwtype | een eigen type de naam van een type in `pg_catalog` draagt |
+| rule | er een eigen rule staat die niet de `_RETURN` van een view is |
+| schaduwtype | een eigen type de naam (of de getoonde naam) van een type in `pg_catalog` draagt |
+| overerving | er een rij in `pg_inherits` staat met een eigen tabel als ouder of kind |
 | opbouw | de opbouw omvalt, of exitcode 0 geeft zonder slotregel |
 
 **Het tekstbeeld is de voorraad plus de sleutels.** De definers tot en met
@@ -354,6 +355,32 @@ een ander, terwijl `definerkeuze:controle` en deze controle allebei groen stonde
 
 📏 Elk van K1–K4 en M2 is daarna opnieuw nagespeeld met een tijdelijke migratie, en
 elk werd rood op de eigen grendel. De zes gevallen hierboven ook.
+
+**Ronde 2** vond nog vier paden. Ook die lazen de privé punten van een ander, en ook
+dan stonden beide controles groen:
+
+- **R1, een rule die in de catalogus tot `_RETURN` hernoemd is.** Dat lukte met
+  `update pg_catalog.pg_rewrite`. Nu is `_RETURN` alleen vrij in de vorm van een view
+  (`ev_type = '1'` op een view).
+- **R2, een rule op een tabel uit `initdb`** (`information_schema.sql_features`). Nu
+  telt de oid van de rule en niet die van de tabel.
+- **R4, overerving.** `alter table points_ledger inherit <ouder>`: wie de ouder leest,
+  krijgt de rijen van het kind onder de policies van de ouder. Nu is elke rij in
+  `pg_inherits` rood. 📏 Vandaag nul, lokaal en op productie.
+- **Laag: een schaduwtype onder de getoonde naam** (`public."integer"` tegen `int4`).
+  Nu wordt ook `format_type()` vergeleken. De multiset ving de botsing al.
+
+Alle drie staan als route in `tests/rls/definercatalogus-vraag.test.ts`. Zet je het
+filter van ronde 1 terug, dan wordt die toets rood.
+
+**R3 is niet gebouwd, en dat is gemeten.** Wie een bestaande view uit `initdb` vervangt
+(`create or replace view information_schema.…`), houdt de oude oid, en dan valt die
+view onder de grens van 16384. R1 en R2 vragen eveneens een superuser. 📏 **Op
+productie (30-12-2026, alleen lezen) is `postgres` geen superuser**
+(`rolsuper = false`), en `information_schema` is van `supabase_admin`. Daar kan geen
+van de drie. Lokaal en in CI draait de opbouw wél als superuser, en daarom zijn R1 en R2
+toch gedicht: dat kostte twee filterregels. Een nulmeting van alle views uit `initdb`
+hangt af van de minor-versie van Postgres, en daarom staat R3 als ER-rij.
 
 **Wat open blijft en als ER-rij staat:** een trigger die een bestaande
 definer-triggerfunctie aan een nieuwe tabel hangt (M1; 📏 Postgres toetst bij het

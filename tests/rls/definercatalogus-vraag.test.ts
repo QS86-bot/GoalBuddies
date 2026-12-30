@@ -116,6 +116,29 @@ describe.skipIf(!beschikbaar)('de vraag van definercatalogus:controle op de echt
   );
 
   it(
+    'ziet een rule die tot _RETURN hernoemd is, een rule op een tabel uit initdb, overerving en een geschaduwde typenaam (ronde 2)',
+    () => {
+      const uit = meldingenNa(
+        'create table public.ijk_lokaas2 (x text);\n' +
+          'create rule ijk_r as on insert to public.ijk_lokaas2 do instead select id::text from public.points_ledger;\n' +
+          "update pg_catalog.pg_rewrite set rulename = '_RETURN' where rulename = 'ijk_r';\n" +
+          'create rule ijk_r2 as on insert to information_schema.sql_features do instead select id::text from public.points_ledger;\n' +
+          'create table public.ijk_ouder (like public.points_ledger);\nalter table public.points_ledger inherit public.ijk_ouder;\n' +
+          'create domain public."integer" as text;',
+      );
+      expect(uit).toEqual(
+        expect.arrayContaining([
+          expect.stringMatching(/^rule _RETURN op public\.ijk_lokaas2/),
+          expect.stringMatching(/^rule ijk_r2 op information_schema\.sql_features/),
+          expect.stringMatching(/^overerving public\.points_ledger erft van public\.ijk_ouder/),
+          expect.stringMatching(/^type public\."integer" heeft de naam/),
+        ]),
+      );
+    },
+    TEST_TIMEOUT,
+  );
+
+  it(
     'ziet een aggregaat op een definer, een extensie in public en een veranderde registerview',
     () => {
       const uit = meldingenNa(

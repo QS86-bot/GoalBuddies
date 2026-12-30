@@ -131,6 +131,15 @@ const EIGEN_OID = 16384;
  *    `information_schema` een view maken, en een view die aan een extensie hangt, is
  *    nog steeds een view. Alles vanaf `FirstNormalObjectId` telt.
  *
+ * ⚠️⚠️ **Ronde 2 van de review (R1, R2, R4).** Een rule telt op de oid van de **rule**
+ *    en niet van de tabel, want een rule op een tabel uit `initdb` draait net zo goed
+ *    als eigenaar. En `_RETURN` is alleen vrij als hij de vorm van een view heeft
+ *    (`ev_type = '1'` op een view): een superuser kan een rule op een tabel in de
+ *    catalogus tot `_RETURN` hernoemen, en dan gaat hij nog steeds af. Overerving en
+ *    partities (`pg_inherits`) zijn rood: wie de ouder leest, krijgt de rijen van het
+ *    kind onder de policies van de ouder. 📏 Vandaag nul, lokaal en op productie.
+ *    Een `schaduwtype` vergelijkt ook met de getoonde naam (`integer` voor `int4`).
+ *
  * ⚠️ Postgres bewaart `security_invoker` zoals hij geschreven is (`on`, `1`, `yes`,
  *    `t`; alleen `TRUE` wordt `true`). 📏 Nagemeten op Postgres 16. Een spelling buiten
  *    de lijst hieronder telt dus als "leest als eigenaar": dat faalt dicht.
@@ -166,12 +175,19 @@ select json_build_array('view', n.nspname || '.' || c.relname, md5(pg_get_viewde
 union all
 select json_build_array('rule', r.rulename || ' op ' || c.oid::regclass::text)
   from pg_rewrite r join pg_class c on c.oid = r.ev_class
- where c.oid >= ${EIGEN_OID} and r.rulename <> '_RETURN'
+ where r.oid >= ${EIGEN_OID}
+   and not (r.rulename = '_RETURN' and r.ev_type = '1' and c.relkind in ('v', 'm'))
 union all
 select json_build_array('schaduwtype', t.oid::regtype::text)
   from pg_type t
  where t.oid >= ${EIGEN_OID}
-   and exists (select 1 from pg_type s where s.typnamespace = 'pg_catalog'::regnamespace and s.typname = t.typname)
+   and exists (select 1 from pg_type s
+                where s.typnamespace = 'pg_catalog'::regnamespace
+                  and (s.typname = t.typname or format_type(s.oid, null) = t.typname))
+union all
+select json_build_array('overerving', i.inhrelid::regclass::text || ' erft van ' || i.inhparent::regclass::text)
+  from pg_inherits i
+ where i.inhrelid >= ${EIGEN_OID} or i.inhparent >= ${EIGEN_OID}
 ) as bevinding
 `;
 
@@ -189,11 +205,11 @@ export function sleutelUitCatalogus(schema, naam, typen) {
   return `${voor}${naam}(${typen.map(typeUitCatalogus).join(', ')})`;
 }
 
-const SOORTEN = ['definer', 'aggregaat', 'extensie', 'view', 'rule', 'schaduwtype'];
+const SOORTEN = ['definer', 'aggregaat', 'extensie', 'view', 'rule', 'schaduwtype', 'overerving'];
 
 /**
  * @typedef {{definer: string[], aggregaat: string[], extensie: string[],
- *   view: {naam: string, definitie: string}[], rule: string[], schaduwtype: string[]}} Catalogus
+ *   view: {naam: string, definitie: string}[], rule: string[], schaduwtype: string[], overerving: string[]}} Catalogus
  */
 
 /**
@@ -206,7 +222,7 @@ const SOORTEN = ['definer', 'aggregaat', 'extensie', 'view', 'rule', 'schaduwtyp
  */
 export function ontleed(uitvoer) {
   /** @type {Catalogus} */
-  const uit = { definer: [], aggregaat: [], extensie: [], view: [], rule: [], schaduwtype: [] };
+  const uit = { definer: [], aggregaat: [], extensie: [], view: [], rule: [], schaduwtype: [], overerving: [] };
   for (const rij of JSON.parse(String(uitvoer).trim() || '[]')) {
     const [soort, ...rest] = rij;
     if (!SOORTEN.includes(soort)) throw new Error(`onbekende soort in de catalogusuitvoer: ${JSON.stringify(rij)}`);
@@ -276,6 +292,7 @@ export function vergelijk(catalogus, { tekst, steiger, views = VIEWS_ALS_EIGENAA
     ...catalogus.aggregaat.map((a) => `aggregaat ${a}, een SECURITY DEFINER-functie`),
     ...catalogus.extensie.map((e) => `extensie in public — ${e}`),
     ...catalogus.rule.map((r) => `rule ${r}: een rule voert zijn acties uit met de rechten van de eigenaar van de tabel`),
+    ...catalogus.overerving.map((o) => `overerving ${o}: de ouder leest de rijen van het kind onder zijn eigen policies`),
     ...catalogus.schaduwtype.map((t) => `type ${t} heeft de naam van een ingebouwd type — dan vallen twee handtekeningen samen`),
     ...viewMeldingen(catalogus.view, views),
   ];
@@ -305,7 +322,7 @@ function draai(commando, args, env) {
   }
 }
 
-const LEEST = 'Deze controle speelt de migraties af op een lege database en leest daarna `pg_proc`,\n`pg_aggregate`, `pg_depend`, `pg_class`, `pg_rewrite` en `pg_type`. Zonder server kan dat niet.';
+const LEEST = 'Deze controle speelt de migraties af op een lege database en leest daarna `pg_proc`,\n`pg_aggregate`, `pg_depend`, `pg_class`, `pg_rewrite`, `pg_type` en `pg_inherits`. Zonder server kan dat niet.';
 
 /** Bouwt de database op en leest de catalogus; `null` met een melding als dat niet lukt. */
 function meet() {
@@ -340,7 +357,7 @@ function hoofd() {
   console.log(
     `definercatalogus-controle: ${meting.aantal} migraties afgespeeld; ${meting.catalogus.definer.length} definer-routines in de ` +
       `catalogus, elk één keer en precies het tekstbeeld (${verwacht.tekst.length}) plus de steiger (${verwacht.steiger.length}); ` +
-      `geen aggregaat op een definer, geen extensie in public, geen rule, geen schaduwtype; ${meting.catalogus.view.length} views als eigenaar, alle in het register met hun definitie.`,
+      `geen aggregaat op een definer, geen extensie in public, geen rule, geen schaduwtype, geen overerving; ${meting.catalogus.view.length} views als eigenaar, alle in het register met hun definitie.`,
   );
   return 0;
 }
