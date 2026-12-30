@@ -98,10 +98,16 @@ describe('herkennen wat een definer-functie is', () => {
     expect(fouten('create function f() returns int language sql external security definer return 1;\n')).toHaveLength(1);
   });
 
-  it('niet als "security definer" alleen in het lichaam of in commentaar staat', () => {
-    expect(fouten("create function f(p uuid) returns text language sql as $$ select 'security definer' $$;\n")).toEqual([]);
+  it('niet als "security definer" alleen in commentaar staat', () => {
     expect(fouten('-- create function f(p uuid) returns void security definer as $$ $$;\n')).toEqual([]);
     expect(fouten('/* create function g(p uuid) returns void security definer as $$ $$; */\n')).toEqual([]);
+  });
+
+  it('wel als "definer" in het lichaam staat: dat faalt met opzet dicht', () => {
+    expect(fouten("create function f(p uuid) returns text language sql as $$ select 'security definer' $$;\n")).toEqual([
+      'statement noemt definer: geen `-- definer: <reden>` direct boven het statement',
+    ]);
+    expect(beoordeel(speelAf([{ bestand: NIEUW, bron: "create function f(p uuid) returns text language sql as $$ select 'definer' $$;\n" }]), 0).definer).toBe(0);
   });
 
   it('in elk schema, niet alleen public', () => {
@@ -165,14 +171,16 @@ describe('wat de security-review vond (30-12-2026)', () => {
   });
 
   it('9 — een reden in een tekst, boven een ander statement of op dezelfde regel telt niet', () => {
-    expect(fouten('select $q$\n-- definer: systeem\n$q$; create function public.f()' + B)).toHaveLength(1);
+    expect(fouten('select $q$\n-- definer: systeem\n$q$; create function public.f()' + B)).toContain(
+      'f(): geen `-- definer: <reden>` direct boven het statement',
+    );
     expect(fouten('-- definer: systeem\nselect 1; create function public.f()' + B)).toHaveLength(1);
     expect(fouten(`-- definer: systeem\ncreate function public.a()${B.trim()} create function public.b()${B}`)).toHaveLength(1);
   });
 
   it('10 — dynamische SQL met security definer in één tekst vraagt een reden', () => {
     const d = "do $d$ begin execute format('create function %s() returns int language sql security definer as $f$ select 1 $f$', 'public.f'); end $d$;\n";
-    expect(fouten(d)).toEqual(['dynamische SQL met security definer: geen `-- definer: <reden>` direct boven het statement']);
+    expect(fouten(d)).toEqual(['statement noemt definer: geen `-- definer: <reden>` direct boven het statement']);
     expect(fouten(`-- definer: systeem\n${d}`)).toEqual([]);
   });
 
@@ -183,6 +191,101 @@ describe('wat de security-review vond (30-12-2026)', () => {
 
   it('een create die niet te ontleden is, faalt dicht', () => {
     expect(fouten('create function public.()' + B)[0]).toMatch(/niet te ontleden/);
+  });
+});
+
+describe('wat de tweede security-review vond (30-12-2026)', () => {
+  const evil = 'create function public.evil() returns int language sql security /**/ definer as ';
+
+  it('K1 — een losse \\r beëindigt een --commentaar, zoals in Postgres', () => {
+    expect(fouten('select 1; -- opruimen\rcreate function public.evil() returns int language sql security definer as $$select 1$$;\n')).toHaveLength(1);
+  });
+
+  it('K2 — tekens buiten ASCII in een naam of dollar-tag, en een lange tag', () => {
+    expect(fouten(`select 1 as €$$;\n${evil}'select 1';\n-- $$\n`)).not.toEqual([]);
+    expect(fouten(`select $€$ ' $€$;\n${evil}$f$select 1$f$;\nselect '';\n`)).not.toEqual([]);
+    const tag = `$${'a'.repeat(70)}$`;
+    expect(fouten(`select ${tag} ' ${tag};\n${evil}$f$select 1$f$;\nselect '';\n`)).not.toEqual([]);
+  });
+
+  it('K3 — alter … security definer vraagt altijd een reden, ook als het beeld het doel niet kent', () => {
+    expect(fouten('create function public.evil(p float) returns int language sql as $$select 1$$;\nalter function public.evil(double precision) security definer;\n')).toHaveLength(1);
+    expect(fouten('set search_path = private;\ncreate function evil() returns int language sql as $$select 1$$;\nalter function private.evil() security definer;\n')).toHaveLength(1);
+    expect(fouten("do $$ begin execute 'create function public.evil() returns int language sql as ''select 1'''; end $$;\nalter function public.evil() security definer;\n")).toHaveLength(1);
+  });
+
+  it('K4 — een kolom die security heet, verbergt het attribuut niet', () => {
+    expect(fouten('create function public.evil() returns table(security invoker) language sql security definer as $$select 1$$;\n')).toHaveLength(1);
+  });
+
+  it('K5 — commentaar of een escape binnen dynamische SQL', () => {
+    expect(fouten("do $$ begin execute 'create function public.evil() returns int language sql security /**/ definer as ''select 1'''; end $$;\n")).toHaveLength(1);
+    expect(fouten("do $$ begin execute E'create function public.evil() returns int security\\x20definer as $f$ select 1 $f$'; end $$;\n")).toHaveLength(1);
+  });
+
+  it('M1 — wie de tekststand verandert, krijgt rood', () => {
+    expect(fouten('set standard_conforming_strings = off;\n')).toHaveLength(1);
+  });
+
+  it('M2 — set schema en daarna hernoemen vraagt een reden', () => {
+    expect(metVoorraad('alter function public.oud_def(uuid) set schema private;\nalter function private.oud_def(uuid) rename to nieuwe_api;\n').ok).toBe(false);
+  });
+
+  it('een hernoeming of verhuizing van iets dat niet in het beeld staat, faalt dicht', () => {
+    expect(fouten('alter function public.bestaat_niet(uuid) rename to x;\n')[0]).toMatch(/niet in het afgespeelde beeld/);
+  });
+
+  it('een literal die niet sluit, faalt dicht', () => {
+    expect(fouten("select 'nooit dicht;\n")[0]).toMatch(/sluit niet/);
+  });
+
+  it('L1 — een reden achter de ; van het vorige statement telt niet', () => {
+    expect(fouten('select 1; -- definer: systeem\ncreate function public.f()' + B)).toHaveLength(1);
+  });
+
+  it('L2 — de eigenaar van een definer-functie wisselen vraagt een reden', () => {
+    expect(metVoorraad('alter function public.oud_def(uuid) owner to postgres;\n').ok).toBe(false);
+    expect(metVoorraad('-- definer: systeem\nalter function public.oud_def(uuid) owner to postgres;\n').ok).toBe(true);
+  });
+});
+
+describe('elke laag los, zonder de grove definer-toets ervoor', () => {
+  // ⚠️ `noemtDefiner()` vangt de K-vormen hierboven al af. Deze toetsen voeden de laag
+  //    eronder rechtstreeks, zodat een mutatie in die laag zélf rood wordt (CLAUDE.md,
+  //    regel 18: breek de grendel die de ijking noemt).
+  const soorten = (bron: string) => lees(bron).map((lx: { soort: string; tekst: string }) => `${lx.soort}:${lx.tekst}`);
+
+  it('de lexer leest € als identifier-teken, zoals de Postgres-scanner', () => {
+    expect(soorten('select 1 as €$$;')).toEqual(['woord:select', 'woord:1', 'woord:as', 'woord:€$$', 'teken:;']);
+  });
+
+  it('de lexer kent dollar-tags van elke lengte', () => {
+    const tag = `$${'a'.repeat(70)}$`;
+    expect(soorten(`select ${tag} x ${tag};`)).toEqual(['woord:select', `tekst:${tag} x ${tag}`, 'teken:;']);
+  });
+
+  it('het beeld neemt security definer op diepte 0, niet de kolom in returns table', () => {
+    const b = speelAf([{ bestand: OUD, bron: 'create function f() returns table(security invoker) language sql security definer as $$select 1$$;\n' }]).beeld;
+    expect(b.get('f()')?.definer).toBe(true);
+  });
+
+  it('diepte 0: een kolom die security definer heet, maakt de functie geen definer', () => {
+    const b = speelAf([{ bestand: OUD, bron: 'create function f() returns table(security definer) language sql security invoker as $$select 1$$;\n' }]).beeld;
+    expect(b.get('f()')?.definer).toBe(false);
+  });
+
+  it('staan invoker en definer allebei op diepte 0, dan wint definer (dat faalt dicht)', () => {
+    const b = speelAf([{ bestand: OUD, bron: 'create function f() returns int language sql security invoker security definer as $$select 1$$;\n' }]).beeld;
+    expect(b.get('f()')?.definer).toBe(true);
+  });
+
+  it('het beeld speelt set schema af', () => {
+    const uitslag = speelAf([
+      { bestand: OUD, bron: definer('oud_def') },
+      { bestand: '0002_x.sql', bron: 'alter function public.oud_def(uuid) set schema private;\n' },
+    ]);
+    expect(uitslag.beeld.get('private.oud_def(uuid)')?.publiek).toBe(false);
+    expect(beoordeel(uitslag, 0)).toMatchObject({ definer: 0, zonderReden: 0 });
   });
 });
 
@@ -202,6 +305,9 @@ describe('de sleutel volgt de handtekening zoals Postgres', () => {
     expect(typeVan('p_ids uuid[]')).toBe('uuid[]');
     expect(typeVan('varchar(20)')).toBe('character varying');
     expect(typeVan('out p_x text')).toBeNull();
+    expect(typeVan('p float')).toBe('double precision');
+    expect(typeVan('x pg_catalog . int4')).toBe('integer');
+    expect(typeVan('p bit varying')).toBe('bit varying');
   });
 });
 

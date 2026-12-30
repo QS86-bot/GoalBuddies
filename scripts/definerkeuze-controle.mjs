@@ -22,6 +22,15 @@
  *
  *    met een `<reden>` uit `REDENEN`. Dat geldt in elk schema.
  *
+ * ⚠️⚠️ **De hoofdgrendel is grof, en dat is met opzet (security-review 2).** Elk
+ *    statement in een nieuwe migratie dat het woord `definer` ergens buiten
+ *    commentaar noemt (als woord, als naam of in een tekst), vraagt een reden. Dat
+ *    hangt niet af van het afgespeelde beeld, en daarom ook niet van of de lexer een
+ *    typespelling, een `search_path` of een `execute` goed begrijpt. Het afspelen
+ *    eronder bepaalt alleen de ratel, en wat een hernoeming, verhuizing of
+ *    eigenaarswissel van een definer-routine is. Wie het woord in stukken knipt
+ *    (`'defi' || 'ner'`), ziet hij niet; dat staat als ER-rij.
+ *
  * ⚠️⚠️ **Een eigen lexer, en dat is gemeten en geen gemak.** De eerste versie
  *    matchte reguliere expressies op de ruwe bron en knipte met de gedeelde
  *    SQL-knip. 📏 De security-review van 30-12-2026 liet zeven vormen groen
@@ -91,10 +100,22 @@ export const REDENEN = Object.freeze({
 
 const ROUTINE = new Set(['function', 'procedure', 'routine']);
 const REDENREGEL = /^--\s*definer:\s*([\w-]+)/i;
-const DYNAMISCH = /\b(?:create|alter)\b[\s\S]*\b(?:function|procedure|routine)\b[\s\S]*\bsecurity\s+definer\b/i;
-const WOORD = /^[\p{L}_][\p{L}\p{N}_$]*/u;
-const GETAL = /^\p{N}[\p{N}.]*/u;
-const DOLLAR = /^\$(?:[\p{L}_][\p{L}\p{N}_]*)?\$/u;
+// ⚠️ De tekenklassen van de Postgres-scanner (scan.l), niet die van Unicode: elke byte vanaf
+//    0x80 is een identifier-teken, en witruimte is alleen deze zes. 📏 Met `\p{L}` en `\s`
+//    liet `select 1 as €$$;` de lexer een dollar-tekst openen die Postgres niet ziet
+//    (security-review 2, K2).
+const WOORD = /[A-Za-z_\u0080-\u{10FFFF}][A-Za-z0-9_$\u0080-\u{10FFFF}]*/uy;
+const GETAL = /[0-9][0-9.]*/y;
+const DOLLAR = /\$(?:[A-Za-z_\u0080-\u{10FFFF}][A-Za-z0-9_\u0080-\u{10FFFF}]*)?\$/uy;
+const WIT = /[ \t\n\r\f\v]/;
+/** Een migratie die dit noemt, verandert hoe Postgres een `\` in tekst leest. */
+const TEKSTSTAND = /^(standard_conforming_strings|backslash_quote|escape_string_warning)$/i;
+
+/** Een sticky expressie op positie `i`, of `undefined`. */
+function opPositie(re, src, i) {
+  re.lastIndex = i;
+  return re.exec(src)?.[0];
+}
 
 // ── De lexer ──────────────────────────────────────────────────────────────
 
@@ -109,7 +130,7 @@ function naBlok(src, i) {
     j += stap === 0 ? 1 : 2;
     if (diepte === 0) return j;
   }
-  return src.length;
+  return Number.POSITIVE_INFINITY;
 }
 
 /** Het eind van tekst tussen `teken`, met verdubbeling als escape en desgewenst ook `\`. */
@@ -121,22 +142,22 @@ function naQuote(src, i, teken, backslash) {
     else if (src[j] === teken) return j + 1;
     else j += 1;
   }
-  return src.length;
+  return Number.POSITIVE_INFINITY;
 }
 
 /** Het eind van een `$tag$ … $tag$`-literal op `i`, of `null`. */
 function naDollar(src, i) {
-  const tag = DOLLAR.exec(src.slice(i, i + 64))?.[0];
+  const tag = opPositie(DOLLAR, src, i);
   if (tag === undefined) return null;
   const dicht = src.indexOf(tag, i + tag.length);
-  return dicht === -1 ? src.length : dicht + tag.length;
+  return dicht === -1 ? Number.POSITIVE_INFINITY : dicht + tag.length;
 }
 
 /** Eén lexeem op `i`: `{ soort, eind }`. Witruimte heeft soort `wit`. */
 function lexeem(src, i) {
   const c = src[i] ?? '';
   const twee = src.slice(i, i + 2);
-  if (/\s/.test(c)) return { soort: 'wit', eind: i + 1 };
+  if (WIT.test(c)) return { soort: 'wit', eind: i + 1 };
   if (twee === '--') {
     const nl = src.indexOf('\n', i);
     return { soort: 'commentaar', eind: nl === -1 ? src.length : nl };
@@ -147,27 +168,38 @@ function lexeem(src, i) {
   if (c === '"') return { soort: 'naam', eind: naQuote(src, i, '"', false) };
   const dollar = c === '$' ? naDollar(src, i) : null;
   if (dollar !== null) return { soort: 'tekst', eind: dollar };
-  const woord = WOORD.exec(src.slice(i, i + 256))?.[0] ?? GETAL.exec(src.slice(i, i + 64))?.[0];
+  const woord = opPositie(WOORD, src, i) ?? opPositie(GETAL, src, i);
   if (woord !== undefined) return { soort: 'woord', eind: i + woord.length };
   return { soort: 'teken', eind: i + 1 };
 }
 
+/** Regeleinden zoals Postgres ze ziet: ook een losse `\r` beëindigt een `--`-commentaar (K1). */
+export function metLf(bron) {
+  return String(bron).replace(/\r\n?/g, '\n');
+}
+
 /**
  * De bron als lexemen, zonder witruimte. Commentaar blijft erin, met zijn regels,
- * zodat een statement het blok erboven kan lezen.
+ * zodat een statement het blok erboven kan lezen. Een literal of commentaar dat
+ * niet sluit, draagt `open: true`; `eigenRegel` zegt of er op die regel niets vóór staat.
  */
 export function lees(bron) {
-  const src = String(bron).replace(/\r\n/g, '\n');
+  const src = metLf(bron);
   const uit = [];
   let i = 0;
   let regel = 1;
+  let laatsteRegel = 0;
   while (i < src.length) {
     const { soort, eind } = lexeem(src, i);
-    const tekst = src.slice(i, Math.max(eind, i + 1));
+    const open = eind === Number.POSITIVE_INFINITY;
+    const tekst = src.slice(i, open ? src.length : Math.max(eind, i + 1));
     const regels = (tekst.match(/\n/g) ?? []).length;
-    if (soort !== 'wit') uit.push({ soort, tekst, regel, totRegel: regel + regels });
+    if (soort !== 'wit') {
+      uit.push({ soort, tekst, regel, totRegel: regel + regels, open, eigenRegel: laatsteRegel !== regel });
+      laatsteRegel = regel + regels;
+    }
     regel += regels;
-    i = Math.max(eind, i + 1);
+    i = open ? src.length : Math.max(eind, i + 1);
   }
   return uit;
 }
@@ -197,7 +229,7 @@ export function redenVan(stmt) {
   let verwacht = (stmt.code[0]?.regel ?? 0) - 1;
   for (let k = stmt.voor.length - 1; k >= 0; k -= 1) {
     const lx = stmt.voor[k];
-    if (lx === undefined || lx.totRegel !== verwacht || lx.soort !== 'commentaar') return null;
+    if (lx === undefined || lx.totRegel !== verwacht || lx.soort !== 'commentaar' || !lx.eigenRegel) return null;
     const m = REDENREGEL.exec(lx.tekst);
     if (m !== null) return (m[1] ?? '').toLowerCase();
     verwacht = lx.regel - 1;
@@ -219,8 +251,11 @@ const ALIAS = Object.freeze({
   float8: 'double precision',
   float4: 'real',
   decimal: 'numeric',
+  float: 'double precision',
+  varbit: 'bit varying',
+  char: 'character',
 });
-const MEERWOORDIG = /^(double precision|character varying|timestamp with(out)? time zone|time with(out)? time zone)$/;
+const MEERWOORDIG = /^(double precision|character varying|bit varying|timestamp with(out)? time zone|time with(out)? time zone)$/;
 
 /** Een identifier als tekst: kleine letters, of letterlijk als hij gequote is. */
 function ident(lx) {
@@ -263,7 +298,7 @@ function splitBoven(lexemen) {
 /** Het type van één parameter als tekst, of `null` voor een `out`-parameter. */
 export function typeVan(parameter) {
   const zonderDefault = parameter.replace(/\s+default\s+[\s\S]*$/i, '').replace(/\s*=[\s\S]*$/, '');
-  const woorden = zonderDefault.toLowerCase().replace(/"/g, '').split(/\s+/).filter(Boolean);
+  const woorden = zonderDefault.toLowerCase().replace(/"/g, '').replace(/\s*\.\s*/g, '.').replace(/\bpg_catalog\./g, '').split(/\s+/).filter(Boolean);
   if (woorden[0] === 'out') return null;
   if (['in', 'inout', 'variadic'].includes(woorden[0] ?? '')) woorden.shift();
   const geheel = woorden.join(' ');
@@ -294,13 +329,23 @@ export function sleutel(naam, parameterLexemen) {
 
 const woordOp = (code, k) => (code[k]?.soort === 'woord' ? (code[k]?.tekst.toLowerCase() ?? '') : '');
 
-/** `definer` of `invoker` als het woordpaar `security …` ergens na positie `k` staat, anders `null`. */
+/**
+ * `definer` of `invoker` voor het woordpaar `security …` op haakjesdiepte 0 na positie `k`,
+ * anders `null`. Staat `security definer` er ergens, dan wint die (dat faalt dicht).
+ *
+ * ⚠️ Diepte 0, omdat `returns table(security invoker)` een kolom `security` van type
+ *    `invoker` is en geen attribuut (security-review 2, K4).
+ */
 function beveiligingNa(code, k) {
+  let diepte = 0;
+  let gevonden = null;
   for (let j = k; j < code.length - 1; j += 1) {
-    const volgend = woordOp(code, j + 1);
-    if (woordOp(code, j) === 'security' && (volgend === 'definer' || volgend === 'invoker')) return volgend;
+    diepte += code[j]?.tekst === '(' ? 1 : code[j]?.tekst === ')' ? -1 : 0;
+    const paar = diepte === 0 && woordOp(code, j) === 'security' ? woordOp(code, j + 1) : '';
+    if (paar === 'definer') return 'definer';
+    if (paar === 'invoker') gevonden = 'invoker';
   }
-  return null;
+  return gevonden;
 }
 
 // ── Statements naar stappen ──────────────────────────────────────────────
@@ -330,12 +375,15 @@ function alterStap(code) {
   const metHaakjes = code[naam.k]?.tekst === '(';
   const rest = metHaakjes ? sluit(code, naam.k) + 1 : naam.k;
   const hernoem = woordOp(code, rest) === 'rename' && woordOp(code, rest + 1) === 'to' ? ident(code[rest + 2]) : null;
+  const verhuis = woordOp(code, rest) === 'set' && woordOp(code, rest + 1) === 'schema' ? ident(code[rest + 2]) : null;
   return {
     soort: 'alter',
     prefix: sleutel(naam, []).replace(/\(\)$/, ''),
     sleutel: metHaakjes ? sleutel(naam, code.slice(naam.k + 1, rest - 1)) : null,
     beveiliging: beveiligingNa(code, rest),
     hernoem,
+    verhuis,
+    eigenaar: woordOp(code, rest) === 'owner' && woordOp(code, rest + 1) === 'to',
   };
 }
 
@@ -352,16 +400,30 @@ function dropStappen(code) {
   });
 }
 
-/** De stappen van één statement, en of er dynamische definer-SQL in een tekst staat. */
+/** De stappen van één statement. */
 export function stappenVan(stmt) {
   const code = stmt.code;
   const eerste = woordOp(code, 0);
-  const dynamisch = code.some((lx) => lx.soort === 'tekst' && DYNAMISCH.test(lx.tekst));
   let stappen = [];
   if (eerste === 'create') stappen = [createStap(code)];
   else if (eerste === 'alter') stappen = [alterStap(code)];
   else if (eerste === 'drop') stappen = dropStappen(code);
-  return { stappen: stappen.filter((s) => s !== null), dynamisch };
+  return stappen.filter((s) => s !== null);
+}
+
+/**
+ * Noemt dit statement `definer` ergens buiten commentaar: als woord, als naam of in een tekst?
+ *
+ * ⚠️⚠️ **Dit is de hoofdgrendel, en hij is met opzet grof.** De tweede security-review vond
+ *    vijf manieren om een `alter … security definer` of een `create` langs het afspelen te
+ *    krijgen: een andere spelling van een type, `search_path`, een routine die via `execute`
+ *    ontstond, een kolom die `security` heet, en `security /**\/ definer` in een tekst.
+ *    Allemaal varianten van "het beeld klopt niet". Deze toets hangt niet van het beeld af:
+ *    staat het woord er, dan vraagt het statement een reden. Aan elkaar geplakte tekst
+ *    (`'defi' || 'ner'`) blijft erbuiten; dat staat als ER-rij.
+ */
+export function noemtDefiner(stmt) {
+  return stmt.code.some((lx) => /definer/i.test(lx.tekst));
 }
 
 // ── Afspelen ─────────────────────────────────────────────────────────────
@@ -379,17 +441,40 @@ function hernoemd(k, nieuw) {
   return `${k.slice(0, punt + 1)}${nieuw}${k.slice(haakje)}`;
 }
 
-/** Past een `alter` toe en zegt of die een routine definer maakt of een definer-routine hernoemt. */
+/** De sleutel na `set schema`: zelfde naam en handtekening, ander schema. */
+function verhuisd(k, schema) {
+  const haakje = k.indexOf('(');
+  const naam = k.slice(k.lastIndexOf('.', haakje) + 1);
+  return schema === 'public' ? naam : `${schema}.${naam}`;
+}
+
+/** De nieuwe sleutel en het nieuwe record na een `alter`. */
+function naAlter(k, f, stap) {
+  const nieuw = { ...f };
+  if (stap.beveiliging !== null) nieuw.definer = stap.beveiliging === 'definer';
+  if (stap.verhuis !== null) nieuw.publiek = stap.verhuis === 'public';
+  const sleutelNa = stap.hernoem !== null ? hernoemd(k, stap.hernoem) : stap.verhuis !== null ? verhuisd(k, stap.verhuis) : k;
+  return { sleutelNa, nieuw };
+}
+
+/**
+ * Past een `alter` toe. Geeft `true` als hij een definer-routine raakt op een manier die een
+ * reden vraagt (definer maken, hernoemen, verhuizen, eigenaar wisselen), en `null` als hij een
+ * hernoeming of verhuizing is van iets dat niet in het beeld staat: dan klopt het beeld niet,
+ * en dat faalt dicht.
+ */
 function pasAlterToe(beeld, stap) {
-  let maaktDefiner = false;
-  for (const k of doelen(beeld, stap)) {
-    const f = { ...beeld.get(k) };
-    if (stap.beveiliging !== null) f.definer = stap.beveiliging === 'definer';
-    maaktDefiner = maaktDefiner || (f.definer && (stap.beveiliging === 'definer' || stap.hernoem !== null));
+  const raakt = doelen(beeld, stap);
+  const verplaatst = stap.hernoem !== null || stap.verhuis !== null;
+  if (raakt.length === 0) return verplaatst || stap.eigenaar ? null : false;
+  let vraagt = false;
+  for (const k of raakt) {
+    const { sleutelNa, nieuw } = naAlter(k, beeld.get(k), stap);
+    vraagt = vraagt || (nieuw.definer && (stap.beveiliging === 'definer' || verplaatst || stap.eigenaar));
     beeld.delete(k);
-    beeld.set(stap.hernoem === null ? k : hernoemd(k, stap.hernoem), f);
+    beeld.set(sleutelNa, nieuw);
   }
-  return maaktDefiner;
+  return vraagt;
 }
 
 /**
@@ -415,23 +500,30 @@ export function keurReden(reden) {
   return null;
 }
 
+const ONLEESBAAR = 'is niet te ontleden of raakt iets dat niet in het afgespeelde beeld staat';
+
 /** Wat er mis is aan één statement in een nieuwe migratie, als meldingen. */
 function keurStatement(beeld, stmt) {
   const reden = redenVan(stmt);
   const fout = keurReden(reden);
-  const { stappen, dynamisch } = stappenVan(stmt);
   const uit = [];
-  for (const stap of stappen) {
-    if (stap.soort === 'onleesbaar') uit.push(`\`${stap.wat}\` is niet te ontleden — schrijf de naam en de haakjes uit`);
-    else if (pasToe(beeld, stap, reden) && fout !== null) uit.push(`${stap.sleutel ?? stap.prefix}: ${fout}`);
+  for (const stap of stappenVan(stmt)) {
+    const vraagt = stap.soort === 'onleesbaar' ? null : pasToe(beeld, stap, reden);
+    const wie = stap.sleutel ?? stap.prefix ?? stap.wat;
+    if (vraagt === null) uit.push(`\`${wie}\` ${ONLEESBAAR} — schrijf de naam en de haakjes uit`);
+    else if (vraagt && fout !== null) uit.push(`${wie}: ${fout}`);
   }
-  if (dynamisch && fout !== null) uit.push(`dynamische SQL met security definer: ${fout}`);
+  if (uit.length === 0 && noemtDefiner(stmt) && fout !== null) uit.push(`statement noemt definer: ${fout}`);
+  if (stmt.code.some((lx) => lx.open)) uit.push('een tekst, naam of commentaar sluit niet — de lexer kan hier niet verder');
+  if (stmt.code.some((lx) => lx.soort === 'woord' && TEKSTSTAND.test(lx.tekst))) {
+    uit.push('verandert hoe Postgres tekst leest (standard_conforming_strings) — dan klopt deze lexer niet meer');
+  }
   return uit;
 }
 
 /** Een statement uit een oude migratie: toepassen, nooit keuren. */
 function speelOud(beeld, stmt) {
-  for (const stap of stappenVan(stmt).stappen) pasToe(beeld, stap, null);
+  for (const stap of stappenVan(stmt)) pasToe(beeld, stap, null);
   return [];
 }
 
@@ -457,7 +549,7 @@ export function speelAf(migraties, laatste = LAATSTE_ZONDER_REDEN) {
 export function vingerafdruk(migraties, laatste = LAATSTE_ZONDER_REDEN) {
   const hash = createHash('sha256');
   for (const { bestand, bron } of migraties.filter((m) => m.bestand <= laatste)) {
-    hash.update(`${bestand}\n${bron.replace(/\r\n/g, '\n')}\n\u0000`);
+    hash.update(`${bestand}\n${metLf(bron)}\n\u0000`);
   }
   return hash.digest('hex');
 }

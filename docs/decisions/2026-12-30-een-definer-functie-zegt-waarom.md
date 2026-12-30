@@ -134,6 +134,36 @@ Tijdens het ombouwen kwam er nog een fout boven die de review niet noemde: een
 raakte niets, omdat het voorvoegsel zijn haakje hield. Ook dat faalde open, en ook
 dat staat nu als toets.
 
+### De tweede ronde
+
+De security-reviewer draaide opnieuw op de versie met de lexer en oordeelde weer
+**blokkerend**. Er kwamen nog vijf vormen groen door, allemaal nagespeeld:
+
+| # | vorm | waarom | nu |
+| -- | -- | -- | -- |
+| K1 | een losse `\r` | Postgres beëindigt daar een `--`-commentaar, de lexer niet | elke `\r` wordt een regeleinde |
+| K2 | `€$$`, `$€$…$€$`, een dollar-tag van 70 tekens | de lexer kende de tekenklassen van de Postgres-scanner niet (elke byte vanaf 0x80 is een identifier-teken) en kapte tags af | de tekenklassen van `scan.l`, geen lengtegrens |
+| K3 | `alter … security definer` op een doel met een andere typespelling (`float` tegen `double precision`), via `search_path`, of na een `execute` | de keuring hing aan het afgespeelde beeld | de grove regel hieronder |
+| K4 | `returns table(security invoker) … security definer` | de eerste `security` won | alleen haakjesdiepte 0, en `definer` wint |
+| K5 | `security /**/ definer` of een escape in dynamische SQL | het patroon eiste letterlijke witruimte | de grove regel hieronder |
+| M1 | `set standard_conforming_strings = off` | dan leest Postgres `\'` anders | rood |
+| M2 | `set schema` en daarna hernoemen | `set schema` werd niet afgespeeld | afgespeeld, en een verhuizing van een definer-routine vraagt een reden |
+| L1 | `select 1; -- definer: systeem` op de regel vóór de create | de reden stond achter een ander statement | de reden moet op een eigen regel staan |
+| L2 | `alter function … owner to` op een definer-functie | de rechten waaronder hij draait veranderen | vraagt een reden |
+
+**De grove regel.** Vier van die vormen waren varianten van "het afgespeelde beeld
+klopt niet", en daar valt patroon na patroon tegen te schrijven. In plaats daarvan
+vraagt nu **elk statement in een nieuwe migratie dat het woord `definer` ergens
+buiten commentaar noemt** een reden: als woord, als gequote naam of in een tekst.
+Dat hangt niet van het beeld af. Het faalt dicht: een invoker-functie met
+`'definer'` in een foutmelding vraagt ook een reden. Dat is een prijs die bij een
+grendel op de RLS-verdediging past. Daarnaast is elke literal of elk commentaar dat
+niet sluit rood, en ook een hernoeming of verhuizing van iets dat niet in het beeld
+staat.
+
+📏 Na de tweede ronde is het eindbeeld opnieuw regel voor regel gelijk aan de tegen
+productie geijkte lijst van 418.
+
 ## 6. IJking
 
 Elke grendel is apart gebroken, en steeds viel de toets om die die grendel draagt:
@@ -153,6 +183,23 @@ Elke grendel is apart gebroken, en steeds viel de toets om die die grendel draag
 | vingerafdruk zonder inhoud | de vingerafdruktoets, en de echte map |
 | een onleesbare create niet melden | "faalt dicht" |
 | commentaar binnen een statement meetellen als kop | "commentaar binnen het statement" |
+| de grove `definer`-regel uit | K3, K5, bevinding 10 en "definer in het lichaam" |
+| alleen `\r\n` als regeleinde | K1 |
+| identifier-tekens volgens Unicode in plaats van `scan.l` | "de lexer leest € als identifier-teken" |
+| dollar-tags afkappen op 64 tekens | "dollar-tags van elke lengte" |
+| een literal die niet sluit niet melden | "een literal die niet sluit" |
+| `standard_conforming_strings` niet melden | M1 |
+| de reden niet op een eigen regel eisen | L1 |
+| `security` op elke diepte lezen | "diepte 0" |
+| invoker laten winnen van definer | "definer wint" |
+| `set schema` niet afspelen | "het beeld speelt set schema af" |
+| een onbekend doel van een hernoeming niet melden | "faalt dicht" |
+| een eigenaarswissel niet melden | L2 |
+
+⚠️ **Vier mutaties bleven eerst groen**: de tekenklassen, de taglengte, de diepte en
+`set schema`. De grove regel ving hun gevallen al af, dus de laag eronder stond
+onbewaakt. Daarom heeft elke laag nu een toets die hem rechtstreeks voedt (het blok
+"elke laag los").
 
 Met tijdelijke migraties in de map is de controle zelf gedraaid:
 
@@ -169,8 +216,8 @@ Daarna is alles weer weggehaald.
   blijft werk voor de security-reviewer, die bij een nieuwe definer-functie toch al
   verplicht is (onwrikbare regel 19). De controle zorgt alleen dat het oordeel
   geveld en opgeschreven wordt.
-- **Dynamische SQL die aan elkaar geplakt wordt** (`'create ' || 'function …'`, of
-  `format()` met de woorden in de argumenten) ziet hij niet. Dat is met patronen
+- **Dynamische SQL die het woord `definer` in stukken knipt** (`'defi' || 'ner'`,
+  `chr()`, of `format()` met de letters in de argumenten) ziet hij niet. Dat is met patronen
   niet te vangen. Het staat als ER-rij, met de voorwaarde waaronder het zwaarder
   wordt.
 - **Hij sluit QS8-181 niet.** De architectuurvraag of driekwart van het schema
