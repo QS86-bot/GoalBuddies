@@ -94,8 +94,8 @@ matchte reguliere expressies op de ruwe tekst en knipte met
 `scripts/zonder-sql-commentaar.mjs`. De security-review van 30-12-2026 liet zeven
 vormen groen doorkomen (§5). Twee daarvan zitten in de gedeelde knip zelf: hij kent
 geen `"…"`-namen en geen `E'…'`-tekst, zodat `select 1 as "/*";` de rest van het
-bestand tot commentaar maakt. Deze controle heeft daarom een eigen lexer die elke
-soort letterlijke tekst kent die Postgres kent: `'…'`, `E'…'` met `\`, `"…"`,
+bestand tot commentaar maakt. Deze controle heeft daarom een eigen lexer die de
+Postgres-scanner volgt voor de vormen die in de toetsen staan: `'…'`, `E'…'` met `\`, `"…"`,
 `$tag$…$tag$`, en geneste blokken. Daarna werkt hij op statements (gesplitst op `;`
 buiten literals), niet op tekst. Het gat in de gedeelde knip zelf staat als eigen rij
 in `docs/ENGINEER-REVIEW.md`, want de andere gebruikers hebben het ook.
@@ -185,6 +185,19 @@ van 30-12-2026 in `docs/ENGINEER-REVIEW.md`. 📏 De gevallenbestanden van de re
 zijn daarna door de controle gehaald: K1 tot en met K3 rood, de vier routes zonder
 het woord groen, precies zoals die rij zegt.
 
+### De vierde ronde
+
+Een verificatieronde bevestigde dat K1 tot en met K3 dicht zijn, ook op Postgres
+(`psql -v ON_ERROR_STOP=1 -1 -f`), en dat de doorloop zelf geen nieuw gat opent. Ze
+vond wel drie nieuwe vormen in dezelfde klasse: een statische
+`create function … security definer` die de lexer als commentaar las.
+
+| # | vorm | nu |
+| -- | -- | -- |
+| N1 | `set_config('standard_conforming' \|\| '_strings', 'off', false)` en daarna `'\' -- '; create …` | een gewone `'…'`-tekst met `\'` erin is rood, hoe de stand ook omgezet is; 📏 geen enkele bestaande migratie heeft er een |
+| N2 | hetzelfde via `execute` in een `do`-blok | idem |
+| N3 | `set client_encoding = 'SJIS'` of `set names 'SJIS'`, waarna `0x95 0x5C` één teken is | de bestanden worden strikt als UTF-8 gelezen (een `\` als tweede byte is nooit geldig), en `client_encoding` en `set names` zijn rood |
+
 ## 6. IJking
 
 Elke grendel is apart gebroken, en steeds viel de toets om die die grendel draagt:
@@ -222,6 +235,10 @@ Elke grendel is apart gebroken, en steeds viel de toets om die die grendel draag
 | de tekststand alleen als woord zoeken | K2 |
 | metacommando's niet melden | K3 |
 | elke `\` melden, ook in tekst | "een backslash in een tekst of naam is geen metacommando" |
+| een gewone tekst met `\'` toestaan | N1 en N2 |
+| `set names` toestaan | N3 |
+| `client_encoding` uit de tekststand halen | N3 |
+| ongeldige UTF-8 niet melden | N3, het bestand |
 
 ⚠️ **Vier mutaties bleven eerst groen**: de tekenklassen, de taglengte, de diepte en
 `set schema`. De grove regel ving hun gevallen al af, dus de laag eronder stond

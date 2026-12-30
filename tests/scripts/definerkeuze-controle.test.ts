@@ -6,6 +6,7 @@ import {
   keurReden,
   LAATSTE_ZONDER_REDEN,
   lees,
+  leesMigratie,
   migratiesUitDeMap,
   RATEL,
   REDENEN,
@@ -274,7 +275,34 @@ describe('wat de derde security-review vond (30-12-2026)', () => {
   });
 
   it('een backslash in een tekst of naam is geen metacommando', () => {
-    expect(fouten("select E'a\\nb', '\\', \"a\\b\";\n")).toEqual([]);
+    expect(fouten("select E'a\\nb', 'a\\b', \"a\\b\";\n")).toEqual([]);
+  });
+});
+
+describe('wat de vierde security-review vond (30-12-2026)', () => {
+  const statisch = "select '\\' -- '; create function public.m1() returns int language sql security definer as $$select 1$$; --';\n";
+
+  it('N1 — de tekststand omgezet met de naam in stukken', () => {
+    expect(fouten(`select set_config('standard_conforming' || '_strings', 'off', false);\n${statisch}`)).not.toEqual([]);
+    expect(fouten(statisch)[0]).toMatch(/gewone tekst met/);
+  });
+
+  it('N2 — hetzelfde via execute in een do-blok', () => {
+    expect(fouten(`do $$ begin execute 'set standard_' || 'conforming_strings = off'; end $$;\n${statisch}`)).not.toEqual([]);
+  });
+
+  it('een gewone tekst met een backslash maar zonder \\\' blijft groen', () => {
+    expect(fouten("select '^\\d+$', 'a\\b';\n")).toEqual([]);
+  });
+
+  it('N3 — client_encoding, set names en ongeldige UTF-8', () => {
+    expect(fouten("set client_encoding = 'SJIS';\n")).toHaveLength(1);
+    expect(fouten("set names 'SJIS';\n")).toHaveLength(1);
+    const bytes = new Uint8Array([0x73, 0x65, 0x6c, 0x65, 0x63, 0x74, 0x20, 0x45, 0x27, 0x95, 0x5c, 0x27, 0x3b, 0x0a]);
+    const m = leesMigratie(bytes);
+    expect(m.ongeldig).toBe(true);
+    expect(speelAf([{ bestand: NIEUW, ...m }]).overtredingen.map((o: Overtreding) => o.fout)).toContain('het bestand is geen geldige UTF-8');
+    expect(leesMigratie(new TextEncoder().encode("select 'één';")).ongeldig).toBe(false);
   });
 });
 

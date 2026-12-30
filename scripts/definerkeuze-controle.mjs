@@ -117,7 +117,18 @@ const WIT = /[ \t\n\r\f\v]/;
  * elk lexeem, ook in een gequote naam of een tekst: `set "standard_conforming_strings"`
  * en `set_config('standard_conforming_strings', …)` doen hetzelfde (security-review 3, K2).
  */
-const TEKSTSTAND = /standard_conforming_strings|backslash_quote|escape_string_warning/i;
+const TEKSTSTAND = /standard_conforming_strings|backslash_quote|escape_string_warning|client_encoding/i;
+
+/**
+ * Een gewone `'…'`-tekst met `\'` erin: precies de plek waar Postgres in een andere
+ * tekststand iets anders leest dan deze lexer. 📏 Gemeten op 30-12-2026: geen enkele
+ * migratie tot en met 0451 heeft er een. ⚠️ Waarom dit naast `TEKSTSTAND` nodig is:
+ * die stand is ook om te zetten met een naam in stukken
+ * (`set_config('standard_conforming' || '_strings', …)` of via `execute`), en dat is
+ * met patronen niet te vangen. Deze toets sluit de klasse aan de andere kant
+ * (security-review 4, N1 en N2).
+ */
+const DUBBELZINNIGE_TEKST = /^'[\s\S]*\\'/;
 
 /** Een sticky expressie op positie `i`, of `undefined`. */
 function opPositie(re, src, i) {
@@ -560,6 +571,12 @@ function keurStatement(beeld, stmt) {
   if (stmt.code.some((lx) => lx.soort === 'teken' && lx.tekst === '\\')) {
     uit.push('een psql-metacommando (\\set, \\gexec, \\ir, \\!) — dat leest Postgres niet maar psql wel, en deze controle niet');
   }
+  if (stmt.code.some((lx) => lx.soort === 'tekst' && DUBBELZINNIGE_TEKST.test(lx.tekst))) {
+    uit.push("een gewone tekst met \\' — schrijf hem als E'…' of met een dollar-quote, anders hangt de lezing af van de tekststand");
+  }
+  if (woordOp(stmt.code, 0) === 'set' && woordOp(stmt.code, 1) === 'names') {
+    uit.push('set names verandert de tekencodering waarin Postgres de rest leest — dan klopt deze lexer niet meer');
+  }
   if (stmt.code.some((lx) => TEKSTSTAND.test(lx.tekst))) {
     uit.push('verandert hoe Postgres tekst leest (standard_conforming_strings) — dan klopt deze lexer niet meer');
   }
@@ -580,8 +597,9 @@ function speelOud(beeld, stmt) {
 export function speelAf(migraties, laatste = LAATSTE_ZONDER_REDEN) {
   const beeld = new Map();
   const overtredingen = [];
-  for (const { bestand, bron } of migraties) {
+  for (const { bestand, bron, ongeldig } of migraties) {
     const nieuw = bestand > laatste;
+    if (nieuw && ongeldig === true) overtredingen.push({ bestand, fout: 'het bestand is geen geldige UTF-8' });
     for (const stmt of statements(lees(bron))) {
       const fouten = nieuw ? keurStatement(beeld, stmt) : speelOud(beeld, stmt);
       overtredingen.push(...fouten.map((fout) => ({ bestand, fout })));
@@ -614,12 +632,31 @@ export function beoordeel({ beeld, overtredingen }, ratel = RATEL) {
   };
 }
 
+const STRIKT = new TextDecoder('utf-8', { fatal: true });
+
+/**
+ * Een migratie als tekst. `ongeldig` als de bytes geen geldige UTF-8 zijn.
+ *
+ * ⚠️ **Strikt, en dat is een grendel (security-review 4, N3).** Met
+ *    `set client_encoding = 'SJIS'` zijn de bytes `0x95 0x5C` één teken voor Postgres,
+ *    terwijl een lezer die UTF-8 aanneemt er een `\` in ziet en de rest als tekst of
+ *    commentaar leest. Een `\` als tweede byte is nooit geldige UTF-8, dus een strikte
+ *    decoder sluit die klasse; `client_encoding` en `set names` zijn daarnaast rood.
+ */
+export function leesMigratie(bytes) {
+  try {
+    return { bron: STRIKT.decode(bytes), ongeldig: false };
+  } catch {
+    return { bron: new TextDecoder('utf-8').decode(bytes), ongeldig: true };
+  }
+}
+
 /** De migraties uit de map, op naamvolgorde. */
 export function migratiesUitDeMap(map = MIGRATIEMAP) {
   return readdirSync(map)
     .filter((n) => n.endsWith('.sql'))
     .sort()
-    .map((bestand) => ({ bestand, bron: readFileSync(join(map, bestand), 'utf8') }));
+    .map((bestand) => ({ bestand, ...leesMigratie(readFileSync(join(map, bestand))) }));
 }
 
 function hoofd() {
