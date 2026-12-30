@@ -111,13 +111,15 @@ describe.skipIf(!rlsTestsConfigured)('blokkeren vanuit zoeken, vóór een koppel
     await removeTestUsers();
   }, TIMEOUT);
 
-  it('wie Anna via de zoekkaart blokkeert, verdwijnt daarna uit haar zoekresultaten en zij uit de zijne', async () => {
+  // Sinds 0449 (QS8-1084, besluit Quinten 30-12-2026) verbergt een blokkade alleen wie jíj blokkeerde: Bram vindt
+  // Anna dus nog, zodat hij haar kan terug blokkeren en niet aan haar verdwijnen afleest dat zij hem blokkeerde.
+  it('wie Anna via de zoekkaart blokkeert, verdwijnt daarna uit haar zoekresultaten, en zij niet uit de zijne', async () => {
     expect(await zoekEnBlokkeer(a, 'Blokvk Bram')).toBe(b.id);
 
     const doorAnna = await a.db.rpc('zoek_mensen', { p_term: 'Blokvk', p_limit: 20, p_offset: 0 });
     const doorBram = await b.db.rpc('zoek_mensen', { p_term: 'Blokvk', p_limit: 20, p_offset: 0 });
     expect((doorAnna.data ?? []).map((r) => r.id)).not.toContain(b.id);
-    expect((doorBram.data ?? []).map((r) => r.id)).not.toContain(a.id);
+    expect((doorBram.data ?? []).map((r) => r.id)).toContain(a.id);
   }, TIMEOUT);
 
   it('de matcher zet de blokkeerder in een groep, en nooit met wie zij blokkeerde', async () => {
