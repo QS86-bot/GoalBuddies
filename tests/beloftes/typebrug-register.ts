@@ -74,6 +74,11 @@ export const BRUGGEN: readonly Brug[] = [
     sleutel: 'onderwerp_vertrokken',
     reden: 'migratie 0451 (QS8-1089) staat nog niet op productie',
   },
+  {
+    pad: 'src/modules/buddies/zin-melden.ts',
+    sleutel: 'meld_zin_terug',
+    reden: 'migratie 0452 (QS8-1073) staat nog niet op productie',
+  },
 ];
 
 /**

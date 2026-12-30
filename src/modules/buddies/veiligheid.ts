@@ -33,6 +33,7 @@ export function meldingBijReden(reden: string | undefined): string {
     unknown_message: 'melden.bericht_weg',
     unknown_subject: 'melden.onbekend',
     unknown_challenge: 'melden.afspraak_weg',
+    unknown_zin: 'melden.zin_weg',
     self: 'melden.jezelf',
     not_admin: 'melden.geen_beheerder',
     not_confirmed: 'melden.niet_bevestigd',

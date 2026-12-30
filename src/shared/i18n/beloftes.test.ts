@@ -230,6 +230,12 @@ const TOEGESTAAN: Readonly<Record<string, string>> = {
   'uitdaging.gemeld':
     'QS8-948: een melding ziet alleen de beoordelaar (0297), en de gemelde schrijver is daar in beide routes van ' +
     'uitgesloten. Getoetst in tests/rls/uitdaging-melden.test.ts.',
+  'zin_melden.uitleg':
+    'QS8-1073: de schrijver is in alle drie de routes uitgesloten als beoordelaar (K1, 0297); kan niemand anders in de ' +
+    'groep beoordelen, dan gaat hij naar de platformbeheerder (route c, 0452). Getoetst in tests/rls/zin-terug-melden.test.ts.',
+  'zin_melden.gemeld':
+    'QS8-1073: een melding ziet alleen de beoordelaar, en de gemelde schrijver is daar uitgesloten, ook als hij ' +
+    'beheerder is. Getoetst in tests/rls/zin-terug-melden.test.ts.',
   'melden.niet_zichtbaar':
     'reports_select geeft de rij aan de melder en aan een beheerder die niet zelf het ' +
     'onderwerp is. De gemelde persoon staat in geen van beide takken. ⚠️ Niet nagemeten in ' +

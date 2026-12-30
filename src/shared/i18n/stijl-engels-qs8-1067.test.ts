@@ -38,6 +38,8 @@ describe('QS8-1067: de stijlregel voor het Engels', () => {
     const melden: readonly Sleutel[] = [
       'uitdaging.meld_uitleg',
       'uitdaging.meld_toelichting_hint',
+      'zin_melden.uitleg',
+      'zin_melden.toelichting_hint',
       'melden.wat_gebeurt_er',
       'meldingen.niet_van_jou',
       'meldingen.ingang_tekst',
