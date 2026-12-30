@@ -17,9 +17,11 @@ import { Bevestiging, bevestigingen, Button, Caption } from '@/shared/ui';
  *    bericht. Na het blokkeren verdwijnt de knop en staat er waar je het opheft; de lijst staat onder
  *    Instellingen, bij Privacy en groepen (`Blokkades`, QS8-232).
  *
- * ⚠️ **Wat dit níet doet:** laten zien of iemand al geblokkeerd is. `zoek_mensen()` laat een blokkade in
- *    beide richtingen weg, dus op een zoekkaart staat nooit iemand die je al blokkeerde. Een profiel dat je
- *    opnieuw opent, toont de knop gewoon weer; nog een keer blokkeren is een `on conflict do nothing`.
+ * ⚠️ **Wat dit níet doet:** laten zien of iemand al geblokkeerd is. `zoek_mensen()` laat sinds 0450 alleen je
+ *    eigen blokkade weg (QS8-1084), dus op een zoekkaart staat nooit iemand die jij al blokkeerde. Wie jou
+ *    blokkeerde staat er wel, met deze knop, zodat je kunt terug blokkeren. Daarom zegt de bevestiging sinds
+ *    QS8-1094 dat je vindbaar blijft voor wie je blokkeert. Een profiel dat je opnieuw opent, toont de knop gewoon
+ *    weer; nog een keer blokkeren is een `on conflict do nothing`.
  */
 export function BlokkeerKnop({ userId, naam }: { readonly userId: string; readonly naam: string }) {
   const [stand, setStand] = useState<'dicht' | 'open' | 'klaar'>('dicht');
