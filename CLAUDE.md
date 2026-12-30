@@ -402,8 +402,9 @@ Voordat er één feature gebouwd wordt:
    benoemde uitzonderingen sinds 22-12-2026, QS8-941: domeinregel 11.) Wat
    blijft: waar goedkeuring gevraagd wordt, is ze een autorisatiegrens zoals
    hierboven (een groepsgenoot, nooit jezelf, RLS én constraint), en teamgroepen
-   blijven streng. Nog niet gebouwd (QS8-926). Wie in de groep kiest, en hoe dit
-   samengaat met de weekbelofte en de teambonus, zijn open vragen in `docs/decisions/2026-12-21-habit-huddle-niveau.md` §5.
+   blijven streng. Gebouwd in QS8-926 (migratie 0387, `zet_groepsgoedkeuring()`); wie
+   kiest, en de weigering `straf_loopt`, staan bij domeinregel 11. De open vragen van
+   toen staan in `docs/decisions/2026-12-21-habit-huddle-niveau.md` §5.
 
 4. **Buddy-groepen hebben onafhankelijke doelen.** Een groepslid ziet de doelen
    van anderen alleen voor zover de groepsinstellingen dat toestaan — RLS bepaalt
@@ -420,7 +421,10 @@ Voordat er één feature gebouwd wordt:
    groep alleen met toestemming per lid (QS8-925), uitdrukkelijke toestemming bij
    gezondheids- of verslavingsdoelen, en nooit een titel in een systeembericht.
    "Half" is een kolomgrens: een kolomgrant, view of RPC, nooit een policy alleen.
-   Nog niet gebouwd (QS8-929). Uitleg in `docs/decisions/2026-12-21-habit-huddle-niveau.md`.
+   Gebouwd onder QS8-929: titel, vloer en plafond op het profiel in QS8-960 (0373),
+   delen per voltooiing in QS8-962, notitie en foto dicht in QS8-954 (0419), en het
+   gezondheidsdoel in QS8-955, QS8-977 en QS8-1052 (0367, 0368, 0436). Uitleg in
+   `docs/decisions/2026-12-21-habit-huddle-niveau.md`.
 
 5. **Commitment devices raken vertrouwen.** Alles wat een consequentie oplegt
    (inzet, verlies, publieke zichtbaarheid) moet expliciet bevestigd zijn,
@@ -498,7 +502,10 @@ Voordat er één feature gebouwd wordt:
    Huddle iets doet, maakt het voor ons niet toegestaan. Welke oppervlakken opengaan
    staat in `docs/decisions/002-domeinregel7-oppervlakken.md` §7. Onderbouwing in
    `docs/research/habit-huddle-vergelijking-2026-12.md` §3c, besluit en open vragen
-   in `docs/decisions/2026-12-21-habit-huddle-niveau.md`. **Wat daar niet genoemd is, blijft beschermd.** Nog niet gebouwd.
+   in `docs/decisions/2026-12-21-habit-huddle-niveau.md`. **Wat daar niet genoemd is, blijft beschermd.** Gebouwd: de
+   toestemming per lid (QS8-925, 0370), de groepsrij (QS8-927, 0374), porren
+   (QS8-928, 0378) en de pauze (QS8-958, 0375). Welk deel van "de reeks, ook een
+   terugval" nog open is, staat in 002 §7b.
 
    ⚠️ **A17 was de derde en is op 20-08-2026 teruggedraaid** — migratie 0050,
    kolommen naar `goal_risk`, eigenaar-only. De les die blijft: **schrijf
@@ -740,13 +747,14 @@ Voordat er één feature gebouwd wordt:
 
     ⚠️ **Besloten 21-12-2026 (QS8-923): XP en rang zijn zichtbaar voor de groep, en
     het klassement staat standaard aan.** Dat vervangt "nooit voor een groepslid"
-    hierboven, en de standaard "uit" van A57 voor een bestaande beschermde groep
-    (die gaat alleen om met toestemming per lid, QS8-925). **Het puntentotaal met −1
+    hierboven. ⚠️ **"Standaard aan" geldt voor een nieuwe groep** (trigger in 0377);
+    een bestaande groep met het klassement uit houdt het uit tot een beheerder het
+    aanzet via `zet_groepsklassement()` (besluit Quinten 30-12-2026, optie (a), op
+    QS8-923), en wie erin staat telt vanaf zijn ja (QS8-959). **Het puntentotaal met −1
     blijft privé**: `points_ledger` eigenaar-only, en de CHECK
     `points_ledger_gemist_is_niet_van_een_groep` blijft. Wat ook blijft: XP telt
     alleen op, nooit in één element met je punten, geen klassement in een teamgroep of
-    een automatisch gevormde groep. Het
-    klassement standaard aan is nog niet gebouwd (QS8-929).
+    een automatisch gevormde groep.
 
     ⚠️⚠️ **Benoemde verruiming van "XP nooit voor een groepslid" (QS8-957, besluiten
     Quinten 21-12, 22-12 en 23-12-2026, migratie 0376).** Een groepsgenoot ziet het

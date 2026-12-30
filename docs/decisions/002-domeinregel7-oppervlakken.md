@@ -515,7 +515,7 @@ oppervlak. Deze tabel is de beoordeling van alle twintig, met de stand van
 | 70 | Het antwoord op de gevoeligheidsvraag (`doel_gevoeligheid`, QS8-955) | Niets. Alleen de eigenaar leest het, gelijk in beschermd en open; varieert niet op `groups.zichtbaarheid` | — |
 | 71 | De bevestiging per groep (`doel_deelbevestiging`, QS8-977) | Niets. Alleen de eigenaar leest haar. Gaat de groep open, dan telt een bevestiging bij "beschermd" niet meer en vraagt de app het opnieuw (V5) | ✅ **0368** |
 | 72 | De vraag "zo houden of intrekken" bij een straf van vóór een later "ja" (`doel_strafvraag`, QS8-982) | Niets. Alleen de eigenaar leest haar, gelijk in beschermd en open | ✅ **0369** |
-| 75 | Titel, vloer en plafond van de lopende week (`profiel_weekdoelen_van_lid()`, QS8-960) | Niets extra. Varieert niet op `groups.zichtbaarheid` maar op het ja van het lid (rij 72), en geeft nooit een stand (0373) | Gebouwd (QS8-960, migratie 0373 wacht op de uitrol) |
+| 75 | Titel, vloer en plafond van de lopende week (`profiel_weekdoelen_van_lid()`, QS8-960) | Niets extra. Varieert niet op `groups.zichtbaarheid` maar op het ja van het lid (rij 72), en geeft nooit een stand (0373) | Gebouwd (QS8-960, migratie 0373) |
 | 76 | Wie is deze groepsweek al bezig (`groep_deze_week()`, QS8-927) | Niets. Hangt aan het ja per lid en niet aan `groups.zichtbaarheid`; gelijk in beide standen. | ✅ **0374** |
 | 77 | Wie heeft een adempauze of een weekpas (`groep_pauzes()`, QS8-958) | Niets. Hangt aan het ja per lid en niet aan `groups.zichtbaarheid`; gelijk in beide standen. | ✅ **0375** |
 | 78 | Wie in het klassement staat, en vanaf wanneer (`klassement_standen()`, QS8-959) | Niets extra: het ja beslist, niet de stand open of beschermd | ✅ **0377** |
@@ -625,7 +625,7 @@ secrets. Zie `docs/decisions/005-rls-suite-lokaal.md`.
 Besluit van Quinten van 21-12-2026. Het besluit, de AVG-vloer en de open vragen staan in
 `docs/decisions/2026-12-21-habit-huddle-niveau.md`. De onderbouwing staat in
 `docs/research/habit-huddle-vergelijking-2026-12.md` §3c. **Hier staat alleen wat het voor de oppervlakken
-betekent. Er is nog niets van gebouwd.**
+betekent. Wat er gebouwd is, staat per rij in de kolom Issue.**
 
 ⚠️ **Dit is een benoemde verruiming en geen afschaffing.** Ze geldt alleen voor de oppervlakken in de tabel
 hieronder, en alleen onder hun voorwaarde. Voor elk ander oppervlak blijft beschermd het antwoord tot iemand
@@ -648,14 +648,14 @@ het tegendeel besluit.
 | Oppervlak | Wat er opengaat | Wat dicht blijft | Issue |
 |---|---|---|---|
 | Groepsrij "wie is deze week bezig" (nieuw) | Per lid: deze week al iets gedaan, of nog niet | Geen telling die daalt; geen bericht; geen eerdere week | QS8-927, **gebouwd in 0374** (rij 76) |
-| De reeks van een groepsgenoot (A15, rij 2 en 3) | De reeks, **ook een terugval** | Geen bericht "reeks verbroken" | QS8-929 |
+| De reeks van een groepsgenoot (A15, rij 2 en 3) | De reeks, **ook een terugval** | Geen bericht "reeks verbroken" | ⚠️ **Open, besluit bij Quinten (30-12-2026, QS8-1092).** De reeks op nul zag de groep al (A15, rij 2); `best_streak` blijft in een beschermde groep gemaskeerd, ook bij een ja (0151) |
 | Porren (rij 79, gebouwd 0378) | Een knop bij de avatar van elk lid dat ja zei, **ook wie al iets deed**: alleen bij wie nog niets deed zou de knop zelf het signaal zijn | Rate-limit per dag (onwrikbare regel 5); de groep ziet de por niet | QS8-928 |
 | De Dagzet (DR9) | Een **nieuwe** Dagzet is zichtbaar in één gekozen groep. **Gebouwd in 0372**, rij 74 | Bestaande Dagzetten blijven privé; geen punten of goedkeuring; zonder keuze privé | QS8-956 |
-| Een doel van een groepsgenoot (DR4 "half") | Titel, vloer en plafond | Notities en foto's alleen als het lid ze deelt; nooit een titel in een systeembericht (§3) | Titel, vloer en plafond op het profiel: rij 75 (QS8-960, 0373). De rest: QS8-929 |
+| Een doel van een groepsgenoot (DR4 "half") | Titel, vloer en plafond | Notities en foto's alleen als het lid ze deelt; nooit een titel in een systeembericht (§3) | Titel, vloer en plafond op het profiel: rij 75 (QS8-960, 0373). Delen per voltooiing: QS8-962; notitie en foto dicht: QS8-954 (0419); het gezondheidsdoel: QS8-955, QS8-977 en QS8-1052 (0436) |
 | XP en rang (DR10) | Het XP-totaal en het niveau; "rang" is het niveau | Bron, bedrag, datum; XP uit teamdoelen; wie nog geen niveau heeft; het puntentotaal met −1 (`points_ledger` eigenaar-only) | QS8-957, **gebouwd in 0376** (rij 55) |
-| Klassement (A57, rij 28) | Staat standaard aan | Nooit in een teamgroep of een automatisch gevormde groep; geen delta, geen datum | QS8-929 |
+| Klassement (A57, rij 28) | Staat standaard aan in een **nieuwe** groep (0377); een bestaande groep met het klassement uit zet een beheerder aan (besluit Quinten 30-12-2026, optie (a)) | Nooit in een teamgroep, een automatisch gevormde groep of een groep die vindbaar is of was; alleen wie ja zei, vanaf dat ja; geen delta, geen datum | QS8-959, **gebouwd in 0377** (rij 28) |
 | De weekpas en de adempauze (§6b, een van de zes) | De groep ziet "Adempauze" of "Weekpas" bij de naam | Datum, doel, reden, voorraad; een adempauze achteraf; een weekpas van vóór het ja | QS8-958, **gebouwd in 0375** (rij 77) |
-| Goedkeuren (DR3) | Een groep kiest of goedkeuren nodig is | Een straf of weekbelofte vervalt alleen na goedkeuring van een buddy, ook in een groep waar goedkeuren uit staat | QS8-926 |
+| Goedkeuren (DR3) | Een groep kiest of goedkeuren nodig is | Een straf of weekbelofte vervalt alleen na goedkeuring van een buddy, ook in een groep waar goedkeuren uit staat (drie uitzonderingen: domeinregel 11) | QS8-926, **gebouwd in 0387** |
 
 ### 7c. Wat ook na dit besluit dicht blijft
 
