@@ -17,6 +17,11 @@ import type { OAuthProvider } from './api';
  *
  *    Zet de vlag **niet** vóór de provider aanstaat: dan staat de knop er weer en
  *    geeft hij weer een fout. De vlag meet de provider niet, hij vertrouwt erop.
+ *
+ * ⚠️ **Herbevestigd door Quinten op 30-12-2026 (QS8-197): de knoppen voor Apple en
+ *    Google blijven verborgen tot ze werken; inloggen met e-mail blijft.** Dat was
+ *    hier al zo, dus QS8-197 veranderde geen gedrag. Afdrukken van het aanmeld- en
+ *    registratiescherm in `docs/afdrukken/qs8-197/`.
  */
 export const OAUTH_GOOGLE_VLAG = 'aan';
 
