@@ -111,6 +111,34 @@ function Gevonden({ personen, meer, opMeer }: {
   );
 }
 
+/** Het zoekveld met zijn knop; Enter doet hetzelfde als de knop (QS8-1085). Apart van het scherm voor regel 15. */
+function Zoekkaart({ term, opTerm, opZoek }: {
+  readonly term: string;
+  readonly opTerm: (term: string) => void;
+  readonly opZoek: () => void;
+}) {
+  return (
+    <Card>
+      <Field
+        label={t('mensen.veld')}
+        value={term}
+        onChangeText={opTerm}
+        returnKeyType="search"
+        onSubmitEditing={opZoek}
+        knoppen={
+          <Button symbool="magnify" onPress={opZoek} disabled={!termIsLangGenoeg(term)}>
+            {t('mensen.titel')}
+          </Button>
+        }
+      />
+      <Caption>{t('mensen.uitleg')}</Caption>
+      {term !== '' && !termIsLangGenoeg(term) ? (
+        <Caption>{t('mensen.te_kort', { aantal: ZOEKTERM_MIN })}</Caption>
+      ) : null}
+    </Card>
+  );
+}
+
 export default function MensenZoeken() {
   useVolgTaal();
   const [term, setTerm] = useState('');
@@ -142,24 +170,7 @@ export default function MensenZoeken() {
 
   return (
     <Screen title={t('mensen.titel')} terug={{ naar: '/groep' }}>
-      <Card>
-        <Field
-          label={t('mensen.veld')}
-          value={term}
-          onChangeText={setTerm}
-          returnKeyType="search"
-          onSubmitEditing={zoek}
-          knoppen={
-            <Button symbool="magnify" onPress={zoek} disabled={!termIsLangGenoeg(term)}>
-              {t('mensen.titel')}
-            </Button>
-          }
-        />
-        <Caption>{t('mensen.uitleg')}</Caption>
-        {term !== '' && !termIsLangGenoeg(term) ? (
-          <Caption>{t('mensen.te_kort', { aantal: ZOEKTERM_MIN })}</Caption>
-        ) : null}
-      </Card>
+      <Zoekkaart term={term} opTerm={setTerm} opZoek={zoek} />
 
       {gezocht === '' ? (
         <Card>
