@@ -24,6 +24,13 @@ import { Eyebrow, Heading } from './Text';
  *
  * ⚠️ `Screen` tekent zelf geen titel zodra dit component meegegeven is, zodat er
  *    nooit twee kopjes staan. De rol `header` zit in `Heading`.
+ *
+ * ⚠️ **De titel breekt niet om plaats te maken voor de knoppen** (QS8-1087). Passen titel en knoppen samen niet op één
+ *    regel, dan gaan de knoppen naar een tweede regel, rechts uitgelijnd. 📏 Op Groep, 390 breed, brak "Je groepen" over
+ *    twee regels door trofee, zoeken en "Nieuwe groep". De knoppen kleiner maken kon niet: "Nieuwe groep" is de gevulde
+ *    hoofdknop mét tekst (QS8-1081) en de symboolknoppen staan naast de titel (QS8-1000). Daarom is de titel geen
+ *    `flex: 1` meer (die begint op breedte 0 en breekt dus altijd eerst), maar begint hij op zijn eigen breedte. Een
+ *    titel die op zichzelf niet past, breekt nog steeds; hij staat dan alleen op zijn regel.
  */
 export interface Paginameldingen {
   /** Hoeveel er wachten. Alleen positieve signalen horen hier te tellen. */
@@ -96,9 +103,9 @@ function MeldingenKnop({ aantal, onOpen }: Paginameldingen) {
 
 const styles = StyleSheet.create({
   kop: { gap: space.blokGap - 3, paddingBottom: 2 },
-  rij: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: space.blokGap },
-  titel: { flex: 1, gap: 3 },
-  rechts: { flexDirection: 'row', alignItems: 'center', gap: space.blokGap },
+  rij: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: space.blokGap },
+  titel: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto', gap: 3 },
+  rechts: { flexDirection: 'row', flexGrow: 1, justifyContent: 'flex-end', alignItems: 'center', gap: space.blokGap },
   spoor: { height: 4, borderRadius: radius.pill, overflow: 'hidden' },
   vulling: { height: 4, borderRadius: radius.pill },
 });

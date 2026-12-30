@@ -508,6 +508,11 @@ export function useStateArgumenten(bron: string): readonly string[] {
  *    geworden.
  *
  * ⚠️ Met de hand rood gemaakt: de `AsyncView` uit `vragenlijst.tsx` gehaald.
+ *
+ * ⚠️ **Sinds QS8-1078 telt ook `MetOnboardingProfiel`** (`src/schermen/onboarding`): die rendert zijn kinderen alleen
+ *    als het profiel er is, en toont anders de gedeelde foutvorm. Dat hij het formulier zonder profiel niet monteert,
+ *    toetst `tests/render/k28-nazorg-qs8-1078.test.ts` ('toont bij geen profiel de gedeelde foutvorm …').
+ *    Met de hand rood gemaakt (30-12-2026): `<MetOnboardingProfiel>` uit `app/onboarding/profiel.tsx` gehaald.
  */
 describe('een onboardingscherm dat het profiel invult, wacht erop', () => {
   const uitHetProfiel = ONBOARDINGBESTANDEN.filter((pad) =>
@@ -522,13 +527,14 @@ describe('een onboardingscherm dat het profiel invult, wacht erop', () => {
     ).toBeGreaterThan(0);
   });
 
-  it.each(uitHetProfiel)('%s rendert een AsyncView', (pad) => {
+  it.each(uitHetProfiel)('%s wacht op het profiel (AsyncView of MetOnboardingProfiel)', (pad) => {
+    const bron = zonderCommentaar(readFileSync(join(WORTEL, pad), 'utf8'));
     expect(
-      zonderCommentaar(readFileSync(join(WORTEL, pad), 'utf8')),
+      bron.includes('<AsyncView') || bron.includes('<MetOnboardingProfiel'),
       `${pad} vult een useState uit het profiel zonder op het profiel te wachten. ` +
         'Monteert het formulier voordat het profiel er is, dan schrijft Bewaren ' +
         'standaardwaarden over wat er stond — de week-startdag-bug van 28-08.',
-    ).toContain('<AsyncView');
+    ).toBe(true);
   });
 });
 

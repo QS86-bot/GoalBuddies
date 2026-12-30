@@ -15,5 +15,6 @@ export { UitdagingBanner, UitdagingKaart } from './UitdagingBanner';
 export { UitdagingBeheer } from './UitdagingBeheer';
 export { groepInhoud } from './inhoud';
 export { laadGroepenlijst } from './laden';
+export { laadKoppelbaar, type KoppelStand } from './koppelbaar';
 export { type Groepsectie } from './secties';
 export { NuBlok } from './NuBlok';
