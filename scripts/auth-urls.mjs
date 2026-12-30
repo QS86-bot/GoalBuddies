@@ -53,23 +53,70 @@ const GEEN_TOKEN = [
 ].join('\n');
 
 /**
- * De adressen waarheen Supabase mag terugsturen na een bevestiging of
- * wachtwoordherstel.
+ * De adressen waarheen Supabase mag terugsturen na een bevestiging,
+ * wachtwoordherstel of OAuth-aanmelding.
  *
  * ⚠️ Komma-gescheiden string en geen array — zo wil de API het.
  *
- * ⚠️ `localhost` staat erbij zodat aanmelden lokaal blijft werken. Dat is geen
- *    gat: deze lijst zegt alleen waar Supabase naartoe mag terugsturen ná een
- *    geslaagde bevestiging, en wie op jouw localhost kan luisteren zit al op je
- *    machine. De poort is die van `expo start --web`.
+ * ⚠️ `localhost` staat erbij zodat aanmelden lokaal blijft werken, met de poort
+ *    van `expo start --web`. Quinten koos op 30-12-2026 om het te laten staan
+ *    (QS8-1097); de review van QS8-25 (H2) adviseerde het eraf te halen.
+ *
+ *    ⚠️ **Dat is een restrisico, geen nul.** Op een laptop luistert op localhost
+ *    alleen wie al op je machine zit. Op een telefoon kan **elke geïnstalleerde
+ *    app** een server op `localhost:8081` starten, en dan is dit adres even
+ *    bruikbaar voor de aanval hieronder als het schema dat eraf is. En Supabase
+ *    Auth laat een loopback-IP (`http://127.0.0.1:<elke poort>/`) **altijd**
+ *    door, los van deze lijst (📏 `IsRedirectURLValid` in supabase/auth,
+ *    `internal/utilities/request.go`, gelezen op 30-12-2026). Localhost van de
+ *    lijst halen had dat pad dus niet gedicht.
+ *
+ * ⚠️⚠️ **Geen eigen schema (`goalbuddies://**`) op deze lijst — QS8-1097.**
+ *    De client gebruikt de implicit flow, dus de tokens staan in het
+ *    terugkeeradres zelf. Een schema als `goalbuddies://` is van niemand: elke
+ *    Android-app kan het claimen. Met Google aan kon een aanvaller
+ *    `/auth/v1/authorize?provider=google&redirect_to=goalbuddies://x` laten
+ *    openen, en een terugkerende Google-gebruiker krijgt geen toestemmingsscherm
+ *    — de tokens gingen dan naar die app. Geen enkele code stuurt vandaag naar
+ *    dit schema terug (herstel en bevestiging gebruiken het https-adres), dus er
+ *    viel niets mee weg.
+ *
+ *    ⚠️⚠️ **PKCE maakt een eigen schema hier niet veilig.** Deze aanval start
+ *    de aanvaller zelf, en bij PKCE kiest wie de flow start de code-verifier.
+ *    De `?code=` gaat dan naar zijn app, en die wisselt hem gewoon in. PKCE
+ *    (QS8-1099) beschermt alleen een flow die het slachtoffer zelf startte. Een
+ *    native terugkeer vraagt een **geverifieerde https-link** (Android App Link
+ *    of iOS Universal Link op ons eigen domein) of native Google Sign-In met
+ *    `signInWithIdToken`, en dat is een eigen besluit.
+ *
+ *    `tests/scripts/auth-urls.test.ts` wordt rood zodra hier een adres staat
+ *    waarvan het schema niet http(s) is of de host niet die van de app of
+ *    `localhost`, of een host met een `*`.
  */
 export function redirectsVoor(app) {
-  return [
-    `${app}/**`,
-    'http://localhost:8081/**',
-    // Voor de latere native build; het schema staat in app.json.
-    'goalbuddies://**',
-  ].join(',');
+  return [`${app}/**`, 'http://localhost:8081/**'].join(',');
+}
+
+/**
+ * De hosts die Site URL van productie mogen zijn.
+ *
+ * ⚠️ Een lijst van wat mág en geen lijst van wat niet mag (herreview QS8-1097):
+ *    een weigerlijst miste `https://localhost.`, `https://foo.localhost` en
+ *    `https://[::ffff:127.0.0.1]`. Een nieuw domein (Vercel, later) komt hier
+ *    bewust bij, met de reden erbij.
+ */
+export const SITE_HOSTS = ['goalbuddies.q-projects.tech'];
+
+/** Een Site URL voor productie: https, en een host uit `SITE_HOSTS`. */
+export function siteUrlVeilig(app) {
+  let url;
+  try {
+    url = new URL(app);
+  } catch {
+    return false;
+  }
+  const kaal = url.username === '' && url.password === '' && url.port === '';
+  return url.protocol === 'https:' && kaal && SITE_HOSTS.includes(url.hostname);
 }
 
 /**
@@ -177,6 +224,15 @@ function meldFout(fout) {
 export async function draai({ token, ref, app, zet }, api = maakApi({ token: token ?? '', ref })) {
   if (!token) {
     console.error(GEEN_TOKEN);
+    return 1;
+  }
+
+  // ⚠️ De Site URL is zelf een terugkeeradres: Supabase laat alles met
+  //    hetzelfde schema, dezelfde host en dezelfde poort door, zonder de lijst.
+  //    Een `EXPO_PUBLIC_APP_URL` op localhost of een eigen schema mag dus nooit
+  //    de Site URL van productie worden (security-review QS8-1097, L2).
+  if (!siteUrlVeilig(app)) {
+    console.error(`Site URL ${app} geweigerd: alleen https:// op ${SITE_HOSTS.join(', ')}.`);
     return 1;
   }
 

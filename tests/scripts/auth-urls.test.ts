@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { draai, maakApi, redirectsVoor } from '../../scripts/auth-urls.mjs';
+import { draai, maakApi, redirectsVoor, siteUrlVeilig } from '../../scripts/auth-urls.mjs';
 
 /**
  * `auth:urls` leest en zet de Auth-URL's van het Supabase-project — QS8-99.
@@ -21,6 +21,87 @@ const APP = 'https://goalbuddies.q-projects.tech';
 const REF = 'projectref';
 const GOED = { site_url: APP, uri_allow_list: redirectsVoor(APP) };
 const FOUT = { site_url: 'https://oud.example', uri_allow_list: '' };
+
+/**
+ * QS8-1097 (security-review QS8-25, H2): geen eigen schema op de terugkeerlijst.
+ *
+ * ⚠️ **De belofte is "Supabase stuurt tokens alleen naar een adres dat van ons
+ *    is"**, en niet "de string `goalbuddies://` ontbreekt". Een ander schema
+ *    (`exp://`), een joker-host (`https://**`) of een vreemd domein is hetzelfde
+ *    gat; daarom toetst de test per adres het schema én de host, per omgeving.
+ *
+ * 📏 Geijkt op 30-12-2026, mutatie per grendel in `redirectsVoor()`:
+ *    | mutatie | rood |
+ *    |---|---|
+ *    | `'goalbuddies://**'` erbij | "van ons" en "precies" (4) |
+ *    | `'https://*.vercel.app/**'` erbij | "van ons" en "precies" (4) |
+ *    | localhost weg | alleen "precies" (2) |
+ *    "Van ons" is de grendel die blijft staan als iemand de exacte lijst bewust
+ *    uitbreidt: wie een adres toevoegt past "precies" aan, en "van ons" niet.
+ */
+describe('redirectsVoor: de terugkeerlijst per omgeving', () => {
+  const OMGEVINGEN = [
+    ['productie', APP],
+    ['een ander publiek adres', 'https://goalbuddies.example.org'],
+  ] as const;
+
+  it.each(OMGEVINGEN)('%s: elk adres is http(s) en van ons', (_naam, app) => {
+    const eigen = new URL(app).hostname;
+    const vreemd = redirectsVoor(app)
+      .split(',')
+      .filter((adres) => {
+        const [, schema, host] = /^(https?):\/\/([^/:]+)/.exec(adres) ?? [];
+        if (!schema || !host || host.includes('*')) return true;
+        return schema === 'https' ? host !== eigen : host !== 'localhost';
+      });
+    expect(vreemd).toEqual([]);
+  });
+
+  it.each(OMGEVINGEN)('%s: precies het app-adres en localhost', (_naam, app) => {
+    expect(redirectsVoor(app).split(',')).toEqual([`${app}/**`, 'http://localhost:8081/**']);
+  });
+});
+
+/**
+ * 📏 Geijkt op 30-12-2026, mutatie per grendel in `siteUrlVeilig()` en `draai()`:
+ *    de https-eis weg → `http://…` rood; de hostlijst weg → alle https-hosts
+ *    die niet de onze zijn rood; de kaal-toets weg → alleen het adres met een
+ *    gebruiker en dat met een poort rood; de aanroep in `draai()` weg → alleen het
+ *    laatste geval rood.
+ */
+describe('siteUrlVeilig: de Site URL van productie (QS8-1097, L2)', () => {
+  it.each([APP, `${APP}/`])('%s mag', (app) => {
+    expect(siteUrlVeilig(app)).toBe(true);
+  });
+
+  it.each([
+    'http://goalbuddies.q-projects.tech',
+    'http://localhost:8081',
+    'https://localhost:8081',
+    'https://127.0.0.1',
+    'goalbuddies://x',
+    'https://*.example.org',
+    'https://goalbuddies.example.org',
+    'https://localhost.',
+    'https://foo.localhost',
+    'https://[::ffff:127.0.0.1]',
+    'https://goalbuddies.q-projects.tech@evil.example',
+    'https://iemand@goalbuddies.q-projects.tech',
+    'https://goalbuddies.q-projects.tech:8443',
+    'geen adres',
+  ])('%s wordt geweigerd', (app) => {
+    expect(siteUrlVeilig(app)).toBe(false);
+  });
+
+  it('draai weigert een onveilige Site URL vóór elke aanroep: 1', async () => {
+    const fout = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const api = vi.fn();
+    await expect(draai({ token: 'sbp_x', ref: REF, app: 'http://localhost:8081', zet: true }, api)).resolves.toBe(1);
+    expect(api).not.toHaveBeenCalled();
+    expect(fout.mock.calls.join('\n')).toContain('geweigerd');
+    fout.mockRestore();
+  });
+});
 
 describe('draai: de exitcode zonder netwerk', () => {
   afterEach(() => vi.restoreAllMocks());
