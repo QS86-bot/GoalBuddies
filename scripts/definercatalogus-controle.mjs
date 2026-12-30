@@ -114,6 +114,18 @@ export const VIEWS_ALS_EIGENAAR = Object.freeze({
 const EIGEN_OID = 16384;
 
 /**
+ * De enige eigenaar van een eigen object.
+ *
+ * ⚠️⚠️ **Ronde 3 van de review (F3).** Een tabel waarvan `authenticated` eigenaar is,
+ *    leest elke ingelogde gebruiker helemaal, want de eigenaar omzeilt RLS; hetzelfde
+ *    geldt voor een view of functie. Daar is geen superuser voor nodig: 📏 op productie
+ *    (30-12-2026, alleen lezen) is `postgres` lid van `authenticated`, en elke relatie
+ *    en routine in `public` is van `postgres`. Lokaal is alles van `postgres` (508
+ *    relaties, 601 routines, 172 types, 4 schema's).
+ */
+const EIGENAAR = 'postgres';
+
+/**
  * De vraag aan de catalogus: één JSON-lijst, elk element `[soort, …]`.
  *
  * ⚠️⚠️ **JSON en geen tabs (security-review, K1).** Een naam mag een tab of een
@@ -185,6 +197,20 @@ select json_build_array('schaduwtype', t.oid::regtype::text)
                 where s.typnamespace = 'pg_catalog'::regnamespace
                   and (s.typname = t.typname or format_type(s.oid, null) = t.typname))
 union all
+select json_build_array('eigenaar', o.soort || ' ' || o.naam || ' is van ' || o.eigenaar)
+  from (select 'relatie' as soort, c.oid::regclass::text as naam, pg_get_userbyid(c.relowner) as eigenaar
+          from pg_class c where c.oid >= ${EIGEN_OID}
+        union all
+        select 'routine', p.oid::regprocedure::text, pg_get_userbyid(p.proowner)
+          from pg_proc p where p.oid >= ${EIGEN_OID}
+        union all
+        select 'type', t.oid::regtype::text, pg_get_userbyid(t.typowner)
+          from pg_type t where t.oid >= ${EIGEN_OID}
+        union all
+        select 'schema', n.nspname::text, pg_get_userbyid(n.nspowner)
+          from pg_namespace n where n.oid >= ${EIGEN_OID}) as o
+ where o.eigenaar <> '${EIGENAAR}'
+union all
 select json_build_array('overerving', i.inhrelid::regclass::text || ' erft van ' || i.inhparent::regclass::text)
   from pg_inherits i
  where i.inhrelid >= ${EIGEN_OID} or i.inhparent >= ${EIGEN_OID}
@@ -205,11 +231,11 @@ export function sleutelUitCatalogus(schema, naam, typen) {
   return `${voor}${naam}(${typen.map(typeUitCatalogus).join(', ')})`;
 }
 
-const SOORTEN = ['definer', 'aggregaat', 'extensie', 'view', 'rule', 'schaduwtype', 'overerving'];
+const SOORTEN = ['definer', 'aggregaat', 'extensie', 'view', 'rule', 'schaduwtype', 'overerving', 'eigenaar'];
 
 /**
  * @typedef {{definer: string[], aggregaat: string[], extensie: string[],
- *   view: {naam: string, definitie: string}[], rule: string[], schaduwtype: string[], overerving: string[]}} Catalogus
+ *   view: {naam: string, definitie: string}[], rule: string[], schaduwtype: string[], overerving: string[], eigenaar: string[]}} Catalogus
  */
 
 /**
@@ -222,7 +248,7 @@ const SOORTEN = ['definer', 'aggregaat', 'extensie', 'view', 'rule', 'schaduwtyp
  */
 export function ontleed(uitvoer) {
   /** @type {Catalogus} */
-  const uit = { definer: [], aggregaat: [], extensie: [], view: [], rule: [], schaduwtype: [], overerving: [] };
+  const uit = { definer: [], aggregaat: [], extensie: [], view: [], rule: [], schaduwtype: [], overerving: [], eigenaar: [] };
   for (const rij of JSON.parse(String(uitvoer).trim() || '[]')) {
     const [soort, ...rest] = rij;
     if (!SOORTEN.includes(soort)) throw new Error(`onbekende soort in de catalogusuitvoer: ${JSON.stringify(rij)}`);
@@ -292,6 +318,7 @@ export function vergelijk(catalogus, { tekst, steiger, views = VIEWS_ALS_EIGENAA
     ...catalogus.aggregaat.map((a) => `aggregaat ${a}, een SECURITY DEFINER-functie`),
     ...catalogus.extensie.map((e) => `extensie in public — ${e}`),
     ...catalogus.rule.map((r) => `rule ${r}: een rule voert zijn acties uit met de rechten van de eigenaar van de tabel`),
+    ...catalogus.eigenaar.map((e) => `eigenaar: ${e} — de eigenaar omzeilt RLS; alles hoort van ${EIGENAAR} te zijn`),
     ...catalogus.overerving.map((o) => `overerving ${o}: de ouder leest de rijen van het kind onder zijn eigen policies`),
     ...catalogus.schaduwtype.map((t) => `type ${t} heeft de naam van een ingebouwd type — dan vallen twee handtekeningen samen`),
     ...viewMeldingen(catalogus.view, views),
@@ -322,7 +349,7 @@ function draai(commando, args, env) {
   }
 }
 
-const LEEST = 'Deze controle speelt de migraties af op een lege database en leest daarna `pg_proc`,\n`pg_aggregate`, `pg_depend`, `pg_class`, `pg_rewrite`, `pg_type` en `pg_inherits`. Zonder server kan dat niet.';
+const LEEST = 'Deze controle speelt de migraties af op een lege database en leest daarna `pg_proc`,\n`pg_aggregate`, `pg_depend`, `pg_class`, `pg_rewrite`, `pg_type`, `pg_inherits` en `pg_namespace`. Zonder server kan dat niet.';
 
 /** Bouwt de database op en leest de catalogus; `null` met een melding als dat niet lukt. */
 function meet() {
@@ -357,7 +384,7 @@ function hoofd() {
   console.log(
     `definercatalogus-controle: ${meting.aantal} migraties afgespeeld; ${meting.catalogus.definer.length} definer-routines in de ` +
       `catalogus, elk één keer en precies het tekstbeeld (${verwacht.tekst.length}) plus de steiger (${verwacht.steiger.length}); ` +
-      `geen aggregaat op een definer, geen extensie in public, geen rule, geen schaduwtype, geen overerving; ${meting.catalogus.view.length} views als eigenaar, alle in het register met hun definitie.`,
+      `geen aggregaat op een definer, geen extensie in public, geen rule, geen schaduwtype, geen overerving, alles van postgres; ${meting.catalogus.view.length} views als eigenaar, alle in het register met hun definitie.`,
   );
   return 0;
 }

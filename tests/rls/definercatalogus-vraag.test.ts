@@ -139,6 +139,23 @@ describe.skipIf(!beschikbaar)('de vraag van definercatalogus:controle op de echt
   );
 
   it(
+    'ziet een tabel, view of functie die aan een clientrol gegeven is (F3)',
+    () => {
+      const uit = meldingenNa(
+        'create table public.ijk_geheim (x text);\nalter table public.ijk_geheim owner to authenticated;\n' +
+          "create function public.ijk_f() returns int language sql as 'select 1';\nalter function public.ijk_f() owner to anon;",
+      );
+      expect(uit).toEqual(
+        expect.arrayContaining([
+          expect.stringMatching(/^eigenaar: relatie public\.ijk_geheim is van authenticated/),
+          expect.stringMatching(/^eigenaar: routine public\.ijk_f\(\) is van anon/),
+        ]),
+      );
+    },
+    TEST_TIMEOUT,
+  );
+
+  it(
     'ziet een aggregaat op een definer, een extensie in public en een veranderde registerview',
     () => {
       const uit = meldingenNa(

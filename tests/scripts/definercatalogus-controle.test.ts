@@ -38,7 +38,8 @@ const groen: {
   rule: string[];
   schaduwtype: string[];
   overerving: string[];
-} = { definer: [], aggregaat: [], extensie: [], view: registerviews, rule: [], schaduwtype: [], overerving: [] };
+  eigenaar: string[];
+} = { definer: [], aggregaat: [], extensie: [], view: registerviews, rule: [], schaduwtype: [], overerving: [], eigenaar: [] };
 const leeg = { tekst: [], steiger: [] };
 
 /** De definer-sleutels die `definerkeuze` uit één stuk SQL haalt. */
@@ -140,6 +141,11 @@ describe('wat rood moet worden', () => {
     expect(uit).toEqual([expect.stringMatching(/^overerving points_ledger erft van proef_alles/)]);
   });
 
+  it('een object met een andere eigenaar dan postgres (F3)', () => {
+    const uit = vergelijk({ ...groen, eigenaar: ['relatie geheim is van authenticated'] }, leeg);
+    expect(uit).toEqual([expect.stringMatching(/^eigenaar: relatie geheim is van authenticated/)]);
+  });
+
   it('een opbouw met exitcode 0 maar zonder slotregel', () => {
     expect(beoordeelOpbouw({ code: 0, uitvoer: '→ steiger\n' }).stand).toBe('rood');
   });
@@ -182,13 +188,14 @@ describe('wat groen moet blijven', () => {
       rule: [],
       schaduwtype: [],
       overerving: [],
+      eigenaar: [],
     });
   });
 });
 
 describe('de vraag en het beeld', () => {
-  it('vraagt elk van de zeven soorten, op oid en zonder uitzondering voor extensieleden', () => {
-    for (const soort of ['definer', 'aggregaat', 'extensie', 'view', 'rule', 'schaduwtype', 'overerving']) expect(VRAAG).toContain(`'${soort}'`);
+  it('vraagt elk van de acht soorten, op oid en zonder uitzondering voor extensieleden', () => {
+    for (const soort of ['definer', 'aggregaat', 'extensie', 'view', 'rule', 'schaduwtype', 'overerving', 'eigenaar']) expect(VRAAG).toContain(`'${soort}'`);
     // ⚠️ R1 en R2: de rule op zijn eigen oid, en `_RETURN` alleen in de vorm van een view.
     expect(VRAAG).toContain('r.oid >= 16384');
     expect(VRAAG).toContain("r.ev_type = '1'");

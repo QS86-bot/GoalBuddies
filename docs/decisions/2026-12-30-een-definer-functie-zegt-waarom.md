@@ -293,6 +293,7 @@ deze controle uit de tekst afspeelt.
 | rule | er een eigen rule staat die niet de `_RETURN` van een view is |
 | schaduwtype | een eigen type de naam (of de getoonde naam) van een type in `pg_catalog` draagt |
 | overerving | er een rij in `pg_inherits` staat met een eigen tabel als ouder of kind |
+| eigenaar | een eigen relatie, routine, type of schema een andere eigenaar heeft dan `postgres` |
 | opbouw | de opbouw omvalt, of exitcode 0 geeft zonder slotregel |
 
 **Het tekstbeeld is de voorraad plus de sleutels.** De definers tot en met
@@ -381,6 +382,24 @@ productie (30-12-2026, alleen lezen) is `postgres` geen superuser**
 van de drie. Lokaal en in CI draait de opbouw wél als superuser, en daarom zijn R1 en R2
 toch gedicht: dat kostte twee filterregels. Een nulmeting van alle views uit `initdb`
 hangt af van de minor-versie van Postgres, en daarom staat R3 als ER-rij.
+
+**Ronde 3** zocht paden die geen superuser nodig hebben. Ze vond er drie; die werken
+alleen als eigenaar van een tabel:
+
+- **F3, eigenaarschap aan een clientrol.** Na `alter table … owner to authenticated`
+  leest elke ingelogde gebruiker de hele tabel, want de eigenaar omzeilt RLS.
+  📏 Op productie (30-12-2026, alleen lezen) is `postgres` lid van `authenticated`;
+  dit kan daar dus echt. Nu is de soort `eigenaar` rood. Alles is vandaag van
+  `postgres`: lokaal en op productie.
+- **F2, een foreign key met `on delete cascade` (of `set null`, of `on update`).** De
+  actie schrijft met de rechten van de eigenaar van de tabel, buiten RLS om.
+- **F1, een foreign key als orakel.** Een insert verraadt of een id bestaat in een tabel
+  die je niet mag lezen.
+
+F1 en F2 zijn niet gebouwd. 📏 Op productie staan er al **151** foreign keys met een
+actie, en een register van die omvang is een eigen besluit. Ze zijn bovendien geen
+definer-route maar een eigenschap van elke foreign key. Ze staan als ER-rij en als
+voorstel voor een vervolgissue.
 
 **Wat open blijft en als ER-rij staat:** een trigger die een bestaande
 definer-triggerfunctie aan een nieuwe tabel hangt (M1; 📏 Postgres toetst bij het
