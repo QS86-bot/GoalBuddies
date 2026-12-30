@@ -76,6 +76,8 @@ describe('blokkeren vanuit zoeken (QS8-1075)', () => {
     // Eerst de bevestiging, en er is nog niets geblokkeerd.
     expect(s.tekst()).toContain(t('bevestiging.persoon_blokkeren.titel'));
     expect(db.geblokkeerd).toEqual([]);
+    // QS8-1094: de bevestiging zegt dat wie je blokkeert je nog kan vinden zolang je vindbaar aan hebt.
+    expect(s.tekst()).toContain(t('bevestiging.persoon_blokkeren.uitleg'));
 
     await s.klik(t('bevestiging.persoon_blokkeren.knop'));
     await s.wacht();

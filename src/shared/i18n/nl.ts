@@ -4028,7 +4028,7 @@ export const nl = {
 
   'bevestiging.persoon_blokkeren.titel': 'Deze persoon blokkeren?',
   'bevestiging.persoon_blokkeren.uitleg':
-    'Deze persoon komt hierna niet meer bij je in een groep terecht: niet via een uitnodigingslink, niet via zoeken en niet via het automatisch koppelen. Groepen waar jullie nu samen in zitten veranderen niet: daaraan zou deze persoon merken dat je dit gedaan hebt. Deze persoon krijgt geen bericht en ziet nergens dat jij het was. Je kunt de blokkade altijd opheffen.',
+    'Deze persoon komt hierna niet meer bij je in een groep terecht: niet via een uitnodigingslink, niet via zoeken en niet via het automatisch koppelen. Groepen waar jullie nu samen in zitten veranderen niet: daaraan zou deze persoon merken dat je dit gedaan hebt. Deze persoon krijgt geen bericht en ziet nergens dat jij het was. Wie je blokkeert, kan je nog vinden zolang je vindbaar aan hebt. Zet vindbaar uit als je dat niet wilt. Je kunt de blokkade altijd opheffen.',
   'bevestiging.persoon_blokkeren.knop': 'Ja, blokkeer',
 
   'validatie.dagen_heel': 'Vul een heel aantal dagen in.',
