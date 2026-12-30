@@ -24,6 +24,7 @@ import { localDateIn, now, type TimeZone } from '../../src/shared/time';
  *    - `m.status <> 'inactive'` weggehaald (op beide plekken): alleen "uit de groep gezet" rood;
  *    - `onderwerp_vertrokken` vast op `false`: "vertrokken" en "uit de groep gezet" rood;
  *    - `onderwerp_vertrokken` vast op `true`: "nog lid" rood.
+ *    Route c (platformbeheerder): de lidtoets weg uit `onderwerp_naam` maakt ook dat geval rood.
  */
 
 const TIMEOUT = 240_000;
@@ -124,5 +125,26 @@ describe.runIf(rlsTestsConfigured)('een vertrokken onderwerp in de meldingenlijs
     );
 
     expect(await melding()).toMatchObject({ onderwerp_naam: null, onderwerp_vertrokken: true });
+  }, TIMEOUT);
+
+  // ⚠️ Route c (0398): meldt de enige andere beheerder, dan leest de platformbeheerder mee. De toets op de naam hangt
+  //    aan het onderwerp en niet aan de lezer; zonder dit geval bewaakte niets dat, mocht de functie ooit per route
+  //    uitgesplitst worden (security-review QS8-1089, Laag 3).
+  it('ook de platformbeheerder (route c) ziet een vertrokken onderwerp zonder naam', async () => {
+    const platform = await createTestUser('mv1089-platform');
+    const zet = await adminDb().from('profiles').update({ platform_beheerder: true } as never).eq('id', platform.id);
+    expect(zet.error).toBeNull();
+    expect(
+      await roep(dirk, 'meld_uitdaging', { p_group_id: groep, p_uitdaging_id: uitdaging, p_reden: 'other' }),
+    ).toEqual({ ok: true });
+    const route = async () =>
+      (await roep<Melding[]>(platform, 'openstaande_meldingen', { p_limit: 100 })).filter((m) => m.group_id === groep);
+
+    const voor = await route();
+    expect(voor).toHaveLength(1);
+    expect(voor[0]!.onderwerp_naam).toContain('mv1089-anna');
+
+    expect(await roep(anna, 'verlaat_groep', { p_group_id: groep, p_bevestigd: true })).toMatchObject({ ok: true });
+    expect(await route()).toMatchObject([{ subject_id: anna.id, onderwerp_naam: null, onderwerp_vertrokken: true }]);
   }, TIMEOUT);
 });

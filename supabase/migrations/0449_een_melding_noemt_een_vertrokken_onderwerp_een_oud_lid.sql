@@ -36,6 +36,12 @@
 -- Het lichaam is een kopie van 0398 stap 7 (het nieuwste op main), met alleen de toets op de naam en de kolom
 -- `onderwerp_vertrokken` aan het eind erbij.
 --
+-- De drie regels hieronder veranderen alleen van vorm: de naam krijgt de lidtoets, en `soort` krijgt een komma omdat
+-- er een kolom achter komt (registerdrift, QS8-766).
+-- laat bewust vallen: soort text
+-- laat bewust vallen: p.display_name,
+-- laat bewust vallen: r.soort
+--
 -- ---------------------------------------------------------------------------
 
 drop function if exists public.openstaande_meldingen(integer, timestamptz, uuid);
