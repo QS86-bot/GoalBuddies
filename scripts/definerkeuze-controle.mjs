@@ -275,13 +275,17 @@ function pasAlterToe(beeld, stap) {
   }
 }
 
+/** Een `drop function f` zonder handtekening: elke overload van die naam. */
+function dropOpNaam(beeld, naam) {
+  for (const k of [...beeld.keys()].filter((k) => k.startsWith(`${naam}(`))) beeld.delete(k);
+}
+
 /** Past één stap toe op het beeld: `sleutel → { definer, reden, migratie }`. */
 export function pasToe(beeld, stap, migratie) {
   if (stap.soort === 'create') beeld.set(stap.sleutel, { definer: stap.definer, reden: stap.reden, migratie });
   else if (stap.soort === 'drop') beeld.delete(stap.sleutel);
-  else if (stap.soort === 'drop-naam') {
-    for (const k of [...beeld.keys()]) if (k.startsWith(`${stap.naam}(`)) beeld.delete(k);
-  } else if (stap.soort === 'alter') pasAlterToe(beeld, stap);
+  else if (stap.soort === 'drop-naam') dropOpNaam(beeld, stap.naam);
+  else if (stap.soort === 'alter') pasAlterToe(beeld, stap);
 }
 
 /** Het nummer van een migratiebestand. */
@@ -301,10 +305,8 @@ export function speelAf(migraties, laatsteZonderReden = LAATSTE_ZONDER_REDEN) {
     const nieuw = nummerVan(bestand) > laatsteZonderReden;
     for (const stap of stappenIn(bron)) {
       pasToe(beeld, stap, bestand);
-      if (nieuw && stap.soort === 'create' && stap.definer) {
-        const fout = keurReden(stap.reden);
-        if (fout !== null) overtredingen.push({ bestand, functie: stap.sleutel, fout });
-      }
+      const fout = nieuw && stap.soort === 'create' && stap.definer ? keurReden(stap.reden) : null;
+      if (fout !== null) overtredingen.push({ bestand, functie: stap.sleutel, fout });
     }
   }
   return { beeld, overtredingen };
