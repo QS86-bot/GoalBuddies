@@ -117,9 +117,13 @@ dat ze raakt.
 7. **"Rang" bestaat nog niet in GoalBuddies.** XP heeft drempels (zie
    `docs/decisions/2026-11-19-de-nieuwe-huisstijl-vervangt-a55-en-rustig-gereedschap.md`). Is de rang het
    niveau dat bij een XP-drempel hoort, of iets nieuws? (QS8-929)
+   **Beantwoord op 22-12-2026 (q7, optie (a)): het niveau bij een XP-drempel.** Gebouwd in QS8-957 (0376).
 8. **Klassement standaard aan in een bestaande beschermde groep.** Aanzetten maakt ook de punten zichtbaar die
    al in die groep verdiend zijn (A57). Hangt dat aan de toestemming per lid (b), of geldt "punten vanaf het
    moment van omzetten"? Het onderzoeksdocument noemt beide. Het besluit kiest niet.
+   **Beantwoord op 22 en 23-12-2026 (q8, h9 en MC1): per lid, vanaf zijn ja.** Gebouwd in QS8-959 (0377), zie
+   `docs/decisions/2026-12-23-het-klassement-telt-vanaf-je-ja.md`. **En op 30-12-2026 (optie (a), op QS8-923):**
+   een bestaande groep met het klassement uit gaat niet vanzelf om; een beheerder zet het aan.
 9. **Goedkeuren optioneel: wie in de groep kiest, en met welke bevestiging?** Moet een groep die goedkeuren
    uitzet, iets bevestigen? Komt er een `group_events`-rij? En geldt het voor teamgroepen? Daar hangt de
    teambonus aan een goedkeuring van een teamgenoot (besluit 28). (QS8-926)
@@ -135,6 +139,8 @@ dat ze raakt.
 12. **Gezondheids- en verslavingsdoelen.** DR4 maakt de titel zichtbaar. De AVG vraagt uitdrukkelijke
     toestemming bij zulke doelen. Hoe weet de app dat een doel daaronder valt: een vraag bij het aanmaken, een
     keuze van de gebruiker, of iets anders? (QS8-929)
+    **Beantwoord op 22-12-2026 (q12, optie (a)): een vraag bij het aanmaken van een doel.** Gebouwd in QS8-955,
+    QS8-977 en QS8-1052 (0367, 0368, 0436).
 13. **De minimumleeftijd van 16.** **Beantwoord op 22-12-2026** (besluit Quinten, optie (b)): de leeftijd staat
     alleen in de voorwaarden en wordt niet afgedwongen. Zie
     `docs/decisions/2026-12-22-drie-paden-zonder-buddy-blijven-en-de-minimumleeftijd.md`.
