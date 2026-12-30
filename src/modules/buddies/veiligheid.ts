@@ -3,6 +3,7 @@ import { type Database } from '../../lib/database.types.correcties';
 import { supabase } from '../../lib/supabase';
 import { type Resultaat } from '../../shared/api';
 import { t, type Sleutel } from '../../shared/i18n';
+import { toonNaam } from '../../shared/naam';
 import { schoneVrijeTekst } from '../../shared/tekst';
 
 import { type Meldreden } from './veiligheid-schemas';
@@ -270,7 +271,23 @@ export async function verwijderLid(
  *    `null` staat is hier geen typedetail maar de plek waar een beheerder leest
  *    waaróm er gemeld is.
  */
-export type OpenstaandeMelding = Database['public']['Functions']['openstaande_meldingen']['Returns'][number];
+type MeldingRij = Database['public']['Functions']['openstaande_meldingen']['Returns'][number];
+
+/**
+ * ⚠️ **Typebrug (QS8-1089): `onderwerp_vertrokken` staat nog niet in de typen**, want migratie 0449 staat nog niet op
+ *    productie en `types:db` leest productie. Het register in `tests/beloftes/typebrug-register.ts` wordt rood zodra de
+ *    hergeneratie de kolom meebrengt; dan gaat deze brug weg en wordt het veld gewoon `boolean`.
+ */
+export type OpenstaandeMelding = MeldingRij & { readonly onderwerp_vertrokken: boolean };
+
+/**
+ * De naam boven een melding (QS8-1089, 0449). Een onderwerp dat geen lid meer is van de groep van de melding heet
+ * "Een oud-lid": de database geeft dan geen naam, en de beoordelaar houdt `subject_id` om af te handelen. Een lid
+ * zonder naam blijft "Nog geen naam" (0447).
+ */
+export function onderwerpNaam(melding: Pick<OpenstaandeMelding, 'onderwerp_naam' | 'onderwerp_vertrokken'>): string {
+  return melding.onderwerp_vertrokken ? t('algemeen.oud_lid') : toonNaam(melding.onderwerp_naam);
+}
 
 /** Waar de volgende pagina begint. Beide helften of geen van beide. */
 export interface Meldingcursor {
@@ -307,7 +324,11 @@ export async function fetchOpenstaandeMeldingen(
     throw new Error(t('meldingen.laden_mislukt'));
   }
 
-  return data ?? [];
+  // De brug: een server zonder 0449 stuurt de kolom niet, en dan is niemand vertrokken.
+  return (data ?? []).map((rij) => {
+    const metKolom = rij as MeldingRij & { onderwerp_vertrokken?: boolean };
+    return { ...rij, onderwerp_vertrokken: metKolom.onderwerp_vertrokken === true };
+  });
 }
 
 /**

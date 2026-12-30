@@ -6,12 +6,12 @@ import {
   fetchOpenstaandeMeldingen,
   handelMeldingAf,
   meldredenLabels,
+  onderwerpNaam,
   type Meldingcursor,
   type Meldreden,
   type OpenstaandeMelding,
 } from '@/modules/buddies';
 import { opmaaktaal, t } from '@/shared/i18n';
-import { toonNaam } from '@/shared/naam';
 import { space } from '@/shared/theme';
 import { toonKlokDatum, type TimeZone } from '@/shared/time';
 import {
@@ -216,7 +216,7 @@ function MeldingKaart({
   return (
     <Regel
       markering={{ soort: 'stip', toon: 'pending', vorm: 'ring' }}
-      titel={t('meldingen.over', { naam: toonNaam(melding.onderwerp_naam) })}
+      titel={t('meldingen.over', { naam: onderwerpNaam(melding) })}
       omschrijving={meldredenLabels()[melding.reden as Meldreden] ?? melding.reden}
       meta={<Meldingmeta melding={melding} tz={tz} />}
     >
