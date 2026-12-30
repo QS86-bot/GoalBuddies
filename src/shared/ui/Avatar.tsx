@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
+import { heeftNaam } from '../naam';
 import { radius, TEKST_MINIMUM, useTheme } from '../theme';
 
 import { lettertype } from './lettertype';
+import { Lijnpictogram } from './Lijnpictogram';
 
 import { initialen } from './naming';
 
@@ -17,6 +19,10 @@ import { initialen } from './naming';
  *    Deze component valt daarom terug op nette initialen — óók als de URL er is
  *    maar de afbeelding niet laadt. Dat tweede geval is het geval dat mensen
  *    vergeten: je test met een werkende URL en ziet het probleem nooit.
+ *
+ * ⚠️ **Zonder naam staat er een symbool en geen letters** (QS8-1086). De naam die binnenkomt is vaak al door
+ *    `toonNaam()` gegaan, en van "Nog geen naam" maakten de initialen "NN". Een neutraal persoonsteken zegt wat
+ *    het is; het label voor een schermlezer blijft de naam die binnenkwam.
  */
 
 interface Props {
@@ -51,9 +57,13 @@ export function Avatar({ name, url, size = 34 }: Props) {
       style={[rond, styles.initialen, { backgroundColor: theme.colors.panelDark }]}
       accessibilityLabel={name}
     >
-      <Text style={[styles.letters, { color: theme.colors.textSecondary, fontSize: Math.max(TEKST_MINIMUM, size * 0.4) }]}>
-        {initialen(name)}
-      </Text>
+      {heeftNaam(name) ? (
+        <Text style={[styles.letters, { color: theme.colors.textSecondary, fontSize: Math.max(TEKST_MINIMUM, size * 0.4) }]}>
+          {initialen(name)}
+        </Text>
+      ) : (
+        <Lijnpictogram naam="account-outline" size={Math.round(size * 0.55)} color={theme.colors.textSecondary} />
+      )}
     </View>
   );
 }

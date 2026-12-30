@@ -52,6 +52,7 @@ export function Groepskaart({ teller, leden, uitnodiging }: Props) {
     weken: teller === 'fout' ? 0 : teller.weken,
     mijlpalen: teller === 'fout' ? 0 : teller.mijlpalen,
     leden,
+    tellerMislukt: teller === 'fout',
   });
 
   return (

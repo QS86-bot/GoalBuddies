@@ -27,6 +27,11 @@ export interface GroepskaartInvoer {
   readonly mijlpalen: number;
   /** `group_overview().total_members`: actieve leden, een aantal. */
   readonly leden: number;
+  /**
+   * De teller kon niet geladen worden (QS8-1078). Dan zegt het schermlezerlabel dat, en nooit dat er nog niets is:
+   * een nul die er alleen staat omdat de lading mislukte, is geen begin maar een onbekende.
+   */
+  readonly tellerMislukt?: boolean;
 }
 
 export interface GroepskaartTeksten {
@@ -79,10 +84,9 @@ export function groepskaartTeksten(invoer: GroepskaartInvoer): GroepskaartTekste
     mijlpalen: mijlpalenTekst,
     leden: ledenTekst,
     uitnodiging: leden === 1 ? t('groepskaart.alleen') : null,
-    a11y: t('groepskaart.a11y', {
-      leden: ledenTekst,
-      teller,
-    }),
+    a11y: invoer.tellerMislukt === true
+      ? t('groepskaart.a11y_teller_weg', { leden: ledenTekst })
+      : t('groepskaart.a11y', { leden: ledenTekst, teller }),
     nogNiets,
   };
 }

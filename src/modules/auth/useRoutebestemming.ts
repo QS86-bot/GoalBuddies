@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 
 import { heeftNaam, isOnboarded } from './profile';
 import { useProfiel } from './ProfielProvider';
-import { bestemmingVoor, type Bestemming } from './routewacht';
+import { bestemmingVoor, echteTak, type Bestemming } from './routewacht';
 import { useSession } from './SessionProvider';
 
 /**
@@ -26,12 +26,14 @@ import { useSession } from './SessionProvider';
  *    een navigatie die toch de onboarding uit gaat.
  *
  * @param segmenten de uitkomst van `useSegments()`: het eerste en tweede segment tellen.
+ * @param pad de uitkomst van `usePathname()`, voor een dynamisch tweede segment (`echteTak()`, QS8-1083).
  */
-export function useRoutebestemming(segmenten: readonly string[]): Bestemming {
+export function useRoutebestemming(segmenten: readonly string[], pad?: string): Bestemming {
   const { session, loading: sessieLaadt } = useSession();
   const { profiel, loading: profielLaadt, error: profielFout, naAfronden, afrondenVoorbij } =
     useProfiel();
-  const [wortel = '', tak = ''] = segmenten;
+  const [wortel = '', bestandstak = ''] = segmenten;
+  const tak = echteTak(wortel, bestandstak, pad);
 
   const voorbij = wortel !== 'onboarding' || tak === 'vragenlijst';
   useEffect(() => {
