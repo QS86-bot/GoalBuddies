@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { knopkleuren, knopmaat, uitgeschakeldeDekking, useTheme, vorm, type KnopVariant } from '../theme';
+import { knopkleuren, knopmaat, knopmaatVoor, uitgeschakeldeDekking, useTheme, vorm, type KnopVariant, type Typeschaal } from '../theme';
 
 import { focusRing } from './a11y';
 import { keuzeEigenschappen } from './keuze-aria';
 import { Pictogramknop, type PictogramknopGlyph } from './Pictogramknop';
 import { Knopvulling } from './Knopvulling';
 import { lettertype } from './lettertype';
+import { useTypeschaal } from './useTypeschaal';
 import { heeftGrofteWijzer, raakminimum } from './raakmaat';
 
 /**
@@ -91,6 +92,7 @@ function Tekstknop({
   gekozen,
 }: Props) {
   const theme = useTheme();
+  const schaal = useTypeschaal();
   const [heeftFocus, setFocus] = useState(false);
   const [hover, setHover] = useState(false);
 
@@ -121,7 +123,7 @@ function Tekstknop({
       {variant === 'primair' && !(uit && !theme.dark) ? <Knopvulling /> : null}
       <View style={styles.inhoud}>
         {busy ? <ActivityIndicator size="small" color={kleur.tekst} /> : null}
-        <Text style={labelStijl(variant, kleur.tekst)}>{children}</Text>
+        <Text style={labelStijl(variant, kleur.tekst, schaal)}>{children}</Text>
       </View>
     </Pressable>
   );
@@ -131,8 +133,10 @@ function maatVan(variant: ButtonVariant) {
   return variant === 'link' ? knopmaat.link : knopmaat.norm;
 }
 
-function labelStijl(variant: ButtonVariant, kleur: string) {
-  const { fontSize, lineHeight, letterSpacing, gewicht } = maatVan(variant);
+/** Het label: de lettergrootte volgt de typeschaal (QS8-921), regelhoogte en afstanden niet (`knopmaatVoor`). */
+function labelStijl(variant: ButtonVariant, kleur: string, schaal: Typeschaal) {
+  const m = knopmaatVoor(schaal);
+  const { fontSize, lineHeight, letterSpacing, gewicht } = variant === 'link' ? m.link : m.norm;
   return [styles.label, lettertype(gewicht), { color: kleur, fontSize, lineHeight, letterSpacing }, variant === 'link' ? styles.onderstreept : null];
 }
 

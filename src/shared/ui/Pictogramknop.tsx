@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { knopkleuren, knopmaat, uitgeschakeldeDekking, vorm, useTheme } from '../theme';
+import { knopkleuren, knopmaat, knopmaatVoor, uitgeschakeldeDekking, vorm, useTheme } from '../theme';
 
 import { focusRing } from './a11y';
 import { keuzeEigenschappen, standEigenschappen } from './keuze-aria';
@@ -9,6 +9,7 @@ import { Knopvulling } from './Knopvulling';
 import { Lijnpictogram } from './Lijnpictogram';
 import type { Lijnnaam } from './lijnset';
 import { lettertype } from './lettertype';
+import { useTypeschaal } from './useTypeschaal';
 import { heeftGrofteWijzer, raakminimum, VELD_EEN_REGEL } from './raakmaat';
 
 /**
@@ -201,6 +202,7 @@ function useTooltip(ref: RefObject<View | null>, label: string) {
  *    vulling. `tests/browser/hoofdknop-symbool.test.ts` meet het op de echte export.
  */
 function Inhoud({ glyph, tekst, laden, kleur }: { readonly glyph: PictogramknopGlyph; readonly tekst: string | undefined; readonly laden: boolean; readonly kleur: string }) {
+  const schaal = useTypeschaal();
   return (
     <>
       {laden ? (
@@ -211,7 +213,7 @@ function Inhoud({ glyph, tekst, laden, kleur }: { readonly glyph: PictogramknopG
         </View>
       )}
       {tekst === undefined ? null : (
-        <Text style={[lettertype(knopmaat.norm.gewicht), { color: kleur, fontSize: knopmaat.norm.fontSize, lineHeight: knopmaat.norm.lineHeight, letterSpacing: knopmaat.norm.letterSpacing }]}>
+        <Text style={[lettertype(knopmaat.norm.gewicht), { color: kleur, fontSize: knopmaatVoor(schaal).norm.fontSize, lineHeight: knopmaat.norm.lineHeight, letterSpacing: knopmaat.norm.letterSpacing }]}>
           {tekst}
         </Text>
       )}

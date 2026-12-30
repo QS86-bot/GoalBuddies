@@ -4,7 +4,8 @@ import { StyleSheet, View } from 'react-native';
 import { space } from '../theme';
 
 import { Schakelaar } from './Schakelaar';
-import { EERSTE_REGEL, type EersteRegel } from './schakelaar-vorm';
+import { eersteRegelHoogte, type EersteRegel } from './schakelaar-vorm';
+import { useTypeschaal } from './useTypeschaal';
 
 /**
  * Een schakelaar met zijn tekst — QS8-1030, verzoek van Quinten van 23-12-2026: de schakelaar staat uiterst rechts in
@@ -35,12 +36,13 @@ interface Props {
 }
 
 export function Schakelregel({ aan, onPress, label, disabled, eersteRegel, children }: Props) {
+  const schaal = useTypeschaal();
   return (
     <View testID="schakelregel" style={styles.rij}>
       <View testID="schakelregel-tekst" style={styles.tekst}>
         {children}
       </View>
-      <View testID="schakelregel-schakelaar" style={[styles.vak, { height: EERSTE_REGEL[eersteRegel] }]}>
+      <View testID="schakelregel-schakelaar" style={[styles.vak, { height: eersteRegelHoogte(eersteRegel, schaal) }]}>
         <Schakelaar aan={aan} onPress={onPress} label={label} disabled={disabled ?? false} />
       </View>
     </View>

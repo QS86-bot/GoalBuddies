@@ -3,10 +3,11 @@ import { useState, useSyncExternalStore } from 'react';
 import { Dimensions, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { t } from '../i18n';
-import { accentTekstKleur, afstand, RAAKMAAT_TAB, radius, space, typeschaal, useTheme } from '../theme';
+import { accentTekstKleur, afstand, RAAKMAAT_TAB, radius, space, useTheme } from '../theme';
 
 import { focusRing } from './a11y';
 import { lettertype } from './lettertype';
+import { useTypeschaal } from './useTypeschaal';
 import { vervangtBijMenu } from './menunavigatie';
 import { useMeldingWacht } from './meldingstip';
 import { NavPictogram } from './NavPictogram';
@@ -185,13 +186,14 @@ function TabInhoud({ tab, zijkant, actief, stip }: TabProps) {
   const theme = useTheme();
   const c = theme.colors;
   const kleur = actief ? accentTekstKleur(c) : c.textSecondary;
+  const schaal = useTypeschaal();
 
   return (
     <View style={zijkant ? styles.inhoud : styles.inhoudOnder}>
       <NavPictogram naam={tab.pictogram} kleur={kleur} />
       <Text
         style={[
-          zijkant ? styles.label : styles.labelOnder,
+          zijkant ? { fontSize: schaal.knop.fontSize } : styles.labelOnder,
           { color: kleur },
           // QS8-1064 (K49): Inter in drie gewichten; 500 bestaat daar niet en wordt 400, zoals elders.
           lettertype(actief ? '700' : zijkant ? '400' : '600'),
@@ -243,7 +245,6 @@ const styles = StyleSheet.create({
   },
   inhoud: { flexDirection: 'row', alignItems: 'center', columnGap: afstand.s },
   inhoudOnder: { alignItems: 'center', rowGap: 2 },
-  label: { fontSize: typeschaal.knop.fontSize, ...lettertype('400') },
   labelOnder: { fontSize: 12, textAlign: 'center' },
   stip: { width: 8, height: 8, borderRadius: radius.pill },
   // In de balk onderaan staat de stip op de hoek van het pictogram, zodat het label niet verschuift.

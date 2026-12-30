@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { knopkleuren, knopmaat, useTheme, vorm } from '../theme';
+import { knopkleuren, knopmaat, knopmaatVoor, useTheme, vorm } from '../theme';
 
 import { lettertype } from './lettertype';
+import { useTypeschaal } from './useTypeschaal';
 import { Lijnpictogram } from './Lijnpictogram';
 
 import { focusRing } from './a11y';
@@ -102,6 +103,7 @@ function Knop<T extends string | number>({
   readonly onKies: (waarde: T) => void;
 }) {
   const theme = useTheme();
+  const schaal = useTypeschaal();
   const [heeftFocus, setFocus] = useState(false);
   const k = knopkleuren(theme.colors, 'secundair');
   const minimum = raakminimum(Platform.OS, heeftGrofteWijzer());
@@ -131,7 +133,7 @@ function Knop<T extends string | number>({
     >
       {/* QS8-1064 (K57): de keuze is meer dan een kleur. Een vinkje vóór de tekst, zodat wie geen kleur ziet hem ook ziet. */}
       {gekozen ? <Lijnpictogram naam="check" size={VINKJE} color={k.randActief} /> : null}
-      <Text style={[styles.label, { color: k.tekst }]}>
+      <Text style={[styles.label, { fontSize: knopmaatVoor(schaal).norm.fontSize, color: k.tekst }]}>
         {optie.label}
       </Text>
     </Pressable>
@@ -154,5 +156,6 @@ const styles = StyleSheet.create({
     gap: 4,
     justifyContent: 'center',
   },
-  label: { ...lettertype(knopmaat.norm.gewicht), fontSize: knopmaat.norm.fontSize, lineHeight: knopmaat.norm.lineHeight, letterSpacing: knopmaat.norm.letterSpacing },
+  // De lettergrootte komt uit `useTypeschaal()` (QS8-921); regelhoogte en afstanden blijven die van `knopmaat.norm`.
+  label: { ...lettertype(knopmaat.norm.gewicht), lineHeight: knopmaat.norm.lineHeight, letterSpacing: knopmaat.norm.letterSpacing },
 });

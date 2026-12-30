@@ -492,6 +492,35 @@ export const typeschaal = {
   label: { fontSize: 13, lineHeight: 18 },
 } as const;
 
+export type Typemaat = { readonly fontSize: number; readonly lineHeight: number };
+export type Typeschaal = { readonly [K in keyof typeof typeschaal]: Typemaat };
+
+/**
+ * De typeschaal op een computer (QS8-921, optie K, besluit Quinten 30-12-2026): tekst 15, knop 13, koppen 30/23/18.
+ * **Label 13 en kapitaal 12 blijven gelijk.** Alleen met een muis én vanaf het desktopbreekpunt (`BREED_VANAF`, 900);
+ * welke schaal een scherm krijgt, beslist `typeschaalVorm()` in `src/shared/ui/typeschaal-vorm.ts`, en een component
+ * leest hem met `useTypeschaal()`. Op een aanraakscherm blijft het altijd `typeschaal` hierboven (K50).
+ *
+ * ⚠️ De regelhoogtes zijn niet door Quinten gekozen maar door deze bouwsessie: dezelfde verhouding als op het toestel,
+ *    afgerond op een even getal. De knop houdt in `knopmaatVoor()` zijn regelhoogte van 20, zodat een tekstknop even
+ *    hoog blijft als een symboolknop (30). De afweging staat in
+ *    `docs/decisions/2026-12-30-een-kleinere-typeschaal-op-de-computer.md`.
+ */
+export const typeschaalDesktop: Typeschaal = {
+  titel: { fontSize: 30, lineHeight: 36 },
+  kop: { fontSize: 23, lineHeight: 28 },
+  sectie: { fontSize: 18, lineHeight: 24 },
+  tekst: { fontSize: 15, lineHeight: 22 },
+  knop: { fontSize: 13, lineHeight: 18 },
+  label: typeschaal.label,
+};
+
+export type Typeschaalvorm = 'toestel' | 'desktop';
+
+export function typeschaalVoor(vorm: Typeschaalvorm): Typeschaal {
+  return vorm === 'desktop' ? typeschaalDesktop : typeschaal;
+}
+
 /**
  * De ene kapitaalstijl (K50): bovenkop, sectiekop en veldlabel lezen hem allemaal. 12 is ook de ondergrens: op een
  * aanraakscherm staat er nooit kleinere tekst (`TEKST_MINIMUM`).

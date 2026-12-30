@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { Platform, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { t } from '../i18n';
-import { space, typeschaal, useTheme, voorbeeldtekstKleur, vorm } from '../theme';
+import { space, useTheme, voorbeeldtekstKleur, vorm } from '../theme';
 
 import { focusRing } from './a11y';
 import { lettertype } from './lettertype';
+import { useTypeschaal } from './useTypeschaal';
 import { Microfoon } from './Microfoon';
 import { heeftGrofteWijzer, raakminimum, VELD_EEN_REGEL, VELD_REGELHOOGTE } from './raakmaat';
 import { Pictogramknop } from './Pictogramknop';
@@ -117,6 +118,7 @@ function Veldinvoer({ label, error, wachtwoord, opgegeven }: {
 }) {
   const theme = useTheme();
   const c = theme.colors;
+  const schaal = useTypeschaal();
   const [heeftFocus, setFocus] = useState(false);
   // ⚠️ Begint altijd verborgen. Tonen is een handeling, geen stand die je erft.
   const [zichtbaar, setZichtbaar] = useState(false);
@@ -129,7 +131,7 @@ function Veldinvoer({ label, error, wachtwoord, opgegeven }: {
       accessibilityLabel={label}
       {...(error === undefined ? {} : { accessibilityHint: error })}
       {...invoerProps({ wachtwoord, zichtbaar, opgegeven })}
-      style={[styles.veld, veldKleur(c, error !== undefined), wachtwoord && ruimteVoorOog(), groei.stijl, focusRing(theme, heeftFocus)]}
+      style={[styles.veld, { fontSize: schaal.tekst.fontSize }, veldKleur(c, error !== undefined), wachtwoord && ruimteVoorOog(), groei.stijl, focusRing(theme, heeftFocus)]}
       onContentSizeChange={groei.onContentSizeChange}
     />
   );
@@ -184,8 +186,8 @@ const styles = StyleSheet.create({
     borderRadius: vorm.hoek,
     paddingVertical: space.veld.paddingVertical,
     paddingHorizontal: space.veld.paddingHorizontal,
-    // QS8-1064 (K50): de maat `tekst` van de schaal (17). Ook: onder 16 zoomt Safari op iOS in bij elke tik.
-    fontSize: typeschaal.tekst.fontSize,
+    // QS8-1064 (K50): de maat `tekst` van de schaal, uit `useTypeschaal()` (QS8-921): 17, en 15 op de computer met een
+    // muis. Onder 16 zoomt Safari op iOS in bij elke tik; de desktopschaal komt op een aanraakscherm nooit.
     lineHeight: VELD_REGELHOOGTE,
     ...lettertype('400'),
   },

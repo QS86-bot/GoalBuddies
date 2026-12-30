@@ -16,6 +16,11 @@ export {
   LETTERFAMILIE,
   TEKST_MINIMUM,
   typeschaal,
+  typeschaalDesktop,
+  typeschaalVoor,
+  type Typemaat,
+  type Typeschaal,
+  type Typeschaalvorm,
   type Lettergewicht,
   heldkleurenNavy,
   heldkleurenNavyLight,
@@ -36,7 +41,7 @@ export {
   vorm,
 } from './tokens';
 export { kaartscheiding, type Kaartscheiding } from './kaart';
-export { knopkleuren, knopmaat, KNOPVARIANTEN, metDekking, uitgeschakeldeDekking, type Knopkleuren, type KnopVariant } from './knop';
+export { knopkleuren, knopmaat, knopmaatVoor, KNOPVARIANTEN, metDekking, uitgeschakeldeDekking, type Knopkleuren, type KnopVariant } from './knop';
 export { accentTekstKleur, legeDagRand, risicolabelKleur, voorbeeldtekstKleur } from './tekstkleuren';
 export { rondjekleuren, RONDJE_DEKKING, SYMBOOLTONEN, type Rondjekleuren, type Symbooltoon } from './symbooltoon';
 export { contrastRatio, WCAG } from './contrast';

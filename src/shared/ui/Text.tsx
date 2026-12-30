@@ -1,8 +1,9 @@
 import { StyleSheet, Text as RNText, type TextProps } from 'react-native';
 
-import { accentTekstKleur, kapitaal, typeschaal, useTheme } from '../theme';
+import { accentTekstKleur, kapitaal, useTheme } from '../theme';
 
 import { lettertype } from './lettertype';
+import { useTypeschaal } from './useTypeschaal';
 
 /**
  * De typografie van het Q-Projects navy-stelsel.
@@ -39,10 +40,11 @@ type Centreerbaar = Props & { readonly gecentreerd?: boolean };
 /** Schermtitel. Eén per scherm. */
 export function Heading({ children, muted, ...rest }: Props) {
   const c = useTheme().colors;
+  const schaal = useTypeschaal();
   return (
     <RNText
       accessibilityRole="header"
-      style={[styles.heading, { color: muted ? c.textSecondary : c.text }]}
+      style={[styles.heading, schaal.kop, { color: muted ? c.textSecondary : c.text }]}
       {...rest}
     >
       {children}
@@ -53,8 +55,9 @@ export function Heading({ children, muted, ...rest }: Props) {
 /** Een getal dat meetelt in de kop (het reekschip, QS8-1062): 17/700, cijfers op gelijke breedte. */
 export function Reeksgetal({ children, ...rest }: Omit<Props, 'muted'>) {
   const c = useTheme().colors;
+  const schaal = useTypeschaal();
   return (
-    <RNText style={[styles.reeksgetal, { color: c.text }]} {...rest}>
+    <RNText style={[styles.reeksgetal, { fontSize: schaal.tekst.fontSize, color: c.text }]} {...rest}>
       {children}
     </RNText>
   );
@@ -63,9 +66,10 @@ export function Reeksgetal({ children, ...rest }: Omit<Props, 'muted'>) {
 /** Kop boven een blok of kaart. */
 export function Subheading({ children, muted, gecentreerd = false, ...rest }: Centreerbaar) {
   const c = useTheme().colors;
+  const schaal = useTypeschaal();
   return (
     <RNText
-      style={[styles.subheading, { color: muted ? c.textSecondary : c.text }, gecentreerd ? styles.gecentreerd : null]}
+      style={[styles.subheading, schaal.sectie, { color: muted ? c.textSecondary : c.text }, gecentreerd ? styles.gecentreerd : null]}
       {...rest}
     >
       {children}
@@ -76,10 +80,12 @@ export function Subheading({ children, muted, gecentreerd = false, ...rest }: Ce
 /** Gewone lopende tekst. */
 export function Body({ children, muted, doorgestreept = false, gecentreerd = false, ...rest }: Centreerbaar) {
   const c = useTheme().colors;
+  const schaal = useTypeschaal();
   return (
     <RNText
       style={[
         styles.body,
+        schaal.tekst,
         { color: muted ? c.textSecondary : c.text },
         doorgestreept ? styles.doorgestreept : null,
         gecentreerd ? styles.gecentreerd : null,
@@ -102,10 +108,11 @@ export function Body({ children, muted, doorgestreept = false, gecentreerd = fal
  */
 export function Caption({ children, muted = true, danger = false, waarschuwing = false, ...rest }: Props) {
   const c = useTheme().colors;
+  const schaal = useTypeschaal();
   const kleur = danger ? c.red : waarschuwing ? c.orange : muted ? c.textSecondary : c.text;
 
   return (
-    <RNText style={[styles.caption, { color: kleur }]} {...rest}>
+    <RNText style={[styles.caption, schaal.label, { color: kleur }]} {...rest}>
       {children}
     </RNText>
   );
@@ -158,15 +165,16 @@ export function Veldlabel({ children, ...rest }: Omit<Props, 'muted'>) {
 
 const styles = StyleSheet.create({
   // QS8-1064 (K49, K50): de maat van lopende tekst, vet Inter; `lettertype()` geeft de tabulaire cijfers mee.
-  reeksgetal: { fontSize: typeschaal.tekst.fontSize, ...lettertype('700') },
+  reeksgetal: { ...lettertype('700') },
   gecentreerd: { textAlign: 'center' },
   doorgestreept: { textDecorationLine: 'line-through' },
-  // QS8-1064 (K50): één schaal, 34/26/20/17/15/13, en één kapitaalstijl van 12. Geen maat hier die niet in
-  // `typeschaal` of `kapitaal` staat.
-  heading: { ...typeschaal.kop, ...lettertype('700') },
-  subheading: { ...typeschaal.sectie, ...lettertype('600') },
-  body: { ...typeschaal.tekst, ...lettertype('400') },
-  caption: { ...typeschaal.label, ...lettertype('400') },
+  // QS8-1064 (K50): één schaal, 34/26/20/17/15/13, en één kapitaalstijl van 12. Sinds QS8-921 (optie K) komt de maat
+  // uit `useTypeschaal()` in het component, zodat de computer met een muis 30/23/18/15/13/13 krijgt; hier staat alleen
+  // het gewicht. De kapitaalstijl is op beide schalen gelijk en blijft hier.
+  heading: { ...lettertype('700') },
+  subheading: { ...lettertype('600') },
+  body: { ...lettertype('400') },
+  caption: { ...lettertype('400') },
   eyebrow: { ...kapitaal, ...lettertype('600') },
   sectiekop: { ...kapitaal, ...lettertype('600') },
   veldlabel: { ...kapitaal, ...lettertype('600') },
